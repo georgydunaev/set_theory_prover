@@ -720,8 +720,26 @@ fun nbg_section_for_id (id: int) =
     ("nbg-sec-3", "3. NBG/MK Set &amp; Class Foundations, Ordinals &amp; Dunaev Pairs (NBG-031&ndash;NBG-064)",
      "Sethood, proper classes, Russell's paradox, ordinals, omega, Dunaev tagged pairs, cardinals, and Tarski universes.")
   else
-    ("nbg-sec-4", "4. Extended Set-Theoretic Algebra, Families &amp; Dependent Projections (NBG-065&ndash;NBG-225)",
+    ("nbg-sec-4", "4. Extended Set-Theoretic Algebra, Families &amp; Dependent Projections (NBG-065&ndash;NBG-239)",
      "Derived theorems for unions, intersections, singletons, unordered pairs, Sigma/Pi projections, and Dunaev beta-laws.");
+
+fun render_nbg_axioms_used (th: VerifiedTheorems.TheoremRecord) =
+  let
+    val axms = VerifiedTheorems.axiomsUsed th
+  in
+    case axms of
+        [] => "<span class=\"text-muted\">(none &mdash; pure constructive &lambda;-term)</span>"
+      | _ => String.concatWith ", " (List.map (fn a => "<code>" ^ html_escape a ^ "</code>") axms)
+  end;
+
+fun render_nbg_axioms_used_plain (th: VerifiedTheorems.TheoremRecord) =
+  let
+    val axms = VerifiedTheorems.axiomsUsed th
+  in
+    case axms of
+        [] => "(none -- pure constructive lambda-term)"
+      | _ => String.concatWith ", " axms
+  end;
 
 fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
   let
@@ -829,6 +847,10 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
     "              <th class=\"field-name\">Verification</th>\n" ^
     "              <td class=\"field-value proof-cell\">" ^ ver_status ^ "</td>\n" ^
     "            </tr>\n" ^
+    "            <tr>\n" ^
+    "              <th class=\"field-name\">Axioms Used</th>\n" ^
+    "              <td class=\"field-value proof-cell\">" ^ render_nbg_axioms_used th ^ "</td>\n" ^
+    "            </tr>\n" ^
     "            </tbody>\n" ^
     "          </table>\n" ^
     "        </td>\n" ^
@@ -891,6 +913,8 @@ fun thm_to_json (th: VerifiedTheorems.TheoremRecord) =
       else
         term_to_unicode (#proofProgram th)
     val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)
+    val axms_json =
+      "[" ^ String.concatWith ", " (List.map (fn a => "\"" ^ json_escape a ^ "\"") (VerifiedTheorems.axiomsUsed th)) ^ "]"
   in
     "    {\n" ^
     "      \"id\": " ^ Int.toString id ^ ",\n" ^
@@ -899,6 +923,7 @@ fun thm_to_json (th: VerifiedTheorems.TheoremRecord) =
     "      \"kind\": \"" ^ json_escape kind_str ^ "\",\n" ^
     "      \"statement_unicode\": \"" ^ json_escape stmt_uni ^ "\",\n" ^
     "      \"proof_unicode\": \"" ^ json_escape prog_uni ^ "\",\n" ^
+    "      \"axioms_used\": " ^ axms_json ^ ",\n" ^
     "      \"statement_ast\": \"" ^ json_escape (DependentSyntax.termToString (#statement th)) ^ "\"\n" ^
     "    }"
   end;
@@ -921,7 +946,8 @@ fun thm_to_markdown (th: VerifiedTheorems.TheoremRecord) =
     "- **Identifier:** `" ^ name ^ "` (`" ^ num_str ^ "`, kind: `" ^ kind_str ^ "`)\n" ^
     "- **Statement (Unicode):** `" ^ stmt_uni ^ "`\n" ^
     "- **Statement (ANSII):** `" ^ stmt_ansii ^ "`\n" ^
-    "- **Constructive Proof Term:** `" ^ prog_uni ^ "`\n\n"
+    "- **Constructive Proof Term:** `" ^ prog_uni ^ "`\n" ^
+    "- **Axioms Used:** `" ^ render_nbg_axioms_used_plain th ^ "`\n\n"
   end;
 
 fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
@@ -938,9 +964,10 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
     val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)
   in
     "[" ^ num_str ^ " / " ^ name ^ "] (" ^ kind_str ^ ")\n" ^
-    "  Name:       " ^ name ^ "\n" ^
-    "  Statement:  " ^ stmt_uni ^ "\n" ^
-    "  Proof Term: " ^ prog_uni ^ "\n\n"
+    "  Name:        " ^ name ^ "\n" ^
+    "  Statement:   " ^ stmt_uni ^ "\n" ^
+    "  Proof Term:  " ^ prog_uni ^ "\n" ^
+    "  Axioms Used: " ^ render_nbg_axioms_used_plain th ^ "\n\n"
   end;
 
 val nbg_generated_out_dir : string =

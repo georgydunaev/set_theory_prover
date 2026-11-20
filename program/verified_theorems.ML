@@ -7947,7 +7947,105 @@ struct
             end)))
   }
 
-  (* Complete Table of All 225 Theorem Records *)
+  (* 237. Intensionality via Singleton Witness (3.11 AxmIntensionality Bridge):
+          forall x y.
+            (x in {x} /\ (forall z. z in {x} -> z in {y}) /\ (forall z. z in {y} -> z = y)) ->
+            x = y
+          Proves constructively in MKTD2-system that if x belongs to its singleton {x},
+          {x} is a subclass of {y}, and every element of {y} equals y, then x = y. *)
+  val thm_237_intensionality_via_singleton_witness : TheoremRecord = {
+    id = 237,
+    name = "thm_intensionality_via_singleton_witness",
+    statement =
+      Forall "x" TClass (
+        Forall "y" TClass (
+          let
+            val singX = App (Const "singleton", Var "x")
+            val singY = App (Const "singleton", Var "y")
+            val xInSingX = In (Var "x") singX
+            val subSingXY = Forall "z" TClass (Impl (In (Var "z") singX) (In (Var "z") singY))
+            val elimSingY = Forall "z" TClass (Impl (In (Var "z") singY) (Eq (Var "z") (Var "y")))
+          in
+            Impl (And xInSingX (And subSingXY elimSingY))
+                 (Eq (Var "x") (Var "y"))
+          end)),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("y", TClass,
+          let
+            val singX = App (Const "singleton", Var "x")
+            val singY = App (Const "singleton", Var "y")
+            val xInSingX = In (Var "x") singX
+            val subSingXY = Forall "z" TClass (Impl (In (Var "z") singX) (In (Var "z") singY))
+            val elimSingY = Forall "z" TClass (Impl (In (Var "z") singY) (Eq (Var "z") (Var "y")))
+          in
+            Lam ("h", And xInSingX (And subSingXY elimSingY),
+              App (
+                App (Snd (Snd (Var "h")), Var "x"),
+                App (
+                  App (Fst (Snd (Var "h")), Var "x"),
+                  Fst (Var "h"))))
+          end))
+  }
+
+  (* 238. Irreflexivity from Epsilon-Induction / Well-Foundedness Step:
+          forall x.
+            ((forall y. y in x -> (y in y -> False)) /\ x in x) -> False
+          Proves constructively in MKTD2-system that the inductive hypothesis of
+          epsilon-induction at x immediately refutes self-membership x in x. *)
+  val thm_238_irreflexivity_from_well_founded_step : TheoremRecord = {
+    id = 238,
+    name = "thm_irreflexivity_from_well_founded_step",
+    statement =
+      Forall "x" TClass (
+        let
+          val ihAtX = Forall "y" TClass (Impl (In (Var "y") (Var "x")) (Impl (In (Var "y") (Var "y")) (Const "False")))
+          val xInX = In (Var "x") (Var "x")
+        in
+          Impl (And ihAtX xInX) (Const "False")
+        end),
+    proofProgram =
+      Lam ("x", TClass,
+        let
+          val ihAtX = Forall "y" TClass (Impl (In (Var "y") (Var "x")) (Impl (In (Var "y") (Var "y")) (Const "False")))
+          val xInX = In (Var "x") (Var "x")
+        in
+          Lam ("h", And ihAtX xInX,
+            App (
+              App (
+                App (Fst (Var "h"), Var "x"),
+                Snd (Var "h")),
+              Snd (Var "h")))
+        end)
+  }
+
+  (* 239. Burali-Forti Proper Class Step for On:
+          ((Set(On) -> On in On) /\ (On in On -> False)) -> (Set(On) -> False)
+          Proves constructively in MKTD2-system that since any set ordinal belongs to On
+          and On is an ordinal while membership is irreflexive, On cannot be a set. *)
+  val thm_239_burali_forti_ordinal_proper_class_step : TheoremRecord = {
+    id = 239,
+    name = "thm_burali_forti_ordinal_proper_class_step",
+    statement =
+      let
+        val setOn = IsSet (Const "On")
+        val onInOn = In (Const "On") (Const "On")
+      in
+        Impl (And (Impl setOn onInOn) (Impl onInOn (Const "False")))
+             (Impl setOn (Const "False"))
+      end,
+    proofProgram =
+      let
+        val setOn = IsSet (Const "On")
+        val onInOn = In (Const "On") (Const "On")
+      in
+        Lam ("h", And (Impl setOn onInOn) (Impl onInOn (Const "False")),
+          Lam ("hSetOn", setOn,
+            App (Snd (Var "h"), App (Fst (Var "h"), Var "hSetOn"))))
+      end
+  }
+
+  (* Complete Table of All 239 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -8184,7 +8282,10 @@ struct
     thm_233_reduced_var_subst_hit_and_miss,
     thm_234_unary_inter_subset_bin_inter,
     thm_235_reduced_var_subst_diagonal_eval,
-    thm_236_reduced_var_subst_idempotent_self
+    thm_236_reduced_var_subst_idempotent_self,
+    thm_237_intensionality_via_singleton_witness,
+    thm_238_irreflexivity_from_well_founded_step,
+    thm_239_burali_forti_ordinal_proper_class_step
   ]
 
   (* Verification Result Datatype *)
@@ -8260,6 +8361,40 @@ struct
 
   fun startsWithDef (c: string) : bool =
     String.size c >= 4 andalso String.substring (c, 0, 4) = "def_"
+
+  fun startsWithAx (c: string) : bool =
+    String.size c >= 3 andalso String.substring (c, 0, 3) = "ax_"
+
+  fun axiomsUsedInTerm (tm: Term) (acc: string list) : string list =
+    let
+      fun addUnique s xs =
+        if List.exists (fn x => x = s) xs then xs else xs @ [s]
+    in
+      case tm of
+        Const c =>
+          if startsWithAx c orelse startsWithPlan c orelse startsWithDef c
+          then addUnique c acc
+          else acc
+      | Succ u => axiomsUsedInTerm u acc
+      | Pi (_, d, b) => axiomsUsedInTerm b (axiomsUsedInTerm d acc)
+      | Sigma (_, d, b) => axiomsUsedInTerm b (axiomsUsedInTerm d acc)
+      | Id (ty, l, r) => axiomsUsedInTerm r (axiomsUsedInTerm l (axiomsUsedInTerm ty acc))
+      | Refine (_, d, p) => axiomsUsedInTerm p (axiomsUsedInTerm d acc)
+      | Lam (_, d, b) => axiomsUsedInTerm b (axiomsUsedInTerm d acc)
+      | App (f, a) => axiomsUsedInTerm a (axiomsUsedInTerm f acc)
+      | Pair (a, b) => axiomsUsedInTerm b (axiomsUsedInTerm a acc)
+      | Fst p => axiomsUsedInTerm p acc
+      | Snd p => axiomsUsedInTerm p acc
+      | Refl u => axiomsUsedInTerm u acc
+      | NatRec (p, z, s, n) =>
+          axiomsUsedInTerm n (axiomsUsedInTerm s (axiomsUsedInTerm z (axiomsUsedInTerm p acc)))
+      | Let (_, ty, v, b) =>
+          axiomsUsedInTerm b (axiomsUsedInTerm v (axiomsUsedInTerm ty acc))
+      | _ => acc
+    end
+
+  fun axiomsUsed (th: TheoremRecord) : string list =
+    axiomsUsedInTerm (#proofProgram th) []
 
   fun proofKind (th: TheoremRecord) : ProofKind =
     if nameIn definitionalTheoremNames (#name th) then Definitional

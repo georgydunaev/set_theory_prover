@@ -390,7 +390,7 @@ fun intensionality_axm_entry () : Entry =
     ),
   field_yty         = YThm(**YAxm**),
   field_data        = DFm (intensionality_axm_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_11_intensionality : Thm, verified by Thm.checkPipeline and Thm.slow_check): if X and Y are sets and belong to the same classes W, instantiating W with the singleton comprehension class { u : Class | u = X } yields Y = X and hence X = Y.",
   field_cmd         = Unit_id
 };
 
@@ -523,7 +523,7 @@ fun on_ord_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (on_ord_thm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_on_is_ordinal and thm_on_is_transitive : Thm, verified by Thm.checkPipeline and Thm.slow_check); combined with thm_not_in_self, this directly yields the Burali-Forti properness theorem (thm_burali_forti_on_proper : Proper(On)).",
   field_cmd         = Unit_id
 };
 
@@ -1244,7 +1244,7 @@ fun on_ind_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (on_ind_thm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_60_on_inductive : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved without a separate union-set axiom by showing that for any transitive set a in On, (a u {a}) c= Pow(a), so AxmExponent (PowSetAx) and AxmHeredity (HeredityAx) yield Set(a u {a}), which combines with thm_ord_succ_is_ordinal to give (a u {a}) in On.",
   field_cmd         = Unit_id
 };
 
@@ -1330,7 +1330,7 @@ fun v_not_card_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_not_card_thm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_67_v_not_cardinal : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved from first principles by constructing {{emptyset}} in V, showing {{emptyset}} is not transitive and hence not in On, whereas |K| c= On for every class K.",
   field_cmd         = Unit_id
 };
 

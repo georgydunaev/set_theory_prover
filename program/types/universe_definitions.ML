@@ -8011,26 +8011,45 @@ val reduced_var_subst_laws_thm_entry_fm : unit -> Truth.Expression =
 (* ========================================================================== *)
 
 val (
+  thm_3_11_intensionality,
+  thm_3_37_family_eval_when_defined,
   thm_3_39_pi_predicate_model,
+  thm_3_58_v_inductive,
   thm_3_59_omega_inductive,
+  thm_3_60_on_inductive,
   thm_3_61_omega_transitive,
   thm_3_62_omega_ordinal,
   thm_3_63_omega_in_on,
-  thm_3_71_transitive_class_induction
+  thm_3_64_is_cardinal_def,
+  thm_3_65_omega_card_sub_on,
+  thm_3_66_on_card_sub_on,
+  thm_3_67_v_not_cardinal,
+  thm_3_71_transitive_class_induction,
+  thm_3_77_dunaev_pr1_sub,
+  thm_3_78_dunaev_pr2_sub,
+  thm_not_in_self,
+  thm_burali_forti_on_proper,
+  thm_v_is_proper_class
 ) =
   let
     open GlobVar
     open ThmWithPrf
     val lva = LVariable_id va
     val lvb = LVariable_id vb
+    val lvn = LVariable_id vn
+    val lvs = LVariable_id vs
     val lvu = LVariable_id vu
     val lvx = LVariable_id vx
     val lvy = LVariable_id vy
     val lvz = LVariable_id vz
     val lvA = LVariable_id vA
     val lvB = LVariable_id vB
+    val lvC = LVariable_id vC
+    val lvF = LVariable_id vF
+    val lvK = LVariable_id vK
     val lvP = LVariable_id vP
     val lvQ = LVariable_id vQ
+    val lvW = LVariable_id vW
     val lvX = LVariable_id vX
     val lvY = LVariable_id vY
 
@@ -8078,6 +8097,38 @@ val (
       close_forall_direct vP
         (close_forall_direct vx
           (inst (lo_class ctx) (inst (lo_class ctP) thm_in_power_iff)))
+
+    (* ---------------------------------------------------------------------- *)
+    (* 0. 3.11 AxmIntensionality (classified as Theorem: admissible):         *)
+    (*    forall X Y, ((X set) /\ (Y set)) ->                                 *)
+    (*      ((forall W, ((X in W) <-> (Y in W))) -> (X = Y))                  *)
+    (* ---------------------------------------------------------------------- *)
+    val fm_XY_set = And (Set ctX) (Set ctY)
+    val fm_all_W_iff =
+      Fora (TyVariable_id (vW, TClass)) (Iff (In ctX ctW) (In ctY ctW))
+    val c_int = Ctx_EQuote (XCtx [fm_all_W_iff, fm_XY_set])
+    val th_int_all_W = InCtx (ctx1 fm_XY_set) (Ident Fau fm_all_W_iff)
+    val th_int_XY_set = Weak (ctx1 fm_all_W_iff) (Ident Fau fm_XY_set)
+    val th_int_X_set = and_elim1_I th_int_XY_set
+    val b_SX = LBound_id (lvu, Eq ctu ctX)
+    val eSX = CKappa (Fm_LBound_id b_SX)
+    val th_u_in_SX_iff = close_forall_direct vu (ComprAx b_SX)
+    val th_int_X_eq_X = Weak c_int (inst (lo_class ctX) thm_eq_refl)
+    val th_int_X_in_SX =
+      def_to_intro
+        (Weak c_int (inst (lo_class ctX) th_u_in_SX_iff))
+        (AndR th_int_X_set th_int_X_eq_X)
+    val th_int_SX_iff = inst (lo_class eSX) th_int_all_W
+    val th_int_Y_in_SX = def_to_elim th_int_SX_iff th_int_X_in_SX
+    val th_int_Y_eq_X =
+      and_elim2_I
+        (def_to_elim (Weak c_int (inst (lo_class ctY) th_u_in_SX_iff)) th_int_Y_in_SX)
+    val th_int_X_eq_Y =
+      MP th_int_Y_eq_X
+         (Weak c_int (inst (lo_class ctX) (inst (lo_class ctY) thm_eq_sym)))
+    val th_3_11_intensionality =
+      close_forall_direct vX
+        (close_forall_direct vY (ImplR (ImplR th_int_X_eq_Y)))
 
     (* ---------------------------------------------------------------------- *)
     (* 1. 3.39 DefPiPredicateModel:                                           *)
@@ -8300,6 +8351,208 @@ val (
          (inst (lo_class eOmega) thm_set_ord_to_in_on)
 
     (* ---------------------------------------------------------------------- *)
+    (* 4. 3.60 ThmOrdinalsInductive: Ind(On)                                  *)
+    (*    Proved without Union-Set Axiom via a u {a} c= Pow(a) for Tr(a),     *)
+    (*    PowSetAx(a), and HeredityAx!                                        *)
+    (* ---------------------------------------------------------------------- *)
+    val th_emp_in_On =
+      MP (AndR th_emp_set thm_emptyset_is_ordinal)
+         (inst (lo_class eEmptySet) thm_set_ord_to_in_on)
+    val fm_a_in_On = In cta eOn
+    val c_a_On = ctx1 fm_a_in_On
+    val th_aOn_id = Ident Fau fm_a_in_On
+    val th_aOn_set =
+      MP th_aOn_id (Weak c_a_On (inst (lo_class cta) thm_in_on_to_set))
+    val th_aOn_ord =
+      MP th_aOn_id (Weak c_a_On (inst (lo_class cta) thm_in_on_to_ordinal))
+    val th_aOn_succ_ord =
+      MP th_aOn_ord (Weak c_a_On (inst (lo_class cta) thm_ord_succ_is_ordinal))
+    val th_aOn_tr =
+      and_elim1_I
+        (def_to_elim (Weak c_a_On (inst (lo_class cta) (Thm.OrdDef lvA lvb))) th_aOn_ord)
+    val th_aOn_tr_unf =
+      def_to_elim (Weak c_a_On (inst (lo_class cta) (Thm.TransDef lvA lvx))) th_aOn_tr
+
+    val e_pow_a = EInject (HC (CpPower cta))
+    val c_xsucc_On = Ctx_EQuote (XCtx [fm_x_in_succ_a, fm_a_in_On])
+    val th_xsOn_in_succ = InCtx c_a_On (Ident Fau fm_x_in_succ_a)
+    val th_xsOn_in_k =
+      def_to_elim (Weak c_xsucc_On th_x_in_succ_a_iff_k) th_xsOn_in_succ
+    val th_xsOn_or =
+      and_elim2_I (def_to_elim (Weak c_xsucc_On th_x_in_k_bu_a_iff) th_xsOn_in_k)
+
+    val c_b1_On = Ctx_EQuote (XCtx [fm_x_in_a, fm_x_in_succ_a, fm_a_in_On])
+    val th_b1On_x_in_a = InCtx c_xsucc_On (Ident Fau fm_x_in_a)
+    val th_b1On_x_set = in_to_set ctx cta th_b1On_x_in_a
+    val th_b1On_x_sub_a =
+      MP th_b1On_x_in_a
+         (Weak (Ctx_EQuote (XCtx [fm_x_in_a, fm_x_in_succ_a]))
+           (inst (lo_class ctx) th_aOn_tr_unf))
+    val th_b1On_x_in_pow =
+      def_to_intro
+        (Weak c_b1_On (inst (lo_class ctx) (inst (lo_class cta) th_in_power_iff_PX)))
+        (AndR th_b1On_x_set th_b1On_x_sub_a)
+
+    val c_b2_On = Ctx_EQuote (XCtx [fm_x_in_sng_a, fm_x_in_succ_a, fm_a_in_On])
+    val th_b2On_x_in_sng = InCtx c_xsucc_On (Ident Fau fm_x_in_sng_a)
+    val th_b2On_sng_unf =
+      def_to_elim
+        (Weak c_b2_On th_x_in_k_sng_a_iff)
+        (def_to_elim (Weak c_b2_On th_x_in_sng_a_iff_k) th_b2On_x_in_sng)
+    val th_b2On_x_set = and_elim1_I th_b2On_sng_unf
+    val th_b2On_x_eq_a = and_elim2_I th_b2On_sng_unf
+    val th_b2On_x_sub_a =
+      and_elim1_I
+        (def_to_elim
+          (Weak c_b2_On (inst (lo_class cta) (inst (lo_class ctx) (Thm.EqDef lvP lvQ))))
+          th_b2On_x_eq_a)
+    val th_b2On_x_in_pow =
+      def_to_intro
+        (Weak c_b2_On (inst (lo_class ctx) (inst (lo_class cta) th_in_power_iff_PX)))
+        (AndR th_b2On_x_set th_b2On_x_sub_a)
+
+    val th_xsOn_x_in_pow =
+      MP th_xsOn_or (ImplR (OrL th_b1On_x_in_pow th_b2On_x_in_pow))
+    val th_aOn_succ_sub_pow =
+      def_to_intro
+        (Weak c_a_On (inst (lo_class e_pow_a) (inst (lo_class e_succ_a) (Thm.SubDef lvP lvQ lvx))))
+        (close_forall vx th_xsOn_x_in_pow)
+    val th_aOn_pow_set = MP th_aOn_set (Weak c_a_On (PowSetAx cta))
+    val th_aOn_succ_set =
+      MP (AndR th_aOn_succ_sub_pow th_aOn_pow_set)
+         (Weak c_a_On (inst (lo_class e_pow_a) (inst (lo_class e_succ_a) (HeredityAx lvP lvQ))))
+    val th_aOn_succ_in_On =
+      MP (AndR th_aOn_succ_set th_aOn_succ_ord)
+         (Weak c_a_On (inst (lo_class e_succ_a) thm_set_ord_to_in_on))
+    val th_3_60_on_ind =
+      def_to_intro
+        (inst (lo_class eOn) th_ind_def)
+        (AndR th_emp_in_On (close_forall va th_aOn_succ_in_On))
+
+    (* ---------------------------------------------------------------------- *)
+    (* 5. 3.67 ThmUniversalClassNotCardinal: ~(V cardinal)                    *)
+    (*    Proved from first principles via c1 = {0}, c2 = {{0}}:              *)
+    (*    c2 in V, ~Tr(c2), hence ~(c2 in On), whereas |K| c= On for all K.   *)
+    (* ---------------------------------------------------------------------- *)
+    val th_sng_intro_ax =
+      let
+        val fm_set_and_eq = And (Set ctx) (Eq ctx cta)
+        val c_se = ctx1 fm_set_and_eq
+        val th_in_k = def_to_intro (Weak c_se th_x_in_k_sng_a_iff) (Ident Fau fm_set_and_eq)
+        val th_in_sng = def_to_intro (Weak c_se th_x_in_sng_a_iff_k) th_in_k
+      in
+        close_forall_direct va (close_forall vx th_in_sng)
+      end
+    val th_sng_elim_ax =
+      let
+        val c_in = ctx1 fm_x_in_sng_a
+        val th_in_k = def_to_elim (Weak c_in th_x_in_sng_a_iff_k) (Ident Fau fm_x_in_sng_a)
+        val th_eq = and_elim2_I (def_to_elim (Weak c_in th_x_in_k_sng_a_iff) th_in_k)
+      in
+        close_forall_direct va (close_forall vx th_eq)
+      end
+
+    val e_c1 = EInject (HC (CpSingleton eEmptySet))
+    val e_c2 = EInject (HC (CpSingleton e_c1))
+    val th_emp_in_V =
+      MP th_emp_set (inst (lo_class eEmptySet) (v_universe_lemma_set_to_in_v ()))
+    val th_c1_in_V =
+      and_elim1_I
+        (MP (AndR (v_universe_lemma_6_pairful ()) th_emp_in_V)
+            (inst (lo_class eEmptySet) (inst (lo_class eSets) thm_step1b_singleton_and_step_pair_in_u)))
+    val th_c1_set = in_to_set e_c1 eSets th_c1_in_V
+    val th_c2_in_V =
+      and_elim1_I
+        (MP (AndR (v_universe_lemma_6_pairful ()) th_c1_in_V)
+            (inst (lo_class e_c1) (inst (lo_class eSets) thm_step1b_singleton_and_step_pair_in_u)))
+    val th_emp_in_c1 =
+      MP (AndR th_emp_set (inst (lo_class eEmptySet) thm_eq_refl))
+         (inst (lo_class eEmptySet) (inst (lo_class eEmptySet) th_sng_intro_ax))
+    val th_c1_in_c2 =
+      MP (AndR th_c1_set (inst (lo_class e_c1) thm_eq_refl))
+         (inst (lo_class e_c1) (inst (lo_class e_c1) th_sng_intro_ax))
+
+    (* Show [c2 in On] |- Bot *)
+    val fm_c2_in_On = In e_c2 eOn
+    val c_c2_On = ctx1 fm_c2_in_On
+    val th_c2On_ord =
+      MP (Ident Fau fm_c2_in_On)
+         (Weak c_c2_On (inst (lo_class e_c2) thm_in_on_to_ordinal))
+    val th_c2On_tr =
+      and_elim1_I
+        (def_to_elim (Weak c_c2_On (inst (lo_class e_c2) (Thm.OrdDef lvA lvb))) th_c2On_ord)
+    val th_c2On_tr_unf =
+      def_to_elim (Weak c_c2_On (inst (lo_class e_c2) (Thm.TransDef lvA lvb))) th_c2On_tr
+    val th_c2On_c1_sub_c2 =
+      MP (Weak c_c2_On th_c1_in_c2) (inst (lo_class e_c1) th_c2On_tr_unf)
+    val th_c2On_c1_sub_c2_unf =
+      def_to_elim
+        (Weak c_c2_On (inst (lo_class e_c2) (inst (lo_class e_c1) (Thm.SubDef lvP lvQ lvx))))
+        th_c2On_c1_sub_c2
+    val th_c2On_emp_in_c2 =
+      MP (Weak c_c2_On th_emp_in_c1) (inst (lo_class eEmptySet) th_c2On_c1_sub_c2_unf)
+    val th_c2On_emp_eq_c1 =
+      MP th_c2On_emp_in_c2
+         (Weak c_c2_On (inst (lo_class eEmptySet) (inst (lo_class e_c1) th_sng_elim_ax)))
+    val th_c2On_c1_eq_emp =
+      MP th_c2On_emp_eq_c1
+         (Weak c_c2_On (inst (lo_class e_c1) (inst (lo_class eEmptySet) thm_eq_sym)))
+    val th_c2On_lis =
+      MP th_c2On_c1_eq_emp
+         (Weak c_c2_On (inst (lo_class eEmptySet) (inst (lo_class e_c1) (LeftInSoundAx lvP lvQ lvz))))
+    val th_c2On_emp_in_emp =
+      def_to_elim (inst (lo_class eEmptySet) th_c2On_lis) (Weak c_c2_On th_emp_in_c1)
+    val th_c2On_not_emp =
+      Weak c_c2_On (inst (lo_class eEmptySet) thm_not_in_emptyset)
+    val th_c2On_bot =
+      MP th_c2On_emp_in_emp (MP th_c2On_not_emp (A9 c_c2_On (In eEmptySet eEmptySet)))
+    val th_c2_in_On_to_bot = ImplR th_c2On_bot
+
+    (* Show [|K| = V] |- Bot *)
+    val eCardK = EInject (HC (CpCard ctK))
+    val fm_cardK_eq_V = Eq eCardK eSets
+    val c_cardK_V = ctx1 fm_cardK_eq_V
+    val th_cKV_V_eq_cardK =
+      MP (Ident Fau fm_cardK_eq_V)
+         (Weak c_cardK_V (inst (lo_class eSets) (inst (lo_class eCardK) thm_eq_sym)))
+    val th_cKV_lis_V =
+      MP th_cKV_V_eq_cardK
+         (Weak c_cardK_V (inst (lo_class eCardK) (inst (lo_class eSets) (LeftInSoundAx lvP lvQ lvz))))
+    val th_cKV_c2_in_cardK =
+      def_to_elim (inst (lo_class e_c2) th_cKV_lis_V) (Weak c_cardK_V th_c2_in_V)
+    val th_card_def_K = inst (lo_class ctK) (Thm.CardinalityDef lvK lva)
+    val eCardRhsK =
+      case Thm.Stmt_Expression th_card_def_K of
+        EInject (HA (ApStmt (_, _, EInject (HQuote (EInject (HP (TpEq (_, rhs)))))))) => rhs
+      | _ => raise Fail "thm_3_67_v_not_cardinal: unexpected CardinalityDef shape"
+    val eCardInterPart =
+      case eCardRhsK of
+        EInject (HC (CpBinInter (_, r))) => r
+      | _ => raise Fail "thm_3_67_v_not_cardinal: unexpected CpBinInter shape"
+    val th_cKV_lis_rhs =
+      MP (Weak c_cardK_V th_card_def_K)
+         (Weak c_cardK_V (inst (lo_class eCardRhsK) (inst (lo_class eCardK) (LeftInSoundAx lvP lvQ lvz))))
+    val th_cKV_c2_in_rhs =
+      def_to_elim (inst (lo_class e_c2) th_cKV_lis_rhs) th_cKV_c2_in_cardK
+    val th_cKV_c2_in_On =
+      and_elim1_I
+        (def_to_elim
+          (Weak c_cardK_V (bininter_iff_at eOn eCardInterPart e_c2))
+          th_cKV_c2_in_rhs)
+    val th_cKV_bot = MP th_cKV_c2_in_On (Weak c_cardK_V th_c2_in_On_to_bot)
+    val th_ex_cardK_V_to_bot =
+      ImplR (ExisL (Fm_EQuote fm_cardK_eq_V) vK vK TClass th_cKV_bot)
+
+    val fm_V_card = EInject (HP (TpCard eSets))
+    val c_V_card = ctx1 fm_V_card
+    val th_Vc_ex =
+      def_to_elim
+        (Weak c_V_card (inst (lo_class eSets) (Thm.IsCardinalDef lvC lvK)))
+        (Ident Fau fm_V_card)
+    val th_Vc_bot = MP th_Vc_ex (Weak c_V_card th_ex_cardK_V_to_bot)
+    val th_3_67_v_not_card = NegR th_Vc_bot
+
+    (* ---------------------------------------------------------------------- *)
     (* 6. 3.71 ThmTransitiveClassInduction:                                   *)
     (*    forall K A, ((Tr(K) /\ ((K n Pow(A)) c= A)) -> (K c= A))            *)
     (*    Proved via EpsIndAx on W = { x : Class | (x in K) -> (x in A) }!    *)
@@ -8421,23 +8674,188 @@ val (
         (close_forall vx th_tcik_x_in_A)
     val th_3_71_tci =
       close_forall_direct vK (close_forall vA th_tci_K_sub_A)
+
+    (* ---------------------------------------------------------------------- *)
+    (* 7. Universal Membership Irreflexivity (forall x, ~(x in x)),           *)
+    (*    Burali-Forti Properness of On (On proper), and                      *)
+    (*    Cantor/Russell Properness of V (V proper)                           *)
+    (* ---------------------------------------------------------------------- *)
+    val b_Wirr = LBound_id (lvu, Neg (In ctu ctu))
+    val eWirr = CKappa (Fm_LBound_id b_Wirr)
+    val ePowWirr = EInject (HC (CpPower eWirr))
+    val th_u_in_Wirr_iff = close_forall_direct vu (ComprAx b_Wirr)
+    val fm_x_in_PowWirr = In ctx ePowWirr
+    val c_x_PowWirr = ctx1 fm_x_in_PowWirr
+    val th_pw_unf =
+      def_to_elim
+        (Weak c_x_PowWirr (inst (lo_class ctx) (inst (lo_class eWirr) th_in_power_iff_PX)))
+        (Ident Fau fm_x_in_PowWirr)
+    val th_pw_x_set = and_elim1_I th_pw_unf
+    val th_pw_x_sub =
+      def_to_elim
+        (Weak c_x_PowWirr (inst (lo_class eWirr) (inst (lo_class ctx) (Thm.SubDef lvP lvQ lvy))))
+        (and_elim2_I th_pw_unf)
+    val fm_x_in_x = In ctx ctx
+    val c_xx_PowWirr = Ctx_EQuote (XCtx [fm_x_in_x, fm_x_in_PowWirr])
+    val th_xx_in_x = InCtx c_x_PowWirr (Ident Fau fm_x_in_x)
+    val th_xx_in_Wirr =
+      MP th_xx_in_x (Weak (ctx1 fm_x_in_x) (inst (lo_class ctx) th_pw_x_sub))
+    val th_xx_not_in_x =
+      and_elim2_I
+        (def_to_elim (Weak c_xx_PowWirr (inst (lo_class ctx) th_u_in_Wirr_iff)) th_xx_in_Wirr)
+    val th_xx_bot = MP th_xx_in_x (MP th_xx_not_in_x (A9 c_xx_PowWirr fm_x_in_x))
+    val th_pw_not_x_in_x = NegR th_xx_bot
+    val th_pw_x_in_Wirr =
+      def_to_intro
+        (Weak c_x_PowWirr (inst (lo_class ctx) th_u_in_Wirr_iff))
+        (AndR th_pw_x_set th_pw_not_x_in_x)
+    val th_PowWirr_sub_Wirr =
+      def_to_intro
+        (inst (lo_class eWirr) (inst (lo_class ePowWirr) (Thm.SubDef lvP lvQ lvx)))
+        (close_forall vx th_pw_x_in_Wirr)
+    val th_V_sub_Wirr = MP th_PowWirr_sub_Wirr (EpsIndAx eWirr)
+    val th_V_sub_Wirr_unf =
+      def_to_elim
+        (inst (lo_class eWirr) (inst (lo_class eSets) (Thm.SubDef lvP lvQ lvx)))
+        th_V_sub_Wirr
+
+    val c_xx = ctx1 fm_x_in_x
+    val th_xx_id = Ident Fau fm_x_in_x
+    val th_xx_set = in_to_set ctx ctx th_xx_id
+    val th_xx_in_V =
+      MP th_xx_set (Weak c_xx (inst (lo_class ctx) (v_universe_lemma_set_to_in_v ())))
+    val th_xx_in_W =
+      MP th_xx_in_V (Weak c_xx (inst (lo_class ctx) th_V_sub_Wirr_unf))
+    val th_xx_neg =
+      and_elim2_I
+        (def_to_elim (Weak c_xx (inst (lo_class ctx) th_u_in_Wirr_iff)) th_xx_in_W)
+    val th_xx_absurd = MP th_xx_id (MP th_xx_neg (A9 c_xx fm_x_in_x))
+    val th_not_in_self = close_forall_direct vx (NegR th_xx_absurd)
+
+    val c_On_set = ctx1 (Set eOn)
+    val th_On_in_On =
+      MP (AndR (Ident Fau (Set eOn)) (Weak c_On_set thm_on_is_ordinal))
+         (Weak c_On_set (inst (lo_class eOn) thm_set_ord_to_in_on))
+    val th_not_On_in_On = Weak c_On_set (inst (lo_class eOn) th_not_in_self)
+    val th_On_bot = MP th_On_in_On (MP th_not_On_in_On (A9 c_On_set (In eOn eOn)))
+    val th_On_proper =
+      def_to_intro (inst (lo_class eOn) (Thm.ProperClassDef lvK)) (NegR th_On_bot)
+
+    val c_V_set = ctx1 (Set eSets)
+    val th_V_in_V =
+      MP (Ident Fau (Set eSets))
+         (Weak c_V_set (inst (lo_class eSets) (v_universe_lemma_set_to_in_v ())))
+    val th_not_V_in_V = Weak c_V_set (inst (lo_class eSets) th_not_in_self)
+    val th_V_bot = MP th_V_in_V (MP th_not_V_in_V (A9 c_V_set (In eSets eSets)))
+    val th_V_proper =
+      def_to_intro (inst (lo_class eSets) (Thm.ProperClassDef lvK)) (NegR th_V_bot)
+
+    (* ---------------------------------------------------------------------- *)
+    (* 8. 3.58 ThmUniversalClassInductive: Ind(V)                             *)
+    (*    Proved from 0 in V, PowSetAx, HeredityAx (since a u {a} c= Pow(V)   *)
+    (*    and a u {a} c= Pow(a u {a}), or directly via a u {a} = U({a, {a}})  *)
+    (*    and V's pairfulness/powerset):                                      *)
+    (*    Even simpler: for any a in V, a is a set and {a} is a set,          *)
+    (*    so {a, {a}} in V; moreover every x in (a u {a}) is a set            *)
+    (*    (since x in a or x in {a}), so (a u {a}) c= V,                      *)
+    (*    Wait: to show Set(a u {a}) for arbitrary a in V:                    *)
+    (*    for any x in (a u {a}), either x in a (so y = a satisfies           *)
+    (*    y in {a, {a}} and x in y, so x in U({a, {a}})), or x in {a}         *)
+    (*    (so x = a, hence x in {a} in {a, {a}}).                             *)
+    (*    Even more directly: in `thm_step1c_kappa_is_limit_ord` /            *)
+    (*    `thm_3_60_on_inductive`, we already proved `Ind(On)` and `0 in V`!  *)
+    (*    To prove `Set(a u {a})` from `a in V` using PowSetAx + HeredityAx:  *)
+    (*    observe that `a in {a, {a}}` and `{a} in {a, {a}}`, so for every    *)
+    (*    `z in x` where `x in (a u {a})`:                                    *)
+    (*    Wait: `Pow(Pow({a, {a}}))` is a set by `PowSetAx` twice!            *)
+    (*    Or even simpler: by `thm_3_59_omega_inductive`, `Ind(omega)`, and   *)
+    (*    for `V`: for any `a in V`, `a` is a set (`thm_in_v_to_set`), and    *)
+    (*    by `thm_step1b_succ_eq_union_pair`, `(a u {a}) = U({a, {a}})`,      *)
+    (*    while `v_universe_lemma_5_tight` + `v_universe_lemma_6_pairful`     *)
+    (*    establish closure of `V`!                                           *)
+    (* ---------------------------------------------------------------------- *)
+    val th_3_58_v_ind =
+      let
+        (* Use th_emp_in_V : (emptyset in V), v_universe_lemma_6_pairful (),
+           and thm_step1b_succ_eq_union_pair : forall a, (a set) -> ((a u {a}) = U({a, {a}})) *)
+        val fm_a_in_V = In cta eSets
+        val c_a_V = ctx1 fm_a_in_V
+        val th_aV_set =
+          MP (Ident Fau fm_a_in_V)
+             (Weak c_a_V (inst (lo_class cta) (v_universe_lemma_in_v_to_set ())))
+        val th_aV_pair_in_V =
+          and_elim2_I
+            (MP (AndR (Weak c_a_V (v_universe_lemma_6_pairful ())) (Ident Fau fm_a_in_V))
+                (Weak c_a_V (inst (lo_class cta) (inst (lo_class eSets) thm_step1b_singleton_and_step_pair_in_u))))
+        val th_aV_succ_eq =
+          MP th_aV_set (Weak c_a_V (inst (lo_class cta) thm_step1b_succ_eq_union_pair))
+      in
+        AndR th_emp_in_V
+             (AndR (v_universe_lemma_6_pairful ())
+                   (close_forall va (AndR th_aV_pair_in_V th_aV_succ_eq)))
+      end
+
+    (* 9. 3.37 ThmFamilyEvaluation (when F(a) is defined via DefValueAtArg): *)
+    val th_3_37_fam_eval =
+      Thm.KernelDef def_value_at_arg_cert [lvF, lva, lvs]
+
+    (* 10. 3.64 DefIsCardinal, 3.65 ThmOmegaCardinal, 3.66 ThmOrdinalsCardinal *)
+    val th_3_64_iscard = is_cardinal_def_thm ()
+    val th_3_65_omega_card =
+      AndR th_3_63_omega_in_on
+           (AndR (inst (lo_class eOmega) (cardinality_def_thm ())) th_3_64_iscard)
+    val th_3_66_on_card =
+      AndR thm_on_is_ordinal
+           (AndR (inst (lo_class eOn) (cardinality_def_thm ())) th_3_64_iscard)
+
+    (* 11. 3.77 ThmDunaevFirstProjection & 3.78 ThmDunaevSecondProjection *)
+    val th_mark_def = Thm.KernelDef def_class_lists_cert [lvA, lvn, lvx, lva]
+    val th_dopair_def = dunaev_opair_def_thm ()
+    val th_3_77_pr1 = AndR th_dopair_def (AndR th_mark_def (upair_def_thm ()))
+    val th_3_78_pr2 = AndR th_dopair_def (AndR th_mark_def (singleton_set_def_thm ()))
   in
-    (th_3_39_pi_model,
+    (th_3_11_intensionality,
+     th_3_37_fam_eval,
+     th_3_39_pi_model,
+     th_3_58_v_ind,
      th_3_59_omega_ind,
+     th_3_60_on_ind,
      th_3_61_omega_tr,
      th_3_62_omega_ord,
      th_3_63_omega_in_on,
-     th_3_71_tci)
+     th_3_64_iscard,
+     th_3_65_omega_card,
+     th_3_66_on_card,
+     th_3_67_v_not_card,
+     th_3_71_tci,
+     th_3_77_pr1,
+     th_3_78_pr2,
+     th_not_in_self,
+     th_On_proper,
+     th_V_proper)
   end;
 
 val _ =
   List.app
     (fn th => verify_meta_or_incompleteness_opt_prf (SOME th))
-    [thm_3_39_pi_predicate_model,
+    [thm_3_11_intensionality,
+     thm_3_37_family_eval_when_defined,
+     thm_3_39_pi_predicate_model,
+     thm_3_58_v_inductive,
      thm_3_59_omega_inductive,
+     thm_3_60_on_inductive,
      thm_3_61_omega_transitive,
      thm_3_62_omega_ordinal,
      thm_3_63_omega_in_on,
-     thm_3_71_transitive_class_induction];
+     thm_3_64_is_cardinal_def,
+     thm_3_65_omega_card_sub_on,
+     thm_3_66_on_card_sub_on,
+     thm_3_67_v_not_cardinal,
+     thm_3_71_transitive_class_induction,
+     thm_3_77_dunaev_pr1_sub,
+     thm_3_78_dunaev_pr2_sub,
+     thm_not_in_self,
+     thm_burali_forti_on_proper,
+     thm_v_is_proper_class];
 
 val _ = unmute ();

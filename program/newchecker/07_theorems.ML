@@ -960,6 +960,89 @@ fun Thm_toPrf (thm:Thm) : Prf =
     else
       NONE;
 
+  fun add_unique_str (s: string) (acc: string list) : string list =
+    if List.exists (fn x => x = s) acc then acc else acc @ [s];
+
+  fun merge_unique_strs (l1: string list) (l2: string list) : string list =
+    List.foldl (fn (s, acc) => add_unique_str s acc) l1 l2;
+
+  fun axioms_used (Prf_id p : Prf) : string list =
+    case p of
+        PA0_prf _ => ["AxmDiscourseNonEmpty"]
+      | PA1_prf _ => ["AxmPropWeakening"]
+      | PA2_prf _ => ["AxmPropFrege"]
+      | PA3_prf _ => ["AxmPropConjLeft"]
+      | PA4_prf _ => ["AxmPropConjRight"]
+      | PA5_prf _ => ["AxmPropConjIntro"]
+      | PA6_prf _ => ["AxmPropDisjLeft"]
+      | PA7_prf _ => ["AxmPropDisjRight"]
+      | PA8_prf _ => ["AxmPropDisjElim"]
+      | PA9_prf _ => ["AxmPropNegElim"]
+      | PA10_prf _ => ["AxmPropNegIntro"]
+      | PA11_prf _ => ["AxmPropExFalso"]
+      | PA12_prf _ => ["AxmPropExcludedMiddle"]
+      | PA13_prf _ => ["AxmPropVerum"]
+      | PComprAx_prf _ => ["RulClassComprehension"]
+      | PEpsIndAx_prf _ => ["AxmRegularity"]
+      | PPowSetAx_prf _ => ["AxmExponent"]
+      | PLeftInSoundAx_prf _ => ["AxmLeftInSound"]
+      | PRightInSoundAx_prf _ => ["AxmRightInSound"]
+      | PHeredityAx_prf _ => ["AxmHeredity"]
+      | PSizeLimAx_prf _ => ["AxmSizeLimitation"]
+      | POmegaSetAx_prf => ["AxmOmegaIsSet"]
+      | PVUniverseAx_prf => ["AxmUniversalClassIsUniverseBackup"]
+      | PImplR_prf p1 => axioms_used p1
+      | PAnd1L_prf (_, p1) => axioms_used p1
+      | PAnd2L_prf (_, p1) => axioms_used p1
+      | PAndR_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
+      | POr1R_prf (_, p1) => axioms_used p1
+      | POr2R_prf (_, p1) => axioms_used p1
+      | POrL_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
+      | PNegR_prf p1 => axioms_used p1
+      | PNegL_prf (_, p1) => axioms_used p1
+      | PForaL_prf (_, _, _, p1) => axioms_used p1
+      | PExisR_prf (_, _, _, p1) => axioms_used p1
+      | PForaR_prf (_, _, _, _, p1) => axioms_used p1
+      | PExisL_prf (_, _, _, _, p1) => axioms_used p1
+      | PWeakening_prf (_, p1) => axioms_used p1
+      | PWeak_prf (_, p1) => axioms_used p1
+      | PInCtx_prf (_, p1) => axioms_used p1
+      | POmnis_prf p1 => axioms_used p1
+      | PCredo_prf p1 => axioms_used p1
+      | PMP_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
+      | PCut_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
+      | PImplL_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
+      | _ => [];
+
+  fun defs_used (Prf_id p : Prf) : string list =
+    case p of
+        PKernelDef_prf (nm, _) => [nm]
+      | PIffDef_prf _ => ["DefIff"]
+      | PCardLessOrderAx_prf _ => ["DefCardLess"]
+      | PPairSetAx_prf _ => ["DefUnorderedPair"]
+      | PImplR_prf p1 => defs_used p1
+      | PAnd1L_prf (_, p1) => defs_used p1
+      | PAnd2L_prf (_, p1) => defs_used p1
+      | PAndR_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
+      | POr1R_prf (_, p1) => defs_used p1
+      | POr2R_prf (_, p1) => defs_used p1
+      | POrL_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
+      | PNegR_prf p1 => defs_used p1
+      | PNegL_prf (_, p1) => defs_used p1
+      | PForaL_prf (_, _, _, p1) => defs_used p1
+      | PExisR_prf (_, _, _, p1) => defs_used p1
+      | PForaR_prf (_, _, _, _, p1) => defs_used p1
+      | PExisL_prf (_, _, _, _, p1) => defs_used p1
+      | PWeakening_prf (_, p1) => defs_used p1
+      | PWeak_prf (_, p1) => defs_used p1
+      | PInCtx_prf (_, p1) => defs_used p1
+      | POmnis_prf p1 => defs_used p1
+      | PCredo_prf p1 => defs_used p1
+      | PMP_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
+      | PCut_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
+      | PImplL_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
+      | _ => [];
+
   (*List.last ((0,oldthm,0)::h)*)
       (*List.hd (List.concat [h, [(0,oldthm,0)]])*)
   (* of Stmt_Expression * Prf *)

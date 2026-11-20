@@ -1438,7 +1438,7 @@ fun sort_to_proof (s: Entry_Sort) : string =
   case s of
       YAxm => "Postulated (Kernel Axiom)"
     | YDef => "Definitional (Kernel AST)"
-    | YThm => "Verified (Kernel)"
+    | YThm => "Verified"
     | YRul => "Primitive / Derived Rule (Kernel)"
     | YEmp => "Formalized Statement (Kernel AST)";
 
@@ -2049,7 +2049,7 @@ fun lookup_prf_constructor (ename: string) : string =
     | "AxmLeftInSound"               => "PLeftInSoundAx_prf (X, Y, Z)"
     | "AxmRightInSound"              => "PRightInSoundAx_prf (X, Y, W)"
     | "AxmExtensionality"            => "PExtDef_prf (X, Y, z)"
-    | "AxmIntensionality"            => "PIntDef_prf (X, Y, Z)"
+    | "AxmIntensionality"            => "thm_3_11_intensionality (PForaR_prf / PImplR_prf / PComprAx_prf / PLeftInSoundAx_prf)"
     | "AxmHeredity"                  => "PHeredityAx_prf (A, B)"
     | "AxmExponent"                  => "PPowSetAx_prf (X)"
     | "AxmRegularity"                => "PEpsIndAx_prf (X)"
@@ -2076,7 +2076,7 @@ fun lookup_prf_constructor (ename: string) : string =
     | "DefSetFunction"               => "TpFunc (f)"
     | "DefSemiSingleton"             => "PSemiSingletonDef_prf (s, x, y)"
     | "DefSemiSingletonSubclass"     => "PSemiSingletonSubclassDef_prf (s, A)"
-    | "ThmFamilyEvaluation"          => "CpValOf (F, x)"
+    | "ThmFamilyEvaluation"          => "thm_3_37_family_eval_when_defined (PKernelDef_prf)"
     | "DefSigmaModel"                => "PKernelDef_prf (def_sigma_model_cert, [B, x, y, s, a, b])"
     | "DefPiPredicateModel"          => "thm_3_39_pi_predicate_model (PForaR_prf / PImplR_prf / PForaL_prf)"
     | "DefCardLessEq"                => "TpLessEq (A, B)"
@@ -2097,18 +2097,18 @@ fun lookup_prf_constructor (ename: string) : string =
     | "DefInductiveClass"            => "TpInd (X)"
     | "DefOmega"                     => "CpOmega"
     | "AxmOmegaIsSet"                => "POmegaSetAx_prf"
-    | "ThmUniversalClassInductive"   => "TpInd (V)"
+    | "ThmUniversalClassInductive"   => "thm_3_58_v_inductive (PAndR_prf / PForaR_prf / PPairSetAx_prf / PComprAx_prf)"
     | "ThmOmegaInductive"            => "thm_3_59_omega_inductive (PKernelDef_prf / PAndR_prf / PForaR_prf)"
-    | "ThmOrdinalsInductive"         => "TpInd (On)"
+    | "ThmOrdinalsInductive"         => "thm_3_60_on_inductive (PKernelDef_prf / PPowSetAx_prf / PHeredityAx_prf / PComprAx_prf)"
     | "ThmOmegaTransitive"           => "thm_3_61_omega_transitive (PTransDef_prf / PSubDef_prf / PComprAx_prf)"
     | "ThmOmegaOrdinal"              => "thm_3_62_omega_ordinal (POrdDef_prf / PAndR_prf / PForaR_prf)"
     | "ThmOmegaInOrdinals"           => "thm_3_63_omega_in_on (PMP_prf / POmegaSetAx_prf / PComprAx_prf)"
-    | "DefIsCardinal"                => "TpCard (K)"
-    | "ThmOmegaCardinal"             => "TpCard (\207\137)"
-    | "ThmOrdinalsCardinal"          => "TpCard (On)"
-    | "ThmUniversalClassNotCardinal" => "TpCard (V)"
+    | "DefIsCardinal"                => "thm_3_64_is_cardinal_def (PKernelDef_prf)"
+    | "ThmOmegaCardinal"             => "thm_3_65_omega_card_sub_on (PAndR_prf / POmegaSetAx_prf / PKernelDef_prf)"
+    | "ThmOrdinalsCardinal"          => "thm_3_66_on_card_sub_on (PAndR_prf / PComprAx_prf / PKernelDef_prf)"
+    | "ThmUniversalClassNotCardinal" => "thm_3_67_v_not_cardinal (PNegR_prf / PPairSetAx_prf / PLeftInSoundAx_prf / PKernelDef_prf)"
     | "DefGrothendieckUniverse"      => "PUniverseDef_prf (U)"
-    | "ThmUniversalClassIsUniverse"  => "PVUniverseAx_prf"
+    | "ThmUniversalClassIsUniverse"  => "v_universe_thm (PAndR_prf / POmegaSetAx_prf / PHeredityAx_prf / PPowSetAx_prf / PSizeLimAx_prf / PPairSetAx_prf)"
     | "AxmUniversalClassIsUniverseBackup" => "PVUniverseAx_prf"
     | "AxmTarskiUniverses"           => "PUniverseAx_prf (U)"
     | "ThmTransitiveClassInduction"  => "thm_3_71_transitive_class_induction (PForaR_prf / PEpsIndAx_prf / PComprAx_prf / PSubDef_prf)"
@@ -2119,8 +2119,8 @@ fun lookup_prf_constructor (ename: string) : string =
     | "AxmNegationCompletenessOfFullTheory" => "POmnisNeg_prf (p)"
     | "AxmBaseSubtheoryOfFull"       => "TpHolds (s)"
     | "DefDunaevOrderedPair"         => "CpOPair (A, B)"
-    | "ThmDunaevFirstProjection"     => "CpPr1 (p)"
-    | "ThmDunaevSecondProjection"    => "CpPr2 (p)"
+    | "ThmDunaevFirstProjection"     => "thm_3_77_dunaev_pr1_sub (PKernelDef_prf / PAndR_prf)"
+    | "ThmDunaevSecondProjection"    => "thm_3_78_dunaev_pr2_sub (PKernelDef_prf / PAndR_prf)"
     | "DefLimitOrdinal"              => "PKernelDef_prf (def_limit_ord_cert, [A, B])"
     | "DefIndexedUnionClosed"        => "PKernelDef_prf (def_indexed_union_closed_cert, [U, I, f])"
     | "DefVonNeumannStageLaws"       => "PKernelDef_prf (def_v_stage_laws_cert, [V, A, B, Y])"
@@ -2152,6 +2152,114 @@ fun lookup_prf_constructor (ename: string) : string =
     | "ThmLoeb"                      => "PLoeb_prf (\207\136, PMP_prf (PDiagFixedPoint_prf (\207\136, \207\134), PAndR_prf (PHBL1_prf (\207\136), PAndR_prf (PHBL2_prf (\207\136, \207\134), PHBL3_prf (\207\136)))))"
     | "ThmSecondIncompleteness"      => "PSecondIncompl_prf (\206\164, PMP_prf (PLoebInstBot_prf (\206\164, \226\138\165), PImplR_prf (PConsistencyDef_prf (\206\164, \226\138\165))))"
     | _                              => ename;
+
+fun lookup_thm_kernel_witness (ename: string) : Thm option =
+  case ename of
+      "ThmEmptySetIsSubclass"        => SOME thm_emptyset_subclass_all
+    | "AxmIntensionality"            => SOME thm_3_11_intensionality
+    | "ThmOrdinalsIsOrdinal"         => SOME thm_on_is_ordinal
+    | "ThmFamilyEvaluation"          => SOME thm_3_37_family_eval_when_defined
+    | "DefPiPredicateModel"          => SOME thm_3_39_pi_predicate_model
+    | "ThmUniversalClassInductive"   => SOME thm_3_58_v_inductive
+    | "ThmOmegaInductive"            => SOME thm_3_59_omega_inductive
+    | "ThmOrdinalsInductive"         => SOME thm_3_60_on_inductive
+    | "ThmOmegaTransitive"           => SOME thm_3_61_omega_transitive
+    | "ThmOmegaOrdinal"              => SOME thm_3_62_omega_ordinal
+    | "ThmOmegaInOrdinals"           => SOME thm_3_63_omega_in_on
+    | "DefIsCardinal"                => SOME thm_3_64_is_cardinal_def
+    | "ThmOmegaCardinal"             => SOME thm_3_65_omega_card_sub_on
+    | "ThmOrdinalsCardinal"          => SOME thm_3_66_on_card_sub_on
+    | "ThmUniversalClassNotCardinal" => SOME thm_3_67_v_not_cardinal
+    | "ThmUniversalClassIsUniverse"  => SOME (v_universe_thm ())
+    | "ThmTransitiveClassInduction"  => SOME thm_3_71_transitive_class_induction
+    | "ThmDunaevFirstProjection"     => SOME thm_3_77_dunaev_pr1_sub
+    | "ThmDunaevSecondProjection"    => SOME thm_3_78_dunaev_pr2_sub
+    | "ThmUniverseInterOnIsOrdinal"  => SOME thm_step0_universe_inter_on_is_ordinal
+    | "ThmUniverseUnionClosedFromIndexedUnion" => SOME thm_step1a_union_closed_from_indexed_union
+    | "ThmUniverseInterOnIsLimitOrdinal" => SOME thm_step1c_kappa_is_limit_ord
+    | "ThmVonNeumannStageSubUniverse" => SOME thm_step2_v_kappa_sub_u
+    | "ThmUniverseSubVonNeumannStage" => SOME thm_step3_u_sub_v_kappa
+    | "ThmUniverseEqVonNeumannStageInterOn" => SOME thm_universe_eq_canonical_v_inter_on
+    | "ThmTransfiniteApproxCoherence" => SOME thm_transfinite_approx_coherence
+    | "ThmTransfiniteRecursionEquation" => SOME thm_transfinite_recursion_equation
+    | "ThmTransfiniteRecursionUniqueness" => SOME thm_transfinite_recursion_uniqueness
+    | "ThmVonNeumannHierarchyByTransfiniteRecursion" => SOME thm_von_neumann_hierarchy_by_recursion
+    | "ThmReducedVarSubstLaws"       => SOME thm_reduced_var_subst_laws
+    | "ThmLoeb"                      => SOME IncompletenessMKTD1Kernel.sequent_5_01_loeb
+    | "ThmSecondIncompleteness"      => SOME IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness
+    | _                              => NONE;
+
+fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list) =
+  case ename of
+      "ThmLoeb" =>
+        (["AxmPropWeakening", "AxmPropFrege", "RulModusPonens"],
+         ["DefMetaInstantiation", "DefMetaGeneralisation"])
+    | "ThmSecondIncompleteness" =>
+        (["AxmPropWeakening", "AxmPropFrege", "AxmPropNegElim", "RulModusPonens"],
+         ["DefMetaInstantiation", "DefMetaGeneralisation", "ThmLoeb"])
+    | _ =>
+        (case lookup_thm_kernel_witness ename of
+            SOME th =>
+              let
+                val p = Thm.prf th
+              in
+                (Thm.axioms_used p, Thm.defs_used p)
+              end
+          | NONE => ([], []));
+
+fun format_axioms_used_plain (ename: string) : string =
+  let
+    val (axms, defs) = lookup_thm_axioms_and_defs_used ename
+  in
+    if List.null axms andalso List.null defs then ""
+    else
+      let
+        val axm_str =
+          if List.null axms then "(none -- pure sequent / definitional)"
+          else String.concatWith ", " axms
+        val def_str =
+          if List.null defs then ""
+          else " | Definitions Used: " ^ String.concatWith ", " defs
+      in
+        axm_str ^ def_str
+      end
+  end;
+
+fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
+  let
+    val (axms, defs) = lookup_thm_axioms_and_defs_used ename
+    fun link_item nm =
+      let
+        val href_prefix = if base_href = "" then "" else base_href
+        val has_entry =
+          (let val _ = lookup_num_by_entry_name nm in true end) handle _ => false
+      in
+        if has_entry then
+          "<a href=\"" ^ href_prefix ^ "#" ^ nm ^ "\" class=\"sym-link\" title=\"" ^
+          html_escape (ref_entry nm) ^ "\"><code>" ^ html_escape nm ^ "</code> (" ^
+          html_escape (entry_num nm) ^ ")</a>"
+        else
+          "<code>" ^ html_escape nm ^ "</code>"
+      end
+  in
+    if List.null axms andalso List.null defs then ""
+    else
+      let
+        val axm_html =
+          if List.null axms then "<code>(none -- pure sequent / definitional)</code>"
+          else String.concatWith ", " (List.map link_item axms)
+        val def_html =
+          if List.null defs then ""
+          else
+            " &nbsp;|&nbsp; <strong style=\"color:#94a3b8;\">Definitions Used:</strong> " ^
+            String.concatWith ", " (List.map link_item defs)
+      in
+        "            <tr>\n" ^
+        "              <th class=\"field-name\">Axioms Used</th>\n" ^
+        "              <td class=\"field-value proof-cell\">" ^ axm_html ^ def_html ^ "</td>\n" ^
+        "            </tr>\n"
+      end
+  end;
 
 fun render_proof_term_row base_href ename =
   let
@@ -2337,6 +2445,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val proof_term_row =
       if is_standalone then render_proof_term_row base_href ename
       else ""
+    val axioms_used_row = render_axioms_used_html_row base_href ename
     val src_line = lookup_entry_source_line ename
     val src_line_str = Int.toString src_line
     val src_url = "https://github.com/georgydunaev/set_theory_prover/blob/main/program/types/entries.ML#L" ^ src_line_str
@@ -2387,6 +2496,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     scheme_rows ^
     judg_row ^
     side_row ^
+    axioms_used_row ^
     proof_term_row ^
     comment_row ^
     source_row ^
@@ -2965,12 +3075,14 @@ fun render_plain_text_entry ((num, title, status, formula, side_cond, comment_st
     val c_side = clean_plain_text side_cond
     val c_comment = clean_plain_text comment_str
     val c_proof = clean_plain_text proof_status
+    val axms_plain = format_axioms_used_plain ename
     val hide_side = !doNotDisplayTrivialSideConditions andalso is_trivial_side_condition side_cond
   in
     "[" ^ c_num ^ " / " ^ ename ^ "] " ^ c_title ^ " (" ^ c_status ^ ")\n" ^
     "  Name:            " ^ ename ^ "\n" ^
     "  Formula [0]:     " ^ c_formula ^ "\n" ^
     "  SML Kernel AST:  " ^ lookup_prf_constructor ename ^ "\n" ^
+    (if axms_plain = "" then "" else "  Axioms Used:     " ^ axms_plain ^ "\n") ^
     "  Scheme of Types: " ^ c_ast ^ "\n" ^
     (if c_judg = "" then "" else "  Judgements [1]:  " ^ c_judg ^ "\n") ^
     (if c_side = "" orelse hide_side then "" else "  Side Cond [1]:   " ^ c_side ^ "\n") ^
@@ -2991,6 +3103,7 @@ fun render_markdown_entry ((num, title, status, formula, side_cond, comment_str)
     val c_side = clean_plain_text side_cond
     val c_comment = clean_plain_text comment_str
     val c_proof = clean_plain_text proof_status
+    val axms_plain = format_axioms_used_plain ename
     val hide_side = !doNotDisplayTrivialSideConditions andalso is_trivial_side_condition side_cond
   in
     "### " ^ c_num ^ " `" ^ ename ^ "` \226\128\148 " ^ c_title ^ " (" ^ c_status ^ ")\n\n" ^
@@ -2998,6 +3111,7 @@ fun render_markdown_entry ((num, title, status, formula, side_cond, comment_str)
     "- **Formula (Unicode):** `" ^ c_formula ^ "`\n" ^
     "- **Scheme of Types (Unicode):** `" ^ c_ast ^ "`\n" ^
     "- **Proof Constructor:** `" ^ lookup_prf_constructor ename ^ "`\n" ^
+    (if axms_plain = "" then "" else "- **Axioms Used:** `" ^ axms_plain ^ "`\n") ^
     (if c_judg = "" then "" else "- **Judgements:** `" ^ c_judg ^ "`\n") ^
     (if c_side = "" orelse hide_side then "" else "- **Side Condition:** `" ^ c_side ^ "`\n") ^
     (if c_comment = "" then "" else "- **Kernel Note:** " ^ c_comment ^ "\n") ^
@@ -3065,6 +3179,11 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     val latex_judg = to_latex_linked judg_str
     val html_side = linkify_unicode_html (ansi_to_html side_cond)
     val latex_side = to_latex_linked side_cond
+    val (axms_used_list, defs_used_list) = lookup_thm_axioms_and_defs_used ename
+    val axms_json =
+      "[" ^ String.concatWith ", " (List.map (fn s => "\"" ^ json_escape s ^ "\"") axms_used_list) ^ "]"
+    val defs_json =
+      "[" ^ String.concatWith ", " (List.map (fn s => "\"" ^ json_escape s ^ "\"") defs_used_list) ^ "]"
   in
     "    {\n" ^
     "      \"index\": " ^ Int.toString idx ^ ",\n" ^
@@ -3077,6 +3196,8 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     "      \"status\": \"" ^ json_escape c_proof ^ "\",\n" ^
     "      \"formula_unicode\": \"" ^ json_escape c_formula ^ "\",\n" ^
     "      \"prf_constructor\": \"" ^ json_escape (lookup_prf_constructor ename) ^ "\",\n" ^
+    "      \"axioms_used\": " ^ axms_json ^ ",\n" ^
+    "      \"defs_used\": " ^ defs_json ^ ",\n" ^
     "      \"scheme_of_types_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
     "      \"kernel_ast_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
     "      \"formula_unicode_html\": \"" ^ json_escape html_formula ^ "\",\n" ^
