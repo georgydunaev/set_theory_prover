@@ -7675,6 +7675,8 @@ val (
   thm_reduced_var_subst_hit,
   thm_reduced_var_subst_miss,
   thm_reduced_var_subst_laws,
+  thm_reduced_var_subst_idempotent_self,
+  thm_reduced_var_subst_chain_same_var,
   thm_injective_class_function_to_family,
   thm_unary_inter_subclass_bininter
 ) =
@@ -7845,6 +7847,64 @@ val (
         (close_forall_direct vx
           (close_forall_direct vv (AndR th_hit_impl th_miss_impl)))
 
+    (* Idempotent self-substitution law:
+       forall x v, SubstVar(x, x, v) = v
+       Proved constructively from A12 (excluded middle on v = x \/ ~(v = x))
+       combining th_sv_hit (instantiated over fresh P, Q, R) with EqDef symmetry
+       and th_sv_miss (instantiated over fresh P, Q, R). *)
+    val eSV_xx = eSubstVar (ctx, ctx, ctv)
+    val th_sv_hit_PQR =
+      close_forall_direct vP
+        (close_forall_direct vQ
+          (close_forall_direct vR
+            (inst (lo_class ctR) (inst (lo_class ctQ) (inst (lo_class ctP) th_sv_hit)))))
+    val th_sv_miss_PQR =
+      close_forall_direct vP
+        (close_forall_direct vQ
+          (close_forall_direct vR
+            (inst (lo_class ctR) (inst (lo_class ctQ) (inst (lo_class ctP) th_sv_miss)))))
+    val th_hit_xx =
+      MP (Ident Fau fm_v_eq_x)
+         (Weak c_hit (inst (lo_class ctv) (inst (lo_class ctx) (inst (lo_class ctx) th_sv_hit_PQR))))
+    (* [v = x] |- SubstVar(x, x, v) = x; since v = x, x = v, hence SubstVar(x, x, v) = v *)
+    val th_eq_sym_PQ =
+      close_forall_direct vP
+        (close_forall_direct vQ
+          (inst (lo_class ctQ) (inst (lo_class ctP) thm_eq_sym)))
+    val th_v_eq_x_sym =
+      MP (Ident Fau fm_v_eq_x)
+         (Weak c_hit (inst (lo_class ctx) (inst (lo_class ctv) th_eq_sym_PQ)))
+    val th_eq_trans_PQR =
+      close_forall_direct vP
+        (close_forall_direct vQ
+          (close_forall_direct vR
+            (inst (lo_class ctR) (inst (lo_class ctQ) (inst (lo_class ctP) thm_eq_trans)))))
+    val th_hit_xx_eq_v =
+      MP (AndR th_hit_xx th_v_eq_x_sym)
+         (Weak c_hit
+           (inst (lo_class ctv)
+             (inst (lo_class ctx)
+               (inst (lo_class eSV_xx) th_eq_trans_PQR))))
+    val th_miss_xx_eq_v =
+      MP (Ident Fau fm_v_neq_x)
+         (Weak c_miss (inst (lo_class ctv) (inst (lo_class ctx) (inst (lo_class ctx) th_sv_miss_PQR))))
+    val th_or_xx_eq_v = OrL th_hit_xx_eq_v th_miss_xx_eq_v
+    val th_sv_xx_eq_v =
+      MP (A12 ectx fm_v_eq_x) (ImplR th_or_xx_eq_v)
+    val th_sv_idemp_self =
+      close_forall_direct vx (close_forall_direct vv th_sv_xx_eq_v)
+
+    (* Diagonal substitution law:
+       forall a x, SubstVar(a, x, x) = a *)
+    val th_x_eq_x = inst (lo_class ctx) thm_eq_refl
+    val th_sv_axx_eq_a =
+      MP th_x_eq_x
+         (inst (lo_class ctx) (inst (lo_class ctx) (inst (lo_class cta) th_sv_hit_PQR)))
+    val th_sv_chain_same =
+      close_forall_direct va (close_forall_direct vx th_sv_axx_eq_a)
+    val th_sv_laws_full =
+      AndR th_sv_laws (AndR th_sv_idemp_self th_sv_chain_same)
+
     (* Adaptation lemma for 3.33 DefInjectiveClassFunction:
        forall F, (F injective) -> ((F class-function) /\ ((F family) /\ (F set-valued))) *)
     val fm_F_inj = EInject (HP (TpInjective ctF))
@@ -7909,7 +7969,9 @@ val (
     (th_def_sv,
      th_sv_hit,
      th_sv_miss,
-     th_sv_laws,
+     th_sv_laws_full,
+     th_sv_idemp_self,
+     th_sv_chain_same,
      th_inj_to_cf_and_fam,
      th_uinter_sub_bininter)
   end;
@@ -7921,6 +7983,8 @@ val _ =
      thm_reduced_var_subst_hit,
      thm_reduced_var_subst_miss,
      thm_reduced_var_subst_laws,
+     thm_reduced_var_subst_idempotent_self,
+     thm_reduced_var_subst_chain_same_var,
      thm_injective_class_function_to_family,
      thm_unary_inter_subclass_bininter];
 

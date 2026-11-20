@@ -1613,10 +1613,10 @@ fun reduced_var_subst_def_entry () : Entry =
 
 fun reduced_var_subst_laws_thm_entry () : Entry =
 {
-  field_title       = "Hit and miss laws of reduced object-level variable substitution SubstVar(t, x, v)",
+  field_title       = "Hit, miss, idempotence, and diagonal evaluation laws of reduced object-level variable substitution SubstVar(t, x, v)",
   field_yty         = YThm,
   field_data        = DFm (reduced_var_subst_laws_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_reduced_var_subst_laws, thm_reduced_var_subst_hit, and thm_reduced_var_subst_miss : Thm, verified by Thm.checkPipeline and Thm.slow_check): proves constructively inside MKTD1-theory that (v = x) -> (SubstVar(t, x, v) = t) (hit law) and (~(v = x)) -> (SubstVar(t, x, v) = v) (miss law).",
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_reduced_var_subst_laws, thm_reduced_var_subst_hit, thm_reduced_var_subst_miss, thm_reduced_var_subst_idempotent_self, and thm_reduced_var_subst_chain_same_var : Thm, verified by Thm.checkPipeline and Thm.slow_check): proves inside MKTD1-theory the hit law (v = x) -> (SubstVar(t, x, v) = t), the miss law (~(v = x)) -> (SubstVar(t, x, v) = v), the self-substitution identity SubstVar(x, x, v) = v, and the diagonal evaluation identity SubstVar(a, x, x) = a.",
   field_cmd         = Unit_id
 };
 

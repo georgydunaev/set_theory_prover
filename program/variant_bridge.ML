@@ -4024,6 +4024,26 @@ struct
                                  EApp (ESnd (EFst (EVar "h")), EVar "hxU")))))
               end)))))
 
+  (* Unary Intersection Subclass of Binary Intersection of Any Two Members (thm_145):
+     forall (K:Class) (A:Class) (B:Class) (z:Class),
+       ((A in K /\ B in K) /\ (forall (y:Class), y in K -> z in y)) ->
+       (z in A /\ z in B) *)
+  val proofUnaryInterSubclassBinInter : Expr =
+    ETLam ("K", ClassSort,
+      ETLam ("A", ClassSort,
+        ETLam ("B", ClassSort,
+          ETLam ("z", ClassSort,
+            let
+              val aInK = TIn (FVar "A", FVar "K")
+              val bInK = TIn (FVar "B", FVar "K")
+              val allY = TPi ("y", ClassSort, TArrow (TIn (FVar "y", FVar "K"), TIn (FVar "z", FVar "y")))
+            in
+              ELam ("h", TProd (TProd (aInK, bInK), allY),
+                EPair (
+                  EApp (ETApp (ESnd (EVar "h"), FVar "A"), EFst (EFst (EVar "h"))),
+                  EApp (ETApp (ESnd (EVar "h"), FVar "B"), ESnd (EFst (EVar "h")))))
+            end))))
+
   (* All 140 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
@@ -4171,7 +4191,8 @@ struct
       translateExprV2ToV1Anatomy "universe_indexed_union_identity_union_step" NBG_Predicative [] proofUniverseIndexedUnionIdentityUnionStep,
       translateExprV2ToV1Anatomy "universe_inter_on_limit_irreflexivity_step" NBG_Predicative [] proofUniverseInterOnLimitIrreflexivityStep,
       translateExprV2ToV1Anatomy "von_neumann_stage_sub_universe_step" NBG_Predicative [] proofVonNeumannStageSubUniverseStep,
-      translateExprV2ToV1Anatomy "universe_sub_von_neumann_stage_rank_step" NBG_Predicative [] proofUniverseSubVonNeumannStageRankStep
+      translateExprV2ToV1Anatomy "universe_sub_von_neumann_stage_rank_step" NBG_Predicative [] proofUniverseSubVonNeumannStageRankStep,
+      translateExprV2ToV1Anatomy "unary_inter_subclass_bin_inter" MK_Impredicative [] proofUnaryInterSubclassBinInter
     ]
 
   (* ========================================================================= *)

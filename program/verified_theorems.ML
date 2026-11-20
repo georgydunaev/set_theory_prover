@@ -7853,6 +7853,100 @@ struct
                   end))))))
   }
 
+  (* 235. Diagonal Evaluation of Reduced Object-Level Variable Substitution:
+          forall t x u.
+            u in t -> u in SubstVar(t, x, x)
+          Proves constructively in MKTD2-system using Refl(x) that substituting t
+          instead of x in x itself evaluates directly to t. *)
+  val thm_235_reduced_var_subst_diagonal_eval : TheoremRecord = {
+    id = 235,
+    name = "thm_reduced_var_subst_diagonal_eval",
+    statement =
+      Forall "t" TClass (
+        Forall "x" TClass (
+          Forall "u" TClass (
+            Impl (In (Var "u") (Var "t"))
+                 (In (Var "u") (App (App (App (Const "SubstVar", Var "t"), Var "x"), Var "x")))))),
+    proofProgram =
+      Lam ("t", TClass,
+        Lam ("x", TClass,
+          Lam ("u", TClass,
+            let
+              val hitDiag = And (Eq (Var "x") (Var "x")) (In (Var "u") (Var "t"))
+              val missDiag = And (Impl (Eq (Var "x") (Var "x")) (Const "False")) (In (Var "u") (Var "x"))
+            in
+              Lam ("huT", In (Var "u") (Var "t"),
+                Lam ("C", TProp,
+                  Lam ("inL", Impl hitDiag (Var "C"),
+                    Lam ("_", Impl missDiag (Var "C"),
+                      App (Var "inL", Pair (Refl (Var "x"), Var "huT"))))))
+            end)))
+  }
+
+  (* 236. Self-Substitution Preservation under Decidable Variable Equality:
+          forall x v u.
+            ((v = x \/ (v = x -> False)) /\ u in v) ->
+            u in SubstVar(x, x, v)
+          Proves constructively in MKTD2-system that substituting x instead of x in v
+          preserves membership u in v across both hit and miss branches. *)
+  val thm_236_reduced_var_subst_idempotent_self : TheoremRecord = {
+    id = 236,
+    name = "thm_reduced_var_subst_idempotent_self",
+    statement =
+      Forall "x" TClass (
+        Forall "v" TClass (
+          Forall "u" TClass (
+            let
+              val eqVX = Eq (Var "v") (Var "x")
+              val neqVX = Impl eqVX (Const "False")
+              val svXXV = App (App (App (Const "SubstVar", Var "x"), Var "x"), Var "v")
+            in
+              Impl (And (Or eqVX neqVX) (In (Var "u") (Var "v")))
+                   (In (Var "u") svXXV)
+            end))),
+    proofProgram =
+      Lam ("x", TClass,
+        Lam ("v", TClass,
+          Lam ("u", TClass,
+            let
+              val eqVX = Eq (Var "v") (Var "x")
+              val neqVX = Impl eqVX (Const "False")
+              val hitSelf = And eqVX (In (Var "u") (Var "x"))
+              val missSelf = And neqVX (In (Var "u") (Var "v"))
+              val svXXV = App (App (App (Const "SubstVar", Var "x"), Var "x"), Var "v")
+              val uInSV = In (Var "u") svXXV
+              val predV = Lam ("w", TClass, In (Var "u") (Var "w"))
+            in
+              Lam ("h", And (Or eqVX neqVX) (In (Var "u") (Var "v")),
+                App (
+                  App (
+                    App (Fst (Var "h"), uInSV),
+                    Lam ("hEq", eqVX,
+                      let
+                        val uInX =
+                          App (
+                            App (
+                              App (
+                                App (
+                                  App (Const "ax_eq_subst", predV),
+                                  Var "v"),
+                                Var "x"),
+                              Var "hEq"),
+                            Snd (Var "h"))
+                      in
+                        Lam ("C", TProp,
+                          Lam ("inL", Impl hitSelf (Var "C"),
+                            Lam ("_", Impl missSelf (Var "C"),
+                              App (Var "inL", Pair (Var "hEq", uInX)))))
+                      end)),
+                  Lam ("hNeq", neqVX,
+                    Lam ("C", TProp,
+                      Lam ("_", Impl hitSelf (Var "C"),
+                        Lam ("inR", Impl missSelf (Var "C"),
+                          App (Var "inR", Pair (Var "hNeq", Snd (Var "h")))))))))
+            end)))
+  }
+
   (* Complete Table of All 225 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
@@ -8088,7 +8182,9 @@ struct
     thm_231_sigma_family_model_dependent_pair_bridge,
     thm_232_pi_family_model_dependent_product_bridge,
     thm_233_reduced_var_subst_hit_and_miss,
-    thm_234_unary_inter_subset_bin_inter
+    thm_234_unary_inter_subset_bin_inter,
+    thm_235_reduced_var_subst_diagonal_eval,
+    thm_236_reduced_var_subst_idempotent_self
   ]
 
   (* Verification Result Datatype *)
