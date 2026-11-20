@@ -79,7 +79,10 @@ val _ =
     val _ = assert_true ("Fact 3 free tooltip == 'Free class variable x'",
                          t_free = "Free class variable x")
 
-    (* Verify capture-avoiding alpha-renaming on polymorphic 'Type ScopedTerm *)
+    (* Verify explicit 3-argument capture-avoiding substitution and alpha-renaming:
+       (1) with_what:  what is being substituted
+       (2) instead_of: instead of which variable
+       (3) where_in:   in which expression *)
     val sample_fm : TypeExpr ScopedTerm = ST_Bind {
       binder_symbol = "forall",
       binder_var = "x",
@@ -92,12 +95,59 @@ val _ =
         ]
       }
     }
-    val renamed_ok = alpha_rename_scoped_binder ("z", sample_fm)
-    val renamed_capture_blocked = alpha_rename_scoped_binder ("Y", sample_fm)
-    val _ = assert_true ("Alpha-renaming forall(x:Class).(x in Y) to fresh z succeeds",
-                         Option.isSome renamed_ok)
-    val _ = assert_true ("Alpha-renaming forall(x:Class).(x in Y) to free Y is blocked to prevent capture",
-                          not (Option.isSome renamed_capture_blocked))
+    val expected_renamed_fm : TypeExpr ScopedTerm = ST_Bind {
+      binder_symbol = "forall",
+      binder_var = "z",
+      binder_type = ty_Class,
+      body = ST_App {
+        op_name = "in",
+        args = [
+          ST_VarOcc { var_name = "z", var_type = ty_Class },
+          ST_VarOcc { var_name = "Y", var_type = ty_Class }
+        ]
+      }
+    }
+    val renamed_ok = alpha_rename_bound {
+      with_what  = "z",
+      instead_of = "x",
+      where_in   = sample_fm
+    }
+    val renamed_capture_blocked = alpha_rename_bound {
+      with_what  = "Y",
+      instead_of = "x",
+      where_in   = sample_fm
+    }
+    val _ = assert_true ("3-arg alpha_rename_bound { with_what = \"z\", instead_of = \"x\", where_in = forall(x:Class).(x in Y) } == SOME (forall(z:Class).(z in Y))",
+                         renamed_ok = SOME expected_renamed_fm)
+    val _ = assert_true ("3-arg alpha_rename_bound { with_what = \"Y\", instead_of = \"x\", where_in = forall(x:Class).(x in Y) } == NONE (capture of free Y blocked)",
+                         renamed_capture_blocked = NONE)
+
+    (* Also verify 3-argument free-variable substitution and FFI check *)
+    val subst_free_ok = substitute_free {
+      with_what  = ST_VarOcc { var_name = "W", var_type = ty_Class },
+      instead_of = "Y",
+      where_in   = sample_fm
+    }
+    val subst_free_capture_blocked = substitute_free {
+      with_what  = ST_VarOcc { var_name = "x", var_type = ty_Class },
+      instead_of = "Y",
+      where_in   = sample_fm
+    }
+    val _ = assert_true ("3-arg substitute_free { with_what = W, instead_of = \"Y\", where_in = forall(x:Class).(x in Y) } succeeds",
+                         subst_free_ok = SOME (ST_Bind {
+                           binder_symbol = "forall",
+                           binder_var = "x",
+                           binder_type = ty_Class,
+                           body = ST_App {
+                             op_name = "in",
+                             args = [
+                               ST_VarOcc { var_name = "x", var_type = ty_Class },
+                               ST_VarOcc { var_name = "W", var_type = ty_Class }
+                             ]
+                           }
+                         }))
+    val _ = assert_true ("3-arg substitute_free { with_what = x, instead_of = \"Y\", where_in = forall(x:Class).(x in Y) } == NONE (rejected by is_free_for_in)",
+                         subst_free_capture_blocked = NONE)
 
     (* Verify automatic code & symbol generation for types actually in use *)
     val _ = assert_true ("Generated 5 hygiene symbol instances for used types (Fm.IFV, Ctx.IFV, ClassTerm.IFV, Fm.FFI, ClassTerm.FFI)",

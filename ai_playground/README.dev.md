@@ -12,9 +12,13 @@ See `/botworkspace/AGENTS.md`, `/botworkspace/FACTBOOK.md`, and `/hostramdisk/se
      - `Fm` is not a separate primitive enum: `ty_Fm = TE_Expression (TE_Prim PT_Bool)` (`Bool.Expression`), and `ty_ClassTerm = TE_Expression (TE_Prim PT_Class)` (`Class.Expression`).
      - A variable's sort description (`class variable`, `formula variable`, `class expression variable`, `variable-name variable`, `context variable`) is derived compositionally from its `'Type` via `variable_noun_for_type`.
      - An operator's role (`0-ary Constant`, `Logical Connective`, `Predicate Symbol`, or `Functional Operator`) and its signature string are derived automatically from `{ arg_types : 'Type list, result_type : 'Type }` in `Role_Operator`.
-3. **A Binder of a Variable Is Not an Occurrence (`Fact 3`)**:
+3. **A Binder of a Variable Is Not an Occurrence (`Fact 3`) & Explicit 3-Argument Substitution / $\alpha$-Renaming**:
    - `datatype VariableOccurrence = BoundVarOccurrence | FreeVarOccurrence` represents actual usage occurrences of a variable inside an expression.
-   - `datatype VariablePositionKind = VarPos_Binder | VarPos_Occurrence of VariableOccurrence` keeps the binder at a binding site (`VarPos_Binder`) distinct from usage occurrences, while capturing why a binder works in the opposite way from a free occurrence: renaming a binder together with the bound occurrences in its scope to a fresh variable (`alpha_rename_scoped_binder`) preserves the exact meaning of the expression.
+   - `datatype VariablePositionKind = VarPos_Binder | VarPos_Occurrence of VariableOccurrence` keeps the binder at a binding site (`VarPos_Binder`) distinct from usage occurrences.
+   - Every substitution and $\alpha$-renaming function takes **3 explicit named arguments** (`{ with_what, instead_of, where_in }`), matching `Fm.FFI(with_what, instead_of, where_in)` (`Fact 8`):
+     - `is_free_for_in { with_what, instead_of, where_in }`
+     - `substitute_free { with_what, instead_of, where_in }`
+     - `alpha_rename_bound { with_what, instead_of, where_in }` (implemented by validating freshness and delegating the scope body replacement to `substitute_free`).
 4. **Strict Decoupling of `MKTD1` and `MKTD2` (`Fact 14`)**:
    - `datatype MKTDVariant = MKTD1 | MKTD2` has only the two foundational variants—never a synthetic `"SharedMKTD"` constructor—because `MKTD1` (`MKTD1-framework`, `MKTD1-system` / `MKTD1-prover`, `MKTD1-theory`: axiomatic sequent calculus where `∈` returns `Bool`/`Fm`) and `MKTD2` (`MKTD2-framework`, `MKTD2-system` / `MKTD2-prover`, `MKTD2-theory`: constructive dependent type theory where `∈` is a `Type` former `Class * Class -> Type`) are fundamentally different in their nature and keep separate symbol catalogs (`mktd1_symbols` and `mktd2_core_symbols`).
 5. **Code & Symbol Generation for Types Actually in Use**:

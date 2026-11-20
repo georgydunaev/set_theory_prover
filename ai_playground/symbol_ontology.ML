@@ -208,7 +208,14 @@ struct
         | VarPos_Occurrence FreeVarOccurrence  => "Free " ^ noun ^ " " ^ var_name
     end
 
-  (* Polymorphic TinyAST showing capture-avoiding alpha-renaming over any `'Type` *)
+  (* ----------------------------------------------------------------------- *)
+  (* 4b. Explicit 3-Argument Substitution & Alpha-Renaming                   *)
+  (*     Every substitution / renaming operation takes 3 explicit arguments: *)
+  (*       1) with_what    : what is being substituted                       *)
+  (*       2) instead_of   : instead of which variable                       *)
+  (*       3) where_in     : in which expression (where)                     *)
+  (*     Matching Fact 8: Fm.FFI(with_what, instead_of, where_in).           *)
+  (* ----------------------------------------------------------------------- *)
   datatype 'Type ScopedTerm =
       ST_VarOcc of { var_name : string, var_type : 'Type }
     | ST_App of { op_name : string, args : 'Type ScopedTerm list }
@@ -224,37 +231,125 @@ struct
     | free_vars_scoped (ST_Bind { binder_var, body, ... }) =
         List.filter (fn x => x <> binder_var) (free_vars_scoped body)
 
-  fun subst_bound_var (old_v : string, new_v : string, term : 'Type ScopedTerm) : 'Type ScopedTerm =
-    case term of
-        ST_VarOcc { var_name, var_type } =>
-          ST_VarOcc { var_name = (if var_name = old_v then new_v else var_name), var_type = var_type }
-      | ST_App { op_name, args } =>
-          ST_App { op_name = op_name, args = List.map (fn a => subst_bound_var (old_v, new_v, a)) args }
-      | ST_Bind { binder_symbol, binder_var, binder_type, body } =>
-          if binder_var = old_v then
-            term (* Inner binder shadows old_v *)
-          else
-            ST_Bind {
-              binder_symbol = binder_symbol,
-              binder_var = binder_var,
-              binder_type = binder_type,
-              body = subst_bound_var (old_v, new_v, body)
-            }
+  (* 3-argument Free-For-Instantiation check:
+     is_free_for_in { with_what = t, instead_of = x, where_in = phi }
+     holds iff no free variable of `with_what` becomes captured by a binder
+     when substituted instead of free occurrences of `instead_of` in `where_in`. *)
+  fun is_free_for_in {
+        with_what  : 'Type ScopedTerm,
+        instead_of : string,
+        where_in   : 'Type ScopedTerm
+      } : bool =
+    let
+      val fv_t = free_vars_scoped with_what
+      fun check (ST_VarOcc _) = true
+        | check (ST_App { args, ... }) = List.all check args
+        | check (ST_Bind { binder_var, body, ... }) =
+            if binder_var = instead_of then
+              (* `instead_of` is not free inside this binder scope; no substitution occurs *)
+              true
+            else if not (List.exists (fn v => v = instead_of) (free_vars_scoped body)) then
+              true
+            else if List.exists (fn v => v = binder_var) fv_t then
+              (* Free variable of `with_what` would be captured by `binder_var`! *)
+              false
+            else
+              check body
+    in
+      check where_in
+    end
 
-  fun alpha_rename_scoped_binder (new_v : string,
-                                  ST_Bind { binder_symbol, binder_var, binder_type, body }) : 'Type ScopedTerm option =
-        if new_v = binder_var then
-          SOME (ST_Bind { binder_symbol = binder_symbol, binder_var = binder_var, binder_type = binder_type, body = body })
-        else if List.exists (fn fv => fv = new_v) (free_vars_scoped body) then
-          NONE (* Capture blocked *)
-        else
-          SOME (ST_Bind {
-            binder_symbol = binder_symbol,
-            binder_var = new_v,
-            binder_type = binder_type,
-            body = subst_bound_var (binder_var, new_v, body)
-          })
-    | alpha_rename_scoped_binder (_, _) = NONE
+  (* 3-argument Capture-Checked Free-Variable Substitution:
+     substitute_free { with_what = t, instead_of = x, where_in = phi }
+     Replaces free occurrences of `instead_of` with `with_what` inside `where_in`,
+     returning NONE if `is_free_for_in` fails (capture would occur). *)
+  fun substitute_free {
+        with_what  : 'Type ScopedTerm,
+        instead_of : string,
+        where_in   : 'Type ScopedTerm
+      } : 'Type ScopedTerm option =
+    if not (is_free_for_in { with_what = with_what, instead_of = instead_of, where_in = where_in }) then
+      NONE
+    else
+      let
+        fun subst (ST_VarOcc { var_name, var_type }) =
+              if var_name = instead_of then with_what
+              else ST_VarOcc { var_name = var_name, var_type = var_type }
+          | subst (ST_App { op_name, args }) =
+              ST_App { op_name = op_name, args = List.map subst args }
+          | subst (ST_Bind { binder_symbol, binder_var, binder_type, body }) =
+              if binder_var = instead_of then
+                ST_Bind {
+                  binder_symbol = binder_symbol,
+                  binder_var = binder_var,
+                  binder_type = binder_type,
+                  body = body
+                }
+              else
+                ST_Bind {
+                  binder_symbol = binder_symbol,
+                  binder_var = binder_var,
+                  binder_type = binder_type,
+                  body = subst body
+                }
+      in
+        SOME (subst where_in)
+      end
+
+  (* 3-argument Capture-Avoiding Alpha-Renaming of a Binder and Its Bound Occurrences:
+     alpha_rename_bound { with_what = new_v, instead_of = old_v, where_in = phi }
+     Replaces binder `instead_of` and all bound occurrences governed by that binder
+     with `with_what` inside `where_in`, returning NONE if `with_what` would capture
+     a free occurrence in the binder's scope or become captured by an inner binder. *)
+  fun alpha_rename_bound {
+        with_what  : string,
+        instead_of : string,
+        where_in   : 'Type ScopedTerm
+      } : 'Type ScopedTerm option =
+    case where_in of
+        ST_VarOcc v => SOME (ST_VarOcc v)
+      | ST_App { op_name, args } =>
+          let
+            fun step [] acc = SOME (List.rev acc)
+              | step (a :: rest) acc =
+                  case alpha_rename_bound { with_what = with_what, instead_of = instead_of, where_in = a } of
+                      SOME a' => step rest (a' :: acc)
+                    | NONE => NONE
+          in
+            case step args [] of
+                SOME args' => SOME (ST_App { op_name = op_name, args = args' })
+              | NONE => NONE
+          end
+      | ST_Bind { binder_symbol, binder_var, binder_type, body } =>
+          if binder_var = instead_of then
+            if with_what = instead_of then
+              SOME where_in
+            else if List.exists (fn fv => fv = with_what) (free_vars_scoped body) then
+              NONE (* `with_what` already occurs free in `body`; renaming binder would capture it *)
+            else
+              let
+                val new_var_term = ST_VarOcc { var_name = with_what, var_type = binder_type }
+              in
+                case substitute_free { with_what = new_var_term, instead_of = instead_of, where_in = body } of
+                    SOME body' =>
+                      SOME (ST_Bind {
+                        binder_symbol = binder_symbol,
+                        binder_var = with_what,
+                        binder_type = binder_type,
+                        body = body'
+                      })
+                  | NONE => NONE
+              end
+          else
+            case alpha_rename_bound { with_what = with_what, instead_of = instead_of, where_in = body } of
+                SOME body' =>
+                  SOME (ST_Bind {
+                    binder_symbol = binder_symbol,
+                    binder_var = binder_var,
+                    binder_type = binder_type,
+                    body = body'
+                  })
+              | NONE => NONE
 
   (* ----------------------------------------------------------------------- *)
   (* 5. Polymorphic Symbol Ontology (`'Type SymbolRole` & `'Type SymbolDef`) *)
