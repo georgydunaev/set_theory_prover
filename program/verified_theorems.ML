@@ -7820,6 +7820,39 @@ struct
               end))))
   }
 
+  (* 234. Unary Intersection is a Subclass of Binary Intersection of Any Two Members:
+          forall K A B.
+            (A in K /\ B in K) -> Subset(Inter(K), BinInter(A, B))
+          Proves constructively in MKTD2-system that the unary intersection Inter(K)
+          is smaller (a subclass) than the binary intersection BinInter(A, B) whenever
+          A and B belong to K. *)
+  val thm_234_unary_inter_subset_bin_inter : TheoremRecord = {
+    id = 234,
+    name = "thm_unary_inter_subset_bin_inter",
+    statement =
+      Forall "K" TClass (
+        Forall "A" TClass (
+          Forall "B" TClass (
+            Impl (And (In (Var "A") (Var "K")) (In (Var "B") (Var "K")))
+                 (Subset (App (Const "Inter", Var "K"))
+                         (App (App (Const "BinInter", Var "A"), Var "B")))))),
+    proofProgram =
+      Lam ("K", TClass,
+        Lam ("A", TClass,
+          Lam ("B", TClass,
+            Lam ("hAB", And (In (Var "A") (Var "K")) (In (Var "B") (Var "K")),
+              Lam ("z", TClass,
+                Lam ("hzInterK", In (Var "z") (App (Const "Inter", Var "K")),
+                  let
+                    val allYinK =
+                      Forall "y" TClass (Impl (In (Var "y") (Var "K")) (In (Var "z") (Var "y")))
+                  in
+                    Let ("hAll", allYinK, Var "hzInterK",
+                      Pair (App (App (Var "hAll", Var "A"), Fst (Var "hAB")),
+                            App (App (Var "hAll", Var "B"), Snd (Var "hAB"))))
+                  end))))))
+  }
+
   (* Complete Table of All 225 Theorem Records *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
@@ -8054,7 +8087,8 @@ struct
     thm_230_von_neumann_hierarchy_by_transfinite_recursion_step,
     thm_231_sigma_family_model_dependent_pair_bridge,
     thm_232_pi_family_model_dependent_product_bridge,
-    thm_233_reduced_var_subst_hit_and_miss
+    thm_233_reduced_var_subst_hit_and_miss,
+    thm_234_unary_inter_subset_bin_inter
   ]
 
   (* Verification Result Datatype *)

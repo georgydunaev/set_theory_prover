@@ -166,6 +166,8 @@ val word_symbols : (string * string * string * string) list = [
   ("TransfiniteApprox", "symbols/transfinite-approx-pred.html", "Transfinite recursion approximation binary predicate symbol TransfiniteApprox(G, g) (Constructor: HP (TpSymbol (\"TransfiniteApprox\", ...)))", "\\mathrm{TransfiniteApprox}"),
   ("TransfiniteRec", "symbols/transfinite-rec-op.html", "Canonical transfinite recursion class-function graph operator TransfiniteRec(G) (Constructor: HC (CpSymbol (\"TransfiniteRec\", ...)))", "\\mathrm{TransfiniteRec}"),
   ("VonNeumannStepG", "symbols/von-neumann-step-g-op.html", "Von Neumann cumulative hierarchy transfinite step generator VonNeumannStepG(f) (Constructor: HC (CpSymbol (\"VonNeumannStepG\", ...)))", "\\mathrm{VonNeumannStepG}"),
+  ("SubstVar",       "symbols/subst-var-op.html", "Reduced 3-argument object-level variable substitution operator SubstVar(t, x, v) (Constructor: HC (CpSymbol (\"SubstVar\", ...)))", "\\mathrm{SubstVar}"),
+  ("PiModel",        "symbols/pi-binder.html", "Set-theoretic dependent product section model PiModel(B)", "\\mathrm{PiModel}"),
   ("H",              "symbols/variables.html", "Class variable H (class-function / relation)", "H"),
   ("h",              "symbols/variables.html", "Class variable h (function / approximation)", "h"),
   ("I",              "symbols/variables.html", "Class variable I (index set)", "I"),
@@ -1848,6 +1850,7 @@ fun lookup_entry_source_line (ename: string) : int =
     | "DefFlatValues" => 651
     | "DefFamily" => 665
     | "DefClassFunction" => 679
+    | "DefInjectiveClassFunction" => 694
     | "DefInjectiveFunction" => 694
     | "DefSetFunction" => 708
     | "DefSemiSingleton" => 723
@@ -2068,6 +2071,7 @@ fun lookup_prf_constructor (ename: string) : string =
     | "DefFlatValues"                => "TpFlat (F)"
     | "DefFamily"                    => "TpFamily (F)"
     | "DefClassFunction"             => "TpClassFunc (F)"
+    | "DefInjectiveClassFunction"    => "TpInjective (F)"
     | "DefInjectiveFunction"         => "TpInjective (F)"
     | "DefSetFunction"               => "TpFunc (f)"
     | "DefSemiSingleton"             => "PSemiSingletonDef_prf (s, x, y)"

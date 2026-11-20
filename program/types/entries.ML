@@ -695,7 +695,7 @@ fun injective_def_entry () : Entry =
 {
   field_title       = (
       (*"Predicate "*)""
-      ^ (strquote "Is injective")
+      ^ (strquote "Is an injective class-function")
       ^ " predicate"
     ),
   field_yty         = YDef,
@@ -1748,6 +1748,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("DefFlatValues",                flat_def_entry),
   ("DefFamily",                    family_def_entry),
   ("DefClassFunction",             class_function_def_entry),
+  ("DefInjectiveClassFunction",    injective_def_entry),
   ("DefInjectiveFunction",         injective_def_entry),
   ("DefSetFunction",               function_def_entry),
   ("DefSemiSingleton",             semi_singleton_def_entry),

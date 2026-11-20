@@ -618,27 +618,30 @@ fun class_function_def_fm () : Truth.Expression =
 
 val class_function_def_entry_fm = class_function_def_fm;
 
-(* 3.33 DefInjectiveFunction (with backward-compatible alias "DefInjective"):
+(* 3.33 DefInjectiveClassFunction (with backward-compatible aliases "DefInjectiveFunction" and "DefInjective"):
    forall (F:Class), (F injective) <->
-     (((F family) /\ (F set-valued)) /\
+     ((F class-function) /\
       forall (x:Class) (y:Class), ((((x in Dom(F)) /\ (y in Dom(F))) /\ (F(x) = F(y))) -> (x = y))) *)
 val def_injective_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefInjectiveFunction",
+      name = "DefInjectiveClassFunction",
       params = [LVariable_id vF],
       extra_bound = [LVariable_id vx, LVariable_id vy],
       lhs = fn [F] => EInject (HP (TpInjective F))
-             | _ => raise (excErr "DefInjectiveFunction: arity mismatch"),
+             | _ => raise (excErr "DefInjectiveClassFunction: arity mismatch"),
       rhs = fn [F] => (fn [LVariable_id x, LVariable_id y] =>
         let
+          (** PREVIOUS (expanded inline before adaptation to DefInjectiveClassFunction):
           val kon =
             EInject (HP (TpAnd (
               EInject (HP (TpFamily F)),
               EInject (HP (TpSetValued F))
             )))
+          **)
+          val kon = EInject (HP (TpClassFunc F))
           val con3 =
             Fora (TyVariable_id (x, TClass))
               (Fora (TyVariable_id (y, TClass))
@@ -658,11 +661,12 @@ val def_injective_cert : KernelDefinitions.def_cert =
         in
           EInject (HP (TpAnd (kon, con3)))
         end
-       | _ => raise (excErr "DefInjectiveFunction: extra_bound mismatch"))
-       | _ => raise (excErr "DefInjectiveFunction: params mismatch")
+       | _ => raise (excErr "DefInjectiveClassFunction: extra_bound mismatch"))
+       | _ => raise (excErr "DefInjectiveClassFunction: params mismatch")
     }
   end;
 
+val _ = KernelDefinitions.register_alias "DefInjectiveFunction" def_injective_cert;
 val _ = KernelDefinitions.register_alias "DefInjective" def_injective_cert;
 
 fun injective_def_fm () : Truth.Expression =
@@ -7670,16 +7674,21 @@ val (
   thm_def_reduced_var_subst,
   thm_reduced_var_subst_hit,
   thm_reduced_var_subst_miss,
-  thm_reduced_var_subst_laws
+  thm_reduced_var_subst_laws,
+  thm_injective_class_function_to_family,
+  thm_unary_inter_subclass_bininter
 ) =
   let
     open GlobVar
     open ThmWithPrf
     val lvt = LVariable_id vt
     val lvx = LVariable_id vx
+    val lvy = LVariable_id vy
     val lvv = LVariable_id vv
     val lvu = LVariable_id vu
     val lvz = LVariable_id vz
+    val lvF = LVariable_id vF
+    val lvK = LVariable_id vK
     val lvP = LVariable_id vP
     val lvQ = LVariable_id vQ
 
@@ -7835,14 +7844,85 @@ val (
       close_forall_direct vt
         (close_forall_direct vx
           (close_forall_direct vv (AndR th_hit_impl th_miss_impl)))
+
+    (* Adaptation lemma for 3.33 DefInjectiveClassFunction:
+       forall F, (F injective) -> ((F class-function) /\ ((F family) /\ (F set-valued))) *)
+    val fm_F_inj = EInject (HP (TpInjective ctF))
+    val c_F_inj = ctx1 fm_F_inj
+    val th_def_inj = Thm.KernelDef def_injective_cert [lvF, lvx, lvy]
+    val th_def_cf = Thm.KernelDef def_class_function_cert [lvF]
+    val th_F_inj_unf =
+      def_to_elim (Weak c_F_inj (inst (lo_class ctF) th_def_inj)) (Ident Fau fm_F_inj)
+    val th_F_cf = and_elim1_I th_F_inj_unf
+    val th_F_fam_sv =
+      def_to_elim (Weak c_F_inj (inst (lo_class ctF) th_def_cf)) th_F_cf
+    val th_inj_to_cf_and_fam =
+      close_forall vF (AndR th_F_cf th_F_fam_sv)
+
+    (* Unary vs. Binary Intersection Inclusion Lemma:
+       forall K A B, ((A in K) /\ (B in K)) -> (Inter(K) c= (A n B))
+       Proves in MKTD1-system that the unary intersection Inter(K) of a class K
+       containing A and B is a subclass of the binary intersection (A n B). *)
+    val eInterK = EInject (HC (CpInter ctK))
+    val eAnB = EInject (HC (CpBinInter (ctA, ctB)))
+    val fm_AB_in_K = And (In ctA ctK) (In ctB ctK)
+    val c_AB_in_K = ctx1 fm_AB_in_K
+    val th_AB_id = Ident Fau fm_AB_in_K
+    val th_A_in_K = and_elim1_I th_AB_id
+    val th_B_in_K = and_elim2_I th_AB_id
+
+    val fm_y_in_K_imp_u = Impl (In cty ctK) (In ctu cty)
+    val fm_all_y_in_K = Fora (TyVariable_id (vy, TClass)) fm_y_in_K_imp_u
+    val b_inter_K = LBound_id (lvu, fm_all_y_in_K)
+    val eKappaInterK = CKappa (Fm_LBound_id b_inter_K)
+    val th_uinter_def = inst (lo_class ctK) (Thm.UnaryInterDef lvK lvu lvy)
+    val th_lis_uinter =
+      inst (lo_class eKappaInterK) (inst (lo_class eInterK) (LeftInSoundAx lvP lvQ lvz))
+    val th_u_in_inter_iff_k = inst (lo_class ctu) (MP th_uinter_def th_lis_uinter)
+    val th_u_in_k_inter_iff = ComprAx b_inter_K
+
+    val fm_u_in_InterK = In ctu eInterK
+    val c_u_InterK = Ctx_EQuote (XCtx [fm_u_in_InterK, fm_AB_in_K])
+    val th_ui_in = InCtx c_AB_in_K (Ident Fau fm_u_in_InterK)
+    val th_ui_in_k = def_to_elim (Weak c_u_InterK th_u_in_inter_iff_k) th_ui_in
+    val th_ui_all_y =
+      and_elim2_I (def_to_elim (Weak c_u_InterK th_u_in_k_inter_iff) th_ui_in_k)
+    val th_ui_u_in_A =
+      MP (Weak (ctx1 fm_u_in_InterK) th_A_in_K)
+         (inst (lo_class ctA) th_ui_all_y)
+    val th_ui_u_in_B =
+      MP (Weak (ctx1 fm_u_in_InterK) th_B_in_K)
+         (inst (lo_class ctB) th_ui_all_y)
+    val th_ui_u_in_AnB =
+      def_to_intro
+        (Weak c_u_InterK
+          (inst (lo_class ctu) (inst (lo_class ctB) (inst (lo_class ctA) thm_in_bininter_iff))))
+        (AndR th_ui_u_in_A th_ui_u_in_B)
+    val th_InterK_sub_AnB =
+      def_to_intro
+        (Weak c_AB_in_K (inst (lo_class eAnB) (inst (lo_class eInterK) (Thm.SubDef lvP lvQ lvu))))
+        (close_forall vu th_ui_u_in_AnB)
+    val th_uinter_sub_bininter =
+      close_forall_direct vK
+        (close_forall_direct vA (close_forall vB th_InterK_sub_AnB))
   in
-    (th_def_sv, th_sv_hit, th_sv_miss, th_sv_laws)
+    (th_def_sv,
+     th_sv_hit,
+     th_sv_miss,
+     th_sv_laws,
+     th_inj_to_cf_and_fam,
+     th_uinter_sub_bininter)
   end;
 
 val _ =
   List.app
     (fn th => verify_meta_or_incompleteness_opt_prf (SOME th))
-    [thm_def_reduced_var_subst, thm_reduced_var_subst_hit, thm_reduced_var_subst_miss, thm_reduced_var_subst_laws];
+    [thm_def_reduced_var_subst,
+     thm_reduced_var_subst_hit,
+     thm_reduced_var_subst_miss,
+     thm_reduced_var_subst_laws,
+     thm_injective_class_function_to_family,
+     thm_unary_inter_subclass_bininter];
 
 fun reduced_var_subst_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_reduced_var_subst_cert;

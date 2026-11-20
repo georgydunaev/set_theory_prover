@@ -138,6 +138,8 @@ val word_symbols : (string * string * string * string) list = [
   ("TransfiniteApprox", "symbols/transfinite-approx-pred.html", "Transfinite recursion approximation predicate symbol TransfiniteApprox(G, g)", "\\mathrm{TransfiniteApprox}"),
   ("TransfiniteRec", "symbols/transfinite-rec-op.html", "Canonical transfinite recursion class-function graph operator TransfiniteRec(G)", "\\mathrm{TransfiniteRec}"),
   ("VonNeumannStepG", "symbols/von-neumann-step-g-op.html", "Von Neumann cumulative hierarchy transfinite step generator VonNeumannStepG(f)", "\\mathrm{VonNeumannStepG}"),
+  ("SubstVar",       "symbols/subst-var-op.html", "Reduced 3-argument object-level variable substitution operator SubstVar(t, x, v)", "\\mathrm{SubstVar}"),
+  ("PiModel",        "symbols/pi-binder.html", "Set-theoretic dependent product section model PiModel(B)", "\\mathrm{PiModel}"),
   ("H",              "symbols/variables.html", "Bound class variable H (class-function / relation)", "H"),
   ("Ind",            "symbols/ind-pred.html", "Successor-inductive class predicate (Ind, AST constructor: TpInd)", "\\mathrm{Ind}"),
   ("Card",           "symbols/card-pred.html", "Cardinal predicate (Card, AST constructor: TpCard)", "\\mathrm{Card}"),

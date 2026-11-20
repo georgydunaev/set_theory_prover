@@ -3946,7 +3946,7 @@ fun injective_def_entry_fm () = (
           )))
     );
 
-
+    (** PREVIOUS (before adaptation to DefInjectiveClassFunction):
     val con1 = (
           (EInject (HP (TpFamily
             (EVar vF)
@@ -3956,6 +3956,12 @@ fun injective_def_entry_fm () = (
 
     val con2 = (
           (EInject (HP (TpSetValued
+            (EVar vF)
+          )))
+    );
+    **)
+    val kon = (
+          (EInject (HP (TpClassFunc
             (EVar vF)
           )))
     );

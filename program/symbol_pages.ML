@@ -934,10 +934,10 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "DefClassFunction", ("func-pred.html", "Set-Sized Function Predicate function (TpFunc)")]),
 
   ("injective-pred.html", "injective", "\\mathrm{injective}", "Injective Class-Function Predicate (injective, AST Constructor: TpInjective)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
-   "Unary predicate asserting that <code>f</code> is a class-function that is one-to-one on <code>Dom(f)</code> (Entry " ^ ref_entry "DefInjectiveFunction" ^ ").",
-   "<p><strong>SML AST Constructor:</strong> <code>HP (TpInjective of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:677</code>). Takes one class argument <code>f : Class</code>.</p>",
-   "(f is injective) \226\159\183 ((f is a class-function) \226\136\167 \226\136\128(x\226\136\136Dom(f))\226\136\128(y\226\136\136Dom(f))((f(x)=f(y))\226\134\146(x=y)))",
-   [rel_entry "DefInjectiveFunction", ("card-leq-pred.html", "Cardinality Order \226\170\175 (TpLessEq)")]),
+   "Unary predicate asserting that <code>F</code> is a class-function that is one-to-one on <code>Dom(F)</code> (Entry " ^ ref_entry "DefInjectiveClassFunction" ^ ").",
+   "<p><strong>SML AST Constructor:</strong> <code>HP (TpInjective of 'Class_EXP)</code> in <code>Truth_p</code> (<code>typetheory.ML:677</code>). Takes one class argument <code>F : Class</code>.</p>",
+   "(F is injective) \226\159\183 ((F is a class-function) \226\136\167 \226\136\128(x\226\136\136Dom(F))\226\136\128(y\226\136\136Dom(F))((F(x)=F(y))\226\134\146(x=y)))",
+   [rel_entry "DefInjectiveClassFunction", ("class-func-pred.html", "Class-Function class-function (TpClassFunc)"), ("card-leq-pred.html", "Cardinality Order \226\170\175 (TpLessEq)")]),
 
   ("func-pred.html", "function  /  Func", "\\mathrm{function}", "Set-Sized Function Predicate (function, AST Constructor: TpFunc)", "Predicate Symbol (Unary Class Predicate)", "Class \226\134\146 Bool",
    "Unary predicate <code>(f is a function) \226\159\183 ((f is a class-function) \226\136\167 (f set))</code> (Entry " ^ ref_entry "DefSetFunction" ^ ").",
@@ -1319,7 +1319,13 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Maps any set-sized function <code>f</code> to <code>VonNeumannStepG(f) = \226\139\131{Y : Class | \226\136\131(B:Class)((B \226\136\136 Dom(f)) \226\136\167 (Y = \240\157\146\171(f(B))))}</code>, generating the von Neumann cumulative hierarchy <code>V_A = \226\139\131_{B \226\136\136 A} \240\157\146\171(V_B)</code> via transfinite recursion on <code>On</code> (Entries " ^ ref_entry "DefVonNeumannStepGenerator" ^ " and " ^ ref_entry "ThmVonNeumannHierarchyByTransfiniteRecursion" ^ ").",
    "<p><strong>Formal Definition (" ^ ref_entry "DefVonNeumannStepGenerator" ^ "):</strong> Certified via <code>def_von_neumann_step_g_cert</code> in <code>universe_definitions.ML</code>. When <code>Dom(f) = \226\136\133</code>, <code>VonNeumannStepG(f) = \226\136\133</code> (proved in <code>thm_von_neumann_step_g_empty</code>), yielding base stage <code>V_0 = \226\136\133</code>, successor stage <code>V_{A+1} = \240\157\146\171(V_A)</code>, and limit stage <code>V_\206\187 = \226\139\131_{B \226\136\136 \206\187} V_B</code>.</p>",
    "VonNeumannStepG(f) = \226\139\131{Y : Class | \226\136\131(B:Class)((B \226\136\136 Dom(f)) \226\136\167 (Y = \240\157\146\171(f(B))))}",
-   [rel_entry "DefVonNeumannStepGenerator", rel_entry "ThmVonNeumannHierarchyByTransfiniteRecursion", rel_entry "DefVonNeumannStageLaws", ("transfinite-rec-op.html", "Transfinite Recursion Graph TransfiniteRec"), ("power-op.html", "Powerclass Operator \240\157\146\171")])
+   [rel_entry "DefVonNeumannStepGenerator", rel_entry "ThmVonNeumannHierarchyByTransfiniteRecursion", rel_entry "DefVonNeumannStageLaws", ("transfinite-rec-op.html", "Transfinite Recursion Graph TransfiniteRec"), ("power-op.html", "Powerclass Operator \240\157\146\171")]),
+
+  ("subst-var-op.html", "SubstVar", "\\mathrm{SubstVar}", "Reduced 3-Argument Object-Level Variable Substitution Operator (SubstVar)", "Functional Symbol (Ternary)", "Class \195\151 Class \195\151 Class \226\134\146 Class",
+   "Explicit 3-argument object-level substitution operator <code>SubstVar(t, x, v) = {u : Class | ((v = x \226\136\167 u \226\136\136 t) \226\136\168 (\194\172(v = x) \226\136\167 u \226\136\136 v))}</code> taking (1) what is being substituted (<code>t</code>), (2) instead of what (<code>x</code>), and (3) where (<code>v</code>) (Entries " ^ ref_entry "DefReducedVarSubst" ^ " and " ^ ref_entry "ThmReducedVarSubstLaws" ^ ").",
+   "<p><strong>Formal Definition (" ^ ref_entry "DefReducedVarSubst" ^ "):</strong> Certified via <code>def_reduced_var_subst_cert</code> in <code>universe_definitions.ML</code>. Machine-checked hit and miss laws (<code>thm_reduced_var_subst_laws</code>) prove <code>(v = x) \226\134\146 (SubstVar(t, x, v) = t)</code> and <code>(\194\172(v = x)) \226\134\146 (SubstVar(t, x, v) = v)</code> inside <code>MKTD1-theory</code>.</p>",
+   "SubstVar(t, x, v) = {u : Class | ((v = x) \226\136\167 (u \226\136\136 t)) \226\136\168 ((\194\172(v = x)) \226\136\167 (u \226\136\136 v))}",
+   [rel_entry "DefReducedVarSubst", rel_entry "ThmReducedVarSubstLaws", ("ffi-pred.html", "Free-For-Instantiation Predicate FFI"), ("substitution-let.html", "Local Substitution let")])
 ];
 
 (* Kernel AST Constructor, Arguments, Binder Classification, and Defining Entry Title Matchers for Personal Symbol Pages *)
@@ -2187,7 +2193,7 @@ val structured_variables_rows : (string * string * string * string * string * st
    "Relation, Family &amp; Class-Function Variables", "Class  |  Family  |  \206\160(a:A), B(a)",
    "Variables denoting relations, set-valued families, class-functions, or dependent functions.",
    "symbols/variables.html",
-   [tbl_entry ("DefValueAtArg", "valOf(F, x"), tbl_entry ("DefClassFunction", "family(F"), tbl_entry ("DefInjectiveFunction", "class-function(F")]),
+   [tbl_entry ("DefValueAtArg", "valOf(F, x"), tbl_entry ("DefClassFunction", "family(F"), tbl_entry ("DefInjectiveClassFunction", "class-function(F")]),
   ("var-meta-syntax", "v, k, t", "v, k, t",
    "Syntactic Variable-Name &amp; Term-Expression Variables", "Variable  |  Name  |  Class.Expression  |  eval(A).Expression",
    "Metatheoretic variables ranging over syntactic variable identifiers (v : Variable, x : Name) and object-language term expressions (k : Class.Expression, t : eval(A).Expression).",
@@ -2424,7 +2430,7 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     | "class-function" =>
         "<strong>[Defined Predicate] Formal Definition (" ^ ref_entry "DefClassFunction" ^ "):</strong> <code>(F is a class-function) \226\159\183 ((F is a family) \226\136\167 (F is set-valued))</code>."
     | "injective" =>
-        "<strong>[Defined Predicate] Formal Definition (" ^ ref_entry "DefInjectiveFunction" ^ "):</strong> <code>(f is injective) \226\159\183 ((f is a class-function) \226\136\167 \226\136\128(x\226\136\136Dom(f))\226\136\128(y\226\136\136Dom(f))((f(x)=f(y))\226\134\146(x=y)))</code>."
+        "<strong>[Defined Predicate] Formal Definition (" ^ ref_entry "DefInjectiveClassFunction" ^ "):</strong> <code>(F is injective) \226\159\183 ((F is a class-function) \226\136\167 \226\136\128(x\226\136\136Dom(F))\226\136\128(y\226\136\136Dom(F))((F(x)=F(y))\226\134\146(x=y)))</code>."
     | "function" =>
         "<strong>[Defined Predicate / Sort] Formal Definition (" ^ ref_entry "DefSetFunction" ^ "):</strong> Set-sized function: <code>(f is a function) \226\159\183 ((f is a class-function) \226\136\167 (f set))</code>."
     | "Func" =>

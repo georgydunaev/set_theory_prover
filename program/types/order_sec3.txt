@@ -30,7 +30,7 @@ DefHasConcentratedValues
 DefFlatValues
 DefFamily
 DefClassFunction
-DefInjectiveFunction
+DefInjectiveClassFunction
 DefSetFunction
 DefSemiSingleton
 DefSemiSingletonSubclass
