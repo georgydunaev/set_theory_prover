@@ -63,7 +63,7 @@ Every formula, token, entry, proof, and symbol table row displayed in the termin
 # 1. Verify all MKTD1-system definitions, proofs, and entries (Thm.checkPipeline + Thm.slow_check):
 cd /hostramdisk/set_theory_prover/program && poly -q --use newchecker/all.ML </dev/null
 
-# 2. Verify all 233 MKTD2-system theorems and VariantBridge (H1-H6):
+# 2. Verify all 236 MKTD2-system theorems and VariantBridge (H1-H6):
 cd /hostramdisk/set_theory_prover/program && poly -q --eval 'use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML"; use "verified_theorems.ML"; use "nbg_compiler.ML"; use "variant_bridge.ML";' </dev/null
 
 # 3. Verify polymorphic symbol ontology and 3-argument substitution invariants:

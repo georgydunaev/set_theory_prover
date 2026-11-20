@@ -21,9 +21,11 @@
     * Steps 2 & 3 (`thm_transfinite_recursion_equation`): Proved via `thm_approx_is_set`, `thm_approx_sub_transfinite_rec`, and `ExisL`.
     * Step 4 (`thm_transfinite_recursion_uniqueness`): Proved via `EpsIndAx` on $K_4 = \{ B : \mathrm{Class} \mid B \in \mathrm{On} \to F(B) = H(B) \}$.
     * Application to $V_\alpha$ (`thm_von_neumann_hierarchy_by_recursion`): Combines `thm_von_neumann_step_g_empty` and `thm_von_neumann_step_g_on_stage` (via `thm_power_cong`).
-- **Lines 7637–7860 (Section 13 — Reduced Object-Level Variable Substitution Inside `MKTD1-theory`)**:
+- **Lines 7637–7990 (Section 13 — Reduced Object-Level Variable Substitution Inside `MKTD1-theory` & Set-Operation Lemmas)**:
   - Certificate: `def_reduced_var_subst_cert` (`DefReducedVarSubst`: `SubstVar(t, x, v) = { u : Class | ((v = x /\ u in t) \/ (~(v = x) /\ u in v)) }`).
-  - Theorems: `thm_def_reduced_var_subst`, `thm_reduced_var_subst_hit`, `thm_reduced_var_subst_miss`, `thm_reduced_var_subst_laws`.
+  - Theorems: `thm_def_reduced_var_subst`, `thm_reduced_var_subst_hit`, `thm_reduced_var_subst_miss`, `thm_reduced_var_subst_laws`, `thm_reduced_var_subst_idempotent_self`, `thm_reduced_var_subst_chain_same_var`, `thm_injective_class_function_to_family`, `thm_unary_inter_subclass_bininter`.
+- **Lines 7992–8502 (Section 14 — Genuine Kernel Proofs for Section 3 Ordinal, Induction, Transitive Class Induction, and $\Pi$-Model Theorems)**:
+  - Theorems: `thm_3_39_pi_predicate_model` (`3.39 DefPiPredicateModel`), `thm_3_59_omega_inductive` (`3.59 ThmOmegaInductive`), `thm_3_61_omega_transitive` (`3.61 ThmOmegaTransitive`), `thm_3_62_omega_ordinal` (`3.62 ThmOmegaOrdinal`), `thm_3_63_omega_in_on` (`3.63 ThmOmegaInOrdinals`), `thm_3_71_transitive_class_induction` (`3.71 ThmTransitiveClassInduction` via `EpsIndAx`).
 
 ## 3. Critical Kernel Proof-Engineering Rules (Avoid `excErr`)
 1. **`ComprAx` Bound Variable Rule**:
