@@ -11,6 +11,12 @@
    - HTML & Plain-Text Generator: `program/nbg_html_generator.ML` (emitting `nbg_library.html`, `nbg_library.txt`, `variant2.txt`, `nbg_library.json`).
 3. **Bidirectional Bridge**: `program/variant_bridge.ML`.
 
+## Theoretical & Epistemic Restore Points (Read on Wake-Up)
+- **Vereschagin & Shen (*Languages and Calculi*, Ch. 3–4, pp. 72–168)**:
+  - Summary & Formal Rules: `docs/VERESCHAGIN_SHEN_THEORETICAL_FOUNDATIONS.md` (and `/botworkspace/catalog/rules/vereschagin_shen_foundations.html`).
+  - Full Book Text (Read-Only): `books/Vereschagin_N_K_-_Chast_2_Yazyki_i_ischislenia_-_2012_pages72-168.txt`.
+  - Executable SML Ontology & Wire-and-Box Schema Verifier: `ai_playground/symbol_ontology.ML` and `ai_playground/test_symbol_ontology.ML`.
+
 ## Verification & Build Commands
 ```bash
 python3 /hostramdisk/set_theory_prover/tools/unfold_obelisk_to_polyml.py

@@ -149,6 +149,93 @@ val _ =
     val _ = assert_true ("3-arg substitute_free { with_what = x, instead_of = \"Y\", where_in = forall(x:Class).(x in Y) } == NONE (rejected by is_free_for_in)",
                          subst_free_capture_blocked = NONE)
 
+    (* Vereschagin & Shen Sec. 4.2 Case (1) (p. 134):
+       Substituting a term containing `x` instead of `Z` in `forall(x:Class).(x in Y)`
+       MUST succeed as a no-op because `Z` is NOT a parameter of `forall(x:Class).(x in Y)`! *)
+    val subst_non_param_noop = substitute_free {
+      with_what  = ST_VarOcc { var_name = "x", var_type = ty_Class },
+      instead_of = "Z",
+      where_in   = sample_fm
+    }
+    val _ = assert_true ("Vereschagin & Shen Sec. 4.2 Case (1): substituting x instead of non-parameter Z in forall(x:Class).(x in Y) is correct and returns the formula unchanged",
+                         subst_non_param_noop = SOME sample_fm)
+
+    (* Vereschagin & Shen Sec. 4.6 Counterexample A (p. 154):
+       forall xi. forall eta. B(xi, eta) vs forall eta. forall eta. B(eta, eta)
+       Renaming outer binder `xi` to `eta` MUST be rejected because `eta` is bound by inner `forall eta`! *)
+    val vs_counterexample_a : TypeExpr ScopedTerm = ST_Bind {
+      binder_symbol = "forall",
+      binder_var = "xi",
+      binder_type = ty_Class,
+      body = ST_Bind {
+        binder_symbol = "forall",
+        binder_var = "eta",
+        binder_type = ty_Class,
+        body = ST_App {
+          op_name = "B",
+          args = [
+            ST_VarOcc { var_name = "xi", var_type = ty_Class },
+            ST_VarOcc { var_name = "eta", var_type = ty_Class }
+          ]
+        }
+      }
+    }
+    val _ = assert_true ("Vereschagin & Shen Sec. 4.6 Counterexample A (p. 154): renaming xi to eta in forall xi. forall eta. B(xi, eta) == NONE",
+                         alpha_rename_bound {
+                           with_what  = "eta",
+                           instead_of = "xi",
+                           where_in   = vs_counterexample_a
+                         } = NONE)
+
+    (* Vereschagin & Shen Sec. 4.6 Wire-and-Box Schema & Theorem 52 (pp. 154-155):
+       1) sample_fm (`forall x. (x in Y)`) and expected_renamed_fm (`forall z. (z in Y)`)
+          have the exact same wire-and-box schema (`are_similar_formulas = true`).
+       2) `forall x. forall y. B(x, y)` and `forall y. forall x. B(y, x)` (which require an
+          intermediate 3rd formula to alpha-convert step-by-step, p. 156) have the exact
+          same wire-and-box schema (`are_similar_formulas = true`).
+       3) Counterexample B (`forall xi. B(xi, eta)` vs `forall eta. B(eta, eta)`) have
+          DIFFERENT wire-and-box schemas (`are_similar_formulas = false`). *)
+    val swapped_binders_fm : TypeExpr ScopedTerm = ST_Bind {
+      binder_symbol = "forall",
+      binder_var = "eta",
+      binder_type = ty_Class,
+      body = ST_Bind {
+        binder_symbol = "forall",
+        binder_var = "xi",
+        binder_type = ty_Class,
+        body = ST_App {
+          op_name = "B",
+          args = [
+            ST_VarOcc { var_name = "eta", var_type = ty_Class },
+            ST_VarOcc { var_name = "xi", var_type = ty_Class }
+          ]
+        }
+      }
+    }
+    val collapsed_binders_fm : TypeExpr ScopedTerm = ST_Bind {
+      binder_symbol = "forall",
+      binder_var = "eta",
+      binder_type = ty_Class,
+      body = ST_Bind {
+        binder_symbol = "forall",
+        binder_var = "eta",
+        binder_type = ty_Class,
+        body = ST_App {
+          op_name = "B",
+          args = [
+            ST_VarOcc { var_name = "eta", var_type = ty_Class },
+            ST_VarOcc { var_name = "eta", var_type = ty_Class }
+          ]
+        }
+      }
+    }
+    val _ = assert_true ("Vereschagin & Shen Theorem 52: forall x.(x in Y) and forall z.(z in Y) have identical wire-and-box schema",
+                         are_similar_formulas (sample_fm, expected_renamed_fm))
+    val _ = assert_true ("Vereschagin & Shen Theorem 52 (p. 156): forall xi. forall eta. B(xi, eta) and forall eta. forall xi. B(eta, xi) have identical wire-and-box schema",
+                         are_similar_formulas (vs_counterexample_a, swapped_binders_fm))
+    val _ = assert_true ("Vereschagin & Shen Sec. 4.6 (p. 154): forall xi. forall eta. B(xi, eta) and forall eta. forall eta. B(eta, eta) have distinct wire-and-box schemas",
+                         not (are_similar_formulas (vs_counterexample_a, collapsed_binders_fm)))
+
     (* Verify automatic code & symbol generation for types actually in use *)
     val _ = assert_true ("Generated 5 hygiene symbol instances for used types (Fm.IFV, Ctx.IFV, ClassTerm.IFV, Fm.FFI, ClassTerm.FFI)",
                          List.length generated_hygiene_symbols = 5)

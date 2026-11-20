@@ -231,10 +231,17 @@ struct
     | free_vars_scoped (ST_Bind { binder_var, body, ... }) =
         List.filter (fn x => x <> binder_var) (free_vars_scoped body)
 
-  (* 3-argument Free-For-Instantiation check:
-     is_free_for_in { with_what = t, instead_of = x, where_in = phi }
-     holds iff no free variable of `with_what` becomes captured by a binder
-     when substituted instead of free occurrences of `instead_of` in `where_in`. *)
+  (* 3-argument Free-For-Instantiation check (Vereschagin & Shen, Sec. 4.2, p. 134):
+     is_free_for_in { with_what = t, instead_of = xi, where_in = phi }
+     In a bound expression Q eta. body, substitution of `with_what` instead of
+     `instead_of` is correct in exactly TWO cases (p. 134):
+       Case (1): `instead_of` is NOT a parameter (free variable) of `Q eta. body`
+                 (either `instead_of = eta` or `instead_of` is not free in `body`).
+                 Then substitution is a no-op and is unconditionally correct!
+       Case (2): `instead_of` IS a parameter of `Q eta. body` (`instead_of <> eta`
+                 and occurs free in `body`), the binder variable `eta` does NOT
+                 occur free in `with_what`, and substitution into `body` is
+                 recursively correct. *)
   fun is_free_for_in {
         with_what  : 'Type ScopedTerm,
         instead_of : string,
@@ -246,14 +253,16 @@ struct
         | check (ST_App { args, ... }) = List.all check args
         | check (ST_Bind { binder_var, body, ... }) =
             if binder_var = instead_of then
-              (* `instead_of` is not free inside this binder scope; no substitution occurs *)
+              (* Case (1a): `instead_of` coincides with `binder_var`; not a parameter *)
               true
             else if not (List.exists (fn v => v = instead_of) (free_vars_scoped body)) then
+              (* Case (1b): `instead_of` is not a parameter of `body` *)
               true
             else if List.exists (fn v => v = binder_var) fv_t then
-              (* Free variable of `with_what` would be captured by `binder_var`! *)
+              (* Case (2) violation: `binder_var` occurs free in `with_what` (variable collision!) *)
               false
             else
+              (* Case (2): check recursively on `body` *)
               check body
     in
       check where_in
@@ -350,6 +359,59 @@ struct
                     body = body'
                   })
               | NONE => NONE
+
+  (* ----------------------------------------------------------------------- *)
+  (* 4c. Vereschagin & Shen's Wire-and-Box Formula Schema (Sec. 4.6, p. 155) *)
+  (*     Enclose all bound occurrences and quantifier binders in boxes,      *)
+  (*     connect each binder by a wire to the bound occurrences governed by  *)
+  (*     that specific binder, leave free occurrences unboxed, and erase the *)
+  (*     variable names inside the boxes to obtain the canonical formula     *)
+  (*     schema ("skhema formuly"). Two formulas are similar ("podobnye",    *)
+  (*     alpha-equivalent, Theorem 52) iff they share the same schema.       *)
+  (* ----------------------------------------------------------------------- *)
+  datatype 'Type WireBoxVertex =
+      WB_FreeVarOcc of { var_name : string, var_type : 'Type }   (* Unboxed free parameter occurrence *)
+    | WB_BoxedBoundOcc of { binder_depth_wire : int, var_type : 'Type } (* Boxed bound occurrence wired to its binder *)
+
+  datatype 'Type WireBoxSchema =
+      WBS_Var of 'Type WireBoxVertex
+    | WBS_App of { op_name : string, args : 'Type WireBoxSchema list }
+    | WBS_Bind of {
+        binder_symbol : string,
+        binder_type   : 'Type,     (* Boxed binder with variable name erased! *)
+        body          : 'Type WireBoxSchema
+      }
+
+  (* Erase bound variable names inside boxes while keeping binding wires and free parameter names *)
+  fun to_wire_box_schema (term : 'Type ScopedTerm) : 'Type WireBoxSchema =
+    let
+      fun find_wire (_ : string, [] : string list, _ : int) : int option = NONE
+        | find_wire (v, b :: rest, idx) =
+            if v = b then SOME idx else find_wire (v, rest, idx + 1)
+
+      fun build (env : string list) (ST_VarOcc { var_name, var_type }) =
+            (case find_wire (var_name, env, 0) of
+                 SOME wire_idx =>
+                   WBS_Var (WB_BoxedBoundOcc { binder_depth_wire = wire_idx, var_type = var_type })
+               | NONE =>
+                   WBS_Var (WB_FreeVarOcc { var_name = var_name, var_type = var_type }))
+        | build env (ST_App { op_name, args }) =
+            WBS_App { op_name = op_name, args = List.map (build env) args }
+        | build env (ST_Bind { binder_symbol, binder_var, binder_type, body }) =
+            WBS_Bind {
+              binder_symbol = binder_symbol,
+              binder_type   = binder_type,
+              body          = build (binder_var :: env) body
+            }
+    in
+      build [] term
+    end
+
+  (* Vereschagin & Shen Section 4.6 (p. 155, Theorem 52):
+     Two formulas/terms are similar ("podobnye formuly", alpha-equivalent)
+     iff they have the exact same wire-and-box schema. *)
+  fun are_similar_formulas (t1 : ''Type ScopedTerm, t2 : ''Type ScopedTerm) : bool =
+    to_wire_box_schema t1 = to_wire_box_schema t2
 
   (* ----------------------------------------------------------------------- *)
   (* 5. Polymorphic Symbol Ontology (`'Type SymbolRole` & `'Type SymbolDef`) *)
