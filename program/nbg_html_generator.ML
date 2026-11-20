@@ -1014,6 +1014,25 @@ fun thm_to_markdown (th: VerifiedTheorems.TheoremRecord) =
     "- **Constructive Proof Term:** `" ^ prog_uni ^ "`\n\n"
   end;
 
+fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
+  let
+    val id = #id th
+    val num_str = "NBG-" ^ pad3 id
+    val name = #name th
+    val stmt_uni = term_to_unicode (#statement th)
+    val prog_uni =
+      if id = 3 then
+        term_to_unicode (#proofProgram th) ^ " \226\137\161 " ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
+      else
+        term_to_unicode (#proofProgram th)
+    val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)
+  in
+    "[" ^ num_str ^ " / " ^ name ^ "] (" ^ kind_str ^ ")\n" ^
+    "  Name:       " ^ name ^ "\n" ^
+    "  Statement:  " ^ stmt_uni ^ "\n" ^
+    "  Proof Term: " ^ prog_uni ^ "\n\n"
+  end;
+
 fun write_file path content =
   let
     val out = TextIO.openOut path
@@ -1308,13 +1327,21 @@ val _ =
       "- **Machine-Readable JSON Database:** [nbg_library.json](nbg_library.json)\n" ^
       "- **MKTD1-system Complete Entity Database (Markdown):** [manual.md](manual.md)\n\n" ^
       String.concat (List.map thm_to_markdown VerifiedTheorems.allTheorems)
+    val plain_str =
+      "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
+      "# Source: set_theory_prover/program/verified_theorems.ML\n" ^
+      "# Generator: set_theory_prover/program/nbg_html_generator.ML\n" ^
+      "# Summary: " ^ stats_summary ^ "\n\n" ^
+      String.concat (List.map thm_to_plain_text VerifiedTheorems.allTheorems)
     val _ = write_both "nbg_library.html" nbg_html
     val _ = write_both "variant2.html" v2_html
     val _ = write_both "nbg_library.md" md_str
     val _ = write_both "variant2.md" md_str
+    val _ = write_both "nbg_library.txt" plain_str
+    val _ = write_both "variant2.txt" plain_str
     val _ = write_both "nbg_library.json" json_str
     val _ = (write_both "data/nbg_library.json" json_str handle _ => ())
-    val _ = print ("Successfully generated obeliskproofassistant.github.io/generated/{nbg_library.html,nbg_library.md,variant2.html,variant2.md,nbg_library.json} (" ^ stats_summary ^ ")\n")
+    val _ = print ("Successfully generated obeliskproofassistant.github.io/generated/{nbg_library.html,nbg_library.md,nbg_library.txt,variant2.html,variant2.md,variant2.txt,nbg_library.json} (" ^ stats_summary ^ ")\n")
   in
     ()
   end;

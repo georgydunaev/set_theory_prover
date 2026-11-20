@@ -98,9 +98,10 @@ There is a strict, non-interchangeable distinction between:
 
 ---
 
-## Fact 13: Absolute Prohibition of Emojis
-- **Never use emojis anywhere unless asked specifically by the user.**
+## Fact 13: Absolute Prohibition of Emojis (With Explicit `.dev.md` Cross-Site Link Exception)
+- **Never use emojis anywhere unless asked specifically by the user or explicitly exempted in an adjacent `<file>.dev.md` companion file.**
 - Do not use emojis in UI buttons, navigation bars, headers, links, badges, documentation, or assistant responses.
+- **Explicit Preserved Exception (`‼️` on Cross-Site Links)**: The red double exclamation mark symbol (`‼️`, U+203C) near the cross-site links from `obeliskproofassistant.github.io/about.html` to `georgydunaev.github.io` and from `georgydunaev.github.io/aboutme.html` to `obeliskproofassistant.github.io` is explicitly preserved by user mandate and documented in `about.html.dev.md` and `aboutme.html.dev.md`.
 - **Clarification**: Mathematical and logical symbols in the syntax, terms, formulas, and expressions (e.g. `∀`, `∃`, `∈`, `⊆`, `∪`, `∩`, `λ`, `Π`, `Σ`, `⊢`, `⇒`, `∧`, `∨`, `¬`, `⊥`, `⊤`, `↔`, `★`, `⟦`, `⟧`, `⟨`, `⟩`, `[`, `]`, `(`, `)`, etc.) are formal mathematical syntax, NOT emojis, and must never be altered, removed, or confused with emojis.
 
 ---

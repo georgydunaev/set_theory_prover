@@ -3703,7 +3703,9 @@ val _ =
     val full_json = render_json_db all_kernel_entries
     val _ = write_both "manual.html" full_html
     val _ = write_both "manual.md" full_md
+    val _ = write_both "manual.txt" full_plain
     val _ = write_both "variant1.md" full_md
+    val _ = write_both "variant1.txt" full_plain
     val _ = write_both "manual_top.html" manual_top_html
     val _ = write_both "manual_the_rest.html" manual_the_rest_html
     val _ = write_both "output.html" full_html
@@ -3759,7 +3761,9 @@ val _ =
       "",
       false
     )
+    val proofs_plain = plain_header ^ String.concat (List.map render_plain_text_entry thm_rul_entries)
     val _ = write_both "proofs.html" (proofs_hdr ^ render_sections proofs_grouped ^ html_footer)
+    val _ = write_both "proofs.txt" proofs_plain
     val _ = write_both "proofs.md" (render_markdown_catalog (
       "Obelisk Proof Assistant \226\128\148 Verified Theorems & Inference Rules Gallery (MKTD1-system)",
       "Agent-friendly Markdown edition of all " ^ Int.toString (List.length thm_rul_entries) ^ " kernel theorems and inference rules in `MKTD1-system`.",
