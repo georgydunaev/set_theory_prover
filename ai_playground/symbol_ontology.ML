@@ -925,6 +925,74 @@ struct
       short_title = "Greek Formula Variable phi",
       formal_or_nl_def = "Greek variable whose sort ('formula variable') is derived compositionally from its type parameter Fm (= Bool.Expression).",
       canonical_entries = [("AxmPropWeakening", "Entry 1.01")]
+    },
+    {
+      sym_id = "restrict_op",
+      notation = { unicode = "Restrict", latex = "\\mathrm{Restrict}", ansii = "Restrict" },
+      fixity = Fixity_FunctionalApp,
+      role = Role_Operator {
+        is_primitive = false,
+        arg_types = [ty_Class, ty_Class],
+        result_type = ty_Class,
+        metalevel = Metalevel0_ObjectFormula,
+        ast_constructor = "HC (CpSymbol (\"Restrict\", false, [F, A]))"
+      },
+      variant = MKTD1,
+      page_target = DedicatedPersonalPage "symbols/restrict-op.html",
+      short_title = "Domain Restriction Operator Restrict(F, A) (MKTD1-theory)",
+      formal_or_nl_def = "Conservative definition (DefDomainRestriction, 3.91): Restrict(F, A) = { z : Class | (z in F) /\\ (pr1(z) in A) }.",
+      canonical_entries = [("DefDomainRestriction", "Entry 3.91"), ("ThmTransfiniteRecursionEquation", "Entry 3.96")]
+    },
+    {
+      sym_id = "transfinite_approx_pred",
+      notation = { unicode = "TransfiniteApprox", latex = "\\mathrm{TransfiniteApprox}", ansii = "TransfiniteApprox" },
+      fixity = Fixity_FunctionalApp,
+      role = Role_Operator {
+        is_primitive = false,
+        arg_types = [ty_Class, ty_Class],
+        result_type = ty_Bool,
+        metalevel = Metalevel0_ObjectFormula,
+        ast_constructor = "HP (TpSymbol (\"TransfiniteApprox\", false, [G, g]))"
+      },
+      variant = MKTD1,
+      page_target = DedicatedPersonalPage "symbols/transfinite-approx-pred.html",
+      short_title = "Transfinite Recursion Ordinal Approximation Predicate (MKTD1-theory)",
+      formal_or_nl_def = "Conservative definition (DefTransfiniteApproximation, 3.92): TransfiniteApprox(G, g) <-> (g function) /\\ (Dom(g) in On) /\\ forall(B:Class) forall(X:Class) (((B in Dom(g)) /\\ (X = Restrict(g, B))) -> (g(B) = G(X))).",
+      canonical_entries = [("DefTransfiniteApproximation", "Entry 3.92"), ("ThmTransfiniteApproxCoherence", "Entry 3.95")]
+    },
+    {
+      sym_id = "transfinite_rec_op",
+      notation = { unicode = "TransfiniteRec", latex = "\\mathrm{TransfiniteRec}", ansii = "TransfiniteRec" },
+      fixity = Fixity_FunctionalApp,
+      role = Role_Operator {
+        is_primitive = false,
+        arg_types = [ty_Class],
+        result_type = ty_Class,
+        metalevel = Metalevel0_ObjectFormula,
+        ast_constructor = "HC (CpSymbol (\"TransfiniteRec\", false, [G]))"
+      },
+      variant = MKTD1,
+      page_target = DedicatedPersonalPage "symbols/transfinite-rec-op.html",
+      short_title = "Canonical Transfinite Recursion Class-Function Graph Operator (MKTD1-theory)",
+      formal_or_nl_def = "Conservative definition (DefTransfiniteRecursionGraph, 3.93): TransfiniteRec(G) = U { g : Class | TransfiniteApprox(G, g) }.",
+      canonical_entries = [("DefTransfiniteRecursionGraph", "Entry 3.93"), ("ThmTransfiniteRecursionEquation", "Entry 3.96"), ("ThmTransfiniteRecursionUniqueness", "Entry 3.97")]
+    },
+    {
+      sym_id = "von_neumann_step_g_op",
+      notation = { unicode = "VonNeumannStepG", latex = "\\mathrm{VonNeumannStepG}", ansii = "VonNeumannStepG" },
+      fixity = Fixity_FunctionalApp,
+      role = Role_Operator {
+        is_primitive = false,
+        arg_types = [ty_Class],
+        result_type = ty_Class,
+        metalevel = Metalevel0_ObjectFormula,
+        ast_constructor = "HC (CpSymbol (\"VonNeumannStepG\", false, [f]))"
+      },
+      variant = MKTD1,
+      page_target = DedicatedPersonalPage "symbols/von-neumann-step-g-op.html",
+      short_title = "Von Neumann Cumulative Hierarchy Transfinite Step Generator (MKTD1-theory)",
+      formal_or_nl_def = "Conservative definition (DefVonNeumannStepGenerator, 3.94): VonNeumannStepG(f) = U { Y : Class | exists(B:Class) ((B in Dom(f)) /\\ (Y = Pow(f(B)))) }.",
+      canonical_entries = [("DefVonNeumannStepGenerator", "Entry 3.94"), ("ThmVonNeumannHierarchyByTransfiniteRecursion", "Entry 3.98")]
     }
   ]
 

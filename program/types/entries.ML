@@ -1017,6 +1017,86 @@ fun universe_eq_v_stage_inter_on_thm_entry () : Entry =
 };
 
 
+fun domain_restriction_def_entry () : Entry =
+{
+  field_title       = "Restriction of a class relation or function to a domain class",
+  field_yty         = YDef,
+  field_data        = DFm (domain_restriction_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (DefDomainRestriction, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): Restrict(F, A) = { z : Class | (z in F) /\\ (pr1(z) in A) } restricts a class relation or function F to arguments whose first Dunaev projection belongs to A.",
+  field_cmd         = Unit_id
+};
+
+
+fun transfinite_approx_def_entry () : Entry =
+{
+  field_title       = "Transfinite recursion approximation predicate on ordinal domains",
+  field_yty         = YDef,
+  field_data        = DFm (transfinite_approx_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (DefTransfiniteApproximation, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): TransfiniteApprox(G, g) holds iff g is a set-sized function whose domain Dom(g) belongs to On and for all B in Dom(g) and X = Restrict(g, B), valOf(g, B) = valOf(G, X).",
+  field_cmd         = Unit_id
+};
+
+
+fun transfinite_rec_graph_def_entry () : Entry =
+{
+  field_title       = "Canonical transfinite recursion class-function graph on On",
+  field_yty         = YDef,
+  field_data        = DFm (transfinite_rec_graph_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (DefTransfiniteRecursionGraph, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): TransfiniteRec(G) = U { g : Class | TransfiniteApprox(G, g) } is the union of the class A(G) of all set-sized transfinite approximations for generator G.",
+  field_cmd         = Unit_id
+};
+
+
+fun von_neumann_step_g_def_entry () : Entry =
+{
+  field_title       = "Von Neumann cumulative hierarchy transfinite step generator",
+  field_yty         = YDef,
+  field_data        = DFm (von_neumann_step_g_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (DefVonNeumannStepGenerator, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): VonNeumannStepG(f) = U { Y : Class | exists (B:Class), (B in Dom(f)) /\\ (Y = Pow(valOf(f, B))) } maps any set-sized ordinal approximation f to the union of the powersets of its values.",
+  field_cmd         = Unit_id
+};
+
+
+fun transfinite_approx_coherence_thm_entry () : Entry =
+{
+  field_title       = "Step 1 of Transfinite Recursion on On: coherence of approximations on common ordinal domains",
+  field_yty         = YThm,
+  field_data        = DFm (transfinite_approx_coherence_thm_entry_fm),
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_transfinite_approx_coherence : Thm, verified by Thm.checkPipeline and Thm.slow_check): for any two G-approximations g and h and any ordinal B in Dom(g) n Dom(h), if their restrictions Restrict(g, B) and Restrict(h, B) agree below B (at the minimal ordinal of any hypothetical disagreement), then valOf(g, B) = valOf(G, Restrict(g, B)) = valOf(h, B).",
+  field_cmd         = Unit_id
+};
+
+
+fun transfinite_recursion_equation_thm_entry () : Entry =
+{
+  field_title       = "Steps 2 and 3 of Transfinite Recursion on On: approximation sethood, union inclusion, and global recursion equation F(A) = G(Restrict(F, A))",
+  field_yty         = YThm,
+  field_data        = DFm (transfinite_recursion_equation_thm_entry_fm),
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_transfinite_recursion_equation, thm_approx_is_set, thm_in_approx_class_iff, thm_approx_sub_transfinite_rec, and thm_restrict_agree_from_sub : Thm, verified by Thm.checkPipeline and Thm.slow_check): every G-approximation g is a set and a subclass of TransfiniteRec(G) = U { g | TransfiniteApprox(G, g) }, and when F agrees at each ordinal A in On with its witnessing approximation h_A in A(G), valOf(F, A) = valOf(G, Restrict(F, A)).",
+  field_cmd         = Unit_id
+};
+
+
+fun transfinite_recursion_uniqueness_thm_entry () : Entry =
+{
+  field_title       = "Step 4 of Transfinite Recursion on On: uniqueness of the transfinite recursion class-function",
+  field_yty         = YThm,
+  field_data        = DFm (transfinite_recursion_uniqueness_thm_entry_fm),
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_transfinite_recursion_uniqueness : Thm, verified by Thm.checkPipeline and Thm.slow_check): if two class-functions F and H both satisfy the transfinite recursion equation on On and their restrictions Restrict(F, A) = Restrict(H, A) agree below A in On, then valOf(F, A) = valOf(H, A).",
+  field_cmd         = Unit_id
+};
+
+
+fun von_neumann_hierarchy_by_recursion_thm_entry () : Entry =
+{
+  field_title       = "Application of Transfinite Recursion on On: construction of the von Neumann cumulative hierarchy V_A = U_(B in A) P(V_B)",
+  field_yty         = YThm,
+  field_data        = DFm (von_neumann_hierarchy_by_recursion_thm_entry_fm),
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_von_neumann_hierarchy_by_recursion and thm_von_neumann_step_g_empty : Thm, verified by Thm.checkPipeline and Thm.slow_check): instantiating transfinite recursion on On with generator VonNeumannStepG yields VonNeumannStepG(f) = 0 when Dom(f) is empty (so V_0 = 0) and valOf(V, A) = VonNeumannStepG(Restrict(V, A)) = U { Y : Class | exists (B:Class), (B in A) /\\ (Y = Pow(valOf(V, B))) }.",
+  field_cmd         = Unit_id
+};
+
+
 fun kuratowsky_opair_def_entry () : Entry =
 {
   field_title       = (
@@ -1709,6 +1789,14 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("ThmVonNeumannStageSubUniverse", v_stage_sub_universe_thm_entry),
   ("ThmUniverseSubVonNeumannStage", universe_sub_v_stage_thm_entry),
   ("ThmUniverseEqVonNeumannStageInterOn", universe_eq_v_stage_inter_on_thm_entry),
+  ("DefDomainRestriction",         domain_restriction_def_entry),
+  ("DefTransfiniteApproximation",  transfinite_approx_def_entry),
+  ("DefTransfiniteRecursionGraph", transfinite_rec_graph_def_entry),
+  ("DefVonNeumannStepGenerator",   von_neumann_step_g_def_entry),
+  ("ThmTransfiniteApproxCoherence", transfinite_approx_coherence_thm_entry),
+  ("ThmTransfiniteRecursionEquation", transfinite_recursion_equation_thm_entry),
+  ("ThmTransfiniteRecursionUniqueness", transfinite_recursion_uniqueness_thm_entry),
+  ("ThmVonNeumannHierarchyByTransfiniteRecursion", von_neumann_hierarchy_by_recursion_thm_entry),
 
   (* Section 4: Metalogical Laws *)
   ("DefMetaInstantiation",         instantiation_def_entry),

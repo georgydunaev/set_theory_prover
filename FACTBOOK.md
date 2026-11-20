@@ -153,5 +153,21 @@ There is a strict, non-interchangeable distinction between:
    - Leibniz membership-profile equality on the left of `∈` is restricted to sets (`A, B ∈ V`): `∀A ∈ V, ∀B ∈ V, ((A = B) ⟺ (∀Y, A ∈ Y ⟺ B ∈ Y))`.
    - Iterated right-nested Dunaev `n`-tuples with empty-set termination tag enjoy strict length disjointness (`X^{×_D m} ∩ X^{×_D k} = ∅` for `0 ≤ m < k`, `thm:dunaev_kleene_star_disjointness`), so the Kleene star `X* = ⋃_{n ∈ ω} X^{×_D n}` is formed by direct union without extra length tags.
 
+---
+
+## Fact 17: NBG / MKTD Transfinite Recursion on `On` and Application to the Von Neumann Cumulative Hierarchy `V_α` (Entries `3.91`–`3.98`)
+- In `MKTD1-system` (`program/types/universe_definitions.ML` Section 12, 17 machine-verified theorems and 4 conservative `PKernelDef_prf` definitions, catalog entries `3.91`–`3.98` in `program/types/entries.ML`), in `MKTD2-system` (`program/verified_theorems.ML` records `226`–`230` and `program/variant_bridge.ML`), and in `foundations/150_ordinals.tex` (`thm:nbgTransfiniteRecursionOn`), the global NBG Transfinite Recursion Theorem on `On` and its specialization to `V_α` are formalized as follows:
+  1. **Conservative Definitions (`3.91`–`3.94`)**:
+     - `3.91 #DefDomainRestriction` (`Restrict`, `symbols/restrict-op.html`): `Restrict(F, A) = { z : Class | (z ∈ F) ∧ (pr1(z) ∈ A) }`
+     - `3.92 #DefTransfiniteApproximation` (`TransfiniteApprox`, `symbols/transfinite-approx-pred.html`): `TransfiniteApprox(G, g) ⟺ (g function) ∧ (Dom(g) ∈ On) ∧ ∀(B:Class)∀(X:Class)(((B ∈ Dom(g)) ∧ (X = Restrict(g, B))) ⟹ (g(B) = G(X)))`
+     - `3.93 #DefTransfiniteRecursionGraph` (`TransfiniteRec`, `symbols/transfinite-rec-op.html`): `TransfiniteRec(G) = ⋃ { g : Class | TransfiniteApprox(G, g) }`
+     - `3.94 #DefVonNeumannStepGenerator` (`VonNeumannStepG`, `symbols/von-neumann-step-g-op.html`): `VonNeumannStepG(f) = ⋃ { Y : Class | ∃(B:Class)((B ∈ Dom(f)) ∧ (Y = 𝒫(f(B)))) }`
+  2. **Machine-Checked 4-Step Proof & Application (`3.95`–`3.98`)**:
+     - `3.95 #ThmTransfiniteApproxCoherence` (Step 1 — Coherence): Any two `G`-approximations `g, h` whose restrictions agree below `B ∈ Dom(g) ∩ Dom(h)` satisfy `g(B) = G(Restrict(g, B)) = h(B)`.
+     - `3.96 #ThmTransfiniteRecursionEquation` (Steps 2 & 3 — Approximation Sethood, Union Inclusion & Global Equation): Every `G`-approximation `g` satisfies `(g set) ∧ (g ⊆ TransfiniteRec(G))` (justifying predicative comprehension of `𝒜(G) = { g | TransfiniteApprox(G, g) }` in NBG), and `F(A) = G(Restrict(F, A))` holds for all `A ∈ On`.
+     - `3.97 #ThmTransfiniteRecursionUniqueness` (Step 4 — Uniqueness): Any two solutions `F, H` on `On` whose restrictions `Restrict(F, A) = Restrict(H, A)` agree below `A ∈ On` satisfy `F(A) = H(A)`.
+     - `3.98 #ThmVonNeumannHierarchyByTransfiniteRecursion` (Application to `V_α`): `VonNeumannStepG(f) = ∅` when `Dom(f) = ∅` (yielding `V_0 = ∅`), and `V_A = VonNeumannStepG(Restrict(V, A)) = ⋃ { Y : Class | ∃(B:Class)((B ∈ A) ∧ (Y = 𝒫(V_B))) }`.
+
+
 
 

@@ -4645,6 +4645,51 @@ struct
             V1CConst "SetRankGraph",
             V1CInter (V1CKappa (r, V1FOrd (V1CVar r)))
           )
+      | ("DefDomainRestriction", [f, a, z]) =>
+          V1FForall (f, V1TyClass,
+            V1FForall (a, V1TyClass,
+              V1FEq (
+                V1CBinInter (V1CVar f, V1CVar a),
+                V1CKappa (z, V1FAnd (V1FIn (V1CVar z, V1CVar f), V1FIn (V1CPr1 (V1CVar z), V1CVar a)))
+              )
+            )
+          )
+      | ("DefTransfiniteApproximation", [g_op, g_fn, b, x]) =>
+          V1FForall (g_op, V1TyClass,
+            V1FForall (g_fn, V1TyClass,
+              V1FAnd (
+                V1FSet (V1CVar g_fn),
+                V1FForall (b, V1TyClass,
+                  V1FForall (x, V1TyClass,
+                    V1FImp (
+                      V1FAnd (V1FIn (V1CVar b, V1COn), V1FEq (V1CVar x, V1CBinInter (V1CVar g_fn, V1CVar b))),
+                      V1FIn (V1CDunaevPair (V1CVar b, V1CVar x), V1CVar g_op)
+                    )
+                  )
+                )
+              )
+            )
+          )
+      | ("DefTransfiniteRecursionGraph", [g_op, g_fn]) =>
+          V1FForall (g_op, V1TyClass,
+            V1FEq (
+              V1CUnion (V1CVar g_op),
+              V1CUnion (V1CKappa (g_fn, V1FIn (V1CVar g_fn, V1CVar g_op)))
+            )
+          )
+      | ("DefVonNeumannStepGenerator", [f_fn, y, b]) =>
+          V1FForall (f_fn, V1TyClass,
+            V1FEq (
+              V1CUnion (V1CVar f_fn),
+              V1CUnion (
+                V1CKappa (y,
+                  V1FExists (b, V1TyClass,
+                    V1FAnd (V1FIn (V1CVar b, V1CVar f_fn), V1FEq (V1CVar y, V1CPower (V1CVar b)))
+                  )
+                )
+              )
+            )
+          )
       | _ =>
           raise KernelDefBridgeError ("Unknown or arity-mismatched PKernelDef_prf: " ^ name)
 
@@ -4916,7 +4961,11 @@ struct
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefVonNeumannStageLaws", ["G", "a", "b"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefVonNeumannStageGraph", ["G"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefSetRankLaws", ["R", "x", "y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefSetRankGraph", ["R"])) NONE
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefSetRankGraph", ["R"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefDomainRestriction", ["F", "A", "z"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefTransfiniteApproximation", ["G", "g", "B", "X"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefTransfiniteRecursionGraph", ["G", "g"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("DefVonNeumannStepGenerator", ["f", "Y", "B"])) NONE
     ]
 
   fun verifyOrdinalBridge () : (int * int * bool) =

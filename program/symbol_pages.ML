@@ -1259,7 +1259,67 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Denotes definitional identity or syntactic abbreviation <code>M \226\137\161 N</code>, distinct from MKTD1 extensional equality <code>X = Y</code> (<a href=\"eq-pred.html\" class=\"sym-link\"><code>symbols/eq-pred.html</code></a>).",
    "<p><strong>Semantics:</strong> Asserts that two expressions are definitionally or syntactically identical.</p>",
    "Fm \226\137\161 Bool.Expression",
-   [("eq-pred.html", "Extensional Equality = (TpEq)"), ("iff-conn.html", "Logical Equivalence \226\159\183 (TpIff)")])
+   [("eq-pred.html", "Extensional Equality = (TpEq)"), ("iff-conn.html", "Logical Equivalence \226\159\183 (TpIff)")]),
+
+  ("limit-ord-pred.html", "LimitOrd", "\\mathrm{LimitOrd}", "Nonzero Limit Ordinal Predicate Symbol (LimitOrd)", "Predicate Symbol (Unary)", "Class \226\134\146 Bool",
+   "Asserts that class <code>A</code> is a nonzero limit ordinal: <code>(A ordinal) \226\136\167 (\226\136\133 \226\136\136 A) \226\136\167 \226\136\128(B:Class)((B \226\136\136 A) \226\134\146 ((B \226\136\170 {B}) \226\136\136 A))</code> (Entry " ^ ref_entry "DefLimitOrdinal" ^ ").",
+   "<p><strong>Formal Definition (" ^ ref_entry "DefLimitOrdinal" ^ "):</strong> Certified via <code>def_limit_ord_cert</code> in <code>universe_definitions.ML</code>.</p>",
+   "LimitOrd(A) \226\159\183 ((A ordinal) \226\136\167 ((\226\136\133 \226\136\136 A) \226\136\167 \226\136\128(B:Class)((B \226\136\136 A) \226\134\146 ((B \226\136\170 {B}) \226\136\136 A))))",
+   [rel_entry "DefLimitOrdinal", rel_entry "ThmUniverseInterOnIsLimitOrdinal", ("ord-pred.html", "Ordinal Predicate Ord")]),
+
+  ("indexed-union-closed-pred.html", "IndexedUnionClosed", "\\mathrm{IndexedUnionClosed}", "Indexed-Union Closure Predicate Symbol (IndexedUnionClosed)", "Predicate Symbol (Unary)", "Class \226\134\146 Bool",
+   "Asserts that class <code>U</code> is closed under unions of families indexed by elements of <code>U</code> (Entry " ^ ref_entry "DefIndexedUnionClosed" ^ ").",
+   "<p><strong>Formal Definition (" ^ ref_entry "DefIndexedUnionClosed" ^ "):</strong> Certified via <code>def_indexed_union_closed_cert</code> in <code>universe_definitions.ML</code>.</p>",
+   "IndexedUnionClosed(U) \226\134\146 \226\136\128(x:Class)((x \226\136\136 U) \226\134\146 (\226\139\131(x) \226\136\136 U))",
+   [rel_entry "DefIndexedUnionClosed", rel_entry "ThmUniverseUnionClosedFromIndexedUnion", ("universe-pred.html", "Universe Predicate universe")]),
+
+  ("v-stage-laws-pred.html", "VStageLaws", "\\mathrm{VStageLaws}", "Von Neumann Cumulative Hierarchy Stage Laws Predicate (VStageLaws)", "Predicate Symbol (Unary)", "Class \226\134\146 Bool",
+   "Characterizes class graphs <code>V</code> satisfying the base, successor, and limit recursion equations of the von Neumann cumulative hierarchy <code>V_\206\177</code> (Entry " ^ ref_entry "DefVonNeumannStageLaws" ^ ").",
+   "<p><strong>Formal Definition (" ^ ref_entry "DefVonNeumannStageLaws" ^ "):</strong> Certified via <code>def_v_stage_laws_cert</code> in <code>universe_definitions.ML</code>.</p>",
+   "VStageLaws(V) \226\134\146 (V(\226\136\133) = \226\136\133)",
+   [rel_entry "DefVonNeumannStageLaws", rel_entry "DefVonNeumannStageGraph", ("v-stage-graph-const.html", "Canonical Hierarchy Graph VStageGraph")]),
+
+  ("v-stage-graph-const.html", "VStageGraph", "\\mathrm{VStageGraph}", "Canonical Von Neumann Cumulative Hierarchy Graph Constant (VStageGraph)", "Functional Symbol (0-ary Class Constant)", "Class",
+   "Canonical class graph of the von Neumann cumulative hierarchy <code>V_\206\177</code>, defined as <code>\226\139\130{V : Class | VStageLaws(V)}</code> (Entry " ^ ref_entry "DefVonNeumannStageGraph" ^ ").",
+   "<p><strong>Formal Definition (" ^ ref_entry "DefVonNeumannStageGraph" ^ "):</strong> Certified via <code>def_v_stage_graph_cert</code> in <code>universe_definitions.ML</code>.</p>",
+   "VStageGraph = \226\139\130{V : Class | VStageLaws(V)}",
+   [rel_entry "DefVonNeumannStageGraph", rel_entry "ThmUniverseEqVonNeumannStageInterOn", ("v-stage-laws-pred.html", "Stage Laws VStageLaws")]),
+
+  ("set-rank-laws-pred.html", "SetRankLaws", "\\mathrm{SetRankLaws}", "Mirimanoff-Von Neumann Set Rank Laws Predicate (SetRankLaws)", "Predicate Symbol (Binary)", "Class \195\151 Class \226\134\146 Bool",
+   "Characterizes the Mirimanoff-von Neumann set rank operator graph <code>R</code> relative to cumulative hierarchy graph <code>V</code> (Entry " ^ ref_entry "DefSetRankLaws" ^ ").",
+   "<p><strong>Formal Definition (" ^ ref_entry "DefSetRankLaws" ^ "):</strong> Certified via <code>def_rank_laws_cert</code> in <code>universe_definitions.ML</code>.</p>",
+   "SetRankLaws(R, V)",
+   [rel_entry "DefSetRankLaws", rel_entry "DefSetRankGraph", ("set-rank-graph-const.html", "Canonical Rank Graph SetRankGraph")]),
+
+  ("set-rank-graph-const.html", "SetRankGraph", "\\mathrm{SetRankGraph}", "Canonical Mirimanoff-Von Neumann Set Rank Graph Constant (SetRankGraph)", "Functional Symbol (0-ary Class Constant)", "Class",
+   "Canonical class graph of the Mirimanoff-von Neumann set rank operator, defined as <code>\226\139\130{R : Class | SetRankLaws(R, VStageGraph)}</code> (Entry " ^ ref_entry "DefSetRankGraph" ^ ").",
+   "<p><strong>Formal Definition (" ^ ref_entry "DefSetRankGraph" ^ "):</strong> Certified via <code>def_rank_graph_cert</code> in <code>universe_definitions.ML</code>.</p>",
+   "SetRankGraph = \226\139\130{R : Class | SetRankLaws(R, VStageGraph)}",
+   [rel_entry "DefSetRankGraph", rel_entry "ThmUniverseSubVonNeumannStage", ("set-rank-laws-pred.html", "Rank Laws SetRankLaws")]),
+
+  ("restrict-op.html", "Restrict", "\\mathrm{Restrict}", "Domain Restriction Operator on Class Relations and Functions (Restrict)", "Functional Symbol (Binary)", "Class \195\151 Class \226\134\146 Class",
+   "Restricts a class relation or function <code>F</code> to pairs whose first Dunaev projection belongs to domain class <code>A</code>: <code>Restrict(F, A) = {z : Class | (z \226\136\136 F) \226\136\167 (pr1(z) \226\136\136 A)}</code> (Entry " ^ ref_entry "DefDomainRestriction" ^ ").",
+   "<p><strong>Formal Definition (" ^ ref_entry "DefDomainRestriction" ^ "):</strong> Certified via <code>def_domain_restriction_cert</code> in <code>universe_definitions.ML</code>. In NBG / MKTD1-theory, when <code>F</code> is a class-function on <code>On</code> and <code>\206\177 \226\136\136 On</code>, <code>Restrict(F, \206\177) = F \226\134\190 \206\177</code> is a set by Replacement/Separation and equals <code>Restrict(g_\206\177, \206\177)</code> for the ordinal approximation <code>g_\206\177</code>.</p>",
+   "Restrict(F, A) = {z : Class | (z \226\136\136 F) \226\136\167 (pr1(z) \226\136\136 A)}",
+   [rel_entry "DefDomainRestriction", rel_entry "DefTransfiniteApproximation", rel_entry "ThmTransfiniteRecursionEquation", ("pr1-op.html", "First Projection pr1"), ("dom-op.html", "Domain Operator Dom")]),
+
+  ("transfinite-approx-pred.html", "TransfiniteApprox", "\\mathrm{TransfiniteApprox}", "Transfinite Recursion Ordinal Approximation Predicate (TransfiniteApprox)", "Predicate Symbol (Binary)", "Class \195\151 Class \226\134\146 Bool",
+   "Asserts that <code>g</code> is a set-sized function with ordinal domain <code>Dom(g) \226\136\136 On</code> satisfying the transfinite step equation <code>g(B) = G(Restrict(g, B))</code> for all <code>B \226\136\136 Dom(g)</code> (Entry " ^ ref_entry "DefTransfiniteApproximation" ^ ").",
+   "<p><strong>Formal Definition (" ^ ref_entry "DefTransfiniteApproximation" ^ "):</strong> Certified via <code>def_transfinite_approx_cert</code> in <code>universe_definitions.ML</code>. Because <code>(g function)</code> implies <code>(g set)</code> (Entry " ^ ref_entry "DefSetFunction" ^ "), predicative comprehension in NBG forms the class <code>\240\157\146\156(G) = {g : Class | TransfiniteApprox(G, g)}</code> of all approximations (proved in <code>thm_approx_is_set</code> and <code>thm_in_approx_class_iff</code>).</p>",
+   "TransfiniteApprox(G, g) \226\159\183 ((g function) \226\136\167 ((Dom(g) \226\136\136 On) \226\136\167 \226\136\128(B:Class)\226\136\128(X:Class)(((B \226\136\136 Dom(g)) \226\136\167 (X = Restrict(g, B))) \226\134\146 (g(B) = G(X)))))",
+   [rel_entry "DefTransfiniteApproximation", rel_entry "DefTransfiniteRecursionGraph", rel_entry "ThmTransfiniteApproxCoherence", ("restrict-op.html", "Domain Restriction Restrict"), ("transfinite-rec-op.html", "Transfinite Recursion Graph TransfiniteRec")]),
+
+  ("transfinite-rec-op.html", "TransfiniteRec", "\\mathrm{TransfiniteRec}", "Canonical Transfinite Recursion Class-Function Graph Operator (TransfiniteRec)", "Functional Symbol (Unary)", "Class \226\134\146 Class",
+   "Constructs the global transfinite recursion class-function <code>F = TransfiniteRec(G) = \226\139\131{g : Class | TransfiniteApprox(G, g)}</code> on <code>On</code> for generator class-function <code>G</code> (Entry " ^ ref_entry "DefTransfiniteRecursionGraph" ^ ").",
+   "<p><strong>Formal Definition (" ^ ref_entry "DefTransfiniteRecursionGraph" ^ "):</strong> Certified via <code>def_transfinite_rec_graph_cert</code> in <code>universe_definitions.ML</code>. By Step 1 coherence (" ^ ref_entry "ThmTransfiniteApproxCoherence" ^ ") and Step 2/3 union inclusion (" ^ ref_entry "ThmTransfiniteRecursionEquation" ^ "), <code>F = TransfiniteRec(G)</code> is the unique class-function on <code>On</code> satisfying <code>F(A) = G(Restrict(F, A))</code> for all <code>A \226\136\136 On</code> (" ^ ref_entry "ThmTransfiniteRecursionUniqueness" ^ ").</p>",
+   "TransfiniteRec(G) = \226\139\131{g : Class | TransfiniteApprox(G, g)}",
+   [rel_entry "DefTransfiniteRecursionGraph", rel_entry "ThmTransfiniteRecursionEquation", rel_entry "ThmTransfiniteRecursionUniqueness", ("transfinite-approx-pred.html", "Approximation Predicate TransfiniteApprox"), ("restrict-op.html", "Domain Restriction Restrict")]),
+
+  ("von-neumann-step-g-op.html", "VonNeumannStepG", "\\mathrm{VonNeumannStepG}", "Von Neumann Cumulative Hierarchy Transfinite Step Generator (VonNeumannStepG)", "Functional Symbol (Unary)", "Class \226\134\146 Class",
+   "Maps any set-sized function <code>f</code> to <code>VonNeumannStepG(f) = \226\139\131{Y : Class | \226\136\131(B:Class)((B \226\136\136 Dom(f)) \226\136\167 (Y = \240\157\146\171(f(B))))}</code>, generating the von Neumann cumulative hierarchy <code>V_A = \226\139\131_{B \226\136\136 A} \240\157\146\171(V_B)</code> via transfinite recursion on <code>On</code> (Entries " ^ ref_entry "DefVonNeumannStepGenerator" ^ " and " ^ ref_entry "ThmVonNeumannHierarchyByTransfiniteRecursion" ^ ").",
+   "<p><strong>Formal Definition (" ^ ref_entry "DefVonNeumannStepGenerator" ^ "):</strong> Certified via <code>def_von_neumann_step_g_cert</code> in <code>universe_definitions.ML</code>. When <code>Dom(f) = \226\136\133</code>, <code>VonNeumannStepG(f) = \226\136\133</code> (proved in <code>thm_von_neumann_step_g_empty</code>), yielding base stage <code>V_0 = \226\136\133</code>, successor stage <code>V_{A+1} = \240\157\146\171(V_A)</code>, and limit stage <code>V_\206\187 = \226\139\131_{B \226\136\136 \206\187} V_B</code>.</p>",
+   "VonNeumannStepG(f) = \226\139\131{Y : Class | \226\136\131(B:Class)((B \226\136\136 Dom(f)) \226\136\167 (Y = \240\157\146\171(f(B))))}",
+   [rel_entry "DefVonNeumannStepGenerator", rel_entry "ThmVonNeumannHierarchyByTransfiniteRecursion", rel_entry "DefVonNeumannStageLaws", ("transfinite-rec-op.html", "Transfinite Recursion Graph TransfiniteRec"), ("power-op.html", "Powerclass Operator \240\157\146\171")])
 ];
 
 (* Kernel AST Constructor, Arguments, Binder Classification, and Defining Entry Title Matchers for Personal Symbol Pages *)
@@ -1620,6 +1680,56 @@ fun symbol_page_kernel_metadata slug =
          "1. Formal theory \240\157\152\158 : Theory; 2. Hypothesis context \206\147 : Ctx; 3. Formula \240\157\155\151 : Fm",
          "No \226\128\148 Ternary Metatheoretic Derivability Predicate Symbol (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151)",
          ["Soundness of F", "Explicit substitution", "Generalisation", "CoNecessitation"])
+    | "limit-ord-pred.html" =>
+        ("HP (TpSymbol (\"LimitOrd\", false, [EInject (HLO (VClass A))]))  [def_limit_ord_cert in universe_definitions.ML]",
+         "1. Class term A : Class",
+         "No \226\128\148 Defined Unary Predicate Symbol (Nonzero Limit Ordinal)",
+         ["DefLimitOrdinal", "ThmUniverseInterOnIsLimitOrdinal"])
+    | "indexed-union-closed-pred.html" =>
+        ("HP (TpSymbol (\"IndexedUnionClosed\", false, [EInject (HLO (VClass U))]))  [def_indexed_union_closed_cert in universe_definitions.ML]",
+         "1. Class term U : Class",
+         "No \226\128\148 Defined Unary Predicate Symbol (Indexed-Union Closure)",
+         ["DefIndexedUnionClosed", "ThmUniverseUnionClosedFromIndexedUnion"])
+    | "v-stage-laws-pred.html" =>
+        ("HP (TpSymbol (\"VStageLaws\", false, [EInject (HLO (VClass V))]))  [def_v_stage_laws_cert in universe_definitions.ML]",
+         "1. Class graph V : Class",
+         "No \226\128\148 Defined Unary Predicate Symbol (Von Neumann Cumulative Stage Laws)",
+         ["DefVonNeumannStageLaws", "DefVonNeumannStageGraph"])
+    | "v-stage-graph-const.html" =>
+        ("HC (CpSymbol (\"VStageGraph\", false, []))  [def_v_stage_graph_cert in universe_definitions.ML]",
+         "0-ary constant (no arguments)",
+         "No \226\128\148 Defined 0-ary Functional Symbol (Canonical Von Neumann Hierarchy Graph)",
+         ["DefVonNeumannStageGraph", "ThmUniverseEqVonNeumannStageInterOn"])
+    | "set-rank-laws-pred.html" =>
+        ("HP (TpSymbol (\"SetRankLaws\", false, [EInject (HLO (VClass R)), EInject (HLO (VClass V))]))  [def_rank_laws_cert in universe_definitions.ML]",
+         "1. Rank graph R : Class; 2. Hierarchy graph V : Class",
+         "No \226\128\148 Defined Binary Predicate Symbol (Mirimanoff-Von Neumann Set Rank Laws)",
+         ["DefSetRankLaws", "DefSetRankGraph"])
+    | "set-rank-graph-const.html" =>
+        ("HC (CpSymbol (\"SetRankGraph\", false, []))  [def_rank_graph_cert in universe_definitions.ML]",
+         "0-ary constant (no arguments)",
+         "No \226\128\148 Defined 0-ary Functional Symbol (Canonical Set Rank Graph)",
+         ["DefSetRankGraph", "ThmUniverseSubVonNeumannStage"])
+    | "restrict-op.html" =>
+        ("HC (CpSymbol (\"Restrict\", false, [EInject (HLO (VClass F)), EInject (HLO (VClass A))]))  [def_domain_restriction_cert in universe_definitions.ML]",
+         "1. Class relation/function F : Class; 2. Domain class A : Class",
+         "No \226\128\148 Defined Binary Functional Symbol (Domain Restriction Restrict(F, A))",
+         ["DefDomainRestriction", "DefTransfiniteApproximation", "ThmTransfiniteRecursionEquation"])
+    | "transfinite-approx-pred.html" =>
+        ("HP (TpSymbol (\"TransfiniteApprox\", false, [EInject (HLO (VClass G)), EInject (HLO (VClass g))]))  [def_transfinite_approx_cert in universe_definitions.ML]",
+         "1. Generator class-function G : Class; 2. Set-sized ordinal approximation g : Class",
+         "No \226\128\148 Defined Binary Predicate Symbol (Transfinite Recursion Approximation)",
+         ["DefTransfiniteApproximation", "DefTransfiniteRecursionGraph", "ThmTransfiniteApproxCoherence"])
+    | "transfinite-rec-op.html" =>
+        ("HC (CpSymbol (\"TransfiniteRec\", false, [EInject (HLO (VClass G))]))  [def_transfinite_rec_graph_cert in universe_definitions.ML]",
+         "1. Generator class-function G : Class",
+         "No \226\128\148 Defined Unary Functional Symbol (Transfinite Recursion Class-Function Graph)",
+         ["DefTransfiniteRecursionGraph", "ThmTransfiniteRecursionEquation", "ThmTransfiniteRecursionUniqueness"])
+    | "von-neumann-step-g-op.html" =>
+        ("HC (CpSymbol (\"VonNeumannStepG\", false, [EInject (HLO (VClass f))]))  [def_von_neumann_step_g_cert in universe_definitions.ML]",
+         "1. Set-sized ordinal approximation function f : Class",
+         "No \226\128\148 Defined Unary Functional Symbol (Von Neumann Hierarchy Step Generator)",
+         ["DefVonNeumannStepGenerator", "ThmVonNeumannHierarchyByTransfiniteRecursion"])
     | _ =>
         ("Kernel AST Symbol / Sort Constructor in typetheory.ML (Class_p / Truth_p / EXP / UCol)",
          "Typed arguments as specified by the Signature / Sort field above",
@@ -2351,6 +2461,14 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
         "<strong>[Defined Operator] Formal Definition (" ^ ref_entry "DefDunaevOrderedPair" ^ "):</strong> First projection of a Dunaev class-pair: <code>pr1(L) = {a | ({{{a}},1} \226\136\136 L)}</code>, satisfying <code>pr1((A,B)) = A</code> for all classes <code>A,B:Class</code>."
     | "pr2" =>
         "<strong>[Defined Operator] Formal Definition (" ^ ref_entry "ThmDunaevFirstProjection" ^ "):</strong> Second projection of a Dunaev class-pair: <code>pr2(L) = {b | ({{{b}},2} \226\136\136 L)}</code>, satisfying <code>pr2((A,B)) = B</code> for all classes <code>A,B:Class</code>."
+    | "Restrict" =>
+        "<strong>[Defined Operator] Formal Definition (" ^ ref_entry "DefDomainRestriction" ^ "):</strong> Domain restriction of a class relation or function <code>F</code> to class <code>A</code>: <code>Restrict(F, A) = {z : Class | (z \226\136\136 F) \226\136\167 (pr1(z) \226\136\136 A)}</code>."
+    | "TransfiniteApprox" =>
+        "<strong>[Defined Predicate] Formal Definition (" ^ ref_entry "DefTransfiniteApproximation" ^ "):</strong> Transfinite recursion approximation predicate on ordinal domains: <code>TransfiniteApprox(G, g) \226\159\183 ((g function) \226\136\167 (Dom(g) \226\136\136 On) \226\136\167 \226\136\128(B:Class)\226\136\128(X:Class)(((B \226\136\136 Dom(g)) \226\136\167 (X = Restrict(g, B))) \226\134\146 (g(B) = G(X))))</code>."
+    | "TransfiniteRec" =>
+        "<strong>[Defined Operator] Formal Definition (" ^ ref_entry "DefTransfiniteRecursionGraph" ^ "):</strong> Canonical transfinite recursion class-function graph on <code>On</code>: <code>TransfiniteRec(G) = \226\139\131{g : Class | TransfiniteApprox(G, g)}</code>."
+    | "VonNeumannStepG" =>
+        "<strong>[Defined Operator] Formal Definition (" ^ ref_entry "DefVonNeumannStepGenerator" ^ "):</strong> Von Neumann cumulative hierarchy transfinite step generator: <code>VonNeumannStepG(f) = \226\139\131{Y : Class | \226\136\131(B:Class)((B \226\136\136 Dom(f)) \226\136\167 (Y = \240\157\146\171(f(B))))}</code>."
     | "IF" =>
         "<strong>[Defined Operator] Formal Definition (" ^ ref_entry "DefClassConditional" ^ "):</strong> Class conditional <code>\226\159\166IF \226\159\166\240\157\155\153\226\159\167 THEN A ELSE B FI\226\159\167 = {\226\166\131v\226\166\132 | (\226\159\166\240\157\155\153\226\159\167 \226\136\167 (\226\166\131v\226\166\132\226\136\136A)) \226\136\168 ((\194\172\226\159\166\240\157\155\153\226\159\167) \226\136\167 (\226\166\131v\226\166\132\226\136\136B))}</code> where <code>\194\172(Enc(\226\166\131v\226\166\132) \226\136\136 FV(\240\157\155\153:Fm))</code>."
     | "THEN" =>

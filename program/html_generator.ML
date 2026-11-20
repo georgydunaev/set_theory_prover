@@ -156,12 +156,18 @@ val word_symbols : (string * string * string * string) list = [
   ("Ind",            "symbols/ind-pred.html", "Is successor-inductive (Peano-inductive) unary predicate symbol (Constructor: HP (TpInd ...))", "\\mathrm{Ind}"),
   ("Card",           "symbols/card-pred.html", "Is a cardinal unary predicate symbol (Constructor: HP (TpCard ...))", "\\mathrm{Card}"),
   ("universe",       "symbols/universe-pred.html", "Is a Grothendieck/Tarski universe unary predicate symbol (Constructor: HP (TpUniverse ...))", "\\mathsf{universe}"),
-  ("LimitOrd",       "manual.html#DefLimitOrdinal", "Is a nonzero limit ordinal unary predicate symbol (Constructor: HP (TpSymbol (\"LimitOrd\", ...)))", "\\mathrm{LimitOrd}"),
-  ("IndexedUnionClosed", "manual.html#DefIndexedUnionClosed", "Indexed-union closure unary predicate symbol (Constructor: HP (TpSymbol (\"IndexedUnionClosed\", ...)))", "\\mathrm{IndexedUnionClosed}"),
-  ("VStageLaws",     "manual.html#DefVonNeumannStageLaws", "Von Neumann cumulative hierarchy recursion laws predicate symbol (Constructor: HP (TpSymbol (\"VStageLaws\", ...)))", "\\mathrm{VStageLaws}"),
-  ("VStageGraph",    "manual.html#DefVonNeumannStageGraph", "Canonical von Neumann cumulative hierarchy graph constant (Constructor: HC (CpSymbol (\"VStageGraph\", ...)))", "\\mathrm{VStageGraph}"),
-  ("SetRankLaws",    "manual.html#DefSetRankLaws", "Mirimanoff-von Neumann set rank recursion laws binary predicate symbol (Constructor: HP (TpSymbol (\"SetRankLaws\", ...)))", "\\mathrm{SetRankLaws}"),
-  ("SetRankGraph",   "manual.html#DefSetRankGraph", "Canonical Mirimanoff-von Neumann set rank graph constant (Constructor: HC (CpSymbol (\"SetRankGraph\", ...)))", "\\mathrm{SetRankGraph}"),
+  ("LimitOrd",       "symbols/limit-ord-pred.html", "Is a nonzero limit ordinal unary predicate symbol (Constructor: HP (TpSymbol (\"LimitOrd\", ...)))", "\\mathrm{LimitOrd}"),
+  ("IndexedUnionClosed", "symbols/indexed-union-closed-pred.html", "Indexed-union closure unary predicate symbol (Constructor: HP (TpSymbol (\"IndexedUnionClosed\", ...)))", "\\mathrm{IndexedUnionClosed}"),
+  ("VStageLaws",     "symbols/v-stage-laws-pred.html", "Von Neumann cumulative hierarchy recursion laws predicate symbol (Constructor: HP (TpSymbol (\"VStageLaws\", ...)))", "\\mathrm{VStageLaws}"),
+  ("VStageGraph",    "symbols/v-stage-graph-const.html", "Canonical von Neumann cumulative hierarchy graph constant (Constructor: HC (CpSymbol (\"VStageGraph\", ...)))", "\\mathrm{VStageGraph}"),
+  ("SetRankLaws",    "symbols/set-rank-laws-pred.html", "Mirimanoff-von Neumann set rank recursion laws binary predicate symbol (Constructor: HP (TpSymbol (\"SetRankLaws\", ...)))", "\\mathrm{SetRankLaws}"),
+  ("SetRankGraph",   "symbols/set-rank-graph-const.html", "Canonical Mirimanoff-von Neumann set rank graph constant (Constructor: HC (CpSymbol (\"SetRankGraph\", ...)))", "\\mathrm{SetRankGraph}"),
+  ("Restrict",       "symbols/restrict-op.html", "Domain restriction binary functional symbol Restrict(F, A) (Constructor: HC (CpSymbol (\"Restrict\", ...)))", "\\mathrm{Restrict}"),
+  ("TransfiniteApprox", "symbols/transfinite-approx-pred.html", "Transfinite recursion approximation binary predicate symbol TransfiniteApprox(G, g) (Constructor: HP (TpSymbol (\"TransfiniteApprox\", ...)))", "\\mathrm{TransfiniteApprox}"),
+  ("TransfiniteRec", "symbols/transfinite-rec-op.html", "Canonical transfinite recursion class-function graph operator TransfiniteRec(G) (Constructor: HC (CpSymbol (\"TransfiniteRec\", ...)))", "\\mathrm{TransfiniteRec}"),
+  ("VonNeumannStepG", "symbols/von-neumann-step-g-op.html", "Von Neumann cumulative hierarchy transfinite step generator VonNeumannStepG(f) (Constructor: HC (CpSymbol (\"VonNeumannStepG\", ...)))", "\\mathrm{VonNeumannStepG}"),
+  ("H",              "symbols/variables.html", "Class variable H (class-function / relation)", "H"),
+  ("h",              "symbols/variables.html", "Class variable h (function / approximation)", "h"),
   ("I",              "symbols/variables.html", "Class variable I (index set)", "I"),
   ("R",              "symbols/variables.html", "Class variable R (rank operator graph or relation)", "R"),
   ("eval",           "symbols/eval.html", "Metatheoretic formula valuation / truth evaluation (eval)", "\\mathsf{eval}"),
@@ -1903,7 +1909,15 @@ fun lookup_entry_source_line (ename: string) : int =
     | "ThmVonNeumannStageSubUniverse" => 990
     | "ThmUniverseSubVonNeumannStage" => 1000
     | "ThmUniverseEqVonNeumannStageInterOn" => 1010
-    | "DefMetaInstantiation" => 1350
+    | "DefDomainRestriction" => 1020
+    | "DefTransfiniteApproximation" => 1030
+    | "DefTransfiniteRecursionGraph" => 1040
+    | "DefVonNeumannStepGenerator" => 1050
+    | "ThmTransfiniteApproxCoherence" => 1060
+    | "ThmTransfiniteRecursionEquation" => 1070
+    | "ThmTransfiniteRecursionUniqueness" => 1080
+    | "ThmVonNeumannHierarchyByTransfiniteRecursion" => 1090
+    | "DefMetaInstantiation" => 1430
     | "DefMetaGeneralisation" => 1362
     | "DefMetaConecessitation" => 1376
     | "DefAtMostOneBinder" => 1306
@@ -2115,6 +2129,14 @@ fun lookup_prf_constructor (ename: string) : string =
     | "ThmVonNeumannStageSubUniverse" => "thm_step2_v_kappa_sub_u (PForaR_prf / PEpsIndAx_prf / PPowerfulDef_prf / PSubDef_prf)"
     | "ThmUniverseSubVonNeumannStage" => "thm_step3_u_sub_v_kappa (PForaR_prf / PEpsIndAx_prf / PKernelDef_prf / PSubDef_prf)"
     | "ThmUniverseEqVonNeumannStageInterOn" => "thm_universe_eq_canonical_v_inter_on (PForaR_prf / PEqDef_prf / PAndR_prf)"
+    | "DefDomainRestriction"         => "PKernelDef_prf (def_domain_restriction_cert, [F, A, z])"
+    | "DefTransfiniteApproximation"  => "PKernelDef_prf (def_transfinite_approx_cert, [G, g, B, X])"
+    | "DefTransfiniteRecursionGraph" => "PKernelDef_prf (def_transfinite_rec_graph_cert, [G, g])"
+    | "DefVonNeumannStepGenerator"   => "PKernelDef_prf (def_von_neumann_step_g_cert, [f, Y, B])"
+    | "ThmTransfiniteApproxCoherence" => "thm_transfinite_approx_coherence (PForaR_prf / PKernelDef_prf / PBinInterDef_prf / PEqDef_prf)"
+    | "ThmTransfiniteRecursionEquation" => "thm_transfinite_recursion_equation (PForaR_prf / PKernelDef_prf / PComprAx_prf / PUnaryUnionDef_prf / PExisL_prf)"
+    | "ThmTransfiniteRecursionUniqueness" => "thm_transfinite_recursion_uniqueness (PForaR_prf / PEqDef_prf / PLeftInSoundAx_prf)"
+    | "ThmVonNeumannHierarchyByTransfiniteRecursion" => "thm_von_neumann_hierarchy_by_recursion (PForaR_prf / PKernelDef_prf / PComprAx_prf / PUnaryUnionDef_prf)"
     | "DefMetaInstantiation"         => "PMetaInst_prf (\206\147, x, T, t, \207\134, PForaL_prf (\207\134, t, x, p))"
     | "DefMetaGeneralisation"        => "PMetaGen_prf (\206\147, x, x', T, PForaR_prf (\206\147, x, x', T, p))"
     | "DefMetaConecessitation"       => "PMetaConec_prf (\206\147, \207\134, PCredo_prf (p))"
