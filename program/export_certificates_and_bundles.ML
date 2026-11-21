@@ -141,7 +141,7 @@ fun render_recursion_theorem_cert_json () : string =
     "  \"generator\": \"set_theory_prover/program/export_certificates_and_bundles.ML\",\n" ^
     "  \"regenerate_command\": \"cd /hostramdisk/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\",\n" ^
     "  \"version\": \"1.0\",\n" ^
-    "  \"timestamp_utc\": \"2026-04-12T17:19:53Z\",\n" ^
+    "  \"timestamp_utc\": \"" ^ Date.fmt "%Y-%m-%dT%H:%M:%SZ" (Date.fromTimeUniv (Time.now ())) ^ "\",\n" ^
     "  \"theory\": \"MKTD1-theory / MKTD2-theory (Morse-Kelley / ZF)\",\n" ^
     "  \"theorem\": \"recursion_theorem_zf\",\n" ^
     "  \"verified_peano_theorems_count\": " ^ Int.toString thm_count ^ ",\n" ^
