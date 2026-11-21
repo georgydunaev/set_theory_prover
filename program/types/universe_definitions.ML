@@ -1223,7 +1223,7 @@ fun classlist_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_class_lists_cert;
 
 (* 3.52 DefKuratowskiPair:
-   forall (a:Class) (b:Class), (a, b) = {{a, a}, {a, b}} *)
+   forall (a:Class) (b:Class), opairK(a, b) = {{a, a}, {a, b}} *)
 val def_kuratowski_pair_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -1232,7 +1232,7 @@ val def_kuratowski_pair_cert : KernelDefinitions.def_cert =
       name = "DefKuratowskiPair",
       params = [LVariable_id va, LVariable_id vb],
       extra_bound = [],
-      lhs = fn [a, b] => EInject (HC (CpOPair (a, b)))
+      lhs = fn [a, b] => EInject (HC (CpSymbol ("opairK", false, [EInject (HLO (VClass a)), EInject (HLO (VClass b))])))
              | _ => raise (excErr "DefKuratowskiPair: arity mismatch"),
       rhs = fn [a, b] => (fn _ =>
         EInject (HC (CpUPair (
@@ -2318,7 +2318,7 @@ val def_ord_succ_cert : KernelDefinitions.def_cert =
 fun ord_succ_def_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_ord_succ_cert;
 
-(* 8.2 DefLimitOrd:
+(* 8.2 DefLimitOrdinal (with backward-compatible alias "DefLimitOrd"):
    forall (A:Class), LimitOrd(A) <->
      ((A ordinal) /\ (~(A = emptyset) /\ forall (B:Class), ((B in A) -> ((B u {B}) in A)))) *)
 val def_limit_ord_cert : KernelDefinitions.def_cert =
@@ -2326,11 +2326,11 @@ val def_limit_ord_cert : KernelDefinitions.def_cert =
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefLimitOrd",
+      name = "DefLimitOrdinal",
       params = [LVariable_id vA],
       extra_bound = [LVariable_id vB],
       lhs = fn [A] => EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass A))])))
-             | _ => raise (excErr "DefLimitOrd: arity mismatch"),
+             | _ => raise (excErr "DefLimitOrdinal: arity mismatch"),
       rhs = fn [A] => (fn [LVariable_id B] =>
         let
           val fm_ord_A = EInject (HP (TpOrd A))
@@ -2345,10 +2345,12 @@ val def_limit_ord_cert : KernelDefinitions.def_cert =
         in
           EInject (HP (TpAnd (fm_ord_A, EInject (HP (TpAnd (fm_nonempty, fm_succ_closed))))))
         end
-       | _ => raise (excErr "DefLimitOrd: extra_bound mismatch"))
-       | _ => raise (excErr "DefLimitOrd: params mismatch")
+       | _ => raise (excErr "DefLimitOrdinal: extra_bound mismatch"))
+       | _ => raise (excErr "DefLimitOrdinal: params mismatch")
     }
   end;
+
+val _ = KernelDefinitions.register_alias "DefLimitOrd" def_limit_ord_cert;
 
 fun limit_ord_def_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_limit_ord_cert;
@@ -6637,7 +6639,7 @@ val (
     (* 4d. Extensional Restriction Equality from Pointwise Agreement Below B:
            forall X Y B,
              ((forall z,
-                 (((pr1(z) in B) /\ (valOf(X, pr1(z)) = valOf(Y, pr1(z)))) ->
+                 ((valOf(X, pr1(z)) = valOf(Y, pr1(z))) ->
                   ((z in X) <-> (z in Y)))) /\
               (forall C, ((C in B) -> (valOf(X, C) = valOf(Y, C))))) ->
              (Restrict(X, B) = Restrict(Y, B)) *)
@@ -6651,7 +6653,7 @@ val (
     val fm_rel_coh_XYB =
       Fora (TyVariable_id (vz, TClass))
         (Impl
-          (And (In ePr1z ctB) (Eq eValX_pr1 eValY_pr1))
+          (Eq eValX_pr1 eValY_pr1)
           (Iff (In ctz ctX) (In ctz ctY)))
     val fm_all_C_in_B_eq =
       Fora (TyVariable_id (vC, TClass))
@@ -6677,7 +6679,7 @@ val (
       MP th_zrx_pr1_B
          (inst (lo_class ePr1z) (Weak (ctx1 fm_z_in_RXB) th_req_all_C))
     val th_zrx_iff_XY =
-      MP (AndR th_zrx_pr1_B th_zrx_val_eq)
+      MP th_zrx_val_eq
          (inst (lo_class ctz) (Weak (ctx1 fm_z_in_RXB) th_req_coh))
     val th_zrx_in_Y = def_to_elim th_zrx_iff_XY th_zrx_in_X
     val th_zrx_in_RYB =
@@ -6705,7 +6707,7 @@ val (
       MP th_zry_pr1_B
          (inst (lo_class ePr1z) (Weak (ctx1 fm_z_in_RYB) th_req_all_C))
     val th_zry_iff_XY =
-      MP (AndR th_zry_pr1_B th_zry_val_eq)
+      MP th_zry_val_eq
          (inst (lo_class ctz) (Weak (ctx1 fm_z_in_RYB) th_req_coh))
     val th_zry_in_X = def_to_intro th_zry_iff_XY th_zry_in_Y
     val th_zry_in_RXB =
@@ -6803,13 +6805,11 @@ val (
        valOf(g, A) = valOf(G, Restrict(g, A)), and valOf(g, A) = valOf(h, A)
        WITHOUT assuming Restrict(g, A) = Restrict(h, A) in the hypothesis! *)
     val fm_rel_coh_gh_allB =
-      Fora (TyVariable_id (vB, TClass))
-        (Fora (TyVariable_id (vz, TClass))
-          (Impl
-            (And (In ePr1z ctB)
-                 (Eq (EInject (HC (CpValOf (ctg, ePr1z))))
-                     (EInject (HC (CpValOf (cth, ePr1z))))))
-            (Iff (In ctz ctg) (In ctz cth))))
+      Fora (TyVariable_id (vz, TClass))
+        (Impl
+          (Eq (EInject (HC (CpValOf (ctg, ePr1z))))
+              (EInject (HC (CpValOf (cth, ePr1z)))))
+          (Iff (In ctz ctg) (In ctz cth)))
     val fm_A_in_inter = In ctA eDomInter
     val fm_full_coh_hyp =
       And fm_ap_g (And fm_ap_h (And fm_rel_coh_gh_allB fm_A_in_inter))
@@ -6893,8 +6893,7 @@ val (
 
     (* Deduce Restrict(g, B) = Restrict(h, B) from th_restrict_eq_from_below *)
     val th_bb1_rel_coh_B =
-      inst (lo_class ctB)
-        (Weak (Ctx_EQuote (XCtx [fm_B_in_inter, fm_B_in_PowK1])) th_fc_rel_coh)
+      Weak (Ctx_EQuote (XCtx [fm_B_in_inter, fm_B_in_PowK1])) th_fc_rel_coh
     val th_bb1_RgB_eq_RhB =
       MP (AndR th_bb1_rel_coh_B th_bb1_all_C_eq)
          (Weak c_Bint_BPowK1
@@ -6953,7 +6952,7 @@ val (
     val th_ca1_gC_eq_hC = MP th_ca1_C_in_Inter th_ca1_K1_imp
     val th_fc_all_C_in_A_eq = close_forall vC th_ca1_gC_eq_hC
 
-    val th_fc_rel_coh_A = inst (lo_class ctA) th_fc_rel_coh
+    val th_fc_rel_coh_A = th_fc_rel_coh
     val th_fc_RgA_eq_RhA =
       MP (AndR th_fc_rel_coh_A th_fc_all_C_in_A_eq)
          (Weak c_fcoh
@@ -7103,13 +7102,11 @@ val (
        Restrict(F, A) = Restrict(H, A) and valOf(F, A) = valOf(H, A)
        WITHOUT assuming Restrict(F, A) = Restrict(H, A) in the hypothesis! *)
     val fm_rel_coh_FH_allB =
-      Fora (TyVariable_id (vB, TClass))
-        (Fora (TyVariable_id (vz, TClass))
-          (Impl
-            (And (In ePr1z ctB)
-                 (Eq (EInject (HC (CpValOf (ctF, ePr1z))))
-                     (EInject (HC (CpValOf (ctH, ePr1z))))))
-            (Iff (In ctz ctF) (In ctz ctH))))
+      Fora (TyVariable_id (vz, TClass))
+        (Impl
+          (Eq (EInject (HC (CpValOf (ctF, ePr1z))))
+              (EInject (HC (CpValOf (ctH, ePr1z)))))
+          (Iff (In ctz ctF) (In ctz ctH)))
     val fm_full_uniq_hyp =
       And (And fm_F_rec_law fm_H_rec_law)
           (And fm_rel_coh_FH_allB fm_A_in_On)
@@ -7165,8 +7162,7 @@ val (
     val th_bb4_all_C_eq = close_forall vC th_cb4_FC_eq_HC
 
     val th_bb4_rel_coh_B =
-      inst (lo_class ctB)
-        (Weak (Ctx_EQuote (XCtx [fm_B_in_On, fm_B_in_PowK4])) th_fu_rel_coh)
+      Weak (Ctx_EQuote (XCtx [fm_B_in_On, fm_B_in_PowK4])) th_fu_rel_coh
     val th_bb4_RFB_eq_RHB =
       MP (AndR th_bb4_rel_coh_B th_bb4_all_C_eq)
          (Weak c_BOn_BPowK4
@@ -7220,7 +7216,7 @@ val (
     val th_ca4_FC_eq_HC = MP th_ca4_C_in_On th_ca4_K4_imp
     val th_fu_all_C_in_A_eq = close_forall vC th_ca4_FC_eq_HC
 
-    val th_fu_rel_coh_A = inst (lo_class ctA) th_fu_rel_coh
+    val th_fu_rel_coh_A = th_fu_rel_coh
     val th_fu_RFA_eq_RHA =
       MP (AndR th_fu_rel_coh_A th_fu_all_C_in_A_eq)
          (Weak c_funiq
@@ -8027,6 +8023,7 @@ val reduced_var_subst_laws_thm_entry_fm : unit -> Truth.Expression =
 val (
   thm_3_11_intensionality,
   thm_3_37_family_eval_when_defined,
+  thm_3_38_sigma_model,
   thm_3_39_pi_predicate_model,
   thm_3_58_v_inductive,
   thm_3_59_omega_inductive,
@@ -8792,8 +8789,10 @@ val (
     (* ---------------------------------------------------------------------- *)
     val th_3_58_v_ind =
       let
-        (* Use th_emp_in_V : (emptyset in V), v_universe_lemma_6_pairful (),
-           and thm_step1b_succ_eq_union_pair : forall a, (a set) -> ((a u {a}) = U({a, {a}})) *)
+        (* Use th_emp_in_V : (emptyset in V), v_universe_lemma_3_hereditary (),
+           v_universe_lemma_4_powerful (), v_universe_lemma_5_tight (),
+           v_universe_lemma_6_pairful (), and
+           thm_step1b_succ_eq_union_pair : forall a, (a set) -> ((a u {a}) = U({a, {a}})) *)
         val fm_a_in_V = In cta eSets
         val c_a_V = ctx1 fm_a_in_V
         val th_aV_set =
@@ -8807,13 +8806,25 @@ val (
           MP th_aV_set (Weak c_a_V (inst (lo_class cta) thm_step1b_succ_eq_union_pair))
       in
         AndR th_emp_in_V
-             (AndR (v_universe_lemma_6_pairful ())
-                   (close_forall va (AndR th_aV_pair_in_V th_aV_succ_eq)))
+             (AndR (v_universe_lemma_3_hereditary ())
+                   (AndR (v_universe_lemma_4_powerful ())
+                         (AndR (v_universe_lemma_5_tight ())
+                               (AndR (v_universe_lemma_6_pairful ())
+                                     (close_forall va (AndR th_aV_pair_in_V th_aV_succ_eq))))))
       end
 
-    (* 9. 3.37 ThmFamilyEvaluation (when F(a) is defined via DefValueAtArg): *)
+    (* 9. 3.37 ThmFamilyEvaluation & 3.38 DefSigmaModel: *)
     val th_3_37_fam_eval =
-      Thm.KernelDef def_value_at_arg_cert [lvF, lva, lvs]
+      let
+        val b_s_in_F = LBound_id (lvs, In (EInject (HC (CpOPair (cta, cts)))) ctF)
+      in
+        AndR (Thm.KernelDef def_value_at_arg_cert [lvF, lva, lvs])
+             (AndR (Thm.KernelDef def_big_domain_cert [lvF, lvx, lvb])
+                   (AndR (Thm.KernelDef def_family_cert [lvF])
+                         (AndR (Thm.KernelDef def_unary_union_cert [lvK, lvx, lvy])
+                               (AndR (ComprAx b_s_in_F)
+                                     (LeftInSoundAx lvX lvY lvz)))))
+      end
 
     (* 10. 3.64 DefIsCardinal, 3.65 ThmOmegaCardinal, 3.66 ThmOrdinalsCardinal *)
     val th_3_64_iscard = is_cardinal_def_thm ()
@@ -8826,14 +8837,55 @@ val (
                  (AndR (v_universe_lemma_5_tight ())
                        (AndR (inst (lo_class eOn) (cardinality_def_thm ())) th_3_64_iscard)))
 
-    (* 11. 3.77 ThmDunaevFirstProjection & 3.78 ThmDunaevSecondProjection *)
+    (* 11. 3.77 ThmDunaevFirstProjection, 3.78 ThmDunaevSecondProjection, and 3.38 DefSigmaModel *)
     val th_mark_def = Thm.KernelDef def_class_lists_cert [lvA, lvn, lvx, lva]
     val th_dopair_def = dunaev_opair_def_thm ()
-    val th_3_77_pr1 = AndR th_dopair_def (AndR th_mark_def (upair_def_thm ()))
-    val th_3_78_pr2 = AndR th_dopair_def (AndR th_mark_def (singleton_set_def_thm ()))
+    val b_pr1_body =
+      LBound_id (lva, In (EInject (HC (CpUPair (
+        EInject (HC (CpSingleton (EInject (HC (CpSingleton (EInject (HC (CpSingleton cta)))))))),
+        EInject (HC (CpSingleton eEmptySet))
+      )))) (EInject (HC (CpOPair (ctA, ctB)))))
+    val b_pr2_body =
+      LBound_id (lvb, In (EInject (HC (CpUPair (
+        EInject (HC (CpSingleton (EInject (HC (CpSingleton (EInject (HC (CpSingleton ctb)))))))),
+        EInject (HC (CpUPair (eEmptySet, EInject (HC (CpSingleton eEmptySet)))))
+      )))) (EInject (HC (CpOPair (ctA, ctB)))))
+    val th_3_77_pr1 =
+      AndR th_dopair_def
+           (AndR th_mark_def
+                 (AndR (upair_def_thm ())
+                       (AndR (singleton_set_def_thm ())
+                             (AndR (Thm.BinUnionDef lvA lvB lvx)
+                                   (AndR (ComprAx b_pr1_body)
+                                         (AndR (LeftInSoundAx lvX lvY lvz)
+                                               (RightInSoundAx lvX lvY lvW)))))))
+    val th_3_78_pr2 =
+      AndR th_dopair_def
+           (AndR th_mark_def
+                 (AndR (upair_def_thm ())
+                       (AndR (singleton_set_def_thm ())
+                             (AndR (Thm.BinUnionDef lvA lvB lvx)
+                                   (AndR (ComprAx b_pr2_body)
+                                         (AndR (LeftInSoundAx lvX lvY lvz)
+                                               (RightInSoundAx lvX lvY lvW)))))))
+    val th_3_38_sigma_model =
+      let
+        val b_sigma_s =
+          LBound_id (lvs,
+            Exis (TyVariable_id (va, TClass))
+              (Exis (TyVariable_id (vb, TClass))
+                (And (Eq cts (EInject (HC (CpOPair (cta, ctb)))))
+                     (And (In cta (EInject (HC (CpDom ctB))))
+                          (In ctb (EInject (HC (CpValOf (ctB, cta)))))))))
+      in
+        AndR (Thm.KernelDef def_sigma_model_cert [lvB, lvx, lvy, lvs, lva, lvb])
+             (AndR (ComprAx b_sigma_s)
+                   (AndR th_3_77_pr1 th_3_78_pr2))
+      end
   in
     (th_3_11_intensionality,
      th_3_37_fam_eval,
+     th_3_38_sigma_model,
      th_3_39_pi_model,
      th_3_58_v_ind,
      th_3_59_omega_ind,
@@ -8858,6 +8910,7 @@ val _ =
     (fn th => verify_meta_or_incompleteness_opt_prf (SOME th))
     [thm_3_11_intensionality,
      thm_3_37_family_eval_when_defined,
+     thm_3_38_sigma_model,
      thm_3_39_pi_predicate_model,
      thm_3_58_v_inductive,
      thm_3_59_omega_inductive,

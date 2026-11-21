@@ -150,6 +150,7 @@ val word_symbols : (string * string * string * string) list = [
   ("Pairful",        "symbols/pairful-pred.html", "Is pairful unary predicate symbol (Constructor: HP (TpPairful ...))", "\\mathsf{Pairful}"),
   ("Tight",          "symbols/tight-pred.html", "Is tight unary predicate symbol (Constructor: HP (TpTight ...))", "\\mathsf{Tight}"),
   ("mark",           "symbols/mark-op.html", "Dunaev class-list mark functional symbol (mark)", "\\mathrm{mark}"),
+  ("opairK",         "symbols/ordered-pair.html", "Set-restricted Kuratowski ordered pair functional symbol opairK(a, b) = {{a,a},{a,b}} (3.52 DefKuratowskiPair, distinct from Dunaev's class pair (A, B) in 3.76)", "\\mathrm{opair}_K"),
   ("pr1",            "symbols/pr1-op.html", "First projection functional symbol of Dunaev pair (pr1)", "\\mathrm{pr}_1"),
   ("pr2",            "symbols/pr2-op.html", "Second projection functional symbol of Dunaev pair (pr2)", "\\mathrm{pr}_2"),
   ("NatModel",       "symbols/nat-model-pred.html", "Set-theoretic model of natural numbers unary predicate symbol (NatModel)", "\\mathsf{NatModel}"),
@@ -1451,8 +1452,13 @@ fun sort_to_proof_for_entry (ename: string, title: string, s: Entry_Sort) : stri
           if is_adm then "Admissible / Postulated (Kernel Axiom)"
           else if is_meta_schema then "Postulated (Metalevel Schema, Instance Verified)"
           else "Postulated (Kernel Axiom)"
-      | YDef => "Definitional (Kernel AST)"
-      | YThm => "Verified"
+      | YDef =>
+          if ename = "DefOmega" then "Definitional (Conservative Under Set Existence, Kernel AST)"
+          else "Definitional (Kernel AST)"
+      | YThm =>
+          if ename = "ThmLoeb" then "Verified (Relative to DiagonalLemma & HBL D1-D3)"
+          else if ename = "ThmSecondIncompleteness" then "Verified (Relative to ThmLoeb & HBL D1-D2)"
+          else "Verified"
       | YRul =>
           if is_adm then "Admissible Rule (Kernel, \206\147 = [])"
           else if ename = "DefMetaConecessitation" then "Primitive / Derived Rule (Metalevel for \240\157\152\141, Instance Verified)"
@@ -1654,28 +1660,28 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
           else if String.isSubstring "lists of classes" title then
             let
               open GlobVar
-              val s_ast = "(mark(A,n) = ({{0,n}} " ^ sBinUnion ^ " {({{{{a}}},n}:Class) | (a " ^ sIn ^ " A)})) " ^ sAnd ^
+              val s_ast = sFora ^ "(A:Class)" ^ sFora ^ "(B:Class)" ^ sFora ^ "(L:Class)" ^ sFora ^ "(n:Class)((mark(A,n) = ({{0,n}} " ^ sBinUnion ^ " {({{{{a}}},n}:Class) | (a " ^ sIn ^ " A)})) " ^ sAnd ^
                           " (([] = " ^ sEmptySet ^ ") " ^ sAnd ^
                           " (([A] = mark(A,1)) " ^ sAnd ^
                           " (([A,B] = (mark(A,1) " ^ sBinUnion ^ " mark(B,2))) " ^ sAnd ^
                           " (((A,B) = [A,B]) " ^ sAnd ^
                           " ((pr1(L) = {a | ({{{{a}}},1} " ^ sIn ^ " L)}) " ^ sAnd ^
-                          " (pr2(L) = {b | ({{{{b}}},2} " ^ sIn ^ " L)}))))))"
-              val rA = red "A"
-              val rB = red "B"
-              val rL = red "L"
-              val rn = red "n"
+                          " (pr2(L) = {b | ({{{{b}}},2} " ^ sIn ^ " L)})))))))"
+              val yA = yel "A"
+              val yB = yel "B"
+              val yL = yel "L"
+              val yn = yel "n"
               val ya = yel "a"
               val yb = yel "b"
-              val s_col = "(mark(" ^ rA ^ "," ^ rn ^ ") = ({{0," ^ rn ^ "}} " ^ sBinUnion ^ " {({{{{" ^ ya ^ "}}}," ^ rn ^ "}:Class) | (" ^ ya ^ " " ^ sIn ^ " " ^ rA ^ ")})) " ^ sAnd ^
+              val s_col = sFora ^ "(" ^ yA ^ ":Class)" ^ sFora ^ "(" ^ yB ^ ":Class)" ^ sFora ^ "(" ^ yL ^ ":Class)" ^ sFora ^ "(" ^ yn ^ ":Class)((mark(" ^ yA ^ "," ^ yn ^ ") = ({{0," ^ yn ^ "}} " ^ sBinUnion ^ " {({{{{" ^ ya ^ "}}}," ^ yn ^ "}:Class) | (" ^ ya ^ " " ^ sIn ^ " " ^ yA ^ ")})) " ^ sAnd ^
                           " (([] = " ^ sEmptySet ^ ") " ^ sAnd ^
-                          " (([" ^ rA ^ "] = mark(" ^ rA ^ ",1)) " ^ sAnd ^
-                          " (([" ^ rA ^ "," ^ rB ^ "] = (mark(" ^ rA ^ ",1) " ^ sBinUnion ^ " mark(" ^ rB ^ ",2))) " ^ sAnd ^
-                          " (((" ^ rA ^ "," ^ rB ^ ") = [" ^ rA ^ "," ^ rB ^ "]) " ^ sAnd ^
-                          " ((pr1(" ^ rL ^ ") = {" ^ ya ^ " | ({{{{" ^ ya ^ "}}},1} " ^ sIn ^ " " ^ rL ^ ")}) " ^ sAnd ^
-                          " (pr2(" ^ rL ^ ") = {" ^ yb ^ " | ({{{{" ^ yb ^ "}}},2} " ^ sIn ^ " " ^ rL ^ ")}))))))"
+                          " (([" ^ yA ^ "] = mark(" ^ yA ^ ",1)) " ^ sAnd ^
+                          " (([" ^ yA ^ "," ^ yB ^ "] = (mark(" ^ yA ^ ",1) " ^ sBinUnion ^ " mark(" ^ yB ^ ",2))) " ^ sAnd ^
+                          " (((" ^ yA ^ "," ^ yB ^ ") = [" ^ yA ^ "," ^ yB ^ "]) " ^ sAnd ^
+                          " ((pr1(" ^ yL ^ ") = {" ^ ya ^ " | ({{{{" ^ ya ^ "}}},1} " ^ sIn ^ " " ^ yL ^ ")}) " ^ sAnd ^
+                          " (pr2(" ^ yL ^ ") = {" ^ yb ^ " | ({{{{" ^ yb ^ "}}},2} " ^ sIn ^ " " ^ yL ^ ")})))))))"
             in
-              (wrap_binder_colons s_col, "[(" ^ rA ^ ":Class), (" ^ rB ^ ":Class), (" ^ rL ^ ":Class), (" ^ rn ^ ":Class)]", "", wrap_binder_colons s_ast)
+              (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
             end
           else
             ("(Evaluated Kernel Rule Definition)", "", "", "(Evaluated Kernel Rule Definition)")
@@ -2096,6 +2102,7 @@ fun lookup_thm_kernel_witness (ename: string) : Thm option =
     | "AxmIntensionality"            => SOME thm_3_11_intensionality
     | "ThmOrdinalsIsOrdinal"         => SOME thm_on_is_ordinal
     | "ThmFamilyEvaluation"          => SOME thm_3_37_family_eval_when_defined
+    | "DefSigmaModel"                => SOME thm_3_38_sigma_model
     | "DefPiPredicateModel"          => SOME thm_3_39_pi_predicate_model
     | "ThmUniversalClassInductive"   => SOME thm_3_58_v_inductive
     | "ThmOmegaInductive"            => SOME thm_3_59_omega_inductive
@@ -2128,11 +2135,11 @@ fun lookup_thm_kernel_witness (ename: string) : Thm option =
 fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list) =
   case ename of
       "ThmLoeb" =>
-        (["AxmPropWeakening", "AxmPropFrege", "RulModusPonens"],
-         ["DefMetaInstantiation", "DefMetaGeneralisation", "DiagonalLemma", "HBL_D1_D2_D3"])
+        (["AxmPropWeakening", "AxmPropFrege", "RulModusPonens", "DiagonalLemma", "HBL_D1_D2_D3"],
+         ["DefMetaInstantiation", "DefMetaGeneralisation"])
     | "ThmSecondIncompleteness" =>
-        (["AxmPropWeakening", "AxmPropFrege", "AxmPropNegElim", "AxmPropNegIntro", "RulModusPonens"],
-         ["DefMetaInstantiation", "DefMetaGeneralisation", "ThmLoeb", "HBL_D1_D2"])
+        (["AxmPropWeakening", "AxmPropFrege", "AxmPropNegElim", "AxmPropNegIntro", "RulModusPonens", "ThmLoeb", "HBL_D1_D2"],
+         ["DefMetaInstantiation", "DefMetaGeneralisation"])
     | _ =>
         (case lookup_thm_kernel_witness ename of
             SOME th =>
@@ -2167,6 +2174,15 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
         let
           val (axms, defs) = lookup_thm_axioms_and_defs_used ename
           val nodes = Thm.prf_node_count (Thm.prf th)
+          fun resolve_entry_alias nm =
+            case nm of
+                "DefIff"          => SOME ("AxmPropConjIntro", "DefIff: ((alpha -> beta) /\\ (beta -> alpha)) <-> (alpha <-> beta), paired with 1.05 AxmPropConjIntro")
+              | "DefClassEq"      => SOME ("AxmExtensionality", "DefClassEq: forall A B, (A = B) <-> ((A c= B) /\\ (B c= A)), paired with 3.10 AxmExtensionality")
+              | "DefPowerClass"   => SOME ("AxmExponent", "DefPowerClass: forall K, Pow(K) = {x | x c= K}, paired with 3.13 AxmExponent")
+              | "CardLessOrderAx" => SOME ("DefCardLess", "CardLessOrderAx: forall A B, (|A| < |B|) <-> (A < B), paired with 3.42 DefCardLess")
+              | "PairSetAx"       => SOME ("DefUnorderedPair", "PairSetAx: forall A B, ((A set) /\\ (B set)) -> ({A, B} set), paired with 3.49 DefUnorderedPair")
+              | "DefLimitOrd"     => SOME ("DefLimitOrdinal", "DefLimitOrdinal (3.79)")
+              | _                 => NONE
           fun link_item nm =
             let
               val href_prefix = if base_href = "" then "" else base_href
@@ -2178,7 +2194,13 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
                 html_escape (ref_entry nm) ^ "\"><code>" ^ html_escape nm ^ "</code> (" ^
                 html_escape (entry_num nm) ^ ")</a>"
               else
-                "<code>" ^ html_escape nm ^ "</code>"
+                case resolve_entry_alias nm of
+                    SOME (target_ename, tip) =>
+                      "<a href=\"" ^ href_prefix ^ "#" ^ nm ^ "\" class=\"sym-link\" title=\"" ^
+                      html_escape tip ^ "\"><code>" ^ html_escape nm ^ "</code> (" ^
+                      html_escape (entry_num target_ename) ^ ")</a>"
+                  | NONE =>
+                      "<code>" ^ html_escape nm ^ "</code>"
             end
           val axm_html =
             if List.null axms then "<code>(none -- pure sequent / definitional)</code>"
@@ -2462,6 +2484,15 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val alias_spans =
       if ename = "AxmSemanticCompletenessOfFullTheory" then "<span id=\"AxmCompletenessOfFullTheory\"></span>"
       else if ename = "AxmSoundnessOfFullTheory" then "<span id=\"AxmSoundnessOfBaseTheory\"></span>"
+      else if ename = "AxmPropConjIntro" then "<span id=\"DefIff\"></span>"
+      else if ename = "AxmExtensionality" then "<span id=\"DefClassEq\"></span>"
+      else if ename = "AxmIntensionality" then "<span id=\"ThmIntensionality\"></span>"
+      else if ename = "AxmExponent" then "<span id=\"DefPowerClass\"></span>"
+      else if ename = "DefSigmaModel" then "<span id=\"ThmSigmaModel\"></span>"
+      else if ename = "DefPiPredicateModel" then "<span id=\"ThmPiPredicateModel\"></span>"
+      else if ename = "DefCardLess" then "<span id=\"CardLessOrderAx\"></span>"
+      else if ename = "DefUnorderedPair" then "<span id=\"PairSetAx\"></span>"
+      else if ename = "DefLimitOrdinal" then "<span id=\"DefLimitOrd\"></span>"
       else ""
   in
     "      <tr id=\"" ^ ename ^ "\" class=\"external-row\">\n" ^

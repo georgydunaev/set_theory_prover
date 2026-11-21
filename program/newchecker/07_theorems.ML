@@ -274,6 +274,8 @@ struct
     | _ => case p of
       PCredo_prf     (p1) => Credo_Stmt_Expression (derive p1)
     | POmnis_prf     (p1) => Omnis_Stmt_Expression (derive p1)
+    | POmnisSem_prf  (p1) => Omnis_Stmt_Expression (derive p1)
+    | POmnisNeg_prf  (p1) => Omnis_Stmt_Expression (derive p1)
 
     | PMP_prf (p1,p2) => MP_Stmt_Expression (derive p1) (derive p2)
     | _ => case p of PIdent_prf (th,a) => Ident_Stmt_Expression th a
@@ -297,7 +299,11 @@ struct
     | PForaR_prf (A,y,x,ty,p) => ForaR_Stmt_Expression A y x ty (derive p)
     | PExisL_prf (A,y,x,ty,p) => ExisL_Stmt_Expression A y x ty (derive p)
     (** Axioms **)
-    | _ => case p of  PComprAx_prf bphi => ComprAx_Stmt_Expression bphi
+    | _ => case p of  PComprAx_prf (bphi as LBound_id (_, phi)) =>
+        if KernelDefinitions.is_object_level_fm0 phi then
+          ComprAx_Stmt_Expression bphi
+        else
+          raise (excErr "derive: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
     | _ => case p of PEpsIndAx_prf K        => EpsIndAx_Stmt_Expression K
     | _ => case p of PPowSetAx_prf A        => PowSetAx_Stmt_Expression A
 
@@ -363,6 +369,8 @@ struct
     | PA0_prf v => A0 v
 
     | POmnis_prf p1 => Omnis (check p1)
+    | POmnisSem_prf p1 => Omnis (check p1)
+    | POmnisNeg_prf p1 => Omnis (check p1)
     | PCredo_prf p1 => Credo (check p1)
 
     | PA1_prf (c,f1,f2) => A1 c f1 f2
@@ -404,7 +412,11 @@ struct
     | PForaR_prf (A,y,x,ty,p) => ForaR A y x ty (check p)
     | PExisL_prf (A,y,x,ty,p) => ExisL A y x ty (check p)
     (** Axioms **)
-    |  PComprAx_prf bphi => ComprAx bphi
+    |  PComprAx_prf (bphi as LBound_id (_, phi)) =>
+        if KernelDefinitions.is_object_level_fm0 phi then
+          ComprAx bphi
+        else
+          raise (excErr "slow_check: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
     | PEpsIndAx_prf K        => EpsIndAx K
     | PPowSetAx_prf A        => PowSetAx A
 
@@ -458,6 +470,8 @@ struct
 
   | PCredo_prf     (p1) => [p1]
   | POmnis_prf     (p1) => [p1]
+  | POmnisSem_prf  (p1) => [p1]
+  | POmnisNeg_prf  (p1) => [p1]
 
   | PA0_prf v => []
   | PA1_prf _ => []
@@ -744,6 +758,22 @@ fun Thm_toPrf (thm:Thm) : Prf =
     in
       (newthm, (acc, newthm, oldln+ln+1)::h)
     end)
+  | POmnisSem_prf p1 => (
+    let
+      val (oldthm, h) = checkPlus acc p1 ln
+      val (_, _, oldln) = List.hd (List.concat [h, [(0, oldthm, 0)]])
+      val newthm = Omnis oldthm
+    in
+      (newthm, (acc, newthm, oldln+ln+1)::h)
+    end)
+  | POmnisNeg_prf p1 => (
+    let
+      val (oldthm, h) = checkPlus acc p1 ln
+      val (_, _, oldln) = List.hd (List.concat [h, [(0, oldthm, 0)]])
+      val newthm = Omnis oldthm
+    in
+      (newthm, (acc, newthm, oldln+ln+1)::h)
+    end)
   | PCredo_prf p1 => (
     let
       val (oldthm, h) = checkPlus acc p1 ln
@@ -785,7 +815,11 @@ fun Thm_toPrf (thm:Thm) : Prf =
     in
       (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
     end)
-  | PComprAx_prf bphi => (ComprAx bphi, [])
+  | PComprAx_prf (bphi as LBound_id (_, phi)) =>
+      if KernelDefinitions.is_object_level_fm0 phi then
+        (ComprAx bphi, [])
+      else
+        raise (excErr "checkPlus: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
   | PEpsIndAx_prf K => (EpsIndAx K, [])
   | PPowSetAx_prf A => (PowSetAx A, [])
   (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
@@ -866,11 +900,15 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PWeak_prf (_, p1) => syntacticVerifyPass p1
       | PInCtx_prf (_, p1) => syntacticVerifyPass p1
       | POmnis_prf p1 => syntacticVerifyPass p1
+      | POmnisSem_prf p1 => syntacticVerifyPass p1
+      | POmnisNeg_prf p1 => syntacticVerifyPass p1
       | PCredo_prf p1 => syntacticVerifyPass p1
       | PMP_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
       | PCut_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
       | PImplL_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
-      | PComprAx_prf _ => true
+      | PComprAx_prf (LBound_id (_, phi)) =>
+          if KernelDefinitions.is_object_level_fm0 phi then true
+          else raise (excErr "syntacticVerifyPass: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
       | PEpsIndAx_prf _ => true
       | PPowSetAx_prf _ => true
       (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
@@ -939,6 +977,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PWeak_prf (_, p1) => typingVerifyPass p1
       | PInCtx_prf (_, p1) => typingVerifyPass p1
       | POmnis_prf p1 => typingVerifyPass p1
+      | POmnisSem_prf p1 => typingVerifyPass p1
+      | POmnisNeg_prf p1 => typingVerifyPass p1
       | PCredo_prf p1 => typingVerifyPass p1
       | PMP_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
       | PCut_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
@@ -989,6 +1029,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PRightInSoundAx_prf _ => ["AxmRightInSound"]
       | PHeredityAx_prf _ => ["AxmHeredity"]
       | PSizeLimAx_prf _ => ["AxmSizeLimitation"]
+      | PCardLessOrderAx_prf _ => ["CardLessOrderAx"]
+      | PPairSetAx_prf _ => ["PairSetAx"]
       | POmegaSetAx_prf => ["AxmOmegaIsSet"]
       | PVUniverseAx_prf => ["AxmUniversalClassIsUniverseBackup"]
       | PImplR_prf p1 => axioms_used p1
@@ -1008,6 +1050,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PWeak_prf (_, p1) => axioms_used p1
       | PInCtx_prf (_, p1) => axioms_used p1
       | POmnis_prf p1 => axioms_used p1
+      | POmnisSem_prf p1 => axioms_used p1
+      | POmnisNeg_prf p1 => axioms_used p1
       | PCredo_prf p1 => axioms_used p1
       | PMP_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
       | PCut_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
@@ -1037,6 +1081,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PWeak_prf (_, p1) => defs_used p1
       | PInCtx_prf (_, p1) => defs_used p1
       | POmnis_prf p1 => defs_used p1
+      | POmnisSem_prf p1 => defs_used p1
+      | POmnisNeg_prf p1 => defs_used p1
       | PCredo_prf p1 => defs_used p1
       | PMP_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
       | PCut_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
@@ -1062,6 +1108,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PWeak_prf (_, p1) => 1 + prf_node_count p1
       | PInCtx_prf (_, p1) => 1 + prf_node_count p1
       | POmnis_prf p1 => 1 + prf_node_count p1
+      | POmnisSem_prf p1 => 1 + prf_node_count p1
+      | POmnisNeg_prf p1 => 1 + prf_node_count p1
       | PCredo_prf p1 => 1 + prf_node_count p1
       | PMP_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
       | PCut_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
@@ -1129,6 +1177,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
             | PWeak_prf (_, p1) => unary "PWeak_prf" p1
             | PInCtx_prf (_, p1) => unary "PInCtx_prf" p1
             | POmnis_prf p1 => unary "POmnis_prf" p1
+            | POmnisSem_prf p1 => unary "POmnisSem_prf" p1
+            | POmnisNeg_prf p1 => unary "POmnisNeg_prf" p1
             | PCredo_prf p1 => unary "PCredo_prf" p1
             | PMP_prf (p1, p2) => binary "PMP_prf" p1 p2
             | PCut_prf (p1, p2) => binary "PCut_prf" p1 p2

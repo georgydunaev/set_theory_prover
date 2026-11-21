@@ -54,6 +54,8 @@ sig
   val lookup_formula : string -> Truth.Expression
   val lookup_stmt : string -> LVariable list -> Stmt.Expression
   val is_registered : string -> bool
+  val is_object_level_class0 : Class.Expression -> bool
+  val is_object_level_fm0 : Truth.Expression -> bool
   val def_count : unit -> int
   val list_registered_names : unit -> string list
 end;
@@ -214,6 +216,112 @@ struct
       | ESubst (p, _, b) =>
           free_vars_truth (b :: bound) p
       | _ => []
+
+  (* Two-level stratification guard (Fact [FormulaVsSideConditionMetalevel]):
+     Verifies that an object-level class term or formula in Fm_0 (the pure
+     set/class language of T and F) contains no metalevel reflection,
+     valuation, or syntactic side-condition nodes (TpHolds, TpFFI, TpIFV,
+     TpCtxIFV, EEval, EAnti, CpFV, CpCtxFV, CpEnc). Enforced on all
+     object-level definitions and on PComprAx_prf class comprehension. *)
+  fun is_object_level_class0 (t: Class.Expression) : bool =
+    case t of
+        EVar _ => true
+      | EInject (HC hc) =>
+          (case hc of
+               Cpc => true
+             | CpEmptySet => true
+             | CpSets => true
+             | CpOn => true
+             | CpOmega => true
+             | CpKappa (Fm_LBound_id (LBound_id (_, phi))) => is_object_level_fm0 phi
+             | CpEps (Fm_LBound_id (LBound_id (_, phi))) => is_object_level_fm0 phi
+             | CpIota (Fm_LBound_id (LBound_id (_, phi))) => is_object_level_fm0 phi
+             | CpSingleton a => is_object_level_class0 a
+             | CpDom a => is_object_level_class0 a
+             | CpPower a => is_object_level_class0 a
+             | CpUnion a => is_object_level_class0 a
+             | CpInter a => is_object_level_class0 a
+             | CpCard a => is_object_level_class0 a
+             | CpImage (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
+             | CpUPair (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
+             | CpOPair (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
+             | CpValOf (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
+             | CpBinUnion (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
+             | CpBinInter (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
+             | CpIf (p, a, b) =>
+                 is_object_level_fm0 p andalso is_object_level_class0 a andalso is_object_level_class0 b
+             | CpSymbol (_, _, vals) =>
+                 List.all
+                   (fn EInject (HLO (VClass c)) => is_object_level_class0 c
+                     | EInject (HLO (VTruth p)) => is_object_level_fm0 p
+                     | _ => false)
+                   vals
+             | _ => false)
+      | EIf (p, a, b) =>
+          is_object_level_fm0 p andalso is_object_level_class0 a andalso is_object_level_class0 b
+      | ESubst (ct, EInject (HLO (VClass repl_c)), _) =>
+          is_object_level_class0 repl_c andalso is_object_level_class0 ct
+      | ESubst (ct, EInject (HLO (VTruth repl_f)), _) =>
+          is_object_level_fm0 repl_f andalso is_object_level_class0 ct
+      | _ => false
+
+  and is_object_level_fm0 (f: Truth.Expression) : bool =
+    case f of
+        EVar _ => true
+      | EInject (HP hp) =>
+          (case hp of
+               TpBot => true
+             | TpTop => true
+             | TpNeg p => is_object_level_fm0 p
+             | TpImpl (p, q) => is_object_level_fm0 p andalso is_object_level_fm0 q
+             | TpIff (p, q) => is_object_level_fm0 p andalso is_object_level_fm0 q
+             | TpAnd (p, q) => is_object_level_fm0 p andalso is_object_level_fm0 q
+             | TpOr (p, q) => is_object_level_fm0 p andalso is_object_level_fm0 q
+             | TpFora (Fm_TyBound_id (TyBound_id (_, p))) => is_object_level_fm0 p
+             | TpExis (Fm_TyBound_id (TyBound_id (_, p))) => is_object_level_fm0 p
+             | TpUniq (Fm_TyBound_id (TyBound_id (_, p))) => is_object_level_fm0 p
+             | TpExisUniq (Fm_TyBound_id (TyBound_id (_, p))) => is_object_level_fm0 p
+             | TpEq (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
+             | TpIn (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
+             | TpSub (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
+             | TpLess (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
+             | TpLessEq (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
+             | TpSet a => is_object_level_class0 a
+             | TpProper a => is_object_level_class0 a
+             | TpUniverse a => is_object_level_class0 a
+             | TpTrans a => is_object_level_class0 a
+             | TpHereditary a => is_object_level_class0 a
+             | TpPowerful a => is_object_level_class0 a
+             | TpPairful a => is_object_level_class0 a
+             | TpTight a => is_object_level_class0 a
+             | TpInd a => is_object_level_class0 a
+             | TpOrd a => is_object_level_class0 a
+             | TpCard a => is_object_level_class0 a
+             | TpSingleton a => is_object_level_class0 a
+             | TpFlat a => is_object_level_class0 a
+             | TpConcentrated a => is_object_level_class0 a
+             | TpFamily a => is_object_level_class0 a
+             | TpSetValued a => is_object_level_class0 a
+             | TpInjective a => is_object_level_class0 a
+             | TpClassFunc a => is_object_level_class0 a
+             | TpFunc a => is_object_level_class0 a
+             | TpSymbol (_, _, vals) =>
+                 List.all
+                   (fn EInject (HLO (VClass c)) => is_object_level_class0 c
+                     | EInject (HLO (VTruth p)) => is_object_level_fm0 p
+                     | _ => false)
+                   vals
+             | TpHolds _ => false
+             | TpFFI _ => false
+             | TpIFV _ => false
+             | TpCtxIFV _ => false)
+      | EIf (p, q, r) =>
+          is_object_level_fm0 p andalso is_object_level_fm0 q andalso is_object_level_fm0 r
+      | ESubst (p, EInject (HLO (VClass repl_c)), _) =>
+          is_object_level_class0 repl_c andalso is_object_level_fm0 p
+      | ESubst (p, EInject (HLO (VTruth repl_f)), _) =>
+          is_object_level_fm0 repl_f andalso is_object_level_fm0 p
+      | _ => false
 
   fun same_class_head (lhs_sample: Class.Expression) (t: Class.Expression) : bool =
     case (lhs_sample, t) of
@@ -472,7 +580,7 @@ struct
   fun all_lo_bare_vars (vals: Large.Obj.Expression list) : bool =
     List.all (fn EInject (HLO (VClass (EVar _))) => true | _ => false) vals
 
-  fun is_user_pred_symbol_registered (sym: string) : bool =
+  fun is_pred_head_registered (lhs_sample: Truth.Expression) : bool =
     List.exists
       (fn (_, c) =>
          case #kind c of
@@ -480,14 +588,12 @@ struct
                let
                  val p_terms = List.map (fn LVariable_id v => CEVar v) params
                in
-                 case lhs p_terms of
-                     EInject (HP (TpSymbol (s, _, _))) => s = sym
-                   | _ => false
+                 same_pred_head lhs_sample (lhs p_terms)
                end
            | _ => false)
       (!registry)
 
-  fun is_user_class_symbol_registered (sym: string) : bool =
+  fun is_class_head_registered (lhs_sample: Class.Expression) : bool =
     List.exists
       (fn (_, c) =>
          case #kind c of
@@ -495,20 +601,22 @@ struct
                let
                  val p_terms = List.map (fn LVariable_id v => CEVar v) params
                in
-                 case lhs p_terms of
-                     EInject (HC (CpSymbol (s, _, _))) => s = sym
-                   | _ => false
+                 same_class_head lhs_sample (lhs p_terms)
                end
            | MembershipClassDef {params, lhs_class, ...} =>
                let
                  val p_terms = List.map (fn LVariable_id v => CEVar v) params
                in
-                 case lhs_class p_terms of
-                     EInject (HC (CpSymbol (s, _, _))) => s = sym
-                   | _ => false
+                 same_class_head lhs_sample (lhs_class p_terms)
                end
            | _ => false)
       (!registry)
+
+  fun is_user_pred_symbol_registered (sym: string) : bool =
+    is_pred_head_registered (EInject (HP (TpSymbol (sym, false, []))))
+
+  fun is_user_class_symbol_registered (sym: string) : bool =
+    is_class_head_registered (EInject (HC (CpSymbol (sym, false, []))))
 
   fun validate_pred_lhs_head (name: string) (lhs_expr: Truth.Expression) : unit =
     case lhs_expr of
@@ -694,8 +802,16 @@ struct
       val param_vars = List.map lvar_to_var params
       val param_terms = List.map (fn v => CEVar v) param_vars
       val lhs_expr = lhs param_terms
+      val _ =
+        if is_pred_head_registered lhs_expr then
+          raise KernelDefinitionError ("Predicate head in '" ^ name ^ "' is already defined.")
+        else ()
       val _ = validate_pred_lhs_head name lhs_expr
       val rhs_expr = rhs param_terms extra_bound
+      val _ =
+        if not (is_object_level_fm0 lhs_expr andalso is_object_level_fm0 rhs_expr) then
+          raise KernelDefinitionError ("Object-level predicate definition '" ^ name ^ "' must belong to Fm_0 (no metalevel TpHolds/EEval/FFI/IFV).")
+        else ()
       val lhs_fvs = dedup_vars (free_vars_truth [] lhs_expr)
       val rhs_fvs = dedup_vars (free_vars_truth [] rhs_expr)
       val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs rhs_fvs
@@ -718,8 +834,16 @@ struct
       val param_vars = List.map lvar_to_var params
       val param_terms = List.map (fn v => CEVar v) param_vars
       val lhs_expr = lhs param_terms
+      val _ =
+        if is_class_head_registered lhs_expr then
+          raise KernelDefinitionError ("Class head in '" ^ name ^ "' is already defined.")
+        else ()
       val _ = validate_class_lhs_head name lhs_expr
       val rhs_expr = rhs param_terms extra_bound
+      val _ =
+        if not (is_object_level_class0 lhs_expr andalso is_object_level_class0 rhs_expr) then
+          raise KernelDefinitionError ("Object-level class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no metalevel TpHolds/EEval/FFI/IFV).")
+        else ()
       val lhs_fvs = dedup_vars (free_vars_class [] lhs_expr)
       val rhs_fvs = dedup_vars (free_vars_class [] rhs_expr)
       val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs rhs_fvs
@@ -744,8 +868,16 @@ struct
       val param_terms = List.map (fn v => CEVar v) param_vars
       val elem_term = CEVar elem_v
       val lhs_c = lhs_class param_terms
+      val _ =
+        if is_class_head_registered lhs_c then
+          raise KernelDefinitionError ("Class head in '" ^ name ^ "' is already defined.")
+        else ()
       val _ = validate_class_lhs_head name lhs_c
       val rhs_expr = rhs param_terms elem_term extra_bound
+      val _ =
+        if not (is_object_level_class0 lhs_c andalso is_object_level_fm0 rhs_expr) then
+          raise KernelDefinitionError ("Object-level membership class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no metalevel TpHolds/EEval/FFI/IFV).")
+        else ()
       val lhs_fvs = dedup_vars (free_vars_class [] lhs_c)
       val rhs_fvs = dedup_vars (free_vars_truth [] rhs_expr)
       val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs (List.filter (fn v => not (Variable_eq v elem_v)) rhs_fvs)

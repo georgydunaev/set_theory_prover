@@ -1,20 +1,20 @@
 (**
 
-Q: What is a consistency strength of the theory F?
-A: It is quite strong: (in the second inequality: < or <= ?)
-1) strength(ZFC) < strength(MK) <= strength(ZFC + one universe)
-2) T = MK U {axGroth}  
-3) using HOL implies addition of countable amount of universes
-
-  ordstrength(T) = 
-= ordstrength( MK U {axGroth))
-<= ordstrength( MK U {axGroth))
-<= ordstrength(ZFC U {axGroth)) + 1
-<= (ordstrength(ZFC) + omega) + 1
-
-cardstrength(T) = | ordstrength(T)|
-    strength(T) =  cardstrength(T)
-
+Q: What is the consistency strength of the theories T and F?
+A: The strict consistency-strength hierarchy is:
+1) Con(ZFC) = Con(NBG) < Con(MK) < Con(ZFC + 1 inaccessible cardinal)
+   (The second inequality is strict: if kappa is an inaccessible cardinal in ZFC,
+    then V_{kappa + 1} models impredicative Morse-Kelley class theory MK, so
+    ZFC + exists kappa Inacc(kappa) proves Con(MK).)
+2) T = MK U {AxmTarskiUniverses} (3.70, asserting that every set belongs to a
+   Grothendieck universe, yielding a proper class of inaccessible cardinals),
+   so Con(ZFC + 1 universe) < Con(ZFC +Tarski) < Con(MK + Tarski) = Con(T).
+3) F is the non-recursively-enumerable (non-r.e.) Henkin completion of T at
+   metalevel +1 (equipped with soundness 3.72 and completeness 3.73/3.74 over
+   object-level sentences phi in Fm_0). Because F is a complete theory extending T
+   at metalevel +1 rather than an r.e. object theory, Goedel-Loeb incompleteness
+   applies to T inside E in {I\Sigma_1, PA, T, NBG, MK} (Section 5), while F
+   reflects object-level truth in the fixed background model M.
 
 **)
 
@@ -246,7 +246,14 @@ additional calculations.
 ;
 
 
-(* " PCheat_tree" *)
+(* Prf_p: Untrusted syntax tree of proof certificates.
+   All proof verification is performed in program/newchecker/07_theorems.ML
+   (ThmWithPrf.derive, ThmWithPrf.check, ThmWithPrf.slow_check, and
+   ThmWithPrf.checkPipeline), which unconditionally reject PCheat_prf,
+   PS1_prf, and PHenkin_prf, enforce object-level Fm_0 stratification on
+   PComprAx_prf, and validate PKernelDef_prf against the opaque conservative
+   definition registry KernelDefinitions :> KERNEL_DEFINITIONS in
+   program/newchecker/06_definitions.ML. *)
 datatype
   (
     'Stmt_EXPRESSION,
@@ -286,6 +293,8 @@ datatype
   |        PS1_prf  of 'Theory_Expression_EXPRESSION * ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Large_Obj_Expression_EXPRESSION * 'VARIABLE
   |     PCredo_prf  of 'Prf_EXPRESSION
   |     POmnis_prf  of 'Prf_EXPRESSION
+  |  POmnisSem_prf  of 'Prf_EXPRESSION
+  |  POmnisNeg_prf  of 'Prf_EXPRESSION
   |    PHenkin_prf  of 'Prf_EXPRESSION
 
   |        PMP_prf  of        'Prf_EXPRESSION * 'Prf_EXPRESSION
@@ -1749,7 +1758,7 @@ val TClass_Variable_Expression = addexpr TClass_Variable;
 val TClass_Expression = addexpr TClass;
 val TClass_Expression_Expression = addexpr TClass_Expression;
 
-(** TCtx_Expression defined at line 1653 **)
+(** TCtx_Expression defined above **)
 val TCtx_Expression_Expression = addexpr TCtx_Expression;
   
 val TVariable = (hugf UVariable);
@@ -2277,11 +2286,11 @@ struct
   type t     = B_Expression.t LBound;
   type Expre = B_Expression.Expre erpxE_LBound_Expre;
   val small_type_opt =
-      SOME (EInject (HSI (SYpConstructor (U_WIP "LBound_Base"))));
+      SOME (EInject (HSI (SYpConstructor (U_WIP ("LBound(" ^ B_Expression.sName ^ ")")))));
   val  huge_type_opt =
-      SOME (EInject (HHI (  OpConstructor (U_WIP "LBound_Base"))));
+      SOME (EInject (HHI (  OpConstructor (U_WIP ("LBound(" ^ B_Expression.sName ^ ")")))));
   val storing_huge_type : Huge_Col_Expre sion =
-      (EInject (HHI (  OpConstructor (U_WIP "LBound_Base"))));
+      (EInject (HHI (  OpConstructor (U_WIP ("LBound(" ^ B_Expression.sName ^ ")")))));
 end);
 type 'B_Expression LBound = 'B_Expression LBound_t;
 
@@ -2315,13 +2324,13 @@ struct
   type t     = B_Expression.t TyBound;
   type Expre = B_Expression.Expre erpxE_TyBound_Expre;
   val small_type_opt =
-      SOME (EInject (HSI (SYpConstructor (U_WIP "TyBound_Base"))));
+      SOME (EInject (HSI (SYpConstructor (U_WIP ("TyBound(" ^ B_Expression.sName ^ ")")))));
 
   val  huge_type_opt =
-      SOME (EInject (HHI (  OpConstructor (U_WIP "TyBound_Base"))));
+      SOME (EInject (HHI (  OpConstructor (U_WIP ("TyBound(" ^ B_Expression.sName ^ ")")))));
 
   val storing_huge_type : Huge_Col_Expre sion =
-      (EInject (HHI (  OpConstructor (U_WIP "TyBound_Base"))));
+      (EInject (HHI (  OpConstructor (U_WIP ("TyBound(" ^ B_Expression.sName ^ ")")))));
 
 end;
 
@@ -2710,9 +2719,9 @@ struct
   type t     = Variable_t;
   type Expre = Variable_Expre;
   val small_type_opt =
-      SOME (EInject (HSI (SYpConstructor (U_WIP "Variable_Base"))));
+      SOME (EInject (HSI (SYpConstructor UVariable)));
   val  huge_type_opt =
-      SOME (EInject (HHI (  OpConstructor (U_WIP "Variable_Base"))));
+      SOME (EInject (HHI (  OpConstructor UVariable)));
   val storing_huge_type : Huge_Col_Expre sion =
       (EInject (HHI (  OpConstructor UVariable)));
 end);
@@ -2798,13 +2807,13 @@ struct
   type t     = TyVariable_WEXPRESSION;
   type Expre = TyVariable_Expre;
   val small_type_opt =
-      SOME (EInject (HSI (SYpConstructor (U_WIP "TyVariable_Base"))));
+      SOME (EInject (HSI (SYpConstructor UTyVariable)));
 
   val  huge_type_opt =
-      SOME (EInject (HHI ( OpConstructor (U_WIP "TyVariable_Base"))));
+      SOME (EInject (HHI ( OpConstructor UTyVariable)));
 
   val storing_huge_type : Huge_Col_Expre sion =
-      (EInject (HHI ( OpConstructor (U_WIP "TyVariable_Base"))));
+      (EInject (HHI ( OpConstructor UTyVariable)));
 end;
 
 (**OLD
@@ -2972,7 +2981,7 @@ struct
 end
 *****)
 
-(** Note: functor MAKE is defined above at line 2297.
+(** Note: functor MAKE is defined above.
     Duplicate commented copy removed for clarity.
 **)
 
@@ -3251,7 +3260,7 @@ structure Large_Type = Huge_Col.Expression;
 
 
 
-(** Note: structure Variable and type Variable are defined above at line 2637.
+(** Note: structure Variable and type Variable are defined above.
     Redundant duplicate definition removed to prevent signature shadowing.
 **)
 
@@ -3298,7 +3307,7 @@ struct
   type Expre = Large_Obj_Expre;
   val small_type_opt = NONE;
   val  huge_type_opt = (** not NONE: it is kinda TClass**)
-      SOME (EInject (HHI (  OpConstructor (U_WIP "Large_Obj_Base_0"))));
+      SOME (EInject (HHI (  OpConstructor (ULOE))));
 
   val storing_huge_type : Huge_Col_Expre sion =
       (EInject (HHI (  OpConstructor (ULOE)))); (**ULOE**)
