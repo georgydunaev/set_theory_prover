@@ -5134,7 +5134,7 @@ fun classlist_entry_show () = (
     open GlobVar;
     
     val _ = print ("\r");
-    val _ = print_endl ("Def.:  mark(A,n) = { {0,n} } "^sBinUnion^" { ( { {{a}} , n } : Class ) | (a "^sIn^" A)}");
+    val _ = print_endl ("Def.:  mark(A,n) = { {0,n} } "^sBinUnion^" { ( { {{{a}}} , n } : Class ) | (a "^sIn^" A)}");
     val _ = print_endl ("Def.:      [] = "^sEmptySet);
     val _ = print_endl ("Def.:     [A] = mark(A,1)");
     val _ = print_endl ("Def.:   [A,B] = mark(A,1) "^sBinUnion^" mark(B,2)");
@@ -5164,8 +5164,8 @@ fun classlist_entry_show () = (
     );
     val _ = print ("\r");
 
-    val _ = print_endl ("Def.:  pr1(L) = { a | ({{{a}},1} "^sIn^" L)}");
-    val _ = print_endl ("Def.:  pr2(L) = { b | ({{{b}},2} "^sIn^" L)}");
+    val _ = print_endl ("Def.:  pr1(L) = { a | ({{{{a}}},1} "^sIn^" L)}");
+    val _ = print_endl ("Def.:  pr2(L) = { b | ({{{{b}}},2} "^sIn^" L)}");
     val _ = print_endl ("Def.:  ...");
     (*
     val _ = print_endl ("Def.:     nil = []");    
@@ -6493,7 +6493,7 @@ fun generalisation_def_entry_fm () : Truth.Expression = (
           (**DEPR:vx**)
           (IVariable_t (EVar vv))
         ,
-          ((*EAnti*) ((*EAnti*) (EVar vA)))
+          (EAnti ((*EAnti*) (EVar vA)))
         )
         )
         (EAnti (EVar vphi))   (*EInject (HP TpBot)*)

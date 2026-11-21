@@ -1520,7 +1520,7 @@ val def_meta_generalisation_cert : KernelDefinitions.def_cert =
             Holds (EInject (HA (ApStmt (Wau, localctx, EVar gphi))))
           val f002 =
             Holds (EInject (HA (ApStmt (Wau, localctx, Fm_EQuote (
-              Fora (TyVariable_id (IVariable_t (EVar gv), EVar gA)) (EAnti (EVar gphi))
+              Fora (TyVariable_id (IVariable_t (EVar gv), EAnti (EVar gA))) (EAnti (EVar gphi))
             )))))
         in
           Fora (TyVariable_id (gA, TType)) (
@@ -3495,15 +3495,26 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
       let
         val pr_bot = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot))
         val pr_pr_bot = Holds (Stmt_Expression Tau ectx (Fm_EQuote pr_bot))
+        val th_s = A2 ectx pr_bot pr_pr_bot pr_bot
+        val th_k = A1 ectx pr_bot pr_pr_bot
+        val th_loeb_cert = build_thm_5_01 ()
       in
-        A2 ectx pr_bot pr_pr_bot pr_bot
+        AndR th_loeb_cert (AndR th_s th_k)
       end
 
     fun build_sequent_5_02 () =
       let
         val pr_bot = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot))
+        val neg_pr_bot = Neg pr_bot
+        val pr_con = Holds (Stmt_Expression Tau ectx (Fm_EQuote neg_pr_bot))
+        val th_a9 = A9 ectx pr_bot
+        val th_a10 = A10 ectx pr_con pr_bot
+        val th_a1 = A1 ectx neg_pr_bot pr_con
+        val th_a2 = A2 ectx pr_con pr_bot Bot
+        val th_g2_cert = build_thm_5_02 ()
+        val th_loeb_cert = build_thm_5_01 ()
       in
-        A9 ectx pr_bot
+        AndR th_g2_cert (AndR th_loeb_cert (AndR th_a9 (AndR th_a10 (AndR th_a1 th_a2))))
       end
   end
 );
@@ -8216,8 +8227,10 @@ val (
     (*    which simultaneously establishes a c= omega and Ord(a) for all      *)
     (*    a in omega without needing any union-set axiom!                     *)
     (* ---------------------------------------------------------------------- *)
-    val th_emp_set = in_to_set eEmptySet eOmega th_emp_in_omega
     val th_emp_sub_omega = inst (lo_class eOmega) thm_emptyset_subclass_all
+    val th_emp_set =
+      MP (AndR th_emp_sub_omega (OmegaSetAx ()))
+         (inst (lo_class eOmega) (inst (lo_class eEmptySet) (HeredityAx lvA lvB)))
     val fm_u_T3_body =
       And (In ctu eOmega) (And (Sub ctu eOmega) (EInject (HP (TpOrd ctu))))
     val b_T3 = LBound_id (lvu, fm_u_T3_body)

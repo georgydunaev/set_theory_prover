@@ -1444,12 +1444,19 @@ fun sort_to_proof_for_entry (ename: string, title: string, s: Entry_Sort) : stri
   let
     val ct = clean_plain_text title
     val is_adm = String.isSubstring "admissible" ct orelse ename = "RulGeneralisation" orelse ename = "AxmDiscourseNonEmpty" orelse ename = "AxmLeftInSound"
+    val is_meta_schema = ename = "DefMetaInstantiation" orelse ename = "DefMetaGeneralisation" orelse ename = "AxmMetaClassComprehension"
   in
     case s of
-        YAxm => if is_adm then "Admissible / Postulated (Kernel Axiom)" else "Postulated (Kernel Axiom)"
+        YAxm =>
+          if is_adm then "Admissible / Postulated (Kernel Axiom)"
+          else if is_meta_schema then "Postulated (Metalevel Schema, Instance Verified)"
+          else "Postulated (Kernel Axiom)"
       | YDef => "Definitional (Kernel AST)"
       | YThm => "Verified"
-      | YRul => if is_adm then "Admissible Rule (Kernel, \206\147 = [])" else "Primitive / Derived Rule (Kernel)"
+      | YRul =>
+          if is_adm then "Admissible Rule (Kernel, \206\147 = [])"
+          else if ename = "DefMetaConecessitation" then "Primitive / Derived Rule (Metalevel for \240\157\152\141, Instance Verified)"
+          else "Primitive / Derived Rule (Kernel)"
       | YEmp => "Formalized Statement (Kernel AST)"
   end;
 
@@ -1647,26 +1654,26 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
           else if String.isSubstring "lists of classes" title then
             let
               open GlobVar
-              val s_ast = "(mark(A,n) = ({{0,n}} " ^ sBinUnion ^ " {({{{a}},n}:Class) | (a " ^ sIn ^ " A)})) " ^ sAnd ^
+              val s_ast = "(mark(A,n) = ({{0,n}} " ^ sBinUnion ^ " {({{{{a}}},n}:Class) | (a " ^ sIn ^ " A)})) " ^ sAnd ^
                           " (([] = " ^ sEmptySet ^ ") " ^ sAnd ^
                           " (([A] = mark(A,1)) " ^ sAnd ^
                           " (([A,B] = (mark(A,1) " ^ sBinUnion ^ " mark(B,2))) " ^ sAnd ^
                           " (((A,B) = [A,B]) " ^ sAnd ^
-                          " ((pr1(L) = {a | ({{{a}},1} " ^ sIn ^ " L)}) " ^ sAnd ^
-                          " (pr2(L) = {b | ({{{b}},2} " ^ sIn ^ " L)}))))))"
+                          " ((pr1(L) = {a | ({{{{a}}},1} " ^ sIn ^ " L)}) " ^ sAnd ^
+                          " (pr2(L) = {b | ({{{{b}}},2} " ^ sIn ^ " L)}))))))"
               val rA = red "A"
               val rB = red "B"
               val rL = red "L"
               val rn = red "n"
               val ya = yel "a"
               val yb = yel "b"
-              val s_col = "(mark(" ^ rA ^ "," ^ rn ^ ") = ({{0," ^ rn ^ "}} " ^ sBinUnion ^ " {({{{" ^ ya ^ "}}," ^ rn ^ "}:Class) | (" ^ ya ^ " " ^ sIn ^ " " ^ rA ^ ")})) " ^ sAnd ^
+              val s_col = "(mark(" ^ rA ^ "," ^ rn ^ ") = ({{0," ^ rn ^ "}} " ^ sBinUnion ^ " {({{{{" ^ ya ^ "}}}," ^ rn ^ "}:Class) | (" ^ ya ^ " " ^ sIn ^ " " ^ rA ^ ")})) " ^ sAnd ^
                           " (([] = " ^ sEmptySet ^ ") " ^ sAnd ^
                           " (([" ^ rA ^ "] = mark(" ^ rA ^ ",1)) " ^ sAnd ^
                           " (([" ^ rA ^ "," ^ rB ^ "] = (mark(" ^ rA ^ ",1) " ^ sBinUnion ^ " mark(" ^ rB ^ ",2))) " ^ sAnd ^
                           " (((" ^ rA ^ "," ^ rB ^ ") = [" ^ rA ^ "," ^ rB ^ "]) " ^ sAnd ^
-                          " ((pr1(" ^ rL ^ ") = {" ^ ya ^ " | ({{{" ^ ya ^ "}},1} " ^ sIn ^ " " ^ rL ^ ")}) " ^ sAnd ^
-                          " (pr2(" ^ rL ^ ") = {" ^ yb ^ " | ({{{" ^ yb ^ "}},2} " ^ sIn ^ " " ^ rL ^ ")}))))))"
+                          " ((pr1(" ^ rL ^ ") = {" ^ ya ^ " | ({{{{" ^ ya ^ "}}},1} " ^ sIn ^ " " ^ rL ^ ")}) " ^ sAnd ^
+                          " (pr2(" ^ rL ^ ") = {" ^ yb ^ " | ({{{{" ^ yb ^ "}}},2} " ^ sIn ^ " " ^ rL ^ ")}))))))"
             in
               (wrap_binder_colons s_col, "[(" ^ rA ^ ":Class), (" ^ rB ^ ":Class), (" ^ rL ^ ":Class), (" ^ rn ^ ":Class)]", "", wrap_binder_colons s_ast)
             end
@@ -1693,7 +1700,7 @@ fun extract_comment_str (title: string, opt_c: string option) : string =
       if title = "binary union" orelse title = "Binary union" then
         "Special Def.: (x \226\136\170 y) = \226\139\131{x,y} (set-restricted); General Def.: (A \226\136\170 B) = {z | (z \226\136\136 A) \226\136\168 (z \226\136\136 B)} (general class definition)."
       else if title = "smallest inductive ordinal" orelse String.isSubstring "called omega" title then
-        "Special Def.: \207\137 = \226\139\130{q | Ind(q)}; General Def.: \226\136\128(x:Class), (x \226\136\136 \207\137) \226\159\183 (\226\136\128(Q:Class), Ind(Q) \226\128\148\226\134\146 (x \226\136\136 Q))."
+        "Special Def.: \207\137 = \226\139\130{q | Ind(q)} (set-restricted intersection over inductive sets, equivalent to the general form once an inductive set exists by 3.57 AxmOmegaIsSet); General Def.: \226\136\128(x:Class), (x \226\136\136 \207\137) \226\159\183 (\226\136\128(Q:Class), Ind(Q) \226\128\148\226\134\146 (x \226\136\136 Q))."
       else ""
   in
     if base_c <> "" andalso cmd_note <> "" then base_c ^ " | " ^ cmd_note
@@ -2177,7 +2184,6 @@ fun lookup_thm_kernel_witness (ename: string) : Thm option =
     | "ThmOmegaTransitive"           => SOME thm_3_61_omega_transitive
     | "ThmOmegaOrdinal"              => SOME thm_3_62_omega_ordinal
     | "ThmOmegaInOrdinals"           => SOME thm_3_63_omega_in_on
-    | "DefIsCardinal"                => SOME thm_3_64_is_cardinal_def
     | "ThmOmegaCardinal"             => SOME thm_3_65_omega_card_sub_on
     | "ThmOrdinalsCardinal"          => SOME thm_3_66_on_card_sub_on
     | "ThmUniversalClassNotCardinal" => SOME thm_3_67_v_not_cardinal
@@ -2204,10 +2210,10 @@ fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list
   case ename of
       "ThmLoeb" =>
         (["AxmPropWeakening", "AxmPropFrege", "RulModusPonens"],
-         ["DefMetaInstantiation", "DefMetaGeneralisation"])
+         ["DefMetaInstantiation", "DefMetaGeneralisation", "HBL_D1_D2_D3", "DiagonalLemma_10StepTrace"])
     | "ThmSecondIncompleteness" =>
-        (["AxmPropWeakening", "AxmPropFrege", "AxmPropNegElim", "RulModusPonens"],
-         ["DefMetaInstantiation", "DefMetaGeneralisation", "ThmLoeb"])
+        (["AxmPropWeakening", "AxmPropFrege", "AxmPropNegElim", "AxmPropNegIntro", "RulModusPonens"],
+         ["DefMetaInstantiation", "DefMetaGeneralisation", "HBL_D1_D2_D3", "ThmLoeb_5StepTrace"])
     | _ =>
         (case lookup_thm_kernel_witness ename of
             SOME th =>
