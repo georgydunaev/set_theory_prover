@@ -1434,13 +1434,18 @@ fun sort_to_status (s: Entry_Sort) : string =
     | YRul => "Inference Rule"
     | YEmp => "Statement";
 
-fun sort_to_proof (s: Entry_Sort) : string =
-  case s of
-      YAxm => "Postulated (Kernel Axiom)"
-    | YDef => "Definitional (Kernel AST)"
-    | YThm => "Verified"
-    | YRul => "Primitive / Derived Rule (Kernel)"
-    | YEmp => "Formalized Statement (Kernel AST)";
+fun sort_to_proof_for_entry (ename: string, title: string, s: Entry_Sort) : string =
+  let
+    val ct = clean_plain_text title
+    val is_adm = String.isSubstring "admissible" ct orelse ename = "RulGeneralisation" orelse ename = "AxmDiscourseNonEmpty" orelse ename = "AxmLeftInSound"
+  in
+    case s of
+        YAxm => if is_adm then "Admissible / Postulated (Kernel Axiom)" else "Postulated (Kernel Axiom)"
+      | YDef => "Definitional (Kernel AST)"
+      | YThm => "Verified"
+      | YRul => if is_adm then "Admissible Rule (Kernel, \206\147 = [])" else "Primitive / Derived Rule (Kernel)"
+      | YEmp => "Formalized Statement (Kernel AST)"
+  end;
 
 fun with_show_types (flag: bool) (f: unit -> string) : string =
   let
@@ -1701,7 +1706,7 @@ fun build_section_entries_with_ast (sec_num: int, named_fns: (string * (unit -> 
             val clean_t = clean_plain_text title
             val yty = #field_yty e
             val status = sort_to_status yty
-            val proof_st = sort_to_proof yty
+            val proof_st = sort_to_proof_for_entry (ename, title, yty)
             val (fm_str, judg_str, sc_str, ast_str) = extract_formula_judgements_side_and_ast (clean_t, #field_data e)
             val comment_str = extract_comment_str (clean_t, #field_opt_comment e)
           in
@@ -2011,7 +2016,7 @@ fun section_info num_str =
   else if String.isPrefix "2." num_str then
     ("sec-2", "2. Predicate Logic (" ^ sec2_range_html ^ ")", "Quantifier instantiation, variable-binding abstraction rules, and non-empty discourse domain over Classes in MKTD1-theory.")
   else if String.isPrefix "3." num_str then
-    ("sec-3", "3. Set/Class-Theoretic Foundations (" ^ sec3_range_html ^ ")", "Morse-Kelley / Von Neumann-Bernays-G\195\182del class comprehension, sethood, ordinals, Dunaev pairs, cardinals, universes, and reflection.")
+    ("sec-3", "3. Set/Class-Theoretic Foundations (" ^ sec3_range_html ^ ")", "Impredicative Morse-Kelley (MKTD1-theory) class comprehension, sethood, ordinals, Dunaev pairs, cardinals, universes, and reflection.")
   else if String.isPrefix "4." num_str then
     ("sec-4", "4. Metalogical Laws (" ^ sec4_range_html ^ ")", "Explicit substitution, context encoding, co-necessitation, uniqueness quantifiers, and reflected comprehension.")
   else

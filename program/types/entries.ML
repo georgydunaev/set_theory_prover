@@ -167,10 +167,10 @@ fun MP_rul_entry () : Entry =
 
 fun D1_axm_entry () : Entry =
 {
-  field_title       = "Discourse domain is non-empty",
+  field_title       = "Discourse domain is non-empty (admissible)",
   field_yty         = YAxm,
   field_data        = DFm (D1_axm_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Admissible axiom: retained as an axiom for structural clarity, though derivable in the kernel from 1.13 AxmPropVerum (\226\138\164) and 2.03 RulExistsInstantiation using a free class variable K : Class (or constant \226\136\133 : Class) as witness.",
   field_cmd         = Unit_id
 };
 
@@ -181,7 +181,7 @@ fun FI_rul_entry () : Entry =
   field_title       = "Forall Instantiation",
   field_yty         = YRul,
   field_data        = DRul (FI_rul),
-  field_opt_comment = SOME "Axiom schema of Universal Instantiation (forall x. phi -> phi[t/x]) with substitution side condition FFI(t, x, phi). Stated as an implication schema without premises.",
+  field_opt_comment = SOME "Inference rule schema (0-premise Hilbert-style axiom schema) of Universal Instantiation (forall x. phi -> phi[t/x]) with substitution side condition Fm.FFI((t:X.Expression), x, phi).",
   field_cmd         = Unit_id
 };
 
@@ -192,7 +192,7 @@ fun EI_rul_entry () : Entry =
   field_title       = "Exists Instantiation",
   field_yty         = YRul,
   field_data        = DRul (EI_rul),
-  field_opt_comment = SOME "Axiom schema of Existential Introduction (phi[t/x] -> exists x. phi) with substitution side condition FFI(t, x, phi). Dual to Universal Instantiation.",
+  field_opt_comment = SOME "Inference rule schema (0-premise Hilbert-style axiom schema) of Existential Introduction (phi[t/x] -> exists x. phi) with substitution side condition Fm.FFI((t:X.Expression), x, phi). Dual to Universal Instantiation.",
   field_cmd         = Unit_id
 };
 
@@ -203,7 +203,7 @@ fun FA_rul_entry () : Entry =
   field_title       = "Forall Abstraction",
   field_yty         = YRul,
   field_data        = DRul (FA_rul),
-  field_opt_comment = SOME "Inference rule of Universal Abstraction: from B -> A infer B -> forall x. A, with side condition NFV(x, B) (x not free in B).",
+  field_opt_comment = SOME "Inference rule schema of Universal Abstraction (Bernays' first quantifier rule, specialized to theorem derivations with empty undischarged context \206\147 = []): from \226\138\162 \240\157\155\131 \226\128\148\226\134\146 \240\157\155\130 infer \226\138\162 \240\157\155\131 \226\128\148\226\134\146 \226\136\128(x:X)\240\157\155\130, with formula freshness side condition NFV(X, x, \240\157\155\131) (x not free in \240\157\155\131). Under non-empty contexts \206\147, the kernel rule PForaR_prf additionally enforces \194\172Ctx.IFV(x, \206\147).",
   field_cmd         = Unit_id
 };
 
@@ -214,7 +214,7 @@ fun EA_rul_entry () : Entry =
   field_title       = "Exists Abstraction",
   field_yty         = YRul,
   field_data        = DRul (EA_rul),
-  field_opt_comment = SOME "Inference rule of Existential Elimination: from A -> B infer (exists x. A) -> B, with side condition NFV(x, B) (x not free in B).",
+  field_opt_comment = SOME "Inference rule schema of Existential Elimination (Bernays' second quantifier rule, specialized to theorem derivations with empty undischarged context \206\147 = []): from \226\138\162 \240\157\155\130 \226\128\148\226\134\146 \240\157\155\131 infer \226\138\162 (\226\136\131(x:X)\240\157\155\130) \226\128\148\226\134\146 \240\157\155\131, with formula freshness side condition NFV(X, x, \240\157\155\131) (x not free in \240\157\155\131). Under non-empty contexts \206\147, the kernel rule PExisL_prf additionally enforces \194\172Ctx.IFV(x, \206\147).",
   field_cmd         = Unit_id
 };
 
@@ -225,7 +225,7 @@ fun Generalisation_rul_entry () : Entry =
     ),
   field_yty         = YRul,
   field_data        = DRul (Generalisation_rul),
-  field_opt_comment = SOME "Admissible rule of Generalisation: from |- phi infer |- forall x. phi. Sound only for closed derivations without undischarged hypotheses mentioning x.",
+  field_opt_comment = SOME "Admissible theorem-level inference rule schema of Generalisation (specialized to empty undischarged hypothesis context \206\147 = [], where \194\172Ctx.IFV(x, []) holds vacuously): from theorem \226\138\162 \240\157\155\130 infer \226\138\162 \226\136\128(x:X)\240\157\155\130 (derivable from 1.13 AxmPropVerum and 2.04 RulForallAbstraction with \240\157\155\131 := \226\138\164). For derivations under arbitrary contexts \206\147, see 4.02 DefMetaGeneralisation, which explicitly requires the context freshness side condition \194\172Ctx.IFV(v, \206\147).",
   field_cmd         = Unit_id
 };
 
@@ -249,7 +249,7 @@ fun class_comprehension_rul_entry2 () : Entry =
   field_title       = "Class comprehension",
   field_yty         = YRul,
   field_data        = DRul (class_comprehension_rul),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Impredicative Morse-Kelley (MKTD1-theory) class comprehension schema for variable x: ((x \226\136\136 {x | \240\157\155\151}) \226\159\183 ((x set) \226\136\167 \240\157\155\151)), where \240\157\155\151 : Fm may contain arbitrary class quantifiers. Note that the binder x inside {x | \240\157\155\151} binds occurrences of x in \240\157\155\151 while x on the left of \226\136\136 and in (x set) is free; this diagonal variable-instance form is completely sound and yields the general term instance (k \226\136\136 {x | \240\157\155\151}) \226\159\183 ((k set) \226\136\167 (let x = k in \240\157\155\151)) via 4.06 AxmMetaClassComprehension under Fm.FFI((k:Class.Expression), \226\128\185x\226\128\186, \240\157\155\151).",
   field_cmd         = Unit_id
 };
 
@@ -261,7 +261,7 @@ fun isSet_def_entry () : Entry = (
     ),
   field_yty         = YDef,
   field_data        = DFm (isSet_def_fm),
-  field_opt_comment = SOME "Standard conservative definition defining predicate set(B) <-> exists x:Class. B in x. By the Conservativity Theorem for first-order logic, introducing a new predicate symbol via an explicit biconditional yields a conservative extension.",
+  field_opt_comment = SOME "Standard conservative definition defining predicate (X set) \226\159\183 \226\136\131(Y:Class)(X \226\136\136 Y) (certified via KernelDefinitions :> KERNEL_DEFINITIONS). By the Conservativity Theorem for first-order logic, introducing a new predicate symbol via an explicit biconditional with no extra free variables on the right-hand side yields a conservative extension.",
   field_cmd         = Unit_id
 });
 
@@ -340,10 +340,11 @@ fun left_in_sound_axm_entry () : Entry =
       (strquote
         "Membership respects equality in right argument (container class)"
       )
+      ^ " (admissible)"
     ),
   field_yty         = YAxm,
   field_data        = DFm (left_in_sound_axm_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Admissible axiom: retained as a primitive kernel axiom (PLeftInSoundAx_prf, converse of 3.10 AxmExtensionality), though derivable from the kernel's class equality definition DefClassEq (EqDef: X = Y \226\159\183 (X \226\138\134 Y \226\136\167 Y \226\138\134 X)) and 3.06 DefSubclass. (Note: the historical identifier AxmLeftInSound refers to X = Y appearing on the left of the implication arrow \226\128\148\226\134\146, whereas in the membership literals z \226\136\136 X and z \226\136\136 Y the equal classes X and Y stand in the right/container argument position.)",
   field_cmd         = Unit_id
 };
 
@@ -358,7 +359,7 @@ fun right_in_sound_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (right_in_sound_axm_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Element-position Leibniz congruence axiom for membership (PRightInSoundAx_prf): if X = Y, then X and Y belong to the same container classes W (X \226\136\136 W \226\159\183 Y \226\136\136 W).",
   field_cmd         = Unit_id
 };
 
