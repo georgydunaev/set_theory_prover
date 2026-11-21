@@ -36,8 +36,16 @@ val word_symbols : (string * string * string * string) list = [
   ("Dec",            "symbols/dec.html", "Syntactic Decoding operator (Dec from Class to Expression)", "\\mathsf{Dec}"),
   ("Emb",            "symbols/emb.html", "Canonical Embedding operator (Emb from Class to Expression)", "\\mathsf{Emb}"),
   ("eval",           "symbols/eval.html", "Semantic Evaluation / Reflection Unquoting operator (eval)", "\\mathsf{eval}"),
+  ("Fm.FFI",         "symbols/ffi-pred.html", "Formula Free-For-In ternary predicate symbol (Fm.FFI, AST constructor: TpFFI)", "\\mathrm{Fm.FFI}"),
+  ("ClassTerm.FFI",  "symbols/ffi-pred.html", "Class-Term Free-For-In ternary predicate symbol (ClassTerm.FFI, AST constructor: TpFFI)", "\\mathrm{ClassTerm.FFI}"),
   ("FFI",            "symbols/ffi-pred.html", "Syntactic Hygiene: Free-For-In (Fm.FFI, AST constructor: TpFFI)", "\\mathsf{FFI}"),
+  ("Fm.FV",          "symbols/fv-op.html", "Formula Free Variables functional symbol (Fm.FV, AST constructor: CpFV)", "\\mathrm{Fm.FV}"),
+  ("Ctx.FV",         "symbols/fv-op.html", "Context Free Variables functional symbol (Ctx.FV, AST constructor: CpCtxFV)", "\\mathrm{Ctx.FV}"),
+  ("ClassTerm.FV",   "symbols/fv-op.html", "Class-Term Free Variables functional symbol (ClassTerm.FV, AST constructor: CpFV)", "\\mathrm{ClassTerm.FV}"),
   ("FV",             "symbols/fv-op.html", "Syntactic Hygiene: Free Variables (Fm.FV, Ctx.FV, ClassTerm.FV, AST constructor: CpFV)", "\\mathsf{FV}"),
+  ("Fm.IFV",         "symbols/ifv-pred.html", "Formula Is-Free-Variable binary predicate symbol (Fm.IFV, AST constructor: TpIFV)", "\\mathrm{Fm.IFV}"),
+  ("Ctx.IFV",        "symbols/ifv-pred.html", "Context Is-Free-Variable binary predicate symbol (Ctx.IFV, AST constructor: TpCtxIFV)", "\\mathrm{Ctx.IFV}"),
+  ("ClassTerm.IFV",  "symbols/ifv-pred.html", "Class-Term Is-Free-Variable binary predicate symbol (ClassTerm.IFV, AST constructor: TpIFV)", "\\mathrm{ClassTerm.IFV}"),
   ("IFV",            "symbols/ifv-pred.html", "Syntactic Hygiene: Is-Free-Variable binary predicate (Fm.IFV, Ctx.IFV, AST constructor: TpIFV)", "\\mathsf{IFV}"),
   ("ClassTerm",      "symbols/expression-sort.html", "Syntactic Class Term sort (Class.Expression / ClassTerm)", "\\mathsf{ClassTerm}"),
   ("NFV",            "symbols/hygiene-ffi-fv.html", "Syntactic Hygiene: Not-Free-Variable (NFV) freshness predicate", "\\mathsf{NFV}"),
@@ -74,23 +82,24 @@ val word_symbols : (string * string * string * string) list = [
   ("simple_if",      "symbols/simple-if.html", "Polymorphic non-dependent conditional branching (simple_if, AST constructor: EIf)", "\\mathsf{simple\\_if}"),
   ("if_dep",         "symbols/conditionals-if-dep.html", "Dependent conditional branching (" ^ sIfDep ^ ")", "\\mathsf{if}_{\\mathsf{dep}}"),
   (sIfDep,           "symbols/conditionals-if-dep.html", "Dependent conditional branching (" ^ sIfDep ^ ")", "\\mathsf{if}_{\\mathsf{dep}}"),
-  ("singleton",      "symbols/singleton-pred.html", "Singleton class predicate (AST constructor: TpSingleton)", "\\mathsf{singleton}"),
-  ("set-valued",     "symbols/set-valued-pred.html", "Set-valued relation predicate (AST constructor: TpSetValued)", "\\mathsf{set\\text{-}valued}"),
-  ("concentrated",   "symbols/concentrated-pred.html", "Concentrated set values predicate (AST constructor: TpConcentrated)", "\\mathsf{concentrated}"),
-  ("flat",           "symbols/flat-pred.html", "Flat proper values predicate (AST constructor: TpFlat)", "\\mathsf{flat}"),
-  ("family",         "symbols/family-pred.html", "Family predicate (AST constructor: TpFamily)", "\\mathsf{family}"),
-  ("Family",         "symbols/family-pred.html", "Family sort (AST constructor: TpFamily)", "\\mathsf{Family}"),
-  ("class-function", "symbols/class-func-pred.html", "Class-function predicate (AST constructor: TpClassFunc)", "\\mathsf{class\\text{-}function}"),
-  ("injective",      "symbols/injective-pred.html", "Injective class-function predicate (AST constructor: TpInjective)", "\\mathsf{injective}"),
-  ("function",       "symbols/func-pred.html", "Set-sized function predicate (AST constructor: TpFunc)", "\\mathsf{function}"),
+  ("singleton",      "symbols/singleton-pred.html", "Singleton class predicate symbol (AST constructor: TpSingleton, Syntactic Type: Class.Expression -> Fm)", "\\mathsf{singleton}"),
+  ("set-valued",     "symbols/set-valued-pred.html", "Set-valued relation predicate symbol (AST constructor: TpSetValued, Syntactic Type: Class.Expression -> Fm)", "\\mathsf{set\\text{-}valued}"),
+  ("concentrated set values", "symbols/concentrated-pred.html", "Has concentrated set values multi-word predicate symbol (AST constructor: TpConcentrated, Syntactic Type: Class.Expression -> Fm)", "\\mathsf{concentrated\\ set\\ values}"),
+  ("flat proper values", "symbols/flat-pred.html", "Has flat proper values multi-word predicate symbol (AST constructor: TpFlat, Syntactic Type: Class.Expression -> Fm)", "\\mathsf{flat\\ proper\\ values}"),
+  ("family",         "symbols/family-pred.html", "Family predicate symbol (AST constructor: TpFamily, Syntactic Type: Class.Expression -> Fm)", "\\mathsf{family}"),
+  ("Family",         "symbols/family-pred.html", "Family sort / predicate symbol (AST constructor: TpFamily)", "\\mathsf{Family}"),
+  ("class-function", "symbols/class-func-pred.html", "Class-function predicate symbol (AST constructor: TpClassFunc, Syntactic Type: Class.Expression -> Fm)", "\\mathsf{class\\text{-}function}"),
+  ("injective",      "symbols/injective-pred.html", "Injective class-function predicate symbol (AST constructor: TpInjective, Syntactic Type: Class.Expression -> Fm)", "\\mathsf{injective}"),
+  ("function",       "symbols/func-pred.html", "Set-sized function predicate symbol (AST constructor: TpFunc, Syntactic Type: Class.Expression -> Fm)", "\\mathsf{function}"),
   ("Func",           "symbols/func-pred.html", "Set-sized function sort (AST constructor: TpFunc)", "\\mathsf{Func}"),
-  ("semi-singleton", "symbols/semi-singleton-pred.html", "Semi-singleton class predicate", "\\mathsf{semi\\text{-}singleton}"),
-  ("sss",            "symbols/sss-pred.html", "Semi-singleton subclass relation", "\\mathsf{sss}"),
-  ("Hereditary",     "symbols/hereditary-pred.html", "Hereditary class predicate (AST constructor: TpHereditary)", "\\mathsf{Hereditary}"),
-  ("Powerful",       "symbols/powerful-pred.html", "Powerful class predicate (AST constructor: TpPowerful)", "\\mathsf{Powerful}"),
-  ("Pairful",        "symbols/pairful-pred.html", "Pairful class predicate (AST constructor: TpPairful)", "\\mathsf{Pairful}"),
-  ("Tight",          "symbols/tight-pred.html", "Tight class predicate (AST constructor: TpTight)", "\\mathsf{Tight}"),
-  ("mark",           "symbols/mark-op.html", "Dunaev class-list mark operator (mark)", "\\mathrm{mark}"),
+  ("semi-singleton", "symbols/semi-singleton-pred.html", "Semi-singleton class predicate symbol (Syntactic Type: Class.Expression -> Fm)", "\\mathsf{semi\\text{-}singleton}"),
+  ("sss",            "symbols/sss-pred.html", "Semi-singleton subclass binary predicate symbol (Syntactic Type: Class.Expression * Class.Expression -> Fm)", "\\mathsf{sss}"),
+  ("Hereditary",     "symbols/hereditary-pred.html", "Hereditary class predicate symbol (AST constructor: TpHereditary)", "\\mathsf{Hereditary}"),
+  ("Powerful",       "symbols/powerful-pred.html", "Powerful class predicate symbol (AST constructor: TpPowerful)", "\\mathsf{Powerful}"),
+  ("Pairful",        "symbols/pairful-pred.html", "Pairful class predicate symbol (AST constructor: TpPairful)", "\\mathsf{Pairful}"),
+  ("Tight",          "symbols/tight-pred.html", "Tight class predicate symbol (AST constructor: TpTight)", "\\mathsf{Tight}"),
+  ("mark",           "symbols/mark-op.html", "Dunaev class-list mark functional symbol (mark)", "\\mathrm{mark}"),
+  ("opairK",         "symbols/ordered-pair.html", "Set-restricted Kuratowski ordered pair functional symbol opairK(a, b) = {{a,a},{a,b}} (3.52 DefKuratowskiPair)", "\\mathrm{opair}_K"),
   ("pr1",            "symbols/pr1-op.html", "First projection of Dunaev pair (pr1)", "\\mathrm{pr}_1"),
   ("pr2",            "symbols/pr2-op.html", "Second projection of Dunaev pair (pr2)", "\\mathrm{pr}_2"),
   ("fst",            "symbols/fst-op.html", "First projection of Sigma pair (fst)", "\\mathsf{fst}"),
@@ -101,23 +110,23 @@ val word_symbols : (string * string * string * string) list = [
   ("succ",           "symbols/omega-const.html", "Peano successor operator (succ)", "\\mathsf{succ}"),
   ("nat_rec",        "symbols/omega-const.html", "Peano natural number recursor (nat_rec)", "\\mathsf{nat\\_rec}"),
   ("CardOf",         "symbols/card-op.html", "Cardinality assignment operator (CardOf, AST constructor: CpCard)", "\\mathsf{CardOf}"),
-  ("ValOf",          "symbols/val-of-op.html", "Function evaluation operator Val(F, X) (ValOf, AST constructor: CpVal)", "\\mathrm{Val}"),
+  ("ValOf",          "symbols/valof-op.html", "Function evaluation operator Val(F, X) (ValOf, AST constructor: CpValOf)", "\\mathrm{Val}"),
   ("SymDiff",        "symbols/binunion-op.html", "Symmetric difference operator A \\triangle B (SymDiff)", "\\mathrm{SymDiff}"),
   ("CoprodTag0",     "symbols/numeral-0.html", "Canonical left coproduct tag constant 0 (CoprodTag0)", "\\mathsf{CoprodTag0}"),
   ("CoprodTag1",     "symbols/numeral-1.html", "Canonical right coproduct tag constant 1 (CoprodTag1)", "\\mathsf{CoprodTag1}"),
   ("TrueVal",        "symbols/top-const.html", "Subobject classifier truth value constant (TrueVal)", "\\mathsf{TrueVal}"),
-  ("IdMor",          "symbols/id-op.html", "Identity morphism operator id_A (IdMor)", "\\mathrm{IdMor}"),
-  ("CompMorOp",      "symbols/comp-op.html", "Morphism composition operator g \\circ f (CompMorOp)", "\\mathrm{CompMorOp}"),
-  ("ExpEval",        "symbols/val-of-op.html", "Exponential evaluation operator ev(f, x) (ExpEval)", "\\mathrm{ExpEval}"),
+  ("IdMor",          "symbols/func-pred.html", "Identity morphism operator id_A (IdMor)", "\\mathrm{IdMor}"),
+  ("CompMorOp",      "symbols/func-pred.html", "Morphism composition operator g \\circ f (CompMorOp)", "\\mathrm{CompMorOp}"),
+  ("ExpEval",        "symbols/valof-op.html", "Exponential evaluation operator ev(f, x) (ExpEval)", "\\mathrm{ExpEval}"),
   ("CurryOp",        "symbols/lambda-binder.html", "Exponential transpose / currying operator (CurryOp)", "\\mathrm{CurryOp}"),
-  ("UncurryOp",      "symbols/val-of-op.html", "Exponential uncurrying / evaluation transpose operator (UncurryOp)", "\\mathrm{UncurryOp}"),
+  ("UncurryOp",      "symbols/valof-op.html", "Exponential uncurrying / evaluation transpose operator (UncurryOp)", "\\mathrm{UncurryOp}"),
   ("MonadT",         "symbols/func-pred.html", "Monad endofunctor operator T(X) (MonadT)", "\\mathrm{MonadT}"),
   ("MonadEta",       "symbols/func-pred.html", "Monad unit natural transformation operator \\eta(X) (MonadEta)", "\\mathrm{MonadEta}"),
   ("MonadMu",        "symbols/func-pred.html", "Monad multiplication natural transformation operator \\mu(X) (MonadMu)", "\\mathrm{MonadMu}"),
   ("YonedaMap",      "symbols/func-pred.html", "Yoneda embedding / representation operator \\mathcal{Y}(u) (YonedaMap)", "\\mathrm{YonedaMap}"),
-  ("BraidMor",       "symbols/comp-op.html", "Symmetric monoidal braiding morphism operator \\beta_{A,B} (BraidMor)", "\\mathrm{BraidMor}"),
-  ("AssocMorL",      "symbols/comp-op.html", "Monoidal associator left-path operator (AssocMorL)", "\\mathrm{AssocMorL}"),
-  ("AssocMorR",      "symbols/comp-op.html", "Monoidal associator right-path operator (AssocMorR)", "\\mathrm{AssocMorR}"),
+  ("BraidMor",       "symbols/func-pred.html", "Symmetric monoidal braiding morphism operator \\beta_{A,B} (BraidMor)", "\\mathrm{BraidMor}"),
+  ("AssocMorL",      "symbols/func-pred.html", "Monoidal associator left-path operator (AssocMorL)", "\\mathrm{AssocMorL}"),
+  ("AssocMorR",      "symbols/func-pred.html", "Monoidal associator right-path operator (AssocMorR)", "\\mathrm{AssocMorR}"),
   ("DayFactor",      "symbols/func-pred.html", "Day convolution universal coend factorization operator (DayFactor)", "\\mathrm{DayFactor}"),
   ("EndFactor",      "symbols/func-pred.html", "Categorical end universal wedge factorization operator (EndFactor)", "\\mathrm{EndFactor}"),
   ("CoendFactor",    "symbols/func-pred.html", "Categorical coend universal cowedge factorization operator (CoendFactor)", "\\mathrm{CoendFactor}"),
@@ -125,12 +134,12 @@ val word_symbols : (string * string * string * string) list = [
   ("FubiniBA",       "symbols/func-pred.html", "Fubini iterated end inverse interchange operator (FubiniBA)", "\\mathrm{FubiniBA}"),
   ("WeightedRep",    "symbols/func-pred.html", "Weighted limit enriched end representation operator (WeightedRep)", "\\mathrm{WeightedRep}"),
   ("WeightedInv",    "symbols/func-pred.html", "Weighted limit enriched end inverse representation operator (WeightedInv)", "\\mathrm{WeightedInv}"),
-  ("TwoCellHV",      "symbols/comp-op.html", "Bicategory 2-cell horizontal-then-vertical composite operator (TwoCellHV)", "\\mathrm{TwoCellHV}"),
-  ("TwoCellVH",      "symbols/comp-op.html", "Bicategory 2-cell vertical-then-horizontal composite operator (TwoCellVH)", "\\mathrm{TwoCellVH}"),
-  ("TwoCellVComp",   "symbols/comp-op.html", "Bicategory 2-cell vertical composition operator (TwoCellVComp)", "\\mathrm{TwoCellVComp}"),
-  ("TwoCellHComp",   "symbols/comp-op.html", "Bicategory 2-cell horizontal composition operator (TwoCellHComp)", "\\mathrm{TwoCellHComp}"),
-  ("ZigZagCompL",    "symbols/comp-op.html", "Internal adjunction left zig-zag triangle composite operator (ZigZagCompL)", "\\mathrm{ZigZagCompL}"),
-  ("ZigZagCompR",    "symbols/comp-op.html", "Internal adjunction right zig-zag triangle composite operator (ZigZagCompR)", "\\mathrm{ZigZagCompR}"),
+  ("TwoCellHV",      "symbols/func-pred.html", "Bicategory 2-cell horizontal-then-vertical composite operator (TwoCellHV)", "\\mathrm{TwoCellHV}"),
+  ("TwoCellVH",      "symbols/func-pred.html", "Bicategory 2-cell vertical-then-horizontal composite operator (TwoCellVH)", "\\mathrm{TwoCellVH}"),
+  ("TwoCellVComp",   "symbols/func-pred.html", "Bicategory 2-cell vertical composition operator (TwoCellVComp)", "\\mathrm{TwoCellVComp}"),
+  ("TwoCellHComp",   "symbols/func-pred.html", "Bicategory 2-cell horizontal composition operator (TwoCellHComp)", "\\mathrm{TwoCellHComp}"),
+  ("ZigZagCompL",    "symbols/func-pred.html", "Internal adjunction left zig-zag triangle composite operator (ZigZagCompL)", "\\mathrm{ZigZagCompL}"),
+  ("ZigZagCompR",    "symbols/func-pred.html", "Internal adjunction right zig-zag triangle composite operator (ZigZagCompR)", "\\mathrm{ZigZagCompR}"),
   ("PasteEval1",     "symbols/func-pred.html", "Benabou bicategory pasting diagram primary evaluation operator (PasteEval1)", "\\mathrm{PasteEval1}"),
   ("PasteEval2",     "symbols/func-pred.html", "Benabou bicategory pasting diagram secondary evaluation operator (PasteEval2)", "\\mathrm{PasteEval2}"),
   ("PasteCanon",     "symbols/func-pred.html", "Benabou bicategory pasting diagram canonical strictification operator (PasteCanon)", "\\mathrm{PasteCanon}"),
@@ -314,6 +323,11 @@ val utf8_operators : (string * string * string * string) list = [
 ];
 
 val hyphenated_words = [
+  "concentrated set values",
+  "flat proper values",
+  "ClassTerm.FFI", "Fm.FFI",
+  "ClassTerm.IFV", "Ctx.IFV", "Fm.IFV",
+  "ClassTerm.FV", "Ctx.FV", "Fm.FV",
   sIfDep,
   sTe,
   st1,
@@ -323,13 +337,18 @@ val hyphenated_words = [
   "set-valued"
 ];
 
-fun match_hyphenated s i [] = NONE
+fun match_hyphenated _ _ [] = NONE
   | match_hyphenated s i (hw :: rest) =
       let
         val hlen = String.size hw
         val slen = String.size s
+        val after_ok =
+          if i + hlen >= slen then true
+          else
+            let val c = String.sub(s, i + hlen)
+            in not (Char.isAlphaNum c orelse c = #"_") end
       in
-        if i + hlen <= slen andalso String.substring(s, i, hlen) = hw then
+        if i + hlen <= slen andalso String.substring(s, i, hlen) = hw andalso after_ok then
           SOME (i + hlen, hw)
         else
           match_hyphenated s i rest
@@ -429,7 +448,7 @@ fun linkify_unicode_html_base base_href s =
 
 val utf8_non_link_latex : (string * string) list = [];
 
-fun match_non_link_latex s i [] = NONE
+fun match_non_link_latex _ _ [] = NONE
   | match_non_link_latex s i ((pat, ltx) :: rest) =
       let
         val plen = String.size pat

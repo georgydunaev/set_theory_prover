@@ -132,19 +132,18 @@ val word_symbols : (string * string * string * string) list = [
   ("simple_if",      "symbols/simple-if.html", "Polymorphic non-dependent conditional functional symbol (simple_if)", "\\mathsf{simple\\_if}"),
   (sIfDep,           "symbols/conditionals-if-dep.html", "Dependent conditional functional symbol (" ^ sIfDep ^ ")", "\\mathsf{if}_{\\mathsf{dep}}"),
   ("if_dep",         "symbols/conditionals-if-dep.html", "Dependent conditional functional symbol (" ^ sIfDep ^ ")", "\\mathsf{if}_{\\mathsf{dep}}"),
-  ("singleton",      "symbols/singleton-pred.html", "Has exactly one element unary predicate symbol (Constructor: HP (TpSingleton ...))", "\\mathsf{singleton}"),
-  ("set-valued",     "symbols/set-valued-pred.html", "Is set-valued unary predicate symbol (Constructor: HP (TpSetValued ...))", "\\mathsf{set\\text{-}valued}"),
-  ("concentrated",   "symbols/concentrated-pred.html", "Has concentrated set values unary predicate symbol (Constructor: HP (TpConcentrated ...))", "\\mathsf{concentrated}"),
-  ("flat",           "symbols/flat-pred.html", "Has flat proper values unary predicate symbol (Constructor: HP (TpFlat ...))", "\\mathsf{flat}"),
-  ("values",         "symbols/values-pred.html", "Fiber values keyword in concentrated/flat predicates (values)", "\\mathsf{values}"),
-  ("family",         "symbols/family-pred.html", "Is a family unary predicate symbol (Constructor: HP (TpFamily ...))", "\\mathsf{family}"),
-  ("Family",         "symbols/family-pred.html", "Family predicate / sort (Constructor: HP (TpFamily ...))", "\\mathsf{Family}"),
-  ("class-function", "symbols/class-func-pred.html", "Is a class-function unary predicate symbol (Constructor: HP (TpClassFunc ...))", "\\mathsf{class\\text{-}function}"),
-  ("injective",      "symbols/injective-pred.html", "Is injective unary predicate symbol (Constructor: HP (TpInjective ...))", "\\mathsf{injective}"),
-  ("function",       "symbols/func-pred.html", "Is a set-sized function unary predicate symbol (Constructor: HP (TpFunc ...))", "\\mathsf{function}"),
-  ("Func",           "symbols/func-pred.html", "Function predicate / sort (Constructor: HP (TpFunc ...))", "\\mathsf{Func}"),
-  ("semi-singleton", "symbols/semi-singleton-pred.html", "Has at most one element unary predicate symbol (Constructor: TpSemiSingleton)", "\\mathsf{semi\\text{-}singleton}"),
-  ("sss",            "symbols/sss-pred.html", "Semi-singleton subset binary predicate symbol (sss)", "\\mathsf{sss}"),
+  ("singleton",      "symbols/singleton-pred.html", "Has exactly one element unary predicate symbol (Constructor: HP (TpSingleton ...), Syntactic Type: Class.Expression -> Fm)", "\\mathsf{singleton}"),
+  ("set-valued",     "symbols/set-valued-pred.html", "Is set-valued unary predicate symbol (Constructor: HP (TpSetValued ...), Syntactic Type: Class.Expression -> Fm)", "\\mathsf{set\\text{-}valued}"),
+  ("concentrated set values", "symbols/concentrated-pred.html", "Has concentrated set values unary multi-word predicate symbol (Constructor: HP (TpConcentrated ...), Syntactic Type: Class.Expression -> Fm)", "\\mathsf{concentrated\\ set\\ values}"),
+  ("flat proper values", "symbols/flat-pred.html", "Has flat proper values unary multi-word predicate symbol (Constructor: HP (TpFlat ...), Syntactic Type: Class.Expression -> Fm)", "\\mathsf{flat\\ proper\\ values}"),
+  ("family",         "symbols/family-pred.html", "Is a family unary predicate symbol (Constructor: HP (TpFamily ...), Syntactic Type: Class.Expression -> Fm)", "\\mathsf{family}"),
+  ("Family",         "symbols/family-pred.html", "Family predicate / sort (Constructor: HP (TpFamily ...), Syntactic Type: Class.Expression -> Fm)", "\\mathsf{Family}"),
+  ("class-function", "symbols/class-func-pred.html", "Is a class-function unary predicate symbol (Constructor: HP (TpClassFunc ...), Syntactic Type: Class.Expression -> Fm)", "\\mathsf{class\\text{-}function}"),
+  ("injective",      "symbols/injective-pred.html", "Is injective unary predicate symbol (Constructor: HP (TpInjective ...), Syntactic Type: Class.Expression -> Fm)", "\\mathsf{injective}"),
+  ("function",       "symbols/func-pred.html", "Is a set-sized function unary predicate symbol (Constructor: HP (TpFunc ...), Syntactic Type: Class.Expression -> Fm)", "\\mathsf{function}"),
+  ("Func",           "symbols/func-pred.html", "Function predicate / sort (Constructor: HP (TpFunc ...), Syntactic Type: Class.Expression -> Fm)", "\\mathsf{Func}"),
+  ("semi-singleton", "symbols/semi-singleton-pred.html", "Has at most one element unary predicate symbol (Constructor: TpSymbol(\"semi-singleton\", ...), Syntactic Type: Class.Expression -> Fm)", "\\mathsf{semi\\text{-}singleton}"),
+  ("sss",            "symbols/sss-pred.html", "Semi-singleton subset binary predicate symbol (Constructor: TpSymbol(\"sss\", ...), Syntactic Type: Class.Expression * Class.Expression -> Fm)", "\\mathsf{sss}"),
   ("Hereditary",     "symbols/hereditary-pred.html", "Is hereditary unary predicate symbol (Constructor: HP (TpHereditary ...))", "\\mathsf{Hereditary}"),
   ("Powerful",       "symbols/powerful-pred.html", "Is powerful unary predicate symbol (Constructor: HP (TpPowerful ...))", "\\mathsf{Powerful}"),
   ("Pairful",        "symbols/pairful-pred.html", "Is pairful unary predicate symbol (Constructor: HP (TpPairful ...))", "\\mathsf{Pairful}"),
@@ -190,8 +189,16 @@ val word_symbols : (string * string * string * string) list = [
   ("Enc",            "symbols/enc.html", "Syntax & Context Variable Encoding functional symbol (Constructor: HC (CpEnc ...))", "\\mathsf{Enc}"),
   ("Dec",            "symbols/dec.html", "Syntax & Context Variable Decoding / Reification functional symbol (Dec)", "\\mathsf{Dec}"),
   ("Emb",            "symbols/emb.html", "Structure-Preserving Syntactic & Semantic Embedding functional symbol (Emb)", "\\mathsf{Emb}"),
+  ("Fm.FV",          "symbols/fv-op.html", "Formula Free Variables functional symbol (Fm.FV : Fm -> Class.Expression, Constructor: HC (CpFV ...))", "\\mathrm{Fm.FV}"),
+  ("Ctx.FV",         "symbols/fv-op.html", "Context Free Variables functional symbol (Ctx.FV : Ctx.Expression -> Class.Expression, Constructor: HC (CpCtxFV ...))", "\\mathrm{Ctx.FV}"),
+  ("ClassTerm.FV",   "symbols/fv-op.html", "Class-Term Free Variables functional symbol (ClassTerm.FV : Class.Expression -> Class.Expression, Constructor: HC (CpFV ...))", "\\mathrm{ClassTerm.FV}"),
   ("FV",             "symbols/fv-op.html", "Free Variables functional symbol (Fm.FV, Ctx.FV, ClassTerm.FV; Constructor: HC (CpFV ...))", "\\mathrm{FV}"),
+  ("Fm.IFV",         "symbols/ifv-pred.html", "Formula Is-Free-Variable binary predicate symbol (Fm.IFV : Variable.Expression * Fm -> Fm, Constructor: HP (TpIFV ...))", "\\mathrm{Fm.IFV}"),
+  ("Ctx.IFV",        "symbols/ifv-pred.html", "Context Is-Free-Variable binary predicate symbol (Ctx.IFV : Variable.Expression * Ctx.Expression -> Fm, Constructor: HP (TpCtxIFV ...))", "\\mathrm{Ctx.IFV}"),
+  ("ClassTerm.IFV",  "symbols/ifv-pred.html", "Class-Term Is-Free-Variable binary predicate symbol (ClassTerm.IFV : Variable.Expression * Class.Expression -> Fm, Constructor: HP (TpIFV ...))", "\\mathrm{ClassTerm.IFV}"),
   ("IFV",            "symbols/ifv-pred.html", "Is Free Variable binary predicate symbol (Fm.IFV, Ctx.IFV, ClassTerm.IFV; Constructor: HP (TpIFV ...))", "\\mathrm{IFV}"),
+  ("Fm.FFI",         "symbols/ffi-pred.html", "Formula Free-For-Instantiation ternary predicate symbol (Fm.FFI : X.Expression * Variable.Expression * Fm -> Fm, Constructor: HP (TpFFI ...))", "\\mathrm{Fm.FFI}"),
+  ("ClassTerm.FFI",  "symbols/ffi-pred.html", "Class-Term Free-For-Instantiation ternary predicate symbol (ClassTerm.FFI : X.Expression * Variable.Expression * Class.Expression -> Fm, Constructor: HP (TpFFI ...))", "\\mathrm{ClassTerm.FFI}"),
   ("FFI",            "symbols/ffi-pred.html", "Free For Instantiation capture-avoidance predicate symbol (Fm.FFI, ClassTerm.FFI; Constructor: HP (TpFFI ...))", "\\mathrm{FFI}"),
   ("ClassTerm",      "symbols/expression-sort.html", "Syntactic Class Term sort (Class.Expression / ClassTerm)", "\\mathsf{ClassTerm}"),
   ("NFV",            "symbols/nfv-pred.html", "Not Free Variable eigenvariable predicate symbol (NFV)", "\\mathrm{NFV}"),
@@ -353,7 +360,14 @@ val utf8_operators : (string * string * string * string) list = [
 (* Shared match_prefix_list, brace_kind, scan_brace_kind, and brace_kind_meta
    are provided by html_common.ML. *)
 
-val hyphenated_words = [sIfDep, "class-function", "semi-singleton", "set-valued", sTe, st1, st2, sISigma1, sSigma1];
+val hyphenated_words = [
+  "concentrated set values",
+  "flat proper values",
+  "ClassTerm.FFI", "Fm.FFI",
+  "ClassTerm.IFV", "Ctx.IFV", "Fm.IFV",
+  "ClassTerm.FV", "Ctx.FV", "Fm.FV",
+  sIfDep, "class-function", "semi-singleton", "set-valued", sTe, st1, st2, sISigma1, sSigma1
+];
 
 fun resolve_sym_href base_href href =
   if String.isPrefix "#" href then base_href ^ href
@@ -361,7 +375,7 @@ fun resolve_sym_href base_href href =
     let val rel_root = if String.isPrefix "../" base_href then "../" else ""
     in rel_root ^ href end;
 
-fun match_hyphenated s i [] = NONE
+fun match_hyphenated _ _ [] = NONE
   | match_hyphenated s i (hw :: rest) =
       let
         val hlen = String.size hw
@@ -1185,7 +1199,7 @@ val linkify_ansii_html = linkify_ansii_html_base "";
 (* Algorithmically convert plain formula string into MathJax LaTeX with \href links *)
 val utf8_non_link_latex : (string * string) list = [];
 
-fun match_non_link_latex s i [] = NONE
+fun match_non_link_latex _ _ [] = NONE
   | match_non_link_latex s i ((pat, ltx) :: rest) =
       let
         val plen = String.size pat
