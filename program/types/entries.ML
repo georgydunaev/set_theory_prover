@@ -1319,7 +1319,7 @@ fun on_card_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (on_card_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_66_on_card_sub_on : Thm, verified by Thm.checkPipeline and Thm.slow_check): combines Ord(On) (3.18), Burali-Forti properness Proper(On) (thm_burali_forti_on_proper: On \226\136\137 V), and Tight(V) (v_universe_lemma_5_tight from 3.43 AxmSizeLimitation and CardLessOrderAx) with 3.41 DefCardinality and 3.64 DefIsCardinal. Since On is a proper class and every a \226\136\136 On is a set, Tight(V) / Limitation of Size rules out On \226\137\188 a for all a \226\136\136 On, so {a | a \226\136\136 On \226\136\167 On \226\137\188 a} = \226\136\133, \226\139\130\226\136\133 = V, and |On| = On \226\136\169 V = On.",
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_66_on_card_sub_on : Thm, verified by Thm.checkPipeline and Thm.slow_check with exact statement equality): proves (On cardinal) by taking K := V as the witness in 3.64 DefIsCardinal (\226\136\131K(|K| = On)). For every a \226\136\136 S_V = {a | (a \226\136\136 On) \226\136\167 (V \226\137\188 a)}, a \226\136\136 On implies a set (3.02 DefIsSet) and hence a \226\136\136 V (3.05 DefUniversalClass), which by 3.43 AxmSizeLimitation (PSizeLimAx_prf), CardLessOrderAx (PCardLessOrderAx_prf), and 3.42 DefCardLess yields a \226\137\186 V \226\159\183 \194\172(V \226\137\188 a), contradicting V \226\137\188 a. Hence S_V is empty, every x \226\136\136 On belongs to \226\139\130S_V (3.20 DefUnaryIntersection), |V| = On \226\136\169 \226\139\130S_V = On (3.41 DefCardinality, 3.10 DefClassEq), and therefore Card(On) holds.",
   field_cmd         = Unit_id
 };
 

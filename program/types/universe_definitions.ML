@@ -8830,10 +8830,106 @@ val (
       AndR th_3_63_omega_in_on
            (AndR (inst (lo_class eOmega) (cardinality_def_thm ())) th_3_64_iscard)
     val th_3_66_on_card =
-      AndR thm_on_is_ordinal
-           (AndR th_On_proper
-                 (AndR (v_universe_lemma_5_tight ())
-                       (AndR (inst (lo_class eOn) (cardinality_def_thm ())) th_3_64_iscard)))
+      let
+        (* Prove |V| = On from 3.41 DefCardinality, 3.42 DefCardLess,
+           3.43 AxmSizeLimitation, CardLessOrderAx, and 3.20 DefUnaryIntersection,
+           then conclude (On cardinal) via ExisR (witness K := V) and 3.64 DefIsCardinal! *)
+        val eCardV = EInject (HC (CpCard eSets))
+        val th_card_def_V = inst (lo_class eSets) (Thm.CardinalityDef lvK lva)
+        val fm_SV_body =
+          And (In cta eOn) (EInject (HP (TpLessEq (eSets, cta))))
+        val b_SV = LBound_id (lva, fm_SV_body)
+        val eSV = CKappa (Fm_LBound_id b_SV)
+        val eInterSV = EInject (HC (CpInter eSV))
+        val eCardRhsV = EInject (HC (CpBinInter (eOn, eInterSV)))
+
+        (* Direction 1: (On n Inter(SV)) c= On *)
+        val fm_x_in_rhsV = In ctx eCardRhsV
+        val c_in_rhsV = ctx1 fm_x_in_rhsV
+        val th_rhsV_in_On =
+          and_elim1_I
+            (def_to_elim
+              (Weak c_in_rhsV (bininter_iff_at eOn eInterSV ctx))
+              (Ident Fau fm_x_in_rhsV))
+        val th_rhsV_sub_On =
+          def_to_intro
+            (inst (lo_class eOn) (inst (lo_class eCardRhsV) (Thm.SubDef lvP lvQ lvx)))
+            (close_forall vx th_rhsV_in_On)
+
+        (* Direction 2: On c= (On n Inter(SV))
+           First show: for any y in SV, Bot (since y in On -> y set -> y in V -> y < V -> ~(V <= y),
+           contradicting V <= y). *)
+        val th_a_in_SV_iff = close_forall_direct va (ComprAx b_SV)
+        val fm_y_in_SV = In cty eSV
+        val c_ySV = ctx1 fm_y_in_SV
+        val th_ySV_unf =
+          def_to_elim (Weak c_ySV (inst (lo_class cty) th_a_in_SV_iff)) (Ident Fau fm_y_in_SV)
+        val th_ySV_set = and_elim1_I th_ySV_unf
+        val th_ySV_V_le_y = and_elim2_I (and_elim2_I th_ySV_unf)
+        val th_ySV_in_V =
+          MP th_ySV_set
+             (Weak c_ySV (inst (lo_class cty) (v_universe_lemma_set_to_in_v ())))
+        val th_sl_y = inst (lo_class cty) (SizeLimAx lvX)
+        val th_co_yV = inst (lo_class eSets) (inst (lo_class cty) (CardLessOrderAx lvX lvY))
+        val th_cl_yV = inst (lo_class eSets) (inst (lo_class cty) (Thm.CardLessDef lvA lvB))
+        val th_ySV_card_lt = def_to_elim (Weak c_ySV th_sl_y) th_ySV_in_V
+        val th_ySV_lt_V = def_to_elim (Weak c_ySV th_co_yV) th_ySV_card_lt
+        val th_ySV_not_V_le_y = def_to_elim (Weak c_ySV th_cl_yV) th_ySV_lt_V
+        val th_ySV_bot =
+          MP th_ySV_V_le_y
+             (MP th_ySV_not_V_le_y (A9 c_ySV (EInject (HP (TpLessEq (eSets, cty))))))
+        val th_fa_y_not_SV = close_forall vy (MP th_ySV_bot (A11 c_ySV (In ctx cty)))
+
+        (* Unfold Inter(SV) = { x | forall y, (y in SV) -> (x in y) } *)
+        val fm_uinter_body =
+          Fora (TyVariable_id (vy, TClass)) (Impl (In cty eSV) (In ctx cty))
+        val b_uinter_SV = LBound_id (lvx, fm_uinter_body)
+        val eK_uinter_SV = CKappa (Fm_LBound_id b_uinter_SV)
+        val th_uinter_SV_def = inst (lo_class eSV) (Thm.UnaryInterDef lvK lvx lvy)
+        val th_lis_uinter_SV =
+          inst (lo_class eK_uinter_SV) (inst (lo_class eInterSV) (LeftInSoundAx lvX lvY lvz))
+        val th_x_in_interSV_iff_k =
+          inst (lo_class ctx) (MP th_uinter_SV_def th_lis_uinter_SV)
+        val th_x_in_k_uinter_iff = ComprAx b_uinter_SV
+
+        val fm_x_in_On_c = In ctx eOn
+        val c_xOn = ctx1 fm_x_in_On_c
+        val th_xOn_id = Ident Fau fm_x_in_On_c
+        val th_xOn_set = in_to_set ctx eOn th_xOn_id
+        val th_xOn_in_k =
+          def_to_intro
+            (Weak c_xOn th_x_in_k_uinter_iff)
+            (AndR th_xOn_set (Weak c_xOn th_fa_y_not_SV))
+        val th_xOn_in_interSV =
+          def_to_intro (Weak c_xOn th_x_in_interSV_iff_k) th_xOn_in_k
+        val th_xOn_in_rhsV =
+          def_to_intro
+            (Weak c_xOn (bininter_iff_at eOn eInterSV ctx))
+            (AndR th_xOn_id th_xOn_in_interSV)
+        val th_On_sub_rhsV =
+          def_to_intro
+            (inst (lo_class eCardRhsV) (inst (lo_class eOn) (Thm.SubDef lvP lvQ lvx)))
+            (close_forall vx th_xOn_in_rhsV)
+
+        val th_rhsV_eq_On =
+          def_to_intro
+            (inst (lo_class eOn) (inst (lo_class eCardRhsV) (Thm.EqDef lvP lvQ)))
+            (AndR th_rhsV_sub_On th_On_sub_rhsV)
+        val th_cardV_eq_On =
+          MP (AndR th_card_def_V th_rhsV_eq_On)
+             (inst (lo_class eOn) (inst (lo_class eCardRhsV) (inst (lo_class eCardV) thm_eq_trans)))
+        val fm_cardK_eq_On = Eq (EInject (HC (CpCard ctK))) eOn
+        val th_ex_K_card_On =
+          ExisR (Fm_EQuote fm_cardK_eq_On) (lo_class eSets) vK th_cardV_eq_On
+        val th_on_card_exact =
+          def_to_intro (inst (lo_class eOn) (Thm.IsCardinalDef lvC lvK)) th_ex_K_card_On
+        val _ =
+          if Thm.Stmt_Expression th_on_card_exact =
+             EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (on_card_thm_entry_fm ())))) then ()
+          else raise Fail "Statement-exactness check failed for 3.66 ThmOrdinalsCardinal"
+      in
+        th_on_card_exact
+      end
 
     (* ---------------------------------------------------------------------- *)
     (* 11. 3.77 ThmDunaevFirstProjection, 3.78 ThmDunaevSecondProjection,     *)
