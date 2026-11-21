@@ -7763,7 +7763,6 @@ val (
     val th_uh1_or =
       and_elim2_I (def_to_elim (Weak c_u_sv_hit th_u_in_k_iff) th_uh1_in_k)
 
-    val c_br1_hit = Ctx_EQuote (XCtx [fm_sv_br1, fm_u_in_sv, fm_v_eq_x])
     val th_br1_hit_u_t = and_elim2_I (InCtx c_u_sv_hit (Ident Fau fm_sv_br1))
 
     val c_br2_hit = Ctx_EQuote (XCtx [fm_sv_br2, fm_u_in_sv, fm_v_eq_x])
@@ -8038,6 +8037,7 @@ val (
   thm_3_71_transitive_class_induction,
   thm_3_77_dunaev_pr1_sub,
   thm_3_78_dunaev_pr2_sub,
+  thm_dunaev_opair_injective,
   thm_not_in_self,
   thm_burali_forti_on_proper,
   thm_v_is_proper_class
@@ -8047,7 +8047,6 @@ val (
     open ThmWithPrf
     val lva = LVariable_id va
     val lvb = LVariable_id vb
-    val lvn = LVariable_id vn
     val lvs = LVariable_id vs
     val lvu = LVariable_id vu
     val lvx = LVariable_id vx
@@ -8581,7 +8580,6 @@ val (
     val th_tci_step = and_elim2_I th_tci_id
 
     val fm_x_in_K = In ctx ctK
-    val fm_x_in_A = In ctx ctA
     val fm_u_K_imp_A = Impl (In ctu ctK) (In ctu ctA)
     val b_W = LBound_id (lvu, fm_u_K_imp_A)
     val eW = CKappa (Fm_LBound_id b_W)
@@ -8837,37 +8835,961 @@ val (
                  (AndR (v_universe_lemma_5_tight ())
                        (AndR (inst (lo_class eOn) (cardinality_def_thm ())) th_3_64_iscard)))
 
-    (* 11. 3.77 ThmDunaevFirstProjection, 3.78 ThmDunaevSecondProjection, and 3.38 DefSigmaModel *)
-    val th_mark_def = Thm.KernelDef def_class_lists_cert [lvA, lvn, lvx, lva]
-    val th_dopair_def = dunaev_opair_def_thm ()
-    val b_pr1_body =
-      LBound_id (lva, In (EInject (HC (CpUPair (
-        EInject (HC (CpSingleton (EInject (HC (CpSingleton (EInject (HC (CpSingleton cta)))))))),
-        EInject (HC (CpSingleton eEmptySet))
-      )))) (EInject (HC (CpOPair (ctA, ctB)))))
-    val b_pr2_body =
-      LBound_id (lvb, In (EInject (HC (CpUPair (
-        EInject (HC (CpSingleton (EInject (HC (CpSingleton (EInject (HC (CpSingleton ctb)))))))),
-        EInject (HC (CpUPair (eEmptySet, EInject (HC (CpSingleton eEmptySet)))))
-      )))) (EInject (HC (CpOPair (ctA, ctB)))))
+    (* ---------------------------------------------------------------------- *)
+    (* 11. 3.77 ThmDunaevFirstProjection, 3.78 ThmDunaevSecondProjection,     *)
+    (*     Dunaev Ordered Pair Injectivity, and 3.38 DefSigmaModel            *)
+    (*     Proved from first principles via 3-fold singleton tag separation   *)
+    (*     (0 != 1, 0 != 2, 1 != 2, {{{a}}} != 0, 1, 2, and singleton/pair    *)
+    (*     injectivity, matching Theorem thm:dunaev_kleene_star_disjointness) *)
+    (* ---------------------------------------------------------------------- *)
+    val th_sng_elim_PQ =
+      close_forall_direct vP
+        (close_forall_direct vQ
+          (inst (lo_class ctQ) (inst (lo_class ctP) th_sng_elim_ax)))
+
+    val th_sng_self_P =
+      let
+        val c_P = ctx1 (Set ctP)
+        val th_id = Ident Fau (Set ctP)
+        val th_refl = Weak c_P (inst (lo_class ctP) thm_eq_refl)
+        val th_in =
+          MP (AndR th_id th_refl)
+             (Weak c_P (inst (lo_class ctP) (inst (lo_class ctP) th_sng_intro_ax)))
+      in
+        close_forall vP th_in
+      end
+
+    val th_sng_set_P =
+      let
+        val c_P = ctx1 (Set ctP)
+        val th_in_V =
+          MP (Ident Fau (Set ctP))
+             (Weak c_P (inst (lo_class ctP) (v_universe_lemma_set_to_in_v ())))
+        val th_sng_in_V =
+          and_elim1_I
+            (MP (AndR (Weak c_P (v_universe_lemma_6_pairful ())) th_in_V)
+                (Weak c_P (inst (lo_class ctP) (inst (lo_class eSets) thm_step1b_singleton_and_step_pair_in_u))))
+      in
+        close_forall vP (in_to_set (EInject (HC (CpSingleton ctP))) eSets th_sng_in_V)
+      end
+
+    val th_sng_neq_emp_P =
+      let
+        val e_sng_P = EInject (HC (CpSingleton ctP))
+        val fm_eq0 = Eq e_sng_P eEmptySet
+        val c_s0 = Ctx_EQuote (XCtx [fm_eq0, Set ctP])
+        val th_P_in_sng =
+          MP (Weak (ctx1 fm_eq0) (Ident Fau (Set ctP)))
+             (Weak c_s0 (inst (lo_class ctP) th_sng_self_P))
+        val th_lis =
+          MP (InCtx (ctx1 (Set ctP)) (Ident Fau fm_eq0))
+             (Weak c_s0 (inst (lo_class eEmptySet) (inst (lo_class e_sng_P) (LeftInSoundAx lvX lvY lvz))))
+        val th_P_in_0 = def_to_elim (inst (lo_class ctP) th_lis) th_P_in_sng
+        val th_not_in_0 = Weak c_s0 (inst (lo_class ctP) thm_not_in_emptyset)
+        val th_bot = MP th_P_in_0 (MP th_not_in_0 (A9 c_s0 (In ctP eEmptySet)))
+      in
+        close_forall vP (ImplR th_bot)
+      end
+
+    val th_sng_inj_PQ =
+      let
+        val e_sng_P = EInject (HC (CpSingleton ctP))
+        val e_sng_Q = EInject (HC (CpSingleton ctQ))
+        val fm_eq = Eq e_sng_P e_sng_Q
+        val c_sq = Ctx_EQuote (XCtx [fm_eq, Set ctP])
+        val th_P_in_sngP =
+          MP (Weak (ctx1 fm_eq) (Ident Fau (Set ctP)))
+             (Weak c_sq (inst (lo_class ctP) th_sng_self_P))
+        val th_lis =
+          MP (InCtx (ctx1 (Set ctP)) (Ident Fau fm_eq))
+             (Weak c_sq (inst (lo_class e_sng_Q) (inst (lo_class e_sng_P) (LeftInSoundAx lvX lvY lvz))))
+        val th_P_in_sngQ = def_to_elim (inst (lo_class ctP) th_lis) th_P_in_sngP
+        val th_P_eq_Q =
+          MP th_P_in_sngQ
+             (Weak c_sq (inst (lo_class ctP) (inst (lo_class ctQ) th_sng_elim_ax)))
+      in
+        close_forall_direct vP (close_forall_direct vQ (ImplR (ImplR th_P_eq_Q)))
+      end
+
+    val (th_upair_elim_PQz, th_upair_self_left_PQ, th_upair_self_right_PQ) =
+      let
+        val e_up_PQ = EInject (HC (CpUPair (ctP, ctQ)))
+        val fm_z_or = Or (Eq ctz ctP) (Eq ctz ctQ)
+        val b_up = LBound_id (lvz, fm_z_or)
+        val eK_up = CKappa (Fm_LBound_id b_up)
+        val th_def = inst (lo_class ctQ) (inst (lo_class ctP) (Thm.UPairDef lva lvb lvz))
+        val th_lis =
+          inst (lo_class eK_up) (inst (lo_class e_up_PQ) (LeftInSoundAx lvX lvY lvu))
+        val th_in_iff_k = inst (lo_class ctz) (MP th_def th_lis)
+        val th_in_k_iff = ComprAx b_up
+
+        val fm_z_in = In ctz e_up_PQ
+        val c_zin = ctx1 fm_z_in
+        val th_elim =
+          and_elim2_I
+            (def_to_elim (Weak c_zin th_in_k_iff)
+              (def_to_elim (Weak c_zin th_in_iff_k) (Ident Fau fm_z_in)))
+        val th_fa_elim =
+          close_forall_direct vP (close_forall_direct vQ (close_forall vz th_elim))
+
+        val fm_set_or = And (Set ctz) fm_z_or
+        val c_so = ctx1 fm_set_or
+        val th_intro =
+          def_to_intro (Weak c_so th_in_iff_k)
+            (def_to_intro (Weak c_so th_in_k_iff) (Ident Fau fm_set_or))
+        val th_fa_intro = close_forall vz th_intro
+
+        val c_P = ctx1 (Set ctP)
+        val th_P_or = Or1R (Fm_EQuote (Eq ctP ctQ)) (Weak c_P (inst (lo_class ctP) thm_eq_refl))
+        val th_P_in =
+          MP (AndR (Ident Fau (Set ctP)) th_P_or)
+             (Weak c_P (inst (lo_class ctP) th_fa_intro))
+        val th_fa_left = close_forall_direct vP (close_forall_direct vQ (ImplR th_P_in))
+
+        val c_Q = ctx1 (Set ctQ)
+        val th_Q_or = Or2R (Fm_EQuote (Eq ctQ ctP)) (Weak c_Q (inst (lo_class ctQ) thm_eq_refl))
+        val th_Q_in =
+          MP (AndR (Ident Fau (Set ctQ)) th_Q_or)
+             (Weak c_Q (inst (lo_class ctQ) th_fa_intro))
+        val th_fa_right = close_forall_direct vP (close_forall_direct vQ (ImplR th_Q_in))
+      in
+        (th_fa_elim, th_fa_left, th_fa_right)
+      end
+
+    val (th_bunion_intro1_PQz, th_bunion_intro2_PQz, th_bunion_elim_PQz) =
+      let
+        val e_bu_PQ = EInject (HC (CpBinUnion (ctP, ctQ)))
+        val fm_z_or = Or (In ctz ctP) (In ctz ctQ)
+        val b_bu = LBound_id (lvz, fm_z_or)
+        val eK_bu = CKappa (Fm_LBound_id b_bu)
+        val th_def = inst (lo_class ctQ) (inst (lo_class ctP) (Thm.BinUnionDef lvA lvB lvz))
+        val th_lis =
+          inst (lo_class eK_bu) (inst (lo_class e_bu_PQ) (LeftInSoundAx lvX lvY lvu))
+        val th_in_iff_k = inst (lo_class ctz) (MP th_def th_lis)
+        val th_in_k_iff = ComprAx b_bu
+
+        val fm_z_in_bu = In ctz e_bu_PQ
+        val c_zbu = ctx1 fm_z_in_bu
+        val th_elim =
+          and_elim2_I
+            (def_to_elim (Weak c_zbu th_in_k_iff)
+              (def_to_elim (Weak c_zbu th_in_iff_k) (Ident Fau fm_z_in_bu)))
+        val th_fa_elim =
+          close_forall_direct vP (close_forall_direct vQ (close_forall vz th_elim))
+
+        val fm_set_or = And (Set ctz) fm_z_or
+        val c_so = ctx1 fm_set_or
+        val th_intro =
+          def_to_intro (Weak c_so th_in_iff_k)
+            (def_to_intro (Weak c_so th_in_k_iff) (Ident Fau fm_set_or))
+        val th_fa_intro = close_forall vz th_intro
+
+        val c_zP = ctx1 (In ctz ctP)
+        val th_zP_set = in_to_set ctz ctP (Ident Fau (In ctz ctP))
+        val th_zP_or = Or1R (Fm_EQuote (In ctz ctQ)) (Ident Fau (In ctz ctP))
+        val th_zP_in =
+          MP (AndR th_zP_set th_zP_or) (Weak c_zP (inst (lo_class ctz) th_fa_intro))
+        val th_fa_i1 =
+          close_forall_direct vP (close_forall_direct vQ (close_forall vz th_zP_in))
+
+        val c_zQ = ctx1 (In ctz ctQ)
+        val th_zQ_set = in_to_set ctz ctQ (Ident Fau (In ctz ctQ))
+        val th_zQ_or = Or2R (Fm_EQuote (In ctz ctP)) (Ident Fau (In ctz ctQ))
+        val th_zQ_in =
+          MP (AndR th_zQ_set th_zQ_or) (Weak c_zQ (inst (lo_class ctz) th_fa_intro))
+        val th_fa_i2 =
+          close_forall_direct vP (close_forall_direct vQ (close_forall vz th_zQ_in))
+      in
+        (th_fa_i1, th_fa_i2, th_fa_elim)
+      end
+
+    val e_tag2 = EInject (HC (CpUPair (eEmptySet, e_c1)))
+    fun sng_c t = EInject (HC (CpSingleton t))
+    fun up_c (t1, t2) = EInject (HC (CpUPair (t1, t2)))
+    fun s3_c t = sng_c (sng_c (sng_c t))
+    fun tag1_c t = up_c (s3_c t, e_c1)
+    fun tag2_c t = up_c (s3_c t, e_tag2)
+
+    val th_c0_in_tag2 =
+      MP th_emp_set (inst (lo_class e_c1) (inst (lo_class eEmptySet) th_upair_self_left_PQ))
+    val th_c1_in_tag2 =
+      MP th_c1_set (inst (lo_class e_c1) (inst (lo_class eEmptySet) th_upair_self_right_PQ))
+    val th_tag2_set =
+      MP (AndR th_emp_set th_c1_set)
+         (inst (lo_class e_c1) (inst (lo_class eEmptySet) (PairSetAx lvP lvQ)))
+
+    val th_c1_neq_c0 = MP th_emp_set (inst (lo_class eEmptySet) th_sng_neq_emp_P)
+    val th_c0_neq_c1 =
+      let
+        val fm_01 = Eq eEmptySet e_c1
+        val c_01 = ctx1 fm_01
+        val th_10 =
+          MP (Ident Fau fm_01)
+             (Weak c_01 (inst (lo_class e_c1) (inst (lo_class eEmptySet) thm_eq_sym)))
+      in
+        ImplR (MP th_10 (Weak c_01 th_c1_neq_c0))
+      end
+
+    val th_c0_neq_tag2 =
+      let
+        val fm_02 = Eq eEmptySet e_tag2
+        val c_02 = ctx1 fm_02
+        val th_20 =
+          MP (Ident Fau fm_02)
+             (Weak c_02 (inst (lo_class e_tag2) (inst (lo_class eEmptySet) thm_eq_sym)))
+        val th_lis =
+          MP th_20
+             (Weak c_02 (inst (lo_class eEmptySet) (inst (lo_class e_tag2) (LeftInSoundAx lvX lvY lvz))))
+        val th_0_in_0 = def_to_elim (inst (lo_class eEmptySet) th_lis) (Weak c_02 th_c0_in_tag2)
+        val th_not = Weak c_02 (inst (lo_class eEmptySet) thm_not_in_emptyset)
+      in
+        ImplR (MP th_0_in_0 (MP th_not (A9 c_02 (In eEmptySet eEmptySet))))
+      end
+
+    val th_c1_neq_tag2 =
+      let
+        val fm_12 = Eq e_c1 e_tag2
+        val c_12 = ctx1 fm_12
+        val th_21 =
+          MP (Ident Fau fm_12)
+             (Weak c_12 (inst (lo_class e_tag2) (inst (lo_class e_c1) thm_eq_sym)))
+        val th_lis =
+          MP th_21
+             (Weak c_12 (inst (lo_class e_c1) (inst (lo_class e_tag2) (LeftInSoundAx lvX lvY lvz))))
+        val th_1_in_1 = def_to_elim (inst (lo_class e_c1) th_lis) (Weak c_12 th_c1_in_tag2)
+        val th_not = Weak c_12 (inst (lo_class e_c1) th_not_in_self)
+      in
+        ImplR (MP th_1_in_1 (MP th_not (A9 c_12 (In e_c1 e_c1))))
+      end
+
+    val (th_s3_set_u, th_tag1_set_u, th_tag2_set_u,
+         th_c0_neq_s3_u, th_s3_neq_c1_u, th_c1_neq_s3_u, th_s3_neq_tag2_u,
+         th_s3_inj_uy) =
+      let
+        val c_u = ctx1 (Set ctu)
+        val th_s1_set = MP (Ident Fau (Set ctu)) (Weak c_u (inst (lo_class ctu) th_sng_set_P))
+        val th_s2_set = MP th_s1_set (Weak c_u (inst (lo_class (sng_c ctu)) th_sng_set_P))
+        val th_s3_set = MP th_s2_set (Weak c_u (inst (lo_class (sng_c (sng_c ctu))) th_sng_set_P))
+        val th_t1_set =
+          MP (AndR th_s3_set (Weak c_u th_c1_set))
+             (Weak c_u (inst (lo_class e_c1) (inst (lo_class (s3_c ctu)) (PairSetAx lvP lvQ))))
+        val th_t2_set =
+          MP (AndR th_s3_set (Weak c_u th_tag2_set))
+             (Weak c_u (inst (lo_class e_tag2) (inst (lo_class (s3_c ctu)) (PairSetAx lvP lvQ))))
+
+        val th_s2_neq_0 =
+          MP th_s1_set (Weak c_u (inst (lo_class (sng_c ctu)) th_sng_neq_emp_P))
+        val th_s3_neq_0 =
+          MP th_s2_set (Weak c_u (inst (lo_class (sng_c (sng_c ctu))) th_sng_neq_emp_P))
+
+        val fm_0_eq_s3 = Eq eEmptySet (s3_c ctu)
+        val c_0s3 = Ctx_EQuote (XCtx [fm_0_eq_s3, Set ctu])
+        val th_s3_eq_0 =
+          MP (InCtx c_u (Ident Fau fm_0_eq_s3))
+             (Weak c_0s3 (inst (lo_class (s3_c ctu)) (inst (lo_class eEmptySet) thm_eq_sym)))
+        val th_0s3_bot = MP th_s3_eq_0 (Weak (ctx1 fm_0_eq_s3) th_s3_neq_0)
+
+        val fm_s3_eq_c1 = Eq (s3_c ctu) e_c1
+        val c_s3c1 = Ctx_EQuote (XCtx [fm_s3_eq_c1, Set ctu])
+        val th_s2_eq_0 =
+          MP (InCtx c_u (Ident Fau fm_s3_eq_c1))
+             (MP (Weak (ctx1 fm_s3_eq_c1) th_s2_set)
+                 (Weak c_s3c1 (inst (lo_class eEmptySet) (inst (lo_class (sng_c (sng_c ctu))) th_sng_inj_PQ))))
+        val th_s3c1_bot = MP th_s2_eq_0 (Weak (ctx1 fm_s3_eq_c1) th_s2_neq_0)
+
+        val fm_c1_eq_s3 = Eq e_c1 (s3_c ctu)
+        val c_c1s3 = Ctx_EQuote (XCtx [fm_c1_eq_s3, Set ctu])
+        val th_s3_eq_c1_from_sym =
+          MP (InCtx c_u (Ident Fau fm_c1_eq_s3))
+             (Weak c_c1s3 (inst (lo_class (s3_c ctu)) (inst (lo_class e_c1) thm_eq_sym)))
+        val th_c1s3_bot = MP th_s3_eq_c1_from_sym (Weak (ctx1 fm_c1_eq_s3) (ImplR th_s3c1_bot))
+
+        val fm_s3_eq_t2 = Eq (s3_c ctu) e_tag2
+        val c_s3t2 = Ctx_EQuote (XCtx [fm_s3_eq_t2, Set ctu])
+        val th_t2_eq_s3 =
+          MP (InCtx c_u (Ident Fau fm_s3_eq_t2))
+             (Weak c_s3t2 (inst (lo_class e_tag2) (inst (lo_class (s3_c ctu)) thm_eq_sym)))
+        val th_lis_t2_s3 =
+          MP th_t2_eq_s3
+             (Weak c_s3t2 (inst (lo_class (s3_c ctu)) (inst (lo_class e_tag2) (LeftInSoundAx lvX lvY lvz))))
+        val th_0_in_s3 =
+          def_to_elim (inst (lo_class eEmptySet) th_lis_t2_s3) (Weak c_s3t2 th_c0_in_tag2)
+        val th_0_eq_s2 =
+          MP th_0_in_s3
+             (Weak c_s3t2 (inst (lo_class eEmptySet) (inst (lo_class (sng_c (sng_c ctu))) th_sng_elim_PQ)))
+        val th_s2_eq_0_from_t2 =
+          MP th_0_eq_s2
+             (Weak c_s3t2 (inst (lo_class (sng_c (sng_c ctu))) (inst (lo_class eEmptySet) thm_eq_sym)))
+        val th_s3t2_bot = MP th_s2_eq_0_from_t2 (Weak (ctx1 fm_s3_eq_t2) th_s2_neq_0)
+
+        val fm_s3_eq_s3 = Eq (s3_c ctu) (s3_c cty)
+        val c_s3s3 = Ctx_EQuote (XCtx [fm_s3_eq_s3, Set ctu])
+        val th_s2_eq_s2 =
+          MP (InCtx c_u (Ident Fau fm_s3_eq_s3))
+             (MP (Weak (ctx1 fm_s3_eq_s3) th_s2_set)
+                 (Weak c_s3s3 (inst (lo_class (sng_c (sng_c cty))) (inst (lo_class (sng_c (sng_c ctu))) th_sng_inj_PQ))))
+        val th_s1_eq_s1 =
+          MP th_s2_eq_s2
+             (MP (Weak (ctx1 fm_s3_eq_s3) th_s1_set)
+                 (Weak c_s3s3 (inst (lo_class (sng_c cty)) (inst (lo_class (sng_c ctu)) th_sng_inj_PQ))))
+        val th_u_eq_y =
+          MP th_s1_eq_s1
+             (MP (Weak (ctx1 fm_s3_eq_s3) (Ident Fau (Set ctu)))
+                 (Weak c_s3s3 (inst (lo_class cty) (inst (lo_class ctu) th_sng_inj_PQ))))
+      in
+        (close_forall vu th_s3_set,
+         close_forall vu th_t1_set,
+         close_forall vu th_t2_set,
+         close_forall vu (ImplR th_0s3_bot),
+         close_forall vu (ImplR th_s3c1_bot),
+         close_forall vu (ImplR th_c1s3_bot),
+         close_forall vu (ImplR th_s3t2_bot),
+         close_forall_direct vu (close_forall_direct vy (ImplR (ImplR th_u_eq_y))))
+      end
+
+    val th_tag1_not_hdr_un =
+      let
+        val e_hdr_n = sng_c (up_c (eEmptySet, ctn))
+        val fm_in_hdr = In (tag1_c ctu) e_hdr_n
+        val c_h = Ctx_EQuote (XCtx [fm_in_hdr, Set ctu])
+        val th_eq_hdr =
+          MP (InCtx (ctx1 (Set ctu)) (Ident Fau fm_in_hdr))
+             (Weak c_h (inst (lo_class (tag1_c ctu)) (inst (lo_class (up_c (eEmptySet, ctn))) th_sng_elim_PQ)))
+        val th_hdr_eq =
+          MP th_eq_hdr
+             (Weak c_h (inst (lo_class (up_c (eEmptySet, ctn))) (inst (lo_class (tag1_c ctu)) thm_eq_sym)))
+        val th_0_in_upn =
+          Weak c_h (MP th_emp_set (inst (lo_class ctn) (inst (lo_class eEmptySet) th_upair_self_left_PQ)))
+        val th_lis =
+          MP th_hdr_eq
+             (Weak c_h (inst (lo_class (tag1_c ctu)) (inst (lo_class (up_c (eEmptySet, ctn))) (LeftInSoundAx lvX lvY lvz))))
+        val th_0_in_t1 = def_to_elim (inst (lo_class eEmptySet) th_lis) th_0_in_upn
+        val th_or =
+          MP th_0_in_t1
+             (Weak c_h (inst (lo_class eEmptySet) (inst (lo_class e_c1) (inst (lo_class (s3_c ctu)) th_upair_elim_PQz))))
+        val c_b1 = Ctx_EQuote (XCtx [Eq eEmptySet (s3_c ctu), fm_in_hdr, Set ctu])
+        val th_b1_bot =
+          MP (InCtx c_h (Ident Fau (Eq eEmptySet (s3_c ctu))))
+             (MP (Weak (Ctx_EQuote (XCtx [Eq eEmptySet (s3_c ctu), fm_in_hdr])) (Ident Fau (Set ctu)))
+                 (Weak c_b1 (inst (lo_class ctu) th_c0_neq_s3_u)))
+        val c_b2 = Ctx_EQuote (XCtx [Eq eEmptySet e_c1, fm_in_hdr, Set ctu])
+        val th_b2_bot =
+          MP (InCtx c_h (Ident Fau (Eq eEmptySet e_c1))) (Weak c_b2 th_c0_neq_c1)
+        val th_bot = MP th_or (ImplR (OrL th_b1_bot th_b2_bot))
+      in
+        close_forall_direct vu (close_forall_direct vn (ImplR (ImplR th_bot)))
+      end
+
+    val th_tag2_not_hdr_un =
+      let
+        val e_hdr_n = sng_c (up_c (eEmptySet, ctn))
+        val fm_in_hdr = In (tag2_c ctu) e_hdr_n
+        val c_h = Ctx_EQuote (XCtx [fm_in_hdr, Set ctu])
+        val th_eq_hdr =
+          MP (InCtx (ctx1 (Set ctu)) (Ident Fau fm_in_hdr))
+             (Weak c_h (inst (lo_class (tag2_c ctu)) (inst (lo_class (up_c (eEmptySet, ctn))) th_sng_elim_PQ)))
+        val th_hdr_eq =
+          MP th_eq_hdr
+             (Weak c_h (inst (lo_class (up_c (eEmptySet, ctn))) (inst (lo_class (tag2_c ctu)) thm_eq_sym)))
+        val th_0_in_upn =
+          Weak c_h (MP th_emp_set (inst (lo_class ctn) (inst (lo_class eEmptySet) th_upair_self_left_PQ)))
+        val th_lis =
+          MP th_hdr_eq
+             (Weak c_h (inst (lo_class (tag2_c ctu)) (inst (lo_class (up_c (eEmptySet, ctn))) (LeftInSoundAx lvX lvY lvz))))
+        val th_0_in_t2 = def_to_elim (inst (lo_class eEmptySet) th_lis) th_0_in_upn
+        val th_or =
+          MP th_0_in_t2
+             (Weak c_h (inst (lo_class eEmptySet) (inst (lo_class e_tag2) (inst (lo_class (s3_c ctu)) th_upair_elim_PQz))))
+        val c_b1 = Ctx_EQuote (XCtx [Eq eEmptySet (s3_c ctu), fm_in_hdr, Set ctu])
+        val th_b1_bot =
+          MP (InCtx c_h (Ident Fau (Eq eEmptySet (s3_c ctu))))
+             (MP (Weak (Ctx_EQuote (XCtx [Eq eEmptySet (s3_c ctu), fm_in_hdr])) (Ident Fau (Set ctu)))
+                 (Weak c_b1 (inst (lo_class ctu) th_c0_neq_s3_u)))
+        val c_b2 = Ctx_EQuote (XCtx [Eq eEmptySet e_tag2, fm_in_hdr, Set ctu])
+        val th_b2_bot =
+          MP (InCtx c_h (Ident Fau (Eq eEmptySet e_tag2))) (Weak c_b2 th_c0_neq_tag2)
+        val th_bot = MP th_or (ImplR (OrL th_b1_bot th_b2_bot))
+      in
+        close_forall_direct vu (close_forall_direct vn (ImplR (ImplR th_bot)))
+      end
+
+    val th_tag1_inj_uy =
+      let
+        val fm_eq = Eq (tag1_c ctu) (tag1_c cty)
+        val c_eq = Ctx_EQuote (XCtx [fm_eq, Set ctu])
+        val th_u_set = Weak (ctx1 fm_eq) (Ident Fau (Set ctu))
+        val th_s3u_set = MP th_u_set (Weak c_eq (inst (lo_class ctu) th_s3_set_u))
+        val th_s3u_in_t1u =
+          MP th_s3u_set (Weak c_eq (inst (lo_class e_c1) (inst (lo_class (s3_c ctu)) th_upair_self_left_PQ)))
+        val th_lis =
+          MP (InCtx (ctx1 (Set ctu)) (Ident Fau fm_eq))
+             (Weak c_eq (inst (lo_class (tag1_c cty)) (inst (lo_class (tag1_c ctu)) (LeftInSoundAx lvX lvY lvz))))
+        val th_s3u_in_t1y = def_to_elim (inst (lo_class (s3_c ctu)) th_lis) th_s3u_in_t1u
+        val th_or =
+          MP th_s3u_in_t1y
+             (Weak c_eq (inst (lo_class (s3_c ctu)) (inst (lo_class e_c1) (inst (lo_class (s3_c cty)) th_upair_elim_PQz))))
+        val c_b1 = Ctx_EQuote (XCtx [Eq (s3_c ctu) (s3_c cty), fm_eq, Set ctu])
+        val th_b1_uy =
+          MP (InCtx c_eq (Ident Fau (Eq (s3_c ctu) (s3_c cty))))
+             (MP (Weak (Ctx_EQuote (XCtx [Eq (s3_c ctu) (s3_c cty), fm_eq])) (Ident Fau (Set ctu)))
+                 (Weak c_b1 (inst (lo_class cty) (inst (lo_class ctu) th_s3_inj_uy))))
+        val c_b2 = Ctx_EQuote (XCtx [Eq (s3_c ctu) e_c1, fm_eq, Set ctu])
+        val th_b2_bot =
+          MP (InCtx c_eq (Ident Fau (Eq (s3_c ctu) e_c1)))
+             (MP (Weak (Ctx_EQuote (XCtx [Eq (s3_c ctu) e_c1, fm_eq])) (Ident Fau (Set ctu)))
+                 (Weak c_b2 (inst (lo_class ctu) th_s3_neq_c1_u)))
+        val th_b2_uy = MP th_b2_bot (A11 c_b2 (Eq ctu cty))
+        val th_uy = MP th_or (ImplR (OrL th_b1_uy th_b2_uy))
+      in
+        close_forall_direct vu (close_forall_direct vy (ImplR (ImplR th_uy)))
+      end
+
+    val th_tag2_inj_uy =
+      let
+        val fm_eq = Eq (tag2_c ctu) (tag2_c cty)
+        val c_eq = Ctx_EQuote (XCtx [fm_eq, Set ctu])
+        val th_u_set = Weak (ctx1 fm_eq) (Ident Fau (Set ctu))
+        val th_s3u_set = MP th_u_set (Weak c_eq (inst (lo_class ctu) th_s3_set_u))
+        val th_s3u_in_t2u =
+          MP th_s3u_set (Weak c_eq (inst (lo_class e_tag2) (inst (lo_class (s3_c ctu)) th_upair_self_left_PQ)))
+        val th_lis =
+          MP (InCtx (ctx1 (Set ctu)) (Ident Fau fm_eq))
+             (Weak c_eq (inst (lo_class (tag2_c cty)) (inst (lo_class (tag2_c ctu)) (LeftInSoundAx lvX lvY lvz))))
+        val th_s3u_in_t2y = def_to_elim (inst (lo_class (s3_c ctu)) th_lis) th_s3u_in_t2u
+        val th_or =
+          MP th_s3u_in_t2y
+             (Weak c_eq (inst (lo_class (s3_c ctu)) (inst (lo_class e_tag2) (inst (lo_class (s3_c cty)) th_upair_elim_PQz))))
+        val c_b1 = Ctx_EQuote (XCtx [Eq (s3_c ctu) (s3_c cty), fm_eq, Set ctu])
+        val th_b1_uy =
+          MP (InCtx c_eq (Ident Fau (Eq (s3_c ctu) (s3_c cty))))
+             (MP (Weak (Ctx_EQuote (XCtx [Eq (s3_c ctu) (s3_c cty), fm_eq])) (Ident Fau (Set ctu)))
+                 (Weak c_b1 (inst (lo_class cty) (inst (lo_class ctu) th_s3_inj_uy))))
+        val c_b2 = Ctx_EQuote (XCtx [Eq (s3_c ctu) e_tag2, fm_eq, Set ctu])
+        val th_b2_bot =
+          MP (InCtx c_eq (Ident Fau (Eq (s3_c ctu) e_tag2)))
+             (MP (Weak (Ctx_EQuote (XCtx [Eq (s3_c ctu) e_tag2, fm_eq])) (Ident Fau (Set ctu)))
+                 (Weak c_b2 (inst (lo_class ctu) th_s3_neq_tag2_u)))
+        val th_b2_uy = MP th_b2_bot (A11 c_b2 (Eq ctu cty))
+        val th_uy = MP th_or (ImplR (OrL th_b1_uy th_b2_uy))
+      in
+        close_forall_direct vu (close_forall_direct vy (ImplR (ImplR th_uy)))
+      end
+
+    val th_tag1_neq_tag2_uy =
+      let
+        val fm_eq = Eq (tag1_c ctu) (tag2_c cty)
+        val c_eq = Ctx_EQuote (XCtx [fm_eq, Set cty])
+        val th_c1_in_t1u =
+          Weak c_eq (MP th_c1_set (inst (lo_class e_c1) (inst (lo_class (s3_c ctu)) th_upair_self_right_PQ)))
+        val th_lis =
+          MP (InCtx (ctx1 (Set cty)) (Ident Fau fm_eq))
+             (Weak c_eq (inst (lo_class (tag2_c cty)) (inst (lo_class (tag1_c ctu)) (LeftInSoundAx lvX lvY lvz))))
+        val th_c1_in_t2y = def_to_elim (inst (lo_class e_c1) th_lis) th_c1_in_t1u
+        val th_or =
+          MP th_c1_in_t2y
+             (Weak c_eq (inst (lo_class e_c1) (inst (lo_class e_tag2) (inst (lo_class (s3_c cty)) th_upair_elim_PQz))))
+        val c_b1 = Ctx_EQuote (XCtx [Eq e_c1 (s3_c cty), fm_eq, Set cty])
+        val th_b1_bot =
+          MP (InCtx c_eq (Ident Fau (Eq e_c1 (s3_c cty))))
+             (MP (Weak (Ctx_EQuote (XCtx [Eq e_c1 (s3_c cty), fm_eq])) (Ident Fau (Set cty)))
+                 (Weak c_b1 (inst (lo_class cty) th_c1_neq_s3_u)))
+        val c_b2 = Ctx_EQuote (XCtx [Eq e_c1 e_tag2, fm_eq, Set cty])
+        val th_b2_bot =
+          MP (InCtx c_eq (Ident Fau (Eq e_c1 e_tag2))) (Weak c_b2 th_c1_neq_tag2)
+        val th_bot = MP th_or (ImplR (OrL th_b1_bot th_b2_bot))
+      in
+        close_forall_direct vu (close_forall_direct vy (ImplR (ImplR th_bot)))
+      end
+
+    val th_tag2_neq_tag1_uy =
+      let
+        val fm_eq = Eq (tag2_c ctu) (tag1_c cty)
+        val c_eq = Ctx_EQuote (XCtx [fm_eq, Set ctu])
+        val th_sym =
+          MP (InCtx (ctx1 (Set ctu)) (Ident Fau fm_eq))
+             (Weak c_eq (inst (lo_class (tag1_c cty)) (inst (lo_class (tag2_c ctu)) thm_eq_sym)))
+        val th_c1_in_t1y =
+          Weak c_eq (MP th_c1_set (inst (lo_class e_c1) (inst (lo_class (s3_c cty)) th_upair_self_right_PQ)))
+        val th_lis =
+          MP th_sym
+             (Weak c_eq (inst (lo_class (tag2_c ctu)) (inst (lo_class (tag1_c cty)) (LeftInSoundAx lvX lvY lvz))))
+        val th_c1_in_t2u = def_to_elim (inst (lo_class e_c1) th_lis) th_c1_in_t1y
+        val th_or =
+          MP th_c1_in_t2u
+             (Weak c_eq (inst (lo_class e_c1) (inst (lo_class e_tag2) (inst (lo_class (s3_c ctu)) th_upair_elim_PQz))))
+        val c_b1 = Ctx_EQuote (XCtx [Eq e_c1 (s3_c ctu), fm_eq, Set ctu])
+        val th_b1_bot =
+          MP (InCtx c_eq (Ident Fau (Eq e_c1 (s3_c ctu))))
+             (MP (Weak (Ctx_EQuote (XCtx [Eq e_c1 (s3_c ctu), fm_eq])) (Ident Fau (Set ctu)))
+                 (Weak c_b1 (inst (lo_class ctu) th_c1_neq_s3_u)))
+        val c_b2 = Ctx_EQuote (XCtx [Eq e_c1 e_tag2, fm_eq, Set ctu])
+        val th_b2_bot =
+          MP (InCtx c_eq (Ident Fau (Eq e_c1 e_tag2))) (Weak c_b2 th_c1_neq_tag2)
+        val th_bot = MP th_or (ImplR (OrL th_b1_bot th_b2_bot))
+      in
+        close_forall_direct vu (close_forall_direct vy (ImplR (ImplR th_bot)))
+      end
+
+    (* Unfold (A, B) = mark(A, 1) u mark(B, 2) and derive 3.77 and 3.78 *)
+    val e_hdr1 = sng_c (up_c (eEmptySet, e_c1))
+    val e_hdr2 = sng_c (up_c (eEmptySet, e_tag2))
+    val b_body_A1 =
+      LBound_id (lvx,
+        Exis (TyVariable_id (va, TClass))
+          (And (In cta ctA) (Eq ctx (tag1_c cta))))
+    val e_body_A1 = EInject (HC (CpKappa (Fm_LBound_id b_body_A1)))
+    val e_mark_A1 = EInject (HC (CpBinUnion (e_hdr1, e_body_A1)))
+    val b_body_B2 =
+      LBound_id (lvx,
+        Exis (TyVariable_id (va, TClass))
+          (And (In cta ctB) (Eq ctx (tag2_c cta))))
+    val e_body_B2 = EInject (HC (CpKappa (Fm_LBound_id b_body_B2)))
+    val e_mark_B2 = EInject (HC (CpBinUnion (e_hdr2, e_body_B2)))
+    val e_rhs_pairAB = EInject (HC (CpBinUnion (e_mark_A1, e_mark_B2)))
+    val e_pairAB = EInject (HC (CpOPair (ctA, ctB)))
+
+    val th_dopair_AB =
+      inst (lo_class ctB) (inst (lo_class ctA) (dunaev_opair_def_thm ()))
+    val th_z_in_pairAB_iff_rhs =
+      MP th_dopair_AB
+         (inst (lo_class e_rhs_pairAB) (inst (lo_class e_pairAB) (LeftInSoundAx lvX lvY lvz)))
+    val th_x_in_body_A1_iff = close_forall_direct vx (ComprAx b_body_A1)
+    val th_x_in_body_B2_iff = close_forall_direct vx (ComprAx b_body_B2)
+
+    (* Direction 1a: forall u, (u in A) -> (tag1(u) in (A, B)) *)
+    val th_fa_u_in_A_to_tag1 =
+      let
+        val c_uA = ctx1 (In ctu ctA)
+        val th_u_set = in_to_set ctu ctA (Ident Fau (In ctu ctA))
+        val th_t1_set = MP th_u_set (Weak c_uA (inst (lo_class ctu) th_tag1_set_u))
+        val th_refl = Weak c_uA (inst (lo_class (tag1_c ctu)) thm_eq_refl)
+        val th_ex =
+          ExisR (Fm_EQuote (And (In cta ctA) (Eq (tag1_c ctu) (tag1_c cta))))
+            (lo_class ctu) va (AndR (Ident Fau (In ctu ctA)) th_refl)
+        val th_in_body =
+          def_to_intro
+            (Weak c_uA (inst (lo_class (tag1_c ctu)) th_x_in_body_A1_iff))
+            (AndR th_t1_set th_ex)
+        val th_in_m1 =
+          MP th_in_body
+             (Weak c_uA (inst (lo_class (tag1_c ctu)) (inst (lo_class e_body_A1) (inst (lo_class e_hdr1) th_bunion_intro2_PQz))))
+        val th_in_rhs =
+          MP th_in_m1
+             (Weak c_uA (inst (lo_class (tag1_c ctu)) (inst (lo_class e_mark_B2) (inst (lo_class e_mark_A1) th_bunion_intro1_PQz))))
+        val th_in_pair =
+          def_to_intro
+            (Weak c_uA (inst (lo_class (tag1_c ctu)) th_z_in_pairAB_iff_rhs))
+            th_in_rhs
+      in
+        close_forall vu th_in_pair
+      end
+
+    (* Direction 1b: forall u, ((u set /\ tag1(u) in (A, B)) -> (u in A)) *)
+    val th_fa_u_tag1_to_in_A =
+      let
+        val fm_hyp = And (Set ctu) (In (tag1_c ctu) e_pairAB)
+        val c_hyp = ctx1 fm_hyp
+        val th_u_set = and_elim1_I (Ident Fau fm_hyp)
+        val th_in_pair = and_elim2_I (Ident Fau fm_hyp)
+        val th_in_rhs =
+          def_to_elim (Weak c_hyp (inst (lo_class (tag1_c ctu)) th_z_in_pairAB_iff_rhs)) th_in_pair
+        val th_or_m12 =
+          MP th_in_rhs
+             (Weak c_hyp (inst (lo_class (tag1_c ctu)) (inst (lo_class e_mark_B2) (inst (lo_class e_mark_A1) th_bunion_elim_PQz))))
+
+        (* Branch m1: tag1(u) in e_mark_A1 *)
+        val fm_in_m1 = In (tag1_c ctu) e_mark_A1
+        val c_m1 = Ctx_EQuote (XCtx [fm_in_m1, fm_hyp])
+        val th_or_m1 =
+          MP (InCtx c_hyp (Ident Fau fm_in_m1))
+             (Weak c_m1 (inst (lo_class (tag1_c ctu)) (inst (lo_class e_body_A1) (inst (lo_class e_hdr1) th_bunion_elim_PQz))))
+        val fm_in_h1 = In (tag1_c ctu) e_hdr1
+        val c_h1 = Ctx_EQuote (XCtx [fm_in_h1, fm_in_m1, fm_hyp])
+        val th_h1_bot =
+          MP (InCtx c_m1 (Ident Fau fm_in_h1))
+             (MP (Weak (Ctx_EQuote (XCtx [fm_in_h1, fm_in_m1])) th_u_set)
+                 (Weak c_h1 (inst (lo_class e_c1) (inst (lo_class ctu) th_tag1_not_hdr_un))))
+        val th_h1_uA = MP th_h1_bot (A11 c_h1 (In ctu ctA))
+
+        val fm_in_bA1 = In (tag1_c ctu) e_body_A1
+        val c_bA1 = Ctx_EQuote (XCtx [fm_in_bA1, fm_in_m1, fm_hyp])
+        val th_bA1_ex =
+          and_elim2_I
+            (def_to_elim (Weak c_bA1 (inst (lo_class (tag1_c ctu)) th_x_in_body_A1_iff))
+              (InCtx c_m1 (Ident Fau fm_in_bA1)))
+        val fm_wA1 = And (In cta ctA) (Eq (tag1_c ctu) (tag1_c cta))
+        val c_wA1 = Ctx_EQuote (XCtx [fm_wA1, fm_in_bA1, fm_in_m1, fm_hyp])
+        val th_wA1_id = InCtx c_bA1 (Ident Fau fm_wA1)
+        val th_wA1_a_in_A = and_elim1_I th_wA1_id
+        val th_wA1_eq = and_elim2_I th_wA1_id
+        val th_wA1_u_eq_a =
+          MP th_wA1_eq
+             (MP (Weak (Ctx_EQuote (XCtx [fm_wA1, fm_in_bA1, fm_in_m1])) th_u_set)
+                 (Weak c_wA1 (inst (lo_class cta) (inst (lo_class ctu) th_tag1_inj_uy))))
+        val th_wA1_ris =
+          MP th_wA1_u_eq_a
+             (Weak c_wA1 (inst (lo_class cta) (inst (lo_class ctu) (RightInSoundAx lvX lvY lvW))))
+        val th_wA1_u_in_A = def_to_intro (inst (lo_class ctA) th_wA1_ris) th_wA1_a_in_A
+        val th_bA1_uA =
+          MP th_bA1_ex (ImplR (ExisL (Fm_EQuote fm_wA1) va va TClass th_wA1_u_in_A))
+        val th_m1_uA = MP th_or_m1 (ImplR (OrL th_h1_uA th_bA1_uA))
+
+        (* Branch m2: tag1(u) in e_mark_B2 *)
+        val fm_in_m2 = In (tag1_c ctu) e_mark_B2
+        val c_m2 = Ctx_EQuote (XCtx [fm_in_m2, fm_hyp])
+        val th_or_m2 =
+          MP (InCtx c_hyp (Ident Fau fm_in_m2))
+             (Weak c_m2 (inst (lo_class (tag1_c ctu)) (inst (lo_class e_body_B2) (inst (lo_class e_hdr2) th_bunion_elim_PQz))))
+        val fm_in_h2 = In (tag1_c ctu) e_hdr2
+        val c_h2 = Ctx_EQuote (XCtx [fm_in_h2, fm_in_m2, fm_hyp])
+        val th_h2_bot =
+          MP (InCtx c_m2 (Ident Fau fm_in_h2))
+             (MP (Weak (Ctx_EQuote (XCtx [fm_in_h2, fm_in_m2])) th_u_set)
+                 (Weak c_h2 (inst (lo_class e_tag2) (inst (lo_class ctu) th_tag1_not_hdr_un))))
+        val th_h2_uA = MP th_h2_bot (A11 c_h2 (In ctu ctA))
+
+        val fm_in_bB2 = In (tag1_c ctu) e_body_B2
+        val c_bB2 = Ctx_EQuote (XCtx [fm_in_bB2, fm_in_m2, fm_hyp])
+        val th_bB2_ex =
+          and_elim2_I
+            (def_to_elim (Weak c_bB2 (inst (lo_class (tag1_c ctu)) th_x_in_body_B2_iff))
+              (InCtx c_m2 (Ident Fau fm_in_bB2)))
+        val fm_wB2 = And (In cta ctB) (Eq (tag1_c ctu) (tag2_c cta))
+        val c_wB2 = Ctx_EQuote (XCtx [fm_wB2, fm_in_bB2, fm_in_m2, fm_hyp])
+        val th_wB2_id = InCtx c_bB2 (Ident Fau fm_wB2)
+        val th_wB2_a_set = in_to_set cta ctB (and_elim1_I th_wB2_id)
+        val th_wB2_eq = and_elim2_I th_wB2_id
+        val th_wB2_bot =
+          MP th_wB2_eq
+             (MP th_wB2_a_set
+                 (Weak c_wB2 (inst (lo_class cta) (inst (lo_class ctu) th_tag1_neq_tag2_uy))))
+        val th_wB2_u_in_A = MP th_wB2_bot (A11 c_wB2 (In ctu ctA))
+        val th_bB2_uA =
+          MP th_bB2_ex (ImplR (ExisL (Fm_EQuote fm_wB2) va va TClass th_wB2_u_in_A))
+        val th_m2_uA = MP th_or_m2 (ImplR (OrL th_h2_uA th_bB2_uA))
+
+        val th_u_in_A = MP th_or_m12 (ImplR (OrL th_m1_uA th_m2_uA))
+      in
+        close_forall vu th_u_in_A
+      end
+
+    (* Direction 2a: forall u, (u in B) -> (tag2(u) in (A, B)) *)
+    val th_fa_u_in_B_to_tag2 =
+      let
+        val c_uB = ctx1 (In ctu ctB)
+        val th_u_set = in_to_set ctu ctB (Ident Fau (In ctu ctB))
+        val th_t2_set = MP th_u_set (Weak c_uB (inst (lo_class ctu) th_tag2_set_u))
+        val th_refl = Weak c_uB (inst (lo_class (tag2_c ctu)) thm_eq_refl)
+        val th_ex =
+          ExisR (Fm_EQuote (And (In cta ctB) (Eq (tag2_c ctu) (tag2_c cta))))
+            (lo_class ctu) va (AndR (Ident Fau (In ctu ctB)) th_refl)
+        val th_in_body =
+          def_to_intro
+            (Weak c_uB (inst (lo_class (tag2_c ctu)) th_x_in_body_B2_iff))
+            (AndR th_t2_set th_ex)
+        val th_in_m2 =
+          MP th_in_body
+             (Weak c_uB (inst (lo_class (tag2_c ctu)) (inst (lo_class e_body_B2) (inst (lo_class e_hdr2) th_bunion_intro2_PQz))))
+        val th_in_rhs =
+          MP th_in_m2
+             (Weak c_uB (inst (lo_class (tag2_c ctu)) (inst (lo_class e_mark_B2) (inst (lo_class e_mark_A1) th_bunion_intro2_PQz))))
+        val th_in_pair =
+          def_to_intro
+            (Weak c_uB (inst (lo_class (tag2_c ctu)) th_z_in_pairAB_iff_rhs))
+            th_in_rhs
+      in
+        close_forall vu th_in_pair
+      end
+
+    (* Direction 2b: forall u, ((u set /\ tag2(u) in (A, B)) -> (u in B)) *)
+    val th_fa_u_tag2_to_in_B =
+      let
+        val fm_hyp = And (Set ctu) (In (tag2_c ctu) e_pairAB)
+        val c_hyp = ctx1 fm_hyp
+        val th_u_set = and_elim1_I (Ident Fau fm_hyp)
+        val th_in_pair = and_elim2_I (Ident Fau fm_hyp)
+        val th_in_rhs =
+          def_to_elim (Weak c_hyp (inst (lo_class (tag2_c ctu)) th_z_in_pairAB_iff_rhs)) th_in_pair
+        val th_or_m12 =
+          MP th_in_rhs
+             (Weak c_hyp (inst (lo_class (tag2_c ctu)) (inst (lo_class e_mark_B2) (inst (lo_class e_mark_A1) th_bunion_elim_PQz))))
+
+        (* Branch m1: tag2(u) in e_mark_A1 *)
+        val fm_in_m1 = In (tag2_c ctu) e_mark_A1
+        val c_m1 = Ctx_EQuote (XCtx [fm_in_m1, fm_hyp])
+        val th_or_m1 =
+          MP (InCtx c_hyp (Ident Fau fm_in_m1))
+             (Weak c_m1 (inst (lo_class (tag2_c ctu)) (inst (lo_class e_body_A1) (inst (lo_class e_hdr1) th_bunion_elim_PQz))))
+        val fm_in_h1 = In (tag2_c ctu) e_hdr1
+        val c_h1 = Ctx_EQuote (XCtx [fm_in_h1, fm_in_m1, fm_hyp])
+        val th_h1_bot =
+          MP (InCtx c_m1 (Ident Fau fm_in_h1))
+             (MP (Weak (Ctx_EQuote (XCtx [fm_in_h1, fm_in_m1])) th_u_set)
+                 (Weak c_h1 (inst (lo_class e_c1) (inst (lo_class ctu) th_tag2_not_hdr_un))))
+        val th_h1_uB = MP th_h1_bot (A11 c_h1 (In ctu ctB))
+
+        val fm_in_bA1 = In (tag2_c ctu) e_body_A1
+        val c_bA1 = Ctx_EQuote (XCtx [fm_in_bA1, fm_in_m1, fm_hyp])
+        val th_bA1_ex =
+          and_elim2_I
+            (def_to_elim (Weak c_bA1 (inst (lo_class (tag2_c ctu)) th_x_in_body_A1_iff))
+              (InCtx c_m1 (Ident Fau fm_in_bA1)))
+        val fm_wA1 = And (In cta ctA) (Eq (tag2_c ctu) (tag1_c cta))
+        val c_wA1 = Ctx_EQuote (XCtx [fm_wA1, fm_in_bA1, fm_in_m1, fm_hyp])
+        val th_wA1_eq = and_elim2_I (InCtx c_bA1 (Ident Fau fm_wA1))
+        val th_wA1_bot =
+          MP th_wA1_eq
+             (MP (Weak (Ctx_EQuote (XCtx [fm_wA1, fm_in_bA1, fm_in_m1])) th_u_set)
+                 (Weak c_wA1 (inst (lo_class cta) (inst (lo_class ctu) th_tag2_neq_tag1_uy))))
+        val th_wA1_u_in_B = MP th_wA1_bot (A11 c_wA1 (In ctu ctB))
+        val th_bA1_uB =
+          MP th_bA1_ex (ImplR (ExisL (Fm_EQuote fm_wA1) va va TClass th_wA1_u_in_B))
+        val th_m1_uB = MP th_or_m1 (ImplR (OrL th_h1_uB th_bA1_uB))
+
+        (* Branch m2: tag2(u) in e_mark_B2 *)
+        val fm_in_m2 = In (tag2_c ctu) e_mark_B2
+        val c_m2 = Ctx_EQuote (XCtx [fm_in_m2, fm_hyp])
+        val th_or_m2 =
+          MP (InCtx c_hyp (Ident Fau fm_in_m2))
+             (Weak c_m2 (inst (lo_class (tag2_c ctu)) (inst (lo_class e_body_B2) (inst (lo_class e_hdr2) th_bunion_elim_PQz))))
+        val fm_in_h2 = In (tag2_c ctu) e_hdr2
+        val c_h2 = Ctx_EQuote (XCtx [fm_in_h2, fm_in_m2, fm_hyp])
+        val th_h2_bot =
+          MP (InCtx c_m2 (Ident Fau fm_in_h2))
+             (MP (Weak (Ctx_EQuote (XCtx [fm_in_h2, fm_in_m2])) th_u_set)
+                 (Weak c_h2 (inst (lo_class e_tag2) (inst (lo_class ctu) th_tag2_not_hdr_un))))
+        val th_h2_uB = MP th_h2_bot (A11 c_h2 (In ctu ctB))
+
+        val fm_in_bB2 = In (tag2_c ctu) e_body_B2
+        val c_bB2 = Ctx_EQuote (XCtx [fm_in_bB2, fm_in_m2, fm_hyp])
+        val th_bB2_ex =
+          and_elim2_I
+            (def_to_elim (Weak c_bB2 (inst (lo_class (tag2_c ctu)) th_x_in_body_B2_iff))
+              (InCtx c_m2 (Ident Fau fm_in_bB2)))
+        val fm_wB2 = And (In cta ctB) (Eq (tag2_c ctu) (tag2_c cta))
+        val c_wB2 = Ctx_EQuote (XCtx [fm_wB2, fm_in_bB2, fm_in_m2, fm_hyp])
+        val th_wB2_id = InCtx c_bB2 (Ident Fau fm_wB2)
+        val th_wB2_a_in_B = and_elim1_I th_wB2_id
+        val th_wB2_eq = and_elim2_I th_wB2_id
+        val th_wB2_u_eq_a =
+          MP th_wB2_eq
+             (MP (Weak (Ctx_EQuote (XCtx [fm_wB2, fm_in_bB2, fm_in_m2])) th_u_set)
+                 (Weak c_wB2 (inst (lo_class cta) (inst (lo_class ctu) th_tag2_inj_uy))))
+        val th_wB2_ris =
+          MP th_wB2_u_eq_a
+             (Weak c_wB2 (inst (lo_class cta) (inst (lo_class ctu) (RightInSoundAx lvX lvY lvW))))
+        val th_wB2_u_in_B = def_to_intro (inst (lo_class ctB) th_wB2_ris) th_wB2_a_in_B
+        val th_bB2_uB =
+          MP th_bB2_ex (ImplR (ExisL (Fm_EQuote fm_wB2) va va TClass th_wB2_u_in_B))
+        val th_m2_uB = MP th_or_m2 (ImplR (OrL th_h2_uB th_bB2_uB))
+
+        val th_u_in_B = MP th_or_m12 (ImplR (OrL th_m1_uB th_m2_uB))
+      in
+        close_forall vu th_u_in_B
+      end
+
+    (* Assemble 3.77 ThmDunaevFirstProjection:
+       forall A B, ({ a : Class | {{{{a}}}, 1} in (A, B) } = A) *)
+    val b_pr1_body = LBound_id (lva, In (tag1_c cta) e_pairAB)
+    val e_pr1_pair = EInject (HC (CpKappa (Fm_LBound_id b_pr1_body)))
+    val th_a_in_pr1_iff = ComprAx b_pr1_body
     val th_3_77_pr1 =
-      AndR th_dopair_def
-           (AndR th_mark_def
-                 (AndR (upair_def_thm ())
-                       (AndR (singleton_set_def_thm ())
-                             (AndR (Thm.BinUnionDef lvA lvB lvx)
-                                   (AndR (ComprAx b_pr1_body)
-                                         (AndR (LeftInSoundAx lvX lvY lvz)
-                                               (RightInSoundAx lvX lvY lvW)))))))
+      let
+        val c_in_pr1 = ctx1 (In cta e_pr1_pair)
+        val th_pr1_unf =
+          def_to_elim (Weak c_in_pr1 th_a_in_pr1_iff) (Ident Fau (In cta e_pr1_pair))
+        val th_a_in_A =
+          MP th_pr1_unf (Weak c_in_pr1 (inst (lo_class cta) th_fa_u_tag1_to_in_A))
+        val th_pr1_sub_A =
+          def_to_intro
+            (inst (lo_class ctA) (inst (lo_class e_pr1_pair) (Thm.SubDef lvP lvQ lva)))
+            (close_forall va th_a_in_A)
+
+        val c_in_A = ctx1 (In cta ctA)
+        val th_a_set = in_to_set cta ctA (Ident Fau (In cta ctA))
+        val th_t1_in_pair =
+          MP (Ident Fau (In cta ctA)) (Weak c_in_A (inst (lo_class cta) th_fa_u_in_A_to_tag1))
+        val th_a_in_pr1 =
+          def_to_intro (Weak c_in_A th_a_in_pr1_iff) (AndR th_a_set th_t1_in_pair)
+        val th_A_sub_pr1 =
+          def_to_intro
+            (inst (lo_class e_pr1_pair) (inst (lo_class ctA) (Thm.SubDef lvP lvQ lva)))
+            (close_forall va th_a_in_pr1)
+
+        val th_eq =
+          def_to_intro
+            (inst (lo_class ctA) (inst (lo_class e_pr1_pair) (Thm.EqDef lvP lvQ)))
+            (AndR th_pr1_sub_A th_A_sub_pr1)
+      in
+        close_forall_direct vA (close_forall_direct vB th_eq)
+      end
+
+    (* Assemble 3.78 ThmDunaevSecondProjection:
+       forall A B, ({ b : Class | {{{{b}}}, 2} in (A, B) } = B) *)
+    val b_pr2_body = LBound_id (lvb, In (tag2_c ctb) e_pairAB)
+    val e_pr2_pair = EInject (HC (CpKappa (Fm_LBound_id b_pr2_body)))
+    val th_b_in_pr2_iff = ComprAx b_pr2_body
     val th_3_78_pr2 =
-      AndR th_dopair_def
-           (AndR th_mark_def
-                 (AndR (upair_def_thm ())
-                       (AndR (singleton_set_def_thm ())
-                             (AndR (Thm.BinUnionDef lvA lvB lvx)
-                                   (AndR (ComprAx b_pr2_body)
-                                         (AndR (LeftInSoundAx lvX lvY lvz)
-                                               (RightInSoundAx lvX lvY lvW)))))))
+      let
+        val c_in_pr2 = ctx1 (In ctb e_pr2_pair)
+        val th_pr2_unf =
+          def_to_elim (Weak c_in_pr2 th_b_in_pr2_iff) (Ident Fau (In ctb e_pr2_pair))
+        val th_b_in_B =
+          MP th_pr2_unf (Weak c_in_pr2 (inst (lo_class ctb) th_fa_u_tag2_to_in_B))
+        val th_pr2_sub_B =
+          def_to_intro
+            (inst (lo_class ctB) (inst (lo_class e_pr2_pair) (Thm.SubDef lvP lvQ lvb)))
+            (close_forall vb th_b_in_B)
+
+        val c_in_B = ctx1 (In ctb ctB)
+        val th_b_set = in_to_set ctb ctB (Ident Fau (In ctb ctB))
+        val th_t2_in_pair =
+          MP (Ident Fau (In ctb ctB)) (Weak c_in_B (inst (lo_class ctb) th_fa_u_in_B_to_tag2))
+        val th_b_in_pr2 =
+          def_to_intro (Weak c_in_B th_b_in_pr2_iff) (AndR th_b_set th_t2_in_pair)
+        val th_B_sub_pr2 =
+          def_to_intro
+            (inst (lo_class e_pr2_pair) (inst (lo_class ctB) (Thm.SubDef lvP lvQ lvb)))
+            (close_forall vb th_b_in_pr2)
+
+        val th_eq =
+          def_to_intro
+            (inst (lo_class ctB) (inst (lo_class e_pr2_pair) (Thm.EqDef lvP lvQ)))
+            (AndR th_pr2_sub_B th_B_sub_pr2)
+      in
+        close_forall_direct vA (close_forall_direct vB th_eq)
+      end
+
+    (* Verify statement-exactness of 3.77 and 3.78 at load time *)
+    val _ =
+      let
+        val exp_3_77 = EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (dunaev_pr1_def_entry_fm ()))))
+        val exp_3_78 = EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (dunaev_pr2_def_entry_fm ()))))
+      in
+        if Thm.Stmt_Expression th_3_77_pr1 = exp_3_77 andalso
+           Thm.Stmt_Expression th_3_78_pr2 = exp_3_78 then ()
+        else raise Fail "Statement-exactness check failed for 3.77 or 3.78"
+      end
+
+    (* Derive Dunaev Ordered Pair Injectivity from 3.77 and 3.78:
+       forall A B C D, (((A, B) = (C, D)) -> ((A = C) /\ (B = D))) *)
+    val th_eq_trans_PQR =
+      close_forall_direct vP
+        (close_forall_direct vQ
+          (close_forall_direct vR
+            (inst (lo_class ctR) (inst (lo_class ctQ) (inst (lo_class ctP) thm_eq_trans)))))
+    val th_dunaev_opair_inj =
+      let
+        val e_pairCD = EInject (HC (CpOPair (ctC, ctD)))
+        val fm_pair_eq = Eq e_pairAB e_pairCD
+        val c_peq = ctx1 fm_pair_eq
+        val th_lis_pair =
+          MP (Ident Fau fm_pair_eq)
+             (Weak c_peq (inst (lo_class e_pairCD) (inst (lo_class e_pairAB) (LeftInSoundAx lvX lvY lvz))))
+
+        val b_pr1_CD = LBound_id (lva, In (tag1_c cta) e_pairCD)
+        val e_pr1_CD = EInject (HC (CpKappa (Fm_LBound_id b_pr1_CD)))
+        val th_a_in_pr1_CD_iff = ComprAx b_pr1_CD
+
+        val c_a_pr1AB = Ctx_EQuote (XCtx [In cta e_pr1_pair, fm_pair_eq])
+        val th_a1_unf =
+          def_to_elim (Weak c_a_pr1AB th_a_in_pr1_iff) (InCtx c_peq (Ident Fau (In cta e_pr1_pair)))
+        val th_a1_t1_in_CD =
+          def_to_elim
+            (inst (lo_class (tag1_c cta)) (Weak (ctx1 (In cta e_pr1_pair)) th_lis_pair))
+            (and_elim2_I th_a1_unf)
+        val th_a1_in_pr1CD =
+          def_to_intro (Weak c_a_pr1AB th_a_in_pr1_CD_iff) (AndR (and_elim1_I th_a1_unf) th_a1_t1_in_CD)
+        val th_pr1AB_sub_pr1CD =
+          def_to_intro
+            (Weak c_peq (inst (lo_class e_pr1_CD) (inst (lo_class e_pr1_pair) (Thm.SubDef lvP lvQ lva))))
+            (close_forall va th_a1_in_pr1CD)
+
+        val c_a_pr1CD = Ctx_EQuote (XCtx [In cta e_pr1_CD, fm_pair_eq])
+        val th_a2_unf =
+          def_to_elim (Weak c_a_pr1CD th_a_in_pr1_CD_iff) (InCtx c_peq (Ident Fau (In cta e_pr1_CD)))
+        val th_a2_t1_in_AB =
+          def_to_intro
+            (inst (lo_class (tag1_c cta)) (Weak (ctx1 (In cta e_pr1_CD)) th_lis_pair))
+            (and_elim2_I th_a2_unf)
+        val th_a2_in_pr1AB =
+          def_to_intro (Weak c_a_pr1CD th_a_in_pr1_iff) (AndR (and_elim1_I th_a2_unf) th_a2_t1_in_AB)
+        val th_pr1CD_sub_pr1AB =
+          def_to_intro
+            (Weak c_peq (inst (lo_class e_pr1_pair) (inst (lo_class e_pr1_CD) (Thm.SubDef lvP lvQ lva))))
+            (close_forall va th_a2_in_pr1AB)
+
+        val th_pr1AB_eq_pr1CD =
+          def_to_intro
+            (Weak c_peq (inst (lo_class e_pr1_CD) (inst (lo_class e_pr1_pair) (Thm.EqDef lvP lvQ))))
+            (AndR th_pr1AB_sub_pr1CD th_pr1CD_sub_pr1AB)
+        val th_pr1AB_eq_A = Weak c_peq (inst (lo_class ctB) (inst (lo_class ctA) th_3_77_pr1))
+        val th_A_eq_pr1AB =
+          MP th_pr1AB_eq_A
+             (Weak c_peq (inst (lo_class ctA) (inst (lo_class e_pr1_pair) thm_eq_sym)))
+        val th_pr1CD_eq_C = Weak c_peq (inst (lo_class ctD) (inst (lo_class ctC) th_3_77_pr1))
+        val th_A_eq_pr1CD =
+          MP (AndR th_A_eq_pr1AB th_pr1AB_eq_pr1CD)
+             (Weak c_peq (inst (lo_class e_pr1_CD) (inst (lo_class e_pr1_pair) (inst (lo_class ctA) th_eq_trans_PQR))))
+        val th_A_eq_C =
+          MP (AndR th_A_eq_pr1CD th_pr1CD_eq_C)
+             (Weak c_peq (inst (lo_class ctC) (inst (lo_class e_pr1_CD) (inst (lo_class ctA) th_eq_trans_PQR))))
+
+        val b_pr2_CD = LBound_id (lvb, In (tag2_c ctb) e_pairCD)
+        val e_pr2_CD = EInject (HC (CpKappa (Fm_LBound_id b_pr2_CD)))
+        val th_b_in_pr2_CD_iff = ComprAx b_pr2_CD
+
+        val c_b_pr2AB = Ctx_EQuote (XCtx [In ctb e_pr2_pair, fm_pair_eq])
+        val th_b1_unf =
+          def_to_elim (Weak c_b_pr2AB th_b_in_pr2_iff) (InCtx c_peq (Ident Fau (In ctb e_pr2_pair)))
+        val th_b1_t2_in_CD =
+          def_to_elim
+            (inst (lo_class (tag2_c ctb)) (Weak (ctx1 (In ctb e_pr2_pair)) th_lis_pair))
+            (and_elim2_I th_b1_unf)
+        val th_b1_in_pr2CD =
+          def_to_intro (Weak c_b_pr2AB th_b_in_pr2_CD_iff) (AndR (and_elim1_I th_b1_unf) th_b1_t2_in_CD)
+        val th_pr2AB_sub_pr2CD =
+          def_to_intro
+            (Weak c_peq (inst (lo_class e_pr2_CD) (inst (lo_class e_pr2_pair) (Thm.SubDef lvP lvQ lvb))))
+            (close_forall vb th_b1_in_pr2CD)
+
+        val c_b_pr2CD = Ctx_EQuote (XCtx [In ctb e_pr2_CD, fm_pair_eq])
+        val th_b2_unf =
+          def_to_elim (Weak c_b_pr2CD th_b_in_pr2_CD_iff) (InCtx c_peq (Ident Fau (In ctb e_pr2_CD)))
+        val th_b2_t2_in_AB =
+          def_to_intro
+            (inst (lo_class (tag2_c ctb)) (Weak (ctx1 (In ctb e_pr2_CD)) th_lis_pair))
+            (and_elim2_I th_b2_unf)
+        val th_b2_in_pr2AB =
+          def_to_intro (Weak c_b_pr2CD th_b_in_pr2_iff) (AndR (and_elim1_I th_b2_unf) th_b2_t2_in_AB)
+        val th_pr2CD_sub_pr2AB =
+          def_to_intro
+            (Weak c_peq (inst (lo_class e_pr2_pair) (inst (lo_class e_pr2_CD) (Thm.SubDef lvP lvQ lvb))))
+            (close_forall vb th_b2_in_pr2AB)
+
+        val th_pr2AB_eq_pr2CD =
+          def_to_intro
+            (Weak c_peq (inst (lo_class e_pr2_CD) (inst (lo_class e_pr2_pair) (Thm.EqDef lvP lvQ))))
+            (AndR th_pr2AB_sub_pr2CD th_pr2CD_sub_pr2AB)
+        val th_pr2AB_eq_B = Weak c_peq (inst (lo_class ctB) (inst (lo_class ctA) th_3_78_pr2))
+        val th_B_eq_pr2AB =
+          MP th_pr2AB_eq_B
+             (Weak c_peq (inst (lo_class ctB) (inst (lo_class e_pr2_pair) thm_eq_sym)))
+        val th_pr2CD_eq_D = Weak c_peq (inst (lo_class ctD) (inst (lo_class ctC) th_3_78_pr2))
+        val th_B_eq_pr2CD =
+          MP (AndR th_B_eq_pr2AB th_pr2AB_eq_pr2CD)
+             (Weak c_peq (inst (lo_class e_pr2_CD) (inst (lo_class e_pr2_pair) (inst (lo_class ctB) th_eq_trans_PQR))))
+        val th_B_eq_D =
+          MP (AndR th_B_eq_pr2CD th_pr2CD_eq_D)
+             (Weak c_peq (inst (lo_class ctD) (inst (lo_class e_pr2_CD) (inst (lo_class ctB) th_eq_trans_PQR))))
+      in
+        close_forall_direct vA
+          (close_forall_direct vB
+            (close_forall_direct vC
+              (close_forall vD (AndR th_A_eq_C th_B_eq_D))))
+      end
+
+    (* 3.38 DefSigmaModel: combines DefSigmaModel with Comprehension and Dunaev Pair Injectivity *)
     val th_3_38_sigma_model =
       let
         val b_sigma_s =
@@ -8879,8 +9801,7 @@ val (
                           (In ctb (EInject (HC (CpValOf (ctB, cta)))))))))
       in
         AndR (Thm.KernelDef def_sigma_model_cert [lvB, lvx, lvy, lvs, lva, lvb])
-             (AndR (ComprAx b_sigma_s)
-                   (AndR th_3_77_pr1 th_3_78_pr2))
+             (AndR (ComprAx b_sigma_s) th_dunaev_opair_inj)
       end
   in
     (th_3_11_intensionality,
@@ -8900,6 +9821,7 @@ val (
      th_3_71_tci,
      th_3_77_pr1,
      th_3_78_pr2,
+     th_dunaev_opair_inj,
      th_not_in_self,
      th_On_proper,
      th_V_proper)
@@ -8925,6 +9847,7 @@ val _ =
      thm_3_71_transitive_class_induction,
      thm_3_77_dunaev_pr1_sub,
      thm_3_78_dunaev_pr2_sub,
+     thm_dunaev_opair_injective,
      thm_not_in_self,
      thm_burali_forti_on_proper,
      thm_v_is_proper_class];

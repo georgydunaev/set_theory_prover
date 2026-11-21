@@ -883,7 +883,7 @@ fun dunaev_pr1_thm_entry () : Entry =
   field_title       = "First projection of Dunaev's tagged ordered pair",
   field_yty         = YThm,
   field_data        = DFm (dunaev_pr1_def_entry_fm),
-  field_opt_comment = SOME "Recovers A from Dunaev's tagged ordered pair (A, B) via tag 1 = {\226\136\133} ({ a | {{{{a}}}, {\226\136\133}} \226\136\136 (A, B) } = A, matching pr1 in 3.51 DefClassLists and 3.91 DefDomainRestriction) without requiring A or B to be sets.",
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_77_dunaev_pr1_sub : Thm, verified by Thm.checkPipeline and Thm.slow_check with exact statement equality): recovers A from Dunaev's tagged ordered pair (A, B) via tag 1 = {\226\136\133} ({ a | {{{{a}}}, {\226\136\133}} \226\136\136 (A, B) } = A, matching pr1 in 3.51 DefClassLists and 3.91 DefDomainRestriction) without requiring A or B to be sets, and together with 3.78 yields Dunaev pair injectivity (thm_dunaev_opair_injective : (A, B) = (C, D) \226\128\148\226\134\146 (A = C \226\136\167 B = D)).",
   field_cmd         = Unit_id
 };
 
@@ -893,7 +893,7 @@ fun dunaev_pr2_thm_entry () : Entry =
   field_title       = "Second projection of Dunaev's tagged ordered pair",
   field_yty         = YThm,
   field_data        = DFm (dunaev_pr2_def_entry_fm),
-  field_opt_comment = SOME "Recovers B from Dunaev's tagged ordered pair (A, B) via tag 2 = {\226\136\133, {\226\136\133}} ({ b | {{{{b}}}, {\226\136\133, {\226\136\133}}} \226\136\136 (A, B) } = B, matching pr2 in 3.51 DefClassLists) without requiring A or B to be sets.",
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_78_dunaev_pr2_sub : Thm, verified by Thm.checkPipeline and Thm.slow_check with exact statement equality): recovers B from Dunaev's tagged ordered pair (A, B) via tag 2 = {\226\136\133, {\226\136\133}} ({ b | {{{{b}}}, {\226\136\133, {\226\136\133}}} \226\136\136 (A, B) } = B, matching pr2 in 3.51 DefClassLists) without requiring A or B to be sets, and together with 3.77 yields Dunaev pair injectivity (thm_dunaev_opair_injective : (A, B) = (C, D) \226\128\148\226\134\146 (A = C \226\136\167 B = D)).",
   field_cmd         = Unit_id
 };
 
