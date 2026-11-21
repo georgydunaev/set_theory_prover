@@ -436,11 +436,11 @@ fun regularity_axm_entry () : Entry =
         (strquote
           "Regularity"
         )
-      ^ "(only universal class is equal to its powerclass)"
+      ^ "(any class containing its powerclass contains all sets)"
     ),
   field_yty         = YAxm,
   field_data        = DFm (regularity_axm_fm),
-  field_opt_comment = SOME "Kernel Form (Cumulative \240\157\146\171-Induction): \226\136\128(X:Class)((\240\157\146\171(X) \226\138\134 X) \226\128\148\226\134\146 (V \226\138\134 X)). Classically equivalent (via X = V \\ A) to the textbook \226\136\136-minimal-element Regularity / Foundation formulation \226\136\128(A:Class)((A \226\137\160 \226\136\133) \226\128\148\226\134\146 \226\136\131(x:Class)((x \226\136\136 A) \226\136\167 ((x \226\136\169 A) = \226\136\133))).",
+  field_opt_comment = SOME "Kernel Form (Cumulative \240\157\146\171-Induction): \226\136\128(X:Class)((\240\157\146\171(X) \226\138\134 X) \226\128\148\226\134\146 (V \226\138\134 X)) (with the immediate corollary that V is the only subclass of V equal to its powerclass). Classically equivalent (via X = V \\ A) to the textbook \226\136\136-minimal-element Regularity / Foundation formulation \226\136\128(A:Class)((A \226\137\160 \226\136\133) \226\128\148\226\134\146 \226\136\131(x:Class)((x \226\136\136 A) \226\136\167 ((x \226\136\169 A) = \226\136\133))).",
   field_cmd         = Unit_id
 };
 
@@ -923,7 +923,7 @@ fun v_stage_laws_def_entry () : Entry =
   field_title       = "Von Neumann cumulative hierarchy recursion laws",
   field_yty         = YDef,
   field_data        = DFm (v_stage_laws_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefVonNeumannStageLaws, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): VStageLaws(V) characterizes the transfinite recursion equations for the von Neumann cumulative hierarchy stages valOf(V, A) across base stage 0, successor ordinals A u {A}, and limit ordinals, together with the three-way ordinal classification (zero, successor, or limit).",
+  field_opt_comment = SOME "Conservative definition (DefVonNeumannStageLaws, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): VStageLaws(V) characterizes the transfinite recursion equations for the von Neumann cumulative hierarchy stages valOf(V, A) across base stage 0, successor ordinals A u {A}, and limit ordinals, together with the three-way ordinal classification (zero, successor, or limit). (Notational convention: here and in 3.82, 3.83, 3.88, 3.89, 3.98, the bound class variable V : Class, rendered in yellow in HTML and applied as V(A), denotes a candidate stage operator, distinguished by binding, tooltip, and arity from the 0-ary universal class constant V of 3.05 and 3.86.)",
   field_cmd         = Unit_id
 };
 
@@ -933,7 +933,7 @@ fun v_stage_graph_def_entry () : Entry =
   field_title       = "Canonical von Neumann cumulative hierarchy graph",
   field_yty         = YDef,
   field_data        = DFm (v_stage_graph_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefVonNeumannStageGraph, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): VStageGraph is the intersection of all class graphs satisfying VStageLaws(V). In 3.88-3.90, the stage recursion laws VStageLaws(V) are carried as an explicit antecedent hypothesis on the stage operator V (and discharged via 3.91-3.98 TransfiniteRec(VonNeumannStepG)).",
+  field_opt_comment = SOME "Conservative definition (DefVonNeumannStageGraph, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): VStageGraph is the intersection of all class-functions V satisfying VStageLaws(V). Restricting V to class-functions (3.32 DefClassFunction) ensures via 3.29 DefHasConcentratedValues that for each A in Dom(V) with set value V(A), there is a unique pair (A, y) in V, which by 3.25 DefValueAtArg (V(A) = U{s | (A, s) in V} = U{y} = y) forces y = V(A) and rules out non-functional multi-pair encodings. In 3.88-3.90, VStageLaws(V) is carried as an explicit antecedent hypothesis (and constructed bottom-up via 3.91-3.98 TransfiniteRec(VonNeumannStepG)).",
   field_cmd         = Unit_id
 };
 
@@ -953,7 +953,7 @@ fun set_rank_graph_def_entry () : Entry =
   field_title       = "Canonical Mirimanoff-von Neumann set rank graph",
   field_yty         = YDef,
   field_data        = DFm (set_rank_graph_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefSetRankGraph, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): SetRankGraph is the intersection of all class graphs R satisfying SetRankLaws(R, VStageGraph). In 3.89-3.90, SetRankLaws(R, V) is carried as an explicit antecedent hypothesis on the rank operator R.",
+  field_opt_comment = SOME "Conservative definition (DefSetRankGraph, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): SetRankGraph is the intersection of all class-functions R satisfying SetRankLaws(R, VStageGraph). Restricting R to class-functions (3.32 DefClassFunction) ensures via 3.29 DefHasConcentratedValues and 3.25 DefValueAtArg (U{y} = y) that each set x in Dom(R) is paired with the unique value y = R(x). In 3.89-3.90, SetRankLaws(R, V) is carried as an explicit antecedent hypothesis on the rank operator R.",
   field_cmd         = Unit_id
 };
 
@@ -1117,7 +1117,7 @@ fun card_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (card_def_entry_fm),
-  field_opt_comment = SOME "Defines the von Neumann initial-ordinal cardinality |K| = On \226\136\169 { a : Class | \194\172(a \226\137\186 K) } (the class of all ordinals that do not inject into a larger cardinal than K, yielding the initial ordinal of K for well-orderable sets and On for proper classes under Global Choice / Limitation of Size). Paired in the kernel with CardLessOrderAx (PCardLessOrderAx_prf in 06_definitions.ML: \226\136\128A\226\136\128B((|A| \226\137\186 |B|) \226\159\183 (A \226\137\186 B))).",
+  field_opt_comment = SOME "Defines the von Neumann initial-ordinal cardinality |K| = On \226\136\169 \226\139\130{ a : Class | (a \226\136\136 On) \226\136\167 (K \226\137\188 a) }: the intersection \226\139\130 of the class of all ordinal sets a \226\136\136 On into which K injects (K \226\137\188 a), intersected with On. Because the intersection of a non-empty class of ordinals is its least element, |K| equals the least ordinal a \226\136\136 On with K \226\137\188 a (the initial ordinal of K) when K is a well-orderable set, and equals On \226\136\169 \226\139\130\226\136\133 = On \226\136\169 V = On when no ordinal set a \226\136\136 On satisfies K \226\137\188 a (i.e., when K is a proper class). Paired in the kernel with CardLessOrderAx (PCardLessOrderAx_prf in 06_definitions.ML: \226\136\128A\226\136\128B((|A| \226\137\186 |B|) \226\159\183 (A \226\137\186 B))).",
   field_cmd         = Unit_id
 };
 
@@ -1170,7 +1170,7 @@ fun ind_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (ind_def_entry_fm),
-  field_opt_comment = SOME "Successor-inductive (Peano 0-successor-inductive) in the narrowest sense: closed under 0 = \226\136\133 and ordinal successor a |-> a \226\136\170 {a}, as distinguished from transfinite \226\136\136-induction (3.70) or \240\157\146\171-induction.",
+  field_opt_comment = SOME "Successor-inductive (Peano 0-successor-inductive) in the narrowest sense: closed under 0 = \226\136\133 and ordinal successor a |-> a \226\136\170 {a}, as distinguished from transfinite \226\136\136-induction (3.71 ThmTransitiveClassInduction) or cumulative \240\157\146\171-induction (3.14 AxmRegularity).",
   field_cmd         = Unit_id
 };
 
@@ -1307,7 +1307,7 @@ fun omega_card_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_card_thm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_65_omega_card_sub_on : Thm, verified by Thm.checkPipeline and Thm.slow_check): combines \207\137 \226\136\136 On (3.63 ThmOmegaInOrdinals) with 3.41 DefCardinality (|\207\137| = On \226\136\169 \226\139\130{a | a \226\136\136 On \226\136\167 \207\137 \226\137\188 a} = \207\137 by the finite-pigeonhole / initial-ordinal property of \207\137) and 3.64 DefIsCardinal.",
   field_cmd         = Unit_id
 };
 
@@ -1319,7 +1319,7 @@ fun on_card_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (on_card_thm_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_66_on_card_sub_on : Thm, verified by Thm.checkPipeline and Thm.slow_check): combines Ord(On) (3.18), Burali-Forti properness Proper(On) (thm_burali_forti_on_proper: On \226\136\137 V), and Tight(V) (v_universe_lemma_5_tight from 3.43 AxmSizeLimitation and CardLessOrderAx) with 3.41 DefCardinality and 3.64 DefIsCardinal. Since On is a proper class and every a \226\136\136 On is a set, Tight(V) / Limitation of Size rules out On \226\137\188 a for all a \226\136\136 On, so {a | a \226\136\136 On \226\136\167 On \226\137\188 a} = \226\136\133, \226\139\130\226\136\133 = V, and |On| = On \226\136\169 V = On.",
   field_cmd         = Unit_id
 };
 
@@ -1630,7 +1630,7 @@ fun loeb_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (loeb_thm_entry_fm),
   field_opt_comment = SOME (
-      "Verified in IncompletenessMechanization.derive_loeb_trace (incompleteness.ML:1103-1215, 10-step derivation using the Diagonal Lemma fixed point \207\136 \226\159\183 ((\240\157\152\155, [] " ^ sDerives ^ " \207\136) \226\128\148\226\134\146 \207\134), Hilbert-Bernays-L\195\182b derivability conditions D1-D3, and propositional axioms A01, A02, MP, bridged to IncompletenessMKTD1Kernel). Here " ^ sEau ^ " \226\136\136 {I\206\163\226\130\129, PA, " ^ sTau ^ ", NBG, MK} is an unspecified elementary metatheory capable of proving HBL conditions D1-D3 for the r.e. base theory " ^ sTau ^ " (specifically D3, \206\163\226\130\129-completeness, which requires \206\163\226\130\129-induction and fails in Robinson's arithmetic Q; see H\195\161jek & Pudl\195\161k 1993; Bezboruah & Shepherdson 1976; Boolos 1993)."
+      "Verified in IncompletenessMechanization.derive_loeb_trace (incompleteness.ML:1103-1215, 10-step derivation of L\195\182b's theorem from the Diagonal Lemma fixed point \207\136 \226\159\183 ((\240\157\152\155, [] " ^ sDerives ^ " \207\136) \226\128\148\226\134\146 \207\134), Hilbert-Bernays-L\195\182b derivability conditions D1-D3, and propositional axioms A01, A02, MP, bridged to a 10-node kernel certificate in IncompletenessMKTD1Kernel). Here " ^ sEau ^ " \226\136\136 {I\206\163\226\130\129, PA, " ^ sTau ^ ", NBG, MK} is an unspecified elementary metatheory capable of proving HBL conditions D1-D3 for the r.e. base theory " ^ sTau ^ " (specifically D3, formalized / internal \206\163\226\130\129-completeness \207\136 \226\128\148\226\134\146 Pr_" ^ sTau ^ "(\226\140\156\207\136\226\140\157), which requires \206\163\226\130\129-induction I\206\163\226\130\129 and cannot be proved inside Robinson's arithmetic Q even though Q is externally \206\163\226\130\129-complete for true \206\163\226\130\129 sentences; see H\195\161jek & Pudl\195\161k 1993; Bezboruah & Shepherdson 1976; Boolos 1993)."
     ),
   field_cmd         = loeb_thm_entry_cmd
 };
@@ -1644,7 +1644,7 @@ fun second_incompleteness_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (second_incompleteness_thm_entry_fm),
   field_opt_comment = SOME (
-      "Verified in IncompletenessMechanization.derive_second_incompleteness_trace (incompleteness.ML:1229-1261, 5-step derivation instantiating 5.01 L\195\182b's theorem at \207\134 := \226\138\165, internalizing the forward negation elimination law \194\172\206\177 \226\128\148\226\134\146 (\206\177 \226\128\148\226\134\146 \226\138\165) via A09 inside " ^ sTau ^ " with HBL D1-D2, and applying contrapositive via A10 in " ^ sEau ^ ", bridged to IncompletenessMKTD1Kernel). Formalized in the unspecified elementary metatheory " ^ sEau ^ " \226\136\136 {I\206\163\226\130\129, PA, " ^ sTau ^ ", NBG, MK} for the r.e. object theory " ^ sTau ^ " (whereas " ^ sFau ^ " is non-r.e.)."
+      "Verified in IncompletenessMechanization.derive_second_incompleteness_trace (incompleteness.ML:1229-1261, 5-step derivation of G\195\182del's second incompleteness theorem instantiating 5.01 L\195\182b's theorem at \207\134 := \226\138\165, internalizing the forward negation elimination law \194\172\206\177 \226\128\148\226\134\146 (\206\177 \226\128\148\226\134\146 \226\138\165) via A09 inside " ^ sTau ^ " with HBL D1-D2, and applying contrapositive via A10 in " ^ sEau ^ ", bridged to an 11-node kernel certificate in IncompletenessMKTD1Kernel). Formalized in the unspecified elementary metatheory " ^ sEau ^ " \226\136\136 {I\206\163\226\130\129, PA, " ^ sTau ^ ", NBG, MK} for the r.e. object theory " ^ sTau ^ " (whereas " ^ sFau ^ " is non-r.e.)."
     ),
   field_cmd         = second_incompleteness_thm_entry_cmd
 };

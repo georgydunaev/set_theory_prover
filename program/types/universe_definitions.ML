@@ -3497,9 +3497,10 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
         val pr_pr_bot = Holds (Stmt_Expression Tau ectx (Fm_EQuote pr_bot))
         val th_s = A2 ectx pr_bot pr_pr_bot pr_bot
         val th_k = A1 ectx pr_bot pr_pr_bot
+        val th_top = A13 ectx
         val th_loeb_cert = build_thm_5_01 ()
       in
-        AndR th_loeb_cert (AndR th_s th_k)
+        AndR th_loeb_cert (AndR th_s (AndR th_k (AndR th_top (AndR th_k th_s))))
       end
 
     fun build_sequent_5_02 () =
@@ -4748,7 +4749,8 @@ val def_v_stage_graph_cert : KernelDefinitions.def_cert =
         EInject (HC (CpInter (
           EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
             LVariable_id V_var,
-            EInject (HP (TpSymbol ("VStageLaws", false, [EInject (HLO (VClass (EVar V_var)))])))
+            And (EInject (HP (TpClassFunc (EVar V_var))))
+                (EInject (HP (TpSymbol ("VStageLaws", false, [EInject (HLO (VClass (EVar V_var)))]))))
           )))))
         )))
        | _ => raise (excErr "DefVonNeumannStageGraph: extra_bound mismatch"))
@@ -4822,11 +4824,12 @@ val def_rank_graph_cert : KernelDefinitions.def_cert =
         EInject (HC (CpInter (
           EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
             LVariable_id R_var,
-            EInject (HP (TpSymbol (
-              "SetRankLaws",
-              false,
-              [EInject (HLO (VClass (EVar R_var))), EInject (HLO (VClass eVStageGraph))]
-            )))
+            And (EInject (HP (TpClassFunc (EVar R_var))))
+                (EInject (HP (TpSymbol (
+                  "SetRankLaws",
+                  false,
+                  [EInject (HLO (VClass (EVar R_var))), EInject (HLO (VClass eVStageGraph))]
+                ))))
           )))))
         )))
        | _ => raise (excErr "DefSetRankGraph: extra_bound mismatch"))
@@ -8819,7 +8822,9 @@ val (
            (AndR (inst (lo_class eOmega) (cardinality_def_thm ())) th_3_64_iscard)
     val th_3_66_on_card =
       AndR thm_on_is_ordinal
-           (AndR (inst (lo_class eOn) (cardinality_def_thm ())) th_3_64_iscard)
+           (AndR th_On_proper
+                 (AndR (v_universe_lemma_5_tight ())
+                       (AndR (inst (lo_class eOn) (cardinality_def_thm ())) th_3_64_iscard)))
 
     (* 11. 3.77 ThmDunaevFirstProjection & 3.78 ThmDunaevSecondProjection *)
     val th_mark_def = Thm.KernelDef def_class_lists_cert [lvA, lvn, lvx, lva]

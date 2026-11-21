@@ -1814,139 +1814,58 @@ fun tbl_entry (ename: string, note: string) : string * string =
   ("manual.html#" ^ ename,
    ename ^ " (" ^ entry_num ename ^ ": " ^ note ^ ")");
 
+val dynamic_entries_lines : (int * string) list =
+  let
+    fun read_lines path =
+      let
+        val ins = TextIO.openIn path
+        fun loop idx acc =
+          case TextIO.inputLine ins of
+              NONE => (TextIO.closeIn ins; List.rev acc)
+            | SOME s => loop (idx + 1) ((idx, s) :: acc)
+      in
+        loop 1 []
+      end handle _ => []
+    val l1 = read_lines "types/entries.ML"
+  in
+    if not (List.null l1) then l1 else read_lines "program/types/entries.ML"
+  end;
+
 fun lookup_entry_source_line (ename: string) : int =
-  case ename of
-      "AxmPropWeakening" => 16
-    | "AxmPropFrege" => 27
-    | "AxmPropConjLeft" => 38
-    | "AxmPropConjRight" => 49
-    | "AxmPropConjIntro" => 60
-    | "AxmPropDisjLeft" => 71
-    | "AxmPropDisjRight" => 82
-    | "AxmPropDisjElim" => 93
-    | "AxmPropNegElim" => 104
-    | "AxmPropNegIntro" => 115
-    | "AxmPropExFalso" => 126
-    | "AxmPropExcludedMiddle" => 137
-    | "AxmPropVerum" => 147
-    | "RulModusPonens" => 157
-    | "AxmDiscourseNonEmpty" => 168
-    | "RulForallInstantiation" => 179
-    | "RulExistsInstantiation" => 190
-    | "RulForallAbstraction" => 201
-    | "RulExistsAbstraction" => 212
-    | "RulGeneralisation" => 221
-    | "RulClassComprehension" => 247
-    | "DefIsSet" => 256
-    | "DefIsProperClass" => 270
-    | "DefEmptySet" => 283
-    | "DefUniversalClass" => 294
-    | "DefSubclass" => 309
-    | "ThmEmptySetIsSubclass" => 322
-    | "AxmLeftInSound" => 337
-    | "AxmRightInSound" => 352
-    | "AxmExtensionality" => 368
-    | "AxmIntensionality" => 383
-    | "AxmHeredity" => 399
-    | "AxmExponent" => 415
-    | "AxmRegularity" => 432
-    | "DefTransitiveClass" => 1266
-    | "DefOrdinalClass" => 1280
-    | "DefClassOfOrdinals" => 507
-    | "ThmOrdinalsIsOrdinal" => 519
-    | "DefUnaryUnion" => 1321
-    | "DefUnaryIntersection" => 1335
-    | "DefBigDomain" => 531
-    | "DefClassConditional" => 544
-    | "DefSimpleConditional" => 556
-    | "DefDependentConditional" => 569
-    | "DefValueAtArg" => 583
-    | "DefRelationalImage" => 595
-    | "DefIsSingleton" => 607
-    | "DefIsSetValued" => 624
-    | "DefHasConcentratedValues" => 637
-    | "DefFlatValues" => 651
-    | "DefFamily" => 665
-    | "DefClassFunction" => 679
-    | "DefInjectiveClassFunction" => 694
-    | "DefInjectiveFunction" => 694
-    | "DefSetFunction" => 708
-    | "DefSemiSingleton" => 723
-    | "DefSemiSingletonSubclass" => 737
-    | "ThmFamilyEvaluation" => 751
-    | "DefSigmaModel" => 766
-    | "DefPiPredicateModel" => 780
-    | "DefCardLessEq" => 794
-    | "DefCardinality" => 912
-    | "DefCardLess" => 809
-    | "AxmSizeLimitation" => 825
-    | "DefHereditaryClass" => 451
-    | "DefPowerfulClass" => 465
-    | "DefPairfulClass" => 479
-    | "DefTightClass" => 493
-    | "DefSingletonSet" => 838
-    | "DefUnorderedPair" => 925
-    | "DefNaturalNumberModels" => 850
-    | "DefClassLists" => 860
-    | "DefKuratowskiPair" => 900
-    | "DefBinaryUnion" => 938
-    | "DefBinaryIntersection" => 951
-    | "DefInductiveClass" => 964
-    | "DefOmega" => 978
-    | "AxmOmegaIsSet" => 1000
-    | "ThmUniversalClassInductive" => 1017
-    | "ThmOmegaInductive" => 1028
-    | "ThmOrdinalsInductive" => 1040
-    | "ThmOmegaTransitive" => 1052
-    | "ThmOmegaOrdinal" => 1064
-    | "ThmOmegaInOrdinals" => 1076
-    | "DefIsCardinal" => 1088
-    | "ThmOmegaCardinal" => 1102
-    | "ThmOrdinalsCardinal" => 1114
-    | "ThmUniversalClassNotCardinal" => 1126
-    | "DefGrothendieckUniverse" => 1138
-    | "ThmUniversalClassIsUniverse" => 1229
-    | "AxmUniversalClassIsUniverseBackup" => 1241
-    | "AxmTarskiUniverses" => 1151
-    | "ThmTransitiveClassInduction" => 1165
-    | "AxmSoundnessOfBaseTheory" => 1177
-    | "AxmSoundnessOfFullTheory" => 1189
-    | "AxmCompletenessOfFullTheory" => 1201
-    | "AxmSemanticCompletenessOfFullTheory" => 1201
-    | "AxmNegationCompletenessOfFullTheory" => 1215
-    | "AxmBaseSubtheoryOfFull" => 1227
-    | "DefDunaevOrderedPair" => 870
-    | "ThmDunaevFirstProjection" => 880
-    | "ThmDunaevSecondProjection" => 890
-    | "DefLimitOrdinal" => 900
-    | "DefIndexedUnionClosed" => 910
-    | "DefVonNeumannStageLaws" => 920
-    | "DefVonNeumannStageGraph" => 930
-    | "DefSetRankLaws" => 940
-    | "DefSetRankGraph" => 950
-    | "ThmUniverseInterOnIsOrdinal" => 960
-    | "ThmUniverseUnionClosedFromIndexedUnion" => 970
-    | "ThmUniverseInterOnIsLimitOrdinal" => 980
-    | "ThmVonNeumannStageSubUniverse" => 990
-    | "ThmUniverseSubVonNeumannStage" => 1000
-    | "ThmUniverseEqVonNeumannStageInterOn" => 1010
-    | "DefDomainRestriction" => 1020
-    | "DefTransfiniteApproximation" => 1030
-    | "DefTransfiniteRecursionGraph" => 1040
-    | "DefVonNeumannStepGenerator" => 1050
-    | "ThmTransfiniteApproxCoherence" => 1060
-    | "ThmTransfiniteRecursionEquation" => 1070
-    | "ThmTransfiniteRecursionUniqueness" => 1080
-    | "ThmVonNeumannHierarchyByTransfiniteRecursion" => 1090
-    | "DefMetaInstantiation" => 1430
-    | "DefMetaGeneralisation" => 1362
-    | "DefMetaConecessitation" => 1376
-    | "DefAtMostOneBinder" => 1306
-    | "DefExistsUniqueBinder" => 1419
-    | "AxmMetaClassComprehension" => 1294
-    | "ThmLoeb" => 1391
-    | "ThmSecondIncompleteness" => 1405
-    | _ => 1;
+  let
+    val needle = "(\"" ^ ename ^ "\","
+    fun extract_fn_name s =
+      let
+        val tokens = String.tokens (fn c => not (Char.isAlphaNum c orelse c = #"_")) s
+      in
+        case tokens of
+            _ :: fn_nm :: _ => SOME fn_nm
+          | _ => NONE
+      end
+    val opt_fn =
+      case List.find (fn (_, s) => String.isSubstring needle s) dynamic_entries_lines of
+          SOME (_, s) => extract_fn_name s
+        | NONE => NONE
+    fun find_def fn_nm =
+      let
+        val p1 = "fun " ^ fn_nm ^ " "
+        val p2 = "fun " ^ fn_nm ^ "("
+        val p3 = "val " ^ fn_nm ^ " "
+      in
+        case List.find (fn (_, s) =>
+               String.isPrefix p1 s orelse String.isPrefix p2 s orelse String.isPrefix p3 s)
+             dynamic_entries_lines of
+            SOME (ln, _) => SOME ln
+          | NONE => NONE
+      end
+  in
+    case opt_fn of
+        SOME fn_nm =>
+          (case find_def fn_nm of
+               SOME ln => ln
+             | NONE => 1)
+      | NONE => 1
+  end;
 
 (* Strip redcover [term@Type] annotations from the typed SML Kernel AST to verify build-time 1-to-1
    equivalence with the rendered formula. *)
@@ -2210,10 +2129,10 @@ fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list
   case ename of
       "ThmLoeb" =>
         (["AxmPropWeakening", "AxmPropFrege", "RulModusPonens"],
-         ["DefMetaInstantiation", "DefMetaGeneralisation", "HBL_D1_D2_D3", "DiagonalLemma_10StepTrace"])
+         ["DefMetaInstantiation", "DefMetaGeneralisation", "DiagonalLemma", "HBL_D1_D2_D3"])
     | "ThmSecondIncompleteness" =>
         (["AxmPropWeakening", "AxmPropFrege", "AxmPropNegElim", "AxmPropNegIntro", "RulModusPonens"],
-         ["DefMetaInstantiation", "DefMetaGeneralisation", "HBL_D1_D2_D3", "ThmLoeb_5StepTrace"])
+         ["DefMetaInstantiation", "DefMetaGeneralisation", "ThmLoeb", "HBL_D1_D2"])
     | _ =>
         (case lookup_thm_kernel_witness ename of
             SOME th =>
