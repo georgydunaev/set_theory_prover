@@ -183,7 +183,9 @@ val word_symbols : (string * string * string * string) list = [
   ("Stmt",           "symbols/stmt-sort.html", "Metatheoretic Sequent / Statement sort (Stmt)", "\\mathsf{Stmt}"),
   ("Theory",         "symbols/theory-sort.html", "Object & Metatheory sort (Theory; MKTD1-theory in MKTD1-system, MKTD2-theory in MKTD2-system)", "\\mathsf{Theory}"),
   ("Prf",            "symbols/prf-sort.html", "Formal Proof Certificate sort (Prf)", "\\mathsf{Prf}"),
-  ("LCEWIP",         "symbols/lcewip-sort.html", "Large conglomerate expression internal kernel sort marker (LCEWIP)", "\\mathsf{LCEWIP}"),
+  ("Term",           "symbols/lcewip-sort.html", "Polymorphic Term sort (Term / Term.Expression, Constructor: UTerm)", "\\mathsf{Term}"),
+  ("LOE",            "symbols/lcewip-sort.html", "Large Object Expression sort (LOE, Constructor: ULOE)", "\\mathsf{LOE}"),
+  ("LCEWIP",         "symbols/lcewip-sort.html", "Polymorphic Term Expression sort (Term.Expression, formerly LCEWIP)", "\\mathsf{Term.Expression}"),
   ("Enc",            "symbols/enc.html", "Syntax & Context Variable Encoding functional symbol (Constructor: HC (CpEnc ...))", "\\mathsf{Enc}"),
   ("Dec",            "symbols/dec.html", "Syntax & Context Variable Decoding / Reification functional symbol (Dec)", "\\mathsf{Dec}"),
   ("Emb",            "symbols/emb.html", "Structure-Preserving Syntactic & Semantic Embedding functional symbol (Emb)", "\\mathsf{Emb}"),
@@ -313,6 +315,7 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\136\170",      "symbols/binunion-op.html", "Binary union functional symbol (Constructor: HC (CpBinUnion ...))", "\\cup"),
   ("\226\136\169",      "symbols/bininter-op.html", "Binary intersection functional symbol (Constructor: HC (CpBinInter ...))", "\\cap"),
   ("\226\138\162",      "symbols/turnstile-derivability.html", "Formal derivability turnstile predicate symbol (Constructor: HP (TpHolds (ApStmt ...)))", "\\vdash"),
+  ("\226\148\128\226\148\128\226\148\128", "symbols/turnstile-derivability.html", "Gentzen horizontal inference bar separating rule premises (above) from conclusion (below)", "\\dfrac"),
   ("\226\170\175",      "symbols/card-leq-pred.html", "Less than or equal in cardinality predicate symbol (Constructor: HP (TpLessEq ...))", "\\preceq"),
   ("\226\137\186",      "symbols/card-lt-pred.html", "Strictly less in cardinality predicate symbol (Constructor: HP (TpLess ...))", "\\prec"),
   ("\226\137\161",      "symbols/definitional-eq.html", "Definitional / syntactic identity symbol", "\\equiv"),
@@ -819,6 +822,7 @@ fun unicode_op_to_ansii pat =
   else if pat = "\226\136\170" then " u+ "
   else if pat = "\226\136\169" then " n+ "
   else if pat = "\226\138\162" orelse pat = "\226\138\166" then "|-"
+  else if pat = "\226\148\128\226\148\128\226\148\128" then " --- "
   else if pat = "\226\170\175" then " =<= "
   else if pat = "\226\137\186" then " <= "
   else if pat = "\226\137\161" then " === "
@@ -934,6 +938,8 @@ val ansii_replacements : (string * string) list = [
   ("\226\136\169", " n+ "),
   ("\226\138\162", "|-"),
   ("\226\138\166", "|-"),
+  (" \226\148\128\226\148\128\226\148\128 ", " --- "),
+  ("\226\148\128\226\148\128\226\148\128", "---"),
   ("\226\170\175", " =<= "),
   ("\226\137\186", " <= "),
   ("\226\137\161", " === "),
@@ -1593,7 +1599,7 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
             let
               val concl_raw = (Truth.Expression.dStr dStr_init concl) handle _ => ""
               val fml_str = String.concatWith ", " (List.map (fn fm => (Truth.Expression.dStr dStr_init fm) handle _ => "") fml)
-              val premise_part = if fml_str = "" then "" else fml_str ^ " \226\138\162 "
+              val premise_part = if fml_str = "" then "" else fml_str ^ " \226\148\128\226\148\128\226\148\128 "
             in
               if fml_str = "" then concl_raw else "(" ^ premise_part ^ concl_raw ^ ")"
             end
@@ -2341,6 +2347,72 @@ fun render_proof_term_row base_href ename =
     "            </tr>\n"
   end;
 
+val sInferBarSep = " \226\148\128\226\148\128\226\148\128 ";
+
+fun split_infer_bar (s: string) : (string * string) option =
+  let
+    val sep_len = String.size sInferBarSep
+    val s_len = String.size s
+    fun find_idx i =
+      if i + sep_len > s_len then NONE
+      else if String.substring(s, i, sep_len) = sInferBarSep then SOME i
+      else find_idx (i + 1)
+  in
+    case find_idx 0 of
+        NONE => NONE
+      | SOME idx =>
+          let
+            val left0 = String.substring(s, 0, idx)
+            val right0 = String.extract(s, idx + sep_len, NONE)
+            val left1 =
+              if String.size left0 > 0 andalso String.sub(left0, 0) = #"(" then
+                String.extract(left0, 1, NONE)
+              else left0
+            val right1 =
+              if String.size right0 > 0 andalso String.sub(right0, String.size right0 - 1) = #")" then
+                String.substring(right0, 0, String.size right0 - 1)
+              else right0
+          in
+            SOME (left1, right1)
+          end
+  end;
+
+fun format_unicode_html_base base_href raw_s =
+  case split_infer_bar raw_s of
+      NONE => linkify_unicode_html_base base_href (ansi_to_html raw_s)
+    | SOME (prem_raw, concl_raw) =>
+        let
+          val prem_html = linkify_unicode_html_base base_href (ansi_to_html prem_raw)
+          val concl_html = linkify_unicode_html_base base_href (ansi_to_html concl_raw)
+        in
+          "<span class=\"infer-frac\" title=\"Gentzen horizontal inference rule: premises above the line, conclusion below the line\"><span class=\"infer-num\">" ^ prem_html ^ "</span><span class=\"infer-bar\"></span><span class=\"infer-den\">" ^ concl_html ^ "</span></span>"
+        end;
+
+fun format_ansii_html_base base_href raw_s =
+  case split_infer_bar raw_s of
+      NONE => linkify_ansii_html_base base_href (ansi_to_html raw_s)
+    | SOME (prem_raw, concl_raw) =>
+        let
+          val prem_html = linkify_ansii_html_base base_href (ansi_to_html prem_raw)
+          val concl_html = linkify_ansii_html_base base_href (ansi_to_html concl_raw)
+        in
+          "<span class=\"infer-frac\" title=\"Gentzen horizontal inference rule: premises above the line, conclusion below the line\"><span class=\"infer-num\">" ^ prem_html ^ "</span><span class=\"infer-bar\"></span><span class=\"infer-den\">" ^ concl_html ^ "</span></span>"
+        end;
+
+fun format_latex_linked_base base_href raw_s =
+  case split_infer_bar raw_s of
+      NONE => to_latex_linked_base base_href raw_s
+    | SOME (prem_raw, concl_raw) =>
+        let
+          val prem_ltx = str_replace ",~" " \\quad " (to_latex_linked_base base_href prem_raw)
+          val concl_ltx = to_latex_linked_base base_href concl_raw
+        in
+          "\\dfrac{" ^ prem_ltx ^ "}{" ^ concl_ltx ^ "}"
+        end;
+
+val format_unicode_html = format_unicode_html_base "";
+val format_latex_linked = format_latex_linked_base "";
+
 fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
     val clean_num = clean_plain_text num
@@ -2352,14 +2424,14 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val ml_label_num = ml_label ^ "-" ^ string_to_slug num
     val clean_status = html_escape (clean_plain_text status)
     val b_class = badge_class status
-    val html_formula = linkify_unicode_html_base base_href (ansi_to_html formula)
-    val latex_formula = to_latex_linked_base base_href formula
-    val ansii_formula = linkify_ansii_html_base base_href (ansi_to_html formula)
+    val html_formula = format_unicode_html_base base_href formula
+    val latex_formula = format_latex_linked_base base_href formula
+    val ansii_formula = format_ansii_html_base base_href formula
     val raw_ast = lookup_typed_ast_raw clean_num
     val clean_ast = clean_plain_text raw_ast
-    val html_ast = linkify_unicode_html_base base_href (ansi_to_html raw_ast)
-    val latex_ast = to_latex_linked_base base_href raw_ast
-    val ansii_ast = linkify_ansii_html_base base_href (ansi_to_html raw_ast)
+    val html_ast = format_unicode_html_base base_href raw_ast
+    val latex_ast = format_latex_linked_base base_href raw_ast
+    val ansii_ast = format_ansii_html_base base_href raw_ast
     val clean_judg = clean_plain_text judg_str
     val html_judg = linkify_unicode_html_base base_href (ansi_to_html judg_str)
     val latex_judg = to_latex_linked_base base_href judg_str
@@ -2935,6 +3007,26 @@ fun make_html_head (page_title: string, rel_root: string) =
 "    .formula-latex { display: block; font-size: 1.05rem; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
 "    .formula-ansii { display: block; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
 "    .formula-latex mjx-container, .formula-latex mjx-container > mjx-math { white-space: normal !important; overflow-wrap: anywhere !important; display: inline !important; }\n" ^
+"    .infer-frac {\n" ^
+"      display: inline-flex;\n" ^
+"      flex-direction: column;\n" ^
+"      align-items: center;\n" ^
+"      vertical-align: middle;\n" ^
+"      padding: 0.15rem 0.35rem;\n" ^
+"    }\n" ^
+"    .infer-num {\n" ^
+"      padding: 0 0.35rem 0.2rem 0.35rem;\n" ^
+"      text-align: center;\n" ^
+"    }\n" ^
+"    .infer-bar {\n" ^
+"      width: 100%;\n" ^
+"      border-top: 1.75px solid #cbd5e1;\n" ^
+"      margin: 0.05rem 0;\n" ^
+"    }\n" ^
+"    .infer-den {\n" ^
+"      padding: 0.2rem 0.35rem 0 0.35rem;\n" ^
+"      text-align: center;\n" ^
+"    }\n" ^
 "    body.hide-latex .row-latex, body.hide-latex .formula-latex { display: none !important; }\n" ^
 "    body.hide-unicode .row-unicode, body.hide-unicode .formula-unicode { display: none !important; }\n" ^
 "    body.hide-ansii .row-ansii, body.hide-ansii .formula-ansii { display: none !important; }\n" ^
@@ -3181,8 +3273,8 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     val c_side = clean_plain_text side_cond
     val c_comment = clean_plain_text comment_str
     val c_proof = clean_plain_text proof_status
-    val html_formula = linkify_unicode_html (ansi_to_html formula)
-    val latex_formula = to_latex_linked formula
+    val html_formula = format_unicode_html formula
+    val latex_formula = format_latex_linked formula
     val html_judg = linkify_unicode_html (ansi_to_html judg_str)
     val latex_judg = to_latex_linked judg_str
     val html_side = linkify_unicode_html (ansi_to_html side_cond)

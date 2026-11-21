@@ -549,7 +549,7 @@ fun Huge_Col_Expre_dStr dsz lch = (
   case lch of
     HHI lcp => (
   case lcp of
-    OpWoInPr => lco "LCEWIP"
+    OpWoInPr => lco "Term.Expression" (** previously: lco "LCEWIP" **)
   | OpLOST   => lco "THE TYPE IS LOST!"
   | OpConstructor UTruth  => (sco "Truth")(*sco "Truth"*)(*sco "Bool"*)(* lco "STruth"*)(*symbolic computation bool two bin *)
   | OpSet    => lco "Set"
@@ -1391,7 +1391,7 @@ val _ : unit =
   (
   (Large.Term.Expression.dStr_ref : ((dStr.state) -> (Large.Term.Expre sion) -> string) ref)
   :=
-  (sion_dStr false TWoInPr Large.Term.Expression.Expression.dStr(*_ref*) Large.Term.Expre.dStr)
+  (sion_dStr false TTerm_Expression(*TWoInPr*) Large.Term.Expression.Expression.dStr(*_ref*) Large.Term.Expre.dStr)
   );
 
 fun lte_sort_prefix_and_body (dsz:dStr.state) (lme:Large.Term.Expre sion) : (string * string) =

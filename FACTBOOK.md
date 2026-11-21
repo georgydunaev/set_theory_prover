@@ -60,7 +60,7 @@ There is a strict, non-interchangeable distinction between:
 - Different symbols must have **different personal symbol pages** (`generated/symbols/*.html`), with only two exceptions:
   1. **Dual symbols**, such as paired parentheses, brackets, and multi-token delimiters (`( )`, `[ ]`, `{ | }`, `‹ ›`, `⟦ ⟧`, `⦃ ⦄`, `⦇ ⦈`, `⟨ ⟩`, `let .. in`, `IF .. THEN .. ELSE .. FI`).
   2. **Alphabet letters used as variables** (grouped under `symbols/variables.html` for Latin variables and `symbols/formula-metavariables.html` for Greek formula metavariables).
-- All other distinct symbols, constants, sorts, binders, and predicates (such as `FV`, `FFI`, `NFV`, `Fresh`, `Variable`, `Expression`, `Name`, `Bool`, `Prop`, `Prf`, `LCEWIP`, `[]`, `,`, `.`, `/`, `Model`, `0`, `1`, `2`, `3`, `𝘛`, `𝘍`, `𝘌`, `𝘘`, `𝘞`, `values`, `τ`, `ε`, `=`, `≡`) must each have their own distinct symbol page.
+- All other distinct symbols, constants, sorts, binders, and predicates (such as `FV`, `FFI`, `NFV`, `Fresh`, `Variable`, `Expression`, `Name`, `Bool`, `Prop`, `Prf`, `Term` (`Term.Expression`, formerly `LCEWIP`), `[]`, `,`, `.`, `/`, `Model`, `0`, `1`, `2`, `3`, `𝘛`, `𝘍`, `𝘌`, `𝘘`, `𝘞`, `values`, `τ`, `ε`, `=`, `≡`) must each have their own distinct symbol page.
 
 ---
 

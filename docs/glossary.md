@@ -100,9 +100,9 @@ The metatheory evaluates explicit side conditions at Metalevel 1 before admittin
    - *Formal Meaning:* Variable identifier $x$ does not occur free in formula or expression $\varphi$.
    - *Condition:* $\forall v \in \operatorname{FV}(\varphi), v \neq x$.
    - *Used In:* Universal Abstraction (`RulForallAbstraction` 2.04: $B \to A \vdash B \to \forall x. A$ requires $\operatorname{NFV}(x, B)$) and Existential Elimination (`RulExistsAbstraction` 2.05: $A \to B \vdash (\exists x. A) \to B$ requires $\operatorname{NFV}(x, B)$).
-3. **`LCEWIP` — Large Conglomerate Expression With Incomplete Parameters:**
-   - *Formal Meaning:* The top-level conglomerate sort in `typetheory.ML`.
-   - *Role:* In Morse-Kelley class theory, collections of proper classes cannot be classes themselves without paradox; they are classified as conglomerates. `LCEWIP` is the syntactic AST constructor reserving space for universe hierarchies, reflected metatheory judgements, and parameterized conglomerate signatures.
+3. **`Term.Expression` (formerly `LCEWIP`) — Polymorphic Term Expression Sort:**
+   - *Formal Meaning:* The polymorphic metatheoretic term expression sort (`UTerm` / `TTerm_Expression` / `Large.Term.Expression`) in `typetheory.ML` and `03_printers.ML`.
+   - *Role:* Used in quantifier instantiation schemas (`2.02` and `2.03`, where `[t@Term.Expression]` denotes a syntactic term expression of domain sort `X.Expression`) and for general large conglomerate/term expressions (formerly printed with the temporary placeholder `LCEWIP`).
 4. **`Name` vs `Variable`:**
    - **`Name`:** A pure syntactic token / string identifier (`Name of string`, e.g. `"x"`, `"y"`, `"A"`). Names are un-typed and carry no semantics on their own.
    - **`Variable`:** A typed object-language syntactic variable (`TyVariable_id of Name * Type`, e.g. `(Name "x", TClass)`). A `Variable` pairs an identifier with its sort constraint, enabling deterministic sort-checking in binders and substitution passes.

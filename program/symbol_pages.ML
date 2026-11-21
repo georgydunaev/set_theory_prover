@@ -1153,11 +1153,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "\206\160(A : Prop), A \226\134\146 A",
    [("bool-sort.html", "Semantic Truth-Value Type Bool"), ("fm-sort.html", "Syntactic Formula Sort Fm"), ("prf-sort.html", "Proof Sort Prf")]),
 
-  ("lcewip-sort.html", "LCEWIP", "\\mathsf{LCEWIP}", "Large Conglomerate Expression Sort Placeholder (LCEWIP)", "Metatheoretic AST Sorts", "Internal Kernel Sort Marker",
-   "Internal kernel sort marker <code>LCEWIP</code> for large conglomerate/type expressions in <code>newchecker.ML</code>.",
-   "<p><strong>SML AST Representation:</strong> Emitted by <code>Huge.Col.Expre.dStr</code> for internal large conglomerate expressions.</p>",
-   "LCEWIP",
-   [("type-sort.html", "Conglomerate Type Sort Type"), ("class-type.html", "Default Type Class")]),
+  ("lcewip-sort.html", "Term", "\\mathsf{Term}", "Polymorphic Term Sort (Term / Term.Expression, formerly LCEWIP)", "Metatheoretic AST Sorts", "Polymorphic Term Sort (Constructors: UTerm / TTerm_Expression / OpWoInPr)",
+   "Polymorphic metatheoretic term sort <code>Term</code> (and its stored syntactic expression sort <code>Term.Expression</code>, formerly placeholder <code>LCEWIP</code>) for general large term expressions in <code>newchecker.ML</code> (such as <code>[t@Term.Expression]</code> in quantifier instantiation schemas).",
+   "<p><strong>SML AST Representation:</strong> Represented by <code>UTerm</code> (<code>TTerm = hugf UTerm</code>, <code>TTerm_Expression = addexpr TTerm</code>) and <code>Large.Term.Expression</code> in <code>typetheory.ML</code> and <code>03_printers.ML</code>.</p>",
+   "Term.Expression",
+   [("expression-sort.html", "Parameterized Expression Sort .Expression"), ("type-sort.html", "Conglomerate Type Sort Type"), ("class-type.html", "Default Type Class")]),
 
   ("empty-list-const.html", "[]", "[\\,]", "Empty Hypothesis Context / Empty Class List Constant ([])", "Metatheoretic &amp; Structural Constant", "Ctx   |   Class",
    "Denotes the empty hypothesis context <code>[] : Ctx</code> in sequent judgments <code>(\240\157\152\158, [] \226\138\162 \240\157\155\151)</code> or the empty Dunaev class list <code>[] = \226\136\133</code>.",

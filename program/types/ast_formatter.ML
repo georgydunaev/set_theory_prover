@@ -635,7 +635,7 @@ struct
                             else raw_ty
                           val key = var_name ^ "@" ^ clean_ty
                         in
-                          if raw_ty = "Type" orelse raw_ty = "LCEWIP" orelse List.exists (fn s => s = key) seen then
+                          if raw_ty = "Type" orelse raw_ty = "Term.Expression" orelse raw_ty = "LCEWIP" orelse List.exists (fn s => s = key) seen then
                             scan (close_idx + 1) seen acc
                           else
                             scan (close_idx + 1) (key :: seen) ((var_name, clean_ty) :: acc)
