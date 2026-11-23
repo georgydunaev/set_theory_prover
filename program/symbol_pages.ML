@@ -2149,332 +2149,339 @@ fun clean_symbol_page_title (t: string) : string =
 
 val formation_rule_catalog : (string * string * string * string * string) list = [
   ("FormQuantifier", "F.01", "Quantifier Formula Formation Rule",
-   "((x : Variable), (A : Type), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\226\136\128(x : A)\240\157\155\151) : Fm))",
-   "From a variable identifier x : Variable, a domain conglomerate type A : Type (default Class), and a formula body \240\157\155\151 : Fm, construct a quantified formula (\226\136\128(x : A)\240\157\155\151), (\226\136\131(x : A)\240\157\155\151), (!(x : A)\240\157\155\151), or (\226\136\131!(x : A)\240\157\155\151) of sort Fm (= Bool.Expression)."),
+   "(((x \226\136\183 Variable), (A \226\136\183 Huge_Col.Expression), (\240\157\155\151 \226\136\183 Truth.Expression), (FFora_FmTyBound_Truth_Expression \226\136\183 (Fm_TyBound_t \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((Fora (TyVariable_id (x, A)) \240\157\155\151 \226\136\183 Fm) \226\134\166 (\226\136\128(x : A)\240\157\155\151)))",
+   "Isabelle/HOL4-style higher-order binder formation rule at Metalevel 1: from a bound variable slot x \226\136\183 Variable, a domain conglomerate expression A \226\136\183 Huge_Col.Expression (default TClass = Class), and a formula body \240\157\155\151 \226\136\183 Truth.Expression (= Fm), form the typed abstraction node Fm_TyBound_id (TyBound_id (TyVariable_id (x, A), \240\157\155\151)) \226\136\183 Fm_TyBound_t and apply the constructor FFora_FmTyBound_Truth_Expression (= Fm_id \226\136\152 EInject \226\136\152 HP \226\136\152 TpFora), FExis_FmTyBound_Truth_Expression, FUniq_FmTyBound_Truth_Expression, or FExisUniq_FmTyBound_Truth_Expression to obtain an AST node of sort Fm whose display projection dStr is (\226\136\128(x : A)\240\157\155\151)."),
   ("FormClassComprehension", "F.02", "Class Comprehension Term Formation Rule",
-   "((x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ({x : Class | \240\157\155\151} : Class.Expression))",
-   "From a bound variable identifier x : Variable (ranging over the default type Class, never Set) and a formula \240\157\155\151 : Fm, construct the class comprehension term {x : Class | \240\157\155\151} : Class.Expression (constructor HC (CpKappa ...))."),
+   "(((x \226\136\183 Variable), (\240\157\155\151 \226\136\183 Truth.Expression), (CKappa_FmLBound_Class_Expression \226\136\183 (Fm_LBound_t \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CKappa (Fm_LBound_id (LBound_id (LVariable_id x, \240\157\155\151))) \226\136\183 Class.Expression) \226\134\166 {x : Class | \240\157\155\151}))",
+   "Higher-order class-comprehension binder formation rule at Metalevel 1: from a bound variable slot x \226\136\183 Variable (ranging over the default type Class, never Set) and an object-level formula \240\157\155\151 \226\136\183 Truth.Expression, form the bound abstraction Fm_LBound_id (LBound_id (LVariable_id x, \240\157\155\151)) \226\136\183 Fm_LBound_t and apply CKappa_FmLBound_Class_Expression (= CEInject \226\136\152 HC \226\136\152 CpKappa) to construct {x : Class | \240\157\155\151} \226\136\183 Class.Expression."),
   ("FormDescriptionBinder", "F.03", "Description & Choice Term-Binder Formation Rule",
-   "((x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\206\185(x : Class)\240\157\155\151) : Class.Expression))",
-   "From a bound variable identifier x : Variable (default type Class) and a formula \240\157\155\151 : Fm, construct the definite description term (\206\185(x : Class)\240\157\155\151) or indefinite choice descriptor term (\207\132(x : Class)\240\157\155\151) / (\206\181(x : Class)\240\157\155\151) of sort Class.Expression."),
+   "(((x \226\136\183 Variable), (\240\157\155\151 \226\136\183 Truth.Expression), (CIota_FmLBound_Class_Expression \226\136\183 (Fm_LBound_t \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CIota (Fm_LBound_id (LBound_id (LVariable_id x, \240\157\155\151))) \226\136\183 Class.Expression) \226\134\166 (\206\185(x : Class)\240\157\155\151)))",
+   "Higher-order description and choice binder formation rule at Metalevel 1: from a bound variable slot x \226\136\183 Variable (default type Class) and a formula \240\157\155\151 \226\136\183 Truth.Expression, form Fm_LBound_id (LBound_id (LVariable_id x, \240\157\155\151)) \226\136\183 Fm_LBound_t and apply CIota_FmLBound_Class_Expression (= CEInject \226\136\152 HC \226\136\152 CpIota) or CEps_FmLBound_Class_Expression (= CEInject \226\136\152 HC \226\136\152 CpEps) to construct (\206\185(x : Class)\240\157\155\151) or (\207\132(x : Class)\240\157\155\151) / (\206\181(x : Class)\240\157\155\151) of sort Class.Expression."),
   ("FormDependentBinder", "F.04", "Lambda, Dependent Sum & Dependent Product Formation Rule",
-   "((x : Variable), (A : Type), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 (\206\160(B) : Class.Expression))",
-   "From a family or variable-indexed class expression B, construct the dependent sum class \206\163(B), dependent product class \206\160(B), or lambda family abstraction (\206\187(x : A). t) of sort Class.Expression (or Type in MKTD2-system)."),
+   "(((B \226\136\183 Class.Expression), (CPi_Class_Class_Expression \226\136\183 (Class.Expression \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CPi B \226\136\183 Class.Expression) \226\134\166 \206\160(B)))",
+   "From a class-family expression B \226\136\183 Class.Expression, apply CSigma_Class_Class_Expression (= CEInject \226\136\152 HC \226\136\152 CpSigma) or CPi_Class_Class_Expression (= CEInject \226\136\152 HC \226\136\152 CpPi) to construct the dependent sum model \206\163(B) or dependent product model \206\160(B) of sort Class.Expression (and in MKTD2-system, Lam / Sigma / Pi in dependent_syntax.ML)."),
   ("FormLetSubstitution", "F.05", "Explicit Local Substitution (let-in) Formation Rule",
-   "((v : Variable), (t : A.Expression), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((let v = t in \240\157\155\151) : Fm))",
-   "From a target variable v : Variable, a replacement expression t : A.Expression, and a body expression \240\157\155\151 : B.Expression, construct the explicit capture-avoiding substitution expression (let v = t in \240\157\155\151) : B.Expression (constructor ELet / ESubst)."),
+   "(((v \226\136\183 Variable), (t \226\136\183 A.Expression), (\240\157\155\151 \226\136\183 Truth.Expression)) \226\148\128\226\148\128\226\148\128 ((ELet (A, TTruth, t, LBound_id (LVariable_id v, \240\157\155\151)) \226\136\183 Fm) \226\134\166 (let v = t in \240\157\155\151)))",
+   "Functorial MAKE expression-builder formation rule at Metalevel 1: from a bound variable slot v \226\136\183 Variable, a replacement expression t \226\136\183 A.Expression, and a body expression \240\157\155\151 \226\136\183 B.Expression, apply ELet (and ESubst) in datatype EXP (typetheory.ML:804) to construct (let v = t in \240\157\155\151) \226\136\183 B.Expression."),
   ("FormNullaryFormulaConst", "F.06", "0-ary Propositional Formula Constant Formation Rule",
-   "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\226\138\164 : Fm))",
-   "0-ary formula formation rule: Verum (\226\138\164) and Falsum (\226\138\165) are atomic well-formed formulas of sort Fm (= Bool.Expression) requiring zero sub-expression premises."),
+   "(((TpTop \226\136\183 Truth_p), (HPTop \226\136\183 Truth.Expre)) \226\148\128\226\148\128\226\148\128 ((FTop_Truth_Expression \226\136\183 Fm) \226\134\166 \226\138\164))",
+   "0-ary formula constructor formation rule across Stages 1a\226\128\1471c: pattern constructors TpTop / TpBot \226\136\183 Truth_p inject via HP into HPTop / HPBot \226\136\183 Truth.Expre and via Fm_id \226\136\152 EInject into FTop_Truth_Expression / FBot_Truth_Expression \226\136\183 Fm (= Truth.Expression), displaying as \226\138\164 and \226\138\165."),
   ("FormUnaryConnective", "F.07", "Unary Logical Connective Formation Rule",
-   "((\240\157\155\130 : Fm) \226\148\128\226\148\128\226\148\128 ((\194\172\240\157\155\130) : Fm))",
-   "From a well-formed formula \240\157\155\130 : Fm, construct the negated formula (\194\172\240\157\155\130) : Fm (constructor HP (TpNeg ...))."),
+   "(((\240\157\155\130 \226\136\183 Truth.Expression), (FNeg_Truth_Truth_Expression \226\136\183 (Truth.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FNeg \240\157\155\130 \226\136\183 Fm) \226\134\166 (\194\172\240\157\155\130)))",
+   "Unary formula constructor formation rule at Metalevel 1: from \240\157\155\130 \226\136\183 Truth.Expression (= Fm), apply FNeg_Truth_Truth_Expression (= Fm_id \226\136\152 EInject \226\136\152 HP \226\136\152 TpNeg) to construct FNeg \240\157\155\130 \226\136\183 Fm, displaying as (\194\172\240\157\155\130)."),
   ("FormBinaryConnective", "F.08", "Binary Logical Connective Formation Rule",
-   "((\240\157\155\130 : Fm), (\240\157\155\131 : Fm) \226\148\128\226\148\128\226\148\128 ((\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131) : Fm))",
-   "From two well-formed formulas \240\157\155\130 : Fm and \240\157\155\131 : Fm, construct the compound formula (\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131), (\240\157\155\130 \226\159\183 \240\157\155\131), (\240\157\155\130 \226\136\167 \240\157\155\131), or (\240\157\155\130 \226\136\168 \240\157\155\131) of sort Fm."),
+   "(((\240\157\155\130 \226\136\183 Truth.Expression), (\240\157\155\131 \226\136\183 Truth.Expression), (FImpl_Truth_Truth_Truth_Expression \226\136\183 ((Truth.Expression \195\151 Truth.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FImpl (\240\157\155\130, \240\157\155\131) \226\136\183 Fm) \226\134\166 (\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131)))",
+   "Binary formula constructor formation rule at Metalevel 1: from \240\157\155\130 \226\136\183 Truth.Expression and \240\157\155\131 \226\136\183 Truth.Expression, apply FImpl_Truth_Truth_Truth_Expression, FIff_Truth_Truth_Truth_Expression, FAnd_Truth_Truth_Truth_Expression, or FOr_Truth_Truth_Truth_Expression (= Fm_id \226\136\152 EInject \226\136\152 HP \226\136\152 Tp*) to construct the compound formula of sort Fm."),
   ("FormNullaryClassConst", "F.09", "0-ary Class Constant Formation Rule",
-   "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\226\136\133 : Class.Expression))",
-   "0-ary class-term formation rule: constants \226\136\133, V, On, \207\137, VStageGraph, SetRankGraph, and von Neumann numerals 0, 1, 2, 3 are atomic well-formed class terms of sort Class.Expression."),
+   "(((CpEmptySet \226\136\183 Class_p), (CHEmptySet \226\136\183 Class.Expre)) \226\148\128\226\148\128\226\148\128 ((CEmptySet_Class_Expression \226\136\183 Class.Expression) \226\134\166 \226\136\133))",
+   "0-ary class-expression constructor formation rule across Stages 1a\226\128\1471c: pattern constructor Cp<Stem> \226\136\183 Class_p injects via HC into CH<Stem> \226\136\183 Class.Expre and via CEInject into C<Stem>_Class_Expression \226\136\183 Class.Expression (while semantic Class itself is Nonstored.t at Metalevel 0)."),
   ("FormUnaryClassOp", "F.10", "Unary Class Functional Symbol Formation Rule",
-   "((K : Class.Expression) \226\148\128\226\148\128\226\148\128 (\240\157\146\171(K) : Class.Expression))",
-   "From one class term K : Class.Expression, construct the unary functional application \240\157\146\171(K), \226\139\131K, \226\139\130K, Dom(K), {K}, |K|, pr1(K), pr2(K), TransfiniteRec(K), or VonNeumannStepG(K) of sort Class.Expression."),
+   "(((K \226\136\183 Class.Expression), (CPower_Class_Class_Expression \226\136\183 (Class.Expression \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CPower K \226\136\183 Class.Expression) \226\134\166 \240\157\146\171(K)))",
+   "Unary class-expression constructor formation rule at Metalevel 1: from K \226\136\183 Class.Expression, apply C<Stem>_Class_Class_Expression (= CEInject \226\136\152 HC \226\136\152 Cp<Stem>, using the meta-level functional arrow \226\159\190 distinct from object-level set-function notation f : A \226\134\146 B) to construct the unary class expression of sort Class.Expression."),
   ("FormBinaryClassOp", "F.11", "Binary Class Functional Symbol Formation Rule",
-   "((A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((A \226\136\170 B) : Class.Expression))",
-   "From two class terms A : Class.Expression and B : Class.Expression, construct the binary functional term (A \226\136\170 B), (A \226\136\169 B), {A, B}, (A, B), opairK(A, B), mark(A, B), valOf(A, B), A[B], or Restrict(A, B) of sort Class.Expression."),
+   "(((A \226\136\183 Class.Expression), (B \226\136\183 Class.Expression), (CBinUnion_Class_Class_Class_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CBinUnion (A, B) \226\136\183 Class.Expression) \226\134\166 (A \226\136\170 B)))",
+   "Binary class-expression constructor formation rule at Metalevel 1: from A \226\136\183 Class.Expression and B \226\136\183 Class.Expression, apply C<Stem>_Class_Class_Class_Expression (= CEInject \226\136\152 HC \226\136\152 Cp<Stem>) to construct the binary class expression of sort Class.Expression."),
   ("FormTernaryClassOp", "F.12", "Ternary & Conditional Functional Symbol Formation Rule",
-   "((\240\157\155\153 : Fm), (A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((IF \240\157\155\153 THEN A ELSE B FI) : Class.Expression))",
-   "From three (or four) sub-expressions, construct the conditional or substitution functional term (IF \240\157\155\153 THEN A ELSE B FI), SubstVar(t, x, v), simple_if(T_e, b, t_1, t_2), or if_dep(b, t_1, t_2)."),
+   "(((\240\157\155\153 \226\136\183 Truth.Expression), (A \226\136\183 Class.Expression), (B \226\136\183 Class.Expression), (CCond_Truth_Class_Class_Class_Expression \226\136\183 ((Truth.Expression \195\151 Class.Expression \195\151 Class.Expression) \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CCond (\240\157\155\153, A, B) \226\136\183 Class.Expression) \226\134\166 (IF \240\157\155\153 THEN A ELSE B FI)))",
+   "Ternary class-expression constructor formation rule at Metalevel 1: apply CCond_Truth_Class_Class_Class_Expression (= CEInject \226\136\152 HC \226\136\152 CpCond) or CSubstVar_Class_Class_Class_Class_Expression (= CEInject \226\136\152 HC \226\136\152 CpSubstVar) to construct the conditional or variable-substitution class expression."),
   ("FormUnaryClassPred", "F.13", "Unary Class Predicate Symbol Formation Rule",
-   "((X : Class.Expression) \226\148\128\226\148\128\226\148\128 ((X set) : Fm))",
-   "From one class term X : Class.Expression, construct the unary predicate formula (X set), (X proper), Tr(X), Ord(X), Ind(X), Card(X), Hereditary(X), Powerful(X), Pairful(X), Tight(X), (X universe), (X singleton), (X set-valued), (X concentrated set values), (X flat proper values), (X family), (X class-function), (X injective), (X function), (X semi-singleton), NatModel(X), LimitOrd(X), IndexedUnionClosed(X), or VStageLaws(X) of sort Fm."),
+   "(((X \226\136\183 Class.Expression), (FIsSet_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FIsSet X \226\136\183 Fm) \226\134\166 (X set)))",
+   "Unary class-predicate constructor formation rule at Metalevel 1: from X \226\136\183 Class.Expression, apply F<Stem>_Class_Truth_Expression (= Fm_id \226\136\152 EInject \226\136\152 HP \226\136\152 Tp<Stem>) to construct the predicate formula of sort Fm (= Truth.Expression)."),
   ("FormBinaryClassPred", "F.14", "Binary Class Predicate Symbol Formation Rule",
-   "((X : Class.Expression), (Y : Class.Expression) \226\148\128\226\148\128\226\148\128 ((X \226\136\136 Y) : Fm))",
-   "From two class terms X : Class.Expression and Y : Class.Expression, construct the binary relation formula (X \226\136\136 Y), (X \226\136\137 Y), (X = Y), (X \226\137\160 Y), (X \226\138\134 Y), (X sss Y), (X \226\170\175 Y), (X \226\137\186 Y), SetRankLaws(X, Y), or TransfiniteApprox(X, Y) of sort Fm."),
+   "(((X \226\136\183 Class.Expression), (Y \226\136\183 Class.Expression), (FIn_Class_Class_Truth_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FIn (X, Y) \226\136\183 Fm) \226\134\166 (X \226\136\136 Y)))",
+   "Binary class-predicate constructor formation rule at Metalevel 1: from X \226\136\183 Class.Expression and Y \226\136\183 Class.Expression, apply F<Stem>_Class_Class_Truth_Expression (= Fm_id \226\136\152 EInject \226\136\152 HP \226\136\152 Tp<Stem>) to construct the relational formula of sort Fm."),
   ("FormTypeConstructor", "F.15", "Conglomerate Type, Variable & Sort Formation Rule",
-   "((A : Type), (B : Type) \226\148\128\226\148\128\226\148\128 ((A \226\134\146 B) : Type))",
-   "Syntactic formation rule for foundational conglomerate types (Class, Bool, Prop, Unit, Void, Type), syntactic AST sorts (Fm, Stmt, Ctx, Theory, Prf, Variable, Name, A.Expression), typed variables, and binary type constructors (A \226\134\146 B, A \226\134\148 B, A \195\151 B)."),
+   "(((A \226\136\183 UCol), (UExpression \226\136\183 (UCol \226\159\190 UCol))) \226\148\128\226\148\128\226\148\128 ((addexpr A \226\136\183 UCol) \226\134\166 A.Expression))",
+   "Metatheoretic sort and conglomerate type formation rule across UCol, Huge_Col (LPredicate : Class \226\134\146 Bool), and MKTD2-system type constructors (TArrow, TIff, TProd, UUnit, UVoid)."),
   ("FormMetaHygiene", "F.16", "Metatheoretic Reflection, Derivability & Hygiene Formation Rule",
-   "((t : X.Expression), (x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (Fm.FFI(t, x, \240\157\155\151) : Fm))",
-   "Syntactic formation rule for metatheoretic quotation (\226\128\185e\226\128\186), antiquotation (\226\159\168u\226\159\169), valuation (\226\159\166e\226\159\167, eval, \206\188_A), coding (Enc, Dec, Emb), formal derivability (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151), and syntactic hygiene operators (FV, IFV, FFI, NFV, Fresh).")
+   "(((t \226\136\183 Large.Term.Expression), (x \226\136\183 Variable.Expression), (\240\157\155\151 \226\136\183 Fm.Expression)) \226\148\128\226\148\128\226\148\128 ((HP (TpFFI (TClass, t, x, \240\157\155\151)) \226\136\183 Truth.Expre) \226\134\166 Fm.FFI(t, x, \240\157\155\151)))",
+   "Metalevel 2 reflection, derivability, and syntactic hygiene formation rule: operates on reified Level-2 syntactic expressions (Large.Term.Expression / Fm.Expression via HQuote / HLT) to form TpFFI, TpIFV, TpCtxIFV, TpNFV, TpHolds (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151), and Goedel coding operators (Enc, Dec, Emb).")
 ];
 
 fun lookup_formation_catalog form_id =
   case List.find (fn (id, _, _, _, _) => id = form_id) formation_rule_catalog of
       SOME r => r
-    | NONE => ("FormTypeConstructor", "F.15", "Conglomerate Type, Variable & Sort Formation Rule", "((A : Type), (B : Type) \226\148\128\226\148\128\226\148\128 ((A \226\134\146 B) : Type))", "");
+    | NONE => ("FormTypeConstructor", "F.15", "Conglomerate Type, Variable & Sort Formation Rule", "(((A \226\136\183 UCol), (UExpression \226\136\183 (UCol \226\159\190 UCol))) \226\148\128\226\148\128\226\148\128 ((addexpr A \226\136\183 UCol) \226\134\166 A.Expression))", "");
 
 fun symbol_formation_rule_info slug =
   let
     val (form_id, custom_rule) =
       case slug of
           "forall-binder.html" =>
-            ("FormQuantifier", "((x : Variable), (A : Type), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\226\136\128(x : A)\240\157\155\151) : Fm))")
+            ("FormQuantifier", "(((x \226\136\183 Variable), (A \226\136\183 Huge_Col.Expression), (\240\157\155\151 \226\136\183 Truth.Expression), (FFora_FmTyBound_Truth_Expression \226\136\183 (Fm_TyBound_t \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((Fora (TyVariable_id (x, A)) \240\157\155\151 \226\136\183 Fm) \226\134\166 (\226\136\128(x : A)\240\157\155\151)))")
         | "exists-binder.html" =>
-            ("FormQuantifier", "((x : Variable), (A : Type), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\226\136\131(x : A)\240\157\155\151) : Fm))")
+            ("FormQuantifier", "(((x \226\136\183 Variable), (A \226\136\183 Huge_Col.Expression), (\240\157\155\151 \226\136\183 Truth.Expression), (FExis_FmTyBound_Truth_Expression \226\136\183 (Fm_TyBound_t \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((Exis (TyVariable_id (x, A)) \240\157\155\151 \226\136\183 Fm) \226\134\166 (\226\136\131(x : A)\240\157\155\151)))")
         | "uniq-binder.html" =>
-            ("FormQuantifier", "((v : Variable), (A : Type), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((!(v : A)\240\157\155\151) : Fm))")
+            ("FormQuantifier", "(((v \226\136\183 Variable), (A \226\136\183 Huge_Col.Expression), (\240\157\155\151 \226\136\183 Truth.Expression), (FUniq_FmTyBound_Truth_Expression \226\136\183 (Fm_TyBound_t \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((Uniq (TyVariable_id (v, A)) \240\157\155\151 \226\136\183 Fm) \226\134\166 (!(v : A)\240\157\155\151)))")
         | "exists-uniq-binder.html" =>
-            ("FormQuantifier", "((v : Variable), (A : Type), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\226\136\131!(v : A)\240\157\155\151) : Fm))")
+            ("FormQuantifier", "(((v \226\136\183 Variable), (A \226\136\183 Huge_Col.Expression), (\240\157\155\151 \226\136\183 Truth.Expression), (FExisUniq_FmTyBound_Truth_Expression \226\136\183 (Fm_TyBound_t \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((ExisUniq (TyVariable_id (v, A)) \240\157\155\151 \226\136\183 Fm) \226\134\166 (\226\136\131!(v : A)\240\157\155\151)))")
         | "binders.html" =>
-            ("FormQuantifier", "((x : Variable), (A : Type), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\226\136\128(x : A)\240\157\155\151) : Fm))")
+            ("FormQuantifier", "(((x \226\136\183 Variable), (A \226\136\183 Huge_Col.Expression), (\240\157\155\151 \226\136\183 Truth.Expression), (FFora_FmTyBound_Truth_Expression \226\136\183 (Fm_TyBound_t \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((Fora (TyVariable_id (x, A)) \240\157\155\151 \226\136\183 Fm) \226\134\166 (\226\136\128(x : A)\240\157\155\151)))")
         | "class-comprehension.html" =>
-            ("FormClassComprehension", "((x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ({x : Class | \240\157\155\151} : Class.Expression))")
+            ("FormClassComprehension", "(((x \226\136\183 Variable), (\240\157\155\151 \226\136\183 Truth.Expression), (CKappa_FmLBound_Class_Expression \226\136\183 (Fm_LBound_t \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CKappa (Fm_LBound_id (LBound_id (LVariable_id x, \240\157\155\151))) \226\136\183 Class.Expression) \226\134\166 {x : Class | \240\157\155\151}))")
         | "iota-binder.html" =>
-            ("FormDescriptionBinder", "((x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\206\185(x : Class)\240\157\155\151) : Class.Expression))")
+            ("FormDescriptionBinder", "(((x \226\136\183 Variable), (\240\157\155\151 \226\136\183 Truth.Expression), (CIota_FmLBound_Class_Expression \226\136\183 (Fm_LBound_t \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CIota (Fm_LBound_id (LBound_id (LVariable_id x, \240\157\155\151))) \226\136\183 Class.Expression) \226\134\166 (\206\185(x : Class)\240\157\155\151)))")
         | "eps-binder.html" =>
-            ("FormDescriptionBinder", "((x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\206\181(x : Class)\240\157\155\151) : Class.Expression))")
+            ("FormDescriptionBinder", "(((x \226\136\183 Variable), (\240\157\155\151 \226\136\183 Truth.Expression), (CEps_FmLBound_Class_Expression \226\136\183 (Fm_LBound_t \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CEps (Fm_LBound_id (LBound_id (LVariable_id x, \240\157\155\151))) \226\136\183 Class.Expression) \226\134\166 (\206\181(x : Class)\240\157\155\151)))")
         | "tau-binder.html" =>
-            ("FormDescriptionBinder", "((x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\207\132(x : Class)\240\157\155\151) : Class.Expression))")
+            ("FormDescriptionBinder", "(((x \226\136\183 Variable), (\240\157\155\151 \226\136\183 Truth.Expression), (CEps_FmLBound_Class_Expression \226\136\183 (Fm_LBound_t \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CEps (Fm_LBound_id (LBound_id (LVariable_id x, \240\157\155\151))) \226\136\183 Class.Expression) \226\134\166 (\207\132(x : Class)\240\157\155\151)))")
         | "lambda-binder.html" =>
-            ("FormDependentBinder", "((x : Variable), (A : Type), (t : Class.Expression) \226\148\128\226\148\128\226\148\128 ((\206\187(x : A). t) : Class.Expression))")
+            ("FormDependentBinder", "(((x \226\136\183 Variable), (A \226\136\183 Type), (t \226\136\183 Class.Expression)) \226\148\128\226\148\128\226\148\128 ((Lam (x, A, t) \226\136\183 Class.Expression) \226\134\166 (\206\187(x : A). t)))")
         | "sigma-binder.html" =>
-            ("FormDependentBinder", "((B : Class.Expression) \226\148\128\226\148\128\226\148\128 (\206\163(B) : Class.Expression))")
+            ("FormDependentBinder", "(((B \226\136\183 Class.Expression), (CSigma_Class_Class_Expression \226\136\183 (Class.Expression \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CSigma B \226\136\183 Class.Expression) \226\134\166 \206\163(B)))")
         | "pi-binder.html" =>
-            ("FormDependentBinder", "((B : Class.Expression) \226\148\128\226\148\128\226\148\128 (\206\160(B) : Class.Expression))")
+            ("FormDependentBinder", "(((B \226\136\183 Class.Expression), (CPi_Class_Class_Expression \226\136\183 (Class.Expression \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CPi B \226\136\183 Class.Expression) \226\134\166 \206\160(B)))")
         | "let-binder.html" =>
-            ("FormLetSubstitution", "((v : Variable), (t : A.Expression), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((let v = t in \240\157\155\151) : Fm))")
+            ("FormLetSubstitution", "(((v \226\136\183 Variable), (t \226\136\183 A.Expression), (\240\157\155\151 \226\136\183 Truth.Expression)) \226\148\128\226\148\128\226\148\128 ((ELet (A, TTruth, t, LBound_id (LVariable_id v, \240\157\155\151)) \226\136\183 Fm) \226\134\166 (let v = t in \240\157\155\151)))")
         | "in-let-kw.html" =>
-            ("FormLetSubstitution", "((v : Variable), (t : A.Expression), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((let v = t in \240\157\155\151) : Fm))")
+            ("FormLetSubstitution", "(((v \226\136\183 Variable), (t \226\136\183 A.Expression), (\240\157\155\151 \226\136\183 Truth.Expression)) \226\148\128\226\148\128\226\148\128 ((ELet (A, TTruth, t, LBound_id (LVariable_id v, \240\157\155\151)) \226\136\183 Fm) \226\134\166 (let v = t in \240\157\155\151)))")
         | "substitution-let.html" =>
-            ("FormLetSubstitution", "((v : Variable), (t : A.Expression), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((let v = t in \240\157\155\151) : Fm))")
+            ("FormLetSubstitution", "(((v \226\136\183 Variable), (t \226\136\183 A.Expression), (\240\157\155\151 \226\136\183 Truth.Expression)) \226\148\128\226\148\128\226\148\128 ((ELet (A, TTruth, t, LBound_id (LVariable_id v, \240\157\155\151)) \226\136\183 Fm) \226\134\166 (let v = t in \240\157\155\151)))")
         | "top-const.html" =>
-            ("FormNullaryFormulaConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\226\138\164 : Fm))")
+            ("FormNullaryFormulaConst", "(((TpTop \226\136\183 Truth_p), (HPTop \226\136\183 Truth.Expre)) \226\148\128\226\148\128\226\148\128 ((FTop_Truth_Expression \226\136\183 Fm) \226\134\166 \226\138\164))")
         | "bot-const.html" =>
-            ("FormNullaryFormulaConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\226\138\165 : Fm))")
+            ("FormNullaryFormulaConst", "(((TpBot \226\136\183 Truth_p), (HPBot \226\136\183 Truth.Expre)) \226\148\128\226\148\128\226\148\128 ((FBot_Truth_Expression \226\136\183 Fm) \226\134\166 \226\138\165))")
         | "neg-conn.html" =>
-            ("FormUnaryConnective", "((\240\157\155\130 : Fm) \226\148\128\226\148\128\226\148\128 ((\194\172\240\157\155\130) : Fm))")
+            ("FormUnaryConnective", "(((\240\157\155\130 \226\136\183 Truth.Expression), (FNeg_Truth_Truth_Expression \226\136\183 (Truth.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FNeg \240\157\155\130 \226\136\183 Fm) \226\134\166 (\194\172\240\157\155\130)))")
         | "impl-conn.html" =>
-            ("FormBinaryConnective", "((\240\157\155\130 : Fm), (\240\157\155\131 : Fm) \226\148\128\226\148\128\226\148\128 ((\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131) : Fm))")
+            ("FormBinaryConnective", "(((\240\157\155\130 \226\136\183 Truth.Expression), (\240\157\155\131 \226\136\183 Truth.Expression), (FImpl_Truth_Truth_Truth_Expression \226\136\183 ((Truth.Expression \195\151 Truth.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FImpl (\240\157\155\130, \240\157\155\131) \226\136\183 Fm) \226\134\166 (\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131)))")
         | "iff-conn.html" =>
-            ("FormBinaryConnective", "((\240\157\155\130 : Fm), (\240\157\155\131 : Fm) \226\148\128\226\148\128\226\148\128 ((\240\157\155\130 \226\159\183 \240\157\155\131) : Fm))")
+            ("FormBinaryConnective", "(((\240\157\155\130 \226\136\183 Truth.Expression), (\240\157\155\131 \226\136\183 Truth.Expression), (FIff_Truth_Truth_Truth_Expression \226\136\183 ((Truth.Expression \195\151 Truth.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FIff (\240\157\155\130, \240\157\155\131) \226\136\183 Fm) \226\134\166 (\240\157\155\130 \226\159\183 \240\157\155\131)))")
         | "and-conn.html" =>
-            ("FormBinaryConnective", "((\240\157\155\130 : Fm), (\240\157\155\131 : Fm) \226\148\128\226\148\128\226\148\128 ((\240\157\155\130 \226\136\167 \240\157\155\131) : Fm))")
+            ("FormBinaryConnective", "(((\240\157\155\130 \226\136\183 Truth.Expression), (\240\157\155\131 \226\136\183 Truth.Expression), (FAnd_Truth_Truth_Truth_Expression \226\136\183 ((Truth.Expression \195\151 Truth.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FAnd (\240\157\155\130, \240\157\155\131) \226\136\183 Fm) \226\134\166 (\240\157\155\130 \226\136\167 \240\157\155\131)))")
         | "or-conn.html" =>
-            ("FormBinaryConnective", "((\240\157\155\130 : Fm), (\240\157\155\131 : Fm) \226\148\128\226\148\128\226\148\128 ((\240\157\155\130 \226\136\168 \240\157\155\131) : Fm))")
+            ("FormBinaryConnective", "(((\240\157\155\130 \226\136\183 Truth.Expression), (\240\157\155\131 \226\136\183 Truth.Expression), (FOr_Truth_Truth_Truth_Expression \226\136\183 ((Truth.Expression \195\151 Truth.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FOr (\240\157\155\130, \240\157\155\131) \226\136\183 Fm) \226\134\166 (\240\157\155\130 \226\136\168 \240\157\155\131)))")
         | "emptyset-const.html" =>
-            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\226\136\133 : Class.Expression))")
+            ("FormNullaryClassConst", "(((CpEmptySet \226\136\183 Class_p), (CHEmptySet \226\136\183 Class.Expre)) \226\148\128\226\148\128\226\148\128 ((CEmptySet_Class_Expression \226\136\183 Class.Expression) \226\134\166 \226\136\133))")
         | "universal-class-const.html" =>
-            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\240\157\146\177 : Class.Expression))")
+            ("FormNullaryClassConst", "(((CpUnivClass \226\136\183 Class_p), (CHUnivClass \226\136\183 Class.Expre)) \226\148\128\226\148\128\226\148\128 ((CUnivClass_Class_Expression \226\136\183 Class.Expression) \226\134\166 \240\157\146\177))")
         | "on-const.html" =>
-            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (On : Class.Expression))")
+            ("FormNullaryClassConst", "(((CpOrdinals \226\136\183 Class_p), (CHOrdinals \226\136\183 Class.Expre)) \226\148\128\226\148\128\226\148\128 ((COrdinals_Class_Expression \226\136\183 Class.Expression) \226\134\166 On))")
         | "omega-const.html" =>
-            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\207\137 : Class.Expression))")
+            ("FormNullaryClassConst", "(((CpOmega \226\136\183 Class_p), (CHOmega \226\136\183 Class.Expre)) \226\148\128\226\148\128\226\148\128 ((COmega_Class_Expression \226\136\183 Class.Expression) \226\134\166 \207\137))")
         | "v-stage-graph-const.html" =>
-            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (VStageGraph : Class.Expression))")
+            ("FormNullaryClassConst", "(((CpVStageGraph \226\136\183 Class_p), (CHVStageGraph \226\136\183 Class.Expre)) \226\148\128\226\148\128\226\148\128 ((CVStageGraph_Class_Expression \226\136\183 Class.Expression) \226\134\166 VStageGraph))")
         | "set-rank-graph-const.html" =>
-            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (SetRankGraph : Class.Expression))")
+            ("FormNullaryClassConst", "(((CpSetRankGraph \226\136\183 Class_p), (CHSetRankGraph \226\136\183 Class.Expre)) \226\148\128\226\148\128\226\148\128 ((CSetRankGraph_Class_Expression \226\136\183 Class.Expression) \226\134\166 SetRankGraph))")
         | "numeral-0.html" =>
-            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (0 : Class.Expression))")
+            ("FormNullaryClassConst", "(((CpZero \226\136\183 Class_p), (CHZero \226\136\183 Class.Expre)) \226\148\128\226\148\128\226\148\128 ((CZero_Class_Expression \226\136\183 Class.Expression) \226\134\166 0))")
         | "numeral-1.html" =>
-            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (1 : Class.Expression))")
+            ("FormNullaryClassConst", "(((CpOne \226\136\183 Class_p), (CHOne \226\136\183 Class.Expre)) \226\148\128\226\148\128\226\148\128 ((COne_Class_Expression \226\136\183 Class.Expression) \226\134\166 1))")
         | "numeral-2.html" =>
-            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (2 : Class.Expression))")
+            ("FormNullaryClassConst", "(((CpTwo \226\136\183 Class_p), (CHTwo \226\136\183 Class.Expre)) \226\148\128\226\148\128\226\148\128 ((CTwo_Class_Expression \226\136\183 Class.Expression) \226\134\166 2))")
         | "numeral-3.html" =>
-            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (3 : Class.Expression))")
+            ("FormNullaryClassConst", "(((CTwo_Class_Expression \226\136\183 Class.Expression), (CBinUnion_Class_Class_Class_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CBinUnion (CTwo, CSingleton CTwo) \226\136\183 Class.Expression) \226\134\166 3))")
         | "empty-list-const.html" =>
-            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 ([] : Ctx))")
+            ("FormNullaryClassConst", "((XCtx \226\136\183 (Fm list \226\159\190 Ctx_p)) \226\148\128\226\148\128\226\148\128 ((XCtx [] \226\136\183 Ctx) \226\134\166 []))")
         | "power-op.html" =>
-            ("FormUnaryClassOp", "((K : Class.Expression) \226\148\128\226\148\128\226\148\128 (\240\157\146\171(K) : Class.Expression))")
+            ("FormUnaryClassOp", "(((K \226\136\183 Class.Expression), (CPower_Class_Class_Expression \226\136\183 (Class.Expression \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CPower K \226\136\183 Class.Expression) \226\134\166 \240\157\146\171(K)))")
         | "bigunion-op.html" =>
-            ("FormUnaryClassOp", "((X : Class.Expression) \226\148\128\226\148\128\226\148\128 ((\226\139\131X) : Class.Expression))")
+            ("FormUnaryClassOp", "(((X \226\136\183 Class.Expression), (CUnion_Class_Class_Expression \226\136\183 (Class.Expression \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CUnion X \226\136\183 Class.Expression) \226\134\166 (\226\139\131X)))")
         | "biginter-op.html" =>
-            ("FormUnaryClassOp", "((X : Class.Expression) \226\148\128\226\148\128\226\148\128 ((\226\139\130X) : Class.Expression))")
+            ("FormUnaryClassOp", "(((X \226\136\183 Class.Expression), (CInter_Class_Class_Expression \226\136\183 (Class.Expression \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CInter X \226\136\183 Class.Expression) \226\134\166 (\226\139\130X)))")
         | "dom-op.html" =>
-            ("FormUnaryClassOp", "((F : Class.Expression) \226\148\128\226\148\128\226\148\128 (Dom(F) : Class.Expression))")
+            ("FormUnaryClassOp", "(((F \226\136\183 Class.Expression), (CDom_Class_Class_Expression \226\136\183 (Class.Expression \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CDom F \226\136\183 Class.Expression) \226\134\166 Dom(F)))")
         | "singleton-op.html" =>
-            ("FormUnaryClassOp", "((a : Class.Expression) \226\148\128\226\148\128\226\148\128 ({a} : Class.Expression))")
+            ("FormUnaryClassOp", "(((a \226\136\183 Class.Expression), (CSingleton_Class_Class_Expression \226\136\183 (Class.Expression \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CSingleton a \226\136\183 Class.Expression) \226\134\166 {a}))")
         | "card-op.html" =>
-            ("FormUnaryClassOp", "((K : Class.Expression) \226\148\128\226\148\128\226\148\128 (|K| : Class.Expression))")
+            ("FormUnaryClassOp", "(((K \226\136\183 Class.Expression), (CCard_Class_Class_Expression \226\136\183 (Class.Expression \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CCard K \226\136\183 Class.Expression) \226\134\166 |K|))")
         | "pr1-op.html" =>
-            ("FormUnaryClassOp", "((L : Class.Expression) \226\148\128\226\148\128\226\148\128 (pr1(L) : Class.Expression))")
+            ("FormUnaryClassOp", "(((L \226\136\183 Class.Expression), (CPr1_Class_Class_Expression \226\136\183 (Class.Expression \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CPr1 L \226\136\183 Class.Expression) \226\134\166 pr1(L)))")
         | "pr2-op.html" =>
-            ("FormUnaryClassOp", "((L : Class.Expression) \226\148\128\226\148\128\226\148\128 (pr2(L) : Class.Expression))")
+            ("FormUnaryClassOp", "(((L \226\136\183 Class.Expression), (CPr2_Class_Class_Expression \226\136\183 (Class.Expression \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CPr2 L \226\136\183 Class.Expression) \226\134\166 pr2(L)))")
         | "fst-op.html" =>
-            ("FormUnaryClassOp", "((p : \206\163(B)) \226\148\128\226\148\128\226\148\128 (fst(p) : Dom(B)))")
+            ("FormUnaryClassOp", "(((p \226\136\183 \206\163(B)), (Fst \226\136\183 (Term \226\159\190 Term))) \226\148\128\226\148\128\226\148\128 ((Fst p \226\136\183 Dom(B)) \226\134\166 fst(p)))")
         | "snd-op.html" =>
-            ("FormUnaryClassOp", "((p : \206\163(B)) \226\148\128\226\148\128\226\148\128 (snd(p) : B(fst(p))))")
+            ("FormUnaryClassOp", "(((p \226\136\183 \206\163(B)), (Snd \226\136\183 (Term \226\159\190 Term))) \226\148\128\226\148\128\226\148\128 ((Snd p \226\136\183 B(fst(p))) \226\134\166 snd(p)))")
         | "transfinite-rec-op.html" =>
-            ("FormUnaryClassOp", "((G : Class.Expression) \226\148\128\226\148\128\226\148\128 (TransfiniteRec(G) : Class.Expression))")
+            ("FormUnaryClassOp", "(((G \226\136\183 Class.Expression), (CTransfiniteRec_Class_Class_Expression \226\136\183 (Class.Expression \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CTransfiniteRec G \226\136\183 Class.Expression) \226\134\166 TransfiniteRec(G)))")
         | "von-neumann-step-g-op.html" =>
-            ("FormUnaryClassOp", "((f : Class.Expression) \226\148\128\226\148\128\226\148\128 (VonNeumannStepG(f) : Class.Expression))")
+            ("FormUnaryClassOp", "(((f \226\136\183 Class.Expression), (CVonNeumannStepG_Class_Class_Expression \226\136\183 (Class.Expression \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CVonNeumannStepG f \226\136\183 Class.Expression) \226\134\166 VonNeumannStepG(f)))")
         | "binunion-op.html" =>
-            ("FormBinaryClassOp", "((A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((A \226\136\170 B) : Class.Expression))")
+            ("FormBinaryClassOp", "(((A \226\136\183 Class.Expression), (B \226\136\183 Class.Expression), (CBinUnion_Class_Class_Class_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CBinUnion (A, B) \226\136\183 Class.Expression) \226\134\166 (A \226\136\170 B)))")
         | "bininter-op.html" =>
-            ("FormBinaryClassOp", "((A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((A \226\136\169 B) : Class.Expression))")
+            ("FormBinaryClassOp", "(((A \226\136\183 Class.Expression), (B \226\136\183 Class.Expression), (CBinInter_Class_Class_Class_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CBinInter (A, B) \226\136\183 Class.Expression) \226\134\166 (A \226\136\169 B)))")
         | "valof-op.html" =>
-            ("FormBinaryClassOp", "((F : Class.Expression), (x : Class.Expression) \226\148\128\226\148\128\226\148\128 (F(x) : Class.Expression))")
+            ("FormBinaryClassOp", "(((F \226\136\183 Class.Expression), (x \226\136\183 Class.Expression), (CValOf_Class_Class_Class_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CValOf (F, x) \226\136\183 Class.Expression) \226\134\166 F(x)))")
         | "image-op.html" =>
-            ("FormBinaryClassOp", "((f : Class.Expression), (A : Class.Expression) \226\148\128\226\148\128\226\148\128 (f[A] : Class.Expression))")
+            ("FormBinaryClassOp", "(((f \226\136\183 Class.Expression), (A \226\136\183 Class.Expression), (CImage_Class_Class_Class_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CImage (f, A) \226\136\183 Class.Expression) \226\134\166 f[A]))")
         | "upair-op.html" =>
-            ("FormBinaryClassOp", "((a : Class.Expression), (b : Class.Expression) \226\148\128\226\148\128\226\148\128 ({a, b} : Class.Expression))")
+            ("FormBinaryClassOp", "(((a \226\136\183 Class.Expression), (b \226\136\183 Class.Expression), (CUPair_Class_Class_Class_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CUPair (a, b) \226\136\183 Class.Expression) \226\134\166 {a, b}))")
         | "opair-op.html" =>
-            ("FormBinaryClassOp", "((A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((A, B) : Class.Expression))")
+            ("FormBinaryClassOp", "(((A \226\136\183 Class.Expression), (B \226\136\183 Class.Expression), (COPair_Class_Class_Class_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((COPair (A, B) \226\136\183 Class.Expression) \226\134\166 (A, B)))")
         | "ordered-pair.html" =>
-            ("FormBinaryClassOp", "((a : Class.Expression), (b : Class.Expression) \226\148\128\226\148\128\226\148\128 (opairK(a, b) : Class.Expression))")
+            ("FormBinaryClassOp", "(((a \226\136\183 Class.Expression), (b \226\136\183 Class.Expression), (COPairKuratowski_Class_Class_Class_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((COPairKuratowski (a, b) \226\136\183 Class.Expression) \226\134\166 opairK(a, b)))")
         | "mark-op.html" =>
-            ("FormBinaryClassOp", "((A : Class.Expression), (n : Class.Expression) \226\148\128\226\148\128\226\148\128 (mark(A, n) : Class.Expression))")
+            ("FormBinaryClassOp", "(((A \226\136\183 Class.Expression), (n \226\136\183 Class.Expression), (CMark_Class_Class_Class_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CMark (A, n) \226\136\183 Class.Expression) \226\134\166 mark(A, n)))")
         | "restrict-op.html" =>
-            ("FormBinaryClassOp", "((F : Class.Expression), (A : Class.Expression) \226\148\128\226\148\128\226\148\128 (Restrict(F, A) : Class.Expression))")
+            ("FormBinaryClassOp", "(((F \226\136\183 Class.Expression), (A \226\136\183 Class.Expression), (CRestrict_Class_Class_Class_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CRestrict (F, A) \226\136\183 Class.Expression) \226\134\166 Restrict(F, A)))")
         | "class-if-then-else.html" =>
-            ("FormTernaryClassOp", "((\240\157\155\153 : Fm), (A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((IF \240\157\155\153 THEN A ELSE B FI) : Class.Expression))")
+            ("FormTernaryClassOp", "(((\240\157\155\153 \226\136\183 Truth.Expression), (A \226\136\183 Class.Expression), (B \226\136\183 Class.Expression), (CCond_Truth_Class_Class_Class_Expression \226\136\183 ((Truth.Expression \195\151 Class.Expression \195\151 Class.Expression) \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CCond (\240\157\155\153, A, B) \226\136\183 Class.Expression) \226\134\166 (IF \240\157\155\153 THEN A ELSE B FI)))")
         | "simple-if.html" =>
-            ("FormTernaryClassOp", "((" ^ sTe ^ " : Type), (b : Bool), (" ^ st1 ^ " : " ^ sTe ^ "), (" ^ st2 ^ " : " ^ sTe ^ ") \226\148\128\226\148\128\226\148\128 (simple_if(" ^ sTe ^ ", b, " ^ st1 ^ ", " ^ st2 ^ ") : " ^ sTe ^ "))")
+            ("FormTernaryClassOp", "(((" ^ sTe ^ " \226\136\183 UCol), (b \226\136\183 Truth.Expression), (" ^ st1 ^ " \226\136\183 " ^ sTe ^ ".Expression), (" ^ st2 ^ " \226\136\183 " ^ sTe ^ ".Expression)) \226\148\128\226\148\128\226\148\128 ((EIf (b, " ^ st1 ^ ", " ^ st2 ^ ") \226\136\183 " ^ sTe ^ ".Expression) \226\134\166 simple_if(" ^ sTe ^ ", b, " ^ st1 ^ ", " ^ st2 ^ ")))")
         | "conditionals-if-dep.html" =>
-            ("FormTernaryClassOp", "((" ^ sTe ^ " : Bool \226\134\146 Type), (b : Bool), (" ^ st1 ^ " : " ^ sTe ^ "(true)), (" ^ st2 ^ " : " ^ sTe ^ "(false)) \226\148\128\226\148\128\226\148\128 (" ^ sIfDep ^ "(b, " ^ st1 ^ ", " ^ st2 ^ ") : " ^ sTe ^ "(b)))")
+            ("FormTernaryClassOp", "(((" ^ sTe ^ " \226\136\183 Bool \226\134\146 Type), (b \226\136\183 Bool), (" ^ st1 ^ " \226\136\183 " ^ sTe ^ "(true)), (" ^ st2 ^ " \226\136\183 " ^ sTe ^ "(false))) \226\148\128\226\148\128\226\148\128 ((" ^ sIfDep ^ "(b, " ^ st1 ^ ", " ^ st2 ^ ") \226\136\183 " ^ sTe ^ "(b))))")
         | "subst-var-op.html" =>
-            ("FormTernaryClassOp", "((t : Class.Expression), (x : Class.Expression), (v : Class.Expression) \226\148\128\226\148\128\226\148\128 (SubstVar(t, x, v) : Class.Expression))")
+            ("FormTernaryClassOp", "(((t \226\136\183 Class.Expression), (x \226\136\183 Class.Expression), (v \226\136\183 Class.Expression), (CSubstVar_Class_Class_Class_Class_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression \195\151 Class.Expression) \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CSubstVar (t, x, v) \226\136\183 Class.Expression) \226\134\166 SubstVar(t, x, v)))")
         | "set-pred.html" =>
-            ("FormUnaryClassPred", "((X : Class.Expression) \226\148\128\226\148\128\226\148\128 ((X set) : Fm))")
+            ("FormUnaryClassPred", "(((X \226\136\183 Class.Expression), (FIsSet_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FIsSet X \226\136\183 Fm) \226\134\166 (X set)))")
         | "proper-pred.html" =>
-            ("FormUnaryClassPred", "((K : Class.Expression) \226\148\128\226\148\128\226\148\128 ((K proper) : Fm))")
+            ("FormUnaryClassPred", "(((K \226\136\183 Class.Expression), (FIsProper_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FIsProper K \226\136\183 Fm) \226\134\166 (K proper)))")
         | "trans-pred.html" =>
-            ("FormUnaryClassPred", "((X : Class.Expression) \226\148\128\226\148\128\226\148\128 (Tr(X) : Fm))")
+            ("FormUnaryClassPred", "(((X \226\136\183 Class.Expression), (FTransitive_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FTransitive X \226\136\183 Fm) \226\134\166 Tr(X)))")
         | "ord-pred.html" =>
-            ("FormUnaryClassPred", "((X : Class.Expression) \226\148\128\226\148\128\226\148\128 (Ord(X) : Fm))")
+            ("FormUnaryClassPred", "(((X \226\136\183 Class.Expression), (FOrdinal_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FOrdinal X \226\136\183 Fm) \226\134\166 Ord(X)))")
         | "singleton-pred.html" =>
-            ("FormUnaryClassPred", "((s : Class.Expression) \226\148\128\226\148\128\226\148\128 ((s singleton) : Fm))")
+            ("FormUnaryClassPred", "(((s \226\136\183 Class.Expression), (FIsSingleton_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FIsSingleton s \226\136\183 Fm) \226\134\166 (s singleton)))")
         | "set-valued-pred.html" =>
-            ("FormUnaryClassPred", "((F : Class.Expression) \226\148\128\226\148\128\226\148\128 ((F set-valued) : Fm))")
+            ("FormUnaryClassPred", "(((F \226\136\183 Class.Expression), (FSetValued_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FSetValued F \226\136\183 Fm) \226\134\166 (F set-valued)))")
         | "concentrated-pred.html" =>
-            ("FormUnaryClassPred", "((F : Class.Expression) \226\148\128\226\148\128\226\148\128 ((F concentrated set values) : Fm))")
+            ("FormUnaryClassPred", "(((F \226\136\183 Class.Expression), (FConcentrated_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FConcentrated F \226\136\183 Fm) \226\134\166 (F concentrated set values)))")
         | "flat-pred.html" =>
-            ("FormUnaryClassPred", "((F : Class.Expression) \226\148\128\226\148\128\226\148\128 ((F flat proper values) : Fm))")
+            ("FormUnaryClassPred", "(((F \226\136\183 Class.Expression), (FFlatProper_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FFlatProper F \226\136\183 Fm) \226\134\166 (F flat proper values)))")
         | "family-pred.html" =>
-            ("FormUnaryClassPred", "((F : Class.Expression) \226\148\128\226\148\128\226\148\128 ((F family) : Fm))")
+            ("FormUnaryClassPred", "(((F \226\136\183 Class.Expression), (FFamily_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FFamily F \226\136\183 Fm) \226\134\166 (F family)))")
         | "class-func-pred.html" =>
-            ("FormUnaryClassPred", "((F : Class.Expression) \226\148\128\226\148\128\226\148\128 ((F class-function) : Fm))")
+            ("FormUnaryClassPred", "(((F \226\136\183 Class.Expression), (FClassFunc_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FClassFunc F \226\136\183 Fm) \226\134\166 (F class-function)))")
         | "injective-pred.html" =>
-            ("FormUnaryClassPred", "((F : Class.Expression) \226\148\128\226\148\128\226\148\128 ((F injective) : Fm))")
+            ("FormUnaryClassPred", "(((F \226\136\183 Class.Expression), (FInjective_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FInjective F \226\136\183 Fm) \226\134\166 (F injective)))")
         | "func-pred.html" =>
-            ("FormUnaryClassPred", "((f : Class.Expression) \226\148\128\226\148\128\226\148\128 ((f function) : Fm))")
+            ("FormUnaryClassPred", "(((f \226\136\183 Class.Expression), (FFunction_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FFunction f \226\136\183 Fm) \226\134\166 (f function)))")
         | "semi-singleton-pred.html" =>
-            ("FormUnaryClassPred", "((s : Class.Expression) \226\148\128\226\148\128\226\148\128 ((s semi-singleton) : Fm))")
+            ("FormUnaryClassPred", "(((s \226\136\183 Class.Expression), (FSemiSingleton_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FSemiSingleton s \226\136\183 Fm) \226\134\166 (s semi-singleton)))")
         | "card-pred.html" =>
-            ("FormUnaryClassPred", "((C : Class.Expression) \226\148\128\226\148\128\226\148\128 (Card(C) : Fm))")
+            ("FormUnaryClassPred", "(((C \226\136\183 Class.Expression), (FCardinal_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FCardinal C \226\136\183 Fm) \226\134\166 Card(C)))")
         | "hereditary-pred.html" =>
-            ("FormUnaryClassPred", "((U : Class.Expression) \226\148\128\226\148\128\226\148\128 (Hereditary(U) : Fm))")
+            ("FormUnaryClassPred", "(((U \226\136\183 Class.Expression), (FHereditary_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FHereditary U \226\136\183 Fm) \226\134\166 Hereditary(U)))")
         | "powerful-pred.html" =>
-            ("FormUnaryClassPred", "((U : Class.Expression) \226\148\128\226\148\128\226\148\128 (Powerful(U) : Fm))")
+            ("FormUnaryClassPred", "(((U \226\136\183 Class.Expression), (FPowerful_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FPowerful U \226\136\183 Fm) \226\134\166 Powerful(U)))")
         | "pairful-pred.html" =>
-            ("FormUnaryClassPred", "((U : Class.Expression) \226\148\128\226\148\128\226\148\128 (Pairful(U) : Fm))")
+            ("FormUnaryClassPred", "(((U \226\136\183 Class.Expression), (FPairful_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FPairful U \226\136\183 Fm) \226\134\166 Pairful(U)))")
         | "tight-pred.html" =>
-            ("FormUnaryClassPred", "((U : Class.Expression) \226\148\128\226\148\128\226\148\128 (Tight(U) : Fm))")
+            ("FormUnaryClassPred", "(((U \226\136\183 Class.Expression), (FTight_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FTight U \226\136\183 Fm) \226\134\166 Tight(U)))")
         | "universe-pred.html" =>
-            ("FormUnaryClassPred", "((U : Class.Expression) \226\148\128\226\148\128\226\148\128 ((U universe) : Fm))")
+            ("FormUnaryClassPred", "(((U \226\136\183 Class.Expression), (FUniverse_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FUniverse U \226\136\183 Fm) \226\134\166 (U universe)))")
         | "nat-model-pred.html" =>
-            ("FormUnaryClassPred", "((M : Class.Expression) \226\148\128\226\148\128\226\148\128 (NatModel(M) : Fm))")
+            ("FormUnaryClassPred", "(((M \226\136\183 Class.Expression), (FNatModel_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FNatModel M \226\136\183 Fm) \226\134\166 NatModel(M)))")
         | "ind-pred.html" =>
-            ("FormUnaryClassPred", "((X : Class.Expression) \226\148\128\226\148\128\226\148\128 (Ind(X) : Fm))")
+            ("FormUnaryClassPred", "(((X \226\136\183 Class.Expression), (FInductive_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FInductive X \226\136\183 Fm) \226\134\166 Ind(X)))")
         | "limit-ord-pred.html" =>
-            ("FormUnaryClassPred", "((A : Class.Expression) \226\148\128\226\148\128\226\148\128 (LimitOrd(A) : Fm))")
+            ("FormUnaryClassPred", "(((A \226\136\183 Class.Expression), (FLimitOrd_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FLimitOrd A \226\136\183 Fm) \226\134\166 LimitOrd(A)))")
         | "indexed-union-closed-pred.html" =>
-            ("FormUnaryClassPred", "((U : Class.Expression) \226\148\128\226\148\128\226\148\128 (IndexedUnionClosed(U) : Fm))")
+            ("FormUnaryClassPred", "(((U \226\136\183 Class.Expression), (FIndexedUnionClosed_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FIndexedUnionClosed U \226\136\183 Fm) \226\134\166 IndexedUnionClosed(U)))")
         | "v-stage-laws-pred.html" =>
-            ("FormUnaryClassPred", "((V : Class.Expression) \226\148\128\226\148\128\226\148\128 (VStageLaws(V) : Fm))")
+            ("FormUnaryClassPred", "(((V \226\136\183 Class.Expression), (FVStageLaws_Class_Truth_Expression \226\136\183 (Class.Expression \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FVStageLaws V \226\136\183 Fm) \226\134\166 VStageLaws(V)))")
         | "in-pred.html" =>
-            ("FormBinaryClassPred", "((x : Class.Expression), (Y : Class.Expression) \226\148\128\226\148\128\226\148\128 ((x \226\136\136 Y) : Fm))")
+            ("FormBinaryClassPred", "(((x \226\136\183 Class.Expression), (Y \226\136\183 Class.Expression), (FIn_Class_Class_Truth_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FIn (x, Y) \226\136\183 Fm) \226\134\166 (x \226\136\136 Y)))")
         | "notin-pred.html" =>
-            ("FormBinaryClassPred", "((x : Class.Expression), (Y : Class.Expression) \226\148\128\226\148\128\226\148\128 ((x \226\136\137 Y) : Fm))")
+            ("FormBinaryClassPred", "(((x \226\136\183 Class.Expression), (Y \226\136\183 Class.Expression), (FIn_Class_Class_Truth_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FNeg (FIn (x, Y)) \226\136\183 Fm) \226\134\166 (x \226\136\137 Y)))")
         | "eq-pred.html" =>
-            ("FormBinaryClassPred", "((X : Class.Expression), (Y : Class.Expression) \226\148\128\226\148\128\226\148\128 ((X = Y) : Fm))")
+            ("FormBinaryClassPred", "(((X \226\136\183 Class.Expression), (Y \226\136\183 Class.Expression), (FEq_Class_Class_Truth_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FEq (X, Y) \226\136\183 Fm) \226\134\166 (X = Y)))")
         | "neq-pred.html" =>
-            ("FormBinaryClassPred", "((X : Class.Expression), (Y : Class.Expression) \226\148\128\226\148\128\226\148\128 ((X \226\137\160 Y) : Fm))")
+            ("FormBinaryClassPred", "(((X \226\136\183 Class.Expression), (Y \226\136\183 Class.Expression), (FEq_Class_Class_Truth_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FNeg (FEq (X, Y)) \226\136\183 Fm) \226\134\166 (X \226\137\160 Y)))")
         | "sub-pred.html" =>
-            ("FormBinaryClassPred", "((X : Class.Expression), (Y : Class.Expression) \226\148\128\226\148\128\226\148\128 ((X \226\138\134 Y) : Fm))")
+            ("FormBinaryClassPred", "(((X \226\136\183 Class.Expression), (Y \226\136\183 Class.Expression), (FSub_Class_Class_Truth_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FSub (X, Y) \226\136\183 Fm) \226\134\166 (X \226\138\134 Y)))")
         | "sss-pred.html" =>
-            ("FormBinaryClassPred", "((s : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((s sss B) : Fm))")
+            ("FormBinaryClassPred", "(((s \226\136\183 Class.Expression), (B \226\136\183 Class.Expression), (FSemiSub_Class_Class_Truth_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FSemiSub (s, B) \226\136\183 Fm) \226\134\166 (s sss B)))")
         | "card-leq-pred.html" =>
-            ("FormBinaryClassPred", "((A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((A \226\170\175 B) : Fm))")
+            ("FormBinaryClassPred", "(((A \226\136\183 Class.Expression), (B \226\136\183 Class.Expression), (FCardLeq_Class_Class_Truth_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FCardLeq (A, B) \226\136\183 Fm) \226\134\166 (A \226\170\175 B)))")
         | "card-lt-pred.html" =>
-            ("FormBinaryClassPred", "((A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((A \226\137\186 B) : Fm))")
+            ("FormBinaryClassPred", "(((A \226\136\183 Class.Expression), (B \226\136\183 Class.Expression), (FCardLt_Class_Class_Truth_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FCardLt (A, B) \226\136\183 Fm) \226\134\166 (A \226\137\186 B)))")
         | "set-rank-laws-pred.html" =>
-            ("FormBinaryClassPred", "((R : Class.Expression), (V : Class.Expression) \226\148\128\226\148\128\226\148\128 (SetRankLaws(R, V) : Fm))")
+            ("FormBinaryClassPred", "(((R \226\136\183 Class.Expression), (V \226\136\183 Class.Expression), (FSetRankLaws_Class_Class_Truth_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FSetRankLaws (R, V) \226\136\183 Fm) \226\134\166 SetRankLaws(R, V)))")
         | "transfinite-approx-pred.html" =>
-            ("FormBinaryClassPred", "((G : Class.Expression), (g : Class.Expression) \226\148\128\226\148\128\226\148\128 (TransfiniteApprox(G, g) : Fm))")
+            ("FormBinaryClassPred", "(((G \226\136\183 Class.Expression), (g \226\136\183 Class.Expression), (FTransfiniteApprox_Class_Class_Truth_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FTransfiniteApprox (G, g) \226\136\183 Fm) \226\134\166 TransfiniteApprox(G, g)))")
         | "ffi-pred.html" =>
-            ("FormMetaHygiene", "((t : X.Expression), (x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (Fm.FFI(t, x, \240\157\155\151) : Fm))")
+            ("FormMetaHygiene", "(((t \226\136\183 Large.Term.Expression), (x \226\136\183 Variable.Expression), (\240\157\155\151 \226\136\183 Fm.Expression)) \226\148\128\226\148\128\226\148\128 ((HP (TpFFI (TClass, t, x, \240\157\155\151)) \226\136\183 Truth.Expre) \226\134\166 Fm.FFI(t, x, \240\157\155\151)))")
         | "ifv-pred.html" =>
-            ("FormMetaHygiene", "((v : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (Fm.IFV(v, \240\157\155\151) : Fm))")
+            ("FormMetaHygiene", "(((v \226\136\183 Variable.Expression), (\240\157\155\151 \226\136\183 Fm.Expression)) \226\148\128\226\148\128\226\148\128 ((HP (TpIFV (TClass, v, \240\157\155\151)) \226\136\183 Truth.Expre) \226\134\166 Fm.IFV(v, \240\157\155\151)))")
         | "fv-op.html" =>
-            ("FormMetaHygiene", "((\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (Fm.FV(\240\157\155\151) : Class.Expression))")
+            ("FormMetaHygiene", "((\240\157\155\151 \226\136\183 Fm.Expression) \226\148\128\226\148\128\226\148\128 ((Fm.FV(\240\157\155\151) \226\136\183 Class.Expression)))")
         | "nfv-pred.html" =>
-            ("FormMetaHygiene", "((X : Type), (x : Variable), (\240\157\155\131 : Fm) \226\148\128\226\148\128\226\148\128 (NFV(X, x, \240\157\155\131) : Fm))")
+            ("FormMetaHygiene", "(((X \226\136\183 UCol), (x \226\136\183 Variable.Expression), (\240\157\155\131 \226\136\183 Fm.Expression)) \226\148\128\226\148\128\226\148\128 ((HP (TpNFV (X, x, \240\157\155\131)) \226\136\183 Truth.Expre) \226\134\166 NFV(X, x, \240\157\155\131)))")
         | "fresh-pred.html" =>
-            ("FormMetaHygiene", "((x : Variable), (\240\157\155\131 : Fm) \226\148\128\226\148\128\226\148\128 (Fresh(x, \240\157\155\131) : Fm))")
+            ("FormMetaHygiene", "(((x \226\136\183 Variable.Expression), (\240\157\155\131 \226\136\183 Fm.Expression)) \226\148\128\226\148\128\226\148\128 ((FNeg (EInject (HP (TpIFV (TClass, x, \240\157\155\131)))) \226\136\183 Fm) \226\134\166 Fresh(x, \240\157\155\131)))")
         | "hygiene-ffi-fv.html" =>
-            ("FormMetaHygiene", "((t : X.Expression), (x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (Fm.FFI(t, x, \240\157\155\151) : Fm))")
+            ("FormMetaHygiene", "(((t \226\136\183 Large.Term.Expression), (x \226\136\183 Variable.Expression), (\240\157\155\151 \226\136\183 Fm.Expression)) \226\148\128\226\148\128\226\148\128 ((HP (TpFFI (TClass, t, x, \240\157\155\151)) \226\136\183 Truth.Expre) \226\134\166 Fm.FFI(t, x, \240\157\155\151)))")
         | "turnstile-derivability.html" =>
-            ("FormMetaHygiene", "((\240\157\152\158 : Theory), (\206\147 : Ctx), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\240\157\152\158, \206\147 \226\138\162 \240\157\155\151) : Fm))")
+            ("FormMetaHygiene", "(((\240\157\152\158 \226\136\183 Theory.Expression), (\206\147 \226\136\183 Ctx.Expression), (\240\157\155\151 \226\136\183 Truth.Expression)) \226\148\128\226\148\128\226\148\128 ((FHolds (\240\157\152\158, EInject (HA (ApStmt (\206\147, \240\157\155\151)))) \226\136\183 Fm) \226\134\166 (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151)))")
         | "enc.html" =>
-            ("FormMetaHygiene", "((u : A.Expression) \226\148\128\226\148\128\226\148\128 (Enc(u) : Class.Expression))")
+            ("FormMetaHygiene", "(((u \226\136\183 A.Expression), (CEnc \226\136\183 (A.Expression \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CEnc u \226\136\183 Class.Expression) \226\134\166 Enc(u)))")
         | "dec.html" =>
-            ("FormMetaHygiene", "((c : Class.Expression) \226\148\128\226\148\128\226\148\128 (Dec(c) : A.Expression))")
+            ("FormMetaHygiene", "(((c \226\136\183 Class.Expression), (EDec \226\136\183 (Class.Expression \226\159\190 A.Expression))) \226\148\128\226\148\128\226\148\128 ((EDec c \226\136\183 A.Expression) \226\134\166 Dec(c)))")
         | "code.html" =>
-            ("FormMetaHygiene", "((\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (Enc(\240\157\155\151) : Class.Expression))")
+            ("FormMetaHygiene", "(((\240\157\155\151 \226\136\183 Fm), (CEnc \226\136\183 (Fm \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CEnc \240\157\155\151 \226\136\183 Class.Expression) \226\134\166 Enc(\240\157\155\151)))")
         | "emb.html" =>
-            ("FormMetaHygiene", "((X : Class) \226\148\128\226\148\128\226\148\128 (Emb(X) : Class.Expression))")
+            ("FormMetaHygiene", "(((X \226\136\183 Class), (CEmb \226\136\183 (Class \226\159\190 Class.Expression))) \226\148\128\226\148\128\226\148\128 ((CEmb X \226\136\183 Class.Expression) \226\134\166 Emb(X)))")
         | "mu-interpretation.html" =>
-            ("FormMetaHygiene", "((A : Type), (u : A.Expression) \226\148\128\226\148\128\226\148\128 (\206\188_A(u) : Class.Expression))")
+            ("FormMetaHygiene", "(((A \226\136\183 UCol), (u \226\136\183 A.Expression)) \226\148\128\226\148\128\226\148\128 ((\206\188_A(u) \226\136\183 Class.Expression)))")
         | "eval.html" =>
-            ("FormMetaHygiene", "((\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (eval(\240\157\155\151) : Fm))")
+            ("FormMetaHygiene", "(((e \226\136\183 Fm.Expression), (EEval \226\136\183 (Fm.Expression \226\159\190 Fm))) \226\148\128\226\148\128\226\148\128 ((EEval e \226\136\183 Fm) \226\134\166 eval(e)))")
         | "quotation.html" =>
-            ("FormMetaHygiene", "((\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (\226\128\185\240\157\155\151\226\128\186 : Fm))")
+            ("FormMetaHygiene", "(((\240\157\155\151 \226\136\183 Fm), (HQuote \226\136\183 (Fm \226\159\190 Fm.Expression))) \226\148\128\226\148\128\226\148\128 ((HQuote \240\157\155\151 \226\136\183 Fm.Expression) \226\134\166 \226\128\185\240\157\155\151\226\128\186))")
         | "antiquotation.html" =>
-            ("FormMetaHygiene", "((u : A.Expression) \226\148\128\226\148\128\226\148\128 (\226\159\168u\226\159\169 : A))")
+            ("FormMetaHygiene", "(((u \226\136\183 A.Expression), (EEval \226\136\183 (A.Expression \226\159\190 A))) \226\148\128\226\148\128\226\148\128 ((EEval u \226\136\183 A) \226\134\166 \226\159\168u\226\159\169))")
         | "binder-brackets.html" =>
-            ("FormMetaHygiene", "((\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (\226\159\166\240\157\155\151\226\159\167 : Fm))")
+            ("FormMetaHygiene", "(((\240\157\155\151 \226\136\183 Fm), (EEval \226\136\183 (Fm.Expression \226\159\190 Fm))) \226\148\128\226\148\128\226\148\128 ((\226\159\166\240\157\155\151\226\159\167 \226\136\183 Bool)))")
         | "metalevel-brackets.html" =>
-            ("FormMetaHygiene", "((v : Variable) \226\148\128\226\148\128\226\148\128 (\226\166\131v\226\166\132 : Variable))")
+            ("FormMetaHygiene", "(((v \226\136\183 Variable), (EVar \226\136\183 (Variable \226\159\190 A.Expression))) \226\148\128\226\148\128\226\148\128 ((EVar v \226\136\183 A.Expression) \226\134\166 \226\166\131v\226\166\132))")
         | "func-arrow.html" =>
-            ("FormTypeConstructor", "((A : Type), (B : Type) \226\148\128\226\148\128\226\148\128 ((A \226\134\146 B) : Type))")
+            ("FormTypeConstructor", "(((A \226\136\183 Type), (B \226\136\183 Type), (TArrow \226\136\183 ((Type \195\151 Type) \226\159\190 Type))) \226\148\128\226\148\128\226\148\128 ((TArrow (A, B) \226\136\183 Type) \226\134\166 (A \226\134\146 B)))")
         | "type-iff.html" =>
-            ("FormTypeConstructor", "((A : Type), (B : Type) \226\148\128\226\148\128\226\148\128 ((A \226\134\148 B) : Type))")
+            ("FormTypeConstructor", "(((A \226\136\183 Type), (B \226\136\183 Type), (TIff \226\136\183 ((Type \195\151 Type) \226\159\190 Type))) \226\148\128\226\148\128\226\148\128 ((TIff (A, B) \226\136\183 Type) \226\134\166 (A \226\134\148 B)))")
         | "prod-type.html" =>
-            ("FormTypeConstructor", "((A : Type), (B : Type) \226\148\128\226\148\128\226\148\128 ((A \195\151 B) : Type))")
+            ("FormTypeConstructor", "(((A \226\136\183 Type), (B \226\136\183 Type), (UBinaryProduct \226\136\183 ((UCol \195\151 UCol) \226\159\190 UCol))) \226\148\128\226\148\128\226\148\128 ((UBinaryProduct (A, B) \226\136\183 Type) \226\134\166 (A \195\151 B)))")
         | "unit-type.html" =>
-            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (Unit : Type))")
+            ("FormTypeConstructor", "(((UUnit \226\136\183 UCol), (OpConstructor \226\136\183 (UCol \226\159\190 Large_O_p))) \226\148\128\226\148\128\226\148\128 ((TUnit \226\136\183 Type) \226\134\166 Unit))")
         | "void-type.html" =>
-            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (Void : Type))")
+            ("FormTypeConstructor", "(((UVoid \226\136\183 UCol), (OpConstructor \226\136\183 (UCol \226\159\190 Large_O_p))) \226\148\128\226\148\128\226\148\128 ((TVoid \226\136\183 Type) \226\134\166 Void))")
         | "class-type.html" =>
-            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (Class : Type))")
+            ("FormTypeConstructor", "(((UClass \226\136\183 UCol), (TClass \226\136\183 Huge_Col.Expre)) \226\148\128\226\148\128\226\148\128 ((TClass \226\136\183 Huge_Col) \226\134\166 Class))")
         | "bool-sort.html" =>
-            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (Bool : Type))")
+            ("FormTypeConstructor", "(((UTruth \226\136\183 UCol), (TTruth \226\136\183 UCol)) \226\148\128\226\148\128\226\148\128 ((TTruth \226\136\183 Type) \226\134\166 Bool))")
         | "prop-sort.html" =>
-            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (Prop : Type))")
+            ("FormTypeConstructor", "((TProp \226\136\183 Term) \226\148\128\226\148\128\226\148\128 ((TProp \226\136\183 Type) \226\134\166 Prop))")
         | "prop-bool.html" =>
-            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (Bool : Type))")
+            ("FormTypeConstructor", "(((UTruth \226\136\183 UCol), (TTruth \226\136\183 UCol)) \226\148\128\226\148\128\226\148\128 ((TTruth \226\136\183 Type) \226\134\166 Bool))")
         | "bool-true.html" =>
-            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (true : Bool))")
+            ("FormTypeConstructor", "(((TpTop \226\136\183 Truth_p), (HPTop \226\136\183 Truth.Expre)) \226\148\128\226\148\128\226\148\128 ((FTop_Truth_Expression \226\136\183 Bool.Expression) \226\134\166 true))")
         | "bool-false.html" =>
-            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (false : Bool))")
+            ("FormTypeConstructor", "(((TpBot \226\136\183 Truth_p), (HPBot \226\136\183 Truth.Expre)) \226\148\128\226\148\128\226\148\128 ((FBot_Truth_Expression \226\136\183 Bool.Expression) \226\134\166 false))")
         | "fm-sort.html" =>
-            ("FormTypeConstructor", "((Bool : Type) \226\148\128\226\148\128\226\148\128 (Fm : Type))")
+            ("FormTypeConstructor", "(((UTruth \226\136\183 UCol), (UExpression \226\136\183 (UCol \226\159\190 UCol))) \226\148\128\226\148\128\226\148\128 ((UExpression UTruth \226\136\183 UCol) \226\134\166 Fm))")
         | "stmt-sort.html" =>
-            ("FormTypeConstructor", "((\206\147 : Ctx), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\206\147 \226\138\162 \240\157\155\151) : Stmt))")
+            ("FormTypeConstructor", "(((\206\147 \226\136\183 Ctx.Expression), (\240\157\155\151 \226\136\183 Truth.Expression), (ApStmt \226\136\183 ((Ctx.Expression \195\151 Truth.Expression) \226\159\190 Stmt_p))) \226\148\128\226\148\128\226\148\128 ((HA (ApStmt (\206\147, \240\157\155\151)) \226\136\183 Stmt.Expre) \226\134\166 (\206\147 \226\138\162 \240\157\155\151)))")
         | "ctx-sort.html" =>
-            ("FormTypeConstructor", "((\206\147 : Ctx), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ([\240\157\155\151] : Ctx))")
+            ("FormTypeConstructor", "(((\240\157\155\151 \226\136\183 Fm), (XCtx \226\136\183 (Fm list \226\159\190 Ctx_p))) \226\148\128\226\148\128\226\148\128 ((XCtx [\240\157\155\151] \226\136\183 Ctx) \226\134\166 [\240\157\155\151]))")
         | "theory-sort.html" =>
-            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\240\157\152\155 : Theory))")
+            ("FormTypeConstructor", "(((IpTau \226\136\183 Theory_p), (HI \226\136\183 (Theory_p \226\159\190 Theory.Expre))) \226\148\128\226\148\128\226\148\128 ((HI IpTau \226\136\183 Theory.Expre) \226\134\166 \240\157\152\155))")
         | "prf-sort.html" =>
-            ("FormTypeConstructor", "((\240\157\152\158 : Theory), (\206\147 : Ctx), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (p : Prf))")
+            ("FormTypeConstructor", "(((s \226\136\183 Stmt.Expression), (PAssum_prf \226\136\183 (Truth.Expression \226\159\190 Prf_p))) \226\148\128\226\148\128\226\148\128 ((p \226\136\183 Prf)))")
         | "expression-sort.html" =>
-            ("FormTypeConstructor", "((A : Type) \226\148\128\226\148\128\226\148\128 (A.Expression : Type))")
+            ("FormTypeConstructor", "(((A \226\136\183 UCol), (UExpression \226\136\183 (UCol \226\159\190 UCol))) \226\148\128\226\148\128\226\148\128 ((addexpr A \226\136\183 UCol) \226\134\166 A.Expression))")
         | "variable-sort.html" =>
-            ("FormTypeConstructor", "((v : Name) \226\148\128\226\148\128\226\148\128 (v : Variable))")
+            ("FormTypeConstructor", "(((v \226\136\183 string), (A \226\136\183 Huge_Col.Expression), (TyVariable_id \226\136\183 ((string \195\151 Huge_Col.Expression) \226\159\190 TyVariable_t))) \226\148\128\226\148\128\226\148\128 ((TyVariable_id (v, A) \226\136\183 Variable)))")
         | "name-sort.html" =>
-            ("FormTypeConstructor", "((x : Name) \226\148\128\226\148\128\226\148\128 (x : Variable))")
+            ("FormTypeConstructor", "(((x \226\136\183 string), (LVariable_id \226\136\183 (string \226\159\190 LVariable_t))) \226\148\128\226\148\128\226\148\128 ((LVariable_id x \226\136\183 Variable)))")
         | _ =>
-            ("FormTypeConstructor", "((x : Variable), (A : Type) \226\148\128\226\148\128\226\148\128 ((x : A) : Fm))")
+            ("FormTypeConstructor", "(((x \226\136\183 Variable), (A \226\136\183 Huge_Col.Expression)) \226\148\128\226\148\128\226\148\128 ((TyVariable_id (x, A) \226\136\183 TyVariable_t) \226\134\166 (x : A)))")
     val (_, form_num, form_title, _, form_desc) = lookup_formation_catalog form_id
   in
     (form_id, form_num, form_title, custom_rule, form_desc)
   end;
+
+fun formation_rule_metalevel_badge form_id =
+  if form_id = "FormMetaHygiene" then
+    "<span class=\"metalevel-badge\" title=\"Metalevel 2: Operates on reflected Level-2 syntactic terms (Large.Term.Expression / Fm.Expression via HQuote / HLT)\">2</span> <span style=\"color: #c084fc; font-weight: 600;\">Metalevel 2 (Reflected Syntax &amp; Hygiene Layer: <code>.Expression.Expression</code>)</span>"
+  else
+    "<span class=\"metalevel-badge\" title=\"Metalevel 1: SML AST Constructor typing judgement mapping Stage 1a/1b/1c constructors to Level-1 .Expression AST nodes\">1</span> <span style=\"color: #c084fc; font-weight: 600;\">Metalevel 1 (Syntactic Expression AST Layer: <code>Class_p / Truth_p \226\134\166 .Expre \226\134\166 .Expression</code>)</span>";
 
 fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, form_desc) =
   let
     val html_formula = format_unicode_html_base "../manual.html" form_rule_uni
     val latex_formula = format_latex_linked_base "../manual.html" form_rule_uni
     val ansii_formula = format_ansii_html_base "../manual.html" form_rule_uni
+    val ml_badge_html = formation_rule_metalevel_badge form_id
     val hdr = make_html_header (
       form_id ^ " (" ^ form_num ^ ", Formation Rule): " ^ html_escape form_title,
       "Standalone kernel syntactic formation rule record &mdash; <a href=\"../symbols/index.html\" style=\"color: #38bdf8;\">All Personal Symbol Pages</a> | <a href=\"../manual.html\" style=\"color: #38bdf8;\">Complete Entity Database</a>",
@@ -2498,6 +2505,10 @@ fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, fo
       "              <th class=\"field-name\">Classification</th>\n" ^
       "              <td class=\"field-value\"><span class=\"badge badge-rule\">Formation Rule</span></td>\n" ^
       "            </tr>\n" ^
+      "            <tr>\n" ^
+      "              <th class=\"field-name\">Metalevel</th>\n" ^
+      "              <td class=\"field-value\">" ^ ml_badge_html ^ "</td>\n" ^
+      "            </tr>\n" ^
       "            <tr class=\"row-unicode\">\n" ^
       "              <th class=\"field-name\">Formation Rule (Unicode)</th>\n" ^
       "              <td class=\"field-value formula-cell\"><div class=\"formula-unicode\">" ^ html_formula ^ "</div></td>\n" ^
@@ -2511,12 +2522,12 @@ fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, fo
       "              <td class=\"field-value formula-cell\"><div class=\"formula-ansii\">" ^ ansii_formula ^ "</div></td>\n" ^
       "            </tr>\n" ^
       "            <tr>\n" ^
-      "              <th class=\"field-name\">Kernel Grammar Note</th>\n" ^
-      "              <td class=\"field-value proof-cell\">" ^ html_escape form_desc ^ "</td>\n" ^
+      "              <th class=\"field-name\">Kernel Grammar &amp; Arrow Disambiguation Note</th>\n" ^
+      "              <td class=\"field-value proof-cell\">" ^ html_escape form_desc ^ " <br/><small style=\"color: #94a3b8;\"><strong>Notation Principle:</strong> Here <code>\226\136\183</code> (<code>::</code>) denotes meta-level SML sort/type classification, <code>\226\159\190</code> (<code>==&gt;</code>) denotes a genuine meta-level functional AST constructor arrow (distinct from object-level material implication <code>\226\128\148\226\134\146</code>, MKTD2-system function type <code>\226\134\146</code>, and relational set-function shorthand <code>f : A \226\134\146 B</code> meaning <code>(f function) \226\136\167 (Dom(f) = A) \226\136\167 (f[A] \226\138\134 B)</code>), and <code>\226\134\166</code> (<code>|-&gt;</code>) denotes the display projection <code>dStr</code>.</small></td>\n" ^
       "            </tr>\n" ^
       "            <tr>\n" ^
       "              <th class=\"field-name\">Verification</th>\n" ^
-      "              <td class=\"field-value proof-cell\">Syntactic Formation Rule (Enforced by SML AST Datatypes in <code>program/newchecker/01_typetheory.ML</code>)</td>\n" ^
+      "              <td class=\"field-value proof-cell\">Syntactic Formation Rule (Enforced by SML AST Datatypes in <code>program/types/typetheory.ML</code>, <code>program/newchecker/01_core_ast.ML</code>, and <code>program/newchecker/02_globvars.ML</code>)</td>\n" ^
       "            </tr>\n" ^
       "            </tbody>\n" ^
       "          </table>\n" ^
@@ -2526,7 +2537,7 @@ fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, fo
       "  <section class=\"manual-section\" id=\"sec-formation\">\n" ^
       "    <div class=\"section-header\">\n" ^
       "      <h2>" ^ form_id ^ " (" ^ form_num ^ ") &mdash; " ^ html_escape form_title ^ "</h2>\n" ^
-      "      <p class=\"section-desc\">Syntactic formation rule governing well-formed expressions and formulas in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>.</p>\n" ^
+      "      <p class=\"section-desc\">Syntactic SML AST constructor formation rule governing well-formed expressions and formulas in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>.</p>\n" ^
       "    </div>\n" ^
       "    <div class=\"table-container\">\n" ^
       "      <table class=\"section-external-table\">\n" ^
@@ -2649,6 +2660,10 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
       "          <tr class=\"external-row\">\n" ^
       "            <td class=\"external-num\">Category</td>\n" ^
       "            <td class=\"external-entity\"><span class=\"badge badge-def\">" ^ category ^ "</span></td>\n" ^
+      "          </tr>\n" ^
+      "          <tr class=\"external-row\">\n" ^
+      "            <td class=\"external-num\">Metalevel</td>\n" ^
+      "            <td class=\"external-entity\">" ^ (formation_rule_metalevel_badge form_id) ^ "</td>\n" ^
       "          </tr>\n" ^
       "          <tr class=\"external-row\">\n" ^
       "            <td class=\"external-num\">SML AST Constructor</td>\n" ^

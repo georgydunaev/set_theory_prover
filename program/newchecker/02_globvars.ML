@@ -233,7 +233,7 @@ fun newBind (v:Variable.Expre) (f:Truth.Expression.Expre)
 *)
 (*hhh*)
 (** Synonyms. (The types may be explicitly specified here later.) **)
-(* (0) *)
+(* (0) Stage 1b: Head-Injected Truth.Expre Constructors *)
 val HPBot   : Truth.Expre = HP TpBot ;
 val HPTop   : Truth.Expre = HP TpTop ;
 
@@ -245,21 +245,41 @@ val HPEq    : Class.Expression * Class.Expression -> Truth.Expre = HP o TpEq;
 val HPSub   : Class.Expression * Class.Expression -> Truth.Expre = HP o TpSub;
 val HPIff   : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpIff;
 val HPIn    : Class.Expression * Class.Expression -> Truth.Expre = HP o TpIn;
+val HPLess  : Class.Expression * Class.Expression -> Truth.Expre = HP o TpLess;
+val HPLessEq: Class.Expression * Class.Expression -> Truth.Expre = HP o TpLessEq;
 (*todo
 val HPIs    : Class.Expression * LPredicate.Expression -> Truth.Expre = HP o TpIs;
 *)
-val HPSet   : Class.Expression -> Truth.Expre = HP o TpSet;
-val HPFunc  : Class.Expression -> Truth.Expre = HP o TpFunc;
+val HPSet          : Class.Expression -> Truth.Expre = HP o TpSet;
+val HPProper       : Class.Expression -> Truth.Expre = HP o TpProper;
+val HPUniverse     : Class.Expression -> Truth.Expre = HP o TpUniverse;
+val HPTrans        : Class.Expression -> Truth.Expre = HP o TpTrans;
+val HPHereditary   : Class.Expression -> Truth.Expre = HP o TpHereditary;
+val HPPowerful     : Class.Expression -> Truth.Expre = HP o TpPowerful;
+val HPPairful      : Class.Expression -> Truth.Expre = HP o TpPairful;
+val HPTight        : Class.Expression -> Truth.Expre = HP o TpTight;
+val HPInd          : Class.Expression -> Truth.Expre = HP o TpInd;
+val HPOrd          : Class.Expression -> Truth.Expre = HP o TpOrd;
+val HPCard         : Class.Expression -> Truth.Expre = HP o TpCard;
+val HPSingleton    : Class.Expression -> Truth.Expre = HP o TpSingleton;
+val HPFlat         : Class.Expression -> Truth.Expre = HP o TpFlat;
+val HPConcentrated : Class.Expression -> Truth.Expre = HP o TpConcentrated;
+val HPFamily       : Class.Expression -> Truth.Expre = HP o TpFamily;
+val HPSetValued    : Class.Expression -> Truth.Expre = HP o TpSetValued;
+val HPClassFunc    : Class.Expression -> Truth.Expre = HP o TpClassFunc;
+val HPInjective    : Class.Expression -> Truth.Expre = HP o TpInjective;
+val HPFunc         : Class.Expression -> Truth.Expre = HP o TpFunc;
 
-(*
-val HP  : Truth.Expre = HP Tp;
-val HP  : Truth.Expre = HP Tp;
-*)
-val HPFora   = HP o TpFora ;
-val HPExis   = HP o TpExis ;
-val HPHolds  = HP o TpHolds;
+val HPFora     : Fm_TyBound_t -> Truth.Expre = HP o TpFora ;
+val HPExis     : Fm_TyBound_t -> Truth.Expre = HP o TpExis ;
+val HPUniq     : Fm_TyBound_t -> Truth.Expre = HP o TpUniq ;
+val HPExisUniq : Fm_TyBound_t -> Truth.Expre = HP o TpExisUniq ;
+val HPHolds    : Stmt.Expression -> Truth.Expre = HP o TpHolds;
+val HPFFI      : Large.Term.Expression * Large.Term.Expression * Variable.Expression -> Truth.Expre = HP o TpFFI;
+val HPIFV      : Variable.Expression * Large.Term.Expression -> Truth.Expre = HP o TpIFV;
+val HPCtxIFV   : Variable.Expression * Large.Obj.Expression -> Truth.Expre = HP o TpCtxIFV;
 
-(* (1) *)
+(* (1) Level 1: Truth.Expression (= Fm) Constructors *)
 val EPBot   = EInject HPBot;
 val EPTop   = EInject HPTop;
 (*----*)
@@ -271,21 +291,41 @@ val EPEq    = EInject o HPEq;
 val EPSub   = EInject o HPSub;
 val EPIff   = EInject o HPIff;
 val EPIn    = EInject o HPIn;
+val EPLess  = EInject o HPLess;
+val EPLessEq= EInject o HPLessEq;
 (*
 val EPIs    = EInject o HPIs;
 *)
-val EPSet   = EInject o HPSet;
-val EPFunc  = EInject o HPFunc;
+val EPSet          = EInject o HPSet;
+val EPProper       = EInject o HPProper;
+val EPUniverse     = EInject o HPUniverse;
+val EPTrans        = EInject o HPTrans;
+val EPHereditary   = EInject o HPHereditary;
+val EPPowerful     = EInject o HPPowerful;
+val EPPairful      = EInject o HPPairful;
+val EPTight        = EInject o HPTight;
+val EPInd          = EInject o HPInd;
+val EPOrd          = EInject o HPOrd;
+val EPCard         = EInject o HPCard;
+val EPSingleton    = EInject o HPSingleton;
+val EPFlat         = EInject o HPFlat;
+val EPConcentrated = EInject o HPConcentrated;
+val EPFamily       = EInject o HPFamily;
+val EPSetValued    = EInject o HPSetValued;
+val EPClassFunc    = EInject o HPClassFunc;
+val EPInjective    = EInject o HPInjective;
+val EPFunc         = EInject o HPFunc;
 
-(*
-val EP   = EInject o HP;
-val EP   = EInject o HP;
-*)
-val EPFora  = EInject o HPFora;
-val EPExis  = EInject o HPExis;
-val EPHolds = EInject o HPHolds;
+val EPFora     = EInject o HPFora;
+val EPExis     = EInject o HPExis;
+val EPUniq     = EInject o HPUniq;
+val EPExisUniq = EInject o HPExisUniq;
+val EPHolds    = EInject o HPHolds;
+val EPFFI      = EInject o HPFFI;
+val EPIFV      = EInject o HPIFV;
+val EPCtxIFV   = EInject o HPCtxIFV;
 
-(* (2) *)
+(* (2) Formula-Level Aliases (F<Stem> and Canonical Type-Postfixed F<Stem>_<ArgTypes>_Truth_Expression) *)
 val FBot   = Fm_id EPBot;
 val FTop   = Fm_id EPTop;
 (*----*)
@@ -297,19 +337,80 @@ val FEq    = Fm_id o EPEq;
 val FSub   = Fm_id o EPSub;
 val FIff   = Fm_id o EPIff;
 val FIn    = Fm_id o EPIn;
+val FLess  = Fm_id o EPLess;
+val FLessEq= Fm_id o EPLessEq;
 (*
 val FIs    = Fm_id o EPIs;
 *)
-val FSet   = Fm_id o EPSet;
-val FFunc  = Fm_id o EPFunc;
+val FSet          = Fm_id o EPSet;
+val FProper       = Fm_id o EPProper;
+val FUniverse     = Fm_id o EPUniverse;
+val FTrans        = Fm_id o EPTrans;
+val FHereditary   = Fm_id o EPHereditary;
+val FPowerful     = Fm_id o EPPowerful;
+val FPairful      = Fm_id o EPPairful;
+val FTight        = Fm_id o EPTight;
+val FInd          = Fm_id o EPInd;
+val FOrd          = Fm_id o EPOrd;
+val FCard         = Fm_id o EPCard;
+val FSingleton    = Fm_id o EPSingleton;
+val FFlat         = Fm_id o EPFlat;
+val FConcentrated = Fm_id o EPConcentrated;
+val FFamily       = Fm_id o EPFamily;
+val FSetValued    = Fm_id o EPSetValued;
+val FClassFunc    = Fm_id o EPClassFunc;
+val FInjective    = Fm_id o EPInjective;
+val FFunc         = Fm_id o EPFunc;
 
-(*
-val F   = Fm_id o EP;
-val F   = Fm_id o EP;
-*)
-val FFora  = Fm_id o EPFora;
-val FExis  = Fm_id o EPExis;
-val FHolds = Fm_id o EPHolds;
+val FFora     = Fm_id o EPFora;
+val FExis     = Fm_id o EPExis;
+val FUniq     = Fm_id o EPUniq;
+val FExisUniq = Fm_id o EPExisUniq;
+val FHolds    = Fm_id o EPHolds;
+val FFFI      = Fm_id o EPFFI;
+val FIFV      = Fm_id o EPIFV;
+val FCtxIFV   = Fm_id o EPCtxIFV;
+
+(* Canonical type-postfixed Truth.Expression (= Fm) constructors: *)
+val FBot_Truth_Expression  : Truth.Expression = FBot;
+val FTop_Truth_Expression  : Truth.Expression = FTop;
+val FNeg_Truth_Truth_Expression       : Truth.Expression -> Truth.Expression = FNeg;
+val FImpl_Truth_Truth_Truth_Expression: Truth.Expression * Truth.Expression -> Truth.Expression = FImpl;
+val FIff_Truth_Truth_Truth_Expression : Truth.Expression * Truth.Expression -> Truth.Expression = FIff;
+val FAnd_Truth_Truth_Truth_Expression : Truth.Expression * Truth.Expression -> Truth.Expression = FAnd;
+val FOr_Truth_Truth_Truth_Expression  : Truth.Expression * Truth.Expression -> Truth.Expression = FOr;
+val FIn_Class_Class_Truth_Expression  : Class.Expression * Class.Expression -> Truth.Expression = FIn;
+val FEq_Class_Class_Truth_Expression  : Class.Expression * Class.Expression -> Truth.Expression = FEq;
+val FSub_Class_Class_Truth_Expression : Class.Expression * Class.Expression -> Truth.Expression = FSub;
+val FLess_Class_Class_Truth_Expression  : Class.Expression * Class.Expression -> Truth.Expression = FLess;
+val FLessEq_Class_Class_Truth_Expression: Class.Expression * Class.Expression -> Truth.Expression = FLessEq;
+val FSet_Class_Truth_Expression          : Class.Expression -> Truth.Expression = FSet;
+val FProper_Class_Truth_Expression       : Class.Expression -> Truth.Expression = FProper;
+val FUniverse_Class_Truth_Expression     : Class.Expression -> Truth.Expression = FUniverse;
+val FTrans_Class_Truth_Expression        : Class.Expression -> Truth.Expression = FTrans;
+val FHereditary_Class_Truth_Expression   : Class.Expression -> Truth.Expression = FHereditary;
+val FPowerful_Class_Truth_Expression     : Class.Expression -> Truth.Expression = FPowerful;
+val FPairful_Class_Truth_Expression      : Class.Expression -> Truth.Expression = FPairful;
+val FTight_Class_Truth_Expression        : Class.Expression -> Truth.Expression = FTight;
+val FInd_Class_Truth_Expression          : Class.Expression -> Truth.Expression = FInd;
+val FOrd_Class_Truth_Expression          : Class.Expression -> Truth.Expression = FOrd;
+val FCard_Class_Truth_Expression         : Class.Expression -> Truth.Expression = FCard;
+val FSingleton_Class_Truth_Expression    : Class.Expression -> Truth.Expression = FSingleton;
+val FFlat_Class_Truth_Expression         : Class.Expression -> Truth.Expression = FFlat;
+val FConcentrated_Class_Truth_Expression : Class.Expression -> Truth.Expression = FConcentrated;
+val FFamily_Class_Truth_Expression       : Class.Expression -> Truth.Expression = FFamily;
+val FSetValued_Class_Truth_Expression    : Class.Expression -> Truth.Expression = FSetValued;
+val FClassFunc_Class_Truth_Expression    : Class.Expression -> Truth.Expression = FClassFunc;
+val FInjective_Class_Truth_Expression    : Class.Expression -> Truth.Expression = FInjective;
+val FFunc_Class_Truth_Expression         : Class.Expression -> Truth.Expression = FFunc;
+val FFora_FmTyBound_Truth_Expression     : Fm_TyBound_t -> Truth.Expression = FFora;
+val FExis_FmTyBound_Truth_Expression     : Fm_TyBound_t -> Truth.Expression = FExis;
+val FUniq_FmTyBound_Truth_Expression     : Fm_TyBound_t -> Truth.Expression = FUniq;
+val FExisUniq_FmTyBound_Truth_Expression : Fm_TyBound_t -> Truth.Expression = FExisUniq;
+val FHolds_Stmt_Truth_Expression         : Stmt.Expression -> Truth.Expression = FHolds;
+val FFFI_LargeTerm_LargeTerm_Variable_Truth_Expression : Large.Term.Expression * Large.Term.Expression * Variable.Expression -> Truth.Expression = FFFI;
+val FIFV_Variable_LargeTerm_Truth_Expression : Variable.Expression * Large.Term.Expression -> Truth.Expression = FIFV;
+val FCtxIFV_Variable_LargeObj_Truth_Expression : Variable.Expression * Large.Obj.Expression -> Truth.Expression = FCtxIFV;
 
 (*
 newchecker.ML:1400: error: Type error in function application.

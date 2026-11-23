@@ -2095,36 +2095,87 @@ val CEEval   = EEval;
 (*val PEQuote = EInject o HQuote;*)
 (*val EQuote = EInject o HQuote;*)
 
-(* Constants: *)
+(* Constants (Stage 1b: Class.Expre): *)
 val CHc        : Class.Expre = HC Cpc       ;
 val CHEmptySet : Class.Expre = HC CpEmptySet;
 val CHSets     : Class.Expre = HC CpSets    ;
+val CHOn       : Class.Expre = HC CpOn      ;
+val CHOmega    : Class.Expre = HC CpOmega   ;
 
-(* Functional symbols: *)
-val CHKappa               = HC o CpKappa;
-val CHEps                 = HC o CpEps;
-val CHIota                = HC o CpIota;
-val CHPower               = HC o CpPower;
-val CHImage               = HC o CpImage;
-val CHCard                = HC o CpCard;
-(*
-val CHEnc                 = HC o CpEnc  ;
-*)
-(* optional, it is not used:
-val CLOS                  = HC o CpVal;
-*)
-(* Constants: *)
+(* Functional & Binder symbols (Stage 1b: Class.Expre): *)
+val CHKappa    : Fm_LBound_t -> Class.Expre = HC o CpKappa;
+val CHEps      : Fm_LBound_t -> Class.Expre = HC o CpEps;
+val CHIota     : Fm_LBound_t -> Class.Expre = HC o CpIota;
+val CHPower    : Class.Expression -> Class.Expre = HC o CpPower;
+val CHDom      : Class.Expression -> Class.Expre = HC o CpDom;
+val CHSingleton: Class.Expression -> Class.Expre = HC o CpSingleton;
+val CHIf       : Truth.Expression * Class.Expression * Class.Expression -> Class.Expre = HC o CpIf;
+val CHImage    : Class.Expression * Class.Expression -> Class.Expre = HC o CpImage;
+val CHUPair    : Class.Expression * Class.Expression -> Class.Expre = HC o CpUPair;
+val CHOPair    : Class.Expression * Class.Expression -> Class.Expre = HC o CpOPair;
+val CHValOf    : Class.Expression * Class.Expression -> Class.Expre = HC o CpValOf;
+val CHBinInter : Class.Expression * Class.Expression -> Class.Expre = HC o CpBinInter;
+val CHBinUnion : Class.Expression * Class.Expression -> Class.Expre = HC o CpBinUnion;
+val CHInter    : Class.Expression -> Class.Expre = HC o CpInter;
+val CHUnion    : Class.Expression -> Class.Expre = HC o CpUnion;
+val CHCard     : Class.Expression -> Class.Expre = HC o CpCard;
+val CHEnc      : Large.Obj.Expression -> Class.Expre = HC o CpEnc;
+val CHFV       : Large.Term.Expression -> Class.Expre = HC o CpFV;
+val CHCtxFV    : Ctx.Expression -> Class.Expre = HC o CpCtxFV;
+
+(* Constants (Level 1: Class.Expression): *)
 val Cc        : Class.Expression = CEInject ( CHc       );
 val CEmptySet : Class.Expression = CEInject ( CHEmptySet);
 val CSets     : Class.Expression = CEInject ( CHSets    );
+val COn       : Class.Expression = CEInject ( CHOn      );
+val COmega    : Class.Expression = CEInject ( CHOmega   );
 
-(* Functional symbols: *)
-val CKappa = CEInject o CHKappa;
-val CEps   = CEInject o CHEps  ;
-val CIota  = CEInject o CHIota ;
-val CPower = CEInject o CHPower;
-val CImage = CEInject o CHImage;
-val CCard  = CEInject o CHCard ;
+(* Functional & Binder symbols (Level 1: Class.Expression): *)
+val CKappa     : Fm_LBound_t -> Class.Expression = CEInject o CHKappa;
+val CEps       : Fm_LBound_t -> Class.Expression = CEInject o CHEps  ;
+val CIota      : Fm_LBound_t -> Class.Expression = CEInject o CHIota ;
+val CPower     : Class.Expression -> Class.Expression = CEInject o CHPower;
+val CDom       : Class.Expression -> Class.Expression = CEInject o CHDom;
+val CSingleton : Class.Expression -> Class.Expression = CEInject o CHSingleton;
+val CIf        : Truth.Expression * Class.Expression * Class.Expression -> Class.Expression = CEInject o CHIf;
+val CImage     : Class.Expression * Class.Expression -> Class.Expression = CEInject o CHImage;
+val CUPair     : Class.Expression * Class.Expression -> Class.Expression = CEInject o CHUPair;
+val COPair     : Class.Expression * Class.Expression -> Class.Expression = CEInject o CHOPair;
+val CValOf     : Class.Expression * Class.Expression -> Class.Expression = CEInject o CHValOf;
+val CBinInter  : Class.Expression * Class.Expression -> Class.Expression = CEInject o CHBinInter;
+val CBinUnion  : Class.Expression * Class.Expression -> Class.Expression = CEInject o CHBinUnion;
+val CInter     : Class.Expression -> Class.Expression = CEInject o CHInter;
+val CUnion     : Class.Expression -> Class.Expression = CEInject o CHUnion;
+val CCard      : Class.Expression -> Class.Expression = CEInject o CHCard ;
+val CEnc       : Large.Obj.Expression -> Class.Expression = CEInject o CHEnc;
+val CFV        : Large.Term.Expression -> Class.Expression = CEInject o CHFV;
+val CCtxFV     : Ctx.Expression -> Class.Expression = CEInject o CHCtxFV;
+
+(* Canonical type-postfixed Class.Expression constructors:
+   Formula: C<Stem>[_<ArgType1>_..._<ArgTypeN>]_Class_Expression *)
+val CEmptySet_Class_Expression : Class.Expression = CEmptySet;
+val CSets_Class_Expression     : Class.Expression = CSets;
+val COn_Class_Expression       : Class.Expression = COn;
+val COmega_Class_Expression    : Class.Expression = COmega;
+val CPower_Class_Class_Expression     : Class.Expression -> Class.Expression = CPower;
+val CDom_Class_Class_Expression       : Class.Expression -> Class.Expression = CDom;
+val CSingleton_Class_Class_Expression : Class.Expression -> Class.Expression = CSingleton;
+val CInter_Class_Class_Expression     : Class.Expression -> Class.Expression = CInter;
+val CUnion_Class_Class_Expression     : Class.Expression -> Class.Expression = CUnion;
+val CCard_Class_Class_Expression      : Class.Expression -> Class.Expression = CCard;
+val CBinUnion_Class_Class_Class_Expression : Class.Expression * Class.Expression -> Class.Expression = CBinUnion;
+val CBinInter_Class_Class_Class_Expression : Class.Expression * Class.Expression -> Class.Expression = CBinInter;
+val CUPair_Class_Class_Class_Expression    : Class.Expression * Class.Expression -> Class.Expression = CUPair;
+val COPair_Class_Class_Class_Expression    : Class.Expression * Class.Expression -> Class.Expression = COPair;
+val CImage_Class_Class_Class_Expression    : Class.Expression * Class.Expression -> Class.Expression = CImage;
+val CValOf_Class_Class_Class_Expression    : Class.Expression * Class.Expression -> Class.Expression = CValOf;
+val CIf_Truth_Class_Class_Class_Expression : Truth.Expression * Class.Expression * Class.Expression -> Class.Expression = CIf;
+val CKappa_FmLBound_Class_Expression       : Fm_LBound_t -> Class.Expression = CKappa;
+val CEps_FmLBound_Class_Expression         : Fm_LBound_t -> Class.Expression = CEps;
+val CIota_FmLBound_Class_Expression        : Fm_LBound_t -> Class.Expression = CIota;
+val CEnc_LargeObj_Class_Expression         : Large.Obj.Expression -> Class.Expression = CEnc;
+val CFV_LargeTerm_Class_Expression         : Large.Term.Expression -> Class.Expression = CFV;
+val CCtxFV_Ctx_Class_Expression            : Ctx.Expression -> Class.Expression = CCtxFV;
 (*
 val CEnc   = CEInject o CHEnc  ;
 *)

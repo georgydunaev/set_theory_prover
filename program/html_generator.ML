@@ -250,14 +250,357 @@ val word_symbols : (string * string * string * string) list = [
   ("z",              "symbols/variables.html", "Class variable z", "z")
 ];
 
+(* Kernel AST Constructor & Sort Identifier Lookup (for Stratified Formation Rules & Constructor Signatures) *)
+val ast_ctor_word_symbols : (string * string * string * string) list = [
+  ("EInject",        "symbols/expression-sort.html", "Transparent expression injection constructor EInject : A.Expre ==> A.Expression (typetheory.ML:1419)", "\\mathtt{EInject}"),
+  ("CEInject",       "symbols/expression-sort.html", "Class expression injection alias CEInject = EInject (01_core_ast.ML:2092)", "\\mathtt{CEInject}"),
+  ("EVar",           "symbols/variables.html", "Expression variable constructor EVar : Variable ==> A.Expression (typetheory.ML:1408)", "\\mathtt{EVar}"),
+  ("CEVar",          "symbols/variables.html", "Class variable expression constructor CEVar (01_core_ast.ML:2319)", "\\mathtt{CEVar}"),
+  ("EAnti",          "symbols/antiquotation.html", "Antiquotation / evaluation constructor EAnti : A.Expression.Expression ==> A.Expression (typetheory.ML:1422)", "\\mathtt{EAnti}"),
+  ("EEval",          "symbols/eval.html", "Semantic valuation constructor EEval : A.Expression.Expression ==> A.Expression (typetheory.ML:1423)", "\\mathtt{EEval}"),
+  ("ESubst",         "symbols/substitution-let.html", "Capture-avoiding substitution constructor ESubst (let v = t in e, typetheory.ML:1435)", "\\mathtt{ESubst}"),
+  ("ELet",           "symbols/let-binder.html", "Explicit local substitution binder constructor ELet / ESubst (typetheory.ML)", "\\mathtt{ELet}"),
+  ("EIf",            "symbols/simple-if.html", "Polymorphic conditional constructor EIf : Truth.Expression * A.Expression * A.Expression ==> A.Expression (typetheory.ML:1442)", "\\mathtt{EIf}"),
+  ("EIfDep",         "symbols/conditionals-if-dep.html", "Dependent conditional constructor EIfDep (3.24 DefDependentConditional)", "\\mathtt{EIfDep}"),
+  ("HC",             "symbols/class-type.html", "Head class half-expression wrapper HC : Class_p ==> Class.Expre (typetheory.ML:1034)", "\\mathtt{HC}"),
+  ("HP",             "symbols/fm-sort.html", "Head truth/formula half-expression wrapper HP : Truth_p ==> Truth.Expre (typetheory.ML:1064)", "\\mathtt{HP}"),
+  ("HA",             "symbols/stmt-sort.html", "Head statement half-expression wrapper HA : Stmt_p ==> Stmt.Expre (typetheory.ML:1102)", "\\mathtt{HA}"),
+  ("HI",             "symbols/theory-sort.html", "Head theory half-expression wrapper HI : Theory_p ==> Theory.Expre (typetheory.ML:1110)", "\\mathtt{HI}"),
+  ("HLO",            "symbols/lcewip-sort.html", "Transparent large-object half-expression wrapper HLO : Large_Obj_p ==> Large.Obj.Expre (typetheory.ML:1458)", "\\mathtt{HLO}"),
+  ("HLT",            "symbols/lcewip-sort.html", "Reflected large-term half-expression wrapper HLT : Large_Obj_p ==> Large_Term.Expre (typetheory.ML:1508)", "\\mathtt{HLT}"),
+  ("HSI",            "symbols/type-sort.html", "Small collection type wrapper HSI : Small_Col_p ==> Small_Col.Expre (typetheory.ML:1085)", "\\mathtt{HSI}"),
+  ("HHI",            "symbols/type-sort.html", "Huge collection / conglomerate type wrapper HHI : Huge_Col_p ==> Huge_Col.Expre (typetheory.ML:1092)", "\\mathtt{HHI}"),
+  ("HQuote",         "symbols/quotation.html", "Syntactic quotation shift constructor HQuote : A.Expression ==> A.Expression.Expre (typetheory.ML:1446)", "\\mathtt{HQuote}"),
+  ("HCode",          "symbols/code.html", "Syntactic coding constructor HCode : A.Expression ==> A.Expression.Expre (typetheory.ML:1445)", "\\mathtt{HCode}"),
+  ("HSubst",         "symbols/substitution-let.html", "Reflected term substitution constructor HSubst (typetheory.ML:1449)", "\\mathtt{HSubst}"),
+  ("VClass",         "symbols/class-type.html", "Large-object class injection VClass : Class.Expression ==> Large.Obj.Expre (termtypes.ML:33)", "\\mathtt{VClass}"),
+  ("VClass_Expr",    "symbols/lcewip-sort.html", "Reflected class-term injection VClass_Expr : Class.Expression.Expression ==> Large_Term.Expre (typetheory.ML:1728)", "\\mathtt{VClass\\_Expr}"),
+  ("VTruth",         "symbols/fm-sort.html", "Large-object truth/formula injection VTruth : Truth.Expression ==> Large.Obj.Expre (termtypes.ML:34)", "\\mathtt{VTruth}"),
+  ("VFm",            "symbols/fm-sort.html", "Reflected formula-term injection VFm : Truth.Expression.Expression ==> Large_Term.Expre (typetheory.ML:1723)", "\\mathtt{VFm}"),
+  ("Fm_id",          "symbols/fm-sort.html", "Formula identity constructor Fm_id : Truth.Expression ==> Truth.Expression (02_globvars.ML)", "\\mathtt{Fm\\_id}"),
+  ("Prf_id",         "symbols/prf-sort.html", "Proof derivation tree constructor Prf_id : Prf_p ==> Prf (typetheory.ML:1113)", "\\mathtt{Prf\\_id}"),
+  ("TyVariable_id",  "symbols/variables.html", "Typed variable constructor TyVariable_id : Variable * Huge.Col.Expression ==> TyVariable (typetheory.ML:1388)", "\\mathtt{TyVariable\\_id}"),
+  ("TyVariable",     "symbols/variables.html", "Typed variable sort TyVariable = Variable * Huge.Col.Expression (typetheory.ML:1605)", "\\mathsf{TyVariable}"),
+  ("TyBound_id",     "symbols/binders.html", "Typed variable-binding abstraction constructor TyBound_id : TyVariable * A.Expression ==> A.Expression.TyBound (typetheory.ML:989)", "\\mathtt{TyBound\\_id}"),
+  ("TyBound",        "symbols/binders.html", "Typed variable-binding abstraction sort TyBound (typetheory.ML:1606)", "\\mathsf{TyBound}"),
+  ("Fm_TyBound_id",  "symbols/binders.html", "Typed formula-binder constructor Fm_TyBound_id : Truth.Expression.TyBound ==> Fm_TyBound_t (typetheory.ML:1022)", "\\mathtt{Fm\\_TyBound\\_id}"),
+  ("Fm_TyBound_t",   "symbols/binders.html", "Typed formula-binder sort Fm_TyBound_t = K_Truth_FUNEX (typetheory.ML:1021)", "\\mathsf{Fm\\_TyBound\\_t}"),
+  ("K_Truth_FUNEX",  "symbols/binders.html", "Higher-order dependent predicate abstraction sort K_Truth_FUNEX = Fm_TyBound_t (typetheory.ML:708,713)", "\\mathsf{K\\_Truth\\_FUNEX}"),
+  ("LVariable_id",   "symbols/variables.html", "Class-typed binder variable constructor LVariable_id : Variable ==> LVariable (typetheory.ML:1374)", "\\mathtt{LVariable\\_id}"),
+  ("LVariable",      "symbols/variables.html", "Class-typed variable sort LVariable (typetheory.ML:2782)", "\\mathsf{LVariable}"),
+  ("LBound_id",      "symbols/binders.html", "Untyped/Class-default variable-binding constructor LBound_id : LVariable * A.Expression ==> A.Expression.LBound (typetheory.ML:952)", "\\mathtt{LBound\\_id}"),
+  ("LBind",          "symbols/binders.html", "Curried variable-binding constructor LBind : LVariable ==> A.Expression ==> A.Expression.LBound (01_core_ast.ML)", "\\mathtt{LBind}"),
+  ("LBound",         "symbols/binders.html", "Class-bound abstraction sort LBound (typetheory.ML:2295)", "\\mathsf{LBound}"),
+  ("Fm_LBound_id",   "symbols/class-comprehension.html", "Class-predicate binder constructor Fm_LBound_id : Truth.Expression.LBound ==> Fm_LBound_t (typetheory.ML:1031)", "\\mathtt{Fm\\_LBound\\_id}"),
+  ("Fm_LBound_t",    "symbols/class-comprehension.html", "Class-predicate binder sort Fm_LBound_t = Class_Truth_FUNEX (typetheory.ML:1030)", "\\mathsf{Fm\\_LBound\\_t}"),
+  ("Class_Truth_FUNEX", "symbols/class-comprehension.html", "Higher-order class-predicate abstraction sort Class_Truth_FUNEX = Fm_LBound_t (typetheory.ML:553,905)", "\\mathsf{Class\\_Truth\\_FUNEX}"),
+  ("Class_p",        "symbols/class-type.html", "Polytype pattern datatype Class_p of class symbols (typetheory.ML:562)", "\\mathsf{Class\\_p}"),
+  ("Truth_p",        "symbols/fm-sort.html", "Polytype pattern datatype Truth_p of formula/predicate symbols (typetheory.ML:715)", "\\mathsf{Truth\\_p}"),
+  ("Stmt_p",         "symbols/stmt-sort.html", "Polytype pattern datatype Stmt_p of sequent statements (typetheory.ML:818)", "\\mathsf{Stmt\\_p}"),
+  ("Theory_p",       "symbols/theory-sort.html", "Datatype Theory_p of formal theory constants (typetheory.ML:828)", "\\mathsf{Theory\\_p}"),
+  ("Expre",          "symbols/expression-sort.html", "Head-injected half-expression sort suffix .Expre (typetheory.ML:2123)", "\\mathsf{Expre}"),
+  ("Large_Term",     "symbols/lcewip-sort.html", "Reflected syntactic term sort Large_Term (termtypes.ML:15, typetheory.ML:3036)", "\\mathsf{Large\\_Term}"),
+  ("Large_Obj",      "symbols/lcewip-sort.html", "Large object sort Large_Obj (typetheory.ML:3318)", "\\mathsf{Large\\_Obj}"),
+  ("Huge_Col",       "symbols/type-sort.html", "Huge collection / conglomerate sort Huge_Col (typetheory.ML:3228)", "\\mathsf{Huge\\_Col}"),
+  ("Truth",          "symbols/fm-sort.html", "Truth sort structure Truth (Truth.Expression = Fm, typetheory.ML:2960)", "\\mathsf{Truth}"),
+  ("Nonstored",      "symbols/class-type.html", "Semantic non-stored carrier Nonstored.t for large objects (typetheory.ML:2518)", "\\mathsf{Nonstored}"),
+  ("CpEmptySet",     "symbols/emptyset-const.html", "Pattern constructor CpEmptySet : Class_p (typetheory.ML:567)", "\\mathtt{CpEmptySet}"),
+  ("CHEmptySet",     "symbols/emptyset-const.html", "Head symbol constructor CHEmptySet = HC(CpEmptySet) : Class.Expre (01_core_ast.ML:2100)", "\\mathtt{CHEmptySet}"),
+  ("CEmptySet",      "symbols/emptyset-const.html", "Class expression constructor CEmptySet = EInject(CHEmptySet) : Class.Expression (01_core_ast.ML:2130)", "\\mathtt{CEmptySet}"),
+  ("CEmptySet_Class_Expression", "symbols/emptyset-const.html", "Canonical type-postfixed constructor CEmptySet_Class_Expression : Class.Expression (01_core_ast.ML:2155)", "\\mathtt{CEmptySet\\_Class\\_Expression}"),
+  ("CpSets",         "symbols/universal-class-const.html", "Pattern constructor CpSets : Class_p (typetheory.ML:569)", "\\mathtt{CpSets}"),
+  ("CHSets",         "symbols/universal-class-const.html", "Head symbol constructor CHSets = HC(CpSets) : Class.Expre (01_core_ast.ML:2101)", "\\mathtt{CHSets}"),
+  ("CSets",          "symbols/universal-class-const.html", "Class expression constructor CSets = EInject(CHSets) : Class.Expression (01_core_ast.ML:2131)", "\\mathtt{CSets}"),
+  ("CSets_Class_Expression", "symbols/universal-class-const.html", "Canonical type-postfixed constructor CSets_Class_Expression : Class.Expression (01_core_ast.ML:2156)", "\\mathtt{CSets\\_Class\\_Expression}"),
+  ("CpOn",           "symbols/on-const.html", "Pattern constructor CpOn : Class_p (typetheory.ML:571)", "\\mathtt{CpOn}"),
+  ("CHOn",           "symbols/on-const.html", "Head symbol constructor CHOn = HC(CpOn) : Class.Expre (01_core_ast.ML:2102)", "\\mathtt{CHOn}"),
+  ("COn",            "symbols/on-const.html", "Class expression constructor COn = EInject(CHOn) : Class.Expression (01_core_ast.ML:2132)", "\\mathtt{COn}"),
+  ("COn_Class_Expression", "symbols/on-const.html", "Canonical type-postfixed constructor COn_Class_Expression : Class.Expression (01_core_ast.ML:2157)", "\\mathtt{COn\\_Class\\_Expression}"),
+  ("CpOmega",        "symbols/omega-const.html", "Pattern constructor CpOmega : Class_p (typetheory.ML:573)", "\\mathtt{CpOmega}"),
+  ("CHOmega",        "symbols/omega-const.html", "Head symbol constructor CHOmega = HC(CpOmega) : Class.Expre (01_core_ast.ML:2103)", "\\mathtt{CHOmega}"),
+  ("COmega",         "symbols/omega-const.html", "Class expression constructor COmega = EInject(CHOmega) : Class.Expression (01_core_ast.ML:2133)", "\\mathtt{COmega}"),
+  ("COmega_Class_Expression", "symbols/omega-const.html", "Canonical type-postfixed constructor COmega_Class_Expression : Class.Expression (01_core_ast.ML:2158)", "\\mathtt{COmega\\_Class\\_Expression}"),
+  ("CpPower",        "symbols/power-op.html", "Pattern constructor CpPower : Class.Expression ==> Class_p (typetheory.ML:575)", "\\mathtt{CpPower}"),
+  ("CHPower",        "symbols/power-op.html", "Head symbol constructor CHPower = HC o CpPower : Class.Expression ==> Class.Expre (01_core_ast.ML:2109)", "\\mathtt{CHPower}"),
+  ("CPower",         "symbols/power-op.html", "Class expression constructor CPower = EInject o CHPower : Class.Expression ==> Class.Expression (01_core_ast.ML:2139)", "\\mathtt{CPower}"),
+  ("CPower_Class_Class_Expression", "symbols/power-op.html", "Canonical type-postfixed constructor CPower_Class_Class_Expression : Class.Expression ==> Class.Expression (01_core_ast.ML:2159)", "\\mathtt{CPower\\_Class\\_Class\\_Expression}"),
+  ("CpDom",          "symbols/dom-op.html", "Pattern constructor CpDom : Class.Expression ==> Class_p (typetheory.ML:577)", "\\mathtt{CpDom}"),
+  ("CHDom",          "symbols/dom-op.html", "Head symbol constructor CHDom = HC o CpDom : Class.Expression ==> Class.Expre (01_core_ast.ML:2110)", "\\mathtt{CHDom}"),
+  ("CDom",           "symbols/dom-op.html", "Class expression constructor CDom = EInject o CHDom : Class.Expression ==> Class.Expression (01_core_ast.ML:2140)", "\\mathtt{CDom}"),
+  ("CDom_Class_Class_Expression", "symbols/dom-op.html", "Canonical type-postfixed constructor CDom_Class_Class_Expression : Class.Expression ==> Class.Expression (01_core_ast.ML:2160)", "\\mathtt{CDom\\_Class\\_Class\\_Expression}"),
+  ("CpSingleton",    "symbols/singleton-op.html", "Pattern constructor CpSingleton : Class.Expression ==> Class_p (typetheory.ML:579)", "\\mathtt{CpSingleton}"),
+  ("CHSingleton",    "symbols/singleton-op.html", "Head symbol constructor CHSingleton = HC o CpSingleton : Class.Expression ==> Class.Expre (01_core_ast.ML:2111)", "\\mathtt{CHSingleton}"),
+  ("CSingleton",     "symbols/singleton-op.html", "Class expression constructor CSingleton = EInject o CHSingleton : Class.Expression ==> Class.Expression (01_core_ast.ML:2141)", "\\mathtt{CSingleton}"),
+  ("CSingleton_Class_Class_Expression", "symbols/singleton-op.html", "Canonical type-postfixed constructor CSingleton_Class_Class_Expression : Class.Expression ==> Class.Expression (01_core_ast.ML:2161)", "\\mathtt{CSingleton\\_Class\\_Class\\_Expression}"),
+  ("CpUnion",        "symbols/bigunion-op.html", "Pattern constructor CpUnion : Class.Expression ==> Class_p (typetheory.ML:597)", "\\mathtt{CpUnion}"),
+  ("CHUnion",        "symbols/bigunion-op.html", "Head symbol constructor CHUnion = HC o CpUnion : Class.Expression ==> Class.Expre (01_core_ast.ML:2120)", "\\mathtt{CHUnion}"),
+  ("CUnion",         "symbols/bigunion-op.html", "Class expression constructor CUnion = EInject o CHUnion : Class.Expression ==> Class.Expression (01_core_ast.ML:2150)", "\\mathtt{CUnion}"),
+  ("CUnion_Class_Class_Expression", "symbols/bigunion-op.html", "Canonical type-postfixed constructor CUnion_Class_Class_Expression : Class.Expression ==> Class.Expression (01_core_ast.ML:2163)", "\\mathtt{CUnion\\_Class\\_Class\\_Expression}"),
+  ("CpInter",        "symbols/biginter-op.html", "Pattern constructor CpInter : Class.Expression ==> Class_p (typetheory.ML:595)", "\\mathtt{CpInter}"),
+  ("CHInter",        "symbols/biginter-op.html", "Head symbol constructor CHInter = HC o CpInter : Class.Expression ==> Class.Expre (01_core_ast.ML:2119)", "\\mathtt{CHInter}"),
+  ("CInter",         "symbols/biginter-op.html", "Class expression constructor CInter = EInject o CHInter : Class.Expression ==> Class.Expression (01_core_ast.ML:2149)", "\\mathtt{CInter}"),
+  ("CInter_Class_Class_Expression", "symbols/biginter-op.html", "Canonical type-postfixed constructor CInter_Class_Class_Expression : Class.Expression ==> Class.Expression (01_core_ast.ML:2162)", "\\mathtt{CInter\\_Class\\_Class\\_Expression}"),
+  ("CpCard",         "symbols/card-op.html", "Pattern constructor CpCard : Class.Expression ==> Class_p (typetheory.ML:599)", "\\mathtt{CpCard}"),
+  ("CHCard",         "symbols/card-op.html", "Head symbol constructor CHCard = HC o CpCard : Class.Expression ==> Class.Expre (01_core_ast.ML:2121)", "\\mathtt{CHCard}"),
+  ("CCard",          "symbols/card-op.html", "Class expression constructor CCard = EInject o CHCard : Class.Expression ==> Class.Expression (01_core_ast.ML:2151)", "\\mathtt{CCard}"),
+  ("CCard_Class_Class_Expression", "symbols/card-op.html", "Canonical type-postfixed constructor CCard_Class_Class_Expression : Class.Expression ==> Class.Expression (01_core_ast.ML:2164)", "\\mathtt{CCard\\_Class\\_Class\\_Expression}"),
+  ("CpBinUnion",     "symbols/binunion-op.html", "Pattern constructor CpBinUnion : Class.Expression * Class.Expression ==> Class_p (typetheory.ML:593)", "\\mathtt{CpBinUnion}"),
+  ("CHBinUnion",     "symbols/binunion-op.html", "Head symbol constructor CHBinUnion = HC o CpBinUnion : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2118)", "\\mathtt{CHBinUnion}"),
+  ("CBinUnion",      "symbols/binunion-op.html", "Class expression constructor CBinUnion : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2148)", "\\mathtt{CBinUnion}"),
+  ("CBinUnion_Class_Class_Class_Expression", "symbols/binunion-op.html", "Canonical type-postfixed constructor CBinUnion_Class_Class_Class_Expression : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2165)", "\\mathtt{CBinUnion\\_Class\\_Class\\_Class\\_Expression}"),
+  ("CpBinInter",     "symbols/bininter-op.html", "Pattern constructor CpBinInter : Class.Expression * Class.Expression ==> Class_p (typetheory.ML:591)", "\\mathtt{CpBinInter}"),
+  ("CHBinInter",     "symbols/bininter-op.html", "Head symbol constructor CHBinInter = HC o CpBinInter : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2117)", "\\mathtt{CHBinInter}"),
+  ("CBinInter",      "symbols/bininter-op.html", "Class expression constructor CBinInter : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2147)", "\\mathtt{CBinInter}"),
+  ("CBinInter_Class_Class_Class_Expression", "symbols/bininter-op.html", "Canonical type-postfixed constructor CBinInter_Class_Class_Class_Expression : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2166)", "\\mathtt{CBinInter\\_Class\\_Class\\_Class\\_Expression}"),
+  ("CpUPair",        "symbols/upair-op.html", "Pattern constructor CpUPair : Class.Expression * Class.Expression ==> Class_p (typetheory.ML:585)", "\\mathtt{CpUPair}"),
+  ("CHUPair",        "symbols/upair-op.html", "Head symbol constructor CHUPair = HC o CpUPair : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2114)", "\\mathtt{CHUPair}"),
+  ("CUPair",         "symbols/upair-op.html", "Class expression constructor CUPair : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2144)", "\\mathtt{CUPair}"),
+  ("CUPair_Class_Class_Class_Expression", "symbols/upair-op.html", "Canonical type-postfixed constructor CUPair_Class_Class_Class_Expression : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2167)", "\\mathtt{CUPair\\_Class\\_Class\\_Class\\_Expression}"),
+  ("CpOPair",        "symbols/opair-op.html", "Pattern constructor CpOPair : Class.Expression * Class.Expression ==> Class_p (typetheory.ML:587)", "\\mathtt{CpOPair}"),
+  ("CHOPair",        "symbols/opair-op.html", "Head symbol constructor CHOPair = HC o CpOPair : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2115)", "\\mathtt{CHOPair}"),
+  ("COPair",         "symbols/opair-op.html", "Class expression constructor COPair : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2145)", "\\mathtt{COPair}"),
+  ("COPair_Class_Class_Class_Expression", "symbols/opair-op.html", "Canonical type-postfixed constructor COPair_Class_Class_Class_Expression : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2168)", "\\mathtt{COPair\\_Class\\_Class\\_Class\\_Expression}"),
+  ("CpImage",        "symbols/image-op.html", "Pattern constructor CpImage : Class.Expression * Class.Expression ==> Class_p (typetheory.ML:583)", "\\mathtt{CpImage}"),
+  ("CHImage",        "symbols/image-op.html", "Head symbol constructor CHImage = HC o CpImage : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2113)", "\\mathtt{CHImage}"),
+  ("CImage",         "symbols/image-op.html", "Class expression constructor CImage : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2143)", "\\mathtt{CImage}"),
+  ("CImage_Class_Class_Class_Expression", "symbols/image-op.html", "Canonical type-postfixed constructor CImage_Class_Class_Class_Expression : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2169)", "\\mathtt{CImage\\_Class\\_Class\\_Class\\_Expression}"),
+  ("CpValOf",        "symbols/valof-op.html", "Pattern constructor CpValOf : Class.Expression * Class.Expression ==> Class_p (typetheory.ML:589)", "\\mathtt{CpValOf}"),
+  ("CHValOf",        "symbols/valof-op.html", "Head symbol constructor CHValOf = HC o CpValOf : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2116)", "\\mathtt{CHValOf}"),
+  ("CValOf",         "symbols/valof-op.html", "Class expression constructor CValOf : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2146)", "\\mathtt{CValOf}"),
+  ("CValOf_Class_Class_Class_Expression", "symbols/valof-op.html", "Canonical type-postfixed constructor CValOf_Class_Class_Class_Expression : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2170)", "\\mathtt{CValOf\\_Class\\_Class\\_Class\\_Expression}"),
+  ("CpIf",           "symbols/class-if-then-else.html", "Pattern constructor CpIf : Truth.Expression * Class.Expression * Class.Expression ==> Class_p (typetheory.ML:581)", "\\mathtt{CpIf}"),
+  ("CHIf",           "symbols/class-if-then-else.html", "Head symbol constructor CHIf = HC o CpIf (01_core_ast.ML:2112)", "\\mathtt{CHIf}"),
+  ("CIf",            "symbols/class-if-then-else.html", "Class expression constructor CIf (01_core_ast.ML:2142)", "\\mathtt{CIf}"),
+  ("CIf_Truth_Class_Class_Class_Expression", "symbols/class-if-then-else.html", "Canonical type-postfixed constructor CIf_Truth_Class_Class_Class_Expression (01_core_ast.ML:2171)", "\\mathtt{CIf\\_Truth\\_Class\\_Class\\_Class\\_Expression}"),
+  ("CpKappa",        "symbols/class-comprehension.html", "Pattern binder constructor CpKappa : Class_Truth_FUNEX ==> Class_p (typetheory.ML:605)", "\\mathtt{CpKappa}"),
+  ("CHKappa",        "symbols/class-comprehension.html", "Head binder constructor CHKappa = HC o CpKappa : Fm_LBound_t ==> Class.Expre (01_core_ast.ML:2106)", "\\mathtt{CHKappa}"),
+  ("CKappa",         "symbols/class-comprehension.html", "Class expression binder constructor CKappa = EInject o CHKappa : Fm_LBound_t ==> Class.Expression (01_core_ast.ML:2136)", "\\mathtt{CKappa}"),
+  ("CKappa_FmLBound_Class_Expression", "symbols/class-comprehension.html", "Canonical type-postfixed constructor CKappa_FmLBound_Class_Expression : Fm_LBound_t ==> Class.Expression (01_core_ast.ML:2172)", "\\mathtt{CKappa\\_FmLBound\\_Class\\_Expression}"),
+  ("CpEps",          "symbols/eps-binder.html", "Pattern binder constructor CpEps : Class_Truth_FUNEX ==> Class_p (typetheory.ML:623)", "\\mathtt{CpEps}"),
+  ("CHEps",          "symbols/eps-binder.html", "Head binder constructor CHEps = HC o CpEps : Fm_LBound_t ==> Class.Expre (01_core_ast.ML:2107)", "\\mathtt{CHEps}"),
+  ("CEps",           "symbols/eps-binder.html", "Class expression binder constructor CEps = EInject o CHEps : Fm_LBound_t ==> Class.Expression (01_core_ast.ML:2137)", "\\mathtt{CEps}"),
+  ("CEps_FmLBound_Class_Expression", "symbols/eps-binder.html", "Canonical type-postfixed constructor CEps_FmLBound_Class_Expression : Fm_LBound_t ==> Class.Expression (01_core_ast.ML:2173)", "\\mathtt{CEps\\_FmLBound\\_Class\\_Expression}"),
+  ("CpIota",         "symbols/iota-binder.html", "Pattern binder constructor CpIota : Class_Truth_FUNEX ==> Class_p (typetheory.ML:625)", "\\mathtt{CpIota}"),
+  ("CHIota",         "symbols/iota-binder.html", "Head binder constructor CHIota = HC o CpIota : Fm_LBound_t ==> Class.Expre (01_core_ast.ML:2108)", "\\mathtt{CHIota}"),
+  ("CIota",          "symbols/iota-binder.html", "Class expression binder constructor CIota = EInject o CHIota : Fm_LBound_t ==> Class.Expression (01_core_ast.ML:2138)", "\\mathtt{CIota}"),
+  ("CIota_FmLBound_Class_Expression", "symbols/iota-binder.html", "Canonical type-postfixed constructor CIota_FmLBound_Class_Expression : Fm_LBound_t ==> Class.Expression (01_core_ast.ML:2174)", "\\mathtt{CIota\\_FmLBound\\_Class\\_Expression}"),
+  ("CpEnc",          "symbols/enc.html", "Pattern constructor CpEnc : Large.Obj.Expression ==> Class_p (typetheory.ML:628)", "\\mathtt{CpEnc}"),
+  ("CHEnc",          "symbols/enc.html", "Head symbol constructor CHEnc = HC o CpEnc (01_core_ast.ML:2122)", "\\mathtt{CHEnc}"),
+  ("CEnc",           "symbols/enc.html", "Class expression constructor CEnc = EInject o CHEnc (01_core_ast.ML:2152)", "\\mathtt{CEnc}"),
+  ("CEnc_LargeObj_Class_Expression", "symbols/enc.html", "Canonical type-postfixed constructor CEnc_LargeObj_Class_Expression : Large.Obj.Expression ==> Class.Expression (01_core_ast.ML:2175)", "\\mathtt{CEnc\\_LargeObj\\_Class\\_Expression}"),
+  ("CpFV",           "symbols/fv-op.html", "Pattern constructor CpFV : Large_Term.Expression ==> Class_p (typetheory.ML:637)", "\\mathtt{CpFV}"),
+  ("CHFV",           "symbols/fv-op.html", "Head symbol constructor CHFV = HC o CpFV (01_core_ast.ML:2123)", "\\mathtt{CHFV}"),
+  ("CFV",            "symbols/fv-op.html", "Class expression constructor CFV = EInject o CHFV (01_core_ast.ML:2153)", "\\mathtt{CFV}"),
+  ("CFV_LargeTerm_Class_Expression", "symbols/fv-op.html", "Canonical type-postfixed constructor CFV_LargeTerm_Class_Expression : Large_Term.Expression ==> Class.Expression (01_core_ast.ML:2176)", "\\mathtt{CFV\\_LargeTerm\\_Class\\_Expression}"),
+  ("CpCtxFV",        "symbols/fv-op.html", "Pattern constructor CpCtxFV : Ctx.Expression ==> Class_p (typetheory.ML:638)", "\\mathtt{CpCtxFV}"),
+  ("CHCtxFV",        "symbols/fv-op.html", "Head symbol constructor CHCtxFV = HC o CpCtxFV (01_core_ast.ML:2124)", "\\mathtt{CHCtxFV}"),
+  ("CCtxFV",         "symbols/fv-op.html", "Class expression constructor CCtxFV = EInject o CHCtxFV (01_core_ast.ML:2154)", "\\mathtt{CCtxFV}"),
+  ("CCtxFV_Ctx_Class_Expression", "symbols/fv-op.html", "Canonical type-postfixed constructor CCtxFV_Ctx_Class_Expression : Ctx.Expression ==> Class.Expression (01_core_ast.ML:2177)", "\\mathtt{CCtxFV\\_Ctx\\_Class\\_Expression}"),
+  ("TpBot",          "symbols/bot-const.html", "Pattern constructor TpBot : Truth_p (typetheory.ML:717)", "\\mathtt{TpBot}"),
+  ("HPBot",          "symbols/bot-const.html", "Head symbol constructor HPBot = HP(TpBot) : Truth.Expre (02_globvars.ML:237)", "\\mathtt{HPBot}"),
+  ("EPBot",          "symbols/bot-const.html", "Formula expression constructor EPBot = EInject(HPBot) : Truth.Expression (02_globvars.ML:285)", "\\mathtt{EPBot}"),
+  ("FBot",           "symbols/bot-const.html", "Formula constructor FBot : Truth.Expression (02_globvars.ML:331)", "\\mathtt{FBot}"),
+  ("FBot_Truth_Expression", "symbols/bot-const.html", "Canonical type-postfixed constructor FBot_Truth_Expression : Truth.Expression (02_globvars.ML:377)", "\\mathtt{FBot\\_Truth\\_Expression}"),
+  ("TpTop",          "symbols/top-const.html", "Pattern constructor TpTop : Truth_p (typetheory.ML:718)", "\\mathtt{TpTop}"),
+  ("HPTop",          "symbols/top-const.html", "Head symbol constructor HPTop = HP(TpTop) : Truth.Expre (02_globvars.ML:238)", "\\mathtt{HPTop}"),
+  ("EPTop",          "symbols/top-const.html", "Formula expression constructor EPTop = EInject(HPTop) : Truth.Expression (02_globvars.ML:286)", "\\mathtt{EPTop}"),
+  ("FTop",           "symbols/top-const.html", "Formula constructor FTop : Truth.Expression (02_globvars.ML:332)", "\\mathtt{FTop}"),
+  ("FTop_Truth_Expression", "symbols/top-const.html", "Canonical type-postfixed constructor FTop_Truth_Expression : Truth.Expression (02_globvars.ML:378)", "\\mathtt{FTop\\_Truth\\_Expression}"),
+  ("TpNeg",          "symbols/neg-conn.html", "Pattern constructor TpNeg : Truth.Expression ==> Truth_p (typetheory.ML:719)", "\\mathtt{TpNeg}"),
+  ("HPNeg",          "symbols/neg-conn.html", "Head symbol constructor HPNeg = HP o TpNeg : Truth.Expression ==> Truth.Expre (02_globvars.ML:240)", "\\mathtt{HPNeg}"),
+  ("EPNeg",          "symbols/neg-conn.html", "Formula expression constructor EPNeg = EInject o HPNeg : Truth.Expression ==> Truth.Expression (02_globvars.ML:288)", "\\mathtt{EPNeg}"),
+  ("FNeg",           "symbols/neg-conn.html", "Formula constructor FNeg : Truth.Expression ==> Truth.Expression (02_globvars.ML:334)", "\\mathtt{FNeg}"),
+  ("FNeg_Truth_Truth_Expression", "symbols/neg-conn.html", "Canonical type-postfixed constructor FNeg_Truth_Truth_Expression : Truth.Expression ==> Truth.Expression (02_globvars.ML:379)", "\\mathtt{FNeg\\_Truth\\_Truth\\_Expression}"),
+  ("NegTerm",        "symbols/neg-conn.html", "Reflected Level-2 term constructor NegTerm : Truth.Expression.Expression ==> Truth.Expression.Expression (05_rules.ML:235)", "\\mathtt{NegTerm}"),
+  ("TpImpl",         "symbols/impl-conn.html", "Pattern constructor TpImpl : Truth.Expression * Truth.Expression ==> Truth_p (typetheory.ML:720)", "\\mathtt{TpImpl}"),
+  ("HPImpl",         "symbols/impl-conn.html", "Head symbol constructor HPImpl = HP o TpImpl (02_globvars.ML:243)", "\\mathtt{HPImpl}"),
+  ("EPImpl",         "symbols/impl-conn.html", "Formula expression constructor EPImpl = EInject o HPImpl (02_globvars.ML:291)", "\\mathtt{EPImpl}"),
+  ("FImpl",          "symbols/impl-conn.html", "Formula constructor FImpl : Truth.Expression * Truth.Expression ==> Truth.Expression (02_globvars.ML:337)", "\\mathtt{FImpl}"),
+  ("FImpl_Truth_Truth_Truth_Expression", "symbols/impl-conn.html", "Canonical type-postfixed constructor FImpl_Truth_Truth_Truth_Expression : Truth.Expression * Truth.Expression ==> Truth.Expression (02_globvars.ML:380)", "\\mathtt{FImpl\\_Truth\\_Truth\\_Truth\\_Expression}"),
+  ("ImplTerm",       "symbols/impl-conn.html", "Reflected Level-2 term constructor ImplTerm : Truth.Expression.Expression ==> Truth.Expression.Expression ==> Truth.Expression.Expression (05_rules.ML:237)", "\\mathtt{ImplTerm}"),
+  ("TpIff",          "symbols/iff-conn.html", "Pattern constructor TpIff : Truth.Expression * Truth.Expression ==> Truth_p (typetheory.ML:721)", "\\mathtt{TpIff}"),
+  ("HPIff",          "symbols/iff-conn.html", "Head symbol constructor HPIff = HP o TpIff (02_globvars.ML:246)", "\\mathtt{HPIff}"),
+  ("EPIff",          "symbols/iff-conn.html", "Formula expression constructor EPIff = EInject o HPIff (02_globvars.ML:294)", "\\mathtt{EPIff}"),
+  ("FIff",           "symbols/iff-conn.html", "Formula constructor FIff : Truth.Expression * Truth.Expression ==> Truth.Expression (02_globvars.ML:340)", "\\mathtt{FIff}"),
+  ("FIff_Truth_Truth_Truth_Expression", "symbols/iff-conn.html", "Canonical type-postfixed constructor FIff_Truth_Truth_Truth_Expression : Truth.Expression * Truth.Expression ==> Truth.Expression (02_globvars.ML:381)", "\\mathtt{FIff\\_Truth\\_Truth\\_Truth\\_Expression}"),
+  ("TpAnd",          "symbols/and-conn.html", "Pattern constructor TpAnd : Truth.Expression * Truth.Expression ==> Truth_p (typetheory.ML:722)", "\\mathtt{TpAnd}"),
+  ("HPAnd",          "symbols/and-conn.html", "Head symbol constructor HPAnd = HP o TpAnd (02_globvars.ML:241)", "\\mathtt{HPAnd}"),
+  ("EPAnd",          "symbols/and-conn.html", "Formula expression constructor EPAnd = EInject o HPAnd (02_globvars.ML:289)", "\\mathtt{EPAnd}"),
+  ("FAnd",           "symbols/and-conn.html", "Formula constructor FAnd : Truth.Expression * Truth.Expression ==> Truth.Expression (02_globvars.ML:335)", "\\mathtt{FAnd}"),
+  ("FAnd_Truth_Truth_Truth_Expression", "symbols/and-conn.html", "Canonical type-postfixed constructor FAnd_Truth_Truth_Truth_Expression : Truth.Expression * Truth.Expression ==> Truth.Expression (02_globvars.ML:382)", "\\mathtt{FAnd\\_Truth\\_Truth\\_Truth\\_Expression}"),
+  ("AndTerm",        "symbols/and-conn.html", "Reflected Level-2 term constructor AndTerm : Truth.Expression.Expression ==> Truth.Expression.Expression ==> Truth.Expression.Expression (05_rules.ML:239)", "\\mathtt{AndTerm}"),
+  ("TpOr",           "symbols/or-conn.html", "Pattern constructor TpOr : Truth.Expression * Truth.Expression ==> Truth_p (typetheory.ML:723)", "\\mathtt{TpOr}"),
+  ("HPOr",           "symbols/or-conn.html", "Head symbol constructor HPOr = HP o TpOr (02_globvars.ML:242)", "\\mathtt{HPOr}"),
+  ("EPOr",           "symbols/or-conn.html", "Formula expression constructor EPOr = EInject o HPOr (02_globvars.ML:290)", "\\mathtt{EPOr}"),
+  ("FOr",            "symbols/or-conn.html", "Formula constructor FOr : Truth.Expression * Truth.Expression ==> Truth.Expression (02_globvars.ML:336)", "\\mathtt{FOr}"),
+  ("FOr_Truth_Truth_Truth_Expression", "symbols/or-conn.html", "Canonical type-postfixed constructor FOr_Truth_Truth_Truth_Expression : Truth.Expression * Truth.Expression ==> Truth.Expression (02_globvars.ML:383)", "\\mathtt{FOr\\_Truth\\_Truth\\_Truth\\_Expression}"),
+  ("Or_Expression",  "symbols/or-conn.html", "Reflected Level-2 term constructor Or_Expression : Truth.Expression.Expression ==> Truth.Expression.Expression ==> Truth.Expression.Expression (05_rules.ML:238)", "\\mathtt{Or\\_Expression}"),
+  ("TpFora",         "symbols/forall-binder.html", "Pattern binder constructor TpFora : K_Truth_FUNEX ==> Truth_p (typetheory.ML:724)", "\\mathtt{TpFora}"),
+  ("HPFora",         "symbols/forall-binder.html", "Head binder constructor HPFora = HP o TpFora : Fm_TyBound_t ==> Truth.Expre (02_globvars.ML:275)", "\\mathtt{HPFora}"),
+  ("EPFora",         "symbols/forall-binder.html", "Formula binder constructor EPFora = EInject o HPFora (02_globvars.ML:321)", "\\mathtt{EPFora}"),
+  ("FFora",          "symbols/forall-binder.html", "Formula binder constructor FFora : Fm_TyBound_t ==> Truth.Expression (02_globvars.ML:367)", "\\mathtt{FFora}"),
+  ("FFora_FmTyBound_Truth_Expression", "symbols/forall-binder.html", "Canonical type-postfixed constructor FFora_FmTyBound_Truth_Expression : Fm_TyBound_t ==> Truth.Expression (02_globvars.ML:410)", "\\mathtt{FFora\\_FmTyBound\\_Truth\\_Expression}"),
+  ("Fora",           "symbols/forall-binder.html", "Curried quantifier constructor Fora : TyVariable ==> Truth.Expression ==> Truth.Expression (02_globvars.ML:457)", "\\mathtt{Fora}"),
+  ("ForaTerm",       "symbols/forall-binder.html", "Reflected Level-2 term constructor ForaTerm : TyVariable ==> Truth.Expression.Expression ==> Truth.Expression.Expression (05_rules.ML:241)", "\\mathtt{ForaTerm}"),
+  ("TpExis",         "symbols/exists-binder.html", "Pattern binder constructor TpExis : K_Truth_FUNEX ==> Truth_p (typetheory.ML:725)", "\\mathtt{TpExis}"),
+  ("HPExis",         "symbols/exists-binder.html", "Head binder constructor HPExis = HP o TpExis : Fm_TyBound_t ==> Truth.Expre (02_globvars.ML:276)", "\\mathtt{HPExis}"),
+  ("EPExis",         "symbols/exists-binder.html", "Formula binder constructor EPExis = EInject o HPExis (02_globvars.ML:322)", "\\mathtt{EPExis}"),
+  ("FExis",          "symbols/exists-binder.html", "Formula binder constructor FExis : Fm_TyBound_t ==> Truth.Expression (02_globvars.ML:368)", "\\mathtt{FExis}"),
+  ("FExis_FmTyBound_Truth_Expression", "symbols/exists-binder.html", "Canonical type-postfixed constructor FExis_FmTyBound_Truth_Expression : Fm_TyBound_t ==> Truth.Expression (02_globvars.ML:411)", "\\mathtt{FExis\\_FmTyBound\\_Truth\\_Expression}"),
+  ("Exis",           "symbols/exists-binder.html", "Curried quantifier constructor Exis : TyVariable ==> Truth.Expression ==> Truth.Expression (02_globvars.ML:459)", "\\mathtt{Exis}"),
+  ("ExisTerm",       "symbols/exists-binder.html", "Reflected Level-2 term constructor ExisTerm : TyVariable ==> Truth.Expression.Expression ==> Truth.Expression.Expression (05_rules.ML:242)", "\\mathtt{ExisTerm}"),
+  ("TpUniq",         "symbols/uniq-binder.html", "Pattern binder constructor TpUniq : K_Truth_FUNEX ==> Truth_p (typetheory.ML:726)", "\\mathtt{TpUniq}"),
+  ("HPUniq",         "symbols/uniq-binder.html", "Head binder constructor HPUniq = HP o TpUniq (02_globvars.ML:277)", "\\mathtt{HPUniq}"),
+  ("FUniq",          "symbols/uniq-binder.html", "Formula binder constructor FUniq : Fm_TyBound_t ==> Truth.Expression (02_globvars.ML:369)", "\\mathtt{FUniq}"),
+  ("FUniq_FmTyBound_Truth_Expression", "symbols/uniq-binder.html", "Canonical type-postfixed constructor FUniq_FmTyBound_Truth_Expression : Fm_TyBound_t ==> Truth.Expression (02_globvars.ML:412)", "\\mathtt{FUniq\\_FmTyBound\\_Truth\\_Expression}"),
+  ("TpExisUniq",     "symbols/exists-uniq-binder.html", "Pattern binder constructor TpExisUniq : K_Truth_FUNEX ==> Truth_p (typetheory.ML:727)", "\\mathtt{TpExisUniq}"),
+  ("HPExisUniq",     "symbols/exists-uniq-binder.html", "Head binder constructor HPExisUniq = HP o TpExisUniq (02_globvars.ML:278)", "\\mathtt{HPExisUniq}"),
+  ("FExisUniq",      "symbols/exists-uniq-binder.html", "Formula binder constructor FExisUniq : Fm_TyBound_t ==> Truth.Expression (02_globvars.ML:370)", "\\mathtt{FExisUniq}"),
+  ("FExisUniq_FmTyBound_Truth_Expression", "symbols/exists-uniq-binder.html", "Canonical type-postfixed constructor FExisUniq_FmTyBound_Truth_Expression : Fm_TyBound_t ==> Truth.Expression (02_globvars.ML:413)", "\\mathtt{FExisUniq\\_FmTyBound\\_Truth\\_Expression}"),
+  ("TpIn",           "symbols/in-pred.html", "Pattern constructor TpIn : Class.Expression * Class.Expression ==> Truth_p (typetheory.ML:740)", "\\mathtt{TpIn}"),
+  ("HPIn",           "symbols/in-pred.html", "Head symbol constructor HPIn = HP o TpIn (02_globvars.ML:247)", "\\mathtt{HPIn}"),
+  ("FIn",            "symbols/in-pred.html", "Formula constructor FIn : Class.Expression * Class.Expression ==> Truth.Expression (02_globvars.ML:341)", "\\mathtt{FIn}"),
+  ("FIn_Class_Class_Truth_Expression", "symbols/in-pred.html", "Canonical type-postfixed constructor FIn_Class_Class_Truth_Expression : Class.Expression * Class.Expression ==> Truth.Expression (02_globvars.ML:384)", "\\mathtt{FIn\\_Class\\_Class\\_Truth\\_Expression}"),
+  ("TpEq",           "symbols/eq-pred.html", "Pattern constructor TpEq : Class.Expression * Class.Expression ==> Truth_p (typetheory.ML:746)", "\\mathtt{TpEq}"),
+  ("HPEq",           "symbols/eq-pred.html", "Head symbol constructor HPEq = HP o TpEq (02_globvars.ML:244)", "\\mathtt{HPEq}"),
+  ("FEq",            "symbols/eq-pred.html", "Formula constructor FEq : Class.Expression * Class.Expression ==> Truth.Expression (02_globvars.ML:338)", "\\mathtt{FEq}"),
+  ("FEq_Class_Class_Truth_Expression", "symbols/eq-pred.html", "Canonical type-postfixed constructor FEq_Class_Class_Truth_Expression : Class.Expression * Class.Expression ==> Truth.Expression (02_globvars.ML:385)", "\\mathtt{FEq\\_Class\\_Class\\_Truth\\_Expression}"),
+  ("TpSub",          "symbols/sub-pred.html", "Pattern constructor TpSub : Class.Expression * Class.Expression ==> Truth_p (typetheory.ML:768)", "\\mathtt{TpSub}"),
+  ("HPSub",          "symbols/sub-pred.html", "Head symbol constructor HPSub = HP o TpSub (02_globvars.ML:245)", "\\mathtt{HPSub}"),
+  ("FSub",           "symbols/sub-pred.html", "Formula constructor FSub : Class.Expression * Class.Expression ==> Truth.Expression (02_globvars.ML:339)", "\\mathtt{FSub}"),
+  ("FSub_Class_Class_Truth_Expression", "symbols/sub-pred.html", "Canonical type-postfixed constructor FSub_Class_Class_Truth_Expression : Class.Expression * Class.Expression ==> Truth.Expression (02_globvars.ML:386)", "\\mathtt{FSub\\_Class\\_Class\\_Truth\\_Expression}"),
+  ("TpLess",         "symbols/card-lt-pred.html", "Pattern constructor TpLess : Class.Expression * Class.Expression ==> Truth_p (typetheory.ML:769)", "\\mathtt{TpLess}"),
+  ("HPLess",         "symbols/card-lt-pred.html", "Head symbol constructor HPLess = HP o TpLess (02_globvars.ML:248)", "\\mathtt{HPLess}"),
+  ("FLess",          "symbols/card-lt-pred.html", "Formula constructor FLess : Class.Expression * Class.Expression ==> Truth.Expression (02_globvars.ML:342)", "\\mathtt{FLess}"),
+  ("FLess_Class_Class_Truth_Expression", "symbols/card-lt-pred.html", "Canonical type-postfixed constructor FLess_Class_Class_Truth_Expression : Class.Expression * Class.Expression ==> Truth.Expression (02_globvars.ML:387)", "\\mathtt{FLess\\_Class\\_Class\\_Truth\\_Expression}"),
+  ("TpLessEq",       "symbols/card-leq-pred.html", "Pattern constructor TpLessEq : Class.Expression * Class.Expression ==> Truth_p (typetheory.ML:770)", "\\mathtt{TpLessEq}"),
+  ("HPLessEq",       "symbols/card-leq-pred.html", "Head symbol constructor HPLessEq = HP o TpLessEq (02_globvars.ML:249)", "\\mathtt{HPLessEq}"),
+  ("FLessEq",        "symbols/card-leq-pred.html", "Formula constructor FLessEq : Class.Expression * Class.Expression ==> Truth.Expression (02_globvars.ML:343)", "\\mathtt{FLessEq}"),
+  ("FLessEq_Class_Class_Truth_Expression", "symbols/card-leq-pred.html", "Canonical type-postfixed constructor FLessEq_Class_Class_Truth_Expression : Class.Expression * Class.Expression ==> Truth.Expression (02_globvars.ML:388)", "\\mathtt{FLessEq\\_Class\\_Class\\_Truth\\_Expression}"),
+  ("TpSet",          "symbols/set-pred.html", "Pattern constructor TpSet : Class.Expression ==> Truth_p (typetheory.ML:747)", "\\mathtt{TpSet}"),
+  ("HPSet",          "symbols/set-pred.html", "Head symbol constructor HPSet = HP o TpSet (02_globvars.ML:253)", "\\mathtt{HPSet}"),
+  ("FSet",           "symbols/set-pred.html", "Formula constructor FSet : Class.Expression ==> Truth.Expression (02_globvars.ML:347)", "\\mathtt{FSet}"),
+  ("FSet_Class_Truth_Expression", "symbols/set-pred.html", "Canonical type-postfixed constructor FSet_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:389)", "\\mathtt{FSet\\_Class\\_Truth\\_Expression}"),
+  ("TpProper",       "symbols/proper-pred.html", "Pattern constructor TpProper : Class.Expression ==> Truth_p (typetheory.ML:748)", "\\mathtt{TpProper}"),
+  ("HPProper",       "symbols/proper-pred.html", "Head symbol constructor HPProper = HP o TpProper (02_globvars.ML:254)", "\\mathtt{HPProper}"),
+  ("FProper",        "symbols/proper-pred.html", "Formula constructor FProper : Class.Expression ==> Truth.Expression (02_globvars.ML:348)", "\\mathtt{FProper}"),
+  ("FProper_Class_Truth_Expression", "symbols/proper-pred.html", "Canonical type-postfixed constructor FProper_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:390)", "\\mathtt{FProper\\_Class\\_Truth\\_Expression}"),
+  ("TpUniverse",     "symbols/universe-pred.html", "Pattern constructor TpUniverse : Class.Expression ==> Truth_p (typetheory.ML:749)", "\\mathtt{TpUniverse}"),
+  ("HPUniverse",     "symbols/universe-pred.html", "Head symbol constructor HPUniverse = HP o TpUniverse (02_globvars.ML:255)", "\\mathtt{HPUniverse}"),
+  ("FUniverse",      "symbols/universe-pred.html", "Formula constructor FUniverse : Class.Expression ==> Truth.Expression (02_globvars.ML:349)", "\\mathtt{FUniverse}"),
+  ("FUniverse_Class_Truth_Expression", "symbols/universe-pred.html", "Canonical type-postfixed constructor FUniverse_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:391)", "\\mathtt{FUniverse\\_Class\\_Truth\\_Expression}"),
+  ("TpTrans",        "symbols/trans-pred.html", "Pattern constructor TpTrans : Class.Expression ==> Truth_p (typetheory.ML:750)", "\\mathtt{TpTrans}"),
+  ("HPTrans",        "symbols/trans-pred.html", "Head symbol constructor HPTrans = HP o TpTrans (02_globvars.ML:256)", "\\mathtt{HPTrans}"),
+  ("FTrans",         "symbols/trans-pred.html", "Formula constructor FTrans : Class.Expression ==> Truth.Expression (02_globvars.ML:350)", "\\mathtt{FTrans}"),
+  ("FTrans_Class_Truth_Expression", "symbols/trans-pred.html", "Canonical type-postfixed constructor FTrans_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:392)", "\\mathtt{FTrans\\_Class\\_Truth\\_Expression}"),
+  ("TpHereditary",   "symbols/hereditary-pred.html", "Pattern constructor TpHereditary : Class.Expression ==> Truth_p (typetheory.ML:752)", "\\mathtt{TpHereditary}"),
+  ("HPHereditary",   "symbols/hereditary-pred.html", "Head symbol constructor HPHereditary = HP o TpHereditary (02_globvars.ML:257)", "\\mathtt{HPHereditary}"),
+  ("FHereditary",    "symbols/hereditary-pred.html", "Formula constructor FHereditary : Class.Expression ==> Truth.Expression (02_globvars.ML:351)", "\\mathtt{FHereditary}"),
+  ("FHereditary_Class_Truth_Expression", "symbols/hereditary-pred.html", "Canonical type-postfixed constructor FHereditary_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:393)", "\\mathtt{FHereditary\\_Class\\_Truth\\_Expression}"),
+  ("TpPowerful",     "symbols/powerful-pred.html", "Pattern constructor TpPowerful : Class.Expression ==> Truth_p (typetheory.ML:753)", "\\mathtt{TpPowerful}"),
+  ("HPPowerful",     "symbols/powerful-pred.html", "Head symbol constructor HPPowerful = HP o TpPowerful (02_globvars.ML:258)", "\\mathtt{HPPowerful}"),
+  ("FPowerful",      "symbols/powerful-pred.html", "Formula constructor FPowerful : Class.Expression ==> Truth.Expression (02_globvars.ML:352)", "\\mathtt{FPowerful}"),
+  ("FPowerful_Class_Truth_Expression", "symbols/powerful-pred.html", "Canonical type-postfixed constructor FPowerful_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:394)", "\\mathtt{FPowerful\\_Class\\_Truth\\_Expression}"),
+  ("TpPairful",      "symbols/pairful-pred.html", "Pattern constructor TpPairful : Class.Expression ==> Truth_p (typetheory.ML:754)", "\\mathtt{TpPairful}"),
+  ("HPPairful",      "symbols/pairful-pred.html", "Head symbol constructor HPPairful = HP o TpPairful (02_globvars.ML:259)", "\\mathtt{HPPairful}"),
+  ("FPairful",       "symbols/pairful-pred.html", "Formula constructor FPairful : Class.Expression ==> Truth.Expression (02_globvars.ML:353)", "\\mathtt{FPairful}"),
+  ("FPairful_Class_Truth_Expression", "symbols/pairful-pred.html", "Canonical type-postfixed constructor FPairful_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:395)", "\\mathtt{FPairful\\_Class\\_Truth\\_Expression}"),
+  ("TpTight",        "symbols/tight-pred.html", "Pattern constructor TpTight : Class.Expression ==> Truth_p (typetheory.ML:755)", "\\mathtt{TpTight}"),
+  ("HPTight",        "symbols/tight-pred.html", "Head symbol constructor HPTight = HP o TpTight (02_globvars.ML:260)", "\\mathtt{HPTight}"),
+  ("FTight",         "symbols/tight-pred.html", "Formula constructor FTight : Class.Expression ==> Truth.Expression (02_globvars.ML:354)", "\\mathtt{FTight}"),
+  ("FTight_Class_Truth_Expression", "symbols/tight-pred.html", "Canonical type-postfixed constructor FTight_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:396)", "\\mathtt{FTight\\_Class\\_Truth\\_Expression}"),
+  ("TpInd",          "symbols/ind-pred.html", "Pattern constructor TpInd : Class.Expression ==> Truth_p (typetheory.ML:757)", "\\mathtt{TpInd}"),
+  ("HPInd",          "symbols/ind-pred.html", "Head symbol constructor HPInd = HP o TpInd (02_globvars.ML:261)", "\\mathtt{HPInd}"),
+  ("FInd",           "symbols/ind-pred.html", "Formula constructor FInd : Class.Expression ==> Truth.Expression (02_globvars.ML:355)", "\\mathtt{FInd}"),
+  ("FInd_Class_Truth_Expression", "symbols/ind-pred.html", "Canonical type-postfixed constructor FInd_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:397)", "\\mathtt{FInd\\_Class\\_Truth\\_Expression}"),
+  ("TpOrd",          "symbols/ord-pred.html", "Pattern constructor TpOrd : Class.Expression ==> Truth_p (typetheory.ML:758)", "\\mathtt{TpOrd}"),
+  ("HPOrd",          "symbols/ord-pred.html", "Head symbol constructor HPOrd = HP o TpOrd (02_globvars.ML:262)", "\\mathtt{HPOrd}"),
+  ("FOrd",           "symbols/ord-pred.html", "Formula constructor FOrd : Class.Expression ==> Truth.Expression (02_globvars.ML:356)", "\\mathtt{FOrd}"),
+  ("FOrd_Class_Truth_Expression", "symbols/ord-pred.html", "Canonical type-postfixed constructor FOrd_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:398)", "\\mathtt{FOrd\\_Class\\_Truth\\_Expression}"),
+  ("TpCard",         "symbols/card-pred.html", "Pattern constructor TpCard : Class.Expression ==> Truth_p (typetheory.ML:759)", "\\mathtt{TpCard}"),
+  ("HPCard",         "symbols/card-pred.html", "Head symbol constructor HPCard = HP o TpCard (02_globvars.ML:263)", "\\mathtt{HPCard}"),
+  ("FCard",          "symbols/card-pred.html", "Formula constructor FCard : Class.Expression ==> Truth.Expression (02_globvars.ML:357)", "\\mathtt{FCard}"),
+  ("FCard_Class_Truth_Expression", "symbols/card-pred.html", "Canonical type-postfixed constructor FCard_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:399)", "\\mathtt{FCard\\_Class\\_Truth\\_Expression}"),
+  ("TpSingleton",    "symbols/singleton-pred.html", "Pattern constructor TpSingleton : Class.Expression ==> Truth_p (typetheory.ML:760)", "\\mathtt{TpSingleton}"),
+  ("HPSingleton",    "symbols/singleton-pred.html", "Head symbol constructor HPSingleton = HP o TpSingleton (02_globvars.ML:264)", "\\mathtt{HPSingleton}"),
+  ("FSingleton",     "symbols/singleton-pred.html", "Formula constructor FSingleton : Class.Expression ==> Truth.Expression (02_globvars.ML:358)", "\\mathtt{FSingleton}"),
+  ("FSingleton_Class_Truth_Expression", "symbols/singleton-pred.html", "Canonical type-postfixed constructor FSingleton_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:400)", "\\mathtt{FSingleton\\_Class\\_Truth\\_Expression}"),
+  ("TpFlat",         "symbols/flat-pred.html", "Pattern constructor TpFlat : Class.Expression ==> Truth_p (typetheory.ML:761)", "\\mathtt{TpFlat}"),
+  ("HPFlat",         "symbols/flat-pred.html", "Head symbol constructor HPFlat = HP o TpFlat (02_globvars.ML:265)", "\\mathtt{HPFlat}"),
+  ("FFlat",          "symbols/flat-pred.html", "Formula constructor FFlat : Class.Expression ==> Truth.Expression (02_globvars.ML:359)", "\\mathtt{FFlat}"),
+  ("FFlat_Class_Truth_Expression", "symbols/flat-pred.html", "Canonical type-postfixed constructor FFlat_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:401)", "\\mathtt{FFlat\\_Class\\_Truth\\_Expression}"),
+  ("TpConcentrated", "symbols/concentrated-pred.html", "Pattern constructor TpConcentrated : Class.Expression ==> Truth_p (typetheory.ML:762)", "\\mathtt{TpConcentrated}"),
+  ("HPConcentrated", "symbols/concentrated-pred.html", "Head symbol constructor HPConcentrated = HP o TpConcentrated (02_globvars.ML:266)", "\\mathtt{HPConcentrated}"),
+  ("FConcentrated",  "symbols/concentrated-pred.html", "Formula constructor FConcentrated : Class.Expression ==> Truth.Expression (02_globvars.ML:360)", "\\mathtt{FConcentrated}"),
+  ("FConcentrated_Class_Truth_Expression", "symbols/concentrated-pred.html", "Canonical type-postfixed constructor FConcentrated_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:402)", "\\mathtt{FConcentrated\\_Class\\_Truth\\_Expression}"),
+  ("TpFamily",       "symbols/family-pred.html", "Pattern constructor TpFamily : Class.Expression ==> Truth_p (typetheory.ML:763)", "\\mathtt{TpFamily}"),
+  ("HPFamily",       "symbols/family-pred.html", "Head symbol constructor HPFamily = HP o TpFamily (02_globvars.ML:267)", "\\mathtt{HPFamily}"),
+  ("FFamily",        "symbols/family-pred.html", "Formula constructor FFamily : Class.Expression ==> Truth.Expression (02_globvars.ML:361)", "\\mathtt{FFamily}"),
+  ("FFamily_Class_Truth_Expression", "symbols/family-pred.html", "Canonical type-postfixed constructor FFamily_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:403)", "\\mathtt{FFamily\\_Class\\_Truth\\_Expression}"),
+  ("TpSetValued",    "symbols/set-valued-pred.html", "Pattern constructor TpSetValued : Class.Expression ==> Truth_p (typetheory.ML:764)", "\\mathtt{TpSetValued}"),
+  ("HPSetValued",    "symbols/set-valued-pred.html", "Head symbol constructor HPSetValued = HP o TpSetValued (02_globvars.ML:268)", "\\mathtt{HPSetValued}"),
+  ("FSetValued",     "symbols/set-valued-pred.html", "Formula constructor FSetValued : Class.Expression ==> Truth.Expression (02_globvars.ML:362)", "\\mathtt{FSetValued}"),
+  ("FSetValued_Class_Truth_Expression", "symbols/set-valued-pred.html", "Canonical type-postfixed constructor FSetValued_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:404)", "\\mathtt{FSetValued\\_Class\\_Truth\\_Expression}"),
+  ("TpClassFunc",    "symbols/class-func-pred.html", "Pattern constructor TpClassFunc : Class.Expression ==> Truth_p (typetheory.ML:765)", "\\mathtt{TpClassFunc}"),
+  ("HPClassFunc",    "symbols/class-func-pred.html", "Head symbol constructor HPClassFunc = HP o TpClassFunc (02_globvars.ML:269)", "\\mathtt{HPClassFunc}"),
+  ("FClassFunc",     "symbols/class-func-pred.html", "Formula constructor FClassFunc : Class.Expression ==> Truth.Expression (02_globvars.ML:363)", "\\mathtt{FClassFunc}"),
+  ("FClassFunc_Class_Truth_Expression", "symbols/class-func-pred.html", "Canonical type-postfixed constructor FClassFunc_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:405)", "\\mathtt{FClassFunc\\_Class\\_Truth\\_Expression}"),
+  ("TpInjective",    "symbols/injective-pred.html", "Pattern constructor TpInjective : Class.Expression ==> Truth_p (typetheory.ML:766)", "\\mathtt{TpInjective}"),
+  ("HPInjective",    "symbols/injective-pred.html", "Head symbol constructor HPInjective = HP o TpInjective (02_globvars.ML:270)", "\\mathtt{HPInjective}"),
+  ("FInjective",     "symbols/injective-pred.html", "Formula constructor FInjective : Class.Expression ==> Truth.Expression (02_globvars.ML:364)", "\\mathtt{FInjective}"),
+  ("FInjective_Class_Truth_Expression", "symbols/injective-pred.html", "Canonical type-postfixed constructor FInjective_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:406)", "\\mathtt{FInjective\\_Class\\_Truth\\_Expression}"),
+  ("TpFunc",         "symbols/func-pred.html", "Pattern constructor TpFunc : Class.Expression ==> Truth_p (typetheory.ML:767)", "\\mathtt{TpFunc}"),
+  ("HPFunc",         "symbols/func-pred.html", "Head symbol constructor HPFunc = HP o TpFunc (02_globvars.ML:271)", "\\mathtt{HPFunc}"),
+  ("FFunc",          "symbols/func-pred.html", "Formula constructor FFunc : Class.Expression ==> Truth.Expression (02_globvars.ML:365)", "\\mathtt{FFunc}"),
+  ("FFunc_Class_Truth_Expression", "symbols/func-pred.html", "Canonical type-postfixed constructor FFunc_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:407)", "\\mathtt{FFunc\\_Class\\_Truth\\_Expression}"),
+  ("TpHolds",        "symbols/turnstile-derivability.html", "Pattern constructor TpHolds : Stmt.Expression ==> Truth_p (typetheory.ML:772)", "\\mathtt{TpHolds}"),
+  ("HPHolds",        "symbols/turnstile-derivability.html", "Head symbol constructor HPHolds = HP o TpHolds (02_globvars.ML:279)", "\\mathtt{HPHolds}"),
+  ("FHolds",         "symbols/turnstile-derivability.html", "Formula constructor FHolds : Stmt.Expression ==> Truth.Expression (02_globvars.ML:371)", "\\mathtt{FHolds}"),
+  ("FHolds_Stmt_Truth_Expression", "symbols/turnstile-derivability.html", "Canonical type-postfixed constructor FHolds_Stmt_Truth_Expression : Stmt.Expression ==> Truth.Expression (02_globvars.ML:414)", "\\mathtt{FHolds\\_Stmt\\_Truth\\_Expression}"),
+  ("TpFFI",          "symbols/ffi-pred.html", "Pattern constructor TpFFI : Large_Term.Expression * Large_Term.Expression * Variable.Expression ==> Truth_p (typetheory.ML:798)", "\\mathtt{TpFFI}"),
+  ("HPFFI",          "symbols/ffi-pred.html", "Head symbol constructor HPFFI = HP o TpFFI (02_globvars.ML:280)", "\\mathtt{HPFFI}"),
+  ("FFFI",           "symbols/ffi-pred.html", "Formula constructor FFFI (02_globvars.ML:372)", "\\mathtt{FFFI}"),
+  ("FFFI_LargeTerm_LargeTerm_Variable_Truth_Expression", "symbols/ffi-pred.html", "Canonical type-postfixed constructor FFFI_LargeTerm_LargeTerm_Variable_Truth_Expression (02_globvars.ML:415)", "\\mathtt{FFFI\\_LargeTerm\\_LargeTerm\\_Variable\\_Truth\\_Expression}"),
+  ("TpIFV",          "symbols/ifv-pred.html", "Pattern constructor TpIFV : Variable.Expression * Large_Term.Expression ==> Truth_p (typetheory.ML:806)", "\\mathtt{TpIFV}"),
+  ("HPIFV",          "symbols/ifv-pred.html", "Head symbol constructor HPIFV = HP o TpIFV (02_globvars.ML:281)", "\\mathtt{HPIFV}"),
+  ("FIFV",           "symbols/ifv-pred.html", "Formula constructor FIFV (02_globvars.ML:373)", "\\mathtt{FIFV}"),
+  ("FIFV_Variable_LargeTerm_Truth_Expression", "symbols/ifv-pred.html", "Canonical type-postfixed constructor FIFV_Variable_LargeTerm_Truth_Expression (02_globvars.ML:416)", "\\mathtt{FIFV\\_Variable\\_LargeTerm\\_Truth\\_Expression}"),
+  ("TpCtxIFV",       "symbols/ifv-pred.html", "Pattern constructor TpCtxIFV : Variable.Expression * Large.Obj.Expression ==> Truth_p (typetheory.ML:809)", "\\mathtt{TpCtxIFV}"),
+  ("HPCtxIFV",       "symbols/ifv-pred.html", "Head symbol constructor HPCtxIFV = HP o TpCtxIFV (02_globvars.ML:282)", "\\mathtt{HPCtxIFV}"),
+  ("FCtxIFV",        "symbols/ifv-pred.html", "Formula constructor FCtxIFV (02_globvars.ML:374)", "\\mathtt{FCtxIFV}"),
+  ("FCtxIFV_Variable_LargeObj_Truth_Expression", "symbols/ifv-pred.html", "Canonical type-postfixed constructor FCtxIFV_Variable_LargeObj_Truth_Expression (02_globvars.ML:417)", "\\mathtt{FCtxIFV\\_Variable\\_LargeObj\\_Truth\\_Expression}"),
+  ("ApStmt",         "symbols/stmt-sort.html", "Pattern constructor ApStmt : Theory.Expression * Ctx.Expression * Truth.Expression.Expression ==> Stmt_p (typetheory.ML:819)", "\\mathtt{ApStmt}"),
+  ("AStmt_Expression", "symbols/stmt-sort.html", "Statement expression constructor AStmt_Expression = EInject o HA o ApStmt (05_rules.ML:52)", "\\mathtt{AStmt\\_Expression}"),
+  ("Stmt_Expression", "symbols/stmt-sort.html", "Curried statement expression constructor Stmt_Expression (05_rules.ML:55)", "\\mathtt{Stmt\\_Expression}"),
+  ("IpTau",          "symbols/theory-tau.html", "Theory constant constructor IpTau : Theory_p (typetheory.ML:830)", "\\mathtt{IpTau}"),
+  ("IpFau",          "symbols/theory-fau.html", "Theory constant constructor IpFau : Theory_p (typetheory.ML:832)", "\\mathtt{IpFau}"),
+  ("IpQau",          "symbols/theory-qau.html", "Theory constant constructor IpQau : Theory_p (typetheory.ML:833)", "\\mathtt{IpQau}"),
+  ("IpWau",          "symbols/theory-wau.html", "Theory constant constructor IpWau : Theory_p (typetheory.ML:834)", "\\mathtt{IpWau}"),
+  ("OpClass",        "symbols/class-type.html", "Conglomerate type constructor OpClass : Huge_Col_p (TClass = EInject(HHI(OpClass)))", "\\mathtt{OpClass}"),
+  ("UTruth",         "symbols/bool-sort.html", "Type constructor UTruth (TTruth = hugf UTruth)", "\\mathtt{UTruth}"),
+  ("UType",          "symbols/type-sort.html", "Universe of conglomerate types constructor UType (TType = hugf UType)", "\\mathtt{UType}"),
+  ("UTerm",          "symbols/lcewip-sort.html", "Polymorphic syntactic term sort constructor UTerm (TTerm = hugf UTerm)", "\\mathtt{UTerm}"),
+  ("UVariable",      "symbols/variable-sort.html", "Variable sort constructor UVariable (TVariable = hugf UVariable)", "\\mathtt{UVariable}"),
+  ("UName",          "symbols/name-sort.html", "Name sort constructor UName (TName = hugf UName)", "\\mathtt{UName}"),
+  ("UExpression",    "symbols/expression-sort.html", "Parameterized expression sort constructor UExpression : Huge_Col.Expression ==> Constructors", "\\mathtt{UExpression}"),
+  ("UBinaryProduct", "symbols/prod-type.html", "Binary product type constructor UBinaryProduct (typetheory.ML)", "\\mathtt{UBinaryProduct}"),
+  ("UUnit",          "symbols/unit-type.html", "Unit type constructor UUnit (typetheory.ML)", "\\mathtt{UUnit}"),
+  ("UVoid",          "symbols/void-type.html", "Void type constructor UVoid (typetheory.ML)", "\\mathtt{UVoid}")
+];
+
 fun lookup_word_symbol w =
   let
-    fun find [] = SOME ("symbols/variables.html", "Variable or identifier (" ^ w ^ ")", "\\mathrm{" ^ str_replace "_" "\\_" w ^ "}")
+    fun find [] = NONE
       | find ((sym, href, title, ltx) :: rest) =
           if sym = w then SOME (href, title, ltx)
           else find rest
   in
-    find word_symbols
+    case find word_symbols of
+        SOME r => SOME r
+      | NONE =>
+          (case find ast_ctor_word_symbols of
+               SOME r => SOME r
+             | NONE => SOME ("symbols/variables.html", "Variable or identifier (" ^ w ^ ")", "\\mathrm{" ^ str_replace "_" "\\_" w ^ "}"))
   end;
 
 (* Operator/UTF-8 symbol lookup table ordered by longest match first *)
@@ -266,6 +609,10 @@ val utf8_operators : (string * string * string * string) list = [
   ("\206\188_Variable", "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation for Variable sort (mu_Variable)", "\\mu_{\\mathsf{Variable}}"),
   ("\206\188_Nat",      "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation for Nat sort (mu_Nat)", "\\mu_{\\mathsf{Nat}}"),
   ("\206\188_A",        "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation (mu_A : A.Expression -> Class.Expression)", "\\mu_A"),
+  ("\226\136\183",      "symbols/typing-colon.html", "Meta-level AST constructor typing double-colon :: (Isabelle/Pure style, distinct from object-level typing : and class membership in)", "{::}"),
+  ("\226\159\190",      "symbols/func-arrow.html", "Meta-level functional AST constructor / higher-order binder arrow ==> (Isabelle/HOL4 style: genuine functional type in the metatheory, distinct from formula implication -->, MKTD2 type arrow ->, and set-function graph notation)", "{\\color{#c084fc}{\\Longrightarrow}}"),
+  ("\226\134\166",      "symbols/expression-sort.html", "AST constructor display / surface notation projection |-> (dStr)", "\\mapsto"),
+  ("\226\136\152",      "symbols/func-arrow.html", "Meta-level constructor composition (o)", "\\circ"),
   ("\226\136\131!",     "symbols/exists-uniq-binder.html", "Exists and unique quantifier binder (Constructor: HP (TpExisUniq ...))", "\\exists!"),
   ("\240\157\152\155",  "symbols/theory-tau.html", "Recursively Enumerable Base Class Theory T (Constructor: HI IpTau)", "\\mathcal{T}"),
   ("\240\157\152\141",  "symbols/theory-fau.html", "Non-r.e. Henkin-Complete Extension F (Constructor: HI IpFau)", "\\mathcal{F}"),
@@ -777,10 +1124,18 @@ fun is_ansii_binary_infix_op pat =
   orelse pat = "\226\170\175" (* =<= *)
   orelse pat = "\226\137\186" (* <= *)
   orelse pat = "\226\136\170" (* u+ *)
-  orelse pat = "\226\136\169"; (* n+ *)
+  orelse pat = "\226\136\169" (* n+ *)
+  orelse pat = "\226\136\183" (* :: *)
+  orelse pat = "\226\159\190" (* ==> *)
+  orelse pat = "\226\134\166" (* |-> *)
+  orelse pat = "\226\136\152"; (* o *)
 
 fun unicode_op_to_ansii pat =
   if pat = sCode then "^code"
+  else if pat = "\226\136\183" then " :: "
+  else if pat = "\226\159\190" then " ==> "
+  else if pat = "\226\134\166" then " |-> "
+  else if pat = "\226\136\152" then " o "
   else if pat = "\206\188_Variable" then "mu_Variable"
   else if pat = "\206\188_Nat" then "mu_Nat"
   else if pat = "\206\188_A" then "mu_A"
@@ -880,6 +1235,10 @@ val ansii_replacements : (string * string) list = [
   ("Val_\207\129", "Val_rho"),
   ("\226\136\131! ", "exists!"),
   ("\226\136\131!", "exists!"),
+  ("\226\136\183", " :: "),
+  ("\226\159\190", " ==> "),
+  ("\226\134\166", " |-> "),
+  ("\226\136\152", " o "),
   ("\226\128\148\226\134\146", " --> "),
   ("-\226\134\146", " --> "),
   ("\226\159\182", " --> "),
@@ -2412,8 +2771,8 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val label_href = (if base_href = "" then "" else base_href) ^ "#" ^ ml_label
     val badge0 = "<span class=\"metalevel-badge\" title=\"Metalevel 0 (+0 prefixes meta-theory: object formula)\">0</span>"
     val badge0_scheme = "<span class=\"metalevel-badge\" title=\"Metalevel 0 (+0 prefixes meta-theory: Obelisk scheme of types)\">0</span>"
-    val badge1_judg = "<span class=\"metalevel-badge\" title=\"Metalevel 1 (+1 prefix meta-theory: typing judgements)\">1</span>"
-    val badge1_side = "<span class=\"metalevel-badge\" title=\"Metalevel 1 (+1 prefix meta-theory: side condition)\">1</span>"
+    val badge1_judg = "<span class=\"metalevel-badge lvl-1\" title=\"Metalevel 1 (+1 prefix meta-theory: typing judgements)\">1</span>"
+    val badge1_side = "<span class=\"metalevel-badge lvl-1\" title=\"Metalevel 1 (+1 prefix meta-theory: side condition)\">1</span>"
     val scheme_rows =
       if clean_ast = "" then ""
       else
@@ -3003,7 +3362,46 @@ fun make_html_head (page_title: string, rel_root: string) =
 "    body.hide-unicode .row-unicode, body.hide-unicode .formula-unicode { display: none !important; }\n" ^
 "    body.hide-ansii .row-ansii, body.hide-ansii .formula-ansii { display: none !important; }\n" ^
 "    body.hide-schemata .row-scheme { display: none !important; }\n" ^
-"    .metalevel-badge { display: none !important; }\n" ^
+"    .metalevel-badge {\n" ^
+"      display: inline-block;\n" ^
+"      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n" ^
+"      font-size: 0.7rem;\n" ^
+"      font-weight: 700;\n" ^
+"      line-height: 1;\n" ^
+"      padding: 0.18rem 0.42rem;\n" ^
+"      margin-right: 0.45rem;\n" ^
+"      border-radius: 4px;\n" ^
+"      vertical-align: middle;\n" ^
+"      background: rgba(56, 189, 248, 0.15);\n" ^
+"      color: #38bdf8;\n" ^
+"      border: 1px solid rgba(56, 189, 248, 0.35);\n" ^
+"    }\n" ^
+"    .metalevel-badge.lvl-1 {\n" ^
+"      background: rgba(168, 85, 247, 0.16);\n" ^
+"      color: #c084fc;\n" ^
+"      border-color: rgba(168, 85, 247, 0.4);\n" ^
+"    }\n" ^
+"    .metalevel-badge.lvl-2 {\n" ^
+"      background: rgba(245, 158, 11, 0.16);\n" ^
+"      color: #fbbf24;\n" ^
+"      border-color: rgba(245, 158, 11, 0.4);\n" ^
+"    }\n" ^
+"    .meta-ctor-sig {\n" ^
+"      color: #e9d5ff;\n" ^
+"      background: rgba(168, 85, 247, 0.1);\n" ^
+"      border: 1px solid rgba(168, 85, 247, 0.3);\n" ^
+"      border-radius: 6px;\n" ^
+"      padding: 0.35rem 0.65rem;\n" ^
+"    }\n" ^
+"    .func-abbr-note {\n" ^
+"      color: #fde68a;\n" ^
+"      background: rgba(245, 158, 11, 0.1);\n" ^
+"      border-left: 3px solid #fbbf24;\n" ^
+"      padding: 0.45rem 0.75rem;\n" ^
+"      margin-top: 0.4rem;\n" ^
+"      font-size: 0.86rem;\n" ^
+"      border-radius: 0 4px 4px 0;\n" ^
+"    }\n" ^
 "    footer {\n" ^
 "      margin-top: 3rem;\n" ^
 "      padding: 1.5rem 2rem;\n" ^
