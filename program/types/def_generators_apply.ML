@@ -1,0 +1,47 @@
+(**
+  program/types/def_generators_apply.ML
+
+  Applies DefGen (types/def_generators.ML) to every registered comprehension-shaped
+  class definition F(X) = { w : Class | phi(w, X) } and verifies each generated
+  membership theorem through Thm.checkPipeline and Thm.slow_check at load time.
+
+  Regression link: where a hand-written lemma with the same content already exists,
+  the generated theorem (closed over the hand lemma's own variable names) must be
+  syntactically identical to it.  The hand proofs are kept (history preservation);
+  this check ties them to the generator.
+
+  Loaded by types/foundations.ML right after types/universe_definitions.ML.
+**)
+
+(* [WHY] Wrapped in a structure: a top-level val of Thm values makes Poly/ML print every
+   proof term (observed: +260k log lines, 11 s -> 85 s load). *)
+structure DefGenApplied =
+struct
+val elem_iff_theorems : (string * Thm) list =
+  List.mapPartial
+    (fn nm =>
+       let
+         val c = KernelDefinitions.lookup_cert nm
+       in
+         if DefGen.is_comprehension_def c
+         then SOME (nm, DefGen.verify nm (DefGen.elem_iff_thm c))
+         else NONE
+       end)
+    (KernelDefinitions.list_registered_names ());
+end;
+
+val _ =
+  let
+    open GlobVar
+    fun same_as (label: string) (generated: Thm) (hand: Thm) : unit =
+      if Thm.Stmt_Expression generated = Thm.Stmt_Expression hand then ()
+      else raise DefGen.DefGenError ("def_generators_apply: generated " ^ label ^ " differs from the hand-written lemma")
+  in
+    same_as "DefPowerClass" (DefGen.elem_iff_thm def_power_class_cert) thm_in_power_iff;
+    same_as "DefUnaryUnion" (DefGen.elem_iff_closed def_unary_union_cert [vK, vw]) thm_in_unary_union_iff;
+    same_as "DefClassOfOrdinals"
+      (DefGen.elem_iff_closed (KernelDefinitions.lookup_cert "DefClassOfOrdinals") [vx]) thm_in_on_iff;
+    print ("DefGen: " ^ Int.toString (List.length DefGenApplied.elem_iff_theorems)
+           ^ " membership theorems generated from KernelDefinitions certificates and verified"
+           ^ " (checkPipeline + slow_check); 3 hand-written lemmas reproduced exactly.\n")
+  end;

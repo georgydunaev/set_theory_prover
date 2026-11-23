@@ -1,13 +1,13 @@
 # Plan 3: Algorithmic Congruence, Unfolding & Conservativity Proof Generators from `KernelDefinitions.def_cert`
 
 > [!IMPORTANT]
-> **Core Principle (Algorithmic Proof Compression Over Manual Proof Boilerplate)**: Whenever a conservative class functional symbol $F(\vec{X}) \equiv \{z : \mathrm{Class} \mid \varphi(z, \vec{X})\}$ or predicate symbol $P(\vec{X}) \iff \psi(\vec{X})$ is registered in `KernelDefinitions` ([04_definitions.ML](file:///hostramdisk/set_theory_prover/program/newchecker/04_definitions.ML)), its **definitional unfolding rule**, **extensional congruence theorem** ($\vec{A} = \vec{B} \vdash F(\vec{A}) = F(\vec{B})$), and **sethood/membership characterization** can be synthesized by a single SML proof-generating algorithm over `def_cert`.
+> **Core Principle (Algorithmic Proof Compression Over Manual Proof Boilerplate)**: Whenever a conservative class functional symbol $F(\vec{X}) \equiv \{z : \mathrm{Class} \mid \varphi(z, \vec{X})\}$ or predicate symbol $P(\vec{X}) \iff \psi(\vec{X})$ is registered in `KernelDefinitions` ([06_definitions.ML](file:///hostramdisk/set_theory_prover/program/newchecker/06_definitions.ML)), its **definitional unfolding rule**, **extensional congruence theorem** ($\vec{A} = \vec{B} \vdash F(\vec{A}) = F(\vec{B})$), and **sethood/membership characterization** can be synthesized by a single SML proof-generating algorithm over `def_cert`.
 
 ---
 
 ## 1. Problem Diagnosis: Repetitive Hand-Written Unfolding & Congruence Proofs
 
-In [06_theorems.ML](file:///hostramdisk/set_theory_prover/program/newchecker/06_theorems.ML), [universe_definitions.ML](file:///hostramdisk/set_theory_prover/program/universe_definitions.ML), and [foundations.ML](file:///hostramdisk/set_theory_prover/program/types/foundations.ML):
+In [07_theorems.ML](file:///hostramdisk/set_theory_prover/program/newchecker/07_theorems.ML), [universe_definitions.ML](file:///hostramdisk/set_theory_prover/program/universe_definitions.ML), and [foundations.ML](file:///hostramdisk/set_theory_prover/program/types/foundations.ML):
 - Every time a new defined symbol (`LimitOrd`, `IndexedUnionClosed`, `VStageLaws`, `VStageGraph`, `SetRankLaws`, `Restrict`, `TransfiniteApprox`, `TransfiniteRec`, `VonNeumannStepG`, `SubstVar`) is introduced via `KernelDefinitions.register_def`, its unfolding steps and congruence lemmas are assembled manually using long chains of `PKernelDef_prf`, `PForaR_prf`, `PForaL_prf`, `PImplR_prf`, `PMP_prf`, and `PEqDef_prf`.
 - Because every conservative definition in `KernelDefinitions` has a uniform certificate structure (`def_cert` storing `symbol_name`, `is_pred`, `param_vars`, `rhs_fm`, and freshness/object-level checks), these proofs follow a **100% deterministic structural algorithm**.
 
@@ -24,7 +24,7 @@ flowchart TD
     Cert --> Gen4["derive_mktd2_bridge_cert : def_cert -> VariantBridge.BridgeEntry\nRegisters the constructive MKTD2 counterpart in variant_bridge.ML"]
 ```
 
-### 2.1 Four Algorithmic Proof Combinators (`program/newchecker/09_def_generators.ML`)
+### 2.1 Four Algorithmic Proof Combinators (`program/types/def_generators.ML`)
 
 1. **`derive_def_unfold_iff (cert : def_cert) (args : Class.Expression list) : Thm`**:
    - Automatically instantiates the universally quantified parameters of `PKernelDef_prf (cert, args)` via iterated `PForaL_prf` and `PMP_prf`, returning the ready-to-use equivalence theorem $\vdash P(\vec{t}) \longleftrightarrow \psi(\vec{t})$ (for predicates) or $\vdash F(\vec{t}) = \{z : \mathrm{Class} \mid \varphi(z, \vec{t})\}$ (for class operators).
@@ -39,7 +39,31 @@ flowchart TD
 
 ## 3. Execution Steps & Verification
 
-1. **Step 3.1**: Implement `derive_def_unfold_iff`, `derive_def_elem_iff`, and `derive_def_congruence` in `/hostramdisk/set_theory_prover/program/newchecker/09_def_generators.ML`.
-2. **Step 3.2**: Apply these combinators to all 10 `universe_definitions.ML` certificates (`def_limit_ord_cert` through `def_reduced_var_subst_cert`) and verify that every generated `Thm` passes `Thm.check` in the kernel (`05_rules.ML`).
+1. **Step 3.1**: Implement `derive_def_unfold_iff`, `derive_def_elem_iff`, and `derive_def_congruence` in `/hostramdisk/set_theory_prover/program/types/def_generators.ML`.
+2. **Step 3.2**: Apply these combinators to all 10 `universe_definitions.ML` certificates (`def_limit_ord_cert` through `def_reduced_var_subst_cert`) and verify that every generated `Thm` passes `Thm.checkPipeline` and `Thm.slow_check` (`07_theorems.ML`).
 3. **Step 3.3**: Connect `derive_def_symbol_spec` to `symbol_ontology_registry.ML` (Plan 1) so defined symbols require zero manual metadata entries.
 4. **Step 3.4**: Run `poly -q --use export_theory_db.ML </dev/null` and `python3 tools/kernel_integrity_gate.py`, and commit atomically.
+
+---
+
+## 4. Status & Corrections (2026-11-23, Claude Code review)
+
+**Corrections to the original draft** (it was written against stale file names):
+- `04_definitions.ML` is actually `newchecker/06_definitions.ML`; `06_theorems.ML` is `newchecker/07_theorems.ML`.
+- `09_def_generators.ML` would have collided with the existing `newchecker/09_entries.ML`. The generators live in `program/types/def_generators.ML` (library, loaded before `universe_definitions.ML`) and `program/types/def_generators_apply.ML` (application and verification, loaded after it), both from `types/foundations.ML`.
+- `def_cert` is abstract (`KernelDefinitions :> KERNEL_DEFINITIONS`). The generators read the cert only via `def_formula`, `def_name`, and one new read-only accessor `def_vars` (canonical instantiation variables). The kernel gains no rules and no axioms.
+- The diagram's fourth generator (`derive_mktd2_bridge_cert`) and the text's fourth (`derive_def_symbol_spec`) disagreed. Both remain open; see below.
+
+**Done (Step 3.1 partial, Step 3.2 for membership):**
+- `DefGen.unfold cert args`: `|- lhs(args) <-> rhs(args)` / `|- lhs(args) = rhs(args)` for any registered cert, with a capture-safe fallback to fresh variables.
+- `DefGen.elem_iff cert args z`, `DefGen.elem_iff_thm cert`, `DefGen.elem_iff_closed cert vars`: `|- (z in F(args)) <-> ((z set) /\ phi(z, args))` for every definition `F(X) = { w : Class | phi }`.
+- Shared helpers `impl_trans`, `iff_intro`, `iff_trans`, `close_forall_direct`, `close_foralls` (previously copied locally 3 to 5 times inside `universe_definitions.ML`).
+- Applied to all 16 comprehension-shaped definitions (`DefPowerClass`, `DefEmptySet`, `DefUniversalClass`, `DefClassOfOrdinals`, `DefUnaryUnion`, `DefUnaryIntersection`, `DefBigDomain`, `DefRelationalImage`, `DefSingletonSet`, `DefSingleton`, `DefUnorderedPair`, `DefBinaryUnion`, `DefBinaryIntersection`, `DefBinaryInter`, `DefDomainRestriction`, `DefReducedVarSubst`). Every theorem is re-verified at load time by `checkPipeline` and `slow_check`.
+- Regression link: the generated theorems reproduce the hand-written `thm_in_power_iff`, `thm_in_unary_union_iff`, and `thm_in_on_iff` *syntactically*. `thm_in_bininter_iff` and `thm_in_restrict_iff` are the stronger forms without the redundant `(z set)` conjunct, which is derivable from `z in A`. A follow-up generator `elem_iff_drop_set` could produce them as well.
+
+**Open: congruence (Step 3.1, `derive_def_congruence`).** Before writing a per-definition generator, decide the design question:
+congruence for *every* defined symbol follows from one equality-substitution derivation
+`eq_subst : (G |- A = B) -> (x, phi) -> (G |- phi[A/x] <-> phi[B/x])`,
+built by recursion on `phi`: connectives and quantifiers are propositional and ForaR/ExisL steps; atoms `In` use `LeftInSoundAx`/`RightInSoundAx`; `Eq`/`Sub` use their definitions; class comprehension uses `ComprAx` plus extensionality; every other defined predicate or operator is handled by `DefGen.unfold` followed by recursion on its definiens. That single tactic subsumes `derive_def_congruence`, and also replaces hand lemmas such as `thm_power_cong`. Recommended as the next block.
+
+**Open: Step 3.3** (`derive_def_symbol_spec`) depends on Plan 1's `SymbolSpec` and should wait for it.

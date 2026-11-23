@@ -7024,7 +7024,9 @@ fun example_SecondIncompleteness () = (
 );
 
 val _ = PolyML.use "incompleteness.ML";
+val _ = PolyML.use "types/def_generators.ML";
 val _ = PolyML.use "types/universe_definitions.ML";
+val _ = PolyML.use "types/def_generators_apply.ML";
 
 (** All 52 conservative definitions in entries.ML are certified and registered
     in program/newchecker/06_definitions.ML and program/types/universe_definitions.ML

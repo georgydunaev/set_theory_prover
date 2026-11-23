@@ -17,6 +17,7 @@ Loaded via `cd /hostramdisk/set_theory_prover/program && poly -q --use newchecke
 - `program/newchecker/08_tactics.ML`: Backward tactics, `SideCond` (`FFI`, `NFV`, `varIsOf`, `termIsOf`), `Entry` datatype.
 - `program/newchecker/09_entries.ML`: Loads `types/universe_definitions.ML`, `types/foundations.ML`, `types/entries.ML`.
 - `program/types/universe_definitions.ML`: All 57 conservative definitions (`PKernelDef_prf`) and machine-checked proofs for Grothendieck universes, ordinals, $U = V_{U \cap \mathrm{On}}$ (Section 11), Transfinite Recursion on $\mathrm{On}$ and $V_\alpha$ (Section 12), and Reduced Object-Level Variable Substitution `SubstVar(t, x, v)` (Section 13). See companion `program/types/universe_definitions.ML.dev.md` for line numbers and proof helpers.
+- `program/types/def_generators.ML` (`DefGen`) & `program/types/def_generators_apply.ML` (`DefGenApplied`): derived-proof generators over `KernelDefinitions.def_cert` (`unfold`, `elem_iff`, `iff_trans`, `close_foralls`); no new rules. Membership theorems for all 16 comprehension definitions are generated and verified at load time. Plan: `docs/PLAN_3_DEFINITIONAL_CONGRUENCE_COMBINATORS.md` (#8078).
 - `program/types/entries.ML` & `program/types/order_sec1.txt`..`order_sec5.txt`: Named catalog entry registry (`entry_registry`).
 
 ### B. `MKTD2-system` (`MKTD2-prover` / `MKTD2-theory` / `MKTD2-framework`)

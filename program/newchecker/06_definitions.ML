@@ -50,6 +50,10 @@ sig
   val def_total_bound : def_cert -> int
   val def_is_predicate : def_cert -> bool
   val def_formula : def_cert -> Truth.Expression
+  (* [WHY] Read-only accessor for derived-proof generators (types/def_generators.ML):
+     the canonical instantiation variables params @ [elem_var] @ extra_bound, in the
+     exact order expected by def_stmt / PKernelDef_prf.  Exposes no way to forge a cert. *)
+  val def_vars : def_cert -> LVariable list
   val def_stmt : def_cert -> LVariable list -> Stmt.Expression
   val lookup_formula : string -> Truth.Expression
   val lookup_stmt : string -> LVariable list -> Stmt.Expression
@@ -1040,6 +1044,13 @@ struct
           build_formula_with_vars c (params @ [elem_var] @ extra_bound)
       | GeneralDef {bound_vars, ...} =>
           build_formula_with_vars c bound_vars
+
+  fun def_vars (c: def_cert) : LVariable list =
+    case #kind c of
+        PredDef {params, extra_bound, ...} => params @ extra_bound
+      | ClassDef {params, extra_bound, ...} => params @ extra_bound
+      | MembershipClassDef {params, elem_var, extra_bound, ...} => params @ [elem_var] @ extra_bound
+      | GeneralDef {bound_vars, ...} => bound_vars
 
   fun def_stmt (c: def_cert) (vars: LVariable list) : Stmt.Expression =
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (build_formula_with_vars c vars))
