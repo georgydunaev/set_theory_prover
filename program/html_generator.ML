@@ -2809,7 +2809,7 @@ fun make_html_head (page_title: string, rel_root: string) =
 "      padding: 0.85rem 1rem;\n" ^
 "      border-bottom: 2px solid var(--border-color);\n" ^
 "    }\n" ^
-"    .col-num { width: 90px; text-align: center; }\n" ^
+"    .col-num { width: 170px; text-align: center; }\n" ^
 "    .col-entity { width: 100%; }\n" ^
 "    .external-row {\n" ^
 "      border-bottom: 6px solid #475569;\n" ^
@@ -2826,15 +2826,17 @@ fun make_html_head (page_title: string, rel_root: string) =
 "      font-weight: 700;\n" ^
 "    }\n" ^
 "    .external-num {\n" ^
-"      width: 90px;\n" ^
+"      width: 170px;\n" ^
 "      vertical-align: top;\n" ^
 "      text-align: center;\n" ^
-"      padding: 1rem 0.75rem;\n" ^
+"      padding: 0.85rem 0.75rem;\n" ^
 "      background: rgba(15, 23, 42, 0.6);\n" ^
 "      border-right: 1px solid var(--border-color);\n" ^
 "      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n" ^
-"      font-size: 1rem;\n" ^
+"      font-size: 0.88rem;\n" ^
 "      font-weight: 700;\n" ^
+"      word-break: normal;\n" ^
+"      overflow-wrap: break-word;\n" ^
 "    }\n" ^
 "    .num-anchor {\n" ^
 "      color: var(--accent-blue);\n" ^

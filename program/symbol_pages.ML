@@ -2198,7 +2198,6 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
             "      <table class=\"section-external-table\">\n" ^
             "        <thead>\n" ^
             "          <tr>\n" ^
-            "            <th class=\"col-num\">#</th>\n" ^
             "            <th class=\"col-entity\">Formal Entity Specification</th>\n" ^
             "          </tr>\n" ^
             "        </thead>\n" ^
