@@ -2711,7 +2711,7 @@ fun format_unicode_html_base base_href raw_s =
             else linkify_unicode_html_base base_href (ansi_to_html prem_raw)
           val concl_html = linkify_unicode_html_base base_href (ansi_to_html concl_raw)
         in
-          "<span class=\"infer-frac\" title=\"Gentzen horizontal inference rule: premises above the line, conclusion below the line\"><span class=\"infer-num\">" ^ prem_html ^ "</span><span class=\"infer-bar\" style=\"font-size: 0; line-height: 0; color: transparent;\"> &#x2500;&#x2500;&#x2500; </span><span class=\"infer-den\">" ^ concl_html ^ "</span></span>"
+          "<span class=\"infer-frac\" title=\"Gentzen horizontal inference rule: premises above the line, conclusion below the line\"><span class=\"infer-num\">" ^ prem_html ^ "</span><span class=\"infer-bar\" role=\"separator\" aria-label=\"inference line\"></span><span class=\"infer-den\">" ^ concl_html ^ "</span></span>"
         end;
 
 fun format_ansii_html_base base_href raw_s =
@@ -2725,7 +2725,7 @@ fun format_ansii_html_base base_href raw_s =
             else linkify_ansii_html_base base_href (ansi_to_html prem_raw)
           val concl_html = linkify_ansii_html_base base_href (ansi_to_html concl_raw)
         in
-          "<span class=\"infer-frac\" title=\"Gentzen horizontal inference rule: premises above the line, conclusion below the line\"><span class=\"infer-num\">" ^ prem_html ^ "</span><span class=\"infer-bar\" style=\"font-size: 0; line-height: 0; color: transparent;\"> --- </span><span class=\"infer-den\">" ^ concl_html ^ "</span></span>"
+          "<span class=\"infer-frac\" title=\"Gentzen horizontal inference rule: premises above the line, conclusion below the line\"><span class=\"infer-num\">" ^ prem_html ^ "</span><span class=\"infer-bar\" role=\"separator\" aria-label=\"inference line\"></span><span class=\"infer-den\">" ^ concl_html ^ "</span></span>"
         end;
 
 fun format_latex_linked_base base_href raw_s =
@@ -3351,7 +3351,7 @@ fun make_html_head (page_title: string, rel_root: string) =
 "    .infer-frac {\n" ^
 "      display: inline-flex;\n" ^
 "      flex-direction: column;\n" ^
-"      align-items: center;\n" ^
+"      align-items: stretch;\n" ^
 "      vertical-align: middle;\n" ^
 "      padding: 0.15rem 0.35rem;\n" ^
 "    }\n" ^
@@ -3360,9 +3360,12 @@ fun make_html_head (page_title: string, rel_root: string) =
 "      text-align: center;\n" ^
 "    }\n" ^
 "    .infer-bar {\n" ^
-"      width: 100%;\n" ^
-"      border-top: 1.75px solid #cbd5e1;\n" ^
-"      margin: 0.05rem 0;\n" ^
+"      display: block;\n" ^
+"      align-self: stretch;\n" ^
+"      height: 0;\n" ^
+"      min-width: 2em;\n" ^
+"      border-top: 2px solid currentColor;\n" ^
+"      margin: 0.1rem 0;\n" ^
 "    }\n" ^
 "    .infer-den {\n" ^
 "      padding: 0.2rem 0.35rem 0 0.35rem;\n" ^
