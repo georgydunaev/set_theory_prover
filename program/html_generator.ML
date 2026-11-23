@@ -962,7 +962,7 @@ fun linkify_unicode_html_base base_href s =
         end
 
     fun wrap_link href title txt =
-      "<a href=\"" ^ resolve_sym_href base_href href ^ "\" class=\"sym-link\" title=\"" ^ title ^ "\">" ^ txt ^ "</a>"
+      "<a href=\"" ^ resolve_sym_href base_href href ^ "\" class=\"sym-link\" title=\"" ^ str_replace ">" "&gt;" (str_replace "\"" "&quot;" title) ^ "\">" ^ txt ^ "</a>"
 
     fun update_span_stack tag stack =
       if String.isPrefix "<span" tag then
@@ -1371,7 +1371,7 @@ fun linkify_ansii_html_base base_href s =
         end
 
     fun wrap_link href title txt =
-      "<a href=\"" ^ resolve_sym_href base_href href ^ "\" class=\"sym-link\" title=\"" ^ title ^ "\">" ^ html_escape txt ^ "</a>"
+      "<a href=\"" ^ resolve_sym_href base_href href ^ "\" class=\"sym-link\" title=\"" ^ str_replace ">" "&gt;" (str_replace "\"" "&quot;" title) ^ "\">" ^ html_escape txt ^ "</a>"
 
     fun update_span_stack tag stack =
       if String.isPrefix "<span" tag then
