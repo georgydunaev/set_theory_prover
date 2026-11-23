@@ -412,6 +412,70 @@ val FFFI_LargeTerm_LargeTerm_Variable_Truth_Expression : Large.Term.Expression *
 val FIFV_Variable_LargeTerm_Truth_Expression : Variable.Expression * Large.Term.Expression -> Truth.Expression = FIFV;
 val FCtxIFV_Variable_LargeObj_Truth_Expression : Variable.Expression * Large.Obj.Expression -> Truth.Expression = FCtxIFV;
 
+(* Descriptive & conservative-symbol Stage 1a/1b/1c Truth.Expression (= Fm) constructors: *)
+val FIsSet    : Class.Expression -> Truth.Expression = FSet;
+val FIsSet_Class_Truth_Expression : Class.Expression -> Truth.Expression = FSet_Class_Truth_Expression;
+val FIsProper : Class.Expression -> Truth.Expression = FProper;
+val FIsProper_Class_Truth_Expression : Class.Expression -> Truth.Expression = FProper_Class_Truth_Expression;
+val FTransitive : Class.Expression -> Truth.Expression = FTrans;
+val FTransitive_Class_Truth_Expression : Class.Expression -> Truth.Expression = FTrans_Class_Truth_Expression;
+val FOrdinal  : Class.Expression -> Truth.Expression = FOrd;
+val FOrdinal_Class_Truth_Expression : Class.Expression -> Truth.Expression = FOrd_Class_Truth_Expression;
+val FInductive : Class.Expression -> Truth.Expression = FInd;
+val FInductive_Class_Truth_Expression : Class.Expression -> Truth.Expression = FInd_Class_Truth_Expression;
+val FCardinal : Class.Expression -> Truth.Expression = FCard;
+val FCardinal_Class_Truth_Expression : Class.Expression -> Truth.Expression = FCard_Class_Truth_Expression;
+val FIsSingleton : Class.Expression -> Truth.Expression = FSingleton;
+val FIsSingleton_Class_Truth_Expression : Class.Expression -> Truth.Expression = FSingleton_Class_Truth_Expression;
+val FFlatProper : Class.Expression -> Truth.Expression = FFlat;
+val FFlatProper_Class_Truth_Expression : Class.Expression -> Truth.Expression = FFlat_Class_Truth_Expression;
+val FFunction : Class.Expression -> Truth.Expression = FFunc;
+val FFunction_Class_Truth_Expression : Class.Expression -> Truth.Expression = FFunc_Class_Truth_Expression;
+val FCardLeq  : Class.Expression * Class.Expression -> Truth.Expression = FLessEq;
+val FCardLeq_Class_Class_Truth_Expression : Class.Expression * Class.Expression -> Truth.Expression = FLessEq_Class_Class_Truth_Expression;
+val FCardLt   : Class.Expression * Class.Expression -> Truth.Expression = FLess;
+val FCardLt_Class_Class_Truth_Expression : Class.Expression * Class.Expression -> Truth.Expression = FLess_Class_Class_Truth_Expression;
+
+val HPSemiSingleton : Class.Expression -> Truth.Expre =
+  fn s => HP (TpSymbol ("semi-singleton", true, [class_expr_to_large_obj s]));
+val FSemiSingleton : Class.Expression -> Truth.Expression = Fm_id o EInject o HPSemiSingleton;
+val FSemiSingleton_Class_Truth_Expression : Class.Expression -> Truth.Expression = FSemiSingleton;
+
+val HPNatModel : Class.Expression -> Truth.Expre =
+  fn M => HP (TpSymbol ("NatModel", false, [class_expr_to_large_obj M]));
+val FNatModel : Class.Expression -> Truth.Expression = Fm_id o EInject o HPNatModel;
+val FNatModel_Class_Truth_Expression : Class.Expression -> Truth.Expression = FNatModel;
+
+val HPLimitOrd : Class.Expression -> Truth.Expre =
+  fn A => HP (TpSymbol ("LimitOrd", false, [class_expr_to_large_obj A]));
+val FLimitOrd : Class.Expression -> Truth.Expression = Fm_id o EInject o HPLimitOrd;
+val FLimitOrd_Class_Truth_Expression : Class.Expression -> Truth.Expression = FLimitOrd;
+
+val HPIndexedUnionClosed : Class.Expression -> Truth.Expre =
+  fn U => HP (TpSymbol ("IndexedUnionClosed", false, [class_expr_to_large_obj U]));
+val FIndexedUnionClosed : Class.Expression -> Truth.Expression = Fm_id o EInject o HPIndexedUnionClosed;
+val FIndexedUnionClosed_Class_Truth_Expression : Class.Expression -> Truth.Expression = FIndexedUnionClosed;
+
+val HPVStageLaws : Class.Expression -> Truth.Expre =
+  fn V => HP (TpSymbol ("VStageLaws", false, [class_expr_to_large_obj V]));
+val FVStageLaws : Class.Expression -> Truth.Expression = Fm_id o EInject o HPVStageLaws;
+val FVStageLaws_Class_Truth_Expression : Class.Expression -> Truth.Expression = FVStageLaws;
+
+val HPSemiSub : Class.Expression * Class.Expression -> Truth.Expre =
+  fn (s, B) => HP (TpSymbol ("sss", true, [class_expr_to_large_obj s, class_expr_to_large_obj B]));
+val FSemiSub : Class.Expression * Class.Expression -> Truth.Expression = Fm_id o EInject o HPSemiSub;
+val FSemiSub_Class_Class_Truth_Expression : Class.Expression * Class.Expression -> Truth.Expression = FSemiSub;
+
+val HPSetRankLaws : Class.Expression * Class.Expression -> Truth.Expre =
+  fn (R, V) => HP (TpSymbol ("SetRankLaws", false, [class_expr_to_large_obj R, class_expr_to_large_obj V]));
+val FSetRankLaws : Class.Expression * Class.Expression -> Truth.Expression = Fm_id o EInject o HPSetRankLaws;
+val FSetRankLaws_Class_Class_Truth_Expression : Class.Expression * Class.Expression -> Truth.Expression = FSetRankLaws;
+
+val HPTransfiniteApprox : Class.Expression * Class.Expression -> Truth.Expre =
+  fn (G, g) => HP (TpSymbol ("TransfiniteApprox", false, [class_expr_to_large_obj G, class_expr_to_large_obj g]));
+val FTransfiniteApprox : Class.Expression * Class.Expression -> Truth.Expression = Fm_id o EInject o HPTransfiniteApprox;
+val FTransfiniteApprox_Class_Class_Truth_Expression : Class.Expression * Class.Expression -> Truth.Expression = FTransfiniteApprox;
+
 (*
 newchecker.ML:1400: error: Type error in function application.
    Function: FFora :

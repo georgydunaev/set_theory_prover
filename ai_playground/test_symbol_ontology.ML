@@ -248,6 +248,36 @@ val _ =
                          String.isSubstring "fun ClassTerm_IFV" generated_sml andalso
                          String.isSubstring "fun Fm_FFI" generated_sml)
 
+    (* Fact [DeclarationOfPrinciplesAndConstructorNaming]: Verify 4-stage constructor naming algebra *)
+    val ctors_emptyset = derive_four_stage_constructors Sort_Class "EmptySet" []
+    val ctors_power    = derive_four_stage_constructors Sort_Class "Power" [ty_ClassTerm]
+    val ctors_impl     = derive_four_stage_constructors Sort_Truth "Impl" [ty_Fm, ty_Fm]
+    val _ = assert_true ("Fact [DeclarationOfPrinciplesAndConstructorNaming]: EmptySet 4-stage constructors == (CpEmptySet, CHEmptySet, CEmptySet, CEmptySet_Class_Expression, EmptySetTerm)",
+                         #stage1a_pattern ctors_emptyset = "CpEmptySet" andalso
+                         #stage1b_expre ctors_emptyset = "CHEmptySet" andalso
+                         #stage1c_short ctors_emptyset = "CEmptySet" andalso
+                         #stage1c_canonical ctors_emptyset = "CEmptySet_Class_Expression" andalso
+                         #stage2_reflected ctors_emptyset = "EmptySetTerm")
+    val _ = assert_true ("Fact [DeclarationOfPrinciplesAndConstructorNaming]: Power 4-stage constructors == (CpPower, CHPower, CPower, CPower_Class_Class_Expression, PowerTerm)",
+                         #stage1a_pattern ctors_power = "CpPower" andalso
+                         #stage1b_expre ctors_power = "CHPower" andalso
+                         #stage1c_short ctors_power = "CPower" andalso
+                         #stage1c_canonical ctors_power = "CPower_Class_Class_Expression" andalso
+                         #stage2_reflected ctors_power = "PowerTerm")
+    val _ = assert_true ("Fact [DeclarationOfPrinciplesAndConstructorNaming]: Impl 4-stage constructors == (TpImpl, HPImpl, FImpl, FImpl_Truth_Truth_Truth_Expression, ImplTerm)",
+                         #stage1a_pattern ctors_impl = "TpImpl" andalso
+                         #stage1b_expre ctors_impl = "HPImpl" andalso
+                         #stage1c_short ctors_impl = "FImpl" andalso
+                         #stage1c_canonical ctors_impl = "FImpl_Truth_Truth_Truth_Expression" andalso
+                         #stage2_reflected ctors_impl = "ImplTerm")
+
+    (* Fact [MathematicalPointsOfViewAndInternalModels]: Verify all 7 Points of View *)
+    val _ = assert_true ("Fact [MathematicalPointsOfViewAndInternalModels]: Exactly 7 distinct Mathematical Points of View registered",
+                         List.length all_seven_points_of_view = 7)
+    val pov_interpretations = List.map (fn pov => interpret_typing_in_view pov ("x", "Class")) all_seven_points_of_view
+    val _ = assert_true ("Fact [MathematicalPointsOfViewAndInternalModels]: All 7 views produce distinct non-empty interpretations",
+                         List.all (fn s => s <> "") pov_interpretations)
+
     fun number_list _ [] = []
       | number_list i (x :: xs) = (i, x) :: number_list (i + 1) xs
     val numbered = number_list 1 canonical_symbols

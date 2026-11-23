@@ -1687,9 +1687,9 @@ fun symbol_page_kernel_metadata slug =
          "YES \226\128\148 Part of Explicit Substitution Binder (ELet)",
          ["DefMetaInstantiation"])
     | "enc.html" =>
-        ("HC (CpEnc of (UCol * 'a))  [in datatype Class_p, typetheory.ML:574]",
+        ("Stage 1a: CpEnc :: Class_p  |  Stage 1b: CHEnc :: Class.Expre  |  Stage 1c: CEnc / CEnc_LargeObj_Class_Expression :: Large.Obj.Expression ==> Class.Expression  [typetheory.ML:574]",
          "1. Syntactic sort A.Expression; 2. Syntactic term u : A.Expression",
-         "No \226\128\148 Primitive Metatheoretic Functional Symbol (G\195\182del-Dunaev Encoding, Syntactic Signature: A.Expression \226\134\146 Class.Expression)",
+         "No \226\128\148 Primitive Metatheoretic Functional Symbol (Goedel-Dunaev Encoding, Syntactic Signature: A.Expression \226\134\146 Class.Expression)",
          ["DefClassConditional", "DefMetaGeneralisation"])
     | "hygiene-ffi-fv.html" =>
         ("HC (CpFV of (UCol * 'a)), HC (CpCtxFV of 'Ctx_EXP), HP (TpIFV ...), HP (TpFFI ...)  [typetheory.ML:575-576, 683, 760-772]",

@@ -1062,4 +1062,142 @@ struct
   val canonical_symbols : TypeExpr SymbolDef list =
     mktd1_symbols
 
+  (* ----------------------------------------------------------------------- *)
+  (* 10. Deterministic 4-Stage SML AST Constructor Naming Algebra            *)
+  (*     (Fact [DeclarationOfPrinciplesAndConstructorNaming])                *)
+  (*     Computes Stage 1a (Cp<Stem>/Tp<Stem>), Stage 1b (CH<Stem>/HP<Stem>),*)
+  (*     Stage 1c short (C<Stem>/EP<Stem>/F<Stem>), Stage 1c canonical       *)
+  (*     (C<Stem>_<ArgTypes>_Class_Expression /                              *)
+  (*      F<Stem>_<ArgTypes>_Truth_Expression), Stage 2 (<Stem>Term), and    *)
+  (*     the Isabelle/HOL4-style Formation Rule judgement from datatypes.    *)
+  (* ----------------------------------------------------------------------- *)
+  datatype ASTSortFamily =
+      Sort_Class
+    | Sort_Truth
+    | Sort_Stmt
+    | Sort_Theory
+    | Sort_Ctx
+    | Sort_Prf
+
+  type FourStageConstructors = {
+    stage1a_pattern   : string,
+    stage1b_expre     : string,
+    stage1c_short     : string,
+    stage1c_canonical : string,
+    stage2_reflected  : string,
+    sml_declarations  : string
+  }
+
+  fun type_token_for_ctor (TE_Expression (TE_Prim PT_Class)) = "Class"
+    | type_token_for_ctor (TE_Prim PT_Class)                 = "Class"
+    | type_token_for_ctor (TE_Expression (TE_Prim PT_Bool))  = "Truth"
+    | type_token_for_ctor (TE_Prim PT_Bool)                  = "Truth"
+    | type_token_for_ctor (TE_Prim PT_Variable)              = "Variable"
+    | type_token_for_ctor (TE_Prim PT_Ctx)                   = "Ctx"
+    | type_token_for_ctor (TE_Prim PT_Theory)                = "Theory"
+    | type_token_for_ctor (TE_Prim PT_Stmt)                  = "Stmt"
+    | type_token_for_ctor (TE_Prim PT_Prf)                   = "Prf"
+    | type_token_for_ctor (TE_Prim PT_Type)                  = "Type"
+    | type_token_for_ctor (TE_PolyParam s)                   = s
+    | type_token_for_ctor _                                  = "Composite"
+
+  fun derive_four_stage_constructors
+        (sort_fam : ASTSortFamily)
+        (stem     : string)
+        (arg_tys  : TypeExpr list) : FourStageConstructors =
+    let
+      val (p_pref, h_pref, h_inj, c_pref, e_inj, res_tok, res_sort_str, ex_sort_str, p_sort_str) =
+        case sort_fam of
+            Sort_Class  => ("Cp", "CH", "HC", "C", "CEInject", "Class", "Class.Expression", "Class.Expre", "Class_p")
+          | Sort_Truth  => ("Tp", "HP", "HP", "F", "Fm_id o EInject", "Truth", "Truth.Expression", "Truth.Expre", "Truth_p")
+          | Sort_Stmt   => ("Ap", "HA", "HA", "S", "EInject", "Stmt", "Stmt.Expression", "Stmt.Expre", "Stmt_p")
+          | Sort_Theory => ("Ip", "HI", "HI", "I", "EInject", "Theory", "Theory.Expression", "Theory.Expre", "Theory_p")
+          | Sort_Ctx    => ("Lp", "HL", "HL", "X", "EInject", "Ctx", "Ctx.Expression", "Ctx.Expre", "Ctx_p")
+          | Sort_Prf    => ("P",  "HPrf", "HPrf", "Prf", "EInject", "Prf", "Prf.Expression", "Prf.Expre", "Prf_p")
+      val s1a = p_pref ^ stem
+      val s1b = h_pref ^ stem
+      val s1c_short = c_pref ^ stem
+      val arg_toks = List.map type_token_for_ctor arg_tys
+      val arg_mid =
+        case arg_toks of
+            [] => ""
+          | ts => "_" ^ String.concatWith "_" ts
+      val s1c_canon = c_pref ^ stem ^ arg_mid ^ "_" ^ res_tok ^ "_Expression"
+      val s2 = stem ^ "Term"
+      val is_nullary = List.null arg_tys
+      val sml_decls =
+        if is_nullary then
+          "val " ^ s1b ^ " : " ^ ex_sort_str ^ " = " ^ h_inj ^ " " ^ s1a ^ ";\n" ^
+          "val " ^ s1c_short ^ " : " ^ res_sort_str ^ " = " ^ e_inj ^ " " ^ s1b ^ ";\n" ^
+          "val " ^ s1c_canon ^ " : " ^ res_sort_str ^ " = " ^ s1c_short ^ ";\n"
+        else
+          "val " ^ s1b ^ " = " ^ h_inj ^ " o " ^ s1a ^ ";\n" ^
+          "val " ^ s1c_short ^ " = (" ^ e_inj ^ ") o " ^ s1b ^ ";\n" ^
+          "val " ^ s1c_canon ^ " = " ^ s1c_short ^ ";\n"
+    in
+      {
+        stage1a_pattern   = s1a,
+        stage1b_expre     = s1b,
+        stage1c_short     = s1c_short,
+        stage1c_canonical = s1c_canon,
+        stage2_reflected  = s2,
+        sml_declarations  = sml_decls
+      }
+    end
+
+  (* ----------------------------------------------------------------------- *)
+  (* 11. The Seven Mathematical Points of View                               *)
+  (*     (Fact [MathematicalPointsOfViewAndInternalModels])                  *)
+  (* ----------------------------------------------------------------------- *)
+  datatype MathematicalPointOfView =
+      POV1_PureClassOntology
+    | POV2_ConglomeratePredicateType
+    | POV3_InternalDependentTypeModel
+    | POV4_ConstructivePropositionsAsTypes
+    | POV5_SMLFunctorialExpressionTower
+    | POV6_CombinatorialWireBoxGraph
+    | POV7_InternalizedGoedelReflection
+
+  val all_seven_points_of_view : MathematicalPointOfView list = [
+    POV1_PureClassOntology,
+    POV2_ConglomeratePredicateType,
+    POV3_InternalDependentTypeModel,
+    POV4_ConstructivePropositionsAsTypes,
+    POV5_SMLFunctorialExpressionTower,
+    POV6_CombinatorialWireBoxGraph,
+    POV7_InternalizedGoedelReflection
+  ]
+
+  fun point_of_view_title POV1_PureClassOntology =
+        "View 1: Pure Class-Ontological View (MKTD1-theory at Metalevel 0)"
+    | point_of_view_title POV2_ConglomeratePredicateType =
+        "View 2: Conglomerate / Predicate-on-Classes Type View (Huge_Col : Class -> Bool)"
+    | point_of_view_title POV3_InternalDependentTypeModel =
+        "View 3: Internalized Set-Theoretic Dependent Type Model View (Sigma(B), PiModel(B), V_alpha, U = V_{U inter On})"
+    | point_of_view_title POV4_ConstructivePropositionsAsTypes =
+        "View 4: Constructive Curry-Howard Propositions-as-Types View (MKTD2-system / MKTD2-theory)"
+    | point_of_view_title POV5_SMLFunctorialExpressionTower =
+        "View 5: SML Metalanguage Off-by-One Functorial Tower View (Nonstored.t -> .Expre -> .Expression -> .Expression.Expression)"
+    | point_of_view_title POV6_CombinatorialWireBoxGraph =
+        "View 6: Combinatorial Wire-and-Box Syntax View (Vereschagin & Shen WireBoxSchema)"
+    | point_of_view_title POV7_InternalizedGoedelReflection =
+        "View 7: Self-Referential Internalized Metatheory View (Enc, Dec, SubstVar(t,x,v), T vs. F)"
+
+  fun interpret_typing_in_view (pov : MathematicalPointOfView) (term_str : string, ty_str : string) : string =
+    case pov of
+        POV1_PureClassOntology =>
+          "(" ^ term_str ^ " in " ^ ty_str ^ ")  [Class membership in MKTD1-theory; sets satisfy (x in V)]"
+      | POV2_ConglomeratePredicateType =>
+          ty_str ^ "(" ^ term_str ^ ") : Bool  [Conglomerate predicate LPredicate : Class -> Bool]"
+      | POV3_InternalDependentTypeModel =>
+          "(" ^ term_str ^ " in " ^ ty_str ^ ")  [Internal family model membership in Sigma(B) / PiModel(B) / V_{U inter On}]"
+      | POV4_ConstructivePropositionsAsTypes =>
+          "(" ^ term_str ^ " : " ^ ty_str ^ ")  [Constructive proof term inhabitation in MKTD2-theory]"
+      | POV5_SMLFunctorialExpressionTower =>
+          "(" ^ term_str ^ " :: " ^ ty_str ^ ".Expression)  [SML AST value in MAKE functor tower over Nonstored.t]"
+      | POV6_CombinatorialWireBoxGraph =>
+          "to_wire_box_schema(" ^ term_str ^ ") : " ^ ty_str ^ " WireBoxSchema  [Bound-variable-free wire-and-box graph]"
+      | POV7_InternalizedGoedelReflection =>
+          "(Enc(" ^ term_str ^ ") in Code_" ^ ty_str ^ ")  [Goedel-Dunaev coded syntax set inside V]"
+
 end;
