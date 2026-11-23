@@ -2705,10 +2705,13 @@ fun format_unicode_html_base base_href raw_s =
       NONE => linkify_unicode_html_base base_href (ansi_to_html raw_s)
     | SOME (prem_raw, concl_raw) =>
         let
-          val prem_html = linkify_unicode_html_base base_href (ansi_to_html prem_raw)
+          val prem_trimmed = trim_spaces prem_raw
+          val prem_html =
+            if prem_trimmed = "" then "&nbsp;"
+            else linkify_unicode_html_base base_href (ansi_to_html prem_raw)
           val concl_html = linkify_unicode_html_base base_href (ansi_to_html concl_raw)
         in
-          "<span class=\"infer-frac\" title=\"Gentzen horizontal inference rule: premises above the line, conclusion below the line\"><span class=\"infer-num\">" ^ prem_html ^ "</span><span class=\"infer-bar\"></span><span class=\"infer-den\">" ^ concl_html ^ "</span></span>"
+          "<span class=\"infer-frac\" title=\"Gentzen horizontal inference rule: premises above the line, conclusion below the line\"><span class=\"infer-num\">" ^ prem_html ^ "</span><span class=\"infer-bar\" style=\"font-size: 0; line-height: 0; color: transparent;\"> &#x2500;&#x2500;&#x2500; </span><span class=\"infer-den\">" ^ concl_html ^ "</span></span>"
         end;
 
 fun format_ansii_html_base base_href raw_s =
@@ -2716,10 +2719,13 @@ fun format_ansii_html_base base_href raw_s =
       NONE => linkify_ansii_html_base base_href (ansi_to_html raw_s)
     | SOME (prem_raw, concl_raw) =>
         let
-          val prem_html = linkify_ansii_html_base base_href (ansi_to_html prem_raw)
+          val prem_trimmed = trim_spaces prem_raw
+          val prem_html =
+            if prem_trimmed = "" then "&nbsp;"
+            else linkify_ansii_html_base base_href (ansi_to_html prem_raw)
           val concl_html = linkify_ansii_html_base base_href (ansi_to_html concl_raw)
         in
-          "<span class=\"infer-frac\" title=\"Gentzen horizontal inference rule: premises above the line, conclusion below the line\"><span class=\"infer-num\">" ^ prem_html ^ "</span><span class=\"infer-bar\"></span><span class=\"infer-den\">" ^ concl_html ^ "</span></span>"
+          "<span class=\"infer-frac\" title=\"Gentzen horizontal inference rule: premises above the line, conclusion below the line\"><span class=\"infer-num\">" ^ prem_html ^ "</span><span class=\"infer-bar\" style=\"font-size: 0; line-height: 0; color: transparent;\"> --- </span><span class=\"infer-den\">" ^ concl_html ^ "</span></span>"
         end;
 
 fun format_latex_linked_base base_href raw_s =
@@ -2727,7 +2733,10 @@ fun format_latex_linked_base base_href raw_s =
       NONE => to_latex_linked_base base_href raw_s
     | SOME (prem_raw, concl_raw) =>
         let
-          val prem_ltx = str_replace ",~" " \\quad " (to_latex_linked_base base_href prem_raw)
+          val prem_trimmed = trim_spaces prem_raw
+          val prem_ltx =
+            if prem_trimmed = "" then "\\quad"
+            else str_replace ",~" " \\quad " (to_latex_linked_base base_href prem_raw)
           val concl_ltx = to_latex_linked_base base_href concl_raw
         in
           "\\dfrac{" ^ prem_ltx ^ "}{" ^ concl_ltx ^ "}"
