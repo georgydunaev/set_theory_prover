@@ -12,3 +12,4 @@ AxmPropExFalso
 AxmPropExcludedMiddle
 AxmPropVerum
 RulModusPonens
+DefIff

@@ -733,6 +733,50 @@ fun MP_rul () : Rule = (
   end
 );
 
+fun iff_def_fm () = (
+  let
+    open GlobVar;
+    val BtoA = (
+      (EInject (HP (TpImpl
+      (
+        B
+      ,
+        A
+      )
+      )))
+    );
+    val rhs = (
+      (EInject (HP (TpAnd
+      (
+        AtoB
+      ,
+        BtoA
+      )
+      )))
+    );
+    val lhs = (
+      (EInject (HP (TpIff
+      (
+        A
+      ,
+        B
+      )
+      )))
+    );
+    val f = (
+      (EInject (HP (TpIff
+      (
+        lhs
+      ,
+        rhs
+      )
+      )))
+    );
+  in
+    f
+  end
+);
+
 (***************************************************)
 
 (*** 2) Predicate logic ***)

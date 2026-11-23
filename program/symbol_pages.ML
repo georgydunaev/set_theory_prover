@@ -1328,14 +1328,14 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "DefReducedVarSubst", rel_entry "ThmReducedVarSubstLaws", ("ffi-pred.html", "Free-For-Instantiation Predicate FFI"), ("substitution-let.html", "Local Substitution let")])
 ];
 
-(* Kernel AST Constructor, Arguments, Binder Classification, and Defining Entry Title Matchers for Personal Symbol Pages *)
+(* Kernel AST Constructor, Arguments, Binder Classification, and Minimal Defining Law Entry Matchers for Personal Symbol Pages *)
 fun symbol_page_kernel_metadata slug =
   case slug of
       "class-comprehension.html" =>
         ("HC (CpKappa of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML:554]",
          "1. Bound variable x : Variable (default type Class, never Set); 2. Formula matrix \240\157\155\151 : Fm (= Bool.Expression)",
          "YES \226\128\148 Variable-Binding Class-Forming Functional Symbol (Binder, Syntactic Signature: Variable \195\151 Fm \226\134\146 Class.Expression). All three tokens '{', '|', and '}' in { x | \240\157\155\151 } link to this single symbol page.",
-         ["RulClassComprehension", "AxmMetaClassComprehension"])
+         ["RulClassComprehension"])
     | "impl-conn.html" =>
         ("HP (TpImpl of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML:651]",
          "1. Antecedent formula \240\157\155\130 : Fm; 2. Consequent formula \240\157\155\131 : Fm",
@@ -1345,7 +1345,7 @@ fun symbol_page_kernel_metadata slug =
         ("HP (TpIff of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML:652]",
          "1. Left formula \240\157\155\130 : Fm; 2. Right formula \240\157\155\131 : Fm",
          "No \226\128\148 Binary Logical Connective (Logical Equivalence, Syntactic Signature: Fm \195\151 Fm \226\134\146 Fm)",
-         ["AxmExtensionality", "AxmIntensionality"])
+         ["DefIff"])
     | "and-conn.html" =>
         ("HP (TpAnd of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML:653]",
          "1. Left conjunct \240\157\155\130 : Fm; 2. Right conjunct \240\157\155\131 : Fm",
@@ -1375,12 +1375,12 @@ fun symbol_page_kernel_metadata slug =
         ("HP (TpFora of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML:655]",
          "1. Domain conglomerate A : UCol (default Class); 2. Bound variable x : Variable; 3. Body \240\157\155\151 : Fm",
          "YES \226\128\148 Universal Quantifier Binder (Syntactic Signature: (Variable : Type) \195\151 Fm \226\134\146 Fm; and bounded macro \226\136\128(x\226\136\136Y),\240\157\155\151)",
-         ["RulForallInstantiation", "RulForallAbstraction", "DefMetaGeneralisation"])
+         ["RulForallInstantiation", "RulForallAbstraction"])
     | "exists-binder.html" =>
         ("HP (TpExis of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML:656]",
          "1. Domain conglomerate A : UCol (default Class); 2. Bound variable x : Variable; 3. Body \240\157\155\151 : Fm",
          "YES \226\128\148 Existential Quantifier Binder (Syntactic Signature: (Variable : Type) \195\151 Fm \226\134\146 Fm; and bounded macro \226\136\131(x\226\136\136Y),\240\157\155\151)",
-         ["AxmDiscourseNonEmpty", "RulExistsInstantiation", "RulExistsAbstraction"])
+         ["RulExistsInstantiation", "RulExistsAbstraction"])
     | "uniq-binder.html" =>
         ("HP (TpUniq of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML:657]",
          "1. Domain conglomerate A : UCol; 2. Bound variable v : Variable; 3. Body \240\157\155\151 : Fm",
@@ -1405,7 +1405,7 @@ fun symbol_page_kernel_metadata slug =
         ("EFun of (UCol * 'a LBound_id)  [in datatype EXP, typetheory.ML:802]",
          "1. Domain type A : UCol; 2. Bound variable x : Variable; 3. Body term t(x)",
          "YES \226\128\148 Function / Class-Family Abstraction Binder (Syntactic Signature: (Variable : A) \195\151 B.Expression \226\134\146 (\206\160(x:A),B(x)).Expression)",
-         ["ThmFamilyEvaluation", "DefPiPredicateModel"])
+         ["DefPiPredicateModel"])
     | "sigma-binder.html" =>
         ("Sigma_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.38 DefSigmaModel)]",
          "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
@@ -1415,27 +1415,27 @@ fun symbol_page_kernel_metadata slug =
         ("Pi_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.39 DefPiPredicateModel)]",
          "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
          "YES \226\128\148 Dependent Product Binder / Conglomerate Type Constructor (Syntactic Signature: Class.Expression \226\134\146 Class.Expression)",
-         ["DefPiPredicateModel", "DefSigmaModel"])
+         ["DefPiPredicateModel"])
     | "in-pred.html" =>
         ("HP (TpIn of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML:659]",
          "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
          "No \226\128\148 Primitive Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Fm)",
-         ["RulClassComprehension", "DefIsSet", "AxmExtensionality"])
+         ["RulClassComprehension", "AxmExtensionality", "AxmHeredity", "AxmExponent", "AxmRegularity", "AxmSizeLimitation", "AxmOmegaIsSet", "AxmTarskiUniverses"])
     | "notin-pred.html" =>
         ("HP (TpNeg (HP (TpIn (x, Y))))  [in datatype Truth_p, typetheory.ML:650,659]",
          "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
          "No \226\128\148 Defined Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Fm)",
-         ["DefEmptySet", "DefIsSet"])
+         ["DefEmptySet"])
     | "eq-pred.html" =>
         ("HP (TpEq of (UCol * 'a * 'a))  [in datatype Truth_p, typetheory.ML:660]",
          "1. Sort A : UCol; 2. Left term X : A.Expression; 3. Right term Y : A.Expression",
          "No \226\128\148 Binary Infix Identity Predicate Symbol (Syntactic Signature: A.Expression \195\151 A.Expression \226\134\146 Fm)",
-         ["AxmLeftInSound", "AxmRightInSound", "AxmExtensionality", "AxmIntensionality"])
+         ["AxmLeftInSound", "AxmRightInSound", "AxmExtensionality"])
     | "neq-pred.html" =>
         ("HP (TpNeg (HP (TpEq (A, X, Y))))  [in datatype Truth_p, typetheory.ML:650,660]",
          "1. Sort A : UCol; 2. Left term X : A.Expression; 3. Right term Y : A.Expression",
          "No \226\128\148 Defined Binary Infix Inequality Predicate Symbol (Syntactic Signature: A.Expression \195\151 A.Expression \226\134\146 Fm)",
-         ["AxmExtensionality", "DefUniversalClass"])
+         ["AxmExtensionality"])
     | "sub-pred.html" =>
         ("HP (TpSub of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML:679]",
          "1. Subclass term X : Class.Expression; 2. Superclass term Y : Class.Expression",
@@ -1455,7 +1455,7 @@ fun symbol_page_kernel_metadata slug =
         ("HC CpEmptySet  [in datatype Class_p, typetheory.ML:555]",
          "0-ary constant (no arguments)",
          "No \226\128\148 Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)",
-         ["DefEmptySet", "ThmEmptySetIsSubclass"])
+         ["DefEmptySet"])
     | "universal-class-const.html" =>
         ("HC CpSets  [in datatype Class_p, typetheory.ML:556]",
          "0-ary constant (no arguments)",
@@ -1463,9 +1463,9 @@ fun symbol_page_kernel_metadata slug =
          ["DefUniversalClass"])
     | "power-op.html" =>
         ("HC (CpPower of 'Class_EXP)  [in datatype Class_p, typetheory.ML:559]",
-         "1. Class term X : Class.Expression",
+         "1. Class term K : Class.Expression",
          "No \226\128\148 Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression \226\134\146 Class.Expression)",
-         ["AxmExponent", "DefPowerfulClass"])
+         ["DefPowerClass"])
     | "trans-pred.html" =>
         ("HP (TpTrans of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:664]",
          "1. Class term X : Class.Expression",
@@ -1530,17 +1530,17 @@ fun symbol_page_kernel_metadata slug =
         ("HC (CpUPair of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:564]",
          "1. First element term a : Class.Expression; 2. Second element term b : Class.Expression",
          "No \226\128\148 Binary Mixfix Functional Symbol {a, b} (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression)",
-         ["DefUnorderedPair", "DefPairfulClass"])
+         ["DefUnorderedPair"])
     | "opair-op.html" =>
         ("HC (CpOPair of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:565]",
          "1. First component term A : Class.Expression; 2. Second component term B : Class.Expression",
          "No \226\128\148 Binary Mixfix Functional Symbol (A, B) (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression)",
-         ["DefDunaevOrderedPair", "ThmDunaevFirstProjection", "ThmDunaevSecondProjection", "DefKuratowskiPair"])
+         ["DefDunaevOrderedPair"])
     | "ordered-pair.html" =>
         ("opairK_def_entry  [Defined Binary Functional Symbol, entries.ML (3.52 DefKuratowskiPair)]",
          "1. First set term a : Class.Expression; 2. Second set term b : Class.Expression",
          "No \226\128\148 Binary Functional Symbol opairK(a, b) (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression)",
-         ["DefKuratowskiPair", "DefDunaevOrderedPair"])
+         ["DefKuratowskiPair"])
     | "set-valued-pred.html" =>
         ("HP (TpSetValued of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:675]",
          "1. Relation class term F : Class.Expression",
@@ -1550,12 +1550,12 @@ fun symbol_page_kernel_metadata slug =
         ("HP (TpConcentrated of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:673]",
          "1. Relation class term F : Class.Expression",
          "No \226\128\148 Single Multi-Word Unary Postfix Predicate Symbol 'concentrated set values' (Syntactic Signature: Class.Expression \226\134\146 Fm)",
-         ["DefHasConcentratedValues", "DefFamily"])
+         ["DefHasConcentratedValues"])
     | "flat-pred.html" =>
         ("HP (TpFlat of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:672]",
          "1. Relation class term F : Class.Expression",
          "No \226\128\148 Single Multi-Word Unary Postfix Predicate Symbol 'flat proper values' (Syntactic Signature: Class.Expression \226\134\146 Fm)",
-         ["DefFlatValues", "DefFamily"])
+         ["DefFlatValues"])
     | "family-pred.html" =>
         ("HP (TpFamily of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:674]",
          "1. Relation class term F : Class.Expression",
@@ -1585,7 +1585,7 @@ fun symbol_page_kernel_metadata slug =
         ("Sss_def_entry  [Defined Binary Infix Predicate Symbol, entries.ML (3.36 DefSemiSingletonSubclass)]",
          "1. Subclass term s : Class.Expression; 2. Target class term A : Class.Expression",
          "No \226\128\148 Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Fm)",
-         ["DefSemiSingletonSubclass", "ThmFamilyEvaluation"])
+         ["DefSemiSingletonSubclass"])
     | "card-leq-pred.html" =>
         ("HP (TpLessEq of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML:681]",
          "1. Domain class term A : Class.Expression; 2. Codomain class term B : Class.Expression",
@@ -1630,27 +1630,27 @@ fun symbol_page_kernel_metadata slug =
         ("HP (TpUniverse of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:663]",
          "1. Class term U : Class.Expression",
          "No \226\128\148 Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression \226\134\146 Fm)",
-         ["DefGrothendieckUniverse", "AxmTarskiUniverses"])
+         ["DefGrothendieckUniverse"])
     | "mark-op.html" =>
         ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (3.51 DefClassLists & 3.76 DefDunaevOrderedPair)]",
          "1. Class term A : Class.Expression; 2. Index ordinal term n : Class.Expression",
          "No \226\128\148 Binary Functional Symbol (Dunaev Class-List Tagging, Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression)",
-         ["DefClassLists", "DefDunaevOrderedPair"])
+         ["DefClassLists"])
     | "pr1-op.html" =>
-        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (3.76 DefDunaevOrderedPair & 3.77 ThmDunaevFirstProjection)]",
+        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (3.51 DefClassLists & 3.77 ThmDunaevFirstProjection)]",
          "1. Dunaev class-pair term L : Class.Expression",
          "No \226\128\148 Unary Functional Symbol (First Class-Pair Projection, Syntactic Signature: Class.Expression \226\134\146 Class.Expression)",
-         ["DefDunaevOrderedPair", "ThmDunaevFirstProjection"])
+         ["DefClassLists"])
     | "pr2-op.html" =>
-        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (3.76 DefDunaevOrderedPair & 3.78 ThmDunaevSecondProjection)]",
+        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (3.51 DefClassLists & 3.78 ThmDunaevSecondProjection)]",
          "1. Dunaev class-pair term L : Class.Expression",
          "No \226\128\148 Unary Functional Symbol (Second Class-Pair Projection, Syntactic Signature: Class.Expression \226\134\146 Class.Expression)",
-         ["DefDunaevOrderedPair", "ThmDunaevSecondProjection"])
+         ["DefClassLists"])
     | "nat-model-pred.html" =>
         ("HP (TpSymbol (\"NatModel\", false, [EInject (HLO (VClass M))]))  [registered via KernelDefinitions in universe_definitions.ML]",
          "1. Class term M : Class.Expression",
          "No \226\128\148 Unary Prefix Predicate Symbol (Set-Theoretic Model of Natural Numbers, Syntactic Signature: Class.Expression \226\134\146 Fm)",
-         ["DefNaturalNumberModels", "DefInductiveClass"])
+         ["DefNaturalNumberModels"])
     | "ind-pred.html" =>
         ("HP (TpInd of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:669]",
          "1. Class term X : Class.Expression",
@@ -1660,7 +1660,7 @@ fun symbol_page_kernel_metadata slug =
         ("HC CpOmega  [in datatype Class_p, typetheory.ML:558]",
          "0-ary constant (no arguments)",
          "No \226\128\148 0-ary Functional Symbol / Class Constant (Smallest Successor-Inductive Ordinal \207\137, Syntactic Signature: Class.Expression)",
-         ["DefOmega", "AxmOmegaIsSet", "ThmOmegaInductive"])
+         ["DefOmega"])
     | "class-if-then-else.html" =>
         ("HC (CpIf of ('Truth_EXP * 'Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:562]",
          "1. Condition \240\157\155\153 : Fm/Bool; 2. Then-class A : Class.Expression; 3. Else-class B : Class.Expression",
@@ -1675,7 +1675,7 @@ fun symbol_page_kernel_metadata slug =
         ("EIfDep / ifDep_axm_entry  [Dependent Conditional, foundations.ML / entries.ML (3.24 DefDependentConditional)]",
          "1. Type family T\226\130\145 : Bool \226\134\146 Type; 2. Condition b : Bool; 3. True branch t\226\130\129 : \226\159\166T\226\130\145(\226\138\164)\226\159\167; 4. False branch t\226\130\130 : \226\159\166T\226\130\145(\226\138\165)\226\159\167",
          "No \226\128\148 Dependent Conditional Functional Symbol",
-         ["DefDependentConditional", "DefSimpleConditional", "DefClassConditional"])
+         ["DefDependentConditional"])
     | "let-binder.html" =>
         ("ELet of (UCol * UCol * 'a * 'b LBound_id)  [in datatype EXP, typetheory.ML:804]",
          "1. Bound variable v : Variable; 2. Substituend term t : A.Expression; 3. Body expression \240\157\155\151 : B.Expression",
@@ -1695,7 +1695,7 @@ fun symbol_page_kernel_metadata slug =
         ("HC (CpFV of (UCol * 'a)), HC (CpCtxFV of 'Ctx_EXP), HP (TpIFV ...), HP (TpFFI ...)  [typetheory.ML:575-576, 683, 760-772]",
          "FV: 1. Expression e : A.Expression; IFV: 1. Variable v, 2. Expression e; FFI: 1. Term t : X.Expression, 2. Variable x : Variable, 3. Formula \240\157\155\151 : Fm",
          "No \226\128\148 Primitive Syntactic Hygiene Functional & Predicate Symbols",
-         ["RulForallInstantiation", "DefClassConditional", "AxmMetaClassComprehension"])
+         ["RulForallInstantiation", "RulForallAbstraction", "DefClassConditional"])
     | "fv-op.html" =>
         ("HC (CpFV of 'Large_Obj_Term_EXPRESSION), HC (CpCtxFV of 'Ctx_EXPRESSION)  [in datatype Class_p, typetheory.ML:599-600]",
          "1. Syntactic expression e : A.Expression (Fm, Ctx, or ClassTerm)",
@@ -1725,127 +1725,127 @@ fun symbol_page_kernel_metadata slug =
         ("HP (TpSymbol (\"LimitOrd\", false, [EInject (HLO (VClass A))]))  [def_limit_ord_cert in universe_definitions.ML]",
          "1. Class term A : Class.Expression",
          "No \226\128\148 Defined Unary Prefix Predicate Symbol (Nonzero Limit Ordinal, Syntactic Signature: Class.Expression \226\134\146 Fm)",
-         ["DefLimitOrdinal", "ThmUniverseInterOnIsLimitOrdinal"])
+         ["DefLimitOrdinal"])
     | "indexed-union-closed-pred.html" =>
         ("HP (TpSymbol (\"IndexedUnionClosed\", false, [EInject (HLO (VClass U))]))  [def_indexed_union_closed_cert in universe_definitions.ML]",
          "1. Class term U : Class.Expression",
          "No \226\128\148 Defined Unary Prefix Predicate Symbol (Indexed-Union Closure, Syntactic Signature: Class.Expression \226\134\146 Fm)",
-         ["DefIndexedUnionClosed", "ThmUniverseUnionClosedFromIndexedUnion"])
+         ["DefIndexedUnionClosed"])
     | "v-stage-laws-pred.html" =>
         ("HP (TpSymbol (\"VStageLaws\", false, [EInject (HLO (VClass V))]))  [def_v_stage_laws_cert in universe_definitions.ML]",
          "1. Class graph term V : Class.Expression",
          "No \226\128\148 Defined Unary Prefix Predicate Symbol (Von Neumann Cumulative Stage Laws, Syntactic Signature: Class.Expression \226\134\146 Fm)",
-         ["DefVonNeumannStageLaws", "DefVonNeumannStageGraph"])
+         ["DefVonNeumannStageLaws"])
     | "v-stage-graph-const.html" =>
         ("HC (CpSymbol (\"VStageGraph\", false, []))  [def_v_stage_graph_cert in universe_definitions.ML]",
          "0-ary constant (no arguments)",
          "No \226\128\148 Defined 0-ary Functional Symbol (Canonical Von Neumann Hierarchy Graph, Syntactic Signature: Class.Expression)",
-         ["DefVonNeumannStageGraph", "ThmUniverseEqVonNeumannStageInterOn"])
+         ["DefVonNeumannStageGraph"])
     | "set-rank-laws-pred.html" =>
         ("HP (TpSymbol (\"SetRankLaws\", false, [EInject (HLO (VClass R)), EInject (HLO (VClass V))]))  [def_rank_laws_cert in universe_definitions.ML]",
          "1. Rank graph term R : Class.Expression; 2. Hierarchy graph term V : Class.Expression",
          "No \226\128\148 Defined Binary Prefix Predicate Symbol (Mirimanoff-Von Neumann Set Rank Laws, Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Fm)",
-         ["DefSetRankLaws", "DefSetRankGraph"])
+         ["DefSetRankLaws"])
     | "set-rank-graph-const.html" =>
         ("HC (CpSymbol (\"SetRankGraph\", false, []))  [def_rank_graph_cert in universe_definitions.ML]",
          "0-ary constant (no arguments)",
          "No \226\128\148 Defined 0-ary Functional Symbol (Canonical Set Rank Graph, Syntactic Signature: Class.Expression)",
-         ["DefSetRankGraph", "ThmUniverseSubVonNeumannStage"])
+         ["DefSetRankGraph"])
     | "restrict-op.html" =>
         ("HC (CpSymbol (\"Restrict\", false, [EInject (HLO (VClass F)), EInject (HLO (VClass A))]))  [def_domain_restriction_cert in universe_definitions.ML]",
          "1. Class relation/function term F : Class.Expression; 2. Domain class term A : Class.Expression",
          "No \226\128\148 Defined Binary Prefix Functional Symbol (Domain Restriction Restrict(F, A), Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression)",
-         ["DefDomainRestriction", "DefTransfiniteApproximation", "ThmTransfiniteRecursionEquation"])
+         ["DefDomainRestriction"])
     | "transfinite-approx-pred.html" =>
         ("HP (TpSymbol (\"TransfiniteApprox\", false, [EInject (HLO (VClass G)), EInject (HLO (VClass g))]))  [def_transfinite_approx_cert in universe_definitions.ML]",
          "1. Generator class-function term G : Class.Expression; 2. Set-sized ordinal approximation term g : Class.Expression",
          "No \226\128\148 Defined Binary Prefix Predicate Symbol (Transfinite Recursion Approximation, Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Fm)",
-         ["DefTransfiniteApproximation", "DefTransfiniteRecursionGraph", "ThmTransfiniteApproxCoherence"])
+         ["DefTransfiniteApproximation"])
     | "transfinite-rec-op.html" =>
         ("HC (CpSymbol (\"TransfiniteRec\", false, [EInject (HLO (VClass G))]))  [def_transfinite_rec_graph_cert in universe_definitions.ML]",
          "1. Generator class-function term G : Class.Expression",
          "No \226\128\148 Defined Unary Prefix Functional Symbol (Transfinite Recursion Class-Function Graph, Syntactic Signature: Class.Expression \226\134\146 Class.Expression)",
-         ["DefTransfiniteRecursionGraph", "ThmTransfiniteRecursionEquation", "ThmTransfiniteRecursionUniqueness"])
+         ["DefTransfiniteRecursionGraph"])
     | "von-neumann-step-g-op.html" =>
         ("HC (CpSymbol (\"VonNeumannStepG\", false, [EInject (HLO (VClass f))]))  [def_von_neumann_step_g_cert in universe_definitions.ML]",
          "1. Set-sized ordinal approximation function term f : Class.Expression",
          "No \226\128\148 Defined Unary Prefix Functional Symbol (Von Neumann Hierarchy Step Generator, Syntactic Signature: Class.Expression \226\134\146 Class.Expression)",
-         ["DefVonNeumannStepGenerator", "ThmVonNeumannHierarchyByTransfiniteRecursion"])
+         ["DefVonNeumannStepGenerator"])
     | "subst-var-op.html" =>
         ("HC (CpSymbol (\"SubstVar\", false, [EInject (HLO (VClass t)), EInject (HLO (VClass x)), EInject (HLO (VClass v))]))  [def_reduced_var_subst_cert in universe_definitions.ML]",
          "1. Replacement class term t : Class.Expression; 2. Target variable class x : Class.Expression; 3. Subject variable class v : Class.Expression",
          "No \226\128\148 Defined Ternary Prefix Functional Symbol (Reduced Object-Level Variable Substitution, Syntactic Signature: Class.Expression \195\151 Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression)",
-         ["DefReducedVarSubst", "ThmReducedVarSubstLaws"])
+         ["DefReducedVarSubst"])
     | "quotation.html" =>
         ("EQuote / Explicit Syntax Quotation \226\128\185e\226\128\186  [in datatype EXP, typetheory.ML]",
          "1. Object-level expression e : A (reified to its syntactic AST object \226\128\185e\226\128\186 : A.Expression)",
          "No \226\128\148 Reflection / Quotation Operator (Syntactic Signature: A \226\134\146 A.Expression)",
-         ["DefMetaConecessitation", "ThmLoeb", "ThmSecondIncompleteness"])
+         ["DefMetaConecessitation"])
     | "antiquotation.html" =>
         ("EAntiquote / Syntactic Splice \226\159\168u\226\159\169  [in datatype EXP, typetheory.ML]",
          "1. Metalevel syntactic expression u : A.Expression spliced into a quotation \226\128\185...\226\159\169",
          "No \226\128\148 Reflection / Antiquotation Splicing Operator (Syntactic Signature: A.Expression \226\134\146 A)",
-         ["DefDunaevOrderedPair", "DefMetaInstantiation", "DefMetaGeneralisation"])
+         ["DefMetaInstantiation"])
     | "binder-brackets.html" =>
         ("EEval / Semantic Valuation Brackets \226\159\166u\226\159\167  [in datatype EXP, typetheory.ML:805]",
          "1. Syntactic expression u : A.Expression evaluated into semantic domain A",
          "No \226\128\148 Semantic Valuation / Scope Delimiter (Syntactic Signature: A.Expression \226\134\146 A)",
-         ["RulClassComprehension", "AxmMetaClassComprehension", "AxmSoundnessOfFullTheory"])
+         ["AxmSoundnessOfFullTheory"])
     | "metalevel-brackets.html" =>
         ("LBound_id / Binder-Variable Splice Braces \226\166\131v\226\166\132  [in typetheory.ML]",
          "1. Syntactic variable identifier v : Variable spliced into a binding occurrence",
          "No \226\128\148 Metalevel Binder-Variable Splice Delimiter (Syntactic Signature: Variable \226\134\146 BinderSite)",
-         ["DefClassConditional", "AxmMetaClassComprehension", "DefMetaInstantiation"])
+         ["DefMetaInstantiation"])
     | "dec.html" =>
         ("Dec_A : Class \226\134\146 A.Expression  [Partial Left-Inverse of CpEnc, 130_classes_as_types.tex]",
          "1. Class code c : Class.Expression (valid on c \226\136\136 Code_A \226\138\134 V)",
          "No \226\128\148 Metatheoretic Syntactic Decoding Functional Symbol (Syntactic Signature: Class.Expression \226\134\146 A.Expression)",
-         ["AxmMetaClassComprehension", "DefMetaGeneralisation"])
+         ["DefMetaGeneralisation"])
     | "code.html" =>
         ("HC (CpEnc of (UCol * 'a))  [Postfix Superscript \225\182\156\225\181\146\225\181\136\225\181\137 for Enc, typetheory.ML:574]",
          "1. Formula or statement S : Fm / Stmt",
          "No \226\128\148 Postfix Syntactic Coding Functional Symbol (Syntactic Signature: Fm \226\134\146 Class.Expression)",
-         ["AxmSoundnessOfFullTheory", "AxmBaseSubtheoryOfFull"])
+         ["AxmSoundnessOfFullTheory"])
     | "emb.html" =>
         ("Emb : Class \226\134\146 Class.Expression  [Structure-Preserving Subsort / Deep-to-Shallow Embedding]",
          "1. Semantic parameter or lower-sort term X : Class",
          "No \226\128\148 Metatheoretic Embedding Functional Symbol (Syntactic Signature: Class \226\134\146 Class.Expression)",
-         ["AxmSoundnessOfFullTheory", "DefMetaInstantiation"])
+         ["DefMetaInstantiation"])
     | "mu-interpretation.html" =>
         ("\206\188_A : A.Expression \226\134\146 Class.Expression  [Type-Indexed Expression Translation, 4.02 DefMetaGeneralisation]",
          "1. Sort A : Type; 2. Syntactic expression e : A.Expression",
          "No \226\128\148 Type-Indexed Expression Translation & Semantic Valuation Functional Symbol",
-         ["AxmMetaClassComprehension", "DefMetaGeneralisation"])
+         ["DefMetaGeneralisation"])
     | "eval.html" =>
         ("EEval of (UCol * 'a)  [in datatype EXP, typetheory.ML:805]",
          "1. Target sort A : UCol; 2. Syntactic expression u : A.Expression",
          "No \226\128\148 Primitive Semantic Evaluation Operator (Syntactic Signature: A.Expression \226\134\146 A)",
-         ["AxmSoundnessOfFullTheory", "AxmSemanticCompletenessOfFullTheory", "DefMetaInstantiation"])
+         ["AxmSoundnessOfFullTheory", "AxmSemanticCompletenessOfFullTheory"])
     | "class-type.html" =>
         ("OpConstructor UClass (TClass = hugf UClass)  [in datatype UCol, typetheory.ML]",
          "Default 0-ary object sort / constant-true conglomerate predicate \206\187(C:Class). \226\138\164",
          "No \226\128\148 Primitive Default Object Type / Conglomerate Sort (Class : Type)",
-         ["DefIsSet", "RulClassComprehension", "AxmDiscourseNonEmpty"])
+         ["RulClassComprehension", "DefIsSet"])
     | "typing-colon.html" =>
         ("Typing Judgment (x : A) and Stored-Type AST Annotation [x @ A]  [typetheory.ML]",
          "1. Term or variable x; 2. Conglomerate type or syntactic sort A : Type",
          "No \226\128\148 Primitive Kernel Typing Judgment Separator (never confused with membership \226\136\136)",
-         ["DefIsSet", "AxmDiscourseNonEmpty", "RulForallInstantiation"])
+         ["RulForallInstantiation"])
     | "type-sort.html" =>
         ("OpConstructor UType (TType = hugf UType)  [in datatype UCol, typetheory.ML]",
          "0-ary super-sort of conglomerate types (predicates on Class)",
          "No \226\128\148 Primitive Universe of Conglomerate Types (Type)",
-         ["DefSimpleConditional", "DefDependentConditional", "DefSigmaModel", "DefPiPredicateModel"])
+         ["DefSimpleConditional", "DefDependentConditional"])
     | "prop-bool.html" =>
         ("OpConstructor UTruth (TTruth = Bool) / TProp in MKTD2-system  [typetheory.ML / dependent_syntax.ML]",
          "0-ary two-element semantic truth-value type Bool (and Curry-Howard universe Prop in MKTD2-system)",
          "No \226\128\148 Foundational Truth-Value & Propositions-as-Types Sort",
-         ["DefClassConditional", "DefSimpleConditional", "DefDependentConditional"])
+         ["DefSimpleConditional", "DefDependentConditional"])
     | "bool-sort.html" =>
         ("OpConstructor UTruth (TTruth = Bool)  [in datatype UCol, typetheory.ML]",
          "0-ary two-element semantic truth-value conglomerate Bool = {\226\138\164, \226\138\165}",
          "No \226\128\148 Semantic Truth-Value Type (distinct from syntactic formula sort Fm = Bool.Expression)",
-         ["DefSimpleConditional", "DefDependentConditional", "AxmPropExcludedMiddle"])
+         ["DefSimpleConditional", "DefDependentConditional"])
     | "prop-sort.html" =>
         ("TProp  [in datatype Term, dependent_syntax.ML (MKTD2-system)]",
          "0-ary propositions-as-types universe Prop in MKTD2-system",
@@ -1855,197 +1855,197 @@ fun symbol_page_kernel_metadata slug =
         ("HP TpTop : Bool / true : Bool  [in datatype Truth_p, typetheory.ML:649]",
          "0-ary canonical true value of Bool",
          "No \226\128\148 0-ary Boolean Truth Constant (true : Bool)",
-         ["AxmPropVerum", "DefSimpleConditional", "DefDependentConditional"])
+         ["DefSimpleConditional"])
     | "bool-false.html" =>
         ("HP TpBot : Bool / false : Bool  [in datatype Truth_p, typetheory.ML:648]",
          "0-ary canonical false value of Bool",
          "No \226\128\148 0-ary Boolean Falsity Constant (false : Bool)",
-         ["AxmPropExFalso", "DefSimpleConditional", "DefDependentConditional"])
+         ["DefSimpleConditional"])
     | "fm-sort.html" =>
         ("UExpression TTruth (Fm \226\137\161 Bool.Expression)  [in datatype UCol, typetheory.ML]",
          "0-ary syntactic sort of object-language formula ASTs",
          "No \226\128\148 Syntactic Formula Sort (Fm = Bool.Expression)",
-         ["AxmPropWeakening", "RulClassComprehension", "AxmSoundnessOfFullTheory"])
+         ["AxmPropWeakening", "RulClassComprehension"])
     | "stmt-sort.html" =>
         ("OpConstructor UStmt (TStmt)  [in datatype Stmt_p, typetheory.ML]",
          "Sequent judgment sort pairing context \206\147 : Ctx and formula \240\157\155\151 : Fm",
          "No \226\128\148 Syntactic Sequent Judgment Sort (Stmt)",
-         ["AxmSoundnessOfFullTheory", "AxmBaseSubtheoryOfFull", "DefMetaConecessitation"])
+         ["AxmSoundnessOfFullTheory"])
     | "ctx-sort.html" =>
         ("OpConstructor UCtx (TCtx)  [in datatype Ctx_p, typetheory.ML]",
          "Syntactic sort of finite hypothesis contexts \206\147 : Ctx",
          "No \226\128\148 Syntactic Hypothesis Context Sort (Ctx)",
-         ["AxmSoundnessOfFullTheory", "DefMetaGeneralisation", "DefMetaConecessitation"])
+         ["DefMetaGeneralisation"])
     | "theory-sort.html" =>
         ("OpConstructor UTheory (TTheory)  [in datatype Theory_p, typetheory.ML]",
          "Syntactic sort of formal axiomatic theories (\240\157\146\175, \226\132\177, \226\132\176, \240\157\146\178 : Theory)",
          "No \226\128\148 Syntactic Formal Theory Sort (Theory)",
-         ["AxmSoundnessOfFullTheory", "AxmSemanticCompletenessOfFullTheory", "ThmLoeb", "ThmSecondIncompleteness"])
+         ["AxmSoundnessOfFullTheory", "AxmSemanticCompletenessOfFullTheory"])
     | "prf-sort.html" =>
         ("datatype Prf_p  [Explicit Kernel Derivation Tree Sort, typetheory.ML / 05_rules.ML]",
          "Explicit kernel derivation tree / proof certificate p : Prf",
          "No \226\128\148 Syntactic Proof Certificate Sort (Prf)",
-         ["AxmSoundnessOfFullTheory", "AxmSemanticCompletenessOfFullTheory", "RulModusPonens"])
+         ["RulModusPonens"])
     | "variable-expression.html" =>
         ("OpConstructor UVariable (Variable) & UExpression (A.Expression)  [typetheory.ML]",
          "Syntactic variable identifier sort Variable and parameterized AST expression sort A.Expression",
          "No \226\128\148 Metatheoretic Syntactic Variable & Expression Sorts",
-         ["RulForallInstantiation", "DefMetaInstantiation", "AxmMetaClassComprehension"])
+         ["DefMetaInstantiation"])
     | "variable-sort.html" =>
         ("OpConstructor UVariable (TVariable)  [in datatype UCol, typetheory.ML]",
          "Syntactic sort Variable of variable identifiers (distinct from semantic Class)",
          "No \226\128\148 Syntactic Variable Identifier Sort (Variable)",
-         ["DefClassConditional", "DefMetaInstantiation", "DefMetaGeneralisation"])
+         ["DefMetaInstantiation"])
     | "expression-sort.html" =>
         ("UExpression of UCol (addexpr A = A.Expression)  [in datatype UCol, typetheory.ML]",
          "1. Base sort A : UCol mapped to its syntactic AST sort A.Expression",
          "No \226\128\148 Unary Postfix Sort Constructor (.Expression : Sort \226\134\146 Sort)",
-         ["RulForallInstantiation", "DefMetaInstantiation", "AxmMetaClassComprehension"])
+         ["DefMetaInstantiation"])
     | "name-sort.html" =>
         ("TName / IName_Expre  [Syntactic Variable-Name Sort, typetheory.ML]",
          "Raw variable-name token lifted into Variable",
          "No \226\128\148 Syntactic Variable-Name Sort (Name)",
-         ["RulClassComprehension", "AxmMetaClassComprehension"])
+         ["RulClassComprehension"])
     | "lcewip-sort.html" =>
         ("OpConstructor UTerm (TTerm / Term.Expression)  [in datatype UCol, typetheory.ML]",
          "Polymorphic term sort Term and its syntactic expression sort Term.Expression",
          "No \226\128\148 Polymorphic Metatheoretic Term Sort (Term / Term.Expression)",
-         ["RulForallInstantiation", "RulExistsInstantiation", "DefMetaInstantiation"])
+         ["RulForallInstantiation"])
     | "substitution-let.html" =>
         ("ELet of (UCol * UCol * 'a * 'b LBound_id)  [in datatype EXP, typetheory.ML:804]",
          "1. Bound variable x : Variable; 2. Replacement term t : A.Expression; 3. Body \240\157\155\151 : B.Expression",
          "YES \226\128\148 Explicit Capture-Avoiding Substitution Binder (Syntactic Signature: Variable \195\151 A.Expression \195\151 B.Expression \226\134\146 B.Expression)",
-         ["DefMetaInstantiation", "DefAtMostOneBinder", "DefExistsUniqueBinder", "AxmMetaClassComprehension"])
+         ["DefMetaInstantiation"])
     | "binders.html" =>
         ("LBound_id (LVariable_id v, body)  [Unified Kernel Binder Abstraction Node, typetheory.ML]",
          "1. Bound variable v : Variable (default sort Class); 2. Body expression or formula",
          "YES \226\128\148 Unified Variable-Binding Operator Family (\226\136\128, \226\136\131, \226\136\131!, !, \206\186/{x|\240\157\155\151}, \206\185, \207\132, \206\181, \206\187, \206\160, \206\163, let..in)",
-         ["RulClassComprehension", "RulForallInstantiation", "DefAtMostOneBinder", "DefExistsUniqueBinder", "DefSigmaModel", "DefPiPredicateModel"])
+         ["RulClassComprehension", "RulForallInstantiation", "RulForallAbstraction", "RulExistsInstantiation", "RulExistsAbstraction"])
     | "formula-metavariables.html" =>
         ("TyVariable (name, TTruth_Expression)  [Formula Metavariables \240\157\155\130, \240\157\155\131, \240\157\155\132, \240\157\155\151, \240\157\155\153, \240\157\155\152 : Fm, typetheory.ML]",
          "Schematic formula variable ranging over syntactic sort Fm (= Bool.Expression)",
          "No \226\128\148 Syntactic Formula Metavariable (Sort: Fm)",
-         ["AxmPropWeakening", "AxmPropFrege", "RulForallInstantiation", "DefClassConditional"])
+         ["AxmPropWeakening"])
     | "variables.html" =>
         ("VClass / TyVariable (name, sort)  [Typed Object & Metatheoretic Variables, typetheory.ML]",
          "1. Variable identifier name : string; 2. Declared sort : UCol (default Class)",
          "May occur as Binder (at binding site), Bound (in scope), or Free (unbound); note that a Class itself is never free or bound",
-         ["DefIsSet", "RulClassComprehension", "RulForallInstantiation", "DefSimpleConditional"])
+         ["DefIsSet"])
     | "parentheses.html" =>
         ("Syntactic Grouping, Operator Application f(x), and Dunaev Ordered Pair (A, B) Delimiters",
          "Encloses subformulas, operator argument lists, or ordered pair components (CpOPair)",
          "No \226\128\148 Structural Grouping & Application Delimiter (and Binary Mixfix Pair Token in (A, B))",
-         ["DefDunaevOrderedPair", "DefValueAtArg", "AxmPropWeakening"])
+         ["DefDunaevOrderedPair"])
     | "stored-type-brackets.html" =>
         ("TyVariable (name, sort)  [Scheme of Types Stored-Type Brackets [v @ Type], 03_printers.ML]",
          "1. Variable or subterm v; 2. Stored kernel sort Type",
          "No \226\128\148 Scheme of Types AST Sort-Annotation Delimiter ([v @ Type])",
-         ["AxmPropWeakening", "RulForallInstantiation", "RulClassComprehension"])
+         ["AxmPropWeakening"])
     | "square-brackets.html" =>
         ("XCtx [...] / Substitution [t/x] / Class List [A, B]  [typetheory.ML / 03_printers.ML]",
          "Encloses sequent hypothesis lists, class lists, or schematic substitution [t/x]",
          "No \226\128\148 Structural List, Context & Substitution Delimiter ([ ... ])",
-         ["DefClassLists", "DefAtMostOneBinder", "AxmSoundnessOfFullTheory"])
+         ["DefClassLists"])
     | "delimiters-brackets.html" =>
         ("Disambiguated Kernel Bracket & Punctuation Architecture  [html_common.ML / html_generator.ML]",
          "Contextually disambiguates ( ), [ ], { }, |, \226\128\185 \226\128\186, \226\159\168 \226\159\169, \226\159\166 \226\159\167, \226\166\131 \226\166\132, ',', '.', and '/'",
          "Comprehension braces {x | \240\157\155\151} are part of the \206\186-binder; other delimiters are structural or mixfix tokens",
-         ["RulClassComprehension", "DefSingletonSet", "DefUnorderedPair", "DefDunaevOrderedPair"])
+         ["RulClassComprehension"])
     | "empty-list-const.html" =>
         ("XCtx [] : Ctx  [Empty Sequent Context in Ctx_p, typetheory.ML]",
          "0-ary constant denoting the empty hypothesis context [] : Ctx (or empty class list)",
          "No \226\128\148 0-ary Context / List Constant (Syntactic Signature: Ctx)",
-         ["AxmSoundnessOfFullTheory", "AxmSemanticCompletenessOfFullTheory", "DefClassLists"])
+         ["DefClassLists"])
     | "comma-delim.html" =>
         ("Tuple, Sequent & Multi-Argument Separator Token ','  [03_printers.ML]",
          "Separates arguments in F(x, y), pair components in (A, B), and sequent components in (\240\157\146\178, \206\147 \226\138\162 \240\157\155\151)",
          "No \226\128\148 Structural Separator Token",
-         ["DefDunaevOrderedPair", "AxmSoundnessOfFullTheory", "RulForallInstantiation"])
+         ["DefDunaevOrderedPair"])
     | "dot-delim.html" =>
         ("Binder Matrix Separator '.' and Sort Qualification Dot 'A.Expression'  [03_printers.ML]",
          "Separates bound variable from body in \206\187x. t / \206\185x. \240\157\155\151 and qualifies syntactic sorts A.Expression",
          "Part of Binder / Sort Qualification Syntax",
-         ["ThmFamilyEvaluation", "RulForallInstantiation", "DefMetaInstantiation"])
+         ["DefMetaInstantiation"])
     | "subst-slash.html" =>
         ("Schematic Substitution Separator '/' in \240\157\155\151[t/x]  [03_printers.ML]",
          "Separates replacement term t from target variable x in substitution notation [t/x]",
          "No \226\128\148 Substitution Notation Separator",
-         ["DefAtMostOneBinder", "RulForallInstantiation", "DefMetaInstantiation"])
+         ["DefMetaInstantiation"])
     | "func-arrow.html" =>
         ("TArrow (A, B) / Pi (\"_\", A, B)  [in dependent_syntax.ML (MKTD2-system)]",
          "1. Domain type A : Type; 2. Codomain type B : Type",
          "No \226\128\148 Binary Function-Space Type Constructor in MKTD2-system (Syntactic Signature: Type \195\151 Type \226\134\146 Type)",
-         ["DefPiPredicateModel", "DefDependentConditional", "AxmPropWeakening"])
+         ["DefPiPredicateModel"])
     | "type-iff.html" =>
         ("TIff (A, B) \226\137\161 TProd (TArrow (A, B), TArrow (B, A))  [in dependent_syntax.ML (MKTD2-system)]",
          "1. Left type A : Type; 2. Right type B : Type",
          "No \226\128\148 Binary Type-Equivalence Constructor in MKTD2-system (Syntactic Signature: Type \195\151 Type \226\134\146 Type)",
-         ["AxmExtensionality", "AxmPropConjIntro"])
+         ["DefIff"])
     | "prod-type.html" =>
         ("UBinaryProduct (A, B) / TProd (A, B)  [in typetheory.ML / dependent_syntax.ML (MKTD2-system)]",
          "1. Left factor type A : Type; 2. Right factor type B : Type",
          "No \226\128\148 Binary Cartesian Product Type Constructor in MKTD2-system (Syntactic Signature: Type \195\151 Type \226\134\146 Type)",
-         ["DefSigmaModel", "AxmPropConjLeft", "AxmPropConjRight", "AxmPropConjIntro"])
+         ["DefSigmaModel"])
     | "unit-type.html" =>
         ("UUnit / Const \"True\"  [in typetheory.ML / dependent_syntax.ML (MKTD2-system)]",
          "0-ary canonical singleton/top type \240\157\159\153 in MKTD2-system",
          "No \226\128\148 0-ary Constructive Unit Type Constant (\240\157\159\153 : Type)",
-         ["AxmPropVerum", "AxmDiscourseNonEmpty"])
+         ["AxmPropVerum"])
     | "void-type.html" =>
         ("UVoid / Const \"False\"  [in typetheory.ML / dependent_syntax.ML (MKTD2-system)]",
          "0-ary uninhabited empty/bottom type \240\157\159\152 in MKTD2-system",
          "No \226\128\148 0-ary Constructive Void Type Constant (\240\157\159\152 : Type)",
-         ["AxmPropExFalso", "DefEmptySet"])
+         ["AxmPropExFalso"])
     | "fst-op.html" =>
         ("Fst of Term  [in datatype Term, dependent_syntax.ML (MKTD2-system)]",
          "1. Dependent pair p : \206\163(x:A), B(x)",
          "No \226\128\148 Unary First-Projection Functional Symbol (Syntactic Signature: (\206\163(x:A),B(x)).Expression \226\134\146 A.Expression)",
-         ["DefSigmaModel", "ThmDunaevFirstProjection", "AxmPropConjLeft"])
+         ["DefSigmaModel"])
     | "snd-op.html" =>
         ("Snd of Term  [in datatype Term, dependent_syntax.ML (MKTD2-system)]",
          "1. Dependent pair p : \206\163(x:A), B(x)",
          "No \226\128\148 Unary Second-Projection Functional Symbol (Syntactic Signature: p : (\206\163(x:A),B(x)).Expression \226\134\146 B(fst(p)).Expression)",
-         ["DefSigmaModel", "ThmDunaevSecondProjection", "AxmPropConjRight"])
+         ["DefSigmaModel"])
     | "fresh-pred.html" =>
         ("HP (TpIFV / TpCtxIFV Negated Freshness Guard)  [in datatype Truth_p, typetheory.ML:767-772]",
          "1. Variable v : Variable; 2. Syntactic expression or context e : A.Expression",
          "No \226\128\148 Binary Metatheoretic Freshness Predicate Symbol (Syntactic Signature: Variable \195\151 A.Expression \226\134\146 Fm)",
-         ["RulForallAbstraction", "RulExistsAbstraction", "DefClassConditional", "DefMetaGeneralisation"])
+         ["RulForallAbstraction", "RulExistsAbstraction"])
     | "model-const.html" =>
         ("Fixed Background Interpretation Model Constant  [Metatheoretic Reflection Layer]",
          "0-ary metatheoretic model constant",
          "No \226\128\148 0-ary Metatheoretic Constant",
-         ["AxmSoundnessOfFullTheory", "AxmSemanticCompletenessOfFullTheory"])
+         ["AxmSoundnessOfFullTheory"])
     | "numeral-0.html" =>
         ("HC CpEmptySet (0 \226\137\161 \226\136\133)  [in datatype Class_p, typetheory.ML:555]",
          "0-ary von Neumann ordinal numeral zero (0 = \226\136\133)",
          "No \226\128\148 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)",
-         ["DefEmptySet", "DefNaturalNumberModels", "DefDunaevOrderedPair"])
+         ["DefEmptySet"])
     | "numeral-1.html" =>
         ("HC (CpSingleton (HC CpEmptySet)) (1 \226\137\161 {0} = {\226\136\133})  [typetheory.ML:561]",
          "0-ary von Neumann ordinal numeral one (1 = 0 \226\136\170 {0} = {\226\136\133})",
          "No \226\128\148 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)",
-         ["DefNaturalNumberModels", "DefDunaevOrderedPair", "ThmDunaevFirstProjection"])
+         ["DefSingletonSet"])
     | "numeral-2.html" =>
         ("HC (CpUPair (0, 1)) (2 \226\137\161 1 \226\136\170 {1} = {0, 1})  [typetheory.ML:564]",
          "0-ary von Neumann ordinal numeral two (2 = 1 \226\136\170 {1} = {\226\136\133, {\226\136\133}})",
          "No \226\128\148 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)",
-         ["DefNaturalNumberModels", "DefDunaevOrderedPair", "ThmDunaevSecondProjection"])
+         ["DefUnorderedPair"])
     | "numeral-3.html" =>
         ("3 \226\137\161 2 \226\136\170 {2} = {0, 1, 2}  [Von Neumann Ordinal Numeral Three]",
          "0-ary von Neumann ordinal numeral three (3 = 2 \226\136\170 {2})",
          "No \226\128\148 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)",
-         ["DefNaturalNumberModels", "DefDunaevOrderedPair"])
+         ["DefBinaryUnion"])
     | "theory-tau.html" =>
         ("IpTau (\240\157\146\175 : Theory)  [in datatype Theory_p, typetheory.ML]",
          "0-ary constant denoting the recursively enumerable (r.e.) base object theory \240\157\146\175",
          "No \226\128\148 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)",
-         ["AxmSoundnessOfBaseTheory", "AxmBaseSubtheoryOfFull", "ThmLoeb", "ThmSecondIncompleteness"])
+         ["AxmBaseSubtheoryOfFull"])
     | "theory-fau.html" =>
         ("IpFau (\226\132\177 : Theory)  [in datatype Theory_p, typetheory.ML]",
          "0-ary constant denoting the non-r.e. sound Henkin completion \226\132\177",
          "No \226\128\148 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)",
-         ["AxmSoundnessOfFullTheory", "AxmSemanticCompletenessOfFullTheory", "AxmNegationCompletenessOfFullTheory", "DefMetaConecessitation"])
+         ["AxmSoundnessOfFullTheory", "AxmSemanticCompletenessOfFullTheory", "AxmNegationCompletenessOfFullTheory"])
     | "theory-eau.html" =>
         ("IpEau (\226\132\176 : Theory)  [in datatype Theory_p, typetheory.ML]",
          "0-ary constant denoting the unspecified elementary metatheory \226\132\176 \226\136\136 {I\206\163\226\130\129, PA, \240\157\146\175, NBG, MK}",
@@ -2055,7 +2055,7 @@ fun symbol_page_kernel_metadata slug =
         ("IpQau (\240\157\146\172 : Theory)  [in datatype Theory_p, typetheory.ML]",
          "0-ary constant denoting an auxiliary formal theory \240\157\146\172",
          "No \226\128\148 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)",
-         ["AxmBaseSubtheoryOfFull", "ThmLoeb"])
+         ["AxmBaseSubtheoryOfFull"])
     | "theory-wau.html" =>
         ("VTheory (\240\157\146\178 : Theory)  [Schematic Formal Theory Variable, typetheory.ML]",
          "Schematic variable \240\157\146\178 : Theory ranging over formal theories in metatheoretic rules",
@@ -2065,12 +2065,12 @@ fun symbol_page_kernel_metadata slug =
         ("HC (CpEps of 'Class_Truth_FUNEX)  [Bourbaki Choice Descriptor \207\132x. \240\157\155\151(x), typetheory.ML:572]",
          "1. Bound variable x : Variable (type Class); 2. Formula matrix \240\157\155\151 : Fm",
          "YES \226\128\148 Variable-Binding Choice Descriptor (Binder, Syntactic Signature: (Variable : Class) \195\151 Fm \226\134\146 Class.Expression)",
-         ["AxmSizeLimitation", "DefExistsUniqueBinder"])
+         ["AxmSizeLimitation"])
     | "definitional-eq.html" =>
         ("Metatheoretic Definitional / Syntactic Identity Symbol (M \226\137\161 N)",
          "1. Left expression or sort M; 2. Right expression or sort N",
          "No \226\128\148 Binary Metatheoretic Definitional Identity Relation",
-         ["AxmExtensionality", "AxmIntensionality", "AxmPropConjIntro"])
+         ["DefIff"])
     | _ =>
         ("Kernel AST Symbol / Sort Constructor in typetheory.ML (Class_p / Truth_p / EXP / UCol)",
          "Typed arguments as specified by the Syntactic & Semantic Signature field above",
@@ -2147,13 +2147,412 @@ fun clean_symbol_page_title (t: string) : string =
       | NONE => t
   end;
 
+val formation_rule_catalog : (string * string * string * string * string) list = [
+  ("FormQuantifier", "F.01", "Quantifier Formula Formation Rule",
+   "((x : Variable), (A : Type), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\226\136\128(x : A)\240\157\155\151) : Fm))",
+   "From a variable identifier x : Variable, a domain conglomerate type A : Type (default Class), and a formula body \240\157\155\151 : Fm, construct a quantified formula (\226\136\128(x : A)\240\157\155\151), (\226\136\131(x : A)\240\157\155\151), (!(x : A)\240\157\155\151), or (\226\136\131!(x : A)\240\157\155\151) of sort Fm (= Bool.Expression)."),
+  ("FormClassComprehension", "F.02", "Class Comprehension Term Formation Rule",
+   "((x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ({x : Class | \240\157\155\151} : Class.Expression))",
+   "From a bound variable identifier x : Variable (ranging over the default type Class, never Set) and a formula \240\157\155\151 : Fm, construct the class comprehension term {x : Class | \240\157\155\151} : Class.Expression (constructor HC (CpKappa ...))."),
+  ("FormDescriptionBinder", "F.03", "Description & Choice Term-Binder Formation Rule",
+   "((x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\206\185(x : Class)\240\157\155\151) : Class.Expression))",
+   "From a bound variable identifier x : Variable (default type Class) and a formula \240\157\155\151 : Fm, construct the definite description term (\206\185(x : Class)\240\157\155\151) or indefinite choice descriptor term (\207\132(x : Class)\240\157\155\151) / (\206\181(x : Class)\240\157\155\151) of sort Class.Expression."),
+  ("FormDependentBinder", "F.04", "Lambda, Dependent Sum & Dependent Product Formation Rule",
+   "((x : Variable), (A : Type), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 (\206\160(B) : Class.Expression))",
+   "From a family or variable-indexed class expression B, construct the dependent sum class \206\163(B), dependent product class \206\160(B), or lambda family abstraction (\206\187(x : A). t) of sort Class.Expression (or Type in MKTD2-system)."),
+  ("FormLetSubstitution", "F.05", "Explicit Local Substitution (let-in) Formation Rule",
+   "((v : Variable), (t : A.Expression), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((let v = t in \240\157\155\151) : Fm))",
+   "From a target variable v : Variable, a replacement expression t : A.Expression, and a body expression \240\157\155\151 : B.Expression, construct the explicit capture-avoiding substitution expression (let v = t in \240\157\155\151) : B.Expression (constructor ELet / ESubst)."),
+  ("FormNullaryFormulaConst", "F.06", "0-ary Propositional Formula Constant Formation Rule",
+   "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\226\138\164 : Fm))",
+   "0-ary formula formation rule: Verum (\226\138\164) and Falsum (\226\138\165) are atomic well-formed formulas of sort Fm (= Bool.Expression) requiring zero sub-expression premises."),
+  ("FormUnaryConnective", "F.07", "Unary Logical Connective Formation Rule",
+   "((\240\157\155\130 : Fm) \226\148\128\226\148\128\226\148\128 ((\194\172\240\157\155\130) : Fm))",
+   "From a well-formed formula \240\157\155\130 : Fm, construct the negated formula (\194\172\240\157\155\130) : Fm (constructor HP (TpNeg ...))."),
+  ("FormBinaryConnective", "F.08", "Binary Logical Connective Formation Rule",
+   "((\240\157\155\130 : Fm), (\240\157\155\131 : Fm) \226\148\128\226\148\128\226\148\128 ((\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131) : Fm))",
+   "From two well-formed formulas \240\157\155\130 : Fm and \240\157\155\131 : Fm, construct the compound formula (\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131), (\240\157\155\130 \226\159\183 \240\157\155\131), (\240\157\155\130 \226\136\167 \240\157\155\131), or (\240\157\155\130 \226\136\168 \240\157\155\131) of sort Fm."),
+  ("FormNullaryClassConst", "F.09", "0-ary Class Constant Formation Rule",
+   "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\226\136\133 : Class.Expression))",
+   "0-ary class-term formation rule: constants \226\136\133, V, On, \207\137, VStageGraph, SetRankGraph, and von Neumann numerals 0, 1, 2, 3 are atomic well-formed class terms of sort Class.Expression."),
+  ("FormUnaryClassOp", "F.10", "Unary Class Functional Symbol Formation Rule",
+   "((K : Class.Expression) \226\148\128\226\148\128\226\148\128 (\240\157\146\171(K) : Class.Expression))",
+   "From one class term K : Class.Expression, construct the unary functional application \240\157\146\171(K), \226\139\131K, \226\139\130K, Dom(K), {K}, |K|, pr1(K), pr2(K), TransfiniteRec(K), or VonNeumannStepG(K) of sort Class.Expression."),
+  ("FormBinaryClassOp", "F.11", "Binary Class Functional Symbol Formation Rule",
+   "((A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((A \226\136\170 B) : Class.Expression))",
+   "From two class terms A : Class.Expression and B : Class.Expression, construct the binary functional term (A \226\136\170 B), (A \226\136\169 B), {A, B}, (A, B), opairK(A, B), mark(A, B), valOf(A, B), A[B], or Restrict(A, B) of sort Class.Expression."),
+  ("FormTernaryClassOp", "F.12", "Ternary & Conditional Functional Symbol Formation Rule",
+   "((\240\157\155\153 : Fm), (A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((IF \240\157\155\153 THEN A ELSE B FI) : Class.Expression))",
+   "From three (or four) sub-expressions, construct the conditional or substitution functional term (IF \240\157\155\153 THEN A ELSE B FI), SubstVar(t, x, v), simple_if(T_e, b, t_1, t_2), or if_dep(b, t_1, t_2)."),
+  ("FormUnaryClassPred", "F.13", "Unary Class Predicate Symbol Formation Rule",
+   "((X : Class.Expression) \226\148\128\226\148\128\226\148\128 ((X set) : Fm))",
+   "From one class term X : Class.Expression, construct the unary predicate formula (X set), (X proper), Tr(X), Ord(X), Ind(X), Card(X), Hereditary(X), Powerful(X), Pairful(X), Tight(X), (X universe), (X singleton), (X set-valued), (X concentrated set values), (X flat proper values), (X family), (X class-function), (X injective), (X function), (X semi-singleton), NatModel(X), LimitOrd(X), IndexedUnionClosed(X), or VStageLaws(X) of sort Fm."),
+  ("FormBinaryClassPred", "F.14", "Binary Class Predicate Symbol Formation Rule",
+   "((X : Class.Expression), (Y : Class.Expression) \226\148\128\226\148\128\226\148\128 ((X \226\136\136 Y) : Fm))",
+   "From two class terms X : Class.Expression and Y : Class.Expression, construct the binary relation formula (X \226\136\136 Y), (X \226\136\137 Y), (X = Y), (X \226\137\160 Y), (X \226\138\134 Y), (X sss Y), (X \226\170\175 Y), (X \226\137\186 Y), SetRankLaws(X, Y), or TransfiniteApprox(X, Y) of sort Fm."),
+  ("FormTypeConstructor", "F.15", "Conglomerate Type, Variable & Sort Formation Rule",
+   "((A : Type), (B : Type) \226\148\128\226\148\128\226\148\128 ((A \226\134\146 B) : Type))",
+   "Syntactic formation rule for foundational conglomerate types (Class, Bool, Prop, Unit, Void, Type), syntactic AST sorts (Fm, Stmt, Ctx, Theory, Prf, Variable, Name, A.Expression), typed variables, and binary type constructors (A \226\134\146 B, A \226\134\148 B, A \195\151 B)."),
+  ("FormMetaHygiene", "F.16", "Metatheoretic Reflection, Derivability & Hygiene Formation Rule",
+   "((t : X.Expression), (x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (Fm.FFI(t, x, \240\157\155\151) : Fm))",
+   "Syntactic formation rule for metatheoretic quotation (\226\128\185e\226\128\186), antiquotation (\226\159\168u\226\159\169), valuation (\226\159\166e\226\159\167, eval, \206\188_A), coding (Enc, Dec, Emb), formal derivability (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151), and syntactic hygiene operators (FV, IFV, FFI, NFV, Fresh).")
+];
+
+fun lookup_formation_catalog form_id =
+  case List.find (fn (id, _, _, _, _) => id = form_id) formation_rule_catalog of
+      SOME r => r
+    | NONE => ("FormTypeConstructor", "F.15", "Conglomerate Type, Variable & Sort Formation Rule", "((A : Type), (B : Type) \226\148\128\226\148\128\226\148\128 ((A \226\134\146 B) : Type))", "");
+
+fun symbol_formation_rule_info slug =
+  let
+    val (form_id, custom_rule) =
+      case slug of
+          "forall-binder.html" =>
+            ("FormQuantifier", "((x : Variable), (A : Type), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\226\136\128(x : A)\240\157\155\151) : Fm))")
+        | "exists-binder.html" =>
+            ("FormQuantifier", "((x : Variable), (A : Type), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\226\136\131(x : A)\240\157\155\151) : Fm))")
+        | "uniq-binder.html" =>
+            ("FormQuantifier", "((v : Variable), (A : Type), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((!(v : A)\240\157\155\151) : Fm))")
+        | "exists-uniq-binder.html" =>
+            ("FormQuantifier", "((v : Variable), (A : Type), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\226\136\131!(v : A)\240\157\155\151) : Fm))")
+        | "binders.html" =>
+            ("FormQuantifier", "((x : Variable), (A : Type), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\226\136\128(x : A)\240\157\155\151) : Fm))")
+        | "class-comprehension.html" =>
+            ("FormClassComprehension", "((x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ({x : Class | \240\157\155\151} : Class.Expression))")
+        | "iota-binder.html" =>
+            ("FormDescriptionBinder", "((x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\206\185(x : Class)\240\157\155\151) : Class.Expression))")
+        | "eps-binder.html" =>
+            ("FormDescriptionBinder", "((x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\206\181(x : Class)\240\157\155\151) : Class.Expression))")
+        | "tau-binder.html" =>
+            ("FormDescriptionBinder", "((x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\207\132(x : Class)\240\157\155\151) : Class.Expression))")
+        | "lambda-binder.html" =>
+            ("FormDependentBinder", "((x : Variable), (A : Type), (t : Class.Expression) \226\148\128\226\148\128\226\148\128 ((\206\187(x : A). t) : Class.Expression))")
+        | "sigma-binder.html" =>
+            ("FormDependentBinder", "((B : Class.Expression) \226\148\128\226\148\128\226\148\128 (\206\163(B) : Class.Expression))")
+        | "pi-binder.html" =>
+            ("FormDependentBinder", "((B : Class.Expression) \226\148\128\226\148\128\226\148\128 (\206\160(B) : Class.Expression))")
+        | "let-binder.html" =>
+            ("FormLetSubstitution", "((v : Variable), (t : A.Expression), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((let v = t in \240\157\155\151) : Fm))")
+        | "in-let-kw.html" =>
+            ("FormLetSubstitution", "((v : Variable), (t : A.Expression), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((let v = t in \240\157\155\151) : Fm))")
+        | "substitution-let.html" =>
+            ("FormLetSubstitution", "((v : Variable), (t : A.Expression), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((let v = t in \240\157\155\151) : Fm))")
+        | "top-const.html" =>
+            ("FormNullaryFormulaConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\226\138\164 : Fm))")
+        | "bot-const.html" =>
+            ("FormNullaryFormulaConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\226\138\165 : Fm))")
+        | "neg-conn.html" =>
+            ("FormUnaryConnective", "((\240\157\155\130 : Fm) \226\148\128\226\148\128\226\148\128 ((\194\172\240\157\155\130) : Fm))")
+        | "impl-conn.html" =>
+            ("FormBinaryConnective", "((\240\157\155\130 : Fm), (\240\157\155\131 : Fm) \226\148\128\226\148\128\226\148\128 ((\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131) : Fm))")
+        | "iff-conn.html" =>
+            ("FormBinaryConnective", "((\240\157\155\130 : Fm), (\240\157\155\131 : Fm) \226\148\128\226\148\128\226\148\128 ((\240\157\155\130 \226\159\183 \240\157\155\131) : Fm))")
+        | "and-conn.html" =>
+            ("FormBinaryConnective", "((\240\157\155\130 : Fm), (\240\157\155\131 : Fm) \226\148\128\226\148\128\226\148\128 ((\240\157\155\130 \226\136\167 \240\157\155\131) : Fm))")
+        | "or-conn.html" =>
+            ("FormBinaryConnective", "((\240\157\155\130 : Fm), (\240\157\155\131 : Fm) \226\148\128\226\148\128\226\148\128 ((\240\157\155\130 \226\136\168 \240\157\155\131) : Fm))")
+        | "emptyset-const.html" =>
+            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\226\136\133 : Class.Expression))")
+        | "universal-class-const.html" =>
+            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\240\157\146\177 : Class.Expression))")
+        | "on-const.html" =>
+            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (On : Class.Expression))")
+        | "omega-const.html" =>
+            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\207\137 : Class.Expression))")
+        | "v-stage-graph-const.html" =>
+            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (VStageGraph : Class.Expression))")
+        | "set-rank-graph-const.html" =>
+            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (SetRankGraph : Class.Expression))")
+        | "numeral-0.html" =>
+            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (0 : Class.Expression))")
+        | "numeral-1.html" =>
+            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (1 : Class.Expression))")
+        | "numeral-2.html" =>
+            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (2 : Class.Expression))")
+        | "numeral-3.html" =>
+            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (3 : Class.Expression))")
+        | "empty-list-const.html" =>
+            ("FormNullaryClassConst", "(\226\138\164 \226\148\128\226\148\128\226\148\128 ([] : Ctx))")
+        | "power-op.html" =>
+            ("FormUnaryClassOp", "((K : Class.Expression) \226\148\128\226\148\128\226\148\128 (\240\157\146\171(K) : Class.Expression))")
+        | "bigunion-op.html" =>
+            ("FormUnaryClassOp", "((X : Class.Expression) \226\148\128\226\148\128\226\148\128 ((\226\139\131X) : Class.Expression))")
+        | "biginter-op.html" =>
+            ("FormUnaryClassOp", "((X : Class.Expression) \226\148\128\226\148\128\226\148\128 ((\226\139\130X) : Class.Expression))")
+        | "dom-op.html" =>
+            ("FormUnaryClassOp", "((F : Class.Expression) \226\148\128\226\148\128\226\148\128 (Dom(F) : Class.Expression))")
+        | "singleton-op.html" =>
+            ("FormUnaryClassOp", "((a : Class.Expression) \226\148\128\226\148\128\226\148\128 ({a} : Class.Expression))")
+        | "card-op.html" =>
+            ("FormUnaryClassOp", "((K : Class.Expression) \226\148\128\226\148\128\226\148\128 (|K| : Class.Expression))")
+        | "pr1-op.html" =>
+            ("FormUnaryClassOp", "((L : Class.Expression) \226\148\128\226\148\128\226\148\128 (pr1(L) : Class.Expression))")
+        | "pr2-op.html" =>
+            ("FormUnaryClassOp", "((L : Class.Expression) \226\148\128\226\148\128\226\148\128 (pr2(L) : Class.Expression))")
+        | "fst-op.html" =>
+            ("FormUnaryClassOp", "((p : \206\163(B)) \226\148\128\226\148\128\226\148\128 (fst(p) : Dom(B)))")
+        | "snd-op.html" =>
+            ("FormUnaryClassOp", "((p : \206\163(B)) \226\148\128\226\148\128\226\148\128 (snd(p) : B(fst(p))))")
+        | "transfinite-rec-op.html" =>
+            ("FormUnaryClassOp", "((G : Class.Expression) \226\148\128\226\148\128\226\148\128 (TransfiniteRec(G) : Class.Expression))")
+        | "von-neumann-step-g-op.html" =>
+            ("FormUnaryClassOp", "((f : Class.Expression) \226\148\128\226\148\128\226\148\128 (VonNeumannStepG(f) : Class.Expression))")
+        | "binunion-op.html" =>
+            ("FormBinaryClassOp", "((A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((A \226\136\170 B) : Class.Expression))")
+        | "bininter-op.html" =>
+            ("FormBinaryClassOp", "((A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((A \226\136\169 B) : Class.Expression))")
+        | "valof-op.html" =>
+            ("FormBinaryClassOp", "((F : Class.Expression), (x : Class.Expression) \226\148\128\226\148\128\226\148\128 (F(x) : Class.Expression))")
+        | "image-op.html" =>
+            ("FormBinaryClassOp", "((f : Class.Expression), (A : Class.Expression) \226\148\128\226\148\128\226\148\128 (f[A] : Class.Expression))")
+        | "upair-op.html" =>
+            ("FormBinaryClassOp", "((a : Class.Expression), (b : Class.Expression) \226\148\128\226\148\128\226\148\128 ({a, b} : Class.Expression))")
+        | "opair-op.html" =>
+            ("FormBinaryClassOp", "((A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((A, B) : Class.Expression))")
+        | "ordered-pair.html" =>
+            ("FormBinaryClassOp", "((a : Class.Expression), (b : Class.Expression) \226\148\128\226\148\128\226\148\128 (opairK(a, b) : Class.Expression))")
+        | "mark-op.html" =>
+            ("FormBinaryClassOp", "((A : Class.Expression), (n : Class.Expression) \226\148\128\226\148\128\226\148\128 (mark(A, n) : Class.Expression))")
+        | "restrict-op.html" =>
+            ("FormBinaryClassOp", "((F : Class.Expression), (A : Class.Expression) \226\148\128\226\148\128\226\148\128 (Restrict(F, A) : Class.Expression))")
+        | "class-if-then-else.html" =>
+            ("FormTernaryClassOp", "((\240\157\155\153 : Fm), (A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((IF \240\157\155\153 THEN A ELSE B FI) : Class.Expression))")
+        | "simple-if.html" =>
+            ("FormTernaryClassOp", "((" ^ sTe ^ " : Type), (b : Bool), (" ^ st1 ^ " : " ^ sTe ^ "), (" ^ st2 ^ " : " ^ sTe ^ ") \226\148\128\226\148\128\226\148\128 (simple_if(" ^ sTe ^ ", b, " ^ st1 ^ ", " ^ st2 ^ ") : " ^ sTe ^ "))")
+        | "conditionals-if-dep.html" =>
+            ("FormTernaryClassOp", "((" ^ sTe ^ " : Bool \226\134\146 Type), (b : Bool), (" ^ st1 ^ " : " ^ sTe ^ "(true)), (" ^ st2 ^ " : " ^ sTe ^ "(false)) \226\148\128\226\148\128\226\148\128 (" ^ sIfDep ^ "(b, " ^ st1 ^ ", " ^ st2 ^ ") : " ^ sTe ^ "(b)))")
+        | "subst-var-op.html" =>
+            ("FormTernaryClassOp", "((t : Class.Expression), (x : Class.Expression), (v : Class.Expression) \226\148\128\226\148\128\226\148\128 (SubstVar(t, x, v) : Class.Expression))")
+        | "set-pred.html" =>
+            ("FormUnaryClassPred", "((X : Class.Expression) \226\148\128\226\148\128\226\148\128 ((X set) : Fm))")
+        | "proper-pred.html" =>
+            ("FormUnaryClassPred", "((K : Class.Expression) \226\148\128\226\148\128\226\148\128 ((K proper) : Fm))")
+        | "trans-pred.html" =>
+            ("FormUnaryClassPred", "((X : Class.Expression) \226\148\128\226\148\128\226\148\128 (Tr(X) : Fm))")
+        | "ord-pred.html" =>
+            ("FormUnaryClassPred", "((X : Class.Expression) \226\148\128\226\148\128\226\148\128 (Ord(X) : Fm))")
+        | "singleton-pred.html" =>
+            ("FormUnaryClassPred", "((s : Class.Expression) \226\148\128\226\148\128\226\148\128 ((s singleton) : Fm))")
+        | "set-valued-pred.html" =>
+            ("FormUnaryClassPred", "((F : Class.Expression) \226\148\128\226\148\128\226\148\128 ((F set-valued) : Fm))")
+        | "concentrated-pred.html" =>
+            ("FormUnaryClassPred", "((F : Class.Expression) \226\148\128\226\148\128\226\148\128 ((F concentrated set values) : Fm))")
+        | "flat-pred.html" =>
+            ("FormUnaryClassPred", "((F : Class.Expression) \226\148\128\226\148\128\226\148\128 ((F flat proper values) : Fm))")
+        | "family-pred.html" =>
+            ("FormUnaryClassPred", "((F : Class.Expression) \226\148\128\226\148\128\226\148\128 ((F family) : Fm))")
+        | "class-func-pred.html" =>
+            ("FormUnaryClassPred", "((F : Class.Expression) \226\148\128\226\148\128\226\148\128 ((F class-function) : Fm))")
+        | "injective-pred.html" =>
+            ("FormUnaryClassPred", "((F : Class.Expression) \226\148\128\226\148\128\226\148\128 ((F injective) : Fm))")
+        | "func-pred.html" =>
+            ("FormUnaryClassPred", "((f : Class.Expression) \226\148\128\226\148\128\226\148\128 ((f function) : Fm))")
+        | "semi-singleton-pred.html" =>
+            ("FormUnaryClassPred", "((s : Class.Expression) \226\148\128\226\148\128\226\148\128 ((s semi-singleton) : Fm))")
+        | "card-pred.html" =>
+            ("FormUnaryClassPred", "((C : Class.Expression) \226\148\128\226\148\128\226\148\128 (Card(C) : Fm))")
+        | "hereditary-pred.html" =>
+            ("FormUnaryClassPred", "((U : Class.Expression) \226\148\128\226\148\128\226\148\128 (Hereditary(U) : Fm))")
+        | "powerful-pred.html" =>
+            ("FormUnaryClassPred", "((U : Class.Expression) \226\148\128\226\148\128\226\148\128 (Powerful(U) : Fm))")
+        | "pairful-pred.html" =>
+            ("FormUnaryClassPred", "((U : Class.Expression) \226\148\128\226\148\128\226\148\128 (Pairful(U) : Fm))")
+        | "tight-pred.html" =>
+            ("FormUnaryClassPred", "((U : Class.Expression) \226\148\128\226\148\128\226\148\128 (Tight(U) : Fm))")
+        | "universe-pred.html" =>
+            ("FormUnaryClassPred", "((U : Class.Expression) \226\148\128\226\148\128\226\148\128 ((U universe) : Fm))")
+        | "nat-model-pred.html" =>
+            ("FormUnaryClassPred", "((M : Class.Expression) \226\148\128\226\148\128\226\148\128 (NatModel(M) : Fm))")
+        | "ind-pred.html" =>
+            ("FormUnaryClassPred", "((X : Class.Expression) \226\148\128\226\148\128\226\148\128 (Ind(X) : Fm))")
+        | "limit-ord-pred.html" =>
+            ("FormUnaryClassPred", "((A : Class.Expression) \226\148\128\226\148\128\226\148\128 (LimitOrd(A) : Fm))")
+        | "indexed-union-closed-pred.html" =>
+            ("FormUnaryClassPred", "((U : Class.Expression) \226\148\128\226\148\128\226\148\128 (IndexedUnionClosed(U) : Fm))")
+        | "v-stage-laws-pred.html" =>
+            ("FormUnaryClassPred", "((V : Class.Expression) \226\148\128\226\148\128\226\148\128 (VStageLaws(V) : Fm))")
+        | "in-pred.html" =>
+            ("FormBinaryClassPred", "((x : Class.Expression), (Y : Class.Expression) \226\148\128\226\148\128\226\148\128 ((x \226\136\136 Y) : Fm))")
+        | "notin-pred.html" =>
+            ("FormBinaryClassPred", "((x : Class.Expression), (Y : Class.Expression) \226\148\128\226\148\128\226\148\128 ((x \226\136\137 Y) : Fm))")
+        | "eq-pred.html" =>
+            ("FormBinaryClassPred", "((X : Class.Expression), (Y : Class.Expression) \226\148\128\226\148\128\226\148\128 ((X = Y) : Fm))")
+        | "neq-pred.html" =>
+            ("FormBinaryClassPred", "((X : Class.Expression), (Y : Class.Expression) \226\148\128\226\148\128\226\148\128 ((X \226\137\160 Y) : Fm))")
+        | "sub-pred.html" =>
+            ("FormBinaryClassPred", "((X : Class.Expression), (Y : Class.Expression) \226\148\128\226\148\128\226\148\128 ((X \226\138\134 Y) : Fm))")
+        | "sss-pred.html" =>
+            ("FormBinaryClassPred", "((s : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((s sss B) : Fm))")
+        | "card-leq-pred.html" =>
+            ("FormBinaryClassPred", "((A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((A \226\170\175 B) : Fm))")
+        | "card-lt-pred.html" =>
+            ("FormBinaryClassPred", "((A : Class.Expression), (B : Class.Expression) \226\148\128\226\148\128\226\148\128 ((A \226\137\186 B) : Fm))")
+        | "set-rank-laws-pred.html" =>
+            ("FormBinaryClassPred", "((R : Class.Expression), (V : Class.Expression) \226\148\128\226\148\128\226\148\128 (SetRankLaws(R, V) : Fm))")
+        | "transfinite-approx-pred.html" =>
+            ("FormBinaryClassPred", "((G : Class.Expression), (g : Class.Expression) \226\148\128\226\148\128\226\148\128 (TransfiniteApprox(G, g) : Fm))")
+        | "ffi-pred.html" =>
+            ("FormMetaHygiene", "((t : X.Expression), (x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (Fm.FFI(t, x, \240\157\155\151) : Fm))")
+        | "ifv-pred.html" =>
+            ("FormMetaHygiene", "((v : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (Fm.IFV(v, \240\157\155\151) : Fm))")
+        | "fv-op.html" =>
+            ("FormMetaHygiene", "((\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (Fm.FV(\240\157\155\151) : Class.Expression))")
+        | "nfv-pred.html" =>
+            ("FormMetaHygiene", "((X : Type), (x : Variable), (\240\157\155\131 : Fm) \226\148\128\226\148\128\226\148\128 (NFV(X, x, \240\157\155\131) : Fm))")
+        | "fresh-pred.html" =>
+            ("FormMetaHygiene", "((x : Variable), (\240\157\155\131 : Fm) \226\148\128\226\148\128\226\148\128 (Fresh(x, \240\157\155\131) : Fm))")
+        | "hygiene-ffi-fv.html" =>
+            ("FormMetaHygiene", "((t : X.Expression), (x : Variable), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (Fm.FFI(t, x, \240\157\155\151) : Fm))")
+        | "turnstile-derivability.html" =>
+            ("FormMetaHygiene", "((\240\157\152\158 : Theory), (\206\147 : Ctx), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\240\157\152\158, \206\147 \226\138\162 \240\157\155\151) : Fm))")
+        | "enc.html" =>
+            ("FormMetaHygiene", "((u : A.Expression) \226\148\128\226\148\128\226\148\128 (Enc(u) : Class.Expression))")
+        | "dec.html" =>
+            ("FormMetaHygiene", "((c : Class.Expression) \226\148\128\226\148\128\226\148\128 (Dec(c) : A.Expression))")
+        | "code.html" =>
+            ("FormMetaHygiene", "((\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (Enc(\240\157\155\151) : Class.Expression))")
+        | "emb.html" =>
+            ("FormMetaHygiene", "((X : Class) \226\148\128\226\148\128\226\148\128 (Emb(X) : Class.Expression))")
+        | "mu-interpretation.html" =>
+            ("FormMetaHygiene", "((A : Type), (u : A.Expression) \226\148\128\226\148\128\226\148\128 (\206\188_A(u) : Class.Expression))")
+        | "eval.html" =>
+            ("FormMetaHygiene", "((\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (eval(\240\157\155\151) : Fm))")
+        | "quotation.html" =>
+            ("FormMetaHygiene", "((\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (\226\128\185\240\157\155\151\226\128\186 : Fm))")
+        | "antiquotation.html" =>
+            ("FormMetaHygiene", "((u : A.Expression) \226\148\128\226\148\128\226\148\128 (\226\159\168u\226\159\169 : A))")
+        | "binder-brackets.html" =>
+            ("FormMetaHygiene", "((\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (\226\159\166\240\157\155\151\226\159\167 : Fm))")
+        | "metalevel-brackets.html" =>
+            ("FormMetaHygiene", "((v : Variable) \226\148\128\226\148\128\226\148\128 (\226\166\131v\226\166\132 : Variable))")
+        | "func-arrow.html" =>
+            ("FormTypeConstructor", "((A : Type), (B : Type) \226\148\128\226\148\128\226\148\128 ((A \226\134\146 B) : Type))")
+        | "type-iff.html" =>
+            ("FormTypeConstructor", "((A : Type), (B : Type) \226\148\128\226\148\128\226\148\128 ((A \226\134\148 B) : Type))")
+        | "prod-type.html" =>
+            ("FormTypeConstructor", "((A : Type), (B : Type) \226\148\128\226\148\128\226\148\128 ((A \195\151 B) : Type))")
+        | "unit-type.html" =>
+            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (Unit : Type))")
+        | "void-type.html" =>
+            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (Void : Type))")
+        | "class-type.html" =>
+            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (Class : Type))")
+        | "bool-sort.html" =>
+            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (Bool : Type))")
+        | "prop-sort.html" =>
+            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (Prop : Type))")
+        | "prop-bool.html" =>
+            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (Bool : Type))")
+        | "bool-true.html" =>
+            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (true : Bool))")
+        | "bool-false.html" =>
+            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (false : Bool))")
+        | "fm-sort.html" =>
+            ("FormTypeConstructor", "((Bool : Type) \226\148\128\226\148\128\226\148\128 (Fm : Type))")
+        | "stmt-sort.html" =>
+            ("FormTypeConstructor", "((\206\147 : Ctx), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ((\206\147 \226\138\162 \240\157\155\151) : Stmt))")
+        | "ctx-sort.html" =>
+            ("FormTypeConstructor", "((\206\147 : Ctx), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 ([\240\157\155\151] : Ctx))")
+        | "theory-sort.html" =>
+            ("FormTypeConstructor", "(\226\138\164 \226\148\128\226\148\128\226\148\128 (\240\157\152\155 : Theory))")
+        | "prf-sort.html" =>
+            ("FormTypeConstructor", "((\240\157\152\158 : Theory), (\206\147 : Ctx), (\240\157\155\151 : Fm) \226\148\128\226\148\128\226\148\128 (p : Prf))")
+        | "expression-sort.html" =>
+            ("FormTypeConstructor", "((A : Type) \226\148\128\226\148\128\226\148\128 (A.Expression : Type))")
+        | "variable-sort.html" =>
+            ("FormTypeConstructor", "((v : Name) \226\148\128\226\148\128\226\148\128 (v : Variable))")
+        | "name-sort.html" =>
+            ("FormTypeConstructor", "((x : Name) \226\148\128\226\148\128\226\148\128 (x : Variable))")
+        | _ =>
+            ("FormTypeConstructor", "((x : Variable), (A : Type) \226\148\128\226\148\128\226\148\128 ((x : A) : Fm))")
+    val (_, form_num, form_title, _, form_desc) = lookup_formation_catalog form_id
+  in
+    (form_id, form_num, form_title, custom_rule, form_desc)
+  end;
+
+fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, form_desc) =
+  let
+    val html_formula = format_unicode_html_base "../manual.html" form_rule_uni
+    val latex_formula = format_latex_linked_base "../manual.html" form_rule_uni
+    val ansii_formula = format_ansii_html_base "../manual.html" form_rule_uni
+    val hdr = make_html_header (
+      form_id ^ " (" ^ form_num ^ ", Formation Rule): " ^ html_escape form_title,
+      "Standalone kernel syntactic formation rule record &mdash; <a href=\"../symbols/index.html\" style=\"color: #38bdf8;\">All Personal Symbol Pages</a> | <a href=\"../manual.html\" style=\"color: #38bdf8;\">Complete Entity Database</a>",
+      "../",
+      false
+    )
+    val row_html =
+      "      <tr id=\"" ^ form_id ^ "\" class=\"external-row\">\n" ^
+      "        <td class=\"external-entity\">\n" ^
+      "          <table class=\"internal-entity-table\">\n" ^
+      "            <tbody>\n" ^
+      "            <tr>\n" ^
+      "              <th class=\"field-name\">Num</th>\n" ^
+      "              <td class=\"field-value entry-num-cell\"><span id=\"item-" ^ form_num ^ "\"></span><a href=\"#" ^ form_id ^ "\" class=\"num-anchor\">" ^ form_num ^ "</a></td>\n" ^
+      "            </tr>\n" ^
+      "            <tr>\n" ^
+      "              <th class=\"field-name\">Title</th>\n" ^
+      "              <td class=\"field-value entry-title-cell\">" ^ html_escape form_title ^ " <code>#" ^ form_id ^ "</code></td>\n" ^
+      "            </tr>\n" ^
+      "            <tr>\n" ^
+      "              <th class=\"field-name\">Classification</th>\n" ^
+      "              <td class=\"field-value\"><span class=\"badge badge-rule\">Formation Rule</span></td>\n" ^
+      "            </tr>\n" ^
+      "            <tr class=\"row-unicode\">\n" ^
+      "              <th class=\"field-name\">Formation Rule (Unicode)</th>\n" ^
+      "              <td class=\"field-value formula-cell\"><div class=\"formula-unicode\">" ^ html_formula ^ "</div></td>\n" ^
+      "            </tr>\n" ^
+      "            <tr class=\"row-latex\">\n" ^
+      "              <th class=\"field-name\">Formation Rule (LaTeX)</th>\n" ^
+      "              <td class=\"field-value formula-cell\"><div class=\"formula-latex\">\\(" ^ latex_formula ^ "\\)</div></td>\n" ^
+      "            </tr>\n" ^
+      "            <tr class=\"row-ansii\">\n" ^
+      "              <th class=\"field-name\">Formation Rule (ANSII)</th>\n" ^
+      "              <td class=\"field-value formula-cell\"><div class=\"formula-ansii\">" ^ ansii_formula ^ "</div></td>\n" ^
+      "            </tr>\n" ^
+      "            <tr>\n" ^
+      "              <th class=\"field-name\">Kernel Grammar Note</th>\n" ^
+      "              <td class=\"field-value proof-cell\">" ^ html_escape form_desc ^ "</td>\n" ^
+      "            </tr>\n" ^
+      "            <tr>\n" ^
+      "              <th class=\"field-name\">Verification</th>\n" ^
+      "              <td class=\"field-value proof-cell\">Syntactic Formation Rule (Enforced by SML AST Datatypes in <code>program/newchecker/01_typetheory.ML</code>)</td>\n" ^
+      "            </tr>\n" ^
+      "            </tbody>\n" ^
+      "          </table>\n" ^
+      "        </td>\n" ^
+      "      </tr>\n"
+    val body =
+      "  <section class=\"manual-section\" id=\"sec-formation\">\n" ^
+      "    <div class=\"section-header\">\n" ^
+      "      <h2>" ^ form_id ^ " (" ^ form_num ^ ") &mdash; " ^ html_escape form_title ^ "</h2>\n" ^
+      "      <p class=\"section-desc\">Syntactic formation rule governing well-formed expressions and formulas in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>.</p>\n" ^
+      "    </div>\n" ^
+      "    <div class=\"table-container\">\n" ^
+      "      <table class=\"section-external-table\">\n" ^
+      "        <thead>\n" ^
+      "          <tr>\n" ^
+      "            <th class=\"col-entity\">Formal Formation Rule Specification</th>\n" ^
+      "          </tr>\n" ^
+      "        </thead>\n" ^
+      "        <tbody>\n" ^
+      row_html ^
+      "        </tbody>\n" ^
+      "      </table>\n" ^
+      "    </div>\n" ^
+      "  </section>\n"
+  in
+    hdr ^ body ^ html_footer
+  end;
+
 fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, sig_str, summary, body_html, example_uni, related_links) =
   let
     val title = clean_symbol_page_title raw_title
     val sym_ansii = trim_spaces (unicode_str_to_ansii sym_uni)
-    val example_uni_linked = format_unicode_html_base "../manual.html" example_uni
-    val example_ltx = format_latex_linked_base "../manual.html" example_uni
-    val example_ansii_linked = format_ansii_html_base "../manual.html" example_uni
+    val (form_id, form_num, form_title, sym_form_rule_uni, _) = symbol_formation_rule_info slug
+    val form_uni_linked = format_unicode_html_base "../manual.html" sym_form_rule_uni
+    val form_ltx = format_latex_linked_base "../manual.html" sym_form_rule_uni
+    val form_ansii_linked = format_ansii_html_base "../manual.html" sym_form_rule_uni
     val (sub_theory_label, col_theory_label) = symbol_page_theory_info (slug, title, category)
     val hdr = make_html_header (
       "Symbol Reference: " ^ html_escape sym_uni ^ " &mdash; " ^ title,
@@ -2170,29 +2569,33 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
             then SOME (String.extract(rhref, String.size "../manual.html#", NONE))
             else NONE) related_links
     val matching_entries = find_matching_kernel_entries effective_titles
-    val ml_label_links_html =
-      case matching_entries of
-          [] => "<em>See Related Symbols &amp; Kernel Entries below.</em>"
-        | es =>
-            String.concatWith " &middot; " (List.map (fn ((num, etitle, estatus, _, _, _), _) =>
-              let
-                val cnum = clean_plain_text num
-                val ename = lookup_entry_name cnum
-                val ctitle = clean_plain_text etitle
-                val cstatus = clean_plain_text estatus
-                val lbl = title_to_ml_label etitle
-              in
-                "<a href=\"../manual.html#" ^ ename ^ "\" class=\"sym-link\"><strong>" ^ html_escape cstatus ^ " " ^ html_escape ename ^ " (" ^ cnum ^ "): " ^ html_escape ctitle ^ "</strong> (<code>#" ^ ename ^ "</code> / <code>#" ^ lbl ^ "</code>)</a>"
-              end
-            ) es)
+    val form_law_item_html =
+      "<li><span class=\"badge badge-rule\">Formation Rule</span> <a href=\"../proofs/" ^ form_id ^ ".html\" class=\"sym-link\"><strong>" ^ form_id ^ " (" ^ form_num ^ "): " ^ html_escape form_title ^ "</strong></a></li>\n"
+    val deductive_laws_items_html =
+      String.concat (List.map (fn ((num, etitle, estatus, _, _, _), _) =>
+        let
+          val cnum = clean_plain_text num
+          val ename = lookup_entry_name cnum
+          val ctitle = clean_plain_text etitle
+          val cstatus = clean_plain_text estatus
+          val b_cls = badge_class cstatus
+        in
+          "<li><span class=\"badge " ^ b_cls ^ "\">" ^ html_escape cstatus ^ "</span> <a href=\"../proofs/" ^ ename ^ ".html\" class=\"sym-link\"><strong>" ^ html_escape ename ^ " (" ^ cnum ^ "): " ^ html_escape ctitle ^ "</strong></a> (<a href=\"../manual.html#" ^ ename ^ "\" class=\"sym-link\"><code>#" ^ ename ^ "</code></a>)</li>\n"
+        end
+      ) matching_entries)
+    val minimal_laws_list_html =
+      "<ol style=\"margin: 0; padding-left: 1.35rem; line-height: 1.75;\">\n" ^
+      form_law_item_html ^
+      deductive_laws_items_html ^
+      "</ol>"
     val rendered_defining_entries_section =
       case matching_entries of
           [] => ""
         | es =>
             "  <section class=\"manual-section\" id=\"symbol-defining-axioms\">\n" ^
             "    <div class=\"section-header\">\n" ^
-            "      <h2>Defining Axioms, Rules &amp; Formal Definitions (Rendered Directly from Kernel Entries)</h2>\n" ^
-            "      <p class=\"section-desc\">Generated without code duplication by invoking <code>render_entry_row_base \"../manual.html\"</code> on the corresponding kernel <code>Entry</code> records.</p>\n" ^
+            "      <h2>Minimal Defining &amp; Axiomatizing Laws (Rendered Directly from Kernel Entries)</h2>\n" ^
+            "      <p class=\"section-desc\">Minimal necessary formal definitions, axioms, or inference rules for this symbol, linking directly to each law's standalone personal page under <code>generated/proofs/</code>.</p>\n" ^
             "    </div>\n" ^
             "    <div class=\"table-container\">\n" ^
             "      <table class=\"section-external-table\">\n" ^
@@ -2264,24 +2667,24 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
       "            <td class=\"external-entity\"><strong>" ^ html_escape binder_status ^ "</strong></td>\n" ^
       "          </tr>\n" ^
       "          <tr class=\"external-row\">\n" ^
-      "            <td class=\"external-num\">Defining Kernel Entries (ML Labels)</td>\n" ^
-      "            <td class=\"external-entity\">" ^ ml_label_links_html ^ "</td>\n" ^
+      "            <td class=\"external-num\">Defining &amp; Formation Laws (Personal Pages)</td>\n" ^
+      "            <td class=\"external-entity\">" ^ minimal_laws_list_html ^ "</td>\n" ^
+      "          </tr>\n" ^
+      "          <tr class=\"external-row row-unicode\">\n" ^
+      "            <td class=\"external-num\">Formation Rule (Unicode)</td>\n" ^
+      "            <td class=\"external-entity formula-cell\"><div class=\"formula-unicode\">" ^ form_uni_linked ^ "</div></td>\n" ^
+      "          </tr>\n" ^
+      "          <tr class=\"external-row row-latex\">\n" ^
+      "            <td class=\"external-num\">Formation Rule (LaTeX)</td>\n" ^
+      "            <td class=\"external-entity formula-cell\"><div class=\"formula-latex\">\\(" ^ form_ltx ^ "\\)</div></td>\n" ^
+      "          </tr>\n" ^
+      "          <tr class=\"external-row row-ansii\">\n" ^
+      "            <td class=\"external-num\">Formation Rule (ANSII)</td>\n" ^
+      "            <td class=\"external-entity formula-cell\"><div class=\"formula-ansii\">" ^ form_ansii_linked ^ "</div></td>\n" ^
       "          </tr>\n" ^
       "          <tr class=\"external-row\">\n" ^
       "            <td class=\"external-num\">How to Understand It</td>\n" ^
       "            <td class=\"external-entity\" style=\"line-height: 1.65;\">" ^ body_html ^ "</td>\n" ^
-      "          </tr>\n" ^
-      "          <tr class=\"external-row row-unicode\">\n" ^
-      "            <td class=\"external-num\">Canonical Law (Unicode)</td>\n" ^
-      "            <td class=\"external-entity formula-cell\"><div class=\"formula-unicode\">" ^ example_uni_linked ^ "</div></td>\n" ^
-      "          </tr>\n" ^
-      "          <tr class=\"external-row row-latex\">\n" ^
-      "            <td class=\"external-num\">Canonical Law (LaTeX)</td>\n" ^
-      "            <td class=\"external-entity formula-cell\"><div class=\"formula-latex\">\\(" ^ example_ltx ^ "\\)</div></td>\n" ^
-      "          </tr>\n" ^
-      "          <tr class=\"external-row row-ansii\">\n" ^
-      "            <td class=\"external-num\">Canonical Law (ANSII)</td>\n" ^
-      "            <td class=\"external-entity formula-cell\"><div class=\"formula-ansii\">" ^ example_ansii_linked ^ "</div></td>\n" ^
       "          </tr>\n" ^
       "          <tr class=\"external-row\">\n" ^
       "            <td class=\"external-num\">Related Symbols &amp; Kernel Entries</td>\n" ^
@@ -2305,6 +2708,19 @@ fun render_personal_symbols_index () =
         val title = clean_symbol_page_title raw_title
         val sym_ansii = trim_spaces (unicode_str_to_ansii sym_uni)
         val num_str = if idx < 10 then "0" ^ Int.toString idx else Int.toString idx
+        val (form_id, form_num, _, _, _) = symbol_formation_rule_info slug
+        val (_, _, _, wanted_titles) = symbol_page_kernel_metadata slug
+        val matching_entries = find_matching_kernel_entries wanted_titles
+        val law_chips =
+          ("<a href=\"../proofs/" ^ form_id ^ ".html\" class=\"sym-link\"><code>" ^ form_id ^ "</code> (" ^ form_num ^ ")</a>") ::
+          (List.map (fn ((num, _, _, _, _, _), _) =>
+            let
+              val cnum = clean_plain_text num
+              val ename = lookup_entry_name cnum
+            in
+              "<a href=\"../proofs/" ^ ename ^ ".html\" class=\"sym-link\"><code>" ^ html_escape ename ^ "</code> (" ^ cnum ^ ")</a>"
+            end) matching_entries)
+        val laws_summary_html = String.concatWith " &middot; " law_chips
       in
         "      <tr id=\"psym-" ^ num_str ^ "\" class=\"external-row\">\n" ^
         "        <td class=\"external-num\"><a href=\"" ^ slug ^ "\" class=\"num-anchor\">" ^ num_str ^ "</a></td>\n" ^
@@ -2336,6 +2752,10 @@ fun render_personal_symbols_index () =
         "            <tr>\n" ^
         "              <th class=\"field-name\">Category &amp; Signature</th>\n" ^
         "              <td class=\"field-value\"><span class=\"badge badge-def\">" ^ category ^ "</span> &nbsp; <code>" ^ html_escape sig_str ^ "</code></td>\n" ^
+        "            </tr>\n" ^
+        "            <tr>\n" ^
+        "              <th class=\"field-name\">Defining &amp; Formation Laws</th>\n" ^
+        "              <td class=\"field-value\">" ^ laws_summary_html ^ "</td>\n" ^
         "            </tr>\n" ^
         "            <tr>\n" ^
         "              <th class=\"field-name\">Summary</th>\n" ^
@@ -2380,6 +2800,15 @@ fun render_personal_symbols_index () =
 fun generate_all_personal_symbol_pages () =
   let
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/symbols") handle _ => ())
+    val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/proofs") handle _ => ())
+    val _ = List.app (fn f_rec =>
+      let
+        val (form_id, form_num, _, _, _) = f_rec
+        val f_html = render_formation_rule_page f_rec
+      in
+        write_both ("proofs/" ^ form_id ^ ".html") f_html;
+        write_both ("proofs/item-" ^ form_num ^ ".html") f_html
+      end) formation_rule_catalog
     val _ = write_both "symbols/index.html" (render_personal_symbols_index ())
     val _ = List.app (fn page =>
       let val (slug, _, _, _, _, _, _, _, _, _) = page

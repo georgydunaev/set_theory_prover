@@ -163,6 +163,15 @@ fun MP_rul_entry () : Entry =
   field_cmd         = Unit_id
 };
 
+fun iff_def_entry () : Entry =
+{
+  field_title       = "Logical bi-implication (equivalence) connective",
+  field_yty         = YDef,
+  field_data        = DFm (iff_def_fm),
+  field_opt_comment = SOME "Conservative propositional definition (DefIff, PIffDef_prf in 05_rules.ML): defines logical bi-implication (\226\159\166\240\157\155\130\226\159\167 \226\159\183 \226\159\166\240\157\155\131\226\159\167) as the conjunction of mutual implications ((\226\159\166\240\157\155\130\226\159\167 \226\128\148\226\134\146 \226\159\166\240\157\155\131\226\159\167) \226\136\167 (\226\159\166\240\157\155\131\226\159\167 \226\128\148\226\134\146 \226\159\166\240\157\155\130\226\159\167)).",
+  field_cmd         = Unit_id
+};
+
 (*** 2) Predicate logic ***)
 
 fun D1_axm_entry () : Entry =
@@ -423,7 +432,16 @@ fun exponent_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (exponent_axm_fm),
-  field_opt_comment = SOME "Power-set sethood axiom (PPowSetAx_prf: \226\136\128(A:Class)((A set) \226\128\148\226\134\146 (\240\157\146\171(A) set))). Paired in the kernel with the conservative powerclass definition DefPowerClass (PowClassDef / def_power_class_cert in 06_definitions.ML: \226\136\128(K:Class)(\240\157\146\171(K) = { x : Class | x \226\138\134 K })).",
+  field_opt_comment = SOME "Power-set sethood axiom (PPowSetAx_prf: \226\136\128(A:Class)((A set) \226\128\148\226\134\146 (\240\157\146\171(A) set))). Paired in the kernel with the conservative powerclass definition 3.99 DefPowerClass (PowClassDef / def_power_class_cert in 06_definitions.ML: \226\136\128(K:Class)(\240\157\146\171(K) = { x : Class | x \226\138\134 K })).",
+  field_cmd         = Unit_id
+};
+
+fun power_class_def_entry () : Entry =
+{
+  field_title       = "Powerclass operator",
+  field_yty         = YDef,
+  field_data        = DFm (power_class_def_fm),
+  field_opt_comment = SOME "Conservative class-operator definition (DefPowerClass, def_power_class_cert in 06_definitions.ML, PKernelDef_prf): defines the powerclass \240\157\146\171(K) = { x : Class | x \226\138\134 K } of any class K as the comprehension class of all set subclasses of K. Paired with the power-set sethood axiom 3.13 AxmExponent (\226\136\128(X:Class)((X set) \226\128\148\226\134\146 (\240\157\146\171(X) set))).",
   field_cmd         = Unit_id
 };
 
@@ -1707,6 +1725,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("AxmPropExcludedMiddle",        A12_axm_entry),
   ("AxmPropVerum",                 A13_axm_entry),
   ("RulModusPonens",               MP_rul_entry),
+  ("DefIff",                       iff_def_entry),
 
   (* Section 2: Predicate Logic *)
   ("AxmDiscourseNonEmpty",         D1_axm_entry),
@@ -1819,6 +1838,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("ThmTransfiniteRecursionEquation", transfinite_recursion_equation_thm_entry),
   ("ThmTransfiniteRecursionUniqueness", transfinite_recursion_uniqueness_thm_entry),
   ("ThmVonNeumannHierarchyByTransfiniteRecursion", von_neumann_hierarchy_by_recursion_thm_entry),
+  ("DefPowerClass",                power_class_def_entry),
 
   (* Section 4: Metalogical Laws *)
   ("DefMetaInstantiation",         instantiation_def_entry),
