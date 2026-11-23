@@ -68,7 +68,7 @@ val _ =
            ^ " definitional congruence theorems generated and verified (checkPipeline + slow_check);"
            ^ " thm_power_cong reproduced exactly; "
            ^ Int.toString (List.length DefGenApplied.congruence_blocked)
-           ^ " blocked (class conditional / exists! have no object-level rule): "
+           ^ " blocked (exists! has no object-level rule, Kuratowski pair head not unfoldable, or congruence step budget exhausted): "
            ^ String.concatWith ", " (List.map #1 DefGenApplied.congruence_blocked) ^ ".\n");
     print ("DefGen: " ^ Int.toString (List.length DefGenApplied.elem_iff_theorems)
            ^ " membership theorems generated from KernelDefinitions certificates and verified"

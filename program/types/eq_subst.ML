@@ -273,6 +273,23 @@ struct
       DefGen.inst_all (Thm.KernelDef cert vars) args
 
     val show_term_ref : (Class.Expression -> unit) ref = ref (fn _ => ())
+
+    (* [WHY] Step budget for the tcong/fcong recursion.  Since if_cong (3.22a/b) the class
+       conditional is no longer an immediate failure, so F(a) (DefValueAtArg, whose definiens
+       IF (exists s. <a,s> in F) THEN U{s | <a,s> in F} ELSE V FI mentions a and F twice) is
+       unfolded and re-proved at every occurrence.  Nested F(a) terms (DefOrdMulLaws:
+       M(A, P(B, X))) then grow exponentially and the load of foundations.ML / export
+       never finished (2026-11-23).  Exhausting the budget raises EqSubstError, so the
+       definition is reported as blocked, exactly as before if_cong existed: deterministic,
+       and nothing unverified is admitted. *)
+    val congruence_fuel_limit : int ref = ref 20000
+    val congruence_fuel : int ref = ref 0
+    fun burn () : unit =
+      (congruence_fuel := !congruence_fuel + 1;
+       if !congruence_fuel > !congruence_fuel_limit
+       then raise EqSubstError ("congruence step budget (" ^ Int.toString (!congruence_fuel_limit)
+                                ^ " tcong/fcong calls) exhausted: nested IF / F(a) unfolding")
+       else ())
     val show_fm_ref : (Truth.Expression -> unit) ref = ref (fn _ => ())
 
     (* Unfold both sides with the same cert and the same fresh variables:
@@ -325,7 +342,7 @@ struct
     fun split_iff (th: Thm) : Thm * Thm = (iff_elim_right_I th, iff_elim_left_I th)
 
     fun fcong (env: env) (p: Truth.Expression) (q: Truth.Expression) : Thm * Thm =
-      if p = q then let val r = imp_refl env p in (r, r) end
+      if (burn (); p = q) then let val r = imp_refl env p in (r, r) end
       else
         case (p, q) of
             (EInject (HP hp), EInject (HP hq)) =>
@@ -430,7 +447,7 @@ struct
       end
 
     and tcong (env: env) (s: Class.Expression) (t: Class.Expression) : Thm =
-      if s = t then eq_refl env s
+      if (burn (); s = t) then eq_refl env s
       else
         case List.find (fn (a, b, _) => a = s andalso b = t) (#eqs env) of
             SOME (_, _, th) => th
@@ -535,9 +552,9 @@ struct
 
     (* G |- p <-> q  and  G |- s = t  given hypotheses G |- Ai = Bi *)
     fun eq_subst_fm (hyps: Thm list) (p: Truth.Expression) (q: Truth.Expression) : Thm =
-      let val (f, r) = fcong (mk_env hyps) p q in DefGen.iff_intro f r end
+      let val _ = congruence_fuel := 0 val (f, r) = fcong (mk_env hyps) p q in DefGen.iff_intro f r end
     fun eq_subst_tm (hyps: Thm list) (s: Class.Expression) (t: Class.Expression) : Thm =
-      tcong (mk_env hyps) s t
+      (congruence_fuel := 0; tcong (mk_env hyps) s t)
 
     (* Closed congruence of a plain class-operator or predicate definition:
          |- forall X1..Xn Y1..Yn. (X1 = Y1) --> ... --> (Xn = Yn) --> (F(X) = F(Y))
@@ -546,6 +563,7 @@ struct
       let
         val name = KernelDefinitions.def_name cert
         val n = KernelDefinitions.def_arity cert
+        val _ = congruence_fuel := 0
         val _ =
           if not (is_plain cert) orelse def_lhs_tag cert = NONE then raise EqSubstError ("congruence " ^ name ^ ": not a plain definition")
           else if n = 0 then raise EqSubstError ("congruence " ^ name ^ ": nullary")
