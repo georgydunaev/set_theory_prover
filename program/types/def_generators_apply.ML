@@ -28,6 +28,27 @@ val elem_iff_theorems : (string * Thm) list =
          else NONE
        end)
     (KernelDefinitions.list_registered_names ());
+
+(* Definitional congruence  (X1 = Y1) --> ... --> (Xn = Yn) --> (F(X) = F(Y))  /  P(X) <-> P(Y)
+   for every plain class-operator and predicate definition, via EqSubst (types/eq_subst.ML).
+   [WHY] Definitions whose definiens passes through the class conditional
+   IF phi THEN A ELSE B FI (e.g. F(a), DefValueAtArg) or through exists! are reported as
+   blocked, not worked around: the kernel characterises EIf and TpExisUniq only by the
+   metalevel schemas DefClassConditional / DefExistsUniqueBinder (TpHolds), with no
+   object-level rule to reason with.  Closing that gap is a kernel decision. *)
+val (congruence_theorems, congruence_blocked) =
+  List.foldr
+    (fn (nm, (ok, blocked)) =>
+       let
+         val c = KernelDefinitions.lookup_cert nm
+       in
+         if EqSubst.is_congruence_candidate c then
+           ((nm, DefGen.verify nm (EqSubst.congruence_thm c)) :: ok, blocked)
+           handle EqSubst.EqSubstError m => (ok, (nm, m) :: blocked)
+         else (ok, blocked)
+       end)
+    ([], [])
+    (KernelDefinitions.list_registered_names ());
 end;
 
 val _ =
@@ -41,6 +62,14 @@ val _ =
     same_as "DefUnaryUnion" (DefGen.elem_iff_closed def_unary_union_cert [vK, vw]) thm_in_unary_union_iff;
     same_as "DefClassOfOrdinals"
       (DefGen.elem_iff_closed (KernelDefinitions.lookup_cert "DefClassOfOrdinals") [vx]) thm_in_on_iff;
+    same_as "DefPowerClass congruence"
+      (EqSubst.congruence_closed def_power_class_cert [vP] [vQ]) thm_power_cong;
+    print ("EqSubst: " ^ Int.toString (List.length DefGenApplied.congruence_theorems)
+           ^ " definitional congruence theorems generated and verified (checkPipeline + slow_check);"
+           ^ " thm_power_cong reproduced exactly; "
+           ^ Int.toString (List.length DefGenApplied.congruence_blocked)
+           ^ " blocked (class conditional / exists! have no object-level rule): "
+           ^ String.concatWith ", " (List.map #1 DefGenApplied.congruence_blocked) ^ ".\n");
     print ("DefGen: " ^ Int.toString (List.length DefGenApplied.elem_iff_theorems)
            ^ " membership theorems generated from KernelDefinitions certificates and verified"
            ^ " (checkPipeline + slow_check); 3 hand-written lemmas reproduced exactly.\n")

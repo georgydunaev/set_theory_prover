@@ -61,9 +61,15 @@ flowchart TD
 - Applied to all 16 comprehension-shaped definitions (`DefPowerClass`, `DefEmptySet`, `DefUniversalClass`, `DefClassOfOrdinals`, `DefUnaryUnion`, `DefUnaryIntersection`, `DefBigDomain`, `DefRelationalImage`, `DefSingletonSet`, `DefSingleton`, `DefUnorderedPair`, `DefBinaryUnion`, `DefBinaryIntersection`, `DefBinaryInter`, `DefDomainRestriction`, `DefReducedVarSubst`). Every theorem is re-verified at load time by `checkPipeline` and `slow_check`.
 - Regression link: the generated theorems reproduce the hand-written `thm_in_power_iff`, `thm_in_unary_union_iff`, and `thm_in_on_iff` *syntactically*. `thm_in_bininter_iff` and `thm_in_restrict_iff` are the stronger forms without the redundant `(z set)` conjunct, which is derivable from `z in A`. A follow-up generator `elem_iff_drop_set` could produce them as well.
 
-**Open: congruence (Step 3.1, `derive_def_congruence`).** Before writing a per-definition generator, decide the design question:
-congruence for *every* defined symbol follows from one equality-substitution derivation
-`eq_subst : (G |- A = B) -> (x, phi) -> (G |- phi[A/x] <-> phi[B/x])`,
-built by recursion on `phi`: connectives and quantifiers are propositional and ForaR/ExisL steps; atoms `In` use `LeftInSoundAx`/`RightInSoundAx`; `Eq`/`Sub` use their definitions; class comprehension uses `ComprAx` plus extensionality; every other defined predicate or operator is handled by `DefGen.unfold` followed by recursion on its definiens. That single tactic subsumes `derive_def_congruence`, and also replaces hand lemmas such as `thm_power_cong`. Recommended as the next block.
+**Done (2026-11-23): congruence via one equality-substitution tactic** (`program/types/eq_subst.ML`, structure `EqSubst`):
+- `EqSubst.eq_subst_fm hyps p q : G |- p <-> q` and `EqSubst.eq_subst_tm hyps s t : G |- s = t` from hypotheses `G |- Ai = Bi`. They walk `p`/`q` in parallel: connectives, `forall`/`exists` (Class binders), `In` (RightInSoundAx 3.09 / LeftInSoundAx 3.08), `Eq` (symmetry and transitivity), comprehension (ComprAx plus extensionality through DefSubclass/DefClassEq), and every other defined predicate or operator through paired unfolding of its certificate. No new rules.
+- `EqSubst.congruence_thm cert`: `|- forall X Y. (X1 = Y1) --> ... --> (Xn = Yn) --> (F(X) = F(Y))` (or `P(X) <-> P(Y)`). Generated and verified at load time for **43** definitions. `thm_power_cong` is reproduced exactly.
+- Design note: the recursion returns the two implications separately. Returning equivalences duplicated every child proof (size 2^depth; `DefCardLess` did not finish in 5 minutes). Now every check takes milliseconds and the whole kernel load is unchanged at about 11 s.
+
+**Blocked by a kernel gap (26 definitions, decision for the operator):** every definition whose definiens passes through `F(a)` (`DefValueAtArg`, definiens `IF exists s ((a, s) in F) THEN ... ELSE V FI`) or through `exists!` (`DefIsSingleton`): all function, family, ordinal-arithmetic, rank, and transfinite-recursion definitions. The kernel characterises `EIf` and `TpExisUniq` only by the metalevel schemas `DefClassConditional` / `DefExistsUniqueBinder` (under `TpHolds`). No object-level rule exists, so congruence through them is not derivable today. The options are:
+  1. add object-level conditional rules `phi |- IF phi THEN A ELSE B FI = A` and `~phi |- ... = B` (soundness-relevant kernel change), or
+  2. redefine `F(a)` conservatively as a pure comprehension, e.g. `{ z | exists s ((a, s) in F /\ z in s /\ forall s' ((a, s') in F --> s' = s)) }` up to the intended V-default, or
+  3. unfold `exists!` through an object-level definition `exists x phi /\ forall x y (phi(x) /\ phi(y) --> x = y)`.
+  Once either path exists, `EqSubst` needs only one more case.
 
 **Open: Step 3.3** (`derive_def_symbol_spec`) depends on Plan 1's `SymbolSpec` and should wait for it.
