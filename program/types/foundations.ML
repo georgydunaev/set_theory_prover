@@ -1029,7 +1029,7 @@ val sidconxvar = (varIsOf
 val sidconxvar = (termIsOf 
   (
     (EVar GlobVar.vx), 
-    TName(*TVariable*)
+    TVariable(*TName*)
   )
 );
 
@@ -1506,8 +1506,8 @@ fun class_comprehension_meta_axm_fm () = (
             vx
           ,
             (*TClass_Variable*) 
-            (**TVariable**)
-            (TName)
+            TVariable
+            (*(TName)*)
         ))
       (Fora (TyVariable_id (vk,TClass_Expression))
 
@@ -1578,12 +1578,14 @@ fun class_comprehension_meta_axm_fm () = (
                 (EVar vk)
             )))
         ,
+          (EVar vx)
           (**((*EInject*)EVar vx)**)
             (**(IVariable_t 
             (*(EAnti*)
             (EVar vx)
             (* )*)
             )**)
+            (*
             (EInject
             (IVariable_Expre
               (HQuote
@@ -1591,6 +1593,7 @@ fun class_comprehension_meta_axm_fm () = (
               )
             )
             )
+            *)
           
         )
       )))

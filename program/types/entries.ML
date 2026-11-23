@@ -179,7 +179,7 @@ fun D1_axm_entry () : Entry =
   field_title       = "Discourse domain is non-empty (admissible)",
   field_yty         = YAxm,
   field_data        = DFm (D1_axm_fm),
-  field_opt_comment = SOME "Admissible axiom: retained as an axiom for structural clarity, though derivable in the kernel from 1.13 AxmPropVerum (\226\138\164) and 2.03 RulExistsInstantiation using a free class variable K : Class (or constant \226\136\133 : Class) as witness.",
+  field_opt_comment = SOME "Admissible axiom: retained as an axiom for structural clarity, though derivable in the kernel from 1.13 AxmPropVerum (\226\138\164) and 2.03 RulExistsInstantiation (Exists Introduction) using a free class variable K : Class (or constant \226\136\133 : Class) as witness.",
   field_cmd         = Unit_id
 };
 
@@ -190,7 +190,7 @@ fun FI_rul_entry () : Entry =
   field_title       = "Forall Instantiation",
   field_yty         = YRul,
   field_data        = DRul (FI_rul),
-  field_opt_comment = SOME "Inference rule schema (0-premise Hilbert-style axiom schema) of Universal Instantiation (forall x. phi -> phi[t/x]) with substitution side condition Fm.FFI((t:X.Expression), x, phi).",
+  field_opt_comment = SOME "Inference rule schema (0-premise Hilbert-style axiom schema) of Universal Instantiation ((\226\136\128(x:X)\240\157\155\151) \226\128\148\226\134\146 \240\157\155\151[t/x], i.e., ((forall (x:X) phi) -> phi[t/x])) with substitution side condition Fm.FFI((t:X.Expression), x, \240\157\155\151).",
   field_cmd         = Unit_id
 };
 
@@ -198,10 +198,10 @@ fun FI_rul_entry () : Entry =
 
 fun EI_rul_entry () : Entry =
 {
-  field_title       = "Exists Instantiation",
+  field_title       = "Exists Introduction",
   field_yty         = YRul,
   field_data        = DRul (EI_rul),
-  field_opt_comment = SOME "Inference rule schema (0-premise Hilbert-style axiom schema) of Existential Introduction (phi[t/x] -> exists x. phi) with substitution side condition Fm.FFI((t:X.Expression), x, phi). Dual to Universal Instantiation.",
+  field_opt_comment = SOME "Inference rule schema (0-premise Hilbert-style axiom schema) of Existential Introduction (\240\157\155\151[t/x] \226\128\148\226\134\146 (\226\136\131(x:X)\240\157\155\151), i.e., (phi[t/x] -> (exists (x:X) phi))) with substitution side condition Fm.FFI((t:X.Expression), x, \240\157\155\151). Dual to Universal Instantiation.",
   field_cmd         = Unit_id
 };
 
@@ -258,7 +258,7 @@ fun class_comprehension_rul_entry2 () : Entry =
   field_title       = "Class comprehension",
   field_yty         = YRul,
   field_data        = DRul (class_comprehension_rul),
-  field_opt_comment = SOME "Impredicative Morse-Kelley (MKTD1-theory) class comprehension schema for variable x: ((x \226\136\136 {x | \240\157\155\151}) \226\159\183 ((x set) \226\136\167 \240\157\155\151)), where \240\157\155\151 : Fm may contain arbitrary class quantifiers. Note that the binder x inside {x | \240\157\155\151} binds occurrences of x in \240\157\155\151 while x on the left of \226\136\136 and in (x set) is free; this diagonal variable-instance form is completely sound and yields the general term instance (k \226\136\136 {x | \240\157\155\151}) \226\159\183 ((k set) \226\136\167 (let x = k in \240\157\155\151)) via 4.06 AxmMetaClassComprehension under Fm.FFI((k:Class.Expression), \226\128\185x\226\128\186, \240\157\155\151).",
+  field_opt_comment = SOME "Impredicative Morse-Kelley (MKTD1-theory) class comprehension schema for variable x: ((x \226\136\136 {x | \240\157\155\151}) \226\159\183 ((x set) \226\136\167 \240\157\155\151)), where \240\157\155\151 : Fm may contain arbitrary class quantifiers. Note that the binder x inside {x | \240\157\155\151} binds occurrences of x in \240\157\155\151 while x on the left of \226\136\136 and in (x set) is free; this diagonal variable-instance form is completely sound and yields the general term instance (k \226\136\136 {x | \240\157\155\151}) \226\159\183 ((k set) \226\136\167 (let x = k in \240\157\155\151)) via 4.06 AxmMetaClassComprehension under Fm.FFI((k:Class.Expression), x, \240\157\155\151).",
   field_cmd         = Unit_id
 };
 

@@ -1099,19 +1099,19 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Fm.FV(\240\157\155\153) , Ctx.FV(\206\147) , ClassTerm.FV(k)",
    [rel_entry "DefClassConditional", rel_entry "DefMetaGeneralisation", ("ifv-pred.html", "Binary Free-Variable Predicate IFV (Fm.IFV / Ctx.IFV)"), ("ffi-pred.html", "Free-For-Instantiation Predicate FFI")]),
 
-  ("ifv-pred.html", "IFV", "\\mathrm{IFV}", "Binary Free-Variable Occurrence Predicate (Fm.IFV, Ctx.IFV, ClassTerm.IFV, AST Constructor: TpIFV / TpCtxIFV)", "Predicate Symbol (Metatheoretic Side-Condition Predicate)", "Variable \195\151 A.Expression \226\134\146 Bool",
-   "Type-qualified binary syntactic hygiene predicate <code>Fm.IFV(v, \240\157\155\153)</code>, <code>Ctx.IFV(v, \206\147)</code>, <code>ClassTerm.IFV(v, k)</code> taking two arguments and asserting that variable <code>v</code> occurs free in the formula <code>\240\157\155\153</code>, context <code>\206\147</code>, or class term <code>k</code> (used instead of <code>x \226\136\136 Fm.FV(\240\157\155\153)</code>).",
-   "<p><strong>SML AST Constructor:</strong> <code>HP (TpIFV of ('Variable_EXPRESSION * 'TERM))</code> and <code>HP (TpCtxIFV of ('Variable_EXPRESSION * 'VALUE))</code> in <code>Truth_p</code> (<code>typetheory.ML:767-772</code>).</p>",
+  ("ifv-pred.html", "IFV", "\\mathrm{IFV}", "Binary Free-Variable Occurrence Predicate (Fm.IFV, Ctx.IFV, ClassTerm.IFV, AST Constructor: TpIFV / TpCtxIFV)", "Predicate Symbol (Metatheoretic Side-Condition Predicate)", "Variable \195\151 A.Expression \226\134\146 Fm (= Bool.Expression; evaluates to Bool)",
+   "Metalevel-1 type-qualified binary syntactic hygiene predicate <code>Fm.IFV(v, \240\157\155\153)</code>, <code>Ctx.IFV(v, \206\147)</code>, <code>ClassTerm.IFV(v, k)</code> taking two arguments and asserting that variable <code>v</code> occurs free in the formula <code>\240\157\155\153</code>, context <code>\206\147</code>, or class term <code>k</code> (used instead of <code>x \226\136\136 Fm.FV(\240\157\155\153)</code>).",
+   "<p><strong>SML AST Constructor:</strong> Stage 1a: <code>TpIFV of ('Variable_EXPRESSION * 'TERM)</code> and <code>TpCtxIFV of ('Variable_EXPRESSION * 'VALUE)</code> in <code>Truth_p</code> (<code>typetheory.ML:806-811</code>); Stage 1b: <code>HPIFV</code> / <code>HPCtxIFV</code>; Stage 1c: <code>FIFV</code> / <code>FCtxIFV : Variable.Expression * Large.Term.Expression ==&gt; Fm</code> (<code>02_globvars.ML:371-372</code>).</p>",
    "(\194\172Fm.IFV(v, \240\157\155\153)) , (\194\172Ctx.IFV(v, \206\147))",
    [rel_entry "DefClassConditional", rel_entry "DefMetaGeneralisation", ("fv-op.html", "Free Variables Operator FV"), ("ffi-pred.html", "Free-For-Instantiation Predicate FFI")]),
 
-  ("ffi-pred.html", "FFI", "\\mathrm{FFI}", "Type-Qualified Free-For-Instantiation Hygiene Predicate (Fm.FFI, ClassTerm.FFI, AST Constructor: TpFFI)", "Predicate Symbol (Metatheoretic Side-Condition Predicate)", "X.Expression \195\151 Variable \195\151 Fm \226\134\146 Bool",
-   "Metalevel-1 type-qualified syntactic hygiene predicate <code>Fm.FFI((t:X.Expression), x, \240\157\155\151)</code> (qualified by <code>Fm.</code> when its 3rd argument is a formula, or <code>ClassTerm.FFI</code> when its 3rd argument is a class term) asserting that no free variable of term expression <code>t</code> becomes captured when substituted for free occurrences of variable <code>x</code> in <code>\240\157\155\151</code>.",
-   "<p><strong>SML AST Constructor:</strong> <code>HP (TpFFI of ('TERM * 'TERM * 'Variable_EXPRESSION))</code> in <code>Truth_p</code> (<code>typetheory.ML:760</code>).</p>",
+  ("ffi-pred.html", "FFI", "\\mathrm{FFI}", "Type-Qualified Free-For-Instantiation Hygiene Predicate (Fm.FFI, ClassTerm.FFI, AST Constructor: TpFFI)", "Predicate Symbol (Metatheoretic Side-Condition Predicate)", "X.Expression \195\151 Variable \195\151 Fm \226\134\146 Fm (= Bool.Expression; evaluates to Bool)",
+   "Metalevel-1 type-qualified syntactic hygiene predicate <code>Fm.FFI((t:X.Expression), x, \240\157\155\151)</code> (qualified by <code>Fm.</code> when its 3rd surface argument is a formula, or <code>ClassTerm.FFI</code> when its 3rd surface argument is a class term) asserting that no free variable of term expression <code>t</code> becomes captured when substituted for free occurrences of variable <code>x</code> in <code>\240\157\155\151</code>.",
+   "<p><strong>SML AST Constructor &amp; Argument Order:</strong> Stage 1a: <code>TpFFI of ('TERM * 'TERM * 'Variable_EXPRESSION)</code> in <code>Truth_p</code> (<code>typetheory.ML:798</code>); Stage 1b: <code>HPFFI = HP o TpFFI : Large.Term.Expression * Large.Term.Expression * Variable.Expression ==&gt; Truth.Expre</code>; Stage 1c: <code>FFFI = Fm_id o EInject o HPFFI : Large.Term.Expression * Large.Term.Expression * Variable.Expression ==&gt; Fm</code> (<code>02_globvars.ML:278,370</code>), together with the surface-order wrapper <code>FFFI_Term_Variable_Term_Truth_Expression (t, x, \240\157\155\151) = FFFI (\240\157\155\151, t, x)</code> (<code>02_globvars.ML:414</code>). In the underlying constructor <code>TpFFI (\240\157\155\151, t, x)</code>, the 3 tuple slots are <code>(where_in = \240\157\155\151, with_what = t, instead_of = x)</code>, which the printer <code>dStr</code> (<code>03_printers.ML:2606</code>) projects to the 3-argument surface display <code>Fm.FFI((t:X.Expression), x, \240\157\155\151)</code>.</p>",
    "Fm.FFI((t:X.Expression), x, \240\157\155\151)",
    [rel_entry "RulForallInstantiation", rel_entry "RulExistsInstantiation", rel_entry "AxmMetaClassComprehension", ("ifv-pred.html", "Binary Free-Variable Predicate IFV")]),
 
-  ("nfv-pred.html", "NFV", "\\mathrm{NFV}", "Non-Free-Variable Hygiene Predicate (NFV, AST Constructor: TpNFV)", "Predicate Symbol (Metatheoretic Side-Condition Predicate)", "Type \195\151 Variable \195\151 Fm \226\134\146 Bool",
+  ("nfv-pred.html", "NFV", "\\mathrm{NFV}", "Non-Free-Variable Hygiene Predicate (NFV, AST Constructor: NFV)", "Predicate Symbol (Metatheoretic Side-Condition Predicate)", "Type \195\151 Variable \195\151 Fm \226\134\146 Fm (= Bool.Expression; evaluates to Bool)",
    "Metalevel-1 syntactic hygiene predicate <code>NFV(X, x, (\240\157\155\131:Fm))</code> asserting that variable <code>x</code> of sort <code>X</code> does not occur free in formula <code>\240\157\155\131 : Fm</code>.",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpNFV ...)</code> in <code>typetheory.ML</code>. Used as the +1 meta-theory side condition in quantifier abstraction rules (FI/FA/EI/EA).</p>",
    "NFV(X, x, (\240\157\155\131:Fm))",
@@ -1702,19 +1702,19 @@ fun symbol_page_kernel_metadata slug =
          "No \226\128\148 Type-Qualified Metatheoretic Functional Symbol (Fm.FV, Ctx.FV, ClassTerm.FV, Syntactic Signature: A.Expression \226\134\146 Class.Expression)",
          ["DefClassConditional", "DefMetaGeneralisation"])
     | "ifv-pred.html" =>
-        ("HP (TpIFV of ('Variable_EXPRESSION * 'TERM)), HP (TpCtxIFV of ('Variable_EXPRESSION * 'VALUE))  [in datatype Truth_p, typetheory.ML:767-772]",
-         "1. Variable v : Variable; 2. Syntactic expression e : A.Expression (Fm, Ctx, or ClassTerm)",
-         "No \226\128\148 Type-Qualified Binary Metatheoretic Predicate Symbol (Fm.IFV, Ctx.IFV, ClassTerm.IFV, Syntactic Signature: Variable \195\151 A.Expression \226\134\146 Fm)",
+        ("Stage 1a: TpIFV of ('Variable_EXPRESSION * 'TERM) :: Truth_p  |  Stage 1b: HPIFV :: Truth.Expre  |  Stage 1c: FIFV :: Variable.Expression * Large.Term.Expression ==> Fm  [typetheory.ML:806, 02_globvars.ML:371]",
+         "1. Target variable v : Variable.Expression; 2. Syntactic expression e : Large.Term.Expression (Fm, Ctx, or ClassTerm)",
+         "No \226\128\148 2-ary Type-Qualified Metatheoretic Free-Variable Predicate Symbol (Not a Binder)",
          ["DefClassConditional", "DefMetaGeneralisation"])
     | "ffi-pred.html" =>
-        ("HP (TpFFI of ('TERM * 'TERM * 'Variable_EXPRESSION))  [in datatype Truth_p, typetheory.ML:760]",
-         "1. Replacement term t : X.Expression; 2. Target variable x : Variable; 3. Target expression \240\157\155\151 : Fm (or ClassTerm)",
-         "No \226\128\148 Type-Qualified Ternary Metatheoretic Predicate Symbol (Fm.FFI, ClassTerm.FFI, Syntactic Signature: X.Expression \195\151 Variable \195\151 Fm \226\134\146 Fm)",
+        ("Stage 1a: TpFFI of ('TERM * 'TERM * 'Variable_EXPRESSION) :: Truth_p  |  Stage 1b: HPFFI :: Truth.Expre  |  Stage 1c: FFFI (\240\157\155\151, t, x) / FFFI_Term_Variable_Term_Truth_Expression (t, x, \240\157\155\151) :: Fm  [typetheory.ML:798, 02_globvars.ML:278,370,414]",
+         "In SML AST TpFFI(\240\157\155\151, t, x): 1. Target expression \240\157\155\151 : Large.Term.Expression (where_in); 2. Replacement term t : Large.Term.Expression (with_what); 3. Target variable x : Variable.Expression (instead_of). Displayed by dStr (03_printers.ML:2606) in 3-argument surface order Fm.FFI((t:X.Expression), x, \240\157\155\151).",
+         "No \226\128\148 3-ary Type-Qualified Metatheoretic Capture-Avoidance Predicate Symbol (Not a Binder)",
          ["RulForallInstantiation", "RulExistsInstantiation", "AxmMetaClassComprehension"])
     | "nfv-pred.html" =>
-        ("HP (TpNFV ...)  [in datatype Truth_p, typetheory.ML]",
+        ("NFV of (Huge.Col.Expression * Variable.Expression * Truth.Expression.Expression) :: SideCond  [08_tactics.ML:841]",
          "1. Sort X : Type; 2. Variable x : Variable; 3. Formula \240\157\155\131 : Fm",
-         "No \226\128\148 Ternary Metatheoretic Hygiene Predicate Symbol (Syntactic Signature: Type \195\151 Variable \195\151 Fm \226\134\146 Fm)",
+         "No \226\128\148 3-ary Metatheoretic Hygiene Predicate Symbol (Not a Binder)",
          ["RulForallAbstraction", "RulExistsAbstraction"])
     | "turnstile-derivability.html" =>
         ("HP (TpHolds of ('Theory_EXP * 'Ctx_EXP * 'Truth_Expression_EXP))  [in datatype Truth_p, typetheory.ML:682]",
@@ -2194,8 +2194,8 @@ val formation_rule_catalog : (string * string * string * string * string) list =
    "(((A \226\136\183 UCol), (UExpression \226\136\183 (UCol \226\159\190 UCol))) \226\148\128\226\148\128\226\148\128 ((addexpr A \226\136\183 UCol) \226\134\166 A.Expression))",
    "Metatheoretic sort and conglomerate type formation rule across UCol, Huge_Col (LPredicate : Class \226\134\146 Bool), and MKTD2-system type constructors (TArrow, TIff, TProd, UUnit, UVoid)."),
   ("FormMetaHygiene", "F.16", "Metatheoretic Reflection, Derivability & Hygiene Formation Rule",
-   "(((t \226\136\183 Large.Term.Expression), (x \226\136\183 Variable.Expression), (\240\157\155\151 \226\136\183 Fm.Expression)) \226\148\128\226\148\128\226\148\128 ((HP (TpFFI (TClass, t, x, \240\157\155\151)) \226\136\183 Truth.Expre) \226\134\166 Fm.FFI(t, x, \240\157\155\151)))",
-   "Metalevel 2 reflection, derivability, and syntactic hygiene formation rule: operates on reified Level-2 syntactic expressions (Large.Term.Expression / Fm.Expression via HQuote / HLT) to form TpFFI, TpIFV, TpCtxIFV, TpNFV, TpHolds (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151), and Goedel coding operators (Enc, Dec, Emb).")
+   "(((\240\157\155\151 \226\136\183 Large.Term.Expression), (t \226\136\183 Large.Term.Expression), (x \226\136\183 Variable.Expression), (TpFFI \226\136\183 ((Large.Term.Expression \195\151 Large.Term.Expression \195\151 Variable.Expression) \226\159\190 Truth_p))) \226\148\128\226\148\128\226\148\128 ((FFFI (\240\157\155\151, t, x) \226\136\183 Fm) \226\134\166 Fm.FFI(t, x, \240\157\155\151)))",
+   "Metalevel-1 reflection, derivability, and syntactic hygiene formation rule: operates on reified syntactic expressions (Large.Term.Expression / Variable.Expression via HQuote / HLT) to form FFFI (\240\157\155\151, t, x) = Fm_id (EInject (HP (TpFFI (\240\157\155\151, t, x)))) (displayed by dStr in 03_printers.ML:2606 as Fm.FFI(t, x, \240\157\155\151)), FIFV, FCtxIFV, NFV, FHolds (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151), and Goedel coding operators (Enc, Dec, Emb).")
 ];
 
 fun lookup_formation_catalog form_id =
@@ -2392,17 +2392,17 @@ fun symbol_formation_rule_info slug =
         | "transfinite-approx-pred.html" =>
             ("FormBinaryClassPred", "(((G \226\136\183 Class.Expression), (g \226\136\183 Class.Expression), (FTransfiniteApprox_Class_Class_Truth_Expression \226\136\183 ((Class.Expression \195\151 Class.Expression) \226\159\190 Truth.Expression))) \226\148\128\226\148\128\226\148\128 ((FTransfiniteApprox (G, g) \226\136\183 Fm) \226\134\166 TransfiniteApprox(G, g)))")
         | "ffi-pred.html" =>
-            ("FormMetaHygiene", "(((t \226\136\183 Large.Term.Expression), (x \226\136\183 Variable.Expression), (\240\157\155\151 \226\136\183 Fm.Expression)) \226\148\128\226\148\128\226\148\128 ((HP (TpFFI (TClass, t, x, \240\157\155\151)) \226\136\183 Truth.Expre) \226\134\166 Fm.FFI(t, x, \240\157\155\151)))")
+            ("FormMetaHygiene", "(((\240\157\155\151 \226\136\183 Large.Term.Expression), (t \226\136\183 Large.Term.Expression), (x \226\136\183 Variable.Expression), (TpFFI \226\136\183 ((Large.Term.Expression \195\151 Large.Term.Expression \195\151 Variable.Expression) \226\159\190 Truth_p))) \226\148\128\226\148\128\226\148\128 ((FFFI (\240\157\155\151, t, x) \226\136\183 Fm) \226\134\166 Fm.FFI(t, x, \240\157\155\151)))")
         | "ifv-pred.html" =>
-            ("FormMetaHygiene", "(((v \226\136\183 Variable.Expression), (\240\157\155\151 \226\136\183 Fm.Expression)) \226\148\128\226\148\128\226\148\128 ((HP (TpIFV (TClass, v, \240\157\155\151)) \226\136\183 Truth.Expre) \226\134\166 Fm.IFV(v, \240\157\155\151)))")
+            ("FormMetaHygiene", "(((v \226\136\183 Variable.Expression), (\240\157\155\151 \226\136\183 Large.Term.Expression), (TpIFV \226\136\183 ((Variable.Expression \195\151 Large.Term.Expression) \226\159\190 Truth_p))) \226\148\128\226\148\128\226\148\128 ((FIFV (v, \240\157\155\151) \226\136\183 Fm) \226\134\166 Fm.IFV(v, \240\157\155\151)))")
         | "fv-op.html" =>
-            ("FormMetaHygiene", "((\240\157\155\151 \226\136\183 Fm.Expression) \226\148\128\226\148\128\226\148\128 ((Fm.FV(\240\157\155\151) \226\136\183 Class.Expression)))")
+            ("FormMetaHygiene", "(((\240\157\155\151 \226\136\183 Large.Term.Expression), (CpFV \226\136\183 (Large.Term.Expression \226\159\190 Class_p))) \226\148\128\226\148\128\226\148\128 ((CFV \240\157\155\151 \226\136\183 Class.Expression) \226\134\166 Fm.FV(\240\157\155\151)))")
         | "nfv-pred.html" =>
-            ("FormMetaHygiene", "(((X \226\136\183 UCol), (x \226\136\183 Variable.Expression), (\240\157\155\131 \226\136\183 Fm.Expression)) \226\148\128\226\148\128\226\148\128 ((HP (TpNFV (X, x, \240\157\155\131)) \226\136\183 Truth.Expre) \226\134\166 NFV(X, x, \240\157\155\131)))")
+            ("FormMetaHygiene", "(((X \226\136\183 Huge.Col.Expression), (x \226\136\183 Variable.Expression), (\240\157\155\131 \226\136\183 Truth.Expression.Expression)) \226\148\128\226\148\128\226\148\128 ((NFV (X, x, \240\157\155\131) \226\136\183 SideCond) \226\134\166 NFV(X, x, (\240\157\155\131:Fm))))")
         | "fresh-pred.html" =>
-            ("FormMetaHygiene", "(((x \226\136\183 Variable.Expression), (\240\157\155\131 \226\136\183 Fm.Expression)) \226\148\128\226\148\128\226\148\128 ((FNeg (EInject (HP (TpIFV (TClass, x, \240\157\155\131)))) \226\136\183 Fm) \226\134\166 Fresh(x, \240\157\155\131)))")
+            ("FormMetaHygiene", "(((x \226\136\183 Variable.Expression), (\240\157\155\131 \226\136\183 Large.Term.Expression)) \226\148\128\226\148\128\226\148\128 ((FNeg (FIFV (x, \240\157\155\131)) \226\136\183 Fm) \226\134\166 Fresh(x, \240\157\155\131)))")
         | "hygiene-ffi-fv.html" =>
-            ("FormMetaHygiene", "(((t \226\136\183 Large.Term.Expression), (x \226\136\183 Variable.Expression), (\240\157\155\151 \226\136\183 Fm.Expression)) \226\148\128\226\148\128\226\148\128 ((HP (TpFFI (TClass, t, x, \240\157\155\151)) \226\136\183 Truth.Expre) \226\134\166 Fm.FFI(t, x, \240\157\155\151)))")
+            ("FormMetaHygiene", "(((\240\157\155\151 \226\136\183 Large.Term.Expression), (t \226\136\183 Large.Term.Expression), (x \226\136\183 Variable.Expression), (TpFFI \226\136\183 ((Large.Term.Expression \195\151 Large.Term.Expression \195\151 Variable.Expression) \226\159\190 Truth_p))) \226\148\128\226\148\128\226\148\128 ((FFFI (\240\157\155\151, t, x) \226\136\183 Fm) \226\134\166 Fm.FFI(t, x, \240\157\155\151)))")
         | "turnstile-derivability.html" =>
             ("FormMetaHygiene", "(((\240\157\152\158 \226\136\183 Theory.Expression), (\206\147 \226\136\183 Ctx.Expression), (\240\157\155\151 \226\136\183 Truth.Expression)) \226\148\128\226\148\128\226\148\128 ((FHolds (\240\157\152\158, EInject (HA (ApStmt (\206\147, \240\157\155\151)))) \226\136\183 Fm) \226\134\166 (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151)))")
         | "enc.html" =>
@@ -2472,9 +2472,9 @@ fun symbol_formation_rule_info slug =
 
 fun formation_rule_metalevel_badge form_id =
   if form_id = "FormMetaHygiene" then
-    "<span class=\"metalevel-badge\" title=\"Metalevel 2: Operates on reflected Level-2 syntactic terms (Large.Term.Expression / Fm.Expression via HQuote / HLT)\">2</span> <span style=\"color: #c084fc; font-weight: 600;\">Metalevel 2 (Reflected Syntax &amp; Hygiene Layer: <code>.Expression.Expression</code>)</span>"
+    "<span class=\"metalevel-badge lvl-1\" title=\"Metalevel 1 (+1 prefix meta-theory: side conditions, syntactic hygiene, and reflected AST formation judgements)\">1</span> <span style=\"color: #c084fc; font-weight: 600;\">Metalevel 1 (+1 Metatheory: Side Conditions, Syntactic Hygiene &amp; Reflected AST Layer)</span>"
   else
-    "<span class=\"metalevel-badge\" title=\"Metalevel 1: SML AST Constructor typing judgement mapping Stage 1a/1b/1c constructors to Level-1 .Expression AST nodes\">1</span> <span style=\"color: #c084fc; font-weight: 600;\">Metalevel 1 (Syntactic Expression AST Layer: <code>Class_p / Truth_p \226\134\166 .Expre \226\134\166 .Expression</code>)</span>";
+    "<span class=\"metalevel-badge lvl-1\" title=\"Metalevel 1 (+1 prefix meta-theory: SML AST constructor formation judgement)\">1</span> <span style=\"color: #c084fc; font-weight: 600;\">Metalevel 1 (+1 Metatheory: Syntactic Expression AST Layer <code>Class_p / Truth_p \226\134\166 .Expre \226\134\166 .Expression</code>)</span>";
 
 fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, form_desc) =
   let

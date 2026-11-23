@@ -409,6 +409,10 @@ val FUniq_FmTyBound_Truth_Expression     : Fm_TyBound_t -> Truth.Expression = FU
 val FExisUniq_FmTyBound_Truth_Expression : Fm_TyBound_t -> Truth.Expression = FExisUniq;
 val FHolds_Stmt_Truth_Expression         : Stmt.Expression -> Truth.Expression = FHolds;
 val FFFI_LargeTerm_LargeTerm_Variable_Truth_Expression : Large.Term.Expression * Large.Term.Expression * Variable.Expression -> Truth.Expression = FFFI;
+fun HPFFI_Term_Variable_Term (t : Large.Term.Expression, x : Variable.Expression, phi : Large.Term.Expression) : Truth.Expre =
+  HP (TpFFI (phi, t, x));
+fun FFFI_Term_Variable_Term_Truth_Expression (t : Large.Term.Expression, x : Variable.Expression, phi : Large.Term.Expression) : Truth.Expression =
+  FFFI (phi, t, x);
 val FIFV_Variable_LargeTerm_Truth_Expression : Variable.Expression * Large.Term.Expression -> Truth.Expression = FIFV;
 val FCtxIFV_Variable_LargeObj_Truth_Expression : Variable.Expression * Large.Obj.Expression -> Truth.Expression = FCtxIFV;
 

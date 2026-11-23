@@ -557,10 +557,11 @@ val ast_ctor_word_symbols : (string * string * string * string) list = [
   ("HPHolds",        "symbols/turnstile-derivability.html", "Head symbol constructor HPHolds = HP o TpHolds (02_globvars.ML:279)", "\\mathtt{HPHolds}"),
   ("FHolds",         "symbols/turnstile-derivability.html", "Formula constructor FHolds : Stmt.Expression ==> Truth.Expression (02_globvars.ML:371)", "\\mathtt{FHolds}"),
   ("FHolds_Stmt_Truth_Expression", "symbols/turnstile-derivability.html", "Canonical type-postfixed constructor FHolds_Stmt_Truth_Expression : Stmt.Expression ==> Truth.Expression (02_globvars.ML:414)", "\\mathtt{FHolds\\_Stmt\\_Truth\\_Expression}"),
-  ("TpFFI",          "symbols/ffi-pred.html", "Pattern constructor TpFFI : Large_Term.Expression * Large_Term.Expression * Variable.Expression ==> Truth_p (typetheory.ML:798)", "\\mathtt{TpFFI}"),
-  ("HPFFI",          "symbols/ffi-pred.html", "Head symbol constructor HPFFI = HP o TpFFI (02_globvars.ML:280)", "\\mathtt{HPFFI}"),
-  ("FFFI",           "symbols/ffi-pred.html", "Formula constructor FFFI (02_globvars.ML:372)", "\\mathtt{FFFI}"),
-  ("FFFI_LargeTerm_LargeTerm_Variable_Truth_Expression", "symbols/ffi-pred.html", "Canonical type-postfixed constructor FFFI_LargeTerm_LargeTerm_Variable_Truth_Expression (02_globvars.ML:415)", "\\mathtt{FFFI\\_LargeTerm\\_LargeTerm\\_Variable\\_Truth\\_Expression}"),
+  ("TpFFI",          "symbols/ffi-pred.html", "Pattern constructor TpFFI : Large.Term.Expression * Large.Term.Expression * Variable.Expression ==> Truth_p (takes (where_in, with_what, instead_of), typetheory.ML:798)", "\\mathtt{TpFFI}"),
+  ("HPFFI",          "symbols/ffi-pred.html", "Head symbol constructor HPFFI = HP o TpFFI : Large.Term.Expression * Large.Term.Expression * Variable.Expression ==> Truth.Expre (02_globvars.ML:278)", "\\mathtt{HPFFI}"),
+  ("FFFI",           "symbols/ffi-pred.html", "Formula constructor FFFI = Fm_id o EInject o HPFFI : Large.Term.Expression * Large.Term.Expression * Variable.Expression ==> Fm (02_globvars.ML:370)", "\\mathtt{FFFI}"),
+  ("FFFI_LargeTerm_LargeTerm_Variable_Truth_Expression", "symbols/ffi-pred.html", "Canonical type-postfixed constructor FFFI_LargeTerm_LargeTerm_Variable_Truth_Expression (02_globvars.ML:411)", "\\mathtt{FFFI\\_LargeTerm\\_LargeTerm\\_Variable\\_Truth\\_Expression}"),
+  ("FFFI_Term_Variable_Term_Truth_Expression", "symbols/ffi-pred.html", "Surface-order 3-argument constructor FFFI_Term_Variable_Term_Truth_Expression (t, x, phi) = FFFI (phi, t, x) : Large.Term.Expression * Variable.Expression * Large.Term.Expression ==> Fm (02_globvars.ML:414)", "\\mathtt{FFFI\\_Term\\_Variable\\_Term\\_Truth\\_Expression}"),
   ("TpIFV",          "symbols/ifv-pred.html", "Pattern constructor TpIFV : Variable.Expression * Large_Term.Expression ==> Truth_p (typetheory.ML:806)", "\\mathtt{TpIFV}"),
   ("HPIFV",          "symbols/ifv-pred.html", "Head symbol constructor HPIFV = HP o TpIFV (02_globvars.ML:281)", "\\mathtt{HPIFV}"),
   ("FIFV",           "symbols/ifv-pred.html", "Formula constructor FIFV (02_globvars.ML:373)", "\\mathtt{FIFV}"),
@@ -1889,7 +1890,7 @@ fun extract_rule_judgements_and_side (rname: string, scl: SideCond list) : (stri
               val js = [
                 termIsOfstr (str_t, str_X ^ ".Expression"),
                 termIsOfstr (str_X, "Type"),
-                varIsOfstr (str_x, "Name"),
+                varIsOfstr (str_x, "Variable"),
                 termIsOfstr (str_phi, "Fm")
               ]
               val jacc' = List.foldl (fn (j, a) => add_uniq j a) jacc js
@@ -1904,7 +1905,7 @@ fun extract_rule_judgements_and_side (rname: string, scl: SideCond list) : (stri
               val str_beta  = Truth.Expression.Expression.dStr dStr_init evbeta
               val js = [
                 termIsOfstr (str_X, "Type"),
-                varIsOfstr (str_x, "Name"),
+                varIsOfstr (str_x, "Variable"),
                 termIsOfstr (str_alpha, "Fm"),
                 termIsOfstr (str_beta, "Fm")
               ]
@@ -1928,7 +1929,7 @@ fun extract_rule_judgements_and_side (rname: string, scl: SideCond list) : (stri
           val str_X = Huge.Col.Expression.dStr dStr_init (EVar GlobVar.vX)
           val str_a = Truth.Expression.Expression.dStr dStr_init (EVar GlobVar.valpha)
         in
-          [varIsOfstr (str_x, "Name"), termIsOfstr (str_X, "Type"), termIsOfstr (str_a, "Fm")]
+          [varIsOfstr (str_x, "Variable"), termIsOfstr (str_X, "Type"), termIsOfstr (str_a, "Fm")]
         end
       else []
     val judgements_str =
@@ -2309,7 +2310,7 @@ fun verify_kernel_entries_consistency () =
         val _ =
           if ename = "RulExistsAbstraction" andalso not (String.isSubstring "(\226\136\131(\226\166\131x\226\166\132:\226\159\166X\226\159\167)\226\159\166\240\157\155\130\226\159\167)\226\128\148\226\134\146\226\159\166\240\157\155\131\226\159\167" c_formula) then
             raise Fail ("RulExistsAbstraction conclusion mismatch: " ^ c_formula)
-          else if ename = "RulClassComprehension" andalso (c_judg <> "[(x:Name), (\240\157\155\151:Fm)]" orelse c_side <> "\226\138\164") then
+          else if ename = "RulClassComprehension" andalso (c_judg <> "[(x:Variable), (\240\157\155\151:Fm)]" orelse c_side <> "\226\138\164") then
             raise Fail ("RulClassComprehension Judgements/Side Condition mismatch: judgements=" ^ c_judg ^ ", side=" ^ c_side)
           else ()
       in
