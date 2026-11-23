@@ -210,6 +210,10 @@ struct
   **)
   fun TightDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "DefTightClass" [U', B'];
   fun OmegaSetAx () : Thm = (OmegaSetAx_Stmt_Expression (), OmegaSetAx_prf ());
+  fun IfTrueAx (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : Thm =
+    (IfTrueAx_Stmt_Expression phi A B, IfTrueAx_prf phi A B);
+  fun IfFalseAx (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : Thm =
+    (IfFalseAx_Stmt_Expression phi A B, IfFalseAx_prf phi A B);
   (** PREVIOUS:
   fun UniverseDef (U': LVariable) : Thm = (UniverseDef_Stmt_Expression U', UniverseDef_prf U');
   **)
@@ -340,6 +344,8 @@ struct
     | PTightDef_prf (U,B) => KernelDefinitions.lookup_stmt "DefTightClass" [U, B]
     **)
     | POmegaSetAx_prf => OmegaSetAx_Stmt_Expression ()
+    | PIfTrueAx_prf (phi, A, B) => IfTrueAx_Stmt_Expression phi A B
+    | PIfFalseAx_prf (phi, A, B) => IfFalseAx_Stmt_Expression phi A B
     (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PUniverseDef_prf U => KernelDefinitions.lookup_stmt "DefGrothendieckUniverse" [U]
     | PSemiSingletonDef_prf (s,x,y) => KernelDefinitions.lookup_stmt "DefSemiSingleton" [s,x,y]
@@ -452,6 +458,8 @@ struct
     | PTightDef_prf (U,B) => TightDef U B
     **)
     | POmegaSetAx_prf => OmegaSetAx ()
+    | PIfTrueAx_prf (phi, A, B) => IfTrueAx phi A B
+    | PIfFalseAx_prf (phi, A, B) => IfFalseAx phi A B
     (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
     | PUniverseDef_prf U => UniverseDef U
     | PSemiSingletonDef_prf (s,x,y) => SemiSingletonDef s x y
@@ -545,6 +553,8 @@ struct
   | PTightDef_prf _ => []
   **)
   | POmegaSetAx_prf => []
+  | PIfTrueAx_prf _ => []
+  | PIfFalseAx_prf _ => []
   (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PUniverseDef_prf _ => []
   | PSemiSingletonDef_prf _ => []
@@ -853,6 +863,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PTightDef_prf (U, B) => (TightDef U B, [])
   **)
   | POmegaSetAx_prf => (OmegaSetAx (), [])
+  | PIfTrueAx_prf (phi, A, B) => (IfTrueAx phi A B, [])
+  | PIfFalseAx_prf (phi, A, B) => (IfFalseAx phi A B, [])
   (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
   | PUniverseDef_prf U => (UniverseDef U, [])
   | PSemiSingletonDef_prf (s, x, y) => (SemiSingletonDef s x y, [])
@@ -944,6 +956,12 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PTightDef_prf _ => true
       **)
       | POmegaSetAx_prf => true
+      | PIfTrueAx_prf (phi, A, B) =>
+          KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 A
+          andalso KernelDefinitions.is_object_level_class0 B
+      | PIfFalseAx_prf (phi, A, B) =>
+          KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 A
+          andalso KernelDefinitions.is_object_level_class0 B
       (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
       | PUniverseDef_prf _ => true
       | PSemiSingletonDef_prf _ => true
@@ -1032,6 +1050,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PCardLessOrderAx_prf _ => ["CardLessOrderAx"]
       | PPairSetAx_prf _ => ["PairSetAx"]
       | POmegaSetAx_prf => ["AxmOmegaIsSet"]
+      | PIfTrueAx_prf _ => ["AxmIfTrue"]
+      | PIfFalseAx_prf _ => ["AxmIfFalse"]
       | PVUniverseAx_prf => ["AxmUniversalClassIsUniverseBackup"]
       | PImplR_prf p1 => axioms_used p1
       | PAnd1L_prf (_, p1) => axioms_used p1
@@ -1159,6 +1179,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
             | PCardLessOrderAx_prf _ => leaf "PCardLessOrderAx_prf"
             | PPairSetAx_prf _ => leaf "PPairSetAx_prf"
             | POmegaSetAx_prf => leaf "POmegaSetAx_prf"
+            | PIfTrueAx_prf _ => leaf "PIfTrueAx_prf"
+            | PIfFalseAx_prf _ => leaf "PIfFalseAx_prf"
             | PVUniverseAx_prf => leaf "PVUniverseAx_prf"
             | PImplR_prf p1 => unary "PImplR_prf" p1
             | PAnd1L_prf (_, p1) => unary "PAnd1L_prf" p1

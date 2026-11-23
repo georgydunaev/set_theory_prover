@@ -324,6 +324,14 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PCardLessOrderAx_prf (A, B) => isLV A orelse isLV B
     | PPairSetAx_prf (A, B) => isLV A orelse isLV B
     | POmegaSetAx_prf => false
+    | PIfTrueAx_prf (phi, A, B) =>
+        (Truth.Expression.isFree ifz phi)
+          orelse (Class.Expression.isFree ifz A)
+          orelse (Class.Expression.isFree ifz B)
+    | PIfFalseAx_prf (phi, A, B) =>
+        (Truth.Expression.isFree ifz phi)
+          orelse (Class.Expression.isFree ifz A)
+          orelse (Class.Expression.isFree ifz B)
     | PVUniverseAx_prf => false
   end
 ;

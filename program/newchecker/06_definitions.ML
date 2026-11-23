@@ -1257,6 +1257,33 @@ fun UniverseDef_Stmt_Expression ...
 fun OmegaSetAx_Stmt_Expression () : Stmt.Expression =
   Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Set (EInject (HC CpOmega))));
 
+(** Rules: IfTrueAx / IfFalseAx (3.22a / 3.22b conditional elimination):
+      |- phi --> ((IF phi THEN A ELSE B FI) = A)
+      |- (~phi) --> ((IF phi THEN A ELSE B FI) = B)
+    [WHY] Before these rules the class conditional EIf was characterised only by the
+    metalevel schema 3.22 DefClassConditional (under TpHolds), so no object-level proof could
+    reason about F(a) (DefValueAtArg) or anything built on it.  Soundness / conservativity:
+    in MK, IF phi THEN A ELSE B FI is eliminable as { v | (phi /\ v in A) \/ (~phi /\ v in B) }
+    (exactly 3.22), and both rules hold for that class by ComprAx and extensionality.
+    Guard: phi, A, B must be object-level (Fm_0 / Class_0), as for ComprAx, so no reflection
+    (TpHolds, FFI, IFV, Enc, ...) can enter through the conditional. **)
+fun if_ax_guard (rule: string) (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : unit =
+  if KernelDefinitions.is_object_level_fm0 phi
+     andalso KernelDefinitions.is_object_level_class0 A
+     andalso KernelDefinitions.is_object_level_class0 B
+  then ()
+  else ERROR (rule ^ ": phi, A, B must be object-level (Fm_0 / Class_0)");
+
+fun IfTrueAx_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : Stmt.Expression =
+  (if_ax_guard "IfTrueAx" phi A B;
+   Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+     (Fm_EQuote (Impl phi (Eq (EIf (phi, A, B)) A))));
+
+fun IfFalseAx_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : Stmt.Expression =
+  (if_ax_guard "IfFalseAx" phi A B;
+   Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+     (Fm_EQuote (Impl (Neg phi) (Eq (EIf (phi, A, B)) B))));
+
 (** Rule: VUniverseAx (Backup axiom for 3.69: (V universe)) **)
 fun VUniverseAx_Stmt_Expression () : Stmt.Expression =
   Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (EInject (HP (TpUniverse Sets))));

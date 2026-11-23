@@ -441,6 +441,7 @@ struct
         case (s, t) of
             (EInject (HC (CpKappa (Fm_LBound_id b1))), EInject (HC (CpKappa (Fm_LBound_id b2)))) =>
               kappa_cong env (s, b1) (t, b2)
+          | (EIf (p, a, b), EIf (p', a', b')) => if_cong env (p, a, b) (p', a', b')
           | _ =>
               let
                 val (us0, ut0) = unfold_class_pair s t
@@ -450,6 +451,41 @@ struct
               in
                 eq_trans env us (eq_trans env mid (eq_sym env ut))
               end
+
+    (* G |- (IF p THEN a ELSE b FI) = (IF p' THEN a' ELSE b' FI)
+       by cases on  p \/ ~p  (A12), using IfTrueAx / IfFalseAx (3.22a / 3.22b) in each branch. *)
+    and if_cong (env: env) (p, a, b) (p', a', b') : Thm =
+      let
+        val gl = #gl env
+        val (pf, pr) = fcong env p p'
+        val ea = tcong env a a'
+        val eb = tcong env b b'
+        (* p :: gl |- IF1 = IF2 *)
+        val case_t =
+          let
+            val envp = { gl = p :: gl, eqs = [] } : env
+            val hp = hyp p gl
+            val hp' = MP hp (lift [p] pf)
+            val e1 = MP hp (weak_g envp (Thm.IfTrueAx p a b))
+            val e2 = MP hp' (weak_g envp (Thm.IfTrueAx p' a' b'))
+          in
+            eq_trans envp e1 (eq_trans envp (lift [p] ea) (eq_sym envp e2))
+          end
+        (* ~p :: gl |- IF1 = IF2 *)
+        val case_f =
+          let
+            val np = Neg p
+            val envn = { gl = np :: gl, eqs = [] } : env
+            val hn = hyp np gl
+            val hn' = MP hn (lift [np] (neg_imp env p p' pr))
+            val e1 = MP hn (weak_g envn (Thm.IfFalseAx p a b))
+            val e2 = MP hn' (weak_g envn (Thm.IfFalseAx p' a' b'))
+          in
+            eq_trans envn e1 (eq_trans envn (lift [np] eb) (eq_sym envn e2))
+          end
+      in
+        MP (A12 (ctx_l gl) p) (ImplR (OrL case_t case_f))
+      end
 
     (* G |- { w | psi } = { w' | psi' }   by extensionality *)
     and kappa_cong (env: env) (k1, b1) (k2, b2) : Thm =

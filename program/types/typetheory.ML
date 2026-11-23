@@ -353,6 +353,9 @@ datatype
   | PCardLessOrderAx_prf of 'LVariable * 'LVariable
   | PPairSetAx_prf  of   'LVariable * 'LVariable
   | POmegaSetAx_prf
+  (* 3.22a/3.22b conditional elimination (IfTrueAx / IfFalseAx): phi, A, B *)
+  | PIfTrueAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION
+  | PIfFalseAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION
   | PVUniverseAx_prf
 ;
 
