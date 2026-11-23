@@ -36,6 +36,10 @@ val elem_iff_theorems : (string * Thm) list =
    blocked, not worked around: the kernel characterises EIf and TpExisUniq only by the
    metalevel schemas DefClassConditional / DefExistsUniqueBinder (TpHolds), with no
    object-level rule to reason with.  Closing that gap is a kernel decision. *)
+(* [WHY] Only the names are kept: the verified congruence Thm values (nested F(a)/IF
+   proofs, e.g. DefOrdMulLaws) are large, and retaining all of them pushed the export
+   (export_theory_db.ML = kernel + HTML generators) over the 4 GiB container limit:
+   OOM-kill, EXIT 137, 2026-11-23.  Each theorem is still fully verified at load time. *)
 val (congruence_theorems, congruence_blocked) =
   List.foldr
     (fn (nm, (ok, blocked)) =>
@@ -43,7 +47,7 @@ val (congruence_theorems, congruence_blocked) =
          val c = KernelDefinitions.lookup_cert nm
        in
          if EqSubst.is_congruence_candidate c then
-           ((nm, DefGen.verify nm (EqSubst.congruence_thm c)) :: ok, blocked)
+           ((ignore (DefGen.verify nm (EqSubst.congruence_thm c)); nm) :: ok, blocked)
            handle EqSubst.EqSubstError m => (ok, (nm, m) :: blocked)
          else (ok, blocked)
        end)
