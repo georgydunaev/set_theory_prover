@@ -1930,6 +1930,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
         sInter
       ^ (Class.Expression.dStr (dsz:dStr.state) t)
     )
+(* [WHY] CpIf retired 2026-11-24 (typetheory.ML); EIf is printed by sion_dStr in 01_core_ast.ML.
   | CpIf (p,t1,t2) => (
       string_termantiq (SOME (ref Color_Off)) (
         "IF "
@@ -1952,6 +1953,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
       ^ ")"
       *)
     )
+*)
   | CpImage (t1,t2) => (
         (Class.Expression.dStr (dsz:dStr.state) t1)
       ^ (Colorise (ref IPurple) "[")

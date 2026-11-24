@@ -591,11 +591,6 @@ fun Class_Expre_isFree
     | CpSingleton t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpDom t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpPower t  => Class.Expression.isFree (ifz:isFree.state) t
-    | CpIf (p,t1,t2) => (
-             (Class.Expression.isFree (ifz:isFree.state) t1)
-      orelse (Class.Expression.isFree (ifz:isFree.state) t2)
-      orelse (Truth.Expression.isFree (ifz:isFree.state) p)
-      )
     | CpImage (t1,t2) => (
              (Class.Expression.isFree (ifz:isFree.state) t1)
       orelse (Class.Expression.isFree (ifz:isFree.state) t2)       )
@@ -1662,7 +1657,6 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
     | CpSingleton       t => Option.map CpSingleton (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpDom       t => Option.map CpDom (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpPower       t => Option.map CpPower (Class.Expression.simSubst (ssz:simSubst.state) t)
-    | CpIf (p, t1,t2) => Option.mymap3 (fn q => fn a => fn b => CpIf (q, a, b)) (Truth.Expression.simSubst ssz p) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
     | CpImage (t1,t2) => Option.mymap2 (curry CpImage) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
     | CpUPair (t1,t2) => Option.mymap2 (curry CpUPair) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
     | CpOPair (t1,t2) => Option.mymap2 (curry CpOPair) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)

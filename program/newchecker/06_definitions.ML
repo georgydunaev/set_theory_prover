@@ -142,8 +142,6 @@ struct
              | CpValOf (a, b) => free_vars_class bound a @ free_vars_class bound b
              | CpBinUnion (a, b) => free_vars_class bound a @ free_vars_class bound b
              | CpBinInter (a, b) => free_vars_class bound a @ free_vars_class bound b
-             | CpIf (p, a, b) =>
-                 free_vars_truth bound p @ free_vars_class bound a @ free_vars_class bound b
              | CpSymbol (_, _, vals) =>
                  List.concat
                    (List.map
@@ -254,8 +252,6 @@ struct
              | CpValOf (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
              | CpBinUnion (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
              | CpBinInter (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
-             | CpIf (p, a, b) =>
-                 is_object_level_fm0 p andalso is_object_level_class0 a andalso is_object_level_class0 b
              | CpSymbol (_, _, vals) =>
                  List.all
                    (fn EInject (HLO (VClass c)) => is_object_level_class0 c
@@ -374,8 +370,6 @@ struct
                | CpValOf (a, b) => class_contains_class target a orelse class_contains_class target b
                | CpBinUnion (a, b) => class_contains_class target a orelse class_contains_class target b
                | CpBinInter (a, b) => class_contains_class target a orelse class_contains_class target b
-               | CpIf (p, a, b) =>
-                   truth_contains_class target p orelse class_contains_class target a orelse class_contains_class target b
                | CpSymbol (_, _, vals) =>
                    List.exists
                      (fn EInject (HLO (VClass c)) => class_contains_class target c
@@ -496,10 +490,6 @@ struct
              | CpValOf (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
              | CpBinUnion (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
              | CpBinInter (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
-             | CpIf (p, a, b) =>
-                 truth_contains_pred_head lhs_sample p orelse
-                 class_contains_pred_head lhs_sample a orelse
-                 class_contains_pred_head lhs_sample b
              | CpSymbol (_, _, vals) =>
                  List.exists
                    (fn EInject (HLO (VClass c)) => class_contains_pred_head lhs_sample c

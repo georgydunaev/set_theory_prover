@@ -25,7 +25,7 @@
   Trust: no new rules, no axioms.  Every step is an existing ThmWithPrf rule or a shared helper;
   results are re-verified by Thm.checkPipeline and Thm.slow_check in def_generators_apply.ML.
   EIf is handled by if_cong (3.22a/b).  Defined class heads reuse their cached closed
-  congruence lemma (see "congruence-lemma reuse").  Unsupported nodes (ESubst, CpIf, CpEps,
+  congruence lemma (see "congruence-lemma reuse").  Unsupported nodes (ESubst, CpEps,
   CpIota, TpUniq, TpExisUniq, metalevel reflection, non-Class binders) raise EqSubstError
   instead of guessing.
 

@@ -444,7 +444,7 @@ struct
         in
           case rest5 of
             TOK_IDENT "FI" :: TOK_RANTI :: rest6 =>
-              (EInject (HC (CpIf (cond, tThen, tElse))), rest6)
+              (EIf (cond, tThen, tElse), rest6)
           | _ => raise AnsiiParseError "Expected 'FI|]' closing [|IF ... FI|]"
         end
     | TOK_IDENT "IF" :: rest =>
@@ -463,7 +463,7 @@ struct
         in
           case rest5 of
             TOK_IDENT "FI" :: rest6 =>
-              (EInject (HC (CpIf (cond, tThen, tElse))), rest6)
+              (EIf (cond, tThen, tElse), rest6)
           | _ => raise AnsiiParseError "Expected 'FI' closing IF ... FI"
         end
     | TOK_LANTI :: TOK_IDENT s :: TOK_RANTI :: rest =>
@@ -545,7 +545,7 @@ struct
         in
           case rest5 of
             TOK_IDENT "FI" :: TOK_RPAREN :: rest6 =>
-              (EInject (HC (CpIf (cond, tThen, tElse))), rest6)
+              (EIf (cond, tThen, tElse), rest6)
           | _ => raise AnsiiParseError "Expected 'FI)' closing (IF ... FI)"
         end
     | TOK_LPAREN :: rest =>
@@ -1245,10 +1245,6 @@ struct
              alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
          | (CpValOf (a1, b1), CpValOf (a2, b2)) =>
              alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
-         | (CpIf (p1, a1, b1), CpIf (p2, a2, b2)) =>
-             alphaEqTruthEnv env (p1, p2) andalso
-             alphaEqClassEnv env (a1, a2) andalso
-             alphaEqClassEnv env (b1, b2)
          | (CpKappa (Fm_LBound_id (LBound_id (LVariable_id v1, f1))),
             CpKappa (Fm_LBound_id (LBound_id (LVariable_id v2, f2)))) =>
              alphaEqTruthEnv ((v1, v2) :: env) (f1, f2)

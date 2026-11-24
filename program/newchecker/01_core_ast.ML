@@ -2109,7 +2109,6 @@ val CHIota     : Fm_LBound_t -> Class.Expre = HC o CpIota;
 val CHPower    : Class.Expression -> Class.Expre = HC o CpPower;
 val CHDom      : Class.Expression -> Class.Expre = HC o CpDom;
 val CHSingleton: Class.Expression -> Class.Expre = HC o CpSingleton;
-val CHIf       : Truth.Expression * Class.Expression * Class.Expression -> Class.Expre = HC o CpIf;
 val CHImage    : Class.Expression * Class.Expression -> Class.Expre = HC o CpImage;
 val CHUPair    : Class.Expression * Class.Expression -> Class.Expre = HC o CpUPair;
 val CHOPair    : Class.Expression * Class.Expression -> Class.Expre = HC o CpOPair;
@@ -2137,7 +2136,8 @@ val CIota      : Fm_LBound_t -> Class.Expression = CEInject o CHIota ;
 val CPower     : Class.Expression -> Class.Expression = CEInject o CHPower;
 val CDom       : Class.Expression -> Class.Expression = CEInject o CHDom;
 val CSingleton : Class.Expression -> Class.Expression = CEInject o CHSingleton;
-val CIf        : Truth.Expression * Class.Expression * Class.Expression -> Class.Expression = CEInject o CHIf;
+(* [WHY] The class conditional is the polymorphic EIf (CpIf / CHIf retired, typetheory.ML). *)
+val CIf        : Truth.Expression * Class.Expression * Class.Expression -> Class.Expression = EIf;
 val CImage     : Class.Expression * Class.Expression -> Class.Expression = CEInject o CHImage;
 val CUPair     : Class.Expression * Class.Expression -> Class.Expression = CEInject o CHUPair;
 val COPair     : Class.Expression * Class.Expression -> Class.Expression = CEInject o CHOPair;
@@ -2188,8 +2188,6 @@ val CHOrdinals : Class.Expre = CHOn;
 val COrdinals  : Class.Expression = COn;
 val COrdinals_Class_Expression : Class.Expression = COn_Class_Expression;
 
-val CpCond = CpIf;
-val CHCond : Truth.Expression * Class.Expression * Class.Expression -> Class.Expre = CHIf;
 val CCond  : Truth.Expression * Class.Expression * Class.Expression -> Class.Expression = CIf;
 val CCond_Truth_Class_Class_Class_Expression : Truth.Expression * Class.Expression * Class.Expression -> Class.Expression = CIf_Truth_Class_Class_Class_Expression;
 

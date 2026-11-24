@@ -729,7 +729,7 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 0-ary Functional Symbol / Class Constant (Smallest Successor-Inductive Ordinal \207\137, Syntactic Signature: Class.Expression)",
          ["DefOmega"])
     | "class-if-then-else.html" =>
-        ("HC (CpIf of ('Truth_EXP * 'Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:562]",
+        ("EIf of (Truth_Expre sion * 'a_expre sion * 'a_expre sion)  [in datatype Class_p, typetheory.ML:562]",
          "1. Condition \240\157\155\153 : Fm/Bool; 2. Then-class A : Class.Expression; 3. Else-class B : Class.Expression",
          "No \226\128\148 3-ary Mixfix Functional Symbol (Syntactic Signature: Fm \195\151 Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression; all tokens IF, THEN, ELSE, FI link here)",
          ["DefClassConditional"])

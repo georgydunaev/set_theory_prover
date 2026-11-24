@@ -125,10 +125,10 @@ val word_symbols : (string * string * string * string) list = [
   ("Ord",            "symbols/ord-pred.html", "Ordinality unary predicate symbol (Constructor: HP (TpOrd ...))", "\\mathrm{Ord}"),
   ("On",             "symbols/on-const.html", "Class of all ordinal sets On constant (Constructor: HC CpOn)", "\\mathbf{On}"),
   ("Dom",            "symbols/dom-op.html", "Domain unary functional symbol (Constructor: HC (CpDom ...))", "\\mathrm{Dom}"),
-  ("IF",             "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol (Constructor: EIf / CpIf)", "\\mathbf{IF}"),
-  ("THEN",           "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol (Constructor: EIf / CpIf)", "\\mathbf{THEN}"),
-  ("ELSE",           "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol (Constructor: EIf / CpIf)", "\\mathbf{ELSE}"),
-  ("FI",             "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol (Constructor: EIf / CpIf)", "\\mathbf{FI}"),
+  ("IF",             "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol (Constructor: EIf)", "\\mathbf{IF}"),
+  ("THEN",           "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol (Constructor: EIf)", "\\mathbf{THEN}"),
+  ("ELSE",           "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol (Constructor: EIf)", "\\mathbf{ELSE}"),
+  ("FI",             "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol (Constructor: EIf)", "\\mathbf{FI}"),
   ("simple_if",      "symbols/simple-if.html", "Polymorphic non-dependent conditional functional symbol (simple_if)", "\\mathsf{simple\\_if}"),
   (sIfDep,           "symbols/conditionals-if-dep.html", "Dependent conditional functional symbol (" ^ sIfDep ^ ")", "\\mathsf{if}_{\\mathsf{dep}}"),
   ("if_dep",         "symbols/conditionals-if-dep.html", "Dependent conditional functional symbol (" ^ sIfDep ^ ")", "\\mathsf{if}_{\\mathsf{dep}}"),
@@ -368,9 +368,7 @@ val ast_ctor_word_symbols : (string * string * string * string) list = [
   ("CHValOf",        "symbols/valof-op.html", "Head symbol constructor CHValOf = HC o CpValOf : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2116)", "\\mathtt{CHValOf}"),
   ("CValOf",         "symbols/valof-op.html", "Class expression constructor CValOf : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2146)", "\\mathtt{CValOf}"),
   ("CValOf_Class_Class_Class_Expression", "symbols/valof-op.html", "Canonical type-postfixed constructor CValOf_Class_Class_Class_Expression : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2170)", "\\mathtt{CValOf\\_Class\\_Class\\_Class\\_Expression}"),
-  ("CpIf",           "symbols/class-if-then-else.html", "Pattern constructor CpIf : Truth.Expression * Class.Expression * Class.Expression ==> Class_p (typetheory.ML:581)", "\\mathtt{CpIf}"),
-  ("CHIf",           "symbols/class-if-then-else.html", "Head symbol constructor CHIf = HC o CpIf (01_core_ast.ML:2112)", "\\mathtt{CHIf}"),
-  ("CIf",            "symbols/class-if-then-else.html", "Class expression constructor CIf (01_core_ast.ML:2142)", "\\mathtt{CIf}"),
+  ("CIf",            "symbols/class-if-then-else.html", "Class conditional CIf = EIf on Class.Expression (01_core_ast.ML)", "\\mathtt{CIf}"),
   ("CIf_Truth_Class_Class_Class_Expression", "symbols/class-if-then-else.html", "Canonical type-postfixed constructor CIf_Truth_Class_Class_Class_Expression (01_core_ast.ML:2171)", "\\mathtt{CIf\\_Truth\\_Class\\_Class\\_Class\\_Expression}"),
   ("CpKappa",        "symbols/class-comprehension.html", "Pattern binder constructor CpKappa : Class_Truth_FUNEX ==> Class_p (typetheory.ML:605)", "\\mathtt{CpKappa}"),
   ("CHKappa",        "symbols/class-comprehension.html", "Head binder constructor CHKappa = HC o CpKappa : Fm_LBound_t ==> Class.Expre (01_core_ast.ML:2106)", "\\mathtt{CHKappa}"),
@@ -2378,7 +2376,7 @@ fun lookup_prf_constructor (ename: string) : string =
     | "DefUnaryUnion"                => "CpUnion (A)"
     | "DefUnaryIntersection"         => "CpInter (A)"
     | "DefBigDomain"                 => "CpDom (R)"
-    | "DefClassConditional"          => "CpIf (\207\134, A, B)"
+    | "DefClassConditional"          => "EIf (\207\134, A, B)"
     | "DefSimpleConditional"         => "EIf (\207\134, a, b)"
     | "DefDependentConditional"      => "EIfDep (\207\134, a, b)"
     | "DefValueAtArg"                => "CpValOf (F, X)"

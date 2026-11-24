@@ -580,8 +580,12 @@ datatype
   | CpDom of 'Class_EXPRESSION
   (** Singleton: **)
   | CpSingleton of 'Class_EXPRESSION
-  (** IF-THEN-ELSE: (DEPRECATED: prefer polymorphic constructor 'EIf' in 'a_expre sion at line 1365) **)
+  (** IF-THEN-ELSE: retired 2026-11-24, see below.
   | CpIf of ('Truth_EXPRESSION(*_Expression*) * 'Class_EXPRESSION * 'Class_EXPRESSION)
+  [WHY] Two class conditionals existed: this CpIf and the polymorphic EIf of the expression
+  layer.  The axioms IfTrueAx / IfFalseAx are stated for EIf, but the ANSII parser produced
+  CpIf, so a parsed IF ... FI could not use them.  The conditional is now only EIf
+  (docs/models/mktd1_model.tex, D4). **)
   (** Image of a functional class: **)
   | CpImage of ('Class_EXPRESSION * 'Class_EXPRESSION)
   (** Unordered pair **)

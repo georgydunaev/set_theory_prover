@@ -32,7 +32,7 @@ class TestDemoTypes(unittest.TestCase):
             "type_heredity_axm", "type_exponent_axm", "type_regularity_axm",
             "type_ord_def", "type_global_choice_axm", "type_relational_func_def",
             "type_cif_semantics_def", "type_fif_semantics_def",
-            "mkCIf", "mkFIf", "Sem", "allDemoStatements"
+            "mkCIf", "mkFIf", "ExistsP", "demoContext", "illTypedStatements", "allDemoStatements"
         ]
         for name in expected:
             self.assertIn(name, content, f"Missing {name}")
