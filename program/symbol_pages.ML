@@ -2670,7 +2670,7 @@ fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, fo
       "    </div>\n" ^
       "  </section>\n"
   in
-    hdr ^ body ^ html_footer
+    hdr ^ body ^ html_footer_sub
   end;
 
 fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, sig_str, summary, body_html, example_uni, related_links) =
@@ -2830,7 +2830,7 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
       "  </section>\n" ^
       rendered_defining_entries_section
   in
-    hdr ^ content ^ html_footer
+    hdr ^ content ^ html_footer_sub
   end;
 
 fun render_personal_symbols_index () =
@@ -2928,7 +2928,7 @@ fun render_personal_symbols_index () =
       "    </div>\n" ^
       "  </section>\n"
   in
-    hdr ^ body ^ html_footer
+    hdr ^ body ^ html_footer_sub
   end;
 
 fun generate_all_personal_symbol_pages () =
