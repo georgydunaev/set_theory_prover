@@ -2518,9 +2518,11 @@ fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list
         end
     | NONE => ([], []);
 
-fun format_axioms_used_plain (ename: string) : string =
+(* [WHY] Axioms, definitions and proof size are separate facts about a proof, so they are
+   separate rows/lines (operator, 2026-11-24), not one "Axioms Used" cell. *)
+fun format_axioms_used_plain (ename: string) : (string * string * string) option =
   case lookup_thm_kernel_witness ename of
-      NONE => ""
+      NONE => NONE
     | SOME th =>
         let
           val (axms, defs) = lookup_thm_axioms_and_defs_used ename
@@ -2529,10 +2531,9 @@ fun format_axioms_used_plain (ename: string) : string =
             if List.null axms then "(none -- pure sequent / definitional)"
             else String.concatWith ", " axms
           val def_str =
-            if List.null defs then ""
-            else " | Definitions Used: " ^ String.concatWith ", " defs
+            if List.null defs then "(none)" else String.concatWith ", " defs
         in
-          axm_str ^ def_str ^ " | Kernel Prf Nodes: " ^ Int.toString nodes
+          SOME (axm_str, def_str, Int.toString nodes)
         end;
 
 fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
@@ -2574,18 +2575,17 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
             if List.null axms then "<code>(none -- pure sequent / definitional)</code>"
             else String.concatWith ", " (List.map link_item axms)
           val def_html =
-            if List.null defs then ""
-            else
-              " &nbsp;|&nbsp; <strong style=\"color:#94a3b8;\">Definitions Used:</strong> " ^
-              String.concatWith ", " (List.map link_item defs)
-          val nodes_html =
-            " &nbsp;|&nbsp; <strong style=\"color:#94a3b8;\">Kernel Prf Nodes:</strong> <code>" ^
-            Int.toString nodes ^ "</code>"
+            if List.null defs then "<code>(none)</code>"
+            else String.concatWith ", " (List.map link_item defs)
+          fun row label cell =
+            "            <tr>\n" ^
+            "              <th class=\"field-name\">" ^ label ^ "</th>\n" ^
+            "              <td class=\"field-value proof-cell\">" ^ cell ^ "</td>\n" ^
+            "            </tr>\n"
         in
-          "            <tr>\n" ^
-          "              <th class=\"field-name\">Axioms Used</th>\n" ^
-          "              <td class=\"field-value proof-cell\">" ^ axm_html ^ def_html ^ nodes_html ^ "</td>\n" ^
-          "            </tr>\n"
+          row "Axioms Used" axm_html ^
+          row "Definitions Used" def_html ^
+          row "Kernel Prf Nodes" ("<code>" ^ Int.toString nodes ^ "</code>")
         end;
 
 fun render_proof_term_row base_href ename =
@@ -3557,7 +3557,12 @@ fun render_plain_text_entry ((num, title, status, formula, side_cond, comment_st
     "  Name:            " ^ ename ^ "\n" ^
     "  Formula [0]:     " ^ c_formula ^ "\n" ^
     "  SML Kernel AST:  " ^ lookup_prf_constructor ename ^ "\n" ^
-    (if axms_plain = "" then "" else "  Axioms Used:     " ^ axms_plain ^ "\n") ^
+    (case axms_plain of
+         NONE => ""
+       | SOME (a, d, n) =>
+           "  Axioms Used:     " ^ a ^ "\n" ^
+           "  Definitions Used: " ^ d ^ "\n" ^
+           "  Kernel Prf Nodes: " ^ n ^ "\n") ^
     "  Scheme of Types: " ^ c_ast ^ "\n" ^
     (if c_judg = "" then "" else "  Judgements [1]:  " ^ c_judg ^ "\n") ^
     (if c_side = "" orelse hide_side then "" else "  Side Cond [1]:   " ^ c_side ^ "\n") ^
@@ -3586,7 +3591,12 @@ fun render_markdown_entry ((num, title, status, formula, side_cond, comment_str)
     "- **Formula (Unicode):** `" ^ c_formula ^ "`\n" ^
     "- **Scheme of Types (Unicode):** `" ^ c_ast ^ "`\n" ^
     "- **Proof Constructor:** `" ^ lookup_prf_constructor ename ^ "`\n" ^
-    (if axms_plain = "" then "" else "- **Axioms Used:** `" ^ axms_plain ^ "`\n") ^
+    (case axms_plain of
+         NONE => ""
+       | SOME (a, d, n) =>
+           "- **Axioms Used:** `" ^ a ^ "`\n" ^
+           "- **Definitions Used:** `" ^ d ^ "`\n" ^
+           "- **Kernel Prf Nodes:** `" ^ n ^ "`\n") ^
     (if c_judg = "" then "" else "- **Judgements:** `" ^ c_judg ^ "`\n") ^
     (if c_side = "" orelse hide_side then "" else "- **Side Condition:** `" ^ c_side ^ "`\n") ^
     (if c_comment = "" then "" else "- **Kernel Note:** " ^ c_comment ^ "\n") ^

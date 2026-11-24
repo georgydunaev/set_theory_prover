@@ -742,23 +742,31 @@ fun nbg_section_for_id (id: int) =
     ("nbg-sec-4", "4. Extended Set-Theoretic Algebra, Families &amp; Dependent Projections (NBG-065&ndash;NBG-239)",
      "Derived theorems for unions, intersections, singletons, unordered pairs, Sigma/Pi projections, and Dunaev beta-laws.");
 
+(* [WHY] VerifiedTheorems.axiomsUsed collects every Ax*, Plan* and Def* constant of the proof
+   term.  Definitions are not axioms, so Def* constants are shown in their own
+   "Definitions Used" row/line (operator, 2026-11-24). *)
+fun nbg_axioms_and_defs_used (th: VerifiedTheorems.TheoremRecord) : string list * string list =
+  List.partition (fn c => not (String.isPrefix "Def" c)) (VerifiedTheorems.axiomsUsed th);
+
+fun nbg_names_html (empty: string) (xs: string list) : string =
+  case xs of
+      [] => "<span class=\"text-muted\">" ^ empty ^ "</span>"
+    | _ => String.concatWith ", " (List.map (fn a => "<code>" ^ html_escape a ^ "</code>") xs);
+
+fun nbg_names_plain (empty: string) (xs: string list) : string =
+  case xs of [] => empty | _ => String.concatWith ", " xs;
+
 fun render_nbg_axioms_used (th: VerifiedTheorems.TheoremRecord) =
-  let
-    val axms = VerifiedTheorems.axiomsUsed th
-  in
-    case axms of
-        [] => "<span class=\"text-muted\">(none &mdash; pure constructive &lambda;-term)</span>"
-      | _ => String.concatWith ", " (List.map (fn a => "<code>" ^ html_escape a ^ "</code>") axms)
-  end;
+  nbg_names_html "(none &mdash; pure &lambda;-term)" (#1 (nbg_axioms_and_defs_used th));
+
+fun render_nbg_defs_used (th: VerifiedTheorems.TheoremRecord) =
+  nbg_names_html "(none)" (#2 (nbg_axioms_and_defs_used th));
 
 fun render_nbg_axioms_used_plain (th: VerifiedTheorems.TheoremRecord) =
-  let
-    val axms = VerifiedTheorems.axiomsUsed th
-  in
-    case axms of
-        [] => "(none -- pure lambda-term)"
-      | _ => String.concatWith ", " axms
-  end;
+  nbg_names_plain "(none -- pure lambda-term)" (#1 (nbg_axioms_and_defs_used th));
+
+fun render_nbg_defs_used_plain (th: VerifiedTheorems.TheoremRecord) =
+  nbg_names_plain "(none)" (#2 (nbg_axioms_and_defs_used th));
 
 fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
   let
@@ -870,6 +878,10 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
     "              <th class=\"field-name\">Axioms Used</th>\n" ^
     "              <td class=\"field-value proof-cell\">" ^ render_nbg_axioms_used th ^ "</td>\n" ^
     "            </tr>\n" ^
+    "            <tr>\n" ^
+    "              <th class=\"field-name\">Definitions Used</th>\n" ^
+    "              <td class=\"field-value proof-cell\">" ^ render_nbg_defs_used th ^ "</td>\n" ^
+    "            </tr>\n" ^
     "            </tbody>\n" ^
     "          </table>\n" ^
     "        </td>\n" ^
@@ -967,7 +979,8 @@ fun thm_to_markdown (th: VerifiedTheorems.TheoremRecord) =
     "- **Statement (Unicode):** `" ^ stmt_uni ^ "`\n" ^
     "- **Statement (ANSII):** `" ^ stmt_ansii ^ "`\n" ^
     "- **Proof Term:** `" ^ prog_uni ^ "`\n" ^
-    "- **Axioms Used:** `" ^ render_nbg_axioms_used_plain th ^ "`\n\n"
+    "- **Axioms Used:** `" ^ render_nbg_axioms_used_plain th ^ "`\n" ^
+    "- **Definitions Used:** `" ^ render_nbg_defs_used_plain th ^ "`\n\n"
   end;
 
 fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
@@ -987,7 +1000,8 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
     "  Name:        " ^ name ^ "\n" ^
     "  Statement:   " ^ stmt_uni ^ "\n" ^
     "  Proof Term:  " ^ prog_uni ^ "\n" ^
-    "  Axioms Used: " ^ render_nbg_axioms_used_plain th ^ "\n\n"
+    "  Axioms Used: " ^ render_nbg_axioms_used_plain th ^ "\n" ^
+    "  Definitions Used: " ^ render_nbg_defs_used_plain th ^ "\n\n"
   end;
 
 val nbg_generated_out_dir : string =
