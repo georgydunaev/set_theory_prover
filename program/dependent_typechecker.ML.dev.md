@@ -24,6 +24,9 @@ TCB for MKTD2-system (with `dependent_eval.ML`). See GitLab #8079 and
 - `let x : A = t in u` types `u` under `x : A` (an ascription the library relies on) and
   returns `B[t/x]`, never `B`: the bound `x` must not escape. In checking mode the binder is
   renamed if the expected type mentions an outer `x`.
+- Checking `fn x : A => b` against `Pi (y : A) B` renames `x` first if `x` is free in `B`
+  (otherwise an outer `x` of `B` is captured; this proved `forall x y : Class, x = y`).
+  `NatRec` builds its step type with `fresh` names over the motive's free variables.
 - `Const c` resolves to the LAST declaration of `c` in the context (the global signature is the
   suffix; local binders are prepended). A local binder must never shadow a constant: typing
   would use the binder's type while substitution and `unfoldDefs` treat `c` as the constant.
@@ -33,6 +36,7 @@ TCB for MKTD2-system (with `dependent_eval.ML`). See GitLab #8079 and
 
 ## Tests
 `poly -q --use tests/sml_slices/slice_e_mktd2_formation_rules.ML </dev/null` (run from repo root):
-20 exact assertions (10 fail on the pre-#8079 checker; 6 cover let, the telescope and constant lookup).
+22 exact assertions (10 fail on the pre-#8079 checker; 8 cover let, the telescope, constant lookup
+and binder capture in checking mode).
 `variants/variant2_higher_order/higher_order_assistant.ML` (gate step 3b) cross-checks all bridged
 statements.

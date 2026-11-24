@@ -68,6 +68,14 @@ struct
     ("Const is not shadowed by a local binder: (fn (V:Nat) => V-constant) 0 : Class",
      (DependentTypeChecker.infer [("V", TClass)] (App (Lam ("V", TNat, Const "V"), NatLit 0)) = TClass)
      handle _ => false),
+    ("SOUNDNESS: (fn x => refl x) is NOT a proof of (forall y, x = y) for an outer x",
+     ((DependentTypeChecker.check [("x", TClass)] (Lam ("x", TClass, Refl (Var "x")))
+         (Pi ("y", TClass, Id (TClass, Var "x", Var "y"))); false)
+      handle DependentTypeChecker.TypeError _ => true)),
+    ("SOUNDNESS: fn x => fn x => refl x is NOT a proof of forall x y, x = y",
+     ((DependentTypeChecker.check [] (Lam ("x", TClass, Lam ("x", TClass, Refl (Var "x"))))
+         (Pi ("x", TClass, Pi ("y", TClass, Id (TClass, Var "x", Var "y")))); false)
+      handle DependentTypeChecker.TypeError _ => true)),
     ("Context: duplicate name rejected",
      not (null (DependentTypeChecker.illFormedContextEntries [("B", Universe 0), ("B", Universe 0)])))
   ]

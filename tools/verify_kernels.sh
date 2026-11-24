@@ -82,7 +82,7 @@ if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use variants/variant2_h
 # 4. formation-rule slice
 step "4. MKTD2 formation-rule slice"
 if (cd "${REPO}" && timeout 60 poly -q --use tests/sml_slices/slice_e_mktd2_formation_rules.ML </dev/null > "${TMP}/e.log" 2>&1) \
-   && grep -q "slice_e: 20/20 passed" "${TMP}/e.log"; then ok; else bad "${TMP}/e.log"; fi
+   && grep -q "slice_e: 22/22 passed" "${TMP}/e.log"; then ok; else bad "${TMP}/e.log"; fi
 
 # 4b. MKTD1 reflection-rule & Fm0 stratification slice (#8090)
 step "4b. MKTD1 reflection-rule & Fm0 stratification slice"

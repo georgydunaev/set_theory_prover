@@ -183,7 +183,10 @@ struct
             | _ => raise TypeError ("NatRec expects predicate P : Nat -> Type/Prop, got: " ^ termToString pSort)
           val expectedBase = eval [] (App (p, NatLit 0))
           val _ = check ctx base expectedBase
-          val expectedStep = eval [] (Pi ("n", TNat, Pi ("ih", App (p, Var "n"), App (p, Succ (Var "n")))))
+          (* [WHY] Fixed binder names n / ih captured free variables n / ih of the motive p. *)
+          val n = fresh "n" (freeVars p)
+          val ih = fresh "ih" (n :: freeVars p)
+          val expectedStep = eval [] (Pi (n, TNat, Pi (ih, App (p, Var n), App (p, Succ (Var n)))))
           val _ = check ctx step expectedStep
         in
           eval [] (App (p, target))
@@ -223,9 +226,18 @@ struct
       val expectedNorm = eval [] expectedTy
     in
       case (t, expectedNorm) of
-        (Lam (x, a, body), Pi (y, expectedA, expectedB)) =>
+        (Lam (x0, a, body0), Pi (y, expectedA, expectedB)) =>
           if conv [] a expectedA then
             let
+              (* [WHY] SOUNDNESS (2026-11-24): renaming y to the lambda's x in B captured a
+                 free outer x of B.  In context x:Class, (fn x => refl x) was accepted as a
+                 proof of (forall y, x = y), and closed, fn x => fn x => refl x proved
+                 forall x y, x = y.  Rename the lambda binder when x is free in B. *)
+              val (x, body) =
+                if x0 <> y andalso List.exists (fn v => v = x0) (freeVars expectedB) then
+                  let val x' = fresh x0 (freeVars expectedB @ freeVars body0 @ List.map #1 ctx)
+                  in (x', subst x0 (Var x') body0) end
+                else (x0, body0)
               val bodyExpected = subst y (Var x) expectedB
             in
               check ((x, a) :: ctx) body bodyExpected
