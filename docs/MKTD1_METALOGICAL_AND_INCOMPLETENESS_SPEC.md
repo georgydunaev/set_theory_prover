@@ -183,6 +183,15 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 
 ## 4. Section 5 Incompleteness-Related Statements (`5.01` and `5.02`)
 
+**Kernel status (audit 2026-11-24).** Both statements are *postulated*, not derived. Each is
+registered with `KernelDefinitions.new_general_definition`, whose closed body the kernel emits
+as a theorem without any check (an axiom schema; the allowed names are fixed in
+`general_definition_allowlist`, `newchecker/06_definitions.ML`). `5.02` is postulated on its
+own; it is not obtained from `5.01` inside the kernel. The "sequent" values
+`build_sequent_5_01/5_02` only conjoin (`AndR`) the postulate with unrelated propositional
+axiom instances, so they add no evidence. The derivation of `5.02` from `5.01` described in
+section 4.2 is the intended proof, not a checked one.
+
 ### 4.1 `5.01 ThmLoeb` (`loeb_thm_entry_fm`, `foundations.ML:6806-6825`, `entries.ML:1405-1416`)
 
 - **Registry Name**: `"ThmLoeb"`

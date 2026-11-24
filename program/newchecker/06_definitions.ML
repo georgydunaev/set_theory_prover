@@ -904,8 +904,29 @@ struct
       cert
     end
 
+  (* [WHY] A GeneralDef is not checked for conservativity: its closed body is emitted
+     as a theorem by PKernelDef_prf, so it is an axiom schema in all but name (a body
+     FBot would make the kernel inconsistent).  The names allowed to use it are therefore
+     fixed here, inside the kernel: adding one is a reviewed kernel change, never a side
+     effect of loading a theory file.  Every name below is an UNCHECKED POSTULATE of the
+     MKTD1-theory; reports must not call the corresponding entries "verified". *)
+  val general_definition_allowlist : string list =
+    [ (* conditionals 3.22-3.24 (3.23/3.24 also follow from IfTrueAx/IfFalseAx) *)
+      "DefClassConditional", "DefSimpleConditional", "DefDependentConditional",
+      (* family models: characterisations, not conservative definitions *)
+      "DefSigmaModel", "DefPiPredicateModel",
+      (* metalevel principles 4.01-4.06 *)
+      "DefMetaInstantiation", "DefMetaGeneralisation", "DefMetaConecessitation",
+      "DefAtMostOneBinder", "DefExistsUniqueBinder", "AxmMetaClassComprehension",
+      (* 5.01 / 5.02 are POSTULATED here, not derived (2026-11-24 audit) *)
+      "ThmLoeb", "ThmSecondIncompleteness" ]
+
   fun new_general_definition {name, bound_vars, body} : def_cert =
     let
+      val _ =
+        if List.exists (fn n => n = name) general_definition_allowlist then ()
+        else raise KernelDefinitionError
+          ("General definition '" ^ name ^ "' is not in the kernel allowlist: an unchecked closed body is an axiom (06_definitions.ML).")
       val _ = validate_name_and_vars name bound_vars
       val b_vars = List.map lvar_to_var bound_vars
       val fm = body bound_vars

@@ -24,8 +24,10 @@
 
   Trust: no new rules, no axioms.  Every step is an existing ThmWithPrf rule or a shared helper;
   results are re-verified by Thm.checkPipeline and Thm.slow_check in def_generators_apply.ML.
-  Unsupported nodes (EIf, ESubst, CpIf, CpEps, CpIota, TpUniq, TpExisUniq, metalevel
-  reflection, non-Class binders) raise EqSubstError instead of guessing.
+  EIf is handled by if_cong (3.22a/b).  Defined class heads reuse their cached closed
+  congruence lemma (see "congruence-lemma reuse").  Unsupported nodes (ESubst, CpIf, CpEps,
+  CpIota, TpUniq, TpExisUniq, metalevel reflection, non-Class binders) raise EqSubstError
+  instead of guessing.
 
   Loaded by types/foundations.ML after types/universe_definitions.ML (uses thm_eq_refl,
   thm_eq_sym, thm_eq_trans).
@@ -338,6 +340,66 @@ struct
         | _ => (!show_fm_ref p; !show_fm_ref q;
                 raise EqSubstError "fcong: unsupported formula node")
 
+    (* ---------- congruence-lemma reuse ---------- *)
+
+    (* [WHY] Re-unfolding every defined head is exponential when a definiens mentions an
+       argument twice: F(a) (DefValueAtArg) unfolds to IF (exists s. <a,s> in F) THEN
+       U{s | <a,s> in F} ELSE V FI, so in M(A, P(B, X)) the inner terms are re-proved once per
+       occurrence at every level (DefOrdAddLaws/MulLaws/ExpLaws exhausted the step budget).
+       Instead, at a defined head  T(a1..an) = T(b1..bn)  the closed congruence lemma of T,
+         |- forall X Y. (X1 = Y1) --> ... --> (Xn = Yn) --> (T(X) = T(Y))   (or <->),
+       is proved ONCE (by unfolding, with its own step budget), cached, instantiated with
+       a1..an b1..bn and discharged with one recursive  ai = bi  proof per argument.  The work
+       is linear in the term.  Trust is unchanged: the lemma is an ordinary ThmWithPrf value
+       built from existing rules, and every result is still re-checked by checkPipeline and
+       slow_check.  A lemma that cannot be built (exists!, Kuratowski head, budget) is cached
+       as NONE and the old unfolding route is used. *)
+    val lemma_cache : (string * Thm option) list ref = ref []
+    val lemma_in_progress : string list ref = ref []
+    val lemma_builder : (KernelDefinitions.def_cert -> Thm) ref =
+      ref (fn _ => raise EqSubstError "lemma_builder not initialised")
+
+    fun cong_lemma (cert: KernelDefinitions.def_cert) : Thm option =
+      let val nm = KernelDefinitions.def_name cert in
+        case List.find (fn (n, _) => n = nm) (!lemma_cache) of
+            SOME (_, r) => r
+          | NONE =>
+              if List.exists (fn n => n = nm) (!lemma_in_progress) then NONE
+              else
+                let
+                  val saved = !congruence_fuel
+                  val _ = lemma_in_progress := nm :: !lemma_in_progress
+                  val r = (SOME (freshen (!lemma_builder cert)))
+                          handle Interrupt => raise Interrupt | _ => NONE
+                  val _ = lemma_in_progress := List.filter (fn n => n <> nm) (!lemma_in_progress)
+                  val _ = congruence_fuel := saved
+                  val _ = lemma_cache := (nm, r) :: !lemma_cache
+                in r end
+      end
+
+    fun strip_impls (0 : int) (f: Truth.Expression) : Truth.Expression option = SOME f
+      | strip_impls n (EInject (HP (TpImpl (_, b)))) = strip_impls (n - 1) b
+      | strip_impls _ _ = NONE
+
+    (* |- (a1 = b1) --> ... --> (an = bn) --> goal  for the head tag, if a cached lemma fits *)
+    fun lemma_instance (tag: string) (a1: Class.Expression list, a2: Class.Expression list)
+                       (goal: Truth.Expression) : Thm option =
+      let
+        val n = List.length a1
+        fun try [] = NONE
+          | try (c :: cs) =
+              if KernelDefinitions.def_arity c <> n orelse List.length a2 <> n then try cs
+              else
+                case cong_lemma c of
+                    NONE => try cs
+                  | SOME lem =>
+                      (let val th = DefGen.inst_all lem (a1 @ a2) in
+                         if strip_impls n (concl th) = SOME goal then SOME th else try cs
+                       end handle Interrupt => raise Interrupt | _ => try cs)
+      in
+        try (certs_for tag)
+      end
+
     val subclass_cert = def_subclass_cert
     val classeq_cert = def_classeq_cert
 
@@ -399,6 +461,23 @@ struct
           | _ => (!show_fm_ref p; !show_fm_ref q; raise EqSubstError "fcong: unsupported formula node")
 
     (* p <-> Dp,  q <-> Dq  (definitional),  Dp ~ Dq  (recursive) *)
+    (* G |- lemma-instance with its n argument equations discharged *)
+    and discharge_args (env: env) (lem: Thm) (a1: Class.Expression list) (a2: Class.Expression list) : Thm =
+      ListPair.foldl (fn (x, y, th) => MP (tcong env x y) th) (weak_g env lem) (a1, a2)
+
+    and lemma_route_tm (env: env) (s: Class.Expression) (t: Class.Expression) : Thm option =
+      case (class_head s, class_head t) of
+          (SOME (tag, a1), SOME (tag', a2)) =>
+            if tag = tag' then
+              Option.map (fn lem => discharge_args env lem a1 a2)
+                         (lemma_instance tag (a1, a2) (Eq s t))
+            else NONE
+        | _ => NONE
+
+    (* [WHY] Predicate heads keep the unfolding route: routing them through their closed
+       lemma lost DefTransfiniteRecursionGraph (2026-11-24), because unfolding with shared
+       binders makes an argument-independent exists! subformula syntactically equal on both
+       sides, whereas the closed lemma must relate it for arbitrary arguments. *)
     and pred_cong (env: env) (p: Truth.Expression) (q: Truth.Expression) : Thm * Thm =
       let
         val (up0, uq0) = unfold_pred_pair p q
@@ -472,6 +551,11 @@ struct
               kappa_cong env (s, b1) (t, b2)
           | (EIf (p, a, b), EIf (p', a', b')) => if_cong env (p, a, b) (p', a', b')
           | _ =>
+            (* [WHY] fall back to unfolding when an argument pair is not provable on its
+               own (e.g. it hides an exists! node that unfolding makes syntactically equal) *)
+            case (lemma_route_tm env s t handle EqSubstError _ => NONE) of
+                SOME th => th
+              | NONE =>
               let
                 val (us0, ut0) = unfold_class_pair s t
                 val us = weak_g env us0
@@ -588,13 +672,18 @@ struct
           let val e = List.nth (gl, i)
           in Weak (ctx_l (List.take (gl, i))) (InCtx (ctx_l (List.drop (gl, i + 1))) (Ident Fau e)) end
         val env = mk_env (List.tabulate (n, hyp_at))
+        (* [WHY] the head being proved must be unfolded, not answered from its own lemma *)
+        val _ = lemma_in_progress := name :: !lemma_in_progress
         val ux = DefGen.unfold cert (List.map EVar xs)
         val uy = DefGen.unfold cert (List.map EVar ys)
+        fun pop () = lemma_in_progress := List.filter (fn m => m <> name) (!lemma_in_progress)
         val body =
-          if KernelDefinitions.def_is_predicate cert
+          (if KernelDefinitions.def_is_predicate cert
           then let val (f, r) = fcong env (#1 (lhs_rhs_iff ux)) (#1 (lhs_rhs_iff uy))
                in DefGen.iff_intro f r end
-          else tcong env (#1 (lhs_rhs_eq ux)) (#1 (lhs_rhs_eq uy))
+          else tcong env (#1 (lhs_rhs_eq ux)) (#1 (lhs_rhs_eq uy)))
+          handle e => (pop (); raise e)
+        val _ = pop ()
         val th_impl = List.foldl (fn (_, th) => ImplR th) body gl
       in
         DefGen.close_foralls (xs @ ys) th_impl
@@ -616,5 +705,7 @@ struct
         handle EqSubstError m => raise EqSubstError m
              | _ => congruence_closed cert xs (List.tabulate (n, fn _ => DefGen.fresh_var ()))
       end
+
+    val _ = lemma_builder := congruence_thm
   end
 end;

@@ -11,6 +11,7 @@
 # Fast mode:
 #   1. MKTD1 kernel layers 00-07 compile, with the sealed Thm (structure ThmWithPrf :> THM_KERNEL)
 #   2. negative test: forging (stmt, prf) : Thm must be a type error
+#  2b. negative test: new_general_definition with body FBot outside the kernel allowlist
 #   3. MKTD2 chain loads: 239 theorem records, context well-formedness, eliminable postulates,
 #      nbg_compiler, variant_bridge
 #   4. MKTD2 formation-rule slice (tests/sml_slices/slice_e_mktd2_formation_rules.ML)
@@ -45,6 +46,18 @@ echo 'val forged : Thm = (Thm.Stmt_Expression (Thm.A13 (Ctx_EQuote (XCtx []))), 
 if (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/forge.ML" </dev/null > "${TMP}/forge.log" 2>&1); then
   bad "${TMP}/forge.log"
 elif grep -q "Pattern and expression have incompatible types" "${TMP}/forge.log"; then ok; else bad "${TMP}/forge.log"; fi
+
+# 2b. an unchecked closed body (FBot) must not become a kernel definition
+step "2b. new_general_definition outside the allowlist is rejected"
+cp "${TMP}/k07.ML" "${TMP}/gdef.ML"
+cat >> "${TMP}/gdef.ML" <<'EOF2'
+val _ = (KernelDefinitions.new_general_definition
+           {name = "ForgedFalse", bound_vars = [], body = fn _ => Bot};
+         print "GDEF_ACCEPTED\n")
+        handle KernelDefinitions.KernelDefinitionError m => print ("GDEF_REJECTED " ^ m ^ "\n");
+EOF2
+(cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/gdef.ML" </dev/null > "${TMP}/gdef.log" 2>&1)
+if grep -q "GDEF_REJECTED.*allowlist" "${TMP}/gdef.log"; then ok; else bad "${TMP}/gdef.log"; fi
 
 # 3. MKTD2 chain
 step "3. MKTD2 chain (239 records, context, postulates, bridge)"
