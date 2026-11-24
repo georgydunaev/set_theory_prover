@@ -71,9 +71,9 @@ struct
   val top = true;
   val bot = false;
   (*
-  Variant 1:
+  MKTD1:
   fun eq t1 t2 = false;
-  Variant 2:
+  MKTD2:
   fun eq t1 t2 = raise excErr "Equality for PROP, SET, CLASS is forbidden.";
   Variant 3:
            (* nothing *)

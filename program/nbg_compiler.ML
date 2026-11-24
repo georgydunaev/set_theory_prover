@@ -46,8 +46,8 @@ struct
   (*   "*" = Reserved for content shared across MKTD1-system and MKTD2-system   *)
   (*                                                                         *)
   (* 12 Specific Variants:                                                   *)
-  (*   Variant 1: "NBG1", "NBGT1", "NBGTD1", "MK1", "MKT1", "MKTD1"          *)
-  (*   Variant 2: "NBG2", "NBGT2", "NBGTD2", "MK2", "MKT2", "MKTD2"          *)
+  (*   MKTD1: "NBG1", "NBGT1", "NBGTD1", "MK1", "MKT1", "MKTD1"          *)
+  (*   MKTD2: "NBG2", "NBGT2", "NBGTD2", "MK2", "MKT2", "MKTD2"          *)
   (* 6 Reserved Shared Variants:                                             *)
   (*   Shared * : "NBG*", "NBGT*", "NBGTD*", "MK*", "MKT*", "MKTD*"          *)
   (*                                                                         *)
@@ -264,7 +264,7 @@ struct
     | TSigma (x, s, body) => "(exists " ^ x ^ ":" ^ sortToString s ^ ". " ^ typeToString body ^ ")"
 
   (* ========================================================================= *)
-  (* 3-Strategy Notation Printers for Variant 2 ("for types"):                 *)
+  (* 3-Strategy Notation Printers for MKTD2 ("for types"):                 *)
   (*   2.1 LaTeX     : \mathbf{1} / \top, \mathbf{0} / \bot, \rightarrow,      *)
   (*                   \leftrightarrow, \times, +, \Pi, \Sigma                 *)
   (*   2.2 Unicode   : U+1D7D9, U+1D7D8, U+2192, U+2194, U+00D7, +, Pi, Sigma  *)

@@ -159,7 +159,7 @@ struct
       val _ = print ("  [+] Verified Dunaev Tagged Pair Theorems.\\n")
       val _ = print ("  [+] Verified Dedekind-Peano Inductive Recursion Theorems.\\n")
       val _ = print ("  [+] Verified " ^ Int.toString nbgCertCount ^ " NBG Dedukti/Lambdapi Proof Certificates.\\n")
-      val _ = print ("  [+] Verified " ^ Int.toString bridgePassed ^ " / " ^ Int.toString bridgeTotal ^ " Bidirectional Variant 1 <-> Variant 2 Bridged Theorems & Dual Semantics.\\n")
+      val _ = print ("  [+] Verified " ^ Int.toString bridgePassed ^ " / " ^ Int.toString bridgeTotal ^ " Bidirectional MKTD1 <-> MKTD2 Bridged Theorems & Dual Semantics.\\n")
       val _ = print "======================================================================\\n"
       val _ = print "[SUCCESS] Monolithic PolyML Unfolding Verified Completely Sound!\\n"
       val _ = print "======================================================================\\n"

@@ -1,6 +1,6 @@
 (**
   set_theory_prover/variants/variant1_MKTD1/MKTD1_assistant.ML
-  Executable Entry Point for Variant 1: The MKTD1-prover
+  Executable Entry Point for MKTD1: The MKTD1-prover
   with Enriched Types (Fm, Ctx, Theory, Stmt, Prf, Class, Set, Bool),
   Decoupled Operators (Enc, Dec, Emb vs <|...|> and [|...|]),
   Dual Semantics of typetheory.ML, 7-Part Option B Theorem Anatomy,
@@ -70,7 +70,7 @@ struct
       val _ = printLines (renderV1Anatomy defaultDisplayConfig thmRussellClosedAnatomy)
       val _ = print "\n"
 
-      (* 5. Verify all 23 Bridged NBG/MK Theorems in Variant 1 *)
+      (* 5. Verify all 23 Bridged NBG/MK Theorems in MKTD1 *)
       val (passed, total, allOk) = verifyAllBridgedTheorems ()
       val _ = print ("----------------------------------------------------------------------\n")
       (* [WHY] The status word must come from the check, not be printed unconditionally. *)
@@ -81,7 +81,7 @@ struct
       val _ = print ("======================================================================\n")
     in
       if allOk andalso ArchitecturalHypotheses.allHypothesesHold () then ()
-      else raise Fail "Variant 1 verification failed!"
+      else raise Fail "MKTD1 verification failed!"
     end
 
 end;

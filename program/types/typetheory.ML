@@ -780,9 +780,9 @@ datatype
   (* 
   No good, since it mixes syntax and semantics!
   (** Experimental: **)
-  (**========(Subst, Variant 1)=========**)
+  (**========(Subst)=========**)
   | TpSubst of 'Truth_EXPRESSION * 'Class_EXPRESSION * Variable
-  (**========(Subst, Variant 2)=========**)
+  (**========(Subst)=========**)
   | TpSubst of 'Truth.Expression * 'Class.Expression * Variable
   *)
   (**========(Explicit Substituion, Variant 3)=========

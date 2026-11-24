@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Unit tests for the Two Proof Assistant Variants (Variant 1: 1st-Order NBG/MK
-and Variant 2: Higher-Order Formulas-as-Types), the Dual Semantics of typetheory.ML,
+Unit tests for the two proof assistants (MKTD1: classical sequent calculus
+and MKTD2: dependent type theory, formulas as types), the Dual Semantics of typetheory.ML,
 the Decoupled Operators (Enc, Dec, Emb vs <|...|>, [|...|]), and the Bidirectional
 Translation Bridge (program/variant_bridge.ML).
 """
@@ -73,7 +73,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         )
         out = proc.stdout.decode("utf-8", errors="replace")
         err = proc.stderr.decode("utf-8", errors="replace")
-        self.assertEqual(proc.returncode, 0, f"Variant 1 failed:\n{out}\n{err}")
+        self.assertEqual(proc.returncode, 0, f"MKTD1 failed:\n{out}\n{err}")
         self.assertIn("[PASS] Dual Semantics of typetheory.ML verified", out)
         self.assertIn("(fm_A1((alpha:Fm), (beta:Fm)):Fm)", out)
         self.assertIn("(fm_russell_not_set:Fm)", out)
@@ -100,7 +100,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         )
         out = proc.stdout.decode("utf-8", errors="replace")
         err = proc.stderr.decode("utf-8", errors="replace")
-        self.assertEqual(proc.returncode, 0, f"Variant 2 failed:\n{out}\n{err}")
+        self.assertEqual(proc.returncode, 0, f"MKTD2 failed:\n{out}\n{err}")
         self.assertRegex(out, r"\[PASS\] Loaded \d+ MKTD2 theorem records")
         self.assertIn("[PASS] Compiled & Kernel-Verified 5 ProofsOf(<| phi |>) Theorems from verified_proofs_of.nbg.", out)
         self.assertIn("[Round-Trip V1 -> V2 Kernel Re-Verification]: PASS", out)

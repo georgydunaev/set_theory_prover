@@ -2,8 +2,8 @@
   set_theory_prover/program/variant_bridge.ML
   Dual Semantics of typetheory.ML, Decoupled Brackets (Enc / Dec / Emb vs <|...|> / [|...|]),
   and Bidirectional Translation Bridge between:
-    - Variant 1: MKTD1-system / MKTD1-prover (MKTD1-framework, MKTD1-theory: Fm, Ctx, Theory, Stmt, Prf, ProofsOf, Theorems)
-    - Variant 2: MKTD2-system / MKTD2-prover (MKTD2-framework, MKTD2-theory: Formulas-as-Types / NBGCompiler Curry-Howard)
+    - MKTD1: MKTD1-system / MKTD1-prover (MKTD1-framework, MKTD1-theory: Fm, Ctx, Theory, Stmt, Prf, ProofsOf, Theorems)
+    - MKTD2: MKTD2-system / MKTD2-prover (MKTD2-framework, MKTD2-theory: Formulas-as-Types / NBGCompiler Curry-Howard)
 
   PORTABILITY INVARIANT (User Directive #16):
     Written in strict portable Standard ML (SML'97) compatible with both
@@ -75,10 +75,10 @@ struct
     | NBG_ClassTheory => "\\tau_NBG"
 
   (* ========================================================================= *)
-  (* 2. VARIANT 1 AST: MKTD1-THEORY WITH DECOUPLED QUOTATION & ENC/DEC/EMB     *)
+  (* 2. MKTD1 AST: MKTD1-THEORY WITH DECOUPLED QUOTATION & ENC/DEC/EMB     *)
   (* ========================================================================= *)
 
-  (* Types in Variant 1 (MKTD1-framework collections/types from typetheory.ML) *)
+  (* Types in MKTD1 (MKTD1-framework collections/types from typetheory.ML) *)
   datatype V1Type =
       V1TyClass               (* Class: MKTD1-theory class expression *)
     | V1TySet                 (* Set: class X satisfying Set(X) <-> exists Y. (X in Y) *)
@@ -199,7 +199,7 @@ struct
     | SCConjunction of V1SideCondition * V1SideCondition
 
   (* ========================================================================= *)
-  (* 3. UNIFIED PRETTY-PRINTING RULES FOR VARIANT 1                            *)
+  (* 3. UNIFIED PRETTY-PRINTING RULES FOR MKTD1                            *)
   (*    - Inline typing ALWAYS parenthesized: (t:T)                            *)
   (*    - Membership ALWAYS parenthesized with \in: (x \in y)                  *)
   (*    - Quotation <|...|>, Antiquotation [|...|], decoupled from Enc/Dec/Emb *)
@@ -287,7 +287,7 @@ struct
     | V1SynNamed name => name
 
   (* ========================================================================= *)
-  (* 3b. 3-STRATEGY NOTATION PRINTERS FOR VARIANT 1 ("for formulas"):          *)
+  (* 3b. 3-STRATEGY NOTATION PRINTERS FOR MKTD1 ("for formulas"):          *)
   (*     1.1 LaTeX     : \top, \bot, \longrightarrow, \longleftrightarrow,     *)
   (*                     \land, \lor, \neg, \forall, \exists                   *)
   (*     1.2 Unicode   : U+22A4, U+22A5, U+27F6, U+27F7, U+2227, U+2228,       *)
@@ -703,7 +703,7 @@ struct
   end (* structure DualSemantics *)
 
   (* ========================================================================= *)
-  (* 5. THE 7-PART OPTION B ANATOMY OF A THEOREM / AXIOM IN VARIANT 1          *)
+  (* 5. THE 7-PART OPTION B ANATOMY OF A THEOREM / AXIOM IN MKTD1          *)
   (* ========================================================================= *)
 
   type V1TheoremAnatomy = {
@@ -719,7 +719,7 @@ struct
     verifiedInKernel: bool
   }
 
-  (* Format the 7-part anatomy of any Theorem or Axiom in Variant 1 *)
+  (* Format the 7-part anatomy of any Theorem or Axiom in MKTD1 *)
   fun renderV1Anatomy (cfg: GlobalDisplayConfig) (a: V1TheoremAnatomy) : string list =
     let
       val pDecl = v1ParamsToString (#params a)
@@ -783,10 +783,10 @@ struct
     end
 
   (* ========================================================================= *)
-  (* 6. BIDIRECTIONAL TRANSLATION FUNCTIONS (VARIANT 2 <-> VARIANT 1)          *)
+  (* 6. BIDIRECTIONAL TRANSLATION FUNCTIONS (MKTD2 <-> MKTD1)          *)
   (* ========================================================================= *)
 
-  (* 6.1 Translate Variant 2 Term (NBGCompiler.Term) -> Variant 1 ClassTerm *)
+  (* 6.1 Translate MKTD2 Term (NBGCompiler.Term) -> MKTD1 ClassTerm *)
   fun translateTermV2ToV1 (t: Term) : V1ClassTerm =
     case t of
       Const c => V1CConst c
@@ -815,7 +815,7 @@ struct
     | COmega => V1COmega
     | COn => V1COn
 
-  (* 6.2 Translate Variant 2 Type (Curry-Howard Formula) -> Variant 1 Formula (V1Fm) *)
+  (* 6.2 Translate MKTD2 Type (Curry-Howard Formula) -> MKTD1 Formula (V1Fm) *)
   and translateTypeV2ToV1Fm (ty: Type) : V1Fm =
     case ty of
       TProp => V1FTop
@@ -848,7 +848,7 @@ struct
     | TSigma (x, SetSort, body) => V1FExists (x, V1TySet, translateTypeV2ToV1Fm body)
     | TSigma (x, ClassSort, body) => V1FExists (x, V1TyClass, translateTypeV2ToV1Fm body)
 
-  (* 6.3 Translate Variant 1 ClassTerm -> Variant 2 Term *)
+  (* 6.3 Translate MKTD1 ClassTerm -> MKTD2 Term *)
   and translateTermV1ToV2 (c: V1ClassTerm) : Term =
     case c of
       V1CVar x => FVar x
@@ -971,7 +971,7 @@ struct
     | V1CProofsOfClass s => Fn ("ProofsOf", [translateTermV1ToV2 s])
     | V1CTheoremsClass => Const "Theorems"
 
-  (* 6.4 Translate Variant 1 Formula (V1Fm) -> Variant 2 Curry-Howard Type *)
+  (* 6.4 Translate MKTD1 Formula (V1Fm) -> MKTD2 Curry-Howard Type *)
   and translateFmV1ToV2Type (fm: V1Fm) : Type =
     case fm of
       V1FTop => TTop
@@ -1013,7 +1013,7 @@ struct
     | V1FPredApp (V1PredEmb ty, arg) =>
         translateFmV1ToV2Type (DualSemantics.applyPredicate ty arg)
 
-  (* Peel leading universal quantifiers into explicit Variant 1 schematic parameters *)
+  (* Peel leading universal quantifiers into explicit MKTD1 schematic parameters *)
   fun peelExplicitParams (fm: V1Fm) : (V1Param list * V1Fm) =
     case fm of
       V1FForall (x, ty, body) =>
@@ -1024,11 +1024,11 @@ struct
         end
     | _ => ([], fm)
 
-  (* Re-quantify explicit parameters when translating Variant 1 back to Variant 2 *)
+  (* Re-quantify explicit parameters when translating MKTD1 back to MKTD2 *)
   fun wrapExplicitParams (params: V1Param list) (body: V1Fm) : V1Fm =
     List.foldr (fn ((x, ty), acc) => V1FForall (x, ty, acc)) body params
 
-  (* 6.5 Translate a Verified Variant 2 Proof Program -> Variant 1 7-Part Anatomy *)
+  (* 6.5 Translate a Verified MKTD2 Proof Program -> MKTD1 7-Part Anatomy *)
   fun translateExprV2ToV1Anatomy
         (baseName: string)
         (lvl: TheoryLevel)
@@ -1063,7 +1063,7 @@ struct
       }
     end
 
-  (* 6.6 Translate a Variant 1 7-Part Anatomy -> Variant 2 Verified Theorem *)
+  (* 6.6 Translate a MKTD1 7-Part Anatomy -> MKTD2 Verified Theorem *)
   fun translateAnatomyV1ToV2 (a: V1TheoremAnatomy) : (string * Type * Expr option * bool) =
     let
       val fullV1Fm = wrapExplicitParams (#params a) (#fm a)
@@ -1089,7 +1089,7 @@ struct
   (* 7. CANONICAL LIBRARY OF BRIDGED AXIOMS (7) & THEOREMS (21)                *)
   (* ========================================================================= *)
 
-  (* 7.1 The 7 Canonical Axiom Schemes in Variant 1 7-Part Option B Form *)
+  (* 7.1 The 7 Canonical Axiom Schemes in MKTD1 7-Part Option B Form *)
 
   (* Axiom Scheme A1 (K-Combinator / Weakening): ([|\alpha|] -> ([|\beta|] -> [|\alpha|])) *)
   val axiomA1Anatomy : V1TheoremAnatomy = {
@@ -4920,7 +4920,7 @@ struct
       EFold (sixConjuncts, TUniverse CUniv)
     end
 
-  (* Translate an opaque PKernelDef_prf certificate into a Variant 1 7-Part Anatomy *)
+  (* Translate an opaque PKernelDef_prf certificate into a MKTD1 7-Part Anatomy *)
   fun translatePKernelDefToAnatomy (cert as PKernelDef_prf (name, vars) : V1KernelDefCert) (prfOpt: Expr option) : V1TheoremAnatomy =
     let
       val fullFm = unfoldPKernelDefV1 cert
@@ -5135,7 +5135,7 @@ struct
     (* Hypothesis H3 (Strict Separation of \tau_NBG vs \tau_MK Comprehension):
        Impredicative class comprehension { x | \forall (Y:Class), (x \in Y) }
        is accepted by \tau_MK (MK_Impredicative) and rejected by \tau_NBG
-       (NBG_Predicative) in both Variant 1 and Variant 2. *)
+       (NBG_Predicative) in both MKTD1 and MKTD2. *)
     fun testH3_NBGvsMKComprehensionSeparation () : bool =
       let
         val v1ImpredBody = V1FForall ("Y", V1TyClass, V1FIn (V1CVar "x", V1CVar "Y"))
@@ -5157,10 +5157,10 @@ struct
         v2NBGRejected
       end
 
-    (* Hypothesis H4 (Bidirectional Isomorphism of Variant 1 & Variant 2):
-       Every proof term in Variant 2 translates to a 7-part Option B
-       anatomy in Variant 1 whose formula + parameter signature translates back to
-       an alpha-beta-convertible Type in Variant 2 verified by the kernel. *)
+    (* Hypothesis H4 (Bidirectional Isomorphism of MKTD1 & MKTD2):
+       Every proof term in MKTD2 translates to a 7-part Option B
+       anatomy in MKTD1 whose formula + parameter signature translates back to
+       an alpha-beta-convertible Type in MKTD2 verified by the kernel. *)
     fun testH4_BidirectionalBridgeIsomorphism () : bool =
       let
         val anatomies = buildAllBridgedTheorems ()

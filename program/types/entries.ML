@@ -337,7 +337,7 @@ fun emptyset_is_subclass_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (emptyset_is_subclass_thm_fm),
-  field_opt_comment = SOME "Derived theorem in Variant 1 from DefSubclass, DefEmptySet, and AxmPropExFalso; machine-checked as thm_26_emptyset_is_subclass and thm_95_emptyset_subset_all in Variant 2.",
+  field_opt_comment = SOME "Derived theorem in MKTD1 from DefSubclass, DefEmptySet, and AxmPropExFalso; machine-checked as thm_26_emptyset_is_subclass and thm_95_emptyset_subset_all in MKTD2.",
   field_cmd         = Unit_id
 };
 

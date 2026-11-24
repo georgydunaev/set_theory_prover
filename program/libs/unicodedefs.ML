@@ -413,16 +413,16 @@ val sTop      = addws "\226\138\164";
 val sNeg      =       "\194\172";
 val sFora     =       "\226\136\128";(*^sEnQuad*)
 val sExis     =       "\226\136\131";(*^sEnQuad*)
-(* Variant 1 ("for formulas"): horizontal dash + rightwards arrow \226\128\148\226\134\146 (\longrightarrow / -->) so it is 2ch wide in monospace *)
+(* MKTD1 ("for formulas"): horizontal dash + rightwards arrow \226\128\148\226\134\146 (\longrightarrow / -->) so it is 2ch wide in monospace *)
 val sImpl     = addws "\226\128\148\226\134\146"; (*\226\128\148\226\134\146*)
-(* Variant 2 ("for types" / function spaces): short rightwards arrow U+2192 (\rightarrow / ->) *)
+(* MKTD2 ("for types" / function spaces): short rightwards arrow U+2192 (\rightarrow / ->) *)
 val sFuncArrow = addws "\226\134\146"; (*\226\134\146*)
 val sTypeArrow = sFuncArrow;
-(* Variant 1 ("for formulas"): leftarrow + rightarrow \226\134\144\226\134\146 (\longleftrightarrow / <-->) to be visually long in Unicode fonts *)
+(* MKTD1 ("for formulas"): leftarrow + rightarrow \226\134\144\226\134\146 (\longleftrightarrow / <-->) to be visually long in Unicode fonts *)
 val sIff      = addws "\226\134\144\226\134\146"; (*\226\134\144\226\134\146*)
-(* Variant 2 ("for types"): short left-right arrow U+2194 (\leftrightarrow / <->) *)
+(* MKTD2 ("for types"): short left-right arrow U+2194 (\leftrightarrow / <->) *)
 val sTypeIff  = addws "\226\134\148"; (*\226\134\148*)
-(* Variant 2 ("for types"): Unit type U+1D7D9 (\mathbf{1} / Unit) and Void type U+1D7D8 (\mathbf{0} / Void) *)
+(* MKTD2 ("for types"): Unit type U+1D7D9 (\mathbf{1} / Unit) and Void type U+1D7D8 (\mathbf{0} / Void) *)
 val sUnitType = "\240\157\159\153";
 val sVoidType = "\240\157\159\152";
 val sTimes    = addws "\195\151";
@@ -435,8 +435,8 @@ val sOr       = addws "\226\136\168";
 
 (* ========================================================================= *)
 (* Unambiguous 3-Strategy Notation Records (LaTeX, Unicode, Plain-Text ASCII)*)
-(*   1) Prover, Variant 1 ("for formulas" - Sort Fm)                         *)
-(*   2) Prover, Variant 2 ("for types"    - Sort Type / Prop)                *)
+(*   1) Prover MKTD1 ("for formulas" - Sort Fm)                         *)
+(*   2) Prover MKTD2 ("for types"    - Sort Type / Prop)                *)
 (*   3) Boolean Values    ("for Bool"     - Sort Bool)                       *)
 (* ========================================================================= *)
 datatype NotationStrategy =

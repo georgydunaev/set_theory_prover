@@ -1,8 +1,8 @@
 (**
   set_theory_prover/variants/variant2_higher_order/higher_order_assistant.ML
-  Executable Entry Point for Variant 2: The Higher-Order Rocq-Style
+  Executable Entry Point for MKTD2: The Higher-Order Rocq-Style
   Formulas-as-Types Proof Assistant (NBGCompiler + NBGSurfaceCompiler +
-  VerifiedTheorems + Bidirectional Bridge to Variant 1).
+  VerifiedTheorems + Bidirectional Bridge to MKTD1).
 
   PORTABILITY: Strict 7-bit ASCII Standard ML (CakeML + Poly/ML compatible).
 **)
@@ -66,9 +66,9 @@ struct
       val _ = print "----------------------------------------------------------------------\n"
       val russellV1 = translateExprV2ToV1Anatomy "russell_proper" NBG_Predicative [] proofRussellProper
       val (v2Name, v2Ty, _, roundTripOk) = translateAnatomyV1ToV2 russellV1
-      val _ = print ("  [Variant 2 Type] " ^ v2Name ^ " : " ^ typeToString v2Ty ^ "\n")
-      val _ = print ("  [Variant 2 Proof] " ^ exprToString proofRussellProper ^ "\n")
-      val _ = print ("  [Translated Variant 1 7-Part Anatomy]:\n")
+      val _ = print ("  [MKTD2 Type] " ^ v2Name ^ " : " ^ typeToString v2Ty ^ "\n")
+      val _ = print ("  [MKTD2 Proof] " ^ exprToString proofRussellProper ^ "\n")
+      val _ = print ("  [Translated MKTD1 7-Part Anatomy]:\n")
       val _ = List.app (fn l => print ("    " ^ l ^ "\n")) (renderV1Anatomy defaultDisplayConfig russellV1)
       val _ = print ("  [Round-Trip V1 -> V2 Kernel Re-Verification]: " ^ (if roundTripOk then "PASS" else "FAIL") ^ "\n\n")
 
@@ -80,7 +80,7 @@ struct
       val _ = print "======================================================================\n"
     in
       if allOk andalso surfaceOk andalso roundTripOk andalso (depCount >= 80) then ()
-      else raise Fail "Variant 2 verification failed!"
+      else raise Fail "MKTD2 verification failed!"
     end
 
 end;

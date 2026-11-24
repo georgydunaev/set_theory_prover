@@ -1,4 +1,4 @@
-# Variant 1: The MKTD1-prover (`Stmt`, `Enc`/`Dec`/`Emb`, `ProofsOf`, `Theorems`)
+# MKTD1: The MKTD1-prover (`Stmt`, `Enc`/`Dec`/`Emb`, `ProofsOf`, `Theorems`)
 
 > **Location**: `/botworkspace/set_theory_prover/variants/variant1_MKTD1/`
 > **Core Kernel Modules**:
@@ -6,14 +6,14 @@
 > - `../../program/types/foundations.ML` (Foundational Axioms & Definitions of NBG/MK Class Theory)
 > - `../../program/newchecker.ML` (1st-Order Sequent Calculus, Quat Stabilization, Computable Side Conditions)
 > - `../../program/checker.ML` (Minimal Hilbert Kernel)
-> - `../../program/variant_bridge.ML` (Dual Semantics Engine, 7-Part Option B Anatomy & Bidirectional Bridge to Variant 2)
-> - `MKTD1_assistant.ML` (Executable Entry Point for Variant 1)
+> - `../../program/variant_bridge.ML` (Dual Semantics Engine, 7-Part Option B Anatomy & Bidirectional Bridge to MKTD2)
+> - `MKTD1_assistant.ML` (Executable Entry Point for MKTD1)
 
 ---
 
 ## 1. Architectural Vision: Bare-Bones 1st-Order NBG Enriched with Types
 
-At its foundation ("bare bones"), **Variant 1** is a **1st-order proof assistant for Von Neumann–Bernays–Gödel (NBG) and Morse–Kelley (MK) class theory**. Its primitive mathematical statements are 1st-order statements about classes:
+At its foundation ("bare bones"), **MKTD1** is a **1st-order proof assistant for Von Neumann–Bernays–Gödel (NBG) and Morse–Kelley (MK) class theory**. Its primitive mathematical statements are 1st-order statements about classes:
 - Class membership: `(x ∈ Y)` (in robust ASCII syntax: `(x \in Y)`),
 - Class equality: `(X = Y)`,
 - Being a set (an element of some class): `Set(x) ⇔ (∃(Y:Class), (x ∈ Y))`,
@@ -21,9 +21,9 @@ At its foundation ("bare bones"), **Variant 1** is a **1st-order proof assistant
 - Dunaev Tagged Ordered Pairs `[A, B]_D` (working uniformly for both sets and proper classes, unlike Kuratowski pairs which collapse on proper classes).
 
 ### Why Introduce Types on Top of a 1st-Order Theory?
-Writing raw 1st-order formulas without any type structure quickly becomes verbose and error-prone when discussing metatheory, schemas, contexts, theories, and proof objects. Therefore, Variant 1 enriches the 1st-order foundation with a clean discipline of **types** (`Class`, `Set`, `Bool`, `Fm`, `Ctx`, `Theory`, `Stmt`, `Prf`, `ProofsOf`, `Theorems`) so that statements are general, abstract, standard, and machine-checkable.
+Writing raw 1st-order formulas without any type structure quickly becomes verbose and error-prone when discussing metatheory, schemas, contexts, theories, and proof objects. Therefore, MKTD1 enriches the 1st-order foundation with a clean discipline of **types** (`Class`, `Set`, `Bool`, `Fm`, `Ctx`, `Theory`, `Stmt`, `Prf`, `ProofsOf`, `Theorems`) so that statements are general, abstract, standard, and machine-checkable.
 
-Crucially, as progressively more expressive functional symbols (`Enc`, `Dec`, `Emb`, `ProofsOf`) are introduced on top of the 1st-order core, the system acquires higher-order capabilities while remaining grounded in 1st-order class theory. We refer to this variant as the **"1st-Order Proof Assistant"** to distinguish it from **Variant 2** (the Rocq-style Higher-Order Formulas-as-Types / Curry–Howard proof assistant).
+Crucially, as progressively more expressive functional symbols (`Enc`, `Dec`, `Emb`, `ProofsOf`) are introduced on top of the 1st-order core, the system acquires higher-order capabilities while remaining grounded in 1st-order class theory. We refer to this variant as the **"1st-Order Proof Assistant"** to distinguish it from **MKTD2** (the Rocq-style Higher-Order Formulas-as-Types / Curry–Howard proof assistant).
 
 ---
 
@@ -40,7 +40,7 @@ In `typetheory.ML`:
 - `EAnti` (`⟦...⟧` / `[|...|]`, line 1345) is **syntactic antiquotation**: when a class variable `X : Class` is spliced inside a quoted formula `⟨ Set(⟦X⟧) ⟩`, `⟦X⟧` denotes the class `X` itself. Because `X` can be instantiated with a **proper class** (such as the universal class `V`, the ordinal class `On`, or the Russell class `R = { x | (x ∈ x) → ⊥ }`), `Set(⟦X⟧)` is **false** for proper classes!
 - By contrast, in `typetheory.ML` line 565 (`CpEnc`) and line 1791 (`theorem_EncIsSet`), encoding a finite syntactic object `s : Stmt` (or `φ : Fm`, `p : Prf`) into the 1st-order universe produces a hereditarily finite set code in $V_\omega \subset V$. For this encoding operation, `Set(Enc(s))` **is** always true!
 
-### The Decoupled Operators in Variant 1
+### The Decoupled Operators in MKTD1
 
 | Operator | Robust ASCII | Unicode Display | Signature in `typetheory.ML` | Exact Mathematical Meaning |
 | :--- | :--- | :--- | :--- | :--- |
@@ -108,9 +108,9 @@ During our analysis of the specification, we identified and resolved five subtle
 
 ---
 
-## 5. The 7-Part Anatomy of a Theorem / Axiom in Variant 1
+## 5. The 7-Part Anatomy of a Theorem / Axiom in MKTD1
 
-Every axiom or theorem in Variant 1 is completely characterized by a uniform 7-part anatomy.
+Every axiom or theorem in MKTD1 is completely characterized by a uniform 7-part anatomy.
 
 ### Example 1: Closed Theorem (`thm_russell_not_set`)
 ```text
@@ -149,13 +149,13 @@ Both the SML bridge (`VariantBridge.GlobalDisplayConfig`) and the HTML web catal
    - **Default (`MK Class Theory`, `τ_MK`)**: Impredicative class comprehension `{ x | φ(x) }` where `φ(x)` may quantify over arbitrary classes `(∀(Y:Class), ...)`.
    - **Optional (`NBG Class Theory`, `τ_NBG`)**: Predicative class comprehension where `SCPredicative(φ)` is enforced (`evalSideCondition` verifies that all quantified variables inside `φ` have type `Set`). (Note: do not confuse "quantified variables" with **bound quantifiers** `∀(x ∈ Y), φ(x)` and `∃(x ∈ Y), φ(x)`, which are short forms for `∀(x:Class), (x ∈ Y) → φ(x)` and `∃(x:Class), (x ∈ Y) ∧ φ(x)` where `Class` is the default type.)
 3. **Variant Presentation Toggle (`variant`)**:
-   - Switches theorem displays between **Variant 1 (1st-Order NBG 7-Part Anatomy with `Stmt`, `Enc`, `ProofsOf`, `Theorems`)** and **Variant 2 (Higher-Order Formulas-as-Types / Rocq Proof Programs)**.
+   - Switches theorem displays between **MKTD1 (1st-Order NBG 7-Part Anatomy with `Stmt`, `Enc`, `ProofsOf`, `Theorems`)** and **MKTD2 (Higher-Order Formulas-as-Types / Rocq Proof Programs)**.
 
 ---
 
-## 7. Running & Verifying Variant 1
+## 7. Running & Verifying MKTD1
 
-To run the standalone Variant 1 verification suite in Poly/ML:
+To run the standalone MKTD1 verification suite in Poly/ML:
 ```bash
 poly -q --use /botworkspace/set_theory_prover/variants/variant1_MKTD1/MKTD1_assistant.ML
 ```
