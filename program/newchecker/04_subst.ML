@@ -1938,12 +1938,23 @@ fun
 ;
 
 fun
-  Truth_Expression_Expression_simSubst  (_:simSubst.state) (ttp:Truth.Expression.Expression) : Truth.Expression.Expression option =
+  Truth_Expression_Expression_simSubst  (ssz:simSubst.state) (ttp:Truth.Expression.Expression) : Truth.Expression.Expression option =
     (* Rank 1 stores its variable payload one level up; the rank-0
        substitution cannot manufacture a correctly typed replacement, and
        SML lacks the polymorphic recursion needed for a generic traversal.
-       Preserve the term (TKT-006). *)
-    SOME ttp
+       [WHY] #8090: If any active substitution in #field_rl ssz targets a
+       variable that occurs free in ttp (including any EAnti/EEval antiquotation,
+       for which Truth.Expression.Expression.isFree conservatively returns true),
+       reject the substitution (NONE) rather than silently dropping it and
+       allowing ForaR/ForaL to quantify or instantiate across quotation. *)
+    if List.exists
+         (fn RSubst (v, va) =>
+            Truth.Expression.Expression.isFree
+              (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz))
+              ttp)
+         (#field_rl ssz)
+    then NONE
+    else SOME ttp
 ;
 
 (** Install the simultaneous-substitution implementations.  The generated

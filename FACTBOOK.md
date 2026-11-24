@@ -60,8 +60,10 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
 - `EpsIndAx K` is exactly `(𝒫(K) ⊆ K) —→ (V ⊆ K)` in 𝘍 with empty context. It is the
   ∈-induction principle; do not change its form.
 - Additional primitives that are not standard MK axioms:
-  - `CardLessOrderAx` (`|A| ≺ |B|` iff `A ≺ B`), a theorem of MK with global choice that is
-    currently assumed;
+  - `CardLessOrderAx` (`PCardLessOrderAx_prf`, `|A| ≺ |B|` iff `A ≺ B`), a theorem of MK with
+    global choice that is currently assumed as an intentional primitive axiom; it is in the axiom
+    footprint of `3.66` (`ThmOrdinalsCardinal`), `3.69` (`ThmUniversalClassIsUniverse` via
+    `v_universe_thm_proof`), and the 11 `V` closure and universe-stage lemmas;
   - `IfTrueAx` / `IfFalseAx`, the conditional `IF φ THEN A ELSE B FI`;
   - `VUniverseAx`, "V is a universe". It is a backup only: 3.69 is proved from the axioms above
     (`v_universe_thm_proof`), and no proof uses `VUniverseAx`.

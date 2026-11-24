@@ -311,7 +311,11 @@ struct
   fun EqDef (A':LVariable) (B':LVariable) : Thm = (EqDef_Stmt_Expression A' B', EqDef_prf A' B');
   **)
   fun EqDef (A':LVariable) (B':LVariable) : Thm = (KernelDefinitions.lookup_stmt "DefClassEq" [A', B'], EqDef_prf A' B');
-  fun ComprAx (bphi:Truth.Expression(*REJ4.Expression*) LBound) : Thm = (ComprAx_Stmt_Expression bphi, ComprAx_prf bphi);
+  fun ComprAx (bphi as LBound_id (_, phi) : Truth.Expression(*REJ4.Expression*) LBound) : Thm =
+    if KernelDefinitions.is_object_level_fm0 phi then
+      (ComprAx_Stmt_Expression bphi, ComprAx_prf bphi)
+    else
+      raise (excErr "ComprAx: requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)");
 
   fun EpsIndAx (K:Class.Expression) : Thm = (EpsIndAx_Stmt_Expression K, EpsIndAx_prf K);
   fun PowSetAx (A:Class.Expression) : Thm = (PowSetAx_Stmt_Expression A, PowSetAx_prf A);

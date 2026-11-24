@@ -181,6 +181,7 @@ sig
   }
   val derive_loeb_trace : elementary_metatheory -> fm -> loeb_derivation_trace
   val derive_loeb_theorem : elementary_metatheory -> fm -> meta_thm
+  val format_loeb_trace : loeb_derivation_trace -> string
 
   (* 5.02 ThmSecondIncompleteness: Step-by-Step Verified Derivation from 5.01 *)
   type second_incompleteness_trace = {
@@ -194,6 +195,7 @@ sig
   val derive_second_incompleteness_trace :
       elementary_metatheory -> second_incompleteness_trace
   val derive_second_incompleteness : elementary_metatheory -> meta_thm
+  val format_second_incompleteness_trace : second_incompleteness_trace -> string
 
   (* Canonical verified theorem certificates (4.01..4.06 and 5.01..5.02) *)
   val thm_4_01_finiteness : object_thm
@@ -1213,6 +1215,31 @@ struct
   fun derive_loeb_theorem e phi =
     #step10_loeb_theorem (derive_loeb_trace e phi)
 
+  fun format_loeb_trace (tr : loeb_derivation_trace) : string =
+    let
+      val e_nm = metatheory_name (#metatheory tr)
+      fun obj_line lbl th =
+        "  " ^ lbl ^ ": (" ^ object_theory_name (object_theory_of th) ^ ", [] |- "
+        ^ fm_to_ascii (object_concl th) ^ ")\n"
+      fun meta_line lbl th =
+        "  " ^ lbl ^ ": (" ^ e_nm ^ ", [] |- "
+        ^ fm_to_ascii (meta_concl th) ^ ")\n"
+    in
+      "IncompletenessMechanization.derive_loeb_trace (" ^ e_nm ^ ", "
+      ^ fm_to_ascii (#target_fm tr) ^ "):\n"
+      ^ "  diagonal_sentence psi := " ^ fm_to_ascii (#diagonal_sentence tr) ^ "\n"
+      ^ obj_line  "step1_obj_diag_forward"        (#step1_obj_diag_forward tr)
+      ^ meta_line "step2_meta_pr_diag_forward"    (#step2_meta_pr_diag_forward tr)
+      ^ meta_line "step3_meta_dist_outer"         (#step3_meta_dist_outer tr)
+      ^ meta_line "step4_meta_dist_inner"         (#step4_meta_dist_inner tr)
+      ^ meta_line "step5_meta_d3_instance"        (#step5_meta_d3_instance tr)
+      ^ meta_line "step6_meta_pr_psi_to_pr_phi"   (#step6_meta_pr_psi_to_pr_phi tr)
+      ^ meta_line "step7_obj_internal_step"       (#step7_obj_internal_step tr)
+      ^ meta_line "step8_meta_loeb_hyp_to_psi"    (#step8_meta_loeb_hyp_to_psi tr)
+      ^ meta_line "step9_meta_loeb_hyp_to_pr_psi" (#step9_meta_loeb_hyp_to_pr_psi tr)
+      ^ meta_line "step10_loeb_theorem"           (#step10_loeb_theorem tr)
+    end
+
   (* ======================================================================== *)
   (* 5.02 ThmSecondIncompleteness: Step-by-Step Derivation from 5.01 ThmLoeb  *)
   (* ======================================================================== *)
@@ -1260,6 +1287,24 @@ struct
 
   fun derive_second_incompleteness e =
     #step5_second_incompleteness (derive_second_incompleteness_trace e)
+
+  fun format_second_incompleteness_trace (tr : second_incompleteness_trace) : string =
+    let
+      val e_nm = metatheory_name (#metatheory tr)
+      fun obj_line lbl th =
+        "  " ^ lbl ^ ": (" ^ object_theory_name (object_theory_of th) ^ ", [] |- "
+        ^ fm_to_ascii (object_concl th) ^ ")\n"
+      fun meta_line lbl th =
+        "  " ^ lbl ^ ": (" ^ e_nm ^ ", [] |- "
+        ^ fm_to_ascii (meta_concl th) ^ ")\n"
+    in
+      "IncompletenessMechanization.derive_second_incompleteness_trace (" ^ e_nm ^ "):\n"
+      ^ meta_line "step1_loeb_at_bot"              (#step1_loeb_at_bot tr)
+      ^ obj_line  "step2_obj_neg_to_impl_bot"      (#step2_obj_neg_to_impl_bot tr)
+      ^ meta_line "step3_meta_pr_con_to_pr_impl_bot" (#step3_meta_pr_con_to_pr_impl_bot tr)
+      ^ meta_line "step4_meta_pr_con_to_pr_bot"    (#step4_meta_pr_con_to_pr_bot tr)
+      ^ meta_line "step5_second_incompleteness"    (#step5_second_incompleteness tr)
+    end
 
   (* ======================================================================== *)
   (* Canonical Verified Theorem Certificates (4.01..4.06 and 5.01..5.02)      *)

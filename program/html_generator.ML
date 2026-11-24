@@ -2465,8 +2465,8 @@ fun lookup_prf_constructor (ename: string) : string =
     | "AxmMetaClassComprehension"    => "PMetaComprAx_prf (\206\147, x, y, \207\134, PComprAx_prf (\207\134))"
     | "DefReducedVarSubst"           => "PKernelDef_prf (def_reduced_var_subst_cert, [t, x, v, u])"
     | "ThmReducedVarSubstLaws"       => "thm_reduced_var_subst_laws (PForaR_prf / PKernelDef_prf / PComprAx_prf / PEqDef_prf)"
-    | "ThmLoeb"                      => "PLoeb_prf (\207\136, PMP_prf (PDiagFixedPoint_prf (\207\136, \207\134), PAndR_prf (PHBL1_prf (\207\136), PAndR_prf (PHBL2_prf (\207\136, \207\134), PHBL3_prf (\207\136)))))"
-    | "ThmSecondIncompleteness"      => "PSecondIncompl_prf (\206\164, PMP_prf (PLoebInstBot_prf (\206\164, \226\138\165), PImplR_prf (PConsistencyDef_prf (\206\164, \226\138\165))))"
+    | "ThmLoeb"                      => "IncompletenessMKTD1Kernel.sequent_5_01_loeb (PKernelDef_prf / PAndR_prf) + IncompletenessMechanization.derive_loeb_trace"
+    | "ThmSecondIncompleteness"      => "IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness (PKernelDef_prf / PAndR_prf) + IncompletenessMechanization.derive_second_incompleteness_trace"
     | _                              => ename;
 
 fun lookup_thm_kernel_witness (ename: string) : Thm option =
@@ -2506,22 +2506,14 @@ fun lookup_thm_kernel_witness (ename: string) : Thm option =
     | _                              => NONE;
 
 fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list) =
-  case ename of
-      "ThmLoeb" =>
-        (["AxmPropWeakening", "AxmPropFrege", "RulModusPonens", "DiagonalLemma", "HBL_D1_D2_D3"],
-         ["DefMetaInstantiation", "DefMetaGeneralisation"])
-    | "ThmSecondIncompleteness" =>
-        (["AxmPropWeakening", "AxmPropFrege", "AxmPropNegElim", "AxmPropNegIntro", "RulModusPonens", "ThmLoeb", "HBL_D1_D2"],
-         ["DefMetaInstantiation", "DefMetaGeneralisation"])
-    | _ =>
-        (case lookup_thm_kernel_witness ename of
-            SOME th =>
-              let
-                val p = Thm.prf th
-              in
-                (Thm.axioms_used p, Thm.defs_used p)
-              end
-          | NONE => ([], []));
+  case lookup_thm_kernel_witness ename of
+      SOME th =>
+        let
+          val p = Thm.prf th
+        in
+          (Thm.axioms_used p, Thm.defs_used p)
+        end
+    | NONE => ([], []);
 
 fun format_axioms_used_plain (ename: string) : string =
   case lookup_thm_kernel_witness ename of
@@ -2633,29 +2625,26 @@ fun render_proof_term_row base_href ename =
         "  )\n" ^
         ")"
       else if ename = "ThmLoeb" then
-        "PLoeb_prf (\n" ^
-        "  \207\136,\n" ^
-        "  PMP_prf (\n" ^
-        "    PDiagFixedPoint_prf (\207\136, \207\134),\n" ^
-        "    PAndR_prf (\n" ^
-        "      PHBL1_prf (\207\136),\n" ^
-        "      PAndR_prf (\n" ^
-        "        PHBL2_prf (\207\136, \207\134),\n" ^
-        "        PHBL3_prf (\207\136)\n" ^
-        "      )\n" ^
-        "    )\n" ^
-        "  )\n" ^
-        ")"
+        (case lookup_thm_kernel_witness ename of
+            SOME th =>
+              "(* MKTD1 kernel witness (IncompletenessMKTD1Kernel.sequent_5_01_loeb): *)\n" ^
+              Thm.prf_tree_summary 4 (Thm.prf th) ^ "\n\n" ^
+              "(* Metatheoretic HBL trace (incompleteness.ML): *)\n" ^
+              IncompletenessMechanization.format_loeb_trace
+                (IncompletenessMechanization.derive_loeb_trace
+                   IncompletenessMechanization.ISigma1
+                   (IncompletenessMechanization.FmAtom "phi"))
+          | NONE => lookup_prf_constructor ename)
       else if ename = "ThmSecondIncompleteness" then
-        "PSecondIncompl_prf (\n" ^
-        "  \206\164,\n" ^
-        "  PMP_prf (\n" ^
-        "    PLoebInstBot_prf (\206\164, \226\138\165),\n" ^
-        "    PImplR_prf (\n" ^
-        "      PConsistencyDef_prf (\206\164, \226\138\165)\n" ^
-        "    )\n" ^
-        "  )\n" ^
-        ")"
+        (case lookup_thm_kernel_witness ename of
+            SOME th =>
+              "(* MKTD1 kernel witness (IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness): *)\n" ^
+              Thm.prf_tree_summary 4 (Thm.prf th) ^ "\n\n" ^
+              "(* Metatheoretic HBL trace (incompleteness.ML): *)\n" ^
+              IncompletenessMechanization.format_second_incompleteness_trace
+                (IncompletenessMechanization.derive_second_incompleteness_trace
+                   IncompletenessMechanization.ISigma1)
+          | NONE => lookup_prf_constructor ename)
       else
         (case lookup_thm_kernel_witness ename of
             SOME th => Thm.prf_tree_summary 4 (Thm.prf th)
