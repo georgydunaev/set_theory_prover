@@ -50,7 +50,23 @@ struct
     ("Strong Sigma over classes is large",
                                       Sigma ("x", TClass, triv),         SOME (Universe 1)),
     ("Function space Nat to Nat",     Pi ("x", TNat, TNat),              SOME (Universe 0)),
-    ("Universe 0 : Universe 1",       Universe 0,                        SOME (Universe 1))
+    ("Universe 0 : Universe 1",       Universe 0,                        SOME (Universe 1)),
+    (* let: the bound variable must not escape into the inferred type *)
+    ("Let: result type is B[t/x], x does not escape",
+                                      Let ("x", TNat, NatLit 0, Refl (Var "x")),
+                                      SOME (Id (TNat, NatLit 0, NatLit 0)))
+  ]
+
+  (* Context well-formedness is a telescope: earlier entries only, no duplicates. *)
+  val telescopeChecks = [
+    ("Context: backward reference accepted",
+     null (DependentTypeChecker.illFormedContextEntries [("B", Universe 0), ("a", Var "B")])),
+    ("Context: forward reference rejected",
+     not (null (DependentTypeChecker.illFormedContextEntries [("a", Var "B"), ("B", Universe 0)]))),
+    ("Context: self reference rejected",
+     not (null (DependentTypeChecker.illFormedContextEntries [("B", Var "B")]))),
+    ("Context: duplicate name rejected",
+     not (null (DependentTypeChecker.illFormedContextEntries [("B", Universe 0), ("B", Universe 0)])))
   ]
 
   fun run () : bool =
@@ -61,7 +77,9 @@ struct
           val ok = (got = expected)
           val _ = print ((if ok then "[PASS] " else "[FAIL] ") ^ name ^ "\n")
         in ok end
-      val results = List.map one cases
+      fun oneB (name, ok) =
+        (print ((if ok then "[PASS] " else "[FAIL] ") ^ name ^ "\n"); ok)
+      val results = List.map one cases @ List.map oneB telescopeChecks
       val passed = List.length (List.filter (fn b => b) results)
       val _ = print ("slice_e: " ^ Int.toString passed ^ "/" ^
                      Int.toString (List.length results) ^ " passed\n")

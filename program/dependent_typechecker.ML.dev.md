@@ -16,9 +16,20 @@ TCB for MKTD2-system (with `dependent_eval.ML`). See GitLab #8079 and
   `Refine (x : Universe 0 | p) : Universe 0` (Type:Type pattern). Do not add Refine
   introduction/elimination rules without re-checking universe levels.
 - `TypeDecl` declares `name : Pi params. <actual sort of body>`, not a hard-coded `Universe 0`.
-- `illFormedContextEntries ctx` must return `[]` for `VerifiedTheorems.globalTheoremContext`;
+- `illFormedContextEntries ctx` reads the context as a telescope (head declared first): each
+  type is checked against the earlier entries only, and a repeated name is an error. It must
+  return `[]` for `VerifiedTheorems.globalTheoremContext`;
   `verifyTheorem` checks `sortOf` of every statement before checking the proof.
+
+- `let x : A = t in u` types `u` under `x : A` (an ascription the library relies on) and
+  returns `B[t/x]`, never `B`: the bound `x` must not escape. In checking mode the binder is
+  renamed if the expected type mentions an outer `x`.
+- Encodings that introduce a binder (`VerifiedTheorems.Or`) take a `fresh` name over the
+  operands' free variables; a fixed name captured the class variable `C` in three bridged
+  statements.
 
 ## Tests
 `poly -q --use tests/sml_slices/slice_e_mktd2_formation_rules.ML </dev/null` (run from repo root):
-14 exact assertions; 10 of them fail on the pre-#8079 checker.
+19 exact assertions (10 fail on the pre-#8079 checker; 5 cover let and the telescope).
+`variants/variant2_higher_order/higher_order_assistant.ML` (gate step 3b) cross-checks all bridged
+statements.

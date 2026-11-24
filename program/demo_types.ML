@@ -248,7 +248,12 @@ struct
   *)
   fun App3 f x y z = App (App (App (f, x), y), z)
   fun Neg a = Impl a (Const "False")
-  fun Or a b = Pi ("C", TProp, Impl (Impl a (Var "C")) (Impl (Impl b (Var "C")) (Var "C")))
+  (* [WHY] The motive variable must not capture a free variable of a or b: with the fixed
+     name "C", (z in A) \/ (z in C) quantified the class variable C away (#bridge cross-check
+     failure for thm_union_distrib_inter and the two Dunaev distributivity statements). *)
+  fun Or a b =
+    let val c = DependentEval.fresh "C" (DependentEval.freeVars a @ DependentEval.freeVars b)
+    in Pi (c, TProp, Impl (Impl a (Var c)) (Impl (Impl b (Var c)) (Var c))) end
   fun Compr x body = Refine (x, TClass, body)
 
   (* Syntactic conditional class constructor: CIf(cond, thenBranch, elseBranch) *)

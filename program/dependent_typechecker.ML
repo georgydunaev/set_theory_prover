@@ -178,12 +178,17 @@ struct
           eval [] (App (p, target))
         end
 
+    (* [WHY] let x : A = t in u: u is typed under x : A (A acts as an ascription; the
+       library relies on this to view t at the unfolded type A), and the result type is
+       B[t/x].  Before, B itself was returned, so the bound x could escape its scope.
+       B[t/x] is the type of the zeta-reduct u[t/x] (substitution lemma), which is what
+       DependentEval reduces Let to. *)
     | Let (x, ty, e1, e2) =>
         let
           val _ = sortOf ctx ty
           val _ = check ctx e1 ty
         in
-          infer ((x, ty) :: ctx) e2
+          eval [] (subst x e1 (infer ((x, ty) :: ctx) e2))
         end
 
   (* The sort of a type: its own type, normalized, which must be Universe i or
@@ -254,10 +259,17 @@ struct
                                " != " ^ termToString vNorm)
           end
 
-      | (Let (x, ty, e1, e2), _) =>
+      | (Let (x0, ty, e1, e2_0), _) =>
           let
             val _ = sortOf ctx ty
             val _ = check ctx e1 ty
+            (* [WHY] If the expected type mentions an outer x, checking the body under the
+               new x : A would capture it; rename the binder first. *)
+            val (x, e2) =
+              if List.exists (fn v => v = x0) (freeVars expectedNorm) then
+                let val x' = fresh x0 (freeVars expectedNorm @ freeVars e2_0 @ List.map #1 ctx)
+                in (x', subst x0 (Var x') e2_0) end
+              else (x0, e2_0)
           in
             check ((x, ty) :: ctx) e2 expectedNorm
           end
@@ -308,14 +320,30 @@ struct
           (name, fullTy) :: ctx
         end
 
-  (* Well-formedness of a whole context: every declared type must be a type.
-     Entries may refer to each other, so each is checked against the full
-     context.  Returns the names whose declared type is ill-formed. *)
+  (* Well-formedness of a whole context, read as a telescope in declaration
+     order (the head of the list is declared first): every declared type must be
+     a type in the context of the EARLIER entries only, and no name is declared
+     twice.  Returns the offending names with a reason.
+     [WHY] Checking each entry against the full context (the previous rule) let
+     a postulate refer to itself or to a later postulate, i.e. circular
+     postulates were not rejected. *)
   fun illFormedContextEntries (ctx: Context) : (string * string) list =
-    List.foldr
-      (fn ((name, ty), acc) =>
-         ((ignore (sortOf ctx ty); acc)
-          handle TypeError msg => (name, msg) :: acc))
-      [] ctx
+    let
+      fun go (_, [], acc) = List.rev acc
+        | go (prev, (name, ty) :: rest, acc) =
+            let
+              val acc1 =
+                if List.exists (fn (m, _) => m = name) prev
+                then (name, "declared twice") :: acc
+                else acc
+              val acc2 =
+                (ignore (sortOf (List.rev prev) ty); acc1)
+                handle TypeError msg => (name, msg) :: acc1
+            in
+              go ((name, ty) :: prev, rest, acc2)
+            end
+    in
+      go ([], ctx, [])
+    end
 
 end;

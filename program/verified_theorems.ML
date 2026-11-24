@@ -35,7 +35,12 @@ struct
   (* Helper shorthand constructors *)
   fun Impl a b = Pi ("_", a, b)
   fun And a b = Sigma ("_", a, b)
-  fun Or a b = Pi ("C", TProp, Impl (Impl a (Var "C")) (Impl (Impl b (Var "C")) (Var "C")))
+  (* [WHY] The motive variable must not capture a free variable of a or b: with the fixed
+     name "C", (z in A) \/ (z in C) quantified the class variable C away (#bridge cross-check
+     failure for thm_union_distrib_inter and the two Dunaev distributivity statements). *)
+  fun Or a b =
+    let val c = DependentEval.fresh "C" (DependentEval.freeVars a @ DependentEval.freeVars b)
+    in Pi (c, TProp, Impl (Impl a (Var c)) (Impl (Impl b (Var c)) (Var c))) end
   fun Forall x sort body = Pi (x, sort, body)
   fun Exists x sort body = Sigma (x, sort, body)
 
