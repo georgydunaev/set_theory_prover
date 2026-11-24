@@ -143,7 +143,7 @@ All tokens resolve via `resolve_sym_href base_href href` to their dedicated pers
      * `⦃` / `⦄` (U+2983/U+2984): `symbols/binder-brackets.html` / `symbols/metalevel-brackets.html` (`\{\!\lvert ... \rvert\!\}` in LaTeX).
      * `⦇` / `⦈` (U+2987/U+2988) and `⟪` / `⟫` (U+27EA/U+27EB): `symbols/metalevel-brackets.html`.
      * `‹` / `›` (U+2039/U+203A): `symbols/quotation.html` (explicit syntactic quotation `HQuote`).
-     * `⟨` / `⟩` (U+27E8/U+27E9): `symbols/antiquotation.html` / `symbols/quotation.html`.
+     * `⟨` / `⟩` (U+27E8/U+27E9): `symbols/quotation.html` (quotation, LaTeX form of `‹ ›`; with a comma, pairs). Never antiquotation (NOTATION.txt).
      * `(`, `)`: `symbols/parentheses.html`; `:`, `@`: `symbols/typing-colon.html`; `,`: `symbols/comma-delim.html`; `.`: `symbols/dot-delim.html`; `/`: `symbols/subst-slash.html`; `=`: `symbols/eq-pred.html`; `≠`: `symbols/neq-pred.html`.
 
 ### 3.2 Pure Emission in Unicode vs. LaTeX (No Runtime DOM Rewriting)

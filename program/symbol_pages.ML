@@ -21,29 +21,31 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<p>In the <strong>Morse-Kelley + Tarski + Dunaev</strong> foundational framework &mdash; <strong>MKTD1-system (MKTD1-theory, MKTD1-framework)</strong> and <strong>MKTD2-system (MKTD2-theory, MKTD2-framework)</strong> &mdash; <code>\226\128\185\240\157\155\130\226\128\186</code> denotes <strong>explicit syntactic quotation</strong> (Corner / Guillemet Quotation). Rather than confusing a formula <code>\240\157\155\130 : Fm</code> (or expression <code>e : A.Expression</code>) with its semantic denotation or its code inside the universe of classes, quotation explicitly maps finite syntax into the valid-code carrier <code>Code_A \226\138\134 V</code>:</p>" ^
    "<ul>" ^
    "<li><strong>Acts on Existing Syntax (Not Arbitrary Semantic Reification)</strong>: Quotation consumes an already represented finite syntactic expression <code>e : A.Expression</code> and produces its set code <code>Enc_A(e) : Class</code>. By the cardinal/diagonal obstruction in <code>130_classes_as_types.tex</code>, countable finite syntax cannot name every semantic class (e.g. every function <code>N \226\134\146 {0,1}</code>), nor is semantic valuation injective on syntax (<code>Enc(\226\128\1850+0\226\128\186) \226\137\160 Enc(\226\128\1850\226\128\186)</code> despite equal denotation).</li>" ^
-   "<li><strong>Compositional Quasi-Quotation</strong>: Inside a quoted expression <code>\226\128\185 ... \226\128\186</code>, logical connectives and binders are quoted as AST constructors unless spliced at the syntactic level via angle-bracket antiquotation <code>\226\159\168 ... \226\159\169</code>.</li>" ^
+   "<li><strong>Compositional Quasi-Quotation</strong>: Inside a quoted expression <code>\226\128\185 ... \226\128\186</code>, logical connectives and binders are quoted as AST constructors unless spliced at the syntactic level via antiquotation <code>\226\159\166 ... \226\159\167</code> (angle brackets are quotation brackets, never antiquotation; NOTATION.txt).</li>" ^
    "<li><strong>Role in Reflection &amp; Incompleteness</strong>: Used throughout Section " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "&ndash;" ^ ref_entry "ThmDunaevSecondProjection" ^ ", Section 4 (Metalogical Laws), and Section 5 (L\195\182b's Theorem " ^ ref_entry "ThmLoeb" ^ " and G\195\182del's Second Incompleteness Theorem " ^ ref_entry "ThmSecondIncompleteness" ^ ") to state provability <code>\240\157\146\175 \226\138\162 \226\128\185\240\157\155\130\226\128\186</code> cleanly.</li>" ^
    "</ul>",
    "(\240\157\146\175 \226\138\162 \226\128\185\240\157\155\130\226\128\186) \226\136\167 (\240\157\146\175 \226\138\162 \226\128\185\240\157\155\131\226\128\186) \226\135\146 (\240\157\146\175 \226\138\162 \226\128\185\240\157\155\130 \226\136\167 \240\157\155\131\226\128\186)",
    [rel_entry "DefMetaConecessitation",
     rel_entry "ThmLoeb",
     rel_entry "ThmSecondIncompleteness",
-    ("antiquotation.html", "Explicit Antiquotation \226\159\168 ... \226\159\169"),
+    ("antiquotation.html", "Explicit Antiquotation \226\159\166 ... \226\159\167"),
     ("enc.html", "Syntactic Encoding Enc")]),
 
   ("antiquotation.html",
-   "\226\159\168 ... \226\159\169",
-   "\\langle \\dots \\rangle",
-   "Explicit Syntactic Antiquotation / Splicing Brackets &amp; Tuple Delimiters",
+   "\226\159\166 ... \226\159\167",
+   "\\llbracket \\dots \\rrbracket",
+   "Explicit Antiquotation Brackets (EAnti / EEval)",
    "Quotation &amp; Antiquotation (Reflection Layer)",
-   "A.Expression \226\134\146 A.Expression (inside \226\128\185...\226\128\186; or Class \226\134\146 A.Expression via Dec_A) | Pair Constructor",
-   "Splices a meta-level syntactic expression <code>u : A.Expression</code> (such as <code>Dec_A(c)</code> for a valid code <code>c \226\136\136 Code_A</code>) into a quoted syntactic template <code>\226\128\185 ... \226\128\186</code>; kept distinct from semantic valuation <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code>.",
-   "<p>In <strong>MKTD1-system (MKTD1-theory)</strong> and <strong>MKTD2-system (MKTD2-theory)</strong>, the angle brackets <code>\226\159\168 ... \226\159\169</code> serve two documented syntactic roles and must not be conflated with semantic valuation <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code>:</p>" ^
+   "A.Expression \226\134\146 A",
+   "Antiquotation <code>\226\159\166u\226\159\167</code> takes a syntactic expression <code>u : A.Expression</code> one level down to <code>A</code>: inside a quotation <code>\226\128\185 ... \226\128\186</code> it splices <code>u</code> into the quoted syntax; outside, it evaluates <code>u</code> (constructors <code>EAnti</code> / <code>EEval</code>). It is the inverse direction of quotation.",
+   "<p>In <strong>MKTD1-system</strong> quotation and antiquotation are dual constructors of the expression layer (<code>typetheory.ML</code>): quotation <code>HQuote : A \226\134\146 A.Expression</code> goes one metalevel up, antiquotation <code>EAnti, EEval : A.Expression \226\134\146 A</code> goes one metalevel down.</p>" ^
    "<ol>" ^
-   "<li><strong>Explicit Syntactic Antiquotation (Splicing) inside <code>\226\128\185 ... \226\128\186</code></strong>: When writing a quoted formula <code>\226\128\185 \226\136\128x:Class. \226\159\168Dec_Fm(c)\226\159\169 \226\128\186</code>, the sub-expression inside <code>\226\159\168 ... \226\159\169</code> is evaluated at the meta-level to an AST in <code>A.Expression</code> and spliced into the surrounding syntax tree. For any valid code <code>c \226\136\136 Code_A</code>, <code>\226\128\185 \226\159\168Dec_A(c)\226\159\169 \226\128\186 = Enc_A(Dec_A(c)) = c</code>. (By contrast, semantic valuation in a model under assignment <code>\207\129</code> is written with double white square brackets <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code>; see <a href=\"binder-brackets.html\"><code>symbols/binder-brackets.html</code></a>.)</li>" ^
-   "<li><strong>Ordered Tuple / Pair Construction</strong>: Outside quotation contexts, <code>\226\159\168a, b\226\159\169</code> or <code>(x, y)</code> denotes ordered pairing (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ " / dependent pair in Entry " ^ ref_entry "DefSigmaModel" ^ ").</li>" ^
+   "<li><strong>Brackets</strong> (NOTATION.txt): quotation is written with angle brackets, <code>\226\128\185\240\157\155\151\226\128\186</code> in Unicode and <code>\\langle\\varphi\\rangle</code> in LaTeX; antiquotation is written with white square brackets <code>\226\159\166u\226\159\167</code> (ASCII <code>[|u|]</code>). Angle brackets are never antiquotation brackets.</li>" ^
+   "<li><strong>Splicing inside a quotation</strong>: <code>\226\128\185 \226\136\128x:Class. \226\159\166Dec_Fm(c)\226\159\167 \226\128\186</code> places the syntax tree <code>Dec_Fm(c)</code> under the quoted binder.</li>" ^
+   "<li><strong>Evaluation</strong>: outside quotations, <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code> is the semantic value of <code>e</code> under the assignment <code>\207\129</code> (see <a href=\"binder-brackets.html\"><code>binder-brackets.html</code></a>).</li>" ^
+   "<li><strong>Pairs</strong>: <code>\226\159\168a, b\226\159\169</code> with a comma is an ordered pair (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ "), not a quotation.</li>" ^
    "</ol>",
-   "\226\128\185(\240\157\146\175 \226\138\162 \226\159\168Enc(\240\157\155\130)\226\159\169) \226\135\146 \240\157\155\130\226\128\186",
+   "\226\128\185(\240\157\146\175 \226\138\162 \226\159\166Enc(\240\157\155\130)\226\159\167) \226\135\146 \240\157\155\130\226\128\186",
    [("quotation.html", "Explicit Quotation \226\128\185 ... \226\128\186"),
     ("binder-brackets.html", "Semantic Valuation &amp; Scope Brackets \226\159\166 ... \226\159\167"),
     ("enc.html", "Syntactic Encoding Enc"),
@@ -560,7 +562,8 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<li><strong>White Square Brackets <code>\226\159\166 ... \226\159\167</code></strong>: Scope and evaluation &mdash; see <a href=\"binder-brackets.html\"><code>binder-brackets.html</code></a>.</li>" ^
    "<li><strong>Metalevel Braces <code>\226\166\131 ... \226\166\132</code></strong>: Meta-comprehension &mdash; see <a href=\"metalevel-brackets.html\"><code>metalevel-brackets.html</code></a>.</li>" ^
    "<li><strong>Quotation Brackets <code>\226\128\185 ... \226\128\186</code></strong>: Explicit syntax coding &mdash; see <a href=\"quotation.html\"><code>quotation.html</code></a>.</li>" ^
-   "<li><strong>Antiquotation / Pair Brackets <code>\226\159\168 ... \226\159\169</code></strong>: Splicing and pairs &mdash; see <a href=\"antiquotation.html\"><code>antiquotation.html</code></a>.</li>" ^
+   "<li><strong>Angle Brackets <code>\226\159\168 ... \226\159\169</code></strong>: Quotation (LaTeX form of <code>\226\128\185 ... \226\128\186</code>) and pair delimiters &mdash; see <a href=\"quotation.html\"><code>quotation.html</code></a>.</li>" ^
+   "<li><strong>Antiquotation Brackets <code>\226\159\166 ... \226\159\167</code></strong>: Antiquotation / evaluation (EAnti, EEval) &mdash; see <a href=\"antiquotation.html\"><code>antiquotation.html</code></a>.</li>" ^
    "<li><strong>Tuple Comma <code>,</code></strong>: Argument and tuple separator &mdash; see <a href=\"comma-delim.html\"><code>comma-delim.html</code></a>.</li>" ^
    "<li><strong>Binder Scope Dot <code>.</code></strong>: Binder scope dot &mdash; see <a href=\"dot-delim.html\"><code>dot-delim.html</code></a>.</li>" ^
    "<li><strong>Substitution Slash <code>/</code></strong>: Substitution separator &mdash; see <a href=\"subst-slash.html\"><code>subst-slash.html</code></a>.</li>" ^
@@ -1878,7 +1881,7 @@ fun render_personal_symbols_index () =
     val rows = List.map render_row (number_list 1 personal_symbol_pages)
     val hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Personal Symbol Reference Pages (<code>generated/symbols/</code>)",
-      "Dedicated reference pages explaining quotation/antiquotation (<code>\226\128\185...\226\128\186</code>, <code>\226\159\168...\226\159\169</code>), encoding/decoding (<code>Enc</code>, <code>Dec</code>), embedding (<code>Emb</code>), valuation (<code>\206\188_A</code>), conglomerate types (<code>Class</code>, <code>Type</code>), binders, and dependent conditionals (<code>" ^ sIfDep ^ "</code>) in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>.",
+      "Dedicated reference pages explaining quotation/antiquotation (<code>\226\128\185...\226\128\186</code>, <code>\226\159\166...\226\159\167</code>), encoding/decoding (<code>Enc</code>, <code>Dec</code>), embedding (<code>Emb</code>), valuation (<code>\206\188_A</code>), conglomerate types (<code>Class</code>, <code>Type</code>), binders, and dependent conditionals (<code>" ^ sIfDep ^ "</code>) in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>.",
       "../",
       false
     )
@@ -2398,13 +2401,13 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     | "\226\128\186" =>
         "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Right syntactic quotation bracket <code>\226\128\185e\226\128\186</code> closing a quoted syntactic expression of sort <code>A.Expression</code>."
     | "\226\159\168" =>
-        "<strong>[Primitive / Defined Bracket] Natural-Language Definition:</strong> Left mathematical angle bracket: metatheoretic <em>antiquotation</em> (splicing) <code>\226\159\168u\226\159\169</code> of a syntactic expression into a quoted template <code>\226\128\185 ... \226\128\186</code>. It is NOT a quotation bracket (quotation is <code>\226\128\185 \226\128\186</code>) and NOT the valuation bracket <code>\226\159\166 \226\159\167</code>. (Open question: legacy use for dependent pairs <code>\226\159\168a,b\226\159\169 : \206\163(x:A),B(x)</code> is pending a notation decision.)"
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Left angle bracket: syntactic <em>quotation</em> <code>\226\159\168\207\134\226\159\169</code> (LaTeX <code>\\langle\\varphi\\rangle</code>; Unicode form <code>\226\128\185\207\134\226\128\186</code>, NOTATION.txt), constructor <code>HQuote : A \226\134\146 A.Expression</code>. With a comma, <code>\226\159\168a, b\226\159\169</code> is an ordered or dependent pair. Angle brackets are never antiquotation brackets; antiquotation is <code>\226\159\166u\226\159\167</code>."
     | "\226\159\169" =>
-        "<strong>[Primitive / Defined Bracket] Natural-Language Definition:</strong> Right mathematical angle bracket closing an antiquotation <code>\226\159\168u\226\159\169</code> (see the left bracket). Not a quotation bracket and not a valuation bracket."
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Right angle bracket closing a quotation <code>\226\159\168\207\134\226\159\169</code> or a pair <code>\226\159\168a, b\226\159\169</code> (see the left bracket)."
     | "\226\159\166" =>
-        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Left valuation (semantic evaluation) bracket <code>\226\159\166u\226\159\167</code> evaluating a syntactic expression <code>u:A.Expression</code> into the semantic sort <code>A</code> under the current assignment (not splicing; splicing into quotations is the antiquotation <code>\226\159\168 \226\159\169</code>)."
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Left antiquotation bracket <code>\226\159\166u\226\159\167</code> (constructors <code>EAnti</code> / <code>EEval</code>, NOTATION.txt): takes <code>u : A.Expression</code> one metalevel down to <code>A</code>; inside a quotation it splices <code>u</code>, outside it evaluates <code>u</code> under the current assignment. Dual of quotation <code>\226\128\185 \226\128\186</code> / <code>\226\159\168 \226\159\169</code>."
     | "\226\159\167" =>
-        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Right valuation (semantic evaluation) bracket closing <code>\226\159\166u\226\159\167</code>."
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Right antiquotation bracket closing <code>\226\159\166u\226\159\167</code>."
     | "\226\166\131" =>
         "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Left binder-variable splice bracket <code>\226\166\131v\226\166\132</code> injecting a metavariable <code>v:Variable</code> into a binding site or bound occurrence."
     | "\226\166\132" =>

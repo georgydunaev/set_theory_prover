@@ -849,8 +849,8 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 Reflection / Quotation Operator (Syntactic Signature: A \226\134\146 A.Expression)",
          ["DefMetaConecessitation"])
     | "antiquotation.html" =>
-        ("EAntiquote / Syntactic Splice \226\159\168u\226\159\169  [in datatype EXP, typetheory.ML]",
-         "1. Metalevel syntactic expression u : A.Expression spliced into a quotation \226\128\185...\226\159\169",
+        ("EAnti / EEval: Antiquotation \226\159\166u\226\159\167  [in datatype expression, typetheory.ML]",
+         "1. Metalevel syntactic expression u : A.Expression spliced into a quotation \226\128\185...\226\128\186 or evaluated",
          "No \226\128\148 Reflection / Antiquotation Splicing Operator (Syntactic Signature: A.Expression \226\134\146 A)",
          ["DefMetaInstantiation"])
     | "binder-brackets.html" =>
@@ -1361,7 +1361,7 @@ fun raw_formation_rule_info lookup_formation_catalog slug =
         | "quotation.html" =>
             ("FormMetaHygiene", mk_form_unary (("\240\157\155\151", "Fm"), "\226\128\185\240\157\155\151\226\128\186", "Fm.Expression"))
         | "antiquotation.html" =>
-            ("FormMetaHygiene", mk_form_unary (("u", "A.Expression"), "\226\159\168u\226\159\169", "A"))
+            ("FormMetaHygiene", mk_form_unary (("u", "A.Expression"), "\226\159\166u\226\159\167", "A"))
         | "binder-brackets.html" =>
             ("FormMetaHygiene", mk_form_unary (("\240\157\155\151", "Fm"), "\226\159\166\240\157\155\151\226\159\167", "Bool"))
         | "metalevel-brackets.html" =>
