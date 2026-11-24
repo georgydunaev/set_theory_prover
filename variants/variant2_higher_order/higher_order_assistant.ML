@@ -69,7 +69,9 @@ struct
       | NBGCompiler.CUniv => Const "V"
       | NBGCompiler.CSingleton a => App (Const "Singleton", translateNBGTermToDependent a)
       | NBGCompiler.CUPair (a, b) => App (App (Const "UPair", translateNBGTermToDependent a), translateNBGTermToDependent b)
-      | NBGCompiler.COPair (a, b) => App (App (Const "OPair", translateNBGTermToDependent a), translateNBGTermToDependent b)
+      (* [WHY] COPair is the Kuratowski pair <a, b>_K (nbg_compiler.ML); translate it to its
+         definition {{a},{a,b}}, not to an opaque constant. *)
+      | NBGCompiler.COPair (a, b) => VerifiedTheorems.OPair (translateNBGTermToDependent a) (translateNBGTermToDependent b)
       | NBGCompiler.CDunaevPair (a, b) => App (App (Const "DunaevPair", translateNBGTermToDependent a), translateNBGTermToDependent b)
       | NBGCompiler.CPr1 p => App (Const "DunaevPr1", translateNBGTermToDependent p)
       | NBGCompiler.CPr2 p => App (Const "DunaevPr2", translateNBGTermToDependent p)

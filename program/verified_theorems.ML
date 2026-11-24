@@ -198,8 +198,10 @@ struct
     ("ax_cardof_never_v", Forall "K" TClass (Impl (Eq (App (Const "CardOf", Var "K")) UnivV) (Const "False"))),
     ("ax_dunaev_pr1", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr1", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "A")))),
     ("ax_dunaev_pr2", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr2", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "B")))),
-    ("OPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
-    ("Sigma", Pi ("_", TClass, TClass)),
+    (* [WHY] The dependent-sum model is SigmaModel (not Sigma, the type former), and its
+       elements are Dunaev pairs, as in MKTD1 ThmSigmaModel (FACTBOOK 7).  An opaque
+       constant OPair stood here; it shared its name with the Kuratowski helper OPair. *)
+    ("SigmaModel", Pi ("_", TClass, TClass)),
     ("PiModel", Pi ("_", TClass, TClass)),
     ("Restrict", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("pr1", Pi ("_", TClass, TClass)),
@@ -1621,8 +1623,8 @@ struct
         Forall "x" TClass (
           Forall "y" TClass (
             let
-              val pairXY = App (App (Const "OPair", Var "x"), Var "y")
-              val sigB = App (Const "Sigma", Var "B")
+              val pairXY = App (App (Const "DunaevPair", Var "x"), Var "y")
+              val sigB = App (Const "SigmaModel", Var "B")
               val domB = App (Const "Dom", Var "B")
               val valBx = App (App (Const "ValOf", Var "B"), Var "x")
               val memCond = And (In (Var "x") domB) (In (Var "y") valBx)
@@ -1637,8 +1639,8 @@ struct
         Lam ("x", TClass,
           Lam ("y", TClass,
             let
-              val pairXY = App (App (Const "OPair", Var "x"), Var "y")
-              val sigB = App (Const "Sigma", Var "B")
+              val pairXY = App (App (Const "DunaevPair", Var "x"), Var "y")
+              val sigB = App (Const "SigmaModel", Var "B")
               val domB = App (Const "Dom", Var "B")
               val valBx = App (App (Const "ValOf", Var "B"), Var "x")
               val memCond = And (In (Var "x") domB) (In (Var "y") valBx)
@@ -7699,11 +7701,11 @@ struct
       Forall "B" TClass (
         let
           val domB = App (Const "Dom", Var "B")
-          val sigB = App (Const "Sigma", Var "B")
+          val sigB = App (Const "SigmaModel", Var "B")
           val classMemSigma =
             Sigma ("x", TClass,
               Sigma ("y", TClass,
-                In (App (App (Const "OPair", Var "x"), Var "y")) sigB))
+                In (App (App (Const "DunaevPair", Var "x"), Var "y")) sigB))
           val depSumType =
             Sigma ("x", TClass,
               Sigma ("y", TClass,
@@ -7716,11 +7718,11 @@ struct
       Lam ("B", TClass,
         let
           val domB = App (Const "Dom", Var "B")
-          val sigB = App (Const "Sigma", Var "B")
+          val sigB = App (Const "SigmaModel", Var "B")
           val classMemSigma =
             Sigma ("x", TClass,
               Sigma ("y", TClass,
-                In (App (App (Const "OPair", Var "x"), Var "y")) sigB))
+                In (App (App (Const "DunaevPair", Var "x"), Var "y")) sigB))
           val depSumType =
             Sigma ("x", TClass,
               Sigma ("y", TClass,

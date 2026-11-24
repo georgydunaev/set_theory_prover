@@ -405,7 +405,7 @@ struct
     | App (App (Const "In", z), App (App (Const "Restrict", f), a)) =>
         unfoldDefs (Sigma ("_", App (App (Const "In", z), f),
                                 App (App (Const "In", App (Const "pr1", z)), a)))
-    | App (App (Const "In", App (App (Const "OPair", x), y)), App (Const "Sigma", b)) =>
+    | App (App (Const "In", App (App (Const "DunaevPair", x), y)), App (Const "SigmaModel", b)) =>
         unfoldDefs (Sigma ("_", App (App (Const "In", x), App (Const "Dom", b)),
                                 App (App (Const "In", y), App (App (Const "ValOf", b), x))))
     | App (App (Const "In", f), App (Const "PiModel", b)) =>
