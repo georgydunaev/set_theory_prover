@@ -43,7 +43,7 @@ Known architectural debt (tracked in GitLab):
 |---|---|---|
 | `IpTau` | 𝘛 | the base theory: consistent, recursively axiomatizable |
 | `IpFau` | 𝘍 | a complete (Henkin / Lindenbaum) extension of 𝘛; not recursively axiomatizable |
-| `IpQau` | 𝘌 | an unspecified elementary metatheory 𝘌 ∈ {IΣ₁, PA, 𝘛, NBG, MK}; strong enough for the Hilbert–Bernays–Löb conditions, so **not** Robinson's Q (the constructor name is historical) |
+| `IpEau` | 𝘌 | an unspecified elementary metatheory 𝘌 ∈ {IΣ₁, PA, 𝘛, NBG, MK}; strong enough for the Hilbert–Bernays–Löb conditions, so **not** Robinson's Q |
 | `IpWau` | 𝘞 | an arbitrary MKTD1 theory (a parameter) |
 
 Most kernel axioms and rules are stated in 𝘍. The reflection rules connect levels:
