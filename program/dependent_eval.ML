@@ -202,16 +202,17 @@ struct
                       step (Snd e2')
                   | App (Const "Pair", a) =>
                       step (App (App (Const "DunaevPair", a), e2'))
+                  (* [WHY] Membership conversions are part of the MKTD2 trusted base: each one
+                     is a postulate that the axiom footprint does not see.  Only two remain,
+                     both definitional in MKTD1 (DefEmptySet, DefUniversalClass).  Removed on
+                     2026-11-24 as unreachable by well-typed terms and unsound in form:
+                     t in Refine(x:A|p) ~> isSet t /\ p[t] (dropped A; Refine is a type, not a
+                     TClass), and binary Inter/Union rules (the context declares Inter/Union
+                     unary; BinInter/BinUnion are the binary operators). *)
                   | App (Const "In", t) =>
                       (case e2' of
-                        Refine (x, _, p) =>
-                          step (App (App (Const "And", App (Const "isSet", t)), subst x t p))
-                      | Const "EmptySet" => Const "False"
+                        Const "EmptySet" => Const "False"
                       | Const "V" => step (App (Const "isSet", t))
-                      | App (App (Const "Inter", a), b) =>
-                          step (App (App (Const "And", App (App (Const "In", t), a)), App (App (Const "In", t), b)))
-                      | App (App (Const "Union", a), b) =>
-                          step (App (App (Const "Or", App (App (Const "In", t), a)), App (App (Const "In", t), b)))
                       | _ => App (e1', e2'))
                   | App (Const "And", Const "True") => e2'
                   | App (Const "And", Const "False") => Const "False"
