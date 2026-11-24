@@ -1,0 +1,34 @@
+# Ticket 8095 — [Claude Decision / MKTD1 Kernel] Restrict KernelDefinitions.new_general_definition and clean up duplicate/incomplete functions in 04_subst.ML
+
+**Project:** set_theory_prover
+**Importance:** 9/10
+**State:** opened
+**Labels:** claude-review, kernel, MKTD1, soundness
+
+## Description
+## Context & Problem Statement
+In the MKTD1 trusted base (`program/newchecker/`), several comprehension and quality issues remain around definitions, substitution, and legacy proof constructors:
+
+1. **`KernelDefinitions.new_general_definition` bypasses `Fm_0` stratification (`06_definitions.ML:907-924`):**
+   - `new_pred_definition`, `new_class_definition`, and `new_membership_class_definition` strictly enforce:
+     - `validate_pred_lhs_head` / `validate_class_lhs_head`
+     - `is_object_level_fm0` / `is_object_level_class0` (blocking `TpHolds`, `EEval`, `EAnti`, `TpFFI`, `TpIFV`, `CpEnc`)
+     - `truth_contains_pred_head` / `class_contains_class` (non-circularity)
+   - However, `new_general_definition {name, bound_vars, body}` ONLY checks `validate_name_and_vars` and `List.null fvs` (that the formula has no free variables outside `bound_vars`), and then registers a `def_cert` that `PKernelDef_prf (name, vars)` can emit as a theorem in `𝘍` (`(𝘍, [] ⊢ body)`).
+   - While currently used legitimately for metalevel schemas in `universe_definitions.ML` (such as `DefClassConditional`), having an unrestricted `new_general_definition` in `KERNEL_DEFINITIONS` means any closed formula can be registered as a "definition" and derived via `PKernelDef_prf`.
+
+2. **Duplicate definitions and `ERROR` branches in `newchecker/04_subst.ML`:**
+   - `Huge_Col_Expression_simSubst` is defined twice in `04_subst.ML`: first at lines 1477-1490 (returning `SOME ty` unconditionally) and then redefined at lines 1677-1697 (with the `#8091` `isFree` guard).
+   - `Truth_Expression_Expression_isFree` is defined twice in `04_subst.ML`: at line 844 and again at line 925.
+   - `Small_Col_Expression_simSubst` (line 1460) has comment `(** BUG!!! TODO! **)` and returns `SOME sty` without checking if any substituted variable is free in `sty`.
+   - `Small_Obj_Expression_simSubst` (line 1438) and `Large_Obj_Expression_simSubst` (line 1456) raise `ERROR` on non-`EInject` constructors (`EVar`, `EAnti`, `EEval`, `ESubst`, `EIf`) instead of returning `NONE` / handling them total-functionally like `Huge_Col_Expression_simSubst`.
+   - `Variable_simSubst` (lines 1252-1254) raises `ERROR "NOT IMPLEMENTED"` if a `Variable` does not match `IVariable_t (EInject (IName_Expre (HS _)))` (e.g., an antiquoted variable `IVariable_t (EVar gv)` as used in `DefClassConditional`).
+
+3. **Dead / redundant constructors in `Prf_p` (`01_core_ast.ML`, `07_theorems.ML`):**
+   - `PVUniverseAx_prf` and `Thm.VUniverseAx` are still accepted by `derive`, `slow_check`, and `checkPlus` (`07_theorems.ML:180, 388, 501, 615, 1023`), even though `3.69` (`v_universe_thm_proof`) is proved without it and `newchecker.ML.dev.md` notes `"removal pending operator decision"`.
+   - `POmnisSem_prf` and `POmnisNeg_prf` (`07_theorems.ML:427-428, 524-525`) are identical aliases for `POmnis_prf` in `derive` and `slow_check`.
+
+## Questions / Decisions for Claude
+1. Should `new_general_definition` be restricted (e.g., requiring a `TpHolds` head or a dedicated `MetaSchema` classification in `Thm.defs_used` / `Thm.axioms_used`) so it cannot be misused to inject arbitrary closed object-level axioms?
+2. Should the duplicate definitions and non-`EInject` `ERROR` branches in `04_subst.ML` be cleaned up and covered by `slice_g_carryover_audit.ML`?
+3. Can `PVUniverseAx_prf` now be rejected in `derive` / `slow_check` / `checkPlus` (preserving the constructor in comments per Principle 5)?

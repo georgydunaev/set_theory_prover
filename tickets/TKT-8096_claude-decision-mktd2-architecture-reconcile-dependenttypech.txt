@@ -1,0 +1,37 @@
+# Ticket 8096 — [Claude Decision / MKTD2 Architecture] Reconcile DependentTypeChecker + DependentEval with NBGCompiler, hidden conversion rewrites, and theorem inflation
+
+**Project:** set_theory_prover
+**Importance:** 9/10
+**State:** opened
+**Labels:** claude-review, kernel, MKTD2, architecture
+
+## Description
+## Context & Problem Statement
+In MKTD2 (`program/dependent_typechecker.ML`, `program/dependent_eval.ML`, `program/verified_theorems.ML`, `program/nbg_compiler.ML`), there are four deep architectural and mathematical quality issues that require design decisions:
+
+1. **Hidden set-theoretic axioms inside `DependentEval.evalFuel` and `DependentEval.unfoldDefs` (`dependent_eval.ML:196-220, 348-428`):**
+   - `evalFuel` (WHNF reduction) hardcodes set-theoretic rewrites directly into computation:
+     - `In t (Refine (x, _, p))` reduces to `And (isSet t) p[x := t]` (ignoring the carrier domain `A` of `Refine (x, A, p)`!).
+     - `In t EmptySet` reduces to `False`; `In t V` reduces to `isSet t`.
+     - `In t (Inter a b)` reduces to `And (In t a) (In t b)` and `In t (Union a b)` reduces to `Or (In t a) (In t b)` (note: here `Inter` and `Union` are treated as binary operators, whereas at lines 394-401 `unfoldDefs` treats `Union a` and `Inter a` as unary operators and `BinUnion` / `BinInter` as binary!).
+   - `unfoldDefs` (called automatically inside `conv`) unfolds 18 hardcoded patterns (`Set`, `isSet`, `Proper`, `Subset`, `Ord`, `Func`, `omega`, `Card`, `BinUnion`, `BinInter`, `Union`, `Inter`, `Singleton`, `UPair`, `Restrict`, `Sigma`, `PiModel`, `SubstVar`).
+   - Meanwhile, `VerifiedTheorems` (`verified_theorems.ML:8308-8344`) has 16 `Definitional` records backed by `Const "plan_*_def"` postulates that are NOT connected to `unfoldDefs`.
+
+2. **Impredicative `Or` vs Strong `Sigma` (`And` / `Exists`) in `VerifiedTheorems` (`verified_theorems.ML:36-40`):**
+   - `And a b = Sigma ("_", a, b)` and `Exists x sort body = Sigma (x, sort, body)`.
+   - Because `TClass : Universe 1`, for any formula `P(x) : TProp`, the existential `Exists "x" TClass P(x)` has sort `Universe 1` (not `TProp`!), because `DependentTypeChecker` (`dependent_typechecker.ML:76-84`) keeps `Sigma` over `TClass` in `Universe 1` to avoid Coquand's paradox.
+   - However, `Or a b = Pi ("C", TProp, Impl (Impl a (Var "C")) (Impl (Impl b (Var "C")) (Var "C")))` quantifies `C` only over `TProp`!
+   - Consequence: in `VerifiedTheorems`, one CANNOT eliminate a disjunction `Or A B` into an existential goal `Exists x TClass P(x)` (because `Exists x TClass P(x)` has sort `Universe 1`, not `TProp`), whereas in `higher_order_assistant.ML:124-132`, `translateNBGTypeToDependent` translates `NBGCompiler.TSigma` using the impredicative encoding `Pi ("_C", TProp, ...)` so that it lands in `TProp`. Thus `VerifiedTheorems` and `higher_order_assistant.ML` use incompatible encodings of `∃(x:Class)`.
+
+3. **Uninterpreted Category-Theory / PDE Constants & Trivial Tautology Inflation in `verified_theorems.ML` (`lines 128-171, thm_115..thm_220`):**
+   - `globalTheoremContext` declares ~40 uninterpreted constants (`MonadT`, `MonadEta`, `MonadMu`, `YonedaMap`, `DayFactor`, `EndFactor`, `CoendFactor`, `FubiniAB`, `TwoCellHV`, `PasteCanon`, etc.) of type `TClass -> TClass`.
+   - Theorems `thm_115` through `thm_220` in `verified_theorems.ML` have grand names (`thm_borel_determinacy_modus_ponens`, `thm_schrodinger_feynman_kac_positivity`, `thm_monoidal_pentagon_associator_coherence_step`, `thm_benabou_bicategory_strictification_coherence`), but their statements are trivial propositional tautologies (like Modus Ponens `(A -> B) -> A -> B` or equality reflexivity/transitivity) instantiated with those uninterpreted constants. This is AI "theorem inflation" that misleads readers of `generated/variant2.html`.
+
+4. **Two separate MKTD2 checkers (`DependentTypeChecker` vs `NBGCompiler`, #8092):**
+   - `higher_order_assistant.ML` cross-checks that `NBGCompiler.Type` translates to a well-formed `TProp` in `DependentTypeChecker`, but `NBGCompiler.Expr` proof terms themselves are still not translated to `DependentSyntax.Term`, and `NBGCompiler` still enforces `SetSort` vs `ClassSort` in quantifiers (`axExtensionality` quantifies `z : SetSort` at `nbg_compiler.ML:1272`, contradicting `nbg_compiler.ML:16-19` and `FACTBOOK.md` §4 which mandate `Class` for all bound variables).
+
+## Questions / Decisions for Claude
+1. Should the trivial/inflated category-theory and PDE tautologies (`thm_115`..`thm_220`) and their ~40 uninterpreted constants in `verified_theorems.ML` be moved to `archive/`, or rewritten into honest propositional/equality lemmas?
+2. Should `Exists x TClass P(x)` in `VerifiedTheorems` use the impredicative `TProp` encoding (matching `Or` and `higher_order_assistant.ML`) so that all formulas have sort `TProp`, while reserving `Sigma` for genuine data-carrying pairs?
+3. How should `DependentEval.evalFuel` and `unfoldDefs` be cleaned up so conversion only unfolds registered conservative definitions (and fixes the `Union`/`Inter` arity collision and the `Refine` domain omission)?
+4. In `nbg_compiler.ML`, should `SetSort` in `axExtensionality`, `axPairing`, `axFoundation`, etc. be replaced by `ClassSort` with explicit `TSet` guards to match `FACTBOOK.md` §4?

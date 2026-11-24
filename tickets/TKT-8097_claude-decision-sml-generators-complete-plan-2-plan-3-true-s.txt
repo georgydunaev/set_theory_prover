@@ -1,0 +1,30 @@
+# Ticket 8097 — [Claude Decision / SML Generators] Complete Plan 2 & Plan 3: true structural AST-to-HTML/LaTeX printer, shared symbol tables, and orphan .ML cleanup
+
+**Project:** set_theory_prover
+**Importance:** 8/10
+**State:** opened
+**Labels:** claude-review, generators, MKTD1, MKTD2, cleanup
+
+## Description
+## Context & Problem Statement
+Recent commits (`15bed9f`) created `program/ast_linked_printer.ML` (for Plan 2, #8077) and `program/symbol_ontology_registry.ML` (for Plan 1, #8076). However, inspecting the implementation reveals several half-finished bridges and large code duplications:
+
+1. **`ast_linked_printer.ML` is still a string re-parser, not a structural AST printer (`ast_linked_printer.ML:177-219`):**
+   - `docs/PLAN_2_AST_DIRECT_PRINTER_LINKIFIER.md` specifies walking `Class.Expression`, `Truth.Expression`, `Stmt.Expression`, and `SideCond` directly by recursion over AST constructors (`CpKappa`, `CpSingleton`, `CpUPair`, `TpFora`, etc.) so that bracket kinds and binder/bound/free variable roles are known without string heuristics.
+   - Instead, `AstLinkedPrinter.render_class_expr`, `render_fm_expr`, and `render_stmt_expr` (`ast_linked_printer.ML:177-208`) simply call `Class.Expression.dStr dStr_init ce` to flatten the AST into an ANSI string and pass that string back to the heuristic character-by-character scanners `format_unicode_html_base`, `format_latex_linked_base`, and `format_ansii_html_base` in `html_generator.ML`!
+   - Furthermore, `html_generator.ML` never even calls `AstLinkedPrinter.render_class_expr` / `render_fm_expr` for its table rows—it only calls `AstLinkedPrinter.verify_ast_printer_consistency` and `emit_latex_statement_files`.
+
+2. **Massive duplication of symbol lookup tables across `html_generator.ML`, `nbg_html_generator.ML`, and `symbol_ontology_registry.ML`:**
+   - `html_generator.ML` defines `word_symbols` (lines 115-260), `ast_ctor_word_symbols` (lines 262-590), and `utf8_operators` (lines 608-705).
+   - `nbg_html_generator.ML` duplicates `word_symbols` (lines 30-227) and `utf8_operators` (lines 239-310), with subtle divergences (for instance, in `nbg_html_generator.ML:177`, `"in"` links to `symbols/in-pred.html` (`\in`) even when paired with `"let"`, whereas `html_generator.ML:177` links `"in"` to `symbols/substitution-let.html` (`\mathbf{in}`)).
+   - `symbol_ontology_registry.ML` defines 95 `SymbolSpec` records (1,521 lines) that are not yet used to generate the linkifier tables in `html_generator.ML` and `nbg_html_generator.ML` (Plan 1 `project_linkifier_entry`).
+
+3. **Isolated toy AST in `program/incompleteness.ML` and orphan files in `program/`:**
+   - `program/incompleteness.ML` (1,536 lines) defines a completely separate, unverified-by-`newchecker` toy datatype `fm` (`FmBot`, `FmIn`, `FmProv`, `FmDiag`, `OPDiagFwd`, `MPHBLD1`, ...) where `hbl_d1`, `hbl_d2`, `hbl_d3`, and `diagonal_lemma` are primitive constructors (`OPDiagFwd`, `MPHBLD1..3`), and then attaches a functor `IncompletenessMKTD1KernelFn` at the bottom that just passes through callbacks `K.build_thm_4_01 ()`..`K.build_thm_5_02 ()` from `universe_definitions.ML`.
+   - `program/` contains 25+ standalone `.ML` files (`CONTENT.ML`, `demo_newchecker.ML`, `demo_types.ML`, `dunaev_pairs.ML`, `dunaev_tagged_pairs_proof.ML`, `hol_definitions.ML`, `hol_universe_definitions.ML`, `nat_prover.ML`, `nbg_*.ML`, `ordinal_theorems.ML`, `peano_inductive_recursion.ML`, `resolution_prover.ML`, `tableaux_prover.ML`, `tmpTEST.ML`, plus `.prev` files `newchecker.ML.prev`, `entries.ML.prev`, `foundations.ML.prev`, `typetheory.ML.prev`). It is unclear which of these are active libraries vs dead historical artifacts that should be in `archive/`.
+
+## Questions / Decisions for Claude
+1. Should `AstLinkedPrinter` be rewritten to genuinely pattern-match on `Class_p`, `Truth_p`, `Stmt_p`, and `TyBound` AST constructors (eliminating `scan_brace_kind`, `scan_square_kind`, and substring-based `infer_variable_sort`)?
+2. Should `word_symbols` and `utf8_operators` in `html_generator.ML` and `nbg_html_generator.ML` be generated from `SymbolOntologyRegistry` (or moved to `html_common.ML`) so there is only one table?
+3. What should be done with the standalone toy `IncompletenessMechanization` AST in `program/incompleteness.ML` now that the real MKTD1 sequents for 4.01-5.02 live in `universe_definitions.ML`?
+4. Which of the ~25 unreferenced `program/*.ML` files (and `.prev` / `tmpTEST.ML` files) should be moved to `archive/`?
