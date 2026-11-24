@@ -29,7 +29,7 @@
 
 \title{MKTD1: an ideal model of the language and calculus,\\ and where the implementation departs from it}
 \author{Obelisk project (set\_theory\_prover)}
-\date{Describes the code at commit \code{4b1cb11}, 2026-11-24}
+\date{Describes the code at commit \code{7c77ac6}, 2026-11-24}
 
 \begin{document}
 \sloppy
@@ -108,9 +108,10 @@ For each sort $s$, the set $E_s$ is the least family of sets closed under
       \code{EEval});
 \item explicit substitution $e[o/x]\in E_s$ for $e\in E_s$, $o\in E_{\mathsf{Obj}}$ (\code{ESubst});
 \item conditional $\mathsf{if}\ \varphi\ \mathsf{then}\ e\ \mathsf{else}\ e'\in E_s$ for
-      $\varphi\in E_\Fm$ (\code{EIf});
-\item and, at sort $\Expr{s}$, quotation $\q{e}\in E_{\Expr{s}}$ for $e\in E_s$ (\code{HQuote}),
-      coding \code{HCode} and a quoted substitution \code{HSubst}.
+      $\varphi\in E_\Fm$ (\code{EIf}); this is the only conditional, at every sort, and the
+      axioms $\mathsf{IfTrue/FalseAx}$ give its meaning at $\Class$;
+\item and, at sort $\Expr{s}$, quotation $\q{e}\in E_{\Expr{s}}$ for $e\in E_s$ (\code{HQuote}) and
+      a quoted substitution (\code{HSubst}).
 \end{enumerate}
 \end{definition}
 Quotation raises the metalevel by one and antiquotation lowers it by one. On closed
@@ -199,6 +200,21 @@ $\mathsf{small}:\STy\to\Ty$ (\code{OpSmall}) & --- (no inverse) & set-sized type
 \end{center}
 
 \section{Where the implementation departs from the model}\label{sec:gaps}
+\subsection{Fixed on 2026-11-24}
+\begin{description}[leftmargin=1em,style=nextline]
+\item[One conditional (old D4, \code{48b5f7e}).] \code{CpIf} (class-valued) and the polymorphic
+\code{EIf} both existed. The axioms were stated for \code{EIf}, but the ANSII parser built
+\code{CpIf}, so a parsed $\mathsf{IF}\dots\mathsf{FI}$ could never use its axioms. \code{CpIf} is
+retired (kept as a commented constructor), and the parser builds \code{EIf}.
+\item[One quotation (old D6).] \code{HCode} was treated exactly like \code{HQuote} by every
+function and used by no proof. It is merged into \code{HQuote}.
+\item[Small kernel bugs.] In \code{simSubst}, the \code{ERROR} branches for non-concrete
+variables and non-\code{EInject} objects now refuse with \code{NONE} (\code{ed3500d}).
+\code{Truth\_Expression\_List\_Expression\_concat} returned the empty list for non-empty input
+(\code{7c77ac6}).
+\end{description}
+
+\subsection{Open}
 \begin{enumerate}[label=\textbf{D\arabic*.},leftmargin=*]
 \item \textbf{Sequents are asymmetric in metalevel.}
 In \code{Stmt\_p} the conclusion has type \code{Truth\_Expre sion expre sion} (a \emph{quoted}
@@ -225,23 +241,12 @@ constructors \code{TpSymbol}/\code{CpSymbol} exist for exactly this purpose. \em
 plus logic. Every other symbol is $\mathsf{Sym}(f,\vec v)$ with $f$ taken from the definitions
 registry. The display is generated from the definition (``define, then generate'').
 
-\item \textbf{Two conditionals.}
-\code{CpIf} (class-valued, marked deprecated) and the polymorphic \code{EIf} of the expression
-layer both exist. The axioms $\mathsf{IfTrueAx}$/$\mathsf{IfFalseAx}$ are stated for \code{EIf},
-but \code{CpIf} is still handled by substitution, printers, the parser and the generators.
-\emph{Ideal:} only \code{EIf}.
-
 \item \textbf{Three variable wrappers and two binder forms.}
 \code{Variable\_t}, \code{LVariable} (for untyped class binders, \code{LBound}) and
 \code{TyVariable}$=(x,A)$ (for typed binders, \code{TyBound}). Comprehension and descriptions use
 \code{LBound} (implicitly $x{:}\Class$); quantifiers use \code{TyBound}. Several further binder
 datatypes are marked \code{OBSOLETE}/\code{DISCONTINUED} in \code{typetheory.ML}.
 \emph{Ideal:} one binder form $(x{:}A).e$; untyped binders are the case $A=\Class$.
-
-\item \textbf{Two quotation constructors.}
-At level $\Expr{s}$ there are \code{HQuote} (``indicates a shift in syntax'') and \code{HCode}
-(``codes an expression as an expression of an expression''). The model has one quotation. Their
-difference is stated only in comments. \emph{Ideal:} define it, or merge them.
 
 \item \textbf{Explicit substitution is syntax without rules.}
 \code{ESubst}$(e,o,x)$ is a constructor of every sort (``a.k.a.\ let''), but substitution is
@@ -279,8 +284,8 @@ Rejected constructors go to a separate untrusted layer.
 \end{enumerate}
 
 \section{Suggested order of work}
-D1 and D2 change the shape of every statement. They should be decided first, because the other
-items are easier after them. D3 and D5 are mechanical and remove the most code. D8 and D9 are
-small kernel changes with a clear specification. D6, D7, D10 and D11 are local cleanups.
+D1 and D2 change the shape of every statement. They should be decided first, because the
+other items are easier after them. D3 and D4 remove the most code. D6 and D7 are small kernel
+changes with a clear specification. D5, D8 and D9 are local.
 
 \end{document}

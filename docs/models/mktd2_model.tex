@@ -156,7 +156,7 @@ applications, e.g.\ $\code{In}:\Class\to\Class\to\Prop$ and $\code{In}\,x\,y:\Pr
 truth constants are $\top=\code{True}$ and $\bot=\code{False}$. Logic is encoded
 (\code{fun Impl}, \code{And}, \code{Or}, \code{Forall}, \code{Exists} there):
 \begin{gather*}
-A\to B := \Pi\_{:}A.\,B,\qquad A\wedge B := \Sigma\_{:}A.\,B,\qquad
+A\to B := \Pi\_{:}A.\,B,\qquad A\wedge B := \Sigma\_{:}A.\,B,\\
 A\vee B := \Pi C{:}\Prop.\,(A\to C)\to(B\to C)\to C\ (C\ \text{fresh}),\\
 \forall x{:}A.\,B := \Pi x{:}A.\,B,\qquad \exists x{:}A.\,B := \Sigma x{:}A.\,B,\\
 \exists^{\Prop} x{:}A.\,B := \Pi C{:}\Prop.\,(\Pi x{:}A.\,B\to C)\to C.
