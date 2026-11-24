@@ -922,8 +922,8 @@ fun      Stmt_Expression_Expression_isFree ifz t = Expression_isFree      Stmt_E
 fun     Restr_Expression_isFree ifz t = Expression_isFree     Restr_isFree ifz t
 ;
 
-fun  Truth_Expression_Expression_isFree ifz t = Expression_isFree  Truth.Expression.isFree ifz t
-;
+(* [WHY] A second, identical definition of Truth_Expression_Expression_isFree stood here and
+   shadowed the wired one above (#8095); it was removed. *)
 
 
 fun merge_contexts ((XCtx l1):Ctx) ((XCtx l2):Ctx) : Ctx * bool =
@@ -1249,9 +1249,13 @@ in
           *)
       else
         defaultReturn)
-      | _ => (ERROR "NOT IMPLEMENTED")
+      (* [WHY] #8095: x is not a concrete name (e.g. an antiquoted IVariable_t (EVar gv), as
+         in DefClassConditional), so it may denote v after instantiation.  Previously ERROR;
+         now the substitution is refused (NONE), never silently skipped. *)
+      | _ => NONE
       )
-      | _ => (ERROR "NOT IMPLEMENTED")
+      (* [WHY] #8095: v is not a concrete name; refuse for the same reason. *)
+      | _ => NONE
       )
     )
     (* potential optimisation: (may not be useful)
@@ -1435,7 +1439,19 @@ fun
      (  Small.Col.Expression.simSubst  (ssz:simSubst.state) sty) (*not ".Term.si"!*)
     )
   )
-  | _ => ERROR "Small_Obj_Expression_simSubst"
+  (* [WHY] #8095: non-EInject forms (EVar, EAnti, EEval, ELOS, ESubst, EIf) previously raised
+     ERROR.  As in Huge_Col_Expression_simSubst: refuse (NONE) when a substituted variable may
+     occur (sion_isFree over-approximates EAnti/EEval as occurring), else the expression is
+     unchanged, which is exact. *)
+  | _ =>
+      if List.exists
+           (fn RSubst (v, va) =>
+              Small.Obj.Expression.isFree
+                (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz))
+                sva)
+           (#field_rl ssz)
+      then NONE
+      else SOME sva
 ;
 
 fun
@@ -1453,7 +1469,16 @@ fun
      (Huge.Col.Expression.simSubst   (ssz:simSubst.state) ty) (*sic! just in case, types should not have free variables *)
     )
   )
-  | _ => ERROR "Large_Obj_Expression_simSubst"
+  (* [WHY] #8095: same refusal rule as Small_Obj_Expression_simSubst above. *)
+  | _ =>
+      if List.exists
+           (fn RSubst (v, va') =>
+              Large.Obj.Expression.isFree
+                (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va')) (#field_aqtcnt ssz))
+                va)
+           (#field_rl ssz)
+      then NONE
+      else SOME va
 ;
 
 (* [WHY] Substitution into small types is not implemented.  Returning the type unchanged

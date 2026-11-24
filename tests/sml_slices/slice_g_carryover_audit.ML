@@ -2,7 +2,7 @@
   set_theory_prover/tests/sml_slices/slice_g_carryover_audit.ML
   Carry-over audit verification slice (GitLab #8091).
 
-  Verifies all 6 SML items of #8091:
+  Verifies all 6 SML items of #8091 (and item 3b for #8095):
     1. MKTD2 Pair reduces to DunaevPair (not Kuratowski OPair) in DependentEval.
     2. MKTD2 global choice operator `choice` is extensional: A = B ==> choice(A) = choice(B)
        is derivable and type-checked by DependentTypeChecker.
@@ -108,6 +108,29 @@ struct
       r_hsmall = SOME h_small
     end
 
+  (* 3b. #8095: non-EInject Small/Large.Obj expressions and non-concrete variables in
+     simSubst return SOME/NONE instead of raising ERROR.  An expression that may contain the
+     substituted variable is refused (NONE); one that cannot is returned unchanged. *)
+  val ok3b =
+    let
+      val vx = GlobVar.vx
+      val vy = GlobVar.vy
+      val ssz_x = ssz_cons [] [RSubst (vx, EInject (HLO (VClass CEmptySet)))] Nat.zero
+      val so_y : Small.Obj.Expression = EVar vy
+      val so_x : Small.Obj.Expression = EVar vx
+      val so_anti : Small.Obj.Expression = EAnti (EVar vy)
+      val lo_y : Large.Obj.Expression = EVar vy
+      val lo_anti : Large.Obj.Expression = EAnti (EVar vy)
+      val gv_var : Variable = IVariable_t (EVar vy)
+    in
+      Small.Obj.Expression.simSubst ssz_x so_y = SOME so_y andalso
+      Small.Obj.Expression.simSubst ssz_x so_x = NONE andalso
+      Small.Obj.Expression.simSubst ssz_x so_anti = NONE andalso
+      Large.Obj.Expression.simSubst ssz_x lo_y = SOME lo_y andalso
+      Large.Obj.Expression.simSubst ssz_x lo_anti = NONE andalso
+      Class_Expression_Variable_simSubst ssz_x gv_var = NONE
+    end
+
   (* 4. MKTD1 adversarial variable-capture tests on Truth_Expression_subst / simSubst / ForaL *)
   val ok4 =
     let
@@ -170,6 +193,7 @@ struct
     ("MKTD2 Pair reduces to DunaevPair", ok1),
     ("MKTD2 choice(A) extensionality checked by DependentTypeChecker", ok2),
     ("MKTD1 SDpPrf and Huge.Col.Expression simSubst total", ok3),
+    ("MKTD1 Small/Large.Obj and Variable simSubst total (#8095)", ok3b),
     ("MKTD1 adversarial variable-capture rejection in subst/simSubst/ForaL", ok4),
     ("TPTPTranslator self-test & closed comprehension FOF", ok5),
     ("LCFKernel capture-avoiding spec & gen eigenvariable check", ok6)

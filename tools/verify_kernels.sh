@@ -80,7 +80,7 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/sli
 # 4c. Carry-over audit slice (#8091)
 step "4c. Carry-over audit slice (#8091)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_g_carryover_audit.ML </dev/null > "${TMP}/g.log" 2>&1) \
-   && grep -q "slice_g: 6/6 passed" "${TMP}/g.log"; then ok; else bad "${TMP}/g.log"; fi
+   && grep -q "slice_g: 7/7 passed" "${TMP}/g.log"; then ok; else bad "${TMP}/g.log"; fi
 
 # 5. footprint report up to date
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
