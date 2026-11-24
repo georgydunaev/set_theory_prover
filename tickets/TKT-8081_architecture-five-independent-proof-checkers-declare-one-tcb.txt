@@ -1,0 +1,32 @@
+# Ticket 8081 — [Architecture] Five independent proof checkers; declare one TCB per MKTD variant and demote the rest
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** audit-2026-11-24, P3, kernel, architecture, trust, priority:high
+
+## Description
+## Problem
+Checkers that each claim to be "the kernel":
+| Component | Claim |
+|---|---|
+| `program/newchecker/*.ML` | MKTD1 sequent kernel |
+| `program/dependent_typechecker.ML` + `nbg_compiler.ML` | MKTD2 dependent kernel |
+| `program/lcf.ML` | "Sealed Milner LCF Theorem-Without-Proof Kernel" |
+| `obelisk_kernel.py` (repo root, 319 lines) | "The Trusted Computing Base (TCB) for the Obelisk Proof Assistant" |
+| site `js/obelisk_engine.js` + `js/obelisk_repl.js` | in-browser "bidirectional kernel type-checker"; prints `[OK] COMPILATION SUCCEEDED: All proof terms deterministically type-checked.` |
+
+They use different syntax and rules and are never checked against each other. A visitor to `repl.html` gets a success message from a JavaScript re-implementation, not from the SML kernel. This conflicts with Principle 1 (define what each entity is in SML, generate from SML).
+
+## Plan
+1. FACTBOOK.md: TCB(MKTD1) = `program/newchecker/`, TCB(MKTD2) = `program/dependent_typechecker.ML` (+ eval); everything else is untrusted.
+2. Move `obelisk_kernel.py` / `obelisk_tactics.py` to `probably-outdated/` or label them "untrusted teaching model" in a header and `.dev.md`.
+3. Site REPL (needs site ticket approval): say "checked by the in-browser preview checker (not the Obelisk kernel)"; `check <id>` should only report entries marked verified in `generated/theory_db.json`.
+4. Mark `lcf.ML` as an experiment in `PROJECT.dev.md`.
+5. Optional: a differential test feeding the same small corpus to the JS checker and `NBGCompiler` and comparing verdicts.
+
+
+---
+Source: cross-repo audit 2026-11-24, full evidence in `set_theory_prover/docs/AUDIT_2026-11-24_CROSS_REPO_TOP_PROBLEMS.md (commit 4bf75ef)`.
+Baseline: set_theory_prover@c4ed8b7, obeliskproofassistant.github.io@2beb2f5, foundations@2cbbc9c.
+

@@ -7960,8 +7960,8 @@ struct
       Forall "x" TClass (
         Forall "y" TClass (
           let
-            val singX = App (Const "singleton", Var "x")
-            val singY = App (Const "singleton", Var "y")
+            val singX = App (Const "Singleton", Var "x")
+            val singY = App (Const "Singleton", Var "y")
             val xInSingX = In (Var "x") singX
             val subSingXY = Forall "z" TClass (Impl (In (Var "z") singX) (In (Var "z") singY))
             val elimSingY = Forall "z" TClass (Impl (In (Var "z") singY) (Eq (Var "z") (Var "y")))
@@ -7973,8 +7973,8 @@ struct
       Lam ("x", TClass,
         Lam ("y", TClass,
           let
-            val singX = App (Const "singleton", Var "x")
-            val singY = App (Const "singleton", Var "y")
+            val singX = App (Const "Singleton", Var "x")
+            val singY = App (Const "Singleton", Var "y")
             val xInSingX = In (Var "x") singX
             val subSingXY = Forall "z" TClass (Impl (In (Var "z") singX) (In (Var "z") singY))
             val elimSingY = Forall "z" TClass (Impl (In (Var "z") singY) (Eq (Var "z") (Var "y")))
@@ -8454,6 +8454,10 @@ struct
   (* Check single theorem program against its statement type *)
   fun verifyTheorem (th: TheoremRecord) : VerificationResult =
     let
+      (* [WHY] #8079: the statement must itself be a well-formed type (its sort is
+         Universe i or Prop) before the proof is checked against it; previously an
+         ill-formed statement (e.g. one using an undeclared constant) could pass. *)
+      val _ = sortOf globalTheoremContext (#statement th)
       val _ = check globalTheoremContext (#proofProgram th) (#statement th)
     in
       Verified {
@@ -8483,6 +8487,14 @@ struct
     in
       (List.length passes, List.length results)
     end
+
+  (* Mandatory load-time well-formedness of the axiom/constant context (#8079) *)
+  val _ =
+    case illFormedContextEntries globalTheoremContext of
+      [] => ()
+    | bad =>
+        raise Fail ("VerifiedTheorems: ill-formed context entries: " ^
+                    String.concatWith "; " (List.map (fn (n, m) => n ^ ": " ^ m) bad))
 
   (* Mandatory load-time verification of all MKTD2-system theorems *)
   val _ =

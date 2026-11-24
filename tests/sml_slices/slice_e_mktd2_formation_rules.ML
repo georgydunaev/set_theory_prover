@@ -1,0 +1,74 @@
+(**
+  set_theory_prover/tests/sml_slices/slice_e_mktd2_formation_rules.ML
+  MKTD2-system formation-rule soundness slice (GitLab #8079).
+
+  Run from the repository root:
+    poly -q --use tests/sml_slices/slice_e_mktd2_formation_rules.ML </dev/null
+  Exits with status 1 (uncaught Fail) if any assertion fails.
+
+  Kernel Invariant 5: exact structural assertions (`= SOME expected`), no
+  substring matching.  ASCII-only string literals (User Directive #16).
+**)
+
+val _ = PolyML.use "program/dependent_syntax.ML";
+val _ = PolyML.use "program/dependent_eval.ML";
+val _ = PolyML.use "program/dependent_typechecker.ML";
+
+structure SliceE_MKTD2Formation =
+struct
+  open DependentSyntax
+
+  (* SOME sort/type if accepted, NONE if rejected with TypeError *)
+  fun inferOpt (t : Term) : Term option =
+    SOME (DependentTypeChecker.infer [] t)
+    handle DependentTypeChecker.TypeError _ => NONE
+
+  val triv = Id (TNat, NatLit 0, NatLit 0)   (* the proposition 0 = 0 *)
+
+  (* (name, term, expected result of infer) *)
+  val cases : (string * Term * Term option) list = [
+    (* Negative: non-types used as types must be rejected *)
+    ("Pi with numeral domain",        Pi ("x", NatLit 0, TNat),          NONE),
+    ("Pi with numeral codomain",      Pi ("x", TNat, NatLit 1),          NONE),
+    ("Sigma with numeral codomain",   Sigma ("x", TNat, NatLit 3),       NONE),
+    ("Lam with numeral domain",       Lam ("x", NatLit 0, Var "x"),      NONE),
+    ("Id over a numeral",             Id (NatLit 0, NatLit 0, NatLit 0), NONE),
+    ("Let with numeral type",         Let ("x", NatLit 0, NatLit 0, Var "x"), NONE),
+    (* Universe levels: refinement keeps the level of its carrier *)
+    ("Refine over Universe 0 stays in Universe 1",
+                                      Refine ("x", Universe 0, triv),    SOME (Universe 1)),
+    ("Refine over TClass stays in Universe 1",
+                                      Refine ("x", TClass, triv),        SOME (Universe 1)),
+    (* Positive: propositions *)
+    ("Pi into Prop is a Prop (impredicative)",
+                                      Pi ("P", TProp, Var "P"),          SOME TProp),
+    ("Universal over classes is a Prop",
+                                      Pi ("x", TClass, triv),            SOME TProp),
+    ("Conjunction of Props is a Prop",
+                                      Sigma ("p", triv, triv),           SOME TProp),
+    (* Strong Sigma over a large carrier must NOT be a Prop *)
+    ("Strong Sigma over classes is large",
+                                      Sigma ("x", TClass, triv),         SOME (Universe 1)),
+    ("Function space Nat to Nat",     Pi ("x", TNat, TNat),              SOME (Universe 0)),
+    ("Universe 0 : Universe 1",       Universe 0,                        SOME (Universe 1))
+  ]
+
+  fun run () : bool =
+    let
+      fun one (name, t, expected) =
+        let
+          val got = inferOpt t
+          val ok = (got = expected)
+          val _ = print ((if ok then "[PASS] " else "[FAIL] ") ^ name ^ "\n")
+        in ok end
+      val results = List.map one cases
+      val passed = List.length (List.filter (fn b => b) results)
+      val _ = print ("slice_e: " ^ Int.toString passed ^ "/" ^
+                     Int.toString (List.length results) ^ " passed\n")
+    in
+      passed = List.length results
+    end
+end;
+
+val _ = if SliceE_MKTD2Formation.run () then ()
+        else raise Fail "slice_e_mktd2_formation_rules: assertion failure";

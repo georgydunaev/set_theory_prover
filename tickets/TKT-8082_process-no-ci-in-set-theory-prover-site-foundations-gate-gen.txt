@@ -1,0 +1,25 @@
+# Ticket 8082 — [Process] No CI in set_theory_prover / site / foundations; gate generated/ and the PDF on a passing kernel run
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** audit-2026-11-24, P4, ci, process, priority:high
+
+## Description
+## Problem
+- No `.gitlab-ci.yml` or `.github/workflows` in any of the three repos.
+- Measured 2026-11-24: full MKTD1 load (`newchecker/all.ML`) about 6 min wall / 10 CPU-min, mostly `eq_subst` congruence generation; MKTD2 load under 2 min. Nobody runs either automatically, which is how P1/P2 survived.
+- `obeliskproofassistant.github.io/generated/` and `foundations.pdf` are committed by agents. Build stamps record a source hash, but nothing proves the kernel passed at that hash.
+- The site test suite is red (see site ticket) and `pytest` is not installed.
+
+## Plan
+1. GitLab CI (local runner) for set_theory_prover: MKTD2 load; MKTD1 load (detached, 15 min cap, `poly --maxheap 3300`); negative-test slices; `export_theory_db.ML`. Emit `generated/KERNEL_PASS.json` {source hash, date, MKTD1/MKTD2 counts, axiom footprint summary}.
+2. Site CI: unit tests + link check; fail if `KERNEL_PASS.json` hash differs from the build-stamp hash.
+3. foundations CI: LaTeX build (clean today: 0 errors, 0 undefined refs) + tests.
+4. Make the default MKTD1 load fit the 2-minute policy: cache or move `eq_subst` congruence generation to an opt-in slice.
+
+
+---
+Source: cross-repo audit 2026-11-24, full evidence in `set_theory_prover/docs/AUDIT_2026-11-24_CROSS_REPO_TOP_PROBLEMS.md (commit 4bf75ef)`.
+Baseline: set_theory_prover@c4ed8b7, obeliskproofassistant.github.io@2beb2f5, foundations@2cbbc9c.
+

@@ -50,29 +50,42 @@ struct
     | Var x => lookup ctx x
     | Const c => lookup ctx c
 
+    (* [WHY] Formation rules (audit #8079): every domain/codomain/carrier must be
+       a TYPE, i.e. its own type must normalize to a sort (Universe i or TProp).
+       The previous fallback `| _ => Universe 0` accepted numerals and other
+       terms as types, and Refine always landed in Universe 0, so that
+       Refine (x : Universe 0 | p) : Universe 0 (the Type:Type pattern).
+       Sorting discipline (CIC-style):
+         - Pi into a proposition is a proposition (impredicative Prop; sound in
+           the proof-irrelevant model Prop = {false, true}).
+         - Sigma is a proposition only if BOTH components are propositions; a
+           strong Sigma over a large carrier must never live in Prop (Coquand).
+         - Otherwise Pi/Sigma live predicatively in Universe (max i j), TProp
+           counting as level 0 (TProp : Universe 0).
+         - Refine (x : A | p) lives in the sort of A. *)
     | Pi (x, a, b) =>
         let
-          val sortA = infer ctx a
-          val sortB = infer ((x, a) :: ctx) b
+          val sortA = sortOf ctx a
+          val sortB = sortOf ((x, a) :: ctx) b
         in
-          case (sortA, sortB) of
-            (Universe i, Universe j) => Universe (Int.max (i, j))
-          | _ => Universe 0
+          case sortB of
+            TProp => TProp
+          | _ => Universe (Int.max (sortLevel sortA, sortLevel sortB))
         end
 
     | Sigma (x, a, b) =>
         let
-          val sortA = infer ctx a
-          val sortB = infer ((x, a) :: ctx) b
+          val sortA = sortOf ctx a
+          val sortB = sortOf ((x, a) :: ctx) b
         in
           case (sortA, sortB) of
-            (Universe i, Universe j) => Universe (Int.max (i, j))
-          | _ => Universe 0
+            (TProp, TProp) => TProp
+          | _ => Universe (Int.max (sortLevel sortA, sortLevel sortB))
         end
 
     | Id (a, u, v) =>
         let
-          val _ = infer ctx a
+          val _ = sortOf ctx a
           val _ = check ctx u a
           val _ = check ctx v a
         in
@@ -81,15 +94,15 @@ struct
 
     | Refine (x, a, p) =>
         let
-          val _ = infer ctx a
+          val sortA = sortOf ctx a
           val _ = check ((x, a) :: ctx) p TProp
         in
-          Universe 0
+          sortA
         end
 
     | Lam (x, a, body) =>
         let
-          val _ = infer ctx a
+          val _ = sortOf ctx a
           val b = infer ((x, a) :: ctx) body
         in
           Pi (x, a, b)
@@ -167,11 +180,26 @@ struct
 
     | Let (x, ty, e1, e2) =>
         let
-          val _ = infer ctx ty
+          val _ = sortOf ctx ty
           val _ = check ctx e1 ty
         in
           infer ((x, ty) :: ctx) e2
         end
+
+  (* The sort of a type: its own type, normalized, which must be Universe i or
+     TProp.  Raises TypeError when `a` is not a type (e.g. the numeral 0). *)
+  and sortOf (ctx: Context) (a: Term) : Term =
+    case eval [] (infer ctx a) of
+      Universe i => Universe i
+    | TProp => TProp
+    | s => raise TypeError ("Not a type: " ^ termToString a ^
+                            " has type " ^ termToString s ^
+                            ", which is not a sort (Universe i or Prop)")
+
+  and sortLevel (s: Term) : int =
+    case s of
+      Universe i => i
+    | _ => 0
 
   (* Bidirectional checking: check term against expected type *)
   and check (ctx: Context) (t: Term) (expectedTy: Term) : unit =
@@ -228,7 +256,7 @@ struct
 
       | (Let (x, ty, e1, e2), _) =>
           let
-            val _ = infer ctx ty
+            val _ = sortOf ctx ty
             val _ = check ctx e1 ty
           in
             check ((x, ty) :: ctx) e2 expectedNorm
@@ -250,7 +278,7 @@ struct
     case d of
       ValDecl (name, ty, expr) =>
         let
-          val _ = infer ctx ty
+          val _ = sortOf ctx ty
           val _ = check ctx expr ty
         in
           (name, ty) :: ctx
@@ -260,8 +288,8 @@ struct
         let
           (* Construct dependent Pi type from parameters *)
           val fullTy = List.foldr (fn ((p, pty), acc) => Pi (p, pty, acc)) retTy params
+          val _ = sortOf ctx fullTy
           val bodyCtx = List.rev params @ ctx
-          val _ = infer bodyCtx retTy
           val _ = check bodyCtx body retTy
         in
           (name, fullTy) :: ctx
@@ -269,11 +297,25 @@ struct
 
     | TypeDecl (name, params, body) =>
         let
-          val fullTy = List.foldr (fn ((p, pty), acc) => Pi (p, pty, acc)) (Universe 0) params
+          (* [WHY] #8079: the declared kind ends in the ACTUAL sort of `body`,
+             not a hard-coded Universe 0 (which let a large type be declared
+             small). *)
           val bodyCtx = List.rev params @ ctx
-          val _ = infer bodyCtx body
+          val bodySort = sortOf bodyCtx body
+          val fullTy = List.foldr (fn ((p, pty), acc) => Pi (p, pty, acc)) bodySort params
+          val _ = sortOf ctx fullTy
         in
           (name, fullTy) :: ctx
         end
+
+  (* Well-formedness of a whole context: every declared type must be a type.
+     Entries may refer to each other, so each is checked against the full
+     context.  Returns the names whose declared type is ill-formed. *)
+  fun illFormedContextEntries (ctx: Context) : (string * string) list =
+    List.foldr
+      (fn ((name, ty), acc) =>
+         ((ignore (sortOf ctx ty); acc)
+          handle TypeError msg => (name, msg) :: acc))
+      [] ctx
 
 end;

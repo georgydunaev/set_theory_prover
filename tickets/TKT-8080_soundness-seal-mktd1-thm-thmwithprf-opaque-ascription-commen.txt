@@ -1,0 +1,34 @@
+# Ticket 8080 — [Soundness] Seal MKTD1 Thm (ThmWithPrf opaque ascription commented out), remove VUniverseAx from the TCB, add axiom footprint
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** audit-2026-11-24, P2, kernel, soundness, MKTD1, priority:critical
+
+## Description
+## Problem
+1. `program/newchecker/07_theorems.ML:77`: `structure ThmWithPrf(*TMP :>ThmWithPrf *)=` with `type Thm = Stmt.Expression * Prf`. The opaque ascription is commented out, so any SML code can construct `(anyStmt, anyPrf) : Thm` without a derivation. The file's own comment (line 6) says `:>` "is needed here to avoid the fatal direct access to the type Thm".
+2. Re-checking happens only where code explicitly calls `Thm.checkPipeline (Thm.prf th)` (e.g. `def_generators.ML:172`, `universe_definitions.ML:1851, 2081`). `types/entries.ML` metadata says "verified by Thm.checkPipeline and Thm.slow_check" in free-text strings, which is not evidence.
+3. `PVUniverseAx_prf` ("V is a universe") is still a primitive accepted by `derive`, although `v_universe_thm_proof` proves it. `universe_definitions.ML:~2204` derives 11 structural V lemmas by `MP` with `Thm.VUniverseAx ()` (see docs/MKTD1_KERNEL_AUDIT.md section 5.5), so they rest on the redundant axiom.
+4. `PCardLessOrderAx_prf` (|A| < |B| iff A < B) is a theorem of MK + global choice added as a primitive.
+5. Entry registry contains `AxmSoundnessOfBaseTheory`, `AxmSoundnessOfFullTheory`, `AxmCompletenessOfFullTheory`, `AxmTarskiUniverses`, `AxmUniversalClassIsUniverseBackup`: their status (kernel rule / metatheorem / remark) is not stated mechanically.
+6. Reflection rules `Credo` (`05_rules.ML:1028`: from `F, [] |- Holds(S)` infer `S`, any theory) and `Omnis`: the stratification note in `generated/metatheory.txt` covers only `PComprAx` (`is_object_level_fm0`); no written argument covers `Holds(S)` atoms obtained via ForaR/ForaL over antiquoted variables inside `S`.
+
+Full MKTD1 load passes today (2026-11-24: 58 congruence + 16 membership theorems verified, about 6 min wall), so these are trust-boundary problems, not a known false theorem.
+
+## Plan
+1. Restore `structure ThmWithPrf :> ThmWithPrf` (or wrap `Thm` in an abstract datatype); fix compile errors by routing through rules. Add a negative slice proving `(stmt, prf) : Thm` no longer type-checks.
+2. One registry pass over `entry_registry`: `derive (prf th)` must equal the statement of every theorem entry; generate the "verified by" text from that pass.
+3. Rewrite the 11 V lemmas to use `v_universe_thm_proof ()`; then stop accepting `PVUniverseAx_prf` in `derive` (keep the code commented, Principle 6).
+4. Derive `CardLessOrderAx` or record it in FACTBOOK.md as an intentional extra axiom.
+5. MKTD1 axiom-footprint printer (walk `Prf`): theorem -> set of primitive axiom constructors.
+6. `docs/REFLECTION_RULES_SOUNDNESS.md` with exact side conditions for Credo/Omnis plus a negative test.
+
+## Acceptance
+Kernel loads with the seal on; footprint table shows no theorem depending on `PVUniverseAx_prf`; reflection doc reviewed by the operator.
+
+
+---
+Source: cross-repo audit 2026-11-24, full evidence in `set_theory_prover/docs/AUDIT_2026-11-24_CROSS_REPO_TOP_PROBLEMS.md (commit 4bf75ef)`.
+Baseline: set_theory_prover@c4ed8b7, obeliskproofassistant.github.io@2beb2f5, foundations@2cbbc9c.
+
