@@ -993,47 +993,8 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
 val nbg_generated_out_dir : string =
   resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated";
 
-val (nbg_build_hash, nbg_build_datetime_iso, nbg_build_datetime_display) =
-  let
-    fun trim_ws s =
-      String.implode (List.filter (fn c => not (Char.isSpace c)) (String.explode s))
-    fun read_first_line path =
-      let
-        val ins = TextIO.openIn path
-        val ln = (case TextIO.inputLine ins of SOME s => trim_ws s | NONE => "")
-        val _ = TextIO.closeIn ins
-      in
-        ln
-      end handle _ => ""
-    val raw_head =
-      let
-        val h1 = read_first_line "../.git/refs/heads/main"
-      in
-        if String.size h1 >= 7 then h1
-        else
-          let
-            val h2 = read_first_line ".git/refs/heads/main"
-          in
-            if String.size h2 >= 7 then h2
-            else
-              let
-                val head_ref = read_first_line "../.git/HEAD"
-              in
-                if String.isPrefix "ref:" head_ref then
-                  read_first_line ("../.git/" ^ trim_ws (String.extract (head_ref, 4, NONE)))
-                else head_ref
-              end
-          end
-      end
-    val short_hash =
-      if String.size raw_head >= 7 then String.substring (raw_head, 0, 7)
-      else "HEAD"
-    val d_utc = Date.fromTimeUniv (Time.now ())
-  in
-    (short_hash,
-     Date.fmt "%Y-%m-%dT%H:%M:%SZ" d_utc,
-     Date.fmt "%Y-%m-%d %H:%M:%S UTC" d_utc)
-  end;
+val (nbg_build_hash, nbg_build_datetime_iso, nbg_build_datetime_display, _) =
+  get_git_build_info ();
 
 fun write_both rel_path content =
   let

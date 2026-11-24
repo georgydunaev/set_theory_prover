@@ -3502,47 +3502,7 @@ val manual_the_rest_header =
   ) ^ "  <main>\n";
 
 val (build_hash, build_datetime_iso, build_datetime_display, build_date_ymd) =
-  let
-    fun trim_ws s =
-      String.implode (List.filter (fn c => not (Char.isSpace c)) (String.explode s))
-    fun read_first_line path =
-      let
-        val ins = TextIO.openIn path
-        val ln = (case TextIO.inputLine ins of SOME s => trim_ws s | NONE => "")
-        val _ = TextIO.closeIn ins
-      in
-        ln
-      end handle _ => ""
-    val raw_head =
-      let
-        val h1 = read_first_line "../.git/refs/heads/main"
-      in
-        if String.size h1 >= 7 then h1
-        else
-          let
-            val h2 = read_first_line ".git/refs/heads/main"
-          in
-            if String.size h2 >= 7 then h2
-            else
-              let
-                val head_ref = read_first_line "../.git/HEAD"
-              in
-                if String.isPrefix "ref:" head_ref then
-                  read_first_line ("../.git/" ^ trim_ws (String.extract (head_ref, 4, NONE)))
-                else head_ref
-              end
-          end
-      end
-    val short_hash =
-      if String.size raw_head >= 7 then String.substring (raw_head, 0, 7)
-      else "HEAD"
-    val d_utc = Date.fromTimeUniv (Time.now ())
-    val iso_str = Date.fmt "%Y-%m-%dT%H:%M:%SZ" d_utc
-    val disp_str = Date.fmt "%Y-%m-%d %H:%M:%S UTC" d_utc
-    val ymd_str = Date.fmt "%Y-%m-%d" d_utc
-  in
-    (short_hash, iso_str, disp_str, ymd_str)
-  end;
+  get_git_build_info ();
 
 fun make_html_footer (rel_root: string) =
 "  </main>\n" ^
@@ -3782,6 +3742,7 @@ fun write_both rel_path content =
   end;
 
 use "symbol_pages.ML";
+use "ast_linked_printer.ML";
 
 val personal_sym_count_str = Int.toString (List.length personal_symbol_pages);
 
@@ -4226,8 +4187,20 @@ val _ =
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/data") handle _ => ())
     val _ = generate_all_personal_symbol_pages ()
 
-    (* 0. Directory Index (generated/index.html) *)
+    (* 0. Directory Index (generated/index.html), Build Metadata (generated/BUILD.json, #8086) & LaTeX Statements (#8088) *)
     val _ = write_both "index.html" (render_generated_index_page ())
+    val build_json =
+      "{\n" ^
+      "  \"commit\": \"" ^ json_escape build_hash ^ "\",\n" ^
+      "  \"datetime_iso\": \"" ^ json_escape build_datetime_iso ^ "\",\n" ^
+      "  \"datetime_display\": \"" ^ json_escape build_datetime_display ^ "\",\n" ^
+      "  \"date_ymd\": \"" ^ json_escape build_date_ymd ^ "\",\n" ^
+      "  \"mktd1_entries\": " ^ total_entry_count_str ^ ",\n" ^
+      "  \"personal_symbol_pages\": " ^ personal_sym_count_str ^ "\n" ^
+      "}\n"
+    val _ = write_both "BUILD.json" build_json
+    val (_, ast_printer_ok) = AstLinkedPrinter.verify_ast_printer_consistency all_kernel_entries_and_asts
+    val latex_stmt_count = AstLinkedPrinter.emit_latex_statement_files all_kernel_entries_and_asts
 
     (* 1. Complete Manual (manual.html & output.html), Plain Text (output.txt), JSON (theory_db.json & data/theory_db_raw.json) *)
     val grouped = group_by_section all_kernel_entries

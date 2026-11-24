@@ -203,6 +203,84 @@ fun brace_kind_meta BraceComprehension =
        "Singleton set {a} (AST constructor: CpSingleton, functional symbol)",
        "\\{", " \\mid ", "\\}");
 
+(* Deterministic Git Commit Hash & Commit Timestamp Helpers (#8082, #8086) *)
+fun read_first_line_trimmed path =
+  let
+    val ins = TextIO.openIn path
+    val ln = (case TextIO.inputLine ins of SOME s => trim_spaces s | NONE => "")
+    val _ = TextIO.closeIn ins
+  in
+    ln
+  end handle _ => "";
+
+fun read_last_line_trimmed path =
+  let
+    val ins = TextIO.openIn path
+    fun loop last =
+      case TextIO.inputLine ins of
+          NONE => (TextIO.closeIn ins; last)
+        | SOME s =>
+            let val t = trim_spaces s
+            in loop (if t = "" then last else t) end
+  in
+    loop ""
+  end handle _ => "";
+
+fun get_git_build_hash () : string =
+  let
+    val h1 = read_first_line_trimmed "../.git/refs/heads/main"
+    val raw_head =
+      if String.size h1 >= 7 then h1
+      else
+        let val h2 = read_first_line_trimmed ".git/refs/heads/main"
+        in
+          if String.size h2 >= 7 then h2
+          else
+            let val head_ref = read_first_line_trimmed "../.git/HEAD"
+            in
+              if String.isPrefix "ref:" head_ref then
+                read_first_line_trimmed ("../.git/" ^ trim_spaces (String.extract (head_ref, 4, NONE)))
+              else head_ref
+            end
+        end
+  in
+    if String.size raw_head >= 7 then String.substring (raw_head, 0, 7)
+    else "HEAD"
+  end;
+
+fun get_git_commit_time_utc () : Date.date =
+  let
+    val l1 = read_last_line_trimmed "../.git/logs/HEAD"
+    val log_line = if l1 <> "" then l1 else read_last_line_trimmed ".git/logs/HEAD"
+    (* Format of .git/logs/HEAD before tab: `<old> <new> <name> <email> <epoch_sec> <tz>\t<msg>` *)
+    val before_tab =
+      case String.fields (fn c => c = #"\t") log_line of
+          h :: _ => h
+        | [] => ""
+    val toks = List.rev (String.tokens Char.isSpace before_tab)
+    val opt_epoch =
+      case toks of
+          _ :: sec_str :: _ => LargeInt.fromString sec_str
+        | _ => NONE
+    val t =
+      case opt_epoch of
+          SOME sec => (Time.fromSeconds sec handle _ => Time.now ())
+        | NONE => Time.now ()
+  in
+    Date.fromTimeUniv t
+  end;
+
+fun get_git_build_info () : string * string * string * string =
+  let
+    val short_hash = get_git_build_hash ()
+    val d_utc = get_git_commit_time_utc ()
+    val iso_str = Date.fmt "%Y-%m-%dT%H:%M:%SZ" d_utc
+    val disp_str = Date.fmt "%Y-%m-%d %H:%M:%S UTC" d_utc
+    val ymd_str = Date.fmt "%Y-%m-%d" d_utc
+  in
+    (short_hash, iso_str, disp_str, ymd_str)
+  end;
+
 structure HtmlCommon =
 struct
   datatype brace_kind = datatype brace_kind
@@ -219,4 +297,7 @@ struct
   val match_prefix_list = match_prefix_list
   val scan_brace_kind = scan_brace_kind
   val brace_kind_meta = brace_kind_meta
+  val get_git_build_hash = get_git_build_hash
+  val get_git_commit_time_utc = get_git_commit_time_utc
+  val get_git_build_info = get_git_build_info
 end;
