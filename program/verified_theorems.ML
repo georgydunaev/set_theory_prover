@@ -44,19 +44,19 @@ struct
   fun Forall x sort body = Pi (x, sort, body)
   fun Exists x sort body = Sigma (x, sort, body)
 
-  fun In x y = Id (TProp, App (App (Const "In", x), y), Const "true")
+  fun In x y = App (App (Const "In", x), y)
   fun Eq x y = Id (TClass, x, y)
-  fun Subset x y = Id (TProp, App (App (Const "Subset", x), y), Const "true")
-  fun IsSet x = Id (TProp, App (Const "Set", x), Const "true")
-  fun IsProper x = Id (TProp, App (Const "Proper", x), Const "true")
+  fun Subset x y = App (App (Const "Subset", x), y)
+  fun IsSet x = App (Const "Set", x)
+  fun IsProper x = App (Const "Proper", x)
   fun Power x = App (Const "Power", x)
   val EmptySet = Const "EmptySet"
   val UnivV = Const "V"
   val Omega = Const "omega"
-  fun Ind x = Id (TProp, App (Const "Ind", x), Const "true")
-  fun Trans x = Id (TProp, App (Const "Trans", x), Const "true")
-  fun Ord x = Id (TProp, App (Const "Ord", x), Const "true")
-  fun Func x = Id (TProp, App (Const "Func", x), Const "true")
+  fun Ind x = App (Const "Ind", x)
+  fun Trans x = App (Const "Trans", x)
+  fun Ord x = App (Const "Ord", x)
+  fun Func x = App (Const "Func", x)
   fun UPair a b = App (App (Const "UPair", a), b)
   (* Kuratowski encoding, retained only for explicit set-level calculations.
      The general class pair below is Dunaev-tagged and must not use this. *)
@@ -75,10 +75,12 @@ struct
     ("Prop", Universe 0),
     ("SetSort", Universe 0),
     ("Class", Universe 1),
+    (* [WHY] Prop is the sort of propositions, not a type of truth values: atoms are
+       Prop-valued (In x y : Prop), and True / False are the only truth constants (top and
+       bottom).  The lower-case true / false, used only to write atoms as Id(Prop, a, true),
+       were removed on 2026-11-24 (docs/models/mktd2_model.tex, M1). *)
     ("True", TProp),
     ("False", TProp),
-    ("true", TProp),
-    ("false", TProp),
     ("EmptySet", TClass),
     ("V", TClass),
     ("omega", TClass),

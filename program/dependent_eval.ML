@@ -206,18 +206,18 @@ struct
                      is a postulate that the axiom footprint does not see.  Only two remain,
                      both definitional in MKTD1 (DefEmptySet, DefUniversalClass).  Removed on
                      2026-11-24 as unreachable by well-typed terms and unsound in form:
-                     t in Refine(x:A|p) ~> isSet t /\ p[t] (dropped A; Refine is a type, not a
+                     t in Refine(x:A|p) ~> Set t /\ p[t] (dropped A; Refine is a type, not a
                      TClass), and binary Inter/Union rules (the context declares Inter/Union
                      unary; BinInter/BinUnion are the binary operators). *)
                   | App (Const "In", t) =>
                       (case e2' of
                         Const "EmptySet" => Const "False"
-                      | Const "V" => step (App (Const "isSet", t))
+                      | Const "V" => step (App (Const "Set", t))
                       | _ => App (e1', e2'))
-                  | App (Const "And", Const "True") => e2'
-                  | App (Const "And", Const "False") => Const "False"
-                  | App (Const "Or", Const "False") => e2'
-                  | App (Const "Or", Const "True") => Const "True"
+                  (* [WHY] Removed 2026-11-24: In t V rewrote to the undeclared constant isSet
+                     (the predicate is Set), and four truth-table rules for And/Or applied to
+                     constants that the context never declares (conjunction and disjunction
+                     are the Sigma / impredicative encodings), so they were unreachable. *)
                   | _ => App (e1', e2')
                 end
 
@@ -348,25 +348,21 @@ struct
   (* Structural conservative definition unfolding for MKTD2-system conversion *)
   fun unfoldDefs (t: Term) : Term =
     case t of
-      Id (TProp, App (Const "Set", x), Const "true") =>
+      App (Const "Set", x) =>
         let val yVar = fresh "Y" (freeVars x) in
-          Sigma (yVar, TClass, Id (TProp, App (App (Const "In", unfoldDefs x), Var yVar), Const "true"))
+          Sigma (yVar, TClass, App (App (Const "In", unfoldDefs x), Var yVar))
         end
-    | Id (TProp, App (Const "isSet", x), Const "true") =>
-        let val yVar = fresh "Y" (freeVars x) in
-          Sigma (yVar, TClass, Id (TProp, App (App (Const "In", unfoldDefs x), Var yVar), Const "true"))
-        end
-    | Id (TProp, App (Const "Proper", k), Const "true") =>
-        unfoldDefs (Pi ("_", Id (TProp, App (Const "Set", k), Const "true"), Const "False"))
-    | Id (TProp, App (App (Const "Subset", x), y), Const "true") =>
+    | App (Const "Proper", k) =>
+        unfoldDefs (Pi ("_", App (Const "Set", k), Const "False"))
+    | App (App (Const "Subset", x), y) =>
         let val zVar = fresh "z" (freeVars x @ freeVars y) in
-          unfoldDefs (Pi (zVar, TClass, Pi ("_", Id (TProp, App (App (Const "In", Var zVar), x), Const "true"), Id (TProp, App (App (Const "In", Var zVar), y), Const "true"))))
+          unfoldDefs (Pi (zVar, TClass, Pi ("_", App (App (Const "In", Var zVar), x), App (App (Const "In", Var zVar), y))))
         end
-    | Id (TProp, App (Const "Ord", a), Const "true") =>
+    | App (Const "Ord", a) =>
         let val bVar = fresh "B" (freeVars a) in
-          unfoldDefs (Sigma ("_", Id (TProp, App (Const "Trans", a), Const "true"), Pi (bVar, TClass, Pi ("_", Id (TProp, App (App (Const "In", Var bVar), a), Const "true"), Id (TProp, App (Const "Trans", Var bVar), Const "true")))))
+          unfoldDefs (Sigma ("_", App (Const "Trans", a), Pi (bVar, TClass, Pi ("_", App (App (Const "In", Var bVar), a), App (Const "Trans", Var bVar)))))
         end
-    | Id (TProp, App (Const "Func", f), Const "true") =>
+    | App (Const "Func", f) =>
         let
           val used = freeVars f
           val xVar = fresh "x" used
@@ -374,56 +370,56 @@ struct
           val zVar = fresh "z" (yVar :: xVar :: used)
         in
           unfoldDefs (Pi (xVar, TClass, Pi (yVar, TClass, Pi (zVar, TClass,
-            Pi ("_", Sigma ("_", Id (TProp, App (App (Const "In", App (App (Const "DunaevPair", Var xVar), Var yVar)), f), Const "true"),
-                                 Id (TProp, App (App (Const "In", App (App (Const "DunaevPair", Var xVar), Var zVar)), f), Const "true")),
+            Pi ("_", Sigma ("_", App (App (Const "In", App (App (Const "DunaevPair", Var xVar), Var yVar)), f),
+                                 App (App (Const "In", App (App (Const "DunaevPair", Var xVar), Var zVar)), f)),
                 Id (TClass, Var yVar, Var zVar))))))
         end
-    | Id (TProp, App (App (Const "In", x), Const "omega"), Const "true") =>
+    | App (App (Const "In", x), Const "omega") =>
         let val qVar = fresh "Q" (freeVars x) in
-          unfoldDefs (Pi (qVar, TClass, Pi ("_", Id (TProp, App (Const "Ind", Var qVar), Const "true"), Id (TProp, App (App (Const "In", x), Var qVar), Const "true"))))
+          unfoldDefs (Pi (qVar, TClass, Pi ("_", App (Const "Ind", Var qVar), App (App (Const "In", x), Var qVar))))
         end
     | App (Const "Card", c) =>
         let val kVar = fresh "K" (freeVars c) in
           unfoldDefs (Sigma (kVar, TClass, Id (TClass, App (Const "CardOf", Var kVar), c)))
         end
-    | Id (TProp, App (App (Const "In", z), App (App (Const "BinUnion", a), b)), Const "true") =>
+    | App (App (Const "In", z), App (App (Const "BinUnion", a), b)) =>
         let val cVar = fresh "C" (freeVars z @ freeVars a @ freeVars b) in
-          unfoldDefs (Pi (cVar, TProp, Pi ("_", Pi ("_", Id (TProp, App (App (Const "In", z), a), Const "true"), Var cVar), Pi ("_", Pi ("_", Id (TProp, App (App (Const "In", z), b), Const "true"), Var cVar), Var cVar))))
+          unfoldDefs (Pi (cVar, TProp, Pi ("_", Pi ("_", App (App (Const "In", z), a), Var cVar), Pi ("_", Pi ("_", App (App (Const "In", z), b), Var cVar), Var cVar))))
         end
-    | Id (TProp, App (App (Const "In", z), App (App (Const "BinInter", a), b)), Const "true") =>
-        unfoldDefs (Sigma ("_", Id (TProp, App (App (Const "In", z), a), Const "true"), Id (TProp, App (App (Const "In", z), b), Const "true")))
-    | Id (TProp, App (App (Const "In", z), App (Const "Union", a)), Const "true") =>
+    | App (App (Const "In", z), App (App (Const "BinInter", a), b)) =>
+        unfoldDefs (Sigma ("_", App (App (Const "In", z), a), App (App (Const "In", z), b)))
+    | App (App (Const "In", z), App (Const "Union", a)) =>
         let val yVar = fresh "y" (freeVars z @ freeVars a) in
-          unfoldDefs (Sigma (yVar, TClass, Sigma ("_", Id (TProp, App (App (Const "In", Var yVar), a), Const "true"), Id (TProp, App (App (Const "In", z), Var yVar), Const "true"))))
+          unfoldDefs (Sigma (yVar, TClass, Sigma ("_", App (App (Const "In", Var yVar), a), App (App (Const "In", z), Var yVar))))
         end
-    | Id (TProp, App (App (Const "In", z), App (Const "Inter", a)), Const "true") =>
+    | App (App (Const "In", z), App (Const "Inter", a)) =>
         let val yVar = fresh "y" (freeVars z @ freeVars a) in
-          unfoldDefs (Pi (yVar, TClass, Pi ("_", Id (TProp, App (App (Const "In", Var yVar), a), Const "true"), Id (TProp, App (App (Const "In", z), Var yVar), Const "true"))))
+          unfoldDefs (Pi (yVar, TClass, Pi ("_", App (App (Const "In", Var yVar), a), App (App (Const "In", z), Var yVar))))
         end
-    | Id (TProp, App (App (Const "In", z), App (Const "Singleton", a)), Const "true") =>
-        unfoldDefs (Sigma ("_", Id (TProp, App (Const "Set", a), Const "true"), Id (TClass, z, a)))
-    | Id (TProp, App (App (Const "In", z), App (App (Const "UPair", a), b)), Const "true") =>
+    | App (App (Const "In", z), App (Const "Singleton", a)) =>
+        unfoldDefs (Sigma ("_", App (Const "Set", a), Id (TClass, z, a)))
+    | App (App (Const "In", z), App (App (Const "UPair", a), b)) =>
         let val cVar = fresh "C" (freeVars z @ freeVars a @ freeVars b) in
           unfoldDefs (Pi (cVar, TProp, Pi ("_", Pi ("_", Id (TClass, z, a), Var cVar), Pi ("_", Pi ("_", Id (TClass, z, b), Var cVar), Var cVar))))
         end
-    | Id (TProp, App (App (Const "In", z), App (App (Const "Restrict", f), a)), Const "true") =>
-        unfoldDefs (Sigma ("_", Id (TProp, App (App (Const "In", z), f), Const "true"),
-                                Id (TProp, App (App (Const "In", App (Const "pr1", z)), a), Const "true")))
-    | Id (TProp, App (App (Const "In", App (App (Const "OPair", x), y)), App (Const "Sigma", b)), Const "true") =>
-        unfoldDefs (Sigma ("_", Id (TProp, App (App (Const "In", x), App (Const "Dom", b)), Const "true"),
-                                Id (TProp, App (App (Const "In", y), App (App (Const "ValOf", b), x)), Const "true")))
-    | Id (TProp, App (App (Const "In", f), App (Const "PiModel", b)), Const "true") =>
+    | App (App (Const "In", z), App (App (Const "Restrict", f), a)) =>
+        unfoldDefs (Sigma ("_", App (App (Const "In", z), f),
+                                App (App (Const "In", App (Const "pr1", z)), a)))
+    | App (App (Const "In", App (App (Const "OPair", x), y)), App (Const "Sigma", b)) =>
+        unfoldDefs (Sigma ("_", App (App (Const "In", x), App (Const "Dom", b)),
+                                App (App (Const "In", y), App (App (Const "ValOf", b), x))))
+    | App (App (Const "In", f), App (Const "PiModel", b)) =>
         let val uVar = fresh "u" (freeVars f @ freeVars b) in
           unfoldDefs (Pi (uVar, TClass,
-            Pi ("_", Id (TProp, App (App (Const "In", Var uVar), App (Const "Dom", b)), Const "true"),
-                Id (TProp, App (App (Const "In", App (App (Const "ValOf", f), Var uVar)),
-                                App (App (Const "ValOf", b), Var uVar)), Const "true"))))
+            Pi ("_", App (App (Const "In", Var uVar), App (Const "Dom", b)),
+                App (App (Const "In", App (App (Const "ValOf", f), Var uVar)),
+                                App (App (Const "ValOf", b), Var uVar)))))
         end
-    | Id (TProp, App (App (Const "In", u), App (App (App (Const "SubstVar", t), x), v)), Const "true") =>
+    | App (App (Const "In", u), App (App (App (Const "SubstVar", t), x), v)) =>
         let
           val cVar = fresh "C" (freeVars u @ freeVars t @ freeVars x @ freeVars v)
-          val br1 = Sigma ("_", Id (TClass, v, x), Id (TProp, App (App (Const "In", u), t), Const "true"))
-          val br2 = Sigma ("_", Pi ("_", Id (TClass, v, x), Const "False"), Id (TProp, App (App (Const "In", u), v), Const "true"))
+          val br1 = Sigma ("_", Id (TClass, v, x), App (App (Const "In", u), t))
+          val br2 = Sigma ("_", Pi ("_", Id (TClass, v, x), Const "False"), App (App (Const "In", u), v))
         in
           unfoldDefs (Pi (cVar, TProp, Pi ("_", Pi ("_", br1, Var cVar), Pi ("_", Pi ("_", br2, Var cVar), Var cVar))))
         end

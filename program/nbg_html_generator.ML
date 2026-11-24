@@ -156,8 +156,6 @@ val word_symbols : (string * string * string * string) list = [
   ("Universe",       "symbols/universe-pred.html", "Grothendieck/Tarski universe predicate (AST constructor: TpUniverse)", "\\mathsf{Universe}"),
   ("Prop",           "symbols/prop-bool.html", "Propositions-as-Types sort (Prop)", "\\mathsf{Prop}"),
   ("Bool",           "symbols/prop-bool.html", "Two-Point Boolean Type (Bool)", "\\mathsf{Bool}"),
-  ("true",           "symbols/bool-true.html", "Boolean truth value (true : Bool)", "\\mathsf{true}"),
-  ("false",          "symbols/bool-false.html", "Boolean falsity value (false : Bool)", "\\mathsf{false}"),
   ("Unit",           "symbols/unit-type.html", "MKTD2-theory Unit Type (Unit, Unicode: \240\157\159\153)", "\\mathbf{1}"),
   ("Void",           "symbols/void-type.html", "MKTD2-theory Empty / Void Type (Void, Unicode: \240\157\159\152)", "\\mathbf{0}"),
   ("True",           "symbols/top-const.html", "Logical Truth (True, AST constructor: TpTop)", "\\top"),
@@ -566,27 +564,25 @@ in
       | Const "EmptySet" => "\226\136\133"
       | Const "omega" => "\207\137"
       | Const "False" => "\240\157\159\152"
-      | Const "false" => "false"
       | Const "True" => "\240\157\159\153"
-      | Const "true" => "true"
       | Const c => c
       | NatLit n => Int.toString n
       | Succ n => "succ(" ^ term_to_unicode n ^ ")"
-      | Id (TProp, App (App (Const "In", x), y), Const "true") =>
+      | App (App (Const "In", x), y) =>
           "(" ^ term_to_unicode x ^ " \226\136\136 " ^ term_to_unicode y ^ ")"
-      | Id (TProp, App (App (Const "Subset", x), y), Const "true") =>
+      | App (App (Const "Subset", x), y) =>
           "(" ^ term_to_unicode x ^ " \226\138\134 " ^ term_to_unicode y ^ ")"
-      | Id (TProp, App (Const "Set", x), Const "true") =>
+      | App (Const "Set", x) =>
           "set(" ^ term_to_unicode x ^ ")"
-      | Id (TProp, App (Const "Proper", x), Const "true") =>
+      | App (Const "Proper", x) =>
           "proper(" ^ term_to_unicode x ^ ")"
-      | Id (TProp, App (Const "Ord", x), Const "true") =>
+      | App (Const "Ord", x) =>
           "Ord(" ^ term_to_unicode x ^ ")"
-      | Id (TProp, App (Const "Trans", x), Const "true") =>
+      | App (Const "Trans", x) =>
           "Tr(" ^ term_to_unicode x ^ ")"
-      | Id (TProp, App (Const "Ind", x), Const "true") =>
+      | App (Const "Ind", x) =>
           "Ind(" ^ term_to_unicode x ^ ")"
-      | Id (TProp, App (Const "Func", x), Const "true") =>
+      | App (Const "Func", x) =>
           "function(" ^ term_to_unicode x ^ ")"
       | Id (_, x, y) =>
           "(" ^ term_to_unicode x ^ " = " ^ term_to_unicode y ^ ")"
@@ -648,27 +644,25 @@ in
       | Const "EmptySet" => "EmptySet"
       | Const "omega" => "omega"
       | Const "False" => "Void"
-      | Const "false" => "false"
       | Const "True" => "Unit"
-      | Const "true" => "true"
       | Const c => c
       | NatLit n => Int.toString n
       | Succ n => "succ(" ^ term_to_ansii n ^ ")"
-      | Id (TProp, App (App (Const "In", x), y), Const "true") =>
+      | App (App (Const "In", x), y) =>
           "(" ^ term_to_ansii x ^ " in " ^ term_to_ansii y ^ ")"
-      | Id (TProp, App (App (Const "Subset", x), y), Const "true") =>
+      | App (App (Const "Subset", x), y) =>
           "(" ^ term_to_ansii x ^ " c= " ^ term_to_ansii y ^ ")"
-      | Id (TProp, App (Const "Set", x), Const "true") =>
+      | App (Const "Set", x) =>
           "set(" ^ term_to_ansii x ^ ")"
-      | Id (TProp, App (Const "Proper", x), Const "true") =>
+      | App (Const "Proper", x) =>
           "proper(" ^ term_to_ansii x ^ ")"
-      | Id (TProp, App (Const "Ord", x), Const "true") =>
+      | App (Const "Ord", x) =>
           "Ord(" ^ term_to_ansii x ^ ")"
-      | Id (TProp, App (Const "Trans", x), Const "true") =>
+      | App (Const "Trans", x) =>
           "Tr(" ^ term_to_ansii x ^ ")"
-      | Id (TProp, App (Const "Ind", x), Const "true") =>
+      | App (Const "Ind", x) =>
           "Ind(" ^ term_to_ansii x ^ ")"
-      | Id (TProp, App (Const "Func", x), Const "true") =>
+      | App (Const "Func", x) =>
           "function(" ^ term_to_ansii x ^ ")"
       | Id (_, x, y) =>
           "(" ^ term_to_ansii x ^ " = " ^ term_to_ansii y ^ ")"

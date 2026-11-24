@@ -54,7 +54,7 @@ struct
 
   val stmt_O9_type : Term =
     Forall "a" TClass (Forall "b" TClass (
-      Impl (And (Ord (Var "a")) (And (Ord (Var "b")) (Id (TProp, App (App (Const "StrictSub", Var "a"), Var "b"), Const "true"))))
+      Impl (And (Ord (Var "a")) (And (Ord (Var "b")) (App (App (Const "StrictSub", Var "a"), Var "b"))))
            (In (Var "a") (Var "b"))))
 
   val stmt_O11_type : Term =
@@ -236,7 +236,7 @@ struct
     proofProgram =
       Lam ("a", TClass,
         Lam ("b", TClass,
-          Lam ("hSSub", And (Ord (Var "a")) (And (Ord (Var "b")) (Id (TProp, App (App (Const "StrictSub", Var "a"), Var "b"), Const "true"))),
+          Lam ("hSSub", And (Ord (Var "a")) (And (Ord (Var "b")) (App (App (Const "StrictSub", Var "a"), Var "b"))),
             App (App (App (App ( App (Const "ax_ord_ssub_in_from_L1", #proofProgram thm_O5_ord_heredity),
                                  #proofProgram lem_ord_elem_linearity),
                            Var "a"),
@@ -255,14 +255,14 @@ struct
       Forall "a" TClass (Forall "b" TClass (
         Impl (And (IsSet (Var "a"))
                   (And (IsSet (Var "b"))
-                       (And (Ord (Var "a")) (And (Ord (Var "b")) (Id (TProp, App (App (Const "StrictSub", Var "a"), Var "b"), Const "true"))))))
+                       (And (Ord (Var "a")) (And (Ord (Var "b")) (App (App (Const "StrictSub", Var "a"), Var "b"))))))
              (In (Var "a") (Var "b")))),
     proofProgram =
       Lam ("a", TClass,
         Lam ("b", TClass,
           Lam ("hSetSSub", And (IsSet (Var "a"))
                                (And (IsSet (Var "b"))
-                                    (And (Ord (Var "a")) (And (Ord (Var "b")) (Id (TProp, App (App (Const "StrictSub", Var "a"), Var "b"), Const "true"))))),
+                                    (And (Ord (Var "a")) (And (Ord (Var "b")) (App (App (Const "StrictSub", Var "a"), Var "b"))))),
             App (App (App (#proofProgram thm_O9_ord_ssub_in, Var "a"), Var "b"),
                  Snd (Snd (Var "hSetSSub"))))))
   }
@@ -278,11 +278,11 @@ struct
     name = "thm_O9_proper_on_instance",
     statement =
       Forall "a" TClass (
-        Impl (And (Ord (Var "a")) (Id (TProp, App (App (Const "StrictSub", Var "a"), Const "On"), Const "true")))
+        Impl (And (Ord (Var "a")) (App (App (Const "StrictSub", Var "a"), Const "On")))
              (In (Var "a") (Const "On"))),
     proofProgram =
       Lam ("a", TClass,
-        Lam ("hHyp", And (Ord (Var "a")) (Id (TProp, App (App (Const "StrictSub", Var "a"), Const "On"), Const "true")),
+        Lam ("hHyp", And (Ord (Var "a")) (App (App (Const "StrictSub", Var "a"), Const "On")),
           App (App (App (#proofProgram thm_O9_ord_ssub_in, Var "a"), Const "On"),
                Pair (Fst (Var "hHyp"), Pair (Const "ax_on_ord_class", Snd (Var "hHyp"))))))
   }

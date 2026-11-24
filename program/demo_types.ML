@@ -31,14 +31,14 @@ struct
   fun Exists x sort body = Sigma (x, sort, body)
 
   fun App2 f x y = App (App (f, x), y)
-  fun In x y = Id (TProp, App2 (Const "In") x y, Const "true")
+  fun In x y = App2 (Const "In") x y
   fun Eq x y = Id (TClass, x, y)
-  fun Subset x y = Id (TProp, App2 (Const "Subset") x y, Const "true")
-  fun IsSet x = Id (TProp, App (Const "Set", x), Const "true")
-  fun IsProper x = Id (TProp, App (Const "Proper", x), Const "true")
+  fun Subset x y = App2 (Const "Subset") x y
+  fun IsSet x = App (Const "Set", x)
+  fun IsProper x = App (Const "Proper", x)
   fun Power x = App (Const "Power", x)
-  fun Ord x = Id (TProp, App (Const "Ord", x), Const "true")
-  fun Trans x = Id (TProp, App (Const "Trans", x), Const "true")
+  fun Ord x = App (Const "Ord", x)
+  fun Trans x = App (Const "Trans", x)
   fun Iff a b = And (Impl a b) (Impl b a)
   val EmptySet = Const "EmptySet"
   val UnivV = Const "V"

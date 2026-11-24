@@ -89,9 +89,9 @@ struct
       open DependentSyntax
       val trTm = translateNBGTermToDependent
       val trTy = translateNBGTypeToDependent extraCtx
-      fun pred1 name a = Id (TProp, App (Const name, trTm a), Const "true")
-      fun pred2 name a b = Id (TProp, App (App (Const name, trTm a), trTm b), Const "true")
-      fun pred3 name a b c = Id (TProp, App (App (App (Const name, trTm a), trTm b), trTm c), Const "true")
+      fun pred1 name a = App (Const name, trTm a)
+      fun pred2 name a b = App (App (Const name, trTm a), trTm b)
+      fun pred3 name a b c = App (App (App (Const name, trTm a), trTm b), trTm c)
     in
       case ty of
         NBGCompiler.TProp => Const "True"
@@ -109,7 +109,7 @@ struct
       | NBGCompiler.TTight a => pred1 "Tight" a
       | NBGCompiler.TCardLess (a, b) => pred2 "CardLess" a b
       | NBGCompiler.TCardLessEq (a, b) => pred2 "CardLessEq" a b
-      | NBGCompiler.TUniverse a => Id (TProp, App (Const "Universe", trTm a), Const "true")
+      | NBGCompiler.TUniverse a => App (Const "Universe", trTm a)
       | NBGCompiler.TFunc (f, a, b) => pred3 "FuncOn" f a b
       | NBGCompiler.TInjective (f, a, b) => pred3 "InjectiveOn" f a b
       | NBGCompiler.TArrow (a, b) => VerifiedTheorems.Impl (trTy a) (trTy b)

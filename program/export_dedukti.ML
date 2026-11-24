@@ -108,7 +108,7 @@ struct
   (* Generate symbol declarations for contextual constants/axioms *)
   fun generateContextSymbols () : string =
     let
-      val corePrims = ["Nat", "Prop", "SetSort", "Class", "True", "False", "true", "false"]
+      val corePrims = ["Nat", "Prop", "SetSort", "Class", "True", "False"]
       fun isPrim name = List.exists (fn p => p = name) corePrims
       fun dedup [] _ = []
         | dedup ((name, ty) :: rest) seen =
