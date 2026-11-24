@@ -1894,7 +1894,17 @@ struct
       EVar y => if x = y then rep else EVar y
     | EAxiom (n, ty) => EAxiom (n, ty)
     | EUnit => EUnit
-    | ELam (y, ty, b) => if x = y then ELam (y, ty, b) else ELam (y, ty, substExpr x rep b)
+    (* [WHY] Hypothesis binders are renamed when they would capture a free hypothesis of
+       rep (the previous version captured).  substExpr is used only by normalizeExpr, whose
+       result is re-checked, so a capture caused a false "subject reduction failure", never
+       an unsound acceptance.  Term-variable binders (ETLam, EUnpack's witness) are not
+       renamed: rep's free term variables would need a traversal of every constructor. *)
+    | ELam (y, ty, b) =>
+        if x = y then ELam (y, ty, b)
+        else if member y (freeExprVars rep) andalso member x (freeExprVars b) then
+          let val y' = freshVar y (freeExprVars rep @ freeExprVars b)
+          in ELam (y', ty, substExpr x rep (substExpr y (EVar y') b)) end
+        else ELam (y, ty, substExpr x rep b)
     | EApp (f, a) => EApp (substExpr x rep f, substExpr x rep a)
     | EPair (a, b) => EPair (substExpr x rep a, substExpr x rep b)
     | EFst a => EFst (substExpr x rep a)
@@ -1902,11 +1912,18 @@ struct
     | EInl (a, ty) => EInl (substExpr x rep a, ty)
     | EInr (a, ty) => EInr (substExpr x rep a, ty)
     | ECase (s, x1, e1, x2, e2) =>
-        ECase (
-          substExpr x rep s,
-          x1, (if x = x1 then e1 else substExpr x rep e1),
-          x2, (if x = x2 then e2 else substExpr x rep e2)
-        )
+        let
+          fun branch (xi, ei) =
+            if x = xi then (xi, ei)
+            else if member xi (freeExprVars rep) andalso member x (freeExprVars ei) then
+              let val xi' = freshVar xi (freeExprVars rep @ freeExprVars ei)
+              in (xi', substExpr x rep (substExpr xi (EVar xi') ei)) end
+            else (xi, substExpr x rep ei)
+          val (x1', e1') = branch (x1, e1)
+          val (x2', e2') = branch (x2, e2)
+        in
+          ECase (substExpr x rep s, x1', e1', x2', e2')
+        end
     | EAbort (a, ty) => EAbort (substExpr x rep a, ty)
     | EDNE (a, ty) => EDNE (substExpr x rep a, ty)
     | ELEM ty => ELEM ty
@@ -1917,7 +1934,11 @@ struct
     | ETApp (f, t) => ETApp (substExpr x rep f, t)
     | EPack (t, a, ty) => EPack (t, substExpr x rep a, ty)
     | EUnpack (e1, v, h, e2) =>
-        EUnpack (substExpr x rep e1, v, h, if x = h then e2 else substExpr x rep e2)
+        if x = h then EUnpack (substExpr x rep e1, v, h, e2)
+        else if member h (freeExprVars rep) andalso member x (freeExprVars e2) then
+          let val h' = freshVar h (freeExprVars rep @ freeExprVars e2)
+          in EUnpack (substExpr x rep e1, v, h', substExpr x rep (substExpr h (EVar h') e2)) end
+        else EUnpack (substExpr x rep e1, v, h, substExpr x rep e2)
     | ERefl t => ERefl t
     | ESym a => ESym (substExpr x rep a)
     | ETrans (a, b) => ETrans (substExpr x rep a, substExpr x rep b)
