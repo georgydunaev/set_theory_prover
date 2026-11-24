@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """
-obelisk_kernel.py — The Trusted Computing Base (TCB) for the Obelisk Proof Assistant
+obelisk_kernel.py — UNTRUSTED Python teaching model of a sequent kernel (used by obelisk_cli.py).
+NOT the Obelisk trusted computing base (GitLab #8081). The trusted kernels are Standard ML:
+  MKTD1-system: program/newchecker/ (sealed Thm, structure ThmWithPrf :> THM_KERNEL)
+  MKTD2-system: program/dependent_typechecker.ML + program/dependent_eval.ML
+Nothing published on the website is checked by this file.
 Grounded in Morse-Kelley Class Theory with classical Sequent Calculus and de Bruijn indices.
 Principle: Zero Implicit Computation. Every reduction step is an explicit syntactic derivation.
 """

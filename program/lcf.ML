@@ -152,7 +152,8 @@ struct
   fun hyps (Thm (h, _)) = h
 end;
 
-(* Sealed Milner LCF Theorem-Without-Proof Kernel (newchecker.ML:9142) *)
+(* EXPERIMENT, not a trusted kernel (GitLab #8081): sealed Milner LCF
+   Theorem-Without-Proof prototype.  The trusted MKTD1 kernel is program/newchecker/. *)
 structure ThmWithoutPrf :> sig
   type form = LCFKernel.form
   type thm
