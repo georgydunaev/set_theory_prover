@@ -281,6 +281,18 @@ fun get_git_build_info () : string * string * string * string =
     (short_hash, iso_str, disp_str, ymd_str)
   end;
 
+(* [WHY] #8086: the build commit and date live only in generated/BUILD.json.  Writing them into
+   every page footer made each regeneration rewrite ~460 otherwise unchanged pages (repository
+   churn).  The footer links to BUILD.json; a small script replaces the link text with the
+   commit and date when the page is served over HTTP.  The page bytes stay build-independent.
+   [rel_root] is the path from the page to generated/ ("" or "../"). *)
+fun build_stamp_footer_html (rel_root : string) : string =
+  "Build: <a href=\"" ^ rel_root ^ "BUILD.json\" data-build-json>BUILD.json</a>" ^
+  "<script>(function(){var a=document.querySelector('a[data-build-json]');" ^
+  "if(!a||!window.fetch)return;fetch(a.getAttribute('href')).then(function(r){return r.json();})" ^
+  ".then(function(b){if(b&&b.commit){a.textContent=b.commit+' \\u2022 '+b.datetime_display;}})" ^
+  ".catch(function(){});})();</script>";
+
 structure HtmlCommon =
 struct
   datatype brace_kind = datatype brace_kind
@@ -298,6 +310,7 @@ struct
   val scan_brace_kind = scan_brace_kind
   val brace_kind_meta = brace_kind_meta
   val get_git_build_hash = get_git_build_hash
+  val build_stamp_footer_html = build_stamp_footer_html
   val get_git_commit_time_utc = get_git_commit_time_utc
   val get_git_build_info = get_git_build_info
 end;
