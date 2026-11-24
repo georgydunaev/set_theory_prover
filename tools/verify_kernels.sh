@@ -65,8 +65,12 @@ step "3. MKTD2 chain (239 records, context, postulates, bridge)"
 cat > "${TMP}/m2.ML" <<'EOF'
 use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML";
 use "verified_theorems.ML"; use "nbg_compiler.ML"; use "variant_bridge.ML";
+use "demo_types.ML";
+val _ = case DemoTypes.illTypedStatements VerifiedTheorems.globalTheoremContext of
+          [] => print "DEMO_TYPES_OK\n"
+        | bad => raise Fail ("demo_types.ML statements are not propositions: " ^ String.concatWith "; " bad);
 EOF
-if (cd "${PROG}" && timeout 110 poly -q --maxheap 1500 --use "${TMP}/m2.ML" </dev/null > "${TMP}/m2.log" 2>&1); then ok; else bad "${TMP}/m2.log"; fi
+if (cd "${PROG}" && timeout 110 poly -q --maxheap 1500 --use "${TMP}/m2.ML" </dev/null > "${TMP}/m2.log" 2>&1) && grep -q DEMO_TYPES_OK "${TMP}/m2.log"; then ok; else bad "${TMP}/m2.log"; fi
 
 # 3b. MKTD2 assistant: .nbg programs, bridge proof programs and the cross-check of every
 #     bridged statement as a well-formed TProp (it failed 143/146 unnoticed until 2026-11-24,
@@ -78,7 +82,7 @@ if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use variants/variant2_h
 # 4. formation-rule slice
 step "4. MKTD2 formation-rule slice"
 if (cd "${REPO}" && timeout 60 poly -q --use tests/sml_slices/slice_e_mktd2_formation_rules.ML </dev/null > "${TMP}/e.log" 2>&1) \
-   && grep -q "slice_e: 19/19 passed" "${TMP}/e.log"; then ok; else bad "${TMP}/e.log"; fi
+   && grep -q "slice_e: 20/20 passed" "${TMP}/e.log"; then ok; else bad "${TMP}/e.log"; fi
 
 # 4b. MKTD1 reflection-rule & Fm0 stratification slice (#8090)
 step "4b. MKTD1 reflection-rule & Fm0 stratification slice"

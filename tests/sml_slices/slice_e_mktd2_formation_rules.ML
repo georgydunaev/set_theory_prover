@@ -65,6 +65,9 @@ struct
      not (null (DependentTypeChecker.illFormedContextEntries [("a", Var "B"), ("B", Universe 0)]))),
     ("Context: self reference rejected",
      not (null (DependentTypeChecker.illFormedContextEntries [("B", Var "B")]))),
+    ("Const is not shadowed by a local binder: (fn (V:Nat) => V-constant) 0 : Class",
+     (DependentTypeChecker.infer [("V", TClass)] (App (Lam ("V", TNat, Const "V"), NatLit 0)) = TClass)
+     handle _ => false),
     ("Context: duplicate name rejected",
      not (null (DependentTypeChecker.illFormedContextEntries [("B", Universe 0), ("B", Universe 0)])))
   ]

@@ -33,6 +33,17 @@ struct
       SOME (_, ty) => ty
     | NONE => raise TypeError ("Unbound identifier: " ^ x)
 
+  (* [WHY] Constants live in the global signature, which is the suffix of the context
+     (local binders are prepended).  Looking Const c up like a variable let a local
+     binder named c shadow the constant: typing then used the binder's type, while
+     substitution (which never replaces Const) and unfoldDefs still treated c as the
+     global constant, e.g. (fn (V:Nat) => Const "V") 0 was typed Nat but reduces to the
+     class V.  A constant therefore resolves to its LAST declaration. *)
+  fun lookupConst (ctx: Context) (c: string) : Term =
+    case List.foldl (fn ((v, ty), acc) => if v = c then SOME ty else acc) NONE ctx of
+      SOME ty => ty
+    | NONE => raise TypeError ("Unknown constant: " ^ c)
+
   (* Bidirectional checking: infer type of term *)
   fun infer (ctx: Context) (t: Term) : Term =
     case t of
@@ -48,7 +59,7 @@ struct
         end
 
     | Var x => lookup ctx x
-    | Const c => lookup ctx c
+    | Const c => lookupConst ctx c
 
     (* [WHY] Formation rules (audit #8079): every domain/codomain/carrier must be
        a TYPE, i.e. its own type must normalize to a sort (Universe i or TProp).

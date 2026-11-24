@@ -13,9 +13,9 @@
   whose type is the mathematical statement.
 **)
 
-val _ = PolyML.use "dependent_syntax.ML";
-val _ = PolyML.use "dependent_eval.ML";
-val _ = PolyML.use "dependent_typechecker.ML";
+(* [WHY] Requires dependent_syntax.ML, dependent_eval.ML and dependent_typechecker.ML to be
+   loaded first (all loaders do).  Loading them again here created a second, incompatible
+   DependentSyntax.Term, so demo statements could not be checked in the library context. *)
 
 structure DemoTypes =
 struct
@@ -29,6 +29,12 @@ struct
   fun And a b = Sigma ("_", a, b)
   fun Forall x sort body = Pi (x, sort, body)
   fun Exists x sort body = Sigma (x, sort, body)
+  (* [WHY] Exists is the strong sum; over a large carrier (TClass : Universe 1) it is not a
+     Prop, so e.g. "Set X <-> exists Y, X in Y" was not a proposition.  ExistsP is the weak,
+     Prop-valued existential (impredicative encoding, capture-free motive). *)
+  fun ExistsP x sort body =
+    let val c = DependentEval.fresh "C" (x :: DependentEval.freeVars body @ DependentEval.freeVars sort)
+    in Pi (c, TProp, Pi ("_", Pi (x, sort, Pi ("_", body, Var c)), Var c)) end
 
   fun App2 f x y = App (App (f, x), y)
   fun In x y = App2 (Const "In") x y
@@ -110,8 +116,8 @@ struct
   (* isSet Definition: forall X. Set(X) <-> exists Y. X in Y *)
   val type_isSet_def : Term =
     Forall "X" TClass (
-      And (Impl (IsSet (Var "X")) (Exists "Y" TClass (In (Var "X") (Var "Y"))))
-          (Impl (Exists "Y" TClass (In (Var "X") (Var "Y"))) (IsSet (Var "X")))
+      And (Impl (IsSet (Var "X")) (ExistsP "Y" TClass (In (Var "X") (Var "Y"))))
+          (Impl (ExistsP "Y" TClass (In (Var "X") (Var "Y"))) (IsSet (Var "X")))
     )
 
   (* isProper Definition: forall K. Proper(K) <-> ~ Set(K) *)
@@ -240,12 +246,13 @@ struct
     )
 
   (* ========================================================================= *)
-  (* 4. SYNTACTIC CONDITIONAL CONSTRUCTORS & SEMANTIC VALUATION                *)
+  (* 4. CONDITIONAL CLASS AND CONDITIONAL PROPOSITION                          *)
   (* ========================================================================= *)
-  (* Separates syntax from semantics via special functional symbol Sem ([[ . ]]).
-     CIf and FIf are pure syntactic term constructors whose denotation is given
-     by semantic valuation over Morse-Kelley class comprehension.
-  *)
+  (* [WHY] The previous version used a symbol Sem applied both to propositions and to
+     classes (no single type), and Refine (a TYPE) as if it were class comprehension
+     {x | p} (a class TERM); neither statement type-checked.  MKTD2 has no syntax layer,
+     so the conditionals are stated directly as typed constants (demoContext), and the
+     class conditional is characterised by membership. *)
   fun App3 f x y z = App (App (App (f, x), y), z)
   fun Neg a = Impl a (Const "False")
   (* [WHY] The motive variable must not capture a free variable of a or b: with the fixed
@@ -254,44 +261,29 @@ struct
   fun Or a b =
     let val c = DependentEval.fresh "C" (DependentEval.freeVars a @ DependentEval.freeVars b)
     in Pi (c, TProp, Impl (Impl a (Var c)) (Impl (Impl b (Var c)) (Var c))) end
-  fun Compr x body = Refine (x, TClass, body)
-
-  (* Syntactic conditional class constructor: CIf(cond, thenBranch, elseBranch) *)
   fun mkCIf cond thn els = App3 (Const "CIf") cond thn els
-
-  (* Syntactic conditional formula constructor: FIf(cond, thenProp, elseProp) *)
   fun mkFIf cond thn els = App3 (Const "FIf") cond thn els
 
-  (* Semantic valuation functional symbol: Sem(t) represents [[ t ]] *)
-  fun Sem t = App (Const "Sem", t)
-
-  (* Definition of Semantics for Conditional Class Terms:
-     [[ CIf(P, A, B) ]] = { x in V | ([[ P ]] /\ x in A) \/ (~[[ P ]] /\ x in B) }
-  *)
+  (* x in CIf(P, A, B) <-> (P /\ x in A) \/ (~P /\ x in B) *)
   val type_cif_semantics_def : Term =
-    Forall "P" TProp (
-      Forall "A" TClass (
-        Forall "B" TClass (
-          Eq (Sem (mkCIf (Var "P") (Var "A") (Var "B")))
-             (Compr "x" (Or (And (Sem (Var "P")) (In (Var "x") (Var "A")))
-                            (And (Neg (Sem (Var "P"))) (In (Var "x") (Var "B")))))
-        )
-      )
-    )
+    Forall "P" TProp (Forall "A" TClass (Forall "B" TClass (Forall "x" TClass (
+      Iff (In (Var "x") (mkCIf (Var "P") (Var "A") (Var "B")))
+          (Or (And (Var "P") (In (Var "x") (Var "A")))
+              (And (Neg (Var "P")) (In (Var "x") (Var "B"))))))))
 
-  (* Definition of Semantics for Conditional Propositions:
-     [[ FIf(P, Q, R) ]] <-> ([[ P ]] -> [[ Q ]]) /\ (~[[ P ]] -> [[ R ]])
-  *)
+  (* FIf(P, Q, R) <-> (P -> Q) /\ (~P -> R) *)
   val type_fif_semantics_def : Term =
-    Forall "P" TProp (
-      Forall "Q" TProp (
-        Forall "R" TProp (
-          Iff (Sem (mkFIf (Var "P") (Var "Q") (Var "R")))
-              (And (Impl (Sem (Var "P")) (Sem (Var "Q")))
-                   (Impl (Neg (Sem (Var "P"))) (Sem (Var "R"))))
-        )
-      )
-    )
+    Forall "P" TProp (Forall "Q" TProp (Forall "R" TProp (
+      Iff (mkFIf (Var "P") (Var "Q") (Var "R"))
+          (And (Impl (Var "P") (Var "Q")) (Impl (Neg (Var "P")) (Var "R"))))))
+
+  (* Constants used by the demonstration beyond VerifiedTheorems.globalTheoremContext:
+     the propositional parameters A, B, C of the Hilbert axioms and the two conditionals. *)
+  val demoContext : (string * Term) list = [
+    ("A", TProp), ("B", TProp), ("C", TProp),
+    ("CIf", Pi ("_", TProp, Pi ("_", TClass, Pi ("_", TClass, TClass)))),
+    ("FIf", Pi ("_", TProp, Pi ("_", TProp, Pi ("_", TProp, TProp))))
+  ]
 
   (* Table of all demonstration types *)
   val allDemoStatements : (string * Term) list = [
@@ -324,5 +316,16 @@ struct
     ("def_cif_semantics", type_cif_semantics_def),
     ("def_fif_semantics", type_fif_semantics_def)
   ]
+
+  (* Every demonstration statement must be a proposition in the given base context
+     (VerifiedTheorems.globalTheoremContext) extended by demoContext.  Returns the names of
+     statements that are not; checked by tools/verify_kernels.sh step 3. *)
+  fun illTypedStatements (base : (string * Term) list) : string list =
+    let val ctx = base @ demoContext
+    in List.mapPartial
+         (fn (n, t) => (DependentTypeChecker.check ctx t TProp; NONE)
+                       handle DependentTypeChecker.TypeError m => SOME (n ^ ": " ^ m))
+         allDemoStatements
+    end
 
 end;
