@@ -1,0 +1,57 @@
+(**
+  set_theory_prover/tools/mktd2_axiom_footprint.ML
+  Generates docs/MKTD2_AXIOM_FOOTPRINT.txt: which postulates of the MKTD2-system
+  context (VerifiedTheorems.globalTheoremContext) each Derived theorem rests on.
+  GitLab #8079.
+
+  Regenerate (from the repository root):
+    poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null
+**)
+
+val _ = PolyML.use "program/dependent_syntax.ML";
+val _ = PolyML.use "program/dependent_eval.ML";
+val _ = PolyML.use "program/dependent_typechecker.ML";
+val _ = PolyML.use "program/verified_theorems.ML";
+
+local
+  open VerifiedTheorems
+  val out = TextIO.openOut "docs/MKTD2_AXIOM_FOOTPRINT.txt"
+  fun w s = TextIO.output (out, s ^ "\n")
+  val derived = List.filter (fn th => proofKind th = Derived) allTheorems
+  fun mem x xs = List.exists (fn y => y = x) xs
+  fun union (xs, acc) = List.foldl (fn (x, a) => if mem x a then a else a @ [x]) acc xs
+  val used = List.foldl (fn (th, acc) => union (irreducibleAxiomsUsed th, acc)) [] derived
+  fun users c = List.filter (fn th => mem c (irreducibleAxiomsUsed th)) derived
+  val pure = List.filter (fn th => null (irreducibleAxiomsUsed th)) derived
+  val k = countProofKinds ()
+  val ctxPost = List.filter (fn (n, _) => startsWithAx n orelse startsWithPlan n orelse startsWithDef n)
+                            globalTheoremContext
+in
+  val _ = w "GENERATED FILE - do not edit by hand."
+  val _ = w "Source: program/verified_theorems.ML (globalTheoremContext, eliminablePostulates, allTheorems)"
+  val _ = w "Generator: tools/mktd2_axiom_footprint.ML"
+  val _ = w "Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null"
+  val _ = w ""
+  val _ = w ("Theorem records: " ^ Int.toString (#total k) ^ " (Derived " ^ Int.toString (#derived k) ^
+             ", Definitional " ^ Int.toString (#definitional k) ^ ", Axiomatic " ^ Int.toString (#axiomatic k) ^ ")")
+  val _ = w ("Derived theorems using no postulate at all: " ^ Int.toString (List.length pure) ^
+             " of " ^ Int.toString (List.length derived))
+  val _ = w ("Postulates (ax_/plan_/def_) declared in context: " ^ Int.toString (List.length ctxPost))
+  val _ = w ""
+  val _ = w "Eliminable postulates (closed proof from the remaining context, re-checked at load time):"
+  val _ = List.app (fn (n, _) => w ("  " ^ n)) eliminablePostulates
+  val _ = w ""
+  val _ = w "Irreducible postulates used by Derived theorems (count, then theorem names):"
+  val _ = List.app (fn c =>
+            let val us = users c in
+              w ("  " ^ c ^ " (" ^ Int.toString (List.length us) ^ "): " ^
+                 String.concatWith ", " (List.map #name us))
+            end) used
+  val _ = w ""
+  val _ = w "Declared but unused by any Derived theorem:"
+  val _ = List.app (fn (n, _) =>
+            if mem n used orelse List.exists (fn (m, _) => m = n) eliminablePostulates then ()
+            else w ("  " ^ n)) ctxPost
+  val _ = TextIO.closeOut out
+  val _ = print "Wrote docs/MKTD2_AXIOM_FOOTPRINT.txt\n"
+end;

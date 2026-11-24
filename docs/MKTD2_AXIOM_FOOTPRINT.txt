@@ -1,0 +1,48 @@
+GENERATED FILE - do not edit by hand.
+Source: program/verified_theorems.ML (globalTheoremContext, eliminablePostulates, allTheorems)
+Generator: tools/mktd2_axiom_footprint.ML
+Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null
+
+Theorem records: 239 (Derived 216, Definitional 16, Axiomatic 7)
+Derived theorems using no postulate at all: 169 of 216
+Postulates (ax_/plan_/def_) declared in context: 34
+
+Eliminable postulates (closed proof from the remaining context, re-checked at load time):
+  ax_eq_sym
+  ax_eq_trans
+  ax_eq_cong_pr1
+  ax_eq_cong_pr2
+  ax_extensionality
+
+Irreducible postulates used by Derived theorems (count, then theorem names):
+  ax_dneg_elim (1): thm_A10
+  ax_false_elim (9): thm_A11, thm_emptyset_is_subclass, thm_empty_set_elim, thm_emptyset_subset_all, thm_dunaev_list_append_nil_right, thm_class_symmetric_difference_left_elimination, thm_class_symmetric_difference_right_elimination, thm_boolean_algebra_complement_uniqueness_forward, thm_boolean_algebra_complement_uniqueness_backward
+  ax_peirce (1): thm_A12
+  ax_empty_no_elements (4): thm_emptyset_is_subclass, thm_empty_set_elim, thm_emptyset_subset_all, thm_dunaev_list_append_nil_right
+  ax_peano_zero_not_succ (1): thm_zero_not_succ
+  ax_peano_succ_inj (1): thm_succ_injective
+  ax_ind_intro (5): thm_v_ind, thm_omega_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on
+  ax_eq_subst (18): thm_v_ind, thm_dunaev_pair_injectivity, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_dunaev_pair_fst_snd_eq, thm_veblen_normal_fixed_point, thm_bval_extensionality_witness, thm_yoneda_roundtrip_id, thm_transfinite_approx_coherence_step, thm_transfinite_recursion_equation_step, thm_transfinite_recursion_uniqueness_step, thm_von_neumann_hierarchy_by_transfinite_recursion_step, thm_reduced_var_subst_idempotent_self
+  ax_empty_set (3): thm_v_ind, thm_on_ind, thm_emptyset_in_v
+  ax_ord_succ_set (2): thm_v_ind, thm_on_ind
+  plan_extensionality (10): thm_v_ind, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
+  ax_ind_elim (4): thm_omega_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on
+  ax_omega_trans_from_ind (3): thm_tr_omega, thm_ord_omega, thm_omega_in_on
+  ax_omega_elements_trans (3): thm_tr_omega, thm_ord_omega, thm_omega_in_on
+  ax_on_intro (2): thm_omega_in_on, thm_on_ind
+  plan_omega_set (4): thm_omega_in_on, thm_omega_in_v, thm_power_omega_is_set, thm_power_omega_in_v
+  ax_empty_ord (1): thm_on_ind
+  ax_on_elim (1): thm_on_ind
+  ax_ord_succ_ord (1): thm_on_ind
+  ax_cardof_omega (1): thm_omega_card
+  ax_cardof_on (1): thm_on_card
+  ax_cardof_never_v (1): thm_v_not_card
+  ax_dunaev_pr1 (4): thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_dunaev_pair_fst_beta, thm_dunaev_pair_fst_snd_eq
+  ax_dunaev_pr2 (5): thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_dunaev_pair_snd_beta, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq
+  plan_exponent (2): thm_power_omega_is_set, thm_power_omega_in_v
+  plan_heredity (2): thm_inter_set_left, thm_inter_set_right
+
+Declared but unused by any Derived theorem:
+  plan_regularity
+  plan_global_choice
+  plan_tarski_axm

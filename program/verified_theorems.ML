@@ -8488,6 +8488,83 @@ struct
       (List.length passes, List.length results)
     end
 
+  (* ------------------------------------------------------------------------ *)
+  (* Eliminable postulates (#8079 axiom footprint).                           *)
+  (* [WHY] A postulate `c : T` in globalTheoremContext is eliminable when a    *)
+  (* closed proof term of T exists that does not use c nor any other          *)
+  (* eliminable postulate.  Every use of c can then be replaced by that term, *)
+  (* so c adds no logical strength.  Each justification is re-checked at load *)
+  (* time against the context with ALL eliminable postulates removed.         *)
+  (* ------------------------------------------------------------------------ *)
+  val eliminablePostulates : (string * Term) list =
+    let
+      fun eqP a b = Eq a b
+      val subst = Const "ax_eq_subst"
+      fun leibniz (motive : Term) (x : Term) (y : Term) (h : Term) (px : Term) : Term =
+        App (App (App (App (App (subst, motive), x), y), h), px)
+      fun pr1 t = App (Const "DunaevPr1", t)
+      fun pr2 t = App (Const "DunaevPr2", t)
+    in
+      [
+        (* x = y  implies  y = x : transport Refl x along the motive w |-> w = x *)
+        ("ax_eq_sym",
+         Lam ("x", TClass, Lam ("y", TClass, Lam ("h", eqP (Var "x") (Var "y"),
+           leibniz (Lam ("w", TClass, eqP (Var "w") (Var "x")))
+                   (Var "x") (Var "y") (Var "h") (Refl (Var "x")))))),
+        (* x = y, y = z  implies  x = z : transport h1 along w |-> x = w *)
+        ("ax_eq_trans",
+         Lam ("x", TClass, Lam ("y", TClass, Lam ("z", TClass,
+           Lam ("h1", eqP (Var "x") (Var "y"), Lam ("h2", eqP (Var "y") (Var "z"),
+             leibniz (Lam ("w", TClass, eqP (Var "x") (Var "w")))
+                     (Var "y") (Var "z") (Var "h2") (Var "h1"))))))),
+        (* p1 = p2  implies  pr1 p1 = pr1 p2 *)
+        ("ax_eq_cong_pr1",
+         Lam ("p1", TClass, Lam ("p2", TClass, Lam ("h", eqP (Var "p1") (Var "p2"),
+           leibniz (Lam ("w", TClass, eqP (pr1 (Var "p1")) (pr1 (Var "w"))))
+                   (Var "p1") (Var "p2") (Var "h") (Refl (pr1 (Var "p1"))))))),
+        (* p1 = p2  implies  pr2 p1 = pr2 p2 *)
+        ("ax_eq_cong_pr2",
+         Lam ("p1", TClass, Lam ("p2", TClass, Lam ("h", eqP (Var "p1") (Var "p2"),
+           leibniz (Lam ("w", TClass, eqP (pr2 (Var "p1")) (pr2 (Var "w"))))
+                   (Var "p1") (Var "p2") (Var "h") (Refl (pr2 (Var "p1"))))))),
+        (* literally the same statement as plan_extensionality *)
+        ("ax_extensionality", Const "plan_extensionality")
+      ]
+    end
+
+  val contextWithoutEliminable : Context =
+    List.filter (fn (n, _) => not (List.exists (fn (m, _) => m = n) eliminablePostulates))
+                globalTheoremContext
+
+  val _ =
+    List.app
+      (fn (name, prf) =>
+         let
+           val ty = case List.find (fn (n, _) => n = name) globalTheoremContext of
+                      SOME (_, t) => t
+                    | NONE => raise Fail ("eliminablePostulates: unknown postulate " ^ name)
+         in
+           check contextWithoutEliminable prf ty
+           handle TypeError msg =>
+             raise Fail ("eliminablePostulates: justification of " ^ name ^ " failed: " ^ msg)
+         end)
+      eliminablePostulates
+
+  (* Irreducible postulates a theorem rests on: its axiom footprint minus the
+     eliminable ones (whose justifications use only irreducible postulates). *)
+  fun irreducibleAxiomsUsed (th : TheoremRecord) : string list =
+    let
+      val direct = axiomsUsed th
+      val viaElim =
+        List.concat (List.map (fn (n, prf) =>
+          if List.exists (fn d => d = n) direct
+          then axiomsUsedInTerm prf [] else []) eliminablePostulates)
+      fun isElim c = List.exists (fn (n, _) => n = c) eliminablePostulates
+      fun addU (c, acc) = if List.exists (fn x => x = c) acc then acc else acc @ [c]
+    in
+      List.filter (not o isElim) (List.foldl addU [] (direct @ viaElim))
+    end
+
   (* Mandatory load-time well-formedness of the axiom/constant context (#8079) *)
   val _ =
     case illFormedContextEntries globalTheoremContext of
