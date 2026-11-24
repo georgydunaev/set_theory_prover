@@ -2200,8 +2200,11 @@ val (
     val th_dopair_def = Thm.DunaevOPairDef (LVariable_id vA) (LVariable_id vB)
 
     (* 7b. Derive structural closure lemmas for V by instantiating universal
-           Grothendieck Universe theorems at V and applying MP with VUniverseAx () *)
-    val th_v_ax = Thm.VUniverseAx ()
+           Grothendieck Universe theorems at V and applying MP with the PROVED
+           theorem (V universe) = v_universe_thm_proof () (3.69).
+           [WHY] #8080: these 11 lemmas used to rest on the backup axiom
+           Thm.VUniverseAx (); they must depend only on MK axioms. *)
+    val th_v_ax = v_universe_thm_proof ()
     val lo_V = EInject (HLO (VClass eSets))
     val th_v_omega = MP th_v_ax (inst lo_V (forall_u_universe_omega_in_thm ()))
     val th_v_trans = MP th_v_ax (inst lo_V (forall_u_universe_transitive_thm ()))
@@ -6728,7 +6731,7 @@ val (
       close_forall_direct vX
         (close_forall_direct vY (close_forall vB th_req_RXB_eq_RYB))
 
-    (* 5. Entry ThmTransfiniteApproxCoherence (Step 1 — Coherence of Approximations):
+    (* 5. Entry ThmTransfiniteApproxCoherence (Step 1 â Coherence of Approximations):
           First prove the single-step lemma `thm_transfinite_approx_coherence_step`,
           and then discharge `Restrict(g, B) = Restrict(h, B)` by genuine transfinite
           epsilon-induction (`EpsIndAx`) on `Dom(g) n Dom(h)`! *)
@@ -6970,7 +6973,7 @@ val (
         (close_forall_direct vg
           (close_forall_direct vh (close_forall vA th_fc_full_concl)))
 
-    (* 6. Entry ThmTransfiniteRecursionEquation (Steps 2 & 3 — Concrete Approximation Inclusion & Global Transfinite Recursion Equation on On):
+    (* 6. Entry ThmTransfiniteRecursionEquation (Steps 2 & 3 â Concrete Approximation Inclusion & Global Transfinite Recursion Equation on On):
           forall G g F A,
             ((TransfiniteApprox(G, g) -> ((g set) /\ (g c= TransfiniteRec(G)))) /\
              ((((forall B,
@@ -7045,7 +7048,7 @@ val (
           (close_forall_direct vF
             (close_forall_direct vA (AndR th_ap_set_and_sub_impl th_tr_eq_impl))))
 
-    (* 7. Entry ThmTransfiniteRecursionUniqueness (Step 4 — Uniqueness of Transfinite Recursion on On):
+    (* 7. Entry ThmTransfiniteRecursionUniqueness (Step 4 â Uniqueness of Transfinite Recursion on On):
           First prove the single-step lemma `thm_transfinite_recursion_uniqueness_step`,
           and then discharge `Restrict(F, B) = Restrict(H, B)` by genuine transfinite
           epsilon-induction (`EpsIndAx`) on `On`! *)
@@ -7641,9 +7644,9 @@ val von_neumann_hierarchy_by_recursion_thm_entry_fm : unit -> Truth.Expression =
 (* -------------------------------------------------------------------------- *)
 (* 13. Reduced Object-Level Variable Substitution Inside MKTD1-theory         *)
 (*     Explicit 3-argument operator SubstVar(t, x, v):                        *)
-(*       1) t : Class (what is being substituted — replacement object)        *)
-(*       2) x : Class (instead of what — target variable/code)                *)
-(*       3) v : Class (where — subject variable/code)                         *)
+(*       1) t : Class (what is being substituted â replacement object)        *)
+(*       2) x : Class (instead of what â target variable/code)                *)
+(*       3) v : Class (where â subject variable/code)                         *)
 (*     Defined conservatively via class comprehension:                        *)
 (*       SubstVar(t, x, v) = { u | ((v = x /\ u in t) \/ (~(v = x) /\ u in v)) } *)
 (*     with machine-checked hit and miss laws (`thm_reduced_var_subst_laws`): *)

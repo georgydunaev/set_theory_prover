@@ -74,7 +74,149 @@ struct
 end
 ;
 ****)
-structure ThmWithPrf(*TMP :>ThmWithPrf *)=
+(* [WHY] LCF trust boundary (GitLab #8080).  `Thm` is ABSTRACT outside
+   ThmWithPrf: the only ways to obtain a Thm are the inference rules, axioms,
+   kernel definitions and the proof checkers (`check`, `slow_check`,
+   `checkPipeline`, ...).  Before #8080 the ascription was commented out and
+   `type Thm = Stmt.Expression * Prf` was transparent, so any SML code could
+   build `(anyStmt, anyPrf) : Thm`.  Never make Thm transparent again; add new
+   rules to this signature instead.  Generic pairing helpers (par, par2, par3,
+   app) and internal checker helpers (calcPlusT, calcPlusV) are not exported. *)
+signature THM_KERNEL =
+sig
+  type Thm
+  datatype PrePrint = CStage of int * Stmt.Expression
+
+  (* accessors *)
+  val Stmt_Expression : Thm -> Stmt.Expression
+  val prf : Thm -> Prf
+  val Thm_show : Thm -> unit
+  val show_proof : Thm -> unit
+  val prf_show : Thm -> unit
+  val prf_show' : Thm -> unit
+
+  (* proof checkers: the only way to turn a Prf into a Thm *)
+  val derive : Prf -> Stmt.Expression
+  val check : Prf -> Thm
+  val slow_check : Prf -> Thm
+  val checkPlus : int -> Prf -> int -> Thm * (int * Thm * int) list
+  val checkPipeline : Prf -> Thm * (int * Thm * int) list
+  val axiomDischargePass : int -> Prf -> int -> Thm * (int * Thm * int) list
+  val syntacticVerifyPass : Prf -> bool
+  val typingVerifyPass : Prf -> bool
+  val solveTrivialSubgoal : Theory.Expression -> Truth.Expression list -> Truth.Expression -> Thm option
+
+  (* proof inspection *)
+  val axioms_used : Prf -> string list
+  val defs_used : Prf -> string list
+  val prev_proofs : Prf -> Prf list
+  val linearize : int -> Prf -> (int * Prf) list
+  val prf_node_count : Prf -> int
+  val prf_tree_summary : int -> Prf -> string
+  val print_line_of_proof : int -> Prf -> unit
+  val add_unique_str : string -> string list -> string list
+  val merge_unique_strs : string list -> string list -> string list
+  val repeat : ('a -> 'a) -> int -> 'a -> 'a
+
+  (* disabled development escape hatch: always raises *)
+  val cheat : Theory.Expression -> Ctx.Expression -> Truth.Expression expression -> Thm
+
+  (* structural and propositional sequent rules *)
+  val Weakening : Truth.Expression -> Thm -> Thm
+  val Weak : Ctx.Expression -> Thm -> Thm
+  val InCtx : Ctx.Expression -> Thm -> Thm
+  val Credo : Thm -> Thm
+  val Omnis : Thm -> Thm
+  val Ident : Theory.Expression -> Truth.Expression -> Thm
+  val Cut : Thm -> Thm -> Thm
+  val ImplL : Thm -> Thm -> Thm
+  val ImplR : Thm -> Thm
+  val MP : Thm -> Thm -> Thm
+  val Or1R : Truth.Expression.Expression -> Thm -> Thm
+  val Or2R : Truth.Expression.Expression -> Thm -> Thm
+  val OrL : Thm -> Thm -> Thm
+  val And1L : Truth.Expression.Expression -> Thm -> Thm
+  val And2L : Truth.Expression.Expression -> Thm -> Thm
+  val AndR : Thm -> Thm -> Thm
+  val NegL : Truth.Expression.Expression -> Thm -> Thm
+  val NegR : Thm -> Thm
+
+  (* quantifier rules *)
+  val ForaL : Truth.Expression.Expression -> Large.Obj.Expression -> Variable -> Thm -> Thm
+  val ForaR : Truth.Expression.Expression -> Variable -> Variable -> Huge.Col.Expression -> Thm -> Thm
+  val ExisL : Truth.Expression.Expression -> Variable -> Variable -> Huge.Col.Expression -> Thm -> Thm
+  val ExisR : Truth.Expression expression -> Large.Obj.Expression -> Variable -> Thm -> Thm
+
+  (* Hilbert-style propositional axioms in the Henkin theory *)
+  val A0 : Variable -> Thm
+  val A1 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Thm
+  val A2 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Truth.Expression -> Thm
+  val A3 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Thm
+  val A4 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Thm
+  val A5 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Thm
+  val A6 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Thm
+  val A7 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Thm
+  val A8 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Truth.Expression -> Thm
+  val A9 : Ctx.Expression -> Truth.Expression -> Thm
+  val A10 : Ctx.Expression -> Truth.Expression -> Truth.Expression -> Thm
+  val A11 : Ctx.Expression -> Truth.Expression -> Thm
+  val A12 : Ctx.Expression -> Truth.Expression -> Thm
+  val A13 : Ctx.Expression -> Thm
+
+  (* MK/NBG axioms *)
+  val ComprAx : Truth.Expression LBound -> Thm
+  val EpsIndAx : Class.Expression -> Thm
+  val PowSetAx : Class.Expression -> Thm
+  val HeredityAx : LVariable -> LVariable -> Thm
+  val LeftInSoundAx : LVariable -> LVariable -> LVariable -> Thm
+  val RightInSoundAx : LVariable -> LVariable -> LVariable -> Thm
+  val PairSetAx : LVariable -> LVariable -> Thm
+  val SizeLimAx : LVariable -> Thm
+  val OmegaSetAx : unit -> Thm
+  val CardLessOrderAx : LVariable -> LVariable -> Thm
+  val IfTrueAx : Truth.Expression -> Class.Expression -> Class.Expression -> Thm
+  val IfFalseAx : Truth.Expression -> Class.Expression -> Class.Expression -> Thm
+  val VUniverseAx : unit -> Thm
+
+  (* conservative definitions *)
+  val KernelDef : KernelDefinitions.def_cert -> LVariable list -> Thm
+  val KernelDefByName : string -> LVariable list -> Thm
+  val IffDef : Truth.Expression -> Truth.Expression -> Thm
+  val EqDef : LVariable -> LVariable -> Thm
+  val SubDef : LVariable -> LVariable -> LVariable -> Thm
+  val SetDef : LVariable -> LVariable -> Thm
+  val ProperClassDef : LVariable -> Thm
+  val EmptySetDef : LVariable -> Thm
+  val UnivClassDef : LVariable -> Thm
+  val PowClassDef : LVariable -> LVariable -> Thm
+  val TransDef : LVariable -> LVariable -> Thm
+  val OrdDef : LVariable -> LVariable -> Thm
+  val ClassOfOrdinalsDef : LVariable -> Thm
+  val UnaryUnionDef : LVariable -> LVariable -> LVariable -> Thm
+  val UnaryInterDef : LVariable -> LVariable -> LVariable -> Thm
+  val BinUnionDef : LVariable -> LVariable -> LVariable -> Thm
+  val BinInterDef : LVariable -> LVariable -> LVariable -> Thm
+  val BigDomainDef : LVariable -> LVariable -> LVariable -> Thm
+  val SingletonSetDef : LVariable -> LVariable -> Thm
+  val UPairDef : LVariable -> LVariable -> LVariable -> Thm
+  val DunaevOPairDef : LVariable -> LVariable -> Thm
+  val SemiSingletonDef : LVariable -> LVariable -> LVariable -> Thm
+  val SemiSingletonSubclassDef : LVariable -> LVariable -> Thm
+  val CardLessEqDef : LVariable -> LVariable -> LVariable -> Thm
+  val CardLessDef : LVariable -> LVariable -> Thm
+  val CardinalityDef : LVariable -> LVariable -> Thm
+  val IsCardinalDef : LVariable -> LVariable -> Thm
+  val HereditaryDef : LVariable -> LVariable -> LVariable -> Thm
+  val PowerfulDef : LVariable -> LVariable -> Thm
+  val PairfulDef : LVariable -> LVariable -> LVariable -> Thm
+  val TightDef : LVariable -> LVariable -> Thm
+  val UniverseDef : LVariable -> Thm
+  val NatModelDef : LVariable -> LVariable -> Thm
+  val IndDef : LVariable -> LVariable -> Thm
+  val OmegaDef : LVariable -> LVariable -> Thm
+end;
+
+structure ThmWithPrf :> THM_KERNEL =
 struct
   (*local open ThmWithoutPrf in *)
   (*datatype Thm = datatype ThmWithoutPrf.Thm*)
