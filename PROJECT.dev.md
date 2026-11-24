@@ -5,7 +5,7 @@
 ## 1. Fast Code Map & Exact File Index (Read This First to Avoid Scanning Large Files)
 
 ### A. `MKTD1-system` (`MKTD1-prover` / `MKTD1-theory` / `MKTD1-framework`)
-Loaded via `cd /hostramdisk/set_theory_prover/program && poly -q --use newchecker/all.ML </dev/null`:
+Loaded via `cd /botworkspace/set_theory_prover/program && poly -q --use newchecker/all.ML </dev/null`:
 - `program/newchecker/00_preamble.ML`: SML utilities, `Option`, ANSI colors, `testfun`.
 - `program/newchecker/01_core_ast.ML`: Core algebraic datatypes (`Truth_p`, `Class_p`, `Prf_p`, `Stmt_p`), plus base `GlobVar` (`va, vb, vc, vA, vB, vC`, `cta, ctb, ctc, ctA, ctB, ctC`).
 - `program/newchecker/02_globvars.ML`: Remaining `GlobVar` variables (`vd..vz`, `vD..vZ`, `ctd..ctz`, `ctD..ctZ`, Greek formula variables `valpha, vbeta, vgamma, vphi, vpsi, vchi`).
@@ -63,14 +63,14 @@ Every formula, token, entry, proof, and symbol table row displayed in the termin
 ## 4. Pure SML Verification & Generation Commands
 ```bash
 # 1. Verify all MKTD1-system definitions, proofs, and entries (Thm.checkPipeline + Thm.slow_check):
-cd /hostramdisk/set_theory_prover/program && poly -q --use newchecker/all.ML </dev/null
+cd /botworkspace/set_theory_prover/program && poly -q --use newchecker/all.ML </dev/null
 
 # 2. Verify all 236 MKTD2-system theorems and VariantBridge (H1-H6):
-cd /hostramdisk/set_theory_prover/program && poly -q --eval 'use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML"; use "verified_theorems.ML"; use "nbg_compiler.ML"; use "variant_bridge.ML";' </dev/null
+cd /botworkspace/set_theory_prover/program && poly -q --eval 'use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML"; use "verified_theorems.ML"; use "nbg_compiler.ML"; use "variant_bridge.ML";' </dev/null
 
 # 3. Verify polymorphic symbol ontology and 3-argument substitution invariants:
-cd /hostramdisk/set_theory_prover && poly -q --use ai_playground/test_symbol_ontology.ML </dev/null
+cd /botworkspace/set_theory_prover && poly -q --use ai_playground/test_symbol_ontology.ML </dev/null
 
 # 4. Regenerate all HTML and plain-text outputs into obeliskproofassistant.github.io/generated/:
-cd /hostramdisk/set_theory_prover/program && poly -q --use export_theory_db.ML </dev/null
+cd /botworkspace/set_theory_prover/program && poly -q --use export_theory_db.ML </dev/null
 ```

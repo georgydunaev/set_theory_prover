@@ -1,6 +1,6 @@
 # AI Playground: Polymorphic Datatype Ontology & Instance Code Generation (`ai_playground/`)
 
-See `/botworkspace/AGENTS.md`, `/botworkspace/FACTBOOK.md`, and `/hostramdisk/set_theory_prover/PROJECT.dev.md`.
+See `/botworkspace/AGENTS.md`, `/botworkspace/FACTBOOK.md`, and `/botworkspace/set_theory_prover/PROJECT.dev.md`.
 
 ## Core Design Principles (`[WHY]`)
 
@@ -27,5 +27,5 @@ See `/botworkspace/AGENTS.md`, `/botworkspace/FACTBOOK.md`, and `/hostramdisk/se
 ## Verification Command
 
 ```bash
-poly -q --use /hostramdisk/set_theory_prover/ai_playground/test_symbol_ontology.ML </dev/null
+poly -q --use /botworkspace/set_theory_prover/ai_playground/test_symbol_ontology.ML </dev/null
 ```

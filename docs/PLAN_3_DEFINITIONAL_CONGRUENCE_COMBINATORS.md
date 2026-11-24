@@ -1,13 +1,13 @@
 # Plan 3: Algorithmic Congruence, Unfolding & Conservativity Proof Generators from `KernelDefinitions.def_cert`
 
 > [!IMPORTANT]
-> **Core Principle (Algorithmic Proof Compression Over Manual Proof Boilerplate)**: Whenever a conservative class functional symbol $F(\vec{X}) \equiv \{z : \mathrm{Class} \mid \varphi(z, \vec{X})\}$ or predicate symbol $P(\vec{X}) \iff \psi(\vec{X})$ is registered in `KernelDefinitions` ([06_definitions.ML](file:///hostramdisk/set_theory_prover/program/newchecker/06_definitions.ML)), its **definitional unfolding rule**, **extensional congruence theorem** ($\vec{A} = \vec{B} \vdash F(\vec{A}) = F(\vec{B})$), and **sethood/membership characterization** can be synthesized by a single SML proof-generating algorithm over `def_cert`.
+> **Core Principle (Algorithmic Proof Compression Over Manual Proof Boilerplate)**: Whenever a conservative class functional symbol $F(\vec{X}) \equiv \{z : \mathrm{Class} \mid \varphi(z, \vec{X})\}$ or predicate symbol $P(\vec{X}) \iff \psi(\vec{X})$ is registered in `KernelDefinitions` ([06_definitions.ML](file:///botworkspace/set_theory_prover/program/newchecker/06_definitions.ML)), its **definitional unfolding rule**, **extensional congruence theorem** ($\vec{A} = \vec{B} \vdash F(\vec{A}) = F(\vec{B})$), and **sethood/membership characterization** can be synthesized by a single SML proof-generating algorithm over `def_cert`.
 
 ---
 
 ## 1. Problem Diagnosis: Repetitive Hand-Written Unfolding & Congruence Proofs
 
-In [07_theorems.ML](file:///hostramdisk/set_theory_prover/program/newchecker/07_theorems.ML), [universe_definitions.ML](file:///hostramdisk/set_theory_prover/program/universe_definitions.ML), and [foundations.ML](file:///hostramdisk/set_theory_prover/program/types/foundations.ML):
+In [07_theorems.ML](file:///botworkspace/set_theory_prover/program/newchecker/07_theorems.ML), [universe_definitions.ML](file:///botworkspace/set_theory_prover/program/universe_definitions.ML), and [foundations.ML](file:///botworkspace/set_theory_prover/program/types/foundations.ML):
 - Every time a new defined symbol (`LimitOrd`, `IndexedUnionClosed`, `VStageLaws`, `VStageGraph`, `SetRankLaws`, `Restrict`, `TransfiniteApprox`, `TransfiniteRec`, `VonNeumannStepG`, `SubstVar`) is introduced via `KernelDefinitions.register_def`, its unfolding steps and congruence lemmas are assembled manually using long chains of `PKernelDef_prf`, `PForaR_prf`, `PForaL_prf`, `PImplR_prf`, `PMP_prf`, and `PEqDef_prf`.
 - Because every conservative definition in `KernelDefinitions` has a uniform certificate structure (`def_cert` storing `symbol_name`, `is_pred`, `param_vars`, `rhs_fm`, and freshness/object-level checks), these proofs follow a **100% deterministic structural algorithm**.
 
@@ -39,7 +39,7 @@ flowchart TD
 
 ## 3. Execution Steps & Verification
 
-1. **Step 3.1**: Implement `derive_def_unfold_iff`, `derive_def_elem_iff`, and `derive_def_congruence` in `/hostramdisk/set_theory_prover/program/types/def_generators.ML`.
+1. **Step 3.1**: Implement `derive_def_unfold_iff`, `derive_def_elem_iff`, and `derive_def_congruence` in `/botworkspace/set_theory_prover/program/types/def_generators.ML`.
 2. **Step 3.2**: Apply these combinators to all 10 `universe_definitions.ML` certificates (`def_limit_ord_cert` through `def_reduced_var_subst_cert`) and verify that every generated `Thm` passes `Thm.checkPipeline` and `Thm.slow_check` (`07_theorems.ML`).
 3. **Step 3.3**: Connect `derive_def_symbol_spec` to `symbol_ontology_registry.ML` (Plan 1) so defined symbols require zero manual metadata entries.
 4. **Step 3.4**: Run `poly -q --use export_theory_db.ML </dev/null` and `python3 tools/kernel_integrity_gate.py`, and commit atomically.

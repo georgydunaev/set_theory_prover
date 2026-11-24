@@ -1,15 +1,15 @@
 # Plan 2: Direct AST-to-Linked-(Unicode, LaTeX, ANSII) Renderer via Precedence & Fixity Tables
 
 > [!IMPORTANT]
-> **Core Principle (Decouple AST Structure from Surface Re-Parsing)**: Instead of printing an SML AST to a flat string in [03_printers.ML](file:///hostramdisk/set_theory_prover/program/newchecker/03_printers.ML) and then re-scanning that string character-by-character in [html_generator.ML](file:///hostramdisk/set_theory_prover/program/html_generator.ML) to guess bracket kinds, variable sorts, and operator links, drive all three output formats (`Unicode HTML`, `LaTeX MathJax`, `ANSII HTML`) from a single structural AST printer parameterized by an operator-precedence/fixity table.
+> **Core Principle (Decouple AST Structure from Surface Re-Parsing)**: Instead of printing an SML AST to a flat string in [03_printers.ML](file:///botworkspace/set_theory_prover/program/newchecker/03_printers.ML) and then re-scanning that string character-by-character in [html_generator.ML](file:///botworkspace/set_theory_prover/program/html_generator.ML) to guess bracket kinds, variable sorts, and operator links, drive all three output formats (`Unicode HTML`, `LaTeX MathJax`, `ANSII HTML`) from a single structural AST printer parameterized by an operator-precedence/fixity table.
 
 ---
 
 ## 1. Problem Diagnosis: Why String Re-Parsing Is Fragile
 
 In the current pipeline:
-1. [03_printers.ML](file:///hostramdisk/set_theory_prover/program/newchecker/03_printers.ML) converts `Truth.Expression` / `Class.Expression` ASTs into ANSI-colored Unicode strings (`dStr`).
-2. [html_generator.ML](file:///hostramdisk/set_theory_prover/program/html_generator.ML) then runs three separate character-by-character scanners (`linkify_unicode_html_base`, `linkify_ansii_html_base`, `to_latex_linked_base`) that heuristically re-parse `{ ... }`, `[ ... ]`, `|`, variable names, and infix operators from the flat string.
+1. [03_printers.ML](file:///botworkspace/set_theory_prover/program/newchecker/03_printers.ML) converts `Truth.Expression` / `Class.Expression` ASTs into ANSI-colored Unicode strings (`dStr`).
+2. [html_generator.ML](file:///botworkspace/set_theory_prover/program/html_generator.ML) then runs three separate character-by-character scanners (`linkify_unicode_html_base`, `linkify_ansii_html_base`, `to_latex_linked_base`) that heuristically re-parse `{ ... }`, `[ ... ]`, `|`, variable names, and infix operators from the flat string.
 3. Because the flat string has already forgotten the AST constructor (`CpKappa` vs. `CpSingleton` vs. `CpUPair`, or `VarPos_Binder` vs. `BoundVarOccurrence` vs. `FreeVarOccurrence`), `html_generator.ML` has to maintain complex lookahead scanners (`scan_brace_kind`, `scan_square_kind`, `infer_variable_sort`).
 
 ---
@@ -46,7 +46,7 @@ flowchart LR
 
 ## 3. Execution Steps & Verification
 
-1. **Step 2.1**: Create `/hostramdisk/set_theory_prover/program/ast_linked_printer.ML` implementing `TargetFormat = FmtUnicodeHtml | FmtLatexLinked | FmtAnsiiHtml` over `Class.Expression`, `Truth.Expression`, `Stmt.Expression`, and `SideCond`.
+1. **Step 2.1**: Create `/botworkspace/set_theory_prover/program/ast_linked_printer.ML` implementing `TargetFormat = FmtUnicodeHtml | FmtLatexLinked | FmtAnsiiHtml` over `Class.Expression`, `Truth.Expression`, `Stmt.Expression`, and `SideCond`.
 2. **Step 2.2**: Verify equivalence against all 111 `MKTD1` entries (`1.01`–`5.02`) and all 16 formation rules (`F.01`–`F.16`), ensuring every token is clickable and `strip_html_tags` matches `clean_plain_text` 1-to-1.
-3. **Step 2.3**: Switch `render_entry_row_ctx` in [html_generator.ML](file:///hostramdisk/set_theory_prover/program/html_generator.ML) to use the structural AST renderer as primary while keeping the string linkifier only as a fallback for raw prose snippets.
+3. **Step 2.3**: Switch `render_entry_row_ctx` in [html_generator.ML](file:///botworkspace/set_theory_prover/program/html_generator.ML) to use the structural AST renderer as primary while keeping the string linkifier only as a fallback for raw prose snippets.
 4. **Step 2.4**: Run `export_theory_db.ML` and `kernel_integrity_gate.py`, and commit atomically.

@@ -1,8 +1,8 @@
 # Obelisk Pure SML Formula Generator Architecture and Frozen-to-Generated Migration Blueprint
 
-**Repository**: `/hostramdisk/set_theory_prover`  
-**Target Output Directory**: `/hostramdisk/obeliskproofassistant.github.io/generated/`  
-**Legacy Archive Directory**: `/hostramdisk/obeliskproofassistant.github.io/frozen/`  
+**Repository**: `/botworkspace/set_theory_prover`  
+**Target Output Directory**: `/botworkspace/obeliskproofassistant.github.io/generated/`  
+**Legacy Archive Directory**: `/botworkspace/obeliskproofassistant.github.io/frozen/`  
 **Governing Directives**: User Directive #6 (Generated File Provenance Header), User Directive #15 & #19 (Strict `MKTD1` / `MKTD2` Taxonomy), User Directive #16 (Dual CakeML & Poly/ML SML'97 Compatibility), User Directive #17 (Strict ML-Only Formula Generation & `generated/` vs `frozen/` Policy), and `/botworkspace/FACTBOOK.md` (Facts 7, 11, 14).
 
 ---
@@ -11,7 +11,7 @@
 
 1. **Strict ML-Only Formula & Database Emission**:
    - No AI process or script outside Standard ML (`.ML`) may directly author, mutate, or post-process LaTeX, Unicode, or ANSII formula strings, or edit any file inside `obeliskproofassistant.github.io/generated/`.
-   - All mathematical formulas, entity records (`Axiom`, `Inference Rule`, `Definition`, `Theorem`, `Statement`), JSON databases, personal symbol reference pages, proof certificates, and monolithic kernel bundles are generated directly by executing `.ML` programs in `/hostramdisk/set_theory_prover/program/`.
+   - All mathematical formulas, entity records (`Axiom`, `Inference Rule`, `Definition`, `Theorem`, `Statement`), JSON databases, personal symbol reference pages, proof certificates, and monolithic kernel bundles are generated directly by executing `.ML` programs in `/botworkspace/set_theory_prover/program/`.
 2. **Separation of Concerns**:
    - *Cosmetic / Organisational Shell*: The top-level portal shell outside `generated/` in `obeliskproofassistant.github.io` handles navigation and layout.
    - *Formula & Entity Database Content*: Governed 100% by `.ML` generators (`program/html_generator.ML`, `program/symbol_pages.ML`, `program/nbg_html_generator.ML`, `program/export_theory_db.ML`, `program/export_certificates_and_bundles.ML`, `program/nbg_dedukti_exporter.ML`, `program/export_dedukti.ML`).
@@ -33,7 +33,7 @@
 
 ### 2.1 Pipeline Stages and Entrypoints
 
-The complete SML generation pipeline in `/hostramdisk/set_theory_prover/program/` consists of four coordinated batch stages executed via Poly/ML (`poly -q --use <script.ML>`) and portable SML'97 modules:
+The complete SML generation pipeline in `/botworkspace/set_theory_prover/program/` consists of four coordinated batch stages executed via Poly/ML (`poly -q --use <script.ML>`) and portable SML'97 modules:
 
 | Stage | Primary `.ML` Script | Upstream Kernel / Library `.ML` Dependencies | Emitted Artifacts in `obeliskproofassistant.github.io/generated/` |
 | :--- | :--- | :--- | :--- |
@@ -65,7 +65,7 @@ Every generated file emits an explicit machine- and human-readable provenance he
                    set_theory_prover/program/types/foundations.ML,
                    set_theory_prover/program/types/entries.ML
      Generator:    set_theory_prover/program/html_generator.ML
-     Regenerate:   cd /hostramdisk/set_theory_prover/program && poly -q --use html_generator.ML
+     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use html_generator.ML
 -->
 ```
 
@@ -161,7 +161,7 @@ All tokens resolve via `resolve_sym_href base_href href` to their dedicated pers
 
 ## 4. Systematic `.ML` Migration Map: `frozen/` to `generated/`
 
-Per User Directive #17 and Fact 7 (`FACTBOOK.md`), `/hostramdisk/obeliskproofassistant.github.io/frozen/` contains 369 legacy files that are permanently read-only and unlinked from site navigation. Every category in `frozen/` maps to a pure `.ML` generator in `/hostramdisk/set_theory_prover/program/` that emits verified replacements into `/hostramdisk/obeliskproofassistant.github.io/generated/`.
+Per User Directive #17 and Fact 7 (`FACTBOOK.md`), `/botworkspace/obeliskproofassistant.github.io/frozen/` contains 369 legacy files that are permanently read-only and unlinked from site navigation. Every category in `frozen/` maps to a pure `.ML` generator in `/botworkspace/set_theory_prover/program/` that emits verified replacements into `/botworkspace/obeliskproofassistant.github.io/generated/`.
 
 ### 4.1 Complete Category-by-Category Migration Matrix
 
@@ -179,10 +179,10 @@ Per User Directive #17 and Fact 7 (`FACTBOOK.md`), `/hostramdisk/obeliskproofass
 
 ## 5. Standard Regeneration & Verification Workflow
 
-To regenerate the entire `obeliskproofassistant.github.io/generated/` directory from `/hostramdisk/set_theory_prover/program/` using only Standard ML:
+To regenerate the entire `obeliskproofassistant.github.io/generated/` directory from `/botworkspace/set_theory_prover/program/` using only Standard ML:
 
 ```bash
-cd /hostramdisk/set_theory_prover/program
+cd /botworkspace/set_theory_prover/program
 
 # Step 1 & 2: Regenerate all MKTD1-system and MKTD2-system HTML catalogs,
 # section pages, 216+ standalone proof pages, 143 personal symbol pages,

@@ -106,7 +106,7 @@ struct
         provenanceHeaderComment
           "//"
           "set_theory_prover/program/certificate_exporter.ML & set_theory_prover/program/nbg_dedukti_exporter.ML"
-          "cd /hostramdisk/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null"
+          "cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null"
     in
       hdr ^ "\n" ^ body
     end
@@ -132,7 +132,7 @@ struct
       "  \"_provenance\": \"AUTO-GENERATED FILE - DO NOT EDIT BY HAND (User Directives #6 & #17).\",\n" ^
       "  \"source\": \"set_theory_prover/program/certificate_exporter.ML & set_theory_prover/program/peano_inductive_recursion.ML\",\n" ^
       "  \"generator\": \"set_theory_prover/program/certificate_exporter.ML (CertificateExporter)\",\n" ^
-      "  \"regenerate_command\": \"cd /hostramdisk/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\",\n" ^
+      "  \"regenerate_command\": \"cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\",\n" ^
       "  \"version\": \"1.0\",\n" ^
       "  \"timestamp_utc\": \"" ^ Date.fmt "%Y-%m-%dT%H:%M:%SZ" (Date.fromTimeUniv (Time.now ())) ^ "\",\n" ^
       "  \"theory\": \"MKTD1-theory / MKTD2-theory (Morse-Kelley / ZF)\",\n" ^
@@ -166,7 +166,7 @@ struct
         provenanceHeaderComment
           "--"
           "set_theory_prover/program/certificate_exporter.ML & set_theory_prover/program/verified_theorems.ML"
-          "cd /hostramdisk/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null"
+          "cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null"
     in
       hdr ^
       "--\n" ^
@@ -248,7 +248,7 @@ struct
         " * AUTO-GENERATED FILE -- DO NOT EDIT BY HAND (User Directives #6 & #17).\n" ^
         " * Source: set_theory_prover/program/certificate_exporter.ML (unfolding 42 kernel/prover modules in set_theory_prover/program/)\n" ^
         " * Generator: CertificateExporter (set_theory_prover/program/certificate_exporter.ML & export_certificates_and_bundles.ML)\n" ^
-        " * Regenerate: cd /hostramdisk/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^
+        " * Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^
         " *\n" ^
         " * Obelisk Proof Assistant -- Unfolded Monolithic Standard ML (SML'97) Source\n" ^
         " * Compatible with both Poly/ML (v5.7.1+) and CakeML (v2000+).\n" ^
@@ -298,7 +298,7 @@ struct
     "  AUTO-GENERATED FILE -- DO NOT EDIT BY HAND (User Directives #6 & #17).\n" ^
     "  Source: set_theory_prover/program/certificate_exporter.ML & set_theory_prover/program/export_certificates_and_bundles.ML\n" ^
     "  Generator: CertificateExporter (set_theory_prover/program/certificate_exporter.ML)\n" ^
-    "  Regenerate: cd /hostramdisk/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^
+    "  Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^
     "-->\n\n" ^
     "# Generated Formal Reference, Proof Certificates & Export Bundles (`generated/`)\n\n" ^
     "**Policy (User Directives #6 & #17):**\n\n" ^
@@ -311,7 +311,7 @@ struct
     "2. **Proof Assistant Systems / Provers**: `MKTD1-system` (`MKTD1-prover`), `MKTD2-system` (`MKTD2-prover`)\n" ^
     "3. **Theories**: `MKTD1-theory`, `MKTD2-theory`\n\n" ^
     "## Regeneration Commands\n\n" ^
-    "Run from `/hostramdisk/set_theory_prover/program`:\n\n" ^
+    "Run from `/botworkspace/set_theory_prover/program`:\n\n" ^
     "```bash\n" ^
     "# 1. Generate manual.html, variant1.html, variant2.html, symbols.html, index.html, and symbols/*.html\n" ^
     "poly -q --use html_generator.ML </dev/null\n\n" ^

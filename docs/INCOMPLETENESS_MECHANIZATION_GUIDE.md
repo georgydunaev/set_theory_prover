@@ -140,7 +140,7 @@ Given $\mathcal{E}$, `derive_second_incompleteness_trace e` derives Goedel's Sec
 Run the standalone verification in Poly/ML:
 
 ```bash
-poly -q --use /hostramdisk/set_theory_prover/program/incompleteness.ML <<'EOF'
+poly -q --use /botworkspace/set_theory_prover/program/incompleteness.ML <<'EOF'
 val true = IncompletenessMechanization.verify_all_metatheories ();
 val _ = print (IncompletenessMechanization.verification_report ());
 EOF

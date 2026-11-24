@@ -1,17 +1,17 @@
 # Plan 1: Single-Source Algebraic Symbol Specification (`SymbolSpec`) & Elimination of Parallel Lookup Tables
 
 > [!IMPORTANT]
-> **Core Principle (Lossless Knowledge Compression)**: Instead of memorizing a symbol's metadata across four separate 95-entry tables in [symbol_pages.ML](file:///hostramdisk/set_theory_prover/program/symbol_pages.ML) and [html_generator.ML](file:///hostramdisk/set_theory_prover/program/html_generator.ML), define a single algebraic datatype `SymbolSpec` in SML from which all five projections (4-stage SML AST constructors, syntactic/semantic signature, constructor arguments, binder status, and HoTT-style formation rule) are **computed algorithmically**.
+> **Core Principle (Lossless Knowledge Compression)**: Instead of memorizing a symbol's metadata across four separate 95-entry tables in [symbol_pages.ML](file:///botworkspace/set_theory_prover/program/symbol_pages.ML) and [html_generator.ML](file:///botworkspace/set_theory_prover/program/html_generator.ML), define a single algebraic datatype `SymbolSpec` in SML from which all five projections (4-stage SML AST constructors, syntactic/semantic signature, constructor arguments, binder status, and HoTT-style formation rule) are **computed algorithmically**.
 
 ---
 
 ## 1. Problem Diagnosis: Why Memorized Parallel Tables Cause Contradictions
 
 Currently, every symbol in `MKTD1-system` and `MKTD2-system` is specified up to **four times by hand**:
-1. `utf8_operators` / `word_symbols` in [html_generator.ML](file:///hostramdisk/set_theory_prover/program/html_generator.ML#L490-L706) (maps surface token $\to$ `slug`, tooltip `title`, and LaTeX token).
-2. `personal_symbol_pages` in [symbol_pages.ML](file:///hostramdisk/set_theory_prover/program/symbol_pages.ML#L680-L1329) (maps `slug` $\to$ Unicode, LaTeX, title, category, `sig_str`, summary, prose, related entries).
-3. `symbol_page_kernel_metadata` in [symbol_pages.ML](file:///hostramdisk/set_theory_prover/program/symbol_pages.ML#L1332-L2082) (maps `slug` $\to$ `ast_ctor`, `ctor_args`, `binder_status`, `wanted_titles`).
-4. `symbol_formation_rule_info` in [symbol_pages.ML](file:///hostramdisk/set_theory_prover/program/symbol_pages.ML#L2265-L2460) (maps `slug` $\to$ `form_id` and formation rule string).
+1. `utf8_operators` / `word_symbols` in [html_generator.ML](file:///botworkspace/set_theory_prover/program/html_generator.ML#L490-L706) (maps surface token $\to$ `slug`, tooltip `title`, and LaTeX token).
+2. `personal_symbol_pages` in [symbol_pages.ML](file:///botworkspace/set_theory_prover/program/symbol_pages.ML#L680-L1329) (maps `slug` $\to$ Unicode, LaTeX, title, category, `sig_str`, summary, prose, related entries).
+3. `symbol_page_kernel_metadata` in [symbol_pages.ML](file:///botworkspace/set_theory_prover/program/symbol_pages.ML#L1332-L2082) (maps `slug` $\to$ `ast_ctor`, `ctor_args`, `binder_status`, `wanted_titles`).
+4. `symbol_formation_rule_info` in [symbol_pages.ML](file:///botworkspace/set_theory_prover/program/symbol_pages.ML#L2265-L2460) (maps `slug` $\to$ `form_id` and formation rule string).
 
 Whenever a convention changes (e.g., variable typing `x : Variable`, 3-argument `Fm.FFI(t, x, 𝛗)`, or HoTT-style formation rules), any hand-written string in one table can drift out of sync with the others.
 
@@ -61,7 +61,7 @@ datatype SurfaceSyntax =
 ### 2.2 The Five Pure Projection Functions
 
 1. **`project_four_stage_ctors (spec : SymbolSpec) : string`**:
-   - Uses `FamClass` / `FamTruth` and `stem` to compute `Cp<Stem>` $\to$ `CH<Stem>` $\to$ `C<Stem>` / `C<Stem>_<ArgTypes>_Class_Expression` (or `Tp<Stem>` $\to$ `HP<Stem>` $\to$ `F<Stem>` / `F<Stem>_<ArgTypes>_Truth_Expression`), matching [01_core_ast.ML](file:///hostramdisk/set_theory_prover/program/newchecker/01_core_ast.ML) and [02_globvars.ML](file:///hostramdisk/set_theory_prover/program/newchecker/02_globvars.ML).
+   - Uses `FamClass` / `FamTruth` and `stem` to compute `Cp<Stem>` $\to$ `CH<Stem>` $\to$ `C<Stem>` / `C<Stem>_<ArgTypes>_Class_Expression` (or `Tp<Stem>` $\to$ `HP<Stem>` $\to$ `F<Stem>` / `F<Stem>_<ArgTypes>_Truth_Expression`), matching [01_core_ast.ML](file:///botworkspace/set_theory_prover/program/newchecker/01_core_ast.ML) and [02_globvars.ML](file:///botworkspace/set_theory_prover/program/newchecker/02_globvars.ML).
 2. **`project_signature (spec : SymbolSpec) : string`**:
    - Computes both the Metalevel-1 syntactic signature (`Class.Expression × Class.Expression → Fm`) and the Level-0 semantic signature (`Class × Class → Bool`) from `params` and `res_sort`.
 3. **`project_ctor_args (spec : SymbolSpec) : string`**:
@@ -75,7 +75,7 @@ datatype SurfaceSyntax =
 
 ## 3. Execution Steps & Verification
 
-1. **Step 1.1**: Create `/hostramdisk/set_theory_prover/program/symbol_ontology_registry.ML` defining `SymbolSpec` and the 5 pure projection functions.
-2. **Step 1.2**: Migrate the 95 entries in [symbol_pages.ML](file:///hostramdisk/set_theory_prover/program/symbol_pages.ML) so `symbol_page_kernel_metadata`, `symbol_formation_rule_info`, and `personal_symbol_pages` read their structural fields from `SymbolSpec` instead of maintaining 3 separate `case slug of` tables.
+1. **Step 1.1**: Create `/botworkspace/set_theory_prover/program/symbol_ontology_registry.ML` defining `SymbolSpec` and the 5 pure projection functions.
+2. **Step 1.2**: Migrate the 95 entries in [symbol_pages.ML](file:///botworkspace/set_theory_prover/program/symbol_pages.ML) so `symbol_page_kernel_metadata`, `symbol_formation_rule_info`, and `personal_symbol_pages` read their structural fields from `SymbolSpec` instead of maintaining 3 separate `case slug of` tables.
 3. **Step 1.3**: Add a build-time invariant check `verify_symbol_ontology_consistency ()` in `symbol_pages.ML` that verifies every symbol page's signature, arity, binder status, and formation rule premises/conclusion are mutually consistent.
 4. **Step 1.4**: Run `poly -q --use export_theory_db.ML </dev/null` and `python3 tools/kernel_integrity_gate.py`, then commit atomically.

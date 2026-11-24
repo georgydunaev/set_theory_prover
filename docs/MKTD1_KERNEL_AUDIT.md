@@ -2,7 +2,7 @@
 
 ## 1. Scope and Taxonomy
 
-This audit covers the `MKTD1-framework`, `MKTD1-system` (`MKTD1-prover`), and `MKTD1-theory` implementation in `/hostramdisk/set_theory_prover`:
+This audit covers the `MKTD1-framework`, `MKTD1-system` (`MKTD1-prover`), and `MKTD1-theory` implementation in `/botworkspace/set_theory_prover`:
 
 - `program/types/typetheory.ML`
 - `program/types/foundations.ML`

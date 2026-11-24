@@ -7,7 +7,7 @@
 (* User Directives #6 and #17 (GL-060 / Issue #52).                          *)
 (*                                                                           *)
 (* Usage:                                                                    *)
-(*   cd /hostramdisk/set_theory_prover/program                               *)
+(*   cd /botworkspace/set_theory_prover/program                               *)
 (*   poly -q --use export_certificates_and_bundles.ML </dev/null             *)
 (* ========================================================================= *)
 
@@ -113,7 +113,7 @@ fun render_dedukti_certificate () : string =
       "// AUTO-GENERATED FILE \226\128\148 DO NOT EDIT BY HAND (User Directives #6 & #17).\n" ^
       "// Source: set_theory_prover/program/export_certificates_and_bundles.ML & set_theory_prover/program/nbg_dedukti_exporter.ML\n" ^
       "// Generator: Poly/ML batch exporter (set_theory_prover/program/export_certificates_and_bundles.ML)\n" ^
-      "// Regenerate: cd /hostramdisk/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n\n"
+      "// Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n\n"
   in
     hdr ^ body
   end;
@@ -139,7 +139,7 @@ fun render_recursion_theorem_cert_json () : string =
     "  \"_provenance\": \"AUTO-GENERATED FILE - DO NOT EDIT BY HAND (User Directives #6 & #17).\",\n" ^
     "  \"source\": \"set_theory_prover/program/export_certificates_and_bundles.ML & set_theory_prover/program/peano_inductive_recursion.ML\",\n" ^
     "  \"generator\": \"set_theory_prover/program/export_certificates_and_bundles.ML\",\n" ^
-    "  \"regenerate_command\": \"cd /hostramdisk/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\",\n" ^
+    "  \"regenerate_command\": \"cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\",\n" ^
     "  \"version\": \"1.0\",\n" ^
     "  \"timestamp_utc\": \"" ^ Date.fmt "%Y-%m-%dT%H:%M:%SZ" (Date.fromTimeUniv (Time.now ())) ^ "\",\n" ^
     "  \"theory\": \"MKTD1-theory / MKTD2-theory (Morse-Kelley / ZF)\",\n" ^
@@ -173,7 +173,7 @@ fun render_lean4_export () : string =
     "-- AUTO-GENERATED FILE \226\128\148 DO NOT EDIT BY HAND (User Directives #6 & #17).\n" ^
     "-- Source: set_theory_prover/program/export_certificates_and_bundles.ML & set_theory_prover/program/verified_theorems.ML\n" ^
     "-- Generator: Poly/ML batch exporter (set_theory_prover/program/export_certificates_and_bundles.ML)\n" ^
-    "-- Regenerate: cd /hostramdisk/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^
+    "-- Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^
     "--\n" ^
     "-- Obelisk Proof Assistant \226\128\148 Lean 4 Exported Theorem Library\n" ^
     "-- Cross-checked against " ^ Int.toString thm_passed ^ " verified kernel theorems in MKTD1-system & MKTD2-system.\n\n" ^
@@ -253,7 +253,7 @@ fun render_unfolded_sml_bundle () : string =
       " * AUTO-GENERATED FILE -- DO NOT EDIT BY HAND (User Directives #6 & #17).\n" ^
       " * Source: set_theory_prover/program/export_certificates_and_bundles.ML (unfolding 41 kernel/prover modules in set_theory_prover/program/)\n" ^
       " * Generator: Poly/ML batch exporter (set_theory_prover/program/export_certificates_and_bundles.ML)\n" ^
-      " * Regenerate: cd /hostramdisk/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^
+      " * Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^
       " *\n" ^
       " * Obelisk Proof Assistant -- Unfolded Monolithic Standard ML (SML'97) Source\n" ^
       " * Compatible with both Poly/ML (v5.7.1+) and CakeML (v2000+).\n" ^
@@ -303,7 +303,7 @@ fun render_generated_readme () : string =
   "  AUTO-GENERATED FILE \226\128\148 DO NOT EDIT BY HAND (User Directives #6 & #17).\n" ^
   "  Source: set_theory_prover/program/export_certificates_and_bundles.ML\n" ^
   "  Generator: Poly/ML batch exporter (set_theory_prover/program/export_certificates_and_bundles.ML)\n" ^
-  "  Regenerate: cd /hostramdisk/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^
+  "  Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^
   "-->\n\n" ^
   "# Generated Formal Reference, Proof Certificates & Export Bundles (`generated/`)\n\n" ^
   "**Policy (User Directives #6 & #17):**\n\n" ^
@@ -316,7 +316,7 @@ fun render_generated_readme () : string =
   "2. **Proof Assistant Systems / Provers**: `MKTD1-system` (`MKTD1-prover`), `MKTD2-system` (`MKTD2-prover`)\n" ^
   "3. **Theories**: `MKTD1-theory`, `MKTD2-theory`\n\n" ^
   "## Regeneration Commands\n\n" ^
-  "Run from `/hostramdisk/set_theory_prover/program`:\n\n" ^
+  "Run from `/botworkspace/set_theory_prover/program`:\n\n" ^
   "```bash\n" ^
   "# 1. Generate manual.html, variant1.html, variant2.html, symbols.html, index.html, and symbols/*.html\n" ^
   "poly -q --use html_generator.ML </dev/null\n\n" ^

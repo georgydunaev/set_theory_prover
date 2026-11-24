@@ -12,7 +12,7 @@ Purpose (Pillar 5):
   ontology and Factbook invariants.
 
 Usage:
-  python3 /hostramdisk/set_theory_prover/tools/kernel_integrity_gate.py
+  python3 /botworkspace/set_theory_prover/tools/kernel_integrity_gate.py
 """
 
 import glob

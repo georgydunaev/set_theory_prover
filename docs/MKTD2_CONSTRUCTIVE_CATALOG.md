@@ -2,7 +2,7 @@
 
 ## 1. Strict MKTD1 and MKTD2 Nomenclature and Architectural Scope
 
-Across the Obelisk Proof Assistant ecosystem in `/hostramdisk/set_theory_prover`, two distinct foundational paradigms co-exist over Morse-Kelley class theory with Tarski universes and Dunaev tagged ordered pairs (`MKTD`), governed by strict three-level taxonomy (Fact 14 and User Directive #19):
+Across the Obelisk Proof Assistant ecosystem in `/botworkspace/set_theory_prover`, two distinct foundational paradigms co-exist over Morse-Kelley class theory with Tarski universes and Dunaev tagged ordered pairs (`MKTD`), governed by strict three-level taxonomy (Fact 14 and User Directive #19):
 
 1. **Logical Frameworks**:
    - `MKTD1-framework`: Stratified axiomatic sequent-calculus framework with explicit syntax sorts (`Class.Expression`, `Truth.Expression` / `Fm`, `Ctx`, `Theory`, `Stmt`, `Prf`).

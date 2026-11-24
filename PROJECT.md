@@ -67,13 +67,13 @@ Obelisk co-develops two foundational proof assistant variants unified by an adju
 - SML Prover Kernel: /ramdisk/set_theory_prover/program/
 - Web Portal: /ramdisk/obeliskproofassistant.github.io/
 -->
-- SML Prover Kernel: `/hostramdisk/set_theory_prover/program/` (mirrored in `/botworkspace/set_theory_prover/program/`)
+- SML Prover Kernel: `/botworkspace/set_theory_prover/program/` (mirrored in `/botworkspace/set_theory_prover/program/`)
   - Core types: `types/typetheory.ML`, `types/foundations.ML`, `types/entries.ML`
   - 1st-Order Kernel: `newchecker.ML`, `approaches/early_checker_prototype/checker.ML`
   - Higher-Order Kernel: `nbg_compiler.ML`, `dependent_typechecker.ML`, `dependent_eval.ML`, `verified_theorems.ML`
   - Dual Bridge: `variant_bridge.ML`
   - HTML Generators: `html_generator.ML`, `nbg_html_generator.ML`, `symbol_pages.ML`
-- Web Portal: `/hostramdisk/obeliskproofassistant.github.io/` (mirrored in `/botworkspace/obeliskproofassistant.github.io/`)
+- Web Portal: `/botworkspace/obeliskproofassistant.github.io/` (mirrored in `/botworkspace/obeliskproofassistant.github.io/`)
   - Generated output: `generated/` (`manual.html`, `symbols.html`, `symbols/*.html`)
   - Frozen archive: `frozen/` (READ-ONLY, immutable)
   - Site shell: `index.html`, `about.html`, `repl.html`, `css/`, `js/`
