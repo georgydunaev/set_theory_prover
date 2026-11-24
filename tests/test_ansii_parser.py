@@ -140,6 +140,10 @@ val _ = assertTrue "round-trip Grothendieck universe postfix predicates"
 val _ = AnsiiParser.parseClassExpre "{x | (x in V)}";
 val _ = AnsiiParser.parseTruthExpre "(EmptySet in V)";
 val _ = AnsiiParser.parseFmExpre "(EmptySet in V)";
+(* IF ... FI parses to the polymorphic EIf, the constructor IfTrueAx / IfFalseAx are stated for *)
+val _ = assertTrue "IF..THEN..ELSE..FI parses to EIf"
+  (case AnsiiParser.parseClassExpression "IF (x in A) THEN A ELSE V FI" of
+     EIf _ => true | _ => false);
 val _ = print "[ALL ANSII PARSER TESTS PASSED]\n";
 """
         proc = subprocess.run(
