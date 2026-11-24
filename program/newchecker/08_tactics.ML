@@ -1078,7 +1078,6 @@ exception NoncomputableSideCondition of string;
 fun Variable_Expression_to_Variable (evx : Variable.Expression) : Variable option =
   case evx of
     EVar v => SOME v
-  | EInject (IVariable_Expre (HCode (EVar v))) => SOME v
   | EInject (IVariable_Expre (HQuote (EVar v))) => SOME v
   | _ => NONE;
 

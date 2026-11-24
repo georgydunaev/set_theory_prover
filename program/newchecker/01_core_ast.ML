@@ -1685,6 +1685,7 @@ fun Expression_Expre_dStr
   (aeh:'a_Expression expre)
   : string = (
     case aeh of
+(* [WHY] HCode retired (typetheory.ML); its printer arm is kept as history:
       HCode  (ec:'a_Expression) => (
           "code"
         ^ "("
@@ -1693,7 +1694,8 @@ ae_dStr ((flagoff (innerflagoff dsz)):dStr.state) ec
           )
         ^ ")"
         )
-    | HQuote (ec:'a_Expression) =>
+*)
+      HQuote (ec:'a_Expression) =>
         Expression_surround (aqreset dsz) (
           ae_dStr ((flagoff (innerflagoff dsz)):dStr.state) ec
         )

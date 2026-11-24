@@ -1450,8 +1450,12 @@ and
   | EIf     of (Truth_Expre sion * 'a_expre sion * 'a_expre sion)
 and 
   'w_expression expre =     (** This type is a simplified version of W_Term_Expre, because it can't deal with variables. **)
+  (** HCode retired 2026-11-24:
     HCode  of 'w_expression (** HCode codes an expression as an expression of an expression. **)
-  | HQuote of 'w_expression (** HQuote just indicates a shift in syntax **)
+  [WHY] There was one quotation in the model but two constructors.  Every function treated
+  HCode exactly like HQuote (freeness, variable extraction), and the library used it only in
+  a commented-out example, so the two are merged into HQuote (mktd1_model.tex, D6). **)
+    HQuote of 'w_expression (** HQuote: quotation, one metalevel up **)
   (**! (HQuote must be treated in a special way) !**)
   
   | HSubst  of

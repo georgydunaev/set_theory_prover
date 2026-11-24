@@ -132,9 +132,7 @@ fun expre_isFree
   (hec:''a_expression expre)
   : bool = (
   case (hec:''a_expression expre) of
-    HCode  ( ei : ''a_expression) =>
-      (a_expression_isFree ifz ei)
-  | HQuote ( ei : ''a_expression) =>
+    HQuote ( ei : ''a_expression) =>
       (a_expression_isFree ifz ei)
   | HSubst _ => true
       (*sion_isFree Variable.Expre.isFree ifz ei*)

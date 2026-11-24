@@ -271,7 +271,6 @@ val ast_ctor_word_symbols : (string * string * string * string) list = [
   ("HSI",            "symbols/type-sort.html", "Small collection type wrapper HSI : Small_Col_p ==> Small_Col.Expre (typetheory.ML:1085)", "\\mathtt{HSI}"),
   ("HHI",            "symbols/type-sort.html", "Huge collection / conglomerate type wrapper HHI : Huge_Col_p ==> Huge_Col.Expre (typetheory.ML:1092)", "\\mathtt{HHI}"),
   ("HQuote",         "symbols/quotation.html", "Syntactic quotation shift constructor HQuote : A.Expression ==> A.Expression.Expre (typetheory.ML:1446)", "\\mathtt{HQuote}"),
-  ("HCode",          "symbols/code.html", "Syntactic coding constructor HCode : A.Expression ==> A.Expression.Expre (typetheory.ML:1445)", "\\mathtt{HCode}"),
   ("HSubst",         "symbols/substitution-let.html", "Reflected term substitution constructor HSubst (typetheory.ML:1449)", "\\mathtt{HSubst}"),
   ("VClass",         "symbols/class-type.html", "Large-object class injection VClass : Class.Expression ==> Large.Obj.Expre (termtypes.ML:33)", "\\mathtt{VClass}"),
   ("VClass_Expr",    "symbols/lcewip-sort.html", "Reflected class-term injection VClass_Expr : Class.Expression.Expression ==> Large_Term.Expre (typetheory.ML:1728)", "\\mathtt{VClass\\_Expr}"),
