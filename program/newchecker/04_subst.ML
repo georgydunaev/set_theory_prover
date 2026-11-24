@@ -1456,12 +1456,23 @@ fun
   | _ => ERROR "Large_Obj_Expression_simSubst"
 ;
 
-(** BUG!!! TODO! **)
+(* [WHY] Substitution into small types is not implemented.  Returning the type unchanged
+   (the earlier behaviour, marked "BUG!!! TODO!") silently ignored a substitution whose
+   variable occurs in the type (e.g. a Type-variable A used as a quantifier type in 4.01).
+   Now such a substitution is refused (NONE), as in Huge_Col_Expression_simSubst (#8091);
+   a type without the variable is returned unchanged, which is exact. *)
 fun Small_Col_Expression_simSubst
   (ssz:simSubst.state)
   (sty:Small.Col.Expression)
   : Small.Col.Expression option = (
-  (SOME sty)
+  if List.exists
+       (fn RSubst (v, va) =>
+          Small.Col.Expression.isFree
+            (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz))
+            sty)
+       (#field_rl ssz)
+  then NONE
+  else SOME sty
   (*
   case sty of
     TpTruth  => SOME TTruth
@@ -1474,20 +1485,9 @@ fun Small_Col_Expression_simSubst
   *)
 );
 
-fun Huge_Col_Expression_simSubst
-  (ssz:simSubst.state)
-  (ty:Huge.Col.Expression)
-  : Huge.Col.Expre sion option = (
-  SOME (
-ty
-(***todo
-  case ty of
-    OpClass          => TClass
-  | OpSmallType sty  => OpSmallType sty(*Option.map OpSmallType
-(Small.Col.Expression(*Type*).simSubst acc rl aqtccnt sty)*)
-***)
-  )
-);
+(* [WHY] An earlier stub of Huge_Col_Expression_simSubst (returning SOME ty unconditionally)
+   stood here; nothing referenced it before the real definition below shadowed it, so it was
+   removed (2026-11-24).  Dispatch goes through Huge.Col.Expression.simSubst_ref. *)
 
 fun Theory_Expression_simSubst
   (ssz:simSubst.state)
