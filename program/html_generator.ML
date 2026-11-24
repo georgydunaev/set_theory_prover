@@ -1818,6 +1818,11 @@ fun sort_to_proof_for_entry (ename: string, title: string, s: Entry_Sort) : stri
     val is_adm = String.isSubstring "admissible" ct orelse ename = "RulGeneralisation" orelse ename = "AxmDiscourseNonEmpty" orelse ename = "AxmLeftInSound"
     val is_meta_schema = ename = "DefMetaInstantiation" orelse ename = "DefMetaGeneralisation" orelse ename = "AxmMetaClassComprehension"
   in
+    (* [WHY] a name in the kernel allowlist enters as an unchecked postulate, whatever the
+       entry sort says (5.01 / 5.02 were labelled "Verified" until 2026-11-24) *)
+    if List.exists (fn n => n = ename) KernelDefinitions.general_definition_allowlist
+    then "Postulated (Unchecked Kernel Schema, Not Derived)"
+    else
     case s of
         YAxm =>
           if is_adm then "Admissible / Postulated (Kernel Axiom)"
@@ -1827,9 +1832,7 @@ fun sort_to_proof_for_entry (ename: string, title: string, s: Entry_Sort) : stri
           if ename = "DefOmega" then "Definitional (Conservative Under Set Existence, Kernel AST)"
           else "Definitional (Kernel AST)"
       | YThm =>
-          if ename = "ThmLoeb" then "Verified (Relative to DiagonalLemma & HBL D1-D3)"
-          else if ename = "ThmSecondIncompleteness" then "Verified (Relative to ThmLoeb & HBL D1-D2)"
-          else "Verified"
+          "Verified"
       | YRul =>
           if is_adm then "Admissible Rule (Kernel, \206\147 = [])"
           else if ename = "DefMetaConecessitation" then "Primitive / Derived Rule (Metalevel for \240\157\152\141, Instance Verified)"

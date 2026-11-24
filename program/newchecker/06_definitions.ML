@@ -43,6 +43,8 @@ sig
       body : LVariable list -> Truth.Expression
     } -> def_cert
 
+  (* names whose GeneralDef body is an unchecked postulate (see new_general_definition) *)
+  val general_definition_allowlist : string list
   val register_alias : string -> def_cert -> def_cert
   val lookup_cert : string -> def_cert
   val def_name : def_cert -> string
