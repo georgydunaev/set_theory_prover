@@ -1,9 +1,0 @@
-UNK-005: `polyRec` flagged invalid inside a comment
------------------------------------------------------
-File: program/checker.ML header comment (around line 22-23)
-  fun polyRec x = if x = 0 then [] else polyRec (x - 1);  (* Invalid due
-  to type mismatch in recursive calls *)
-Observation: This code lives inside a `(** ... *)` comment, so it is not
-compiled and not a real defect.
-Uncertainty: None really — it's a comment. Noted only for completeness.
-Action: None.

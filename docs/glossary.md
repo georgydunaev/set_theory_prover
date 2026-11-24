@@ -163,8 +163,62 @@ Deductive verification requires clean separation between the background metatheo
 
 | Dimension | Elementary Metatheory $\mathcal{E}$ | Object Theory 1: `MKTD1` | Object Theory 2: `MKTD2` |
 |---|---|---|---|
-| **Architectural Role** | Background computational / proof-theoretic environment | First-order axiomatic sequent calculus object theory | Constructive dependent type theory / formulas-as-types object theory |
+| **Architectural Role** | Background computational / proof-theoretic environment | First-order axiomatic sequent calculus object theory | Dependent type theory / formulas-as-types object theory |
 | **Formal Systems** | $\mathcal{E} \in \{\mathrm{I}\Sigma_1, \mathrm{PA}, \mathcal{T}, \mathrm{NBG}, \mathrm{MK}\}$ | Morse-Kelley + Tarski + Dunaev (Classical Sequent Calculus) | Morse-Kelley + Tarski + Dunaev (Dependent Type Calculus) |
 | **Stratification** | Metalevel 1 computation (AST algorithms, substitution, side conditions) | Stratified sorts: `Class.Expression`, `Truth.Expression` (`Fm`), `Stmt.Expression` | Propositions as types (`Prop`), proofs as constructive $\lambda$-terms |
 | **Side Conditions** | Computable boolean predicates in SML: `FFI`, `NFV`, `Variable.eq` | Checked as side-condition premises before admitting sequent derivations | Inhabited by proof terms or type synthesis judgments |
 | **Deductive Rules** | Primitive metalanguage inference and structural induction over syntax | Propositional base `A01`-`A13`, Modus Ponens, Universal Instantiation/Abstraction | Function spaces, dependent products $\Pi(x:A), B(x)$, dependent sums $\Sigma(x:A), B(x)$ |
+
+---
+
+## 11. Bounded Quantifiers vs. Quantifier-Bound Variables
+
+### 11.1 Bounded Quantifiers
+In Obelisk, **bound quantifiers** (also called **bounded quantifiers**) are syntactic short forms for membership-restricted quantifiers whose bound variable implicitly has the default type `Class`:
+
+$$\forall (x \in Y),\ \varphi(x) \quad :\equiv \quad \forall (x:\mathsf{Class}),\ (x \in Y) \rightarrow \varphi(x)$$
+
+$$\exists (x \in Y),\ \varphi(x) \quad :\equiv \quad \exists (x:\mathsf{Class}),\ (x \in Y) \land \varphi(x)$$
+
+- **SML Kernel Constructors (`program/newchecker/02_globvars.ML`)**:
+  - `Fora_in (v, Y) phi` expands to `Fora (TyVariable_id (v, TClass)) (Impl (In (EVar v) Y) phi)`
+  - `Exis_in (v, Y) phi` expands to `Exis (TyVariable_id (v, TClass)) (And (In (EVar v) Y) phi)`
+- **HOL Definitional Store (`program/hol_definitions.ML`)**:
+  - `HOLDefinitions.mk_bounded_forall (x, Y, phi)` expands to `PFForall (x, PFImp (PFIn (PVar x, Y), phi))`
+  - `HOLDefinitions.mk_bounded_exists (x, Y, phi)` expands to `PFExists (x, PFAnd (PFIn (PVar x, Y), phi))`
+
+### 11.2 Disambiguation Rule
+- **Never** use the phrase *"bound quantifiers"* to mean *"variables bound by a quantifier"* or *"quantifier binders"*.
+- Use:
+  - **bound quantifier** (or **bounded quantifier**) exclusively for $\forall (x \in Y),\ \varphi(x)$ and $\exists (x \in Y),\ \varphi(x)$.
+  - **typed quantifier** for $\forall (x:T),\ \varphi(x)$ and $\exists (x:T),\ \varphi(x)$ (where `:` is the typing judgment, never $\in$).
+  - **quantified variable** or **quantifier-bound variable** for the variable $x$ bound by a quantifier (e.g., when stating NBG predicativity or capture-avoiding substitution `FFI`).
+
+
+---
+
+## 12. What "Inductive" Means: Successor-Inductive Classes and $\omega$
+
+### 12.1 Disambiguating "Inductive" in Class Theory
+Several distinct induction principles exist in set and class theory:
+1. **Successor-Induction (Peano Induction / $0$-$\sigma$-Induction / Countable Mathematical Induction)**:
+   Closure under $0 = \emptyset$ and ordinal successor $\sigma(a) = a \cup \{a\}$.
+2. **Transfinite $\in$-Induction on a Well-Founded Transitive Class** (Catalog Entry **3.70**):
+   $$(\mathrm{Tr}(K) \land (\mathrm{E\ Fr\ }K)) \rightarrow (((K \cap \mathcal{P}A) \subseteq A) \rightarrow (K \subseteq A))$$
+3. **Powerclass / Subset $\mathcal{P}$-Induction** (defining the class $\mathbf{W}$ of well-founded sets in `foundations/120_induction_recursion.tex`):
+   $$\forall (Q:\mathsf{Class}),\ (\mathcal{P}Q \subseteq Q) \rightarrow (\mathbf{W} \subseteq Q)$$
+
+In Catalog Entry **3.55** ($\mathrm{Ind}(X)$), the word *"inductive"* is used in the **smallest, narrowest possible sense** — namely **successor-inductive** (or **Peano-inductive** / **$0$-successor-closed**):
+$$\mathrm{Ind}(X) \iff (\emptyset \in X) \land \left(\forall (a:\mathsf{Class}),\ (a \in X) \rightarrow ((a \cup \{a\}) \in X)\right).$$
+
+### 12.2 $\omega$ as the $\subseteq$-Minimal Successor-Inductive Class (and Smallest Successor-Inductive Ordinal)
+In Catalog Entry **3.56**, $\omega$ is defined as the intersection of all successor-inductive classes:
+$$\forall (x:\mathsf{Class}),\ (x \in \omega) \iff \left(\forall (Q:\mathsf{Class}),\ \mathrm{Ind}(Q) \rightarrow (x \in Q)\right).$$
+Together with Catalog Entry **3.59** ($\vdash \mathrm{Ind}(\omega)$), this definition immediately establishes two fundamental characterizations of $\omega$:
+1. **$\subseteq$-Minimal (Least) Successor-Inductive Class**:
+   $\omega$ is the **minimal (least) element among all successor-inductive (Peano-inductive) classes in the subclass ($\subseteq$) order**:
+   $$\mathrm{Ind}(\omega) \land \forall (Q:\mathsf{Class}),\ \mathrm{Ind}(Q) \rightarrow (\omega \subseteq Q).$$
+   This universal property is the direct class-theoretic statement of **simple countable mathematical (Peano) induction up to $\omega$**: any class $Q$ (i.e., any property of sets) that contains $\emptyset$ and is closed under $a \mapsto a \cup \{a\}$ contains all of $\omega$ ($\omega \subseteq Q$).
+2. **Smallest Successor-Inductive Ordinal**:
+   Combined with the Axiom of Infinity **3.57** ($\omega\ \mathsf{set}$), $\mathrm{Tr}(\omega)$ (**3.61**), and $\mathrm{Ord}(\omega)$ (**3.62**), $\omega \in \mathbf{On}$ (**3.63**) is the smallest successor-inductive ordinal.
+

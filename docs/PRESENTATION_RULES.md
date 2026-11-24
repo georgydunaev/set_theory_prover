@@ -1,0 +1,62 @@
+# Presentation rules
+
+How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/generated/`),
+in generated text files and in documentation. These rules are implemented by the SML generators
+in `program/` (`html_generator.ML`, `symbol_pages.ML`, `nbg_html_generator.ML`,
+`export_theory_db.ML`). What the entities *are* is defined in `../FACTBOOK.md`; concrete notation
+is in `../NOTATION.txt`.
+
+## Generation
+
+- Everything in `obeliskproofassistant.github.io/generated/` is written by the SML generators.
+  Never edit it by hand, never post-process it with scripts or regular expressions, and never use
+  CSS or JS to hide or swap formula tokens.
+- Regenerate with
+  `cd /botworkspace/set_theory_prover/program && poly -q --maxheap 3300 --use export_theory_db.ML </dev/null`
+  (about 7 minutes; run detached). Do not edit generator sources while it runs: it reads them
+  late.
+- Every generated file starts with a header naming its sources, its generator and the exact
+  regeneration command.
+- `obeliskproofassistant.github.io/frozen/` holds old hand-made pages. It is not linked from the
+  navigation and is never edited.
+
+## Formulas
+
+- Every token of a Unicode, LaTeX or ASCII formula is a link to its symbol page.
+- ASCII formulas put spaces around binary infix operators (`" in "`, `" /\\ "`, `" --> "`).
+- Bound variables default to type `Class`: `{x : Class | φ(x)}`, never `Set`.
+- Side conditions are printed directly, for example `Fm.FFI((t:X.Expression), x, (𝛗:Fm))`,
+  `NFV(X, x, (𝛃:Fm))`, `(t : X)`, `(x : Variable)`. They are never wrapped in antiquotation brackets
+  `⟦…⟧`.
+- Every printed formula carries a small yellow metalevel badge: `0` for an object formula, `1` for a
+  side condition or judgment (FACTBOOK §6).
+- In plain-text rule displays, premises and conclusion are separated by the inference bar ` ─── `,
+  not by `⊢`.
+
+## Variables and tooltips
+
+- Binders are coloured like bound variables (`BOUND_OBJ_VAR_COLOR`, `ansi-light-yellow`).
+- Tooltips: a free occurrence reads `"Free class variable x"`, a bound occurrence reads
+  `"Bound class variable x"`, and a binder reads `"Bound class variable x (binder)"`. Never use
+  "free class" or "bound class" (FACTBOOK §4).
+
+## Pages
+
+- List pages (`manual.html`, `variant1.html`) show formulas and a "Scheme of Types" row. The
+  "Proof Term" and "SML Kernel AST" rows appear only on an entry's own page
+  (`generated/proofs/<Name>.html`).
+- Every distinct symbol has its own page `generated/symbols/<slug>.html`. The two exceptions are
+  paired delimiters (`( )`, `[ ]`, `{ | }`, `‹ ›`, `⟦ ⟧`, `⦃ ⦄`, `⟨ ⟩`, `let … in`,
+  `IF … THEN … ELSE … FI`), which share one page, and letters used as variables
+  (`symbols/variables.html`, `symbols/formula-metavariables.html`).
+- Status words such as "Verified" are printed only when they come from a kernel check during
+  generation, never from hand-written strings.
+
+## Text style (all projects)
+
+- No emojis in UI, headers, links, badges or documentation. The one exception is `‼` next to the
+  cross-site links between `obeliskproofassistant.github.io/about.html` and
+  `georgydunaev.github.io/aboutme.html`, documented in the `.dev.md` file next to each page.
+  Mathematical symbols (`∀ ∃ ∈ ⊆ ⟦ ⟧ ⊢ ⟹` and so on) are not emojis.
+- No arrows (`→ ← ↑ ↓`) in names, titles, buttons or link text. Inside formulas arrows are syntax.
+- Link text is a short name (`MKTD1`, `MKTD2`), not a definition.

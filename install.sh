@@ -140,5 +140,5 @@ echo -e "${BOLD}${GREEN}✓ All Obelisk dependencies and runtime engines are rea
 echo -e "${BOLD}${GREEN}====================================================================${RESET}"
 echo -e "Next steps:"
 echo -e "  - Run the build script to compile the catalog and PDFs: ${CYAN}bash build.sh${RESET}"
-echo -e "  - Read self-instructions for theoretical details:        ${CYAN}cat instructions.txt${RESET}"
+echo -e "  - Read the workflow and layout:                          ${CYAN}cat PROJECT.dev.md${RESET}"
 echo -e ""
