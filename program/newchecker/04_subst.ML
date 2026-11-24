@@ -90,8 +90,10 @@ in
   case at of
     EVar    (v:Variable) =>
          (* [EVar] at this level denotes a variable of the element type.
-            It is the queried typed variable exactly when both the name and
-            the type agree. *)
+            [WHY] Only the NAME is compared (the comment used to say "name and type"):
+            an EVar carries no type here, so a same-named variable of another type also
+            counts as free.  This over-approximates freeness, which is the safe direction
+            for capture and eigenvariable checks. *)
          (Variable_eq v w)
   | EInject (ha:''a_expre) =>
          (a_Expre_isFree ifz ha)

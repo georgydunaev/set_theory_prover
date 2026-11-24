@@ -80,15 +80,19 @@ fun Weakening_Stmt_Expression (A:Truth.Expression(* expression*)) ((EInject (HA 
 ;
 
 (* fun Ctx2Ctx_Expression = *)
+(* [WHY] Append of two formula-list expressions.  The previous body returned the EMPTY list
+   whenever the first list was non-empty ("TODO!!!!").  It has no caller yet; it is the append
+   that the list-expression representation of contexts (Ctx_Expre_id) needs for Weak/InCtx. *)
 fun Truth_Expression_List_Expression_concat
-(EInject (HL l1):Truth.Expression.Expre erpxE_List_Expre sion)
-(EInject (HL l2):Truth.Expression.Expre erpxE_List_Expre sion)
+(e1:Truth.Expression.Expre erpxE_List_Expre sion)
+(e2:Truth.Expression.Expre erpxE_List_Expre sion)
 : Truth.Expression.Expre erpxE_List_Expre sion
 =
-  case l1 of
-    LpNil => EInject (HL l2)
-  | LpCons (fee, EInject (HL w)) => EInject (HL LpNil)
-  (** of 'a * 'self  TODO!!!! **)
+  case e1 of
+    EInject (HL LpNil) => e2
+  | EInject (HL (LpCons (fee, rest))) =>
+      EInject (HL (LpCons (fee, Truth_Expression_List_Expression_concat rest e2)))
+  | _ => raise (excErr "Truth_Expression_List_Expression_concat: not a concrete list")
 ;
 
 (** Rule: Weak **)
