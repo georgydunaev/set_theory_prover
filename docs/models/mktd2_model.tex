@@ -1,0 +1,247 @@
+% set_theory_prover/docs/models/mktd2_model.tex
+% The ideal mathematical model of the MKTD2 language and calculus, compared with the
+% implementation (program/dependent_syntax.ML, dependent_eval.ML, dependent_typechecker.ML,
+% verified_theorems.ML).  Build: pdflatex mktd2_model.tex (twice).
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newcommand{\Type}[1]{\mathsf{Type}_{#1}}
+\newcommand{\Prop}{\mathsf{Prop}}
+\newcommand{\Set}{\mathsf{Set}}
+\newcommand{\Class}{\mathsf{Class}}
+\newcommand{\Nat}{\mathsf{Nat}}
+\newcommand{\Id}{\mathsf{Id}}
+\newcommand{\refl}{\mathsf{refl}}
+\newcommand{\fst}{\mathsf{fst}}
+\newcommand{\snd}{\mathsf{snd}}
+\newcommand{\natrec}{\mathsf{natrec}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\conv}{\equiv}
+
+\title{MKTD2: an ideal model of the language and calculus,\\ and where the implementation departs from it}
+\author{Obelisk project (set\_theory\_prover)}
+\date{Describes the code at commit \code{4b1cb11}, 2026-11-24}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+MKTD2 is the second formal system of the Obelisk project: a dependent type theory with
+propositions as types, made classical by postulates. This note writes down the mathematical object
+that the SML checker is meant to implement: a pure type system with an impredicative,
+proof-irrelevant $\Prop$, predicative universes $\Type{i}$, $\Sigma$, $\Id$, refinement types
+and natural numbers, over a global signature of postulated constants. Every rule below is read off the code.
+Section~\ref{sec:gaps} then lists, item by item, where the implementation differs from the
+ideal model. Most items are couplings, where one construct is doing two jobs. The list is meant
+as a work plan, not as criticism.
+\end{abstract}
+
+\section{Scope and sources}
+The trusted base of MKTD2 is three files (FACTBOOK~\S1):
+\code{dependent\_syntax.ML} (83 lines, the term grammar), \code{dependent\_eval.ML} (substitution,
+evaluation, conversion) and \code{dependent\_typechecker.ML} (bidirectional checking). The theorem
+library \code{verified\_theorems.ML} supplies the global context of postulated constants and the
+records checked against it. MKTD2 and MKTD1 share a domain (classes of a Morse--Kelley model with
+universes) but are separate systems; this note does not touch MKTD1.
+
+\section{Syntax}
+\begin{definition}[Raw terms]
+Let $\mathcal V$ be a countable set of variables and $\mathcal C$ a set of constant names.
+\[
+\begin{array}{rcl}
+s & ::= & \Type{i} \;(i\in\mathbb N) \mid \Prop \mid \Set \mid \Class \mid \Nat\\
+t,u,A,B & ::= & s \mid x \mid c \mid \underline n \mid \mathsf{succ}\,t
+ \mid \Pi x{:}A.\,B \mid \Sigma x{:}A.\,B \mid \Id_A(t,u) \mid \{x{:}A \mid P\}\\
+ & \mid & \lambda x{:}A.\,t \mid t\,u \mid (t,u) \mid \fst\,t \mid \snd\,t \mid \refl\,t
+ \mid \natrec(P,b,s,n) \mid \mathsf{let}\ x{:}A=t\ \mathsf{in}\ u
+\end{array}
+\]
+with $x\in\mathcal V$, $c\in\mathcal C$, $n\in\mathbb N$. The binders are $\Pi,\Sigma,\lambda$, the
+refinement $\{x{:}A\mid P\}$ and $\mathsf{let}$. Terms are identified up to $\alpha$-conversion.
+\end{definition}
+This is exactly \code{datatype Term}. Variables and constants are both strings in the
+implementation; they are distinguished by the constructors \code{Var} and \code{Const}.
+
+\begin{definition}[Declarations]
+A program is a list of declarations $\mathsf{val}\ x : A = t$, $\mathsf{fun}\ f\,(x_1{:}A_1)\dots(x_n{:}A_n) : B = t$
+(non-recursive: $f$ is not in scope in $t$), and $\mathsf{type}\ T\,(x_1{:}A_1)\dots = B$.
+\end{definition}
+
+\section{The ideal calculus}
+\subsection{Sorts}
+The ideal model is the pure type system with
+\[
+\mathcal S = \{\Prop\}\cup\{\Type{i} : i\in\mathbb N\},\qquad
+\mathcal A = \{\Prop:\Type0,\ \Type i:\Type{i+1}\},
+\]
+\[
+\mathcal R = \{(s,\Prop,\Prop) : s\in\mathcal S\}\cup\{(\Type i,\Type j,\Type{\max(i,j)})\}\cup\{(\Prop,\Type j,\Type j)\}.
+\]
+The base types are $\Nat:\Type0$, $\Set:\Type0$ and $\Class:\Type1$. The axioms are implemented by
+\code{infer} on sorts; the rules by \code{infer (Pi \_)} with $\mathsf{sortLevel}(\Prop)=0$.
+
+\subsection{Typing}
+A context $\Gamma$ is a list $x_1{:}A_1,\dots,x_n{:}A_n$. Judgements are $\Gamma\vdash t\Rightarrow A$
+(inference) and $\Gamma\vdash t\Leftarrow A$ (checking), and $\Gamma\vdash A\ \mathsf{sort}\ s$ abbreviates
+$\Gamma\vdash A\Rightarrow B$ with $B\conv s\in\mathcal S$ (\code{sortOf}).
+\begin{mathpar}
+\inferrule{(x{:}A)\in\Gamma}{\Gamma\vdash x\Rightarrow A}
+\and
+\inferrule{\Gamma\vdash A\ \mathsf{sort}\ s_1 \\ \Gamma,x{:}A\vdash B\ \mathsf{sort}\ s_2}
+{\Gamma\vdash \Pi x{:}A.B\Rightarrow s_3}\ ((s_1,s_2,s_3)\in\mathcal R)
+\and
+\inferrule{\Gamma\vdash A\ \mathsf{sort}\ s_1 \\ \Gamma,x{:}A\vdash B\ \mathsf{sort}\ s_2}
+{\Gamma\vdash \Sigma x{:}A.B\Rightarrow \sigma(s_1,s_2)}
+\and
+\inferrule{\Gamma\vdash A\ \mathsf{sort}\ s\\ \Gamma\vdash t\Leftarrow A\\ \Gamma\vdash u\Leftarrow A}{\Gamma\vdash\Id_A(t,u)\Rightarrow\Prop}
+\and
+\inferrule{\Gamma\vdash A\ \mathsf{sort}\ s\\ \Gamma,x{:}A\vdash P\Leftarrow\Prop}{\Gamma\vdash\{x{:}A\mid P\}\Rightarrow s}
+\and
+\inferrule{\Gamma\vdash A\ \mathsf{sort}\ s\\ \Gamma,x{:}A\vdash t\Rightarrow B}{\Gamma\vdash\lambda x{:}A.t\Rightarrow\Pi x{:}A.B}
+\and
+\inferrule{\Gamma\vdash f\Rightarrow \Pi x{:}A.B\\ \Gamma\vdash u\Leftarrow A}{\Gamma\vdash f\,u\Rightarrow B[u/x]}
+\and
+\inferrule{\Gamma\vdash t\Leftarrow A\\ \Gamma\vdash u\Leftarrow B[t/x]}{\Gamma\vdash (t,u)\Leftarrow\Sigma x{:}A.B}
+\and
+\inferrule{\Gamma\vdash p\Rightarrow\Sigma x{:}A.B}{\Gamma\vdash\fst\,p\Rightarrow A}
+\and
+\inferrule{\Gamma\vdash p\Rightarrow\Sigma x{:}A.B}{\Gamma\vdash\snd\,p\Rightarrow B[\fst\,p/x]}
+\and
+\inferrule{\Gamma\vdash t\Leftarrow A\\ u\conv t\\ v\conv t}{\Gamma\vdash\refl\,t\Leftarrow\Id_A(u,v)}
+\and
+\inferrule{\Gamma\vdash t\Rightarrow A\\ A\conv B}{\Gamma\vdash t\Leftarrow B}
+\end{mathpar}
+where $\sigma(\Prop,\Prop)=\Prop$ and otherwise $\sigma(s_1,s_2)=\Type{\max(\ell(s_1),\ell(s_2))}$:
+a strong sum over a large carrier is never a proposition (Coquand's paradox;
+\code{dependent\_typechecker.ML.dev.md}). The remaining rules are standard:
+$\underline n\Rightarrow\Nat$, $\mathsf{succ}$, $\natrec$ with motive $P:\Nat\to s$, base
+$b\Leftarrow P\,0$, step $\Pi n{:}\Nat.\,P\,n\to P(\mathsf{succ}\,n)$, result $P\,n$, and $\mathsf{let}$.
+
+\subsection{Conversion}
+Ideally $\conv$ is the congruence generated by
+\begin{gather*}
+(\lambda x{:}A.t)\,u\to_\beta t[u/x],\qquad \fst(t,u)\to t,\qquad \snd(t,u)\to u,\\
+\natrec(P,b,s,0)\to b,\qquad \natrec(P,b,s,\mathsf{succ}\,n)\to s\,n\,\natrec(P,b,s,n),
+\end{gather*}
+$\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\to_\zeta u[t/x]$, $\eta$ for $\Pi$, and $\delta$-unfolding of
+\emph{defined} constants $c := t$ taken from a definitions environment $\Delta$.
+
+\subsection{Signature and classical logic}
+The theory is fixed by a global signature $\Sigma_0$ of postulated constants $c : A$
+(the list \code{globalTheoremContext} in \code{verified\_theorems.ML}). Logic is encoded
+(\code{fun Impl}, \code{And}, \code{Or}, \code{Forall}, \code{Exists} there):
+\begin{gather*}
+A\to B := \Pi\_{:}A.\,B,\qquad A\wedge B := \Sigma\_{:}A.\,B,\qquad
+A\vee B := \Pi C{:}\Prop.\,(A\to C)\to(B\to C)\to C,\\
+\forall x{:}A.\,B := \Pi x{:}A.\,B,\qquad \exists x{:}A.\,B := \Sigma x{:}A.\,B.
+\end{gather*}
+MKTD2 is classical: $\Sigma_0$ contains \code{ax\_dneg\_elim} $: \Pi P{:}\Prop.\,\neg\neg P\to P$ and
+\code{ax\_peirce} (FACTBOOK~\S1).
+
+\subsection{Intended semantics}
+The intended model is set-theoretic with proof irrelevance: $\Prop=\{0,1\}$ (impredicative
+$\Pi$ into $\Prop$ is the infimum), $\Type i$ is the $i$-th Grothendieck universe of the background
+MK model, $\Class$ is the collection of all classes (hence in $\Type1$, not $\Type0$), $\Set$ the
+sets, and each postulate $c:A$ is interpreted by an element of $\llbracket A\rrbracket$, which for
+$A$ in $\Prop$ means that $\llbracket A\rrbracket=1$. A record is \emph{correct} when its
+statement is a proposition and its proof term checks against it in $\Sigma_0$.
+
+\section{Where the implementation departs from the model}\label{sec:gaps}
+Each item names the code, says what the ideal model asks for, and suggests the smallest
+change. Items~1--4 are about coupling: one construct doing two jobs.
+
+\begin{enumerate}[label=\textbf{M\arabic*.},leftmargin=*]
+\item \textbf{$\Prop$ is used both as a sort and as a type of truth values.}
+$\Prop$ is the sort of propositions ($\Pi$ into $\Prop$, $\code{ax\_peirce}$ quantifies over
+$P{:}\Prop$). At the same time the constants \code{true}, \code{false}, \code{True},
+\code{False} are all declared $:\Prop$. Atomic formulas are written
+$\Id_\Prop(\code{In}\,x\,y,\ \code{true})$ (\code{fun In} in \code{verified\_theorems.ML}), so each
+atom is a proposition $\code{In}\,x\,y$ that is then compared with another proposition by
+equality. In the model this is harmless (both sides are in $\{0,1\}$). But it doubles every atom,
+it forces conversion to unfold through $\Id$, and it puts four constants where the model has
+two. \code{True} and \code{false} are not used in any record. \code{true} and \code{False}
+are used (8 and 93 occurrences). \emph{Ideal:} either (a) predicates are $\Prop$-valued and
+atoms are just $\code{In}\,x\,y:\Prop$, with $\top,\bot$ as the only truth constants, or (b) a separate
+$\mathsf{Bool}$ type with a reflection $\mathsf{is\_true}:\mathsf{Bool}\to\Prop$. (a) is the
+smaller change.
+
+\item \textbf{Term formers and set-theoretic constants share names.}
+The $\Sigma$-introduction $(t,u)$ is the constructor \code{Pair}, while \code{Const "Pair"} is
+the class-level pair, which evaluation rewrites to \code{DunaevPair}. The type former $\Sigma$ is
+\code{Sigma}, while \code{Const "Sigma"} is the class-level dependent-sum model. \code{unfoldDefs}
+also mentions \code{OPair} in the rule for $\code{In}\,\code{(OPair}\ x\ y)\,(\code{Sigma}\,b)$;
+FACTBOOK~\S7 requires Kuratowski and Dunaev pairs never to be identified. \emph{Ideal:}
+object-language constants live in their own namespace (e.g.\ \code{cls.pair}).
+
+\item \textbf{Definitions are hard-wired in conversion.}
+\code{DependentEval.unfoldDefs} contains about twenty fixed unfolding rules (\code{Set},
+\code{isSet}, \code{Proper}, \code{Subset}, \code{Ord}, \code{Func}, membership in \code{omega},
+\code{BinUnion}, \code{Union}, \code{Singleton}, \code{UPair}, \code{SubstVar}, \dots), and
+\code{eval} has further $\delta$-like rules (\code{In t EmptySet} $\to$ \code{False},
+\code{In t V} $\to$ \code{isSet t}, truth tables of \code{And}/\code{Or}). They are part
+of the trusted base, they are not listed anywhere as definitions, and they never appear in a
+record's footprint. For that reason the generated ``Definitions Used'' row is empty for every MKTD2 record. Note also that
+$\code{eval}$ takes an environment $\Delta$, but every call passes \code{[]}. \emph{Ideal:} a
+definitions environment $\Delta$ of $c := t : A$, each checked once, $\delta$-unfolding from
+$\Delta$ only, and $\delta$-steps recorded so that footprints are exact.
+
+\item \textbf{Equality: formation without elimination.}
+$\Id_A(t,u)$ has formation and $\refl$, but no eliminator ($J$ or transport). Every use of
+equality goes through postulates such as \code{ax\_eq\_subst}, \code{ax\_eq\_sym} and
+\code{ax\_eq\_trans}, stated for $\Class$ only. Also $\Id_A(t,u):\Prop$ for every $A$, which in
+the proof-irrelevant model means equality is extensional and proof-irrelevant, as intended.
+\emph{Ideal:} one rule $J$ (or transport for $\Prop$-valued motives). The three postulates then become theorems.
+
+\item \textbf{Refinement types have formation only.}
+$\{x{:}A\mid P\}$ is formed (in the sort of $A$) but has no introduction ($\langle t,p\rangle$)
+or elimination (projection to $A$, proof of $P$). It is therefore inert. \emph{Ideal:} either remove it or add
+both rules. \code{dependent\_typechecker.ML.dev.md} warns to re-check universe levels before adding them.
+
+\item \textbf{\textsf{let} has no $\delta$ in typing.}
+In inference mode, $\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u$ returns the type of $u$ in
+$\Gamma,x{:}A$, which may still contain $x$ (the bound variable escapes its scope). In
+checking mode, $x$ is not known to be equal to $t$. \emph{Ideal:} $\Gamma\vdash u\Rightarrow B$
+in $\Gamma,x{:}A{:=}t$ and result $B[t/x]$ (or contexts with definitions).
+
+\item \textbf{The global context is not a telescope.}
+\code{illFormedContextEntries} checks each declared type against the \emph{whole} context, so
+entries may refer to later entries and to themselves. \emph{Ideal:} $\Sigma_0$ is a telescope
+$c_1{:}A_1,\dots,c_n{:}A_n$ with $c_1{:}A_1,\dots,c_{k-1}{:}A_{k-1}\vdash A_k\ \mathsf{sort}\ s$.
+This is cheap to check and rules out circular postulates.
+
+\item \textbf{$\exists$ over classes is not a proposition.}
+With $\exists x{:}A.B := \Sigma x{:}A.B$ and $\Class:\Type1$, the formula $\exists x{:}\Class.\,\varphi$ is in
+$\Type1$, not in $\Prop$, while $\vee$ uses the impredicative encoding and is in $\Prop$. So
+``$\exists x.\varphi$ is a proposition'' fails, and $\exists$ cannot be the argument of a
+$\Prop$-quantifier such as \code{ax\_dneg\_elim}. \emph{Ideal:} a weak existential in $\Prop$,
+$\exists x{:}A.B := \Pi C{:}\Prop.(\Pi x{:}A.\,B\to C)\to C$ (or a primitive squash). Keep the strong $\Sigma$ for
+data.
+
+\item \textbf{Conversion is fuel-bounded and partial.}
+\code{eval} stops after 20\,000 steps and returns the term reached; it does not reduce under
+$\lambda$; $\eta$ is recognised only for the pattern $\lambda x.\,f\,x$ against $f$ (and the
+$\fst$/$\snd$ constants). This makes $\conv$ incomplete, so some correct terms are rejected. It does not
+make it unsound, because conversion only ever succeeds on syntactically ($\alpha$-)equal normal
+forms. \emph{Ideal:} normalisation by evaluation with full $\beta\eta$; fuel only as a resource
+bound reported as an error, not as a silent stop.
+
+\item \textbf{No cumulativity and non-dependent pair inference.}
+$\Prop:\Type0$ but there is no subsumption $\Type i\le\Type{i+1}$; an inferred pair gets the
+non-dependent type $A\times B$. Both are standard simplifications. They should be stated so
+that statements are written at the right level.
+\end{enumerate}
+
+\section{Suggested order of work}
+M1 (one truth-value discipline) and M3 (definitions as data) change most records but simplify the
+trusted base the most. M6 and M7 are small and close soundness-relevant gaps in the meta-theory
+of the checker. M8 should be decided before more $\exists$-statements are added.
+M2, M4, M5, M9 and M10 are local.
+
+\end{document}

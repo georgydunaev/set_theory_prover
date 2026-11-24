@@ -1,0 +1,286 @@
+% set_theory_prover/docs/models/mktd1_model.tex
+% The ideal mathematical model of the MKTD1 language and calculus, compared with the
+% implementation (program/types/typetheory.ML, program/newchecker/01_core_ast.ML .. 07_theorems.ML).
+% Build: pdflatex mktd1_model.tex (twice).
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem,array}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{definition}{Definition}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Class}{\mathsf{Class}}
+\newcommand{\Fm}{\mathsf{Fm}}
+\newcommand{\Ty}{\mathsf{Type}}
+\newcommand{\STy}{\mathsf{SmallType}}
+\newcommand{\Ctx}{\mathsf{Ctx}}
+\newcommand{\Stmt}{\mathsf{Stmt}}
+\newcommand{\Th}{\mathsf{Theory}}
+\newcommand{\Prf}{\mathsf{Prf}}
+\newcommand{\Var}{\mathsf{Var}}
+\newcommand{\Expr}[1]{#1.\mathsf{Expression}}
+\newcommand{\q}[1]{\langle #1\rangle}          % quotation (NOTATION.txt: angle brackets)
+\newcommand{\aq}[1]{\llbracket #1\rrbracket}    % antiquotation / evaluation
+\newcommand{\T}{\mathcal T}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Holds}{\mathsf{Holds}}
+
+\title{MKTD1: an ideal model of the language and calculus,\\ and where the implementation departs from it}
+\author{Obelisk project (set\_theory\_prover)}
+\date{Describes the code at commit \code{4b1cb11}, 2026-11-24}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+MKTD1 is the first formal system of the Obelisk project: a classical sequent calculus for
+Morse--Kelley class theory with universes, with typed quantifiers and a reflection layer
+(quotation, antiquotation, provability $\Holds$). Its syntax is implemented in Standard ML,
+which has only parametric polymorphism. The many syntactic sorts are written as polymorphic
+``pattern'' datatypes, tied together through a generic expression layer. This note states the
+mathematical object that this encoding approximates: a many-sorted signature, closed under a sort
+constructor $s\mapsto\Expr{s}$ with quotation and antiquotation. It then states the calculus on
+statements $(T,\Gamma\vdash\varphi)$, lists the dual pairs of constructors, and gives an itemised
+list of departures of the code from the model.
+\end{abstract}
+
+\section{Scope and sources}
+Syntax: \code{program/types/typetheory.ML} (datatypes) and \code{program/newchecker/01\_core\_ast.ML}.
+Substitution and freeness: \code{04\_subst.ML}. Rules: \code{05\_rules.ML},
+\code{06\_definitions.ML}. Kernel: \code{07\_theorems.ML}
+(\code{structure ThmWithPrf :> THM\_KERNEL}). Definitions of the entities: FACTBOOK. Notation:
+\code{NOTATION.txt}; in particular quotation is written with angle brackets $\q{\varphi}$
+(Unicode $\text{\guilsinglleft}\varphi\text{\guilsinglright}$) and antiquotation/evaluation with
+white square brackets $\aq{u}$.
+
+\section{The ideal syntax}
+
+\subsection{Sorts}
+\begin{definition}[Sorts]
+The base sorts are
+\[
+B=\{\Class,\ \Fm,\ \Ty,\ \STy,\ \Ctx,\ \Stmt,\ \Th,\ \Prf,\ \Var,\ \mathsf{Bool},\ \mathsf{Unit},\ \mathsf{String}\}.
+\]
+The sorts are the closure $S$ of $B$ under one sort constructor: $s\in S\Rightarrow\Expr{s}\in S$.
+The \emph{metalevel} of $\Expr{\cdots\Expr{b}}$ ($n$ times) is $n$.
+\end{definition}
+$\Fm$ is \code{Truth.Expression} (FACTBOOK~\S4): a formula is already an expression of a truth
+value, so $\Fm$ sits at level~1 over $\mathsf{Bool}$, while $\Class$ is the sort of class
+\emph{terms}. $\Ty$ is the sort of conglomerate types (\code{Huge\_Col}) and $\STy$ the
+set-sized types (\code{Small\_Col}). The ``large object'' sort $\mathsf{Obj}$ (\code{Large\_Obj}) is
+the tagged sum of the term sorts that can be substituted for a variable: $\Class$, $\Fm$, families,
+small objects, and declarations $\mathsf{dec}(c,A)$.
+
+\subsection{Signature}
+A signature $\Sigma$ assigns to each constructor a profile $s_1\cdots s_n\to s$, and to each binder
+a profile $(x{:}A).\,s_1\to s$. The implemented signature, read off the pattern datatypes, is:
+\begin{align*}
+\Class\ \ni\ t ::={}& \emptyset \mid \mathsf{Sets} \mid \mathsf{On} \mid \omega
+ \mid \mathcal P(t) \mid \mathsf{Dom}(t) \mid \{t\} \mid \{t,t\} \mid (t,t)\\
+ &\mid t[t] \mid t`t \mid t\cap t \mid t\cup t \mid \textstyle\bigcap t\mid\bigcup t \mid |t| \\
+ &\mid \{x\mid\varphi\} \mid \varepsilon x.\varphi \mid \iota x.\varphi
+ \mid f(\vec v)\ (\text{defined symbol})\\
+ &\mid \mathsf{Enc}(o) \mid \mathsf{FV}(e) \mid \mathsf{CtxFV}(\Gamma)\\
+\Fm\ \ni\ \varphi ::={}& \bot\mid\top\mid\neg\varphi\mid\varphi\to\varphi\mid\varphi\leftrightarrow\varphi
+ \mid\varphi\wedge\varphi\mid\varphi\vee\varphi\\
+ &\mid \forall(x{:}A).\varphi \mid \exists(x{:}A).\varphi \mid \exists^{\le1}(x{:}A).\varphi\mid \exists!(x{:}A).\varphi\\
+ &\mid t\in t \mid t=t \mid P(\vec v)\ (\text{defined predicate})\\
+ &\mid \Holds(S) \mid \mathsf{FFI}(e,e,x) \mid \mathsf{IFV}(x,e)\mid\mathsf{CtxIFV}(x,\Gamma)\\
+\Ty\ \ni\ A ::={}& \mathsf{Set}\mid\Class\mid\mathsf{Family}\mid \mathsf{small}(a)\mid \kappa(\vec A)\quad(\kappa\ \text{a type constructor})\\
+\Stmt\ \ni\ S ::={}& (T,\ \Gamma\vdash\varphi)\qquad
+\Ctx\ \ni\ \Gamma ::= [\varphi_1,\dots,\varphi_n]\\
+\Th\ \ni\ T ::={}& \T\mid\F\mid\mathcal E\mid\mathcal W
+\end{align*}
+The binders are $\{x\mid\cdot\}$, $\varepsilon$, $\iota$ (binding a $\Class$ variable) and
+$\forall,\exists,\exists^{\le1},\exists!$ (binding a typed variable $x{:}A$, default $A=\Class$).
+
+\subsection{The expression closure}
+\begin{definition}[Expressions]
+For each sort $s$, the set $E_s$ is the least family of sets closed under
+\begin{enumerate}[nosep]
+\item variables: $x\in E_s$ for $x\in\Var$ (\code{EVar});
+\item constructors of $\Sigma$ with result sort $s$ (\code{EInject}), with binders
+      as above;
+\item antiquotation and evaluation: $\aq{u}\in E_s$ for $u\in E_{\Expr{s}}$ (\code{EAnti},
+      \code{EEval});
+\item explicit substitution $e[o/x]\in E_s$ for $e\in E_s$, $o\in E_{\mathsf{Obj}}$ (\code{ESubst});
+\item conditional $\mathsf{if}\ \varphi\ \mathsf{then}\ e\ \mathsf{else}\ e'\in E_s$ for
+      $\varphi\in E_\Fm$ (\code{EIf});
+\item and, at sort $\Expr{s}$, quotation $\q{e}\in E_{\Expr{s}}$ for $e\in E_s$ (\code{HQuote}),
+      coding \code{HCode} and a quoted substitution \code{HSubst}.
+\end{enumerate}
+\end{definition}
+Quotation raises the metalevel by one and antiquotation lowers it by one. On closed
+expressions they are mutually inverse: $\aq{\q{e}}=e$ (FACTBOOK~\S6).
+
+\paragraph{Why SML cannot say this directly.}
+The family $(E_s)_{s\in S}$ is a \emph{nested} (non-regular) inductive type. In SML it is
+\code{'a expression} with \code{EAnti of 'a expression expre expression}, where the type parameter changes inside its
+own definition. Any function over all levels needs \emph{polymorphic recursion}, which SML does not
+support (\code{01\_core\_ast.ML}, header comment). The implementation therefore unrolls a fixed
+number of levels (currently up to $\Expr{\Expr{\Expr{\Fm}}}$) and writes one function per level
+(e.g.\ \code{Truth\_Expression\_isFree} and \code{Truth\_Expression\_Expression\_isFree}). A second
+consequence: each sort is first defined as a polymorphic \emph{pattern functor} (\code{Class\_p},
+\code{Truth\_p}, \dots, with up to 12 type parameters for \code{Prf\_p}) and then tied with the
+others in one large mutual recursion. Mathematically this is just the initial algebra of the
+signature $\Sigma$ extended by items 1--6. The type parameters exist only because SML has no
+sort-indexed families.
+
+\subsection{Object level and metalevel formulas}
+$\Fm_0\subset\Fm$ is the set of formulas without $\Holds$, $\mathsf{FFI}$, $\mathsf{IFV}$,
+$\mathsf{CtxIFV}$, antiquotation/evaluation, $\mathsf{FV}$, $\mathsf{CtxFV}$ and $\mathsf{Enc}$
+(\code{KernelDefinitions.is\_object\_level\_fm0}, FACTBOOK~\S3). Class comprehension and kernel
+definitions accept only $\Fm_0$. This blocks the diagonal lemma for $(\F,[\,]\vdash\cdot)$.
+
+\section{Intended semantics}
+Fix a background model $M$ of MK with a proper class of Grothendieck universes. Then
+$\aq{\Class}$ is the classes of $M$, $\aq{\mathsf{Bool}}=\{0,1\}$, and
+$\aq{\Ty}$ is the predicates $\aq{\Class}\to\aq{\mathsf{Bool}}$ (conglomerates; $\Class$ is the
+constant-true predicate, FACTBOOK~\S4). Formulas in $\Fm_0$ are evaluated under assignments
+$\rho:\Var\to\aq{\Class}$ ($\aq{\varphi}_\rho$); a typed quantifier $\forall(x{:}A)$ ranges over the
+classes satisfying $A$. The theories are: $\T$, an r.e.\ consistent theory (MK + universes);
+$\F$, a complete Henkin extension of $\T$ that is not r.e.; $\mathcal E$, an elementary
+metatheory; and $\mathcal W$, an arbitrary theory (FACTBOOK~\S2). The formula
+$\Holds(T,\Gamma\vdash\varphi)$ means that the statement is derivable.
+
+\section{The calculus}
+The judgement is the statement $(T,\Gamma\vdash\varphi)$. A derivation is a tree of rule
+applications (\code{Prf}). The kernel accepts a statement only as the result of a rule
+(abstract \code{Thm}).
+\begin{mathpar}
+\inferrule{ }{(T,[A]\vdash A)}\ \mathsf{Ident}
+\and
+\inferrule{(T,\Gamma_1\vdash A)\\ (T,\Gamma_2\vdash B)}{(T,\Gamma_1,(\Gamma_2\setminus A)\vdash B)}\ \mathsf{Cut}
+\and
+\inferrule{(T,\Gamma\vdash B)}{(T,A,\Gamma\vdash B)}\ \mathsf{Weakening}
+\and
+\inferrule{(T,\Gamma\vdash A[t/x])}{(T,\Gamma\vdash\exists(x{:}A_t).A)}\ \mathsf{ExisR}
+\and
+\inferrule{(T,A[t/x],\Gamma\vdash B)}{(T,\forall(x{:}A_t).A,\Gamma\vdash B)}\ \mathsf{ForaL}
+\and
+\inferrule{(T,\Gamma\vdash A[y/x])\\ y\notin\mathrm{FV}(\Gamma,\forall x.A)}{(T,\Gamma\vdash\forall(x{:}\tau).A)}\ \mathsf{ForaR}
+\and
+\inferrule{(W,\Gamma\vdash\varphi)}{(\F,[\,]\vdash\Holds(W,\Gamma\vdash\varphi))}\ \mathsf{Omnis}
+\and
+\inferrule{(\F,[\,]\vdash\Holds(S))}{S}\ \mathsf{Credo}
+\end{mathpar}
+together with the propositional sequent rules ($\mathsf{ImplL/R}$, $\mathsf{AndR}$,
+$\mathsf{And1L/2L}$, $\mathsf{Or1R/2R}$, $\mathsf{OrL}$, $\mathsf{NegL/R}$, $\mathsf{ExisL}$,
+$\mathsf{MP}$), the structural rules $\mathsf{Weak}$ (prepend a list) and $\mathsf{InCtx}$
+(append a list), the Hilbert axioms $A_0$--$A_{13}$ ($A_{12}$ is excluded middle), the class
+axioms ($\mathsf{ComprAx}$, $\mathsf{EpsIndAx}$, $\mathsf{PowSetAx}$, $\mathsf{HeredityAx}$,
+$\mathsf{Left/RightInSoundAx}$, $\mathsf{PairSetAx}$, $\mathsf{SizeLimAx}$, $\mathsf{OmegaSetAx}$,
+$\mathsf{CardLessOrderAx}$, $\mathsf{IfTrue/FalseAx}$, $\mathsf{VUniverseAx}$), and kernel
+definitions $\mathsf{PKernelDef}(c,\vec v)$ from the registry \code{KernelDefinitions}
+(FACTBOOK~\S3). Here $A_t$ is the type of the substituted object $t$, and $\tau$ is the type
+given with the eigenvariable.
+An axiom may have the same statement as a theorem (e.g.\ $\mathsf{VUniverseAx}$ and 3.69).
+This is allowed: one statement can have several proofs.
+
+\section{Dual pairs}
+The language has several pairs of constructors that go in opposite directions. Writing them as
+pairs shows what each needs: an inverse law, matching typing, and a matching display.
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}@{}}
+\toprule
+up / in & down / out & law (on the intended domain)\\
+\midrule
+quotation $\q{e}$ (\code{HQuote}) & antiquotation/eval $\aq{u}$ (\code{EAnti}, \code{EEval}) & $\aq{\q{e}}=e$\\
+$\mathsf{Enc}:\mathsf{Obj}\to\Class$ (\code{CpEnc}) & $\mathsf{Dec}:\Class\times\Ty\to\mathsf{Obj}$ (\code{VDec}) & $\mathsf{Dec}_A(\mathsf{Enc}(o))=o$\\
+$\mathsf{Omnis}$: derivation $\to$ $\Holds$ & $\mathsf{Credo}$: $\Holds\to$ statement & reflection, FACTBOOK~\S2\\
+comprehension $\{x\mid\varphi\}:\Fm\to\Class$ & membership $t\in\cdot:\Class\to\Fm$ & $t\in\{x\mid\varphi\}\leftrightarrow t\ \mathsf{set}\wedge\varphi[t/x]$\\
+$\varepsilon x.\varphi$, $\iota x.\varphi$ (term binders) & $\exists x.\varphi$, $\exists!x.\varphi$ (formula binders) & $\exists x.\varphi\to\varphi[\varepsilon x.\varphi/x]$\\
+$\mathsf{small}:\STy\to\Ty$ (\code{OpSmall}) & --- (no inverse) & set-sized types are conglomerates\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Where the implementation departs from the model}\label{sec:gaps}
+\begin{enumerate}[label=\textbf{D\arabic*.},leftmargin=*]
+\item \textbf{Sequents are asymmetric in metalevel.}
+In \code{Stmt\_p} the conclusion has type \code{Truth\_Expre sion expre sion} (a \emph{quoted}
+formula), while the hypotheses in \code{Ctx} are plain \code{Truth\_Expre sion}. So
+$\mathsf{Ident}$ builds $(T,[A]\vdash\q{A})$, and every rule unwraps \code{HQuote} on the
+right and not on the left. \emph{Ideal:} both sides of the sequent are at the same level
+($\Gamma\subseteq\Fm$, $\varphi\in\Fm$). Quotation belongs to $\Holds$, not to the sequent.
+
+\item \textbf{Object level vs metalevel is a predicate, not a sort.}
+$\Fm$ contains $\Holds$, $\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{Enc}$, \dots, and stratification is
+checked afterwards by \code{is\_object\_level\_fm0}. \emph{Ideal:} two sorts $\Fm_0\subset\Fm_1$
+(and $\Class_0\subset\Class_1$); comprehension and definitions take $\Fm_0$ by their profile, so
+the check is a typing fact.
+
+\item \textbf{Defined notions are built-in constructors.}
+\code{Truth\_p} has, under the comment \code{TEMPORARY}, the constructors
+\code{TpSet}, \code{TpProper}, \code{TpUniverse}, \code{TpTrans}, \code{TpHereditary},
+\code{TpPowerful}, \code{TpPairful}, \code{TpTight}, \code{TpInd}, \code{TpOrd},
+\code{TpCard}, \dots, \code{TpSub}, \code{TpLess}, \code{TpLessEq}. \code{Class\_p} has \code{CpPower},
+\code{CpDom}, \code{CpUnion}, \dots. These constructors are the left-hand sides of kernel
+definitions (e.g.\ \code{TpTrans} in \code{DefTransitiveClass}, \code{types/universe\_definitions.ML}),
+so the symbol is fixed in the datatype and only its meaning is a definition. The generic
+constructors \code{TpSymbol}/\code{CpSymbol} exist for exactly this purpose. \emph{Ideal:} the primitive signature is $\{\in,\{x\mid\cdot\},\varepsilon\}$
+plus logic. Every other symbol is $\mathsf{Sym}(f,\vec v)$ with $f$ taken from the definitions
+registry. The display is generated from the definition (``define, then generate'').
+
+\item \textbf{Two conditionals.}
+\code{CpIf} (class-valued, marked deprecated) and the polymorphic \code{EIf} of the expression
+layer both exist. The axioms $\mathsf{IfTrueAx}$/$\mathsf{IfFalseAx}$ are stated for \code{EIf},
+but \code{CpIf} is still handled by substitution, printers, the parser and the generators.
+\emph{Ideal:} only \code{EIf}.
+
+\item \textbf{Three variable wrappers and two binder forms.}
+\code{Variable\_t}, \code{LVariable} (for untyped class binders, \code{LBound}) and
+\code{TyVariable}$=(x,A)$ (for typed binders, \code{TyBound}). Comprehension and descriptions use
+\code{LBound} (implicitly $x{:}\Class$); quantifiers use \code{TyBound}. Several further binder
+datatypes are marked \code{OBSOLETE}/\code{DISCONTINUED} in \code{typetheory.ML}.
+\emph{Ideal:} one binder form $(x{:}A).e$; untyped binders are the case $A=\Class$.
+
+\item \textbf{Two quotation constructors.}
+At level $\Expr{s}$ there are \code{HQuote} (``indicates a shift in syntax'') and \code{HCode}
+(``codes an expression as an expression of an expression''). The model has one quotation. Their
+difference is stated only in comments. \emph{Ideal:} define it, or merge them.
+
+\item \textbf{Explicit substitution is syntax without rules.}
+\code{ESubst}$(e,o,x)$ is a constructor of every sort (``a.k.a.\ let''), but substitution is
+also a meta-operation (\code{simSubst}, \code{Truth\_Expression\_subst}). There is no rule that
+relates $e[o/x]$ to the substituted expression. \emph{Ideal:} either drop \code{ESubst} from the
+object syntax, or give the $\sigma$-rules of an explicit-substitution calculus.
+
+\item \textbf{Contexts are positional lists with two representations.}
+\code{Ctx\_Expre} has \code{Ctx\_Expre\_id} (a list expression) and \code{Ctx\_t2Expre\_tmp}
+(``temporary''), and the kernel uses only the temporary one. Rules depend on positions:
+$\mathsf{ForaL}$ and $\mathsf{ExisL}$ need the principal formula first, $\mathsf{Weak}$ prepends,
+$\mathsf{InCtx}$ appends, and $\mathsf{Cut}$ removes \emph{all} copies of $A$.
+\emph{Ideal:} $\Gamma$ a finite multiset (or a set), with exchange and contraction made explicit or
+built in. Then $\mathsf{Weak}$ and $\mathsf{InCtx}$ are the same rule.
+
+\item \textbf{Theory fixed in the axioms.}
+$A_1$--$A_{13}$, the class axioms and definitions produce statements in $\F$ only.
+$\mathsf{Ident}$ works in any $T$, and $\mathsf{Cut}$ requires both premises in the same theory. So
+$\T$ (or $\mathcal W$) has structural rules but no axioms of its own; reasoning in $\T$ goes
+through $\F$ and reflection. \emph{Ideal:} axioms parametrised by the theory they belong to
+($A_i$ in every $T$; class axioms in every $T\supseteq\T$).
+
+\item \textbf{Two size scales duplicated.}
+\code{Small\_Col} / \code{Huge\_Col} (types) and \code{Small\_Obj} / \code{Large\_Obj} (objects)
+implement the same set/class distinction twice. \code{OpSmall} is marked ``OBSOLETE?'', and the
+type constructors are a shared polytype \code{Constructors} with both \code{UBool} and \code{UTruth}
+(``a synonym of UBool''). \emph{Ideal:} one sort of types with a size predicate, or two sorts with
+one explicit inclusion. One truth-value type.
+
+\item \textbf{Unsound or unchecked proof constructors live in the same datatype.}
+\code{Prf\_p} contains \code{PCheat\_prf}, \code{PS1\_prf} and \code{PHenkin\_prf}, which the kernel
+always rejects, and \code{POmnisSem\_prf}/\code{POmnisNeg\_prf}, which the kernel treats exactly as
+\code{POmnis\_prf}. \emph{Ideal:} the proof datatype contains only the rules of the calculus.
+Rejected constructors go to a separate untrusted layer.
+\end{enumerate}
+
+\section{Suggested order of work}
+D1 and D2 change the shape of every statement. They should be decided first, because the other
+items are easier after them. D3 and D5 are mechanical and remove the most code. D8 and D9 are
+small kernel changes with a clear specification. D6, D7, D10 and D11 are local cleanups.
+
+\end{document}
