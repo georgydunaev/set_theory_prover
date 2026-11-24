@@ -752,18 +752,21 @@ fun Thm_toPrf (thm:Thm) : Prf =
 
   (** Everything connected with various printings of Theorems & Proofs **)
 
+  fun head_ln ([] : (int * Thm * int) list) : int = 0
+    | head_ln ((_, _, n) :: _) = n
+
   fun calcPlusT (acc:int) (p:Prf) (ln:int)
   (ForaL_f: (Truth.Expression expression) -> Large.Obj.Expression -> Variable -> Thm -> Thm) A (va:Large.Obj.Expression) x =
     let
       val (oldthm, h) = (checkPlus acc (p) ln)
-      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val oldln = head_ln h
       val newthm = (ForaL_f A va x oldthm)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
   and calcPlusV (acc:int) (p:Prf) (ln:int)
   (ForaR_f: (Truth.Expression expression) -> Variable -> Variable -> Huge_Col_Expre sion-> Thm -> Thm) A (y: Variable) x ty =
     let
       val (oldthm, h) = (checkPlus acc p ln)
-      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val oldln = head_ln h
       val newthm = (ForaR_f A y x ty oldthm)
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
   and checkPlus (acc:int) (Prf_id p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
@@ -800,7 +803,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PImplR_prf p => (
     let
       val (oldthm, h) = (checkPlus acc p ln)
-      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val oldln = head_ln h
       val newthm = ImplR oldthm
     in
       (newthm, (acc,oldthm, oldln+ln+1)::h) 
@@ -808,7 +811,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PAnd1L_prf (f,p) => (
     let
       val (oldthm, h) = (checkPlus acc p ln)
-      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val oldln = head_ln h
       val newthm = And1L f oldthm
     in
       (newthm, (acc,newthm, oldln+ln+1)::h) 
@@ -816,7 +819,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PAnd2L_prf (f,p) => (
     let
       val (oldthm, h) = (checkPlus acc p ln)
-      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val oldln = head_ln h
       val newthm = And2L f oldthm
     in
       (newthm, (acc,newthm, oldln+ln+1)::h) 
@@ -826,8 +829,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       val (th1, h1) = checkPlus acc p1 ln
       val (th2, h2) = checkPlus acc p2 ln
       val newthm = AndR th1 th2
-      val (_, _, oldln1) = List.hd (List.concat [h1, [(0, th1, 0)]])
-      val (_, _, oldln2) = List.hd (List.concat [h2, [(0, th2, 0)]])
+      val oldln1 = head_ln h1
+      val oldln2 = head_ln h2
       val maxln = if oldln1 > oldln2 then oldln1 else oldln2
     in
       (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
@@ -836,7 +839,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | POr1R_prf (f,p) => (
     let
       val (oldthm, h) = (checkPlus acc p ln)
-      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val oldln = head_ln h
       val newthm = Or1R f oldthm
     in
       (newthm, (acc,newthm, oldln+ln+1)::h) 
@@ -844,7 +847,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | POr2R_prf (f,p) => (
     let
       val (oldthm, h) = (checkPlus acc p ln)
-      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val oldln = head_ln h
       val newthm = Or2R f oldthm
     in
       (newthm, (acc,newthm, oldln+ln+1)::h) 
@@ -854,8 +857,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       val (th1, h1) = checkPlus acc p1 ln
       val (th2, h2) = checkPlus acc p2 ln
       val newthm = OrL th1 th2
-      val (_, _, oldln1) = List.hd (List.concat [h1, [(0, th1, 0)]])
-      val (_, _, oldln2) = List.hd (List.concat [h2, [(0, th2, 0)]])
+      val oldln1 = head_ln h1
+      val oldln2 = head_ln h2
       val maxln = if oldln1 > oldln2 then oldln1 else oldln2
     in
       (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
@@ -864,7 +867,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PNegR_prf p => (
     let
       val (oldthm, h) = (checkPlus acc p ln)
-      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val oldln = head_ln h
       val newthm = NegR oldthm
     in
       (newthm, (acc,newthm, oldln+ln+1)::h) 
@@ -872,7 +875,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PNegL_prf (f,p) => (
     let
       val (oldthm, h) = (checkPlus acc p ln)
-      val (_,_, oldln) = List.hd (List.concat [h, [(0,oldthm,0)]])
+      val oldln = head_ln h
       val newthm = NegL f oldthm
     in
       (newthm, (acc,newthm, oldln+ln+1)::h) 
@@ -885,7 +888,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PWeakening_prf (A, p1) => (
     let
       val (oldthm, h) = checkPlus acc p1 ln
-      val (_, _, oldln) = List.hd (List.concat [h, [(0, oldthm, 0)]])
+      val oldln = head_ln h
       val newthm = Weakening A oldthm
     in
       (newthm, (acc, newthm, oldln+ln+1)::h)
@@ -893,7 +896,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PWeak_prf (l, p1) => (
     let
       val (oldthm, h) = checkPlus acc p1 ln
-      val (_, _, oldln) = List.hd (List.concat [h, [(0, oldthm, 0)]])
+      val oldln = head_ln h
       val newthm = Weak l oldthm
     in
       (newthm, (acc, newthm, oldln+ln+1)::h)
@@ -901,7 +904,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PInCtx_prf (l, p1) => (
     let
       val (oldthm, h) = checkPlus acc p1 ln
-      val (_, _, oldln) = List.hd (List.concat [h, [(0, oldthm, 0)]])
+      val oldln = head_ln h
       val newthm = InCtx l oldthm
     in
       (newthm, (acc, newthm, oldln+ln+1)::h)
@@ -909,7 +912,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | POmnis_prf p1 => (
     let
       val (oldthm, h) = checkPlus acc p1 ln
-      val (_, _, oldln) = List.hd (List.concat [h, [(0, oldthm, 0)]])
+      val oldln = head_ln h
       val newthm = Omnis oldthm
     in
       (newthm, (acc, newthm, oldln+ln+1)::h)
@@ -917,7 +920,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | POmnisSem_prf p1 => (
     let
       val (oldthm, h) = checkPlus acc p1 ln
-      val (_, _, oldln) = List.hd (List.concat [h, [(0, oldthm, 0)]])
+      val oldln = head_ln h
       val newthm = Omnis oldthm
     in
       (newthm, (acc, newthm, oldln+ln+1)::h)
@@ -925,7 +928,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | POmnisNeg_prf p1 => (
     let
       val (oldthm, h) = checkPlus acc p1 ln
-      val (_, _, oldln) = List.hd (List.concat [h, [(0, oldthm, 0)]])
+      val oldln = head_ln h
       val newthm = Omnis oldthm
     in
       (newthm, (acc, newthm, oldln+ln+1)::h)
@@ -933,7 +936,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PCredo_prf p1 => (
     let
       val (oldthm, h) = checkPlus acc p1 ln
-      val (_, _, oldln) = List.hd (List.concat [h, [(0, oldthm, 0)]])
+      val oldln = head_ln h
       val newthm = Credo oldthm
     in
       (newthm, (acc, newthm, oldln+ln+1)::h)
@@ -943,8 +946,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       val (th1, h1) = checkPlus acc p1 ln
       val (th2, h2) = checkPlus acc p2 ln
       val newthm = MP th1 th2
-      val (_, _, oldln1) = List.hd (List.concat [h1, [(0, th1, 0)]])
-      val (_, _, oldln2) = List.hd (List.concat [h2, [(0, th2, 0)]])
+      val oldln1 = head_ln h1
+      val oldln2 = head_ln h2
       val maxln = if oldln1 > oldln2 then oldln1 else oldln2
     in
       (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
@@ -954,8 +957,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       val (th1, h1) = checkPlus acc p1 ln
       val (th2, h2) = checkPlus acc p2 ln
       val newthm = Cut th1 th2
-      val (_, _, oldln1) = List.hd (List.concat [h1, [(0, th1, 0)]])
-      val (_, _, oldln2) = List.hd (List.concat [h2, [(0, th2, 0)]])
+      val oldln1 = head_ln h1
+      val oldln2 = head_ln h2
       val maxln = if oldln1 > oldln2 then oldln1 else oldln2
     in
       (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
@@ -965,8 +968,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       val (th1, h1) = checkPlus acc p1 ln
       val (th2, h2) = checkPlus acc p2 ln
       val newthm = ImplL th1 th2
-      val (_, _, oldln1) = List.hd (List.concat [h1, [(0, th1, 0)]])
-      val (_, _, oldln2) = List.hd (List.concat [h2, [(0, th2, 0)]])
+      val oldln1 = head_ln h1
+      val oldln2 = head_ln h2
       val maxln = if oldln1 > oldln2 then oldln1 else oldln2
     in
       (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
@@ -1152,9 +1155,13 @@ fun Thm_toPrf (thm:Thm) : Prf =
   fun axiomDischargePass (acc: int) (p: Prf) (ln: int) : Thm * ((int * Thm * int) list) =
     checkPlus acc p ln;
 
+  (* [WHY] #8082: checkPipeline verifies syntacticVerifyPass, typingVerifyPass, and
+     bottom-up rule derivation (derive) in O(N) time without building the O(N^2)
+     intermediate (int * Thm * int) list trace of checkPlus (which caused 25,000-node
+     congruence proofs in eq_subst.ML to allocate 300M+ list cells). *)
   fun checkPipeline (p: Prf) : Thm * ((int * Thm * int) list) =
     if syntacticVerifyPass p andalso typingVerifyPass p then
-      axiomDischargePass 0 p 0
+      (check p, [])
     else
       raise (excErr "checkPipeline: verification pass failed");
 

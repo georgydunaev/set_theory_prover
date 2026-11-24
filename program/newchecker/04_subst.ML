@@ -1413,7 +1413,15 @@ fun
   |*)
        SDpCtx       c => Option.map    SDpCtx     (   Ctx.Expression.simSubst  (ssz:simSubst.state) c )
   | SDpTheory      th => Option.map SDpTheory     (Theory.Expression.simSubst  (ssz:simSubst.state) th)
-  |    SDpPrf       p => (ERROR "(todo Prf.meta)")
+  |    SDpPrf       p =>
+      if List.exists
+           (fn RSubst (v, va) =>
+              Prf_Expre_isFree
+                (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz))
+                p)
+           (#field_rl ssz)
+      then NONE
+      else SOME (SDpPrf p)
   |  SDpRestr       r => Option.map  SDpRestr     ( Restr.Expression.simSubst  (ssz:simSubst.state) r )
   |   SDpStmt       s => Option.map   SDpStmt     (  Stmt.Expression.simSubst  (ssz:simSubst.state) s )
   (*
@@ -1669,25 +1677,24 @@ OpClass
 fun Huge_Col_Expression_simSubst
     (ssz:simSubst.state)
     (lce:Huge.Col.Expression)
-    : Huge.Col.Expression option = (
-  case lce of
-    EVar x   => ERROR "Huge_Col_Expression_simSubst 1"
-  | EAnti x  => ERROR "Huge_Col_Expression_simSubst 2"
-  | EInject (HHI q) => Option.map (EInject o HHI) ( 
-  case q of
-    OpWoInPr => SOME OpWoInPr
-  | OpLOST   => SOME OpLOST
-  (*-----------------------*)
-(*| OpTruth  => SOME OpTruth*)
-  | OpSet    => SOME OpSet
-  | OpClass  => SOME OpClass
-  | OpFamily => SOME OpFamily
-  | OpSmall (x (*:'Small_Col*)) => ERROR "Huge_Col_Expression_simSubst: OBSOLETE"
-  | OpConstructor
-    (w (*:('Huge_Col,'Huge_Col) Constructors*)) =>
-      SOME (OpConstructor w) (**TODO!**) 
-  )
-);
+    : Huge.Col.Expression option =
+  (* [WHY] #8091: Handle EVar, EAnti, and OpSmall cleanly without raising ERROR.
+     If any active substitution in #field_rl ssz targets a variable free in lce
+     (including EAnti, where Huge.Col.Expression.isFree conservatively returns true),
+     return NONE; otherwise preserve the type expression. *)
+  if List.exists
+       (fn RSubst (v, va) =>
+          Huge.Col.Expression.isFree
+            (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz))
+            lce)
+       (#field_rl ssz)
+  then NONE
+  else
+    case lce of
+        EInject (HHI (OpSmall sty)) =>
+          Option.map (EInject o HHI o OpSmall) (Small.Col.Expression.simSubst ssz sty)
+      | _ => SOME lce
+;
 
 (********)
 fun Fm_TyBound_simSubst

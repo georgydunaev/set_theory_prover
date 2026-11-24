@@ -82,6 +82,30 @@ struct
   fun nbgUniversalClassTPTP () : string =
     "fof(ax_universal_class, axiom, ? [V] : ! [X] : ( in(X, V) <=> is_set(X) ))."
 
+  (* [WHY] #8091: First-order TPTP FOF comprehension instance generator.
+     Binds all free parameter variables with `! [P1, ...]` and binds the
+     comprehension class variable `classVar` and element variable `elemVar`
+     with zero dangling/free formula metavariables. *)
+  fun nbgComprehensionInstanceTPTP
+        (name: string)
+        (paramVars: string list)
+        (elemVar: string)
+        (classVar: string)
+        (phiBodyTPTP: string) : string =
+    let
+      val x = varToTPTP elemVar
+      val c = varToTPTP classVar
+      val core =
+        "? [" ^ c ^ "] : ! [" ^ x ^ "] : ( in(" ^ x ^ ", " ^ c ^ ") <=> ( is_set(" ^ x ^ ") & (" ^ phiBodyTPTP ^ ") ) )"
+      val quantified =
+        case paramVars of
+            [] => core
+          | ps =>
+              "! [" ^ String.concatWith ", " (List.map varToTPTP ps) ^ "] : ( " ^ core ^ " )"
+    in
+      "fof(" ^ constToTPTP name ^ ", axiom, " ^ quantified ^ ")."
+    end
+
   (* Self-test validating TPTP serialization of terms, clauses, and axioms *)
   fun runSelfTest () : bool =
     let
@@ -95,8 +119,13 @@ struct
 
       val s_ax = nbgSetDefTPTP ()
       val ok_ax = String.isPrefix "fof(ax_set_def, axiom," s_ax
+
+      val s_compr =
+        nbgComprehensionInstanceTPTP "ax_compr_inter" ["a", "b"] "x" "c" "in(X, A) & in(X, B)"
+      val ok_compr =
+        (s_compr = "fof(ax_compr_inter, axiom, ! [A, B] : ( ? [C] : ! [X] : ( in(X, C) <=> ( is_set(X) & (in(X, A) & in(X, B)) ) ) )).")
     in
-      ok_t1 andalso ok_c1 andalso ok_ax
+      ok_t1 andalso ok_c1 andalso ok_ax andalso ok_compr
     end
 
 end;

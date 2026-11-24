@@ -255,13 +255,25 @@ struct
             if KernelDefinitions.def_is_predicate cert then Option.map #1 (pred_head l) else NONE
         | _ => NONE
 
-    fun certs_for (tag: string) : KernelDefinitions.def_cert list =
+    (* [WHY] #8082: Precompute the (tag, cert) table once at module load rather than
+       scanning all 69 registered definitions and reconstructing 138 formula ASTs on
+       every recursive unfold_pair call. *)
+    val plain_certs_table : (string * KernelDefinitions.def_cert) list =
       List.mapPartial
         (fn nm =>
            let val c = KernelDefinitions.lookup_cert nm in
-             if is_plain c andalso def_lhs_tag c = SOME tag then SOME c else NONE
+             if is_plain c then
+               case def_lhs_tag c of
+                   SOME t => SOME (t, c)
+                 | NONE => NONE
+             else NONE
            end handle _ => NONE)
         (KernelDefinitions.list_registered_names ())
+
+    fun certs_for (tag: string) : KernelDefinitions.def_cert list =
+      List.mapPartial
+        (fn (t, c) => if t = tag then SOME c else NONE)
+        plain_certs_table
 
     (* [WHY] Internal unfoldings use one shared list of fresh variables for both sides:
        their binders never reach the final statement, and sharing keeps the two definientia
@@ -282,7 +294,7 @@ struct
        never finished (2026-11-23).  Exhausting the budget raises EqSubstError, so the
        definition is reported as blocked, exactly as before if_cong existed: deterministic,
        and nothing unverified is admitted. *)
-    val congruence_fuel_limit : int ref = ref 20000
+    val congruence_fuel_limit : int ref = ref 2500
     val congruence_fuel : int ref = ref 0
     fun burn () : unit =
       (congruence_fuel := !congruence_fuel + 1;

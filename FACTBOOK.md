@@ -32,8 +32,9 @@ implementations; `-prover` is a synonym), `MKTD1-framework` / `MKTD2-framework` 
 frameworks). The older labels "Variant 1" and "Variant 2" are obsolete.
 
 Known architectural debt (tracked in GitLab):
-- A second, independent MKTD2-style checker exists: `program/nbg_compiler.ML` (`NBGCompiler`, the
-  `.nbg` surface language). It is not cross-checked against `DependentTypeChecker` (GitLab #8092).
+- MKTD2 has two checkers with distinct roles (`variants/variant2_higher_order/higher_order_assistant.ML`, GitLab #8092):
+  1. `DependentTypeChecker.check` (`program/dependent_typechecker.ML` + `program/dependent_eval.ML`) is the primary MKTD2 kernel that type-checks `program/verified_theorems.ML` (`generated/nbg_library.html`, `generated/variant2.html`, `generated/nbg_library.json`).
+  2. `NBGCompiler.typeCheck` (`program/nbg_compiler.ML` + `program/nbg_surface_compiler.ML`) checks the `.nbg` surface files (`variants/variant2_higher_order/verified_proofs_of.nbg`) and the `VariantBridge` proof programs (`program/variant_bridge.ML`). `higher_order_assistant.ML` translates every `NBGCompiler.Type` into `DependentSyntax.Term` and verifies well-formedness (`: TProp`) in `DependentTypeChecker`.
 - `program/variant_bridge.ML` translates statement representations between MKTD1 and MKTD2 and
   runs consistency checks; it does not transfer proofs.
 

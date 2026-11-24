@@ -2057,7 +2057,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
   | CpEnc sva => (Colorise (ref ICyan) ("Enc"^(Small_Type_pp (dsz:dStr.state) (smalltypeof sva))) )
 **)
 (* DEPRECATED
-  | CEmb ty => (Colorise (ref Cyan) ("ERRORHERE!Emb") ) ^ "(" ^
+  | CEmb ty => (Colorise (ref Cyan) sEmb) ^ "(" ^
 
   (*Colorise (
     (ref Green)

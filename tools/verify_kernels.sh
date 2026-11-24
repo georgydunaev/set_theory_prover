@@ -64,6 +64,11 @@ step "4b. MKTD1 reflection-rule & Fm0 stratification slice"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_f_reflection_rules.ML </dev/null > "${TMP}/f.log" 2>&1) \
    && grep -q "slice_f: 10/10 passed" "${TMP}/f.log"; then ok; else bad "${TMP}/f.log"; fi
 
+# 4c. Carry-over audit slice (#8091)
+step "4c. Carry-over audit slice (#8091)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_g_carryover_audit.ML </dev/null > "${TMP}/g.log" 2>&1) \
+   && grep -q "slice_g: 6/6 passed" "${TMP}/g.log"; then ok; else bad "${TMP}/g.log"; fi
+
 # 5. footprint report up to date
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
