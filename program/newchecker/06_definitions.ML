@@ -221,7 +221,7 @@ struct
           free_vars_truth (b :: bound) p
       | _ => []
 
-  (* Two-level stratification guard (Fact [FormulaVsSideConditionMetalevel]):
+  (* Two-level stratification guard (FACTBOOK section 6 (metalevels)):
      Verifies that an object-level class term or formula in Fm_0 (the pure
      set/class language of T and F) contains no metalevel reflection,
      valuation, or syntactic side-condition nodes (TpHolds, TpFFI, TpIFV,

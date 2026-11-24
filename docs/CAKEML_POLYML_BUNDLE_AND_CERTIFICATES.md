@@ -10,7 +10,7 @@ All foundational kernel structures, proof checkers, bidirectional bridges, and c
 
 Across both compilers, the codebase strictly preserves the two co-existing Obelisk proof assistant variants (User Directives #15 & #19):
 1. **`MKTD1-system` / `MKTD1-prover`** (`MKTD1-framework`, `MKTD1-theory`): Sequent calculus and typed AST architecture implemented in `program/newchecker/00_preamble.ML`..`11_meta_and_main.ML`, `program/types/typetheory.ML`, and `program/types/foundations.ML`.
-2. **`MKTD2-system` / `MKTD2-prover`** (`MKTD2-framework`, `MKTD2-theory`): Propositions-as-types and constructive lambda-term architecture implemented in `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML`, `program/dependent_eval.ML`, `program/dependent_typechecker.ML`, `program/lcf.ML`, and `program/verified_theorems.ML`.
+2. **`MKTD2-system` / `MKTD2-prover`** (`MKTD2-framework`, `MKTD2-theory`): Propositions-as-types and lambda-term architecture implemented in `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML`, `program/dependent_eval.ML`, `program/dependent_typechecker.ML`, `program/lcf.ML`, and `program/verified_theorems.ML`.
 
 ---
 

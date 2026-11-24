@@ -496,7 +496,7 @@ fun Theory_Expre_isFree (ifz:isFree.state) (HI pth:Theory.Expre) : bool =
   case pth of
     IpTau => false
   | IpFau => false
-  | IpQau => false
+  | IpEau => false
   | IpWau => false
 ;
 
@@ -1490,7 +1490,7 @@ fun Theory_Expression_simSubst
   case th of
     IpTau => IpTau
   | IpFau => IpFau
-  | IpQau => IpQau
+  | IpEau => IpEau
   | IpWau => IpWau
   *)
   )

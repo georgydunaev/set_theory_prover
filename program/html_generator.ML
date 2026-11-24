@@ -573,10 +573,10 @@ val ast_ctor_word_symbols : (string * string * string * string) list = [
   ("ApStmt",         "symbols/stmt-sort.html", "Pattern constructor ApStmt : Theory.Expression * Ctx.Expression * Truth.Expression.Expression ==> Stmt_p (typetheory.ML:819)", "\\mathtt{ApStmt}"),
   ("AStmt_Expression", "symbols/stmt-sort.html", "Statement expression constructor AStmt_Expression = EInject o HA o ApStmt (05_rules.ML:52)", "\\mathtt{AStmt\\_Expression}"),
   ("Stmt_Expression", "symbols/stmt-sort.html", "Curried statement expression constructor Stmt_Expression (05_rules.ML:55)", "\\mathtt{Stmt\\_Expression}"),
-  ("IpTau",          "symbols/theory-tau.html", "Theory constant constructor IpTau : Theory_p (typetheory.ML:830)", "\\mathtt{IpTau}"),
-  ("IpFau",          "symbols/theory-fau.html", "Theory constant constructor IpFau : Theory_p (typetheory.ML:832)", "\\mathtt{IpFau}"),
-  ("IpQau",          "symbols/theory-qau.html", "Theory constant constructor IpQau : Theory_p (typetheory.ML:833)", "\\mathtt{IpQau}"),
-  ("IpWau",          "symbols/theory-wau.html", "Theory constant constructor IpWau : Theory_p (typetheory.ML:834)", "\\mathtt{IpWau}"),
+  ("IpTau",          "symbols/theory-tau.html", "Theory constant constructor IpTau : Theory_p (typetheory.ML)", "\\mathtt{IpTau}"),
+  ("IpFau",          "symbols/theory-fau.html", "Theory constant constructor IpFau : Theory_p (typetheory.ML)", "\\mathtt{IpFau}"),
+  ("IpEau",          "symbols/theory-eau.html", "Theory constant constructor IpEau : Theory_p (typetheory.ML)", "\\mathtt{IpEau}"),
+  ("IpWau",          "symbols/theory-wau.html", "Theory constant constructor IpWau : Theory_p (typetheory.ML)", "\\mathtt{IpWau}"),
   ("OpClass",        "symbols/class-type.html", "Conglomerate type constructor OpClass : Huge_Col_p (TClass = EInject(HHI(OpClass)))", "\\mathtt{OpClass}"),
   ("UTruth",         "symbols/bool-sort.html", "Type constructor UTruth (TTruth = hugf UTruth)", "\\mathtt{UTruth}"),
   ("UType",          "symbols/type-sort.html", "Universe of conglomerate types constructor UType (TType = hugf UType)", "\\mathtt{UType}"),
@@ -618,7 +618,6 @@ val utf8_operators : (string * string * string * string) list = [
   ("\240\157\152\155",  "symbols/theory-tau.html", "Recursively Enumerable Base Class Theory T (Constructor: HI IpTau)", "\\mathcal{T}"),
   ("\240\157\152\141",  "symbols/theory-fau.html", "Non-r.e. Henkin-Complete Extension F (Constructor: HI IpFau)", "\\mathcal{F}"),
   ("\240\157\152\140",  "symbols/theory-eau.html", "Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
-  ("\240\157\152\152",  "symbols/theory-qau.html", "Auxiliary Formal Theory Q (Constructor: HI IpQau)", "\\mathcal{Q}"),
   ("\240\157\152\158",  "symbols/theory-wau.html", "Schematic Formal Theory Variable W (W : Theory)", "\\mathcal{W}"),
   ("\240\157\146\177",  "symbols/universal-class-const.html", "Universal class of all sets V (Constructor: HC CpSets)", "\\mathcal{V}"),
   ("\240\157\146\171",  "symbols/power-op.html", "Powerclass / Exponent unary functional symbol (Constructor: HC (CpPower ...))", "\\mathcal{P}"),
@@ -1145,7 +1144,6 @@ fun unicode_op_to_ansii pat =
   else if pat = "\240\157\152\155" orelse pat = "\240\157\152\171" orelse pat = "\240\157\146\175" then "Tau"
   else if pat = "\240\157\152\141" orelse pat = "\226\132\177" then "Fau"
   else if pat = "\240\157\152\140" orelse pat = "\226\132\176" then "Eau"
-  else if pat = "\240\157\152\152" then "Qau"
   else if pat = "\240\157\152\158" orelse pat = "\240\157\146\178" then "W"
   else if pat = "\240\157\146\177" then "V"
   else if pat = "\240\157\146\171" then "Power"
@@ -1264,7 +1262,6 @@ val ansii_replacements : (string * string) list = [
   ("\226\132\177", "Fau"),
   ("\240\157\152\140", "Eau"),
   ("\226\132\176", "Eau"),
-  ("\240\157\152\152", "Qau"),
   ("\240\157\152\158", "W"),
   ("\240\157\146\178", "W"),
   ("\240\157\146\177", "V"),
@@ -4036,7 +4033,7 @@ fun render_changelog_page () =
       "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.1.0 &mdash; 2026-10-24</strong></td></tr>\n" ^
       "                  <tr><th class=\"field-name\">Added Entities</th><td class=\"field-value\">Added Dunaev Tagged Ordered Pairs (<code>DefDunaevOrderedPair</code> 3.76, <code>ThmDunaevFirstProjection</code> 3.77, <code>ThmDunaevSecondProjection</code> 3.78) and Dunaev Class-Lists (<code>DefClassLists</code> 3.39).</td></tr>\n" ^
       "                  <tr><th class=\"field-name\">Renumbered Entities</th><td class=\"field-value\">Appended Dunaev pair definitions after Tarski-Grothendieck Universes (3.66) as 3.76&ndash;3.78; Metalogical Laws shifted to Section 4 (4.01&ndash;4.06) and Incompleteness to Section 5 (5.01&ndash;5.02).</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">MKTD2-system Library</th><td class=\"field-value\">Published 100 mechanically type-checked constructive lambda-term records (77 Derived Theorems + 16 Definitions + 7 Axioms) in <code>nbg_library.html</code>.</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">MKTD2-system Library</th><td class=\"field-value\">Published 100 mechanically type-checked lambda-term records (77 Derived Theorems + 16 Definitions + 7 Axioms) in <code>nbg_library.html</code>.</td></tr>\n" ^
       "                </tbody>\n" ^
       "              </table>\n" ^
       "            </td>\n" ^
@@ -4153,7 +4150,7 @@ fun render_generated_index_page () =
       ("01b", "manual_the_rest.html", "Decoupled Entity Database Body (Sections 1-5 Without Header)", "HTML Component", "html_generator.ML from newchecker.ML", "Decoupled body component of the manual containing all " ^ total_entry_count_str ^ " kernel entities without duplicate top header, tailored for portal embedding."),
       ("02", "variant1.html", "MKTD1-system / MKTD1-prover Catalog (MKTD1-framework)", "HTML Catalog", "html_generator.ML from newchecker.ML", "Dedicated MKTD1-system reference catalog (Fm_Expre, Class_Expre, Stmt, Ctx, Theory, Prf, Class)."),
       ("03", "variant2.html", "MKTD2-system / MKTD2-prover Catalog (MKTD2-framework)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Dedicated MKTD2-system Formulas-as-Types reference catalog (239 mechanically type-checked records: 216 Derived + 16 Definitions + 7 Axioms)."),
-      ("04", "nbg_library.html", "MKTD2-system Library Catalog (MKTD2-theory)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Complete MKTD2-system constructive lambda-term library with proof term sizes and clickable formulas."),
+      ("04", "nbg_library.html", "MKTD2-system Library Catalog (MKTD2-theory)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Complete MKTD2-system lambda-term library with proof term sizes and clickable formulas."),
       ("05", "proofs.html", "Verified Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML from newchecker.ML", "Filtered gallery of all kernel-verified theorems and primitive/derived inference rules."),
       ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML from newchecker.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via types/order_dependent_types.txt."),
       ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Catalog", "html_generator.ML from newchecker.ML", "Reflection, explicit substitution, and incompleteness entries ordered via types/order_metatheory.txt (" ^ sec4_range_plain ^ " and " ^ sec5_range_plain ^ ")."),

@@ -1148,7 +1148,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "DefSimpleConditional", rel_entry "DefDependentConditional", ("fm-sort.html", "Syntactic Formula Sort Fm")]),
 
   ("prop-sort.html", "Prop", "\\mathsf{Prop}", "Propositions-as-Types Universe (Prop, MKTD2-system)", "Conglomerate Types &amp; Sorts", "Type Universe (MKTD2-system Propositions-as-Types)",
-   "The propositions-as-types universe <code>Prop</code> in MKTD2-system, where each proposition <code>A : Prop</code> is a type whose inhabitants are constructive proof terms <code>p : A</code>.",
+   "The propositions-as-types universe <code>Prop</code> in MKTD2-system, where each proposition <code>A : Prop</code> is a type whose inhabitants are proof terms <code>p : A</code>.",
    "<p><strong>Semantics:</strong> In MKTD2-system (<code>nbg_compiler.ML</code>), logical connectives and quantifiers construct dependent types in <code>Prop</code>.</p>",
    "\206\160(A : Prop), A \226\134\146 A",
    [("bool-sort.html", "Semantic Truth-Value Type Bool"), ("fm-sort.html", "Syntactic Formula Sort Fm"), ("prf-sort.html", "Proof Sort Prf")]),
@@ -1230,12 +1230,6 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<p><strong>SML AST Constructor:</strong> <code>Eau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>). Governed by Entries " ^ ref_entry "ThmLoeb" ^ " and " ^ ref_entry "ThmSecondIncompleteness" ^ ".</p>",
    "\240\157\152\140 \226\136\136 {I\206\163\226\130\129, PA, \240\157\152\171, NBG, MK}",
    [rel_entry "ThmLoeb", rel_entry "ThmSecondIncompleteness", ("theory-tau.html", "Base Theory \240\157\152\171"), ("theory-sort.html", "Theory Sort Theory")]),
-
-  ("theory-qau.html", "\240\157\152\152", "\\mathcal{Q}", "Auxiliary Formal Theory Constant (\240\157\152\152, Qau)", "Metatheoretic Theory Constant", "Theory",
-   "Constant <code>\240\157\152\152 : Theory</code> denoting an auxiliary formal theory in metatheoretic derivations.",
-   "<p><strong>SML AST Constructor:</strong> <code>Qau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>).</p>",
-   "\240\157\152\152 : Theory",
-   [("theory-sort.html", "Theory Sort Theory"), ("theory-tau.html", "Base Theory \240\157\152\171")]),
 
   ("theory-wau.html", "\240\157\152\158", "\\mathcal{W}", "Schematic Formal Theory Variable (\240\157\152\158, Wau)", "Metatheoretic Theory Variable", "Theory",
    "Schematic variable <code>\240\157\152\158 : Theory</code> ranging over formal theories in metatheoretic inference rules and sequent judgments <code>(\240\157\152\158, G \226\138\162 \240\157\155\151)</code>.",
@@ -2051,11 +2045,6 @@ fun symbol_page_kernel_metadata slug =
          "0-ary constant denoting the unspecified elementary metatheory \226\132\176 \226\136\136 {I\206\163\226\130\129, PA, \240\157\146\175, NBG, MK}",
          "No \226\128\148 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)",
          ["ThmLoeb", "ThmSecondIncompleteness"])
-    | "theory-qau.html" =>
-        ("IpQau (\240\157\146\172 : Theory)  [in datatype Theory_p, typetheory.ML]",
-         "0-ary constant denoting an auxiliary formal theory \240\157\146\172",
-         "No \226\128\148 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)",
-         ["AxmBaseSubtheoryOfFull"])
     | "theory-wau.html" =>
         ("VTheory (\240\157\146\178 : Theory)  [Schematic Formal Theory Variable, typetheory.ML]",
          "Schematic variable \240\157\146\178 : Theory ranging over formal theories in metatheoretic rules",
@@ -2103,7 +2092,7 @@ fun symbol_page_theory_info (slug, title, category) =
         "forall-binder.html", "exists-binder.html", "uniq-binder.html",
         "exists-uniq-binder.html", "turnstile-derivability.html",
         "formula-metavariables.html", "theory-tau.html", "theory-fau.html",
-        "theory-eau.html", "theory-qau.html", "theory-wau.html"
+        "theory-eau.html", "theory-wau.html"
       ]
     val is_v2 =
       String.isSubstring "MKTD2" category orelse
@@ -2568,8 +2557,6 @@ fun symbol_formation_rule_info slug =
             ("FormTypeConstructor", mk_form_nullary ("\240\157\152\141", "Theory"))
         | "theory-eau.html" =>
             ("FormTypeConstructor", mk_form_nullary ("\240\157\152\140", "Theory"))
-        | "theory-qau.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("\240\157\152\152", "Theory"))
         | "theory-wau.html" =>
             ("FormTypeConstructor", mk_form_nullary ("\240\157\152\158", "Theory"))
         | "prf-sort.html" =>

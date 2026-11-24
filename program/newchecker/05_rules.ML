@@ -776,8 +776,7 @@ fun ExisL_Stmt_Expression
 ;
 val Wau = EInject (HI IpWau);
 val Fau = EInject (HI IpFau);
-val Eau = EInject (HI IpQau);
-val Qau = Eau;
+val Eau = EInject (HI IpEau);
 val Tau = EInject (HI IpTau);
 (** SubDef **)
 

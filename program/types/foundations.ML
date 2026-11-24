@@ -6916,7 +6916,7 @@ fun example_Loeb () = (
     (*
     val CEncTau = CEnc (VTheory_Expression Tau);
     val CEncFau = CEnc (VTheory_Expression Fau);
-    val CEncQau = CEnc (VTheory_Expression Qau);
+    val CEncEau = CEnc (VTheory_Expression Eau);
     *)
   (*(CMetaTruth_Expression (CMetaClass ))*)
 (**

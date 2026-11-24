@@ -731,7 +731,7 @@ fun wrap_dual_colons s = s;
 fun nbg_section_for_id (id: int) =
   if id <= 19 then
     ("nbg-sec-1", "1. Propositional &amp; Constructive Logic (NBG-001&ndash;NBG-019)",
-     "Constructive lambda-term proofs of propositional axiom schemas and foundational combinators.")
+     "Lambda-term proofs of propositional axiom schemas and foundational combinators.")
   else if id <= 30 then
     ("nbg-sec-2", "2. Dependent Quantification &amp; Identity Types (NBG-020&ndash;NBG-030)",
      "Dependent product (Pi), dependent sum (Sigma), and Martin-L\195\182f identity type theorems in MKTD2-theory.")
@@ -756,7 +756,7 @@ fun render_nbg_axioms_used_plain (th: VerifiedTheorems.TheoremRecord) =
     val axms = VerifiedTheorems.axiomsUsed th
   in
     case axms of
-        [] => "(none -- pure constructive lambda-term)"
+        [] => "(none -- pure lambda-term)"
       | _ => String.concatWith ", " axms
   end;
 
@@ -770,7 +770,7 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
     val pkind = VerifiedTheorems.proofKind th
     val (kind_label, b_class) =
       case pkind of
-          VerifiedTheorems.Derived => ("Derived Theorem (Constructive \206\187-Proof)", "badge-theorem")
+          VerifiedTheorems.Derived => ("Derived Theorem (\206\187-Proof)", "badge-theorem")
         | VerifiedTheorems.Definitional => ("Conservative Definition", "badge-def")
         | VerifiedTheorems.Axiomatic => ("Irreducible MK/NBG Axiom", "badge-axiom")
     val ver_status =
@@ -965,7 +965,7 @@ fun thm_to_markdown (th: VerifiedTheorems.TheoremRecord) =
     "- **Identifier:** `" ^ name ^ "` (`" ^ num_str ^ "`, kind: `" ^ kind_str ^ "`)\n" ^
     "- **Statement (Unicode):** `" ^ stmt_uni ^ "`\n" ^
     "- **Statement (ANSII):** `" ^ stmt_ansii ^ "`\n" ^
-    "- **Constructive Proof Term:** `" ^ prog_uni ^ "`\n" ^
+    "- **Proof Term:** `" ^ prog_uni ^ "`\n" ^
     "- **Axioms Used:** `" ^ render_nbg_axioms_used_plain th ^ "`\n\n"
   end;
 
@@ -1047,7 +1047,7 @@ val _ =
     val (verified_cnt, total_cnt) = VerifiedTheorems.countVerified ()
     val stats_summary =
       Int.toString verified_cnt ^ "/" ^ Int.toString total_cnt ^ " Mechanically Type-Checked Records (" ^
-      Int.toString (#derived counts) ^ " Derived Constructive Theorems, " ^
+      Int.toString (#derived counts) ^ " Derived Theorems, " ^
       Int.toString (#definitional counts) ^ " Conservative Definitions, " ^
       Int.toString (#axiomatic counts) ^ " Irreducible MK/NBG Axioms)."
 
@@ -1285,7 +1285,7 @@ val _ =
     )
     val v2_html = make_page (
       "MKTD2-system / MKTD2-prover: Formulas-as-Types Proof Assistant (MKTD2-framework, MKTD2-theory)",
-      "Formulas-as-types architecture (<strong>MKTD2-framework</strong>, <strong>MKTD2-theory</strong>) where implications are function spaces, quantifiers are dependent products/sums (Pi/Sigma), and proofs are constructive lambda-terms checked by <code>DependentTypeChecker.check</code>."
+      "Formulas-as-types architecture (<strong>MKTD2-framework</strong>, <strong>MKTD2-theory</strong>) where implications are function spaces, quantifiers are dependent products/sums (Pi/Sigma), and proofs are lambda-terms checked by <code>DependentTypeChecker.check</code>."
     )
     val json_str =
       "{\n" ^

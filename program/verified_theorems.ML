@@ -6,7 +6,7 @@
   FOUNDATIONAL TRUTH SOURCE (MKTD1-system & MKTD2-system Alignment):
     - Primary Mathematical Definitions (MKTD1-theory): program/types/foundations.ML (Georgy Dunaev, Jul 28 2026)
     - Sequent Calculus & Inference Rules (MKTD1-system): program/newchecker.ML (Georgy Dunaev, Mar 13 2026)
-    - Constructive Dependent Type Kernel (MKTD2-system): program/dependent_eval.ML, program/dependent_typechecker.ML
+    - Dependent Type Kernel (MKTD2-system): program/dependent_eval.ML, program/dependent_typechecker.ML
 
   INVARIANT:
     "Every theorem should have at least a mock (or a plan) of proof which your
@@ -1524,7 +1524,7 @@ struct
   (* 81. Semi-Singleton Subset Characterization (Foundations ch. 110):
          forall s A x y. ((s c= A) /\ (forall u v. ((u in s) /\ (v in s)) -> (u = v)))
            -> (((x in s) /\ (y in s)) -> ((x in A) /\ (x = y)))
-         Constructive lambda-term proof establishing both elementhood in A and uniqueness. *)
+         Lambda-term proof establishing both elementhood in A and uniqueness. *)
   val thm_81_semi_singleton_sub_char : TheoremRecord = {
     id = 81,
     name = "thm_semi_singleton_sub_char",
@@ -1566,7 +1566,7 @@ struct
   (* 82. Family Value Evaluation via Semi-Singleton Subsets (Foundations ch. 110):
          forall F x z. (Set(z) /\ (forall u. (u in ValOf(F, x)) <-> (exists s. (s c= z) /\ ((u in s) /\ (OPair(x, s) in F)))))
            -> (forall u. (u in ValOf(F, x)) -> (u in z))
-         Constructive lambda-term proof showing that any element of F(x) = U{s | (x,s) in F} belongs to the target fiber z. *)
+         Lambda-term proof showing that any element of F(x) = U{s | (x,s) in F} belongs to the target fiber z. *)
   val thm_82_family_value_eval : TheoremRecord = {
     id = 82,
     name = "thm_family_value_eval",
@@ -3030,7 +3030,7 @@ struct
             end)))
   }
 
-  (* 127. Constructive Round-Trip Identity Witness for the Yoneda Bijection in MKTD2-theory:
+  (* 127. Round-Trip Identity Witness for the Yoneda Bijection in MKTD2-theory:
           forall Phi Psi u.
             (ValOf(Phi, ValOf(Psi, u)) = u /\ ValOf(Psi, ValOf(Phi, u)) = u) ->
             (u = ValOf(Phi, ValOf(Psi, u)) /\ u = ValOf(Psi, ValOf(Phi, u))) *)

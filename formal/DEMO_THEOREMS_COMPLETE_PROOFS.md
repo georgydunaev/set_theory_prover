@@ -42,7 +42,7 @@ As instructed by the user (*"Some statement are erroneous, but you will find out
 
 #### Statement 1.1: Identity Tautology
 - **Formula:** $\vdash A \to A$
-- **Classification:** Derived constructive theorem.
+- **Classification:** Derived theorem.
 - **Proof:**
   1. By Hilbert axiom A01: $A \to (B \to A)$. Specializing $B := (A \to A)$:
      $$\vdash A \to ((A \to A) \to A)$$
@@ -267,7 +267,7 @@ As instructed by the user (*"Some statement are erroneous, but you will find out
 
 Every theorem listed above is mapped to an exact, type-checked proof term in Poly/ML:
 
-| Theorem Identifier | Proposition / Goal Type | Constructive SML Inhabitant / Proof Term |
+| Theorem Identifier | Proposition / Goal Type | SML Inhabitant / Proof Term |
 | :--- | :--- | :--- |
 | `thm_01_identity` | `A -> A` | `ELam ("x", tyA, EVar "x")` |
 | `thm_02_mp` | `(A -> B) -> A -> B` | `ELam ("f", ..., ELam ("x", ..., EApp (EVar "f", EVar "x")))` |

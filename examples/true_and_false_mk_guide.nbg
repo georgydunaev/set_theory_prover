@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* THEORY & PROOF ASSISTANT SYSTEM: MKTD2-system / MKTD2-prover (MKTD2-theory)*)
-(*   Framework      : MKTD2-framework (Constructive Dependent Types)         *)
+(*   Framework      : MKTD2-framework (Dependent Types)         *)
 (*   Primary Theory : MKTD2-theory (Morse-Kelley + Tarski + Dunaev)          *)
 (*   12 Theories    : NBG1, NBGT1, NBGTD1, MK1, MKT1, MKTD1 (MKTD1-system)    *)
 (*                    NBG2, NBGT2, NBGTD2, MK2, MKT2, MKTD2 (MKTD2-system)    *)
@@ -76,7 +76,7 @@ formula DunaevPairProjSpec =
   forall (A:Class). forall (B:Class). pr1([A, B]_D) = A /\ pr2([A, B]_D) = B;
 
 (* ------------------------------------------------------------------------- *)
-(* PART II: THEOREMS (CONSTRUCTIVE PROOF TERMS COMPILE)                       *)
+(* PART II: THEOREMS (PROOF TERMS COMPILE)                       *)
 (* ------------------------------------------------------------------------- *)
 
 (* Theorem 1: Empty Class Has No Elements *)

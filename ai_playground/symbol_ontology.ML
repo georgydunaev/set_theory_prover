@@ -1008,12 +1008,12 @@ struct
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/subst-var-op.html",
       short_title = "Reduced 3-Argument Object-Level Variable Substitution Operator SubstVar(t, x, v) (MKTD1-theory)",
-      formal_or_nl_def = "Conservative definition (DefReducedVarSubst, Fact [ReducedObjectLevelSubstitution]): SubstVar(t, x, v) = { u : Class | (((v = x) /\\ (u in t)) \\/ ((~(v = x)) /\\ (u in v))) } taking (1) what is being substituted (t), (2) instead of what (x), and (3) where (v).",
+      formal_or_nl_def = "Conservative definition (DefReducedVarSubst, FACTBOOK section 6 (substitution)): SubstVar(t, x, v) = { u : Class | (((v = x) /\\ (u in t)) \\/ ((~(v = x)) /\\ (u in v))) } taking (1) what is being substituted (t), (2) instead of what (x), and (3) where (v).",
       canonical_entries = [("DefReducedVarSubst", "DefReducedVarSubst"), ("ThmReducedVarSubstLaws", "ThmReducedVarSubstLaws")]
     }
   ]
 
-  (* Decoupled MKTD2-system (Constructive Dependent Type Theory / Formulas-as-Types) catalog *)
+  (* Decoupled MKTD2-system (Dependent Type Theory / Formulas-as-Types) catalog *)
   val mktd2_core_symbols : TypeExpr SymbolDef list = [
     {
       sym_id = "mktd2_in_type",
@@ -1029,7 +1029,7 @@ struct
       variant = MKTD2,
       page_target = DedicatedPersonalPage "symbols/in-pred.html",
       short_title = "Membership Proposition-as-Type Former (MKTD2-theory)",
-      formal_or_nl_def = "In MKTD2-theory (Formulas-as-Types), (x in Y) is a Type inhabited by constructive proof terms witnessing membership.",
+      formal_or_nl_def = "In MKTD2-theory (Formulas-as-Types), (x in Y) is a Type inhabited by proof terms witnessing membership.",
       canonical_entries = [("nbg_library.html", "MKTD2-system Library")]
     },
     {
@@ -1046,7 +1046,7 @@ struct
       variant = MKTD2,
       page_target = DedicatedPersonalPage "symbols/pi-binder.html",
       short_title = "Dependent Product Type Former Pi (MKTD2-theory)",
-      formal_or_nl_def = "Primitive dependent product binder Pi(x : A), B(x) in MKTD2-theory, inhabited by constructive lambda abstractions Lam(x, body).",
+      formal_or_nl_def = "Primitive dependent product binder Pi(x : A), B(x) in MKTD2-theory, inhabited by lambda abstractions Lam(x, body).",
       canonical_entries = [("nbg_library.html", "MKTD2-system Library")]
     }
   ]
@@ -1064,7 +1064,7 @@ struct
 
   (* ----------------------------------------------------------------------- *)
   (* 10. Deterministic 4-Stage SML AST Constructor Naming Algebra            *)
-  (*     (Fact [DeclarationOfPrinciplesAndConstructorNaming])                *)
+  (*     (FACTBOOK section 9 (constructor naming))                *)
   (*     Computes Stage 1a (Cp<Stem>/Tp<Stem>), Stage 1b (CH<Stem>/HP<Stem>),*)
   (*     Stage 1c short (C<Stem>/EP<Stem>/F<Stem>), Stage 1c canonical       *)
   (*     (C<Stem>_<ArgTypes>_Class_Expression /                              *)
@@ -1147,7 +1147,7 @@ struct
 
   (* ----------------------------------------------------------------------- *)
   (* 11. The Seven Mathematical Points of View                               *)
-  (*     (Fact [MathematicalPointsOfViewAndInternalModels])                  *)
+  (*     (FACTBOOK section 10 (points of view))                  *)
   (* ----------------------------------------------------------------------- *)
   datatype MathematicalPointOfView =
       POV1_PureClassOntology
@@ -1192,7 +1192,7 @@ struct
       | POV3_InternalDependentTypeModel =>
           "(" ^ term_str ^ " in " ^ ty_str ^ ")  [Internal family model membership in Sigma(B) / PiModel(B) / V_{U inter On}]"
       | POV4_ConstructivePropositionsAsTypes =>
-          "(" ^ term_str ^ " : " ^ ty_str ^ ")  [Constructive proof term inhabitation in MKTD2-theory]"
+          "(" ^ term_str ^ " : " ^ ty_str ^ ")  [Proof term inhabitation in MKTD2-theory]"
       | POV5_SMLFunctorialExpressionTower =>
           "(" ^ term_str ^ " :: " ^ ty_str ^ ".Expression)  [SML AST value in MAKE functor tower over Nonstored.t]"
       | POV6_CombinatorialWireBoxGraph =>

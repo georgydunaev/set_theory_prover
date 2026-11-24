@@ -308,7 +308,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         """The curated guide `examples/true_and_false_mk_guide.nbg` must compile
         end-to-end with all 9 verified theorems, including the Ticket 692
         intersection associativity (Theorems 6-7) and distributivity
-        (Theorems 8-9) constructive proof terms."""
+        (Theorems 8-9) proof terms."""
         guide_path = os.path.join(REPO_DIR, "examples", "true_and_false_mk_guide.nbg")
         with open(guide_path, "r", encoding="utf-8") as f:
             src = f.read()
@@ -356,7 +356,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertIn("On", out2)
 
     def test_15_ticket_684_boolean_class_identities_and_demorgan(self):
-        """Ticket 684: Constructive NBG proof terms for binary union commutativity
+        """Ticket 684: NBG proof terms for binary union commutativity
         and De Morgan class laws compile cleanly using kernel primitives."""
         src = """
         theory NBG_Predicative;

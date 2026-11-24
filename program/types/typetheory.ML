@@ -833,7 +833,8 @@ datatype Theory_p =
     IpTau (** consistent, recursively axiomatizable foundational theory,
             it is being partially implemented, it is a metatheory of Fau  **)
   | IpFau (** completion of a foundational theory, not recursively axiomatizable **)
-  | IpQau (** Unspecified elementary metatheory E in {I\Sigma_1, PA, T, NBG, MK} (not Robinson's Q; see Hajek & Pudlak 1993, Bezboruah & Shepherdson 1976) **)
+  | IpEau (** Unspecified elementary metatheory E in {I\Sigma_1, PA, T, NBG, MK} (not Robinson's Q; see Hajek & Pudlak 1993, Bezboruah & Shepherdson 1976).
+            [WHY] Renamed from IpQau on 2026-11-24: the old name suggested Robinson's Q. **)
   | IpWau (** arbitrary MKTD1 theory **)
 ;
 

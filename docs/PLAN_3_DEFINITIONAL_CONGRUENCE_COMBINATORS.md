@@ -21,7 +21,7 @@ flowchart TD
     Cert --> Gen1["derive_def_unfold_iff : def_cert -> Fm list -> Thm\nSynthesizes ⊢ P(t1..tn) ↔ rhs[t1/x1..tn/xn]"]
     Cert --> Gen2["derive_def_elem_iff : def_cert -> Fm -> Fm list -> Thm\nSynthesizes ⊢ (z ∈ F(t1..tn)) ↔ (z set ∧ rhs_matrix[z, t1..tn])"]
     Cert --> Gen3["derive_def_congruence : def_cert -> Thm\nSynthesizes (A1 = B1) ∧ ... ∧ (An = Bn) ⊢ F(A1..An) = F(B1..Bn)"]
-    Cert --> Gen4["derive_mktd2_bridge_cert : def_cert -> VariantBridge.BridgeEntry\nRegisters the constructive MKTD2 counterpart in variant_bridge.ML"]
+    Cert --> Gen4["derive_mktd2_bridge_cert : def_cert -> VariantBridge.BridgeEntry\nRegisters the MKTD2 counterpart in variant_bridge.ML"]
 ```
 
 ### 2.1 Four Algorithmic Proof Combinators (`program/types/def_generators.ML`)

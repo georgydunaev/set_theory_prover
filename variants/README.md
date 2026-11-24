@@ -10,8 +10,8 @@
    - **Comprehension & Sethood**: First-order class comprehension axiom producing class expressions `{x | φ(x)}`, where sethood is defined by membership in the universe `V` (`x ∈ V`).
    - **Implementation Entry Point**: `program/newchecker/all.ML` and `poly -q --use /botworkspace/set_theory_prover/variants/variant1_MKTD1/MKTD1_assistant.ML`.
 
-2. **`MKTD2`: The Constructive Dependent Type Theory / Formulas-as-Types Theory (MKTD2)**
-   - **Nature of the Theory**: An intensional constructive dependent type theory under the Martin-Löf / Curry-Howard isomorphism (Rocq/Coq-style).
+2. **`MKTD2`: The Dependent Type Theory / Formulas-as-Types Theory (MKTD2)**
+   - **Nature of the Theory**: An intensional dependent type theory under the Martin-Löf / Curry-Howard isomorphism (Rocq/Coq-style).
    - **Primitive Judgments**: Typing and inhabitation judgments `p : A` (program `p` has type `A`).
    - **Logic as Type Theory**: Formulas *are* types (`Fm : Type`), and proofs *are* computational λ-terms / programs.
      - Implication $\varphi \longrightarrow \psi$ is the function space $\varphi \to \psi$.

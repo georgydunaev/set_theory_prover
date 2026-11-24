@@ -10,7 +10,7 @@ When mathematicians, logicians, and computer scientists write $x : A$, they may 
 1. A class $x$ satisfying a class-membership or conglomerate property $A(x)$ in Morse-Kelley class theory (`MKTD1-theory`).
 2. A semantic object classified by a higher-order predicate on classes (`Huge_Col`, where a "type" is a conglomerate $\mathrm{Class} \to \mathrm{Bool}$).
 3. An element of an internalized set-theoretic model of dependent type theory ($p \in \Sigma(B)$, $f \in \Pi(B)$, $x \in U = V_{U \cap \mathrm{On}}$).
-4. A constructive proof term $p$ inhabiting a proposition-as-type $A$ in dependent type theory (`MKTD2-theory` / `MKTD2-system`).
+4. A proof term $p$ inhabiting a proposition-as-type $A$ in dependent type theory (`MKTD2-theory` / `MKTD2-system`).
 5. A Standard ML value inside the proof assistant's metalanguage (`typetheory.ML`), where the Off-by-One Functorial Law holds: semantic `Class` is `Nonstored.t`, and SML manipulates syntactic expressions `Class.Expre` $\hookrightarrow$ `Class.Expression` $\hookrightarrow$ `Class.Expression.Expression`.
 6. A topological wire-and-box syntax graph modulo bound-variable naming (`WireBoxSchema`, following Vereschagin & Shen).
 7. A Gödel-coded set/class inside the object theory itself (`Enc(u)`, `Dec(c)`, `SubstVar(t, x, v)`), where the object theory models its own syntax, substitution, and derivability.
@@ -112,7 +112,7 @@ In **View 4**, implemented in `program/dependent_prover.ML`, `program/nbg_compil
   - Existential quantification $\exists(x : A)\varphi(x)$ and conjunction $\varphi \land \psi$ are unified as the dependent sum $\Sigma(x : A), B(x)$ (with non-dependent special case $A \times B$), introduced by `Pair(a, b)` and eliminated by projections `Fst(p)` and `Snd(p)`.
   - False formulas are uninhabited types isomorphic to the empty type $\mathbb{0}$ (`Void` / `Bot`).
 - **How View 4 Connects to Views 1 and 3 (`program/variant_bridge.ML`)**:
-  - Every constructive proof term $p : A$ in `MKTD2-system` forgets down to a valid sequent derivation in `MKTD1-system`.
+  - Every proof term $p : A$ in `MKTD2-system` forgets down to a valid sequent derivation in `MKTD1-system`.
   - Conversely, the dependent type constructors $\Sigma(x:A), B(x)$ and $\Pi(x:A), B(x)$ of `MKTD2-system` are interpreted inside `MKTD1-theory` by the set-theoretic models $\Sigma(B)$ (`#DefSigmaModel`) and $\Pi(B)$ (`#DefPiPredicateModel`) of View 3.
 
 ---

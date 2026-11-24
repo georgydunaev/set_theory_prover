@@ -27,7 +27,8 @@ fun main () : unit =
         name = "TestSliceC_NonEmptyPred",
         params = [lvx],
         extra_bound = [lvy],
-        lhs = (fn [x] => EInject (HP (TpSet x)) | _ => FBot),
+        (* [WHY] fresh head: the store rejects redefining an existing head such as TpSet *)
+        lhs = (fn [x] => EInject (HP (TpSymbol ("testSliceCNonEmpty", true, [EInject (HLO (VClass x))]))) | _ => FBot),
         rhs = (fn [x] => (fn [LVariable_id y] =>
           Exis (TyVariable_id (y, TClass))
             (EInject (HP (TpIn (x, EVar y)))) | _ => FBot) | _ => fn _ => FBot)

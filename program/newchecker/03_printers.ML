@@ -1518,7 +1518,7 @@ fun Theory_Expre_dStr (dsz:dStr.state) (HI th:Theory.Expre) : string = (
   case th of
     IpFau => sFau
   | IpTau => sTau
-  | IpQau => sEau
+  | IpEau => sEau
   | IpWau => sWau
 );
 Theory.Expre.dStr_ref := Theory_Expre_dStr;

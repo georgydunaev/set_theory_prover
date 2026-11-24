@@ -178,7 +178,7 @@ fun render_lean4_export () : string =
     "-- Obelisk Proof Assistant \226\128\148 Lean 4 Exported Theorem Library\n" ^
     "-- Cross-checked against " ^ Int.toString thm_passed ^ " verified kernel theorems in MKTD1-system & MKTD2-system.\n\n" ^
     "namespace Obelisk.Export\n\n" ^
-    "-- 1. Propositional & Quantifier Constructive Core (MKTD1-theory / MKTD2-theory)\n" ^
+    "-- 1. Propositional & Quantifier Core (MKTD1-theory / MKTD2-theory)\n" ^
     "theorem thm_01_id (A : Prop) : A \226\134\146 A :=\n" ^
     "  fun h => h\n\n" ^
     "theorem thm_02_const (A B : Prop) : A \226\134\146 B \226\134\146 A :=\n" ^
@@ -329,7 +329,7 @@ fun render_generated_readme () : string =
   "- `index.html`: Master directory of all SML-generated HTML pages, proof certificates, and export bundles.\n" ^
   "- `manual.html`: Complete unified reference for `MKTD1-system` and `MKTD2-system` with clickable Unicode, LaTeX, and ANSII formula rows.\n" ^
   "- `variant1.html`: Dedicated `MKTD1-system` (`MKTD1-theory` / `MKTD1-framework`) sequent calculus and typed AST reference.\n" ^
-  "- `variant2.html`: Dedicated `MKTD2-system` (`MKTD2-theory` / `MKTD2-framework`) propositions-as-types and constructive lambda-term reference.\n" ^
+  "- `variant2.html`: Dedicated `MKTD2-system` (`MKTD2-theory` / `MKTD2-framework`) propositions-as-types and lambda-term reference.\n" ^
   "- `symbols.html` & `symbols/*.html`: Complete clickable symbol registry and 81 dedicated personal symbol reference pages.\n" ^
   "- `nbg_propositions_as_types.html` & `proofpages/*.html`: Interactive step-by-step proof explorer for `MKTD1-system` and `MKTD2-system` theorems.\n" ^
   "- `certificates/nbg_propositions_as_types.lp`: Lambdapi / Dedukti proof certificate for the 20 core `MKTD2-system` set-theoretic theorems.\n" ^

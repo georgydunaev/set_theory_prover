@@ -1771,7 +1771,7 @@ struct
                 EApp (ESnd (EVar "hYon"), EFst (EVar "hYon")))
             end))))
 
-  (* Constructive Round-Trip Identity Witness for the Yoneda Bijection (thm_127):
+  (* Round-Trip Identity Witness for the Yoneda Bijection (thm_127):
      forall (Phi:Class) (Psi:Class) (u:Class),
        (ValOf(Phi, ValOf(Psi, u)) = u /\ ValOf(Psi, ValOf(Phi, u)) = u) ->
        (u = ValOf(Phi, ValOf(Psi, u)) /\ u = ValOf(Psi, ValOf(Phi, u))) *)
@@ -4044,7 +4044,7 @@ struct
                   EApp (ETApp (ESnd (EVar "h"), FVar "B"), ESnd (EFst (EVar "h")))))
             end))))
 
-  (* All 140 Constructive NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
+  (* All 140 NBG/MK Theorems Bridged Automatically from MKTD2-system to MKTD1-system *)
   fun buildAllBridgedTheorems () : V1TheoremAnatomy list =
     [
       translateExprV2ToV1Anatomy "russell_not_set_constructive" NBG_Predicative [] proofRussellClassNotSet,
@@ -4734,7 +4734,7 @@ struct
   fun unfoldPKernelDefV2 (cert: V1KernelDefCert) : Type =
     translateFmV1ToV2Type (unfoldPKernelDefV1 cert)
 
-  (* Constructive MKTD2-system proof expressions for Grothendieck Universe definitions *)
+  (* MKTD2-system proof expressions for Grothendieck Universe definitions *)
   fun mkDefinitionalIffProof (paramVar: string) (lhsTy: Type) (rhsTy: Type) : Expr =
     ETLam (paramVar, ClassSort,
       EIffIntro (
@@ -4828,7 +4828,7 @@ struct
       mkDefinitionalIffProof "U" lhs rhs
     end
 
-  (* Constructive MKTD2-system proofs of the components of ThmUniversalClassIsUniverse (3.69: V universe) *)
+  (* MKTD2-system proofs of the components of ThmUniversalClassIsUniverse (3.69: V universe) *)
   val proofUnivIsTransitive : Expr =
     let
       val rawSub =
@@ -5006,7 +5006,7 @@ struct
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefReducedVarSubst", ["t", "x", "v", "u"])) NONE
     ]
 
-  (* Constructive NBGCompiler.Expr proofs for Domain Restriction, Dependent Sigma Family Comprehension,
+  (* NBGCompiler.Expr proofs for Domain Restriction, Dependent Sigma Family Comprehension,
      and Reduced 3-Argument Variable Substitution *)
   val proofDomainRestrictionCompr : Expr =
     let
@@ -5158,7 +5158,7 @@ struct
       end
 
     (* Hypothesis H4 (Bidirectional Isomorphism of Variant 1 & Variant 2):
-       Every constructive proof term in Variant 2 translates to a 7-part Option B
+       Every proof term in Variant 2 translates to a 7-part Option B
        anatomy in Variant 1 whose formula + parameter signature translates back to
        an alpha-beta-convertible Type in Variant 2 verified by the kernel. *)
     fun testH4_BidirectionalBridgeIsomorphism () : bool =

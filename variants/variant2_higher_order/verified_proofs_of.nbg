@@ -1,6 +1,6 @@
 (* ========================================================================== *)
 (* THEORY & PROOF ASSISTANT SYSTEM: MKTD2-system / MKTD2-prover (MKTD2-theory)*)
-(*   Framework   : MKTD2-framework (Constructive Dependent Types)             *)
+(*   Framework   : MKTD2-framework (Dependent Types)             *)
 (*   System      : MKTD2-system / MKTD2-prover                                *)
 (*   Theory      : MKTD2-theory (Morse-Kelley + Tarski + Dunaev)              *)
 (*   12 Theories : NBG1, NBGT1, NBGTD1, MK1, MKT1, MKTD1 (MKTD1-system)       *)

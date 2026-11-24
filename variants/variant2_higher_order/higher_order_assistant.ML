@@ -34,16 +34,16 @@ struct
   fun run () : unit =
     let
       val _ = print "======================================================================\n"
-      val _ = print "[VARIANT 2: HIGHER-ORDER FORMULAS-AS-TYPES PROOF ASSISTANT (Rocq)]\n"
+      val _ = print "[MKTD2-system SESSION]\n"
       val _ = print "  Core: Propositions-as-Types (Pi, Sigma, Arrow, Product, Sum)\n"
       val _ = print "  Surface: ProofsOf(<| phi |>), (t : T) Inline Typing, Robust LaTeX\n"
-      val _ = print "  Bridge: Bidirectional Translation to Variant 1 (Stmt, Enc, ProofsOf)\n"
+      val _ = print "  Bridge: translation of statements to MKTD1 (Stmt, Enc, ProofsOf)\n"
       val _ = print "======================================================================\n\n"
 
       (* 1. Verify DependentTypeChecker catalog (80 theorems in VerifiedTheorems) *)
       val depCount = List.length VerifiedTheorems.allTheorems
-      val _ = print ("[PASS] Verified " ^ Int.toString depCount ^
-                     " Dependent-Type Theorem Programs in VerifiedTheorems.\n")
+      val _ = print ("[PASS] Loaded " ^ Int.toString depCount ^
+                     " MKTD2 theorem records (each type-checked at load time by VerifiedTheorems).\n")
 
       (* 2. Compile & Verify Enriched ProofsOf(<| phi |>) Surface File *)
       val surfacePath = "/botworkspace/set_theory_prover/variants/variant2_higher_order/verified_proofs_of.nbg"
@@ -62,7 +62,7 @@ struct
 
       (* 3. Verify NBGCompiler Higher-Order Proof Programs & Bidirectional Translation *)
       val _ = print "\n----------------------------------------------------------------------\n"
-      val _ = print "Sample Bidirectional Translation (Variant 2 -> Variant 1 -> Variant 2):\n"
+      val _ = print "Sample translation (MKTD2 to MKTD1 and back):\n"
       val _ = print "----------------------------------------------------------------------\n"
       val russellV1 = translateExprV2ToV1Anatomy "russell_proper" NBG_Predicative [] proofRussellProper
       val (v2Name, v2Ty, _, roundTripOk) = translateAnatomyV1ToV2 russellV1
@@ -74,8 +74,9 @@ struct
 
       val (passed, total, allOk) = verifyAllBridgedTheorems ()
       val _ = print "----------------------------------------------------------------------\n"
-      val _ = print ("[PASS] Verified " ^ Int.toString passed ^ " / " ^ Int.toString total ^
-                     " Higher-Order Proof Programs & Bidirectional Variant 1 Bridge.\n")
+      (* [WHY] The status word must come from the check, not be printed unconditionally. *)
+      val _ = print ((if allOk then "[PASS] " else "[FAIL] ") ^ "Checked " ^ Int.toString passed ^ " / " ^ Int.toString total ^
+                     " MKTD2 proof programs through the MKTD1 bridge.\n")
       val _ = print "======================================================================\n"
     in
       if allOk andalso surfaceOk andalso roundTripOk andalso (depCount >= 80) then ()

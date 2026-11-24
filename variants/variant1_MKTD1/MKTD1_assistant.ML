@@ -28,8 +28,8 @@ struct
   fun run () : unit =
     let
       val _ = print "======================================================================\n"
-      val _ = print "[VARIANT 1: 1ST-ORDER NBG/MK PROOF ASSISTANT]\n"
-      val _ = print "  Core: 1st-Order Statements about Classes + Enriched Types\n"
+      val _ = print "[MKTD1-system SESSION]\n"
+      val _ = print "  Core: MKTD1-theory statements about classes + typed syntax\n"
       val _ = print "  Operators: <|...|>, [|...|] (Quotation) | Enc, Dec, Emb (Bridge)\n"
       val _ = print "======================================================================\n\n"
 
@@ -73,10 +73,11 @@ struct
       (* 5. Verify all 23 Bridged NBG/MK Theorems in Variant 1 *)
       val (passed, total, allOk) = verifyAllBridgedTheorems ()
       val _ = print ("----------------------------------------------------------------------\n")
-      val _ = print ("[PASS] Verified " ^ Int.toString (List.length axioms) ^
-                     " Canonical Axiom Schemes & " ^
+      (* [WHY] The status word must come from the check, not be printed unconditionally. *)
+      val _ = print ((if allOk then "[PASS] " else "[FAIL] ") ^ "Checked " ^ Int.toString (List.length axioms) ^
+                     " canonical axiom schemes and " ^
                      Int.toString passed ^ " / " ^ Int.toString total ^
-                     " Constructive NBG/MK Theorems in Variant 1 7-Part Anatomy.\n")
+                     " bridged NBG/MK theorems in MKTD1 7-part anatomy.\n")
       val _ = print ("======================================================================\n")
     in
       if allOk andalso ArchitecturalHypotheses.allHypothesesHold () then ()

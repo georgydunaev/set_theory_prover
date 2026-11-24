@@ -22,20 +22,20 @@ val _ =
 
     val _ = assert_true ("All Factbook invariants pass on decoupled mktd1_symbols", #passed report_mktd1)
     val _ = assert_true ("All Factbook invariants pass on decoupled mktd2_core_symbols", #passed report_mktd2)
-    val _ = assert_true ("Fact [DualNatureOfMKTD1AndMKTD2]: MKTD1 taxonomy names are exact",
+    val _ = assert_true ("FACTBOOK section 1 (MKTD1 and MKTD2): MKTD1 taxonomy names are exact",
                          framework_name MKTD1 = "MKTD1-framework" andalso
                          system_name MKTD1 = "MKTD1-system" andalso
                          prover_name MKTD1 = "MKTD1-prover" andalso
                          theory_name MKTD1 = "MKTD1-theory")
-    val _ = assert_true ("Fact [DualNatureOfMKTD1AndMKTD2]: MKTD2 taxonomy names are exact",
+    val _ = assert_true ("FACTBOOK section 1 (MKTD1 and MKTD2): MKTD2 taxonomy names are exact",
                          framework_name MKTD2 = "MKTD2-framework" andalso
                          system_name MKTD2 = "MKTD2-system" andalso
                          prover_name MKTD2 = "MKTD2-prover" andalso
                          theory_name MKTD2 = "MKTD2-theory")
-    val _ = assert_true ("Fact [SemanticObjectsNotFreeOrBound] (no Free/Bound Class category error)", #fact1_ok report_mktd1)
+    val _ = assert_true ("FACTBOOK section 4 (syntax vs semantics) (no Free/Bound Class category error)", #fact1_ok report_mktd1)
     val _ = assert_true ("Directive 17 (class comprehension binds Class variable)", #comprehension_ok report_mktd1)
     val _ = assert_true ("Set Theory Rule #21 (ANSII \" in \" has surrounding spaces)", #ansii_in_ok report_mktd1)
-    val _ = assert_true ("Fact [DedicatedPersonalSymbolPages] (personal symbol page uniqueness across core + generated instances)", #fact6_ok report_mktd1)
+    val _ = assert_true ("docs/PRESENTATION_RULES.md (Pages) (personal symbol page uniqueness across core + generated instances)", #fact6_ok report_mktd1)
 
     (* Compositional TypeExpr & Variable sort derivation (zero hardcoded variable-sort enums!) *)
     val _ = assert_true ("Fm is compositionally TE_Expression (TE_Prim PT_Bool)",
@@ -49,7 +49,7 @@ val _ =
     val _ = assert_true ("Variable sort noun derived compositionally from ty_ClassTerm == 'class expression variable'",
                          variable_noun_for_type ty_ClassTerm = "class expression variable")
 
-    (* Fact [BindersNotVariableOccurrences]: Verify that a Binder of a variable is NOT an occurrence of it,
+    (* FACTBOOK section 5 (binders): Verify that a Binder of a variable is NOT an occurrence of it,
        and supports meaning-preserving capture-avoiding alpha-renaming *)
     val pos_binder : TypeExpr TypedVariablePosition =
       { var_name = "x", var_type = ty_Class, position = VarPos_Binder }
@@ -58,13 +58,13 @@ val _ =
     val pos_free : TypeExpr TypedVariablePosition =
       { var_name = "x", var_type = ty_Class, position = VarPos_Occurrence FreeVarOccurrence }
 
-    val _ = assert_true ("Fact [BindersNotVariableOccurrences]: VarPos_Binder is NOT a variable occurrence",
+    val _ = assert_true ("FACTBOOK section 5 (binders): VarPos_Binder is NOT a variable occurrence",
                          not (is_variable_occurrence pos_binder))
-    val _ = assert_true ("Fact [BindersNotVariableOccurrences]: BoundVarOccurrence IS a variable occurrence",
+    val _ = assert_true ("FACTBOOK section 5 (binders): BoundVarOccurrence IS a variable occurrence",
                          is_variable_occurrence pos_bound)
-    val _ = assert_true ("Fact [BindersNotVariableOccurrences]: FreeVarOccurrence IS a variable occurrence",
+    val _ = assert_true ("FACTBOOK section 5 (binders): FreeVarOccurrence IS a variable occurrence",
                          is_variable_occurrence pos_free)
-    val _ = assert_true ("Fact [BindersNotVariableOccurrences]: Binder and bound occurrences admit meaning-preserving alpha-renaming; free occurrences do not",
+    val _ = assert_true ("FACTBOOK section 5 (binders): Binder and bound occurrences admit meaning-preserving alpha-renaming; free occurrences do not",
                          admits_meaning_preserving_alpha_rename pos_binder andalso
                          admits_meaning_preserving_alpha_rename pos_bound andalso
                          not (admits_meaning_preserving_alpha_rename pos_free))
@@ -72,11 +72,11 @@ val _ =
     val t_binder = variable_position_tooltip variable_noun_for_type pos_binder
     val t_bound  = variable_position_tooltip variable_noun_for_type pos_bound
     val t_free   = variable_position_tooltip variable_noun_for_type pos_free
-    val _ = assert_true ("Fact [BindersNotVariableOccurrences] binder tooltip == 'Bound class variable x (binder)'",
+    val _ = assert_true ("FACTBOOK section 5 (binders) binder tooltip == 'Bound class variable x (binder)'",
                          t_binder = "Bound class variable x (binder)")
-    val _ = assert_true ("Fact [BindersNotVariableOccurrences] bound tooltip == 'Bound class variable x'",
+    val _ = assert_true ("FACTBOOK section 5 (binders) bound tooltip == 'Bound class variable x'",
                          t_bound = "Bound class variable x")
-    val _ = assert_true ("Fact [BindersNotVariableOccurrences] free tooltip == 'Free class variable x'",
+    val _ = assert_true ("FACTBOOK section 5 (binders) free tooltip == 'Free class variable x'",
                          t_free = "Free class variable x")
 
     (* Verify explicit 3-argument capture-avoiding substitution and alpha-renaming:
@@ -248,34 +248,34 @@ val _ =
                          String.isSubstring "fun ClassTerm_IFV" generated_sml andalso
                          String.isSubstring "fun Fm_FFI" generated_sml)
 
-    (* Fact [DeclarationOfPrinciplesAndConstructorNaming]: Verify 4-stage constructor naming algebra *)
+    (* FACTBOOK section 9 (constructor naming): Verify 4-stage constructor naming algebra *)
     val ctors_emptyset = derive_four_stage_constructors Sort_Class "EmptySet" []
     val ctors_power    = derive_four_stage_constructors Sort_Class "Power" [ty_ClassTerm]
     val ctors_impl     = derive_four_stage_constructors Sort_Truth "Impl" [ty_Fm, ty_Fm]
-    val _ = assert_true ("Fact [DeclarationOfPrinciplesAndConstructorNaming]: EmptySet 4-stage constructors == (CpEmptySet, CHEmptySet, CEmptySet, CEmptySet_Class_Expression, EmptySetTerm)",
+    val _ = assert_true ("FACTBOOK section 9 (constructor naming): EmptySet 4-stage constructors == (CpEmptySet, CHEmptySet, CEmptySet, CEmptySet_Class_Expression, EmptySetTerm)",
                          #stage1a_pattern ctors_emptyset = "CpEmptySet" andalso
                          #stage1b_expre ctors_emptyset = "CHEmptySet" andalso
                          #stage1c_short ctors_emptyset = "CEmptySet" andalso
                          #stage1c_canonical ctors_emptyset = "CEmptySet_Class_Expression" andalso
                          #stage2_reflected ctors_emptyset = "EmptySetTerm")
-    val _ = assert_true ("Fact [DeclarationOfPrinciplesAndConstructorNaming]: Power 4-stage constructors == (CpPower, CHPower, CPower, CPower_Class_Class_Expression, PowerTerm)",
+    val _ = assert_true ("FACTBOOK section 9 (constructor naming): Power 4-stage constructors == (CpPower, CHPower, CPower, CPower_Class_Class_Expression, PowerTerm)",
                          #stage1a_pattern ctors_power = "CpPower" andalso
                          #stage1b_expre ctors_power = "CHPower" andalso
                          #stage1c_short ctors_power = "CPower" andalso
                          #stage1c_canonical ctors_power = "CPower_Class_Class_Expression" andalso
                          #stage2_reflected ctors_power = "PowerTerm")
-    val _ = assert_true ("Fact [DeclarationOfPrinciplesAndConstructorNaming]: Impl 4-stage constructors == (TpImpl, HPImpl, FImpl, FImpl_Truth_Truth_Truth_Expression, ImplTerm)",
+    val _ = assert_true ("FACTBOOK section 9 (constructor naming): Impl 4-stage constructors == (TpImpl, HPImpl, FImpl, FImpl_Truth_Truth_Truth_Expression, ImplTerm)",
                          #stage1a_pattern ctors_impl = "TpImpl" andalso
                          #stage1b_expre ctors_impl = "HPImpl" andalso
                          #stage1c_short ctors_impl = "FImpl" andalso
                          #stage1c_canonical ctors_impl = "FImpl_Truth_Truth_Truth_Expression" andalso
                          #stage2_reflected ctors_impl = "ImplTerm")
 
-    (* Fact [MathematicalPointsOfViewAndInternalModels]: Verify all 7 Points of View *)
-    val _ = assert_true ("Fact [MathematicalPointsOfViewAndInternalModels]: Exactly 7 distinct Mathematical Points of View registered",
+    (* FACTBOOK section 10 (points of view): Verify all 7 Points of View *)
+    val _ = assert_true ("FACTBOOK section 10 (points of view): Exactly 7 distinct Mathematical Points of View registered",
                          List.length all_seven_points_of_view = 7)
     val pov_interpretations = List.map (fn pov => interpret_typing_in_view pov ("x", "Class")) all_seven_points_of_view
-    val _ = assert_true ("Fact [MathematicalPointsOfViewAndInternalModels]: All 7 views produce distinct non-empty interpretations",
+    val _ = assert_true ("FACTBOOK section 10 (points of view): All 7 views produce distinct non-empty interpretations",
                          List.all (fn s => s <> "") pov_interpretations)
 
     fun number_list _ [] = []

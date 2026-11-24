@@ -1,0 +1,18 @@
+# Ticket 8091 — [Carry-over] Re-check items from removed October-November reports
+
+**Project:** set_theory_prover
+**Importance:** 6/10
+**State:** opened
+**Labels:** clarity-2026-11-24, kernel, carry-over
+
+## Description
+Reports removed on 2026-11-24 (see `docs/REMOVED_DOCUMENTS.md`) had no status tracking. Items verified as fixed were dropped. These were **not** verified either way and need a check, a test, then a fix or a close:
+
+1. Kuratowski pairs reintroduced where Dunaev pairs are required: `dist/obelisk_unfolded.ML` (around former lines 1386-1415) and the dependent-checker approach (`MKTD2`: `Pair` reduces to `DunaevPair` in `dependent_eval.ML`, check the other paths).
+2. Global choice on proper classes: is `choice(A) ∈ A` extensional (`A = B ⟹ choice(A) = choice(B)`)? (MKTD2 `plan_global_choice` is currently unused; MKTD1 status unknown.)
+3. MKTD1 incomplete expression paths: `ERROR "(todo Prf.meta)"`, `ERROR "Huge_Col_Expression_simSubst 1/2"` in `newchecker/03_printers.ML` / `04_subst.ML`: which inputs reach them?
+4. Kernel free-variable set heuristic (`isFree` / `simSubst`), previously "mitigated at the API boundary": write adversarial capture tests.
+5. TPTP export (`program/tptp_translator.ML`): comprehension scheme reported malformed (free φ, disconnected `! [P]`).
+6. `program/lcf.ML`: unbounded forward search (stack overflow).
+7. Web REPL live bridge `/api/obelisk/compile`: does any server implement it? If not, remove the call from `js/obelisk_repl.js`.
+
