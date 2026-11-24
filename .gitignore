@@ -3,3 +3,6 @@
 *.prev
 *.staged
 devsessions/
+
+# local verification stamps (tools/verify_kernels.sh)
+build/

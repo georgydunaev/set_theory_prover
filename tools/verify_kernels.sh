@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# set_theory_prover/tools/verify_kernels.sh -- one-command kernel verification (GitLab #8082).
+#
+# The local GitLab server has no CI runners, so this script is the gate to run before
+# committing kernel changes or regenerating obeliskproofassistant.github.io/generated/.
+#
+#   bash tools/verify_kernels.sh          # fast mode, about 1 minute (fits the 2-minute policy)
+#   bash tools/verify_kernels.sh --full   # + full MKTD1 load (about 6-7 min); run detached:
+#       nohup bash tools/verify_kernels.sh --full > /tmp/verify.log 2>&1 &
+#
+# Fast mode:
+#   1. MKTD1 kernel layers 00-07 compile, with the sealed Thm (structure ThmWithPrf :> THM_KERNEL)
+#   2. negative test: forging (stmt, prf) : Thm must be a type error
+#   3. MKTD2 chain loads: 239 theorem records, context well-formedness, eliminable postulates,
+#      nbg_compiler, variant_bridge
+#   4. MKTD2 formation-rule slice (tests/sml_slices/slice_e_mktd2_formation_rules.ML)
+#   5. docs/MKTD2_AXIOM_FOOTPRINT.txt is up to date with the sources
+# Full mode additionally loads program/newchecker/all.ML (every MKTD1 entry and proof).
+#
+# On success writes build/KERNEL_PASS.json {commit, dirty, date, mode}.  Exit status 0 = pass.
+
+set -u
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+PROG="${REPO}/program"
+MODE="${1:-fast}"
+TMP="$(mktemp -d)"
+trap 'rm -rf "${TMP}"' EXIT
+FAILED=0
+step() { printf '%-62s' "$1"; }
+ok()   { echo "PASS"; }
+bad()  { echo "FAIL"; FAILED=1; [ -n "${1:-}" ] && sed 's/^/    /' "$1" | tail -15; }
+
+# 1. kernel layers 00-07
+step "1. MKTD1 kernel layers 00-07 compile (sealed Thm)"
+for i in 00_preamble 01_core_ast 02_globvars 03_printers 04_subst 05_rules 06_definitions 07_theorems; do
+  echo "val _ = PolyML.use \"newchecker/${i}.ML\";"
+done > "${TMP}/k07.ML"
+if (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/k07.ML" </dev/null > "${TMP}/k07.log" 2>&1) \
+   && grep -q "^structure ThmWithPrf: THM_KERNEL" "${TMP}/k07.log"; then ok; else bad "${TMP}/k07.log"; fi
+
+# 2. forging must fail
+step "2. forging (stmt, prf) : Thm is rejected"
+cp "${TMP}/k07.ML" "${TMP}/forge.ML"
+echo 'val forged : Thm = (Thm.Stmt_Expression (Thm.A13 (Ctx_EQuote (XCtx []))), Thm.prf (Thm.A13 (Ctx_EQuote (XCtx []))));' >> "${TMP}/forge.ML"
+if (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/forge.ML" </dev/null > "${TMP}/forge.log" 2>&1); then
+  bad "${TMP}/forge.log"
+elif grep -q "Pattern and expression have incompatible types" "${TMP}/forge.log"; then ok; else bad "${TMP}/forge.log"; fi
+
+# 3. MKTD2 chain
+step "3. MKTD2 chain (239 records, context, postulates, bridge)"
+cat > "${TMP}/m2.ML" <<'EOF'
+use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML";
+use "verified_theorems.ML"; use "nbg_compiler.ML"; use "variant_bridge.ML";
+EOF
+if (cd "${PROG}" && timeout 110 poly -q --maxheap 1500 --use "${TMP}/m2.ML" </dev/null > "${TMP}/m2.log" 2>&1); then ok; else bad "${TMP}/m2.log"; fi
+
+# 4. formation-rule slice
+step "4. MKTD2 formation-rule slice"
+if (cd "${REPO}" && timeout 60 poly -q --use tests/sml_slices/slice_e_mktd2_formation_rules.ML </dev/null > "${TMP}/e.log" 2>&1) \
+   && grep -q "slice_e: 14/14 passed" "${TMP}/e.log"; then ok; else bad "${TMP}/e.log"; fi
+
+# 5. footprint report up to date
+step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
+cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
+if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \
+   && cmp -s "${TMP}/fp_before.txt" "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt"; then ok
+else
+  bad "${TMP}/fp.log"; echo "    (report regenerated; review and commit docs/MKTD2_AXIOM_FOOTPRINT.txt)"
+fi
+
+# full mode: whole MKTD1 entry registry
+if [ "${MODE}" = "--full" ]; then
+  step "6. MKTD1 full load newchecker/all.ML (slow)"
+  if (cd "${PROG}" && timeout 900 poly -q --maxheap 3300 --use newchecker/all.ML </dev/null > "${TMP}/all.log" 2>&1) \
+     && grep -q "^structure NewChecker" "${TMP}/all.log"; then ok; else bad "${TMP}/all.log"; fi
+fi
+
+if [ "${FAILED}" -eq 0 ]; then
+  mkdir -p "${REPO}/build"
+  dirty=false; [ -n "$(git -C "${REPO}" status --porcelain -- program tests)" ] && dirty=true
+  printf '{"commit": "%s", "dirty": %s, "date": "%s", "mode": "%s"}\n' \
+    "$(git -C "${REPO}" rev-parse --short HEAD)" "${dirty}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    "$([ "${MODE}" = "--full" ] && echo full || echo fast)" > "${REPO}/build/KERNEL_PASS.json"
+  echo "ALL PASSED -> build/KERNEL_PASS.json"
+  exit 0
+fi
+echo "VERIFICATION FAILED"
+exit 1
