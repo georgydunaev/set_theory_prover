@@ -62,23 +62,25 @@ white square brackets $\aq{u}$.
 \begin{definition}[Sorts]
 The base sorts are
 \[
-B=\{\Class,\ \Fm,\ \Ty,\ \STy,\ \Ctx,\ \Stmt,\ \Th,\ \Prf,\ \Var,\ \mathsf{Bool},\ \mathsf{Unit},\ \mathsf{String}\}.
+B=\{\Class,\ \mathsf{Bool},\ \Ty,\ \STy,\ \Ctx,\ \Stmt,\ \Th,\ \Prf,\ \Var,\ \mathsf{Unit},\ \mathsf{String}\}.
 \]
 The sorts are the closure $S$ of $B$ under one sort constructor: $s\in S\Rightarrow\Expr{s}\in S$.
 The \emph{metalevel} of $\Expr{\cdots\Expr{b}}$ ($n$ times) is $n$.
 \end{definition}
-$\Fm$ is \code{Truth.Expression} (FACTBOOK~\S4): a formula is already an expression of a truth
-value, so $\Fm$ sits at level~1 over $\mathsf{Bool}$, while $\Class$ is the sort of class
-\emph{terms}. $\Ty$ is the sort of conglomerate types (\code{Huge\_Col}) and $\STy$ the
-set-sized types (\code{Small\_Col}). The ``large object'' sort $\mathsf{Obj}$ (\code{Large\_Obj}) is
-the tagged sum of the term sorts that can be substituted for a variable: $\Class$, $\Fm$, families,
+A base sort is a domain of values: $\Class$ the classes, $\mathsf{Bool}$ the truth values, $\Ty$
+the conglomerate types (\code{Huge\_Col}), $\STy$ the set-sized types (\code{Small\_Col}). Syntax
+lives one level up: a class \emph{term} has sort $\Expr{\Class}$, and a formula has sort
+$\Fm:=\Expr{\mathsf{Bool}}$ (\code{Truth.Expression}, FACTBOOK~\S4). Every rule below that
+builds an expression has premises and conclusion in sorts $\Expr{s}$; it never mixes $\Class$ with
+$\Fm$ (FACTBOOK~\S5, ``Formation rules are grammar''). The ``large object'' sort $\mathsf{Obj}$ (\code{Large\_Obj}) is
+the tagged sum of the expression sorts that can be substituted for a variable: $\Expr{\Class}$, $\Fm$, families,
 small objects, and declarations $\mathsf{dec}(c,A)$.
 
 \subsection{Signature}
 A signature $\Sigma$ assigns to each constructor a profile $s_1\cdots s_n\to s$, and to each binder
 a profile $(x{:}A).\,s_1\to s$. The implemented signature, read off the pattern datatypes, is:
 \begin{align*}
-\Class\ \ni\ t ::={}& \emptyset \mid \mathsf{Sets} \mid \mathsf{On} \mid \omega
+\Expr{\Class}\ \ni\ t ::={}& \emptyset \mid \mathsf{Sets} \mid \mathsf{On} \mid \omega
  \mid \mathcal P(t) \mid \mathsf{Dom}(t) \mid \{t\} \mid \{t,t\} \mid (t,t)\\
  &\mid t[t] \mid t`t \mid t\cap t \mid t\cup t \mid \textstyle\bigcap t\mid\bigcup t \mid |t| \\
  &\mid \{x\mid\varphi\} \mid \varepsilon x.\varphi \mid \iota x.\varphi
@@ -89,17 +91,17 @@ a profile $(x{:}A).\,s_1\to s$. The implemented signature, read off the pattern 
  &\mid \forall(x{:}A).\varphi \mid \exists(x{:}A).\varphi \mid \exists^{\le1}(x{:}A).\varphi\mid \exists!(x{:}A).\varphi\\
  &\mid t\in t \mid t=t \mid P(\vec v)\ (\text{defined predicate})\\
  &\mid \Holds(S) \mid \mathsf{FFI}(e,e,x) \mid \mathsf{IFV}(x,e)\mid\mathsf{CtxIFV}(x,\Gamma)\\
-\Ty\ \ni\ A ::={}& \mathsf{Set}\mid\Class\mid\mathsf{Family}\mid \mathsf{small}(a)\mid \kappa(\vec A)\quad(\kappa\ \text{a type constructor})\\
-\Stmt\ \ni\ S ::={}& (T,\ \Gamma\vdash\varphi)\qquad
-\Ctx\ \ni\ \Gamma ::= [\varphi_1,\dots,\varphi_n]\\
-\Th\ \ni\ T ::={}& \T\mid\F\mid\mathcal E\mid\mathcal W
+\Expr{\Ty}\ \ni\ A ::={}& \mathsf{Set}\mid\Class\mid\mathsf{Family}\mid \mathsf{small}(a)\mid \kappa(\vec A)\quad(\kappa\ \text{a type constructor})\\
+\Expr{\Stmt}\ \ni\ S ::={}& (T,\ \Gamma\vdash\varphi)\qquad
+\Expr{\Ctx}\ \ni\ \Gamma ::= [\varphi_1,\dots,\varphi_n]\\
+\Expr{\Th}\ \ni\ T ::={}& \T\mid\F\mid\mathcal E\mid\mathcal W
 \end{align*}
-The binders are $\{x\mid\cdot\}$, $\varepsilon$, $\iota$ (binding a $\Class$ variable) and
+Here $x\in\Var$. The binders are $\{x\mid\cdot\}$, $\varepsilon$, $\iota$ (binding a variable of type $\Class$) and
 $\forall,\exists,\exists^{\le1},\exists!$ (binding a typed variable $x{:}A$, default $A=\Class$).
 
 \subsection{The expression closure}
 \begin{definition}[Expressions]
-For each sort $s$, the set $E_s$ is the least family of sets closed under
+For each sort $s$, the set $E_s=\Expr{s}$ of expressions of sort $s$ is the least family of sets closed under
 \begin{enumerate}[nosep]
 \item variables: $x\in E_s$ for $x\in\Var$ (\code{EVar});
 \item constructors of $\Sigma$ with result sort $s$ (\code{EInject}), with binders

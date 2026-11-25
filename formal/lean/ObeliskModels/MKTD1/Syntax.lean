@@ -17,9 +17,10 @@ predicates). Binders use de Bruijn indices: `compr φ` binds index 0 of `φ`.
 
 namespace Obelisk.MKTD1
 
-/-- Base sorts (`mktd1_model.tex`, Definition "Sorts"). -/
+/-- Base sorts: domains of values (`mktd1_model.tex`, Definition "Sorts"). `Expr s` is the sort
+`s.Expression` of expressions denoting values of `s`. -/
 inductive Base where
-  | cls | fm | ty | ctx | stmt | theory | var
+  | cls | bool | ty | ctx | stmt | theory | var
   deriving DecidableEq, Repr
 
 /-- Sorts: the closure of the base sorts under `s ↦ s.Expression`. -/
@@ -34,7 +35,8 @@ def Srt.level : Srt → Nat
   | .expr s => s.level + 1
 
 abbrev Cls := Srt.base .cls
-abbrev Frm := Srt.base .fm
+/-- Formulas: `Fm = Bool.Expression`, the expressions of the base sort of truth values. -/
+abbrev Frm := Srt.base .bool
 
 /-- The four theories of `datatype Theory_p` (FACTBOOK §2). -/
 inductive Th where
