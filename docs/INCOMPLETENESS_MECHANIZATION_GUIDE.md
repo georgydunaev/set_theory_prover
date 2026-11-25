@@ -17,8 +17,8 @@ This guide documents [`program/incompleteness.ML`](../program/incompleteness.ML)
   - Goedel quotation $\ulcorner \varphi \urcorner$ (`Quoted`) and provability predicate $\mathrm{Pr}_{\mathcal{T}}(\ulcorner \varphi \urcorner)$ (`FmProv`)
   - The three Hilbert-Bernays-Loeb derivability conditions (`HBL_D1`, `HBL_D2`, `HBL_D3`)
   - The Diagonalization / Fixed-Point Lemma (`diagonal_lemma`)
-  - Step-by-step verified derivation of `5.01` `ThmLoeb` (`derive_loeb_trace`, `derive_loeb_theorem`)
-  - Step-by-step verified derivation of `5.02` `ThmSecondIncompleteness` (`derive_second_incompleteness_trace`, `derive_second_incompleteness`) by instantiating Loeb's Theorem at $\varphi = \bot$.
+  - Step-by-step metatheoretic trace (not a kernel derivation; 5.01 is postulated, FACTBOOK §3) of `5.01` `ThmLoeb` (`derive_loeb_trace`, `derive_loeb_theorem`)
+  - Step-by-step metatheoretic trace (not a kernel derivation; 5.02 is postulated) of `5.02` `ThmSecondIncompleteness` (`derive_second_incompleteness_trace`, `derive_second_incompleteness`) by instantiating Loeb's Theorem at $\varphi = \bot$.
 
 In accordance with Decision #7 (Question #21 in `catalog/questions_for_user.html`), isolating the self-referential provability predicate and Hilbert-Bernays-Loeb derivations inside `structure IncompletenessMechanization :> INCOMPLETENESS_MECHANIZATION` in [`program/incompleteness.ML`](../program/incompleteness.ML) keeps the core LCF kernels of `MKTD1-system` (`program/newchecker/`) and `MKTD2-system` (`program/lcf.ML`, `program/nbg_compiler.ML`) completely free of self-referential reflection axioms.
 
@@ -94,7 +94,7 @@ For any target formula $\varphi$, `diagonal_lemma e phi` constructs the diagonal
 - `#obj_body_to_diag`: $\mathcal{T}, [] \vdash (\mathrm{Pr}_{\mathcal{T}}(\ulcorner \psi_{\varphi} \urcorner) \implies \varphi) \implies \psi_{\varphi}$
 - `#meta_fixed_point_iff`: $\mathcal{E}, [] \vdash \psi_{\varphi} \iff (\mathrm{Pr}_{\mathcal{T}}(\ulcorner \psi_{\varphi} \urcorner) \implies \varphi)$
 
-### 4.3 Ten-Step Verified Trace of `5.01` `ThmLoeb` (`derive_loeb_trace`)
+### 4.3 Ten-Step Metatheoretic Trace of `5.01` `ThmLoeb` (`derive_loeb_trace`)
 
 Given $\mathcal{E}$ and $\varphi$, `derive_loeb_trace e phi` constructs and checks every intermediate theorem:
 
@@ -118,7 +118,7 @@ Given $\mathcal{E}$ and $\varphi$, `derive_loeb_trace e phi` constructs and chec
 10. **`step10_loeb_theorem`**: Compose Step 9 with Step 6 via `meta_imp_trans`:
     $\mathcal{E}, [] \vdash \mathrm{Pr}_{\mathcal{T}}(\ulcorner \mathrm{Pr}_{\mathcal{T}}(\ulcorner \varphi \urcorner) \implies \varphi \urcorner) \implies \mathrm{Pr}_{\mathcal{T}}(\ulcorner \varphi \urcorner)$
 
-### 4.4 Five-Step Verified Trace of `5.02` `ThmSecondIncompleteness` (`derive_second_incompleteness_trace`)
+### 4.4 Five-Step Metatheoretic Trace of `5.02` `ThmSecondIncompleteness` (`derive_second_incompleteness_trace`)
 
 Given $\mathcal{E}$, `derive_second_incompleteness_trace e` derives Goedel's Second Incompleteness Theorem directly from `5.01` `ThmLoeb`:
 

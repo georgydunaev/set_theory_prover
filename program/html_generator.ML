@@ -1809,6 +1809,71 @@ fun sort_to_status (s: Entry_Sort) : string =
     | YRul => "Inference Rule"
     | YEmp => "Statement";
 
+(* [WHY] "Verified" is earned, not assigned by entry sort: an entry is Verified only when its linked
+   kernel witness proves exactly the entry formula, (F, [] |- formula). Until 2026-11-25 every YThm
+   entry was labelled Verified unconditionally. *)
+datatype witness_check = WitnessProves | WitnessDiffers | NoWitness;
+
+fun raw_kernel_witness (ename: string) : Thm option =
+  case ename of
+      "ThmEmptySetIsSubclass"        => SOME thm_emptyset_subclass_all
+    | "AxmTarskiUniverses"           => SOME (Thm.TarskiAx ())
+    | "AxmIntensionality"            => SOME thm_3_11_intensionality
+    | "ThmOrdinalsIsOrdinal"         => SOME thm_on_is_ordinal
+    | "ThmFamilyEvaluation"          => SOME thm_3_37_family_eval_when_defined
+    | "DefSigmaModel"                => SOME thm_3_38_sigma_model
+    | "DefPiPredicateModel"          => SOME thm_3_39_pi_predicate_model
+    | "ThmUniversalClassInductive"   => SOME thm_3_58_v_inductive
+    | "ThmOmegaInductive"            => SOME thm_3_59_omega_inductive
+    | "ThmOrdinalsInductive"         => SOME thm_3_60_on_inductive
+    | "ThmOmegaTransitive"           => SOME thm_3_61_omega_transitive
+    | "ThmOmegaOrdinal"              => SOME thm_3_62_omega_ordinal
+    | "ThmOmegaInOrdinals"           => SOME thm_3_63_omega_in_on
+    | "ThmOmegaCardinal"             => SOME thm_3_65_omega_card_sub_on
+    | "ThmOrdinalsCardinal"          => SOME thm_3_66_on_card_sub_on
+    | "ThmUniversalClassNotCardinal" => SOME thm_3_67_v_not_cardinal
+    | "ThmUniversalClassIsUniverse"  => SOME (v_universe_thm ())
+    | "ThmTransitiveClassInduction"  => SOME thm_3_71_transitive_class_induction
+    | "ThmDunaevFirstProjection"     => SOME thm_3_77_dunaev_pr1_sub
+    | "ThmDunaevSecondProjection"    => SOME thm_3_78_dunaev_pr2_sub
+    | "ThmUniverseInterOnIsOrdinal"  => SOME thm_step0_universe_inter_on_is_ordinal
+    | "ThmUniverseUnionClosedFromIndexedUnion" => SOME thm_step1a_union_closed_from_indexed_union
+    | "ThmUniverseInterOnIsLimitOrdinal" => SOME thm_step1c_kappa_is_limit_ord
+    | "ThmVonNeumannStageSubUniverse" => SOME thm_step2_v_kappa_sub_u
+    | "ThmUniverseSubVonNeumannStage" => SOME thm_step3_u_sub_v_kappa
+    | "ThmUniverseEqVonNeumannStageInterOn" => SOME thm_universe_eq_canonical_v_inter_on
+    | "ThmTransfiniteApproxCoherence" => SOME thm_transfinite_approx_coherence
+    | "ThmTransfiniteRecursionEquation" => SOME thm_transfinite_recursion_equation
+    | "ThmTransfiniteRecursionUniqueness" => SOME thm_transfinite_recursion_uniqueness
+    | "ThmVonNeumannHierarchyByTransfiniteRecursion" => SOME thm_von_neumann_hierarchy_by_recursion
+    | "ThmReducedVarSubstLaws"       => SOME thm_reduced_var_subst_laws
+    | "ThmLoeb"                      => SOME IncompletenessMKTD1Kernel.sequent_5_01_loeb
+    | "ThmSecondIncompleteness"      => SOME IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness
+    | _                              => NONE;
+
+(* "Proof Constructor" / "SML Kernel AST": generated from the linked kernel witness (root
+   constructor of its proof term); the hand table is only a fallback for entries without one. *)
+fun entry_formula (ename: string) : Truth.Expression option =
+  case List.find (fn (n, _) => n = ename) entry_registry of
+      SOME (_, mk) => (case #field_data (mk ()) of DFm f => SOME (f ()) | _ => NONE)
+    | NONE => NONE;
+
+fun check_witness (ename: string) : witness_check =
+  case (raw_kernel_witness ename, entry_formula ename) of
+      (SOME th, SOME f) =>
+        if Thm.Stmt_Expression th = Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote f)
+        then WitnessProves else WitnessDiffers
+    | (SOME _, NONE) => WitnessDiffers
+    | (NONE, _) => NoWitness;
+
+
+(* Only a witness that proves the displayed statement is shown as its proof (proof term, axioms and
+   definitions used, node count); a mismatching witness is reported by the export instead. *)
+fun lookup_thm_kernel_witness (ename: string) : Thm option =
+  case check_witness ename of
+      WitnessProves => raw_kernel_witness ename
+    | _ => NONE;
+
 fun sort_to_proof_for_entry (ename: string, title: string, s: Entry_Sort) : string =
   let
     val ct = clean_plain_text title
@@ -1834,7 +1899,10 @@ fun sort_to_proof_for_entry (ename: string, title: string, s: Entry_Sort) : stri
           if ename = "DefOmega" then "Definitional (Conservative Under Set Existence, Kernel AST)"
           else "Definitional (Kernel AST)"
       | YThm =>
-          "Verified"
+          (case check_witness ename of
+               WitnessProves => "Verified"
+             | WitnessDiffers => "Stated (Linked Kernel Proof Has a Different Statement)"
+             | NoWitness => "Stated (No Kernel Proof Linked)")
       | YRul =>
           if is_adm then "Admissible Rule (Kernel, \206\147 = [])"
           else if ename = "DefMetaConecessitation" then "Primitive / Derived Rule (Metalevel for \240\157\152\141, Instance Verified)"
@@ -2477,45 +2545,8 @@ fun prf_constructor_table (ename: string) : string =
     | "ThmSecondIncompleteness"      => "IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness (PKernelDef_prf / PAndR_prf) + IncompletenessMechanization.derive_second_incompleteness_trace"
     | _                              => ename;
 
-fun lookup_thm_kernel_witness (ename: string) : Thm option =
-  case ename of
-      "ThmEmptySetIsSubclass"        => SOME thm_emptyset_subclass_all
-    | "AxmTarskiUniverses"           => SOME (Thm.TarskiAx ())
-    | "AxmIntensionality"            => SOME thm_3_11_intensionality
-    | "ThmOrdinalsIsOrdinal"         => SOME thm_on_is_ordinal
-    | "ThmFamilyEvaluation"          => SOME thm_3_37_family_eval_when_defined
-    | "DefSigmaModel"                => SOME thm_3_38_sigma_model
-    | "DefPiPredicateModel"          => SOME thm_3_39_pi_predicate_model
-    | "ThmUniversalClassInductive"   => SOME thm_3_58_v_inductive
-    | "ThmOmegaInductive"            => SOME thm_3_59_omega_inductive
-    | "ThmOrdinalsInductive"         => SOME thm_3_60_on_inductive
-    | "ThmOmegaTransitive"           => SOME thm_3_61_omega_transitive
-    | "ThmOmegaOrdinal"              => SOME thm_3_62_omega_ordinal
-    | "ThmOmegaInOrdinals"           => SOME thm_3_63_omega_in_on
-    | "ThmOmegaCardinal"             => SOME thm_3_65_omega_card_sub_on
-    | "ThmOrdinalsCardinal"          => SOME thm_3_66_on_card_sub_on
-    | "ThmUniversalClassNotCardinal" => SOME thm_3_67_v_not_cardinal
-    | "ThmUniversalClassIsUniverse"  => SOME (v_universe_thm ())
-    | "ThmTransitiveClassInduction"  => SOME thm_3_71_transitive_class_induction
-    | "ThmDunaevFirstProjection"     => SOME thm_3_77_dunaev_pr1_sub
-    | "ThmDunaevSecondProjection"    => SOME thm_3_78_dunaev_pr2_sub
-    | "ThmUniverseInterOnIsOrdinal"  => SOME thm_step0_universe_inter_on_is_ordinal
-    | "ThmUniverseUnionClosedFromIndexedUnion" => SOME thm_step1a_union_closed_from_indexed_union
-    | "ThmUniverseInterOnIsLimitOrdinal" => SOME thm_step1c_kappa_is_limit_ord
-    | "ThmVonNeumannStageSubUniverse" => SOME thm_step2_v_kappa_sub_u
-    | "ThmUniverseSubVonNeumannStage" => SOME thm_step3_u_sub_v_kappa
-    | "ThmUniverseEqVonNeumannStageInterOn" => SOME thm_universe_eq_canonical_v_inter_on
-    | "ThmTransfiniteApproxCoherence" => SOME thm_transfinite_approx_coherence
-    | "ThmTransfiniteRecursionEquation" => SOME thm_transfinite_recursion_equation
-    | "ThmTransfiniteRecursionUniqueness" => SOME thm_transfinite_recursion_uniqueness
-    | "ThmVonNeumannHierarchyByTransfiniteRecursion" => SOME thm_von_neumann_hierarchy_by_recursion
-    | "ThmReducedVarSubstLaws"       => SOME thm_reduced_var_subst_laws
-    | "ThmLoeb"                      => SOME IncompletenessMKTD1Kernel.sequent_5_01_loeb
-    | "ThmSecondIncompleteness"      => SOME IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness
-    | _                              => NONE;
 
-(* "Proof Constructor" / "SML Kernel AST": generated from the linked kernel witness (root
-   constructor of its proof term); the hand table is only a fallback for entries without one. *)
+
 fun lookup_prf_constructor (ename: string) : string =
   case lookup_thm_kernel_witness ename of
       SOME th => Thm.prf_tree_summary 0 (Thm.prf th)

@@ -23,22 +23,22 @@ All Standard ML modules in `MKTD2-system` conform to Dual CakeML (`v2000+`) and 
 | Module Path | Structure Name | Role in MKTD2-System and MKTD2-Theory |
 | :--- | :--- | :--- |
 | `program/lcf.ML` | `LCF :> LCF_KERNEL` | Sealed Milner-style LCF kernel encapsulating abstract type `thm` (`Sequent of Term list * Term`) with closed inference rules (`assume`, `implies_intr`, `implies_elim`, `forall_intr`, `forall_elim`, `refl`, `subst`, `beta_conv`, `nbg_compr`, `nbg_ext`, `nbg_limitation_of_size`). |
-| `program/dependent_syntax.ML` | `DependentSyntax` | AST definitions (`Term`, `Context`) for the dependent lambda calculus (`Universe`, `TProp`, `TSet`, `TClass`, `Pi`, `Sigma`, `Lam`, `App`, `Pair`, `Fst`, `Snd`, `Id`, `Refl`, `J`, `IfDep`, `NatRec`). |
-| `program/dependent_eval.ML` | `DependentEval` | Normalization-by-Evaluation (NbE) engine (`eval`, `reify`, `norm`, `conv`, `subst`) providing beta-eta conversion, first-class dependent conditionals (`IfDep`), and primitive recursion (`NatRec`). |
+| `program/dependent_syntax.ML` | `DependentSyntax` | AST definitions (`Term`, `Context`) for the dependent lambda calculus (`Universe`, `TProp`, `TSet`, `TClass`, `TNat`, `Var`, `Const`, `NatLit`, `Succ`, `Pi`, `Sigma`, `Id`, `Refine`, `Lam`, `App`, `Pair`, `Fst`, `Snd`, `Refl`, `NatRec`, `Let`; there is no eliminator for `Id`). |
+| `program/dependent_eval.ML` | `DependentEval` | Fuel-bounded evaluator (`eval`, `conv`, `subst`): beta reduction, projections, `NatRec`, `Let`, limited eta, and hard-wired definition unfoldings (see `docs/models/mktd2_model.tex`, M1 and M5). |
 | `program/dependent_typechecker.ML` | `DependentTypeChecker` | Bidirectional dependent type checker (`infer`, `check`) verifying that every `MKTD2-theory` theorem program inhabits its declared type specification. |
-| `program/verified_theorems.ML` | `VerifiedTheorems` | Catalog of 100 mechanically verified `MKTD2-theory` records (`77 Derived`, `16 Definitional`, `7 Axiomatic`), enforcing exhaustive classification of `plan_*` and `def_*` witnesses via `countProofKinds()` and `unclassifiedWitnesses()`. |
+| `program/verified_theorems.ML` | `VerifiedTheorems` | Catalog of the `MKTD2-theory` records, each type-checked at load time (counts: `countProofKinds()`, printed by `tools/verify_kernels.sh` step 3), enforcing exhaustive classification of `plan_*` and `def_*` witnesses via `countProofKinds()` and `unclassifiedWitnesses()`. |
 | `program/nbg_compiler.ML` | `NBGCompiler` | Curry-Howard compiler and type checker (`typeCheckWithSortAndTheory`) for `MKTD2-theory`, featuring Dunaev tagged ordered pairs (`CDunaevPair`, `EAxDunaevPairProj`), decidable side conditions (`check_nfv`, `check_ffi`, `isPredicativeFormula`), and 3-strategy printers (`StratLatex`, `StratUnicode`, `StratAscii`). |
 | `program/nbg_surface_compiler.ML` | `NBGSurfaceCompiler` | Lexer, parser, and elaborator (`compileSurfaceFile`, `compileFile`) for `.nbg` files supporting `ProofsOf(<| phi |>)`, parenthesized inline typing `(t : T)`, and deterministic rejection of uninhabited false MK/NBG formulas. |
 | `program/variant_bridge.ML` | `VariantBridge` | Dual-semantics engine (`Enc`, `Dec`, `Emb` vs `<|...|>`, `[|...|]`), 7-part Option B `Stmt` anatomy renderer, `PKernelDef_prf` unfolder, and bidirectional translation functor between `MKTD1-system` and `MKTD2-system`. |
 
 ---
 
-## 3. Epistemic Classification of the 100 Records in `program/verified_theorems.ML`
+## 3. Epistemic Classification of the Records in `program/verified_theorems.ML`
 
 In `VerifiedTheorems` (`program/verified_theorems.ML`), every entry is classified by `proofKind : TheoremRecord -> ProofKind` into one of three disjoint epistemic categories (`countProofKinds()`):
-- **Derived (`77` theorems)**: Lambda-term proof programs (`Lam`, `App`, `Pair`, `Fst`, `Snd`, `Refl`, `J`, `IfDep`, `NatRec`) verified from first principles by `DependentTypeChecker.check`.
-- **Definitional (`16` definitions)**: Conservative language definitions (`plan_isSet_def`, `plan_isProper_def`, `plan_empty_set_def`, `plan_universal_class_def`, `plan_subclass_def`, `plan_ord_def`, `def_dunaev_opair_witness`, `plan_relational_func_def`, `plan_omega_def`, `plan_card_def`, `plan_bin_union`, `plan_bin_inter`, `plan_unary_union`, `plan_unary_inter`, `plan_singleton`, `plan_upair`).
-- **Axiomatic (`7` axioms)**: Irreducible axioms of `MKTD2-theory` (`plan_extensionality`, `plan_heredity`, `plan_exponent`, `plan_regularity`, `plan_global_choice`, `plan_omega_set`, `plan_tarski_axm`).
+- **Derived**: lambda-term proof programs (`Lam`, `App`, `Pair`, `Fst`, `Snd`, `Refl`, `NatRec`, `Let`) checked by `DependentTypeChecker.check` against the global context of postulates.
+- **Definitional**: Conservative language definitions (`plan_isSet_def`, `plan_isProper_def`, `plan_empty_set_def`, `plan_universal_class_def`, `plan_subclass_def`, `plan_ord_def`, `def_dunaev_opair_witness`, `plan_relational_func_def`, `plan_omega_def`, `plan_card_def`, `plan_bin_union`, `plan_bin_inter`, `plan_unary_union`, `plan_unary_inter`, `plan_singleton`, `plan_upair`).
+- **Axiomatic**: Irreducible axioms of `MKTD2-theory` (`plan_extensionality`, `plan_heredity`, `plan_exponent`, `plan_regularity`, `plan_global_choice`, `plan_omega_set`, `plan_tarski_axm`).
 
 ### Summary by Mathematical Domain
 
@@ -97,4 +97,4 @@ All `.nbg` surface libraries are compiled and mechanically type-checked by `NBGS
 | `examples/nbg_advanced_theorems.nbg` | `MKTD2-theory` | `10` theorems | Set-level hypothetical syllogism, contraposition, bidirectional De Morgan disjunction-negation (`demorgan_not_or_sets`, `demorgan_not_or_converse_sets`), shared right/left endpoint equality (`eq_shared_right`, `eq_shared_left`), explicit subclass transitivity (`subclass_trans_explicit`), ordinal transitivity membership composition (`ordinal_transitivity_composition`), Grothendieck Universe hereditary subclass elimination (`universe_hereditary_subclass_elim`), and Dunaev second-projection equality transitivity (`dunaev_pair_pr2_trans`), exported to Dedukti/Lambdapi in `export/nbg_advanced_theorems.lp`. |
 | `variants/variant2_higher_order/verified_proofs_of.nbg` | `MKTD2-theory` | `5` theorems | Surface library using explicit `ProofsOf(<| phi |>)`, `ProofsOf(Enc(<| phi |>))`, and parenthesized `(t : T)` inline typing (`thm_russell_not_set`, `thm_empty_subset_every_class`, `thm_universal_contains_all_sets`, `thm_dunaev_pair_injective`, `thm_russell_not_in_V`). |
 
-Total verified `.nbg` surface theorems across the 5 libraries: **`87` theorems** (plus `6` deterministic compiler rejections).
+The `.nbg` libraries are checked by `tools/verify_kernels.sh` step 3b, which prints the current counts.

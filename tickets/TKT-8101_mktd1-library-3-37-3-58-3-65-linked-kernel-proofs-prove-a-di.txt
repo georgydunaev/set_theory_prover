@@ -1,0 +1,18 @@
+# Ticket 8101 — [MKTD1 library] 3.37, 3.58, 3.65: linked kernel proofs prove a different statement than the catalogue entry
+
+**Project:** set_theory_prover
+**Importance:** 6/10
+**State:** opened
+**Labels:** 
+
+## Description
+Since 2026-11-25 the generator marks a theorem Verified only if its linked kernel witness proves exactly (F, [] |- entry formula) (html_generator.ML check_witness; export prints WITNESS-MISMATCH).
+
+Three theorems fail:
+- 3.37 ThmFamilyEvaluation: witness proves F(a) = [[IF exists s ... FI]], entry states (F family /\ x in Dom(F)) --> ... .
+- 3.58 ThmUniversalClassInductive: witness proves a conjunction (empty in V /\ Hereditary(V) /\ ... /\ forall a ...), entry is Ind(V). Fold with the DefInductiveClass certificate.
+- 3.65 ThmOmegaCardinal: witness proves the unfolded conjunction (omega in On /\ |omega| = ... /\ forall C ...), entry is Card(omega). Fold with the DefIsCardinal certificate.
+
+Also: 3.38 DefSigmaModel and 5.02 witnesses are conjunctions containing the postulate itself (AndR (KernelDef ...) ...): they are postulates, not derivations; their statuses already say so.
+
+Done when: the export prints no WITNESS-MISMATCH for 3.37, 3.58, 3.65 and they show Verified.

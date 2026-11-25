@@ -1517,7 +1517,7 @@
       "num": "3.37",
       "title": "Evaluation of “Family Value” via semi-singleton subsets",
       "kind": "Theorem",
-      "status": "Verified",
+      "status": "Stated (Linked Kernel Proof Has a Different Statement)",
       "formula_unicode": "(∀(F:Class)∀(x:Class)(((F family)∧(x∈Dom(F)))—→(F(x)=⋃{s|(x,s)∈F})))",
       "prf_constructor": "(* Total kernel Prf nodes: 11 *)\nPAndR_prf (..., ...)",
       "axioms_used": ["RulClassComprehension", "AxmLeftInSound"],
@@ -1533,7 +1533,7 @@
       "side_condition_unicode_html": "",
       "side_condition_latex_linked": "",
       "comment": "Machine-checked MKTD1-system theorem (thm_3_37_family_eval_when_defined : Thm, verified by Thm.checkPipeline and Thm.slow_check): for any family F and x ∈ Dom(F), unfolding 3.21 DefBigDomain (∃s((x, s) ∈ F)) and 3.25 DefValueAtArg evaluates the conditional branch to F(x) = ⋃{ s : Class | (x, s) ∈ F }.",
-      "verification": "Verified"
+      "verification": "Stated (Linked Kernel Proof Has a Different Statement)"
     },
     {
       "index": 59,
@@ -2063,7 +2063,7 @@
       "num": "3.58",
       "title": "Class of all sets is successor-inductive (Peano-inductive)",
       "kind": "Theorem",
-      "status": "Verified",
+      "status": "Stated (Linked Kernel Proof Has a Different Statement)",
       "formula_unicode": "Ind(V)",
       "prf_constructor": "(* Total kernel Prf nodes: 3985 *)\nPAndR_prf (..., ...)",
       "axioms_used": ["AxmLeftInSound", "RulClassComprehension", "AxmPropExFalso", "AxmOmegaIsSet", "AxmHeredity", "AxmPropVerum", "AxmExponent", "CardLessOrderAx", "AxmSizeLimitation", "PairSetAx", "AxmRightInSound"],
@@ -2079,7 +2079,7 @@
       "side_condition_unicode_html": "",
       "side_condition_latex_linked": "",
       "comment": "Machine-checked MKTD1-system theorem (thm_3_58_v_inductive : Thm, verified by Thm.checkPipeline and Thm.slow_check): combines (1) base membership ∅ ∈ V (from 3.57 AxmOmegaIsSet, 3.07 ∅ ⊆ ω, and 3.12 AxmHeredity), (2) V Hereditary (3.12 AxmHeredity), V Powerful (3.13 AxmExponent), V Tight (3.43 AxmSizeLimitation and CardLessOrderAx), and V Pairful (3.49 DefUnorderedPair / PairSetAx), and (3) the successor-union identity ∀a ∈ V, ({a, {a}} ∈ V ∧ (a ∪ {a}) = ⋃{a, {a}}) (thm_step1b_succ_eq_union_pair), from which closure under a ∪ {a} follows by Limitation of Size / Tight(V) (and for ordinal/transitive sets a directly via a ∪ {a} ⊆ 𝒫(a) as in 3.60).",
-      "verification": "Verified"
+      "verification": "Stated (Linked Kernel Proof Has a Different Statement)"
     },
     {
       "index": 80,
@@ -2245,7 +2245,7 @@
       "num": "3.65",
       "title": "ω is cardinal",
       "kind": "Theorem",
-      "status": "Verified",
+      "status": "Stated (Linked Kernel Proof Has a Different Statement)",
       "formula_unicode": "Card(ω)",
       "prf_constructor": "(* Total kernel Prf nodes: 5488 *)\nPAndR_prf (..., ...)",
       "axioms_used": ["AxmOmegaIsSet", "AxmLeftInSound", "RulClassComprehension", "AxmPropExFalso", "AxmHeredity", "AxmRightInSound"],
@@ -2261,7 +2261,7 @@
       "side_condition_unicode_html": "",
       "side_condition_latex_linked": "",
       "comment": "Machine-checked MKTD1-system theorem (thm_3_65_omega_card_sub_on : Thm, verified by Thm.checkPipeline and Thm.slow_check): combines ω ∈ On (3.63 ThmOmegaInOrdinals) with 3.41 DefCardinality (|ω| = On ∩ ⋂{a | a ∈ On ∧ ω ≼ a} = ω by the finite-pigeonhole / initial-ordinal property of ω) and 3.64 DefIsCardinal.",
-      "verification": "Verified"
+      "verification": "Stated (Linked Kernel Proof Has a Different Statement)"
     },
     {
       "index": 87,
@@ -4917,7 +4917,7 @@
       "num": "3.37",
       "title": "Evaluation of “Family Value” via semi-singleton subsets",
       "kind": "Theorem",
-      "status": "Verified",
+      "status": "Stated (Linked Kernel Proof Has a Different Statement)",
       "formula_unicode": "(∀(F:Class)∀(x:Class)(((F family)∧(x∈Dom(F)))—→(F(x)=⋃{s|(x,s)∈F})))",
       "prf_constructor": "(* Total kernel Prf nodes: 11 *)\nPAndR_prf (..., ...)",
       "axioms_used": ["RulClassComprehension", "AxmLeftInSound"],
@@ -4933,7 +4933,7 @@
       "side_condition_unicode_html": "",
       "side_condition_latex_linked": "",
       "comment": "Machine-checked MKTD1-system theorem (thm_3_37_family_eval_when_defined : Thm, verified by Thm.checkPipeline and Thm.slow_check): for any family F and x ∈ Dom(F), unfolding 3.21 DefBigDomain (∃s((x, s) ∈ F)) and 3.25 DefValueAtArg evaluates the conditional branch to F(x) = ⋃{ s : Class | (x, s) ∈ F }.",
-      "verification": "Verified"
+      "verification": "Stated (Linked Kernel Proof Has a Different Statement)"
     },
     {
       "index": 59,
@@ -5463,7 +5463,7 @@
       "num": "3.58",
       "title": "Class of all sets is successor-inductive (Peano-inductive)",
       "kind": "Theorem",
-      "status": "Verified",
+      "status": "Stated (Linked Kernel Proof Has a Different Statement)",
       "formula_unicode": "Ind(V)",
       "prf_constructor": "(* Total kernel Prf nodes: 3985 *)\nPAndR_prf (..., ...)",
       "axioms_used": ["AxmLeftInSound", "RulClassComprehension", "AxmPropExFalso", "AxmOmegaIsSet", "AxmHeredity", "AxmPropVerum", "AxmExponent", "CardLessOrderAx", "AxmSizeLimitation", "PairSetAx", "AxmRightInSound"],
@@ -5479,7 +5479,7 @@
       "side_condition_unicode_html": "",
       "side_condition_latex_linked": "",
       "comment": "Machine-checked MKTD1-system theorem (thm_3_58_v_inductive : Thm, verified by Thm.checkPipeline and Thm.slow_check): combines (1) base membership ∅ ∈ V (from 3.57 AxmOmegaIsSet, 3.07 ∅ ⊆ ω, and 3.12 AxmHeredity), (2) V Hereditary (3.12 AxmHeredity), V Powerful (3.13 AxmExponent), V Tight (3.43 AxmSizeLimitation and CardLessOrderAx), and V Pairful (3.49 DefUnorderedPair / PairSetAx), and (3) the successor-union identity ∀a ∈ V, ({a, {a}} ∈ V ∧ (a ∪ {a}) = ⋃{a, {a}}) (thm_step1b_succ_eq_union_pair), from which closure under a ∪ {a} follows by Limitation of Size / Tight(V) (and for ordinal/transitive sets a directly via a ∪ {a} ⊆ 𝒫(a) as in 3.60).",
-      "verification": "Verified"
+      "verification": "Stated (Linked Kernel Proof Has a Different Statement)"
     },
     {
       "index": 80,
@@ -5645,7 +5645,7 @@
       "num": "3.65",
       "title": "ω is cardinal",
       "kind": "Theorem",
-      "status": "Verified",
+      "status": "Stated (Linked Kernel Proof Has a Different Statement)",
       "formula_unicode": "Card(ω)",
       "prf_constructor": "(* Total kernel Prf nodes: 5488 *)\nPAndR_prf (..., ...)",
       "axioms_used": ["AxmOmegaIsSet", "AxmLeftInSound", "RulClassComprehension", "AxmPropExFalso", "AxmHeredity", "AxmRightInSound"],
@@ -5661,7 +5661,7 @@
       "side_condition_unicode_html": "",
       "side_condition_latex_linked": "",
       "comment": "Machine-checked MKTD1-system theorem (thm_3_65_omega_card_sub_on : Thm, verified by Thm.checkPipeline and Thm.slow_check): combines ω ∈ On (3.63 ThmOmegaInOrdinals) with 3.41 DefCardinality (|ω| = On ∩ ⋂{a | a ∈ On ∧ ω ≼ a} = ω by the finite-pigeonhole / initial-ordinal property of ω) and 3.64 DefIsCardinal.",
-      "verification": "Verified"
+      "verification": "Stated (Linked Kernel Proof Has a Different Statement)"
     },
     {
       "index": 87,

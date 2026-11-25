@@ -470,7 +470,7 @@ PAndR_prf (..., ...)
   Kernel Prf Nodes: 11
   Scheme of Types: (∀([F@Variable]:[Class@Type])∀([x@Variable]:[Class@Type])((([F@Class.Expression] family)∧([x@Class.Expression]∈Dom([F@Class.Expression])))—→([F@Class.Expression]([x@Class.Expression])=⋃{[s@Class.Expression]|([x@Class.Expression],[s@Class.Expression])∈[F@Class.Expression]})))
   Kernel Note:     Machine-checked MKTD1-system theorem (thm_3_37_family_eval_when_defined : Thm, verified by Thm.checkPipeline and Thm.slow_check): for any family F and x ∈ Dom(F), unfolding 3.21 DefBigDomain (∃s((x, s) ∈ F)) and 3.25 DefValueAtArg evaluates the conditional branch to F(x) = ⋃{ s : Class | (x, s) ∈ F }.
-  Verification:    Verified
+  Verification:    Stated (Linked Kernel Proof Has a Different Statement)
 
 [3.38 / DefSigmaModel] “Dependent Sum (Sigma-Type)” model over a family (Theorem)
   Name:            DefSigmaModel
@@ -643,7 +643,7 @@ PAndR_prf (..., ...)
   Kernel Prf Nodes: 3985
   Scheme of Types: Ind(V)
   Kernel Note:     Machine-checked MKTD1-system theorem (thm_3_58_v_inductive : Thm, verified by Thm.checkPipeline and Thm.slow_check): combines (1) base membership ∅ ∈ V (from 3.57 AxmOmegaIsSet, 3.07 ∅ ⊆ ω, and 3.12 AxmHeredity), (2) V Hereditary (3.12 AxmHeredity), V Powerful (3.13 AxmExponent), V Tight (3.43 AxmSizeLimitation and CardLessOrderAx), and V Pairful (3.49 DefUnorderedPair / PairSetAx), and (3) the successor-union identity ∀a ∈ V, ({a, {a}} ∈ V ∧ (a ∪ {a}) = ⋃{a, {a}}) (thm_step1b_succ_eq_union_pair), from which closure under a ∪ {a} follows by Limitation of Size / Tight(V) (and for ordinal/transitive sets a directly via a ∪ {a} ⊆ 𝒫(a) as in 3.60).
-  Verification:    Verified
+  Verification:    Stated (Linked Kernel Proof Has a Different Statement)
 
 [3.59 / ThmOmegaInductive] Intersection of all successor-inductive (Peano-inductive) classes is a successor-inductive class itself (ω is the ⊆-least successor-inductive class) (Theorem)
   Name:            ThmOmegaInductive
@@ -723,7 +723,7 @@ PAndR_prf (..., ...)
   Kernel Prf Nodes: 5488
   Scheme of Types: Card(ω)
   Kernel Note:     Machine-checked MKTD1-system theorem (thm_3_65_omega_card_sub_on : Thm, verified by Thm.checkPipeline and Thm.slow_check): combines ω ∈ On (3.63 ThmOmegaInOrdinals) with 3.41 DefCardinality (|ω| = On ∩ ⋂{a | a ∈ On ∧ ω ≼ a} = ω by the finite-pigeonhole / initial-ordinal property of ω) and 3.64 DefIsCardinal.
-  Verification:    Verified
+  Verification:    Stated (Linked Kernel Proof Has a Different Statement)
 
 [3.66 / ThmOrdinalsCardinal] On is a cardinal class (Theorem)
   Name:            ThmOrdinalsCardinal

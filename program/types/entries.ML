@@ -337,7 +337,7 @@ fun emptyset_is_subclass_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (emptyset_is_subclass_thm_fm),
-  field_opt_comment = SOME "Derived theorem in MKTD1 from DefSubclass, DefEmptySet, and AxmPropExFalso; machine-checked as thm_26_emptyset_is_subclass and thm_95_emptyset_subset_all in MKTD2.",
+  field_opt_comment = SOME "Derived theorem in MKTD1 from DefSubclass, DefEmptySet, and AxmPropExFalso; checked in MKTD2 as thm_26_emptyset_is_subclass and thm_95_emptyset_subset_all.",
   field_cmd         = Unit_id
 };
 
@@ -400,7 +400,7 @@ fun intensionality_axm_entry () : Entry =
     ),
   field_yty         = YThm(**YAxm**),
   field_data        = DFm (intensionality_axm_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_11_intensionality : Thm, verified by Thm.checkPipeline and Thm.slow_check; historical anchor identifier AxmIntensionality retained for link stability): if X and Y are sets and belong to the same classes W, instantiating W with the singleton comprehension class { u : Class | u = X } yields Y = X and hence X = Y.",
+  field_opt_comment = SOME "Kernel proof term (thm_3_11_intensionality : Thm; historical anchor identifier AxmIntensionality retained for link stability): if X and Y are sets and belong to the same classes W, instantiating W with the singleton comprehension class { u : Class | u = X } yields Y = X and hence X = Y.",
   field_cmd         = Unit_id
 };
 
@@ -542,7 +542,7 @@ fun on_ord_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (on_ord_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_on_is_ordinal and thm_on_is_transitive : Thm, verified by Thm.checkPipeline and Thm.slow_check); combined with thm_not_in_self, this directly yields the Burali-Forti properness theorem (thm_burali_forti_on_proper : Proper(On)).",
+  field_opt_comment = SOME "Kernel proof term (thm_on_is_ordinal and thm_on_is_transitive : Thm); combined with thm_not_in_self, this directly yields the Burali-Forti properness theorem (thm_burali_forti_on_proper : Proper(On)).",
   field_cmd         = Unit_id
 };
 
@@ -776,7 +776,7 @@ fun family_eval_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (family_eval_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_37_family_eval_when_defined : Thm, verified by Thm.checkPipeline and Thm.slow_check): for any family F and x \226\136\136 Dom(F), unfolding 3.21 DefBigDomain (\226\136\131s((x, s) \226\136\136 F)) and 3.25 DefValueAtArg evaluates the conditional branch to F(x) = \226\139\131{ s : Class | (x, s) \226\136\136 F }.",
+  field_opt_comment = SOME "Kernel proof term (thm_3_37_family_eval_when_defined : Thm): for any family F and x \226\136\136 Dom(F), unfolding 3.21 DefBigDomain (\226\136\131s((x, s) \226\136\136 F)) and 3.25 DefValueAtArg evaluates the conditional branch to F(x) = \226\139\131{ s : Class | (x, s) \226\136\136 F }.",
   field_cmd         = Unit_id
 };
 
@@ -790,7 +790,7 @@ fun sigma_model_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (sigma_model_def_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system membership characterization theorem (thm_3_38_sigma_model : Thm, verified by Thm.checkPipeline and Thm.slow_check; historical identifier DefSigmaModel retained for link stability alongside #ThmSigmaModel): characterizes membership of a Dunaev ordered pair (x, y) in the dependent sum comprehension class \206\163(B) = { s : Class | \226\136\131(a:Class)\226\136\131(b:Class)((s = (a, b)) \226\136\167 ((a \226\136\136 Dom(B)) \226\136\167 (b \226\136\136 B(a)))) } over a family B via 3.01 RulClassComprehension and Dunaev pair projection injectivity (3.76-3.78).",
+  field_opt_comment = SOME "Membership characterization (thm_3_38_sigma_model : Thm; historical identifier DefSigmaModel retained for link stability alongside #ThmSigmaModel): characterizes membership of a Dunaev ordered pair (x, y) in the dependent sum comprehension class \206\163(B) = { s : Class | \226\136\131(a:Class)\226\136\131(b:Class)((s = (a, b)) \226\136\167 ((a \226\136\136 Dom(B)) \226\136\167 (b \226\136\136 B(a)))) } over a family B via 3.01 RulClassComprehension and Dunaev pair projection injectivity (3.76-3.78).",
   field_cmd         = Unit_id
 };
 
@@ -804,7 +804,7 @@ fun pi_predicate_model_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (pi_predicate_model_def_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_39_pi_predicate_model : Thm, verified by Thm.checkPipeline and Thm.slow_check; historical identifier DefPiPredicateModel retained for link stability): in MKTD1-theory, the dependent product predicate (f : \206\160(B)) is a macro abbreviation for ((f family) \226\136\167 ((Dom(f) = Dom(B)) \226\136\167 \226\136\128(u:Class)((u \226\136\136 Dom(B)) \226\128\148\226\134\146 (f(u) \226\136\136 B(u))))), so the \206\160-elimination law ((B family \226\136\167 f : \206\160(B)) \226\128\148\226\134\146 \226\136\128(x:Class)((x \226\136\136 Dom(B)) \226\128\148\226\134\146 (f(x) \226\136\136 B(x)))) unfolds after macro expansion to the displayed universal projection theorem (bridged to primitive dependent product types in MKTD2-system via thm_232_pi_family_model_dependent_product_bridge).",
+  field_opt_comment = SOME "Kernel proof term (thm_3_39_pi_predicate_model : Thm; historical identifier DefPiPredicateModel retained for link stability): in MKTD1-theory, the dependent product predicate (f : \206\160(B)) is a macro abbreviation for ((f family) \226\136\167 ((Dom(f) = Dom(B)) \226\136\167 \226\136\128(u:Class)((u \226\136\136 Dom(B)) \226\128\148\226\134\146 (f(u) \226\136\136 B(u))))), so the \206\160-elimination law ((B family \226\136\167 f : \206\160(B)) \226\128\148\226\134\146 \226\136\128(x:Class)((x \226\136\136 Dom(B)) \226\128\148\226\134\146 (f(x) \226\136\136 B(x)))) unfolds after macro expansion to the displayed universal projection theorem (bridged to primitive dependent product types in MKTD2-system via thm_232_pi_family_model_dependent_product_bridge).",
   field_cmd         = Unit_id
 };
 
@@ -901,7 +901,7 @@ fun dunaev_pr1_thm_entry () : Entry =
   field_title       = "First projection of Dunaev's tagged ordered pair",
   field_yty         = YThm,
   field_data        = DFm (dunaev_pr1_def_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_77_dunaev_pr1_sub : Thm, verified by Thm.checkPipeline and Thm.slow_check with exact statement equality): recovers A from Dunaev's tagged ordered pair (A, B) via tag 1 = {\226\136\133} ({ a | {{{{a}}}, {\226\136\133}} \226\136\136 (A, B) } = A, matching pr1 in 3.51 DefClassLists and 3.91 DefDomainRestriction) without requiring A or B to be sets, and together with 3.78 yields Dunaev pair injectivity (thm_dunaev_opair_injective : (A, B) = (C, D) \226\128\148\226\134\146 (A = C \226\136\167 B = D)).",
+  field_opt_comment = SOME "Kernel proof term (thm_3_77_dunaev_pr1_sub : Thm with exact statement equality): recovers A from Dunaev's tagged ordered pair (A, B) via tag 1 = {\226\136\133} ({ a | {{{{a}}}, {\226\136\133}} \226\136\136 (A, B) } = A, matching pr1 in 3.51 DefClassLists and 3.91 DefDomainRestriction) without requiring A or B to be sets, and together with 3.78 yields Dunaev pair injectivity (thm_dunaev_opair_injective : (A, B) = (C, D) \226\128\148\226\134\146 (A = C \226\136\167 B = D)).",
   field_cmd         = Unit_id
 };
 
@@ -911,7 +911,7 @@ fun dunaev_pr2_thm_entry () : Entry =
   field_title       = "Second projection of Dunaev's tagged ordered pair",
   field_yty         = YThm,
   field_data        = DFm (dunaev_pr2_def_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_78_dunaev_pr2_sub : Thm, verified by Thm.checkPipeline and Thm.slow_check with exact statement equality): recovers B from Dunaev's tagged ordered pair (A, B) via tag 2 = {\226\136\133, {\226\136\133}} ({ b | {{{{b}}}, {\226\136\133, {\226\136\133}}} \226\136\136 (A, B) } = B, matching pr2 in 3.51 DefClassLists) without requiring A or B to be sets, and together with 3.77 yields Dunaev pair injectivity (thm_dunaev_opair_injective : (A, B) = (C, D) \226\128\148\226\134\146 (A = C \226\136\167 B = D)).",
+  field_opt_comment = SOME "Kernel proof term (thm_3_78_dunaev_pr2_sub : Thm with exact statement equality): recovers B from Dunaev's tagged ordered pair (A, B) via tag 2 = {\226\136\133, {\226\136\133}} ({ b | {{{{b}}}, {\226\136\133, {\226\136\133}}} \226\136\136 (A, B) } = B, matching pr2 in 3.51 DefClassLists) without requiring A or B to be sets, and together with 3.77 yields Dunaev pair injectivity (thm_dunaev_opair_injective : (A, B) = (C, D) \226\128\148\226\134\146 (A = C \226\136\167 B = D)).",
   field_cmd         = Unit_id
 };
 
@@ -921,7 +921,7 @@ fun limit_ord_def_entry () : Entry =
   field_title       = "Nonzero limit ordinal predicate",
   field_yty         = YDef,
   field_data        = DFm (limit_ord_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefLimitOrd, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): a class A is a nonzero limit ordinal (LimitOrd(A)) iff A is an ordinal, A is non-empty, and for every B in A, the von Neumann successor B u {B} also belongs to A.",
+  field_opt_comment = SOME "Conservative definition (DefLimitOrd, PKernelDef_prf): a class A is a nonzero limit ordinal (LimitOrd(A)) iff A is an ordinal, A is non-empty, and for every B in A, the von Neumann successor B u {B} also belongs to A.",
   field_cmd         = Unit_id
 };
 
@@ -931,7 +931,7 @@ fun indexed_union_closed_def_entry () : Entry =
   field_title       = "Indexed-union closure predicate",
   field_yty         = YDef,
   field_data        = DFm (indexed_union_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefIndexedUnionClosed, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): a class U is closed under indexed unions (IndexedUnionClosed(U)) iff for every index set I in U and every class-function f with I c Dom(f) and relational image f[I] c U, the union U(f[I]) belongs to U.",
+  field_opt_comment = SOME "Conservative definition (DefIndexedUnionClosed, PKernelDef_prf): a class U is closed under indexed unions (IndexedUnionClosed(U)) iff for every index set I in U and every class-function f with I c Dom(f) and relational image f[I] c U, the union U(f[I]) belongs to U.",
   field_cmd         = Unit_id
 };
 
@@ -941,7 +941,7 @@ fun v_stage_laws_def_entry () : Entry =
   field_title       = "Von Neumann cumulative hierarchy recursion laws",
   field_yty         = YDef,
   field_data        = DFm (v_stage_laws_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefVonNeumannStageLaws, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): VStageLaws(V) characterizes the transfinite recursion equations for the von Neumann cumulative hierarchy stages valOf(V, A) across base stage 0, successor ordinals A u {A}, and limit ordinals, together with the three-way ordinal classification (zero, successor, or limit). (Notational convention: here and in 3.82, 3.83, 3.88, 3.89, 3.98, the bound class variable V : Class, rendered in yellow in HTML and applied as V(A), denotes a candidate stage operator, distinguished by binding, tooltip, and arity from the 0-ary universal class constant V of 3.05 and 3.86.)",
+  field_opt_comment = SOME "Conservative definition (DefVonNeumannStageLaws, PKernelDef_prf): VStageLaws(V) characterizes the transfinite recursion equations for the von Neumann cumulative hierarchy stages valOf(V, A) across base stage 0, successor ordinals A u {A}, and limit ordinals, together with the three-way ordinal classification (zero, successor, or limit). (Notational convention: here and in 3.82, 3.83, 3.88, 3.89, 3.98, the bound class variable V : Class, rendered in yellow in HTML and applied as V(A), denotes a candidate stage operator, distinguished by binding, tooltip, and arity from the 0-ary universal class constant V of 3.05 and 3.86.)",
   field_cmd         = Unit_id
 };
 
@@ -951,7 +951,7 @@ fun v_stage_graph_def_entry () : Entry =
   field_title       = "Canonical von Neumann cumulative hierarchy graph",
   field_yty         = YDef,
   field_data        = DFm (v_stage_graph_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefVonNeumannStageGraph, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): VStageGraph is the intersection of all class-functions V satisfying VStageLaws(V). Restricting V to class-functions (3.32 DefClassFunction) ensures via 3.29 DefHasConcentratedValues that for each A in Dom(V) with set value V(A), there is a unique pair (A, y) in V, which by 3.25 DefValueAtArg (V(A) = U{s | (A, s) in V} = U{y} = y) forces y = V(A) and rules out non-functional multi-pair encodings. In 3.88-3.90, VStageLaws(V) is carried as an explicit antecedent hypothesis (and constructed bottom-up via 3.91-3.98 TransfiniteRec(VonNeumannStepG)).",
+  field_opt_comment = SOME "Conservative definition (DefVonNeumannStageGraph, PKernelDef_prf): VStageGraph is the intersection of all class-functions V satisfying VStageLaws(V). Restricting V to class-functions (3.32 DefClassFunction) ensures via 3.29 DefHasConcentratedValues that for each A in Dom(V) with set value V(A), there is a unique pair (A, y) in V, which by 3.25 DefValueAtArg (V(A) = U{s | (A, s) in V} = U{y} = y) forces y = V(A) and rules out non-functional multi-pair encodings. In 3.88-3.90, VStageLaws(V) is carried as an explicit antecedent hypothesis (and constructed bottom-up via 3.91-3.98 TransfiniteRec(VonNeumannStepG)).",
   field_cmd         = Unit_id
 };
 
@@ -961,7 +961,7 @@ fun set_rank_laws_def_entry () : Entry =
   field_title       = "Mirimanoff-von Neumann set rank recursion laws",
   field_yty         = YDef,
   field_data        = DFm (set_rank_laws_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefSetRankLaws, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): SetRankLaws(R, V) characterizes the set rank operator valOf(R, x) and its cumulative-stage bounding law x in valOf(V, valOf(R, x) u {valOf(R, x)}) for every set x.",
+  field_opt_comment = SOME "Conservative definition (DefSetRankLaws, PKernelDef_prf): SetRankLaws(R, V) characterizes the set rank operator valOf(R, x) and its cumulative-stage bounding law x in valOf(V, valOf(R, x) u {valOf(R, x)}) for every set x.",
   field_cmd         = Unit_id
 };
 
@@ -971,7 +971,7 @@ fun set_rank_graph_def_entry () : Entry =
   field_title       = "Canonical Mirimanoff-von Neumann set rank graph",
   field_yty         = YDef,
   field_data        = DFm (set_rank_graph_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefSetRankGraph, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): SetRankGraph is the intersection of all class-functions R satisfying SetRankLaws(R, VStageGraph). Restricting R to class-functions (3.32 DefClassFunction) ensures via 3.29 DefHasConcentratedValues and 3.25 DefValueAtArg (U{y} = y) that each set x in Dom(R) is paired with the unique value y = R(x). In 3.89-3.90, SetRankLaws(R, V) is carried as an explicit antecedent hypothesis on the rank operator R.",
+  field_opt_comment = SOME "Conservative definition (DefSetRankGraph, PKernelDef_prf): SetRankGraph is the intersection of all class-functions R satisfying SetRankLaws(R, VStageGraph). Restricting R to class-functions (3.32 DefClassFunction) ensures via 3.29 DefHasConcentratedValues and 3.25 DefValueAtArg (U{y} = y) that each set x in Dom(R) is paired with the unique value y = R(x). In 3.89-3.90, SetRankLaws(R, V) is carried as an explicit antecedent hypothesis on the rank operator R.",
   field_cmd         = Unit_id
 };
 
@@ -981,7 +981,7 @@ fun universe_inter_on_ord_thm_entry () : Entry =
   field_title       = "Step 0 of U = V_(U n On): the ordinal trace U n On of a universe is an ordinal",
   field_yty         = YThm,
   field_data        = DFm (step0_universe_inter_on_ord_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_step0_universe_inter_on_is_ordinal : Thm, accompanied in universe_definitions.ML by thm_step0_universe_emptyset_in_u : \226\136\128(U:Class)((U universe) \226\128\148\226\134\146 ((\226\136\133 \226\136\136 U) \226\136\167 ((\226\136\133 \226\136\136 (U \226\136\169 On)) \226\136\167 \194\172((U \226\136\169 On) = \226\136\133))))): if U is a universe, then U is transitive and On is an ordinal, so their binary intersection kappa = U n On is a transitive class of ordinals and hence an ordinal.",
+  field_opt_comment = SOME "Kernel proof term (thm_step0_universe_inter_on_is_ordinal : Thm, accompanied in universe_definitions.ML by thm_step0_universe_emptyset_in_u : \226\136\128(U:Class)((U universe) \226\128\148\226\134\146 ((\226\136\133 \226\136\136 U) \226\136\167 ((\226\136\133 \226\136\136 (U \226\136\169 On)) \226\136\167 \194\172((U \226\136\169 On) = \226\136\133))))): if U is a universe, then U is transitive and On is an ordinal, so their binary intersection kappa = U n On is a transitive class of ordinals and hence an ordinal.",
   field_cmd         = Unit_id
 };
 
@@ -991,7 +991,7 @@ fun universe_union_closed_from_indexed_union_thm_entry () : Entry =
   field_title       = "Step 1a of U = V_(U n On): a transitive class closed under indexed unions is closed under unary union",
   field_yty         = YThm,
   field_data        = DFm (step1a_union_closed_from_indexed_union_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_step1a_union_closed_from_indexed_union : Thm, verified by Thm.checkPipeline and Thm.slow_check): instantiating IndexedUnionClosed(U) with I = x in U and an identity class-function witness f on V yields f[x] = x c U and hence U(x) in U.",
+  field_opt_comment = SOME "Kernel proof term (thm_step1a_union_closed_from_indexed_union : Thm): instantiating IndexedUnionClosed(U) with I = x in U and an identity class-function witness f on V yields f[x] = x c U and hence U(x) in U.",
   field_cmd         = Unit_id
 };
 
@@ -1001,7 +1001,7 @@ fun universe_inter_on_is_limit_ord_thm_entry () : Entry =
   field_title       = "Step 1c of U = V_(U n On): the ordinal trace U n On of an union-closed universe is a nonzero limit ordinal",
   field_yty         = YThm,
   field_data        = DFm (step1c_kappa_is_limit_ord_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_step1c_kappa_is_limit_ord : Thm, verified by Thm.checkPipeline and Thm.slow_check): for any universe U closed under unary union, kappa = U n On is an ordinal, contains 0 (via thm_step0_universe_emptyset_in_u from \207\137 \226\136\136 U and Hereditary(U)), and is closed under ordinal successor B |-> B u {B} = U({B, {B}}) by pairing and union closure; therefore LimitOrd(U n On) holds.",
+  field_opt_comment = SOME "Kernel proof term (thm_step1c_kappa_is_limit_ord : Thm): for any universe U closed under unary union, kappa = U n On is an ordinal, contains 0 (via thm_step0_universe_emptyset_in_u from \207\137 \226\136\136 U and Hereditary(U)), and is closed under ordinal successor B |-> B u {B} = U({B, {B}}) by pairing and union closure; therefore LimitOrd(U n On) holds.",
   field_cmd         = Unit_id
 };
 
@@ -1011,7 +1011,7 @@ fun v_stage_sub_universe_thm_entry () : Entry =
   field_title       = "Step 2 of U = V_(U n On): limit-stage inclusion V_(U n On) c= U from stage closure below U n On",
   field_yty         = YThm,
   field_data        = DFm (step2_v_kappa_sub_u_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_step2_v_kappa_sub_u : Thm, accompanied in universe_definitions.ML by the base and successor step lemmas thm_step2_v_0_in_u, thm_step2_v_succ_in_u, and thm_step2_v_limit_fam_sub_u): under VStageLaws(V), Trans(U), LimitOrd(U n On), and the stage-closure premise \226\136\128B \226\136\136 (U n On), V(B) \226\136\136 U, unfolding the limit clause V(U n On) = U_{B \226\136\136 U n On} V(B) and applying transitivity of U yields V(U n On) c= U.",
+  field_opt_comment = SOME "Kernel proof term (thm_step2_v_kappa_sub_u : Thm, accompanied in universe_definitions.ML by the base and successor step lemmas thm_step2_v_0_in_u, thm_step2_v_succ_in_u, and thm_step2_v_limit_fam_sub_u): under VStageLaws(V), Trans(U), LimitOrd(U n On), and the stage-closure premise \226\136\128B \226\136\136 (U n On), V(B) \226\136\136 U, unfolding the limit clause V(U n On) = U_{B \226\136\136 U n On} V(B) and applying transitivity of U yields V(U n On) c= U.",
   field_cmd         = Unit_id
 };
 
@@ -1021,7 +1021,7 @@ fun universe_sub_v_stage_thm_entry () : Entry =
   field_title       = "Step 3 of U = V_(U n On): rank-bounded inclusion U c= V_(U n On) from stage and rank closure",
   field_yty         = YThm,
   field_data        = DFm (step3_u_sub_v_kappa_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_step3_u_sub_v_kappa : Thm, accompanied in universe_definitions.ML by the inductive rank-successor step lemma thm_step3_rank_succ_in_u): under VStageLaws(V), SetRankLaws(R, V), LimitOrd(U n On), stage closure \226\136\128B \226\136\136 (U n On), V(B) \226\136\136 U, and rank closure \226\136\128x \226\136\136 U, R(x) \226\136\136 U, every a \226\136\136 U has R(a) \226\136\136 (U n On), R(a) u {R(a)} \226\136\136 (U n On) by limit closure, and a \226\136\136 V(R(a) u {R(a)}) c= V(U n On), concluding U c= V(U n On).",
+  field_opt_comment = SOME "Kernel proof term (thm_step3_u_sub_v_kappa : Thm, accompanied in universe_definitions.ML by the inductive rank-successor step lemma thm_step3_rank_succ_in_u): under VStageLaws(V), SetRankLaws(R, V), LimitOrd(U n On), stage closure \226\136\128B \226\136\136 (U n On), V(B) \226\136\136 U, and rank closure \226\136\128x \226\136\136 U, R(x) \226\136\136 U, every a \226\136\136 U has R(a) \226\136\136 (U n On), R(a) u {R(a)} \226\136\136 (U n On) by limit closure, and a \226\136\136 V(R(a) u {R(a)}) c= V(U n On), concluding U c= V(U n On).",
   field_cmd         = Unit_id
 };
 
@@ -1031,7 +1031,7 @@ fun universe_eq_v_stage_inter_on_thm_entry () : Entry =
   field_title       = "Conclusion of U = V_(U n On): combining Step 1c, Step 2, and Step 3 under stage, rank, and union closure",
   field_yty         = YThm,
   field_data        = DFm (universe_eq_canonical_v_inter_on_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system synthesis theorem (thm_universe_eq_canonical_v_inter_on and thm_universe_eq_v_inter_on : Thm, verified by Thm.checkPipeline and Thm.slow_check across the 45 constituent lemmas in universe_definitions.ML Section 11): given VStageLaws(VStageGraph), SetRankLaws(SetRankGraph, VStageGraph), Universe(U) with unary union closure, stage closure \226\136\128B \226\136\136 (U n On), V(B) \226\136\136 U, and rank closure \226\136\128x \226\136\136 U, R(x) \226\136\136 U, combines Step 1c (LimitOrd(U n On)), Step 2 (V_(U n On) c= U), and Step 3 (U c= V_(U n On)) via class equality antisymmetry (EqDef) to conclude LimitOrd(U n On) /\\ (U = VStageGraph(U n On)).",
+  field_opt_comment = SOME "Synthesis theorem (thm_universe_eq_canonical_v_inter_on and thm_universe_eq_v_inter_on : Thm across the 45 constituent lemmas in universe_definitions.ML Section 11): given VStageLaws(VStageGraph), SetRankLaws(SetRankGraph, VStageGraph), Universe(U) with unary union closure, stage closure \226\136\128B \226\136\136 (U n On), V(B) \226\136\136 U, and rank closure \226\136\128x \226\136\136 U, R(x) \226\136\136 U, combines Step 1c (LimitOrd(U n On)), Step 2 (V_(U n On) c= U), and Step 3 (U c= V_(U n On)) via class equality antisymmetry (EqDef) to conclude LimitOrd(U n On) /\\ (U = VStageGraph(U n On)).",
   field_cmd         = Unit_id
 };
 
@@ -1041,7 +1041,7 @@ fun domain_restriction_def_entry () : Entry =
   field_title       = "Restriction of a class relation or function to a domain class",
   field_yty         = YDef,
   field_data        = DFm (domain_restriction_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefDomainRestriction, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): Restrict(F, A) = { z : Class | (z in F) /\\ (pr1(z) in A) } restricts a class relation or function F to arguments whose first Dunaev projection belongs to A.",
+  field_opt_comment = SOME "Conservative definition (DefDomainRestriction, PKernelDef_prf): Restrict(F, A) = { z : Class | (z in F) /\\ (pr1(z) in A) } restricts a class relation or function F to arguments whose first Dunaev projection belongs to A.",
   field_cmd         = Unit_id
 };
 
@@ -1051,7 +1051,7 @@ fun transfinite_approx_def_entry () : Entry =
   field_title       = "Transfinite recursion approximation predicate on ordinal domains",
   field_yty         = YDef,
   field_data        = DFm (transfinite_approx_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefTransfiniteApproximation, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): TransfiniteApprox(G, g) holds iff g is a set-sized function whose domain Dom(g) belongs to On and for all B in Dom(g) and X = Restrict(g, B), valOf(g, B) = valOf(G, X).",
+  field_opt_comment = SOME "Conservative definition (DefTransfiniteApproximation, PKernelDef_prf): TransfiniteApprox(G, g) holds iff g is a set-sized function whose domain Dom(g) belongs to On and for all B in Dom(g) and X = Restrict(g, B), valOf(g, B) = valOf(G, X).",
   field_cmd         = Unit_id
 };
 
@@ -1061,7 +1061,7 @@ fun transfinite_rec_graph_def_entry () : Entry =
   field_title       = "Canonical transfinite recursion class-function graph on On",
   field_yty         = YDef,
   field_data        = DFm (transfinite_rec_graph_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefTransfiniteRecursionGraph, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): TransfiniteRec(G) = U { g : Class | TransfiniteApprox(G, g) } is the union of the class A(G) of all set-sized transfinite approximations for generator G.",
+  field_opt_comment = SOME "Conservative definition (DefTransfiniteRecursionGraph, PKernelDef_prf): TransfiniteRec(G) = U { g : Class | TransfiniteApprox(G, g) } is the union of the class A(G) of all set-sized transfinite approximations for generator G.",
   field_cmd         = Unit_id
 };
 
@@ -1071,7 +1071,7 @@ fun von_neumann_step_g_def_entry () : Entry =
   field_title       = "Von Neumann cumulative hierarchy transfinite step generator",
   field_yty         = YDef,
   field_data        = DFm (von_neumann_step_g_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefVonNeumannStepGenerator, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): VonNeumannStepG(f) = U { Y : Class | exists (B:Class), (B in Dom(f)) /\\ (Y = Pow(valOf(f, B))) } maps any set-sized ordinal approximation f to the union of the powersets of its values.",
+  field_opt_comment = SOME "Conservative definition (DefVonNeumannStepGenerator, PKernelDef_prf): VonNeumannStepG(f) = U { Y : Class | exists (B:Class), (B in Dom(f)) /\\ (Y = Pow(valOf(f, B))) } maps any set-sized ordinal approximation f to the union of the powersets of its values.",
   field_cmd         = Unit_id
 };
 
@@ -1081,7 +1081,7 @@ fun transfinite_approx_coherence_thm_entry () : Entry =
   field_title       = "Step 1 of Transfinite Recursion on On: coherence of approximations on common ordinal domains",
   field_yty         = YThm,
   field_data        = DFm (transfinite_approx_coherence_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_transfinite_approx_coherence and thm_transfinite_approx_coherence_step : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved by transfinite epsilon-induction (EpsIndAx) on K_1 = { B : Class | (B in (Dom(g) n Dom(h))) -> (valOf(g, B) = valOf(h, B)) } using transitivity of the ordinal intersection Dom(g) n Dom(h) (thm_bininter_transitive) and extensional restriction equality (thm_restrict_eq_from_below under graph value-extensionality forall z, (g(pr1(z)) = h(pr1(z))) -> ((z in g) <-> (z in h))), concluding Restrict(g, A) = Restrict(h, A) and valOf(g, A) = valOf(G, Restrict(g, A)) = valOf(h, A) for all A in Dom(g) n Dom(h).",
+  field_opt_comment = SOME "Kernel proof term (thm_transfinite_approx_coherence and thm_transfinite_approx_coherence_step : Thm): proved by transfinite epsilon-induction (EpsIndAx) on K_1 = { B : Class | (B in (Dom(g) n Dom(h))) -> (valOf(g, B) = valOf(h, B)) } using transitivity of the ordinal intersection Dom(g) n Dom(h) (thm_bininter_transitive) and extensional restriction equality (thm_restrict_eq_from_below under graph value-extensionality forall z, (g(pr1(z)) = h(pr1(z))) -> ((z in g) <-> (z in h))), concluding Restrict(g, A) = Restrict(h, A) and valOf(g, A) = valOf(G, Restrict(g, A)) = valOf(h, A) for all A in Dom(g) n Dom(h).",
   field_cmd         = Unit_id
 };
 
@@ -1091,7 +1091,7 @@ fun transfinite_recursion_equation_thm_entry () : Entry =
   field_title       = "Steps 2 and 3 of Transfinite Recursion on On: approximation sethood, union inclusion, and global recursion equation F(A) = G(Restrict(F, A)) from witnessing approximations",
   field_yty         = YThm,
   field_data        = DFm (transfinite_recursion_equation_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_transfinite_recursion_equation, thm_approx_is_set, thm_in_approx_class_iff, thm_approx_sub_transfinite_rec, and thm_restrict_agree_from_sub : Thm, verified by Thm.checkPipeline and Thm.slow_check): proves (1) unconditionally that every G-approximation g is a set and a subclass of TransfiniteRec(G) = U { g | TransfiniteApprox(G, g) }, and (2) conditionally that whenever each ordinal B in On has a witnessing approximation h in A(G) with B in Dom(h), F(B) = h(B), and Restrict(F, B) = Restrict(h, B), the global recursion equation valOf(F, A) = valOf(G, Restrict(F, A)) holds for all A in On.",
+  field_opt_comment = SOME "Kernel proof term (thm_transfinite_recursion_equation, thm_approx_is_set, thm_in_approx_class_iff, thm_approx_sub_transfinite_rec, and thm_restrict_agree_from_sub : Thm): proves (1) unconditionally that every G-approximation g is a set and a subclass of TransfiniteRec(G) = U { g | TransfiniteApprox(G, g) }, and (2) conditionally that whenever each ordinal B in On has a witnessing approximation h in A(G) with B in Dom(h), F(B) = h(B), and Restrict(F, B) = Restrict(h, B), the global recursion equation valOf(F, A) = valOf(G, Restrict(F, A)) holds for all A in On.",
   field_cmd         = Unit_id
 };
 
@@ -1101,7 +1101,7 @@ fun transfinite_recursion_uniqueness_thm_entry () : Entry =
   field_title       = "Step 4 of Transfinite Recursion on On: uniqueness of the transfinite recursion class-function",
   field_yty         = YThm,
   field_data        = DFm (transfinite_recursion_uniqueness_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_transfinite_recursion_uniqueness and thm_transfinite_recursion_uniqueness_step : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved by genuine transfinite epsilon-induction (EpsIndAx) on K_4 = { B : Class | (B in On) -> (valOf(F, B) = valOf(H, B)) } using transitivity of On (thm_on_is_transitive) and extensional restriction equality (thm_restrict_eq_from_below under graph value-extensionality forall z, (F(pr1(z)) = H(pr1(z))) -> ((z in F) <-> (z in H))), concluding Restrict(F, A) = Restrict(H, A) and valOf(F, A) = valOf(H, A) for all A in On.",
+  field_opt_comment = SOME "Kernel proof term (thm_transfinite_recursion_uniqueness and thm_transfinite_recursion_uniqueness_step : Thm): proved by genuine transfinite epsilon-induction (EpsIndAx) on K_4 = { B : Class | (B in On) -> (valOf(F, B) = valOf(H, B)) } using transitivity of On (thm_on_is_transitive) and extensional restriction equality (thm_restrict_eq_from_below under graph value-extensionality forall z, (F(pr1(z)) = H(pr1(z))) -> ((z in F) <-> (z in H))), concluding Restrict(F, A) = Restrict(H, A) and valOf(F, A) = valOf(H, A) for all A in On.",
   field_cmd         = Unit_id
 };
 
@@ -1111,7 +1111,7 @@ fun von_neumann_hierarchy_by_recursion_thm_entry () : Entry =
   field_title       = "Application of Transfinite Recursion on On: base-stage law and unfolding of VonNeumannStepG(f) = U_(B in A) P(V_B)",
   field_yty         = YThm,
   field_data        = DFm (von_neumann_hierarchy_by_recursion_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_von_neumann_hierarchy_by_recursion, thm_von_neumann_step_g_empty, thm_von_neumann_step_g_on_stage, and thm_power_cong : Thm, verified by Thm.checkPipeline and Thm.slow_check): proves (1) unconditionally that VonNeumannStepG(f) = \226\136\133 whenever Dom(f) is empty, and (2) conditionally, by unfolding DefVonNeumannStepGenerator and applying powerclass congruence (thm_power_cong: P = Q -> Pow(P) = Pow(Q)), that whenever Dom(f) = A, f agrees with V on A, and V(A) = VonNeumannStepG(f), both VonNeumannStepG(f) and V(A) equal U { Y : Class | exists (B:Class), (B in A) /\\ (Y = Pow(valOf(V, B))) }.",
+  field_opt_comment = SOME "Kernel proof term (thm_von_neumann_hierarchy_by_recursion, thm_von_neumann_step_g_empty, thm_von_neumann_step_g_on_stage, and thm_power_cong : Thm): proves (1) unconditionally that VonNeumannStepG(f) = \226\136\133 whenever Dom(f) is empty, and (2) conditionally, by unfolding DefVonNeumannStepGenerator and applying powerclass congruence (thm_power_cong: P = Q -> Pow(P) = Pow(Q)), that whenever Dom(f) = A, f agrees with V on A, and V(A) = VonNeumannStepG(f), both VonNeumannStepG(f) and V(A) equal U { Y : Class | exists (B:Class), (B in A) /\\ (Y = Pow(valOf(V, B))) }.",
   field_cmd         = Unit_id
 };
 
@@ -1240,7 +1240,7 @@ fun v_ind_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_ind_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_58_v_inductive : Thm, verified by Thm.checkPipeline and Thm.slow_check): combines (1) base membership \226\136\133 \226\136\136 V (from 3.57 AxmOmegaIsSet, 3.07 \226\136\133 \226\138\134 \207\137, and 3.12 AxmHeredity), (2) V Hereditary (3.12 AxmHeredity), V Powerful (3.13 AxmExponent), V Tight (3.43 AxmSizeLimitation and CardLessOrderAx), and V Pairful (3.49 DefUnorderedPair / PairSetAx), and (3) the successor-union identity \226\136\128a \226\136\136 V, ({a, {a}} \226\136\136 V \226\136\167 (a \226\136\170 {a}) = \226\139\131{a, {a}}) (thm_step1b_succ_eq_union_pair), from which closure under a \226\136\170 {a} follows by Limitation of Size / Tight(V) (and for ordinal/transitive sets a directly via a \226\136\170 {a} \226\138\134 \240\157\146\171(a) as in 3.60).",
+  field_opt_comment = SOME "Kernel proof term (thm_3_58_v_inductive : Thm): combines (1) base membership \226\136\133 \226\136\136 V (from 3.57 AxmOmegaIsSet, 3.07 \226\136\133 \226\138\134 \207\137, and 3.12 AxmHeredity), (2) V Hereditary (3.12 AxmHeredity), V Powerful (3.13 AxmExponent), V Tight (3.43 AxmSizeLimitation and CardLessOrderAx), and V Pairful (3.49 DefUnorderedPair / PairSetAx), and (3) the successor-union identity \226\136\128a \226\136\136 V, ({a, {a}} \226\136\136 V \226\136\167 (a \226\136\170 {a}) = \226\139\131{a, {a}}) (thm_step1b_succ_eq_union_pair), from which closure under a \226\136\170 {a} follows by Limitation of Size / Tight(V) (and for ordinal/transitive sets a directly via a \226\136\170 {a} \226\138\134 \240\157\146\171(a) as in 3.60).",
   field_cmd         = Unit_id
 };
 
@@ -1251,7 +1251,7 @@ fun omega_ind_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_ind_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_59_omega_inductive : Thm, verified by Thm.checkPipeline and Thm.slow_check): establishes that \207\137 itself satisfies Ind(\207\137), making \207\137 the \226\138\134-least (minimal) element among all successor-inductive classes in the \226\138\134 order. (Because 3.56 DefOmega quantifies directly over all inductive classes Q without a separate (x set) guard on the RHS, Ind(\207\137) follows from DefOmega and DefInductiveClass alone; sethood of \226\136\133 and \207\137 in downstream theorems is grounded in 3.57 AxmOmegaIsSet and 3.12 AxmHeredity.)",
+  field_opt_comment = SOME "Kernel proof term (thm_3_59_omega_inductive : Thm): establishes that \207\137 itself satisfies Ind(\207\137), making \207\137 the \226\138\134-least (minimal) element among all successor-inductive classes in the \226\138\134 order. (Because 3.56 DefOmega quantifies directly over all inductive classes Q without a separate (x set) guard on the RHS, Ind(\207\137) follows from DefOmega and DefInductiveClass alone; sethood of \226\136\133 and \207\137 in downstream theorems is grounded in 3.57 AxmOmegaIsSet and 3.12 AxmHeredity.)",
   field_cmd         = Unit_id
 };
 
@@ -1263,7 +1263,7 @@ fun on_ind_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (on_ind_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_60_on_inductive : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved without a separate union-set axiom by showing that for any transitive set a in On, (a u {a}) c= Pow(a), so AxmExponent (PowSetAx) and AxmHeredity (HeredityAx) yield Set(a u {a}), which combines with thm_ord_succ_is_ordinal to give (a u {a}) in On.",
+  field_opt_comment = SOME "Kernel proof term (thm_3_60_on_inductive : Thm): proved without a separate union-set axiom by showing that for any transitive set a in On, (a u {a}) c= Pow(a), so AxmExponent (PowSetAx) and AxmHeredity (HeredityAx) yield Set(a u {a}), which combines with thm_ord_succ_is_ordinal to give (a u {a}) in On.",
   field_cmd         = Unit_id
 };
 
@@ -1275,7 +1275,7 @@ fun tr_omega_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (tr_omega_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_61_omega_transitive : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved by Peano induction on the inductive class { a : Class | (a in \207\137) /\\ ((a c= \207\137) /\\ (a ordinal)) } via DefOmega.",
+  field_opt_comment = SOME "Kernel proof term (thm_3_61_omega_transitive : Thm): proved by Peano induction on the inductive class { a : Class | (a in \207\137) /\\ ((a c= \207\137) /\\ (a ordinal)) } via DefOmega.",
   field_cmd         = Unit_id
 };
 
@@ -1287,7 +1287,7 @@ fun ord_omega_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (ord_omega_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_62_omega_ordinal : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved by Peano induction on { a : Class | (a in \207\137) /\\ ((a c= \207\137) /\\ (a ordinal)) } showing both Tr(\207\137) and that every element of \207\137 is a transitive ordinal.",
+  field_opt_comment = SOME "Kernel proof term (thm_3_62_omega_ordinal : Thm): proved by Peano induction on { a : Class | (a in \207\137) /\\ ((a c= \207\137) /\\ (a ordinal)) } showing both Tr(\207\137) and that every element of \207\137 is a transitive ordinal.",
   field_cmd         = Unit_id
 };
 
@@ -1299,7 +1299,7 @@ fun omega_in_on_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_in_on_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_63_omega_in_on : Thm, verified by Thm.checkPipeline and Thm.slow_check): combines AxmOmegaIsSet (POmegaSetAx_prf) with Ord(\207\137) (thm_3_62_omega_ordinal) via DefClassOfOrdinals.",
+  field_opt_comment = SOME "Kernel proof term (thm_3_63_omega_in_on : Thm): combines AxmOmegaIsSet (POmegaSetAx_prf) with Ord(\207\137) (thm_3_62_omega_ordinal) via DefClassOfOrdinals.",
   field_cmd         = Unit_id
 };
 
@@ -1325,7 +1325,7 @@ fun omega_card_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_card_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_65_omega_card_sub_on : Thm, verified by Thm.checkPipeline and Thm.slow_check): combines \207\137 \226\136\136 On (3.63 ThmOmegaInOrdinals) with 3.41 DefCardinality (|\207\137| = On \226\136\169 \226\139\130{a | a \226\136\136 On \226\136\167 \207\137 \226\137\188 a} = \207\137 by the finite-pigeonhole / initial-ordinal property of \207\137) and 3.64 DefIsCardinal.",
+  field_opt_comment = SOME "Kernel proof term (thm_3_65_omega_card_sub_on : Thm): combines \207\137 \226\136\136 On (3.63 ThmOmegaInOrdinals) with 3.41 DefCardinality (|\207\137| = On \226\136\169 \226\139\130{a | a \226\136\136 On \226\136\167 \207\137 \226\137\188 a} = \207\137 by the finite-pigeonhole / initial-ordinal property of \207\137) and 3.64 DefIsCardinal.",
   field_cmd         = Unit_id
 };
 
@@ -1337,7 +1337,7 @@ fun on_card_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (on_card_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_66_on_card_sub_on : Thm, verified by Thm.checkPipeline and Thm.slow_check with exact statement equality): proves (On cardinal) by taking K := V as the witness in 3.64 DefIsCardinal (\226\136\131K(|K| = On)). For every a \226\136\136 S_V = {a | (a \226\136\136 On) \226\136\167 (V \226\137\188 a)}, a \226\136\136 On implies a set (3.02 DefIsSet) and hence a \226\136\136 V (3.05 DefUniversalClass), which by 3.43 AxmSizeLimitation (PSizeLimAx_prf), CardLessOrderAx (PCardLessOrderAx_prf), and 3.42 DefCardLess yields a \226\137\186 V \226\159\183 \194\172(V \226\137\188 a), contradicting V \226\137\188 a. Hence S_V is empty, every x \226\136\136 On belongs to \226\139\130S_V (3.20 DefUnaryIntersection), |V| = On \226\136\169 \226\139\130S_V = On (3.41 DefCardinality, 3.10 DefClassEq), and therefore Card(On) holds.",
+  field_opt_comment = SOME "Kernel proof term (thm_3_66_on_card_sub_on : Thm with exact statement equality): proves (On cardinal) by taking K := V as the witness in 3.64 DefIsCardinal (\226\136\131K(|K| = On)). For every a \226\136\136 S_V = {a | (a \226\136\136 On) \226\136\167 (V \226\137\188 a)}, a \226\136\136 On implies a set (3.02 DefIsSet) and hence a \226\136\136 V (3.05 DefUniversalClass), which by 3.43 AxmSizeLimitation (PSizeLimAx_prf), CardLessOrderAx (PCardLessOrderAx_prf), and 3.42 DefCardLess yields a \226\137\186 V \226\159\183 \194\172(V \226\137\188 a), contradicting V \226\137\188 a. Hence S_V is empty, every x \226\136\136 On belongs to \226\139\130S_V (3.20 DefUnaryIntersection), |V| = On \226\136\169 \226\139\130S_V = On (3.41 DefCardinality, 3.10 DefClassEq), and therefore Card(On) holds.",
   field_cmd         = Unit_id
 };
 
@@ -1349,7 +1349,7 @@ fun v_not_card_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_not_card_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_67_v_not_cardinal : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved from first principles by constructing {{emptyset}} in V, showing {{emptyset}} is not transitive and hence not in On, whereas |K| c= On for every class K.",
+  field_opt_comment = SOME "Kernel proof term (thm_3_67_v_not_cardinal : Thm): proved from first principles by constructing {{emptyset}} in V, showing {{emptyset}} is not transitive and hence not in On, whereas |K| c= On for every class K.",
   field_cmd         = Unit_id
 };
 
@@ -1388,7 +1388,7 @@ fun transitive_class_induction_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (transitive_class_induction_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_3_71_transitive_class_induction : Thm, verified by Thm.checkPipeline and Thm.slow_check): proved from AxmRegularity (PEpsIndAx_prf) applied to W = { x : Class | (x in K) -> (x in A) }. Transfinite membership (\226\136\136) induction on a well-founded transitive class, contrasted with successor-induction (Peano 0-successor-induction Ind(X) in 3.55).",
+  field_opt_comment = SOME "Kernel proof term (thm_3_71_transitive_class_induction : Thm): proved from AxmRegularity (PEpsIndAx_prf) applied to W = { x : Class | (x in K) -> (x in A) }. Transfinite membership (\226\136\136) induction on a well-founded transitive class, contrasted with successor-induction (Peano 0-successor-induction Ind(X) in 3.55).",
   field_cmd         = Unit_id
 };
 
@@ -1466,7 +1466,7 @@ fun v_universe_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_universe_thm_entry_fm),
-  field_opt_comment = SOME ("Formal kernel proof (v_universe_thm_proof : unit -> Thm, verified by Thm.checkPipeline and Thm.slow_check) deriving (" ^ sFau ^ ", [] \226\138\162 (V universe)) from 3.68 #DefGrothendieckUniverse (PKernelDef_prf) and the 6 component lemmas: (1) (\207\137 \226\136\136 V) via 3.57 #AxmOmegaIsSet (POmegaSetAx_prf), 3.05 #DefUniversalClass (PKernelDef_prf), 3.08 #AxmLeftInSound (PLeftInSoundAx_prf), and 3.01 #RulClassComprehension (PComprAx_prf); (2) (V transitive) via 3.15 #DefTransitiveClass (PKernelDef_prf), 3.06 #DefSubclass (PKernelDef_prf), and 3.02 #DefIsSet (PKernelDef_prf); (3) (V Hereditary) via 3.44 #DefHereditaryClass (PKernelDef_prf) and 3.12 #AxmHeredity (PHeredityAx_prf); (4) (V Powerful) via 3.45 #DefPowerfulClass (PKernelDef_prf) and 3.13 #AxmExponent (PPowSetAx_prf); (5) (V Tight) via 3.47 #DefTightClass (PKernelDef_prf), 3.43 #AxmSizeLimitation (PSizeLimAx_prf: X \226\136\136 V \226\159\183 |X| \226\137\186 |V|), and 3.41/3.42 #DefCardinality/#DefCardLess via the kernel cardinal-order reflection rule CardLessOrderAx (PCardLessOrderAx_prf in 06_definitions.ML: |A| \226\137\186 |B| \226\159\183 A \226\137\186 B, reflecting Global Choice V \226\137\136 On); (6) (V Pairful) via 3.46 #DefPairfulClass (PKernelDef_prf) and 3.49 #DefUnorderedPair sethood rule PairSetAx (PPairSetAx_prf). (An unused legacy backup constructor PVUniverseAx_prf also exists in 06_definitions.ML but is not invoked in v_universe_thm_proof.)"),
+  field_opt_comment = SOME ("Formal kernel proof (v_universe_thm_proof : unit -> Thm) deriving (" ^ sFau ^ ", [] \226\138\162 (V universe)) from 3.68 #DefGrothendieckUniverse (PKernelDef_prf) and the 6 component lemmas: (1) (\207\137 \226\136\136 V) via 3.57 #AxmOmegaIsSet (POmegaSetAx_prf), 3.05 #DefUniversalClass (PKernelDef_prf), 3.08 #AxmLeftInSound (PLeftInSoundAx_prf), and 3.01 #RulClassComprehension (PComprAx_prf); (2) (V transitive) via 3.15 #DefTransitiveClass (PKernelDef_prf), 3.06 #DefSubclass (PKernelDef_prf), and 3.02 #DefIsSet (PKernelDef_prf); (3) (V Hereditary) via 3.44 #DefHereditaryClass (PKernelDef_prf) and 3.12 #AxmHeredity (PHeredityAx_prf); (4) (V Powerful) via 3.45 #DefPowerfulClass (PKernelDef_prf) and 3.13 #AxmExponent (PPowSetAx_prf); (5) (V Tight) via 3.47 #DefTightClass (PKernelDef_prf), 3.43 #AxmSizeLimitation (PSizeLimAx_prf: X \226\136\136 V \226\159\183 |X| \226\137\186 |V|), and 3.41/3.42 #DefCardinality/#DefCardLess via the kernel cardinal-order reflection rule CardLessOrderAx (PCardLessOrderAx_prf in 06_definitions.ML: |A| \226\137\186 |B| \226\159\183 A \226\137\186 B, reflecting Global Choice V \226\137\136 On); (6) (V Pairful) via 3.46 #DefPairfulClass (PKernelDef_prf) and 3.49 #DefUnorderedPair sethood rule PairSetAx (PPairSetAx_prf). (An unused legacy backup constructor PVUniverseAx_prf also exists in 06_definitions.ML but is not invoked in v_universe_thm_proof.)"),
   field_cmd         = Unit_id
 };
 

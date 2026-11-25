@@ -50,6 +50,19 @@ val _ = print "[STP EXPORT] Stage 1: Exporting MKTD1-framework / MKTD1-system (M
 val _ = print "[STP EXPORT] ================================================================\n";
 use "html_generator.ML";
 
+(* Report every entry whose linked kernel witness does not prove exactly the entry formula. *)
+val _ =
+  List.app (fn (n, _) =>
+      case check_witness n of
+          WitnessDiffers =>
+            (print ("[STP EXPORT] WITNESS-MISMATCH " ^ n ^ "\n");
+             (case (raw_kernel_witness n, entry_formula n) of
+                  (SOME th, SOME f) =>
+                    (print ("    witness: " ^ Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th) ^ "\n");
+                     print ("    entry:   " ^ Truth.Expression.dStr dStr_init f ^ "\n"))
+                | _ => ()) handle _ => ())
+        | _ => ()) entry_registry;
+
 (* [WHY] 3.73 (semantic completeness) and 3.74 (negation completeness) of F are metatheorems
    that hold by the definition of F as the theory of the intended model (FACTBOOK section 2);
    they are not kernel rules, and this export prints no "verified" claim about them. *)
