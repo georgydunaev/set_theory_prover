@@ -114,7 +114,18 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
 | class-expression metavariable | `t : Class.Expression` | class terms |
 | formula metavariable | `𝛗 : Fm` | formulas |
 | type metavariable | `A : Type` | conglomerate types |
+| type-expression metavariable | `A : Type.Expression` | type expressions, e.g. the `A` written in `∀(x : A) 𝛗` (`Huge_Col_Expression`) |
 | context metavariable | `Γ : Ctx` | hypothesis lists |
+
+**Formation rules are grammar.** A formation rule of the MKTD1 language states how an expression
+is built, so its premises and its conclusion are all syntactic sorts: `Class.Expression`, `Fm`
+(= `Truth.Expression`), `Type.Expression`, `Variable`. For example `(x : Class.Expression),
+(Y : Class.Expression) ⟹ ((x ∈ Y) : Fm)`, and `(x : Variable), (𝛗 : Fm) ⟹ ({x | 𝛗} :
+Class.Expression)`. The semantic type of the same symbol is a separate statement over `Class`,
+`Bool`, `Type` (e.g. `∈ : Class × Class → Bool`). A rule never mixes the two levels, except the
+rules whose purpose is to change level by exactly one: quotation `‹𝛗› : Fm.Expression` for `𝛗 : Fm`,
+antiquotation and `eval` (`Fm.Expression` to `Fm`), and the maps `Emb` and `μ_A` between classes
+and expressions. Typing rules of MKTD2 (`t : A`) are judgements, not grammar.
 
 **A binder is not an occurrence.** The `x` written at a binding site (after `∀ ∃ ∃! ι τ ε λ Π Σ`,
 in `{x | …}`, in `let x = …`) binds the variable. Only the uses inside the scope are occurrences,

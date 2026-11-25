@@ -1398,38 +1398,20 @@ fun clean_symbol_page_title (t: string) : string =
       | NONE => t
   end;
 
-(* Algorithmic Formation Rule Combinators (HoTT Book Appendix A.2 Style):
-   Strictly decoupled from SML AST implementation constructors and display-projection arrows (|->).
-   - Above the horizontal bar: ONLY the typing judgements (and hypothetical binder judgements) of the premises.
-   - Below the horizontal bar: ONLY the typing judgement of the formed expression.
-   - For 0-ary constants / base sorts: empty premise above the bar. *)
-val sBar = " \226\148\128\226\148\128\226\148\128 ";
-val sTurn = " \226\138\162 ";
-
-fun mk_j (e: string, ty: string) : string = "(" ^ e ^ " : " ^ ty ^ ")";
-fun mk_hyp_j (v: string, vty: string, body: string, bty: string) : string =
-  "((" ^ v ^ " : " ^ vty ^ ")" ^ sTurn ^ "(" ^ body ^ " : " ^ bty ^ "))";
-
-fun mk_form_nullary (expr: string, res_ty: string) : string =
-  "(" ^ sBar ^ mk_j (expr, res_ty) ^ ")";
-
-fun mk_form_unary ((a1, t1), expr: string, res_ty: string) : string =
-  "(" ^ mk_j (a1, t1) ^ sBar ^ mk_j (expr, res_ty) ^ ")";
-
-fun mk_form_binary ((a1, t1), (a2, t2), expr: string, res_ty: string) : string =
-  "(" ^ mk_j (a1, t1) ^ ", " ^ mk_j (a2, t2) ^ sBar ^ mk_j (expr, res_ty) ^ ")";
-
-fun mk_form_ternary ((a1, t1), (a2, t2), (a3, t3), expr: string, res_ty: string) : string =
-  "(" ^ mk_j (a1, t1) ^ ", " ^ mk_j (a2, t2) ^ ", " ^ mk_j (a3, t3) ^ sBar ^ mk_j (expr, res_ty) ^ ")";
-
-fun mk_form_quaternary ((a1, t1), (a2, t2), (a3, t3), (a4, t4), expr: string, res_ty: string) : string =
-  "(" ^ mk_j (a1, t1) ^ ", " ^ mk_j (a2, t2) ^ ", " ^ mk_j (a3, t3) ^ ", " ^ mk_j (a4, t4) ^ sBar ^ mk_j (expr, res_ty) ^ ")";
-
-fun mk_form_class_binder (v: string, body: string, bty: string, expr: string, res_ty: string) : string =
-  "(" ^ mk_hyp_j (v, "Class", body, bty) ^ sBar ^ mk_j (expr, res_ty) ^ ")";
-
-fun mk_form_typed_binder (dom: string, dom_ty: string, v: string, body: string, bty: string, expr: string, res_ty: string) : string =
-  "(" ^ mk_j (dom, dom_ty) ^ ", " ^ mk_hyp_j (v, dom, body, bty) ^ sBar ^ mk_j (expr, res_ty) ^ ")";
+(* Formation-rule combinators: defined once in SymbolOntologyRegistry (symbol_ontology_registry.ML),
+   which documents the convention: rules of the MKTD1 language are grammar over syntactic sorts. *)
+val sBar = SymbolOntologyRegistry.sBar;
+val sTurn = SymbolOntologyRegistry.sTurn;
+val mk_j = SymbolOntologyRegistry.mk_j;
+val mk_hyp_j = SymbolOntologyRegistry.mk_hyp_j;
+val mk_form_nullary = SymbolOntologyRegistry.mk_form_nullary;
+val mk_form_unary = SymbolOntologyRegistry.mk_form_unary;
+val mk_form_binary = SymbolOntologyRegistry.mk_form_binary;
+val mk_form_ternary = SymbolOntologyRegistry.mk_form_ternary;
+val mk_form_quaternary = SymbolOntologyRegistry.mk_form_quaternary;
+val mk_form_class_binder = SymbolOntologyRegistry.mk_form_class_binder;
+val mk_form_quantifier = SymbolOntologyRegistry.mk_form_quantifier;
+val mk_form_typed_binder = SymbolOntologyRegistry.mk_form_typed_binder;
 
 (* Algorithmic cleanup of Binder Status so it never duplicates or contradicts Metatype / Signature *)
 fun strip_duplicate_sig_from_binder_status (s: string) : string =
@@ -1505,14 +1487,14 @@ fun enrich_four_stage_ast_ctor (raw_ctor: string) : string =
 
 val formation_rule_catalog : (string * string * string * string * string) list = [
   ("FormQuantifier", "F.01", "Quantifier Formula Formation Rule",
-   mk_form_typed_binder ("A", "Type", "x", "\240\157\155\151", "Fm", "(\226\136\128(x : A)\240\157\155\151)", "Fm"),
-   "HoTT-style higher-order quantifier formation rule: given a domain conglomerate type A : Type (default Class) and a formula body \240\157\155\151 : Fm under the hypothetical typing context (x : A), the quantified formula (\226\136\128(x : A)\240\157\155\151), (\226\136\131(x : A)\240\157\155\151), (!(x : A)\240\157\155\151), or (\226\136\131!(x : A)\240\157\155\151) is well-formed of sort Fm (= Truth.Expression)."),
+   mk_form_quantifier ("A", "Type.Expression", "x", "\240\157\155\151", "Fm", "(\226\136\128(x : A)\240\157\155\151)", "Fm"),
+   "Quantifier formation rule (grammar): from a type expression A : Type.Expression (default Class), a variable x : Variable and a formula \240\157\155\151 : Fm, the quantified formula (\226\136\128(x : A)\240\157\155\151), (\226\136\131(x : A)\240\157\155\151), (!(x : A)\240\157\155\151), or (\226\136\131!(x : A)\240\157\155\151) is well-formed of sort Fm (= Truth.Expression)."),
   ("FormClassComprehension", "F.02", "Class Comprehension Term Formation Rule",
-   mk_form_class_binder ("x", "\240\157\155\151", "Fm", "{x : Class | \240\157\155\151}", "Class"),
-   "HoTT-style class-comprehension binder formation rule: given an object-level formula \240\157\155\151 : Fm under the hypothetical variable binding (x : Class) (ranging over the default type Class, never Set), the comprehension term {x : Class | \240\157\155\151} is well-formed of sort Class (Class.Expression)."),
+   mk_form_class_binder ("x", "\240\157\155\151", "Fm", "{x : Class | \240\157\155\151}", "Class.Expression"),
+   "Class-comprehension formation rule (grammar): from a variable x : Variable and a formula \240\157\155\151 : Fm, the comprehension term {x : Class | \240\157\155\151} is a class expression (Class.Expression); x ranges over the default type Class, never Set."),
   ("FormDescriptionBinder", "F.03", "Description & Choice Term-Binder Formation Rule",
-   mk_form_class_binder ("x", "\240\157\155\151", "Fm", "(\206\185(x : Class)\240\157\155\151)", "Class"),
-   "HoTT-style description and choice binder formation rule: given a formula \240\157\155\151 : Fm under the hypothetical variable binding (x : Class), the definite description (\206\185(x : Class)\240\157\155\151) or choice term (\207\132(x : Class)\240\157\155\151) / (\206\181(x : Class)\240\157\155\151) is well-formed of sort Class (Class.Expression)."),
+   mk_form_class_binder ("x", "\240\157\155\151", "Fm", "(\206\185(x : Class)\240\157\155\151)", "Class.Expression"),
+   "Description and choice formation rule (grammar): from a variable x : Variable and a formula \240\157\155\151 : Fm, the definite description (\206\185(x : Class)\240\157\155\151) or choice term (\207\132(x : Class)\240\157\155\151) / (\206\181(x : Class)\240\157\155\151) is well-formed of sort Class (Class.Expression)."),
   ("FormDependentBinder", "F.04", "Lambda, Dependent Sum & Dependent Product Formation Rule",
    mk_form_typed_binder ("A", "Type", "x", "B(x)", "Type", "(\206\160(x : A), B(x))", "Type"),
    "HoTT Book (Appendix A.2.4) dependent type and function abstraction formation rule: from a domain type A : Type and a type family B(x) : Type indexed by (x : A), form the dependent product (\206\160(x : A), B(x)) : Type and dependent sum (\206\163(x : A), B(x)) : Type (or from a class family B : Class, form the internal class models \206\160(B) : Class and \206\163(B) : Class)."),
@@ -1529,23 +1511,23 @@ val formation_rule_catalog : (string * string * string * string * string) list =
    mk_form_binary (("\240\157\155\130", "Fm"), ("\240\157\155\131", "Fm"), "(\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131)", "Fm"),
    "Binary logical connective formation rule: from well-formed formulas \240\157\155\130 : Fm and \240\157\155\131 : Fm, construct the compound formula (\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131), (\240\157\155\130 \226\159\183 \240\157\155\131), (\240\157\155\130 \226\136\167 \240\157\155\131), or (\240\157\155\130 \226\136\168 \240\157\155\131) of sort Fm."),
   ("FormNullaryClassConst", "F.09", "0-ary Class Constant Formation Rule",
-   mk_form_nullary ("\226\136\133", "Class"),
-   "HoTT-style 0-ary class constant formation rule: with zero premises above the horizontal inference bar, a 0-ary class constant (\226\136\133, \240\157\146\177, On, \207\137, 0, 1, 2, 3, VStageGraph, SetRankGraph) is a well-formed class expression of sort Class (Class.Expression)."),
+   mk_form_nullary ("\226\136\133", "Class.Expression"),
+   "HoTT-style 0-ary class constant formation rule: with zero premises above the horizontal inference bar, a 0-ary class constant (\226\136\133, \240\157\146\177, On, \207\137, 0, 1, 2, 3, VStageGraph, SetRankGraph) is a class expression (Class.Expression)."),
   ("FormUnaryClassOp", "F.10", "Unary Class Functional Symbol Formation Rule",
-   mk_form_unary (("K", "Class"), "\240\157\146\171(K)", "Class"),
-   "Unary class functional symbol formation rule: from a class expression K : Class (Class.Expression), construct the unary class expression \240\157\146\171(K), (\226\139\131K), (\226\139\130K), Dom(K), {K}, |K|, pr1(K), pr2(K), TransfiniteRec(K), or VonNeumannStepG(K) of sort Class."),
+   mk_form_unary (("K", "Class.Expression"), "\240\157\146\171(K)", "Class.Expression"),
+   "Unary class functional symbol formation rule: from a class expression K : Class.Expression, construct the unary class expression \240\157\146\171(K), (\226\139\131K), (\226\139\130K), Dom(K), {K}, |K|, pr1(K), pr2(K), TransfiniteRec(K), or VonNeumannStepG(K) : Class.Expression."),
   ("FormBinaryClassOp", "F.11", "Binary Class Functional Symbol Formation Rule",
-   mk_form_binary (("A", "Class"), ("B", "Class"), "(A \226\136\170 B)", "Class"),
-   "Binary class functional symbol formation rule: from class expressions A : Class and B : Class, construct the binary class expression (A \226\136\170 B), (A \226\136\169 B), A(B), A[B], {A, B}, (A, B), opairK(A, B), mark(A, B), or Restrict(A, B) of sort Class."),
+   mk_form_binary (("A", "Class.Expression"), ("B", "Class.Expression"), "(A \226\136\170 B)", "Class.Expression"),
+   "Binary class functional symbol formation rule: from class expressions A, B : Class.Expression, construct the binary class expression (A \226\136\170 B), (A \226\136\169 B), A(B), A[B], {A, B}, (A, B), opairK(A, B), mark(A, B), or Restrict(A, B) : Class.Expression."),
   ("FormTernaryClassOp", "F.12", "Ternary & Conditional Functional Symbol Formation Rule",
-   mk_form_ternary (("\240\157\155\153", "Fm"), ("A", "Class"), ("B", "Class"), "(IF \240\157\155\153 THEN A ELSE B FI)", "Class"),
-   "Ternary class functional symbol formation rule: from a condition \240\157\155\153 : Fm and branches A : Class, B : Class (or three class expressions t, x, v : Class for SubstVar), construct the resulting class expression of sort Class."),
+   mk_form_ternary (("\240\157\155\153", "Fm"), ("A", "Class.Expression"), ("B", "Class.Expression"), "(IF \240\157\155\153 THEN A ELSE B FI)", "Class.Expression"),
+   "Ternary class functional symbol formation rule: from a condition \240\157\155\153 : Fm and branches A, B : Class.Expression (or three class expressions t, x, v : Class.Expression for SubstVar), construct a class expression (Class.Expression)."),
   ("FormUnaryClassPred", "F.13", "Unary Class Predicate Symbol Formation Rule",
-   mk_form_unary (("X", "Class"), "(X set)", "Fm"),
-   "Unary class predicate formation rule: from a class expression X : Class, construct the atomic or defined unary predicate formula (X set), (X proper), Tr(X), Ord(X), Ind(X), Card(X), (X universe), etc. of sort Fm."),
+   mk_form_unary (("X", "Class.Expression"), "(X set)", "Fm"),
+   "Unary class predicate formation rule: from a class expression X : Class.Expression, construct the atomic or defined unary predicate formula (X set), (X proper), Tr(X), Ord(X), Ind(X), Card(X), (X universe), etc. of sort Fm."),
   ("FormBinaryClassPred", "F.14", "Binary Class Predicate Symbol Formation Rule",
-   mk_form_binary (("x", "Class"), ("Y", "Class"), "(x \226\136\136 Y)", "Fm"),
-   "Binary class predicate formation rule: from class expressions x : Class and Y : Class, construct the relational formula (x \226\136\136 Y), (x \226\136\137 Y), (x = Y), (x \226\137\160 Y), (x \226\138\134 Y), (x \226\170\175 Y), (x \226\137\186 Y), etc. of sort Fm."),
+   mk_form_binary (("x", "Class.Expression"), ("Y", "Class.Expression"), "(x \226\136\136 Y)", "Fm"),
+   "Binary class predicate formation rule: from class expressions x, Y : Class.Expression, construct the relational formula (x \226\136\136 Y), (x \226\136\137 Y), (x = Y), (x \226\137\160 Y), (x \226\138\134 Y), (x \226\170\175 Y), (x \226\137\186 Y), etc. of sort Fm."),
   ("FormTypeConstructor", "F.15", "Conglomerate Type, Variable & Sort Formation Rule",
    mk_form_binary (("A", "Type"), ("B", "Type"), "(A \226\134\146 B)", "Type"),
    "HoTT Book type and sort formation rule: governs foundational sorts (Class, Bool, Prop, Type, Unit, Void, Fm, Stmt, Ctx, Theory, Prf, Variable) and type constructors (A \226\134\146 B, A \195\151 B, A \226\134\148 B, A.Expression)."),
@@ -1566,7 +1548,9 @@ val _ = SymbolOntologyRegistry.verify_symbol_ontology_consistency (List.map #1 p
 
 
 fun formation_rule_metalevel_badge form_id =
-  if form_id = "FormMetaHygiene" then
+  if form_id = "FormDependentBinder" orelse form_id = "FormLetSubstitution" orelse form_id = "FormTypeConstructor" then
+    "<span style=\"color: #c084fc; font-weight: 600;\">Typing rule (judgements t : A), not grammar of the MKTD1 language</span>"
+  else if form_id = "FormMetaHygiene" then
     "<span class=\"metalevel-badge lvl-1\" title=\"Metalevel 1 (+1 prefix meta-theory: side conditions, syntactic hygiene, and reflected AST formation judgements)\">1</span> <span style=\"color: #c084fc; font-weight: 600;\">Metalevel 1 (+1 Metatheory: Side Conditions, Syntactic Hygiene &amp; Reflected AST Layer)</span>"
   else
     "<span class=\"metalevel-badge lvl-1\" title=\"Metalevel 1 (+1 prefix meta-theory: SML AST constructor formation judgement)\">1</span> <span style=\"color: #c084fc; font-weight: 600;\">Metalevel 1 (+1 Metatheory: Syntactic Expression AST Layer <code>Class_p / Truth_p \226\134\166 .Expre \226\134\166 .Expression</code>)</span>";
