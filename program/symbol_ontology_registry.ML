@@ -858,7 +858,7 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 Reflection / Quotation Operator (Syntactic Signature: A \226\134\146 A.Expression)",
          ["DefMetaConecessitation"])
     | "antiquotation.html" =>
-        ("EAnti / EEval: Antiquotation \226\159\166u\226\159\167  [in datatype expression, typetheory.ML]",
+        ("EAnti: Antiquotation \226\159\166u\226\159\167  [in datatype expression, typetheory.ML]",
          "1. Metalevel syntactic expression u : A.Expression spliced into a quotation \226\128\185...\226\128\186 or evaluated",
          "No \226\128\148 Reflection / Antiquotation Splicing Operator (Syntactic Signature: A.Expression \226\134\146 A)",
          ["DefMetaInstantiation"])
@@ -883,9 +883,9 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 Type-Indexed Expression Translation & Semantic Valuation Functional Symbol",
          ["DefMetaGeneralisation"])
     | "eval.html" =>
-        ("EEval of (UCol * 'a)  [in datatype EXP, typetheory.ML]",
-         "1. Target sort A : UCol; 2. Syntactic expression u : A.Expression",
-         "No \226\128\148 Primitive Semantic Evaluation Operator (Syntactic Signature: A.Expression \226\134\146 A)",
+        ("EEval of 'a_expre sion expre sion  [expression layer, typetheory.ML]",
+         "1. Expression u : A.Expression.Expression",
+         "No \226\128\148 Evaluation (Syntactic Signature: A.Expression.Expression \226\134\146 A.Expression)",
          ["AxmSoundnessOfFullTheory", "AxmSemanticCompletenessOfFullTheory"])
     | "class-type.html" =>
         ("OpConstructor UClass (TClass = hugf UClass)  [in datatype UCol, typetheory.ML]",

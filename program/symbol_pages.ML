@@ -34,15 +34,15 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("antiquotation.html",
    "\226\159\166 ... \226\159\167",
    "[\\![ \\dots ]\\!]",
-   "Explicit Antiquotation Brackets (EAnti / EEval)",
+   "Explicit Antiquotation Brackets (EAnti)",
    "Quotation &amp; Antiquotation (Reflection Layer)",
    "A.Expression \226\134\146 A",
-   "Antiquotation <code>\226\159\166u\226\159\167</code> takes a syntactic expression <code>u : A.Expression</code> one level down to <code>A</code>: inside a quotation <code>\226\128\185 ... \226\128\186</code> it splices <code>u</code> into the quoted syntax; outside, it evaluates <code>u</code> (constructors <code>EAnti</code> / <code>EEval</code>). It is the inverse direction of quotation.",
-   "<p>In <strong>MKTD1-system</strong> quotation and antiquotation are dual constructors of the expression layer (<code>typetheory.ML</code>): quotation <code>HQuote : A \226\134\146 A.Expression</code> goes one metalevel up, antiquotation <code>EAnti, EEval : A.Expression \226\134\146 A</code> goes one metalevel down.</p>" ^
+   "Antiquotation <code>\226\159\166u\226\159\167</code> takes a syntactic expression <code>u : A.Expression</code> one level down to <code>A</code>: it splices <code>u</code> into the surrounding quoted syntax <code>\226\128\185 ... \226\128\186</code> (constructor <code>EAnti</code>). It is the inverse direction of quotation. Evaluation of an expression is a different constructor with its own notation, <code>eval(u)</code> (<code>EEval</code>).",
+   "<p>In <strong>MKTD1-system</strong> quotation and antiquotation are dual constructors of the expression layer (<code>typetheory.ML</code>): quotation <code>HQuote : A \226\134\146 A.Expression</code> goes one metalevel up, antiquotation <code>EAnti : A.Expression \226\134\146 A</code> goes one metalevel down. Evaluation <code>EEval</code>, written <code>eval(u)</code>, is a separate constructor (<a href=\"eval.html\">eval.html</a>).</p>" ^
    "<ol>" ^
    "<li><strong>Brackets</strong> (NOTATION.txt): quotation is written with angle brackets, <code>\226\128\185\240\157\155\151\226\128\186</code> in Unicode and <code>\\langle\\varphi\\rangle</code> in LaTeX; antiquotation is written with white square brackets <code>\226\159\166u\226\159\167</code> (ASCII <code>[|u|]</code>). Angle brackets are never antiquotation brackets.</li>" ^
    "<li><strong>Splicing inside a quotation</strong>: <code>\226\128\185 \226\136\128x:Class. \226\159\166Dec_Fm(c)\226\159\167 \226\128\186</code> places the syntax tree <code>Dec_Fm(c)</code> under the quoted binder.</li>" ^
-   "<li><strong>Evaluation</strong>: outside quotations, <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code> is the semantic value of <code>e</code> under the assignment <code>\207\129</code> ; the semantics of the articles writes the same operation as the denotation <code>\226\159\166\240\157\155\151\226\159\167_\207\129</code> of a formula under an assignment <code>\207\129</code>. White square brackets have no other meaning (they are not scope delimiters).</li>" ^
+   "<li><strong>Not evaluation, not a scope</strong>: white square brackets mean only antiquotation. Evaluation is <code>eval(u)</code> (<code>EEval</code>); scopes are delimited by binders and parentheses.</li>" ^
    "<li><strong>Pairs</strong>: the ordered pair is written <code>(a, b)</code> (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ "); angle brackets never denote a pair.</li>" ^
    "</ol>",
    "\226\128\185(\240\157\146\175 \226\138\162 \226\159\166Enc(\240\157\155\130)\226\159\167) \226\135\146 \240\157\155\130\226\128\186",
@@ -138,25 +138,17 @@ val personal_symbol_pages : (string * string * string * string * string * string
     rel_entry "DefMetaGeneralisation"]),
 
   ("eval.html",
-   "eval  /  Eval_(A,\207\129)",
-   "\\mathsf{eval} \\; / \\; \\mathsf{Eval}_{(A,\\rho)}",
-   "Composite Code Evaluation Operator (Eval_(A,\207\129)(c) = Val_\207\129(\206\188_A(Dec_A(c))))",
-   "Metatheory Notation (book; not a symbol of the MKTD1 or MKTD2 language)",
-   "Class \226\134\146 Class  (or Class \226\134\146 Bool for Fm codes)",
-   "Composes syntactic decoding <code>Dec_A : Class \226\134\146 A.Expression</code>, type-indexed expression translation <code>\206\188_A : A.Expression \226\134\146 Class.Expression</code>, and semantic valuation <code>Val_\207\129 : Class.Expression \226\134\146 Class</code>.",
-   "<p><strong>How to Understand <code>eval</code> / <code>Eval_(A,\207\129)</code>:</strong></p>" ^
-   "<p>With the type-indexed translation <code>\206\188_A</code> and assignment-indexed valuation <code>Val_\207\129</code> kept explicitly distinct, the semantic evaluation of a class code <code>c \226\136\136 Code_A \226\138\134 V</code> is the three-stage composite:</p>" ^
-   "<p><code>Eval_(A,\207\129)(c) = Val_\207\129(\206\188_A(Dec_A(c))) = \206\188^val_\207\129(Dec_A(c))</code></p>" ^
-   "<ul>" ^
-   "<li><strong>Well-Typed Round-Trip on Coded Expressions</strong>: For any syntactic expression <code>e : A.Expression</code>, <code>Eval_(A,\207\129)(Enc_A(e)) = Val_\207\129(\206\188_A(e)) = \206\188^val_\207\129(e)</code> because <code>Dec_A(Enc_A(e)) = e</code>.</li>" ^
-   "<li><strong>Stratification via Tarski Universes</strong>: By Tarski's Undefinability of Truth, a single unstratified truth/evaluation predicate for all formulas over the entire universe cannot be internal to the same level; in <strong>MKTD1-system (MKTD1-theory)</strong> and <strong>MKTD2-system (MKTD2-theory)</strong>, Tarski's Axiom of Universes (Entry " ^ ref_entry "AxmTarskiUniverses" ^ ") provides set-sized universes supporting internal model valuations.</li>" ^
-   "</ul>",
-   "Eval_(A,\207\129)(Enc_A(e)) = Val_\207\129(\206\188_A(e))",
-   [("mu-interpretation.html", "Expression Translation \206\188_A &amp; Valuation \206\188_\207\129"),
-    ("enc.html", "Syntactic Encoding Operator Enc"),
-    ("dec.html", "Syntactic Decoding Operator Dec"),
-    rel_entry "AxmTarskiUniverses"]),
-
+   "eval",
+   "\\mathsf{eval}",
+   "Evaluation eval(u) (constructor EEval)",
+   "Quotation &amp; Antiquotation (Reflection Layer)",
+   "A.Expression.Expression \226\134\146 A.Expression   (e.g. Fm.Expression \226\134\146 Fm)",
+   "<code>eval(u)</code> evaluates the expression <code>u</code> one metalevel down, under the current assignment (constructor <code>EEval</code>, <code>typetheory.ML</code>). It is distinct from antiquotation <code>\226\159\166u\226\159\167</code> (<code>EAnti</code>), which splices <code>u</code> into a surrounding quotation.",
+   "<p>Entry " ^ ref_entry "AxmSemanticCompletenessOfFullTheory" ^ " is stated with it: <code>\226\136\128(\240\157\155\151:Fm)(eval(\240\157\155\151) \226\128\148\226\134\146 (\240\157\152\141, [] \226\138\162 \240\157\155\151))</code>. Like <code>Holds</code>, <code>FFI</code> and <code>IFV</code>, <code>eval</code> is a metalevel symbol: formulas containing it are not object-level (<code>Fm\226\130\128</code>), so they cannot be used in comprehension or definitions (FACTBOOK section 3). The kernel has no typing rule for <code>EEval</code> yet.</p>",
+   "eval(\226\128\185\240\157\155\151\226\128\186)",
+   [("antiquotation.html", "Antiquotation \226\159\166u\226\159\167 (EAnti)"),
+    ("quotation.html", "Quotation \226\128\185 ... \226\128\186"),
+    rel_entry "AxmSemanticCompletenessOfFullTheory"]),
   ("class-type.html",
    "Class",
    "\\mathsf{Class}",
@@ -451,7 +443,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<li><strong>Metalevel Braces <code>\226\166\131 ... \226\166\132</code></strong>: A variable as a syntactic object &mdash; see <a href=\"metalevel-brackets.html\"><code>metalevel-brackets.html</code></a>.</li>" ^
    "<li><strong>Quotation Brackets <code>\226\128\185 ... \226\128\186</code></strong>: Explicit syntax coding &mdash; see <a href=\"quotation.html\"><code>quotation.html</code></a>.</li>" ^
    "<li><strong>Angle Brackets <code>\226\159\168 ... \226\159\169</code></strong>: Quotation (LaTeX form of <code>\226\128\185 ... \226\128\186</code>) and pair delimiters &mdash; see <a href=\"quotation.html\"><code>quotation.html</code></a>.</li>" ^
-   "<li><strong>Antiquotation Brackets <code>\226\159\166 ... \226\159\167</code></strong>: Antiquotation / evaluation (EAnti, EEval) &mdash; see <a href=\"antiquotation.html\"><code>antiquotation.html</code></a>.</li>" ^
+   "<li><strong>Antiquotation Brackets <code>\226\159\166 ... \226\159\167</code></strong>: Antiquotation (EAnti) &mdash; see <a href=\"antiquotation.html\"><code>antiquotation.html</code></a>.</li>" ^
    "<li><strong>Tuple Comma <code>,</code></strong>: Argument and tuple separator &mdash; see <a href=\"comma-delim.html\"><code>comma-delim.html</code></a>.</li>" ^
    "<li><strong>Binder Scope Dot <code>.</code></strong>: Binder scope dot &mdash; see <a href=\"dot-delim.html\"><code>dot-delim.html</code></a>.</li>" ^
    "<li><strong>Substitution Slash <code>/</code></strong>: Substitution separator &mdash; see <a href=\"subst-slash.html\"><code>subst-slash.html</code></a>.</li>" ^
@@ -2270,7 +2262,7 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     | "\226\159\169" =>
         "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Right angle bracket closing a quotation <code>\226\159\168\207\134\226\159\169</code> or a pair <code>\226\159\168a, b\226\159\169</code> (see the left bracket)."
     | "\226\159\166" =>
-        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Left antiquotation bracket <code>\226\159\166u\226\159\167</code> (constructors <code>EAnti</code> / <code>EEval</code>, NOTATION.txt): takes <code>u : A.Expression</code> one metalevel down to <code>A</code>; inside a quotation it splices <code>u</code>, outside it evaluates <code>u</code> under the current assignment. Dual of quotation <code>\226\128\185 \226\128\186</code> / <code>\226\159\168 \226\159\169</code>."
+        "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Left antiquotation bracket <code>\226\159\166u\226\159\167</code> (constructor <code>EAnti</code>, NOTATION.txt): takes <code>u : A.Expression</code> one metalevel down to <code>A</code> by splicing it into the surrounding quotation. Evaluation is the separate constructor <code>EEval</code>, written <code>eval(u)</code>. Dual of quotation <code>\226\128\185 \226\128\186</code> / <code>\226\159\168 \226\159\169</code>."
     | "\226\159\167" =>
         "<strong>[Primitive Reflection Operator] Natural-Language Definition:</strong> Right antiquotation bracket closing <code>\226\159\166u\226\159\167</code>."
     | "\226\166\131" =>

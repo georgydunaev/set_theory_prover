@@ -624,8 +624,8 @@ val utf8_operators : (string * string * string * string) list = [
   ("\240\157\155\151",  "symbols/formula-metavariables.html", "Formula variable phi (\240\157\155\151 : Fm)", "\\boldsymbol{\\varphi}"),
   ("\240\157\155\153",  "symbols/formula-metavariables.html", "Formula variable psi (\240\157\155\153 : Fm)", "\\boldsymbol{\\psi}"),
   ("\240\157\155\152",  "symbols/formula-metavariables.html", "Formula variable chi (\240\157\155\152 : Fm)", "\\boldsymbol{\\chi}"),
-  ("\226\159\166",      "symbols/antiquotation.html", "Left semantic evaluation / antiquotation bracket (Constructor: EAnti / EEval)", "[\\![ "),
-  ("\226\159\167",      "symbols/antiquotation.html", "Right semantic evaluation / antiquotation bracket (Constructor: EAnti / EEval)", " ]\\!]"),
+  ("\226\159\166",      "symbols/antiquotation.html", "Left antiquotation bracket (Constructor: EAnti)", "[\\![ "),
+  ("\226\159\167",      "symbols/antiquotation.html", "Right antiquotation bracket (Constructor: EAnti)", " ]\\!]"),
   ("\226\166\131",      "symbols/metalevel-brackets.html", "Left variable-name bracket {| x |} (Constructor: IVariable_t)", "\\{\\!\\lvert "),
   ("\226\166\132",      "symbols/metalevel-brackets.html", "Right variable-name bracket {| x |} (Constructor: IVariable_t)", "\\rvert\\!\\}"),
   ("\226\166\135",      "symbols/metalevel-brackets.html", "Left metalevel / explicit substitution bracket (|| ... ||)", "\\llparenthesis "),
@@ -1409,7 +1409,7 @@ fun linkify_ansii_html_base base_href s =
             end
           else if c = #"|" andalso i + 1 < len andalso String.sub(s, i + 1) = #"]" then
             loop (i + 2) bstack sstack span_stack false
-              (wrap_link "symbols/antiquotation.html" "Right semantic evaluation / antiquotation bracket (Constructor: EAnti / EEval)" " |]" :: acc)
+              (wrap_link "symbols/antiquotation.html" "Right antiquotation bracket (Constructor: EAnti)" " |]" :: acc)
           else if c = #"|" then
             let
               val (href, title) =
@@ -1425,7 +1425,7 @@ fun linkify_ansii_html_base base_href s =
             end
           else if c = #"[" andalso i + 1 < len andalso String.sub(s, i + 1) = #"|" then
             loop (i + 2) bstack sstack span_stack false
-              (wrap_link "symbols/antiquotation.html" "Left semantic evaluation / antiquotation bracket (Constructor: EAnti / EEval)" "[| " :: acc)
+              (wrap_link "symbols/antiquotation.html" "Left antiquotation bracket (Constructor: EAnti)" "[| " :: acc)
           else if c = #"[" andalso i + 1 < len andalso String.sub(s, i + 1) = #"]" then
             loop (i + 2) bstack sstack span_stack false
               (wrap_link "symbols/empty-list-const.html" "Empty Dunaev class-list / empty hypothesis context []" "[]" :: acc)
@@ -4135,7 +4135,7 @@ fun render_glossary_page () =
       "              <table class=\"internal-entity-table\">\n" ^
       "                <tbody>\n" ^
       "                  <tr><th class=\"field-name\">Term</th><td class=\"field-value\"><strong>Overloaded Delimiters Disambiguation Matrix</strong></td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">&LeftDoubleBracket; ... &RightDoubleBracket; (U+27E6/U+27E7)</th><td class=\"field-value\">Antiquotation constructor <code>&LeftDoubleBracket;e&RightDoubleBracket;</code> (Constructor <code>EAnti/EEval</code>) in AST syntax vs external model evaluation &DoubleLeftBracket;&phi;&DoubleRightBracket;<sub>M</sub>.</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">&LeftDoubleBracket; ... &RightDoubleBracket; (U+27E6/U+27E7)</th><td class=\"field-value\">Antiquotation <code>&LeftDoubleBracket;e&RightDoubleBracket;</code> (constructor <code>EAnti</code>) only. Evaluation is the separate constructor <code>EEval</code>, written <code>eval(e)</code>.</td></tr>\n" ^
       "                  <tr><th class=\"field-name\">[ ... ] (Square Brackets)</th><td class=\"field-value\">Relational image <code>f[A]</code> vs Dunaev class-list <code>[X<sub>1</sub>, ..., X<sub>n</sub>]</code> vs premise judgement list <code>[J<sub>1</sub>, ..., J<sub>k</sub>] &vdash; &phi;</code>.</td></tr>\n" ^
       "                  <tr><th class=\"field-name\">Set(X) vs isSet(X)</th><td class=\"field-value\"><code>Set(X)</code> is ASCII surface token in <code>.nbg</code> syntax; rendered as predicate <code>isSet(X)</code> (&exist;Y(X &isin; Y)) to distinguish from the class sort <code>Set</code>.</td></tr>\n" ^
       "                </tbody>\n" ^

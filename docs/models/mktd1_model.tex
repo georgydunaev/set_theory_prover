@@ -22,7 +22,8 @@
 \newcommand{\Var}{\mathsf{Var}}
 \newcommand{\Expr}[1]{#1.\mathsf{Expression}}
 \newcommand{\q}[1]{\langle #1\rangle}          % quotation (NOTATION.txt: angle brackets)
-\newcommand{\aq}[1]{\llbracket #1\rrbracket}    % antiquotation / evaluation
+\newcommand{\aq}[1]{\llbracket #1\rrbracket}    % antiquotation (EAnti) only
+\newcommand{\sem}[1]{#1^{M}}                    % interpretation in the intended model M
 \newcommand{\T}{\mathcal T}
 \newcommand{\F}{\mathcal F}
 \newcommand{\Holds}{\mathsf{Holds}}
@@ -53,8 +54,9 @@ Substitution and freeness: \code{04\_subst.ML}. Rules: \code{05\_rules.ML},
 \code{06\_definitions.ML}. Kernel: \code{07\_theorems.ML}
 (\code{structure ThmWithPrf :> THM\_KERNEL}). Definitions of the entities: FACTBOOK. Notation:
 \code{NOTATION.txt}; in particular quotation is written with angle brackets $\q{\varphi}$
-(Unicode $\text{\guilsinglleft}\varphi\text{\guilsinglright}$) and antiquotation/evaluation with
-white square brackets $\aq{u}$.
+(Unicode $\text{\guilsinglleft}\varphi\text{\guilsinglright}$) antiquotation with white square
+brackets $\aq{u}$; evaluation is $\mathsf{eval}(u)$, and the interpretation of $X$ in the model
+$M$ is written $\sem{X}$.
 
 \section{The ideal syntax}
 
@@ -106,8 +108,9 @@ For each sort $s$, the set $E_s=\Expr{s}$ of expressions of sort $s$ is the leas
 \item variables: $x\in E_s$ for $x\in\Var$ (\code{EVar});
 \item constructors of $\Sigma$ with result sort $s$ (\code{EInject}), with binders
       as above;
-\item antiquotation and evaluation: $\aq{u}\in E_s$ for $u\in E_{\Expr{s}}$ (\code{EAnti},
-      \code{EEval});
+\item antiquotation $\aq{u}\in E_s$ (\code{EAnti}) and evaluation $\mathsf{eval}(u)\in E_s$
+      (\code{EEval}) for $u\in E_{\Expr{s}}$; antiquotation splices $u$ into a quotation, evaluation
+      evaluates it under the current assignment;
 \item explicit substitution $e[o/x]\in E_s$ for $e\in E_s$, $o\in E_{\mathsf{Obj}}$ (\code{ESubst});
 \item conditional $\mathsf{if}\ \varphi\ \mathsf{then}\ e\ \mathsf{else}\ e'\in E_s$ for
       $\varphi\in E_\Fm$ (\code{EIf}); this is the only conditional, at every sort, and the
@@ -134,16 +137,16 @@ sort-indexed families.
 
 \subsection{Object level and metalevel formulas}
 $\Fm_0\subset\Fm$ is the set of formulas without $\Holds$, $\mathsf{FFI}$, $\mathsf{IFV}$,
-$\mathsf{CtxIFV}$, antiquotation/evaluation, $\mathsf{FV}$, $\mathsf{CtxFV}$ and $\mathsf{Enc}$
+$\mathsf{CtxIFV}$, antiquotation, evaluation, $\mathsf{FV}$, $\mathsf{CtxFV}$ and $\mathsf{Enc}$
 (\code{KernelDefinitions.is\_object\_level\_fm0}, FACTBOOK~\S3). Class comprehension and kernel
 definitions accept only $\Fm_0$. This blocks the diagonal lemma for $(\F,[\,]\vdash\cdot)$.
 
 \section{Intended semantics}
 Fix a background model $M$ of MK with a proper class of Grothendieck universes. Then
-$\aq{\Class}$ is the classes of $M$, $\aq{\mathsf{Bool}}=\{0,1\}$, and
-$\aq{\Ty}$ is the predicates $\aq{\Class}\to\aq{\mathsf{Bool}}$ (conglomerates; $\Class$ is the
+$\sem{\Class}$ is the classes of $M$, $\sem{\mathsf{Bool}}=\{0,1\}$, and
+$\sem{\Ty}$ is the predicates $\sem{\Class}\to\sem{\mathsf{Bool}}$ (conglomerates; $\Class$ is the
 constant-true predicate, FACTBOOK~\S4). Formulas in $\Fm_0$ are evaluated under assignments
-$\rho:\Var\to\aq{\Class}$ ($\aq{\varphi}_\rho$); a typed quantifier $\forall(x{:}A)$ ranges over the
+$\rho:\Var\to\sem{\Class}$ ($\sem{\varphi}_\rho$); a typed quantifier $\forall(x{:}A)$ ranges over the
 classes satisfying $A$. The theories are: $\T$, an r.e.\ theory (MK + universes);
 $\F$, the set of all sentences true in $M$, a complete extension of $\T$ that is not r.e.;
 $\mathcal E$, an elementary metatheory; and $\mathcal W$, an arbitrary theory (FACTBOOK~\S2).
@@ -207,7 +210,7 @@ pairs shows what each needs: an inverse law, matching typing, and a matching dis
 \toprule
 up / in & down / out & law (on the intended domain)\\
 \midrule
-quotation $\q{e}$ (\code{HQuote}) & antiquotation/eval $\aq{u}$ (\code{EAnti}, \code{EEval}) & $\aq{\q{e}}=e$\\
+quotation $\q{e}$ (\code{HQuote}) & antiquotation $\aq{u}$ (\code{EAnti}) & $\aq{\q{e}}=e$\\
 $\mathsf{Enc}:\mathsf{Obj}\to\Class$ (\code{CpEnc}) & $\mathsf{Dec}:\Class\times\Ty\to\mathsf{Obj}$ (\code{VDec}) & $\mathsf{Dec}_A(\mathsf{Enc}(o))=o$\\
 $\mathsf{Omnis}$: derivation $\to$ $\Holds$ & $\mathsf{Credo}$: $\Holds\to$ statement & reflection, FACTBOOK~\S2\\
 comprehension $\{x\mid\varphi\}:\Fm\to\Class$ & membership $t\in\cdot:\Class\to\Fm$ & $t\in\{x\mid\varphi\}\leftrightarrow t\ \mathsf{set}\wedge\varphi[t/x]$\\
