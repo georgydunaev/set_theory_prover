@@ -50,7 +50,9 @@ is in `../NOTATION.txt`.
   `IF … THEN … ELSE … FI`), which share one page, and letters used as variables
   (`symbols/variables.html`, `symbols/formula-metavariables.html`).
 - Status words such as "Verified" are printed only when they come from a kernel check during
-  generation, never from hand-written strings.
+  generation, never from hand-written strings. A theorem is "Verified" only when its linked kernel
+  witness proves exactly `(𝘍, [] ⊢ formula)` of the entry (`check_witness` in `html_generator.ML`);
+  only such a witness is displayed as the entry's proof (proof term, axioms and definitions used).
 
 ## Text style (all projects)
 

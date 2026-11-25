@@ -1422,7 +1422,7 @@ fun semantic_completeness_of_F_axm_entry () : Entry =
   field_title       = (
       "Semantic Completeness of the theory " ^ sFau
     ),
-  field_yty         = YAxm,
+  field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (semantic_completeness_of_F_axm_entry_fm),
   field_opt_comment = SOME ("Semantic completeness (omniscience, 3.73) of the non-r.e. theory of the intended model " ^ sFau ^ " at metalevel 1: for every object-level sentence \207\134 : Fm, if \207\134 evaluates to true in the background model M (" ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ "), then \207\134 is formally derivable in " ^ sFau ^ " (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134). It holds by the definition of " ^ sFau ^ " as the theory of the intended model (FACTBOOK section 2) and is a metatheorem, not a kernel rule. Stated separately from syntactic negation-completeness (3.74 AxmNegationCompletenessOfFullTheory, which is stated purely in terms of " ^ sDerives ^ " and \194\172 without mentioning " ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ "): neither implies the other in isolation, while under Soundness of " ^ sFau ^ " (3.72) and classical model bivalence (" ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ " \226\136\168 " ^ sLWSquare ^ "\194\172\207\134" ^ sRWSquare ^ ") they are conditionally equivalent."),
   field_cmd         = Unit_id
@@ -1436,7 +1436,7 @@ fun negation_completeness_of_F_axm_entry () : Entry =
   field_title       = (
       "Negation-Completeness of the theory " ^ sFau
     ),
-  field_yty         = YAxm,
+  field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (negation_completeness_of_F_axm_entry_fm),
   field_opt_comment = SOME ("Syntactic negation-completeness (3.74) of the non-r.e. theory of the intended model " ^ sFau ^ " at metalevel 1: for every object-level sentence \207\134 : Fm, if \194\172\207\134 is not derivable in " ^ sFau ^ " (\194\172(" ^ sFau ^ ", [] " ^ sDerives ^ " \194\172\207\134)), then \207\134 is derivable in " ^ sFau ^ " (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134). Formulated as a separate purely syntactic axiom from semantic completeness / omniscience (3.73 AxmSemanticCompletenessOfFullTheory): in classical logic, 3.74 is equivalent to (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134) \226\136\168 (" ^ sFau ^ ", [] " ^ sDerives ^ " \194\172\207\134), and becomes equivalent to semantic completeness (3.73) when combined with Soundness of " ^ sFau ^ " (3.72) and classical bivalence of M (" ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ " \226\136\168 " ^ sLWSquare ^ "\194\172\207\134" ^ sRWSquare ^ ")."),
   field_cmd         = Unit_id
@@ -1452,7 +1452,7 @@ fun in_T_then_in_F_axm_entry () : Entry =
       ^ sFau
       ^ ""
     ),
-  field_yty         = YAxm,
+  field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (in_T_then_in_F_axm_entry_fm),
   field_opt_comment = SOME ("Theory extension monotonicity (" ^ sTau ^ " \226\138\134 " ^ sFau ^ "): every theorem of the r.e. base theory " ^ sTau ^ " is also a theorem of its non-r.e. theory of the intended model " ^ sFau ^ "."),
   field_cmd         = Unit_id

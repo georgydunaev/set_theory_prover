@@ -2550,7 +2550,10 @@ fun prf_constructor_table (ename: string) : string =
 fun lookup_prf_constructor (ename: string) : string =
   case lookup_thm_kernel_witness ename of
       SOME th => Thm.prf_tree_summary 0 (Thm.prf th)
-    | NONE => prf_constructor_table ename
+    | NONE =>
+        (case check_witness ename of
+             WitnessDiffers => "(the linked kernel proof has a different statement; see GitLab #8101)"
+           | _ => prf_constructor_table ename)
 
 fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list) =
   case lookup_thm_kernel_witness ename of
