@@ -177,6 +177,7 @@ sig
   val IfTrueAx : Truth.Expression -> Class.Expression -> Class.Expression -> Thm
   val IfFalseAx : Truth.Expression -> Class.Expression -> Class.Expression -> Thm
   val VUniverseAx : unit -> Thm
+  val TarskiAx : unit -> Thm
 
   (* conservative definitions *)
   val KernelDef : KernelDefinitions.def_cert -> LVariable list -> Thm
@@ -386,6 +387,7 @@ struct
   fun SemiSingletonSubclassDef (s': LVariable) (A': LVariable) : Thm = KernelDefByName "DefSemiSingletonSubclass" [s', A'];
   fun NatModelDef (M': LVariable) (n': LVariable) : Thm = KernelDefByName "DefNaturalNumberModels" [M', n'];
   fun VUniverseAx () : Thm = (VUniverseAx_Stmt_Expression (), VUniverseAx_prf ());
+  fun TarskiAx () : Thm = (TarskiAx_Stmt_Expression (), TarskiAx_prf ());
 
 
 
@@ -499,6 +501,7 @@ struct
     | PNatModelDef_prf (M,n) => KernelDefinitions.lookup_stmt "DefNaturalNumberModels" [M,n]
     **)
     | PVUniverseAx_prf => VUniverseAx_Stmt_Expression ()
+    | PTarskiAx_prf => TarskiAx_Stmt_Expression ()
     
   ;
 
@@ -613,6 +616,7 @@ struct
     | PNatModelDef_prf (M,n) => NatModelDef M n
     **)
     | PVUniverseAx_prf => VUniverseAx ()
+    | PTarskiAx_prf => TarskiAx ()
   ;
 
   fun prev_proofs (Prf_id p:Prf) : Prf list = (
@@ -708,6 +712,7 @@ struct
   | PNatModelDef_prf _ => []
   **)
   | PVUniverseAx_prf => []
+  | PTarskiAx_prf => []
  );
 
 (* old
@@ -1021,6 +1026,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PNatModelDef_prf (M, n) => (NatModelDef M n, [])
   **)
   | PVUniverseAx_prf => (VUniverseAx (), [])
+  | PTarskiAx_prf => (TarskiAx (), [])
 ;
 
   (* Ticket 7511: Modular 3-Pass Proof Checking Pipeline & Fast Subgoal Solver *)
@@ -1117,7 +1123,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PSemiSingletonSubclassDef_prf _ => true
       | PNatModelDef_prf _ => true
       **)
-      | PVUniverseAx_prf => true;
+      | PVUniverseAx_prf => true
+      | PTarskiAx_prf => true;
 
   fun typingVerifyPass (Prf_id p : Prf) : bool =
     case p of
@@ -1206,6 +1213,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PIfTrueAx_prf _ => ["AxmIfTrue"]
       | PIfFalseAx_prf _ => ["AxmIfFalse"]
       | PVUniverseAx_prf => ["AxmUniversalClassIsUniverseBackup"]
+      | PTarskiAx_prf => ["AxmTarskiUniverses"]
       | PImplR_prf p1 => axioms_used p1
       | PAnd1L_prf (_, p1) => axioms_used p1
       | PAnd2L_prf (_, p1) => axioms_used p1
@@ -1335,6 +1343,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
             | PIfTrueAx_prf _ => leaf "PIfTrueAx_prf"
             | PIfFalseAx_prf _ => leaf "PIfFalseAx_prf"
             | PVUniverseAx_prf => leaf "PVUniverseAx_prf"
+            | PTarskiAx_prf => leaf "PTarskiAx_prf"
             | PImplR_prf p1 => unary "PImplR_prf" p1
             | PAnd1L_prf (_, p1) => unary "PAnd1L_prf" p1
             | PAnd2L_prf (_, p1) => unary "PAnd2L_prf" p1

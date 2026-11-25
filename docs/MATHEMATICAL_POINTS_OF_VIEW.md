@@ -148,8 +148,8 @@ In **View 6**, following N. K. Vereschagin and A. Shen (*Mathematical Logic and 
 ## 8. View 7: The Self-Referential Internalized Metatheory View (`Enc`, `Dec`, `SubstVar`, $\mathcal{T}$ vs. $\mathcal{F}$)
 
 Finally, in **View 7**, the circle closes completely: **the metatheory (View 5 and View 6) is embedded back inside the object class theory (View 1)!**
-- Every syntactic expression $u : A.\mathrm{Expression}$ is encoded as a concrete set $\mathrm{Enc}(u) : \mathrm{Class}$ (`#AxmGoedelCodingRoundtrip`, $\mathrm{Dec}(\mathrm{Enc}(u)) = u$).
-- Syntactic variable substitution is defined as an explicit internal class operation:
-  $$\mathrm{SubstVar}(t, x, v) = \mathrm{IF}\; v = x \;\mathrm{THEN}\; t \;\mathrm{ELSE}\; v \;\mathrm{FI} \quad (\texttt{\#DefReducedVarSubst})$$
-  with proved commutation laws `#ThmReducedVarSubstHit`, `#ThmReducedVarSubstMiss`, and `#ThmReducedVarSubstIdempotent`.
-- Formal theories themselves ($\mathcal{T}, \mathcal{F}, \mathcal{E}, \mathcal{Q} : \mathrm{Theory}$) and the derivability relation $(\mathcal{W}, \Gamma \vdash \varphi)$ (`TpHolds`) become objects of mathematical reasoning, allowing the system to state and prove **Löb's Theorem** (`#ThmLoeb`) and **Gödel's Second Incompleteness Theorem** (`#ThmSecondIncompleteness`) internally while preserving absolute consistency via the Metalevel `0` (`Fm_0`) vs. Metalevel `+1` stratification.
+- Expressions can be named inside the theory by the coding symbol $\mathrm{Enc}(o)$ (`CpEnc`), a metalevel symbol excluded from $\mathrm{Fm}_0$. The catalogue has no axioms about coding yet (no round-trip law $\mathrm{Dec}(\mathrm{Enc}(u)) = u$).
+- The operator $\mathrm{SubstVar}(t, x, v)$ (`#DefReducedVarSubst`) is the class conditional
+  $$\mathrm{SubstVar}(t, x, v) = \mathrm{IF}\; v = x \;\mathrm{THEN}\; t \;\mathrm{ELSE}\; v \;\mathrm{FI}$$
+  on arbitrary classes, with its hit, miss, self and diagonal laws proved in the kernel (`#ThmReducedVarSubstLaws`). It is intended as the atomic case of substitution applied to *codes* of variables; that link (through $\mathrm{Enc}$) is not formalised, so $\mathrm{SubstVar}$ is not itself syntactic substitution (FACTBOOK §4: substitution acts on expressions, not on classes).
+- The theories $\mathcal{T}, \mathcal{F}, \mathcal{E}, \mathcal{W} : \mathrm{Theory}$ and the derivability relation $(\mathcal{W}, \Gamma \vdash \varphi)$ (`TpHolds`) are objects of reasoning. Löb's theorem (`#ThmLoeb`) and Gödel's second incompleteness theorem (`#ThmSecondIncompleteness`) are *stated* and postulated, not derived (FACTBOOK §3). The Metalevel `0` (`Fm_0`) vs. Metalevel `+1` stratification keeps them away from comprehension and definitions.

@@ -166,7 +166,7 @@ val word_symbols : (string * string * string * string) list = [
   ("TransfiniteApprox", "symbols/transfinite-approx-pred.html", "Transfinite recursion approximation binary predicate symbol TransfiniteApprox(G, g) (Constructor: HP (TpSymbol (\"TransfiniteApprox\", ...)))", "\\mathrm{TransfiniteApprox}"),
   ("TransfiniteRec", "symbols/transfinite-rec-op.html", "Canonical transfinite recursion class-function graph operator TransfiniteRec(G) (Constructor: HC (CpSymbol (\"TransfiniteRec\", ...)))", "\\mathrm{TransfiniteRec}"),
   ("VonNeumannStepG", "symbols/von-neumann-step-g-op.html", "Von Neumann cumulative hierarchy transfinite step generator VonNeumannStepG(f) (Constructor: HC (CpSymbol (\"VonNeumannStepG\", ...)))", "\\mathrm{VonNeumannStepG}"),
-  ("SubstVar",       "symbols/subst-var-op.html", "Reduced 3-argument object-level variable substitution operator SubstVar(t, x, v) (Constructor: HC (CpSymbol (\"SubstVar\", ...)))", "\\mathrm{SubstVar}"),
+  ("SubstVar",       "symbols/subst-var-op.html", "Reduced variable-substitution operator on classes SubstVar(t, x, v) = IF v = x THEN t ELSE v FI (Constructor: HC (CpSymbol (\"SubstVar\", ...)))", "\\mathrm{SubstVar}"),
   ("PiModel",        "symbols/pi-binder.html", "Set-theoretic dependent product section model PiModel(B)", "\\mathrm{PiModel}"),
   ("H",              "symbols/variables.html", "Class variable H (class-function / relation)", "H"),
   ("h",              "symbols/variables.html", "Class variable h (function / approximation)", "h"),
@@ -1824,8 +1824,6 @@ fun sort_to_proof_for_entry (ename: string, title: string, s: Entry_Sort) : stri
     else if List.exists (fn n => n = ename)
       ["AxmSemanticCompletenessOfFullTheory", "AxmNegationCompletenessOfFullTheory", "AxmBaseSubtheoryOfFull"]
     then "Metatheorem (Holds by the Definition of F, Not a Kernel Rule)"
-    else if ename = "AxmTarskiUniverses"
-    then "Part of MKTD, Not Yet a Kernel Axiom"
     else
     case s of
         YAxm =>
@@ -2435,7 +2433,7 @@ fun prf_constructor_table (ename: string) : string =
     | "DefGrothendieckUniverse"      => "PUniverseDef_prf (U)"
     | "ThmUniversalClassIsUniverse"  => "v_universe_thm (PAndR_prf / POmegaSetAx_prf / PHeredityAx_prf / PPowSetAx_prf / PSizeLimAx_prf / PPairSetAx_prf)"
     | "AxmUniversalClassIsUniverseBackup" => "PVUniverseAx_prf"
-    | "AxmTarskiUniverses"           => "(not a kernel axiom)"
+    | "AxmTarskiUniverses"           => "PTarskiAx_prf"
     | "ThmTransitiveClassInduction"  => "thm_3_71_transitive_class_induction (PForaR_prf / PEpsIndAx_prf / PComprAx_prf / PSubDef_prf)"
     | "AxmSoundnessOfBaseTheory"     => "TpHolds (s)"
     | "AxmSoundnessOfFullTheory"     => "PCredo_prf (p)"
@@ -2482,6 +2480,7 @@ fun prf_constructor_table (ename: string) : string =
 fun lookup_thm_kernel_witness (ename: string) : Thm option =
   case ename of
       "ThmEmptySetIsSubclass"        => SOME thm_emptyset_subclass_all
+    | "AxmTarskiUniverses"           => SOME (Thm.TarskiAx ())
     | "AxmIntensionality"            => SOME thm_3_11_intensionality
     | "ThmOrdinalsIsOrdinal"         => SOME thm_on_is_ordinal
     | "ThmFamilyEvaluation"          => SOME thm_3_37_family_eval_when_defined
@@ -3970,7 +3969,7 @@ fun render_changelog_page () =
       "                <tbody>\n" ^
       "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.4.0 &mdash; 2026-11-20</strong></td></tr>\n" ^
       "                  <tr><th class=\"field-name\">Transfinite Recursion &amp; Von Neumann Hierarchy</th><td class=\"field-value\">Formalized and verified the NBG/MK Transfinite Recursion Theorem on <code>On</code> and the Von Neumann Cumulative Hierarchy <code>V_&alpha;</code> in both <code>MKTD1-system</code> (entries 3.91&ndash;3.98: <code>DefDomainRestriction</code>, <code>DefTransfiniteApproximation</code>, <code>DefTransfiniteRecursionGraph</code>, <code>DefVonNeumannStepGenerator</code>, <code>ThmTransfiniteApproxCoherence</code>, <code>ThmTransfiniteRecursionEquation</code>, <code>ThmTransfiniteRecursionUniqueness</code>, <code>ThmVonNeumannHierarchyByTransfiniteRecursion</code>) and <code>MKTD2-system</code> (<code>NBG-226</code>&ndash;<code>NBG-230</code>).</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Internalized Variable Substitution &amp; Dependent Bridges</th><td class=\"field-value\">Defined the explicit 3-argument object-level variable substitution operator <code>SubstVar(t, x, v)</code> inside <code>MKTD1-theory</code> (entries 4.07 <code>DefReducedVarSubst</code> and 4.08 <code>ThmReducedVarSubstLaws</code>) and <code>MKTD2-theory</code> (<code>NBG-233</code>, <code>NBG-235</code>, <code>NBG-236</code>), dependent &Sigma;/&Pi; family bridges (<code>NBG-231</code>&ndash;<code>NBG-232</code>), and unary vs. binary intersection inclusion (<code>NBG-234</code>).</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Reduced Variable Substitution &amp; Dependent Bridges</th><td class=\"field-value\">Defined the class conditional <code>SubstVar(t, x, v)</code> = IF v = x THEN t ELSE v FI (intended as atomic substitution on codes of variables; the link through Enc is not formalised) inside <code>MKTD1-theory</code> (entries 4.07 <code>DefReducedVarSubst</code> and 4.08 <code>ThmReducedVarSubstLaws</code>) and <code>MKTD2-theory</code> (<code>NBG-233</code>, <code>NBG-235</code>, <code>NBG-236</code>), dependent &Sigma;/&Pi; family bridges (<code>NBG-231</code>&ndash;<code>NBG-232</code>), and unary vs. binary intersection inclusion (<code>NBG-234</code>).</td></tr>\n" ^
       "                  <tr><th class=\"field-name\">Complete Section 3 Theorem Verification &amp; Axioms Used Audit</th><td class=\"field-value\">Replaced all Section 3 theorem AST placeholders with machine-checked <code>Thm</code> witnesses (3.11, 3.18, 3.37, 3.39, 3.58&ndash;3.67, 3.71, 3.77&ndash;3.78, plus <code>NBG-237</code>&ndash;<code>NBG-239</code>), standardized theorem status to <code>Verified</code>, and added automatic <strong>Axioms Used</strong>, <strong>Definitions Used</strong>, and <strong>Kernel Prf Nodes</strong> rows to every theorem.</td></tr>\n" ^
       "                </tbody>\n" ^
       "              </table>\n" ^

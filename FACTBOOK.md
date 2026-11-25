@@ -62,7 +62,8 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
   `And1L`, `And2L`, `Or1R`, `Or2R`, `OrL`, `NegL`, `NegR`, `ForaL`, `ForaR`, `ExisL`, `ExisR`;
   propositional axioms `A0`–`A13` (A12 is excluded middle).
 - Class axioms: `ComprAx` (class comprehension), `EpsIndAx`, `PowSetAx`, `HeredityAx`,
-  `LeftInSoundAx`, `RightInSoundAx`, `PairSetAx`, `SizeLimAx`, `OmegaSetAx`.
+  `LeftInSoundAx`, `RightInSoundAx`, `PairSetAx`, `SizeLimAx`, `OmegaSetAx`, and `TarskiAx`
+  (3.70: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD).
 - `EpsIndAx K` is exactly `(𝒫(K) ⊆ K) —→ (V ⊆ K)` in 𝘍 with empty context. It is the
   ∈-induction principle; do not change its form.
 - Additional primitives that are not standard MK axioms:

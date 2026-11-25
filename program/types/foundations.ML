@@ -5896,6 +5896,14 @@ fun tarski_axm_entry_fm () = (
   end
 );
 
+(* [WHY] 3.70 is a primitive kernel axiom (TarskiAx, 06_definitions.ML). The catalogue formula
+   above must be exactly the kernel statement; loading fails otherwise. *)
+val _ =
+  if Thm.Stmt_Expression (TarskiAx ()) =
+     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (tarski_axm_entry_fm ()))
+  then ()
+  else raise Fail "3.70 AxmTarskiUniverses: catalogue formula differs from the kernel axiom TarskiAx";
+
 fun transitive_class_induction_thm_entry_fm () = (
   let
     open GlobVar;

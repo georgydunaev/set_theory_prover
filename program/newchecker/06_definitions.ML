@@ -1301,6 +1301,23 @@ fun IfFalseAx_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: 
 fun VUniverseAx_Stmt_Expression () : Stmt.Expression =
   Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (EInject (HP (TpUniverse Sets))));
 
+(** Rule: TarskiAx (3.70 AxmTarskiUniverses, part of MKTD by definition, FACTBOOK section 1):
+    forall (x:Class), (x set) --> exists (u:Class), (((u universe) /\ (x in u)) /\ (u set)) **)
+fun TarskiAx_Stmt_Expression () : Stmt.Expression =
+  let
+    val vx = GlobVar.vx
+    val vu = GlobVar.vu
+    fun hp t = EInject (HP t)
+    val x = EVar vx
+    val u = EVar vu
+    val body =
+      hp (TpImpl (hp (TpSet x),
+        Exis (TyVariable_id (vu, TClass))
+          (hp (TpAnd (hp (TpAnd (hp (TpUniverse u), hp (TpIn (x, u)))), hp (TpSet u))))))
+  in
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Fora (TyVariable_id (vx, TClass)) body))
+  end;
+
 
 (*** END OF RULES ***)
 

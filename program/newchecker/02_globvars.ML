@@ -796,6 +796,7 @@ fun OmegaSetAx_prf () = Prf_id POmegaSetAx_prf;
 fun IfTrueAx_prf phi A B = Prf_id (PIfTrueAx_prf (phi, A, B));
 fun IfFalseAx_prf phi A B = Prf_id (PIfFalseAx_prf (phi, A, B));
 fun VUniverseAx_prf () = Prf_id PVUniverseAx_prf;
+fun TarskiAx_prf () = Prf_id PTarskiAx_prf;
 (*
 Write a proof
 *)

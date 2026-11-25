@@ -360,6 +360,7 @@ datatype
   | PIfTrueAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION
   | PIfFalseAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION
   | PVUniverseAx_prf
+  | PTarskiAx_prf  (* 3.70 AxmTarskiUniverses: every set lies in a set-sized universe *)
 ;
 
 

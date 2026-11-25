@@ -1622,20 +1622,20 @@ fun conecessitation_def_entry () : Entry =
 
 fun reduced_var_subst_def_entry () : Entry =
 {
-  field_title       = "Reduced object-level variable substitution operator SubstVar(t, x, v)",
+  field_title       = "Reduced variable-substitution operator on classes SubstVar(t, x, v)",
   field_yty         = YDef,
   field_data        = DFm (reduced_var_subst_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefReducedVarSubst, PKernelDef_prf, verified by Thm.checkPipeline and Thm.slow_check): explicit 3-argument object-level substitution operator SubstVar(t, x, v) = { u : Class | (((v = x) /\\ (u in t)) \\/ ((~(v = x)) /\\ (u in v))) } taking (1) what is being substituted (t), (2) instead of what (x), and (3) where (v), internalizing atomic variable substitution as a first-class object inside MKTD1-theory.",
+  field_opt_comment = SOME "Conservative definition (DefReducedVarSubst, PKernelDef_prf): SubstVar(t, x, v) = { u : Class | (((v = x) /\\ (u in t)) \\/ ((~(v = x)) /\\ (u in v))) }, the class conditional IF v = x THEN t ELSE v FI on arbitrary classes, with the arguments in the substitution order (what t, instead of what x, where v). It is intended as the atomic case of substitution applied to codes of variables; that link through Enc is not formalised, so SubstVar is a class operation, not syntactic substitution (FACTBOOK section 4).",
   field_cmd         = Unit_id
 };
 
 
 fun reduced_var_subst_laws_thm_entry () : Entry =
 {
-  field_title       = "Hit, miss, idempotence, and diagonal evaluation laws of reduced object-level variable substitution SubstVar(t, x, v)",
+  field_title       = "Hit, miss, self and diagonal laws of SubstVar(t, x, v)",
   field_yty         = YThm,
   field_data        = DFm (reduced_var_subst_laws_thm_entry_fm),
-  field_opt_comment = SOME "Machine-checked MKTD1-system theorem (thm_reduced_var_subst_laws, thm_reduced_var_subst_hit, thm_reduced_var_subst_miss, thm_reduced_var_subst_idempotent_self, and thm_reduced_var_subst_chain_same_var : Thm, verified by Thm.checkPipeline and Thm.slow_check): proves inside MKTD1-theory the hit law (v = x) -> (SubstVar(t, x, v) = t), the miss law (~(v = x)) -> (SubstVar(t, x, v) = v), the self-substitution identity SubstVar(x, x, v) = v, and the diagonal evaluation identity SubstVar(a, x, x) = a.",
+  field_opt_comment = SOME "Kernel theorem thm_reduced_var_subst_laws, for arbitrary classes: the hit law (v = x) -> (SubstVar(t, x, v) = t), the miss law (~(v = x)) -> (SubstVar(t, x, v) = v), SubstVar(x, x, v) = v and SubstVar(a, x, x) = a.",
   field_cmd         = Unit_id
 };
 

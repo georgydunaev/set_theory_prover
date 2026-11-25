@@ -125,7 +125,7 @@ To eliminate ad-hoc or inconsistent constructor aliases across `typetheory.ML`, 
 3. **Mandatory 3-Argument Substitution & Hygiene**:
    - All substitution and hygiene operations explicitly name all three roles (`{ with_what = t, instead_of = x, where_in = phi }`):
      - Metatheoretic side condition: `Fm.FFI(t, x, φ)` ("term $t$ is free for variable $x$ in formula $\varphi$").
-     - Object-level reflected substitution: `SubstVar(t, x, v)` (`#DefReducedVarSubst`).
+     - Its class-level counterpart on codes of variables: `SubstVar(t, x, v)` = IF v = x THEN t ELSE v FI (`#DefReducedVarSubst`; the link to syntax through `Enc` is not formalised).
 
 ---
 
