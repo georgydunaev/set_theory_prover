@@ -1,9 +1,12 @@
-# ObeliskModels: Lean 4 formalisation of the ideal MKTD1 and MKTD2
+# ObeliskModels: Lean 4 sketches of the ideal MKTD1 and MKTD2
 
-Companion of `docs/models/mktd1_model.tex` and `mktd2_model.tex` (section "Lean formalisation"
-in each). It formalises the *ideal* models, not the SML code. Lean core only, no Mathlib.
+A development aid, used only when it helps to get the articles `docs/models/mktd{1,2}_model.tex`
+right. It is not cited by the articles and is not a goal of the project. Lean core only.
 
-Build: `bash tools/build_models.sh` (from `set_theory_prover/`); it fails on any error, warning or `sorry`.
+Build: `bash tools/build_models.sh --lean` (from `set_theory_prover/`); fails on any warning or `sorry`.
+
+`Seq.soundness` reads `Holds` as validity and assumes a model of 𝓕; the articles state the
+foundational assumption instead (FACTBOOK §2).
 
 | File | Content | Main results |
 |---|---|---|

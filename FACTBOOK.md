@@ -43,9 +43,14 @@ Known architectural debt (tracked in GitLab):
 | Constructor | Symbol | Meaning |
 |---|---|---|
 | `IpTau` | 𝘛 | the base theory: consistent, recursively axiomatizable |
-| `IpFau` | 𝘍 | a complete (Henkin / Lindenbaum) extension of 𝘛; not recursively axiomatizable |
+| `IpFau` | 𝘍 | the theory of the intended model (all sentences true in it): a complete extension of 𝘛; not recursively axiomatizable |
 | `IpEau` | 𝘌 | an unspecified elementary metatheory 𝘌 ∈ {IΣ₁, PA, 𝘛, NBG, MK}; strong enough for the Hilbert–Bernays–Löb conditions, so **not** Robinson's Q |
 | `IpWau` | 𝘞 | an arbitrary MKTD1 theory (a parameter) |
+
+**Foundational assumption** (believed, not proved): the axioms of 𝘛 are true in the intended
+model. It implies that 𝘛 and 𝘍 are consistent. Consistency of 𝘛 alone is not enough for `Credo`:
+some consistent completion of 𝘛 contains `Holds(𝘛, [] ⊢ ⊥)` (Gödel II), so 𝘍 must be the theory
+of the intended model, not an arbitrary completion (`docs/models/mktd1_model.tex`).
 
 Most kernel axioms and rules are stated in 𝘍. The reflection rules connect levels:
 - `Omnis`: from a derivation of `(W, Γ ⊢ φ)` infer `(𝘍, [] ⊢ Holds(W, Γ ⊢ φ))`.

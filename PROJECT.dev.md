@@ -15,7 +15,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 | MKTD2 library, `.nbg` programs and bridge | `poly -q --maxheap 1500 --use variants/variant2_higher_order/higher_order_assistant.ML </dev/null` | <2 min |
 | Regenerate the website (`../obeliskproofassistant.github.io/generated/`) | `cd program && poly -q --maxheap 3300 --use export_theory_db.ML </dev/null` | ~7 min, detached; do not edit sources while it runs |
 | Regenerate the MKTD2 axiom footprint | `poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null` | <1 min |
-| Build the ideal models: Lean formalisation `formal/lean/` (fails on any warning or `sorry`) and the articles `docs/models/mktd{1,2}_model.tex`; `--publish` copies the PDFs to `../obeliskproofassistant.github.io/articles/` | `bash tools/build_models.sh [--publish]` (Lean 4.36.0 from `~/.local/opt/lean-4.36.0-linux`, official release archive) | ~1 min |
+| Build the model articles `docs/models/mktd{1,2}_model.tex`; `--publish` copies the PDFs to `../obeliskproofassistant.github.io/articles/`; `--lean` also builds the Lean aid `formal/lean/` | `bash tools/build_models.sh [--publish] [--lean]` | <1 min |
 | Check website links after regeneration | `python3 ../obeliskproofassistant.github.io/tools/check_html_links.py` | <1 min |
 
 After regenerating, commit the website repository separately.
@@ -32,9 +32,9 @@ After regenerating, commit the website repository separately.
 - **MKTD2 trusted base:** `program/dependent_syntax.ML`, `dependent_eval.ML`,
   `dependent_typechecker.ML` (invariants in `dependent_typechecker.ML.dev.md`). The library
   `program/verified_theorems.ML` checks every record at load time.
-- **Ideal models:** `docs/models/*.tex` (articles) and `formal/lean/ObeliskModels/` (Lean 4, core
-  library only). They describe the target design, not the SML code; each article lists where the
-  code departs from the model and what the Lean files prove.
+- **Ideal models:** `docs/models/*.tex`, completely idealised descriptions of MKTD1 and MKTD2
+  (each with a list of where the code departs). `formal/lean/` is an optional development aid for
+  checking ideas in those articles; it is not part of them and not a project goal.
 - **Generators** read the libraries and write HTML, JSON and text only. They must not define
   mathematics.
 - Sidecars: `program/newchecker.ML.dev.md`, `program/dependent_typechecker.ML.dev.md`,

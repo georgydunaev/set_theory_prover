@@ -142,10 +142,26 @@ $\aq{\Class}$ is the classes of $M$, $\aq{\mathsf{Bool}}=\{0,1\}$, and
 $\aq{\Ty}$ is the predicates $\aq{\Class}\to\aq{\mathsf{Bool}}$ (conglomerates; $\Class$ is the
 constant-true predicate, FACTBOOK~\S4). Formulas in $\Fm_0$ are evaluated under assignments
 $\rho:\Var\to\aq{\Class}$ ($\aq{\varphi}_\rho$); a typed quantifier $\forall(x{:}A)$ ranges over the
-classes satisfying $A$. The theories are: $\T$, an r.e.\ consistent theory (MK + universes);
-$\F$, a complete Henkin extension of $\T$ that is not r.e.; $\mathcal E$, an elementary
-metatheory; and $\mathcal W$, an arbitrary theory (FACTBOOK~\S2). The formula
-$\Holds(T,\Gamma\vdash\varphi)$ means that the statement is derivable.
+classes satisfying $A$. The theories are: $\T$, an r.e.\ theory (MK + universes);
+$\F$, the set of all sentences true in $M$, a complete extension of $\T$ that is not r.e.;
+$\mathcal E$, an elementary metatheory; and $\mathcal W$, an arbitrary theory (FACTBOOK~\S2).
+The formula $\Holds(T,\Gamma\vdash\varphi)$ means that the statement is derivable.
+
+\subsection{The foundational assumption}
+\begin{quote}
+\textbf{Assumption.} The axioms of $\T$ are true in the intended model $M$.
+\end{quote}
+This is believed, not proved. $\T$ is the foundation, and by G\"odel's second theorem no
+consistent r.e.\ extension of $\T$ proves even the consistency of $\T$. Proofs only pass the
+responsibility for a statement on to the axioms. The assumption implies that $\T$ is
+consistent, and it makes $\F$ (the truths of $M$) a consistent complete extension of $\T$.
+
+Consistency of $\T$ alone would not be enough. By G\"odel's second theorem,
+$\T+\neg\mathrm{Con}(\T)$ is consistent, so some consistent complete extension of $\T$ contains
+$\Holds(\T,[\,]\vdash\bot)$. If $\F$ were that extension, $\mathsf{Credo}$ would derive
+$(\T,[\,]\vdash\bot)$. $\mathsf{Credo}$ is sound because $\F$ is not an arbitrary completion:
+it is the theory of $M$, so whatever it says about derivability is true. $\mathsf{Omnis}$
+needs nothing beyond the derivation it records.
 
 \section{The calculus}
 The judgement is the statement $(T,\Gamma\vdash\varphi)$. A derivation is a tree of rule
@@ -282,60 +298,6 @@ always rejects, and \code{POmnisSem\_prf}/\code{POmnisNeg\_prf}, which the kerne
 \code{POmnis\_prf}. \emph{Ideal:} the proof datatype contains only the rules of the calculus.
 Rejected constructors go to a separate untrusted layer.
 \end{enumerate}
-
-\section{Lean formalisation}\label{sec:lean}
-The ideal model of this note is formalised in Lean~4 (core library only) in
-\code{formal/lean/ObeliskModels/MKTD1/}; \code{bash tools/build\_models.sh} builds it and fails on
-any error, warning or \code{sorry}. The formalisation follows the \emph{ideal} column of
-Section~\ref{sec:gaps}: it is a target for the code, not a transcription of it.
-\begin{description}[leftmargin=1em,style=nextline]
-\item[\code{Syntax.lean}: the expression family.]
-$(E_s)_{s\in S}$ is one inductive family \code{Expr : Srt → Type} with
-\code{quote : Expr s → Expr (.expr s)} and \code{anti : Expr (.expr s) → Expr s}. Size, the
-predicate $\Fm_0$ (\code{objectLevel}) and the contraction of $\aq{\q{e}}$ are each written
-\emph{once} for all metalevels; this is the polymorphic recursion that SML lacks. Proved:
-\code{contract\_anti\_quote} ($\aq{\q{e}}$ contracts to $e$), \code{holds\_not\_objectLevel}.
-\item[\code{Sequent.lean}: the calculus and its soundness.]
-Formulas are first-order over classes (de Bruijn indices) plus $\Holds(T,\Gamma\vdash\varphi)$.
-Sequents have hypotheses and conclusion at the same level (D1). Contexts are read up to
-membership, so a single rule \code{weak} replaces $\mathsf{Weak}$, $\mathsf{Weakening}$,
-$\mathsf{InCtx}$, exchange and contraction (D6). The axioms are a parameter
-$\mathit{Ax}:\Th\to\Fm\to\mathsf{Prop}$, one set per theory (D7). The rules include
-$\mathsf{Omnis}$ and $\mathsf{Credo}$.
-\item[\code{MK.lean}: the Morse--Kelley instance.]
-Extensionality and the comprehension scheme (for $\Fm_0$ only), the same axioms in every theory,
-the soundness corollary \code{mk\_soundness}, and Russell's theorem (\code{russell}: in every
-model of comprehension the class $\{x\mid x\notin x\}$ exists and is not a set).
-\end{description}
-
-\paragraph{Reflection is sound for the validity reading.}
-Read $\Holds(T,\Gamma\vdash\varphi)$ as \emph{validity}: $\varphi$ holds in every model of $T$
-under every assignment satisfying $\Gamma$. A quoted statement is closed, so its truth does not
-depend on the outer assignment.
-\begin{quote}
-\textbf{Theorem} (\code{Seq.soundness}). Assume every axiom of each $T$ is true in every model
-of $T$, and that $\F$ has a model. Then every derivable $(T,\Gamma\vdash\varphi)$ is valid.
-\end{quote}
-The proof is a plain structural induction. $\mathsf{Omnis}$ is sound because a derivable
-statement is valid. $\mathsf{Credo}$ is the only rule that needs the hypothesis on $\F$: from the
-truth of $\Holds(S)$ in one model of $\F$ it reads off the validity of $S$. If $\F$ had no
-model, $(\F,[\,]\vdash\Holds(S))$ would be vacuously valid for every $S$, and $\mathsf{Credo}$
-would be unsound. Consistency of $(\F,[\,]\vdash\bot)$ follows (\code{Seq.consistent}).
-
-\paragraph{The semantic role of stratification.}
-The models of $T$ are defined by the axioms of $T$, and $\Holds$ is evaluated by quantifying
-over those models. This definition is well founded because the axioms are object-level: an
-$\Fm_0$ formula has the same truth value whatever class of models $\Holds$ refers to
-(\code{eval\_objectLevel}). The restriction of comprehension and definitions to $\Fm_0$
-(FACTBOOK~\S3) is therefore not only a block against the diagonal lemma; it is also what makes
-the intended semantics of $\Holds$ a definition rather than a circular equation.
-
-\paragraph{Not formalised.}
-Class terms other than variables (comprehension terms, $\varepsilon$, defined symbols: they
-enter through the comprehension scheme and definitions as axioms), the remaining class axioms,
-typed quantifiers other than $\Class$, the theories $\T$, $\mathcal E$ and $\mathcal W$ as
-specific theories, the derivability reading of $\Holds$, and any connection between the Lean
-model and the SML kernel beyond the shared design.
 
 \section{Suggested order of work}
 D1 and D2 change the shape of every statement. They should be decided first, because the

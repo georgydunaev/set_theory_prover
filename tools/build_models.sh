@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
-# Build the ideal models of MKTD1 and MKTD2:
-#   1. the Lean 4 formalisation formal/lean (lake build; fails on any error or `sorry`),
-#   2. the two LaTeX articles docs/models/mktd{1,2}_model.tex,
-#   3. copy the PDFs to ../obeliskproofassistant.github.io/articles/ (with --publish).
-# Lean is expected at ~/.local/opt/lean-4.36.0-linux (official release archive) or on PATH.
-# Usage: bash tools/build_models.sh [--publish]
+# Build the articles on the ideal models of MKTD1 and MKTD2 (docs/models/mktd{1,2}_model.tex).
+#   --publish  copy the PDFs to ../obeliskproofassistant.github.io/articles/
+#   --lean     also build the Lean development aid formal/lean (fails on any warning or `sorry`);
+#              Lean is expected at ~/.local/opt/lean-4.36.0-linux or on PATH.
+# Usage: bash tools/build_models.sh [--publish] [--lean]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LEAN_HOME="${LEAN_HOME:-$HOME/.local/opt/lean-4.36.0-linux}"
 [ -x "$LEAN_HOME/bin/lake" ] && export PATH="$LEAN_HOME/bin:$PATH"
 
+PUBLISH=0; LEAN=0
+for a in "$@"; do case "$a" in --publish) PUBLISH=1;; --lean) LEAN=1;; *) echo "unknown option $a"; exit 2;; esac; done
+
+if [ "$LEAN" = 1 ]; then
 echo "== Lean: formal/lean"
 cd "$ROOT/formal/lean"
 out="$(timeout 300 lake build 2>&1)" || { echo "$out"; exit 1; }
@@ -17,6 +20,7 @@ if echo "$out" | grep -qE "declaration uses 'sorry'|declaration uses \`sorry\`|^
   echo "$out" | grep -E "sorry|^warning"; echo "FAIL: warnings or sorry in Lean build"; exit 1
 fi
 echo "$out" | tail -1
+fi
 
 echo "== LaTeX: docs/models"
 cd "$ROOT/docs/models"
@@ -29,7 +33,7 @@ for m in mktd1_model mktd2_model; do
 done
 rm -f ./*.aux ./*.log ./*.out
 
-if [ "${1:-}" = "--publish" ]; then
+if [ "$PUBLISH" = 1 ]; then
   SITE="$ROOT/../obeliskproofassistant.github.io/articles"
   cp mktd1_model.pdf mktd2_model.pdf "$SITE/"
   echo "copied PDFs to $SITE"
