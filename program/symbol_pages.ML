@@ -1503,13 +1503,6 @@ fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, fo
       "        </tbody>\n" ^
       "      </table>\n" ^
       "    </div>\n" ^
-      "  </section>\n" ^
-      "  <section class=\"manual-section\" id=\"symbol-overviews\">\n" ^
-      "    <div class=\"section-header\">\n" ^
-      "      <h2>Overview Pages (not symbols)</h2>\n" ^
-      "      <p class=\"section-desc\">Surveys of a family of symbols and the letters used as variables.</p>\n" ^
-      "    </div>\n" ^
-      "    <ul>\n" ^ overview_items ^ "    </ul>\n" ^
       "  </section>\n"
   in
     hdr ^ body ^ html_footer_sub
