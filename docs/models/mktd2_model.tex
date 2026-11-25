@@ -26,7 +26,7 @@
 
 \title{MKTD2: an ideal model of the language and calculus,\\ and where the implementation departs from it}
 \author{Obelisk project (set\_theory\_prover)}
-\date{Describes the code at commit \code{3518246}, 2026-11-24}
+\date{Describes the code at commit \code{d20767c}, 2026-11-25}
 
 \begin{document}
 \sloppy
@@ -249,6 +249,54 @@ binders (\code{3518246}), but term-variable binders in proof terms are still not
 \code{substExpr} (used only for normalisation, whose result is re-checked). FACTBOOK~\S1 lists
 the two checkers as known debt.
 \end{enumerate}
+
+\section{Lean formalisation}\label{sec:lean}
+The ideal calculus is formalised in Lean~4 (core library only) in
+\code{formal/lean/ObeliskModels/MKTD2/}; \code{bash tools/build\_models.sh} builds it and fails on
+any error, warning or \code{sorry}. It is the \emph{ideal} calculus, which differs from the SML
+kernel as follows.
+\begin{itemize}[nosep]
+\item Variables are de Bruijn indices and constants a separate constructor. The two soundness
+bugs fixed on 2026-11-24 (capture in $\lambda$-checking, constants shadowed by binders) cannot
+be written down.
+\item Equality has an eliminator, transport $\mathsf{transp}(P,e,p)$: from $e:\Id_A(u,v)$ and
+$p:P[u]$ infer $P[v]$, with $\mathsf{transp}(P,\refl\,t,p)\to p$ (M2).
+\item Refinement types are omitted (M3).
+\item $\delta$-unfolding uses only a definitions environment $\Delta$ (M1).
+\end{itemize}
+
+\paragraph{Files.}
+\code{Syntax.lean}: terms, renaming, parallel substitution, the sort functions
+$\mathsf{piSort}$, $\sigma$. \code{Typing.lean}: one-step reduction (with its compatible
+closure), conversion as its equivalence closure, and the declarative judgement
+$\Gamma\vdash t:A$ relative to $\Sigma_0$ and $\Delta$. \code{Check.lean}: a bidirectional
+checker in the style of \code{dependent\_typechecker.ML}, with conversion by fuel-bounded
+normalisation as in \code{dependent\_eval.ML}. \code{Examples.lean}: executable regression
+tests. \code{Logic.lean}: the logic encodings in the intended model.
+
+\paragraph{Results.}
+\begin{itemize}[nosep]
+\item \code{check\_sound}, \code{infer\_sound}: \emph{whatever the checker accepts is
+derivable}, for every fuel bound. So running out of fuel can only cause a rejection: M5
+(incompleteness, never unsoundness) is now a theorem. The proof uses no classical axiom.
+\item \code{sigma\_over\_class\_not\_prop}: a strong sum over $\Class$ is never in $\Prop$ (M4).
+\item \code{Examples.lean}: the capture term $\lambda x.\lambda x.\,\refl\,x$ is rejected
+against $\forall x\,y{:}\Class.\ x=y$; $\lambda V{:}\Nat.\,V$ uses the bound $V$ even when a
+constant $V$ is postulated; $\delta$-unfolding happens only through $\Delta$; and symmetry of
+equality $\Pi a\,b{:}\Class.\ a=b\to b=a$ is \emph{proved} by transport (\code{sym\_derivable}),
+where the SML library postulates \code{ax\_eq\_sym}. \code{sym\_derivable} evaluates the checker
+with \code{native\_decide} and so also trusts the Lean compiler.
+\item \code{orE\_iff}, \code{existsP\_iff}: the impredicative encodings of $\vee$ and of the
+weak $\exists^{\Prop}$ agree with the intended connectives. \code{dnegElim\_iff\_peirce}: the
+postulates \code{ax\_dneg\_elim} and \code{ax\_peirce} are interderivable, so one of them suffices.
+\end{itemize}
+
+\paragraph{Not formalised.}
+Subject reduction, confluence, normalisation, and consistency of the calculus. Well-formedness
+of contexts, signatures and definitions (the variable rule does not require $\Gamma$ to be
+well-formed). The conversion rule does not require the target type to be well-typed. Without
+these, soundness of the checker is soundness with respect to this declarative system, not yet
+with respect to the set-theoretic model.
 
 \section{Suggested order of work}
 M1 first: it is the largest piece of trusted code that is not visible in any footprint, and its

@@ -1,0 +1,5 @@
+name = "ObeliskModels"
+defaultTargets = ["ObeliskModels"]
+
+[[lean_lib]]
+name = "ObeliskModels"
