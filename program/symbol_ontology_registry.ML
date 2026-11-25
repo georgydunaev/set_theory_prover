@@ -777,11 +777,6 @@ fun raw_kernel_metadata slug =
          "1. Syntactic sort A.Expression; 2. Syntactic term u : A.Expression",
          "No \226\128\148 Primitive Metatheoretic Functional Symbol (Goedel-Dunaev Encoding, Syntactic Signature: A.Expression \226\134\146 Class.Expression)",
          ["DefClassConditional", "DefMetaGeneralisation"])
-    | "hygiene-ffi-fv.html" =>
-        ("HC (CpFV of (UCol * 'a)), HC (CpCtxFV of 'Ctx_EXP), HP (TpIFV ...), HP (TpFFI ...)  [typetheory.ML-576, 683, 760-772]",
-         "FV: 1. Expression e : A.Expression; IFV: 1. Variable v, 2. Expression e; FFI: 1. Term t : X.Expression, 2. Variable x : Variable, 3. Formula \240\157\155\151 : Fm",
-         "No \226\128\148 Primitive Syntactic Hygiene Functional & Predicate Symbols",
-         ["RulForallInstantiation", "RulForallAbstraction", "DefClassConditional"])
     | "fv-op.html" =>
         ("HC (CpFV of 'Large_Obj_Term_EXPRESSION), HC (CpCtxFV of 'Ctx_EXPRESSION)  [in datatype Class_p, typetheory.ML-600]",
          "1. Syntactic expression e : A.Expression (Fm, Ctx, or ClassTerm)",
@@ -882,15 +877,10 @@ fun raw_kernel_metadata slug =
          "1. Class code c : Class.Expression (valid on c \226\136\136 Code_A \226\138\134 V)",
          "No \226\128\148 Metatheoretic Syntactic Decoding Functional Symbol (Syntactic Signature: Class.Expression \226\134\146 A.Expression)",
          ["DefMetaGeneralisation"])
-    | "code.html" =>
-        ("HC (CpEnc of (UCol * 'a))  [Postfix Superscript \225\182\156\225\181\146\225\181\136\225\181\137 for Enc, typetheory.ML]",
-         "1. Formula or statement S : Fm / Stmt",
-         "No \226\128\148 Postfix Syntactic Coding Functional Symbol (Syntactic Signature: Fm \226\134\146 Class.Expression)",
-         ["AxmSoundnessOfFullTheory"])
     | "emb.html" =>
-        ("Emb : Class \226\134\146 Class.Expression  [Structure-Preserving Subsort / Deep-to-Shallow Embedding]",
-         "1. Semantic parameter or lower-sort term X : Class",
-         "No \226\128\148 Metatheoretic Embedding Functional Symbol (Syntactic Signature: Class \226\134\146 Class.Expression)",
+        ("LTpEmb of 'Huge_Col_EXPRESSION  [datatype LPredicate_p, typetheory.ML]",
+         "1. Type expression A : Type.Expression",
+         "No \226\128\148 Type-to-predicate embedding (Syntactic Signature: Type.Expression \226\134\146 Predicate)",
          ["DefMetaInstantiation"])
     | "mu-interpretation.html" =>
         ("\206\188_A : A.Expression \226\134\146 Class.Expression  [Type-Indexed Expression Translation, 4.02 DefMetaGeneralisation]",
@@ -916,11 +906,6 @@ fun raw_kernel_metadata slug =
         ("OpConstructor UType (TType = hugf UType)  [in datatype UCol, typetheory.ML]",
          "0-ary super-sort of conglomerate types (predicates on Class)",
          "No \226\128\148 Primitive Universe of Conglomerate Types (Type)",
-         ["DefSimpleConditional", "DefDependentConditional"])
-    | "prop-bool.html" =>
-        ("OpConstructor UTruth (TTruth = Bool) / TProp in MKTD2-system  [typetheory.ML / dependent_syntax.ML]",
-         "0-ary two-element semantic truth-value type Bool (and Curry-Howard universe Prop in MKTD2-system)",
-         "No \226\128\148 Foundational Truth-Value & Propositions-as-Types Sort",
          ["DefSimpleConditional", "DefDependentConditional"])
     | "bool-sort.html" =>
         ("OpConstructor UTruth (TTruth = Bool)  [in datatype UCol, typetheory.ML]",
@@ -967,11 +952,6 @@ fun raw_kernel_metadata slug =
          "Explicit kernel derivation tree / proof certificate p : Prf",
          "No \226\128\148 Syntactic Proof Certificate Sort (Prf)",
          ["RulModusPonens"])
-    | "variable-expression.html" =>
-        ("OpConstructor UVariable (Variable) & UExpression (A.Expression)  [typetheory.ML]",
-         "Syntactic variable identifier sort Variable and parameterized AST expression sort A.Expression",
-         "No \226\128\148 Metatheoretic Syntactic Variable & Expression Sorts",
-         ["DefMetaInstantiation"])
     | "variable-sort.html" =>
         ("OpConstructor UVariable (TVariable)  [in datatype UCol, typetheory.ML]",
          "Syntactic sort Variable of variable identifiers (distinct from semantic Class)",
@@ -1349,18 +1329,14 @@ fun raw_formation_rule_info lookup_formation_catalog slug =
             ("FormMetaHygiene", mk_form_ternary (("X", "Type.Expression"), ("x", "Variable"), ("\240\157\155\131", "Fm"), "NFV(X, x, \240\157\155\131)", "Fm"))
         | "fresh-pred.html" =>
             ("FormMetaHygiene", mk_form_binary (("x", "Variable"), ("\240\157\155\131", "Fm"), "Fresh(x, \240\157\155\131)", "Fm"))
-        | "hygiene-ffi-fv.html" =>
-            ("FormMetaHygiene", mk_form_ternary (("t", "X.Expression"), ("x", "Variable"), ("\240\157\155\151", "Fm"), "Fm.FFI(t, x, \240\157\155\151)", "Fm"))
         | "turnstile-derivability.html" =>
             ("FormMetaHygiene", mk_form_ternary (("\240\157\152\158", "Theory"), ("\206\147", "Ctx"), ("\240\157\155\151", "Fm"), "(\240\157\152\158, \206\147 \226\138\162 \240\157\155\151)", "Fm"))
         | "enc.html" =>
             ("FormMetaHygiene", mk_form_unary (("u", "A.Expression"), "Enc(u)", "Class.Expression"))
         | "dec.html" =>
             ("FormMetaHygiene", mk_form_unary (("c", "Class.Expression"), "Dec(c)", "A.Expression"))
-        | "code.html" =>
-            ("FormMetaHygiene", mk_form_unary (("\240\157\155\151", "Fm"), "Enc(\240\157\155\151)", "Class.Expression"))
         | "emb.html" =>
-            ("FormMetaHygiene", mk_form_unary (("X", "Class"), "Emb(X)", "Class.Expression"))
+            ("FormMetaHygiene", mk_form_unary (("A", "Type.Expression"), "Emb(A)", "Predicate"))
         | "mu-interpretation.html" =>
             ("FormMetaHygiene", mk_form_binary (("A", "Type"), ("u", "A.Expression"), "\206\188_A(u)", "Class"))
         | "eval.html" =>
@@ -1389,8 +1365,6 @@ fun raw_formation_rule_info lookup_formation_catalog slug =
             ("FormTypeConstructor", mk_form_nullary ("Bool", "Type"))
         | "prop-sort.html" =>
             ("FormTypeConstructor", mk_form_nullary ("Prop", "Type"))
-        | "prop-bool.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("Bool", "Type"))
         | "bool-true.html" =>
             ("FormTypeConstructor", mk_form_nullary ("true", "Bool"))
         | "bool-false.html" =>

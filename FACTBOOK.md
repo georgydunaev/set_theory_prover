@@ -123,9 +123,8 @@ is built, so its premises and its conclusion are all syntactic sorts: `Class.Exp
 (Y : Class.Expression) ⟹ ((x ∈ Y) : Fm)`, and `(x : Variable), (𝛗 : Fm) ⟹ ({x | 𝛗} :
 Class.Expression)`. The semantic type of the same symbol is a separate statement over `Class`,
 `Bool`, `Type` (e.g. `∈ : Class × Class → Bool`). A rule never mixes the two levels, except the
-rules whose purpose is to change level by exactly one: quotation `‹𝛗› : Fm.Expression` for `𝛗 : Fm`,
-antiquotation and `eval` (`Fm.Expression` to `Fm`), and the maps `Emb` and `μ_A` between classes
-and expressions. Typing rules of MKTD2 (`t : A`) are judgements, not grammar.
+rules whose purpose is to change the level by exactly one: quotation `‹𝛗› : Fm.Expression` for `𝛗 : Fm`,
+and antiquotation and `eval` (`Fm.Expression` to `Fm`). Typing rules of MKTD2 (`t : A`) are judgements, not grammar.
 
 **A binder is not an occurrence.** The `x` written at a binding site (after `∀ ∃ ∃! ι ε λ Π Σ`,
 in `{x | …}`, in `let x = …`) binds the variable. Only the uses inside the scope are occurrences,

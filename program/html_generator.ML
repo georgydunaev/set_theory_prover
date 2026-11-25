@@ -603,7 +603,7 @@ fun lookup_word_symbol w =
 
 (* Operator/UTF-8 symbol lookup table ordered by longest match first *)
 val utf8_operators : (string * string * string * string) list = [
-  (sCode,               "symbols/code.html", "Goedel-Dunaev syntactic class code superscript (Constructor: HC (CpEnc ...))", "{}^{\\mathsf{code}}"),
+  (sCode,               "symbols/enc.html", "Goedel-Dunaev syntactic class code superscript (Constructor: HC (CpEnc ...))", "{}^{\\mathsf{code}}"),
   ("\206\188_Variable", "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation for Variable sort (mu_Variable)", "\\mu_{\\mathsf{Variable}}"),
   ("\206\188_Nat",      "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation for Nat sort (mu_Nat)", "\\mu_{\\mathsf{Nat}}"),
   ("\206\188_A",        "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation (mu_A : A.Expression -> Class.Expression)", "\\mu_A"),
