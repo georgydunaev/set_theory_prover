@@ -249,8 +249,6 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\159\167",      "symbols/antiquotation.html", "Right antiquotation / evaluation bracket", " ]\\!]"),
   ("\226\166\131",      "symbols/metalevel-brackets.html", "Left metalevel comprehension brace", "\\{\\!\\lvert "),
   ("\226\166\132",      "symbols/metalevel-brackets.html", "Right metalevel comprehension brace", "\\rvert\\!\\}"),
-  ("\226\159\170",      "symbols/metalevel-brackets.html", "Left double angle bracket (metalevel AST tuple)", "\\llangle "),
-  ("\226\159\171",      "symbols/metalevel-brackets.html", "Right double angle bracket (metalevel AST tuple)", " \\rrangle"),
   ("\226\128\185",      "symbols/quotation.html", "Left explicit syntactic quotation bracket", "\\langle "),
   ("\226\128\186",      "symbols/quotation.html", "Right explicit syntactic quotation bracket", " \\rangle"),
   ("\226\159\168",      "symbols/quotation.html", "Left angle bracket: quotation (LaTeX form of \226\128\185...\226\128\186)", "\\langle "),

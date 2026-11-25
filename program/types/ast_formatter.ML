@@ -335,7 +335,7 @@ struct
           val inner_norm = str_replace "false" "\\mathrm{false}"
                             (str_replace "true" "\\mathrm{true}" inner)
         in
-          "\\llbracket " ^ inner_norm ^ " \\rrbracket"
+          "[\\![ " ^ inner_norm ^ " ]\\!]"
         end
       else
         let
@@ -468,8 +468,8 @@ struct
     (u_pow, "\\mathcal{P}"),
     (u_vdash, " \\vdash "),
     ("|-", " \\vdash "),
-    (u_lwsquare, "\\llbracket "),
-    (u_rwsquare, " \\rrbracket"),
+    (u_lwsquare, "[\\![ "),
+    (u_rwsquare, " ]\\!]"),
     (u_lwcurly, "\\lbrace\\!\\!\\lvert "),
     (u_rwcurly, " \\rvert\\!\\!\\rbrace"),
     (u_langle, "\\langle "),
@@ -738,7 +738,7 @@ struct
       TyBase s => type_to_latex s
     | TyArrow (t1, t2) => "(" ^ fmt_type_latex t1 ^ " \\to " ^ fmt_type_latex t2 ^ ")"
     | TyProd (t1, t2) => "(" ^ fmt_type_latex t1 ^ " \\times " ^ fmt_type_latex t2 ^ ")"
-    | TyValuation s => "\\llbracket " ^ s ^ " \\rrbracket"
+    | TyValuation s => "[\\![ " ^ s ^ " ]\\!]"
     | TyCustom s => type_to_latex s
 
   fun fmt_term_unicode tm =
@@ -855,7 +855,7 @@ struct
       val norm1 = normalize_sml_unicode raw1
       val ltx1 = sml_term_to_latex norm1
       val pass1 = (norm1 = ("(" ^ u_lwsquare ^ u_alpha ^ u_rwsquare ^ u_arrow ^ "(" ^ u_lwsquare ^ u_beta ^ u_rwsquare ^ u_arrow ^ u_lwsquare ^ u_alpha ^ u_rwsquare ^ "))"))
-      val pass1_ltx = (ltx1 = "(\\llbracket \\alpha \\rrbracket \\to (\\llbracket \\beta \\rrbracket \\to \\llbracket \\alpha \\rrbracket))")
+      val pass1_ltx = (ltx1 = "([\\![ \\alpha ]\\!] \\to ([\\![ \\beta ]\\!] \\to [\\![ \\alpha ]\\!]))")
 
       val typed1 = "(" ^ u_lwsquare ^ "[" ^ "\240\157\155\130" ^ "@Fm.Expression]" ^ u_rwsquare ^ u_arrow ^ u_lwsquare ^ "[" ^ "\240\157\155\131" ^ "@Fm.Expression]" ^ u_rwsquare ^ ")"
       val judgs1 = extract_typing_judgments_from_sml_typed typed1
