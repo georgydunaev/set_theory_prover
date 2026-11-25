@@ -327,9 +327,9 @@ val personal_symbol_pages : (string * string * string * string * string * string
     rel_entry "DefPiPredicateModel"]),
 
   ("conditionals-if-dep.html",
-   sIfDep ^ "  /  simple_if  /  IF..FI",
-   "\\mathsf{if}_{\\mathsf{dep}} \\; / \\; \\mathsf{if}",
-   "Dependent Conditional Branching (" ^ sIfDep ^ ") &amp; Simple Conditional",
+   sIfDep,
+   "\\mathsf{if}_{\\mathsf{dep}}",
+   "Dependent Conditional (" ^ sIfDep ^ ", Entry 3.24)",
    "Conditionals &amp; Dependent Elimination",
    "\206\160(" ^ sTe ^ " : Bool \226\134\146 Type), \206\160(b : Bool), " ^ sTe ^ "(true) \226\134\146 " ^ sTe ^ "(false) \226\134\146 " ^ sTe ^ "(b)",
    "Eliminates a Boolean condition <code>b : Bool</code> into a dependent type family <code>" ^ sTe ^ " : Bool \226\134\146 Type</code> (Entry " ^ ref_entry "DefDependentConditional" ^ "), where the true branch has type <code>" ^ sTe ^ "(true)</code> and the false branch has type <code>" ^ sTe ^ "(false)</code>.",
@@ -1503,6 +1503,13 @@ fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, fo
       "        </tbody>\n" ^
       "      </table>\n" ^
       "    </div>\n" ^
+      "  </section>\n" ^
+      "  <section class=\"manual-section\" id=\"symbol-overviews\">\n" ^
+      "    <div class=\"section-header\">\n" ^
+      "      <h2>Overview Pages (not symbols)</h2>\n" ^
+      "      <p class=\"section-desc\">Surveys of a family of symbols and the letters used as variables.</p>\n" ^
+      "    </div>\n" ^
+      "    <ul>\n" ^ overview_items ^ "    </ul>\n" ^
       "  </section>\n"
   in
     hdr ^ body ^ html_footer_sub
@@ -1668,6 +1675,40 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
     hdr ^ content ^ html_footer_sub
   end;
 
+(* [WHY] One row of the symbol index is one symbol. Pages that survey a family of symbols or
+   explain the letters used as variables are not symbols; they are listed separately, unnumbered
+   (GitLab #8102). The language of a symbol is stated per row: most symbols belong to the MKTD1
+   kernel language; the exceptions are listed here. *)
+val overview_symbol_slugs =
+  ["binders.html", "delimiters-brackets.html", "variables.html", "formula-metavariables.html"];
+
+fun is_overview_symbol_page slug = List.exists (fn s => s = slug) overview_symbol_slugs;
+
+fun symbol_language slug =
+  case slug of
+      "unit-type.html" => ".nbg language (second checker)"
+    | "void-type.html" => ".nbg language (second checker)"
+    | "prod-type.html" => ".nbg language (second checker)"
+    | "type-iff.html" => ".nbg language (second checker)"
+    | "func-arrow.html" => "MKTD2 kernel (notation for \206\160) and .nbg language"
+    | "lambda-binder.html" => "MKTD2 kernel"
+    | "fst-op.html" => "MKTD2 kernel"
+    | "snd-op.html" => "MKTD2 kernel"
+    | "prop-sort.html" => "MKTD2 kernel"
+    | "sigma-binder.html" => "MKTD1 (class operator) and MKTD2 kernel (type former)"
+    | "pi-binder.html" => "MKTD1 (class operator) and MKTD2 kernel (type former)"
+    | "let-binder.html" => "MKTD1 kernel (ESubst) and MKTD2 kernel (Let)"
+    | "substitution-let.html" => "Metatheory notation"
+    | "mu-interpretation.html" => "Metatheory notation"
+    | "model-const.html" => "Metatheory notation"
+    | "definitional-eq.html" => "Metatheory notation"
+    | "bool-true.html" => "Metatheory (semantic value)"
+    | "bool-false.html" => "Metatheory (semantic value)"
+    | "bool-sort.html" => "Metatheory (semantic type)"
+    | "conditionals-if-dep.html" => "MKTD1 (postulated defined symbol, 3.24)"
+    | "simple-if.html" => "MKTD1 (postulated defined symbol, 3.23)"
+    | _ => "MKTD1 kernel";
+
 fun render_personal_symbols_index () =
   let
     fun number_list _ [] = []
@@ -1723,6 +1764,10 @@ fun render_personal_symbols_index () =
         "              <td class=\"field-value\"><span class=\"badge badge-def\">" ^ category ^ "</span> &nbsp; <code>" ^ html_escape sig_str ^ "</code></td>\n" ^
         "            </tr>\n" ^
         "            <tr>\n" ^
+        "              <th class=\"field-name\">Language</th>\n" ^
+        "              <td class=\"field-value\">" ^ symbol_language slug ^ "</td>\n" ^
+        "            </tr>\n" ^
+        "            <tr>\n" ^
         "              <th class=\"field-name\">Defining &amp; Formation Laws</th>\n" ^
         "              <td class=\"field-value\">" ^ laws_summary_html ^ "</td>\n" ^
         "            </tr>\n" ^
@@ -1735,7 +1780,12 @@ fun render_personal_symbols_index () =
         "        </td>\n" ^
         "      </tr>\n"
       end
-    val rows = List.map render_row (number_list 1 personal_symbol_pages)
+    val symbol_pages_only = List.filter (fn (slug, _, _, _, _, _, _, _, _, _) => not (is_overview_symbol_page slug)) personal_symbol_pages
+    val overview_pages = List.filter (fn (slug, _, _, _, _, _, _, _, _, _) => is_overview_symbol_page slug) personal_symbol_pages
+    val rows = List.map render_row (number_list 1 symbol_pages_only)
+    val overview_items =
+      String.concat (List.map (fn (slug, _, _, raw_title, _, _, _, _, _, _) =>
+        "        <li><a href=\"" ^ slug ^ "\" class=\"sym-link\"><strong>" ^ clean_symbol_page_title raw_title ^ "</strong></a> (<code>symbols/" ^ slug ^ "</code>)</li>\n") overview_pages)
     val hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Personal Symbol Reference Pages (<code>generated/symbols/</code>)",
       "Dedicated reference pages explaining quotation/antiquotation (<code>\226\128\185...\226\128\186</code>, <code>\226\159\166...\226\159\167</code>), encoding/decoding (<code>Enc</code>, <code>Dec</code>), embedding (<code>Emb</code>), valuation (<code>\206\188_A</code>), conglomerate types (<code>Class</code>, <code>Type</code>), binders, and dependent conditionals (<code>" ^ sIfDep ^ "</code>) in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>.",
@@ -1745,7 +1795,7 @@ fun render_personal_symbols_index () =
     val body =
       "  <section class=\"manual-section\" id=\"personal-symbols-index\">\n" ^
       "    <div class=\"section-header\">\n" ^
-      "      <h2>Personal Symbol Reference Directory (" ^ Int.toString (List.length personal_symbol_pages) ^ " Dedicated Pages)</h2>\n" ^
+      "      <h2>Personal Symbol Reference Directory (" ^ Int.toString (List.length symbol_pages_only) ^ " Symbols)</h2>\n" ^
       "      <p class=\"section-desc\">Every metatheoretic, reflection, type, binder, and structural symbol in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong> links directly to its corresponding personal page below rather than to an unrelated theorem.</p>\n" ^
       "    </div>\n" ^
       "    <div class=\"table-container\">\n" ^
@@ -1761,6 +1811,13 @@ fun render_personal_symbols_index () =
       "        </tbody>\n" ^
       "      </table>\n" ^
       "    </div>\n" ^
+      "  </section>\n" ^
+      "  <section class=\"manual-section\" id=\"symbol-overviews\">\n" ^
+      "    <div class=\"section-header\">\n" ^
+      "      <h2>Overview Pages (not symbols)</h2>\n" ^
+      "      <p class=\"section-desc\">Surveys of a family of symbols and the letters used as variables.</p>\n" ^
+      "    </div>\n" ^
+      "    <ul>\n" ^ overview_items ^ "    </ul>\n" ^
       "  </section>\n"
   in
     hdr ^ body ^ html_footer_sub
