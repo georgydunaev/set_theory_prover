@@ -1484,7 +1484,10 @@ val def_meta_instantiation_cert : KernelDefinitions.def_cert =
                   (ESubst (
                     EAnti (EVar gphi),
                     EInject (HLO (VClass (EAnti (EVar gt)))),
-                    IVariable_t (EAnti (EVar gv))
+                    (* [WHY] v : Variable, so the bound variable is IVariable_t (EVar v), as in the
+                       binder above (displayed as the variable-name brackets around v); an EAnti here
+                       would antiquote a Variable, which is not a Variable.Expression. *)
+                    IVariable_t (EVar gv)
                   ))
               )
             ))))
@@ -1619,12 +1622,15 @@ val def_uniq_binder_cert : KernelDefinitions.def_cert =
             EInject (HP (TpUniq (
               Fm_TyBound_id (TyBound_id (TyVariable_id (gz, TClass), EAnti (EVar gphi)))
             )))
+          (* [WHY] Both instances of phi use the same construct (explicit substitution of the
+             bound variable z): su1 was a quoted substitution of the literal name "z", displayed
+             with quotation brackets around a variable and mixed with let in one formula. *)
           val su1 =
-            EAnti (EInject (HSubst (
-              EVar gphi,
-              EInject (HLT (VClass (EVar gx))),
-              EInject (IVariable_Expre (HQuote (EInject (IName_Expre (HS "z")))))
-            )))
+            ESubst (
+              EAnti (EVar gphi),
+              EInject (HLO (VClass (EVar gx))),
+              gz
+            )
           val su2 =
             ESubst (
               EAnti (EVar gphi),

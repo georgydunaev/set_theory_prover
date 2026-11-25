@@ -347,13 +347,13 @@ val personal_symbol_pages : (string * string * string * string * string * string
     rel_entry "DefDependentConditional"]),
 
   ("formula-metavariables.html",
-   "\240\157\155\130  \240\157\155\131  \240\157\155\132  \240\157\155\133  \240\157\155\139  \240\157\155\146  \240\157\155\151  \240\157\155\153",
-   "\\alpha, \\beta, \\gamma, \\delta, \\kappa, \\rho, \\varphi, \\chi",
+   "\240\157\155\130  \240\157\155\131  \240\157\155\132  \240\157\155\151  \240\157\155\153  \240\157\155\152",
+   "\\alpha, \\beta, \\gamma, \\varphi, \\psi, \\chi",
    "Greek Formula &amp; Schema Metavariables",
    "Variables &amp; Metavariables",
    "Fm  (or Prop in MKTD2-system)",
    "Mathematical bold Greek metavariables ranging over arbitrary object formulas in logical axiom schemas and inference rules (Sections 1&ndash;5).",
-   "<p>In <strong>MKTD1-system</strong>, bold mathematical Greek letters <code>\240\157\155\130, \240\157\155\131, \240\157\155\132, \240\157\155\133, \240\157\155\151, \240\157\155\153</code> represent schematic formula variables of sort <code>Fm</code>:</p>" ^
+   "<p>In <strong>MKTD1-system</strong>, bold mathematical Greek letters <code>\240\157\155\130, \240\157\155\131, \240\157\155\132, \240\157\155\151, \240\157\155\153, \240\157\155\152</code> (FACTBOOK section 4) represent schematic formula variables of sort <code>Fm</code>:</p>" ^
    "<ul>" ^
    "<li>In propositional logic (Entries " ^ ref_entry "AxmPropWeakening" ^ "&ndash;" ^ ref_entry "AxmPropVerum" ^ "), they stand for any well-formed formula instantiated into an axiom schema (such as Frege's Axiom " ^ ref_entry "AxmPropFrege" ^ " <code>(\240\157\155\130 \226\135\146 (\240\157\155\131 \226\135\146 \240\157\155\132)) \226\135\146 ((\240\157\155\130 \226\135\146 \240\157\155\131) \226\135\146 (\240\157\155\130 \226\135\146 \240\157\155\132))</code>).</li>" ^
    "<li>In <strong>MKTD2-system</strong>, these correspond to explicitly quantified propositional type variables <code>\226\136\128(A:Prop). \226\136\128(B:Prop). ...</code>.</li>" ^
