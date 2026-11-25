@@ -767,11 +767,6 @@ fun raw_kernel_metadata slug =
          "1. Bound variable v : Variable; 2. Substituend term t : A.Expression; 3. Body expression \240\157\155\151 : B.Expression",
          "YES \226\128\148 Explicit Substitution Binder (let v = t in \240\157\155\151, Syntactic Signature: Variable \195\151 A.Expression \195\151 B.Expression \226\134\146 B.Expression)",
          ["DefMetaInstantiation"])
-    | "in-let-kw.html" =>
-        ("MKTD1: ESubst (explicit substitution, displayed as let)  [expression layer, typetheory.ML]; MKTD2: Let of string * Term * Term * Term  [dependent_syntax.ML]",
-         "Delimiter separating binding v = t from body \240\157\155\151 in let v = t in \240\157\155\151",
-         "YES \226\128\148 Part of Explicit Substitution Binder (ESubst in MKTD1, Let in MKTD2)",
-         ["DefMetaInstantiation"])
     | "enc.html" =>
         ("Stage 1a: CpEnc :: Class_p  |  Stage 1b: CHEnc :: Class.Expre  |  Stage 1c: CEnc / CEnc_LargeObj_Class_Expression :: Large.Obj.Expression ==> Class.Expression  [typetheory.ML]",
          "1. Syntactic sort A.Expression; 2. Syntactic term u : A.Expression",
@@ -1160,8 +1155,6 @@ fun raw_formation_rule_info lookup_formation_catalog slug =
         | "pi-binder.html" =>
             ("FormDependentBinder", mk_form_unary (("B", "Class.Expression"), "\206\160(B)", "Class.Expression"))
         | "let-binder.html" =>
-            ("FormLetSubstitution", "(" ^ mk_j ("t", "A") ^ ", " ^ mk_hyp_j ("v", "A", "\240\157\155\151", "B") ^ sBar ^ mk_j ("(let v = t in \240\157\155\151)", "B") ^ ")")
-        | "in-let-kw.html" =>
             ("FormLetSubstitution", "(" ^ mk_j ("t", "A") ^ ", " ^ mk_hyp_j ("v", "A", "\240\157\155\151", "B") ^ sBar ^ mk_j ("(let v = t in \240\157\155\151)", "B") ^ ")")
         | "substitution-let.html" =>
             ("FormLetSubstitution", "(" ^ mk_j ("t", "A") ^ ", " ^ mk_hyp_j ("v", "A", "\240\157\155\151", "B") ^ sBar ^ mk_j ("(let v = t in \240\157\155\151)", "B") ^ ")")
