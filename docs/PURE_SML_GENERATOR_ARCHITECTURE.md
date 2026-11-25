@@ -139,8 +139,8 @@ All tokens resolve via `resolve_sym_href base_href href` to their dedicated pers
      * `f[A]` (`SquareImage`, immediately preceded by an alphanumeric identifier or `)` via `check_is_image`): links to `symbols/image-op.html` (`CpImage` relational image).
      * General `[ ... ]` (`SquareDelim`): links to `symbols/square-brackets.html`.
    - **Reflection, Scope, and Punctuation Delimiters**:
-     * `⟦` / `⟧` (U+27E6/U+27E7): `symbols/antiquotation.html` / `symbols/binder-brackets.html` (`[!\![ ... ]\!]` in LaTeX).
-     * `⦃` / `⦄` (U+2983/U+2984): `symbols/binder-brackets.html` / `symbols/metalevel-brackets.html` (`\{\!\lvert ... \rvert\!\}` in LaTeX).
+     * `⟦` / `⟧` (U+27E6/U+27E7): `symbols/antiquotation.html` (`[\![ ... ]\!]` in LaTeX).
+     * `⦃` / `⦄` (U+2983/U+2984): `symbols/metalevel-brackets.html` (`\{\!\lvert ... \rvert\!\}` in LaTeX).
      * `⦇` / `⦈` (U+2987/U+2988) and `⟪` / `⟫` (U+27EA/U+27EB): `symbols/metalevel-brackets.html`.
      * `‹` / `›` (U+2039/U+203A): `symbols/quotation.html` (explicit syntactic quotation `HQuote`).
      * `⟨` / `⟩` (U+27E8/U+27E9): `symbols/quotation.html` (quotation, LaTeX form of `‹ ›`; with a comma, pairs). Never antiquotation (NOTATION.txt).
