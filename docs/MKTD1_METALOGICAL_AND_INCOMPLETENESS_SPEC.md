@@ -14,7 +14,7 @@ In `program/types/typetheory.ML` (`Small_Ind_p`) and `program/newchecker/02_glob
 
 1. **`Wau` (`EVar vW`)**: An arbitrary theory variable of type `TTheory` (`OpTheory`).
 2. **`Tau` (`EInject (HI IpTau)`)**: The recursively enumerable (`r.e.`) base theory of classes of `MKTD1-system`.
-3. **`Fau` (`EInject (HI IpFau)`)**: The non-recursively-enumerable Henkin completion of `Tau` in the language extended with Henkin witness constants, admitting reflection and negation completeness (`3.72` through `3.75`).
+3. **`Fau` (`EInject (HI IpFau)`)**: The non-r.e. theory of the intended model (a complete extension of `Tau`; its witness constants denote classes of the model), admitting reflection and negation completeness (`3.72` through `3.75`).
 4. **`Eau` (`EInject (HI IpEau)`)**: An unspecified elementary metatheory selected from `{I Sigma_1, PA, Tau, NBG, MK}` capable of proving the Hilbert-Bernays-Loeb derivability conditions `D1`, `D2`, and `D3` (specifically `Sigma_1`-completeness `D3`, which requires `Sigma_1`-induction and fails in Robinson's arithmetic `Q`).
 
 ### 1.2 Statement Reflection (`ApStmt` and `TpHolds`)
@@ -121,7 +121,7 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
   - `ant`: `EInject (HP (TpHolds (EInject (HA (ApStmt (EInject (HI IpFau), empctx, Fm_EQuote inner_stmt))))))`
   - `kon`: `inner_stmt`
   - Body: `Fora (TyVariable_id (gGamma, TCtx)) (Fora (TyVariable_id (gphi, TTruth_Expression)) (EInject (HP (TpImpl (ant, kon)))))`
-- **Metalogical Meaning**: Internalizes the co-necessitation rule (`Omnis_Stmt_Expression` / `POmnis_prf` in `05_rules.ML:399-413`) for the complete Henkin theory `Fau`: if `Fau, [] |- (Fau, Gamma |- phi)` holds, then `Fau, Gamma |- phi` holds.
+- **Metalogical Meaning**: Internalizes the co-necessitation rule (`Omnis_Stmt_Expression` / `POmnis_prf` in `05_rules.ML:399-413`) for the complete theory `Fau`: if `Fau, [] |- (Fau, Gamma |- phi)` holds, then `Fau, Gamma |- phi` holds.
 
 ### 3.4 `4.04 DefAtMostOneBinder` (`def_uniq_binder_cert`, `universe_definitions.ML:1596-1637`)
 

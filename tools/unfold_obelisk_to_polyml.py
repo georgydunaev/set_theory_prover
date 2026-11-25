@@ -197,28 +197,6 @@ def compile_and_test_unfolded(unfolded_file: str, timeout_sec: int = 60) -> bool
     print("--> Monolithic file compiled and verified with exit code 0!")
     return True
 
-def explicit_ramdisk_sync(phase: str) -> None:
-    """When building inside /hostramdisk (or /ramdisk), explicitly synchronize once before and once after building."""
-    # Legacy: if not REPO_DIR.startswith("/ramdisk/"):
-    if not (REPO_DIR.startswith("/hostramdisk/") or REPO_DIR.startswith("/ramdisk/")):
-        return
-    if os.environ.get("RAMDISK_IN_BUILD_WRAPPER") == "1":
-        return
-    # Check hostramdisk_workspace.sh first, fallback to ramdisk_workspace.sh
-    ramdisk_script = "/botworkspace/scripts/hostramdisk_workspace.sh"
-    if not os.path.isfile(ramdisk_script):
-        ramdisk_script = "/botworkspace/scripts/ramdisk_workspace.sh"
-    if not os.path.isfile(ramdisk_script):
-        return
-    repo_name = os.path.basename(REPO_DIR)
-    print(f"--> [HOSTRAMDISK {phase.upper()}-BUILD SYNC] Synchronizing {repo_name} with Local GitLab...")
-    subprocess.run(
-        ["bash", ramdisk_script, "sync", repo_name],
-        stdin=subprocess.DEVNULL,
-        check=False,
-    )
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Unfold Obelisk into a monolithic PolyML file and compile it.")
     parser.add_argument("--output", default=os.path.join(DIST_DIR, "obelisk_unfolded.ML"), help="Target output file")
@@ -226,7 +204,6 @@ if __name__ == "__main__":
     parser.add_argument("--timeout", type=int, default=60, help="Execution timeout in seconds")
 
     args = parser.parse_args()
-    explicit_ramdisk_sync("pre")
     out_file = generate_monolithic_polyml(args.output)
     with open(out_file, "r", encoding="utf-8") as fh:
         line_count = len(fh.readlines())
@@ -235,5 +212,4 @@ if __name__ == "__main__":
     success = True
     if args.compile:
         success = compile_and_test_unfolded(out_file, timeout_sec=args.timeout)
-    explicit_ramdisk_sync("post")
     sys.exit(0 if success else 1)

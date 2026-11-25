@@ -224,6 +224,10 @@ $\mathsf{small}:\STy\to\Ty$ (\code{OpSmall}) & --- (no inverse) & set-sized type
 retired (kept as a commented constructor), and the parser builds \code{EIf}.
 \item[One quotation (old D6).] \code{HCode} was treated exactly like \code{HQuote} by every
 function and used by no proof. It is merged into \code{HQuote}.
+\item[Omnis aliases (part of D9, 2026-11-25).] \code{POmnisSem\_prf} and
+\code{POmnisNeg\_prf} were checked exactly as \code{POmnis\_prf}, while their names suggested
+semantic and negation completeness of $\F$. Those are metatheorems that hold by the definition
+of $\F$, not rules. The constructors are retired.
 \item[Small kernel bugs.] In \code{simSubst}, the \code{ERROR} branches for non-concrete
 variables and non-\code{EInject} objects now refuse with \code{NONE} (\code{ed3500d}).
 \code{Truth\_Expression\_List\_Expression\_concat} returned the empty list for non-empty input
@@ -294,8 +298,7 @@ one explicit inclusion. One truth-value type.
 
 \item \textbf{Unsound or unchecked proof constructors live in the same datatype.}
 \code{Prf\_p} contains \code{PCheat\_prf}, \code{PS1\_prf} and \code{PHenkin\_prf}, which the kernel
-always rejects, and \code{POmnisSem\_prf}/\code{POmnisNeg\_prf}, which the kernel treats exactly as
-\code{POmnis\_prf}. \emph{Ideal:} the proof datatype contains only the rules of the calculus.
+always rejects. \emph{Ideal:} the proof datatype contains only the rules of the calculus.
 Rejected constructors go to a separate untrusted layer.
 \end{enumerate}
 

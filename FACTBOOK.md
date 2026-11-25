@@ -73,7 +73,13 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
   - `IfTrueAx` / `IfFalseAx`, the conditional `IF φ THEN A ELSE B FI`;
   - `VUniverseAx`, "V is a universe". It is a backup only: 3.69 is proved from the axioms above
     (`v_universe_thm_proof`), and no proof uses `VUniverseAx`.
-- Definitions are not axioms. They are registered through the opaque store
+- **Unchecked postulates.** `KernelDefinitions.new_general_definition` emits a closed body as a
+  theorem without any conservativity check, so it is an axiom in all but name. Only the names in
+  `general_definition_allowlist` (`06_definitions.ML`) may use it: the conditionals 3.22–3.24,
+  `DefSigmaModel`, `DefPiPredicateModel`, the metalevel principles 4.01–4.06, and `ThmLoeb` and
+  `ThmSecondIncompleteness` (5.01, 5.02, postulated, not derived). Generated reports mark them
+  "Postulated (Unchecked Kernel Schema, Not Derived)".
+- Other definitions are not axioms. They are registered through the opaque store
   `KernelDefinitions :> KERNEL_DEFINITIONS`. The store checks that the right-hand side has no
   unbound variables, that there is no circularity and that parameters match, and then yields the
   rule `PKernelDef_prf (name, params)`.

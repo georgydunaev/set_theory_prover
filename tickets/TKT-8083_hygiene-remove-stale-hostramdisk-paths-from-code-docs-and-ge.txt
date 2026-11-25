@@ -2,7 +2,7 @@
 
 **Project:** set_theory_prover
 **Importance:** 7/10
-**State:** opened
+**State:** closed
 **Labels:** audit-2026-11-24, P11, hygiene, docs, priority:medium
 
 ## Description

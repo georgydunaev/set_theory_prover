@@ -5,7 +5,7 @@ This document records the exact implementation, side conditions, stratification 
 ## 1. Kernel Rules (`program/newchecker/05_rules.ML`, `07_theorems.ML`)
 
 ### 1.1 Necessitation (`Omnis`)
-- **Implementation:** `Omnis_Stmt_Expression` (`05_rules.ML:1051–1056`), exposed in `ThmWithPrf :> THM_KERNEL` as `Omnis : Thm -> Thm` (`07_theorems.ML:265`) with proof constructor `POmnis_prf` (and aliases `POmnisSem_prf`, `POmnisNeg_prf`).
+- **Implementation:** `Omnis_Stmt_Expression` (`05_rules.ML:1051–1056`), exposed in `ThmWithPrf :> THM_KERNEL` as `Omnis : Thm -> Thm` (`07_theorems.ML:265`) with proof constructor `POmnis_prf`.
 - **Rule:**
   From any kernel-derived sequent `TGA` representing `(W, Γ ⊢ φ)` (where `W ∈ {𝘛, 𝘍, 𝘌, 𝘞}`), infer:
   ```
@@ -36,6 +36,14 @@ This document records the exact implementation, side conditions, stratification 
   (𝘍, [Holds(stm)] ⊢ Holds(stm))
   ```
   If `Credo` permitted a non-empty outer context `l`, applying `Credo` to `Ident Fau (FHolds stm)` when `stm = (𝘍, [Holds(stm)] ⊢ ⊥)` or followed by `ImplR` would derive internal reflection `Holds(S) —→ S` for arbitrary statements `S`, immediately yielding Löb's contradiction. Requiring `l = []` restricts `Credo` to **theorem-level co-necessitation** (if `Holds(S)` is categorically derived in `𝘍` with no undischarged assumptions, then `S` is derived), while the inner context inside `stm = (W, Δ ⊢ φ)` is preserved intact.
+
+### 1.3 Why the rules are sound
+`Omnis` records a derivation that exists, so `Holds(W, Γ ⊢ φ)` is true. `Credo` is sound because
+𝘍 is the theory of the intended model (FACTBOOK §2): whatever 𝘍 proves about derivability is
+true. This rests on the foundational assumption that the axioms of 𝘛 are true in that model,
+which is believed, not proved. Consistency of 𝘛 alone would not suffice: some consistent
+completion of 𝘛 contains `Holds(𝘛, [] ⊢ ⊥)` (Gödel II), and `Credo` would then derive
+`(𝘛, [] ⊢ ⊥)`.
 
 ## 2. Two-Level Stratification (`Fm₀` vs Metalevel `+1`)
 

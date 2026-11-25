@@ -13,7 +13,7 @@ This guide documents [`program/incompleteness.ML`](../program/incompleteness.ML)
   - `4.06` `AxmMetaClassComprehension` (`law_4_06_meta_class_comprehension`)
 - **Section 5 Hilbert-Bernays-Loeb (HBL) Incompleteness Theorems (`5.01` and `5.02`)**:
   - Elementary metatheory hierarchy $\mathcal{E} \in \{\mathrm{I}\Sigma_1, \mathrm{PA}, \mathcal{T}, \mathrm{NBG}, \mathrm{MK}\}$ vs Robinson's arithmetic $Q$
-  - Recursively enumerable (`r.e.`) base object theory $\mathcal{T}$ (`ObjTau`) vs non-recursively-enumerable Henkin completion $\mathcal{F}$ (`ObjFau`)
+  - Recursively enumerable (`r.e.`) base object theory $\mathcal{T}$ (`ObjTau`) vs non-r.e. theory of the intended model $\mathcal{F}$ (`ObjFau`)
   - Goedel quotation $\ulcorner \varphi \urcorner$ (`Quoted`) and provability predicate $\mathrm{Pr}_{\mathcal{T}}(\ulcorner \varphi \urcorner)$ (`FmProv`)
   - The three Hilbert-Bernays-Loeb derivability conditions (`HBL_D1`, `HBL_D2`, `HBL_D3`)
   - The Diagonalization / Fixed-Point Lemma (`diagonal_lemma`)
@@ -56,7 +56,7 @@ datatype object_theory =
 ```
 
 - **`ObjTau` ($\mathcal{T}$)**: The recursively enumerable (`r.e.`) base theory of classes (`is_recursively_enumerable ObjTau = true`, `admits_conecessitation ObjTau = false`). Both `5.01` `ThmLoeb` and `5.02` `ThmSecondIncompleteness` apply to `ObjTau`.
-- **`ObjFau` ($\mathcal{F}$)**: The non-recursively-enumerable sound Henkin completion of $\mathcal{T}$ (`is_recursively_enumerable ObjFau = false`, `admits_conecessitation ObjFau = true`). Law `4.03` (`DefMetaConecessitation`) is restricted strictly to `ObjFau`; attempting to invoke `law_4_03_meta_conecessitation` on `ObjTau` raises a kernel exception because internal co-necessitation for an `r.e.` theory trivializes the theory by Loeb's Theorem (`5.01`).
+- **`ObjFau` ($\mathcal{F}$)**: The non-r.e. theory of the intended model, a complete extension of $\mathcal{T}$ (`is_recursively_enumerable ObjFau = false`, `admits_conecessitation ObjFau = true`). Law `4.03` (`DefMetaConecessitation`) is restricted strictly to `ObjFau`; attempting to invoke `law_4_03_meta_conecessitation` on `ObjTau` raises a kernel exception because internal co-necessitation for an `r.e.` theory trivializes the theory by Loeb's Theorem (`5.01`).
 - **`ObjWau` ($\mathcal{W}$)**: An arbitrary object-theory parameter used in general structural schemas (`4.01`, `4.02`).
 
 ---

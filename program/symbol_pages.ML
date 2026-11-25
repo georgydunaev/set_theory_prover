@@ -1217,13 +1217,13 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "DefNaturalNumberModels", ("numeral-2.html", "Ordinal Numeral 2"), ("omega-const.html", "Smallest Inductive Ordinal \207\137")]),
 
   ("theory-tau.html", "\240\157\152\171", "\\mathcal{T}", "Recursively Enumerable Base Object Theory Constant (\240\157\152\171, Tau)", "Metatheoretic Theory Constant", "Theory",
-   "Constant <code>\240\157\152\171 : Theory</code> denoting the recursively enumerable base object theory, subtheory of the full Henkin completion <code>\240\157\152\141</code>.",
+   "Constant <code>\240\157\152\171 : Theory</code> denoting the recursively enumerable base object theory, subtheory of the non-r.e. theory of the intended model <code>\240\157\152\141</code>.",
    "<p><strong>SML AST Constructor:</strong> <code>Tau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>). Governed by Entry " ^ ref_entry "AxmBaseSubtheoryOfFull" ^ ".</p>",
    "(\240\157\152\171, \206\147 \226\138\162 \240\157\155\151) \226\134\146 (\240\157\152\141, \206\147 \226\138\162 \240\157\155\151)",
    [rel_entry "AxmSoundnessOfFullTheory", rel_entry "AxmBaseSubtheoryOfFull", ("theory-fau.html", "Full Theory \240\157\152\141"), ("theory-sort.html", "Theory Sort Theory")]),
 
-  ("theory-fau.html", "\240\157\152\141", "\\mathcal{F}", "Full Sound Henkin-Completed Object Theory Constant (\240\157\152\141, Fau)", "Metatheoretic Theory Constant", "Theory",
-   "Constant <code>\240\157\152\141 : Theory</code> denoting the sound (non-r.e.) Henkin-completed full object theory satisfying reflection <code>(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167</code>.",
+  ("theory-fau.html", "\240\157\152\141", "\\mathcal{F}", "Theory of the Intended Model, Constant (\240\157\152\141, Fau)", "Metatheoretic Theory Constant", "Theory",
+   "Constant <code>\240\157\152\141 : Theory</code> denoting the non-r.e. theory of the intended model satisfying reflection <code>(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167</code>.",
    "<p><strong>SML AST Constructor:</strong> <code>Fau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>). Governed by Entry " ^ ref_entry "AxmSoundnessOfFullTheory" ^ ".</p>",
    "(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167",
    [rel_entry "AxmSoundnessOfFullTheory", rel_entry "DefMetaConecessitation", ("theory-tau.html", "Base Theory \240\157\152\171"), ("theory-sort.html", "Theory Sort Theory")]),
@@ -2096,7 +2096,7 @@ val structured_variables_rows : (string * string * string * string * string * st
    [tbl_entry ("DefDependentConditional", "simple_if"), tbl_entry ("DefDependentConditional", "" ^ sIfDep ^ "")]),
   ("var-ctx-theory", "\206\147, G, \240\157\152\171, \240\157\152\141, \240\157\152\140, \240\157\152\158", "\\Gamma, G, \\mathcal{T}, \\mathcal{F}, \\mathcal{E}, \\mathcal{W}",
    "Sequent Context &amp; Formal Theory Variables/Constants", "Ctx  |  Ctx.Expression  |  Theory",
-   "Context variables (\206\147 : Ctx, G : Ctx.Expression) and formal theories: r.e. base theory \240\157\152\171, non-r.e. sound Henkin completion \240\157\152\141, unspecified elementary metatheory \240\157\152\140 \226\136\136 {I" ^ sSigma1 ^ ", PA, \240\157\152\171, NBG, MK}, and arbitrary theory \240\157\152\158.",
+   "Context variables (\206\147 : Ctx, G : Ctx.Expression) and formal theories: r.e. base theory \240\157\152\171, non-r.e. theory of the intended model \240\157\152\141, unspecified elementary metatheory \240\157\152\140 \226\136\136 {I" ^ sSigma1 ^ ", PA, \240\157\152\171, NBG, MK}, and arbitrary theory \240\157\152\158.",
    "symbols/theory-sort.html",
    [tbl_entry ("AxmSoundnessOfFullTheory", "\240\157\152\171, \240\157\152\141"), tbl_entry ("DefMetaInstantiation", "\240\157\152\158, G:Ctx.Expression"), tbl_entry ("ThmLoeb", "\240\157\152\140, \240\157\152\171 in L\195\182b"), tbl_entry ("ThmSecondIncompleteness", "2nd Incompleteness")])
 ];

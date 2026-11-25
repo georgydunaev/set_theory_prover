@@ -424,8 +424,8 @@ struct
     | _ => case p of
       PCredo_prf     (p1) => Credo_Stmt_Expression (derive p1)
     | POmnis_prf     (p1) => Omnis_Stmt_Expression (derive p1)
-    | POmnisSem_prf  (p1) => Omnis_Stmt_Expression (derive p1)
-    | POmnisNeg_prf  (p1) => Omnis_Stmt_Expression (derive p1)
+    (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf  (p1) => Omnis_Stmt_Expression (derive p1) *)
+    (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf  (p1) => Omnis_Stmt_Expression (derive p1) *)
 
     | PMP_prf (p1,p2) => MP_Stmt_Expression (derive p1) (derive p2)
     | _ => case p of PIdent_prf (th,a) => Ident_Stmt_Expression th a
@@ -521,8 +521,8 @@ struct
     | PA0_prf v => A0 v
 
     | POmnis_prf p1 => Omnis (check p1)
-    | POmnisSem_prf p1 => Omnis (check p1)
-    | POmnisNeg_prf p1 => Omnis (check p1)
+    (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => Omnis (check p1) *)
+    (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => Omnis (check p1) *)
     | PCredo_prf p1 => Credo (check p1)
 
     | PA1_prf (c,f1,f2) => A1 c f1 f2
@@ -624,8 +624,8 @@ struct
 
   | PCredo_prf     (p1) => [p1]
   | POmnis_prf     (p1) => [p1]
-  | POmnisSem_prf  (p1) => [p1]
-  | POmnisNeg_prf  (p1) => [p1]
+  (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf  (p1) => [p1] *)
+  (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf  (p1) => [p1] *)
 
   | PA0_prf v => []
   | PA1_prf _ => []
@@ -917,22 +917,22 @@ fun Thm_toPrf (thm:Thm) : Prf =
     in
       (newthm, (acc, newthm, oldln+ln+1)::h)
     end)
-  | POmnisSem_prf p1 => (
+  (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => (
     let
       val (oldthm, h) = checkPlus acc p1 ln
       val oldln = head_ln h
       val newthm = Omnis oldthm
     in
       (newthm, (acc, newthm, oldln+ln+1)::h)
-    end)
-  | POmnisNeg_prf p1 => (
+    end) *)
+  (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => (
     let
       val (oldthm, h) = checkPlus acc p1 ln
       val oldln = head_ln h
       val newthm = Omnis oldthm
     in
       (newthm, (acc, newthm, oldln+ln+1)::h)
-    end)
+    end) *)
   | PCredo_prf p1 => (
     let
       val (oldthm, h) = checkPlus acc p1 ln
@@ -1061,8 +1061,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PWeak_prf (_, p1) => syntacticVerifyPass p1
       | PInCtx_prf (_, p1) => syntacticVerifyPass p1
       | POmnis_prf p1 => syntacticVerifyPass p1
-      | POmnisSem_prf p1 => syntacticVerifyPass p1
-      | POmnisNeg_prf p1 => syntacticVerifyPass p1
+      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => syntacticVerifyPass p1 *)
+      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => syntacticVerifyPass p1 *)
       | PCredo_prf p1 => syntacticVerifyPass p1
       | PMP_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
       | PCut_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
@@ -1144,8 +1144,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PWeak_prf (_, p1) => typingVerifyPass p1
       | PInCtx_prf (_, p1) => typingVerifyPass p1
       | POmnis_prf p1 => typingVerifyPass p1
-      | POmnisSem_prf p1 => typingVerifyPass p1
-      | POmnisNeg_prf p1 => typingVerifyPass p1
+      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => typingVerifyPass p1 *)
+      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => typingVerifyPass p1 *)
       | PCredo_prf p1 => typingVerifyPass p1
       | PMP_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
       | PCut_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
@@ -1223,8 +1223,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PWeak_prf (_, p1) => axioms_used p1
       | PInCtx_prf (_, p1) => axioms_used p1
       | POmnis_prf p1 => axioms_used p1
-      | POmnisSem_prf p1 => axioms_used p1
-      | POmnisNeg_prf p1 => axioms_used p1
+      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => axioms_used p1 *)
+      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => axioms_used p1 *)
       | PCredo_prf p1 => axioms_used p1
       | PMP_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
       | PCut_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
@@ -1254,8 +1254,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PWeak_prf (_, p1) => defs_used p1
       | PInCtx_prf (_, p1) => defs_used p1
       | POmnis_prf p1 => defs_used p1
-      | POmnisSem_prf p1 => defs_used p1
-      | POmnisNeg_prf p1 => defs_used p1
+      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => defs_used p1 *)
+      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => defs_used p1 *)
       | PCredo_prf p1 => defs_used p1
       | PMP_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
       | PCut_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
@@ -1281,8 +1281,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PWeak_prf (_, p1) => 1 + prf_node_count p1
       | PInCtx_prf (_, p1) => 1 + prf_node_count p1
       | POmnis_prf p1 => 1 + prf_node_count p1
-      | POmnisSem_prf p1 => 1 + prf_node_count p1
-      | POmnisNeg_prf p1 => 1 + prf_node_count p1
+      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => 1 + prf_node_count p1 *)
+      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => 1 + prf_node_count p1 *)
       | PCredo_prf p1 => 1 + prf_node_count p1
       | PMP_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
       | PCut_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
@@ -1352,8 +1352,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
             | PWeak_prf (_, p1) => unary "PWeak_prf" p1
             | PInCtx_prf (_, p1) => unary "PInCtx_prf" p1
             | POmnis_prf p1 => unary "POmnis_prf" p1
-            | POmnisSem_prf p1 => unary "POmnisSem_prf" p1
-            | POmnisNeg_prf p1 => unary "POmnisNeg_prf" p1
+            (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => unary "POmnisSem_prf" p1 *)
+            (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => unary "POmnisNeg_prf" p1 *)
             | PCredo_prf p1 => unary "PCredo_prf" p1
             | PMP_prf (p1, p2) => binary "PMP_prf" p1 p2
             | PCut_prf (p1, p2) => binary "PCut_prf" p1 p2

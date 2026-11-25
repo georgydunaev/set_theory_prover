@@ -24,5 +24,6 @@ lost: restore any of them with
 | `docs/STEP_BY_STEP_PROOF_DERIVATIONS_TKT_601.md`, `docs/MKTD1_KERNEL_AUDIT.md` | point-in-time audits with hand-written counts; parts became false (e.g. the V closure lemmas no longer use `VUniverseAx`) | `program/types/*.ML` and the generated `theory_db.json` |
 | `docs/ARGON_ARCHITECTURAL_BLUEPRINT_AND_ROADMAP.md`, `docs/architecture_sml_pivot.md`, `docs/metaprogramming_and_code_generation_architecture.md`, `docs/SEMANTICS_AND_NOTATION_DECOUPLING_DRAFT.md` | superseded architecture notes and drafts from October-November 2026 | `README.md`, `PROJECT.dev.md`, `FACTBOOK.md`, `NOTATION.txt`, `docs/PLAN_1..3` |
 | `program/approaches/`, `program/DEPRECATED/` | not loaded | moved to `archive/` (not deleted) |
+| `docs/AUDIT_2026-11-24_CROSS_REPO_TOP_PROBLEMS.md` (2026-11-25) | point-in-time audit; P1-P3, P5, P7, P8 are fixed, so it described the code wrongly | open items: P9 GitLab #8086 (site), P10 #8089 (foundations), P6 new foundations ticket; P4 is settled by `AGENTS.md` section 6 (`tools/verify_kernels.sh` is the gate) |
 
 `docs/MKTD2_CONSTRUCTIVE_CATALOG.md` was renamed `docs/MKTD2_CATALOG.md`: MKTD2 is classical (FACTBOOK §1).

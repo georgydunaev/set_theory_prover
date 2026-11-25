@@ -34,7 +34,7 @@ sig
 
   (* Object theories in MKTD1-theory:
      - ObjTau: recursively enumerable (r.e.) base theory of classes
-     - ObjFau: non-r.e. sound Henkin completion admitting co-necessitation (4.03)
+     - ObjFau: non-r.e. theory of the intended model admitting co-necessitation (4.03)
      - ObjWau: arbitrary theory parameter *)
   datatype object_theory =
       ObjTau
@@ -935,7 +935,7 @@ struct
       ObjThm (th, gamma, FmFora (v, phi), OPLaw402 (v, d))
 
   (* 4.03 DefMetaConecessitation:
-     Restricted strictly to the non-r.e. sound Henkin completion Fau;
+     Restricted strictly to the non-r.e. theory of the intended model Fau;
      asserting unrestricted co-necessitation for r.e. Tau would trivialize Tau by Loeb (5.01). *)
   fun law_4_03_meta_conecessitation e th phi =
     if admits_conecessitation th then

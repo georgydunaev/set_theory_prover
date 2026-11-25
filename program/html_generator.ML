@@ -613,7 +613,7 @@ val utf8_operators : (string * string * string * string) list = [
   ("\226\136\152",      "symbols/func-arrow.html", "Meta-level constructor composition (o)", "\\circ"),
   ("\226\136\131!",     "symbols/exists-uniq-binder.html", "Exists and unique quantifier binder (Constructor: HP (TpExisUniq ...))", "\\exists!"),
   ("\240\157\152\155",  "symbols/theory-tau.html", "Recursively Enumerable Base Class Theory T (Constructor: HI IpTau)", "\\mathcal{T}"),
-  ("\240\157\152\141",  "symbols/theory-fau.html", "Non-r.e. Henkin-Complete Extension F (Constructor: HI IpFau)", "\\mathcal{F}"),
+  ("\240\157\152\141",  "symbols/theory-fau.html", "Non-r.e. Theory F of the Intended Model (Constructor: HI IpFau)", "\\mathcal{F}"),
   ("\240\157\152\140",  "symbols/theory-eau.html", "Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
   ("\240\157\152\158",  "symbols/theory-wau.html", "Schematic Formal Theory Variable W (W : Theory)", "\\mathcal{W}"),
   ("\240\157\146\177",  "symbols/universal-class-const.html", "Universal class of all sets V (Constructor: HC CpSets)", "\\mathcal{V}"),
@@ -1819,6 +1819,13 @@ fun sort_to_proof_for_entry (ename: string, title: string, s: Entry_Sort) : stri
        entry sort says (5.01 / 5.02 were labelled "Verified" until 2026-11-24) *)
     if List.exists (fn n => n = ename) KernelDefinitions.general_definition_allowlist
     then "Postulated (Unchecked Kernel Schema, Not Derived)"
+    (* [WHY] F is the theory of the intended model (FACTBOOK section 2), so these hold by
+       definition; they are statements about F, not rules or axioms of the kernel. *)
+    else if List.exists (fn n => n = ename)
+      ["AxmSemanticCompletenessOfFullTheory", "AxmNegationCompletenessOfFullTheory", "AxmBaseSubtheoryOfFull"]
+    then "Metatheorem (Holds by the Definition of F, Not a Kernel Rule)"
+    else if ename = "AxmTarskiUniverses"
+    then "Part of MKTD, Not Yet a Kernel Axiom"
     else
     case s of
         YAxm =>
@@ -2331,7 +2338,10 @@ fun section_info num_str =
   else
     ("sec-5", "5. Incompleteness-Related Statements (" ^ sec5_range_html ^ ")", "Formalized L\195\182b's theorem and G\195\182del's second incompleteness theorem.");
 
-fun lookup_prf_constructor (ename: string) : string =
+(* [WHY] Fallback only: lookup_prf_constructor (below) prints the root of the linked kernel
+   witness when there is one. Rows name existing kernel constructors or definitions; an entry
+   without a kernel counterpart says so instead of naming an invented constructor. *)
+fun prf_constructor_table (ename: string) : string =
   case ename of
       "AxmPropWeakening"             => "PA1_prf (\206\147, A, B)"
     | "AxmPropFrege"                 => "PA2_prf (\206\147, A, B, C)"
@@ -2353,7 +2363,7 @@ fun lookup_prf_constructor (ename: string) : string =
     | "RulExistsInstantiation"       => "PExisR_prf (\207\134, T, x, p)"
     | "RulForallAbstraction"         => "PForaR_prf (\207\134, x, x', T, p)"
     | "RulExistsAbstraction"         => "PExisL_prf (\207\134, x, x', T, p)"
-    | "RulGeneralisation"            => "PGenR_prf (\207\134, x, x', Class, PForaR_prf (\207\134, x, x', Class, p))"
+    | "RulGeneralisation"            => "PForaR_prf"
     | "RulClassComprehension"        => "PComprAx_prf (\207\134)"
     | "DefIsSet"                     => "PSetDef_prf (B, x)"
     | "DefIsProperClass"             => "TpProper (X)"
@@ -2363,7 +2373,7 @@ fun lookup_prf_constructor (ename: string) : string =
     | "ThmEmptySetIsSubclass"        => "PForaR_prf (\206\147, X, X, Class, PMP_prf (PForaR_prf (\206\147, z, z, Class, PImplR_prf (PMP_prf (PA11_prf (\206\147, z \226\136\136 \226\136\133), PIdent_prf (z \226\136\136 \226\136\133)))), PSubDef_prf (\226\136\133, X, z)))"
     | "AxmLeftInSound"               => "PLeftInSoundAx_prf (X, Y, Z)"
     | "AxmRightInSound"              => "PRightInSoundAx_prf (X, Y, W)"
-    | "AxmExtensionality"            => "PExtDef_prf (X, Y, z)"
+    | "AxmExtensionality"            => "PKernelDef_prf (\"DefClassEq\")"
     | "AxmIntensionality"            => "thm_3_11_intensionality (PForaR_prf / PImplR_prf / PComprAx_prf / PLeftInSoundAx_prf)"
     | "AxmHeredity"                  => "PHeredityAx_prf (A, B)"
     | "AxmExponent"                  => "PPowSetAx_prf (X)"
@@ -2371,7 +2381,7 @@ fun lookup_prf_constructor (ename: string) : string =
     | "DefTransitiveClass"           => "PTransDef_prf (A, B)"
     | "DefOrdinalClass"              => "TpOrd (X)"
     | "DefClassOfOrdinals"           => "CpOn"
-    | "ThmOrdinalsIsOrdinal"         => "thm_on_is_ordinal (POrdDef_prf / PTransDef_prf / PSubDef_prf / PComprAx_prf)"
+    | "ThmOrdinalsIsOrdinal"         => "(no kernel proof term linked)"
     | "DefUnaryUnion"                => "CpUnion (A)"
     | "DefUnaryIntersection"         => "CpInter (A)"
     | "DefBigDomain"                 => "CpDom (R)"
@@ -2406,7 +2416,7 @@ fun lookup_prf_constructor (ename: string) : string =
     | "DefUnorderedPair"             => "CpUPair (x, y)"
     | "DefNaturalNumberModels"       => "PNatModelDef_prf (M, n)"
     | "DefClassLists"                => "CpOPair (A, B)"
-    | "DefKuratowskiPair"            => "CpKuratowskiPair (x, y)"
+    | "DefKuratowskiPair"            => "PKernelDef_prf (\"DefKuratowskiPair\")"
     | "DefBinaryUnion"               => "CpBinUnion (A, B)"
     | "DefBinaryIntersection"        => "CpBinInter (A, B)"
     | "DefInductiveClass"            => "TpInd (X)"
@@ -2416,23 +2426,23 @@ fun lookup_prf_constructor (ename: string) : string =
     | "ThmOmegaInductive"            => "thm_3_59_omega_inductive (PKernelDef_prf / PAndR_prf / PForaR_prf)"
     | "ThmOrdinalsInductive"         => "thm_3_60_on_inductive (PKernelDef_prf / PPowSetAx_prf / PHeredityAx_prf / PComprAx_prf)"
     | "ThmOmegaTransitive"           => "thm_3_61_omega_transitive (PTransDef_prf / PSubDef_prf / PComprAx_prf)"
-    | "ThmOmegaOrdinal"              => "thm_3_62_omega_ordinal (POrdDef_prf / PAndR_prf / PForaR_prf)"
+    | "ThmOmegaOrdinal"              => "(no kernel proof term linked)"
     | "ThmOmegaInOrdinals"           => "thm_3_63_omega_in_on (PMP_prf / POmegaSetAx_prf / PComprAx_prf)"
     | "DefIsCardinal"                => "thm_3_64_is_cardinal_def (PKernelDef_prf)"
     | "ThmOmegaCardinal"             => "thm_3_65_omega_card_sub_on (PAndR_prf / POmegaSetAx_prf / PKernelDef_prf)"
-    | "ThmOrdinalsCardinal"          => "thm_3_66_on_card_sub_on (PIsCardinalDef_prf / PExisR_prf / PCardinalityDef_prf / PSizeLimAx_prf / PCardLessOrderAx_prf / PUnaryInterDef_prf / PEqDef_prf)"
+    | "ThmOrdinalsCardinal"          => "(no kernel proof term linked)"
     | "ThmUniversalClassNotCardinal" => "thm_3_67_v_not_cardinal (PNegR_prf / PPairSetAx_prf / PLeftInSoundAx_prf / PKernelDef_prf)"
     | "DefGrothendieckUniverse"      => "PUniverseDef_prf (U)"
     | "ThmUniversalClassIsUniverse"  => "v_universe_thm (PAndR_prf / POmegaSetAx_prf / PHeredityAx_prf / PPowSetAx_prf / PSizeLimAx_prf / PPairSetAx_prf)"
     | "AxmUniversalClassIsUniverseBackup" => "PVUniverseAx_prf"
-    | "AxmTarskiUniverses"           => "PUniverseAx_prf (U)"
+    | "AxmTarskiUniverses"           => "(not a kernel axiom)"
     | "ThmTransitiveClassInduction"  => "thm_3_71_transitive_class_induction (PForaR_prf / PEpsIndAx_prf / PComprAx_prf / PSubDef_prf)"
     | "AxmSoundnessOfBaseTheory"     => "TpHolds (s)"
     | "AxmSoundnessOfFullTheory"     => "PCredo_prf (p)"
     | "AxmCompletenessOfFullTheory"  => "POmnis_prf (p)"
-    | "AxmSemanticCompletenessOfFullTheory" => "POmnisSem_prf (p)"
-    | "AxmNegationCompletenessOfFullTheory" => "POmnisNeg_prf (p)"
-    | "AxmBaseSubtheoryOfFull"       => "TpHolds (s)"
+    | "AxmSemanticCompletenessOfFullTheory" => "(metatheorem: holds by the definition of F; not a kernel rule)"
+    | "AxmNegationCompletenessOfFullTheory" => "(metatheorem: holds by the definition of F; not a kernel rule)"
+    | "AxmBaseSubtheoryOfFull"       => "(metatheorem: holds by the definition of F; not a kernel rule)"
     | "DefDunaevOrderedPair"         => "CpOPair (A, B)"
     | "ThmDunaevFirstProjection"     => "thm_3_77_dunaev_pr1_sub (PForaR_prf / PEqDef_prf / PSubDef_prf / PComprAx_prf / POrL_prf / PExisL_prf)"
     | "ThmDunaevSecondProjection"    => "thm_3_78_dunaev_pr2_sub (PForaR_prf / PEqDef_prf / PSubDef_prf / PComprAx_prf / POrL_prf / PExisL_prf)"
@@ -2442,8 +2452,8 @@ fun lookup_prf_constructor (ename: string) : string =
     | "DefVonNeumannStageGraph"      => "PKernelDef_prf (def_v_stage_graph_cert, [V])"
     | "DefSetRankLaws"               => "PKernelDef_prf (def_rank_laws_cert, [R, V, x, y, z])"
     | "DefSetRankGraph"              => "PKernelDef_prf (def_rank_graph_cert, [R])"
-    | "ThmUniverseInterOnIsOrdinal"  => "thm_step0_universe_inter_on_is_ordinal (PForaR_prf / POrdDef_prf / PBinInterDef_prf)"
-    | "ThmUniverseUnionClosedFromIndexedUnion" => "thm_step1a_union_closed_from_indexed_union (PForaR_prf / PKernelDef_prf / PImageDef_prf)"
+    | "ThmUniverseInterOnIsOrdinal"  => "(no kernel proof term linked)"
+    | "ThmUniverseUnionClosedFromIndexedUnion" => "(no kernel proof term linked)"
     | "ThmUniverseInterOnIsLimitOrdinal" => "thm_step1c_kappa_is_limit_ord (PForaR_prf / PKernelDef_prf / PEpsIndAx_prf / PPairfulDef_prf)"
     | "ThmVonNeumannStageSubUniverse" => "thm_step2_v_kappa_sub_u (PForaR_prf / PEpsIndAx_prf / PPowerfulDef_prf / PSubDef_prf)"
     | "ThmUniverseSubVonNeumannStage" => "thm_step3_u_sub_v_kappa (PForaR_prf / PEpsIndAx_prf / PKernelDef_prf / PSubDef_prf)"
@@ -2452,17 +2462,17 @@ fun lookup_prf_constructor (ename: string) : string =
     | "DefTransfiniteApproximation"  => "PKernelDef_prf (def_transfinite_approx_cert, [G, g, B, X])"
     | "DefTransfiniteRecursionGraph" => "PKernelDef_prf (def_transfinite_rec_graph_cert, [G, g])"
     | "DefVonNeumannStepGenerator"   => "PKernelDef_prf (def_von_neumann_step_g_cert, [f, Y, B])"
-    | "ThmTransfiniteApproxCoherence" => "thm_transfinite_approx_coherence (PForaR_prf / PKernelDef_prf / PBinInterDef_prf / PEqDef_prf)"
-    | "ThmTransfiniteRecursionEquation" => "thm_transfinite_recursion_equation (PForaR_prf / PKernelDef_prf / PComprAx_prf / PUnaryUnionDef_prf / PExisL_prf)"
+    | "ThmTransfiniteApproxCoherence" => "(no kernel proof term linked)"
+    | "ThmTransfiniteRecursionEquation" => "(no kernel proof term linked)"
     | "ThmTransfiniteRecursionUniqueness" => "thm_transfinite_recursion_uniqueness (PForaR_prf / PEqDef_prf / PLeftInSoundAx_prf)"
-    | "ThmVonNeumannHierarchyByTransfiniteRecursion" => "thm_von_neumann_hierarchy_by_recursion (PForaR_prf / PKernelDef_prf / PComprAx_prf / PUnaryUnionDef_prf)"
+    | "ThmVonNeumannHierarchyByTransfiniteRecursion" => "(no kernel proof term linked)"
     | "DefPowerClass"                => "PKernelDef_prf (def_power_class_cert, [K, x])"
-    | "DefMetaInstantiation"         => "PMetaInst_prf (\206\147, x, T, t, \207\134, PForaL_prf (\207\134, t, x, p))"
-    | "DefMetaGeneralisation"        => "PMetaGen_prf (\206\147, x, x', T, PForaR_prf (\206\147, x, x', T, p))"
-    | "DefMetaConecessitation"       => "PMetaConec_prf (\206\147, \207\134, PCredo_prf (p))"
-    | "DefAtMostOneBinder"           => "PAtMostOneDef_prf (x, y, \207\134, PForaR_prf (\206\147, x, x, Class, PForaR_prf (\206\147, y, y, Class, PImplR_prf (PEqDef_prf (x, y)))))"
-    | "DefExistsUniqueBinder"        => "PExisUniqDef_prf (x, \207\134, PAndR_prf (PExisR_prf (\207\134, x, x, p), PAtMostOneDef_prf (x, y, \207\134, q)))"
-    | "AxmMetaClassComprehension"    => "PMetaComprAx_prf (\206\147, x, y, \207\134, PComprAx_prf (\207\134))"
+    | "DefMetaInstantiation"         => "PKernelDef_prf (\"DefMetaInstantiation\")"
+    | "DefMetaGeneralisation"        => "PKernelDef_prf (\"DefMetaGeneralisation\")"
+    | "DefMetaConecessitation"       => "PKernelDef_prf (\"DefMetaConecessitation\")"
+    | "DefAtMostOneBinder"           => "PKernelDef_prf (\"DefAtMostOneBinder\")"
+    | "DefExistsUniqueBinder"        => "PKernelDef_prf (\"DefExistsUniqueBinder\")"
+    | "AxmMetaClassComprehension"    => "PKernelDef_prf (\"AxmMetaClassComprehension\")"
     | "DefReducedVarSubst"           => "PKernelDef_prf (def_reduced_var_subst_cert, [t, x, v, u])"
     | "ThmReducedVarSubstLaws"       => "thm_reduced_var_subst_laws (PForaR_prf / PKernelDef_prf / PComprAx_prf / PEqDef_prf)"
     | "ThmLoeb"                      => "IncompletenessMKTD1Kernel.sequent_5_01_loeb (PKernelDef_prf / PAndR_prf) + IncompletenessMechanization.derive_loeb_trace"
@@ -2504,6 +2514,13 @@ fun lookup_thm_kernel_witness (ename: string) : Thm option =
     | "ThmLoeb"                      => SOME IncompletenessMKTD1Kernel.sequent_5_01_loeb
     | "ThmSecondIncompleteness"      => SOME IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness
     | _                              => NONE;
+
+(* "Proof Constructor" / "SML Kernel AST": generated from the linked kernel witness (root
+   constructor of its proof term); the hand table is only a fallback for entries without one. *)
+fun lookup_prf_constructor (ename: string) : string =
+  case lookup_thm_kernel_witness ename of
+      SOME th => Thm.prf_tree_summary 0 (Thm.prf th)
+    | NONE => prf_constructor_table ename
 
 fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list) =
   case lookup_thm_kernel_witness ename of
@@ -3965,7 +3982,7 @@ fun render_changelog_page () =
       "              <table class=\"internal-entity-table\">\n" ^
       "                <tbody>\n" ^
       "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.3.0 &mdash; 2026-11-08</strong></td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Soundness Resolution (Ticket T1)</th><td class=\"field-value\">Resolved Tarski/L&ouml;b risk by retaining soundness axiom exclusively for the non-r.e. Henkin completion &Fscr; (<code>AxmSoundnessOfFullTheory</code> 3.72). Omitted base theory &Tscr; soundness to prevent contradiction with G&ouml;del's 2nd Incompleteness and L&ouml;b's Theorem. Documented metatheoretic status (+1 metalogic) and evaluation sublanguage Fm<sub>0</sub>.</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Soundness Resolution (Ticket T1)</th><td class=\"field-value\">Resolved Tarski/L&ouml;b risk by retaining soundness axiom exclusively for the non-r.e. theory of the intended model &Fscr; (<code>AxmSoundnessOfFullTheory</code> 3.72). Omitted base theory &Tscr; soundness to prevent contradiction with G&ouml;del's 2nd Incompleteness and L&ouml;b's Theorem. Documented metatheoretic status (+1 metalogic) and evaluation sublanguage Fm<sub>0</sub>.</td></tr>\n" ^
       "                  <tr><th class=\"field-name\">Completeness Decoupling (Ticket T2)</th><td class=\"field-value\">Decoupled entry 3.74 into two distinct axiomatic entries: Semantic Completeness of &Fscr; (<code>AxmSemanticCompletenessOfFullTheory</code> 3.73, eval(&phi;) &rarr; &Fscr; &vdash; &phi;) and Negation-Completeness of &Fscr; (<code>AxmNegationCompletenessOfFullTheory</code> 3.74, &not;(&Fscr; &vdash; &not;&phi;) &rarr; &Fscr; &vdash; &phi;). Corrected classifications from Definition to Axiom and updated verification tags to Postulated (Kernel Axiom).</td></tr>\n" ^
       "                </tbody>\n" ^
       "              </table>\n" ^

@@ -1110,7 +1110,7 @@ fun raw_kernel_metadata slug =
          ["AxmBaseSubtheoryOfFull"])
     | "theory-fau.html" =>
         ("IpFau (\226\132\177 : Theory)  [in datatype Theory_p, typetheory.ML]",
-         "0-ary constant denoting the non-r.e. sound Henkin completion \226\132\177",
+         "0-ary constant denoting the non-r.e. theory of the intended model \226\132\177",
          "No \226\128\148 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)",
          ["AxmSoundnessOfFullTheory", "AxmSemanticCompletenessOfFullTheory", "AxmNegationCompletenessOfFullTheory"])
     | "theory-eau.html" =>

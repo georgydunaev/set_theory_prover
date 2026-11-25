@@ -1555,7 +1555,7 @@ fun generalisation_def_entry_show () = (
 );
 
 (* 4.03 DefMetaConecessitation:
-   Co-necessitation rule for the non-r.e. Henkin completion F *)
+   Co-necessitation rule for the non-r.e. theory of the intended model F *)
 val def_meta_conecessitation_cert : KernelDefinitions.def_cert =
   let
     open GlobVar

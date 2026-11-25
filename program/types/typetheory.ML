@@ -9,7 +9,7 @@ A: The strict consistency-strength hierarchy is:
 2) T = MK U {AxmTarskiUniverses} (3.70, asserting that every set belongs to a
    Grothendieck universe, yielding a proper class of inaccessible cardinals),
    so Con(ZFC + 1 universe) < Con(ZFC +Tarski) < Con(MK + Tarski) = Con(T).
-3) F is the non-recursively-enumerable (non-r.e.) Henkin completion of T at
+3) F is the non-r.e. theory of the intended model of T at
    metalevel +1 (equipped with soundness 3.72 and completeness 3.73/3.74 over
    object-level sentences phi in Fm_0). Because F is a complete theory extending T
    at metalevel +1 rather than an r.e. object theory, Goedel-Loeb incompleteness
@@ -293,8 +293,11 @@ datatype
   |        PS1_prf  of 'Theory_Expression_EXPRESSION * ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Large_Obj_Expression_EXPRESSION * 'VARIABLE
   |     PCredo_prf  of 'Prf_EXPRESSION
   |     POmnis_prf  of 'Prf_EXPRESSION
+  (* RETIRED 2026-11-25: POmnisSem_prf and POmnisNeg_prf were checked exactly as POmnis_prf
+     and used by no proof; their names suggested semantic and negation completeness of F,
+     which are metatheorems, not rules (FACTBOOK section 2).
   |  POmnisSem_prf  of 'Prf_EXPRESSION
-  |  POmnisNeg_prf  of 'Prf_EXPRESSION
+  |  POmnisNeg_prf  of 'Prf_EXPRESSION *)
   |    PHenkin_prf  of 'Prf_EXPRESSION
 
   |        PMP_prf  of        'Prf_EXPRESSION * 'Prf_EXPRESSION

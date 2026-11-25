@@ -1,7 +1,7 @@
 # dependent_typechecker.ML: local invariants
 
 TCB for MKTD2-system (with `dependent_eval.ML`). See GitLab #8079 and
-`docs/AUDIT_2026-11-24_CROSS_REPO_TOP_PROBLEMS.md` (P1).
+the cross-repo audit of 2026-11-24, P1 (removed document; see `docs/REMOVED_DOCUMENTS.md`).
 
 ## Formation rules (never weaken)
 - `sortOf ctx a` is the only way to accept `a` as a type: its type must normalize to
