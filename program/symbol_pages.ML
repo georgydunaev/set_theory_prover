@@ -13,7 +13,7 @@ open HtmlCommon;
 val personal_symbol_pages : (string * string * string * string * string * string * string * string * string * (string * string) list) list = [
   ("quotation.html",
    "\226\128\185 ... \226\128\186",
-   "\\lsaquo \\dots \\rsaquo",
+   "\\langle \\dots \\rangle",
    "Explicit Syntactic Quotation Brackets (Syntax Coding: A.Expression \226\134\146 Class)",
    "Quotation &amp; Antiquotation (Reflection Layer)",
    "A.Expression \226\134\146 Class (or Fm \226\134\146 Class)",
@@ -33,7 +33,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
 
   ("antiquotation.html",
    "\226\159\166 ... \226\159\167",
-   "\\llbracket \\dots \\rrbracket",
+   "[\\![ \\dots ]\\!]",
    "Explicit Antiquotation Brackets (EAnti / EEval)",
    "Quotation &amp; Antiquotation (Reflection Layer)",
    "A.Expression \226\134\146 A",
@@ -42,50 +42,27 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<ol>" ^
    "<li><strong>Brackets</strong> (NOTATION.txt): quotation is written with angle brackets, <code>\226\128\185\240\157\155\151\226\128\186</code> in Unicode and <code>\\langle\\varphi\\rangle</code> in LaTeX; antiquotation is written with white square brackets <code>\226\159\166u\226\159\167</code> (ASCII <code>[|u|]</code>). Angle brackets are never antiquotation brackets.</li>" ^
    "<li><strong>Splicing inside a quotation</strong>: <code>\226\128\185 \226\136\128x:Class. \226\159\166Dec_Fm(c)\226\159\167 \226\128\186</code> places the syntax tree <code>Dec_Fm(c)</code> under the quoted binder.</li>" ^
-   "<li><strong>Evaluation</strong>: outside quotations, <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code> is the semantic value of <code>e</code> under the assignment <code>\207\129</code> (see <a href=\"binder-brackets.html\"><code>binder-brackets.html</code></a>).</li>" ^
-   "<li><strong>Pairs</strong>: <code>\226\159\168a, b\226\159\169</code> with a comma is an ordered pair (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ "), not a quotation.</li>" ^
+   "<li><strong>Evaluation</strong>: outside quotations, <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code> is the semantic value of <code>e</code> under the assignment <code>\207\129</code> ; the semantics of the articles writes the same operation as the denotation <code>\226\159\166\240\157\155\151\226\159\167_\207\129</code> of a formula under an assignment <code>\207\129</code>. White square brackets have no other meaning (they are not scope delimiters).</li>" ^
+   "<li><strong>Pairs</strong>: the ordered pair is written <code>(a, b)</code> (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ "); angle brackets never denote a pair.</li>" ^
    "</ol>",
    "\226\128\185(\240\157\146\175 \226\138\162 \226\159\166Enc(\240\157\155\130)\226\159\167) \226\135\146 \240\157\155\130\226\128\186",
    [("quotation.html", "Explicit Quotation \226\128\185 ... \226\128\186"),
-    ("binder-brackets.html", "Semantic Valuation &amp; Scope Brackets \226\159\166 ... \226\159\167"),
     ("enc.html", "Syntactic Encoding Enc"),
     ("dec.html", "Syntactic Decoding Dec"),
     rel_entry "DefDunaevOrderedPair"]),
 
-  ("binder-brackets.html",
-   "\226\159\166 ... \226\159\167",
-   "\\llbracket \\dots \\rrbracket",
-   "White Square Brackets (Binder Scope, Explicit Substitution &amp; Semantic Valuation Val_\207\129)",
-   "Binders, Scopes &amp; Substitution",
-   "Binder Scope / Explicit Substitution / Semantic Valuation (A.Expression \226\134\146 A)",
-   "Delimits bound variable scopes in class comprehension and binders (<code>\226\159\166x:Class | \240\157\155\130(x)\226\159\167</code>), explicit substitution <code>\240\157\155\130\226\159\166x \226\134\164 t\226\159\167</code>, and semantic valuation <code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code> under assignment <code>\207\129</code>.",
-   "<p>The double white square brackets <code>\226\159\166 ... \226\159\167</code> (Unicode U+27E6 / U+27E7) are used in the Obelisk Proof Assistant for two well-typed purposes:</p>" ^
-   "<ul>" ^
-   "<li><strong>Binder &amp; Comprehension Scopes</strong>: Delimiting the body of universal/existential quantifiers, class comprehensions, and operator bindings so nested parentheses inside terms never collide with binder boundaries.</li>" ^
-   "<li><strong>Semantic Valuation (<code>\226\159\166e\226\159\167_\207\129 = Val_\207\129(e)</code>)</strong>: Evaluating a syntactic expression <code>e : Class.Expression</code> (or formula <code>\240\157\155\130 : Truth.Expression</code>) to its semantic denotation in <code>Class</code> (or <code>Bool</code>) under a variable assignment <code>\207\129 : Variable \226\134\146 Class</code> (distinct from syntactic splicing <code>\226\159\168 ... \226\159\169</code> inside quotation).</li>" ^
-   "</ul>",
-   "\226\159\166x:Class | \240\157\155\130(x)\226\159\167",
-   [("metalevel-brackets.html", "Metalevel Braces \226\166\131 ... \226\166\132 and \226\159\170 ... \226\159\171"),
-    ("mu-interpretation.html", "Expression Translation \206\188_A &amp; Valuation \206\188_\207\129"),
-    rel_entry "RulClassComprehension",
-    rel_entry "AxmMetaClassComprehension"]),
-
   ("metalevel-brackets.html",
-   "\226\166\131 ... \226\166\132  /  \226\159\170 ... \226\159\171",
-   "\\{\\!| \\dots |\\!\\} \\; / \\; \\llangle \\dots \\rrangle",
-   "Metalevel Comprehension Braces &amp; Double Angle Brackets",
+   "\226\166\131 ... \226\166\132",
+   "\\lbrace\\!\\!\\lvert \\dots \\rvert\\!\\!\\rbrace",
+   "Variable-Name Brackets \226\166\131v\226\166\132 (a Variable as a Syntactic Object)",
    "Quotation &amp; Antiquotation (Reflection Layer)",
-   "Meta-Comprehension / Metatheoretic Structural Delimiters",
-   "Distinguishes metatheoretic set/class comprehension and AST packaging (<code>\226\166\131 ... \226\166\132</code> and <code>\226\159\170 ... \226\159\171</code>) from object-level braces <code>{ ... }</code> and single angle brackets <code>\226\159\168 ... \226\159\169</code>.",
-   "<p>In <strong>MKTD1-system (MKTD1-theory)</strong> and <strong>MKTD2-system (MKTD2-theory)</strong>, object-level class comprehension uses <code>{x:Class | \240\157\155\130(x)}</code> (or the canonical binder <code>(\206\186(x:Class). \240\157\155\130(x))</code>). When reasoning in the metatheory about syntactic environments, AST node tuples, or conglomerate-level collections, we use:</p>" ^
-   "<ul>" ^
-   "<li><strong>White Curly Brackets <code>\226\166\131 ... \226\166\132</code> (U+2983 / U+2984)</strong>: Meta-level collection or comprehension over syntactic objects/classes.</li>" ^
-   "<li><strong>Double Angle Brackets <code>\226\159\170 ... \226\159\171</code> (U+27EA / U+27EB)</strong>: Meta-level AST node packaging, telescope grouping, and deep quotation contexts.</li>" ^
-   "</ul>",
-   "\226\166\131 x:Class | \240\157\155\130(x) \226\166\132",
+   "Variable \226\134\146 Variable",
+   "<code>\226\166\131v\226\166\132</code> denotes the variable <code>v</code> itself, as an element of the sort <code>Variable</code>, where a hygiene predicate or a substitution needs the variable as data rather than as an occurrence (formation rule F.16: <code>(v : Variable) \226\159\185 (\226\166\131v\226\166\132 : Variable)</code>).",
+   "<p>White curly brackets <code>\226\166\131 ... \226\166\132</code> (U+2983 / U+2984; ASCII <code>{| ... |}</code>) have one meaning: they mark a variable name used as a syntactic object (constructor <code>IVariable_t</code>). They are not set or class braces (those are <code>{ ... }</code>), not quotation (<code>\226\128\185 ... \226\128\186</code>) and not antiquotation (<code>\226\159\166 ... \226\159\167</code>).</p>",
+   "\226\166\131x\226\166\132 : Variable",
    [("quotation.html", "Explicit Quotation \226\128\185 ... \226\128\186"),
-    ("binder-brackets.html", "White Square Brackets \226\159\166 ... \226\159\167"),
-    ("parentheses.html", "Grouping Parentheses ( )")]),
+    ("antiquotation.html", "Antiquotation \226\159\166 ... \226\159\167"),
+    ("variable-sort.html", "Variable Sort")]),
 
   ("enc.html",
    "Enc",
@@ -422,12 +399,12 @@ val personal_symbol_pages : (string * string * string * string * string * string
     rel_entry "AxmMetaClassComprehension"]),
 
   ("binders.html",
-   "\226\136\128  \226\136\131  \226\136\131!  \206\186  \206\185  \207\132  \206\187  \206\160  \206\163",
-   "\\forall, \\exists, \\exists!, \\kappa, \\iota, \\tau, \\lambda, \\Pi, \\Sigma",
+   "\226\136\128  \226\136\131  \226\136\131!  \206\186  \206\185  \206\181  \206\187  \206\160  \206\163",
+   "\\forall, \\exists, \\exists!, \\kappa, \\iota, \\varepsilon, \\lambda, \\Pi, \\Sigma",
    "Unified Variable-Binding Operators (Quantifiers, Class Comprehension &amp; Selection Operators)",
    "Binders, Scopes &amp; Substitution",
    "(Variable : Type) \226\134\146 Body \226\134\146 Term/Formula",
-   "All quantifier-like variable-binding structures in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>: universal (<code>\226\136\128</code>), existential (<code>\226\136\131</code>), unique existential (<code>\226\136\131!</code>), class comprehension (<code>\206\186</code>), definite description (<code>\206\185</code>), Hilbert choice (<code>\207\132</code> / <code>\206\181</code>), lambda abstraction (<code>\206\187</code>), dependent product (<code>\206\160</code>), and dependent sum (<code>\206\163</code>).",
+   "All quantifier-like variable-binding structures in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>: universal (<code>\226\136\128</code>), existential (<code>\226\136\131</code>), unique existential (<code>\226\136\131!</code>), class comprehension (<code>\206\186</code>), definite description (<code>\206\185</code>), Hilbert choice (<code>\206\181</code>), lambda abstraction (<code>\206\187</code>), dependent product (<code>\206\160</code>), and dependent sum (<code>\206\163</code>).",
    "<p><strong>Unified Binder Architecture (Directives 1, 2, 8 &amp; 10):</strong></p>" ^
    "<p>In Obelisk, quantifiers are one specialization of the general family of <strong>variable-binding operators (binders)</strong>:</p>" ^
    "<ul>" ^
@@ -435,7 +412,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<li><strong>Bound Quantifiers</strong>: <code>\226\136\128(x \226\136\136 Y), \240\157\155\130</code> is syntactic sugar for <code>\226\136\128(x:Class). ((x \226\136\136 Y) \226\135\146 \240\157\155\130)</code>, and <code>\226\136\131(x \226\136\136 Y), \240\157\155\130</code> is syntactic sugar for <code>\226\136\131(x:Class). ((x \226\136\136 Y) \226\136\167 \240\157\155\130)</code>.</li>" ^
    "<li><strong>Class Comprehension Binder (<code>\206\186(x:Class). \240\157\155\130(x)</code> / <code>{x:Class | \240\157\155\130(x)}</code>)</strong>: Forms the class of all sets <code>x : Class</code> satisfying <code>\240\157\155\130(x)</code> (Entry " ^ ref_entry "DefIsSet" ^ "). Always binds a <code>Class</code> variable!</li>" ^
    "<li><strong>Definite Description (<code>\206\185(x:Class). \240\157\155\130(x)</code>, Iota-Operator)</strong>: Selects the unique class satisfying <code>\240\157\155\130(x)</code> (or the default empty class when uniqueness fails).</li>" ^
-   "<li><strong>Hilbert Epsilon / Bourbaki Tau Operator (<code>\207\132(x:Class). \240\157\155\130(x)</code> / <code>\206\181(x:Class). \240\157\155\130(x)</code>)</strong>: Canonical global choice binder selecting a witness if one exists.</li>" ^
+   "<li><strong>Hilbert Choice Operator (<code>\206\181(x:Class). \240\157\155\130(x)</code>, constructor <code>CpEps</code>)</strong>: Canonical global choice binder selecting a witness if one exists.</li>" ^
    "<li><strong>Type-Theoretic Binders (<code>\206\187</code>, <code>\206\160</code>, <code>\206\163</code>)</strong>: Constructive function abstraction, dependent product, and dependent sum binders (Entries " ^ ref_entry "DefRelationalImage" ^ "&ndash;" ^ ref_entry "DefTightClass" ^ ").</li>" ^
    "</ul>",
    "\226\136\128(x:Class). ((x \226\136\136 (\206\186(y:Class). \240\157\155\130(y))) \226\135\148 ((x set) \226\136\167 \240\157\155\130(x)))",
@@ -559,8 +536,8 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<li><strong>Class Comprehension Braces <code>{ x | \240\157\155\151 }</code></strong>: Class comprehension &mdash; see <a href=\"class-comprehension.html\"><code>class-comprehension.html</code></a>.</li>" ^
    "<li><strong>Unordered Pair Braces <code>{ a, b }</code></strong>: Binary pair &mdash; see <a href=\"upair-op.html\"><code>upair-op.html</code></a>.</li>" ^
    "<li><strong>Singleton Braces <code>{ a }</code></strong>: Singleton set &mdash; see <a href=\"singleton-op.html\"><code>singleton-op.html</code></a>.</li>" ^
-   "<li><strong>White Square Brackets <code>\226\159\166 ... \226\159\167</code></strong>: Scope and evaluation &mdash; see <a href=\"binder-brackets.html\"><code>binder-brackets.html</code></a>.</li>" ^
-   "<li><strong>Metalevel Braces <code>\226\166\131 ... \226\166\132</code></strong>: Meta-comprehension &mdash; see <a href=\"metalevel-brackets.html\"><code>metalevel-brackets.html</code></a>.</li>" ^
+   "<li><strong>White Square Brackets <code>\226\159\166 ... \226\159\167</code></strong>: Antiquotation and evaluation only (never a scope delimiter) &mdash; see <a href=\"antiquotation.html\"><code>antiquotation.html</code></a>.</li>" ^
+   "<li><strong>Metalevel Braces <code>\226\166\131 ... \226\166\132</code></strong>: A variable as a syntactic object &mdash; see <a href=\"metalevel-brackets.html\"><code>metalevel-brackets.html</code></a>.</li>" ^
    "<li><strong>Quotation Brackets <code>\226\128\185 ... \226\128\186</code></strong>: Explicit syntax coding &mdash; see <a href=\"quotation.html\"><code>quotation.html</code></a>.</li>" ^
    "<li><strong>Angle Brackets <code>\226\159\168 ... \226\159\169</code></strong>: Quotation (LaTeX form of <code>\226\128\185 ... \226\128\186</code>) and pair delimiters &mdash; see <a href=\"quotation.html\"><code>quotation.html</code></a>.</li>" ^
    "<li><strong>Antiquotation Brackets <code>\226\159\166 ... \226\159\167</code></strong>: Antiquotation / evaluation (EAnti, EEval) &mdash; see <a href=\"antiquotation.html\"><code>antiquotation.html</code></a>.</li>" ^
@@ -729,12 +706,12 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Definite description binder <code>\206\185(x:Class), \240\157\155\151(x)</code> denoting the unique class satisfying <code>\240\157\155\151</code>.",
    "<p><strong>SML AST Constructor:</strong> <code>HC (CpIota of 'Class_Truth_FUNEX)</code> in <code>Class_p</code> (<code>typetheory.ML:573</code>). <strong>Classification:</strong> Binder.</p>",
    "(\226\136\131!(x:Class)\240\157\155\151(x)) \226\134\146 \240\157\155\151(\206\185(x:Class)\240\157\155\151(x))",
-   [("exists-uniq-binder.html", "Unique Existence \226\136\131! (TpExisUniq)"), ("eps-binder.html", "Hilbert Choice \207\132 / \206\181 (CpEps)")]),
+   [("exists-uniq-binder.html", "Unique Existence \226\136\131! (TpExisUniq)"), ("eps-binder.html", "Hilbert Choice \206\181 (CpEps)")]),
 
-  ("eps-binder.html", "\207\132  /  \206\181", "\\tau \\;/\\; \\varepsilon", "Hilbert Indefinite Choice Binder (\207\132 / \206\181, AST Constructor: CpEps)", "Binder (Indefinite Choice / Bourbaki Tau Operator)", "(Variable : Class) \195\151 Fm \226\134\146 Class.Expression   |   (Class \226\134\146 Bool) \226\134\146 Class",
-   "Hilbert/Bourbaki indefinite choice binder <code>\207\132(x:Class), \240\157\155\151(x)</code> selecting a canonical witness when one exists.",
+  ("eps-binder.html", "\206\181", "\\varepsilon", "Hilbert Indefinite Choice Binder (\206\181, AST Constructor: CpEps)", "Binder (Hilbert Indefinite Choice)", "(Variable : Class) \195\151 Fm \226\134\146 Class.Expression   |   (Class \226\134\146 Bool) \226\134\146 Class",
+   "Hilbert indefinite choice binder <code>\206\181(x:Class), \240\157\155\151(x)</code> selecting a canonical witness when one exists.",
    "<p><strong>SML AST Constructor:</strong> <code>HC (CpEps of 'Class_Truth_FUNEX)</code> in <code>Class_p</code> (<code>typetheory.ML:572</code>). <strong>Classification:</strong> Binder.</p>",
-   "(\226\136\131(x:Class)\240\157\155\151(x)) \226\134\146 \240\157\155\151(\207\132(x:Class)\240\157\155\151(x))",
+   "(\226\136\131(x:Class)\240\157\155\151(x)) \226\134\146 \240\157\155\151(\206\181(x:Class)\240\157\155\151(x))",
    [rel_entry "AxmSizeLimitation", ("iota-binder.html", "Definite Description \206\185 (CpIota)")]),
 
   ("lambda-binder.html", "\206\187", "\\lambda", "Function &amp; Family Abstraction Binder (\206\187, AST Constructor: EFun / Class Lambda)", "Binder (Function / Family Abstraction)", "(Variable : A) \195\151 B(x) \226\134\146 (\206\160(x:A), B(x))",
@@ -1216,23 +1193,23 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "3 = 2 \226\136\170 {2}",
    [rel_entry "DefNaturalNumberModels", ("numeral-2.html", "Ordinal Numeral 2"), ("omega-const.html", "Smallest Inductive Ordinal \207\137")]),
 
-  ("theory-tau.html", "\240\157\152\171", "\\mathcal{T}", "Recursively Enumerable Base Object Theory Constant (\240\157\152\171, Tau)", "Metatheoretic Theory Constant", "Theory",
-   "Constant <code>\240\157\152\171 : Theory</code> denoting the recursively enumerable base object theory, subtheory of the non-r.e. theory of the intended model <code>\240\157\152\141</code>.",
+  ("theory-tau.html", "\240\157\152\155", "\\mathcal{T}", "Recursively Enumerable Base Object Theory Constant (\240\157\152\155, Tau)", "Metatheoretic Theory Constant", "Theory",
+   "Constant <code>\240\157\152\155 : Theory</code> denoting the recursively enumerable base object theory, subtheory of the non-r.e. theory of the intended model <code>\240\157\152\141</code>.",
    "<p><strong>SML AST Constructor:</strong> <code>Tau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>). Governed by Entry " ^ ref_entry "AxmBaseSubtheoryOfFull" ^ ".</p>",
-   "(\240\157\152\171, \206\147 \226\138\162 \240\157\155\151) \226\134\146 (\240\157\152\141, \206\147 \226\138\162 \240\157\155\151)",
+   "(\240\157\152\155, \206\147 \226\138\162 \240\157\155\151) \226\134\146 (\240\157\152\141, \206\147 \226\138\162 \240\157\155\151)",
    [rel_entry "AxmSoundnessOfFullTheory", rel_entry "AxmBaseSubtheoryOfFull", ("theory-fau.html", "Full Theory \240\157\152\141"), ("theory-sort.html", "Theory Sort Theory")]),
 
   ("theory-fau.html", "\240\157\152\141", "\\mathcal{F}", "Theory of the Intended Model, Constant (\240\157\152\141, Fau)", "Metatheoretic Theory Constant", "Theory",
    "Constant <code>\240\157\152\141 : Theory</code> denoting the non-r.e. theory of the intended model satisfying reflection <code>(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167</code>.",
    "<p><strong>SML AST Constructor:</strong> <code>Fau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>). Governed by Entry " ^ ref_entry "AxmSoundnessOfFullTheory" ^ ".</p>",
    "(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167",
-   [rel_entry "AxmSoundnessOfFullTheory", rel_entry "DefMetaConecessitation", ("theory-tau.html", "Base Theory \240\157\152\171"), ("theory-sort.html", "Theory Sort Theory")]),
+   [rel_entry "AxmSoundnessOfFullTheory", rel_entry "DefMetaConecessitation", ("theory-tau.html", "Base Theory \240\157\152\155"), ("theory-sort.html", "Theory Sort Theory")]),
 
   ("theory-eau.html", "\240\157\152\140", "\\mathcal{E}", "Unspecified Elementary Metatheory Constant (\240\157\152\140, Eau)", "Metatheoretic Theory Constant", "Theory",
-   "Constant <code>\240\157\152\140 : Theory</code> denoting the unspecified elementary metatheory ranging over <code>{I\206\163\226\130\129, PA, \240\157\152\171, NBG, MK}</code> in L\195\182b's theorem and G\195\182del's Second Incompleteness Theorem.",
+   "Constant <code>\240\157\152\140 : Theory</code> denoting the unspecified elementary metatheory ranging over <code>{I\206\163\226\130\129, PA, \240\157\152\155, NBG, MK}</code> in L\195\182b's theorem and G\195\182del's Second Incompleteness Theorem.",
    "<p><strong>SML AST Constructor:</strong> <code>Eau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>). Governed by Entries " ^ ref_entry "ThmLoeb" ^ " and " ^ ref_entry "ThmSecondIncompleteness" ^ ".</p>",
-   "\240\157\152\140 \226\136\136 {I\206\163\226\130\129, PA, \240\157\152\171, NBG, MK}",
-   [rel_entry "ThmLoeb", rel_entry "ThmSecondIncompleteness", ("theory-tau.html", "Base Theory \240\157\152\171"), ("theory-sort.html", "Theory Sort Theory")]),
+   "\240\157\152\140 \226\136\136 {I\206\163\226\130\129, PA, \240\157\152\155, NBG, MK}",
+   [rel_entry "ThmLoeb", rel_entry "ThmSecondIncompleteness", ("theory-tau.html", "Base Theory \240\157\152\155"), ("theory-sort.html", "Theory Sort Theory")]),
 
   ("theory-wau.html", "\240\157\152\158", "\\mathcal{W}", "Schematic Formal Theory Variable (\240\157\152\158, Wau)", "Metatheoretic Theory Variable", "Theory",
    "Schematic variable <code>\240\157\152\158 : Theory</code> ranging over formal theories in metatheoretic inference rules and sequent judgments <code>(\240\157\152\158, G \226\138\162 \240\157\155\151)</code>.",
@@ -1245,12 +1222,6 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<p><strong>SML AST Constructor &amp; Syntactic Type:</strong> Binary functional symbol of syntactic formation signature <code>Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression</code> (and semantic interpretation type <code>Class \195\151 Class \226\134\146 Class</code>) defined in Entry " ^ ref_entry "DefKuratowskiPair" ^ " (<code>3.52 DefKuratowskiPair</code>). While <code>opairK(a, b) = {{a, a}, {a, b}}</code> is injective when <code>(a set) \226\136\167 (b set)</code>, it collapses on proper classes (since <code>{V} = \226\136\133</code>); therefore Obelisk uses the 3-layer marker-tagged Dunaev ordered pair <code>(A, B)</code> (<a href=\"opair-op.html\" class=\"sym-link\"><code>symbols/opair-op.html</code></a>, Entry " ^ ref_entry "DefDunaevOrderedPair" ^ ") for general class pairs and relations.</p>",
    "\226\136\128(a:Class)\226\136\128(b:Class)(opairK(a, b) = {{a, a}, {a, b}})",
    [rel_entry "DefKuratowskiPair", rel_entry "DefDunaevOrderedPair", ("opair-op.html", "Dunaev Ordered Class-Pair (A, B) (CpOPair)"), ("upair-op.html", "Unordered Pair {a, b} (CpUPair)")]),
-
-  ("tau-binder.html", "\207\132", "\\tau", "Bourbaki / Unspecified Choice Descriptor Binder (\207\132)", "Binder (Choice Descriptor Operator)", "(Variable \195\151 Fm) \226\134\146 Class",
-   "Variable-binding choice descriptor <code>\207\132x. \240\157\155\151(x)</code> selecting a witness of <code>\240\157\155\151(x)</code> when one exists.",
-   "<p><strong>Classification:</strong> Binder (variable-binding operator). Distinct symbol page from Hilbert's <code>\206\181</code> (<a href=\"eps-binder.html\" class=\"sym-link\"><code>symbols/eps-binder.html</code></a>) and definite description <code>\206\185</code> (<a href=\"iota-binder.html\" class=\"sym-link\"><code>symbols/iota-binder.html</code></a>).</p>",
-   "(\226\136\131(x:Class)\240\157\155\151(x)) \226\134\146 \240\157\155\151(\207\132x. \240\157\155\151(x))",
-   [("eps-binder.html", "Hilbert Choice Binder \206\181 (CpEps)"), ("iota-binder.html", "Definite Description Binder \206\185 (CpIota)")]),
 
   ("definitional-eq.html", "\226\137\161", "\\equiv", "Definitional / Syntactic Identity Symbol (\226\137\161)", "Metatheoretic Relation Symbol", "Syntactic / Definitional Equivalence",
    "Denotes definitional identity or syntactic abbreviation <code>M \226\137\161 N</code>, distinct from MKTD1 extensional equality <code>X = Y</code> (<a href=\"eq-pred.html\" class=\"sym-link\"><code>symbols/eq-pred.html</code></a>).",
@@ -1494,7 +1465,7 @@ val formation_rule_catalog : (string * string * string * string * string) list =
    "Class-comprehension formation rule (grammar): from a variable x : Variable and a formula \240\157\155\151 : Fm, the comprehension term {x : Class | \240\157\155\151} is a class expression (Class.Expression); x ranges over the default type Class, never Set."),
   ("FormDescriptionBinder", "F.03", "Description & Choice Term-Binder Formation Rule",
    mk_form_class_binder ("x", "\240\157\155\151", "Fm", "(\206\185(x : Class)\240\157\155\151)", "Class.Expression"),
-   "Description and choice formation rule (grammar): from a variable x : Variable and a formula \240\157\155\151 : Fm, the definite description (\206\185(x : Class)\240\157\155\151) or choice term (\207\132(x : Class)\240\157\155\151) / (\206\181(x : Class)\240\157\155\151) is well-formed of sort Class (Class.Expression)."),
+   "Description and choice formation rule (grammar): from a variable x : Variable and a formula \240\157\155\151 : Fm, the definite description (\206\185(x : Class)\240\157\155\151) or choice term (\206\181(x : Class)\240\157\155\151) is a class expression (Class.Expression)."),
   ("FormDependentBinder", "F.04", "Lambda, Dependent Sum & Dependent Product Formation Rule",
    mk_form_typed_binder ("A", "Type", "x", "B(x)", "Type", "(\206\160(x : A), B(x))", "Type"),
    "HoTT Book (Appendix A.2.4) dependent type and function abstraction formation rule: from a domain type A : Type and a type family B(x) : Type indexed by (x : A), form the dependent product (\206\160(x : A), B(x)) : Type and dependent sum (\206\163(x : A), B(x)) : Type (or from a class family B : Class, form the internal class models \206\160(B) : Class and \206\163(B) : Class)."),
@@ -1977,7 +1948,7 @@ val structured_symbols_rows : (string * string * string * string * string * stri
    "<strong>[Defined] Formal Definitions:</strong> Class conditional <code>\226\159\166IF \226\159\166\240\157\155\153\226\159\167 THEN A ELSE B FI\226\159\167 = {\226\166\131v\226\166\132 | (\226\159\166\240\157\155\153\226\159\167 \226\136\167 (\226\166\131v\226\166\132\226\136\136A)) \226\136\168 ((\194\172\226\159\166\240\157\155\153\226\159\167) \226\136\167 (\226\166\131v\226\166\132\226\136\136B))}</code> where <code>\194\172(Enc(\226\166\131v\226\166\132) \226\136\136 FV(\240\157\155\153:Fm))</code> (" ^ ref_entry "DefClassConditional" ^ "); polymorphic <code>simple_if(T\226\130\145,\226\138\164,t\226\130\129,t\226\130\130)=t\226\130\129 \226\136\167 simple_if(T\226\130\145,\226\138\165,t\226\130\129,t\226\130\130)=t\226\130\130</code> (" ^ ref_entry "DefSimpleConditional" ^ "); dependent <code>" ^ sIfDep ^ "(\226\138\164,t\226\130\129,t\226\130\130)=t\226\130\129 \226\136\167 " ^ sIfDep ^ "(\226\138\165,t\226\130\129,t\226\130\130)=t\226\130\130</code> (" ^ ref_entry "DefDependentConditional" ^ ").",
    "symbols/conditionals-if-dep.html",
    [tbl_entry ("DefClassConditional", "IF-THEN-ELSE-FI"), tbl_entry ("DefSimpleConditional", "simple_if"), tbl_entry ("DefDependentConditional", "" ^ sIfDep ^ "")]),
-  ("sym-quote-anti", "\226\128\185...\226\128\186 / \226\159\166...\226\159\167 / \226\166\131...\226\166\132", "\\lsaquo\\dots\\rsaquo / \\llbracket\\dots\\rrbracket / \\{\\!|\\dots|\\!\\}", "Kernel Quotation &amp; Antiquotation Operators (Primitive)", "A \226\134\146 A.Expression  |  A.Expression \226\134\146 A",
+  ("sym-quote-anti", "\226\128\185...\226\128\186 / \226\159\166...\226\159\167 / \226\166\131...\226\166\132", "\\langle\\dots\\rangle / [\\![\\dots]\\!] / \\lbrace\\!\\!\\lvert\\dots\\rvert\\!\\!\\rbrace", "Kernel Quotation &amp; Antiquotation Operators (Primitive)", "A \226\134\146 A.Expression  |  A.Expression \226\134\146 A",
    "<strong>[Primitive / Undefinable Reflection Operators] Natural-Language Definition:</strong> Explicit syntax quotation <code>\226\128\185e\226\128\186</code> suspends evaluation of an expression <code>e:A</code> and returns its syntactic AST object of type <code>A.Expression</code> (e.g., <code>\226\128\185\240\157\155\151\226\128\186 : Fm = Bool.Expression</code>). Antiquotation / evaluation <code>\226\159\166u\226\159\167</code> splices or evaluates a syntactic expression <code>u:A.Expression</code> back into semantic level <code>A</code>. Binder-variable splice <code>\226\166\131v\226\166\132</code> injects a metavariable <code>v:Variable</code> into a binding site.",
    "symbols/quotation.html",
    [tbl_entry ("DefClassConditional", "Quotation in Class Conditional"), tbl_entry ("DefMetaInstantiation", "Meta-Instantiation"), tbl_entry ("AxmMetaClassComprehension", "Comprehension Schema"), tbl_entry ("ThmLoeb", "L\195\182b's Theorem")]),
@@ -2078,11 +2049,11 @@ val structured_variables_rows : (string * string * string * string * string * st
    "Type-expression / family parameter " ^ sTe ^ " and true/false branch witnesses " ^ st1 ^ ", " ^ st2 ^ " in simple_if (" ^ ref_entry "DefDependentConditional" ^ ") and " ^ sIfDep ^ " (" ^ ref_entry "DefDependentConditional" ^ ").",
    "symbols/conditionals-if-dep.html",
    [tbl_entry ("DefDependentConditional", "simple_if"), tbl_entry ("DefDependentConditional", "" ^ sIfDep ^ "")]),
-  ("var-ctx-theory", "\206\147, G, \240\157\152\171, \240\157\152\141, \240\157\152\140, \240\157\152\158", "\\Gamma, G, \\mathcal{T}, \\mathcal{F}, \\mathcal{E}, \\mathcal{W}",
+  ("var-ctx-theory", "\206\147, G, \240\157\152\155, \240\157\152\141, \240\157\152\140, \240\157\152\158", "\\Gamma, G, \\mathcal{T}, \\mathcal{F}, \\mathcal{E}, \\mathcal{W}",
    "Sequent Context &amp; Formal Theory Variables/Constants", "Ctx  |  Ctx.Expression  |  Theory",
-   "Context variables (\206\147 : Ctx, G : Ctx.Expression) and formal theories: r.e. base theory \240\157\152\171, non-r.e. theory of the intended model \240\157\152\141, unspecified elementary metatheory \240\157\152\140 \226\136\136 {I" ^ sSigma1 ^ ", PA, \240\157\152\171, NBG, MK}, and arbitrary theory \240\157\152\158.",
+   "Context variables (\206\147 : Ctx, G : Ctx.Expression) and formal theories: r.e. base theory \240\157\152\155, non-r.e. theory of the intended model \240\157\152\141, unspecified elementary metatheory \240\157\152\140 \226\136\136 {I" ^ sSigma1 ^ ", PA, \240\157\152\155, NBG, MK}, and arbitrary theory \240\157\152\158.",
    "symbols/theory-sort.html",
-   [tbl_entry ("AxmSoundnessOfFullTheory", "\240\157\152\171, \240\157\152\141"), tbl_entry ("DefMetaInstantiation", "\240\157\152\158, G:Ctx.Expression"), tbl_entry ("ThmLoeb", "\240\157\152\140, \240\157\152\171 in L\195\182b"), tbl_entry ("ThmSecondIncompleteness", "2nd Incompleteness")])
+   [tbl_entry ("AxmSoundnessOfFullTheory", "\240\157\152\155, \240\157\152\141"), tbl_entry ("DefMetaInstantiation", "\240\157\152\158, G:Ctx.Expression"), tbl_entry ("ThmLoeb", "\240\157\152\140, \240\157\152\155 in L\195\182b"), tbl_entry ("ThmSecondIncompleteness", "2nd Incompleteness")])
 ];
 
 fun render_link_chips links =
@@ -2157,7 +2128,7 @@ fun render_three_structured_tables () =
     "      <ul style=\"margin: 0.25rem 0; padding-left: 1.35rem;\">\n" ^
     "        <li><strong>What a Symbol Is in Formal Logic (vs. Whitespace Lexemes)</strong>: In mathematical logic, a <em>symbol</em> of a formal language is an atomic syntactic constructor of the abstract syntax tree (AST) with a fixed arity and syntactic formation signature &mdash; <strong>not</strong> merely a whitespace-delimited English word. Consequently, multi-word postfix predicates such as <code>concentrated set values</code> (AST constructor <code>TpConcentrated</code>, Entry " ^ ref_entry "DefHasConcentratedValues" ^ ") and <code>flat proper values</code> (AST constructor <code>TpFlat</code>, Entry " ^ ref_entry "DefFlatValues" ^ "), which define <code>(F family) \226\159\183 ((F concentrated set values) \226\136\167 (F flat proper values))</code> in Entry " ^ ref_entry "DefFamily" ^ ", are each <strong>one single indivisible unary predicate symbol</strong>, tokenized and hyperlinked as a single unit across Unicode, LaTeX, and ANSII.</li>\n" ^
     "        <li><strong>Syntactic Formation Types vs. Semantic Interpretation Types</strong>: Every symbol carries two complementary type signatures: (1) its <strong>Syntactic Formation Type (Arity / AST Sort Signature)</strong> specifying how it constructs a syntactic term or formula (e.g., <code>Class.Expression \226\134\146 Class.Expression</code> for a unary functional symbol, <code>Class.Expression \226\134\146 Fm</code> for a unary predicate symbol, <code>Fm \195\151 Fm \226\134\146 Fm</code> for a binary logical connective, and <code>Variable \195\151 Fm \226\134\146 Class.Expression</code> for the class comprehension binder <code>{x | \240\157\155\151}</code>), and (2) its <strong>Semantic Interpretation Type</strong> under Tarski valuation <code>\226\159\166\194\183\226\159\167</code> (e.g., <code>Class \226\134\146 Class</code> or <code>Class \226\134\146 Bool</code>).</li>\n" ^
-    "        <li><strong>The Four Non-Variable Symbol Classes</strong>: (a) <strong>Functional Symbols</strong> (0-ary constants <code>\226\136\133, \240\157\146\177, On, \207\137 : Class.Expression</code>; unary/binary/mixfix term constructors <code>\240\157\146\171(X), \226\139\131X, \226\139\130X, Dom(F), A\226\136\170B, A\226\136\169B, F(x), f[A], {a}, {a,b}, (A,B), |C|, Restrict(F,A), TransfiniteRec(G)</code>); (b) <strong>Predicate Symbols</strong> (primitive <code>\226\136\136, =</code> and defined prefix/infix/postfix relation constructors <code>\226\138\134, \226\170\175, \226\137\186, set, proper, singleton, set-valued, concentrated set values, flat proper values, family, class-function, injective, function, Tr, Ord, Card, Ind, Hereditary, Powerful, Pairful, Tight, universe</code> producing formulas in <code>Fm</code>); (c) <strong>Logical Connectives</strong> (<code>\194\172, \226\136\167, \226\136\168, \226\128\148\226\134\146, \226\159\183, \226\138\164, \226\138\165</code> on <code>Fm</code>); and (d) <strong>Variable-Binding Operators (Binders)</strong> (quantifiers <code>\226\136\128, \226\136\131, \226\136\131!, !</code>, class comprehension <code>{x | \240\157\155\151}</code>, descriptors <code>\206\185, \207\132, \206\181</code>, abstraction <code>\206\187, \206\160, \206\163</code>, and explicit substitution <code>let v = t in \240\157\155\151</code>).</li>\n" ^
+    "        <li><strong>The Four Non-Variable Symbol Classes</strong>: (a) <strong>Functional Symbols</strong> (0-ary constants <code>\226\136\133, \240\157\146\177, On, \207\137 : Class.Expression</code>; unary/binary/mixfix term constructors <code>\240\157\146\171(X), \226\139\131X, \226\139\130X, Dom(F), A\226\136\170B, A\226\136\169B, F(x), f[A], {a}, {a,b}, (A,B), |C|, Restrict(F,A), TransfiniteRec(G)</code>); (b) <strong>Predicate Symbols</strong> (primitive <code>\226\136\136, =</code> and defined prefix/infix/postfix relation constructors <code>\226\138\134, \226\170\175, \226\137\186, set, proper, singleton, set-valued, concentrated set values, flat proper values, family, class-function, injective, function, Tr, Ord, Card, Ind, Hereditary, Powerful, Pairful, Tight, universe</code> producing formulas in <code>Fm</code>); (c) <strong>Logical Connectives</strong> (<code>\194\172, \226\136\167, \226\136\168, \226\128\148\226\134\146, \226\159\183, \226\138\164, \226\138\165</code> on <code>Fm</code>); and (d) <strong>Variable-Binding Operators (Binders)</strong> (quantifiers <code>\226\136\128, \226\136\131, \226\136\131!, !</code>, class comprehension <code>{x | \240\157\155\151}</code>, descriptors <code>\206\185, \206\181</code>, abstraction <code>\206\187, \206\160, \206\163</code>, and explicit substitution <code>let v = t in \240\157\155\151</code>).</li>\n" ^
     "      </ul>\n" ^
     "    </div>\n" ^
     "  </section>\n" ^

@@ -826,22 +826,26 @@ struct
       right_fold judgs_ltx
     end
 
+  (* [WHY] Hygiene side conditions use the FACTBOOK section 6 forms: Fm.FFI(t, x, phi) with
+     the order (what, instead of what, where), and "x occurs free in phi" as Fm.IFV(x, phi),
+     never as Enc(x) in FV(phi). The variable is a plain Variable argument (no quotation
+     brackets), and phi is a formula (Fm), not a Bool. *)
   fun fmt_side_condition_unicode sc =
     case sc of
-      SideFFI (k, x, phi) => "FFI(" ^ k ^ ", " ^ u_langle ^ x ^ u_rangle ^ ", (" ^ phi ^ ":Bool))"
-    | SideNFV (v, tm) => u_not ^ "(Enc(" ^ u_lwcurly ^ v ^ u_rwcurly ^ ") " ^ u_in ^ " FV(" ^ tm ^ "))"
+      SideFFI (k, x, phi) => "Fm.FFI(" ^ k ^ ", " ^ x ^ ", " ^ phi ^ ")"
+    | SideNFV (v, tm) => u_not ^ "Fm.IFV(" ^ v ^ ", " ^ tm ^ ")"
     | SideFresh (v, ctx) => "Fresh(" ^ v ^ ", " ^ ctx ^ ")"
-    | SideIsFreeFor (t, x, phi) => "isFreeFor(" ^ t ^ ", " ^ x ^ ", " ^ phi ^ ")"
-    | SideFV (v, phi) => "Enc(" ^ v ^ ") " ^ u_in ^ " FV(" ^ phi ^ ")"
+    | SideIsFreeFor (t, x, phi) => "Fm.FFI(" ^ t ^ ", " ^ x ^ ", " ^ phi ^ ")"
+    | SideFV (v, phi) => "Fm.IFV(" ^ v ^ ", " ^ phi ^ ")"
     | SideCustom s => s
 
   fun fmt_side_condition_latex sc =
     case sc of
-      SideFFI (k, x, phi) => "\\mathrm{FFI}(" ^ sml_term_to_latex k ^ ", \\langle " ^ x ^ " \\rangle, (" ^ phi ^ ":\\mathsf{Bool}))"
-    | SideNFV (v, tm) => "\\neg (\\mathrm{Enc}(\\lbrace\\!\\!\\lvert " ^ var_to_latex v ^ " \\rvert\\!\\!\\rbrace) \\in \\mathrm{FV}(" ^ sml_term_to_latex tm ^ "))"
+      SideFFI (k, x, phi) => "\\mathrm{Fm.FFI}(" ^ sml_term_to_latex k ^ ", " ^ var_to_latex x ^ ", " ^ sml_term_to_latex phi ^ ")"
+    | SideNFV (v, tm) => "\\neg \\mathrm{Fm.IFV}(" ^ var_to_latex v ^ ", " ^ sml_term_to_latex tm ^ ")"
     | SideFresh (v, ctx) => "\\mathrm{Fresh}(" ^ var_to_latex v ^ ", " ^ sml_term_to_latex ctx ^ ")"
-    | SideIsFreeFor (t, x, phi) => "\\mathrm{isFreeFor}(" ^ sml_term_to_latex t ^ ", " ^ var_to_latex x ^ ", " ^ sml_term_to_latex phi ^ ")"
-    | SideFV (v, phi) => "\\mathrm{Enc}(" ^ var_to_latex v ^ ") \\in \\mathrm{FV}(" ^ sml_term_to_latex phi ^ ")"
+    | SideIsFreeFor (t, x, phi) => "\\mathrm{Fm.FFI}(" ^ sml_term_to_latex t ^ ", " ^ var_to_latex x ^ ", " ^ sml_term_to_latex phi ^ ")"
+    | SideFV (v, phi) => "\\mathrm{Fm.IFV}(" ^ var_to_latex v ^ ", " ^ sml_term_to_latex phi ^ ")"
     | SideCustom s => sml_term_to_latex s
 
   (* Self-Test Suite *)

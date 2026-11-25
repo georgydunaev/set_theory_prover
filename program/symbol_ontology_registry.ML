@@ -418,77 +418,77 @@ struct
 fun raw_kernel_metadata slug =
   case slug of
       "class-comprehension.html" =>
-        ("HC (CpKappa of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML:554]",
+        ("HC (CpKappa of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
          "1. Bound variable x : Variable (default type Class, never Set); 2. Formula matrix \240\157\155\151 : Fm (= Bool.Expression)",
          "YES \226\128\148 Variable-Binding Class-Forming Functional Symbol (Binder, Syntactic Signature: Variable \195\151 Fm \226\134\146 Class.Expression). All three tokens '{', '|', and '}' in { x | \240\157\155\151 } link to this single symbol page.",
          ["RulClassComprehension"])
     | "impl-conn.html" =>
-        ("HP (TpImpl of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML:651]",
+        ("HP (TpImpl of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
          "1. Antecedent formula \240\157\155\130 : Fm; 2. Consequent formula \240\157\155\131 : Fm",
          "No \226\128\148 Binary Logical Connective (Formula-Forming Symbol, Syntactic Signature: Fm \195\151 Fm \226\134\146 Fm)",
          ["AxmPropWeakening", "AxmPropFrege", "RulModusPonens"])
     | "iff-conn.html" =>
-        ("HP (TpIff of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML:652]",
+        ("HP (TpIff of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
          "1. Left formula \240\157\155\130 : Fm; 2. Right formula \240\157\155\131 : Fm",
          "No \226\128\148 Binary Logical Connective (Logical Equivalence, Syntactic Signature: Fm \195\151 Fm \226\134\146 Fm)",
          ["DefIff"])
     | "and-conn.html" =>
-        ("HP (TpAnd of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML:653]",
+        ("HP (TpAnd of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
          "1. Left conjunct \240\157\155\130 : Fm; 2. Right conjunct \240\157\155\131 : Fm",
          "No \226\128\148 Binary Logical Connective (Conjunction, Syntactic Signature: Fm \195\151 Fm \226\134\146 Fm)",
          ["AxmPropConjLeft", "AxmPropConjRight", "AxmPropConjIntro"])
     | "or-conn.html" =>
-        ("HP (TpOr of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML:654]",
+        ("HP (TpOr of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
          "1. Left disjunct \240\157\155\130 : Fm; 2. Right disjunct \240\157\155\131 : Fm",
          "No \226\128\148 Binary Logical Connective (Disjunction, Syntactic Signature: Fm \195\151 Fm \226\134\146 Fm)",
          ["AxmPropDisjLeft", "AxmPropDisjRight", "AxmPropDisjElim"])
     | "neg-conn.html" =>
-        ("HP (TpNeg of 'Truth_EXP)  [in datatype Truth_p, typetheory.ML:650]",
+        ("HP (TpNeg of 'Truth_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Negated formula \240\157\155\130 : Fm",
          "No \226\128\148 Unary Logical Connective (Negation, Syntactic Signature: Fm \226\134\146 Fm)",
          ["AxmPropNegElim", "AxmPropNegIntro", "AxmPropExcludedMiddle"])
     | "top-const.html" =>
-        ("HP TpTop  [in datatype Truth_p, typetheory.ML:649]",
+        ("HP TpTop  [in datatype Truth_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          "No \226\128\148 0-ary Logical Formula Constant (Verum, Syntactic Signature: Fm)",
          ["AxmPropVerum"])
     | "bot-const.html" =>
-        ("HP TpBot  [in datatype Truth_p, typetheory.ML:648]",
+        ("HP TpBot  [in datatype Truth_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          "No \226\128\148 0-ary Logical Formula Constant (Falsum, Syntactic Signature: Fm)",
          ["AxmPropExFalso"])
     | "forall-binder.html" =>
-        ("HP (TpFora of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML:655]",
+        ("HP (TpFora of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML]",
          "1. Domain conglomerate A : UCol (default Class); 2. Bound variable x : Variable; 3. Body \240\157\155\151 : Fm",
          "YES \226\128\148 Universal Quantifier Binder (Syntactic Signature: (Variable : Type) \195\151 Fm \226\134\146 Fm; and bounded macro \226\136\128(x\226\136\136Y),\240\157\155\151)",
          ["RulForallInstantiation", "RulForallAbstraction"])
     | "exists-binder.html" =>
-        ("HP (TpExis of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML:656]",
+        ("HP (TpExis of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML]",
          "1. Domain conglomerate A : UCol (default Class); 2. Bound variable x : Variable; 3. Body \240\157\155\151 : Fm",
          "YES \226\128\148 Existential Quantifier Binder (Syntactic Signature: (Variable : Type) \195\151 Fm \226\134\146 Fm; and bounded macro \226\136\131(x\226\136\136Y),\240\157\155\151)",
          ["RulExistsInstantiation", "RulExistsAbstraction"])
     | "uniq-binder.html" =>
-        ("HP (TpUniq of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML:657]",
+        ("HP (TpUniq of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML]",
          "1. Domain conglomerate A : UCol; 2. Bound variable v : Variable; 3. Body \240\157\155\151 : Fm",
          "YES \226\128\148 At-Most-One Uniqueness Binder (Syntactic Signature: (Variable : Type) \195\151 Fm \226\134\146 Fm)",
          ["DefAtMostOneBinder"])
     | "exists-uniq-binder.html" =>
-        ("HP (TpExisUniq of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML:658]",
+        ("HP (TpExisUniq of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML]",
          "1. Domain conglomerate A : UCol; 2. Bound variable v : Variable; 3. Body \240\157\155\151 : Fm",
          "YES \226\128\148 Unique Existence Quantifier Binder (Syntactic Signature: (Variable : Type) \195\151 Fm \226\134\146 Fm)",
          ["DefExistsUniqueBinder"])
     | "iota-binder.html" =>
-        ("HC (CpIota of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML:573]",
+        ("HC (CpIota of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
          "1. Bound variable x : Variable (type Class); 2. Defining formula \240\157\155\151 : Fm",
          "YES \226\128\148 Definite Description Term-Forming Binder (Syntactic Signature: (Variable : Class) \195\151 Fm \226\134\146 Class.Expression)",
          ["DefExistsUniqueBinder"])
     | "eps-binder.html" =>
-        ("HC (CpEps of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML:572]",
+        ("HC (CpEps of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
          "1. Bound variable x : Variable (type Class); 2. Matrix formula \240\157\155\151 : Fm",
          "YES \226\128\148 Hilbert Indefinite Choice / Tau Term-Forming Binder (Syntactic Signature: (Variable : Class) \195\151 Fm \226\134\146 Class.Expression)",
          ["AxmSizeLimitation"])
     | "lambda-binder.html" =>
-        ("EFun of (UCol * 'a LBound_id)  [in datatype EXP, typetheory.ML:802]",
+        ("MKTD2: Lam of string * Term * Term  [DependentSyntax.Term, dependent_syntax.ML]; MKTD1 has no lambda",
          "1. Domain type A : UCol; 2. Bound variable x : Variable; 3. Body term t(x)",
          "YES \226\128\148 Function / Class-Family Abstraction Binder (Syntactic Signature: (Variable : A) \195\151 B.Expression \226\134\146 (\206\160(x:A),B(x)).Expression)",
          ["DefPiPredicateModel"])
@@ -503,122 +503,122 @@ fun raw_kernel_metadata slug =
          "YES \226\128\148 Dependent Product Binder / Conglomerate Type Constructor (Syntactic Signature: Class.Expression \226\134\146 Class.Expression)",
          ["DefPiPredicateModel"])
     | "in-pred.html" =>
-        ("HP (TpIn of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML:659]",
+        ("HP (TpIn of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML]",
          "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
          "No \226\128\148 Primitive Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Fm)",
          ["RulClassComprehension", "AxmExtensionality", "AxmHeredity", "AxmExponent", "AxmRegularity", "AxmSizeLimitation", "AxmOmegaIsSet", "AxmTarskiUniverses"])
     | "notin-pred.html" =>
-        ("HP (TpNeg (HP (TpIn (x, Y))))  [in datatype Truth_p, typetheory.ML:650,659]",
+        ("HP (TpNeg (HP (TpIn (x, Y))))  [in datatype Truth_p, typetheory.ML,659]",
          "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
          "No \226\128\148 Defined Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Fm)",
          ["DefEmptySet"])
     | "eq-pred.html" =>
-        ("HP (TpEq of (UCol * 'a * 'a))  [in datatype Truth_p, typetheory.ML:660]",
+        ("HP (TpEq of (UCol * 'a * 'a))  [in datatype Truth_p, typetheory.ML]",
          "1. Sort A : UCol; 2. Left term X : A.Expression; 3. Right term Y : A.Expression",
          "No \226\128\148 Binary Infix Identity Predicate Symbol (Syntactic Signature: A.Expression \195\151 A.Expression \226\134\146 Fm)",
          ["AxmLeftInSound", "AxmRightInSound", "AxmExtensionality"])
     | "neq-pred.html" =>
-        ("HP (TpNeg (HP (TpEq (A, X, Y))))  [in datatype Truth_p, typetheory.ML:650,660]",
+        ("HP (TpNeg (HP (TpEq (A, X, Y))))  [in datatype Truth_p, typetheory.ML,660]",
          "1. Sort A : UCol; 2. Left term X : A.Expression; 3. Right term Y : A.Expression",
          "No \226\128\148 Defined Binary Infix Inequality Predicate Symbol (Syntactic Signature: A.Expression \195\151 A.Expression \226\134\146 Fm)",
          ["AxmExtensionality"])
     | "sub-pred.html" =>
-        ("HP (TpSub of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML:679]",
+        ("HP (TpSub of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML]",
          "1. Subclass term X : Class.Expression; 2. Superclass term Y : Class.Expression",
          "No \226\128\148 Defined Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Fm)",
          ["DefSubclass"])
     | "set-pred.html" =>
-        ("HP (TpSet of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:661]",
+        ("HP (TpSet of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Class term X : Class.Expression",
          "No \226\128\148 Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefIsSet"])
     | "proper-pred.html" =>
-        ("HP (TpProper of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:662]",
+        ("HP (TpProper of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Class term K : Class.Expression",
          "No \226\128\148 Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefIsProperClass"])
     | "emptyset-const.html" =>
-        ("HC CpEmptySet  [in datatype Class_p, typetheory.ML:555]",
+        ("HC CpEmptySet  [in datatype Class_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          "No \226\128\148 Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)",
          ["DefEmptySet"])
     | "universal-class-const.html" =>
-        ("HC CpSets  [in datatype Class_p, typetheory.ML:556]",
+        ("HC CpSets  [in datatype Class_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          "No \226\128\148 Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)",
          ["DefUniversalClass"])
     | "power-op.html" =>
-        ("HC (CpPower of 'Class_EXP)  [in datatype Class_p, typetheory.ML:559]",
+        ("HC (CpPower of 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. Class term K : Class.Expression",
          "No \226\128\148 Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression \226\134\146 Class.Expression)",
          ["DefPowerClass"])
     | "trans-pred.html" =>
-        ("HP (TpTrans of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:664]",
+        ("HP (TpTrans of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Class term X : Class.Expression",
          "No \226\128\148 Defined Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefTransitiveClass"])
     | "ord-pred.html" =>
-        ("HP (TpOrd of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:670]",
+        ("HP (TpOrd of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Class term X : Class.Expression",
          "No \226\128\148 Defined Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefOrdinalClass"])
     | "on-const.html" =>
-        ("HC CpOn  [in datatype Class_p, typetheory.ML:557]",
+        ("HC CpOn  [in datatype Class_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          "No \226\128\148 Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)",
          ["DefClassOfOrdinals"])
     | "bigunion-op.html" =>
-        ("HC (CpUnion of 'Class_EXP)  [in datatype Class_p, typetheory.ML:570]",
+        ("HC (CpUnion of 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. Class family term X : Class.Expression",
          "No \226\128\148 Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression \226\134\146 Class.Expression)",
          ["DefUnaryUnion"])
     | "biginter-op.html" =>
-        ("HC (CpInter of 'Class_EXP)  [in datatype Class_p, typetheory.ML:569]",
+        ("HC (CpInter of 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. Class family term X : Class.Expression",
          "No \226\128\148 Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression \226\134\146 Class.Expression)",
          ["DefUnaryIntersection"])
     | "binunion-op.html" =>
-        ("HC (CpBinUnion of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:568]",
+        ("HC (CpBinUnion of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML]",
          "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
          "No \226\128\148 Binary Infix Functional Symbol (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression)",
          ["DefBinaryUnion"])
     | "bininter-op.html" =>
-        ("HC (CpBinInter of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:567]",
+        ("HC (CpBinInter of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML]",
          "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
          "No \226\128\148 Binary Infix Functional Symbol (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression)",
          ["DefBinaryIntersection"])
     | "dom-op.html" =>
-        ("HC (CpDom of 'Class_EXP)  [in datatype Class_p, typetheory.ML:560]",
+        ("HC (CpDom of 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. Relation/family class term F : Class.Expression",
          "No \226\128\148 Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression \226\134\146 Class.Expression)",
          ["DefBigDomain"])
     | "valof-op.html" =>
-        ("HC (CpValOf of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:566]",
+        ("HC (CpValOf of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML]",
          "1. Relation/function class term F : Class.Expression; 2. Argument class term x : Class.Expression",
          "No \226\128\148 Binary Application Functional Symbol (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression)",
          ["DefValueAtArg"])
     | "image-op.html" =>
-        ("HC (CpImage of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:563]",
+        ("HC (CpImage of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML]",
          "1. Relation/function class term f : Class.Expression; 2. Subdomain class term A : Class.Expression",
          "No \226\128\148 Binary Mixfix Functional Symbol (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression)",
          ["DefRelationalImage"])
     | "singleton-op.html" =>
-        ("HC (CpSingleton of 'Class_EXP)  [in datatype Class_p, typetheory.ML:561]",
+        ("HC (CpSingleton of 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. Element class term a : Class.Expression",
          "No \226\128\148 Unary Mixfix Functional Symbol {a} (Syntactic Signature: Class.Expression \226\134\146 Class.Expression)",
          ["DefSingletonSet"])
     | "singleton-pred.html" =>
-        ("HP (TpSingleton of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:672]",
+        ("HP (TpSingleton of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Class term s : Class.Expression",
          "No \226\128\148 Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefIsSingleton"])
     | "upair-op.html" =>
-        ("HC (CpUPair of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:564]",
+        ("HC (CpUPair of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML]",
          "1. First element term a : Class.Expression; 2. Second element term b : Class.Expression",
          "No \226\128\148 Binary Mixfix Functional Symbol {a, b} (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression)",
          ["DefUnorderedPair"])
     | "opair-op.html" =>
-        ("HC (CpOPair of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML:565]",
+        ("HC (CpOPair of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML]",
          "1. First component term A : Class.Expression; 2. Second component term B : Class.Expression",
          "No \226\128\148 Binary Mixfix Functional Symbol (A, B) (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression)",
          ["DefDunaevOrderedPair"])
@@ -628,37 +628,37 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 Binary Functional Symbol opairK(a, b) (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression)",
          ["DefKuratowskiPair"])
     | "set-valued-pred.html" =>
-        ("HP (TpSetValued of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:675]",
+        ("HP (TpSetValued of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Relation class term F : Class.Expression",
          "No \226\128\148 Unary Hyphenated Postfix Predicate Symbol (Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefIsSetValued"])
     | "concentrated-pred.html" =>
-        ("HP (TpConcentrated of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:673]",
+        ("HP (TpConcentrated of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Relation class term F : Class.Expression",
          "No \226\128\148 Single Multi-Word Unary Postfix Predicate Symbol 'concentrated set values' (Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefHasConcentratedValues"])
     | "flat-pred.html" =>
-        ("HP (TpFlat of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:672]",
+        ("HP (TpFlat of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Relation class term F : Class.Expression",
          "No \226\128\148 Single Multi-Word Unary Postfix Predicate Symbol 'flat proper values' (Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefFlatValues"])
     | "family-pred.html" =>
-        ("HP (TpFamily of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:674]",
+        ("HP (TpFamily of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Relation class term F : Class.Expression",
          "No \226\128\148 Unary Postfix Predicate Symbol (Set-and-Class-Valued Family, Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefFamily"])
     | "class-func-pred.html" =>
-        ("HP (TpClassFunc of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:676]",
+        ("HP (TpClassFunc of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Family class term F : Class.Expression",
          "No \226\128\148 Unary Hyphenated Postfix Predicate Symbol (Class-Function, Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefClassFunction"])
     | "injective-pred.html" =>
-        ("HP (TpInjective of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:677]",
+        ("HP (TpInjective of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Class-function term F : Class.Expression",
          "No \226\128\148 Unary Postfix Predicate Symbol (Injectivity, Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefInjectiveClassFunction"])
     | "func-pred.html" =>
-        ("HP (TpFunc of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:678]",
+        ("HP (TpFunc of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Class-function term f : Class.Expression",
          "No \226\128\148 Unary Postfix Predicate Symbol (Set-Sized Function, Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefSetFunction"])
@@ -673,47 +673,47 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Fm)",
          ["DefSemiSingletonSubclass"])
     | "card-leq-pred.html" =>
-        ("HP (TpLessEq of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML:681]",
+        ("HP (TpLessEq of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML]",
          "1. Domain class term A : Class.Expression; 2. Codomain class term B : Class.Expression",
          "No \226\128\148 Binary Infix Predicate Symbol (Cardinality Injection Preorder, Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Fm)",
          ["DefCardLessEq"])
     | "card-lt-pred.html" =>
-        ("HP (TpLess of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML:680]",
+        ("HP (TpLess of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML]",
          "1. Smaller class term A : Class.Expression; 2. Larger class term B : Class.Expression",
          "No \226\128\148 Binary Infix Predicate Symbol (Strict Cardinality Order, Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Fm)",
          ["DefCardLess"])
     | "card-op.html" =>
-        ("HC (CpCard of 'Class_EXP)  [in datatype Class_p, typetheory.ML:571]",
+        ("HC (CpCard of 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. Class term C : Class.Expression",
          "No \226\128\148 Unary Mixfix Functional Symbol |C| (Syntactic Signature: Class.Expression \226\134\146 Class.Expression)",
          ["DefCardinality"])
     | "card-pred.html" =>
-        ("HP (TpCard of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:671]",
+        ("HP (TpCard of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Class term K : Class.Expression",
          "No \226\128\148 Unary Prefix Predicate Symbol (Cardinal Class, Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefIsCardinal"])
     | "hereditary-pred.html" =>
-        ("HP (TpHereditary of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:665]",
+        ("HP (TpHereditary of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Class term U : Class.Expression",
          "No \226\128\148 Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefHereditaryClass"])
     | "powerful-pred.html" =>
-        ("HP (TpPowerful of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:666]",
+        ("HP (TpPowerful of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Class term U : Class.Expression",
          "No \226\128\148 Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefPowerfulClass"])
     | "pairful-pred.html" =>
-        ("HP (TpPairful of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:667]",
+        ("HP (TpPairful of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Class term U : Class.Expression",
          "No \226\128\148 Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefPairfulClass"])
     | "tight-pred.html" =>
-        ("HP (TpTight of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:668]",
+        ("HP (TpTight of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Class term U : Class.Expression",
          "No \226\128\148 Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefTightClass"])
     | "universe-pred.html" =>
-        ("HP (TpUniverse of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:663]",
+        ("HP (TpUniverse of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Class term U : Class.Expression",
          "No \226\128\148 Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefGrothendieckUniverse"])
@@ -738,62 +738,62 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 Unary Prefix Predicate Symbol (Set-Theoretic Model of Natural Numbers, Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefNaturalNumberModels"])
     | "ind-pred.html" =>
-        ("HP (TpInd of 'Class_EXP)  [in datatype Truth_p, typetheory.ML:669]",
+        ("HP (TpInd of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Class term X : Class.Expression",
          "No \226\128\148 Unary Prefix Predicate Symbol (Narrowest Peano Successor-Inductive Class, Syntactic Signature: Class.Expression \226\134\146 Fm)",
          ["DefInductiveClass"])
     | "omega-const.html" =>
-        ("HC CpOmega  [in datatype Class_p, typetheory.ML:558]",
+        ("HC CpOmega  [in datatype Class_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          "No \226\128\148 0-ary Functional Symbol / Class Constant (Smallest Successor-Inductive Ordinal \207\137, Syntactic Signature: Class.Expression)",
          ["DefOmega"])
     | "class-if-then-else.html" =>
-        ("EIf of (Truth_Expre sion * 'a_expre sion * 'a_expre sion)  [in datatype Class_p, typetheory.ML:562]",
+        ("EIf of (Truth_Expre sion * 'a_expre sion * 'a_expre sion)  [in datatype Class_p, typetheory.ML]",
          "1. Condition \240\157\155\153 : Fm/Bool; 2. Then-class A : Class.Expression; 3. Else-class B : Class.Expression",
          "No \226\128\148 3-ary Mixfix Functional Symbol (Syntactic Signature: Fm \195\151 Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression; all tokens IF, THEN, ELSE, FI link here)",
          ["DefClassConditional"])
     | "simple-if.html" =>
-        ("EIf of (UCol * 'Truth_EXP * 'a * 'a)  [in datatype EXP, typetheory.ML:806]",
+        ("EIf of (UCol * 'Truth_EXP * 'a * 'a)  [in datatype EXP, typetheory.ML]",
          "1. Target type T\226\130\145 : Type; 2. Condition b : Bool; 3. True branch t\226\130\129 : T\226\130\145; 4. False branch t\226\130\130 : T\226\130\145",
          "No \226\128\148 4-ary Polymorphic Functional Symbol",
          ["DefSimpleConditional"])
     | "conditionals-if-dep.html" =>
-        ("EIfDep / ifDep_axm_entry  [Dependent Conditional, foundations.ML / entries.ML (3.24 DefDependentConditional)]",
+        ("No constructor: defined symbol 3.24 DefDependentConditional (an allowlisted unchecked postulate, FACTBOOK section 3)",
          "1. Type family T\226\130\145 : Bool \226\134\146 Type; 2. Condition b : Bool; 3. True branch t\226\130\129 : \226\159\166T\226\130\145(\226\138\164)\226\159\167; 4. False branch t\226\130\130 : \226\159\166T\226\130\145(\226\138\165)\226\159\167",
          "No \226\128\148 Dependent Conditional Functional Symbol",
          ["DefDependentConditional"])
     | "let-binder.html" =>
-        ("ELet of (UCol * UCol * 'a * 'b LBound_id)  [in datatype EXP, typetheory.ML:804]",
+        ("MKTD1: ESubst (explicit substitution, displayed as let)  [expression layer, typetheory.ML]; MKTD2: Let of string * Term * Term * Term  [dependent_syntax.ML]",
          "1. Bound variable v : Variable; 2. Substituend term t : A.Expression; 3. Body expression \240\157\155\151 : B.Expression",
          "YES \226\128\148 Explicit Substitution Binder (let v = t in \240\157\155\151, Syntactic Signature: Variable \195\151 A.Expression \195\151 B.Expression \226\134\146 B.Expression)",
          ["DefMetaInstantiation"])
     | "in-let-kw.html" =>
-        ("ELet of (UCol * UCol * 'a * 'b LBound_id)  [in datatype EXP, typetheory.ML:804]",
+        ("MKTD1: ESubst (explicit substitution, displayed as let)  [expression layer, typetheory.ML]; MKTD2: Let of string * Term * Term * Term  [dependent_syntax.ML]",
          "Delimiter separating binding v = t from body \240\157\155\151 in let v = t in \240\157\155\151",
-         "YES \226\128\148 Part of Explicit Substitution Binder (ELet)",
+         "YES \226\128\148 Part of Explicit Substitution Binder (ESubst in MKTD1, Let in MKTD2)",
          ["DefMetaInstantiation"])
     | "enc.html" =>
-        ("Stage 1a: CpEnc :: Class_p  |  Stage 1b: CHEnc :: Class.Expre  |  Stage 1c: CEnc / CEnc_LargeObj_Class_Expression :: Large.Obj.Expression ==> Class.Expression  [typetheory.ML:574]",
+        ("Stage 1a: CpEnc :: Class_p  |  Stage 1b: CHEnc :: Class.Expre  |  Stage 1c: CEnc / CEnc_LargeObj_Class_Expression :: Large.Obj.Expression ==> Class.Expression  [typetheory.ML]",
          "1. Syntactic sort A.Expression; 2. Syntactic term u : A.Expression",
          "No \226\128\148 Primitive Metatheoretic Functional Symbol (Goedel-Dunaev Encoding, Syntactic Signature: A.Expression \226\134\146 Class.Expression)",
          ["DefClassConditional", "DefMetaGeneralisation"])
     | "hygiene-ffi-fv.html" =>
-        ("HC (CpFV of (UCol * 'a)), HC (CpCtxFV of 'Ctx_EXP), HP (TpIFV ...), HP (TpFFI ...)  [typetheory.ML:575-576, 683, 760-772]",
+        ("HC (CpFV of (UCol * 'a)), HC (CpCtxFV of 'Ctx_EXP), HP (TpIFV ...), HP (TpFFI ...)  [typetheory.ML-576, 683, 760-772]",
          "FV: 1. Expression e : A.Expression; IFV: 1. Variable v, 2. Expression e; FFI: 1. Term t : X.Expression, 2. Variable x : Variable, 3. Formula \240\157\155\151 : Fm",
          "No \226\128\148 Primitive Syntactic Hygiene Functional & Predicate Symbols",
          ["RulForallInstantiation", "RulForallAbstraction", "DefClassConditional"])
     | "fv-op.html" =>
-        ("HC (CpFV of 'Large_Obj_Term_EXPRESSION), HC (CpCtxFV of 'Ctx_EXPRESSION)  [in datatype Class_p, typetheory.ML:599-600]",
+        ("HC (CpFV of 'Large_Obj_Term_EXPRESSION), HC (CpCtxFV of 'Ctx_EXPRESSION)  [in datatype Class_p, typetheory.ML-600]",
          "1. Syntactic expression e : A.Expression (Fm, Ctx, or ClassTerm)",
          "No \226\128\148 Type-Qualified Metatheoretic Functional Symbol (Fm.FV, Ctx.FV, ClassTerm.FV, Syntactic Signature: A.Expression \226\134\146 Class.Expression)",
          ["DefClassConditional", "DefMetaGeneralisation"])
     | "ifv-pred.html" =>
-        ("Stage 1a: TpIFV of ('Variable_EXPRESSION * 'TERM) :: Truth_p  |  Stage 1b: HPIFV :: Truth.Expre  |  Stage 1c: FIFV :: Variable.Expression * Large.Term.Expression ==> Fm  [typetheory.ML:806, 02_globvars.ML:371]",
+        ("Stage 1a: TpIFV of ('Variable_EXPRESSION * 'TERM) :: Truth_p  |  Stage 1b: HPIFV :: Truth.Expre  |  Stage 1c: FIFV :: Variable.Expression * Large.Term.Expression ==> Fm  [typetheory.ML, 02_globvars.ML:371]",
          "1. Target variable v : Variable.Expression; 2. Syntactic expression e : Large.Term.Expression (Fm, Ctx, or ClassTerm)",
          "No \226\128\148 2-ary Type-Qualified Metatheoretic Free-Variable Predicate Symbol (Not a Binder)",
          ["DefClassConditional", "DefMetaGeneralisation"])
     | "ffi-pred.html" =>
-        ("Stage 1a: TpFFI of ('TERM * 'TERM * 'Variable_EXPRESSION) :: Truth_p  |  Stage 1b: HPFFI :: Truth.Expre  |  Stage 1c: FFFI (\240\157\155\151, t, x) / FFFI_Term_Variable_Term_Truth_Expression (t, x, \240\157\155\151) :: Fm  [typetheory.ML:798, 02_globvars.ML:278,370,414]",
+        ("Stage 1a: TpFFI of ('TERM * 'TERM * 'Variable_EXPRESSION) :: Truth_p  |  Stage 1b: HPFFI :: Truth.Expre  |  Stage 1c: FFFI (\240\157\155\151, t, x) / FFFI_Term_Variable_Term_Truth_Expression (t, x, \240\157\155\151) :: Fm  [typetheory.ML, 02_globvars.ML:278,370,414]",
          "In SML AST TpFFI(\240\157\155\151, t, x): 1. Target expression \240\157\155\151 : Large.Term.Expression (where_in); 2. Replacement term t : Large.Term.Expression (with_what); 3. Target variable x : Variable.Expression (instead_of). Displayed by dStr (03_printers.ML:2606) in 3-argument surface order Fm.FFI((t:X.Expression), x, \240\157\155\151).",
          "No \226\128\148 3-ary Type-Qualified Metatheoretic Capture-Avoidance Predicate Symbol (Not a Binder)",
          ["RulForallInstantiation", "RulExistsInstantiation", "AxmMetaClassComprehension"])
@@ -803,7 +803,7 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 3-ary Metatheoretic Hygiene Predicate Symbol (Not a Binder)",
          ["RulForallAbstraction", "RulExistsAbstraction"])
     | "turnstile-derivability.html" =>
-        ("HP (TpHolds of ('Theory_EXP * 'Ctx_EXP * 'Truth_Expression_EXP))  [in datatype Truth_p, typetheory.ML:682]",
+        ("HP (TpHolds of ('Theory_EXP * 'Ctx_EXP * 'Truth_Expression_EXP))  [in datatype Truth_p, typetheory.ML]",
          "1. Formal theory \240\157\146\178 : Theory; 2. Hypothesis context \206\147 : Ctx; 3. Formula \240\157\155\151 : Fm",
          "No \226\128\148 Ternary Metatheoretic Derivability Predicate Symbol (\240\157\146\178, \206\147 \226\138\162 \240\157\155\151, Syntactic Signature: Theory \195\151 Ctx \195\151 Fm \226\134\146 Fm)",
          ["AxmSoundnessOfFullTheory", "DefMetaInstantiation", "DefMetaGeneralisation", "DefMetaConecessitation"])
@@ -863,7 +863,7 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 Defined Ternary Prefix Functional Symbol (Reduced Object-Level Variable Substitution, Syntactic Signature: Class.Expression \195\151 Class.Expression \195\151 Class.Expression \226\134\146 Class.Expression)",
          ["DefReducedVarSubst"])
     | "quotation.html" =>
-        ("EQuote / Explicit Syntax Quotation \226\128\185e\226\128\186  [in datatype EXP, typetheory.ML]",
+        ("HQuote of 'w_expression: quotation \226\128\185e\226\128\186  [expression layer, typetheory.ML]",
          "1. Object-level expression e : A (reified to its syntactic AST object \226\128\185e\226\128\186 : A.Expression)",
          "No \226\128\148 Reflection / Quotation Operator (Syntactic Signature: A \226\134\146 A.Expression)",
          ["DefMetaConecessitation"])
@@ -872,15 +872,10 @@ fun raw_kernel_metadata slug =
          "1. Metalevel syntactic expression u : A.Expression spliced into a quotation \226\128\185...\226\128\186 or evaluated",
          "No \226\128\148 Reflection / Antiquotation Splicing Operator (Syntactic Signature: A.Expression \226\134\146 A)",
          ["DefMetaInstantiation"])
-    | "binder-brackets.html" =>
-        ("EEval / Semantic Valuation Brackets \226\159\166u\226\159\167  [in datatype EXP, typetheory.ML:805]",
-         "1. Syntactic expression u : A.Expression evaluated into semantic domain A",
-         "No \226\128\148 Semantic Valuation / Scope Delimiter (Syntactic Signature: A.Expression \226\134\146 A)",
-         ["AxmSoundnessOfFullTheory"])
     | "metalevel-brackets.html" =>
-        ("LBound_id / Binder-Variable Splice Braces \226\166\131v\226\166\132  [in typetheory.ML]",
-         "1. Syntactic variable identifier v : Variable spliced into a binding occurrence",
-         "No \226\128\148 Metalevel Binder-Variable Splice Delimiter (Syntactic Signature: Variable \226\134\146 BinderSite)",
+        ("IVariable_t: a variable as a syntactic object \226\166\131v\226\166\132  [in typetheory.ML]",
+         "1. Variable v : Variable",
+         "No \226\128\148 Variable-name brackets (Syntactic Signature: Variable \226\134\146 Variable)",
          ["DefMetaInstantiation"])
     | "dec.html" =>
         ("Dec_A : Class \226\134\146 A.Expression  [Partial Left-Inverse of CpEnc, 130_classes_as_types.tex]",
@@ -888,7 +883,7 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 Metatheoretic Syntactic Decoding Functional Symbol (Syntactic Signature: Class.Expression \226\134\146 A.Expression)",
          ["DefMetaGeneralisation"])
     | "code.html" =>
-        ("HC (CpEnc of (UCol * 'a))  [Postfix Superscript \225\182\156\225\181\146\225\181\136\225\181\137 for Enc, typetheory.ML:574]",
+        ("HC (CpEnc of (UCol * 'a))  [Postfix Superscript \225\182\156\225\181\146\225\181\136\225\181\137 for Enc, typetheory.ML]",
          "1. Formula or statement S : Fm / Stmt",
          "No \226\128\148 Postfix Syntactic Coding Functional Symbol (Syntactic Signature: Fm \226\134\146 Class.Expression)",
          ["AxmSoundnessOfFullTheory"])
@@ -903,7 +898,7 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 Type-Indexed Expression Translation & Semantic Valuation Functional Symbol",
          ["DefMetaGeneralisation"])
     | "eval.html" =>
-        ("EEval of (UCol * 'a)  [in datatype EXP, typetheory.ML:805]",
+        ("EEval of (UCol * 'a)  [in datatype EXP, typetheory.ML]",
          "1. Target sort A : UCol; 2. Syntactic expression u : A.Expression",
          "No \226\128\148 Primitive Semantic Evaluation Operator (Syntactic Signature: A.Expression \226\134\146 A)",
          ["AxmSoundnessOfFullTheory", "AxmSemanticCompletenessOfFullTheory"])
@@ -938,12 +933,12 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 Constructive Propositions-as-Types Sort (MKTD2-system)",
          ["AxmPropWeakening", "AxmPropFrege", "RulModusPonens"])
     | "bool-true.html" =>
-        ("HP TpTop : Bool / true : Bool  [in datatype Truth_p, typetheory.ML:649]",
+        ("HP TpTop : Bool / true : Bool  [in datatype Truth_p, typetheory.ML]",
          "0-ary canonical true value of Bool",
          "No \226\128\148 0-ary Boolean Truth Constant (true : Bool)",
          ["DefSimpleConditional"])
     | "bool-false.html" =>
-        ("HP TpBot : Bool / false : Bool  [in datatype Truth_p, typetheory.ML:648]",
+        ("HP TpBot : Bool / false : Bool  [in datatype Truth_p, typetheory.ML]",
          "0-ary canonical false value of Bool",
          "No \226\128\148 0-ary Boolean Falsity Constant (false : Bool)",
          ["DefSimpleConditional"])
@@ -998,14 +993,14 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 Polymorphic Metatheoretic Term Sort (Term / Term.Expression)",
          ["RulForallInstantiation"])
     | "substitution-let.html" =>
-        ("ELet of (UCol * UCol * 'a * 'b LBound_id)  [in datatype EXP, typetheory.ML:804]",
+        ("MKTD1: ESubst (explicit substitution, displayed as let)  [expression layer, typetheory.ML]; MKTD2: Let of string * Term * Term * Term  [dependent_syntax.ML]",
          "1. Bound variable x : Variable; 2. Replacement term t : A.Expression; 3. Body \240\157\155\151 : B.Expression",
          "YES \226\128\148 Explicit Capture-Avoiding Substitution Binder (Syntactic Signature: Variable \195\151 A.Expression \195\151 B.Expression \226\134\146 B.Expression)",
          ["DefMetaInstantiation"])
     | "binders.html" =>
         ("LBound_id (LVariable_id v, body)  [Unified Kernel Binder Abstraction Node, typetheory.ML]",
          "1. Bound variable v : Variable (default sort Class); 2. Body expression or formula",
-         "YES \226\128\148 Unified Variable-Binding Operator Family (\226\136\128, \226\136\131, \226\136\131!, !, \206\186/{x|\240\157\155\151}, \206\185, \207\132, \206\181, \206\187, \206\160, \206\163, let..in)",
+         "YES \226\128\148 Unified Variable-Binding Operator Family (\226\136\128, \226\136\131, \226\136\131!, !, \206\186/{x|\240\157\155\151}, \206\185, \206\181, \206\187, \206\160, \206\163, let..in)",
          ["RulClassComprehension", "RulForallInstantiation", "RulForallAbstraction", "RulExistsInstantiation", "RulExistsAbstraction"])
     | "formula-metavariables.html" =>
         ("TyVariable (name, TTruth_Expression)  [Formula Metavariables \240\157\155\130, \240\157\155\131, \240\157\155\132, \240\157\155\151, \240\157\155\153, \240\157\155\152 : Fm, typetheory.ML]",
@@ -1093,7 +1088,7 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 Unary Second-Projection Functional Symbol (Syntactic Signature: p : (\206\163(x:A),B(x)).Expression \226\134\146 B(fst(p)).Expression)",
          ["DefSigmaModel"])
     | "fresh-pred.html" =>
-        ("HP (TpIFV / TpCtxIFV Negated Freshness Guard)  [in datatype Truth_p, typetheory.ML:767-772]",
+        ("HP (TpIFV / TpCtxIFV Negated Freshness Guard)  [in datatype Truth_p, typetheory.ML-772]",
          "1. Variable v : Variable; 2. Syntactic expression or context e : A.Expression",
          "No \226\128\148 Binary Metatheoretic Freshness Predicate Symbol (Syntactic Signature: Variable \195\151 A.Expression \226\134\146 Fm)",
          ["RulForallAbstraction", "RulExistsAbstraction"])
@@ -1103,17 +1098,17 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 0-ary Metatheoretic Constant",
          ["AxmSoundnessOfFullTheory"])
     | "numeral-0.html" =>
-        ("HC CpEmptySet (0 \226\137\161 \226\136\133)  [in datatype Class_p, typetheory.ML:555]",
+        ("HC CpEmptySet (0 \226\137\161 \226\136\133)  [in datatype Class_p, typetheory.ML]",
          "0-ary von Neumann ordinal numeral zero (0 = \226\136\133)",
          "No \226\128\148 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)",
          ["DefEmptySet"])
     | "numeral-1.html" =>
-        ("HC (CpSingleton (HC CpEmptySet)) (1 \226\137\161 {0} = {\226\136\133})  [typetheory.ML:561]",
+        ("HC (CpSingleton (HC CpEmptySet)) (1 \226\137\161 {0} = {\226\136\133})  [typetheory.ML]",
          "0-ary von Neumann ordinal numeral one (1 = 0 \226\136\170 {0} = {\226\136\133})",
          "No \226\128\148 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)",
          ["DefSingletonSet"])
     | "numeral-2.html" =>
-        ("HC (CpUPair (0, 1)) (2 \226\137\161 1 \226\136\170 {1} = {0, 1})  [typetheory.ML:564]",
+        ("HC (CpUPair (0, 1)) (2 \226\137\161 1 \226\136\170 {1} = {0, 1})  [typetheory.ML]",
          "0-ary von Neumann ordinal numeral two (2 = 1 \226\136\170 {1} = {\226\136\133, {\226\136\133}})",
          "No \226\128\148 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)",
          ["DefUnorderedPair"])
@@ -1142,11 +1137,6 @@ fun raw_kernel_metadata slug =
          "Schematic variable \240\157\146\178 : Theory ranging over formal theories in metatheoretic rules",
          "No \226\128\148 Metatheoretic Theory Variable (Sort: Theory)",
          ["DefMetaInstantiation", "DefMetaGeneralisation", "DefMetaConecessitation"])
-    | "tau-binder.html" =>
-        ("HC (CpEps of 'Class_Truth_FUNEX)  [Bourbaki Choice Descriptor \207\132x. \240\157\155\151(x), typetheory.ML:572]",
-         "1. Bound variable x : Variable (type Class); 2. Formula matrix \240\157\155\151 : Fm",
-         "YES \226\128\148 Variable-Binding Choice Descriptor (Binder, Syntactic Signature: (Variable : Class) \195\151 Fm \226\134\146 Class.Expression)",
-         ["AxmSizeLimitation"])
     | "definitional-eq.html" =>
         ("Metatheoretic Definitional / Syntactic Identity Symbol (M \226\137\161 N)",
          "1. Left expression or sort M; 2. Right expression or sort N",
@@ -1183,8 +1173,6 @@ fun raw_formation_rule_info lookup_formation_catalog slug =
             ("FormDescriptionBinder", mk_form_class_binder ("x", "\240\157\155\151", "Fm", "(\206\185(x : Class)\240\157\155\151)", "Class.Expression"))
         | "eps-binder.html" =>
             ("FormDescriptionBinder", mk_form_class_binder ("x", "\240\157\155\151", "Fm", "(\206\181(x : Class)\240\157\155\151)", "Class.Expression"))
-        | "tau-binder.html" =>
-            ("FormDescriptionBinder", mk_form_class_binder ("x", "\240\157\155\151", "Fm", "(\207\132(x : Class)\240\157\155\151)", "Class.Expression"))
         | "lambda-binder.html" =>
             ("FormDependentBinder", mk_form_typed_binder ("A", "Type", "x", "t", "B", "(\206\187(x : A). t)", "(\206\160(x : A), B)"))
         | "sigma-binder.html" =>
@@ -1381,8 +1369,6 @@ fun raw_formation_rule_info lookup_formation_catalog slug =
             ("FormMetaHygiene", mk_form_unary (("\240\157\155\151", "Fm"), "\226\128\185\240\157\155\151\226\128\186", "Fm.Expression"))
         | "antiquotation.html" =>
             ("FormMetaHygiene", mk_form_unary (("u", "A.Expression.Expression"), "\226\159\166u\226\159\167", "A.Expression"))
-        | "binder-brackets.html" =>
-            ("FormMetaHygiene", mk_form_unary (("\240\157\155\151", "Fm.Expression"), "\226\159\166\240\157\155\151\226\159\167", "Fm"))
         | "metalevel-brackets.html" =>
             ("FormMetaHygiene", mk_form_unary (("v", "Variable"), "\226\166\131v\226\166\132", "Variable"))
         | "func-arrow.html" =>

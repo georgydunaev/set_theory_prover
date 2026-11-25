@@ -483,7 +483,7 @@ val sDerives  = addws "\226\138\162";
 val sPi       =       "\226\136\143"; (*\226\136\143*)
 val sMaps     = addws "\226\134\166"; (*\226\134\166*)
 
-val sEps      =       "\201\155";
+val sEps      =       "\206\181";  (* Greek epsilon U+03B5, the glyph of NOTATION.txt and the symbol pages *)
 (** sEps small epsilon: https://symbl.cc/en/025B/ **)
 val sSub      = addws "\226\138\134";
 val sPow      = addws "\240\157\146\171"; (*https://symbl.cc/en/1D4AB/*)

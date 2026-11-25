@@ -127,7 +127,7 @@ rules whose purpose is to change level by exactly one: quotation `‹𝛗› : F
 antiquotation and `eval` (`Fm.Expression` to `Fm`), and the maps `Emb` and `μ_A` between classes
 and expressions. Typing rules of MKTD2 (`t : A`) are judgements, not grammar.
 
-**A binder is not an occurrence.** The `x` written at a binding site (after `∀ ∃ ∃! ι τ ε λ Π Σ`,
+**A binder is not an occurrence.** The `x` written at a binding site (after `∀ ∃ ∃! ι ε λ Π Σ`,
 in `{x | …}`, in `let x = …`) binds the variable. Only the uses inside the scope are occurrences,
 and each occurrence is either bound or free. Renaming a binder together with its bound occurrences
 (avoiding capture) preserves meaning.

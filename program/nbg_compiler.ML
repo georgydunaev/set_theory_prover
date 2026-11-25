@@ -315,10 +315,14 @@ struct
     | (_, CSingleton a) => "{" ^ termToStrategy st a ^ "}"
     | (StratLatex, CUPair (a, b)) => "\\{ " ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ " \\}"
     | (_, CUPair (a, b)) => "{" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ "}"
-    | (StratLatex, COPair (a, b)) => "\\langle " ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ " \\rangle"
-    | (StratUnicode, COPair (a, b)) => "\227\128\136" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ "\227\128\137"
+    (* [WHY] Display strategies use the catalogue notation (FACTBOOK section 7): the Dunaev pair is
+       (a, b), the Kuratowski pair opairK(a, b); angle brackets are reserved for quotation. The
+       ASCII strategy keeps the .nbg surface forms <a, b>_K and [a, b]_D, which the parser reads. *)
+    | (StratLatex, COPair (a, b)) => "\\mathrm{opairK}(" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ")"
+    | (StratUnicode, COPair (a, b)) => "opairK(" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ")"
     | (StratAscii, COPair (a, b)) => "<" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ">_K"
-    | (_, CDunaevPair (a, b)) => "[" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ "]_D"
+    | (StratAscii, CDunaevPair (a, b)) => "[" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ "]_D"
+    | (_, CDunaevPair (a, b)) => "(" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ")"
     | (_, CPr1 p) => "pr1(" ^ termToStrategy st p ^ ")"
     | (_, CPr2 p) => "pr2(" ^ termToStrategy st p ^ ")"
     | (StratLatex, CBinUnion (a, b)) => "(" ^ termToStrategy st a ^ " \\cup " ^ termToStrategy st b ^ ")"
