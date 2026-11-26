@@ -249,14 +249,13 @@ normalisation by evaluation with full $\beta\eta$; running out of fuel is an err
 \item \textbf{No cumulativity; non-dependent pair inference.} Standard simplifications, to be
 kept in mind when choosing universe levels.
 
-\item \textbf{The \code{.nbg} checker still runs.} \code{NBGCompiler} is now a front end: every
-\code{.nbg} and bridge proof is elaborated into a term of this calculus (a set-sorted binder
-becomes $x{:}\Class$ with a hypothesis $\code{Set}\,x$; each place where \code{NBGCompiler}
-accepts a term as a set gets an explicit proof; its extensionality over sets is derived from
-the class form) and checked by \code{DependentTypeChecker} (gate step 3b, all proofs). Its own
-type checker, with its own substitution and unfolding, still runs beside it and is to be
-archived once the elaboration has been used for a while; until then it is trusted code that
-no longer decides anything.
+\item \textbf{The \code{.nbg} front end is untrusted code.} \code{NBGCompiler} infers types for
+\code{.nbg} and bridge proofs; every such proof is elaborated into a term of this calculus (a
+set-sorted binder becomes $x{:}\Class$ with a hypothesis $\code{Set}\,x$; each set-witness gets an
+explicit proof; extensionality over sets is derived from the class form) and checked by
+\code{DependentTypeChecker} (gate step 3b). A fault in the front end can reject a correct proof
+but cannot admit a wrong one. \emph{Ideal:} the front end does not assume sethood on its own
+(\code{isKnownSetTerm}), so that it accepts exactly what elaboration can justify.
 \end{enumerate}
 
 \section{Suggested order of work}

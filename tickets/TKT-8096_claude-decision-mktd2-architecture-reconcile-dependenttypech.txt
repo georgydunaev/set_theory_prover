@@ -102,3 +102,8 @@ table lives in the trusted source; eval still rewrites Pair to DunaevPair.
   re-lookup after unfolding arguments; NBG extensionality (sets) derived from MKTD2's (classes).
 - Remaining 1(c): archive NBGCompiler's own type checker after a comparison period (operator call).
   Fixed: the generic Fn (f, args) term translation dropped f; it is now the application f args.
+
+## Closed (2026-11-26)
+Operator decision: NBGCompiler stays as untrusted front end (type inference for elaboration and
+the MKTD1 display); DependentTypeChecker decides. Optional later cleanup: drop isKnownSetTerm's
+silent sethood rules so the front end accepts exactly what elaboration justifies.

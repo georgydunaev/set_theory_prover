@@ -37,8 +37,9 @@ Known architectural debt (tracked in GitLab):
   (`program/nbg_compiler.ML`, `nbg_surface_compiler.ML`) is the front end of the `.nbg` language:
   every `.nbg` and bridge proof is elaborated into a `DependentSyntax` term (Set-sorted binders
   become Class binders with a `Set` hypothesis, set-witnesses get explicit proofs) and checked by
-  the kernel (`higher_order_assistant.ML`, gate step 3b, #8096). `NBGCompiler.typeCheck` still
-  runs as well while the two are compared; it is to be archived afterwards.
+  the kernel (`higher_order_assistant.ML`, gate step 3b, #8096). `NBGCompiler.typeCheck` is
+  untrusted front-end code: it infers the types that guide elaboration and the MKTD1 display;
+  the kernel decides (operator decision 2026-11-26, as in Lean/Coq elaborators).
 - `program/variant_bridge.ML` translates statement representations between MKTD1 and MKTD2 and
   runs consistency checks; it does not transfer proofs.
 - MKTD2 formulas live in `Prop`. The existential is the impredicative
