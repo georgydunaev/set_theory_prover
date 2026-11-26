@@ -285,8 +285,23 @@ struct
   val NegR = app (NegR_Stmt_Expression,NegR_prf);
   (*val ForaL =  par3 (ForaL_Stmt_Expression,ForaL_prf);*)
   (*fun ForaL A t x (s,p) = (ForaL_Stmt_Expression A t x s, ForaL_prf A t x p);*)
-  fun ForaL A va x : Thm -> Thm = app (ForaL_Stmt_Expression A va x, ForaL_prf A va x);
-  fun ExisR A va x : Thm -> Thm = app (ExisR_Stmt_Expression A va x, ExisR_prf A va x);
+  (* [WHY] Stratification of quantifier instances (audit 2026-11-26): instantiating an
+     object-level body (Fm_0) with a metalevel class term (antiquotation, eval, FV, Enc, ...)
+     produced object-level statements such as (z) in y outside any quotation. As for ComprAx,
+     an object-level body takes only an object-level (Class_0) term. Metalevel bodies are
+     unrestricted. *)
+  fun quant_inst_guard (rule: string) (A: Truth.Expression expression) (va: Large.Obj.Expression) : unit =
+    case (A, va) of
+      (EInject (HQuote f), EInject (HLO (VClass t))) =>
+        if KernelDefinitions.is_object_level_fm0 f andalso
+           not (KernelDefinitions.is_object_level_class0 t)
+        then raise (excErr (rule ^ ": an object-level formula cannot be instantiated with a metalevel class term"))
+        else ()
+    | _ => ()
+  fun ForaL A va x : Thm -> Thm =
+    (quant_inst_guard "ForaL" A va; app (ForaL_Stmt_Expression A va x, ForaL_prf A va x))
+  fun ExisR A va x : Thm -> Thm =
+    (quant_inst_guard "ExisR" A va; app (ExisR_Stmt_Expression A va x, ExisR_prf A va x))
   fun ForaR A y x ty : Thm -> Thm = app (ForaR_Stmt_Expression A y x ty, ForaR_prf A y x ty);
   fun ExisL A y x ty : Thm -> Thm = app (ExisL_Stmt_Expression A y x ty, ExisL_prf A y x ty);
   (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
@@ -456,8 +471,8 @@ struct
     | _ => case p of PNegR_prf  p    => NegR_Stmt_Expression (derive p)
     | PNegL_prf (f,p) => NegL_Stmt_Expression f (derive p)
 
-    | PForaL_prf (A,va,x,p) => ForaL_Stmt_Expression A va x (derive p)
-    | PExisR_prf (A,va,x,p) => ExisR_Stmt_Expression A va x (derive p)
+    | PForaL_prf (A,va,x,p) => (quant_inst_guard "ForaL" A va; ForaL_Stmt_Expression A va x (derive p))
+    | PExisR_prf (A,va,x,p) => (quant_inst_guard "ExisR" A va; ExisR_Stmt_Expression A va x (derive p))
     | PForaR_prf (A,y,x,ty,p) => ForaR_Stmt_Expression A y x ty (derive p)
     | PExisL_prf (A,y,x,ty,p) => ExisL_Stmt_Expression A y x ty (derive p)
     (** Axioms **)

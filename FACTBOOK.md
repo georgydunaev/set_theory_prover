@@ -101,6 +101,9 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
   object-level formulas (`KernelDefinitions.is_object_level_fm0`). This rejects the nodes
   `TpHolds`, `TpFFI`, `TpIFV`, `TpCtxIFV`, `EEval`, `EAnti`, `CpFV`, `CpCtxFV` and `CpEnc`, so the
   diagonal lemma cannot be applied to `(𝘍, [] ⊢ ·)`.
+  Quantifier instances follow the same stratification: `ForaL`/`ExisR` instantiate an
+  object-level body only with an object-level class term (audit 2026-11-26; regression tests in
+  `tests/sml_slices/slice_h_adversarial.ML`, gate step 4d).
   This rules out both a Tarski liar sentence and a Löb fixed point.
 
 ## 4. Syntax versus semantics

@@ -95,6 +95,10 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/sli
    && grep -q "slice_g: 7/7 passed" "${TMP}/g.log"; then ok; else bad "${TMP}/g.log"; fi
 
 # 5. footprint report up to date
+step "4d. MKTD1 adversarial slice (audit 2026-11-26)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_h_adversarial.ML </dev/null > "${TMP}/h.log" 2>&1) \
+   && grep -q "^slice_h: \([0-9]*\)/\1 passed" "${TMP}/h.log"; then ok; else bad "${TMP}/h.log"; fi
+
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \
