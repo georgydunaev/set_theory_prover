@@ -100,6 +100,10 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
   `KernelDefinitions :> KERNEL_DEFINITIONS`. The store checks that the right-hand side has no
   unbound variables, that there is no circularity and that parameters match, and then yields the
   rule `PKernelDef_prf (name, params)`.
+  **Exception (open, TKT-8105):** a definition whose head is mentioned by a primitive axiom (`ω`,
+  `{a, b}`, `⋃`, `V`, `|·|`, `≺`, `universe`, and what they depend on) fixes what that axiom means,
+  so it acts as an axiom. Only `DefIsSet`, `DefSubclass`, `DefClassEq` and `DefPowerClass` are
+  registered inside the kernel; the rest come from `types/universe_definitions.ML`.
 - Stratification: class comprehension (`PComprAx_prf`) and kernel definitions accept only
   object-level formulas (`KernelDefinitions.is_object_level_fm0`). This rejects the nodes
   `TpHolds`, `TpFFI`, `TpIFV`, `TpCtxIFV`, `EEval`, `EAnti`, `CpFV`, `CpCtxFV` and `CpEnc`, so the
