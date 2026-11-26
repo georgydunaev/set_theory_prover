@@ -37,6 +37,9 @@ Known architectural debt (tracked in GitLab):
   2. `NBGCompiler.typeCheck` (`program/nbg_compiler.ML` + `program/nbg_surface_compiler.ML`) checks the `.nbg` surface files (`variants/variant2_higher_order/verified_proofs_of.nbg`) and the `VariantBridge` proof programs (`program/variant_bridge.ML`). `higher_order_assistant.ML` translates every `NBGCompiler.Type` into `DependentSyntax.Term` and verifies well-formedness (`: TProp`) in `DependentTypeChecker`.
 - `program/variant_bridge.ML` translates statement representations between MKTD1 and MKTD2 and
   runs consistency checks; it does not transfer proofs.
+- MKTD2 formulas live in `Prop`. The existential is the impredicative
+  `∃x:A. B := Π C:Prop. (Π x:A. B → C) → C` (`DependentEval.existsP`, like `Or`); `Σ` is for
+  data and for the conjunction of two propositions (#8096).
 
 ## 2. Theories (`datatype Theory_p`, `program/types/typetheory.ML`)
 

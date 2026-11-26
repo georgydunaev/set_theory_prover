@@ -28,13 +28,9 @@ struct
   fun Impl a b = Pi ("_", a, b)
   fun And a b = Sigma ("_", a, b)
   fun Forall x sort body = Pi (x, sort, body)
-  fun Exists x sort body = Sigma (x, sort, body)
-  (* [WHY] Exists is the strong sum; over a large carrier (TClass : Universe 1) it is not a
-     Prop, so e.g. "Set X <-> exists Y, X in Y" was not a proposition.  ExistsP is the weak,
-     Prop-valued existential (impredicative encoding, capture-free motive). *)
-  fun ExistsP x sort body =
-    let val c = DependentEval.fresh "C" (x :: DependentEval.freeVars body @ DependentEval.freeVars sort)
-    in Pi (c, TProp, Pi ("_", Pi (x, sort, Pi ("_", body, Var c)), Var c)) end
+  (* [WHY] One existential (#8096 step 3): the Prop-valued impredicative encoding of
+     DependentEval.existsP, as in verified_theorems.ML. *)
+  fun Exists x sort body = DependentEval.existsP (x, sort, body)
 
   fun App2 f x y = App (App (f, x), y)
   fun In x y = App2 (Const "In") x y
@@ -116,8 +112,8 @@ struct
   (* isSet Definition: forall X. Set(X) <-> exists Y. X in Y *)
   val type_isSet_def : Term =
     Forall "X" TClass (
-      And (Impl (IsSet (Var "X")) (ExistsP "Y" TClass (In (Var "X") (Var "Y"))))
-          (Impl (ExistsP "Y" TClass (In (Var "X") (Var "Y"))) (IsSet (Var "X")))
+      And (Impl (IsSet (Var "X")) (Exists "Y" TClass (In (Var "X") (Var "Y"))))
+          (Impl (Exists "Y" TClass (In (Var "X") (Var "Y"))) (IsSet (Var "X")))
     )
 
   (* isProper Definition: forall K. Proper(K) <-> ~ Set(K) *)

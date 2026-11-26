@@ -346,11 +346,22 @@ struct
     alphaEqEnv [] t1 t2
 
   (* Structural conservative definition unfolding for MKTD2-system conversion *)
+  (* [WHY] #8096 step 3: the existential of a formula is the impredicative
+       exists x:A, B  :=  Pi (C : Prop), (Pi (x : A), B -> C) -> C,
+     the same encoding as disjunction. It lives in TProp. A strong Sigma over a large carrier
+     (Class) cannot live in TProp (large elimination from an impredicative sort is
+     inconsistent), so formulas that used Sigma (x : Class) were not propositions. Sigma stays
+     for data and for the conjunction of two propositions. *)
+  fun existsP (x: string, a: Term, b: Term) : Term =
+    let val c = fresh "C" (x :: freeVars a @ freeVars b) in
+      Pi (c, TProp, Pi ("_", Pi (x, a, Pi ("_", b, Var c)), Var c))
+    end
+
   fun unfoldDefs (t: Term) : Term =
     case t of
       App (Const "Set", x) =>
         let val yVar = fresh "Y" (freeVars x) in
-          Sigma (yVar, TClass, App (App (Const "In", unfoldDefs x), Var yVar))
+          existsP (yVar, TClass, App (App (Const "In", unfoldDefs x), Var yVar))
         end
     | App (Const "Proper", k) =>
         unfoldDefs (Pi ("_", App (Const "Set", k), Const "False"))
@@ -380,7 +391,7 @@ struct
         end
     | App (Const "Card", c) =>
         let val kVar = fresh "K" (freeVars c) in
-          unfoldDefs (Sigma (kVar, TClass, Id (TClass, App (Const "CardOf", Var kVar), c)))
+          unfoldDefs (existsP (kVar, TClass, Id (TClass, App (Const "CardOf", Var kVar), c)))
         end
     | App (App (Const "In", z), App (App (Const "BinUnion", a), b)) =>
         let val cVar = fresh "C" (freeVars z @ freeVars a @ freeVars b) in
@@ -390,7 +401,7 @@ struct
         unfoldDefs (Sigma ("_", App (App (Const "In", z), a), App (App (Const "In", z), b)))
     | App (App (Const "In", z), App (Const "Union", a)) =>
         let val yVar = fresh "y" (freeVars z @ freeVars a) in
-          unfoldDefs (Sigma (yVar, TClass, Sigma ("_", App (App (Const "In", Var yVar), a), App (App (Const "In", z), Var yVar))))
+          unfoldDefs (existsP (yVar, TClass, Sigma ("_", App (App (Const "In", Var yVar), a), App (App (Const "In", z), Var yVar))))
         end
     | App (App (Const "In", z), App (Const "Inter", a)) =>
         let val yVar = fresh "y" (freeVars z @ freeVars a) in
