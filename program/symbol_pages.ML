@@ -971,7 +971,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
 
   ("let-binder.html",
    "let x = t in e",
-   "\\mathsf{let}\;x = t\;\\mathsf{in}\;e",
+   "\\mathsf{let}\\;x = t\\;\\mathsf{in}\\;e",
    "Explicit Let-Binder let x = t in e (MKTD1 ELet, MKTD2 Let)",
    "Binder (Explicit Let)",
    "(x : Variable) \195\151 (t : Class.Expression) \195\151 (e : B.Expression) \226\134\146 B.Expression",

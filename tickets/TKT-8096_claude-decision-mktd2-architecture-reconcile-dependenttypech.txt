@@ -35,3 +35,40 @@ In MKTD2 (`program/dependent_typechecker.ML`, `program/dependent_eval.ML`, `prog
 2. Should `Exists x TClass P(x)` in `VerifiedTheorems` use the impredicative `TProp` encoding (matching `Or` and `higher_order_assistant.ML`) so that all formulas have sort `TProp`, while reserving `Sigma` for genuine data-carrying pairs?
 3. How should `DependentEval.evalFuel` and `unfoldDefs` be cleaned up so conversion only unfolds registered conservative definitions (and fixes the `Union`/`Inter` arity collision and the `Refine` domain omission)?
 4. In `nbg_compiler.ML`, should `SetSort` in `axExtensionality`, `axPairing`, `axFoundation`, etc. be replaced by `ClassSort` with explicit `TSet` guards to match `FACTBOOK.md` §4?
+
+## Design note (Claude, 2026-11-26) — proposal, not yet implemented
+
+State checked today: the Refine membership rule and the binary Inter/Union conversions were
+already removed (dependent_eval.ML, 2026-11-24); EmptySet/V membership remain as the only
+built-in conversions. Still present: 18 hard-coded unfoldDefs patterns; And/Exists as Sigma
+but Or impredicative; 44 uninterpreted constants and thm_115..thm_220; two checkers; 41 SetSort
+uses in nbg_compiler.ML.
+
+1. One checker. DependentTypeChecker (with dependent_eval.ML) is the only MKTD2 kernel.
+   NBGCompiler becomes a front end: .nbg source -> DependentSyntax.Term, checked only by
+   DependentTypeChecker. Steps: (a) translate NBGCompiler.Expr proof terms to Terms (types are
+   already translated in higher_order_assistant.ML); (b) for one release run both checkers and
+   compare (the existing 146/146 bridge check, extended to proofs); (c) archive NBGCompiler's
+   own checking code (archive/, REMOVED_DOCUMENTS.md).
+2. Conversion only through registered definitions. A definition is a record (name, parameters,
+   body) in one table; conv unfolds a constant only by looking it up (delta). The 18 patterns
+   of unfoldDefs become 18 records; EmptySet and V become definitions ({x | False}, {x | True})
+   so the two remaining membership conversions are ordinary delta + beta. The axiom footprint
+   then sees every definition used.
+3. One existential. Formulas live in TProp. Exists x A P := Pi (C : TProp), (Pi x : A, P x -> C)
+   -> C, the same impredicative encoding as Or and as higher_order_assistant.ML. Sigma is kept
+   for data (pairs, dependent records). [WHY] A strong Sigma over TClass placed in TProp would
+   allow large elimination from an impredicative sort, which is inconsistent (Coquand); the
+   impredicative encoding has only weak elimination and is safe. And stays Sigma ("_", a, b)
+   only if both sides are TProp and the checker keeps non-dependent Sigma of props in TProp;
+   otherwise And gets the same encoding.
+4. Inflated theorems. thm_115..thm_220 are instances of modus ponens / equality laws with
+   uninterpreted constants (MonadT, YonedaMap, ...). Proposal: replace each group by the one
+   schematic lemma it instantiates (honest names, e.g. thm_mp_schema), delete the 44 constants
+   from globalTheoremContext, list the old names in docs/REMOVED_DOCUMENTS.md. Nothing proved is
+   lost: the schema proves every instance.
+5. SetSort. Bound variables are Class (FACTBOOK section 4); axExtensionality, axPairing,
+   axFoundation, ... quantify over ClassSort with an explicit (z set) hypothesis where needed.
+   This disappears with step 1 if the front end elaborates into TClass directly.
+
+Order: 4 (independent, small) -> 3 -> 2 -> 5 -> 1. Each step: gate + MKTD2 footprint.
