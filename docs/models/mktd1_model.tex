@@ -122,6 +122,16 @@ For each sort $s$, the set $E_s=\Expr{s}$ of expressions of sort $s$ is the leas
 Quotation raises the metalevel by one and antiquotation lowers it by one. On closed
 expressions they are mutually inverse: $\aq{\q{e}}=e$ (FACTBOOK~\S6).
 
+\paragraph{Evaluation.} Its typing rule is
+\[
+  \frac{u : \Expr{A}}{\mathsf{eval}(u) : A}
+\]
+and its meaning is $\sem{\mathsf{eval}(u)}_\rho=\sem{e}_\rho$, where $e=\sem{u}_\rho$ is the
+expression that $u$ denotes. So $\mathsf{eval}(\q{e})$ and $e$ have the same sort and the same
+value. Antiquotation differs: $\aq{u}$ splices the expression $u$ denotes into a quotation and
+is not evaluated there. The kernel computes the sort of $\mathsf{eval}(\q{e})$ as the sort of
+$e$ (\code{typeof}); for any other $u$ the sort is fixed by the context, as for a variable.
+
 \paragraph{Why SML cannot say this directly.}
 The family $(E_s)_{s\in S}$ is a \emph{nested} (non-regular) inductive type. In SML it is
 \code{'a expression} with \code{EAnti of 'a expression expre expression}, where the type parameter changes inside its

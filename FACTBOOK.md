@@ -116,7 +116,7 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
 | class variable | `x : Class` | classes |
 | variable-name metavariable | `x : Variable` | syntactic variable names (e.g. `x` in `FFI(t, x, 𝛗)`) |
 | class-expression metavariable | `t : Class.Expression` | class terms |
-| formula metavariable | `𝛗 : Fm` | formulas |
+| formula metavariable | `𝛗 : Fm` | formulas; the bold letters 𝛂 𝛃 𝛄 𝛗 𝛙 𝛘. Plain ρ is reserved for assignments (μ_ρ), so bold 𝛒 is not used |
 | type metavariable | `A : Type` | conglomerate types |
 | type-expression metavariable | `A : Type.Expression` | type expressions, e.g. the `A` written in `∀(x : A) 𝛗` (`Huge_Col_Expression`) |
 | context metavariable | `Γ : Ctx` | hypothesis lists |

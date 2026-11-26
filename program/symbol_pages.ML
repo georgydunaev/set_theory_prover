@@ -1041,9 +1041,9 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Term.Expression",
    [("expression-sort.html", "Parameterized Expression Sort .Expression"), ("type-sort.html", "Conglomerate Type Sort Type"), ("class-type.html", "Default Type Class")]),
 
-  ("empty-list-const.html", "[]", "[\\,]", "Empty Hypothesis Context / Empty Class List Constant ([])", "Metatheoretic &amp; Structural Constant", "Ctx   |   Class",
-   "Denotes the empty hypothesis context <code>[] : Ctx</code> in sequent judgments <code>(\240\157\152\158, [] \226\138\162 \240\157\155\151)</code> or the empty Dunaev class list <code>[] = \226\136\133</code>.",
-   "<p><strong>SML AST Constructor:</strong> <code>XCtx []</code> in <code>Ctx_p</code> (<code>typetheory.ML</code>) and empty list in Entry " ^ ref_entry "DefClassLists" ^ ".</p>",
+  ("empty-list-const.html", "[]", "[\\,]", "Empty Hypothesis Context ([])", "Metatheoretic &amp; Structural Constant", "Ctx",
+   "Denotes the empty hypothesis context <code>[] : Ctx</code> in sequent judgments <code>(\240\157\152\158, [] \226\138\162 \240\157\155\151)</code> . It is never a class: the empty Dunaev class list is written <code>nil</code> (= \226\136\133, Entry " ^ ref_entry "DefClassLists" ^ ").",
+   "<p><strong>SML AST Constructor:</strong> <code>XCtx []</code> in <code>Ctx_p</code> (<code>typetheory.ML</code>).</p>",
    "(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167",
    [rel_entry "AxmSoundnessOfFullTheory", rel_entry "DefClassLists", ("ctx-sort.html", "Context Sort Ctx")]),
 

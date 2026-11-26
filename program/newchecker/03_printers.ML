@@ -703,8 +703,13 @@ fun
   | (EInject hva) => half_typeof hva
   | EAnti  _(* :'a_expre sion expre sion*) =>
       (ERROR "typeof: EAnti (not implemented yet)")
+  (* [WHY] Typing rule of evaluation (#8102, operator decision 2026-11-26):
+       u : A.Expression  ==>  eval(u) : A.
+     For a literal quotation u = <e> the sort A is the sort of e. For any other u (a variable,
+     an antiquotation) the sort of u is fixed only by the context, as for EVar. *)
+  | EEval (EInject (HQuote e)) => typeof_fn e
   | EEval  _(* :'a_expre sion expre sion*) =>
-      (ERROR "typeof: EEval (not implemented yet)")
+      (ERROR "typeof: eval(u) with u not a literal quotation: its sort is fixed by the context of u")
   | ELOS   _(* : Large_Obj_Expre sion*) =>
       (ERROR "typeof: ELOS (not implemented yet)")
   | ESubst _ =>

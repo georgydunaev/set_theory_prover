@@ -1333,7 +1333,7 @@ fun raw_formation_rule_info lookup_formation_catalog slug =
         | "mu-interpretation.html" =>
             ("FormMetaHygiene", mk_form_binary (("A", "Type"), ("u", "A.Expression"), "\206\188_A(u)", "Class"))
         | "eval.html" =>
-            ("FormMetaHygiene", mk_form_unary (("e", "Fm.Expression"), "eval(e)", "Fm"))
+            ("FormEval", mk_form_unary (("u", "A.Expression"), "eval(u)", "A"))
         | "quotation.html" =>
             ("FormMetaHygiene", mk_form_unary (("\240\157\155\151", "Fm"), "\226\128\185\240\157\155\151\226\128\186", "Fm.Expression"))
         | "antiquotation.html" =>

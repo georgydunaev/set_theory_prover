@@ -680,7 +680,7 @@ val utf8_operators : (string * string * string * string) list = [
   ("\206\186",          "symbols/class-comprehension.html", "Class comprehension binder { x | phi } (Constructor: HC (CpKappa ...))", "\\kappa"),
   ("\207\137",          "symbols/omega-const.html", "Smallest successor-inductive ordinal and subseteq-minimal successor-inductive class (Constructor: HC CpOmega)", "\\omega"),
   ("\194\172",          "symbols/neg-conn.html", "Logical negation connective (Constructor: HP (TpNeg ...))", "\\neg"),
-  ("[]",                "symbols/empty-list-const.html", "Empty Dunaev class-list / empty hypothesis context []", "[\\,]"),
+  ("[]",                "symbols/empty-list-const.html", "Empty hypothesis context []", "[\\,]"),
   ("{",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi } (Constructor: HC (CpKappa ...))", "\\{"),
   ("}",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi } (Constructor: HC (CpKappa ...))", "\\}"),
   ("|",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi } (Constructor: HC (CpKappa ...))", "\\mid"),
@@ -1015,7 +1015,7 @@ fun linkify_unicode_html_base base_href s =
             end
           else if c = #"[" andalso i + 1 < len andalso String.sub(s, i + 1) = #"]" then
             loop (i + 2) bstack sstack span_stack false
-              (wrap_link "symbols/empty-list-const.html" "Empty Dunaev class-list / empty hypothesis context []" "[]" :: acc)
+              (wrap_link "symbols/empty-list-const.html" "Empty hypothesis context []" "[]" :: acc)
           else if c = #"[" then
             let
               val in_blue = List.exists (fn tag => String.isSubstring "blue" tag) span_stack
@@ -1428,7 +1428,7 @@ fun linkify_ansii_html_base base_href s =
               (wrap_link "symbols/antiquotation.html" "Left antiquotation bracket (Constructor: EAnti)" "[| " :: acc)
           else if c = #"[" andalso i + 1 < len andalso String.sub(s, i + 1) = #"]" then
             loop (i + 2) bstack sstack span_stack false
-              (wrap_link "symbols/empty-list-const.html" "Empty Dunaev class-list / empty hypothesis context []" "[]" :: acc)
+              (wrap_link "symbols/empty-list-const.html" "Empty hypothesis context []" "[]" :: acc)
           else if c = #"[" then
             let
               val in_blue = List.exists (fn tag => String.isSubstring "blue" tag) span_stack

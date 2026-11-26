@@ -503,7 +503,6 @@ val sbeta  = "\240\157\155\131" (** \240\157\155\131, "\\beta" , https://symbl.c
 val sgamma = "\240\157\155\132" (** \240\157\155\132, "\\gamma", https://symbl.cc/en/1D6C4/ **)
 
 val spsi = "\240\157\155\153"; (** \240\157\155\153 , "\\psi" , https://symbl.cc/en/1D6D9/ **)
-val srho = "\240\157\155\146";
 val schi = "\240\157\155\152"; (** \240\157\155\152 , "\\chi" , https://symbl.cc/en/1D6D8/ **)
 
 (* italic, phi is too similar to emptyset
