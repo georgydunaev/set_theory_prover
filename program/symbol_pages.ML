@@ -1395,9 +1395,9 @@ val formation_rule_catalog : (string * string * string * string * string) list =
   ("FormDependentBinder", "F.04", "Lambda, Dependent Sum & Dependent Product Formation Rule",
    mk_form_typed_binder ("A", "Type", "x", "B(x)", "Type", "(\206\160(x : A), B(x))", "Type"),
    "HoTT Book (Appendix A.2.4) dependent type and function abstraction formation rule: from a domain type A : Type and a type family B(x) : Type indexed by (x : A), form the dependent product (\206\160(x : A), B(x)) : Type and dependent sum (\206\163(x : A), B(x)) : Type (or from a class family B : Class, form the internal class models \206\160(B) : Class and \206\163(B) : Class)."),
-  ("FormLetSubstitution", "F.05", "Explicit Local Substitution (let-in) Formation Rule",
-   "(" ^ mk_j ("t", "A") ^ ", " ^ mk_hyp_j ("v", "A", "\240\157\155\151", "B") ^ sBar ^ mk_j ("(let v = t in \240\157\155\151)", "B") ^ ")",
-   "Local let-binding formation rule: from a replacement expression t : A and a body expression \240\157\155\151 : B under (v : A), construct the explicit local substitution (let v = t in \240\157\155\151) : B."),
+  ("FormLet", "F.05", "Explicit Let-Binder Formation Rule",
+   mk_form_ternary (("x", "Variable"), ("t", "Class.Expression"), ("e", "B.Expression"), "(let x = t in e)", "B.Expression"),
+   "Explicit let formation rule (grammar): from a variable x : Variable, a class expression t and a body e : B.Expression, the let-expression (let x = t in e) is a B.Expression (ELet); x is bound in e and not in t. Its meaning is given by the rule ZetaAx."),
   ("FormNullaryFormulaConst", "F.06", "0-ary Propositional Formula Constant Formation Rule",
    mk_form_nullary ("\226\138\164", "Fm"),
    "HoTT-style 0-ary formula constant formation rule: with zero premises above the horizontal inference bar, the canonical propositional constants \226\138\164 (verum) and \226\138\165 (falsum) are well-formed formulas of sort Fm (= Bool.Expression)."),
@@ -1431,6 +1431,12 @@ val formation_rule_catalog : (string * string * string * string * string) list =
   ("FormMetaHygiene", "F.16", "Metatheoretic Reflection, Derivability & Hygiene Formation Rule",
    mk_form_ternary (("t", "X.Expression"), ("x", "Variable"), ("\240\157\155\151", "Fm"), "Fm.FFI(t, x, \240\157\155\151)", "Fm"),
    "Metalevel-1 syntactic hygiene, reflection, and derivability formation rule: from reified syntactic arguments (t : X.Expression, x : Variable, \240\157\155\151 : Fm), construct the metatheoretic formula Fm.FFI(t, x, \240\157\155\151) : Fm, Fm.IFV(v, \240\157\155\151) : Fm, NFV(X, x, \240\157\155\131) : Fm, (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151) : Fm, or coding term Enc(u) : Class.")
+  ("FormExplicitSubstitution", "F.17", "Explicit Substitution Formation Rule",
+   mk_form_ternary (("e", "B.Expression"), ("t", "Class.Expression"), ("x", "Variable"), "e\226\166\135t/x\226\166\136", "B.Expression"),
+   "Explicit substitution formation rule (grammar): from a body e : B.Expression, a class expression t and a variable x : Variable, the explicit substitution e\226\166\135t/x\226\166\136 is a B.Expression (ESubst); x is bound in e. Its meaning is given by the rule SigmaAx."),
+  ("FormEval", "F.18", "Evaluation Formation and Typing Rule",
+   mk_form_unary (("u", "A.Expression"), "eval(u)", "A"),
+   "Evaluation rule: if u is an expression whose value is an expression of sort A (u : A.Expression), then eval(u) : A; its value is the value of the expression that u denotes, under the current assignment."),
 ];
 
 fun lookup_formation_catalog form_id =
@@ -1445,7 +1451,7 @@ val _ = SymbolOntologyRegistry.verify_symbol_ontology_consistency (List.map #1 p
 
 
 fun formation_rule_metalevel_badge form_id =
-  if form_id = "FormDependentBinder" orelse form_id = "FormLetSubstitution" orelse form_id = "FormTypeConstructor" then
+  if form_id = "FormDependentBinder" orelse form_id = "FormTypeConstructor" orelse form_id = "FormEval" then
     "<span style=\"color: #c084fc; font-weight: 600;\">Typing rule (judgements t : A), not grammar of the MKTD1 language</span>"
   else if form_id = "FormMetaHygiene" then
     "<span class=\"metalevel-badge lvl-1\" title=\"Metalevel 1 (+1 prefix meta-theory: side conditions, syntactic hygiene, and reflected AST formation judgements)\">1</span> <span style=\"color: #c084fc; font-weight: 600;\">Metalevel 1 (+1 Metatheory: Side Conditions, Syntactic Hygiene &amp; Reflected AST Layer)</span>"
