@@ -1325,7 +1325,7 @@ fun omega_card_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_card_thm_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_3_65_omega_card_sub_on : Thm): combines \207\137 \226\136\136 On (3.63 ThmOmegaInOrdinals) with 3.41 DefCardinality (|\207\137| = On \226\136\169 \226\139\130{a | a \226\136\136 On \226\136\167 \207\137 \226\137\188 a} = \207\137 by the finite-pigeonhole / initial-ordinal property of \207\137) and 3.64 DefIsCardinal.",
+  field_opt_comment = SOME "Not proved yet. Plan: Card(\207\137) by 3.64 DefIsCardinal with K := \207\137, so |\207\137| = \207\137 is needed (3.41 DefCardinality). \207\137 \226\138\134 |\207\137| requires the finite pigeonhole principle (no injection of \207\137 into a natural number, by induction on \207\137); |\207\137| \226\138\134 \207\137 requires \207\137 \226\137\188 \207\137, i.e. the identity on \207\137 as an injective class function. Neither lemma is in the library yet.",
   field_cmd         = Unit_id
 };
 

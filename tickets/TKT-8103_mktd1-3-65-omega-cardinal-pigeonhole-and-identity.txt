@@ -1,0 +1,18 @@
+# Ticket 8103 — [MKTD1 library] 3.65 ThmOmegaCardinal: prove |omega| = omega
+
+**Project:** set_theory_prover
+**Importance:** 4/10
+**State:** opened
+**Labels:** 
+
+## Description
+Card(omega) follows from 3.64 DefIsCardinal with K := omega once |omega| = omega
+(3.41 DefCardinality: |K| = On n Inter{a | a in On /\ K <= a}). Missing library lemmas:
+1. omega <= omega: the identity on omega as an injective class function (DefCardLessEq). The
+   library currently only assumes an identity witness as a hypothesis (universe_definitions.ML,
+   Step 1a Part 2).
+2. Finite pigeonhole: for n in omega, not (omega <= n); by induction on omega
+   (no injection of n u {n} into n).
+Then: |omega| c= omega via a := omega; omega c= |omega| via ordinal trichotomy and (2).
+
+Done when: the export shows 3.65 Verified (witness proves exactly Card(omega)).

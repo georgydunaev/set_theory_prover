@@ -8040,7 +8040,6 @@ val (
   thm_3_62_omega_ordinal,
   thm_3_63_omega_in_on,
   thm_3_64_is_cardinal_def,
-  thm_3_65_omega_card_sub_on,
   thm_3_66_on_card_sub_on,
   thm_3_67_v_not_cardinal,
   thm_3_71_transitive_class_induction,
@@ -8855,11 +8854,9 @@ val (
         close_forall_direct vF (close_forall vx th_eq)
       end
 
-    (* 10. 3.64 DefIsCardinal, 3.65 ThmOmegaCardinal, 3.66 ThmOrdinalsCardinal *)
+    (* 10. 3.64 DefIsCardinal, 3.66 ThmOrdinalsCardinal (3.65 ThmOmegaCardinal is not proved yet;
+           see its catalogue comment) *)
     val th_3_64_iscard = is_cardinal_def_thm ()
-    val th_3_65_omega_card =
-      AndR th_3_63_omega_in_on
-           (AndR (inst (lo_class eOmega) (cardinality_def_thm ())) th_3_64_iscard)
     val th_3_66_on_card =
       let
         (* Prove |V| = On from 3.41 DefCardinality, 3.42 DefCardLess,
@@ -9942,7 +9939,6 @@ val (
      th_3_62_omega_ord,
      th_3_63_omega_in_on,
      th_3_64_iscard,
-     th_3_65_omega_card,
      th_3_66_on_card,
      th_3_67_v_not_card,
      th_3_71_tci,
@@ -9968,7 +9964,6 @@ val _ =
      thm_3_62_omega_ordinal,
      thm_3_63_omega_in_on,
      thm_3_64_is_cardinal_def,
-     thm_3_65_omega_card_sub_on,
      thm_3_66_on_card_sub_on,
      thm_3_67_v_not_cardinal,
      thm_3_71_transitive_class_induction,

@@ -16,3 +16,10 @@ Three theorems fail:
 Also: 3.38 DefSigmaModel and 5.02 witnesses are conjunctions containing the postulate itself (AndR (KernelDef ...) ...): they are postulates, not derivations; their statuses already say so.
 
 Done when: the export prints no WITNESS-MISMATCH for 3.37, 3.58, 3.65 and they show Verified.
+
+## Status 2026-11-26
+- 3.58: proved (Ind(V)) using the new kernel rule UnionSetAx (3.100 AxmUnion, derivable by Levy).
+- 3.37: proved exactly (DefBigDomain + ComprAx + IfTrueAx + eq_trans).
+- 3.65: the mismatching witness (a conjunction of facts) is removed; the entry shows
+  "Stated (No Kernel Proof Linked)". Needed: finite pigeonhole on omega and omega <= omega via
+  the identity as an injective class function. Moved to ticket 8103.
