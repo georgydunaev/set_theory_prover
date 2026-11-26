@@ -86,6 +86,20 @@ struct
        fn () => Thm.ZetaClassAx (EInject (HC (CpSingleton z))) y vx vz),
     ("ZetaAx with a metalevel body",
        fn () => Thm.ZetaAx metaFm y vx),
+    ("redefine omega := V (omega is predefined by the kernel, TKT-8105)",
+       fn () => Thm.KernelDef (KernelDefinitions.new_class_definition {
+         name = "DefEvilOmega", params = [], extra_bound = [],
+         lhs = fn _ => EInject (HC CpOmega), rhs = fn _ => (fn _ => EInject (HC CpSets)) }) []),
+    ("redefine {a, b} := V (unordered pair is predefined, TKT-8105)",
+       fn () => Thm.KernelDef (KernelDefinitions.new_class_definition {
+         name = "DefEvilUPair", params = [LVariable_id vx, LVariable_id vy], extra_bound = [],
+         lhs = fn [a, b] => EInject (HC (CpUPair (a, b))) | _ => raise Fail "arity",
+         rhs = fn _ => (fn _ => EInject (HC CpSets)) }) [LVariable_id vx, LVariable_id vy]),
+    ("redefine 'universe' (predefined, TKT-8105)",
+       fn () => Thm.KernelDef (KernelDefinitions.new_pred_definition {
+         name = "DefEvilUniverse", params = [LVariable_id vx], extra_bound = [],
+         lhs = fn [a] => EInject (HP (TpUniverse a)) | _ => raise Fail "arity",
+         rhs = fn _ => (fn _ => EInject (HP TpTop)) }) [LVariable_id vx]),
     ("UniqDef with equal variables (would read !x.phi as trivially true)",
        fn () => Thm.UniqDef (inF x z) vx vx),
     ("UniqDef: second variable free in the body",

@@ -34,15 +34,7 @@ val empctx = (
     )))))
 );
 
-fun mkka vx cofo = (
-  (Fm_LBound_id (LBound_id (
-      (
-        (LVariable_id vx)
-      ,
-        cofo
-      )
-  )))
-);
+(* mkka (comprehension binder) is defined in the kernel, 06_definitions.ML. *)
 
 (*
 val k_classterm0 = (
@@ -2475,10 +2467,6 @@ fun tight_def_fm () = (
 );
 **)
 
-val eOmega = (EInject (HC (CpOmega)));
-val eOn = (EInject (HC (CpOn)));
-val eSets = (EInject (HC (CpSets)));
-val eEmptySet = (EInject (HC (CpEmptySet)));
 
 (** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun universe_def_entry_fm () = (
@@ -5233,25 +5221,7 @@ fun classlist_entry_show () = (
   end
 );
 
-fun mark_class_term (cA : Class.Expression, cn : Class.Expression) : Class.Expression = (
-  let
-    open GlobVar
-    val c0 = EInject (HC CpEmptySet)
-    fun sng t = EInject (HC (CpSingleton t))
-    fun up (t1, t2) = EInject (HC (CpUPair (t1, t2)))
-    val hdr = sng (up (c0, cn))
-    val tagged_elem = up (sng (sng (sng (EVar va))), cn)
-    val cofo =
-      Exis (TyVariable_id (va, TClass))
-        (EInject (HP (TpAnd (
-          EInject (HP (TpIn (EVar va, cA))),
-          EInject (HP (TpEq (EVar vx, tagged_elem)))
-        ))))
-    val body_set = EInject (HC (CpKappa (mkka vx cofo)))
-  in
-    EInject (HC (CpBinUnion (hdr, body_set)))
-  end
-);
+(* mark_class_term and eOmega/eOn/eSets/eEmptySet are defined in the kernel (06_definitions.ML, TKT-8105). *)
 
 (** MOVED TO program/types/universe_definitions.ML (registered via KernelDefinitions :> KERNEL_DEFINITIONS):
 fun dunaev_opair_def_entry_fm () : Truth.Expression = (

@@ -1,19 +1,23 @@
 # Companion Sidecar (`program/types/universe_definitions.ML.dev.md`)
 
 ## 1. Purpose & Invariants
-`program/types/universe_definitions.ML` registers the conservative definitions (`KernelDefinitions.def_cert` / `PKernelDef_prf`) and proves the core class, ordinal, Grothendieck-Tarski universe, transfinite recursion, and reduced object-level substitution theorems in `MKTD1-system`. Every theorem in `all_universe_v_kappa_theorems`, `all_transfinite_recursion_theorems`, and Section 13 is verified at load time by both `Thm.checkPipeline` and `Thm.slow_check`.
+`program/types/universe_definitions.ML` registers the conservative definitions that no kernel axiom depends on (the predefined ones, e.g. `DefOmega`, `DefCardinality`, `DefGrothendieckUniverse`, live in `newchecker/06_definitions.ML`, TKT-8105) (`KernelDefinitions.def_cert` / `PKernelDef_prf`) and proves the core class, ordinal, Grothendieck-Tarski universe, transfinite recursion, and reduced object-level substitution theorems in `MKTD1-system`. Every theorem in `all_universe_v_kappa_theorems`, `all_transfinite_recursion_theorems`, and Section 13 is verified at load time by both `Thm.checkPipeline` and `Thm.slow_check`.
 
-## 2. Fast Section & Line-Index Cheat Sheet
-- **Lines 1–200**: Core re-exports (`DefIsSet`, `DefSubclass`, `DefClassEq`, `DefPowerClass`; the Dunaev pair `(A, B)` is the single AST node `CpOPair`, entry 3.76) and Section 2 basic definitions (`DefIsProperClass`, `DefEmptySet`, `DefUniversalClass`, `DefTransitiveClass`, `DefOrdinalClass`, `DefClassOfOrdinals`).
-- **Lines 201–900**: Operations, conditionals (`DefClassConditional`, `DefSimpleConditional`, `DefDependentConditional`), families (`DefValueAtArg`, `DefRelationalImage`, `DefFamily`, `DefClassFunction`, `DefSemiSingleton`, `DefSigmaModel` at lines 758–814, `DefPiPredicateModel` at lines 821–888).
-- **Lines 901–1560**: Cardinals, Grothendieck universe predicates (`DefHereditaryClass`, `DefPowerfulClass`, `DefPairfulClass`, `DefTightClass`, `DefGrothendieckUniverse`), Dunaev projections (`thm_3_77_dunaev_pr1`, `thm_3_78_dunaev_pr2`), and `v_universe_thm_proof` (`V universe`).
-- **Lines 3720–5925 (Section 11 — Grothendieck Universe $U = V_{U \cap \mathrm{On}}$, 45 Theorems)**:
+## 2. Section index (search for the names; line numbers drift)
+- Entry-formula accessors (`*_def_fm`) for the definitions predefined by the kernel
+  (`DefIsSet` … `DefGrothendieckUniverse`, `DefDunaevOrderedPair`; certificates such as
+  `def_omega_cert` are defined in `newchecker/06_definitions.ML`).
+- Library definitions: conditionals (`DefClassConditional`, `DefSimpleConditional`,
+  `DefDependentConditional`), `DefSemiSingleton`, `DefSigmaModel`, `DefPiPredicateModel`,
+  natural-number models, lists, `DefKuratowskiPair`, `DefIsCardinal`, ordinal arithmetic graphs.
+- Dunaev projections (`thm_3_77_dunaev_pr1`, `thm_3_78_dunaev_pr2`) and `v_universe_thm_proof` (`V universe`).
+- **Section 11 — Grothendieck Universe $U = V_{U \cap \mathrm{On}}$, 45 Theorems**:
   - `thm_not_in_emptyset`, `thm_emptyset_subclass_all`, `thm_subclass_emptyset_to_eq_emptyset`, `thm_emptyset_is_ordinal`
   - `thm_in_imp_set`, `thm_in_on_iff`, `thm_in_on_to_set`, `thm_in_on_to_ordinal`, `thm_set_ord_to_in_on`
   - `thm_elem_of_ordinal_is_ordinal`, `thm_on_is_transitive`, `thm_on_is_ordinal`
   - `thm_in_bininter_iff`, `thm_bininter_transitive`, `thm_eq_refl`, `thm_eq_sym`, `thm_eq_trans`, `thm_in_power_iff`, `thm_in_unary_union_iff`
   - `thm_step0_*`, `thm_step1a_*`, `thm_step1b_*`, `thm_step1c_kappa_is_limit_ord`, `thm_step2_v_kappa_sub_u`, `thm_step3_u_sub_v_kappa`, `thm_universe_eq_v_inter_on`, `thm_universe_eq_canonical_v_inter_on`.
-- **Lines 5928–7635 (Section 12 — Transfinite Recursion on $\mathrm{On}$ & $V_\alpha$, 4 Definitions + 22 Theorems)**:
+- **Section 12 — Transfinite Recursion on $\mathrm{On}$ & $V_\alpha$, 4 Definitions + 22 Theorems**:
   - Certificates: `def_domain_restriction_cert` (`DefDomainRestriction`), `def_transfinite_approx_cert` (`DefTransfiniteApproximation`), `def_transfinite_rec_graph_cert` (`DefTransfiniteRecursionGraph`), `def_von_neumann_step_g_cert` (`DefVonNeumannStepGenerator`).
   - Helper lemmas: `thm_in_restrict_iff` (quantified over `vP, vQ, vz`), `thm_restrict_subclass`, `thm_restrict_mono`, `thm_restrict_inter_eq`, `thm_approx_is_set`, `thm_in_approx_class_iff`, `thm_approx_sub_transfinite_rec`, `thm_restrict_agree_from_sub`, `thm_power_cong` (quantified over `vP, vQ`), `thm_restrict_eq_from_below`, `thm_von_neumann_step_g_on_stage`.
   - Main 4-Step Proofs:
@@ -21,10 +25,10 @@
     * Steps 2 & 3 (`thm_transfinite_recursion_equation`): Proved via `thm_approx_is_set`, `thm_approx_sub_transfinite_rec`, and `ExisL`.
     * Step 4 (`thm_transfinite_recursion_uniqueness`): Proved via `EpsIndAx` on $K_4 = \{ B : \mathrm{Class} \mid B \in \mathrm{On} \to F(B) = H(B) \}$.
     * Application to $V_\alpha$ (`thm_von_neumann_hierarchy_by_recursion`): Combines `thm_von_neumann_step_g_empty` and `thm_von_neumann_step_g_on_stage` (via `thm_power_cong`).
-- **Lines 7637–7990 (Section 13 — Reduced Object-Level Variable Substitution Inside `MKTD1-theory` & Set-Operation Lemmas)**:
+- **Section 13 — Reduced Object-Level Variable Substitution Inside `MKTD1-theory` & Set-Operation Lemmas**:
   - Certificate: `def_reduced_var_subst_cert` (`DefReducedVarSubst`: `SubstVar(t, x, v) = { u : Class | ((v = x /\ u in t) \/ (~(v = x) /\ u in v)) }`).
   - Theorems: `thm_def_reduced_var_subst`, `thm_reduced_var_subst_hit`, `thm_reduced_var_subst_miss`, `thm_reduced_var_subst_laws`, `thm_reduced_var_subst_idempotent_self`, `thm_reduced_var_subst_chain_same_var`, `thm_injective_class_function_to_family`, `thm_unary_inter_subclass_bininter`.
-- **Lines 7992–8502 (Section 14 — Genuine Kernel Proofs for Section 3 Ordinal, Induction, Transitive Class Induction, and $\Pi$-Model Theorems)**:
+- **Section 14 — Genuine Kernel Proofs for Section 3 Ordinal, Induction, Transitive Class Induction, and $\Pi$-Model Theorems**:
   - Theorems: `thm_3_39_pi_predicate_model` (`3.39 DefPiPredicateModel`), `thm_3_59_omega_inductive` (`3.59 ThmOmegaInductive`), `thm_3_61_omega_transitive` (`3.61 ThmOmegaTransitive`), `thm_3_62_omega_ordinal` (`3.62 ThmOmegaOrdinal`), `thm_3_63_omega_in_on` (`3.63 ThmOmegaInOrdinals`), `thm_3_71_transitive_class_induction` (`3.71 ThmTransitiveClassInduction` via `EpsIndAx`).
 
 ## 3. Critical Kernel Proof-Engineering Rules (Avoid `excErr`)

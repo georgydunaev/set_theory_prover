@@ -2,7 +2,7 @@
 
 **Project:** set_theory_prover
 **Importance:** 8/10
-**State:** opened
+**State:** closed
 **Labels:** claude-review, kernel, MKTD1, soundness, architecture
 
 ## Finding (audit follow-up to TKT-8104, 2026-11-26)
@@ -52,3 +52,16 @@ definitions act as axioms, because the axioms' meaning depends on them.
    boundary.
 
 Interim (done 2026-11-26): FACTBOOK §3 states the limitation.
+
+## Resolution (2026-11-26, option 1, approved by the operator: "omega is already a defined constant")
+The 33 definitions in the dependency closure of the axiom heads (DefIsProperClass, DefEmptySet,
+DefUniversalClass, DefTransitiveClass, DefOrdinalClass, DefClassOfOrdinals, DefUnaryUnion,
+DefUnaryIntersection, DefBigDomain, DefValueAtArg, DefRelationalImage, DefIsSingleton,
+DefIsSetValued, DefHasConcentratedValues, DefFlatValues, DefFamily, DefClassFunction,
+DefInjectiveClassFunction, DefCardLessEq, DefCardinality, DefCardLess, DefHereditaryClass,
+DefPowerfulClass, DefPairfulClass, DefTightClass, DefSingletonSet, DefUnorderedPair,
+DefBinaryUnion, DefBinaryIntersection, DefInductiveClass, DefOmega, DefGrothendieckUniverse,
+DefDunaevOrderedPair) moved verbatim from types/universe_definitions.ML into
+newchecker/06_definitions.ML, with the helpers mkka, mark_class_term, eOmega/eOn/eSets/eEmptySet.
+The bare kernel now holds 37 definitions; redefining omega, {a, b} or "universe" is refused
+(gate step 4d, 3 new cases, 43/43). Full MKTD1 load passes (68 congruences, 0 blocked).
