@@ -48,6 +48,21 @@ in
                  String.concatWith ", " (List.map #name us))
             end) used
   val _ = w ""
+  val _ = w "Registered definitions unfolded by conversion (DependentEval.definitionTable),"
+  val _ = w "with the theorem records whose check unfolds them:"
+  fun defsOf th =
+    (DependentEval.definitionsUsed := [];
+     ignore (verifyTheorem th);
+     !DependentEval.definitionsUsed)
+  val defUse = List.map (fn th => (#name th, defsOf th)) allTheorems
+  val _ = List.app (fn d =>
+            let
+              val n = DependentEval.definitionName d
+              val us = List.filter (fn (_, ds) => mem n ds) defUse
+            in
+              w ("  " ^ n ^ " (" ^ Int.toString (List.length us) ^ "): " ^ String.concatWith ", " (List.map #1 us))
+            end) DependentEval.definitionTable
+  val _ = w ""
   val _ = w "Declared but unused by any Derived theorem:"
   val _ = List.app (fn (n, _) =>
             if mem n used orelse List.exists (fn (m, _) => m = n) eliminablePostulates then ()

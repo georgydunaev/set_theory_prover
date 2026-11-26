@@ -42,6 +42,28 @@ Irreducible postulates used by Derived theorems (count, then theorem names):
   plan_exponent (2): thm_power_omega_is_set, thm_power_omega_in_v
   plan_heredity (2): thm_inter_set_left, thm_inter_set_right
 
+Registered definitions unfolded by conversion (DependentEval.definitionTable),
+with the theorem records whose check unfolds them:
+  Set (16): def_isSet, def_isProper, def_universal_class, thm_v_ind, def_singleton, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_singleton_self_in, thm_singleton_elem_eq, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
+  Proper (1): def_isProper
+  Subset (23): def_subclass, thm_inter_subset_left, thm_inter_subset_right, thm_union_subset_left, thm_union_subset_right, thm_inter_idem_subset, thm_union_idem_subset, thm_inter_set_left, thm_semi_singleton_sub_char, thm_family_value_eval, thm_model_stratification_trans, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_inter_subset_union, thm_inter_set_right, thm_emptyset_subset_all, thm_subset_antisym, thm_every_set_subset_v, thm_inter_subset_both, thm_knaster_tarski_post_fixed, thm_subclass_union_empty, thm_subclass_transfer_pair_member, thm_unary_inter_subset_bin_inter
+  Ord (3): def_ord, thm_ord_omega, thm_omega_in_on
+  Func (1): def_relational_func
+  Card (4): def_isCard, thm_omega_card, thm_on_card, thm_v_not_card
+  In_EmptySet (1): thm_subclass_union_empty
+  In_V (9): def_universal_class, thm_v_ind, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
+  In_omega (5): thm_omega_def, thm_omega_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on
+  In_BinUnion (6): def_binary_union, thm_union_subset_left, thm_union_subset_right, thm_union_idem_subset, thm_inter_subset_union, thm_subclass_union_empty
+  In_BinInter (10): def_binary_inter, thm_inter_subset_left, thm_inter_subset_right, thm_inter_idem_subset, thm_inter_set_left, thm_inter_subset_union, thm_inter_set_right, thm_inter_subset_both, thm_union_in_inter_of_union_closed, thm_unary_inter_subset_bin_inter
+  In_Union (1): def_unary_union
+  In_Inter (2): def_unary_inter, thm_unary_inter_subset_bin_inter
+  In_Singleton (5): def_singleton, thm_singleton_self_in, thm_singleton_elem_eq, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right
+  In_UPair (5): def_upair, thm_upair_left_in, thm_upair_right_in, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right
+  In_Restrict (1): thm_domain_restriction_elem_iff
+  InPair_SigmaModel (1): thm_sigma_family_model_dependent_pair_bridge
+  In_PiModel (1): thm_pi_family_model_dependent_product_bridge
+  In_SubstVar (3): thm_reduced_var_subst_hit_and_miss, thm_reduced_var_subst_diagonal_eval, thm_reduced_var_subst_idempotent_self
+
 Declared but unused by any Derived theorem:
   plan_regularity
   plan_global_choice

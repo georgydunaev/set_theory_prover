@@ -85,3 +85,10 @@ Union (dependent_eval.ML) use DependentEval.existsP, the impredicative encoding.
 thm_exists_intro, Russell, Cantor, omega/On/V cardinal, relation-composition associativity and
 records 240/242 rewritten with ExIntro/ExElim. Every statement is now in TProp except 231/232,
 which relate Sigma-types (data) to SigmaModel/PiModel and keep Sigma on purpose.
+
+## Step 2 done (2026-11-26): conversion only through registered definitions
+DependentEval.definitionTable holds the 19 definitions (6 predicates, 13 membership
+definitions incl. EmptySet and V); unfoldDefs is one table lookup; the In-EmptySet/V rules
+left evalFuel. Each body is checked at load time to be a proposition; the axiom footprint
+lists, per definition, the records whose check unfolds it. Remaining (mktd2_model M1): the
+table lives in the trusted source; eval still rewrites Pair to DunaevPair.

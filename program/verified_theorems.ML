@@ -4852,6 +4852,24 @@ struct
         raise Fail ("VerifiedTheorems: ill-formed context entries: " ^
                     String.concatWith "; " (List.map (fn (n, m) => n ^ ": " ^ m) bad))
 
+  (* Mandatory load-time check of the registered definitions (#8096 step 2): with every
+     parameter (and the member) a class, each body must be a proposition. *)
+  val _ =
+    List.app (fn d =>
+      let
+        val (n, body, extra) =
+          case d of
+            DependentEval.DefPred (_, n, b) => (n, b, [])
+          | DependentEval.DefMember (_, n, b) => (n, b, ["%0"])
+          | DependentEval.DefPairMember (_, n, b) => (n, b, ["%x", "%y"])
+        val ps = extra @ List.tabulate (n, fn i => "%" ^ Int.toString (i + 1))
+        val ctx = List.map (fn p => (p, TClass)) ps @ globalTheoremContext
+      in
+        case (sortOf ctx body handle TypeError m => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": " ^ m)) of
+          TProp => ()
+        | _ => raise Fail ("definition " ^ DependentEval.definitionName d ^ " is not a proposition")
+      end) DependentEval.definitionTable
+
   (* Mandatory load-time verification of all MKTD2-system theorems *)
   val _ =
     case List.filter (fn (VerificationFailed _) => true | _ => false) (verifyAll ()) of
