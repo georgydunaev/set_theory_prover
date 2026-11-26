@@ -334,6 +334,7 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
           orelse (Class.Expression.isFree ifz B)
     | PVUniverseAx_prf => false
     | PTarskiAx_prf => false
+    | PUnionSetAx_prf => false
   end
 ;
 

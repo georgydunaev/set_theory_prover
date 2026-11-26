@@ -1240,7 +1240,7 @@ fun v_ind_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_ind_thm_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_3_58_v_inductive : Thm): combines (1) base membership \226\136\133 \226\136\136 V (from 3.57 AxmOmegaIsSet, 3.07 \226\136\133 \226\138\134 \207\137, and 3.12 AxmHeredity), (2) V Hereditary (3.12 AxmHeredity), V Powerful (3.13 AxmExponent), V Tight (3.43 AxmSizeLimitation and CardLessOrderAx), and V Pairful (3.49 DefUnorderedPair / PairSetAx), and (3) the successor-union identity \226\136\128a \226\136\136 V, ({a, {a}} \226\136\136 V \226\136\167 (a \226\136\170 {a}) = \226\139\131{a, {a}}) (thm_step1b_succ_eq_union_pair), from which closure under a \226\136\170 {a} follows by Limitation of Size / Tight(V) (and for ordinal/transitive sets a directly via a \226\136\170 {a} \226\138\134 \240\157\146\171(a) as in 3.60).",
+  field_opt_comment = SOME "Kernel proof thm_3_58_v_inductive: \226\136\133 \226\136\136 V (3.57 AxmOmegaIsSet, 3.12 AxmHeredity); for a \226\136\136 V, V is pairful (PairSetAx) and closed under \226\139\131 (3.100 AxmUnion), so a \226\136\170 {a} = \226\139\131{a, {a}} \226\136\136 V; folded with 3.55 DefInductiveClass.",
   field_cmd         = Unit_id
 };
 
@@ -1366,6 +1366,17 @@ fun universe_def_entry () : Entry =
   field_cmd         = Unit_id
 };
 
+
+(* [WHY] 3.100 is the kernel rule UnionSetAx; the entry formula is read off the kernel statement
+   (define once, generate the display). *)
+fun union_axm_entry () : Entry =
+{
+  field_title       = "Union axiom: the union of a set is a set",
+  field_yty         = YAxm,
+  field_data        = DFm (thm_to_entry_fm (Thm.UnionSetAx ())),
+  field_opt_comment = SOME "Primitive kernel rule UnionSetAx for now, although it is derivable: Azriel Levy (On Von Neumann's Axiom System for Set Theory, Amer. Math. Monthly 75, 1968) derives it from limitation of size, powerset, heredity and pairing; see the theorem 'union of a set is a set' (thm:unionisset) in foundations/080_azriel_levi_union_thm.tex. When that derivation is formalised in the kernel, this entry becomes a theorem.",
+  field_cmd         = Unit_id
+};
 
 fun tarski_axm_entry () : Entry =
 {
@@ -1839,6 +1850,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("ThmTransfiniteRecursionUniqueness", transfinite_recursion_uniqueness_thm_entry),
   ("ThmVonNeumannHierarchyByTransfiniteRecursion", von_neumann_hierarchy_by_recursion_thm_entry),
   ("DefPowerClass",                power_class_def_entry),
+  ("AxmUnion",                     union_axm_entry),
 
   (* Section 4: Metalogical Laws *)
   ("DefMetaInstantiation",         instantiation_def_entry),

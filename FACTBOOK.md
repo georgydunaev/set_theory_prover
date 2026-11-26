@@ -62,8 +62,12 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
   `And1L`, `And2L`, `Or1R`, `Or2R`, `OrL`, `NegL`, `NegR`, `ForaL`, `ForaR`, `ExisL`, `ExisR`;
   propositional axioms `A0`–`A13` (A12 is excluded middle).
 - Class axioms: `ComprAx` (class comprehension), `EpsIndAx`, `PowSetAx`, `HeredityAx`,
-  `LeftInSoundAx`, `RightInSoundAx`, `PairSetAx`, `SizeLimAx`, `OmegaSetAx`, and `TarskiAx`
-  (3.70: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD).
+  `LeftInSoundAx`, `RightInSoundAx`, `PairSetAx`, `SizeLimAx`, `OmegaSetAx`, `TarskiAx`
+  (3.70: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD),
+  and `UnionSetAx` (3.100 `AxmUnion`: the union of a set is a set). `UnionSetAx` is not
+  independent: Azriel Levy's argument derives it from limitation of size, powerset, heredity and
+  pairing (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`). It stays primitive until
+  that derivation is formalised in the kernel; then it becomes a theorem.
 - `EpsIndAx K` is exactly `(𝒫(K) ⊆ K) —→ (V ⊆ K)` in 𝘍 with empty context. It is the
   ∈-induction principle; do not change its form.
 - Additional primitives that are not standard MK axioms:

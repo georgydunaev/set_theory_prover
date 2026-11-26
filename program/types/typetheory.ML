@@ -361,6 +361,7 @@ datatype
   | PIfFalseAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION
   | PVUniverseAx_prf
   | PTarskiAx_prf  (* 3.70 AxmTarskiUniverses: every set lies in a set-sized universe *)
+  | PUnionSetAx_prf  (* 3.100 AxmUnion: the union of a set is a set; derivable (Levy), see 06_definitions.ML *)
 ;
 
 

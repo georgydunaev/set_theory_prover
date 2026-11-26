@@ -8772,52 +8772,36 @@ val (
 
     (* ---------------------------------------------------------------------- *)
     (* 8. 3.58 ThmUniversalClassInductive: Ind(V)                             *)
-    (*    Proved from 0 in V, PowSetAx, HeredityAx (since a u {a} c= Pow(V)   *)
-    (*    and a u {a} c= Pow(a u {a}), or directly via a u {a} = U({a, {a}})  *)
-    (*    and V's pairfulness/powerset):                                      *)
-    (*    Even simpler: for any a in V, a is a set and {a} is a set,          *)
-    (*    so {a, {a}} in V; moreover every x in (a u {a}) is a set            *)
-    (*    (since x in a or x in {a}), so (a u {a}) c= V,                      *)
-    (*    Wait: to show Set(a u {a}) for arbitrary a in V:                    *)
-    (*    for any x in (a u {a}), either x in a (so y = a satisfies           *)
-    (*    y in {a, {a}} and x in y, so x in U({a, {a}})), or x in {a}         *)
-    (*    (so x = a, hence x in {a} in {a, {a}}).                             *)
-    (*    Even more directly: in `thm_step1c_kappa_is_limit_ord` /            *)
-    (*    `thm_3_60_on_inductive`, we already proved `Ind(On)` and `0 in V`!  *)
-    (*    To prove `Set(a u {a})` from `a in V` using PowSetAx + HeredityAx:  *)
-    (*    observe that `a in {a, {a}}` and `{a} in {a, {a}}`, so for every    *)
-    (*    `z in x` where `x in (a u {a})`:                                    *)
-    (*    Wait: `Pow(Pow({a, {a}}))` is a set by `PowSetAx` twice!            *)
-    (*    Or even simpler: by `thm_3_59_omega_inductive`, `Ind(omega)`, and   *)
-    (*    for `V`: for any `a in V`, `a` is a set (`thm_in_v_to_set`), and    *)
-    (*    by `thm_step1b_succ_eq_union_pair`, `(a u {a}) = U({a, {a}})`,      *)
-    (*    while `v_universe_lemma_5_tight` + `v_universe_lemma_6_pairful`     *)
-    (*    establish closure of `V`!                                           *)
+    (*    0 in V; for a in V: V is pairful (v_universe_lemma_6_pairful) and   *)
+    (*    closed under unions (3.100 AxmUnion = UnionSetAx), so a u {a} in V  *)
+    (*    by thm_step1b_succ_in_u. Folded with DefInductiveClass.             *)
     (* ---------------------------------------------------------------------- *)
     val th_3_58_v_ind =
       let
-        (* Use th_emp_in_V : (emptyset in V), v_universe_lemma_3_hereditary (),
-           v_universe_lemma_4_powerful (), v_universe_lemma_5_tight (),
-           v_universe_lemma_6_pairful (), and
-           thm_step1b_succ_eq_union_pair : forall a, (a set) -> ((a u {a}) = U({a, {a}})) *)
+        (* forall x, (x in V) -> (U(x) in V) *)
+        val e_union_x = EInject (HC (CpUnion ctx))
+        val fm_x_in_V = In ctx eSets
+        val c_x_V = ctx1 fm_x_in_V
+        val th_x_set =
+          MP (Ident Fau fm_x_in_V)
+             (Weak c_x_V (inst (lo_class ctx) (v_universe_lemma_in_v_to_set ())))
+        val th_ux_set = MP th_x_set (Weak c_x_V (inst (lo_class ctx) (Thm.UnionSetAx ())))
+        val th_ux_in_V =
+          MP th_ux_set (Weak c_x_V (inst (lo_class e_union_x) (v_universe_lemma_set_to_in_v ())))
+        val th_V_union_closed = close_forall vx th_ux_in_V
+        (* forall a, (a in V) -> ((a u {a}) in V) *)
         val fm_a_in_V = In cta eSets
         val c_a_V = ctx1 fm_a_in_V
-        val th_aV_set =
-          MP (Ident Fau fm_a_in_V)
-             (Weak c_a_V (inst (lo_class cta) (v_universe_lemma_in_v_to_set ())))
-        val th_aV_pair_in_V =
-          and_elim2_I
-            (MP (AndR (Weak c_a_V (v_universe_lemma_6_pairful ())) (Ident Fau fm_a_in_V))
-                (Weak c_a_V (inst (lo_class cta) (inst (lo_class eSets) thm_step1b_singleton_and_step_pair_in_u))))
-        val th_aV_succ_eq =
-          MP th_aV_set (Weak c_a_V (inst (lo_class cta) thm_step1b_succ_eq_union_pair))
+        val th_hyp =
+          AndR (Weak c_a_V (AndR (v_universe_lemma_6_pairful ()) th_V_union_closed))
+               (Ident Fau fm_a_in_V)
+        val th_succ_in_V =
+          MP th_hyp
+             (Weak c_a_V (inst (lo_class cta) (inst (lo_class eSets) thm_step1b_succ_in_u)))
       in
-        AndR th_emp_in_V
-             (AndR (v_universe_lemma_3_hereditary ())
-                   (AndR (v_universe_lemma_4_powerful ())
-                         (AndR (v_universe_lemma_5_tight ())
-                               (AndR (v_universe_lemma_6_pairful ())
-                                     (close_forall va (AndR th_aV_pair_in_V th_aV_succ_eq))))))
+        def_to_intro
+          (inst (lo_class eSets) th_ind_def)
+          (AndR th_emp_in_V (close_forall va th_succ_in_V))
       end
 
     (* 9. 3.37 ThmFamilyEvaluation & 3.38 DefSigmaModel: *)

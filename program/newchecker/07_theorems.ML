@@ -178,6 +178,7 @@ sig
   val IfFalseAx : Truth.Expression -> Class.Expression -> Class.Expression -> Thm
   val VUniverseAx : unit -> Thm
   val TarskiAx : unit -> Thm
+  val UnionSetAx : unit -> Thm
 
   (* conservative definitions *)
   val KernelDef : KernelDefinitions.def_cert -> LVariable list -> Thm
@@ -388,6 +389,7 @@ struct
   fun NatModelDef (M': LVariable) (n': LVariable) : Thm = KernelDefByName "DefNaturalNumberModels" [M', n'];
   fun VUniverseAx () : Thm = (VUniverseAx_Stmt_Expression (), VUniverseAx_prf ());
   fun TarskiAx () : Thm = (TarskiAx_Stmt_Expression (), TarskiAx_prf ());
+  fun UnionSetAx () : Thm = (UnionSetAx_Stmt_Expression (), UnionSetAx_prf ());
 
 
 
@@ -502,6 +504,7 @@ struct
     **)
     | PVUniverseAx_prf => VUniverseAx_Stmt_Expression ()
     | PTarskiAx_prf => TarskiAx_Stmt_Expression ()
+    | PUnionSetAx_prf => UnionSetAx_Stmt_Expression ()
     
   ;
 
@@ -617,6 +620,7 @@ struct
     **)
     | PVUniverseAx_prf => VUniverseAx ()
     | PTarskiAx_prf => TarskiAx ()
+    | PUnionSetAx_prf => UnionSetAx ()
   ;
 
   fun prev_proofs (Prf_id p:Prf) : Prf list = (
@@ -713,6 +717,7 @@ struct
   **)
   | PVUniverseAx_prf => []
   | PTarskiAx_prf => []
+  | PUnionSetAx_prf => []
  );
 
 (* old
@@ -1027,6 +1032,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   **)
   | PVUniverseAx_prf => (VUniverseAx (), [])
   | PTarskiAx_prf => (TarskiAx (), [])
+  | PUnionSetAx_prf => (UnionSetAx (), [])
 ;
 
   (* Ticket 7511: Modular 3-Pass Proof Checking Pipeline & Fast Subgoal Solver *)
@@ -1124,7 +1130,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PNatModelDef_prf _ => true
       **)
       | PVUniverseAx_prf => true
-      | PTarskiAx_prf => true;
+      | PTarskiAx_prf => true
+      | PUnionSetAx_prf => true;
 
   fun typingVerifyPass (Prf_id p : Prf) : bool =
     case p of
@@ -1214,6 +1221,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PIfFalseAx_prf _ => ["AxmIfFalse"]
       | PVUniverseAx_prf => ["AxmUniversalClassIsUniverseBackup"]
       | PTarskiAx_prf => ["AxmTarskiUniverses"]
+      | PUnionSetAx_prf => ["AxmUnion"]
       | PImplR_prf p1 => axioms_used p1
       | PAnd1L_prf (_, p1) => axioms_used p1
       | PAnd2L_prf (_, p1) => axioms_used p1
@@ -1344,6 +1352,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
             | PIfFalseAx_prf _ => leaf "PIfFalseAx_prf"
             | PVUniverseAx_prf => leaf "PVUniverseAx_prf"
             | PTarskiAx_prf => leaf "PTarskiAx_prf"
+            | PUnionSetAx_prf => leaf "PUnionSetAx_prf"
             | PImplR_prf p1 => unary "PImplR_prf" p1
             | PAnd1L_prf (_, p1) => unary "PAnd1L_prf" p1
             | PAnd2L_prf (_, p1) => unary "PAnd2L_prf" p1

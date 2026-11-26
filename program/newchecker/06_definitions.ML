@@ -1319,6 +1319,24 @@ fun TarskiAx_Stmt_Expression () : Stmt.Expression =
   end;
 
 
+(** Rule: UnionSetAx (3.100 AxmUnion): forall (x:Class), (x set) --> (U(x) set)
+    [WHY] The union axiom is not independent: it is derivable from limitation of size, powerset,
+    heredity and pairing by Azriel Levy's argument (Levy, "On Von Neumann's Axiom System for Set
+    Theory", Amer. Math. Monthly 75 (1968); foundations/080_azriel_levi_union_thm.tex, theorem
+    "union of a set is a set", label thm:unionisset). It is a primitive here only until that
+    derivation is formalised in the kernel; once it is, this rule becomes a theorem and is retired.
+    Every proof that uses it is listed under AxmUnion in the axiom footprint. **)
+fun UnionSetAx_Stmt_Expression () : Stmt.Expression =
+  let
+    val vx = GlobVar.vx
+    fun hp t = EInject (HP t)
+    val x = EVar vx
+  in
+    Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+      (Fm_EQuote (Fora (TyVariable_id (vx, TClass))
+        (hp (TpImpl (hp (TpSet x), hp (TpSet (EInject (HC (CpUnion x)))))))))
+  end;
+
 (*** END OF RULES ***)
 
 
