@@ -1430,13 +1430,13 @@ val formation_rule_catalog : (string * string * string * string * string) list =
    "HoTT Book type and sort formation rule: governs foundational sorts (Class, Bool, Prop, Type, Unit, Void, Fm, Stmt, Ctx, Theory, Prf, Variable) and type constructors (A \226\134\146 B, A \195\151 B, A \226\134\148 B, A.Expression)."),
   ("FormMetaHygiene", "F.16", "Metatheoretic Reflection, Derivability & Hygiene Formation Rule",
    mk_form_ternary (("t", "X.Expression"), ("x", "Variable"), ("\240\157\155\151", "Fm"), "Fm.FFI(t, x, \240\157\155\151)", "Fm"),
-   "Metalevel-1 syntactic hygiene, reflection, and derivability formation rule: from reified syntactic arguments (t : X.Expression, x : Variable, \240\157\155\151 : Fm), construct the metatheoretic formula Fm.FFI(t, x, \240\157\155\151) : Fm, Fm.IFV(v, \240\157\155\151) : Fm, NFV(X, x, \240\157\155\131) : Fm, (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151) : Fm, or coding term Enc(u) : Class.")
+   "Metalevel-1 syntactic hygiene, reflection, and derivability formation rule: from reified syntactic arguments (t : X.Expression, x : Variable, \240\157\155\151 : Fm), construct the metatheoretic formula Fm.FFI(t, x, \240\157\155\151) : Fm, Fm.IFV(v, \240\157\155\151) : Fm, NFV(X, x, \240\157\155\131) : Fm, (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151) : Fm, or coding term Enc(u) : Class."),
   ("FormExplicitSubstitution", "F.17", "Explicit Substitution Formation Rule",
    mk_form_ternary (("e", "B.Expression"), ("t", "Class.Expression"), ("x", "Variable"), "e\226\166\135t/x\226\166\136", "B.Expression"),
    "Explicit substitution formation rule (grammar): from a body e : B.Expression, a class expression t and a variable x : Variable, the explicit substitution e\226\166\135t/x\226\166\136 is a B.Expression (ESubst); x is bound in e. Its meaning is given by the rule SigmaAx."),
   ("FormEval", "F.18", "Evaluation Formation and Typing Rule",
    mk_form_unary (("u", "A.Expression"), "eval(u)", "A"),
-   "Evaluation rule: if u is an expression whose value is an expression of sort A (u : A.Expression), then eval(u) : A; its value is the value of the expression that u denotes, under the current assignment."),
+   "Evaluation rule: if u is an expression whose value is an expression of sort A (u : A.Expression), then eval(u) : A; its value is the value of the expression that u denotes, under the current assignment.")
 ];
 
 fun lookup_formation_catalog form_id =
