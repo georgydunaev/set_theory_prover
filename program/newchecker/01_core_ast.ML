@@ -1549,7 +1549,9 @@ fun ESubst__sion_dStr iae_str dsz (iae,loe,v) = (
         val iae_typ = ?;
         **)
         val loe_str = (Large.Obj.Expression.dStr ((flagoff) k_dsz) loe)
-        val v_str = (Variable.dStr (flagoff (mkbound v_dsz)) v)
+        (* [WHY] Same printer as binders (withtyp_variable_dStr): a spliced metavariable name
+           prints as {|x|} here as in {{|x|} | ...}, so one variable has one form (#8102). *)
+        val v_str = withtyp_variable_dStr false NONE (flagoff (mkbound v_dsz)) v
       in
         (*parenf flag*) (
           (*string_termantiq*) (  
