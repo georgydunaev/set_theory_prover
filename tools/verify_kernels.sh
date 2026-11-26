@@ -103,6 +103,10 @@ step "4e. MKTD1 substitution properties, every binder kind"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_i_subst_properties.ML </dev/null > "${TMP}/i.log" 2>&1) \
    && grep -q "^slice_i: \([0-9]*\)/\1 passed" "${TMP}/i.log"; then ok; else bad "${TMP}/i.log"; fi
 
+step "4f. MKTD2 adversarial slice (audit 2026-11-26, TKT-024)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_j_mktd2_adversarial.ML </dev/null > "${TMP}/j.log" 2>&1) \
+   && grep -q "^slice_j: \([0-9]*\)/\1 passed" "${TMP}/j.log"; then ok; else bad "${TMP}/j.log"; fi
+
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \

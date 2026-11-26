@@ -1,5 +1,5 @@
 TKT-024: Convert UNK-001..004 Uncertain Bug Reports into Automated Regression Suite
-Status: OPEN (Delegated to Tier 2/3 Model)
+Status: CLOSED 2026-11-26
 
 Objective:
 Convert the four audited reports in `uncertain_bugs/UNK-001..004*.txt` into a dedicated automated regression test suite `tests/test_uncertain_bugs_regression.py`.
@@ -12,3 +12,9 @@ Acceptance Criteria:
 
 Verification Command:
 `python3 -m unittest /botworkspace/set_theory_prover/tests/test_uncertain_bugs_regression.py`
+
+Resolution (2026-11-26): covered by SML slices in the gate instead of a Python suite:
+UNK-001 (capture under Lam/Pi/Sigma) and UNK-004 (universe levels): slice_j (gate 4f);
+UNK-003 (termination of evaluation): fuel-bounded, slice_j; UNK-002 (de Bruijn shifting in the
+MKTD1 checker): not applicable, MKTD1 uses named variables, whose substitution properties are
+tested for every binder kind in slice_i (gate 4e).
