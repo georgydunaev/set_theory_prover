@@ -121,16 +121,21 @@ struct
       | NBGCompiler.TTop => Const "True"
       | NBGCompiler.TNeg a => VerifiedTheorems.Impl (trTy a) (Const "False")
       | NBGCompiler.TIff (a, b) => VerifiedTheorems.Iff (trTy a) (trTy b)
-      | NBGCompiler.TPi (x, _, body) =>
-          Pi (x, TClass, translateNBGTypeToDependent ((x, TClass) :: extraCtx) body)
-      | NBGCompiler.TSigma (x, _, body) =>
-          let
-            val bodyDep = translateNBGTypeToDependent ((x, TClass) :: extraCtx) body
-          in
-            Pi ("_C", TProp,
-              VerifiedTheorems.Impl
-                (Pi (x, TClass, VerifiedTheorems.Impl bodyDep (Var "_C")))
-                (Var "_C"))
+      (* [WHY] #8096: a Set-sorted quantifier ranges over sets, so it becomes a Class
+         quantifier with a Set guard (before 2026-11-26 the guard was dropped, which made
+         the translated statement stronger than the .nbg one). The existential is the one
+         impredicative existential of MKTD2 (VerifiedTheorems.Exists). *)
+      | NBGCompiler.TPi (x, s, body) =>
+          let val bodyDep = translateNBGTypeToDependent ((x, TClass) :: extraCtx) body in
+            case s of
+              NBGCompiler.SetSort => Pi (x, TClass, VerifiedTheorems.Impl (VerifiedTheorems.IsSet (Var x)) bodyDep)
+            | NBGCompiler.ClassSort => Pi (x, TClass, bodyDep)
+          end
+      | NBGCompiler.TSigma (x, s, body) =>
+          let val bodyDep = translateNBGTypeToDependent ((x, TClass) :: extraCtx) body in
+            case s of
+              NBGCompiler.SetSort => VerifiedTheorems.Exists x TClass (VerifiedTheorems.And (VerifiedTheorems.IsSet (Var x)) bodyDep)
+            | NBGCompiler.ClassSort => VerifiedTheorems.Exists x TClass bodyDep
           end
     end
 
