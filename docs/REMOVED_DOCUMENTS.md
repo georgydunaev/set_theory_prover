@@ -6,6 +6,127 @@ lost: restore any of them with
     git -C /botworkspace/set_theory_prover log --diff-filter=D --format=%h -1 -- <path>
     git -C /botworkspace/set_theory_prover show <hash>^:<path>
 
+## 2026-11-26: MKTD2 records 115-220 replaced by general lemmas (#8096)
+
+Records 115-220 of `program/verified_theorems.ML` were named after unrelated theories (forcing,
+Yoneda, monads, sheaves, PDE, ...) but proved logic tautologies, mostly about 36 uninterpreted
+constants (`MonadT`, `YonedaMap`, `PasteCanon`, ...). Each statement and proof was generalised by
+abstracting its atomic propositions to proposition/predicate variables; the results were
+re-checked by `DependentTypeChecker`, merged when equal or a special case of another, and kept as
+the records 240-289 with names that say what they state. Nine records that are real facts about
+specific set operations keep their ids under accurate names. The 36 constants, their symbol
+entries in `nbg_html_generator.ML`, the 97 matching bridge entries in `variant_bridge.ML` and 21
+theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were removed.
+
+| Old id | Old name | Now |
+|---|---|---|
+| 115 | `thm_forcing_check_name_refl` | renamed, same id: thm_dunaev_pair_refl_conj |
+| 116 | `thm_veblen_normal_fixed_point` | renamed, same id: thm_eq_sym_with_ord |
+| 117 | `thm_club_intersection_closed` | renamed, same id: thm_union_in_inter_of_union_closed |
+| 118 | `thm_fodor_regressive_witness` | thm_exists_exists_swap (240) |
+| 119 | `thm_bval_extensionality_witness` | renamed, same id: thm_eq_sym_with_pair_member |
+| 120 | `thm_gale_stewart_strategy_exclusivity` | thm_not_and_to_impl_not (241) |
+| 121 | `thm_gale_stewart_closed_det_proj` | thm_and_modus_ponens_exists (242) |
+| 122 | `thm_borel_determinacy_modus_ponens` | thm_forall_impl_apply (243) |
+| 123 | `thm_semigroup_dyson_phillips_step` | thm_binary_rule_apply (244) |
+| 124 | `thm_dunaev_list_append_nil_right` | renamed, same id: thm_subclass_union_empty |
+| 125 | `thm_family_canonical_record_proj` | renamed, same id: thm_subclass_transfer_pair_member |
+| 126 | `thm_yoneda_identity_eval` | thm_and_modus_ponens (245) |
+| 127 | `thm_yoneda_roundtrip_id` | renamed, same id: thm_eq_sym_mutual_inverse_values |
+| 128 | `thm_kan_extension_adjunction_unit` | thm_and_impl_carry (246) |
+| 129 | `thm_schrodinger_feynman_kac_positivity` | renamed, same id: thm_closed_under_composite_value |
+| 130 | `thm_lipschitz_regularity_composition` | thm_binary_rule_apply (244) |
+| 131 | `thm_dunaev_pair_union_left_distributivity` | thm_or_and_distrib_right (247) |
+| 132 | `thm_dunaev_pair_union_right_distributivity` | thm_and_or_distrib_left (248) |
+| 133 | `thm_dunaev_pair_intersection_factoring` | thm_and_interchange (249) |
+| 134 | `thm_class_difference_union_absorption` | thm_or_both_cases_left (250) |
+| 135 | `thm_forall_biconditional_to_conjunction_of_forall` | thm_forall_iff_split (251) |
+| 136 | `thm_conjunction_of_forall_to_forall_biconditional` | thm_forall_iff_join (252) |
+| 137 | `thm_relational_composition_witness_monotonicity_left` | thm_and_map_left (253) |
+| 138 | `thm_relational_composition_witness_monotonicity_right` | thm_and_map_right (254) |
+| 139 | `thm_class_symmetric_difference_left_elimination` | thm_xor_elim_left (255) |
+| 140 | `thm_class_symmetric_difference_right_elimination` | thm_xor_elim_right (256) |
+| 141 | `thm_function_fiber_intersection_disjointness` | thm_modus_ponens_absurd (257) |
+| 142 | `thm_image_subclass_transitivity_witness` | thm_and_map_both (258) |
+| 143 | `thm_preimage_union_decomposition_witness` | thm_and_or_distrib_left (248) |
+| 144 | `thm_equivalence_relation_symmetry_transitivity_step` | thm_impl_then_and_rule (259) |
+| 145 | `thm_forall_implication_conjunction_merging` | thm_forall_impl_and_intro (260) |
+| 146 | `thm_forall_conjunction_implication_distribution` | thm_forall_impl_trans_through_and (261) |
+| 147 | `thm_dunaev_pair_converse_involutive_equivalence` | thm_impl_trans_and (262) |
+| 148 | `thm_subclass_antitone_complement_contraposition` | thm_modus_tollens_absurd (263) |
+| 149 | `thm_binary_relation_field_membership_introduction` | thm_impl_and_to_two_ors (264) |
+| 150 | `thm_universal_subclass_antisymmetry_witness` | renamed, same id: thm_reflexive_pair_on_members |
+| 151 | `thm_dunaev_pair_diagonal_subclass_product` | thm_impl_back_and_forth (265) |
+| 152 | `thm_preorder_upper_bound_transitivity` | thm_transitive_common_upper_bound (266) |
+| 153 | `thm_preorder_lower_bound_transitivity` | thm_transitive_common_lower_bound (267) |
+| 154 | `thm_functional_graph_uniqueness_contraposition` | thm_not_conclusion_to_not_and (268) |
+| 155 | `thm_injective_graph_uniqueness_contraposition` | thm_not_conclusion_to_not_and (268) |
+| 156 | `thm_galois_connection_adjunction_modus_ponens` | thm_impl_chain_apply (269) |
+| 157 | `thm_closure_operator_extensivity_idempotence_step` | thm_or_elim_common_goal (270) |
+| 158 | `thm_interior_operator_contraction_idempotence_step` | thm_impl_and_intro (271) |
+| 159 | `thm_dunaev_pair_filter_upward_closure_intersection` | thm_impl_then_and_rule (259) (via a special case) |
+| 160 | `thm_ideal_downward_closure_union` | thm_and_rule_then_rule (272) |
+| 161 | `thm_complete_lattice_supremum_least_upper_bound` | thm_member_forall_apply (273) |
+| 162 | `thm_complete_lattice_infimum_greatest_lower_bound` | thm_member_forall_apply (273) |
+| 163 | `thm_monotone_operator_post_fixed_point_closure` | thm_impl_trans_keep_premise (274) |
+| 164 | `thm_well_founded_inductive_heredity_step` | thm_apply_hypothesis (275) |
+| 165 | `thm_dunaev_pair_equivalence_quotient_canonical_map` | thm_impl_and_apply_swap (276) |
+| 166 | `thm_heyting_implication_modus_ponens_internal` | thm_modus_ponens_then_impl (277) |
+| 167 | `thm_heyting_implication_exportation_witness` | thm_curry (278) |
+| 168 | `thm_heyting_implication_importation_witness` | thm_uncurry (279) |
+| 169 | `thm_dunaev_pair_lexicographic_order_first_branch` | instance of existing thm_A06 |
+| 170 | `thm_dunaev_pair_lexicographic_order_second_branch` | instance of existing thm_A07 |
+| 171 | `thm_dunaev_pair_lexicographic_irreflexivity_step` | thm_or_both_refuted (280) |
+| 172 | `thm_directed_class_upper_bound_pair_witness` | thm_modus_ponens_and (289) (via a special case) |
+| 173 | `thm_filtered_class_lower_bound_pair_witness` | thm_modus_ponens_and (289) (via a special case) |
+| 174 | `thm_coinitial_subclass_transitivity_witness` | thm_and_modus_ponens (245) (via a special case) |
+| 175 | `thm_cofinal_subclass_transitivity_witness` | thm_and_modus_ponens (245) (via a special case) |
+| 176 | `thm_boolean_algebra_complement_uniqueness_forward` | thm_disjunctive_syllogism_under_impl (281) |
+| 177 | `thm_boolean_algebra_complement_uniqueness_backward` | thm_disjunctive_syllogism_under_impl (281) |
+| 178 | `thm_dunaev_pair_pullback_fiber_product_projection_left` | thm_and3_drop_middle (282) |
+| 179 | `thm_dunaev_pair_pullback_fiber_product_projection_right` | thm_and3_drop_first (283) |
+| 180 | `thm_dunaev_pair_pullback_universal_mediating_pair` | thm_impl_and3_intro (284) |
+| 181 | `thm_equalizer_inclusion_fork_commutativity` | thm_impl_and_proj_right (285) |
+| 182 | `thm_equalizer_universal_factorization_uniqueness` | thm_impl_trans_three (286) |
+| 183 | `thm_pushout_amalgamated_sum_left_injection` | thm_impl_trans_and (262) |
+| 184 | `thm_pushout_amalgamated_sum_right_injection` | thm_impl_trans_and (262) |
+| 185 | `thm_pushout_cocone_glueing_compatibility` | thm_impl_and_intro (271) |
+| 186 | `thm_coequalizer_quotient_fork_commutativity` | thm_impl_trans_and (262) |
+| 187 | `thm_coequalizer_universal_mediating_uniqueness` | thm_impl_chain_apply (269) |
+| 188 | `thm_exponential_evaluation_beta_reduction_step` | thm_and_modus_ponens (245) (via a special case) |
+| 189 | `thm_exponential_transpose_eta_uniqueness_step` | thm_and_right_impl (287) |
+| 190 | `thm_subobject_classifier_characteristic_pullback_iff` | instance of existing thm_identity |
+| 191 | `thm_lawvere_tierney_topology_idempotence_step` | thm_impl_and_intro_then_rule (288) |
+| 192 | `thm_lawvere_tierney_topology_meet_preservation_step` | thm_modus_ponens_and (289) (via a special case) |
+| 193 | `thm_monad_left_unit_law_coherence` | thm_impl_trans_and (262) |
+| 194 | `thm_monad_right_unit_law_coherence` | thm_impl_trans_and (262) |
+| 195 | `thm_monad_associativity_square_coherence` | thm_impl_trans_and (262) |
+| 196 | `thm_eilenberg_moore_algebra_unit_coherence` | thm_impl_trans_and (262) |
+| 197 | `thm_eilenberg_moore_algebra_multiplication_coherence` | thm_modus_ponens_and (289) |
+| 198 | `thm_kleisli_category_identity_left_composition` | thm_impl_trans_and (262) |
+| 199 | `thm_yoneda_natural_transformation_evaluation_bijection` | thm_impl_trans_and (262) |
+| 200 | `thm_yoneda_embedding_full_faithfulness_isomorphism` | thm_impl_trans_and (262) |
+| 201 | `thm_grothendieck_sieve_pullback_stability_step` | thm_modus_ponens_and (289) (via a special case) |
+| 202 | `thm_grothendieck_topology_transitivity_step` | thm_modus_ponens_and (289) (via a special case) |
+| 203 | `thm_sheaf_matching_family_unique_gluing_step` | thm_impl_trans_and (262) |
+| 204 | `thm_abelian_short_exact_kernel_image_coincidence` | instance of existing thm_identity |
+| 205 | `thm_spectral_differential_squared_zero_kernel_inclusion` | thm_impl_trans_and (262) |
+| 206 | `thm_monoidal_pentagon_associator_coherence_step` | thm_impl_trans_and (262) |
+| 207 | `thm_monoidal_triangle_unitor_coherence_step` | thm_impl_trans_and (262) |
+| 208 | `thm_symmetric_braiding_involutive_coherence` | thm_impl_trans_and (262) |
+| 209 | `thm_tensor_internal_hom_currying_adjunction_step` | thm_impl_trans_and (262) |
+| 210 | `thm_day_convolution_coend_wedge_factorization` | thm_impl_trans_and (262) |
+| 211 | `thm_extranatural_wedge_dinaturality_square` | thm_impl_trans_and (262) |
+| 212 | `thm_categorical_end_universal_wedge_factorization` | thm_impl_trans_and (262) |
+| 213 | `thm_categorical_coend_universal_cowedge_factorization` | thm_impl_trans_and (262) |
+| 214 | `thm_fubini_iterated_end_interchange_isomorphism` | thm_impl_trans_and (262) |
+| 215 | `thm_weighted_limit_enriched_end_representation` | thm_impl_trans_and (262) |
+| 216 | `thm_bicategory_two_cell_middle_four_interchange` | thm_impl_trans_and (262) |
+| 217 | `thm_eckmann_hilton_two_cell_commutativity` | thm_impl_trans_and (262) (via a special case) |
+| 218 | `thm_internal_adjunction_zig_zag_left_triangle` | thm_impl_trans_and (262) |
+| 219 | `thm_internal_adjunction_zig_zag_right_triangle` | thm_impl_trans_and (262) |
+| 220 | `thm_benabou_bicategory_strictification_coherence` | thm_impl_trans_and (262) |
+
 ## 2026-11-24: rule-layer consolidation (workspace_config/CLARITY_PLAN_2026-11-24.md)
 
 | Path | Why | Content now lives in |

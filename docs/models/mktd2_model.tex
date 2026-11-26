@@ -191,7 +191,7 @@ $c$ its type, while substitution and conversion treated $c$ as the constant; sub
 failed for $(\lambda V{:}\Nat.\,V)\,0$.
 \item[Capture in the $\vee$ encoding (\code{0b58eb2}).] The motive was always named $C$; three
 bridged statements with a class variable $C$ were quantified wrongly (the bridge cross-check
-was 143/146 and not run by the gate; it is now 146/146 and gated).
+was 143/146 and not run by the gate; it now checks every bridged proof and is gated).
 \item[Truth values (old M1, \code{b1d6f58}).] Atoms were $\Id_\Prop(a,\code{true})$ with four
 truth constants $\code{true},\code{false},\code{True},\code{False}:\Prop$; now atoms are $a:\Prop$ and
 only $\top,\bot$ remain. All records checked unchanged.

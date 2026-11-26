@@ -12,7 +12,7 @@
 #   1. MKTD1 kernel layers 00-07 compile, with the sealed Thm (structure ThmWithPrf :> THM_KERNEL)
 #   2. negative test: forging (stmt, prf) : Thm must be a type error
 #  2b. negative test: new_general_definition with body FBot outside the kernel allowlist
-#   3. MKTD2 chain loads: 239 theorem records, context well-formedness, eliminable postulates,
+#   3. MKTD2 chain loads: all theorem records, context well-formedness, eliminable postulates,
 #      nbg_compiler, variant_bridge
 #   3b. MKTD2 assistant (higher_order_assistant.ML): .nbg programs, bridge, TProp cross-check
 #   4. MKTD2 formation-rule slice (tests/sml_slices/slice_e_mktd2_formation_rules.ML)
@@ -61,7 +61,7 @@ EOF2
 if grep -q "GDEF_REJECTED.*allowlist" "${TMP}/gdef.log"; then ok; else bad "${TMP}/gdef.log"; fi
 
 # 3. MKTD2 chain
-step "3. MKTD2 chain (239 records, context, postulates, bridge)"
+step "3. MKTD2 chain (all records, context, postulates, bridge)"
 cat > "${TMP}/m2.ML" <<'EOF'
 use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML";
 use "verified_theorems.ML"; use "nbg_compiler.ML"; use "variant_bridge.ML";
@@ -75,7 +75,7 @@ if (cd "${PROG}" && timeout 110 poly -q --maxheap 1500 --use "${TMP}/m2.ML" </de
 # 3b. MKTD2 assistant: .nbg programs, bridge proof programs and the cross-check of every
 #     bridged statement as a well-formed TProp (it failed 143/146 unnoticed until 2026-11-24,
 #     because no gate step ran it).
-step "3b. MKTD2 assistant (.nbg, bridge 146/146, cross-check)"
+step "3b. MKTD2 assistant (.nbg, every bridged proof, cross-check)"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use variants/variant2_higher_order/higher_order_assistant.ML </dev/null > "${TMP}/ho.log" 2>&1) \
    && ! grep -q "^\[FAIL\]" "${TMP}/ho.log" && grep -q "Cross-checked .* well-formed TProp" "${TMP}/ho.log"; then ok; else bad "${TMP}/ho.log"; fi
 
