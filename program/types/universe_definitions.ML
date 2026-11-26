@@ -8804,17 +8804,55 @@ val (
           (AndR th_emp_in_V (close_forall va th_succ_in_V))
       end
 
-    (* 9. 3.37 ThmFamilyEvaluation & 3.38 DefSigmaModel: *)
+    (* 9. 3.37 ThmFamilyEvaluation:                                          *)
+    (*    forall F x, ((F family) /\ (x in Dom(F))) -> (F(x) = U{s | (x, s) in F}) *)
+    (*    x in Dom(F) gives exists s, (x, s) in F (3.21 DefBigDomain); then the  *)
+    (*    conditional in 3.25 DefValueAtArg takes its THEN branch (IfTrueAx).   *)
+    (*    The family hypothesis is not needed for this direction.               *)
     val th_3_37_fam_eval =
       let
-        val b_s_in_F = LBound_id (lvs, In (EInject (HC (CpOPair (cta, cts)))) ctF)
+        fun eq_rhs (th: Thm) : Class.Expression =
+          case thm_to_entry_fm th () of
+            EInject (HP (TpEq (_, r))) => r
+          | _ => raise Fail "3.37: expected an equation"
+        val eDomF = EInject (HC (CpDom ctF))
+        val fm_hyp = And (EInject (HP (TpFamily ctF))) (In ctx eDomF)
+        val c_h = ctx1 fm_hyp
+        val th_x_dom = and_elim2_I (Ident Fau fm_hyp)
+        (* Dom(F) = {x | exists b, (x, b) in F} *)
+        val th_dom = inst (lo_class ctF) (Thm.KernelDef def_big_domain_cert [lvF, lvx, lvb])
+        val eDomK = eq_rhs th_dom
+        val b_dom =
+          case eDomK of
+            EInject (HC (CpKappa (Fm_LBound_id b))) => b
+          | _ => raise Fail "3.37: Dom(F) definiens is not a class term"
+        val th_dom_iff =
+          inst (lo_class ctx)
+            (MP th_dom (inst (lo_class eDomK) (inst (lo_class eDomF) (LeftInSoundAx lvX lvY lvz))))
+        val th_x_K = def_to_elim (Weak c_h th_dom_iff) th_x_dom
+        val th_ex_b = and_elim2_I (def_to_elim (Weak c_h (ComprAx b_dom)) th_x_K)
+        (* exists b, (x, b) in F  -->  exists s, (x, s) in F *)
+        val fm_xb = In (EInject (HC (CpOPair (ctx, ctb)))) ctF
+        val fm_xs = In (EInject (HC (CpOPair (ctx, EVar vs)))) ctF
+        val th_b_to_s =
+          ImplR (ExisL (Fm_EQuote fm_xb) vb vb TClass
+                  (ExisR (Fm_EQuote fm_xs) (lo_class ctb) vs (Ident Fau fm_xb)))
+        val th_ex_s = MP th_ex_b (Weak c_h th_b_to_s)
+        (* F(x) = IF exists s ... THEN U{s | ...} ELSE V FI *)
+        val th_val = inst (lo_class ctx) (inst (lo_class ctF)
+                       (Thm.KernelDef def_value_at_arg_cert [lvF, lva, lvs]))
+        val eValF = EInject (HC (CpValOf (ctF, ctx)))
+        val (phi, eThen, eElse) =
+          case eq_rhs th_val of
+            EIf (p, a, b) => (p, a, b)
+          | _ => raise Fail "3.37: F(x) definiens is not a conditional"
+        val eIf = EIf (phi, eThen, eElse)
+        val th_if_then = MP th_ex_s (Weak c_h (Thm.IfTrueAx phi eThen eElse))
+        val th_eq =
+          MP (AndR (Weak c_h th_val) th_if_then)
+             (Weak c_h (inst (lo_class eThen) (inst (lo_class eIf) (inst (lo_class eValF) thm_eq_trans))))
       in
-        AndR (Thm.KernelDef def_value_at_arg_cert [lvF, lva, lvs])
-             (AndR (Thm.KernelDef def_big_domain_cert [lvF, lvx, lvb])
-                   (AndR (Thm.KernelDef def_family_cert [lvF])
-                         (AndR (Thm.KernelDef def_unary_union_cert [lvK, lvx, lvy])
-                               (AndR (ComprAx b_s_in_F)
-                                     (LeftInSoundAx lvX lvY lvz)))))
+        close_forall_direct vF (close_forall vx th_eq)
       end
 
     (* 10. 3.64 DefIsCardinal, 3.65 ThmOmegaCardinal, 3.66 ThmOrdinalsCardinal *)

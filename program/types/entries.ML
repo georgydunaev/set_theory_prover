@@ -776,7 +776,7 @@ fun family_eval_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (family_eval_thm_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_3_37_family_eval_when_defined : Thm): for any family F and x \226\136\136 Dom(F), unfolding 3.21 DefBigDomain (\226\136\131s((x, s) \226\136\136 F)) and 3.25 DefValueAtArg evaluates the conditional branch to F(x) = \226\139\131{ s : Class | (x, s) \226\136\136 F }.",
+  field_opt_comment = SOME "Kernel proof thm_3_37_family_eval_when_defined: x \226\136\136 Dom(F) gives \226\136\131s((x, s) \226\136\136 F) by 3.21 DefBigDomain, so the conditional of 3.25 DefValueAtArg takes its THEN branch (IfTrueAx): F(x) = \226\139\131{ s : Class | (x, s) \226\136\136 F }. The family hypothesis is not used.",
   field_cmd         = Unit_id
 };
 
