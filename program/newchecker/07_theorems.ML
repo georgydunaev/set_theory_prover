@@ -179,6 +179,10 @@ sig
   val VUniverseAx : unit -> Thm
   val TarskiAx : unit -> Thm
   val UnionSetAx : unit -> Thm
+  val SigmaAx : Truth.Expression -> Class.Expression -> Variable -> Thm
+  val SigmaClassAx : Class.Expression -> Class.Expression -> Variable -> Thm
+  val ZetaAx : Truth.Expression -> Class.Expression -> Variable -> Thm
+  val ZetaClassAx : Class.Expression -> Class.Expression -> Variable -> Variable -> Thm
 
   (* conservative definitions *)
   val KernelDef : KernelDefinitions.def_cert -> LVariable list -> Thm
@@ -390,6 +394,10 @@ struct
   fun VUniverseAx () : Thm = (VUniverseAx_Stmt_Expression (), VUniverseAx_prf ());
   fun TarskiAx () : Thm = (TarskiAx_Stmt_Expression (), TarskiAx_prf ());
   fun UnionSetAx () : Thm = (UnionSetAx_Stmt_Expression (), UnionSetAx_prf ());
+  fun SigmaAx phi t x : Thm = (SigmaAx_Stmt_Expression phi t x, SigmaAx_prf phi t x);
+  fun SigmaClassAx a t x : Thm = (SigmaClassAx_Stmt_Expression a t x, SigmaClassAx_prf a t x);
+  fun ZetaAx phi t x : Thm = (ZetaAx_Stmt_Expression phi t x, ZetaAx_prf phi t x);
+  fun ZetaClassAx a t x z : Thm = (ZetaClassAx_Stmt_Expression a t x z, ZetaClassAx_prf a t x z);
 
 
 
@@ -505,6 +513,10 @@ struct
     | PVUniverseAx_prf => VUniverseAx_Stmt_Expression ()
     | PTarskiAx_prf => TarskiAx_Stmt_Expression ()
     | PUnionSetAx_prf => UnionSetAx_Stmt_Expression ()
+    | PSigmaAx_prf (phi, t, x) => SigmaAx_Stmt_Expression phi t x
+    | PSigmaClassAx_prf (a, t, x) => SigmaClassAx_Stmt_Expression a t x
+    | PZetaAx_prf (phi, t, x) => ZetaAx_Stmt_Expression phi t x
+    | PZetaClassAx_prf (a, t, x, z) => ZetaClassAx_Stmt_Expression a t x z
     
   ;
 
@@ -621,6 +633,10 @@ struct
     | PVUniverseAx_prf => VUniverseAx ()
     | PTarskiAx_prf => TarskiAx ()
     | PUnionSetAx_prf => UnionSetAx ()
+    | PSigmaAx_prf (phi, t, x) => SigmaAx phi t x
+    | PSigmaClassAx_prf (a, t, x) => SigmaClassAx a t x
+    | PZetaAx_prf (phi, t, x) => ZetaAx phi t x
+    | PZetaClassAx_prf (a, t, x, z) => ZetaClassAx a t x z
   ;
 
   fun prev_proofs (Prf_id p:Prf) : Prf list = (
@@ -718,6 +734,10 @@ struct
   | PVUniverseAx_prf => []
   | PTarskiAx_prf => []
   | PUnionSetAx_prf => []
+  | PSigmaAx_prf _ => []
+  | PSigmaClassAx_prf _ => []
+  | PZetaAx_prf _ => []
+  | PZetaClassAx_prf _ => []
  );
 
 (* old
@@ -1033,6 +1053,10 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PVUniverseAx_prf => (VUniverseAx (), [])
   | PTarskiAx_prf => (TarskiAx (), [])
   | PUnionSetAx_prf => (UnionSetAx (), [])
+  | PSigmaAx_prf (phi, t, x) => (SigmaAx phi t x, [])
+  | PSigmaClassAx_prf (a, t, x) => (SigmaClassAx a t x, [])
+  | PZetaAx_prf (phi, t, x) => (ZetaAx phi t x, [])
+  | PZetaClassAx_prf (a, t, x, z) => (ZetaClassAx a t x z, [])
 ;
 
   (* Ticket 7511: Modular 3-Pass Proof Checking Pipeline & Fast Subgoal Solver *)
@@ -1131,7 +1155,15 @@ fun Thm_toPrf (thm:Thm) : Prf =
       **)
       | PVUniverseAx_prf => true
       | PTarskiAx_prf => true
-      | PUnionSetAx_prf => true;
+      | PUnionSetAx_prf => true
+      | PSigmaAx_prf (phi, t, _) =>
+          KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 t
+      | PSigmaClassAx_prf (a, t, _) =>
+          KernelDefinitions.is_object_level_class0 a andalso KernelDefinitions.is_object_level_class0 t
+      | PZetaAx_prf (phi, t, _) =>
+          KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 t
+      | PZetaClassAx_prf (a, t, _, _) =>
+          KernelDefinitions.is_object_level_class0 a andalso KernelDefinitions.is_object_level_class0 t;
 
   fun typingVerifyPass (Prf_id p : Prf) : bool =
     case p of
@@ -1222,6 +1254,10 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PVUniverseAx_prf => ["AxmUniversalClassIsUniverseBackup"]
       | PTarskiAx_prf => ["AxmTarskiUniverses"]
       | PUnionSetAx_prf => ["AxmUnion"]
+      | PSigmaAx_prf _ => ["AxmSigma"]
+      | PSigmaClassAx_prf _ => ["AxmSigmaClass"]
+      | PZetaAx_prf _ => ["AxmZeta"]
+      | PZetaClassAx_prf _ => ["AxmZetaClass"]
       | PImplR_prf p1 => axioms_used p1
       | PAnd1L_prf (_, p1) => axioms_used p1
       | PAnd2L_prf (_, p1) => axioms_used p1
@@ -1353,6 +1389,10 @@ fun Thm_toPrf (thm:Thm) : Prf =
             | PVUniverseAx_prf => leaf "PVUniverseAx_prf"
             | PTarskiAx_prf => leaf "PTarskiAx_prf"
             | PUnionSetAx_prf => leaf "PUnionSetAx_prf"
+            | PSigmaAx_prf _ => leaf "PSigmaAx_prf"
+            | PSigmaClassAx_prf _ => leaf "PSigmaClassAx_prf"
+            | PZetaAx_prf _ => leaf "PZetaAx_prf"
+            | PZetaClassAx_prf _ => leaf "PZetaClassAx_prf"
             | PImplR_prf p1 => unary "PImplR_prf" p1
             | PAnd1L_prf (_, p1) => unary "PAnd1L_prf" p1
             | PAnd2L_prf (_, p1) => unary "PAnd2L_prf" p1

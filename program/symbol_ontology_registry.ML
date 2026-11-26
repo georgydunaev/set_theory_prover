@@ -763,10 +763,10 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 Dependent Conditional Functional Symbol",
          ["DefDependentConditional"])
     | "let-binder.html" =>
-        ("MKTD1: ESubst (explicit substitution, displayed as let)  [expression layer, typetheory.ML]; MKTD2: Let of string * Term * Term * Term  [dependent_syntax.ML]",
-         "1. Bound variable v : Variable; 2. Substituend term t : A.Expression; 3. Body expression \240\157\155\151 : B.Expression",
-         "YES \226\128\148 Explicit Substitution Binder (let v = t in \240\157\155\151, Syntactic Signature: Variable \195\151 A.Expression \195\151 B.Expression \226\134\146 B.Expression)",
-         ["DefMetaInstantiation"])
+        ("MKTD1: ELet of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]; MKTD2: Let of string * Term * Term * Term  [dependent_syntax.ML]",
+         "1. Body e : B.Expression (x bound); 2. Value t : Class.Expression; 3. Bound variable x : Variable",
+         "YES \226\128\148 Explicit Let-Binder (let x = t in e; rule ZetaAx)",
+         [])
     | "enc.html" =>
         ("Stage 1a: CpEnc :: Class_p  |  Stage 1b: CHEnc :: Class.Expre  |  Stage 1c: CEnc / CEnc_LargeObj_Class_Expression :: Large.Obj.Expression ==> Class.Expression  [typetheory.ML]",
          "1. Syntactic sort A.Expression; 2. Syntactic term u : A.Expression",
@@ -967,11 +967,21 @@ fun raw_kernel_metadata slug =
          "Polymorphic term sort Term and its syntactic expression sort Term.Expression",
          "No \226\128\148 Polymorphic Metatheoretic Term Sort (Term / Term.Expression)",
          ["RulForallInstantiation"])
-    | "substitution-let.html" =>
-        ("MKTD1: ESubst (explicit substitution, displayed as let)  [expression layer, typetheory.ML]; MKTD2: Let of string * Term * Term * Term  [dependent_syntax.ML]",
-         "1. Bound variable x : Variable; 2. Replacement term t : A.Expression; 3. Body \240\157\155\151 : B.Expression",
-         "YES \226\128\148 Explicit Capture-Avoiding Substitution Binder (Syntactic Signature: Variable \195\151 A.Expression \195\151 B.Expression \226\134\146 B.Expression)",
-         ["DefMetaInstantiation"])
+    | "explicit-substitution.html" =>
+        ("ESubst of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]",
+         "1. Body e : A.Expression (x bound); 2. Replacement t : Class.Expression; 3. Variable x : Variable",
+         "YES \226\128\148 Explicit Substitution (e\226\166\135t/x\226\166\136; rule SigmaAx)",
+         ["AxmMetaClassComprehension"])
+    | "implicit-substitution.html" =>
+        ("Not a constructor: simSubst / Truth_Expression_subst  [04_subst.ML]; LetSubst.subst_fm, LetSubst.subst_class  [types/let_subst.ML]",
+         "1. Body e : A.Expression; 2. Replacement t : Class.Expression; 3. Variable x : Variable",
+         "No \226\128\148 Computed at once (implicit substitution e[t/x])",
+         [])
+    | "where-let.html" =>
+        ("Not a constructor: LetSubst.where_fm, LetSubst.where_class  [types/let_subst.ML]",
+         "1. Body \240\157\155\151 : Fm; 2. Variable x : Variable; 3. Value t : Class.Expression",
+         "No \226\128\148 Computed at once (implicit let, \226\136\131(x:Class)((x = t) \226\136\167 \240\157\155\151))",
+         [])
     | "binders.html" =>
         ("LBound_id (LVariable_id v, body)  [Unified Kernel Binder Abstraction Node, typetheory.ML]",
          "1. Bound variable v : Variable (default sort Class); 2. Body expression or formula",
@@ -1155,9 +1165,9 @@ fun raw_formation_rule_info lookup_formation_catalog slug =
         | "pi-binder.html" =>
             ("FormDependentBinder", mk_form_unary (("B", "Class.Expression"), "\206\160(B)", "Class.Expression"))
         | "let-binder.html" =>
-            ("FormLetSubstitution", "(" ^ mk_j ("t", "A") ^ ", " ^ mk_hyp_j ("v", "A", "\240\157\155\151", "B") ^ sBar ^ mk_j ("(let v = t in \240\157\155\151)", "B") ^ ")")
-        | "substitution-let.html" =>
-            ("FormLetSubstitution", "(" ^ mk_j ("t", "A") ^ ", " ^ mk_hyp_j ("v", "A", "\240\157\155\151", "B") ^ sBar ^ mk_j ("(let v = t in \240\157\155\151)", "B") ^ ")")
+            ("FormLet", mk_form_ternary (("x", "Variable"), ("t", "Class.Expression"), ("e", "B.Expression"), "(let x = t in e)", "B.Expression"))
+        | "explicit-substitution.html" =>
+            ("FormExplicitSubstitution", mk_form_ternary (("e", "B.Expression"), ("t", "Class.Expression"), ("x", "Variable"), "e\226\166\135t/x\226\166\136", "B.Expression"))
         | "top-const.html" =>
             ("FormNullaryFormulaConst", mk_form_nullary ("\226\138\164", "Fm"))
         | "bot-const.html" =>

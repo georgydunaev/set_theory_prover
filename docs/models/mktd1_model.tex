@@ -111,7 +111,9 @@ For each sort $s$, the set $E_s=\Expr{s}$ of expressions of sort $s$ is the leas
 \item antiquotation $\aq{u}\in E_s$ (\code{EAnti}) and evaluation $\mathsf{eval}(u)\in E_s$
       (\code{EEval}) for $u\in E_{\Expr{s}}$; antiquotation splices $u$ into a quotation, evaluation
       evaluates it under the current assignment;
-\item explicit substitution $e[o/x]\in E_s$ for $e\in E_s$, $o\in E_{\mathsf{Obj}}$ (\code{ESubst});
+\item explicit substitution $e\llparenthesis o/x\rrparenthesis\in E_s$ and the explicit let-binder
+      $\mathsf{let}\ x=o\ \mathsf{in}\ e\in E_s$ for $e\in E_s$, $o\in E_{\mathsf{Obj}}$
+      (\code{ESubst}, \code{ELet}); both bind $x$ in $e$ and not in $o$;
 \item conditional $\mathsf{if}\ \varphi\ \mathsf{then}\ e\ \mathsf{else}\ e'\in E_s$ for
       $\varphi\in E_\Fm$ (\code{EIf}); this is the only conditional, at every sort, and the
       axioms $\mathsf{IfTrue/FalseAx}$ give its meaning at $\Class$;
@@ -119,6 +121,22 @@ For each sort $s$, the set $E_s=\Expr{s}$ of expressions of sort $s$ is the leas
       a quoted substitution (\code{HSubst}).
 \end{enumerate}
 \end{definition}
+\paragraph{Let and substitution.} There are four constructs. Two are nodes of the syntax:
+the explicit substitution $e\llparenthesis t/x\rrparenthesis$ and the explicit let
+$\mathsf{let}\ x=t\ \mathsf{in}\ e$. Two are carried out when a term is built and leave no node:
+the implicit substitution $e[t/x]$ (capture-avoiding, \code{simSubst}) and the implicit let
+$e\ \mathsf{where}\ x=t$, which abbreviates $\exists(x{:}\Class)\,(x=t\wedge e)$. The rules
+\[
+\varphi\llparenthesis t/x\rrparenthesis\leftrightarrow\varphi[t/x]\ (\sigma),\qquad
+(\mathsf{let}\ x=t\ \mathsf{in}\ \varphi)\leftrightarrow\exists(x{:}\Class)\,(x=t\wedge\varphi)
+\ (\zeta,\ x\notin\mathrm{FV}(t)),
+\]
+with class versions $A\llparenthesis t/x\rrparenthesis=A[t/x]$ and
+$(\mathsf{let}\ x=t\ \mathsf{in}\ A)=\{z\mid\exists(x{:}\Class)\,(x=t\wedge z\in A)\}$, are stated
+for object-level arguments. Substitution changes the syntax; let binds $x$ to the value of $t$.
+They agree on $\Fm_0$ (a derived theorem, \code{LetSubst.let\_iff\_subst}); inside quotations
+$e[t/x]$ is refused, so only the let form applies there.
+
 Quotation raises the metalevel by one and antiquotation lowers it by one. On closed
 expressions they are mutually inverse: $\aq{\q{e}}=e$ (FACTBOOK~\S6).
 
@@ -283,11 +301,11 @@ registry. The display is generated from the definition (``define, then generate'
 datatypes are marked \code{OBSOLETE}/\code{DISCONTINUED} in \code{typetheory.ML}.
 \emph{Ideal:} one binder form $(x{:}A).e$; untyped binders are the case $A=\Class$.
 
-\item \textbf{Explicit substitution is syntax without rules.}
-\code{ESubst}$(e,o,x)$ is a constructor of every sort (``a.k.a.\ let''), but substitution is
-also a meta-operation (\code{simSubst}, \code{Truth\_Expression\_subst}). There is no rule that
-relates $e[o/x]$ to the substituted expression. \emph{Ideal:} either drop \code{ESubst} from the
-object syntax, or give the $\sigma$-rules of an explicit-substitution calculus.
+\item \textbf{Explicit substitution and let are eliminated in one step.}
+$\sigma$ and $\zeta$ (\code{SigmaAx}, \code{ZetaAx} and class versions) rewrite the whole node at
+once through the implicit substitution, and only for object-level arguments. \emph{Ideal:} the
+stepwise $\sigma$-rules of an explicit-substitution calculus (through connectives and binders),
+which would also cover metalevel bodies.
 
 \item \textbf{Contexts are positional lists with two representations.}
 \code{Ctx\_Expre} has \code{Ctx\_Expre\_id} (a list expression) and \code{Ctx\_t2Expre\_tmp}

@@ -64,6 +64,7 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
 - Class axioms: `ComprAx` (class comprehension), `EpsIndAx`, `PowSetAx`, `HeredityAx`,
   `LeftInSoundAx`, `RightInSoundAx`, `PairSetAx`, `SizeLimAx`, `OmegaSetAx`, `TarskiAx`
   (3.70: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD),
+  `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (explicit substitution and let, §4),
   and `UnionSetAx` (3.100 `AxmUnion`: the union of a set is a set). `UnionSetAx` is not
   independent: Azriel Levy's argument derives it from limitation of size, powerset, heredity and
   pairing (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`). It stays primitive until
@@ -102,6 +103,13 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
   `Stmt.Expression`) are syntax. Free variables, substitution and hygiene (`FV`, `IFV`, `FFI`,
   `NFV`) exist only for expressions, never for `Class` or `Bool`.
 - Greek letters `𝛂 𝛃 𝛄 𝛗 𝛙 𝛘` range over formulas (`Fm`), never over `Bool`.
+- **Let and substitution are four constructs** (operator decision 2026-11-26,
+  `program/types/let_subst.ML`). Explicit substitution `e⦇t/x⦈` (`ESubst`) and the explicit
+  let-binder `let x = t in e` (`ELet`) are nodes of the syntax, removed by the kernel rules
+  `SigmaAx` (`φ⦇t/x⦈ ↔ φ[t/x]`) and `ZetaAx` (`(let x = t in φ) ↔ ∃(x:Class)((x = t) ∧ φ)`,
+  `x ∉ FV(t)`) and their class versions. The implicit substitution `e[t/x]` and the implicit let
+  `e where x = t` are carried out when the term is built and leave no node. Substitution changes
+  the syntax and let binds a value; they agree on object-level formulas.
 - **Terms denote classes and types are conglomerates.** An object term denotes a class. A type is
   a predicate on classes (`Class → Bool`). The default type is `Class`, the always-true predicate.
   Class comprehension `{x | φ}` binds a `Class` variable, never a `Set` variable. Sethood is a

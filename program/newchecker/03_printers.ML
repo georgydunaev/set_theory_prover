@@ -412,6 +412,7 @@ and
     | EEval att => (ERROR "WIP: Large_TypeTerm_pp: EEval")
     | ELOS  va  => (ERROR "WIP: Large_TypeTerm_pp: ELOS")
     | ESubst _  => (ERROR "WIP: Large_TypeTerm_pp: ESubst")
+    | ELet _    => (ERROR "WIP: Large_TypeTerm_pp: ELet")
     | EIf _     => (ERROR "WIP: Large_TypeTerm_pp: EIf")
   (*string_termantiq (TermTerm_dStr tty att_pp (cntdec dsz ) att )*)
 ;
@@ -712,8 +713,9 @@ fun
       (ERROR "typeof: eval(u) with u not a literal quotation: its sort is fixed by the context of u")
   | ELOS   _(* : Large_Obj_Expre sion*) =>
       (ERROR "typeof: ELOS (not implemented yet)")
-  | ESubst _ =>
-      (ERROR "typeof: ESubst (not implemented yet)")
+  (* [WHY] e(|t/x|) and (let x = t in e) have the sort of their body e. *)
+  | ESubst (e, _, _) => typeof_fn e
+  | ELet (e, _, _) => typeof_fn e
   | EIf _ =>
       (ERROR "typeof: EIf (not implemented yet)")
 );

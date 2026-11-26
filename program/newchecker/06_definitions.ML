@@ -156,6 +156,12 @@ struct
           free_vars_truth bound repl_f @ free_vars_class (b :: bound) ct
       | ESubst (ct, _, b) =>
           free_vars_class (b :: bound) ct
+      | ELet (ct, EInject (HLO (VClass repl_c)), b) =>
+          free_vars_class bound repl_c @ free_vars_class (b :: bound) ct
+      | ELet (ct, EInject (HLO (VTruth repl_f)), b) =>
+          free_vars_truth bound repl_f @ free_vars_class (b :: bound) ct
+      | ELet (ct, _, b) =>
+          free_vars_class (b :: bound) ct
       | _ => []
 
   and free_vars_truth (bound: Variable list) (f: Truth.Expression) : Variable list =
@@ -219,6 +225,12 @@ struct
           free_vars_truth bound repl_f @ free_vars_truth (b :: bound) p
       | ESubst (p, _, b) =>
           free_vars_truth (b :: bound) p
+      | ELet (p, EInject (HLO (VClass repl_c)), b) =>
+          free_vars_class bound repl_c @ free_vars_truth (b :: bound) p
+      | ELet (p, EInject (HLO (VTruth repl_f)), b) =>
+          free_vars_truth bound repl_f @ free_vars_truth (b :: bound) p
+      | ELet (p, _, b) =>
+          free_vars_truth (b :: bound) p
       | _ => []
 
   (* Two-level stratification guard (FACTBOOK section 6 (metalevels)):
@@ -264,6 +276,10 @@ struct
       | ESubst (ct, EInject (HLO (VClass repl_c)), _) =>
           is_object_level_class0 repl_c andalso is_object_level_class0 ct
       | ESubst (ct, EInject (HLO (VTruth repl_f)), _) =>
+          is_object_level_fm0 repl_f andalso is_object_level_class0 ct
+      | ELet (ct, EInject (HLO (VClass repl_c)), _) =>
+          is_object_level_class0 repl_c andalso is_object_level_class0 ct
+      | ELet (ct, EInject (HLO (VTruth repl_f)), _) =>
           is_object_level_fm0 repl_f andalso is_object_level_class0 ct
       | _ => false
 
@@ -322,6 +338,10 @@ struct
       | ESubst (p, EInject (HLO (VClass repl_c)), _) =>
           is_object_level_class0 repl_c andalso is_object_level_fm0 p
       | ESubst (p, EInject (HLO (VTruth repl_f)), _) =>
+          is_object_level_fm0 repl_f andalso is_object_level_fm0 p
+      | ELet (p, EInject (HLO (VClass repl_c)), _) =>
+          is_object_level_class0 repl_c andalso is_object_level_fm0 p
+      | ELet (p, EInject (HLO (VTruth repl_f)), _) =>
           is_object_level_fm0 repl_f andalso is_object_level_fm0 p
       | _ => false
 
@@ -385,6 +405,12 @@ struct
             truth_contains_class target repl_f orelse class_contains_class target ct
         | ESubst (ct, _, _) =>
             class_contains_class target ct
+        | ELet (ct, EInject (HLO (VClass repl_c)), _) =>
+            class_contains_class target repl_c orelse class_contains_class target ct
+        | ELet (ct, EInject (HLO (VTruth repl_f)), _) =>
+            truth_contains_class target repl_f orelse class_contains_class target ct
+        | ELet (ct, _, _) =>
+            class_contains_class target ct
         | _ => false
 
   and truth_contains_class (target: Class.Expression) (f: Truth.Expression) : bool =
@@ -438,6 +464,12 @@ struct
       | ESubst (p, EInject (HLO (VTruth repl_f)), _) =>
           truth_contains_class target repl_f orelse truth_contains_class target p
       | ESubst (p, _, _) =>
+          truth_contains_class target p
+      | ELet (p, EInject (HLO (VClass repl_c)), _) =>
+          class_contains_class target repl_c orelse truth_contains_class target p
+      | ELet (p, EInject (HLO (VTruth repl_f)), _) =>
+          truth_contains_class target repl_f orelse truth_contains_class target p
+      | ELet (p, _, _) =>
           truth_contains_class target p
       | _ => false
 
@@ -507,6 +539,12 @@ struct
           truth_contains_pred_head lhs_sample repl_f orelse class_contains_pred_head lhs_sample ct
       | ESubst (ct, _, _) =>
           class_contains_pred_head lhs_sample ct
+      | ELet (ct, EInject (HLO (VClass repl_c)), _) =>
+          class_contains_pred_head lhs_sample repl_c orelse class_contains_pred_head lhs_sample ct
+      | ELet (ct, EInject (HLO (VTruth repl_f)), _) =>
+          truth_contains_pred_head lhs_sample repl_f orelse class_contains_pred_head lhs_sample ct
+      | ELet (ct, _, _) =>
+          class_contains_pred_head lhs_sample ct
       | _ => false
 
   and truth_contains_pred_head (lhs_sample: Truth.Expression) (f: Truth.Expression) : bool =
@@ -564,6 +602,12 @@ struct
         | ESubst (p, EInject (HLO (VTruth repl_f)), _) =>
             truth_contains_pred_head lhs_sample repl_f orelse truth_contains_pred_head lhs_sample p
         | ESubst (p, _, _) =>
+            truth_contains_pred_head lhs_sample p
+        | ELet (p, EInject (HLO (VClass repl_c)), _) =>
+            class_contains_pred_head lhs_sample repl_c orelse truth_contains_pred_head lhs_sample p
+        | ELet (p, EInject (HLO (VTruth repl_f)), _) =>
+            truth_contains_pred_head lhs_sample repl_f orelse truth_contains_pred_head lhs_sample p
+        | ELet (p, _, _) =>
             truth_contains_pred_head lhs_sample p
         | _ => false
 
@@ -1336,6 +1380,73 @@ fun UnionSetAx_Stmt_Expression () : Stmt.Expression =
       (Fm_EQuote (Fora (TyVariable_id (vx, TClass))
         (hp (TpImpl (hp (TpSet x), hp (TpSet (EInject (HC (CpUnion x)))))))))
   end;
+
+(** Rules for the explicit substitution e(|t/x|) (ESubst) and the explicit let-binder
+    (let x = t in e) (ELet), operator decision 2026-11-26 (four constructs: explicit/implicit
+    let, explicit/implicit substitution; FACTBOOK section 4).
+      SigmaAx      |- phi(|t/x|) <-> phi[t/x]
+      SigmaClassAx |- A(|t/x|) = A[t/x]
+      ZetaAx       |- (let x = t in phi) <-> exists (x:Class), ((x = t) /\ phi)        x not free in t
+      ZetaClassAx  |- (let x = t in A) = {z | exists (x:Class), ((x = t) /\ (z in A))}
+                                              x not free in t; z <> x; z not free in A, t
+    Here phi[t/x], A[t/x] is the kernel's implicit capture-avoiding substitution (04_subst.ML);
+    the rule is refused when it would capture or reach into a quotation (it returns NONE).
+    [WHY] Soundness: sigma only names the implicit substitution; zeta is the semantic clause of
+    let (evaluate the body with x bound to the value of t), and x not free in t keeps t outside
+    the scope of the new binder. All arguments must be object-level (Fm_0 / Class_0), as for
+    ComprAx, so no reflection enters through these rules. **)
+fun let_subst_guard (rule: string) (body_ok: bool) (t: Class.Expression) : unit =
+  if body_ok andalso KernelDefinitions.is_object_level_class0 t then ()
+  else ERROR (rule ^ ": body and t must be object-level (Fm_0 / Class_0)");
+
+fun var_free_in_class (v: Variable) (t: Class.Expression) : bool =
+  Class.Expression.isFree (isFree_cons [] (TyVariable_id (v, TClass)) Nat.zero) t;
+
+fun var_free_in_truth (v: Variable) (p: Truth.Expression) : bool =
+  Truth.Expression.isFree (isFree_cons [] (TyVariable_id (v, TClass)) Nat.zero) p;
+
+fun lo_of_class (t: Class.Expression) : Large.Obj.Expression = EInject (HLO (VClass t));
+
+fun SigmaAx_Stmt_Expression (phi: Truth.Expression) (t: Class.Expression) (x: Variable) : Stmt.Expression =
+  (let_subst_guard "SigmaAx" (KernelDefinitions.is_object_level_fm0 phi) t;
+   case Truth_Expression_subst (lo_of_class t) Nat.zero x phi of
+     NONE => ERROR "SigmaAx: the substitution would capture a variable or enter a quotation"
+   | SOME phi' =>
+       Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+         (Fm_EQuote (EInject (HP (TpIff (ESubst (phi, lo_of_class t, x), phi'))))));
+
+fun SigmaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: Variable) : Stmt.Expression =
+  (let_subst_guard "SigmaClassAx" (KernelDefinitions.is_object_level_class0 A) t;
+   case Class.Expression.simSubst (ssz_cons [] [RSubst (x, lo_of_class t)] Nat.zero) A of
+     NONE => ERROR "SigmaClassAx: the substitution would capture a variable or enter a quotation"
+   | SOME A' =>
+       Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+         (Fm_EQuote (EInject (HP (TpEq (ESubst (A, lo_of_class t, x), A'))))));
+
+fun ZetaAx_Stmt_Expression (phi: Truth.Expression) (t: Class.Expression) (x: Variable) : Stmt.Expression =
+  (let_subst_guard "ZetaAx" (KernelDefinitions.is_object_level_fm0 phi) t;
+   if var_free_in_class x t then ERROR "ZetaAx: the let-variable must not occur free in t" else
+   Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+     (Fm_EQuote (EInject (HP (TpIff (
+       ELet (phi, lo_of_class t, x),
+       Exis (TyVariable_id (x, TClass))
+         (EInject (HP (TpAnd (EInject (HP (TpEq (EVar x, t))), phi))))))))));
+
+fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: Variable) (z: Variable) : Stmt.Expression =
+  (let_subst_guard "ZetaClassAx" (KernelDefinitions.is_object_level_class0 A) t;
+   if var_free_in_class x t then ERROR "ZetaClassAx: the let-variable must not occur free in t"
+   else if Variable_eq z x orelse var_free_in_class z A orelse var_free_in_class z t
+   then ERROR "ZetaClassAx: the member variable z must be fresh (z <> x, not free in A or t)"
+   else
+     let
+       fun hp p = EInject (HP p)
+       val body = Exis (TyVariable_id (x, TClass))
+                    (hp (TpAnd (hp (TpEq (EVar x, t)), hp (TpIn (EVar z, A)))))
+       val rhs = EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id z, body)))))
+     in
+       Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+         (Fm_EQuote (hp (TpEq (ELet (A, lo_of_class t, x), rhs))))
+     end);
 
 (*** END OF RULES ***)
 

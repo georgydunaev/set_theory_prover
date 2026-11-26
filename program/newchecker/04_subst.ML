@@ -118,6 +118,17 @@ in
           false
         else
           sion_isFree a_Expre_isFree ifz ct))
+  | ELet (ct, va, v) =>
+      (* In [ELet (ct, va, v)], [v] (at type TClass) is bound in [ct] and
+         substituted with [va]. Therefore, [w] is free in the substitution if
+         and only if [w] occurs free in [va], or [w] occurs free in [ct]
+         without being shadowed by [v]. *)
+      ((Large.Obj.Expression.isFree (ifz:isFree.state) va)
+         orelse
+       (if (Variable_eq w v) andalso (ty = TClass) then
+          false
+        else
+          sion_isFree a_Expre_isFree ifz ct))
   | EIf (p, t1, t2) =>
       ((Truth.Expression.isFree ifz p)
          orelse
@@ -335,6 +346,10 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PVUniverseAx_prf => false
     | PTarskiAx_prf => false
     | PUnionSetAx_prf => false
+    | PSigmaAx_prf (phi, t, _) => (Truth.Expression.isFree ifz phi) orelse (Class.Expression.isFree ifz t)
+    | PSigmaClassAx_prf (a, t, _) => (Class.Expression.isFree ifz a) orelse (Class.Expression.isFree ifz t)
+    | PZetaAx_prf (phi, t, _) => (Truth.Expression.isFree ifz phi) orelse (Class.Expression.isFree ifz t)
+    | PZetaClassAx_prf (a, t, _, _) => (Class.Expression.isFree ifz a) orelse (Class.Expression.isFree ifz t)
   end
 ;
 
@@ -643,6 +658,13 @@ fun Class_Expression_isFree
     | EEval ct        => Expression_isFree Class_Expression_isFree ifz ct
     | ELOS va         => Large.Obj.Expression.isFree ifz va
     | ESubst (ct, va, v) =>
+        (Large.Obj.Expression.isFree ifz va)
+          orelse
+        (if (Variable_eq w v) andalso (ty = TClass) then
+           false
+         else
+           Class_Expression_isFree ifz ct)
+    | ELet (ct, va, v) =>
         (Large.Obj.Expression.isFree ifz va)
           orelse
         (if (Variable_eq w v) andalso (ty = TClass) then
@@ -1312,9 +1334,18 @@ in
   | EEval      att => SOME (EEval att)
   | ELOS        va  => Option.map ELOS (Large.Obj.Expression.simSubst ssz va)
   | ESubst (ct, va, v) =>
+      (* [WHY] v is bound in ct: substitute in ct under LBound_state, as the class and
+         formula versions do (before 2026-11-26 this generic case substituted for v in ct). *)
       Option.mymap2
         (fn c => fn obj => ESubst (c, obj, v))
-        (Expression_simSubst cs A_simSubst ssz ct)
+        (Expression_simSubst cs A_simSubst (LBound_state (TyVariable_id (v, TClass)) ssz) ct)
+        (Large.Obj.Expression.simSubst ssz va)
+  | ELet (ct, va, v) =>
+      (* [WHY] v is bound in ct: substitute in ct under LBound_state, as the class and
+         formula versions do (before 2026-11-26 this generic case substituted for v in ct). *)
+      Option.mymap2
+        (fn c => fn obj => ELet (c, obj, v))
+        (Expression_simSubst cs A_simSubst (LBound_state (TyVariable_id (v, TClass)) ssz) ct)
         (Large.Obj.Expression.simSubst ssz va)
   | EIf (p, t1, t2) =>
       Option.mymap3
@@ -1600,6 +1631,15 @@ in
           (Class.Expression.simSubst ssz' ct)
           (Large.Obj.Expression.simSubst ssz va)
       end
+  | ELet (ct, va, v) =>
+      let
+        val ssz' = LBound_state (TyVariable_id (v, TClass)) ssz
+      in
+        Option.mymap2
+          (fn c => fn obj => ELet (c, obj, v))
+          (Class.Expression.simSubst ssz' ct)
+          (Large.Obj.Expression.simSubst ssz va)
+      end
   | (EInject (HC hu)) => Option.map (EInject o HC) (
     case hu of
       Cpc       => SOME Cpc
@@ -1763,6 +1803,15 @@ fun
       in
         Option.mymap2
           (fn c => fn obj => ESubst (c, obj, v))
+          (Truth.Expression.simSubst ssz' ct)
+          (Large.Obj.Expression.simSubst ssz va)
+      end
+  | ELet (ct, va, v) =>
+      let
+        val ssz' = LBound_state (TyVariable_id (v, TClass)) ssz
+      in
+        Option.mymap2
+          (fn c => fn obj => ELet (c, obj, v))
           (Truth.Expression.simSubst ssz' ct)
           (Large.Obj.Expression.simSubst ssz va)
       end

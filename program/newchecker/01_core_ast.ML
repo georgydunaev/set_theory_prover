@@ -783,6 +783,8 @@ fun liftUpNameExpression
       , (  v: Variable_t         )
     ) =>
     (ERROR "liftUpNameExpression: ESubst, WIP")
+  | ELet _ =>
+    (ERROR "liftUpNameExpression: ELet, WIP")
   | _ => (ERROR "liftUpNameExpression: match")
 )
 (* )) *)
@@ -1529,7 +1531,7 @@ fun EEval___sion_dStr
 );
 
   
-fun ESubst__sion_dStr iae_str dsz (iae,loe,v) = (
+fun ESubst__sion_dStr (is_let:bool) iae_str dsz (iae,loe,v) = (
   (
       let
         (**
@@ -1556,13 +1558,16 @@ fun ESubst__sion_dStr iae_str dsz (iae,loe,v) = (
         (*parenf flag*) (
           (*string_termantiq*) (  
               (*Truth.Expression.Expression.dStr ((*addbind vty*)dsz) fe*)
-            if false then
+            (* [WHY] Explicit substitution e(|t/x|) (ESubst) and the explicit let-binder
+               (let x = t in e) (ELet) are different constructs and print differently;
+               e[t/x] is reserved for the implicit (metatheoretic) substitution. *)
+            if not is_let then
               iae_str
-            ^ "("
+            ^ "\226\166\135"
             ^ loe_str
             ^ "/"
             ^ v_str
-            ^ ")"
+            ^ "\226\166\136"
             else
               "(let "
             ^ v_str
@@ -1646,7 +1651,16 @@ fun sion_dStr (*_hlp*)
           sion_dStr isBinder stoty a_EE_dStr a_Expre_dStr orig_dsz iae
         )
       in  
-        (ESubst__sion_dStr iae_str orig_dsz (iae,loe,v))
+        (ESubst__sion_dStr false iae_str orig_dsz (iae,loe,v))
+      end
+    )
+  | ELet (iae,loe,v) => (
+      let
+        val iae_str = (
+          sion_dStr isBinder stoty a_EE_dStr a_Expre_dStr orig_dsz iae
+        )
+      in
+        (ESubst__sion_dStr true iae_str orig_dsz (iae,loe,v))
       end
     )
   | EIf (p, t1, t2) => (

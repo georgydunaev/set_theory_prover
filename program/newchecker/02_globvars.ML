@@ -798,6 +798,10 @@ fun IfFalseAx_prf phi A B = Prf_id (PIfFalseAx_prf (phi, A, B));
 fun VUniverseAx_prf () = Prf_id PVUniverseAx_prf;
 fun TarskiAx_prf () = Prf_id PTarskiAx_prf;
 fun UnionSetAx_prf () = Prf_id PUnionSetAx_prf;
+fun SigmaAx_prf phi t x = Prf_id (PSigmaAx_prf (phi, t, x));
+fun SigmaClassAx_prf a t x = Prf_id (PSigmaClassAx_prf (a, t, x));
+fun ZetaAx_prf phi t x = Prf_id (PZetaAx_prf (phi, t, x));
+fun ZetaClassAx_prf a t x z = Prf_id (PZetaClassAx_prf (a, t, x, z));
 (*
 Write a proof
 *)

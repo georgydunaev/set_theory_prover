@@ -289,18 +289,41 @@ val personal_symbol_pages : (string * string * string * string * string * string
     ("stmt-sort.html", "Sequent Statement Sort Stmt"),
     rel_entry "AxmSemanticCompletenessOfFullTheory"]),
 
-  ("substitution-let.html",
+  ("implicit-substitution.html",
    "\240\157\155\130[t/x]",
    "\\alpha[t/x]",
-   "Metatheoretic Capture-Avoiding Substitution \240\157\155\130[t/x]",
+   "Implicit Substitution \240\157\155\130[t/x]",
    "Syntactic Hygiene &amp; Substitution",
-   "\240\157\155\130 : A.Expression, t : X.Expression, x : Variable  \226\134\146  A.Expression",
-   "<code>\240\157\155\130[t/x]</code> is the result of substituting <code>t</code> for the free occurrences of the variable <code>x</code> in <code>\240\157\155\130</code>, renaming bound variables to avoid capture. It is an operation of the metatheory used to state rules (Entries " ^ ref_entry "RulForallInstantiation" ^ ", " ^ ref_entry "RulExistsAbstraction" ^ "), with the argument order of FACTBOOK section 6: what (<code>t</code>), instead of what (<code>x</code>), where (<code>\240\157\155\130</code>).",
-   "<p>It is not a constructor of the language. The object-level explicit substitution is <code>let x = t in e</code> (<a href=\"let-binder.html\">let-binder.html</a>). Whether <code>t</code> may be substituted is the side condition <code>Fm.FFI(t, x, \240\157\155\130)</code>.</p>",
+   "\240\157\155\130 : A.Expression, t : Class.Expression, x : Variable  \226\134\146  A.Expression",
+   "<code>\240\157\155\130[t/x]</code> is the result of putting <code>t</code> for the free occurrences of <code>x</code> in <code>\240\157\155\130</code>, renaming bound variables to avoid capture. It is carried out at once when a term is built (<code>simSubst</code>, <code>04_subst.ML</code>; <code>LetSubst.subst_fm</code>) and leaves no node in the syntax. It is refused when <code>x</code> occurs inside a quotation.",
+   "<p>One of four constructs (FACTBOOK section 4): the explicit substitution <code>\240\157\155\130\226\166\135t/x\226\166\136</code> (<a href=\"explicit-substitution.html\">explicit-substitution.html</a>) is a node whose meaning is this operation (rule SigmaAx); the explicit let-binder is <a href=\"let-binder.html\">let-binder.html</a> and the implicit let is <a href=\"where-let.html\">where-let.html</a>. Whether <code>t</code> may be substituted is the side condition <code>Fm.FFI(t, x, \240\157\155\130)</code>.</p>",
    "(\226\136\128x. \240\157\155\130) \226\159\185 \240\157\155\130[t/x]",
-   [("let-binder.html", "Explicit Substitution let x = t in e"),
+   [("explicit-substitution.html", "Explicit Substitution \240\157\155\130\226\166\135t/x\226\166\136"),
     ("ffi-pred.html", "Free-For-Instantiation Fm.FFI"),
     rel_entry "RulForallInstantiation"]),
+  ("explicit-substitution.html",
+   "\240\157\155\130\226\166\135t/x\226\166\136",
+   "\\alpha\\llparenthesis t/x\\rrparenthesis",
+   "Explicit Substitution \240\157\155\130\226\166\135t/x\226\166\136 (ESubst)",
+   "Syntactic Hygiene &amp; Substitution",
+   "\240\157\155\130 : A.Expression, t : Class.Expression, x : Variable  \226\134\146  A.Expression",
+   "<code>\240\157\155\130\226\166\135t/x\226\166\136</code> is a node of the syntax (<code>ESubst</code>, every sort) that stands for <code>\240\157\155\130</code> with <code>t</code> put for <code>x</code>; <code>x</code> is bound in <code>\240\157\155\130</code>. The kernel rule <code>SigmaAx</code> removes it: <code>\240\157\155\130\226\166\135t/x\226\166\136 \226\134\148 \240\157\155\130[t/x]</code> (class version <code>SigmaClassAx</code>), for object-level arguments.",
+   "<p>The substitution is kept in the term until the rule is applied, which lets a statement such as 4.06 (class comprehension) speak about <code>\240\157\155\151\226\166\135k/x\226\166\136</code> without computing it. Implicit substitution: <a href=\"implicit-substitution.html\">implicit-substitution.html</a>; explicit let: <a href=\"let-binder.html\">let-binder.html</a>.</p>",
+   "(x \226\136\136 \207\137)\226\166\135\226\136\133/x\226\166\136 \226\134\148 (\226\136\133 \226\136\136 \207\137)",
+   [("implicit-substitution.html", "Implicit Substitution \240\157\155\130[t/x]"),
+    ("let-binder.html", "Explicit Let-Binder"),
+    rel_entry "AxmMetaClassComprehension"]),
+  ("where-let.html",
+   "\240\157\155\151 where x = t",
+   "\\varphi\\ \\mathsf{where}\\ x = t",
+   "Implicit Let \240\157\155\151 where x = t",
+   "Binder (Implicit Let)",
+   "\240\157\155\151 : Fm, x : Variable, t : Class.Expression  \226\134\146  Fm",
+   "<code>\240\157\155\151 where x = t</code> abbreviates <code>\226\136\131(x:Class)((x = t) \226\136\167 \240\157\155\151)</code>, with <code>x</code> not free in <code>t</code>. It is built at once (<code>LetSubst.where_fm</code>) and leaves no node; for a class body it is <code>{z | \226\136\131(x:Class)((x = t) \226\136\167 (z \226\136\136 A))}</code> (<code>LetSubst.where_class</code>).",
+   "<p>It is the right-hand side of the rule ZetaAx for the explicit let-binder (<a href=\"let-binder.html\">let-binder.html</a>). On object-level formulas it is equivalent to <code>\240\157\155\151[t/x]</code> (derived theorem <code>LetSubst.where_iff_subst</code>).</p>",
+   "(x \226\136\136 \207\137) where x = \226\136\133",
+   [("let-binder.html", "Explicit Let-Binder"),
+    ("implicit-substitution.html", "Implicit Substitution \240\157\155\130[t/x]")]),
   ("binders.html",
    "\226\136\128  \226\136\131  \226\136\131!  \206\186  \206\185  \206\181  \206\187  \206\160  \206\163",
    "\\forall, \\exists, \\exists!, \\kappa, \\iota, \\varepsilon, \\lambda, \\Pi, \\Sigma",
@@ -412,7 +435,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<p><strong>Roles of Structural Square Brackets in Obelisk:</strong></p>" ^
    "<ul>" ^
    "<li><strong>Context &amp; Class Lists</strong>: Encloses lists of assumption formulas in sequent judgments <code>(\240\157\152\158, [\240\157\155\130, \240\157\155\131] \226\138\162 \240\157\155\132)</code> and finite Dunaev class lists (Entry " ^ ref_entry "DefClassLists" ^ ").</li>" ^
-   "<li><strong>Substitution Notation</strong>: Denotes capture-avoiding syntactic replacement <code>\240\157\155\151[x/t]</code> (see <a href=\"substitution-let.html\"><code>substitution-let.html</code></a> and <a href=\"subst-slash.html\"><code>subst-slash.html</code></a>).</li>" ^
+   "<li><strong>Substitution Notation</strong>: Denotes capture-avoiding syntactic replacement <code>\240\157\155\151[x/t]</code> (see <a href=\"implicit-substitution.html\"><code>implicit-substitution.html</code></a> and <a href=\"subst-slash.html\"><code>subst-slash.html</code></a>).</li>" ^
    "<li><strong>Syntax Decoupling Note</strong>: In Obelisk, <code>[</code> and <code>]</code> have distinct semantic roles. Stored-type AST annotations use <a href=\"stored-type-brackets.html\"><code>stored-type-brackets.html</code></a>, relational images use <a href=\"image-op.html\"><code>image-op.html</code></a>, and empty lists use <a href=\"empty-list-const.html\"><code>empty-list-const.html</code></a>.</li>" ^
    "</ul>",
    "\240\157\155\151[x/t]",
@@ -948,14 +971,15 @@ val personal_symbol_pages : (string * string * string * string * string * string
 
   ("let-binder.html",
    "let x = t in e",
-   "\\mathsf{let}\\;x = t\\;\\mathsf{in}\\;e",
-   "Explicit Substitution let x = t in e (MKTD1 ESubst, MKTD2 Let)",
-   "Binder (Explicit Substitution)",
-   "(x : Variable) \195\151 (t : A.Expression) \195\151 (e : B.Expression) \226\134\146 B.Expression",
-   "<code>let x = t in e</code> binds the variable <code>x</code> to <code>t</code> in the body <code>e</code>; it denotes <code>e[t/x]</code>.",
-   "<p>In MKTD2 the constructor <code>Let</code> (<code>dependent_syntax.ML</code>) reduces by &zeta;: <code>let x = t in e</code> &rarr; <code>e[t/x]</code>. In MKTD1 the constructor <code>ESubst</code> exists in every sort but has no printer, no typing and no inference rule (departure D5 of <code>mktd1_model.tex</code>). The keywords <code>let</code> and <code>in</code> are parts of this one symbol.</p>",
+   "\\mathsf{let}\;x = t\;\\mathsf{in}\;e",
+   "Explicit Let-Binder let x = t in e (MKTD1 ELet, MKTD2 Let)",
+   "Binder (Explicit Let)",
+   "(x : Variable) \195\151 (t : Class.Expression) \195\151 (e : B.Expression) \226\134\146 B.Expression",
+   "<code>let x = t in e</code> is a node of the syntax (<code>ELet</code>, every sort) that binds <code>x</code> to the value of <code>t</code> in <code>e</code>; <code>x</code> is bound in <code>e</code> and not in <code>t</code>. The kernel rule <code>ZetaAx</code> removes it: <code>(let x = t in \240\157\155\151) \226\134\148 \226\136\131(x:Class)((x = t) \226\136\167 \240\157\155\151)</code> when <code>x</code> is not free in <code>t</code> (class version <code>ZetaClassAx</code>).",
+   "<p>Let binds a value, substitution changes the syntax. On object-level formulas they agree: <code>(let x = t in \240\157\155\151) \226\134\148 \240\157\155\151\226\166\135t/x\226\166\136</code> (derived theorem <code>LetSubst.let_iff_subst</code>). In MKTD2 the constructor <code>Let</code> (<code>dependent_syntax.ML</code>) reduces by &zeta; to <code>e[t/x]</code>. The keywords <code>let</code> and <code>in</code> are parts of this one symbol.</p>",
    "let x = \226\136\133 in {x}",
-   [("substitution-let.html", "Metatheoretic Substitution [t/x]"),
+   [("where-let.html", "Implicit Let \240\157\155\151 where x = t"),
+    ("explicit-substitution.html", "Explicit Substitution \240\157\155\130\226\166\135t/x\226\166\136"),
     ("binders.html", "Binders")]),
   ("fst-op.html", "fst", "\\mathrm{fst}", "Dependent Pair First Projection Functional Symbol (fst, Entry " ^ ref_entry "DefSigmaModel" ^ ")", "Functional Symbol (Unary Projection Operator)", "\206\163(x:A), B(x) \226\134\146 A",
    "First projection functional symbol <code>fst(p)</code> for dependent pairs in <code>\206\163(x:A), B(x)</code>.",
@@ -1195,7 +1219,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Class conditional <code>SubstVar(t, x, v) = {u : Class | ((v = x \226\136\167 u \226\136\136 t) \226\136\168 (\194\172(v = x) \226\136\167 u \226\136\136 v))}</code> taking (1) what is being substituted (<code>t</code>), (2) instead of what (<code>x</code>), and (3) where (<code>v</code>) (Entries " ^ ref_entry "DefReducedVarSubst" ^ " and " ^ ref_entry "ThmReducedVarSubstLaws" ^ ").",
    "<p><strong>Formal Definition (" ^ ref_entry "DefReducedVarSubst" ^ "):</strong> Certified via <code>def_reduced_var_subst_cert</code> in <code>universe_definitions.ML</code>. The hit and miss laws (<code>thm_reduced_var_subst_laws</code>, entry 4.08) state <code>(v = x) \226\134\146 (SubstVar(t, x, v) = t)</code> and <code>(\194\172(v = x)) \226\134\146 (SubstVar(t, x, v) = v)</code> inside <code>MKTD1-theory</code>.</p>",
    "SubstVar(t, x, v) = {u : Class | ((v = x) \226\136\167 (u \226\136\136 t)) \226\136\168 ((\194\172(v = x)) \226\136\167 (u \226\136\136 v))}",
-   [rel_entry "DefReducedVarSubst", rel_entry "ThmReducedVarSubstLaws", ("ffi-pred.html", "Free-For-Instantiation Predicate FFI"), ("substitution-let.html", "Local Substitution let")])
+   [rel_entry "DefReducedVarSubst", rel_entry "ThmReducedVarSubstLaws", ("ffi-pred.html", "Free-For-Instantiation Predicate FFI"), ("implicit-substitution.html", "Local Substitution let")])
 ];
 
 (* Kernel AST Constructor, Arguments, Binder Classification, and Minimal Defining Law Entry Matchers for Personal Symbol Pages *)
@@ -1690,8 +1714,10 @@ fun symbol_language slug =
     | "prop-sort.html" => "MKTD2 kernel"
     | "sigma-binder.html" => "MKTD1 (class operator) and MKTD2 kernel (type former)"
     | "pi-binder.html" => "MKTD1 (class operator) and MKTD2 kernel (type former)"
-    | "let-binder.html" => "MKTD1 kernel (ESubst) and MKTD2 kernel (Let)"
-    | "substitution-let.html" => "Metatheory notation"
+    | "let-binder.html" => "MKTD1 kernel (ELet) and MKTD2 kernel (Let)"
+    | "explicit-substitution.html" => "MKTD1 kernel (ESubst)"
+    | "implicit-substitution.html" => "Metatheory notation (computed, no node)"
+    | "where-let.html" => "Metatheory notation (computed, no node)"
     | "mu-interpretation.html" => "Metatheory notation"
     | "model-const.html" => "Metatheory notation"
     | "definitional-eq.html" => "Metatheory notation"

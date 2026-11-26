@@ -1184,6 +1184,7 @@ and eval_truth_sion_side_condition (te : Truth.Expre sion) : bool =
     | EEval _ => raise (NoncomputableSideCondition "Unevaluated expression in side condition")
     | ELOS _ => raise (NoncomputableSideCondition "ELOS in side condition")
     | ESubst _ => raise (NoncomputableSideCondition "Explicit substitution in side condition")
+    | ELet _ => raise (NoncomputableSideCondition "Explicit let in side condition")
     | EIf (p, t1, t2) =>
         if eval_truth_sion_side_condition p then
           eval_truth_sion_side_condition t1

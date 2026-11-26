@@ -7033,6 +7033,7 @@ val _ = PolyML.use "incompleteness.ML";
 val _ = PolyML.use "types/def_generators.ML";
 val _ = PolyML.use "types/universe_definitions.ML";
 val _ = PolyML.use "types/eq_subst.ML";
+val _ = PolyML.use "types/let_subst.ML";
 val _ = PolyML.use "types/def_generators_apply.ML";
 
 (** All 52 conservative definitions in entries.ML are certified and registered

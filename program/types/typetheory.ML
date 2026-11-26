@@ -361,6 +361,10 @@ datatype
   | PIfFalseAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION
   | PVUniverseAx_prf
   | PTarskiAx_prf  (* 3.70 AxmTarskiUniverses: every set lies in a set-sized universe *)
+  | PSigmaAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* phi(|t/x|) <-> phi[t/x] *)
+  | PSigmaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* A(|t/x|) = A[t/x] *)
+  | PZetaAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* let x = t in phi <-> exists x (x = t /\ phi) *)
+  | PZetaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE  (* let x = t in A = {z | exists x (x = t /\ z in A)} *)
   | PUnionSetAx_prf  (* 3.100 AxmUnion: the union of a set is a set; derivable (Levy), see 06_definitions.ML *)
 ;
 
@@ -1446,6 +1450,17 @@ and
   (*  round brackets: "phi(t/x)" TODO?: REMOVE? no *)
   (** "capture-avoiding substitution" **)
   | ESubst  of
+        (       'a_expre sion)
+      * (Large_Obj_Expre sion)
+      * ( Variable_t         )
+  (** Constructor "ELet": explicit let-binder  let x = t in e  (body e, value t, variable x).
+      [WHY] Operator decision 2026-11-26: explicit and implicit let and substitution are four
+      separate constructs. ESubst e(|t/x|) means e with t put for x (rule SigmaAx: it equals the
+      implicit substitution e[t/x]); ELet means e evaluated with x bound to the value of t (rule
+      ZetaAx: (let x = t in phi) <-> exists x, (x = t /\ phi)). They differ where Leibniz
+      substitution fails, e.g. inside quotations. Same binding structure as ESubst: x is bound in
+      e and not in t. **)
+  | ELet    of
         (       'a_expre sion)
       * (Large_Obj_Expre sion)
       * ( Variable_t         )

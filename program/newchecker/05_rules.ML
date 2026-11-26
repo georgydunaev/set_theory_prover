@@ -1073,8 +1073,9 @@ fun MP_Stmt_Expression
   case AtoB of
     (EInject (HA (ApStmt (th1, (EInject (Ctx_t2Expre_tmp (XCtx l2))), (EInject (HQuote eFAtoB )))))) =>
   if th = th1 then
-  case eFA1 of
-    (EInject (HP FA1)) =>
+  (* [WHY] The antecedent may be any formula expression (also ESubst, ELet, EIf or a formula
+     variable); before 2026-11-26 it had to be EInject (HP _) and other shapes raised Match.
+     Soundness needs only that it equals the premise of the implication (checked below). *)
   case eFAtoB of
     (EInject (HP FAtoB)) =>
   case FAtoB of
