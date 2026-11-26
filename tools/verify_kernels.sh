@@ -75,7 +75,7 @@ if (cd "${PROG}" && timeout 110 poly -q --maxheap 1500 --use "${TMP}/m2.ML" </de
 # 3b. MKTD2 assistant: .nbg programs, bridge proof programs and the cross-check of every
 #     bridged statement as a well-formed TProp (it failed 143/146 unnoticed until 2026-11-24,
 #     because no gate step ran it).
-step "3b. MKTD2 assistant (.nbg, every bridged proof, cross-check)"
+step "3b. MKTD2 assistant (.nbg, bridge, elaboration)"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use variants/variant2_higher_order/higher_order_assistant.ML </dev/null > "${TMP}/ho.log" 2>&1) \
    && ! grep -q "^\[FAIL\]" "${TMP}/ho.log" && grep -q "Cross-checked .* well-formed TProp" "${TMP}/ho.log"; then ok; else bad "${TMP}/ho.log"; fi
 

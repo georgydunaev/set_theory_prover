@@ -92,3 +92,13 @@ definitions incl. EmptySet and V); unfoldDefs is one table lookup; the In-EmptyS
 left evalFuel. Each body is checked at load time to be a proposition; the axiom footprint
 lists, per definition, the records whose check unfolds it. Remaining (mktd2_model M1): the
 table lives in the trusted source; eval still rewrites Pair to DunaevPair.
+
+## Steps 5 and 1(a,b) done (2026-11-26): one kernel for .nbg proofs
+- Statements: Set-sorted .nbg quantifiers translate to guarded Class quantifiers (was: guard dropped).
+- higher_order_assistant.ML elab: every NBGCompiler proof (49 bridge + 5 .nbg) is elaborated into
+  DependentSyntax and checked by DependentTypeChecker; gate 3b requires all of them.
+  Needed on the way: Kappa (comprehension) and True as registered definitions; EmptySet := {x|False},
+  V := {x|True} (as in NBGCompiler); conv: one head delta-step (self-referential Russell class) and
+  re-lookup after unfolding arguments; NBG extensionality (sets) derived from MKTD2's (classes).
+- Remaining 1(c): archive NBGCompiler's own type checker after a comparison period (operator call).
+  Also open: the generic Fn (f, args) term translation drops f (folds args into Dunaev pairs).

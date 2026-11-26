@@ -45,6 +45,8 @@ struct
   (* [WHY] #8096 step 3: impredicative existential (DependentEval.existsP), a proposition like
      Or. ExIntro / ExElim are its introduction and elimination. *)
   fun Exists x sort body = DependentEval.existsP (x, sort, body)
+  (* the proof of True (True := Pi P:Prop. P -> P, definitionTable) *)
+  val TrueIntro = Lam ("P", TProp, Lam ("h", Var "P", Var "h"))
   (* ExIntro (x, sort, body) w prf : Exists x sort body, given prf : body[w/x] *)
   fun ExIntro (x, sort, body) (w: Term) (prf: Term) : Term =
     let
@@ -148,6 +150,7 @@ struct
     ("Union", Pi ("_", TClass, TClass)),
     ("Inter", Pi ("_", TClass, TClass)),
     ("Singleton", Pi ("_", TClass, TClass)),
+    ("Kappa", Pi ("_", Pi ("_", TClass, TProp), TClass)),  (* class comprehension; membership: definitionTable *)
     ("Model", Pi ("_", TClass, TClass)),
     ("mu_A", Pi ("_", TClass, TClass)),
     ("ValOf", Pi ("_", TClass, Pi ("_", TClass, TClass))),
@@ -624,6 +627,8 @@ struct
             Lam ("z", TClass,
               Pair (
                 Lam ("hzX", In (Var "z") (Var "X"),
+                  (* [WHY] z in V is Set z /\ True since V := {x | True} (definitionTable) *)
+                  Fst (Let ("_u", And (IsSet (Var "z")) (Const "True"),
                   App (
                     App (
                       App (
@@ -632,7 +637,7 @@ struct
                           Var "X"),
                         UnivV),
                       Var "hEq"),
-                    Var "hzX")),
+                    Var "hzX"), Var "_u"))),
                 Lam ("hzSet", IsSet (Var "z"),
                   let
                     val hSym = App (App (App (Const "ax_eq_sym", Var "X"), UnivV), Var "hEq")
@@ -645,11 +650,17 @@ struct
                             UnivV),
                           Var "X"),
                         hSym),
-                      Var "hzSet")
+                      Pair (Var "hzSet", TrueIntro))
                   end)))),
           Lam ("hChar", Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
                                                (Impl (IsSet (Var "z")) (In (Var "z") (Var "X")))),
-            App (App (App (Const "ax_extensionality", Var "X"), UnivV), Var "hChar"))))
+            App (App (App (Const "ax_extensionality", Var "X"), UnivV),
+              Lam ("z", TClass,
+                Pair (Lam ("_a", In (Var "z") (Var "X"),
+                        Pair (App (Fst (App (Var "hChar", Var "z")), Var "_a"), TrueIntro)),
+                      Lam ("_b", In (Var "z") UnivV,
+                        App (Snd (App (Var "hChar", Var "z")),
+                             Fst (Let ("_u", And (IsSet (Var "z")) (Const "True"), Var "_b", Var "_u"))))))))))
   }
 
   (* 25. subclass Definition: forall X Y. X subset Y <-> forall z. z in X -> z in Y *)
@@ -4857,17 +4868,25 @@ struct
   val _ =
     List.app (fn d =>
       let
-        val (n, body, extra) =
+        fun classes ps = List.map (fn p => (p, TClass)) ps
+        fun params n = List.tabulate (n, fn i => "%" ^ Int.toString (i + 1))
+        val (body, pctx) =
           case d of
-            DependentEval.DefPred (_, n, b) => (n, b, [])
-          | DependentEval.DefMember (_, n, b) => (n, b, ["%0"])
-          | DependentEval.DefPairMember (_, n, b) => (n, b, ["%x", "%y"])
-        val ps = extra @ List.tabulate (n, fn i => "%" ^ Int.toString (i + 1))
-        val ctx = List.map (fn p => (p, TClass)) ps @ globalTheoremContext
+            DependentEval.DefPred (_, n, b) => (b, classes (params n))
+          | DependentEval.DefMember (_, n, b) => (b, classes ("%0" :: params n))
+          | DependentEval.DefPairMember (_, n, b) => (b, classes (["%x", "%y"] @ params n))
+          | DependentEval.DefMemberTyped (_, tys, b) =>
+              (b, ("%0", TClass) :: ListPair.zip (params (List.length tys), tys))
+          | DependentEval.DefClass (_, b) => (b, [])
+        val ctx = pctx @ globalTheoremContext
       in
-        case (sortOf ctx body handle TypeError m => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": " ^ m)) of
-          TProp => ()
-        | _ => raise Fail ("definition " ^ DependentEval.definitionName d ^ " is not a proposition")
+        (case d of
+           DependentEval.DefClass (_, b) =>
+             (check ctx b TClass handle TypeError m => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": " ^ m))
+         | _ =>
+             case (sortOf ctx body handle TypeError m => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": " ^ m)) of
+               TProp => ()
+             | _ => raise Fail ("definition " ^ DependentEval.definitionName d ^ " is not a proposition"))
       end) DependentEval.definitionTable
 
   (* Mandatory load-time verification of all MKTD2-system theorems *)

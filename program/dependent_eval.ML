@@ -357,6 +357,9 @@ struct
       DefPred of string * int * Term
     | DefMember of string * int * Term
     | DefPairMember of string * int * Term
+    | DefMemberTyped of string * Term list * Term   (* membership definition whose parameters
+                                                       are not all classes (types listed) *)
+    | DefClass of string * Term                     (* a class constant defined as a class term *)
 
   local
     fun v i = Var ("%" ^ Int.toString i)
@@ -380,8 +383,11 @@ struct
                  impl (andP (inT (dp (Var "x") (Var "y")) (v 1), inT (dp (Var "x") (Var "z")) (v 1)),
                        Id (TClass, Var "y", Var "z")))))),
       DefPred ("Card", 1, existsP ("K", TClass, Id (TClass, App (Const "CardOf", Var "K"), v 1))),
-      DefMember ("EmptySet", 0, Const "False"),
-      DefMember ("V", 0, App (Const "Set", m)),
+      DefPred ("True", 0, Pi ("P", TProp, Pi ("_", Var "P", Var "P"))),
+      (* [WHY] The empty class and the universal class are the comprehensions {x | False} and
+         {x | True} (as in NBGCompiler), so membership in them is the Kappa definition. *)
+      DefClass ("EmptySet", App (Const "Kappa", Lam ("x", TClass, Const "False"))),
+      DefClass ("V", App (Const "Kappa", Lam ("x", TClass, Const "True"))),
       DefMember ("omega", 0, Pi ("Q", TClass, impl (App (Const "Ind", Var "Q"), inT m (Var "Q")))),
       DefMember ("BinUnion", 2, orP (inT m (v 1), inT m (v 2))),
       DefMember ("BinInter", 2, andP (inT m (v 1), inT m (v 2))),
@@ -395,6 +401,8 @@ struct
       DefMember ("PiModel", 1, Pi ("u", TClass,
                    impl (inT (Var "u") (App (Const "Dom", v 1)),
                          inT (App (App (Const "ValOf", m), Var "u")) (App (App (Const "ValOf", v 1), Var "u"))))),
+      (* class comprehension {x | phi} = Kappa (fn x => phi): members are the sets satisfying phi *)
+      DefMemberTyped ("Kappa", [Pi ("_", TClass, TProp)], andP (App (Const "Set", m), App (v 1, m))),
       DefMember ("SubstVar", 3, orP (andP (Id (TClass, v 3, v 2), inT m (v 1)),
                                      andP (impl (Id (TClass, v 3, v 2), Const "False"), inT m (v 3))))
     ]
@@ -403,6 +411,8 @@ struct
   fun definitionName (DefPred (c, _, _)) = c
     | definitionName (DefMember (c, _, _)) = "In_" ^ c
     | definitionName (DefPairMember (c, _, _)) = "InPair_" ^ c
+    | definitionName (DefMemberTyped (c, _, _)) = "In_" ^ c
+    | definitionName (DefClass (c, _)) = c
 
   (* head constant and arguments of an application spine *)
   fun spine (App (f, a)) = (case spine f of SOME (c, args) => SOME (c, args @ [a]) | NONE => NONE)
@@ -437,6 +447,12 @@ struct
                SOME (c', args) => if c' = c andalso List.length args = n
                                   then SOME (instantiate body (("%0", z) :: paramBinds args)) else NONE
              | NONE => NONE)
+        | (DefClass (c, body), Const c') => if c = c' then SOME body else NONE
+        | (DefMemberTyped (c, tys, body), App (App (Const "In", z), opT)) =>
+            (case spine opT of
+               SOME (c', args) => if c' = c andalso List.length args = List.length tys
+                                  then SOME (instantiate body (("%0", z) :: paramBinds args)) else NONE
+             | NONE => NONE)
         | (DefPairMember (c, n, body), App (App (Const "In", App (App (Const "DunaevPair", x), y)), opT)) =>
             (case spine opT of
                SOME (c', args) => if c' = c andalso List.length args = n
@@ -460,7 +476,13 @@ struct
     | Id (a, u, v) => Id (unfoldDefs a, unfoldDefs u, unfoldDefs v)
     | Refine (x, a, p) => Refine (x, unfoldDefs a, unfoldDefs p)
     | Lam (x, a, b) => Lam (x, unfoldDefs a, unfoldDefs b)
-    | App (e1, e2) => App (unfoldDefs e1, unfoldDefs e2)
+    | App (e1, e2) =>
+        (* an argument may unfold into a definitional redex (z in V, V := Kappa ...) *)
+        let val t' = App (unfoldDefs e1, unfoldDefs e2) in
+          case lookupDefinition t' of
+            SOME u => unfoldDefs u
+          | NONE => t'
+        end
     | Pair (e1, e2) => Pair (unfoldDefs e1, unfoldDefs e2)
     | Fst e => Fst (unfoldDefs e)
     | Snd e => Snd (unfoldDefs e)
@@ -478,6 +500,15 @@ struct
       val n2 = normalize env t2
     in
       n1 = n2 orelse alphaEq n1 n2 orelse
+      (* [WHY] #8096: one delta-step at the head of one side, then beta. Full unfolding of
+         both sides can stop at different depths for a self-referential definition
+         (x in {x | ~ x in x}), where a single step already meets the other side. *)
+      (case lookupDefinition n1 of
+         SOME u => alphaEq (normalize env u) n2
+       | NONE => false) orelse
+      (case lookupDefinition n2 of
+         SOME u => alphaEq n1 (normalize env u)
+       | NONE => false) orelse
       let
         val u1 = unfoldDefs (normalize env (unfoldDefs n1))
         val u2 = unfoldDefs (normalize env (unfoldDefs n2))

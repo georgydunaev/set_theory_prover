@@ -32,9 +32,13 @@ implementations; `-prover` is a synonym), `MKTD1-framework` / `MKTD2-framework` 
 frameworks). The older labels "Variant 1" and "Variant 2" are obsolete.
 
 Known architectural debt (tracked in GitLab):
-- MKTD2 has two checkers with distinct roles (`variants/variant2_higher_order/higher_order_assistant.ML`, GitLab #8092):
-  1. `DependentTypeChecker.check` (`program/dependent_typechecker.ML` + `program/dependent_eval.ML`) is the primary MKTD2 kernel that type-checks `program/verified_theorems.ML` (`generated/nbg_library.html`, `generated/variant2.html`, `generated/nbg_library.json`).
-  2. `NBGCompiler.typeCheck` (`program/nbg_compiler.ML` + `program/nbg_surface_compiler.ML`) checks the `.nbg` surface files (`variants/variant2_higher_order/verified_proofs_of.nbg`) and the `VariantBridge` proof programs (`program/variant_bridge.ML`). `higher_order_assistant.ML` translates every `NBGCompiler.Type` into `DependentSyntax.Term` and verifies well-formedness (`: TProp`) in `DependentTypeChecker`.
+- MKTD2 has one kernel, `DependentTypeChecker.check` (`program/dependent_typechecker.ML` +
+  `program/dependent_eval.ML`); it checks `program/verified_theorems.ML`. `NBGCompiler`
+  (`program/nbg_compiler.ML`, `nbg_surface_compiler.ML`) is the front end of the `.nbg` language:
+  every `.nbg` and bridge proof is elaborated into a `DependentSyntax` term (Set-sorted binders
+  become Class binders with a `Set` hypothesis, set-witnesses get explicit proofs) and checked by
+  the kernel (`higher_order_assistant.ML`, gate step 3b, #8096). `NBGCompiler.typeCheck` still
+  runs as well while the two are compared; it is to be archived afterwards.
 - `program/variant_bridge.ML` translates statement representations between MKTD1 and MKTD2 and
   runs consistency checks; it does not transfer proofs.
 - MKTD2 formulas live in `Prop`. The existential is the impredicative
