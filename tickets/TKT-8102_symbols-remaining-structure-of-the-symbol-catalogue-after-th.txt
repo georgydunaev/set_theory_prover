@@ -16,3 +16,10 @@ Open:
 5. Glyph collisions left: bold 𝛒 is a formula metavariable while ρ is an assignment; [] is both the empty context (syntax) and the empty Dunaev class list (a class).
 6. Define-then-generate: the per-symbol kernel metadata in symbol_ontology_registry.ML (constructor strings) is hand-written; generate it from typetheory.ML / dependent_syntax.ML so it cannot cite non-existent constructors again (EFun, EIfDep, ELet, EQuote were found).
 7. The MKTD2 notation split between the kernel and the .nbg language follows from the two checkers (#8096).
+
+## Status 2026-11-26
+- 3, 4: done (b7ba5e2, 25ec97b).
+- 6: gate step 5b (tools/check_symbol_ctors.py) rejects citations of non-existent kernel names.
+- 4.06 printed its spliced variable two ways (ESubst printer); fixed (93f2360).
+- Open, operator decisions: 1 (EEval: now printed eval(u), still no typing rule), 2 (ESubst:
+  sigma-rules or retire; it occurs in 4.06), 5 (glyph collisions), 7 (two MKTD2 checkers, #8096).
