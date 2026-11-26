@@ -103,6 +103,9 @@ else
   bad "${TMP}/fp.log"; echo "    (report regenerated; review and commit docs/MKTD2_AXIOM_FOOTPRINT.txt)"
 fi
 
+step "5b. symbol registry cites only existing kernel names"
+if python3 "${REPO}/tools/check_symbol_ctors.py" > "${TMP}/ctors.log" 2>&1; then ok; else bad "${TMP}/ctors.log"; fi
+
 # full mode: whole MKTD1 entry registry
 if [ "${MODE}" = "--full" ]; then
   step "6. MKTD1 full load newchecker/all.ML (slow)"

@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Gate check (#8102 item 6): every kernel constructor or helper cited in the hand-written symbol
+metadata (program/symbol_ontology_registry.ML) must be defined in the kernel sources.
+
+[WHY] SML has no reflection, so the per-symbol constructor strings cannot be produced from the
+datatypes at run time. This check reads the datatype sources instead and fails the gate when a
+cited name does not exist (EFun, EIfDep, ELet, EQuote were once cited without existing).
+"""
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+REGISTRY = REPO / "program" / "symbol_ontology_registry.ML"
+SOURCES = [
+    "program/types/typetheory.ML",
+    "program/dependent_syntax.ML",
+    "program/newchecker/01_core_ast.ML",
+    "program/newchecker/02_globvars.ML",
+]
+# Tokens of the citation shape that are English or notation in the prose, not SML names.
+PROSE = {"ELSE", "EXP", "PA", "FI", "FACTBOOK", "FFI", "FV", "CH"}
+CITED = re.compile(r"\b(?:Cp|Tp|Ip|Ap|Op|Ty|Ctx|Lo|H|E|X|P|F|C)[A-Z][A-Za-z0-9_]*\b")
+DEFINED = [
+    re.compile(r"(?:\||=)\s*([A-Z][A-Za-z0-9_]*)\b"),          # datatype constructors
+    re.compile(r"\b(?:val|fun)\s+([A-Z][A-Za-z0-9_]*)\b"),     # aliases (HPFFI, FFFI, ...)
+    re.compile(r"\bdatatype\s+(?:\([^)]*\)\s*|'\w+\s+)?([A-Za-z][A-Za-z0-9_]*)"),
+    re.compile(r"\btype\s+(?:\([^)]*\)\s*|'\w+\s+)?([A-Za-z][A-Za-z0-9_]*)"),
+]
+
+
+def strip_comments(text: str) -> str:
+    out, depth, i = [], 0, 0
+    while i < len(text):
+        if text.startswith("(*", i):
+            depth, i = depth + 1, i + 2
+        elif text.startswith("*)", i) and depth:
+            depth, i = depth - 1, i + 2
+        else:
+            if not depth:
+                out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def main() -> int:
+    defined = set()
+    for rel in SOURCES:
+        src = strip_comments((REPO / rel).read_text(encoding="utf-8"))
+        for pat in DEFINED:
+            defined.update(pat.findall(src))
+    strings = re.findall(r'"((?:[^"\\]|\\.)*)"', REGISTRY.read_text(encoding="utf-8"))
+    cited = {t for s in strings for t in CITED.findall(s)} - PROSE
+    missing = sorted(cited - defined)
+    if missing:
+        print("symbol_ontology_registry.ML cites names not defined in the kernel sources:")
+        for name in missing:
+            print("  " + name)
+        return 1
+    print(f"OK: {len(cited)} cited kernel names all defined")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
