@@ -23,3 +23,9 @@ Open:
 - 4.06 printed its spliced variable two ways (ESubst printer); fixed (93f2360).
 - Open, operator decisions: 1 (EEval: now printed eval(u), still no typing rule), 2 (ESubst:
   sigma-rules or retire; it occurs in 4.06), 5 (glyph collisions), 7 (two MKTD2 checkers, #8096).
+- 2026-11-26 (operator decisions): item 1 EEval has a typing rule (u : A.Expression => eval(u) : A,
+  03_printers.ML typeof, FormEval, model article). Item 2: four constructs (explicit/implicit
+  substitution and let): ESubst + SigmaAx, new ELet + ZetaAx, implicit ones in
+  types/let_subst.ML. Item 5: [] is only the empty context, the empty class list is nil; bold rho
+  unused (plain rho = assignment). Remaining: item 7 (#8096, design note written, awaiting
+  operator review).
