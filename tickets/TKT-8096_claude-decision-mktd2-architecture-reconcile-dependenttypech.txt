@@ -101,4 +101,4 @@ table lives in the trusted source; eval still rewrites Pair to DunaevPair.
   V := {x|True} (as in NBGCompiler); conv: one head delta-step (self-referential Russell class) and
   re-lookup after unfolding arguments; NBG extensionality (sets) derived from MKTD2's (classes).
 - Remaining 1(c): archive NBGCompiler's own type checker after a comparison period (operator call).
-  Also open: the generic Fn (f, args) term translation drops f (folds args into Dunaev pairs).
+  Fixed: the generic Fn (f, args) term translation dropped f; it is now the application f args.

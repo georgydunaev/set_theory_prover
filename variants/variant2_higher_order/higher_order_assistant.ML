@@ -56,8 +56,16 @@ struct
       | NBGCompiler.FVar x => Var x
       | NBGCompiler.Fn ("Restrict", [f, a]) => App (App (Const "Restrict", translateNBGTermToDependent f), translateNBGTermToDependent a)
       | NBGCompiler.Fn ("SubstVar", [t, x, v]) => App (App (App (Const "SubstVar", translateNBGTermToDependent t), translateNBGTermToDependent x), translateNBGTermToDependent v)
-      | NBGCompiler.Fn (_, args) =>
-          List.foldl (fn (arg, acc) => App (App (Const "DunaevPair", acc), translateNBGTermToDependent arg)) (Const "EmptySet") args
+      (* [WHY] #8096: a function symbol applied to arguments is that application. Before
+         2026-11-26 the symbol was dropped and the arguments folded into Dunaev pairs, so
+         F(a) (ValOf) and every other function symbol translated to the same pair term. *)
+      | NBGCompiler.Fn (f, args) =>
+          let
+            val head =
+              if List.exists (fn (n, _) => n = f) crossCheckContext then Const f else Var f
+          in
+            List.foldl (fn (arg, acc) => App (acc, translateNBGTermToDependent arg)) head args
+          end
       | NBGCompiler.CKappa (x, body) =>
           App (Const "Kappa", Lam (x, TClass, translateNBGTypeToDependent ((x, TClass) :: []) body))
       | NBGCompiler.CEps (x, body) =>
