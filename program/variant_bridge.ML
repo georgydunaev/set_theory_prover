@@ -2285,15 +2285,6 @@ struct
               )
             )
           )
-      | ("DefDunaevTaggedOPair", [a, b]) =>
-          V1FForall (a, V1TyClass,
-            V1FForall (b, V1TyClass,
-              V1FEq (
-                V1CDunaevPair (V1CVar a, V1CVar b),
-                V1CDunaevPair (V1CVar a, V1CVar b)
-              )
-            )
-          )
       | ("DefOrdAddGraph", [p]) =>
           V1FEq (
             V1CConst "OrdAddGraph",
@@ -2713,7 +2704,6 @@ struct
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefUniquePairMember", ["A", "x", "y"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefExistsUniqueMember", ["A", "x", "y"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefSingletonMember", ["A", "x", "y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefDunaevTaggedOPair", ["A", "B"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdAddGraph", ["P"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdMulGraph", ["M"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdExpGraph", ["F"])) NONE,

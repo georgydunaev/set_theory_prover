@@ -172,11 +172,13 @@ and each occurrence is either bound or free. Renaming a binder together with its
 ## 7. Pairs and equality
 
 - **Dunaev tagged pair** `(A, B) = mark(A, 1) ∪ mark(B, 2)` with tags `1 = {∅}` and
-  `2 = {∅, {∅}}` (3.76 `DefDunaevOrderedPair`, `types/universe_definitions.ML`) works for
+  `2 = {∅, {∅}}` (3.76 `DefDunaevOrderedPair`, `types/universe_definitions.ML`; its only AST node is
+  `CpOPair`) works for
   arbitrary classes, including proper classes. Projections and injectivity: `thm_3_77_dunaev_pr1_sub`,
   `thm_3_78_dunaev_pr2_sub`, `thm_dunaev_opair_injective`.
 - **Kuratowski pair** `opairK(a, b) = {{a}, {a, b}}` is only meaningful for sets; it collapses on
-  proper classes. The two pairs are different symbols and are never identified.
+  proper classes (AST node `CpSymbol ("opairK", …)`, 3.52 `DefKuratowskiPair`). The two pairs are
+  different symbols and are never identified.
 - Class equality is extensional with elements on the right: `A = B ⟺ ∀Y (Y ∈ A ⟺ Y ∈ B)` for all
   classes. The membership-profile characterisation `∀Y (A ∈ Y ⟺ B ∈ Y)` holds only for sets.
 

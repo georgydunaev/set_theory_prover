@@ -2,7 +2,7 @@
 
 **Project:** set_theory_prover
 **Importance:** 9/10
-**State:** opened
+**State:** closed
 **Labels:** claude-review, kernel, MKTD1, architecture
 
 ## Description
@@ -26,3 +26,22 @@ When running `program/types/def_generators_apply.ML` (`program/types/eq_subst.ML
 1. Should `TpUniq` (`!`) and `TpExisUniq` (`∃!`) be given object-level definitional rules in `05_rules.ML` / `07_theorems.ML` (analogous to `IffDef`), or should `DefIsSingleton` be expressed directly in terms of `TpExis` and `TpFora`?
 2. To make congruence of `F(a)` (`DefValueAtArg`) O(1) instead of exponential in nesting depth, should `EqSubst` prove a single closed lemma `thm_valof_cong : ∀F G a b. (F = G ∧ a = b) —→ (F(a) = G(b))` once and apply it at `CpValOf` nodes without re-unfolding `DefValueAtArg`?
 3. How should `CpOPair` in `01_core_ast.ML` and `CpSymbol ("DunaevOPair", ...)` in `universe_definitions.ML` be unified so that `FACTBOOK.md` §7 (Dunaev pair `(A, B)` vs Kuratowski pair `opairK(a, b)`) is reflected 1-to-1 in the AST constructors?
+
+## Resolution (2026-11-26, Claude)
+1. **`!` and `∃!` get object-level rules.** New kernel rules `UniqDef` and `ExisUniqDef`
+   (`06_definitions.ML`, proof constructors `PUniqDef_prf`, `PExisUniqDef_prf`) state the defining
+   equivalences of entries 4.04/4.05:
+   `(!x. φ) ↔ ∀x ∀y ((φ ∧ φ[y/x]) → x = y)` (y ≠ x, y not free in φ, capture refused) and
+   `(∃!x. φ) ↔ (∃x. φ) ∧ (!x. φ)`; object-level φ only, binder of type Class. No other rule
+   mentions the two binders, so the extension is conservative. `DefIsSingleton` keeps its
+   formulation. `EqSubst.fcong` unfolds both binders through the rules.
+   Axiom footprint labels: `DefAtMostOneBinder`, `DefExistsUniqueBinder`.
+2. **`F(a)` congruence.** Already linear before this ticket: `EqSubst` proves each defined head's
+   closed congruence lemma once, caches it and instantiates it ("congruence-lemma reuse").
+3. **One Dunaev pair node.** `DefDunaevTaggedOPair` (head `CpSymbol "DunaevOPair"`) was a second
+   definition with the same right-hand side as 3.76 `DefDunaevOrderedPair` (head `CpOPair`).
+   It is removed; `DefOrdAddLaws/MulLaws/ExpLaws` use `CpOPair`. The Kuratowski pair stays the
+   separate symbol `opairK` (FACTBOOK §7).
+
+Result: full MKTD1 load generates and verifies 69 definitional congruences, 0 blocked (was 59/10).
+Slice 4d has 7 new cases for the rules (40/40). Commits: 0b1f11e and the next one.

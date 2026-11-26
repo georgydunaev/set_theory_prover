@@ -1,10 +1,10 @@
 # Companion Sidecar (`program/types/universe_definitions.ML.dev.md`)
 
 ## 1. Purpose & Invariants
-`program/types/universe_definitions.ML` registers all 57 conservative definitions (`KernelDefinitions.def_cert` / `PKernelDef_prf`) and proves the core class, ordinal, Grothendieck-Tarski universe, transfinite recursion, and reduced object-level substitution theorems in `MKTD1-system`. Every theorem in `all_universe_v_kappa_theorems`, `all_transfinite_recursion_theorems`, and Section 13 is verified at load time by both `Thm.checkPipeline` and `Thm.slow_check`.
+`program/types/universe_definitions.ML` registers the conservative definitions (`KernelDefinitions.def_cert` / `PKernelDef_prf`) and proves the core class, ordinal, Grothendieck-Tarski universe, transfinite recursion, and reduced object-level substitution theorems in `MKTD1-system`. Every theorem in `all_universe_v_kappa_theorems`, `all_transfinite_recursion_theorems`, and Section 13 is verified at load time by both `Thm.checkPipeline` and `Thm.slow_check`.
 
 ## 2. Fast Section & Line-Index Cheat Sheet
-- **Lines 1–200**: Core re-exports (`DefIsSet`, `DefSubclass`, `DefClassEq`, `DefPowerClass`, `CpDunaevOPair`) and Section 2 basic definitions (`DefIsProperClass`, `DefEmptySet`, `DefUniversalClass`, `DefTransitiveClass`, `DefOrdinalClass`, `DefClassOfOrdinals`).
+- **Lines 1–200**: Core re-exports (`DefIsSet`, `DefSubclass`, `DefClassEq`, `DefPowerClass`; the Dunaev pair `(A, B)` is the single AST node `CpOPair`, entry 3.76) and Section 2 basic definitions (`DefIsProperClass`, `DefEmptySet`, `DefUniversalClass`, `DefTransitiveClass`, `DefOrdinalClass`, `DefClassOfOrdinals`).
 - **Lines 201–900**: Operations, conditionals (`DefClassConditional`, `DefSimpleConditional`, `DefDependentConditional`), families (`DefValueAtArg`, `DefRelationalImage`, `DefFamily`, `DefClassFunction`, `DefSemiSingleton`, `DefSigmaModel` at lines 758–814, `DefPiPredicateModel` at lines 821–888).
 - **Lines 901–1560**: Cardinals, Grothendieck universe predicates (`DefHereditaryClass`, `DefPowerfulClass`, `DefPairfulClass`, `DefTightClass`, `DefGrothendieckUniverse`), Dunaev projections (`thm_3_77_dunaev_pr1`, `thm_3_78_dunaev_pr2`), and `v_universe_thm_proof` (`V universe`).
 - **Lines 3720–5925 (Section 11 — Grothendieck Universe $U = V_{U \cap \mathrm{On}}$, 45 Theorems)**:
