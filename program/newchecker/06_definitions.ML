@@ -1448,6 +1448,53 @@ fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: 
          (Fm_EQuote (hp (TpEq (ELet (A, lo_of_class t, x), rhs))))
      end);
 
+(** Definitional rules for the uniqueness binders (ticket #8094). Before them, TpUniq (!) and
+    TpExisUniq (exists!) were syntax with no object-level meaning in this kernel: only the separate
+    metalevel mechanisation (incompleteness.ML, 4.04/4.05) described them, so no Thm could unfold
+    them.
+      UniqDef      |- (!(x:Class), phi) <-> forall (x:Class) (y:Class), ((phi /\ phi[y/x]) --> (x = y))
+                                              x <> y; y not free in phi
+      ExisUniqDef  |- (exists!(x:Class), phi) <-> ((exists (x:Class), phi) /\ (!(x:Class), phi))
+    [WHY] These are the defining equivalences of entries 4.04 DefAtMostOneBinder and
+    4.05 DefExistsUniqueBinder, stated as object-level rules in the style of IffDef. No other
+    kernel rule mentions TpUniq or TpExisUniq, so each binder is fixed by its rule and the
+    extension is conservative (eliminable by rewriting with the equivalences). y must be fresh
+    for phi so that the inner forall y binds only the copy phi[y/x]. As for ComprAx and ZetaAx,
+    phi must be object-level (Fm_0) and the binder ranges over Class. **)
+fun UniqDef_Stmt_Expression (phi: Truth.Expression) (x: Variable) (y: Variable) : Stmt.Expression =
+  if not (KernelDefinitions.is_object_level_fm0 phi)
+  then ERROR "UniqDef: the body must be object-level (Fm_0)"
+  else if Variable_eq x y then ERROR "UniqDef: the two variables must be distinct"
+  else if var_free_in_truth y phi then ERROR "UniqDef: the second variable must not occur free in the body"
+  else
+    case Truth_Expression_subst (lo_of_class (EVar y)) Nat.zero x phi of
+      NONE => ERROR "UniqDef: the substitution phi[y/x] would capture a variable or enter a quotation"
+    | SOME phi_y =>
+        let
+          fun hp p = EInject (HP p)
+          val vtx = TyVariable_id (x, TClass)
+          val vty = TyVariable_id (y, TClass)
+          val lhs = hp (TpUniq (Fm_TyBound_id (TyBound_id (vtx, phi))))
+          val rhs = Fora vtx (Fora vty
+                      (hp (TpImpl (hp (TpAnd (phi, phi_y)), hp (TpEq (EVar x, EVar y))))))
+        in
+          Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (hp (TpIff (lhs, rhs))))
+        end;
+
+fun ExisUniqDef_Stmt_Expression (phi: Truth.Expression) (x: Variable) : Stmt.Expression =
+  if not (KernelDefinitions.is_object_level_fm0 phi)
+  then ERROR "ExisUniqDef: the body must be object-level (Fm_0)"
+  else
+    let
+      fun hp p = EInject (HP p)
+      val vtx = TyVariable_id (x, TClass)
+      fun bnd () = Fm_TyBound_id (TyBound_id (vtx, phi))
+      val lhs = hp (TpExisUniq (bnd ()))
+      val rhs = hp (TpAnd (Exis vtx phi, hp (TpUniq (bnd ()))))
+    in
+      Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (hp (TpIff (lhs, rhs))))
+    end;
+
 (*** END OF RULES ***)
 
 

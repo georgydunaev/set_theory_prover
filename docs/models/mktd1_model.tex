@@ -223,7 +223,10 @@ $\mathsf{MP}$), the structural rules $\mathsf{Weak}$ (prepend a list) and $\math
 (append a list), the Hilbert axioms $A_0$--$A_{13}$ ($A_{12}$ is excluded middle), the class
 axioms ($\mathsf{ComprAx}$, $\mathsf{EpsIndAx}$, $\mathsf{PowSetAx}$, $\mathsf{HeredityAx}$,
 $\mathsf{Left/RightInSoundAx}$, $\mathsf{PairSetAx}$, $\mathsf{SizeLimAx}$, $\mathsf{OmegaSetAx}$,
-$\mathsf{TarskiAx}$ (every set lies in a set-sized universe), $\mathsf{UnionSetAx}$ (the union of a set is a set; derivable by Levy's argument, kept primitive for now), $\mathsf{CardLessOrderAx}$, $\mathsf{IfTrue/FalseAx}$, $\mathsf{VUniverseAx}$), and kernel
+$\mathsf{TarskiAx}$ (every set lies in a set-sized universe), $\mathsf{UnionSetAx}$ (the union of a set is a set; derivable by Levy's argument, kept primitive for now), $\mathsf{CardLessOrderAx}$, $\mathsf{IfTrue/FalseAx}$, $\mathsf{VUniverseAx}$), the defining
+equivalences of the uniqueness binders, $\exists^{\le1}x.\varphi\leftrightarrow\forall x\,\forall y\,((\varphi\wedge\varphi[y/x])\to x=y)$
+($y\ne x$, $y\notin\mathrm{FV}(\varphi)$) and $\exists!x.\varphi\leftrightarrow\exists x.\varphi\wedge\exists^{\le1}x.\varphi$
+($\mathsf{UniqDef}$, $\mathsf{ExisUniqDef}$), and kernel
 definitions $\mathsf{PKernelDef}(c,\vec v)$ from the registry \code{KernelDefinitions}
 (FACTBOOK~\S3). Here $A_t$ is the type of the substituted object $t$, and $\tau$ is the type
 given with the eigenvariable.

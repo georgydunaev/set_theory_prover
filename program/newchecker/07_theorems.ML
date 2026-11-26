@@ -183,6 +183,8 @@ sig
   val SigmaClassAx : Class.Expression -> Class.Expression -> Variable -> Thm
   val ZetaAx : Truth.Expression -> Class.Expression -> Variable -> Thm
   val ZetaClassAx : Class.Expression -> Class.Expression -> Variable -> Variable -> Thm
+  val UniqDef : Truth.Expression -> Variable -> Variable -> Thm
+  val ExisUniqDef : Truth.Expression -> Variable -> Thm
 
   (* conservative definitions *)
   val KernelDef : KernelDefinitions.def_cert -> LVariable list -> Thm
@@ -413,6 +415,8 @@ struct
   fun SigmaClassAx a t x : Thm = (SigmaClassAx_Stmt_Expression a t x, SigmaClassAx_prf a t x);
   fun ZetaAx phi t x : Thm = (ZetaAx_Stmt_Expression phi t x, ZetaAx_prf phi t x);
   fun ZetaClassAx a t x z : Thm = (ZetaClassAx_Stmt_Expression a t x z, ZetaClassAx_prf a t x z);
+  fun UniqDef phi x y : Thm = (UniqDef_Stmt_Expression phi x y, UniqDef_prf phi x y);
+  fun ExisUniqDef phi x : Thm = (ExisUniqDef_Stmt_Expression phi x, ExisUniqDef_prf phi x);
 
 
 
@@ -532,6 +536,8 @@ struct
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx_Stmt_Expression a t x
     | PZetaAx_prf (phi, t, x) => ZetaAx_Stmt_Expression phi t x
     | PZetaClassAx_prf (a, t, x, z) => ZetaClassAx_Stmt_Expression a t x z
+    | PUniqDef_prf (phi, x, y) => UniqDef_Stmt_Expression phi x y
+    | PExisUniqDef_prf (phi, x) => ExisUniqDef_Stmt_Expression phi x
     
   ;
 
@@ -652,6 +658,8 @@ struct
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx a t x
     | PZetaAx_prf (phi, t, x) => ZetaAx phi t x
     | PZetaClassAx_prf (a, t, x, z) => ZetaClassAx a t x z
+    | PUniqDef_prf (phi, x, y) => UniqDef phi x y
+    | PExisUniqDef_prf (phi, x) => ExisUniqDef phi x
   ;
 
   fun prev_proofs (Prf_id p:Prf) : Prf list = (
@@ -753,6 +761,8 @@ struct
   | PSigmaClassAx_prf _ => []
   | PZetaAx_prf _ => []
   | PZetaClassAx_prf _ => []
+  | PUniqDef_prf _ => []
+  | PExisUniqDef_prf _ => []
  );
 
 (* old
@@ -1072,6 +1082,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PSigmaClassAx_prf (a, t, x) => (SigmaClassAx a t x, [])
   | PZetaAx_prf (phi, t, x) => (ZetaAx phi t x, [])
   | PZetaClassAx_prf (a, t, x, z) => (ZetaClassAx a t x z, [])
+  | PUniqDef_prf (phi, x, y) => (UniqDef phi x y, [])
+  | PExisUniqDef_prf (phi, x) => (ExisUniqDef phi x, [])
 ;
 
   (* Ticket 7511: Modular 3-Pass Proof Checking Pipeline & Fast Subgoal Solver *)
@@ -1178,7 +1190,9 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PZetaAx_prf (phi, t, _) =>
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 t
       | PZetaClassAx_prf (a, t, _, _) =>
-          KernelDefinitions.is_object_level_class0 a andalso KernelDefinitions.is_object_level_class0 t;
+          KernelDefinitions.is_object_level_class0 a andalso KernelDefinitions.is_object_level_class0 t
+      | PUniqDef_prf (phi, _, _) => KernelDefinitions.is_object_level_fm0 phi
+      | PExisUniqDef_prf (phi, _) => KernelDefinitions.is_object_level_fm0 phi;
 
   fun typingVerifyPass (Prf_id p : Prf) : bool =
     case p of
@@ -1273,6 +1287,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PSigmaClassAx_prf _ => ["AxmSigmaClass"]
       | PZetaAx_prf _ => ["AxmZeta"]
       | PZetaClassAx_prf _ => ["AxmZetaClass"]
+      | PUniqDef_prf _ => ["DefAtMostOneBinder"]
+      | PExisUniqDef_prf _ => ["DefExistsUniqueBinder"]
       | PImplR_prf p1 => axioms_used p1
       | PAnd1L_prf (_, p1) => axioms_used p1
       | PAnd2L_prf (_, p1) => axioms_used p1
@@ -1408,6 +1424,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
             | PSigmaClassAx_prf _ => leaf "PSigmaClassAx_prf"
             | PZetaAx_prf _ => leaf "PZetaAx_prf"
             | PZetaClassAx_prf _ => leaf "PZetaClassAx_prf"
+            | PUniqDef_prf _ => leaf "PUniqDef_prf"
+            | PExisUniqDef_prf _ => leaf "PExisUniqDef_prf"
             | PImplR_prf p1 => unary "PImplR_prf" p1
             | PAnd1L_prf (_, p1) => unary "PAnd1L_prf" p1
             | PAnd2L_prf (_, p1) => unary "PAnd2L_prf" p1

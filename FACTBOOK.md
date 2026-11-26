@@ -85,6 +85,9 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
     footprint of `3.66` (`ThmOrdinalsCardinal`), `3.69` (`ThmUniversalClassIsUniverse` via
     `v_universe_thm_proof`), and the 11 `V` closure and universe-stage lemmas;
   - `IfTrueAx` / `IfFalseAx`, the conditional `IF φ THEN A ELSE B FI`;
+  - `UniqDef` / `ExisUniqDef`, the defining equivalences of the binders `!` and `∃!`
+    (entries 4.04, 4.05): `(!x. φ) ⟺ ∀x ∀y ((φ ∧ φ[y/x]) —→ x = y)` with `y ≠ x` not free in `φ`,
+    and `(∃!x. φ) ⟺ (∃x. φ) ∧ (!x. φ)`; object-level `φ`, binder of type `Class` (#8094);
   - `VUniverseAx`, "V is a universe". It is a backup only: 3.69 is proved from the axioms above
     (`v_universe_thm_proof`), and no proof uses `VUniverseAx`.
 - **Unchecked postulates.** `KernelDefinitions.new_general_definition` emits a closed body as a

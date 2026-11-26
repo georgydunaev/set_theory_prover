@@ -86,6 +86,16 @@ struct
        fn () => Thm.ZetaClassAx (EInject (HC (CpSingleton z))) y vx vz),
     ("ZetaAx with a metalevel body",
        fn () => Thm.ZetaAx metaFm y vx),
+    ("UniqDef with equal variables (would read !x.phi as trivially true)",
+       fn () => Thm.UniqDef (inF x z) vx vx),
+    ("UniqDef: second variable free in the body",
+       fn () => Thm.UniqDef (inF x y) vx vy),
+    ("UniqDef: phi[y/x] would capture y",
+       fn () => Thm.UniqDef (exisC vy (inF x y)) vx vy),
+    ("UniqDef with a metalevel body",
+       fn () => Thm.UniqDef metaFm vx vy),
+    ("ExisUniqDef with a metalevel body",
+       fn () => Thm.ExisUniqDef metaFm vx),
     ("KernelDefByName: unknown definition",
        fn () => Thm.KernelDefByName "NoSuchDefinition" []),
     ("ImplL/Cut with mismatched contexts",
@@ -133,7 +143,11 @@ struct
     ("SigmaAx on an object-level formula",
        fn () => Thm.SigmaAx (inF x z) y vx),
     ("ZetaAx with a fresh let-variable",
-       fn () => Thm.ZetaAx (inF x z) y vx)
+       fn () => Thm.ZetaAx (inF x z) y vx),
+    ("UniqDef with a fresh second variable",
+       fn () => Thm.UniqDef (inF x z) vx vy),
+    ("ExisUniqDef on an object-level body",
+       fn () => Thm.ExisUniqDef (inF x z) vx)
   ]
 
   fun run () : bool =

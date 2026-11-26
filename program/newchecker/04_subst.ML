@@ -350,6 +350,8 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PSigmaClassAx_prf (a, t, _) => (Class.Expression.isFree ifz a) orelse (Class.Expression.isFree ifz t)
     | PZetaAx_prf (phi, t, _) => (Truth.Expression.isFree ifz phi) orelse (Class.Expression.isFree ifz t)
     | PZetaClassAx_prf (a, t, _, _) => (Class.Expression.isFree ifz a) orelse (Class.Expression.isFree ifz t)
+    | PUniqDef_prf (phi, _, _) => Truth.Expression.isFree ifz phi
+    | PExisUniqDef_prf (phi, _) => Truth.Expression.isFree ifz phi
   end
 ;
 

@@ -25,9 +25,10 @@
   Trust: no new rules, no axioms.  Every step is an existing ThmWithPrf rule or a shared helper;
   results are re-verified by Thm.checkPipeline and Thm.slow_check in def_generators_apply.ML.
   EIf is handled by if_cong (3.22a/b).  Defined class heads reuse their cached closed
-  congruence lemma (see "congruence-lemma reuse").  Unsupported nodes (ESubst, CpEps,
-  CpIota, TpUniq, TpExisUniq, metalevel reflection, non-Class binders) raise EqSubstError
-  instead of guessing.
+  congruence lemma (see "congruence-lemma reuse").  TpUniq (!) and TpExisUniq (exists!) are
+  unfolded by the kernel rules UniqDef / ExisUniqDef (ticket #8094).  Unsupported nodes
+  (ESubst, CpEps, CpIota, metalevel reflection, non-Class binders) raise EqSubstError instead
+  of guessing.
 
   Loaded by types/foundations.ML after types/universe_definitions.ML (uses thm_eq_refl,
   thm_eq_sym, thm_eq_trans).
@@ -352,7 +353,7 @@ struct
        a1..an b1..bn and discharged with one recursive  ai = bi  proof per argument.  The work
        is linear in the term.  Trust is unchanged: the lemma is an ordinary ThmWithPrf value
        built from existing rules, and every result is still re-checked by checkPipeline and
-       slow_check.  A lemma that cannot be built (exists!, Kuratowski head, budget) is cached
+       slow_check.  A lemma that cannot be built (Kuratowski head, budget) is cached
        as NONE and the old unfolding route is used. *)
     val lemma_cache : (string * Thm option) list ref = ref []
     val lemma_in_progress : string list ref = ref []
@@ -455,6 +456,18 @@ struct
                          (exis_imp env (y, ty) a b f, exis_imp env (y, ty) b a r)
                        end
                      else raise EqSubstError "fcong: exists binders differ or are not of type Class"
+                 | (TpUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (y, ty), a))),
+                    TpUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (y', ty'), b)))) =>
+                     if y = y' andalso ty = ty' andalso ty = TClass then
+                       let val w = DefGen.fresh_var () in
+                         def_pair_cong env (Thm.UniqDef a y w) (Thm.UniqDef b y w)
+                       end
+                     else raise EqSubstError "fcong: ! binders differ or are not of type Class"
+                 | (TpExisUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (y, ty), a))),
+                    TpExisUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (y', ty'), b)))) =>
+                     if y = y' andalso ty = ty' andalso ty = TClass then
+                       def_pair_cong env (Thm.ExisUniqDef a y) (Thm.ExisUniqDef b y)
+                     else raise EqSubstError "fcong: exists! binders differ or are not of type Class"
                  | (TpIn (s, t), TpIn (s', t')) => in_cong env (s, t) (s', t')
                  | (TpEq (s, t), TpEq (s', t')) => eq_atom_cong env (s, t) (s', t')
                  | _ => pred_cong env p q)
@@ -479,8 +492,13 @@ struct
        binders makes an argument-independent exists! subformula syntactically equal on both
        sides, whereas the closed lemma must relate it for arbitrary arguments. *)
     and pred_cong (env: env) (p: Truth.Expression) (q: Truth.Expression) : Thm * Thm =
+      let val (up0, uq0) = unfold_pred_pair p q in def_pair_cong env up0 uq0 end
+
+    (* from closed  |- p <-> Dp  and  |- q <-> Dq,  the two directions of  G |- p <-> q
+       by recursion on  Dp ~ Dq  (defined predicates, and ! / exists! via UniqDef /
+       ExisUniqDef, ticket #8094) *)
+    and def_pair_cong (env: env) (up0: Thm) (uq0: Thm) : Thm * Thm =
       let
-        val (up0, uq0) = unfold_pred_pair p q
         val (up_f, up_r) = split_iff (weak_g env up0)
         val (uq_f, uq_r) = split_iff (weak_g env uq0)
         val (f, r) = fcong env (#2 (lhs_rhs_iff up0)) (#2 (lhs_rhs_iff uq0))

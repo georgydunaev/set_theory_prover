@@ -31,11 +31,10 @@ val elem_iff_theorems : (string * Thm) list =
 
 (* Definitional congruence  (X1 = Y1) --> ... --> (Xn = Yn) --> (F(X) = F(Y))  /  P(X) <-> P(Y)
    for every plain class-operator and predicate definition, via EqSubst (types/eq_subst.ML).
-   [WHY] Definitions whose definiens passes through the class conditional
-   IF phi THEN A ELSE B FI (e.g. F(a), DefValueAtArg) or through exists! are reported as
-   blocked, not worked around: the kernel characterises EIf and TpExisUniq only by the
-   metalevel schemas DefClassConditional / DefExistsUniqueBinder (TpHolds), with no
-   object-level rule to reason with.  Closing that gap is a kernel decision. *)
+   [WHY] A definition whose congruence cannot be derived is reported as blocked, not
+   worked around.  Since #8094 none is: the conditional is handled by IfTrueAx/IfFalseAx,
+   nested defined heads such as F(a) by the cached congruence lemmas, and ! / exists! by
+   UniqDef / ExisUniqDef. *)
 (* [WHY] Only the names are kept: the verified congruence Thm values (nested F(a)/IF
    proofs, e.g. DefOrdMulLaws) are large, and retaining all of them pushed the export
    (export_theory_db.ML = kernel + HTML generators) over the 4 GiB container limit:
@@ -72,7 +71,7 @@ val _ =
            ^ " definitional congruence theorems generated and verified (checkPipeline + slow_check);"
            ^ " thm_power_cong reproduced exactly; "
            ^ Int.toString (List.length DefGenApplied.congruence_blocked)
-           ^ " blocked (exists! has no object-level rule, Kuratowski pair head not unfoldable, or congruence step budget exhausted): "
+           ^ " blocked (no unfolding for a head, or congruence step budget exhausted): "
            ^ String.concatWith ", " (List.map #1 DefGenApplied.congruence_blocked) ^ ".\n");
     print ("DefGen: " ^ Int.toString (List.length DefGenApplied.elem_iff_theorems)
            ^ " membership theorems generated from KernelDefinitions certificates and verified"
