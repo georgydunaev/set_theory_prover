@@ -1,0 +1,107 @@
+(**
+  set_theory_prover/tests/sml_slices/slice_i_subst_properties.ML
+  MKTD1 kernel audit (2026-11-26): properties of substitution and free variables for every
+  binder kind (forall, exists, at-most-one, exists-unique, comprehension, epsilon, iota,
+  explicit substitution, explicit let).
+
+  For a binder B binding y in a body:
+    capture   x := y in B(y. x in y)  must be refused or keep the inserted y free
+    shadow    y := z in B(y. y in x)  must not touch the bound y (z does not appear)
+    replace   x := z in B(y. x in y)  removes x and introduces z
+    isFree    x is free in B(y. x in y); y is not
+  Run from the repository root:
+    poly -q --maxheap 2000 --use tests/sml_slices/slice_i_subst_properties.ML </dev/null
+**)
+
+val _ = OS.FileSys.chDir "program";
+val _ = PolyML.use "newchecker/00_preamble.ML";
+val _ = PolyML.use "newchecker/01_core_ast.ML";
+val _ = PolyML.use "newchecker/02_globvars.ML";
+val _ = PolyML.use "newchecker/03_printers.ML";
+val _ = PolyML.use "newchecker/04_subst.ML";
+val _ = PolyML.use "newchecker/05_rules.ML";
+val _ = PolyML.use "newchecker/06_definitions.ML";
+val _ = PolyML.use "newchecker/07_theorems.ML";
+val _ = OS.FileSys.chDir "..";
+
+structure SliceI_SubstProperties =
+struct
+  val vx = GlobVar.vx
+  val vy = GlobVar.vy
+  val vz = GlobVar.vz
+  val x : Class.Expression = CEVar vx
+  val y : Class.Expression = CEVar vy
+  val z : Class.Expression = CEVar vz
+  fun lo (c: Class.Expression) : Large.Obj.Expression = EInject (HLO (VClass c))
+  fun inF a b : Truth.Expression = EInject (HP (TpIn (a, b)))
+  fun tyb v body = Fm_TyBound_id (TyBound_id (TyVariable_id (v, TClass), body))
+  fun lb v body = Fm_LBound_id (LBound_id (LVariable_id v, body))
+  fun asFm (c: Class.Expression) : Truth.Expression = inF c c   (* puts a class term into a formula *)
+
+  (* binder kinds: given the bound variable and a body, a formula *)
+  val binders : (string * (Variable -> Truth.Expression -> Truth.Expression)) list = [
+    ("forall", fn v => fn b => Fora (TyVariable_id (v, TClass)) b),
+    ("exists", fn v => fn b => Exis (TyVariable_id (v, TClass)) b),
+    ("at-most-one", fn v => fn b => EInject (HP (TpUniq (tyb v b)))),
+    ("exists-unique", fn v => fn b => EInject (HP (TpExisUniq (tyb v b)))),
+    ("comprehension", fn v => fn b => asFm (CKappa (lb v b))),
+    ("epsilon", fn v => fn b => asFm (CEps (lb v b))),
+    ("iota", fn v => fn b => asFm (CIota (lb v b))),
+    ("explicit substitution", fn v => fn b => ESubst (b, lo z, v)),
+    ("explicit let", fn v => fn b => ELet (b, lo z, v))
+  ]
+
+  fun subst (v: Variable) (t: Class.Expression) (f: Truth.Expression) : Truth.Expression option =
+    Truth_Expression_subst (lo t) Nat.zero v f
+  fun free (v: Variable) (f: Truth.Expression) : bool =
+    Truth.Expression.isFree (isFree_cons [] (TyVariable_id (v, TClass)) Nat.zero) f
+
+  fun cases (name, mk) = [
+    (name ^ ": capture refused or avoided",
+       fn () =>
+         case (subst vx y (mk vy (inF x y)) handle _ => NONE) of
+           NONE => true
+         | SOME r => free vy r),
+    (name ^ ": substitution does not enter a binder of the same variable",
+       fn () =>
+         case subst vy x (mk vy (inF y x)) of
+           NONE => false
+         | SOME r => r = mk vy (inF y x)),
+    (name ^ ": x := w removes x and introduces w",
+       fn () =>
+         let val w = CEVar GlobVar.vw in
+           case subst vx w (mk vy (inF x y)) of
+             NONE => false
+           | SOME r => not (free vx r) andalso free GlobVar.vw r
+         end),
+    (name ^ ": isFree sees x and not the bound y",
+       fn () => free vx (mk vy (inF x y)) andalso not (free vy (mk vy (inF x y))))
+  ]
+
+  (* the value position of ESubst/ELet is outside the binder *)
+  val extra = [
+    ("explicit substitution: the value is substituted",
+       fn () => case subst vx z (ESubst (inF y y, lo x, vy)) of
+                  SOME r => r = ESubst (inF y y, lo z, vy)
+                | NONE => false),
+    ("explicit let: a free variable of the value is free",
+       fn () => free vx (ELet (inF y y, lo x, vy)))
+  ]
+
+  fun run () : bool =
+    let
+      val all = List.concat (List.map cases binders) @ extra
+      fun one (name, f) =
+        let val ok = (f () handle e => (print ("  exception " ^ exnMessage e ^ "\n"); false)) in
+          print ((if ok then "[PASS] " else "[FAIL] ") ^ name ^ "\n"); ok
+        end
+      val rs = List.map one all
+      val passed = List.length (List.filter (fn b => b) rs)
+      val _ = print ("slice_i: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length rs) ^ " passed\n")
+    in
+      passed = List.length rs
+    end
+end;
+
+val _ = if SliceI_SubstProperties.run () then ()
+        else raise Fail "slice_i_subst_properties: assertion failure";
