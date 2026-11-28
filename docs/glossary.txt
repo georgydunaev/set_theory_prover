@@ -50,6 +50,12 @@ Only the elements of A and B are used, never A and B themselves, so A and B may 
 
 Compare [[kuratowski-pair]].
 
+@ class-list | Class list
+A finite list of classes built from tagged copies, so that its members may be [[proper-class|proper classes]] (<<DefClassLists|definition>> uses only the lists below). With mark(A, n) = {{∅, n}} ∪ { {{{{a}}}, n} | a ∈ A }: [] = ∅, [A] = mark(A, 1), and [A, B] = mark(A, 1) ∪ mark(B, 2). The two-element list [A, B] is the [[dunaev-pair|Dunaev pair]] (A, B).
+
+@ context | Context
+The list of hypotheses of a statement. In [[mktd1|MKTD1]] a context Γ is a finite list of formulas [φ₁, …, φₙ], and (T, Γ ⊢ φ) says that φ follows from them. In [[mktd2|MKTD2]] a context lists variables and hypotheses together with their types.
+
 @ kuratowski-pair | Kuratowski pair
 The usual ordered pair of sets, {{a, a}, {a, b}} (<<DefKuratowskiPair|definition>>). It requires a and b to be [[set|sets]], because a [[proper-class|proper class]] cannot be an element of {a, a}. [[mktd|MKTD]] uses [[dunaev-pair|Dunaev pairs]] instead.
 
