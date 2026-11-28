@@ -44,3 +44,17 @@ Recent commits (`15bed9f`) created `program/ast_linked_printer.ML` (for Plan 2, 
   IncompletenessMKTD1Kernel with its functor; the 5.01/5.02 site witnesses come from it and rest
   on the allowlisted postulates ThmLoeb / ThmSecondIncompleteness. The toy fm derivations are not
   kernel proofs. Decision needed from the operator (see the chat on 2026-11-28).
+
+## Progress (Claude, 2026-11-28, later)
+- Item 2 DONE (d26956a): one table, html_common.ML shared_word_symbols / shared_utf8_operators;
+  nbg_html_generator.ML adds only its own extras in front. Wrong NBG links fixed.
+- Item 3 DECIDED (e076f60, operator: "do as you wish"): the toy model stays as an informal
+  outline, clearly labelled untrusted; the functor no longer calls it; the 5.01/5.02 witnesses
+  stay postulates.
+- Item 4: nothing left (see the status check above).
+- Item 1 OPEN. Plan: (a) add a renderer record to the dStr state in newchecker/03_printers.ML
+  (one function per symbol kind, identity by default), (b) HTML and LaTeX instances in
+  html_common.ML using shared_word_symbols, (c) switch html_generator table rows to it and delete
+  the string re-parser in ast_linked_printer.ML. Also replace the hand-written proof-term strings
+  in html_generator.ML render_proof_term_row (e.g. ThmUniversalClassIsUniverse) with
+  Thm.prf_tree_summary of the real witness.
