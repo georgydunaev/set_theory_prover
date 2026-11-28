@@ -19,6 +19,7 @@
 #   4. MKTD2 formation-rule slice (tests/sml_slices/slice_e_mktd2_formation_rules.ML)
 #   5. docs/MKTD2_AXIOM_FOOTPRINT.txt is up to date with the sources
 #  4g. proof-term slice (tests/sml_slices/slice_k_proof_terms.ML)
+#  4h/4i. regressions of the external soundness report 2026-11-28 (slices l, m)
 # Full mode additionally loads program/newchecker/all.ML (every MKTD1 entry and proof; it runs
 # EntryProofs.check_all, which checks the proof term of every catalog entry).
 #
@@ -122,6 +123,14 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/sli
 step "4g. proof terms are proof terms (typed Prf, derive, every definition)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_k_proof_terms.ML </dev/null > "${TMP}/k.log" 2>&1) \
    && grep -q "^slice_k: \([0-9]*\)/\1 passed" "${TMP}/k.log"; then ok; else bad "${TMP}/k.log"; fi
+
+step "4h. external soundness report 2026-11-28, MKTD1 (#8109)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_l_soundness_report.ML </dev/null > "${TMP}/l.log" 2>&1) \
+   && grep -q "^slice_l: \([0-9]*\)/\1 passed" "${TMP}/l.log"; then ok; else bad "${TMP}/l.log"; fi
+
+step "4i. external soundness report 2026-11-28, MKTD2 alpha (#8110)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_m_mktd2_alpha.ML </dev/null > "${TMP}/m.log" 2>&1) \
+   && grep -q "^slice_m: \([0-9]*\)/\1 passed" "${TMP}/m.log"; then ok; else bad "${TMP}/m.log"; fi
 
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"

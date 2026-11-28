@@ -1,0 +1,19 @@
+# Ticket 8108 — Check external soundness report: both kernels derive False with no unchecked assumptions?
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** batch:soundness-report-2026-11-28, step:1, repo:set_theory_prover
+
+## Description
+An external review (received 2026-11-28, against set_theory_prover 8913a1d) claims four bugs. Check each by constructing the derivation in SML against the sealed kernels; record CONFIRMED / REFUTED with the script.
+
+Bug 1 (MKTD1): sort confusion in ForaR/ForaL/VDec. 05_rules.ML mk_tyvar_large_obj maps every type except TTruth to VClass (CEVar y); 04_subst.ML Class_Expression_isFree checks `ty = TClass`, so the eigenvariable check of ForaR is blind for ty = TSet/TVoid/...; quant_inst_guard (07_theorems.ML) checks only VClass, not VDec; Variable_simSubst skips substitution when typeof va <> TClass. Claimed 6-step derivation of (Fau, [] |- Bot) with unchecked_assumptions = []; also ExisR with VDec (CEmptySet, TVoid) inhabits Void.
+
+Bug 2 (MKTD1): rank-0 simSubst (Expression_simSubst, Class_Expression_simSubst, Truth_Expression_simSubst) returns EAnti/EEval unchanged, silently dropping the substitution (the rank-1 case was closed in #8090). Claimed: [] |- exists x (x = [[<x>]]) and a route to Bot.
+
+Bug 3 (MKTD2): dependent_eval.ML alphaEqEnv does not handle shadowing in the renaming list (also in the eta branches), so Pi A B (A -> B) and Pi P P (P -> P) are alpha-equal; a closed term of type False checks in the empty context.
+
+Bug 4 (Section 4 / 06_definitions.ML): 4.04 DefAtMostOneBinder has z in bound_vars but not quantified, EAnti at quotation depth 0, no side conditions x <> y, not IFV(x, phi), not IFV(y, phi): false in any model with two classes; new_general_definition does not check that bound_vars are bound; free_vars_truth returns [] for TpHolds, EAnti, EEval, FFI, IFV. 4.01 AxmMetaInstantiation: EAnti at depth 0 in the context slot; substitution without typing t : A or FFI. Dead constructors TpClosure and ELOS bypass isFree/simSubst. The Lean models do not cover these parts.
+
+Done when every claim is CONFIRMED or REFUTED by a script, and each confirmed bug has a fix ticket with a regression test in the gate.

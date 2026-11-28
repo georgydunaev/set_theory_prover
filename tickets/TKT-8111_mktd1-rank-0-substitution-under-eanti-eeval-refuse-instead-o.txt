@@ -1,0 +1,9 @@
+# Ticket 8111 — MKTD1 rank-0 substitution under EAnti/EEval: refuse instead of dropping (#8108 Bug 2)
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** batch:soundness-fixes-2026-11-28, step:3, repo:set_theory_prover
+
+## Description
+Rank-0 Expression/Class/Truth simSubst return EAnti/EEval unchanged. Mirror the rank-1 rule of #8090 (NONE when the variable may occur inside), and check what this breaks (formulas with metavariables such as 1.01 under ForaR). Depends on the metalevel design (#8104/#8105).

@@ -1,0 +1,16 @@
+# Ticket 8113 — Decouple 'metalevel': depth of a sort vs stratum of a formula vs boxed row number
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** batch:terminology-2026-11-28, step:1, repo:set_theory_prover
+
+## Description
+Operator 2026-11-28: name the notions with different words first, then think, then fix.
+
+Step 1 (names):
+- metalevel of a sort = number of '.Expression' layers; values (Class, Bool, Type) are metalevel 0, class terms and formulas (Class.Expression, Fm = Bool.Expression = Truth.Expression) metalevel 1, quoted formulas (Fm.Expression) metalevel 2 (operator prefers 'values at 0'). Quotation +1, antiquotation -1.
+- stratum of a formula: Fm_0 = formulas that speak only about classes; a formula with Holds, FFI, IFV, Enc, ... is in a higher stratum, although its sort (Fm) has metalevel 1. The proposal #8104 indexes strata (Fm_n).
+- the boxed number on entry pages: currently 0 for formula rows, 1 for judgement and side-condition rows; with the names above it should simply be the metalevel of what the row shows (formula rows 1, judgements 2), or be removed.
+Step 2: check every use (FACTBOOK sections 3 and 6, glossary metalevel/object-level/stratification/entry-page, model article, html_generator badges, symbol pages 'Metalevel' rows, kernel comments).
+Step 3: fix them together.

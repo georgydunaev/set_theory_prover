@@ -1,0 +1,9 @@
+# Ticket 8110 — FIX (soundness): MKTD2 alphaEqEnv ignores shadowing (#8108 Bug 3)
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** batch:soundness-fixes-2026-11-28, step:2, repo:set_theory_prover
+
+## Description
+Fix alphaEqEnv (dependent_eval.ML): for Var x vs Var y, the innermost binder that binds x or y must bind both; check the eta branches too. Regression: tests/soundness_report_2026_11_28/bug3_mktd2_false.ML must be rejected; add to gate.

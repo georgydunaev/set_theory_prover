@@ -276,12 +276,18 @@ struct
     | (NatLit n1, NatLit n2) => n1 = n2
     | (Succ n1, Succ n2) => alphaEqEnv renaming n1 n2
     | (Var x, Var y) =>
-        (case List.find (fn (x', _) => x' = x) renaming of
-          SOME (_, y') => y = y'
-        | NONE =>
-            (case List.find (fn (_, y') => y' = y) renaming of
-              SOME _ => false (* y was bound in t2 to a different variable *)
-            | NONE => x = y))
+        (* [WHY] SOUNDNESS (#8110, external report 2026-11-28): the innermost binder that binds
+           x or y must bind both. Taking the first pair for x alone ignored that y may be bound
+           again further in: with renaming [(B, P), (A, P)] both Var A and Var B matched Var P,
+           so Pi A B (A -> B) was alpha-equal to Pi P P (P -> P) and a closed term of type
+           False type-checked. *)
+        let
+          fun look [] = x = y
+            | look ((x', y') :: rest) =
+                if x' = x orelse y' = y then x' = x andalso y' = y else look rest
+        in
+          look renaming
+        end
     | (Const c1, Const c2) => c1 = c2
     | (Pi (x, a1, b1), Pi (y, a2, b2)) =>
         alphaEqEnv renaming a1 a2 andalso

@@ -654,7 +654,11 @@ fun Class_Expression_isFree
     val TyVariable_id (w, ty) = (#field_x ifz)
   in
     case t of
-      EVar v          => (Variable_eq v w) andalso (ty = TClass)
+      (* [WHY] SOUNDNESS (#8109, external report 2026-11-28): a variable of a class expression is
+         a class variable whatever type the query carries (Set, Void, ... are types of classes).
+         With "andalso ty = TClass" the eigenvariable check of ForaR/ExisL was blind for
+         ty = TSet, and (F, [] |- Bot) was derivable. *)
+      EVar v          => Variable_eq v w
     | EInject ht      => Class_Expre_isFree ifz ht
     | EAnti ct        => Expression_isFree Class_Expression_isFree ifz ct
     | EEval ct        => Expression_isFree Class_Expression_isFree ifz ct
@@ -1240,7 +1244,11 @@ in
       case x of
         (* namelvl (xna, xlvl,h) => *)
         (IVariable_t (EInject (IName_Expre (HS xna)))) => (        
-      if ((Variable_eq v x)) andalso ((typeof va) = a) then   (*andalso (lvl = Nat.zero) ? no... double check*)
+      (* [WHY] SOUNDNESS (#8109): the variable matches but the object has another sort (e.g. a
+         VDec object of type Set for a Class variable). Skipping it left the variable in place,
+         so ForaL/ExisR "instantiated" without substituting. Refuse instead. *)
+      if ((Variable_eq v x)) andalso not ((typeof va) = a) then NONE
+      else if ((Variable_eq v x)) andalso ((typeof va) = a) then   (*andalso (lvl = Nat.zero) ? no... double check*)
       let
         val t = (conve va)
       in

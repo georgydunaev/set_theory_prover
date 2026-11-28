@@ -305,6 +305,11 @@ struct
            not (KernelDefinitions.is_object_level_class0 t)
         then raise (excErr (rule ^ ": an object-level formula cannot be instantiated with a metalevel class term"))
         else ()
+    (* [WHY] SOUNDNESS (#8109, external report 2026-11-28): VDec (t, A) only asserts that t has
+       type A; nothing proves it. ExisR with VDec (0, Void) derived (exists (x : Void) Top).
+       No proof uses VDec as an instance; refuse it until objects carry a checked type (#8105). *)
+    | (_, EInject (HLO (VDec _))) =>
+        raise (excErr (rule ^ ": an instance must be a class or a formula, not an object VDec (t, A) with an unchecked type"))
     | _ => ()
   fun ForaL A va x : Thm -> Thm =
     (quant_inst_guard "ForaL" A va; app (ForaL_Stmt_Expression A va x, ForaL_prf A va x))
