@@ -2409,43 +2409,9 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
 fun render_proof_term_row base_href ename =
   let
     val prf_code =
-      if ename = "ThmUniversalClassIsUniverse" then
-        "PMP_prf (\n" ^
-        "  PAndR_prf (\n" ^
-        "    POmegaSetAx_prf,\n" ^
-        "    PAndR_prf (\n" ^
-        "      PAndR_prf (\n" ^
-        "        PTransDef_prf (V, x),\n" ^
-        "        PHereditaryDef_prf (V, x, y)\n" ^
-        "      ),\n" ^
-        "      PAndR_prf (\n" ^
-        "        PAndR_prf (\n" ^
-        "          PPowerfulDef_prf (V, x),\n" ^
-        "          PTightDef_prf (V, x)\n" ^
-        "        ),\n" ^
-        "        PPairfulDef_prf (V, x, y)\n" ^
-        "      )\n" ^
-        "    )\n" ^
-        "  ),\n" ^
-        "  PUniverseDef_prf (V)\n" ^
-        ")"
-      else if ename = "ThmEmptySetIsSubclass" then
-        "PForaR_prf (\n" ^
-        "  \206\147, X, X, Class,\n" ^
-        "  PMP_prf (\n" ^
-        "    PForaR_prf (\n" ^
-        "      \206\147, z, z, Class,\n" ^
-        "      PImplR_prf (\n" ^
-        "        PMP_prf (\n" ^
-        "          PA11_prf (\206\147, z \226\136\136 \226\136\133),\n" ^
-        "          PIdent_prf (z \226\136\136 \226\136\133)\n" ^
-        "        )\n" ^
-        "      )\n" ^
-        "    ),\n" ^
-        "    PSubDef_prf (\226\136\133, X, z)\n" ^
-        "  )\n" ^
-        ")"
-      else if ename = "ThmLoeb" then
+      (* [WHY] no hand-written proof trees: every row shows Thm.prf_tree_summary of the real
+         witness (two hand-typed trees for 3.07 and 3.69 differed from the kernel proofs). *)
+      if ename = "ThmLoeb" then
         (case lookup_thm_kernel_witness ename of
             SOME th =>
               "(* MKTD1 kernel witness (IncompletenessMKTD1Kernel.sequent_5_01_loeb): *)\n" ^

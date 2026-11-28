@@ -878,7 +878,7 @@ fun nat_num_models_entry () : Entry =
 
 fun classlist_entry () : Entry =
 {
-  field_title       = "General definition of lists of classes which applicable not only for sets, but for proper classes too",
+  field_title       = "Lists of classes (also of proper classes)",
   field_yty         = YDef,
   field_data        = DShow (classlist_entry_show),
   field_opt_comment = SOME "Defines Dunaev's tagged class lists and ordered pair (A, B) = [A, B] = mark(A, 1) \226\136\170 mark(B, 2), where mark(A, n) = {{0, n}} \226\136\170 { {{{{a}}}, n} | a \226\136\136 A } tags each element a \226\136\136 A as the unordered pair { {{{a}}}, n } = {{{{a}}}, n} (4 opening braces: unordered pair of the 3-fold singleton {{{a}}} and index n). Entry 3.76 DefDunaevOrderedPair expands this same definition into primitive set constructors, whereas 3.52 DefKuratowskiPair defines the distinct set-restricted Kuratowski pair symbol opairK(a, b) = {{a, a}, {a, b}}.",
@@ -1119,7 +1119,7 @@ fun von_neumann_hierarchy_by_recursion_thm_entry () : Entry =
 fun kuratowsky_opair_def_entry () : Entry =
 {
   field_title       = (
-      "Ordered pair(Kuratowsky's)"
+      "Ordered pair (Kuratowski's)"
     ),
   field_yty         = YDef,
   field_data        = DFm (kuratowsky_opair_def_entry_fm),
