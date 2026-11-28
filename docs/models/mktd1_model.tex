@@ -207,13 +207,22 @@ $\mathsf{Enc}$, substitution) in comprehension, without levels, is not safe: the
 diagonal substitution function, and $\Holds$ may already occur in formulas, so the sentence $G$
 above could be written. The levels, not the choice of symbols, are what blocks it.
 
-\emph{Open semantic question.} The class $\{x\mid\Holds(\F,[\,]\vdash\aq{x})\}$ at level 1
-is the class of codes of the true level-0 sentences of $M$, that is, the truth class of $M$ for
-$\Fm_0$. By Tarski's theorem it is not one of the classes of $M$. So the intended semantics must
-interpret $\Class_{n+1}$ over a larger domain than $\Class_n$ (for example, the classes definable
-over $M$ together with the truth classes of the lower levels), or level-$(n+1)$ comprehension
-must be restricted further. Which of the two is chosen decides what the axioms of
-$\T$ say at levels above 0. This is the decision for review.
+\emph{Semantics: one domain suffices.} Consider the level-1 class
+$T_0=\{x\mid\Holds(\F,[\,]\vdash\mathsf{Dec}_{\Fm}(x))\}$, where $x:\Class$ is a code and
+$\mathsf{Dec}_{\Fm}(x)$ the formula expression it codes (written without antiquotation: the right
+side of $\vdash$ takes a quoted formula, and $\mathsf{Dec}_{\Fm}(x)$ already is one; the term
+typechecks in the SML kernel, while comprehension rejects it today). $T_0$ is the set of codes of
+the true level-0 sentences. By Tarski's theorem no level-0 formula defines it, but that is a
+statement about \emph{definability}, not existence: codes are hereditarily finite, so
+$T_0\subseteq V_\omega$ is a set, provided $M$ is \emph{full} (its classes are all subcollections
+of its sets, as for $(V_\kappa,V_{\kappa+1})$). The same holds for every level $n$. So the classes
+of all levels range over the one domain of $M$; the levels only restrict which formulas may define
+what, and $\Holds$ at level $n+1$ is interpreted by the existing set $T_n$.
+
+\emph{Implementation note.} In the SML kernel a decoded object enters an expression through
+\code{ELOS}, which is polymorphic in the expression type, so the SML types do not fix its level:
+$\Holds(\F,[\,]\vdash\aq{\mathsf{Dec}_{\Fm}(x)})$ also typechecks. The implementation (\#8105)
+must give decoded objects a typed level, so that such a mismatch is excluded by the types.
 
 \section{Intended semantics}
 Fix a background model $M$ of MK with a proper class of Grothendieck universes. Then
