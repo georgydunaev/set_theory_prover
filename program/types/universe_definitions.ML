@@ -787,45 +787,40 @@ fun conecessitation_def_entry_show () = (
 );
 
 (* 4.04 DefAtMostOneBinder:
-   Quantifier "unique" (at most one, !z. phi) on the metalevel *)
+   Quantifier "unique" (at most one, !z. phi) on the metalevel.
+   [WHY] #8112 (external report 2026-11-28): the former statement bound fixed names x, y on the
+   right-hand side, which capture free x, y of phi: for phi = <not (x = y)> it is false. Now the
+   names v, w are metavariables with side conditions: v and w are different names (v is not
+   free in the formula w = w), and neither occurs free in phi. Checked in SML before the change. *)
 val def_uniq_binder_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_general_definition {
       name = "DefAtMostOneBinder",
-      bound_vars = [LVariable_id vphi, LVariable_id vz, LVariable_id vx, LVariable_id vy],
-      body = fn [LVariable_id gphi, LVariable_id gz, LVariable_id gx, LVariable_id gy] =>
+      bound_vars = [LVariable_id vphi, LVariable_id vv, LVariable_id vw],
+      body = fn [LVariable_id gphi, LVariable_id gv, LVariable_id gw] =>
         let
-          val ant =
-            EInject (HP (TpUniq (
-              Fm_TyBound_id (TyBound_id (TyVariable_id (gz, TClass), EAnti (EVar gphi)))
-            )))
-          (* [WHY] Both instances of phi use the same construct (explicit substitution of the
-             bound variable z): su1 was a quoted substitution of the literal name "z", displayed
-             with quotation brackets around a variable and mixed with let in one formula. *)
-          val su1 =
-            ESubst (
-              EAnti (EVar gphi),
-              EInject (HLO (VClass (EVar gx))),
-              gz
-            )
-          val su2 =
-            ESubst (
-              EAnti (EVar gphi),
-              EInject (HLO (VClass (EVar gy))),
-              gz
-            )
+          val nv = IVariable_t (EVar gv)
+          val nw = IVariable_t (EVar gw)
+          val phi = EAnti (EVar gphi)
+          (* explicit substitution of the bound variable z, as before *)
+          fun inst n = ESubst (phi, EInject (HLO (VClass (EVar n))), vz)
+          fun not_ifv_phi g =
+            EInject (HP (TpNeg (EInject (HP (TpIFV (EVar g, EInject (HLT (VFm (EVar gphi)))))))))
+          val v_ne_w =
+            EInject (HP (TpNeg (EInject (HP (TpIFV (EVar gv,
+              EInject (HLT (VFm (Fm_EQuote (EInject (HP (TpEq (EVar nw, EVar nw))))))))))))
+          val side = EInject (HP (TpAnd (v_ne_w, EInject (HP (TpAnd (not_ifv_phi gv, not_ifv_phi gw))))))
+          val ant = EInject (HP (TpUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (vz, TClass), phi)))))
           val kon =
-            Fora (TyVariable_id (gx, TClass))
-              (Fora (TyVariable_id (gy, TClass))
-                (EInject (HP (TpImpl (
-                  EInject (HP (TpAnd (su1, su2))),
-                  EInject (HP (TpEq (EVar gx, EVar gy)))
-                )))))
+            Fora (TyVariable_id (nv, TClass)) (Fora (TyVariable_id (nw, TClass))
+              (EInject (HP (TpImpl (EInject (HP (TpAnd (inst nv, inst nw))),
+                                    EInject (HP (TpEq (EVar nv, EVar nw))))))))
         in
           Fora (TyVariable_id (gphi, TTruth_Expression))
-            (EInject (HP (TpIff (ant, kon))))
+            (Fora (TyVariable_id (gv, TVariable)) (Fora (TyVariable_id (gw, TVariable))
+              (EInject (HP (TpImpl (side, EInject (HP (TpIff (ant, kon)))))))))
         end
        | _ => raise (excErr "DefAtMostOneBinder: bound_vars mismatch")
     }

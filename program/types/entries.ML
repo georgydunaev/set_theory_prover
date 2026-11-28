@@ -1564,10 +1564,10 @@ fun uniq_def_entry () : Entry =
   field_title       = (
         "Quantifier "
       ^ (string_textquote NONE "unique")
-    ),     (*" add side conditions for variables in phi"*)    
+    ),
   field_yty         = YDef,
   field_data        = DFm (uniq_def_fm),
-  field_opt_comment = SOME "Definitional metalevel schema for the at-most-one binder (!(z:Class)\207\134), subject to the variable freshness and capture-avoidance side conditions x \226\137\160 y, \194\172Fm.IFV(x, \207\134), \194\172Fm.IFV(y, \207\134), Fm.FFI(x, z, \207\134), and Fm.FFI(y, z, \207\134) (enforced in IncompletenessMechanization.law_4_04_at_most_one_binder_def and accompanied by the class-level witness DefAtMostOneMember / sequent_4_04_at_most_one : Thm).",
+  field_opt_comment = SOME "Reflective schema (an unchecked postulate) for the at-most-one binder (!(z:Class)\207\134). The names v, w are metavariables with the side conditions that they are different names (\194\172Fm.IFV(v, \226\128\185w = w\226\128\186)) and that neither occurs free in \207\134 (\194\172Fm.IFV(v, \207\134), \194\172Fm.IFV(w, \207\134)); the explicit substitution \207\134\226\166\135v/z\226\166\136 avoids capture, so no FFI condition is needed. Until 2026-11-28 the formula used the fixed names x, y without these conditions, although this comment listed them (#8112).",
   field_cmd         = uniq_def_entry_cmd
 };
 
