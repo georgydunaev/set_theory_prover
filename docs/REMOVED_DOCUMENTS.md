@@ -6,6 +6,17 @@ lost: restore any of them with
     git -C /botworkspace/set_theory_prover log --diff-filter=D --format=%h -1 -- <path>
     git -C /botworkspace/set_theory_prover show <hash>^:<path>
 
+## 2026-11-28: toy "tagged pair" modules moved to `archive/dunaev_toy_pairs_2026-11-28/`
+
+`program/dunaev_pairs.ML` was a stand-alone syntax tree with pair, triple and k-tuple "tags" and a
+rank rule rank = 1 + max, which is not the rank of the real Dunaev pair. `program/dunaev_tagged_pairs_proof.ML`
+described a different tagging (markers {0, n}, elements {{{a}}, n}) and called its results a
+"rigorous formal deduction", but three of its four statements were assumed as axioms and only
+injectivity was derived from them. Neither used entry 3.76. The Dunaev pair is entry 3.76
+(`docs/decisions.txt`, entry "dunaev-pair"); its projections are the kernel theorems 3.77 and 3.78.
+The two modules were unloaded from `all_obelisk_modules.ML`, the bundle exporters and the CakeML
+linter, and their tests were removed.
+
 ## 2026-11-28: `docs/glossary.md` replaced by `docs/glossary.txt`
 
 `docs/glossary.md` defined the Dunaev pair as (A, B) = ({1} x A) u ({2} x B), which is not the

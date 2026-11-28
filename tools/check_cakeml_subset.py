@@ -4,7 +4,7 @@ tools/check_cakeml_subset.py — CakeML Pure Subset Compatibility Linter.
 Implements Ticket TKT-026 (User Directive #16: Dual CakeML & Poly/ML Compatibility).
 
 Static analyzer inspecting Obelisk kernel .ML files (`dependent_syntax.ML`,
-`dependent_eval.ML`, `dunaev_pairs.ML`, `verified_theorems.ML`, `nbg_compiler.ML`,
+`dependent_eval.ML`, `verified_theorems.ML`, `nbg_compiler.ML`,
 `nbg_set_algebra.ML`) for CakeML compatibility:
 1. Detects non-CakeML FFI or unsafe constructs (`Unsafe.`, `Foreign.`, `Socket.`,
    `Posix.`, `PolyML.`, `SMLofNJ.`) outside comments while allowing pure Standard ML
@@ -26,7 +26,6 @@ PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 DEFAULT_KERNEL_FILES = [
     "dependent_syntax.ML",
     "dependent_eval.ML",
-    "dunaev_pairs.ML",
     "verified_theorems.ML",
     "nbg_compiler.ML",
     "nbg_set_algebra.ML",

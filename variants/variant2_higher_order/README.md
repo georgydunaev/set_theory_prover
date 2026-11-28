@@ -6,7 +6,7 @@
 > - `../../program/nbg_surface_compiler.ML` (Surface `.nbg` Parser, Elaborator & Type Checker)
 > - `../../program/dependent_syntax.ML`, `../../program/dependent_eval.ML`, `../../program/dependent_typechecker.ML` (Rocq-style Dependent Type Kernel with NbE)
 > - `../../program/verified_theorems.ML` (80 Verified Theorems as Proof Programs)
-> - `../../program/ordinal_theorems.ML`, `../../program/dunaev_tagged_pairs_proof.ML`, `../../program/peano_inductive_recursion.ML`
+> - `../../program/ordinal_theorems.ML`, `../../program/peano_inductive_recursion.ML`
 > - `../../program/nbg_set_algebra.ML`, `../../program/nbg_functions.ML`, `../../program/nbg_power_theorems.ML`, `../../program/nbg_regularity.ML`, `../../program/nbg_choice_theorems.ML`, `../../program/nbg_limitation_of_size.ML`, `../../program/nbg_ordinal_properties.ML`
 > - `../../program/nbg_quat_stage3.ML`, `../../program/nbg_quat_ext.ML` (2-Stage Stabilized Quotation & Tarski Stratification)
 > - `../../program/variant_bridge.ML` (Bidirectional Translation Bridge between MKTD2 and MKTD1)

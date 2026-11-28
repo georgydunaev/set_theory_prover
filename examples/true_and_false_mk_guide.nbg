@@ -26,7 +26,7 @@
 
    DUNAEV TAGGED ORDERED PAIRS ([A, B]_D):
    In Morse-Kelley / NBG as implemented here, `[A, B]_D` (Dunaev Tagged
-   Ordered Pair, see `program/dunaev_pairs.ML` and the `EAxDunaevPairProj`
+   Ordered Pair, entry 3.76; see the `EAxDunaevPairProj`
    kernel axiom constructor) is a tagged-marker CLASS built directly from
    its components, so it is well-formed for ARBITRARY classes A and B --
    including proper classes -- without ever needing a `Set(A)` / `Set(B)`
@@ -105,7 +105,7 @@ theorem thm_russell_not_set : Set({ x | x in x -> Bot }) -> Bot =
 
    WHY NO SetSort WITNESS IS NEEDED: `[A, B]_D` is a Dunaev Tagged Ordered
    Pair -- an axiom of the kernel (`EAxDunaevPairProj`), see also
-   `program/dunaev_pairs.ML` and `export/nbg_propositions_as_types.lp`
+   `export/nbg_propositions_as_types.lp`
    (`nbg_ax_dunaev_pair_proj`). The kernel constructor `dunaev_proj` accepts
    ARBITRARY classes A and B and directly returns the conjunction
    `pr1([A, B]_D) = A /\ pr2([A, B]_D) = B`. No Kuratowski-style SetSort

@@ -61,14 +61,12 @@ val ordered_unfolded_modules : string list = [
   "verified_theorems.ML",
   "ordinal_theorems.ML",
   "export_dedukti.ML",
-  "dunaev_tagged_pairs_proof.ML",
   "peano_inductive_recursion.ML",
   "unification.ML",
   "subsumption.ML",
   "resolution_prover.ML",
   "tableaux_prover.ML",
   "tptp_translator.ML",
-  "dunaev_pairs.ML",
   "lcf.ML",
   "nbg_compiler.ML",
   "nbg_tactics.ML",
@@ -282,7 +280,6 @@ fun render_unfolded_sml_bundle () : string =
       "      val (thmPassed, thmCount) = VerifiedTheorems.countVerified ()\n" ^
       "      val _ = if thmPassed = thmCount then () else raise Fail (\"VerifiedTheorems failed: \" ^ Int.toString thmPassed ^ \"/\" ^ Int.toString thmCount)\n" ^
       "      val (ordPassed, ordTotal, _) = OrdinalTheorems.runVerification ()\n" ^
-      "      val _ = DunaevTaggedPairProofs.runVerification ()\n" ^
       "      val _ = PeanoInductiveRecursion.runVerification ()\n" ^
       "      val nbgCerts = NBGDeduktiExporter.verifyAll ()\n" ^
       "      val nbgCertCount = List.length nbgCerts\n" ^

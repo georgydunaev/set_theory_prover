@@ -4,7 +4,6 @@ Unit test suite verifying the integrity, signatures, and mathematical properties
 of the Standard ML modules:
   - program/unification.ML (Robinson Unification)
   - program/subsumption.ML (Clause Subsumption)
-  - program/dunaev_pairs.ML (Dunaev Tagged Pairs)
   - program/nbg_compiler.ML (NBG Propositions-as-Types with Verified Theorems)
 """
 
@@ -37,19 +36,6 @@ class TestSMLModules(unittest.TestCase):
         self.assertIn("matchLiteral", content)
         self.assertIn("subsumes", content)
         self.assertIn("filterSubsumed", content)
-
-    def test_dunaev_pairs_module(self):
-        path = os.path.join(REPO_DIR, "program", "dunaev_pairs.ML")
-        self.assertTrue(os.path.isfile(path))
-        with open(path, "r", encoding="utf-8") as f:
-            content = f.read()
-        self.assertIn("structure DunaevPairs", content)
-        self.assertIn("datatype Tag", content)
-        self.assertIn("TaggedPair", content)
-        self.assertIn("fst", content)
-        self.assertIn("snd", content)
-        self.assertIn("rank", content)
-        self.assertIn("pairEq", content)
 
     def test_nbg_compiler_theorems(self):
         path = os.path.join(REPO_DIR, "program", "nbg_compiler.ML")

@@ -39,14 +39,12 @@ ORDERED_MODULES = [
     "verified_theorems.ML",
     "ordinal_theorems.ML",
     "export_dedukti.ML",
-    "dunaev_tagged_pairs_proof.ML",
     "peano_inductive_recursion.ML",
     "unification.ML",
     "subsumption.ML",
     "resolution_prover.ML",
     "tableaux_prover.ML",
     "tptp_translator.ML",
-    "dunaev_pairs.ML",
     "lcf.ML",
     "nbg_compiler.ML",
     "nbg_tactics.ML",
@@ -145,7 +143,6 @@ struct
         handle _ => []
       val nbgSurfaceCount = List.length nbgSurfaceThms
       val (ordPassed, ordTotal, ordFails) = OrdinalTheorems.runVerification ()
-      val _ = DunaevTaggedPairProofs.runVerification ()
       val _ = PeanoInductiveRecursion.runVerification ()
       val nbgCerts = NBGDeduktiExporter.verifyAll ()
       val nbgCertCount = List.length nbgCerts

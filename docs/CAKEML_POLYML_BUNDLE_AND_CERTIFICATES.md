@@ -125,8 +125,6 @@ The following audit covers all **128** `.ML` files under `/botworkspace/set_theo
 | `program/dependent_parser.ML` | 305 | 8482 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/dependent_syntax.ML` | 83 | 3908 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/dependent_typechecker.ML` | 271 | 8200 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/dunaev_pairs.ML` | 96 | 2997 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/dunaev_tagged_pairs_proof.ML` | 174 | 8192 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/export_certificates_and_bundles.ML` | 350 | 20016 | `0` | Session Loader / Batch Entrypoint Only |
 | `program/export_dedukti.ML` | 160 | 6595 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/export_theory_db.ML` | 49 | 4105 | `0` | Session Loader / Batch Entrypoint Only |
