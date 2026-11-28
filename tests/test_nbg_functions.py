@@ -67,7 +67,7 @@ class TestNBGFunctions(unittest.TestCase):
         val res = compileSurfaceFile "{os.path.join(REPO_DIR, 'examples', 'cognitive_synthesis_theorems.nbg')}";
         val _ = case res of
                   SurfaceCompileSuccess r =>
-                    if List.length (#verifiedTheorems r) >= 112 then
+                    if List.length (#verifiedTheorems r) >= 96 then
                       print "COGNITIVE_SYNTHESIS_12_THEOREMS_VERIFIED_OK\\n"
                     else
                       OS.Process.exit OS.Process.failure

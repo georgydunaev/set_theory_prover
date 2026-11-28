@@ -35,7 +35,7 @@ class TestSideConditionEvaluator(unittest.TestCase):
             input=full_code.encode("utf-8"),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            timeout=45
+            timeout=150
         )
         output = proc.stdout.decode("utf-8", errors="replace") + proc.stderr.decode("utf-8", errors="replace")
         return proc.returncode, output

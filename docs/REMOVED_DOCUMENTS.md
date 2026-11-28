@@ -6,6 +6,26 @@ lost: restore any of them with
     git -C /botworkspace/set_theory_prover log --diff-filter=D --format=%h -1 -- <path>
     git -C /botworkspace/set_theory_prover show <hash>^:<path>
 
+## 2026-11-28: Python tools and tests retired (moved to `archive/python_2026-11-28/`)
+
+A sweep ran all 52 `tests/*.py` once (none was in the gate, and `pytest` was not installed).
+44 passed and 8 failed. All 8 failures were stale expectations after deliberate changes
+(#8096 steps 2-4, TKT-8105, the explicit-substitution glyphs), not bugs. Retired:
+
+| Files | Reason |
+|---|---|
+| `tools/{MKTD1_unification,clause_subsumption,resolution_prover,tableaux_prover,sledgehammer,tptp_cnf_translator,export_tptp}.py` | string-clause prototypes that never touch the kernel; SML versions exist (`program/{unification,resolution_prover,tableaux_prover}.ML`) |
+| `tools/{verify_dedukti_certificates,validate_dedukti_export}.py` | called "independent verifiers" but only parse `.lp` text in Python; no Dedukti/Lambdapi checker is installed |
+| `tools/{test_kernel_semantics,verify_shared_proof_artifacts,nbg_repl,obelisk_repl,lint_theorem_names}.py`, `dist/theorem_lint_report.json` | no users, or duplicated by the SML loaders and `obelisk_cli.py` |
+| tests of the files above: `test_{resolution,tableaux,subsumption,unification,tptp_translator,dedukti_validator,nbg_repl_and_dedukti,repl_batch,theorem_linter}.py`, `acceptance_stp.py` | their subject was retired |
+| `test_{dependent_compiler,nat_prover,size_limitation_regression,demo_types}.py` | only checked that strings occur in source files |
+| `test_comprehension_reduction.py` | tested the `Refine` membership rewrite that #8096 step 2 removed on purpose |
+
+Kept: `tools/{check_symbol_ctors,check_cakeml_subset,kernel_integrity_gate,run_ml_safe,unfold_obelisk_to_polyml}.py`,
+`obelisk_cli.py` with its untrusted teaching kernel (`obelisk_kernel.py`, `obelisk_tactics.py`), and 37 tests
+that drive Poly/ML. Four stale expectations were updated (fixed counts replaced by checks that do not need
+hand-maintained numbers).
+
 ## 2026-11-26: MKTD2 records 115-220 replaced by general lemmas (#8096)
 
 Records 115-220 of `program/verified_theorems.ML` were named after unrelated theories (forcing,
