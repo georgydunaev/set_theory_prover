@@ -979,7 +979,7 @@ val _ =
       "    <div class=\"header-inner\">\n" ^
       "      <nav class=\"nav-bar\">\n" ^
       "        <a class=\"nav-link obelisk-portal-link\" href=\"../index.html\">Obelisk Portal</a>\n" ^
-      "        <a class=\"nav-link\" href=\"manual.html\">Complete Entity Database (1.01&ndash;5.02)</a>\n" ^
+      "        <a class=\"nav-link\" href=\"manual.html\">All Entries (1.01&ndash;5.02)</a>\n" ^
       "        <a class=\"nav-link\" href=\"variant1.html\">MKTD1</a>\n" ^
       "        <a class=\"nav-link\" href=\"variant2.html\">MKTD2</a>\n" ^
       "        <a class=\"nav-link\" href=\"proofs.html\">Verified Theorems &amp; Rules</a>\n" ^
@@ -1067,7 +1067,7 @@ val _ =
       "Agent-friendly Markdown edition generated directly from `set_theory_prover/program/verified_theorems.ML` via `nbg_html_generator.ML` for **MKTD2-system / MKTD2-prover (MKTD2-framework, MKTD2-theory)**.\n\n" ^
       "- **Live Kernel Audit:** " ^ stats_summary ^ "\n" ^
       "- **Machine-Readable JSON Database:** [nbg_library.json](nbg_library.json)\n" ^
-      "- **MKTD1-system Complete Entity Database (Markdown):** [manual.md](manual.md)\n\n" ^
+      "- **MKTD1: all entries (Markdown):** [manual.md](manual.md)\n\n" ^
       String.concat (List.map thm_to_markdown VerifiedTheorems.allTheorems)
     val plain_str =
       "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^

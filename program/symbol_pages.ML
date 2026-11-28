@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* symbol_pages.ML                                                           *)
-(* Dedicated Personal Symbol Reference Pages (generated/symbols/*.html)      *)
+(* Dedicated Symbol Pages (generated/symbols/*.html)      *)
 (* Explains how each quotation/antiquotation, encoding/decoding, embedding,  *)
 (* interpretation, type/sort, binder, conditional, and delimiter symbol      *)
 (* should be understood in MKTD1-system (MKTD1-theory) and MKTD2-system (MKTD2-theory). *)
@@ -329,7 +329,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Emb(Class)",
    [("class-type.html", "Default Type Class"),
     ("type-sort.html", "Kind of Types Type"),
-    ("typing-colon.html", "Typing Colon :")]),
+    ("typing-colon.html", "Typing Colon (x : A)")]),
   ("mu-interpretation.html",
    "\206\188_A  /  \206\188_\207\129",
    "\\mu_{A} \\; / \\; \\mu^{\\mathrm{val}}_{\\rho}",
@@ -378,7 +378,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<li><strong>Strict Avoidance of <code>Set</code> as a Type</strong>: We never use <code>Set</code> as a variable type annotation; class comprehension always binds <code>(x:Class)</code> and tests sethood via the predicate <code>Set(x)</code> (Entry " ^ ref_entry "DefIsSet" ^ ": <code>Set(x) \226\135\148 \226\136\131(u:Class). (x \226\136\136 u)</code>).</li>" ^
    "</ul>",
    "\226\136\128(X:Class)((X set) \226\159\183 (\226\136\131(Y:Class)(X \226\136\136 Y)))",
-   [("typing-colon.html", "Type / Conglomerate Judgment Colon :"),
+   [("typing-colon.html", "Typing Colon (x : A)"),
     ("type-sort.html", "Universe of Types / Conglomerates Type"),
     rel_entry "DefIsSet",
     rel_entry "RulClassComprehension"]),
@@ -390,7 +390,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Delimiters &amp; Structural Punctuation",
    "(x : A) in a binder: Variable \195\151 Type.Expression;   (e : S) in a judgement",
    "The colon is not a symbol of the theory: no formula of MKTD says \226\128\156x : A\226\128\157, and no definition or axiom is about it. It is notation. Inside a binder, <code>(x : A)</code> is a <em>typed variable</em>: in <code>\226\136\128(x : Class) \240\157\155\151</code> it binds the variable <code>x</code> with type <code>Class</code>. In a <em>judgement</em>, <code>(e : S)</code> says that the expression or term <code>e</code> has sort or type <code>S</code>.",
-   "<p>The colon has three uses. Each forms something different, so none of them is a formula of the theory.</p><ol><li><strong>Typed variable in a binder</strong> (MKTD1 and MKTD2). <code>(x : A)</code> with a variable name <code>x</code> and a type expression <code>A</code> is the first part of a binder: <code>\226\136\128(x : Class) \240\157\155\151</code>, <code>\226\136\131(x : A) \240\157\155\151</code> in MKTD1; <code>\206\160(x : A) B</code>, <code>\206\187(x : A) e</code> in MKTD2. In the MKTD1 kernel it is the pair <code>TyVariable_id (x, A)</code> (<code>x : Variable</code>, <code>A : Type.Expression</code>); it is neither a term nor a formula, only a part of the binder.</li><li><strong>Judgement of the metalanguage</strong> (metalevel +1). <code>(e : S)</code> says that <code>e</code> has syntactic sort <code>S</code>, for example <code>(x : Variable)</code>, <code>(\240\157\155\151 : Fm)</code>, <code>(t : Class.Expression)</code> in the formation rules and in the <em>Judgements</em> row of entry pages. It is a statement about an expression, not a formula of MKTD1.</li><li><strong>Typing judgement of MKTD2.</strong> <code>p : A</code>, \226\128\156p has type A\226\128\157 (for a proposition A: \226\128\156p is a proof of A\226\128\157), is the primitive judgement of the MKTD2-framework, checked by the MKTD2 kernel. It belongs to the framework, not to the theory.</li></ol><p>A \226\128\156typed term\226\128\157 <code>(t : A)</code> exists only as a judgement (uses 2 and 3); neither language has it as a term.</p><p><strong>Not to be confused with:</strong> <code>[x @ T]</code> in displayed schemes of types, a printer annotation that shows the stored sort of a subterm (<a href=\"stored-type-brackets.html\">stored-type brackets</a>); and membership <code>x \226\136\136 Y</code>, a formula about two classes (<code>x \226\136\136 Class</code> would be a type error, because <code>Class</code> is a type, not a class).</p>",
+   "<p>The colon has three uses. Each forms something different, so none of them is a formula of the theory.</p><ol><li><strong>Typed variable in a binder</strong> (MKTD1 and MKTD2). <code>(x : A)</code> with a variable name <code>x</code> and a type expression <code>A</code> is the first part of a binder: <code>\226\136\128(x : Class) \240\157\155\151</code>, <code>\226\136\131(x : A) \240\157\155\151</code> in MKTD1; <code>\206\160(x : A) B</code>, <code>\206\187(x : A) e</code> in MKTD2. In the MKTD1 kernel it is the pair <code>TyVariable_id (x, A)</code> (<code>x : Variable</code>, <code>A : Type.Expression</code>); it is neither a term nor a formula, only a part of the binder.</li><li><strong>Judgement of the metalanguage</strong> (metalevel +1). <code>(e : S)</code> says that what <code>e</code> stands for belongs to <code>S</code>: in <code>(x : Variable)</code> the letter x stands for a variable name, in <code>(\240\157\155\151 : Fm)</code> the letter \240\157\155\151 stands for a formula, in <code>(t : Class.Expression)</code> t stands for a class expression. Such judgements appear in the formation rules and in the <em>Judgements</em> row of entry pages; they are statements about expressions, not formulas of MKTD1.</li><li><strong>Typing judgement of MKTD2.</strong> <code>p : A</code>, \226\128\156p has type A\226\128\157 (for a proposition A: \226\128\156p is a proof of A\226\128\157), is the primitive judgement of the MKTD2-framework, checked by the MKTD2 kernel. It belongs to the framework, not to the theory.</li></ol><p><em>Colon and @ on entry pages.</em> The <em>Judgements</em> row says <code>(\240\157\155\130 : Fm)</code>: the letter stands for a formula. The <em>Scheme of Types</em> row shows the same letter as <code>[\240\157\155\130 @ Fm.Expression]</code>: written inside the formula, the letter itself is an expression whose value is a formula, one metalevel higher, and <code>\226\159\166\240\157\155\130\226\159\167</code> turns it into the formula. Likewise <code>(X : Class)</code> and <code>[X @ Class.Expression]</code>.</p><p>A \226\128\156typed term\226\128\157 <code>(t : A)</code> exists only as a judgement (uses 2 and 3); neither language has it as a term.</p><p><strong>Not to be confused with:</strong> <code>[x @ T]</code> in displayed schemes of types, a printer annotation that shows the stored sort of a subterm (<a href=\"stored-type-brackets.html\">stored-type brackets</a>); and membership <code>x \226\136\136 Y</code>, a formula about two classes (<code>x \226\136\136 Class</code> would be a type error, because <code>Class</code> is a type, not a class).</p>",
    "\226\136\128(x:Class)(x \226\138\134 x)",
    [("binders.html", "Binders"),
     ("class-type.html", "Default Domain Type Class"),
@@ -621,23 +621,17 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("stored-type-brackets.html",
    "[ ... @ ... ]",
    "[ \\dots @ \\dots ]",
-   "Stored-Type AST Annotation Brackets [ ... @ ... ]",
+   "Printer Annotation [x @ S] (Schemes of Types)",
    "Type Annotations &amp; Kernel AST Scopes",
-   "AST Type Annotation Delimiter (TyVariable / Stored AST Type)",
-   "Encloses stored AST type annotations <code>[x @ T]</code> (such as <code>[\240\157\155\130@Fm.Expression]</code>, <code>[x@Class.Expression]</code>) in the Obelisk Scheme of Types, displaying the syntactic classification embedded directly within AST variable nodes.",
-   "<p><strong>Stored-Type AST Annotations in Obelisk (Kernel Scheme of Types):</strong></p>" ^
-   "<ul>" ^
-   "<li><strong>Kernel Invariant</strong>: In Obelisk's typed kernel (<code>typetheory.ML</code>), every variable node carries its declared sort/type annotation embedded directly in its AST node (constructor <code>TyVariable (name, sort)</code>).</li>" ^
-   "<li><strong>Visual Distinction</strong>: The Scheme of Types notation displays this stored type using brackets <code>[variable @ Type]</code> with the <code>@</code> operator (analogous to object-level typing <code>x : T</code>).</li>" ^
-   "<li><strong>Decoupled from Other Brackets</strong>: Stored-type brackets <code>[ ... @ ... ]</code> are syntactically and semantically distinct from structural square brackets <code>[ ... ]</code> (see <a href=\"square-brackets.html\"><code>square-brackets.html</code></a>) and relational image brackets <code>f[A]</code> (see <a href=\"image-op.html\"><code>image-op.html</code></a>).</li>" ^
-   "</ul>",
-   "(\226\159\166[\240\157\155\130@Fm.Expression]\226\159\167 \226\134\146 (\226\159\166[\240\157\155\131@Fm.Expression]\226\159\167 \226\134\146 \226\159\166[\240\157\155\130@Fm.Expression]\226\159\167))",
-   [("typing-colon.html", "Type Judgment Colon : and Stored Operator @"),
+   "written symbol x, its sort S as written",
+   "Not part of any formula. In the rows <em>Scheme of Types</em>, the printer writes each variable and constant as <code>[x @ S]</code>, where <code>S</code> is the sort of <code>x</code> <em>as written inside the formula</em>: <code>[z @ Class.Expression]</code>, <code>[\240\157\155\130 @ Fm.Expression]</code>, <code>[Class @ Type]</code>.",
+   "<p>The annotation answers the question \226\128\156what kind of piece of syntax is written here?\226\128\157. The typing colon answers a different question, \226\128\156what does this letter stand for?\226\128\157, one metalevel lower:</p><ul><li><code>(X : Class)</code> in the <em>Judgements</em> row: X stands for a class. <code>[X @ Class.Expression]</code> in the scheme: the written X is a class expression.</li><li><code>(\240\157\155\130 : Fm)</code>: \240\157\155\130 stands for a formula. <code>[\240\157\155\130 @ Fm.Expression]</code>: the written \240\157\155\130 is an expression whose value is a formula, and <code>\226\159\166\240\157\155\130\226\159\167</code> turns it into that formula (antiquotation lowers the metalevel by one).</li></ul><p>The square brackets here are not the substitution brackets <code>\240\157\155\151[t/x]</code> (<a href=\"square-brackets.html\">square brackets</a>) and not the image <code>f[A]</code> (<a href=\"image-op.html\">image</a>). The annotation is produced by the printer of <code>program/newchecker/03_printers.ML</code> when it shows types; the kernel stores the same information in the type of each expression.</p>",
+   "[z @ Class.Expression] \226\136\136 [X @ Class.Expression]",
+   [("typing-colon.html", "Typing Colon (x : A)"),
     ("square-brackets.html", "Structural Square Brackets [ ]"),
     ("image-op.html", "Relational Image Brackets f[A]"),
     ("fm-sort.html", "Formula Sort Fm"),
-    rel_entry "AxmPropWeakening"]),
-
+    ("antiquotation.html", "Antiquotation")]),
   ("square-brackets.html",
    "[ ]",
    "[ \\dots ]",
@@ -709,7 +703,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "\226\136\128(x:Class). \226\136\128(Y:Class). ((x \226\136\136 Y) \226\135\146 (x set))",
    [("class-type.html", "Default Domain Type Class"),
     ("variable-sort.html", "Syntactic Variable Sort Variable"),
-    ("typing-colon.html", "Type Judgment Colon :"),
+    ("typing-colon.html", "Typing Colon (x : A)"),
     ("conditionals-if-dep.html", "Dependent Conditional " ^ sIfDep)]),
 
   ("class-comprehension.html",
@@ -1435,7 +1429,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "DefReducedVarSubst", rel_entry "ThmReducedVarSubstLaws", ("ffi-pred.html", "Free-For-Instantiation Predicate FFI"), ("implicit-substitution.html", "Local Substitution let")])
 ];
 
-(* Kernel AST Constructor, Arguments, Binder Classification, and Minimal Defining Law Entry Matchers for Personal Symbol Pages *)
+(* Kernel AST Constructor, Arguments, Binder Classification, and Minimal Defining Law Entry Matchers for Symbol Pages *)
 use "symbol_ontology_registry.ML";
 
 fun symbol_page_kernel_metadata slug =
@@ -1652,7 +1646,7 @@ fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, fo
     val ml_badge_html = formation_rule_metalevel_badge form_id
     val hdr = make_html_header (
       form_id ^ " (" ^ form_num ^ ", Formation Rule): " ^ html_escape form_title,
-      "Standalone kernel syntactic formation rule record &mdash; <a href=\"../symbols/index.html\" style=\"color: #38bdf8;\">All Personal Symbol Pages</a> | <a href=\"../manual.html\" style=\"color: #38bdf8;\">Complete Entity Database</a>",
+      "Formation rule (grammar of the MKTD1 language) &mdash; <a href=\"../symbols/index.html\" style=\"color: #38bdf8;\">All Symbol Pages</a> | <a href=\"../manual.html\" style=\"color: #38bdf8;\">All Entries</a>",
       "../",
       false
     )
@@ -1735,7 +1729,7 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
     val (sub_theory_label, col_theory_label) = symbol_page_theory_info (slug, title, category)
     val hdr = make_html_header (
       "Symbol Reference: " ^ html_escape sym_uni ^ " &mdash; " ^ title,
-      sub_theory_label ^ " (Morse-Kelley + Tarski + Dunaev) &mdash; <a href=\"index.html\" style=\"color: #38bdf8;\">All Personal Symbol Pages</a> | <a href=\"../symbols.html\" style=\"color: #38bdf8;\">Full Symbol Registry</a>",
+      sub_theory_label ^ " &mdash; <a href=\"index.html\" style=\"color: #38bdf8;\">All Symbol Pages</a> | <a href=\"../symbols.html\" style=\"color: #38bdf8;\">Full Symbol Registry</a>",
       "../",
       false
     )
@@ -1862,7 +1856,7 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
       "          </tr>\n" ^
       (if has_laws slug then
       "          <tr class=\"external-row\">\n" ^
-      "            <td class=\"external-num\">Defining &amp; Formation Laws (Personal Pages)</td>\n" ^
+      "            <td class=\"external-num\">Defining &amp; Formation Laws</td>\n" ^
       "            <td class=\"external-entity\">" ^ minimal_laws_list_html ^ "</td>\n" ^
       "          </tr>\n" ^
       "          <tr class=\"external-row row-unicode\">\n" ^
@@ -1949,7 +1943,7 @@ fun render_personal_symbols_index () =
         "              </td>\n" ^
         "            </tr>\n" ^
         "            <tr>\n" ^
-        "              <th class=\"field-name\">Personal Reference Page</th>\n" ^
+        "              <th class=\"field-name\">Page</th>\n" ^
         "              <td class=\"field-value entry-title-cell\"><a href=\"" ^ slug ^ "\" class=\"sym-link\"><strong>" ^ title ^ "</strong> (<code>symbols/" ^ slug ^ "</code>)</a></td>\n" ^
         "            </tr>\n" ^
         "            <tr>\n" ^
@@ -1986,7 +1980,7 @@ fun render_personal_symbols_index () =
       String.concat (List.map (fn (slug, _, _, raw_title, _, _, _, _, _, _) =>
         "        <li><a href=\"" ^ slug ^ "\" class=\"sym-link\"><strong>" ^ clean_symbol_page_title raw_title ^ "</strong></a> (<code>symbols/" ^ slug ^ "</code>)</li>\n") overview_pages)
     val hdr = make_html_header (
-      "Obelisk Proof Assistant &mdash; Personal Symbol Reference Pages (<code>generated/symbols/</code>)",
+      "Obelisk Proof Assistant &mdash; Symbol Pages (<code>generated/symbols/</code>)",
       "Dedicated reference pages explaining quotation/antiquotation (<code>\226\128\185...\226\128\186</code>, <code>\226\159\166...\226\159\167</code>), encoding/decoding (<code>Enc</code>, <code>Dec</code>), embedding (<code>Emb</code>), valuation (<code>\206\188_A</code>), conglomerate types (<code>Class</code>, <code>Type</code>), binders, and dependent conditionals (<code>" ^ sIfDep ^ "</code>) in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>.",
       "../",
       false
@@ -1994,7 +1988,7 @@ fun render_personal_symbols_index () =
     val body =
       "  <section class=\"manual-section\" id=\"personal-symbols-index\">\n" ^
       "    <div class=\"section-header\">\n" ^
-      "      <h2>Personal Symbol Reference Directory (" ^ Int.toString (List.length symbol_pages_only) ^ " Symbols)</h2>\n" ^
+      "      <h2>Symbol Pages (" ^ Int.toString (List.length symbol_pages_only) ^ " Symbols)</h2>\n" ^
       "      <p class=\"section-desc\">Every metatheoretic, reflection, type, binder, and structural symbol in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong> links directly to its corresponding personal page below rather than to an unrelated theorem.</p>\n" ^
       "    </div>\n" ^
       "    <div class=\"table-container\">\n" ^
@@ -2002,7 +1996,7 @@ fun render_personal_symbols_index () =
       "        <thead>\n" ^
       "          <tr>\n" ^
       "            <th class=\"col-num\">ID</th>\n" ^
-      "            <th class=\"col-entity\">Personal Symbol Page Record</th>\n" ^
+      "            <th class=\"col-entity\">Symbol Page</th>\n" ^
       "          </tr>\n" ^
       "        </thead>\n" ^
       "        <tbody>\n" ^
@@ -2233,7 +2227,7 @@ fun render_three_structured_tables () =
       "            </td>\n" ^
       "            <td class=\"external-entity\"><span class=\"badge badge-def\">" ^ kind ^ "</span></td>\n" ^
       "            <td class=\"external-entity\"><code>" ^ html_escape mtype ^ "</code></td>\n" ^
-      "            <td class=\"external-entity\">" ^ expl ^ " (<a href=\"" ^ ppage ^ "\" class=\"sym-link\">Personal Page</a>)</td>\n" ^
+      "            <td class=\"external-entity\">" ^ expl ^ " (<a href=\"" ^ ppage ^ "\" class=\"sym-link\">Page</a>)</td>\n" ^
       "            <td class=\"external-entity\">" ^ render_link_chips def_links ^ "</td>\n" ^
       "          </tr>\n"
       end
@@ -2575,7 +2569,7 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
         else if String.isSubstring "symbols/variables.html" href orelse String.isSubstring "symbols/formula-metavariables.html" href orelse String.isSubstring "symbols/variable-sort.html" href then
           "<strong>[Typed Variable / Metavariable] Natural-Language Definition:</strong> " ^ html_escape desc ^ " &mdash; bound or free schematic variable governed by capture-avoiding substitution (<code>FFI</code>) and free-variable hygiene (<code>FV</code>); see <a href=\"" ^ href ^ "\" class=\"sym-link\"><code>" ^ html_escape href ^ "</code></a>."
         else if String.isSubstring "symbols/" href then
-          "<strong>[Primitive / Structural Kernel Symbol] Natural-Language Definition:</strong> " ^ html_escape desc ^ " &mdash; see linked <a href=\"" ^ href ^ "\" class=\"sym-link\">Personal Symbol Reference Page</a> for full typing rules and formal semantics."
+          "<strong>[Primitive / Structural Kernel Symbol] Natural-Language Definition:</strong> " ^ html_escape desc ^ " &mdash; see linked <a href=\"" ^ href ^ "\" class=\"sym-link\">Symbol Page</a> for full typing rules and formal semantics."
         else
           "<strong>[Defined / Axiomatic Kernel Symbol] Formal Specification:</strong> " ^ html_escape desc ^ " &mdash; formally specified at <a href=\"manual.html" ^ href ^ "\" class=\"sym-link\"><code>manual.html" ^ href ^ "</code></a>."
 ;
