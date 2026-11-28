@@ -28,3 +28,19 @@ Recent commits (`15bed9f`) created `program/ast_linked_printer.ML` (for Plan 2, 
 2. Should `word_symbols` and `utf8_operators` in `html_generator.ML` and `nbg_html_generator.ML` be generated from `SymbolOntologyRegistry` (or moved to `html_common.ML`) so there is only one table?
 3. What should be done with the standalone toy `IncompletenessMechanization` AST in `program/incompleteness.ML` now that the real MKTD1 sequents for 4.01-5.02 live in `universe_definitions.ML`?
 4. Which of the ~25 unreferenced `program/*.ML` files (and `.prev` / `tmpTEST.ML` files) should be moved to `archive/`?
+
+## Status check (Claude, 2026-11-28)
+- Item 4 (orphans): resolved by earlier cleanups. Every program/*.ML is referenced by a loader;
+  the only unreferenced file is program/newchecker.ML.prev, which is git-ignored.
+- Item 1 (AstLinkedPrinter): still a re-parser of dStr strings (scan_brace_kind,
+  infer_variable_sort); html_generator calls it only for the consistency check and the LaTeX files.
+  Proposed design: give the kernel printers in newchecker/03_printers.ML a renderer record
+  (symbol -> output, binder -> output) so HTML/LaTeX/plain text are three instances of one
+  structural walk; the linkifier becomes the HTML instance, and the string re-parser is deleted.
+- Item 2 (tables): word_symbols / utf8_operators still exist in both html_generator.ML and
+  nbg_html_generator.ML. Proposed: move one table to html_common.ML (generated from
+  SymbolOntologyRegistry where it has the entry), resolving the divergences on purpose.
+- Item 3 (incompleteness.ML): not isolated. universe_definitions.ML builds
+  IncompletenessMKTD1Kernel with its functor; the 5.01/5.02 site witnesses come from it and rest
+  on the allowlisted postulates ThmLoeb / ThmSecondIncompleteness. The toy fm derivations are not
+  kernel proofs. Decision needed from the operator (see the chat on 2026-11-28).
