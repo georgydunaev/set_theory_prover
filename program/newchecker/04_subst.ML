@@ -1329,6 +1329,14 @@ let
   val acc    = (#field_acc    ssz)
   val rl     = (#field_rl     ssz)
   val aqtcnt = (#field_aqtcnt ssz)
+  fun inner_may_occur att =
+    List.exists
+      (fn RSubst (v, va) =>
+         (* inside the quotation layer, any quoted content counts as a possible occurrence;
+            a variable directly under the antiquotation is compared by name *)
+         sion_isFree (fn _ => fn _ => true)
+           (isFree_cons acc (TyVariable_id (v, typeof va)) aqtcnt) att)
+      rl
 in
   case at of
     (* [EVar] here is a variable whose values are of the *outer* element
@@ -1337,11 +1345,12 @@ in
        traversal.  It is left untouched (TKT-006). *)
     EVar v         => SOME (EVar v)
   | EInject     a  => Option.map EInject (A_simSubst ssz a)
-  (* [EAnti]/[EEval] contain an expression one quotation level higher.
-     Recursing into them would require polymorphic recursion, which
-     Standard ML does not provide; they are preserved safely (TKT-006). *)
-  | EAnti      att => SOME (EAnti att)
-  | EEval      att => SOME (EEval att)
+  (* [WHY] SOUNDNESS (#8111, external report 2026-11-28): substitution does not enter an
+     antiquotation or evaluation (rank 1). Returning it unchanged silently dropped the
+     substitution when the variable occurs inside, as at rank 1 before #8090. Refuse (NONE)
+     when a substituted variable may occur inside; otherwise the unchanged node is exact. *)
+  | EAnti      att => if inner_may_occur att then NONE else SOME (EAnti att)
+  | EEval      att => if inner_may_occur att then NONE else SOME (EEval att)
   | ELOS        va  => Option.map ELOS (Large.Obj.Expression.simSubst ssz va)
   | ESubst (ct, va, v) =>
       (* [WHY] v is bound in ct: substitute in ct under LBound_state, as the class and
@@ -1619,12 +1628,21 @@ let
   val acc    = (#field_acc    ssz)
   val rl     = (#field_rl     ssz)
   val aqtcnt = (#field_aqtcnt ssz)
+  fun class_may_occur e =
+    List.exists
+      (fn RSubst (v, va) =>
+         Class_Expression_isFree (isFree_cons acc (TyVariable_id (v, typeof va)) aqtcnt) e)
+      rl
 in
 
   case u of
     EVar v   => Variable_simSubst Class_Expression_spec ssz v
-  | EAnti ct => SOME (EAnti ct) (* rank-1 payload: identity (TKT-006) *)
-  | EEval ct => SOME (EEval ct) (* rank-1 payload: identity (TKT-006) *)
+  (* [WHY] SOUNDNESS (#8111, external report 2026-11-28): substitution does not enter an
+     antiquotation or evaluation (rank 1). Returning it unchanged silently dropped the
+     substitution when the variable occurs inside, as at rank 1 before #8090. Refuse (NONE)
+     when a substituted variable may occur inside; otherwise the unchanged node is exact. *)
+  | EAnti _ => if class_may_occur u then NONE else SOME u
+  | EEval _ => if class_may_occur u then NONE else SOME u
   | ELOS        va => Option.map ELOS  (Large.Obj.Expression.simSubst   (ssz:simSubst.state) va)
   | EIf (p, t1, t2) =>
       Option.mymap3
@@ -1805,8 +1823,24 @@ fun
   case at of
     EVar v => Variable_simSubst Truth_Expression_spec ssz v
   | ELOS va => Option.map ELOS (Large.Obj.Expression.simSubst ssz va)
-  | EAnti ct => SOME (EAnti ct) (* rank-1 payload: identity (TKT-006) *)
-  | EEval ct => SOME (EEval ct) (* rank-1 payload: identity (TKT-006) *)
+  (* [WHY] SOUNDNESS (#8111, external report 2026-11-28): substitution does not enter an
+     antiquotation or evaluation (rank 1). Returning it unchanged silently dropped the
+     substitution when the variable occurs inside, as at rank 1 before #8090. Refuse (NONE)
+     when a substituted variable may occur inside; otherwise the unchanged node is exact. *)
+  | EAnti _ =>
+      if List.exists
+           (fn RSubst (v, va) =>
+              Truth_Expression_isFree
+                (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz)) at)
+           (#field_rl ssz)
+      then NONE else SOME at
+  | EEval _ =>
+      if List.exists
+           (fn RSubst (v, va) =>
+              Truth_Expression_isFree
+                (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz)) at)
+           (#field_rl ssz)
+      then NONE else SOME at
   | ESubst (ct, va, v) =>
       let
         val ssz' = LBound_state (TyVariable_id (v, TClass)) ssz

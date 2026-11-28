@@ -7,7 +7,8 @@
     step 2  ForaR (x : Set) over a context [y = 0] that mentions the eigenvariable y;
     step 4  ForaL with the object VDec (0, Set), whose substitution was silently skipped;
   and the inhabitation of Void by ExisR with VDec (0, Void). Each must now be rejected; the
-  correct uses of the same rules must still be accepted.
+  correct uses of the same rules must still be accepted. Also (#8111): rank-0 substitution under
+  an antiquotation refuses instead of silently doing nothing.
 
   Run from the repository root:
     poly -q --maxheap 2000 --use tests/sml_slices/slice_l_soundness_report.ML </dev/null
@@ -58,13 +59,25 @@ struct
                 (Thm.Ident Fau (eqf (emp, emp))))
   ]
 
+  (* #8111: rank-0 substitution must refuse when the variable occurs under an antiquotation,
+     instead of returning the expression unchanged (the substitution was silently dropped) *)
+  val aq_x : Class.Expression = EAnti (EVar vx)
+  val aq_y : Class.Expression = EAnti (EVar vy)
+  fun subst_x_by_empty f = Truth_Expression_subst (EInject (HLO (VClass emp))) Nat.zero vx f
+  val subst_cases = [
+    ("#8111: substituting x in (x = [[x]]) is refused", not (Option.isSome (subst_x_by_empty (eqf (x, aq_x))))),
+    ("#8111: substituting x in (x = [[y]]) still works",
+     (case subst_x_by_empty (eqf (x, aq_y)) of SOME g => Truth.Expression.eq g (eqf (emp, aq_y)) | NONE => false))
+  ]
+
   fun run () =
     let
       fun showR (name, f) =
         if attempt f then (print ("[FAIL] accepted: " ^ name ^ "\n"); false) else true
       fun showA (name, f) =
         if attempt f then true else (print ("[FAIL] rejected a correct use: " ^ name ^ "\n"); false)
-      val rs = List.map showR reject @ List.map showA accept
+      fun showS (name, ok) = (if ok then () else print ("[FAIL] " ^ name ^ "\n"); ok)
+      val rs = List.map showR reject @ List.map showA accept @ List.map showS subst_cases
       val passed = List.length (List.filter (fn b => b) rs)
       val _ = print ("slice_l: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length rs) ^ " passed\n")
     in

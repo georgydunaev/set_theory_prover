@@ -165,6 +165,12 @@ struct
           free_vars_truth bound repl_f @ free_vars_class (b :: bound) ct
       | ELet (ct, _, b) =>
           free_vars_class (b :: bound) ct
+      (* [WHY] #8112: a variable directly under an antiquotation or evaluation, or free in a
+         quoted class term, is a free occurrence; before 2026-11-28 these returned [] *)
+      | EAnti (EVar v) => if mem_var v bound then [] else [v]
+      | EEval (EVar v) => if mem_var v bound then [] else [v]
+      | EAnti (EInject (HQuote c)) => free_vars_class bound c
+      | EEval (EInject (HQuote c)) => free_vars_class bound c
       | _ => []
 
   and free_vars_truth (bound: Variable list) (f: Truth.Expression) : Variable list =
@@ -219,9 +225,19 @@ struct
                         | EInject (HLO (VTruth p)) => free_vars_truth bound p
                         | _ => [])
                       vals)
+             (* [WHY] #8112: the context and the formula of a Holds statement *)
+             | TpHolds (EVar v) => if mem_var v bound then [] else [v]
+             | TpHolds (EInject (HA (ApStmt (_, ctx, fe)))) =>
+                 (case ctx of
+                      EVar v => if mem_var v bound then [] else [v]
+                    | EAnti (EVar v) => if mem_var v bound then [] else [v]
+                    | _ => [])
+                 @ free_vars_fcode bound fe
              | _ => [])
       | EIf (p, q, r) =>
           free_vars_truth bound p @ free_vars_truth bound q @ free_vars_truth bound r
+      | EAnti u => free_vars_fcode bound u
+      | EEval u => free_vars_fcode bound u
       | ESubst (p, EInject (HLO (VClass repl_c)), b) =>
           free_vars_class bound repl_c @ free_vars_truth (b :: bound) p
       | ESubst (p, EInject (HLO (VTruth repl_f)), b) =>
@@ -234,6 +250,13 @@ struct
           free_vars_truth bound repl_f @ free_vars_truth (b :: bound) p
       | ELet (p, _, b) =>
           free_vars_truth (b :: bound) p
+      | _ => []
+
+  (* free variables of a formula code (Fm.Expression): a variable, or a quoted formula *)
+  and free_vars_fcode (bound: Variable list) (u: Truth.Expression expression) : Variable list =
+    case u of
+        EVar v => if mem_var v bound then [] else [v]
+      | EInject (HQuote f) => free_vars_truth bound f
       | _ => []
 
   (* Two-level stratification guard (FACTBOOK section 6, strata):
@@ -969,7 +992,9 @@ struct
       val _ = validate_name_and_vars name bound_vars
       val b_vars = List.map lvar_to_var bound_vars
       val fm = body bound_vars
-      val fvs = dedup_vars (free_vars_truth b_vars fm)
+      (* [WHY] #8112: the body must be closed by its own quantifiers; counting the names in
+         bound_vars as bound accepted a body in which a listed variable was never bound *)
+      val fvs = dedup_vars (free_vars_truth [] fm)
       val _ =
         if not (List.null fvs) then
           raise KernelDefinitionError ("General definition '" ^ name ^ "' is not closed: free variables remain.")
