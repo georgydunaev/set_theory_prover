@@ -618,7 +618,7 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
     "              </td>\n" ^
     "            </tr>\n" ^
     "            <tr class=\"row-ansii\">\n" ^
-    "              <th class=\"field-name\">Statement (ANSII)</th>\n" ^
+    "              <th class=\"field-name\">Statement (ASCII)</th>\n" ^
     "              <td class=\"field-value formula-cell\">\n" ^
     "                <div class=\"formula-ansii\">" ^ badge0 ^ "<code>" ^ stmt_ansii_html ^ "</code></div>\n" ^
     "              </td>\n" ^
@@ -636,7 +636,7 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
     "              </td>\n" ^
     "            </tr>\n" ^
     "            <tr class=\"row-ansii\">\n" ^
-    "              <th class=\"field-name\">Proof Program (ANSII)</th>\n" ^
+    "              <th class=\"field-name\">Proof Program (ASCII)</th>\n" ^
     "              <td class=\"field-value formula-cell\">\n" ^
     "                <div class=\"formula-ansii\">" ^ badge0 ^ "<code>" ^ prog_ansii_html ^ "</code></div>\n" ^
     "              </td>\n" ^
@@ -752,7 +752,7 @@ fun thm_to_markdown (th: VerifiedTheorems.TheoremRecord) =
     "### " ^ num_str ^ " `" ^ name ^ "` (" ^ kind_str ^ ")\n\n" ^
     "- **Identifier:** `" ^ name ^ "` (`" ^ num_str ^ "`, kind: `" ^ kind_str ^ "`)\n" ^
     "- **Statement (Unicode):** `" ^ stmt_uni ^ "`\n" ^
-    "- **Statement (ANSII):** `" ^ stmt_ansii ^ "`\n" ^
+    "- **Statement (ASCII):** `" ^ stmt_ansii ^ "`\n" ^
     "- **Proof Term:** `" ^ prog_uni ^ "`\n" ^
     "- **Axioms Used:** `" ^ render_nbg_axioms_used_plain th ^ "`\n" ^
     "- **Definitions Used:** `" ^ render_nbg_defs_used_plain th ^ "`\n\n"
@@ -994,7 +994,7 @@ val _ =
       "          <span class=\"control-label\">Visibility Controls (all 3 notations shown by default):</span>\n" ^
       "          <button id=\"btn-hide-latex\" class=\"toggle-btn\" onclick=\"toggleFormatHide('latex')\">Hide LaTeX</button>\n" ^
       "          <button id=\"btn-hide-unicode\" class=\"toggle-btn\" onclick=\"toggleFormatHide('unicode')\">Hide Unicode</button>\n" ^
-      "          <button id=\"btn-hide-ansii\" class=\"toggle-btn active\" onclick=\"toggleFormatHide('ansii')\">Hide ANSII</button>\n" ^
+      "          <button id=\"btn-hide-ansii\" class=\"toggle-btn active\" onclick=\"toggleFormatHide('ansii')\">Hide ASCII</button>\n" ^
       "        </div>\n" ^
       "      </div>\n" ^
       "    </div>\n" ^

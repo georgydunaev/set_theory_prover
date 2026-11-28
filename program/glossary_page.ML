@@ -88,6 +88,9 @@ struct
     end
 
   (* text with markup -> HTML; ids: glossary ids, names: catalogue entry names *)
+  (* glossary ids known to other pages, for links [[glossary:id|text]] *)
+  val foreign_glossary_ids : string list ref = ref []
+
   fun render_text (ids, names) (where_ : string) (s : string) : string =
     let
       val n = String.size s
@@ -97,7 +100,12 @@ struct
             val text = case t of SOME x => x | NONE =>
                          (case List.find (fn (i, _) => i = id) ids of SOME (_, term) => term | NONE => id)
         in
-          if List.exists (fn (i, _) => i = id) ids then "<a href=\"#" ^ esc id ^ "\">" ^ esc text ^ "</a>"
+          if String.isPrefix "glossary:" id then
+            let val g = String.extract (id, 9, NONE) in
+              if member g (!foreign_glossary_ids) then "<a href=\"glossary.html#" ^ esc g ^ "\">" ^ esc text ^ "</a>"
+              else err (where_ ^ ": unknown glossary id [[" ^ id ^ "]]")
+            end
+          else if List.exists (fn (i, _) => i = id) ids then "<a href=\"#" ^ esc id ^ "\">" ^ esc text ^ "</a>"
           else err (where_ ^ ": unknown glossary id [[" ^ id ^ "]]")
         end
       fun link_entry body =
@@ -142,7 +150,10 @@ struct
     "section{border-top:1px solid #e5e5e5}" ^
     "footer{color:#777;font-size:.85rem;margin-top:3rem}"
 
-  fun render (names : string list) (source : string) : string =
+  (* [WHY] one parser and one page layout for every plain-text page (glossary, decisions):
+     only the heading, the lead sentence and the source file differ. *)
+  fun render_page {title : string, lead : string, source_note : string}
+                  (names : string list) (source : string) : string =
     let
       val es = parse (read_lines source)
       val ids = List.map (fn {id, term, ...} => (id, term)) es
@@ -159,13 +170,28 @@ struct
     in
       "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n" ^
       "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" ^
-      "<title>Obelisk glossary</title>\n<style>" ^ style ^ "</style>\n</head>\n<body>\n<main>\n" ^
-      "<h1>Obelisk glossary</h1>\n" ^
-      "<p class=\"lead\">What the words used on this site mean. " ^
+      "<title>" ^ esc title ^ "</title>\n<style>" ^ style ^ "</style>\n</head>\n<body>\n<main>\n" ^
+      "<h1>" ^ esc title ^ "</h1>\n" ^
+      "<p class=\"lead\">" ^ lead ^ " " ^
       "<a href=\"../index.html\">Back to the site</a>.</p>\n" ^
       "<p class=\"index\">" ^ index ^ "</p>\n" ^
       String.concat (List.map sec es) ^
-      "<footer>Generated from set_theory_prover/docs/glossary.txt by program/glossary_page.ML.</footer>\n" ^
+      "<footer>Generated from " ^ esc source_note ^ " by program/glossary_page.ML.</footer>\n" ^
       "</main>\n</body>\n</html>\n"
+    end
+
+  val render =
+    render_page {title = "Obelisk glossary",
+                 lead = "What the words used on this site mean. See also the <a href=\"decisions.html\">design decisions</a>.",
+                 source_note = "set_theory_prover/docs/glossary.txt"}
+
+  fun render_decisions (names : string list) (source : string) : string =
+    let
+      val _ = foreign_glossary_ids :=
+                List.map (fn {id, ...} => id) (parse (read_lines "../docs/glossary.txt"))
+    in
+      render_page {title = "Obelisk design decisions",
+                   lead = "Questions about how Obelisk is set up, each with the answer that is used. Words are explained in the <a href=\"glossary.html\">glossary</a>.",
+                   source_note = "set_theory_prover/docs/decisions.txt"} names source
     end
 end;

@@ -1516,7 +1516,7 @@ fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, fo
       "              <td class=\"field-value formula-cell\"><div class=\"formula-latex\">\\(" ^ latex_formula ^ "\\)</div></td>\n" ^
       "            </tr>\n" ^
       "            <tr class=\"row-ansii\">\n" ^
-      "              <th class=\"field-name\">Formation Rule (ANSII)</th>\n" ^
+      "              <th class=\"field-name\">Formation Rule (ASCII)</th>\n" ^
       "              <td class=\"field-value formula-cell\"><div class=\"formula-ansii\">" ^ ansii_formula ^ "</div></td>\n" ^
       "            </tr>\n" ^
       "            <tr>\n" ^
@@ -1652,7 +1652,7 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
       "            </td>\n" ^
       "          </tr>\n" ^
       "          <tr class=\"external-row row-ansii\">\n" ^
-      "            <td class=\"external-num\">Symbol (ANSII)</td>\n" ^
+      "            <td class=\"external-num\">Symbol (ASCII)</td>\n" ^
       "            <td class=\"external-entity formula-cell\">\n" ^
       "              <div class=\"formula-ansii\" style=\"font-size: 1.15rem; font-weight: 700;\"><code>" ^ html_escape sym_ansii ^ "</code></div>\n" ^
       "            </td>\n" ^
@@ -1694,7 +1694,7 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
       "            <td class=\"external-entity formula-cell\"><div class=\"formula-latex\">\\(" ^ form_ltx ^ "\\)</div></td>\n" ^
       "          </tr>\n" ^
       "          <tr class=\"external-row row-ansii\">\n" ^
-      "            <td class=\"external-num\">Formation Rule (ANSII)</td>\n" ^
+      "            <td class=\"external-num\">Formation Rule (ASCII)</td>\n" ^
       "            <td class=\"external-entity formula-cell\"><div class=\"formula-ansii\">" ^ form_ansii_linked ^ "</div></td>\n" ^
       "          </tr>\n" ^
       "          <tr class=\"external-row\">\n" ^
@@ -1791,7 +1791,7 @@ fun render_personal_symbols_index () =
         "              </td>\n" ^
         "            </tr>\n" ^
         "            <tr class=\"row-ansii\">\n" ^
-        "              <th class=\"field-name\">Symbol (ANSII)</th>\n" ^
+        "              <th class=\"field-name\">Symbol (ASCII)</th>\n" ^
         "              <td class=\"field-value formula-cell\">\n" ^
         "                <div class=\"formula-ansii\"><a href=\"" ^ slug ^ "\" class=\"sym-link\"><code>" ^ html_escape sym_ansii ^ "</code></a></div>\n" ^
         "              </td>\n" ^
@@ -2126,7 +2126,7 @@ fun render_three_structured_tables () =
     "    </div>\n" ^
     "    <div class=\"note-box\" style=\"margin-bottom: 1.5rem; line-height: 1.65;\">\n" ^
     "      <ul style=\"margin: 0.25rem 0; padding-left: 1.35rem;\">\n" ^
-    "        <li><strong>What a Symbol Is in Formal Logic (vs. Whitespace Lexemes)</strong>: In mathematical logic, a <em>symbol</em> of a formal language is an atomic syntactic constructor of the abstract syntax tree (AST) with a fixed arity and syntactic formation signature &mdash; <strong>not</strong> merely a whitespace-delimited English word. Consequently, multi-word postfix predicates such as <code>concentrated set values</code> (AST constructor <code>TpConcentrated</code>, Entry " ^ ref_entry "DefHasConcentratedValues" ^ ") and <code>flat proper values</code> (AST constructor <code>TpFlat</code>, Entry " ^ ref_entry "DefFlatValues" ^ "), which define <code>(F family) \226\159\183 ((F concentrated set values) \226\136\167 (F flat proper values))</code> in Entry " ^ ref_entry "DefFamily" ^ ", are each <strong>one single indivisible unary predicate symbol</strong>, tokenized and hyperlinked as a single unit across Unicode, LaTeX, and ANSII.</li>\n" ^
+    "        <li><strong>What a Symbol Is in Formal Logic (vs. Whitespace Lexemes)</strong>: In mathematical logic, a <em>symbol</em> of a formal language is an atomic syntactic constructor of the abstract syntax tree (AST) with a fixed arity and syntactic formation signature &mdash; <strong>not</strong> merely a whitespace-delimited English word. Consequently, multi-word postfix predicates such as <code>concentrated set values</code> (AST constructor <code>TpConcentrated</code>, Entry " ^ ref_entry "DefHasConcentratedValues" ^ ") and <code>flat proper values</code> (AST constructor <code>TpFlat</code>, Entry " ^ ref_entry "DefFlatValues" ^ "), which define <code>(F family) \226\159\183 ((F concentrated set values) \226\136\167 (F flat proper values))</code> in Entry " ^ ref_entry "DefFamily" ^ ", are each <strong>one single indivisible unary predicate symbol</strong>, tokenized and hyperlinked as a single unit across Unicode, LaTeX, and ASCII.</li>\n" ^
     "        <li><strong>Syntactic Formation Types vs. Semantic Interpretation Types</strong>: Every symbol carries two complementary type signatures: (1) its <strong>Syntactic Formation Type (Arity / AST Sort Signature)</strong> specifying how it constructs a syntactic term or formula (e.g., <code>Class.Expression \226\134\146 Class.Expression</code> for a unary functional symbol, <code>Class.Expression \226\134\146 Fm</code> for a unary predicate symbol, <code>Fm \195\151 Fm \226\134\146 Fm</code> for a binary logical connective, and <code>Variable \195\151 Fm \226\134\146 Class.Expression</code> for the class comprehension binder <code>{x | \240\157\155\151}</code>), and (2) its <strong>Semantic Interpretation Type</strong> under Tarski valuation <code>\226\159\166\194\183\226\159\167</code> (e.g., <code>Class \226\134\146 Class</code> or <code>Class \226\134\146 Bool</code>).</li>\n" ^
     "        <li><strong>The Four Non-Variable Symbol Classes</strong>: (a) <strong>Functional Symbols</strong> (0-ary constants <code>\226\136\133, \240\157\146\177, On, \207\137 : Class.Expression</code>; unary/binary/mixfix term constructors <code>\240\157\146\171(X), \226\139\131X, \226\139\130X, Dom(F), A\226\136\170B, A\226\136\169B, F(x), f[A], {a}, {a,b}, (A,B), |C|, Restrict(F,A), TransfiniteRec(G)</code>); (b) <strong>Predicate Symbols</strong> (primitive <code>\226\136\136, =</code> and defined prefix/infix/postfix relation constructors <code>\226\138\134, \226\170\175, \226\137\186, set, proper, singleton, set-valued, concentrated set values, flat proper values, family, class-function, injective, function, Tr, Ord, Card, Ind, Hereditary, Powerful, Pairful, Tight, universe</code> producing formulas in <code>Fm</code>); (c) <strong>Logical Connectives</strong> (<code>\194\172, \226\136\167, \226\136\168, \226\128\148\226\134\146, \226\159\183, \226\138\164, \226\138\165</code> on <code>Fm</code>); and (d) <strong>Variable-Binding Operators (Binders)</strong> (quantifiers <code>\226\136\128, \226\136\131, \226\136\131!, !</code>, class comprehension <code>{x | \240\157\155\151}</code>, descriptors <code>\206\185, \206\181</code>, abstraction <code>\206\187, \206\160, \206\163</code>, and explicit substitution <code>let v = t in \240\157\155\151</code>).</li>\n" ^
     "      </ul>\n" ^

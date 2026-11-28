@@ -19,6 +19,31 @@
 
 use "newchecker.ML";
 use "html_common.ML";
+use "glossary_page.ML";
+
+(* "In plain words" row of an entry page, from docs/plain_words.txt (same format as the glossary:
+   "@ EntryName | number", then one sentence).  [WHY] a reader who does not read the formal
+   notation gets one plain sentence; the formula stays the exact statement.  Unknown entry names
+   stop the export, so the file cannot drift from the registry. *)
+val plain_words_table : (string * string) list =
+  let
+    val names = List.map (fn (n, _) => n) entry_registry
+    val es = GlossaryPage.parse (GlossaryPage.read_lines "../docs/plain_words.txt")
+  in
+    List.map (fn {id, paras, ...} =>
+      if List.exists (fn n => n = id) names then (id, String.concatWith " " paras)
+      else raise Fail ("docs/plain_words.txt: unknown entry " ^ id)) es
+  end;
+
+fun plain_words_row (ename : string) : string =
+  case List.find (fn (n, _) => n = ename) plain_words_table of
+      NONE => ""
+    | SOME (_, t) =>
+        "            <tr>\n" ^
+        "              <th class=\"field-name\">In plain words</th>\n" ^
+        "              <td class=\"field-value\">" ^ GlossaryPage.esc t ^ "</td>\n" ^
+        "            </tr>\n";
+
 
 fun ansi_to_html s =
   let
@@ -1114,7 +1139,7 @@ fun unicode_str_to_ansii s =
     collapse_double_spaces replaced
   end;
 
-(* Algorithmically linkify all symbols and types inside ANSI-HTML formula strings as ANSII tokens *)
+(* Algorithmically linkify all symbols and types inside ANSI-HTML formula strings as ASCII tokens *)
 fun linkify_ansii_html_base base_href s =
   let
     val len = String.size s
@@ -1694,7 +1719,7 @@ fun with_show_types (flag: bool) (f: unit -> string) : string =
 fun wrap_binder_colons s = s;
 
 (* If a side condition is trivial (true / \Top / top / T), it is a direct equivalent
-   of an absent side condition, so it may not be displayed across ANSII, Unicode, LaTeX. *)
+   of an absent side condition, so it may not be displayed across ASCII, Unicode, LaTeX. *)
 val doNotDisplayTrivialSideConditions = ref true;
 
 fun is_trivial_side_condition (sc: string) : bool =
@@ -2572,7 +2597,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
         "              </td>\n" ^
         "            </tr>\n" ^
         "            <tr class=\"row-scheme row-ansii\">\n" ^
-        "              <th class=\"field-name\">Scheme of Types (ANSII)</th>\n" ^
+        "              <th class=\"field-name\">Scheme of Types (ASCII)</th>\n" ^
         "              <td class=\"field-value formula-cell\">\n" ^
         "                <div class=\"formula-ansii\">" ^ badge0_scheme ^ ansii_ast ^ "</div>\n" ^
         "              </td>\n" ^
@@ -2593,7 +2618,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
         "              </td>\n" ^
         "            </tr>\n" ^
         "            <tr class=\"row-ansii\">\n" ^
-        "              <th class=\"field-name\">Judgements (ANSII)</th>\n" ^
+        "              <th class=\"field-name\">Judgements (ASCII)</th>\n" ^
         "              <td class=\"field-value\">\n" ^
         "                <div class=\"formula-ansii judgements\">" ^ badge1_judg ^ ansii_judg ^ "</div>\n" ^
         "              </td>\n" ^
@@ -2615,7 +2640,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
         "              </td>\n" ^
         "            </tr>\n" ^
         "            <tr class=\"row-ansii\">\n" ^
-        "              <th class=\"field-name\">Side Condition (ANSII)</th>\n" ^
+        "              <th class=\"field-name\">Side Condition (ASCII)</th>\n" ^
         "              <td class=\"field-value\">\n" ^
         "                <div class=\"formula-ansii side-cond\">" ^ badge1_side ^ ansii_side ^ "</div>\n" ^
         "              </td>\n" ^
@@ -2667,6 +2692,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     "              <th class=\"field-name\">Classification</th>\n" ^
     "              <td class=\"field-value\"><span class=\"badge " ^ b_class ^ "\">" ^ clean_status ^ "</span></td>\n" ^
     "            </tr>\n" ^
+    plain_words_row ename ^
     "            <tr class=\"row-unicode\">\n" ^
     "              <th class=\"field-name\">Formula (Unicode)</th>\n" ^
     "              <td class=\"field-value formula-cell\">\n" ^
@@ -2680,7 +2706,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     "              </td>\n" ^
     "            </tr>\n" ^
     "            <tr class=\"row-ansii\">\n" ^
-    "              <th class=\"field-name\">Formula (ANSII)</th>\n" ^
+    "              <th class=\"field-name\">Formula (ASCII)</th>\n" ^
     "              <td class=\"field-value formula-cell\">\n" ^
     "                <div class=\"formula-ansii\">" ^ badge0 ^ ansii_formula ^ "</div>\n" ^
     "              </td>\n" ^
@@ -3116,7 +3142,7 @@ fun make_html_head (page_title: string, rel_root: string) =
 "    .ansi-white { color: #f8fafc; }\n" ^
 "    .ansi-bold-white { color: #ffffff; font-weight: 700; }\n" ^
 "    .ansi-bg-blue { background-color: rgba(37, 99, 235, 0.35); padding: 0 0.2rem; border-radius: 0.2rem; }\n" ^
-"    /* Formula Display: Show All 3 Notations (LaTeX, Unicode, ANSII) by Default; Hide via Toggle Buttons */\n" ^
+"    /* Formula Display: Show All 3 Notations (LaTeX, Unicode, ASCII) by Default; Hide via Toggle Buttons */\n" ^
 "    .formula-unicode { display: block; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
 "    .formula-latex { display: block; font-size: 1.05rem; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
 "    .formula-ansii { display: block; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
@@ -3233,7 +3259,7 @@ fun make_header_content (page_title: string, subtitle_html: string, rel_root: st
 "          <span class=\"control-label\">Formula Display:</span>\n" ^
 "          <button id=\"btn-hide-latex\" class=\"toggle-btn\" onclick=\"toggleFormatHide('latex')\">Hide LaTeX</button>\n" ^
 "          <button id=\"btn-hide-unicode\" class=\"toggle-btn\" onclick=\"toggleFormatHide('unicode')\">Hide Unicode</button>\n" ^
-"          <button id=\"btn-hide-ansii\" class=\"toggle-btn active\" onclick=\"toggleFormatHide('ansii')\">Hide ANSII</button>\n" ^
+"          <button id=\"btn-hide-ansii\" class=\"toggle-btn active\" onclick=\"toggleFormatHide('ansii')\">Hide ASCII</button>\n" ^
 "          <button id=\"btn-hide-schemata\" class=\"toggle-btn\" onclick=\"toggleSchemataHide()\">Hide Schemata of Types</button>\n" ^
 "        </div>\n" ^
 "        <div class=\"control-group\">\n" ^
@@ -3264,7 +3290,7 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 
 val html_header = make_html_header (
   "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database (MKTD1-system / MKTD1-theory)",
-  "Directly generated from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code> for <strong>MKTD1-system (MKTD1-prover, MKTD1-theory, MKTD1-framework)</strong>. Every variable, constant, symbol, type, and parenthesis inside Unicode, LaTeX, and ANSII formulas is algorithmically hyperlinked to its canonical kernel entry.",
+  "Directly generated from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code> for <strong>MKTD1-system (MKTD1-prover, MKTD1-theory, MKTD1-framework)</strong>. Every variable, constant, symbol, type, and parenthesis inside Unicode, LaTeX, and ASCII formulas is algorithmically hyperlinked to its canonical kernel entry.",
   "",
   true
 );
@@ -3276,7 +3302,7 @@ val manual_top_html =
   ) ^
   make_header_content (
     "Obelisk Proof Assistant &mdash; Algorithmically Generated Entity Database (MKTD1-system / MKTD1-theory)",
-    "Directly generated from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code> for <strong>MKTD1-system (MKTD1-prover, MKTD1-theory, MKTD1-framework)</strong>. Every variable, constant, symbol, type, and parenthesis inside Unicode, LaTeX, and ANSII formulas is algorithmically hyperlinked to its canonical kernel entry.",
+    "Directly generated from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code> for <strong>MKTD1-system (MKTD1-prover, MKTD1-theory, MKTD1-framework)</strong>. Every variable, constant, symbol, type, and parenthesis inside Unicode, LaTeX, and ASCII formulas is algorithmically hyperlinked to its canonical kernel entry.",
     "",
     true
   ) ^
@@ -3539,7 +3565,6 @@ fun write_both rel_path content =
   end;
 
 use "symbol_pages.ML";
-use "glossary_page.ML";
 use "ast_linked_printer.ML";
 
 val personal_sym_count_str = Int.toString (List.length personal_symbol_pages);
@@ -3577,7 +3602,7 @@ fun render_symbols_page () =
         "              </td>\n" ^
         "            </tr>\n" ^
         "            <tr class=\"row-ansii\">\n" ^
-        "              <th class=\"field-name\">Symbol (ANSII)</th>\n" ^
+        "              <th class=\"field-name\">Symbol (ASCII)</th>\n" ^
         "              <td class=\"field-value formula-cell\">\n" ^
         "                <div class=\"formula-ansii\"><a href=\"" ^ full_href ^ "\" class=\"sym-link\"><code>" ^ sym_ansii ^ "</code></a></div>\n" ^
         "              </td>\n" ^
@@ -3652,7 +3677,7 @@ fun render_symbols_plain_text () =
         val sym_ansii = trim_spaces (unicode_str_to_ansii sym)
         val def_txt = clean_plain_text (symbol_formal_or_natural_def (sym, href, desc))
       in
-        "[" ^ Int.toString idx ^ "] " ^ sym ^ "  (ANSII: " ^ sym_ansii ^ " | LaTeX: " ^ ltx ^ ")\n" ^
+        "[" ^ Int.toString idx ^ "] " ^ sym ^ "  (ASCII: " ^ sym_ansii ^ " | LaTeX: " ^ ltx ^ ")\n" ^
         "  Category: " ^ cat_label ^ "\n" ^
         "  Target:   " ^ href ^ " -- " ^ desc ^ "\n" ^
         "  Meaning:  " ^ def_txt ^ "\n\n"
@@ -3682,7 +3707,7 @@ fun render_symbols_markdown () =
         val def_txt = clean_plain_text (symbol_formal_or_natural_def (sym, href, desc))
       in
         "### " ^ Int.toString idx ^ ". `" ^ sym ^ "` (" ^ desc ^ ")\n" ^
-        "- **ANSII**: `" ^ sym_ansii ^ "`\n" ^
+        "- **ASCII**: `" ^ sym_ansii ^ "`\n" ^
         "- **LaTeX**: `" ^ ltx ^ "`\n" ^
         "- **Category**: " ^ cat_label ^ "\n" ^
         "- **Reference Page**: `" ^ href ^ "`\n" ^
@@ -3728,7 +3753,7 @@ fun render_changelog_page () =
       "              <table class=\"internal-entity-table\">\n" ^
       "                <tbody>\n" ^
       "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.5.0 &mdash; " ^ build_date_ymd ^ "</strong> (Build <code>" ^ build_hash ^ "</code>, Built on <code>" ^ build_datetime_display ^ "</code>)</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Gentzen Inference Bar &amp; Term Sort</th><td class=\"field-value\">Rendered primitive and derived inference rules (1.14, 2.04&ndash;2.06) with a true horizontal Gentzen inference line across LaTeX (<code>\\dfrac</code>), HTML Unicode, and ANSII, and standardized the polymorphic term-expression sort name to <code>Term</code> (<code>Term.Expression</code>).</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Gentzen Inference Bar &amp; Term Sort</th><td class=\"field-value\">Rendered primitive and derived inference rules (1.14, 2.04&ndash;2.06) with a true horizontal Gentzen inference line across LaTeX (<code>\\dfrac</code>), HTML Unicode, and ASCII, and standardized the polymorphic term-expression sort name to <code>Term</code> (<code>Term.Expression</code>).</td></tr>\n" ^
       "                  <tr><th class=\"field-name\">Catalog Audit (1.01&ndash;5.02) &amp; Dynamic Build Timestamps</th><td class=\"field-value\">Aligned brace nesting in 3.51 <code>DefClassLists</code> with 3.76&ndash;3.78 <code>DefDunaevOrderedPair</code>, corrected 3.64 <code>DefIsCardinal</code> to Definition and 4.02 antiquotation <code>&LeftDoubleBracket;A&RightDoubleBracket;</code>, grounded <code>&empty; set</code> explicitly in 3.57 <code>AxmOmegaIsSet</code> and 3.12 <code>AxmHeredity</code>, and enabled automatic UTC build timestamps and Git commit hash generation.</td></tr>\n" ^
       "                </tbody>\n" ^
       "              </table>\n" ^
@@ -3809,6 +3834,11 @@ fun render_changelog_page () =
    [WHY] one source for what words mean; links to catalogue entries are checked against entry_registry. *)
 fun render_glossary_page () =
   GlossaryPage.render (List.map (fn (n, _) => n) entry_registry) "../docs/glossary.txt";
+
+fun render_decisions_page () =
+  GlossaryPage.render_decisions (List.map (fn (n, _) => n) entry_registry) "../docs/decisions.txt";
+
+
 
 (* Render ML-Generated Directory Index Page (generated/index.html) *)
 fun render_generated_index_page () =
@@ -4060,6 +4090,7 @@ val _ =
     (* 6a. Changelog & Glossary Pages (generated/changelog.html & generated/glossary.html) *)
     val _ = write_both "changelog.html" (render_changelog_page ())
     val _ = write_both "glossary.html" (render_glossary_page ())
+    val _ = write_both "decisions.html" (render_decisions_page ())
 
     (* 7. Individual Section Pages (generated/sections/sec-1.html .. sec-5.html) *)
     val grouped_for_subpages = group_by_section_base "../manual.html" all_kernel_entries

@@ -1,6 +1,6 @@
 (* ========================================================================= *)
 (* set_theory_prover/program/ast_linked_printer.ML                           *)
-(* Direct AST-to-Linked-(Unicode, LaTeX, ANSII) & Plain-LaTeX Renderer       *)
+(* Direct AST-to-Linked-(Unicode, LaTeX, ASCII) & Plain-LaTeX Renderer       *)
 (* (Plan 2, GitLab #8077; Monograph Statement Generation, GitLab #8088)      *)
 (*                                                                           *)
 (* [WHY] Walks the typed kernel ASTs (Class.Expression, Truth.Expression,    *)
@@ -8,7 +8,7 @@
 (* and fixity tables, parameterized by TargetFormat:                         *)
 (*   - FmtUnicodeHtml : Hyperlinked Unicode HTML                             *)
 (*   - FmtLatexLinked : Hyperlinked MathJax LaTeX (\href{...}{...})          *)
-(*   - FmtAnsiiHtml   : Hyperlinked ANSII HTML                               *)
+(*   - FmtAnsiiHtml   : Hyperlinked ASCII HTML                               *)
 (*   - FmtLatexPlain  : Pure unlinked LaTeX for foundations (#8088)          *)
 (* ========================================================================= *)
 

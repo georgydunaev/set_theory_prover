@@ -162,7 +162,7 @@ The rows of an [[entry]] page, from top to bottom:
 
 Num: the entry number. Title: a short name. Classification: definition, axiom, rule or theorem.
 
-Formula (Unicode), (LaTeX), (ANSII): the same formula in three notations. The boxed number before it is the [[metalevel]]. ANSII is plain ASCII text.
+Formula (Unicode), (LaTeX), (ASCII): the same formula in three notations. The boxed number before it is the [[metalevel]].
 
 Scheme of Types: the same formula with the types of its variables shown. Often it looks the same as the formula.
 

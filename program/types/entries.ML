@@ -452,9 +452,9 @@ fun regularity_axm_entry () : Entry =
 {
   field_title       = (
         (strquote
-          "Regularity"
+          "\226\136\136-induction"
         )
-      ^ "(any class containing its powerclass contains all sets)"
+      ^ " (Obelisk's form of regularity: any class containing its powerclass contains all sets)"
     ),
   field_yty         = YAxm,
   field_data        = DFm (regularity_axm_fm),
