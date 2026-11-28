@@ -309,13 +309,14 @@ val def_sss_cert : KernelDefinitions.def_cert =
 fun sss_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_sss_cert;
 
-(* 3.38 DefSigmaModel:
+(* 3.38 DefSigmaModel: [WHY] an object-level statement, proved in types/family_models.ML
+   (thm_3_38_sigma_model); not an unchecked postulate since 2026-11-28, so this is a plain formula.
    Dependent Sum (Sigma-Type) Model over a family (Foundations ch. 130) *)
-val def_sigma_model_cert : KernelDefinitions.def_cert =
+fun sigma_model_def_entry_fm () : Truth.Expression =
   let
     open GlobVar
   in
-    KernelDefinitions.new_general_definition {
+    (fn {name = _ : string, bound_vars, body} => body bound_vars) {
       name = "DefSigmaModel",
       bound_vars = [LVariable_id vB, LVariable_id vx, LVariable_id vy, LVariable_id vs, LVariable_id va, LVariable_id vb],
       body = fn [LVariable_id gB, LVariable_id gx, LVariable_id gy, LVariable_id gs, LVariable_id ga, LVariable_id gb] =>
@@ -369,16 +370,15 @@ val def_sigma_model_cert : KernelDefinitions.def_cert =
     }
   end;
 
-fun sigma_model_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_sigma_model_cert;
 
-(* 3.39 DefPiPredicateModel:
+(* 3.39 DefPiPredicateModel: [WHY] an object-level statement, proved in section 14
+   (thm_3_39_pi_predicate_model); not an unchecked postulate since 2026-11-28, so this is a plain formula.
    Dependent Product (Pi-Type) Predicate & Section Model (Foundations ch. 130) *)
-val def_pi_predicate_model_cert : KernelDefinitions.def_cert =
+fun pi_predicate_model_def_entry_fm () : Truth.Expression =
   let
     open GlobVar
   in
-    KernelDefinitions.new_general_definition {
+    (fn {name = _ : string, bound_vars, body} => body bound_vars) {
       name = "DefPiPredicateModel",
       bound_vars = [LVariable_id vB, LVariable_id vf, LVariable_id vu, LVariable_id vx],
       body = fn [LVariable_id gB, LVariable_id gf, LVariable_id gu, LVariable_id gx] =>
@@ -443,8 +443,6 @@ val def_pi_predicate_model_cert : KernelDefinitions.def_cert =
     }
   end;
 
-fun pi_predicate_model_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_pi_predicate_model_cert;
 
 
 fun lesseq_def_entry_fm () : Truth.Expression =
@@ -7186,7 +7184,6 @@ val reduced_var_subst_laws_thm_entry_fm : unit -> Truth.Expression =
 val (
   thm_3_11_intensionality,
   thm_3_37_family_eval_when_defined,
-  thm_3_38_sigma_model,
   thm_3_39_pi_predicate_model,
   thm_3_58_v_inductive,
   thm_3_59_omega_inductive,
@@ -9068,24 +9065,9 @@ val (
               (close_forall vD (AndR th_A_eq_C th_B_eq_D))))
       end
 
-    (* 3.38 DefSigmaModel: combines DefSigmaModel with Comprehension and Dunaev Pair Injectivity *)
-    val th_3_38_sigma_model =
-      let
-        val b_sigma_s =
-          LBound_id (lvs,
-            Exis (TyVariable_id (va, TClass))
-              (Exis (TyVariable_id (vb, TClass))
-                (And (Eq cts (EInject (HC (CpOPair (cta, ctb)))))
-                     (And (In cta (EInject (HC (CpDom ctB))))
-                          (In ctb (EInject (HC (CpValOf (ctB, cta)))))))))
-      in
-        AndR (Thm.KernelDef def_sigma_model_cert [lvB, lvx, lvy, lvs, lva, lvb])
-             (AndR (ComprAx b_sigma_s) th_dunaev_opair_inj)
-      end
   in
     (th_3_11_intensionality,
      th_3_37_fam_eval,
-     th_3_38_sigma_model,
      th_3_39_pi_model,
      th_3_58_v_ind,
      th_3_59_omega_ind,
@@ -9110,7 +9092,6 @@ val _ =
     (fn th => verify_meta_or_incompleteness_opt_prf (SOME th))
     [thm_3_11_intensionality,
      thm_3_37_family_eval_when_defined,
-     thm_3_38_sigma_model,
      thm_3_39_pi_predicate_model,
      thm_3_58_v_inductive,
      thm_3_59_omega_inductive,

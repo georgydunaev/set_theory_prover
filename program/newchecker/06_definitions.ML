@@ -949,8 +949,8 @@ struct
   val general_definition_allowlist : string list =
     [ (* conditionals 3.22-3.24 (3.23/3.24 also follow from IfTrueAx/IfFalseAx) *)
       "DefClassConditional", "DefSimpleConditional", "DefDependentConditional",
-      (* family models: characterisations, not conservative definitions *)
-      "DefSigmaModel", "DefPiPredicateModel",
+      (* 3.38 DefSigmaModel and 3.39 DefPiPredicateModel left this list on 2026-11-28: they are
+         object-level theorems (types/family_models.ML, universe_definitions.ML section 14). *)
       (* metalevel principles 4.01-4.06 *)
       "DefMetaInstantiation", "DefMetaGeneralisation", "DefMetaConecessitation",
       "DefAtMostOneBinder", "DefExistsUniqueBinder", "AxmMetaClassComprehension",

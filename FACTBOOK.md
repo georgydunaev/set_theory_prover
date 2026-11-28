@@ -93,7 +93,7 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
 - **Unchecked postulates.** `KernelDefinitions.new_general_definition` emits a closed body as a
   theorem without any conservativity check, so it is an axiom in all but name. Only the names in
   `general_definition_allowlist` (`06_definitions.ML`) may use it: the conditionals 3.22–3.24,
-  `DefSigmaModel`, `DefPiPredicateModel`, the metalevel principles 4.01–4.06, and `ThmLoeb` and
+  the metalevel principles 4.01–4.06, and `ThmLoeb` and
   `ThmSecondIncompleteness` (5.01, 5.02, postulated, not derived). Generated reports mark them
   "Postulated (Unchecked Kernel Schema, Not Derived)".
 - Other definitions are not axioms. They are registered through the opaque store

@@ -31,141 +31,11 @@ struct
 local
   open GlobVar
   open ThmWithPrf
+  open SeqKit
 
   exception OmegaCardError of string
   fun err s = raise OmegaCardError s
 
-  (* ---------------- toolkit ---------------- *)
-  fun lo c = EInject (HLO (VClass c))
-  fun cx gl = Ctx_EQuote (XCtx gl)
-  fun gl_of th =
-    case Thm.Stmt_Expression th of
-        EInject (HA (ApStmt (_, EInject (Ctx_t2Expre_tmp (XCtx l)), _))) => l
-      | _ => err "gl_of"
-  val concl = DefGen.concl
-
-  fun is_suffix (l, g) =
-    let val n = length g - length l in n >= 0 andalso List.drop (g, n) = l end
-  (* th : l |- p with l a suffix of gl  ==>  gl |- p *)
-  fun lift gl th =
-    let val l = gl_of th in
-      if l = gl then th
-      else if is_suffix (l, gl) then Weak (cx (List.take (gl, length gl - length l))) th
-      else err "lift: context is not a suffix"
-    end
-  (* gl |- h  for a member h of gl *)
-  fun hyp gl h =
-    let
-      fun split (_, []) = err "hyp: formula not in context"
-        | split (pre, x :: post) = if x = h then (rev pre, post) else split (x :: pre, post)
-      val (pre, post) = split ([], gl)
-      val t0 = Ident Fau h
-      val t1 = if null post then t0 else InCtx (cx post) t0
-    in
-      if null pre then t1 else Weak (cx pre) t1
-    end
-
-  fun dest_or f = case f of EInject (HP (TpOr (a, b))) => (a, b) | _ => err "dest_or"
-  fun dest_neg f = case f of EInject (HP (TpNeg a)) => a | _ => err "dest_neg"
-  fun dest_eq f = case f of EInject (HP (TpEq (a, b))) => (a, b) | _ => err "dest_eq"
-  fun dest_in f = case f of EInject (HP (TpIn (a, b))) => (a, b) | _ => err "dest_in"
-  fun dest_sub f = case f of EInject (HP (TpSub (a, b))) => (a, b) | _ => err "dest_sub"
-  fun dest_impl f = case f of EInject (HP (TpImpl (a, b))) => (a, b) | _ => err "dest_impl"
-  fun dest_fora f =
-    case f of
-        EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), b))))) => (v, b)
-      | _ => err "dest_fora"
-  fun dest_ex f =
-    case f of
-        EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), b))))) => (v, b)
-      | _ => err "dest_ex"
-
-  fun mp thAB thA = MP thA thAB
-  fun allE th ts = List.foldl (fn (t, th) => inst (lo t) th) th ts
-  fun allI v th = DefGen.close_forall_direct v th
-  fun impI th = ImplR th
-  (* closed or outer-context iff / implication applied in the context of the argument *)
-  fun fwd thIff thA = mp (lift (gl_of thA) (iff_elim_right_I thIff)) thA
-  fun bwd thIff thB = mp (lift (gl_of thB) (iff_elim_left_I thIff)) thB
-  fun use thImp thA = mp (lift (gl_of thA) thImp) thA
-  fun andI a b = AndR a b
-  val andE1 = and_elim1_I
-  val andE2 = and_elim2_I
-  fun orI1 b th = Or1R (Fm_EQuote b) th
-  fun orI2 a th = Or2R (Fm_EQuote a) th
-  (* gl |- A \/ B,  A :: gl |- C,  B :: gl |- C  ==>  gl |- C *)
-  fun orE thOr thA thB =
-    let
-      val gl = gl_of thOr
-      val (a, b) = dest_or (concl thOr)
-      val c = concl thA
-    in
-      mp (mp (mp (A8 (cx gl) a b c) (impI thA)) (impI thB)) thOr
-    end
-  (* gl |- exists v. phi,  phi :: gl |- C  (v not free in gl, C)  ==>  gl |- C *)
-  fun exE thEx thC =
-    let val (v, phi) = dest_ex (concl thEx)
-    in mp (impI (ExisL (Fm_EQuote phi) v v TClass thC)) thEx end
-  (* fm = exists v. phi,  gl |- phi[t/v]  ==>  gl |- fm *)
-  fun exI fm t th = let val (v, phi) = dest_ex fm in ExisR (Fm_EQuote phi) (lo t) v th end
-  (* gl |- exists v. phi,  k (phi[w/v]) : phi[w/v] :: gl |- C  (w fresh)  ==>  gl |- C.
-     [WHY] choosing the eigenvariable w avoids capture when the witness must later instantiate
-     a formula whose inner binder is spelled like v. *)
-  fun exE_as w thEx k =
-    let
-      val (v, phi) = dest_ex (concl thEx)
-      val h =
-        case Truth_Expression_subst (mk_tyvar_large_obj TClass w) Nat.zero v phi of
-            SOME h => h
-          | NONE => err "exE_as: substitution failed"
-    in
-      mp (impI (ExisL (Fm_EQuote phi) w v TClass (k h))) thEx
-    end
-  fun botE th c = mp (A11 (cx (gl_of th)) c) th
-  (* gl |- ~A,  gl |- A  ==>  gl |- Bot *)
-  fun negE thN thA = mp (mp (A9 (cx (gl_of thN)) (dest_neg (concl thN))) thN) thA
-  fun negI th = NegR th
-  (* A :: gl |- C,  ~A :: gl |- C  ==>  gl |- C *)
-  fun cases gl a thA thNA = orE (A12 (cx gl) a) thA thNA
-
-  val eq_sym_l = EqSubst.freshen thm_eq_sym
-  val eq_trans_l = EqSubst.freshen thm_eq_trans
-  fun eqSym th = let val (a, b) = dest_eq (concl th) in use (allE eq_sym_l [a, b]) th end
-  fun eqTrans th1 th2 =
-    let val (a, b) = dest_eq (concl th1) val (_, c) = dest_eq (concl th2)
-    in use (allE eq_trans_l [a, b, c]) (andI th1 th2) end
-  fun eqRefl gl t = lift gl (allE thm_eq_refl [t])
-  (* gl |- a = b,  gl |- p  ==>  gl |- q   (q is p with some occurrences of a replaced by b) *)
-  fun rw thEq q th = fwd (EqSubst.eq_subst_fm [thEq] (concl th) q) th
-
-  fun unf cert args = DefGen.unfold cert args
-  fun elem cert args z = DefGen.elem_iff cert args z
-  fun sub_iff X Y v = allE (Thm.SubDef (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ()) (LVariable_id v)) [X, Y]
-  (* (v in X) :: gl |- v in Y  ==>  gl |- X c= Y *)
-  fun subI X Y v th = bwd (sub_iff X Y v) (allI v (impI th))
-  fun subE thSub thIn =
-    let
-      val (X, Y) = dest_sub (concl thSub)
-      val (t, _) = dest_in (concl thIn)
-    in
-      mp (allE (fwd (sub_iff X Y (DefGen.fresh_var ())) thSub) [t]) thIn
-    end
-  fun eq_iff A B = allE (Thm.EqDef (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())) [A, B]
-  fun eqI thAB thBA = let val (A, B) = dest_sub (concl thAB) in bwd (eq_iff A B) (andI thAB thBA) end
-  fun eq_sub1 thEq = let val (A, B) = dest_eq (concl thEq) in andE1 (fwd (eq_iff A B) thEq) end
-  fun eq_sub2 thEq = let val (A, B) = dest_eq (concl thEq) in andE2 (fwd (eq_iff A B) thEq) end
-  val in_imp_set_l = EqSubst.freshen thm_in_imp_set
-  fun in_set thIn = let val (t, X) = dest_in (concl thIn) in use (allE in_imp_set_l [t, X]) thIn end
-
-  (* ---------------- terms ---------------- *)
-  val om = eOmega
-  val on = EInject (HC CpOn)
-  val emp = EInject (HC CpEmptySet)
-  fun sng t = EInject (HC (CpSingleton t))
-  fun succ t = EInject (HC (CpBinUnion (t, sng t)))
-  fun ordP t = EInject (HP (TpOrd t))
-  fun Fa v f = Fora (TyVariable_id (v, TClass)) f
-  fun Ex v f = Exis (TyVariable_id (v, TClass)) f
 
   (* ---------------- omega and On basics ---------------- *)
   val th_ind_omega_unf = fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive
@@ -619,8 +489,6 @@ local
      {0, n} or {{{{a}}}, n} with a in k; all of them lie in P(P(P(P(k)))) =: S4, so
      (k, k) c= S4 and heredity applies. *)
   val k = EVar vk
-  fun up (t1, t2) = EInject (HC (CpUPair (t1, t2)))
-  fun pr (t1, t2) = EInject (HC (CpOPair (t1, t2)))
   val power_iff_l = EqSubst.freshen thm_in_power_iff
   val upair_diag_l = EqSubst.freshen thm_upair_diag_eq_singleton
   val emp_sub_l = EqSubst.freshen thm_emptyset_subclass_all
@@ -678,12 +546,6 @@ local
            (subE (lift (In zv A :: g) thA) (hyp (In zv A :: g) (In zv A)))
            (subE (lift (In zv B :: g) thB) (hyp (In zv B :: g) (In zv B))))
     end
-  (* gl |- t in {w | phi}  <->  ((t set) /\ phi[t/w]) for a literal comprehension term *)
-  fun kappa_iff K t =
-    case K of
-        EInject (HC (CpKappa (Fm_LBound_id (b as LBound_id (LVariable_id wv, _))))) =>
-          allE (allI wv (ComprAx b)) [t]
-      | _ => err "kappa_iff"
   val c0 = emp
   val c1 = sng c0
   val c2 = up (c0, c1)
@@ -734,6 +596,80 @@ local
       val th_rhs_set = use (allE (EqSubst.freshen (Thm.HeredityAx (LVariable_id vA) (LVariable_id vB))) [rhs, S4]) (andI th_rhs_sub th_S4_set)
     in
       allI vk (impI (rw (eqSym (lift gl th_opair)) (Set (pr (k, k))) th_rhs_set))
+    end
+
+  (* ---------------- L4a': (d, e) is a set when d and e are sets ---------------- *)
+  (* [WHY] The argument of L4a with k replaced by W = U{d, e} (a set by PairSetAx and
+     UnionSetAx): d c= W and e c= W, so every member of mark(d, 1) and mark(e, 2) lies in
+     P(P(P(P(W)))).  The components are d and e, never x or a (the binders inside (A, B)). *)
+  val th_pair_set_gen =
+    let
+      val d = EVar vd
+      val e = EVar ve
+      val gl = [And (Set d) (Set e)]
+      val th_de = hyp gl (And (Set d) (Set e))
+      val th_d = andE1 th_de
+      val th_e = andE2 th_de
+      val P = up (d, e)
+      val W = EInject (HC (CpUnion P))
+      val th_W_set = use (allE (EqSubst.freshen (Thm.UnionSetAx ())) [P]) (pair_set th_d th_e)
+      (* gl |- C c= W for C one of d, e (thC : gl |- C set, thCP : C in {d, e} under any g) *)
+      fun comp_sub C thC orC =
+        let
+          val zv = DefGen.fresh_var ()
+          val zz = EVar zv
+          val g1 = In zz C :: gl
+          val e_uu = elem def_unary_union_cert [P] zz
+          val exf = case concl e_uu of EInject (HP (TpIff (_, EInject (HP (TpAnd (_, r)))))) => r | _ => err "comp_sub exf"
+          val th_CP = bwd (elem def_upair_cert [d, e] C) (andI (lift g1 thC) (orC (eqRefl g1 C)))
+          val th_z = hyp g1 (In zz C)
+        in
+          subI C W zv (bwd e_uu (andI (in_set th_z) (exI exf C (andI th_CP th_z))))
+        end
+      val th_dW = comp_sub d th_d (orI1 (Eq d e))
+      val th_eW = comp_sub e th_e (orI2 (Eq e d))
+      val th_opair = unf def_dunaev_opair_cert [d, e]
+      val (_, rhs) = dest_eq (concl th_opair)
+      val S1 = Power W
+      val S2 = Power S1
+      val S3 = Power S2
+      val S4 = Power S3
+      val th_S4_set = List.foldl (fn (S, th) => use (Thm.PowSetAx S) th) th_W_set [W, S1, S2, S3]
+      val e1 = emp_in_pow gl W
+      val e2 = emp_in_pow gl S1
+      val e3 = emp_in_pow gl S2
+      val c1_2 = in_pow_sng e1
+      val c1_3 = in_pow_sng e2
+      val c2_3 = in_pow_pair e2 c1_2
+      fun mark_sub (M, thN3, thCW) =
+        let
+          val (_, K) = case M of EInject (HC (CpBinUnion (h, K))) => (h, K) | _ => err "mark_sub'"
+          val th_hdr = sng_sub (in_pow_pair e3 thN3)
+          val v = DefGen.fresh_var ()
+          val zv = EVar v
+          val g = In zv K :: gl
+          val th_ex = andE2 (fwd (kappa_iff K zv) (hyp g (In zv K)))
+          val th_K =
+            exE_as (DefGen.fresh_var ()) th_ex (fn h =>
+              let
+                val g2 = h :: g
+                val th_aW = subE (lift g2 thCW) (andE1 (hyp g2 h))
+                val th_z_eq = andE2 (hyp g2 h)
+                val s1 = in_pow_sng th_aW
+                val s2 = in_pow_sng s1
+                val s3 = in_pow_sng s2
+                val th_tag = in_pow_pair s3 (lift g2 thN3)
+              in
+                rw (eqSym th_z_eq) (In zv S4) th_tag
+              end)
+        in
+          union_sub th_hdr (subI K S4 v th_K)
+        end
+      val (M1, M2) = case rhs of EInject (HC (CpBinUnion (m1, m2))) => (m1, m2) | _ => err "opair rhs'"
+      val th_rhs_sub = union_sub (mark_sub (M1, c1_3, th_dW)) (mark_sub (M2, c2_3, th_eW))
+      val th_rhs_set = use (allE (EqSubst.freshen (Thm.HeredityAx (LVariable_id vA) (LVariable_id vB))) [rhs, S4]) (andI th_rhs_sub th_S4_set)
+    in
+      allI vd (allI ve (impI (rw (eqSym (lift gl th_opair)) (Set (pr (d, e))) th_rhs_set)))
     end
 
   (* ---------------- L4b: the identity on omega ---------------- *)
@@ -983,6 +919,7 @@ local
     end
 in
   val thm_dunaev_pair_diag_set : Thm = th_pair_set
+  val thm_dunaev_pair_set : Thm = th_pair_set_gen
   val thm_omega_lesseq_self : Thm = th_l4
   val thm_omega_card_eq : Thm = th_l5
   val thm_3_65_omega_cardinal : Thm = th_3_65
@@ -998,7 +935,8 @@ val thm_omega_finite_sub = DefGen.verify "thm_omega_finite_sub" OmegaCardinal.th
 val thm_on_omega_compare = DefGen.verify "thm_on_omega_compare" OmegaCardinal.thm_on_omega_compare;
 val thm_omega_pigeonhole = DefGen.verify "thm_omega_pigeonhole" OmegaCardinal.thm_omega_pigeonhole;
 val thm_dunaev_pair_diag_set = DefGen.verify "thm_dunaev_pair_diag_set" OmegaCardinal.thm_dunaev_pair_diag_set;
+val thm_dunaev_pair_set = DefGen.verify "thm_dunaev_pair_set" OmegaCardinal.thm_dunaev_pair_set;
 val thm_omega_lesseq_self = DefGen.verify "thm_omega_lesseq_self" OmegaCardinal.thm_omega_lesseq_self;
 val thm_omega_card_eq = DefGen.verify "thm_omega_card_eq" OmegaCardinal.thm_omega_card_eq;
 val thm_3_65_omega_cardinal = DefGen.verify "thm_3_65_omega_cardinal" OmegaCardinal.thm_3_65_omega_cardinal;
-val _ = print "OmegaCardinal: 7 theorems verified (checkPipeline + slow_check), 3.65 Card(omega) among them.\n";
+val _ = print "OmegaCardinal: 8 theorems verified (checkPipeline + slow_check), 3.65 Card(omega) among them.\n";

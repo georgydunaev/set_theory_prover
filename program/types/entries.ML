@@ -790,7 +790,7 @@ fun sigma_model_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (sigma_model_def_entry_fm),
-  field_opt_comment = SOME "Membership characterization (thm_3_38_sigma_model : Thm; historical identifier DefSigmaModel retained for link stability alongside #ThmSigmaModel): characterizes membership of a Dunaev ordered pair (x, y) in the dependent sum comprehension class \206\163(B) = { s : Class | \226\136\131(a:Class)\226\136\131(b:Class)((s = (a, b)) \226\136\167 ((a \226\136\136 Dom(B)) \226\136\167 (b \226\136\136 B(a)))) } over a family B via 3.01 RulClassComprehension and Dunaev pair projection injectivity (3.76-3.78).",
+  field_opt_comment = SOME "Kernel proof term (thm_3_38_sigma_model : Thm, types/family_models.ML; historical identifier DefSigmaModel retained for link stability alongside #ThmSigmaModel): (->) x and y are sets, so (x, y) is a set (thm_dunaev_pair_set) and lies in the comprehension class with a := x, b := y; (<-) comprehension gives (x, y) = (a, b), and Dunaev pair injectivity (thm_dunaev_opair_injective, 3.77-3.78) gives x = a and y = b.",
   field_cmd         = Unit_id
 };
 
