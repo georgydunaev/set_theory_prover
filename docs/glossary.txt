@@ -136,7 +136,11 @@ Holds(T, Γ ⊢ φ) is the formula saying that the statement (T, Γ ⊢ φ) is d
 A formula that speaks only about classes. It contains no [[holds|Holds]], no [[quotation|antiquotation]] and no other symbol about syntax. Written Fm₀.
 
 @ stratification | Stratification
-The kernel rule that class comprehension {x | φ} and definitions accept only [[object-level|object-level formulas]] φ. Without it one could write a sentence that says of itself "I am not provable" and, together with the reflection rules, derive a contradiction.
+The kernel rule that class comprehension {x | φ} and definitions accept only [[object-level|object-level formulas]] φ: no [[holds|Holds]], no evaluation, no [[quotation|antiquotation]] and no other symbol about syntax. Quantifier instances follow the same rule.
+
+Why: 𝘍 is the theory of the [[intended-model|intended model]], so it decides every sentence (<<StmNegationCompletenessOfFullTheory|entry 3.74>>). Suppose the language could form a sentence G that says of itself "G is not provable in 𝘍", by the usual diagonal construction, which needs classes defined by formulas about syntax and provability. If 𝘍 proves G, the rule Omnis (<<RulOmnis|entry 3.101>>) gives "G is provable in 𝘍", while G says the opposite. If 𝘍 proves not-G, then "G is provable in 𝘍" follows, and the rule Credo (<<RulSoundnessOfFullTheory|entry 3.72>>) gives G. Either way 𝘍 would be inconsistent, so the intended model could not exist.
+
+This is an argument about 𝘍, not a derivation inside the kernel: the kernel has no rule for 3.74, so it would not derive the contradiction itself. The restriction is one sufficient way to block the diagonal construction; a weaker one, for example by [[metalevel|metalevels]], may also be enough (open question).
 
 @ postulate | Unchecked postulate
 A statement that the MKTD1 [[kernel]] accepts through a general definition mechanism that performs no check. It acts as an [[axiom]]. Only a fixed list of names may use the mechanism, and their entries carry the status "Postulated (Unchecked Kernel Schema, Not Derived)" ([[status]]). The kernel records in every proof which postulates it rests on (Thm.unchecked_assumptions); no code outside the kernel can remove this mark, so every theorem that depends on a postulate says so.

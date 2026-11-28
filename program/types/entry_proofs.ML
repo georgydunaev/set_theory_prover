@@ -159,6 +159,7 @@ struct
         | "RulGeneralisation"      => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
         | "RulClassComprehension"  => SOME (Thm.ComprAx (LBound_id (LVariable_id vx, top)))
         | "RulSoundnessOfFullTheory"    => SOME (Thm.Credo (Thm.Omnis (Thm.A13 c0)))
+        | "RulOmnis"                    => SOME (Thm.Omnis (Thm.A13 c0))
         | _ => NONE
   end
 
@@ -323,7 +324,7 @@ struct
          "AxmOmegaIsSet", "AxmTarskiUniverses", "AxmUnion",
          "RulModusPonens", "RulForallInstantiation", "RulExistsInstantiation",
          "RulForallAbstraction", "RulExistsAbstraction", "RulGeneralisation",
-         "RulClassComprehension", "RulSoundnessOfFullTheory"]
+         "RulClassComprehension", "RulSoundnessOfFullTheory", "RulOmnis"]
       val unknown =
         List.map (fn n => n ^ ": table row for an unknown entry")
           (List.filter (fn n => not (List.exists (fn m => m = n) names)) table_names)

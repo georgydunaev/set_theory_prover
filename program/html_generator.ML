@@ -2144,11 +2144,12 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
         let
           val (axms, defs) = lookup_thm_axioms_and_defs_used ename
           val nodes = Thm.prf_node_count (Thm.prf th)
+          fun mark nm = if nm = ename then nm ^ " (this entry)" else nm
           val axm_str =
-            if List.null axms then "(none -- pure sequent / definitional)"
-            else String.concatWith ", " axms
+            if List.null axms then "(none)"
+            else String.concatWith ", " (List.map mark axms)
           val def_str =
-            if List.null defs then "(none)" else String.concatWith ", " defs
+            if List.null defs then "(none)" else String.concatWith ", " (List.map mark defs)
         in
           SOME (axm_str, def_str, Int.toString nodes)
         end;
@@ -2176,10 +2177,12 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
               val has_entry =
                 (let val _ = lookup_num_by_entry_name nm in true end) handle _ => false
             in
+              (* [WHY] an axiom is proved by itself, a definition by its own defining rule:
+                 the list then names the entry itself, marked as such *)
               if has_entry then
                 "<a href=\"" ^ href_prefix ^ "#" ^ nm ^ "\" class=\"sym-link\" title=\"" ^
                 html_escape (ref_entry nm) ^ "\"><code>" ^ html_escape nm ^ "</code> (" ^
-                html_escape (entry_num nm) ^ ")</a>"
+                html_escape (entry_num nm) ^ ")</a>" ^ (if nm = ename then " (this entry)" else "")
               else
                 case resolve_entry_alias nm of
                     SOME (target_ename, tip) =>
@@ -2190,7 +2193,7 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
                       "<code>" ^ html_escape nm ^ "</code>"
             end
           val axm_html =
-            if List.null axms then "<code>(none -- pure sequent / definitional)</code>"
+            if List.null axms then "<code>(none)</code>"
             else String.concatWith ", " (List.map link_item axms)
           val def_html =
             if List.null defs then "<code>(none)</code>"
@@ -2236,6 +2239,11 @@ fun render_proof_term_row base_href ename =
         (case lookup_thm_kernel_witness ename of
             SOME th => Thm.prf_tree_summary 4 (Thm.prf th)
           | NONE => lookup_prf_constructor ename)
+    (* [WHY] the node count is its own row (Kernel Prf Nodes); not repeated in the proof term *)
+    val prf_code =
+      String.concatWith "\n"
+        (List.filter (fn l => not (String.isPrefix "(* Total kernel Prf nodes" l))
+          (String.fields (fn c => c = #"\n") prf_code))
   in
     "            <tr>\n" ^
     "              <th class=\"field-name\">Proof Term</th>\n" ^

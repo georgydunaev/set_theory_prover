@@ -1428,6 +1428,18 @@ fun soundness_of_F_axm_entry () : Entry =
 };
 
 
+fun omnis_rul_entry () : Entry =
+{
+  field_title       = (
+      "Omnis: " ^ sFau ^ " records every derivation"
+    ),
+  field_yty         = YRul,
+  field_data        = DRul (omnis_rul),
+  field_opt_comment = SOME ("Kernel rule Omnis (POmnis_prf): from a derivation of (T, \206\147 " ^ sDerives ^ " \207\134) in any theory T, derive (" ^ sFau ^ ", [] " ^ sDerives ^ " Holds(T, \206\147 " ^ sDerives ^ " \207\134)). Shown for T = " ^ sFau ^ " and \206\147 = []. It is the converse of Credo (3.72); both are rules, not implications inside " ^ sFau ^ "."),
+  field_cmd         = Unit_id
+};
+
+
 fun semantic_completeness_of_F_axm_entry () : Entry =
 {
   field_title       = (
@@ -1847,6 +1859,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("ThmVonNeumannHierarchyByTransfiniteRecursion", von_neumann_hierarchy_by_recursion_thm_entry),
   ("DefPowerClass",                power_class_def_entry),
   ("AxmUnion",                     union_axm_entry),
+  ("RulOmnis",                     omnis_rul_entry),
 
   (* Section 4: Metalogical Laws *)
   ("AxmMetaInstantiation",         instantiation_def_entry),

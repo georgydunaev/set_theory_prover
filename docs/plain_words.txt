@@ -367,6 +367,9 @@ The power class of K consists of all subsets of K.
 @ AxmUnion | 3.100
 The union of a set is a set.
 
+@ RulOmnis | 3.101
+Whatever can be derived in any theory, 𝘍 can derive that it is derivable.
+
 @ AxmMetaInstantiation | 4.01
 For every formula, what is provable for all v is provable for any term t substituted for v.
 

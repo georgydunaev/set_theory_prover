@@ -6052,6 +6052,30 @@ fun soundness_of_F_axm_entry_fm () = (
   end
 );
 
+(* Omnis (kernel rule POmnis_prf, Thm.Omnis): from a derivation of (T, G |- phi) in any theory T,
+   derive (F, [] |- Holds(T, G |- phi)). Displayed for T = F and G = []:
+   premise <<alpha>>, conclusion Holds(F, [] |- alpha). *)
+fun omnis_rul () : Rule = (
+  let
+    open GlobVar;
+    val prem = EAnti (EVar valpha)
+    val concl =
+      (EInject (HP (TpHolds
+      (EInject (HA (ApStmt
+      (
+        (EInject (HI (IpFau)))
+      ,
+        empctx
+      ,
+        (EVar valpha)
+      )
+      )))
+      )))
+  in
+    ("Omnis", [], [prem], concl)
+  end
+);
+
 fun soundness_def_entry_show () = (
   let
     val _ = Truth.Expression.show (soundness_of_T_axm_entry_fm ());
