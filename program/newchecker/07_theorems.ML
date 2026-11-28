@@ -294,16 +294,16 @@ struct
   (*val ForaL =  par3 (ForaL_Stmt_Expression,ForaL_prf);*)
   (*fun ForaL A t x (s,p) = (ForaL_Stmt_Expression A t x s, ForaL_prf A t x p);*)
   (* [WHY] Stratification of quantifier instances (audit 2026-11-26): instantiating an
-     object-level body (Fm_0) with a metalevel class term (antiquotation, eval, FV, Enc, ...)
+     object-level body (Fm_0) with a reflective class term (antiquotation, eval, FV, Enc, ...)
      produced object-level statements such as (z) in y outside any quotation. As for ComprAx,
-     an object-level body takes only an object-level (Class_0) term. Metalevel bodies are
+     an object-level body takes only an object-level (Class_0) term. Reflective bodies are
      unrestricted. *)
   fun quant_inst_guard (rule: string) (A: Truth.Expression expression) (va: Large.Obj.Expression) : unit =
     case (A, va) of
       (EInject (HQuote f), EInject (HLO (VClass t))) =>
         if KernelDefinitions.is_object_level_fm0 f andalso
            not (KernelDefinitions.is_object_level_class0 t)
-        then raise (excErr (rule ^ ": an object-level formula cannot be instantiated with a metalevel class term"))
+        then raise (excErr (rule ^ ": an object-level formula cannot be instantiated with a reflective class term"))
         else ()
     (* [WHY] SOUNDNESS (#8109, external report 2026-11-28): VDec (t, A) only asserts that t has
        type A; nothing proves it. ExisR with VDec (0, Void) derived (exists (x : Void) Top).

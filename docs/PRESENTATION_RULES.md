@@ -28,8 +28,8 @@ is in `../NOTATION.txt`.
 - Side conditions are printed directly, for example `Fm.FFI((t:X.Expression), x, (𝛗:Fm))`,
   `NFV(X, x, (𝛃:Fm))`, `(t : X)`, `(x : Variable)`. They are never wrapped in antiquotation brackets
   `⟦…⟧`.
-- Every printed formula carries a small yellow metalevel badge: `0` for an object formula, `1` for a
-  side condition or judgment (FACTBOOK §6).
+- Every printed row carries a small badge with the metalevel of what it shows (FACTBOOK §6): `1` for
+  a formula, its scheme of types and a side condition, `2` for judgments.
 - In plain-text rule displays, premises and conclusion are separated by the inference bar ` ─── `,
   not by `⊢`.
 

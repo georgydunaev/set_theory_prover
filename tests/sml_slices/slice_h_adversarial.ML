@@ -44,9 +44,9 @@ struct
   val ectx = Ctx_EQuote (XCtx [])
   fun exisC v f = Exis (TyVariable_id (v, TClass)) f
   fun foraC v f = Fora (TyVariable_id (v, TClass)) f
-  (* a formula of metalevel +1: an antiquotation of a formula variable *)
+  (* a reflective formula: an antiquotation of a formula variable *)
   val metaFm : Truth.Expression = EAnti (EVar vz)
-  (* a metalevel class term: antiquotation of a class-expression variable *)
+  (* a reflective class term: antiquotation of a class-expression variable *)
   val antiC : Class.Expression = EAnti (EVar vz)
   val lvx = LVariable_id vx
   val lvy = LVariable_id vy
@@ -72,19 +72,19 @@ struct
                   (Thm.Weak (ctx1 (inF x y)) (Thm.ImplR (Thm.Ident Fau (inF x y))))),
     ("Credo on a statement that is not (F, [] |- Holds(S))",
        fn () => Thm.Credo (Thm.A13 ectx)),
-    ("ComprAx with a metalevel formula",
+    ("ComprAx with a reflective formula",
        fn () => Thm.ComprAx (LBound_id (LVariable_id vx, metaFm))),
-    ("IfTrueAx with a metalevel condition",
+    ("IfTrueAx with a reflective condition",
        fn () => Thm.IfTrueAx metaFm x y),
     ("SigmaAx: substitution that would capture",
        fn () => Thm.SigmaAx (exisC vy (inF x y)) y vx),
-    ("SigmaAx with a metalevel body",
+    ("SigmaAx with a reflective body",
        fn () => Thm.SigmaAx metaFm y vx),
     ("ZetaAx: let-variable free in its value",
        fn () => Thm.ZetaAx (inF x x) x vx),
     ("ZetaClassAx: member variable not fresh",
        fn () => Thm.ZetaClassAx (EInject (HC (CpSingleton z))) y vx vz),
-    ("ZetaAx with a metalevel body",
+    ("ZetaAx with a reflective body",
        fn () => Thm.ZetaAx metaFm y vx),
     ("redefine omega := V (omega is predefined by the kernel, TKT-8105)",
        fn () => Thm.KernelDef (KernelDefinitions.new_class_definition {
@@ -106,9 +106,9 @@ struct
        fn () => Thm.UniqDef (inF x y) vx vy),
     ("UniqDef: phi[y/x] would capture y",
        fn () => Thm.UniqDef (exisC vy (inF x y)) vx vy),
-    ("UniqDef with a metalevel body",
+    ("UniqDef with a reflective body",
        fn () => Thm.UniqDef metaFm vx vy),
-    ("ExisUniqDef with a metalevel body",
+    ("ExisUniqDef with a reflective body",
        fn () => Thm.ExisUniqDef metaFm vx),
     ("KernelDefByName: unknown definition",
        fn () => Thm.KernelDefByName "NoSuchDefinition" []),

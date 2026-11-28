@@ -2360,10 +2360,13 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val cert_href = rel_root ^ "proofs/" ^ ename ^ ".html"
     val legacy_cert_href = rel_root ^ "proofs/item-" ^ clean_num ^ ".html"
     val name_href = (if base_href = "" then "" else base_href) ^ "#" ^ ename
-    val badge0 = "<span class=\"metalevel-badge\" title=\"Metalevel 0 (+0 prefixes meta-theory: object formula)\">0</span>"
-    val badge0_scheme = "<span class=\"metalevel-badge\" title=\"Metalevel 0 (+0 prefixes meta-theory: Obelisk scheme of types)\">0</span>"
-    val badge1_judg = "<span class=\"metalevel-badge lvl-1\" title=\"Metalevel 1 (+1 prefix meta-theory: typing judgements)\">1</span>"
-    val badge1_side = "<span class=\"metalevel-badge lvl-1\" title=\"Metalevel 1 (+1 prefix meta-theory: side condition)\">1</span>"
+    (* [WHY] the badge is the metalevel of what the row shows (FACTBOOK section 6, values at 0):
+       a formula and its scheme are expressions (1); a side condition is a reflective formula (1);
+       judgements speak about expressions (2). Until 2026-11-28 the rows were numbered 0 and 1. *)
+    val badge0 = "<span class=\"metalevel-badge\" title=\"Metalevel 1: a formula\">1</span>"
+    val badge0_scheme = "<span class=\"metalevel-badge\" title=\"Metalevel 1: the formula with the sort of each written symbol\">1</span>"
+    val badge1_judg = "<span class=\"metalevel-badge lvl-2\" title=\"Metalevel 2: judgements about the expressions of the formula\">2</span>"
+    val badge1_side = "<span class=\"metalevel-badge\" title=\"Metalevel 1: a side condition, a reflective formula\">1</span>"
     val scheme_rows =
       if clean_ast = "" then ""
       else

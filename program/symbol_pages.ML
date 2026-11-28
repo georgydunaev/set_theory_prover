@@ -34,7 +34,7 @@ val sig_constant = "Class.Expression (0-ary)   |   Class";
 datatype symbol_role =
     RoleTheory       (* a predicate, operation or constant of MKTD, with defining laws *)
   | RoleLogic        (* a connective, quantifier or type former of the logic *)
-  | RoleMeta         (* a metalevel symbol: speaks about syntax or derivability *)
+  | RoleMeta         (* a reflective symbol: speaks about syntax or derivability *)
   | RoleJudgement    (* forms a judgement of the framework, not part of formulas *)
   | RoleNotation     (* punctuation or part of a binder; carries no meaning of its own *)
   | RoleSort         (* the name of a sort or type *)
@@ -199,7 +199,7 @@ fun role_text (r: symbol_role) : string =
   case r of
       RoleTheory => "symbol of the theory (a predicate, operation or constant of MKTD)"
     | RoleLogic => "logical symbol (connective, quantifier or type former)"
-    | RoleMeta => "metalevel symbol (speaks about syntax or derivability)"
+    | RoleMeta => "reflective symbol (speaks about syntax or derivability)"
     | RoleJudgement => "judgement symbol (forms a judgement, not a formula)"
     | RoleNotation => "notation (punctuation or part of a binder, no meaning of its own)"
     | RoleSort => "name of a sort or type"
@@ -1634,9 +1634,9 @@ fun formation_rule_metalevel_badge form_id =
   if form_id = "FormDependentBinder" orelse form_id = "FormTypeConstructor" orelse form_id = "FormEval" then
     "<span style=\"color: #c084fc; font-weight: 600;\">Typing rule (judgements t : A), not grammar of the MKTD1 language</span>"
   else if form_id = "FormMetaHygiene" then
-    "<span class=\"metalevel-badge lvl-1\" title=\"Metalevel 1 (+1 prefix meta-theory: side conditions, syntactic hygiene, and reflected AST formation judgements)\">1</span> <span style=\"color: #c084fc; font-weight: 600;\">Metalevel 1 (+1 Metatheory: Side Conditions, Syntactic Hygiene &amp; Reflected AST Layer)</span>"
+    "<span class=\"metalevel-badge\" title=\"Metalevel 1: the rule builds a formula\">1</span> <span style=\"color: #c084fc; font-weight: 600;\">Metalevel 1: builds a reflective formula (it speaks about syntax or derivability)</span>"
   else
-    "<span class=\"metalevel-badge lvl-1\" title=\"Metalevel 1 (+1 prefix meta-theory: SML AST constructor formation judgement)\">1</span> <span style=\"color: #c084fc; font-weight: 600;\">Metalevel 1 (+1 Metatheory: Syntactic Expression AST Layer <code>Class_p / Truth_p \226\134\166 .Expre \226\134\166 .Expression</code>)</span>";
+    "<span class=\"metalevel-badge\" title=\"Metalevel 1: the rule builds an expression\">1</span> <span style=\"color: #c084fc; font-weight: 600;\">Metalevel 1: builds an expression (a class term or a formula)</span>";
 
 fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, form_desc) =
   let

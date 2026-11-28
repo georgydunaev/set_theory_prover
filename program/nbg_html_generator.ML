@@ -587,7 +587,7 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
     val prog_latex = to_latex_linked_base "manual.html" prog_uni
     val prog_ansii_html = linkify_unicode_html_base "manual.html" (html_escape prog_ansii)
     val raw_ast = html_escape (DependentSyntax.termToString stmt)
-    val badge0 = "<span class=\"metalevel-badge\" title=\"Metalevel 0 (+0 prefixes meta-theory: formula / type)\">0</span>"
+    val badge0 = "<span class=\"metalevel-badge\" title=\"Metalevel 1: a proposition or type as written (an expression)\">1</span>"
   in
     "      <tr id=\"item-" ^ num_str ^ "\" class=\"external-row\">\n" ^
     "        <td class=\"external-entity\">\n" ^

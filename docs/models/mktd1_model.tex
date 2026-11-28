@@ -71,7 +71,7 @@ The \emph{metalevel} of $\Expr{\cdots\Expr{b}}$ ($n$ times) is $n$.
 \end{definition}
 A base sort is a domain of values: $\Class$ the classes, $\mathsf{Bool}$ the truth values, $\Ty$
 the conglomerate types (\code{Huge\_Col}), $\STy$ the set-sized types (\code{Small\_Col}). Syntax
-lives one level up: a class \emph{term} has sort $\Expr{\Class}$, and a formula has sort
+lives one metalevel up: a class \emph{term} has sort $\Expr{\Class}$, and a formula has sort
 $\Fm:=\Expr{\mathsf{Bool}}$ (\code{Truth.Expression}, FACTBOOK~\S4). Every rule below that
 builds an expression has premises and conclusion in sorts $\Expr{s}$; it never mixes $\Class$ with
 $\Fm$ (FACTBOOK~\S5, ``Formation rules are grammar''). The ``large object'' sort $\mathsf{Obj}$ (\code{Large\_Obj}) is
@@ -153,9 +153,9 @@ $e$ (\code{typeof}); for any other $u$ the sort is fixed by the context, as for 
 \paragraph{Why SML cannot say this directly.}
 The family $(E_s)_{s\in S}$ is a \emph{nested} (non-regular) inductive type. In SML it is
 \code{'a expression} with \code{EAnti of 'a expression expre expression}, where the type parameter changes inside its
-own definition. Any function over all levels needs \emph{polymorphic recursion}, which SML does not
+own definition. Any function over all metalevels needs \emph{polymorphic recursion}, which SML does not
 support (\code{01\_core\_ast.ML}, header comment). The implementation therefore unrolls a fixed
-number of levels (currently up to $\Expr{\Expr{\Expr{\Fm}}}$) and writes one function per level
+number of metalevels (currently up to $\Expr{\Expr{\Expr{\Fm}}}$) and writes one function per metalevel
 (e.g.\ \code{Truth\_Expression\_isFree} and \code{Truth\_Expression\_Expression\_isFree}). A second
 consequence: each sort is first defined as a polymorphic \emph{pattern functor} (\code{Class\_p},
 \code{Truth\_p}, \dots, with up to 12 type parameters for \code{Prf\_p}) and then tied with the
@@ -163,11 +163,11 @@ others in one large mutual recursion. Mathematically this is just the initial al
 signature $\Sigma$ extended by items 1--6. The type parameters exist only because SML has no
 sort-indexed families.
 
-\subsection{Object level and metalevel formulas}
-$\Fm_0\subset\Fm$ is the set of formulas without $\Holds$, $\mathsf{FFI}$, $\mathsf{IFV}$,
+\subsection{Object-level and reflective formulas (strata)}
+$\Fm_0\subset\Fm$, the \emph{object-level} formulas (stratum 0), is the set of formulas without $\Holds$, $\mathsf{FFI}$, $\mathsf{IFV}$,
 $\mathsf{CtxIFV}$, antiquotation, evaluation, $\mathsf{FV}$, $\mathsf{CtxFV}$ and $\mathsf{Enc}$
 (\code{KernelDefinitions.is\_object\_level\_fm0}, FACTBOOK~\S3). Class comprehension and kernel
-definitions accept only $\Fm_0$. This blocks the diagonal lemma for $(\F,[\,]\vdash\cdot)$.
+definitions accept only $\Fm_0$. This blocks the diagonal lemma for $(\F,[\,]\vdash\cdot)$. The other formulas are \emph{reflective}: they speak about syntax or derivability. Object-level and reflective formulas alike have sort $\Fm$, metalevel 1; the stratum is a different notion from the metalevel (FACTBOOK~\S6).
 
 \paragraph{Why a restriction is needed.} Suppose a sentence $G$ with
 $G\leftrightarrow\neg\Holds(\F,[\,]\vdash\q{G})$ were derivable in $\F$. Since $\F$ decides every
@@ -176,23 +176,23 @@ $\Holds(\F,[\,]\vdash\q{G})$, in the second case the equivalence gives it, and t
 $\mathsf{Credo}$ gives $G$. Either way $\F$ is inconsistent, so $M$ could not exist. This is an
 argument about $\F$; the kernel has no rule for 3.74 and does not derive the contradiction itself.
 
-\subsection{Proposal: stratification by metalevel (for review, ticket \#8104)}
+\subsection{Proposal: numbered strata (for review, ticket \#8104)}
 The rule ``comprehension and definitions take only $\Fm_0$'' is sufficient but strong: no class
 can be defined from syntax or from derivability. The proposal below keeps the diagonal sentence
 impossible and allows such classes. It is \emph{not} implemented; it is written down for review.
 
 \begin{enumerate}
-\item \textbf{Levels.} Formulas and class terms carry a level $n\ge0$:
+\item \textbf{Strata.} Formulas and class terms carry a stratum $n\ge0$:
 $\Fm_0\subset\Fm_1\subset\cdots$ and $\Class_0\subset\Class_1\subset\cdots$. $\Fm_0$ and
-$\Class_0$ are the present object level.
-\item \textbf{Codes are typed by level.} A quotation $\q{\varphi}$ of $\varphi\in\Fm_n$ has sort
+$\Class_0$ are the present object-level formulas and class terms.
+\item \textbf{Codes are typed by stratum.} A quotation $\q{\varphi}$ of $\varphi\in\Fm_n$ has sort
 $\Expr{\Fm_n}$; an antiquotation $\aq{u}$ of $u:\Expr{\Fm_n}$ is a formula of $\Fm_n$.
 Syntactic operations (substitution, $\mathsf{FV}$, $\mathsf{FFI}$, $\mathsf{Enc}$, $\mathsf{Dec}$)
-preserve the level of the codes they act on.
-\item \textbf{Derivability goes one level up.} For a statement $S$ whose formula is in $\Fm_n$,
+preserve the stratum of the codes they act on.
+\item \textbf{Derivability goes one stratum up.} For a statement $S$ whose formula is in $\Fm_n$,
 $\Holds(S)\in\Fm_{n+1}$. The same holds for $\mathsf{eval}$.
-\item \textbf{Comprehension at every level.} For $\varphi\in\Fm_n$, $\{x\mid\varphi\}$ is a
-term of $\Class_n$, and a term of $\Class_n$ occurs only in formulas of level $\ge n$. Definitions
+\item \textbf{Comprehension in every stratum.} For $\varphi\in\Fm_n$, $\{x\mid\varphi\}$ is a
+term of $\Class_n$, and a term of $\Class_n$ occurs only in formulas of stratum $\ge n$. Definitions
 and quantifier instances follow the same rule.
 \end{enumerate}
 
@@ -200,29 +200,29 @@ and quantifier instances follow the same rule.
 $G\leftrightarrow\psi(\q{G})$ needs $\q{G}$ to be an argument of $\psi$. If $\psi$ uses
 $\Holds$ on codes of $\Fm_n$, then $\psi\in\Fm_{n+1}$ and so $G\in\Fm_{n+1}$; but $\psi$ accepts only
 codes in $\Expr{\Fm_n}$, and $\q{G}$ is in $\Expr{\Fm_{n+1}}$. This is Tarski's hierarchy of
-truth predicates, with $\Holds(\F,[\,]\vdash\cdot)$ on $\Fm_n$ as the truth predicate of level $n$.
+truth predicates, with $\Holds(\F,[\,]\vdash\cdot)$ on $\Fm_n$ as the truth predicate of stratum $n$.
 
 \emph{What does not work.} Allowing only the syntactic symbols ($\mathsf{FV}$, $\mathsf{FFI}$,
-$\mathsf{Enc}$, substitution) in comprehension, without levels, is not safe: they define the
+$\mathsf{Enc}$, substitution) in comprehension, without strata, is not safe: they define the
 diagonal substitution function, and $\Holds$ may already occur in formulas, so the sentence $G$
-above could be written. The levels, not the choice of symbols, are what blocks it.
+above could be written. The strata, not the choice of symbols, are what blocks it.
 
-\emph{Semantics: one domain suffices.} Consider the level-1 class
+\emph{Semantics: one domain suffices.} Consider the stratum-1 class
 $T_0=\{x\mid\Holds(\F,[\,]\vdash\mathsf{Dec}_{\Fm}(x))\}$, where $x:\Class$ is a code and
 $\mathsf{Dec}_{\Fm}(x)$ the formula expression it codes (written without antiquotation: the right
 side of $\vdash$ takes a quoted formula, and $\mathsf{Dec}_{\Fm}(x)$ already is one; the term
 typechecks in the SML kernel, while comprehension rejects it today). $T_0$ is the set of codes of
-the true level-0 sentences. By Tarski's theorem no level-0 formula defines it, but that is a
+the true stratum-0 sentences. By Tarski's theorem no stratum-0 formula defines it, but that is a
 statement about \emph{definability}, not existence: codes are hereditarily finite, so
 $T_0\subseteq V_\omega$ is a set, provided $M$ is \emph{full} (its classes are all subcollections
-of its sets, as for $(V_\kappa,V_{\kappa+1})$). The same holds for every level $n$. So the classes
-of all levels range over the one domain of $M$; the levels only restrict which formulas may define
-what, and $\Holds$ at level $n+1$ is interpreted by the existing set $T_n$.
+of its sets, as for $(V_\kappa,V_{\kappa+1})$). The same holds for every stratum $n$. So the classes
+of all strata range over the one domain of $M$; the strata only restrict which formulas may define
+what, and $\Holds$ in stratum $n+1$ is interpreted by the existing set $T_n$.
 
 \emph{Implementation note.} In the SML kernel a decoded object enters an expression through
-\code{ELOS}, which is polymorphic in the expression type, so the SML types do not fix its level:
+\code{ELOS}, which is polymorphic in the expression type, so the SML types do not fix its stratum:
 $\Holds(\F,[\,]\vdash\aq{\mathsf{Dec}_{\Fm}(x)})$ also typechecks. The implementation (\#8105)
-must give decoded objects a typed level, so that such a mismatch is excluded by the types.
+must give decoded objects a typed stratum, so that such a mismatch is excluded by the types.
 
 \section{Intended semantics}
 Fix a background model $M$ of MK with a proper class of Grothendieck universes. Then
@@ -331,14 +331,14 @@ variables and non-\code{EInject} objects now refuse with \code{NONE} (\code{ed35
 In \code{Stmt\_p} the conclusion has type \code{Truth\_Expre sion expre sion} (a \emph{quoted}
 formula), while the hypotheses in \code{Ctx} are plain \code{Truth\_Expre sion}. So
 $\mathsf{Ident}$ builds $(T,[A]\vdash\q{A})$, and every rule unwraps \code{HQuote} on the
-right and not on the left. \emph{Ideal:} both sides of the sequent are at the same level
+right and not on the left. \emph{Ideal:} both sides of the sequent are at the same metalevel
 ($\Gamma\subseteq\Fm$, $\varphi\in\Fm$). Quotation belongs to $\Holds$, not to the sequent.
 
-\item \textbf{Object level vs metalevel is a predicate, not a sort.}
+\item \textbf{Object-level vs reflective is a predicate, not a sort.}
 $\Fm$ contains $\Holds$, $\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{Enc}$, \dots, and stratification is
 checked afterwards by \code{is\_object\_level\_fm0}. \emph{Ideal:} two sorts $\Fm_0\subset\Fm_1$
 (and $\Class_0\subset\Class_1$); comprehension and definitions take $\Fm_0$ by their profile, so
-the check is a typing fact. A generalisation to all levels is the proposal in the subsection ``Proposal: stratification by metalevel''.
+the check is a typing fact. A generalisation to all strata is the proposal in the subsection ``Proposal: numbered strata''.
 
 \item \textbf{Defined notions are built-in constructors.}
 \code{Truth\_p} has, under the comment \code{TEMPORARY}, the constructors
@@ -363,7 +363,7 @@ datatypes are marked \code{OBSOLETE}/\code{DISCONTINUED} in \code{typetheory.ML}
 $\sigma$ and $\zeta$ (\code{SigmaAx}, \code{ZetaAx} and class versions) rewrite the whole node at
 once through the implicit substitution, and only for object-level arguments. \emph{Ideal:} the
 stepwise $\sigma$-rules of an explicit-substitution calculus (through connectives and binders),
-which would also cover metalevel bodies.
+which would also cover reflective bodies.
 
 \item \textbf{Contexts are positional lists with two representations.}
 \code{Ctx\_Expre} has \code{Ctx\_Expre\_id} (a list expression) and \code{Ctx\_t2Expre\_tmp}

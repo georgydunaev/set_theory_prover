@@ -236,9 +236,9 @@ struct
           free_vars_truth (b :: bound) p
       | _ => []
 
-  (* Two-level stratification guard (FACTBOOK section 6 (metalevels)):
+  (* Two-level stratification guard (FACTBOOK section 6, strata):
      Verifies that an object-level class term or formula in Fm_0 (the pure
-     set/class language of T and F) contains no metalevel reflection,
+     set/class language of T and F) contains no reflective node: reflection,
      valuation, or syntactic side-condition nodes (TpHolds, TpFFI, TpIFV,
      TpCtxIFV, EEval, EAnti, CpFV, CpCtxFV, CpEnc). Enforced on all
      object-level definitions and on PComprAx_prf class comprehension. *)
@@ -853,7 +853,7 @@ struct
       val rhs_expr = rhs param_terms extra_bound
       val _ =
         if not (is_object_level_fm0 lhs_expr andalso is_object_level_fm0 rhs_expr) then
-          raise KernelDefinitionError ("Object-level predicate definition '" ^ name ^ "' must belong to Fm_0 (no metalevel TpHolds/EEval/FFI/IFV).")
+          raise KernelDefinitionError ("Object-level predicate definition '" ^ name ^ "' must belong to Fm_0 (no reflective TpHolds/EEval/FFI/IFV).")
         else ()
       val lhs_fvs = dedup_vars (free_vars_truth [] lhs_expr)
       val rhs_fvs = dedup_vars (free_vars_truth [] rhs_expr)
@@ -885,7 +885,7 @@ struct
       val rhs_expr = rhs param_terms extra_bound
       val _ =
         if not (is_object_level_class0 lhs_expr andalso is_object_level_class0 rhs_expr) then
-          raise KernelDefinitionError ("Object-level class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no metalevel TpHolds/EEval/FFI/IFV).")
+          raise KernelDefinitionError ("Object-level class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no reflective TpHolds/EEval/FFI/IFV).")
         else ()
       val lhs_fvs = dedup_vars (free_vars_class [] lhs_expr)
       val rhs_fvs = dedup_vars (free_vars_class [] rhs_expr)
@@ -919,7 +919,7 @@ struct
       val rhs_expr = rhs param_terms elem_term extra_bound
       val _ =
         if not (is_object_level_class0 lhs_c andalso is_object_level_fm0 rhs_expr) then
-          raise KernelDefinitionError ("Object-level membership class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no metalevel TpHolds/EEval/FFI/IFV).")
+          raise KernelDefinitionError ("Object-level membership class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no reflective TpHolds/EEval/FFI/IFV).")
         else ()
       val lhs_fvs = dedup_vars (free_vars_class [] lhs_c)
       val rhs_fvs = dedup_vars (free_vars_truth [] rhs_expr)
@@ -954,7 +954,7 @@ struct
       "DefClassConditional", "DefSimpleConditional", "DefDependentConditional",
       (* 3.38 ThmSigmaModel and 3.39 ThmPiPredicateModel left this list on 2026-11-28: they are
          object-level theorems (types/family_models.ML, universe_definitions.ML section 14). *)
-      (* metalevel principles 4.01-4.06 *)
+      (* reflective principles 4.01-4.06 *)
       "AxmMetaInstantiation", "AxmMetaGeneralisation", "AxmMetaConecessitation",
       "DefAtMostOneBinder", "DefExistsUniqueBinder", "AxmMetaClassComprehension",
       (* 5.01 / 5.02 are POSTULATED here, not derived (2026-11-24 audit) *)
@@ -2207,7 +2207,7 @@ fun OmegaSetAx_Stmt_Expression () : Stmt.Expression =
       |- phi --> ((IF phi THEN A ELSE B FI) = A)
       |- (~phi) --> ((IF phi THEN A ELSE B FI) = B)
     [WHY] Before these rules the class conditional EIf was characterised only by the
-    metalevel schema 3.22 DefClassConditional (under TpHolds), so no object-level proof could
+    reflective schema 3.22 DefClassConditional (under TpHolds), so no object-level proof could
     reason about F(a) (DefValueAtArg) or anything built on it.  Soundness / conservativity:
     in MK, IF phi THEN A ELSE B FI is eliminable as { v | (phi /\ v in A) \/ (~phi /\ v in B) }
     (exactly 3.22), and both rules hold for that class by ComprAx and extensionality.
@@ -2339,7 +2339,7 @@ fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: 
 
 (** Definitional rules for the uniqueness binders (ticket #8094). Before them, TpUniq (!) and
     TpExisUniq (exists!) were syntax with no object-level meaning in this kernel: only the separate
-    metalevel mechanisation (incompleteness.ML, 4.04/4.05) described them, so no Thm could unfold
+    reflective mechanisation (incompleteness.ML, 4.04/4.05) described them, so no Thm could unfold
     them.
       UniqDef      |- (!(x:Class), phi) <-> forall (x:Class) (y:Class), ((phi /\ phi[y/x]) --> (x = y))
                                               x <> y; y not free in phi

@@ -93,7 +93,7 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
 - **Unchecked postulates.** `KernelDefinitions.new_general_definition` emits a closed body as a
   theorem without any conservativity check, so it is an axiom in all but name. Only the names in
   `general_definition_allowlist` (`06_definitions.ML`) may use it: the conditionals 3.22–3.24,
-  the metalevel principles 4.01–4.06, and `ThmLoeb` and
+  the reflective principles 4.01–4.06, and `ThmLoeb` and
   `ThmSecondIncompleteness` (5.01, 5.02, postulated, not derived). Generated reports mark them
   "Postulated (Unchecked Kernel Schema, Not Derived)".
 - Other definitions are not axioms. They are registered through the opaque store
@@ -114,8 +114,8 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
   object-level body only with an object-level class term (audit 2026-11-26; regression tests in
   `tests/sml_slices/slice_h_adversarial.ML`, gate step 4d).
   This rules out both a Tarski liar sentence and a Löb fixed point.
-  A relaxation by metalevels (levels for formulas, classes and codes) is a proposal under review,
-  not the current rule: `docs/models/mktd1_model.tex`, "Proposal: stratification by metalevel"
+  A relaxation by strata (numbered strata for formulas, classes and codes) is a proposal under
+  review, not the current rule: `docs/models/mktd1_model.tex`, "Proposal: numbered strata"
   (GitLab #8104).
 
 ## 4. Syntax versus semantics
@@ -166,16 +166,29 @@ in `{x | …}`, in `let x = …`) binds the variable. Only the uses inside the s
 and each occurrence is either bound or free. Renaming a binder together with its bound occurrences
 (avoiding capture) preserves meaning.
 
-## 6. Metalevels
+## 6. Metalevels and strata
 
-- An object formula is at metalevel 0 (`Fm₀`).
-- Quotation `‹e›` (`HQuote`) raises the metalevel by one: it turns `e` into an expression of
-  sort `Fm.Expression` (or the matching expression sort) that names `e`. Antiquotation `⟦u⟧`
-  (`EAnti`) lowers it by one: it is the expression that `u` names. On closed expressions they are
-  inverse, `⟦‹e›⟧ = e`. Axiom schemes use this: in A02 the formula variables `𝛂, 𝛃, 𝛄` range
-  over `Fm.Expression`, and `⟦𝛂⟧` is the formula `𝛂` names.
-- Side conditions and judgments about syntax are at metalevel +1: `FFI(t, x, 𝛗)`, `NFV(X, x, 𝛃)`,
-  `IFV(x, 𝛗)`, `(t : X)`, `(x : Variable)` and derivability `Holds(…)`.
+Two different notions with two different names (operator, 2026-11-28; GitLab #8113).
+
+- **Metalevel of a sort**: the number of `.Expression` layers. Values have metalevel 0: `Class`,
+  `Bool`, `Type`. Expressions have metalevel 1: class terms (`Class.Expression`), formulas
+  (`Fm` = `Bool.Expression`, in the kernel the SML type `Truth.Expression`), contexts
+  (`Ctx.Expression`). Quoted formulas `‹φ› : Fm.Expression` have metalevel 2.
+- Quotation `‹e›` (`HQuote`) raises the metalevel by one; antiquotation `⟦u⟧` (`EAnti`) lowers it
+  by one; on closed expressions `⟦‹e›⟧ = e`.
+- A letter has two sorts, one metalevel apart: what it stands for, and the letter as written. In
+  A02, `𝛂` stands for a formula (`(𝛂 : Fm)`, row Judgements); written inside the formula it is an
+  expression of sort `Fm.Expression` (`[𝛂 @ Fm.Expression]`, row Scheme of Types), and `⟦𝛂⟧` is
+  the formula it stands for. Likewise `(X : Class)` and `[X @ Class.Expression]`.
+- **Stratum of a formula**: whether it speaks only about classes. Stratum 0, the
+  **object-level** formulas `Fm₀`, contain none of `Holds`, `FFI`, `IFV`, `CtxIFV`, `FV`, `CtxFV`,
+  `Enc`, `eval`, antiquotation. A formula that contains one of them is **reflective**: it speaks
+  about syntax or derivability. Every formula, object-level or reflective, has metalevel 1. The
+  same holds for class terms (`Class₀`). Comprehension, definitions and quantifier instances take
+  only stratum 0 (section 3); the proposal #8104 numbers the strata `Fm₀, Fm₁, …`.
+- **Judgements** such as `(t : X)`, `(x : Variable)`, `(𝛗 : Fm)` are not formulas; they speak about
+  expressions of metalevel 1 and are themselves at metalevel 2. Side conditions such as
+  `FFI(t, x, 𝛗)` and `NFV(X, x, 𝛃)` are reflective formulas (metalevel 1, stratum above 0).
 - Hygiene predicates are qualified by the sort of the expression they inspect: `Fm.FV`,
   `Ctx.FV`, `ClassTerm.FV`, and `Fm.FFI(t, x, 𝛗)`, which is qualified by its third argument.
 - "x occurs free in 𝛙" is written with the binary predicate `Fm.IFV(x, 𝛙)` (or `Ctx.IFV(v, Γ)`),

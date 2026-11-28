@@ -1,21 +1,14 @@
 (**
+  types/typetheory.ML -- the data types of the MKTD1 language: expressions, formulas,
+  statements, contexts and proof terms.
 
-Q: What is the consistency strength of the theories T and F?
-A: The strict consistency-strength hierarchy is:
-1) Con(ZFC) = Con(NBG) < Con(MK) < Con(ZFC + 1 inaccessible cardinal)
-   (The second inequality is strict: if kappa is an inaccessible cardinal in ZFC,
-    then V_{kappa + 1} models impredicative Morse-Kelley class theory MK, so
-    ZFC + exists kappa Inacc(kappa) proves Con(MK).)
-2) T = MK U {AxmTarskiUniverses} (3.70, asserting that every set belongs to a
-   Grothendieck universe, yielding a proper class of inaccessible cardinals),
-   so Con(ZFC + 1 universe) < Con(ZFC +Tarski) < Con(MK + Tarski) = Con(T).
-3) F is the non-r.e. theory of the intended model of T at
-   metalevel +1 (equipped with soundness 3.72 and completeness 3.73/3.74 over
-   object-level sentences phi in Fm_0). Because F is a complete theory extending T
-   at metalevel +1 rather than an r.e. object theory, Goedel-Loeb incompleteness
-   applies to T inside E in {I\Sigma_1, PA, T, NBG, MK} (Section 5), while F
-   reflects object-level truth in the fixed background model M.
-
+  Theories named in statements (FACTBOOK section 2): T, the base theory (MK with Tarski's axiom
+  3.70; its axioms can be listed by a program); F, the theory of the intended model M, i.e. all
+  sentences true in M (complete, not r.e.). The rules Credo (3.72) and Omnis (3.101) connect
+  derivability in F with Holds; 3.73-3.75 are metatheorems about F. Formulas of stratum 0
+  (Fm_0) speak only about classes; reflective formulas speak about syntax or derivability
+  (FACTBOOK section 6). [WHY] An unsourced consistency-strength chain stood here until
+  2026-11-28; it was removed (no unchecked claims).
 **)
 
 fun id x = x;
