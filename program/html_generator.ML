@@ -2503,10 +2503,12 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     "              <th class=\"field-name\">Verification</th>\n" ^
     "              <td class=\"field-value proof-cell\">" ^ ansi_to_html proof_status ^ "</td>\n" ^
     "            </tr>\n" ^
+    (* [WHY] on the standalone page itself this row would be a link to the same page *)
+    (if is_standalone then "" else
     "            <tr>\n" ^
     "              <th class=\"field-name\">Standalone Page</th>\n" ^
     "              <td class=\"field-value\"><a href=\"" ^ cert_href ^ "\" class=\"sym-link\"><code>" ^ ename ^ "</code> (" ^ clean_num ^ ")</a></td>\n" ^
-    "            </tr>\n" ^
+    "            </tr>\n") ^
     "            </tbody>\n" ^
     "          </table>\n" ^
     "        </td>\n" ^
@@ -3476,7 +3478,7 @@ fun render_symbols_plain_text () =
       "SOURCE: set_theory_prover/program/html_generator.ML & program/symbol_pages.ML\n" ^
       "REGENERATE: cd /botworkspace/set_theory_prover/program && poly -q --use html_generator.ML </dev/null\n" ^
       "OBELISK PROOF ASSISTANT -- ALGORITHMIC SYMBOL, TYPE & VARIABLE REGISTRY (" ^
-      Int.toString (List.length tagged_all) ^ " TOKENS, " ^ personal_sym_count_str ^ " PERSONAL PAGES)\n" ^
+      Int.toString (List.length tagged_all) ^ " TOKENS, " ^ personal_sym_count_str ^ " SYMBOL PAGES)\n" ^
       "===============================================================================\n\n"
   in
     hdr ^ String.concat (List.map render_row (number_tagged 1 tagged_all))
@@ -3506,7 +3508,7 @@ fun render_symbols_markdown () =
       "# Obelisk Proof Assistant \226\128\148 Algorithmic Symbol, Type & Variable Registry\n\n" ^
       "Lightweight Markdown mirror of `generated/symbols.html` (" ^
       Int.toString (List.length tagged_all) ^ " registered tokens and " ^
-      personal_sym_count_str ^ " personal symbol reference pages).\n\n"
+      personal_sym_count_str ^ " symbol reference pages).\n\n"
   in
     hdr ^ String.concat (List.map render_row (number_tagged 1 tagged_all))
   end;
@@ -3642,7 +3644,7 @@ fun render_generated_index_page () =
       ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML from newchecker.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via types/order_dependent_types.txt."),
       ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Catalog", "html_generator.ML from newchecker.ML", "Reflection, explicit substitution, and incompleteness entries ordered via types/order_metatheory.txt (" ^ sec4_range_plain ^ " and " ^ sec5_range_plain ^ ")."),
       ("08", "symbols.html", "Algorithmic Symbol, Operator & Type Registry", "HTML Catalog", "html_generator.ML", "Complete registry of hyperlinked symbols, operators, connectives, predicates, and kernel types."),
-      ("09", "symbols/index.html", "Symbol Pages (Quotation, Antiquotation, Encoding, Embedding, Interpretation, Types & Binders)", "HTML Directory", "html_generator.ML", personal_sym_count_str ^ " standalone personal reference pages under generated/symbols/<slug>.html explaining the mathematical semantics of quotation/antiquotation, Enc/Dec, Emb, mu_A, Class, binders, and dependent conditionals in MKTD1-system and MKTD2-system."),
+      ("09", "symbols/index.html", "Symbol Pages (Quotation, Antiquotation, Encoding, Embedding, Interpretation, Types & Binders)", "HTML Directory", "html_generator.ML", personal_sym_count_str ^ " standalone reference pages under generated/symbols/<slug>.html explaining the mathematical semantics of quotation/antiquotation, Enc/Dec, Emb, mu_A, Class, binders, and dependent conditionals in MKTD1-system and MKTD2-system."),
       ("10", "proofs/index.html", "Individual Entity & Certificate Pages (" ^ full_range_plain ^ ")", "HTML Directory", "html_generator.ML from newchecker.ML", "Index of " ^ total_entry_count_str ^ " standalone entity pages under generated/proofs/<Name>.html."),
       ("11", "sections/sec-1.html", "Section 1: Propositional Logic (" ^ sec1_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 1 catalog page."),
       ("12", "sections/sec-2.html", "Section 2: Predicate Logic (" ^ sec2_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 2 catalog page."),
