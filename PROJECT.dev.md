@@ -20,6 +20,14 @@ large Poly/ML jobs at once (4 GiB container limit).
 
 After regenerating, commit the website repository separately.
 
+**Gate policy.** Run the quick gate before every commit that touches `program/`. Run `--full`
+only when a library file under `program/types/` changed in a way the quick gate does not load,
+and before a site export of such a change. The export refuses to run unless
+`build/KERNEL_PASS.json` names the current clean `HEAD`, so commit first and then re-run the quick
+gate. To wait for a detached job, record its PID (`echo $!`) and loop on `kill -0 <pid>`; do not
+use `pgrep -f "<its command line>"`, because the pattern also matches the waiting loop itself and
+the loop never ends.
+
 ## Module boundaries
 
 - **MKTD1 trusted base:** `program/newchecker/00_preamble.ML` to `07_theorems.ML` and
