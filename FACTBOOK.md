@@ -114,9 +114,9 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
   object-level body only with an object-level class term (audit 2026-11-26; regression tests in
   `tests/sml_slices/slice_h_adversarial.ML`, gate step 4d).
   This rules out both a Tarski liar sentence and a Löb fixed point.
-  A relaxation by strata (numbered strata for formulas, classes and codes) is a proposal under
-  review, not the current rule: `docs/models/mktd1_model.tex`, "Proposal: numbered strata"
-  (GitLab #8104).
+  Numbered strata are not adopted (operator, 2026-11-28): the kernel stays small; formulas that
+  cannot be meant are rejected by a checking algorithm that raises an exception. The written
+  alternative is in `docs/models/mktd1_model.tex`, "Proposal: numbered strata" (GitLab #8104).
 
 ## 4. Syntax versus semantics
 

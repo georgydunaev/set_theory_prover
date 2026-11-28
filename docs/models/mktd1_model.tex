@@ -179,7 +179,10 @@ argument about $\F$; the kernel has no rule for 3.74 and does not derive the con
 \subsection{Proposal: numbered strata (for review, ticket \#8104)}
 The rule ``comprehension and definitions take only $\Fm_0$'' is sufficient but strong: no class
 can be defined from syntax or from derivability. The proposal below keeps the diagonal sentence
-impossible and allows such classes. It is \emph{not} implemented; it is written down for review.
+impossible and allows such classes. \emph{Decision (2026-11-28): not implemented.} The kernel
+stays small and keeps the stratum-0 rule; formulas that cannot be meant are rejected by a checking
+algorithm that raises an exception (decisions page, entry ``strata''). The proposal is kept as a
+written alternative.
 
 \begin{enumerate}
 \item \textbf{Strata.} Formulas and class terms carry a stratum $n\ge0$:
