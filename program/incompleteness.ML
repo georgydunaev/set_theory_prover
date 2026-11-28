@@ -2,17 +2,15 @@
 (* File: program/incompleteness.ML                                            *)
 (* Module: IncompletenessMechanization :> INCOMPLETENESS_MECHANIZATION        *)
 (*         and functor IncompletenessMKTD1KernelFn                            *)
-(* Purpose: Isolated, self-contained mechanization of Section 4 Metalogical   *)
-(*          Laws (4.01..4.06) and Section 5 Hilbert-Bernays-Loeb (HBL)        *)
-(*          Derivability Conditions, Diagonalization Lemma, Loeb's Theorem    *)
-(*          (5.01 ThmLoeb), and Goedel's Second Incompleteness Theorem        *)
-(*          (5.02 ThmSecondIncompleteness) for MKTD1-system and MKTD2-system, *)
-(*          with injective structural Goedel encoding and MKTD1-system        *)
-(*          Truth.Expression / ThmWithPrf.Thm kernel bridge functor.          *)
-(* Architectural Decision: Implements Decision #7 (Question #21) from         *)
-(*          catalog/questions_for_user.html by isolating self-referential     *)
-(*          provability and incompleteness derivations in                     *)
-(*          program/incompleteness.ML while keeping the core LCF kernel clean.*)
+(* Purpose: two unrelated parts.                                            *)
+(*  1. IncompletenessMechanization: an UNTRUSTED illustration in its own toy  *)
+(*     formula type fm (not Truth.Expression, not checked by newchecker).     *)
+(*     Its HBL "derivations" of Loeb (5.01) and Goedel II (5.02) are shown on *)
+(*     the site only as an informal proof outline.                            *)
+(*  2. IncompletenessMKTD1KernelFn: assembles the real MKTD1 Thm values for   *)
+(*     4.01-4.06 and 5.01-5.02 (universe_definitions.ML section 10).  5.01    *)
+(*     and 5.02 rest on the unchecked postulates ThmLoeb and                  *)
+(*     ThmSecondIncompleteness (allowlist, newchecker/06_definitions.ML).     *)
 (* Compatibility: Strict SML'97 (CakeML v2000+ and Poly/ML v5.7.1+),          *)
 (*                0 non-ASCII bytes.                                          *)
 (* ========================================================================== *)
@@ -1487,9 +1485,8 @@ struct
   type truth_expression = K.truth_expression
   type kernel_thm = K.kernel_thm
 
-  val _ =
-    if IncompletenessMechanization.verify_all_metatheories () then ()
-    else raise Fail "IncompletenessMKTD1KernelFn: metatheory verification failed"
+  (* [WHY] No call into IncompletenessMechanization here: its fm derivations are an informal
+     outline, not kernel proofs, so they cannot "verify" anything the kernel relies on. *)
 
   val thm_4_01_meta_instantiation : kernel_thm = K.build_thm_4_01 ()
   val thm_4_01_finiteness : kernel_thm = thm_4_01_meta_instantiation

@@ -13,8 +13,8 @@ Subcommands:
   obelisk quote   <schema>                    [--ambient Fau|Qau|Wau|Tau]
   obelisk export-lp                           [--input <file.nbg>] [--output <file.lp>]
   obelisk bundle                              [--verify]
-  obelisk demo                                Run full 3-stage Poly/ML + tactic verification suite
-  obelisk repl                                Interactive NBG + Tactic REPL
+  obelisk demo                                Run the 3-stage Poly/ML verification suite
+  obelisk repl                                Interactive NBG shell (Poly/ML)
 """
 
 import argparse
@@ -27,8 +27,6 @@ import sys
 import time
 from typing import Dict, List, Optional, Tuple
 
-from obelisk_kernel import And, FreeVar, Imp, Or
-from obelisk_tactics import ProofState
 
 REPO_DIR = os.path.abspath(os.path.dirname(__file__))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
@@ -420,9 +418,12 @@ def cmd_list(category: str = "all", as_json: bool = False) -> int:
             print(f"  {idx:2d}. {name:<28} [TARSKI] {desc}")
     if category in ("all", "mk", "ordinals"):
         print("\n[Dependent MK & Ordinal Arithmetic Suites]")
-        print("  - program/verified_theorems.ML : 75/75 Morse-Kelley & Dunaev Tagged Pair theorems")
-        print("  - program/ordinal_theorems.ML  : 12/12 Transfinite Ordinal Arithmetic theorems")
-        print("  - examples/nbg_verified_programs.nbg : 20/20 Surface .nbg theorem programs")
+        # [WHY] no hand-written counts (AGENTS.md section 1): they went stale; the generated
+        # report obeliskproofassistant.github.io/generated/theory_db.json has the numbers.
+        print("  - program/verified_theorems.ML : MKTD2 records (Morse-Kelley, Dunaev pairs)")
+        print("  - program/ordinal_theorems.ML  : ordinal arithmetic theorems")
+        print("  - examples/nbg_verified_programs.nbg : surface .nbg theorem programs")
+        print("  Counts: obeliskproofassistant.github.io/generated/theory_db.json")
     return 0
 
 
@@ -828,22 +829,6 @@ def run_verification_suite() -> bool:
     nbg_example = os.path.join(EXAMPLES_DIR, "nbg_verified_programs.nbg")
     rc5 = cmd_compile(nbg_example) if os.path.isfile(nbg_example) else 0
 
-    # Also verify interactive tactic backtracking engine
-    A = FreeVar("A")
-    B = FreeVar("B")
-    ps3 = ProofState("or_comm", Imp(Or(A, B), Or(B, A)))
-    ps3.intro("H")
-    ps3.destruct("H", "HA", "HB")
-    ps3.left()
-    assert not ps3.exact("HA")
-    assert ps3.undo()
-    ps3.right()
-    assert ps3.exact("HA")
-    ps3.left()
-    assert ps3.exact("HB")
-    ok, msg = ps3.qed()
-    assert ok
-    print(f"[PASS] Interactive Tactic Backtracking Engine: {msg}")
     print("=" * 76)
     all_ok = (rc1 == 0 and rc2 == 0 and rc3 == 0 and rc4 == 0 and rc5 == 0)
     if all_ok:
@@ -852,49 +837,16 @@ def run_verification_suite() -> bool:
     return all_ok
 
 
-def get_demo_theorems():
-    A = FreeVar("A")
-    B = FreeVar("B")
-    C = FreeVar("C")
-    return {
-        "identity": Imp(A, A),
-        "modus_ponens": Imp(Imp(A, B), Imp(A, B)),
-        "and_comm": Imp(And(A, B), And(B, A)),
-        "or_comm": Imp(Or(A, B), Or(B, A)),
-        "hyp_syllogism": Imp(Imp(A, B), Imp(Imp(B, C), Imp(A, C))),
-        "curry": Imp(Imp(And(A, B), C), Imp(A, Imp(B, C))),
-    }
-
-
 def run_interactive_repl(input_stream=None):
     print("=" * 76)
-    print("  OBELISK UNIFIED INTERACTIVE SHELL (POLY/ML NBG COMPILER + TACTIC REPL)")
+    print("  OBELISK INTERACTIVE SHELL (POLY/ML NBG COMPILER)")
     print("=" * 76)
     print("Poly/ML NBG Commands : :list | :thm <name> | :norm <name> | :compile <file.nbg> | :quote <schema> [Fau|Qau|Wau]")
-    print("Tactic REPL Commands : prove <thm> | intro | split | left | right | destruct | exact | undo | restart | qed")
     print("Type 'help' for full command reference or 'exit' to quit.\n")
-
-    theorems = get_demo_theorems()
-    active_proof: Optional[ProofState] = None
-
-    def display_state(ps: ProofState):
-        if ps.is_solved():
-            print("\n  [✓ ALL SUBGOALS CLOSED]")
-            print(f"  Type 'qed' to seal theorem '{ps.theorem_name}'.")
-            return
-        g = ps.current_goal()
-        print(f"\nSubgoal 1 of {len(ps.goals)}:")
-        if g.hypotheses:
-            for h, v in g.hypotheses.items():
-                print(f"  {h} : {v}")
-        else:
-            print("  (No local hypotheses)")
-        print("  " + "-" * 40)
-        print(f"  ⊢ {g.conclusion}\n")
 
     while True:
         try:
-            prompt = f"obelisk [{active_proof.theorem_name if active_proof else 'nbg'}]> "
+            prompt = "obelisk [nbg]> "
             if input_stream:
                 line = input_stream.readline()
                 if not line:
@@ -923,17 +875,7 @@ def run_interactive_repl(input_stream=None):
   :quote <schema> [Theory] Instantiate a Stage III quoted schema under Tarski stratification
   :status                  Show environment, Poly/ML engine, and kernel diagnostic status
   :test                    Run automated kernel verification test suite
-  :build                   Build & verify monolithic unfolded kernel dist/obelisk_unfolded.ML
-
-Interactive Tactic Commands:
-  prove <thm>              Start tactic proof (identity, and_comm, or_comm, modus_ponens, hyp_syllogism, curry)
-  intro [name]             Introduce hypothesis from implication or universal quantifier
-  exact <hyp>              Solve current subgoal with matching hypothesis
-  split                    Split conjunction goal into 2 subgoals
-  left / right             Choose left or right disjunct of Or goal
-  destruct <hyp>           Unpack conjunction or disjunction hypothesis
-  undo / restart           Backtrack to previous proof state or initial goal
-  qed                      Validate and complete tactic proof""")
+  :build                   Build & verify monolithic unfolded kernel dist/obelisk_unfolded.ML""")
             continue
 
         if cmd == ":list":
@@ -964,38 +906,12 @@ Interactive Tactic Commands:
             cmd_quote(schema_name, amb)
             continue
 
-        if cmd.startswith("prove "):
-            thm_name = cmd.split(maxsplit=1)[1].strip()
-            res_thm, _ = resolve_theorem_name(thm_name)
-            if thm_name in theorems:
-                active_proof = ProofState(thm_name, theorems[thm_name])
-                print(f"[PROOF STARTED] Proving theorem '{thm_name}': {theorems[thm_name]}")
-                display_state(active_proof)
-            elif res_thm and res_thm in NBG_THEOREM_CATALOG:
-                cmd_theorem(res_thm, normalize=True, show_term=True)
-            elif thm_name in NBG_THEOREM_CATALOG:
-                cmd_theorem(thm_name, normalize=True, show_term=True)
-            else:
-                print(f"Unknown theorem '{thm_name}'. Type ':list' or 'help'.")
-            continue
-
-        if not active_proof:
-            res_thm, _ = resolve_theorem_name(cmd)
-            target_cmd = res_thm or cmd
-            if target_cmd in NBG_THEOREM_CATALOG:
-                cmd_theorem(target_cmd, normalize=False, show_term=True)
-            else:
-                print("No active tactic proof. Use ':thm <name>', ':list', or 'prove and_comm'.")
-            continue
-
-        ok, msg = active_proof.execute_command(cmd)
-        if msg:
-            print(f"  {msg}")
-        if cmd == "qed" and ok:
-            print(f"Successfully certified '{active_proof.theorem_name}'!")
-            active_proof = None
-            continue
-        display_state(active_proof)
+        res_thm, _ = resolve_theorem_name(cmd)
+        target_cmd = res_thm or cmd
+        if target_cmd in NBG_THEOREM_CATALOG:
+            cmd_theorem(target_cmd, normalize=False, show_term=True)
+        else:
+            print("Unknown command or theorem. Use ':thm <name>', ':list', or 'help'.")
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
@@ -1055,7 +971,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_test.add_argument("filter", nargs="?", default=None, help="Optional test name substring filter")
 
     sub.add_parser("demo", help="Run full 3-stage verification suite in Poly/ML 5.7.1")
-    sub.add_parser("repl", help="Launch interactive Obelisk NBG + Tactic REPL")
+    sub.add_parser("repl", help="Launch the interactive Obelisk NBG shell (Poly/ML)")
     sub.add_parser("version", help="Show Obelisk version and system info")
     return parser
 

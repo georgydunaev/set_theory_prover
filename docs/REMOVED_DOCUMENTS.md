@@ -22,8 +22,10 @@ A sweep ran all 52 `tests/*.py` once (none was in the gate, and `pytest` was not
 | `test_comprehension_reduction.py` | tested the `Refine` membership rewrite that #8096 step 2 removed on purpose |
 
 Kept: `tools/{check_symbol_ctors,check_cakeml_subset,kernel_integrity_gate,run_ml_safe,unfold_obelisk_to_polyml}.py`,
-`obelisk_cli.py` with its untrusted teaching kernel (`obelisk_kernel.py`, `obelisk_tactics.py`), and 37 tests
-that drive Poly/ML. Four stale expectations were updated (fixed counts replaced by checks that do not need
+`obelisk_cli.py` (Poly/ML commands only), and 35 tests that drive Poly/ML. The CLI's Python tactic
+prover (`obelisk_kernel.py`, `obelisk_tactics.py`, with `tests/test_interactive_tactic_engine.py` and
+`tests/test_obelisk_engine.py`) was archived too: it printed "Successfully certified" for proofs that no
+Obelisk kernel checked. Four stale expectations were updated (fixed counts replaced by checks that do not need
 hand-maintained numbers).
 
 ## 2026-11-26: MKTD2 records 115-220 replaced by general lemmas (#8096)
