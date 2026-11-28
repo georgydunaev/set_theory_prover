@@ -98,7 +98,8 @@ def strip_comments(text, path):
         # \iffalse ... \fi blocks are hidden drafts; blank them but keep line numbers
         return re.sub(r"\\iffalse.*?\\fi\b", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
     if path.endswith(".html"):
-        return re.sub(r"<!--.*?-->", "", text, flags=re.S)
+        # comments and scripts are not text for readers; keep line numbers
+        return re.sub(r"<!--.*?-->|<script.*?</script>", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
     return text
 
 
