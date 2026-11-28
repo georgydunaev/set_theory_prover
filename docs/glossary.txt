@@ -1,0 +1,173 @@
+# Obelisk glossary: the single source of the glossary page (generated/glossary.html).
+#
+# Format (read by program/glossary_page.ML):
+#   @ id | Term            starts an entry; id is the anchor (lower case, digits, '-')
+#   other lines            text of the entry; an empty line starts a new paragraph
+#   [[id]] [[id|text]]     link to another glossary entry (must exist)
+#   <<Entry|text>>         link to a catalogue entry page (Entry must be in entry_registry)
+#   [https://...|text]     external link
+#   lines starting with #  comments (not shown)
+#
+# Rules for the text: say what the word means, nothing else. No claims that are not proved in
+# Obelisk or found in a cited reference. Short sentences.
+
+@ mktd | MKTD
+The mathematical subject of Obelisk: [[mk|Morse–Kelley class theory]] together with [[tarski-axiom|Tarski's axiom of universes]], with [[dunaev-pair|Dunaev pairs]] as ordered pairs. The letters stand for Morse–Kelley, Tarski, Dunaev.
+
+Obelisk develops MKTD in two separate [[formal-system|formal systems]], [[mktd1]] and [[mktd2]].
+
+@ mk | Morse–Kelley class theory (MK)
+A theory whose objects are [[class|classes]]. Its characteristic axiom is class comprehension: for every formula φ(x) the class {x | φ(x)} exists; its elements are exactly the [[set|sets]] x with φ(x). In MK the formula φ may quantify over all classes, not only over sets. Compare [[nbg]].
+
+Reference: [https://en.wikipedia.org/wiki/Morse%E2%80%93Kelley_set_theory|Wikipedia: Morse–Kelley set theory].
+
+@ nbg | NBG (von Neumann–Bernays–Gödel class theory)
+A class theory like [[mk|MK]], except that class comprehension {x | φ(x)} is allowed only when every quantifier in φ ranges over sets. Every theorem of NBG is a theorem of MK.
+
+Reference: [https://en.wikipedia.org/wiki/Von_Neumann%E2%80%93Bernays%E2%80%93G%C3%B6del_set_theory|Wikipedia: NBG set theory].
+
+@ class | Class
+The only kind of object in [[mktd|MKTD]]. Every object is a class, and some classes are [[set|sets]]. The basic relation is membership, a ∈ A, read "a is an element of A".
+
+@ set | Set
+A [[class]] that is an element of some class: X is a set if and only if X ∈ Y for some class Y (<<DefIsSet|definition>>).
+
+@ proper-class | Proper class
+A [[class]] that is not a [[set]] (<<DefIsProperClass|definition>>). Examples: V, the class of all sets, and On, the class of all ordinals. A proper class is not an element of any class.
+
+@ universe | Universe
+A class U with these properties (<<DefGrothendieckUniverse|definition>>): ω ∈ U; every element of U is a subclass of U (transitive); every subclass of an element of U is an element of U (hereditary); the power set of an element of U is an element of U (powerful); for a subclass B of U, B is an element of U exactly when B is strictly smaller than U (tight); and with two elements a, b of U also {a, b} is an element of U (pairful).
+
+The textbook notion is the Grothendieck universe: [https://en.wikipedia.org/wiki/Grothendieck_universe|Wikipedia: Grothendieck universe].
+
+@ tarski-axiom | Tarski's axiom
+The axiom that every [[set]] is an element of some [[universe]] that is itself a set (<<AxmTarskiUniverses|axiom>>).
+
+@ dunaev-pair | Dunaev pair
+The ordered pair of [[mktd|MKTD]], written (A, B) (<<DefDunaevOrderedPair|definition>>). Write 1 = {∅} and 2 = {∅, {∅}}. Every element a of A is replaced by the set {{{{a}}}, 1}, and every element b of B by {{{{b}}}, 2}; (A, B) is the class of all these sets together with the two markers {∅, 1} and {∅, 2}.
+
+Only the elements of A and B are used, never A and B themselves, so A and B may be [[proper-class|proper classes]]. Proved in Obelisk: (A, B) = (C, D) implies A = C and B = D.
+
+Compare [[kuratowski-pair]].
+
+@ kuratowski-pair | Kuratowski pair
+The usual ordered pair of sets, {{a, a}, {a, b}} (<<DefKuratowskiPair|definition>>). It requires a and b to be [[set|sets]], because a [[proper-class|proper class]] cannot be an element of {a, a}. [[mktd|MKTD]] uses [[dunaev-pair|Dunaev pairs]] instead.
+
+@ formal-system | Formal system
+A precise description of which expressions are statements and which statements are derivable. In Obelisk a formal system consists of a [[framework]] and a list of [[axiom|axioms]].
+
+@ framework | Framework
+The logical part of a [[formal-system|formal system]]: the language, the form of its judgments and the rules of logic, without the axioms of class theory. Obelisk has two:
+
+MKTD1-framework: a classical sequent calculus. Its judgments have the form (T, Γ ⊢ φ), read "in the [[theory-symbols|theory]] T, the formula φ follows from the hypotheses Γ". The language can quote its own formulas ([[quotation]]).
+
+MKTD2-framework: a dependent type theory. Its judgments have the form p : A, read "p is a proof of the proposition A" ([[propositions-as-types]]).
+
+@ axiom | Axiom
+A statement that is accepted without proof. In Obelisk every axiom is built into a [[kernel]]; its entry has a status that begins with "Postulated" ([[status]]).
+
+@ mktd1 | MKTD1
+The first of Obelisk's two formal systems for [[mktd|MKTD]]. The name is used in three precise forms:
+
+MKTD1-framework: the rules of logic of MKTD1 (see [[framework]]).
+
+MKTD1-theory: all statements that can be derived in the MKTD1-framework from the MKTD axioms.
+
+MKTD1-system: the program that checks such derivations: the [[kernel]] in program/newchecker/ and the theorem library in program/types/, written in Standard ML. Synonym: MKTD1-prover.
+
+@ mktd2 | MKTD2
+The second of Obelisk's two formal systems for [[mktd|MKTD]]. The name is used in three precise forms:
+
+MKTD2-framework: the rules of logic of MKTD2, a classical dependent type theory (see [[framework]]).
+
+MKTD2-theory: all propositions that have a proof term in the MKTD2-framework from the MKTD axioms.
+
+MKTD2-system: the program that checks such proof terms: the [[kernel]] in program/dependent_typechecker.ML and program/dependent_eval.ML, with the library program/verified_theorems.ML. Synonym: MKTD2-prover.
+
+MKTD1 and MKTD2 are never merged. A translation program compares their statements; it does not transfer proofs.
+
+@ kernel | Kernel
+The small part of a proof checker that decides whether a proof is correct. All other parts (libraries, search procedures, page generators) can only propose proofs, and the kernel checks them. Obelisk has one kernel for [[mktd1|MKTD1]] and one for [[mktd2|MKTD2]].
+
+@ lcf | LCF approach
+A design for proof checkers, named after the LCF system of Robin Milner (1972). Theorems are values of an abstract type, and the only functions that create such values are the inference rules. A program can therefore obtain a theorem only by applying rules. The MKTD1 [[kernel]] follows it: the abstract type is called Thm.
+
+Reference: [https://en.wikipedia.org/wiki/Logic_for_Computable_Functions|Wikipedia: Logic for Computable Functions].
+
+@ derivation | Derivation
+A tree of inference-rule applications whose root is the statement proved. The MKTD1 [[kernel]] keeps the tree of every theorem and can check it again from the start.
+
+@ propositions-as-types | Propositions as types
+The reading used by [[mktd2|MKTD2]]: a proposition is a type, and a proof of it is a term of that type. For example, a proof of "A implies B" is a function that turns proofs of A into proofs of B.
+
+Reference: [https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence|Wikipedia: Curry–Howard correspondence].
+
+@ theory-symbols | 𝘛, 𝘍, 𝘌, 𝘞
+Names of theories that appear inside MKTD1 statements (T, Γ ⊢ φ):
+
+𝘛 is the base theory: a consistent theory whose axioms a program can list. 𝘍 is the theory of the [[intended-model|intended model]]: all sentences true in it. 𝘌 is an unspecified elementary metatheory, used for statements about provability. 𝘞 is a parameter that stands for any theory.
+
+@ intended-model | Intended model
+The universe of classes that the axioms of [[mktd|MKTD]] are meant to describe. Obelisk assumes, without proof, that the axioms of 𝘛 are true in it ([[foundational-assumption]]).
+
+@ foundational-assumption | Foundational assumption
+The belief, stated and not proved, that the axioms of 𝘛 are true in the [[intended-model|intended model]]. It implies that 𝘛 and 𝘍 are consistent.
+
+@ metalevel | Metalevel
+The small number shown in a box before a formula. 0 marks an ordinary statement about classes. Each [[quotation]] raises the number by one: a formula of metalevel 1 speaks about formulas of metalevel 0, for example that a formula is provable.
+
+@ quotation | Quotation and antiquotation
+Quotation ‹φ› turns the formula φ into an object that other formulas can speak about. Antiquotation ⟦u⟧ is the inverse step: inside a quotation, it inserts the formula that u stands for. Together they let MKTD1 state facts about its own formulas, such as [[holds|Holds]].
+
+@ holds | Holds
+Holds(T, Γ ⊢ φ) is the formula saying that the statement (T, Γ ⊢ φ) is derivable. It is a formula about a statement, not about classes.
+
+@ object-level | Object-level formula
+A formula that speaks only about classes. It contains no [[holds|Holds]], no [[quotation|antiquotation]] and no other symbol about syntax. Written Fm₀.
+
+@ stratification | Stratification
+The kernel rule that class comprehension {x | φ} and definitions accept only [[object-level|object-level formulas]] φ. Without it one could write a sentence that says of itself "I am not provable" and, together with the reflection rules, derive a contradiction.
+
+@ postulate | Unchecked postulate
+A statement that the MKTD1 [[kernel]] accepts through a general definition mechanism that performs no check. It acts as an [[axiom]]. Only a fixed list of names may use the mechanism, and their entries carry the status "Postulated (Unchecked Kernel Schema, Not Derived)" ([[status]]).
+
+@ entry | Entry
+One numbered item of the Obelisk catalogue: a definition, an axiom, a rule or a theorem. The number has the form section.position, for example 3.65. Every entry has its own page ([[entry-page|how to read it]]).
+
+@ status | Status of an entry
+What the [[kernel]] knows about an [[entry]]:
+
+Verified: the kernel checked a proof of exactly the stated formula.
+
+Postulated (Kernel Axiom): the statement is an [[axiom]] of the kernel.
+
+Postulated (Unchecked Kernel Schema, Not Derived): an [[postulate|unchecked postulate]].
+
+Definitional (Kernel AST): a definition registered in the kernel's definition store, which checks that the definition is well formed.
+
+Primitive / Derived Rule (Kernel): an inference rule of the kernel.
+
+Metatheorem (Holds by the Definition of F, Not a Kernel Rule): true because of how 𝘍 is defined ([[theory-symbols]]); not used by the kernel.
+
+Stated (No Kernel Proof Linked): the statement is written down, and no kernel proof exists yet.
+
+@ entry-page | Reading an entry page
+The rows of an [[entry]] page, from top to bottom:
+
+Num: the entry number. Title: a short name. Classification: definition, axiom, rule or theorem.
+
+Formula (Unicode), (LaTeX), (ANSII): the same formula in three notations. The boxed number before it is the [[metalevel]]. ANSII is plain ASCII text.
+
+Scheme of Types: the same formula with the types of its variables shown. Often it looks the same as the formula.
+
+Axioms Used, Definitions Used: the axioms and definitions on which the kernel proof depends, counted over the whole proof.
+
+Kernel Prf Nodes: the number of steps in the kernel's [[derivation]], counted without sharing repeated parts.
+
+Proof Term: the first levels of the derivation tree; deeper levels are shown as "...".
+
+Kernel Note: a short explanation of the proof and where it is in the code.
+
+Source Line: where the entry is defined in the source code.
+
+Verification: the [[status]].

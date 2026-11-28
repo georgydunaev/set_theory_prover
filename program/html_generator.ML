@@ -3573,6 +3573,7 @@ fun write_both rel_path content =
   end;
 
 use "symbol_pages.ML";
+use "glossary_page.ML";
 use "ast_linked_printer.ML";
 
 val personal_sym_count_str = Int.toString (List.length personal_symbol_pages);
@@ -3838,89 +3839,10 @@ fun render_changelog_page () =
     hdr ^ body ^ html_footer
   end;
 
-(* Render ML-Generated Glossary Page (generated/glossary.html) *)
+(* Render the glossary page (generated/glossary.html) from docs/glossary.txt (program/glossary_page.ML).
+   [WHY] one source for what words mean; links to catalogue entries are checked against entry_registry. *)
 fun render_glossary_page () =
-  let
-    val hdr = make_html_header (
-      "Obelisk Proof Assistant &mdash; Glossary &amp; Notation Disambiguation",
-      "Definitive mathematical glossary of Dunaev tagged ordered pairs, Dunaev class-lists, kernel context environments (&Delta; vs &Gamma;), and delimiter disambiguation matrix.",
-      "",
-      false
-    )
-    val body =
-      "  <section class=\"manual-section\" id=\"glossary\">\n" ^
-      "    <div class=\"section-header\">\n" ^
-      "      <h2>Class-Theoretic Glossary &amp; Disambiguation Matrix</h2>\n" ^
-      "      <p class=\"section-desc\">Authoritative reference specifications for foundational concepts in Morse-Kelley class theory with tagged pairs (MKTD1 / MKTD2).</p>\n" ^
-      "    </div>\n" ^
-      "    <div class=\"table-container\">\n" ^
-      "      <table class=\"section-external-table\">\n" ^
-      "        <thead>\n" ^
-      "          <tr>\n" ^
-      "            <th class=\"col-num\">Concept</th>\n" ^
-      "            <th class=\"col-entity\">Glossary Record (Internal Table)</th>\n" ^
-      "          </tr>\n" ^
-      "        </thead>\n" ^
-      "        <tbody>\n" ^
-      "          <tr id=\"dunaev-pair\" class=\"external-row\">\n" ^
-      "            <td class=\"external-num\"><a href=\"#dunaev-pair\" class=\"num-anchor\">01</a></td>\n" ^
-      "            <td class=\"external-entity\">\n" ^
-      "              <table class=\"internal-entity-table\">\n" ^
-      "                <tbody>\n" ^
-      "                  <tr><th class=\"field-name\">Term</th><td class=\"field-value\"><strong>Dunaev Tagged Ordered Pair (&lang;A, B&rang;<sub>D</sub>)</strong></td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Formal Definition</th><td class=\"field-value\"><code>(A, B)_D &equiv; mark(A, 1) &cup; mark(B, 2) = ({1} &times; A) &cup; ({2} &times; B)</code></td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Source Reference</th><td class=\"field-value\">Georgy Dunaev, <code>set_theory_prover/program/types/foundations.ML</code> (entries 3.76 <code>DefDunaevOrderedPair</code>, 3.77 <code>ThmDunaevFirstProjection</code>, 3.78 <code>ThmDunaevSecondProjection</code>).</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Soundness for Classes</th><td class=\"field-value\">In Morse-Kelley class theory, proper classes cannot be elements of other classes. Kuratowski pairs <code>{{a}, {a, b}}</code> require <code>a, b &isin; V</code> and fail for proper classes. Dunaev tagged pairs are universally sound for all classes (including V and On), satisfying &pi;<sub>1</sub>((A,B)_D) = A, &pi;<sub>2</sub>((A,B)_D) = B, and injectivity.</td></tr>\n" ^
-      "                </tbody>\n" ^
-      "              </table>\n" ^
-      "            </td>\n" ^
-      "          </tr>\n" ^
-      "          <tr id=\"dunaev-class-list\" class=\"external-row\">\n" ^
-      "            <td class=\"external-num\"><a href=\"#dunaev-class-list\" class=\"num-anchor\">02</a></td>\n" ^
-      "            <td class=\"external-entity\">\n" ^
-      "              <table class=\"internal-entity-table\">\n" ^
-      "                <tbody>\n" ^
-      "                  <tr><th class=\"field-name\">Term</th><td class=\"field-value\"><strong>Dunaev Class-List ([X<sub>1</sub>, ..., X<sub>n</sub>])</strong></td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Formal Definition</th><td class=\"field-value\">Inductive finite sequence using Dunaev tagged pairs: <code>[] &equiv; &empty;</code>, <code>[X] &equiv; (X, [])_D</code>, <code>[X<sub>1</sub>, X<sub>2</sub>] &equiv; (X_1, (X_2, [])_D)_D</code>.</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Source Reference</th><td class=\"field-value\">Georgy Dunaev, <code>set_theory_prover/program/types/foundations.ML</code> (entry 3.39: <code>DefClassLists</code>).</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Syntactic Role</th><td class=\"field-value\">Multi-argument class tuples, sequent hypothesis contexts &Gamma;, and explicit substitution environments without requiring higher-universe conglomerates.</td></tr>\n" ^
-      "                </tbody>\n" ^
-      "              </table>\n" ^
-      "            </td>\n" ^
-      "          </tr>\n" ^
-      "          <tr id=\"context-environments\" class=\"external-row\">\n" ^
-      "            <td class=\"external-num\"><a href=\"#context-environments\" class=\"num-anchor\">03</a></td>\n" ^
-      "            <td class=\"external-entity\">\n" ^
-      "              <table class=\"internal-entity-table\">\n" ^
-      "                <tbody>\n" ^
-      "                  <tr><th class=\"field-name\">Term</th><td class=\"field-value\"><strong>Kernel Context Environments (&Delta; vs &Gamma;)</strong></td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Variable Signature &Delta;</th><td class=\"field-value\">Declares object-language variables and their sorts: <code>&Delta; = { z : Class, A : Class, F : Class }</code>. Scoped by universal binders (<code>ELam</code>).</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Hypothesis Context &Gamma;</th><td class=\"field-value\">Stores local propositional assumptions: <code>&Gamma; = { hIn : (z &isin; {x | &perp;}) }</code>. Scoped by implication binders (<code>EFn</code>).</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Judgement Form</th><td class=\"field-value\">In <code>&Delta;; &Gamma; &vdash; e : T</code>, &Delta; scopes free variables while &Gamma; scopes active proof hypotheses.</td></tr>\n" ^
-      "                </tbody>\n" ^
-      "              </table>\n" ^
-      "            </td>\n" ^
-      "          </tr>\n" ^
-      "          <tr id=\"overloaded-delimiters\" class=\"external-row\">\n" ^
-      "            <td class=\"external-num\"><a href=\"#overloaded-delimiters\" class=\"num-anchor\">04</a></td>\n" ^
-      "            <td class=\"external-entity\">\n" ^
-      "              <table class=\"internal-entity-table\">\n" ^
-      "                <tbody>\n" ^
-      "                  <tr><th class=\"field-name\">Term</th><td class=\"field-value\"><strong>Overloaded Delimiters Disambiguation Matrix</strong></td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">&LeftDoubleBracket; ... &RightDoubleBracket; (U+27E6/U+27E7)</th><td class=\"field-value\">Antiquotation <code>&LeftDoubleBracket;e&RightDoubleBracket;</code> (constructor <code>EAnti</code>) only. Evaluation is the separate constructor <code>EEval</code>, written <code>eval(e)</code>.</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">[ ... ] (Square Brackets)</th><td class=\"field-value\">Relational image <code>f[A]</code> vs Dunaev class-list <code>[X<sub>1</sub>, ..., X<sub>n</sub>]</code> vs premise judgement list <code>[J<sub>1</sub>, ..., J<sub>k</sub>] &vdash; &phi;</code>.</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Set(X) vs isSet(X)</th><td class=\"field-value\"><code>Set(X)</code> is ASCII surface token in <code>.nbg</code> syntax; rendered as predicate <code>isSet(X)</code> (&exist;Y(X &isin; Y)) to distinguish from the class sort <code>Set</code>.</td></tr>\n" ^
-      "                </tbody>\n" ^
-      "              </table>\n" ^
-      "            </td>\n" ^
-      "          </tr>\n" ^
-      "        </tbody>\n" ^
-      "      </table>\n" ^
-      "    </div>\n" ^
-      "  </section>\n"
-  in
-    hdr ^ body ^ html_footer
-  end;
+  GlossaryPage.render (List.map (fn (n, _) => n) entry_registry) "../docs/glossary.txt";
 
 (* Render ML-Generated Directory Index Page (generated/index.html) *)
 fun render_generated_index_page () =
@@ -3947,8 +3869,8 @@ fun render_generated_index_page () =
       ("17", "nbg_library.json", "MKTD2-system Machine-Readable Library", "JSON Export", "nbg_html_generator.ML from verified_theorems.ML", "239 type-checked MKTD2-theory records in structured JSON format."),
       ("18", "output.txt", "Plain-Text Kernel Entity Database", "Plain Text", "html_generator.ML from newchecker.ML", "Clean plain-text dump of all " ^ total_entry_count_str ^ " entries (" ^ full_range_plain ^ ")."),
       ("19", "changelog.html", "Kernel Entity Database & Presentation Changelog", "HTML Document", "html_generator.ML", "Documented changelog of additions (Dunaev pairs, Dunaev class-lists, Incompleteness, Metatheory), renumberings, and presentation pipeline revisions."),
-      ("20", "glossary.html", "Glossary of Class-Theoretic Terminology & Notation Disambiguation", "HTML Glossary", "html_generator.ML from docs/glossary.md", "Formal definitions of Dunaev tagged ordered pairs, Dunaev class-lists, context environments (Delta vs Gamma), and delimiter disambiguation matrix."),
-      ("21", "certificates/nbg_propositions_as_types.lp", "MKTD2-system Dedukti / Lambdapi Proof Certificate", "LambdaPi Certificate", "export_certificates_and_bundles.ML from nbg_compiler.ML & nbg_dedukti_exporter.ML", "20 mechanically type-checked MKTD2-theory theorems exported in Dedukti 2.7 / Lambdapi (.lp) proof format under the de Bruijn criterion."),
+      ("20", "glossary.html", "Glossary", "HTML Glossary", "glossary_page.ML from docs/glossary.txt", "What the words used on the site mean, in plain language."),
+      ("21", "certificates/nbg_propositions_as_types.lp", "MKTD2-system Lambdapi export (experimental)", "Lambdapi file", "export_certificates_and_bundles.ML from nbg_compiler.ML & nbg_dedukti_exporter.ML", "Experimental export of NBG proofs to the Lambdapi format. Not checked with Lambdapi or Dedukti, so not a certificate."),
       ("22", "certificates/recursion_theorem_zf.cert.json", "Dedekind-Peano & ZF Recursion Theorem Proof Certificate", "JSON Certificate", "export_certificates_and_bundles.ML from peano_inductive_recursion.ML", "Machine-checkable proof certificate metadata and SHA-256 seal for the recursion theorem verified in PeanoInductiveRecursion."),
       ("23", "export/ObeliskTheorems.lean", "Lean 4 Mechanized Set/Class Theorem Export Bundle", "Lean 4 Source", "export_certificates_and_bundles.ML from nbg_compiler.ML & verified_theorems.ML", "Lean 4 export bundle (namespace Obelisk.Export) of core verified MKTD2-theory theorems (Russell non-sethood, Cantor diagonal, Schroeder-Bernstein, set algebra)."),
       ("24", "export/obelisk_unfolded.ML", "Monolithic Unfolded Obelisk SML'97 / PolyML / CakeML Bundle", "Standard ML Source", "export_certificates_and_bundles.ML from program/*.ML", "Self-contained monolithic SML'97 compilation unit inlining all 41 ordered kernel, compiler, and proof modules without PolyML.use pragmas."),

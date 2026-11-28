@@ -6,6 +6,14 @@ lost: restore any of them with
     git -C /botworkspace/set_theory_prover log --diff-filter=D --format=%h -1 -- <path>
     git -C /botworkspace/set_theory_prover show <hash>^:<path>
 
+## 2026-11-28: `docs/glossary.md` replaced by `docs/glossary.txt`
+
+`docs/glossary.md` defined the Dunaev pair as (A, B) = ({1} x A) u ({2} x B), which is not the
+definition (3.76), and cited entry 3.39 as `DefClassLists` (3.39 is the Pi model). The glossary
+page was hand-coded in `html_generator.ML` while claiming to be built from that file. Now
+`docs/glossary.txt` is the single source, and `program/glossary_page.ML` builds the page and
+rejects links to unknown terms or entries.
+
 ## 2026-11-28: Python tools and tests retired (moved to `archive/python_2026-11-28/`)
 
 A sweep ran all 52 `tests/*.py` once (none was in the gate, and `pytest` was not installed).

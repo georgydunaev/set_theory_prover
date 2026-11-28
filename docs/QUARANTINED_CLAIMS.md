@@ -1,0 +1,21 @@
+# Quarantined claims
+
+Statements removed from public pages because Obelisk neither proves them nor cites a source for
+them. A claim may return only with a kernel proof or a precise literature reference, and then in
+the wording of the glossary (`docs/glossary.txt`). Removed 2026-11-28 from
+`obeliskproofassistant.github.io/about.html` ("Theory at a Glance") unless noted otherwise.
+
+| # | Claim as it was shown | Why it was removed | What would allow it back |
+|---|---|---|---|
+| 1 | "Strictly stronger than NBG, which restricts φ to quantify only over sets (Δ₀-comprehension)." | "Δ₀" is wrong: NBG allows any formula whose quantifiers range over sets, not only bounded ones. "Strictly stronger" is a consistency-strength statement with no source. | A citation for MK > NBG in consistency strength; the glossary entry `nbg` already gives the correct comprehension restriction. |
+| 2 | "Core MKTD strictly exceeds ZFC and NBG (proves Con(ZFC) and Con(NBG); consistency provable in ZFC + ∃ strongly inaccessible κ); with Tarski universes it provides a proper class of strongly inaccessible cardinals." | Several consistency-strength results, none proved in Obelisk, no references. Entry number given as 3.74; Tarski's axiom is 3.70. | References (e.g. a textbook on MK and inaccessible cardinals) for each statement, stated for MKTD exactly. |
+| 3 | "Proves Con(ZFC) and Con(NBG). Stronger than second-order arithmetic and predicative class theories." | Same as 2; "predicative class theories" undefined. | As 2. |
+| 4 | "MKTD1-prover checks derivation trees over formula-expression data with explicit side conditions; MKTD2-prover checks λ-terms inhabiting proposition-types via bidirectional typing." | Correct in spirit but unreadable for a newcomer. | Replaced by the glossary entries `mktd1`, `mktd2`, `framework`. |
+| 5 | "Relative Soundness: assuming consistency of the MKTD axioms, there is no closed proof term e with ∅ ⊢ e : ⊥." | A soundness theorem about the kernels; never proved (neither on paper nor mechanically). | A soundness proof of the kernel rules relative to the intended model (the model articles `docs/models/mktd{1,2}_model.tex` are the place). |
+| 6 | "Subject Reduction: if Γ ⊢ e : T and e →βδ e', then Γ ⊢ e' : T." | A metatheorem of MKTD2; not proved. | A proof in `docs/models/mktd2_model.tex`. |
+| 7 | "Decidability of Definitional Equality: term normalization is deterministic and terminating for all registered kernel definitions." | Termination is not proved; the evaluator uses fuel (a step bound). | A termination proof, or the honest statement "conversion is checked with a step bound". |
+| 8 | "Conservativity of Definitions: ordinary definitions are checked ... which makes them conservative." | The checks (closed body, no circularity, matching parameters) do not by themselves prove conservativity. | A proof that each definition form is conservative over MKTD. |
+| 9 | "Trusted Computing Base: strictly confined to the Standard ML checker (newchecker.ML / nbg_compiler.ML), primitive rules (Modus Ponens, Generalisation), and primitive set-theoretic axioms." | Wrong: nbg_compiler.ML is an untrusted front end (FACTBOOK §1); the MKTD2 kernel is dependent_typechecker.ML + dependent_eval.ML; the TCB also includes Poly/ML and the unchecked postulates. | A short, exact TCB list in FACTBOOK, then a link to it. |
+| 10 | "Classical axioms such as Excluded Middle and Global Choice appear in proof terms as uninterpreted constants in the signature Δ." | Not checked against the current MKTD2 context (the classical postulates are ax_dneg_elim and ax_peirce). | The list generated from `docs/MKTD2_AXIOM_FOOTPRINT.txt`. |
+| 11 | "Proof Irrelevance: ... any two proofs of the same proposition P are epistemically equivalent certificates." | "Epistemically equivalent" has no definition. | Not needed. |
+| 12 | about.html: "LambdaPi / Dedukti Proof Certificate: independently verifiable LF proof terms"; generated/index.html: "20 mechanically type-checked MKTD2-theory theorems exported in Dedukti 2.7 / Lambdapi ... under the de Bruijn criterion" | No Lambdapi or Dedukti checker is installed and none was ever run on the files. | Run `lambdapi check` on the export, then call it a certificate. |

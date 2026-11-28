@@ -46,7 +46,7 @@ What is proved, and from which axioms, is reported only by generated output:
 - `FACTBOOK.md`: what the entities are (normative).
 - `NOTATION.txt`: concrete notation in LaTeX, Unicode and ASCII (published on the website).
 - `docs/PRESENTATION_RULES.md`: how the website displays formulas and symbols.
-- `docs/glossary.md`: glossary of terms.
+- `docs/glossary.txt`: the glossary (source of `generated/glossary.html`, built by `program/glossary_page.ML`).
 - `docs/MATHEMATICAL_POINTS_OF_VIEW.md`, `docs/DECLARATION_OF_PRINCIPLES.md`: design rationale.
 - `PROJECT.dev.md`: workflow and commands for contributors and agents.
 - `docs/REMOVED_DOCUMENTS.md`: what was removed and how to restore it.
