@@ -1829,6 +1829,7 @@ fun raw_kernel_witness (ename: string) : Thm option =
     | "ThmOmegaTransitive"           => SOME thm_3_61_omega_transitive
     | "ThmOmegaOrdinal"              => SOME thm_3_62_omega_ordinal
     | "ThmOmegaInOrdinals"           => SOME thm_3_63_omega_in_on
+    | "ThmOmegaCardinal"             => SOME thm_3_65_omega_cardinal
     | "ThmOrdinalsCardinal"          => SOME thm_3_66_on_card_sub_on
     | "ThmUniversalClassNotCardinal" => SOME thm_3_67_v_not_cardinal
     | "ThmUniversalClassIsUniverse"  => SOME (v_universe_thm ())
@@ -2491,11 +2492,11 @@ fun prf_constructor_table (ename: string) : string =
     | "ThmOmegaInductive"            => "thm_3_59_omega_inductive (PKernelDef_prf / PAndR_prf / PForaR_prf)"
     | "ThmOrdinalsInductive"         => "thm_3_60_on_inductive (PKernelDef_prf / PPowSetAx_prf / PHeredityAx_prf / PComprAx_prf)"
     | "ThmOmegaTransitive"           => "thm_3_61_omega_transitive (PTransDef_prf / PSubDef_prf / PComprAx_prf)"
-    | "ThmOmegaOrdinal"              => "(no kernel proof term linked)"
+    | "ThmOmegaOrdinal"              => "thm_3_62_omega_ordinal (types/universe_definitions.ML, section 14)"
     | "ThmOmegaInOrdinals"           => "thm_3_63_omega_in_on (PMP_prf / POmegaSetAx_prf / PComprAx_prf)"
     | "DefIsCardinal"                => "thm_3_64_is_cardinal_def (PKernelDef_prf)"
-    | "ThmOmegaCardinal"             => "(no kernel proof term linked)"
-    | "ThmOrdinalsCardinal"          => "(no kernel proof term linked)"
+    | "ThmOmegaCardinal"             => "thm_3_65_omega_cardinal (types/omega_cardinal.ML: |omega| = omega by EpsIndAx, finite pigeonhole and the identity on omega)"
+    | "ThmOrdinalsCardinal"          => "thm_3_66_on_card_sub_on (K := V; PSizeLimAx_prf / PCardLessOrderAx_prf / PKernelDef_prf)"
     | "ThmUniversalClassNotCardinal" => "thm_3_67_v_not_cardinal (PNegR_prf / PPairSetAx_prf / PLeftInSoundAx_prf / PKernelDef_prf)"
     | "DefGrothendieckUniverse"      => "PUniverseDef_prf (U)"
     | "ThmUniversalClassIsUniverse"  => "v_universe_thm (PAndR_prf / POmegaSetAx_prf / PHeredityAx_prf / PPowSetAx_prf / PSizeLimAx_prf / PPairSetAx_prf)"

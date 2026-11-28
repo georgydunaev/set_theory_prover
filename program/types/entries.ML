@@ -1325,7 +1325,7 @@ fun omega_card_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_card_thm_entry_fm),
-  field_opt_comment = SOME "Not proved yet. Plan: Card(\207\137) by 3.64 DefIsCardinal with K := \207\137, so |\207\137| = \207\137 is needed (3.41 DefCardinality). \207\137 \226\138\134 |\207\137| requires the finite pigeonhole principle (no injection of \207\137 into a natural number, by induction on \207\137); |\207\137| \226\138\134 \207\137 requires \207\137 \226\137\188 \207\137, i.e. the identity on \207\137 as an injective class function. Neither lemma is in the library yet.",
+  field_opt_comment = SOME "Kernel proof term thm_3_65_omega_cardinal (types/omega_cardinal.ML, exact statement Card(\207\137)): by 3.64 DefIsCardinal with K := \207\137 it suffices that |\207\137| = \207\137 (3.41 DefCardinality). |\207\137| \226\138\134 \207\137 because \207\137 \226\137\188 \207\137, witnessed by the identity {p | \226\136\131k((k \226\136\136 \207\137) \226\136\167 (p = (k, k)))}, an injective class function (Dunaev pairs of sets are sets, as subclasses of \240\157\146\171\226\129\180(k)). \207\137 \226\138\134 |\207\137| combines two inductions: every ordinal a satisfies n \226\136\136 a or a \226\138\134 n for n \226\136\136 \207\137 (EpsIndAx), and the finite pigeonhole principle \194\172(\207\137 \226\137\188 n) for n \226\136\136 \207\137 (induction on n over classes X with no \226\136\136-maximal element, so no new functions are built).",
   field_cmd         = Unit_id
 };
 

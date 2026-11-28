@@ -2,7 +2,7 @@
 
 **Project:** set_theory_prover
 **Importance:** 4/10
-**State:** opened
+**State:** closed
 **Labels:** 
 
 ## Description
@@ -16,3 +16,16 @@ Card(omega) follows from 3.64 DefIsCardinal with K := omega once |omega| = omega
 Then: |omega| c= omega via a := omega; omega c= |omega| via ordinal trichotomy and (2).
 
 Done when: the export shows 3.65 Verified (witness proves exactly Card(omega)).
+
+## Status 2026-11-28
+Proved in `program/types/omega_cardinal.ML` (loaded by `types/foundations.ML` after
+`types/let_subst.ML`; every theorem re-derived at load time by checkPipeline + slow_check):
+- `thm_omega_finite_sub`: forall n in omega, forall y in On, y c= n --> (y = n \/ y in n)
+- `thm_on_omega_compare`: forall a in On, forall n in omega, n in a \/ a c= n (EpsIndAx)
+- `thm_omega_pigeonhole`: forall n in omega, ~(omega <= n) (induction over classes X with
+  no in-maximal element; no new function is constructed)
+- `thm_dunaev_pair_diag_set`: forall k, k set --> (k, k) set ((k, k) c= P(P(P(P(k)))))
+- `thm_omega_lesseq_self`: omega <= omega (identity {p | exists k in omega. p = (k, k)})
+- `thm_omega_card_eq`: |omega| = omega
+- `thm_3_65_omega_cardinal`: Card(omega), linked in html_generator.ML as the 3.65 witness.
+No choice, size-limitation or cardinal-order axiom is used.

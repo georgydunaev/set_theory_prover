@@ -8009,8 +8009,8 @@ val (
         close_forall_direct vF (close_forall vx th_eq)
       end
 
-    (* 10. 3.64 DefIsCardinal, 3.66 ThmOrdinalsCardinal (3.65 ThmOmegaCardinal is not proved yet;
-           see its catalogue comment) *)
+    (* 10. 3.64 DefIsCardinal, 3.66 ThmOrdinalsCardinal (3.65 ThmOmegaCardinal is proved in
+           types/omega_cardinal.ML, loaded after this file) *)
     val th_3_64_iscard = is_cardinal_def_thm ()
     val th_3_66_on_card =
       let
