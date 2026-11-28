@@ -19,4 +19,12 @@ foundational assumption instead (FACTBOOK §2).
 | `MKTD2/Examples.lean` | `#guard` regression tests (capture, shadowing, δ, transport) | `sym_derivable` (uses `native_decide`) |
 | `MKTD2/Logic.lean` | logic encodings in the intended model | `orE_iff`, `existsP_iff`, `dnegElim_iff_peirce` |
 
+**What these models do not cover** (external report 2026-11-28, GitLab #8108). The soundness
+results above are about the idealised calculi, not about the SML kernels. Not modelled: in MKTD1
+the conglomerate types (`Huge_Col`, e.g. `Set`, `Void`), the typed objects `VDec`, the polymorphic
+injection `ELOS`, substitution under antiquotation/evaluation, and the kernel definition store;
+in MKTD2 named binders (the model uses de Bruijn indices, so `alphaEqEnv` is not modelled). The
+two kernel contradictions of that report (#8109, #8110) lay exactly in these parts; the regression
+tests are SML slices `l` and `m` of `tools/verify_kernels.sh`.
+
 Check the axioms of a theorem with `#print axioms` (e.g. `check_sound` uses only `propext` and `Quot.sound`).

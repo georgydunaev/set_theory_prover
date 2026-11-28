@@ -810,7 +810,7 @@ val def_uniq_binder_cert : KernelDefinitions.def_cert =
             EInject (HP (TpNeg (EInject (HP (TpIFV (EVar g, EInject (HLT (VFm (EVar gphi)))))))))
           val v_ne_w =
             EInject (HP (TpNeg (EInject (HP (TpIFV (EVar gv,
-              EInject (HLT (VFm (Fm_EQuote (EInject (HP (TpEq (EVar nw, EVar nw))))))))))))
+              EInject (HLT (VFm (Fm_EQuote (EInject (HP (TpEq (EVar nw, EVar nw)))))))))))))
           val side = EInject (HP (TpAnd (v_ne_w, EInject (HP (TpAnd (not_ifv_phi gv, not_ifv_phi gw))))))
           val ant = EInject (HP (TpUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (vz, TClass), phi)))))
           val kon =
@@ -2572,9 +2572,8 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
 
     fun build_thm_4_04 () =
       let open GlobVar in
-        Thm.KernelDef def_uniq_binder_cert [
-          LVariable_id vphi, LVariable_id vz, LVariable_id vx, LVariable_id vy
-        ]
+        (* the certificate's own variables, so the list cannot go out of step (#8112) *)
+        Thm.KernelDef def_uniq_binder_cert (KernelDefinitions.def_vars def_uniq_binder_cert)
       end
 
     fun build_thm_4_05 () =
