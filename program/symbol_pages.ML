@@ -208,6 +208,19 @@ fun role_text (r: symbol_role) : string =
     | RoleMetatheory => "notation of the metatheory (not in either formal language)"
     | RoleOverview => "overview of several symbols";
 
+fun role_short (r: symbol_role) : string =
+  case r of
+      RoleTheory => "theory"
+    | RoleLogic => "logical"
+    | RoleMeta => "reflective"
+    | RoleJudgement => "judgement"
+    | RoleNotation => "notation"
+    | RoleSort => "sort"
+    | RoleVariable => "variables"
+    | RoleAnnotation => "annotation"
+    | RoleMetatheory => "metatheory"
+    | RoleOverview => "overview";
+
 fun system_text (sy: symbol_system) : string =
   case sy of
       InMKTD1 => "MKTD1"
@@ -1770,7 +1783,7 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
             "  <section class=\"manual-section\" id=\"symbol-defining-axioms\">\n" ^
             "    <div class=\"section-header\">\n" ^
             "      <h2>Minimal Defining &amp; Axiomatizing Laws (Rendered Directly from Kernel Entries)</h2>\n" ^
-            "      <p class=\"section-desc\">Minimal necessary formal definitions, axioms, or inference rules for this symbol, linking directly to each law's standalone personal page under <code>generated/proofs/</code>.</p>\n" ^
+            "      <p class=\"section-desc\">Minimal necessary formal definitions, axioms, or inference rules for this symbol, linking to each law's page under <code>generated/proofs/</code>.</p>\n" ^
             "    </div>\n" ^
             "    <div class=\"table-container\">\n" ^
             "      <table class=\"section-external-table\">\n" ^
@@ -1900,78 +1913,22 @@ fun render_personal_symbols_index () =
   let
     fun number_list _ [] = []
       | number_list i (x :: xs) = (i, x) :: number_list (i + 1) xs
-    fun render_row (idx, (slug, sym_uni, sym_ltx, raw_title, category, sig_str, summary, _, _, _)) =
+    (* [WHY] the index is a compact table; signature, laws, summary and the three renderings are
+       on each symbol's own page and are not repeated here (#8107) *)
+    fun render_row (idx, (slug, sym_uni, _, raw_title, _, _, _, _, _, _)) =
       let
         val title = clean_symbol_page_title raw_title
         val sym_ansii = trim_spaces (unicode_str_to_ansii sym_uni)
         val num_str = if idx < 10 then "0" ^ Int.toString idx else Int.toString idx
-        val (form_id, form_num, _, _, _) = symbol_formation_rule_info slug
-        val (_, _, _, wanted_titles) = symbol_page_kernel_metadata slug
-        val matching_entries = find_matching_kernel_entries wanted_titles
-        val law_chips =
-          ("<a href=\"../proofs/" ^ form_id ^ ".html\" class=\"sym-link\"><code>" ^ form_id ^ "</code> (" ^ form_num ^ ")</a>") ::
-          (List.map (fn ((num, _, _, _, _, _), _) =>
-            let
-              val cnum = clean_plain_text num
-              val ename = lookup_entry_name cnum
-            in
-              "<a href=\"../proofs/" ^ ename ^ ".html\" class=\"sym-link\"><code>" ^ html_escape ename ^ "</code> (" ^ cnum ^ ")</a>"
-            end) matching_entries)
-        val laws_summary_html = String.concatWith " &middot; " law_chips
       in
-        "      <tr id=\"psym-" ^ num_str ^ "\" class=\"external-row\">\n" ^
-        "        <td class=\"external-num\"><a href=\"" ^ slug ^ "\" class=\"num-anchor\">" ^ num_str ^ "</a></td>\n" ^
-        "        <td class=\"external-entity\">\n" ^
-        "          <table class=\"internal-entity-table\">\n" ^
-        "            <tbody>\n" ^
-        "            <tr class=\"row-unicode\">\n" ^
-        "              <th class=\"field-name\">Symbol (Unicode)</th>\n" ^
-        "              <td class=\"field-value formula-cell\">\n" ^
-        "                <div class=\"formula-unicode\"><a href=\"" ^ slug ^ "\" class=\"sym-link\">" ^ html_escape sym_uni ^ "</a></div>\n" ^
-        "              </td>\n" ^
-        "            </tr>\n" ^
-        "            <tr class=\"row-latex\">\n" ^
-        "              <th class=\"field-name\">Symbol (LaTeX)</th>\n" ^
-        "              <td class=\"field-value formula-cell\">\n" ^
-        "                <div class=\"formula-latex\">\\(\\href{" ^ slug ^ "}{" ^ sym_ltx ^ "}\\) &nbsp; <code style=\"font-size:0.82rem; color:#94a3b8;\">" ^ html_escape sym_ltx ^ "</code></div>\n" ^
-        "              </td>\n" ^
-        "            </tr>\n" ^
-        "            <tr class=\"row-ansii\">\n" ^
-        "              <th class=\"field-name\">Symbol (ASCII)</th>\n" ^
-        "              <td class=\"field-value formula-cell\">\n" ^
-        "                <div class=\"formula-ansii\"><a href=\"" ^ slug ^ "\" class=\"sym-link\"><code>" ^ html_escape sym_ansii ^ "</code></a></div>\n" ^
-        "              </td>\n" ^
-        "            </tr>\n" ^
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">Page</th>\n" ^
-        "              <td class=\"field-value entry-title-cell\"><a href=\"" ^ slug ^ "\" class=\"sym-link\"><strong>" ^ title ^ "</strong> (<code>symbols/" ^ slug ^ "</code>)</a></td>\n" ^
-        "            </tr>\n" ^
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">Category &amp; Signature</th>\n" ^
-        "              <td class=\"field-value\"><span class=\"badge badge-def\">" ^ category ^ "</span> &nbsp; <code>" ^ html_escape sig_str ^ "</code></td>\n" ^
-        "            </tr>\n" ^
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">Theory</th>\n" ^
-        "              <td class=\"field-value\">" ^ symbol_language slug ^ "</td>\n" ^
-        "            </tr>\n" ^
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">Kind of Symbol</th>\n" ^
-        "              <td class=\"field-value\">" ^ symbol_kind_html slug ^ "</td>\n" ^
-        (if has_laws slug then
-        "            </tr>\n" ^
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">Defining &amp; Formation Laws</th>\n" ^
-        "              <td class=\"field-value\">" ^ laws_summary_html ^ "</td>\n"
-         else "") ^
-        "            </tr>\n" ^
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">Summary</th>\n" ^
-        "              <td class=\"field-value\">" ^ summary ^ "</td>\n" ^
-        "            </tr>\n" ^
-        "            </tbody>\n" ^
-        "          </table>\n" ^
-        "        </td>\n" ^
-        "      </tr>\n"
+        "          <tr id=\"psym-" ^ num_str ^ "\">\n" ^
+        "            <td class=\"col-num\"><a href=\"" ^ slug ^ "\" class=\"num-anchor\">" ^ num_str ^ "</a></td>\n" ^
+        "            <td><a href=\"" ^ slug ^ "\" class=\"sym-link\">" ^ html_escape sym_uni ^ "</a></td>\n" ^
+        "            <td><code>" ^ html_escape sym_ansii ^ "</code></td>\n" ^
+        "            <td><a href=\"" ^ slug ^ "\" class=\"sym-link\">" ^ title ^ "</a></td>\n" ^
+        "            <td>" ^ symbol_language slug ^ "</td>\n" ^
+        "            <td>" ^ String.concatWith ", " (List.map role_short (#1 (symbol_role_info slug))) ^ "</td>\n" ^
+        "          </tr>\n"
       end
     val symbol_pages_only = List.filter (fn (slug, _, _, _, _, _, _, _, _, _) => not (is_overview_symbol_page slug)) personal_symbol_pages
     val overview_pages = List.filter (fn (slug, _, _, _, _, _, _, _, _, _) => is_overview_symbol_page slug) personal_symbol_pages
@@ -1981,7 +1938,7 @@ fun render_personal_symbols_index () =
         "        <li><a href=\"" ^ slug ^ "\" class=\"sym-link\"><strong>" ^ clean_symbol_page_title raw_title ^ "</strong></a> (<code>symbols/" ^ slug ^ "</code>)</li>\n") overview_pages)
     val hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Symbol Pages (<code>generated/symbols/</code>)",
-      "Dedicated reference pages explaining quotation/antiquotation (<code>\226\128\185...\226\128\186</code>, <code>\226\159\166...\226\159\167</code>), encoding/decoding (<code>Enc</code>, <code>Dec</code>), embedding (<code>Emb</code>), valuation (<code>\206\188_A</code>), conglomerate types (<code>Class</code>, <code>Type</code>), binders, and dependent conditionals (<code>" ^ sIfDep ^ "</code>) in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>.",
+      "A page for every symbol of MKTD1 and MKTD2 and of their notation, with its kind and the formal system it belongs to.",
       "../",
       false
     )
@@ -1989,14 +1946,18 @@ fun render_personal_symbols_index () =
       "  <section class=\"manual-section\" id=\"personal-symbols-index\">\n" ^
       "    <div class=\"section-header\">\n" ^
       "      <h2>Symbol Pages (" ^ Int.toString (List.length symbol_pages_only) ^ " Symbols)</h2>\n" ^
-      "      <p class=\"section-desc\">Every metatheoretic, reflection, type, binder, and structural symbol in <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong> links directly to its corresponding personal page below rather than to an unrelated theorem.</p>\n" ^
+      "      <p class=\"section-desc\">One row per symbol; the page of a symbol gives its signature, its laws and its LaTeX form. <em>Kind</em>: theory = a predicate, operation or constant of MKTD; logical = connective, quantifier or type former; reflective = speaks about syntax or derivability; judgement = forms a judgement, not a formula; notation = punctuation or part of a binder; sort = name of a sort or type; annotation = only in displayed schemes of types; metatheory = in neither formal language (<a href=\"../glossary.html#symbol\" class=\"sym-link\">what \"symbol\" means</a>).</p>\n" ^
       "    </div>\n" ^
       "    <div class=\"table-container\">\n" ^
       "      <table class=\"section-external-table\">\n" ^
       "        <thead>\n" ^
       "          <tr>\n" ^
-      "            <th class=\"col-num\">ID</th>\n" ^
-      "            <th class=\"col-entity\">Symbol Page</th>\n" ^
+      "            <th class=\"col-num\">No.</th>\n" ^
+      "            <th>Symbol</th>\n" ^
+      "            <th>ASCII</th>\n" ^
+      "            <th>Page</th>\n" ^
+      "            <th>Formal system</th>\n" ^
+      "            <th>Kind</th>\n" ^
       "          </tr>\n" ^
       "        </thead>\n" ^
       "        <tbody>\n" ^
