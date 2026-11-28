@@ -169,6 +169,52 @@ $\mathsf{CtxIFV}$, antiquotation, evaluation, $\mathsf{FV}$, $\mathsf{CtxFV}$ an
 (\code{KernelDefinitions.is\_object\_level\_fm0}, FACTBOOK~\S3). Class comprehension and kernel
 definitions accept only $\Fm_0$. This blocks the diagonal lemma for $(\F,[\,]\vdash\cdot)$.
 
+\paragraph{Why a restriction is needed.} Suppose a sentence $G$ with
+$G\leftrightarrow\neg\Holds(\F,[\,]\vdash\q{G})$ were derivable in $\F$. Since $\F$ decides every
+sentence (3.74), $\F$ proves $G$ or $\neg G$. In the first case $\mathsf{Omnis}$ gives
+$\Holds(\F,[\,]\vdash\q{G})$, in the second case the equivalence gives it, and then
+$\mathsf{Credo}$ gives $G$. Either way $\F$ is inconsistent, so $M$ could not exist. This is an
+argument about $\F$; the kernel has no rule for 3.74 and does not derive the contradiction itself.
+
+\subsection{Proposal: stratification by metalevel (for review, ticket \#8104)}
+The rule ``comprehension and definitions take only $\Fm_0$'' is sufficient but strong: no class
+can be defined from syntax or from derivability. The proposal below keeps the diagonal sentence
+impossible and allows such classes. It is \emph{not} implemented; it is written down for review.
+
+\begin{enumerate}
+\item \textbf{Levels.} Formulas and class terms carry a level $n\ge0$:
+$\Fm_0\subset\Fm_1\subset\cdots$ and $\Class_0\subset\Class_1\subset\cdots$. $\Fm_0$ and
+$\Class_0$ are the present object level.
+\item \textbf{Codes are typed by level.} A quotation $\q{\varphi}$ of $\varphi\in\Fm_n$ has sort
+$\Expr{\Fm_n}$; an antiquotation $\aq{u}$ of $u:\Expr{\Fm_n}$ is a formula of $\Fm_n$.
+Syntactic operations (substitution, $\mathsf{FV}$, $\mathsf{FFI}$, $\mathsf{Enc}$, $\mathsf{Dec}$)
+preserve the level of the codes they act on.
+\item \textbf{Derivability goes one level up.} For a statement $S$ whose formula is in $\Fm_n$,
+$\Holds(S)\in\Fm_{n+1}$. The same holds for $\mathsf{eval}$.
+\item \textbf{Comprehension at every level.} For $\varphi\in\Fm_n$, $\{x\mid\varphi\}$ is a
+term of $\Class_n$, and a term of $\Class_n$ occurs only in formulas of level $\ge n$. Definitions
+and quantifier instances follow the same rule.
+\end{enumerate}
+
+\emph{Why the diagonal sentence cannot be formed.} A fixed point
+$G\leftrightarrow\psi(\q{G})$ needs $\q{G}$ to be an argument of $\psi$. If $\psi$ uses
+$\Holds$ on codes of $\Fm_n$, then $\psi\in\Fm_{n+1}$ and so $G\in\Fm_{n+1}$; but $\psi$ accepts only
+codes in $\Expr{\Fm_n}$, and $\q{G}$ is in $\Expr{\Fm_{n+1}}$. This is Tarski's hierarchy of
+truth predicates, with $\Holds(\F,[\,]\vdash\cdot)$ on $\Fm_n$ as the truth predicate of level $n$.
+
+\emph{What does not work.} Allowing only the syntactic symbols ($\mathsf{FV}$, $\mathsf{FFI}$,
+$\mathsf{Enc}$, substitution) in comprehension, without levels, is not safe: they define the
+diagonal substitution function, and $\Holds$ may already occur in formulas, so the sentence $G$
+above could be written. The levels, not the choice of symbols, are what blocks it.
+
+\emph{Open semantic question.} The class $\{x\mid\Holds(\F,[\,]\vdash\aq{x})\}$ at level 1
+is the class of codes of the true level-0 sentences of $M$, that is, the truth class of $M$ for
+$\Fm_0$. By Tarski's theorem it is not one of the classes of $M$. So the intended semantics must
+interpret $\Class_{n+1}$ over a larger domain than $\Class_n$ (for example, the classes definable
+over $M$ together with the truth classes of the lower levels), or level-$(n+1)$ comprehension
+must be restricted further. Which of the two is chosen decides what the axioms of
+$\T$ say at levels above 0. This is the decision for review.
+
 \section{Intended semantics}
 Fix a background model $M$ of MK with a proper class of Grothendieck universes. Then
 $\sem{\Class}$ is the classes of $M$, $\sem{\mathsf{Bool}}=\{0,1\}$, and
@@ -283,7 +329,7 @@ right and not on the left. \emph{Ideal:} both sides of the sequent are at the sa
 $\Fm$ contains $\Holds$, $\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{Enc}$, \dots, and stratification is
 checked afterwards by \code{is\_object\_level\_fm0}. \emph{Ideal:} two sorts $\Fm_0\subset\Fm_1$
 (and $\Class_0\subset\Class_1$); comprehension and definitions take $\Fm_0$ by their profile, so
-the check is a typing fact.
+the check is a typing fact. A generalisation to all levels is the proposal in the subsection ``Proposal: stratification by metalevel''.
 
 \item \textbf{Defined notions are built-in constructors.}
 \code{Truth\_p} has, under the comment \code{TEMPORARY}, the constructors

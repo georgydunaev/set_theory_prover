@@ -26,6 +26,204 @@ val sig_binary_op = "Class.Expression \195\151 Class.Expression \226\134\146 Cla
 val sig_binary_rel = "Class.Expression \195\151 Class.Expression \226\134\146 Fm   |   Class \195\151 Class \226\134\146 Bool";
 val sig_constant = "Class.Expression (0-ary)   |   Class";
 
+(* [WHY] "Symbol" has several senses (glossary entry "symbol"). Only a symbol of the theory or
+   of its logic has defining laws; ':' or a parenthesis is notation, '@' only appears in printed
+   schemes of types. Each page states its kind and the formal system it belongs to, from this one
+   table; the build stops if a page has no row (until 2026-11-28 the system was guessed by
+   searching page titles for "MKTD1"/"MKTD2", in three separate places). *)
+datatype symbol_role =
+    RoleTheory       (* a predicate, operation or constant of MKTD, with defining laws *)
+  | RoleLogic        (* a connective, quantifier or type former of the logic *)
+  | RoleMeta         (* a metalevel symbol: speaks about syntax or derivability *)
+  | RoleJudgement    (* forms a judgement of the framework, not part of formulas *)
+  | RoleNotation     (* punctuation or part of a binder; carries no meaning of its own *)
+  | RoleSort         (* the name of a sort or type *)
+  | RoleVariable     (* letters used as variables *)
+  | RoleAnnotation   (* printer annotation, only in displayed schemes of types *)
+  | RoleMetatheory   (* notation of the metatheory (semantic values); in neither language *)
+  | RoleOverview     (* a page that surveys several symbols *)
+
+datatype symbol_system = InMKTD1 | InMKTD2 | InBoth | InNeither
+
+val symbol_roles : (string * symbol_role list * symbol_system) list = [
+  ("quotation.html", [RoleMeta], InMKTD1),
+  ("antiquotation.html", [RoleMeta], InMKTD1),
+  ("metalevel-brackets.html", [RoleNotation], InMKTD1),
+  ("enc.html", [RoleMeta], InMKTD1),
+  ("dec.html", [RoleMeta], InMKTD1),
+  ("emb.html", [RoleMeta], InMKTD1),
+  ("mu-interpretation.html", [RoleMetatheory], InNeither),
+  ("eval.html", [RoleMeta], InMKTD1),
+  ("class-type.html", [RoleSort], InBoth),
+  ("typing-colon.html", [RoleNotation, RoleJudgement], InBoth),
+  ("type-sort.html", [RoleSort], InBoth),
+  ("fm-sort.html", [RoleSort], InMKTD1),
+  ("stmt-sort.html", [RoleSort], InMKTD1),
+  ("ctx-sort.html", [RoleSort], InMKTD1),
+  ("theory-sort.html", [RoleSort], InMKTD1),
+  ("prf-sort.html", [RoleSort], InMKTD1),
+  ("implicit-substitution.html", [RoleMeta], InMKTD1),
+  ("explicit-substitution.html", [RoleLogic], InMKTD1),
+  ("where-let.html", [RoleNotation], InMKTD1),
+  ("binders.html", [RoleOverview], InBoth),
+  ("conditionals-if-dep.html", [RoleTheory], InMKTD1),
+  ("formula-metavariables.html", [RoleVariable], InMKTD1),
+  ("parentheses.html", [RoleNotation], InBoth),
+  ("stored-type-brackets.html", [RoleAnnotation], InMKTD1),
+  ("square-brackets.html", [RoleNotation], InBoth),
+  ("delimiters-brackets.html", [RoleOverview], InBoth),
+  ("variables.html", [RoleVariable, RoleOverview], InBoth),
+  ("class-comprehension.html", [RoleTheory], InMKTD1),
+  ("impl-conn.html", [RoleLogic], InMKTD1),
+  ("func-arrow.html", [RoleLogic], InMKTD2),
+  ("iff-conn.html", [RoleLogic], InMKTD1),
+  ("type-iff.html", [RoleLogic], InMKTD2),
+  ("prod-type.html", [RoleLogic], InMKTD2),
+  ("and-conn.html", [RoleLogic], InMKTD1),
+  ("or-conn.html", [RoleLogic], InMKTD1),
+  ("neg-conn.html", [RoleLogic], InMKTD1),
+  ("top-const.html", [RoleLogic], InMKTD1),
+  ("bot-const.html", [RoleLogic], InMKTD1),
+  ("unit-type.html", [RoleLogic], InMKTD2),
+  ("void-type.html", [RoleLogic], InMKTD2),
+  ("bool-true.html", [RoleMetatheory], InNeither),
+  ("bool-false.html", [RoleMetatheory], InNeither),
+  ("forall-binder.html", [RoleLogic], InMKTD1),
+  ("exists-binder.html", [RoleLogic], InMKTD1),
+  ("uniq-binder.html", [RoleLogic], InMKTD1),
+  ("exists-uniq-binder.html", [RoleLogic], InMKTD1),
+  ("iota-binder.html", [RoleLogic], InMKTD1),
+  ("eps-binder.html", [RoleLogic], InMKTD1),
+  ("lambda-binder.html", [RoleLogic], InMKTD2),
+  ("sigma-binder.html", [RoleTheory, RoleLogic], InBoth),
+  ("pi-binder.html", [RoleTheory, RoleLogic], InBoth),
+  ("in-pred.html", [RoleTheory], InBoth),
+  ("notin-pred.html", [RoleTheory], InMKTD1),
+  ("eq-pred.html", [RoleTheory], InBoth),
+  ("neq-pred.html", [RoleTheory], InMKTD1),
+  ("sub-pred.html", [RoleTheory], InBoth),
+  ("set-pred.html", [RoleTheory], InBoth),
+  ("proper-pred.html", [RoleTheory], InBoth),
+  ("emptyset-const.html", [RoleTheory], InBoth),
+  ("universal-class-const.html", [RoleTheory], InBoth),
+  ("power-op.html", [RoleTheory], InBoth),
+  ("trans-pred.html", [RoleTheory], InBoth),
+  ("ord-pred.html", [RoleTheory], InBoth),
+  ("on-const.html", [RoleTheory], InBoth),
+  ("bigunion-op.html", [RoleTheory], InBoth),
+  ("biginter-op.html", [RoleTheory], InBoth),
+  ("binunion-op.html", [RoleTheory], InBoth),
+  ("bininter-op.html", [RoleTheory], InBoth),
+  ("dom-op.html", [RoleTheory], InBoth),
+  ("valof-op.html", [RoleTheory], InBoth),
+  ("image-op.html", [RoleTheory], InBoth),
+  ("singleton-op.html", [RoleTheory], InBoth),
+  ("singleton-pred.html", [RoleTheory], InMKTD1),
+  ("upair-op.html", [RoleTheory], InBoth),
+  ("opair-op.html", [RoleTheory], InBoth),
+  ("set-valued-pred.html", [RoleTheory], InMKTD1),
+  ("concentrated-pred.html", [RoleTheory], InMKTD1),
+  ("flat-pred.html", [RoleTheory], InMKTD1),
+  ("family-pred.html", [RoleTheory], InMKTD1),
+  ("class-func-pred.html", [RoleTheory], InMKTD1),
+  ("injective-pred.html", [RoleTheory], InMKTD1),
+  ("func-pred.html", [RoleTheory], InBoth),
+  ("semi-singleton-pred.html", [RoleTheory], InMKTD1),
+  ("sss-pred.html", [RoleTheory], InMKTD1),
+  ("card-leq-pred.html", [RoleTheory], InMKTD1),
+  ("card-lt-pred.html", [RoleTheory], InMKTD1),
+  ("card-op.html", [RoleTheory], InBoth),
+  ("card-pred.html", [RoleTheory], InBoth),
+  ("hereditary-pred.html", [RoleTheory], InMKTD1),
+  ("powerful-pred.html", [RoleTheory], InMKTD1),
+  ("pairful-pred.html", [RoleTheory], InMKTD1),
+  ("tight-pred.html", [RoleTheory], InMKTD1),
+  ("universe-pred.html", [RoleTheory], InBoth),
+  ("mark-op.html", [RoleTheory], InMKTD1),
+  ("pr1-op.html", [RoleTheory], InBoth),
+  ("pr2-op.html", [RoleTheory], InBoth),
+  ("ind-pred.html", [RoleTheory], InBoth),
+  ("omega-const.html", [RoleTheory], InBoth),
+  ("class-if-then-else.html", [RoleTheory], InMKTD1),
+  ("simple-if.html", [RoleTheory], InMKTD1),
+  ("let-binder.html", [RoleLogic], InBoth),
+  ("fst-op.html", [RoleLogic], InMKTD2),
+  ("snd-op.html", [RoleLogic], InMKTD2),
+  ("turnstile-derivability.html", [RoleMeta, RoleJudgement], InMKTD1),
+  ("fv-op.html", [RoleMeta], InMKTD1),
+  ("ifv-pred.html", [RoleMeta], InMKTD1),
+  ("ffi-pred.html", [RoleMeta], InMKTD1),
+  ("nfv-pred.html", [RoleMeta], InMKTD1),
+  ("fresh-pred.html", [RoleMeta], InMKTD1),
+  ("variable-sort.html", [RoleSort], InMKTD1),
+  ("expression-sort.html", [RoleSort], InMKTD1),
+  ("name-sort.html", [RoleSort], InMKTD1),
+  ("bool-sort.html", [RoleMetatheory], InNeither),
+  ("prop-sort.html", [RoleSort], InMKTD2),
+  ("lcewip-sort.html", [RoleSort], InMKTD1),
+  ("empty-list-const.html", [RoleMeta], InMKTD1),
+  ("comma-delim.html", [RoleNotation], InBoth),
+  ("dot-delim.html", [RoleNotation], InBoth),
+  ("subst-slash.html", [RoleNotation], InMKTD1),
+  ("model-const.html", [RoleMetatheory], InNeither),
+  ("nat-model-pred.html", [RoleTheory], InMKTD1),
+  ("numeral-0.html", [RoleTheory], InMKTD1),
+  ("numeral-1.html", [RoleTheory], InMKTD1),
+  ("numeral-2.html", [RoleTheory], InMKTD1),
+  ("numeral-3.html", [RoleTheory], InMKTD1),
+  ("theory-tau.html", [RoleMeta], InMKTD1),
+  ("theory-fau.html", [RoleMeta], InMKTD1),
+  ("theory-eau.html", [RoleMeta], InMKTD1),
+  ("theory-wau.html", [RoleMeta], InMKTD1),
+  ("ordered-pair.html", [RoleTheory], InBoth),
+  ("definitional-eq.html", [RoleMetatheory], InNeither),
+  ("limit-ord-pred.html", [RoleTheory], InMKTD1),
+  ("indexed-union-closed-pred.html", [RoleTheory], InMKTD1),
+  ("v-stage-laws-pred.html", [RoleTheory], InMKTD1),
+  ("v-stage-graph-const.html", [RoleTheory], InMKTD1),
+  ("set-rank-laws-pred.html", [RoleTheory], InMKTD1),
+  ("set-rank-graph-const.html", [RoleTheory], InMKTD1),
+  ("restrict-op.html", [RoleTheory], InBoth),
+  ("transfinite-approx-pred.html", [RoleTheory], InMKTD1),
+  ("transfinite-rec-op.html", [RoleTheory], InMKTD1),
+  ("von-neumann-step-g-op.html", [RoleTheory], InBoth),
+  ("subst-var-op.html", [RoleTheory], InBoth)
+];
+
+fun symbol_role_info (slug: string) : symbol_role list * symbol_system =
+  case List.find (fn (s, _, _) => s = slug) symbol_roles of
+      SOME (_, r, sy) => (r, sy)
+    | NONE => raise Fail ("symbol_pages.ML: no row in symbol_roles for " ^ slug);
+
+fun role_text (r: symbol_role) : string =
+  case r of
+      RoleTheory => "symbol of the theory (a predicate, operation or constant of MKTD)"
+    | RoleLogic => "logical symbol (connective, quantifier or type former)"
+    | RoleMeta => "metalevel symbol (speaks about syntax or derivability)"
+    | RoleJudgement => "judgement symbol (forms a judgement, not a formula)"
+    | RoleNotation => "notation (punctuation or part of a binder, no meaning of its own)"
+    | RoleSort => "name of a sort or type"
+    | RoleVariable => "variable letters"
+    | RoleAnnotation => "printer annotation (only in displayed schemes of types)"
+    | RoleMetatheory => "notation of the metatheory (not in either formal language)"
+    | RoleOverview => "overview of several symbols";
+
+fun system_text (sy: symbol_system) : string =
+  case sy of
+      InMKTD1 => "MKTD1"
+    | InMKTD2 => "MKTD2"
+    | InBoth => "MKTD1 and MKTD2"
+    | InNeither => "neither (metatheory)";
+
+(* Laws and a formation rule exist only for symbols that build expressions with a meaning. *)
+fun has_laws (slug: string) : bool =
+  List.exists (fn r => r = RoleTheory orelse r = RoleLogic orelse r = RoleMeta orelse r = RoleSort)
+    (#1 (symbol_role_info slug));
+
+fun symbol_kind_html slug =
+  String.concatWith "; " (List.map role_text (#1 (symbol_role_info slug))) ^
+  " (<a href=\"../glossary.html#symbol\" class=\"sym-link\">what \"symbol\" means</a>)";
+
 val personal_symbol_pages : (string * string * string * string * string * string * string * string * string * (string * string) list) list = [
   ("quotation.html",
    "\226\128\185 ... \226\128\186",
@@ -177,7 +375,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<li><strong>Terms are Classes; Conglomerates are Types</strong>: Unlike standard set-theoretic type theories where terms are sets and classes are types, in Obelisk &mdash; <strong>MKTD1-system (MKTD1-theory)</strong> and <strong>MKTD2-system (MKTD2-theory)</strong> &mdash; <em>terms are interpreted as classes</em>, and <em>types are interpreted as conglomerates</em> (predicates on the conglomerate of all classes).</li>" ^
    "<li><strong><code>Class</code> as a Conglomerate</strong>: Each type <code>T : Type</code> represents a predicate on classes (informally, a conglomerate-function <code>Class \226\134\146 Bool</code>). The type <code>Class</code> itself is the constant predicate on classes that is always true.</li>" ^
    "<li><strong>Default Type</strong>: <code>Class</code> is the default type for all untyped binders and bound quantifiers: <code>\226\136\128(x \226\136\136 Y), \240\157\155\130(x)</code> expands to <code>\226\136\128(x:Class). ((x \226\136\136 Y) \226\135\146 \240\157\155\130(x))</code>, and <code>\226\136\131(x \226\136\136 Y), \240\157\155\130(x)</code> expands to <code>\226\136\131(x:Class). ((x \226\136\136 Y) \226\136\167 \240\157\155\130(x))</code>.</li>" ^
-   "<li><strong>Strict Avoidance of <code>Set</code> as a Type</strong>: We never use <code>Set</code> as a variable type annotation; class comprehension always binds <code>(x:Class)</code> and tests sethood via the predicate <code>Set(x)</code> (Entry " ^ ref_entry "RulClassComprehension" ^ ": <code>Set(x) \226\135\148 \226\136\131(u:Class). (x \226\136\136 u)</code>).</li>" ^
+   "<li><strong>Strict Avoidance of <code>Set</code> as a Type</strong>: We never use <code>Set</code> as a variable type annotation; class comprehension always binds <code>(x:Class)</code> and tests sethood via the predicate <code>Set(x)</code> (Entry " ^ ref_entry "DefIsSet" ^ ": <code>Set(x) \226\135\148 \226\136\131(u:Class). (x \226\136\136 u)</code>).</li>" ^
    "</ul>",
    "\226\136\128(X:Class)((X set) \226\159\183 (\226\136\131(Y:Class)(X \226\136\136 Y)))",
    [("typing-colon.html", "Type / Conglomerate Judgment Colon :"),
@@ -188,19 +386,18 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("typing-colon.html",
    ":",
    ":",
-   "Type / Conglomerate Judgment Colon (x : T) &amp; Stored-Type Operator (@)",
-   "Foundational Types &amp; Sorts",
-   "Judgment Separator (Term : Type)",
-   "Asserts that term/variable <code>x</code> belongs to type (conglomerate predicate) <code>T</code>, such as <code>(x : Class)</code>, <code>(A : Prop)</code>, or <code>(\240\157\155\130 : Fm)</code>. In the Obelisk Scheme of Types, <code>@</code> is the stored-type variant of the typing judgment operator (as in <code>[x @ T]</code>). Never confused with set membership <code>\226\136\136</code>.",
-   "<p><strong>Strict Distinction Between Typing <code>:</code> / <code>@</code> and Membership <code>\226\136\136</code>:</strong></p>" ^
-   "<ul>" ^
-   "<li><strong>Typing <code>(x : T)</code> and Stored-Type Judgment <code>[x @ T]</code></strong>: Indicates that <code>x</code> has type <code>T</code> (where <code>T</code> is a conglomerate / predicate on classes or a syntactic sort such as <code>Class</code>, <code>Prop</code>, <code>Bool</code>, <code>Type</code>, <code>Fm</code>). In SML kernel AST printing, stored types are annotated via <code>[x @ T]</code>. Writing <code>x \226\136\136 Class</code> or <code>A \226\136\136 Prop</code> is a grammatical and foundational error and is strictly forbidden.</li>" ^
-   "<li><strong>Class Membership <code>(x \226\136\136 Y)</code></strong>: The binary MKTD1 relation between two classes <code>x : Class</code> and <code>Y : Class</code>. If <code>x \226\136\136 Y</code> holds, then <code>x</code> is necessarily a set (<code>Set(x)</code>, Entry " ^ ref_entry "RulClassComprehension" ^ ").</li>" ^
-   "</ul>",
-   "\226\136\128(x:Class)\226\136\128(Y:Class)((x \226\136\136 Y) \226\128\148\226\134\146 (x set))",
-   [("class-type.html", "Default Domain Type Class"),
+   "Typing Colon (x : A)",
+   "Delimiters &amp; Structural Punctuation",
+   "(x : A) in a binder: Variable \195\151 Type.Expression;   (e : S) in a judgement",
+   "The colon is not a symbol of the theory: no formula of MKTD says \226\128\156x : A\226\128\157, and no definition or axiom is about it. It is notation. Inside a binder, <code>(x : A)</code> is a <em>typed variable</em>: in <code>\226\136\128(x : Class) \240\157\155\151</code> it binds the variable <code>x</code> with type <code>Class</code>. In a <em>judgement</em>, <code>(e : S)</code> says that the expression or term <code>e</code> has sort or type <code>S</code>.",
+   "<p>The colon has three uses. Each forms something different, so none of them is a formula of the theory.</p><ol><li><strong>Typed variable in a binder</strong> (MKTD1 and MKTD2). <code>(x : A)</code> with a variable name <code>x</code> and a type expression <code>A</code> is the first part of a binder: <code>\226\136\128(x : Class) \240\157\155\151</code>, <code>\226\136\131(x : A) \240\157\155\151</code> in MKTD1; <code>\206\160(x : A) B</code>, <code>\206\187(x : A) e</code> in MKTD2. In the MKTD1 kernel it is the pair <code>TyVariable_id (x, A)</code> (<code>x : Variable</code>, <code>A : Type.Expression</code>); it is neither a term nor a formula, only a part of the binder.</li><li><strong>Judgement of the metalanguage</strong> (metalevel +1). <code>(e : S)</code> says that <code>e</code> has syntactic sort <code>S</code>, for example <code>(x : Variable)</code>, <code>(\240\157\155\151 : Fm)</code>, <code>(t : Class.Expression)</code> in the formation rules and in the <em>Judgements</em> row of entry pages. It is a statement about an expression, not a formula of MKTD1.</li><li><strong>Typing judgement of MKTD2.</strong> <code>p : A</code>, \226\128\156p has type A\226\128\157 (for a proposition A: \226\128\156p is a proof of A\226\128\157), is the primitive judgement of the MKTD2-framework, checked by the MKTD2 kernel. It belongs to the framework, not to the theory.</li></ol><p>A \226\128\156typed term\226\128\157 <code>(t : A)</code> exists only as a judgement (uses 2 and 3); neither language has it as a term.</p><p><strong>Not to be confused with:</strong> <code>[x @ T]</code> in displayed schemes of types, a printer annotation that shows the stored sort of a subterm (<a href=\"stored-type-brackets.html\">stored-type brackets</a>); and membership <code>x \226\136\136 Y</code>, a formula about two classes (<code>x \226\136\136 Class</code> would be a type error, because <code>Class</code> is a type, not a class).</p>",
+   "\226\136\128(x:Class)(x \226\138\134 x)",
+   [("binders.html", "Binders"),
+    ("class-type.html", "Default Domain Type Class"),
     ("type-sort.html", "Universe of Types / Conglomerates Type"),
-    rel_entry "DefIsSet"]),
+    ("variable-sort.html", "Variable Sort Variable"),
+    ("stored-type-brackets.html", "Stored-Type Brackets [x @ T]"),
+    ("in-pred.html", "Membership \226\136\136")]),
 
   ("type-sort.html",
    "Type",
@@ -688,7 +885,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [("in-pred.html", "Membership Predicate \226\136\136 (TpIn)"), ("neg-conn.html", "Negation Connective \194\172 (TpNeg)"), rel_entry "DefEmptySet", rel_entry "DefIsSet"]),
 
   ("eq-pred.html", "=", "=", "Class &amp; Term Equality Predicate (=, AST Constructor: TpEq)", "Predicate Symbol (Binary Identity Relation)", "Class.Expression \195\151 Class.Expression \226\134\146 Fm   |   Class \195\151 Class \226\134\146 Bool   |   A \195\151 A \226\134\146 Bool",
-   "Binary identity predicate <code>X = Y</code> on classes and typed terms, governed by Left/Right \226\136\136-Soundness (" ^ ref_entry "RulClassComprehension" ^ "), Extensionality (" ^ ref_entry "ThmExtensionality" ^ "), and Intensionality (" ^ ref_entry "ThmIntensionality" ^ ").",
+   "Binary identity predicate <code>X = Y</code> on classes and typed terms, governed by Left/Right \226\136\136-Soundness (" ^ ref_entry "AxmLeftInSound" ^ ", " ^ ref_entry "AxmRightInSound" ^ "), Extensionality (" ^ ref_entry "ThmExtensionality" ^ "), and Intensionality (" ^ ref_entry "ThmIntensionality" ^ ").",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpEq of (UCol * 'a * 'a))</code> in <code>Truth_p</code> (<code>typetheory.ML:660</code>). Takes conglomerate type <code>A : UCol</code> and two operands <code>(X : A, Y : A)</code>.</p>",
    "(\226\136\128(z:Class)((z \226\136\136 X) \226\159\183 (z \226\136\136 Y))) \226\134\146 (X = Y)",
    [rel_entry "AxmLeftInSound", rel_entry "AxmRightInSound", rel_entry "ThmExtensionality", rel_entry "ThmIntensionality"]),
@@ -731,7 +928,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "DefUniversalClass", ("class-comprehension.html", "Class Comprehension {x|\240\157\155\151} (CpKappa)")]),
 
   ("power-op.html", "\240\157\146\171", "\\mathcal{P}", "Powerclass / Powerset Functional Symbol (\240\157\146\171, AST Constructor: CpPower)", kind_unary_op, sig_unary_op,
-   "Unary functional symbol <code>\240\157\146\171(X) = {y | y \226\138\134 X}</code> mapping any class <code>X</code> to the class of all its subsets (Entry " ^ ref_entry "RulClassComprehension" ^ ").",
+   "Unary functional symbol <code>\240\157\146\171(X) = {y | y \226\138\134 X}</code> mapping any class <code>X</code> to the class of all its subsets (Entry " ^ ref_entry "DefPowerClass" ^ ").",
    "<p><strong>SML AST Constructor:</strong> <code>HC (CpPower of 'Class_EXP)</code> in <code>Class_p</code> (<code>typetheory.ML:559</code>). Takes one class argument <code>X : Class</code>.</p>",
    "\226\136\128(X:Class)(\240\157\146\171(X) = {y | y \226\138\134 X})",
    [rel_entry "AxmExponent", rel_entry "DefPowerfulClass"]),
@@ -755,7 +952,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "DefClassOfOrdinals", ("ord-pred.html", "Ordinal Predicate Ord (TpOrd)")]),
 
   ("bigunion-op.html", "\226\139\131", "\\bigcup", "Unary Class Union Functional Symbol (\226\139\131, AST Constructor: CpUnion)", kind_unary_op, sig_unary_op,
-   "Unary union functional symbol <code>\226\139\131X = {z | \226\136\131(y:Class)((z\226\136\136y) \226\136\167 (y\226\136\136X))}</code> (Entries " ^ ref_entry "RulClassComprehension" ^ ").",
+   "Unary union functional symbol <code>\226\139\131X = {z | \226\136\131(y:Class)((z\226\136\136y) \226\136\167 (y\226\136\136X))}</code> (Entry " ^ ref_entry "DefUnaryUnion" ^ ").",
    "<p><strong>SML AST Constructor:</strong> <code>HC (CpUnion of 'Class_EXP)</code> in <code>Class_p</code> (<code>typetheory.ML:570</code>). Takes one class argument <code>X : Class</code>.</p>",
    "\226\136\128(X:Class)(\226\139\131X = {z | \226\136\131(y:Class)((z \226\136\136 y) \226\136\167 (y \226\136\136 X))})",
    [rel_entry "DefUnaryUnion", rel_entry "DefBinaryUnion"]),
@@ -874,7 +1071,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "DefSemiSingleton", ("sss-pred.html", "Semi-Singleton Subclass sss (Entry " ^ ref_entry "DefSemiSingletonSubclass" ^ ")")]),
 
   ("sss-pred.html", "sss", "\\mathrm{sss}", "Semi-Singleton Subclass Relation (sss, Entry " ^ ref_entry "DefSemiSingletonSubclass" ^ ")", kind_binary_rel, sig_binary_rel,
-   "Binary relation <code>s sss t</code> used to uniformly encode both set-valued and proper-class-valued fibers in lambda families (Entries " ^ ref_entry "RulClassComprehension" ^ ").",
+   "Binary relation <code>s sss t</code> used to uniformly encode both set-valued and proper-class-valued fibers in lambda families (Entry " ^ ref_entry "DefSemiSingletonSubclass" ^ ").",
    "<p><strong>SML AST Constructor:</strong> Defined binary class predicate in Entry " ^ ref_entry "DefSemiSingletonSubclass" ^ " (<code>Sss_def_entry</code>). Takes two class arguments <code>(s : Class, t : Class)</code>.</p>",
    "(s sss A) \226\159\183 ((s semi-singleton) \226\136\167 (s \226\138\134 A))",
    [rel_entry "DefSemiSingletonSubclass", rel_entry "ThmFamilyEvaluation"]),
@@ -1255,38 +1452,11 @@ fun find_matching_kernel_entries [] = []
         end
       ) all_kernel_entries;
 
-fun symbol_page_theory_info (slug, title, category) =
-  let
-    val is_v1 =
-      String.isSubstring "MKTD1" category orelse
-      String.isSubstring "MKTD1" title andalso not (String.isSubstring "MKTD2" title) orelse
-      List.exists (fn s => s = slug) [
-        "fm-sort.html", "stmt-sort.html", "ctx-sort.html", "prf-sort.html",
-        "lcewip-sort.html", "impl-conn.html", "iff-conn.html", "and-conn.html",
-        "or-conn.html", "neg-conn.html", "top-const.html", "bot-const.html",
-        "forall-binder.html", "exists-binder.html", "uniq-binder.html",
-        "exists-uniq-binder.html", "turnstile-derivability.html",
-        "formula-metavariables.html", "theory-tau.html", "theory-fau.html",
-        "theory-eau.html", "theory-wau.html"
-      ]
-    val is_v2 =
-      String.isSubstring "MKTD2" category orelse
-      String.isSubstring "MKTD2" title andalso not (String.isSubstring "MKTD1" title) orelse
-      List.exists (fn s => s = slug) [
-        "func-arrow.html", "type-iff.html", "prod-type.html",
-        "unit-type.html", "void-type.html", "prop-sort.html",
-        "fst-op.html", "snd-op.html"
-      ]
+fun symbol_page_theory_info (slug, _, _) =
+  let val sys = system_text (#2 (symbol_role_info slug))
   in
-    if is_v1 andalso not is_v2 then
-      ("Personal Symbol Reference Page in <strong>MKTD1-system</strong> (MKTD1-prover, MKTD1-theory)",
-       "Mathematical &amp; Kernel Specification &mdash; MKTD1-system")
-    else if is_v2 andalso not is_v1 then
-      ("Personal Symbol Reference Page in <strong>MKTD2-system</strong> (MKTD2-prover, MKTD2-theory)",
-       "Mathematical &amp; Kernel Specification &mdash; MKTD2-system")
-    else
-      ("Personal Symbol Reference Page in <strong>MKTD1-system</strong> &amp; <strong>MKTD2-system</strong>",
-       "Mathematical &amp; Kernel Specification &mdash; MKTD1-system &amp; MKTD2-system")
+    ("Symbol page &mdash; formal system: <strong>" ^ sys ^ "</strong>",
+     "Specification &mdash; " ^ sys)
   end;
 
 fun clean_symbol_page_title (t: string) : string =
@@ -1600,7 +1770,7 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
       deductive_laws_items_html ^
       "</ol>"
     val rendered_defining_entries_section =
-      case matching_entries of
+      case (if has_laws slug then matching_entries else []) of
           [] => ""
         | es =>
             "  <section class=\"manual-section\" id=\"symbol-defining-axioms\">\n" ^
@@ -1658,13 +1828,22 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
       "            </td>\n" ^
       "          </tr>\n" ^
       "          <tr class=\"external-row\">\n" ^
+      "            <td class=\"external-num\">Theory</td>\n" ^
+      "            <td class=\"external-entity\"><strong>" ^ system_text (#2 (symbol_role_info slug)) ^ "</strong></td>\n" ^
+      "          </tr>\n" ^
+      "          <tr class=\"external-row\">\n" ^
+      "            <td class=\"external-num\">Kind of Symbol</td>\n" ^
+      "            <td class=\"external-entity\">" ^ symbol_kind_html slug ^ "</td>\n" ^
+      "          </tr>\n" ^
+      "          <tr class=\"external-row\">\n" ^
       "            <td class=\"external-num\">Category</td>\n" ^
       "            <td class=\"external-entity\"><span class=\"badge badge-def\">" ^ category ^ "</span></td>\n" ^
       "          </tr>\n" ^
+      (if has_laws slug then
       "          <tr class=\"external-row\">\n" ^
       "            <td class=\"external-num\">Metalevel</td>\n" ^
       "            <td class=\"external-entity\">" ^ (formation_rule_metalevel_badge form_id) ^ "</td>\n" ^
-      "          </tr>\n" ^
+      "          </tr>\n" else "") ^
       "          <tr class=\"external-row\">\n" ^
       "            <td class=\"external-num\">SML AST Constructor</td>\n" ^
       "            <td class=\"external-entity\"><code>" ^ html_escape ast_ctor ^ "</code></td>\n" ^
@@ -1681,6 +1860,7 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
       "            <td class=\"external-num\">Binder Status</td>\n" ^
       "            <td class=\"external-entity\"><strong>" ^ html_escape binder_status ^ "</strong></td>\n" ^
       "          </tr>\n" ^
+      (if has_laws slug then
       "          <tr class=\"external-row\">\n" ^
       "            <td class=\"external-num\">Defining &amp; Formation Laws (Personal Pages)</td>\n" ^
       "            <td class=\"external-entity\">" ^ minimal_laws_list_html ^ "</td>\n" ^
@@ -1696,7 +1876,7 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
       "          <tr class=\"external-row row-ansii\">\n" ^
       "            <td class=\"external-num\">Formation Rule (ASCII)</td>\n" ^
       "            <td class=\"external-entity formula-cell\"><div class=\"formula-ansii\">" ^ form_ansii_linked ^ "</div></td>\n" ^
-      "          </tr>\n" ^
+      "          </tr>\n" else "") ^
       "          <tr class=\"external-row\">\n" ^
       "            <td class=\"external-num\">How to Understand It</td>\n" ^
       "            <td class=\"external-entity\" style=\"line-height: 1.65;\">" ^ body_html ^ "</td>\n" ^
@@ -1716,39 +1896,11 @@ fun render_personal_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
 
 (* [WHY] One row of the symbol index is one symbol. Pages that survey a family of symbols or
    explain the letters used as variables are not symbols; they are listed separately, unnumbered
-   (GitLab #8102). The language of a symbol is stated per row: most symbols belong to the MKTD1
-   kernel language; the exceptions are listed here. *)
-val overview_symbol_slugs =
-  ["binders.html", "delimiters-brackets.html", "variables.html", "formula-metavariables.html"];
+   (GitLab #8102). Kind and formal system come from symbol_roles. *)
+fun is_overview_symbol_page slug =
+  List.exists (fn r => r = RoleOverview) (#1 (symbol_role_info slug));
 
-fun is_overview_symbol_page slug = List.exists (fn s => s = slug) overview_symbol_slugs;
-
-fun symbol_language slug =
-  case slug of
-      "unit-type.html" => ".nbg language (second checker)"
-    | "void-type.html" => ".nbg language (second checker)"
-    | "prod-type.html" => ".nbg language (second checker)"
-    | "type-iff.html" => ".nbg language (second checker)"
-    | "func-arrow.html" => "MKTD2 kernel (notation for \206\160) and .nbg language"
-    | "lambda-binder.html" => "MKTD2 kernel"
-    | "fst-op.html" => "MKTD2 kernel"
-    | "snd-op.html" => "MKTD2 kernel"
-    | "prop-sort.html" => "MKTD2 kernel"
-    | "sigma-binder.html" => "MKTD1 (class operator) and MKTD2 kernel (type former)"
-    | "pi-binder.html" => "MKTD1 (class operator) and MKTD2 kernel (type former)"
-    | "let-binder.html" => "MKTD1 kernel (ELet) and MKTD2 kernel (Let)"
-    | "explicit-substitution.html" => "MKTD1 kernel (ESubst)"
-    | "implicit-substitution.html" => "Metatheory notation (computed, no node)"
-    | "where-let.html" => "Metatheory notation (computed, no node)"
-    | "mu-interpretation.html" => "Metatheory notation"
-    | "model-const.html" => "Metatheory notation"
-    | "definitional-eq.html" => "Metatheory notation"
-    | "bool-true.html" => "Metatheory (semantic value)"
-    | "bool-false.html" => "Metatheory (semantic value)"
-    | "bool-sort.html" => "Metatheory (semantic type)"
-    | "conditionals-if-dep.html" => "MKTD1 (postulated defined symbol, 3.24)"
-    | "simple-if.html" => "MKTD1 (postulated defined symbol, 3.23)"
-    | _ => "MKTD1 kernel";
+fun symbol_language slug = system_text (#2 (symbol_role_info slug));
 
 fun render_personal_symbols_index () =
   let
@@ -1805,12 +1957,18 @@ fun render_personal_symbols_index () =
         "              <td class=\"field-value\"><span class=\"badge badge-def\">" ^ category ^ "</span> &nbsp; <code>" ^ html_escape sig_str ^ "</code></td>\n" ^
         "            </tr>\n" ^
         "            <tr>\n" ^
-        "              <th class=\"field-name\">Language</th>\n" ^
+        "              <th class=\"field-name\">Theory</th>\n" ^
         "              <td class=\"field-value\">" ^ symbol_language slug ^ "</td>\n" ^
         "            </tr>\n" ^
         "            <tr>\n" ^
+        "              <th class=\"field-name\">Kind of Symbol</th>\n" ^
+        "              <td class=\"field-value\">" ^ symbol_kind_html slug ^ "</td>\n" ^
+        (if has_laws slug then
+        "            </tr>\n" ^
+        "            <tr>\n" ^
         "              <th class=\"field-name\">Defining &amp; Formation Laws</th>\n" ^
-        "              <td class=\"field-value\">" ^ laws_summary_html ^ "</td>\n" ^
+        "              <td class=\"field-value\">" ^ laws_summary_html ^ "</td>\n"
+         else "") ^
         "            </tr>\n" ^
         "            <tr>\n" ^
         "              <th class=\"field-name\">Summary</th>\n" ^
@@ -1925,7 +2083,7 @@ val structured_symbols_rows : (string * string * string * string * string * stri
    "symbols/typing-colon.html",
    [tbl_entry ("RulClassComprehension", "Comprehension Rule"), tbl_entry ("DefIsSet", "Sethood Def"), tbl_entry ("ThmExtensionality", "Extensionality"), tbl_entry ("AxmMetaClassComprehension", "Comprehension Schema")]),
   ("sym-eq", "=", "=", "Binary Predicate Symbol (Primitive / Extensional)", "\206\160(A:Type). A \195\151 A \226\134\146 Bool",
-   "<strong>[Primitive / Axiomatic] Natural-Language &amp; Axiomatic Definition:</strong> Identity / equality of objects of the same type (\226\128\156<code>X</code> and <code>Y</code> denote the exact same mathematical entity\226\128\157). On classes, characterized by Left/Right Soundness of Membership (" ^ ref_entry "RulClassComprehension" ^ ": equal classes have the same elements and belong to the same classes), Class Extensionality (" ^ ref_entry "ThmExtensionality" ^ ": <code>(\226\136\128(z:Class)((z\226\136\136X)\226\159\183(z\226\136\136Y))) \226\134\146 (X=Y)</code>), and Intensionality (" ^ ref_entry "ThmIntensionality" ^ ").",
+   "<strong>[Primitive / Axiomatic] Natural-Language &amp; Axiomatic Definition:</strong> Identity / equality of objects of the same type (\226\128\156<code>X</code> and <code>Y</code> denote the exact same mathematical entity\226\128\157). On classes, characterized by Left/Right Soundness of Membership (" ^ ref_entry "AxmLeftInSound" ^ ", " ^ ref_entry "AxmRightInSound" ^ ": equal classes have the same elements and belong to the same classes), Class Extensionality (" ^ ref_entry "ThmExtensionality" ^ ": <code>(\226\136\128(z:Class)((z\226\136\136X)\226\159\183(z\226\136\136Y))) \226\134\146 (X=Y)</code>), and Intensionality (" ^ ref_entry "ThmIntensionality" ^ ").",
    "symbols/eq-pred.html",
    [tbl_entry ("AxmLeftInSound", "Left \226\136\136-Soundness"), tbl_entry ("AxmRightInSound", "Right \226\136\136-Soundness"), tbl_entry ("ThmExtensionality", "Extensionality"), tbl_entry ("ThmIntensionality", "Intensionality")]),
   ("sym-set-pred", "set / proper", "\\mathsf{set} / \\mathsf{proper}", "Unary Postfix Predicate Symbols (Defined)", sig_unary_pred,
@@ -1961,7 +2119,7 @@ val structured_symbols_rows : (string * string * string * string * string * stri
    "symbols/ffi-pred.html",
    [tbl_entry ("RulForallInstantiation", "Forall Instantiation"), tbl_entry ("RulForallAbstraction", "Forall Abstraction"), tbl_entry ("DefClassConditional", "FV(\240\157\155\153:Fm"), tbl_entry ("AxmMetaGeneralisation", "Ctx.FV(\206\147"), tbl_entry ("AxmMetaClassComprehension", "FFI((k:Class.Expression),\226\128\185x\226\128\186,(\240\157\155\151:Fm)")]),
   ("sym-binders", "\226\136\128 / \226\136\131 / \226\136\131! / ! / {x|\240\157\155\151} / \206\187 / \206\160 / \206\163", "\\forall / \\exists / \\exists! / ! / \\{x\\mid\\varphi\\} / \\lambda / \\Pi / \\Sigma", "Variable-Binding Operators (Binders)", "(Variable : Type) \195\151 Body \226\134\146 Term/Fm",
-   "<strong>[Primitive &amp; Defined Binders] Formal &amp; Natural-Language Definitions:</strong> Universal <code>\226\136\128(x:A),\240\157\155\151</code> and Existential <code>\226\136\131(x:A),\240\157\155\151</code> are primitive quantifiers governed by FI/FA/EI/EA (" ^ ref_entry "RulClassComprehension" ^ "); Bounded quantifiers are defined macros: <code>\226\136\128(x\226\136\136Y),\240\157\155\151 \226\137\161 \226\136\128(x:Class),((x\226\136\136Y)\226\134\146\240\157\155\151)</code> and <code>\226\136\131(x\226\136\136Y),\240\157\155\151 \226\137\161 \226\136\131(x:Class),((x\226\136\136Y)\226\136\167\240\157\155\151)</code>; At-most-one <code>!(x:A),\240\157\155\151</code> (" ^ ref_entry "DefAtMostOneBinder" ^ ") and Unique existence <code>\226\136\131!(x:A),\240\157\155\151 \226\159\183 (\226\136\131(x:A),\240\157\155\151)\226\136\167(!(x:A),\240\157\155\151)</code> (" ^ ref_entry "DefExistsUniqueBinder" ^ ") are defined; Class comprehension <code>{x|\240\157\155\151}</code> (\206\186-binder) is the primitive class-forming binder governed by " ^ ref_entry "RulClassComprehension" ^ " / " ^ ref_entry "AxmMetaClassComprehension" ^ "; <code>\206\163</code> (" ^ ref_entry "ThmSigmaModel" ^ ") and <code>\206\160 / \206\187</code> (" ^ ref_entry "ThmSigmaModel" ^ ") are defined over set-valued families.",
+   "<strong>[Primitive &amp; Defined Binders] Formal &amp; Natural-Language Definitions:</strong> Universal <code>\226\136\128(x:A),\240\157\155\151</code> and Existential <code>\226\136\131(x:A),\240\157\155\151</code> are primitive quantifiers governed by FI/FA/EI/EA (" ^ ref_entry "RulForallInstantiation" ^ ", " ^ ref_entry "RulExistsInstantiation" ^ ", " ^ ref_entry "RulForallAbstraction" ^ ", " ^ ref_entry "RulExistsAbstraction" ^ "); Bounded quantifiers are defined macros: <code>\226\136\128(x\226\136\136Y),\240\157\155\151 \226\137\161 \226\136\128(x:Class),((x\226\136\136Y)\226\134\146\240\157\155\151)</code> and <code>\226\136\131(x\226\136\136Y),\240\157\155\151 \226\137\161 \226\136\131(x:Class),((x\226\136\136Y)\226\136\167\240\157\155\151)</code>; At-most-one <code>!(x:A),\240\157\155\151</code> (" ^ ref_entry "DefAtMostOneBinder" ^ ") and Unique existence <code>\226\136\131!(x:A),\240\157\155\151 \226\159\183 (\226\136\131(x:A),\240\157\155\151)\226\136\167(!(x:A),\240\157\155\151)</code> (" ^ ref_entry "DefExistsUniqueBinder" ^ ") are defined; Class comprehension <code>{x|\240\157\155\151}</code> (\206\186-binder) is the primitive class-forming binder governed by " ^ ref_entry "RulClassComprehension" ^ " / " ^ ref_entry "AxmMetaClassComprehension" ^ "; <code>\206\163</code> (" ^ ref_entry "ThmSigmaModel" ^ ") and <code>\206\160 / \206\187</code> (" ^ ref_entry "ThmSigmaModel" ^ ") are defined over set-valued families.",
    "symbols/binders.html",
    [tbl_entry ("RulForallInstantiation", "\226\136\128 Rules"), tbl_entry ("RulExistsInstantiation", "\226\136\131 Rules"), tbl_entry ("ThmSigmaModel", "\206\163 Type"), tbl_entry ("ThmSigmaModel", "\206\160 &amp; \206\187"), tbl_entry ("DefAtMostOneBinder", "! Def"), tbl_entry ("DefExistsUniqueBinder", "\226\136\131! Def"), tbl_entry ("AxmMetaClassComprehension", "{x|\240\157\155\151} Schema")])
 ];
@@ -2210,7 +2368,7 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     | "\226\136\137" =>
         "<strong>[Defined Relation] Natural-Language &amp; Formal Definition:</strong> Negated class membership relation (\226\128\156class <code>x</code> is not an element of class <code>Y</code>\226\128\157), defined as <code>(x \226\136\137 Y) \226\159\183 \194\172(x \226\136\136 Y)</code>."
     | "=" =>
-        "<strong>[Primitive / Extensional] Natural-Language Definition:</strong> Identity relation (\226\128\156<code>X</code> and <code>Y</code> denote the same object\226\128\157); on classes, characterized by Left/Right \226\136\136-Soundness (" ^ ref_entry "RulClassComprehension" ^ "), Extensionality <code>(\226\136\128(z:Class)((z\226\136\136X)\226\159\183(z\226\136\136Y)))\226\134\146(X=Y)</code> (" ^ ref_entry "ThmExtensionality" ^ "), and Intensionality (" ^ ref_entry "ThmIntensionality" ^ ")."
+        "<strong>[Primitive / Extensional] Natural-Language Definition:</strong> Identity relation (\226\128\156<code>X</code> and <code>Y</code> denote the same object\226\128\157); on classes, characterized by Left/Right \226\136\136-Soundness (" ^ ref_entry "AxmLeftInSound" ^ ", " ^ ref_entry "AxmRightInSound" ^ "), Extensionality <code>(\226\136\128(z:Class)((z\226\136\136X)\226\159\183(z\226\136\136Y)))\226\134\146(X=Y)</code> (" ^ ref_entry "ThmExtensionality" ^ "), and Intensionality (" ^ ref_entry "ThmIntensionality" ^ ")."
     | "\226\137\160" =>
         "<strong>[Defined Relation] Natural-Language &amp; Formal Definition:</strong> Negated identity relation (\226\128\156<code>X</code> and <code>Y</code> denote distinct objects\226\128\157), defined as <code>(X \226\137\160 Y) \226\159\183 \194\172(X = Y)</code>."
     | ":" =>

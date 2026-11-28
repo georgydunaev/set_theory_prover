@@ -1,0 +1,9 @@
+# Ticket 8105 — Implement metalevel stratification in the kernel (after design review)
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** batch:operator-2026-11-28b, step:2, repo:set_theory_prover
+
+## Description
+Blocked by the design ticket. Implement Fm_0 subset Fm_1 (Class_0 subset Class_1) as sorts or as a checked level, adapt PComprAx_prf, definitions and quant_inst_guard, add adversarial tests (diagonal sentence must stay impossible).

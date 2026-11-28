@@ -2154,11 +2154,12 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
           SOME (axm_str, def_str, Int.toString nodes)
         end;
 
-(* Kernel names that have no entry of their own, with the entry that states them. Their links in
-   the "used" rows point to "#<kernel name>", an extra anchor on that entry. *)
+(* Kernel names that are other names of an entry's own statement. Their links in the "used" rows
+   point to "#<kernel name>", an extra anchor on that entry. A kernel name whose statement has no
+   entry (DefClassEq: A = B <-> A c= B /\ B c= A; CardLessOrderAx; PairSetAx) is shown as plain
+   code; until 2026-11-28 they were linked to entries with different statements (3.10, 3.42, 3.49). *)
 val kernel_name_entries : (string * string) list =
-  [("DefClassEq", "ThmExtensionality"), ("CardLessOrderAx", "DefCardLess"),
-   ("PairSetAx", "DefUnorderedPair"), ("DefLimitOrd", "DefLimitOrdinal")];
+  [("DefLimitOrd", "DefLimitOrdinal")];
 
 fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
   case lookup_thm_kernel_witness ename of
@@ -2549,7 +2550,7 @@ fun render_sections grouped =
       "      <table class=\"section-external-table\">\n" ^
       "        <thead>\n" ^
       "          <tr>\n" ^
-      "            <th class=\"col-entity\">Entity Database Record (Vertical Field Table)</th>\n" ^
+      "            <th class=\"col-entity\">Entry</th>\n" ^
       "          </tr>\n" ^
       "        </thead>\n" ^
       "        <tbody>\n" ^
@@ -3909,7 +3910,8 @@ val _ =
           "../",
           false
         )
-        val item_body = render_sections [(sec_id, ename ^ " (" ^ clean_num ^ ") &mdash; " ^ clean_title, sec_desc, [row_html])]
+        (* [WHY] the description of the whole section read as if it described this entry *)
+        val item_body = render_sections [(sec_id, ename ^ " (" ^ clean_num ^ ") &mdash; " ^ clean_title, "", [row_html])]
         val page_html = item_hdr ^ item_body ^ html_footer_sub
         val _ = write_both ("proofs/" ^ ename ^ ".html") page_html
         val _ = write_both ("proofs/item-" ^ clean_num ^ ".html") page_html

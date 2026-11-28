@@ -1,0 +1,14 @@
+# Ticket 8104 — Metalevel stratification design (review first, then kernel)
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** batch:operator-2026-11-28b, step:1, repo:set_theory_prover
+
+## Description
+Operator 2026-11-28 chose option (b): write out a metalevel-based relaxation of stratification for review before any kernel change.
+
+Current rule: comprehension, definitions and quantifier instances accept only Fm_0 (no Holds, eval, antiquotation, FFI/IFV/FV/Enc).
+Proposal to write up (docs/models/mktd1_model.tex open item D2 and FACTBOOK section 6): formulas and classes carry a metalevel; a level-(n+1) formula may define classes and speak about provability of level <= n formulas, never about its own level. Must show why the diagonal sentence G <-> not Holds(F |- G) cannot be formed, and note that syntax-only comprehension is NOT safe by itself (substitution + encoding give the diagonal lemma).
+
+Done when: the write-up is in the model article and FACTBOOK, the operator has reviewed it. Kernel implementation is a separate ticket after review.

@@ -893,10 +893,10 @@ fun raw_kernel_metadata slug =
          "No \226\128\148 Primitive Default Object Type / Conglomerate Sort (Class : Type)",
          ["RulClassComprehension", "DefIsSet"])
     | "typing-colon.html" =>
-        ("Typing Judgment (x : A) and Stored-Type AST Annotation [x @ A]  [typetheory.ML]",
-         "1. Term or variable x; 2. Conglomerate type or syntactic sort A : Type",
-         "No \226\128\148 Primitive Kernel Typing Judgment Separator (never confused with membership \226\136\136)",
-         ["RulForallInstantiation"])
+        ("No constructor of its own: part of the typed variable TyVariable_id (x, A) of a binder  [typetheory.ML]",
+         "1. Variable name x : Variable; 2. Type expression A : Type.Expression",
+         "No \226\128\148 part of a binder (\226\136\128(x : A) \240\157\155\151), not a binder itself",
+         [])
     | "type-sort.html" =>
         ("OpConstructor UType (TType = hugf UType)  [in datatype UCol, typetheory.ML]",
          "0-ary super-sort of conglomerate types (predicates on Class)",
