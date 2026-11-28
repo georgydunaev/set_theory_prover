@@ -94,10 +94,10 @@ Equal classes have the same elements.
 @ AxmRightInSound | 3.09
 Equal classes are elements of the same classes.
 
-@ AxmExtensionality | 3.10
+@ ThmExtensionality | 3.10
 Classes with the same elements are equal.
 
-@ AxmIntensionality | 3.11
+@ ThmIntensionality | 3.11
 Two sets that belong to exactly the same classes are equal.
 
 @ AxmHeredity | 3.12
@@ -178,10 +178,10 @@ s is a semi-singleton subclass of A when it has at most one element and is conta
 @ ThmFamilyEvaluation | 3.37
 At a point of its domain, the value of a family is the union of what it pairs with that point.
 
-@ DefSigmaModel | 3.38
+@ ThmSigmaModel | 3.38
 For a family B, the pair (x, y) is in the dependent sum of B exactly when x is in the domain of B and y is in B(x).
 
-@ DefPiPredicateModel | 3.39
+@ ThmPiPredicateModel | 3.39
 If f is a family with the same domain as B and f(u) ∈ B(u) for every u, then f(x) ∈ B(x) for every x in the domain.
 
 @ DefCardLessEq | 3.40
@@ -280,16 +280,16 @@ Every set is an element of some universe that is a set.
 @ ThmTransitiveClassInduction | 3.71
 If K is transitive and every subset of A that is an element of K lies in A, then K is contained in A.
 
-@ AxmSoundnessOfFullTheory | 3.72
+@ RulSoundnessOfFullTheory | 3.72
 Everything provable in 𝘍 is true in the intended model.
 
-@ AxmSemanticCompletenessOfFullTheory | 3.73
+@ StmSemanticCompletenessOfFullTheory | 3.73
 Everything true in the intended model is provable in 𝘍.
 
-@ AxmNegationCompletenessOfFullTheory | 3.74
+@ StmNegationCompletenessOfFullTheory | 3.74
 If 𝘍 does not prove "not φ", then 𝘍 proves φ.
 
-@ AxmBaseSubtheoryOfFull | 3.75
+@ StmBaseSubtheoryOfFull | 3.75
 Everything provable in 𝘛 is provable in 𝘍.
 
 @ DefDunaevOrderedPair | 3.76
@@ -367,13 +367,13 @@ The power class of K consists of all subsets of K.
 @ AxmUnion | 3.100
 The union of a set is a set.
 
-@ DefMetaInstantiation | 4.01
+@ AxmMetaInstantiation | 4.01
 For every formula, what is provable for all v is provable for any term t substituted for v.
 
-@ DefMetaGeneralisation | 4.02
+@ AxmMetaGeneralisation | 4.02
 If v is not free in the hypotheses, what is provable for v is provable for all v.
 
-@ DefMetaConecessitation | 4.03
+@ AxmMetaConecessitation | 4.03
 If 𝘍 proves that a statement is provable in 𝘍, then the statement is provable in 𝘍.
 
 @ DefAtMostOneBinder | 4.04

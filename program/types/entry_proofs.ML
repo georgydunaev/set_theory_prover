@@ -18,8 +18,7 @@ struct
   (* Why an entry has no proof term. A fixed list, so that no free text can stand in for a
      proof. *)
   datatype no_proof_reason =
-      Metatheorem        (* holds by the definition of the theory F; not a kernel rule *)
-    | NotAKernelRule     (* stated for reference only; the kernel has no rule for it *)
+      Metatheorem        (* a statement (prefix Stm): holds by the definition of F, not a kernel rule *)
     | NotLinked          (* a stated theorem whose kernel proof is not linked yet *)
     | WitnessDiffers     (* the linked kernel proof states something else (GitLab #8101) *)
 
@@ -81,11 +80,11 @@ struct
       "ThmEmptySetIsSubclass"        => SOME thm_emptyset_subclass_all
     | "AxmTarskiUniverses"           => SOME (Thm.TarskiAx ())
     | "AxmUnion"                     => SOME (Thm.UnionSetAx ())
-    | "AxmIntensionality"            => SOME thm_3_11_intensionality
+    | "ThmIntensionality"            => SOME thm_3_11_intensionality
     | "ThmOrdinalsIsOrdinal"         => SOME thm_on_is_ordinal
     | "ThmFamilyEvaluation"          => SOME thm_3_37_family_eval_when_defined
-    | "DefSigmaModel"                => SOME thm_3_38_sigma_model
-    | "DefPiPredicateModel"          => SOME thm_3_39_pi_predicate_model
+    | "ThmSigmaModel"                => SOME thm_3_38_sigma_model
+    | "ThmPiPredicateModel"          => SOME thm_3_39_pi_predicate_model
     | "ThmUniversalClassInductive"   => SOME thm_3_58_v_inductive
     | "ThmOmegaInductive"            => SOME thm_3_59_omega_inductive
     | "ThmOrdinalsInductive"         => SOME thm_3_60_on_inductive
@@ -138,13 +137,12 @@ struct
         | "AxmDiscourseNonEmpty"  => SOME (Thm.A0 vK)
         | "AxmLeftInSound"        => SOME (Thm.LeftInSoundAx (lv vX) (lv vY) (lv vz_lower))
         | "AxmRightInSound"       => SOME (Thm.RightInSoundAx (lv vX) (lv vY) (lv vW))
-        | "AxmExtensionality"     => SOME (extensionality_derived ())
+        | "ThmExtensionality"     => SOME (extensionality_derived ())
         | "AxmHeredity"           => SOME (Thm.HeredityAx (lv vA) (lv vB))
         | "AxmExponent"           => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
         | "AxmRegularity"         => SOME (SeqKit.allI vX (Thm.EpsIndAx (EVar vX)))
         | "AxmSizeLimitation"     => SOME (Thm.SizeLimAx (lv vX))
         | "AxmOmegaIsSet"         => SOME (Thm.OmegaSetAx ())
-        | "AxmUniversalClassIsUniverseBackup" => SOME (Thm.VUniverseAx ())
         | "AxmTarskiUniverses"    => SOME (Thm.TarskiAx ())
         | "AxmUnion"              => SOME (Thm.UnionSetAx ())
         | _ => NONE
@@ -160,18 +158,20 @@ struct
         | "RulExistsAbstraction"   => SOME (Thm.ExisL (Fm_EQuote top) vX vX TClass (SeqKit.hyp [top] top))
         | "RulGeneralisation"      => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
         | "RulClassComprehension"  => SOME (Thm.ComprAx (LBound_id (LVariable_id vx, top)))
-        | "AxmSoundnessOfFullTheory"    => SOME (Thm.Credo (Thm.Omnis (Thm.A13 c0)))
-        | "AxmCompletenessOfFullTheory" => SOME (Thm.Omnis (Thm.A13 c0))
+        | "RulSoundnessOfFullTheory"    => SOME (Thm.Credo (Thm.Omnis (Thm.A13 c0)))
         | _ => NONE
   end
 
+  fun entry_of (ename: string) : Entry option =
+    case List.find (fn (n, _) => n = ename) entry_registry of
+        SOME (_, mk) => SOME (mk ())
+      | NONE => NONE
+
+  (* [WHY] decided by the kind of the entry, not by a list of names *)
   fun no_proof_reason (ename: string) : no_proof_reason =
-    if List.exists (fn n => n = ename)
-         ["AxmSemanticCompletenessOfFullTheory", "AxmNegationCompletenessOfFullTheory",
-          "AxmBaseSubtheoryOfFull"]
-    then Metatheorem
-    else if ename = "AxmSoundnessOfBaseTheory" then NotAKernelRule
-    else NotLinked
+    case entry_of ename of
+        SOME e => (case #field_yty e of YEmp => Metatheorem | _ => NotLinked)
+      | NONE => NotLinked
 
   (* Definitions: every definition registered in the kernel under the entry's own name. *)
   fun definition_witness (ename: string) : Thm option =
@@ -186,11 +186,6 @@ struct
           (case axiom_witness ename of
                SOME th => SOME th
              | NONE => definition_witness ename)
-
-  fun entry_of (ename: string) : Entry option =
-    case List.find (fn (n, _) => n = ename) entry_registry of
-        SOME (_, mk) => SOME (mk ())
-      | NONE => NONE
 
   fun entry_formula (ename: string) : Truth.Expression option =
     case entry_of ename of
@@ -229,7 +224,6 @@ struct
   fun reason_text (r: no_proof_reason) : string =
     case r of
         Metatheorem => "(no proof term: a metatheorem that holds by the definition of F, not a kernel rule)"
-      | NotAKernelRule => "(no proof term: stated for reference; the kernel has no rule for it)"
       | NotLinked => "(no kernel proof term linked yet)"
       | WitnessDiffers => "(the linked kernel proof has a different statement; see GitLab #8101)"
 
@@ -251,12 +245,57 @@ struct
       | Rule th => "inference rule; kernel proof node: " ^ root_text th
       | NoProof r => reason_text r
 
+  (* The unchecked statements an entry depends on: the kernel's flag Thm.unchecked_assumptions of
+     its proof, so a dependency is visible on every entry that uses one, however indirectly. *)
+  fun unchecked (ename: string) : string list =
+    case proof_of ename of
+        Proved th => Thm.unchecked_assumptions (Thm.prf th)
+      | Rule th => Thm.unchecked_assumptions (Thm.prf th)
+      | NoProof _ => []
+
+  fun kind_prefix (s: Entry_Sort) : string =
+    case s of YAxm => "Axm" | YDef => "Def" | YThm => "Thm" | YRul => "Rul" | YEmp => "Stm"
+
+  (* [WHY] One rule for every entry: the status follows from the kind of the entry and from its
+     proof term. No entry has a status of its own (until 2026-11-28 the generator special-cased
+     entry names and searched titles for "admissible"). *)
+  fun status (ename: string) : string =
+    case proof_of ename of
+        NoProof Metatheorem => "Metatheorem (Holds by the Definition of F, Not a Kernel Rule)"
+      | NoProof NotLinked => "Stated (No Kernel Proof Linked)"
+      | NoProof WitnessDiffers => "Stated (Linked Kernel Proof Has a Different Statement)"
+      | Rule _ => "Primitive / Derived Rule (Kernel)"
+      | Proved th =>
+          let
+            val u = Thm.unchecked_assumptions (Thm.prf th)
+            val others = List.filter (fn n => n <> ename) u
+            val base =
+              if List.exists (fn n => n = ename) u
+              then "Postulated (Unchecked Kernel Schema, Not Derived)"
+              else
+                case Option.map #field_yty (entry_of ename) of
+                    SOME YAxm => "Postulated (Kernel Axiom)"
+                  | SOME YDef => "Definitional (Kernel AST)"
+                  | SOME YThm => "Verified"
+                  | SOME YRul => "Primitive / Derived Rule (Kernel)"
+                  | _ => "Formalized Statement (Kernel AST)"
+          in
+            if null others then base
+            else base ^ " (Depends on Unchecked: " ^ String.concatWith ", " others ^ ")"
+          end
+
   (* Load-time check of every entry:
      1. every proof term (Proved or Rule) is accepted by the kernel: derive (prf th) is its
         statement;
      2. a Proved statement is exactly the entry formula (by construction of proof_of);
      3. every axiom, definition and inference rule has a proof term;
-     4. every name in the tables above is a catalog entry (no misspelt row). *)
+     4. every name in the tables above is a catalog entry (no misspelt row);
+     5. the registry and the displayed sections (types/order_sec1-5.txt) list the same entries;
+     6. a name starts with the prefix of its kind (Axm, Def, Thm, Rul, Stm);
+     7. the kind agrees with the proof: a rule entry has a rule proof and only a rule entry has
+        one; the proof of an axiom or definition uses that entry alone (otherwise it is a
+        theorem); a statement (Stm) has no kernel proof;
+     8. every former name points to a current entry and is not itself a current name. *)
   fun check_all () : unit =
     let
       fun sort_is_basic s = case s of YAxm => true | YDef => true | YRul => true | _ => false
@@ -280,17 +319,49 @@ struct
          "AxmPropConjIntro", "AxmPropDisjLeft", "AxmPropDisjRight", "AxmPropDisjElim",
          "AxmPropNegElim", "AxmPropNegIntro", "AxmPropExFalso", "AxmPropExcludedMiddle",
          "AxmPropVerum", "DefIff", "AxmDiscourseNonEmpty", "AxmLeftInSound", "AxmRightInSound",
-         "AxmExtensionality", "AxmHeredity", "AxmExponent", "AxmRegularity", "AxmSizeLimitation",
-         "AxmOmegaIsSet", "AxmUniversalClassIsUniverseBackup", "AxmTarskiUniverses", "AxmUnion",
+         "ThmExtensionality", "AxmHeredity", "AxmExponent", "AxmRegularity", "AxmSizeLimitation",
+         "AxmOmegaIsSet", "AxmTarskiUniverses", "AxmUnion",
          "RulModusPonens", "RulForallInstantiation", "RulExistsInstantiation",
          "RulForallAbstraction", "RulExistsAbstraction", "RulGeneralisation",
-         "RulClassComprehension", "AxmSoundnessOfFullTheory", "AxmCompletenessOfFullTheory",
-         "AxmSemanticCompletenessOfFullTheory", "AxmNegationCompletenessOfFullTheory",
-         "AxmBaseSubtheoryOfFull", "AxmSoundnessOfBaseTheory"]
+         "RulClassComprehension", "RulSoundnessOfFullTheory"]
       val unknown =
         List.map (fn n => n ^ ": table row for an unknown entry")
           (List.filter (fn n => not (List.exists (fn m => m = n) names)) table_names)
-      val all_problems = problems @ unknown
+      val shown =
+        List.map #1 (allPropNamedEntriesU () @ allPredNamedEntriesU () @ allClassNamedEntriesU ()
+                     @ allMetaNamedEntriesU () @ allIncompletenessNamedEntriesU ())
+      fun mem x l = List.exists (fn y => y = x) l
+      val registry_vs_shown =
+        List.map (fn n => n ^ ": in the registry but in no section list")
+          (List.filter (fn n => not (mem n shown)) names)
+        @ List.map (fn n => n ^ ": in a section list but not in the registry")
+            (List.filter (fn n => not (mem n names)) shown)
+      fun kind_problems (n, e : Entry) =
+        let
+          val k = #field_yty e
+          val p = proof_of n
+          val prefix_ok = String.isPrefix (kind_prefix k) n
+          fun uses th = Thm.axioms_used (Thm.prf th) @ Thm.defs_used (Thm.prf th)
+          val kind_ok =
+            case (k, p) of
+                (YRul, Rule _) => true
+              | (YRul, _) => false
+              | (_, Rule _) => false
+              | (YAxm, Proved th) => uses th = [n]
+              | (YDef, Proved th) => uses th = [n]
+              | (YEmp, Proved _) => false
+              | _ => true
+        in
+          (if prefix_ok then [] else [n ^ ": name does not start with " ^ kind_prefix k])
+          @ (if kind_ok then [] else [n ^ ": kind " ^ kind_prefix k ^ " does not match its proof"])
+        end handle ex => [n ^ ": " ^ exnMessage ex]
+      val kinds = List.concat (List.map kind_problems entries)
+      val formers =
+        List.concat (List.map (fn (old, new) =>
+          (if mem old names then [old ^ ": former name is still a current name"] else [])
+          @ (if mem new names then [] else [old ^ ": former name points to unknown " ^ new]))
+          former_entry_names)
+      val all_problems = problems @ unknown @ registry_vs_shown @ kinds @ formers
       fun count p = List.length (List.filter p entries)
       fun is_proved (n, _) = case proof_of n of Proved _ => true | _ => false
       fun is_rule (n, _) = case proof_of n of Rule _ => true | _ => false

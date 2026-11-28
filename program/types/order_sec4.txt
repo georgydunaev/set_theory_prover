@@ -1,6 +1,6 @@
-DefMetaInstantiation
-DefMetaGeneralisation
-DefMetaConecessitation
+AxmMetaInstantiation
+AxmMetaGeneralisation
+AxmMetaConecessitation
 DefAtMostOneBinder
 DefExistsUniqueBinder
 AxmMetaClassComprehension

@@ -913,7 +913,7 @@ struct
   (* Section 4: Metalogical Laws (4.01..4.06)                                 *)
   (* ======================================================================== *)
 
-  (* 4.01 DefMetaInstantiation:
+  (* 4.01 AxmMetaInstantiation:
      Enforces Fm.FFI(t, v, phi) before instantiating forall (v:Class), phi *)
   fun law_4_01_meta_instantiation th t v phi =
     case subst_var_in_fm (t, v, phi) of
@@ -922,7 +922,7 @@ struct
     | NONE =>
         raise Fail ("IncompletenessMechanization.law_4_01_meta_instantiation: Fm.FFI violated for " ^ t ^ " / " ^ v)
 
-  (* 4.02 DefMetaGeneralisation:
+  (* 4.02 AxmMetaGeneralisation:
      Enforces not Ctx.IFV(v, Gamma) before generalizing W, Gamma |- phi *)
   fun law_4_02_meta_generalisation th v (ObjThm (th', gamma, phi, d)) =
     if not (obj_th_eq (th, th')) then
@@ -932,7 +932,7 @@ struct
     else
       ObjThm (th, gamma, FmFora (v, phi), OPLaw402 (v, d))
 
-  (* 4.03 DefMetaConecessitation:
+  (* 4.03 AxmMetaConecessitation:
      Restricted strictly to the non-r.e. theory of the intended model Fau;
      asserting unrestricted co-necessitation for r.e. Tau would trivialize Tau by Loeb (5.01). *)
   fun law_4_03_meta_conecessitation e th phi =

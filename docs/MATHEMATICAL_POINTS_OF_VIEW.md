@@ -93,8 +93,8 @@ In **View 3**, formalized in `program/types/entries.ML` and `program/types/found
 | Type-Theoretic Concept | Internal Model Inside `MKTD1-theory` (`entries.ML` / `foundations.ML`) | Key Proved Theorems in Kernel |
 | :--- | :--- | :--- |
 | **Indexed Type Family** $x : A \vdash B(x)\;\mathrm{Type}$ | A family $B$ (3.31 `DefFamily`) with index domain $\mathrm{Dom}(B)$ and fibre $B(x)$ (3.25 `DefValueAtArg`). | 3.37 `ThmFamilyEvaluation` |
-| **Dependent Sum Type** $\Sigma(x : A), B(x)$ | $\Sigma(B) = \{s \mid \exists a\,\exists b\,(s = (a, b) \land a \in \mathrm{Dom}(B) \land b \in B(a))\}$ | 3.38 `DefSigmaModel` |
-| **Dependent Product Type** $\Pi(x : A), B(x)$ | A family $f$ with $\mathrm{Dom}(f) = \mathrm{Dom}(B)$ and $f(x) \in B(x)$ for all $x \in \mathrm{Dom}(B)$ | 3.39 `DefPiPredicateModel` |
+| **Dependent Sum Type** $\Sigma(x : A), B(x)$ | $\Sigma(B) = \{s \mid \exists a\,\exists b\,(s = (a, b) \land a \in \mathrm{Dom}(B) \land b \in B(a))\}$ | 3.38 `ThmSigmaModel` |
+| **Dependent Product Type** $\Pi(x : A), B(x)$ | A family $f$ with $\mathrm{Dom}(f) = \mathrm{Dom}(B)$ and $f(x) \in B(x)$ for all $x \in \mathrm{Dom}(B)$ | 3.39 `ThmPiPredicateModel` |
 | **Natural Numbers Type** $\mathbb{N}$ | $\omega$, the least inductive class (3.55 `DefInductiveClass`, 3.56 `DefOmega`) | 3.59 `ThmOmegaInductive`, 3.65 `ThmOmegaCardinal` |
 | **Cumulative Hierarchy** $V_\alpha$ | Transfinite recursion (3.93 `DefTransfiniteRecursionGraph`) with the von Neumann step (3.94 `DefVonNeumannStepGenerator`) | 3.96 `ThmTransfiniteRecursionEquation`, 3.98 `ThmVonNeumannHierarchyByTransfiniteRecursion` |
 | **Universes** $\mathcal{U}$ | 3.68 `DefGrothendieckUniverse` | 3.87 `ThmUniverseInterOnIsLimitOrdinal`, 3.90 `ThmUniverseEqVonNeumannStageInterOn` |
@@ -113,7 +113,7 @@ In **View 4**, checked by the MKTD2 kernel (`program/dependent_typechecker.ML` a
   - False formulas are uninhabited types isomorphic to the empty type $\mathbb{0}$ (`Void` / `Bot`).
 - **How View 4 Connects to Views 1 and 3 (`program/variant_bridge.ML`)**:
   - `program/variant_bridge.ML` translates statements between `MKTD1-system` and `MKTD2-system` and checks that they correspond; it does not transfer proofs (FACTBOOK §1).
-  - Separately, the MKTD1 catalogue contains set-theoretic models of $\Sigma$ and $\Pi$: entries 3.38 `DefSigmaModel` and 3.39 `DefPiPredicateModel` (both proved in `MKTD1-system`).
+  - Separately, the MKTD1 catalogue contains set-theoretic models of $\Sigma$ and $\Pi$: entries 3.38 `ThmSigmaModel` and 3.39 `ThmPiPredicateModel` (both proved in `MKTD1-system`).
 
 ---
 

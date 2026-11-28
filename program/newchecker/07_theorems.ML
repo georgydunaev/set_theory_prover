@@ -109,6 +109,12 @@ sig
   (* proof inspection *)
   val axioms_used : Prf -> string list
   val defs_used : Prf -> string list
+  (* The unchecked statements a proof depends on, directly or through other theorems: the
+     general definitions on KernelDefinitions.general_definition_allowlist (5.01, 5.02, ...).
+     (Thm.cheat is disabled, so PCheat_prf cannot occur in a Thm.) Computed from the proof
+     inside the sealed Thm, so no code outside the kernel can hide the dependency. Empty means
+     the proof is fully checked. *)
+  val unchecked_assumptions : Prf -> string list
   val prev_proofs : Prf -> Prf list
   val linearize : int -> Prf -> (int * Prf) list
   val prf_node_count : Prf -> int
@@ -1344,6 +1350,12 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PCut_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
       | PImplL_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
       | _ => [];
+
+
+  fun unchecked_assumptions (p : Prf) : string list =
+    List.filter
+      (fn nm => List.exists (fn a => a = nm) KernelDefinitions.general_definition_allowlist)
+      (defs_used p)
 
   fun prf_node_count (Prf_id p : Prf) : int =
     case p of

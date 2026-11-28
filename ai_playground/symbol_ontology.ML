@@ -651,7 +651,7 @@ struct
     title_builder = (fn q => "Type-Qualified Is-Free-Variable Predicate (" ^ q ^ ".IFV)"),
     definition_builder = (fn q =>
       "Binary syntactic hygiene predicate " ^ q ^ ".IFV(v, expr) at Metalevel 1 in MKTD1-theory asserting that variable v occurs free in a syntactic object of sort " ^ q ^ "."),
-    canonical_entries = [("DefClassConditional", "Entry 3.22"), ("DefMetaGeneralisation", "Entry 4.02")]
+    canonical_entries = [("DefClassConditional", "Entry 3.22"), ("AxmMetaGeneralisation", "Entry 4.02")]
   }
 
   val family_FFI : TypeExpr TypeIndexedFamily = {

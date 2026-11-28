@@ -11,7 +11,7 @@
   (`DefIsSet` … `DefGrothendieckUniverse`, `DefDunaevOrderedPair`; certificates such as
   `def_omega_cert` are defined in `newchecker/06_definitions.ML`).
 - Library definitions: conditionals (`DefClassConditional`, `DefSimpleConditional`,
-  `DefDependentConditional`), `DefSemiSingleton`, `DefSigmaModel`, `DefPiPredicateModel`,
+  `DefDependentConditional`), `DefSemiSingleton`, `ThmSigmaModel`, `ThmPiPredicateModel`,
   natural-number models, lists, `DefKuratowskiPair`, `DefIsCardinal`, ordinal arithmetic graphs.
 - Dunaev projections (`thm_3_77_dunaev_pr1`, `thm_3_78_dunaev_pr2`) and `v_universe_thm_proof` (`V universe`).
 - **Section 11 — Grothendieck Universe $U = V_{U \cap \mathrm{On}}$, 45 Theorems**:
@@ -32,7 +32,7 @@
   - Certificate: `def_reduced_var_subst_cert` (`DefReducedVarSubst`: `SubstVar(t, x, v) = { u : Class | ((v = x /\ u in t) \/ (~(v = x) /\ u in v)) }`).
   - Theorems: `thm_def_reduced_var_subst`, `thm_reduced_var_subst_hit`, `thm_reduced_var_subst_miss`, `thm_reduced_var_subst_laws`, `thm_reduced_var_subst_idempotent_self`, `thm_reduced_var_subst_chain_same_var`, `thm_injective_class_function_to_family`, `thm_unary_inter_subclass_bininter`.
 - **Section 14 — Genuine Kernel Proofs for Section 3 Ordinal, Induction, Transitive Class Induction, and $\Pi$-Model Theorems**:
-  - Theorems: `thm_3_39_pi_predicate_model` (`3.39 DefPiPredicateModel`), `thm_3_59_omega_inductive` (`3.59 ThmOmegaInductive`), `thm_3_61_omega_transitive` (`3.61 ThmOmegaTransitive`), `thm_3_62_omega_ordinal` (`3.62 ThmOmegaOrdinal`), `thm_3_63_omega_in_on` (`3.63 ThmOmegaInOrdinals`), `thm_3_71_transitive_class_induction` (`3.71 ThmTransitiveClassInduction` via `EpsIndAx`).
+  - Theorems: `thm_3_39_pi_predicate_model` (`3.39 ThmPiPredicateModel`), `thm_3_59_omega_inductive` (`3.59 ThmOmegaInductive`), `thm_3_61_omega_transitive` (`3.61 ThmOmegaTransitive`), `thm_3_62_omega_ordinal` (`3.62 ThmOmegaOrdinal`), `thm_3_63_omega_in_on` (`3.63 ThmOmegaInOrdinals`), `thm_3_71_transitive_class_induction` (`3.71 ThmTransitiveClassInduction` via `EpsIndAx`).
 
 ## 3. Critical Kernel Proof-Engineering Rules (Avoid `excErr`)
 1. **`ComprAx` Bound Variable Rule**:

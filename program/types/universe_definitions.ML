@@ -309,7 +309,7 @@ val def_sss_cert : KernelDefinitions.def_cert =
 fun sss_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_sss_cert;
 
-(* 3.38 DefSigmaModel: [WHY] an object-level statement, proved in types/family_models.ML
+(* 3.38 ThmSigmaModel: [WHY] an object-level statement, proved in types/family_models.ML
    (thm_3_38_sigma_model); not an unchecked postulate since 2026-11-28, so this is a plain formula.
    Dependent Sum (Sigma-Type) Model over a family (Foundations ch. 130) *)
 fun sigma_model_def_entry_fm () : Truth.Expression =
@@ -317,7 +317,7 @@ fun sigma_model_def_entry_fm () : Truth.Expression =
     open GlobVar
   in
     (fn {name = _ : string, bound_vars, body} => body bound_vars) {
-      name = "DefSigmaModel",
+      name = "ThmSigmaModel",
       bound_vars = [LVariable_id vB, LVariable_id vx, LVariable_id vy, LVariable_id vs, LVariable_id va, LVariable_id vb],
       body = fn [LVariable_id gB, LVariable_id gx, LVariable_id gy, LVariable_id gs, LVariable_id ga, LVariable_id gb] =>
         Fora (TyVariable_id (gB, TClass))
@@ -366,12 +366,12 @@ fun sigma_model_def_entry_fm () : Truth.Expression =
           )))
         )))
         )))
-       | _ => raise (excErr "DefSigmaModel: bound_vars mismatch")
+       | _ => raise (excErr "ThmSigmaModel: bound_vars mismatch")
     }
   end;
 
 
-(* 3.39 DefPiPredicateModel: [WHY] an object-level statement, proved in section 14
+(* 3.39 ThmPiPredicateModel: [WHY] an object-level statement, proved in section 14
    (thm_3_39_pi_predicate_model); not an unchecked postulate since 2026-11-28, so this is a plain formula.
    Dependent Product (Pi-Type) Predicate & Section Model (Foundations ch. 130) *)
 fun pi_predicate_model_def_entry_fm () : Truth.Expression =
@@ -379,7 +379,7 @@ fun pi_predicate_model_def_entry_fm () : Truth.Expression =
     open GlobVar
   in
     (fn {name = _ : string, bound_vars, body} => body bound_vars) {
-      name = "DefPiPredicateModel",
+      name = "ThmPiPredicateModel",
       bound_vars = [LVariable_id vB, LVariable_id vf, LVariable_id vu, LVariable_id vx],
       body = fn [LVariable_id gB, LVariable_id gf, LVariable_id gu, LVariable_id gx] =>
         Fora (TyVariable_id (gB, TClass))
@@ -439,7 +439,7 @@ fun pi_predicate_model_def_entry_fm () : Truth.Expression =
           )
         )))
         ))
-       | _ => raise (excErr "DefPiPredicateModel: bound_vars mismatch")
+       | _ => raise (excErr "ThmPiPredicateModel: bound_vars mismatch")
     }
   end;
 
@@ -634,14 +634,14 @@ fun dunaev_opair_def_entry_fm () : Truth.Expression =
 (* 3. Section 4 Metalogical Definitions                                       *)
 (* -------------------------------------------------------------------------- *)
 
-(* 4.01 DefMetaInstantiation:
+(* 4.01 AxmMetaInstantiation:
    Universal instantiation schema on the metalevel *)
 val def_meta_instantiation_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_general_definition {
-      name = "DefMetaInstantiation",
+      name = "AxmMetaInstantiation",
       bound_vars = [LVariable_id vA, LVariable_id vG, LVariable_id vphi, LVariable_id vt, LVariable_id vv],
       body = fn [LVariable_id gA, LVariable_id gG, LVariable_id gphi, LVariable_id gt, LVariable_id gv] =>
         let
@@ -672,21 +672,21 @@ val def_meta_instantiation_cert : KernelDefinitions.def_cert =
             ))))
           )))))
         end
-       | _ => raise (excErr "DefMetaInstantiation: bound_vars mismatch")
+       | _ => raise (excErr "AxmMetaInstantiation: bound_vars mismatch")
     }
   end;
 
 fun instantiation_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_meta_instantiation_cert;
 
-(* 4.02 DefMetaGeneralisation:
+(* 4.02 AxmMetaGeneralisation:
    Context-indexed generalisation rule on the metalevel with context freshness side condition *)
 val def_meta_generalisation_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_general_definition {
-      name = "DefMetaGeneralisation",
+      name = "AxmMetaGeneralisation",
       bound_vars = [LVariable_id vA, LVariable_id vGamma, LVariable_id vphi, LVariable_id vv],
       body = fn [LVariable_id gA, LVariable_id gGamma, LVariable_id gphi, LVariable_id gv] =>
         let
@@ -712,7 +712,7 @@ val def_meta_generalisation_cert : KernelDefinitions.def_cert =
             Impl f000 (Impl f001 f002)
           ))))
         end
-       | _ => raise (excErr "DefMetaGeneralisation: bound_vars mismatch")
+       | _ => raise (excErr "AxmMetaGeneralisation: bound_vars mismatch")
     }
   end;
 
@@ -736,14 +736,14 @@ fun generalisation_def_entry_show () = (
   end
 );
 
-(* 4.03 DefMetaConecessitation:
+(* 4.03 AxmMetaConecessitation:
    Co-necessitation rule for the non-r.e. theory of the intended model F *)
 val def_meta_conecessitation_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_general_definition {
-      name = "DefMetaConecessitation",
+      name = "AxmMetaConecessitation",
       bound_vars = [LVariable_id vGamma, LVariable_id vphi],
       body = fn [LVariable_id gGamma, LVariable_id gphi] =>
         let
@@ -762,7 +762,7 @@ val def_meta_conecessitation_cert : KernelDefinitions.def_cert =
             (Fora (TyVariable_id (gphi, TTruth_Expression))
               (EInject (HP (TpImpl (ant, kon)))))
         end
-       | _ => raise (excErr "DefMetaConecessitation: bound_vars mismatch")
+       | _ => raise (excErr "AxmMetaConecessitation: bound_vars mismatch")
     }
   end;
 
@@ -7171,7 +7171,7 @@ val reduced_var_subst_laws_thm_entry_fm : unit -> Truth.Expression =
 (*                                                                            *)
 (* Eliminates placeholder AST annotations in the manual by deriving genuine   *)
 (* machine-checked Thm witnesses in MKTD1-system for:                         *)
-(*   - 3.39 DefPiPredicateModel (thm_3_39_pi_predicate_model)                 *)
+(*   - 3.39 ThmPiPredicateModel (thm_3_39_pi_predicate_model)                 *)
 (*   - 3.58 ThmUniversalClassInductive (thm_3_58_v_inductive : Ind(V))        *)
 (*   - 3.59 ThmOmegaInductive (thm_3_59_omega_inductive : Ind(omega))         *)
 (*   - 3.60 ThmOrdinalsInductive (thm_3_60_on_inductive : Ind(On))            *)
@@ -7269,7 +7269,7 @@ val (
           (inst (lo_class ctx) (inst (lo_class ctP) thm_in_power_iff)))
 
     (* ---------------------------------------------------------------------- *)
-    (* 0. 3.11 AxmIntensionality (classified as Theorem: admissible):         *)
+    (* 0. 3.11 ThmIntensionality (classified as Theorem: admissible):         *)
     (*    forall X Y, ((X set) /\ (Y set)) ->                                 *)
     (*      ((forall W, ((X in W) <-> (Y in W))) -> (X = Y))                  *)
     (* ---------------------------------------------------------------------- *)
@@ -7301,7 +7301,7 @@ val (
         (close_forall_direct vY (ImplR (ImplR th_int_X_eq_Y)))
 
     (* ---------------------------------------------------------------------- *)
-    (* 1. 3.39 DefPiPredicateModel:                                           *)
+    (* 1. 3.39 ThmPiPredicateModel:                                           *)
     (*    forall B f,                                                         *)
     (*      ((B family) /\ ((f family) /\                                     *)
     (*       ((Dom(f) = Dom(B)) /\                                            *)
@@ -8113,7 +8113,7 @@ val (
 
     (* ---------------------------------------------------------------------- *)
     (* 11. 3.77 ThmDunaevFirstProjection, 3.78 ThmDunaevSecondProjection,     *)
-    (*     Dunaev Ordered Pair Injectivity, and 3.38 DefSigmaModel            *)
+    (*     Dunaev Ordered Pair Injectivity, and 3.38 ThmSigmaModel            *)
     (*     Proved from first principles via 3-fold singleton tag separation   *)
     (*     (0 != 1, 0 != 2, 1 != 2, {{{a}}} != 0, 1, 2, and singleton/pair    *)
     (*     injectivity, matching Theorem thm:dunaev_kleene_star_disjointness) *)

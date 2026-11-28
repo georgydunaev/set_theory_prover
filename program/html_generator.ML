@@ -1623,41 +1623,9 @@ fun check_witness (ename: string) : witness_check =
    definitions used, node count). *)
 val lookup_thm_kernel_witness = EntryProofs.witness;
 
-fun sort_to_proof_for_entry (ename: string, title: string, s: Entry_Sort) : string =
-  let
-    val ct = clean_plain_text title
-    val is_adm = String.isSubstring "admissible" ct orelse ename = "RulGeneralisation" orelse ename = "AxmDiscourseNonEmpty" orelse ename = "AxmLeftInSound"
-    val is_meta_schema = ename = "DefMetaInstantiation" orelse ename = "DefMetaGeneralisation" orelse ename = "AxmMetaClassComprehension"
-  in
-    (* [WHY] a name in the kernel allowlist enters as an unchecked postulate, whatever the
-       entry sort says (5.01 / 5.02 were labelled "Verified" until 2026-11-24) *)
-    if List.exists (fn n => n = ename) KernelDefinitions.general_definition_allowlist
-    then "Postulated (Unchecked Kernel Schema, Not Derived)"
-    (* [WHY] F is the theory of the intended model (FACTBOOK section 2), so these hold by
-       definition; they are statements about F, not rules or axioms of the kernel. *)
-    else if List.exists (fn n => n = ename)
-      ["AxmSemanticCompletenessOfFullTheory", "AxmNegationCompletenessOfFullTheory", "AxmBaseSubtheoryOfFull"]
-    then "Metatheorem (Holds by the Definition of F, Not a Kernel Rule)"
-    else
-    case s of
-        YAxm =>
-          if is_adm then "Admissible / Postulated (Kernel Axiom)"
-          else if is_meta_schema then "Postulated (Metalevel Schema, Instance Verified)"
-          else "Postulated (Kernel Axiom)"
-      | YDef =>
-          if ename = "DefOmega" then "Definitional (Conservative Under Set Existence, Kernel AST)"
-          else "Definitional (Kernel AST)"
-      | YThm =>
-          (case check_witness ename of
-               WitnessProves => "Verified"
-             | WitnessDiffers => "Stated (Linked Kernel Proof Has a Different Statement)"
-             | NoWitness => "Stated (No Kernel Proof Linked)")
-      | YRul =>
-          if is_adm then "Admissible Rule (Kernel, \206\147 = [])"
-          else if ename = "DefMetaConecessitation" then "Primitive / Derived Rule (Metalevel for \240\157\152\141, Instance Verified)"
-          else "Primitive / Derived Rule (Kernel)"
-      | YEmp => "Formalized Statement (Kernel AST)"
-  end;
+(* The status of an entry: one rule for all entries, in types/entry_proofs.ML. *)
+fun sort_to_proof_for_entry (ename: string, _: string, _: Entry_Sort) : string =
+  EntryProofs.status ename;
 
 fun with_show_types (flag: bool) (f: unit -> string) : string =
   let
@@ -2185,6 +2153,12 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
           SOME (axm_str, def_str, Int.toString nodes)
         end;
 
+(* Kernel names that have no entry of their own, with the entry that states them. Their links in
+   the "used" rows point to "#<kernel name>", an extra anchor on that entry. *)
+val kernel_name_entries : (string * string) list =
+  [("DefClassEq", "ThmExtensionality"), ("CardLessOrderAx", "DefCardLess"),
+   ("PairSetAx", "DefUnorderedPair"), ("DefLimitOrd", "DefLimitOrdinal")];
+
 fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
   case lookup_thm_kernel_witness ename of
       NONE => ""
@@ -2193,14 +2167,9 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
           val (axms, defs) = lookup_thm_axioms_and_defs_used ename
           val nodes = Thm.prf_node_count (Thm.prf th)
           fun resolve_entry_alias nm =
-            case nm of
-                "DefIff"          => SOME ("AxmPropConjIntro", "DefIff: ((alpha -> beta) /\\ (beta -> alpha)) <-> (alpha <-> beta), paired with 1.05 AxmPropConjIntro")
-              | "DefClassEq"      => SOME ("AxmExtensionality", "DefClassEq: forall A B, (A = B) <-> ((A c= B) /\\ (B c= A)), paired with 3.10 AxmExtensionality")
-              | "DefPowerClass"   => SOME ("AxmExponent", "DefPowerClass: forall K, Pow(K) = {x | x c= K}, paired with 3.13 AxmExponent")
-              | "CardLessOrderAx" => SOME ("DefCardLess", "CardLessOrderAx: forall A B, (|A| < |B|) <-> (A < B), paired with 3.42 DefCardLess")
-              | "PairSetAx"       => SOME ("DefUnorderedPair", "PairSetAx: forall A B, ((A set) /\\ (B set)) -> ({A, B} set), paired with 3.49 DefUnorderedPair")
-              | "DefLimitOrd"     => SOME ("DefLimitOrdinal", "DefLimitOrdinal (3.79)")
-              | _                 => NONE
+            case List.find (fn (k, _) => k = nm) kernel_name_entries of
+                SOME (_, e) => SOME (e, nm ^ ": kernel name with no entry of its own; stated in entry " ^ entry_num e ^ " " ^ e)
+              | NONE => NONE
           fun link_item nm =
             let
               val href_prefix = if base_href = "" then "" else base_href
@@ -2470,17 +2439,12 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
       "              <th class=\"field-name\">Source Line</th>\n" ^
       "              <td class=\"field-value proof-cell\"><a href=\"" ^ src_url ^ "\" class=\"sym-link\" target=\"_blank\" title=\"View definition in set_theory_prover/program/types/entries.ML at line " ^ src_line_str ^ "\"><code>entries.ML:L" ^ src_line_str ^ "</code></a></td>\n" ^
       "            </tr>\n"
+    (* extra anchors: former entry names (types/entries.ML, former_entry_names) and kernel names
+       that have no entry of their own *)
+    val kernel_name_anchors = List.map #1 (List.filter (fn (_, e) => e = ename) kernel_name_entries)
     val alias_spans =
-      if ename = "AxmSemanticCompletenessOfFullTheory" then "<span id=\"AxmCompletenessOfFullTheory\"></span>"
-      else if ename = "AxmSoundnessOfFullTheory" then "<span id=\"AxmSoundnessOfBaseTheory\"></span>"
-      else if ename = "AxmExtensionality" then "<span id=\"DefClassEq\"></span>"
-      else if ename = "AxmIntensionality" then "<span id=\"ThmIntensionality\"></span>"
-      else if ename = "DefSigmaModel" then "<span id=\"ThmSigmaModel\"></span>"
-      else if ename = "DefPiPredicateModel" then "<span id=\"ThmPiPredicateModel\"></span>"
-      else if ename = "DefCardLess" then "<span id=\"CardLessOrderAx\"></span>"
-      else if ename = "DefUnorderedPair" then "<span id=\"PairSetAx\"></span>"
-      else if ename = "DefLimitOrdinal" then "<span id=\"DefLimitOrd\"></span>"
-      else ""
+      String.concat (List.map (fn a => "<span id=\"" ^ a ^ "\"></span>")
+        (List.map #1 (List.filter (fn (_, n) => n = ename) former_entry_names) @ kernel_name_anchors))
   in
     "      <tr id=\"" ^ ename ^ "\" class=\"external-row\">\n" ^
     "        <td class=\"external-entity\">\n" ^
@@ -3584,8 +3548,8 @@ fun render_changelog_page () =
       "              <table class=\"internal-entity-table\">\n" ^
       "                <tbody>\n" ^
       "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.3.0 &mdash; 2026-11-08</strong></td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Soundness Resolution (Ticket T1)</th><td class=\"field-value\">Resolved Tarski/L&ouml;b risk by retaining soundness axiom exclusively for the non-r.e. theory of the intended model &Fscr; (<code>AxmSoundnessOfFullTheory</code> 3.72). Omitted base theory &Tscr; soundness to prevent contradiction with G&ouml;del's 2nd Incompleteness and L&ouml;b's Theorem. Documented metatheoretic status (+1 metalogic) and evaluation sublanguage Fm<sub>0</sub>.</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Completeness Decoupling (Ticket T2)</th><td class=\"field-value\">Decoupled entry 3.74 into two distinct axiomatic entries: Semantic Completeness of &Fscr; (<code>AxmSemanticCompletenessOfFullTheory</code> 3.73, eval(&phi;) &rarr; &Fscr; &vdash; &phi;) and Negation-Completeness of &Fscr; (<code>AxmNegationCompletenessOfFullTheory</code> 3.74, &not;(&Fscr; &vdash; &not;&phi;) &rarr; &Fscr; &vdash; &phi;). Corrected classifications from Definition to Axiom and updated verification tags to Postulated (Kernel Axiom).</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Soundness Resolution (Ticket T1)</th><td class=\"field-value\">Resolved Tarski/L&ouml;b risk by retaining soundness axiom exclusively for the non-r.e. theory of the intended model &Fscr; (<code>RulSoundnessOfFullTheory</code> 3.72). Omitted base theory &Tscr; soundness to prevent contradiction with G&ouml;del's 2nd Incompleteness and L&ouml;b's Theorem. Documented metatheoretic status (+1 metalogic) and evaluation sublanguage Fm<sub>0</sub>.</td></tr>\n" ^
+      "                  <tr><th class=\"field-name\">Completeness Decoupling (Ticket T2)</th><td class=\"field-value\">Decoupled entry 3.74 into two distinct axiomatic entries: Semantic Completeness of &Fscr; (<code>StmSemanticCompletenessOfFullTheory</code> 3.73, eval(&phi;) &rarr; &Fscr; &vdash; &phi;) and Negation-Completeness of &Fscr; (<code>StmNegationCompletenessOfFullTheory</code> 3.74, &not;(&Fscr; &vdash; &not;&phi;) &rarr; &Fscr; &vdash; &phi;). Corrected classifications from Definition to Axiom and updated verification tags to Postulated (Kernel Axiom).</td></tr>\n" ^
       "                </tbody>\n" ^
       "              </table>\n" ^
       "            </td>\n" ^
@@ -3941,12 +3905,10 @@ val _ =
         val page_html = item_hdr ^ item_body ^ html_footer_sub
         val _ = write_both ("proofs/" ^ ename ^ ".html") page_html
         val _ = write_both ("proofs/item-" ^ clean_num ^ ".html") page_html
+        (* pages under former names keep old links working *)
         val _ =
-          if ename = "AxmSemanticCompletenessOfFullTheory" then
-            write_both "proofs/AxmCompletenessOfFullTheory.html" page_html
-          else if ename = "AxmSoundnessOfFullTheory" then
-            write_both "proofs/AxmSoundnessOfBaseTheory.html" page_html
-          else ()
+          List.app (fn (old, _) => write_both ("proofs/" ^ old ^ ".html") page_html)
+            (List.filter (fn (_, n) => n = ename) former_entry_names)
       in
         ()
       end) all_kernel_entries

@@ -5,9 +5,9 @@
 This guide documents [`program/incompleteness.ML`](../program/incompleteness.ML), which provides an explicit, self-contained Standard ML (`SML'97`) mechanization of:
 
 - **Section 4 Metalogical Laws (`4.01` through `4.06`)**:
-  - `4.01` `DefMetaInstantiation` (`law_4_01_meta_instantiation`)
-  - `4.02` `DefMetaGeneralisation` (`law_4_02_meta_generalisation`)
-  - `4.03` `DefMetaConecessitation` (`law_4_03_meta_conecessitation`)
+  - `4.01` `AxmMetaInstantiation` (`law_4_01_meta_instantiation`)
+  - `4.02` `AxmMetaGeneralisation` (`law_4_02_meta_generalisation`)
+  - `4.03` `AxmMetaConecessitation` (`law_4_03_meta_conecessitation`)
   - `4.04` `DefAtMostOneBinder` (`law_4_04_at_most_one_binder_def`)
   - `4.05` `DefExistsUniqueBinder` (`law_4_05_exists_unique_binder_def`)
   - `4.06` `AxmMetaClassComprehension` (`law_4_06_meta_class_comprehension`)
@@ -56,7 +56,7 @@ datatype object_theory =
 ```
 
 - **`ObjTau` ($\mathcal{T}$)**: The recursively enumerable (`r.e.`) base theory of classes (`is_recursively_enumerable ObjTau = true`, `admits_conecessitation ObjTau = false`). Both `5.01` `ThmLoeb` and `5.02` `ThmSecondIncompleteness` apply to `ObjTau`.
-- **`ObjFau` ($\mathcal{F}$)**: The non-r.e. theory of the intended model, a complete extension of $\mathcal{T}$ (`is_recursively_enumerable ObjFau = false`, `admits_conecessitation ObjFau = true`). Law `4.03` (`DefMetaConecessitation`) is restricted strictly to `ObjFau`; attempting to invoke `law_4_03_meta_conecessitation` on `ObjTau` raises a kernel exception because internal co-necessitation for an `r.e.` theory trivializes the theory by Loeb's Theorem (`5.01`).
+- **`ObjFau` ($\mathcal{F}$)**: The non-r.e. theory of the intended model, a complete extension of $\mathcal{T}$ (`is_recursively_enumerable ObjFau = false`, `admits_conecessitation ObjFau = true`). Law `4.03` (`AxmMetaConecessitation`) is restricted strictly to `ObjFau`; attempting to invoke `law_4_03_meta_conecessitation` on `ObjTau` raises a kernel exception because internal co-necessitation for an `r.e.` theory trivializes the theory by Loeb's Theorem (`5.01`).
 - **`ObjWau` ($\mathcal{W}$)**: An arbitrary object-theory parameter used in general structural schemas (`4.01`, `4.02`).
 
 ---
@@ -67,9 +67,9 @@ All variables in class quantifiers and class comprehension range over sort `Clas
 
 | Entry | Function in `IncompletenessMechanization` | Guard / Side Condition | Statement Schema |
 | :--- | :--- | :--- | :--- |
-| `4.01` `DefMetaInstantiation` | `law_4_01_meta_instantiation` | `fm_ffi (t, v, phi)` | $\mathcal{W}, [] \vdash (\forall (v : \mathrm{Class}), \varphi) \implies \varphi[t/v]$ |
-| `4.02` `DefMetaGeneralisation` | `law_4_02_meta_generalisation` | `not (ctx_ifv (v, gamma))` | From $\mathcal{W}, \Gamma \vdash \varphi$, infer $\mathcal{W}, \Gamma \vdash \forall (v : \mathrm{Class}), \varphi$ |
-| `4.03` `DefMetaConecessitation` | `law_4_03_meta_conecessitation` | `admits_conecessitation th` (`th = ObjFau`) | $\mathcal{E}, [] \vdash \mathrm{Pr}_{\mathcal{F}}(\ulcorner \mathrm{Pr}_{\mathcal{F}}(\ulcorner \varphi \urcorner) \urcorner) \implies \mathrm{Pr}_{\mathcal{F}}(\ulcorner \varphi \urcorner)$ |
+| `4.01` `AxmMetaInstantiation` | `law_4_01_meta_instantiation` | `fm_ffi (t, v, phi)` | $\mathcal{W}, [] \vdash (\forall (v : \mathrm{Class}), \varphi) \implies \varphi[t/v]$ |
+| `4.02` `AxmMetaGeneralisation` | `law_4_02_meta_generalisation` | `not (ctx_ifv (v, gamma))` | From $\mathcal{W}, \Gamma \vdash \varphi$, infer $\mathcal{W}, \Gamma \vdash \forall (v : \mathrm{Class}), \varphi$ |
+| `4.03` `AxmMetaConecessitation` | `law_4_03_meta_conecessitation` | `admits_conecessitation th` (`th = ObjFau`) | $\mathcal{E}, [] \vdash \mathrm{Pr}_{\mathcal{F}}(\ulcorner \mathrm{Pr}_{\mathcal{F}}(\ulcorner \varphi \urcorner) \urcorner) \implies \mathrm{Pr}_{\mathcal{F}}(\ulcorner \varphi \urcorner)$ |
 | `4.04` `DefAtMostOneBinder` | `law_4_04_at_most_one_binder_def` | `x <> y` and capture-free substitution | $\mathcal{W}, [] \vdash (!(z:\mathrm{Class}), \varphi(z)) \iff \forall (x:\mathrm{Class})\,(y:\mathrm{Class}), (\varphi(x) \wedge \varphi(y)) \implies x = y$ |
 | `4.05` `DefExistsUniqueBinder` | `law_4_05_exists_unique_binder_def` | Binder decomposition | $\mathcal{W}, [] \vdash (\exists!(x:\mathrm{Class}), \varphi(x)) \iff ((\exists(x:\mathrm{Class}), \varphi(x)) \wedge (!(x:\mathrm{Class}), \varphi(x)))$ |
 | `4.06` `AxmMetaClassComprehension` | `law_4_06_meta_class_comprehension` | `fm_ffi (k, x, phi)` | $\mathcal{T}, [] \vdash (k \in \{x : \mathrm{Class} \mid \varphi(x)\}) \iff (\mathrm{isSet}(k) \wedge \varphi[k/x])$ |

@@ -234,7 +234,7 @@ fun Generalisation_rul_entry () : Entry =
     ),
   field_yty         = YRul,
   field_data        = DRul (Generalisation_rul),
-  field_opt_comment = SOME "Admissible theorem-level inference rule schema of Generalisation (specialized to empty undischarged hypothesis context \206\147 = [], where \194\172Ctx.IFV(x, []) holds vacuously): from theorem \226\138\162 \240\157\155\130 infer \226\138\162 \226\136\128(x:X)\240\157\155\130 (derivable from 1.13 AxmPropVerum and 2.04 RulForallAbstraction with \240\157\155\131 := \226\138\164). For derivations under arbitrary contexts \206\147, see 4.02 DefMetaGeneralisation, which explicitly requires the context freshness side condition \194\172Ctx.IFV(v, \206\147).",
+  field_opt_comment = SOME "Admissible theorem-level inference rule schema of Generalisation (specialized to empty undischarged hypothesis context \206\147 = [], where \194\172Ctx.IFV(x, []) holds vacuously): from theorem \226\138\162 \240\157\155\130 infer \226\138\162 \226\136\128(x:X)\240\157\155\130 (derivable from 1.13 AxmPropVerum and 2.04 RulForallAbstraction with \240\157\155\131 := \226\138\164). For derivations under arbitrary contexts \206\147, see 4.02 AxmMetaGeneralisation, which explicitly requires the context freshness side condition \194\172Ctx.IFV(v, \206\147).",
   field_cmd         = Unit_id
 };
 
@@ -353,7 +353,7 @@ fun left_in_sound_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (left_in_sound_axm_fm),
-  field_opt_comment = SOME "Admissible axiom: retained as a primitive kernel axiom (PLeftInSoundAx_prf, converse of 3.10 AxmExtensionality), though derivable from the kernel's class equality definition DefClassEq (EqDef: X = Y \226\159\183 (X \226\138\134 Y \226\136\167 Y \226\138\134 X)) and 3.06 DefSubclass. (Note: the historical identifier AxmLeftInSound refers to X = Y appearing on the left of the implication arrow \226\128\148\226\134\146, whereas in the membership literals z \226\136\136 X and z \226\136\136 Y the equal classes X and Y stand in the right/container argument position.)",
+  field_opt_comment = SOME "Admissible axiom: retained as a primitive kernel axiom (PLeftInSoundAx_prf, converse of 3.10 ThmExtensionality), though derivable from the kernel's class equality definition DefClassEq (EqDef: X = Y \226\159\183 (X \226\138\134 Y \226\136\167 Y \226\138\134 X)) and 3.06 DefSubclass. (Note: the historical identifier AxmLeftInSound refers to X = Y appearing on the left of the implication arrow \226\128\148\226\134\146, whereas in the membership literals z \226\136\136 X and z \226\136\136 Y the equal classes X and Y stand in the right/container argument position.)",
   field_cmd         = Unit_id
 };
 
@@ -382,9 +382,9 @@ fun extensionality_axm_entry () : Entry =
       "Extensionality"
       )
     ),
-  field_yty         = YAxm,
+  field_yty         = YThm,
   field_data        = DFm (extensionality_axm_fm),
-  field_opt_comment = SOME "Class Extensionality: \226\136\128(X:Class)\226\136\128(Y:Class)((\226\136\128(z:Class)((z \226\136\136 X) \226\159\183 (z \226\136\136 Y))) \226\128\148\226\134\146 (X = Y)). Paired in the kernel with the conservative class-equality definition DefClassEq (EqDef / def_classeq_cert in 06_definitions.ML: \226\136\128(A:Class)\226\136\128(B:Class)((A = B) \226\159\183 ((A \226\138\134 B) \226\136\167 (B \226\138\134 A)))), which combines 3.10 AxmExtensionality with its converse 3.08 AxmLeftInSound via 3.06 DefSubclass.",
+  field_opt_comment = SOME "Class Extensionality: \226\136\128(X:Class)\226\136\128(Y:Class)((\226\136\128(z:Class)((z \226\136\136 X) \226\159\183 (z \226\136\136 Y))) \226\128\148\226\134\146 (X = Y)). Paired in the kernel with the conservative class-equality definition DefClassEq (EqDef / def_classeq_cert in 06_definitions.ML: \226\136\128(A:Class)\226\136\128(B:Class)((A = B) \226\159\183 ((A \226\138\134 B) \226\136\167 (B \226\138\134 A)))), which combines 3.10 ThmExtensionality with its converse 3.08 AxmLeftInSound via 3.06 DefSubclass.",
   field_cmd         = Unit_id
 };
 
@@ -400,7 +400,7 @@ fun intensionality_axm_entry () : Entry =
     ),
   field_yty         = YThm(**YAxm**),
   field_data        = DFm (intensionality_axm_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_3_11_intensionality : Thm; historical anchor identifier AxmIntensionality retained for link stability): if X and Y are sets and belong to the same classes W, instantiating W with the singleton comprehension class { u : Class | u = X } yields Y = X and hence X = Y.",
+  field_opt_comment = SOME "Kernel proof term (thm_3_11_intensionality : Thm; historical anchor identifier ThmIntensionality retained for link stability): if X and Y are sets and belong to the same classes W, instantiating W with the singleton comprehension class { u : Class | u = X } yields Y = X and hence X = Y.",
   field_cmd         = Unit_id
 };
 
@@ -790,7 +790,7 @@ fun sigma_model_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (sigma_model_def_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_3_38_sigma_model : Thm, types/family_models.ML; historical identifier DefSigmaModel retained for link stability alongside #ThmSigmaModel): (->) x and y are sets, so (x, y) is a set (thm_dunaev_pair_set) and lies in the comprehension class with a := x, b := y; (<-) comprehension gives (x, y) = (a, b), and Dunaev pair injectivity (thm_dunaev_opair_injective, 3.77-3.78) gives x = a and y = b.",
+  field_opt_comment = SOME "Kernel proof term (thm_3_38_sigma_model : Thm, types/family_models.ML; historical identifier ThmSigmaModel retained for link stability alongside #ThmSigmaModel): (->) x and y are sets, so (x, y) is a set (thm_dunaev_pair_set) and lies in the comprehension class with a := x, b := y; (<-) comprehension gives (x, y) = (a, b), and Dunaev pair injectivity (thm_dunaev_opair_injective, 3.77-3.78) gives x = a and y = b.",
   field_cmd         = Unit_id
 };
 
@@ -804,7 +804,7 @@ fun pi_predicate_model_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (pi_predicate_model_def_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_3_39_pi_predicate_model : Thm; historical identifier DefPiPredicateModel retained for link stability): in MKTD1-theory, the dependent product predicate (f : \206\160(B)) is a macro abbreviation for ((f family) \226\136\167 ((Dom(f) = Dom(B)) \226\136\167 \226\136\128(u:Class)((u \226\136\136 Dom(B)) \226\128\148\226\134\146 (f(u) \226\136\136 B(u))))), so the \206\160-elimination law ((B family \226\136\167 f : \206\160(B)) \226\128\148\226\134\146 \226\136\128(x:Class)((x \226\136\136 Dom(B)) \226\128\148\226\134\146 (f(x) \226\136\136 B(x)))) unfolds after macro expansion to the displayed universal projection theorem (bridged to primitive dependent product types in MKTD2-system via thm_232_pi_family_model_dependent_product_bridge).",
+  field_opt_comment = SOME "Kernel proof term (thm_3_39_pi_predicate_model : Thm; historical identifier ThmPiPredicateModel retained for link stability): in MKTD1-theory, the dependent product predicate (f : \206\160(B)) is a macro abbreviation for ((f family) \226\136\167 ((Dom(f) = Dom(B)) \226\136\167 \226\136\128(u:Class)((u \226\136\136 Dom(B)) \226\128\148\226\134\146 (f(u) \226\136\136 B(u))))), so the \206\160-elimination law ((B family \226\136\167 f : \206\160(B)) \226\128\148\226\134\146 \226\136\128(x:Class)((x \226\136\136 Dom(B)) \226\128\148\226\134\146 (f(x) \226\136\136 B(x)))) unfolds after macro expansion to the displayed universal projection theorem (bridged to primitive dependent product types in MKTD2-system via thm_232_pi_family_model_dependent_product_bridge).",
   field_cmd         = Unit_id
 };
 
@@ -1199,7 +1199,7 @@ fun omega_def_entry () : Entry =
   field_title       = "The intersection class of all successor-inductive (Peano-inductive) classes is called omega (\226\138\134-minimal successor-inductive class and smallest successor-inductive ordinal)",
   field_yty         = YDef,
   field_data        = DFm (omega_def_entry_fm),
-  field_opt_comment = SOME "By definition, \207\137 is not only the smallest successor-inductive ordinal, but also the \226\138\134-minimal (least) element among all successor-inductive (Peano-inductive) classes in the subclass (\226\138\134) order (Ind(\207\137) \226\136\167 \226\136\128(Q:Class), Ind(Q) \226\128\148\226\134\146 (\207\137 \226\138\134 Q)), directly expressing simple countable mathematical (Peano) induction up to \207\137. Conservativity & Sethood Note: because (x \226\136\136 Q) implies (x set) by 3.02 DefIsSet whenever at least one inductive class Q exists (such as On in 3.60 or \207\137 under 3.57 AxmOmegaIsSet), the unguarded RHS \226\136\128(Q:Class)(Ind(Q) \226\128\148\226\134\146 x \226\136\136 Q) is equivalent in MKTD1-theory to the strict comprehension form ((x set) \226\136\167 \226\136\128(Q:Class)(Ind(Q) \226\128\148\226\134\146 x \226\136\136 Q)); however, in a subtheory without set-existence axioms, omitting (x set) on the RHS makes \226\136\133 \226\136\136 \207\137 (and hence \226\136\133 set) derivable from DefOmega and DefInductiveClass alone. In our kernel proofs (universe_definitions.ML), \226\136\133 set is derived explicitly from 3.57 AxmOmegaIsSet (\207\137 set), 3.07 (\226\136\133 \226\138\134 \207\137), and 3.12 AxmHeredity. Similarly, the set-restricted intersection \207\137 = \226\139\130{q | Ind(q)} over inductive sets q agrees with the general intersection over all inductive classes Q once an inductive set exists by 3.57 AxmOmegaIsSet.",
+  field_opt_comment = SOME "Conservative under set existence (3.57: \207\137 is a set). By definition, \207\137 is not only the smallest successor-inductive ordinal, but also the \226\138\134-minimal (least) element among all successor-inductive (Peano-inductive) classes in the subclass (\226\138\134) order (Ind(\207\137) \226\136\167 \226\136\128(Q:Class), Ind(Q) \226\128\148\226\134\146 (\207\137 \226\138\134 Q)), directly expressing simple countable mathematical (Peano) induction up to \207\137. Conservativity & Sethood Note: because (x \226\136\136 Q) implies (x set) by 3.02 DefIsSet whenever at least one inductive class Q exists (such as On in 3.60 or \207\137 under 3.57 AxmOmegaIsSet), the unguarded RHS \226\136\128(Q:Class)(Ind(Q) \226\128\148\226\134\146 x \226\136\136 Q) is equivalent in MKTD1-theory to the strict comprehension form ((x set) \226\136\167 \226\136\128(Q:Class)(Ind(Q) \226\128\148\226\134\146 x \226\136\136 Q)); however, in a subtheory without set-existence axioms, omitting (x set) on the RHS makes \226\136\133 \226\136\136 \207\137 (and hence \226\136\133 set) derivable from DefOmega and DefInductiveClass alone. In our kernel proofs (universe_definitions.ML), \226\136\133 set is derived explicitly from 3.57 AxmOmegaIsSet (\207\137 set), 3.07 (\226\136\133 \226\138\134 \207\137), and 3.12 AxmHeredity. Similarly, the set-restricted intersection \207\137 = \226\139\130{q | Ind(q)} over inductive sets q agrees with the general intersection over all inductive classes Q once an inductive set exists by 3.57 AxmOmegaIsSet.",
   field_cmd         = omega_def_entry_cmd
 };
 
@@ -1421,7 +1421,7 @@ fun soundness_of_F_axm_entry () : Entry =
   field_title       = (
       "Soundness of the theory " ^ sFau
     ),
-  field_yty         = YAxm,
+  field_yty         = YRul,
   field_data        = DFm (soundness_of_F_axm_entry_fm),
   field_opt_comment = SOME ("Soundness of the non-r.e. theory of the intended model " ^ sFau ^ ": if (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134), then " ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ " holds in the fixed background model M. Two-Level Stratification (How the Kernel Excludes TpHolds(IpFau, ...) from Object-Level Fm\226\130\128): In MKTD1-system (FACTBOOK section 6 (metalevels)), object-level set/class formulas live at metalevel 0 (sort Fm\226\130\128, enforced in the kernel by KernelDefinitions.is_object_level_fm0 in newchecker/06_definitions.ML and checked on every PComprAx_prf class comprehension node in newchecker/07_theorems.ML), which explicitly rejects TpHolds, EEval, TpFFI, TpIFV, and TpCtxIFV inside object-level class comprehension {x | \207\134} and object-level predicate/class definitions. Because 3.72-3.74 and 4.03 live at metalevel +1 and TpHolds(IpFau, ...) is barred from Fm\226\130\128 comprehension by is_object_level_fm0, the object-level diagonal lemma cannot be applied to (\240\157\152\141, [] " ^ sDerives ^ " \194\183) to form a Tarski liar sentence or a L\195\182b fixed point \207\136 \226\159\183 ((\240\157\152\141, [] " ^ sDerives ^ " \207\136) \226\128\148\226\134\146 \207\134)."),
   field_cmd         = Unit_id
@@ -1435,7 +1435,7 @@ fun semantic_completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (semantic_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME ("Semantic completeness (omniscience, 3.73) of the non-r.e. theory of the intended model " ^ sFau ^ " at metalevel 1: for every object-level sentence \207\134 : Fm, if \207\134 evaluates to true in the background model M (" ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ "), then \207\134 is formally derivable in " ^ sFau ^ " (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134). It holds by the definition of " ^ sFau ^ " as the theory of the intended model (FACTBOOK section 2) and is a metatheorem, not a kernel rule. Stated separately from syntactic negation-completeness (3.74 AxmNegationCompletenessOfFullTheory, which is stated purely in terms of " ^ sDerives ^ " and \194\172 without mentioning " ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ "): neither implies the other in isolation, while under Soundness of " ^ sFau ^ " (3.72) and classical model bivalence (" ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ " \226\136\168 " ^ sLWSquare ^ "\194\172\207\134" ^ sRWSquare ^ ") they are conditionally equivalent."),
+  field_opt_comment = SOME ("Semantic completeness (omniscience, 3.73) of the non-r.e. theory of the intended model " ^ sFau ^ " at metalevel 1: for every object-level sentence \207\134 : Fm, if \207\134 evaluates to true in the background model M (" ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ "), then \207\134 is formally derivable in " ^ sFau ^ " (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134). It holds by the definition of " ^ sFau ^ " as the theory of the intended model (FACTBOOK section 2) and is a metatheorem, not a kernel rule. Stated separately from syntactic negation-completeness (3.74 StmNegationCompletenessOfFullTheory, which is stated purely in terms of " ^ sDerives ^ " and \194\172 without mentioning " ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ "): neither implies the other in isolation, while under Soundness of " ^ sFau ^ " (3.72) and classical model bivalence (" ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ " \226\136\168 " ^ sLWSquare ^ "\194\172\207\134" ^ sRWSquare ^ ") they are conditionally equivalent."),
   field_cmd         = Unit_id
 };
 
@@ -1449,7 +1449,7 @@ fun negation_completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (negation_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME ("Syntactic negation-completeness (3.74) of the non-r.e. theory of the intended model " ^ sFau ^ " at metalevel 1: for every object-level sentence \207\134 : Fm, if \194\172\207\134 is not derivable in " ^ sFau ^ " (\194\172(" ^ sFau ^ ", [] " ^ sDerives ^ " \194\172\207\134)), then \207\134 is derivable in " ^ sFau ^ " (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134). Formulated as a separate purely syntactic axiom from semantic completeness / omniscience (3.73 AxmSemanticCompletenessOfFullTheory): in classical logic, 3.74 is equivalent to (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134) \226\136\168 (" ^ sFau ^ ", [] " ^ sDerives ^ " \194\172\207\134), and becomes equivalent to semantic completeness (3.73) when combined with Soundness of " ^ sFau ^ " (3.72) and classical bivalence of M (" ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ " \226\136\168 " ^ sLWSquare ^ "\194\172\207\134" ^ sRWSquare ^ ")."),
+  field_opt_comment = SOME ("Syntactic negation-completeness (3.74) of the non-r.e. theory of the intended model " ^ sFau ^ " at metalevel 1: for every object-level sentence \207\134 : Fm, if \194\172\207\134 is not derivable in " ^ sFau ^ " (\194\172(" ^ sFau ^ ", [] " ^ sDerives ^ " \194\172\207\134)), then \207\134 is derivable in " ^ sFau ^ " (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134). Formulated as a separate purely syntactic axiom from semantic completeness / omniscience (3.73 StmSemanticCompletenessOfFullTheory): in classical logic, 3.74 is equivalent to (" ^ sFau ^ ", [] " ^ sDerives ^ " \207\134) \226\136\168 (" ^ sFau ^ ", [] " ^ sDerives ^ " \194\172\207\134), and becomes equivalent to semantic completeness (3.73) when combined with Soundness of " ^ sFau ^ " (3.72) and classical bivalence of M (" ^ sLWSquare ^ "\207\134" ^ sRWSquare ^ " \226\136\168 " ^ sLWSquare ^ "\194\172\207\134" ^ sRWSquare ^ ")."),
   field_cmd         = Unit_id
 };
 
@@ -1621,7 +1621,7 @@ fun conecessitation_def_entry () : Entry =
   field_title       = (
       "CoNecessitation"
     ),
-  field_yty         = YRul,
+  field_yty         = YAxm,
   (** field_data    = DShow (conecessitation_def_entry_show), **)
   field_data        = DFm (conecessitation_def_entry_fm),
   field_opt_comment = SOME (
@@ -1756,8 +1756,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("ThmEmptySetIsSubclass",        emptyset_is_subclass_thm_entry),
   ("AxmLeftInSound",               left_in_sound_axm_entry),
   ("AxmRightInSound",              right_in_sound_axm_entry),
-  ("AxmExtensionality",            extensionality_axm_entry),
-  ("AxmIntensionality",            intensionality_axm_entry),
+  ("ThmExtensionality",            extensionality_axm_entry),
+  ("ThmIntensionality",            intensionality_axm_entry),
   ("AxmHeredity",                  heredity_axm_entry),
   ("AxmExponent",                  exponent_axm_entry),
   ("AxmRegularity",                regularity_axm_entry),
@@ -1780,13 +1780,12 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("DefFamily",                    family_def_entry),
   ("DefClassFunction",             class_function_def_entry),
   ("DefInjectiveClassFunction",    injective_def_entry),
-  ("DefInjectiveFunction",         injective_def_entry),
   ("DefSetFunction",               function_def_entry),
   ("DefSemiSingleton",             semi_singleton_def_entry),
   ("DefSemiSingletonSubclass",     sss_def_entry),
   ("ThmFamilyEvaluation",          family_eval_thm_entry),
-  ("DefSigmaModel",                sigma_model_def_entry),
-  ("DefPiPredicateModel",          pi_predicate_model_def_entry),
+  ("ThmSigmaModel",                sigma_model_def_entry),
+  ("ThmPiPredicateModel",          pi_predicate_model_def_entry),
   ("DefCardLessEq",                lesseq_def_entry),
   ("DefCardinality",               card_def_entry),
   ("DefCardLess",                  less_def_entry),
@@ -1817,15 +1816,12 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("ThmUniversalClassNotCardinal", v_not_card_thm_entry),
   ("DefGrothendieckUniverse",      universe_def_entry),
   ("ThmUniversalClassIsUniverse",  v_universe_thm_entry),
-  ("AxmUniversalClassIsUniverseBackup", v_universe_axm_backup_entry),
   ("AxmTarskiUniverses",           tarski_axm_entry),
   ("ThmTransitiveClassInduction",  transitive_class_induction_thm_entry),
-  ("AxmSoundnessOfBaseTheory",     soundness_of_T_axm_entry),
-  ("AxmSoundnessOfFullTheory",     soundness_of_F_axm_entry),
-  ("AxmCompletenessOfFullTheory",  completeness_of_F_axm_entry),
-  ("AxmSemanticCompletenessOfFullTheory", semantic_completeness_of_F_axm_entry),
-  ("AxmNegationCompletenessOfFullTheory", negation_completeness_of_F_axm_entry),
-  ("AxmBaseSubtheoryOfFull",       in_T_then_in_F_axm_entry),
+  ("RulSoundnessOfFullTheory",     soundness_of_F_axm_entry),
+  ("StmSemanticCompletenessOfFullTheory", semantic_completeness_of_F_axm_entry),
+  ("StmNegationCompletenessOfFullTheory", negation_completeness_of_F_axm_entry),
+  ("StmBaseSubtheoryOfFull",       in_T_then_in_F_axm_entry),
   ("DefDunaevOrderedPair",         dunaev_opair_def_entry),
   ("ThmDunaevFirstProjection",     dunaev_pr1_thm_entry),
   ("ThmDunaevSecondProjection",    dunaev_pr2_thm_entry),
@@ -1853,9 +1849,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("AxmUnion",                     union_axm_entry),
 
   (* Section 4: Metalogical Laws *)
-  ("DefMetaInstantiation",         instantiation_def_entry),
-  ("DefMetaGeneralisation",        generalisation_def_entry),
-  ("DefMetaConecessitation",       conecessitation_def_entry),
+  ("AxmMetaInstantiation",         instantiation_def_entry),
+  ("AxmMetaGeneralisation",        generalisation_def_entry),
+  ("AxmMetaConecessitation",       conecessitation_def_entry),
   ("DefAtMostOneBinder",           uniq_def_entry),
   ("DefExistsUniqueBinder",        exis_uniq_def_entry),
   ("AxmMetaClassComprehension",    class_comprehension_meta_axm_entry),
@@ -1865,6 +1861,26 @@ val entry_registry : (string * (unit -> Entry)) list = [
   (* Section 5: Incompleteness-Related Statements *)
   ("ThmLoeb",                      loeb_thm_entry),
   ("ThmSecondIncompleteness",      second_incompleteness_thm_entry)
+];
+
+(* [WHY] An entry name starts with the prefix of its kind: Axm axiom, Def definition, Thm theorem,
+   Rul inference rule, Stm statement without a kernel rule (EntryProofs.check_all enforces it).
+   Names changed on 2026-11-28 to follow this rule, and two former duplicate registry names, stay
+   valid links: the generators write every former name as an extra anchor and page of its entry. *)
+val former_entry_names : (string * string) list = [
+  ("AxmExtensionality", "ThmExtensionality"),
+  ("AxmIntensionality", "ThmIntensionality"),
+  ("DefSigmaModel", "ThmSigmaModel"),
+  ("DefPiPredicateModel", "ThmPiPredicateModel"),
+  ("DefMetaInstantiation", "AxmMetaInstantiation"),
+  ("DefMetaGeneralisation", "AxmMetaGeneralisation"),
+  ("DefMetaConecessitation", "AxmMetaConecessitation"),
+  ("AxmSoundnessOfFullTheory", "RulSoundnessOfFullTheory"),
+  ("AxmSemanticCompletenessOfFullTheory", "StmSemanticCompletenessOfFullTheory"),
+  ("AxmNegationCompletenessOfFullTheory", "StmNegationCompletenessOfFullTheory"),
+  ("AxmBaseSubtheoryOfFull", "StmBaseSubtheoryOfFull"),
+  ("AxmCompletenessOfFullTheory", "StmSemanticCompletenessOfFullTheory"),
+  ("DefInjectiveFunction", "DefInjectiveClassFunction")
 ];
 
 fun lookup_entry_by_name (target: string) : (unit -> Entry) =

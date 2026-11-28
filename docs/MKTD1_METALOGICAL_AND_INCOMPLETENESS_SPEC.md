@@ -70,9 +70,9 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 
 ## 3. Section 4 Metalogical Laws (`4.01` through `4.06`)
 
-### 3.1 `4.01 DefMetaInstantiation` (`def_meta_instantiation_cert`, `universe_definitions.ML:1447-1485`)
+### 3.1 `4.01 AxmMetaInstantiation` (`def_meta_instantiation_cert`, `universe_definitions.ML:1447-1485`)
 
-- **Registry Name**: `"DefMetaInstantiation"` (`KernelDefinitions.new_general_definition`)
+- **Registry Name**: `"AxmMetaInstantiation"` (`KernelDefinitions.new_general_definition`)
 - **Bound Variables**: `[vA : TType, vG : TCtx_Expression, vphi : TTruth_Expression, vt : EEval(vA).Expression, vv : TVariable]`
 - **AST Structure**:
   Quantifies over type `A`, context expression `G`, formula expression `phi`, term expression `t` of type `A`, and variable `v`, asserting:
@@ -93,9 +93,9 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
   ```
 - **Metalogical Meaning**: Internalizes the universal instantiation schema (`2.02 RulForallInstantiation`) inside an arbitrary theory `W` and context `G`.
 
-### 3.2 `4.02 DefMetaGeneralisation` (`def_meta_generalisation_cert`, `universe_definitions.ML:1489-1525`)
+### 3.2 `4.02 AxmMetaGeneralisation` (`def_meta_generalisation_cert`, `universe_definitions.ML:1489-1525`)
 
-- **Registry Name**: `"DefMetaGeneralisation"` (`KernelDefinitions.new_general_definition`)
+- **Registry Name**: `"AxmMetaGeneralisation"` (`KernelDefinitions.new_general_definition`)
 - **Bound Variables**: `[vA : TType, vGamma : TCtx, vphi : TTruth_Expression, vv : TVariable]`
 - **AST Structure**:
   - Context freshness premise `f000`:
@@ -112,9 +112,9 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
   - Body: `Impl f000 (Impl f001 f002)` wrapped in `Fora` binders for `gA`, `gGamma`, `gphi`, `gv`.
 - **Metalogical Meaning**: Context-indexed generalisation rule on the metalevel (`W, Gamma |- phi` yields `W, Gamma |- forall (v:A), phi` provided `not Ctx.IFV(v, Gamma)`), complementing the empty-context object-level rule `2.06 RulGeneralisation`.
 
-### 3.3 `4.03 DefMetaConecessitation` (`def_meta_conecessitation_cert`, `universe_definitions.ML:1546-1575`)
+### 3.3 `4.03 AxmMetaConecessitation` (`def_meta_conecessitation_cert`, `universe_definitions.ML:1546-1575`)
 
-- **Registry Name**: `"DefMetaConecessitation"` (`KernelDefinitions.new_general_definition`)
+- **Registry Name**: `"AxmMetaConecessitation"` (`KernelDefinitions.new_general_definition`)
 - **Bound Variables**: `[vGamma : TCtx, vphi : TTruth_Expression]`
 - **AST Structure**:
   - `inner_stmt`: `EInject (HP (TpHolds (EInject (HA (ApStmt (EInject (HI IpFau), EVar gGamma, EVar gphi))))))`

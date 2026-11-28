@@ -216,8 +216,8 @@ For a stem such as `EmptySet` or `In`:
 ## 10. Points of view
 
 The same objects are described from several points of view: pure class ontology (MKTD1),
-conglomerates as types, internal set-theoretic models of dependent types (`DefSigmaModel`,
-`DefPiPredicateModel`, `DefOmega`, `DefTransfiniteRecursionGraph`,
+conglomerates as types, internal set-theoretic models of dependent types (`ThmSigmaModel`,
+`ThmPiPredicateModel`, `DefOmega`, `DefTransfiniteRecursionGraph`,
 `ThmUniverseEqVonNeumannStageInterOn`), propositions as types (MKTD2), the SML implementation
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`/`Dec`,
 `DefReducedVarSubst`). The explanation is in `docs/MATHEMATICAL_POINTS_OF_VIEW.md` and on the site's

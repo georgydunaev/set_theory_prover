@@ -15,7 +15,7 @@ MKTD1-theory: everything derivable in the framework from the MKTD axioms.
 MKTD1-system: the program that checks the derivations. The same holds for MKTD2. See [[glossary:mktd1|MKTD1]] and [[glossary:framework|framework]] in the glossary.
 
 @ base-theory | What is the base theory 𝘛?
-𝘛 is the theory whose axioms are the MKTD axioms: the entries with status "Postulated (Kernel Axiom)". In the present MKTD1 kernel, however, every axiom is stated directly in 𝘍, the theory of the [[glossary:intended-model|intended model]]. 𝘛 occurs only in statements about theories: <<AxmBaseSubtheoryOfFull|entry 3.75>> (every theorem of 𝘛 is a theorem of 𝘍), the schemata 4.05 and 4.06, and the assumed statements 5.01 and 5.02.
+𝘛 is the theory whose axioms are the MKTD axioms: the entries with status "Postulated (Kernel Axiom)". In the present MKTD1 kernel, however, every axiom is stated directly in 𝘍, the theory of the [[glossary:intended-model|intended model]]. 𝘛 occurs only in statements about theories: <<StmBaseSubtheoryOfFull|entry 3.75>> (every theorem of 𝘛 is a theorem of 𝘍), the schemata 4.05 and 4.06, and the assumed statements 5.01 and 5.02.
 
 Stating the axioms in 𝘛 as well would be a change to the kernel; it is not done.
 
@@ -27,10 +27,8 @@ Not in the same form. Obelisk's definition (<<DefGrothendieckUniverse|entry 3.68
 
 The theorems about universes that need closure under unions state it as an extra hypothesis (for example <<ThmUniverseInterOnIsLimitOrdinal|entry 3.87>>), so they do not depend on such a proof.
 
-@ entry-names | Why is DefSigmaModel a theorem?
-An entry keeps the name it was given first, because the site, the book and other pages link to it. The name's prefix (Def, Axm, Rul, Thm) shows what the entry was when it was created; its status shows what the kernel knows now. <<DefSigmaModel|Entry 3.38>> began as a definition and is now a proved theorem.
-
-New entries get the prefix of their kind.
+@ entry-names | What does the prefix of an entry name mean?
+The prefix says what the entry is: Axm an axiom, Def a definition, Thm a theorem, Rul an inference rule, Stm a statement that is not a rule of the kernel (the three statements about 𝘍 in 3.73-3.75). The build checks that the prefix agrees with the proof: an axiom or definition is proved by itself alone, a rule entry has a rule as its proof, a statement has no kernel proof. When an entry turns out to be of another kind, it keeps its number and its formula and gets the new prefix; for example <<ThmExtensionality|entry 3.10>> was called AxmExtensionality until the kernel derived it from the definitions of class equality and subclass. Former names stay valid links (the operator allowed renaming for uniform names, 2026-11-28).
 
 @ assumed | Why are 5.01 (Löb) and 5.02 (Gödel II) numbered like theorems?
 They keep their numbers so that links stay valid. Their status, "Postulated (Unchecked Kernel Schema, Not Derived)", says that they are assumed, not proved (<<ThmLoeb|5.01>>, <<ThmSecondIncompleteness|5.02>>). An informal outline of a proof is shown and is labelled as not checked by the kernel.

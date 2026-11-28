@@ -491,22 +491,22 @@ fun raw_kernel_metadata slug =
         ("MKTD2: Lam of string * Term * Term  [DependentSyntax.Term, dependent_syntax.ML]; MKTD1 has no lambda",
          "1. Domain type A : UCol; 2. Bound variable x : Variable; 3. Body term t(x)",
          "YES \226\128\148 Function / Class-Family Abstraction Binder (Syntactic Signature: (Variable : A) \195\151 B.Expression \226\134\146 (\206\160(x:A),B(x)).Expression)",
-         ["DefPiPredicateModel"])
+         ["ThmPiPredicateModel"])
     | "sigma-binder.html" =>
-        ("Sigma_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.38 DefSigmaModel)]",
+        ("Sigma_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.38 ThmSigmaModel)]",
          "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
          "YES \226\128\148 Dependent Sum Binder / Conglomerate Type Constructor (Syntactic Signature: Class.Expression \226\134\146 Class.Expression)",
-         ["DefSigmaModel"])
+         ["ThmSigmaModel"])
     | "pi-binder.html" =>
-        ("Pi_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.39 DefPiPredicateModel)]",
+        ("Pi_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.39 ThmPiPredicateModel)]",
          "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
          "YES \226\128\148 Dependent Product Binder / Conglomerate Type Constructor (Syntactic Signature: Class.Expression \226\134\146 Class.Expression)",
-         ["DefPiPredicateModel"])
+         ["ThmPiPredicateModel"])
     | "in-pred.html" =>
         ("HP (TpIn of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML]",
          "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
          "No \226\128\148 Primitive Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression \195\151 Class.Expression \226\134\146 Fm)",
-         ["RulClassComprehension", "AxmExtensionality", "AxmHeredity", "AxmExponent", "AxmRegularity", "AxmSizeLimitation", "AxmOmegaIsSet", "AxmTarskiUniverses"])
+         ["RulClassComprehension", "ThmExtensionality", "AxmHeredity", "AxmExponent", "AxmRegularity", "AxmSizeLimitation", "AxmOmegaIsSet", "AxmTarskiUniverses"])
     | "notin-pred.html" =>
         ("HP (TpNeg (HP (TpIn (x, Y))))  [in datatype Truth_p, typetheory.ML,659]",
          "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
@@ -516,12 +516,12 @@ fun raw_kernel_metadata slug =
         ("HP (TpEq of (UCol * 'a * 'a))  [in datatype Truth_p, typetheory.ML]",
          "1. Sort A : UCol; 2. Left term X : A.Expression; 3. Right term Y : A.Expression",
          "No \226\128\148 Binary Infix Identity Predicate Symbol (Syntactic Signature: A.Expression \195\151 A.Expression \226\134\146 Fm)",
-         ["AxmLeftInSound", "AxmRightInSound", "AxmExtensionality"])
+         ["AxmLeftInSound", "AxmRightInSound", "ThmExtensionality"])
     | "neq-pred.html" =>
         ("HP (TpNeg (HP (TpEq (A, X, Y))))  [in datatype Truth_p, typetheory.ML,660]",
          "1. Sort A : UCol; 2. Left term X : A.Expression; 3. Right term Y : A.Expression",
          "No \226\128\148 Defined Binary Infix Inequality Predicate Symbol (Syntactic Signature: A.Expression \195\151 A.Expression \226\134\146 Fm)",
-         ["AxmExtensionality"])
+         ["ThmExtensionality"])
     | "sub-pred.html" =>
         ("HP (TpSub of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML]",
          "1. Subclass term X : Class.Expression; 2. Superclass term Y : Class.Expression",
@@ -771,17 +771,17 @@ fun raw_kernel_metadata slug =
         ("Stage 1a: CpEnc :: Class_p  |  Stage 1b: CHEnc :: Class.Expre  |  Stage 1c: CEnc / CEnc_LargeObj_Class_Expression :: Large.Obj.Expression ==> Class.Expression  [typetheory.ML]",
          "1. Syntactic sort A.Expression; 2. Syntactic term u : A.Expression",
          "No \226\128\148 Primitive Metatheoretic Functional Symbol (Goedel-Dunaev Encoding, Syntactic Signature: A.Expression \226\134\146 Class.Expression)",
-         ["DefClassConditional", "DefMetaGeneralisation"])
+         ["DefClassConditional", "AxmMetaGeneralisation"])
     | "fv-op.html" =>
         ("HC (CpFV of 'Large_Obj_Term_EXPRESSION), HC (CpCtxFV of 'Ctx_EXPRESSION)  [in datatype Class_p, typetheory.ML-600]",
          "1. Syntactic expression e : A.Expression (Fm, Ctx, or ClassTerm)",
          "No \226\128\148 Type-Qualified Metatheoretic Functional Symbol (Fm.FV, Ctx.FV, ClassTerm.FV, Syntactic Signature: A.Expression \226\134\146 Class.Expression)",
-         ["DefClassConditional", "DefMetaGeneralisation"])
+         ["DefClassConditional", "AxmMetaGeneralisation"])
     | "ifv-pred.html" =>
         ("Stage 1a: TpIFV of ('Variable_EXPRESSION * 'TERM) :: Truth_p  |  Stage 1b: HPIFV :: Truth.Expre  |  Stage 1c: FIFV :: Variable.Expression * Large.Term.Expression ==> Fm  [typetheory.ML, 02_globvars.ML:371]",
          "1. Target variable v : Variable.Expression; 2. Syntactic expression e : Large.Term.Expression (Fm, Ctx, or ClassTerm)",
          "No \226\128\148 2-ary Type-Qualified Metatheoretic Free-Variable Predicate Symbol (Not a Binder)",
-         ["DefClassConditional", "DefMetaGeneralisation"])
+         ["DefClassConditional", "AxmMetaGeneralisation"])
     | "ffi-pred.html" =>
         ("Stage 1a: TpFFI of ('TERM * 'TERM * 'Variable_EXPRESSION) :: Truth_p  |  Stage 1b: HPFFI :: Truth.Expre  |  Stage 1c: FFFI (\240\157\155\151, t, x) / FFFI_Term_Variable_Term_Truth_Expression (t, x, \240\157\155\151) :: Fm  [typetheory.ML, 02_globvars.ML:278,370,414]",
          "In SML AST TpFFI(\240\157\155\151, t, x): 1. Target expression \240\157\155\151 : Large.Term.Expression (where_in); 2. Replacement term t : Large.Term.Expression (with_what); 3. Target variable x : Variable.Expression (instead_of). Displayed by dStr (03_printers.ML:2606) in 3-argument surface order Fm.FFI((t:X.Expression), x, \240\157\155\151).",
@@ -796,7 +796,7 @@ fun raw_kernel_metadata slug =
         ("HP (TpHolds of ('Theory_EXP * 'Ctx_EXP * 'Truth_Expression_EXP))  [in datatype Truth_p, typetheory.ML]",
          "1. Formal theory \240\157\146\178 : Theory; 2. Hypothesis context \206\147 : Ctx; 3. Formula \240\157\155\151 : Fm",
          "No \226\128\148 Ternary Metatheoretic Derivability Predicate Symbol (\240\157\146\178, \206\147 \226\138\162 \240\157\155\151, Syntactic Signature: Theory \195\151 Ctx \195\151 Fm \226\134\146 Fm)",
-         ["AxmSoundnessOfFullTheory", "DefMetaInstantiation", "DefMetaGeneralisation", "DefMetaConecessitation"])
+         ["RulSoundnessOfFullTheory", "AxmMetaInstantiation", "AxmMetaGeneralisation", "AxmMetaConecessitation"])
     | "limit-ord-pred.html" =>
         ("HP (TpSymbol (\"LimitOrd\", false, [EInject (HLO (VClass A))]))  [def_limit_ord_cert in universe_definitions.ML]",
          "1. Class term A : Class.Expression",
@@ -856,37 +856,37 @@ fun raw_kernel_metadata slug =
         ("HQuote of 'w_expression: quotation \226\128\185e\226\128\186  [expression layer, typetheory.ML]",
          "1. Object-level expression e : A (reified to its syntactic AST object \226\128\185e\226\128\186 : A.Expression)",
          "No \226\128\148 Reflection / Quotation Operator (Syntactic Signature: A \226\134\146 A.Expression)",
-         ["DefMetaConecessitation"])
+         ["AxmMetaConecessitation"])
     | "antiquotation.html" =>
         ("EAnti: Antiquotation \226\159\166u\226\159\167  [in datatype expression, typetheory.ML]",
          "1. Metalevel syntactic expression u : A.Expression spliced into a quotation \226\128\185...\226\128\186 or evaluated",
          "No \226\128\148 Reflection / Antiquotation Splicing Operator (Syntactic Signature: A.Expression \226\134\146 A)",
-         ["DefMetaInstantiation"])
+         ["AxmMetaInstantiation"])
     | "metalevel-brackets.html" =>
         ("IVariable_t: a variable as a syntactic object \226\166\131v\226\166\132  [in typetheory.ML]",
          "1. Variable v : Variable",
          "No \226\128\148 Variable-name brackets (Syntactic Signature: Variable \226\134\146 Variable)",
-         ["DefMetaInstantiation"])
+         ["AxmMetaInstantiation"])
     | "dec.html" =>
         ("Dec_A : Class \226\134\146 A.Expression  [Partial Left-Inverse of CpEnc, 130_classes_as_types.tex]",
          "1. Class code c : Class.Expression (valid on c \226\136\136 Code_A \226\138\134 V)",
          "No \226\128\148 Metatheoretic Syntactic Decoding Functional Symbol (Syntactic Signature: Class.Expression \226\134\146 A.Expression)",
-         ["DefMetaGeneralisation"])
+         ["AxmMetaGeneralisation"])
     | "emb.html" =>
         ("LTpEmb of 'Huge_Col_EXPRESSION  [datatype LPredicate_p, typetheory.ML]",
          "1. Type expression A : Type.Expression",
          "No \226\128\148 Type-to-predicate embedding (Syntactic Signature: Type.Expression \226\134\146 Predicate)",
-         ["DefMetaInstantiation"])
+         ["AxmMetaInstantiation"])
     | "mu-interpretation.html" =>
-        ("\206\188_A : A.Expression \226\134\146 Class.Expression  [Type-Indexed Expression Translation, 4.02 DefMetaGeneralisation]",
+        ("\206\188_A : A.Expression \226\134\146 Class.Expression  [Type-Indexed Expression Translation, 4.02 AxmMetaGeneralisation]",
          "1. Sort A : Type; 2. Syntactic expression e : A.Expression",
          "No \226\128\148 Type-Indexed Expression Translation & Semantic Valuation Functional Symbol",
-         ["DefMetaGeneralisation"])
+         ["AxmMetaGeneralisation"])
     | "eval.html" =>
         ("EEval of 'a_expre sion expre sion  [expression layer, typetheory.ML]",
          "1. Expression u : A.Expression.Expression",
          "No \226\128\148 Evaluation (Syntactic Signature: A.Expression.Expression \226\134\146 A.Expression)",
-         ["AxmSoundnessOfFullTheory", "AxmSemanticCompletenessOfFullTheory"])
+         ["RulSoundnessOfFullTheory", "StmSemanticCompletenessOfFullTheory"])
     | "class-type.html" =>
         ("OpConstructor UClass (TClass = hugf UClass)  [in datatype UCol, typetheory.ML]",
          "Default 0-ary object sort / constant-true conglomerate predicate \206\187(C:Class). \226\138\164",
@@ -931,17 +931,17 @@ fun raw_kernel_metadata slug =
         ("OpConstructor UStmt (TStmt)  [in datatype Stmt_p, typetheory.ML]",
          "Sequent judgment sort pairing context \206\147 : Ctx and formula \240\157\155\151 : Fm",
          "No \226\128\148 Syntactic Sequent Judgment Sort (Stmt)",
-         ["AxmSoundnessOfFullTheory"])
+         ["RulSoundnessOfFullTheory"])
     | "ctx-sort.html" =>
         ("OpConstructor UCtx (TCtx)  [in datatype Ctx_p, typetheory.ML]",
          "Syntactic sort of finite hypothesis contexts \206\147 : Ctx",
          "No \226\128\148 Syntactic Hypothesis Context Sort (Ctx)",
-         ["DefMetaGeneralisation"])
+         ["AxmMetaGeneralisation"])
     | "theory-sort.html" =>
         ("OpConstructor UTheory (TTheory)  [in datatype Theory_p, typetheory.ML]",
          "Syntactic sort of formal axiomatic theories (\240\157\146\175, \226\132\177, \226\132\176, \240\157\146\178 : Theory)",
          "No \226\128\148 Syntactic Formal Theory Sort (Theory)",
-         ["AxmSoundnessOfFullTheory", "AxmSemanticCompletenessOfFullTheory"])
+         ["RulSoundnessOfFullTheory", "StmSemanticCompletenessOfFullTheory"])
     | "prf-sort.html" =>
         ("datatype Prf_p  [Explicit Kernel Derivation Tree Sort, typetheory.ML / 05_rules.ML]",
          "Explicit kernel derivation tree / proof certificate p : Prf",
@@ -951,12 +951,12 @@ fun raw_kernel_metadata slug =
         ("OpConstructor UVariable (TVariable)  [in datatype UCol, typetheory.ML]",
          "Syntactic sort Variable of variable identifiers (distinct from semantic Class)",
          "No \226\128\148 Syntactic Variable Identifier Sort (Variable)",
-         ["DefMetaInstantiation"])
+         ["AxmMetaInstantiation"])
     | "expression-sort.html" =>
         ("UExpression of UCol (addexpr A = A.Expression)  [in datatype UCol, typetheory.ML]",
          "1. Base sort A : UCol mapped to its syntactic AST sort A.Expression",
          "No \226\128\148 Unary Postfix Sort Constructor (.Expression : Sort \226\134\146 Sort)",
-         ["DefMetaInstantiation"])
+         ["AxmMetaInstantiation"])
     | "name-sort.html" =>
         ("TName / IName_Expre  [Syntactic Variable-Name Sort, typetheory.ML]",
          "Raw variable-name token lifted into Variable",
@@ -1031,17 +1031,17 @@ fun raw_kernel_metadata slug =
         ("Binder Matrix Separator '.' and Sort Qualification Dot 'A.Expression'  [03_printers.ML]",
          "Separates bound variable from body in \206\187x. t / \206\185x. \240\157\155\151 and qualifies syntactic sorts A.Expression",
          "Part of Binder / Sort Qualification Syntax",
-         ["DefMetaInstantiation"])
+         ["AxmMetaInstantiation"])
     | "subst-slash.html" =>
         ("Schematic Substitution Separator '/' in \240\157\155\151[t/x]  [03_printers.ML]",
          "Separates replacement term t from target variable x in substitution notation [t/x]",
          "No \226\128\148 Substitution Notation Separator",
-         ["DefMetaInstantiation"])
+         ["AxmMetaInstantiation"])
     | "func-arrow.html" =>
         ("TArrow (A, B) / Pi (\"_\", A, B)  [in dependent_syntax.ML (MKTD2-system)]",
          "1. Domain type A : Type; 2. Codomain type B : Type",
          "No \226\128\148 Binary Function-Space Type Constructor in MKTD2-system (Syntactic Signature: Type \195\151 Type \226\134\146 Type)",
-         ["DefPiPredicateModel"])
+         ["ThmPiPredicateModel"])
     | "type-iff.html" =>
         ("TIff (A, B) \226\137\161 TProd (TArrow (A, B), TArrow (B, A))  [in dependent_syntax.ML (MKTD2-system)]",
          "1. Left type A : Type; 2. Right type B : Type",
@@ -1051,7 +1051,7 @@ fun raw_kernel_metadata slug =
         ("UBinaryProduct (A, B) / TProd (A, B)  [in typetheory.ML / dependent_syntax.ML (MKTD2-system)]",
          "1. Left factor type A : Type; 2. Right factor type B : Type",
          "No \226\128\148 Binary Cartesian Product Type Constructor in MKTD2-system (Syntactic Signature: Type \195\151 Type \226\134\146 Type)",
-         ["DefSigmaModel"])
+         ["ThmSigmaModel"])
     | "unit-type.html" =>
         ("UUnit / Const \"True\"  [in typetheory.ML / dependent_syntax.ML (MKTD2-system)]",
          "0-ary canonical singleton/top type \240\157\159\153 in MKTD2-system",
@@ -1066,12 +1066,12 @@ fun raw_kernel_metadata slug =
         ("Fst of Term  [in datatype Term, dependent_syntax.ML (MKTD2-system)]",
          "1. Dependent pair p : \206\163(x:A), B(x)",
          "No \226\128\148 Unary First-Projection Functional Symbol (Syntactic Signature: (\206\163(x:A),B(x)).Expression \226\134\146 A.Expression)",
-         ["DefSigmaModel"])
+         ["ThmSigmaModel"])
     | "snd-op.html" =>
         ("Snd of Term  [in datatype Term, dependent_syntax.ML (MKTD2-system)]",
          "1. Dependent pair p : \206\163(x:A), B(x)",
          "No \226\128\148 Unary Second-Projection Functional Symbol (Syntactic Signature: p : (\206\163(x:A),B(x)).Expression \226\134\146 B(fst(p)).Expression)",
-         ["DefSigmaModel"])
+         ["ThmSigmaModel"])
     | "fresh-pred.html" =>
         ("HP (TpIFV / TpCtxIFV Negated Freshness Guard)  [in datatype Truth_p, typetheory.ML-772]",
          "1. Variable v : Variable; 2. Syntactic expression or context e : A.Expression",
@@ -1081,7 +1081,7 @@ fun raw_kernel_metadata slug =
         ("Fixed Background Interpretation Model Constant  [Metatheoretic Reflection Layer]",
          "0-ary metatheoretic model constant",
          "No \226\128\148 0-ary Metatheoretic Constant",
-         ["AxmSoundnessOfFullTheory"])
+         ["RulSoundnessOfFullTheory"])
     | "numeral-0.html" =>
         ("HC CpEmptySet (0 \226\137\161 \226\136\133)  [in datatype Class_p, typetheory.ML]",
          "0-ary von Neumann ordinal numeral zero (0 = \226\136\133)",
@@ -1106,12 +1106,12 @@ fun raw_kernel_metadata slug =
         ("IpTau (\240\157\146\175 : Theory)  [in datatype Theory_p, typetheory.ML]",
          "0-ary constant denoting the recursively enumerable (r.e.) base object theory \240\157\146\175",
          "No \226\128\148 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)",
-         ["AxmBaseSubtheoryOfFull"])
+         ["StmBaseSubtheoryOfFull"])
     | "theory-fau.html" =>
         ("IpFau (\226\132\177 : Theory)  [in datatype Theory_p, typetheory.ML]",
          "0-ary constant denoting the non-r.e. theory of the intended model \226\132\177",
          "No \226\128\148 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)",
-         ["AxmSoundnessOfFullTheory", "AxmSemanticCompletenessOfFullTheory", "AxmNegationCompletenessOfFullTheory"])
+         ["RulSoundnessOfFullTheory", "StmSemanticCompletenessOfFullTheory", "StmNegationCompletenessOfFullTheory"])
     | "theory-eau.html" =>
         ("IpEau (\226\132\176 : Theory)  [in datatype Theory_p, typetheory.ML]",
          "0-ary constant denoting the unspecified elementary metatheory \226\132\176 \226\136\136 {I\206\163\226\130\129, PA, \240\157\146\175, NBG, MK}",
@@ -1121,7 +1121,7 @@ fun raw_kernel_metadata slug =
         ("VTheory (\240\157\146\178 : Theory)  [Schematic Formal Theory Variable, typetheory.ML]",
          "Schematic variable \240\157\146\178 : Theory ranging over formal theories in metatheoretic rules",
          "No \226\128\148 Metatheoretic Theory Variable (Sort: Theory)",
-         ["DefMetaInstantiation", "DefMetaGeneralisation", "DefMetaConecessitation"])
+         ["AxmMetaInstantiation", "AxmMetaGeneralisation", "AxmMetaConecessitation"])
     | "definitional-eq.html" =>
         ("Metatheoretic Definitional / Syntactic Identity Symbol (M \226\137\161 N)",
          "1. Left expression or sort M; 2. Right expression or sort N",

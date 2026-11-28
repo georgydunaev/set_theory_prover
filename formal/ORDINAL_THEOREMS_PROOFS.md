@@ -156,7 +156,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 
 ### Lemma L1: Independent Founded Element-Linearity (`lem_ord_elem_linearity`)
 - **Purpose:** Bridges the shorter definition `DefOrdinalClass` (`3.16`) to element comparability under `AxmRegularity` (`3.14`) **before** Theorem O9, eliminating any circularity between O9 and O10.
-- **Dependencies:** `AxmRegularity` (`3.14`), `AxmExtensionality` (`3.02`), Theorem O5 (`thm_O5_ord_heredity`), and Theorem O6 (`thm_O6_ord_irreflexive`). **Does not use O9 or O10.**
+- **Dependencies:** `AxmRegularity` (`3.14`), `ThmExtensionality` (`3.02`), Theorem O5 (`thm_O5_ord_heredity`), and Theorem O6 (`thm_O6_ord_irreflexive`). **Does not use O9 or O10.**
 - **Domain:** Set ordinals $x, y : \mathrm{Class}$ ($\operatorname{isSet}(x) \land \operatorname{isSet}(y) \land \operatorname{Ord}(x) \land \operatorname{Ord}(y)$, i.e., $x, y \in \mathrm{On}$).
 - **Statement:**
   $$\vdash \forall x, y : \mathrm{Class}.\;\bigl(\operatorname{isSet}(x) \land \operatorname{isSet}(y) \land \operatorname{Ord}(x) \land \operatorname{Ord}(y) \implies (x \in y \lor x = y \lor y \in x)\bigr).$$
@@ -181,7 +181,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
      - If $x_0 = v$, then $x_0 = v \in y_0$, contradicting $y_0 \in B_2$.
      - If $x_0 \in v$, then since $v \in y_0$ and $\operatorname{Trans}(y_0)$, we obtain $x_0 \in y_0$, contradicting $y_0 \in B_2$.
      - Hence $v \in x_0$. Since $v \in y_0$ was arbitrary, $y_0 \subseteq x_0$.
-  6. **Contradiction:** By Extensionality (`AxmExtensionality`, `3.02`) from (4) and (5), $x_0 = y_0$, which directly contradicts $y_0 \in B_2$ (and O6 Irreflexivity prevents any self-membership).
+  6. **Contradiction:** By Extensionality (`ThmExtensionality`, `3.02`) from (4) and (5), $x_0 = y_0$, which directly contradicts $y_0 \in B_2$ (and O6 Irreflexivity prevents any self-membership).
   7. Therefore $B_1 = \emptyset$, proving $x \in y \lor x = y \lor y \in x$ for all set ordinals $x, y \in \mathrm{On}$. $\blacksquare$
 
 ---
@@ -203,7 +203,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
        - If $y = \gamma$, then $\gamma = y \in \alpha$, contradicting $\gamma \in D = \beta \setminus \alpha$.
        - If $\gamma \in y$, then since $y \in \alpha$ and $\operatorname{Trans}(\alpha)$, we get $\gamma \in \alpha$, again contradicting $\gamma \in D = \beta \setminus \alpha$.
        - Therefore $y \in \gamma$. Since $y \in \alpha$ was arbitrary, $\alpha \subseteq \gamma$.
-  6. By Extensionality (`AxmExtensionality`, `3.02`), $\gamma = \alpha$.
+  6. By Extensionality (`ThmExtensionality`, `3.02`), $\gamma = \alpha$.
   7. Since $\gamma \in \beta$, substituting $\gamma = \alpha$ yields $\alpha \in \beta$ (which also entails $\operatorname{isSet}(\alpha)$). $\blacksquare$
 
 #### Explicit Specializations Verified in `program/ordinal_theorems.ML`:

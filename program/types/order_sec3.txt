@@ -7,8 +7,8 @@ DefSubclass
 ThmEmptySetIsSubclass
 AxmLeftInSound
 AxmRightInSound
-AxmExtensionality
-AxmIntensionality
+ThmExtensionality
+ThmIntensionality
 AxmHeredity
 AxmExponent
 AxmRegularity
@@ -35,8 +35,8 @@ DefSetFunction
 DefSemiSingleton
 DefSemiSingletonSubclass
 ThmFamilyEvaluation
-DefSigmaModel
-DefPiPredicateModel
+ThmSigmaModel
+ThmPiPredicateModel
 DefCardLessEq
 DefCardinality
 DefCardLess
@@ -69,10 +69,10 @@ DefGrothendieckUniverse
 ThmUniversalClassIsUniverse
 AxmTarskiUniverses
 ThmTransitiveClassInduction
-AxmSoundnessOfFullTheory
-AxmSemanticCompletenessOfFullTheory
-AxmNegationCompletenessOfFullTheory
-AxmBaseSubtheoryOfFull
+RulSoundnessOfFullTheory
+StmSemanticCompletenessOfFullTheory
+StmNegationCompletenessOfFullTheory
+StmBaseSubtheoryOfFull
 DefDunaevOrderedPair
 ThmDunaevFirstProjection
 ThmDunaevSecondProjection

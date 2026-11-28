@@ -15,8 +15,8 @@ DefSetFunction
 DefSemiSingleton
 DefSemiSingletonSubclass
 ThmFamilyEvaluation
-DefSigmaModel
-DefPiPredicateModel
+ThmSigmaModel
+ThmPiPredicateModel
 DefCardLessEq
 DefCardinality
 DefCardLess

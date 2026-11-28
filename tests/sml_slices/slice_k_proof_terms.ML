@@ -10,7 +10,9 @@
     3. checks 3.03 in particular: its proof is PKernelDef_prf ("DefIsProperClass", [K]) and it
        proves (F, [] |- forall K ((K proper) <-> ~(K set)));
     4. checks every definition registered in the kernel: KernelDefByName name (lookup_vars name)
-       proves exactly lookup_formula name (this is how the generator obtains definition proofs).
+       proves exactly lookup_formula name (this is how the generator obtains definition proofs);
+    5. checks the kernel flag Thm.unchecked_assumptions: it marks every theorem that depends on an
+       unchecked statement, directly or through other theorems.
   The full catalog (every entry) is checked by types/entry_proofs.ML when the library loads;
   tools/verify_kernels.sh also checks that "val _ : Prf = <formula>" is a compile error.
 
@@ -76,6 +78,19 @@ struct
   fun is_proper_def_node (Prf_id (PKernelDef_prf ("DefIsProperClass", [_]))) = true
     | is_proper_def_node _ = false
 
+  (* 5. The unchecked flag: a theorem derived from an unchecked (allowlisted) statement carries it,
+        and nothing outside the kernel can remove it; a fully checked proof has none. *)
+  val _ = KernelDefinitions.new_general_definition
+            {name = "ThmLoeb", bound_vars = [], body = fn _ => top}
+  val th_unchecked = Thm.KernelDefByName "ThmLoeb" []
+  val th_derived = Thm.MP th_unchecked (Thm.A1 c0 top top)
+  val flag_cases = [
+    ("unchecked statement flags itself", Thm.unchecked_assumptions (Thm.prf th_unchecked) = ["ThmLoeb"]),
+    ("a theorem derived from it carries the flag", Thm.unchecked_assumptions (Thm.prf th_derived) = ["ThmLoeb"]),
+    ("a fully checked proof has no flag", Thm.unchecked_assumptions p_mp = []),
+    ("a conservative definition is not flagged", Thm.unchecked_assumptions p_3_03 = [])
+  ]
+
   (* 4. Every registered kernel definition *)
   fun registered_ok n =
     let val th = Thm.KernelDefByName n (KernelDefinitions.lookup_vars n)
@@ -92,6 +107,7 @@ struct
         @ [check ("3.03: proof term is PKernelDef_prf (\"DefIsProperClass\", [K])", is_proper_def_node p_3_03),
            check ("3.03: it proves (F, [] |- forall K ((K proper) <-> ~(K set)))",
                   derives (p_3_03, fm_stmt proper_def_formula))]
+        @ List.map (fn (n, ok) => check ("unchecked flag: " ^ n, ok)) flag_cases
         @ List.map (fn n => check ("registered definition " ^ n, registered_ok n))
             (KernelDefinitions.list_registered_names ())
       val passed = List.length (List.filter (fn b => b) rs)

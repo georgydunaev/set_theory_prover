@@ -24,7 +24,7 @@ In metaprogramming and formal reflection, four conceptually distinct operations 
    notation, `eval(u)` (`EEval`). White square brackets have no other meaning, and angle brackets
    denote only quotation; the ordered pair is `(a, b)` (FACTBOOK §7).
 4. **Type-Indexed Expression Translation ($\mu_A$) vs. Assignment-Indexed Valuation ($\mu^{\mathrm{val}}_\rho$):**
-   Reconciles the type-indexed translation $\mu_A : A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ used in `130_classes_as_types.tex` and `DefMetaGeneralisation` (`4.02`) with the assignment-indexed valuation shorthand $\mu^{\mathrm{val}}_\rho : \mathrm{Class}.\mathrm{Expression} \to \mathrm{Class}$ used on the symbol pages (`generated/symbols/mu-interpretation.html`, `generated/symbols/eval.html`) via the explicit composite
+   Reconciles the type-indexed translation $\mu_A : A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ used in `130_classes_as_types.tex` and `AxmMetaGeneralisation` (`4.02`) with the assignment-indexed valuation shorthand $\mu^{\mathrm{val}}_\rho : \mathrm{Class}.\mathrm{Expression} \to \mathrm{Class}$ used on the symbol pages (`generated/symbols/mu-interpretation.html`, `generated/symbols/eval.html`) via the explicit composite
    $$\operatorname{Eval}_{(A, \rho)}(c) \;=\; \operatorname{Val}_\rho\!\bigl(\mu_A(\operatorname{Dec}_A(c))\bigr).$$
 
 ---
@@ -50,7 +50,7 @@ Under this architecture:
 
 ## 3. Exact Signatures of Quotation, Decoding, Translation, and Valuation
 
-To prevent any ambiguity between the book (`010_logic.tex`, `130_classes_as_types.tex`), the catalog (`DefMetaInstantiation` `4.01`, `DefMetaGeneralisation` `4.02`), and the symbol pages (`generated/symbols/*.html`), every reflection operator is equipped with its explicit domain, codomain, valid-code carrier, and parameters:
+To prevent any ambiguity between the book (`010_logic.tex`, `130_classes_as_types.tex`), the catalog (`AxmMetaInstantiation` `4.01`, `AxmMetaGeneralisation` `4.02`), and the symbol pages (`generated/symbols/*.html`), every reflection operator is equipped with its explicit domain, codomain, valid-code carrier, and parameters:
 
 ### 3.1 Syntactic Coding (`Enc` / `‹e›`) and Decoding (`Dec_A`)
 For each syntactic category $A.\mathrm{Expression}$ (such as $\mathrm{Class}.\mathrm{Expression}$, $\mathrm{Variable}.\mathrm{Expression}$, or $\mathrm{Truth}.\mathrm{Expression} = \mathrm{Fm}$):
@@ -84,7 +84,7 @@ Across the project documentation and symbol pages, the letter $\mu$ appears with
 
 | Notation | Subscript Parameter | Exact Signature | Role & Where Used |
 | :--- | :--- | :--- | :--- |
-| **$\mu_A$** (Type-Indexed Translation) | Type / Conglomerate $A : \mathrm{Type}$ (e.g. $A = \mathrm{Variable}$) | $\mu_A : A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ | Syntactic coercion/translation from $A$-expressions into class expressions (`130_classes_as_types.tex`; `DefMetaGeneralisation` `4.02`: $\mu_{\mathrm{Variable}} : \mathrm{Variable}.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$) |
+| **$\mu_A$** (Type-Indexed Translation) | Type / Conglomerate $A : \mathrm{Type}$ (e.g. $A = \mathrm{Variable}$) | $\mu_A : A.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$ | Syntactic coercion/translation from $A$-expressions into class expressions (`130_classes_as_types.tex`; `AxmMetaGeneralisation` `4.02`: $\mu_{\mathrm{Variable}} : \mathrm{Variable}.\mathrm{Expression} \to \mathrm{Class}.\mathrm{Expression}$) |
 | **$\operatorname{Val}_\rho$** (Semantic Valuation) | Assignment $\rho : \mathrm{Variable} \to \mathrm{Class}$ | $\operatorname{Val}_\rho : \mathrm{Class}.\mathrm{Expression} \to \mathrm{Class}$ | Tarski semantic evaluation of a class expression under assignment $\rho$ (`010_logic.tex`, `130_classes_as_types.tex`) |
 | **$\mu^{\mathrm{val}}_\rho$** (Written $\mu_A$ on symbol pages with $A = \rho$) | Assignment $A = \rho : \mathrm{Variable} \to \mathrm{Class}$ | $\mu^{\mathrm{val}}_\rho : A.\mathrm{Expression} \to \mathrm{Class}$ | Combined valuation shorthand $\mu^{\mathrm{val}}_\rho(e) := \operatorname{Val}_\rho(\mu_A(e))$ (`generated/symbols/mu-interpretation.html`) |
 | **$\operatorname{Eval}_{(A,\rho)}(c)$** (Written $\operatorname{eval}_A(c)$ on symbol pages) | Type $A : \mathrm{Type}$ and assignment $\rho : \mathrm{Variable} \to \mathrm{Class}$ | $\operatorname{Eval}_{(A,\rho)} : \mathrm{Class} \to \mathrm{Class}$ | Composite code evaluation: $\operatorname{Eval}_{(A,\rho)}(c) := \operatorname{Val}_\rho(\mu_A(\operatorname{Dec}_A(c))) = \mu^{\mathrm{val}}_\rho(\operatorname{Dec}_A(c))$ (`generated/symbols/eval.html`) |
@@ -113,7 +113,7 @@ Obelisk resolves this in two complementary ways whose scopes should be clearly d
 1. **Finite ML Stratification for Bounded-Depth Meta-Reasoning (`small_explanation.txt`):**
    In `program/types/small_explanation.txt`, Georgy Dunaev observed that standard proof-assistant work operates across a fixed, bounded number of meta-levels:
    - **Level 1 (`Term` / `A.Expression`):** Object-language formulas and class expressions of MK/NBG.
-   - **Level 2 (`TermTerm`):** Meta-level inference schemas (`DefMetaInstantiation` `4.01`, `DefMetaGeneralisation` `4.02`) and sequent rules.
+   - **Level 2 (`TermTerm`):** Meta-level inference schemas (`AxmMetaInstantiation` `4.01`, `AxmMetaGeneralisation` `4.02`) and sequent rules.
    - **Level 3 (`TermTermTerm`):** Tactics and external certificate exporters.
    Fixing a finite ML stratification (`Term`, `TermTerm`) eliminates polymorphic recursion for the bounded-depth fragment ($k \le 2$) used in everyday kernel rules.
 2. **First-Order Set Coding (`Enc_A : A.Expression → Class`) for Arbitrary Finite Depth:**
@@ -130,7 +130,7 @@ In Obelisk, the foundational theory includes classical logic (LEM), Impredicativ
 3. **Failure of Canonicity:** Opaque classical/choice constants break **canonicity** (not normalization): a closed normal form of type `Bool` or $\Sigma x : A.\,P(x)$ containing an opaque constant is already normal, yet is neither `true` nor `false` (nor an explicit computable witness).
 
 ### 5.2 Static Verification Without Unfounded Complexity Claims
-Because Obelisk is a verification-only compiler, quotation (`Enc_A`), decoding (`Dec_A`), and rule instantiation (`DefMetaInstantiation`, `4.01`) are checked statically against explicit syntactic side conditions (`FFI`, `FV`, `NFV`). Note that omitting bytecode emission is an architectural design choice and does not by itself determine the asymptotic complexity of conversion checking: in Variant 1 (`newchecker.ML`), each primitive rule step is a bounded structural AST comparison, whereas in Variant 2 (`DependentTypeChecker.check`), the cost of definitional conversion (`conv` via `DependentEval.whnf`) depends on the reduction steps of the terms being compared.
+Because Obelisk is a verification-only compiler, quotation (`Enc_A`), decoding (`Dec_A`), and rule instantiation (`AxmMetaInstantiation`, `4.01`) are checked statically against explicit syntactic side conditions (`FFI`, `FV`, `NFV`). Note that omitting bytecode emission is an architectural design choice and does not by itself determine the asymptotic complexity of conversion checking: in Variant 1 (`newchecker.ML`), each primitive rule step is a bounded structural AST comparison, whereas in Variant 2 (`DependentTypeChecker.check`), the cost of definitional conversion (`conv` via `DependentEval.whnf`) depends on the reduction steps of the terms being compared.
 
 ---
 

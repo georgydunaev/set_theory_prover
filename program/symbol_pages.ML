@@ -38,10 +38,10 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<ul>" ^
    "<li><strong>Acts on Existing Syntax (Not Arbitrary Semantic Reification)</strong>: Quotation consumes an already represented finite syntactic expression <code>e : A.Expression</code> and produces its set code <code>Enc_A(e) : Class</code>. By the cardinal/diagonal obstruction in <code>130_classes_as_types.tex</code>, countable finite syntax cannot name every semantic class (e.g. every function <code>N \226\134\146 {0,1}</code>), nor is semantic valuation injective on syntax (<code>Enc(\226\128\1850+0\226\128\186) \226\137\160 Enc(\226\128\1850\226\128\186)</code> despite equal denotation).</li>" ^
    "<li><strong>Compositional Quasi-Quotation</strong>: Inside a quoted expression <code>\226\128\185 ... \226\128\186</code>, logical connectives and binders are quoted as AST constructors unless spliced at the syntactic level via antiquotation <code>\226\159\166 ... \226\159\167</code> (angle brackets are quotation brackets, never antiquotation; NOTATION.txt).</li>" ^
-   "<li><strong>Role in Reflection &amp; Incompleteness</strong>: Used throughout Section " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "&ndash;" ^ ref_entry "ThmDunaevSecondProjection" ^ ", Section 4 (Metalogical Laws), and Section 5 (L\195\182b's Theorem " ^ ref_entry "ThmLoeb" ^ " and G\195\182del's Second Incompleteness Theorem " ^ ref_entry "ThmSecondIncompleteness" ^ ") to state provability <code>\240\157\146\175 \226\138\162 \226\128\185\240\157\155\130\226\128\186</code> cleanly.</li>" ^
+   "<li><strong>Role in Reflection &amp; Incompleteness</strong>: Used throughout Section " ^ ref_entry "RulSoundnessOfFullTheory" ^ "&ndash;" ^ ref_entry "ThmDunaevSecondProjection" ^ ", Section 4 (Metalogical Laws), and Section 5 (L\195\182b's Theorem " ^ ref_entry "ThmLoeb" ^ " and G\195\182del's Second Incompleteness Theorem " ^ ref_entry "ThmSecondIncompleteness" ^ ") to state provability <code>\240\157\146\175 \226\138\162 \226\128\185\240\157\155\130\226\128\186</code> cleanly.</li>" ^
    "</ul>",
    "(\240\157\146\175 \226\138\162 \226\128\185\240\157\155\130\226\128\186) \226\136\167 (\240\157\146\175 \226\138\162 \226\128\185\240\157\155\131\226\128\186) \226\135\146 (\240\157\146\175 \226\138\162 \226\128\185\240\157\155\130 \226\136\167 \240\157\155\131\226\128\186)",
-   [rel_entry "DefMetaConecessitation",
+   [rel_entry "AxmMetaConecessitation",
     rel_entry "ThmLoeb",
     rel_entry "ThmSecondIncompleteness",
     ("antiquotation.html", "Explicit Antiquotation \226\159\166 ... \226\159\167"),
@@ -91,7 +91,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<p>In Dunaev's refinement of Morse-Kelley + Tarski &mdash; <strong>MKTD1-system (MKTD1-theory)</strong> and <strong>MKTD2-system (MKTD2-theory)</strong> &mdash; finite syntax is reflected inside the universe of classes via hereditary set codes in <code>Code_A = im(Enc_A) \226\138\134 V</code>. <code>Enc_A(e)</code> maps an already constructed syntactic entity <code>e : A.Expression</code> (such as a variable, class expression, formula <code>\240\157\155\130 : Fm</code>, or proof <code>p : Prf</code>) to its canonical set code:</p>" ^
    "<ul>" ^
    "<li><strong>Injectivity on Syntax (Not Semantic Equivalence)</strong>: Each AST constructor has a distinct tag, so <code>Enc_A(e_1) = Enc_A(e_2) \226\135\146 e_1 = e_2</code> as syntactic trees. Distinct expressions with equal denotation (such as <code>0+0</code> and <code>0</code>) have distinct codes <code>Enc_A(\226\128\1850+0\226\128\186) \226\137\160 Enc_A(\226\128\1850\226\128\186)</code>.</li>" ^
-   "<li><strong>Syntax Round-Trip Identity with <code>Dec_A</code></strong>: For every well-formed syntactic object <code>e : A.Expression</code>, <code>Dec_A(Enc_A(e)) = e</code>; conversely, for every class <code>c : Class</code>, <code>Enc_A(Dec_A(c)) = c</code> holds on the valid-code domain <code>c \226\136\136 Code_A</code> (see Entries " ^ ref_entry "DefMetaInstantiation" ^ "&ndash;" ^ ref_entry "DefMetaGeneralisation" ^ ").</li>" ^
+   "<li><strong>Syntax Round-Trip Identity with <code>Dec_A</code></strong>: For every well-formed syntactic object <code>e : A.Expression</code>, <code>Dec_A(Enc_A(e)) = e</code>; conversely, for every class <code>c : Class</code>, <code>Enc_A(Dec_A(c)) = c</code> holds on the valid-code domain <code>c \226\136\136 Code_A</code> (see Entries " ^ ref_entry "AxmMetaInstantiation" ^ "&ndash;" ^ ref_entry "AxmMetaGeneralisation" ^ ").</li>" ^
    "<li><strong>Connection to Quotation</strong>: For a static formula <code>\240\157\155\130 : Fm</code>, its quotation <code>\226\128\185\240\157\155\130\226\128\186</code> evaluates to <code>Enc(\240\157\155\130)</code>; superscript <code>\240\157\155\130\225\182\156\225\181\146\225\181\136\225\181\137</code> is shorthand for <code>Enc(\240\157\155\130)</code>.</li>" ^
    "</ul>",
    "\226\136\128(e:A.Expression). (Dec_A(Enc_A(e)) = e)",
@@ -99,7 +99,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
     ("enc.html", "G\195\182del Code Superscript \225\182\156\225\181\146\225\181\136\225\181\137"),
     ("quotation.html", "Explicit Quotation \226\128\185 ... \226\128\186"),
     rel_entry "AxmMetaClassComprehension",
-    rel_entry "DefMetaGeneralisation"]),
+    rel_entry "AxmMetaGeneralisation"]),
 
   ("dec.html",
    "Dec",
@@ -109,7 +109,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Class \226\134\146 A.Expression  (or Class \226\134\146 Fm)",
    "Decodes a class-level syntactic code <code>c \226\136\136 Code_A \226\138\134 V</code> back into the corresponding syntactic expression or formula in <code>A.Expression</code>.",
    "<p><strong>How to Understand <code>Dec</code> (<code>Dec_A</code>):</strong></p>" ^
-   "<p><code>Dec_A : Class \226\134\146 A.Expression</code> is the left-inverse of <code>Enc_A</code>. Given a class <code>c \226\136\136 Code_A</code> that encodes a syntactic expression or formula of sort <code>A</code>, <code>Dec_A(c)</code> recovers the syntactic AST object so that it can participate in meta-rules (such as Entry " ^ ref_entry "DefMetaInstantiation" ^ " Class Comprehension Schema and Entry " ^ ref_entry "DefMetaGeneralisation" ^ " Generalisation) or be translated and evaluated via <code>Eval_(A,\207\129)(c) = Val_\207\129(\206\188_A(Dec_A(c)))</code>:</p>" ^
+   "<p><code>Dec_A : Class \226\134\146 A.Expression</code> is the left-inverse of <code>Enc_A</code>. Given a class <code>c \226\136\136 Code_A</code> that encodes a syntactic expression or formula of sort <code>A</code>, <code>Dec_A(c)</code> recovers the syntactic AST object so that it can participate in meta-rules (such as Entry " ^ ref_entry "AxmMetaInstantiation" ^ " Class Comprehension Schema and Entry " ^ ref_entry "AxmMetaGeneralisation" ^ " Generalisation) or be translated and evaluated via <code>Eval_(A,\207\129)(c) = Val_\207\129(\206\188_A(Dec_A(c)))</code>:</p>" ^
    "<ul>" ^
    "<li><strong>Syntax Round-Trip Law</strong>: <code>Dec_A(Enc_A(e)) = e</code> for every syntactic object <code>e : A.Expression</code>, and <code>c \226\136\136 Code_A \226\135\146 Enc_A(Dec_A(c)) = c</code> (with a fixed fallback default expression for <code>c \226\136\137 Code_A</code>).</li>" ^
    "<li><strong>Semantic Bridge</strong>: Combining <code>Dec_A</code> with type-indexed expression translation <code>\206\188_A : A.Expression \226\134\146 Class.Expression</code> and semantic valuation <code>Val_\207\129 : Class.Expression \226\134\146 Class</code> yields <code>Eval_(A,\207\129)(c) = Val_\207\129(\206\188_A(Dec_A(c)))</code>.</li>" ^
@@ -118,7 +118,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [("enc.html", "Syntactic Encoding Operator Enc"),
     ("mu-interpretation.html", "Expression Translation \206\188_A &amp; Valuation \206\188_\207\129"),
     rel_entry "AxmMetaClassComprehension",
-    rel_entry "DefMetaGeneralisation"]),
+    rel_entry "AxmMetaGeneralisation"]),
 
   ("emb.html",
    "Emb",
@@ -138,11 +138,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Type-Indexed Expression Translation (\206\188_A) &amp; Assignment-Indexed Valuation (\206\188_\207\129)",
    "Embedding &amp; Interpretation",
    "\206\188_A : A.Expression \226\134\146 Class.Expression  |  \206\188_\207\129 : A.Expression \226\134\146 Class",
-   "Distinguishes the type-indexed syntactic translation <code>\206\188_A : A.Expression \226\134\146 Class.Expression</code> (Entry <code>DefMetaGeneralisation</code> 4.02 &amp; <code>130_classes_as_types.tex</code>) from the assignment-indexed semantic valuation shorthand <code>\206\188_\207\129(e) = Val_\207\129(\206\188_A(e)) : Class</code>.",
+   "Distinguishes the type-indexed syntactic translation <code>\206\188_A : A.Expression \226\134\146 Class.Expression</code> (Entry <code>AxmMetaGeneralisation</code> 4.02 &amp; <code>130_classes_as_types.tex</code>) from the assignment-indexed semantic valuation shorthand <code>\206\188_\207\129(e) = Val_\207\129(\206\188_A(e)) : Class</code>.",
    "<p><strong>Reconciling the Two Signatures of <code>\206\188</code> in Obelisk:</strong></p>" ^
-   "<p>Across the book (<code>130_classes_as_types.tex</code>) and the catalog (Entries " ^ ref_entry "AxmMetaClassComprehension" ^ " and " ^ ref_entry "DefMetaGeneralisation" ^ "), the symbol <code>\206\188</code> is used in two distinct, compatible ways depending on whether the subscript is a <strong>type/conglomerate</strong> <code>A : Type</code> or a <strong>variable assignment</strong> <code>\207\129 : Variable \226\134\146 Class</code>:</p>" ^
+   "<p>Across the book (<code>130_classes_as_types.tex</code>) and the catalog (Entries " ^ ref_entry "AxmMetaClassComprehension" ^ " and " ^ ref_entry "AxmMetaGeneralisation" ^ "), the symbol <code>\206\188</code> is used in two distinct, compatible ways depending on whether the subscript is a <strong>type/conglomerate</strong> <code>A : Type</code> or a <strong>variable assignment</strong> <code>\207\129 : Variable \226\134\146 Class</code>:</p>" ^
    "<ul>" ^
-   "<li><strong>1. Type-Indexed Expression Translation (<code>\206\188_A : A.Expression \226\134\146 Class.Expression</code>)</strong>: In <code>130_classes_as_types.tex</code> and Entry " ^ ref_entry "DefMetaGeneralisation" ^ " (<code>4.02</code>, where <code>\206\188_Variable : Variable.Expression \226\134\146 Class.Expression</code>), <code>\206\188_A</code> is a syntactic translation mapping expressions of sort <code>A</code> into class expressions.</li>" ^
+   "<li><strong>1. Type-Indexed Expression Translation (<code>\206\188_A : A.Expression \226\134\146 Class.Expression</code>)</strong>: In <code>130_classes_as_types.tex</code> and Entry " ^ ref_entry "AxmMetaGeneralisation" ^ " (<code>4.02</code>, where <code>\206\188_Variable : Variable.Expression \226\134\146 Class.Expression</code>), <code>\206\188_A</code> is a syntactic translation mapping expressions of sort <code>A</code> into class expressions.</li>" ^
    "<li><strong>2. Assignment-Indexed Semantic Valuation (<code>\206\188_\207\129 : A.Expression \226\134\146 Class</code>, often written <code>\206\188_A</code> when <code>A = \207\129</code> is an assignment)</strong>: Composing <code>\206\188_A</code> with Tarski semantic valuation <code>Val_\207\129 : Class.Expression \226\134\146 Class</code> yields the semantic denotation <code>\206\188^val_\207\129(e) = Val_\207\129(\206\188_A(e)) : Class</code> (so that in Entry " ^ ref_entry "AxmMetaClassComprehension" ^ ", <code>x \226\136\136 \206\188_\207\129(Dec_A(e)) \226\135\148 ((x set) \226\136\167 \240\157\155\130(x))</code> under hygiene condition <code>NFV(e, x)</code>).</li>" ^
    "</ul>",
    "\226\136\128x:Class. ((x \226\136\136 Val_\207\129(\206\188_A(Dec_A(e)))) \226\135\148 ((x set) \226\136\167 \240\157\155\130(x)))",
@@ -151,7 +151,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
     ("dec.html", "Syntactic Decoding Operator Dec"),
     ("ffi-pred.html", "Syntactic Hygiene Predicates FFI, FV, NFV"),
     rel_entry "AxmMetaClassComprehension",
-    rel_entry "DefMetaGeneralisation"]),
+    rel_entry "AxmMetaGeneralisation"]),
 
   ("eval.html",
    "eval",
@@ -160,11 +160,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Quotation &amp; Antiquotation (Reflection Layer)",
    "A.Expression.Expression \226\134\146 A.Expression   (e.g. Fm.Expression \226\134\146 Fm)",
    "<code>eval(u)</code> evaluates the expression <code>u</code> one metalevel down, under the current assignment (constructor <code>EEval</code>, <code>typetheory.ML</code>). It is distinct from antiquotation <code>\226\159\166u\226\159\167</code> (<code>EAnti</code>), which splices <code>u</code> into a surrounding quotation.",
-   "<p>Entry " ^ ref_entry "AxmSemanticCompletenessOfFullTheory" ^ " is stated with it: <code>\226\136\128(\240\157\155\151:Fm)(eval(\240\157\155\151) \226\128\148\226\134\146 (\240\157\152\141, [] \226\138\162 \240\157\155\151))</code>. Like <code>Holds</code>, <code>FFI</code> and <code>IFV</code>, <code>eval</code> is a metalevel symbol: formulas containing it are not object-level (<code>Fm\226\130\128</code>), so they cannot be used in comprehension or definitions (FACTBOOK section 3). The kernel has no typing rule for <code>EEval</code> yet.</p>",
+   "<p>Entry " ^ ref_entry "StmSemanticCompletenessOfFullTheory" ^ " is stated with it: <code>\226\136\128(\240\157\155\151:Fm)(eval(\240\157\155\151) \226\128\148\226\134\146 (\240\157\152\141, [] \226\138\162 \240\157\155\151))</code>. Like <code>Holds</code>, <code>FFI</code> and <code>IFV</code>, <code>eval</code> is a metalevel symbol: formulas containing it are not object-level (<code>Fm\226\130\128</code>), so they cannot be used in comprehension or definitions (FACTBOOK section 3). The kernel has no typing rule for <code>EEval</code> yet.</p>",
    "eval(\226\128\185\240\157\155\151\226\128\186)",
    [("antiquotation.html", "Antiquotation \226\159\166u\226\159\167 (EAnti)"),
     ("quotation.html", "Quotation \226\128\185 ... \226\128\186"),
-    rel_entry "AxmSemanticCompletenessOfFullTheory"]),
+    rel_entry "StmSemanticCompletenessOfFullTheory"]),
   ("class-type.html",
    "Class",
    "\\mathsf{Class}",
@@ -218,8 +218,8 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "\226\136\128(A:Type). \226\136\128(B:(A \226\134\146 Type)). Type",
    [("class-type.html", "Default Domain Type Class"),
     ("bool-sort.html", "Propositions Prop and Booleans Bool"),
-    rel_entry "DefSigmaModel",
-    rel_entry "DefPiPredicateModel"]),
+    rel_entry "ThmSigmaModel",
+    rel_entry "ThmPiPredicateModel"]),
 
   ("fm-sort.html",
    "Fm",
@@ -248,13 +248,13 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<p>In the <strong>MKTD1-system</strong> kernel (<code>program/types/foundations.ML</code> and <code>newchecker.ML</code>), theorems are proved about sequent statements of sort <code>Stmt</code>:</p>" ^
    "<ul>" ^
    "<li>Written <code>\240\157\146\158 \226\138\166 \240\157\155\130</code>, where <code>\226\138\166</code> is the syntactic consequence turnstile within a theory.</li>" ^
-   "<li>A theory <code>\240\157\146\175 : Theory</code> proving a statement is written <code>\240\157\146\175 \226\138\162 (\240\157\146\158 \226\138\166 \240\157\155\130)</code> (Entries " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "&ndash;" ^ ref_entry "AxmBaseSubtheoryOfFull" ^ ").</li>" ^
+   "<li>A theory <code>\240\157\146\175 : Theory</code> proving a statement is written <code>\240\157\146\175 \226\138\162 (\240\157\146\158 \226\138\166 \240\157\155\130)</code> (Entries " ^ ref_entry "RulSoundnessOfFullTheory" ^ "&ndash;" ^ ref_entry "StmBaseSubtheoryOfFull" ^ ").</li>" ^
    "</ul>",
    "\240\157\146\175 \226\138\162 (\240\157\146\158 \226\138\166 \240\157\155\130)",
    [("fm-sort.html", "Formula Sort Fm"),
     ("ctx-sort.html", "Context Sort Ctx (\240\157\146\158)"),
     ("theory-sort.html", "Theory Sort &amp; 12+6 MKTD Theories"),
-    rel_entry "AxmSoundnessOfFullTheory"]),
+    rel_entry "RulSoundnessOfFullTheory"]),
 
   ("ctx-sort.html",
    "Ctx  /  \240\157\146\158",
@@ -265,13 +265,13 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Represents an assumption context <code>\240\157\146\158 : Ctx</code> (or <code>\206\147</code>) in sequent judgments <code>\240\157\146\158 \226\138\166 \240\157\155\130</code>.",
    "<p>In <strong>MKTD1-system (MKTD1-theory)</strong>, <code>\240\157\146\158 : Ctx</code> denotes the context of local hypotheses on the left of the sequent turnstile <code>\226\138\166</code>:</p>" ^
    "<ul>" ^
-   "<li>Supports context extension <code>\240\157\146\158, \240\157\155\130</code>, context weakening (Entry " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "), deduction theorem / implication introduction (Entry " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "), and modus ponens (Entry " ^ ref_entry "AxmBaseSubtheoryOfFull" ^ ").</li>" ^
-   "<li>Reflected at the class level via <code>\226\159\166\240\157\146\158\226\159\167</code> in metalogical laws (Entries " ^ ref_entry "DefMetaInstantiation" ^ "&ndash;" ^ ref_entry "DefMetaGeneralisation" ^ ").</li>" ^
+   "<li>Supports context extension <code>\240\157\146\158, \240\157\155\130</code>, context weakening (Entry " ^ ref_entry "RulSoundnessOfFullTheory" ^ "), deduction theorem / implication introduction (Entry " ^ ref_entry "RulSoundnessOfFullTheory" ^ "), and modus ponens (Entry " ^ ref_entry "StmBaseSubtheoryOfFull" ^ ").</li>" ^
+   "<li>Reflected at the class level via <code>\226\159\166\240\157\146\158\226\159\167</code> in metalogical laws (Entries " ^ ref_entry "AxmMetaInstantiation" ^ "&ndash;" ^ ref_entry "AxmMetaGeneralisation" ^ ").</li>" ^
    "</ul>",
    "(\240\157\146\175 \226\138\162 ((\240\157\146\158, \240\157\155\130) \226\138\166 \240\157\155\131)) \226\135\148 (\240\157\146\175 \226\138\162 (\240\157\146\158 \226\138\166 (\240\157\155\130 \226\135\146 \240\157\155\131)))",
    [("stmt-sort.html", "Sequent Statement Sort Stmt"),
     ("theory-sort.html", "Theory Sort &amp; 12+6 MKTD Theories"),
-    rel_entry "AxmSoundnessOfFullTheory"]),
+    rel_entry "RulSoundnessOfFullTheory"]),
 
   ("theory-sort.html",
    "Theory",
@@ -299,11 +299,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Metatheoretic AST Sorts",
    "Syntactic Sort of Proof Certificates",
    "Represents a formal derivation tree / proof certificate <code>p : Prf</code> witnessing that a theory <code>\240\157\146\175</code> derives a statement <code>S : Stmt</code>.",
-   "<p>In <strong>MKTD1-system</strong> (<code>newchecker.ML</code>), every theorem entry is accompanied by an explicit derivation tree checked by the kernel. In metatheoretic reflection (Entries " ^ ref_entry "AxmSoundnessOfFullTheory" ^ "&ndash;" ^ ref_entry "ThmDunaevSecondProjection" ^ "), <code>Prf</code> is the sort of proof objects whose existence witnesses <code>\240\157\146\175 \226\138\162 S</code>.</p>",
+   "<p>In <strong>MKTD1-system</strong> (<code>newchecker.ML</code>), every theorem entry is accompanied by an explicit derivation tree checked by the kernel. In metatheoretic reflection (Entries " ^ ref_entry "RulSoundnessOfFullTheory" ^ "&ndash;" ^ ref_entry "ThmDunaevSecondProjection" ^ "), <code>Prf</code> is the sort of proof objects whose existence witnesses <code>\240\157\146\175 \226\138\162 S</code>.</p>",
    "\226\136\131(p:Prf). Proofs(p, Enc(\240\157\155\130))",
    [("theory-sort.html", "Theory Sort &amp; 12+6 MKTD Theories"),
     ("stmt-sort.html", "Sequent Statement Sort Stmt"),
-    rel_entry "AxmSemanticCompletenessOfFullTheory"]),
+    rel_entry "StmSemanticCompletenessOfFullTheory"]),
 
   ("implicit-substitution.html",
    "\240\157\155\130[t/x]",
@@ -350,7 +350,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "<p><strong>Unified Binder Architecture (Directives 1, 2, 8 &amp; 10):</strong></p>" ^
    "<p>In Obelisk, quantifiers are one specialization of the general family of <strong>variable-binding operators (binders)</strong>:</p>" ^
    "<ul>" ^
-   "<li><strong>Universal &amp; Existential Quantifiers (<code>\226\136\128(x:Class). \240\157\155\130</code>, <code>\226\136\131(x:Class). \240\157\155\130</code>, <code>\226\136\131!(x:Class). \240\157\155\130</code>)</strong>: Logical binders over classes (Entries " ^ ref_entry "AxmDiscourseNonEmpty" ^ "&ndash;" ^ ref_entry "RulGeneralisation" ^ ", " ^ ref_entry "AxmExtensionality" ^ ").</li>" ^
+   "<li><strong>Universal &amp; Existential Quantifiers (<code>\226\136\128(x:Class). \240\157\155\130</code>, <code>\226\136\131(x:Class). \240\157\155\130</code>, <code>\226\136\131!(x:Class). \240\157\155\130</code>)</strong>: Logical binders over classes (Entries " ^ ref_entry "AxmDiscourseNonEmpty" ^ "&ndash;" ^ ref_entry "RulGeneralisation" ^ ", " ^ ref_entry "ThmExtensionality" ^ ").</li>" ^
    "<li><strong>Bound Quantifiers</strong>: <code>\226\136\128(x \226\136\136 Y), \240\157\155\130</code> is syntactic sugar for <code>\226\136\128(x:Class). ((x \226\136\136 Y) \226\135\146 \240\157\155\130)</code>, and <code>\226\136\131(x \226\136\136 Y), \240\157\155\130</code> is syntactic sugar for <code>\226\136\131(x:Class). ((x \226\136\136 Y) \226\136\167 \240\157\155\130)</code>.</li>" ^
    "<li><strong>Class Comprehension Binder (<code>\206\186(x:Class). \240\157\155\130(x)</code> / <code>{x:Class | \240\157\155\130(x)}</code>)</strong>: Forms the class of all sets <code>x : Class</code> satisfying <code>\240\157\155\130(x)</code> (Entry " ^ ref_entry "DefIsSet" ^ "). Always binds a <code>Class</code> variable!</li>" ^
    "<li><strong>Definite Description (<code>\206\185(x:Class). \240\157\155\130(x)</code>, Iota-Operator)</strong>: Selects the unique class satisfying <code>\240\157\155\130(x)</code> (or the default empty class when uniqueness fails).</li>" ^
@@ -362,8 +362,8 @@ val personal_symbol_pages : (string * string * string * string * string * string
     rel_entry "AxmDiscourseNonEmpty",
     rel_entry "RulClassComprehension",
     rel_entry "DefExistsUniqueBinder",
-    rel_entry "DefSigmaModel",
-    rel_entry "DefPiPredicateModel"]),
+    rel_entry "ThmSigmaModel",
+    rel_entry "ThmPiPredicateModel"]),
 
   ("conditionals-if-dep.html",
    sIfDep,
@@ -552,7 +552,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Binary bi-implication connective on formulas in MKTD1-system (Unicode: <code>\240\157\155\130 \226\159\183 \240\157\155\131</code>, LaTeX: <code>\\longleftrightarrow</code>, Plain-text ASCII: <code>&lt;--&gt;</code>), asserting logical equivalence of two formulas.",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpIff of ('Truth_EXP * 'Truth_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:652</code>). Semantically equivalent to <code>(\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131) \226\136\167 (\240\157\155\131 \226\128\148\226\134\146 \240\157\155\130)</code>. Distinguished from MKTD2-system's type equivalence <code>\226\134\148</code> (<code>\\leftrightarrow</code> / <code>&lt;-&gt;</code>).</p>",
    "(\240\157\155\130 \226\159\183 \240\157\155\131) \226\159\183 ((\240\157\155\130 \226\128\148\226\134\146 \240\157\155\131) \226\136\167 (\240\157\155\131 \226\128\148\226\134\146 \240\157\155\130))",
-   [rel_entry "AxmExtensionality", ("impl-conn.html", "Implication (TpImpl)"), ("type-iff.html", "Type Equivalence (MKTD2-system)")]),
+   [rel_entry "ThmExtensionality", ("impl-conn.html", "Implication (TpImpl)"), ("type-iff.html", "Type Equivalence (MKTD2-system)")]),
 
   ("type-iff.html", "\226\134\148", "\\leftrightarrow", "Type Equivalence Bi-Arrow", "Type Constructor (.nbg surface language only (second checker NBGCompiler; not in the MKTD2 kernel))", "Type \195\151 Type \226\134\146 Type",
    "Type-level equivalence / logical isomorphism in MKTD2-system (Unicode: <code>A \226\134\148 B</code>, LaTeX: <code>\\leftrightarrow</code>, Plain-text ASCII: <code>&lt;-&gt;</code>), defined as the product of function spaces <code>(A \226\134\146 B) \195\151 (B \226\134\146 A)</code>.",
@@ -657,28 +657,28 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "AxmSizeLimitation", ("iota-binder.html", "Definite Description \206\185 (CpIota)")]),
 
   ("lambda-binder.html", "\206\187", "\\lambda", "Function &amp; Family Abstraction Binder (\206\187, AST Constructor: EFun / Class Lambda)", "Binder (Function / Family Abstraction)", "(Variable : A) \195\151 B(x) \226\134\146 (\206\160(x:A), B(x))",
-   "Variable-binding abstraction operator <code>\206\187(x:A). t(x)</code> constructing a class-family (" ^ ref_entry "ThmFamilyEvaluation" ^ ") or dependent function in <code>\206\160(x:A), B(x)</code> (" ^ ref_entry "DefSigmaModel" ^ ").",
+   "Variable-binding abstraction operator <code>\206\187(x:A). t(x)</code> constructing a class-family (" ^ ref_entry "ThmFamilyEvaluation" ^ ") or dependent function in <code>\206\160(x:A), B(x)</code> (" ^ ref_entry "ThmSigmaModel" ^ ").",
    "<p><strong>SML AST Constructor:</strong> <code>EFun of (UCol * 'a LBound_id)</code> and class-family comprehension <code>{(x,s) | s sss t}</code> (Entry " ^ ref_entry "ThmFamilyEvaluation" ^ "). <strong>Classification:</strong> Binder.</p>",
    "(\206\187(x:Class). t(x))(a) = t(a)",
-   [rel_entry "ThmFamilyEvaluation", rel_entry "DefPiPredicateModel"]),
+   [rel_entry "ThmFamilyEvaluation", rel_entry "ThmPiPredicateModel"]),
 
-  ("sigma-binder.html", "\206\163", "\\Sigma", "Dependent Sum Type Binder (\206\163, Entry " ^ ref_entry "DefSigmaModel" ^ ")", "Binder / Type Constructor (Dependent Sum)", "(F : Family) \226\134\146 Class   |   (x : A) \195\151 B(x) \226\134\146 Type",
+  ("sigma-binder.html", "\206\163", "\\Sigma", "Dependent Sum Type Binder (\206\163, Entry " ^ ref_entry "ThmSigmaModel" ^ ")", "Binder / Type Constructor (Dependent Sum)", "(F : Family) \226\134\146 Class   |   (x : A) \195\151 B(x) \226\134\146 Type",
    "Dependent sum / disjoint union constructor <code>\206\163(B)</code> consisting of all Dunaev pairs <code>(x, y)</code> with <code>x \226\136\136 Dom(B)</code> and <code>y \226\136\136 B(x)</code>.",
-   "<p><strong>SML AST Constructor:</strong> Defined class/type binder in Entry " ^ ref_entry "DefSigmaModel" ^ " (<code>Sigma_def_entry</code>). <strong>Classification:</strong> Binder / Dependent Type Constructor.</p>",
+   "<p><strong>SML AST Constructor:</strong> Defined class/type binder in Entry " ^ ref_entry "ThmSigmaModel" ^ " (<code>Sigma_def_entry</code>). <strong>Classification:</strong> Binder / Dependent Type Constructor.</p>",
    "((x,y) \226\136\136 \206\163(B)) \226\159\183 ((x \226\136\136 Dom(B)) \226\136\167 (y \226\136\136 B(x)))",
-   [rel_entry "DefSigmaModel", ("pi-binder.html", "Dependent Product \206\160 (Entry " ^ ref_entry "DefSigmaModel" ^ ")")]),
+   [rel_entry "ThmSigmaModel", ("pi-binder.html", "Dependent Product \206\160 (Entry " ^ ref_entry "ThmSigmaModel" ^ ")")]),
 
-  ("pi-binder.html", "\206\160", "\\Pi", "Dependent Product Type Binder (\206\160, Entry " ^ ref_entry "DefSigmaModel" ^ ")", "Binder / Type Constructor (Dependent Product)", "(F : Family) \226\134\146 Class   |   (x : A) \195\151 B(x) \226\134\146 Type",
+  ("pi-binder.html", "\206\160", "\\Pi", "Dependent Product Type Binder (\206\160, Entry " ^ ref_entry "ThmSigmaModel" ^ ")", "Binder / Type Constructor (Dependent Product)", "(F : Family) \226\134\146 Class   |   (x : A) \195\151 B(x) \226\134\146 Type",
    "Dependent product constructor <code>\206\160(B)</code> consisting of all families <code>f</code> with <code>Dom(f) = Dom(B)</code> and <code>\226\136\128(x\226\136\136Dom(B))(f(x) \226\136\136 B(x))</code>.",
-   "<p><strong>SML AST Constructor:</strong> Defined class/type binder in Entry " ^ ref_entry "DefSigmaModel" ^ " (<code>Pi_def_entry</code>). <strong>Classification:</strong> Binder / Dependent Type Constructor.</p>",
+   "<p><strong>SML AST Constructor:</strong> Defined class/type binder in Entry " ^ ref_entry "ThmSigmaModel" ^ " (<code>Pi_def_entry</code>). <strong>Classification:</strong> Binder / Dependent Type Constructor.</p>",
    "(f \226\136\136 \206\160(B)) \226\159\183 ((f family) \226\136\167 (Dom(f)=Dom(B)) \226\136\167 \226\136\128(x\226\136\136Dom(B))(f(x)\226\136\136B(x)))",
-   [rel_entry "DefPiPredicateModel", ("sigma-binder.html", "Dependent Sum \206\163 (Entry " ^ ref_entry "DefSigmaModel" ^ ")")]),
+   [rel_entry "ThmPiPredicateModel", ("sigma-binder.html", "Dependent Sum \206\163 (Entry " ^ ref_entry "ThmSigmaModel" ^ ")")]),
 
   ("in-pred.html", "\226\136\136", "\\in", "Primitive Class Membership Predicate (\226\136\136, AST Constructor: TpIn)", "Predicate Symbol (Binary Primitive Relation)", "Class \195\151 Class \226\134\146 Bool   |   Class.Expression \195\151 Class.Expression \226\134\146 Fm",
    "Undefinable primitive binary membership predicate <code>x \226\136\136 Y</code> asserting that class <code>x</code> is an element of class <code>Y</code> (which implies <code>x set</code> by Entry " ^ ref_entry "DefIsSet" ^ "). Never used for typing (use <code>:</code>).",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpIn of ('Class_EXP * 'Class_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:659</code>). Takes two class term arguments <code>(x : Class, Y : Class)</code>.</p>",
    "\226\136\128(X:Class)((X set) \226\159\183 (\226\136\131(Y:Class)(X \226\136\136 Y)))",
-   [rel_entry "RulClassComprehension", rel_entry "DefIsSet", rel_entry "AxmExtensionality"]),
+   [rel_entry "RulClassComprehension", rel_entry "DefIsSet", rel_entry "ThmExtensionality"]),
 
   ("notin-pred.html", "\226\136\137", "\\notin", "Defined Negated Class Membership Predicate (\226\136\137)", "Predicate Symbol (Binary Defined Relation)", "Class \195\151 Class \226\134\146 Bool   |   Class.Expression \195\151 Class.Expression \226\134\146 Fm",
    "Defined binary negated membership predicate <code>x \226\136\137 Y</code> asserting that class <code>x</code> is not an element of class <code>Y</code> (defined as <code>\194\172(x \226\136\136 Y)</code>).",
@@ -688,17 +688,17 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [("in-pred.html", "Membership Predicate \226\136\136 (TpIn)"), ("neg-conn.html", "Negation Connective \194\172 (TpNeg)"), rel_entry "DefEmptySet", rel_entry "DefIsSet"]),
 
   ("eq-pred.html", "=", "=", "Class &amp; Term Equality Predicate (=, AST Constructor: TpEq)", "Predicate Symbol (Binary Identity Relation)", "Class.Expression \195\151 Class.Expression \226\134\146 Fm   |   Class \195\151 Class \226\134\146 Bool   |   A \195\151 A \226\134\146 Bool",
-   "Binary identity predicate <code>X = Y</code> on classes and typed terms, governed by Left/Right \226\136\136-Soundness (" ^ ref_entry "RulClassComprehension" ^ "), Extensionality (" ^ ref_entry "AxmExtensionality" ^ "), and Intensionality (" ^ ref_entry "AxmIntensionality" ^ ").",
+   "Binary identity predicate <code>X = Y</code> on classes and typed terms, governed by Left/Right \226\136\136-Soundness (" ^ ref_entry "RulClassComprehension" ^ "), Extensionality (" ^ ref_entry "ThmExtensionality" ^ "), and Intensionality (" ^ ref_entry "ThmIntensionality" ^ ").",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpEq of (UCol * 'a * 'a))</code> in <code>Truth_p</code> (<code>typetheory.ML:660</code>). Takes conglomerate type <code>A : UCol</code> and two operands <code>(X : A, Y : A)</code>.</p>",
    "(\226\136\128(z:Class)((z \226\136\136 X) \226\159\183 (z \226\136\136 Y))) \226\134\146 (X = Y)",
-   [rel_entry "AxmLeftInSound", rel_entry "AxmRightInSound", rel_entry "AxmExtensionality", rel_entry "AxmIntensionality"]),
+   [rel_entry "AxmLeftInSound", rel_entry "AxmRightInSound", rel_entry "ThmExtensionality", rel_entry "ThmIntensionality"]),
 
   ("neq-pred.html", "\226\137\160", "\\neq", "Defined Class &amp; Term Inequality Predicate (\226\137\160)", "Predicate Symbol (Binary Defined Relation)", "Class.Expression \195\151 Class.Expression \226\134\146 Fm   |   Class \195\151 Class \226\134\146 Bool   |   A \195\151 A \226\134\146 Bool",
    "Defined binary inequality predicate <code>X \226\137\160 Y</code> asserting that <code>X</code> and <code>Y</code> are distinct objects (defined as <code>\194\172(X = Y)</code>).",
    "<p><strong>SML AST Representation:</strong> Formed by applying logical negation <code>HP (TpNeg ...)</code> to the identity relation <code>HP (TpEq (A, X, Y))</code> in <code>Truth_p</code> (<code>typetheory.ML</code>). Asserts that classes or typed terms <code>X</code> and <code>Y</code> do not denote the same object.</p>" ^
    "<p>In <strong>MKTD1-system</strong> and <strong>MKTD2-system</strong>, <code>X \226\137\160 Y</code> is logically equivalent to <code>\194\172(X = Y)</code>. In particular, the empty set and the universal class are provably distinct: <code>\226\136\133 \226\137\160 \240\157\146\177</code>.</p>",
    "\226\136\133 \226\137\160 \240\157\146\177",
-   [("eq-pred.html", "Equality Predicate = (TpEq)"), ("neg-conn.html", "Negation Connective \194\172 (TpNeg)"), rel_entry "AxmExtensionality", rel_entry "DefUniversalClass"]),
+   [("eq-pred.html", "Equality Predicate = (TpEq)"), ("neg-conn.html", "Negation Connective \194\172 (TpNeg)"), rel_entry "ThmExtensionality", rel_entry "DefUniversalClass"]),
 
   ("sub-pred.html", "\226\138\134", "\\subseteq", "Subclass Inclusion Predicate (\226\138\134, AST Constructor: TpSub)", kind_binary_rel, sig_binary_rel,
    "Binary subclass inclusion predicate <code>X \226\138\134 Y</code> defined by <code>\226\136\128(z:Class)((z\226\136\136X) \226\134\146 (z\226\136\136Y))</code> (Entry " ^ ref_entry "DefSubclass" ^ ").",
@@ -880,7 +880,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "DefSemiSingletonSubclass", rel_entry "ThmFamilyEvaluation"]),
 
   ("card-leq-pred.html", "\226\170\175", "\\preceq", "Cardinality Injection Order Predicate (\226\170\175, AST Constructor: TpLessEq)", kind_binary_rel, sig_binary_rel,
-   "Binary cardinality preorder <code>A \226\170\175 B</code> asserting existence of an injective class-function from <code>A</code> into <code>B</code> (Entry " ^ ref_entry "DefPiPredicateModel" ^ ").",
+   "Binary cardinality preorder <code>A \226\170\175 B</code> asserting existence of an injective class-function from <code>A</code> into <code>B</code> (Entry " ^ ref_entry "ThmPiPredicateModel" ^ ").",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpLessEq of ('Class_EXP * 'Class_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:681</code>). Takes two class arguments <code>(A : Class, B : Class)</code>.</p>",
    "\226\136\128(A:Class)\226\136\128(B:Class)((A \226\170\175 B) \226\159\183 \226\136\131(f:Class)((f injective) \226\136\167 ((A \226\138\134 Dom(f)) \226\136\167 (f[A] \226\138\134 B))))",
    [rel_entry "DefCardLessEq", ("card-lt-pred.html", "Strict Cardinality Order \226\137\186 (TpLess)"), ("card-op.html", "Cardinality Operator |C| (CpCard)")]),
@@ -997,35 +997,35 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [("where-let.html", "Implicit Let \240\157\155\151 where x = t"),
     ("explicit-substitution.html", "Explicit Substitution \240\157\155\130\226\166\135t/x\226\166\136"),
     ("binders.html", "Binders")]),
-  ("fst-op.html", "fst", "\\mathrm{fst}", "Dependent Pair First Projection Functional Symbol (fst, Entry " ^ ref_entry "DefSigmaModel" ^ ")", "Functional Symbol (Unary Projection Operator)", "\206\163(x:A), B(x) \226\134\146 A",
+  ("fst-op.html", "fst", "\\mathrm{fst}", "Dependent Pair First Projection Functional Symbol (fst, Entry " ^ ref_entry "ThmSigmaModel" ^ ")", "Functional Symbol (Unary Projection Operator)", "\206\163(x:A), B(x) \226\134\146 A",
    "First projection functional symbol <code>fst(p)</code> for dependent pairs in <code>\206\163(x:A), B(x)</code>.",
-   "<p><strong>SML AST Constructor:</strong> Projection on dependent sum <code>\206\163</code> (Entry " ^ ref_entry "DefSigmaModel" ^ ") and Dunaev class-pair <code>pr1</code> (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ ").</p>",
+   "<p><strong>SML AST Constructor:</strong> Projection on dependent sum <code>\206\163</code> (Entry " ^ ref_entry "ThmSigmaModel" ^ ") and Dunaev class-pair <code>pr1</code> (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ ").</p>",
    "fst((a, b)) = a",
-   [("sigma-binder.html", "Dependent Sum \206\163 (Entry " ^ ref_entry "DefSigmaModel" ^ ")"), ("pr1-op.html", "Class-Pair First Projection pr1 (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ ")")]),
+   [("sigma-binder.html", "Dependent Sum \206\163 (Entry " ^ ref_entry "ThmSigmaModel" ^ ")"), ("pr1-op.html", "Class-Pair First Projection pr1 (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ ")")]),
 
-  ("snd-op.html", "snd", "\\mathrm{snd}", "Dependent Pair Second Projection Functional Symbol (snd, Entry " ^ ref_entry "DefSigmaModel" ^ ")", "Functional Symbol (Unary Projection Operator)", "p : \206\163(x:A), B(x) \226\134\146 B(fst(p))",
+  ("snd-op.html", "snd", "\\mathrm{snd}", "Dependent Pair Second Projection Functional Symbol (snd, Entry " ^ ref_entry "ThmSigmaModel" ^ ")", "Functional Symbol (Unary Projection Operator)", "p : \206\163(x:A), B(x) \226\134\146 B(fst(p))",
    "Second projection functional symbol <code>snd(p)</code> for dependent pairs in <code>\206\163(x:A), B(x)</code>.",
-   "<p><strong>SML AST Constructor:</strong> Projection on dependent sum <code>\206\163</code> (Entry " ^ ref_entry "DefSigmaModel" ^ ") and Dunaev class-pair <code>pr2</code> (Entry " ^ ref_entry "ThmDunaevFirstProjection" ^ ").</p>",
+   "<p><strong>SML AST Constructor:</strong> Projection on dependent sum <code>\206\163</code> (Entry " ^ ref_entry "ThmSigmaModel" ^ ") and Dunaev class-pair <code>pr2</code> (Entry " ^ ref_entry "ThmDunaevFirstProjection" ^ ").</p>",
    "snd((a, b)) = b",
-   [("sigma-binder.html", "Dependent Sum \206\163 (Entry " ^ ref_entry "DefSigmaModel" ^ ")"), ("pr2-op.html", "Class-Pair Second Projection pr2 (Entry " ^ ref_entry "ThmDunaevFirstProjection" ^ ")")]),
+   [("sigma-binder.html", "Dependent Sum \206\163 (Entry " ^ ref_entry "ThmSigmaModel" ^ ")"), ("pr2-op.html", "Class-Pair Second Projection pr2 (Entry " ^ ref_entry "ThmDunaevFirstProjection" ^ ")")]),
 
   ("turnstile-derivability.html", "\226\138\162", "\\vdash", "Formal Derivability Turnstile Predicate Symbol (\226\138\162, AST Constructor: TpHolds)", "Predicate Symbol (Ternary Metatheoretic Derivability Judgment)", "Stmt.Expression \226\134\146 Fm   (Holds of a quoted statement, TpHolds)",
    "Ternary metatheoretic derivability predicate <code>(\240\157\152\158, \206\147 \226\138\162 \240\157\155\151)</code> asserting that syntactic formula <code>\240\157\155\151 : Fm</code> is formally derivable in object theory <code>\240\157\152\158 : Theory</code> from hypothesis context <code>\206\147 : Ctx</code>.",
    "<p><strong>SML AST Constructor:</strong> <code>HP (TpHolds of ('Theory_EXP * 'Ctx_EXP * 'Truth_Expression_EXP))</code> in <code>Truth_p</code> (<code>typetheory.ML:682</code>). Takes 3 arguments: theory <code>\240\157\152\158 : Theory</code>, context <code>\206\147 : Ctx</code>, and formula <code>\240\157\155\151 : Fm</code>.</p>",
    "(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167",
-   [rel_entry "AxmSoundnessOfFullTheory", rel_entry "DefMetaInstantiation", rel_entry "DefMetaGeneralisation", rel_entry "DefMetaConecessitation"]),
+   [rel_entry "RulSoundnessOfFullTheory", rel_entry "AxmMetaInstantiation", rel_entry "AxmMetaGeneralisation", rel_entry "AxmMetaConecessitation"]),
 
   ("fv-op.html", "FV", "\\mathrm{FV}", "Type-Qualified Free-Variables Metatheoretic Operator (Fm.FV, Ctx.FV, ClassTerm.FV, AST Constructor: CpFV / CpCtxFV)", "Functional Symbol (Metatheoretic Hygiene Operator)", "A.Expression \226\134\146 Class",
    "Type-qualified metatheoretic operator <code>Fm.FV(\240\157\155\153)</code>, <code>Ctx.FV(\206\147)</code>, <code>ClassTerm.FV(k)</code> returning the class of encoded variable names occurring free in a syntactic expression (note: the binary predicate <code>Fm.IFV(v, \240\157\155\153)</code> / <code>Ctx.IFV(v, \206\147)</code> is preferred over <code>x \226\136\136 Fm.FV(\240\157\155\153)</code>).",
    "<p><strong>SML AST Constructor:</strong> <code>HC (CpFV of 'Large_Obj_Term_EXPRESSION)</code> and <code>HC (CpCtxFV of 'Ctx_EXPRESSION)</code> in <code>Class_p</code> (<code>typetheory.ML:599-600</code>). Operates strictly on syntactic expressions (metalevel 1 side conditions), never on semantic <code>Class</code> or <code>Bool</code>.</p>",
    "Fm.FV(\240\157\155\153) , Ctx.FV(\206\147) , ClassTerm.FV(k)",
-   [rel_entry "DefClassConditional", rel_entry "DefMetaGeneralisation", ("ifv-pred.html", "Binary Free-Variable Predicate IFV (Fm.IFV / Ctx.IFV)"), ("ffi-pred.html", "Free-For-Instantiation Predicate FFI")]),
+   [rel_entry "DefClassConditional", rel_entry "AxmMetaGeneralisation", ("ifv-pred.html", "Binary Free-Variable Predicate IFV (Fm.IFV / Ctx.IFV)"), ("ffi-pred.html", "Free-For-Instantiation Predicate FFI")]),
 
   ("ifv-pred.html", "IFV", "\\mathrm{IFV}", "Binary Free-Variable Occurrence Predicate (Fm.IFV, Ctx.IFV, ClassTerm.IFV, AST Constructor: TpIFV / TpCtxIFV)", kind_side_condition, "Variable \195\151 A.Expression \226\134\146 Fm (= Bool.Expression; evaluates to Bool)",
    "Metalevel-1 type-qualified binary syntactic hygiene predicate <code>Fm.IFV(v, \240\157\155\153)</code>, <code>Ctx.IFV(v, \206\147)</code>, <code>ClassTerm.IFV(v, k)</code> taking two arguments and asserting that variable <code>v</code> occurs free in the formula <code>\240\157\155\153</code>, context <code>\206\147</code>, or class term <code>k</code> (used instead of <code>x \226\136\136 Fm.FV(\240\157\155\153)</code>).",
    "<p><strong>SML AST Constructor:</strong> Stage 1a: <code>TpIFV of ('Variable_EXPRESSION * 'TERM)</code> and <code>TpCtxIFV of ('Variable_EXPRESSION * 'VALUE)</code> in <code>Truth_p</code> (<code>typetheory.ML:806-811</code>); Stage 1b: <code>HPIFV</code> / <code>HPCtxIFV</code>; Stage 1c: <code>FIFV</code> / <code>FCtxIFV : Variable.Expression * Large.Term.Expression ==&gt; Fm</code> (<code>02_globvars.ML:371-372</code>).</p>",
    "(\194\172Fm.IFV(v, \240\157\155\153)) , (\194\172Ctx.IFV(v, \206\147))",
-   [rel_entry "DefClassConditional", rel_entry "DefMetaGeneralisation", ("fv-op.html", "Free Variables Operator FV"), ("ffi-pred.html", "Free-For-Instantiation Predicate FFI")]),
+   [rel_entry "DefClassConditional", rel_entry "AxmMetaGeneralisation", ("fv-op.html", "Free Variables Operator FV"), ("ffi-pred.html", "Free-For-Instantiation Predicate FFI")]),
 
   ("ffi-pred.html", "FFI", "\\mathrm{FFI}", "Type-Qualified Free-For-Instantiation Hygiene Predicate (Fm.FFI, ClassTerm.FFI, AST Constructor: TpFFI)", kind_side_condition, "X.Expression \195\151 Variable \195\151 Fm \226\134\146 Fm (= Bool.Expression; evaluates to Bool)",
    "Metalevel-1 type-qualified syntactic hygiene predicate <code>Fm.FFI((t:X.Expression), x, \240\157\155\151)</code> (qualified by <code>Fm.</code> when its 3rd surface argument is a formula, or <code>ClassTerm.FFI</code> when its 3rd surface argument is a class term) asserting that no free variable of term expression <code>t</code> becomes captured when substituted for free occurrences of variable <code>x</code> in <code>\240\157\155\151</code>.",
@@ -1085,7 +1085,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Denotes the empty hypothesis context <code>[] : Ctx</code> in sequent judgments <code>(\240\157\152\158, [] \226\138\162 \240\157\155\151)</code> . It is never a class: the empty Dunaev class list is written <code>nil</code> (= \226\136\133, Entry " ^ ref_entry "DefClassLists" ^ ").",
    "<p><strong>SML AST Constructor:</strong> <code>XCtx []</code> in <code>Ctx_p</code> (<code>typetheory.ML</code>).</p>",
    "(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167",
-   [rel_entry "AxmSoundnessOfFullTheory", rel_entry "DefClassLists", ("ctx-sort.html", "Context Sort Ctx")]),
+   [rel_entry "RulSoundnessOfFullTheory", rel_entry "DefClassLists", ("ctx-sort.html", "Context Sort Ctx")]),
 
   ("comma-delim.html", ",", ",", "Tuple, Argument, Context &amp; Quantifier Separator Comma (,)", "Structural Delimiter", "Syntactic Separator Token",
    "Separates arguments in functional/predicate applications <code>FFI(t, x, \240\157\155\151)</code>, components in Dunaev ordered pairs <code>(A, B)</code>, and sequent components <code>(\240\157\152\158, \206\147 \226\138\162 \240\157\155\151)</code>.",
@@ -1109,7 +1109,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Constant denoting a set model of the base theory constructed in metatheoretic consistency and reflection theorems.",
    "<p><strong>Semantics:</strong> Used in metatheoretic reflection and consistency entries.</p>",
    "Model",
-   [rel_entry "AxmSoundnessOfFullTheory", ("theory-sort.html", "Theory Sort Theory")]),
+   [rel_entry "RulSoundnessOfFullTheory", ("theory-sort.html", "Theory Sort Theory")]),
 
   ("numeral-0.html", "0", "0", "Von Neumann Ordinal Numeral Zero (0 = \226\136\133)", kind_ordinal_numeral, "Class",
    "The von Neumann ordinal zero <code>0 = \226\136\133</code>, base element of <code>\207\137</code> and initial index in Dunaev class-list marking (Entry " ^ ref_entry "DefNaturalNumberModels" ^ ").",
@@ -1137,15 +1137,15 @@ val personal_symbol_pages : (string * string * string * string * string * string
 
   ("theory-tau.html", "\240\157\152\155", "\\mathcal{T}", "Recursively Enumerable Base Object Theory Constant (\240\157\152\155, Tau)", "Metatheoretic Theory Constant", "Theory",
    "Constant <code>\240\157\152\155 : Theory</code> denoting the recursively enumerable base object theory, subtheory of the non-r.e. theory of the intended model <code>\240\157\152\141</code>.",
-   "<p><strong>SML AST Constructor:</strong> <code>Tau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>). Governed by Entry " ^ ref_entry "AxmBaseSubtheoryOfFull" ^ ".</p>",
+   "<p><strong>SML AST Constructor:</strong> <code>Tau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>). Governed by Entry " ^ ref_entry "StmBaseSubtheoryOfFull" ^ ".</p>",
    "(\240\157\152\155, \206\147 \226\138\162 \240\157\155\151) \226\134\146 (\240\157\152\141, \206\147 \226\138\162 \240\157\155\151)",
-   [rel_entry "AxmSoundnessOfFullTheory", rel_entry "AxmBaseSubtheoryOfFull", ("theory-fau.html", "Full Theory \240\157\152\141"), ("theory-sort.html", "Theory Sort Theory")]),
+   [rel_entry "RulSoundnessOfFullTheory", rel_entry "StmBaseSubtheoryOfFull", ("theory-fau.html", "Full Theory \240\157\152\141"), ("theory-sort.html", "Theory Sort Theory")]),
 
   ("theory-fau.html", "\240\157\152\141", "\\mathcal{F}", "Theory of the Intended Model, Constant (\240\157\152\141, Fau)", "Metatheoretic Theory Constant", "Theory",
    "Constant <code>\240\157\152\141 : Theory</code> denoting the non-r.e. theory of the intended model satisfying reflection <code>(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167</code>.",
-   "<p><strong>SML AST Constructor:</strong> <code>Fau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>). Governed by Entry " ^ ref_entry "AxmSoundnessOfFullTheory" ^ ".</p>",
+   "<p><strong>SML AST Constructor:</strong> <code>Fau</code> in <code>Theory_p</code> (<code>typetheory.ML</code>). Governed by Entry " ^ ref_entry "RulSoundnessOfFullTheory" ^ ".</p>",
    "(\240\157\152\141, [] \226\138\162 \240\157\155\153) \226\134\146 \226\159\166\240\157\155\153\226\159\167",
-   [rel_entry "AxmSoundnessOfFullTheory", rel_entry "DefMetaConecessitation", ("theory-tau.html", "Base Theory \240\157\152\155"), ("theory-sort.html", "Theory Sort Theory")]),
+   [rel_entry "RulSoundnessOfFullTheory", rel_entry "AxmMetaConecessitation", ("theory-tau.html", "Base Theory \240\157\152\155"), ("theory-sort.html", "Theory Sort Theory")]),
 
   ("theory-eau.html", "\240\157\152\140", "\\mathcal{E}", "Unspecified Elementary Metatheory Constant (\240\157\152\140, Eau)", "Metatheoretic Theory Constant", "Theory",
    "Constant <code>\240\157\152\140 : Theory</code> denoting the unspecified elementary metatheory ranging over <code>{I\206\163\226\130\129, PA, \240\157\152\155, NBG, MK}</code> in L\195\182b's theorem and G\195\182del's Second Incompleteness Theorem.",
@@ -1157,7 +1157,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Schematic variable <code>\240\157\152\158 : Theory</code> ranging over formal theories in metatheoretic inference rules and sequent judgments <code>(\240\157\152\158, G \226\138\162 \240\157\155\151)</code>.",
    "<p><strong>SML AST Representation:</strong> Theory metavariable <code>vW : Theory.Expression</code> in <code>foundations.ML</code>.</p>",
    "\226\136\128(\240\157\152\158 : Theory)\226\136\128(G : Ctx.Expression)\226\136\128(\240\157\155\151 : Fm)((\240\157\152\158, G \226\138\162 \240\157\155\151) \226\128\148\226\134\146 (\240\157\152\158, G \226\138\162 \240\157\155\151))",
-   [rel_entry "DefMetaInstantiation", rel_entry "DefMetaGeneralisation", ("theory-sort.html", "Theory Sort Theory")]),
+   [rel_entry "AxmMetaInstantiation", rel_entry "AxmMetaGeneralisation", ("theory-sort.html", "Theory Sort Theory")]),
 
   ("ordered-pair.html", "opairK(a, b)", "\\mathrm{opairK}(a, b)", "Kuratowski Set-Level Ordered Pair Functional Symbol (opairK, Entry " ^ ref_entry "DefKuratowskiPair" ^ ")", kind_binary_op, sig_binary_op,
    "Binary functional symbol <code>opairK(a, b) = {{a, a}, {a, b}}</code> defining the classical Kuratowski set-level ordered pair (Entry " ^ ref_entry "DefKuratowskiPair" ^ " <code>3.52</code>), contrasted with the 3-layer marker-tagged Dunaev class pair <code>(A, B)</code> (Entry " ^ ref_entry "DefDunaevOrderedPair" ^ " <code>3.76</code>).",
@@ -1921,13 +1921,13 @@ val structured_symbols_rows : (string * string * string * string * string * stri
    "symbols/bool-sort.html",
    [tbl_entry ("AxmPropExFalso", "A11 \226\138\165 \226\134\146 \240\157\155\130"), tbl_entry ("AxmPropVerum", "A13 \226\138\164 Verum Axiom"), tbl_entry ("AxmDiscourseNonEmpty", "(\226\136\131(K:Class)\226\138\164"), tbl_entry ("DefUniversalClass", "\240\157\146\177 = {x|\226\138\164}")]),
   ("sym-in", "\226\136\136", "\\in", "Binary Predicate Symbol (Kernel Primitive)", "Class \195\151 Class \226\134\146 Bool  |  Class.Expression \195\151 Class.Expression \226\134\146 Fm",
-   "<strong>[Primitive / Undefinable] Natural-Language Definition:</strong> The fundamental undefinable binary relation of class theory, read \226\128\156class <code>x</code> is a member (element) of class <code>Y</code>\226\128\157. Because it is the primitive membership relation at the root of the ontology, it is not defined in terms of prior notions; instead, it is governed by Class Comprehension (" ^ ref_entry "RulClassComprehension" ^ " / " ^ ref_entry "AxmMetaClassComprehension" ^ "), Sethood (" ^ ref_entry "DefIsSet" ^ ": <code>x set \226\159\183 \226\136\131(Y:Class)(x \226\136\136 Y)</code>, i.e., only sets can be members of classes), and Extensionality (" ^ ref_entry "AxmExtensionality" ^ "). Never used for typing (use <code>:</code>).",
+   "<strong>[Primitive / Undefinable] Natural-Language Definition:</strong> The fundamental undefinable binary relation of class theory, read \226\128\156class <code>x</code> is a member (element) of class <code>Y</code>\226\128\157. Because it is the primitive membership relation at the root of the ontology, it is not defined in terms of prior notions; instead, it is governed by Class Comprehension (" ^ ref_entry "RulClassComprehension" ^ " / " ^ ref_entry "AxmMetaClassComprehension" ^ "), Sethood (" ^ ref_entry "DefIsSet" ^ ": <code>x set \226\159\183 \226\136\131(Y:Class)(x \226\136\136 Y)</code>, i.e., only sets can be members of classes), and Extensionality (" ^ ref_entry "ThmExtensionality" ^ "). Never used for typing (use <code>:</code>).",
    "symbols/typing-colon.html",
-   [tbl_entry ("RulClassComprehension", "Comprehension Rule"), tbl_entry ("DefIsSet", "Sethood Def"), tbl_entry ("AxmExtensionality", "Extensionality"), tbl_entry ("AxmMetaClassComprehension", "Comprehension Schema")]),
+   [tbl_entry ("RulClassComprehension", "Comprehension Rule"), tbl_entry ("DefIsSet", "Sethood Def"), tbl_entry ("ThmExtensionality", "Extensionality"), tbl_entry ("AxmMetaClassComprehension", "Comprehension Schema")]),
   ("sym-eq", "=", "=", "Binary Predicate Symbol (Primitive / Extensional)", "\206\160(A:Type). A \195\151 A \226\134\146 Bool",
-   "<strong>[Primitive / Axiomatic] Natural-Language &amp; Axiomatic Definition:</strong> Identity / equality of objects of the same type (\226\128\156<code>X</code> and <code>Y</code> denote the exact same mathematical entity\226\128\157). On classes, characterized by Left/Right Soundness of Membership (" ^ ref_entry "RulClassComprehension" ^ ": equal classes have the same elements and belong to the same classes), Class Extensionality (" ^ ref_entry "AxmExtensionality" ^ ": <code>(\226\136\128(z:Class)((z\226\136\136X)\226\159\183(z\226\136\136Y))) \226\134\146 (X=Y)</code>), and Intensionality (" ^ ref_entry "AxmIntensionality" ^ ").",
+   "<strong>[Primitive / Axiomatic] Natural-Language &amp; Axiomatic Definition:</strong> Identity / equality of objects of the same type (\226\128\156<code>X</code> and <code>Y</code> denote the exact same mathematical entity\226\128\157). On classes, characterized by Left/Right Soundness of Membership (" ^ ref_entry "RulClassComprehension" ^ ": equal classes have the same elements and belong to the same classes), Class Extensionality (" ^ ref_entry "ThmExtensionality" ^ ": <code>(\226\136\128(z:Class)((z\226\136\136X)\226\159\183(z\226\136\136Y))) \226\134\146 (X=Y)</code>), and Intensionality (" ^ ref_entry "ThmIntensionality" ^ ").",
    "symbols/eq-pred.html",
-   [tbl_entry ("AxmLeftInSound", "Left \226\136\136-Soundness"), tbl_entry ("AxmRightInSound", "Right \226\136\136-Soundness"), tbl_entry ("AxmExtensionality", "Extensionality"), tbl_entry ("AxmIntensionality", "Intensionality")]),
+   [tbl_entry ("AxmLeftInSound", "Left \226\136\136-Soundness"), tbl_entry ("AxmRightInSound", "Right \226\136\136-Soundness"), tbl_entry ("ThmExtensionality", "Extensionality"), tbl_entry ("ThmIntensionality", "Intensionality")]),
   ("sym-set-pred", "set / proper", "\\mathsf{set} / \\mathsf{proper}", "Unary Postfix Predicate Symbols (Defined)", sig_unary_pred,
    "<strong>[Defined] Formal Definition:</strong> <code>\226\136\128(X:Class)((X set) \226\159\183 (\226\136\131(Y:Class)(X \226\136\136 Y)))</code> (" ^ ref_entry "DefIsSet" ^ ": a class is a set iff it belongs to some class) and <code>\226\136\128(K:Class)((K proper) \226\159\183 (\194\172(K set)))</code> (" ^ ref_entry "DefIsProperClass" ^ ": a class is a proper class iff it is not a set).",
    "symbols/class-type.html",
@@ -1951,19 +1951,19 @@ val structured_symbols_rows : (string * string * string * string * string * stri
   ("sym-quote-anti", "\226\128\185...\226\128\186 / \226\159\166...\226\159\167 / \226\166\131...\226\166\132", "\\langle\\dots\\rangle / [\\![\\dots]\\!] / \\lbrace\\!\\!\\lvert\\dots\\rvert\\!\\!\\rbrace", "Kernel Quotation &amp; Antiquotation Operators (Primitive)", "A \226\134\146 A.Expression  |  A.Expression \226\134\146 A",
    "<strong>[Primitive / Undefinable Reflection Operators] Natural-Language Definition:</strong> Explicit syntax quotation <code>\226\128\185e\226\128\186</code> suspends evaluation of an expression <code>e:A</code> and returns its syntactic AST object of type <code>A.Expression</code> (e.g., <code>\226\128\185\240\157\155\151\226\128\186 : Fm = Bool.Expression</code>). Antiquotation / evaluation <code>\226\159\166u\226\159\167</code> splices or evaluates a syntactic expression <code>u:A.Expression</code> back into semantic level <code>A</code>. Binder-variable splice <code>\226\166\131v\226\166\132</code> injects a metavariable <code>v:Variable</code> into a binding site.",
    "symbols/quotation.html",
-   [tbl_entry ("DefClassConditional", "Quotation in Class Conditional"), tbl_entry ("DefMetaInstantiation", "Meta-Instantiation"), tbl_entry ("AxmMetaClassComprehension", "Comprehension Schema"), tbl_entry ("ThmLoeb", "L\195\182b's Theorem")]),
+   [tbl_entry ("DefClassConditional", "Quotation in Class Conditional"), tbl_entry ("AxmMetaInstantiation", "Meta-Instantiation"), tbl_entry ("AxmMetaClassComprehension", "Comprehension Schema"), tbl_entry ("ThmLoeb", "L\195\182b's Theorem")]),
   ("sym-enc-dec", "Enc / Dec / Emb / \206\188_A / eval", "\\mathsf{Enc} / \\mathsf{Dec} / \\mathsf{Emb} / \\mu_A / \\mathsf{eval}", "Kernel Reflection &amp; Coding Symbols (Primitive)", "A.Expression \226\134\146 Class  |  Type.Expression \226\134\146 Type",
    "<strong>[Primitive / Undefinable Metatheoretic Operators] Natural-Language Definition:</strong> <code>Enc</code> is the injective G\195\182del-Dunaev coding mapping syntactic AST objects into MKTD1 classes; <code>Dec</code> is its partial inverse decoding class codes back into syntax; <code>Emb</code> embeds lower-level objects into higher sorts; <code>\206\188_A</code> / <code>eval</code> interprets syntactic expressions into their semantic denotation in model/conglomerate <code>A</code>.",
    "symbols/enc.html",
-   [tbl_entry ("DefClassConditional", "Enc in FV guard"), tbl_entry ("AxmSoundnessOfFullTheory", "Soundness of \240\157\152\141"), tbl_entry ("DefMetaInstantiation", "eval(A).Expression"), tbl_entry ("DefMetaGeneralisation", "Generalisation")]),
+   [tbl_entry ("DefClassConditional", "Enc in FV guard"), tbl_entry ("RulSoundnessOfFullTheory", "Soundness of \240\157\152\141"), tbl_entry ("AxmMetaInstantiation", "eval(A).Expression"), tbl_entry ("AxmMetaGeneralisation", "Generalisation")]),
   ("sym-fv-ffi", "FV / Ctx.FV / FFI / NFV", "\\mathsf{FV} / \\mathsf{Ctx.FV} / \\mathsf{FFI} / \\mathsf{NFV}", "Kernel Syntactic Hygiene Symbols (Primitive)", "A.Expression \226\134\146 Class  |  A.Expression \195\151 Variable \195\151 Fm \226\134\146 Bool",
    "<strong>[Primitive Syntactic Hygiene Operators] Natural-Language Definition:</strong> <code>FV(e:A.Expression)</code> returns the class of encoded free variables occurring unbound in syntactic expression <code>e</code> (strictly requiring <code>.Expression</code> sort such as <code>Fm</code> or <code>Class.Expression</code>, never semantic <code>Bool</code>). <code>FFI((t:X.Expression),x,(\240\157\155\151:Fm))</code> holds iff no free variable of <code>t</code> becomes captured when substituted for free occurrences of <code>x</code> in <code>\240\157\155\151</code>. <code>NFV(X,x,(\240\157\155\131:Fm))</code> asserts that <code>x:X</code> does not occur free in <code>\240\157\155\131:Fm</code>.",
    "symbols/ffi-pred.html",
-   [tbl_entry ("RulForallInstantiation", "Forall Instantiation"), tbl_entry ("RulForallAbstraction", "Forall Abstraction"), tbl_entry ("DefClassConditional", "FV(\240\157\155\153:Fm"), tbl_entry ("DefMetaGeneralisation", "Ctx.FV(\206\147"), tbl_entry ("AxmMetaClassComprehension", "FFI((k:Class.Expression),\226\128\185x\226\128\186,(\240\157\155\151:Fm)")]),
+   [tbl_entry ("RulForallInstantiation", "Forall Instantiation"), tbl_entry ("RulForallAbstraction", "Forall Abstraction"), tbl_entry ("DefClassConditional", "FV(\240\157\155\153:Fm"), tbl_entry ("AxmMetaGeneralisation", "Ctx.FV(\206\147"), tbl_entry ("AxmMetaClassComprehension", "FFI((k:Class.Expression),\226\128\185x\226\128\186,(\240\157\155\151:Fm)")]),
   ("sym-binders", "\226\136\128 / \226\136\131 / \226\136\131! / ! / {x|\240\157\155\151} / \206\187 / \206\160 / \206\163", "\\forall / \\exists / \\exists! / ! / \\{x\\mid\\varphi\\} / \\lambda / \\Pi / \\Sigma", "Variable-Binding Operators (Binders)", "(Variable : Type) \195\151 Body \226\134\146 Term/Fm",
-   "<strong>[Primitive &amp; Defined Binders] Formal &amp; Natural-Language Definitions:</strong> Universal <code>\226\136\128(x:A),\240\157\155\151</code> and Existential <code>\226\136\131(x:A),\240\157\155\151</code> are primitive quantifiers governed by FI/FA/EI/EA (" ^ ref_entry "RulClassComprehension" ^ "); Bounded quantifiers are defined macros: <code>\226\136\128(x\226\136\136Y),\240\157\155\151 \226\137\161 \226\136\128(x:Class),((x\226\136\136Y)\226\134\146\240\157\155\151)</code> and <code>\226\136\131(x\226\136\136Y),\240\157\155\151 \226\137\161 \226\136\131(x:Class),((x\226\136\136Y)\226\136\167\240\157\155\151)</code>; At-most-one <code>!(x:A),\240\157\155\151</code> (" ^ ref_entry "DefAtMostOneBinder" ^ ") and Unique existence <code>\226\136\131!(x:A),\240\157\155\151 \226\159\183 (\226\136\131(x:A),\240\157\155\151)\226\136\167(!(x:A),\240\157\155\151)</code> (" ^ ref_entry "DefExistsUniqueBinder" ^ ") are defined; Class comprehension <code>{x|\240\157\155\151}</code> (\206\186-binder) is the primitive class-forming binder governed by " ^ ref_entry "RulClassComprehension" ^ " / " ^ ref_entry "AxmMetaClassComprehension" ^ "; <code>\206\163</code> (" ^ ref_entry "DefSigmaModel" ^ ") and <code>\206\160 / \206\187</code> (" ^ ref_entry "DefSigmaModel" ^ ") are defined over set-valued families.",
+   "<strong>[Primitive &amp; Defined Binders] Formal &amp; Natural-Language Definitions:</strong> Universal <code>\226\136\128(x:A),\240\157\155\151</code> and Existential <code>\226\136\131(x:A),\240\157\155\151</code> are primitive quantifiers governed by FI/FA/EI/EA (" ^ ref_entry "RulClassComprehension" ^ "); Bounded quantifiers are defined macros: <code>\226\136\128(x\226\136\136Y),\240\157\155\151 \226\137\161 \226\136\128(x:Class),((x\226\136\136Y)\226\134\146\240\157\155\151)</code> and <code>\226\136\131(x\226\136\136Y),\240\157\155\151 \226\137\161 \226\136\131(x:Class),((x\226\136\136Y)\226\136\167\240\157\155\151)</code>; At-most-one <code>!(x:A),\240\157\155\151</code> (" ^ ref_entry "DefAtMostOneBinder" ^ ") and Unique existence <code>\226\136\131!(x:A),\240\157\155\151 \226\159\183 (\226\136\131(x:A),\240\157\155\151)\226\136\167(!(x:A),\240\157\155\151)</code> (" ^ ref_entry "DefExistsUniqueBinder" ^ ") are defined; Class comprehension <code>{x|\240\157\155\151}</code> (\206\186-binder) is the primitive class-forming binder governed by " ^ ref_entry "RulClassComprehension" ^ " / " ^ ref_entry "AxmMetaClassComprehension" ^ "; <code>\206\163</code> (" ^ ref_entry "ThmSigmaModel" ^ ") and <code>\206\160 / \206\187</code> (" ^ ref_entry "ThmSigmaModel" ^ ") are defined over set-valued families.",
    "symbols/binders.html",
-   [tbl_entry ("RulForallInstantiation", "\226\136\128 Rules"), tbl_entry ("RulExistsInstantiation", "\226\136\131 Rules"), tbl_entry ("DefSigmaModel", "\206\163 Type"), tbl_entry ("DefSigmaModel", "\206\160 &amp; \206\187"), tbl_entry ("DefAtMostOneBinder", "! Def"), tbl_entry ("DefExistsUniqueBinder", "\226\136\131! Def"), tbl_entry ("AxmMetaClassComprehension", "{x|\240\157\155\151} Schema")])
+   [tbl_entry ("RulForallInstantiation", "\226\136\128 Rules"), tbl_entry ("RulExistsInstantiation", "\226\136\131 Rules"), tbl_entry ("ThmSigmaModel", "\206\163 Type"), tbl_entry ("ThmSigmaModel", "\206\160 &amp; \206\187"), tbl_entry ("DefAtMostOneBinder", "! Def"), tbl_entry ("DefExistsUniqueBinder", "\226\136\131! Def"), tbl_entry ("AxmMetaClassComprehension", "{x|\240\157\155\151} Schema")])
 ];
 
 val structured_types_rows : (string * string * string * string * string * (string * string) list * (string * string) list * (string * string) list * (string * string) list * (string * string) list) list = [
@@ -1983,25 +1983,25 @@ val structured_types_rows : (string * string * string * string * string * (strin
    [tbl_entry ("AxmPropNegIntro", "Two-Valued Exhaustiveness / DNE")]),
   ("type-fm", "Fm  (= Bool.Expression)", "\\mathsf{Fm}", "Huge_Col (Syntactic Formula Expression Type; UExpression TTruth)",
    "symbols/fm-sort.html",
-   [tbl_entry ("AxmSoundnessOfFullTheory", "Syntactic Formula Sort"), tbl_entry ("DefMetaInstantiation", "Fm Quantification")],
-   [tbl_entry ("DefSimpleConditional", "Quotation \226\128\185...\226\128\186 : Fm"), tbl_entry ("DefMetaGeneralisation", "\226\128\185\226\136\128(v:A)\226\159\166\240\157\155\151\226\159\167\226\128\186")],
-   [tbl_entry ("DefSimpleConditional", "Antiquotation \226\159\166\240\157\155\153\226\159\167 &amp; FV(\240\157\155\153:Fm"), tbl_entry ("AxmSoundnessOfFullTheory", "Soundness \226\159\166\207\136\226\159\167")],
-   [tbl_entry ("DefMetaInstantiation", "let v = t in \226\159\166\240\157\155\151\226\159\167"), tbl_entry ("AxmMetaClassComprehension", "Substitution under FFI")],
-   [tbl_entry ("AxmBaseSubtheoryOfFull", "Injectivity of Enc on Fm")]),
-  ("type-sigma", "\206\163(a:A), B(a)", "\\Sigma(a:A), B(a)", "Dependent Sum Conglomerate / Pair Type (" ^ ref_entry "DefSigmaModel" ^ ")",
+   [tbl_entry ("RulSoundnessOfFullTheory", "Syntactic Formula Sort"), tbl_entry ("AxmMetaInstantiation", "Fm Quantification")],
+   [tbl_entry ("DefSimpleConditional", "Quotation \226\128\185...\226\128\186 : Fm"), tbl_entry ("AxmMetaGeneralisation", "\226\128\185\226\136\128(v:A)\226\159\166\240\157\155\151\226\159\167\226\128\186")],
+   [tbl_entry ("DefSimpleConditional", "Antiquotation \226\159\166\240\157\155\153\226\159\167 &amp; FV(\240\157\155\153:Fm"), tbl_entry ("RulSoundnessOfFullTheory", "Soundness \226\159\166\207\136\226\159\167")],
+   [tbl_entry ("AxmMetaInstantiation", "let v = t in \226\159\166\240\157\155\151\226\159\167"), tbl_entry ("AxmMetaClassComprehension", "Substitution under FFI")],
+   [tbl_entry ("StmBaseSubtheoryOfFull", "Injectivity of Enc on Fm")]),
+  ("type-sigma", "\206\163(a:A), B(a)", "\\Sigma(a:A), B(a)", "Dependent Sum Conglomerate / Pair Type (" ^ ref_entry "ThmSigmaModel" ^ ")",
    "symbols/binders.html",
-   [tbl_entry ("DefSigmaModel", "\206\163 Formation over Family B")],
-   [tbl_entry ("DefSigmaModel", "Dependent Pair \226\159\168a, b\226\159\169 : \206\163(a:A), B(a")],
-   [tbl_entry ("DefSigmaModel", "Projections fst(p) : A, snd(p) : B(fst(p)")],
-   [tbl_entry ("DefSigmaModel", "\206\163-Beta: fst(\226\159\168a,b\226\159\169)=a \226\136\167 snd(\226\159\168a,b\226\159\169)=b")],
-   [tbl_entry ("DefSigmaModel", "\206\163-Eta: \226\159\168fst(p), snd(p)\226\159\169 = p")]),
-  ("type-pi", "\206\160(a:A), B(a)", "\\Pi(a:A), B(a)", "Dependent Product Conglomerate / Function Type (" ^ ref_entry "DefPiPredicateModel" ^ ")",
+   [tbl_entry ("ThmSigmaModel", "\206\163 Formation over Family B")],
+   [tbl_entry ("ThmSigmaModel", "Dependent Pair \226\159\168a, b\226\159\169 : \206\163(a:A), B(a")],
+   [tbl_entry ("ThmSigmaModel", "Projections fst(p) : A, snd(p) : B(fst(p)")],
+   [tbl_entry ("ThmSigmaModel", "\206\163-Beta: fst(\226\159\168a,b\226\159\169)=a \226\136\167 snd(\226\159\168a,b\226\159\169)=b")],
+   [tbl_entry ("ThmSigmaModel", "\206\163-Eta: \226\159\168fst(p), snd(p)\226\159\169 = p")]),
+  ("type-pi", "\206\160(a:A), B(a)", "\\Pi(a:A), B(a)", "Dependent Product Conglomerate / Function Type (" ^ ref_entry "ThmPiPredicateModel" ^ ")",
    "symbols/binders.html",
-   [tbl_entry ("DefPiPredicateModel", "\206\160 Formation over Family B")],
-   [tbl_entry ("DefPiPredicateModel", "Lambda \206\187(a:A). t(a) : \206\160(a:A), B(a")],
-   [tbl_entry ("DefValueAtArg", "Evaluation valOf(f, a"), tbl_entry ("DefPiPredicateModel", "Application f(a) : B(a")],
-   [tbl_entry ("DefPiPredicateModel", "\206\160-Beta: (\206\187(a:A). t(a))(x) = t(x")],
-   [tbl_entry ("DefPiPredicateModel", "\206\160-Eta: (\206\187(a:A). f(a)) = f")]),
+   [tbl_entry ("ThmPiPredicateModel", "\206\160 Formation over Family B")],
+   [tbl_entry ("ThmPiPredicateModel", "Lambda \206\187(a:A). t(a) : \206\160(a:A), B(a")],
+   [tbl_entry ("DefValueAtArg", "Evaluation valOf(f, a"), tbl_entry ("ThmPiPredicateModel", "Application f(a) : B(a")],
+   [tbl_entry ("ThmPiPredicateModel", "\206\160-Beta: (\206\187(a:A). t(a))(x) = t(x")],
+   [tbl_entry ("ThmPiPredicateModel", "\206\160-Eta: (\206\187(a:A). f(a)) = f")]),
   ("type-nat-omega", "Nat  /  \207\137", "\\mathsf{Nat} / \\omega", "Peano Natural Numbers / Smallest Successor-Inductive Ordinal (" ^ ref_entry "DefNaturalNumberModels" ^ ", " ^ ref_entry "DefOmega" ^ ")",
    "symbols/class-type.html",
    [tbl_entry ("DefInductiveClass", "Ind Predicate"), tbl_entry ("DefOmega", "\207\137 Def"), tbl_entry ("AxmOmegaIsSet", "Axiom of Infinity: \207\137 set")],
@@ -2011,10 +2011,10 @@ val structured_types_rows : (string * string * string * string * string * (strin
    [tbl_entry ("ThmOmegaInOrdinals", "\207\137 \226\136\136 On: Ordinal Extensionality")]),
   ("type-meta-sorts", "Ctx / Theory / Stmt / Prf / Variable / Type", "\\mathsf{Ctx}, \\mathsf{Theory}, \\mathsf{Stmt}, \\mathsf{Prf}, \\mathsf{Variable}, \\mathsf{Type}", "Kernel Metatheoretic &amp; Reflection Sorts",
    "symbols/theory-sort.html",
-   [tbl_entry ("AxmSoundnessOfFullTheory", "Sequent &amp; Theory Sorts"), tbl_entry ("DefMetaInstantiation", "Type, Ctx, Variable Sorts")],
-   [tbl_entry ("AxmBaseSubtheoryOfFull", "Sequent (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151")],
-   [tbl_entry ("AxmSoundnessOfFullTheory", "Soundness of \240\157\152\141"), tbl_entry ("DefMetaConecessitation", "CoNecessitation")],
-   [tbl_entry ("DefMetaInstantiation", "eval(A) Type Evaluation")],
+   [tbl_entry ("RulSoundnessOfFullTheory", "Sequent &amp; Theory Sorts"), tbl_entry ("AxmMetaInstantiation", "Type, Ctx, Variable Sorts")],
+   [tbl_entry ("StmBaseSubtheoryOfFull", "Sequent (\240\157\152\158, \206\147 \226\138\162 \240\157\155\151")],
+   [tbl_entry ("RulSoundnessOfFullTheory", "Soundness of \240\157\152\141"), tbl_entry ("AxmMetaConecessitation", "CoNecessitation")],
+   [tbl_entry ("AxmMetaInstantiation", "eval(A) Type Evaluation")],
    [tbl_entry ("ThmLoeb", "L\195\182b"), tbl_entry ("ThmSecondIncompleteness", "G\195\182del 2nd Incompleteness")])
 ];
 
@@ -2031,9 +2031,9 @@ val structured_variables_rows : (string * string * string * string * string * st
    [tbl_entry ("RulClassComprehension", "Extensionality"), tbl_entry ("DefIsSet", "Sethood"), tbl_entry ("AxmMetaClassComprehension", "Comprehension Bound Variable")]),
   ("var-class-uppercase", "A, B, C, K, Q, X, Y, Z", "A, B, C, K, Q, X, Y, Z",
    "Uppercase Object Variables (General Class / Conglomerate Variables)", "Class  |  Type  |  Prop",
-   "Variables ranging over arbitrary classes (including proper classes such as V, On), successor-inductive classes Q (" ^ ref_entry "DefOmega" ^ "), or conglomerate types A : Type (" ^ ref_entry "DefMetaInstantiation" ^ ").",
+   "Variables ranging over arbitrary classes (including proper classes such as V, On), successor-inductive classes Q (" ^ ref_entry "DefOmega" ^ "), or conglomerate types A : Type (" ^ ref_entry "AxmMetaInstantiation" ^ ").",
    "symbols/variables.html",
-   [tbl_entry ("DefSubclass", "Subclass A \226\138\134 B"), tbl_entry ("DefSimpleConditional", "Branches A, B : Class"), tbl_entry ("DefOmega", "Ind(Q"), tbl_entry ("DefMetaInstantiation", "A : Type")]),
+   [tbl_entry ("DefSubclass", "Subclass A \226\138\134 B"), tbl_entry ("DefSimpleConditional", "Branches A, B : Class"), tbl_entry ("DefOmega", "Ind(Q"), tbl_entry ("AxmMetaInstantiation", "A : Type")]),
   ("var-func-family", "F, R, f, g, s", "F, R, f, g, s",
    "Relation, Family &amp; Class-Function Variables", "Class  |  Family  |  \206\160(a:A), B(a)",
    "Variables denoting relations, set-valued families, class-functions, or dependent functions.",
@@ -2043,7 +2043,7 @@ val structured_variables_rows : (string * string * string * string * string * st
    "Syntactic Variable-Name &amp; Term-Expression Variables", "Variable  |  Name  |  Class.Expression  |  eval(A).Expression",
    "Metatheoretic variables ranging over syntactic variable identifiers (v : Variable, x : Name) and object-language term expressions (k : Class.Expression, t : eval(A).Expression).",
    "symbols/variable-sort.html",
-   [tbl_entry ("DefSimpleConditional", "v : Variable"), tbl_entry ("DefMetaInstantiation", "t : eval(A).Expression"), tbl_entry ("AxmMetaClassComprehension", "k : Class.Expression")]),
+   [tbl_entry ("DefSimpleConditional", "v : Variable"), tbl_entry ("AxmMetaInstantiation", "t : eval(A).Expression"), tbl_entry ("AxmMetaClassComprehension", "k : Class.Expression")]),
   ("var-dep-branches", sTe ^ ", " ^ st1 ^ ", " ^ st2, "T_{e}, t_{1}, t_{2}",
    "Subscripted Type-Family &amp; Conditional Branch Variables", "Type  |  (Bool \226\134\146 Type)  |  \226\159\166" ^ sTe ^ "\226\159\167",
    "Type-expression / family parameter " ^ sTe ^ " and true/false branch witnesses " ^ st1 ^ ", " ^ st2 ^ " in simple_if (" ^ ref_entry "DefDependentConditional" ^ ") and " ^ sIfDep ^ " (" ^ ref_entry "DefDependentConditional" ^ ").",
@@ -2053,7 +2053,7 @@ val structured_variables_rows : (string * string * string * string * string * st
    "Sequent Context &amp; Formal Theory Variables/Constants", "Ctx  |  Ctx.Expression  |  Theory",
    "Context variables (\206\147 : Ctx, G : Ctx.Expression) and formal theories: r.e. base theory \240\157\152\155, non-r.e. theory of the intended model \240\157\152\141, unspecified elementary metatheory \240\157\152\140 \226\136\136 {I" ^ sSigma1 ^ ", PA, \240\157\152\155, NBG, MK}, and arbitrary theory \240\157\152\158.",
    "symbols/theory-sort.html",
-   [tbl_entry ("AxmSoundnessOfFullTheory", "\240\157\152\155, \240\157\152\141"), tbl_entry ("DefMetaInstantiation", "\240\157\152\158, G:Ctx.Expression"), tbl_entry ("ThmLoeb", "\240\157\152\140, \240\157\152\155 in L\195\182b"), tbl_entry ("ThmSecondIncompleteness", "2nd Incompleteness")])
+   [tbl_entry ("RulSoundnessOfFullTheory", "\240\157\152\155, \240\157\152\141"), tbl_entry ("AxmMetaInstantiation", "\240\157\152\158, G:Ctx.Expression"), tbl_entry ("ThmLoeb", "\240\157\152\140, \240\157\152\155 in L\195\182b"), tbl_entry ("ThmSecondIncompleteness", "2nd Incompleteness")])
 ];
 
 fun render_link_chips links =
@@ -2206,11 +2206,11 @@ fun render_three_structured_tables () =
 fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : string =
   case sym of
       "\226\136\136" =>
-        "<strong>[Primitive / Undefinable] Natural-Language Definition:</strong> Binary class-membership relation (\226\128\156class <code>x</code> is an element/member of class <code>Y</code>\226\128\157). Undefinable primitive at the root of the class-theoretic ontology; governed by Class Comprehension (" ^ ref_entry "RulClassComprehension" ^ " / " ^ ref_entry "AxmMetaClassComprehension" ^ "), Sethood (" ^ ref_entry "DefIsSet" ^ "), and Extensionality (" ^ ref_entry "AxmExtensionality" ^ "). Never used for typing (use <code>:</code>)."
+        "<strong>[Primitive / Undefinable] Natural-Language Definition:</strong> Binary class-membership relation (\226\128\156class <code>x</code> is an element/member of class <code>Y</code>\226\128\157). Undefinable primitive at the root of the class-theoretic ontology; governed by Class Comprehension (" ^ ref_entry "RulClassComprehension" ^ " / " ^ ref_entry "AxmMetaClassComprehension" ^ "), Sethood (" ^ ref_entry "DefIsSet" ^ "), and Extensionality (" ^ ref_entry "ThmExtensionality" ^ "). Never used for typing (use <code>:</code>)."
     | "\226\136\137" =>
         "<strong>[Defined Relation] Natural-Language &amp; Formal Definition:</strong> Negated class membership relation (\226\128\156class <code>x</code> is not an element of class <code>Y</code>\226\128\157), defined as <code>(x \226\136\137 Y) \226\159\183 \194\172(x \226\136\136 Y)</code>."
     | "=" =>
-        "<strong>[Primitive / Extensional] Natural-Language Definition:</strong> Identity relation (\226\128\156<code>X</code> and <code>Y</code> denote the same object\226\128\157); on classes, characterized by Left/Right \226\136\136-Soundness (" ^ ref_entry "RulClassComprehension" ^ "), Extensionality <code>(\226\136\128(z:Class)((z\226\136\136X)\226\159\183(z\226\136\136Y)))\226\134\146(X=Y)</code> (" ^ ref_entry "AxmExtensionality" ^ "), and Intensionality (" ^ ref_entry "AxmIntensionality" ^ ")."
+        "<strong>[Primitive / Extensional] Natural-Language Definition:</strong> Identity relation (\226\128\156<code>X</code> and <code>Y</code> denote the same object\226\128\157); on classes, characterized by Left/Right \226\136\136-Soundness (" ^ ref_entry "RulClassComprehension" ^ "), Extensionality <code>(\226\136\128(z:Class)((z\226\136\136X)\226\159\183(z\226\136\136Y)))\226\134\146(X=Y)</code> (" ^ ref_entry "ThmExtensionality" ^ "), and Intensionality (" ^ ref_entry "ThmIntensionality" ^ ")."
     | "\226\137\160" =>
         "<strong>[Defined Relation] Natural-Language &amp; Formal Definition:</strong> Negated identity relation (\226\128\156<code>X</code> and <code>Y</code> denote distinct objects\226\128\157), defined as <code>(X \226\137\160 Y) \226\159\183 \194\172(X = Y)</code>."
     | ":" =>
@@ -2304,13 +2304,13 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     | "sss" =>
         "<strong>[Defined Relation] Formal Definition (" ^ ref_entry "DefSemiSingletonSubclass" ^ "):</strong> Semi-singleton subclass relation: <code>(s sss A) \226\159\183 ((s semi-singleton) \226\136\167 (s \226\138\134 A))</code>."
     | "\206\163" =>
-        "<strong>[Defined Binder / Type Constructor] Formal Definition (" ^ ref_entry "DefSigmaModel" ^ "):</strong> Dependent sum over a family <code>B</code>: <code>(x,y) \226\136\136 \206\163(B) \226\159\183 ((x\226\136\136Dom(B)) \226\136\167 (y\226\136\136B(x)))</code>."
+        "<strong>[Defined Binder / Type Constructor] Formal Definition (" ^ ref_entry "ThmSigmaModel" ^ "):</strong> Dependent sum over a family <code>B</code>: <code>(x,y) \226\136\136 \206\163(B) \226\159\183 ((x\226\136\136Dom(B)) \226\136\167 (y\226\136\136B(x)))</code>."
     | "\206\160" =>
-        "<strong>[Defined Binder / Type Constructor] Formal Definition (" ^ ref_entry "DefSigmaModel" ^ "):</strong> Dependent product over a family <code>B</code>: <code>(f : \206\160(B)) \226\159\183 ((f is a family) \226\136\167 (Dom(f)=Dom(B)) \226\136\167 \226\136\128(x\226\136\136Dom(B))(f(x)\226\136\136B(x)))</code>."
+        "<strong>[Defined Binder / Type Constructor] Formal Definition (" ^ ref_entry "ThmSigmaModel" ^ "):</strong> Dependent product over a family <code>B</code>: <code>(f : \206\160(B)) \226\159\183 ((f is a family) \226\136\167 (Dom(f)=Dom(B)) \226\136\167 \226\136\128(x\226\136\136Dom(B))(f(x)\226\136\136B(x)))</code>."
     | "\206\187" =>
-        "<strong>[Defined / Primitive Binder] Formal Definition (" ^ ref_entry "DefSigmaModel" ^ "):</strong> Function / family abstraction <code>(\206\187(x:A). t(x))</code>; on classes, <code>(\206\187x. t) = {(x,s) | s sss t}</code> satisfying <code>(\206\187x. t)(x) = t</code> (" ^ ref_entry "ThmFamilyEvaluation" ^ ")."
+        "<strong>[Defined / Primitive Binder] Formal Definition (" ^ ref_entry "ThmSigmaModel" ^ "):</strong> Function / family abstraction <code>(\206\187(x:A). t(x))</code>; on classes, <code>(\206\187x. t) = {(x,s) | s sss t}</code> satisfying <code>(\206\187x. t)(x) = t</code> (" ^ ref_entry "ThmFamilyEvaluation" ^ ")."
     | "\226\170\175" =>
-        "<strong>[Defined Relation] Formal Definition (" ^ ref_entry "DefPiPredicateModel" ^ "):</strong> Cardinality injection order: <code>(A \226\170\175 B) \226\159\183 \226\136\131(f:Class)((f is injective) \226\136\167 (A\226\138\134Dom(f)) \226\136\167 (f[A]\226\138\134B))</code>."
+        "<strong>[Defined Relation] Formal Definition (" ^ ref_entry "ThmPiPredicateModel" ^ "):</strong> Cardinality injection order: <code>(A \226\170\175 B) \226\159\183 \226\136\131(f:Class)((f is injective) \226\136\167 (A\226\138\134Dom(f)) \226\136\167 (f[A]\226\138\134B))</code>."
     | "\226\137\186" =>
         "<strong>[Defined Relation] Formal Definition (" ^ ref_entry "DefCardLess" ^ "):</strong> Strict cardinality order: <code>(A \226\137\186 B) \226\159\183 \194\172(B \226\170\175 A)</code>."
     | "Card" =>

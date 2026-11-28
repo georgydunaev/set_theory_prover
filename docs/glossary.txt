@@ -139,13 +139,13 @@ A formula that speaks only about classes. It contains no [[holds|Holds]], no [[q
 The kernel rule that class comprehension {x | φ} and definitions accept only [[object-level|object-level formulas]] φ. Without it one could write a sentence that says of itself "I am not provable" and, together with the reflection rules, derive a contradiction.
 
 @ postulate | Unchecked postulate
-A statement that the MKTD1 [[kernel]] accepts through a general definition mechanism that performs no check. It acts as an [[axiom]]. Only a fixed list of names may use the mechanism, and their entries carry the status "Postulated (Unchecked Kernel Schema, Not Derived)" ([[status]]).
+A statement that the MKTD1 [[kernel]] accepts through a general definition mechanism that performs no check. It acts as an [[axiom]]. Only a fixed list of names may use the mechanism, and their entries carry the status "Postulated (Unchecked Kernel Schema, Not Derived)" ([[status]]). The kernel records in every proof which postulates it rests on (Thm.unchecked_assumptions); no code outside the kernel can remove this mark, so every theorem that depends on a postulate says so.
 
 @ entry | Entry
 One numbered item of the Obelisk catalogue: a definition, an axiom, a rule or a theorem. The number has the form section.position, for example 3.65. Every entry has its own page ([[entry-page|how to read it]]).
 
 @ status | Status of an entry
-What the [[kernel]] knows about an [[entry]]:
+What the [[kernel]] knows about an [[entry]]. The status follows from the kind of the entry and from its proof by one rule for all entries:
 
 Verified: the kernel checked a proof of exactly the stated formula.
 
@@ -160,6 +160,8 @@ Primitive / Derived Rule (Kernel): an inference rule of the kernel.
 Metatheorem (Holds by the Definition of F, Not a Kernel Rule): true because of how 𝘍 is defined ([[theory-symbols]]); not used by the kernel.
 
 Stated (No Kernel Proof Linked): the statement is written down, and no kernel proof exists yet.
+
+(Depends on Unchecked: …): added to any status when the proof uses an [[postulate|unchecked postulate]], directly or through other theorems; the names are listed.
 
 @ entry-page | Reading an entry page
 The rows of an [[entry]] page, from top to bottom:

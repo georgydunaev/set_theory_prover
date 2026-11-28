@@ -4013,7 +4013,7 @@ struct
             end)))
   }
 
-  (* 231. Dependent Sum (Sigma-Type) Family Class Model Bridge (Foundations ch. 130, Entry DefSigmaModel):
+  (* 231. Dependent Sum (Sigma-Type) Family Class Model Bridge (Foundations ch. 130, Entry ThmSigmaModel):
           forall B.
             ((Sigma (x:Class). Sigma (y:Class). OPair(x, y) in Sigma(B)) ->
              (Sigma (x:Class). Sigma (y:Class). (x in Dom(B) /\ y in ValOf(B, x)))) /\
@@ -4021,7 +4021,7 @@ struct
              (Sigma (x:Class). Sigma (y:Class). OPair(x, y) in Sigma(B)))
           Constructs a dependent Sigma-type proof object in MKTD2-system directly from a
           class-membership proof OPair(x, y) in Sigma(B) (and vice versa) via definitional
-          unfolding of DefSigmaModel. *)
+          unfolding of ThmSigmaModel. *)
   val thm_231_sigma_family_model_dependent_pair_bridge : TheoremRecord = {
     id = 231,
     name = "thm_sigma_family_model_dependent_pair_bridge",
@@ -4067,7 +4067,7 @@ struct
         end)
   }
 
-  (* 232. Dependent Product (Pi-Type) Family Class Model Bridge (Foundations ch. 130, Entry DefPiPredicateModel):
+  (* 232. Dependent Product (Pi-Type) Family Class Model Bridge (Foundations ch. 130, Entry ThmPiPredicateModel):
           forall B f x.
             (f in PiModel(B) /\ x in Dom(B)) ->
             Sigma (y:Class). (y = ValOf(f, x) /\ y in ValOf(B, x))
@@ -4284,7 +4284,7 @@ struct
             end)))
   }
 
-  (* 237. Intensionality via Singleton Witness (3.11 AxmIntensionality Bridge):
+  (* 237. Intensionality via Singleton Witness (3.11 ThmIntensionality Bridge):
           forall x y.
             (x in {x} /\ (forall z. z in {x} -> z in {y}) /\ (forall z. z in {y} -> z = y)) ->
             x = y
