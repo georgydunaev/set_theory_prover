@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""
+tools/check_references.py -- cross-repository consistency of references to catalogue entries.
+
+[WHY] The book (foundations), the Obelisk site's hand-written pages, the author's site and the
+set_theory_prover docs all mention catalogue entries (e.g. "3.65 ThmOmegaCardinal") and their
+status ("machine-checked", "not proved").  The only source of these facts is the generated
+report obeliskproofassistant.github.io/generated/theory_db.json.  This script reads that report
+and flags text that disagrees with it, so no repository repeats the facts by hand.
+
+Checks, for every file scanned:
+  1. a name that looks like an entry name (Def/Axm/Thm/Rul + CamelCase) exists in the report;
+  2. an entry number written next to a name (either order, e.g. "3.65 ThmX" or "ThmX (3.65)")
+     is the number the report gives;
+  3. a claim word next to a name ("machine-checked", "verified", "proved", "not proved", ...)
+     agrees with the entry's status (Verified or not).
+
+Usage:  python3 tools/check_references.py [--quiet]      exit 1 if anything is flagged
+"""
+import json
+import os
+import re
+import sys
+
+WS = "/botworkspace"
+DB = os.path.join(WS, "obeliskproofassistant.github.io/generated/theory_db.json")
+
+NAME = r"(?:Def|Axm|Thm|Rul)[A-Z][A-Za-z0-9]+"
+NUM = r"[1-5]\.\d\d"
+# a number and a name at most a few separator characters apart, either order
+SEP = r"(?:[\s~,:()]|\\,|\\texttt\{|\\allowbreak\s*|\}|\{|\\_|-){0,6}"
+NUM_NAME = re.compile(r"(?<![\d.])(" + NUM + r")" + SEP + r"(" + NAME + r")")
+NAME_NUM = re.compile(r"(" + NAME + r")\}?\s*\(\s*(?:entry\s*)?(" + NUM + r")\s*[),;]")
+BARE = re.compile(r"\b(" + NAME + r")\b")
+POSITIVE = re.compile(r"machine[- ]checked|mechanically verified|statement[- ]exact|kernel[- ]checked|is verified|proved in (?:the )?kernel", re.I)
+NEGATIVE = re.compile(r"not (?:yet )?proved|unproved|not machine[- ]checked|no kernel proof", re.I)
+
+# names that look like entry names but are not entries (LaTeX labels)
+NOT_ENTRIES = {"DefEq"}
+
+
+def code_identifiers():
+    """Every Def/Axm/Thm/Rul-style identifier that occurs in set_theory_prover/program (SML
+    structures such as ThmWithPrf, MKTD2 records, helper names).  A name in a document that is
+    neither a catalogue entry nor one of these points at nothing."""
+    ids = set()
+    root = os.path.join(WS, "set_theory_prover/program")
+    for dirpath, dirs, files in os.walk(root):
+        for f in files:
+            if f.endswith((".ML", ".nbg")):
+                ids.update(BARE.findall(open(os.path.join(dirpath, f), encoding="utf-8", errors="replace").read()))
+    for f in os.listdir(os.path.join(WS, "set_theory_prover/examples")):
+        if f.endswith(".nbg"):
+            ids.update(BARE.findall(open(os.path.join(WS, "set_theory_prover/examples", f), encoding="utf-8", errors="replace").read()))
+    return ids
+
+
+def book_files():
+    root = os.path.join(WS, "foundations")
+    main = open(os.path.join(root, "001_foundations.tex"), encoding="utf-8").read()
+    files = ["001_foundations.tex"]
+    for line in main.splitlines():
+        if line.lstrip().startswith("%"):
+            continue
+        for m in re.finditer(r"\\input\{([^}]+)\}", line):
+            f = m.group(1)
+            if not f.endswith(".tex"):
+                f += ".tex"
+            if os.path.isfile(os.path.join(root, f)):
+                files.append(f)
+    return [os.path.join(root, f) for f in files]
+
+
+def site_files(repo):
+    root = os.path.join(WS, repo)
+    out = []
+    for dirpath, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in (".git", "frozen", "generated", "archive", "node_modules", "tickets")]
+        for f in files:
+            if f.endswith((".html", ".md")):
+                out.append(os.path.join(dirpath, f))
+    return out
+
+
+def stp_docs():
+    root = os.path.join(WS, "set_theory_prover")
+    out = [os.path.join(root, f) for f in ("README.md", "FACTBOOK.md", "PROJECT.dev.md", "NOTATION.txt")]
+    for d in ("docs", "docs/models"):
+        p = os.path.join(root, d)
+        out += [os.path.join(p, f) for f in sorted(os.listdir(p)) if f.endswith((".md", ".tex", ".txt"))
+                and f not in ("REMOVED_DOCUMENTS.md", "QUARANTINED_CLAIMS.md", "MKTD2_AXIOM_FOOTPRINT.txt")]
+    return [f for f in out if os.path.isfile(f)]
+
+
+def strip_comments(text, path):
+    if path.endswith(".tex"):
+        text = "\n".join(re.sub(r"(?<!\\)%.*", "", l) for l in text.splitlines())
+        # \iffalse ... \fi blocks are hidden drafts; blank them but keep line numbers
+        return re.sub(r"\\iffalse.*?\\fi\b", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+    if path.endswith(".html"):
+        return re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    return text
+
+
+def check_file(path, byname, known):
+    raw = open(path, encoding="utf-8", errors="replace").read()
+    text = re.sub(r"\\allowbreak\s*", "", strip_comments(raw, path).replace("\\_", "_"))
+    issues = []
+
+    def line_of(pos):
+        return text.count("\n", 0, pos) + 1
+
+    for m in BARE.finditer(text):
+        n = m.group(1)
+        if n not in byname and n not in NOT_ENTRIES and n not in known:
+            issues.append((line_of(m.start()), "unknown name " + n + " (not an entry, not in the code)"))
+    pairs = [(m.group(1), m.group(2), m.start()) for m in NUM_NAME.finditer(text)]
+    pairs += [(m.group(2), m.group(1), m.start()) for m in NAME_NUM.finditer(text)]
+    for num, n, pos in pairs:
+        e = byname.get(n)
+        if e and e.get("num") and e["num"] != num:
+            issues.append((line_of(pos), "%s is entry %s, text says %s" % (n, e["num"], num)))
+    for m in BARE.finditer(text):
+        e = byname.get(m.group(1))
+        if not e:
+            continue
+        window = text[max(0, m.start() - 160): m.end() + 160]
+        verified = e.get("status") == "Verified"
+        if POSITIVE.search(window) and not verified and not NEGATIVE.search(window):
+            issues.append((line_of(m.start()), "%s is '%s', but the text near it claims a kernel proof" % (m.group(1), e.get("status"))))
+        if NEGATIVE.search(window) and verified and not POSITIVE.search(window):
+            issues.append((line_of(m.start()), "%s is Verified, but the text near it says it is not proved" % m.group(1)))
+    return sorted(set(issues))
+
+
+def main():
+    quiet = "--quiet" in sys.argv
+    d = json.load(open(DB, encoding="utf-8"))
+    es = d["entries"] if isinstance(d, dict) and "entries" in d else d
+    byname = {e["name"]: e for e in es}
+    known = code_identifiers()
+    groups = [
+        ("foundations (book)", book_files()),
+        ("obeliskproofassistant.github.io (hand-written pages)", site_files("obeliskproofassistant.github.io")),
+        ("georgydunaev.github.io", site_files("georgydunaev.github.io")),
+        ("set_theory_prover docs", stp_docs()),
+    ]
+    total = 0
+    for label, files in groups:
+        found = [(f, check_file(f, byname, known)) for f in files]
+        found = [(f, i) for f, i in found if i]
+        n = sum(len(i) for _, i in found)
+        total += n
+        print("%-55s %4d files, %3d issues" % (label, len(files), n))
+        if not quiet:
+            for f, iss in found:
+                for ln, msg in iss:
+                    print("  %s:%d: %s" % (os.path.relpath(f, WS), ln, msg))
+    return 1 if total else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

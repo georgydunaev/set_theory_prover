@@ -64,9 +64,9 @@ In **View 1**, the universe of discourse consists entirely of **Classes** (`Clas
   - Because membership $z \in \{x : \mathrm{Class} \mid \varphi(x)\}$ automatically enforces that any element $z$ of a class is a set ($z \in V \land \varphi(z)$, `#RulClassComprehension`), the bound variable $x$ in $\{x : \mathrm{Class} \mid \varphi(x)\}$ ranges over `Class`.
 - **Total Class Operations via Dunaev Tagged Ordered Pairs**:
   - In classical set theory, Kuratowski's pair $\{\{A\}, \{A, B\}\}$ breaks down on proper classes because $\{A\} = \emptyset$ whenever $A$ is a proper class.
-  - In View 1, every class $A$ can be tagged via $\mathrm{mark}(A, n) = \{x \mid \exists a \in A,\; x = \{\{a\}, \{a, n\}\}\}$ (`#DefTaggingMark`), and the **Dunaev Ordered Pair**:
-    $$(A, B) = \mathrm{mark}(A, 0) \cup \mathrm{mark}(B, 1) \quad (\texttt{\#DefDunaevOrderedPair})$$
-    is injective on **all** classes $A, B$—whether sets or proper classes (`#ThmDunaevOpairInjective`)!
+  - In View 1, every class $A$ is tagged via $\mathrm{mark}(A, n) = \{\{0, n\}\} \cup \{\{\{\{\{a\}\}\}, n\} \mid a \in A\}$ (entry 3.51 `DefClassLists`), and the **Dunaev Ordered Pair** is
+    $$(A, B) = \mathrm{mark}(A, 1) \cup \mathrm{mark}(B, 2) \quad (\text{entry 3.76 } \texttt{DefDunaevOrderedPair})$$
+    It is injective on **all** classes $A, B$, sets or proper classes (`thm_dunaev_opair_injective` in `program/types/universe_definitions.ML`, from entries 3.77 and 3.78).
   - Consequently, families (`F family`), class-functions (`F class-function`), set-functions (`f function`), projections (`pr1`, `pr2`), and domain/image operations (`Dom(F)`, `F[A]`, `F(x)`) are defined uniformly on all classes.
 
 ---
@@ -92,28 +92,28 @@ In **View 3**, formalized in `program/types/entries.ML` and `program/types/found
 
 | Type-Theoretic Concept | Internal Model Inside `MKTD1-theory` (`entries.ML` / `foundations.ML`) | Key Proved Theorems in Kernel |
 | :--- | :--- | :--- |
-| **Indexed Type Family** $x : A \vdash B(x)\;\mathrm{Type}$ | A class-family $B$ (`(B family)`, `#DefIsFamily`) with index domain $A = \mathrm{Dom}(B)$ and fiber $B(x) = \mathrm{valOf}(B, x)$ (`#DefValOf`). | `#ThmValOfUniqueElement`, `#ThmConcentratedValOfIn`, `#ThmFlatProperValOfEq` |
-| **Dependent Sum Type** $\Sigma(x : A), B(x)$ | $\Sigma(B) = \{p : \mathrm{Class} \mid \exists x \in \mathrm{Dom}(B),\; \exists y \in B(x),\; p = (x, y)\}$ (`#DefSigmaModel`). | `#ThmSigmaModelMemberChar`, `#ThmSigmaModelPairIntro`, `#ThmSigmaModelProjections` |
-| **Dependent Product Type** $\Pi(x : A), B(x)$ | $\Pi(B) = \{f : \mathrm{Class} \mid (f\;\mathrm{function}) \land (\mathrm{Dom}(f) = \mathrm{Dom}(B)) \land \forall x \in \mathrm{Dom}(B),\; f(x) \in B(x)\}$ (`#DefPiPredicateModel`). | `#ThmPiPredicateModelChar`, `#ThmPiPredicateModelApp`, `#ThmPiPredicateModelLambdaIntro` |
-| **Natural Numbers Type** $\mathbb{N}$ | Minimal inductive ordinal $\omega = \bigcap\{X \mid \mathrm{Ind}(X)\}$ (`#DefFiniteOrdinalsOmega`) and general `NatModel(M)` (`#DefNaturalNumbersModel`). | `#ThmOmegaIsSet`, `#ThmMathematicalInductionOnOmega`, `#ThmOmegaSatisfiesNatModel` |
-| **Cumulative Hierarchy** $V_\alpha$ | Transfinite recursion operator $\mathrm{TransfiniteRec}(G)$ (`#DefTransfiniteRecursionOperator`) applied to $\mathrm{VonNeumannStepG}$ (`#DefVonNeumannStepGenerator`). | `#ThmTransfiniteRecursionIsClassFunction`, `#ThmTransfiniteRecursionEquation`, `#ThmVonNeumannHierarchySatisfiesVStageLaws` |
-| **Grothendieck-Tarski Type Universes** $\mathcal{U}$ | A class $U$ satisfying `Hereditary(U) ∧ Powerful(U) ∧ Pairful(U) ∧ IndexedUnionClosed(U)` (`#DefUniverse`). | `#ThmUniverseOrdinalIntersectionIsLimitOrdinal`, `#ThmUniverseEqVonNeumannStageInterOn` ($U = V_{U \cap \mathrm{On}}$) |
+| **Indexed Type Family** $x : A \vdash B(x)\;\mathrm{Type}$ | A family $B$ (3.31 `DefFamily`) with index domain $\mathrm{Dom}(B)$ and fibre $B(x)$ (3.25 `DefValueAtArg`). | 3.37 `ThmFamilyEvaluation` |
+| **Dependent Sum Type** $\Sigma(x : A), B(x)$ | $\Sigma(B) = \{s \mid \exists a\,\exists b\,(s = (a, b) \land a \in \mathrm{Dom}(B) \land b \in B(a))\}$ | 3.38 `DefSigmaModel` |
+| **Dependent Product Type** $\Pi(x : A), B(x)$ | A family $f$ with $\mathrm{Dom}(f) = \mathrm{Dom}(B)$ and $f(x) \in B(x)$ for all $x \in \mathrm{Dom}(B)$ | 3.39 `DefPiPredicateModel` |
+| **Natural Numbers Type** $\mathbb{N}$ | $\omega$, the least inductive class (3.55 `DefInductiveClass`, 3.56 `DefOmega`) | 3.59 `ThmOmegaInductive`, 3.65 `ThmOmegaCardinal` |
+| **Cumulative Hierarchy** $V_\alpha$ | Transfinite recursion (3.93 `DefTransfiniteRecursionGraph`) with the von Neumann step (3.94 `DefVonNeumannStepGenerator`) | 3.96 `ThmTransfiniteRecursionEquation`, 3.98 `ThmVonNeumannHierarchyByTransfiniteRecursion` |
+| **Universes** $\mathcal{U}$ | 3.68 `DefGrothendieckUniverse` | 3.87 `ThmUniverseInterOnIsLimitOrdinal`, 3.90 `ThmUniverseEqVonNeumannStageInterOn` |
 
-Notice the mathematical depth of `#ThmUniverseEqVonNeumannStageInterOn`: any class $U$ closed under the type-theoretic universe operations (transitivity, power sets, pairs, and family-indexed unions) is **provably identical** to the von Neumann stage $V_{U \cap \mathrm{On}}$ indexed by the limit ordinal $U \cap \mathrm{On}$!
+Entry 3.90 `ThmUniverseEqVonNeumannStageInterOn` (proved in `MKTD1-system`) states, under its displayed hypotheses on the von Neumann stage and rank graphs, that a universe $U$ closed under unions equals the stage $V_{U \cap \mathrm{On}}$. The exact statement is on its catalogue page.
 
 ---
 
-## 5. View 4: The Constructive Curry-Howard Propositions-as-Types View (`MKTD2-system` / `MKTD2-theory`)
+## 5. View 4: The Propositions-as-Types View (`MKTD2-system` / `MKTD2-theory`, classical)
 
-In **View 4**, implemented in `program/dependent_prover.ML`, `program/nbg_compiler.ML`, and `program/nbg_theorems.ML`:
+In **View 4**, checked by the MKTD2 kernel (`program/dependent_typechecker.ML` and `program/dependent_eval.ML`); `.nbg` programs are elaborated into kernel terms by the untrusted front end `program/nbg_compiler.ML` (FACTBOOK §1):
 - **Formulas Are Types (`Fm : Type`) and Proofs Are $\lambda$-Terms (`p : A`)**:
   - Instead of a sequent $\Gamma \vdash \varphi$ separated from its derivation tree, a theorem is a typing judgement $\Gamma \vdash p : A$.
   - Universal quantification $\forall(x : A)\varphi(x)$ and material implication $\varphi \longrightarrow \psi$ are unified as the dependent product $\Pi(x : A), B(x)$ (with non-dependent special case $A \to B$), introduced by $\lambda$-abstraction `Lam(x, A, body)` and eliminated by application `App(f, a)`.
-  - Existential quantification $\exists(x : A)\varphi(x)$ and conjunction $\varphi \land \psi$ are unified as the dependent sum $\Sigma(x : A), B(x)$ (with non-dependent special case $A \times B$), introduced by `Pair(a, b)` and eliminated by projections `Fst(p)` and `Snd(p)`.
+  - Conjunction $\varphi \land \psi$ is the non-dependent sum $A \times B$ (a special case of $\Sigma$). The existential $\exists(x : A)\varphi(x)$ is the impredicative proposition $\Pi C{:}\mathrm{Prop}.\,(\Pi x{:}A.\,\varphi(x) \to C) \to C$ (`DependentEval.existsP`); $\Sigma$ is used for data (FACTBOOK §1).
   - False formulas are uninhabited types isomorphic to the empty type $\mathbb{0}$ (`Void` / `Bot`).
 - **How View 4 Connects to Views 1 and 3 (`program/variant_bridge.ML`)**:
-  - Every proof term $p : A$ in `MKTD2-system` forgets down to a valid sequent derivation in `MKTD1-system`.
-  - Conversely, the dependent type constructors $\Sigma(x:A), B(x)$ and $\Pi(x:A), B(x)$ of `MKTD2-system` are interpreted inside `MKTD1-theory` by the set-theoretic models $\Sigma(B)$ (`#DefSigmaModel`) and $\Pi(B)$ (`#DefPiPredicateModel`) of View 3.
+  - `program/variant_bridge.ML` translates statements between `MKTD1-system` and `MKTD2-system` and checks that they correspond; it does not transfer proofs (FACTBOOK §1).
+  - Separately, the MKTD1 catalogue contains set-theoretic models of $\Sigma$ and $\Pi$: entries 3.38 `DefSigmaModel` and 3.39 `DefPiPredicateModel` (both proved in `MKTD1-system`).
 
 ---
 

@@ -29,7 +29,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
    - **Set-Ordinal Predicate vs. Class-Ordinal Predicate:**
      In `docs/axioms/ordinals.md`, $\operatorname{Ord}_{\mathrm{set}}(\alpha)$ restricts attention to **set ordinals** ($\alpha \in \mathrm{On}$), whereas `DefOrdinalClass` (`3.16`) and `program/ordinal_theorems.ML` apply $\operatorname{Ord}(A)$ to arbitrary classes $A : \mathrm{Class}$ (so both $\operatorname{Ord}(\alpha)$ for $\alpha \in \mathrm{On}$ and $\operatorname{Ord}(\mathrm{On})$ hold). Below, every theorem explicitly states whether its quantifiers range over arbitrary ordinal classes (`Ord(A)`) or set ordinals (`isSet(a) /\ Ord(a)`).
 
-4. **Class of All Set Ordinals $\mathrm{On}$ (`DefOrdinals`, `3.20`):**
+4. **Class of All Set Ordinals $\mathrm{On}$ (`DefClassOfOrdinals`, `3.17`):**
    $$\mathrm{On} = \{x \mid \operatorname{isSet}(x) \land \operatorname{Ord}(x)\}$$
    By `RulClassComprehension` (`3.01`), $x \in \mathrm{On} \iff \operatorname{isSet}(x) \land \operatorname{Ord}(x)$.
 
@@ -57,7 +57,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 - $\mathrm{L1}$ (`lem_ord_elem_linearity`): proved from `AxmRegularity` (`3.14`), $\mathrm{O5}$, and $\mathrm{O6}$ — **no dependency on $\mathrm{O9}$ or $\mathrm{O10}$**
 - $\mathrm{O9}$ (`thm_O9_ord_ssub_in`): proved from `AxmRegularity` (`3.14`), $\mathrm{O5}$, and $\mathrm{L1}$ — **no dependency on $\mathrm{O10}$**
 - $\mathrm{O10}$ (`thm_O10_ord_trichotomy`): proved from $\mathrm{O8}$, $\mathrm{O9}$, and $\mathrm{O6}$
-- $\mathrm{O11}$ (`thm_O11_on_ord_class`): proved from $\mathrm{O5}$ and `DefOrdinals` (`3.20`)
+- $\mathrm{O11}$ (`thm_O11_on_ord_class`): proved from $\mathrm{O5}$ and `DefClassOfOrdinals` (`3.17`)
 - $\mathrm{O12}$ (`thm_O12_burali_forti`): proved from $\mathrm{O11}$ and $\mathrm{O6}$
 
 ---
@@ -79,7 +79,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 - **Proof:**
   1. By Theorem O1, $\operatorname{Trans}(\emptyset)$ holds.
   2. Let $B : \mathrm{Class}$ be arbitrary and assume $B \in \emptyset$. By `ax_empty_no_elements` and `ax_false_elim`, $\operatorname{Trans}(B)$ holds vacuously.
-  3. Pairing (1) and (2) gives $\operatorname{Ord}(\emptyset)$. Since $\operatorname{isSet}(\emptyset)$ (`AxmEmptySetIsSet`), $\emptyset \in \mathrm{On}$ also follows by `DefOrdinals` (`3.20`). $\blacksquare$
+  3. Pairing (1) and (2) gives $\operatorname{Ord}(\emptyset)$. Since $\operatorname{isSet}(\emptyset)$ (`ax_empty_set`, an axiom of the context in `program/ordinal_theorems.ML`), $\emptyset \in \mathrm{On}$ also follows by `DefClassOfOrdinals` (`3.17`). $\blacksquare$
 
 ---
 
@@ -235,11 +235,11 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 ---
 
 ### Theorem O11: Class of All Set Ordinals is Transitive & an Ordinal Class (`thm_O11_on_ord_class`)
-- **Catalog Correspondence:** `ThmOrdinalsOrdinalClass` (`3.21` / `DefOrdinals`, `3.20`).
+- **Catalog Correspondence:** `ThmOrdinalsIsOrdinal` (`3.18`) / `DefClassOfOrdinals` (`3.17`).
 - **Domain:** Proper class constant $\mathrm{On} : \mathrm{Class}$.
 - **Statement:** $\vdash \operatorname{Trans}(\mathrm{On}) \land \forall \alpha \in \mathrm{On}.\;\operatorname{Ord}(\alpha)$ (and hence $\operatorname{Ord}(\mathrm{On})$).
 - **Proof:**
-  1. Let $\alpha \in \mathrm{On}$. By `DefOrdinals` (`3.20`), $\operatorname{isSet}(\alpha) \land \operatorname{Ord}(\alpha)$.
+  1. Let $\alpha \in \mathrm{On}$. By `DefClassOfOrdinals` (`3.17`), $\operatorname{isSet}(\alpha) \land \operatorname{Ord}(\alpha)$.
   2. Let $\beta \in \alpha$. Since $\beta$ is a member of $\alpha$, $\operatorname{isSet}(\beta)$ holds (`DefIsSet`), and by Theorem O5 (`thm_O5_ord_heredity`), $\operatorname{Ord}(\beta)$ holds.
   3. Thus $\beta \in \mathrm{On}$, showing $\alpha \subseteq \mathrm{On}$ and hence $\operatorname{Trans}(\mathrm{On})$.
   4. Moreover, every $\alpha \in \mathrm{On}$ satisfies $\operatorname{Ord}(\alpha)$ (and in particular $\operatorname{Trans}(\alpha)$), so $\operatorname{Ord}(\mathrm{On})$ holds by `DefOrdinalClass` (`3.16`). $\blacksquare$
@@ -247,13 +247,13 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 ---
 
 ### Theorem O12: Burali-Forti Theorem — $\mathrm{On}$ is a Proper Class (`thm_O12_burali_forti`)
-- **Catalog Correspondence:** `ThmOrdinalsProperClass` (`3.22`).
+- **Catalog Correspondence:** none (the MKTD1 library proves it as `thm_burali_forti_on_proper` in `program/types/universe_definitions.ML`; it is not a numbered catalogue entry).
 - **Dependencies:** Theorem O11 (`thm_O11_on_ord_class`) and Theorem O6 (`thm_O6_ord_irreflexive`). *(Requires no Axiom of Choice.)*
 - **Statement:** $\vdash \neg \operatorname{isSet}(\mathrm{On}) \land \operatorname{isProper}(\mathrm{On})$.
 - **Proof:**
   1. Assume for contradiction that $\operatorname{isSet}(\mathrm{On})$.
   2. By Theorem O11, $\operatorname{Ord}(\mathrm{On})$ holds.
-  3. By `DefOrdinals` (`3.20`), $\mathrm{On} \in \mathrm{On} \iff \operatorname{isSet}(\mathrm{On}) \land \operatorname{Ord}(\mathrm{On})$, so $\mathrm{On} \in \mathrm{On}$.
+  3. By `DefClassOfOrdinals` (`3.17`), $\mathrm{On} \in \mathrm{On} \iff \operatorname{isSet}(\mathrm{On}) \land \operatorname{Ord}(\mathrm{On})$, so $\mathrm{On} \in \mathrm{On}$.
   4. By Theorem O6 (`thm_O6_ord_irreflexive`) specialized to $\alpha := \mathrm{On}$, $\operatorname{isSet}(\mathrm{On}) \land \mathrm{On} \in \mathrm{On} \implies \bot$.
   5. By *reductio ad absurdum*, $\neg \operatorname{isSet}(\mathrm{On})$, which by definition is $\operatorname{isProper}(\mathrm{On})$. $\blacksquare$
 
@@ -278,5 +278,5 @@ Every theorem and auxiliary lemma above corresponds to a typed record verified i
 | **O9a** | `thm_O9_set_instance` | Set ordinals $\alpha, \beta$ ($\operatorname{isSet}(\alpha) \land \operatorname{isSet}(\beta)$) | Specialization of `thm_O9_ord_ssub_in` |
 | **O9b** | `thm_O9_proper_on_instance` | Class $\alpha$ with $\operatorname{Ord}(\alpha) \land \alpha \subsetneq \mathrm{On}$ | Specialization of `thm_O9_ord_ssub_in` at $\beta := \mathrm{On}$ (`ax_on_ord_class`) |
 | **O10** | `thm_O10_ord_trichotomy` | Set ordinals $\alpha, \beta$ ($\operatorname{isSet}(\alpha) \land \operatorname{isSet}(\beta) \land \operatorname{Ord}(\alpha) \land \operatorname{Ord}(\beta)$) | `ax_ord_trichotomy_from_O8_O9_O6` applied to `thm_O8_ord_inter`, `thm_O9_ord_ssub_in`, and `thm_O6_ord_irreflexive` |
-| **O11** | `thm_O11_on_ord_class` | Proper class $\mathrm{On}$ (`DefOrdinals`, `3.20`) | `ax_on_trans`, `ax_on_elements_ord` (from O5) |
-| **O12** | `thm_O12_burali_forti` | Proper class $\mathrm{On}$ (`ThmOrdinalsProperClass`, `3.22`) | `ax_burali_forti_from_O11_O6` applied to `thm_O11_on_ord_class` and `thm_O6_ord_irreflexive` |
+| **O11** | `thm_O11_on_ord_class` | Proper class $\mathrm{On}$ (`DefClassOfOrdinals`, `3.17`) | `ax_on_trans`, `ax_on_elements_ord` (from O5) |
+| **O12** | `thm_O12_burali_forti` | Proper class $\mathrm{On}$ (no catalogue entry) | `ax_burali_forti_from_O11_O6` applied to `thm_O11_on_ord_class` and `thm_O6_ord_irreflexive` |
