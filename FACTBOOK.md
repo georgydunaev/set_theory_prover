@@ -166,6 +166,11 @@ and each occurrence is either bound or free. Renaming a binder together with its
 ## 6. Metalevels
 
 - An object formula is at metalevel 0 (`Fm₀`).
+- Quotation `‹e›` (`HQuote`) raises the metalevel by one: it turns `e` into an expression of
+  sort `Fm.Expression` (or the matching expression sort) that names `e`. Antiquotation `⟦u⟧`
+  (`EAnti`) lowers it by one: it is the expression that `u` names. On closed expressions they are
+  inverse, `⟦‹e›⟧ = e`. Axiom schemes use this: in A02 the formula variables `𝛂, 𝛃, 𝛄` range
+  over `Fm.Expression`, and `⟦𝛂⟧` is the formula `𝛂` names.
 - Side conditions and judgments about syntax are at metalevel +1: `FFI(t, x, 𝛗)`, `NFV(X, x, 𝛃)`,
   `IFV(x, 𝛗)`, `(t : X)`, `(x : Variable)` and derivability `Holds(…)`.
 - Hygiene predicates are qualified by the sort of the expression they inspect: `Fm.FV`,
