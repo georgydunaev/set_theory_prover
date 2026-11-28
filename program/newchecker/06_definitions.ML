@@ -59,6 +59,9 @@ sig
   val def_stmt : def_cert -> LVariable list -> Stmt.Expression
   val lookup_formula : string -> Truth.Expression
   val lookup_stmt : string -> LVariable list -> Stmt.Expression
+  (* the bound variables of a registered definition, in the order def_stmt uses them;
+     KernelDefByName name (lookup_vars name) states exactly lookup_formula name *)
+  val lookup_vars : string -> LVariable list
   val is_registered : string -> bool
   val is_object_level_class0 : Class.Expression -> bool
   val is_object_level_fm0 : Truth.Expression -> bool
@@ -1111,6 +1114,9 @@ struct
 
   fun def_stmt (c: def_cert) (vars: LVariable list) : Stmt.Expression =
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (build_formula_with_vars c vars))
+
+  fun lookup_vars (name: string) : LVariable list =
+    def_vars (lookup_cert name)
 
   fun lookup_formula (name: string) : Truth.Expression =
     def_formula (lookup_cert name)

@@ -1,0 +1,308 @@
+(**
+  program/types/entry_proofs.ML -- the proof term of every catalog entry, as a typed value.
+
+  [WHY] Until 2026-11-28 the "Proof Term" column of the generated pages was a hand-written
+  string per entry (prf_constructor_table in html_generator.ML). A string is not type-checked:
+  about forty rows named the formula or class constructor being defined instead of a proof
+  (3.03 showed "TpProper (X)", the predicate itself) or proof constructors the kernel had
+  retired (PTransDef_prf, PUniverseDef_prf, ...). Here every proof is a value of type Thm, so a
+  formula constructor in its place is a compile-time type error, and check_all (run when this
+  file is loaded) compares every statement with the entry formula. The generators only print
+  these values.
+
+  Loaded by types/demo.ML right after types/entries.ML.
+**)
+
+structure EntryProofs =
+struct
+  (* Why an entry has no proof term. A fixed list, so that no free text can stand in for a
+     proof. *)
+  datatype no_proof_reason =
+      Metatheorem        (* holds by the definition of the theory F; not a kernel rule *)
+    | NotAKernelRule     (* stated for reference only; the kernel has no rule for it *)
+    | NotLinked          (* a stated theorem whose kernel proof is not linked yet *)
+    | WitnessDiffers     (* the linked kernel proof states something else (GitLab #8101) *)
+
+  datatype entry_proof =
+      Proved of Thm      (* a kernel proof whose statement is exactly (F, [] |- entry formula) *)
+    | Rule of Thm        (* an inference rule: a checked instance; its root is the rule's node *)
+    | NoProof of no_proof_reason
+
+  local
+    open GlobVar
+    val c0 = Ctx_EQuote (XCtx [])
+    (* the formula metavariables 𝛂, 𝛃, 𝛄 of the propositional axiom entries (types/foundations.ML) *)
+    val A = EAnti (EVar valpha)
+    val B = EAnti (EVar vbeta)
+    val C = EAnti (EVar vgamma)
+    val top = EInject (HP TpTop)
+    fun lv v = LVariable_id v
+    fun fimp (a, b) = EInject (HP (TpImpl (a, b)))
+    fun fand (a, b) = EInject (HP (TpAnd (a, b)))
+    fun fiff (a, b) = EInject (HP (TpIff (a, b)))
+    fun fin (a, b) = EInject (HP (TpIn (a, b)))
+    val vz_lower = zero_name "z"
+
+    (* 1.14 DefIff states (a <-> b) <-> ((a -> b) /\ (b -> a)); the kernel rule IffDef gives
+       the two implications of that equivalence, so the entry is derived from IffDef twice. *)
+    fun iff_def_derived () : Thm =
+      let
+        val R = fand (fimp (A, B), fimp (B, A))
+        val I = Thm.IffDef A B
+        val J = Thm.IffDef (fiff (A, B)) R
+      in
+        SeqKit.mp (SeqKit.andE1 J) (SeqKit.andI (SeqKit.andE2 I) (SeqKit.andE1 I))
+      end
+
+    (* Extensionality, forall X Y ((forall z (z in X <-> z in Y)) -> X = Y): the kernel has no
+       extensionality axiom; it follows from DefClassEq and DefSubclass. *)
+    fun extensionality_derived () : Thm =
+      let
+        val X = EVar vX
+        val Y = EVar vY
+        val z = EVar vz_lower
+        val H = SeqKit.Fa vz_lower (fiff (fin (z, X), fin (z, Y)))
+        val gl = [H]
+        fun half (P, Q, dir) =
+          let
+            val g2 = fin (z, P) :: gl
+            val iffz = SeqKit.allE (SeqKit.hyp g2 H) [z]
+          in
+            SeqKit.subI P Q vz_lower (dir iffz (SeqKit.hyp g2 (fin (z, P))))
+          end
+      in
+        SeqKit.allI vX (SeqKit.allI vY
+          (SeqKit.impI (SeqKit.eqI (half (X, Y, SeqKit.fwd)) (half (Y, X, SeqKit.bwd)))))
+      end
+  in
+    (* Theorems: the library proof of each stated theorem. *)
+    fun theorem_witness (ename: string) : Thm option =
+      case ename of
+      "ThmEmptySetIsSubclass"        => SOME thm_emptyset_subclass_all
+    | "AxmTarskiUniverses"           => SOME (Thm.TarskiAx ())
+    | "AxmUnion"                     => SOME (Thm.UnionSetAx ())
+    | "AxmIntensionality"            => SOME thm_3_11_intensionality
+    | "ThmOrdinalsIsOrdinal"         => SOME thm_on_is_ordinal
+    | "ThmFamilyEvaluation"          => SOME thm_3_37_family_eval_when_defined
+    | "DefSigmaModel"                => SOME thm_3_38_sigma_model
+    | "DefPiPredicateModel"          => SOME thm_3_39_pi_predicate_model
+    | "ThmUniversalClassInductive"   => SOME thm_3_58_v_inductive
+    | "ThmOmegaInductive"            => SOME thm_3_59_omega_inductive
+    | "ThmOrdinalsInductive"         => SOME thm_3_60_on_inductive
+    | "ThmOmegaTransitive"           => SOME thm_3_61_omega_transitive
+    | "ThmOmegaOrdinal"              => SOME thm_3_62_omega_ordinal
+    | "ThmOmegaInOrdinals"           => SOME thm_3_63_omega_in_on
+    | "ThmOmegaCardinal"             => SOME thm_3_65_omega_cardinal
+    | "ThmOrdinalsCardinal"          => SOME thm_3_66_on_card_sub_on
+    | "ThmUniversalClassNotCardinal" => SOME thm_3_67_v_not_cardinal
+    | "ThmUniversalClassIsUniverse"  => SOME (v_universe_thm ())
+    | "ThmTransitiveClassInduction"  => SOME thm_3_71_transitive_class_induction
+    | "ThmDunaevFirstProjection"     => SOME thm_3_77_dunaev_pr1_sub
+    | "ThmDunaevSecondProjection"    => SOME thm_3_78_dunaev_pr2_sub
+    | "ThmUniverseInterOnIsOrdinal"  => SOME thm_step0_universe_inter_on_is_ordinal
+    | "ThmUniverseUnionClosedFromIndexedUnion" => SOME thm_step1a_union_closed_from_indexed_union
+    | "ThmUniverseInterOnIsLimitOrdinal" => SOME thm_step1c_kappa_is_limit_ord
+    | "ThmVonNeumannStageSubUniverse" => SOME thm_step2_v_kappa_sub_u
+    | "ThmUniverseSubVonNeumannStage" => SOME thm_step3_u_sub_v_kappa
+    | "ThmUniverseEqVonNeumannStageInterOn" => SOME thm_universe_eq_canonical_v_inter_on
+    | "ThmTransfiniteApproxCoherence" => SOME thm_transfinite_approx_coherence
+    | "ThmTransfiniteRecursionEquation" => SOME thm_transfinite_recursion_equation
+    | "ThmTransfiniteRecursionUniqueness" => SOME thm_transfinite_recursion_uniqueness
+    | "ThmVonNeumannHierarchyByTransfiniteRecursion" => SOME thm_von_neumann_hierarchy_by_recursion
+    | "ThmReducedVarSubstLaws"       => SOME thm_reduced_var_subst_laws
+    (* [WHY] the 5.01 / 5.02 sequents are bundles (entry formula) /\ (lemmas used by the
+       incompleteness development); the entry's proof is the first conjunct. They rest on the
+       unchecked postulates ThmLoeb and ThmSecondIncompleteness (kernel allowlist). *)
+    | "ThmLoeb"                      => SOME (SeqKit.andE1 IncompletenessMKTD1Kernel.sequent_5_01_loeb)
+    | "ThmSecondIncompleteness"      => SOME (SeqKit.andE1 IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness)
+      | _ => NONE
+
+    (* Axioms: the kernel axiom constructor, closed by generalisation where the entry states the
+       closed formula; and the derivations above. *)
+    fun axiom_witness (ename: string) : Thm option =
+      case ename of
+          "AxmPropWeakening"      => SOME (Thm.A1 c0 A B)
+        | "AxmPropFrege"          => SOME (Thm.A2 c0 A B C)
+        | "AxmPropConjLeft"       => SOME (Thm.A3 c0 A B)
+        | "AxmPropConjRight"      => SOME (Thm.A4 c0 A B)
+        | "AxmPropConjIntro"      => SOME (Thm.A5 c0 A B)
+        | "AxmPropDisjLeft"       => SOME (Thm.A6 c0 A B)
+        | "AxmPropDisjRight"      => SOME (Thm.A7 c0 A B)
+        | "AxmPropDisjElim"       => SOME (Thm.A8 c0 A B C)
+        | "AxmPropNegElim"        => SOME (Thm.A9 c0 A)
+        | "AxmPropNegIntro"       => SOME (Thm.A10 c0 A B)
+        | "AxmPropExFalso"        => SOME (Thm.A11 c0 A)
+        | "AxmPropExcludedMiddle" => SOME (Thm.A12 c0 A)
+        | "AxmPropVerum"          => SOME (Thm.A13 c0)
+        | "DefIff"                => SOME (iff_def_derived ())
+        | "AxmDiscourseNonEmpty"  => SOME (Thm.A0 vK)
+        | "AxmLeftInSound"        => SOME (Thm.LeftInSoundAx (lv vX) (lv vY) (lv vz_lower))
+        | "AxmRightInSound"       => SOME (Thm.RightInSoundAx (lv vX) (lv vY) (lv vW))
+        | "AxmExtensionality"     => SOME (extensionality_derived ())
+        | "AxmHeredity"           => SOME (Thm.HeredityAx (lv vA) (lv vB))
+        | "AxmExponent"           => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
+        | "AxmRegularity"         => SOME (SeqKit.allI vX (Thm.EpsIndAx (EVar vX)))
+        | "AxmSizeLimitation"     => SOME (Thm.SizeLimAx (lv vX))
+        | "AxmOmegaIsSet"         => SOME (Thm.OmegaSetAx ())
+        | "AxmUniversalClassIsUniverseBackup" => SOME (Thm.VUniverseAx ())
+        | "AxmTarskiUniverses"    => SOME (Thm.TarskiAx ())
+        | "AxmUnion"              => SOME (Thm.UnionSetAx ())
+        | _ => NONE
+
+    (* Inference rules: a small checked application of the kernel rule. Only its root node is
+       shown; the premises are an arbitrary example. *)
+    fun rule_instance (ename: string) : Thm option =
+      case ename of
+          "RulModusPonens"         => SOME (Thm.MP (Thm.A13 c0) (Thm.A1 c0 top top))
+        | "RulForallInstantiation" => SOME (Thm.ForaL (Fm_EQuote top) (SeqKit.lo (EVar vY)) vX (SeqKit.hyp [top] top))
+        | "RulExistsInstantiation" => SOME (SeqKit.exI (SeqKit.Ex vX top) (EVar vY) (Thm.A13 c0))
+        | "RulForallAbstraction"   => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
+        | "RulExistsAbstraction"   => SOME (Thm.ExisL (Fm_EQuote top) vX vX TClass (SeqKit.hyp [top] top))
+        | "RulGeneralisation"      => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
+        | "RulClassComprehension"  => SOME (Thm.ComprAx (LBound_id (LVariable_id vx, top)))
+        | "AxmSoundnessOfFullTheory"    => SOME (Thm.Credo (Thm.Omnis (Thm.A13 c0)))
+        | "AxmCompletenessOfFullTheory" => SOME (Thm.Omnis (Thm.A13 c0))
+        | _ => NONE
+  end
+
+  fun no_proof_reason (ename: string) : no_proof_reason =
+    if List.exists (fn n => n = ename)
+         ["AxmSemanticCompletenessOfFullTheory", "AxmNegationCompletenessOfFullTheory",
+          "AxmBaseSubtheoryOfFull"]
+    then Metatheorem
+    else if ename = "AxmSoundnessOfBaseTheory" then NotAKernelRule
+    else NotLinked
+
+  (* Definitions: every definition registered in the kernel under the entry's own name. *)
+  fun definition_witness (ename: string) : Thm option =
+    if KernelDefinitions.is_registered ename
+    then SOME (Thm.KernelDefByName ename (KernelDefinitions.lookup_vars ename))
+    else NONE
+
+  fun raw_witness (ename: string) : Thm option =
+    case theorem_witness ename of
+        SOME th => SOME th
+      | NONE =>
+          (case axiom_witness ename of
+               SOME th => SOME th
+             | NONE => definition_witness ename)
+
+  fun entry_of (ename: string) : Entry option =
+    case List.find (fn (n, _) => n = ename) entry_registry of
+        SOME (_, mk) => SOME (mk ())
+      | NONE => NONE
+
+  fun entry_formula (ename: string) : Truth.Expression option =
+    case entry_of ename of
+        SOME e => (case #field_data e of DFm f => SOME (f ()) | _ => NONE)
+      | NONE => NONE
+
+  fun entry_stmt (f: Truth.Expression) : Stmt.Expression =
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote f)
+
+  datatype witness_check = WitnessProves | WitnessStatesOther | NoWitness
+
+  (* [WHY] An entry without a formula (it is shown by other means) can only be matched by the
+     kernel definition registered under its own name. *)
+  fun check_witness (ename: string) : witness_check =
+    case (raw_witness ename, entry_formula ename) of
+        (SOME th, SOME f) =>
+          if Thm.Stmt_Expression th = entry_stmt f then WitnessProves else WitnessStatesOther
+      | (SOME _, NONE) =>
+          if KernelDefinitions.is_registered ename then WitnessProves else WitnessStatesOther
+      | (NONE, _) => NoWitness
+
+  fun witness (ename: string) : Thm option =
+    case check_witness ename of
+        WitnessProves => raw_witness ename
+      | _ => NONE
+
+  fun proof_of (ename: string) : entry_proof =
+    case check_witness ename of
+        WitnessProves => Proved (valOf (raw_witness ename))
+      | WitnessStatesOther => NoProof WitnessDiffers
+      | NoWitness =>
+          (case rule_instance ename of
+               SOME th => Rule th
+             | NONE => NoProof (no_proof_reason ename))
+
+  fun reason_text (r: no_proof_reason) : string =
+    case r of
+        Metatheorem => "(no proof term: a metatheorem that holds by the definition of F, not a kernel rule)"
+      | NotAKernelRule => "(no proof term: stated for reference; the kernel has no rule for it)"
+      | NotLinked => "(no kernel proof term linked yet)"
+      | WitnessDiffers => "(the linked kernel proof has a different statement; see GitLab #8101)"
+
+  (* The root of a proof term, e.g. "PMP_prf (..., ...)" or "PKernelDef_prf (\"DefIsProperClass\")". *)
+  fun root_text (th: Thm) : string =
+    let
+      val s = Thm.prf_tree_summary 0 (Thm.prf th)
+      val lines = String.fields (fn c => c = #"\n") s
+    in
+      String.concatWith "\n" (List.filter (fn l => not (String.isPrefix "(*" l)) lines)
+    end
+
+  (* One-line summary for tables and JSON: the root of the proof term and its size. *)
+  fun summary (ename: string) : string =
+    case proof_of ename of
+        Proved th =>
+          let val n = Thm.prf_node_count (Thm.prf th)
+          in root_text th ^ "  (" ^ Int.toString n ^ (if n = 1 then " kernel proof node)" else " kernel proof nodes)") end
+      | Rule th => "inference rule; kernel proof node: " ^ root_text th
+      | NoProof r => reason_text r
+
+  (* Load-time check of every entry:
+     1. every proof term (Proved or Rule) is accepted by the kernel: derive (prf th) is its
+        statement;
+     2. a Proved statement is exactly the entry formula (by construction of proof_of);
+     3. every axiom, definition and inference rule has a proof term;
+     4. every name in the tables above is a catalog entry (no misspelt row). *)
+  fun check_all () : unit =
+    let
+      fun sort_is_basic s = case s of YAxm => true | YDef => true | YRul => true | _ => false
+      fun derives th = Thm.derive (Thm.prf th) = Thm.Stmt_Expression th
+      fun problem (n, e : Entry) =
+        (case proof_of n of
+             Proved th => if derives th then NONE else SOME (n ^ ": proof term not accepted by derive")
+           | Rule th => if derives th then NONE else SOME (n ^ ": rule instance not accepted by derive")
+           | NoProof WitnessDiffers => SOME (n ^ ": linked kernel proof states something else")
+           | NoProof NotLinked =>
+               if sort_is_basic (#field_yty e)
+               then SOME (n ^ ": axiom, definition or rule without a kernel proof term")
+               else NONE
+           | NoProof _ => NONE)
+        handle ex => SOME (n ^ ": " ^ exnMessage ex)
+      val entries = List.map (fn (n, mk) => (n, mk ())) entry_registry
+      val problems = List.mapPartial problem entries
+      val names = List.map #1 entries
+      val table_names =
+        ["AxmPropWeakening", "AxmPropFrege", "AxmPropConjLeft", "AxmPropConjRight",
+         "AxmPropConjIntro", "AxmPropDisjLeft", "AxmPropDisjRight", "AxmPropDisjElim",
+         "AxmPropNegElim", "AxmPropNegIntro", "AxmPropExFalso", "AxmPropExcludedMiddle",
+         "AxmPropVerum", "DefIff", "AxmDiscourseNonEmpty", "AxmLeftInSound", "AxmRightInSound",
+         "AxmExtensionality", "AxmHeredity", "AxmExponent", "AxmRegularity", "AxmSizeLimitation",
+         "AxmOmegaIsSet", "AxmUniversalClassIsUniverseBackup", "AxmTarskiUniverses", "AxmUnion",
+         "RulModusPonens", "RulForallInstantiation", "RulExistsInstantiation",
+         "RulForallAbstraction", "RulExistsAbstraction", "RulGeneralisation",
+         "RulClassComprehension", "AxmSoundnessOfFullTheory", "AxmCompletenessOfFullTheory",
+         "AxmSemanticCompletenessOfFullTheory", "AxmNegationCompletenessOfFullTheory",
+         "AxmBaseSubtheoryOfFull", "AxmSoundnessOfBaseTheory"]
+      val unknown =
+        List.map (fn n => n ^ ": table row for an unknown entry")
+          (List.filter (fn n => not (List.exists (fn m => m = n) names)) table_names)
+      val all_problems = problems @ unknown
+      fun count p = List.length (List.filter p entries)
+      fun is_proved (n, _) = case proof_of n of Proved _ => true | _ => false
+      fun is_rule (n, _) = case proof_of n of Rule _ => true | _ => false
+    in
+      if null all_problems then
+        print ("[EntryProofs] " ^ Int.toString (count is_proved) ^ " entries with a kernel proof term, "
+               ^ Int.toString (count is_rule) ^ " inference rules, "
+               ^ Int.toString (List.length entries - count is_proved - count is_rule)
+               ^ " without a proof term (reason stated); all checked.\n")
+      else
+        raise Fail ("EntryProofs.check_all:\n  " ^ String.concatWith "\n  " all_problems)
+    end
+end;
+
+val _ = EntryProofs.check_all ();

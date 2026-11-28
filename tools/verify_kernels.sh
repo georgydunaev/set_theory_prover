@@ -11,13 +11,16 @@
 # Fast mode:
 #   1. MKTD1 kernel layers 00-07 compile, with the sealed Thm (structure ThmWithPrf :> THM_KERNEL)
 #   2. negative test: forging (stmt, prf) : Thm must be a type error
+#  2c. negative test: a formula bound as a Prf must be a type error
 #  2b. negative test: new_general_definition with body FBot outside the kernel allowlist
 #   3. MKTD2 chain loads: all theorem records, context well-formedness, eliminable postulates,
 #      nbg_compiler, variant_bridge
 #   3b. MKTD2 assistant (higher_order_assistant.ML): .nbg programs, bridge, TProp cross-check
 #   4. MKTD2 formation-rule slice (tests/sml_slices/slice_e_mktd2_formation_rules.ML)
 #   5. docs/MKTD2_AXIOM_FOOTPRINT.txt is up to date with the sources
-# Full mode additionally loads program/newchecker/all.ML (every MKTD1 entry and proof).
+#  4g. proof-term slice (tests/sml_slices/slice_k_proof_terms.ML)
+# Full mode additionally loads program/newchecker/all.ML (every MKTD1 entry and proof; it runs
+# EntryProofs.check_all, which checks the proof term of every catalog entry).
 #
 # On success writes build/KERNEL_PASS.json {commit, dirty, date, mode}.  Exit status 0 = pass.
 
@@ -59,6 +62,15 @@ val _ = (KernelDefinitions.new_general_definition
 EOF2
 (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/gdef.ML" </dev/null > "${TMP}/gdef.log" 2>&1)
 if grep -q "GDEF_REJECTED.*allowlist" "${TMP}/gdef.log"; then ok; else bad "${TMP}/gdef.log"; fi
+
+# 2c. a formula is not a proof: binding one as a Prf must be a type error (2026-11-28: the
+#     site showed the formula constructor "TpProper (X)" as the proof term of 3.03)
+step "2c. a formula in place of a proof term is a type error"
+cp "${TMP}/k07.ML" "${TMP}/notprf.ML"
+echo 'val not_a_proof : Prf = EInject (HP (TpProper (EVar GlobVar.vK)));' >> "${TMP}/notprf.ML"
+if (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/notprf.ML" </dev/null > "${TMP}/notprf.log" 2>&1); then
+  bad "${TMP}/notprf.log"
+elif grep -q "Pattern and expression have incompatible types" "${TMP}/notprf.log"; then ok; else bad "${TMP}/notprf.log"; fi
 
 # 3. MKTD2 chain
 step "3. MKTD2 chain (all records, context, postulates, bridge)"
@@ -106,6 +118,10 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/sli
 step "4f. MKTD2 adversarial slice (audit 2026-11-26, TKT-024)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_j_mktd2_adversarial.ML </dev/null > "${TMP}/j.log" 2>&1) \
    && grep -q "^slice_j: \([0-9]*\)/\1 passed" "${TMP}/j.log"; then ok; else bad "${TMP}/j.log"; fi
+
+step "4g. proof terms are proof terms (typed Prf, derive, every definition)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_k_proof_terms.ML </dev/null > "${TMP}/k.log" 2>&1) \
+   && grep -q "^slice_k: \([0-9]*\)/\1 passed" "${TMP}/k.log"; then ok; else bad "${TMP}/k.log"; fi
 
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"

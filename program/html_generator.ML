@@ -1606,68 +1606,22 @@ fun sort_to_status (s: Entry_Sort) : string =
 (* [WHY] "Verified" is earned, not assigned by entry sort: an entry is Verified only when its linked
    kernel witness proves exactly the entry formula, (F, [] |- formula). Until 2026-11-25 every YThm
    entry was labelled Verified unconditionally. *)
+(* [WHY] The proof terms come from types/entry_proofs.ML, where each one is a typed Thm value
+   checked against its entry when the library loads; this file only prints them. *)
 datatype witness_check = WitnessProves | WitnessDiffers | NoWitness;
 
-fun raw_kernel_witness (ename: string) : Thm option =
-  case ename of
-      "ThmEmptySetIsSubclass"        => SOME thm_emptyset_subclass_all
-    | "AxmTarskiUniverses"           => SOME (Thm.TarskiAx ())
-    | "AxmUnion"                     => SOME (Thm.UnionSetAx ())
-    | "AxmIntensionality"            => SOME thm_3_11_intensionality
-    | "ThmOrdinalsIsOrdinal"         => SOME thm_on_is_ordinal
-    | "ThmFamilyEvaluation"          => SOME thm_3_37_family_eval_when_defined
-    | "DefSigmaModel"                => SOME thm_3_38_sigma_model
-    | "DefPiPredicateModel"          => SOME thm_3_39_pi_predicate_model
-    | "ThmUniversalClassInductive"   => SOME thm_3_58_v_inductive
-    | "ThmOmegaInductive"            => SOME thm_3_59_omega_inductive
-    | "ThmOrdinalsInductive"         => SOME thm_3_60_on_inductive
-    | "ThmOmegaTransitive"           => SOME thm_3_61_omega_transitive
-    | "ThmOmegaOrdinal"              => SOME thm_3_62_omega_ordinal
-    | "ThmOmegaInOrdinals"           => SOME thm_3_63_omega_in_on
-    | "ThmOmegaCardinal"             => SOME thm_3_65_omega_cardinal
-    | "ThmOrdinalsCardinal"          => SOME thm_3_66_on_card_sub_on
-    | "ThmUniversalClassNotCardinal" => SOME thm_3_67_v_not_cardinal
-    | "ThmUniversalClassIsUniverse"  => SOME (v_universe_thm ())
-    | "ThmTransitiveClassInduction"  => SOME thm_3_71_transitive_class_induction
-    | "ThmDunaevFirstProjection"     => SOME thm_3_77_dunaev_pr1_sub
-    | "ThmDunaevSecondProjection"    => SOME thm_3_78_dunaev_pr2_sub
-    | "ThmUniverseInterOnIsOrdinal"  => SOME thm_step0_universe_inter_on_is_ordinal
-    | "ThmUniverseUnionClosedFromIndexedUnion" => SOME thm_step1a_union_closed_from_indexed_union
-    | "ThmUniverseInterOnIsLimitOrdinal" => SOME thm_step1c_kappa_is_limit_ord
-    | "ThmVonNeumannStageSubUniverse" => SOME thm_step2_v_kappa_sub_u
-    | "ThmUniverseSubVonNeumannStage" => SOME thm_step3_u_sub_v_kappa
-    | "ThmUniverseEqVonNeumannStageInterOn" => SOME thm_universe_eq_canonical_v_inter_on
-    | "ThmTransfiniteApproxCoherence" => SOME thm_transfinite_approx_coherence
-    | "ThmTransfiniteRecursionEquation" => SOME thm_transfinite_recursion_equation
-    | "ThmTransfiniteRecursionUniqueness" => SOME thm_transfinite_recursion_uniqueness
-    | "ThmVonNeumannHierarchyByTransfiniteRecursion" => SOME thm_von_neumann_hierarchy_by_recursion
-    | "ThmReducedVarSubstLaws"       => SOME thm_reduced_var_subst_laws
-    | "ThmLoeb"                      => SOME IncompletenessMKTD1Kernel.sequent_5_01_loeb
-    | "ThmSecondIncompleteness"      => SOME IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness
-    | _                              => NONE;
-
-(* "Proof Constructor" / "SML Kernel AST": generated from the linked kernel witness (root
-   constructor of its proof term); the hand table is only a fallback for entries without one. *)
-fun entry_formula (ename: string) : Truth.Expression option =
-  case List.find (fn (n, _) => n = ename) entry_registry of
-      SOME (_, mk) => (case #field_data (mk ()) of DFm f => SOME (f ()) | _ => NONE)
-    | NONE => NONE;
+val raw_kernel_witness = EntryProofs.raw_witness;
+val entry_formula = EntryProofs.entry_formula;
 
 fun check_witness (ename: string) : witness_check =
-  case (raw_kernel_witness ename, entry_formula ename) of
-      (SOME th, SOME f) =>
-        if Thm.Stmt_Expression th = Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote f)
-        then WitnessProves else WitnessDiffers
-    | (SOME _, NONE) => WitnessDiffers
-    | (NONE, _) => NoWitness;
-
+  case EntryProofs.check_witness ename of
+      EntryProofs.WitnessProves => WitnessProves
+    | EntryProofs.WitnessStatesOther => WitnessDiffers
+    | EntryProofs.NoWitness => NoWitness;
 
 (* Only a witness that proves the displayed statement is shown as its proof (proof term, axioms and
-   definitions used, node count); a mismatching witness is reported by the export instead. *)
-fun lookup_thm_kernel_witness (ename: string) : Thm option =
-  case check_witness ename of
-      WitnessProves => raw_kernel_witness ename
-    | _ => NONE;
+   definitions used, node count). *)
+val lookup_thm_kernel_witness = EntryProofs.witness;
 
 fun sort_to_proof_for_entry (ename: string, title: string, s: Entry_Sort) : string =
   let
@@ -2199,157 +2153,9 @@ fun section_info num_str =
   else
     ("sec-5", "5. Incompleteness-Related Statements (" ^ sec5_range_html ^ ")", "Formalized L\195\182b's theorem and G\195\182del's second incompleteness theorem.");
 
-(* [WHY] Fallback only: lookup_prf_constructor (below) prints the root of the linked kernel
-   witness when there is one. Rows name existing kernel constructors or definitions; an entry
-   without a kernel counterpart says so instead of naming an invented constructor. *)
-fun prf_constructor_table (ename: string) : string =
-  case ename of
-      "AxmPropWeakening"             => "PA1_prf (\206\147, A, B)"
-    | "AxmPropFrege"                 => "PA2_prf (\206\147, A, B, C)"
-    | "AxmPropConjLeft"              => "PA3_prf (\206\147, A, B)"
-    | "AxmPropConjRight"             => "PA4_prf (\206\147, A, B)"
-    | "AxmPropConjIntro"             => "PA5_prf (\206\147, A, B)"
-    | "AxmPropDisjLeft"              => "PA6_prf (\206\147, A, B)"
-    | "AxmPropDisjRight"             => "PA7_prf (\206\147, A, B)"
-    | "AxmPropDisjElim"              => "PA8_prf (\206\147, A, B, C)"
-    | "AxmPropNegElim"               => "PA9_prf (\206\147, A)"
-    | "AxmPropNegIntro"              => "PA10_prf (\206\147, A, B)"
-    | "AxmPropExFalso"               => "PA11_prf (\206\147, A)"
-    | "AxmPropExcludedMiddle"        => "PA12_prf (\206\147, A)"
-    | "AxmPropVerum"                 => "PA13_prf (\206\147)"
-    | "RulModusPonens"               => "PMP_prf (p, q)"
-    | "DefIff"                       => "PIffDef_prf (\206\147, \240\157\155\130, \240\157\155\131)"
-    | "AxmDiscourseNonEmpty"         => "PA0_prf (x)"
-    | "RulForallInstantiation"       => "PForaL_prf (\207\134, T, x, p)"
-    | "RulExistsInstantiation"       => "PExisR_prf (\207\134, T, x, p)"
-    | "RulForallAbstraction"         => "PForaR_prf (\207\134, x, x', T, p)"
-    | "RulExistsAbstraction"         => "PExisL_prf (\207\134, x, x', T, p)"
-    | "RulGeneralisation"            => "PForaR_prf"
-    | "RulClassComprehension"        => "PComprAx_prf (\207\134)"
-    | "DefIsSet"                     => "PSetDef_prf (B, x)"
-    | "DefIsProperClass"             => "TpProper (X)"
-    | "DefEmptySet"                  => "CpEmptySet"
-    | "DefUniversalClass"            => "PUnivClassDef_prf (x)"
-    | "DefSubclass"                  => "PSubDef_prf (A, B, x)"
-    | "ThmEmptySetIsSubclass"        => "PForaR_prf (\206\147, X, X, Class, PMP_prf (PForaR_prf (\206\147, z, z, Class, PImplR_prf (PMP_prf (PA11_prf (\206\147, z \226\136\136 \226\136\133), PIdent_prf (z \226\136\136 \226\136\133)))), PSubDef_prf (\226\136\133, X, z)))"
-    | "AxmLeftInSound"               => "PLeftInSoundAx_prf (X, Y, Z)"
-    | "AxmRightInSound"              => "PRightInSoundAx_prf (X, Y, W)"
-    | "AxmExtensionality"            => "PKernelDef_prf (\"DefClassEq\")"
-    | "AxmIntensionality"            => "thm_3_11_intensionality (PForaR_prf / PImplR_prf / PComprAx_prf / PLeftInSoundAx_prf)"
-    | "AxmHeredity"                  => "PHeredityAx_prf (A, B)"
-    | "AxmExponent"                  => "PPowSetAx_prf (X)"
-    | "AxmRegularity"                => "PEpsIndAx_prf (X)"
-    | "DefTransitiveClass"           => "PTransDef_prf (A, B)"
-    | "DefOrdinalClass"              => "TpOrd (X)"
-    | "DefClassOfOrdinals"           => "CpOn"
-    | "ThmOrdinalsIsOrdinal"         => "(no kernel proof term linked)"
-    | "DefUnaryUnion"                => "CpUnion (A)"
-    | "DefUnaryIntersection"         => "CpInter (A)"
-    | "DefBigDomain"                 => "CpDom (R)"
-    | "DefClassConditional"          => "EIf (\207\134, A, B)"
-    | "DefSimpleConditional"         => "EIf (\207\134, a, b)"
-    | "DefDependentConditional"      => "EIfDep (\207\134, a, b)"
-    | "DefValueAtArg"                => "CpValOf (F, X)"
-    | "DefRelationalImage"           => "CpImage (R, X)"
-    | "DefIsSingleton"               => "TpSingleton (X)"
-    | "DefIsSetValued"               => "TpSetValued (F)"
-    | "DefHasConcentratedValues"     => "TpConcentrated (F)"
-    | "DefFlatValues"                => "TpFlat (F)"
-    | "DefFamily"                    => "TpFamily (F)"
-    | "DefClassFunction"             => "TpClassFunc (F)"
-    | "DefInjectiveClassFunction"    => "TpInjective (F)"
-    | "DefInjectiveFunction"         => "TpInjective (F)"
-    | "DefSetFunction"               => "TpFunc (f)"
-    | "DefSemiSingleton"             => "PSemiSingletonDef_prf (s, x, y)"
-    | "DefSemiSingletonSubclass"     => "PSemiSingletonSubclassDef_prf (s, A)"
-    | "ThmFamilyEvaluation"          => "thm_3_37_family_eval_when_defined (PKernelDef_prf DefBigDomain, DefValueAtArg / PComprAx_prf / PIfTrueAx_prf)"
-    | "DefSigmaModel"                => "thm_3_38_sigma_model (types/family_models.ML: PComprAx_prf, thm_dunaev_pair_set, thm_dunaev_opair_injective)"
-    | "DefPiPredicateModel"          => "thm_3_39_pi_predicate_model (PForaR_prf / PImplR_prf / PForaL_prf)"
-    | "DefCardLessEq"                => "TpLessEq (A, B)"
-    | "DefCardinality"               => "CpCard (X)"
-    | "DefCardLess"                  => "TpLess (A, B)"
-    | "AxmSizeLimitation"            => "PSizeLimAx_prf (X)"
-    | "DefHereditaryClass"           => "PHereditaryDef_prf (A, B, X)"
-    | "DefPowerfulClass"             => "PPowerfulDef_prf (U, B)"
-    | "DefPairfulClass"              => "PPairfulDef_prf (U, A, B)"
-    | "DefTightClass"                => "PTightDef_prf (U, B)"
-    | "DefSingletonSet"              => "CpSingleton (x)"
-    | "DefUnorderedPair"             => "CpUPair (x, y)"
-    | "DefNaturalNumberModels"       => "PNatModelDef_prf (M, n)"
-    | "DefClassLists"                => "CpOPair (A, B)"
-    | "DefKuratowskiPair"            => "PKernelDef_prf (\"DefKuratowskiPair\")"
-    | "DefBinaryUnion"               => "CpBinUnion (A, B)"
-    | "DefBinaryIntersection"        => "CpBinInter (A, B)"
-    | "DefInductiveClass"            => "TpInd (X)"
-    | "DefOmega"                     => "CpOmega"
-    | "AxmOmegaIsSet"                => "POmegaSetAx_prf"
-    | "ThmUniversalClassInductive"   => "thm_3_58_v_inductive (PKernelDef_prf DefInductiveClass / PUnionSetAx_prf / PPairSetAx_prf / PForaR_prf)"
-    | "ThmOmegaInductive"            => "thm_3_59_omega_inductive (PKernelDef_prf / PAndR_prf / PForaR_prf)"
-    | "ThmOrdinalsInductive"         => "thm_3_60_on_inductive (PKernelDef_prf / PPowSetAx_prf / PHeredityAx_prf / PComprAx_prf)"
-    | "ThmOmegaTransitive"           => "thm_3_61_omega_transitive (PTransDef_prf / PSubDef_prf / PComprAx_prf)"
-    | "ThmOmegaOrdinal"              => "thm_3_62_omega_ordinal (types/universe_definitions.ML, section 14)"
-    | "ThmOmegaInOrdinals"           => "thm_3_63_omega_in_on (PMP_prf / POmegaSetAx_prf / PComprAx_prf)"
-    | "DefIsCardinal"                => "thm_3_64_is_cardinal_def (PKernelDef_prf)"
-    | "ThmOmegaCardinal"             => "thm_3_65_omega_cardinal (types/omega_cardinal.ML: |omega| = omega by EpsIndAx, finite pigeonhole and the identity on omega)"
-    | "ThmOrdinalsCardinal"          => "thm_3_66_on_card_sub_on (K := V; PSizeLimAx_prf / PCardLessOrderAx_prf / PKernelDef_prf)"
-    | "ThmUniversalClassNotCardinal" => "thm_3_67_v_not_cardinal (PNegR_prf / PPairSetAx_prf / PLeftInSoundAx_prf / PKernelDef_prf)"
-    | "DefGrothendieckUniverse"      => "PUniverseDef_prf (U)"
-    | "ThmUniversalClassIsUniverse"  => "v_universe_thm (PAndR_prf / POmegaSetAx_prf / PHeredityAx_prf / PPowSetAx_prf / PSizeLimAx_prf / PPairSetAx_prf)"
-    | "AxmUniversalClassIsUniverseBackup" => "PVUniverseAx_prf"
-    | "AxmTarskiUniverses"           => "PTarskiAx_prf"
-    | "AxmUnion"                     => "PUnionSetAx_prf"
-    | "ThmTransitiveClassInduction"  => "thm_3_71_transitive_class_induction (PForaR_prf / PEpsIndAx_prf / PComprAx_prf / PSubDef_prf)"
-    | "AxmSoundnessOfBaseTheory"     => "TpHolds (s)"
-    | "AxmSoundnessOfFullTheory"     => "PCredo_prf (p)"
-    | "AxmCompletenessOfFullTheory"  => "POmnis_prf (p)"
-    | "AxmSemanticCompletenessOfFullTheory" => "(metatheorem: holds by the definition of F; not a kernel rule)"
-    | "AxmNegationCompletenessOfFullTheory" => "(metatheorem: holds by the definition of F; not a kernel rule)"
-    | "AxmBaseSubtheoryOfFull"       => "(metatheorem: holds by the definition of F; not a kernel rule)"
-    | "DefDunaevOrderedPair"         => "CpOPair (A, B)"
-    | "ThmDunaevFirstProjection"     => "thm_3_77_dunaev_pr1_sub (PForaR_prf / PEqDef_prf / PSubDef_prf / PComprAx_prf / POrL_prf / PExisL_prf)"
-    | "ThmDunaevSecondProjection"    => "thm_3_78_dunaev_pr2_sub (PForaR_prf / PEqDef_prf / PSubDef_prf / PComprAx_prf / POrL_prf / PExisL_prf)"
-    | "DefLimitOrdinal"              => "PKernelDef_prf (def_limit_ord_cert, [A, B])"
-    | "DefIndexedUnionClosed"        => "PKernelDef_prf (def_indexed_union_closed_cert, [U, I, f])"
-    | "DefVonNeumannStageLaws"       => "PKernelDef_prf (def_v_stage_laws_cert, [V, A, B, Y])"
-    | "DefVonNeumannStageGraph"      => "PKernelDef_prf (def_v_stage_graph_cert, [V])"
-    | "DefSetRankLaws"               => "PKernelDef_prf (def_rank_laws_cert, [R, V, x, y, z])"
-    | "DefSetRankGraph"              => "PKernelDef_prf (def_rank_graph_cert, [R])"
-    | "ThmUniverseInterOnIsOrdinal"  => "(no kernel proof term linked)"
-    | "ThmUniverseUnionClosedFromIndexedUnion" => "(no kernel proof term linked)"
-    | "ThmUniverseInterOnIsLimitOrdinal" => "thm_step1c_kappa_is_limit_ord (PForaR_prf / PKernelDef_prf / PEpsIndAx_prf / PPairfulDef_prf)"
-    | "ThmVonNeumannStageSubUniverse" => "thm_step2_v_kappa_sub_u (PForaR_prf / PEpsIndAx_prf / PPowerfulDef_prf / PSubDef_prf)"
-    | "ThmUniverseSubVonNeumannStage" => "thm_step3_u_sub_v_kappa (PForaR_prf / PEpsIndAx_prf / PKernelDef_prf / PSubDef_prf)"
-    | "ThmUniverseEqVonNeumannStageInterOn" => "thm_universe_eq_canonical_v_inter_on (PForaR_prf / PEqDef_prf / PAndR_prf)"
-    | "DefDomainRestriction"         => "PKernelDef_prf (def_domain_restriction_cert, [F, A, z])"
-    | "DefTransfiniteApproximation"  => "PKernelDef_prf (def_transfinite_approx_cert, [G, g, B, X])"
-    | "DefTransfiniteRecursionGraph" => "PKernelDef_prf (def_transfinite_rec_graph_cert, [G, g])"
-    | "DefVonNeumannStepGenerator"   => "PKernelDef_prf (def_von_neumann_step_g_cert, [f, Y, B])"
-    | "ThmTransfiniteApproxCoherence" => "(no kernel proof term linked)"
-    | "ThmTransfiniteRecursionEquation" => "(no kernel proof term linked)"
-    | "ThmTransfiniteRecursionUniqueness" => "thm_transfinite_recursion_uniqueness (PForaR_prf / PEqDef_prf / PLeftInSoundAx_prf)"
-    | "ThmVonNeumannHierarchyByTransfiniteRecursion" => "(no kernel proof term linked)"
-    | "DefPowerClass"                => "PKernelDef_prf (def_power_class_cert, [K, x])"
-    | "DefMetaInstantiation"         => "PKernelDef_prf (\"DefMetaInstantiation\")"
-    | "DefMetaGeneralisation"        => "PKernelDef_prf (\"DefMetaGeneralisation\")"
-    | "DefMetaConecessitation"       => "PKernelDef_prf (\"DefMetaConecessitation\")"
-    | "DefAtMostOneBinder"           => "PKernelDef_prf (\"DefAtMostOneBinder\")"
-    | "DefExistsUniqueBinder"        => "PKernelDef_prf (\"DefExistsUniqueBinder\")"
-    | "AxmMetaClassComprehension"    => "PKernelDef_prf (\"AxmMetaClassComprehension\")"
-    | "DefReducedVarSubst"           => "PKernelDef_prf (def_reduced_var_subst_cert, [t, x, v, u])"
-    | "ThmReducedVarSubstLaws"       => "thm_reduced_var_subst_laws (PForaR_prf / PKernelDef_prf / PComprAx_prf / PEqDef_prf)"
-    | "ThmLoeb"                      => "IncompletenessMKTD1Kernel.sequent_5_01_loeb (PKernelDef_prf / PAndR_prf) + IncompletenessMechanization.derive_loeb_trace"
-    | "ThmSecondIncompleteness"      => "IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness (PKernelDef_prf / PAndR_prf) + IncompletenessMechanization.derive_second_incompleteness_trace"
-    | _                              => ename;
-
-
-
-fun lookup_prf_constructor (ename: string) : string =
-  case lookup_thm_kernel_witness ename of
-      SOME th => Thm.prf_tree_summary 0 (Thm.prf th)
-    | NONE =>
-        (case check_witness ename of
-             WitnessDiffers => "(the linked kernel proof has a different statement; see GitLab #8101)"
-           | _ => prf_constructor_table ename)
+(* [WHY] No hand-written proof strings: until 2026-11-28 a string table here showed formula
+   constructors such as "TpProper (X)" (3.03) as proof terms. *)
+fun lookup_prf_constructor (ename: string) : string = EntryProofs.summary ename;
 
 fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list) =
   case lookup_thm_kernel_witness ename of
@@ -2439,7 +2245,7 @@ fun render_proof_term_row base_href ename =
       if ename = "ThmLoeb" then
         (case lookup_thm_kernel_witness ename of
             SOME th =>
-              "(* MKTD1 kernel witness (IncompletenessMKTD1Kernel.sequent_5_01_loeb): *)\n" ^
+              "(* MKTD1 kernel proof: first conjunct of IncompletenessMKTD1Kernel.sequent_5_01_loeb, which rests on the unchecked postulate ThmLoeb: *)\n" ^
               Thm.prf_tree_summary 4 (Thm.prf th) ^ "\n\n" ^
               "(* Informal proof outline, NOT kernel-checked (toy model in incompleteness.ML): *)\n" ^
               IncompletenessMechanization.format_loeb_trace
@@ -2450,7 +2256,7 @@ fun render_proof_term_row base_href ename =
       else if ename = "ThmSecondIncompleteness" then
         (case lookup_thm_kernel_witness ename of
             SOME th =>
-              "(* MKTD1 kernel witness (IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness): *)\n" ^
+              "(* MKTD1 kernel proof: first conjunct of IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness, which rests on the unchecked postulates ThmSecondIncompleteness and ThmLoeb: *)\n" ^
               Thm.prf_tree_summary 4 (Thm.prf th) ^ "\n\n" ^
               "(* Informal proof outline, NOT kernel-checked (toy model in incompleteness.ML): *)\n" ^
               IncompletenessMechanization.format_second_incompleteness_trace
@@ -3366,7 +3172,7 @@ fun render_plain_text_entry ((num, title, status, formula, side_cond, comment_st
     "[" ^ c_num ^ " / " ^ ename ^ "] " ^ c_title ^ " (" ^ c_status ^ ")\n" ^
     "  Name:            " ^ ename ^ "\n" ^
     "  Formula [0]:     " ^ c_formula ^ "\n" ^
-    "  SML Kernel AST:  " ^ lookup_prf_constructor ename ^ "\n" ^
+    "  Proof Term:      " ^ lookup_prf_constructor ename ^ "\n" ^
     (case axms_plain of
          NONE => ""
        | SOME (a, d, n) =>
@@ -3400,7 +3206,7 @@ fun render_markdown_entry ((num, title, status, formula, side_cond, comment_str)
     "- **Identifier:** `" ^ ename ^ "` (entry `" ^ c_num ^ "`, kind: `" ^ c_status ^ "`, status: `" ^ c_proof ^ "`)\n" ^
     "- **Formula (Unicode):** `" ^ c_formula ^ "`\n" ^
     "- **Scheme of Types (Unicode):** `" ^ c_ast ^ "`\n" ^
-    "- **Proof Constructor:** `" ^ lookup_prf_constructor ename ^ "`\n" ^
+    "- **Proof Term:** `" ^ lookup_prf_constructor ename ^ "`\n" ^
     (case axms_plain of
          NONE => ""
        | SOME (a, d, n) =>

@@ -7,6 +7,8 @@ val _ = PolyML.use "types/foundations.ML";
 val _ = PolyML.use "fformulas.ML";
 *)
 val _ = PolyML.use "types/entries.ML";
+(* the typed proof term of every entry; checks all of them when loaded *)
+val _ = PolyML.use "types/entry_proofs.ML";
 
 
 
