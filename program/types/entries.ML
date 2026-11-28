@@ -212,7 +212,7 @@ fun FA_rul_entry () : Entry =
   field_title       = "Forall Abstraction",
   field_yty         = YRul,
   field_data        = DRul (FA_rul),
-  field_opt_comment = SOME "Inference rule schema of Universal Abstraction (Bernays' first quantifier rule, specialized to theorem derivations with empty undischarged context \206\147 = []): from \226\138\162 \240\157\155\131 \226\128\148\226\134\146 \240\157\155\130 infer \226\138\162 \240\157\155\131 \226\128\148\226\134\146 \226\136\128(x:X)\240\157\155\130, with formula freshness side condition NFV(X, x, \240\157\155\131) (x not free in \240\157\155\131). Under non-empty contexts \206\147, the kernel rule PForaR_prf additionally enforces \194\172Ctx.IFV(x, \206\147).",
+  field_opt_comment = SOME ("Bernays' first quantifier rule, stated for theorems (empty context \206\147 = []). With a non-empty context the kernel rule also requires that x is not free in \206\147 (\194\172Ctx.IFV(x, \206\147))."),
   field_cmd         = Unit_id
 };
 
@@ -223,7 +223,7 @@ fun EA_rul_entry () : Entry =
   field_title       = "Exists Abstraction",
   field_yty         = YRul,
   field_data        = DRul (EA_rul),
-  field_opt_comment = SOME "Inference rule schema of Existential Elimination (Bernays' second quantifier rule, specialized to theorem derivations with empty undischarged context \206\147 = []): from \226\138\162 \240\157\155\130 \226\128\148\226\134\146 \240\157\155\131 infer \226\138\162 (\226\136\131(x:X)\240\157\155\130) \226\128\148\226\134\146 \240\157\155\131, with formula freshness side condition NFV(X, x, \240\157\155\131) (x not free in \240\157\155\131). Under non-empty contexts \206\147, the kernel rule PExisL_prf additionally enforces \194\172Ctx.IFV(x, \206\147).",
+  field_opt_comment = SOME ("Bernays' second quantifier rule, stated for theorems (empty context \206\147 = []). With a non-empty context the kernel rule also requires that x is not free in \206\147 (\194\172Ctx.IFV(x, \206\147))."),
   field_cmd         = Unit_id
 };
 
@@ -234,7 +234,7 @@ fun Generalisation_rul_entry () : Entry =
     ),
   field_yty         = YRul,
   field_data        = DRul (Generalisation_rul),
-  field_opt_comment = SOME "Admissible theorem-level inference rule schema of Generalisation (specialized to empty undischarged hypothesis context \206\147 = [], where \194\172Ctx.IFV(x, []) holds vacuously): from theorem \226\138\162 \240\157\155\130 infer \226\138\162 \226\136\128(x:X)\240\157\155\130 (derivable from 1.13 AxmPropVerum and 2.04 RulForallAbstraction with \240\157\155\131 := \226\138\164). For derivations under arbitrary contexts \206\147, see 4.02 AxmMetaGeneralisation, which explicitly requires the context freshness side condition \194\172Ctx.IFV(v, \206\147).",
+  field_opt_comment = SOME ("Stated for theorems (empty context, where \194\172Ctx.IFV(x, []) holds trivially). It is derivable from 1.13 and 2.04 with \240\157\155\131 := \226\138\164. For a non-empty context \206\147 see 4.02, which requires \194\172Ctx.IFV(v, \206\147)."),
   field_cmd         = Unit_id
 };
 
@@ -270,7 +270,7 @@ fun isSet_def_entry () : Entry = (
     ),
   field_yty         = YDef,
   field_data        = DFm (isSet_def_fm),
-  field_opt_comment = SOME "Standard conservative definition defining predicate (X set) \226\159\183 \226\136\131(Y:Class)(X \226\136\136 Y) (certified via KernelDefinitions :> KERNEL_DEFINITIONS). By the Conservativity Theorem for first-order logic, introducing a new predicate symbol via an explicit biconditional with no extra free variables on the right-hand side yields a conservative extension.",
+  field_opt_comment = SOME ("A conservative definition: the new predicate is introduced by an equivalence whose right-hand side has no other free variables."),
   field_cmd         = Unit_id
 });
 
@@ -353,7 +353,7 @@ fun left_in_sound_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (left_in_sound_axm_fm),
-  field_opt_comment = SOME "Admissible axiom: retained as a primitive kernel axiom (PLeftInSoundAx_prf, converse of 3.10 ThmExtensionality), though derivable from the kernel's class equality definition DefClassEq (EqDef: X = Y \226\159\183 (X \226\138\134 Y \226\136\167 Y \226\138\134 X)) and 3.06 DefSubclass. (Note: the historical identifier AxmLeftInSound refers to X = Y appearing on the left of the implication arrow \226\128\148\226\134\146, whereas in the membership literals z \226\136\136 X and z \226\136\136 Y the equal classes X and Y stand in the right/container argument position.)",
+  field_opt_comment = SOME ("A primitive axiom of the kernel, although it can be derived from the definition of class equality (X = Y \226\159\183 ((X \226\138\134 Y) \226\136\167 (Y \226\138\134 X))) and 3.06. Its name refers to X = Y on the left of \226\128\148\226\134\146, not to the side of \226\136\136 on which X and Y stand."),
   field_cmd         = Unit_id
 };
 
@@ -368,7 +368,7 @@ fun right_in_sound_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (right_in_sound_axm_fm),
-  field_opt_comment = SOME "Element-position Leibniz congruence axiom for membership (PRightInSoundAx_prf): if X = Y, then X and Y belong to the same container classes W (X \226\136\136 W \226\159\183 Y \226\136\136 W). (Note: the historical identifier AxmRightInSound and its dual 3.08 AxmLeftInSound use the opposite left/right naming convention from the argument position of \226\136\136 in the title.)",
+  field_opt_comment = SOME ("Equal classes belong to the same classes. The names of 3.08 and 3.09 (LeftIn, RightIn) do not refer to the side of \226\136\136 on which X and Y stand."),
   field_cmd         = Unit_id
 };
 
@@ -384,7 +384,7 @@ fun extensionality_axm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (extensionality_axm_fm),
-  field_opt_comment = SOME "Class Extensionality: \226\136\128(X:Class)\226\136\128(Y:Class)((\226\136\128(z:Class)((z \226\136\136 X) \226\159\183 (z \226\136\136 Y))) \226\128\148\226\134\146 (X = Y)). Paired in the kernel with the conservative class-equality definition DefClassEq (EqDef / def_classeq_cert in 06_definitions.ML: \226\136\128(A:Class)\226\136\128(B:Class)((A = B) \226\159\183 ((A \226\138\134 B) \226\136\167 (B \226\138\134 A)))), which combines 3.10 ThmExtensionality with its converse 3.08 AxmLeftInSound via 3.06 DefSubclass.",
+  field_opt_comment = SOME ("Derived from the definition of class equality, (A = B) \226\159\183 ((A \226\138\134 B) \226\136\167 (B \226\138\134 A)), and 3.06. Its converse is 3.08."),
   field_cmd         = Unit_id
 };
 
@@ -400,7 +400,7 @@ fun intensionality_axm_entry () : Entry =
     ),
   field_yty         = YThm(**YAxm**),
   field_data        = DFm (intensionality_axm_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_3_11_intensionality : Thm; historical anchor identifier ThmIntensionality retained for link stability): if X and Y are sets and belong to the same classes W, instantiating W with the singleton comprehension class { u : Class | u = X } yields Y = X and hence X = Y.",
+  field_opt_comment = SOME ("Take W := {u | u = X}. X is a set, so X \226\136\136 W; hence Y \226\136\136 W, that is Y = X."),
   field_cmd         = Unit_id
 };
 
@@ -432,7 +432,7 @@ fun exponent_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (exponent_axm_fm),
-  field_opt_comment = SOME "Power-set sethood axiom (PPowSetAx_prf: \226\136\128(A:Class)((A set) \226\128\148\226\134\146 (\240\157\146\171(A) set))). Paired in the kernel with the conservative powerclass definition 3.99 DefPowerClass (PowClassDef / def_power_class_cert in 06_definitions.ML: \226\136\128(K:Class)(\240\157\146\171(K) = { x : Class | x \226\138\134 K })).",
+  field_opt_comment = SOME ("The power class \240\157\146\171(A) is defined in 3.99."),
   field_cmd         = Unit_id
 };
 
@@ -441,7 +441,7 @@ fun power_class_def_entry () : Entry =
   field_title       = "Powerclass operator",
   field_yty         = YDef,
   field_data        = DFm (power_class_def_fm),
-  field_opt_comment = SOME "Conservative class-operator definition (DefPowerClass, def_power_class_cert in 06_definitions.ML, PKernelDef_prf): defines the powerclass \240\157\146\171(K) = { x : Class | x \226\138\134 K } of any class K as the comprehension class of all set subclasses of K. Paired with the power-set sethood axiom 3.13 AxmExponent (\226\136\128(X:Class)((X set) \226\128\148\226\134\146 (\240\157\146\171(X) set))).",
+  field_opt_comment = SOME ("\240\157\146\171(K) consists of the sets x \226\138\134 K (a comprehension class has only sets as elements). For a set K it is a set by 3.13."),
   field_cmd         = Unit_id
 };
 
@@ -458,7 +458,7 @@ fun regularity_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (regularity_axm_fm),
-  field_opt_comment = SOME "Kernel Form (Cumulative \240\157\146\171-Induction): \226\136\128(X:Class)((\240\157\146\171(X) \226\138\134 X) \226\128\148\226\134\146 (V \226\138\134 X)) (with the immediate corollary that V is the only subclass of V equal to its powerclass). Classically equivalent (via X = V \\ A) to the textbook \226\136\136-minimal-element Regularity / Foundation formulation \226\136\128(A:Class)((A \226\137\160 \226\136\133) \226\128\148\226\134\146 \226\136\131(x:Class)((x \226\136\136 A) \226\136\167 ((x \226\136\169 A) = \226\136\133))).",
+  field_opt_comment = SOME ("Induction over the cumulative hierarchy. Classically equivalent (take X = V \\ A) to the usual form of regularity: every non-empty class A has an element x with x \226\136\169 A = \226\136\133. It follows that V is the only class X with \240\157\146\171(X) \226\138\134 X."),
   field_cmd         = Unit_id
 };
 
@@ -579,7 +579,7 @@ fun simple_if_then_else_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DShow (simple_if_then_else_def_entry_show),
-  field_opt_comment = SOME "Ambient metalogical / type-theoretic non-dependent conditional schema over Type (bridging MKTD1's metalevel sort hierarchy with MKTD2-theory's typed function space; in the object-level class language of MKTD1-theory, see 3.22 DefClassConditional IF \240\157\155\151 THEN A ELSE B FI and the kernel AST evaluation certificate def_simple_conditional_cert).",
+  field_opt_comment = SOME ("A polymorphic conditional on the elements of an arbitrary type T, given by its two computation rules. It belongs to the type-theoretic language (as in MKTD2); the conditional on classes in MKTD1 is 3.22, IF \240\157\155\151 THEN A ELSE B FI."),
   field_cmd         = Unit_id
 };
 
@@ -592,7 +592,7 @@ fun if_dep_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DShow (if_dep_def_entry_show),
-  field_opt_comment = SOME "Ambient metalogical / type-theoretic dependent conditional schema over (Bool \226\134\146 Type) (bridging MKTD1's metalevel sort hierarchy with MKTD2-theory's dependent product \206\160(b:Bool); in the object-level class language of MKTD1-theory, see 3.22 DefClassConditional and the kernel AST evaluation certificate def_dependent_conditional_cert).",
+  field_opt_comment = SOME ("The dependent version of 3.23: the type T(b) of the result depends on the Boolean b. The conditional on classes in MKTD1 is 3.22."),
   field_cmd         = Unit_id
 };
 
@@ -790,7 +790,7 @@ fun sigma_model_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (sigma_model_def_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_3_38_sigma_model : Thm, types/family_models.ML; historical identifier ThmSigmaModel retained for link stability alongside #ThmSigmaModel): (->) x and y are sets, so (x, y) is a set (thm_dunaev_pair_set) and lies in the comprehension class with a := x, b := y; (<-) comprehension gives (x, y) = (a, b), and Dunaev pair injectivity (thm_dunaev_opair_injective, 3.77-3.78) gives x = a and y = b.",
+  field_opt_comment = SOME ("(\226\134\146) x and y are sets, so (x, y) is a set and lies in the comprehension class with a := x, b := y. (\226\134\144) Comprehension gives (x, y) = (a, b), and injectivity of the Dunaev pair (3.77, 3.78) gives x = a and y = b."),
   field_cmd         = Unit_id
 };
 
@@ -836,7 +836,7 @@ fun less_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (less_def_entry_fm),
-  field_opt_comment = SOME "Strict cardinality order A \226\137\186 B \226\159\183 \194\172(B \226\137\188 A). Paired in the kernel with the cardinal-order reflection rule CardLessOrderAx (PCardLessOrderAx_prf in 06_definitions.ML: \226\136\128(A:Class)\226\136\128(B:Class)((|A| \226\137\186 |B|) \226\159\183 (A \226\137\186 B))), which embodies the Global Choice / von Neumann cardinal-equipollence principle |K| \226\137\136 K connecting 3.41 DefCardinality with 3.43 AxmSizeLimitation.",
+  field_opt_comment = SOME ("The kernel rule CardLessOrderAx, (|A| \226\137\186 |B|) \226\159\183 (A \226\137\186 B), connects this order with cardinalities (3.41) and is used with size limitation (3.43); it reflects global choice."),
   field_cmd         = Unit_id
 };
 
@@ -849,7 +849,7 @@ fun size_limitation_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (size_limitation_axm_entry_fm),
-  field_opt_comment = SOME "Von Neumann Limitation of Size in initial-ordinal form (PSizeLimAx_prf): a class X is a set (X \226\136\136 V) iff its initial-ordinal cardinality |X| (3.41 DefCardinality) is strictly smaller than |V| = On. Combined with the kernel's cardinal-order reflection rule CardLessOrderAx (PCardLessOrderAx_prf: (|A| \226\137\186 |B|) \226\159\183 (A \226\137\186 B), reflecting Global Choice V \226\137\136 On), this yields (X \226\136\136 V) \226\159\183 (X \226\137\186 V) and hence Tight(V) in 3.69.",
+  field_opt_comment = SOME ("Here |V| = On (3.66). With the kernel rule CardLessOrderAx, (|A| \226\137\186 |B|) \226\159\183 (A \226\137\186 B), it gives (X \226\136\136 V) \226\159\183 (X \226\137\186 V), which 3.69 uses to show that V is tight."),
   field_cmd         = Unit_id
 };
 
@@ -891,7 +891,7 @@ fun dunaev_opair_def_entry () : Entry =
   field_title       = "Ordered pair(Dunaev's tagged class pair)",
   field_yty         = YDef,
   field_data        = DFm (dunaev_opair_def_entry_fm),
-  field_opt_comment = SOME "Primitive-expanded form of Dunaev's tagged class ordered pair (A,B) = mark(A,1) \226\136\170 mark(B,2) from 3.51 DefClassLists (with 0 = \226\136\133, 1 = {\226\136\133}, 2 = {\226\136\133, {\226\136\133}} and tagged elements {{{{a}}}, n} = { {{{a}}}, n }), sound for arbitrary proper classes A, B (unlike the set-restricted Kuratowski pair in 3.52). Used as the canonical ordered pair (A, B) across class-level definitions (3.38, 3.77, 3.78, 3.91).",
+  field_opt_comment = SOME ("3.51 written out in primitive constructors, with 0 = \226\136\133, 1 = {\226\136\133}, 2 = {\226\136\133, {\226\136\133}}. This is the ordered pair (A, B) used in all definitions on classes (3.38, 3.77, 3.78, 3.91)."),
   field_cmd         = Unit_id
 };
 
@@ -901,7 +901,7 @@ fun dunaev_pr1_thm_entry () : Entry =
   field_title       = "First projection of Dunaev's tagged ordered pair",
   field_yty         = YThm,
   field_data        = DFm (dunaev_pr1_def_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_3_77_dunaev_pr1_sub : Thm with exact statement equality): recovers A from Dunaev's tagged ordered pair (A, B) via tag 1 = {\226\136\133} ({ a | {{{{a}}}, {\226\136\133}} \226\136\136 (A, B) } = A, matching pr1 in 3.51 DefClassLists and 3.91 DefDomainRestriction) without requiring A or B to be sets, and together with 3.78 yields Dunaev pair injectivity (thm_dunaev_opair_injective : (A, B) = (C, D) \226\128\148\226\134\146 (A = C \226\136\167 B = D)).",
+  field_opt_comment = SOME ("The first component is recovered by the tag 1 = {\226\136\133}, also when A and B are proper classes. With 3.78 this gives injectivity of the pair: (A, B) = (C, D) \226\128\148\226\134\146 ((A = C) \226\136\167 (B = D))."),
   field_cmd         = Unit_id
 };
 
@@ -911,7 +911,7 @@ fun dunaev_pr2_thm_entry () : Entry =
   field_title       = "Second projection of Dunaev's tagged ordered pair",
   field_yty         = YThm,
   field_data        = DFm (dunaev_pr2_def_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_3_78_dunaev_pr2_sub : Thm with exact statement equality): recovers B from Dunaev's tagged ordered pair (A, B) via tag 2 = {\226\136\133, {\226\136\133}} ({ b | {{{{b}}}, {\226\136\133, {\226\136\133}}} \226\136\136 (A, B) } = B, matching pr2 in 3.51 DefClassLists) without requiring A or B to be sets, and together with 3.77 yields Dunaev pair injectivity (thm_dunaev_opair_injective : (A, B) = (C, D) \226\128\148\226\134\146 (A = C \226\136\167 B = D)).",
+  field_opt_comment = SOME ("The second component is recovered by the tag 2 = {\226\136\133, {\226\136\133}}, also when A and B are proper classes. With 3.77 this gives injectivity of the pair."),
   field_cmd         = Unit_id
 };
 
@@ -931,7 +931,7 @@ fun indexed_union_closed_def_entry () : Entry =
   field_title       = "Indexed-union closure predicate",
   field_yty         = YDef,
   field_data        = DFm (indexed_union_closed_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefIndexedUnionClosed, PKernelDef_prf): a class U is closed under indexed unions (IndexedUnionClosed(U)) iff for every index set I in U and every class-function f with I c Dom(f) and relational image f[I] c U, the union U(f[I]) belongs to U.",
+  field_opt_comment = SOME ("The index class I is an element of U, hence a set."),
   field_cmd         = Unit_id
 };
 
@@ -971,7 +971,7 @@ fun set_rank_graph_def_entry () : Entry =
   field_title       = "Canonical Mirimanoff-von Neumann set rank graph",
   field_yty         = YDef,
   field_data        = DFm (set_rank_graph_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefSetRankGraph, PKernelDef_prf): SetRankGraph is the intersection of all class-functions R satisfying SetRankLaws(R, VStageGraph). Restricting R to class-functions (3.32 DefClassFunction) ensures via 3.29 DefHasConcentratedValues and 3.25 DefValueAtArg (U{y} = y) that each set x in Dom(R) is paired with the unique value y = R(x). In 3.89-3.90, SetRankLaws(R, V) is carried as an explicit antecedent hypothesis on the rank operator R.",
+  field_opt_comment = SOME ("SetRankGraph is the intersection of all class functions R with SetRankLaws(R, VStageGraph). As in 3.82, requiring a class function makes R(x) the unique y with (x, y) \226\136\136 R. 3.89-3.90 assume SetRankLaws(R, V) as a hypothesis."),
   field_cmd         = Unit_id
 };
 
@@ -981,7 +981,7 @@ fun universe_inter_on_ord_thm_entry () : Entry =
   field_title       = "Step 0 of U = V_(U n On): the ordinal trace U n On of a universe is an ordinal",
   field_yty         = YThm,
   field_data        = DFm (step0_universe_inter_on_ord_thm_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_step0_universe_inter_on_is_ordinal : Thm, accompanied in universe_definitions.ML by thm_step0_universe_emptyset_in_u : \226\136\128(U:Class)((U universe) \226\128\148\226\134\146 ((\226\136\133 \226\136\136 U) \226\136\167 ((\226\136\133 \226\136\136 (U \226\136\169 On)) \226\136\167 \194\172((U \226\136\169 On) = \226\136\133))))): if U is a universe, then U is transitive and On is an ordinal, so their binary intersection kappa = U n On is a transitive class of ordinals and hence an ordinal.",
+  field_opt_comment = SOME ("A universe U is transitive and On is an ordinal, so U \226\136\169 On is a transitive class of ordinals, hence an ordinal. A companion lemma gives \226\136\133 \226\136\136 U \226\136\169 On, so U \226\136\169 On is not empty."),
   field_cmd         = Unit_id
 };
 
@@ -1001,7 +1001,7 @@ fun universe_inter_on_is_limit_ord_thm_entry () : Entry =
   field_title       = "Step 1c of U = V_(U n On): the ordinal trace U n On of an union-closed universe is a nonzero limit ordinal",
   field_yty         = YThm,
   field_data        = DFm (step1c_kappa_is_limit_ord_thm_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_step1c_kappa_is_limit_ord : Thm): for any universe U closed under unary union, kappa = U n On is an ordinal, contains 0 (via thm_step0_universe_emptyset_in_u from \207\137 \226\136\136 U and Hereditary(U)), and is closed under ordinal successor B |-> B u {B} = U({B, {B}}) by pairing and union closure; therefore LimitOrd(U n On) holds.",
+  field_opt_comment = SOME ("U \226\136\169 On is an ordinal (3.85) that contains 0, and it is closed under the successor B \226\134\166 B \226\136\170 {B} = \226\139\131{B, {B}} by pairing and union closure; hence it is a limit ordinal."),
   field_cmd         = Unit_id
 };
 
@@ -1011,7 +1011,7 @@ fun v_stage_sub_universe_thm_entry () : Entry =
   field_title       = "Step 2 of U = V_(U n On): limit-stage inclusion V_(U n On) c= U from stage closure below U n On",
   field_yty         = YThm,
   field_data        = DFm (step2_v_kappa_sub_u_thm_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_step2_v_kappa_sub_u : Thm, accompanied in universe_definitions.ML by the base and successor step lemmas thm_step2_v_0_in_u, thm_step2_v_succ_in_u, and thm_step2_v_limit_fam_sub_u): under VStageLaws(V), Trans(U), LimitOrd(U n On), and the stage-closure premise \226\136\128B \226\136\136 (U n On), V(B) \226\136\136 U, unfolding the limit clause V(U n On) = U_{B \226\136\136 U n On} V(B) and applying transitivity of U yields V(U n On) c= U.",
+  field_opt_comment = SOME ("The limit clause gives V(U \226\136\169 On) = \226\139\131{V(B) | B \226\136\136 U \226\136\169 On}. Each V(B) is in U, and U is transitive, so V(U \226\136\169 On) \226\138\134 U."),
   field_cmd         = Unit_id
 };
 
@@ -1021,7 +1021,7 @@ fun universe_sub_v_stage_thm_entry () : Entry =
   field_title       = "Step 3 of U = V_(U n On): rank-bounded inclusion U c= V_(U n On) from stage and rank closure",
   field_yty         = YThm,
   field_data        = DFm (step3_u_sub_v_kappa_thm_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_step3_u_sub_v_kappa : Thm, accompanied in universe_definitions.ML by the inductive rank-successor step lemma thm_step3_rank_succ_in_u): under VStageLaws(V), SetRankLaws(R, V), LimitOrd(U n On), stage closure \226\136\128B \226\136\136 (U n On), V(B) \226\136\136 U, and rank closure \226\136\128x \226\136\136 U, R(x) \226\136\136 U, every a \226\136\136 U has R(a) \226\136\136 (U n On), R(a) u {R(a)} \226\136\136 (U n On) by limit closure, and a \226\136\136 V(R(a) u {R(a)}) c= V(U n On), concluding U c= V(U n On).",
+  field_opt_comment = SOME ("Every a \226\136\136 U has its rank R(a) in U \226\136\169 On, so R(a) \226\136\170 {R(a)} \226\136\136 U \226\136\169 On (a limit ordinal), and a \226\136\136 V(R(a) \226\136\170 {R(a)}) \226\138\134 V(U \226\136\169 On). Hence U \226\138\134 V(U \226\136\169 On)."),
   field_cmd         = Unit_id
 };
 
@@ -1071,7 +1071,7 @@ fun von_neumann_step_g_def_entry () : Entry =
   field_title       = "Von Neumann cumulative hierarchy transfinite step generator",
   field_yty         = YDef,
   field_data        = DFm (von_neumann_step_g_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (DefVonNeumannStepGenerator, PKernelDef_prf): VonNeumannStepG(f) = U { Y : Class | exists (B:Class), (B in Dom(f)) /\\ (Y = Pow(valOf(f, B))) } maps any set-sized ordinal approximation f to the union of the powersets of its values.",
+  field_opt_comment = SOME ("The union of the power classes of the values of f. Applied to an approximation of the hierarchy it gives the next stage (3.98)."),
   field_cmd         = Unit_id
 };
 
@@ -1123,7 +1123,7 @@ fun kuratowsky_opair_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (kuratowsky_opair_def_entry_fm),
-  field_opt_comment = SOME "Historical set-restricted Kuratowski ordered pair opairK(a, b) = {{a, a}, {a, b}}, defined with the distinct kernel symbol opairK (CpSymbol(\"opairK\", ...)) so it never collides with the canonical Dunaev ordered pair (A, B) (CpOPair in 3.51 DefClassLists and 3.76 DefDunaevOrderedPair, which remains sound when A or B is a proper class).",
+  field_opt_comment = SOME ("The Kuratowski pair of sets. It is a separate symbol, opairK, so that it is never confused with the Dunaev pair (A, B) of 3.51 and 3.76, which also works for proper classes."),
   field_cmd         = Unit_id
 };
 
@@ -1188,7 +1188,7 @@ fun ind_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (ind_def_entry_fm),
-  field_opt_comment = SOME "Successor-inductive (Peano 0-successor-inductive) in the narrowest sense: closed under 0 = \226\136\133 and ordinal successor a |-> a \226\136\170 {a}, as distinguished from transfinite \226\136\136-induction (3.71 ThmTransitiveClassInduction) or cumulative \240\157\146\171-induction (3.14 AxmRegularity).",
+  field_opt_comment = SOME ("Closed under 0 = \226\136\133 and the successor a \226\134\166 a \226\136\170 {a}. Not to be confused with \226\136\136-induction (3.71) or \240\157\146\171-induction (3.14)."),
   field_cmd         = Unit_id
 };
 
@@ -1251,7 +1251,7 @@ fun omega_ind_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_ind_thm_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_3_59_omega_inductive : Thm): establishes that \207\137 itself satisfies Ind(\207\137), making \207\137 the \226\138\134-least (minimal) element among all successor-inductive classes in the \226\138\134 order. (Because 3.56 DefOmega quantifies directly over all inductive classes Q without a separate (x set) guard on the RHS, Ind(\207\137) follows from DefOmega and DefInductiveClass alone; sethood of \226\136\133 and \207\137 in downstream theorems is grounded in 3.57 AxmOmegaIsSet and 3.12 AxmHeredity.)",
+  field_opt_comment = SOME ("Ind(\207\137) follows from 3.56 and 3.55 alone: 3.56 has no (x set) guard, so \226\136\133 \226\136\136 \207\137 and closure under successor hold directly. Together with 3.56, \207\137 is the \226\138\134-least inductive class."),
   field_cmd         = Unit_id
 };
 
@@ -1263,7 +1263,7 @@ fun on_ind_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (on_ind_thm_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_3_60_on_inductive : Thm): proved without a separate union-set axiom by showing that for any transitive set a in On, (a u {a}) c= Pow(a), so AxmExponent (PowSetAx) and AxmHeredity (HeredityAx) yield Set(a u {a}), which combines with thm_ord_succ_is_ordinal to give (a u {a}) in On.",
+  field_opt_comment = SOME ("No union axiom is needed: for a transitive set a, a \226\136\170 {a} \226\138\134 \240\157\146\171(a), so a \226\136\170 {a} is a set by 3.13 and 3.12, and it is an ordinal."),
   field_cmd         = Unit_id
 };
 
@@ -1399,7 +1399,7 @@ fun transitive_class_induction_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (transitive_class_induction_thm_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_3_71_transitive_class_induction : Thm): proved from AxmRegularity (PEpsIndAx_prf) applied to W = { x : Class | (x in K) -> (x in A) }. Transfinite membership (\226\136\136) induction on a well-founded transitive class, contrasted with successor-induction (Peano 0-successor-induction Ind(X) in 3.55).",
+  field_opt_comment = SOME ("Proved from 3.14 applied to W = {x | (x \226\136\136 K) \226\128\148\226\134\146 (x \226\136\136 A)}. This is \226\136\136-induction, not the successor induction of 3.55."),
   field_cmd         = Unit_id
 };
 
@@ -1552,7 +1552,7 @@ fun class_comprehension_meta_axm_entry () : Entry = (
   field_title       = "Class comprehension axiom schema",
   field_yty         = YAxm,
   field_data        = DFm (class_comprehension_meta_axm_fm),
-  field_opt_comment = SOME "Postulated reflective class comprehension schema guarded by Fm.FFI(k, x, \207\134), accompanied by a kernel-checked object-level instance (thm_4_06_meta_class_comprehension / sequent_4_06_comprehension : Thm, checked by Thm.checkPipeline and Thm.slow_check).",
+  field_opt_comment = SOME ("Unchecked postulate. It requires that k is free for x in \207\134 (Fm.FFI(k, x, \207\134)). One object-level instance is checked by the kernel (sequent_4_06_comprehension)."),
   field_cmd         = class_comprehension_meta_axm_entry_cmd
 });
 
@@ -1567,7 +1567,7 @@ fun uniq_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (uniq_def_fm),
-  field_opt_comment = SOME "Reflective schema (an unchecked postulate) for the at-most-one binder (!(z:Class)\207\134). The names v, w are metavariables with the side conditions that they are different names (\194\172Fm.IFV(v, \226\128\185w = w\226\128\186)) and that neither occurs free in \207\134 (\194\172Fm.IFV(v, \207\134), \194\172Fm.IFV(w, \207\134)); the explicit substitution \207\134\226\166\135v/z\226\166\136 avoids capture, so no FFI condition is needed. Until 2026-11-28 the formula used the fixed names x, y without these conditions, although this comment listed them (#8112).",
+  field_opt_comment = SOME "Reflective schema (an unchecked postulate) for the at-most-one binder (!(z:Class)\207\134). The names v, w are metavariables with the side conditions that they are different names (\194\172Fm.IFV(v, \226\128\185w = w\226\128\186)) and that neither occurs free in \207\134 (\194\172Fm.IFV(v, \207\134), \194\172Fm.IFV(w, \207\134)); the explicit substitution \207\134\226\166\135v/z\226\166\136 avoids capture, so no FFI condition is needed.",
   field_cmd         = uniq_def_entry_cmd
 };
 
@@ -1609,7 +1609,7 @@ fun instantiation_def_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (instantiation_def_entry_fm),
-  field_opt_comment = SOME "Postulated reflective universal instantiation schema (requiring Fm.FFI(t, v, \207\134) as enforced in IncompletenessMechanization.law_4_01_meta_instantiation), accompanied by a kernel-checked object-level instance (thm_4_01_meta_instantiation / sequent_4_01_instantiation : Thm, checked by Thm.checkPipeline and Thm.slow_check).",
+  field_opt_comment = SOME ("Unchecked postulate. It requires that t is free for v in \207\134 (Fm.FFI(t, v, \207\134)). One object-level instance is checked by the kernel (sequent_4_01_instantiation)."),
   field_cmd         = instantiation_def_entry_cmd
 };
 
@@ -1623,7 +1623,7 @@ fun generalisation_def_entry () : Entry =
   (** field_data    = DShow (generalisation_def_entry_show), **)
   field_data        = DFm (generalisation_def_entry_fm),
   field_opt_comment = SOME (
-      "Postulated reflective context-indexed generalisation schema with explicit context freshness guard \194\172Ctx.IFV(v, \206\147), accompanied by a kernel-checked object-level instance (thm_4_02_meta_generalisation / sequent_4_02_generalisation : Thm). (A theory " ^ sWau ^ " is assumed here to contain only closed axioms without free variables, so v has no free occurrences in " ^ sWau ^ " whenever \194\172Ctx.IFV(v, \206\147) holds.)"
+      "Unchecked postulate. v must not be free in \206\147 (\194\172Ctx.IFV(v, \206\147)); the theory " ^ sWau ^ " is assumed to have only closed axioms, so v is not free in " ^ sWau ^ " either. One object-level instance is checked by the kernel (sequent_4_02_generalisation)."
     ),
   field_cmd         = generalisation_def_entry_cmd
 };
