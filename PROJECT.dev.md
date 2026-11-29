@@ -33,6 +33,8 @@ change during the run. A passing dirty run is useful for development but cannot 
 export. Legacy stamps must be regenerated. `python3 tools/kernel_pass.py validate` checks the
 stamp without loading the libraries. The exporter rechecks it after generation; a debugging
 bypass (`OBELISK_SKIP_KERNEL_GATE=1`) removes the published certificate and publishes none.
+With `OBELISK_GEN_DIR`, the certificate follows that output directory; unrelated default-site
+certificates are left intact.
 Do not edit sources during verification or export; the endpoint fingerprints do not provide
 an isolated build snapshot. To wait for a detached job, record its PID (`echo $!`) and loop on `kill -0 <pid>`; do not
 use `pgrep -f "<its command line>"`, because the pattern also matches the waiting loop itself and

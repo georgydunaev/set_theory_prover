@@ -35,6 +35,10 @@ class ExportKernelGateTests(unittest.TestCase):
         (self.program / "html_common.ML").write_text('''
 fun write_file path text = let val out = TextIO.openOut path
   in TextIO.output (out, text); TextIO.closeOut out end;
+fun resolve_generated_out_dir default =
+  case OS.Process.getEnv "OBELISK_GEN_DIR" of
+    SOME s => if s = "" then default else s
+  | NONE => default;
 ''')
         (self.program / "html_generator.ML").write_text('''
 datatype Witness = WitnessDiffers | WitnessMatches;
@@ -46,7 +50,8 @@ structure Thm = struct fun Stmt_Expression x = x end;
 structure Stmt = struct structure Expression = struct fun dStr _ (_:unit) = "" end end;
 structure Truth = Stmt;
 val dStr_init = ();
-val _ = write_file "../../obeliskproofassistant.github.io/generated/ran" "yes";
+val _ = write_file (OS.Path.concat
+  (resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated", "ran")) "yes";
 ''')
         (self.program / "nbg_html_generator.ML").write_text('val _ = ();\n')
         kp.git(self.repo, "init", "-q")
@@ -63,11 +68,14 @@ val _ = write_file "../../obeliskproofassistant.github.io/generated/ran" "yes";
         kp.begin(self.repo, start)
         kp.finish(self.repo, start, "fast")
 
-    def export(self, bypass=False):
+    def export(self, bypass=False, output_dir=None):
         env = dict(os.environ)
         env.pop("OBELISK_SKIP_KERNEL_GATE", None)
+        env.pop("OBELISK_GEN_DIR", None)
         if bypass:
             env["OBELISK_SKIP_KERNEL_GATE"] = "1"
+        if output_dir is not None:
+            env["OBELISK_GEN_DIR"] = str(output_dir)
         return subprocess.run(["poly", "-q", "--use", "export_theory_db.ML"],
                               cwd=self.program, env=env, input="", text=True,
                               capture_output=True, timeout=30)
@@ -83,6 +91,31 @@ val _ = write_file "../../obeliskproofassistant.github.io/generated/ran" "yes";
         result = self.export()
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.generated / "ran").exists())
+
+    def test_custom_destination_is_quoted_and_receives_its_certificate(self):
+        custom = self.base / "output's $(touch INJECTED) `touch ALSO_INJECTED`"
+        custom.mkdir()
+        self.published.write_text("unrelated default output")
+        self.gate()
+        result = self.export(output_dir=custom)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((custom / "ran").exists())
+        self.assertEqual(kp.read_json(custom / "KERNEL_PASS.json"), kp.validate(self.repo))
+        self.assertEqual(self.published.read_text(), "unrelated default output")
+        self.assertFalse((self.generated / "ran").exists())
+        self.assertFalse((self.program / "INJECTED").exists())
+        self.assertFalse((self.program / "ALSO_INJECTED").exists())
+
+    def test_custom_bypass_removes_only_its_previous_certificate(self):
+        custom = self.base / "custom output"
+        custom.mkdir()
+        (custom / "KERNEL_PASS.json").write_text("old custom certificate")
+        self.published.write_text("unrelated default output")
+        result = self.export(bypass=True, output_dir=custom)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((custom / "ran").exists())
+        self.assertFalse((custom / "KERNEL_PASS.json").exists())
+        self.assertEqual(self.published.read_text(), "unrelated default output")
 
     def test_dirty_sources_stop_before_generation(self):
         self.gate()

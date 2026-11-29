@@ -22,7 +22,11 @@ use "html_common.ML";
 (* [WHY] A commit hash alone does not identify uncommitted source bytes. The
    shared helper parses the stamp and checks both cleanliness and fingerprints. *)
 val kernelGateBypassed = OS.Process.getEnv "OBELISK_SKIP_KERNEL_GATE" = SOME "1";
-val kernelPassDestination = "../../obeliskproofassistant.github.io/generated/KERNEL_PASS.json";
+val kernelPassDestination = OS.Path.concat
+  (resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated", "KERNEL_PASS.json");
+(* [WHY] OBELISK_GEN_DIR is a filesystem path, never shell syntax. *)
+fun kernelGateShellQuote s = "'" ^ String.translate
+  (fn #"'" => "'\"'\"'" | c => String.str c) s ^ "'";
 val _ =
   if kernelGateBypassed then
     print "[STP EXPORT] WARNING: kernel gate bypassed; no pass certificate will be published.\n"
@@ -68,7 +72,7 @@ use "nbg_html_generator.ML";
 val _ =
   if kernelGateBypassed then ()
   else if OS.Process.isSuccess (OS.Process.system
-    ("python3 ../tools/kernel_pass.py publish " ^ kernelPassDestination)) then ()
+    ("python3 ../tools/kernel_pass.py publish " ^ kernelGateShellQuote kernelPassDestination)) then ()
   else
     (if OS.FileSys.access (kernelPassDestination, []) then
        OS.FileSys.remove kernelPassDestination
