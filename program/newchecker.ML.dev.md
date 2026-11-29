@@ -4,7 +4,7 @@
 
 ## Kernel Soundness & Structural Rationale
 - **`[WHY:OPAQUE_KERNEL_DEFINITIONS]`**:
-  - `KernelDefinitions :> KERNEL_DEFINITIONS` validates that definitions have no unbound RHS variables, no circularity, and exact parameter matching before emitting `PKernelDef_prf`. Avoid bypassing this store with raw axiom injections for definitions (`[SEE: FACTBOOK.md#fact-10]`).
+  - `KernelDefinitions :> KERNEL_DEFINITIONS` validates that definitions have no unbound RHS variables, no direct self-reference, and exact parameter matching before emitting `PKernelDef_prf`. Avoid bypassing this store with raw axiom injections for definitions (`[SEE: FACTBOOK.md#fact-10]`).
 - **`[WHY:PRESERVE_COMMENTED_HISTORICAL_BLOCKS]`**:
   - Historical commented-out SML blocks record earlier kernel iterations and alternative `CpFV` / `P*Def_prf` encodings; keep them intact rather than deleting them during cleanup (`[SEE: FACTBOOK.md#fact-8]`).
 - **`[WHY:NO_PARTIAL_STUBS]`**:
@@ -42,3 +42,16 @@
   allowlisted reflective GeneralDef postulates. Those semantic obligations remain distinct.
 - `tests/sml_slices/slice_q_frozen_definitions.ML` covers mutable and name-sensitive callbacks,
   aliases, parameter permutations, comprehension binders, capture, and reentrant registration.
+
+Membership-definition guard: `new_membership_class_definition` requires the
+right-hand side to have `Set(element)` as a direct conjunct (either order).
+An unrelated sethood fact or a disjunction is insufficient. The only exception
+is the exact predefined `DefOmega` statement, checked by name, head, arity,
+binders and body; this is not an exception for arbitrary user code with that name.
+Reject before adding the certificate to the registry. Slice u covers this boundary.
+
+Kernel equality (`05_rules.ML`) uses structural comparison, never the generated
+syntax modules' mutable `eq_ref` hooks. In particular, MP, Cut, OrL and quantifier
+checks must not accept different formulas after a caller changes such a hook.
+Slice v mutates both formula and quoted-formula comparators and checks proof
+construction and replay, plus valid proofs under an always-false hook.

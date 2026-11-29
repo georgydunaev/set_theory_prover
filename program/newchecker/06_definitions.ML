@@ -947,6 +947,25 @@ struct
         if not (is_object_level_class0 lhs_c andalso is_object_level_fm0 rhs_expr) then
           raise KernelDefinitionError ("Object-level membership class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no reflective TpHolds/EEval/FFI/IFV).")
         else ()
+      (* [WHY] Closure and nonrecursion alone admit forall x. x in C <-> Top,
+         including proper classes. User membership definitions must expose the
+         sethood restriction of class comprehension. Preserve only the exact
+         built-in omega formula, whose existence is part of the trusted theory. *)
+      fun is_member_guard (EInject (HP (TpSet candidate))) = candidate = elem_term
+        | is_member_guard _ = false
+      val has_member_guard =
+        case rhs_expr of
+            EInject (HP (TpAnd (left, right))) => is_member_guard left orelse is_member_guard right
+          | _ => false
+      val is_core_omega = name = "DefOmega" andalso List.null params andalso
+        lhs_c = EInject (HC CpOmega) andalso
+        (case extra_bound of
+            [LVariable_id q] => rhs_expr = Fora (TyVariable_id (q, TClass))
+              (Impl (EInject (HP (TpInd (EVar q)))) (In elem_term (EVar q)))
+          | _ => false)
+      val _ = if has_member_guard orelse is_core_omega then ()
+              else raise KernelDefinitionError
+                ("Membership definition '" ^ name ^ "' requires Set(element) as a top-level conjunct.")
       val lhs_fvs = dedup_vars (free_vars_class [] lhs_c)
       val rhs_fvs = dedup_vars (free_vars_truth [] rhs_expr)
       val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs (List.filter (fn v => not (Variable_eq v elem_v)) rhs_fvs)

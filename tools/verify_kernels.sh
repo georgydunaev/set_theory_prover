@@ -181,6 +181,14 @@ step "4p. MKTD2 class membership sethood guards (slice s)"
 if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_s_mktd2_membership_guards.ML </dev/null > "${TMP}/s.log" 2>&1) \
    && grep -q "^slice_s: 10/10 passed" "${TMP}/s.log"; then ok; else bad "${TMP}/s.log"; fi
 
+step "4q. MKTD1 membership definition guards (slice u)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_u_membership_definitions.ML </dev/null > "${TMP}/u.log" 2>&1) \
+   && grep -q "^slice_u: 8/8 passed" "${TMP}/u.log"; then ok; else bad "${TMP}/u.log"; fi
+
+step "4r. immutable kernel equality (slice v)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_v_kernel_equality.ML </dev/null > "${TMP}/v.log" 2>&1) \
+   && grep -q "^slice_v: 9/9 passed" "${TMP}/v.log"; then ok; else bad "${TMP}/v.log"; fi
+
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \

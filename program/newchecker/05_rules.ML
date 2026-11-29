@@ -12,6 +12,9 @@ https://en.wikipedia.org/wiki/Sequent_calculus
 **)
 
 (* variant1 *)
+(* [WHY] The generated syntax modules expose mutable eq_ref hooks. Kernel
+   equality must use immutable structural comparison: changing a presentation
+   hook must never turn Top and Bot into equal premises (MP/Cut/OrL). *)
 fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool = (c1=c2);
 fun Ctx_Expression_eq (c1:Ctx.Expression) (c2:Ctx.Expression) : bool = (c1=c2);
 fun Truth_Expression_Expression_eq (c1:Truth.Expression.Expression) (c2:Truth.Expression.Expression) : bool = (c1=c2);
@@ -19,7 +22,7 @@ fun Truth_Expression_Expression_eq (c1:Truth.Expression.Expression) (c2:Truth.Ex
 (* variant2 *)
 fun Ctx_eq ((XCtx c1):Ctx) ((XCtx c2):Ctx) : bool =
   (List.length c1 = List.length c2) andalso
-  conj_list (map (fn (x,y) => Truth.Expression.eq x y) (ListPair.zip (c1, c2)));
+  conj_list (map (fn (x,y) => Truth_Expression_eq x y) (ListPair.zip (c1, c2)));
 
 fun Ctx_Expression_eq (c1:Ctx.Expression) (c2:Ctx.Expression) : bool = (c1=c2);
 
@@ -197,7 +200,7 @@ fun Cut_Stmt_Expression
       case (gamma1, gamma2) of
         (XCtx C1, XCtx l2) =>
   let
-    val (found, C2_rest) = List.partition (fn x => Truth.Expression.Expression.eq tA (EInject (HQuote x))) l2
+    val (found, C2_rest) = List.partition (fn x => (tA = EInject (HQuote x))) l2
   in
     if List.null found then
       ERROR "Cut: formula A not found in assumptions of the second premise."
@@ -411,7 +414,7 @@ fun OrL_Stmt_Expression
   (case Ant2 of
     [] => ERROR "OrL: There are no assumptions in the Ctx."
   | vfB :: l2 =>
-  (if not((Truth.Expression.Expression.eq f1 f2)) then
+  (if not(((f1 = f2))) then
     ERROR "OrL: Different formulas!"
   else let val f = f1 in
   (if not(Ctx_eq (XCtx l1) (XCtx l2)) then
@@ -610,7 +613,7 @@ fun ForaL_Stmt_Expression
   (case (*Expression.*)Truth_Expression_subst va Nat.zero x tA of
     NONE => ERROR eClassSubst
   | SOME Atx' =>
-  if not((*Expression.*)Truth.Expression.eq Atx Atx') then
+  if not((*Expression.*)Truth_Expression_eq Atx Atx') then
     ERROR "ForaL: Such substitution does not give the first formula in the context."
   else
     (Stmt_Expression
@@ -659,7 +662,7 @@ fun ExisR_Stmt_Expression
   (case (*_Expression*)Truth_Expression_subst va Nat.zero x tA of
     NONE => ERROR ("ExisR: " ^ eClassSubst)
   | SOME Atx' => (
-  if not((*.Expression*)Truth.Expression.eq Atx Atx') then
+  if not((*.Expression*)Truth_Expression_eq Atx Atx') then
     ERROR "ExisR: Such substitution does not give the derived formula."
   else
     Stmt_Expression wau (Ctx_EQuote (XCtx l)) (Fm_EQuote (Exis(*Term*) (TyVariable_id (x,typeof va)) tA))
@@ -716,7 +719,7 @@ fun ForaR_Stmt_Expression
     (case (*_Expression*)Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass (CEVar y))))*) Nat.zero x tA of  (* \208\191\208\190 \209\129\209\131\209\130\208\184 \208\191\209\128\208\190\208\178\208\181\209\128\208\186\208\176, \209\135\209\130\208\190 \208\178\209\129\208\181 \208\178\209\133\208\190\208\182\208\180\208\181\208\189\208\184\209\143 \209\133 \209\129\208\178\208\190\208\177\208\190\208\180\208\189\209\139 \208\190\209\130 y  ; used to be VClass*)
       NONE => ERROR ("ForaR: " ^ eClassSubst) (*eVarSubst*)
     | SOME Ayx' => (
-      if ((*.Expression*)Truth.Expression.eq Ayx Ayx') then
+      if ((*.Expression*)Truth_Expression_eq Ayx Ayx') then
         Stmt_Expression wau (Ctx_EQuote (XCtx l)) (Fm_EQuote rhs)
       else
         ERROR "ForaR: Such substitution does not give the derived formula."
@@ -763,7 +766,7 @@ fun ExisL_Stmt_Expression
     (case (*_Expression*)Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass(*VClass*) (CEVar y))))*) Nat.zero x tA of  (** double check it! *)
        NONE      => ERROR ("ExisL: " ^ eClassSubst) (*eVarSubst*)
      | SOME tAyx' =>
-    (case (*.Expression*)Truth.Expression.eq tAyx tAyx' of
+    (case (*.Expression*)Truth_Expression_eq tAyx tAyx' of
        false => ERROR ((*_Expression*)Truth.Expression.show tAyx;(*_Expression*)Truth.Expression.show tAyx';"ExisL: Such substitution does not give the first formula in the context.")
      | true  =>
           if
@@ -1086,7 +1089,7 @@ fun MP_Stmt_Expression
       val ((XCtx l), are_equal) = merge_contexts (XCtx l1) (XCtx l2) (*it just checks that they are equal*)
     in
       if are_equal then
-        if (Truth.Expression.eq eFA1 eFA2) then
+        if (Truth_Expression_eq eFA1 eFA2) then
           Stmt_Expression th (Ctx_EQuote (XCtx l)) (Fm_EQuote B) (*(MP_prf (proof A) (proof AtoB))*)
         else (
           print_endl ("qqqqq");

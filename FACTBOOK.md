@@ -104,6 +104,9 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
   "Postulated (Unchecked Kernel Schema, Not Derived)". Each certificate retains its canonical
   unchecked-postulate origin through aliases (`def_unchecked_assumption`); an alias name
   cannot remove that dependency from `Thm.unchecked_assumptions`.
+- Kernel formula equality uses structural comparison. Mutable syntax-module
+  equality hooks do not control MP, Cut, OrL, or quantifier-rule comparisons;
+  proof reconstruction uses the same immutable checks.
 - **Conditional and partial class definitions.** `GuardedDefinitions`
   (`program/types/guarded_definitions.ML`) is a derived MKTD1 library API.
   Conditional definitions specify a condition and two values. Partial definitions
@@ -117,8 +120,10 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
   unbound variables, that the defined head does not occur in its body, and that parameters
   match, and then yields the rule `PKernelDef_prf (name, params)`. It evaluates the registration
   callbacks once and retains immutable syntax. Later instances use simultaneous renaming;
-  capture of unlisted internal binders is refused. These syntactic checks are not a general
-  conservativity proof: membership-style definitions also need an existence justification.
+  capture of unlisted internal binders is refused. User membership-style definitions
+  must include `Set(element)` as a top-level conjunct, matching the restriction of
+  class comprehension. The exact built-in `DefOmega` formula is a trusted exception.
+  These syntactic checks are not a general conservativity proof.
   The explicitly unchecked GeneralDef schemata above remain a separate mechanism.
 - **Predefined symbols.** A symbol mentioned by a primitive axiom (`set`, `⊆`, `=`, `𝒫`, `V`, `∅`,
   `ω`, `{a, b}`, `⋃`, `|·|`, `≺`, `universe`) is predefined by the kernel, together with every
