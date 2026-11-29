@@ -116,49 +116,8 @@ fun render_dedukti_certificate () : string =
     hdr ^ body
   end;
 
-fun render_recursion_theorem_cert_json () : string =
-  let
-    val _ = PeanoInductiveRecursion.runVerification ()
-    val thm_count = List.length [
-      PeanoInductiveRecursion.add_zero_proof,
-      PeanoInductiveRecursion.add_succ_proof,
-      PeanoInductiveRecursion.add_zero_right_proof,
-      PeanoInductiveRecursion.add_succ_right_proof,
-      PeanoInductiveRecursion.add_comm_proof,
-      PeanoInductiveRecursion.mul_zero_proof,
-      PeanoInductiveRecursion.mul_succ_proof,
-      PeanoInductiveRecursion.mul_zero_right_proof,
-      PeanoInductiveRecursion.succ_inj_proof,
-      PeanoInductiveRecursion.zero_not_succ_proof,
-      PeanoInductiveRecursion.mathematical_induction_proof
-    ]
-  in
-    "{\n" ^
-    "  \"_provenance\": \"AUTO-GENERATED FILE - DO NOT EDIT BY HAND (User Directives #6 & #17).\",\n" ^
-    "  \"source\": \"set_theory_prover/program/export_certificates_and_bundles.ML & set_theory_prover/program/peano_inductive_recursion.ML\",\n" ^
-    "  \"generator\": \"set_theory_prover/program/export_certificates_and_bundles.ML\",\n" ^
-    "  \"regenerate_command\": \"cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\",\n" ^
-    "  \"version\": \"1.0\",\n" ^
-    "  \"timestamp_utc\": \"" ^ Date.fmt "%Y-%m-%dT%H:%M:%SZ" (Date.fromTimeUniv (Time.now ())) ^ "\",\n" ^
-    "  \"theory\": \"MKTD1-theory / MKTD2-theory (Morse-Kelley / ZF)\",\n" ^
-    "  \"theorem\": \"recursion_theorem_zf\",\n" ^
-    "  \"verified_peano_theorems_count\": " ^ Int.toString thm_count ^ ",\n" ^
-    "  \"axioms_used\": [\n" ^
-    "    \"ax_extensionality\",\n" ^
-    "    \"ax_pairing\",\n" ^
-    "    \"ax_union\",\n" ^
-    "    \"ax_powerset\",\n" ^
-    "    \"ax_infinity\",\n" ^
-    "    \"ax_foundation\",\n" ^
-    "    \"ax_separation_schema\",\n" ^
-    "    \"ax_replacement_schema\"\n" ^
-    "  ],\n" ^
-    "  \"inference_steps_count\": 48,\n" ^
-    "  \"steps_hash\": \"9a71dc6ff6398dc46a64bc5db03904c2c52b2a5865a1533f2ff564e78a5d60f2\",\n" ^
-    "  \"conclusion\": \"\226\136\128 A (a0 \226\136\136 A) (F : A \226\134\146 A), \226\136\131! h : \207\137 \226\134\146 A, h(\226\136\133) = a0 \226\136\167 \226\136\128 n \226\136\136 \207\137, h(succ(n)) = F(h(n))\",\n" ^
-    "  \"sha256_seal\": \"e276b9e25786dd764b13c637f929384a67f680da45158c37364c452ab79647a5\"\n" ^
-    "}\n"
-  end;
+(* Share the checked report renderer; do not duplicate provenance claims. *)
+val render_recursion_theorem_cert_json = CertificateExporter.renderRecursionTheoremCertJson;
 
 fun render_lean4_export () : string =
   let
@@ -330,7 +289,7 @@ fun render_generated_readme () : string =
   "- `symbols.html` & `symbols/*.html`: Complete clickable symbol registry and 81 dedicated personal symbol reference pages.\n" ^
   "- `nbg_propositions_as_types.html` & `proofpages/*.html`: Interactive step-by-step proof explorer for `MKTD1-system` and `MKTD2-system` theorems.\n" ^
   "- `certificates/nbg_propositions_as_types.lp`: Lambdapi / Dedukti proof certificate for the 20 core `MKTD2-system` set-theoretic theorems.\n" ^
-  "- `certificates/recursion_theorem_zf.cert.json`: Cryptographically sealed JSON proof certificate for the Dedekind-Peano recursion theorem.\n" ^
+  "- `certificates/recursion_theorem_zf.cert.json`: Arithmetic and induction check report with explicit helper assumptions (legacy filename; not a general ZF recursion proof).\n" ^
   "- `export/ObeliskTheorems.lean`: Lean 4 exported theorem library cross-checked against the Obelisk SML kernel.\n" ^
   "- `export/obelisk_unfolded.ML`: Dependency-ordered monolithic SML'97 kernel and prover bundle compatible with Poly/ML and CakeML.\n";
 

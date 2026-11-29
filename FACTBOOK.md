@@ -263,3 +263,10 @@ conglomerates as types, internal set-theoretic models of dependent types (`ThmSi
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`/`Dec`,
 `DefReducedVarSubst`). The explanation is in `docs/MATHEMATICAL_POINTS_OF_VIEW.md` and on the site's
 `points_of_view.html`.
+
+The legacy-named `generated/certificates/recursion_theorem_zf.cert.json` is an
+arithmetic and induction check report. Its statements and proof programs come
+from `PeanoInductiveRecursion.theorems`, checked under the explicit, well-formed
+`verificationContext`. It does not certify the general ZF recursion theorem.
+The report lists actual helper assumptions and has no fabricated step counts or
+cryptographic seals. Both bundle-export entry points share its renderer.

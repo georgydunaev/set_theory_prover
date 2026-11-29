@@ -8,7 +8,7 @@
 (*                                                                           *)
 (* Exports verified proof certificates and monolithic bundles with           *)
 (* User Directive #6 provenance headers across four target formats:          *)
-(*   1. Cryptographically sealed JSON (`.cert.json`)                         *)
+(*   1. JSON proof-check reports (`.cert.json`)                         *)
 (*   2. Dedukti 2.7 / Lambdapi (`.lp`)                                       *)
 (*   3. Lean 4 Theorem Library (`.lean`)                                     *)
 (*   4. Dependency-ordered Monolithic Unfolded SML'97 (`.ML`)                *)
@@ -109,48 +109,65 @@ struct
       hdr ^ "\n" ^ body
     end
 
+  (* [WHY] A successful check of arithmetic terms under an assumed signature
+     is not a derivation of general recursion in ZF. Report exactly the terms
+     checked and their dependencies; never emit invented step counts or seals. *)
+  fun jsonString text = "\"" ^ String.translate
+    (fn #"\"" => "\\\"" | #"\\" => "\\\\" | #"\n" => "\\n" | #"\r" => "\\r" | #"\t" => "\\t"
+      | c => if Char.ord c < 32 then "\\u" ^ StringCvt.padLeft #"0" 4 (Int.fmt StringCvt.HEX (Char.ord c))
+             else String.str c) text ^ "\""
+
+  fun proofConstants term =
+    let
+      open DependentSyntax
+      fun walk (Const name) = [name]
+        | walk (Succ a) = walk a
+        | walk (Pi (_, a, b)) = walk a @ walk b
+        | walk (Sigma (_, a, b)) = walk a @ walk b
+        | walk (Refine (_, a, b)) = walk a @ walk b
+        | walk (Lam (_, a, b)) = walk a @ walk b
+        | walk (Id (a, b, c)) = walk a @ walk b @ walk c
+        | walk (App (a, b)) = walk a @ walk b
+        | walk (Pair (a, b)) = walk a @ walk b
+        | walk (Fst a) = walk a
+        | walk (Snd a) = walk a
+        | walk (Refl a) = walk a
+        | walk (NatRec (a, b, c, d)) = walk a @ walk b @ walk c @ walk d
+        | walk (Let (_, a, b, c)) = walk a @ walk b @ walk c
+        | walk (Universe _) = [] | walk TProp = [] | walk TSet = []
+        | walk TClass = [] | walk TNat = [] | walk (Var _) = [] | walk (NatLit _) = []
+    in walk term end
+
   fun renderRecursionTheoremCertJson () : string =
     let
       val _ = PeanoInductiveRecursion.runVerification ()
-      val thmCount = List.length [
-        PeanoInductiveRecursion.add_zero_proof,
-        PeanoInductiveRecursion.add_succ_proof,
-        PeanoInductiveRecursion.add_zero_right_proof,
-        PeanoInductiveRecursion.add_succ_right_proof,
-        PeanoInductiveRecursion.add_comm_proof,
-        PeanoInductiveRecursion.mul_zero_proof,
-        PeanoInductiveRecursion.mul_succ_proof,
-        PeanoInductiveRecursion.mul_zero_right_proof,
-        PeanoInductiveRecursion.succ_inj_proof,
-        PeanoInductiveRecursion.zero_not_succ_proof,
-        PeanoInductiveRecursion.mathematical_induction_proof
-      ]
+      val records = PeanoInductiveRecursion.theorems
+      val signatureContext = PeanoInductiveRecursion.verificationContext
+      fun array values = "[" ^ String.concatWith "," values ^ "]"
+      fun assumptions names = List.map (jsonString o #1)
+        (List.filter (fn (name, _) => String.isPrefix "ax_" name andalso
+          List.exists (fn used => used = name) names) signatureContext)
+      fun render (name, statement, proof) =
+        "{\"name\":" ^ jsonString name ^
+        ",\"statement\":" ^ jsonString (DependentSyntax.termToString statement) ^
+        ",\"proof_program\":" ^ jsonString (DependentSyntax.termToString proof) ^
+        ",\"axioms_used\":" ^ array (assumptions (proofConstants proof)) ^ "}"
+      fun declaration (name, ty) = "{\"name\":" ^ jsonString name ^
+        ",\"type\":" ^ jsonString (DependentSyntax.termToString ty) ^ "}"
     in
       "{\n" ^
-      "  \"_provenance\": \"AUTO-GENERATED FILE - DO NOT EDIT BY HAND (User Directives #6 & #17).\",\n" ^
-      "  \"source\": \"set_theory_prover/program/certificate_exporter.ML & set_theory_prover/program/peano_inductive_recursion.ML\",\n" ^
-      "  \"generator\": \"set_theory_prover/program/certificate_exporter.ML (CertificateExporter)\",\n" ^
-      "  \"regenerate_command\": \"cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\",\n" ^
-      "  \"version\": \"1.0\",\n" ^
-      "  \"timestamp_utc\": \"" ^ Date.fmt "%Y-%m-%dT%H:%M:%SZ" (Date.fromTimeUniv (Time.now ())) ^ "\",\n" ^
-      "  \"theory\": \"MKTD1-theory / MKTD2-theory (Morse-Kelley / ZF)\",\n" ^
-      "  \"theorem\": \"recursion_theorem_zf\",\n" ^
-      "  \"verified_peano_theorems_count\": " ^ Int.toString thmCount ^ ",\n" ^
-      "  \"axioms_used\": [\n" ^
-      "    \"ax_extensionality\",\n" ^
-      "    \"ax_pairing\",\n" ^
-      "    \"ax_union\",\n" ^
-      "    \"ax_powerset\",\n" ^
-      "    \"ax_infinity\",\n" ^
-      "    \"ax_foundation\",\n" ^
-      "    \"ax_separation_schema\",\n" ^
-      "    \"ax_replacement_schema\"\n" ^
-      "  ],\n" ^
-      "  \"inference_steps_count\": 48,\n" ^
-      "  \"steps_hash\": \"9a71dc6ff6398dc46a64bc5db03904c2c52b2a5865a1533f2ff564e78a5d60f2\",\n" ^
-      "  \"conclusion\": \"\226\136\128 A (a0 \226\136\136 A) (F : A \226\134\146 A), \226\136\131! h : \207\137 \226\134\146 A, h(\226\136\133) = a0 \226\136\167 \226\136\128 n \226\136\136 \207\137, h(succ(n)) = F(h(n))\",\n" ^
-      "  \"sha256_seal\": \"e276b9e25786dd764b13c637f929384a67f680da45158c37364c452ab79647a5\"\n" ^
-      "}\n"
+      "  \"_provenance\": \"AUTO-GENERATED FILE - DO NOT EDIT BY HAND.\",\n" ^
+      "  \"source\": \"set_theory_prover/program/peano_inductive_recursion.ML\",\n" ^
+      "  \"generator\": \"set_theory_prover/program/certificate_exporter.ML\",\n" ^
+      "  \"version\": \"2.0\",\n" ^
+      "  \"timestamp_utc\": " ^ jsonString (Date.fmt "%Y-%m-%dT%H:%M:%SZ" (Date.fromTimeUniv (Time.now ()))) ^ ",\n" ^
+      "  \"certificate_kind\": \"kernel_check_report\",\n" ^
+      "  \"theory\": \"MKTD2 arithmetic and induction under explicit helper assumptions\",\n" ^
+      "  \"general_zf_recursion_theorem_verified\": false,\n" ^
+      "  \"verified_peano_theorems_count\": " ^ Int.toString (List.length records) ^ ",\n" ^
+      "  \"axioms_used\": " ^ array (assumptions (List.concat (List.map (fn (_, _, proof) => proofConstants proof) records))) ^ ",\n" ^
+      "  \"assumed_signature\": " ^ array (List.map declaration signatureContext) ^ ",\n" ^
+      "  \"theorems\": " ^ array (List.map render records) ^ "\n}\n"
     end
 
   fun renderLean4Export () : string =
@@ -325,7 +342,7 @@ struct
     "- `symbols.html` & `symbols/*.html`: Complete clickable symbol registry and 81 dedicated personal symbol reference pages.\n" ^
     "- `nbg_propositions_as_types.html` & `proofpages/*.html`: Interactive step-by-step proof explorer for `MKTD1-system` and `MKTD2-system` theorems.\n" ^
     "- `certificates/nbg_propositions_as_types.lp`: Lambdapi / Dedukti proof certificate for the 20 core `MKTD2-system` set-theoretic theorems.\n" ^
-    "- `certificates/recursion_theorem_zf.cert.json`: Cryptographically sealed JSON proof certificate for the Dedekind-Peano recursion theorem.\n" ^
+    "- `certificates/recursion_theorem_zf.cert.json`: Arithmetic and induction check report with explicit helper assumptions (legacy filename; not a general ZF recursion proof).\n" ^
     "- `export/ObeliskTheorems.lean`: Lean 4 exported theorem library cross-checked against the Obelisk SML kernel.\n" ^
     "- `export/obelisk_unfolded.ML`: Dependency-ordered monolithic SML'97 kernel and prover bundle compatible with Poly/ML and CakeML.\n"
 

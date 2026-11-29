@@ -1,0 +1,65 @@
+"""The downloadable arithmetic report must describe real checked proof terms."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@unittest.skipUnless(shutil.which("poly"), "Poly/ML is required")
+class PeanoExportTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.output = Path(cls.tmp.name)
+        env = dict(os.environ, OBELISK_GEN_DIR=str(cls.output))
+        cls.export = subprocess.run(
+            ["poly", "-q", "--maxheap", "2000", "--use", "export_certificates_and_bundles.ML"],
+            cwd=ROOT / "program", env=env, stdin=subprocess.DEVNULL,
+            capture_output=True, text=True, timeout=90)
+        if cls.export.returncode:
+            raise AssertionError(cls.export.stdout + cls.export.stderr)
+        cls.report = json.loads((cls.output / "certificates/recursion_theorem_zf.cert.json").read_text())
+
+    def test_report_contains_checked_statements_and_programs(self):
+        records = self.report["theorems"]
+        self.assertEqual(len(records), 11)
+        self.assertEqual(self.report["verified_peano_theorems_count"], len(records))
+        self.assertEqual(len({record["name"] for record in records}), len(records))
+        self.assertIn("All 11 Dedekind-Peano", self.export.stdout)
+        for record in records:
+            self.assertTrue(record["statement"])
+            self.assertTrue(record["proof_program"])
+        self.assertEqual(next(r for r in records if r["name"] == "add_zero")["axioms_used"], [])
+
+    def test_dependencies_are_actual_helper_assumptions(self):
+        declared = {item["name"]: item["type"] for item in self.report["assumed_signature"]}
+        used = set().union(*(set(item["axioms_used"]) for item in self.report["theorems"]))
+        self.assertEqual(set(self.report["axioms_used"]), used)
+        self.assertTrue(used <= declared.keys())
+        self.assertIn("ax_nat_congruence_succ_right", used)
+        self.assertNotIn("ax_replacement_schema", used)
+        self.assertTrue(declared["ax_nat_congruence_succ_right"].startswith("(Pi (m : Nat)"))
+
+    def test_no_fabricated_seal_or_general_zf_claim(self):
+        self.assertEqual(self.report["certificate_kind"], "kernel_check_report")
+        self.assertFalse(self.report["general_zf_recursion_theorem_verified"])
+        for field in ("sha256_seal", "steps_hash", "inference_steps_count", "conclusion"):
+            self.assertNotIn(field, self.report)
+
+    def test_downloadable_bundle_compiles_and_checks(self):
+        result = subprocess.run(
+            ["poly", "-q", "--maxheap", "2000", "--use", str(self.output / "export/obelisk_unfolded.ML")],
+            cwd=ROOT / "program", stdin=subprocess.DEVNULL,
+            capture_output=True, text=True, timeout=90)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("[ObeliskMonolithicMain] Verified", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

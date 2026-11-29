@@ -189,6 +189,9 @@ step "4r. immutable kernel equality (slice v)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_v_kernel_equality.ML </dev/null > "${TMP}/v.log" 2>&1) \
    && grep -q "^slice_v: 9/9 passed" "${TMP}/v.log"; then ok; else bad "${TMP}/v.log"; fi
 
+step "4s. Peano report provenance and downloadable SML bundle"
+if python3 -B -m unittest discover -s "${REPO}/tests" -p test_peano_export.py > "${TMP}/peano.log" 2>&1; then ok; else bad "${TMP}/peano.log"; fi
+
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \
