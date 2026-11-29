@@ -24,6 +24,40 @@ What is proved, and from which axioms, is reported only by generated output:
   constructors, axioms used and definitions used.
 - `docs/MKTD2_AXIOM_FOOTPRINT.txt`: which MKTD2 postulates each theorem rests on.
 
+## Conditional and partial definitions (MKTD1)
+
+`GuardedDefinitions`, loaded by `newchecker/all.ML`, registers class-valued
+conditional and partial definitions through the existing definition checker.
+`define_conditional` takes `condition`, `when_true` and `when_false` callbacks;
+`define_partial` takes `domain` and `value`. Both also take the ordinary definition
+fields `name`, `params`, `extra_bound` and `lhs`. Callbacks are evaluated at
+registration and their syntax is frozen. Arguments are object-level class expressions;
+instantiation avoids variable capture and keeps domain formulas stable across calls.
+List internal binders that need freshening in `extra_bound` and use the supplied
+bound-variable list in your callbacks, as with ordinary definitions.
+
+- `unfold_true` proves `condition → f(args) = true_branch`;
+  `unfold_false` proves `¬condition → f(args) = false_branch`.
+- `unfold_partial` proves `domain → f(args) = value`.
+- `apply_true`, `apply_false` and `apply_partial` consume a kernel theorem of the
+  required guard and return the equality in that theorem's context.
+- `condition` and `domain` return the instantiated guard; `certificate` and
+  `partial_certificate` expose the ordinary checked definition certificate.
+
+Partial definitions use **explicit domains with totalized class values**: their
+value outside the domain is `V`. This does not introduce undefined terms, and
+`f(args) = V` does not imply that the arguments are outside the domain. `V` may
+also be a valid value inside it. Branch proofs use existing conditional rules
+and equality transitivity, without new axioms or unchecked postulates. This is
+an SML library API; it does not add `.nbg` declaration syntax.
+
+Run the executable example from `program/` after loading the library:
+
+```sml
+use "newchecker/all.ML";
+use "../examples/guarded_definitions.ML";
+```
+
 ## Layout
 
 | Path | Contents |
@@ -31,7 +65,7 @@ What is proved, and from which axioms, is reported only by generated output:
 | `program/newchecker/` | MKTD1 kernel: syntax (`01_core_ast.ML`), substitution, rules, definition store, sealed `Thm` (`07_theorems.ML`), tactics, entry loader (`all.ML` loads everything) |
 | `program/types/` | MKTD1 theory library: `typetheory.ML` (datatypes), `foundations.ML`, `universe_definitions.ML`, `def_generators*.ML`, `eq_subst.ML`, `entries.ML` (the numbered catalogue) |
 | `program/dependent_*.ML`, `program/verified_theorems.ML` | MKTD2 kernel and its theorem library |
-| `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML` | the `.nbg` language: a second MKTD2-style checker (not yet unified with the kernel above) |
+| `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML` | the `.nbg` front end: the assistant elaborates its proofs into MKTD2 terms checked by `DependentTypeChecker` |
 | `program/variant_bridge.ML` | translation of statements between MKTD1 and MKTD2 |
 | `program/html_generator.ML`, `symbol_pages.ML`, `nbg_html_generator.ML`, `export_theory_db.ML` | generators for the website's `generated/` directory |
 | `program/` (other files) | experiments and exporters (Dedukti, TPTP, tableaux, resolution); not part of either kernel |

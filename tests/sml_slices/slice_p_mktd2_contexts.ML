@@ -1,0 +1,69 @@
+(* Signature/local separation and alpha-invariant context extension. *)
+use "program/dependent_syntax.ML";
+use "program/dependent_eval.ML";
+use "program/dependent_typechecker.ML";
+
+structure SliceP =
+struct
+  open DependentSyntax
+  open DependentTypeChecker
+  fun rejects f = (f (); false) handle TypeError _ => true
+  fun sameType ctx a b = DependentEval.alphaEq (infer ctx a) (infer ctx b)
+  val localConst = App (Lam ("localOnly", TNat, Const "localOnly"), NatLit 0)
+  val ctx = [("p", Id (TClass, Var "a", Var "b")), ("b", TClass), ("a", TClass)]
+  val capture = Lam ("a", TClass, Lam ("b", TClass,
+    Lam ("p", Id (TClass, Var "a", Var "b"), Lam ("a", TClass, Var "p"))))
+  val renamed = Lam ("a", TClass, Lam ("b", TClass,
+    Lam ("p", Id (TClass, Var "a", Var "b"), Lam ("c", TClass, Var "p"))))
+  val expected = Pi ("a", TClass, Pi ("b", TClass,
+    Pi ("p", Id (TClass, Var "a", Var "b"), Pi ("c", TClass, Id (TClass, Var "a", Var "b")))))
+  val attack = Lam ("x", TClass, Lam ("y", TClass,
+    App (App (App (App (capture, Var "x"), Var "x"), Refl (Var "x")), Var "y")))
+  val falseTy = Pi ("x", TClass, Pi ("y", TClass, Id (TClass, Var "y", Var "x")))
+  val natCtx = [("p", Id (TNat, Var "a", NatLit 0)), ("a", TNat)]
+  val results = [
+    ("a local binder is not a constant", rejects (fn () => ignore (infer [] localConst))),
+    ("an actual signature constant survives shadowing",
+      infer [("V", TClass)] (App (Lam ("V", TNat, Const "V"), NatLit 0)) = TClass),
+    ("closed inference is alpha-invariant", sameType [] capture renamed),
+    ("captured type keeps its outer dependency", DependentEval.alphaEq (infer [] capture) expected),
+    ("beta reduction preserves the inferred type", sameType [] attack (DependentEval.eval [] attack)),
+    ("inference cannot prove all classes equal", rejects (fn () => check [] attack falseTy)),
+    ("lambda checking keeps context dependencies", rejects (fn () =>
+      check ctx (Lam ("a", TClass, Var "p")) (Pi ("c", TClass, Id (TClass, Var "c", Var "b"))))),
+    ("lambda checking accepts the correct outer dependency",
+      (check ctx (Lam ("a", TClass, Var "p")) (Pi ("c", TClass, Id (TClass, Var "a", Var "b"))); true)),
+    ("let inference keeps context dependencies",
+      infer natCtx (Let ("a", TNat, NatLit 1, Var "p")) = Id (TNat, Var "a", NatLit 0)),
+    ("let checking cannot capture a context type", rejects (fn () =>
+      check natCtx (Let ("a", TNat, NatLit 1, Var "p")) (Id (TNat, NatLit 1, NatLit 0)))),
+    ("Pi formation cannot turn a local into a constant",
+      rejects (fn () => ignore (infer [] (Pi ("A", Universe 0, Const "A"))))),
+    ("Sigma formation cannot turn a local into a constant",
+      rejects (fn () => ignore (infer [] (Sigma ("A", Universe 0, Const "A"))))),
+    ("Refine formation cannot turn a local into a constant",
+      rejects (fn () => ignore (infer [] (Refine ("P", TProp, Const "P"))))),
+    ("let cannot turn a local into a constant",
+      rejects (fn () => ignore (infer [] (Let ("x", TNat, NatLit 0, Const "x"))))),
+    ("pair inference does not capture underscore",
+      DependentEval.alphaEq
+        (infer [("p", Id (TNat, Var "_", NatLit 0)), ("_", TNat)] (Pair (NatLit 1, Var "p")))
+        (Sigma ("unused", TNat, Id (TNat, Var "_", NatLit 0)))),
+    ("function parameters are not constants", rejects (fn () => ignore
+      (checkDecl [] (FunDecl ("f", [("x", TNat)], TNat, Const "x"))))),
+    ("type parameters are not constants", rejects (fn () => ignore
+      (checkDecl [] (TypeDecl ("F", [("A", Universe 0)], Const "A"))))),
+    ("dependent type declaration remains supported",
+      checkDecl [] (TypeDecl ("F", [("A", Universe 0)], Var "A")) =
+      [("F", Pi ("A", Universe 0, Universe 0))]),
+    ("type declaration requires a type body", rejects (fn () => ignore
+      (checkDecl [] (TypeDecl ("bad", [], NatLit 0))))),
+    ("function declaration remains supported",
+      checkDecl [] (FunDecl ("id", [("x", TNat)], TNat, Var "x")) =
+      [("id", Pi ("x", TNat, TNat))])
+  ]
+  val _ = List.app (fn (name, ok) => if ok then () else print ("[FAIL] " ^ name ^ "\n")) results
+  val passed = List.length (List.filter #2 results)
+  val _ = print ("slice_p: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length results) ^ " passed\n")
+  val _ = if passed = List.length results then () else raise Fail "MKTD2 context regressions"
+end;

@@ -3052,7 +3052,9 @@ fun make_header_content (page_title: string, subtitle_html: string, rel_root: st
 "        </div>\n" ^
 "      </div>\n" ^
 (if show_toc then
-  let val toc_base = if rel_root = "" then "" else rel_root ^ "manual.html"
+  (* [WHY] The top-header page has no section bodies of its own. Explicitly
+     target the full manual, including when this header is rendered at its root. *)
+  let val toc_base = rel_root ^ "manual.html"
   in
 "      <nav class=\"toc-nav\">\n" ^
 "        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-1\">1. Propositional Logic (" ^ sec1_range_html ^ ")</a>\n" ^

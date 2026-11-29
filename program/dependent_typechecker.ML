@@ -33,19 +33,29 @@ struct
       SOME (_, ty) => ty
     | NONE => raise TypeError ("Unbound identifier: " ^ x)
 
-  (* [WHY] Constants live in the global signature, which is the suffix of the context
-     (local binders are prepended).  Looking Const c up like a variable let a local
-     binder named c shadow the constant: typing then used the binder's type, while
-     substitution (which never replaces Const) and unfoldDefs still treated c as the
-     global constant, e.g. (fn (V:Nat) => Const "V") 0 was typed Nat but reduces to the
-     class V.  A constant therefore resolves to its LAST declaration. *)
-  fun lookupConst (ctx: Context) (c: string) : Term =
-    case List.foldl (fn ((v, ty), acc) => if v = c then SOME ty else acc) NONE ctx of
+  (* [WHY] Constants resolve only in the signature supplied at the public entry
+     point. Local binders extend a separate variable context, never this list. *)
+  fun lookupConst (signatureCtx: Context) (c: string) : Term =
+    case List.foldl (fn ((v, ty), acc) => if v = c then SOME ty else acc) NONE signatureCtx of
       SOME ty => ty
     | NONE => raise TypeError ("Unknown constant: " ^ c)
 
+  local
+  (* [WHY] Context entries contain named types. Reusing a name could capture an
+     older entry's dependencies (p : Id Class a b under a second binder a).
+     Rename the new binder and its body, leaving older declarations unchanged. *)
+  fun openBinder (ctx: Context) x body avoid =
+    let
+      val contextNames = List.concat (List.map (fn (name, ty) => name :: freeVars ty) ctx)
+      val used = contextNames @ avoid
+      val x' = if List.exists (fn name => name = x) used
+               then fresh x (used @ freeVars body) else x
+    in
+      (x', if x' = x then body else subst x (Var x') body)
+    end
+
   (* Bidirectional checking: infer type of term *)
-  fun infer (ctx: Context) (t: Term) : Term =
+  fun inferIn (signatureCtx: Context) (ctx: Context) (t: Term) : Term =
     case t of
       Universe i => Universe (i + 1)
     | TProp => Universe 0
@@ -54,12 +64,12 @@ struct
     | TNat => Universe 0
     | NatLit _ => TNat
     | Succ n =>
-        let val _ = check ctx n TNat in
+        let val _ = checkIn signatureCtx ctx n TNat in
           TNat
         end
 
     | Var x => lookup ctx x
-    | Const c => lookupConst ctx c
+    | Const c => lookupConst signatureCtx c
 
     (* [WHY] Formation rules (audit #8079): every domain/codomain/carrier must be
        a TYPE, i.e. its own type must normalize to a sort (Universe i or TProp).
@@ -76,8 +86,9 @@ struct
          - Refine (x : A | p) lives in the sort of A. *)
     | Pi (x, a, b) =>
         let
-          val sortA = sortOf ctx a
-          val sortB = sortOf ((x, a) :: ctx) b
+          val sortA = sortOfIn signatureCtx ctx a
+          val (x', b') = openBinder ctx x b (freeVars a)
+          val sortB = sortOfIn signatureCtx ((x', a) :: ctx) b'
         in
           case sortB of
             TProp => TProp
@@ -86,8 +97,9 @@ struct
 
     | Sigma (x, a, b) =>
         let
-          val sortA = sortOf ctx a
-          val sortB = sortOf ((x, a) :: ctx) b
+          val sortA = sortOfIn signatureCtx ctx a
+          val (x', b') = openBinder ctx x b (freeVars a)
+          val sortB = sortOfIn signatureCtx ((x', a) :: ctx) b'
         in
           case (sortA, sortB) of
             (TProp, TProp) => TProp
@@ -96,37 +108,39 @@ struct
 
     | Id (a, u, v) =>
         let
-          val _ = sortOf ctx a
-          val _ = check ctx u a
-          val _ = check ctx v a
+          val _ = sortOfIn signatureCtx ctx a
+          val _ = checkIn signatureCtx ctx u a
+          val _ = checkIn signatureCtx ctx v a
         in
           TProp
         end
 
     | Refine (x, a, p) =>
         let
-          val sortA = sortOf ctx a
-          val _ = check ((x, a) :: ctx) p TProp
+          val sortA = sortOfIn signatureCtx ctx a
+          val (x', p') = openBinder ctx x p (freeVars a)
+          val _ = checkIn signatureCtx ((x', a) :: ctx) p' TProp
         in
           sortA
         end
 
     | Lam (x, a, body) =>
         let
-          val _ = sortOf ctx a
-          val b = infer ((x, a) :: ctx) body
+          val _ = sortOfIn signatureCtx ctx a
+          val (x', body') = openBinder ctx x body (freeVars a)
+          val b = inferIn signatureCtx ((x', a) :: ctx) body'
         in
-          Pi (x, a, b)
+          Pi (x', a, b)
         end
 
     | App (f, arg) =>
         let
-          val fTy = eval [] (infer ctx f)
+          val fTy = eval [] (inferIn signatureCtx ctx f)
         in
           case fTy of
             Pi (x, a, b) =>
               let
-                val _ = check ctx arg a
+                val _ = checkIn signatureCtx ctx arg a
                 (* DEPENDENT TYPE: replace x with argument value in return type! *)
                 val resTy = subst x arg b
               in
@@ -138,16 +152,18 @@ struct
 
     | Pair (a, b) =>
         let
-          val tyA = infer ctx a
-          val tyB = infer ctx b
+          val tyA = inferIn signatureCtx ctx a
+          val tyB = inferIn signatureCtx ctx b
         in
           (* Non-dependent product fallback if not checked against Sigma *)
-          Sigma ("_", tyA, tyB)
+          (* [WHY] Even a product's unused binder must not capture a free
+             variable of the second component's type. *)
+          Sigma (fresh "_" (freeVars tyA @ freeVars tyB), tyA, tyB)
         end
 
     | Fst p =>
         let
-          val pTy = eval [] (infer ctx p)
+          val pTy = eval [] (inferIn signatureCtx ctx p)
         in
           case pTy of
             Sigma (_, a, _) => a
@@ -156,7 +172,7 @@ struct
 
     | Snd p =>
         let
-          val pTy = eval [] (infer ctx p)
+          val pTy = eval [] (inferIn signatureCtx ctx p)
         in
           case pTy of
             Sigma (x, a, b) =>
@@ -167,27 +183,27 @@ struct
 
     | Refl x =>
         let
-          val a = infer ctx x
+          val a = inferIn signatureCtx ctx x
         in
           Id (a, x, x)
         end
 
     | NatRec (p, base, step, target) =>
         let
-          val _ = check ctx target TNat
-          val pSort = eval [] (infer ctx p)
+          val _ = checkIn signatureCtx ctx target TNat
+          val pSort = eval [] (inferIn signatureCtx ctx p)
           val _ =
             case pSort of
               Pi (_, TNat, Universe _) => ()
             | Pi (_, TNat, TProp) => ()
             | _ => raise TypeError ("NatRec expects predicate P : Nat -> Type/Prop, got: " ^ termToString pSort)
           val expectedBase = eval [] (App (p, NatLit 0))
-          val _ = check ctx base expectedBase
+          val _ = checkIn signatureCtx ctx base expectedBase
           (* [WHY] Fixed binder names n / ih captured free variables n / ih of the motive p. *)
           val n = fresh "n" (freeVars p)
           val ih = fresh "ih" (n :: freeVars p)
           val expectedStep = eval [] (Pi (n, TNat, Pi (ih, App (p, Var n), App (p, Succ (Var n)))))
-          val _ = check ctx step expectedStep
+          val _ = checkIn signatureCtx ctx step expectedStep
         in
           eval [] (App (p, target))
         end
@@ -199,16 +215,17 @@ struct
        DependentEval reduces Let to. *)
     | Let (x, ty, e1, e2) =>
         let
-          val _ = sortOf ctx ty
-          val _ = check ctx e1 ty
+          val _ = sortOfIn signatureCtx ctx ty
+          val _ = checkIn signatureCtx ctx e1 ty
+          val (x', e2') = openBinder ctx x e2 (freeVars ty)
         in
-          eval [] (subst x e1 (infer ((x, ty) :: ctx) e2))
+          eval [] (subst x' e1 (inferIn signatureCtx ((x', ty) :: ctx) e2'))
         end
 
   (* The sort of a type: its own type, normalized, which must be Universe i or
      TProp.  Raises TypeError when `a` is not a type (e.g. the numeral 0). *)
-  and sortOf (ctx: Context) (a: Term) : Term =
-    case eval [] (infer ctx a) of
+  and sortOfIn (signatureCtx: Context) (ctx: Context) (a: Term) : Term =
+    case eval [] (inferIn signatureCtx ctx a) of
       Universe i => Universe i
     | TProp => TProp
     | s => raise TypeError ("Not a type: " ^ termToString a ^
@@ -221,7 +238,7 @@ struct
     | _ => 0
 
   (* Bidirectional checking: check term against expected type *)
-  and check (ctx: Context) (t: Term) (expectedTy: Term) : unit =
+  and checkIn (signatureCtx: Context) (ctx: Context) (t: Term) (expectedTy: Term) : unit =
     let
       val expectedNorm = eval [] expectedTy
     in
@@ -229,18 +246,13 @@ struct
         (Lam (x0, a, body0), Pi (y, expectedA, expectedB)) =>
           if conv [] a expectedA then
             let
-              (* [WHY] SOUNDNESS (2026-11-24): renaming y to the lambda's x in B captured a
-                 free outer x of B.  In context x:Class, (fn x => refl x) was accepted as a
-                 proof of (forall y, x = y), and closed, fn x => fn x => refl x proved
-                 forall x y, x = y.  Rename the lambda binder when x is free in B. *)
-              val (x, body) =
-                if x0 <> y andalso List.exists (fn v => v = x0) (freeVars expectedB) then
-                  let val x' = fresh x0 (freeVars expectedB @ freeVars body0 @ List.map #1 ctx)
-                  in (x', subst x0 (Var x') body0) end
-                else (x0, body0)
+              val _ = sortOfIn signatureCtx ctx a
+              (* expectedB's y is bound by the expected Pi, not an outer name. *)
+              val (x, body) = openBinder ctx x0 body0
+                (freeVars a @ List.filter (fn name => name <> y) (freeVars expectedB))
               val bodyExpected = subst y (Var x) expectedB
             in
-              check ((x, a) :: ctx) body bodyExpected
+              checkIn signatureCtx ((x, a) :: ctx) body bodyExpected
             end
           else
             raise TypeError ("Parameter type mismatch: " ^ termToString a ^
@@ -250,28 +262,28 @@ struct
           let
             val pVar = if y = "_" then fresh "p" (List.map #1 ctx) else y
           in
-            check ctx (Lam (pVar, expectedA, Fst (Var pVar))) (Pi (y, expectedA, expectedB))
+            checkIn signatureCtx ctx (Lam (pVar, expectedA, Fst (Var pVar))) (Pi (y, expectedA, expectedB))
           end
 
       | (Const "snd", Pi (y, expectedA, expectedB)) =>
           let
             val pVar = if y = "_" then fresh "p" (List.map #1 ctx) else y
           in
-            check ctx (Lam (pVar, expectedA, Snd (Var pVar))) (Pi (y, expectedA, expectedB))
+            checkIn signatureCtx ctx (Lam (pVar, expectedA, Snd (Var pVar))) (Pi (y, expectedA, expectedB))
           end
 
       | (Pair (a, b), Sigma (x, tyA, tyB)) =>
           let
-            val _ = check ctx a tyA
+            val _ = checkIn signatureCtx ctx a tyA
             (* DEPENDENT TYPE: check b against tyB[x := a] *)
             val expectedB = subst x a tyB
           in
-            check ctx b expectedB
+            checkIn signatureCtx ctx b expectedB
           end
 
       | (Refl x, Id (a, u, v)) =>
           let
-            val _ = check ctx x a
+            val _ = checkIn signatureCtx ctx x a
             val uNorm = eval [] u
             val vNorm = eval [] v
             val xNorm = eval [] x
@@ -284,22 +296,16 @@ struct
 
       | (Let (x0, ty, e1, e2_0), _) =>
           let
-            val _ = sortOf ctx ty
-            val _ = check ctx e1 ty
-            (* [WHY] If the expected type mentions an outer x, checking the body under the
-               new x : A would capture it; rename the binder first. *)
-            val (x, e2) =
-              if List.exists (fn v => v = x0) (freeVars expectedNorm) then
-                let val x' = fresh x0 (freeVars expectedNorm @ freeVars e2_0 @ List.map #1 ctx)
-                in (x', subst x0 (Var x') e2_0) end
-              else (x0, e2_0)
+            val _ = sortOfIn signatureCtx ctx ty
+            val _ = checkIn signatureCtx ctx e1 ty
+            val (x, e2) = openBinder ctx x0 e2_0 (freeVars ty @ freeVars expectedNorm)
           in
-            check ((x, ty) :: ctx) e2 expectedNorm
+            checkIn signatureCtx ((x, ty) :: ctx) e2 expectedNorm
           end
 
       | _ =>
           let
-            val inferred = infer ctx t
+            val inferred = inferIn signatureCtx ctx t
           in
             if conv [] inferred expectedNorm then ()
             else
@@ -307,6 +313,14 @@ struct
                                "\n  Actual:   " ^ termToString inferred)
           end
     end
+
+  in
+    (* A caller-supplied context is the signature for this invocation. Recursion
+       below binders cannot promote local variables into constants. *)
+    fun infer ctx t = inferIn ctx ctx t
+    fun check ctx t expectedTy = checkIn ctx ctx t expectedTy
+    fun sortOf ctx a = sortOfIn ctx ctx a
+  end
 
   (* Check declaration and return new context entry *)
   fun checkDecl (ctx: Context) (d: Decl) : Context =
@@ -324,8 +338,8 @@ struct
           (* Construct dependent Pi type from parameters *)
           val fullTy = List.foldr (fn ((p, pty), acc) => Pi (p, pty, acc)) retTy params
           val _ = sortOf ctx fullTy
-          val bodyCtx = List.rev params @ ctx
-          val _ = check bodyCtx body retTy
+          val fullBody = List.foldr (fn ((p, pty), acc) => Lam (p, pty, acc)) body params
+          val _ = check ctx fullBody fullTy
         in
           (name, fullTy) :: ctx
         end
@@ -335,9 +349,16 @@ struct
           (* [WHY] #8079: the declared kind ends in the ACTUAL sort of `body`,
              not a hard-coded Universe 0 (which let a large type be declared
              small). *)
-          val bodyCtx = List.rev params @ ctx
-          val bodySort = sortOf bodyCtx body
-          val fullTy = List.foldr (fn ((p, pty), acc) => Pi (p, pty, acc)) bodySort params
+          (* Infer the parameter lambda through the same scope boundary as an
+             ordinary term; building a raw bodyCtx would expose locals as constants. *)
+          val fullBody = List.foldr (fn ((p, pty), acc) => Lam (p, pty, acc)) body params
+          val fullTy = infer ctx fullBody
+          fun requireSort [] result =
+                (case eval [] result of Universe _ => () | TProp => ()
+                 | _ => raise TypeError "TypeDecl body is not a type")
+            | requireSort (_ :: rest) (Pi (_, _, result)) = requireSort rest result
+            | requireSort _ _ = raise TypeError "TypeDecl parameter type mismatch"
+          val _ = requireSort params fullTy
           val _ = sortOf ctx fullTy
         in
           (name, fullTy) :: ctx

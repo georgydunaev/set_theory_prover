@@ -24,12 +24,19 @@ the cross-repo audit of 2026-11-24, P1 (removed document; see `docs/REMOVED_DOCU
 - `let x : A = t in u` types `u` under `x : A` (an ascription the library relies on) and
   returns `B[t/x]`, never `B`: the bound `x` must not escape. In checking mode the binder is
   renamed if the expected type mentions an outer `x`.
-- Checking `fn x : A => b` against `Pi (y : A) B` renames `x` first if `x` is free in `B`
-  (otherwise an outer `x` of `B` is captured; this proved `forall x y : Class, x = y`).
-  `NatRec` builds its step type with `fresh` names over the motive's free variables.
-- `Const c` resolves to the LAST declaration of `c` in the context (the global signature is the
-  suffix; local binders are prepended). A local binder must never shadow a constant: typing
-  would use the binder's type while substitution and `unfoldDefs` treat `c` as the constant.
+- Every binder extension in inference, formation, and checking renames the new binder when
+  its name occurs in the existing context, the free variables of a context type, or relevant
+  expected/domain types. Earlier declaration types must retain their original dependencies.
+  This includes Pi, Sigma, Refine, Lam, and Let. Pair inference chooses an unused product
+  binder fresh for the component types; `_` is an ordinary name, not a wildcard.
+- `Const c` resolves only in the signature supplied to the public `infer`, `check`, or `sortOf`
+  call. Internal recursive calls carry that fixed signature separately from the variable
+  context. A local-only name must never become a constant, even when there is no global
+  declaration with that name. Caller-supplied contexts must still be well formed.
+- Function and type declarations check parameter lambdas through the same internal scope
+  boundary. Do not pass an extended parameter context back through a public checking entry
+  point: doing so would promote parameters into signature constants.
+- `NatRec` builds its step type with `fresh` names over the motive's free variables.
 - Encodings that introduce a binder (`VerifiedTheorems.Or`) take a `fresh` name over the
   operands' free variables; a fixed name captured the class variable `C` in three bridged
   statements.
@@ -40,3 +47,23 @@ the cross-repo audit of 2026-11-24, P1 (removed document; see `docs/REMOVED_DOCU
 and binder capture in checking mode).
 `variants/variant2_higher_order/higher_order_assistant.ML` (gate step 3b) cross-checks all bridged
 statements.
+
+`tests/sml_slices/slice_p_mktd2_contexts.ML` covers signature/local separation, context
+capture, alpha-invariant inference, beta reduction, pair binders, and declarations. Its
+closed equality attack was accepted by the previous checker; the repaired checker rejects
+it while accepting the alpha-renamed term's correct type.
+
+Definition instantiation in `dependent_eval.ML` is simultaneous: internal `%0`, `%1`, ...
+placeholders are renamed to fresh temporary variables before inserting arguments. Those
+strings are legal in user-created ASTs and cannot be treated as reserved names. Slice r
+checks permutations, capture avoidance, membership candidates, and an arbitrary-subset
+proof that sequential substitution incorrectly accepted.
+
+Membership conversion for `UPair`, `Inter`, and `PiModel` requires `Set` of the candidate
+member. The former unguarded UPair rewrite admitted a proof of `forall A:Class. Set(A)`
+without axioms. Library records `def_upair` and `def_unary_inter` now expose their guards;
+`thm_upair_left_in` / `thm_upair_right_in` require sethood of the introduced component.
+The singleton inclusion, intersection inclusion, and product bridge statements retain their
+wording; their proofs extract or construct the guard. Slice s rejects the old all-classes-set
+proof and checks both guarded introductions and rejection of unguarded conditions. No
+postulate was added to perform these repairs.

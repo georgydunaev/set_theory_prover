@@ -453,7 +453,13 @@ struct
                      " MKTD2 theorem records (each type-checked at load time by VerifiedTheorems / DependentTypeChecker.check).\n")
 
       (* 2. Compile & Verify Enriched ProofsOf(<| phi |>) Surface File *)
-      val surfacePath = "/botworkspace/set_theory_prover/variants/variant2_higher_order/verified_proofs_of.nbg"
+      (* [WHY] Use the same checkout selection as the module loader above: a
+         repository-root invocation must not read examples from another checkout. *)
+      val surfacePath =
+        if OS.FileSys.access ("program/dependent_syntax.ML", []) then
+          "variants/variant2_higher_order/verified_proofs_of.nbg"
+        else
+          "/botworkspace/set_theory_prover/variants/variant2_higher_order/verified_proofs_of.nbg"
       val (surfaceOk, surfaceCrossOk) =
         case NBGSurfaceCompiler.compileFile surfacePath of
           NBGSurfaceCompiler.SurfaceCompileSuccess { verifiedTheorems, ... } =>

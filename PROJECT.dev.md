@@ -25,8 +25,16 @@ After regenerating, commit the website repository separately.
 **Gate policy.** Run the quick gate before every commit that touches `program/`. Run `--full`
 only when a library file under `program/types/` changed in a way the quick gate does not load,
 and before a site export of such a change. The export refuses to run unless
-`build/KERNEL_PASS.json` names the current clean `HEAD`, so commit first and then re-run the quick
-gate. To wait for a detached job, record its PID (`echo $!`) and loop on `kill -0 <pid>`; do not
+`build/KERNEL_PASS.json` names the current full `HEAD` and matches the source fingerprint,
+with no staged, unstaged, or untracked changes in `program/`, `tests/`, `tools/`, `variants/`,
+`stdlib/`, or `examples/`. Commit the relevant changes first and then re-run the quick gate.
+The gate removes an earlier stamp before starting and refuses to issue one if sources or HEAD
+change during the run. A passing dirty run is useful for development but cannot authorize an
+export. Legacy stamps must be regenerated. `python3 tools/kernel_pass.py validate` checks the
+stamp without loading the libraries. The exporter rechecks it after generation; a debugging
+bypass (`OBELISK_SKIP_KERNEL_GATE=1`) removes the published certificate and publishes none.
+Do not edit sources during verification or export; the endpoint fingerprints do not provide
+an isolated build snapshot. To wait for a detached job, record its PID (`echo $!`) and loop on `kill -0 <pid>`; do not
 use `pgrep -f "<its command line>"`, because the pattern also matches the waiting loop itself and
 the loop never ends.
 

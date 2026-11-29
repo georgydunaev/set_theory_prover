@@ -24,18 +24,35 @@
 # Full mode additionally loads program/newchecker/all.ML (every MKTD1 entry and proof; it runs
 # EntryProofs.check_all, which checks the proof term of every catalog entry).
 #
-# On success writes build/KERNEL_PASS.json {commit, dirty, date, mode}.  Exit status 0 = pass.
+# On success writes a source-fingerprinted build/KERNEL_PASS.json. Exit status 0 = pass.
 
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 PROG="${REPO}/program"
 MODE="${1:-fast}"
+case "${MODE}" in
+  fast|--full) ;;
+  *) echo "Usage: $0 [fast|--full]" >&2; exit 2 ;;
+esac
+[ "$#" -le 1 ] || { echo "Usage: $0 [fast|--full]" >&2; exit 2; }
+# [WHY] Concurrent gates race on the footprint and the success certificate.
+mkdir -p "${REPO}/build" || exit 1
+exec 9>"${REPO}/build/kernel-gate.lock"
+flock -n 9 || { echo "Another kernel verification is running" >&2; exit 1; }
 TMP="$(mktemp -d)"
 trap 'rm -rf "${TMP}"' EXIT
+python3 "${REPO}/tools/kernel_pass.py" begin "${TMP}/sources.json" || exit 1
 FAILED=0
 step() { printf '%-62s' "$1"; }
 ok()   { echo "PASS"; }
 bad()  { echo "FAIL"; FAILED=1; [ -n "${1:-}" ] && sed 's/^/    /' "$1" | tail -15; }
+
+step "0. kernel-pass provenance regressions"
+if python3 -m unittest discover -s "${REPO}/tests" -p test_kernel_pass.py > "${TMP}/pass.log" 2>&1; then
+  ok
+else
+  bad "${TMP}/pass.log"
+fi
 
 # 1. kernel layers 00-07
 step "1. MKTD1 kernel layers 00-07 compile (sealed Thm)"
@@ -137,6 +154,33 @@ step "4j. second soundness audit 2026-11-28, MKTD1 (slice n)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_n_audit_2026_11_28.ML </dev/null > "${TMP}/n.log" 2>&1) \
    && grep -q "^slice_n: \([0-9]*\)/\1 passed" "${TMP}/n.log"; then ok; else bad "${TMP}/n.log"; fi
 
+step "4k. definition identity and alias provenance (slice o)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_o_definition_identity.ML </dev/null > "${TMP}/o.log" 2>&1) \
+   && grep -q "^slice_o: 9/9 passed" "${TMP}/o.log"; then ok; else bad "${TMP}/o.log"; fi
+
+step "4l. MKTD2 signature separation and binder contexts (slice p)"
+if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_p_mktd2_contexts.ML </dev/null > "${TMP}/p.log" 2>&1) \
+   && grep -q "^slice_p: 20/20 passed" "${TMP}/p.log"; then ok; else bad "${TMP}/p.log"; fi
+
+step "4m. exporter certificate integration regressions"
+if python3 -B -m unittest discover -s "${REPO}/tests" -p test_export_kernel_gate.py > "${TMP}/export.log" 2>&1; then
+  ok
+else
+  bad "${TMP}/export.log"
+fi
+
+step "4n. immutable ordinary definition certificates (slice q)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_q_frozen_definitions.ML </dev/null > "${TMP}/q.log" 2>&1) \
+   && grep -q "^slice_q: 13/13 passed" "${TMP}/q.log"; then ok; else bad "${TMP}/q.log"; fi
+
+step "4o. MKTD2 simultaneous definition instantiation (slice r)"
+if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_r_mktd2_instantiation.ML </dev/null > "${TMP}/r.log" 2>&1) \
+   && grep -q "^slice_r: 10/10 passed" "${TMP}/r.log"; then ok; else bad "${TMP}/r.log"; fi
+
+step "4p. MKTD2 class membership sethood guards (slice s)"
+if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_s_mktd2_membership_guards.ML </dev/null > "${TMP}/s.log" 2>&1) \
+   && grep -q "^slice_s: 10/10 passed" "${TMP}/s.log"; then ok; else bad "${TMP}/s.log"; fi
+
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \
@@ -150,17 +194,21 @@ if python3 "${REPO}/tools/check_symbol_ctors.py" > "${TMP}/ctors.log" 2>&1; then
 
 # full mode: whole MKTD1 entry registry
 if [ "${MODE}" = "--full" ]; then
-  step "6. MKTD1 full load newchecker/all.ML (slow)"
-  if (cd "${PROG}" && timeout 900 poly -q --maxheap 3300 --use newchecker/all.ML </dev/null > "${TMP}/all.log" 2>&1) \
-     && grep -q "^structure NewChecker" "${TMP}/all.log"; then ok; else bad "${TMP}/all.log"; fi
+  step "6. MKTD1 full library and guarded definition proofs (slow)"
+  cat > "${TMP}/full.ML" <<'SML'
+use "newchecker/all.ML";
+use "../tests/sml_slices/slice_t_guarded_definitions.ML";
+use "../examples/guarded_definitions.ML";
+SML
+  if (cd "${PROG}" && timeout 900 poly -q --maxheap 3300 --use "${TMP}/full.ML" </dev/null > "${TMP}/all.log" 2>&1) \
+     && grep -q "^structure NewChecker" "${TMP}/all.log" \
+     && grep -q "^slice_t: 20/20 passed" "${TMP}/all.log" \
+     && grep -q "^guarded_definitions example: passed" "${TMP}/all.log"; then ok; else bad "${TMP}/all.log"; fi
 fi
 
 if [ "${FAILED}" -eq 0 ]; then
-  mkdir -p "${REPO}/build"
-  dirty=false; [ -n "$(git -C "${REPO}" status --porcelain -- program tests)" ] && dirty=true
-  printf '{"commit": "%s", "dirty": %s, "date": "%s", "mode": "%s"}\n' \
-    "$(git -C "${REPO}" rev-parse --short HEAD)" "${dirty}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-    "$([ "${MODE}" = "--full" ] && echo full || echo fast)" > "${REPO}/build/KERNEL_PASS.json"
+  python3 "${REPO}/tools/kernel_pass.py" finish "${TMP}/sources.json" \
+    --mode "$([ "${MODE}" = "--full" ] && echo full || echo fast)" || exit 1
   echo "ALL PASSED -> build/KERNEL_PASS.json"
   exit 0
 fi
