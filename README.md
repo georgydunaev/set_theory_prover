@@ -5,6 +5,9 @@ universes and Dunaev tagged pairs. It is written in Standard ML (Poly/ML, kept p
 CakeML). The project website, generated from this repository, is
 <https://obeliskproofassistant.github.io>.
 
+What the project aims at, and how to tell whether each aim is reached: `GOALS.txt` (in
+general) and `GOALS_DETAILED.txt` (in detail).
+
 MKTD is developed in two formal systems (see `FACTBOOK.md` §1):
 - **MKTD1**: a classical sequent calculus with explicit derivation trees. Kernel:
   `program/newchecker/`.

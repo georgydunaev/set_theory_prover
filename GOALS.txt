@@ -1,0 +1,96 @@
+GOALS OF set_theory_prover (OBELISK), IN GENERAL
+
+What this repository is for and what matters most, in plain words. Details, the present state,
+next steps and tickets for every goal are in GOALS_DETAILED.txt. Words such as MKTD, kernel or
+intended model are explained in docs/glossary.txt and defined in FACTBOOK.md.
+Written 2026-11-30.
+
+
+THE SHARED AIM OF OBELISK
+
+Obelisk is one project in three repositories: set_theory_prover (the proof assistant, this
+repository), foundations (the book) and obeliskproofassistant.github.io (the website). Each has
+its own GOALS.txt; this file also holds the aim they share. The author's long-term aims are:
+
+  A. a proof assistant that a working mathematician can use without first learning type theory,
+     tactics or term normalisation, and whose output mathematicians can read;
+  B. a programming language built around the needs of formal reasoning (in the long run, a layer
+     over the CakeML compiler);
+  C. the traditional class-theoretic foundations of mathematics, reworked but still classical:
+     MKTD, that is Morse-Kelley class theory with Tarski's axiom of universes and Dunaev pairs.
+
+Behind all three: mathematical knowledge written so that both people and programs can use it.
+
+
+THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
+
+1. Sound kernels.
+   Neither checker (MKTD1-system, MKTD2-system) accepts a statement that is false in the intended
+   model of MKTD.
+   How to tell: the kernel gate (tools/verify_kernels.sh) passes on every commit; every known way
+   of deriving a contradiction is a test in that gate and fails; the model articles contain a
+   soundness argument for every primitive rule and axiom, checked by a second reader. Soundness
+   can only be shown relative to the belief that the axioms of MKTD are true, never absolutely.
+
+2. A clear and small type theory.
+   Each formal system is described by a short, idealised article (docs/models/), and the code
+   follows the article.
+   How to tell: the list "Where the implementation departs from the model" in each article has
+   no open item, only intended differences with reasons; a logician outside the project can
+   state the rules of each calculus from the article alone.
+
+3. One theory in two formal systems.
+   MKTD1 (proofs are derivation trees) and MKTD2 (proofs are terms) formalise the same MKTD:
+   the same axioms and definitions, written in two styles.
+   How to tell: one generated table pairs every axiom of MKTD with its form in MKTD1 and in MKTD2,
+   and MKTD2 uses no assumption outside that table except the laws of classical logic.
+
+4. Honest reports, generated from the kernels.
+   What is proved, assumed or only postulated is shown exactly as the kernels report it.
+   How to tell: the website, the book and the JSON reports are regenerated from the kernels and
+   tools/check_references.py finds 0 issues; no hand-written text gives counts or calls anything
+   "verified" without a link to the generated report; every unproved statement is marked, and so
+   is every entry that depends on it.
+
+5. A library of class theory that the book needs.
+   The classical core (classes and sets, pairs, functions, ordinals, cardinals, universes) is
+   proved through the kernel rules.
+   How to tell: the key theorems of the book's class-theory chapters have the status "Verified"
+   in generated/theory_db.json, and primitive axioms disappear only by being derived (first:
+   the union axiom, by Levy's argument). The number of theorems is not a measure.
+
+6. Readable for mathematicians (aim A).
+   First the output, later the input.
+   How to tell: every checked statement is shown in Unicode, LaTeX and ASCII with a sentence in
+   plain words, printed from its syntax tree by one printer; later, a mathematician outside the
+   project writes and checks a small new lemma using only the manual.
+
+7. A path towards the programming language (aim B).
+   For now: Standard ML that stays portable to CakeML, and a record of where Standard ML forces
+   awkward code.
+   How to tell: in the near term, the one-file bundle compiles with a real CakeML compiler (today
+   only a linter checks it); in the long term, a written language design removes the recorded
+   workarounds.
+
+8. A simple code base.
+   Every file is clearly kernel, library, generator, tool or experiment, and dead code is gone.
+   How to tell: a list in PROJECT.dev.md classifies every file in program/, every file outside
+   the list is in archive/, and the quick gate runs in about a minute within the memory limit.
+
+
+WHAT IS NOT A GOAL
+
+- Many theorems, or topics far from the core (forcing, determinacy, large cardinals), before the
+  core is clean.
+- A proof of the consistency of MKTD inside the project. By Gödel's second theorem it cannot
+  exist; it is stated as a belief (FACTBOOK section 2).
+- Merging MKTD1 and MKTD2 into one system.
+- Formalisations in Lean, Coq or Isabelle. Lean is at most a private aid for the articles.
+- Exports to other systems (Dedukti, TPTP, Lean), unless the target checker is actually run.
+- Python code for the project's own algorithms; Standard ML is preferred.
+
+
+ORDER OF WORK NOW
+
+Goal 1 always comes first. Then goals 2 and 3, which change the kernels and therefore come
+before more library work. Goal 4 is kept true after every step. Then goals 5, 8, 6 and 7.

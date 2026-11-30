@@ -1,0 +1,250 @@
+GOALS OF set_theory_prover (OBELISK), IN DETAIL
+
+The short version is GOALS.txt; the numbering is the same. For each goal this file says what it
+means, where the project stands, what comes next, how to tell that the goal is achieved, and
+which tickets carry the work. It gives no counts: numbers come only from the generated reports
+(generated/theory_db.json, generated/nbg_library.json, docs/MKTD2_AXIOM_FOOTPRINT.txt).
+Terms are defined in FACTBOOK.md. Written 2026-11-30; update it when a goal is reached or changed.
+
+A note on "how to tell". A goal counts as achieved only when its checks have been run and their
+result is recorded (in a commit message or a ticket). Three kinds of check are used:
+  - a command that passes or fails (the gate, a generator, a grep);
+  - a generated report that shows a property (a status, a footprint);
+  - a review by a named reader who did not write the text, recorded in the ticket.
+A goal whose only check is "it looks fine to the author" is not achieved.
+
+
+1. SOUND KERNELS
+
+Meaning. A statement accepted by MKTD1-system (a sealed Thm) or by MKTD2-system (a record that
+passes DependentTypeChecker.check) is true in the intended model of MKTD, provided the axioms of
+T are true there (the foundational assumption, FACTBOOK section 2). Statements that are assumed
+without proof are allowed only when they are visible as such, on the entry and on every entry
+that depends on them.
+
+Where we are. Thm is abstract (structure ThmWithPrf :> THM_KERNEL). The gate
+tools/verify_kernels.sh runs negative tests and adversarial slices (tests/sml_slices/, among
+them the regressions of the external soundness report of 2026-11-28, #8108 to #8112). No written
+soundness argument exists (docs/QUARANTINED_CLAIMS.md, claim 5). Unchecked postulates are the
+names in general_definition_allowlist (program/newchecker/06_definitions.ML): the conditionals
+3.22-3.24, the reflective principles 4.01-4.06, and 5.01 (Löb) and 5.02 (Gödel II).
+
+Next steps.
+  - Paper proofs: soundness of the MKTD1 rules (AstraTasks/ASTRA-03), conservativity of each
+    definition form (ASTRA-04), subject reduction for MKTD2 (ASTRA-02).
+  - The exact trusted computing base of each system in FACTBOOK (#8116).
+  - Shrink the allowlist: each name is either derived or recorded as a deliberate postulate.
+
+How to tell it is achieved.
+  - Every commit that touches program/ has a passing quick gate, and every site export has a
+    build/KERNEL_PASS.json naming its commit (the export refuses to run otherwise).
+  - Every known derivation of a contradiction, from any report, is a test in tests/sml_slices/
+    that the gate runs, and the kernel refuses it.
+  - docs/models/mktd1_model.tex and mktd2_model.tex contain a section "Soundness relative to the
+    intended model" in which every primitive rule and axiom of FACTBOOK section 3 (and every
+    MKTD2 typing rule) has a case, and a second reader has checked it.
+  - FACTBOOK lists the trusted computing base of each system, and a reading of the code confirms
+    that nothing outside the list can create a Thm or extend the MKTD2 context.
+  - In generated/theory_db.json, no entry has a "Postulated (Unchecked ...)" status unless
+    FACTBOOK names it as a deliberate postulate. For 5.01 and 5.02 the goal is reached when their
+    status becomes "Verified".
+Limit. Soundness can be shown only relative to the foundational assumption and to the trusted
+base (Poly/ML included). An absolute check does not exist; the files must not claim one.
+
+Tickets: #8116; AstraTasks ASTRA-02, ASTRA-03, ASTRA-04.
+
+
+2. A CLEAR AND SMALL TYPE THEORY
+
+Meaning. docs/models/mktd1_model.tex and mktd2_model.tex are the specification. They are
+completely idealised: no implementation details. The code departs from them only where the
+section "Where the implementation departs from the model" says so, with a reason.
+
+Where we are. Open departures: D1-D9 (MKTD1) and M1-M7 (MKTD2). Decided: four let and
+substitution constructs (2026-11-26); no numbered strata, a checking algorithm instead
+(2026-11-28); eval gets a typing rule. Waiting for the operator: D1 (symmetric sequents) and M2
+(an eliminator for equality, a new term former).
+
+Next steps. Mark D2 (and D7, unless reopened) as intended differences with their reasons. Then
+D3 (defined notions leave the datatype and become registered definitions), D4 (one binder form),
+D6 (one context representation), D9 (rejected proof constructors leave the proof datatype); for
+MKTD2: M1 (definitions as declared constants), M4 (weak existential for propositions).
+
+How to tell it is achieved.
+  - The "Open" lists in both articles are empty. Every former item is either removed from the
+    code or listed as an intended difference with a reason (bash tools/build_models.sh, then
+    read the section).
+  - Each removal has a mechanical witness: a gate test, or a grep showing that the old construct
+    is gone (for example no PCheat_prf, PS1_prf or PHenkin_prf in Prf_p, no TEMPORARY block in
+    types/typetheory.ML, no Ctx_t2Expre_tmp).
+  - The primitive symbols of the datatypes are exactly those of the article's signature; every
+    other symbol is a registered definition. A check in the gate compares the two lists (it
+    does not exist yet; tools/check_symbol_ctors.py is a starting point).
+  - Reader test: a logician who has not seen the code writes down the rules of each calculus
+    from the article alone; every disagreement with the code becomes a ticket.
+
+Tickets: #8115; AstraTasks ASTRA-01, ASTRA-05, ASTRA-07.
+
+
+3. ONE THEORY IN TWO FORMAL SYSTEMS
+
+Meaning. MKTD1-theory and MKTD2-theory are both MKTD. There is one list of MKTD axioms, and each
+system states every axiom in its own form. The two systems are never merged; they differ only in
+how proofs are written (derivation trees or terms).
+
+Where we are. The MKTD1 kernel axioms are listed in FACTBOOK section 3. The MKTD2 context also
+assumes results that MKTD1 proves (for example the projections of the Dunaev pair), facts about
+particular classes (omega, On, cardinals), and placeholders named plan_* (see
+docs/MKTD2_AXIOM_FOOTPRINT.txt). program/variant_bridge.ML translates statements between the
+systems; it does not transfer proofs.
+
+Next steps. Write the MKTD axiom list once, in SML, with the MKTD1 and MKTD2 name of each axiom.
+Classify every other MKTD2 postulate as a definition, a theorem to derive, or an extra axiom
+for the operator to decide on.
+
+How to tell it is achieved.
+  - A generated table pairs every MKTD axiom with its MKTD1 kernel axiom and its MKTD2 postulate,
+    and the gate fails when either system has an axiom that is not in the table.
+  - docs/MKTD2_AXIOM_FOOTPRINT.txt shows no plan_* postulate, and every postulate it shows in use
+    is in the table or is a law of classical logic (ax_dneg_elim, ax_peirce, ax_false_elim).
+  - The bridge check of the gate (step 3b) passes for every bridged statement.
+Not required: transferring proofs from one system to the other.
+
+Tickets: #8114.
+
+
+4. HONEST REPORTS, GENERATED FROM THE KERNELS
+
+Meaning. The status of each entry comes only from its kind and its proof (EntryProofs.status).
+Every display of mathematics is generated from the kernels' data. A claim reaches a public page
+only with a kernel proof or a precise citation; removed claims are kept in
+docs/QUARANTINED_CLAIMS.md with the condition under which they may return.
+
+Where we are. Generated reports exist (theory_db.json, nbg_library.json, the MKTD2 footprint,
+the LaTeX statement files used by the book). tools/check_references.py compares the book and
+both sites with the report. Some hand-written design documents still contradict the FACTBOOK
+(docs/DECLARATION_OF_PRINCIPLES.md, docs/MATHEMATICAL_POINTS_OF_VIEW.md, two site pages), and
+about a thousand old ticket files in the three repositories describe the project wrongly.
+
+How to tell it is achieved.
+  - After every export, python3 tools/check_references.py reports 0 issues, the site link checker
+    reports 0 broken links, and the export prints no WITNESS-MISMATCH line.
+  - A grep of the hand-written files of all three repositories finds no theorem count and no
+    "verified", "formalised" or "certified" that is not a link to a generated page. (Today this
+    grep is done by hand; a script in the gate would make it permanent.)
+  - Wording retired by a decision (for example "Henkin completion" for F, "metalevel 0/+1" for
+    strata) appears nowhere outside git history and the decision record.
+  - The tickets/ folders hold only snapshots of open issues (#8120).
+
+Tickets: #8117, #8118 (site), #8120, #8107.
+
+
+5. A LIBRARY OF CLASS THEORY THAT THE BOOK NEEDS
+
+Meaning. The classical core is proved through the kernel rules: classes and sets, pairs,
+relations and functions, ordinals and cardinals, recursion, universes. Each entry is named by
+its kind (Axm, Def, Thm, Rul, Stm) and has a row in docs/plain_words.txt. New results are chosen
+because a chapter of the book or a question about the kernel needs them, not to raise a count.
+
+Specific targets, in order.
+  a. Derive the union axiom (3.100, UnionSetAx) by Azriel Levy's argument from limitation of
+     size, power set, heredity and pairing (AstraTasks ASTRA-06 and foundations ASTRA-F01).
+  b. Derive the textbook regularity axiom from epsilon-induction (decisions.txt, "regularity").
+  c. Prove that Obelisk's universes (3.68) are exactly the textbook Grothendieck universes
+     (decisions.txt, "universe").
+  d. Long term: prove 5.01 and 5.02 in the kernel. This needs metatheory inside the theory
+     (coding of syntax, Enc and Dec), starting with the small case of SubstVar.
+
+How to tell it is achieved.
+  - Each target has the status "Verified" in generated/theory_db.json, and its axioms-used list
+    does not contain what it was meant to replace. For (a): entry 3.100 changes its prefix from
+    Axm to Thm, keeps its number and formula, and UnionSetAx leaves FACTBOOK section 3.
+  - Every \kernelstmt in the book refers to an entry whose status the book states correctly
+    (tools/check_references.py).
+  - The commit that adds a theorem names the chapter or the kernel question that uses it.
+
+Tickets: AstraTasks ASTRA-06; new tickets when (a) to (d) start.
+
+
+6. READABLE FOR MATHEMATICIANS (AIM A)
+
+Meaning. Output: every checked statement can be read in ordinary notation and pasted into a
+paper. Input, later: a mathematician writes statements and proofs in a notation close to the
+textbook and gets error messages in mathematical words.
+
+Where we are. Entry pages show Unicode, LaTeX and ASCII forms and a plain-words row; the book
+includes the generated LaTeX statements. The printer still flattens the syntax tree to a string
+and scans it again (#8097). On the input side there is a parser (program/ansii_parser.ML), but
+no documented input language; the web REPL is a JavaScript preview, not the kernel.
+
+How to tell it is achieved.
+  - Output: every formula on the generated pages is printed by recursion over its syntax tree
+    by one printer (#8097 done), and the build fails when an entry lacks a plain-words row.
+  - Input (later): the manual documents an input notation; a test in the gate parses a file of
+    statements written in it and obtains exactly the syntax trees of the catalogue; a
+    mathematician from outside the project states and checks one small new lemma using only the
+    manual, and the result of that test is recorded.
+
+Tickets: #8097, #8107, #8122 (design note first, no building yet).
+
+
+7. A PATH TOWARDS THE PROGRAMMING LANGUAGE (AIM B)
+
+Meaning. The language is a long-term aim, and no work on it is active. What is done now is to
+keep the code in the part of Standard ML that CakeML accepts, and to record where Standard ML
+forces awkward code: only parametric polymorphism, so sorts become functors and naming schemes
+(FACTBOOK section 9); no reflection, so symbol tables are written by hand.
+
+How to tell it is achieved.
+  - Near term: the one-file bundle compiles with a real CakeML compiler; today only the linter
+    tools/check_cakeml_subset.py runs (docs/QUARANTINED_CLAIMS.md, claim 14).
+  - Medium term: one document collects the recorded workarounds, each with a small example.
+  - Long term: a written language design in which those examples need no workaround. Nothing
+    may say that the language aim is reached before such a design exists and has been tried.
+
+Tickets: none yet; open one when CakeML is installed.
+
+
+8. A SIMPLE CODE BASE
+
+Meaning. Every file has one clear role (kernel, library, generator, tool, experiment).
+Generators read the libraries and never define mathematics. There is one implementation of
+each thing, one gate, and everything runs within the 4 GiB memory limit.
+
+Where we are. program/ mixes kernels, libraries, generators, old experiments and demos; one
+file (incompleteness.ML) has its own toy formula datatype. The symbol tables of the generators
+are already shared.
+
+How to tell it is achieved.
+  - PROJECT.dev.md has a table in which every program/*.ML file has a role and a loader (a gate
+    step, the export, or a documented experiment); files loaded by nothing are in archive/ and
+    listed in docs/REMOVED_DOCUMENTS.md.
+  - The quick gate takes about a minute; the full gate and the export run with
+    poly --maxheap 3300.
+  - No string, table or function is defined twice (spot checks with git grep when a file is
+    touched; repeated strings become constants).
+
+Tickets: #8119, #8120.
+
+
+DECISIONS WAITING FOR THE OPERATOR
+
+  - D1: make sequents symmetric in metalevel (changes the shape of every statement) (#8115).
+  - M2: add an eliminator for equality to the MKTD2 kernel (a new term former) (#8115).
+  - Which extra axioms belong to MKTD in both systems, for example global choice and
+    CardLessOrderAx (#8114).
+  - D7: keep all axioms stated in F, or also state them in T (decisions.txt, "base-theory").
+
+
+WHAT IS NOT A GOAL, AND WHY
+
+  - Many theorems, or far topics (forcing, determinacy, large cardinals), before goals 1-3: a
+    large library on an unclear kernel multiplies the work of every later kernel change.
+  - A consistency proof of MKTD inside the project: impossible by Gödel II. The project states a
+    belief instead (FACTBOOK section 2).
+  - Merging MKTD1 and MKTD2: they are two ways of writing proofs of one theory, kept apart.
+  - Lean, Coq or Isabelle formalisations: Lean is at most a private aid for the articles, and its
+    results do not go into them.
+  - Exports to Dedukti, TPTP or Lean as certificates: worth nothing until the target checker is
+    actually run on the output.
+  - New Python code for the project's own algorithms: Standard ML is preferred.
