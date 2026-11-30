@@ -121,8 +121,14 @@ class TestNBGQuotients(unittest.TestCase):
                 timeout=25,
                 cwd=REPO_DIR,
             )
-            self.assertEqual(res.returncode, 0, f"CLI verification failed for {thm}:\n{res.stdout}\n{res.stderr}")
-            self.assertIn("subject reduction: PASS", res.stdout)
+            if thm in {"proofCanonProjIsClassMap", "proofCanonProjIsClassSurj", "proofInducedMapIsClassMap"}:
+                self.assertNotEqual(res.returncode, 0, thm)
+                self.assertIn("MKTD2 kernel rejected", res.stderr)
+                self.assertIn("Type mismatch", res.stderr)
+                self.assertNotIn("[VERIFIED]", res.stdout)
+            else:
+                self.assertEqual(res.returncode, 0, f"CLI verification failed for {thm}:\n{res.stdout}\n{res.stderr}")
+                self.assertIn("subject reduction: PASS", res.stdout)
 
     def test_obelisk_cli_catalog_listing(self):
         res = subprocess.run(

@@ -15,7 +15,9 @@ REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 DIST_DIR = os.path.join(REPO_DIR, "dist")
 UNFOLDED_ML = os.path.join(DIST_DIR, "obelisk_unfolded.ML")
-POLY_BIN = "/botworkspace/installed/poly"
+sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
+from run_ml_safe import get_poly_bin, run_ml_safe
+POLY_BIN = get_poly_bin()
 
 class TestCakeMLPolyMLCompatibility(unittest.TestCase):
 
@@ -57,12 +59,10 @@ class TestCakeMLPolyMLCompatibility(unittest.TestCase):
 
     def test_polyml_compiles_unfolded_cleanly(self):
         """Verifies that PolyML evaluates the CakeML monolithic compilation unit without errors."""
-        self.assertTrue(os.path.isfile(POLY_BIN), f"PolyML binary not found at {POLY_BIN}")
-        cmd = [POLY_BIN, "-q", "--use", UNFOLDED_ML]
-        proc = subprocess.run(cmd, input="OS.Process.exit(OS.Process.success);\n",
-                              capture_output=True, text=True, timeout=30)
-        self.assertEqual(proc.returncode, 0, f"PolyML failed to compile {UNFOLDED_ML}:\n{proc.stderr}")
-        self.assertNotIn("Static Errors", proc.stdout)
+        if POLY_BIN is None:
+            self.skipTest("Poly/ML is unavailable")
+        result = run_ml_safe(UNFOLDED_ML, timeout_sec=30)
+        self.assertEqual(result["status"], "PASS", result)
 
     def test_dual_notation_in_database(self):
         """Verifies that theory database sections and entry counts match program/types/order_sec*.txt."""

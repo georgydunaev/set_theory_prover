@@ -394,6 +394,10 @@ struct
          {x | True} (as in NBGCompiler), so membership in them is the Kappa definition. *)
       DefClass ("EmptySet", App (Const "Kappa", Lam ("x", TClass, Const "False"))),
       DefClass ("V", App (Const "Kappa", Lam ("x", TClass, Const "True"))),
+      (* [WHY] Power(X) = {y | y subset X}; comprehension admits only sets.
+         This is the guarded DefPowerClass definition of the class theory. *)
+      DefMember ("Power", 1, andP (App (Const "Set", m),
+                                  App (App (Const "Subset", m), v 1))),
       DefMember ("omega", 0, Pi ("Q", TClass, impl (App (Const "Ind", Var "Q"), inT m (Var "Q")))),
       DefMember ("BinUnion", 2, orP (inT m (v 1), inT m (v 2))),
       DefMember ("BinInter", 2, andP (inT m (v 1), inT m (v 2))),

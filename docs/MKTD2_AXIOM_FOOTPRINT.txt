@@ -51,8 +51,9 @@ with the theorem records whose check unfolds them:
   Func (1): def_relational_func
   Card (4): def_isCard, thm_omega_card, thm_on_card, thm_v_not_card
   True (9): def_universal_class, thm_v_ind, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
-  EmptySet (0): 
+  EmptySet (0):
   V (9): def_universal_class, thm_v_ind, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
+  In_Power (0):
   In_omega (5): thm_omega_def, thm_omega_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on
   In_BinUnion (6): def_binary_union, thm_union_subset_left, thm_union_subset_right, thm_union_idem_subset, thm_inter_subset_union, thm_subclass_union_empty
   In_BinInter (10): def_binary_inter, thm_inter_subset_left, thm_inter_subset_right, thm_inter_idem_subset, thm_inter_set_left, thm_inter_subset_union, thm_inter_set_right, thm_inter_subset_both, thm_union_in_inter_of_union_closed, thm_unary_inter_subset_bin_inter

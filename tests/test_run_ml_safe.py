@@ -1,0 +1,63 @@
+"""Compiler absence, malformed files and early exits must not produce PASS."""
+
+import contextlib
+import io
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools import run_ml_safe as runner
+
+
+class TestSafeMLRunner(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.source = Path(self.tmp.name) / 'source "λ\\.ML'
+        self.source.write_text('val _ = print "finished";\n')
+
+    def test_no_compiler_never_passes_even_for_an_existing_file(self):
+        self.source.write_text("this is not Standard ML")
+        with patch.object(runner, "get_poly_bin", return_value=None), patch.object(
+            runner, "get_smlsharp_bin", return_value=None
+        ):
+            result = runner.run_ml_safe(str(self.source))
+        self.assertEqual(result["status"], "UNAVAILABLE")
+        self.assertIn("not checked", result["message"])
+
+    def test_missing_master_loader_is_an_error(self):
+        with patch.object(runner, "PROGRAM_DIR", self.tmp.name), contextlib.redirect_stdout(io.StringIO()):
+            self.assertFalse(runner.check_all_modules())
+
+    def test_timeout_is_reported(self):
+        with patch.object(runner, "get_poly_bin", return_value="poly"), patch.object(
+            runner.subprocess, "run", side_effect=subprocess.TimeoutExpired(["poly"], 2)
+        ):
+            result = runner.run_ml_safe(str(self.source), timeout_sec=2)
+        self.assertEqual(result["status"], "TIMEOUT")
+
+    def test_nonpositive_timeout_is_rejected(self):
+        for timeout in (0, -1):
+            self.assertEqual(runner.run_ml_safe(str(self.source), timeout_sec=timeout)["status"], "ERROR")
+
+    def test_native_compiler_paths_completion_and_errors(self):
+        if not runner.get_poly_bin():
+            self.skipTest("Poly/ML is unavailable")
+        result = runner.run_ml_safe(str(self.source))
+        self.assertEqual(result["status"], "PASS", result)
+        self.assertIn("finished", result["output"])
+        self.assertNotIn("OBELISK_ML_COMPLETE_", result["output"])
+        self.source.write_text("val _ = OS.Process.exit OS.Process.success;\n")
+        result = runner.run_ml_safe(str(self.source))
+        self.assertEqual(result["status"], "FAIL", result)
+        self.assertIn("before compilation completed", result["message"])
+        self.source.write_text('val wrong : int = "not an int";\n')
+        self.assertEqual(runner.run_ml_safe(str(self.source))["status"], "FAIL")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -21,11 +21,14 @@ import argparse
 import difflib
 import json
 import os
+import secrets
 import shutil
 import subprocess
 import sys
 import time
 from typing import Dict, List, Optional, Tuple
+
+from tools.sml_utils import sml_string
 
 
 REPO_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -347,6 +350,10 @@ def find_poly_binary() -> str:
 
 def build_nbg_load_preamble() -> str:
     modules = [
+        "dependent_syntax.ML",
+        "dependent_eval.ML",
+        "dependent_typechecker.ML",
+        "verified_theorems.ML",
         "nbg_compiler.ML",
         "nbg_tactics.ML",
         "nbg_set_algebra.ML",
@@ -365,26 +372,38 @@ def build_nbg_load_preamble() -> str:
         "nbg_ordinal_properties.ML",
         "nbg_ordinals.ML",
         "nbg_quat_ext.ML",
+        "nbg_kernel_bridge.ML",
     ]
     lines = []
     for m in modules:
         full_path = os.path.join(PROGRAM_DIR, m)
-        if os.path.isfile(full_path):
-            lines.append(f'PolyML.use "{full_path}";')
+        lines.append(f"PolyML.use {sml_string(full_path)};")
     return "\n".join(lines)
 
 
 def run_polyml(sml_code: str, timeout: int = 20) -> Tuple[int, str, str]:
-    poly_bin = find_poly_binary()
-    full_script = sml_code + "\nval _ = OS.Process.exit OS.Process.success;\n"
-    proc = subprocess.run(
-        [poly_bin, "-q", "--error-exit"],
-        input=full_script,
-        text=True,
-        capture_output=True,
-        timeout=timeout,
-    )
-    return proc.returncode, proc.stdout, proc.stderr
+    marker = "OBELISK_RUN_COMPLETE_" + secrets.token_hex(16)
+    full_script = sml_code + f'\nval _ = print "\\n{marker}\\n";\nval _ = OS.Process.exit OS.Process.success;\n'
+    try:
+        poly_bin = find_poly_binary()
+        proc = subprocess.run(
+            [poly_bin, "-q", "--error-exit", "--maxheap", "1500"],
+            input=full_script,
+            text=True,
+            capture_output=True,
+            timeout=timeout,
+            cwd=REPO_DIR,
+        )
+    except subprocess.TimeoutExpired:
+        return 124, "", f"Poly/ML exceeded the {timeout}-second time limit."
+    except (OSError, RuntimeError) as exc:
+        return 1, "", str(exc)
+    # [WHY] A loaded file can exit successfully before the requested checks run.
+    # Exit status alone is not evidence that verification reached its end.
+    if proc.returncode == 0 and marker not in proc.stdout.splitlines():
+        return 1, proc.stdout, "Poly/ML exited before verification completed."
+    out = "\n".join(line for line in proc.stdout.splitlines() if line != marker)
+    return proc.returncode, out, proc.stderr
 
 
 def cmd_list(category: str = "all", as_json: bool = False) -> int:
@@ -406,7 +425,7 @@ def cmd_list(category: str = "all", as_json: bool = False) -> int:
         return 0
 
     print("=" * 76)
-    print("  OBELISK PROOF ASSISTANT & 3-STAGE NBG COMPILER — CERTIFIED CATALOG")
+    print("  OBELISK PROOF ASSISTANT & 3-STAGE NBG COMPILER — THEOREM CATALOG")
     print("=" * 76)
     if category in ("all", "nbg"):
         print(f"\n[Stage I & II: NBG / MK Propositions-as-Types Theorems ({len(NBG_THEOREM_CATALOG)})]")
@@ -453,6 +472,12 @@ def cmd_theorem(
         val ty = typeCheckWithTheory {sml_theory} [] prf;
         val normPrf = normalizeExpr prf;
         val normTy = typeCheckWithTheory {sml_theory} [] normPrf;
+        val _ = case NBGKernelBridge.elaborateAndCheck ({sml_string(name)}, {sml_theory}, prf) of
+                  NONE => ()
+                | SOME msg => raise Fail ("MKTD2 kernel rejected proof: " ^ msg);
+        val _ = case NBGKernelBridge.elaborateExpectedWith [] ({sml_string(name)}, {sml_theory}, ty, normPrf) of
+                  (_, NONE) => ()
+                | (_, SOME msg) => raise Fail ("MKTD2 kernel rejected normalized proof: " ^ msg);
         val srOk = convType (ty, normTy);
         val _ = if srOk then () else raise Fail "Subject reduction failed";
         val _ = print ("OBELISK_THM_NAME=" ^ "{name}\\n");
@@ -485,6 +510,7 @@ def cmd_theorem(
                 "normalized_term": kv.get("OBELISK_NORM_TERM", ""),
                 "lambdapi_term": kv.get("OBELISK_LP_TERM", ""),
                 "subject_reduction": True,
+                "checker": "DependentTypeChecker",
             }, indent=2))
             return 0
 
@@ -503,29 +529,31 @@ def cmd_theorem(
 
     # Check if theorem is in program/verified_theorems.ML (e.g. thm_62_russell_class_not_set)
     sml_code = f"""
-    PolyML.use "{os.path.join(PROGRAM_DIR, 'dependent_syntax.ML')}";
-    PolyML.use "{os.path.join(PROGRAM_DIR, 'dependent_lexer.ML')}";
-    PolyML.use "{os.path.join(PROGRAM_DIR, 'dependent_parser.ML')}";
-    PolyML.use "{os.path.join(PROGRAM_DIR, 'dependent_eval.ML')}";
-    PolyML.use "{os.path.join(PROGRAM_DIR, 'dependent_typechecker.ML')}";
-    PolyML.use "{os.path.join(PROGRAM_DIR, 'obelisk_compiler.ML')}";
-    PolyML.use "{os.path.join(PROGRAM_DIR, 'verified_theorems.ML')}";
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_syntax.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_lexer.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_parser.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_eval.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_typechecker.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'obelisk_compiler.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'verified_theorems.ML'))};
     open DependentSyntax;
     open DependentTypeChecker;
     open VerifiedTheorems;
-    val entry = List.find (fn (n, _, _) => n = "{name}") all_verified_theorems;
+    val entry = List.find (fn (th: TheoremRecord) => #name th = {sml_string(name)}) allTheorems;
     val _ =
       case entry of
-        SOME (n, ty, prf) =>
-          let val ok = check_theorem initial_env (n, ty, prf)
-          in if ok then print ("OBELISK_MK_VERIFIED=" ^ n ^ "\\n")
-             else raise Fail "DependentTypeChecker rejected theorem"
-          end
+        SOME th =>
+          (case verifyTheorem th of
+             Verified {{name, ...}} => print ("OBELISK_MK_VERIFIED=" ^ name ^ "\\n")
+           | VerificationFailed {{error, ...}} => raise Fail error)
       | NONE => raise Fail "Unknown theorem";
     """
     rc, out, err = run_polyml(sml_code)
     if rc == 0 and f"OBELISK_MK_VERIFIED={name}" in out:
-        print(f"[VERIFIED] Dependent MK Theorem '{name}' passed DependentTypeChecker in Poly/ML 5.7.1.")
+        if as_json:
+            print(json.dumps({"theorem": name, "status": "PASS", "checker": "DependentTypeChecker"}, indent=2))
+        else:
+            print(f"[VERIFIED] Dependent MK Theorem '{name}' passed DependentTypeChecker.")
         return 0
 
     if suggestions:
@@ -563,42 +591,29 @@ def cmd_compile(
         if emit_lp:
             abs_lp = os.path.abspath(emit_lp)
             lp_snippet = f"""
-            val thmTerms = NBGSurfaceCompiler.extractVerifiedTheoremTerms "{abs_path}";
-            val _ = NBGDeduktiExporter.exportTheoremsToLPFile "{abs_lp}" thmTerms;
-            val _ = print ("OBELISK_LP_EXPORTED={abs_lp}\\n");
+            val thmTerms = List.map (fn (th: NBGSurfaceCompiler.CheckedTheorem) => (#name th, #proofTerm th)) declarations;
+            val _ = NBGDeduktiExporter.exportTheoremsToLPFile {sml_string(abs_lp)} thmTerms;
+            val _ = print ("OBELISK_LP_EXPORTED=" ^ {sml_string(abs_lp)} ^ "\\n");
             """
         sml_code = f"""
         {preamble}
         open NBGCompiler;
         open NBGSurfaceCompiler;
-        val rep = compileSurfaceFile "{abs_path}";
-        val _ =
-          case rep of
-            SurfaceCompileSuccess {{ theory, verifiedTheorems }} => (
-              print ("SURFACE_COMPILE_SUCCESS=" ^ Int.toString (List.length verifiedTheorems) ^ "\\n");
-              let
-                val openTheorems =
-                  List.filter (fn {{ formula, ... }} => not (List.null (freeVarsType formula)))
-                    verifiedTheorems;
-              in
-                if List.null openTheorems then ()
-                else (
-                  List.app (fn {{ name, ... }} => print ("OPEN_THEOREM=" ^ name ^ "\\n")) openTheorems;
-                  print ("SURFACE_CLOSEDNESS_FAILURE=Theorem statement contains free class variables; a theorem must be a closed formula\\n");
-                  OS.Process.exit OS.Process.failure
-                );
-                List.app (fn {{ name, formula, proofSize, normalizedSize }} =>
-                  print ("VERIFIED_ENTRY=" ^ name ^ "|" ^ Int.toString proofSize ^ "|" ^
-                         Int.toString normalizedSize ^ "|" ^ typeToString formula ^ "\\n")
-                ) verifiedTheorems;
-                {lp_snippet}
-                ()
-              end
-            )
-          | SurfaceCompileFailure err => (
-              print ("SURFACE_COMPILE_FAILURE=" ^ err ^ "\\n");
-              OS.Process.exit OS.Process.failure
-            );
+        val declarations = extractCheckedTheorems {sml_string(abs_path)};
+        val _ = List.app (fn (th: CheckedTheorem) =>
+          if List.null (freeVarsType (#formula th)) then ()
+          else raise Fail ("Theorem statement contains free class variables: " ^ #name th)
+        ) declarations;
+        val _ = List.app (fn (name, result) =>
+          case result of NONE => ()
+            | SOME msg => raise Fail ("MKTD2 kernel rejected " ^ name ^ ": " ^ msg)
+        ) (NBGKernelBridge.elaborateDeclarations declarations);
+        val _ = print ("SURFACE_COMPILE_SUCCESS=" ^ Int.toString (List.length declarations) ^ "\\n");
+        val _ = List.app (fn ({{ name, formula, proofSize, normalizedSize, ... }}: CheckedTheorem) =>
+          print ("VERIFIED_ENTRY=" ^ name ^ "|" ^ Int.toString proofSize ^ "|" ^
+                 Int.toString normalizedSize ^ "|" ^ typeToString formula ^ "\\n")
+        ) declarations;
+        {lp_snippet}
         """
         rc, out, err = run_polyml(sml_code)
         if rc != 0:
@@ -627,6 +642,7 @@ def cmd_compile(
             print(json.dumps({
                 "file": abs_path,
                 "status": "PASS",
+                "checker": "DependentTypeChecker",
                 "count": len(entries),
                 "theorems": entries,
                 "exported_lp": os.path.abspath(emit_lp) if emit_lp else None,
@@ -642,31 +658,43 @@ def cmd_compile(
 
     if abs_path.endswith(".odl"):
         sml_code = f"""
-        PolyML.use "{os.path.join(PROGRAM_DIR, 'dependent_syntax.ML')}";
-        PolyML.use "{os.path.join(PROGRAM_DIR, 'dependent_lexer.ML')}";
-        PolyML.use "{os.path.join(PROGRAM_DIR, 'dependent_parser.ML')}";
-        PolyML.use "{os.path.join(PROGRAM_DIR, 'dependent_eval.ML')}";
-        PolyML.use "{os.path.join(PROGRAM_DIR, 'dependent_typechecker.ML')}";
-        PolyML.use "{os.path.join(PROGRAM_DIR, 'obelisk_compiler.ML')}";
-        val ok = ObeliskCompiler.compileFile "{abs_path}";
-        val _ = if ok then print "ODL_COMPILE_PASS\\n" else OS.Process.exit OS.Process.failure;
+        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_syntax.ML'))};
+        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_lexer.ML'))};
+        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_parser.ML'))};
+        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_eval.ML'))};
+        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_typechecker.ML'))};
+        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'obelisk_compiler.ML'))};
+        val input = TextIO.openIn {sml_string(abs_path)};
+        val source = TextIO.inputAll input handle e => (TextIO.closeIn input; raise e);
+        val _ = TextIO.closeIn input;
+        val _ = case ObeliskCompiler.compileString source of
+          ObeliskCompiler.CompileSuccess declarations => (
+            List.app (fn (name, ty) => print ("ODL_DECL=" ^ name ^ "|" ^ DependentSyntax.termToString ty ^ "\\n")) declarations;
+            print "ODL_COMPILE_PASS\\n")
+        | ObeliskCompiler.CompileError msg => raise Fail msg;
         """
         rc, out, err = run_polyml(sml_code)
         if rc != 0 or "ODL_COMPILE_PASS" not in out:
             sys.stderr.write(f"[COMPILE ERROR] ODL file '{file_path}' failed verification:\n{out}\n{err}\n")
             return 1
-        print(f"[PASS] Compiled '{file_path}' via ObeliskCompiler in Poly/ML 5.7.1.")
-        for line in out.splitlines():
-            if "[PASS]" in line or "Verified" in line:
-                print(f"  {line}")
+        declarations = [dict(zip(("name", "type"), line[len("ODL_DECL="):].split("|", 1)))
+                        for line in out.splitlines() if line.startswith("ODL_DECL=")]
+        if as_json:
+            print(json.dumps({"file": abs_path, "status": "PASS", "checker": "DependentTypeChecker",
+                              "count": len(declarations), "declarations": declarations}, indent=2))
+        else:
+            print(f"[PASS] Compiled '{file_path}' via ObeliskCompiler ({len(declarations)} declarations).")
         return 0
 
     if abs_path.endswith(".ML"):
-        rc, out, err = run_polyml(f'PolyML.use "{abs_path}";')
+        rc, out, err = run_polyml(f'PolyML.use {sml_string(abs_path)};')
         if rc != 0:
             sys.stderr.write(f"[SML ERROR] Failed to verify '{file_path}' in Poly/ML:\n{out}\n{err}\n")
             return 1
-        print(f"[PASS] Verified Standard ML file '{file_path}' in Poly/ML 5.7.1.")
+        if as_json:
+            print(json.dumps({"file": abs_path, "status": "PASS", "kind": "sml_execution"}, indent=2))
+        else:
+            print(f"[PASS] Executed Standard ML file '{file_path}' in Poly/ML.")
         return 0
 
     sys.stderr.write(f"[ERROR] Unsupported file extension for '{file_path}' (expected .nbg, .odl, or .ML)\n")
@@ -690,6 +718,13 @@ def cmd_quote(schema: str, ambient: str = "Fau") -> int:
     open NBGQuatStage3;
     val _ = NBGQuatExt.ensureMetaTheory NBGQuatStage3.{ambient};
     val (prf, ty) = {call_code};
+    val parameters = freeVarsType ty;
+    val closedProof = List.foldr (fn (v, body) => ETLam (v, ClassSort, body)) prf parameters;
+    val closedType = List.foldr (fn (v, body) => TPi (v, ClassSort, body)) ty parameters;
+    val _ = case NBGKernelBridge.elaborateExpectedWith []
+                   ({sml_string(schema)}, StageIII_MetaQuotation, closedType, closedProof) of
+              (_, NONE) => ()
+            | (_, SOME msg) => raise Fail ("MKTD2 kernel rejected schema: " ^ msg);
     val _ = print ("QUOTE_SCHEMA_PASS=" ^ "{schema}\\n");
     val _ = print ("QUOTE_AMBIENT=" ^ "{ambient}\\n");
     val _ = print ("QUOTE_SPLICED_TYPE=" ^ typeToString ty ^ "\\n");
@@ -718,20 +753,19 @@ def cmd_export_lp(input_nbg: Optional[str] = None, output_lp: Optional[str] = No
     out_path = os.path.abspath(output_lp or os.path.join(EXPORT_DIR, "nbg_propositions_as_types.lp"))
     preamble = build_nbg_load_preamble()
     if input_nbg:
-        abs_in = os.path.abspath(input_nbg)
-        if not os.path.isfile(abs_in):
-            sys.stderr.write(f"[ERROR] Input .nbg file not found: {input_nbg}\n")
+        if not input_nbg.endswith(".nbg"):
+            sys.stderr.write("[ERROR] Export input must be a .nbg file.\n")
             return 1
-        sml_code = f"""
-        {preamble}
-        val thms = NBGSurfaceCompiler.extractVerifiedTheoremTerms "{abs_in}";
-        val _ = NBGDeduktiExporter.exportTheoremsToLPFile "{out_path}" thms;
-        val _ = print ("LP_EXPORT_DONE=" ^ Int.toString (List.length thms) ^ "\\n");
-        """
+        return cmd_compile(input_nbg, emit_lp=out_path)
     else:
         sml_code = f"""
         {preamble}
-        val _ = NBGDeduktiExporter.exportNBGCertificateToFile "{out_path}";
+        val _ = List.app (fn (name, prf) =>
+          case NBGKernelBridge.elaborateAndCheck (name, NBGCompiler.MK_Impredicative, prf) of
+            NONE => ()
+          | SOME msg => raise Fail ("MKTD2 kernel rejected " ^ name ^ ": " ^ msg)
+        ) NBGDeduktiExporter.certifiedNBGTheorems;
+        val _ = NBGDeduktiExporter.exportNBGCertificateToFile {sml_string(out_path)};
         val _ = print ("LP_EXPORT_DONE=" ^ Int.toString (List.length NBGDeduktiExporter.certifiedNBGTheorems) ^ "\\n");
         """
     rc, out, err = run_polyml(sml_code)
@@ -749,13 +783,19 @@ def cmd_bundle() -> int:
 
 
 def cmd_status(as_json: bool = False) -> int:
-    poly_bin = find_poly_binary()
-    poly_ver = "Unknown"
+    poly_bin = None
+    poly_ver = "Unavailable"
+    poly_error = None
+    poly_ready = False
     try:
+        poly_bin = find_poly_binary()
         proc = subprocess.run([poly_bin, "-v"], capture_output=True, text=True, timeout=2)
         poly_ver = proc.stdout.strip() or proc.stderr.strip()
-    except Exception:
-        pass
+        poly_ready = proc.returncode == 0
+        if not poly_ready:
+            poly_error = f"Poly/ML version probe exited with status {proc.returncode}"
+    except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
+        poly_error = str(exc)
 
     monolith_path = os.path.join(REPO_DIR, "dist", "obelisk_unfolded.ML")
     monolith_exists = os.path.isfile(monolith_path)
@@ -773,9 +813,10 @@ def cmd_status(as_json: bool = False) -> int:
         "polyml": {
             "binary": poly_bin,
             "version": poly_ver,
-            "status": "ready"
+            "status": "ready" if poly_ready else "unavailable",
+            "error": poly_error,
         },
-        "theorems_certified": len(NBG_THEOREM_CATALOG),
+        "theorems_catalogued": len(NBG_THEOREM_CATALOG),
         "stage3_schemas": len(STAGE3_SCHEMAS),
         "monolith": {
             "path": monolith_path,
@@ -788,14 +829,16 @@ def cmd_status(as_json: bool = False) -> int:
 
     if as_json:
         print(json.dumps(status_data, indent=2))
-        return 0
+        return 0 if poly_ready else 1
 
     print("============================================================================")
     print("  OBELISK PROOF ASSISTANT — ENVIRONMENT & KERNEL STATUS")
     print("============================================================================")
     print(f"  Version               : v{status_data['version']} (3-Stage NBG/MK/Tarski Architecture)")
     print(f"  Poly/ML Engine        : {poly_ver} ({poly_bin})")
-    print(f"  Certified Theorems    : {len(NBG_THEOREM_CATALOG)} theorems verified in NBG Propositions-as-Types")
+    if poly_error:
+        print(f"  Poly/ML Error         : {poly_error}")
+    print(f"  Catalogued Theorems   : {len(NBG_THEOREM_CATALOG)} (checked when requested)")
     print(f"  Stage III Schemas     : {len(STAGE3_SCHEMAS)} Tarski quotation meta-schemas")
     print(f"  Monolithic Kernel     : {'✔ Ready' if monolith_exists else '❌ Not Built'} ({monolith_lines:,} lines, {monolith_size:,} bytes)")
     print(f"  Theory Stages         :")
@@ -803,7 +846,7 @@ def cmd_status(as_json: bool = False) -> int:
     print(f"    • STAGE 2 (MK)      : Impredicative Morse-Kelley (Full Second-Order Comprehension, Power Class)")
     print(f"    • STAGE 3 (TARSKI)  : Tarski Stratified Quotation (Russell, LEM, Contraposition, Syllogism)")
     print("============================================================================")
-    return 0
+    return 0 if poly_ready else 1
 
 
 def cmd_test(filter_str: Optional[str] = None) -> int:
@@ -826,13 +869,13 @@ def run_verification_suite() -> bool:
     rc2 = cmd_theorem("proofCantorDiagonal", normalize=False)
     rc3 = cmd_theorem("proofDunaevPairProjections", normalize=False)
     rc4 = cmd_quote("separation_russell", ambient="Fau")
-    nbg_example = os.path.join(EXAMPLES_DIR, "nbg_verified_programs.nbg")
-    rc5 = cmd_compile(nbg_example) if os.path.isfile(nbg_example) else 0
+    nbg_example = os.path.join(REPO_DIR, "variants", "variant2_higher_order", "verified_proofs_of.nbg")
+    rc5 = cmd_compile(nbg_example)
 
     print("=" * 76)
     all_ok = (rc1 == 0 and rc2 == 0 and rc3 == 0 and rc4 == 0 and rc5 == 0)
     if all_ok:
-        print("  ALL 3 STAGES (NBG + MK/DUNAEV + QUOTATION/TARSKI) VERIFIED IN POLY/ML 5.7.1")
+        print("  SELECTED THEOREM, SURFACE PROGRAM AND QUOTATION CHECKS PASSED")
     print("=" * 76)
     return all_ok
 
@@ -868,7 +911,7 @@ def run_interactive_repl(input_stream=None):
             break
         if cmd in ("help", ":help"):
             print("""Poly/ML 5.7.1 Kernel Commands:
-  :list                    List all certified NBG/MK theorems and Stage III schemas
+  :list                    List NBG/MK theorem candidates and Stage III schemas
   :thm <name>              Type-check and display an NBG or MK theorem in Poly/ML
   :norm <name>             Normalize (cut-eliminate) an NBG theorem in Poly/ML
   :compile <file.nbg>      Compile and verify a .nbg or .odl source file in Poly/ML
@@ -941,7 +984,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_compile.add_argument("--emit-lp", default=None, help="Output path for Dedukti / LambdaPi (.lp) certificate")
     p_compile.add_argument("--json", action="store_true", help="Output machine-readable JSON")
 
-    p_thm = sub.add_parser("theorem", help="Inspect and verify a certified NBG or MK theorem in Poly/ML")
+    p_thm = sub.add_parser("theorem", help="Inspect and kernel-check an NBG or MK theorem in Poly/ML")
     p_thm.add_argument("name", help="Theorem identifier (e.g. proofRussellClassNotSet, proofCantorDiagonal, russell, cantor)")
     p_thm.add_argument("--stage", default=None, choices=["nbg", "mk", "tarski"], help="Override theory stage")
     p_thm.add_argument("--normalize", action="store_true", help="Print normalized proof term")
@@ -949,7 +992,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_thm.add_argument("--emit-lp", action="store_true", help="Print LambdaPi / Dedukti proof term")
     p_thm.add_argument("--json", action="store_true", help="Output machine-readable JSON")
 
-    p_list = sub.add_parser("list", help="List certified theorems and Stage III quotation schemas")
+    p_list = sub.add_parser("list", help="List theorem candidates and Stage III quotation schemas")
     p_list.add_argument("--category", default="all", choices=["all", "nbg", "mk", "ordinals", "stage3"])
     p_list.add_argument("--json", action="store_true", help="Output machine-readable JSON")
 
@@ -987,7 +1030,7 @@ def print_welcome_guide():
     print("  check <file|thm>     Verify a proof file (.nbg/.odl/.ML) or named theorem")
     print("  status               Show proof assistant environment & kernel diagnostics")
     print("  test [filter]        Run the automated test suite in tests/")
-    print("  list [--category]    List certified theorems & Stage III quotation schemas")
+    print("  list [--category]    List theorem candidates & Stage III quotation schemas")
     print("  demo                 Run full 3-stage Poly/ML verification suite")
     print("  bundle / build       Build and verify single-file monolith dist/obelisk_unfolded.ML\n")
     print("Run 'obelisk --help' for all commands and options.")
@@ -1004,7 +1047,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             print("  2) Run Verification Demo (obelisk demo)")
             print("  3) Run Test Suite (obelisk test)")
             print("  4) Show Status (obelisk status)")
-            print("  5) List Certified Theorems (obelisk list)")
+            print("  5) List Theorem Candidates (obelisk list)")
             print("  6) Exit")
             try:
                 choice = input("\nChoose [1-6] (default: 4): ").strip() or "4"

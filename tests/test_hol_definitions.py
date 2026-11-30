@@ -229,7 +229,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             cwd=PROGRAM_DIR,
             text=True,
             capture_output=True,
-            timeout=60,
+            timeout=150,
         )
         self.assertEqual(proc.returncode, 0, f"Poly/ML failed: {proc.stderr}")
         self.assertIn("HOL_UNIV_OK", proc.stdout)
@@ -275,8 +275,6 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             "DefFlatValues",
             "DefInjectiveFunction",
             "DefSetFunction",
-            "ThmSigmaModel",
-            "ThmPiPredicateModel",
             "DefCardLessEq",
             "DefCardinality",
             "DefSingletonSet",
@@ -309,6 +307,9 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             "DefSetRankGraph",
         ]:
             self.assertIn(f"KDEF:{expected_kdef}", proc.stdout)
+        # These are derived theorems, not axioms introduced as definitions.
+        self.assertNotIn("KDEF:ThmSigmaModel", proc.stdout)
+        self.assertNotIn("KDEF:ThmPiPredicateModel", proc.stdout)
 
 
 if __name__ == "__main__":

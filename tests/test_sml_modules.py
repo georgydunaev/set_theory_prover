@@ -8,6 +8,7 @@ of the Standard ML modules:
 """
 
 import os
+import shutil
 import subprocess
 import unittest
 
@@ -71,6 +72,10 @@ class TestSMLModules(unittest.TestCase):
                 0,
                 f"Non-ASCII bytes found in {fname}",
             )
+
+        polyc = os.environ.get("POLYC_BIN") or shutil.which("polyc")
+        if not polyc or not os.access(polyc, os.X_OK):
+            self.skipTest("Native slice compilation requires polyc; Poly/ML interpreter checks run separately")
 
         proc = subprocess.run(
             ["bash", runner],

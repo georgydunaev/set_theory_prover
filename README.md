@@ -28,6 +28,46 @@ What is proved, and from which axioms, is reported only by generated output:
   constructors, axioms used and definitions used.
 - `docs/MKTD2_AXIOM_FOOTPRINT.txt`: which MKTD2 postulates each theorem rests on.
 
+### Command-line proof checking
+
+```bash
+./obelisk theorem proofEqSym --normalize --json
+./obelisk compile variants/variant2_higher_order/verified_proofs_of.nbg --json
+./obelisk theorem thm_A01 --json
+```
+
+The CLI elaborates `.nbg` proofs through `NBGKernelBridge` and checks their
+declared statements with `DependentTypeChecker`, using the same elaborator as
+the higher-order assistant. Formula aliases and earlier lemmas are resolved
+before checking. A successful front-end inference alone does not produce a
+CLI pass. Theorem normalization and quotation schemas also reach the kernel;
+quotation parameters are universally closed for that check.
+
+Foundation and the five regularity proofs, including `proofNoSelfMembership`,
+elaborate from the existing class-induction postulate and classical
+double-negation elimination, with no additional axiom.
+
+The CLI catalogue also includes candidates that the shared elaborator does not
+yet support. For example, `proofOrdinalTrichotomy` refers to an unavailable
+kernel axiom, and `examples/nbg_verified_programs.nbg` contains an undeclared
+`if_dep` symbol. These requests fail with a diagnostic; their catalogue
+presence is not evidence of a kernel check. `status --json` reports
+`theorems_catalogued`, not a count of certified theorems. Checking a raw `.ML`
+file runs that SML program; it does not by itself establish any mathematical
+theorem.
+
+For compilation checks and a portable combined source file:
+
+```bash
+python3 tools/run_ml_safe.py --check-all --timeout 120
+python3 tools/unfold_obelisk_to_polyml.py --output /tmp/obelisk.ML --timeout 120
+```
+
+The runner reports missing compilers, timeouts and incomplete loads as failures.
+The combined file embeds its surface example and checks it through the kernel;
+it also rejects failed selected arithmetic checks. These checks do not run an
+external Lambdapi verifier or establish the soundness of the kernel itself.
+
 ## Conditional and partial definitions (MKTD1)
 
 `GuardedDefinitions`, loaded by `newchecker/all.ML`, registers class-valued

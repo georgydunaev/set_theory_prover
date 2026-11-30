@@ -12,33 +12,32 @@ Covers:
 """
 
 import os
+import sys
 import subprocess
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
-POLY_BIN = "/botworkspace/installed/poly"
+sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
+from run_ml_safe import get_poly_bin
+POLY_BIN = get_poly_bin()
 
 
 class TestSideConditionEvaluator(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        if not os.path.exists(POLY_BIN):
-            raise unittest.SkipTest("PolyML binary not found at /botworkspace/installed/poly")
-
     def run_sml_snippet(self, snippet: str) -> tuple[int, str]:
-        cmd = [POLY_BIN, "-q", "--use", "newchecker.ML"]
-        full_code = f"{snippet}\nOS.Process.exit(OS.Process.success);\n"
+        if POLY_BIN is None:
+            self.skipTest("Poly/ML is unavailable")
+        # Side-condition evaluation lives in layers 00..08; loading catalogue
+        # entries would repeat unrelated full-library checks for every snippet.
+        layers = ["00_preamble", "01_core_ast", "02_globvars", "03_printers", "04_subst",
+                  "05_rules", "06_definitions", "07_theorems", "08_tactics"]
+        preamble = "\n".join(f'val _ = PolyML.use "newchecker/{layer}.ML";' for layer in layers)
+        full_code = preamble + "\n" + snippet + "\nOS.Process.exit(OS.Process.success);\n"
         proc = subprocess.run(
-            cmd,
-            cwd=PROGRAM_DIR,
-            input=full_code.encode("utf-8"),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            timeout=150
+            [POLY_BIN, "-q", "--error-exit", "--maxheap", "1500"],
+            cwd=PROGRAM_DIR, input=full_code, capture_output=True, text=True, timeout=60,
         )
-        output = proc.stdout.decode("utf-8", errors="replace") + proc.stderr.decode("utf-8", errors="replace")
-        return proc.returncode, output
+        return proc.returncode, proc.stdout + proc.stderr
 
     def test_side_condition_functions_exist_in_kernel(self):
         newchecker = os.path.join(PROGRAM_DIR, "newchecker", "08_tactics.ML")

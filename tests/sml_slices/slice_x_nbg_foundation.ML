@@ -1,0 +1,48 @@
+(* Foundation is elaborated from class induction, not trusted as a new axiom. *)
+use "program/dependent_syntax.ML";
+use "program/dependent_eval.ML";
+use "program/dependent_typechecker.ML";
+use "program/verified_theorems.ML";
+use "program/nbg_compiler.ML";
+use "program/nbg_surface_compiler.ML";
+use "program/nbg_kernel_bridge.ML";
+use "program/nbg_tactics.ML";
+use "program/nbg_regularity.ML";
+structure SliceX =
+struct
+  open DependentSyntax VerifiedTheorems
+  fun rejects f = (f (); false) handle DependentTypeChecker.TypeError _ => true
+  val x = Var "x"
+  val a = Var "A"
+  val ctx = [("x", TClass), ("A", TClass), ("sx", IsSet x),
+             ("sub", Subset x a)] @ globalTheoremContext
+  val powerMember = In x (Power a)
+  val guardTests = [
+    ("power membership requires sethood", rejects (fn () =>
+      DependentTypeChecker.check ctx (Var "sub") powerMember)),
+    ("set subset enters the power class",
+      (DependentTypeChecker.check ctx (Pair (Var "sx", Var "sub")) powerMember; true)),
+    ("power membership exposes sethood",
+      (DependentTypeChecker.check (("hp", powerMember) :: ctx)
+        (Let ("p", And (IsSet x) (Subset x a), Var "hp", Fst (Var "p"))) (IsSet x); true))
+  ]
+  val proofs = [
+    ("general foundation schema", NBGCompiler.EAxiom ("ax_foundation", NBGCompiler.axFoundation)),
+    ("no self membership", NBGRegularity.proofNoSelfMembership),
+    ("no two cycle", NBGRegularity.proofNoTwoCycle),
+    ("universal class is not a set", NBGRegularity.proofUniversalClassNotSet),
+    ("membership is irreflexive", NBGRegularity.proofMembershipIrrefl),
+    ("membership is asymmetric", NBGRegularity.proofMembershipAsym)
+  ] @ List.map (fn name => ("foundation binder " ^ name,
+      NBGCompiler.ETLam (name, NBGCompiler.ClassSort,
+        NBGCompiler.EAxFoundation (NBGCompiler.FVar name)))) ["X", "C", "noMin", "nonempty"]
+  fun checked (name, proof) =
+    case NBGKernelBridge.elaborateAndCheck (name, NBGCompiler.NBG_Predicative, proof) of
+      NONE => (name, true)
+    | SOME reason => (print (name ^ ": " ^ reason ^ "\n"); (name, false))
+  val results = guardTests @ List.map checked proofs
+  val _ = List.app (fn (name, ok) => if ok then () else print ("[FAIL] " ^ name ^ "\n")) results
+  val passed = List.length (List.filter #2 results)
+  val _ = print ("slice_x: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length results) ^ " passed\n")
+  val _ = if passed = List.length results then () else raise Fail "foundation bridge regressions"
+end;

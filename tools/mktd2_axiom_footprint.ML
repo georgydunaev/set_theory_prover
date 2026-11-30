@@ -60,7 +60,8 @@ in
               val n = DependentEval.definitionName d
               val us = List.filter (fn (_, ds) => mem n ds) defUse
             in
-              w ("  " ^ n ^ " (" ^ Int.toString (List.length us) ^ "): " ^ String.concatWith ", " (List.map #1 us))
+              w ("  " ^ n ^ " (" ^ Int.toString (List.length us) ^ "):" ^
+                 (if null us then "" else " " ^ String.concatWith ", " (List.map #1 us)))
             end) DependentEval.definitionTable
   val _ = w ""
   val _ = w "Declared but unused by any Derived theorem:"
