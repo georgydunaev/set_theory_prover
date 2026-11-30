@@ -15,7 +15,10 @@ code (`git grep` it before writing it).
 
 ## 1. MKTD and its two formal systems
 
-**MKTD** = Morse–Kelley class theory + Tarski (Grothendieck) universes + Dunaev tagged pairs.
+**MKTD** is the theory developed in Obelisk. Its **core** is Morse–Kelley class theory with
+Tarski's axiom of universes. To the core the project adds **extensions**: definitions, eliminable
+notation and new principles of its own, listed and classified in `docs/extensions.txt` (the
+Dunaev pair, section 7, is one of them). The letters recall Morse, Kelley, Tarski and Dunaev.
 It is developed in two formal systems that share this domain but differ in their primitive
 judgment. They are never merged.
 

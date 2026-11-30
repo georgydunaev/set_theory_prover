@@ -1,0 +1,34 @@
+# Ticket 8125 — Plan the evidence that the kernels check correctly (Lean 4 models of parts, independent re-checker, self-checks)
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** goals-2026-11-30, priority:medium, repo:set_theory_prover, foundations-of-trust
+
+## Description
+Goal 2 of set_theory_prover/GOALS.txt. Absolute correctness cannot be shown (#8124, point 4);
+the goal is independent pieces of evidence, each with its limits written down.
+
+## Pieces of evidence to plan
+1. **Lean 4 models of parts of the kernels.** Candidates: the MKTD1 syntax and capture-avoiding
+   substitution (`program/newchecker/04_subst.ML`), the stratification check
+   (`is_object_level_fm0`), the MKTD2 conversion and alpha-equivalence. For each: what is
+   modelled, what is proved about it, and the gap between the Lean model and the SML code
+   (the model is written by hand, so it can differ from the code; differential tests on the
+   same inputs narrow the gap). Lean results are evidence, not article content
+   (`formal/lean/`, `tools/build_models.sh --lean`).
+2. **An independent re-checker.** Export MKTD1 derivation trees and re-check them with a second,
+   small checker written separately from the kernel. Agreement on all exported proofs is
+   evidence; a disagreement is a bug in one of them.
+3. **Checks inside Obelisk.** Statements about Obelisk's own syntax proved in Obelisk (for example
+   the laws of SubstVar). By Goedel II this cannot include the consistency of Obelisk itself.
+4. **Tests.** The adversarial slices of the gate (attempts to derive a contradiction), regression
+   tests for every past report, and cross-checks of bridged statements between MKTD1 and MKTD2.
+
+## Output
+A section "Evidence" in `GOALS_DETAILED.txt` or a short `docs/evidence.txt`: for every kernel rule
+and every extension, which of the four kinds of evidence exist, with links.
+
+## Done when
+The register exists, every kernel rule has a row, and each row names its evidence or says
+"none yet". No page claims more than the register shows.

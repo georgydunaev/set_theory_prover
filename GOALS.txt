@@ -1,8 +1,8 @@
 GOALS OF set_theory_prover (OBELISK), IN GENERAL
 
 What this repository is for and what matters most, in plain words. Details, the present state,
-next steps and tickets for every goal are in GOALS_DETAILED.txt. Words such as MKTD, kernel or
-intended model are explained in docs/glossary.txt and defined in FACTBOOK.md.
+next steps and tickets for every goal are in GOALS_DETAILED.txt. Terms are explained in
+docs/glossary.txt and defined in FACTBOOK.md; the extensions are listed in docs/extensions.txt.
 Written 2026-11-30.
 
 
@@ -16,81 +16,122 @@ its own GOALS.txt; this file also holds the aim they share. The author's long-te
      tactics or term normalisation, and whose output mathematicians can read;
   B. a programming language built around the needs of formal reasoning (in the long run, a layer
      over the CakeML compiler);
-  C. the traditional class-theoretic foundations of mathematics, reworked but still classical:
-     MKTD, that is Morse-Kelley class theory with Tarski's axiom of universes and Dunaev pairs.
+  C. a reworked, but still classical, class-theoretic foundation of mathematics.
 
 Behind all three: mathematical knowledge written so that both people and programs can use it.
 
 
+THE MINIMAL AND THE MAXIMAL PROGRAMME
+
+Minimal programme: a proof assistant that implements Morse-Kelley class theory with Tarski's
+axiom of universes (the core), with a library of the basic theory built on it.
+
+Maximal programme: as many extensions of the core as can each be defined precisely and
+justified, together with all the others, as adding no inconsistency. The extensions are the
+project's own constructions and principles: formulas about formulas and derivations, quotation
+and antiquotation, coding of syntax, explicit substitution, types as predicates on classes,
+class-functions and families, the Dunaev pair, and others. docs/extensions.txt lists and
+classifies them. Today none of them is justified in this sense; they are experimental.
+
+The minimal programme comes first. No result of the core may depend on an extension, and every
+theorem shows whether its proof uses only the core.
+
+
+WHAT CAN AND CANNOT BE ESTABLISHED
+
+No proof assistant can establish its own correctness absolutely. The consistency of a theory can
+be proved only in a stronger theory, whose consistency is then assumed (Gödel's second
+incompleteness theorem); and a program can be checked only by trusting another program, or a
+person. Obelisk therefore aims at relative results and independent evidence, each stated with
+its assumptions:
+
+  - mathematical arguments: soundness of each calculus with respect to a precisely defined class
+    of structures; the existence of such structures, relative to a set theory with large
+    cardinals; conservativity or relative consistency of each extension over the core;
+  - evidence about the program: a small, listed trusted base; models of parts of the kernels in
+    Lean 4, with the gap between model and code stated; facts about Obelisk's own syntax proved
+    in Obelisk; tests, including attacks that try to derive a contradiction; an independent
+    re-checker of derivations.
+
+Nothing in the project is called "verified", "sound" or "consistent" without saying relative to
+what.
+
+
 THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
 
-1. Sound kernels.
-   Neither checker (MKTD1-system, MKTD2-system) accepts a statement that is false in the intended
-   model of MKTD.
-   How to tell: the kernel gate (tools/verify_kernels.sh) passes on every commit; every known way
-   of deriving a contradiction is a test in that gate and fails; the model articles contain a
-   soundness argument for every primitive rule and axiom, checked by a second reader. Soundness
-   can only be shown relative to the belief that the axioms of MKTD are true, never absolutely.
+1. The core, implemented correctly (the minimal programme).
+   How to tell: the model article and FACTBOOK list the axioms of the core exactly, including a
+   decision on global choice; every kernel axiom and rule is marked as core or extension; the
+   generated report shows, for every theorem, whether its proof uses only the core; and the basic
+   theorems of the book's class-theory chapters are proved using only the core.
 
-2. A clear and small type theory.
+2. Evidence that the kernels check correctly, with its limits stated.
+   How to tell: a register lists, for every kernel rule and every extension, the evidence that
+   exists (paper argument, Lean 4 check, test, independent re-check) or says "none yet"; every
+   paper argument has been read by a second reader; the kernel gate passes on every commit and
+   contains a test for every known way of deriving a contradiction; no text claims more than the
+   register shows.
+
+3. A clear and small type theory.
    Each formal system is described by a short, idealised article (docs/models/), and the code
    follows the article.
    How to tell: the list "Where the implementation departs from the model" in each article has
    no open item, only intended differences with reasons; a logician outside the project can
    state the rules of each calculus from the article alone.
 
-3. One theory in two formal systems.
-   MKTD1 (proofs are derivation trees) and MKTD2 (proofs are terms) formalise the same MKTD:
-   the same axioms and definitions, written in two styles.
-   How to tell: one generated table pairs every axiom of MKTD with its form in MKTD1 and in MKTD2,
-   and MKTD2 uses no assumption outside that table except the laws of classical logic.
+4. One theory in two formal systems.
+   MKTD1 (proofs are derivation trees) and MKTD2 (proofs are terms) assume the same axioms and
+   differ only in how proofs are written.
+   How to tell: one generated table pairs every axiom with its form in MKTD1 and in MKTD2, and
+   MKTD2 uses no assumption outside that table except the laws of classical logic.
 
-4. Honest reports, generated from the kernels.
-   What is proved, assumed or only postulated is shown exactly as the kernels report it.
+5. Extensions defined and justified, one at a time (the maximal programme).
+   How to tell: an extension counts as justified when a model article defines it precisely and
+   contains the argument its kind requires (conservativity for a definition, a translation for
+   eliminable notation, relative consistency and a check of its interaction with comprehension
+   for a new principle), read by a second reader. Until then it is marked "experimental"
+   wherever it is shown.
+
+6. Honest reports, generated from the kernels.
    How to tell: the website, the book and the JSON reports are regenerated from the kernels and
-   tools/check_references.py finds 0 issues; no hand-written text gives counts or calls anything
-   "verified" without a link to the generated report; every unproved statement is marked, and so
-   is every entry that depends on it.
+   tools/check_references.py finds 0 issues; no hand-written text gives counts; every unchecked
+   postulate is marked, and so is every entry that depends on it.
 
-5. A library of class theory that the book needs.
-   The classical core (classes and sets, pairs, functions, ordinals, cardinals, universes) is
-   proved through the kernel rules.
+7. A library of class theory that the book needs.
    How to tell: the key theorems of the book's class-theory chapters have the status "Verified"
-   in generated/theory_db.json, and primitive axioms disappear only by being derived (first:
-   the union axiom, by Levy's argument). The number of theorems is not a measure.
+   in generated/theory_db.json, and axioms disappear only by being derived (first: the union
+   axiom, by Levy's argument). The number of theorems is not a measure.
 
-6. Readable for mathematicians (aim A).
-   First the output, later the input.
+8. Readable for mathematicians (aim A). First the output, later the input.
    How to tell: every checked statement is shown in Unicode, LaTeX and ASCII with a sentence in
    plain words, printed from its syntax tree by one printer; later, a mathematician outside the
    project writes and checks a small new lemma using only the manual.
 
-7. A path towards the programming language (aim B).
-   For now: Standard ML that stays portable to CakeML, and a record of where Standard ML forces
-   awkward code.
+9. A path towards the programming language (aim B).
    How to tell: in the near term, the one-file bundle compiles with a real CakeML compiler (today
    only a linter checks it); in the long term, a written language design removes the recorded
-   workarounds.
+   workarounds that Standard ML forces.
 
-8. A simple code base.
-   Every file is clearly kernel, library, generator, tool or experiment, and dead code is gone.
-   How to tell: a list in PROJECT.dev.md classifies every file in program/, every file outside
-   the list is in archive/, and the quick gate runs in about a minute within the memory limit.
+10. A simple code base.
+   How to tell: a table in PROJECT.dev.md classifies every file in program/ as kernel, library,
+   generator, tool or experiment; every other file is in archive/; the quick gate runs in about a
+   minute within the memory limit.
 
 
 WHAT IS NOT A GOAL
 
-- Many theorems, or topics far from the core (forcing, determinacy, large cardinals), before the
-  core is clean.
-- A proof of the consistency of MKTD inside the project. By Gödel's second theorem it cannot
-  exist; it is stated as a belief (FACTBOOK section 2).
+- Claims of absolute correctness or consistency.
+- Many theorems, or distant topics, before goals 1 to 4 are reached.
+- New extensions without a definition and a plan for their justification.
+- A formalisation of Obelisk's mathematics in Lean, Coq or Isabelle as an end in itself. Lean 4
+  is used where it gives evidence about parts of Obelisk (goal 2).
 - Merging MKTD1 and MKTD2 into one system.
-- Formalisations in Lean, Coq or Isabelle. Lean is at most a private aid for the articles.
 - Exports to other systems (Dedukti, TPTP, Lean), unless the target checker is actually run.
 - Python code for the project's own algorithms; Standard ML is preferred.
 
 
 ORDER OF WORK NOW
 
-Goal 1 always comes first. Then goals 2 and 3, which change the kernels and therefore come
-before more library work. Goal 4 is kept true after every step. Then goals 5, 8, 6 and 7.
+The kernel gate of goal 2 runs on every commit. Goals 1, 3 and 4 come next: they fix the core and
+change the kernels, so they come before more library work and before new extensions. Goal 6 is
+kept true after every step. Then goal 5 (one extension at a time), 7, 10, 8 and 9.

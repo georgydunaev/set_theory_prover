@@ -12,7 +12,10 @@
 # Obelisk or found in a cited reference. Short sentences.
 
 @ mktd | MKTD
-The mathematical subject of Obelisk: [[mk|Morse–Kelley class theory]] together with [[tarski-axiom|Tarski's axiom of universes]], with [[dunaev-pair|Dunaev pairs]] as ordered pairs. The letters stand for Morse–Kelley, Tarski, Dunaev.
+The mathematical subject of Obelisk. Its core is [[mk|Morse–Kelley class theory]] with [[tarski-axiom|Tarski's axiom of universes]]. To the core the project adds [[extension|extensions]] of its own, such as [[quotation|quotation]] and reflection on formulas, class-functions and families, and the [[dunaev-pair|Dunaev pair]]. The letters recall Morse, Kelley, Tarski and Dunaev.
+
+@ extension | Core and extensions
+The core of [[mktd|MKTD]] is [[mk|Morse–Kelley class theory]] with [[tarski-axiom|Tarski's axiom]]. An extension is anything the project adds to the core: a definition (a new symbol defined by a formula, which proves nothing new about the core), notation that can be translated away, or a new principle (for example formulas about derivability). An extension is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other extensions. The list is set_theory_prover/docs/extensions.txt.
 
 Obelisk develops MKTD in two separate [[formal-system|formal systems]], [[mktd1]] and [[mktd2]].
 
