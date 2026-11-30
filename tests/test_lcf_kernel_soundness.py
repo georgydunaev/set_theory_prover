@@ -28,7 +28,7 @@ class TestLCFKernelSoundness(unittest.TestCase):
         self.assertIsNotNone(poly_bin)
 
         sml_script = """
-PolyML.use "/botworkspace/set_theory_prover/program/lcf.ML";
+PolyML.use "lcf.ML";
 open LCFKernel;
 
 (* 1. Sound Generalization: x not free in hypotheses *)
@@ -81,7 +81,8 @@ OS.Process.exit OS.Process.success;
             input=sml_script,
             capture_output=True,
             text=True,
-            timeout=10
+            timeout=10,
+            cwd=os.path.join(REPO_DIR, "program"),
         )
         self.assertEqual(proc.returncode, 0, f"PolyML check failed:\nSTDOUT: {proc.stdout}\nSTDERR: {proc.stderr}")
         self.assertIn("[LCFKERNEL SOUNDNESS VERIFIED]", proc.stdout)

@@ -51,6 +51,18 @@ not evidence of a kernel check. `status --json` reports `theorems_catalogued`,
 not a count of certified theorems. Checking a raw `.ML` file runs that SML
 program; it does not by itself establish any mathematical theorem.
 
+For compilation checks and a portable combined source file:
+
+```bash
+python3 tools/run_ml_safe.py --check-all --timeout 120
+python3 tools/unfold_obelisk_to_polyml.py --output /tmp/obelisk.ML --timeout 120
+```
+
+The runner reports missing compilers, timeouts and incomplete loads as failures.
+The combined file embeds its surface example and checks it through the kernel;
+it also rejects failed selected arithmetic checks. These checks do not run an
+external Lambdapi verifier or establish the soundness of the kernel itself.
+
 ## Conditional and partial definitions (MKTD1)
 
 `GuardedDefinitions`, loaded by `newchecker/all.ML`, registers class-valued

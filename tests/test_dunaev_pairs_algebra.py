@@ -23,8 +23,8 @@ class TestDunaevPairsAlgebra(unittest.TestCase):
         self.assertIsNotNone(poly_bin)
 
         sml_script = """
-PolyML.use "/botworkspace/set_theory_prover/program/nbg_compiler.ML";
-PolyML.use "/botworkspace/set_theory_prover/program/nbg_tactics.ML";
+PolyML.use "nbg_compiler.ML";
+PolyML.use "nbg_tactics.ML";
 
 open NBGCompiler;
 open NBGTactics;
@@ -53,7 +53,8 @@ OS.Process.exit OS.Process.success;
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=10
+            timeout=10,
+            cwd=os.path.join(REPO_DIR, "program"),
         )
         self.assertEqual(proc.returncode, 0, f"PolyML failed: {proc.stderr}")
         self.assertIn("[TICKET 617 PASSED]", proc.stdout)
@@ -67,7 +68,7 @@ OS.Process.exit OS.Process.success;
         self.assertIsNotNone(poly_bin)
 
         sml_script = """
-PolyML.use "/botworkspace/set_theory_prover/program/nbg_compiler.ML";
+PolyML.use "nbg_compiler.ML";
 open NBGCompiler;
 
 val ty = typeCheck [] proofRussellProper;
@@ -83,7 +84,8 @@ OS.Process.exit OS.Process.success;
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=10
+            timeout=10,
+            cwd=os.path.join(REPO_DIR, "program"),
         )
         self.assertEqual(proc.returncode, 0, f"PolyML failed: {proc.stderr}")
         self.assertIn("[SESSION 5 RUSSELL THEOREM VERIFIED IN POLY/ML]", proc.stdout)

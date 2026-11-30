@@ -18,8 +18,8 @@ class TestSoundnessAudit(unittest.TestCase):
     def test_sml_capture_avoidance_and_fuel_in_polyml(self):
         """Executes deep soundness tests in PolyML to verify capture-avoidance and fuel guards."""
         sml_test_script = """
-PolyML.use "/botworkspace/set_theory_prover/program/dependent_syntax.ML";
-PolyML.use "/botworkspace/set_theory_prover/program/dependent_eval.ML";
+PolyML.use "dependent_syntax.ML";
+PolyML.use "dependent_eval.ML";
 open DependentSyntax;
 open DependentEval;
 
@@ -63,7 +63,8 @@ val _ = print "[SOUNDNESS AUDIT TEST: ALL 3 VERIFICATION GATES PASSED SOUNDLY]\\
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=10
+            timeout=10,
+            cwd=os.path.join(REPO_DIR, "program"),
         )
         self.assertEqual(proc.returncode, 0)
         self.assertIn("ALL 3 VERIFICATION GATES PASSED SOUNDLY", proc.stdout)
@@ -79,13 +80,13 @@ val _ = print "[SOUNDNESS AUDIT TEST: ALL 3 VERIFICATION GATES PASSED SOUNDLY]\\
         poly_bin = get_poly_bin()
 
         sml_test_script = """
-PolyML.use "/botworkspace/set_theory_prover/program/dependent_syntax.ML";
-PolyML.use "/botworkspace/set_theory_prover/program/dependent_lexer.ML";
-PolyML.use "/botworkspace/set_theory_prover/program/dependent_parser.ML";
-PolyML.use "/botworkspace/set_theory_prover/program/dependent_eval.ML";
-PolyML.use "/botworkspace/set_theory_prover/program/dependent_typechecker.ML";
-PolyML.use "/botworkspace/set_theory_prover/program/obelisk_compiler.ML";
-PolyML.use "/botworkspace/set_theory_prover/program/verified_theorems.ML";
+PolyML.use "dependent_syntax.ML";
+PolyML.use "dependent_lexer.ML";
+PolyML.use "dependent_parser.ML";
+PolyML.use "dependent_eval.ML";
+PolyML.use "dependent_typechecker.ML";
+PolyML.use "obelisk_compiler.ML";
+PolyML.use "verified_theorems.ML";
 
 open DependentSyntax;
 open DependentTypeChecker;
@@ -112,7 +113,8 @@ val _ = print "[NON-COMPUTATIONAL CLASSICAL VERIFICATION: PASSED (ZERO BYTECODE)
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=10
+            timeout=10,
+            cwd=os.path.join(REPO_DIR, "program"),
         )
         self.assertEqual(proc.returncode, 0, f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
         self.assertIn("NON-COMPUTATIONAL CLASSICAL VERIFICATION: PASSED (ZERO BYTECODE)", proc.stdout)
@@ -129,8 +131,8 @@ val _ = print "[NON-COMPUTATIONAL CLASSICAL VERIFICATION: PASSED (ZERO BYTECODE)
         poly_bin = get_poly_bin()
 
         sml_test_script = """
-PolyML.use "/botworkspace/set_theory_prover/program/nbg_compiler.ML";
-PolyML.use "/botworkspace/set_theory_prover/program/nbg_quat_stage3.ML";
+PolyML.use "nbg_compiler.ML";
+PolyML.use "nbg_quat_stage3.ML";
 
 open NBGCompiler;
 open NBGQuatStage3;
@@ -171,7 +173,8 @@ val _ = print "[STAGE III QUOTATION & TARSKI STRATIFICATION: PASSED SOUNDLY]\\n"
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=10
+            timeout=10,
+            cwd=os.path.join(REPO_DIR, "program"),
         )
         self.assertEqual(proc.returncode, 0, f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
         self.assertIn("STAGE III QUOTATION & TARSKI STRATIFICATION: PASSED SOUNDLY", proc.stdout)
