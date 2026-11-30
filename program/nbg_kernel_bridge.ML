@@ -371,6 +371,10 @@ struct
                        Lam ("_h", trTy rhs, Let ("_r", trTy lhs, Var "_h", Var "_r")))
              | _ => raise Elab "comprehension")
         | N.EAxHeredity (x, y) => Lam ("_h", trTy (N.TIn (x, y)), heredity x y (Var "_h"))
+        | N.EAxExt (a, b) =>
+            (* [WHY] The specialized front-end constructor is an instance of
+               the same extensionality proof, not an additional postulate. *)
+            App (App (el (N.EAxiom ("ax_extensionality", N.axExtensionality)), trTm a), trTm b)
         | N.EAxPower a => App (Const "plan_exponent", trTm a)
         | N.EAxDunaevPairProj (a, b) =>
             Pair (App (App (Const "ax_dunaev_pr1", trTm a), trTm b), App (App (Const "ax_dunaev_pr2", trTm a), trTm b))

@@ -39,6 +39,8 @@ struct
     ("per-declaration theory survives a later directive",
       #theory (hd aliases) = NBG_Predicative andalso #theory (List.nth (aliases, 1)) = MK_Impredicative),
     ("kernel checks the declared statement", Option.isSome (#2 mismatch)),
+    ("specialized extensionality uses the existing kernel proof",
+      elaborateAndCheck ("extensionality", NBG_Predicative, EAxExt (CEmpty, CUniv)) = NONE),
     ("unknown symbols cannot be certified by front-end reflexivity",
       not (List.exists accepted (elaborateDeclarations unsupported))),
     ("failed proofs never become assumptions for later declarations",
