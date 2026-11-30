@@ -1,0 +1,29 @@
+# Ticket 8117 — DECLARATION_OF_PRINCIPLES.md and MATHEMATICAL_POINTS_OF_VIEW.md contradict the FACTBOOK
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** goals-2026-11-30, priority:medium, repo:set_theory_prover, docs
+
+## Description
+Goal 4 of set_theory_prover/GOALS.txt (honest text; FACTBOOK is the only home of definitions).
+
+## Contradictions found on 2026-11-30
+- `docs/DECLARATION_OF_PRINCIPLES.md` calls object-level formulas "Metalevel 0" and reflective
+  formulas "Metalevel +1". FACTBOOK section 6 (since 2026-11-28, #8113): every formula has
+  metalevel 1; object-level vs reflective is the *stratum*.
+- It calls F "a non-r.e. semantic completion". FACTBOOK section 2: F is the theory of the
+  intended model.
+- Its header calls it "authoritative" and cites "164 operator directives"; it repeats the
+  naming tables of FACTBOOK section 9 and many definitions.
+- `docs/MATHEMATICAL_POINTS_OF_VIEW.md`: heading "MKTD1-theory at Metalevel 0".
+
+## Plan
+Shorten the declaration to principles only (what makes a principle good; the table of what is
+unified and what is kept apart). Replace every restated definition by a reference to FACTBOOK.
+Fix the wording in both files.
+
+## Done when
+`grep -n -i "metalevel\|henkin\|completion" docs/DECLARATION_OF_PRINCIPLES.md
+docs/MATHEMATICAL_POINTS_OF_VIEW.md` finds no line that calls a stratum a metalevel or F a
+completion, and neither file defines a term that FACTBOOK defines.

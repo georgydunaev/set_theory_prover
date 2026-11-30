@@ -1,0 +1,66 @@
+# Ticket 8124 — State precisely what is proved and what is assumed: replace 'the intended model' by relative statements
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** closed
+**Labels:** goals-2026-11-30, priority:high, repo:set_theory_prover, foundations-of-trust, needs-operator
+
+## Description
+Operator, 2026-11-30: "true in the model" is vague; only relative results can be proved; avoid
+overselling. Goal 2 of set_theory_prover/GOALS.txt.
+
+## Problem
+FACTBOOK section 2, the glossary entries `intended-model` and `foundational-assumption`,
+`docs/decisions.txt` and `docs/models/mktd1_model.tex` (section 3.1) define F as "the theory of the
+intended model" and state the belief that the axioms of T are true in it. The intended model is
+not a mathematical object that the project defines, so F is not precisely defined either,
+although kernel rules (Omnis, Credo) and the statements 3.73-3.75 depend on it. The first version
+of GOALS.txt also suggested that soundness "in the intended model" could be shown.
+
+## What can be established, and relative to what
+1. **Soundness of each calculus with respect to a defined class of structures**: every derivable
+   statement is true in every structure of the class. This is a theorem of an ordinary
+   metatheory (ZFC is more than enough). It needs a definition of the structures, including how
+   F, Holds, quotation and eval are interpreted.
+2. **Existence of such a structure, relative to a stronger set theory.** Expected: if kappa is an
+   inaccessible cardinal that is a limit of inaccessible cardinals, then the sets V_kappa with the
+   subsets of V_kappa as classes form a model of MK with Tarski's axiom. This must be checked
+   against Obelisk's exact axioms (the universe definition 3.68, CardLessOrderAx, the size axiom).
+   With 1 it gives: Con(ZFC + such a kappa) implies Con(MKTD1-theory).
+3. **Each extension over the core** (`docs/extensions.txt`): conservativity for definitions,
+   eliminability for notation, relative consistency for new principles. The first two are
+   finitary arguments and need no large cardinals.
+4. **Not establishable**: absolute consistency (Goedel II), and correctness of the program in an
+   absolute sense. For the program there is only evidence: a small trusted base, tests, an
+   independent re-checker, partial models in Lean 4 (#8125).
+
+## Proposal (needs the operator's approval before FACTBOOK changes)
+- FACTBOOK section 2: F = Th(M) for a structure M of the class in point 1. The assumption becomes:
+  "such a structure exists; by point 2 this follows from the consistency of ZFC with a suitable
+  large cardinal, which is itself assumed, not proved". "Intended model" stays only as informal
+  motivation in the glossary.
+- Choose how Holds is read in M:
+  (a) externally: Holds(W, S) is true in M exactly when S is derivable in W. Omnis and Credo are
+      then sound by definition, and what remains to check is that the other statements about
+      Holds (4.01-4.03, 4.06, 5.01, 5.02) are true under this reading, and how Holds behaves on
+      formulas with free variables or antiquotations;
+  (b) through coding inside M (Enc/Dec): then the natural numbers of M must be standard, or
+      Credo can fail.
+  The article states the choice.
+- `mktd1_model.tex`: a section "What is proved about this calculus, and relative to what",
+  replacing the subsection on the foundational assumption; the same kind of section in
+  `mktd2_model.tex`.
+- `AstraTasks/ASTRA-03`: "soundness in the intended model" becomes "soundness with respect to the
+  structures of point 1".
+
+## Note on Lean 4
+A Lean 4 model of syntax and checking algorithms gives useful evidence for point 4. A Lean
+construction of the structure in point 2 would probably need an added axiom in Lean: Lean's
+logic is known to be consistent relative to ZFC with countably many inaccessible cardinals
+(M. Carneiro, The Type Theory of Lean, 2019), and MK with Tarski's axiom is expected to need more.
+Check this before relying on it.
+
+## Done when
+FACTBOOK, the glossary, decisions.txt and both model articles state results only in the forms
+1-3, "intended model" appears only as motivation, and `tools/check_references.py` reports 0
+issues.

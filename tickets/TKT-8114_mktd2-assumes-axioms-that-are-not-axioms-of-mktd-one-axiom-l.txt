@@ -1,0 +1,43 @@
+# Ticket 8114 — MKTD2 assumes axioms that are not axioms of MKTD: one axiom list for both systems
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** goals-2026-11-30, priority:high, repo:set_theory_prover, MKTD2
+
+## Description
+Goal 3 of set_theory_prover/GOALS.txt: MKTD1 and MKTD2 formalise the same theory, MKTD.
+
+## Problem
+The MKTD1 kernel axioms are listed in FACTBOOK section 3. The MKTD2 context
+(`program/verified_theorems.ML`, `globalTheoremContext`; report `docs/MKTD2_AXIOM_FOOTPRINT.txt`)
+declares postulates of three other kinds:
+- results that MKTD1 proves, assumed here: `ax_dunaev_pr1`, `ax_dunaev_pr2` (MKTD1 3.77, 3.78),
+  `ax_extensionality` (MKTD1 3.10);
+- facts about particular classes: `ax_cardof_omega`, `ax_cardof_on`, `ax_cardof_never_v`,
+  `ax_empty_ord`, `ax_on_intro`, `ax_on_elim`, `ax_ord_succ_set`, `ax_ord_succ_ord`,
+  `ax_omega_trans_from_ind`, `ax_omega_elements_trans`, `ax_ind_intro`, `ax_ind_elim`,
+  `ax_peano_zero_not_succ`, `ax_peano_succ_inj`, `ax_empty_set`, `ax_empty_no_elements`;
+- placeholders: `plan_extensionality`, `plan_omega_set`, `plan_exponent`, `plan_heredity`,
+  `plan_regularity`, `plan_global_choice`, `plan_tarski_axm`.
+So MKTD2-theory is at present a different theory from MKTD1-theory, and a reader cannot tell
+which MKTD2 results are theorems of MKTD.
+
+## Plan
+1. Write the list of MKTD axioms once (an SML table), each with its MKTD1 kernel name and its
+   MKTD2 postulate name. The laws of logic (`ax_dneg_elim`, `ax_peirce`, `ax_false_elim`, the
+   equality postulates) form a separate list.
+2. Classify every other MKTD2 postulate: (a) a definition: move it to the definitions table;
+   (b) a theorem of MKTD: derive it in MKTD2, as MKTD1 does; (c) a genuine extra axiom: ask the
+   operator whether MKTD gets it in both systems, or the theorems that need it are dropped.
+3. Remove the `plan_` names.
+4. Generate the table (docs and website) and let the gate fail on an unclassified postulate.
+
+## Done when
+- The generated table exists and the gate (`tools/verify_kernels.sh`) checks it.
+- `docs/MKTD2_AXIOM_FOOTPRINT.txt` shows no `plan_` postulate, and every postulate it shows in
+  use is in the MKTD table or in the list of logic.
+
+## Needs the operator
+Which extra axioms belong to MKTD, for example global choice (`plan_global_choice`) and
+`CardLessOrderAx` (MKTD1, FACTBOOK section 3).

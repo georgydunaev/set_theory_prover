@@ -1,0 +1,29 @@
+# Ticket 8120 — One tracker: archive the old local ticket files in all three repositories
+
+**Project:** set_theory_prover
+**Importance:** 9/10
+**State:** opened
+**Labels:** goals-2026-11-30, priority:medium, repo:set_theory_prover, repo:foundations, repo:obeliskproofassistant.github.io, cleanup
+
+## Description
+Goals 4 and 8 of set_theory_prover/GOALS.txt (no misleading text, no dead files).
+
+## Problem
+On 2026-11-30 the local GitLab had 7 open issues in the three projects, while the repositories
+held about 1,100 ticket files: `set_theory_prover/tickets` 745, `set_theory_prover/settickets`
+51, `foundations/tickets` 96, `obeliskproofassistant.github.io/tickets` 205. Most were written by
+earlier agents, have no GitLab issue, and describe the project in words that are now wrong (for
+example "NBG propositions-as-types ... CakeML verified foundation"). Snapshots of closed issues
+still said "opened" (corrected today for #8104-#8113). Searches return them first, and agents
+take them for current tasks.
+
+## Plan
+1. Check with `tools/blast_radius_analyzer.py` and `git grep` which tools and documents read
+   these folders (`tools/ticket_chunker.py` writes snapshots).
+2. Move every file that is not the snapshot of an open GitLab issue to `<repo>/archive/tickets/`,
+   with one line per repository in `docs/REMOVED_DOCUMENTS.md`.
+3. Make `ticket_chunker.py` stop writing snapshots, or write them only for open issues.
+
+## Done when
+Each `tickets/` folder holds at most a README and snapshots of open issues, `settickets/` is gone,
+and `git grep "tickets/TKT-"` in live documents finds no broken reference.

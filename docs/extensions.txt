@@ -1,0 +1,199 @@
+THE CORE OF MKTD AND ITS EXTENSIONS
+
+This file is the single list of what Obelisk adds to standard class theory. FACTBOOK.md defines
+the notions; this file classifies them and records how far each is justified. Written
+2026-11-30 from the code and the catalogue; the author is asked to complete it (some items may
+be missing).
+
+
+1. CORE AND EXTENSIONS
+
+The core is Morse-Kelley class theory (MK) with Tarski's axiom of universes, in classical
+first-order logic. Implementing the core correctly is the minimal programme of Obelisk.
+
+Everything else that Obelisk adds is an extension of the core. In software terms these are the
+features of Obelisk. They are called extensions here because the logical classification below
+decides how much justification each one needs. The maximal programme is to have as many
+extensions as can each be defined precisely and justified, together with all the others, as
+adding no inconsistency to the core.
+
+The ordered pair of Dunaev is one extension among many. It does not define the project; the
+letters of the name MKTD recall Morse, Kelley, Tarski and Dunaev.
+
+Open question about the core (GitLab #8114). Its exact axiom list must be fixed in the model
+article, including whether a global choice principle belongs to it. Today the kernel assumes
+CardLessOrderAx, which is a theorem of MK with global choice (FACTBOOK section 3).
+
+
+2. KINDS OF EXTENSION AND WHAT EACH NEEDS
+
+D  Definitional extension. A new symbol is defined by a formula of the core language. If the
+   definition mechanism is correct, such an extension is conservative: it proves no new
+   statement of the core language. Needed: one general argument for the definition mechanism
+   (docs/QUARANTINED_CLAIMS.md, claim 8; AstraTasks/ASTRA-04). Nothing more per definition.
+
+N  Eliminable notation. New syntax that a translation removes: every statement using it is
+   equivalent to one without it. Needed: the translation, and a proof that derivability is
+   preserved in both directions.
+
+P  New principle. New syntax or new rules that cannot be translated away, for example formulas
+   about the system's own formulas and derivations. Such an extension can make the theory
+   inconsistent, also in combination with others. Needed: a relative consistency argument over
+   the core, normally by giving the extension a meaning in models of the core, and a check of
+   its interaction with comprehension. Stratification exists for this reason: without it,
+   reflection and comprehension together give the liar paradox.
+
+S  Feature of the system, not of the theory. It changes how proofs are written, checked or
+   shown, not what is provable. Needed: tests.
+
+Status of an item:
+  experimental     implemented, but the justification its kind needs is not yet written and
+                   reviewed;
+  justified        defined precisely in a model article, and its justification written and
+                   reviewed by a second reader;
+  syntax only      the syntax exists in the kernel, but no axiom or rule gives it meaning;
+  book only        described in the book, not implemented.
+On 2026-11-30 no item is "justified": the general argument for definitions and the arguments
+for the new principles are not yet written. Entry names refer to the catalogue
+(generated/theory_db.json); kernel names refer to program/.
+
+
+3. THE LIST
+
+3.1 Formulas about formulas (reflection). Kind P unless stated.
+
+Quotation, antiquotation and evaluation
+  A quoted formula or term ‹e› is an expression one metalevel up; antiquotation ⟦u⟧ is the
+  expression that u stands for; eval(u) evaluates u under the current assignment. Kernel:
+  HQuote, EAnti, EEval. Status: experimental.
+
+Theories as part of the language, and Holds
+  Every statement names the theory it is derived in (𝘛, 𝘍, 𝘌, 𝘞), and the formula
+  Holds(W, Γ ⊢ φ) says that a statement is derivable. Kernel: datatype Theory_p, TpHolds.
+  Status: experimental. 𝘍 is the theory of a fixed admissible structure, in which Holds is read
+  literally (FACTBOOK section 2; docs/models/mktd1_model.tex, section "Semantics").
+
+Reflection rules Omnis and Credo
+  Omnis records a derivation of a statement as a theorem of 𝘍 about it; Credo infers a statement
+  from 𝘍's theorem that it is derivable. Entries RulOmnis, RulSoundnessOfFullTheory. Status:
+  experimental. Under the literal reading of Holds both rules are sound by definition; what
+  remains is that this reading is well-defined (the two conditions in the article's section
+  "Semantics") and the soundness proof as a whole (AstraTasks ASTRA-03).
+
+Syntactic predicates inside formulas
+  FV, IFV, CtxIFV, FFI and NFV state facts about free variables and substitution as formulas,
+  so that side conditions of rules can be written in the language. Status: experimental.
+
+Stratification (a restriction that guards the extensions above)
+  Comprehension, definitions and quantifier instances accept only object-level formulas, which
+  contain none of the constructs above. This is what blocks the liar sentence and Löb fixed
+  points (FACTBOOK section 3). Status: implemented, tested by adversarial slices; argument not
+  written.
+
+Reflective principles
+  Instantiation, generalisation and co-necessitation for Holds, and class comprehension stated
+  about formulas (AxmMetaInstantiation, AxmMetaGeneralisation, AxmMetaConecessitation,
+  AxmMetaClassComprehension). Status: unchecked postulates (marked on every dependent entry).
+
+Löb's theorem and Gödel's second incompleteness theorem
+  Stated about Holds (ThmLoeb, ThmSecondIncompleteness). They are theorems of arithmetic about
+  provability, but here they are unchecked postulates until their kernel proofs exist. Whether
+  they express these theorems, or hold for a trivial reason, depends on which axioms about Holds
+  belong to 𝘛 (departure D7 of the model article).
+
+Coding of syntax by classes
+  Enc and Dec are meant to code expressions as classes, so that the theory can reason about its
+  own syntax. Axioms for them would make Holds a truth predicate on codes; they need a stratum
+  restriction, or the reading of Holds becomes circular (model article, "Semantics"). Only a
+  small piece exists: the operator SubstVar(t, x, v) on codes of variables, with its laws proved
+  (DefReducedVarSubst, ThmReducedVarSubstLaws; kind D). Enc and Dec have no axioms (syntax
+  only).
+
+3.2 Binding, substitution and conditionals.
+
+Four let and substitution constructs
+  Explicit substitution e⦇t/x⦈ and an explicit let-binder (kernel nodes ESubst, ELet), removed
+  by the axioms SigmaAx and ZetaAx and their class versions; and implicit substitution e[t/x] and
+  an implicit let, carried out when a term is built (decision 2026-11-26). Kind N for
+  object-level bodies. Status: experimental.
+
+Conditionals
+  IF φ THEN A ELSE B FI on classes (DefClassConditional), a polymorphic conditional over types
+  (DefSimpleConditional) and a dependent conditional (DefDependentConditional); kernel axioms
+  IfTrueAx and IfFalseAx. Kind N. Status: experimental; the three entries are unchecked
+  postulates.
+
+Binders "at most one" and "exactly one"
+  !x. φ and ∃!x. φ as binders with defining equivalences (DefAtMostOneBinder,
+  DefExistsUniqueBinder). Kind N. Status: unchecked postulates.
+
+Descriptions
+  The binders ι (definite description) and ε (indefinite description) on classes. Kernel:
+  CpIota, CpEps. No axiom or rule uses them. Status: syntax only. Before they get axioms, it must
+  be decided how they behave when no object or several objects qualify; an ε-axiom would also be
+  a choice principle and would change the core.
+
+3.3 Types.
+
+Types as predicates on classes
+  A type is a predicate on classes (a conglomerate); the default type Class is the predicate
+  that is always true; binders can carry a type, as in ∀(x : A) φ. The step from a type
+  expression to its predicate is written Emb in the sources. Kind N. Status: experimental.
+
+Set-theoretic models of dependent types
+  The dependent sum and the dependent product over a family, built as classes (ThmSigmaModel,
+  ThmPiPredicateModel). Kind D. Status: experimental.
+
+3.4 Constructions on classes. Kind D.
+
+The ordered pair of Dunaev
+  An ordered pair (A, B) that works for proper classes too (DefDunaevOrderedPair), with both
+  projections and injectivity proved (ThmDunaevFirstProjection, ThmDunaevSecondProjection).
+  The Kuratowski pair (DefKuratowskiPair) remains available for sets. Status: experimental.
+
+Class-functions and families
+  Functions and families whose values may be proper classes, with evaluation and domain
+  (DefClassFunction, DefFamily, DefValueAtArg, DefBigDomain, DefRelationalImage,
+  DefInjectiveClassFunction), and predicates on their values (DefIsSetValued,
+  DefHasConcentratedValues, DefFlatValues). Status: experimental.
+
+Semi-singletons and family evaluation
+  DefSemiSingleton, DefSemiSingletonSubclass and the evaluation of a family through them
+  (ThmFamilyEvaluation). Status: experimental.
+
+Lists of classes
+  Finite lists whose entries may be proper classes (DefClassLists). Status: experimental.
+
+3.5 Two formal systems and their presentation. Kind S.
+
+Two formal systems for one theory
+  MKTD1, a classical sequent calculus with derivation trees, and MKTD2, a classical dependent
+  type theory with proof terms; a bridge translates statements between them (FACTBOOK section
+  1). Status: implemented; the two systems do not yet assume the same axioms (#8114).
+
+Visible unchecked assumptions
+  The kernel marks every theorem that depends on an unchecked postulate, and the reports show
+  it on every dependent entry. Status: implemented.
+
+Generated presentation
+  Every entry in Unicode, LaTeX and ASCII, with a sentence in plain words; LaTeX statement files
+  for the book. Status: implemented.
+
+The .nbg language
+  A surface language for MKTD2 whose proofs are elaborated into kernel terms and checked by the
+  MKTD2 kernel. Status: implemented, untrusted front end.
+
+3.6 Ideas in the book, not implemented. Status: book only.
+
+  A descriptor calculus with an uncertain truth value; Farmer's logic of partial functions
+  (PFOL); conglomerate-valued semantics; older variants of the iota definitions
+  (foundations/summary_of_approaches.tex lists them).
+
+
+4. HOW THIS LIST IS KEPT TRUE
+
+- A new extension enters this list in the same commit that adds it to the kernel or library,
+  with its kind and status.
+- An item becomes "justified" only with a link to its argument in a model article and the name
+  of the reviewer.
+- Pages that show an experimental extension say that it is experimental.

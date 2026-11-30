@@ -1,9 +1,13 @@
 # set_theory_prover (Obelisk)
 
-Obelisk is a proof assistant for **MKTD**: Morse–Kelley class theory with Tarski–Grothendieck
-universes and Dunaev tagged pairs. It is written in Standard ML (Poly/ML, kept portable to
+Obelisk is a proof assistant for **MKTD**: Morse–Kelley class theory with Tarski's axiom of
+universes (the core), together with experimental extensions of the project's own, listed in
+`docs/extensions.txt`. It is written in Standard ML (Poly/ML, kept portable to
 CakeML). The project website, generated from this repository, is
 <https://obeliskproofassistant.github.io>.
+
+What the project aims at, and how to tell whether each aim is reached: `GOALS.txt` (in
+general) and `GOALS_DETAILED.txt` (in detail).
 
 MKTD is developed in two formal systems (see `FACTBOOK.md` §1):
 - **MKTD1**: a classical sequent calculus with explicit derivation trees. Kernel:

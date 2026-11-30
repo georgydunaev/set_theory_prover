@@ -227,34 +227,91 @@ what, and $\Holds$ in stratum $n+1$ is interpreted by the existing set $T_n$.
 $\Holds(\F,[\,]\vdash\aq{\mathsf{Dec}_{\Fm}(x)})$ also typechecks. The implementation (\#8105)
 must give decoded objects a typed stratum, so that such a mismatch is excluded by the types.
 
-\section{Intended semantics}
-Fix a background model $M$ of MK with a proper class of Grothendieck universes. Then
-$\sem{\Class}$ is the classes of $M$, $\sem{\mathsf{Bool}}=\{0,1\}$, and
-$\sem{\Ty}$ is the predicates $\sem{\Class}\to\sem{\mathsf{Bool}}$ (conglomerates; $\Class$ is the
-constant-true predicate, FACTBOOK~\S4). Formulas in $\Fm_0$ are evaluated under assignments
+\section{Semantics}\label{sec:semantics}
+\subsection{Admissible structures}
+An \emph{admissible structure} $M$ consists of three parts.
+\begin{enumerate}
+\item \textbf{Classes.} A collection $\sem{\Class}$ of classes with a membership relation, in
+which every object-level axiom of the kernel (FACTBOOK~\S3) is true. Sets are the classes that are
+elements. $\sem{\mathsf{Bool}}=\{0,1\}$, and $\sem{\Ty}$ is the predicates
+$\sem{\Class}\to\sem{\mathsf{Bool}}$ (conglomerates; $\Class$ is the constant-true predicate,
+FACTBOOK~\S4). Formulas in $\Fm_0$ are evaluated under assignments
 $\rho:\Var\to\sem{\Class}$ ($\sem{\varphi}_\rho$); a typed quantifier $\forall(x{:}A)$ ranges over the
-classes satisfying $A$. The theories are: $\T$, an r.e.\ theory (MK + universes);
-$\F$, the set of all sentences true in $M$, a complete extension of $\T$ that is not r.e.;
-$\mathcal E$, an elementary metatheory; and $\mathcal W$, an arbitrary theory (FACTBOOK~\S2).
-The formula $\Holds(T,\Gamma\vdash\varphi)$ means that the statement is derivable.
+classes satisfying $A$.
+\item \textbf{Syntax, read literally.} An expression of metalevel at least 1 denotes itself:
+$\q{e}$ denotes the expression $e$, and $\aq{u}$ the expression that $u$ denotes.
+$\mathsf{FV}$, $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FFI}$ and $\mathsf{NFV}$ have their
+syntactic meanings. $\mathsf{eval}(u)$ is the truth value in $M$, under the current assignment,
+of the formula that $u$ denotes.
+\item \textbf{Derivability, read literally.} $\Holds(W,S)$ is true when $S$ \emph{holds in} $W$.
+A statement $(\T,\Gamma\vdash\varphi)$ holds when $\bigwedge\Gamma\to\varphi$ follows in
+first-order logic from the axioms of $\T$; a statement $(\F,\Gamma\vdash\varphi)$ holds when
+$\bigwedge\Gamma\to\varphi$ is true in $M$ under every assignment. Statements about the parameter
+$\mathcal W$ are read for each theory in its place.
+\end{enumerate}
+The theories are: $\T$, an r.e.\ theory (MK with Tarski's axiom, the core, and the axioms of the
+extensions; its exact list is GitLab \#8114); $\F=\mathrm{Th}(M)$, the statements that hold in
+$M$, a complete extension of $\T$ that is not r.e.; $\mathcal E$, an elementary metatheory; and
+$\mathcal W$, an arbitrary theory (FACTBOOK~\S2).
 
-\subsection{The foundational assumption}
-\begin{quote}
-\textbf{Assumption.} The axioms of $\T$ are true in the intended model $M$.
-\end{quote}
-This is believed, not proved. $\T$ is the foundation, and by G\"odel's second theorem no
-consistent r.e.\ extension of $\T$ proves even the consistency of $\T$. Proofs only pass the
-responsibility for a statement on to the axioms. The assumption implies that $\T$ is
-consistent, and it makes $\F$ (the truths of $M$) a consistent complete extension of $\T$.
+\paragraph{Well-definedness.} Parts 2 and 3 define truth by recursion on the syntax of a
+statement: $\Holds(\F,S)$ and $\mathsf{eval}$ refer to the truth of a formula that is part of the
+statement, or that an expression in it denotes. The recursion is well-founded under two
+conditions, which the soundness proof must confirm for the present kernel:
+\begin{enumerate}[label=(\roman*)]
+\item formula and expression metavariables are schematic: no binder ranges over expressions,
+so every instance of a statement is a concrete statement;
+\item $\mathsf{Dec}$ is read only on codes of object-level formulas. It has no axioms
+(\code{docs/extensions.txt}), so the reading is free to choose this.
+\end{enumerate}
+Without these conditions, $\Holds(\F,[\,]\vdash\cdot)$ would be a truth predicate for all
+formulas, itself included, and the reading could be circular, as in the liar paradox. Axioms for
+coding ($\mathsf{Enc}$, $\mathsf{Dec}$) would therefore need a restriction of this kind, for
+example the strata of the proposal above.
 
-Consistency of $\T$ alone would not be enough. By G\"odel's second theorem,
-$\T+\neg\mathrm{Con}(\T)$ is consistent, so some consistent complete extension of $\T$ contains
-$\Holds(\T,[\,]\vdash\bot)$. If $\F$ were that extension, $\mathsf{Credo}$ would derive
-$(\T,[\,]\vdash\bot)$. $\mathsf{Credo}$ is sound because $\F$ is not an arbitrary completion:
-it is the theory of $M$, so whatever it says about derivability is true. $\mathsf{Omnis}$
-needs nothing beyond the derivation it records.
+\paragraph{The intended model.} $\F$ is the theory of one admissible structure $M$, fixed but
+arbitrary; informally, $M$ is called the \emph{intended model}, the universe of classes that the
+axioms are meant to describe. Mathematically nothing depends on which admissible structure is
+fixed: soundness says that every derivable statement holds in every admissible structure.
 
-\section{The calculus}
+\subsection{What is proved, and relative to what}\label{sec:relative}
+\begin{enumerate}
+\item \textbf{Soundness (to be written).} Every statement derivable in the calculus
+(Section~\ref{sec:calculus}) holds in every admissible structure. The proof is an induction on
+derivations in an ordinary metatheory (ZFC is enough); it is AstraTasks ASTRA-03. Omnis and Credo
+are sound by the literal reading of $\Holds$ (part 3). For the postulated schemas 4.01--4.06 and
+the statements 5.01 and 5.02 it must be checked that they hold under that reading. Whether 5.01
+and 5.02 then express L\"ob's and G\"odel's theorems, rather than holding for a trivial reason,
+depends on which axioms about $\Holds$ belong to $\T$ (departure D7).
+\item \textbf{An admissible structure exists (expected, to be checked).} Let $\kappa$ be an
+inaccessible cardinal such that the inaccessible cardinals below $\kappa$ are unbounded in
+$\kappa$. Take the subsets of $V_\kappa$ as classes, the elements of $V_\kappa$ as sets, and
+membership as membership. MK holds because $\kappa$ is inaccessible; global choice holds because
+$V_\kappa$ can be well-ordered; Tarski's axiom holds because every $x\in V_\kappa$ lies in some
+$V_\mu$ with $\mu<\kappa$ inaccessible, and $V_\mu$ is a universe in the sense of 3.68: $\omega\in
+V_\mu$; it is transitive, hereditary, powerful and pairful; and it is tight, because a subset of
+$V_\mu$ is an element of $V_\mu$ exactly when its cardinality is below $\mu$. Every other
+object-level axiom of FACTBOOK~\S3 must be checked in the same way (for example the size axiom and
+\code{CardLessOrderAx}). Parts 2 and 3 of the definition then complete the structure.
+\item \textbf{Relative consistency.} From 1 and 2: if ZFC with such a cardinal $\kappa$ is
+consistent, then the calculus does not derive $(\F,[\,]\vdash\bot)$. In that theory the structure
+of item 2 is a set, truth in it is definable, and soundness shows that every derivable statement
+holds in it.
+\item \textbf{Not provable.} Consistency in an absolute sense: by G\"odel's second theorem no
+consistent r.e.\ theory proves its own consistency, so a proof can only pass the responsibility
+on to a stronger assumption. The correctness of the SML program is not a mathematical theorem at
+all; for it there is only evidence (a small kernel, tests, partial models in Lean~4; GitLab
+\#8125).
+\end{enumerate}
+
+\paragraph{Why $\F$ must be the theory of a structure.} Consistency of $\T$ alone would not be
+enough. By G\"odel's second theorem $\T+\neg\mathrm{Con}(\T)$ is consistent, so some consistent
+complete extension of $\T$ contains $\Holds(\T,[\,]\vdash\bot)$. If $\F$ were that extension,
+$\mathsf{Credo}$ would derive $(\T,[\,]\vdash\bot)$. In an admissible structure $\Holds$ has its
+literal reading, so $\F=\mathrm{Th}(M)$ contains $\Holds(\T,[\,]\vdash\bot)$ only if $\T$ really
+derives $\bot$.
+
+\section{The calculus}\label{sec:calculus}
 The judgement is the statement $(T,\Gamma\vdash\varphi)$. A derivation is a tree of rule
 applications (\code{Prf}). The kernel accepts a statement only as the result of a rule
 (abstract \code{Thm}).

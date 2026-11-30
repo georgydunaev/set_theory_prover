@@ -170,16 +170,30 @@ of two propositions.
 MKTD2 is classical: $\Sigma_0$ contains \code{ax\_dneg\_elim} $: \Pi P{:}\Prop.\,\neg\neg P\to P$ and
 \code{ax\_peirce} (FACTBOOK~\S1).
 
-\subsection{Intended semantics}
-The intended model is set-theoretic with proof irrelevance: $\Prop=\{0,1\}$ (impredicative
-$\Pi$ into $\Prop$ is the infimum), $\Type i$ is the $i$-th Grothendieck universe of the background
-MK model, $\Class$ is the collection of all classes (hence in $\Type1$, not $\Type0$), $\Set$ the
-sets, and each postulate $c:A$ is interpreted by an element of $A^{M}$, which for
-$A$ in $\Prop$ means that $A^{M}=1$. That this interpretation exists, so
-that every postulate of $\Sigma_0$ is true, is the foundational assumption of MKTD2. It is
-believed, not proved, as for MKTD1: it implies that $\Sigma_0$ is consistent, which no proof
-inside the system can establish. A record is \emph{correct} when its
-statement is a proposition and its proof term checks against it in $\Sigma_0$.
+\subsection{Semantics, and what is proved about it}
+The intended interpretation is set-theoretic with proof irrelevance. It is built in an admissible
+structure $M$ of the MKTD1 article (section ``Semantics'') whose classes are all subcollections of
+its sets, for example the structure obtained there from an inaccessible cardinal that is a limit
+of inaccessible cardinals: $\Prop=\{0,1\}$ (impredicative $\Pi$ into $\Prop$ is the infimum),
+$\Type i$ is the $i$-th Grothendieck universe of $M$, $\Class$ is the collection of all classes
+(hence in $\Type1$, not $\Type0$), $\Set$ the sets, and each postulate $c:A$ is interpreted by an
+element of $A^{M}$, which for $A$ in $\Prop$ means that $A^{M}=1$.
+
+What is proved, and relative to what:
+\begin{enumerate}
+\item \textbf{The postulates are true (to be checked).} Every postulate of $\Sigma_0$ must be shown
+true in this interpretation, one by one. This comes after GitLab \#8114, which replaces the present
+postulates by the axioms of MKTD and the laws of classical logic.
+\item \textbf{Soundness of the typing rules (to be written).} Every term that checks against a type
+denotes an element of that type's interpretation. Subject reduction is a part of it
+(AstraTasks ASTRA-02).
+\item \textbf{Relative consistency.} From 1 and 2: if ZFC with such a cardinal is consistent, no
+closed term checks against $\bot$ in $\Sigma_0$.
+\item \textbf{Not provable.} Consistency in an absolute sense (G\"odel's second theorem), and the
+correctness of the checker, for which there is only evidence (GitLab \#8125).
+\end{enumerate}
+A record is \emph{correct} when its statement is a proposition and its proof term checks against
+it in $\Sigma_0$.
 
 \section{Where the implementation departs from the model}\label{sec:gaps}
 \subsection{Fixed on 2026-11-24}

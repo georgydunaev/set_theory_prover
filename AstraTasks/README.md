@@ -12,6 +12,9 @@ git remotes, credentials, containers or scanning tools; that work stays with oth
 3. Read first: `FACTBOOK.md` (definitions), `PROJECT.dev.md` (commands), and the files the task
    names. `/botworkspace/AGENTS.md` holds the workspace rules (git, memory limits).
 4. When the task is done, set its `Status:` line to `done (<date>, <commit>)` and commit.
+5. Push only to the remote `gitlab` (`git push gitlab HEAD:main`), never to `github`. A host
+   script mirrors gitlab to github; a direct GitHub push makes the two diverge and forces an
+   automatic merge (this happened on 2026-11-30).
 
 ## Common rules for every task
 
@@ -31,7 +34,7 @@ git remotes, credentials, containers or scanning tools; that work stays with oth
 |---|---|---|
 | ASTRA-01 | MKTD2: one identity eliminator instead of three equality postulates (M2) | proposal + paper proofs in `docs/models/mktd2_model.tex` |
 | ASTRA-02 | MKTD2: subject reduction for the ideal calculus (quarantined claim 6) | paper proof in `docs/models/mktd2_model.tex` |
-| ASTRA-03 | MKTD1: soundness of the rules in the intended model (quarantined claim 5) | paper proof in `docs/models/mktd1_model.tex` |
+| ASTRA-03 | MKTD1: soundness of the rules with respect to a defined class of structures (quarantined claim 5; #8124) | paper proof in `docs/models/mktd1_model.tex` |
 | ASTRA-04 | MKTD1: conservativity of each definition form (quarantined claim 8) | paper proof in `docs/models/mktd1_model.tex` |
 | ASTRA-05 | MKTD1: symmetric sequents (D1) and sorts for strata (D2), migration plan | proposal in `docs/models/mktd1_model.tex` |
 | ASTRA-06 | MKTD1: plan to derive `UnionSetAx` (Levy) in the kernel | lemma chain with SML-typechecked statements |
