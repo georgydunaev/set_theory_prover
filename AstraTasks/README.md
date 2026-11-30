@@ -12,6 +12,9 @@ git remotes, credentials, containers or scanning tools; that work stays with oth
 3. Read first: `FACTBOOK.md` (definitions), `PROJECT.dev.md` (commands), and the files the task
    names. `/botworkspace/AGENTS.md` holds the workspace rules (git, memory limits).
 4. When the task is done, set its `Status:` line to `done (<date>, <commit>)` and commit.
+5. Push only to the remote `gitlab` (`git push gitlab HEAD:main`), never to `github`. A host
+   script mirrors gitlab to github; a direct GitHub push makes the two diverge and forces an
+   automatic merge (this happened on 2026-11-30).
 
 ## Common rules for every task
 
