@@ -138,14 +138,14 @@ class TestMKComprehensionQuantifierBounds(unittest.TestCase):
 
     def test_cli_records_kernel_rejection_as_failed_telemetry(self):
         result = subprocess.run(
-            [sys.executable, CLI_PATH, "check", "proofNoSelfMembership", "--json"],
+            [sys.executable, CLI_PATH, "check", "proofOrdinalTrichotomy", "--json"],
             capture_output=True, text=True, timeout=20,
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("MKTD2 kernel rejected", result.stderr)
         with open(os.path.join(REPO_DIR, "devsessions", "proof_telemetry.jsonl"), encoding="utf-8") as stream:
             last = json.loads([line for line in stream if line.strip()][-1])
-        self.assertEqual(last["theorem_name"], "proofNoSelfMembership")
+        self.assertEqual(last["theorem_name"], "proofOrdinalTrichotomy")
         self.assertIs(last["success"], False)
 
 

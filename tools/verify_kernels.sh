@@ -196,6 +196,10 @@ step "4t. shared NBG elaboration checks declared statements"
 if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_w_nbg_kernel_bridge.ML </dev/null > "${TMP}/w.log" 2>&1) \
    && grep -q "^slice_w: 17/17 passed" "${TMP}/w.log"; then ok; else bad "${TMP}/w.log"; fi
 
+step "4u. foundation elaboration and guarded power membership"
+if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_x_nbg_foundation.ML </dev/null > "${TMP}/x.log" 2>&1) \
+   && grep -q "^slice_x: 13/13 passed" "${TMP}/x.log"; then ok; else bad "${TMP}/x.log"; fi
+
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \

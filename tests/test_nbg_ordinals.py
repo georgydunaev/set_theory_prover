@@ -110,8 +110,8 @@ class TestNBGOrdinals(unittest.TestCase):
             "proofOrdinalTrichotomy": "Unknown constant: ax_ordinal_trichotomy",
             "proofOrdClassTransitive": "Application of non-function type",
             "proofOrdClassInWellOrdered": "Unknown constant: ax_ordinal_trichotomy",
-            "proofBuraliFortiNotSet": "no elaboration rule",
-            "proofBuraliFortiProperClass": "no elaboration rule",
+            "proofBuraliFortiNotSet": "Application of non-function type",
+            "proofBuraliFortiProperClass": "Application of non-function type",
             "proofTransfiniteInductionSchema": "Unbound identifier: P",
             "proofTransfiniteRecUniqueness": "Unknown constant: ax_transfinite_recursion",
         }

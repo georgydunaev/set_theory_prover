@@ -78,7 +78,7 @@ class TestObeliskCLI(unittest.TestCase):
 
     def test_cli_rejects_frontend_only_proofs(self):
         cases = [
-            (["theorem", "proofNoSelfMembership", "--json"], "no elaboration rule"),
+            (["theorem", "proofOrdinalTrichotomy", "--json"], "Unknown constant: ax_ordinal_trichotomy"),
             (["compile", os.path.join(REPO_DIR, "examples", "nbg_verified_programs.nbg"), "--json"], "if_dep"),
         ]
         for args, reason in cases:
@@ -88,6 +88,16 @@ class TestObeliskCLI(unittest.TestCase):
                 self.assertIn("MKTD2 kernel rejected", proc.stderr)
                 self.assertIn(reason, proc.stderr)
                 self.assertNotIn('"status": "PASS"', proc.stdout)
+
+    def test_cli_foundation_proof_reaches_kernel(self):
+        proc = subprocess.run(
+            [sys.executable, OBELISK_CLI, "theorem", "proofNoSelfMembership", "--normalize", "--json"],
+            capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertEqual(data["checker"], "DependentTypeChecker")
+        self.assertTrue(data["subject_reduction"])
 
     def test_cli_actual_dependent_catalog_name(self):
         proc = subprocess.run(

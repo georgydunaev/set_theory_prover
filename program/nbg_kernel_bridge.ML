@@ -278,6 +278,51 @@ struct
         Lam (c, TProp, Lam (f, impl l (Var c), Lam (g, impl r (Var c),
           App (Var (if left then f else g), prf))))
       end
+    (* [WHY] Foundation follows from the existing class-induction postulate:
+       if X has no minimal member, its complement is closed under Power and
+       hence contains every set. No new axiom is introduced by this proof. *)
+    val foundationProof =
+      let
+        open VerifiedTheorems
+        val x = Var "x"
+        val z = Var "z"
+        val bigX = Var "X"
+        val bottom = Const "False"
+        fun neg p = impl p bottom
+        fun subset a b = Pi ("z", TClass, impl (In z a) (In z b))
+        fun minimalBody y = conj (IsSet y)
+          (conj (In y bigX)
+            (Pi ("z", TClass, impl (IsSet z)
+              (impl (conj (In z y) (In z bigX)) bottom))))
+        val goal = Exists "y" TClass (minimalBody (Var "y"))
+        val complement = App (Const "Kappa", Lam ("u", TClass, neg (In (Var "u") bigX)))
+        fun compBody y = conj (IsSet y) (neg (In y bigX))
+        val noIntersection = Lam ("z", TClass, Lam ("sz", IsSet z,
+          Lam ("both", conj (In z x) (In z bigX),
+            Let ("zc", compBody z,
+              App (App (Var "sub", z), Fst (Var "both")),
+              App (Snd (Var "zc"), Snd (Var "both"))))))
+        val witness = exIntro ("y", TClass, minimalBody (Var "y")) x
+          (Pair (Fst (Var "pow"), Pair (Var "inX", noIntersection)))
+        val closure = Lam ("x", TClass, Lam ("hp", In x (Power complement),
+          Let ("pow", conj (IsSet x) (Subset x complement), Var "hp",
+            Let ("sub", subset x complement, Snd (Var "pow"),
+              Pair (Fst (Var "pow"), Lam ("inX", In x bigX,
+                App (Var "noMin", witness)))))))
+        val nonemptyBody = conj (IsSet x) (In x bigX)
+        val contradiction =
+          Let ("closure", Subset (Power complement) complement, closure,
+            Let ("all", subset (Const "V") complement,
+              App (App (Const "plan_regularity", complement), Var "closure"),
+              ExElim (Var "nonempty") bottom ("x", TClass, nonemptyBody) "member"
+                (Let ("inV", In x (Const "V"), Pair (Fst (Var "member"), TrueIntro),
+                  Let ("inC", compBody x, App (App (Var "all", x), Var "inV"),
+                    App (Snd (Var "inC"), Snd (Var "member")))))))
+      in
+        Lam ("X", TClass,
+          Lam ("nonempty", Exists "x" TClass nonemptyBody,
+            App (App (Const "ax_dneg_elim", goal), Lam ("noMin", neg goal, contradiction))))
+      end
     val orInl = orIntro true
     val orInr = orIntro false
   in
@@ -308,6 +353,7 @@ struct
               Lam ("X", TClass, Lam ("Y", TClass, Lam ("_hx", hTy,
                 App (App (App (Const "ax_extensionality", Var "X"), Var "Y"), agreeAll))))
             end
+        | N.EAxiom ("ax_foundation", _) => foundationProof
         | N.EAxiom (n, _) => Const n
         | N.EUnit => Lam ("P", TProp, Lam ("h", Var "P", Var "h"))
         | N.ELam (h, ty, b) => Lam (h, trTy ty, elab lvl sctx ((h, ty) :: ctx) b)
@@ -415,6 +461,7 @@ struct
             (* [WHY] The specialized front-end constructor is an instance of
                the same extensionality proof, not an additional postulate. *)
             App (App (el (N.EAxiom ("ax_extensionality", N.axExtensionality)), trTm a), trTm b)
+        | N.EAxFoundation a => App (foundationProof, trTm a)
         | N.EAxPower a => App (Const "plan_exponent", trTm a)
         | N.EAxDunaevPairProj (a, b) =>
             Pair (App (App (Const "ax_dunaev_pr1", trTm a), trTm b), App (App (Const "ax_dunaev_pr2", trTm a), trTm b))

@@ -43,13 +43,18 @@ before checking. A successful front-end inference alone does not produce a
 CLI pass. Theorem normalization and quotation schemas also reach the kernel;
 quotation parameters are universally closed for that check.
 
-The CLI catalogue includes candidates that the shared elaborator does not yet
-support. For example, `proofNoSelfMembership` needs a foundation elaboration
-rule, and `examples/nbg_verified_programs.nbg` contains an undeclared `if_dep`
-symbol. These requests fail with a diagnostic; their catalogue presence is
-not evidence of a kernel check. `status --json` reports `theorems_catalogued`,
-not a count of certified theorems. Checking a raw `.ML` file runs that SML
-program; it does not by itself establish any mathematical theorem.
+Foundation and the five regularity proofs, including `proofNoSelfMembership`,
+elaborate from the existing class-induction postulate and classical
+double-negation elimination, with no additional axiom.
+
+The CLI catalogue also includes candidates that the shared elaborator does not
+yet support. For example, `proofOrdinalTrichotomy` refers to an unavailable
+kernel axiom, and `examples/nbg_verified_programs.nbg` contains an undeclared
+`if_dep` symbol. These requests fail with a diagnostic; their catalogue
+presence is not evidence of a kernel check. `status --json` reports
+`theorems_catalogued`, not a count of certified theorems. Checking a raw `.ML`
+file runs that SML program; it does not by itself establish any mathematical
+theorem.
 
 For compilation checks and a portable combined source file:
 
