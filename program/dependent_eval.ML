@@ -353,8 +353,8 @@ struct
   (* ---------------------------------------------------------------------------
      Registered definitions (#8096 step 2). Conversion unfolds a constant only through
      this table; nothing else is built into conv. Parameters are written %1, %2, ...
-     and the member of a membership definition %0 (names that cannot occur in user
-     terms); instantiation is capture-avoiding substitution.
+     and the member of a membership definition %0. These are template names, not
+     reserved user identifiers; instantiation is simultaneous capture-avoiding substitution.
        DefPred (c, n, body)       c %1 ... %n            ==  body
        DefMember (c, n, body)     %0 in (c %1 ... %n)    ==  body
        DefPairMember (c, n, body) (DunaevPair %x %y) in (c %1 ... %n) == body
@@ -398,15 +398,19 @@ struct
       DefMember ("BinUnion", 2, orP (inT m (v 1), inT m (v 2))),
       DefMember ("BinInter", 2, andP (inT m (v 1), inT m (v 2))),
       DefMember ("Union", 1, existsP ("y", TClass, andP (inT (Var "y") (v 1), inT m (Var "y")))),
-      DefMember ("Inter", 1, Pi ("y", TClass, impl (inT (Var "y") (v 1), inT m (Var "y")))),
+      (* [WHY] A class member must be a set, even when the defining condition
+         is vacuous (Inter of the empty class) or is just equality (UPair). *)
+      DefMember ("Inter", 1, andP (App (Const "Set", m),
+                                  Pi ("y", TClass, impl (inT (Var "y") (v 1), inT m (Var "y"))))),
       DefMember ("Singleton", 1, andP (App (Const "Set", v 1), Id (TClass, m, v 1))),
-      DefMember ("UPair", 2, orP (Id (TClass, m, v 1), Id (TClass, m, v 2))),
+      DefMember ("UPair", 2, andP (App (Const "Set", m),
+                                  orP (Id (TClass, m, v 1), Id (TClass, m, v 2)))),
       DefMember ("Restrict", 2, andP (inT m (v 1), inT (App (Const "pr1", m)) (v 2))),
       DefPairMember ("SigmaModel", 1, andP (inT (Var "%x") (App (Const "Dom", v 1)),
                                             inT (Var "%y") (App (App (Const "ValOf", v 1), Var "%x")))),
-      DefMember ("PiModel", 1, Pi ("u", TClass,
+      DefMember ("PiModel", 1, andP (App (Const "Set", m), Pi ("u", TClass,
                    impl (inT (Var "u") (App (Const "Dom", v 1)),
-                         inT (App (App (Const "ValOf", m), Var "u")) (App (App (Const "ValOf", v 1), Var "u"))))),
+                         inT (App (App (Const "ValOf", m), Var "u")) (App (App (Const "ValOf", v 1), Var "u")))))),
       (* class comprehension {x | phi} = Kappa (fn x => phi): members are the sets satisfying phi *)
       DefMemberTyped ("Kappa", [Pi ("_", TClass, TProp)], andP (App (Const "Set", m), App (v 1, m))),
       DefMember ("SubstVar", 3, orP (andP (Id (TClass, v 3, v 2), inT m (v 1)),
@@ -426,7 +430,24 @@ struct
     | spine _ = NONE
 
   fun instantiate (body: Term) (binds: (string * Term) list) : Term =
-    List.foldl (fn ((x, r), acc) => subst x r acc) body binds
+    let
+      (* [WHY] Sequential substitution rewrote earlier arguments containing a
+         later placeholder: Subset (Var "%2") B became Subset B B. Kernel terms
+         may use any string as a variable name. Rename template parameters to
+         fresh temporary variables first, then insert the untouched arguments. *)
+      val used = freeVars body @ List.map #1 binds @
+                 List.concat (List.map (freeVars o #2) binds)
+      fun prepare [] _ acc = List.rev acc
+        | prepare ((x, replacement) :: rest) names acc =
+            let val temporary = fresh "%inst" names
+            in prepare rest (temporary :: names) ((x, temporary, replacement) :: acc) end
+      val prepared = prepare binds used []
+      val template = List.foldl
+        (fn ((x, temporary, _), acc) => subst x (Var temporary) acc) body prepared
+    in
+      List.foldl (fn ((_, temporary, replacement), acc) => subst temporary replacement acc)
+        template prepared
+    end
 
   fun paramBinds (args: Term list) : (string * Term) list =
     #2 (List.foldl (fn (a, (i, acc)) => (i + 1, acc @ [("%" ^ Int.toString i, a)])) (1, []) args)

@@ -1,0 +1,39 @@
+(* User membership definitions must not turn proper classes into members. *)
+val _ = OS.FileSys.chDir "program";
+val _ = List.app PolyML.use (List.map (fn name => "newchecker/" ^ name ^ ".ML")
+  ["00_preamble", "01_core_ast", "02_globvars", "03_printers",
+   "04_subst", "05_rules", "06_definitions", "07_theorems"]);
+val _ = OS.FileSys.chDir "..";
+structure SliceU =
+struct
+  open GlobVar
+  fun set c = EInject (HP (TpSet c))
+  fun head name = EInject (HC (CpSymbol (name, false, [])))
+  fun rejected action = (action (); false) handle KernelDefinitions.KernelDefinitionError _ => true
+  fun define name body = KernelDefinitions.new_membership_class_definition {
+    name = name, params = [], elem_var = LVariable_id vx, extra_bound = [],
+    lhs_class = fn _ => head name, rhs = fn _ => body}
+  val good = define "GuardedMembership" (fn x => fn _ => And (set x) Top)
+  val right_guard = define "RightGuardedMembership"
+    (fn x => fn _ => And (set (EInject (HC CpEmptySet))) (set x))
+  val results = [
+    ("either conjunct can guard the member", KernelDefinitions.is_registered
+      (KernelDefinitions.def_name right_guard)),
+    ("unrestricted universal membership is rejected", rejected (fn () => ignore
+      (define "AllClassesMember" (fn _ => fn _ => Top)))),
+    ("unrelated sethood does not guard the member", rejected (fn () => ignore
+      (define "WrongMemberGuard" (fn _ => fn _ => And (set (EInject (HC CpEmptySet))) Top)))),
+    ("a disjunctive guard is insufficient", rejected (fn () => ignore
+      (define "OrMemberGuard" (fn x => fn _ => Or (set x) Top)))),
+    ("guarded membership keeps its exact definition", KernelDefinitions.def_formula good =
+      Fora (TyVariable_id (vx,TClass)) (Iff (In (EVar vx) (head "GuardedMembership")) (And (set (EVar vx)) Top))),
+    ("guarded definition proof reconstructs", Thm.derive (Thm.prf (Thm.KernelDef good [LVariable_id vx])) =
+      KernelDefinitions.def_stmt good [LVariable_id vx]),
+    ("failed definition did not reserve the name", not (KernelDefinitions.is_registered "AllClassesMember")),
+    ("core omega is still registered", KernelDefinitions.is_registered "DefOmega")
+  ]
+  val _ = List.app (fn (name, ok) => if ok then () else print ("[FAIL] " ^ name ^ "\n")) results
+  val passed = List.length (List.filter #2 results)
+  val _ = print ("slice_u: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length results) ^ " passed\n")
+  val _ = if passed = List.length results then () else raise Fail "membership definition regressions"
+end;

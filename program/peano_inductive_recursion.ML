@@ -1,6 +1,6 @@
 (**
   set_theory_prover/program/peano_inductive_recursion.ML
-  FORMAL PROOF OF DEDEKIND-PEANO RECURSION THEOREM IN NBG / OBELISK
+  ARITHMETIC AND INDUCTION CHECKS OVER PRIMITIVE NAT
   
   Theorem 1: Base Step of Addition: (0 + m) = m
   Theorem 2: Successor Step of Addition: (succ n + m) = succ (n + m)
@@ -14,7 +14,9 @@
   Theorem 10: Zero is Not Successor: succ n = 0 -> False
   Theorem 11: Well-Founded Induction Principle on Omega (Peano Axiom 5)
 
-  Verified strictly as typed proof programs via DependentTypeChecker.
+  Checked as typed proof programs via DependentTypeChecker under the explicit
+  helper assumptions in verificationContext. This is not a proof of the general
+  recursion theorem in ZF.
 **)
 
 structure PeanoInductiveRecursion =
@@ -120,7 +122,7 @@ struct
           Refl (Succ (Var "m")),
           Lam ("k", tyNat,
             Lam ("ih", NatEq (Add (Var "k") (Succ (Var "m"))) (Succ (Add (Var "k") (Var "m"))),
-              App (App (Const "ax_nat_congruence_succ_right", Var "k"), Var "ih"))),
+              App (App (App (Const "ax_nat_congruence_succ_right", Var "m"), Var "k"), Var "ih"))),
           Var "n"
         )))
 
@@ -243,13 +245,13 @@ struct
               NatRec (Var "P", Var "base", Var "step", Var "n")))))
     end
 
-  fun runVerification () =
-    let
-      val ctx = [
+  (* [WHY] Every parameter of an assumed lemma must be explicitly quantified.
+     A free m in the signature used to be captured by the proof lambda. *)
+  val verificationContext = [
         ("ax_nat_congruence_succ", NatPi "k" (PropPi "ih" (NatEq (Add (Var "k") (NatLit 0)) (Var "k"))
                                                           (NatEq (Succ (Add (Var "k") (NatLit 0))) (Succ (Var "k"))))),
-        ("ax_nat_congruence_succ_right", NatPi "k" (PropPi "ih" (NatEq (Add (Var "k") (Succ (Var "m"))) (Succ (Add (Var "k") (Var "m"))))
-                                                                (NatEq (Succ (Add (Var "k") (Succ (Var "m")))) (Succ (Succ (Add (Var "k") (Var "m"))))))),
+        ("ax_nat_congruence_succ_right", NatPi "m" (NatPi "k" (PropPi "ih" (NatEq (Add (Var "k") (Succ (Var "m"))) (Succ (Add (Var "k") (Var "m"))))
+                                                                (NatEq (Succ (Add (Var "k") (Succ (Var "m")))) (Succ (Succ (Add (Var "k") (Var "m")))))))),
         ("ax_nat_add_zero_comm", NatPi "m" (NatEq (Add (NatLit 0) (Var "m")) (Add (Var "m") (NatLit 0)))),
         ("ax_nat_add_succ_comm", NatPi "k" (NatPi "m" (PropPi "ih" (NatEq (Add (Var "k") (Var "m")) (Add (Var "m") (Var "k")))
                                                                    (NatEq (Add (Succ (Var "k")) (Var "m")) (Add (Var "m") (Succ (Var "k"))))))),
@@ -259,17 +261,27 @@ struct
         ("ax_peano_zero_not_succ", NatPi "n" (PropPi "h" (NatEq (Succ (Var "n")) (NatLit 0)) (Const "False"))),
         ("False", tyProp)
       ]
-      val _ = check ctx add_zero_proof add_zero_prop
-      val _ = check ctx add_succ_proof add_succ_prop
-      val _ = check ctx add_zero_right_proof add_zero_right_prop
-      val _ = check ctx add_succ_right_proof add_succ_right_prop
-      val _ = check ctx add_comm_proof add_comm_prop
-      val _ = check ctx mul_zero_proof mul_zero_prop
-      val _ = check ctx mul_succ_proof mul_succ_prop
-      val _ = check ctx mul_zero_right_proof mul_zero_right_prop
-      val _ = check ctx succ_inj_proof succ_inj_prop
-      val _ = check ctx zero_not_succ_proof zero_not_succ_prop
-      val _ = check ctx mathematical_induction_proof mathematical_induction_prop
+
+  val theorems = [
+    ("add_zero", add_zero_prop, add_zero_proof),
+    ("add_succ", add_succ_prop, add_succ_proof),
+    ("add_zero_right", add_zero_right_prop, add_zero_right_proof),
+    ("add_succ_right", add_succ_right_prop, add_succ_right_proof),
+    ("add_comm", add_comm_prop, add_comm_proof),
+    ("mul_zero", mul_zero_prop, mul_zero_proof),
+    ("mul_succ", mul_succ_prop, mul_succ_proof),
+    ("mul_zero_right", mul_zero_right_prop, mul_zero_right_proof),
+    ("succ_inj", succ_inj_prop, succ_inj_proof),
+    ("zero_not_succ", zero_not_succ_prop, zero_not_succ_proof),
+    ("mathematical_induction", mathematical_induction_prop, mathematical_induction_proof)
+  ]
+
+  fun runVerification () =
+    let
+      val _ = case illFormedContextEntries (List.rev verificationContext) of
+          [] => ()
+        | (name, reason) :: _ => raise TypeError ("Peano signature " ^ name ^ ": " ^ reason)
+      val _ = List.app (fn (_, statement, proof) => check verificationContext proof statement) theorems
     in
       print "[PASS] All 11 Dedekind-Peano Arithmetic & Inductive Recursion Theorems Verified in Kernel!\n"
     end

@@ -19,31 +19,26 @@ use "html_common.ML";
 (* before regenerating `obeliskproofassistant.github.io/generated/`.         *)
 (* Set OBELISK_SKIP_KERNEL_GATE=1 only when explicitly debugging generators. *)
 (* ========================================================================= *)
+(* [WHY] A commit hash alone does not identify uncommitted source bytes. The
+   shared helper parses the stamp and checks both cleanliness and fingerprints. *)
+val kernelGateBypassed = OS.Process.getEnv "OBELISK_SKIP_KERNEL_GATE" = SOME "1";
+val kernelPassDestination = OS.Path.concat
+  (resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated", "KERNEL_PASS.json");
+(* [WHY] OBELISK_GEN_DIR is a filesystem path, never shell syntax. *)
+fun kernelGateShellQuote s = "'" ^ String.translate
+  (fn #"'" => "'\"'\"'" | c => String.str c) s ^ "'";
 val _ =
-  case OS.Process.getEnv "OBELISK_SKIP_KERNEL_GATE" of
-      SOME "1" =>
-        print "[STP EXPORT] WARNING: OBELISK_SKIP_KERNEL_GATE=1 set; bypassing build/KERNEL_PASS.json gate.\n"
-    | _ =>
-        let
-          val pass_path = "../build/KERNEL_PASS.json"
-          val pass_text =
-            let
-              val ins = TextIO.openIn pass_path
-              val s = TextIO.inputAll ins
-              val _ = TextIO.closeIn ins
-            in
-              s
-            end
-            handle _ =>
-              raise Fail "export_theory_db.ML: missing ../build/KERNEL_PASS.json; run `bash tools/verify_kernels.sh` first (#8082)."
-          val head_hash = get_git_build_hash ()
-          val expected_commit_frag = "\"commit\": \"" ^ head_hash ^ "\""
-        in
-          if String.isSubstring expected_commit_frag pass_text then
-            print ("[STP EXPORT] Kernel gate verified: ../build/KERNEL_PASS.json matches HEAD (" ^ head_hash ^ ").\n")
-          else
-            raise Fail ("export_theory_db.ML: ../build/KERNEL_PASS.json does not match HEAD (" ^ head_hash ^ "); re-run `bash tools/verify_kernels.sh` first (#8082).")
-        end;
+  if kernelGateBypassed then
+    print "[STP EXPORT] WARNING: kernel gate bypassed; no pass certificate will be published.\n"
+  else if OS.Process.isSuccess (OS.Process.system "python3 ../tools/kernel_pass.py validate") then
+    print "[STP EXPORT] Kernel gate verified against current HEAD and source contents.\n"
+  else
+    raise Fail "export_theory_db.ML: kernel pass is missing or stale; commit sources and run `bash tools/verify_kernels.sh`.";
+
+(* [WHY] An interrupted export must not retain a certificate for older outputs. *)
+val _ = if OS.FileSys.access (kernelPassDestination, []) then
+          OS.FileSys.remove kernelPassDestination
+        else ();
 
 val _ = print "\n[STP EXPORT] ================================================================\n";
 val _ = print "[STP EXPORT] Stage 1: Exporting MKTD1-framework / MKTD1-system (MKTD1-prover) / MKTD1-theory Entity Database...\n";
@@ -72,21 +67,17 @@ val _ = print "[STP EXPORT] Stage 2: Exporting MKTD2-framework / MKTD2-system (M
 val _ = print "[STP EXPORT] ================================================================\n";
 use "nbg_html_generator.ML";
 
+(* [WHY] Recheck after generation: a source edit during export invalidates its
+   certificate. A debugging bypass must never copy an earlier success stamp. *)
 val _ =
-  let
-    val src_pass = "../build/KERNEL_PASS.json"
-    val dst_pass = "../../obeliskproofassistant.github.io/generated/KERNEL_PASS.json"
-  in
-    if (OS.FileSys.access (src_pass, []) handle _ => false) then
-      let
-        val ins = TextIO.openIn src_pass
-        val s = TextIO.inputAll ins
-        val _ = TextIO.closeIn ins
-      in
-        write_file dst_pass s
-      end
-    else ()
-  end;
+  if kernelGateBypassed then ()
+  else if OS.Process.isSuccess (OS.Process.system
+    ("python3 ../tools/kernel_pass.py publish " ^ kernelGateShellQuote kernelPassDestination)) then ()
+  else
+    (if OS.FileSys.access (kernelPassDestination, []) then
+       OS.FileSys.remove kernelPassDestination
+     else ();
+     raise Fail "export_theory_db.ML: sources changed during export; no pass certificate published.");
 
 val _ = print "\n[STP EXPORT] ================================================================\n";
 val _ = print "[STP EXPORT] SML Theory Database Export Completed Successfully (MKTD1-system & MKTD2-system).\n";

@@ -1126,17 +1126,19 @@ struct
                  (Exists "y" TClass (And (In (Var "y") (Var "A")) (In (Var "z") (Var "y"))))))
   }
 
-  (* 59. Unary Intersection: z in Inter(A) <-> forall y. y in A -> z in y *)
-  val thm_59_unary_inter_def : TheoremRecord = {
-    id = 59,
-    name = "def_unary_inter",
-    statement = Forall "A" TClass (Forall "z" TClass (Iff (In (Var "z") (App (Const "Inter", Var "A"))) (Forall "y" TClass (Impl (In (Var "y") (Var "A")) (In (Var "z") (Var "y")))))),
-    proofProgram =
-      Lam ("A", TClass,
-        Lam ("z", TClass,
-          DefIff (In (Var "z") (App (Const "Inter", Var "A")))
-                 (Forall "y" TClass (Impl (In (Var "y") (Var "A")) (In (Var "z") (Var "y"))))))
-  }
+  (* 59. Unary Intersection: only sets can be members, including when A is empty. *)
+  val thm_59_unary_inter_def : TheoremRecord =
+    let
+      fun rhs a z = And (IsSet z)
+        (Forall "y" TClass (Impl (In (Var "y") a) (In z (Var "y"))))
+    in {
+      id = 59,
+      name = "def_unary_inter",
+      statement = Forall "A" TClass (Forall "z" TClass
+        (Iff (In (Var "z") (App (Const "Inter", Var "A"))) (rhs (Var "A") (Var "z")))),
+      proofProgram = Lam ("A", TClass, Lam ("z", TClass,
+        DefIff (In (Var "z") (App (Const "Inter", Var "A"))) (rhs (Var "A") (Var "z"))))
+    } end
 
   (* 60. Singleton Class: z in {a} <-> (Set(a) /\ z = a) *)
   val thm_60_singleton_def : TheoremRecord = {
@@ -1150,18 +1152,18 @@ struct
                  (And (IsSet (Var "a")) (Eq (Var "z") (Var "a")))))
   }
 
-  (* 61. Unordered Pair: z in {a, b} <-> z = a \/ z = b *)
-  val thm_61_upair_def : TheoremRecord = {
-    id = 61,
-    name = "def_upair",
-    statement = Forall "a" TClass (Forall "b" TClass (Forall "z" TClass (Iff (In (Var "z") (UPair (Var "a") (Var "b"))) (Or (Eq (Var "z") (Var "a")) (Eq (Var "z") (Var "b")))))),
-    proofProgram =
-      Lam ("a", TClass,
-        Lam ("b", TClass,
-          Lam ("z", TClass,
-            DefIff (In (Var "z") (UPair (Var "a") (Var "b")))
-                   (Or (Eq (Var "z") (Var "a")) (Eq (Var "z") (Var "b"))))))
-  }
+  (* 61. Unordered Pair: z in {a,b} iff Set(z) and (z=a or z=b).
+     [WHY] Without Set(z), reflexivity made every class a member and hence a set. *)
+  val thm_61_upair_def : TheoremRecord =
+    let fun rhs a b z = And (IsSet z) (Or (Eq z a) (Eq z b))
+    in {
+      id = 61,
+      name = "def_upair",
+      statement = Forall "a" TClass (Forall "b" TClass (Forall "z" TClass
+        (Iff (In (Var "z") (UPair (Var "a") (Var "b"))) (rhs (Var "a") (Var "b") (Var "z"))))),
+      proofProgram = Lam ("a", TClass, Lam ("b", TClass, Lam ("z", TClass,
+        DefIff (In (Var "z") (UPair (Var "a") (Var "b"))) (rhs (Var "a") (Var "b") (Var "z")))))
+    } end
 
   (* 62. Russell Class Non-Sethood Contradiction -- Pure Constructive Proof by Argon (Zero ax_russell_diagonal) *)
   val thm_62_russell_class_not_set : TheoremRecord = {
@@ -1358,38 +1360,32 @@ struct
                Pair (Var "hSetA", Refl (Var "a")))))
   }
 
-  (* 72. Left Element Membership in Unordered Pair:
-         forall a b. a in {a, b}
-         Derived from thm_61_upair_def and Refl. *)
+  (* 72/73. Pair introduction requires sethood of the introduced element.
+     Proper classes cannot be members of an unordered pair. *)
   val thm_72_upair_left_in : TheoremRecord = {
     id = 72,
     name = "thm_upair_left_in",
-    statement = Forall "a" TClass (Forall "b" TClass (In (Var "a") (UPair (Var "a") (Var "b")))),
-    proofProgram =
-      Lam ("a", TClass,
-        Lam ("b", TClass,
-          App (Snd (App (App (App (#proofProgram thm_61_upair_def, Var "a"), Var "b"), Var "a")),
-               Lam ("C", TProp,
-                 Lam ("fa", Impl (Eq (Var "a") (Var "a")) (Var "C"),
-                   Lam ("fb", Impl (Eq (Var "a") (Var "b")) (Var "C"),
-                     App (Var "fa", Refl (Var "a"))))))))
+    statement = Forall "a" TClass (Forall "b" TClass
+      (Impl (IsSet (Var "a")) (In (Var "a") (UPair (Var "a") (Var "b"))))),
+    proofProgram = Lam ("a", TClass, Lam ("b", TClass, Lam ("hSetA", IsSet (Var "a"),
+      App (Snd (App (App (App (#proofProgram thm_61_upair_def, Var "a"), Var "b"), Var "a")),
+        Pair (Var "hSetA", Lam ("C", TProp,
+          Lam ("fa", Impl (Eq (Var "a") (Var "a")) (Var "C"),
+            Lam ("fb", Impl (Eq (Var "a") (Var "b")) (Var "C"),
+              App (Var "fa", Refl (Var "a"))))))))))
   }
 
-  (* 73. Right Element Membership in Unordered Pair:
-         forall a b. b in {a, b}
-         Derived from thm_61_upair_def and Refl. *)
   val thm_73_upair_right_in : TheoremRecord = {
     id = 73,
     name = "thm_upair_right_in",
-    statement = Forall "a" TClass (Forall "b" TClass (In (Var "b") (UPair (Var "a") (Var "b")))),
-    proofProgram =
-      Lam ("a", TClass,
-        Lam ("b", TClass,
-          App (Snd (App (App (App (#proofProgram thm_61_upair_def, Var "a"), Var "b"), Var "b")),
-               Lam ("C", TProp,
-                 Lam ("fa", Impl (Eq (Var "b") (Var "a")) (Var "C"),
-                   Lam ("fb", Impl (Eq (Var "b") (Var "b")) (Var "C"),
-                     App (Var "fb", Refl (Var "b"))))))))
+    statement = Forall "a" TClass (Forall "b" TClass
+      (Impl (IsSet (Var "b")) (In (Var "b") (UPair (Var "a") (Var "b"))))),
+    proofProgram = Lam ("a", TClass, Lam ("b", TClass, Lam ("hSetB", IsSet (Var "b"),
+      App (Snd (App (App (App (#proofProgram thm_61_upair_def, Var "a"), Var "b"), Var "b")),
+        Pair (Var "hSetB", Lam ("C", TProp,
+          Lam ("fa", Impl (Eq (Var "b") (Var "a")) (Var "C"),
+            Lam ("fb", Impl (Eq (Var "b") (Var "b")) (Var "C"),
+              App (Var "fb", Refl (Var "b"))))))))))
   }
 
   (* 74. Binary Intersection is a Subclass of Left Operand:
@@ -1861,7 +1857,8 @@ struct
                              Lam ("fb", Impl (Eq (Var "z") (Var "b")) (Var "C"),
                                App (Var "fa", hEq))))
                      in
-                       App (Snd (App (App (App (#proofProgram thm_61_upair_def, Var "a"), Var "b"), Var "z")), hOr)
+                       App (Snd (App (App (App (#proofProgram thm_61_upair_def, Var "a"), Var "b"), Var "z")),
+                         Pair (ExIntro ("Y", TClass, In (Var "z") (Var "Y")) singA (Var "hz"), hOr))
                      end)))
           end))
   }
@@ -1894,7 +1891,8 @@ struct
                              Lam ("fb", Impl (Eq (Var "z") (Var "b")) (Var "C"),
                                App (Var "fb", hEq))))
                      in
-                       App (Snd (App (App (App (#proofProgram thm_61_upair_def, Var "a"), Var "b"), Var "z")), hOr)
+                       App (Snd (App (App (App (#proofProgram thm_61_upair_def, Var "a"), Var "b"), Var "z")),
+                         Pair (ExIntro ("Y", TClass, In (Var "z") (Var "Y")) singB (Var "hz"), hOr))
                      end)))
           end))
   }
@@ -4073,7 +4071,8 @@ struct
             Sigma (y:Class). (y = ValOf(f, x) /\ y in ValOf(B, x))
           Constructs a dependent existence/fiber proof in MKTD2-system directly from the
           class-membership proof f in PiModel(B) and x in Dom(B), interpreting f in PiModel(B)
-          as a dependent product section Pi (u:Class). (u in Dom(B) -> ValOf(f, u) in ValOf(B, u)). *)
+          as sethood of f together with the dependent product section
+          Pi (u:Class). (u in Dom(B) -> ValOf(f, u) in ValOf(B, u)). *)
   val thm_232_pi_family_model_dependent_product_bridge : TheoremRecord = {
     id = 232,
     name = "thm_pi_family_model_dependent_product_bridge",
@@ -4105,7 +4104,8 @@ struct
                            (App (App (Const "ValOf", Var "B"), Var "u"))))
             in
               Lam ("h", And (In (Var "f") piB) (In (Var "x") domB),
-                Let ("sec", secType, Fst (Var "h"),
+                Let ("sec", secType,
+                  Let ("member", And (IsSet (Var "f")) secType, Fst (Var "h"), Snd (Var "member")),
                   Pair (fx,
                         Pair (Refl fx,
                               App (App (Var "sec", Var "x"), Snd (Var "h"))))))
@@ -4184,7 +4184,8 @@ struct
                     val allYinK =
                       Forall "y" TClass (Impl (In (Var "y") (Var "K")) (In (Var "z") (Var "y")))
                   in
-                    Let ("hAll", allYinK, Var "hzInterK",
+                    Let ("hAll", allYinK,
+                      Let ("guarded", And (IsSet (Var "z")) allYinK, Var "hzInterK", Snd (Var "guarded")),
                       Pair (App (App (Var "hAll", Var "A"), Fst (Var "hAB")),
                             App (App (Var "hAll", Var "B"), Snd (Var "hAB"))))
                   end))))))

@@ -22,7 +22,7 @@ import os
 import re
 import sys
 
-WS = "/botworkspace"
+WS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DB = os.path.join(WS, "obeliskproofassistant.github.io/generated/theory_db.json")
 
 NAME = r"(?:Def|Axm|Thm|Rul)[A-Z][A-Za-z0-9]+"

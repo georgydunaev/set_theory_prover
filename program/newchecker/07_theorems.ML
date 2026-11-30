@@ -1358,9 +1358,16 @@ fun Thm_toPrf (thm:Thm) : Prf =
 
 
   fun unchecked_assumptions (p : Prf) : string list =
-    List.filter
-      (fn nm => List.exists (fn a => a = nm) KernelDefinitions.general_definition_allowlist)
-      (defs_used p)
+    (* [WHY] Filtering display names against the allowlist let aliases erase
+       unchecked provenance. Read the immutable origin from each certificate. *)
+    List.foldl
+      (fn (nm, acc) =>
+        if KernelDefinitions.is_registered nm then
+          (case KernelDefinitions.def_unchecked_assumption (KernelDefinitions.lookup_cert nm) of
+             SOME origin => merge_unique_strs acc [origin]
+           | NONE => acc)
+        else acc)
+      [] (defs_used p)
 
   fun prf_node_count (Prf_id p : Prf) : int =
     case p of

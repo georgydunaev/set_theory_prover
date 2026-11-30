@@ -47,6 +47,7 @@ sig
   val general_definition_allowlist : string list
   val register_alias : string -> def_cert -> def_cert
   val lookup_cert : string -> def_cert
+  val def_unchecked_assumption : def_cert -> string option
   val def_name : def_cert -> string
   val def_arity : def_cert -> int
   val def_total_bound : def_cert -> int
@@ -56,6 +57,8 @@ sig
      the canonical instantiation variables params @ [elem_var] @ extra_bound, in the
      exact order expected by def_stmt / PKernelDef_prf.  Exposes no way to forge a cert. *)
   val def_vars : def_cert -> LVariable list
+  (* All variable names, including internal binders, in ordinary definition syntax. *)
+  val def_used_vars : def_cert -> Variable list
   val def_stmt : def_cert -> LVariable list -> Stmt.Expression
   val lookup_formula : string -> Truth.Expression
   val lookup_stmt : string -> LVariable list -> Stmt.Expression
@@ -77,21 +80,21 @@ struct
       PredDef of {
         params : LVariable list,
         extra_bound : LVariable list,
-        lhs : Class.Expression list -> Truth.Expression,
-        rhs : Class.Expression list -> LVariable list -> Truth.Expression
+        lhs : Truth.Expression,
+        rhs : Truth.Expression
       }
     | ClassDef of {
         params : LVariable list,
         extra_bound : LVariable list,
-        lhs : Class.Expression list -> Class.Expression,
-        rhs : Class.Expression list -> LVariable list -> Class.Expression
+        lhs : Class.Expression,
+        rhs : Class.Expression
       }
     | MembershipClassDef of {
         params : LVariable list,
         elem_var : LVariable,
         extra_bound : LVariable list,
-        lhs_class : Class.Expression list -> Class.Expression,
-        rhs : Class.Expression list -> Class.Expression -> LVariable list -> Truth.Expression
+        lhs_class : Class.Expression,
+        rhs : Truth.Expression
       }
     | GeneralDef of {
         bound_vars : LVariable list,
@@ -100,6 +103,7 @@ struct
 
   type def_cert = {
     name : string,
+    unchecked_assumption : string option,
     kind : def_kind
   }
 
@@ -499,11 +503,14 @@ struct
           truth_contains_class target p
       | _ => false
 
+  (* [WHY] Definition identity is the head constructor, not the choice of formal
+     parameters. In particular renamed equality parameters cannot define Eq twice. *)
   fun same_pred_head (lhs_sample: Truth.Expression) (f: Truth.Expression) : bool =
     case (lhs_sample, f) of
         (EInject (HP hp1), EInject (HP hp2)) =>
           (case (hp1, hp2) of
-               (TpSet _, TpSet _) => true
+               (TpEq _, TpEq _) => true
+             | (TpSet _, TpSet _) => true
              | (TpProper _, TpProper _) => true
              | (TpUniverse _, TpUniverse _) => true
              | (TpTrans _, TpTrans _) => true
@@ -648,35 +655,16 @@ struct
 
   fun is_pred_head_registered (lhs_sample: Truth.Expression) : bool =
     List.exists
-      (fn (_, c) =>
-         case #kind c of
-             PredDef {params, lhs, ...} =>
-               let
-                 val p_terms = List.map (fn LVariable_id v => CEVar v) params
-               in
-                 same_pred_head lhs_sample (lhs p_terms)
-               end
-           | _ => false)
-      (!registry)
+      (fn (_, c) => case #kind c of
+         PredDef {lhs, ...} => same_pred_head lhs_sample lhs
+       | _ => false) (!registry)
 
   fun is_class_head_registered (lhs_sample: Class.Expression) : bool =
     List.exists
-      (fn (_, c) =>
-         case #kind c of
-             ClassDef {params, lhs, ...} =>
-               let
-                 val p_terms = List.map (fn LVariable_id v => CEVar v) params
-               in
-                 same_class_head lhs_sample (lhs p_terms)
-               end
-           | MembershipClassDef {params, lhs_class, ...} =>
-               let
-                 val p_terms = List.map (fn LVariable_id v => CEVar v) params
-               in
-                 same_class_head lhs_sample (lhs_class p_terms)
-               end
-           | _ => false)
-      (!registry)
+      (fn (_, c) => case #kind c of
+         ClassDef {lhs, ...} => same_class_head lhs_sample lhs
+       | MembershipClassDef {lhs_class, ...} => same_class_head lhs_sample lhs_class
+       | _ => false) (!registry)
 
   fun is_user_pred_symbol_registered (sym: string) : bool =
     is_pred_head_registered (EInject (HP (TpSymbol (sym, false, []))))
@@ -874,6 +862,9 @@ struct
         else ()
       val _ = validate_pred_lhs_head name lhs_expr
       val rhs_expr = rhs param_terms extra_bound
+      (* [WHY] A registration callback can re-enter the store. Recheck freshness
+         after the last caller function, before admitting its sampled syntax. *)
+      val _ = validate_name_and_vars name (params @ extra_bound)
       val _ =
         if not (is_object_level_fm0 lhs_expr andalso is_object_level_fm0 rhs_expr) then
           raise KernelDefinitionError ("Object-level predicate definition '" ^ name ^ "' must belong to Fm_0 (no reflective TpHolds/EEval/FFI/IFV).")
@@ -885,9 +876,13 @@ struct
         if truth_contains_pred_head lhs_expr rhs_expr then
           raise KernelDefinitionError ("Circular / recursive predicate definition '" ^ name ^ "' is forbidden.")
         else ()
+      val _ = if is_pred_head_registered lhs_expr then
+        raise KernelDefinitionError ("Definition head in '" ^ name ^ "' was registered by a callback.")
+        else ()
       val cert : def_cert = {
         name = name,
-        kind = PredDef {params = params, extra_bound = extra_bound, lhs = lhs, rhs = rhs}
+        unchecked_assumption = NONE,
+        kind = PredDef {params = params, extra_bound = extra_bound, lhs = lhs_expr, rhs = rhs_expr}
       }
       val _ = registry := (!registry) @ [(name, cert)]
     in
@@ -906,6 +901,9 @@ struct
         else ()
       val _ = validate_class_lhs_head name lhs_expr
       val rhs_expr = rhs param_terms extra_bound
+      (* [WHY] A registration callback can re-enter the store. Recheck freshness
+         after the last caller function, before admitting its sampled syntax. *)
+      val _ = validate_name_and_vars name (params @ extra_bound)
       val _ =
         if not (is_object_level_class0 lhs_expr andalso is_object_level_class0 rhs_expr) then
           raise KernelDefinitionError ("Object-level class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no reflective TpHolds/EEval/FFI/IFV).")
@@ -917,9 +915,13 @@ struct
         if class_contains_class lhs_expr rhs_expr then
           raise KernelDefinitionError ("Circular / recursive class definition '" ^ name ^ "' is forbidden.")
         else ()
+      val _ = if is_class_head_registered lhs_expr then
+        raise KernelDefinitionError ("Definition head in '" ^ name ^ "' was registered by a callback.")
+        else ()
       val cert : def_cert = {
         name = name,
-        kind = ClassDef {params = params, extra_bound = extra_bound, lhs = lhs, rhs = rhs}
+        unchecked_assumption = NONE,
+        kind = ClassDef {params = params, extra_bound = extra_bound, lhs = lhs_expr, rhs = rhs_expr}
       }
       val _ = registry := (!registry) @ [(name, cert)]
     in
@@ -940,10 +942,30 @@ struct
         else ()
       val _ = validate_class_lhs_head name lhs_c
       val rhs_expr = rhs param_terms elem_term extra_bound
+      val _ = validate_name_and_vars name (params @ [elem_var] @ extra_bound)
       val _ =
         if not (is_object_level_class0 lhs_c andalso is_object_level_fm0 rhs_expr) then
           raise KernelDefinitionError ("Object-level membership class definition '" ^ name ^ "' must belong to Class_0/Fm_0 (no reflective TpHolds/EEval/FFI/IFV).")
         else ()
+      (* [WHY] Closure and nonrecursion alone admit forall x. x in C <-> Top,
+         including proper classes. User membership definitions must expose the
+         sethood restriction of class comprehension. Preserve only the exact
+         built-in omega formula, whose existence is part of the trusted theory. *)
+      fun is_member_guard (EInject (HP (TpSet candidate))) = candidate = elem_term
+        | is_member_guard _ = false
+      val has_member_guard =
+        case rhs_expr of
+            EInject (HP (TpAnd (left, right))) => is_member_guard left orelse is_member_guard right
+          | _ => false
+      val is_core_omega = name = "DefOmega" andalso List.null params andalso
+        lhs_c = EInject (HC CpOmega) andalso
+        (case extra_bound of
+            [LVariable_id q] => rhs_expr = Fora (TyVariable_id (q, TClass))
+              (Impl (EInject (HP (TpInd (EVar q)))) (In elem_term (EVar q)))
+          | _ => false)
+      val _ = if has_member_guard orelse is_core_omega then ()
+              else raise KernelDefinitionError
+                ("Membership definition '" ^ name ^ "' requires Set(element) as a top-level conjunct.")
       val lhs_fvs = dedup_vars (free_vars_class [] lhs_c)
       val rhs_fvs = dedup_vars (free_vars_truth [] rhs_expr)
       val _ = validate_lhs_and_rhs_vars name param_vars lhs_fvs (List.filter (fn v => not (Variable_eq v elem_v)) rhs_fvs)
@@ -951,14 +973,18 @@ struct
         if truth_contains_class lhs_c rhs_expr then
           raise KernelDefinitionError ("Circular / recursive membership class definition '" ^ name ^ "' is forbidden.")
         else ()
+      val _ = if is_class_head_registered lhs_c then
+        raise KernelDefinitionError ("Definition head in '" ^ name ^ "' was registered by a callback.")
+        else ()
       val cert : def_cert = {
         name = name,
+        unchecked_assumption = NONE,
         kind = MembershipClassDef {
           params = params,
           elem_var = elem_var,
           extra_bound = extra_bound,
-          lhs_class = lhs_class,
-          rhs = rhs
+          lhs_class = lhs_c,
+          rhs = rhs_expr
         }
       }
       val _ = registry := (!registry) @ [(name, cert)]
@@ -992,6 +1018,7 @@ struct
       val _ = validate_name_and_vars name bound_vars
       val b_vars = List.map lvar_to_var bound_vars
       val fm = body bound_vars
+      val _ = validate_name_and_vars name bound_vars
       (* [WHY] #8112: the body must be closed by its own quantifiers; counting the names in
          bound_vars as bound accepted a body in which a listed variable was never bound *)
       val fvs = dedup_vars (free_vars_truth [] fm)
@@ -1001,6 +1028,7 @@ struct
         else ()
       val cert : def_cert = {
         name = name,
+        unchecked_assumption = SOME name,
         kind = GeneralDef {bound_vars = bound_vars, body = body}
       }
       val _ = registry := (!registry) @ [(name, cert)]
@@ -1016,7 +1044,10 @@ struct
         else if is_registered alias_name then
           raise KernelDefinitionError ("Symbol/definition '" ^ alias_name ^ "' is already registered.")
         else ()
-      val cert : def_cert = {name = alias_name, kind = #kind c}
+      (* [WHY] Aliases must preserve the canonical postulate dependency, even
+         through multiple aliases; a new display name is not a checked proof. *)
+      val cert : def_cert = {name = alias_name, kind = #kind c,
+                            unchecked_assumption = #unchecked_assumption c}
       val _ = registry := (!registry) @ [(alias_name, cert)]
     in
       cert
@@ -1026,6 +1057,8 @@ struct
     case lookup_raw name of
         SOME c => c
       | NONE => raise KernelDefinitionError ("Unregistered kernel definition: " ^ name)
+
+  fun def_unchecked_assumption (c: def_cert) = #unchecked_assumption c
 
   fun def_name (c: def_cert) : string = #name c
 
@@ -1052,6 +1085,133 @@ struct
     | wrap_foralls (LVariable_id v :: rest) (body: Truth.Expression) =
         Fora (TyVariable_id (v, TClass)) (wrap_foralls rest body)
 
+  (* [WHY] Ordinary definition callbacks are evaluated exactly once, before
+     validation. Certificates retain only those checked ASTs. Instantiation is
+     an injective simultaneous renaming of all occurrences and binders, never
+     another invocation of caller code. A target colliding with an unlisted
+     internal name is refused rather than captured. *)
+  fun definition_renaming from_vars to_vars =
+    let
+      val pairs = ListPair.zip (List.map lvar_to_var from_vars, List.map lvar_to_var to_vars)
+      val targets = List.map #2 pairs
+    in
+      fn v => case List.find (fn (old, _) => Variable_eq old v) pairs of
+          SOME (_, replacement) => replacement
+        | NONE => if mem_var v targets then
+            raise KernelDefinitionError "Definition instantiation would capture an internal variable."
+          else v
+    end
+
+  fun rename_class (rv: Variable -> Variable) (t: Class.Expression) : Class.Expression =
+    case t of
+        EVar v => EVar (rv v)
+      | EInject (HC hc) => EInject (HC
+          (case hc of
+               Cpc => Cpc
+             | CpEmptySet => CpEmptySet
+             | CpSets => CpSets
+             | CpOn => CpOn
+             | CpOmega => CpOmega
+             | CpKappa (Fm_LBound_id (LBound_id (LVariable_id v, phi))) =>
+                 CpKappa (Fm_LBound_id (LBound_id (LVariable_id (rv v), rename_truth rv phi)))
+             | CpEps (Fm_LBound_id (LBound_id (LVariable_id v, phi))) =>
+                 CpEps (Fm_LBound_id (LBound_id (LVariable_id (rv v), rename_truth rv phi)))
+             | CpIota (Fm_LBound_id (LBound_id (LVariable_id v, phi))) =>
+                 CpIota (Fm_LBound_id (LBound_id (LVariable_id (rv v), rename_truth rv phi)))
+             | CpSingleton a => CpSingleton (rename_class rv a)
+             | CpDom a => CpDom (rename_class rv a)
+             | CpPower a => CpPower (rename_class rv a)
+             | CpUnion a => CpUnion (rename_class rv a)
+             | CpInter a => CpInter (rename_class rv a)
+             | CpCard a => CpCard (rename_class rv a)
+             | CpImage (a, b) => CpImage (rename_class rv a, rename_class rv b)
+             | CpUPair (a, b) => CpUPair (rename_class rv a, rename_class rv b)
+             | CpOPair (a, b) => CpOPair (rename_class rv a, rename_class rv b)
+             | CpValOf (a, b) => CpValOf (rename_class rv a, rename_class rv b)
+             | CpBinUnion (a, b) => CpBinUnion (rename_class rv a, rename_class rv b)
+             | CpBinInter (a, b) => CpBinInter (rename_class rv a, rename_class rv b)
+             | CpSymbol (name, flag, args) => CpSymbol (name, flag, List.map (rename_value rv) args)
+             | _ => raise KernelDefinitionError "Unsupported class syntax in definition instantiation."))
+      | EIf (p, a, b) => EIf (rename_truth rv p, rename_class rv a, rename_class rv b)
+      | ESubst (body, value, v) => ESubst (rename_class rv body, rename_value rv value, rv v)
+      | ELet (body, value, v) => ELet (rename_class rv body, rename_value rv value, rv v)
+      | _ => raise KernelDefinitionError "Unsupported class expression in definition instantiation."
+
+  and rename_truth rv (f: Truth.Expression) : Truth.Expression =
+    case f of
+        EVar v => EVar (rv v)
+      | EInject (HP hp) => EInject (HP
+          (case hp of
+               TpBot => TpBot
+             | TpTop => TpTop
+             | TpNeg p => TpNeg (rename_truth rv p)
+             | TpImpl (p, q) => TpImpl (rename_truth rv p, rename_truth rv q)
+             | TpIff (p, q) => TpIff (rename_truth rv p, rename_truth rv q)
+             | TpAnd (p, q) => TpAnd (rename_truth rv p, rename_truth rv q)
+             | TpOr (p, q) => TpOr (rename_truth rv p, rename_truth rv q)
+             | TpFora bound => TpFora (rename_bound rv bound)
+             | TpExis bound => TpExis (rename_bound rv bound)
+             | TpUniq bound => TpUniq (rename_bound rv bound)
+             | TpExisUniq bound => TpExisUniq (rename_bound rv bound)
+             | TpEq (a, b) => TpEq (rename_class rv a, rename_class rv b)
+             | TpIn (a, b) => TpIn (rename_class rv a, rename_class rv b)
+             | TpSub (a, b) => TpSub (rename_class rv a, rename_class rv b)
+             | TpLess (a, b) => TpLess (rename_class rv a, rename_class rv b)
+             | TpLessEq (a, b) => TpLessEq (rename_class rv a, rename_class rv b)
+             | TpSet a => TpSet (rename_class rv a)
+             | TpProper a => TpProper (rename_class rv a)
+             | TpUniverse a => TpUniverse (rename_class rv a)
+             | TpTrans a => TpTrans (rename_class rv a)
+             | TpHereditary a => TpHereditary (rename_class rv a)
+             | TpPowerful a => TpPowerful (rename_class rv a)
+             | TpPairful a => TpPairful (rename_class rv a)
+             | TpTight a => TpTight (rename_class rv a)
+             | TpInd a => TpInd (rename_class rv a)
+             | TpOrd a => TpOrd (rename_class rv a)
+             | TpCard a => TpCard (rename_class rv a)
+             | TpSingleton a => TpSingleton (rename_class rv a)
+             | TpFlat a => TpFlat (rename_class rv a)
+             | TpConcentrated a => TpConcentrated (rename_class rv a)
+             | TpFamily a => TpFamily (rename_class rv a)
+             | TpSetValued a => TpSetValued (rename_class rv a)
+             | TpInjective a => TpInjective (rename_class rv a)
+             | TpClassFunc a => TpClassFunc (rename_class rv a)
+             | TpFunc a => TpFunc (rename_class rv a)
+             | TpSymbol (name, flag, args) => TpSymbol (name, flag, List.map (rename_value rv) args)
+             | _ => raise KernelDefinitionError "Unsupported formula syntax in definition instantiation."))
+      | EIf (p, q, r) => EIf (rename_truth rv p, rename_truth rv q, rename_truth rv r)
+      | ESubst (body, value, v) => ESubst (rename_truth rv body, rename_value rv value, rv v)
+      | ELet (body, value, v) => ELet (rename_truth rv body, rename_value rv value, rv v)
+      | _ => raise KernelDefinitionError "Unsupported formula expression in definition instantiation."
+
+  and rename_value rv value =
+    case value of
+        EInject (HLO (VClass c)) => EInject (HLO (VClass (rename_class rv c)))
+      | EInject (HLO (VTruth p)) => EInject (HLO (VTruth (rename_truth rv p)))
+      | _ => raise KernelDefinitionError "Unsupported definition argument in instantiation."
+
+  and rename_bound rv (Fm_TyBound_id (TyBound_id (TyVariable_id (v, ty), body))) =
+    (* Ordinary definitions quantify over classes. Reflective type annotations
+       need a separate traversal; never pretend they contain no variable names. *)
+    if ty = TClass then
+      Fm_TyBound_id (TyBound_id (TyVariable_id (rv v, ty), rename_truth rv body))
+    else raise KernelDefinitionError "Definition renaming requires Class-sorted quantifiers."
+
+  fun def_used_vars (c: def_cert) : Variable list =
+    let
+      val seen = ref ([] : Variable list)
+      fun collect v = (seen := v :: !seen; v)
+      val _ = case #kind c of
+          PredDef {lhs, rhs, ...} =>
+            (ignore (rename_truth collect lhs); ignore (rename_truth collect rhs))
+        | ClassDef {lhs, rhs, ...} =>
+            (ignore (rename_class collect lhs); ignore (rename_class collect rhs))
+        | MembershipClassDef {lhs_class, rhs, ...} =>
+            (ignore (rename_class collect lhs_class); ignore (rename_truth collect rhs))
+        | GeneralDef _ => raise KernelDefinitionError
+            "Variable enumeration is supported only for ordinary definitions."
+    in dedup_vars (!seen) end
+
   fun build_formula_with_vars (c: def_cert) (vars: LVariable list) : Truth.Expression =
     let
       val _ =
@@ -1069,9 +1229,9 @@ struct
                   raise KernelDefinitionError ("Arity mismatch instantiating predicate definition '" ^ #name c ^ "'.")
                 else ()
               val p_lvars = List.take (vars, np)
-              val e_lvars = List.drop (vars, np)
-              val p_terms = List.map (fn LVariable_id v => CEVar v) p_lvars
-              val core = Iff (lhs p_terms) (rhs p_terms e_lvars)
+              val rv = definition_renaming (params @ extra_bound) vars
+              val core = if params @ extra_bound = vars then Iff lhs rhs
+                         else Iff (rename_truth rv lhs) (rename_truth rv rhs)
             in
               wrap_foralls p_lvars core
             end
@@ -1084,13 +1244,13 @@ struct
                   raise KernelDefinitionError ("Arity mismatch instantiating class definition '" ^ #name c ^ "'.")
                 else ()
               val p_lvars = List.take (vars, np)
-              val e_lvars = List.drop (vars, np)
-              val p_terms = List.map (fn LVariable_id v => CEVar v) p_lvars
-              val core = Eq (lhs p_terms) (rhs p_terms e_lvars)
+              val rv = definition_renaming (params @ extra_bound) vars
+              val core = if params @ extra_bound = vars then Eq lhs rhs
+                         else Eq (rename_class rv lhs) (rename_class rv rhs)
             in
               wrap_foralls p_lvars core
             end
-        | MembershipClassDef {params, elem_var = _, extra_bound, lhs_class, rhs} =>
+        | MembershipClassDef {params, elem_var, extra_bound, lhs_class, rhs} =>
             let
               val np = List.length params
               val ne = List.length extra_bound
@@ -1100,10 +1260,11 @@ struct
                 else ()
               val p_lvars = List.take (vars, np)
               val elem_lvar = List.nth (vars, np)
-              val e_lvars = List.drop (vars, np + 1)
-              val p_terms = List.map (fn LVariable_id v => CEVar v) p_lvars
               val elem_term = CEVar (lvar_to_var elem_lvar)
-              val core = Iff (In elem_term (lhs_class p_terms)) (rhs p_terms elem_term e_lvars)
+              val canonical = params @ [elem_var] @ extra_bound
+              val rv = definition_renaming canonical vars
+              val core = if canonical = vars then Iff (In elem_term lhs_class) rhs
+                         else Iff (In elem_term (rename_class rv lhs_class)) (rename_truth rv rhs)
             in
               wrap_foralls (p_lvars @ [elem_lvar]) core
             end

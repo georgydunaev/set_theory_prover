@@ -42,6 +42,12 @@ Known architectural debt (tracked in GitLab):
   the kernel decides (operator decision 2026-11-26, as in Lean/Coq elaborators).
 - `program/variant_bridge.ML` translates statement representations between MKTD1 and MKTD2 and
   runs consistency checks; it does not transfer proofs.
+- MKTD2 constants resolve in the signature supplied to a checking invocation; local binders
+  extend a separate variable context. Binder extension preserves dependencies in earlier
+  context entries by freshening colliding names (`dependent_typechecker.ML`).
+- MKTD2 membership in `UPair`, `Inter`, and `PiModel` includes a `Set` guard on the
+  candidate member. Pair introduction requires sethood of the introduced component;
+  proper classes are never admitted merely by reflexivity or a vacuous condition.
 - MKTD2 formulas live in `Prop`. The existential is the impredicative
   `∃x:A. B := Π C:Prop. (Π x:A. B → C) → C` (`DependentEval.existsP`, like `Or`); `Σ` is for
   data and for the conjunction of two propositions (#8096).
@@ -95,11 +101,30 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
   `general_definition_allowlist` (`06_definitions.ML`) may use it: the conditionals 3.22–3.24,
   the reflective principles 4.01–4.06, and `ThmLoeb` and
   `ThmSecondIncompleteness` (5.01, 5.02, postulated, not derived). Generated reports mark them
-  "Postulated (Unchecked Kernel Schema, Not Derived)".
-- Other definitions are not axioms. They are registered through the opaque store
+  "Postulated (Unchecked Kernel Schema, Not Derived)". Each certificate retains its canonical
+  unchecked-postulate origin through aliases (`def_unchecked_assumption`); an alias name
+  cannot remove that dependency from `Thm.unchecked_assumptions`.
+- Kernel formula equality uses structural comparison. Mutable syntax-module
+  equality hooks do not control MP, Cut, OrL, or quantifier-rule comparisons;
+  proof reconstruction uses the same immutable checks.
+- **Conditional and partial class definitions.** `GuardedDefinitions`
+  (`program/types/guarded_definitions.ML`) is a derived MKTD1 library API.
+  Conditional definitions specify a condition and two values. Partial definitions
+  specify a domain and a value on that domain, with `V` as the totalized value
+  outside it. The domain remains explicit: equality to `V` is not a test of
+  definedness. Unfolding retains the condition/domain premise; applying a branch
+  requires a kernel proof of that premise. No new primitive rules or postulates
+  are introduced, and ordinary definition checks still apply.
+- Ordinary definitions are registered through the opaque store
   `KernelDefinitions :> KERNEL_DEFINITIONS`. The store checks that the right-hand side has no
-  unbound variables, that there is no circularity and that parameters match, and then yields the
-  rule `PKernelDef_prf (name, params)`.
+  unbound variables, that the defined head does not occur in its body, and that parameters
+  match, and then yields the rule `PKernelDef_prf (name, params)`. It evaluates the registration
+  callbacks once and retains immutable syntax. Later instances use simultaneous renaming;
+  capture of unlisted internal binders is refused. User membership-style definitions
+  must include `Set(element)` as a top-level conjunct, matching the restriction of
+  class comprehension. The exact built-in `DefOmega` formula is a trusted exception.
+  These syntactic checks are not a general conservativity proof.
+  The explicitly unchecked GeneralDef schemata above remain a separate mechanism.
 - **Predefined symbols.** A symbol mentioned by a primitive axiom (`set`, `⊆`, `=`, `𝒫`, `V`, `∅`,
   `ω`, `{a, b}`, `⋃`, `|·|`, `≺`, `universe`) is predefined by the kernel, together with every
   definition its definition uses (TKT-8105). These definitions are registered in
@@ -238,3 +263,10 @@ conglomerates as types, internal set-theoretic models of dependent types (`ThmSi
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`/`Dec`,
 `DefReducedVarSubst`). The explanation is in `docs/MATHEMATICAL_POINTS_OF_VIEW.md` and on the site's
 `points_of_view.html`.
+
+The legacy-named `generated/certificates/recursion_theorem_zf.cert.json` is an
+arithmetic and induction check report. Its statements and proof programs come
+from `PeanoInductiveRecursion.theorems`, checked under the explicit, well-formed
+`verificationContext`. It does not certify the general ZF recursion theorem.
+The report lists actual helper assumptions and has no fabricated step counts or
+cryptographic seals. Both bundle-export entry points share its renderer.
