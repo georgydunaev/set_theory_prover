@@ -54,7 +54,8 @@ defines, and that calculus should be sound for the structures the article define
 can be established absolutely. The goal is independent pieces of evidence, each with its
 assumptions written next to it.
 
-What can be established, and relative to what (details and proposal: #8124).
+What can be established, and relative to what (FACTBOOK section 2; mktd1_model.tex, section
+"Semantics"; decided 2026-11-30, #8124).
   a. Soundness of each calculus with respect to a precisely defined class of structures. This is
      a theorem of an ordinary metatheory, once the structures are defined, including the reading
      of 𝘍, Holds, quotation and evaluation.
@@ -78,13 +79,18 @@ Kinds of evidence about the program (plan: #8125).
 
 Where we are. The theorem type is sealed (ThmWithPrf :> THM_KERNEL) and the gate runs negative
 tests and adversarial slices. No soundness argument is written (docs/QUARANTINED_CLAIMS.md, claim
-5). FACTBOOK section 2 still defines 𝘍 through "the intended model", which is motivation rather
-than a mathematical definition (#8124). Unchecked postulates are the names in
-general_definition_allowlist (program/newchecker/06_definitions.ML).
+5). Since 2026-11-30 FACTBOOK section 2 and the model article define 𝘍 precisely: the intended
+model is one admissible structure, fixed but arbitrary, in which the reflective vocabulary is read
+literally. The article lists what remains open: that this reading is well-defined (formula
+metavariables are schematic; Dec is read only on codes of object-level formulas), that the
+postulates about Holds hold under it, which axioms about Holds belong to 𝘛 (D7), and the
+existence of an admissible structure from a large cardinal, checked axiom by axiom. Unchecked
+postulates are the names in general_definition_allowlist (program/newchecker/06_definitions.ML).
 
 How to tell it is achieved.
   - FACTBOOK section 2 and the model articles state results only in the relative forms (a) to
-    (c); "intended model" appears only as informal motivation.
+    (c), and "intended model" always means a fixed admissible structure (done in the text on
+    2026-11-30; it stays a check for every later edit).
   - Each model article has a section with the soundness argument of (a), covering every rule
     and axiom, read by a second reader (AstraTasks ASTRA-02, ASTRA-03).
   - The evidence register (#8125) has a row for every kernel rule and every extension, naming
@@ -305,7 +311,6 @@ Tickets: #8119, #8120.
 
 DECISIONS WAITING FOR THE OPERATOR
 
-  - How 𝘍 and Holds are defined precisely, replacing "the intended model" (#8124).
   - The exact axioms of the core, including global choice (#8114).
   - D1: sequents symmetric in metalevel (changes the shape of every statement) (#8115).
   - M2: an eliminator for equality in the MKTD2 kernel, a new term former (#8115).

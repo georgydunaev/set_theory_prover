@@ -12,16 +12,18 @@ stratification (FACTBOOK §3) forbids reflective formulas in comprehension and d
 Read: `FACTBOOK.md` §2, §3, §6; `docs/models/mktd1_model.tex` (syntax, strata, intended
 semantics, calculus); `program/newchecker/05_rules.ML`, `06_definitions.ML` (the rules as coded).
 
-Note (2026-11-30). The operator considers "true in the intended model" too vague: the intended
-model is not a mathematical object, and only relative results can be established. Work with a
-precisely defined class of structures instead (GitLab #8124): define the structures, state the
-theorem as "every derivable statement is true in every structure of the class", and say which
-reading of 𝘍 and Holds is used (#8124 describes two). Do not claim more than this.
+Note (2026-11-30). The operator considers "true in the intended model" too vague: only relative
+results can be established. The structures are now defined: `docs/models/mktd1_model.tex`,
+section "Semantics" (admissible structures, literal reading of Holds, 𝘍 = Th(M) for a fixed
+admissible M), and FACTBOOK §2. Prove the theorem "every derivable statement holds in every
+admissible structure" and claim nothing more.
 
 ## Task
 
-1. Define the structures and the interpretation of a sequent `(T, Γ ⊢ φ)` in them, including
-   `Holds(W, S)` (provability in `W`), and the meaning of `FFI`, `IFV`, `Enc`, `eval`.
+1. Confirm in the code the two conditions under which the literal reading is well-defined
+   (article, paragraph "Well-definedness"): formula and expression metavariables are schematic
+   (no binder ranges over expressions), and `Dec` can be read on codes of object-level formulas
+   only. If either fails, stop and report: the reading of `Holds(𝘍, ·)` could be circular.
 2. Prove, rule by rule, that each primitive rule and axiom of FACTBOOK §3 preserves truth in
    every structure of the class. Group the propositional and quantifier rules; give full detail
    for `Omnis`, `Credo`, `ComprAx`, `TarskiAx`, `SigmaAx`/`ZetaAx`, `CardLessOrderAx`, and the

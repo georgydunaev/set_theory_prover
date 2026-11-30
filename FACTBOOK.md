@@ -60,14 +60,34 @@ Known architectural debt (tracked in GitLab):
 | Constructor | Symbol | Meaning |
 |---|---|---|
 | `IpTau` | 𝘛 | the base theory: consistent, recursively axiomatizable |
-| `IpFau` | 𝘍 | the theory of the intended model (all sentences true in it): a complete extension of 𝘛; not recursively axiomatizable |
+| `IpFau` | 𝘍 | the theory of the intended model M (all statements true in M; M is defined below): a complete extension of 𝘛; not recursively axiomatizable |
 | `IpEau` | 𝘌 | an unspecified elementary metatheory 𝘌 ∈ {IΣ₁, PA, 𝘛, NBG, MK}; strong enough for the Hilbert–Bernays–Löb conditions, so **not** Robinson's Q |
 | `IpWau` | 𝘞 | an arbitrary MKTD1 theory (a parameter) |
 
-**Foundational assumption** (believed, not proved): the axioms of 𝘛 are true in the intended
-model. It implies that 𝘛 and 𝘍 are consistent. Consistency of 𝘛 alone is not enough for `Credo`:
-some consistent completion of 𝘛 contains `Holds(𝘛, [] ⊢ ⊥)` (Gödel II), so 𝘍 must be the theory
-of the intended model, not an arbitrary completion (`docs/models/mktd1_model.tex`).
+**The intended model, and what is assumed and proved about it** (details:
+`docs/models/mktd1_model.tex`, section "Semantics"; decided 2026-11-30, GitLab #8124).
+- *Admissible structures.* An admissible structure is a model of the object-level axioms of the
+  kernel (classes, sets, membership) in which the reflective vocabulary has its literal meaning:
+  quotation, antiquotation, `eval`, `FV`, `IFV`, `FFI`, `NFV` mean what they say about syntax, and
+  `Holds(W, S)` is true exactly when S holds in W (for 𝘛: follows in first-order logic from the
+  axioms of 𝘛; for 𝘍: is true in the structure).
+- *The intended model* M is one admissible structure, fixed but arbitrary, and 𝘍 = Th(M).
+  Informally, M is the universe of classes the axioms are meant to describe. Mathematically
+  nothing depends on which admissible structure is fixed: soundness, once proved, says that
+  every derivable statement holds in all of them.
+- *Assumed, not proved* (the **foundational assumption**): an admissible structure exists.
+  Expected, to be checked axiom by axiom: if κ is an inaccessible cardinal that is a limit of
+  inaccessible cardinals, the sets V_κ with the subsets of V_κ as classes form one. Then the
+  assumption follows from the consistency of ZFC with such a cardinal, which is itself assumed.
+- *To be proved on paper and reviewed:* soundness of every rule for every admissible structure
+  (AstraTasks ASTRA-03), and the existence claim above. Together they give relative consistency:
+  if ZFC with such a cardinal is consistent, the kernel does not derive `(𝘍, [] ⊢ ⊥)`.
+- *Not provable:* consistency in an absolute sense (no consistent theory proves its own
+  consistency, Gödel II), and the correctness of the program, for which there is only evidence
+  (`GOALS_DETAILED.txt`, goal 2).
+- Why 𝘍 must be the theory of a structure and not just a consistent completion of 𝘛: some
+  consistent completion of 𝘛 contains `Holds(𝘛, [] ⊢ ⊥)` (Gödel II), and with it `Credo` would
+  derive `(𝘛, [] ⊢ ⊥)`.
 
 Most kernel axioms and rules are stated in 𝘍. The reflection rules connect levels:
 - `Omnis`: from a derivation of `(W, Γ ⊢ φ)` infer `(𝘍, [] ⊢ Holds(W, Γ ⊢ φ))`.

@@ -117,10 +117,10 @@ Names of theories that appear inside MKTD1 statements (T, Γ ⊢ φ):
 𝘛 is the base theory: a consistent theory whose axioms a program can list. 𝘍 is the theory of the [[intended-model|intended model]]: all sentences true in it. 𝘌 is an unspecified elementary metatheory, used for statements about provability. 𝘞 is a parameter that stands for any theory.
 
 @ intended-model | Intended model
-The universe of classes that the axioms of [[mktd|MKTD]] are meant to describe. Obelisk assumes, without proof, that the axioms of 𝘛 are true in it ([[foundational-assumption]]).
+Informally, the universe of classes that the axioms of [[mktd|MKTD]] are meant to describe. Precisely, it is one structure M, fixed but arbitrary, of the kind the model article calls admissible: the axioms about classes are true in M, and formulas about syntax and derivability, such as [[holds|Holds]], mean literally what they say. The theory 𝘍 is the set of all statements true in M. Nothing Obelisk derives depends on which admissible structure is fixed: soundness, once proved, says that every derivable statement is true in all of them. That such a structure exists is assumed, not proved ([[foundational-assumption]]).
 
 @ foundational-assumption | Foundational assumption
-The belief, stated and not proved, that the axioms of 𝘛 are true in the [[intended-model|intended model]]. It implies that 𝘛 and 𝘍 are consistent.
+The assumption, stated and not proved, that a structure of the kind required for the [[intended-model|intended model]] exists. It is expected to follow from the consistency of ZFC with a suitable large cardinal (an inaccessible cardinal that is a limit of inaccessible cardinals); the consistency of that theory is itself assumed. Some assumption of this kind cannot be avoided: by Gödel's second incompleteness theorem no consistent theory proves its own consistency. Together with a soundness proof, which is not yet written, it would give the consistency of MKTD relative to that set theory, never in an absolute sense.
 
 @ metalevel | Metalevel
 How many layers of syntax a sort has. Values are at metalevel 0: classes, truth values, types. Expressions are at metalevel 1: class terms, and formulas (sort Fm, which is Bool.Expression; the kernel calls it Truth.Expression). A quoted formula ‹φ› is at metalevel 2 (sort Fm.Expression): it is an expression that names a formula. [[quotation|Quotation]] raises the metalevel by one, [[quotation|antiquotation]] lowers it by one, and on closed expressions they are inverse: ⟦‹φ›⟧ is φ.
