@@ -34,6 +34,16 @@ struct
   }
   val many = String.concat (List.tabulate (30, fn i =>
     "theorem independent" ^ Int.toString i ^ " : Top = unit; "))
+  val hygienePrograms = [
+    ("heredity with class named Y", ETLam ("Y", ClassSort, ETLam ("Z", ClassSort, EAxHeredity (FVar "Y", FVar "Z")))),
+    ("left injection with hypothesis named _f", ELam ("_f", TTop, EInl (EVar "_f", TBottom))),
+    ("right injection with hypothesis named _g", ELam ("_g", TTop, EInr (EVar "_g", TBottom))),
+    ("injection with class named _Ci", ETLam ("_Ci", ClassSort, EInl (ERefl (FVar "_Ci"), TBottom))),
+    ("excluded middle with class named _n", ETLam ("_n", ClassSort, ELEM (TEq (FVar "_n", FVar "_n")))),
+    ("heredity with class named _h", ETLam ("_h", ClassSort, ETLam ("Z", ClassSort, EAxHeredity (FVar "_h", FVar "Z")))),
+    ("existential introduction with hypothesis named C", ELam ("C", TTop, EPack (CEmpty, EVar "C", TSigma ("x", ClassSort, TTop)))),
+    ("implication with class named underscore", ETLam ("_", ClassSort, ELam ("h", TTop, ERefl (FVar "_"))))
+  ]
   val results = [
     ("resolved formula aliases and earlier lemmas", List.all accepted (elaborateDeclarations aliases)),
     ("per-declaration theory survives a later directive",
@@ -52,6 +62,8 @@ struct
     ("valid set-sorted quantifier elaborates with its sethood guard",
       allAccepted "theorem set_refl : forall (x : Set). x = x = Lam (x : Set) => refl(x);")
   ]
+  val results = results @ List.map (fn (name, proof) =>
+    (name, elaborateAndCheck (name, NBG_Predicative, proof) = NONE)) hygienePrograms
   val _ = List.app (fn (name, ok) => if ok then () else print ("[FAIL] " ^ name ^ "\n")) results
   val passed = List.length (List.filter #2 results)
   val _ = print ("slice_w: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length results) ^ " passed\n")

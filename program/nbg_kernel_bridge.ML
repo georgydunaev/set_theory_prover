@@ -13,6 +13,18 @@ structure NBGKernelBridge =
 struct
   open NBGCompiler
 
+  (* Generated binders must not capture user class or hypothesis names. *)
+  fun freshFor base terms =
+    DependentEval.fresh base (List.concat (List.map DependentEval.freeVars terms))
+  fun impl a b = DependentSyntax.Pi (freshFor "_" [b], a, b)
+  fun conj a b = DependentSyntax.Sigma (freshFor "_" [b], a, b)
+  fun disj a b =
+    let
+      val c = freshFor "C" [a, b]
+      val v = DependentSyntax.Var c
+    in DependentSyntax.Pi (c, DependentSyntax.TProp, impl (impl a v) (impl (impl b v) v)) end
+  fun iff a b = conj (impl a b) (impl b a)
+
   (* Cross-check translator from NBGCompiler (Term / Type) to DependentSyntax.Term (#8092) *)
   val crossCheckContext : DependentTypeChecker.Context =
     ("Eps", DependentSyntax.Pi ("_", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp), DependentSyntax.TClass)) ::
@@ -103,13 +115,13 @@ struct
       | NBGCompiler.TUniverse a => App (Const "Universe", trTm a)
       | NBGCompiler.TFunc (f, a, b) => pred3 "FuncOn" f a b
       | NBGCompiler.TInjective (f, a, b) => pred3 "InjectiveOn" f a b
-      | NBGCompiler.TArrow (a, b) => VerifiedTheorems.Impl (trTy a) (trTy b)
-      | NBGCompiler.TProd (a, b) => VerifiedTheorems.And (trTy a) (trTy b)
-      | NBGCompiler.TSum (a, b) => VerifiedTheorems.Or (trTy a) (trTy b)
+      | NBGCompiler.TArrow (a, b) => impl (trTy a) (trTy b)
+      | NBGCompiler.TProd (a, b) => conj (trTy a) (trTy b)
+      | NBGCompiler.TSum (a, b) => disj (trTy a) (trTy b)
       | NBGCompiler.TBottom => Const "False"
       | NBGCompiler.TTop => Const "True"
-      | NBGCompiler.TNeg a => VerifiedTheorems.Impl (trTy a) (Const "False")
-      | NBGCompiler.TIff (a, b) => VerifiedTheorems.Iff (trTy a) (trTy b)
+      | NBGCompiler.TNeg a => impl (trTy a) (Const "False")
+      | NBGCompiler.TIff (a, b) => iff (trTy a) (trTy b)
       (* [WHY] #8096: a Set-sorted quantifier ranges over sets, so it becomes a Class
          quantifier with a Set guard (before 2026-11-26 the guard was dropped, which made
          the translated statement stronger than the .nbg one). The existential is the one
@@ -117,13 +129,13 @@ struct
       | NBGCompiler.TPi (x, s, body) =>
           let val bodyDep = translateNBGTypeToDependent ((x, TClass) :: extraCtx) body in
             case s of
-              NBGCompiler.SetSort => Pi (x, TClass, VerifiedTheorems.Impl (VerifiedTheorems.IsSet (Var x)) bodyDep)
+              NBGCompiler.SetSort => Pi (x, TClass, impl (VerifiedTheorems.IsSet (Var x)) bodyDep)
             | NBGCompiler.ClassSort => Pi (x, TClass, bodyDep)
           end
       | NBGCompiler.TSigma (x, s, body) =>
           let val bodyDep = translateNBGTypeToDependent ((x, TClass) :: extraCtx) body in
             case s of
-              NBGCompiler.SetSort => VerifiedTheorems.Exists x TClass (VerifiedTheorems.And (VerifiedTheorems.IsSet (Var x)) bodyDep)
+              NBGCompiler.SetSort => VerifiedTheorems.Exists x TClass (conj (VerifiedTheorems.IsSet (Var x)) bodyDep)
             | NBGCompiler.ClassSort => VerifiedTheorems.Exists x TClass bodyDep
           end
     end
@@ -211,9 +223,18 @@ struct
     fun hset x = "hset_" ^ x
     fun lookupS (sctx, x) = case List.find (fn (k, _) => k = x) sctx of SOME (_, s) => SOME s | NONE => NONE
     fun eqT (a, b) = N.alphaEqTerm (a, b)
+    fun exIntro (x, sort, body) w prf =
+      let
+        val c = DependentEval.fresh "C" (x :: List.concat (List.map DependentEval.freeVars [sort, body, w, prf]))
+        val k = DependentEval.fresh "k" (c :: x :: List.concat (List.map DependentEval.freeVars [sort, body, w, prf]))
+      in
+        Lam (c, TProp, Lam (k, Pi (x, sort, impl body (Var c)), App (App (Var k, w), prf)))
+      end
     (* Set x unfolds to exists Y. x in Y: heredity is an existential introduction *)
     fun heredity (x: N.Term) (y: N.Term) (p: Term) : Term =
-      VerifiedTheorems.ExIntro ("Y", TClass, VerifiedTheorems.In (trTm x) (Var "Y")) (trTm y) p
+      let val witness = freshFor "Y" [trTm x] in
+        exIntro (witness, TClass, VerifiedTheorems.In (trTm x) (Var witness)) (trTm y) p
+      end
     (* a hypothesis p : hTy that proves Set t *)
     fun fromHyp (p: Term) (hTy: N.Type) (t: N.Term) : Term option =
       case hTy of
@@ -247,10 +268,18 @@ struct
       | N.TNeg _ => t
       | N.TPi _ => t
       | _ => Let ("_u", translateNBGTypeToDependent [] (N.unfoldType ty), t, Var "_u")
-    fun orInl (l: Term, r: Term) (a: Term) : Term =
-      Lam ("_Ci", TProp, Lam ("_f", Pi ("_", l, Var "_Ci"), Lam ("_g", Pi ("_", r, Var "_Ci"), App (Var "_f", a))))
-    fun orInr (l: Term, r: Term) (b: Term) : Term =
-      Lam ("_Ci", TProp, Lam ("_f", Pi ("_", l, Var "_Ci"), Lam ("_g", Pi ("_", r, Var "_Ci"), App (Var "_g", b))))
+    fun orIntro left (l: Term, r: Term) (prf: Term) : Term =
+      let
+        val used = List.concat (List.map DependentEval.freeVars [l, r, prf])
+        val c = DependentEval.fresh "_Ci" used
+        val f = DependentEval.fresh "_f" (c :: used)
+        val g = DependentEval.fresh "_g" (f :: c :: used)
+      in
+        Lam (c, TProp, Lam (f, impl l (Var c), Lam (g, impl r (Var c),
+          App (Var (if left then f else g), prf))))
+      end
+    val orInl = orIntro true
+    val orInr = orIntro false
   in
     fun elab (lvl: N.TheoryLevel) (sctx: N.SortContext) (ctx: N.Context) (e: N.Expr) : Term =
       let
@@ -300,11 +329,13 @@ struct
         | N.ELEM ty =>
             let
               val a = trTy ty
-              val na = Pi ("_", a, Const "False")
+              val na = impl a (Const "False")
               val orT = trTy (N.TSum (ty, N.TArrow (ty, N.TBottom)))
-              val inner = Lam ("_n", Pi ("_", orT, Const "False"),
-                            App (Var "_n", orInr (a, na)
-                              (Lam ("_a", a, App (Var "_n", orInl (a, na) (Var "_a"))))))
+              val n = freshFor "_n" [a, orT]
+              val h = DependentEval.fresh "_a" (n :: DependentEval.freeVars a @ DependentEval.freeVars orT)
+              val inner = Lam (n, impl orT (Const "False"),
+                            App (Var n, orInr (a, na)
+                              (Lam (h, a, App (Var n, orInl (a, na) (Var h))))))
             in
               App (App (Const "ax_dneg_elim", orT), inner)
             end
@@ -324,9 +355,9 @@ struct
               val bodyD = translateNBGTypeToDependent [(x, TClass)] body
             in
               case s of
-                N.ClassSort => VerifiedTheorems.ExIntro (x, TClass, bodyD) (trTm w) (el p)
+                N.ClassSort => exIntro (x, TClass, bodyD) (trTm w) (el p)
               | N.SetSort =>
-                  VerifiedTheorems.ExIntro (x, TClass, VerifiedTheorems.And (VerifiedTheorems.IsSet (Var x)) bodyD)
+                  exIntro (x, TClass, conj (VerifiedTheorems.IsSet (Var x)) bodyD)
                     (trTm w) (Pair (setProof sctx ctx w, el p))
             end
         | N.EUnpack (e1, w, h, e2) =>
@@ -341,7 +372,7 @@ struct
                      N.ClassSort => VerifiedTheorems.ExElim (el e1) goal (w, TClass, trTy bodyW) h e2'
                    | N.SetSort =>
                        VerifiedTheorems.ExElim (el e1) goal
-                         (w, TClass, VerifiedTheorems.And (VerifiedTheorems.IsSet (Var w)) (trTy bodyW)) "_hp"
+                         (w, TClass, conj (VerifiedTheorems.IsSet (Var w)) (trTy bodyW)) "_hp"
                          (Let (h, trTy bodyW, Snd (Var "_hp"),
                             Let (hset w, VerifiedTheorems.IsSet (Var w), Fst (Var "_hp"), e2')))
                  end
@@ -367,10 +398,19 @@ struct
         | N.EAxCompr (x, phi, z) =>
             (case tyOf e of
                N.TProd (N.TArrow (lhs, rhs), _) =>
-                 Pair (Lam ("_h", trTy lhs, Let ("_r", trTy rhs, Var "_h", Var "_r")),
-                       Lam ("_h", trTy rhs, Let ("_r", trTy lhs, Var "_h", Var "_r")))
+                 let
+                   val l = trTy lhs
+                   val r = trTy rhs
+                   val h = freshFor "_h" [l, r]
+                 in
+                   Pair (Lam (h, l, Let ("_r", r, Var h, Var "_r")),
+                         Lam (h, r, Let ("_r", l, Var h, Var "_r")))
+                 end
              | _ => raise Elab "comprehension")
-        | N.EAxHeredity (x, y) => Lam ("_h", trTy (N.TIn (x, y)), heredity x y (Var "_h"))
+        | N.EAxHeredity (x, y) =>
+            let val h = freshFor "_h" [trTm x, trTm y] in
+              Lam (h, trTy (N.TIn (x, y)), heredity x y (Var h))
+            end
         | N.EAxExt (a, b) =>
             (* [WHY] The specialized front-end constructor is an instance of
                the same extensionality proof, not an additional postulate. *)

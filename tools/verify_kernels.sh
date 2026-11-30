@@ -194,7 +194,7 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_peano_export.py > 
 
 step "4t. shared NBG elaboration checks declared statements"
 if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_w_nbg_kernel_bridge.ML </dev/null > "${TMP}/w.log" 2>&1) \
-   && grep -q "^slice_w: 9/9 passed" "${TMP}/w.log"; then ok; else bad "${TMP}/w.log"; fi
+   && grep -q "^slice_w: 17/17 passed" "${TMP}/w.log"; then ok; else bad "${TMP}/w.log"; fi
 
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
