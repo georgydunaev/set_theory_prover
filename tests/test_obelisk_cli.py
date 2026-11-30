@@ -9,10 +9,12 @@ import os
 import subprocess
 import sys
 import unittest
+import tempfile
+from pathlib import Path
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OBELISK_CLI = os.path.join(REPO_DIR, "obelisk_cli.py")
-NBG_PROGRAMS = os.path.join(REPO_DIR, "examples", "nbg_verified_programs.nbg")
+NBG_PROGRAMS = os.path.join(REPO_DIR, "variants", "variant2_higher_order", "verified_proofs_of.nbg")
 
 
 class TestObeliskCLI(unittest.TestCase):
@@ -30,16 +32,17 @@ class TestObeliskCLI(unittest.TestCase):
 
     def test_cli_theorem_inspection_and_normalization(self):
         proc = subprocess.run(
-            [sys.executable, OBELISK_CLI, "theorem", "proofNoSelfMembership", "--normalize", "--emit-lp", "--json"],
+            [sys.executable, OBELISK_CLI, "theorem", "proofEqSym", "--normalize", "--emit-lp", "--json"],
             capture_output=True,
             text=True,
             timeout=20,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = json.loads(proc.stdout)
-        self.assertEqual(data["theorem"], "proofNoSelfMembership")
+        self.assertEqual(data["theorem"], "proofEqSym")
         self.assertTrue(data["subject_reduction"])
-        self.assertIn("nbg_ax_foundation", data["lambdapi_term"])
+        self.assertTrue(data["lambdapi_term"])
+        self.assertEqual(data["checker"], "DependentTypeChecker")
 
     def test_cli_compile_surface_nbg(self):
         proc = subprocess.run(
@@ -51,7 +54,8 @@ class TestObeliskCLI(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = json.loads(proc.stdout)
         self.assertEqual(data["status"], "PASS")
-        self.assertEqual(data["count"], 35)
+        self.assertEqual(data["count"], 5)
+        self.assertEqual(data["checker"], "DependentTypeChecker")
 
     def test_cli_quote_stage3_and_stratification_rejection(self):
         proc_ok = subprocess.run(
@@ -72,6 +76,65 @@ class TestObeliskCLI(unittest.TestCase):
         self.assertNotEqual(proc_fail.returncode, 0)
         self.assertIn("STRATIFICATION", proc_fail.stderr)
 
+    def test_cli_rejects_frontend_only_proofs(self):
+        cases = [
+            (["theorem", "proofNoSelfMembership", "--json"], "no elaboration rule"),
+            (["compile", os.path.join(REPO_DIR, "examples", "nbg_verified_programs.nbg"), "--json"], "if_dep"),
+        ]
+        for args, reason in cases:
+            with self.subTest(args=args):
+                proc = subprocess.run([sys.executable, OBELISK_CLI, *args], capture_output=True, text=True, timeout=20)
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertIn("MKTD2 kernel rejected", proc.stderr)
+                self.assertIn(reason, proc.stderr)
+                self.assertNotIn('"status": "PASS"', proc.stdout)
+
+    def test_cli_actual_dependent_catalog_name(self):
+        proc = subprocess.run(
+            [sys.executable, OBELISK_CLI, "theorem", "thm_A01", "--json"],
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout)["theorem"], "thm_A01")
+
+    def test_cli_quoted_unicode_paths_and_formula_aliases(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'proof "é\\.nbg'
+            output = Path(tmp) / 'proof "é\\.lp'
+            source.write_text("formula Identity = Top -> Top;\n"
+                              "theorem first : (Identity) = fn (h : Top) => h;\n"
+                              "theorem second : (Identity) = first;\n", encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, OBELISK_CLI, "compile", str(source), "--emit-lp", str(output), "--json"],
+                capture_output=True, text=True, timeout=20, cwd=tmp,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(json.loads(proc.stdout)["count"], 2)
+            self.assertIn("def second", output.read_text())
+
+    def test_cli_does_not_accept_early_successful_exit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "early.ML"
+            source.write_text("val _ = OS.Process.exit OS.Process.success;\n")
+            proc = subprocess.run([sys.executable, OBELISK_CLI, "compile", str(source)],
+                                  capture_output=True, text=True, timeout=10)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("before verification completed", proc.stderr)
+
+    def test_cli_odl_checks_declarations_and_emits_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'identity "λ.odl'
+            source.write_text("val identity : Nat -> Nat = fn (x : Nat) => x;\n")
+            proc = subprocess.run([sys.executable, OBELISK_CLI, "compile", str(source), "--json"],
+                                  capture_output=True, text=True, timeout=10)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(json.loads(proc.stdout)["declarations"][0]["name"], "identity")
+            source.write_text("val wrong : Nat = fn (x : Nat) => x;\n")
+            proc = subprocess.run([sys.executable, OBELISK_CLI, "compile", str(source), "--json"],
+                                  capture_output=True, text=True, timeout=10)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertNotIn('"status": "PASS"', proc.stdout)
+
     def test_cli_status_and_version(self):
         proc_ver = subprocess.run(
             [sys.executable, OBELISK_CLI, "--version"],
@@ -91,7 +154,7 @@ class TestObeliskCLI(unittest.TestCase):
         self.assertEqual(proc_stat.returncode, 0)
         data = json.loads(proc_stat.stdout)
         self.assertIn("polyml", data)
-        self.assertGreaterEqual(data["theorems_certified"], 30)
+        self.assertGreaterEqual(data["theorems_catalogued"], 30)
         self.assertEqual(data["stage3_schemas"], 7)
 
     def test_cli_fuzzy_theorem_resolution(self):

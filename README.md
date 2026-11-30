@@ -28,6 +28,29 @@ What is proved, and from which axioms, is reported only by generated output:
   constructors, axioms used and definitions used.
 - `docs/MKTD2_AXIOM_FOOTPRINT.txt`: which MKTD2 postulates each theorem rests on.
 
+### Command-line proof checking
+
+```bash
+./obelisk theorem proofEqSym --normalize --json
+./obelisk compile variants/variant2_higher_order/verified_proofs_of.nbg --json
+./obelisk theorem thm_A01 --json
+```
+
+The CLI elaborates `.nbg` proofs through `NBGKernelBridge` and checks their
+declared statements with `DependentTypeChecker`, using the same elaborator as
+the higher-order assistant. Formula aliases and earlier lemmas are resolved
+before checking. A successful front-end inference alone does not produce a
+CLI pass. Theorem normalization and quotation schemas also reach the kernel;
+quotation parameters are universally closed for that check.
+
+The CLI catalogue includes candidates that the shared elaborator does not yet
+support. For example, `proofNoSelfMembership` needs a foundation elaboration
+rule, and `examples/nbg_verified_programs.nbg` contains an undeclared `if_dep`
+symbol. These requests fail with a diagnostic; their catalogue presence is
+not evidence of a kernel check. `status --json` reports `theorems_catalogued`,
+not a count of certified theorems. Checking a raw `.ML` file runs that SML
+program; it does not by itself establish any mathematical theorem.
+
 ## Conditional and partial definitions (MKTD1)
 
 `GuardedDefinitions`, loaded by `newchecker/all.ML`, registers class-valued

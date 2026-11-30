@@ -192,6 +192,10 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/sli
 step "4s. Peano report provenance and downloadable SML bundle"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_peano_export.py > "${TMP}/peano.log" 2>&1; then ok; else bad "${TMP}/peano.log"; fi
 
+step "4t. shared NBG elaboration checks declared statements"
+if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_w_nbg_kernel_bridge.ML </dev/null > "${TMP}/w.log" 2>&1) \
+   && grep -q "^slice_w: 8/8 passed" "${TMP}/w.log"; then ok; else bad "${TMP}/w.log"; fi
+
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \

@@ -298,20 +298,25 @@ struct
 
   fun exportTheoremsToLPString (thms: (string * Expr) list) : string =
     let
-      fun renderEntry (name, prf) =
+      fun renderEntry ((name, prf), (ctx, entries)) =
         let
-          val checkedTy = typeCheck [] prf
-            handle TypeError _ => typeCheckWithTheory MK_Impredicative [] prf
+          (* [WHY] A later surface theorem may cite an earlier checked theorem.
+             Keep declaration order and its proof context when rendering. *)
+          val checkedTy = typeCheck ctx prf
+            handle TypeError _ => typeCheckWithTheory MK_Impredicative ctx prf
+          val entry =
+            "// -----------------------------------------------------------------------------\n" ^
+            "// Certified NBG Theorem: " ^ name ^ "\n" ^
+            "// Formula (Type): " ^ typeToString checkedTy ^ "\n" ^
+            "// -----------------------------------------------------------------------------\n" ^
+            "def " ^ sanitize name ^ " : Prf " ^ typeToLP checkedTy ^ " :=\n" ^
+            "  " ^ exprToLP prf ^ ";\n\n"
         in
-          "// -----------------------------------------------------------------------------\n" ^
-          "// Certified NBG Theorem: " ^ name ^ "\n" ^
-          "// Formula (Type): " ^ typeToString checkedTy ^ "\n" ^
-          "// -----------------------------------------------------------------------------\n" ^
-          "def " ^ sanitize name ^ " : Prf " ^ typeToLP checkedTy ^ " :=\n" ^
-          "  " ^ exprToLP prf ^ ";\n\n"
+          ((name, checkedTy) :: ctx, entry :: entries)
         end
+      val (_, entries) = List.foldl renderEntry ([], []) thms
     in
-      nbgCertificateHeader ^ String.concat (List.map renderEntry thms)
+      nbgCertificateHeader ^ String.concat (List.rev entries)
     end
 
   fun exportTheoremsToLPFile (path: string) (thms: (string * Expr) list) : unit =

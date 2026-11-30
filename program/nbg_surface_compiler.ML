@@ -1330,7 +1330,16 @@ struct
       }
     | SurfaceCompileFailure of string
 
-  fun compileSurfaceString (src: string) : CheckedProgramReport =
+  type CheckedTheorem = {
+    name: string, theory: TheoryLevel, formula: Type, proofTerm: Expr,
+    proofSize: int, normalizedSize: int
+  }
+
+  (* [WHY] Consumers that invoke the dependent kernel need the resolved statement
+     and proof from the same parse, and the theory at this declaration, not the
+     final theory directive of the file. The callback is internal to compilation;
+     extractCheckedTheorems returns its results only after the whole file passes. *)
+  fun compileSurfaceStringWith (emit: CheckedTheorem -> unit) (src: string) : CheckedProgramReport =
     let
       val toks = tokenize src
       val decls = parseProgram toks
@@ -1427,6 +1436,11 @@ struct
                     proofSize = proofSize resolvedProof,
                     normalizedSize = proofSize normPrf
                   }
+                  val _ = emit {
+                    name = name, theory = curTheory, formula = resolvedExpected,
+                    proofTerm = resolvedProof, proofSize = #proofSize info,
+                    normalizedSize = #normalizedSize info
+                  }
                 in
                   step ds curTheory ((name, resolvedExpected) :: ctx) fNames (info :: acc)
                 end
@@ -1442,6 +1456,28 @@ struct
          | ParseError msg => SurfaceCompileFailure ("ParseError: " ^ msg)
          | TypeError msg => SurfaceCompileFailure ("TypeError: " ^ msg)
 
+  fun compileSurfaceString src = compileSurfaceStringWith (fn _ => ()) src
+
+  fun extractCheckedTheoremsFromString (src: string) : CheckedTheorem list =
+    let
+      val checked = ref ([] : CheckedTheorem list)
+      val report = compileSurfaceStringWith (fn th => checked := th :: !checked) src
+    in
+      case report of
+        SurfaceCompileSuccess _ => List.rev (!checked)
+      | SurfaceCompileFailure err => raise TypeError err
+    end
+
+  fun extractCheckedTheorems (path: string) : CheckedTheorem list =
+    let
+      val inStream = TextIO.openIn path
+      val content = TextIO.inputAll inStream
+        handle e => (TextIO.closeIn inStream; raise e)
+      val _ = TextIO.closeIn inStream
+    in
+      extractCheckedTheoremsFromString content
+    end
+
   fun compileSurfaceFile (path: string) : CheckedProgramReport =
     let
       val inStream = TextIO.openIn path
@@ -1453,23 +1489,11 @@ struct
 
   val compileFile = compileSurfaceFile
 
+  (* [WHY] Export the same resolved proof terms that compilation checked;
+     reparsing raw declarations would lose formula aliases in annotations. *)
   fun extractVerifiedTheoremTerms (path: string) : (string * Expr) list =
-    let
-      val inStream = TextIO.openIn path
-      val content = TextIO.inputAll inStream
-      val _ = TextIO.closeIn inStream
-      val toks = tokenize content
-      val decls = parseProgram toks
-      fun collect [] acc = List.rev acc
-        | collect (TheoryDirective _ :: ds) acc = collect ds acc
-        | collect (FormulaDecl _ :: ds) acc = collect ds acc
-        | collect (TheoremDecl { name, proofTerm, ... } :: ds) acc =
-            collect ds ((name, proofTerm) :: acc)
-    in
-      case compileSurfaceString content of
-        SurfaceCompileSuccess _ => collect decls []
-      | SurfaceCompileFailure err => raise TypeError err
-    end
+    List.map (fn (th: CheckedTheorem) => (#name th, #proofTerm th))
+      (extractCheckedTheorems path)
 
   fun extractDefinedFormulas (path: string) : (string * Type) list =
     let

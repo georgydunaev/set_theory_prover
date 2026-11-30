@@ -52,6 +52,12 @@ the loop never ends.
 - **MKTD2 trusted base:** `program/dependent_syntax.ML`, `dependent_eval.ML`,
   `dependent_typechecker.ML` (invariants in `dependent_typechecker.ML.dev.md`). The library
   `program/verified_theorems.ML` checks every record at load time.
+- **MKTD2 front end:** `program/nbg_kernel_bridge.ML` shares proof elaboration
+  between the CLI and `variants/variant2_higher_order/higher_order_assistant.ML`.
+  It is untrusted: both the translated statement and its proof must pass
+  `DependentTypeChecker`. Surface extraction retains resolved aliases, the
+  declared formula and the theory level of each declaration. Unsupported
+  constructs fail; the CLI catalogue is not a certification report.
 - **Ideal models:** `docs/models/*.tex`, completely idealised descriptions of MKTD1 and MKTD2
   (each with a list of where the code departs). `formal/lean/` is an optional development aid for
   checking ideas in those articles; it is not part of them and not a project goal.
