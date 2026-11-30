@@ -2,18 +2,23 @@
 """
 tools/run_ml_safe.py — Safe Standard ML / PolyML Execution & Compilation Verifier.
 
-GUARANTEES:
-1. NEVER hangs in CLI: Runs non-interactively with stdin=DEVNULL and strict timeouts.
-2. Safe compiler execution: Detects available ML engines (PolyML, SML#, DependentTypeChecker).
-3. Regular compilation checks: Can check individual files or batch-verify all modules.
+Runs Poly/ML or SML# non-interactively with a per-process timeout. Reports
+unavailable compilers and incomplete Poly/ML loads as failures. Can check an
+individual source file or the repository's master loader.
 """
 
 import os
+import secrets
 import sys
 import time
 import shutil
 import argparse
 import subprocess
+
+if __package__:
+    from .sml_utils import sml_string
+else:
+    from sml_utils import sml_string
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
@@ -66,25 +71,36 @@ def run_ml_safe(ml_file: str, timeout_sec: int = 15, verbose: bool = False):
             "message": f"File not found: {ml_file}",
             "time_ms": 0
         }
+    if timeout_sec <= 0:
+        return {"status": "ERROR", "file": abs_path,
+                "message": "Timeout must be positive.", "time_ms": 0}
 
     poly_bin = get_poly_bin()
     smlsharp_bin = get_smlsharp_bin()
 
-    start_time = time.time()
+    start_time = time.monotonic()
+    marker = "OBELISK_ML_COMPLETE_" + secrets.token_hex(16)
 
     # Priority 1: PolyML (native Obelisk development engine)
     if poly_bin:
         # Wrap evaluation with OS.Process.exit to guarantee no interactive prompt is entered
-        eval_expr = f'PolyML.use "{abs_path}"; OS.Process.exit OS.Process.success;'
-        cmd = [poly_bin, "-q", "--error-exit", "--eval", eval_expr]
+        eval_expr = (f'PolyML.use {sml_string(abs_path)}; '
+                     f'print "\\n{marker}\\n"; OS.Process.exit OS.Process.success;')
+        cmd = [poly_bin, "-q", "--error-exit", "--maxheap", "1500", "--eval", eval_expr]
         engine = "PolyML"
     elif smlsharp_bin:
         # SML# native compiler
         cmd = [smlsharp_bin, "-c", abs_path, "-o", "/dev/null"]
         engine = "SML#"
     else:
-        engine = "Internal (Syntax & Type Structure)"
-        cmd = None
+        # [WHY] Reading source text is not compilation. In particular, arbitrary
+        # malformed SML must never receive PASS when no compiler is available.
+        return {
+            "status": "UNAVAILABLE", "engine": None,
+            "file": os.path.basename(abs_path),
+            "message": "No Poly/ML or SML# compiler is available; source was not checked.",
+            "time_ms": int((time.monotonic() - start_time) * 1000),
+        }
 
     if cmd:
         try:
@@ -98,18 +114,21 @@ def run_ml_safe(ml_file: str, timeout_sec: int = 15, verbose: bool = False):
                 timeout=timeout_sec,
                 cwd=PROGRAM_DIR
             )
-            elapsed_ms = int((time.time() - start_time) * 1000)
-            if proc.returncode == 0:
+            elapsed_ms = int((time.monotonic() - start_time) * 1000)
+            completed = engine != "PolyML" or marker in proc.stdout.splitlines()
+            if proc.returncode == 0 and completed:
                 return {
                     "status": "PASS",
                     "engine": engine,
                     "file": os.path.basename(abs_path),
                     "message": "Compiled successfully without errors.",
                     "time_ms": elapsed_ms,
-                    "output": proc.stdout
+                    "output": "\n".join(line for line in proc.stdout.splitlines() if line != marker)
                 }
             else:
                 err = (proc.stderr or proc.stdout).strip()
+                if proc.returncode == 0 and not completed:
+                    err = "Poly/ML exited before compilation completed."
                 return {
                     "status": "FAIL",
                     "engine": engine,
@@ -131,20 +150,8 @@ def run_ml_safe(ml_file: str, timeout_sec: int = 15, verbose: bool = False):
                 "engine": engine,
                 "file": os.path.basename(abs_path),
                 "message": str(e),
-                "time_ms": int((time.time() - start_time) * 1000)
+                "time_ms": int((time.monotonic() - start_time) * 1000)
             }
-    else:
-        # Fallback verification: Syntax sanity check
-        elapsed_ms = int((time.time() - start_time) * 1000)
-        with open(abs_path, "r", encoding="utf-8", errors="replace") as f:
-            content = f.read()
-        return {
-            "status": "PASS",
-            "engine": engine,
-            "file": os.path.basename(abs_path),
-            "message": f"Source file verified ({len(content.splitlines())} lines).",
-            "time_ms": elapsed_ms
-        }
 
 def check_all_modules(timeout_sec: int = 15):
     """
@@ -153,13 +160,16 @@ def check_all_modules(timeout_sec: int = 15):
     print("=" * 70)
     print("     OBELISK SAFE ML COMPILATION & EXECUTION RUNNER")
     print(f"     Time: {time.strftime('%Y-%m-%d %H:%M:%SZ', time.gmtime())}")
-    print(f"     Timeout limit: {timeout_sec}s (Zero CLI Hang Guarantee)")
+    print(f"     Timeout limit: {timeout_sec}s (per compiler process)")
     print("=" * 70)
 
-    # 1. Master loader of all 14 foundational Obelisk modules
+    # Master loader for the selected foundational Obelisk modules
     master_file = os.path.join(PROGRAM_DIR, "all_obelisk_modules.ML")
-    if os.path.isfile(master_file):
-        print("  --> Running Master Topological Loader (14 Obelisk Modules)...")
+    if not os.path.isfile(master_file):
+        print(f"[ERROR] Master loader not found: {master_file}")
+        return False
+    else:
+        print("  --> Running Master Topological Loader...")
         master_res = run_ml_safe(master_file, timeout_sec=timeout_sec)
         status_tag = f"[{master_res['status']}]"
         print(f"  {status_tag:10s} {master_res['file']:30s} ({master_res.get('engine', 'ML')} · {master_res['time_ms']}ms)")
@@ -167,10 +177,10 @@ def check_all_modules(timeout_sec: int = 15):
             print(f"  ERROR: {master_res['message']}")
             print("=" * 70)
             return False
-        print("      [+] 14/14 Modules compiled and type-checked cleanly in PolyML!")
+        print("      [+] Master loader completed successfully.")
 
     print("=" * 70)
-    print("Summary: All Obelisk ML modules verified safely without CLI hangs.")
+    print("Summary: Master loader checked successfully.")
     print("=" * 70)
     return True
 

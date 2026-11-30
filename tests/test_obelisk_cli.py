@@ -168,6 +168,12 @@ class TestObeliskCLI(unittest.TestCase):
         self.assertEqual(proc.returncode, 0)
         self.assertIn("proofCantorDiagonal", proc.stdout)
 
+    def test_demo_uses_supported_kernel_checked_examples(self):
+        proc = subprocess.run([sys.executable, OBELISK_CLI, "demo"],
+                              capture_output=True, text=True, timeout=30)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("SELECTED THEOREM, SURFACE PROGRAM AND QUOTATION CHECKS PASSED", proc.stdout)
+
     def test_cli_welcome_and_verify_alias(self):
         proc_none = subprocess.run(
             [sys.executable, OBELISK_CLI],

@@ -21,11 +21,14 @@ import argparse
 import difflib
 import json
 import os
+import secrets
 import shutil
 import subprocess
 import sys
 import time
 from typing import Dict, List, Optional, Tuple
+
+from tools.sml_utils import sml_string
 
 
 REPO_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -345,15 +348,6 @@ def find_poly_binary() -> str:
     raise RuntimeError("Poly/ML binary ('poly') not found on PATH or /botworkspace/installed/poly")
 
 
-def sml_string(value: str) -> str:
-    """Encode text as an SML string literal, including UTF-8 paths and control bytes."""
-    return '"' + ''.join(
-        chr(byte) if 32 <= byte < 127 and byte not in (34, 92)
-        else "\\" + str(byte).zfill(3)
-        for byte in value.encode("utf-8")
-    ) + '"'
-
-
 def build_nbg_load_preamble() -> str:
     modules = [
         "dependent_syntax.ML",
@@ -388,8 +382,8 @@ def build_nbg_load_preamble() -> str:
 
 
 def run_polyml(sml_code: str, timeout: int = 20) -> Tuple[int, str, str]:
-    marker = "OBELISK_RUN_COMPLETE"
-    full_script = sml_code + f'\nval _ = print "{marker}\\n";\nval _ = OS.Process.exit OS.Process.success;\n'
+    marker = "OBELISK_RUN_COMPLETE_" + secrets.token_hex(16)
+    full_script = sml_code + f'\nval _ = print "\\n{marker}\\n";\nval _ = OS.Process.exit OS.Process.success;\n'
     try:
         poly_bin = find_poly_binary()
         proc = subprocess.run(
@@ -789,13 +783,19 @@ def cmd_bundle() -> int:
 
 
 def cmd_status(as_json: bool = False) -> int:
-    poly_bin = find_poly_binary()
-    poly_ver = "Unknown"
+    poly_bin = None
+    poly_ver = "Unavailable"
+    poly_error = None
+    poly_ready = False
     try:
+        poly_bin = find_poly_binary()
         proc = subprocess.run([poly_bin, "-v"], capture_output=True, text=True, timeout=2)
         poly_ver = proc.stdout.strip() or proc.stderr.strip()
-    except Exception:
-        pass
+        poly_ready = proc.returncode == 0
+        if not poly_ready:
+            poly_error = f"Poly/ML version probe exited with status {proc.returncode}"
+    except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
+        poly_error = str(exc)
 
     monolith_path = os.path.join(REPO_DIR, "dist", "obelisk_unfolded.ML")
     monolith_exists = os.path.isfile(monolith_path)
@@ -813,7 +813,8 @@ def cmd_status(as_json: bool = False) -> int:
         "polyml": {
             "binary": poly_bin,
             "version": poly_ver,
-            "status": "ready"
+            "status": "ready" if poly_ready else "unavailable",
+            "error": poly_error,
         },
         "theorems_catalogued": len(NBG_THEOREM_CATALOG),
         "stage3_schemas": len(STAGE3_SCHEMAS),
@@ -828,13 +829,15 @@ def cmd_status(as_json: bool = False) -> int:
 
     if as_json:
         print(json.dumps(status_data, indent=2))
-        return 0
+        return 0 if poly_ready else 1
 
     print("============================================================================")
     print("  OBELISK PROOF ASSISTANT — ENVIRONMENT & KERNEL STATUS")
     print("============================================================================")
     print(f"  Version               : v{status_data['version']} (3-Stage NBG/MK/Tarski Architecture)")
     print(f"  Poly/ML Engine        : {poly_ver} ({poly_bin})")
+    if poly_error:
+        print(f"  Poly/ML Error         : {poly_error}")
     print(f"  Catalogued Theorems   : {len(NBG_THEOREM_CATALOG)} (checked when requested)")
     print(f"  Stage III Schemas     : {len(STAGE3_SCHEMAS)} Tarski quotation meta-schemas")
     print(f"  Monolithic Kernel     : {'✔ Ready' if monolith_exists else '❌ Not Built'} ({monolith_lines:,} lines, {monolith_size:,} bytes)")
@@ -843,7 +846,7 @@ def cmd_status(as_json: bool = False) -> int:
     print(f"    • STAGE 2 (MK)      : Impredicative Morse-Kelley (Full Second-Order Comprehension, Power Class)")
     print(f"    • STAGE 3 (TARSKI)  : Tarski Stratified Quotation (Russell, LEM, Contraposition, Syllogism)")
     print("============================================================================")
-    return 0
+    return 0 if poly_ready else 1
 
 
 def cmd_test(filter_str: Optional[str] = None) -> int:
@@ -866,13 +869,13 @@ def run_verification_suite() -> bool:
     rc2 = cmd_theorem("proofCantorDiagonal", normalize=False)
     rc3 = cmd_theorem("proofDunaevPairProjections", normalize=False)
     rc4 = cmd_quote("separation_russell", ambient="Fau")
-    nbg_example = os.path.join(EXAMPLES_DIR, "nbg_verified_programs.nbg")
-    rc5 = cmd_compile(nbg_example) if os.path.isfile(nbg_example) else 0
+    nbg_example = os.path.join(REPO_DIR, "variants", "variant2_higher_order", "verified_proofs_of.nbg")
+    rc5 = cmd_compile(nbg_example)
 
     print("=" * 76)
     all_ok = (rc1 == 0 and rc2 == 0 and rc3 == 0 and rc4 == 0 and rc5 == 0)
     if all_ok:
-        print("  ALL 3 STAGES (NBG + MK/DUNAEV + QUOTATION/TARSKI) VERIFIED IN POLY/ML 5.7.1")
+        print("  SELECTED THEOREM, SURFACE PROGRAM AND QUOTATION CHECKS PASSED")
     print("=" * 76)
     return all_ok
 
