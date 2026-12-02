@@ -1637,7 +1637,7 @@ fun conecessitation_def_entry () : Entry =
   (** field_data    = DShow (conecessitation_def_entry_show), **)
   field_data        = DFm (conecessitation_def_entry_fm),
   field_opt_comment = SOME (
-      "As a rule (from " ^ sDerives ^ " Pr(" ^ sLAngle ^ sphi ^ sRAngle ^ ") infer " ^ sDerives ^ " " ^ sphi ^ ") it is admissible for every 1-consistent (" ^ sSigma1 ^ "-sound) theory " ^ sWau ^ ". Only the internal axiom schema Pr_" ^ sTau ^ "(" ^ sLAngle ^ sphi ^ sRAngle ^ ") " ^ sImpl ^ " " ^ sphi ^ " would make the r.e. base theory " ^ sTau ^ " trivial, by L" ^ soe ^ "b's theorem (5.01). For " ^ sFau ^ " it is soundness (3.72) instantiated at \207\136 := \226\159\168" ^ sFau ^ ", \206\147 " ^ sDerives ^ " \240\157\155\151\226\159\169."
+      "As a rule (from " ^ sDerives ^ " Pr(" ^ sLAngle ^ sphi ^ sRAngle ^ ") infer " ^ sDerives ^ " " ^ sphi ^ ") it is admissible for every 1-consistent (" ^ sSigma1 ^ "-sound) theory " ^ sWau ^ ". Only the internal axiom schema Pr_" ^ sTau ^ "(" ^ sLAngle ^ sphi ^ sRAngle ^ ") " ^ sImpl ^ " " ^ sphi ^ " would make the r.e. base theory " ^ sTau ^ " trivial, by L" ^ soe ^ "b's theorem (5.01). For " ^ sFau ^ " it is soundness (3.72) instantiated at " ^ spsi ^ " := " ^ sLMathAngle ^ sFau ^ ", " ^ sGamma ^ " " ^ sDerives ^ " " ^ sphi ^ sRMathAngle ^ "."
     ),
   field_cmd         = conecessitation_def_entry_cmd
 };
