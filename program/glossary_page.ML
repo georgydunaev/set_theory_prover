@@ -102,23 +102,23 @@ struct
         in
           if String.isPrefix "glossary:" id then
             let val g = String.extract (id, 9, NONE) in
-              if member g (!foreign_glossary_ids) then "<a href=\"glossary.html#" ^ esc g ^ "\">" ^ esc text ^ "</a>"
+              if member g (!foreign_glossary_ids) then htAA [htAttr "href" ("glossary.html#" ^ esc g)] (esc text)
               else err (where_ ^ ": unknown glossary id [[" ^ id ^ "]]")
             end
-          else if List.exists (fn (i, _) => i = id) ids then "<a href=\"#" ^ esc id ^ "\">" ^ esc text ^ "</a>"
+          else if List.exists (fn (i, _) => i = id) ids then htAA [htAttr "href" ("#" ^ esc id)] (esc text)
           else err (where_ ^ ": unknown glossary id [[" ^ id ^ "]]")
         end
       fun link_entry body =
         let val (nm, t) = split_bar body
             val text = case t of SOME x => x | NONE => nm
         in
-          if member nm names then "<a href=\"proofs/" ^ esc nm ^ ".html\">" ^ esc text ^ "</a>"
+          if member nm names then htAA [htAttr "href" ("proofs/" ^ esc nm ^ ".html")] (esc text)
           else err (where_ ^ ": unknown catalogue entry <<" ^ nm ^ ">>")
         end
       fun link_ext body =
         case split_bar body of
-            (url, SOME t) => "<a href=\"" ^ esc url ^ "\">" ^ esc t ^ "</a>"
-          | (url, NONE) => "<a href=\"" ^ esc url ^ "\">" ^ esc url ^ "</a>"
+            (url, SOME t) => htAA [htAttr "href" (esc url)] (esc t)
+          | (url, NONE) => htAA [htAttr "href" (esc url)] (esc url)
       fun go (i, acc) =
         if i >= n then String.concat (List.rev acc)
         else if String.isPrefix "[[" (String.extract (s, i, NONE)) then
@@ -162,27 +162,16 @@ struct
           if List.length (List.filter (fn (j, _) => j = id) ids) > 1 then err ("duplicate id " ^ id) else ()) ids
       val index =
         String.concatWith " &middot; "
-          (List.map (fn {id, term, ...} => "<a href=\"#" ^ esc id ^ "\">" ^ esc term ^ "</a>") es)
+          (List.map (fn {id, term, ...} => htAA [htAttr "href" ("#" ^ esc id)] (esc term)) es)
       fun sec ({id, term, paras} : entry) =
-        "<section id=\"" ^ esc id ^ "\">\n<h2>" ^ esc term ^ "</h2>\n" ^
-        String.concat (List.map (fn p => "<p>" ^ render_text (ids, names) id p ^ "</p>\n") paras) ^
-        "</section>\n"
+        htSectionA [htAttr "id" (esc id)] ("\n" ^ htH2 (esc term) ^ "\n" ^ String.concat (List.map (fn p => htP (render_text (ids, names) id p) ^ "\n") paras)) ^ "\n"
     in
-      "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n" ^
-      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" ^
-      "<title>" ^ esc title ^ "</title>\n<style>" ^ style ^ "</style>\n</head>\n<body>\n<main>\n" ^
-      "<h1>" ^ esc title ^ "</h1>\n" ^
-      "<p class=\"lead\">" ^ lead ^ " " ^
-      "<a href=\"../index.html\">Back to the site</a>.</p>\n" ^
-      "<p class=\"index\">" ^ index ^ "</p>\n" ^
-      String.concat (List.map sec es) ^
-      "<footer>Generated from " ^ esc source_note ^ " by program/glossary_page.ML.</footer>\n" ^
-      "</main>\n</body>\n</html>\n"
+      htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n" ^ htMetaA [htAttr "charset" "utf-8"] ^ "\n" ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1"] ^ "\n" ^ htTitle (esc title) ^ "\n" ^ htStyle style ^ "\n") ^ "\n" ^ htBody ("\n" ^ htMain ("\n" ^ htH1 (esc title) ^ "\n" ^ htPA [htAttr "class" "lead"] (lead ^ " " ^ htAA [htAttr "href" "../index.html"] ("Back to the site") ^ ".") ^ "\n" ^ htPA [htAttr "class" "index"] index ^ "\n" ^ String.concat (List.map sec es) ^ htFooter ("Generated from " ^ esc source_note ^ " by program/glossary_page.ML.") ^ "\n") ^ "\n") ^ "\n") ^ "\n"
     end
 
   val render =
     render_page {title = "Obelisk glossary",
-                 lead = "What the words used on this site mean. See also the <a href=\"decisions.html\">design decisions</a>.",
+                 lead = ("What the words used on this site mean. See also the " ^ htAA [htAttr "href" "decisions.html"] ("design decisions") ^ "."),
                  source_note = "set_theory_prover/docs/glossary.txt"}
 
   fun render_decisions (names : string list) (source : string) : string =
@@ -191,7 +180,7 @@ struct
                 List.map (fn {id, ...} => id) (parse (read_lines "../docs/glossary.txt"))
     in
       render_page {title = "Obelisk design decisions",
-                   lead = "Questions about how Obelisk is set up, each with the answer that is used. Words are explained in the <a href=\"glossary.html\">glossary</a>.",
+                   lead = ("Questions about how Obelisk is set up, each with the answer that is used. Words are explained in the " ^ htAA [htAttr "href" "glossary.html"] "glossary" ^ "."),
                    source_note = "set_theory_prover/docs/decisions.txt"} names source
     end
 end;

@@ -30,6 +30,7 @@ class TestMKComprehensionQuantifierBounds(unittest.TestCase):
         """Quantifiers bounded by SetSort inside class comprehension {x | phi(x)}
         must satisfy isPredicativeFormula and compile in Stage I (NBG_Predicative)."""
         sml = f"""
+        use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_surface_compiler.ML')}";
         open NBGCompiler;
@@ -59,6 +60,7 @@ class TestMKComprehensionQuantifierBounds(unittest.TestCase):
         """Quantifiers over ClassSort inside {x | phi(x)} must be rejected in
         Stage I (NBG_Predicative) by isPredicativeFormula."""
         sml = f"""
+        use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_surface_compiler.ML')}";
         open NBGCompiler;
@@ -86,6 +88,7 @@ class TestMKComprehensionQuantifierBounds(unittest.TestCase):
         """In Stage II (MK_Impredicative), universal and existential quantifiers
         over ClassSort inside {x | phi(x)} must compile and verify cleanly."""
         sml = f"""
+        use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_surface_compiler.ML')}";
         open NBGCompiler;

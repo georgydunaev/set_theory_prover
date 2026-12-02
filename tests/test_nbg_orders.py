@@ -23,6 +23,7 @@ class TestNBGOrders(unittest.TestCase):
         poly_bin = run_ml_safe.get_poly_bin()
         self.assertIsNotNone(poly_bin, "Poly/ML binary not found")
         sml_script = f"""
+        use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_functions.ML')}";

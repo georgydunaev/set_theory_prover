@@ -7,7 +7,7 @@
 **)
 
 val _ = OS.FileSys.chDir "program";
-val _ = PolyML.use "dependent_syntax.ML";
+val _ = PolyML.use "libs/unicodedefs.ML"; val _ = PolyML.use "dependent_syntax.ML";
 val _ = PolyML.use "dependent_eval.ML";
 val _ = PolyML.use "dependent_typechecker.ML";
 val _ = PolyML.use "verified_theorems.ML";

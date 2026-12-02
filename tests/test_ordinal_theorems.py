@@ -41,7 +41,7 @@ class TestOrdinalTheorems(unittest.TestCase):
     def test_all_12_ordinal_theorems_verified_in_polyml(self):
         """Runs Poly/ML type-checker on program/ordinal_theorems.ML and verifies 12/12 pass."""
         sml_code = (
-            'use "dependent_syntax.ML"; '
+            'use "libs/unicodedefs.ML"; use "dependent_syntax.ML"; '
             'use "dependent_eval.ML"; '
             'use "dependent_typechecker.ML"; '
             'use "verified_theorems.ML"; '
@@ -69,7 +69,7 @@ class TestOrdinalTheorems(unittest.TestCase):
     def test_acyclic_O9_O10_and_separate_set_and_proper_on_instances(self):
         """Verifies lem_ord_elem_linearity, thm_O9_set_instance, and thm_O9_proper_on_instance separately."""
         sml_code = (
-            'use "dependent_syntax.ML"; '
+            'use "libs/unicodedefs.ML"; use "dependent_syntax.ML"; '
             'use "dependent_eval.ML"; '
             'use "dependent_typechecker.ML"; '
             'use "verified_theorems.ML"; '

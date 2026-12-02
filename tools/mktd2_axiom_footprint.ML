@@ -8,7 +8,7 @@
     poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null
 **)
 
-val _ = PolyML.use "program/dependent_syntax.ML";
+val _ = PolyML.use "program/libs/unicodedefs.ML"; val _ = PolyML.use "program/dependent_syntax.ML";
 val _ = PolyML.use "program/dependent_eval.ML";
 val _ = PolyML.use "program/dependent_typechecker.ML";
 val _ = PolyML.use "program/verified_theorems.ML";

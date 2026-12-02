@@ -11,7 +11,7 @@
 **)
 
 val _ = OS.FileSys.chDir "program";
-use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML";
+use "libs/unicodedefs.ML"; use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML";
 use "verified_theorems.ML";
 val _ = OS.FileSys.chDir "..";
 

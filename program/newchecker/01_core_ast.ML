@@ -1563,11 +1563,11 @@ fun ESubst__sion_dStr (is_let:bool) iae_str dsz (iae,loe,v) = (
                e[t/x] is reserved for the implicit (metatheoretic) substitution. *)
             if not is_let then
               iae_str
-            ^ "\226\166\135"
+            ^ gZNotationLeftImageBracket
             ^ loe_str
             ^ "/"
             ^ v_str
-            ^ "\226\166\136"
+            ^ gZNotationRightImageBracket
             else
               "(let "
             ^ v_str

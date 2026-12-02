@@ -35,8 +35,8 @@ structure HOLUniverseDefinitions :> HOL_UNIVERSE_DEFINITIONS =
 struct
   open HOLDefinitions
 
-  val sSub = "\226\138\134"
-  val sOmega = "\207\137"
+  val sSub = gSubsetOfOrEqualTo
+  val sOmega = gGreekSmallOmega
 
   (* 1. 3.16 DefPowerClass: Pow(K) = {x:Class | (x <= K)} *)
   val (u_store_1, def_pow) =

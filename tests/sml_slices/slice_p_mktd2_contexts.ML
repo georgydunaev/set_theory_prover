@@ -1,5 +1,5 @@
 (* Signature/local separation and alpha-invariant context extension. *)
-use "program/dependent_syntax.ML";
+use "program/libs/unicodedefs.ML"; use "program/dependent_syntax.ML";
 use "program/dependent_eval.ML";
 use "program/dependent_typechecker.ML";
 

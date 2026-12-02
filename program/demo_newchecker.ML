@@ -1987,17 +1987,17 @@ val YELLOW="\027[0;33m"
 val BACKwhite = "\027[47m"
 *)
 
-val s48="\027(0\106\027(B"
-val s24="\027(0\107\027(B"
-val s68="\027(0\108\027(B"
-val s26="\027(0\109\027(B"
-val s2468="\027(0\110\027(B"
-val s46="\027(0\113\027(B"
-val s268="\027(0\116\027(B"
-val s248="\027(0\117\027(B"
-val s468="\027(0\118\027(B"
-val s246="\027(0\119\027(B"
-val s28="\027(0\120\027(B"
+val s48=(gEsc ^ "(0j" ^ gEsc ^ "(B")
+val s24=(gEsc ^ "(0k" ^ gEsc ^ "(B")
+val s68=(gEsc ^ "(0l" ^ gEsc ^ "(B")
+val s26=(gEsc ^ "(0m" ^ gEsc ^ "(B")
+val s2468=(gEsc ^ "(0n" ^ gEsc ^ "(B")
+val s46=(gEsc ^ "(0q" ^ gEsc ^ "(B")
+val s268=(gEsc ^ "(0t" ^ gEsc ^ "(B")
+val s248=(gEsc ^ "(0u" ^ gEsc ^ "(B")
+val s468=(gEsc ^ "(0v" ^ gEsc ^ "(B")
+val s246=(gEsc ^ "(0w" ^ gEsc ^ "(B")
+val s28=(gEsc ^ "(0x" ^ gEsc ^ "(B")
 
 (* (* https://en.wikipedia.org/wiki/Box-drawing_character#Unix,_CP/M,_BBS *)
     print_endl s48;
@@ -2069,7 +2069,7 @@ val sPhi = "\240\157\155\151";
 val sExists = " exists"
 val sUnique = " unique"
 *)
-val sDefined = "\226\134\147" (*downward arrow: https://symbl.cc/en/2193/ *)
+val sDefined = gDownwardsArrow (*downward arrow: https://symbl.cc/en/2193/ *)
 
 fun ClassTerm_to_Variable (t:ClassTerm) : LVariable option =
   case t of

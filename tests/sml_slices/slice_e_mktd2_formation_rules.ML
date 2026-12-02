@@ -10,7 +10,7 @@
   substring matching.  ASCII-only string literals (User Directive #16).
 **)
 
-val _ = PolyML.use "program/dependent_syntax.ML";
+val _ = PolyML.use "program/libs/unicodedefs.ML"; val _ = PolyML.use "program/dependent_syntax.ML";
 val _ = PolyML.use "program/dependent_eval.ML";
 val _ = PolyML.use "program/dependent_typechecker.ML";
 

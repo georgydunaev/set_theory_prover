@@ -17,6 +17,7 @@ EXPORT_DIR = os.path.join(REPO_DIR, "export")
 class TestNBGAdvancedPrograms(unittest.TestCase):
     def test_compile_advanced_theorems_and_export_lp(self):
         sml_script = f"""
+        use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_surface_compiler.ML')}";

@@ -24,7 +24,7 @@ val _ = PolyML.use "newchecker/04_subst.ML";
 val _ = PolyML.use "newchecker/05_rules.ML";
 val _ = PolyML.use "newchecker/06_definitions.ML";
 val _ = PolyML.use "newchecker/07_theorems.ML";
-val _ = PolyML.use "dependent_syntax.ML";
+val _ = PolyML.use "libs/unicodedefs.ML"; val _ = PolyML.use "dependent_syntax.ML";
 val _ = PolyML.use "dependent_eval.ML";
 val _ = PolyML.use "dependent_typechecker.ML";
 val _ = PolyML.use "verified_theorems.ML";

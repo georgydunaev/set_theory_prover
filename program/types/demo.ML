@@ -270,7 +270,7 @@ fun main_DEMO() = (
     let
         val _ = CommandLine.arguments();
         val timeanddate = Date.toString(Date.fromTimeLocal(Time.now()));
-        val sCopyright = "\194\169";
+        val sCopyright = gCopyrightSign;
         val stripaname = "Obelisk";
     in
   use_color(); (**)

@@ -39,17 +39,14 @@ fun plain_words_row (ename : string) : string =
   case List.find (fn (n, _) => n = ename) plain_words_table of
       NONE => ""
     | SOME (_, t) =>
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">In plain words</th>\n" ^
-        "              <td class=\"field-value\">" ^ GlossaryPage.esc t ^ "</td>\n" ^
-        "            </tr>\n";
+        "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("In plain words") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (GlossaryPage.esc t) ^ "\n            ") ^ "\n";
 
 
 fun ansi_to_html s =
   let
     val len = String.size s
     fun close_all 0 acc = acc
-      | close_all n acc = close_all (n - 1) ("</span>" :: acc)
+      | close_all n acc = close_all (n - 1) (htSpanClose :: acc)
 
     fun match_prefix pref i =
       let
@@ -59,39 +56,39 @@ fun ansi_to_html s =
       end
 
     val codes = [
-      ("\027[1;30m", "<span class=\"ansi-gray\">"),
-      ("\027[1;31m", "<span class=\"ansi-bold-red\">"),
-      ("\027[1;32m", "<span class=\"ansi-bold-green\">"),
-      ("\027[1;33m", "<span class=\"ansi-bold-yellow\">"),
-      ("\027[1;34m", "<span class=\"ansi-bold-blue\">"),
-      ("\027[1;35m", "<span class=\"ansi-bold-magenta\">"),
-      ("\027[1;36m", "<span class=\"ansi-bold-cyan\">"),
-      ("\027[1;37m", "<span class=\"ansi-bold-white\">"),
-      ("\027[0;30m", "<span class=\"ansi-gray\">"),
-      ("\027[0;31m", "<span class=\"ansi-light-red\">"),
-      ("\027[0;32m", "<span class=\"ansi-light-green\">"),
-      ("\027[0;33m", "<span class=\"ansi-yellow\">"),
-      ("\027[0;34m", "<span class=\"ansi-light-blue\">"),
-      ("\027[0;35m", "<span class=\"ansi-light-magenta\">"),
-      ("\027[0;36m", "<span class=\"ansi-cyan\">"),
-      ("\027[0;37m", "<span class=\"ansi-white\">"),
-      ("\027[0;90m", "<span class=\"ansi-gray\">"),
-      ("\027[0;91m", "<span class=\"ansi-light-red\">"),
-      ("\027[0;92m", "<span class=\"ansi-light-green\">"),
-      ("\027[0;93m", "<span class=\"ansi-light-yellow\">"),
-      ("\027[0;94m", "<span class=\"ansi-light-blue\">"),
-      ("\027[0;95m", "<span class=\"ansi-light-magenta\">"),
-      ("\027[0;96m", "<span class=\"ansi-light-cyan\">"),
-      ("\027[0;97m", "<span class=\"ansi-white\">"),
-      ("\027[1;90m", "<span class=\"ansi-gray\">"),
-      ("\027[1;91m", "<span class=\"ansi-bold-red\">"),
-      ("\027[1;92m", "<span class=\"ansi-bold-green\">"),
-      ("\027[1;93m", "<span class=\"ansi-bold-yellow\">"),
-      ("\027[1;94m", "<span class=\"ansi-bold-blue\">"),
-      ("\027[1;95m", "<span class=\"ansi-bold-magenta\">"),
-      ("\027[1;96m", "<span class=\"ansi-bold-cyan\">"),
-      ("\027[1;97m", "<span class=\"ansi-bold-white\">"),
-      ("\027[44m",   "<span class=\"ansi-bg-blue\">")
+      ((gEsc ^ "[1;30m"), (htSpanOpenA [htAttr "class" "ansi-gray"])),
+      ((gEsc ^ "[1;31m"), (htSpanOpenA [htAttr "class" "ansi-bold-red"])),
+      ((gEsc ^ "[1;32m"), (htSpanOpenA [htAttr "class" "ansi-bold-green"])),
+      ((gEsc ^ "[1;33m"), (htSpanOpenA [htAttr "class" "ansi-bold-yellow"])),
+      ((gEsc ^ "[1;34m"), (htSpanOpenA [htAttr "class" "ansi-bold-blue"])),
+      ((gEsc ^ "[1;35m"), (htSpanOpenA [htAttr "class" "ansi-bold-magenta"])),
+      ((gEsc ^ "[1;36m"), (htSpanOpenA [htAttr "class" "ansi-bold-cyan"])),
+      ((gEsc ^ "[1;37m"), (htSpanOpenA [htAttr "class" "ansi-bold-white"])),
+      ((gEsc ^ "[0;30m"), (htSpanOpenA [htAttr "class" "ansi-gray"])),
+      ((gEsc ^ "[0;31m"), (htSpanOpenA [htAttr "class" "ansi-light-red"])),
+      ((gEsc ^ "[0;32m"), (htSpanOpenA [htAttr "class" "ansi-light-green"])),
+      ((gEsc ^ "[0;33m"), (htSpanOpenA [htAttr "class" "ansi-yellow"])),
+      ((gEsc ^ "[0;34m"), (htSpanOpenA [htAttr "class" "ansi-light-blue"])),
+      ((gEsc ^ "[0;35m"), (htSpanOpenA [htAttr "class" "ansi-light-magenta"])),
+      ((gEsc ^ "[0;36m"), (htSpanOpenA [htAttr "class" "ansi-cyan"])),
+      ((gEsc ^ "[0;37m"), (htSpanOpenA [htAttr "class" "ansi-white"])),
+      ((gEsc ^ "[0;90m"), (htSpanOpenA [htAttr "class" "ansi-gray"])),
+      ((gEsc ^ "[0;91m"), (htSpanOpenA [htAttr "class" "ansi-light-red"])),
+      ((gEsc ^ "[0;92m"), (htSpanOpenA [htAttr "class" "ansi-light-green"])),
+      ((gEsc ^ "[0;93m"), (htSpanOpenA [htAttr "class" "ansi-light-yellow"])),
+      ((gEsc ^ "[0;94m"), (htSpanOpenA [htAttr "class" "ansi-light-blue"])),
+      ((gEsc ^ "[0;95m"), (htSpanOpenA [htAttr "class" "ansi-light-magenta"])),
+      ((gEsc ^ "[0;96m"), (htSpanOpenA [htAttr "class" "ansi-light-cyan"])),
+      ((gEsc ^ "[0;97m"), (htSpanOpenA [htAttr "class" "ansi-white"])),
+      ((gEsc ^ "[1;90m"), (htSpanOpenA [htAttr "class" "ansi-gray"])),
+      ((gEsc ^ "[1;91m"), (htSpanOpenA [htAttr "class" "ansi-bold-red"])),
+      ((gEsc ^ "[1;92m"), (htSpanOpenA [htAttr "class" "ansi-bold-green"])),
+      ((gEsc ^ "[1;93m"), (htSpanOpenA [htAttr "class" "ansi-bold-yellow"])),
+      ((gEsc ^ "[1;94m"), (htSpanOpenA [htAttr "class" "ansi-bold-blue"])),
+      ((gEsc ^ "[1;95m"), (htSpanOpenA [htAttr "class" "ansi-bold-magenta"])),
+      ((gEsc ^ "[1;96m"), (htSpanOpenA [htAttr "class" "ansi-bold-cyan"])),
+      ((gEsc ^ "[1;97m"), (htSpanOpenA [htAttr "class" "ansi-bold-white"])),
+      ((gEsc ^ "[44m"),   (htSpanOpenA [htAttr "class" "ansi-bg-blue"]))
     ]
 
     fun find_code i [] = NONE
@@ -107,9 +104,9 @@ fun ansi_to_html s =
     fun loop i open_spans acc =
       if i >= len then
         String.concat (List.rev (close_all open_spans acc))
-      else if match_prefix "\027[0m" i then
+      else if match_prefix (gEsc ^ "[0m") i then
         loop (i + 4) 0 (close_all open_spans acc)
-      else if String.sub(s, i) = #"\027" then
+      else if String.sub(s, i) = cEsc then
         case find_code i codes of
             SOME (clen, tag) => loop (i + clen) (open_spans + 1) (tag :: acc)
           | NONE => loop (skip_esc (i + 1)) open_spans acc
@@ -563,7 +560,7 @@ fun scan_square_kind s j len depth has_at has_slash has_comma is_image =
         in
           scan_square_kind s (skip_tag (j + 1)) len depth has_at has_slash has_comma is_image
         end
-      else if c = #"\027" then
+      else if c = cEsc then
         let
           fun skip_ansi k =
             if k >= len then len
@@ -616,7 +613,7 @@ fun check_is_image s i =
                 else
                   let val c = String.sub(s, m)
                   in
-                    if c = #"[" andalso m > 0 andalso String.sub(s, m - 1) = #"\027" then
+                    if c = #"[" andalso m > 0 andalso String.sub(s, m - 1) = cEsc then
                       SOME (m - 1)
                     else if Char.isDigit c orelse c = #";" then
                       check_ansi (m - 1)
@@ -673,13 +670,13 @@ fun square_kind_meta SquareStoredType =
 (* Uses shared strip_html_tags from html_common.ML (HtmlCommon.strip_html_tags) *)
 
 fun infer_variable_sort (plain: string) (w: string) : string =
-  if w = "\240\157\155\130" orelse w = "\240\157\155\131" orelse w = "\240\157\155\132" orelse
-     w = "\240\157\155\151" orelse w = "\240\157\155\153" orelse w = "\240\157\155\152" orelse
+  if w = gMathBoldSmallAlpha orelse w = gMathBoldSmallBeta orelse w = gMathBoldSmallGamma orelse
+     w = gMathBoldSmallPhi orelse w = gMathBoldSmallPsi orelse w = gMathBoldSmallChi orelse
      String.isSubstring ("(" ^ w ^ ":Fm)") plain then
     "formula variable"
   else if String.isSubstring ("(" ^ w ^ ":Name)") plain orelse
           String.isSubstring ("(" ^ w ^ ":Variable)") plain orelse
-          String.isSubstring ("\226\166\131" ^ w ^ "\226\166\132") plain orelse
+          String.isSubstring (gLeftWhiteCurlyBracket ^ w ^ gRightWhiteCurlyBracket) plain orelse
           String.isSubstring ("IFV(" ^ w ^ ",") plain orelse
           String.isSubstring ("," ^ w ^ ",") plain orelse
           String.isSubstring ("," ^ w ^ ",(") plain then
@@ -689,18 +686,18 @@ fun infer_variable_sort (plain: string) (w: string) : string =
   else if String.isSubstring ("(" ^ w ^ ":Type)") plain orelse
           String.isSubstring ("NFV(" ^ w ^ ",") plain orelse
           String.isSubstring (":" ^ w ^ ".Expression)") plain orelse
-          String.isSubstring (":\226\159\166" ^ w ^ "\226\159\167)") plain then
+          String.isSubstring ((":" ^ gMathLeftWhiteSquareBracket) ^ w ^ (gMathRightWhiteSquareBracket ^ ")")) plain then
     "type variable"
-  else if w = sTe orelse w = "T_e" orelse String.isSubstring ("(" ^ w ^ ":Bool\226\134\146Type)") plain then
+  else if w = sTe orelse w = "T_e" orelse String.isSubstring ("(" ^ w ^ (":Bool" ^ gRightwardsArrow ^ "Type)")) plain then
     "type-family variable"
   else if w = st1 orelse w = st2 orelse w = "t1" orelse w = "t2" then
     "branch term variable"
   else if w = "t" orelse String.isSubstring ("(" ^ w ^ ":eval(") plain then
     "term expression variable"
-  else if w = "G" orelse w = "\206\147" orelse
+  else if w = "G" orelse w = gGreekCapGamma orelse
           String.isSubstring ("(" ^ w ^ ":Ctx") plain then
     "context variable"
-  else if w = "\240\157\152\158" orelse String.isSubstring ("(" ^ w ^ ":Theory)") plain then
+  else if w = gMathSansSerifItalicCapW orelse String.isSubstring ("(" ^ w ^ ":Theory)") plain then
     "theory variable"
   else if String.isSubstring ("(" ^ w ^ ":Bool)") plain then
     "boolean variable"
@@ -708,9 +705,9 @@ fun infer_variable_sort (plain: string) (w: string) : string =
     "class variable";
 
 fun is_binder_operator_pat (pat: string) : bool =
-  pat = "\226\136\128" orelse pat = "\226\136\131" orelse pat = "\226\136\131!" orelse pat = "!" orelse
-  pat = "\206\163" orelse pat = "\206\160" orelse pat = "\206\187" orelse
-  pat = "\206\185" orelse pat = "\207\132" orelse pat = "\206\181" orelse pat = "\206\186" orelse
+  pat = gForAll orelse pat = gThereExists orelse pat = (gThereExists ^ "!") orelse pat = "!" orelse
+  pat = gGreekCapSigma orelse pat = gGreekCapPi orelse pat = gGreekSmallLamda orelse
+  pat = gGreekSmallIota orelse pat = gGreekSmallTau orelse pat = gGreekSmallEpsilon orelse pat = gGreekSmallKappa orelse
   pat = "forall" orelse pat = "exists" orelse pat = "exists!" orelse
   pat = "Sigma" orelse pat = "Pi" orelse pat = "fn" orelse pat = "lambda" orelse
   pat = "iota" orelse pat = "tau" orelse pat = "eps" orelse pat = "epsilon" orelse pat = "kappa";
@@ -752,7 +749,7 @@ fun linkify_unicode_html_base base_href s =
         end
 
     fun wrap_link href title txt =
-      "<a href=\"" ^ resolve_sym_href base_href href ^ "\" class=\"sym-link\" title=\"" ^ str_replace ">" "&gt;" (str_replace "\"" "&quot;" title) ^ "\">" ^ txt ^ "</a>"
+      htAA [htAttr "href" (resolve_sym_href base_href href), htAttr "class" "sym-link", htAttr "title" (str_replace ">" "&gt;" (str_replace "\"" "&quot;" title))] txt
 
     fun update_span_stack tag stack =
       if String.isPrefix "<span" tag then
@@ -801,7 +798,7 @@ fun linkify_unicode_html_base base_href s =
                 case bstack of
                     BraceComprehension :: _ =>
                       ("symbols/class-comprehension.html",
-                       "Class comprehension separator | in { x | \207\151 } (AST constructor: CpKappa, binder)")
+                       ("Class comprehension separator | in { x | " ^ gGreekKaiSymbol ^ " } (AST constructor: CpKappa, binder)"))
                   | _ =>
                       ("symbols/card-op.html",
                        "Cardinality / equinumerosity |C| (AST constructor: CpCard, functional symbol)")
@@ -892,112 +889,112 @@ fun linkify_unicode_html_base base_href s =
 val linkify_unicode_html = linkify_unicode_html_base "";
 
 fun is_ansii_binary_infix_op pat =
-  pat = "\226\136\167" (* /\ *)
-  orelse pat = "\226\136\168" (* \/ *)
-  orelse pat = "\226\128\148\226\134\146" (* --> *)
-  orelse pat = "-\226\134\146" (* --> *)
-  orelse pat = "\226\159\182" (* --> *)
-  orelse pat = "\226\135\146" (* --> *)
-  orelse pat = "\226\135\144" (* <-- *)
-  orelse pat = "\226\159\184" (* <-- *)
-  orelse pat = "\226\128\148\226\134\164" (* <-- *)
-  orelse pat = "\226\134\164-" (* <-- *)
-  orelse pat = "\226\134\144\226\134\146" (* <--> *)
-  orelse pat = "\226\159\183" (* <--> *)
-  orelse pat = "\226\135\148" (* <--> *)
-  orelse pat = "\226\134\148" (* <-> *)
-  orelse pat = "\226\134\146" (* -> *)
-  orelse pat = "\226\134\164" (* <- *)
-  orelse pat = "\195\151" (* * *)
-  orelse pat = "\226\138\134" (* c= *)
-  orelse pat = "\226\137\161" (* === *)
-  orelse pat = "\226\137\160" (* != *)
-  orelse pat = "\226\170\175" (* =<= *)
-  orelse pat = "\226\137\186" (* <= *)
-  orelse pat = "\226\136\170" (* u+ *)
-  orelse pat = "\226\136\169" (* n+ *)
-  orelse pat = "\226\136\183" (* :: *)
-  orelse pat = "\226\159\190" (* ==> *)
-  orelse pat = "\226\134\166" (* |-> *)
-  orelse pat = "\226\136\152"; (* o *)
+  pat = gLogicalAnd (* /\ *)
+  orelse pat = gLogicalOr (* \/ *)
+  orelse pat = (gEmDash ^ gRightwardsArrow) (* --> *)
+  orelse pat = ("-" ^ gRightwardsArrow) (* --> *)
+  orelse pat = gLongRightwardsArrow (* --> *)
+  orelse pat = gRightwardsDoubleArrow (* --> *)
+  orelse pat = gLeftwardsDoubleArrow (* <-- *)
+  orelse pat = gLongLeftwardsDoubleArrow (* <-- *)
+  orelse pat = (gEmDash ^ gLeftwardsArrowFromBar) (* <-- *)
+  orelse pat = (gLeftwardsArrowFromBar ^ "-") (* <-- *)
+  orelse pat = (gLeftwardsArrow ^ gRightwardsArrow) (* <--> *)
+  orelse pat = gLongLeftRightArrow (* <--> *)
+  orelse pat = gLeftRightDoubleArrow (* <--> *)
+  orelse pat = gLeftRightArrow (* <-> *)
+  orelse pat = gRightwardsArrow (* -> *)
+  orelse pat = gLeftwardsArrowFromBar (* <- *)
+  orelse pat = gMultiplicationSign (* * *)
+  orelse pat = gSubsetOfOrEqualTo (* c= *)
+  orelse pat = gIdenticalTo (* === *)
+  orelse pat = gNotEqualTo (* != *)
+  orelse pat = gPrecedesAboveSingleLineEqualsSign (* =<= *)
+  orelse pat = gPrecedes (* <= *)
+  orelse pat = gUnion (* u+ *)
+  orelse pat = gIntersection (* n+ *)
+  orelse pat = gProportion (* :: *)
+  orelse pat = gLongRightwardsDoubleArrowFromBar (* ==> *)
+  orelse pat = gRightwardsArrowFromBar (* |-> *)
+  orelse pat = gRingOperator; (* o *)
 
 fun unicode_op_to_ansii pat =
   if pat = sCode then "^code"
-  else if pat = "\226\136\183" then " :: "
-  else if pat = "\226\159\190" then " ==> "
-  else if pat = "\226\134\166" then " |-> "
-  else if pat = "\226\136\152" then " o "
-  else if pat = "\206\188_Variable" then "mu_Variable"
-  else if pat = "\206\188_Nat" then "mu_Nat"
-  else if pat = "\206\188_A" then "mu_A"
-  else if pat = "\206\188_\207\129" then "mu_rho"
-  else if pat = "\226\136\131!" then "exists!"
-  else if pat = "\240\157\152\155" orelse pat = "\240\157\152\171" orelse pat = "\240\157\146\175" then "Tau"
-  else if pat = "\240\157\152\141" orelse pat = "\226\132\177" then "Fau"
-  else if pat = "\240\157\152\140" orelse pat = "\226\132\176" then "Eau"
-  else if pat = "\240\157\152\158" orelse pat = "\240\157\146\178" then "W"
-  else if pat = "\240\157\146\177" then "V"
-  else if pat = "\240\157\146\171" then "Power"
-  else if pat = "\240\157\155\130" then "alpha"
-  else if pat = "\240\157\155\131" then "beta"
-  else if pat = "\240\157\155\132" then "gamma"
-  else if pat = "\240\157\155\133" then "delta"
-  else if pat = "\240\157\155\151" then "phi"
-  else if pat = "\240\157\155\153" then "psi"
-  else if pat = "\240\157\155\152" then "chi"
-  else if pat = "\226\159\166" then "[| "
-  else if pat = "\226\159\167" then " |]"
-  else if pat = "\226\166\131" then "{| "
-  else if pat = "\226\166\132" then " |}"
-  else if pat = "\226\166\135" then "(|| "
-  else if pat = "\226\166\136" then " ||)"
-  else if pat = "\226\159\170" then "<< "
-  else if pat = "\226\159\171" then " >>"
-  else if pat = "\226\128\185" then "<| "
-  else if pat = "\226\128\186" then " |>"
-  else if pat = "\226\159\168" then "<"
-  else if pat = "\226\159\169" then ">"
-  else if pat = "\226\134\170" then "Emb"
-  else if pat = "\240\157\159\153" then "Unit"
-  else if pat = "\240\157\159\152" then "Void"
-  else if pat = "\226\134\144\226\134\146" orelse pat = "\226\159\183" orelse pat = "\226\135\148" then " <--> "
-  else if pat = "\226\128\148\226\134\146" orelse pat = "-\226\134\146" orelse pat = "\226\159\182" orelse pat = "\226\135\146" then " --> "
-  else if pat = "\226\135\144" orelse pat = "\226\159\184" orelse pat = "\226\128\148\226\134\164" orelse pat = "\226\134\164-" then " <-- "
-  else if pat = "\226\134\148" then " <-> "
-  else if pat = "\226\134\146" then " -> "
-  else if pat = "\226\134\164" then " <- "
-  else if pat = "\195\151" then " * "
-  else if pat = "\226\136\167" then " /\\ "
-  else if pat = "\226\136\168" then " \\/ "
-  else if pat = "\226\138\165" then "F"
-  else if pat = "\226\138\164" then "T"
-  else if pat = "\226\136\128" then "forall"
-  else if pat = "\226\136\131" then "exists"
-  else if pat = "\226\136\136" then " in "
-  else if pat = "\226\136\137" then " notin "
-  else if pat = "\226\138\134" then " c= "
-  else if pat = "\226\136\133" then "EmptySet"
-  else if pat = "\226\139\131" then "Union"
-  else if pat = "\226\139\130" then "Inter"
-  else if pat = "\226\136\170" then " u+ "
-  else if pat = "\226\136\169" then " n+ "
-  else if pat = "\226\138\162" orelse pat = "\226\138\166" then "|-"
-  else if pat = "\226\148\128\226\148\128\226\148\128" then " --- "
-  else if pat = "\226\170\175" then " =<= "
-  else if pat = "\226\137\186" then " <= "
-  else if pat = "\226\137\161" then " === "
-  else if pat = "\226\137\160" then " != "
-  else if pat = "\206\147" then "Gamma"
-  else if pat = "\206\163" then "Sigma"
-  else if pat = "\206\160" then "Pi"
-  else if pat = "\206\187" then "fn"
-  else if pat = "\206\185" then "iota"
-  else if pat = "\207\132" then "tau"
-  else if pat = "\206\181" then "eps"
-  else if pat = "\206\186" then "kappa"
-  else if pat = "\207\137" then "omega"
-  else if pat = "\207\129" then "rho"
-  else if pat = "\194\172" then "~"
+  else if pat = gProportion then " :: "
+  else if pat = gLongRightwardsDoubleArrowFromBar then " ==> "
+  else if pat = gRightwardsArrowFromBar then " |-> "
+  else if pat = gRingOperator then " o "
+  else if pat = (gGreekSmallMu ^ "_Variable") then "mu_Variable"
+  else if pat = (gGreekSmallMu ^ "_Nat") then "mu_Nat"
+  else if pat = (gGreekSmallMu ^ "_A") then "mu_A"
+  else if pat = (gGreekSmallMu ^ "_" ^ gGreekSmallRho) then "mu_rho"
+  else if pat = (gThereExists ^ "!") then "exists!"
+  else if pat = gMathSansSerifItalicCapT orelse pat = gMathSansSerifItalicSmallJ orelse pat = gMathScriptCapT then "Tau"
+  else if pat = gMathSansSerifItalicCapF orelse pat = gScriptCapF then "Fau"
+  else if pat = gMathSansSerifItalicCapE orelse pat = gScriptCapE then "Eau"
+  else if pat = gMathSansSerifItalicCapW orelse pat = gMathScriptCapW then "W"
+  else if pat = gMathScriptCapV then "V"
+  else if pat = gMathScriptCapP then "Power"
+  else if pat = gMathBoldSmallAlpha then "alpha"
+  else if pat = gMathBoldSmallBeta then "beta"
+  else if pat = gMathBoldSmallGamma then "gamma"
+  else if pat = gMathBoldSmallDelta then "delta"
+  else if pat = gMathBoldSmallPhi then "phi"
+  else if pat = gMathBoldSmallPsi then "psi"
+  else if pat = gMathBoldSmallChi then "chi"
+  else if pat = gMathLeftWhiteSquareBracket then "[| "
+  else if pat = gMathRightWhiteSquareBracket then " |]"
+  else if pat = gLeftWhiteCurlyBracket then "{| "
+  else if pat = gRightWhiteCurlyBracket then " |}"
+  else if pat = gZNotationLeftImageBracket then "(|| "
+  else if pat = gZNotationRightImageBracket then " ||)"
+  else if pat = gMathLeftDoubleAngleBracket then "<< "
+  else if pat = gMathRightDoubleAngleBracket then " >>"
+  else if pat = gSingleLeftPointingAngleQuotationMark then "<| "
+  else if pat = gSingleRightPointingAngleQuotationMark then " |>"
+  else if pat = gMathLeftAngleBracket then "<"
+  else if pat = gMathRightAngleBracket then ">"
+  else if pat = gRightwardsArrowWithHook then "Emb"
+  else if pat = gMathDoubleStruckDigitOne then "Unit"
+  else if pat = gMathDoubleStruckDigitZero then "Void"
+  else if pat = (gLeftwardsArrow ^ gRightwardsArrow) orelse pat = gLongLeftRightArrow orelse pat = gLeftRightDoubleArrow then " <--> "
+  else if pat = (gEmDash ^ gRightwardsArrow) orelse pat = ("-" ^ gRightwardsArrow) orelse pat = gLongRightwardsArrow orelse pat = gRightwardsDoubleArrow then " --> "
+  else if pat = gLeftwardsDoubleArrow orelse pat = gLongLeftwardsDoubleArrow orelse pat = (gEmDash ^ gLeftwardsArrowFromBar) orelse pat = (gLeftwardsArrowFromBar ^ "-") then " <-- "
+  else if pat = gLeftRightArrow then " <-> "
+  else if pat = gRightwardsArrow then " -> "
+  else if pat = gLeftwardsArrowFromBar then " <- "
+  else if pat = gMultiplicationSign then " * "
+  else if pat = gLogicalAnd then " /\\ "
+  else if pat = gLogicalOr then " \\/ "
+  else if pat = gUpTack then "F"
+  else if pat = gDownTack then "T"
+  else if pat = gForAll then "forall"
+  else if pat = gThereExists then "exists"
+  else if pat = gElementOf then " in "
+  else if pat = gNotAnElementOf then " notin "
+  else if pat = gSubsetOfOrEqualTo then " c= "
+  else if pat = gEmptySet then "EmptySet"
+  else if pat = gNAryUnion then "Union"
+  else if pat = gNAryIntersection then "Inter"
+  else if pat = gUnion then " u+ "
+  else if pat = gIntersection then " n+ "
+  else if pat = gRightTack orelse pat = gAssertion then "|-"
+  else if pat = (gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal) then " --- "
+  else if pat = gPrecedesAboveSingleLineEqualsSign then " =<= "
+  else if pat = gPrecedes then " <= "
+  else if pat = gIdenticalTo then " === "
+  else if pat = gNotEqualTo then " != "
+  else if pat = gGreekCapGamma then "Gamma"
+  else if pat = gGreekCapSigma then "Sigma"
+  else if pat = gGreekCapPi then "Pi"
+  else if pat = gGreekSmallLamda then "fn"
+  else if pat = gGreekSmallIota then "iota"
+  else if pat = gGreekSmallTau then "tau"
+  else if pat = gGreekSmallEpsilon then "eps"
+  else if pat = gGreekSmallKappa then "kappa"
+  else if pat = gGreekSmallOmega then "omega"
+  else if pat = gGreekSmallRho then "rho"
+  else if pat = gNotSign then "~"
   else pat;
 
 fun word_to_ansii w =
@@ -1017,114 +1014,114 @@ val ansii_replacements : (string * string) list = [
   (sCode, "^code"),
   (sISigma1, "ISigma_1"),
   (sSigma1, "Sigma_1"),
-  ("\206\188_Variable", "mu_Variable"),
-  ("\206\188_Nat", "mu_Nat"),
-  ("\206\188_A", "mu_A"),
-  ("\206\188_\207\129", "mu_rho"),
-  ("\206\188^val_\207\129", "mu_val_rho"),
-  ("Val_\207\129", "Val_rho"),
-  ("\226\136\131! ", "exists!"),
-  ("\226\136\131!", "exists!"),
-  ("\226\136\183", " :: "),
-  ("\226\159\190", " ==> "),
-  ("\226\134\166", " |-> "),
-  ("\226\136\152", " o "),
-  ("\226\128\148\226\134\146", " --> "),
-  ("-\226\134\146", " --> "),
-  ("\226\159\182", " --> "),
-  ("\226\135\146", " --> "),
-  ("\226\135\144", " <-- "),
-  ("\226\159\184", " <-- "),
-  ("\226\128\148\226\134\164", " <-- "),
-  ("\226\134\164-", " <-- "),
-  ("\226\134\144\226\134\146", " <--> "),
-  ("\226\159\183", " <--> "),
-  ("\226\135\148", " <--> "),
-  ("\226\134\148", " <-> "),
-  ("\226\134\146", " -> "),
-  ("\226\134\164", " <- "),
-  ("\226\134\170", "Emb"),
-  ("\240\157\159\153", "Unit"),
-  ("\240\157\159\152", "Void"),
-  ("\240\157\152\155", "Tau"),
-  ("\240\157\152\155", "Tau"),
-  ("\240\157\146\175", "Tau"),
-  ("\240\157\152\141", "Fau"),
-  ("\226\132\177", "Fau"),
-  ("\240\157\152\140", "Eau"),
-  ("\226\132\176", "Eau"),
-  ("\240\157\152\158", "W"),
-  ("\240\157\146\178", "W"),
-  ("\240\157\146\177", "V"),
-  ("\240\157\146\171", "Power"),
-  ("\240\157\155\130", "alpha"),
-  ("\240\157\155\131", "beta"),
-  ("\240\157\155\132", "gamma"),
-  ("\240\157\155\133", "delta"),
-  ("\240\157\155\151", "phi"),
-  ("\240\157\155\153", "psi"),
-  ("\240\157\155\152", "chi"),
-  ("\226\159\166", "[| "),
-  ("\226\159\167", " |]"),
-  ("\226\166\131", "{| "),
-  ("\226\166\132", " |}"),
-  ("\226\166\135", "(|| "),
-  ("\226\166\136", " ||)"),
-  ("\226\159\170", "<< "),
-  ("\226\159\171", " >>"),
-  ("\226\128\185", "<| "),
-  ("\226\128\186", " |>"),
-  ("\226\159\168", "<"),
-  ("\226\159\169", ">"),
-  ("\195\151", " * "),
-  ("\226\136\167", " /\\ "),
-  ("\226\136\168", " \\/ "),
-  ("\226\138\165", "F"),
-  ("\226\138\164", "T"),
-  ("\226\136\128 ", "forall"),
-  ("\226\136\128", "forall"),
-  ("\226\136\131 ", "exists"),
-  ("\226\136\131", "exists"),
-  (" \226\136\136 ", " in "),
-  (" \226\136\136", " in "),
-  ("\226\136\136 ", " in "),
-  ("\226\136\136", " in "),
-  (" \226\136\137 ", " notin "),
-  (" \226\136\137", " notin "),
-  ("\226\136\137 ", " notin "),
-  ("\226\136\137", " notin "),
-  ("\226\138\134", " c= "),
-  ("\226\136\133", "EmptySet"),
-  ("\226\139\131", "Union"),
-  ("\226\139\130", "Inter"),
-  ("\226\136\170", " u+ "),
-  ("\226\136\169", " n+ "),
-  ("\226\138\162", "|-"),
-  ("\226\138\166", "|-"),
-  (" \226\148\128\226\148\128\226\148\128 ", " --- "),
-  ("\226\148\128\226\148\128\226\148\128", "---"),
-  ("\226\170\175", " =<= "),
-  ("\226\137\186", " < "),
-  ("\226\137\161", " === "),
-  ("\226\137\160", " != "),
-  ("\206\147", "Gamma"),
-  ("\206\163 ", "Sigma"),
-  ("\206\163", "Sigma"),
-  ("\206\160 ", "Pi"),
-  ("\206\160", "Pi"),
-  ("\206\187 ", "fn"),
-  ("\206\187", "fn"),
-  ("\206\185 ", "iota"),
-  ("\206\185", "iota"),
-  ("\207\132 ", "tau"),
-  ("\207\132", "tau"),
-  ("\206\181 ", "eps"),
-  ("\206\181", "eps"),
-  ("\206\186 ", "kappa"),
-  ("\206\186", "kappa"),
-  ("\207\137", "omega"),
-  ("\207\129", "rho"),
-  ("\194\172", "~")
+  ((gGreekSmallMu ^ "_Variable"), "mu_Variable"),
+  ((gGreekSmallMu ^ "_Nat"), "mu_Nat"),
+  ((gGreekSmallMu ^ "_A"), "mu_A"),
+  ((gGreekSmallMu ^ "_" ^ gGreekSmallRho), "mu_rho"),
+  ((gGreekSmallMu ^ "^val_" ^ gGreekSmallRho), "mu_val_rho"),
+  (("Val_" ^ gGreekSmallRho), "Val_rho"),
+  ((gThereExists ^ "! "), "exists!"),
+  ((gThereExists ^ "!"), "exists!"),
+  (gProportion, " :: "),
+  (gLongRightwardsDoubleArrowFromBar, " ==> "),
+  (gRightwardsArrowFromBar, " |-> "),
+  (gRingOperator, " o "),
+  ((gEmDash ^ gRightwardsArrow), " --> "),
+  (("-" ^ gRightwardsArrow), " --> "),
+  (gLongRightwardsArrow, " --> "),
+  (gRightwardsDoubleArrow, " --> "),
+  (gLeftwardsDoubleArrow, " <-- "),
+  (gLongLeftwardsDoubleArrow, " <-- "),
+  ((gEmDash ^ gLeftwardsArrowFromBar), " <-- "),
+  ((gLeftwardsArrowFromBar ^ "-"), " <-- "),
+  ((gLeftwardsArrow ^ gRightwardsArrow), " <--> "),
+  (gLongLeftRightArrow, " <--> "),
+  (gLeftRightDoubleArrow, " <--> "),
+  (gLeftRightArrow, " <-> "),
+  (gRightwardsArrow, " -> "),
+  (gLeftwardsArrowFromBar, " <- "),
+  (gRightwardsArrowWithHook, "Emb"),
+  (gMathDoubleStruckDigitOne, "Unit"),
+  (gMathDoubleStruckDigitZero, "Void"),
+  (gMathSansSerifItalicCapT, "Tau"),
+  (gMathSansSerifItalicCapT, "Tau"),
+  (gMathScriptCapT, "Tau"),
+  (gMathSansSerifItalicCapF, "Fau"),
+  (gScriptCapF, "Fau"),
+  (gMathSansSerifItalicCapE, "Eau"),
+  (gScriptCapE, "Eau"),
+  (gMathSansSerifItalicCapW, "W"),
+  (gMathScriptCapW, "W"),
+  (gMathScriptCapV, "V"),
+  (gMathScriptCapP, "Power"),
+  (gMathBoldSmallAlpha, "alpha"),
+  (gMathBoldSmallBeta, "beta"),
+  (gMathBoldSmallGamma, "gamma"),
+  (gMathBoldSmallDelta, "delta"),
+  (gMathBoldSmallPhi, "phi"),
+  (gMathBoldSmallPsi, "psi"),
+  (gMathBoldSmallChi, "chi"),
+  (gMathLeftWhiteSquareBracket, "[| "),
+  (gMathRightWhiteSquareBracket, " |]"),
+  (gLeftWhiteCurlyBracket, "{| "),
+  (gRightWhiteCurlyBracket, " |}"),
+  (gZNotationLeftImageBracket, "(|| "),
+  (gZNotationRightImageBracket, " ||)"),
+  (gMathLeftDoubleAngleBracket, "<< "),
+  (gMathRightDoubleAngleBracket, " >>"),
+  (gSingleLeftPointingAngleQuotationMark, "<| "),
+  (gSingleRightPointingAngleQuotationMark, " |>"),
+  (gMathLeftAngleBracket, "<"),
+  (gMathRightAngleBracket, ">"),
+  (gMultiplicationSign, " * "),
+  (gLogicalAnd, " /\\ "),
+  (gLogicalOr, " \\/ "),
+  (gUpTack, "F"),
+  (gDownTack, "T"),
+  ((gForAll ^ " "), "forall"),
+  (gForAll, "forall"),
+  ((gThereExists ^ " "), "exists"),
+  (gThereExists, "exists"),
+  ((" " ^ gElementOf ^ " "), " in "),
+  ((" " ^ gElementOf), " in "),
+  ((gElementOf ^ " "), " in "),
+  (gElementOf, " in "),
+  ((" " ^ gNotAnElementOf ^ " "), " notin "),
+  ((" " ^ gNotAnElementOf), " notin "),
+  ((gNotAnElementOf ^ " "), " notin "),
+  (gNotAnElementOf, " notin "),
+  (gSubsetOfOrEqualTo, " c= "),
+  (gEmptySet, "EmptySet"),
+  (gNAryUnion, "Union"),
+  (gNAryIntersection, "Inter"),
+  (gUnion, " u+ "),
+  (gIntersection, " n+ "),
+  (gRightTack, "|-"),
+  (gAssertion, "|-"),
+  ((" " ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ " "), " --- "),
+  ((gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal), "---"),
+  (gPrecedesAboveSingleLineEqualsSign, " =<= "),
+  (gPrecedes, " < "),
+  (gIdenticalTo, " === "),
+  (gNotEqualTo, " != "),
+  (gGreekCapGamma, "Gamma"),
+  ((gGreekCapSigma ^ " "), "Sigma"),
+  (gGreekCapSigma, "Sigma"),
+  ((gGreekCapPi ^ " "), "Pi"),
+  (gGreekCapPi, "Pi"),
+  ((gGreekSmallLamda ^ " "), "fn"),
+  (gGreekSmallLamda, "fn"),
+  ((gGreekSmallIota ^ " "), "iota"),
+  (gGreekSmallIota, "iota"),
+  ((gGreekSmallTau ^ " "), "tau"),
+  (gGreekSmallTau, "tau"),
+  ((gGreekSmallEpsilon ^ " "), "eps"),
+  (gGreekSmallEpsilon, "eps"),
+  ((gGreekSmallKappa ^ " "), "kappa"),
+  (gGreekSmallKappa, "kappa"),
+  (gGreekSmallOmega, "omega"),
+  (gGreekSmallRho, "rho"),
+  (gNotSign, "~")
 ];
 
 fun collapse_double_spaces s =
@@ -1159,7 +1156,7 @@ fun linkify_ansii_html_base base_href s =
         end
 
     fun wrap_link href title txt =
-      "<a href=\"" ^ resolve_sym_href base_href href ^ "\" class=\"sym-link\" title=\"" ^ str_replace ">" "&gt;" (str_replace "\"" "&quot;" title) ^ "\">" ^ html_escape txt ^ "</a>"
+      htAA [htAttr "href" (resolve_sym_href base_href href), htAttr "class" "sym-link", htAttr "title" (str_replace ">" "&gt;" (str_replace "\"" "&quot;" title))] (html_escape txt)
 
     fun update_span_stack tag stack =
       if String.isPrefix "<span" tag then
@@ -1298,9 +1295,9 @@ fun linkify_ansii_html_base base_href s =
                       if j < len andalso String.sub(s, j) = #" " then skip_sp (j + 1)
                       else j
                     val (rep_txt, next_i) =
-                      if pat = "\226\136\136" orelse pat = "\226\136\137" then
+                      if pat = gElementOf orelse pat = gNotAnElementOf then
                         let
-                          val op_word = if pat = "\226\136\136" then "in" else "notin"
+                          val op_word = if pat = gElementOf then "in" else "notin"
                           val skip_next = (i + plen < len andalso String.sub(s, i + plen) = #" ")
                           val next_idx = if skip_next then i + plen + 1 else i + plen
                         in
@@ -1323,7 +1320,7 @@ fun linkify_ansii_html_base base_href s =
                       else
                         (unicode_op_to_ansii pat, i + plen)
                     val acc' =
-                      if pat = "\226\136\136" orelse pat = "\226\136\137" orelse is_ansii_binary_infix_op pat then
+                      if pat = gElementOf orelse pat = gNotAnElementOf orelse is_ansii_binary_infix_op pat then
                         case acc of
                             " " :: rest => rest
                           | _ => acc
@@ -1367,38 +1364,38 @@ fun to_latex_linked_base base_href raw_s =
       let val plen = String.size pref
       in i + plen <= len andalso String.substring(s, i, plen) = pref end
     val latex_color_codes = [
-      ("\027[1;30m", "#94a3b8"),
-      ("\027[1;31m", "#f87171"),
-      ("\027[1;32m", "#4ade80"),
-      ("\027[1;33m", "#fbbf24"),
-      ("\027[1;34m", "#60a5fa"),
-      ("\027[1;35m", "#e879f9"),
-      ("\027[1;36m", "#22d3ee"),
-      ("\027[1;37m", "#ffffff"),
-      ("\027[0;30m", "#94a3b8"),
-      ("\027[0;31m", "#fca5a5"),
-      ("\027[0;32m", "#86efac"),
-      ("\027[0;33m", "#fde047"),
-      ("\027[0;34m", "#93c5fd"),
-      ("\027[0;35m", "#f0abfc"),
-      ("\027[0;36m", "#67e8f9"),
-      ("\027[0;37m", "#f8fafc"),
-      ("\027[0;90m", "#94a3b8"),
-      ("\027[0;91m", "#fca5a5"),
-      ("\027[0;92m", "#86efac"),
-      ("\027[0;93m", "#fef08a"),
-      ("\027[0;94m", "#93c5fd"),
-      ("\027[0;95m", "#f0abfc"),
-      ("\027[0;96m", "#a5f3fc"),
-      ("\027[0;97m", "#f8fafc"),
-      ("\027[1;90m", "#94a3b8"),
-      ("\027[1;91m", "#f87171"),
-      ("\027[1;92m", "#4ade80"),
-      ("\027[1;93m", "#fbbf24"),
-      ("\027[1;94m", "#60a5fa"),
-      ("\027[1;95m", "#e879f9"),
-      ("\027[1;96m", "#22d3ee"),
-      ("\027[1;97m", "#ffffff")
+      ((gEsc ^ "[1;30m"), "#94a3b8"),
+      ((gEsc ^ "[1;31m"), "#f87171"),
+      ((gEsc ^ "[1;32m"), "#4ade80"),
+      ((gEsc ^ "[1;33m"), "#fbbf24"),
+      ((gEsc ^ "[1;34m"), "#60a5fa"),
+      ((gEsc ^ "[1;35m"), "#e879f9"),
+      ((gEsc ^ "[1;36m"), "#22d3ee"),
+      ((gEsc ^ "[1;37m"), "#ffffff"),
+      ((gEsc ^ "[0;30m"), "#94a3b8"),
+      ((gEsc ^ "[0;31m"), "#fca5a5"),
+      ((gEsc ^ "[0;32m"), "#86efac"),
+      ((gEsc ^ "[0;33m"), "#fde047"),
+      ((gEsc ^ "[0;34m"), "#93c5fd"),
+      ((gEsc ^ "[0;35m"), "#f0abfc"),
+      ((gEsc ^ "[0;36m"), "#67e8f9"),
+      ((gEsc ^ "[0;37m"), "#f8fafc"),
+      ((gEsc ^ "[0;90m"), "#94a3b8"),
+      ((gEsc ^ "[0;91m"), "#fca5a5"),
+      ((gEsc ^ "[0;92m"), "#86efac"),
+      ((gEsc ^ "[0;93m"), "#fef08a"),
+      ((gEsc ^ "[0;94m"), "#93c5fd"),
+      ((gEsc ^ "[0;95m"), "#f0abfc"),
+      ((gEsc ^ "[0;96m"), "#a5f3fc"),
+      ((gEsc ^ "[0;97m"), "#f8fafc"),
+      ((gEsc ^ "[1;90m"), "#94a3b8"),
+      ((gEsc ^ "[1;91m"), "#f87171"),
+      ((gEsc ^ "[1;92m"), "#4ade80"),
+      ((gEsc ^ "[1;93m"), "#fbbf24"),
+      ((gEsc ^ "[1;94m"), "#60a5fa"),
+      ((gEsc ^ "[1;95m"), "#e879f9"),
+      ((gEsc ^ "[1;96m"), "#22d3ee"),
+      ((gEsc ^ "[1;97m"), "#ffffff")
     ]
     fun find_color_code i [] = NONE
       | find_color_code i ((code, hex) :: rest) =
@@ -1424,9 +1421,9 @@ fun to_latex_linked_base base_href raw_s =
     fun wrap_plain _ ltx = ltx
     fun loop i bstack sstack cur_color acc =
       if i >= len then String.concat (List.rev acc)
-      else if match_prefix "\027[0m" i then
+      else if match_prefix (gEsc ^ "[0m") i then
         loop (i + 4) bstack sstack NONE acc
-      else if String.sub(s, i) = #"\027" then
+      else if String.sub(s, i) = cEsc then
         (case find_color_code i latex_color_codes of
              SOME (clen, hex) => loop (i + clen) bstack sstack (SOME hex) acc
            | NONE => loop (skip_esc (i + 1)) bstack sstack cur_color acc)
@@ -1648,7 +1645,7 @@ fun is_trivial_side_condition (sc: string) : bool =
   let
     val s = String.concat (String.tokens (fn c => c = #" " orelse c = #"\t" orelse c = #"\n" orelse c = #"\r") (clean_plain_text sc))
   in
-    s = "" orelse s = "\226\138\164" orelse s = "true" orelse s = "True" orelse s = "TRUE"
+    s = "" orelse s = gDownTack orelse s = "true" orelse s = "True" orelse s = "TRUE"
     orelse s = "Top" orelse s = "top" orelse s = "TOP" orelse s = "T"
     orelse s = "\\top" orelse s = "\\Top"
   end;
@@ -1723,8 +1720,8 @@ fun extract_rule_judgements_and_side (rname: string, scl: SideCond list) : (stri
       if List.null j_final then ""
       else "[" ^ String.concatWith ", " j_final ^ "]"
     val prop_side_str =
-      if List.null p_from_scl then "\226\138\164"
-      else String.concatWith " \226\136\167 " p_from_scl
+      if List.null p_from_scl then gDownTack
+      else String.concatWith (" " ^ gLogicalAnd ^ " ") p_from_scl
   in
     (judgements_str, prop_side_str)
   end;
@@ -1733,13 +1730,13 @@ fun extract_fm_free_judgements (raw_fm: string) : string =
   let
     val c_fm = clean_plain_text raw_fm
     val candidates = [
-      ("\240\157\155\130", "(\240\157\155\130:", "(\240\157\155\130:Fm)"),
-      ("\240\157\155\131", "(\240\157\155\131:", "(\240\157\155\131:Fm)"),
-      ("\240\157\155\132", "(\240\157\155\132:", "(\240\157\155\132:Fm)"),
-      ("\240\157\155\151", "(\240\157\155\151:", "(\240\157\155\151:Fm)"),
-      ("\240\157\155\153", "(\240\157\155\153:", "(\240\157\155\153:Fm)"),
-      ("\226\166\131x\226\166\132", "(x:", "(x:Name)"),
-      ("\226\166\131v\226\166\132", "(v:", "(v:Name)")
+      (gMathBoldSmallAlpha, ("(" ^ gMathBoldSmallAlpha ^ ":"), ("(" ^ gMathBoldSmallAlpha ^ ":Fm)")),
+      (gMathBoldSmallBeta, ("(" ^ gMathBoldSmallBeta ^ ":"), ("(" ^ gMathBoldSmallBeta ^ ":Fm)")),
+      (gMathBoldSmallGamma, ("(" ^ gMathBoldSmallGamma ^ ":"), ("(" ^ gMathBoldSmallGamma ^ ":Fm)")),
+      (gMathBoldSmallPhi, ("(" ^ gMathBoldSmallPhi ^ ":"), ("(" ^ gMathBoldSmallPhi ^ ":Fm)")),
+      (gMathBoldSmallPsi, ("(" ^ gMathBoldSmallPsi ^ ":"), ("(" ^ gMathBoldSmallPsi ^ ":Fm)")),
+      ((gLeftWhiteCurlyBracket ^ "x" ^ gRightWhiteCurlyBracket), "(x:", "(x:Name)"),
+      ((gLeftWhiteCurlyBracket ^ "v" ^ gRightWhiteCurlyBracket), "(v:", "(v:Name)")
     ]
     val found =
       List.foldl (fn ((tok, bnd, jstr), acc) =>
@@ -1773,7 +1770,7 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
             let
               val concl_raw = (Truth.Expression.dStr dStr_init concl) handle _ => ""
               val fml_str = String.concatWith ", " (List.map (fn fm => (Truth.Expression.dStr dStr_init fm) handle _ => "") fml)
-              val premise_part = if fml_str = "" then "" else fml_str ^ " \226\148\128\226\148\128\226\148\128 "
+              val premise_part = if fml_str = "" then "" else fml_str ^ (" " ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ " ")
             in
               if fml_str = "" then concl_raw else "(" ^ premise_part ^ concl_raw ^ ")"
             end
@@ -1786,8 +1783,8 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
         end
     | DShow _ =>
         let
-          fun yel v = "\027[0;93m" ^ v ^ "\027[0m"
-          fun red v = "\027[0;91m" ^ v ^ "\027[0m"
+          fun yel v = (gEsc ^ "[0;93m") ^ v ^ (gEsc ^ "[0m")
+          fun red v = (gEsc ^ "[0;91m") ^ v ^ (gEsc ^ "[0m")
         in
           if String.isSubstring "simple_if" title then
             let
@@ -1806,7 +1803,7 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
               val te_t = sLWSquare ^ sTe ^ "(true)" ^ sRWSquare
               val te_f = sLWSquare ^ sTe ^ "(false)" ^ sRWSquare
               val te_b = sLWSquare ^ sTe ^ "(b)" ^ sRWSquare
-              val s_ast = sFora ^ "(" ^ sTe ^ ":Bool" ^ sFuncArrow ^ "Type), ((" ^ sIfDep ^ ":\206\160(b:Bool),(" ^ te_t ^ sFuncArrow ^ "(" ^ te_f ^ sFuncArrow ^ te_b ^ ")))" ^ sAnd ^ sFora ^ "(b:Bool)" ^ sFora ^ "(" ^ st1 ^ ":" ^ te_t ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te_f ^ ")((" ^ sIfDep ^ "(b," ^ st1 ^ "," ^ st2 ^ "):" ^ te_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(true," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(false," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ "))))"
+              val s_ast = sFora ^ "(" ^ sTe ^ ":Bool" ^ sFuncArrow ^ "Type), ((" ^ sIfDep ^ (":" ^ gGreekCapPi ^ "(b:Bool),(") ^ te_t ^ sFuncArrow ^ "(" ^ te_f ^ sFuncArrow ^ te_b ^ ")))" ^ sAnd ^ sFora ^ "(b:Bool)" ^ sFora ^ "(" ^ st1 ^ ":" ^ te_t ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te_f ^ ")((" ^ sIfDep ^ "(b," ^ st1 ^ "," ^ st2 ^ "):" ^ te_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(true," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(false," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ "))))"
               val yTe = yel sTe
               val yb  = yel "b"
               val yt1 = yel st1
@@ -1814,7 +1811,7 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
               val yte_t = sLWSquare ^ yTe ^ "(true)" ^ sRWSquare
               val yte_f = sLWSquare ^ yTe ^ "(false)" ^ sRWSquare
               val yte_b = sLWSquare ^ yTe ^ "(" ^ yb ^ ")" ^ sRWSquare
-              val s_col = sFora ^ "(" ^ yTe ^ ":Bool" ^ sFuncArrow ^ "Type), ((" ^ sIfDep ^ ":\206\160(" ^ yb ^ ":Bool),(" ^ yte_t ^ sFuncArrow ^ "(" ^ yte_f ^ sFuncArrow ^ yte_b ^ ")))" ^ sAnd ^ sFora ^ "(" ^ yb ^ ":Bool)" ^ sFora ^ "(" ^ yt1 ^ ":" ^ yte_t ^ ")" ^ sFora ^ "(" ^ yt2 ^ ":" ^ yte_f ^ ")((" ^ sIfDep ^ "(" ^ yb ^ "," ^ yt1 ^ "," ^ yt2 ^ "):" ^ yte_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(true," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(false," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ "))))"
+              val s_col = sFora ^ "(" ^ yTe ^ ":Bool" ^ sFuncArrow ^ "Type), ((" ^ sIfDep ^ (":" ^ gGreekCapPi ^ "(") ^ yb ^ ":Bool),(" ^ yte_t ^ sFuncArrow ^ "(" ^ yte_f ^ sFuncArrow ^ yte_b ^ ")))" ^ sAnd ^ sFora ^ "(" ^ yb ^ ":Bool)" ^ sFora ^ "(" ^ yt1 ^ ":" ^ yte_t ^ ")" ^ sFora ^ "(" ^ yt2 ^ ":" ^ yte_f ^ ")((" ^ sIfDep ^ "(" ^ yb ^ "," ^ yt1 ^ "," ^ yt2 ^ "):" ^ yte_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(true," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(false," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ "))))"
             in
               (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
             end
@@ -1865,9 +1862,9 @@ fun extract_comment_str (title: string, opt_c: string option) : string =
         | NONE => ""
     val cmd_note =
       if title = "binary union" orelse title = "Binary union" then
-        "Special Def.: (x \226\136\170 y) = \226\139\131{x,y} (set-restricted); General Def.: (A \226\136\170 B) = {z | (z \226\136\136 A) \226\136\168 (z \226\136\136 B)} (general class definition)."
+        ("Special Def.: (x " ^ gUnion ^ " y) = " ^ gNAryUnion ^ "{x,y} (set-restricted); General Def.: (A " ^ gUnion ^ " B) = {z | (z " ^ gElementOf ^ " A) " ^ gLogicalOr ^ " (z " ^ gElementOf ^ " B)} (general class definition).")
       else if title = "smallest inductive ordinal" orelse String.isSubstring "called omega" title then
-        "Special Def.: \207\137 = \226\139\130{q | Ind(q)} (set-restricted intersection over inductive sets, equivalent to the general form once an inductive set exists by 3.57 AxmOmegaIsSet); General Def.: \226\136\128(x:Class), (x \226\136\136 \207\137) \226\159\183 (\226\136\128(Q:Class), Ind(Q) \226\128\148\226\134\146 (x \226\136\136 Q))."
+        ("Special Def.: " ^ gGreekSmallOmega ^ " = " ^ gNAryIntersection ^ "{q | Ind(q)} (set-restricted intersection over inductive sets, equivalent to the general form once an inductive set exists by 3.57 AxmOmegaIsSet); General Def.: " ^ gForAll ^ "(x:Class), (x " ^ gElementOf ^ " " ^ gGreekSmallOmega ^ ") " ^ gLongLeftRightArrow ^ " (" ^ gForAll ^ "(Q:Class), Ind(Q) " ^ gEmDash ^ gRightwardsArrow ^ " (x " ^ gElementOf ^ " Q)).")
       else ""
   in
     if base_c <> "" andalso cmd_note <> "" then base_c ^ " | " ^ cmd_note
@@ -2095,9 +2092,9 @@ fun verify_kernel_entries_consistency () =
             raise Fail ("Build-time consistency check failed for entry " ^ ename ^ " (" ^ c_title ^ "): formula=" ^ c_formula ^ " vs stripped_ast=" ^ stripped_ast)
           else ()
         val _ =
-          if ename = "RulExistsAbstraction" andalso not (String.isSubstring "(\226\136\131(\226\166\131x\226\166\132:\226\159\166X\226\159\167)\226\159\166\240\157\155\130\226\159\167)\226\128\148\226\134\146\226\159\166\240\157\155\131\226\159\167" c_formula) then
+          if ename = "RulExistsAbstraction" andalso not (String.isSubstring ("(" ^ gThereExists ^ "(" ^ gLeftWhiteCurlyBracket ^ "x" ^ gRightWhiteCurlyBracket ^ ":" ^ gMathLeftWhiteSquareBracket ^ "X" ^ gMathRightWhiteSquareBracket ^ ")" ^ gMathLeftWhiteSquareBracket ^ gMathBoldSmallAlpha ^ gMathRightWhiteSquareBracket ^ ")" ^ gEmDash ^ gRightwardsArrow ^ gMathLeftWhiteSquareBracket ^ gMathBoldSmallBeta ^ gMathRightWhiteSquareBracket) c_formula) then
             raise Fail ("RulExistsAbstraction conclusion mismatch: " ^ c_formula)
-          else if ename = "RulClassComprehension" andalso (c_judg <> "[(x:Variable), (\240\157\155\151:Fm)]" orelse c_side <> "\226\138\164") then
+          else if ename = "RulClassComprehension" andalso (c_judg <> ("[(x:Variable), (" ^ gMathBoldSmallPhi ^ ":Fm)]") orelse c_side <> gDownTack) then
             raise Fail ("RulClassComprehension Judgements/Side Condition mismatch: judgements=" ^ c_judg ^ ", side=" ^ c_side)
           else ()
       in
@@ -2119,7 +2116,7 @@ fun section_info num_str =
   else if String.isPrefix "4." num_str then
     ("sec-4", "4. Metalogical Laws (" ^ sec4_range_html ^ ")", "Explicit substitution, context encoding, co-necessitation, uniqueness quantifiers, and reflected comprehension.")
   else
-    ("sec-5", "5. Incompleteness-Related Statements (" ^ sec5_range_html ^ ")", "Formalized L\195\182b's theorem and G\195\182del's second incompleteness theorem.");
+    ("sec-5", "5. Incompleteness-Related Statements (" ^ sec5_range_html ^ ")", ("Formalized L" ^ gLatinSmallOWithDiaeresis ^ "b's theorem and G" ^ gLatinSmallOWithDiaeresis ^ "del's second incompleteness theorem."));
 
 (* [WHY] No hand-written proof strings: until 2026-11-28 a string table here showed formula
    constructors such as "TpProper (X)" (3.03) as proof terms. *)
@@ -2181,33 +2178,26 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
               (* [WHY] an axiom is proved by itself, a definition by its own defining rule:
                  the list then names the entry itself, marked as such *)
               if has_entry then
-                "<a href=\"" ^ href_prefix ^ "#" ^ nm ^ "\" class=\"sym-link\" title=\"" ^
-                html_escape (ref_entry nm) ^ "\"><code>" ^ html_escape nm ^ "</code> (" ^
-                html_escape (entry_num nm) ^ ")</a>" ^ (if nm = ename then " (this entry)" else "")
+                htAA [htAttr "href" (href_prefix ^ "#" ^ nm), htAttr "class" "sym-link", htAttr "title" (html_escape (ref_entry nm))] (htCode (html_escape nm) ^ " (" ^ html_escape (entry_num nm) ^ ")") ^ (if nm = ename then " (this entry)" else "")
               else
                 case resolve_entry_alias nm of
                     SOME (target_ename, tip) =>
-                      "<a href=\"" ^ href_prefix ^ "#" ^ nm ^ "\" class=\"sym-link\" title=\"" ^
-                      html_escape tip ^ "\"><code>" ^ html_escape nm ^ "</code> (" ^
-                      html_escape (entry_num target_ename) ^ ")</a>"
+                      htAA [htAttr "href" (href_prefix ^ "#" ^ nm), htAttr "class" "sym-link", htAttr "title" (html_escape tip)] (htCode (html_escape nm) ^ " (" ^ html_escape (entry_num target_ename) ^ ")")
                   | NONE =>
-                      "<code>" ^ html_escape nm ^ "</code>"
+                      htCode (html_escape nm)
             end
           val axm_html =
-            if List.null axms then "<code>(none)</code>"
+            if List.null axms then (htCode "(none)")
             else String.concatWith ", " (List.map link_item axms)
           val def_html =
-            if List.null defs then "<code>(none)</code>"
+            if List.null defs then (htCode "(none)")
             else String.concatWith ", " (List.map link_item defs)
           fun row label cell =
-            "            <tr>\n" ^
-            "              <th class=\"field-name\">" ^ label ^ "</th>\n" ^
-            "              <td class=\"field-value proof-cell\">" ^ cell ^ "</td>\n" ^
-            "            </tr>\n"
+            "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] label ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] cell ^ "\n            ") ^ "\n"
         in
           row "Axioms Used" axm_html ^
           row "Definitions Used" def_html ^
-          row "Kernel Prf Nodes" ("<code>" ^ Int.toString nodes ^ "</code>")
+          row "Kernel Prf Nodes" (htCode (Int.toString nodes))
         end;
 
 fun render_proof_term_row base_href ename =
@@ -2246,13 +2236,10 @@ fun render_proof_term_row base_href ename =
         (List.filter (fn l => not (String.isPrefix "(* Total kernel Prf nodes" l))
           (String.fields (fn c => c = #"\n") prf_code))
   in
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">Proof Term</th>\n" ^
-    "              <td class=\"field-value proof-cell\"><pre class=\"proof-term\" style=\"margin:0; font-family:monospace; font-size:0.86rem; background:#0f172a; padding:0.5rem 0.75rem; border-radius:4px; color:#e2e8f0; overflow-x:auto;\"><code>" ^ html_escape prf_code ^ "</code></pre></td>\n" ^
-    "            </tr>\n"
+    "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Term") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htPreA [htAttr "class" "proof-term", htAttr "style" "margin:0; font-family:monospace; font-size:0.86rem; background:#0f172a; padding:0.5rem 0.75rem; border-radius:4px; color:#e2e8f0; overflow-x:auto;"] (htCode (html_escape prf_code))) ^ "\n            ") ^ "\n"
   end;
 
-val sInferBarSep = " \226\148\128\226\148\128\226\148\128 ";
+val sInferBarSep = (" " ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ " ");
 
 fun split_infer_bar (s: string) : (string * string) option =
   let
@@ -2293,7 +2280,7 @@ fun format_unicode_html_base base_href raw_s =
             else linkify_unicode_html_base base_href (ansi_to_html prem_raw)
           val concl_html = linkify_unicode_html_base base_href (ansi_to_html concl_raw)
         in
-          "<span class=\"infer-frac\" title=\"Gentzen horizontal inference rule: premises above the line, conclusion below the line\"><span class=\"infer-num\">" ^ prem_html ^ "</span><span class=\"infer-bar\" role=\"separator\" aria-label=\"inference line\"></span><span class=\"infer-den\">" ^ concl_html ^ "</span></span>"
+          htSpanA [htAttr "class" "infer-frac", htAttr "title" "Gentzen horizontal inference rule: premises above the line, conclusion below the line"] (htSpanA [htAttr "class" "infer-num"] prem_html ^ htSpanA [htAttr "class" "infer-bar", htAttr "role" "separator", htAttr "aria-label" "inference line"] "" ^ htSpanA [htAttr "class" "infer-den"] concl_html)
         end;
 
 fun format_ansii_html_base base_href raw_s =
@@ -2307,7 +2294,7 @@ fun format_ansii_html_base base_href raw_s =
             else linkify_ansii_html_base base_href (ansi_to_html prem_raw)
           val concl_html = linkify_ansii_html_base base_href (ansi_to_html concl_raw)
         in
-          "<span class=\"infer-frac\" title=\"Gentzen horizontal inference rule: premises above the line, conclusion below the line\"><span class=\"infer-num\">" ^ prem_html ^ "</span><span class=\"infer-bar\" role=\"separator\" aria-label=\"inference line\"></span><span class=\"infer-den\">" ^ concl_html ^ "</span></span>"
+          htSpanA [htAttr "class" "infer-frac", htAttr "title" "Gentzen horizontal inference rule: premises above the line, conclusion below the line"] (htSpanA [htAttr "class" "infer-num"] prem_html ^ htSpanA [htAttr "class" "infer-bar", htAttr "role" "separator", htAttr "aria-label" "inference line"] "" ^ htSpanA [htAttr "class" "infer-den"] concl_html)
         end;
 
 fun format_latex_linked_base base_href raw_s =
@@ -2363,81 +2350,27 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     (* [WHY] the badge is the metalevel of what the row shows (FACTBOOK section 6, values at 0):
        a formula and its scheme are expressions (1); a side condition is a reflective formula (1);
        judgements speak about expressions (2). Until 2026-11-28 the rows were numbered 0 and 1. *)
-    val badge0 = "<span class=\"metalevel-badge\" title=\"Metalevel 1: a formula\">1</span>"
-    val badge0_scheme = "<span class=\"metalevel-badge\" title=\"Metalevel 1: the formula with the sort of each written symbol\">1</span>"
-    val badge1_judg = "<span class=\"metalevel-badge lvl-2\" title=\"Metalevel 2: judgements about the expressions of the formula\">2</span>"
-    val badge1_side = "<span class=\"metalevel-badge\" title=\"Metalevel 1: a side condition, a reflective formula\">1</span>"
+    val badge0 = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: a formula"] "1")
+    val badge0_scheme = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: the formula with the sort of each written symbol"] "1")
+    val badge1_judg = (htSpanA [htAttr "class" "metalevel-badge lvl-2", htAttr "title" "Metalevel 2: judgements about the expressions of the formula"] "2")
+    val badge1_side = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: a side condition, a reflective formula"] "1")
     val scheme_rows =
       if clean_ast = "" then ""
       else
-        "            <tr class=\"row-scheme row-unicode\">\n" ^
-        "              <th class=\"field-name\">Scheme of Types (Unicode)</th>\n" ^
-        "              <td class=\"field-value formula-cell\">\n" ^
-        "                <div class=\"formula-unicode\">" ^ badge0_scheme ^ html_ast ^ "</div>\n" ^
-        "              </td>\n" ^
-        "            </tr>\n" ^
-        "            <tr class=\"row-scheme row-latex\">\n" ^
-        "              <th class=\"field-name\">Scheme of Types (LaTeX)</th>\n" ^
-        "              <td class=\"field-value formula-cell\">\n" ^
-        "                <div class=\"formula-latex\">" ^ badge0_scheme ^ "\\(" ^ latex_ast ^ "\\)</div>\n" ^
-        "              </td>\n" ^
-        "            </tr>\n" ^
-        "            <tr class=\"row-scheme row-ansii\">\n" ^
-        "              <th class=\"field-name\">Scheme of Types (ASCII)</th>\n" ^
-        "              <td class=\"field-value formula-cell\">\n" ^
-        "                <div class=\"formula-ansii\">" ^ badge0_scheme ^ ansii_ast ^ "</div>\n" ^
-        "              </td>\n" ^
-        "            </tr>\n"
+        "            " ^ htTrA [htAttr "class" "row-scheme row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Scheme of Types (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0_scheme ^ html_ast) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-scheme row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Scheme of Types (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0_scheme ^ "\\(" ^ latex_ast ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-scheme row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Scheme of Types (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0_scheme ^ ansii_ast) ^ "\n              ") ^ "\n            ") ^ "\n"
     val judg_row =
       if clean_judg = "" then ""
       else
-        "            <tr class=\"row-unicode\">\n" ^
-        "              <th class=\"field-name\">Judgements (Unicode)</th>\n" ^
-        "              <td class=\"field-value\">\n" ^
-        "                <div class=\"formula-unicode judgements\">" ^ badge1_judg ^ html_judg ^ "</div>\n" ^
-        "              </td>\n" ^
-        "            </tr>\n" ^
-        "            <tr class=\"row-latex\">\n" ^
-        "              <th class=\"field-name\">Judgements (LaTeX)</th>\n" ^
-        "              <td class=\"field-value\">\n" ^
-        "                <div class=\"formula-latex judgements\">" ^ badge1_judg ^ "\\(" ^ latex_judg ^ "\\)</div>\n" ^
-        "              </td>\n" ^
-        "            </tr>\n" ^
-        "            <tr class=\"row-ansii\">\n" ^
-        "              <th class=\"field-name\">Judgements (ASCII)</th>\n" ^
-        "              <td class=\"field-value\">\n" ^
-        "                <div class=\"formula-ansii judgements\">" ^ badge1_judg ^ ansii_judg ^ "</div>\n" ^
-        "              </td>\n" ^
-        "            </tr>\n"
+        "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Judgements (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode judgements"] (badge1_judg ^ html_judg) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Judgements (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ("\n                " ^ htDivA [htAttr "class" "formula-latex judgements"] (badge1_judg ^ "\\(" ^ latex_judg ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Judgements (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii judgements"] (badge1_judg ^ ansii_judg) ^ "\n              ") ^ "\n            ") ^ "\n"
     val hide_side = !doNotDisplayTrivialSideConditions andalso is_trivial_side_condition side_cond
     val side_row =
       if clean_side = "" orelse hide_side then ""
       else
-        "            <tr class=\"row-unicode\">\n" ^
-        "              <th class=\"field-name\">Side Condition (Unicode)</th>\n" ^
-        "              <td class=\"field-value\">\n" ^
-        "                <div class=\"formula-unicode side-cond\">" ^ badge1_side ^ html_side ^ "</div>\n" ^
-        "              </td>\n" ^
-        "            </tr>\n" ^
-        "            <tr class=\"row-latex\">\n" ^
-        "              <th class=\"field-name\">Side Condition (LaTeX)</th>\n" ^
-        "              <td class=\"field-value\">\n" ^
-        "                <div class=\"formula-latex side-cond\">" ^ badge1_side ^ "\\(" ^ latex_side ^ "\\)</div>\n" ^
-        "              </td>\n" ^
-        "            </tr>\n" ^
-        "            <tr class=\"row-ansii\">\n" ^
-        "              <th class=\"field-name\">Side Condition (ASCII)</th>\n" ^
-        "              <td class=\"field-value\">\n" ^
-        "                <div class=\"formula-ansii side-cond\">" ^ badge1_side ^ ansii_side ^ "</div>\n" ^
-        "              </td>\n" ^
-        "            </tr>\n"
+        "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Side Condition (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode side-cond"] (badge1_side ^ html_side) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Side Condition (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ("\n                " ^ htDivA [htAttr "class" "formula-latex side-cond"] (badge1_side ^ "\\(" ^ latex_side ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Side Condition (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii side-cond"] (badge1_side ^ ansii_side) ^ "\n              ") ^ "\n            ") ^ "\n"
     val comment_row =
       if clean_comment = "" then ""
       else
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">Kernel Note</th>\n" ^
-        "              <td class=\"field-value proof-cell\">" ^ html_comment ^ "</td>\n" ^
-        "            </tr>\n"
+        "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Kernel Note") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] html_comment ^ "\n            ") ^ "\n"
     val proof_term_row =
       if is_standalone then render_proof_term_row base_href ename
       else ""
@@ -2446,73 +2379,16 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val src_line_str = Int.toString src_line
     val src_url = "https://github.com/georgydunaev/set_theory_prover/blob/main/program/types/entries.ML#L" ^ src_line_str
     val source_row =
-      "            <tr>\n" ^
-      "              <th class=\"field-name\">Source Line</th>\n" ^
-      "              <td class=\"field-value proof-cell\"><a href=\"" ^ src_url ^ "\" class=\"sym-link\" target=\"_blank\" title=\"View definition in set_theory_prover/program/types/entries.ML at line " ^ src_line_str ^ "\"><code>entries.ML:L" ^ src_line_str ^ "</code></a></td>\n" ^
-      "            </tr>\n"
+      "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Source Line") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htAA [htAttr "href" src_url, htAttr "class" "sym-link", htAttr "target" "_blank", htAttr "title" ("View definition in set_theory_prover/program/types/entries.ML at line " ^ src_line_str)] (htCode ("entries.ML:L" ^ src_line_str))) ^ "\n            ") ^ "\n"
     (* extra anchors: former entry names (types/entries.ML, former_entry_names) and kernel names
        that have no entry of their own *)
     val kernel_name_anchors = List.map #1 (List.filter (fn (_, e) => e = ename) kernel_name_entries)
     val alias_spans =
-      String.concat (List.map (fn a => "<span id=\"" ^ a ^ "\"></span>")
+      String.concat (List.map (fn a => htSpanA [htAttr "id" a] "")
         (List.map #1 (List.filter (fn (_, n) => n = ename) former_entry_names) @ kernel_name_anchors))
   in
-    "      <tr id=\"" ^ ename ^ "\" class=\"external-row\">\n" ^
-    "        <td class=\"external-entity\">\n" ^
-    "          <table class=\"internal-entity-table\">\n" ^
-    "            <tbody>\n" ^
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">Num</th>\n" ^
-    "              <td class=\"field-value entry-num-cell\"><span id=\"item-" ^ clean_num ^ "\"></span><span id=\"" ^ ml_label ^ "\"></span><span id=\"" ^ ml_label_num ^ "\"></span>" ^ alias_spans ^ "<a href=\"" ^ name_href ^ "\" class=\"num-anchor\" title=\"" ^ ename ^ "\">" ^ clean_num ^ "</a></td>\n" ^
-    "            </tr>\n" ^
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">Title</th>\n" ^
-    "              <td class=\"field-value entry-title-cell\">" ^ clean_title ^ " <a href=\"" ^ name_href ^ "\" class=\"sym-link\" style=\"font-size:0.78rem; margin-left:0.5rem;\"><code>#" ^ ename ^ "</code></a></td>\n" ^
-    "            </tr>\n" ^
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">Classification</th>\n" ^
-    "              <td class=\"field-value\"><span class=\"badge " ^ b_class ^ "\">" ^ clean_status ^ "</span></td>\n" ^
-    "            </tr>\n" ^
-    plain_words_row ename ^
-    "            <tr class=\"row-unicode\">\n" ^
-    "              <th class=\"field-name\">Formula (Unicode)</th>\n" ^
-    "              <td class=\"field-value formula-cell\">\n" ^
-    "                <div class=\"formula-unicode\">" ^ badge0 ^ html_formula ^ "</div>\n" ^
-    "              </td>\n" ^
-    "            </tr>\n" ^
-    "            <tr class=\"row-latex\">\n" ^
-    "              <th class=\"field-name\">Formula (LaTeX)</th>\n" ^
-    "              <td class=\"field-value formula-cell\">\n" ^
-    "                <div class=\"formula-latex\">" ^ badge0 ^ "\\(" ^ latex_formula ^ "\\)</div>\n" ^
-    "              </td>\n" ^
-    "            </tr>\n" ^
-    "            <tr class=\"row-ansii\">\n" ^
-    "              <th class=\"field-name\">Formula (ASCII)</th>\n" ^
-    "              <td class=\"field-value formula-cell\">\n" ^
-    "                <div class=\"formula-ansii\">" ^ badge0 ^ ansii_formula ^ "</div>\n" ^
-    "              </td>\n" ^
-    "            </tr>\n" ^
-    scheme_rows ^
-    judg_row ^
-    side_row ^
-    axioms_used_row ^
-    proof_term_row ^
-    comment_row ^
-    source_row ^
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">Verification</th>\n" ^
-    "              <td class=\"field-value proof-cell\">" ^ ansi_to_html proof_status ^ "</td>\n" ^
-    "            </tr>\n" ^
-    (* [WHY] on the standalone page itself this row would be a link to the same page *)
-    (if is_standalone then "" else
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">Standalone Page</th>\n" ^
-    "              <td class=\"field-value\"><a href=\"" ^ cert_href ^ "\" class=\"sym-link\"><code>" ^ ename ^ "</code> (" ^ clean_num ^ ")</a></td>\n" ^
-    "            </tr>\n") ^
-    "            </tbody>\n" ^
-    "          </table>\n" ^
-    "        </td>\n" ^
-    "      </tr>\n"
+    "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ("item-" ^ clean_num)] "" ^ htSpanA [htAttr "id" ml_label] "" ^ htSpanA [htAttr "id" ml_label_num] "" ^ alias_spans ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] clean_num) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ plain_words_row ename ^ "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ latex_formula ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ scheme_rows ^ judg_row ^ side_row ^ axioms_used_row ^ proof_term_row ^ comment_row ^ source_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (ansi_to_html proof_status) ^ "\n            ") ^ "\n" ^ (if is_standalone then "" else
+    "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Standalone Page") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htAA [htAttr "href" cert_href, htAttr "class" "sym-link"] (htCode ename ^ " (" ^ clean_num ^ ")")) ^ "\n            ") ^ "\n") ^ "            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
   end;
 
 fun render_entry_row_base base_href e = render_entry_row_ctx false base_href e;
@@ -2545,540 +2421,33 @@ val group_by_section = group_by_section_base "";
 fun render_sections grouped =
   let
     fun render_one (sec_id, sec_title, sec_desc, rows) =
-      "  <section class=\"manual-section\" id=\"" ^ sec_id ^ "\">\n" ^
-      "    <div class=\"section-header\">\n" ^
-      "      <h2>" ^ sec_title ^ "</h2>\n" ^
-      "      <p class=\"section-desc\">" ^ sec_desc ^ "</p>\n" ^
-      "    </div>\n" ^
-      "    <div class=\"table-container\">\n" ^
-      "      <table class=\"section-external-table\">\n" ^
-      "        <thead>\n" ^
-      "          <tr>\n" ^
-      "            <th class=\"col-entity\">Entry</th>\n" ^
-      "          </tr>\n" ^
-      "        </thead>\n" ^
-      "        <tbody>\n" ^
-      String.concat rows ^
-      "        </tbody>\n" ^
-      "      </table>\n" ^
-      "    </div>\n" ^
-      "  </section>\n"
+      "  " ^ htSectionA [htAttr "class" "manual-section", htAttr "id" sec_id] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 sec_title ^ "\n      " ^ htPA [htAttr "class" "section-desc"] sec_desc ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-entity"] "Entry" ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ String.concat rows ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
   in
     String.concat (List.map render_one grouped)
   end;
 
 fun make_html_head (page_title: string, rel_root: string) =
-"<!-- AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
-"     Source files: set_theory_prover/program/newchecker.ML,\n" ^
-"                   set_theory_prover/program/types/typetheory.ML,\n" ^
-"                   set_theory_prover/program/types/foundations.ML,\n" ^
-"                   set_theory_prover/program/types/entries.ML\n" ^
-"     Generator:    set_theory_prover/program/html_generator.ML\n" ^
-"     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use html_generator.ML\n" ^
-"-->\n" ^
-"<!DOCTYPE html>\n" ^
-"<html lang=\"en\">\n" ^
-"<head>\n" ^
-"  <meta charset=\"UTF-8\">\n" ^
-"  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" ^
-"  <title>" ^ page_title ^ "</title>\n" ^
-"  <script>\n" ^
-"    window.MathJax = {\n" ^
-"      tex: {\n" ^
-"        inlineMath: [['\\\\(', '\\\\)']],\n" ^
-"        displayMath: [['\\\\[', '\\\\]']],\n" ^
-"        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n" ^
-"      },\n" ^
-"      startup: { typeset: true }\n" ^
-"    };\n" ^
-"  </script>\n" ^
-"  <script id=\"MathJax-script\" async src=\"https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js\"></script>\n" ^
-"  <style>\n" ^
-"    :root {\n" ^
-"      --bg-primary: #0b0f19;\n" ^
-"      --bg-secondary: #111827;\n" ^
-"      --bg-card: #1e293b;\n" ^
-"      --bg-row-hover: #263349;\n" ^
-"      --text-primary: #f8fafc;\n" ^
-"      --text-secondary: #94a3b8;\n" ^
-"      --accent-blue: #38bdf8;\n" ^
-"      --accent-purple: #a855f7;\n" ^
-"      --border-color: #334155;\n" ^
-"    }\n" ^
-"    * { box-sizing: border-box; }\n" ^
-"    body {\n" ^
-"      background-color: var(--bg-primary);\n" ^
-"      color: var(--text-primary);\n" ^
-"      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;\n" ^
-"      margin: 0;\n" ^
-"      padding: 0;\n" ^
-"      line-height: 1.6;\n" ^
-"    }\n" ^
-"    header {\n" ^
-"      background: linear-gradient(180deg, #1e293b 0%, #0b0f19 100%);\n" ^
-"      border-bottom: 1px solid var(--border-color);\n" ^
-"      padding: 1.75rem 2rem;\n" ^
-"    }\n" ^
-"    .header-inner {\n" ^
-"      max-width: 100%;\n" ^
-"      margin: 0 auto;\n" ^
-"    }\n" ^
-"    .nav-bar {\n" ^
-"      display: flex;\n" ^
-"      gap: 0.65rem;\n" ^
-"      flex-wrap: wrap;\n" ^
-"      margin-bottom: 1rem;\n" ^
-"    }\n" ^
-"    .nav-link {\n" ^
-"      color: var(--accent-blue);\n" ^
-"      text-decoration: none;\n" ^
-"      font-size: 0.88rem;\n" ^
-"      font-weight: 600;\n" ^
-"      padding: 0.35rem 0.75rem;\n" ^
-"      border: 1px solid rgba(56, 189, 248, 0.35);\n" ^
-"      border-radius: 6px;\n" ^
-"      background: rgba(56, 189, 248, 0.08);\n" ^
-"    }\n" ^
-"    .nav-link:hover {\n" ^
-"      background: rgba(56, 189, 248, 0.2);\n" ^
-"    }\n" ^
-"    h1 {\n" ^
-"      margin: 0 0 0.5rem 0;\n" ^
-"      font-size: 1.85rem;\n" ^
-"      color: #f8fafc;\n" ^
-"    }\n" ^
-"    .subtitle {\n" ^
-"      color: var(--text-secondary);\n" ^
-"      margin: 0 0 1.25rem 0;\n" ^
-"      font-size: 0.98rem;\n" ^
-"    }\n" ^
-"    .controls-bar {\n" ^
-"      display: flex;\n" ^
-"      flex-wrap: wrap;\n" ^
-"      gap: 1.25rem;\n" ^
-"      align-items: center;\n" ^
-"      background: var(--bg-secondary);\n" ^
-"      border: 1px solid var(--border-color);\n" ^
-"      padding: 0.9rem 1.25rem;\n" ^
-"      border-radius: 0.75rem;\n" ^
-"    }\n" ^
-"    .control-group {\n" ^
-"      display: flex;\n" ^
-"      align-items: center;\n" ^
-"      gap: 0.5rem;\n" ^
-"      flex-wrap: wrap;\n" ^
-"    }\n" ^
-"    .control-label {\n" ^
-"      font-size: 0.82rem;\n" ^
-"      font-weight: 700;\n" ^
-"      text-transform: uppercase;\n" ^
-"      letter-spacing: 0.05em;\n" ^
-"      color: var(--text-secondary);\n" ^
-"      margin-right: 0.25rem;\n" ^
-"    }\n" ^
-"    .toggle-btn {\n" ^
-"      background: var(--bg-card);\n" ^
-"      color: var(--text-secondary);\n" ^
-"      border: 1px solid var(--border-color);\n" ^
-"      padding: 0.45rem 0.9rem;\n" ^
-"      border-radius: 0.5rem;\n" ^
-"      cursor: pointer;\n" ^
-"      font-size: 0.88rem;\n" ^
-"      font-weight: 600;\n" ^
-"      transition: all 0.15s ease;\n" ^
-"    }\n" ^
-"    .toggle-btn:hover {\n" ^
-"      color: var(--text-primary);\n" ^
-"      border-color: var(--accent-blue);\n" ^
-"    }\n" ^
-"    .toggle-btn.active {\n" ^
-"      background: rgba(56, 189, 248, 0.15);\n" ^
-"      color: var(--accent-blue);\n" ^
-"      border-color: var(--accent-blue);\n" ^
-"    }\n" ^
-"    .toc-nav {\n" ^
-"      display: flex;\n" ^
-"      flex-wrap: wrap;\n" ^
-"      gap: 0.5rem;\n" ^
-"      margin-top: 1rem;\n" ^
-"    }\n" ^
-"    .toc-link {\n" ^
-"      color: var(--text-secondary);\n" ^
-"      text-decoration: none;\n" ^
-"      font-size: 0.85rem;\n" ^
-"      padding: 0.35rem 0.75rem;\n" ^
-"      background: var(--bg-secondary);\n" ^
-"      border: 1px solid var(--border-color);\n" ^
-"      border-radius: 0.4rem;\n" ^
-"    }\n" ^
-"    .toc-link:hover {\n" ^
-"      color: var(--accent-blue);\n" ^
-"      border-color: var(--accent-blue);\n" ^
-"    }\n" ^
-"    main {\n" ^
-"      max-width: 100%;\n" ^
-"      margin: 1.5rem auto;\n" ^
-"      padding: 0 2rem;\n" ^
-"    }\n" ^
-"    .manual-section {\n" ^
-"      margin-bottom: 3rem;\n" ^
-"      scroll-margin-top: 64px;\n" ^
-"    }\n" ^
-"    .section-header h2 {\n" ^
-"      font-size: 1.45rem;\n" ^
-"      margin: 0 0 0.25rem 0;\n" ^
-"      color: var(--accent-blue);\n" ^
-"    }\n" ^
-"    .section-desc {\n" ^
-"      color: var(--text-secondary);\n" ^
-"      margin: 0 0 1rem 0;\n" ^
-"      font-size: 0.92rem;\n" ^
-"    }\n" ^
-"    .table-container {\n" ^
-"      background: var(--bg-secondary);\n" ^
-"      border: 1px solid var(--border-color);\n" ^
-"      border-radius: 0.75rem;\n" ^
-"      overflow-x: hidden;\n" ^
-"      max-width: 100%;\n" ^
-"      width: 100%;\n" ^
-"    }\n" ^
-"    /* External Section Table: 2 Columns (Num | Internal Vertical Table) */\n" ^
-"    .section-external-table {\n" ^
-"      width: 100%;\n" ^
-"      max-width: 100%;\n" ^
-"      table-layout: fixed;\n" ^
-"      border-collapse: collapse;\n" ^
-"      text-align: left;\n" ^
-"    }\n" ^
-"    .section-external-table > thead > tr > th {\n" ^
-"      background: var(--bg-card);\n" ^
-"      color: var(--text-secondary);\n" ^
-"      font-weight: 700;\n" ^
-"      font-size: 0.8rem;\n" ^
-"      text-transform: uppercase;\n" ^
-"      letter-spacing: 0.05em;\n" ^
-"      padding: 0.85rem 1rem;\n" ^
-"      border-bottom: 2px solid var(--border-color);\n" ^
-"    }\n" ^
-"    .col-num { width: 170px; text-align: center; }\n" ^
-"    .col-entity { width: 100%; }\n" ^
-"    .external-row {\n" ^
-"      border-bottom: 6px solid #475569;\n" ^
-"      transition: background 0.15s ease;\n" ^
-"      scroll-margin-top: 64px;\n" ^
-"    }\n" ^
-"    .external-row:target {\n" ^
-"      background: rgba(56, 189, 248, 0.14);\n" ^
-"      outline: 2px solid var(--accent-blue);\n" ^
-"    }\n" ^
-"    .entry-num-cell {\n" ^
-"      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n" ^
-"      font-size: 1rem;\n" ^
-"      font-weight: 700;\n" ^
-"    }\n" ^
-"    .external-num {\n" ^
-"      width: 170px;\n" ^
-"      vertical-align: top;\n" ^
-"      text-align: center;\n" ^
-"      padding: 0.85rem 0.75rem;\n" ^
-"      background: rgba(15, 23, 42, 0.6);\n" ^
-"      border-right: 1px solid var(--border-color);\n" ^
-"      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n" ^
-"      font-size: 0.88rem;\n" ^
-"      font-weight: 700;\n" ^
-"      word-break: normal;\n" ^
-"      overflow-wrap: break-word;\n" ^
-"    }\n" ^
-"    .num-anchor {\n" ^
-"      color: var(--accent-blue);\n" ^
-"      text-decoration: none;\n" ^
-"      padding: 0.25rem 0.5rem;\n" ^
-"      border-radius: 4px;\n" ^
-"      background: rgba(56, 189, 248, 0.1);\n" ^
-"      border: 1px solid rgba(56, 189, 248, 0.25);\n" ^
-"    }\n" ^
-"    .num-anchor:hover {\n" ^
-"      background: rgba(56, 189, 248, 0.25);\n" ^
-"    }\n" ^
-"    .external-entity {\n" ^
-"      padding: 0;\n" ^
-"      vertical-align: top;\n" ^
-"    }\n" ^
-"    /* Internal Entity Table: Vertically Organized (Field Name | Field Value) */\n" ^
-"    .internal-entity-table {\n" ^
-"      width: 100%;\n" ^
-"      max-width: 100%;\n" ^
-"      table-layout: fixed;\n" ^
-"      border-collapse: collapse;\n" ^
-"    }\n" ^
-"    .internal-entity-table tr {\n" ^
-"      border-bottom: 1px solid rgba(51, 65, 85, 0.6);\n" ^
-"    }\n" ^
-"    .internal-entity-table tr:last-child {\n" ^
-"      border-bottom: none;\n" ^
-"    }\n" ^
-"    .internal-entity-table th.field-name {\n" ^
-"      width: 150px;\n" ^
-"      min-width: 150px;\n" ^
-"      max-width: 150px;\n" ^
-"      word-break: normal;\n" ^
-"      padding: 0.6rem 1rem;\n" ^
-"      background: rgba(30, 41, 59, 0.45);\n" ^
-"      color: var(--text-secondary);\n" ^
-"      font-size: 0.78rem;\n" ^
-"      font-weight: 700;\n" ^
-"      text-transform: uppercase;\n" ^
-"      letter-spacing: 0.04em;\n" ^
-"      border-right: 1px solid rgba(51, 65, 85, 0.6);\n" ^
-"      vertical-align: middle;\n" ^
-"    }\n" ^
-"    .internal-entity-table td.field-value {\n" ^
-"      width: calc(100% - 150px);\n" ^
-"      max-width: calc(100% - 150px);\n" ^
-"      word-break: break-word;\n" ^
-"      overflow-wrap: anywhere;\n" ^
-"      white-space: normal;\n" ^
-"      padding: 0.65rem 1rem;\n" ^
-"      vertical-align: middle;\n" ^
-"    }\n" ^
-"    .entry-title-cell {\n" ^
-"      font-weight: 600;\n" ^
-"      color: #f8fafc;\n" ^
-"      font-size: 0.98rem;\n" ^
-"    }\n" ^
-"    .formula-cell {\n" ^
-"      font-family: 'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', monospace;\n" ^
-"      font-size: 0.96rem;\n" ^
-"      overflow-wrap: anywhere !important;\n" ^
-"      word-break: break-word !important;\n" ^
-"      white-space: normal !important;\n" ^
-"      max-width: 100% !important;\n" ^
-"    }\n" ^
-"    .proof-cell {\n" ^
-"      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n" ^
-"      font-size: 0.85rem;\n" ^
-"    }\n" ^
-"    .badge {\n" ^
-"      display: inline-block;\n" ^
-"      padding: 0.2rem 0.6rem;\n" ^
-"      border-radius: 9999px;\n" ^
-"      font-size: 0.75rem;\n" ^
-"      font-weight: 700;\n" ^
-"      text-transform: uppercase;\n" ^
-"      letter-spacing: 0.04em;\n" ^
-"    }\n" ^
-"    .badge-axiom { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }\n" ^
-"    .badge-rule { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }\n" ^
-"    .badge-def { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }\n" ^
-"    .badge-theorem { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }\n" ^
-"    .badge-stmt { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }\n" ^
-"    /* Algorithmic Clickable Symbol Links inside Unicode & LaTeX Formulas */\n" ^
-"    a.sym-link {\n" ^
-"      all: unset;\n" ^
-"      cursor: pointer;\n" ^
-"      color: inherit !important;\n" ^
-"      text-decoration: underline;\n" ^
-"      text-decoration-style: dotted;\n" ^
-"      text-decoration-color: rgba(56, 189, 248, 0.55);\n" ^
-"      text-underline-offset: 3px;\n" ^
-"      border-radius: 3px;\n" ^
-"      transition: background 0.12s ease, text-decoration-color 0.12s ease;\n" ^
-"    }\n" ^
-"    a.sym-link:hover {\n" ^
-"      background: rgba(56, 189, 248, 0.22);\n" ^
-"      text-decoration-style: solid;\n" ^
-"      text-decoration-color: #38bdf8;\n" ^
-"    }\n" ^
-"    .formula-latex a, mjx-container a {\n" ^
-"      all: unset;\n" ^
-"      cursor: pointer;\n" ^
-"      color: #60a5fa !important;\n" ^
-"      text-decoration: underline;\n" ^
-"      text-decoration-style: dotted;\n" ^
-"      text-decoration-color: rgba(56, 189, 248, 0.55);\n" ^
-"      text-underline-offset: 3px;\n" ^
-"      border-radius: 3px;\n" ^
-"      transition: background 0.12s ease, text-decoration-color 0.12s ease, color 0.12s ease;\n" ^
-"    }\n" ^
-"    .formula-latex a:hover, mjx-container a:hover {\n" ^
-"      background: rgba(56, 189, 248, 0.22);\n" ^
-"      text-decoration-style: solid;\n" ^
-"      text-decoration-color: #38bdf8;\n" ^
-"      color: #93c5fd !important;\n" ^
-"    }\n" ^
-"    /* ANSI Syntax Highlighting Classes */\n" ^
-"    .ansi-bold-red { color: #f87171; font-weight: 700; }\n" ^
-"    .ansi-bold-green { color: #4ade80; font-weight: 700; }\n" ^
-"    .ansi-bold-yellow { color: #fbbf24; font-weight: 700; }\n" ^
-"    .ansi-bold-blue { color: #60a5fa; font-weight: 700; }\n" ^
-"    .ansi-bold-magenta { color: #e879f9; font-weight: 700; }\n" ^
-"    .ansi-bold-cyan { color: #22d3ee; font-weight: 700; }\n" ^
-"    .ansi-yellow { color: #fde047; }\n" ^
-"    .ansi-cyan { color: #67e8f9; }\n" ^
-"    .ansi-gray { color: #94a3b8; }\n" ^
-"    .ansi-light-red { color: #fca5a5; }\n" ^
-"    .ansi-light-green { color: #86efac; }\n" ^
-"    .ansi-light-yellow { color: #fef08a; }\n" ^
-"    .ansi-light-blue { color: #93c5fd; }\n" ^
-"    .ansi-light-magenta { color: #f0abfc; }\n" ^
-"    .ansi-light-cyan { color: #a5f3fc; }\n" ^
-"    .ansi-white { color: #f8fafc; }\n" ^
-"    .ansi-bold-white { color: #ffffff; font-weight: 700; }\n" ^
-"    .ansi-bg-blue { background-color: rgba(37, 99, 235, 0.35); padding: 0 0.2rem; border-radius: 0.2rem; }\n" ^
-"    /* Formula Display: Show All 3 Notations (LaTeX, Unicode, ASCII) by Default; Hide via Toggle Buttons */\n" ^
-"    .formula-unicode { display: block; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
-"    .formula-latex { display: block; font-size: 1.05rem; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
-"    .formula-ansii { display: block; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
-"    .formula-latex mjx-container, .formula-latex mjx-container > mjx-math { white-space: normal !important; overflow-wrap: anywhere !important; display: inline !important; }\n" ^
-"    .infer-frac {\n" ^
-"      display: inline-flex;\n" ^
-"      flex-direction: column;\n" ^
-"      align-items: stretch;\n" ^
-"      vertical-align: middle;\n" ^
-"      padding: 0.15rem 0.35rem;\n" ^
-"    }\n" ^
-"    .infer-num {\n" ^
-"      padding: 0 0.35rem 0.2rem 0.35rem;\n" ^
-"      text-align: center;\n" ^
-"    }\n" ^
-"    .infer-bar {\n" ^
-"      display: block;\n" ^
-"      align-self: stretch;\n" ^
-"      height: 0;\n" ^
-"      min-width: 2em;\n" ^
-"      border-top: 2px solid currentColor;\n" ^
-"      margin: 0.1rem 0;\n" ^
-"    }\n" ^
-"    .infer-den {\n" ^
-"      padding: 0.2rem 0.35rem 0 0.35rem;\n" ^
-"      text-align: center;\n" ^
-"    }\n" ^
-"    body.hide-latex .row-latex, body.hide-latex .formula-latex { display: none !important; }\n" ^
-"    body.hide-unicode .row-unicode, body.hide-unicode .formula-unicode { display: none !important; }\n" ^
-"    body.hide-ansii .row-ansii, body.hide-ansii .formula-ansii { display: none !important; }\n" ^
-"    body.hide-schemata .row-scheme { display: none !important; }\n" ^
-"    .metalevel-badge {\n" ^
-"      display: inline-block;\n" ^
-"      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n" ^
-"      font-size: 0.7rem;\n" ^
-"      font-weight: 700;\n" ^
-"      line-height: 1;\n" ^
-"      padding: 0.18rem 0.42rem;\n" ^
-"      margin-right: 0.45rem;\n" ^
-"      border-radius: 4px;\n" ^
-"      vertical-align: middle;\n" ^
-"      background: rgba(56, 189, 248, 0.15);\n" ^
-"      color: #38bdf8;\n" ^
-"      border: 1px solid rgba(56, 189, 248, 0.35);\n" ^
-"    }\n" ^
-"    .metalevel-badge.lvl-1 {\n" ^
-"      background: rgba(168, 85, 247, 0.16);\n" ^
-"      color: #c084fc;\n" ^
-"      border-color: rgba(168, 85, 247, 0.4);\n" ^
-"    }\n" ^
-"    .metalevel-badge.lvl-2 {\n" ^
-"      background: rgba(245, 158, 11, 0.16);\n" ^
-"      color: #fbbf24;\n" ^
-"      border-color: rgba(245, 158, 11, 0.4);\n" ^
-"    }\n" ^
-"    .meta-ctor-sig {\n" ^
-"      color: #e9d5ff;\n" ^
-"      background: rgba(168, 85, 247, 0.1);\n" ^
-"      border: 1px solid rgba(168, 85, 247, 0.3);\n" ^
-"      border-radius: 6px;\n" ^
-"      padding: 0.35rem 0.65rem;\n" ^
-"    }\n" ^
-"    .func-abbr-note {\n" ^
-"      color: #fde68a;\n" ^
-"      background: rgba(245, 158, 11, 0.1);\n" ^
-"      border-left: 3px solid #fbbf24;\n" ^
-"      padding: 0.45rem 0.75rem;\n" ^
-"      margin-top: 0.4rem;\n" ^
-"      font-size: 0.86rem;\n" ^
-"      border-radius: 0 4px 4px 0;\n" ^
-"    }\n" ^
-"    footer {\n" ^
-"      margin-top: 3rem;\n" ^
-"      padding: 1.5rem 2rem;\n" ^
-"      border-top: 1px solid var(--border-color);\n" ^
-"      background: var(--bg-secondary);\n" ^
-"      font-size: 0.85rem;\n" ^
-"      color: var(--text-secondary);\n" ^
-"      text-align: center;\n" ^
-"    }\n" ^
-"    footer a {\n" ^
-"      color: var(--accent-blue);\n" ^
-"      text-decoration: underline;\n" ^
-"      text-decoration-style: dotted;\n" ^
-"    }\n" ^
-"    footer a:hover {\n" ^
-"      color: #93c5fd;\n" ^
-"      text-decoration-style: solid;\n" ^
-"    }\n" ^
-"  </style>\n" ^
-"  <script src=\"" ^ rel_root ^ "../js/proof_tree_collapse.js\" defer></script>\n" ^
-"</head>\n" ^
-"<body class=\"mode-unicode hide-ansii\">\n";
+htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/newchecker.ML,\n                   set_theory_prover/program/types/typetheory.ML,\n                   set_theory_prover/program/types/foundations.ML,\n                   set_theory_prover/program/types/entries.ML\n     Generator:    set_theory_prover/program/html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use html_generator.ML\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlOpenA [htAttr "lang" "en"] ^ "\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle page_title ^ "\n  " ^ htScript ("\n    window.MathJax = {\n      tex: {\n        inlineMath: [['\\\\(', '\\\\)']],\n        displayMath: [['\\\\[', '\\\\]']],\n        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n      },\n      startup: { typeset: true }\n    };\n  ") ^ "\n  " ^ htScriptA [htAttr "id" "MathJax-script", htFlag "async", htAttr "src" "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"] "" ^ "\n  " ^ htStyle ("\n    :root {\n      --bg-primary: #0b0f19;\n      --bg-secondary: #111827;\n      --bg-card: #1e293b;\n      --bg-row-hover: #263349;\n      --text-primary: #f8fafc;\n      --text-secondary: #94a3b8;\n      --accent-blue: #38bdf8;\n      --accent-purple: #a855f7;\n      --border-color: #334155;\n    }\n    * { box-sizing: border-box; }\n    body {\n      background-color: var(--bg-primary);\n      color: var(--text-primary);\n      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;\n      margin: 0;\n      padding: 0;\n      line-height: 1.6;\n    }\n    header {\n      background: linear-gradient(180deg, #1e293b 0%, #0b0f19 100%);\n      border-bottom: 1px solid var(--border-color);\n      padding: 1.75rem 2rem;\n    }\n    .header-inner {\n      max-width: 100%;\n      margin: 0 auto;\n    }\n    .nav-bar {\n      display: flex;\n      gap: 0.65rem;\n      flex-wrap: wrap;\n      margin-bottom: 1rem;\n    }\n    .nav-link {\n      color: var(--accent-blue);\n      text-decoration: none;\n      font-size: 0.88rem;\n      font-weight: 600;\n      padding: 0.35rem 0.75rem;\n      border: 1px solid rgba(56, 189, 248, 0.35);\n      border-radius: 6px;\n      background: rgba(56, 189, 248, 0.08);\n    }\n    .nav-link:hover {\n      background: rgba(56, 189, 248, 0.2);\n    }\n    h1 {\n      margin: 0 0 0.5rem 0;\n      font-size: 1.85rem;\n      color: #f8fafc;\n    }\n    .subtitle {\n      color: var(--text-secondary);\n      margin: 0 0 1.25rem 0;\n      font-size: 0.98rem;\n    }\n    .controls-bar {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 1.25rem;\n      align-items: center;\n      background: var(--bg-secondary);\n      border: 1px solid var(--border-color);\n      padding: 0.9rem 1.25rem;\n      border-radius: 0.75rem;\n    }\n    .control-group {\n      display: flex;\n      align-items: center;\n      gap: 0.5rem;\n      flex-wrap: wrap;\n    }\n    .control-label {\n      font-size: 0.82rem;\n      font-weight: 700;\n      text-transform: uppercase;\n      letter-spacing: 0.05em;\n      color: var(--text-secondary);\n      margin-right: 0.25rem;\n    }\n    .toggle-btn {\n      background: var(--bg-card);\n      color: var(--text-secondary);\n      border: 1px solid var(--border-color);\n      padding: 0.45rem 0.9rem;\n      border-radius: 0.5rem;\n      cursor: pointer;\n      font-size: 0.88rem;\n      font-weight: 600;\n      transition: all 0.15s ease;\n    }\n    .toggle-btn:hover {\n      color: var(--text-primary);\n      border-color: var(--accent-blue);\n    }\n    .toggle-btn.active {\n      background: rgba(56, 189, 248, 0.15);\n      color: var(--accent-blue);\n      border-color: var(--accent-blue);\n    }\n    .toc-nav {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 0.5rem;\n      margin-top: 1rem;\n    }\n    .toc-link {\n      color: var(--text-secondary);\n      text-decoration: none;\n      font-size: 0.85rem;\n      padding: 0.35rem 0.75rem;\n      background: var(--bg-secondary);\n      border: 1px solid var(--border-color);\n      border-radius: 0.4rem;\n    }\n    .toc-link:hover {\n      color: var(--accent-blue);\n      border-color: var(--accent-blue);\n    }\n    main {\n      max-width: 100%;\n      margin: 1.5rem auto;\n      padding: 0 2rem;\n    }\n    .manual-section {\n      margin-bottom: 3rem;\n      scroll-margin-top: 64px;\n    }\n    .section-header h2 {\n      font-size: 1.45rem;\n      margin: 0 0 0.25rem 0;\n      color: var(--accent-blue);\n    }\n    .section-desc {\n      color: var(--text-secondary);\n      margin: 0 0 1rem 0;\n      font-size: 0.92rem;\n    }\n    .table-container {\n      background: var(--bg-secondary);\n      border: 1px solid var(--border-color);\n      border-radius: 0.75rem;\n      overflow-x: hidden;\n      max-width: 100%;\n      width: 100%;\n    }\n    /* External Section Table: 2 Columns (Num | Internal Vertical Table) */\n    .section-external-table {\n      width: 100%;\n      max-width: 100%;\n      table-layout: fixed;\n      border-collapse: collapse;\n      text-align: left;\n    }\n    .section-external-table > thead > tr > th {\n      background: var(--bg-card);\n      color: var(--text-secondary);\n      font-weight: 700;\n      font-size: 0.8rem;\n      text-transform: uppercase;\n      letter-spacing: 0.05em;\n      padding: 0.85rem 1rem;\n      border-bottom: 2px solid var(--border-color);\n    }\n    .col-num { width: 170px; text-align: center; }\n    .col-entity { width: 100%; }\n    .external-row {\n      border-bottom: 6px solid #475569;\n      transition: background 0.15s ease;\n      scroll-margin-top: 64px;\n    }\n    .external-row:target {\n      background: rgba(56, 189, 248, 0.14);\n      outline: 2px solid var(--accent-blue);\n    }\n    .entry-num-cell {\n      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n      font-size: 1rem;\n      font-weight: 700;\n    }\n    .external-num {\n      width: 170px;\n      vertical-align: top;\n      text-align: center;\n      padding: 0.85rem 0.75rem;\n      background: rgba(15, 23, 42, 0.6);\n      border-right: 1px solid var(--border-color);\n      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n      font-size: 0.88rem;\n      font-weight: 700;\n      word-break: normal;\n      overflow-wrap: break-word;\n    }\n    .num-anchor {\n      color: var(--accent-blue);\n      text-decoration: none;\n      padding: 0.25rem 0.5rem;\n      border-radius: 4px;\n      background: rgba(56, 189, 248, 0.1);\n      border: 1px solid rgba(56, 189, 248, 0.25);\n    }\n    .num-anchor:hover {\n      background: rgba(56, 189, 248, 0.25);\n    }\n    .external-entity {\n      padding: 0;\n      vertical-align: top;\n    }\n    /* Internal Entity Table: Vertically Organized (Field Name | Field Value) */\n    .internal-entity-table {\n      width: 100%;\n      max-width: 100%;\n      table-layout: fixed;\n      border-collapse: collapse;\n    }\n    .internal-entity-table tr {\n      border-bottom: 1px solid rgba(51, 65, 85, 0.6);\n    }\n    .internal-entity-table tr:last-child {\n      border-bottom: none;\n    }\n    .internal-entity-table th.field-name {\n      width: 150px;\n      min-width: 150px;\n      max-width: 150px;\n      word-break: normal;\n      padding: 0.6rem 1rem;\n      background: rgba(30, 41, 59, 0.45);\n      color: var(--text-secondary);\n      font-size: 0.78rem;\n      font-weight: 700;\n      text-transform: uppercase;\n      letter-spacing: 0.04em;\n      border-right: 1px solid rgba(51, 65, 85, 0.6);\n      vertical-align: middle;\n    }\n    .internal-entity-table td.field-value {\n      width: calc(100% - 150px);\n      max-width: calc(100% - 150px);\n      word-break: break-word;\n      overflow-wrap: anywhere;\n      white-space: normal;\n      padding: 0.65rem 1rem;\n      vertical-align: middle;\n    }\n    .entry-title-cell {\n      font-weight: 600;\n      color: #f8fafc;\n      font-size: 0.98rem;\n    }\n    .formula-cell {\n      font-family: 'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', monospace;\n      font-size: 0.96rem;\n      overflow-wrap: anywhere !important;\n      word-break: break-word !important;\n      white-space: normal !important;\n      max-width: 100% !important;\n    }\n    .proof-cell {\n      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n      font-size: 0.85rem;\n    }\n    .badge {\n      display: inline-block;\n      padding: 0.2rem 0.6rem;\n      border-radius: 9999px;\n      font-size: 0.75rem;\n      font-weight: 700;\n      text-transform: uppercase;\n      letter-spacing: 0.04em;\n    }\n    .badge-axiom { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }\n    .badge-rule { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }\n    .badge-def { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }\n    .badge-theorem { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }\n    .badge-stmt { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }\n    /* Algorithmic Clickable Symbol Links inside Unicode & LaTeX Formulas */\n    a.sym-link {\n      all: unset;\n      cursor: pointer;\n      color: inherit !important;\n      text-decoration: underline;\n      text-decoration-style: dotted;\n      text-decoration-color: rgba(56, 189, 248, 0.55);\n      text-underline-offset: 3px;\n      border-radius: 3px;\n      transition: background 0.12s ease, text-decoration-color 0.12s ease;\n    }\n    a.sym-link:hover {\n      background: rgba(56, 189, 248, 0.22);\n      text-decoration-style: solid;\n      text-decoration-color: #38bdf8;\n    }\n    .formula-latex a, mjx-container a {\n      all: unset;\n      cursor: pointer;\n      color: #60a5fa !important;\n      text-decoration: underline;\n      text-decoration-style: dotted;\n      text-decoration-color: rgba(56, 189, 248, 0.55);\n      text-underline-offset: 3px;\n      border-radius: 3px;\n      transition: background 0.12s ease, text-decoration-color 0.12s ease, color 0.12s ease;\n    }\n    .formula-latex a:hover, mjx-container a:hover {\n      background: rgba(56, 189, 248, 0.22);\n      text-decoration-style: solid;\n      text-decoration-color: #38bdf8;\n      color: #93c5fd !important;\n    }\n    /* ANSI Syntax Highlighting Classes */\n    .ansi-bold-red { color: #f87171; font-weight: 700; }\n    .ansi-bold-green { color: #4ade80; font-weight: 700; }\n    .ansi-bold-yellow { color: #fbbf24; font-weight: 700; }\n    .ansi-bold-blue { color: #60a5fa; font-weight: 700; }\n    .ansi-bold-magenta { color: #e879f9; font-weight: 700; }\n    .ansi-bold-cyan { color: #22d3ee; font-weight: 700; }\n    .ansi-yellow { color: #fde047; }\n    .ansi-cyan { color: #67e8f9; }\n    .ansi-gray { color: #94a3b8; }\n    .ansi-light-red { color: #fca5a5; }\n    .ansi-light-green { color: #86efac; }\n    .ansi-light-yellow { color: #fef08a; }\n    .ansi-light-blue { color: #93c5fd; }\n    .ansi-light-magenta { color: #f0abfc; }\n    .ansi-light-cyan { color: #a5f3fc; }\n    .ansi-white { color: #f8fafc; }\n    .ansi-bold-white { color: #ffffff; font-weight: 700; }\n    .ansi-bg-blue { background-color: rgba(37, 99, 235, 0.35); padding: 0 0.2rem; border-radius: 0.2rem; }\n    /* Formula Display: Show All 3 Notations (LaTeX, Unicode, ASCII) by Default; Hide via Toggle Buttons */\n    .formula-unicode { display: block; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n    .formula-latex { display: block; font-size: 1.05rem; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n    .formula-ansii { display: block; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n    .formula-latex mjx-container, .formula-latex mjx-container > mjx-math { white-space: normal !important; overflow-wrap: anywhere !important; display: inline !important; }\n    .infer-frac {\n      display: inline-flex;\n      flex-direction: column;\n      align-items: stretch;\n      vertical-align: middle;\n      padding: 0.15rem 0.35rem;\n    }\n    .infer-num {\n      padding: 0 0.35rem 0.2rem 0.35rem;\n      text-align: center;\n    }\n    .infer-bar {\n      display: block;\n      align-self: stretch;\n      height: 0;\n      min-width: 2em;\n      border-top: 2px solid currentColor;\n      margin: 0.1rem 0;\n    }\n    .infer-den {\n      padding: 0.2rem 0.35rem 0 0.35rem;\n      text-align: center;\n    }\n    body.hide-latex .row-latex, body.hide-latex .formula-latex { display: none !important; }\n    body.hide-unicode .row-unicode, body.hide-unicode .formula-unicode { display: none !important; }\n    body.hide-ansii .row-ansii, body.hide-ansii .formula-ansii { display: none !important; }\n    body.hide-schemata .row-scheme { display: none !important; }\n    .metalevel-badge {\n      display: inline-block;\n      font-family: 'JetBrains Mono', 'Fira Code', monospace;\n      font-size: 0.7rem;\n      font-weight: 700;\n      line-height: 1;\n      padding: 0.18rem 0.42rem;\n      margin-right: 0.45rem;\n      border-radius: 4px;\n      vertical-align: middle;\n      background: rgba(56, 189, 248, 0.15);\n      color: #38bdf8;\n      border: 1px solid rgba(56, 189, 248, 0.35);\n    }\n    .metalevel-badge.lvl-1 {\n      background: rgba(168, 85, 247, 0.16);\n      color: #c084fc;\n      border-color: rgba(168, 85, 247, 0.4);\n    }\n    .metalevel-badge.lvl-2 {\n      background: rgba(245, 158, 11, 0.16);\n      color: #fbbf24;\n      border-color: rgba(245, 158, 11, 0.4);\n    }\n    .meta-ctor-sig {\n      color: #e9d5ff;\n      background: rgba(168, 85, 247, 0.1);\n      border: 1px solid rgba(168, 85, 247, 0.3);\n      border-radius: 6px;\n      padding: 0.35rem 0.65rem;\n    }\n    .func-abbr-note {\n      color: #fde68a;\n      background: rgba(245, 158, 11, 0.1);\n      border-left: 3px solid #fbbf24;\n      padding: 0.45rem 0.75rem;\n      margin-top: 0.4rem;\n      font-size: 0.86rem;\n      border-radius: 0 4px 4px 0;\n    }\n    footer {\n      margin-top: 3rem;\n      padding: 1.5rem 2rem;\n      border-top: 1px solid var(--border-color);\n      background: var(--bg-secondary);\n      font-size: 0.85rem;\n      color: var(--text-secondary);\n      text-align: center;\n    }\n    footer a {\n      color: var(--accent-blue);\n      text-decoration: underline;\n      text-decoration-style: dotted;\n    }\n    footer a:hover {\n      color: #93c5fd;\n      text-decoration-style: solid;\n    }\n  ") ^ "\n  " ^ htScriptA [htAttr "src" (rel_root ^ "../js/proof_tree_collapse.js"), htFlag "defer"] "" ^ "\n") ^ "\n" ^ htBodyOpenA [htAttr "class" "mode-unicode hide-ansii"] ^ "\n";
 
 fun make_header_content (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
-"  <header>\n" ^
-"    <div class=\"header-inner\">\n" ^
-"      <nav class=\"nav-bar\">\n" ^
-"        <a class=\"nav-link obelisk-portal-link\" href=\"" ^ rel_root ^ "../index.html\">Obelisk Portal</a>\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "manual.html\">All Entries (" ^ full_range_html ^ ")</a>\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant1.html\">MKTD1</a>\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant2.html\">MKTD2</a>\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "proofs.html\">Theorems &amp; Rules</a>\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "symbols.html\">Symbol &amp; Type Index</a>\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "dependent_types.html\">Dependent Types</a>\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "metatheory.html\">Metatheory</a>\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "theory_db.json\">JSON DB</a>\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "../repl.html\">Interactive REPL</a>\n" ^
-"      </nav>\n" ^
-"      <h1>" ^ page_title ^ "</h1>\n" ^
-"      <p class=\"subtitle\">" ^ subtitle_html ^ "</p>\n" ^
-"      <div class=\"controls-bar\">\n" ^
-"        <div class=\"control-group\">\n" ^
-"          <span class=\"control-label\">Formula Display:</span>\n" ^
-"          <button id=\"btn-hide-latex\" class=\"toggle-btn\" onclick=\"toggleFormatHide('latex')\">Hide LaTeX</button>\n" ^
-"          <button id=\"btn-hide-unicode\" class=\"toggle-btn\" onclick=\"toggleFormatHide('unicode')\">Hide Unicode</button>\n" ^
-"          <button id=\"btn-hide-ansii\" class=\"toggle-btn active\" onclick=\"toggleFormatHide('ansii')\">Hide ASCII</button>\n" ^
-"          <button id=\"btn-hide-schemata\" class=\"toggle-btn\" onclick=\"toggleSchemataHide()\">Hide Schemata of Types</button>\n" ^
-"        </div>\n" ^
-"        <div class=\"control-group\">\n" ^
-"          <span class=\"control-label\">Proof Trees:</span>\n" ^
-"          <button class=\"toggle-btn\" onclick=\"if(window.ProofTreeCollapse)ProofTreeCollapse.expandAll()\">Expand All</button>\n" ^
-"          <button class=\"toggle-btn\" onclick=\"if(window.ProofTreeCollapse)ProofTreeCollapse.collapseAll()\">Collapse All</button>\n" ^
-"        </div>\n" ^
-"      </div>\n" ^
-(if show_toc then
+"  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" (rel_root ^ "../index.html")] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "manual.html")] ("All Entries (" ^ full_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "variant1.html")] "MKTD1" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "variant2.html")] "MKTD2" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "proofs.html")] ("Theorems &amp; Rules") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "symbols.html")] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "dependent_types.html")] ("Dependent Types") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "metatheory.html")] "Metatheory" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "theory_db.json")] ("JSON DB") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "../repl.html")] ("Interactive REPL") ^ "\n      ") ^ "\n      " ^ htH1 page_title ^ "\n      " ^ htPA [htAttr "class" "subtitle"] subtitle_html ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-latex", htAttr "class" "toggle-btn", htAttr "onclick" "toggleFormatHide('latex')"] ("Hide LaTeX") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-unicode", htAttr "class" "toggle-btn", htAttr "onclick" "toggleFormatHide('unicode')"] ("Hide Unicode") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-ansii", htAttr "class" "toggle-btn active", htAttr "onclick" "toggleFormatHide('ansii')"] ("Hide ASCII") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-schemata", htAttr "class" "toggle-btn", htAttr "onclick" "toggleSchemataHide()"] ("Hide Schemata of Types") ^ "\n        ") ^ "\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Proof Trees:") ^ "\n          " ^ htButtonA [htAttr "class" "toggle-btn", htAttr "onclick" "if(window.ProofTreeCollapse)ProofTreeCollapse.expandAll()"] ("Expand All") ^ "\n          " ^ htButtonA [htAttr "class" "toggle-btn", htAttr "onclick" "if(window.ProofTreeCollapse)ProofTreeCollapse.collapseAll()"] ("Collapse All") ^ "\n        ") ^ "\n      ") ^ "\n" ^ (if show_toc then
   (* [WHY] The top-header page has no section bodies of its own. Explicitly
      target the full manual, including when this header is rendered at its root. *)
   let val toc_base = rel_root ^ "manual.html"
   in
-"      <nav class=\"toc-nav\">\n" ^
-"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-1\">1. Propositional Logic (" ^ sec1_range_html ^ ")</a>\n" ^
-"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-2\">2. Predicate Logic (" ^ sec2_range_html ^ ")</a>\n" ^
-"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-3\">3. Set/Class Foundations (" ^ sec3_range_html ^ ")</a>\n" ^
-"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-4\">4. Metalogical Laws (" ^ sec4_range_html ^ ")</a>\n" ^
-"        <a class=\"toc-link\" href=\"" ^ toc_base ^ "#sec-5\">5. Incompleteness Statements (" ^ sec5_range_html ^ ")</a>\n" ^
-"      </nav>\n"
+"      " ^ htNavA [htAttr "class" "toc-nav"] ("\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (toc_base ^ "#sec-1")] ("1. Propositional Logic (" ^ sec1_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (toc_base ^ "#sec-2")] ("2. Predicate Logic (" ^ sec2_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (toc_base ^ "#sec-3")] ("3. Set/Class Foundations (" ^ sec3_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (toc_base ^ "#sec-4")] ("4. Metalogical Laws (" ^ sec4_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "toc-link", htAttr "href" (toc_base ^ "#sec-5")] ("5. Incompleteness Statements (" ^ sec5_range_html ^ ")") ^ "\n      ") ^ "\n"
   end
-else "") ^
-"    </div>\n" ^
-"  </header>\n";
+else "") ^ "    ") ^ "\n  ") ^ "\n";
 
 fun make_html_header (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
-  make_html_head (page_title, rel_root) ^
-  make_header_content (page_title, subtitle_html, rel_root, show_toc) ^
-  "  <main>\n";
+  make_html_head (page_title, rel_root) ^ make_header_content (page_title, subtitle_html, rel_root, show_toc) ^ "  " ^ htMainOpen ^ "\n";
 
 (* [WHY] one title and subtitle for every edition of the list of entries (they were typed out
    four times, and still named the former single file newchecker.ML) *)
 val manual_title_html = "Obelisk &mdash; All Entries of MKTD1";
-val manual_title_plain = "Obelisk \226\128\148 All Entries of MKTD1";
+val manual_title_plain = ("Obelisk " ^ gEmDash ^ " All Entries of MKTD1");
 val manual_subtitle_html =
-  "Every definition, axiom, inference rule and theorem of MKTD1, generated by <code>html_generator.ML</code> from the kernel (<code>program/newchecker/</code>) and its library (<code>program/types/</code>). Each symbol in a formula links to its symbol page; the status of an entry says what the kernel has checked.";
+  ("Every definition, axiom, inference rule and theorem of MKTD1, generated by " ^ htCode "html_generator.ML" ^ " from the kernel (" ^ htCode "program/newchecker/" ^ ") and its library (" ^ htCode "program/types/" ^ "). Each symbol in a formula links to its symbol page; the status of an entry says what the kernel has checked.");
 
 val html_header = make_html_header (
   manual_title_html,
@@ -3091,50 +2460,24 @@ val manual_top_html =
   make_html_head (
     manual_title_html ^ " [Top Header]",
     ""
-  ) ^
-  make_header_content (
+  ) ^ make_header_content (
     manual_title_html,
     manual_subtitle_html,
     "",
     true
-  ) ^
-  "</body>\n</html>\n";
+  ) ^ htBodyClose ^ "\n" ^ htHtmlClose ^ "\n";
 
 val manual_the_rest_header =
   make_html_head (
     manual_title_html ^ " [The Rest: Sections 1&ndash;5]",
     ""
-  ) ^ "  <main>\n";
+  ) ^ "  " ^ htMainOpen ^ "\n";
 
 val (build_hash, build_datetime_iso, build_datetime_display, build_date_ymd) =
   get_git_build_info ();
 
 fun make_html_footer (rel_root: string) =
-"  </main>\n" ^
-"  <footer>\n" ^
-"    <div class=\"footer-inner\">\n" ^
-"      <p style=\"margin: 0 0 0.4rem 0;\">Generated by <code>set_theory_prover/program/html_generator.ML</code> from <code>newchecker.ML</code> and <code>types/entries.ML</code>.</p>\n" ^
-"      <p style=\"margin: 0;\">" ^ build_stamp_footer_html rel_root ^ " &bull; <a href=\"" ^ rel_root ^ "changelog.html\">Changelog</a> &bull; <a href=\"" ^ rel_root ^ "symbols.html\">Notation Registry</a> &bull; <a href=\"" ^ rel_root ^ "glossary.html\">Glossary</a></p>\n" ^
-"    </div>\n" ^
-"  </footer>\n" ^
-"  <script>\n" ^
-"    function toggleFormatHide(fmt) {\n" ^
-"      var cls = 'hide-' + fmt;\n" ^
-"      var isHidden = document.body.classList.toggle(cls);\n" ^
-"      var btn = document.getElementById('btn-hide-' + fmt);\n" ^
-"      if (btn) btn.classList.toggle('active', isHidden);\n" ^
-"      if (fmt === 'latex' && !isHidden && window.MathJax && window.MathJax.typesetPromise) {\n" ^
-"        window.MathJax.typesetPromise();\n" ^
-"      }\n" ^
-"    }\n" ^
-"    function toggleSchemataHide() {\n" ^
-"      var isHidden = document.body.classList.toggle('hide-schemata');\n" ^
-"      var btn = document.getElementById('btn-hide-schemata');\n" ^
-"      if (btn) btn.classList.toggle('active', isHidden);\n" ^
-"    }\n" ^
-"  </script>\n" ^
-"</body>\n" ^
-"</html>\n";
+"  " ^ htMainClose ^ "\n  " ^ htFooter ("\n    " ^ htDivA [htAttr "class" "footer-inner"] ("\n      " ^ htPA [htAttr "style" "margin: 0 0 0.4rem 0;"] ("Generated by " ^ htCode "set_theory_prover/program/html_generator.ML" ^ " from " ^ htCode "newchecker.ML" ^ " and " ^ htCode "types/entries.ML" ^ ".") ^ "\n      " ^ htPA [htAttr "style" "margin: 0;"] (build_stamp_footer_html rel_root ^ " &bull; " ^ htAA [htAttr "href" (rel_root ^ "changelog.html")] "Changelog" ^ " &bull; " ^ htAA [htAttr "href" (rel_root ^ "symbols.html")] ("Notation Registry") ^ " &bull; " ^ htAA [htAttr "href" (rel_root ^ "glossary.html")] "Glossary") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htScript ("\n    function toggleFormatHide(fmt) {\n      var cls = 'hide-' + fmt;\n      var isHidden = document.body.classList.toggle(cls);\n      var btn = document.getElementById('btn-hide-' + fmt);\n      if (btn) btn.classList.toggle('active', isHidden);\n      if (fmt === 'latex' && !isHidden && window.MathJax && window.MathJax.typesetPromise) {\n        window.MathJax.typesetPromise();\n      }\n    }\n    function toggleSchemataHide() {\n      var isHidden = document.body.classList.toggle('hide-schemata');\n      var btn = document.getElementById('btn-hide-schemata');\n      if (btn) btn.classList.toggle('active', isHidden);\n    }\n  ") ^ "\n" ^ htBodyClose ^ "\n" ^ htHtmlClose ^ "\n";
 
 val html_footer = make_html_footer "";
 val html_footer_sub = make_html_footer "../";
@@ -3188,7 +2531,7 @@ fun render_markdown_entry ((num, title, status, formula, side_cond, comment_str)
     val axms_plain = format_axioms_used_plain ename
     val hide_side = !doNotDisplayTrivialSideConditions andalso is_trivial_side_condition side_cond
   in
-    "### " ^ c_num ^ " `" ^ ename ^ "` \226\128\148 " ^ c_title ^ " (" ^ c_status ^ ")\n\n" ^
+    "### " ^ c_num ^ " `" ^ ename ^ ("` " ^ gEmDash ^ " ") ^ c_title ^ " (" ^ c_status ^ ")\n\n" ^
     "- **Identifier:** `" ^ ename ^ "` (entry `" ^ c_num ^ "`, kind: `" ^ c_status ^ "`, status: `" ^ c_proof ^ "`)\n" ^
     "- **Formula (Unicode):** `" ^ c_formula ^ "`\n" ^
     "- **Scheme of Types (Unicode):** `" ^ c_ast ^ "`\n" ^
@@ -3226,25 +2569,7 @@ fun render_markdown_catalog (doc_title: string, doc_subtitle: string, entries) =
           end
       end
   in
-    "<!-- AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
-    "     Source files: set_theory_prover/program/newchecker.ML,\n" ^
-    "                   set_theory_prover/program/types/typetheory.ML,\n" ^
-    "                   set_theory_prover/program/types/foundations.ML,\n" ^
-    "                   set_theory_prover/program/types/entries.ML\n" ^
-    "     Generator:    set_theory_prover/program/html_generator.ML\n" ^
-    "     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use export_theory_db.ML\n" ^
-    "-->\n\n" ^
-    "# " ^ doc_title ^ "\n\n" ^
-    doc_subtitle ^ "\n\n" ^
-    "- **Machine-Readable JSON Database:** [theory_db.json](theory_db.json)\n" ^
-    "- **MKTD2-system Formulas-as-Types Markdown:** [nbg_library.md](nbg_library.md)\n" ^
-    "- **MKTD2-system JSON Database:** [nbg_library.json](nbg_library.json)\n" ^
-    "- **Plain-Text Specification:** [output.txt](output.txt)\n\n" ^
-    render_sec_md ("sec-1", "1.", sec1_range_plain) ^
-    render_sec_md ("sec-2", "2.", sec2_range_plain) ^
-    render_sec_md ("sec-3", "3.", sec3_range_plain) ^
-    render_sec_md ("sec-4", "4.", sec4_range_plain) ^
-    render_sec_md ("sec-5", "5.", sec5_range_plain)
+    htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/newchecker.ML,\n                   set_theory_prover/program/types/typetheory.ML,\n                   set_theory_prover/program/types/foundations.ML,\n                   set_theory_prover/program/types/entries.ML\n     Generator:    set_theory_prover/program/html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use export_theory_db.ML\n" ^ htCommentClose ^ "\n\n# " ^ doc_title ^ "\n\n" ^ doc_subtitle ^ "\n\n- **Machine-Readable JSON Database:** [theory_db.json](theory_db.json)\n- **MKTD2-system Formulas-as-Types Markdown:** [nbg_library.md](nbg_library.md)\n- **MKTD2-system JSON Database:** [nbg_library.json](nbg_library.json)\n- **Plain-Text Specification:** [output.txt](output.txt)\n\n" ^ render_sec_md ("sec-1", "1.", sec1_range_plain) ^ render_sec_md ("sec-2", "2.", sec2_range_plain) ^ render_sec_md ("sec-3", "3.", sec3_range_plain) ^ render_sec_md ("sec-4", "4.", sec4_range_plain) ^ render_sec_md ("sec-5", "5.", sec5_range_plain)
   end;
 
 fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof_status), idx) =
@@ -3376,45 +2701,7 @@ fun render_symbols_page () =
         val sym_html = html_escape sym
         val sym_ansii = html_escape (trim_spaces (unicode_str_to_ansii sym))
       in
-        "      <tr id=\"sym-" ^ Int.toString idx ^ "\" class=\"external-row\">\n" ^
-        "        <td class=\"external-num\"><a href=\"" ^ full_href ^ "\" class=\"num-anchor\">" ^ html_escape target_num ^ "</a></td>\n" ^
-        "        <td class=\"external-entity\">\n" ^
-        "          <table class=\"internal-entity-table\">\n" ^
-        "            <tbody>\n" ^
-        "            <tr class=\"row-unicode\">\n" ^
-        "              <th class=\"field-name\">Symbol (Unicode)</th>\n" ^
-        "              <td class=\"field-value formula-cell\">\n" ^
-        "                <div class=\"formula-unicode\"><a href=\"" ^ full_href ^ "\" class=\"sym-link\">" ^ sym_html ^ "</a></div>\n" ^
-        "              </td>\n" ^
-        "            </tr>\n" ^
-        "            <tr class=\"row-latex\">\n" ^
-        "              <th class=\"field-name\">Symbol (LaTeX)</th>\n" ^
-        "              <td class=\"field-value formula-cell\">\n" ^
-        "                <div class=\"formula-latex\">\\(\\href{" ^ full_href ^ "}{" ^ ltx ^ "}\\) &nbsp; <code style=\"font-size:0.82rem; color:#94a3b8;\">" ^ html_escape ltx ^ "</code></div>\n" ^
-        "              </td>\n" ^
-        "            </tr>\n" ^
-        "            <tr class=\"row-ansii\">\n" ^
-        "              <th class=\"field-name\">Symbol (ASCII)</th>\n" ^
-        "              <td class=\"field-value formula-cell\">\n" ^
-        "                <div class=\"formula-ansii\"><a href=\"" ^ full_href ^ "\" class=\"sym-link\"><code>" ^ sym_ansii ^ "</code></a></div>\n" ^
-        "              </td>\n" ^
-        "            </tr>\n" ^
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">Category</th>\n" ^
-        "              <td class=\"field-value\"><span class=\"badge badge-def\">" ^ cat_label ^ "</span></td>\n" ^
-        "            </tr>\n" ^
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">Page</th>\n" ^
-        "              <td class=\"field-value entry-title-cell\"><a href=\"" ^ full_href ^ "\" class=\"sym-link\">" ^ html_escape desc ^ "</a> &mdash; <code>" ^ html_escape full_href ^ "</code></td>\n" ^
-        "            </tr>\n" ^
-        "            <tr>\n" ^
-        "              <th class=\"field-name\">Definition (Formal or Natural-Language)</th>\n" ^
-        "              <td class=\"field-value\">" ^ symbol_formal_or_natural_def (sym, href, desc) ^ "</td>\n" ^
-        "            </tr>\n" ^
-        "            </tbody>\n" ^
-        "          </table>\n" ^
-        "        </td>\n" ^
-        "      </tr>\n"
+        "      " ^ htTrA [htAttr "id" ("sym-" ^ Int.toString idx), htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" full_href, htAttr "class" "num-anchor"] (html_escape target_num)) ^ "\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Symbol (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (htAA [htAttr "href" full_href, htAttr "class" "sym-link"] sym_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Symbol (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] ("\\(\\href{" ^ full_href ^ "}{" ^ ltx ^ "}\\) &nbsp; " ^ htCodeA [htAttr "style" "font-size:0.82rem; color:#94a3b8;"] (html_escape ltx)) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Symbol (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (htAA [htAttr "href" full_href, htAttr "class" "sym-link"] (htCode sym_ansii)) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Category" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" "badge badge-def"] cat_label) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Page" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (htAA [htAttr "href" full_href, htAttr "class" "sym-link"] (html_escape desc) ^ " &mdash; " ^ htCode (html_escape full_href)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Definition (Formal or Natural-Language)") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (symbol_formal_or_natural_def (sym, href, desc)) ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
       end
 
     fun number_tagged _ [] = []
@@ -3427,31 +2714,12 @@ fun render_symbols_page () =
     val rows = List.map render_sym_row (number_tagged 1 tagged_all)
     val hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Symbols, Types &amp; Variables Architecture",
-      "Features 3 Dedicated Multi-Column Tables (<a href=\"#symbols-table\" style=\"color: #38bdf8;\">1. Symbols</a> &middot; <a href=\"#types-table\" style=\"color: #38bdf8;\">2. Types</a> &middot; <a href=\"#variables-table\" style=\"color: #38bdf8;\">3. Variables</a>) + Complete Token Registry (" ^ Int.toString (List.length tagged_all) ^ " entries) + <a href=\"symbols/index.html\" style=\"color: #38bdf8;\">" ^ personal_sym_count_str ^ " Symbol Pages</a>.",
+      "Features 3 Dedicated Multi-Column Tables (" ^ htAA [htAttr "href" "#symbols-table", htAttr "style" "color: #38bdf8;"] ("1. Symbols") ^ " &middot; " ^ htAA [htAttr "href" "#types-table", htAttr "style" "color: #38bdf8;"] ("2. Types") ^ " &middot; " ^ htAA [htAttr "href" "#variables-table", htAttr "style" "color: #38bdf8;"] ("3. Variables") ^ ") + Complete Token Registry (" ^ Int.toString (List.length tagged_all) ^ " entries) + " ^ htAA [htAttr "href" "symbols/index.html", htAttr "style" "color: #38bdf8;"] (personal_sym_count_str ^ " Symbol Pages") ^ ".",
       "",
       false
     )
     val body =
-      render_three_structured_tables () ^
-      "  <section class=\"manual-section\" id=\"symbols-index\">\n" ^
-      "    <div class=\"section-header\">\n" ^
-      "      <h2>4. Complete Algorithmic Token Registry (" ^ Int.toString (List.length tagged_all) ^ " Entries)</h2>\n" ^
-      "      <p class=\"section-desc\">Every symbol and type listed below is automatically recognized inside both Unicode and LaTeX formulas and hyperlinked either to its canonical kernel entry by plain-English name (<code>manual.html#EntryName</code>) or to its dedicated <strong>Symbol Page</strong> (<code>symbols/*.html</code>).</p>\n" ^
-      "    </div>\n" ^
-      "    <div class=\"table-container\">\n" ^
-      "      <table class=\"section-external-table\">\n" ^
-      "        <thead>\n" ^
-      "          <tr>\n" ^
-      "            <th class=\"col-num\">Target</th>\n" ^
-      "            <th class=\"col-entity\">Symbol Registry Record (Vertical Field Table)</th>\n" ^
-      "          </tr>\n" ^
-      "        </thead>\n" ^
-      "        <tbody>\n" ^
-      String.concat rows ^
-      "        </tbody>\n" ^
-      "      </table>\n" ^
-      "    </div>\n" ^
-      "  </section>\n"
+      render_three_structured_tables () ^ "  " ^ htSectionA [htAttr "class" "manual-section", htAttr "id" "symbols-index"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("4. Complete Algorithmic Token Registry (" ^ Int.toString (List.length tagged_all) ^ " Entries)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Every symbol and type listed below is automatically recognized inside both Unicode and LaTeX formulas and hyperlinked either to its canonical kernel entry by plain-English name (" ^ htCode "manual.html#EntryName" ^ ") or to its dedicated " ^ htStrong ("Symbol Page") ^ " (" ^ htCode "symbols/*.html" ^ ").") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-num"] "Target" ^ "\n            " ^ htThA [htAttr "class" "col-entity"] ("Symbol Registry Record (Vertical Field Table)") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ String.concat rows ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
   in
     hdr ^ body ^ html_footer
   end;
@@ -3506,11 +2774,7 @@ fun render_symbols_markdown () =
         "- **Definition**: " ^ def_txt ^ "\n\n"
       end
     val hdr =
-      "<!-- AUTO-GENERATED BY set_theory_prover/program/html_generator.ML -->\n" ^
-      "# Obelisk Proof Assistant \226\128\148 Algorithmic Symbol, Type & Variable Registry\n\n" ^
-      "Lightweight Markdown mirror of `generated/symbols.html` (" ^
-      Int.toString (List.length tagged_all) ^ " registered tokens and " ^
-      personal_sym_count_str ^ " symbol reference pages).\n\n"
+      htCommentOpen ^ " AUTO-GENERATED BY set_theory_prover/program/html_generator.ML " ^ htCommentClose ^ "\n" ^ ("# Obelisk Proof Assistant " ^ gEmDash ^ " Algorithmic Symbol, Type & Variable Registry\n\n") ^ "Lightweight Markdown mirror of `generated/symbols.html` (" ^ Int.toString (List.length tagged_all) ^ " registered tokens and " ^ personal_sym_count_str ^ " symbol reference pages).\n\n"
   in
     hdr ^ String.concat (List.map render_row (number_tagged 1 tagged_all))
   end;
@@ -3525,99 +2789,7 @@ fun render_changelog_page () =
       false
     )
     val body =
-      "  <section class=\"manual-section\" id=\"changelog\">\n" ^
-      "    <div class=\"section-header\">\n" ^
-      "      <h2>Changelog &amp; Revision History</h2>\n" ^
-      "      <p class=\"section-desc\">Tracking all formal kernel entity additions, renumberings, and presentation pipeline enhancements across MKTD1-system (MKTD1-prover, MKTD1-theory) and MKTD2-system (MKTD2-prover, MKTD2-theory).</p>\n" ^
-      "    </div>\n" ^
-      "    <div class=\"table-container\">\n" ^
-      "      <table class=\"section-external-table\">\n" ^
-      "        <thead>\n" ^
-      "          <tr>\n" ^
-      "            <th class=\"col-num\">Release</th>\n" ^
-      "            <th class=\"col-entity\">Changelog Record (Internal Table)</th>\n" ^
-      "          </tr>\n" ^
-      "        </thead>\n" ^
-      "        <tbody>\n" ^
-      "          <tr id=\"rel-1-5-0\" class=\"external-row\">\n" ^
-      "            <td class=\"external-num\"><a href=\"#rel-1-5-0\" class=\"num-anchor\">1.5.0</a></td>\n" ^
-      "            <td class=\"external-entity\">\n" ^
-      "              <table class=\"internal-entity-table\">\n" ^
-      "                <tbody>\n" ^
-      "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.5.0 &mdash; " ^ build_date_ymd ^ "</strong> (Build <code>" ^ build_hash ^ "</code>, Built on <code>" ^ build_datetime_display ^ "</code>)</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Gentzen Inference Bar &amp; Term Sort</th><td class=\"field-value\">Rendered primitive and derived inference rules (1.14, 2.04&ndash;2.06) with a true horizontal Gentzen inference line across LaTeX (<code>\\dfrac</code>), HTML Unicode, and ASCII, and standardized the polymorphic term-expression sort name to <code>Term</code> (<code>Term.Expression</code>).</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Catalog Audit (1.01&ndash;5.02) &amp; Dynamic Build Timestamps</th><td class=\"field-value\">Aligned brace nesting in 3.51 <code>DefClassLists</code> with 3.76&ndash;3.78 <code>DefDunaevOrderedPair</code>, corrected 3.64 <code>DefIsCardinal</code> to Definition and 4.02 antiquotation <code>&LeftDoubleBracket;A&RightDoubleBracket;</code>, grounded <code>&empty; set</code> explicitly in 3.57 <code>AxmOmegaIsSet</code> and 3.12 <code>AxmHeredity</code>, and enabled automatic UTC build timestamps and Git commit hash generation.</td></tr>\n" ^
-      "                </tbody>\n" ^
-      "              </table>\n" ^
-      "            </td>\n" ^
-      "          </tr>\n" ^
-      "          <tr id=\"rel-1-4-0\" class=\"external-row\">\n" ^
-      "            <td class=\"external-num\"><a href=\"#rel-1-4-0\" class=\"num-anchor\">1.4.0</a></td>\n" ^
-      "            <td class=\"external-entity\">\n" ^
-      "              <table class=\"internal-entity-table\">\n" ^
-      "                <tbody>\n" ^
-      "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.4.0 &mdash; 2026-11-20</strong></td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Transfinite Recursion &amp; Von Neumann Hierarchy</th><td class=\"field-value\">Formalized and verified the NBG/MK Transfinite Recursion Theorem on <code>On</code> and the Von Neumann Cumulative Hierarchy <code>V_&alpha;</code> in both <code>MKTD1-system</code> (entries 3.91&ndash;3.98: <code>DefDomainRestriction</code>, <code>DefTransfiniteApproximation</code>, <code>DefTransfiniteRecursionGraph</code>, <code>DefVonNeumannStepGenerator</code>, <code>ThmTransfiniteApproxCoherence</code>, <code>ThmTransfiniteRecursionEquation</code>, <code>ThmTransfiniteRecursionUniqueness</code>, <code>ThmVonNeumannHierarchyByTransfiniteRecursion</code>) and <code>MKTD2-system</code> (<code>NBG-226</code>&ndash;<code>NBG-230</code>).</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Reduced Variable Substitution &amp; Dependent Bridges</th><td class=\"field-value\">Defined the class conditional <code>SubstVar(t, x, v)</code> = IF v = x THEN t ELSE v FI (intended as atomic substitution on codes of variables; the link through Enc is not formalised) inside <code>MKTD1-theory</code> (entries 4.07 <code>DefReducedVarSubst</code> and 4.08 <code>ThmReducedVarSubstLaws</code>) and <code>MKTD2-theory</code> (<code>NBG-233</code>, <code>NBG-235</code>, <code>NBG-236</code>), dependent &Sigma;/&Pi; family bridges (<code>NBG-231</code>&ndash;<code>NBG-232</code>), and unary vs. binary intersection inclusion (<code>NBG-234</code>).</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Complete Section 3 Theorem Verification &amp; Axioms Used Audit</th><td class=\"field-value\">Replaced all Section 3 theorem AST placeholders with machine-checked <code>Thm</code> witnesses (3.11, 3.18, 3.37, 3.39, 3.58&ndash;3.67, 3.71, 3.77&ndash;3.78, plus <code>NBG-237</code>&ndash;<code>NBG-239</code>), standardized theorem status to <code>Verified</code>, and added automatic <strong>Axioms Used</strong>, <strong>Definitions Used</strong>, and <strong>Kernel Prf Nodes</strong> rows to every theorem.</td></tr>\n" ^
-      "                </tbody>\n" ^
-      "              </table>\n" ^
-      "            </td>\n" ^
-      "          </tr>\n" ^
-      "          <tr id=\"rel-1-3-0\" class=\"external-row\">\n" ^
-      "            <td class=\"external-num\"><a href=\"#rel-1-3-0\" class=\"num-anchor\">1.3.0</a></td>\n" ^
-      "            <td class=\"external-entity\">\n" ^
-      "              <table class=\"internal-entity-table\">\n" ^
-      "                <tbody>\n" ^
-      "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.3.0 &mdash; 2026-11-08</strong></td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Soundness Resolution (Ticket T1)</th><td class=\"field-value\">Resolved Tarski/L&ouml;b risk by retaining soundness axiom exclusively for the non-r.e. theory of the intended model &Fscr; (<code>RulSoundnessOfFullTheory</code> 3.72). Omitted base theory &Tscr; soundness to prevent contradiction with G&ouml;del's 2nd Incompleteness and L&ouml;b's Theorem. Documented metatheoretic status (+1 metalogic) and evaluation sublanguage Fm<sub>0</sub>.</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Completeness Decoupling (Ticket T2)</th><td class=\"field-value\">Decoupled entry 3.74 into two distinct axiomatic entries: Semantic Completeness of &Fscr; (<code>StmSemanticCompletenessOfFullTheory</code> 3.73, eval(&phi;) &rarr; &Fscr; &vdash; &phi;) and Negation-Completeness of &Fscr; (<code>StmNegationCompletenessOfFullTheory</code> 3.74, &not;(&Fscr; &vdash; &not;&phi;) &rarr; &Fscr; &vdash; &phi;). Corrected classifications from Definition to Axiom and updated verification tags to Postulated (Kernel Axiom).</td></tr>\n" ^
-      "                </tbody>\n" ^
-      "              </table>\n" ^
-      "            </td>\n" ^
-      "          </tr>\n" ^
-      "          <tr id=\"rel-1-2-0\" class=\"external-row\">\n" ^
-      "            <td class=\"external-num\"><a href=\"#rel-1-2-0\" class=\"num-anchor\">1.2.0</a></td>\n" ^
-      "            <td class=\"external-entity\">\n" ^
-      "              <table class=\"internal-entity-table\">\n" ^
-      "                <tbody>\n" ^
-      "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.2.0 &mdash; 2026-11-08</strong> (Build <code>918ea9f</code>)</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Build Provenance</th><td class=\"field-value\">Every generated page footer displays build hash, date, generator provenance, and direct links to source lines and changelog (Ticket W6).</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Source Line Links</th><td class=\"field-value\">Every kernel entity links directly to its definition line in <code>set_theory_prover/program/types/entries.ML</code> (Ticket W6).</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Proof Walkthroughs</th><td class=\"field-value\">Detailed constructor typing rules (ELam, EFn, ECompr, EFst, EApp, ESnd) and derived types, plus worked non-absurdity example <code>thm_inter_subset_left</code> (Ticket T7).</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Notation Disambiguation</th><td class=\"field-value\">Disambiguated <code>&LeftDoubleBracket; &RightDoubleBracket;</code> (antiquotation vs model evaluation), <code>[ ]</code> (relational image vs Dunaev class-lists vs premise lists), and <code>Set(X)</code> vs <code>isSet(X)</code>. Defined Contexts &Delta; vs &Gamma; at first use (Ticket T6).</td></tr>\n" ^
-      "                </tbody>\n" ^
-      "              </table>\n" ^
-      "            </td>\n" ^
-      "          </tr>\n" ^
-      "          <tr id=\"rel-1-1-0\" class=\"external-row\">\n" ^
-      "            <td class=\"external-num\"><a href=\"#rel-1-1-0\" class=\"num-anchor\">1.1.0</a></td>\n" ^
-      "            <td class=\"external-entity\">\n" ^
-      "              <table class=\"internal-entity-table\">\n" ^
-      "                <tbody>\n" ^
-      "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.1.0 &mdash; 2026-10-24</strong></td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Added Entities</th><td class=\"field-value\">Added Dunaev Tagged Ordered Pairs (<code>DefDunaevOrderedPair</code> 3.76, <code>ThmDunaevFirstProjection</code> 3.77, <code>ThmDunaevSecondProjection</code> 3.78) and Dunaev Class-Lists (<code>DefClassLists</code> 3.39).</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Renumbered Entities</th><td class=\"field-value\">Appended Dunaev pair definitions after Tarski-Grothendieck Universes (3.66) as 3.76&ndash;3.78; Metalogical Laws shifted to Section 4 (4.01&ndash;4.06) and Incompleteness to Section 5 (5.01&ndash;5.02).</td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">MKTD2-system Library</th><td class=\"field-value\">Published 100 mechanically type-checked lambda-term records (77 Derived Theorems + 16 Definitions + 7 Axioms) in <code>nbg_library.html</code>.</td></tr>\n" ^
-      "                </tbody>\n" ^
-      "              </table>\n" ^
-      "            </td>\n" ^
-      "          </tr>\n" ^
-      "          <tr id=\"rel-1-0-0\" class=\"external-row\">\n" ^
-      "            <td class=\"external-num\"><a href=\"#rel-1-0-0\" class=\"num-anchor\">1.0.0</a></td>\n" ^
-      "            <td class=\"external-entity\">\n" ^
-      "              <table class=\"internal-entity-table\">\n" ^
-      "                <tbody>\n" ^
-      "                  <tr><th class=\"field-name\">Version &amp; Date</th><td class=\"field-value\"><strong>v1.0.0 &mdash; 2026-09-15</strong></td></tr>\n" ^
-      "                  <tr><th class=\"field-name\">Initial Release</th><td class=\"field-value\">Complete formalization of Morse-Kelley class theory with Tarski-Grothendieck universes across Sections 1&ndash;5 (106 verified kernel records).</td></tr>\n" ^
-      "                </tbody>\n" ^
-      "              </table>\n" ^
-      "            </td>\n" ^
-      "          </tr>\n" ^
-      "        </tbody>\n" ^
-      "      </table>\n" ^
-      "    </div>\n" ^
-      "  </section>\n"
+      "  " ^ htSectionA [htAttr "class" "manual-section", htAttr "id" "changelog"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("Changelog &amp; Revision History") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Tracking all formal kernel entity additions, renumberings, and presentation pipeline enhancements across MKTD1-system (MKTD1-prover, MKTD1-theory) and MKTD2-system (MKTD2-prover, MKTD2-theory).") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-num"] "Release" ^ "\n            " ^ htThA [htAttr "class" "col-entity"] ("Changelog Record (Internal Table)") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n          " ^ htTrA [htAttr "id" "rel-1-5-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-5-0", htAttr "class" "num-anchor"] "1.5.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.5.0 &mdash; " ^ build_date_ymd) ^ " (Build " ^ htCode build_hash ^ ", Built on " ^ htCode build_datetime_display ^ ")")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Gentzen Inference Bar &amp; Term Sort") ^ htTdA [htAttr "class" "field-value"] ("Rendered primitive and derived inference rules (1.14, 2.04&ndash;2.06) with a true horizontal Gentzen inference line across LaTeX (" ^ htCode "\\dfrac" ^ "), HTML Unicode, and ASCII, and standardized the polymorphic term-expression sort name to " ^ htCode "Term" ^ " (" ^ htCode "Term.Expression" ^ ").")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Catalog Audit (1.01&ndash;5.02) &amp; Dynamic Build Timestamps") ^ htTdA [htAttr "class" "field-value"] ("Aligned brace nesting in 3.51 " ^ htCode "DefClassLists" ^ " with 3.76&ndash;3.78 " ^ htCode "DefDunaevOrderedPair" ^ ", corrected 3.64 " ^ htCode "DefIsCardinal" ^ " to Definition and 4.02 antiquotation " ^ htCode "&LeftDoubleBracket;A&RightDoubleBracket;" ^ ", grounded " ^ htCode ("&empty; set") ^ " explicitly in 3.57 " ^ htCode "AxmOmegaIsSet" ^ " and 3.12 " ^ htCode "AxmHeredity" ^ ", and enabled automatic UTC build timestamps and Git commit hash generation.")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "id" "rel-1-4-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-4-0", htAttr "class" "num-anchor"] "1.4.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.4.0 &mdash; 2026-11-20"))) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Transfinite Recursion &amp; Von Neumann Hierarchy") ^ htTdA [htAttr "class" "field-value"] ("Formalized and verified the NBG/MK Transfinite Recursion Theorem on " ^ htCode "On" ^ " and the Von Neumann Cumulative Hierarchy " ^ htCode "V_&alpha;" ^ " in both " ^ htCode "MKTD1-system" ^ " (entries 3.91&ndash;3.98: " ^ htCode "DefDomainRestriction" ^ ", " ^ htCode "DefTransfiniteApproximation" ^ ", " ^ htCode "DefTransfiniteRecursionGraph" ^ ", " ^ htCode "DefVonNeumannStepGenerator" ^ ", " ^ htCode "ThmTransfiniteApproxCoherence" ^ ", " ^ htCode "ThmTransfiniteRecursionEquation" ^ ", " ^ htCode "ThmTransfiniteRecursionUniqueness" ^ ", " ^ htCode "ThmVonNeumannHierarchyByTransfiniteRecursion" ^ ") and " ^ htCode "MKTD2-system" ^ " (" ^ htCode "NBG-226" ^ "&ndash;" ^ htCode "NBG-230" ^ ").")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Reduced Variable Substitution &amp; Dependent Bridges") ^ htTdA [htAttr "class" "field-value"] ("Defined the class conditional " ^ htCode ("SubstVar(t, x, v)") ^ " = IF v = x THEN t ELSE v FI (intended as atomic substitution on codes of variables; the link through Enc is not formalised) inside " ^ htCode "MKTD1-theory" ^ " (entries 4.07 " ^ htCode "DefReducedVarSubst" ^ " and 4.08 " ^ htCode "ThmReducedVarSubstLaws" ^ ") and " ^ htCode "MKTD2-theory" ^ " (" ^ htCode "NBG-233" ^ ", " ^ htCode "NBG-235" ^ ", " ^ htCode "NBG-236" ^ "), dependent &Sigma;/&Pi; family bridges (" ^ htCode "NBG-231" ^ "&ndash;" ^ htCode "NBG-232" ^ "), and unary vs. binary intersection inclusion (" ^ htCode "NBG-234" ^ ").")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Complete Section 3 Theorem Verification &amp; Axioms Used Audit") ^ htTdA [htAttr "class" "field-value"] ("Replaced all Section 3 theorem AST placeholders with machine-checked " ^ htCode "Thm" ^ " witnesses (3.11, 3.18, 3.37, 3.39, 3.58&ndash;3.67, 3.71, 3.77&ndash;3.78, plus " ^ htCode "NBG-237" ^ "&ndash;" ^ htCode "NBG-239" ^ "), standardized theorem status to " ^ htCode "Verified" ^ ", and added automatic " ^ htStrong ("Axioms Used") ^ ", " ^ htStrong ("Definitions Used") ^ ", and " ^ htStrong ("Kernel Prf Nodes") ^ " rows to every theorem.")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "id" "rel-1-3-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-3-0", htAttr "class" "num-anchor"] "1.3.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.3.0 &mdash; 2026-11-08"))) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Soundness Resolution (Ticket T1)") ^ htTdA [htAttr "class" "field-value"] ("Resolved Tarski/L&ouml;b risk by retaining soundness axiom exclusively for the non-r.e. theory of the intended model &Fscr; (" ^ htCode "RulSoundnessOfFullTheory" ^ " 3.72). Omitted base theory &Tscr; soundness to prevent contradiction with G&ouml;del's 2nd Incompleteness and L&ouml;b's Theorem. Documented metatheoretic status (+1 metalogic) and evaluation sublanguage Fm" ^ htSub "0" ^ ".")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Completeness Decoupling (Ticket T2)") ^ htTdA [htAttr "class" "field-value"] ("Decoupled entry 3.74 into two distinct axiomatic entries: Semantic Completeness of &Fscr; (" ^ htCode "StmSemanticCompletenessOfFullTheory" ^ " 3.73, eval(&phi;) &rarr; &Fscr; &vdash; &phi;) and Negation-Completeness of &Fscr; (" ^ htCode "StmNegationCompletenessOfFullTheory" ^ " 3.74, &not;(&Fscr; &vdash; &not;&phi;) &rarr; &Fscr; &vdash; &phi;). Corrected classifications from Definition to Axiom and updated verification tags to Postulated (Kernel Axiom).")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "id" "rel-1-2-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-2-0", htAttr "class" "num-anchor"] "1.2.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.2.0 &mdash; 2026-11-08") ^ " (Build " ^ htCode "918ea9f" ^ ")")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Build Provenance") ^ htTdA [htAttr "class" "field-value"] ("Every generated page footer displays build hash, date, generator provenance, and direct links to source lines and changelog (Ticket W6).")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Source Line Links") ^ htTdA [htAttr "class" "field-value"] ("Every kernel entity links directly to its definition line in " ^ htCode "set_theory_prover/program/types/entries.ML" ^ " (Ticket W6).")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Proof Walkthroughs") ^ htTdA [htAttr "class" "field-value"] ("Detailed constructor typing rules (ELam, EFn, ECompr, EFst, EApp, ESnd) and derived types, plus worked non-absurdity example " ^ htCode "thm_inter_subset_left" ^ " (Ticket T7).")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Notation Disambiguation") ^ htTdA [htAttr "class" "field-value"] ("Disambiguated " ^ htCode ("&LeftDoubleBracket; &RightDoubleBracket;") ^ " (antiquotation vs model evaluation), " ^ htCode ("[ ]") ^ " (relational image vs Dunaev class-lists vs premise lists), and " ^ htCode "Set(X)" ^ " vs " ^ htCode "isSet(X)" ^ ". Defined Contexts &Delta; vs &Gamma; at first use (Ticket T6).")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "id" "rel-1-1-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-1-0", htAttr "class" "num-anchor"] "1.1.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.1.0 &mdash; 2026-10-24"))) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Added Entities") ^ htTdA [htAttr "class" "field-value"] ("Added Dunaev Tagged Ordered Pairs (" ^ htCode "DefDunaevOrderedPair" ^ " 3.76, " ^ htCode "ThmDunaevFirstProjection" ^ " 3.77, " ^ htCode "ThmDunaevSecondProjection" ^ " 3.78) and Dunaev Class-Lists (" ^ htCode "DefClassLists" ^ " 3.39).")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Renumbered Entities") ^ htTdA [htAttr "class" "field-value"] ("Appended Dunaev pair definitions after Tarski-Grothendieck Universes (3.66) as 3.76&ndash;3.78; Metalogical Laws shifted to Section 4 (4.01&ndash;4.06) and Incompleteness to Section 5 (5.01&ndash;5.02).")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("MKTD2-system Library") ^ htTdA [htAttr "class" "field-value"] ("Published 100 mechanically type-checked lambda-term records (77 Derived Theorems + 16 Definitions + 7 Axioms) in " ^ htCode "nbg_library.html" ^ ".")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "id" "rel-1-0-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-0-0", htAttr "class" "num-anchor"] "1.0.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.0.0 &mdash; 2026-09-15"))) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Initial Release") ^ htTdA [htAttr "class" "field-value"] ("Complete formalization of Morse-Kelley class theory with Tarski-Grothendieck universes across Sections 1&ndash;5 (106 verified kernel records).")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
   in
     hdr ^ body ^ html_footer
   end;
@@ -3665,57 +2837,15 @@ fun render_generated_index_page () =
       ("25", "README.md", "Strictly ML-Generated Artifacts Directory Documentation", "Markdown Document", "export_certificates_and_bundles.ML", "Provenance, regeneration commands, and architectural documentation for obeliskproofassistant.github.io/generated/.")
     ]
     fun render_row (idx, rel, title, kind, gen, desc) =
-      "      <tr id=\"gen-" ^ idx ^ "\" class=\"external-row\">\n" ^
-      "        <td class=\"external-num\"><a href=\"" ^ rel ^ "\" class=\"num-anchor\">" ^ idx ^ "</a></td>\n" ^
-      "        <td class=\"external-entity\">\n" ^
-      "          <table class=\"internal-entity-table\">\n" ^
-      "            <tbody>\n" ^
-      "            <tr>\n" ^
-      "              <th class=\"field-name\">Artifact</th>\n" ^
-      "              <td class=\"field-value entry-title-cell\"><a href=\"" ^ rel ^ "\" class=\"sym-link\"><code>generated/" ^ html_escape rel ^ "</code> &mdash; " ^ html_escape title ^ "</a></td>\n" ^
-      "            </tr>\n" ^
-      "            <tr>\n" ^
-      "              <th class=\"field-name\">Format</th>\n" ^
-      "              <td class=\"field-value\"><span class=\"badge badge-def\">" ^ html_escape kind ^ "</span></td>\n" ^
-      "            </tr>\n" ^
-      "            <tr>\n" ^
-      "              <th class=\"field-name\">ML Provenance</th>\n" ^
-      "              <td class=\"field-value proof-cell\"><code>" ^ html_escape gen ^ "</code></td>\n" ^
-      "            </tr>\n" ^
-      "            <tr>\n" ^
-      "              <th class=\"field-name\">Description</th>\n" ^
-      "              <td class=\"field-value\">" ^ html_escape desc ^ "</td>\n" ^
-      "            </tr>\n" ^
-      "            </tbody>\n" ^
-      "          </table>\n" ^
-      "        </td>\n" ^
-      "      </tr>\n"
+      "      " ^ htTrA [htAttr "id" ("gen-" ^ idx), htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" rel, htAttr "class" "num-anchor"] idx) ^ "\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Artifact" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (htAA [htAttr "href" rel, htAttr "class" "sym-link"] (htCode ("generated/" ^ html_escape rel) ^ " &mdash; " ^ html_escape title)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Format" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" "badge badge-def"] (html_escape kind)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("ML Provenance") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htCode (html_escape gen)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Description" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (html_escape desc) ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
     val hdr = make_html_header (
-      "Obelisk Proof Assistant &mdash; Strictly ML-Generated Artifacts Directory (<code>generated/</code>)",
-      "Every file in <code>obeliskproofassistant.github.io/generated/</code> is emitted exclusively by Standard ML scripts in <code>set_theory_prover/program/</code> (User Directive #17).",
+      ("Obelisk Proof Assistant &mdash; Strictly ML-Generated Artifacts Directory (" ^ htCode "generated/" ^ ")"),
+      ("Every file in " ^ htCode "obeliskproofassistant.github.io/generated/" ^ " is emitted exclusively by Standard ML scripts in " ^ htCode "set_theory_prover/program/" ^ " (User Directive #17)."),
       "",
       false
     )
     val body =
-      "  <section class=\"manual-section\" id=\"generated-index\">\n" ^
-      "    <div class=\"section-header\">\n" ^
-      "      <h2>ML-Generated Output Registry (" ^ Int.toString (List.length files) ^ " Primary Artifacts + " ^ total_entry_count_str ^ " Standalone Entry Pages + " ^ personal_sym_count_str ^ " Symbol Pages)</h2>\n" ^
-      "      <p class=\"section-desc\">AI processes are strictly forbidden to edit any file inside <code>generated/</code> directly; all outputs are produced by running <code>poly -q --use html_generator.ML</code>, <code>poly -q --use nbg_html_generator.ML</code>, and <code>poly -q --use export_certificates_and_bundles.ML</code>.</p>\n" ^
-      "    </div>\n" ^
-      "    <div class=\"table-container\">\n" ^
-      "      <table class=\"section-external-table\">\n" ^
-      "        <thead>\n" ^
-      "          <tr>\n" ^
-      "            <th class=\"col-num\">ID</th>\n" ^
-      "            <th class=\"col-entity\">Generated Artifact Record (Vertical Field Table)</th>\n" ^
-      "          </tr>\n" ^
-      "        </thead>\n" ^
-      "        <tbody>\n" ^
-      String.concat (List.map render_row files) ^
-      "        </tbody>\n" ^
-      "      </table>\n" ^
-      "    </div>\n" ^
-      "  </section>\n"
+      "  " ^ htSectionA [htAttr "class" "manual-section", htAttr "id" "generated-index"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("ML-Generated Output Registry (" ^ Int.toString (List.length files) ^ " Primary Artifacts + " ^ total_entry_count_str ^ " Standalone Entry Pages + " ^ personal_sym_count_str ^ " Symbol Pages)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("AI processes are strictly forbidden to edit any file inside " ^ htCode "generated/" ^ " directly; all outputs are produced by running " ^ htCode ("poly -q --use html_generator.ML") ^ ", " ^ htCode ("poly -q --use nbg_html_generator.ML") ^ ", and " ^ htCode ("poly -q --use export_certificates_and_bundles.ML") ^ ".") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-num"] "ID" ^ "\n            " ^ htThA [htAttr "class" "col-entity"] ("Generated Artifact Record (Vertical Field Table)") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ String.concat (List.map render_row files) ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
   in
     hdr ^ body ^ html_footer
   end;
@@ -3803,7 +2933,7 @@ val _ =
     (* 2. MKTD1-system Page (generated/variant1.html) *)
     val v1_hdr = make_html_header (
       "MKTD1-system / MKTD1-prover: Sequent Calculus &amp; Typed AST Kernel (newchecker.ML)",
-      "Morse-Kelley + Tarski + Dunaev (<strong>MKTD1-theory</strong>, <strong>MKTD1-framework</strong>) statements about classes enriched with kernel AST sorts (<code>Fm_Expre</code>, <code>Class_Expre</code>, <code>Stmt</code>, <code>Ctx</code>, <code>Theory</code>, <code>Prf</code>, <code>Class</code>). Generated directly from <code>newchecker.ML</code>.",
+      ("Morse-Kelley + Tarski + Dunaev (" ^ htStrong "MKTD1-theory" ^ ", " ^ htStrong "MKTD1-framework" ^ ") statements about classes enriched with kernel AST sorts (" ^ htCode "Fm_Expre" ^ ", " ^ htCode "Class_Expre" ^ ", " ^ htCode "Stmt" ^ ", " ^ htCode "Ctx" ^ ", " ^ htCode "Theory" ^ ", " ^ htCode "Prf" ^ ", " ^ htCode "Class" ^ "). Generated directly from " ^ htCode "newchecker.ML" ^ "."),
       "",
       true
     )
@@ -3815,7 +2945,7 @@ val _ =
     val proofs_grouped = group_by_section_base "manual.html" thm_rul_entries
     val proofs_hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Theorems &amp; Inference Rules Gallery",
-      "Generated directly from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code> (" ^ Int.toString (List.length thm_rul_entries) ^ " theorems and inference rules; the Verification line of each entry says whether it is kernel-checked or rests on an unchecked postulate).",
+      "Generated directly from " ^ htCode "set_theory_prover/program/newchecker.ML" ^ " via " ^ htCode "html_generator.ML" ^ " (" ^ Int.toString (List.length thm_rul_entries) ^ " theorems and inference rules; the Verification line of each entry says whether it is kernel-checked or rests on an unchecked postulate).",
       "",
       false
     )
@@ -3823,7 +2953,7 @@ val _ =
     val _ = write_both "proofs.html" (proofs_hdr ^ render_sections proofs_grouped ^ html_footer)
     val _ = write_both "proofs.txt" proofs_plain
     val _ = write_both "proofs.md" (render_markdown_catalog (
-      "Obelisk Proof Assistant \226\128\148 Theorems & Inference Rules Gallery (MKTD1-system)",
+      ("Obelisk Proof Assistant " ^ gEmDash ^ " Theorems & Inference Rules Gallery (MKTD1-system)"),
       "Agent-friendly Markdown edition of all " ^ Int.toString (List.length thm_rul_entries) ^ " kernel theorems and inference rules in `MKTD1-system`.",
       thm_rul_entries
     ))
@@ -3838,15 +2968,15 @@ val _ =
     val dep_entries = List.filter is_dep_entry all_kernel_entries
     val dep_grouped = group_by_section_base "manual.html" dep_entries
     val dep_hdr = make_html_header (
-      "Obelisk Proof Assistant &mdash; Dependent Types, Families, \206\163/\206\160 &amp; Universes",
-      "Directly generated from <code>newchecker.ML</code> via <code>types/order_dependent_types.txt</code>.",
+      ("Obelisk Proof Assistant &mdash; Dependent Types, Families, " ^ gGreekCapSigma ^ "/" ^ gGreekCapPi ^ " &amp; Universes"),
+      ("Directly generated from " ^ htCode "newchecker.ML" ^ " via " ^ htCode "types/order_dependent_types.txt" ^ "."),
       "",
       false
     )
     val _ = write_both "dependent_types.html" (dep_hdr ^ render_sections dep_grouped ^ html_footer)
     val _ = write_both "dependent_types.txt" (plain_header ^ String.concat (List.map render_plain_text_entry dep_entries))
     val _ = write_both "dependent_types.md" (render_markdown_catalog (
-      "Obelisk Proof Assistant \226\128\148 Dependent Types, Families, \206\163/\206\160 & Universes",
+      ("Obelisk Proof Assistant " ^ gEmDash ^ " Dependent Types, Families, " ^ gGreekCapSigma ^ "/" ^ gGreekCapPi ^ " & Universes"),
       "Directly generated from `newchecker.ML` via `types/order_dependent_types.txt`.",
       dep_entries
     ))
@@ -3862,14 +2992,14 @@ val _ =
     val meta_grouped = group_by_section_base "manual.html" meta_entries
     val meta_hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Metatheory, Explicit Substitution &amp; Incompleteness",
-      "Directly generated from <code>newchecker.ML</code> via <code>types/order_metatheory.txt</code> (" ^ sec4_range_html ^ " and " ^ sec5_range_html ^ ").",
+      "Directly generated from " ^ htCode "newchecker.ML" ^ " via " ^ htCode "types/order_metatheory.txt" ^ " (" ^ sec4_range_html ^ " and " ^ sec5_range_html ^ ").",
       "",
       false
     )
     val _ = write_both "metatheory.html" (meta_hdr ^ render_sections meta_grouped ^ html_footer)
     val _ = write_both "metatheory.txt" (plain_header ^ String.concat (List.map render_plain_text_entry meta_entries))
     val _ = write_both "metatheory.md" (render_markdown_catalog (
-      "Obelisk Proof Assistant \226\128\148 Metatheory, Explicit Substitution & Incompleteness",
+      ("Obelisk Proof Assistant " ^ gEmDash ^ " Metatheory, Explicit Substitution & Incompleteness"),
       "Directly generated from `newchecker.ML` via `types/order_metatheory.txt`.",
       meta_entries
     ))
@@ -3890,7 +3020,7 @@ val _ =
       let
         val sec_hdr = make_html_header (
           "Obelisk Entity Database &mdash; " ^ sec_title,
-          sec_desc ^ " (Generated directly from <code>newchecker.ML</code> via <code>html_generator.ML</code>).",
+          sec_desc ^ " (Generated directly from " ^ htCode "newchecker.ML" ^ " via " ^ htCode "html_generator.ML" ^ ").",
           "../",
           true
         )
@@ -3902,7 +3032,7 @@ val _ =
     (* 8. Individual Standalone Entry Pages (generated/proofs/<ename>.html, generated/proofs/item-<num>.html & generated/proofs/index.html) *)
     val proofs_idx_hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Standalone Entity &amp; Certificate Pages (" ^ full_range_html ^ ")",
-      "All " ^ total_entry_count_str ^ " kernel entries generated directly from <code>set_theory_prover/program/newchecker.ML</code>.",
+      "All " ^ total_entry_count_str ^ " kernel entries generated directly from " ^ htCode "set_theory_prover/program/newchecker.ML" ^ ".",
       "../",
       true
     )
@@ -3919,7 +3049,7 @@ val _ =
         val row_html = render_entry_row_ctx true "../manual.html" e
         val item_hdr = make_html_header (
           clean_num ^ " " ^ clean_title,
-          clean_status ^ " <code>" ^ ename ^ "</code> in section " ^ sec_title ^ " &mdash; <a href=\"../manual.html#" ^ ename ^ "\" style=\"color: #38bdf8;\">see it in the list of all entries</a>",
+          clean_status ^ " " ^ htCode ename ^ " in section " ^ sec_title ^ " &mdash; " ^ htAA [htAttr "href" ("../manual.html#" ^ ename), htAttr "style" "color: #38bdf8;"] ("see it in the list of all entries"),
           "../",
           false
         )

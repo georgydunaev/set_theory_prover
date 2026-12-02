@@ -59,6 +59,7 @@ class TestNBGKernelSoundnessBounds(unittest.TestCase):
 
     def test_dunaev_pair_injectivity_kernel_proof(self):
         script = f"""
+use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
 open NBGCompiler;
@@ -88,6 +89,7 @@ OS.Process.exit OS.Process.success;
 
     def test_proper_class_on_cannot_instantiate_set_quantifiers(self):
         script = f"""
+use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
 open NBGCompiler;
 
@@ -129,6 +131,7 @@ OS.Process.exit OS.Process.success;
         for name, src in sources.items():
             escaped = src.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
             script = f"""
+use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'nbg_surface_compiler.ML')}";
 open NBGCompiler;
@@ -181,6 +184,7 @@ theorem bad_free_class : Y = Y =
     def test_unclassified_free_variable_cannot_instantiate_set_quantifiers(self):
         """Unclassified free variables in open terms cannot instantiate Set quantifiers or pack into Set existentials (Ticket #7575)."""
         script = f"""
+use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
 open NBGCompiler;
 
@@ -207,6 +211,7 @@ OS.Process.exit OS.Process.success;
 
     def test_comprehension_quantifier_bounds_nbg_vs_mk(self):
         script = f"""
+use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
 use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
 open NBGCompiler;
 

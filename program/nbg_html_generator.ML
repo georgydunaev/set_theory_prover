@@ -16,7 +16,7 @@
     - Unicode formula view is the default across all generated pages.
 **)
 
-use "dependent_syntax.ML";
+use "libs/unicodedefs.ML"; use "dependent_syntax.ML";
 use "dependent_eval.ML";
 use "dependent_typechecker.ML";
 use "verified_theorems.ML";
@@ -159,7 +159,7 @@ fun linkify_unicode_html_base base_href s =
           else j
         end
     fun wrap_link href title txt =
-      "<a href=\"" ^ resolve_sym_href base_href href ^ "\" class=\"sym-link\" title=\"" ^ title ^ "\">" ^ txt ^ "</a>"
+      htAA [htAttr "href" (resolve_sym_href base_href href), htAttr "class" "sym-link", htAttr "title" title] txt
     fun loop i bstack acc =
       if i >= len then String.concat (List.rev acc)
       else
@@ -194,7 +194,7 @@ fun linkify_unicode_html_base base_href s =
                 case bstack of
                     BraceComprehension :: _ =>
                       ("symbols/class-comprehension.html",
-                       "Class comprehension separator | in { x | \207\151 } (AST constructor: CpKappa, binder)")
+                       ("Class comprehension separator | in { x | " ^ gGreekKaiSymbol ^ " } (AST constructor: CpKappa, binder)"))
                   | _ =>
                       ("symbols/card-op.html",
                        "Cardinality / equinumerosity |C| (AST constructor: CpCard, functional symbol)")
@@ -342,17 +342,17 @@ in
       | TClass => "Class"
       | TNat => "Nat"
       | Var x => x
-      | Const "EmptySet" => "\226\136\133"
-      | Const "omega" => "\207\137"
-      | Const "False" => "\240\157\159\152"
-      | Const "True" => "\240\157\159\153"
+      | Const "EmptySet" => gEmptySet
+      | Const "omega" => gGreekSmallOmega
+      | Const "False" => gMathDoubleStruckDigitZero
+      | Const "True" => gMathDoubleStruckDigitOne
       | Const c => c
       | NatLit n => Int.toString n
       | Succ n => "succ(" ^ term_to_unicode n ^ ")"
       | App (App (Const "In", x), y) =>
-          "(" ^ term_to_unicode x ^ " \226\136\136 " ^ term_to_unicode y ^ ")"
+          "(" ^ term_to_unicode x ^ (" " ^ gElementOf ^ " ") ^ term_to_unicode y ^ ")"
       | App (App (Const "Subset", x), y) =>
-          "(" ^ term_to_unicode x ^ " \226\138\134 " ^ term_to_unicode y ^ ")"
+          "(" ^ term_to_unicode x ^ (" " ^ gSubsetOfOrEqualTo ^ " ") ^ term_to_unicode y ^ ")"
       | App (Const "Set", x) =>
           "set(" ^ term_to_unicode x ^ ")"
       | App (Const "Proper", x) =>
@@ -368,21 +368,21 @@ in
       | Id (_, x, y) =>
           "(" ^ term_to_unicode x ^ " = " ^ term_to_unicode y ^ ")"
       | Pi ("_", a, Const "False") =>
-          "(" ^ paren_quant a ^ " \226\134\146 \240\157\159\152)"
+          "(" ^ paren_quant a ^ (" " ^ gRightwardsArrow ^ " " ^ gMathDoubleStruckDigitZero ^ ")")
       | Pi ("_", a, b) =>
-          "(" ^ paren_quant a ^ " \226\134\146 " ^ term_to_unicode b ^ ")"
+          "(" ^ paren_quant a ^ (" " ^ gRightwardsArrow ^ " ") ^ term_to_unicode b ^ ")"
       | Pi (x, a, b) =>
-          "\206\160(" ^ x ^ ":" ^ term_to_unicode a ^ "), " ^ term_to_unicode b
+          (gGreekCapPi ^ "(") ^ x ^ ":" ^ term_to_unicode a ^ "), " ^ term_to_unicode b
       | Sigma ("_", a, b) =>
-          "(" ^ paren_quant a ^ " \195\151 " ^ paren_quant b ^ ")"
+          "(" ^ paren_quant a ^ (" " ^ gMultiplicationSign ^ " ") ^ paren_quant b ^ ")"
       | Sigma (x, a, b) =>
-          "\206\163(" ^ x ^ ":" ^ term_to_unicode a ^ "), " ^ term_to_unicode b
+          (gGreekCapSigma ^ "(") ^ x ^ ":" ^ term_to_unicode a ^ "), " ^ term_to_unicode b
       | Refine (x, a, p) =>
           "{" ^ x ^ ":" ^ term_to_unicode a ^ " | " ^ term_to_unicode p ^ "}"
       | Lam (x, a, body) =>
-          "(\206\187(" ^ x ^ ":" ^ term_to_unicode a ^ "). " ^ term_to_unicode body ^ ")"
+          ("(" ^ gGreekSmallLamda ^ "(") ^ x ^ ":" ^ term_to_unicode a ^ "). " ^ term_to_unicode body ^ ")"
       | Pair (e1, e2) =>
-          "\226\159\168" ^ term_to_unicode e1 ^ ", " ^ term_to_unicode e2 ^ "\226\159\169"
+          gMathLeftAngleBracket ^ term_to_unicode e1 ^ ", " ^ term_to_unicode e2 ^ gMathRightAngleBracket
       | Fst e => "fst(" ^ term_to_unicode e ^ ")"
       | Snd e => "snd(" ^ term_to_unicode e ^ ")"
       | Refl x => "refl(" ^ term_to_unicode x ^ ")"
@@ -390,9 +390,9 @@ in
           "nat_rec(" ^ term_to_unicode p ^ ", " ^ term_to_unicode b ^ ", " ^ term_to_unicode s ^ ", " ^ term_to_unicode tr ^ ")"
       | Let (x, ty, e1, e2) =>
           "let " ^ x ^ ":" ^ term_to_unicode ty ^ " = " ^ term_to_unicode e1 ^ " in " ^ term_to_unicode e2
-      | App (Const "Power", x) => "\240\157\146\171(" ^ term_to_unicode x ^ ")"
-      | App (Const "Union", x) => "\226\139\131(" ^ term_to_unicode x ^ ")"
-      | App (Const "Inter", x) => "\226\139\130(" ^ term_to_unicode x ^ ")"
+      | App (Const "Power", x) => (gMathScriptCapP ^ "(") ^ term_to_unicode x ^ ")"
+      | App (Const "Union", x) => (gNAryUnion ^ "(") ^ term_to_unicode x ^ ")"
+      | App (Const "Inter", x) => (gNAryIntersection ^ "(") ^ term_to_unicode x ^ ")"
       | App (Const "Singleton", x) => "{" ^ term_to_unicode x ^ "}"
       | App (Const "DunaevPr1", x) => "pr1(" ^ term_to_unicode x ^ ")"
       | App (Const "DunaevPr2", x) => "pr2(" ^ term_to_unicode x ^ ")"
@@ -401,8 +401,8 @@ in
       | App (Const "Universe", x) => "universe(" ^ term_to_unicode x ^ ")"
       | App (Const "SuccOrd", x) => "SuccOrd(" ^ term_to_unicode x ^ ")"
       | App (Const "choice", x) => "choice(" ^ term_to_unicode x ^ ")"
-      | App (App (Const "BinUnion", a), b) => "(" ^ term_to_unicode a ^ " \226\136\170 " ^ term_to_unicode b ^ ")"
-      | App (App (Const "BinInter", a), b) => "(" ^ term_to_unicode a ^ " \226\136\169 " ^ term_to_unicode b ^ ")"
+      | App (App (Const "BinUnion", a), b) => "(" ^ term_to_unicode a ^ (" " ^ gUnion ^ " ") ^ term_to_unicode b ^ ")"
+      | App (App (Const "BinInter", a), b) => "(" ^ term_to_unicode a ^ (" " ^ gIntersection ^ " ") ^ term_to_unicode b ^ ")"
       | App (App (Const "UPair", a), b) => "{" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ "}"
       | App (App (Const "DunaevPair", a), b) => "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ ")"
       | App (App (Const "Pair", a), b) => "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ ")"
@@ -509,7 +509,7 @@ fun nbg_section_for_id (id: int) =
      "Lambda-term proofs of propositional axiom schemas and foundational combinators.")
   else if id <= 30 then
     ("nbg-sec-2", "2. Dependent Quantification &amp; Identity Types (NBG-020&ndash;NBG-030)",
-     "Dependent product (Pi), dependent sum (Sigma), and Martin-L\195\182f identity type theorems in MKTD2-theory.")
+     ("Dependent product (Pi), dependent sum (Sigma), and Martin-L" ^ gLatinSmallOWithDiaeresis ^ "f identity type theorems in MKTD2-theory."))
   else if id <= 64 then
     ("nbg-sec-3", "3. NBG/MK Set &amp; Class Foundations, Ordinals &amp; Dunaev Pairs (NBG-031&ndash;NBG-064)",
      "Sethood, proper classes, Russell's paradox, ordinals, omega, Dunaev tagged pairs, cardinals, and Tarski universes.")
@@ -525,8 +525,8 @@ fun nbg_axioms_and_defs_used (th: VerifiedTheorems.TheoremRecord) : string list 
 
 fun nbg_names_html (empty: string) (xs: string list) : string =
   case xs of
-      [] => "<span class=\"text-muted\">" ^ empty ^ "</span>"
-    | _ => String.concatWith ", " (List.map (fn a => "<code>" ^ html_escape a ^ "</code>") xs);
+      [] => htSpanA [htAttr "class" "text-muted"] empty
+    | _ => String.concatWith ", " (List.map (fn a => htCode (html_escape a)) xs);
 
 fun nbg_names_plain (empty: string) (xs: string list) : string =
   case xs of [] => empty | _ => String.concatWith ", " xs;
@@ -553,7 +553,7 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
     val pkind = VerifiedTheorems.proofKind th
     val (kind_label, b_class) =
       case pkind of
-          VerifiedTheorems.Derived => ("Derived Theorem (\206\187-Proof)", "badge-theorem")
+          VerifiedTheorems.Derived => (("Derived Theorem (" ^ gGreekSmallLamda ^ "-Proof)"), "badge-theorem")
         | VerifiedTheorems.Definitional => ("Conservative Definition", "badge-def")
         | VerifiedTheorems.Axiomatic => ("Irreducible MK/NBG Axiom", "badge-axiom")
     val ver_status =
@@ -563,16 +563,16 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
                case (VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03_eta,
                      VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03_eta_equiv) of
                    (VerifiedTheorems.Verified _, VerifiedTheorems.Verified _) =>
-                     "<span class=\"ansi-bold-green\">Mechanically Type-Checked (DependentTypeChecker.check; both expanded &amp; \206\183-reduced fst forms verified equal via refl)</span>"
-                 | _ => "<span class=\"ansi-bold-red\">FAILED: thm_A03 eta equivalence check</span>"
+                     (htSpanA [htAttr "class" "ansi-bold-green"] ("Mechanically Type-Checked (DependentTypeChecker.check; both expanded &amp; " ^ gGreekSmallEta ^ "-reduced fst forms verified equal via refl)"))
+                 | _ => (htSpanA [htAttr "class" "ansi-bold-red"] ("FAILED: thm_A03 eta equivalence check"))
              else
-               "<span class=\"ansi-bold-green\">Mechanically Type-Checked (DependentTypeChecker.check)</span>")
-        | VerifiedTheorems.VerificationFailed {error, ...} => "<span class=\"ansi-bold-red\">FAILED: " ^ html_escape error ^ "</span>"
+               (htSpanA [htAttr "class" "ansi-bold-green"] ("Mechanically Type-Checked (DependentTypeChecker.check)")))
+        | VerifiedTheorems.VerificationFailed {error, ...} => htSpanA [htAttr "class" "ansi-bold-red"] ("FAILED: " ^ html_escape error)
     val stmt_uni = term_to_unicode stmt
     val stmt_ansii = term_to_ansii stmt
     val prog_uni =
       if id = 3 then
-        term_to_unicode prog ^ " \226\137\161 " ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
+        term_to_unicode prog ^ (" " ^ gIdenticalTo ^ " ") ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
       else
         term_to_unicode prog
     val prog_ansii =
@@ -587,80 +587,9 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
     val prog_latex = to_latex_linked_base "manual.html" prog_uni
     val prog_ansii_html = linkify_unicode_html_base "manual.html" (html_escape prog_ansii)
     val raw_ast = html_escape (DependentSyntax.termToString stmt)
-    val badge0 = "<span class=\"metalevel-badge\" title=\"Metalevel 1: a proposition or type as written (an expression)\">1</span>"
+    val badge0 = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: a proposition or type as written (an expression)"] "1")
   in
-    "      <tr id=\"item-" ^ num_str ^ "\" class=\"external-row\">\n" ^
-    "        <td class=\"external-entity\">\n" ^
-    "          <table class=\"internal-entity-table\">\n" ^
-    "            <tbody>\n" ^
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">Num</th>\n" ^
-    "              <td class=\"field-value entry-num-cell\"><a href=\"#item-" ^ num_str ^ "\" class=\"num-anchor\">" ^ num_str ^ "</a></td>\n" ^
-    "            </tr>\n" ^
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">Identifier</th>\n" ^
-    "              <td class=\"field-value entry-title-cell\"><code>" ^ html_escape name ^ "</code></td>\n" ^
-    "            </tr>\n" ^
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">Classification</th>\n" ^
-    "              <td class=\"field-value\"><span class=\"badge " ^ b_class ^ "\">" ^ kind_label ^ "</span></td>\n" ^
-    "            </tr>\n" ^
-    "            <tr class=\"row-unicode\">\n" ^
-    "              <th class=\"field-name\">Statement (Unicode)</th>\n" ^
-    "              <td class=\"field-value formula-cell\">\n" ^
-    "                <div class=\"formula-unicode\">" ^ badge0 ^ stmt_html ^ "</div>\n" ^
-    "              </td>\n" ^
-    "            </tr>\n" ^
-    "            <tr class=\"row-latex\">\n" ^
-    "              <th class=\"field-name\">Statement (LaTeX)</th>\n" ^
-    "              <td class=\"field-value formula-cell\">\n" ^
-    "                <div class=\"formula-latex\">" ^ badge0 ^ "\\(" ^ stmt_latex ^ "\\)</div>\n" ^
-    "              </td>\n" ^
-    "            </tr>\n" ^
-    "            <tr class=\"row-ansii\">\n" ^
-    "              <th class=\"field-name\">Statement (ASCII)</th>\n" ^
-    "              <td class=\"field-value formula-cell\">\n" ^
-    "                <div class=\"formula-ansii\">" ^ badge0 ^ "<code>" ^ stmt_ansii_html ^ "</code></div>\n" ^
-    "              </td>\n" ^
-    "            </tr>\n" ^
-    "            <tr class=\"row-unicode\">\n" ^
-    "              <th class=\"field-name\">Proof Program (Unicode)</th>\n" ^
-    "              <td class=\"field-value formula-cell\">\n" ^
-    "                <div class=\"formula-unicode\">" ^ badge0 ^ prog_html ^ "</div>\n" ^
-    "              </td>\n" ^
-    "            </tr>\n" ^
-    "            <tr class=\"row-latex\">\n" ^
-    "              <th class=\"field-name\">Proof Program (LaTeX)</th>\n" ^
-    "              <td class=\"field-value formula-cell\">\n" ^
-    "                <div class=\"formula-latex\">" ^ badge0 ^ "\\(" ^ prog_latex ^ "\\)</div>\n" ^
-    "              </td>\n" ^
-    "            </tr>\n" ^
-    "            <tr class=\"row-ansii\">\n" ^
-    "              <th class=\"field-name\">Proof Program (ASCII)</th>\n" ^
-    "              <td class=\"field-value formula-cell\">\n" ^
-    "                <div class=\"formula-ansii\">" ^ badge0 ^ "<code>" ^ prog_ansii_html ^ "</code></div>\n" ^
-    "              </td>\n" ^
-    "            </tr>\n" ^
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">SML Kernel AST</th>\n" ^
-    "              <td class=\"field-value proof-cell\"><code>" ^ raw_ast ^ "</code></td>\n" ^
-    "            </tr>\n" ^
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">Verification</th>\n" ^
-    "              <td class=\"field-value proof-cell\">" ^ ver_status ^ "</td>\n" ^
-    "            </tr>\n" ^
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">Axioms Used</th>\n" ^
-    "              <td class=\"field-value proof-cell\">" ^ render_nbg_axioms_used th ^ "</td>\n" ^
-    "            </tr>\n" ^
-    "            <tr>\n" ^
-    "              <th class=\"field-name\">Definitions Used</th>\n" ^
-    "              <td class=\"field-value proof-cell\">" ^ render_nbg_defs_used th ^ "</td>\n" ^
-    "            </tr>\n" ^
-    "            </tbody>\n" ^
-    "          </table>\n" ^
-    "        </td>\n" ^
-    "      </tr>\n"
+    "      " ^ htTrA [htAttr "id" ("item-" ^ num_str), htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htAA [htAttr "href" ("#item-" ^ num_str), htAttr "class" "num-anchor"] num_str) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Identifier" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (htCode (html_escape name)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] kind_label) ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ stmt_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ stmt_latex ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Statement (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode stmt_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ prog_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ prog_latex ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Program (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ htCode prog_ansii_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("SML Kernel AST") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htCode raw_ast) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] ver_status ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Axioms Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_axioms_used th) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Definitions Used") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (render_nbg_defs_used th) ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
   end;
 
 fun group_nbg_theorems thms =
@@ -685,24 +614,7 @@ fun group_nbg_theorems thms =
 fun render_nbg_sections grouped =
   let
     fun render_one (sec_id, sec_title, sec_desc, rows) =
-      "  <section class=\"manual-section\" id=\"" ^ sec_id ^ "\">\n" ^
-      "    <div class=\"section-header\">\n" ^
-      "      <h2>" ^ sec_title ^ "</h2>\n" ^
-      "      <p class=\"section-desc\">" ^ sec_desc ^ "</p>\n" ^
-      "    </div>\n" ^
-      "    <div class=\"table-container\">\n" ^
-      "      <table class=\"section-external-table\">\n" ^
-      "        <thead>\n" ^
-      "          <tr>\n" ^
-      "            <th class=\"col-entity\">NBG Formulas-as-Types Record (Vertical Field Table)</th>\n" ^
-      "          </tr>\n" ^
-      "        </thead>\n" ^
-      "        <tbody>\n" ^
-      String.concat rows ^
-      "        </tbody>\n" ^
-      "      </table>\n" ^
-      "    </div>\n" ^
-      "  </section>\n"
+      "  " ^ htSectionA [htAttr "class" "manual-section", htAttr "id" sec_id] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 sec_title ^ "\n      " ^ htPA [htAttr "class" "section-desc"] sec_desc ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-entity"] ("NBG Formulas-as-Types Record (Vertical Field Table)") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ String.concat rows ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
   in
     String.concat (List.map render_one grouped)
   end;
@@ -715,7 +627,7 @@ fun thm_to_json (th: VerifiedTheorems.TheoremRecord) =
     val stmt_uni = term_to_unicode (#statement th)
     val prog_uni =
       if id = 3 then
-        term_to_unicode (#proofProgram th) ^ " \226\137\161 " ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
+        term_to_unicode (#proofProgram th) ^ (" " ^ gIdenticalTo ^ " ") ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
       else
         term_to_unicode (#proofProgram th)
     val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)
@@ -744,7 +656,7 @@ fun thm_to_markdown (th: VerifiedTheorems.TheoremRecord) =
     val stmt_ansii = term_to_ansii (#statement th)
     val prog_uni =
       if id = 3 then
-        term_to_unicode (#proofProgram th) ^ " \226\137\161 " ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
+        term_to_unicode (#proofProgram th) ^ (" " ^ gIdenticalTo ^ " ") ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
       else
         term_to_unicode (#proofProgram th)
     val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)
@@ -766,7 +678,7 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
     val stmt_uni = term_to_unicode (#statement th)
     val prog_uni =
       if id = 3 then
-        term_to_unicode (#proofProgram th) ^ " \226\137\161 " ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
+        term_to_unicode (#proofProgram th) ^ (" " ^ gIdenticalTo ^ " ") ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
       else
         term_to_unicode (#proofProgram th)
     val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)
@@ -803,237 +715,15 @@ val _ =
     val body_html = render_nbg_sections grouped
 
     fun make_page (title_str, sub_str) =
-      "<!-- AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
-      "     Source files: set_theory_prover/program/dependent_syntax.ML,\n" ^
-      "                   set_theory_prover/program/dependent_eval.ML,\n" ^
-      "                   set_theory_prover/program/dependent_typechecker.ML,\n" ^
-      "                   set_theory_prover/program/verified_theorems.ML\n" ^
-      "     Generator:    set_theory_prover/program/nbg_html_generator.ML\n" ^
-      "     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^
-      "-->\n" ^
-      "<!DOCTYPE html>\n" ^
-      "<html lang=\"en\">\n" ^
-      "<head>\n" ^
-      "  <meta charset=\"UTF-8\">\n" ^
-      "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" ^
-      "  <title>" ^ title_str ^ "</title>\n" ^
-      "  <script>\n" ^
-      "    window.MathJax = {\n" ^
-      "      tex: {\n" ^
-      "        inlineMath: [['\\\\(', '\\\\)']],\n" ^
-      "        displayMath: [['\\\\[', '\\\\]']],\n" ^
-      "        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n" ^
-      "      },\n" ^
-      "      startup: { typeset: true }\n" ^
-      "    };\n" ^
-      "  </script>\n" ^
-      "  <script id=\"MathJax-script\" async src=\"https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js\"></script>\n" ^
-      "  <style>\n" ^
-      "    :root {\n" ^
-      "      --bg-primary: #0b0f19;\n" ^
-      "      --bg-secondary: #111827;\n" ^
-      "      --bg-card: #1e293b;\n" ^
-      "      --text-primary: #f8fafc;\n" ^
-      "      --text-secondary: #94a3b8;\n" ^
-      "      --accent-blue: #38bdf8;\n" ^
-      "      --border-color: #334155;\n" ^
-      "    }\n" ^
-      "    * { box-sizing: border-box; }\n" ^
-      "    body {\n" ^
-      "      background-color: var(--bg-primary);\n" ^
-      "      color: var(--text-primary);\n" ^
-      "      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;\n" ^
-      "      margin: 0;\n" ^
-      "      padding: 0;\n" ^
-      "      line-height: 1.6;\n" ^
-      "    }\n" ^
-      "    header {\n" ^
-      "      background: linear-gradient(180deg, #1e293b 0%, #0b0f19 100%);\n" ^
-      "      border-bottom: 1px solid var(--border-color);\n" ^
-      "      padding: 1.75rem 2rem;\n" ^
-      "    }\n" ^
-      "    .header-inner { max-width: 100%; margin: 0 auto; }\n" ^
-      "    .nav-bar { display: flex; gap: 0.65rem; flex-wrap: wrap; margin-bottom: 1rem; }\n" ^
-      "    .nav-link {\n" ^
-      "      color: var(--accent-blue);\n" ^
-      "      text-decoration: none;\n" ^
-      "      font-size: 0.88rem;\n" ^
-      "      font-weight: 600;\n" ^
-      "      padding: 0.35rem 0.75rem;\n" ^
-      "      border: 1px solid rgba(56, 189, 248, 0.35);\n" ^
-      "      border-radius: 6px;\n" ^
-      "      background: rgba(56, 189, 248, 0.08);\n" ^
-      "    }\n" ^
-      "    .nav-link:hover { background: rgba(56, 189, 248, 0.2); }\n" ^
-      "    h1 { margin: 0 0 0.5rem 0; font-size: 1.85rem; color: #f8fafc; }\n" ^
-      "    .subtitle { color: var(--text-secondary); margin: 0 0 1.25rem 0; font-size: 0.98rem; }\n" ^
-      "    .controls-bar {\n" ^
-      "      display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center;\n" ^
-      "      background: var(--bg-secondary); border: 1px solid var(--border-color);\n" ^
-      "      padding: 0.9rem 1.25rem; border-radius: 0.75rem;\n" ^
-      "    }\n" ^
-      "    .control-group { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }\n" ^
-      "    .control-label {\n" ^
-      "      font-size: 0.82rem; font-weight: 700; text-transform: uppercase;\n" ^
-      "      letter-spacing: 0.05em; color: var(--text-secondary); margin-right: 0.25rem;\n" ^
-      "    }\n" ^
-      "    .toggle-btn {\n" ^
-      "      background: var(--bg-card); color: var(--text-secondary);\n" ^
-      "      border: 1px solid var(--border-color); padding: 0.45rem 0.9rem;\n" ^
-      "      border-radius: 0.5rem; cursor: pointer; font-size: 0.88rem; font-weight: 600;\n" ^
-      "    }\n" ^
-      "    .toggle-btn.active {\n" ^
-      "      background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); border-color: var(--accent-blue);\n" ^
-      "    }\n" ^
-      "    main { max-width: 100%; margin: 1.5rem auto; padding: 0 2rem; }\n" ^
-      "    .manual-section { margin-bottom: 3rem; }\n" ^
-      "    .section-header h2 { font-size: 1.45rem; margin: 0 0 0.25rem 0; color: var(--accent-blue); }\n" ^
-      "    .section-desc { color: var(--text-secondary); margin: 0 0 1rem 0; font-size: 0.92rem; }\n" ^
-      "    .table-container {\n" ^
-      "      background: var(--bg-secondary); border: 1px solid var(--border-color);\n" ^
-      "      border-radius: 0.75rem; overflow-x: hidden; max-width: 100%; width: 100%;\n" ^
-      "    }\n" ^
-      "    .section-external-table { width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }\n" ^
-      "    .section-external-table > thead > tr > th {\n" ^
-      "      background: var(--bg-card); color: var(--text-secondary); font-weight: 700;\n" ^
-      "      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;\n" ^
-      "      padding: 0.85rem 1rem; border-bottom: 2px solid var(--border-color);\n" ^
-      "    }\n" ^
-      "    .col-num { width: 110px; text-align: center; }\n" ^
-      "    .col-entity { width: 100%; }\n" ^
-      "    .external-row { border-bottom: 6px solid #475569; }\n" ^
-      "    .entry-num-cell {\n" ^
-      "      font-family: 'JetBrains Mono', monospace;\n" ^
-      "      font-size: 0.95rem;\n" ^
-      "      font-weight: 700;\n" ^
-      "    }\n" ^
-      "    .external-num {\n" ^
-      "      width: 110px; vertical-align: top; text-align: center; padding: 1rem 0.75rem;\n" ^
-      "      background: rgba(15, 23, 42, 0.6); border-right: 1px solid var(--border-color);\n" ^
-      "      font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; font-weight: 700;\n" ^
-      "    }\n" ^
-      "    .num-anchor {\n" ^
-      "      color: var(--accent-blue); text-decoration: none; padding: 0.25rem 0.5rem;\n" ^
-      "      border-radius: 4px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25);\n" ^
-      "    }\n" ^
-      "    .external-entity { padding: 0; vertical-align: top; }\n" ^
-      "    .internal-entity-table { width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse; }\n" ^
-      "    .internal-entity-table tr { border-bottom: 1px solid rgba(51, 65, 85, 0.6); }\n" ^
-      "    .internal-entity-table tr:last-child { border-bottom: none; }\n" ^
-      "    .internal-entity-table th.field-name {\n" ^
-      "      width: 150px; min-width: 150px; max-width: 150px; word-break: normal;\n" ^
-      "      padding: 0.6rem 1rem; background: rgba(30, 41, 59, 0.45);\n" ^
-      "      color: var(--text-secondary); font-size: 0.78rem; font-weight: 700;\n" ^
-      "      text-transform: uppercase; letter-spacing: 0.04em;\n" ^
-      "      border-right: 1px solid rgba(51, 65, 85, 0.6); vertical-align: middle;\n" ^
-      "    }\n" ^
-      "    .internal-entity-table td.field-value {\n" ^
-      "      width: calc(100% - 150px); max-width: calc(100% - 150px);\n" ^
-      "      word-break: break-word; overflow-wrap: anywhere; white-space: normal;\n" ^
-      "      padding: 0.65rem 1rem; vertical-align: middle;\n" ^
-      "    }\n" ^
-      "    .entry-title-cell { font-weight: 600; color: #f8fafc; font-size: 0.98rem; }\n" ^
-      "    .formula-cell {\n" ^
-      "      font-family: 'JetBrains Mono', monospace; font-size: 0.95rem;\n" ^
-      "      overflow-wrap: anywhere !important; word-break: break-word !important;\n" ^
-      "      white-space: normal !important; max-width: 100% !important;\n" ^
-      "    }\n" ^
-      "    .proof-cell { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; color: #cbd5e1; }\n" ^
-      "    .badge {\n" ^
-      "      display: inline-block; padding: 0.2rem 0.6rem; border-radius: 9999px;\n" ^
-      "      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;\n" ^
-      "    }\n" ^
-      "    .badge-axiom { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }\n" ^
-      "    .badge-def { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }\n" ^
-      "    .badge-theorem { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }\n" ^
-      "    .ansi-bold-green { color: #4ade80; font-weight: 700; }\n" ^
-      "    .ansi-bold-red { color: #f87171; font-weight: 700; }\n" ^
-      "    a.sym-link, .formula-latex a, mjx-container a {\n" ^
-      "      all: unset;\n" ^
-      "      cursor: pointer;\n" ^
-      "      color: inherit !important;\n" ^
-      "      text-decoration: underline;\n" ^
-      "      text-decoration-style: dotted;\n" ^
-      "      text-decoration-color: rgba(56, 189, 248, 0.55);\n" ^
-      "      text-underline-offset: 3px;\n" ^
-      "      border-radius: 3px;\n" ^
-      "      transition: background 0.12s ease, text-decoration-color 0.12s ease;\n" ^
-      "    }\n" ^
-      "    a.sym-link:hover, .formula-latex a:hover, mjx-container a:hover {\n" ^
-      "      background: rgba(56, 189, 248, 0.22); text-decoration-style: solid; text-decoration-color: #38bdf8;\n" ^
-      "    }\n" ^
-      "    .formula-unicode { display: block; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
-      "    .formula-latex { display: block; font-size: 1.05rem; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
-      "    .formula-ansii { display: block; font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.92rem; color: #cbd5e1; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n" ^
-      "    .formula-latex mjx-container, .formula-latex mjx-container > mjx-math { white-space: normal !important; overflow-wrap: anywhere !important; display: inline !important; }\n" ^
-      "    body.hide-latex .row-latex, body.hide-latex .formula-latex { display: none !important; }\n" ^
-      "    body.hide-unicode .row-unicode, body.hide-unicode .formula-unicode { display: none !important; }\n" ^
-      "    body.hide-ansii .row-ansii, body.hide-ansii .formula-ansii { display: none !important; }\n" ^
-      "    body.mode-unicode .formula-unicode { display: block; }\n" ^
-      "    body.mode-latex .formula-latex { display: block; font-size: 1.05rem; }\n" ^
-      "    .metalevel-badge { display: none !important; }\n" ^
-      "  </style>\n" ^
-      "</head>\n" ^
-      "<body class=\"mode-unicode hide-ansii\">\n" ^
-      "  <header>\n" ^
-      "    <div class=\"header-inner\">\n" ^
-      "      <nav class=\"nav-bar\">\n" ^
-      "        <a class=\"nav-link obelisk-portal-link\" href=\"../index.html\">Obelisk Portal</a>\n" ^
-      "        <a class=\"nav-link\" href=\"manual.html\">All Entries (1.01&ndash;5.02)</a>\n" ^
-      "        <a class=\"nav-link\" href=\"variant1.html\">MKTD1</a>\n" ^
-      "        <a class=\"nav-link\" href=\"variant2.html\">MKTD2</a>\n" ^
-      "        <a class=\"nav-link\" href=\"proofs.html\">Theorems &amp; Rules</a>\n" ^
-      "        <a class=\"nav-link\" href=\"symbols.html\">Symbol &amp; Type Index</a>\n" ^
-      "        <a class=\"nav-link\" href=\"nbg_library.json\">NBG JSON DB</a>\n" ^
-      "        <a class=\"nav-link\" href=\"../repl.html\">Interactive REPL</a>\n" ^
-      "      </nav>\n" ^
-      "      <h1>" ^ title_str ^ "</h1>\n" ^
-      "      <p class=\"subtitle\">" ^ sub_str ^ "<br><strong>Live Kernel Audit:</strong> " ^ stats_summary ^ "</p>\n" ^
-      "      <div class=\"controls-bar\">\n" ^
-      "        <div class=\"control-group\">\n" ^
-      "          <span class=\"control-label\">Visibility Controls (all 3 notations shown by default):</span>\n" ^
-      "          <button id=\"btn-hide-latex\" class=\"toggle-btn\" onclick=\"toggleFormatHide('latex')\">Hide LaTeX</button>\n" ^
-      "          <button id=\"btn-hide-unicode\" class=\"toggle-btn\" onclick=\"toggleFormatHide('unicode')\">Hide Unicode</button>\n" ^
-      "          <button id=\"btn-hide-ansii\" class=\"toggle-btn active\" onclick=\"toggleFormatHide('ansii')\">Hide ASCII</button>\n" ^
-      "        </div>\n" ^
-      "      </div>\n" ^
-      "    </div>\n" ^
-      "  </header>\n" ^
-      "  <main>\n" ^
-      body_html ^
-      "  </main>\n" ^
-      "  <footer style=\"max-width: 100%; width: 100%; margin: 2rem auto 0 auto; padding: 1.5rem 24px; border-top: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.85rem; text-align: center;\">\n" ^
-      "    <div class=\"footer-inner\">\n" ^
-      "      <p style=\"margin: 0 0 0.4rem 0;\">Generated by <code>set_theory_prover/program/nbg_html_generator.ML</code> from <code>verified_theorems.ML</code>.</p>\n" ^
-      "      <p style=\"margin: 0;\">" ^ build_stamp_footer_html "" ^ " &bull; <a href=\"changelog.html\" style=\"color: #38bdf8; text-decoration: none;\">Changelog</a> &bull; <a href=\"symbols.html\" style=\"color: #38bdf8; text-decoration: none;\">Notation Registry</a> &bull; <a href=\"glossary.html\" style=\"color: #38bdf8; text-decoration: none;\">Glossary</a></p>\n" ^
-      "    </div>\n" ^
-      "  </footer>\n" ^
-      "  <script>\n" ^
-      "    function toggleFormatHide(fmt) {\n" ^
-      "      var cls = 'hide-' + fmt;\n" ^
-      "      var isHidden = document.body.classList.toggle(cls);\n" ^
-      "      var btn = document.getElementById('btn-hide-' + fmt);\n" ^
-      "      if (btn) btn.classList.toggle('active', isHidden);\n" ^
-      "      if (!isHidden && fmt === 'latex' && window.MathJax && window.MathJax.typesetPromise) {\n" ^
-      "        window.MathJax.typesetPromise();\n" ^
-      "      }\n" ^
-      "    }\n" ^
-      "    function setFormatMode(mode) {\n" ^
-      "      if (mode === 'latex' && window.MathJax && window.MathJax.typesetPromise) {\n" ^
-      "        window.MathJax.typesetPromise();\n" ^
-      "      }\n" ^
-      "    }\n" ^
-      "  </script>\n" ^
-      "</body>\n" ^
-      "</html>\n"
+      htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/dependent_syntax.ML,\n                   set_theory_prover/program/dependent_eval.ML,\n                   set_theory_prover/program/dependent_typechecker.ML,\n                   set_theory_prover/program/verified_theorems.ML\n     Generator:    set_theory_prover/program/nbg_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle title_str ^ "\n  " ^ htScript ("\n    window.MathJax = {\n      tex: {\n        inlineMath: [['\\\\(', '\\\\)']],\n        displayMath: [['\\\\[', '\\\\]']],\n        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n      },\n      startup: { typeset: true }\n    };\n  ") ^ "\n  " ^ htScriptA [htAttr "id" "MathJax-script", htFlag "async", htAttr "src" "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"] "" ^ "\n  " ^ htStyle ("\n    :root {\n      --bg-primary: #0b0f19;\n      --bg-secondary: #111827;\n      --bg-card: #1e293b;\n      --text-primary: #f8fafc;\n      --text-secondary: #94a3b8;\n      --accent-blue: #38bdf8;\n      --border-color: #334155;\n    }\n    * { box-sizing: border-box; }\n    body {\n      background-color: var(--bg-primary);\n      color: var(--text-primary);\n      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;\n      margin: 0;\n      padding: 0;\n      line-height: 1.6;\n    }\n    header {\n      background: linear-gradient(180deg, #1e293b 0%, #0b0f19 100%);\n      border-bottom: 1px solid var(--border-color);\n      padding: 1.75rem 2rem;\n    }\n    .header-inner { max-width: 100%; margin: 0 auto; }\n    .nav-bar { display: flex; gap: 0.65rem; flex-wrap: wrap; margin-bottom: 1rem; }\n    .nav-link {\n      color: var(--accent-blue);\n      text-decoration: none;\n      font-size: 0.88rem;\n      font-weight: 600;\n      padding: 0.35rem 0.75rem;\n      border: 1px solid rgba(56, 189, 248, 0.35);\n      border-radius: 6px;\n      background: rgba(56, 189, 248, 0.08);\n    }\n    .nav-link:hover { background: rgba(56, 189, 248, 0.2); }\n    h1 { margin: 0 0 0.5rem 0; font-size: 1.85rem; color: #f8fafc; }\n    .subtitle { color: var(--text-secondary); margin: 0 0 1.25rem 0; font-size: 0.98rem; }\n    .controls-bar {\n      display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center;\n      background: var(--bg-secondary); border: 1px solid var(--border-color);\n      padding: 0.9rem 1.25rem; border-radius: 0.75rem;\n    }\n    .control-group { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }\n    .control-label {\n      font-size: 0.82rem; font-weight: 700; text-transform: uppercase;\n      letter-spacing: 0.05em; color: var(--text-secondary); margin-right: 0.25rem;\n    }\n    .toggle-btn {\n      background: var(--bg-card); color: var(--text-secondary);\n      border: 1px solid var(--border-color); padding: 0.45rem 0.9rem;\n      border-radius: 0.5rem; cursor: pointer; font-size: 0.88rem; font-weight: 600;\n    }\n    .toggle-btn.active {\n      background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); border-color: var(--accent-blue);\n    }\n    main { max-width: 100%; margin: 1.5rem auto; padding: 0 2rem; }\n    .manual-section { margin-bottom: 3rem; }\n    .section-header h2 { font-size: 1.45rem; margin: 0 0 0.25rem 0; color: var(--accent-blue); }\n    .section-desc { color: var(--text-secondary); margin: 0 0 1rem 0; font-size: 0.92rem; }\n    .table-container {\n      background: var(--bg-secondary); border: 1px solid var(--border-color);\n      border-radius: 0.75rem; overflow-x: hidden; max-width: 100%; width: 100%;\n    }\n    .section-external-table { width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }\n    .section-external-table > thead > tr > th {\n      background: var(--bg-card); color: var(--text-secondary); font-weight: 700;\n      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;\n      padding: 0.85rem 1rem; border-bottom: 2px solid var(--border-color);\n    }\n    .col-num { width: 110px; text-align: center; }\n    .col-entity { width: 100%; }\n    .external-row { border-bottom: 6px solid #475569; }\n    .entry-num-cell {\n      font-family: 'JetBrains Mono', monospace;\n      font-size: 0.95rem;\n      font-weight: 700;\n    }\n    .external-num {\n      width: 110px; vertical-align: top; text-align: center; padding: 1rem 0.75rem;\n      background: rgba(15, 23, 42, 0.6); border-right: 1px solid var(--border-color);\n      font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; font-weight: 700;\n    }\n    .num-anchor {\n      color: var(--accent-blue); text-decoration: none; padding: 0.25rem 0.5rem;\n      border-radius: 4px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25);\n    }\n    .external-entity { padding: 0; vertical-align: top; }\n    .internal-entity-table { width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse; }\n    .internal-entity-table tr { border-bottom: 1px solid rgba(51, 65, 85, 0.6); }\n    .internal-entity-table tr:last-child { border-bottom: none; }\n    .internal-entity-table th.field-name {\n      width: 150px; min-width: 150px; max-width: 150px; word-break: normal;\n      padding: 0.6rem 1rem; background: rgba(30, 41, 59, 0.45);\n      color: var(--text-secondary); font-size: 0.78rem; font-weight: 700;\n      text-transform: uppercase; letter-spacing: 0.04em;\n      border-right: 1px solid rgba(51, 65, 85, 0.6); vertical-align: middle;\n    }\n    .internal-entity-table td.field-value {\n      width: calc(100% - 150px); max-width: calc(100% - 150px);\n      word-break: break-word; overflow-wrap: anywhere; white-space: normal;\n      padding: 0.65rem 1rem; vertical-align: middle;\n    }\n    .entry-title-cell { font-weight: 600; color: #f8fafc; font-size: 0.98rem; }\n    .formula-cell {\n      font-family: 'JetBrains Mono', monospace; font-size: 0.95rem;\n      overflow-wrap: anywhere !important; word-break: break-word !important;\n      white-space: normal !important; max-width: 100% !important;\n    }\n    .proof-cell { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; color: #cbd5e1; }\n    .badge {\n      display: inline-block; padding: 0.2rem 0.6rem; border-radius: 9999px;\n      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;\n    }\n    .badge-axiom { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }\n    .badge-def { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }\n    .badge-theorem { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }\n    .ansi-bold-green { color: #4ade80; font-weight: 700; }\n    .ansi-bold-red { color: #f87171; font-weight: 700; }\n    a.sym-link, .formula-latex a, mjx-container a {\n      all: unset;\n      cursor: pointer;\n      color: inherit !important;\n      text-decoration: underline;\n      text-decoration-style: dotted;\n      text-decoration-color: rgba(56, 189, 248, 0.55);\n      text-underline-offset: 3px;\n      border-radius: 3px;\n      transition: background 0.12s ease, text-decoration-color 0.12s ease;\n    }\n    a.sym-link:hover, .formula-latex a:hover, mjx-container a:hover {\n      background: rgba(56, 189, 248, 0.22); text-decoration-style: solid; text-decoration-color: #38bdf8;\n    }\n    .formula-unicode { display: block; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n    .formula-latex { display: block; font-size: 1.05rem; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n    .formula-ansii { display: block; font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.92rem; color: #cbd5e1; overflow-wrap: anywhere !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }\n    .formula-latex mjx-container, .formula-latex mjx-container > mjx-math { white-space: normal !important; overflow-wrap: anywhere !important; display: inline !important; }\n    body.hide-latex .row-latex, body.hide-latex .formula-latex { display: none !important; }\n    body.hide-unicode .row-unicode, body.hide-unicode .formula-unicode { display: none !important; }\n    body.hide-ansii .row-ansii, body.hide-ansii .formula-ansii { display: none !important; }\n    body.mode-unicode .formula-unicode { display: block; }\n    body.mode-latex .formula-latex { display: block; font-size: 1.05rem; }\n    .metalevel-badge { display: none !important; }\n  ") ^ "\n") ^ "\n" ^ htBodyA [htAttr "class" "mode-unicode hide-ansii"] ("\n  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" "../index.html"] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "manual.html"] ("All Entries (1.01&ndash;5.02)") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "variant1.html"] "MKTD1" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "variant2.html"] "MKTD2" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "proofs.html"] ("Theorems &amp; Rules") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "symbols.html"] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "nbg_library.json"] ("NBG JSON DB") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "../repl.html"] ("Interactive REPL") ^ "\n      ") ^ "\n      " ^ htH1 title_str ^ "\n      " ^ htPA [htAttr "class" "subtitle"] (sub_str ^ htBr ^ htStrong ("Live Kernel Audit:") ^ " " ^ stats_summary) ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Visibility Controls (all 3 notations shown by default):") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-latex", htAttr "class" "toggle-btn", htAttr "onclick" "toggleFormatHide('latex')"] ("Hide LaTeX") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-unicode", htAttr "class" "toggle-btn", htAttr "onclick" "toggleFormatHide('unicode')"] ("Hide Unicode") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-ansii", htAttr "class" "toggle-btn active", htAttr "onclick" "toggleFormatHide('ansii')"] ("Hide ASCII") ^ "\n        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htMain ("\n" ^ body_html ^ "  ") ^ "\n  " ^ htFooterA [htAttr "style" "max-width: 100%; width: 100%; margin: 2rem auto 0 auto; padding: 1.5rem 24px; border-top: 1px solid var(--border-color); color: var(--text-secondary); font-size: 0.85rem; text-align: center;"] ("\n    " ^ htDivA [htAttr "class" "footer-inner"] ("\n      " ^ htPA [htAttr "style" "margin: 0 0 0.4rem 0;"] ("Generated by " ^ htCode "set_theory_prover/program/nbg_html_generator.ML" ^ " from " ^ htCode "verified_theorems.ML" ^ ".") ^ "\n      " ^ htPA [htAttr "style" "margin: 0;"] (build_stamp_footer_html "" ^ " &bull; " ^ htAA [htAttr "href" "changelog.html", htAttr "style" "color: #38bdf8; text-decoration: none;"] "Changelog" ^ " &bull; " ^ htAA [htAttr "href" "symbols.html", htAttr "style" "color: #38bdf8; text-decoration: none;"] ("Notation Registry") ^ " &bull; " ^ htAA [htAttr "href" "glossary.html", htAttr "style" "color: #38bdf8; text-decoration: none;"] "Glossary") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htScript ("\n    function toggleFormatHide(fmt) {\n      var cls = 'hide-' + fmt;\n      var isHidden = document.body.classList.toggle(cls);\n      var btn = document.getElementById('btn-hide-' + fmt);\n      if (btn) btn.classList.toggle('active', isHidden);\n      if (!isHidden && fmt === 'latex' && window.MathJax && window.MathJax.typesetPromise) {\n        window.MathJax.typesetPromise();\n      }\n    }\n    function setFormatMode(mode) {\n      if (mode === 'latex' && window.MathJax && window.MathJax.typesetPromise) {\n        window.MathJax.typesetPromise();\n      }\n    }\n  ") ^ "\n") ^ "\n") ^ "\n"
 
     val nbg_html = make_page (
       "Obelisk MKTD2-system Formulas-as-Types Library (MKTD2-theory)",
-      "Generated directly from <code>set_theory_prover/program/verified_theorems.ML</code> via <code>nbg_html_generator.ML</code> for <strong>MKTD2-system / MKTD2-prover</strong>. Each record in this catalog is checked by <code>DependentTypeChecker.check</code> (<code>program/dependent_typechecker.ML</code>); <code>.nbg</code> surface files and <code>VariantBridge</code> proof programs are checked by <code>NBGCompiler.typeCheck</code> (<code>program/nbg_compiler.ML</code>)."
+      ("Generated directly from " ^ htCode "set_theory_prover/program/verified_theorems.ML" ^ " via " ^ htCode "nbg_html_generator.ML" ^ " for " ^ htStrong ("MKTD2-system / MKTD2-prover") ^ ". Each record in this catalog is checked by " ^ htCode "DependentTypeChecker.check" ^ " (" ^ htCode "program/dependent_typechecker.ML" ^ "); " ^ htCode ".nbg" ^ " surface files and " ^ htCode "VariantBridge" ^ " proof programs are checked by " ^ htCode "NBGCompiler.typeCheck" ^ " (" ^ htCode "program/nbg_compiler.ML" ^ ").")
     )
     val v2_html = make_page (
       "MKTD2-system / MKTD2-prover: Formulas-as-Types Proof Assistant (MKTD2-framework, MKTD2-theory)",
-      "Formulas-as-types architecture (<strong>MKTD2-framework</strong>, <strong>MKTD2-theory</strong>) where implications are function spaces, quantifiers are dependent products/sums (Pi/Sigma), and proofs in <code>verified_theorems.ML</code> are lambda-terms checked by <code>DependentTypeChecker.check</code> (while <code>.nbg</code> surface files and <code>VariantBridge</code> programs are checked by <code>NBGCompiler.typeCheck</code> and cross-checked as well-formed <code>TProp</code> types in <code>DependentTypeChecker</code>)."
+      ("Formulas-as-types architecture (" ^ htStrong "MKTD2-framework" ^ ", " ^ htStrong "MKTD2-theory" ^ ") where implications are function spaces, quantifiers are dependent products/sums (Pi/Sigma), and proofs in " ^ htCode "verified_theorems.ML" ^ " are lambda-terms checked by " ^ htCode "DependentTypeChecker.check" ^ " (while " ^ htCode ".nbg" ^ " surface files and " ^ htCode "VariantBridge" ^ " programs are checked by " ^ htCode "NBGCompiler.typeCheck" ^ " and cross-checked as well-formed " ^ htCode "TProp" ^ " types in " ^ htCode "DependentTypeChecker" ^ ").")
     )
     val json_str =
       "{\n" ^
@@ -1055,20 +745,7 @@ val _ =
     val _ = (OS.FileSys.mkDir nbg_generated_out_dir handle _ => ())
     val _ = (OS.FileSys.mkDir (nbg_generated_out_dir ^ "/data") handle _ => ())
     val md_str =
-      "<!-- AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
-      "     Source files: set_theory_prover/program/dependent_syntax.ML,\n" ^
-      "                   set_theory_prover/program/dependent_eval.ML,\n" ^
-      "                   set_theory_prover/program/dependent_typechecker.ML,\n" ^
-      "                   set_theory_prover/program/verified_theorems.ML\n" ^
-      "     Generator:    set_theory_prover/program/nbg_html_generator.ML\n" ^
-      "     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^
-      "-->\n\n" ^
-      "# Obelisk MKTD2-system Formulas-as-Types Library (MKTD2-theory)\n\n" ^
-      "Agent-friendly Markdown edition generated directly from `set_theory_prover/program/verified_theorems.ML` via `nbg_html_generator.ML` for **MKTD2-system / MKTD2-prover (MKTD2-framework, MKTD2-theory)**.\n\n" ^
-      "- **Live Kernel Audit:** " ^ stats_summary ^ "\n" ^
-      "- **Machine-Readable JSON Database:** [nbg_library.json](nbg_library.json)\n" ^
-      "- **MKTD1: all entries (Markdown):** [manual.md](manual.md)\n\n" ^
-      String.concat (List.map thm_to_markdown VerifiedTheorems.allTheorems)
+      htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/dependent_syntax.ML,\n                   set_theory_prover/program/dependent_eval.ML,\n                   set_theory_prover/program/dependent_typechecker.ML,\n                   set_theory_prover/program/verified_theorems.ML\n     Generator:    set_theory_prover/program/nbg_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^ htCommentClose ^ "\n\n# Obelisk MKTD2-system Formulas-as-Types Library (MKTD2-theory)\n\nAgent-friendly Markdown edition generated directly from `set_theory_prover/program/verified_theorems.ML` via `nbg_html_generator.ML` for **MKTD2-system / MKTD2-prover (MKTD2-framework, MKTD2-theory)**.\n\n- **Live Kernel Audit:** " ^ stats_summary ^ "\n- **Machine-Readable JSON Database:** [nbg_library.json](nbg_library.json)\n- **MKTD1: all entries (Markdown):** [manual.md](manual.md)\n\n" ^ String.concat (List.map thm_to_markdown VerifiedTheorems.allTheorems)
     val plain_str =
       "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
       "# Source: set_theory_prover/program/verified_theorems.ML\n" ^

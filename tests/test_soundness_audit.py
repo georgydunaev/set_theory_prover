@@ -18,7 +18,7 @@ class TestSoundnessAudit(unittest.TestCase):
     def test_sml_capture_avoidance_and_fuel_in_polyml(self):
         """Executes deep soundness tests in PolyML to verify capture-avoidance and fuel guards."""
         sml_test_script = """
-PolyML.use "dependent_syntax.ML";
+PolyML.use "libs/unicodedefs.ML"; PolyML.use "dependent_syntax.ML";
 PolyML.use "dependent_eval.ML";
 open DependentSyntax;
 open DependentEval;
@@ -80,7 +80,7 @@ val _ = print "[SOUNDNESS AUDIT TEST: ALL 3 VERIFICATION GATES PASSED SOUNDLY]\\
         poly_bin = get_poly_bin()
 
         sml_test_script = """
-PolyML.use "dependent_syntax.ML";
+PolyML.use "libs/unicodedefs.ML"; PolyML.use "dependent_syntax.ML";
 PolyML.use "dependent_lexer.ML";
 PolyML.use "dependent_parser.ML";
 PolyML.use "dependent_eval.ML";
@@ -131,7 +131,7 @@ val _ = print "[NON-COMPUTATIONAL CLASSICAL VERIFICATION: PASSED (ZERO BYTECODE)
         poly_bin = get_poly_bin()
 
         sml_test_script = """
-PolyML.use "nbg_compiler.ML";
+PolyML.use "libs/unicodedefs.ML"; PolyML.use "nbg_compiler.ML";
 PolyML.use "nbg_quat_stage3.ML";
 
 open NBGCompiler;

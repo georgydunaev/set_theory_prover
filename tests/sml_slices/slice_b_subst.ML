@@ -22,7 +22,8 @@ fun stripAnsiSliceB (s: string) : string =
           if (c >= #"@" andalso c <= #"~") then strip rest
           else skipCSI rest
     and strip [] = []
-      | strip (#"\027" :: #"[" :: rest) = skipCSI rest
+      | strip (c :: #"[" :: rest) =
+          if c = cEsc then skipCSI rest else c :: strip (#"[" :: rest)
       | strip (c :: rest) = c :: strip rest
   in
     String.implode (strip cs)

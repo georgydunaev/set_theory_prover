@@ -458,7 +458,7 @@ struct
           "{" ^ x ^ ":Class | " ^ formula_to_string phi ^ "}"
       | PDefTerm (nm, []) => nm
       | PDefTerm (nm, [a, b]) =>
-          if nm = "\226\136\170" orelse nm = "\226\136\169" then
+          if nm = gUnion orelse nm = gIntersection then
             "(" ^ term_to_string a ^ " " ^ nm ^ " " ^ term_to_string b ^ ")"
           else
             nm ^ "(" ^ term_to_string a ^ ", " ^ term_to_string b ^ ")"
@@ -467,26 +467,26 @@ struct
 
   and formula_to_string (f: PrimFormula) : string =
     case f of
-        PFBot => "\226\138\165"
-      | PFTop => "\226\138\164"
+        PFBot => gUpTack
+      | PFTop => gDownTack
       | PFIn (a, b) =>
-          "(" ^ term_to_string a ^ " \226\136\136 " ^ term_to_string b ^ ")"
+          "(" ^ term_to_string a ^ (" " ^ gElementOf ^ " ") ^ term_to_string b ^ ")"
       | PFEq (a, b) =>
           "(" ^ term_to_string a ^ " = " ^ term_to_string b ^ ")"
       | PFNot p =>
-          "\194\172" ^ formula_to_string p
+          gNotSign ^ formula_to_string p
       | PFAnd (p, q) =>
-          "(" ^ formula_to_string p ^ " \226\136\167 " ^ formula_to_string q ^ ")"
+          "(" ^ formula_to_string p ^ (" " ^ gLogicalAnd ^ " ") ^ formula_to_string q ^ ")"
       | PFOr (p, q) =>
-          "(" ^ formula_to_string p ^ " \226\136\168 " ^ formula_to_string q ^ ")"
+          "(" ^ formula_to_string p ^ (" " ^ gLogicalOr ^ " ") ^ formula_to_string q ^ ")"
       | PFImp (p, q) =>
-          "(" ^ formula_to_string p ^ " \226\134\146 " ^ formula_to_string q ^ ")"
+          "(" ^ formula_to_string p ^ (" " ^ gRightwardsArrow ^ " ") ^ formula_to_string q ^ ")"
       | PFIff (p, q) =>
-          "(" ^ formula_to_string p ^ " \226\159\183 " ^ formula_to_string q ^ ")"
+          "(" ^ formula_to_string p ^ (" " ^ gLongLeftRightArrow ^ " ") ^ formula_to_string q ^ ")"
       | PFForall (x, p) =>
-          "\226\136\128(" ^ x ^ ":Class), " ^ formula_to_string p
+          (gForAll ^ "(") ^ x ^ ":Class), " ^ formula_to_string p
       | PFExists (x, p) =>
-          "\226\136\131(" ^ x ^ ":Class), " ^ formula_to_string p
+          (gThereExists ^ "(") ^ x ^ ":Class), " ^ formula_to_string p
       | PFDefPred (nm, isInfix, args) =>
           (case (isInfix, args) of
                (true, [a, b]) =>
@@ -496,7 +496,7 @@ struct
                  nm ^ "(" ^ String.concatWith ", " (List.map term_to_string args) ^ ")")
 
   fun def_to_string (d: def_thm) : string =
-    "\226\138\162 " ^ formula_to_string (def_axiom_formula d)
+    (gRightTack ^ " ") ^ formula_to_string (def_axiom_formula d)
 
   fun mk_const_term (store: theory_store) (name: string) (args: PrimTerm list) : PrimTerm =
     case lookup_definition store name of
@@ -717,7 +717,7 @@ struct
 
   val (store_3, def_empty_set) =
     new_term_definition store_2 {
-      name = "\226\136\133",
+      name = gEmptySet,
       params = [],
       rhs = PCompr ("x", PFBot),
       description = "3.04: Empty set: EmptySet = {x:Class | False}"
@@ -733,7 +733,7 @@ struct
 
   val (store_5, def_subclass) =
     new_pred_definition store_4 {
-      name = "\226\138\134",
+      name = gSubsetOfOrEqualTo,
       is_infix = true,
       params = ["A", "B"],
       rhs = PFForall ("z", PFImp (PFIn (PVar "z", PVar "A"), PFIn (PVar "z", PVar "B"))),
@@ -742,7 +742,7 @@ struct
 
   val (store_6, def_bin_union) =
     new_term_definition store_5 {
-      name = "\226\136\170",
+      name = gUnion,
       params = ["A", "B"],
       rhs = PCompr ("z", PFOr (PFIn (PVar "z", PVar "A"), PFIn (PVar "z", PVar "B"))),
       description = "3.53: Binary union of classes: (A U B) = {z:Class | (z in A) \\/ (z in B)}"
@@ -754,7 +754,7 @@ struct
       is_infix = false,
       params = ["A"],
       rhs = PFForall ("x", PFImp (PFIn (PVar "x", PVar "A"),
-                                  mk_pred_formula store_6 "\226\138\134" [PVar "x", PVar "A"])),
+                                  mk_pred_formula store_6 gSubsetOfOrEqualTo [PVar "x", PVar "A"])),
       description = "3.15: Transitive class predicate: Tr(A) <-> forall(x:Class), ((x in A) -> (x <= A))"
     }
 
@@ -782,9 +782,9 @@ struct
       name = "Ind",
       is_infix = false,
       params = ["X"],
-      rhs = PFAnd (PFIn (mk_const_term store_9 "\226\136\133" [], PVar "X"),
+      rhs = PFAnd (PFIn (mk_const_term store_9 gEmptySet [], PVar "X"),
                    mk_bounded_forall ("a", PVar "X",
-                     PFIn (mk_const_term store_9 "\226\136\170"
+                     PFIn (mk_const_term store_9 gUnion
                              [PVar "a", mk_const_term store_9 "Singleton" [PVar "a"]],
                            PVar "X"))),
       description = "3.55: Is successor-inductive (Peano 0-successor-inductive) class predicate: Ind(X) <-> (EmptySet in X) /\\ forall(a:Class), ((a in X) -> ((a U Singleton(a)) in X))"
@@ -792,7 +792,7 @@ struct
 
   val (store_11, def_omega) =
     new_term_definition store_10 {
-      name = "\207\137",
+      name = gGreekSmallOmega,
       params = [],
       rhs = PCompr ("x",
               PFForall ("Q",
@@ -835,7 +835,7 @@ struct
       val ok_tr_A = definitional_eq_formula standard_store tr_A expected_tr_A
 
       (* 4. Check capture avoidance when unfolding (z <= A) where 'z' is the bound var of Subclass *)
-      val sub_z_A = mk_pred_formula standard_store "\226\138\134" [PVar "z", PVar "A"]
+      val sub_z_A = mk_pred_formula standard_store gSubsetOfOrEqualTo [PVar "z", PVar "A"]
       val unfolded_sub_z_A = unfold_all_formula standard_store sub_z_A
       val fvs_sub_z_A = free_vars_formula unfolded_sub_z_A
       val ok_capture =

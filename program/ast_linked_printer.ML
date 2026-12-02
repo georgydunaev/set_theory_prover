@@ -42,12 +42,12 @@ struct
           end
       fun loop i bstack sstack in_blue acc =
         if i >= len then String.concat (List.rev acc)
-        else if match_prefix "\027[0m" i then
+        else if match_prefix (gEsc ^ "[0m") i then
           loop (i + 4) bstack sstack false acc
-        else if String.sub(s, i) = #"\027" then
+        else if String.sub(s, i) = cEsc then
           let
-            val is_b = match_prefix "\027[1;34m" i orelse match_prefix "\027[0;34m" i orelse
-                       match_prefix "\027[0;94m" i orelse match_prefix "\027[1;94m" i
+            val is_b = match_prefix (gEsc ^ "[1;34m") i orelse match_prefix (gEsc ^ "[0;34m") i orelse
+                       match_prefix (gEsc ^ "[0;94m") i orelse match_prefix (gEsc ^ "[1;94m") i
           in
             loop (skip_esc (i + 1)) bstack sstack is_b acc
           end
@@ -164,11 +164,11 @@ struct
     in
       case fmt of
           FmtUnicodeHtml =>
-            "<a href=\"" ^ full_url ^ "\" class=\"sym-link\" title=\"" ^ html_escape title_s ^ "\">" ^ html_escape uni_s ^ "</a>"
+            htAA [htAttr "href" full_url, htAttr "class" "sym-link", htAttr "title" (html_escape title_s)] (html_escape uni_s)
         | FmtLatexLinked =>
             "\\href{" ^ full_url ^ "}{" ^ ltx_s ^ "} "
         | FmtAnsiiHtml =>
-            "<a href=\"" ^ full_url ^ "\" class=\"sym-link\" title=\"" ^ html_escape title_s ^ "\">" ^ html_escape ans_s ^ "</a>"
+            htAA [htAttr "href" full_url, htAttr "class" "sym-link", htAttr "title" (html_escape title_s)] (html_escape ans_s)
         | FmtLatexPlain =>
             ltx_s ^ " "
     end

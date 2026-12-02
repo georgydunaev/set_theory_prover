@@ -350,6 +350,7 @@ def find_poly_binary() -> str:
 
 def build_nbg_load_preamble() -> str:
     modules = [
+        "libs/unicodedefs.ML",
         "dependent_syntax.ML",
         "dependent_eval.ML",
         "dependent_typechecker.ML",
@@ -529,6 +530,7 @@ def cmd_theorem(
 
     # Check if theorem is in program/verified_theorems.ML (e.g. thm_62_russell_class_not_set)
     sml_code = f"""
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_syntax.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_lexer.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_parser.ML'))};
@@ -658,6 +660,7 @@ def cmd_compile(
 
     if abs_path.endswith(".odl"):
         sml_code = f"""
+        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML'))};
         PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_syntax.ML'))};
         PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_lexer.ML'))};
         PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_parser.ML'))};

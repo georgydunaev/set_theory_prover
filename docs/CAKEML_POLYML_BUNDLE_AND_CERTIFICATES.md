@@ -20,7 +20,7 @@ Across both compilers, the codebase strictly preserves the two co-existing Obeli
 
 1. **Zero Raw Non-ASCII Bytes (`> 127`)**:
    - Every `.ML` file under `program/` and `dist/obelisk_unfolded.ML` contains strictly `0` raw bytes above `127` (7-bit ASCII invariant).
-   - All mathematical Unicode symbols (`\226\136\128` for `∀`, `\226\136\131` for `∃`, `\226\136\136` for `∈`, `\226\138\134` for `⊆`, `\226\138\162` for `⊢`, etc.) are represented exclusively via 3-digit SML decimal escape sequences (`\ddd`), named constants in `program/libs/unicodedefs.ML`, or HTML entities.
+   - Mathematical Unicode symbols are written as 3-digit SML decimal escapes (`\ddd`) only in `program/libs/unicodedefs.ML`, one named constant per glyph (`gForAll`, `gElementOf`, `gRightTack`, ...); every other file uses the names, and `program/libs/notation.ML` says which glyph each role uses (`sDerives = gRightTack`). `tests/test_unicode_in_source.py` (quick gate) checks that no other string contains a raw character or a code.
 2. **Strict Separation of `PolyML.use` and Compiler Pragmas**:
    - Core library and kernel modules (`program/certificate_exporter.ML`, `program/nbg_compiler.ML`, `program/variant_bridge.ML`, `program/types/ast_formatter.ML`, `program/newchecker/02_globvars.ML`..`10_pdf_generator.ML`) contain zero `PolyML.use` calls.
    - Multi-file session loaders (`program/newchecker.ML`, `program/newchecker/all.ML`, `program/all_obelisk_modules.ML`, `program/export_certificates_and_bundles.ML`) isolate file-loading directives at top-level entrypoints.

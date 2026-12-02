@@ -18,6 +18,7 @@
 #   3b. MKTD2 assistant (higher_order_assistant.ML): .nbg programs, bridge, TProp cross-check
 #   4. MKTD2 formation-rule slice (tests/sml_slices/slice_e_mktd2_formation_rules.ML)
 #   5. docs/MKTD2_AXIOM_FOOTPRINT.txt is up to date with the sources
+#   5c/5d. SML strings contain no Unicode / character codes and no HTML tags (tests/)
 #  4g. proof-term slice (tests/sml_slices/slice_k_proof_terms.ML)
 #  4h/4i. regressions of the external soundness report 2026-11-28 (slices l, m)
 #  4j. second soundness audit 2026-11-28: attacks of the same kinds (slice n)
@@ -94,7 +95,7 @@ elif grep -q "Pattern and expression have incompatible types" "${TMP}/notprf.log
 # 3. MKTD2 chain
 step "3. MKTD2 chain (all records, context, postulates, bridge)"
 cat > "${TMP}/m2.ML" <<'EOF'
-use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML";
+use "libs/unicodedefs.ML"; use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML";
 use "verified_theorems.ML"; use "nbg_compiler.ML"; use "variant_bridge.ML";
 use "demo_types.ML";
 val _ = case DemoTypes.illTypedStatements VerifiedTheorems.globalTheoremContext of
@@ -210,6 +211,14 @@ fi
 
 step "5b. symbol registry cites only existing kernel names"
 if python3 "${REPO}/tools/check_symbol_ctors.py" > "${TMP}/ctors.log" 2>&1; then ok; else bad "${TMP}/ctors.log"; fi
+
+# [WHY] One change in one file (AGENTS.md section 2): characters only by name from
+# libs/unicodedefs.ML, HTML only through htmltags.ML. Never remove or weaken these steps to pass.
+step "5c. no Unicode or character codes in SML strings"
+if python3 -B -m unittest discover -s "${REPO}/tests" -p test_unicode_in_source.py > "${TMP}/unicode.log" 2>&1; then ok; else bad "${TMP}/unicode.log"; fi
+
+step "5d. no HTML tags in SML strings outside htmltags.ML"
+if python3 -B -m unittest discover -s "${REPO}/tests" -p test_html_in_source.py > "${TMP}/htmltags.log" 2>&1; then ok; else bad "${TMP}/htmltags.log"; fi
 
 # full mode: whole MKTD1 entry registry
 if [ "${MODE}" = "--full" ]; then

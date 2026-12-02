@@ -8,6 +8,7 @@ local
   (* [WHY] Derive progress counts from the actual load list so they cannot
      drift when a module is added or removed. Preserve dependency order. *)
   val modules = [
+    "libs/unicodedefs.ML",
     "dependent_syntax.ML",
     "dependent_lexer.ML",
     "dependent_parser.ML",

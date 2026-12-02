@@ -1,673 +1,163 @@
-(** unicode pretty printer (UTF-8) **)
-(* https://unicode-table.com/en/2200/ *)
-
-(* https://graphicdesign.stackexchange.com/questions/127427/what-are-the-function-of-em-and-en-spaces *)
-
-
-(* The necessity of adding the space bars depends on the chosen font. *)
-(** 
-fun addws s = (s^" ");
-**)
-fun addws s = s; (* if no need *)
-
-
-(* Whitespaces: *)
-
-(*https://symbl.cc/en/2004/*)
-val sEm     = "\226\128\131"; (*1*)
-val sEn     = "\226\128\130"; (*1/2*)
-val sEmQuad = "\226\128\129"; (*1/4*)
-val sEnQuad = "\226\128\128"; (*1/8*)
-
-val sLess = "\226\137\186";
-(*\226\137\186,\prec,"Precedes", https://symbl.cc/en/227A/ *)
-val sLessEq = "\226\137\188";
-(*\226\137\188,\prec,"Precedes or Equal To", https://symbl.cc/en/227C/ *)
-
-val sBinInter = "\226\136\169";
-(*\226\136\169,,"binary intersection", https://symbl.cc/en/2229/*)
-val sBinUnion = "\226\136\170";
-(*\226\136\170,,"binary union", https://symbl.cc/en/222A/*)
-val sInter = "\226\139\130";
-(*\226\139\130,,"intersection", https://symbl.cc/en/22C2/*)
-val sUnion = "\226\139\131";
-(*\226\139\131,,"union", https://symbl.cc/en/22C3/*)
-
-val sStar = addws "\226\152\133"; (*\226\152\133, https://symbl.cc/en/collections/star-symbols/ , https://symbl.cc/en/2605/*)
-
-(* Avoid if possible, because it can be confused with a repeated single quote. *)
-val sLGuillemets = "\194\171"; (*https://symbl.cc/en/00AB/*) (* \194\171 *)
-val sRGuillemets = "\194\187"; (*https://symbl.cc/en/00BB/*) (* \194\187 *)
-
-(* Originally: "Use the double brackets for quoting instead."
-   NOW: THESE BRACKETS ARE FOR TERM EQUIVALENCE CLASSES,
-   I.E. FOR ANTIQUOTATION.
-   Inference of the judgement (\240\157\155\151:Fm) allows to infere (\226\159\166\240\157\155\151\226\159\167:Prop).
-   Inference of the judgement (t:ClassTerm) allows to infere (\226\159\166t\226\159\167:Class).
-
-   ### Assignment for a type 'a : "a:'a Var -> 'a".
-   (Just "assignment" means collection of assgmenents, a mapping depending on a type.
-    Assigment is a dependent product of assignment for type.
-   )
-   ### Interpretation:
-"i:
-   (Constructor of ('a Term) out of ('b1 Term), ..., ('bn Term))
-   ->
-   (Mapping to 'a out of 'b1, ..., 'bn)"
-   ### Valuation :  "v(a):'a Term -> 'a" (valuation depends on the assignment)
-   ### Valid formula: "Valid" = "true for every assigment".
-   ### Soundness property: If \240\157\155\151 is a valid formula, then \226\159\166\240\157\155\151\226\159\167 is an inhabited proposition.
-   (E.g. in CIC, it is a term and a type simultaneously, but to avoid confusion:
-   term(\226\159\166\240\157\155\151\226\159\167) = \226\128\185\226\159\166\240\157\155\151\226\159\167\226\128\186  is equivalent to \240\157\155\151   is a term ("of type Fm").
-   (SIC! ASSUMING THAT EVERY PROPOSITION HAS REPRESENTITIVE???!!!
-   It is done here with a "1 step shift", so it may have sense... hmm...
-   )
-    \226\159\166\240\157\155\151\226\159\167 is a type ("of sort Prop").Nt
-   Is Prop a type? Better if "no". A universe? Certainly "no".
-   Is Class a type? Better if "no". A universe? Also "no", but it has some properties of a universe. (Which exactly?)
-   Both "Prop" and "Class" (and "Set" and "SmallTypes"(or is these the same?)) are sorts of types.
-   A subsorts of a sort "Type".(Large one)
-   So \226\159\166-\226\159\167 is not "a function from Fm to Prop", but rather a "constructor of a sort Prop".
-
-   The virtual meaning of  \226\159\166-\226\159\167  is a VALUATION UNDER THE CURRENT (unnamed) ASSIGNMENT.
-     \226\159\166-\226\159\167_a is a valuation under the assignment a.
-   Therefore, the definition of antiquotation is
-    "Antiquotation is a valuation under the current unnamed assignment.".
-
-
-*)
-
-val sLWCurly = "\226\166\131";  (*https://symbl.cc/en/2983/*) (* \226\166\131 *)
-val sRWCurly = "\226\166\132";  (*https://symbl.cc/en/2984/*) (* \226\166\132 *)
-
-
-
-val sLWSquare = "\226\159\166";  (*https://symbl.cc/en/27E6/  *) (* \226\159\166 *)
-val sRWSquare = "\226\159\167";  (*https://symbl.cc/en/27E6/  *) (* \226\159\167 *)
-
-(* Ticket 2 (bracket taxonomy): mathematical angle brackets, used ONLY for
-   tuples/pairs-like grouping and metatheoretic antiquotation (splicing);
-   distinct from  single-angle quotation (sLAngle, sRAngle) and from the
-   valuation brackets (sLWSquare, sRWSquare).  ASCII escapes only (CakeML-safe). *)
-val sLMathAngle = "\226\159\168";  (*https://symbl.cc/en/27E8/*) (* \226\159\168 *)
-val sRMathAngle = "\226\159\169";  (*https://symbl.cc/en/27E9/*) (* \226\159\169 *)
-
-(*outdated
-val sLAntiquote = sLWSquare;
-val sRAntiquote = sRWSquare;
-*)
-
-(* Originally: Single quote for meta, antiquoting, just like tags in HTML.
-   NOW THE OPPOSITE: THE QUOTE SYMBOL IS FOR QUOTING
-*)
-(*
-   NO! \226\159\166\240\157\155\151\226\159\167 is a term ("of type Prop").
-   NO! type(\226\159\166\240\157\155\151\226\159\167) is a type.
-   Better the opposite:
-
-*)
-val sLAngle = "\226\128\185"; (*https://symbl.cc/en/2039/*) (* \226\128\185 *)
-val sRAngle = "\226\128\186"; (*https://symbl.cc/en/203A/*) (* \226\128\186 *)
-
-val sLQ1 = "\226\128\152"; (*https://symbl.cc/en/2018/*) (* \226\128\152 *)
-val sRQ1 = "\226\128\153"; (*https://symbl.cc/en/2019/*) (* \226\128\153 *)
-
-
-val sLQ2 = "\226\128\156"; (*https://symbl.cc/en/201C/*) (* \226\128\156 *)
-val sRQ2 = "\226\128\157"; (*https://symbl.cc/en/201D/*) (* \226\128\157 *)
-
-
-(*
-TODO: switch paring of paretheses and unicode pairing,
-because then it will be useful for unary symbols too.
-*)
-
-(*
-datatype AUSymbol =
-  AUSI of ASymbol * USymbol
-;
-*)
-
-type ASymbol = string;
-type USymbol = string;
-
-type AUSymbol =
-{
-  field_asymb :  ASymbol,
-  field_usymb :  USymbol
-};
-
-fun AUS_init a u : AUSymbol =
-{
-  field_asymb = a,
-  field_usymb = u
-};
-
-val AUSLWSquare : AUSymbol = AUS_init "[|" sLWSquare;
-val AUSRWSquare : AUSymbol = AUS_init "|]" sRWSquare;
-(* todo: ...continue the implementation here...*)
-
-datatype QuotationSymbol =
-  LR of string * string  (* todo: string |-> AUSymbol *)
-;
-
-type 'a LeftRight =
-{
-  field_left  :  'a,
-  field_right :  'a
-};
-
-(* todo:
-type QuotationSymbol = AUSymbol LeftRight
-*)
-
-
-(*ASCII-UNICODE pair*)
-datatype AUP =
-  AUPI of QuotationSymbol * QuotationSymbol
-;
-
-fun AQS (aup:AUP) : QuotationSymbol =
-  case aup of
-    (AUPI (aqs,_)) => aqs
-;
-
-fun UQS (aup:AUP) : QuotationSymbol =
-  case aup of
-    (AUPI (_,uqs)) => uqs
-;
-
-val QSAngle = LR (sLAngle, sRAngle);
-
-fun Colorise_opt colopt s = (
-  case colopt of
-    NONE     => s
-  | SOME col => (Colorise col s)
-);
-
-fun useQS (qs:QuotationSymbol) (colopt:ColorCodeRef option) (s:string) : string = (
-  case qs of
-    LR (sL, sR) => (
-    (* sL ^ s ^ sR *)
-      ""
-    ^ (Colorise_opt colopt sL)
-    ^ (s)
-    ^ (Colorise_opt colopt sR)
-    ^ ""
-  )
-);
-
-(*
-
-ACSII-support is of the lowest priority, because the combinations of ascii symbols may be needed for something else.
-
-E.g. "Terms-in-ASCII" approach idea: instead of writing constructor names explicitly,
-the expressions(=terms) may be written using the ASCII symbols. (it is not yet implemented)
-In such case, the character encodings must be organised much more accurately than currently.
-
-Q: Because how then the meaning of the terms is displayed in ASCII?
-A: using one additional ASCII parentheses, like "display(" and ")".
-
-Whether implement it or not is not yet decided. (low priority)
-*)
-
-val QSA_Round      = LR ("("    , ")"   );
-val QSA_Brace      = LR ("["    , "]"   );
-val QSA_Angle      = LR ("<"    , ">"   );
-val QSA_Guillemets = LR ("<|"   , "|>"  ); (*because 'QSAGuillemets = LR ("<<",">>")' is confusing.*)
-val QSA_WCurly     = LR ("{|"   , "|}"  );
-val QSA_WSquare    = LR ("[|"   , "|]"  );
-val QSA_SiQu       = LR ("'"    , "'"   );
-val QSA_DoQu       = LR ("\""   , "\""  );
-val QSA_InText     = LR ("\"^(" , ")^\"");
-
-val QSU_Round      = QSA_Round;
-val QSU_Brace      = QSA_Brace;
-val QSU_Angle      = LR (sLAngle     , sRAngle     ); (* single angle *)
-val QSU_Guillemets = LR (sLGuillemets, sRGuillemets); (* double angle *)
-val QSU_WCurly     = LR (sLWCurly    , sRWCurly    ); (* white curly *)
-val QSU_WSquare    = LR (sLWSquare   , sRWSquare   ); (* white square *)
-val QSU_SiQu       = LR (sLQ1        , sRQ1        ); (* single mark  *)
-val QSU_DoQu       = LR (sLQ2        , sRQ2        ); (* double mark  *)
-val QSU_InText     = LR (sRQ2^"^("   , ")^"^sLQ2   ); (*inversed order; it's a trick for displaying string antiquotations and converted char terms *)
-
-val AUP_Round      = AUPI (QSA_Round     , QSU_Round     );
-val AUP_Brace      = AUPI (QSA_Brace     , QSU_Brace     );
-val AUP_Angle      = AUPI (QSA_Angle     , QSU_Angle     );
-val AUP_Guillemets = AUPI (QSA_Guillemets, QSU_Guillemets);
-val AUP_WCurly     = AUPI (QSA_WCurly    , QSU_WCurly    );
-val AUP_WSquare    = AUPI (QSA_WSquare   , QSU_WSquare   );
-val AUP_SiQu       = AUPI (QSA_SiQu      , QSU_SiQu      );
-val AUP_DoQu       = AUPI (QSA_DoQu      , QSU_DoQu      );
-val AUP_InText     = AUPI (QSA_InText    , QSU_InText    );
-
-
-(* TODO:
-val AUPBStar = sStar
-*)
-
-(*
-Choosing the enclosing symbols for (anti)quotation, parentheses, etc:
-*)
-
-val AUP_Paren_ref     = ref AUP_Round  ;
-val AUP_List_ref      = ref AUP_Brace  ;
-val AUP_CharQuote_ref = ref AUP_SiQu   ;
-val AUP_TextQuote_ref = ref AUP_DoQu   ;
-val AUP_TextAntiq_ref = ref AUP_InText ;
-val AUP_TermQuote_ref = ref AUP_Angle  ;
-val AUP_TermAntiq_ref = ref AUP_WSquare;
-val AUP_VariAntiq_ref = ref AUP_WCurly ;
-(*
-Choosing the encoding of all symbols:
-*)
-
-datatype CharacterEncodingName =
-  ASCII
-| Unicode
-;
-
-fun project (ce:CharacterEncodingName) =
-  case ce of
-    ASCII   => AQS
-  | Unicode => UQS
-;
-
-
-fun notyet (_:ColorCodeRef option)(_:string) : string = "(the printing method is not yet chosen)";
-
-val string_paren_ref     : (ColorCodeRef option -> string -> string) ref = ref notyet;
-val string_list_ref      : (ColorCodeRef option -> string -> string) ref = ref notyet;
-val string_charquote_ref : (ColorCodeRef option -> string -> string) ref = ref notyet;
-val string_textquote_ref : (ColorCodeRef option -> string -> string) ref = ref notyet;
-val string_textantiq_ref : (ColorCodeRef option -> string -> string) ref = ref notyet;
-val string_termquote_ref : (ColorCodeRef option -> string -> string) ref = ref notyet;
-val string_termantiq_ref : (ColorCodeRef option -> string -> string) ref = ref notyet;
-val string_variantiq_ref : (ColorCodeRef option -> string -> string) ref = ref notyet;
-
-
-(** Optionally colored various quote functions **)
-fun string_paren     s = (!string_paren_ref    ) s;
-fun string_list      s = (!string_list_ref     ) s;
-fun string_charquote s = (!string_charquote_ref) s;
-(*
-...
-*)
-fun string_textquote s = (!string_textquote_ref) s;
-fun string_textantiq s = (!string_textantiq_ref) s;
-
-fun string_termquote s = (!string_termquote_ref) s;
-fun string_termantiq s = (!string_termantiq_ref) s;
-
-fun string_variantiq s = (!string_variantiq_ref) s;
-
-
-(** Transparent version **)
-fun string_tparen      s = string_paren     NONE s;
-fun string_ttermantiq  s = string_termantiq NONE s;
-
-(** Color_Off version **)
-fun string_oparen      s = string_paren     (SOME (ref Color_Off)) s;
-fun string_otermantiq  s = string_termantiq (SOME (ref Color_Off)) s;
-
-
-type builtEncoding = {
-  field_string_paren_ref     : (ColorCodeRef option -> string -> string) ref,
-  field_string_list_ref      : (ColorCodeRef option -> string -> string) ref,
-  field_string_charquote_ref : (ColorCodeRef option -> string -> string) ref,
-  field_string_textquote_ref : (ColorCodeRef option -> string -> string) ref,
-  field_string_textantiq_ref : (ColorCodeRef option -> string -> string) ref,
-  field_string_termquote_ref : (ColorCodeRef option -> string -> string) ref,
-  field_string_termantiq_ref : (ColorCodeRef option -> string -> string) ref,
-  field_string_variantiq_ref : (ColorCodeRef option -> string -> string) ref
-}
-
-(*
-Building of the printing functions:
-*)
-type QuotationSettings = {
-       bgcol : ColorCodeRef option,
-   insidecol : ColorCodeRef option,
-  betweencol : ColorCodeRef option,  
-  outsidecol : ColorCodeRef option
-};
-
-
-
-
-fun build_encoding (ce:CharacterEncodingName) : builtEncoding =
-  let
-    val pr : AUP -> QuotationSymbol = (project ce)
-    fun useRAUP (r:AUP ref) : ColorCodeRef option -> string -> string = (useQS (pr (!r)))
-  in
-    {
-      field_string_paren_ref     = ref (useRAUP AUP_Paren_ref    ),
-      field_string_list_ref      = ref (useRAUP AUP_List_ref     ),
-      field_string_charquote_ref = ref (useRAUP AUP_CharQuote_ref),
-      field_string_textquote_ref = ref (useRAUP AUP_TextQuote_ref),
-      field_string_textantiq_ref = ref (useRAUP AUP_TextAntiq_ref),
-      field_string_termquote_ref = ref (useRAUP AUP_TermQuote_ref),
-      field_string_termantiq_ref = ref (useRAUP AUP_TermAntiq_ref),
-      field_string_variantiq_ref = ref (useRAUP AUP_VariAntiq_ref)
-    }
-  end
-
-;
-val built_encoding_ASCII   = build_encoding ASCII  ;
-val built_encoding_Unicode = build_encoding Unicode;
-
-
-(*default primitive encoding*)
-val default_character_encoding_ref = ref built_encoding_ASCII;
-
-(*current primitive encoding*)
-val character_encoding_ref = ref (!default_character_encoding_ref);
-
-fun update_encoding () = (
-  let
-    val character_encoding = (!character_encoding_ref)
-  in
-    string_paren_ref     := !(#field_string_paren_ref     character_encoding);
-    string_list_ref      := !(#field_string_list_ref      character_encoding);
-    string_charquote_ref := !(#field_string_charquote_ref character_encoding);
-    string_textquote_ref := !(#field_string_textquote_ref character_encoding);
-    string_textantiq_ref := !(#field_string_textantiq_ref character_encoding);
-    string_termquote_ref := !(#field_string_termquote_ref character_encoding);
-    string_termantiq_ref := !(#field_string_termantiq_ref character_encoding);
-    string_variantiq_ref := !(#field_string_variantiq_ref character_encoding);
-    ()
-  end
-);
-
-update_encoding ();
-
-(* Whenever needed, use either
-"
-character_encoding_ref := built_encoding_ASCII;
-update_encoding ();
-"
-or
-"
-character_encoding_ref := built_encoding_Unicode;
-update_encoding ();
-"
-.
-*)
-
-character_encoding_ref := built_encoding_Unicode;
-update_encoding ();
-
-
-val sLSquiggle = "\226\135\156"; (*https://symbl.cc/en/21DC/*) (*\226\135\156*)
-val sRSquiggle = "\226\135\157"; (*https://symbl.cc/en/21DD/*) (*\226\135\157*)
-
-val sCode ="\225\182\156\225\181\146\225\181\136\225\181\137";
-
-(* \207\137 , https://symbl.cc/en/03C9/ *)
-val sOmega    = "\207\137"
-
-
-val sIn       = addws "\226\136\136";
-val sBot      = addws "\226\138\165";
-val sTop      = addws "\226\138\164";
-val sNeg      =       "\194\172";
-val sFora     =       "\226\136\128";(*^sEnQuad*)
-val sExis     =       "\226\136\131";(*^sEnQuad*)
-(* MKTD1 ("for formulas"): horizontal dash + rightwards arrow \226\128\148\226\134\146 (\longrightarrow / -->) so it is 2ch wide in monospace *)
-val sImpl     = addws "\226\128\148\226\134\146"; (*\226\128\148\226\134\146*)
-(* MKTD2 ("for types" / function spaces): short rightwards arrow U+2192 (\rightarrow / ->) *)
-val sFuncArrow = addws "\226\134\146"; (*\226\134\146*)
-val sTypeArrow = sFuncArrow;
-(* MKTD1 ("for formulas"): leftarrow + rightarrow \226\134\144\226\134\146 (\longleftrightarrow / <-->) to be visually long in Unicode fonts *)
-val sIff      = addws "\226\134\144\226\134\146"; (*\226\134\144\226\134\146*)
-(* MKTD2 ("for types"): short left-right arrow U+2194 (\leftrightarrow / <->) *)
-val sTypeIff  = addws "\226\134\148"; (*\226\134\148*)
-(* MKTD2 ("for types"): Unit type U+1D7D9 (\mathbf{1} / Unit) and Void type U+1D7D8 (\mathbf{0} / Void) *)
-val sUnitType = "\240\157\159\153";
-val sVoidType = "\240\157\159\152";
-val sTimes    = addws "\195\151";
-(* Boolean values (Bool : Type): unambiguous true / false *)
-val sBoolTrue  = "true";
-val sBoolFalse = "false";
-(*val sAnd = " \226\136\167 ";*)
-val sAnd      = addws "\226\136\167";
-val sOr       = addws "\226\136\168";
-
-(* ========================================================================= *)
-(* Unambiguous 3-Strategy Notation Records (LaTeX, Unicode, Plain-Text ASCII)*)
-(*   1) Prover MKTD1 ("for formulas" - Sort Fm)                         *)
-(*   2) Prover MKTD2 ("for types"    - Sort Type / Prop)                *)
-(*   3) Boolean Values    ("for Bool"     - Sort Bool)                       *)
-(* ========================================================================= *)
-datatype NotationStrategy =
-    StrategyLatex
-  | StrategyUnicode
-  | StrategyAscii;
-
-val v1FormulaSymbols = {
-  top  = { latex = "\\top",                unicode = "\226\138\164", ascii = "T" },
-  bot  = { latex = "\\bot",                unicode = "\226\138\165", ascii = "F" },
-  impl = { latex = "\\longrightarrow",     unicode = "\226\128\148\226\134\146", ascii = "-->" },
-  iff  = { latex = "\\longleftrightarrow", unicode = "\226\134\144\226\134\146", ascii = "<-->" },
-  conj = { latex = "\\land",               unicode = "\226\136\167", ascii = "/\\" },
-  disj = { latex = "\\lor",                unicode = "\226\136\168", ascii = "\\/" },
-  neg  = { latex = "\\neg",                unicode = "\194\172",     ascii = "~" },
-  fora = { latex = "\\forall",             unicode = "\226\136\128", ascii = "forall" },
-  exis = { latex = "\\exists",             unicode = "\226\136\131", ascii = "exists" },
-  exun = { latex = "\\exists!",            unicode = "\226\136\131!",ascii = "exists!" },
-  uniq = { latex = "!",                    unicode = "!",            ascii = "!" }
-};
-
-val v2TypeSymbols = {
-  unitTy = { latex = "\\mathbf{1}",      unicode = "\240\157\159\153", ascii = "Unit" },
-  voidTy = { latex = "\\mathbf{0}",      unicode = "\240\157\159\152", ascii = "Void" },
-  arrow  = { latex = "\\rightarrow",     unicode = "\226\134\146",     ascii = "->" },
-  iffTy  = { latex = "\\leftrightarrow", unicode = "\226\134\148",     ascii = "<->" },
-  prod   = { latex = "\\times",          unicode = "\195\151",         ascii = "*" },
-  sum    = { latex = "+",                unicode = "+",                ascii = "+" },
-  piTy   = { latex = "\\Pi",             unicode = "\206\160",         ascii = "Pi" },
-  sigmaTy= { latex = "\\Sigma",          unicode = "\206\163",         ascii = "Sigma" },
-  lam    = { latex = "\\lambda",         unicode = "\206\187",         ascii = "fn" }
-};
-
-val boolValueSymbols = {
-  falseVal = { latex = "\\mathsf{false}", unicode = "false", ascii = "false" },
-  trueVal  = { latex = "\\mathsf{true}",  unicode = "true",  ascii = "true" },
-  boolTy   = { latex = "\\mathsf{Bool}",  unicode = "Bool",  ascii = "Bool" }
-};
-val sSub1     =       "\226\130\129";
-val sDefEqv   = addws "\226\137\161";
-val sDefEq    = addws "\226\137\148";
-val sEmptySet =       "\226\136\133";
-val sDerives  = addws "\226\138\162";
-val sPi       =       "\226\136\143"; (*\226\136\143*)
-val sMaps     = addws "\226\134\166"; (*\226\134\166*)
-
-val sEps      =       "\206\181";  (* Greek epsilon U+03B5, the glyph of NOTATION.txt and the symbol pages *)
-(** sEps small epsilon: https://symbl.cc/en/025B/ **)
-val sSub      = addws "\226\138\134";
-val sPow      = addws "\240\157\146\171"; (*https://symbl.cc/en/1D4AB/*)
-
-
-val sGamma = "\206\147" (**\206\147 , https://symbl.cc/en/0393/ **)
-
-val sPhi = "\240\157\155\151";(*todo*)
-
-(** Better Greek math alphabeth symbols: **)
-val sphi = "\240\157\155\151"; (* Mathematical Bold Small Phi *)
-val ssigma = "\240\157\155\147";(*?**)
-
-(** bold greek*)
-val salpha = "\240\157\155\130" (** \240\157\155\130, "\\alpha", https://symbl.cc/en/1D6C2/ **)
-val sbeta  = "\240\157\155\131" (** \240\157\155\131, "\\beta" , https://symbl.cc/en/1D6C3/ **)
-val sgamma = "\240\157\155\132" (** \240\157\155\132, "\\gamma", https://symbl.cc/en/1D6C4/ **)
-
-val spsi = "\240\157\155\153"; (** \240\157\155\153 , "\\psi" , https://symbl.cc/en/1D6D9/ **)
-val schi = "\240\157\155\152"; (** \240\157\155\152 , "\\chi" , https://symbl.cc/en/1D6D8/ **)
-
-(* italic, phi is too similar to emptyset
-val sphi = "\240\157\156\153";(*https://symbl.cc/en/1D719/*)
-val spsi = "\240\157\156\147";(*https://symbl.cc/en/1D713/*)
-val schi = "\240\157\156\146";(*https://symbl.cc/en/1D712/*)
-*)
-
-val soe = "\195\182"; (*\195\182*)
-
-val sGoedel = "G"^soe^"del";
-val sLoeb   = "L"^soe^"b";
-(*
-val sTau = "\240\157\155\181";
-val sFau = "\240\157\155\181";
-*)
-
-
-val TheoryColor = IPurple;
-fun fTheory s = (TheoryColor^s^Color_Off);
-
-(** Latin Symbols (sic!) **)
-(*^sEnQuad*)
-val sEau = fTheory "\240\157\152\140";(* https://symbl.cc/de/1D60C/ *)
-val sFau = fTheory "\240\157\152\141";(* https://symbl.cc/de/1D60D/ *)
-val sQau = sEau;
-val sTau = fTheory "\240\157\152\155";
-val sWau = fTheory "\240\157\152\158";(* https://symbl.cc/de/1D61E/ *)
-
-(** TODO:
-(** Greek Symbols **)
-val sTheta = fTheory "\240\157\155\169";(*!!! https://symbl.cc/en/1D6E9/*)
-(* Real $\Tau$ : *)
-val sTau   = fTheory "\240\157\154\187";(* https://symbl.cc/de/1D6BB/ *)
-**)
-
-(* DUPLICATES! *)
-(*fun parenf s flag = if flag then paren s else s*)
-val sImpl    = addws "\226\128\148\226\134\146"; (*\226\128\148\226\134\146*)
-val sDerives = addws "\226\138\162"; (*\226\138\162,https://symbl.cc/en/22A2/*)
-val sPi      =       "\226\136\143"; (*\226\136\143*)
-val sCoPi    =       "\226\136\144"; (*the symbol \226\136\144 has non-standard view, and it is drawn poorly in terminal *)
-val sSi      =       "\226\136\145"; (*\226\136\145*)
-val sSigma   = sSi;
-val sMaps    = addws "\226\134\166"; (*\226\134\166*)
-val sLam     =       "\206\187"; (*\206\187*)
-
-
-(*226 136 144*)
-
-(*
-https://en.wikipedia.org/wiki/Unicode_subscripts_and_superscripts
-https://symbl.cc/en/2080/
-*)
-
-val sSub0 = "\226\130\128";
-val sSub1 = "\226\130\129";
-val sSub2 = "\226\130\130";
-val sSub3 = "\226\130\131";
-val sSub4 = "\226\130\132";
-val sSub5 = "\226\130\133";
-val sSub6 = "\226\130\134";
-val sSub7 = "\226\130\135";
-val sSub8 = "\226\130\136";
-val sSub9 = "\226\130\137";
-
-(* Small Unicode subscript / modifier letters for dependent conditional and indexed variables *)
-val sSub_a = "\226\130\144"; (* \226\130\144 U+2090 *)
-val sSub_d = "d";            (* standard Latin d to avoid spurious superscript U+1D48 *)
-val sSub_e = "\226\130\145"; (* \226\130\145 U+2091 *)
-val sSub_p = "\226\130\154"; (* \226\130\154 U+209A *)
-val sSubDep = "_dep";
-val sIfDep  = "if_dep";       (* clean, unambiguous identifier in all formats *)
-val sTe     = "T" ^ sSub_e;   (* T\226\130\145 *)
-val st1     = "t" ^ sSub1;    (* t\226\130\129 *)
-val st2     = "t" ^ sSub2;    (* t\226\130\130 *)
-val sSigma1 = "\206\163" ^ sSub1; (* \206\163\226\130\129 *)
-val sISigma1 = "I" ^ sSigma1;     (* I\206\163\226\130\129 *)
-
-
-fun substituteDigits subs n =
-  let
-    val str = Int.toString n
-    fun substChar #"0" = List.nth(subs, 0)
-      | substChar #"1" = List.nth(subs, 1)
-      | substChar #"2" = List.nth(subs, 2)
-      | substChar #"3" = List.nth(subs, 3)
-      | substChar #"4" = List.nth(subs, 4)
-      | substChar #"5" = List.nth(subs, 5)
-      | substChar #"6" = List.nth(subs, 6)
-      | substChar #"7" = List.nth(subs, 7)
-      | substChar #"8" = List.nth(subs, 8)
-      | substChar #"9" = List.nth(subs, 9)
-      | substChar c = Char.toString c  (* handle non-digit characters like '-' *)
-  in
-    String.concat (map substChar (String.explode str))
-  end;
-
-val subs = [sSub0, sSub1, sSub2, sSub3, sSub4, sSub5, sSub6, sSub7, sSub8, sSub9];
-
-
-(** Test: OK
-
-val q = substituteDigits subs 1209;
-
-val _ = (print_endl q);
-
-**)
-
-val sDefined = "\226\134\147" (*downward arrow: https://symbl.cc/en/2193/ *)
-
-
-val s48  ="\027(0\106\027(B"
-val s24  ="\027(0\107\027(B"
-val s68  ="\027(0\108\027(B"
-val s26  ="\027(0\109\027(B"
-val s2468="\027(0\110\027(B"
-val s46  ="\027(0\113\027(B"
-val s268 ="\027(0\116\027(B"
-val s248 ="\027(0\117\027(B"
-val s468 ="\027(0\118\027(B"
-val s246 ="\027(0\119\027(B"
-val s28  ="\027(0\120\027(B"
-
-(* (* https://en.wikipedia.org/wiki/Box-drawing_character#Unix,_CP/M,_BBS *)
-    print_endl s48;
-    print_endl s24;
-    print_endl s68;
-    print_endl s26;
-    print_endl s2468;
-    print_endl s46;
-    print_endl s268;
-    print_endl s248;
-    print_endl s468;
-    print_endl s246;
-    print_endl s28;
-*)
-  (* forall A: forall B: ((A = B) <-> ((A \226\138\134 B)/\(A \226\138\134 B)) ) *)
-
-(* coloring constants *)
-
-
-
-
-
-  
-  
-  
-
-fun print_endl s = print (s^(!ENDL));
-
-fun parenf flag s = (if flag then string_oparen (*NONE*)(*SOME (ref Color_Off)*) s else s);
-
-
-(*
-https://stackoverflow.com/questions/5947742/how-to-change-the-output-color-of-echo-in-linux
-https://askubuntu.com/questions/1190003/convert-string-to-utf-8-with-terminal-only
-Example:
-echo "\\\\033[31m RED \\\\033[0m NORMAL \\\\n" | xargs echo -e
-print "\027[33;1m\u@\h: \027[31m\W\e[0m\$ ";
-print "\n"
-print "\027[38;5;004m";
-print "\n"
-print "\027[0;33;42mI am a Banana.\027[0m\n";
-print '\\u2200';
-*)
-
-
+(* libs/unicodedefs.ML: every non-ASCII or control character the SML sources use, by name.
+
+   [WHY] This is the only SML file that writes characters as \ddd codes. Every other file
+   joins these names into its strings, e.g. "text " ^ gRightTack ^ " more", so a string
+   never contains a raw character or a code (tests/test_unicode_in_source.py).
+   Names follow the Unicode name of the character (glyph layer). What a symbol MEANS (for
+   example sDerives = gRightTack) is defined once in libs/notation.ML (role layer): to use a
+   different symbol for a role, change that one line there.
+   This file has no dependencies and may be loaded more than once. *)
+
+val gEsc                               = "\027"; (* U+001B control character *)
+val gCopyrightSign                     = "\194\169"; (* U+00A9 COPYRIGHT SIGN *)
+val gLeftPointingDoubleAngleQuotationMark = "\194\171"; (* U+00AB LEFT-POINTING DOUBLE ANGLE QUOTATION MARK *)
+val gNotSign                           = "\194\172"; (* U+00AC NOT SIGN *)
+val gMiddleDot                         = "\194\183"; (* U+00B7 MIDDLE DOT *)
+val gRightPointingDoubleAngleQuotationMark = "\194\187"; (* U+00BB RIGHT-POINTING DOUBLE ANGLE QUOTATION MARK *)
+val gMultiplicationSign                = "\195\151"; (* U+00D7 MULTIPLICATION SIGN *)
+val gLatinSmallAWithAcute              = "\195\161"; (* U+00E1 LATIN SMALL LETTER A WITH ACUTE *)
+val gLatinSmallOWithDiaeresis          = "\195\182"; (* U+00F6 LATIN SMALL LETTER O WITH DIAERESIS *)
+val gLatinSmallOpenE                   = "\201\155"; (* U+025B LATIN SMALL LETTER OPEN E *)
+val gGreekCapGamma                     = "\206\147"; (* U+0393 GREEK CAPITAL LETTER GAMMA *)
+val gGreekCapLamda                     = "\206\155"; (* U+039B GREEK CAPITAL LETTER LAMDA *)
+val gGreekCapPi                        = "\206\160"; (* U+03A0 GREEK CAPITAL LETTER PI *)
+val gGreekCapSigma                     = "\206\163"; (* U+03A3 GREEK CAPITAL LETTER SIGMA *)
+val gGreekSmallAlpha                   = "\206\177"; (* U+03B1 GREEK SMALL LETTER ALPHA *)
+val gGreekSmallBeta                    = "\206\178"; (* U+03B2 GREEK SMALL LETTER BETA *)
+val gGreekSmallGamma                   = "\206\179"; (* U+03B3 GREEK SMALL LETTER GAMMA *)
+val gGreekSmallEpsilon                 = "\206\181"; (* U+03B5 GREEK SMALL LETTER EPSILON *)
+val gGreekSmallEta                     = "\206\183"; (* U+03B7 GREEK SMALL LETTER ETA *)
+val gGreekSmallIota                    = "\206\185"; (* U+03B9 GREEK SMALL LETTER IOTA *)
+val gGreekSmallKappa                   = "\206\186"; (* U+03BA GREEK SMALL LETTER KAPPA *)
+val gGreekSmallLamda                   = "\206\187"; (* U+03BB GREEK SMALL LETTER LAMDA *)
+val gGreekSmallMu                      = "\206\188"; (* U+03BC GREEK SMALL LETTER MU *)
+val gGreekSmallRho                     = "\207\129"; (* U+03C1 GREEK SMALL LETTER RHO *)
+val gGreekSmallSigma                   = "\207\131"; (* U+03C3 GREEK SMALL LETTER SIGMA *)
+val gGreekSmallTau                     = "\207\132"; (* U+03C4 GREEK SMALL LETTER TAU *)
+val gGreekSmallPhi                     = "\207\134"; (* U+03C6 GREEK SMALL LETTER PHI *)
+val gGreekSmallChi                     = "\207\135"; (* U+03C7 GREEK SMALL LETTER CHI *)
+val gGreekSmallPsi                     = "\207\136"; (* U+03C8 GREEK SMALL LETTER PSI *)
+val gGreekSmallOmega                   = "\207\137"; (* U+03C9 GREEK SMALL LETTER OMEGA *)
+val gGreekKaiSymbol                    = "\207\151"; (* U+03D7 GREEK KAI SYMBOL *)
+val gModifierSmallD                    = "\225\181\136"; (* U+1D48 MODIFIER LETTER SMALL D *)
+val gModifierSmallE                    = "\225\181\137"; (* U+1D49 MODIFIER LETTER SMALL E *)
+val gModifierSmallO                    = "\225\181\146"; (* U+1D52 MODIFIER LETTER SMALL O *)
+val gModifierSmallC                    = "\225\182\156"; (* U+1D9C MODIFIER LETTER SMALL C *)
+val gEnQuad                            = "\226\128\128"; (* U+2000 EN QUAD *)
+val gEmQuad                            = "\226\128\129"; (* U+2001 EM QUAD *)
+val gEnSpace                           = "\226\128\130"; (* U+2002 EN SPACE *)
+val gEmSpace                           = "\226\128\131"; (* U+2003 EM SPACE *)
+val gEmDash                            = "\226\128\148"; (* U+2014 EM DASH *)
+val gLeftSingleQuotationMark           = "\226\128\152"; (* U+2018 LEFT SINGLE QUOTATION MARK *)
+val gRightSingleQuotationMark          = "\226\128\153"; (* U+2019 RIGHT SINGLE QUOTATION MARK *)
+val gLeftDoubleQuotationMark           = "\226\128\156"; (* U+201C LEFT DOUBLE QUOTATION MARK *)
+val gRightDoubleQuotationMark          = "\226\128\157"; (* U+201D RIGHT DOUBLE QUOTATION MARK *)
+val gHorizontalEllipsis                = "\226\128\166"; (* U+2026 HORIZONTAL ELLIPSIS *)
+val gSingleLeftPointingAngleQuotationMark = "\226\128\185"; (* U+2039 SINGLE LEFT-POINTING ANGLE QUOTATION MARK *)
+val gSingleRightPointingAngleQuotationMark = "\226\128\186"; (* U+203A SINGLE RIGHT-POINTING ANGLE QUOTATION MARK *)
+val gSubscriptZero                     = "\226\130\128"; (* U+2080 SUBSCRIPT ZERO *)
+val gSubscriptOne                      = "\226\130\129"; (* U+2081 SUBSCRIPT ONE *)
+val gSubscriptTwo                      = "\226\130\130"; (* U+2082 SUBSCRIPT TWO *)
+val gSubscriptThree                    = "\226\130\131"; (* U+2083 SUBSCRIPT THREE *)
+val gSubscriptFour                     = "\226\130\132"; (* U+2084 SUBSCRIPT FOUR *)
+val gSubscriptFive                     = "\226\130\133"; (* U+2085 SUBSCRIPT FIVE *)
+val gSubscriptSix                      = "\226\130\134"; (* U+2086 SUBSCRIPT SIX *)
+val gSubscriptSeven                    = "\226\130\135"; (* U+2087 SUBSCRIPT SEVEN *)
+val gSubscriptEight                    = "\226\130\136"; (* U+2088 SUBSCRIPT EIGHT *)
+val gSubscriptNine                     = "\226\130\137"; (* U+2089 SUBSCRIPT NINE *)
+val gLatinSubscriptSmallA              = "\226\130\144"; (* U+2090 LATIN SUBSCRIPT SMALL LETTER A *)
+val gLatinSubscriptSmallE              = "\226\130\145"; (* U+2091 LATIN SUBSCRIPT SMALL LETTER E *)
+val gLatinSubscriptSmallK              = "\226\130\150"; (* U+2096 LATIN SUBSCRIPT SMALL LETTER K *)
+val gLatinSubscriptSmallP              = "\226\130\154"; (* U+209A LATIN SUBSCRIPT SMALL LETTER P *)
+val gScriptCapE                        = "\226\132\176"; (* U+2130 SCRIPT CAPITAL E *)
+val gScriptCapF                        = "\226\132\177"; (* U+2131 SCRIPT CAPITAL F *)
+val gLeftwardsArrow                    = "\226\134\144"; (* U+2190 LEFTWARDS ARROW *)
+val gRightwardsArrow                   = "\226\134\146"; (* U+2192 RIGHTWARDS ARROW *)
+val gDownwardsArrow                    = "\226\134\147"; (* U+2193 DOWNWARDS ARROW *)
+val gLeftRightArrow                    = "\226\134\148"; (* U+2194 LEFT RIGHT ARROW *)
+val gLeftwardsArrowFromBar             = "\226\134\164"; (* U+21A4 LEFTWARDS ARROW FROM BAR *)
+val gRightwardsArrowFromBar            = "\226\134\166"; (* U+21A6 RIGHTWARDS ARROW FROM BAR *)
+val gRightwardsArrowWithHook           = "\226\134\170"; (* U+21AA RIGHTWARDS ARROW WITH HOOK *)
+val gUpwardsHarpoonWithBarbRightwards  = "\226\134\190"; (* U+21BE UPWARDS HARPOON WITH BARB RIGHTWARDS *)
+val gLeftwardsDoubleArrow              = "\226\135\144"; (* U+21D0 LEFTWARDS DOUBLE ARROW *)
+val gRightwardsDoubleArrow             = "\226\135\146"; (* U+21D2 RIGHTWARDS DOUBLE ARROW *)
+val gLeftRightDoubleArrow              = "\226\135\148"; (* U+21D4 LEFT RIGHT DOUBLE ARROW *)
+val gLeftwardsSquiggleArrow            = "\226\135\156"; (* U+21DC LEFTWARDS SQUIGGLE ARROW *)
+val gRightwardsSquiggleArrow           = "\226\135\157"; (* U+21DD RIGHTWARDS SQUIGGLE ARROW *)
+val gForAll                            = "\226\136\128"; (* U+2200 FOR ALL *)
+val gThereExists                       = "\226\136\131"; (* U+2203 THERE EXISTS *)
+val gEmptySet                          = "\226\136\133"; (* U+2205 EMPTY SET *)
+val gElementOf                         = "\226\136\136"; (* U+2208 ELEMENT OF *)
+val gNotAnElementOf                    = "\226\136\137"; (* U+2209 NOT AN ELEMENT OF *)
+val gNAryProduct                       = "\226\136\143"; (* U+220F N-ARY PRODUCT *)
+val gNAryCoproduct                     = "\226\136\144"; (* U+2210 N-ARY COPRODUCT *)
+val gNArySummation                     = "\226\136\145"; (* U+2211 N-ARY SUMMATION *)
+val gRingOperator                      = "\226\136\152"; (* U+2218 RING OPERATOR *)
+val gLogicalAnd                        = "\226\136\167"; (* U+2227 LOGICAL AND *)
+val gLogicalOr                         = "\226\136\168"; (* U+2228 LOGICAL OR *)
+val gIntersection                      = "\226\136\169"; (* U+2229 INTERSECTION *)
+val gUnion                             = "\226\136\170"; (* U+222A UNION *)
+val gProportion                        = "\226\136\183"; (* U+2237 PROPORTION *)
+val gAlmostEqualTo                     = "\226\137\136"; (* U+2248 ALMOST EQUAL TO *)
+val gColonEquals                       = "\226\137\148"; (* U+2254 COLON EQUALS *)
+val gNotEqualTo                        = "\226\137\160"; (* U+2260 NOT EQUAL TO *)
+val gIdenticalTo                       = "\226\137\161"; (* U+2261 IDENTICAL TO *)
+val gLessThanOrEqualTo                 = "\226\137\164"; (* U+2264 LESS-THAN OR EQUAL TO *)
+val gGreaterThanOrEqualTo              = "\226\137\165"; (* U+2265 GREATER-THAN OR EQUAL TO *)
+val gPrecedes                          = "\226\137\186"; (* U+227A PRECEDES *)
+val gPrecedesOrEqualTo                 = "\226\137\188"; (* U+227C PRECEDES OR EQUAL TO *)
+val gSubsetOfOrEqualTo                 = "\226\138\134"; (* U+2286 SUBSET OF OR EQUAL TO *)
+val gRightTack                         = "\226\138\162"; (* U+22A2 RIGHT TACK *)
+val gDownTack                          = "\226\138\164"; (* U+22A4 DOWN TACK *)
+val gUpTack                            = "\226\138\165"; (* U+22A5 UP TACK *)
+val gAssertion                         = "\226\138\166"; (* U+22A6 ASSERTION *)
+val gNAryIntersection                  = "\226\139\130"; (* U+22C2 N-ARY INTERSECTION *)
+val gNAryUnion                         = "\226\139\131"; (* U+22C3 N-ARY UNION *)
+val gTopLeftCorner                     = "\226\140\156"; (* U+231C TOP LEFT CORNER *)
+val gTopRightCorner                    = "\226\140\157"; (* U+231D TOP RIGHT CORNER *)
+val gBoxDrawingsLightHorizontal        = "\226\148\128"; (* U+2500 BOX DRAWINGS LIGHT HORIZONTAL *)
+val gWhiteRightPointingTriangle        = "\226\150\183"; (* U+25B7 WHITE RIGHT-POINTING TRIANGLE *)
+val gWhiteLeftPointingTriangle         = "\226\151\129"; (* U+25C1 WHITE LEFT-POINTING TRIANGLE *)
+val gBlackStar                         = "\226\152\133"; (* U+2605 BLACK STAR *)
+val gMathLeftWhiteSquareBracket        = "\226\159\166"; (* U+27E6 MATHEMATICAL LEFT WHITE SQUARE BRACKET *)
+val gMathRightWhiteSquareBracket       = "\226\159\167"; (* U+27E7 MATHEMATICAL RIGHT WHITE SQUARE BRACKET *)
+val gMathLeftAngleBracket              = "\226\159\168"; (* U+27E8 MATHEMATICAL LEFT ANGLE BRACKET *)
+val gMathRightAngleBracket             = "\226\159\169"; (* U+27E9 MATHEMATICAL RIGHT ANGLE BRACKET *)
+val gMathLeftDoubleAngleBracket        = "\226\159\170"; (* U+27EA MATHEMATICAL LEFT DOUBLE ANGLE BRACKET *)
+val gMathRightDoubleAngleBracket       = "\226\159\171"; (* U+27EB MATHEMATICAL RIGHT DOUBLE ANGLE BRACKET *)
+val gLongRightwardsArrow               = "\226\159\182"; (* U+27F6 LONG RIGHTWARDS ARROW *)
+val gLongLeftRightArrow                = "\226\159\183"; (* U+27F7 LONG LEFT RIGHT ARROW *)
+val gLongLeftwardsDoubleArrow          = "\226\159\184"; (* U+27F8 LONG LEFTWARDS DOUBLE ARROW *)
+val gLongRightwardsDoubleArrow         = "\226\159\185"; (* U+27F9 LONG RIGHTWARDS DOUBLE ARROW *)
+val gLongRightwardsDoubleArrowFromBar  = "\226\159\190"; (* U+27FE LONG RIGHTWARDS DOUBLE ARROW FROM BAR *)
+val gLeftWhiteCurlyBracket             = "\226\166\131"; (* U+2983 LEFT WHITE CURLY BRACKET *)
+val gRightWhiteCurlyBracket            = "\226\166\132"; (* U+2984 RIGHT WHITE CURLY BRACKET *)
+val gZNotationLeftImageBracket         = "\226\166\135"; (* U+2987 Z NOTATION LEFT IMAGE BRACKET *)
+val gZNotationRightImageBracket        = "\226\166\136"; (* U+2988 Z NOTATION RIGHT IMAGE BRACKET *)
+val gPrecedesAboveSingleLineEqualsSign = "\226\170\175"; (* U+2AAF PRECEDES ABOVE SINGLE-LINE EQUALS SIGN *)
+val gMathScriptCapA                    = "\240\157\146\156"; (* U+1D49C MATHEMATICAL SCRIPT CAPITAL A *)
+val gMathScriptCapC                    = "\240\157\146\158"; (* U+1D49E MATHEMATICAL SCRIPT CAPITAL C *)
+val gMathScriptCapP                    = "\240\157\146\171"; (* U+1D4AB MATHEMATICAL SCRIPT CAPITAL P *)
+val gMathScriptCapT                    = "\240\157\146\175"; (* U+1D4AF MATHEMATICAL SCRIPT CAPITAL T *)
+val gMathScriptCapV                    = "\240\157\146\177"; (* U+1D4B1 MATHEMATICAL SCRIPT CAPITAL V *)
+val gMathScriptCapW                    = "\240\157\146\178"; (* U+1D4B2 MATHEMATICAL SCRIPT CAPITAL W *)
+val gMathSansSerifItalicCapE           = "\240\157\152\140"; (* U+1D60C MATHEMATICAL SANS-SERIF ITALIC CAPITAL E *)
+val gMathSansSerifItalicCapF           = "\240\157\152\141"; (* U+1D60D MATHEMATICAL SANS-SERIF ITALIC CAPITAL F *)
+val gMathSansSerifItalicCapQ           = "\240\157\152\152"; (* U+1D618 MATHEMATICAL SANS-SERIF ITALIC CAPITAL Q *)
+val gMathSansSerifItalicCapT           = "\240\157\152\155"; (* U+1D61B MATHEMATICAL SANS-SERIF ITALIC CAPITAL T *)
+val gMathSansSerifItalicCapW           = "\240\157\152\158"; (* U+1D61E MATHEMATICAL SANS-SERIF ITALIC CAPITAL W *)
+val gMathSansSerifItalicSmallJ         = "\240\157\152\171"; (* U+1D62B MATHEMATICAL SANS-SERIF ITALIC SMALL J *)
+val gMathBoldSmallAlpha                = "\240\157\155\130"; (* U+1D6C2 MATHEMATICAL BOLD SMALL ALPHA *)
+val gMathBoldSmallBeta                 = "\240\157\155\131"; (* U+1D6C3 MATHEMATICAL BOLD SMALL BETA *)
+val gMathBoldSmallGamma                = "\240\157\155\132"; (* U+1D6C4 MATHEMATICAL BOLD SMALL GAMMA *)
+val gMathBoldSmallDelta                = "\240\157\155\133"; (* U+1D6C5 MATHEMATICAL BOLD SMALL DELTA *)
+val gMathBoldSmallFinalSigma           = "\240\157\155\147"; (* U+1D6D3 MATHEMATICAL BOLD SMALL FINAL SIGMA *)
+val gMathBoldSmallSigma                = "\240\157\155\148"; (* U+1D6D4 MATHEMATICAL BOLD SMALL SIGMA *)
+val gMathBoldSmallPhi                  = "\240\157\155\151"; (* U+1D6D7 MATHEMATICAL BOLD SMALL PHI *)
+val gMathBoldSmallChi                  = "\240\157\155\152"; (* U+1D6D8 MATHEMATICAL BOLD SMALL CHI *)
+val gMathBoldSmallPsi                  = "\240\157\155\153"; (* U+1D6D9 MATHEMATICAL BOLD SMALL PSI *)
+val gMathDoubleStruckDigitZero         = "\240\157\159\152"; (* U+1D7D8 MATHEMATICAL DOUBLE-STRUCK DIGIT ZERO *)
+val gMathDoubleStruckDigitOne          = "\240\157\159\153"; (* U+1D7D9 MATHEMATICAL DOUBLE-STRUCK DIGIT ONE *)
+
+(* Characters for #"c" literals and character comparisons. *)
+val cEsc                               = #"\027";

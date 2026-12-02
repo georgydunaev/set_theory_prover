@@ -523,6 +523,7 @@ class TestVerifiedTheorems(unittest.TestCase):
             self.skipTest("PolyML binary is not available")
 
         script = f"""
+        use "{os.path.join(REPO_DIR, 'program', 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(REPO_DIR, 'program', 'dependent_syntax.ML')}";
         use "{os.path.join(REPO_DIR, 'program', 'dependent_lexer.ML')}";
         use "{os.path.join(REPO_DIR, 'program', 'dependent_parser.ML')}";

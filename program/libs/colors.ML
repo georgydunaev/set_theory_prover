@@ -14,77 +14,77 @@ type ColorCode    = string;
 type ColorCodeRef = string ref;
 
 (*# Reset *)
-val Color_Off = "\027[0m"       (*# Text Reset*)
+val Color_Off = (gEsc ^ "[0m")       (*# Text Reset*)
 
 (*# Regular Colors*)
-val Black  = "\027[0;30m"
-val Red    = "\027[0;31m"
-val Green  = "\027[0;32m"
-val Yellow = "\027[0;33m"
-val Blue   = "\027[0;34m"
-val Purple = "\027[0;35m"
-val Cyan   = "\027[0;36m"
-val White  = "\027[0;37m"
+val Black  = (gEsc ^ "[0;30m")
+val Red    = (gEsc ^ "[0;31m")
+val Green  = (gEsc ^ "[0;32m")
+val Yellow = (gEsc ^ "[0;33m")
+val Blue   = (gEsc ^ "[0;34m")
+val Purple = (gEsc ^ "[0;35m")
+val Cyan   = (gEsc ^ "[0;36m")
+val White  = (gEsc ^ "[0;37m")
 
 (*# Bold*)
-val BBlack  = "\027[1;30m"
-val BRed    = "\027[1;31m"
-val BGreen  = "\027[1;32m"
-val BYellow = "\027[1;33m"
-val BBlue   = "\027[1;34m"
-val BPurple = "\027[1;35m"
-val BCyan   = "\027[1;36m"
-val BWhite  = "\027[1;37m"
+val BBlack  = (gEsc ^ "[1;30m")
+val BRed    = (gEsc ^ "[1;31m")
+val BGreen  = (gEsc ^ "[1;32m")
+val BYellow = (gEsc ^ "[1;33m")
+val BBlue   = (gEsc ^ "[1;34m")
+val BPurple = (gEsc ^ "[1;35m")
+val BCyan   = (gEsc ^ "[1;36m")
+val BWhite  = (gEsc ^ "[1;37m")
 
 (*# Underline*)
-val UBlack  = "\027[4;30m"
-val URed    = "\027[4;31m"
-val UGreen  = "\027[4;32m"
-val UYellow = "\027[4;33m"
-val UBlue   = "\027[4;34m"
-val UPurple = "\027[4;35m"
-val UCyan   = "\027[4;36m"
-val UWhite  = "\027[4;37m"
+val UBlack  = (gEsc ^ "[4;30m")
+val URed    = (gEsc ^ "[4;31m")
+val UGreen  = (gEsc ^ "[4;32m")
+val UYellow = (gEsc ^ "[4;33m")
+val UBlue   = (gEsc ^ "[4;34m")
+val UPurple = (gEsc ^ "[4;35m")
+val UCyan   = (gEsc ^ "[4;36m")
+val UWhite  = (gEsc ^ "[4;37m")
 
 (*# Background*)
-val On_Black  = "\027[40m"
-val On_Red    = "\027[41m"
-val On_Green  = "\027[42m"
-val On_Yellow = "\027[43m"
-val On_Blue   = "\027[44m"
-val On_Purple = "\027[45m"
-val On_Cyan   = "\027[46m"
-val On_White  = "\027[47m"
+val On_Black  = (gEsc ^ "[40m")
+val On_Red    = (gEsc ^ "[41m")
+val On_Green  = (gEsc ^ "[42m")
+val On_Yellow = (gEsc ^ "[43m")
+val On_Blue   = (gEsc ^ "[44m")
+val On_Purple = (gEsc ^ "[45m")
+val On_Cyan   = (gEsc ^ "[46m")
+val On_White  = (gEsc ^ "[47m")
 
 (*# High Intensity*)
-val IBlack  = "\027[0;90m"
-val IRed    = "\027[0;91m"
-val IGreen  = "\027[0;92m"
-val IYellow = "\027[0;93m"
-val IBlue   = "\027[0;94m"
-val IPurple = "\027[0;95m"
-val ICyan   = "\027[0;96m"
-val IWhite  = "\027[0;97m"
+val IBlack  = (gEsc ^ "[0;90m")
+val IRed    = (gEsc ^ "[0;91m")
+val IGreen  = (gEsc ^ "[0;92m")
+val IYellow = (gEsc ^ "[0;93m")
+val IBlue   = (gEsc ^ "[0;94m")
+val IPurple = (gEsc ^ "[0;95m")
+val ICyan   = (gEsc ^ "[0;96m")
+val IWhite  = (gEsc ^ "[0;97m")
 
 (*# Bold High Intensity*)
-val BIBlack  = "\027[1;90m"
-val BIRed    = "\027[1;91m"
-val BIGreen  = "\027[1;92m"
-val BIYellow = "\027[1;93m"
-val BIBlue   = "\027[1;94m"
-val BIPurple = "\027[1;95m"
-val BICyan   = "\027[1;96m"
-val BIWhite  = "\027[1;97m"
+val BIBlack  = (gEsc ^ "[1;90m")
+val BIRed    = (gEsc ^ "[1;91m")
+val BIGreen  = (gEsc ^ "[1;92m")
+val BIYellow = (gEsc ^ "[1;93m")
+val BIBlue   = (gEsc ^ "[1;94m")
+val BIPurple = (gEsc ^ "[1;95m")
+val BICyan   = (gEsc ^ "[1;96m")
+val BIWhite  = (gEsc ^ "[1;97m")
 
 (*# High Intensity backgrounds*)
-val On_IBlack  = "\027[0;100m"
-val On_IRed    = "\027[0;101m"
-val On_IGreen  = "\027[0;102m"
-val On_IYellow = "\027[0;103m"
-val On_IBlue   = "\027[0;104m"
-val On_IPurple = "\027[0;105m"
-val On_ICyan   = "\027[0;106m"
-val On_IWhite  = "\027[0;107m"
+val On_IBlack  = (gEsc ^ "[0;100m")
+val On_IRed    = (gEsc ^ "[0;101m")
+val On_IGreen  = (gEsc ^ "[0;102m")
+val On_IYellow = (gEsc ^ "[0;103m")
+val On_IBlue   = (gEsc ^ "[0;104m")
+val On_IPurple = (gEsc ^ "[0;105m")
+val On_ICyan   = (gEsc ^ "[0;106m")
+val On_IWhite  = (gEsc ^ "[0;107m")
 
 (** a guess 
 val On_BIBlack  = "\027[1;100m"
@@ -190,7 +190,7 @@ fun makecolor (fgcol:int) (bgcol:int) (fgintense:bool) (bgintense:bool)
 
     val codes = String.concatWith ";" (stylecodes @ fgcode @ (if has_bg then bgcode else []))
   in
-    (Color_Off ^ "\027[" ^ codes ^ "m")
+    (Color_Off ^ (gEsc ^ "[") ^ codes ^ "m")
   end
 ;
 

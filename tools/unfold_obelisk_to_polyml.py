@@ -32,6 +32,8 @@ else:
     from sml_utils import sml_string
 
 ORDERED_MODULES = [
+    "libs/unicodedefs.ML",
+    "htmltags.ML",
     "dependent_syntax.ML",
     "dependent_lexer.ML",
     "dependent_parser.ML",

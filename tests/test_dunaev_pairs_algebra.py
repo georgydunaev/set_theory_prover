@@ -23,7 +23,7 @@ class TestDunaevPairsAlgebra(unittest.TestCase):
         self.assertIsNotNone(poly_bin)
 
         sml_script = """
-PolyML.use "nbg_compiler.ML";
+PolyML.use "libs/unicodedefs.ML"; PolyML.use "nbg_compiler.ML";
 PolyML.use "nbg_tactics.ML";
 
 open NBGCompiler;
@@ -68,7 +68,7 @@ OS.Process.exit OS.Process.success;
         self.assertIsNotNone(poly_bin)
 
         sml_script = """
-PolyML.use "nbg_compiler.ML";
+PolyML.use "libs/unicodedefs.ML"; PolyML.use "nbg_compiler.ML";
 open NBGCompiler;
 
 val ty = typeCheck [] proofRussellProper;
