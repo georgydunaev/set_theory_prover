@@ -982,7 +982,7 @@ val _ =
       "        <a class=\"nav-link\" href=\"manual.html\">All Entries (1.01&ndash;5.02)</a>\n" ^
       "        <a class=\"nav-link\" href=\"variant1.html\">MKTD1</a>\n" ^
       "        <a class=\"nav-link\" href=\"variant2.html\">MKTD2</a>\n" ^
-      "        <a class=\"nav-link\" href=\"proofs.html\">Verified Theorems &amp; Rules</a>\n" ^
+      "        <a class=\"nav-link\" href=\"proofs.html\">Theorems &amp; Rules</a>\n" ^
       "        <a class=\"nav-link\" href=\"symbols.html\">Symbol &amp; Type Index</a>\n" ^
       "        <a class=\"nav-link\" href=\"nbg_library.json\">NBG JSON DB</a>\n" ^
       "        <a class=\"nav-link\" href=\"../repl.html\">Interactive REPL</a>\n" ^

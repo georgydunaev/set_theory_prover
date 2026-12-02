@@ -3028,7 +3028,7 @@ fun make_header_content (page_title: string, subtitle_html: string, rel_root: st
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "manual.html\">All Entries (" ^ full_range_html ^ ")</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant1.html\">MKTD1</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "variant2.html\">MKTD2</a>\n" ^
-"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "proofs.html\">Verified Theorems &amp; Rules</a>\n" ^
+"        <a class=\"nav-link\" href=\"" ^ rel_root ^ "proofs.html\">Theorems &amp; Rules</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "symbols.html\">Symbol &amp; Type Index</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "dependent_types.html\">Dependent Types</a>\n" ^
 "        <a class=\"nav-link\" href=\"" ^ rel_root ^ "metatheory.html\">Metatheory</a>\n" ^
@@ -3642,7 +3642,7 @@ fun render_generated_index_page () =
       ("02", "variant1.html", "MKTD1-system / MKTD1-prover Catalog (MKTD1-framework)", "HTML Catalog", "html_generator.ML from newchecker.ML", "Dedicated MKTD1-system reference catalog (Fm_Expre, Class_Expre, Stmt, Ctx, Theory, Prf, Class)."),
       ("03", "variant2.html", "MKTD2-system / MKTD2-prover Catalog (MKTD2-framework)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Dedicated MKTD2-system Formulas-as-Types reference catalog (239 mechanically type-checked records: 216 Derived + 16 Definitions + 7 Axioms)."),
       ("04", "nbg_library.html", "MKTD2-system Library Catalog (MKTD2-theory)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Complete MKTD2-system lambda-term library with proof term sizes and clickable formulas."),
-      ("05", "proofs.html", "Verified Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML from newchecker.ML", "Filtered gallery of all kernel-verified theorems and primitive/derived inference rules."),
+      ("05", "proofs.html", "Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML from newchecker.ML", "Filtered gallery of all theorems and primitive/derived inference rules; each entry shows its own status (Verified, or Postulated / Depends on Unchecked)."),
       ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML from newchecker.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via types/order_dependent_types.txt."),
       ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Catalog", "html_generator.ML from newchecker.ML", "Reflection, explicit substitution, and incompleteness entries ordered via types/order_metatheory.txt (" ^ sec4_range_plain ^ " and " ^ sec5_range_plain ^ ")."),
       ("08", "symbols.html", "Algorithmic Symbol, Operator & Type Registry", "HTML Catalog", "html_generator.ML", "Complete registry of hyperlinked symbols, operators, connectives, predicates, and kernel types."),
@@ -3809,13 +3809,13 @@ val _ =
     )
     val _ = write_both "variant1.html" (v1_hdr ^ body_html ^ html_footer)
 
-    (* 3. Verified Theorems & Inference Rules Gallery (generated/proofs.html) *)
+    (* 3. Theorems & Inference Rules Gallery (generated/proofs.html) *)
     val thm_rul_entries = List.filter (fn ((_, _, st, _, _, _), _) =>
       st = "Theorem" orelse st = "Inference Rule") all_kernel_entries
     val proofs_grouped = group_by_section_base "manual.html" thm_rul_entries
     val proofs_hdr = make_html_header (
-      "Obelisk Proof Assistant &mdash; Verified Theorems &amp; Inference Rules Gallery",
-      "Generated directly from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code> (" ^ Int.toString (List.length thm_rul_entries) ^ " kernel theorems and inference rules).",
+      "Obelisk Proof Assistant &mdash; Theorems &amp; Inference Rules Gallery",
+      "Generated directly from <code>set_theory_prover/program/newchecker.ML</code> via <code>html_generator.ML</code> (" ^ Int.toString (List.length thm_rul_entries) ^ " theorems and inference rules; the Verification line of each entry says whether it is kernel-checked or rests on an unchecked postulate).",
       "",
       false
     )
@@ -3823,7 +3823,7 @@ val _ =
     val _ = write_both "proofs.html" (proofs_hdr ^ render_sections proofs_grouped ^ html_footer)
     val _ = write_both "proofs.txt" proofs_plain
     val _ = write_both "proofs.md" (render_markdown_catalog (
-      "Obelisk Proof Assistant \226\128\148 Verified Theorems & Inference Rules Gallery (MKTD1-system)",
+      "Obelisk Proof Assistant \226\128\148 Theorems & Inference Rules Gallery (MKTD1-system)",
       "Agent-friendly Markdown edition of all " ^ Int.toString (List.length thm_rul_entries) ^ " kernel theorems and inference rules in `MKTD1-system`.",
       thm_rul_entries
     ))
