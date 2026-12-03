@@ -1,0 +1,102 @@
+# MKTD2 computation: implemented contract and mathematical limits
+
+The executable core consists of variables, lambda/application, Pi/Sigma, pairs
+and projections, let, universes, primitive Nat and List, identity/reflexivity,
+Prop-only equality transport, and their structural recursors. The stage-zero
+ODL loader expands checked nonrecursive definitions with checked ascriptions.
+It accepts no postulate declarations. Primitive Class/Set carriers are not
+algorithms for enumerating their inhabitants or deciding membership.
+
+## Evaluation, normalization and conversion
+
+- `evalFuel` executes terms without descending into lambda bodies. `eval` uses
+  its default budget. This execution mode is retained for existing clients.
+- `normalizeFuel` computes full computational normal forms, including beneath
+  binders, proof constructors, neutral eliminators and type annotations. It
+  uses normal-order head reduction followed by recursive normalization and
+  function eta contraction. It handles beta, let, pair projections, NatRec,
+  ListRec and reflexivity transport. Each phase shares its caller's budget.
+- Mathematical `definitionTable` constants are not automatically expanded by
+  computational normalization. `convFuel` compares computational normal forms,
+  checks common subterms, and exposes registered definitions as needed, with
+  the same budget for both operands and recursive comparisons. Neutral-spine
+  exposure makes membership rules visible after an argument such as V unfolds.
+  Structural `unfoldDefs` is also bounded. Conversion remains a bounded
+  decision procedure: an exhausted search is distinct from inequality.
+- Function eta is included. Sigma eta and arbitrary extensional equality are
+  not newly assumed. Successor literals remain symbolic at the host integer
+  boundary; they do not overflow into negative numbers.
+- `EvalFuelExhausted` is an explicit failure, never an accepted proof, a returned
+  partial normal form, or a claim that two terms are unequal. The budget counts
+  visits/reductions, not wall-clock time or memory. A valid program may need a
+  larger budget. Structural substitution and allocation still depend on the host.
+
+The raw normalizer accepts ASTs and environments, so it is not itself a proof
+checker. Environment substitution is capture-avoiding, and bound variables and
+signature constants retain distinct scope behavior. Checked inspection validates
+the input and checks the returned term against the original type. This per-run
+check is not a general subject-reduction proof.
+
+## Why unrestricted unfolding has no normalization guarantee
+
+Let `K = Kappa (fn (x : Class) => In x x)` and `R = In K K`.
+The registered comprehension rule, followed by beta reduction, gives
+
+    R  -->  Sigma (_ : Set K). R
+
+Conjunction is represented by that Sigma. Its right component again contains
+R, so unrestricted reduction under every constructor can repeat forever. Every
+stage has another reducible R occurrence; neither the conjunction nor its left
+component erases the right component. This construction uses no choice or LEM.
+It is a well-formed proposition in a signature declaring In and Kappa. It is not
+an assertion that R is provable, and it is not a new paradox or inconsistency:
+definitional expansion of a presentation is different from deciding its truth.
+A lambda annotated by R also exhibits this problem when annotations are unfolded.
+
+Thus “all MKTD2 terms without choice/LEM have fully unfolded normal forms” is
+false for the current definitional presentation. Acyclic *named definitions*
+do not rule out repeated exposure through their substituted arguments.
+Conversion can compare R with one expansion by matching their common R, without
+attempting infinite saturation. The regression suite checks that case.
+
+A strong-normalization/canonicity theorem must instead specify a pure calculus
+and allowed signatures, and exclude this unrestricted delta relation. The
+[metatheory ticket](../tickets/local-2026-12-03-normalization-metatheory.md)
+remains open for that proof. Tests, the finite budget, and the following
+constructor descriptions do not discharge it.
+
+## Reading a computed result
+
+`DependentComputation.inspect` checks a signature in telescope order, infers
+and normalizes a term and its type, and checks the result again. `inspectAs`
+preserves a supplied, checked annotation; ODL module inspection uses the original
+declaration's dependent type rather than a weaker inferred product type.
+
+The report distinguishes a natural-number value, function normal form, pair
+normal form, constructor list, proof normal form, type/proposition normal form,
+and neutral normal form. It lists remaining free variables and constants.
+A constructor list can still contain neutral elements; a function may depend
+on an opaque operation in its body. These labels report shape, not a proof of
+computability on every future input. There is deliberately no “no LEM means
+computable” flag. An opaque constant of type Nat is reported as neutral.
+
+A proof in Prop is still a proof after normalization. To compute a witness with
+its certificate, use a strong `Sigma (x : A) * P x` and project its first
+component. The impredicative Prop existential does not provide that projection.
+`examples/bootstrap/computational_witness.odl` demonstrates both the computed
+witness 5 and its separate equality proof. A regression rejects projection from
+the propositional existential.
+
+## Commands
+
+```sh
+bash tools/run_odl.sh --inspect examples/bootstrap/computational_witness.odl witness
+bash tools/run_odl.sh --inspect examples/bootstrap/computational_witness.odl successorFunction
+bash tools/run_odl.sh --emit-nats examples/bootstrap/instruction_compiler.odl bytecode
+OBELISK_ODL_FUEL=2000000 bash tools/run_odl.sh --inspect examples/bootstrap/propositional_checker.odl accepted
+```
+
+Inspection fuel covers normalization of the entry and its type. Module checking
+and the final type check use the kernel's own bounded conversion; the environment
+variable is not a switch to bypass checking. `--emit-nats` accepts only a fully
+computed List Nat of representable nonnegative literals and emits a JSON array.

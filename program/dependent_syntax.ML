@@ -18,6 +18,11 @@ struct
     | TProp                                  (* Universe of propositions *)
     | TSet                                   (* Sort of sets *)
     | TClass                                 (* Sort of classes *)
+    | TList of Term
+    | Nil of Term
+    | Cons of Term * Term * Term
+    | ListRec of Term * Term * Term * Term * Term
+      (* list_rec A P base step xs; step : Pi h:A. Pi t:List A. P t -> P(cons A h t) *)
     | TNat                                   (* Primitive natural numbers type *)
     | Var of string                          (* Variable reference: x, y, z *)
     | Const of string                        (* Constant / Axiom witness *)
@@ -54,6 +59,10 @@ struct
     | TSet => "Set"
     | TClass => "Class"
     | TNat => "Nat"
+    | TList a => "(List " ^ termToString a ^ ")"
+    | Nil a => "(nil " ^ termToString a ^ ")"
+    | Cons (a, h, t) => "(cons " ^ String.concatWith " " (List.map termToString [a, h, t]) ^ ")"
+    | ListRec (a, p, b, s, t) => "(list_rec " ^ String.concatWith " " (List.map termToString [a, p, b, s, t]) ^ ")"
     | Var x => x
     | Const c => c
     | NatLit n => Int.toString n

@@ -29,6 +29,10 @@ struct
     | TSet => []
     | TClass => []
     | TNat => []
+    | TList a => freeVars a
+    | Nil a => freeVars a
+    | Cons (a, h, t) => List.concat (List.map freeVars [a, h, t])
+    | ListRec (a, p, b, st, t) => List.concat (List.map freeVars [a, p, b, st, t])
     | NatLit _ => []
     | Succ n => freeVars n
     | Pi (x, a, b) =>
@@ -132,6 +136,11 @@ struct
     | Transport (a, p, u, v, e, pu) =>
         Transport (subst x replacement a, subst x replacement p, subst x replacement u,
           subst x replacement v, subst x replacement e, subst x replacement pu)
+    | TList a => TList (subst x replacement a)
+    | Nil a => Nil (subst x replacement a)
+    | Cons (a, h, t) => Cons (subst x replacement a, subst x replacement h, subst x replacement t)
+    | ListRec (a, p, b, st, t) => ListRec (subst x replacement a, subst x replacement p,
+        subst x replacement b, subst x replacement st, subst x replacement t)
     | Refl v => Refl (subst x replacement v)
     | NatRec (p, b, s, target) =>
         NatRec (subst x replacement p, subst x replacement b,
@@ -248,6 +257,15 @@ struct
                                  target')
                 end
 
+            | TList a => TList (step a)
+            | Nil a => Nil (step a)
+            | Cons (a, h, t) => Cons (step a, step h, step t)
+            | ListRec (a, p, b, s, target) =>
+                (case step target of
+                   Nil _ => step b
+                 | Cons (_, h, t) => step (App (App (App (s, h), t), ListRec (a, p, b, s, t)))
+                 | t => ListRec (step a, step p, step b, step s, t))
+
             | Let (x, _, e1, e2) =>
                 let val v1 = step e1 in
                   step (subst x v1 e2)
@@ -273,9 +291,127 @@ struct
   fun eval (env: Env) (t: Term) : Term =
     evalFuel 20000 env t
 
-  (* Computational reduction; not full normalization under lambdas (M5). *)
-  fun normalize (env: Env) (t: Term) : Term =
-    eval env t
+  (* Full computational normalization. The caller supplies one shared budget;
+     no recursive subterm or conversion phase can silently reset it. Definitions
+     are unfolded separately: opaque set-theory constants are not algorithms. *)
+  fun makeNormalizer tick (env: Env) =
+    let
+      val envNames = List.map #1 env
+      val envFree = List.concat (List.map (freeVars o #2) env)
+      fun member x xs = List.exists (fn y => y = x) xs
+      (* Reduce the elimination spine before normalizing binder bodies. This
+         is normal-order reduction: discarded arguments need not normalize. *)
+      fun head bound cur =
+        let val _ = tick ()
+            fun h t = head bound t
+        in case cur of
+          Var x => if member x bound then cur else
+            (case List.find (fn (name, _) => name = x) env of
+               SOME (_, value) => head [] value | NONE => cur)
+        | Const c =>
+            (case List.find (fn (name, _) => name = c) env of
+               SOME (_, value) => head [] value | NONE => cur)
+        | App (f, arg) =>
+            (case h f of Lam (x, _, body) => h (subst x arg body)
+             | Const "fst" => h (Fst arg)
+             | Const "snd" => h (Snd arg)
+             | f' => App (f', arg))
+        | Let (x, _, value, body) => h (subst x value body)
+        | Fst p => (case h p of Pair (a, _) => h a | p' => Fst p')
+        | Snd p => (case h p of Pair (_, b) => h b | p' => Snd p')
+        | NatRec (p, b, s, t) =>
+            (case h t of NatLit 0 => h b
+             | NatLit k => if k > 0 then h (App (App (s, NatLit (k - 1)), NatRec (p, b, s, NatLit (k - 1))))
+                           else NatRec (p, b, s, NatLit k)
+             | Succ k => h (App (App (s, k), NatRec (p, b, s, k)))
+             | t' => NatRec (p, b, s, t'))
+        | ListRec (a, p, b, s, t) =>
+            (case h t of Nil _ => h b
+             | Cons (_, x, xs) => h (App (App (App (s, x), xs), ListRec (a, p, b, s, xs)))
+             | t' => ListRec (a, p, b, s, t'))
+        | Transport (a, p, x, y, e, px) =>
+            (case h e of Refl _ => h px | e' => Transport (a, p, x, y, e', px))
+        | _ => cur end
+      fun norm bound cur =
+        let
+          val _ = tick ()
+          val cur = head bound cur
+          fun n t = norm bound t
+          fun binder ctor x a b =
+            let
+              val a' = n a
+              (* A free variable inserted from the environment must stay free.
+                 Constants keep their separate namespace even below a binder. *)
+              val x' = if member x envFree orelse member x envNames
+                       then fresh x (envNames @ envFree @ bound @ freeVars b @ freeVars a)
+                       else x
+              val b' = norm (x' :: bound) (if x = x' then b else subst x (Var x') b)
+            in ctor (x', a', b') end
+        in
+          case cur of
+            Var x => if member x bound then cur else
+              (case List.find (fn (name, _) => name = x) env of
+                 SOME (_, value) => norm [] value | NONE => cur)
+          | Const c =>
+              (case List.find (fn (name, _) => name = c) env of
+                 SOME (_, value) => norm [] value | NONE => cur)
+          | Pi (x, a, b) => binder Pi x a b
+          | Sigma (x, a, b) => binder Sigma x a b
+          | Lam (x, a, b) =>
+              (case binder Lam x a b of
+                 Lam (y, a', App (f, Var z)) =>
+                   if y = z andalso not (member y (freeVars f)) then f
+                   else Lam (y, a', App (f, Var z))
+               | result => result)
+          | App (f, arg) =>
+              (case n f of
+                 Lam (x, _, body) => n (subst x arg body)
+               | Const "fst" => n (Fst arg)
+               | Const "snd" => n (Snd arg)
+               | f' => App (f', n arg))
+          | Let (x, _, value, body) => n (subst x value body)
+          | Pair (a, b) => Pair (n a, n b)
+          | Fst p => (case n p of Pair (a, _) => a | p' => Fst p')
+          | Snd p => (case n p of Pair (_, b) => b | p' => Snd p')
+          | TList a => TList (n a)
+          | Nil a => Nil (n a)
+          | Cons (a, h, t) => Cons (n a, n h, n t)
+          | ListRec (a, p, b, s, target) =>
+              (case n target of
+                 Nil _ => n b
+               | Cons (_, h, t) => n (App (App (App (s, h), t), ListRec (a, p, b, s, t)))
+               | t => ListRec (n a, n p, n b, n s, t))
+          | Id (a, x, y) => Id (n a, n x, n y)
+          | Refl x => Refl (n x)
+          | Succ x =>
+              (case n x of
+                 NatLit k => if k < 0 then Succ (NatLit k)
+                             else (NatLit (k + 1) handle Overflow => Succ (NatLit k))
+               | x' => Succ x')
+          | NatRec (p, b, s, target) =>
+              (case n target of
+                 NatLit 0 => n b
+               | NatLit k => if k > 0 then
+                   n (App (App (s, NatLit (k - 1)), NatRec (p, b, s, NatLit (k - 1))))
+                   else NatRec (n p, n b, n s, NatLit k)
+               | Succ k => n (App (App (s, k), NatRec (p, b, s, k)))
+               | target' => NatRec (n p, n b, n s, target'))
+          | Transport (a, p, x, y, e, px) =>
+              (case n e of
+                 Refl _ => n px
+               | e' => Transport (n a, n p, n x, n y, e', n px))
+          | other => other
+        end
+    in norm [] end
+
+  fun fuelCounter fuel =
+    let val remaining = ref fuel in
+      fn () => if !remaining <= 0 then raise EvalFuelExhausted fuel
+               else remaining := !remaining - 1
+    end
+
+  fun normalizeFuel fuel env t = makeNormalizer (fuelCounter fuel) env t
+  fun normalize env t = normalizeFuel 20000 env t
 
   (* Sound Alpha Equivalence via Bound Variable Renaming Environment *)
   fun alphaEqEnv (renaming: (string * string) list) (t1: Term) (t2: Term) : bool =
@@ -285,6 +421,11 @@ struct
     | (TSet, TSet) => true
     | (TClass, TClass) => true
     | (TNat, TNat) => true
+    | (TList a, TList b) => alphaEqEnv renaming a b
+    | (Nil a, Nil b) => alphaEqEnv renaming a b
+    | (Cons (a, h, t), Cons (b, j, u)) => ListPair.allEq (fn (x, y) => alphaEqEnv renaming x y) ([a, h, t], [b, j, u])
+    | (ListRec (a, p, z, s, t), ListRec (b, q, w, st, u)) =>
+        ListPair.allEq (fn (x, y) => alphaEqEnv renaming x y) ([a, p, z, s, t], [b, q, w, st, u])
     | (NatLit n1, NatLit n2) => n1 = n2
     | (Succ n1, Succ n2) => alphaEqEnv renaming n1 n2
     | (Var x, Var y) =>
@@ -491,6 +632,10 @@ struct
     | Fst e => constsOf e
     | Snd e => constsOf e
     | Transport (a, p, x, y, e, px) => List.concat (List.map constsOf [a, p, x, y, e, px])
+    | TList a => constsOf a
+    | Nil a => constsOf a
+    | Cons (a, h, t) => List.concat (List.map constsOf [a, h, t])
+    | ListRec (a, p, b, s, t) => List.concat (List.map constsOf [a, p, b, s, t])
     | Refl e => constsOf e
     | NatRec (p, b, s, target) => constsOf p @ constsOf b @ constsOf s @ constsOf target
     | Let (_, ty, e1, e2) => constsOf ty @ constsOf e1 @ constsOf e2
@@ -568,7 +713,11 @@ struct
       first definitionTable
     end
 
-  fun unfoldDefs (t: Term) : Term =
+  fun unfoldDefsWith tick (t: Term) : Term =
+    let
+      val _ = tick ()
+      fun unfoldDefs t = unfoldDefsWith tick t
+    in
     case lookupDefinition t of
       SOME u => unfoldDefs u
     | NONE =>
@@ -591,35 +740,87 @@ struct
     | Transport (a, p, x, y, e, px) =>
         Transport (unfoldDefs a, unfoldDefs p, unfoldDefs x, unfoldDefs y,
           unfoldDefs e, unfoldDefs px)
+    | TList a => TList (unfoldDefs a)
+    | Nil a => Nil (unfoldDefs a)
+    | Cons (a, h, t) => Cons (unfoldDefs a, unfoldDefs h, unfoldDefs t)
+    | ListRec (a, p, b, s, t) => ListRec (unfoldDefs a, unfoldDefs p, unfoldDefs b, unfoldDefs s, unfoldDefs t)
     | Refl v => Refl (unfoldDefs v)
     | NatRec (p, b, s, target) =>
         NatRec (unfoldDefs p, unfoldDefs b, unfoldDefs s, unfoldDefs target)
     | Let (x, ty, e1, e2) =>
         Let (x, unfoldDefs ty, unfoldDefs e1, unfoldDefs e2)
     | other => other
-
-  (* Definitional conversion checker *)
-  fun conv (env: Env) (t1: Term) (t2: Term) : bool =
-    let
-      val n1 = normalize env t1
-      val n2 = normalize env t2
-    in
-      n1 = n2 orelse alphaEq n1 n2 orelse
-      (* [WHY] #8096: one delta-step at the head of one side, then beta. Full unfolding of
-         both sides can stop at different depths for a self-referential definition
-         (x in {x | ~ x in x}), where a single step already meets the other side. *)
-      (case lookupDefinition n1 of
-         SOME u => alphaEq (normalize env u) n2
-       | NONE => false) orelse
-      (case lookupDefinition n2 of
-         SOME u => alphaEq n1 (normalize env u)
-       | NONE => false) orelse
-      let
-        val u1 = unfoldDefs (normalize env (unfoldDefs n1))
-        val u2 = unfoldDefs (normalize env (unfoldDefs n2))
-      in
-        u1 = u2 orelse alphaEq u1 u2
-      end
     end
+
+  fun unfoldDefs t = unfoldDefsWith (fuelCounter 20000) t
+
+  (* Full computational conversion plus bounded definition exposure. Shared
+     fuel covers both operands and every repeated beta/delta phase. A closed
+     formula may expose itself through comprehension: exhaustion is observable,
+     not a negative result and not evidence for a normalization theorem. *)
+  fun convFuel fuel env t1 t2 =
+    let
+      val tick = fuelCounter fuel
+      val normal = makeNormalizer tick env
+      fun same a b = a = b orelse alphaEq a b
+      (* Expose definitions in a neutral elimination spine, without saturating
+         binder bodies. E.g. In z V becomes In z (Kappa ...), then its registered
+         membership rule becomes visible. Rigid constructor mismatches stop. *)
+      fun expose t =
+        let val _ = tick () in
+          case lookupDefinition t of SOME u => u | NONE =>
+          case t of
+            App (f, x) => App (expose f, expose x)
+          | ListRec (a, p, b, s, t) => ListRec (a, p, b, s, expose t)
+          | Fst x => Fst (expose x)
+          | Snd x => Snd (expose x)
+          | NatRec (p, z, st, n) => NatRec (p, z, st, expose n)
+          | Transport (t, p, x, y, e, px) => Transport (t, p, x, y, expose e, px)
+          | _ => t
+        end
+      fun loop a b =
+        let
+          val _ = tick ()
+          fun both xs ys = ListPair.allEq (fn (x, y) => loop x y) (xs, ys)
+          fun binders x a1 b1 y a2 b2 =
+            let val z = fresh "%conv" (x :: y :: freeVars b1 @ freeVars b2)
+            in loop a1 a2 andalso loop (subst x (Var z) b1) (subst y (Var z) b2) end
+          fun structural () = case (a, b) of
+              (Pi (x, a1, b1), Pi (y, a2, b2)) => binders x a1 b1 y a2 b2
+            | (Sigma (x, a1, b1), Sigma (y, a2, b2)) => binders x a1 b1 y a2 b2
+            | (Lam (x, a1, b1), Lam (y, a2, b2)) => binders x a1 b1 y a2 b2
+            | (App (f, x), App (g, y)) => both [f, x] [g, y]
+            | (Pair (x, y), Pair (u, v)) => both [x, y] [u, v]
+            | (Id (t, x, y), Id (u, v, w)) => both [t, x, y] [u, v, w]
+            | (TList x, TList y) => loop x y
+            | (Nil x, Nil y) => loop x y
+            | (Cons (a, h, t), Cons (b, j, u)) => both [a, h, t] [b, j, u]
+            | (ListRec (a, p, z, st, t), ListRec (b, q, w, step, u)) => both [a, p, z, st, t] [b, q, w, step, u]
+            | (Succ x, Succ y) => loop x y
+            | (Fst x, Fst y) => loop x y
+            | (Snd x, Snd y) => loop x y
+            | (Refl x, Refl y) => loop x y
+            | (NatRec (p, z, st, n), NatRec (q, w, step, m)) => both [p, z, st, n] [q, w, step, m]
+            | (Transport (t, p, x, y, e, px), Transport (u, q, v, w, f, qv)) =>
+                both [t, p, x, y, e, px] [u, q, v, w, f, qv]
+            | _ => false
+        in
+          same a b orelse structural () orelse
+          (* Compare common subterms before exposing definitions. In particular,
+             R = Set(K) /\ R can be compared after one unfolding without
+             expanding the shared R forever. *)
+          (case (lookupDefinition a, lookupDefinition b) of
+             (SOME u, SOME v) => loop (normal u) (normal v)
+           | (SOME u, NONE) => loop (normal u) b
+           | (NONE, SOME v) => loop a (normal v)
+           | (NONE, NONE) =>
+               let val a' = normal (expose a)
+                   val b' = normal (expose b)
+               in if same a a' andalso same b b' then false else loop a' b' end)
+        end
+
+    in loop (normal t1) (normal t2) end
+
+  fun conv env t1 t2 = convFuel 20000 env t1 t2
 
 end;

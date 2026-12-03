@@ -1,0 +1,90 @@
+(* Experimental implicational checker written in ODL.
+   Formula tokens: 0 = prefix implication; succ n = atom n.
+   Proof constructors: K, S and modus ponens. No arbitrary axiom constructor.
+   Result: success flag paired with the derived formula. *)
+type Formula = List Nat;
+type Result = Nat * Formula;
+val failure : Result = pair 0 (nil Nat);
+val caseNat : Pi (R : Type 0) -> R -> (Nat -> R) -> Nat -> R =
+  fn (R : Type 0) => fn (z : R) => fn (s : Nat -> R) => fn (n : Nat) =>
+    nat_rec (fn (k : Nat) => R) z (fn (k : Nat) => fn (ignored : R) => s k) n;
+val caseFormula : Pi (R : Type 0) -> R -> (Nat -> Formula -> R) -> Formula -> R =
+  fn (R : Type 0) => fn (z : R) => fn (s : Nat -> Formula -> R) => fn (xs : Formula) =>
+    list_rec Nat (fn (ys : Formula) => R) z
+      (fn (h : Nat) => fn (t : Formula) => fn (ignored : R) => s h t) xs;
+val choose : Pi (R : Type 0) -> Nat -> R -> R -> R =
+  fn (R : Type 0) => fn (flag : Nat) => fn (yes : R) => fn (no : R) =>
+    caseNat R no (fn (ignored : Nat) => yes) flag;
+val both : Nat -> Nat -> Nat = fn (a : Nat) => fn (b : Nat) => choose (Nat) a b 0;
+val isZero : Nat -> Nat = fn (n : Nat) => caseNat (Nat) 1 (fn (k : Nat) => 0) n;
+val eqNat : Nat -> Nat -> Nat = fn (a : Nat) =>
+  nat_rec (fn (n : Nat) => Nat -> Nat) isZero
+    (fn (n : Nat) => fn (previous : Nat -> Nat) => fn (b : Nat) =>
+      caseNat (Nat) 0 previous b) a;
+val eqFormula : Formula -> Formula -> Nat = fn (xs : Formula) =>
+  list_rec Nat (fn (tail : Formula) => Formula -> Nat)
+    (fn (ys : Formula) => caseFormula (Nat) 1 (fn (h : Nat) => fn (t : Formula) => 0) ys)
+    (fn (h : Nat) => fn (t : Formula) => fn (previous : Formula -> Nat) => fn (ys : Formula) =>
+      caseFormula (Nat) 0 (fn (j : Nat) => fn (u : Formula) => both (eqNat h j) (previous u)) ys) xs;
+val append : Formula -> Formula -> Formula = fn (a : Formula) => fn (b : Formula) =>
+  list_rec Nat (fn (tail : Formula) => Formula) b
+    (fn (h : Nat) => fn (t : Formula) => fn (rest : Formula) => cons Nat h rest) a;
+val atom : Nat -> Formula = fn (n : Nat) => cons Nat (succ n) (nil Nat);
+val implies : Formula -> Formula -> Formula = fn (a : Formula) => fn (b : Formula) => cons Nat 0 (append a b);
+
+(* Prefix parser invariant: pending slots, and a validity flag. A token must
+   consume an existing slot; implication replaces it with two child slots. *)
+type ParseState = Nat * Nat;
+val advance : Nat -> ParseState -> ParseState = fn (token : Nat) => fn (state : ParseState) =>
+  choose ParseState (snd state)
+    (caseNat ParseState (pair 0 0)
+      (fn (predecessor : Nat) => pair
+        (caseNat (Nat) (succ (fst state)) (fn (atomIndex : Nat) => predecessor) token) 1)
+      (fst state))
+    (pair 0 0);
+val parse : Formula -> ParseState -> ParseState = fn (tokens : Formula) =>
+  list_rec Nat (fn (tail : Formula) => ParseState -> ParseState) (fn (s : ParseState) => s)
+    (fn (h : Nat) => fn (t : Formula) => fn (next : ParseState -> ParseState) =>
+      fn (s : ParseState) => next (advance h s)) tokens;
+val wellFormed : Formula -> Nat = fn (tokens : Formula) =>
+  let val s : ParseState = parse tokens (pair 1 1) in both (snd s) (isZero (fst s)) end;
+
+type Proof = Pi (R : Type 0) ->
+  (Formula -> Formula -> R) ->
+  (Formula -> Formula -> Formula -> R) ->
+  (Formula -> R -> R -> R) -> R;
+val pK : Formula -> Formula -> Proof = fn (a : Formula) => fn (b : Formula) =>
+  fn (R : Type 0) => fn (k : Formula -> Formula -> R) =>
+    fn (s : Formula -> Formula -> Formula -> R) => fn (mp : Formula -> R -> R -> R) => k a b;
+val pS : Formula -> Formula -> Formula -> Proof = fn (a : Formula) => fn (b : Formula) => fn (c : Formula) =>
+  fn (R : Type 0) => fn (k : Formula -> Formula -> R) =>
+    fn (s : Formula -> Formula -> Formula -> R) => fn (mp : Formula -> R -> R -> R) => s a b c;
+val pMP : Formula -> Proof -> Proof -> Proof = fn (goal : Formula) => fn (minor : Proof) => fn (major : Proof) =>
+  fn (R : Type 0) => fn (k : Formula -> Formula -> R) =>
+    fn (s : Formula -> Formula -> Formula -> R) => fn (mp : Formula -> R -> R -> R) =>
+      mp goal (minor R k s mp) (major R k s mp);
+val ruleK : Formula -> Formula -> Result = fn (a : Formula) => fn (b : Formula) =>
+  choose Result (both (wellFormed a) (wellFormed b)) (pair 1 (implies a (implies b a))) failure;
+val ruleS : Formula -> Formula -> Formula -> Result = fn (a : Formula) => fn (b : Formula) => fn (c : Formula) =>
+  choose Result (both (wellFormed a) (both (wellFormed b) (wellFormed c)))
+    (pair 1 (implies (implies a (implies b c)) (implies (implies a b) (implies a c)))) failure;
+val ruleMP : Formula -> Result -> Result -> Result = fn (goal : Formula) => fn (minor : Result) => fn (major : Result) =>
+  choose Result (both (wellFormed goal) (both (fst minor) (both (fst major)
+    (eqFormula (snd major) (implies (snd minor) goal))))) (pair 1 goal) failure;
+val derive : Proof -> Result = fn (p : Proof) => p Result ruleK ruleS ruleMP;
+val check : Proof -> Formula -> Nat = fn (p : Proof) => fn (goal : Formula) =>
+  let val result : Result = derive p in both (fst result) (eqFormula (snd result) goal) end;
+
+val a : Formula = atom 0;
+val b : Formula = atom 1;
+val identityProof : Proof = pMP (implies a a) (pK a a)
+  (pMP (implies (implies a (implies a a)) (implies a a)) (pK a (implies a a)) (pS a (implies a a) a));
+val accepted : Nat = check identityProof (implies a a);
+val rejected : Nat = check identityProof a;
+val malformed : Nat = fst (derive (pK (nil Nat) a));
+val badMP : Nat = fst (derive (pMP a (pK a b) (pK b a)));
+(* The larger identity example is executed with an explicit runtime budget.
+   These small proofs exercise the same checker without asserting a general
+   checker-correctness theorem. *)
+val kExample : Nat = check (pK a b) (implies a (implies b a));
+val acceptance_example : Id Nat kExample 1 = refl 1;

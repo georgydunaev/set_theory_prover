@@ -29,8 +29,8 @@ to run the first hosted checker. An interpreter is the clearest initial runtime.
   empty signature. tools/run_odl.sh executes a named entry. Recursive definitions
   and postulate declarations are rejected.
 
-- Full conversion, data declarations, and semantic/model
-  obligations remain. A kernel gate tests implementation behavior; it does not
+- Computational normalization beneath binders and a fixed List type are now
+  implemented. General inductive declarations and semantic/model obligations remain. A kernel gate tests implementation behavior; it does not
   prove these obligations or consistency of the whole system.
 
 ## Stage 1: a dependable executable MKTD2 core
@@ -162,11 +162,17 @@ is a compelling clarity or deployment need and a semantic justification.
 
 ## Next implementation decision
 
-The first bootstrap increment is implemented in
-[BOOTSTRAP.md](BOOTSTRAP.md): a stage-zero runner and a small arithmetic compiler
-written in ODL, producing executable stack-transformer code. This is a pilot,
-not an ODL compiler or the MKTD1 kernel. Propositional transport now replaces
-five class-equality assumptions with checked terms. Next: specify finite
-inductive data/structural recursion and improve conversion, then design an
-explicit serializable target instruction set and its semantics. Keep the
-propositional-checker milestone separate from compiler self-compilation.
+The implemented pilots are documented in [BOOTSTRAP.md](BOOTSTRAP.md): the
+stage-zero runner, full computational normalization and inspection, fixed lists,
+an instruction-list arithmetic compiler/VM, and an ODL checker for K/S/MP proofs.
+The latter checks the requested conclusion and rejects malformed formulas and
+invalid MP; it remains experimental, with a Church proof interface and public
+result pairs. It is not full MKTD1 and has not retired any trusted SML component.
+
+[COMPUTATION_CONTRACT.md](COMPUTATION_CONTRACT.md) separates computational
+normalization from nonterminating mathematical definition exposure.
+[BOOTSTRAP_CORRECTNESS.md](BOOTSTRAP_CORRECTNESS.md) gives mathematical
+arguments for finite constructor-generated input trees, not machine-checked
+general correctness or a parametricity theorem. Next: prove the pure core's
+metatheory and the implementation correspondences, provide general readable
+inductive syntax/proof data, and extend the coverage matrix before full hosting.

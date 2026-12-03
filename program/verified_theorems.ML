@@ -4602,6 +4602,10 @@ struct
       | Snd p => axiomsUsedInTerm p acc
       | Transport (a, p, x, y, e, px) =>
           List.foldl (fn (t, used) => axiomsUsedInTerm t used) acc [a, p, x, y, e, px]
+      | TList a => axiomsUsedInTerm a acc
+      | Nil a => axiomsUsedInTerm a acc
+      | Cons (a, h, t) => List.foldl (fn (x, used) => axiomsUsedInTerm x used) acc [a, h, t]
+      | ListRec (a, p, b, s, t) => List.foldl (fn (x, used) => axiomsUsedInTerm x used) acc [a, p, b, s, t]
       | Refl u => axiomsUsedInTerm u acc
       | NatRec (p, z, s, n) =>
           axiomsUsedInTerm n (axiomsUsedInTerm s (axiomsUsedInTerm z (axiomsUsedInTerm p acc)))

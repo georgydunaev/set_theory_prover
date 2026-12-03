@@ -386,6 +386,10 @@ in
       | Snd e => "snd(" ^ term_to_unicode e ^ ")"
       | Transport (a, p, x, y, e, px) =>
           "transport(" ^ String.concatWith ", " (List.map term_to_unicode [a, p, x, y, e, px]) ^ ")"
+      | TList a => "List(" ^ term_to_unicode a ^ ")"
+      | Nil a => "nil(" ^ term_to_unicode a ^ ")"
+      | Cons (a, h, t) => "cons(" ^ String.concatWith ", " (List.map term_to_unicode [a, h, t]) ^ ")"
+      | ListRec (a, p, b, st, t) => "list_rec(" ^ String.concatWith ", " (List.map term_to_unicode [a, p, b, st, t]) ^ ")"
       | Refl x => "refl(" ^ term_to_unicode x ^ ")"
       | NatRec (p, b, s, tr) =>
           "nat_rec(" ^ term_to_unicode p ^ ", " ^ term_to_unicode b ^ ", " ^ term_to_unicode s ^ ", " ^ term_to_unicode tr ^ ")"
@@ -466,6 +470,10 @@ in
       | Snd e => "snd(" ^ term_to_ansii e ^ ")"
       | Transport (a, p, x, y, e, px) =>
           "transport(" ^ String.concatWith ", " (List.map term_to_ansii [a, p, x, y, e, px]) ^ ")"
+      | TList a => "List(" ^ term_to_ansii a ^ ")"
+      | Nil a => "nil(" ^ term_to_ansii a ^ ")"
+      | Cons (a, h, t) => "cons(" ^ String.concatWith ", " (List.map term_to_ansii [a, h, t]) ^ ")"
+      | ListRec (a, p, b, st, t) => "list_rec(" ^ String.concatWith ", " (List.map term_to_ansii [a, p, b, st, t]) ^ ")"
       | Refl x => "refl(" ^ term_to_ansii x ^ ")"
       | NatRec (p, b, s, tr) =>
           "nat_rec(" ^ term_to_ansii p ^ ", " ^ term_to_ansii b ^ ", " ^ term_to_ansii s ^ ", " ^ term_to_ansii tr ^ ")"

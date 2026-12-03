@@ -4,6 +4,7 @@ use "program/dependent_eval.ML";
 use "program/dependent_typechecker.ML";
 use "program/dependent_lexer.ML";
 use "program/dependent_parser.ML";
+use "program/dependent_computation.ML";
 use "program/odl_module.ML";
 structure SliceAF =
 struct

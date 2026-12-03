@@ -1,0 +1,10 @@
+(* A strong Sigma carries an executable result together with its proof. *)
+val certifiedSuccessor : Pi (n : Nat) -> Sigma (m : Nat) * Id Nat m (succ n) =
+  fn (n : Nat) => pair (succ n) (refl (succ n));
+val result : Sigma (m : Nat) * Id Nat m 5 = certifiedSuccessor 4;
+val witness : Nat = fst result;
+val correctness : Id Nat witness 5 = snd result;
+
+(* Full normalization reduces inside this function without applying it. *)
+val successorFunction : Nat -> Nat =
+  fn (n : Nat) => (fn (m : Nat) => succ m) n;

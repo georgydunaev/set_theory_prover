@@ -61,6 +61,10 @@ struct
     | Fst e => "(fst " ^ termToDedukti e ^ ")"
     | Snd e => "(snd " ^ termToDedukti e ^ ")"
     (* No target typing/reduction rule has been validated for Prop transport. *)
+    | TList _ => raise Fail "Dedukti export: lists are not supported"
+    | Nil _ => raise Fail "Dedukti export: lists are not supported"
+    | Cons _ => raise Fail "Dedukti export: lists are not supported"
+    | ListRec _ => raise Fail "Dedukti export: lists are not supported"
     | Transport _ => raise Fail "Dedukti export: propositional transport is not supported"
     | Refl x => "(refl " ^ termToDedukti x ^ ")"
     | NatRec (p, b, s, target) =>

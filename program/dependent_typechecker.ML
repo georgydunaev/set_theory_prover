@@ -178,6 +178,36 @@ struct
           | _ => raise TypeError ("Snd expects Sigma/Pair type, got: " ^ termToString pTy)
         end
 
+    (* A fixed strictly positive data type; List never inhabits Prop. *)
+    | TList a =>
+        (case sortOfIn signatureCtx ctx a of TProp => Universe 0 | s => s)
+    | Nil a => (ignore (sortOfIn signatureCtx ctx a); TList a)
+    | Cons (a, h, t) =>
+        (ignore (sortOfIn signatureCtx ctx a);
+         checkIn signatureCtx ctx h a;
+         checkIn signatureCtx ctx t (TList a); TList a)
+    | ListRec (a, p, b, s, target) =>
+        let
+          val _ = sortOfIn signatureCtx ctx a
+          val listTy = TList a
+          val _ = checkIn signatureCtx ctx target listTy
+          val _ = case eval [] (inferIn signatureCtx ctx p) of
+              Pi (_, domain, codomain) =>
+                if conv [] domain listTy then
+                  (case codomain of Universe _ => () | TProp => ()
+                   | _ => raise TypeError "ListRec motive must land in Type or Prop")
+                else raise TypeError "ListRec motive has the wrong list domain"
+            | _ => raise TypeError "ListRec expects a family over lists"
+          val _ = checkIn signatureCtx ctx b (App (p, Nil a))
+          val used = freeVars a @ freeVars p
+          val h = fresh "head" used
+          val t = fresh "tail" (h :: used)
+          val ih = fresh "ih" (t :: h :: used)
+          val stepTy = Pi (h, a, Pi (t, listTy,
+            Pi (ih, App (p, Var t), App (p, Cons (a, Var h, Var t)))))
+          val _ = checkIn signatureCtx ctx s stepTy
+        in eval [] (App (p, target)) end
+
     | Transport (a, p, x, y, e, px) =>
         let
           (* [WHY] Prop-only elimination: no witness extraction or large

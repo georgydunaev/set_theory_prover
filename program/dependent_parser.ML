@@ -129,6 +129,21 @@ struct
           (Pair (a, b), rest2)
         end
 
+    | KW_List :: ts => let val (a, rest) = parseAtom ts in (TList a, rest) end
+    | KW_nil :: ts => let val (a, rest) = parseAtom ts in (Nil a, rest) end
+    | KW_cons :: ts =>
+        let val (a, r1) = parseAtom ts
+            val (h, r2) = parseAtom r1
+            val (t, r3) = parseAtom r2
+        in (Cons (a, h, t), r3) end
+    | KW_list_rec :: ts =>
+        let val (a, r1) = parseAtom ts
+            val (p, r2) = parseAtom r1
+            val (b, r3) = parseAtom r2
+            val (s, r4) = parseAtom r3
+            val (t, r5) = parseAtom r4
+        in (ListRec (a, p, b, s, t), r5) end
+
     | KW_transport :: ts =>
         let
           val (a, r1) = parseAtom ts

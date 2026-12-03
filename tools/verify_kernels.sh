@@ -252,6 +252,14 @@ step "4ac. ODL modules and arithmetic compiler bootstrap (slice af)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_af_odl_bootstrap.ML </dev/null > "${TMP}/af.log" 2>&1) \
    && grep -q "^slice_af: 13/13 passed" "${TMP}/af.log"; then ok; else bad "${TMP}/af.log"; fi
 
+step "4ad. full normalization, bounded conversion and witness inspection (slice ag)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ag_mktd2_normalization.ML </dev/null > "${TMP}/ag.log" 2>&1) \
+   && grep -q "^slice_ag: 27/27 passed" "${TMP}/ag.log"; then ok; else bad "${TMP}/ag.log"; fi
+
+step "4ae. native lists, bytecode and ODL proof checker (slice ah)"
+if (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use tests/sml_slices/slice_ah_lists_bootstrap.ML </dev/null > "${TMP}/ah.log" 2>&1) \
+   && grep -q "^slice_ah: 25/25 passed" "${TMP}/ah.log"; then ok; else bad "${TMP}/ah.log"; fi
+
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \

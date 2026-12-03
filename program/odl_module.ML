@@ -8,6 +8,7 @@ sig
   val loadSource : string -> module
   val entryType : module -> string -> DependentSyntax.Term
   val run : module -> string -> DependentSyntax.Term
+  val inspect : int -> module -> string -> DependentComputation.Report
   val names : module -> string list
 end;
 structure ODLModule :> ODL_MODULE =
@@ -22,13 +23,20 @@ struct
     | NONE => raise ModuleError ("Unknown entry point: " ^ name)
   fun entryType entries name = #2 (find entries name)
   fun run entries name = DependentEval.eval [] (#3 (find entries name))
+  fun inspect fuel entries name =
+    let val (_, ty, body) = find entries name
+    in DependentComputation.inspectAs fuel [] body ty end
   fun loadSource source =
     let
       val decls = DependentParser.parseProgram (DependentLexer.tokenize source)
       (* [WHY] Stored bodies are closed, so sequential substitution cannot
          capture variables or introduce dependencies on later declarations. *)
       fun close entries term = List.foldl
-        (fn ((n, _, body), t) => DependentEval.subst n body t) term entries
+        (fn ((n, ty, body), t) =>
+          (* Preserve a declaration's checked dependent type during inference.
+             Raw inlining of a pair body would forget its dependent Sigma
+             ascription and infer only a non-dependent product. *)
+          DependentEval.subst n (Let ("_module", ty, body, Var "_module")) t) term entries
       fun add (decl, entries) =
         let
           fun bind ps body = List.foldr (fn ((n, a), b) => Lam (n, a, b)) body ps

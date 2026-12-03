@@ -1,0 +1,60 @@
+(* Source expressions compile to explicit instruction lists.
+   Opcodes: 0 = push zero; 1 = increment top; 2 = add top two.
+   State flag: 1 = success, 0 = invalid opcode or stack underflow. *)
+type Expr = Pi (R : Type 0) -> R -> (R -> R) -> (R -> R -> R) -> R;
+
+val ezero : Expr = fn (R : Type 0) => fn (z : R) =>
+  fn (s : R -> R) => fn (a : R -> R -> R) => z;
+val esucc : Expr -> Expr = fn (e : Expr) =>
+  fn (R : Type 0) => fn (z : R) => fn (s : R -> R) =>
+    fn (a : R -> R -> R) => s (e R z s a);
+val eadd : Expr -> Expr -> Expr = fn (l : Expr) => fn (r : Expr) =>
+  fn (R : Type 0) => fn (z : R) => fn (s : R -> R) =>
+    fn (a : R -> R -> R) => a (l R z s a) (r R z s a);
+
+val add : Nat -> Nat -> Nat = fn (m : Nat) => fn (n : Nat) =>
+  nat_rec (fn (k : Nat) => Nat) n
+    (fn (k : Nat) => fn (acc : Nat) => succ acc) m;
+val interpret : Expr -> Nat = fn (e : Expr) => e (Nat) 0 (fn (n : Nat) => succ n) add;
+
+
+type Code = List Nat;
+type Stack = List Nat;
+type State = Nat * Stack;
+val failure : State = pair 0 (nil Nat);
+val caseNat : Pi (R : Type 0) -> R -> (Nat -> R) -> Nat -> R =
+  fn (R : Type 0) => fn (z : R) => fn (s : Nat -> R) => fn (n : Nat) =>
+    nat_rec (fn (k : Nat) => R) z (fn (k : Nat) => fn (ignored : R) => s k) n;
+val caseStack : State -> (Nat -> Stack -> State) -> Stack -> State =
+  fn (empty : State) => fn (nonempty : Nat -> Stack -> State) => fn (xs : Stack) =>
+    list_rec Nat (fn (ys : Stack) => State) empty
+      (fn (h : Nat) => fn (t : Stack) => fn (ignored : State) => nonempty h t) xs;
+val append : Code -> Code -> Code = fn (xs : Code) => fn (ys : Code) =>
+  list_rec Nat (fn (tail : Code) => Code) ys
+    (fn (h : Nat) => fn (t : Code) => fn (rest : Code) => cons Nat h rest) xs;
+val compile : Expr -> Code = fn (e : Expr) =>
+  e Code (cons Nat 0 (nil Nat))
+    (fn (c : Code) => append c (cons Nat 1 (nil Nat)))
+    (fn (l : Code) => fn (r : Code) => append l (append r (cons Nat 2 (nil Nat))));
+val incrementTop : Stack -> State =
+  caseStack failure (fn (h : Nat) => fn (t : Stack) => pair 1 (cons Nat (succ h) t));
+val addTop : Stack -> State =
+  caseStack failure (fn (h : Nat) => fn (t : Stack) =>
+    caseStack failure (fn (j : Nat) => fn (rest : Stack) => pair 1 (cons Nat (add j h) rest)) t);
+val dispatch : Nat -> Stack -> State = fn (op : Nat) => fn (stack : Stack) =>
+  caseNat State (pair 1 (cons Nat 0 stack))
+    (fn (k : Nat) => caseNat State (incrementTop stack)
+      (fn (j : Nat) => caseNat State (addTop stack) (fn (unknown : Nat) => failure) j) k) op;
+val step : Nat -> State -> State = fn (op : Nat) => fn (state : State) =>
+  caseNat State failure (fn (valid : Nat) => dispatch op (snd state)) (fst state);
+val execute : Code -> State -> State = fn (code : Code) =>
+  list_rec Nat (fn (rest : Code) => State -> State) (fn (state : State) => state)
+    (fn (op : Nat) => fn (rest : Code) => fn (next : State -> State) =>
+      fn (state : State) => next (step op state)) code;
+val runCode : Code -> State = fn (code : Code) => execute code (pair 1 (nil Nat));
+val sample : Expr = eadd (esucc (esucc ezero)) (esucc (esucc (esucc ezero)));
+val bytecode : Code = compile sample;
+val compiledState : State = runCode bytecode;
+val compiledStack : Stack = snd compiledState;
+val compilation_status : Id Nat (fst compiledState) 1 = refl 1;
+val compilation_stack : Id Stack compiledStack (cons Nat 5 (nil Nat)) = refl (cons Nat 5 (nil Nat));

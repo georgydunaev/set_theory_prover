@@ -133,6 +133,10 @@ struct
         | walk (Fst a) = walk a
         | walk (Snd a) = walk a
         | walk (Transport (a, p, x, y, e, px)) = List.concat (List.map walk [a, p, x, y, e, px])
+        | walk (TList a) = walk a
+        | walk (Nil a) = walk a
+        | walk (Cons (a, h, t)) = List.concat (List.map walk [a, h, t])
+        | walk (ListRec (a, p, b, s, t)) = List.concat (List.map walk [a, p, b, s, t])
         | walk (Refl a) = walk a
         | walk (NatRec (a, b, c, d)) = walk a @ walk b @ walk c @ walk d
         | walk (Let (_, a, b, c)) = walk a @ walk b @ walk c

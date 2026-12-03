@@ -89,8 +89,8 @@ literals, dependent equality checking (including rejection), neutral arguments,
 fuel exhaustion, and the host integer boundary. It parses and type-checks every
 declaration in examples/natural_numbers_theorems.odl and evaluates its closed
 addition program. The ODL lexer must reject unsupported input rather than silently
-change the program, and the parser exposes NatRec as nat_rec. The current
-normalize helper is still computational reduction, not full beta-eta normalization.
+change the program, and the parser exposes NatRec as nat_rec. The normalize helper now reduces beneath binders with function eta; eval remains
+a separate execution operation. Neither is unrestricted mathematical delta normalization.
 No primitive Nat/omega bridge or transparent top-level runtime is claimed.
 
 ## Propositional transport and stage zero
@@ -108,3 +108,25 @@ Only its opaque module values can be executed. Duplicate names, recursive or
 forward references and non-type aliases are rejected. This is an SML stage-zero
 runtime, not a self-hosted kernel. Slice af checks its boundary and the ODL
 arithmetic compiler against an independent ODL interpreter.
+
+## Computational normal forms and fixed lists
+
+normalizeFuel descends under every binder and constructor, after reducing the
+elimination spine. It shares fuel across the whole traversal and keeps inserted
+environment variables free. convFuel shares a budget between both operands,
+structural comparisons and definition exposure. Common subterms are compared
+before further unfolding, so self-exposing comprehensions need not be saturated.
+No successful result or negative equality is returned on budget exhaustion.
+
+List(A) is a fixed strictly positive data type in the same Type universe as A,
+with Prop-valued A promoted to Type0. Nil and Cons check the element carrier;
+ListRec checks its list-indexed motive, base and full dependent step, with names
+fresh for both A and P. It eliminates into Type or Prop, since the list itself
+is always data. All AST traversals and exporters handle the new constructors;
+the unvalidated Dedukti translation rejects them explicitly.
+
+Slices ag/ah exercise normalization/capture/resource boundaries, dependent
+ascriptions across module inlining, non-projectability of Prop existentials,
+list formation and recursion, the bytecode VM and the ODL implicational checker.
+These checks do not prove general normalization, canonicity, parametricity of
+Church proof encodings, or soundness of the entire MKTD1/MKTD2 implementation.

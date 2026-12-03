@@ -47,3 +47,34 @@ explicit target instruction representation/interpreter, and prove compiler
 correctness for the chosen fragment. Then build a small propositional checker
 in ODL before attempting full MKTD1 or MKTD2 self-checking. Church encodings
 are useful for this small pilot, not a requirement to encode the entire kernel.
+
+## Instruction lists and a checker written in ODL
+
+The newer instruction-list target and VM are in
+`examples/bootstrap/instruction_compiler.odl`:
+
+```sh
+bash tools/run_odl.sh --emit-nats examples/bootstrap/instruction_compiler.odl bytecode
+bash tools/run_odl.sh --inspect examples/bootstrap/instruction_compiler.odl compiledStack
+```
+
+The first command emits `[0, 1, 1, 0, 1, 1, 1, 2]`. The second shows `[5]` as
+an explicit constructor list. Opcodes 0/1/2 push zero, increment, and add;
+unknown opcodes and underflow produce a persistent failure state. Native List
+has checked universe/constructor/structural-recursion rules. No general
+inductive-declaration system or native code generator is claimed.
+
+`examples/bootstrap/propositional_checker.odl` implements K, S and modus ponens
+in ODL, validates prefix-encoded formulas, and compares the derived and requested
+conclusions. It uses a Church proof-tree interface and is a pilot, not the full
+MKTD1 kernel or a sealed theorem API. The larger example uses an explicit budget:
+
+```sh
+OBELISK_ODL_FUEL=2000000 bash tools/run_odl.sh --inspect examples/bootstrap/propositional_checker.odl accepted
+```
+
+It returns 1 for the identity proof; the `rejected`, `malformed`, and `badMP`
+entries return 0. No result from an exhausted computation counts as acceptance.
+Mathematical arguments and their limits are in
+[BOOTSTRAP_CORRECTNESS.md](BOOTSTRAP_CORRECTNESS.md); runtime/normal-form details
+are in [COMPUTATION_CONTRACT.md](COMPUTATION_CONTRACT.md).

@@ -62,7 +62,8 @@ s & ::= & \Type{i} \;(i\in\mathbb N) \mid \Prop \mid \Set \mid \Class \mid \Nat\
 t,u,A,B & ::= & s \mid x \mid c \mid \underline n \mid \mathsf{succ}\,t
  \mid \Pi x{:}A.\,B \mid \Sigma x{:}A.\,B \mid \Id_A(t,u)\\
  & \mid & \lambda x{:}A.\,t \mid t\,u \mid (t,u) \mid \fst\,t \mid \snd\,t \mid \refl\,t
- \mid \mathsf{transport}(A,P,x,y,e,p) \mid \natrec(P,b,s,n) \mid \mathsf{let}\ x{:}A=t\ \mathsf{in}\ u
+ \mid \mathsf{List}(A) \mid \mathsf{nil}(A) \mid \mathsf{cons}(A,h,t)
+ \mid \mathsf{listrec}(A,P,b,s,t) \mid \mathsf{transport}(A,P,x,y,e,p) \mid \natrec(P,b,s,n) \mid \mathsf{let}\ x{:}A=t\ \mathsf{in}\ u
 \end{array}
 \]
 with $x\in\mathcal V$, $c\in\mathcal C$, $n\in\mathbb N$. The binders are $\Pi,\Sigma,\lambda$ and
@@ -144,6 +145,20 @@ a strong sum over a large carrier is never a proposition (Coquand's paradox;
 \code{dependent\_typechecker.ML.dev.md}). The remaining rules are standard:
 $\underline n\Rightarrow\Nat$, $\mathsf{succ}$, $\natrec$ with motive $P:\Nat\to s$, base
 $b\Leftarrow P\,0$, step $\Pi n{:}\Nat.\,P\,n\to P(\mathsf{succ}\,n)$ (with $n$ fresh for $P$), result $P\,n$.
+
+\paragraph{Finite lists.}
+The fixed strictly positive data type $\mathsf{List}(A)$ has constructors
+$\mathsf{nil}(A)$ and $\mathsf{cons}(A,h,t)$ for $h:A$ and $t:\mathsf{List}(A)$.
+If $A:\Type{i}$, its list type lies in $\Type{i}$; if $A:\Prop$, its list type
+lies in $\Type{0}$, never in $\Prop$. The intended carrier consists of finite
+sequences of carrier elements. For motive $P:\mathsf{List}(A)\to s$, the
+recursor checks $b:P(\mathsf{nil}(A))$ and
+\[
+ s_0:\Pi h{:}A.\Pi t{:}\mathsf{List}(A).P(t)\to P(\mathsf{cons}(A,h,t)).
+\]
+Its result at $t$ is $P(t)$; the nil case reduces to $b$ and the cons case to
+$s_0\,h\,t\,(\mathsf{listrec}(A,P,b,s_0,t))$.
+This adds a fixed data type, not a general inductive-declaration facility.
 
 \paragraph{Propositional equality transport.}
 For a well-formed carrier $A$, $P:\Pi z{:}A.\Prop$, $x,y:A$,
@@ -338,21 +353,24 @@ be identified: a proof of the encoded existential does not provide the strong
 sum's witness projection.
 
 \item \textbf{Conversion is fuel-bounded and partial.}
-\code{eval} stops after 20\,000 steps; since 2026-12-03 this is an error
-(\code{EvalFuelExhausted}), not a silent return of the term reached. It does not reduce under
-$\lambda$; $\eta$ is recognised only for $\lambda x.\,f\,x$ against $f$. This makes $\conv$
-incomplete, not unsound (it succeeds only on $\alpha$-equal results). \emph{Ideal:}
-normalisation by evaluation with full $\beta\eta$.
-\emph{Progress 2026-12-03:} nonnegative literals are compact successor syntax:
-$\natrec\,P\,b\,s\,(n+1)$ reduces to
-$s\,n\,(\natrec\,P\,b\,s\,n)$, and successors of representable literals
-reduce to literals. Each recursive step consumes evaluation fuel. At the host
-integer boundary the successor remains symbolic rather than overflowing.
-This repairs numeral computation, not full conversion. The executable
-\code{natural\_numbers\_theorems.odl} example checks primitive natural-number
-computations; it asserts no identification of primitive $\Nat$ with the
-set-theoretic class $\omega$.
+\emph{Updated 2026-12-03:} \code{normalizeFuel} performs full computational
+normalization beneath binders, proof constructors and neutral eliminators,
+using normal-order head reduction and function eta contraction. \code{eval}
+remains the separate execution operation. Conversion shares one fuel budget
+across both operands and recursive definition exposure; it matches common
+subterms before exposing more definitions. Exhaustion raises an exception and
+is never interpreted as equality or inequality. The default is 20\,000 visits;
+inspection can request another budget. Definition unfolding is also bounded.
 
+No theorem of strong normalization or canonicity for the whole implementation
+is claimed. With $K=\{x\mid x\in x\}$ and $R=(K\in K)$, comprehension exposes
+$R$ again in $\operatorname{Set}(K)\land R$, without choice or excluded middle.
+Unrestricted delta normalization therefore cannot be promised. Computational
+normalization keeps opaque mathematical definitions separate; see
+\code{docs/COMPUTATION\_CONTRACT.md} for the precise contract and open metatheory.
+Nonnegative literals compute as successor syntax; at the host integer boundary,
+successor remains symbolic. Primitive $\Nat$ has not been identified with the
+set-theoretic class $\omega$ by this implementation work.
 
 \item \textbf{No cumulativity; non-dependent pair inference.} Standard simplifications, to be
 kept in mind when choosing universe levels.
@@ -381,8 +399,9 @@ The staged self-hosting proposal is recorded separately in
 The operator's 2026-12-03 order was M1, M2, M3, M5, then M4. The status descriptions
 above distinguish completed changes from remaining work: M1 has checked table
 bodies and an explicit pair definition, M3 is removed, M5 reports fuel exhaustion,
-and the M4 existential helper is already propositional. Propositional equality transport (M2) is implemented; full conversion and the
-remaining semantic obligations are still open. M6 stays a
+and the M4 existential helper is already propositional. Propositional equality transport (M2), finite lists and full computational
+normalization are implemented. Unrestricted delta normalization is not promised;
+the remaining semantic and canonicity obligations stay open. M6 stays a
 documented simplification; M7 has low priority.
 
 \end{document}
