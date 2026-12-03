@@ -387,20 +387,15 @@ variables and non-\code{EInject} objects now refuse with \code{NONE} (\code{ed35
 
 \subsection{Open}
 \begin{enumerate}[label=\textbf{D\arabic*.},leftmargin=*]
-\item \textbf{Sequents are asymmetric in metalevel.}
+\item[\textbf{D1.}] \textbf{Sequents are asymmetric in metalevel.}
 In \code{Stmt\_p} the conclusion has type \code{Truth\_Expre sion expre sion} (a \emph{quoted}
 formula), while the hypotheses in \code{Ctx} are plain \code{Truth\_Expre sion}. So
 $\mathsf{Ident}$ builds $(T,[A]\vdash\q{A})$, and every rule unwraps \code{HQuote} on the
 right and not on the left. \emph{Ideal:} both sides of the sequent are at the same metalevel
 ($\Gamma\subseteq\Fm$, $\varphi\in\Fm$). Quotation belongs to $\Holds$, not to the sequent.
+\emph{Status (operator, 2026-12-03):} to be fixed early, in a commit of its own. The quotation on the conclusion is a leftover: contexts were changed to plain formulas in 2025 (\code{Ctx\_t2Expre\_tmp}), conclusions were not, and no rule uses the quotation ($\Holds$ takes the whole statement).
 
-\item \textbf{Object-level vs reflective is a predicate, not a sort.}
-$\Fm$ contains $\Holds$, $\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{Enc}$, \dots, and stratification is
-checked afterwards by \code{is\_object\_level\_fm0}. \emph{Ideal:} two sorts $\Fm_0\subset\Fm_1$
-(and $\Class_0\subset\Class_1$); comprehension and definitions take $\Fm_0$ by their profile, so
-the check is a typing fact. A generalisation to all strata is the proposal in the subsection ``Proposal: numbered strata''.
-
-\item \textbf{Defined notions are built-in constructors.}
+\item[\textbf{D3.}] \textbf{Defined notions are built-in constructors.}
 \code{Truth\_p} has, under the comment \code{TEMPORARY}, the constructors
 \code{TpSet}, \code{TpProper}, \code{TpUniverse}, \code{TpTrans}, \code{TpHereditary},
 \code{TpPowerful}, \code{TpPairful}, \code{TpTight}, \code{TpInd}, \code{TpOrd},
@@ -411,51 +406,70 @@ so the symbol is fixed in the datatype and only its meaning is a definition. The
 constructors \code{TpSymbol}/\code{CpSymbol} exist for exactly this purpose. \emph{Ideal:} the primitive signature is $\{\in,\{x\mid\cdot\},\varepsilon\}$
 plus logic. Every other symbol is $\mathsf{Sym}(f,\vec v)$ with $f$ taken from the definitions
 registry. The display is generated from the definition (``define, then generate'').
+\emph{Status (operator, 2026-12-03):} decided. The primitive symbols are $\in$, $\{x\mid\cdot\}$ and $\varepsilon$ with the logical symbols; the other constructors migrate one at a time.
 
-\item \textbf{Three variable wrappers and two binder forms.}
+\item[\textbf{D4.}] \textbf{Three variable wrappers and two binder forms.}
 \code{Variable\_t}, \code{LVariable} (for untyped class binders, \code{LBound}) and
 \code{TyVariable}$=(x,A)$ (for typed binders, \code{TyBound}). Comprehension and descriptions use
 \code{LBound} (implicitly $x{:}\Class$); quantifiers use \code{TyBound}. Several further binder
 datatypes are marked \code{OBSOLETE}/\code{DISCONTINUED} in \code{typetheory.ML}.
 \emph{Ideal:} one binder form $(x{:}A).e$; untyped binders are the case $A=\Class$.
+\emph{Status (operator, 2026-12-03):} delayed until D1, D3 and D9 are done.
 
-\item \textbf{Explicit substitution and let are eliminated in one step.}
+\item[\textbf{D5.}] \textbf{Explicit substitution and let are eliminated in one step.}
 $\sigma$ and $\zeta$ (\code{SigmaAx}, \code{ZetaAx} and class versions) rewrite the whole node at
 once through the implicit substitution, and only for object-level arguments. \emph{Ideal:} the
 stepwise $\sigma$-rules of an explicit-substitution calculus (through connectives and binders),
 which would also cover reflective bodies.
+\emph{Status (operator, 2026-12-03):} not decided yet.
 
-\item \textbf{Contexts are positional lists with two representations.}
+\item[\textbf{D6.}] \textbf{Contexts are positional lists with two representations.}
 \code{Ctx\_Expre} has \code{Ctx\_Expre\_id} (a list expression) and \code{Ctx\_t2Expre\_tmp}
 (``temporary''), and the kernel uses only the temporary one. Rules depend on positions:
 $\mathsf{ForaL}$ and $\mathsf{ExisL}$ need the principal formula first, $\mathsf{Weak}$ prepends,
 $\mathsf{InCtx}$ appends, and $\mathsf{Cut}$ removes \emph{all} copies of $A$.
 \emph{Ideal:} $\Gamma$ a finite multiset (or a set), with exchange and contraction made explicit or
 built in. Then $\mathsf{Weak}$ and $\mathsf{InCtx}$ are the same rule.
+\emph{Status (operator, 2026-12-03):} not decided yet (including the removal of \code{Ctx\_Expre\_id}).
 
-\item \textbf{Theory fixed in the axioms.}
+\item[\textbf{D7.}] \textbf{Theory fixed in the axioms.}
 $A_1$--$A_{13}$, the class axioms and definitions produce statements in $\F$ only.
 $\mathsf{Ident}$ works in any $T$, and $\mathsf{Cut}$ requires both premises in the same theory. So
 $\T$ (or $\mathcal W$) has structural rules but no axioms of its own; reasoning in $\T$ goes
 through $\F$ and reflection. \emph{Ideal:} axioms parametrised by the theory they belong to
 ($A_i$ in every $T$; class axioms in every $T\supseteq\T$).
+\emph{Status (operator, 2026-12-03):} not decided yet; to be decided together with what the consistency argument is relative to.
 
-\item \textbf{Two size scales duplicated.}
+\item[\textbf{D8.}] \textbf{Two size scales duplicated.}
 \code{Small\_Col} / \code{Huge\_Col} (types) and \code{Small\_Obj} / \code{Large\_Obj} (objects)
 implement the same set/class distinction twice. \code{OpSmall} is marked ``OBSOLETE?'', and the
 type constructors are a shared polytype \code{Constructors} with both \code{UBool} and \code{UTruth}
 (``a synonym of UBool''). \emph{Ideal:} one sort of types with a size predicate, or two sorts with
 one explicit inclusion. One truth-value type.
+\emph{Status (operator, 2026-12-03):} delayed until D1, D3 and D9 are done.
 
-\item \textbf{Unsound or unchecked proof constructors live in the same datatype.}
+\item[\textbf{D9.}] \textbf{Unsound or unchecked proof constructors live in the same datatype.}
 \code{Prf\_p} contains \code{PCheat\_prf}, \code{PS1\_prf} and \code{PHenkin\_prf}, which the kernel
 always rejects. \emph{Ideal:} the proof datatype contains only the rules of the calculus.
 Rejected constructors go to a separate untrusted layer.
+\emph{Status (operator, 2026-12-03):} decided; the constructors leave the proof datatype.
+\end{enumerate}
+
+\subsection{Intended differences}
+These differences are kept on purpose; each states its reason.
+\begin{enumerate}[leftmargin=*]
+\item[\textbf{D2.}] \textbf{Object-level vs reflective is a predicate, not a sort.}
+$\Fm$ contains $\Holds$, $\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{Enc}$, \dots, and stratification is
+checked afterwards by \code{is\_object\_level\_fm0}. \emph{Ideal:} two sorts $\Fm_0\subset\Fm_1$
+(and $\Class_0\subset\Class_1$); comprehension and definitions take $\Fm_0$ by their profile, so
+the check is a typing fact. A generalisation to all strata is the proposal in the subsection ``Proposal: numbered strata''.
+\emph{Reason (operator, 2026-11-28 and 2026-12-03):} numbered strata are not introduced, to keep the kernel small. Comprehension, definitions and quantifier instances take only object-level formulas, and a checking algorithm (\code{is\_object\_level\_fm0}, tested by the gate) rejects the others.
 \end{enumerate}
 
 \section{Suggested order of work}
-D1 and D2 change the shape of every statement. They should be decided first, because the
-other items are easier after them. D3 and D4 remove the most code. D6 and D7 are small kernel
-changes with a clear specification. D5, D8 and D9 are local.
+Decided order (operator, 2026-12-03): D1 first, as a commit of its own; then D9; then D3, one
+constructor or group per commit (first the predicates of the \code{TEMPORARY} block, then the
+notions of families, then class operators, last the notions that the kernel axioms mention).
+D4 and D8 wait until these are done; D5, D6 and D7 are not decided yet.
 
 \end{document}
