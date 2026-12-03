@@ -131,11 +131,11 @@ struct
           if mem_var v bound then [] else [v]
       | EInject (HC hc) =>
           (case hc of
-               CpKappa (Fm_LBound_id (LBound_id (LVariable_id b, phi))) =>
+               CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
                  free_vars_truth (b :: bound) phi
-             | CpEps (Fm_LBound_id (LBound_id (LVariable_id b, phi))) =>
+             | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
                  free_vars_truth (b :: bound) phi
-             | CpIota (Fm_LBound_id (LBound_id (LVariable_id b, phi))) =>
+             | CpIota (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
                  free_vars_truth (b :: bound) phi
              | CpSymbol (_, _, vals) =>
                  List.concat
@@ -240,9 +240,11 @@ struct
       | EInject (HC hc) =>
           (case hc of
                Cpc => true
-             | CpKappa (Fm_LBound_id (LBound_id (_, phi))) => is_object_level_fm0 phi
-             | CpEps (Fm_LBound_id (LBound_id (_, phi))) => is_object_level_fm0 phi
-             | CpIota (Fm_LBound_id (LBound_id (_, phi))) => is_object_level_fm0 phi
+             (* [WHY] D4: the binder payload is typed; comprehension, eps and iota are defined only
+                for type Class (PLAN_4_BINDERS.md), so another type is not object-level. *)
+             | CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) => bty = TClass andalso is_object_level_fm0 phi
+             | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) => bty = TClass andalso is_object_level_fm0 phi
+             | CpIota (Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) => bty = TClass andalso is_object_level_fm0 phi
              | CpSymbol (_, _, vals) =>
                  List.all
                    (fn EInject (HLO (VClass c)) => is_object_level_class0 c
@@ -315,9 +317,9 @@ struct
       case t of
           EInject (HC hc) =>
             (case hc of
-                 CpKappa (Fm_LBound_id (LBound_id (_, phi))) => truth_contains_class target phi
-               | CpEps (Fm_LBound_id (LBound_id (_, phi))) => truth_contains_class target phi
-               | CpIota (Fm_LBound_id (LBound_id (_, phi))) => truth_contains_class target phi
+                 CpKappa (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_class target phi
+               | CpEps (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_class target phi
+               | CpIota (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_class target phi
                | CpSymbol (_, _, vals) =>
                    List.exists
                      (fn EInject (HLO (VClass c)) => class_contains_class target c
@@ -392,9 +394,9 @@ struct
     case t of
         EInject (HC hc) =>
           (case hc of
-               CpKappa (Fm_LBound_id (LBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
-             | CpEps (Fm_LBound_id (LBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
-             | CpIota (Fm_LBound_id (LBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
+               CpKappa (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
+             | CpEps (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
+             | CpIota (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
              | CpSymbol (_, _, vals) =>
                  List.exists
                    (fn EInject (HLO (VClass c)) => class_contains_pred_head lhs_sample c
@@ -817,12 +819,12 @@ struct
       | EInject (HC hc) => EInject (HC
           (case hc of
                Cpc => Cpc
-             | CpKappa (Fm_LBound_id (LBound_id (LVariable_id v, phi))) =>
-                 CpKappa (Fm_LBound_id (LBound_id (LVariable_id (rv v), rename_truth rv phi)))
-             | CpEps (Fm_LBound_id (LBound_id (LVariable_id v, phi))) =>
-                 CpEps (Fm_LBound_id (LBound_id (LVariable_id (rv v), rename_truth rv phi)))
-             | CpIota (Fm_LBound_id (LBound_id (LVariable_id v, phi))) =>
-                 CpIota (Fm_LBound_id (LBound_id (LVariable_id (rv v), rename_truth rv phi)))
+             | CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (v, bty), phi))) =>
+                 CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (rv v, bty), rename_truth rv phi)))
+             | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (v, bty), phi))) =>
+                 CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (rv v, bty), rename_truth rv phi)))
+             | CpIota (Fm_TyBound_id (TyBound_id (TyVariable_id (v, bty), phi))) =>
+                 CpIota (Fm_TyBound_id (TyBound_id (TyVariable_id (rv v, bty), rename_truth rv phi)))
              | CpSymbol (name, flag, args) => CpSymbol (name, flag, List.map (rename_value rv) args)
              | _ => raise KernelDefinitionError "Unsupported class syntax in definition instantiation."))
       | EIf (p, a, b) => EIf (rename_truth rv p, rename_class rv a, rename_class rv b)
@@ -1058,7 +1060,7 @@ val def_power_class_cert : KernelDefinitions.def_cert =
       lhs = fn [K] => EInject (CHPower K)
              | _ => raise (excErr "DefPowerClass: arity mismatch"),
       rhs = fn [K] => (fn [LVariable_id x] =>
-        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+        EInject (HC (CpKappa (FmClassBound (LBound_id (
           LVariable_id x,
           EInject (HPSub (EVar x, K))
         )))))
@@ -1078,7 +1080,7 @@ val def_power_class_cert : KernelDefinitions.def_cert =
    ------------------------------------------------------------------------------------------ *)
 
 (* the binder of the comprehension {vx | cofo} *)
-fun mkka (vx : Variable) (cofo : Truth.Expression) = Fm_LBound_id (LBound_id (LVariable_id vx, cofo));
+fun mkka (vx : Variable) (cofo : Truth.Expression) = FmClassBound (LBound_id (LVariable_id vx, cofo));
 
 val eOmega : Class.Expression = EInject (CHOmega);
 val eOn : Class.Expression = EInject (CHOn);
@@ -1135,7 +1137,7 @@ val def_empty_set_cert : KernelDefinitions.def_cert =
       extra_bound = [LVariable_id vx],
       lhs = fn _ => EInject (CHEmptySet),
       rhs = fn _ => (fn [lvx] =>
-        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (lvx, EInject (HP TpBot))))))
+        EInject (HC (CpKappa (FmClassBound (LBound_id (lvx, EInject (HP TpBot))))))
        | _ => raise (excErr "DefEmptySet: extra_bound mismatch"))
     }
   end;
@@ -1152,7 +1154,7 @@ val def_universal_class_cert : KernelDefinitions.def_cert =
       extra_bound = [LVariable_id vx],
       lhs = fn _ => EInject (CHSets),
       rhs = fn _ => fn [lvx] =>
-        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (lvx, EInject (HP TpTop))))))
+        EInject (HC (CpKappa (FmClassBound (LBound_id (lvx, EInject (HP TpTop))))))
        | _ => raise (excErr "DefUniversalClass: arity mismatch")
     }
   end;
@@ -1218,7 +1220,7 @@ val def_class_of_ordinals_cert : KernelDefinitions.def_cert =
       extra_bound = [LVariable_id vw],
       lhs = fn _ => EInject (CHOn),
       rhs = fn _ => (fn [LVariable_id w] =>
-        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+        EInject (HC (CpKappa (FmClassBound (LBound_id (
           LVariable_id w,
           EInject (HPOrd (EVar w))
         )))))
@@ -1239,7 +1241,7 @@ val def_unary_union_cert : KernelDefinitions.def_cert =
       lhs = fn [K] => EInject (CHUnion K)
              | _ => raise (excErr "DefUnaryUnion: arity mismatch"),
       rhs = fn [K] => (fn [LVariable_id x, LVariable_id y] =>
-        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+        EInject (HC (CpKappa (FmClassBound (LBound_id (
           LVariable_id x,
           EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (
             TyVariable_id (y, TClass),
@@ -1267,7 +1269,7 @@ val def_unary_intersection_cert : KernelDefinitions.def_cert =
       lhs = fn [K] => EInject (CHInter K)
              | _ => raise (excErr "DefUnaryIntersection: arity mismatch"),
       rhs = fn [K] => (fn [LVariable_id x, LVariable_id y] =>
-        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+        EInject (HC (CpKappa (FmClassBound (LBound_id (
           LVariable_id x,
           EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (
             TyVariable_id (y, TClass),
@@ -1295,7 +1297,7 @@ val def_big_domain_cert : KernelDefinitions.def_cert =
       lhs = fn [F] => EInject (CHDom F)
              | _ => raise (excErr "DefBigDomain: arity mismatch"),
       rhs = fn [F] => (fn [LVariable_id x, LVariable_id b] =>
-        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+        EInject (HC (CpKappa (FmClassBound (LBound_id (
           LVariable_id x,
           EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (
             TyVariable_id (b, TClass),
@@ -1327,7 +1329,7 @@ val def_value_at_arg_cert : KernelDefinitions.def_cert =
               (EInject (HP (TpIn (EInject (CHOPair (a, EVar s)), F))))
           val valu =
             EInject (CHUnion (
-              EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+              EInject (HC (CpKappa (FmClassBound (LBound_id (
                 LVariable_id s,
                 EInject (HP (TpIn (EInject (CHOPair (a, EVar s)), F)))
               )))))
@@ -1353,7 +1355,7 @@ val def_relational_image_cert : KernelDefinitions.def_cert =
       lhs = fn [f, A] => EInject (CHImage (f, A))
              | _ => raise (excErr "DefRelationalImage: arity mismatch"),
       rhs = fn [f, A] => (fn [LVariable_id b, LVariable_id a] =>
-        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+        EInject (HC (CpKappa (FmClassBound (LBound_id (
           LVariable_id b,
           Exis (TyVariable_id (a, TClass))
             (EInject (HP (TpAnd (
@@ -1611,7 +1613,7 @@ val def_cardinality_cert : KernelDefinitions.def_cert =
         EInject (CHBinInter (
           EInject (CHOn),
           EInject (CHInter (
-            EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+            EInject (HC (CpKappa (FmClassBound (LBound_id (
               LVariable_id a,
               EInject (HP (TpAnd (
                 EInject (HP (TpIn (EVar a, EInject (CHOn)))),
@@ -1759,7 +1761,7 @@ val def_singleton_cert : KernelDefinitions.def_cert =
       lhs = fn [a] => EInject (CHSingleton a)
              | _ => raise (excErr "DefSingletonSet: arity mismatch"),
       rhs = fn [a] => (fn [LVariable_id x] =>
-        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+        EInject (HC (CpKappa (FmClassBound (LBound_id (
           LVariable_id x,
           EInject (HPEq (EVar x, a))
         )))))
@@ -1803,7 +1805,7 @@ val def_binunion_cert : KernelDefinitions.def_cert =
       lhs = fn [A, B] => EInject (CHBinUnion (A, B))
              | _ => raise (excErr "DefBinaryUnion: arity mismatch"),
       rhs = fn [A, B] => (fn [LVariable_id x] =>
-        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+        EInject (HC (CpKappa (FmClassBound (LBound_id (
           LVariable_id x,
           EInject (HP (TpOr (
             EInject (HP (TpIn (EVar x, A))),
@@ -1828,7 +1830,7 @@ val def_bininter_cert : KernelDefinitions.def_cert =
       lhs = fn [A, B] => EInject (CHBinInter (A, B))
              | _ => raise (excErr "DefBinaryIntersection: arity mismatch"),
       rhs = fn [A, B] => (fn [LVariable_id x] =>
-        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
+        EInject (HC (CpKappa (FmClassBound (LBound_id (
           LVariable_id x,
           EInject (HP (TpAnd (
             EInject (HP (TpIn (EVar x, A))),
@@ -2139,8 +2141,8 @@ fun EpsChoiceAx_Stmt_Expression (bphi : Truth.Expression LBound) : Stmt.Expressi
     (LBound_id (LVariable_id x', phi)) =>
       let
         val x = CEVar x'
-        val e = CEps (Fm_LBound_id bphi)
-        val k = CKappa (Fm_LBound_id bphi)
+        val e = CEps (FmClassBound bphi)
+        val k = CKappa (FmClassBound bphi)
       in
         Stmt_Expression Fau (Ctx_EQuote (XCtx []))
           (Impl (Exis (TyVariable_id (x', TClass)) (And (Set x) phi)) (In e k))
@@ -2207,7 +2209,7 @@ fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: 
        fun hp p = EInject (HP p)
        val body = Exis (TyVariable_id (x, TClass))
                     (hp (TpAnd (EInject (HPEq (EVar x, t)), hp (TpIn (EVar z, A)))))
-       val rhs = EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id z, body)))))
+       val rhs = EInject (HC (CpKappa (FmClassBound (LBound_id (LVariable_id z, body)))))
      in
        Stmt_Expression Fau (Ctx_EQuote (XCtx []))
          ((EInject (HPEq (ELet (A, lo_of_class t, x), rhs))))
@@ -2277,10 +2279,10 @@ fun IotaDef_Stmt_Expression (phi: Truth.Expression) (x: Variable) (z: Variable) 
     let
       fun hp p = EInject (HP p)
       val vtx = TyVariable_id (x, TClass)
-      val lhs = CIota (Fm_LBound_id (LBound_id (LVariable_id x, phi)))
+      val lhs = CIota (FmClassBound (LBound_id (LVariable_id x, phi)))
       val body = hp (TpAnd (hp (TpExisUniq (Fm_TyBound_id (TyBound_id (vtx, phi)))),
                             Exis vtx (hp (TpAnd (phi, hp (TpIn (EVar z, EVar x)))))))
-      val rhs = CKappa (Fm_LBound_id (LBound_id (LVariable_id z, body)))
+      val rhs = CKappa (FmClassBound (LBound_id (LVariable_id z, body)))
     in
       Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (EInject (HPEq (lhs, rhs)))
     end;

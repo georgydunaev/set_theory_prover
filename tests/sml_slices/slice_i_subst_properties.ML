@@ -35,7 +35,7 @@ struct
   fun lo (c: Class.Expression) : Large.Obj.Expression = EInject (HLO (VClass c))
   fun inF a b : Truth.Expression = EInject (HP (TpIn (a, b)))
   fun tyb v body = Fm_TyBound_id (TyBound_id (TyVariable_id (v, TClass), body))
-  fun lb v body = Fm_LBound_id (LBound_id (LVariable_id v, body))
+  fun lb v body = FmClassBound (LBound_id (LVariable_id v, body))
   fun asFm (c: Class.Expression) : Truth.Expression = inF c c   (* puts a class term into a formula *)
 
   (* binder kinds: given the bound variable and a body, a formula *)

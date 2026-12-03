@@ -507,7 +507,7 @@ struct
                in
                  case rest3 of
                    TOK_RBRACE :: rest4 =>
-                     (EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id v, phi))))), rest4)
+                     (EInject (HC (CpKappa (FmClassBound (LBound_id (LVariable_id v, phi))))), rest4)
                  | _ => raise AnsiiParseError "Expected '}' closing class comprehension {x | phi}"
                end
            | _ => raise AnsiiParseError "Not a comprehension"
@@ -644,7 +644,7 @@ struct
           val rest2 = consumeOptionalBinderSep rest1
           val (phi, rest3) = parseTruthExpr rest2
         in
-          (EInject (HC (CpEps (Fm_LBound_id (LBound_id (LVariable_id v, phi))))), rest3)
+          (EInject (HC (CpEps (FmClassBound (LBound_id (LVariable_id v, phi))))), rest3)
         end
     | TOK_IDENT "iota" :: rest =>
         let
@@ -656,7 +656,7 @@ struct
           val rest2 = consumeOptionalBinderSep rest1
           val (phi, rest3) = parseTruthExpr rest2
         in
-          (EInject (HC (CpIota (Fm_LBound_id (LBound_id (LVariable_id v, phi))))), rest3)
+          (EInject (HC (CpIota (FmClassBound (LBound_id (LVariable_id v, phi))))), rest3)
         end
     | TOK_IDENT s :: rest =>
         if s = "THEN" orelse s = "ELSE" orelse s = "FI"
@@ -1226,15 +1226,15 @@ struct
     | (EInject (HC hc1), EInject (HC hc2)) =>
         (case (hc1, hc2) of
            (Cpc, Cpc) => true
-         | (CpKappa (Fm_LBound_id (LBound_id (LVariable_id v1, f1))),
-            CpKappa (Fm_LBound_id (LBound_id (LVariable_id v2, f2)))) =>
-             alphaEqTruthEnv ((v1, v2) :: env) (f1, f2)
-         | (CpEps (Fm_LBound_id (LBound_id (LVariable_id v1, f1))),
-            CpEps (Fm_LBound_id (LBound_id (LVariable_id v2, f2)))) =>
-             alphaEqTruthEnv ((v1, v2) :: env) (f1, f2)
-         | (CpIota (Fm_LBound_id (LBound_id (LVariable_id v1, f1))),
-            CpIota (Fm_LBound_id (LBound_id (LVariable_id v2, f2)))) =>
-             alphaEqTruthEnv ((v1, v2) :: env) (f1, f2)
+         | (CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (v1, t1), f1))),
+            CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (v2, t2), f2)))) =>
+             t1 = t2 andalso alphaEqTruthEnv ((v1, v2) :: env) (f1, f2)
+         | (CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (v1, t1), f1))),
+            CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (v2, t2), f2)))) =>
+             t1 = t2 andalso alphaEqTruthEnv ((v1, v2) :: env) (f1, f2)
+         | (CpIota (Fm_TyBound_id (TyBound_id (TyVariable_id (v1, t1), f1))),
+            CpIota (Fm_TyBound_id (TyBound_id (TyVariable_id (v2, t2), f2)))) =>
+             t1 = t2 andalso alphaEqTruthEnv ((v1, v2) :: env) (f1, f2)
          (* [WHY] D3: defined class operators are CpSymbol heads; compare their class arguments
             under the binder renaming, as for TpSymbol in alphaEqTruthEnv. *)
          | (CpSymbol (n1, i1, vs1), CpSymbol (n2, i2, vs2)) =>

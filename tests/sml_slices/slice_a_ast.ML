@@ -39,10 +39,10 @@ fun main () : unit =
 
     (* Fact 3: Class comprehension {x | Bot} uses LVariable_id (Class variable binder) *)
     val emptyCompr =
-      EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id vx, FBot)))))
+      EInject (HC (CpKappa (FmClassBound (LBound_id (LVariable_id vx, FBot)))))
     val isKappaWithX =
       case emptyCompr of
-        EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id v, b))))) =>
+        EInject (HC (CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), b))))) =>
           (v = vx) andalso (b = FBot)
       | _ => false
     val _ = assertSliceA "class comprehension {x | Bot} AST binder invariant"

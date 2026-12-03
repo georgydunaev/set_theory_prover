@@ -542,8 +542,8 @@ struct
             SOME (_, _, th) => eq_sym env th
           | NONE =>
         case (s, t) of
-            (EInject (HC (CpKappa (Fm_LBound_id b1))), EInject (HC (CpKappa (Fm_LBound_id b2)))) =>
-              kappa_cong env (s, b1) (t, b2)
+            (EInject (HC (CpKappa fb1)), EInject (HC (CpKappa fb2))) => let val b1 = LBoundOfFm fb1 val b2 = LBoundOfFm fb2 in
+              kappa_cong env (s, b1) (t, b2) end
           | (EIf (p, a, b), EIf (p', a', b')) => if_cong env (p, a, b) (p', a', b')
           | _ =>
             (* [WHY] fall back to unfolding when an argument pair is not provable on its

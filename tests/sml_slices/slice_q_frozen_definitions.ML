@@ -12,7 +12,7 @@ struct
   fun cls name args = EInject (HC (CpSymbol (name, false, List.map lo args)))
   fun pred name args = EInject (HP (TpSymbol (name, false, List.map lo args)))
   fun all v p = Fora (TyVariable_id (v, TClass)) p
-  fun kap v p = EInject (HC (CpKappa (Fm_LBound_id (LBound_id (lv v, p)))))
+  fun kap v p = EInject (HC (CpKappa (FmClassBound (LBound_id (lv v, p)))))
   fun rejected action = (action (); false) handle KernelDefinitions.KernelDefinitionError _ => true
   val changed = ref false
   val calls = ref 0

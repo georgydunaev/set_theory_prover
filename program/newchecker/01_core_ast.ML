@@ -2136,9 +2136,18 @@ val CHOn : Class.Expre = CHSymClass "On" [];
 val CHOmega : Class.Expre = CHSymClass "Omega" [];
 
 (* Functional & Binder symbols (Stage 1b: Class.Expre): *)
-val CHKappa    : Fm_LBound_t -> Class.Expre = HC o CpKappa;
-val CHEps      : Fm_LBound_t -> Class.Expre = HC o CpEps;
-val CHIota     : Fm_LBound_t -> Class.Expre = HC o CpIota;
+(* [WHY] D4 (docs/PLAN_4_BINDERS.md): comprehension, eps and iota carry the same binder payload as
+   the quantifiers, a typed variable and a body; an untyped binder is the case of type Class.
+   FmClassBound builds that payload from the untyped form (x, body) still used by most callers;
+   LBoundOfFm reads it back. *)
+fun FmClassBound (LBound_id (LVariable_id x, phi)) : Fm_TyBound_t =
+  Fm_TyBound_id (TyBound_id (TyVariable_id (x, TClass), phi));
+fun LBoundOfFm (Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), phi)) : Fm_TyBound_t) =
+  LBound_id (LVariable_id x, phi);
+
+val CHKappa    : Fm_TyBound_t -> Class.Expre = HC o CpKappa;
+val CHEps      : Fm_TyBound_t -> Class.Expre = HC o CpEps;
+val CHIota     : Fm_TyBound_t -> Class.Expre = HC o CpIota;
 val CHPower : Class.Expression -> Class.Expre = fn x => CHSymClass "Power" [x];
 val destCHPower = destCH1 "Power";
 val CHDom : Class.Expression -> Class.Expre = fn x => CHSymClass "Dom" [x];
@@ -2175,9 +2184,9 @@ val COn       : Class.Expression = CEInject ( CHOn      );
 val COmega    : Class.Expression = CEInject ( CHOmega   );
 
 (* Functional & Binder symbols (Level 1: Class.Expression): *)
-val CKappa     : Fm_LBound_t -> Class.Expression = CEInject o CHKappa;
-val CEps       : Fm_LBound_t -> Class.Expression = CEInject o CHEps  ;
-val CIota      : Fm_LBound_t -> Class.Expression = CEInject o CHIota ;
+val CKappa     : Fm_TyBound_t -> Class.Expression = CEInject o CHKappa;
+val CEps       : Fm_TyBound_t -> Class.Expression = CEInject o CHEps  ;
+val CIota      : Fm_TyBound_t -> Class.Expression = CEInject o CHIota ;
 val CPower     : Class.Expression -> Class.Expression = CEInject o CHPower;
 val CDom       : Class.Expression -> Class.Expression = CEInject o CHDom;
 val CSingleton : Class.Expression -> Class.Expression = CEInject o CHSingleton;
@@ -2215,9 +2224,9 @@ val COPair_Class_Class_Class_Expression    : Class.Expression * Class.Expression
 val CImage_Class_Class_Class_Expression    : Class.Expression * Class.Expression -> Class.Expression = CImage;
 val CValOf_Class_Class_Class_Expression    : Class.Expression * Class.Expression -> Class.Expression = CValOf;
 val CIf_Truth_Class_Class_Class_Expression : Truth.Expression * Class.Expression * Class.Expression -> Class.Expression = CIf;
-val CKappa_FmLBound_Class_Expression       : Fm_LBound_t -> Class.Expression = CKappa;
-val CEps_FmLBound_Class_Expression         : Fm_LBound_t -> Class.Expression = CEps;
-val CIota_FmLBound_Class_Expression        : Fm_LBound_t -> Class.Expression = CIota;
+val CKappa_FmLBound_Class_Expression       : Fm_TyBound_t -> Class.Expression = CKappa;
+val CEps_FmLBound_Class_Expression         : Fm_TyBound_t -> Class.Expression = CEps;
+val CIota_FmLBound_Class_Expression        : Fm_TyBound_t -> Class.Expression = CIota;
 val CEnc_LargeObj_Class_Expression         : Large.Obj.Expression -> Class.Expression = CEnc;
 val CFV_LargeTerm_Class_Expression         : Large.Term.Expression -> Class.Expression = CFV;
 val CCtxFV_Ctx_Class_Expression            : Ctx.Expression -> Class.Expression = CCtxFV;
@@ -2247,13 +2256,13 @@ val CTwo_Class_Expression  : Class.Expression = CTwo;
 fun class_expr_to_large_obj (x : Class.Expression) : Large.Obj.Expression =
   EInject (HLO (VClass x));
 
-val CpVStageGraph : (Large.Obj.Expression, Class.Expression, Fm_LBound_t, Large.Obj.Expression, Truth.Expression, Ctx.Expression, Large.Term.Expression) Class_p =
+val CpVStageGraph : (Large.Obj.Expression, Class.Expression, Fm_TyBound_t, Large.Obj.Expression, Truth.Expression, Ctx.Expression, Large.Term.Expression) Class_p =
   CpSymbol ("VStageGraph", false, []);
 val CHVStageGraph : Class.Expre = HC CpVStageGraph;
 val CVStageGraph  : Class.Expression = CEInject CHVStageGraph;
 val CVStageGraph_Class_Expression : Class.Expression = CVStageGraph;
 
-val CpSetRankGraph : (Large.Obj.Expression, Class.Expression, Fm_LBound_t, Large.Obj.Expression, Truth.Expression, Ctx.Expression, Large.Term.Expression) Class_p =
+val CpSetRankGraph : (Large.Obj.Expression, Class.Expression, Fm_TyBound_t, Large.Obj.Expression, Truth.Expression, Ctx.Expression, Large.Term.Expression) Class_p =
   CpSymbol ("SetRankGraph", false, []);
 val CHSetRankGraph : Class.Expre = HC CpSetRankGraph;
 val CSetRankGraph  : Class.Expression = CEInject CHSetRankGraph;

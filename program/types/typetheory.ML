@@ -1038,7 +1038,7 @@ and Class_Expre =
     (
       Large_Obj_Expre sion, (** as "'Large_Obj_EXPRESSION"**)      
           Class_Expre sion, (** as "'Class_EXPRESSION" **)
-      Fm_LBound_t,          (** as "'Class_Truth_FUNEX" **)
+      Fm_TyBound_t,         (** as "'Class_Truth_FUNEX"; D4 2026-12-03: the same typed binder payload as the quantifiers, PLAN_4_BINDERS.md **)
       Large_Obj_Expre sion, (** as "'VALUE" **)
           Truth_Expre sion, (** as "'Truth_EXPRESSION" **)
       Ctx_Expre sion,       (** as "'Ctx_EXPRESSION" **)

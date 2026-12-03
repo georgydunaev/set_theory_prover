@@ -1796,7 +1796,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
 (** older **)
   | CpKappa (EInject (HQuote (Fm_LBound_id (LBound_id ((**AnyBind**) (LVariable_id v,f)))))) =>
 **)
-  | CpKappa (Fm_LBound_id (LBound_id ((**AnyBind**) (LVariable_id v,f)))) =>
+  | CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), f))) =>
 (*
   | CpKappa (LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVariable_id v),f))))) =>
 *)
@@ -1870,7 +1870,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
       )
     ^ (Colorise (ref IRed) "}")
   end
-  | CpEps (Fm_LBound_id (LBound_id ((**AnyBind**) (LVariable_id v,f)))) =>
+  | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), f))) =>
   let
     val ty3 = (TClass_Expression)
     val vty3 = (TyVariable_id (v,ty3))
@@ -1881,7 +1881,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
     ^ (Colorise (ref IRed) ".")
     ^ (Truth.Expression.dStr (flagoff (innerflagoff new_dsz)) f)
   end
-  | CpIota (Fm_LBound_id (LBound_id ((**AnyBind**) (LVariable_id v,f)))) =>
+  | CpIota (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), f))) =>
   let
     val ty3 = (TClass_Expression)
     val vty3 = (TyVariable_id (v,ty3))

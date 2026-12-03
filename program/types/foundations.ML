@@ -1286,7 +1286,7 @@ fun class_comprehension_rul () = (
       )
 )))
 **)
-(Fm_LBound_id (LBound_id ((**AnyBind**)
+(FmClassBound (LBound_id ((**AnyBind**)
       (
         (*(LVariable_id vx)*)
         (*(LVariable_id (IVariable_t (EVar vx)))*)
@@ -1396,7 +1396,7 @@ fun class_comprehension_meta_axm_fm () = (
         (EAnti (EVar vk))
       ,
         (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
-          (Fm_LBound_id (LBound_id ((**AnyBind**)
+          (FmClassBound (LBound_id ((**AnyBind**)
           (
             (*
             (LVariable_id vx)
@@ -4294,7 +4294,7 @@ fun family_eval_thm_entry_fm () = (
         ,
           (EInject (CHUnion (
             (EInject (HC (CpKappa
-            (Fm_LBound_id (LBound_id
+            (FmClassBound (LBound_id
             (
               (LVariable_id vs)
             ,

@@ -526,16 +526,15 @@ fun Theory_Expression_isFree
 Theory.Expression.isFree_ref := Theory_Expression_isFree;
 
 
-fun Fm_LBound_isFree
-  (ifz:isFree.state)
-  (Fm_LBound_id pelb: Fm_LBound_t)
-  : bool = (
-    LBound_isFree
-    (*REJ4 Truth.Expression.Expression.isFree*)
-    Truth.Expression.isFree
-    (ifz:isFree.state)
-    pelb
-);
+(* [WHY] D4 (docs/PLAN_4_BINDERS.md): one binder payload for every binder. The untyped
+   Fm_LBound_isFree and Fm_LBound_simSubst are replaced by these typed versions, defined here so
+   that the class functions below can use them. *)
+fun Fm_TyBound_isFree (ifz:isFree.state) (b_vty_B:Fm_TyBound_t) : bool =
+  case b_vty_B of
+    Fm_TyBound_id (TyBound_id (vty, f)) =>
+      if vty = (#field_x ifz) then false
+      else Truth.Expression.isFree ifz f
+;
 
 fun LPredicate_isFree
   (ifz:isFree.state)
@@ -571,9 +570,9 @@ fun Class_Expre_isFree
 (**older**)
     | CpKappa (EInject (HQuote B)) => (Fm_LBound_isFree ifz B)
 **)
-    | CpKappa B => (Fm_LBound_isFree ifz B)
-    | CpEps B   => (Fm_LBound_isFree ifz B)
-    | CpIota B  => (Fm_LBound_isFree ifz B)
+    | CpKappa B => (Fm_TyBound_isFree ifz B)
+    | CpEps B   => (Fm_TyBound_isFree ifz B)
+    | CpIota B  => (Fm_TyBound_isFree ifz B)
 (**REJECTED2
 (**newer**)
   | CpKappa_new (
@@ -703,12 +702,6 @@ fun TLPredicate_isFree ty
 ;
 
 
-fun Fm_TyBound_isFree (ifz:isFree.state) (b_vty_B:Fm_TyBound_t) : bool =
-  case b_vty_B of
-    Fm_TyBound_id (TyBound_id (vty, f)) =>
-      if vty = (#field_x ifz) then false
-      else Truth.Expression.isFree ifz f
-;
 (*as in (TLPredicate_isFree ty (ifz:isFree.state) B)*)
 
 fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
@@ -1538,17 +1531,28 @@ fun Truth_Expression_Expression_LBound_simSubst
     (LBound_simSubst Truth.Expression.Expression.simSubst) ssz bvf
 );
 
-fun Fm_LBound_simSubst
-  (ssz:simSubst.state)
-  (Fm_LBound_id pelb:Fm_LBound_t)
-  : Fm_LBound_t option = (
-    Option.map Fm_LBound_id 
-    (
-    (*REJ4 Truth_Expression_Expression_LBound_simSubst *)
-    Truth_Expression_LBound_simSubst 
-    ssz 
-    pelb
-    )
+fun Fm_TyBound_simSubst
+    (ssz:simSubst.state)
+    (b_vty_B:Fm_TyBound_t)
+    : Fm_TyBound_t option = (
+  case b_vty_B of
+    Fm_TyBound_id (TyBound_id ((**AnyBind**) (vty, f))) => (
+  case vty of 
+    TyVariable_id (v,ty) => (
+  let
+    (* The binder shadows [v] (at type [ty]) inside [f], so it must be
+       removed from the active substitution and recorded as bound.  This is
+       essential for capture avoidance (TKT-003). *)
+    val ssz' = LBound_state vty ssz
+    val newfopt = Truth.Expression.simSubst ssz' f
+  in
+    case newfopt of
+      SOME newf => SOME (
+        Fm_TyBound_id (TyBound_id ((**AnyBind**) (vty, newf)))
+      )
+    | NONE => NONE
+  end
+  ))
 );
 
 
@@ -1616,13 +1620,13 @@ in
       )
 **)
     | CpKappa B => (
-        Option.map (CpKappa (*o EInject o HQuote*)) (Fm_LBound_simSubst (ssz:simSubst.state) B)
+        Option.map (CpKappa (*o EInject o HQuote*)) (Fm_TyBound_simSubst (ssz:simSubst.state) B)
       )
     | CpEps B => (
-        Option.map CpEps (Fm_LBound_simSubst (ssz:simSubst.state) B)
+        Option.map CpEps (Fm_TyBound_simSubst (ssz:simSubst.state) B)
       )
     | CpIota B => (
-        Option.map CpIota (Fm_LBound_simSubst (ssz:simSubst.state) B)
+        Option.map CpIota (Fm_TyBound_simSubst (ssz:simSubst.state) B)
       )
 
 (*CLam
@@ -1706,29 +1710,6 @@ fun Huge_Col_Expression_simSubst
 ;
 
 (********)
-fun Fm_TyBound_simSubst
-    (ssz:simSubst.state)
-    (b_vty_B:Fm_TyBound_t)
-    : Fm_TyBound_t option = (
-  case b_vty_B of
-    Fm_TyBound_id (TyBound_id ((**AnyBind**) (vty, f))) => (
-  case vty of 
-    TyVariable_id (v,ty) => (
-  let
-    (* The binder shadows [v] (at type [ty]) inside [f], so it must be
-       removed from the active substitution and recorded as bound.  This is
-       essential for capture avoidance (TKT-003). *)
-    val ssz' = LBound_state vty ssz
-    val newfopt = Truth.Expression.simSubst ssz' f
-  in
-    case newfopt of
-      SOME newf => SOME (
-        Fm_TyBound_id (TyBound_id ((**AnyBind**) (vty, newf)))
-      )
-    | NONE => NONE
-  end
-  ))
-);
 
 
 (** REM

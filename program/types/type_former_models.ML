@@ -38,7 +38,7 @@ local
   exception TypeFormerModelsError of string
   fun err s = raise TypeFormerModelsError s
 
-  fun kap v body = EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id v, body)))))
+  fun kap v body = EInject (HC (CpKappa (FmClassBound (LBound_id (LVariable_id v, body)))))
   fun dom t = EInject (CHDom t)
   fun app (f, x) = EInject (CHValOf (f, x))
   fun Sub a b = EInject (HPSub (a, b))

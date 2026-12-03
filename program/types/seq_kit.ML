@@ -159,8 +159,8 @@ struct
   (* gl |- t in {w | phi}  <->  ((t set) /\ phi[t/w]) for a literal comprehension term *)
   fun kappa_iff K t =
     case K of
-        EInject (HC (CpKappa (Fm_LBound_id (b as LBound_id (LVariable_id wv, _))))) =>
-          allE (allI wv (ComprAx b)) [t]
+        EInject (HC (CpKappa fb)) => let val (b as LBound_id (LVariable_id wv, _)) = LBoundOfFm fb in
+          allE (allI wv (ComprAx b)) [t] end
       | _ => err "kappa_iff"
 end
 end;

@@ -1234,7 +1234,7 @@ fun ComprAx_Stmt_Expression
     (LBound_id ((**AnyBind**) ((LVariable_id W'), ((*EInject*) ((*HQuote*) phi))))) =>
   let
     val W = CEVar W';
-    val f = (Iff (In W (CKappa ((*EInject*) ((*HQuote*) (Fm_LBound_id bphi))))) (And (Set W) phi))
+    val f = (Iff (In W (CKappa ((*EInject*) ((*HQuote*) (FmClassBound bphi))))) (And (Set W) phi))
   in
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (f)
   end

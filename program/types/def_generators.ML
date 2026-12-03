@@ -118,7 +118,7 @@ struct
         val th_eq = unfold cert args
         val (lhs, rhs, bphi) =
           case eqParts (concl th_eq) of
-              SOME (l, r as EInject (HC (CpKappa (Fm_LBound_id b)))) => (l, r, b)
+              SOME (l, r as EInject (HC (CpKappa fb))) => (l, r, LBoundOfFm fb)
             | _ => raise DefGenError ("elem_iff " ^ name ^ ": definiens is not a class comprehension")
         val LBound_id (LVariable_id w, _) = bphi
         (* z in F(args) <-> z in K *)
@@ -139,7 +139,7 @@ struct
         val th_eq = unfold cert (List.map EVar params)
         val w =
           case eqParts (concl th_eq) of
-              SOME (_, EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id w, _)))))) => w
+              SOME (_, EInject (HC (CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), _)))))) => w
             | _ => raise DefGenError ("elem_iff_thm " ^ KernelDefinitions.def_name cert ^ ": not a comprehension")
       in
         close_foralls (params @ [w]) (elem_iff cert (List.map EVar params) (EVar w))
