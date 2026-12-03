@@ -31,9 +31,13 @@ committing here go on meanwhile; pull to receive its generated-file commits. The
 thing is memory: while the run uses Poly/ML, a foreground `tools/verify_kernels.sh` refuses to
 start (`testing/poly.lock`) unless the container has at least 8 GiB.
 
-**Gate policy.** Run the quick gate before every commit that touches `program/`. Run `--full`
-only when a library file under `program/types/` changed in a way the quick gate does not load,
-and before a site export of such a change. The export refuses to run unless
+**Gate policy** (operator, 2026-12-03). No gate is required before a commit, and development
+never stops for one. Commit and push each block, then start `tools/regen_site_detached.sh`
+(`--full` when a library file under `program/types/` changed) and continue working: the run gates
+a frozen copy of the pushed `gitlab/main` in `/botworkspace/testing/`, and only a passing run
+publishes the site. Check `--status` at the next step; a failure is fixed by a follow-up commit
+at once, before other work. A local gate in the working checkout is optional; do not edit sources
+while one runs there. The export refuses to run unless
 `build/KERNEL_PASS.json` names the current full `HEAD` and matches the source fingerprint,
 with no staged, unstaged, or untracked changes in `program/`, `tests/`, `tools/`, `variants/`,
 `stdlib/`, or `examples/`. Commit the relevant changes first and then re-run the quick gate.

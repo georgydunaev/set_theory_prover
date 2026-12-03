@@ -108,6 +108,8 @@ timeout 900 bash "${S}/tools/verify_kernels.sh" "${MODE}" || finish "FAIL gate" 
 status "RUNNING export on ${SHORT}"
 (cd "${S}/program" && timeout 900 poly -q --maxheap 3300 --use export_theory_db.ML </dev/null) \
   || finish "FAIL export" 1
+# [WHY] The remaining steps use little memory; let a foreground gate start now.
+exec 8>&-
 
 status "RUNNING checks"
 CHECKS=ok
