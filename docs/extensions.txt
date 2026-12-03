@@ -8,8 +8,9 @@ be missing).
 
 1. CORE AND EXTENSIONS
 
-The core is Morse-Kelley class theory (MK) with Tarski's axiom of universes, in classical
-first-order logic. Implementing the core correctly is the minimal programme of Obelisk.
+The core is Morse-Kelley class theory (MK) with global choice and Tarski's axiom of universes,
+in classical first-order logic. Global choice is the axiom EpsChoiceAx for the binder epsilon
+(entry 3.119, operator 2026-12-03), as in Kelley's and Morse's own systems. Implementing the core correctly is the minimal programme of Obelisk.
 
 Everything else that Obelisk adds is an extension of the core. In software terms these are the
 features of Obelisk. They are called extensions here because the logical classification below
@@ -21,8 +22,9 @@ The ordered pair of Dunaev is one extension among many. It does not define the p
 letters of the name MKTD recall Morse, Kelley, Tarski and Dunaev.
 
 Open question about the core (GitLab #8114). Its exact axiom list must be fixed in the model
-article, including whether a global choice principle belongs to it. Today the kernel assumes
-CardLessOrderAx, which is a theorem of MK with global choice (FACTBOOK section 3).
+article. Global choice belongs to it (decided 2026-12-03). The kernel also assumes
+CardLessOrderAx, which is a theorem of MK with global choice (FACTBOOK section 3); it should
+become a theorem.
 
 
 2. KINDS OF EXTENSION AND WHAT EACH NEEDS
@@ -129,9 +131,9 @@ Binders "at most one" and "exactly one"
 
 Descriptions
   The binders ι (definite description) and ε (indefinite description) on classes. Kernel:
-  CpIota, CpEps. No axiom or rule uses them. Status: syntax only. Before they get axioms, it must
-  be decided how they behave when no object or several objects qualify; an ε-axiom would also be
-  a choice principle and would change the core.
+  CpIota, CpEps. ε is part of the core: EpsChoiceAx (3.119) says that εx.φ is a set satisfying
+  φ when some set does; nothing is said otherwise. ι has no axiom (status: syntax only); it is to
+  become a defined symbol, for example ιx.φ := ε x.(φ ∧ ∃!x.φ) on sets.
 
 3.3 Types.
 

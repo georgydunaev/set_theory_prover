@@ -89,9 +89,14 @@ Known architectural debt (tracked in GitLab):
   consistent completion of 𝘛 contains `Holds(𝘛, [] ⊢ ⊥)` (Gödel II), and with it `Credo` would
   derive `(𝘛, [] ⊢ ⊥)`.
 
-Most kernel axioms and rules are stated in 𝘍. The reflection rules connect levels:
+𝘛 is recursively axiomatised and incomplete; 𝘍 is complete and not recursively axiomatised. The
+axioms, definitions and logical rules belong to 𝘛; only the reflection rules are specific to 𝘍
+(operator, 2026-12-03, departure D7):
 - `Omnis`: from a derivation of `(W, Γ ⊢ φ)` infer `(𝘍, [] ⊢ Holds(W, Γ ⊢ φ))`.
 - `Credo`: from `(𝘍, [] ⊢ Holds(S))` infer `S`.
+- `InT` (3.120): from `(𝘍, Γ ⊢ φ)`, derived without `Omnis`, `Credo` and unchecked general
+  definitions, infer `(𝘛, Γ ⊢ φ)`. The kernel states the axioms in 𝘍 and checks the whole proof
+  of the premise; so every axiom and definition is available in 𝘛 as well.
 
 ## 3. Primitive axioms and rules of MKTD1 (`newchecker/05_rules.ML`, `06_definitions.ML`)
 
@@ -102,6 +107,8 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
   `LeftInSoundAx`, `RightInSoundAx`, `PairSetAx`, `SizeLimAx`, `OmegaSetAx`, `TarskiAx`
   (3.70: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD),
   `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (explicit substitution and let, §4),
+  `EpsChoiceAx` (3.119 `RulGlobalChoice`, global choice: for object-level φ,
+  `(∃x. x set ∧ φ) —→ εx.φ ∈ {x | φ}`, so ε chooses a set satisfying φ when there is one),
   and `UnionSetAx` (3.100 `AxmUnion`: the union of a set is a set). `UnionSetAx` is not
   independent: Azriel Levy's argument derives it from limitation of size, powerset, heredity and
   pairing (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`). It stays primitive until
@@ -110,7 +117,8 @@ Most kernel axioms and rules are stated in 𝘍. The reflection rules connect le
   ∈-induction principle; do not change its form.
 - Additional primitives that are not standard MK axioms:
   - `CardLessOrderAx` (`PCardLessOrderAx_prf`, `|A| ≺ |B|` iff `A ≺ B`), a theorem of MK with
-    global choice that is currently assumed as an intentional primitive axiom; it is in the axiom
+    global choice that is currently assumed as an intentional primitive axiom (global choice
+    itself is now `EpsChoiceAx`, so it can in principle be derived); it is in the axiom
     footprint of `3.66` (`ThmOrdinalsCardinal`), `3.69` (`ThmUniversalClassIsUniverse` via
     `v_universe_thm_proof`), and the 11 `V` closure and universe-stage lemmas;
   - `IfTrueAx` / `IfFalseAx`, the conditional `IF φ THEN A ELSE B FI`;
