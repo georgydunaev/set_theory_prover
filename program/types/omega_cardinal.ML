@@ -46,7 +46,7 @@ local
 
   fun on_ord thIn = let val (t, _) = dest_in (concl thIn) in use (allE thm_in_on_to_ordinal [t]) thIn end
   fun ord_tr thOrd = andE1 (fwd (unf def_ordinal_class_cert [concl_arg thOrd]) thOrd)
-  and concl_arg th = case concl th of EInject (HP (TpOrd t)) => t | _ => err "concl_arg"
+  and concl_arg th = case concl th of EInject f => (case destHPOrd f of SOME t => t | NONE => err "concl_arg") | _ => err "concl_arg"
   (* gl |- y in On  ==>  gl |- forall B. (B in y --> B c= y) *)
   fun on_tr_unf thIn =
     let val (t, _) = dest_in (concl thIn)

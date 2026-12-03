@@ -553,12 +553,12 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefPowerClass"])
     | "trans-pred.html" =>
-        ("HP (TpTrans of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"Tr\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPTrans]",
          "1. Class term X : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefTransitiveClass"])
     | "ord-pred.html" =>
-        ("HP (TpOrd of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"Ord\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPOrd]",
          "1. Class term X : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefOrdinalClass"])
@@ -688,7 +688,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Unary Mixfix Functional Symbol |C| (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefCardinality"])
     | "card-pred.html" =>
-        ("HP (TpCard of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"Card\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPCard]",
          "1. Class term K : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Cardinal Class, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefIsCardinal"])
@@ -738,7 +738,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Set-Theoretic Model of Natural Numbers, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefNaturalNumberModels"])
     | "ind-pred.html" =>
-        ("HP (TpInd of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"Ind\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPInd]",
          "1. Class term X : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Narrowest Peano Successor-Inductive Class, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefInductiveClass"])

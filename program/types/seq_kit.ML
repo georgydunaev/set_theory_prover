@@ -150,7 +150,7 @@ struct
   val emp = EInject (HC CpEmptySet)
   fun sng t = EInject (HC (CpSingleton t))
   fun succ t = EInject (HC (CpBinUnion (t, sng t)))
-  fun ordP t = EInject (HP (TpOrd t))
+  fun ordP t = EInject (HPOrd t)
   fun Fa v f = Fora (TyVariable_id (v, TClass)) f
   fun Ex v f = Exis (TyVariable_id (v, TClass)) f
   fun up (t1, t2) = EInject (HC (CpUPair (t1, t2)))

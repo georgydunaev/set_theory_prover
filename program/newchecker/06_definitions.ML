@@ -206,10 +206,6 @@ struct
              | TpSet a => free_vars_class bound a
              | TpProper a => free_vars_class bound a
              | TpUniverse a => free_vars_class bound a
-             | TpTrans a => free_vars_class bound a
-             | TpInd a => free_vars_class bound a
-             | TpOrd a => free_vars_class bound a
-             | TpCard a => free_vars_class bound a
              | TpSingleton a => free_vars_class bound a
              | TpFlat a => free_vars_class bound a
              | TpConcentrated a => free_vars_class bound a
@@ -333,10 +329,6 @@ struct
              | TpSet a => is_object_level_class0 a
              | TpProper a => is_object_level_class0 a
              | TpUniverse a => is_object_level_class0 a
-             | TpTrans a => is_object_level_class0 a
-             | TpInd a => is_object_level_class0 a
-             | TpOrd a => is_object_level_class0 a
-             | TpCard a => is_object_level_class0 a
              | TpSingleton a => is_object_level_class0 a
              | TpFlat a => is_object_level_class0 a
              | TpConcentrated a => is_object_level_class0 a
@@ -456,10 +448,6 @@ struct
              | TpSet a => class_contains_class target a
              | TpProper a => class_contains_class target a
              | TpUniverse a => class_contains_class target a
-             | TpTrans a => class_contains_class target a
-             | TpInd a => class_contains_class target a
-             | TpOrd a => class_contains_class target a
-             | TpCard a => class_contains_class target a
              | TpSingleton a => class_contains_class target a
              | TpFlat a => class_contains_class target a
              | TpConcentrated a => class_contains_class target a
@@ -501,10 +489,6 @@ struct
              | (TpSet _, TpSet _) => true
              | (TpProper _, TpProper _) => true
              | (TpUniverse _, TpUniverse _) => true
-             | (TpTrans _, TpTrans _) => true
-             | (TpInd _, TpInd _) => true
-             | (TpOrd _, TpOrd _) => true
-             | (TpCard _, TpCard _) => true
              | (TpSingleton _, TpSingleton _) => true
              | (TpFlat _, TpFlat _) => true
              | (TpConcentrated _, TpConcentrated _) => true
@@ -587,10 +571,6 @@ struct
                | TpSet a => class_contains_pred_head lhs_sample a
                | TpProper a => class_contains_pred_head lhs_sample a
                | TpUniverse a => class_contains_pred_head lhs_sample a
-               | TpTrans a => class_contains_pred_head lhs_sample a
-               | TpInd a => class_contains_pred_head lhs_sample a
-               | TpOrd a => class_contains_pred_head lhs_sample a
-               | TpCard a => class_contains_pred_head lhs_sample a
                | TpSingleton a => class_contains_pred_head lhs_sample a
                | TpFlat a => class_contains_pred_head lhs_sample a
                | TpConcentrated a => class_contains_pred_head lhs_sample a
@@ -663,18 +643,6 @@ struct
                  if is_bare_var_class a then ()
                  else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
              | TpUniverse a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpTrans a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpInd a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpOrd a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpCard a =>
                  if is_bare_var_class a then ()
                  else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
              | TpSingleton a =>
@@ -929,7 +897,7 @@ struct
         lhs_c = EInject (HC CpOmega) andalso
         (case extra_bound of
             [LVariable_id q] => rhs_expr = Fora (TyVariable_id (q, TClass))
-              (Impl (EInject (HP (TpInd (EVar q)))) (In elem_term (EVar q)))
+              (Impl (EInject (HPInd (EVar q))) (In elem_term (EVar q)))
           | _ => false)
       val _ = if has_member_guard orelse is_core_omega then ()
               else raise KernelDefinitionError
@@ -1129,10 +1097,6 @@ struct
              | TpSet a => TpSet (rename_class rv a)
              | TpProper a => TpProper (rename_class rv a)
              | TpUniverse a => TpUniverse (rename_class rv a)
-             | TpTrans a => TpTrans (rename_class rv a)
-             | TpInd a => TpInd (rename_class rv a)
-             | TpOrd a => TpOrd (rename_class rv a)
-             | TpCard a => TpCard (rename_class rv a)
              | TpSingleton a => TpSingleton (rename_class rv a)
              | TpFlat a => TpFlat (rename_class rv a)
              | TpConcentrated a => TpConcentrated (rename_class rv a)
@@ -1461,7 +1425,7 @@ val def_transitive_class_cert : KernelDefinitions.def_cert =
       name = "DefTransitiveClass",
       params = [LVariable_id vA],
       extra_bound = [LVariable_id vB],
-      lhs = fn [A] => EInject (HP (TpTrans A))
+      lhs = fn [A] => EInject (HPTrans A)
              | _ => raise (excErr "DefTransitiveClass: arity mismatch"),
       rhs = fn [A] => (fn [LVariable_id B] =>
         Fora (TyVariable_id (B, TClass))
@@ -1484,15 +1448,15 @@ val def_ordinal_class_cert : KernelDefinitions.def_cert =
       name = "DefOrdinalClass",
       params = [LVariable_id vA],
       extra_bound = [LVariable_id vB],
-      lhs = fn [A] => EInject (HP (TpOrd A))
+      lhs = fn [A] => EInject (HPOrd A)
              | _ => raise (excErr "DefOrdinalClass: arity mismatch"),
       rhs = fn [A] => (fn [LVariable_id B] =>
         EInject (HP (TpAnd (
-          EInject (HP (TpTrans A)),
+          EInject (HPTrans A),
           Fora (TyVariable_id (B, TClass))
             (EInject (HP (TpImpl (
               EInject (HP (TpIn (EVar B, A))),
-              EInject (HP (TpTrans (EVar B)))
+              EInject (HPTrans (EVar B))
             ))))
         )))
        | _ => raise (excErr "DefOrdinalClass: extra_bound mismatch"))
@@ -1514,7 +1478,7 @@ val def_class_of_ordinals_cert : KernelDefinitions.def_cert =
       rhs = fn _ => (fn [LVariable_id w] =>
         EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
           LVariable_id w,
-          EInject (HP (TpOrd (EVar w)))
+          EInject (HPOrd (EVar w))
         )))))
        | _ => raise (excErr "DefClassOfOrdinals: extra_bound mismatch"))
     }
@@ -2144,7 +2108,7 @@ val def_inductive_class_cert : KernelDefinitions.def_cert =
       name = "DefInductiveClass",
       params = [LVariable_id vX],
       extra_bound = [LVariable_id va],
-      lhs = fn [X] => EInject (HP (TpInd X))
+      lhs = fn [X] => EInject (HPInd X)
              | _ => raise (excErr "DefInductiveClass: arity mismatch"),
       rhs = fn [X] => (fn [LVariable_id a] =>
         EInject (HP (TpAnd (
@@ -2178,7 +2142,7 @@ val def_omega_cert : KernelDefinitions.def_cert =
       rhs = fn _ => fn elem_term => (fn [LVariable_id Q] =>
         Fora (TyVariable_id (Q, TClass))
           (EInject (HP (TpImpl (
-            EInject (HP (TpInd (EVar Q))),
+            EInject (HPInd (EVar Q)),
             EInject (HP (TpIn (elem_term, EVar Q)))
           ))))
        | _ => raise (excErr "DefOmega: extra_bound mismatch"))
@@ -2205,7 +2169,7 @@ val def_grothendieck_universe_cert : KernelDefinitions.def_cert =
               EInject (HP (TpIn (eOmega, U))),
               EInject (HP (TpAnd (
                 EInject (HP (TpAnd (
-                  EInject (HP (TpTrans U)),
+                  EInject (HPTrans U),
                   EInject (HPHereditary U)
                 ))),
                 EInject (HP (TpAnd (

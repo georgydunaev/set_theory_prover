@@ -609,7 +609,7 @@ val def_is_cardinal_cert : KernelDefinitions.def_cert =
       name = "DefIsCardinal",
       params = [LVariable_id vC],
       extra_bound = [LVariable_id vK],
-      lhs = fn [C] => EInject (HP (TpCard C))
+      lhs = fn [C] => EInject (HPCard C)
              | _ => raise (excErr "DefIsCardinal: arity mismatch"),
       rhs = fn [C] => (fn [LVariable_id K] =>
         Exis (TyVariable_id (K, TClass))
@@ -1516,7 +1516,7 @@ val def_limit_ord_cert : KernelDefinitions.def_cert =
              | _ => raise (excErr "DefLimitOrdinal: arity mismatch"),
       rhs = fn [A] => (fn [LVariable_id B] =>
         let
-          val fm_ord_A = EInject (HP (TpOrd A))
+          val fm_ord_A = EInject (HPOrd A)
           val fm_nonempty = EInject (HP (TpNeg (EInject (HP (TpEq (A, eEmptySet))))))
           val succ_B = EInject (HC (CpBinUnion (EVar B, EInject (HC (CpSingleton (EVar B))))))
           val fm_succ_closed =
@@ -1559,17 +1559,17 @@ val def_normal_ord_func_cert : KernelDefinitions.def_cert =
           val fm_closure =
             Fora (TyVariable_id (A, TClass))
               (EInject (HP (TpImpl (
-                EInject (HP (TpOrd (EVar A))),
-                EInject (HP (TpOrd (val_F (EVar A))))
+                EInject (HPOrd (EVar A)),
+                EInject (HPOrd (val_F (EVar A)))
               ))))
           val fm_mono =
             Fora (TyVariable_id (A, TClass))
               (Fora (TyVariable_id (B, TClass))
                 (EInject (HP (TpImpl (
                   EInject (HP (TpAnd (
-                    EInject (HP (TpOrd (EVar A))),
+                    EInject (HPOrd (EVar A)),
                     EInject (HP (TpAnd (
-                      EInject (HP (TpOrd (EVar B))),
+                      EInject (HPOrd (EVar B)),
                       EInject (HP (TpIn (EVar A, EVar B)))
                     )))
                   ))),
@@ -1615,7 +1615,7 @@ val def_ord_fixed_point_cert : KernelDefinitions.def_cert =
              | _ => raise (excErr "DefOrdFixedPoint: arity mismatch"),
       rhs = fn [F, A] => (fn _ =>
         EInject (HP (TpAnd (
-          EInject (HP (TpOrd A)),
+          EInject (HPOrd A),
           EInject (HP (TpEq (EInject (HC (CpValOf (F, A))), A)))
         ))))
        | _ => raise (excErr "DefOrdFixedPoint: params mismatch")
@@ -1647,7 +1647,7 @@ val def_veblen_fixed_point_prop_cert : KernelDefinitions.def_cert =
       rhs = fn [F] => (fn [LVariable_id B, LVariable_id A] =>
         Fora (TyVariable_id (B, TClass))
           (EInject (HP (TpImpl (
-            EInject (HP (TpOrd (EVar B))),
+            EInject (HPOrd (EVar B)),
             Exis (TyVariable_id (A, TClass))
               (EInject (HP (TpAnd (
                 EInject (HP (TpSymbol (
@@ -1753,9 +1753,9 @@ val def_ord_add_laws_cert : KernelDefinitions.def_cert =
           val eB = EVar B
           val eX = EVar X
           val eY = EVar Y
-          val fm_ord_A = EInject (HP (TpOrd eA))
-          val fm_ord_B = EInject (HP (TpOrd eB))
-          val fm_ord_X = EInject (HP (TpOrd eX))
+          val fm_ord_A = EInject (HPOrd eA)
+          val fm_ord_B = EInject (HPOrd eB)
+          val fm_ord_X = EInject (HPOrd eX)
           val fm_lim_X = EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass eX))])))
 
           val law1_base =
@@ -1873,9 +1873,9 @@ val def_ord_mul_laws_cert : KernelDefinitions.def_cert =
           val eB = EVar B
           val eX = EVar X
           val eY = EVar Y
-          val fm_ord_A = EInject (HP (TpOrd eA))
-          val fm_ord_B = EInject (HP (TpOrd eB))
-          val fm_ord_X = EInject (HP (TpOrd eX))
+          val fm_ord_A = EInject (HPOrd eA)
+          val fm_ord_B = EInject (HPOrd eB)
+          val fm_ord_X = EInject (HPOrd eX)
           val fm_lim_X = EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass eX))])))
 
           val law1_base =
@@ -1977,8 +1977,8 @@ val def_ord_exp_laws_cert : KernelDefinitions.def_cert =
           val eB = EVar B
           val eX = EVar X
           val eY = EVar Y
-          val fm_ord_A = EInject (HP (TpOrd eA))
-          val fm_ord_B = EInject (HP (TpOrd eB))
+          val fm_ord_A = EInject (HPOrd eA)
+          val fm_ord_B = EInject (HPOrd eB)
           val fm_lim_X = EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass eX))])))
           val c1 = succ_term eEmptySet
 
@@ -2870,7 +2870,7 @@ val (
     val th_emp_trans =
       def_to_intro (inst (lo_class eEmptySet) (Thm.TransDef lvA lvB)) th_fa_B_in_emp_to_sub
     val th_ctx_B_in_emp_to_trans =
-      ex_falso_from_in_emptyset ctB (Ident Fau fm_B_in_emp) (EInject (HP (TpTrans ctB)))
+      ex_falso_from_in_emptyset ctB (Ident Fau fm_B_in_emp) (EInject (HPTrans ctB))
     val th_fa_B_in_emp_to_trans = close_forall vB th_ctx_B_in_emp_to_trans
     val th_emp_ord =
       def_to_intro
@@ -2896,7 +2896,7 @@ val (
         MP th_t_in_w th_imp
       end
 
-    val b_ord = LBound_id (lvx, EInject (HP (TpOrd ctx)))
+    val b_ord = LBound_id (lvx, EInject (HPOrd ctx))
     val kappa_ord = CKappa (Fm_LBound_id b_ord)
     val th_on_def = Thm.ClassOfOrdinalsDef lvx
     val th_lis_on =
@@ -2909,7 +2909,7 @@ val (
     val eOn = EInject (HC CpOn)
     val fm_x_in_on = In ctx eOn
     val fm_x_set = Set ctx
-    val fm_x_ord = EInject (HP (TpOrd ctx))
+    val fm_x_ord = EInject (HPOrd ctx)
     val fm_x_set_and_ord = And fm_x_set fm_x_ord
     val c_x_in_on = ctx1 fm_x_in_on
     val c_x_set_and_ord = ctx1 fm_x_set_and_ord
@@ -2933,7 +2933,7 @@ val (
 
     (* Element of an ordinal is an ordinal:
        forall (B:Class) (a:Class), (((B ordinal) /\ (a in B)) -> (a ordinal)) *)
-    val fm_B_ord = EInject (HP (TpOrd ctB))
+    val fm_B_ord = EInject (HPOrd ctB)
     val fm_a_in_B = In cta ctB
     val fm_B_ord_and_a_in_B = And fm_B_ord fm_a_in_B
     val c_Ba = ctx1 fm_B_ord_and_a_in_B
@@ -3051,8 +3051,8 @@ val (
     val fm_x_in_B = In ctx ctB
     val fm_x_in_inter = In ctx eAB_inter
 
-    val fm_A_tr = EInject (HP (TpTrans ctA))
-    val fm_B_tr = EInject (HP (TpTrans ctB))
+    val fm_A_tr = EInject (HPTrans ctA)
+    val fm_B_tr = EInject (HPTrans ctB)
     val fm_AB_tr = And fm_A_tr fm_B_tr
     val fm_a_in_x = In cta ctx
     val c_tr3 = Ctx_EQuote (XCtx [fm_a_in_x, fm_x_in_inter, fm_AB_tr])
@@ -3106,7 +3106,7 @@ val (
 
     (* Step 0a: forall (U:Class), ((U transitive) -> ((U n On) ordinal)) *)
     val eKappa = EInject (HC (CpBinInter (ctU, eOn)))
-    val fm_U_tr = EInject (HP (TpTrans ctU))
+    val fm_U_tr = EInject (HPTrans ctU)
     val c_U_tr = ctx1 fm_U_tr
     val th_U_and_On_tr = AndR (Ident Fau fm_U_tr) (Weak c_U_tr th_on_trans)
     val th_kappa_tr =
@@ -3859,7 +3859,7 @@ val def_v_stage_laws_cert : KernelDefinitions.def_cert =
           val eA = EVar A
           val eB = EVar B
           val eY = EVar Y
-          val fm_ord_A = EInject (HP (TpOrd eA))
+          val fm_ord_A = EInject (HPOrd eA)
           val fm_lim_A = EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass eA))])))
           val law1_base = Eq (v_of eEmptySet) eEmptySet
           val law2_succ =
@@ -3949,7 +3949,7 @@ val def_rank_laws_cert : KernelDefinitions.def_cert =
             )))))
           val law1_ord =
             Fora (TyVariable_id (x, TClass))
-              (Impl fm_x_set (EInject (HP (TpOrd (r_of ex)))))
+              (Impl fm_x_set (EInject (HPOrd (r_of ex))))
           val law2_sup =
             Fora (TyVariable_id (x, TClass))
               (Impl fm_x_set (Eq (r_of ex) (EInject (HC (CpUnion fam_succ_r_x)))))
@@ -4296,7 +4296,7 @@ val (
 
     (* 6. Step 1a Part 2: From IndexedUnionClosed(U), U transitive, and identity witness f,
           derive unary union closure: forall x, (x in U -> U(x) in U) *)
-    val fm_U_tr = EInject (HP (TpTrans ctU))
+    val fm_U_tr = EInject (HPTrans ctU)
     val fm_iuc_U = EInject (HP (TpSymbol ("IndexedUnionClosed", false, [lo_class ctU])))
     val fm_f_cf = EInject (HP (TpClassFunc ctf))
     val fm_V_sub_Domf = Sub (EInject (HC CpSets)) (EInject (HC (CpDom ctf)))
@@ -4584,7 +4584,7 @@ val (
     val eVSuccA = EInject (HC (CpValOf (ctV, eSuccA)))
     val ePowVA = EInject (HC (CpPower eVA))
     val fm_U_pow = EInject (HPPowerful ctU)
-    val fm_A_ord = EInject (HP (TpOrd ctA))
+    val fm_A_ord = EInject (HPOrd ctA)
     val fm_VA_in_U = In eVA ctU
     val fm_s2_succ_hyp = And fm_v_laws_V (And fm_U_pow (And fm_A_ord fm_VA_in_U))
     val c_s2_succ = ctx1 fm_s2_succ_hyp
@@ -7326,7 +7326,7 @@ val (
     (* ---------------------------------------------------------------------- *)
     val th_ind_def = Thm.KernelDef def_inductive_class_cert [lvX, lva]
     val th_omega_def = Thm.KernelDef def_omega_cert [lvx, lvQ]
-    val fm_Q_ind = EInject (HP (TpInd ctQ))
+    val fm_Q_ind = EInject (HPInd ctQ)
     val c_Q_ind = ctx1 fm_Q_ind
     val th_Q_ind_unf =
       def_to_elim (Weak c_Q_ind (inst (lo_class ctQ) th_ind_def)) (Ident Fau fm_Q_ind)
@@ -7385,7 +7385,7 @@ val (
       MP (AndR th_emp_sub_omega (OmegaSetAx ()))
          (inst (lo_class eOmega) (inst (lo_class eEmptySet) (HeredityAx lvA lvB)))
     val fm_u_T3_body =
-      And (In ctu eOmega) (And (Sub ctu eOmega) (EInject (HP (TpOrd ctu))))
+      And (In ctu eOmega) (And (Sub ctu eOmega) (EInject (HPOrd ctu)))
     val b_T3 = LBound_id (lvu, fm_u_T3_body)
     val eT3 = CKappa (Fm_LBound_id b_T3)
     val th_u_in_T3_iff = close_forall_direct vu (ComprAx b_T3)
@@ -7709,7 +7709,7 @@ val (
     val th_ex_cardK_V_to_bot =
       ImplR (ExisL (Fm_EQuote fm_cardK_eq_V) vK vK TClass th_cKV_bot)
 
-    val fm_V_card = EInject (HP (TpCard eSets))
+    val fm_V_card = EInject (HPCard eSets)
     val c_V_card = ctx1 fm_V_card
     val th_Vc_ex =
       def_to_elim
@@ -7725,7 +7725,7 @@ val (
     (* ---------------------------------------------------------------------- *)
     val ePowA = EInject (HC (CpPower ctA))
     val eKnPowA = EInject (HC (CpBinInter (ctK, ePowA)))
-    val fm_K_tr = EInject (HP (TpTrans ctK))
+    val fm_K_tr = EInject (HPTrans ctK)
     val fm_ind_step = Sub eKnPowA ctA
     val fm_tci_hyp = And fm_K_tr fm_ind_step
     val c_tci = ctx1 fm_tci_hyp

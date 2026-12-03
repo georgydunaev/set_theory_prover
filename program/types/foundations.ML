@@ -2478,9 +2478,7 @@ fun universe_def_entry_fm () = (
       (
         (EInject (HP (TpAnd
           (
-            (EInject (HP (TpTrans
-              (EVar vU)
-            )))
+            (EInject (HPTrans (EVar vU)))
           ,
             (EInject (HPHereditary (EVar vU)))
           )
@@ -2570,9 +2568,7 @@ fun trans_def_fm () = (
       Fora (TyVariable_id (vA,TClass)) 
       (EInject (HP (TpIff
       (
-        (EInject (HP (TpTrans
-          (EVar vA)
-        )))
+        (EInject (HPTrans (EVar vA)))
       ,
         kon
       )
@@ -2594,9 +2590,7 @@ fun ord_def_fm () = (
     val kon : Truth.Expression = (
       (EInject (HP (TpAnd
       (
-        (EInject (HP (TpTrans
-          (EVar vA)
-        )))
+        (EInject (HPTrans (EVar vA)))
       ,
         Fora (TyVariable_id (vB,TClass))
         (EInject (HP (TpImpl
@@ -2609,9 +2603,7 @@ fun ord_def_fm () = (
               )
             )))
           ,
-            (EInject (HP (TpTrans
-              (EVar vB)
-            )))
+            (EInject (HPTrans (EVar vB)))
           )
         )))
       )
@@ -2623,9 +2615,7 @@ fun ord_def_fm () = (
       Fora (TyVariable_id (vA,TClass)) 
       (EInject (HP (TpIff
       (
-        (EInject (HP (TpOrd
-          (EVar vA)
-        )))
+        (EInject (HPOrd (EVar vA)))
       ,
         kon
       )
@@ -3187,9 +3177,7 @@ fun on_def_entry_fm () = (
                 (LVariable_id vw)
               ,
                 ((*EInject*) ((*HQuote*)
-                (EInject (HP (TpOrd
-                  (EVar vw)
-                )))
+                (EInject (HPOrd (EVar vw)))
                 ))
               )
             )))
@@ -3207,11 +3195,9 @@ fun on_ord_thm_entry_fm () = (
   let
     open GlobVar;
     val f : Truth.Expression = (
-      (EInject (HP (TpOrd
-        (
+      (EInject (HPOrd (
           (EInject (HC (CpOn  )))
-        )
-      )))
+        )))
     );
   in
     f
@@ -4906,10 +4892,8 @@ fun ind_def_entry_fm () = (
     open GlobVar;
 
     val f_left = (
-      (EInject (HP (TpInd
-      (
+      (EInject (HPInd (
         (EVar vX)
-      )
       )))
     );
 
@@ -5500,10 +5484,8 @@ fun omega_def_entry_fm () = (
     );
 
     val ind_Q = (
-      (EInject (HP (TpInd
-      (
+      (EInject (HPInd (
         (EVar vQ)
-      )
       )))
     );
 
@@ -5580,10 +5562,8 @@ fun v_ind_thm_entry_fm () = (
   let
     open GlobVar;
     val f = (
-      (EInject (HP (TpInd
-      (
+      (EInject (HPInd (
         eSets
-      )
       )))
     );
   in
@@ -5596,10 +5576,8 @@ fun omega_ind_thm_entry_fm () = (
     open GlobVar;
 
     val f = (
-      (EInject (HP (TpInd
-      (
+      (EInject (HPInd (
         eOmega
-      )
       )))
     );
   in
@@ -5611,10 +5589,8 @@ fun on_ind_thm_entry_fm () = (
   let
     open GlobVar;
     val f = (
-      (EInject (HP (TpInd
-      (
+      (EInject (HPInd (
         eOn
-      )
       )))
     );
   in
@@ -5626,10 +5602,8 @@ fun tr_omega_thm_entry_fm () = (
   let
     open GlobVar;
     val f = (
-      (EInject (HP (TpTrans
-      (
+      (EInject (HPTrans (
         eOmega
-      )
       )))
     );
   in
@@ -5641,10 +5615,8 @@ fun ord_omega_thm_entry_fm () = (
   let
     open GlobVar;
     val f = (
-      (EInject (HP (TpOrd
-      (
+      (EInject (HPOrd (
         eOmega
-      )
       )))
     );
   in
@@ -5675,10 +5647,8 @@ fun isCard_def_entry_fm () = (
   let
     open GlobVar;
     val f1 = (
-      (EInject (HP (TpCard
-      (
+      (EInject (HPCard (
         (EVar vC)
-      )
       )))
     );
 
@@ -5723,10 +5693,8 @@ fun omega_card_thm_entry_fm () = (
   let
     open GlobVar;
     val f = (
-      (EInject (HP (TpCard
-      (
+      (EInject (HPCard (
         eOmega
-      )
       )))
     );
   in
@@ -5738,10 +5706,8 @@ fun on_card_thm_entry_fm () = (
   let
     open GlobVar;
     val f = (
-      (EInject (HP (TpCard
-      (
+      (EInject (HPCard (
         eOn
-      )
       )))
     );
   in
@@ -5755,10 +5721,8 @@ fun v_not_card_thm_entry_fm () = (
     val f = (
       (EInject (HP (TpNeg
       (
-      (EInject (HP (TpCard
-      (
+      (EInject (HPCard (
         eSets
-      )
       )))
       )
       )))
@@ -5885,9 +5849,7 @@ fun transitive_class_induction_thm_entry_fm () = (
     val ant = (
       (EInject (HP (TpAnd
       (
-        (EInject (HP (TpTrans
-          (EVar vK)
-        )))
+        (EInject (HPTrans (EVar vK)))
       ,
         ant0
       )

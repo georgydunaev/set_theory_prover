@@ -786,10 +786,6 @@ fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
   | TpSet  t => (Class.Expression.isFree ifz t)
   | TpProper  t => (Class.Expression.isFree ifz t)
   | TpUniverse  t => (Class.Expression.isFree ifz t)
-  | TpTrans  t => (Class.Expression.isFree ifz t)
-  | TpInd    t => (Class.Expression.isFree ifz t)
-  | TpOrd    t => (Class.Expression.isFree ifz t)
-  | TpCard   t => (Class.Expression.isFree ifz t)
   
 
   | TpSingleton t => (Class.Expression.isFree ifz t)
@@ -1924,10 +1920,6 @@ fun
   | TpSet       t => Option.map TpSet (Class.Expression.simSubst (ssz:simSubst.state) t)
   | TpProper       t => Option.map TpProper (Class.Expression.simSubst (ssz:simSubst.state) t)
   | TpUniverse  t => Option.map TpUniverse (Class.Expression.simSubst (ssz:simSubst.state) t)
-  | TpTrans       t => Option.map TpTrans (Class.Expression.simSubst (ssz:simSubst.state) t)
-  | TpInd       t => Option.map TpInd (Class.Expression.simSubst (ssz:simSubst.state) t)
-  | TpOrd       t => Option.map TpOrd (Class.Expression.simSubst (ssz:simSubst.state) t)
-  | TpCard       t => Option.map TpCard (Class.Expression.simSubst (ssz:simSubst.state) t)
   | TpSingleton      t => Option.map TpSingleton (Class.Expression.simSubst (ssz:simSubst.state) t )
   | TpFlat      t => Option.map TpFlat (Class.Expression.simSubst (ssz:simSubst.state) t )
   | TpConcentrated      t => Option.map TpConcentrated (Class.Expression.simSubst (ssz:simSubst.state) t )

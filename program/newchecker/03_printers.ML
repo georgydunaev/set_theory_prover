@@ -2458,30 +2458,6 @@ end
       parenf (innerflag) (
         (Class.Expression.dStr dsz t )^" universe"
       )
-    | TpTrans t => (
-        (Colorise_Pred_Symb "Tr") 
-      ^ (parenf true (
-        (Class.Expression.dStr dsz t )(*^" trans"*)
-        ))
-      )
-    | TpInd t => (
-        (Colorise_Pred_Symb "Ind")
-      ^ (parenf true (
-        (Class.Expression.dStr dsz t )
-        ))
-      )
-    | TpOrd t => (
-        (Colorise_Pred_Symb "Ord")
-      ^ (parenf true (
-        (Class.Expression.dStr dsz t )
-        ))
-      )
-    | TpCard t => (
-        (Colorise_Pred_Symb "Card")
-      ^ (parenf true (
-        (Class.Expression.dStr dsz t )
-        ))
-      )
     | TpConcentrated t =>
       parenf (innerflag) (
         (Class.Expression.dStr dsz t)

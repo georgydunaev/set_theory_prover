@@ -760,7 +760,7 @@ datatype
   | TpSet      of 'Class_EXPRESSION
   | TpProper   of 'Class_EXPRESSION
   | TpUniverse of 'Class_EXPRESSION
-  | TpTrans    of 'Class_EXPRESSION
+  (* MIGRATED 2026-12-03 (D3): | TpTrans of 'Class_EXPRESSION; now TpSymbol "Tr" (GlobVar HPTrans) *)
   
   (* MIGRATED 2026-12-03 (D3): | TpHereditary of 'Class_EXPRESSION; now TpSymbol "Hereditary" (GlobVar HPHereditary) *)
   (* MIGRATED 2026-12-03 (D3): | TpPowerful of 'Class_EXPRESSION; now TpSymbol "Powerful" (GlobVar HPPowerful) *)
@@ -768,9 +768,9 @@ datatype
   (* MIGRATED 2026-12-03 (D3): defined notions are TpSymbol heads with a registry definition.
   | TpTight      of 'Class_EXPRESSION        now TpSymbol "Tight", see GlobVar HPTight *)
     
-  | TpInd        of 'Class_EXPRESSION
-  | TpOrd        of 'Class_EXPRESSION
-  | TpCard       of 'Class_EXPRESSION
+  (* MIGRATED 2026-12-03 (D3): | TpInd of 'Class_EXPRESSION; now TpSymbol "Ind" (GlobVar HPInd) *)
+  (* MIGRATED 2026-12-03 (D3): | TpOrd of 'Class_EXPRESSION; now TpSymbol "Ord" (GlobVar HPOrd) *)
+  (* MIGRATED 2026-12-03 (D3): | TpCard of 'Class_EXPRESSION; now TpSymbol "Card" (GlobVar HPCard) *)
   | TpSingleton  of 'Class_EXPRESSION
   | TpFlat       of 'Class_EXPRESSION
   | TpConcentrated  of 'Class_EXPRESSION

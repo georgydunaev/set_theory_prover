@@ -776,7 +776,7 @@ struct
       | TOK_IDENT "set-valued" :: rest2 =>
           (EInject (HP (TpSetValued t1)), rest2)
       | TOK_IDENT "transitive" :: rest2 =>
-          (EInject (HP (TpTrans t1)), rest2)
+          (EInject (HPTrans t1), rest2)
       | TOK_IDENT "Hereditary" :: rest2 =>
           (EInject (HPHereditary t1), rest2)
       | TOK_IDENT "Powerful" :: rest2 =>
@@ -786,7 +786,7 @@ struct
       | TOK_IDENT "Tight" :: rest2 =>
           (EInject (HPTight t1), rest2)
       | TOK_IDENT "Ind" :: rest2 =>
-          (EInject (HP (TpInd t1)), rest2)
+          (EInject (HPInd t1), rest2)
       | TOK_IDENT "concentrated" :: TOK_IDENT "set" :: TOK_IDENT "values" :: rest2 =>
           (EInject (HP (TpConcentrated t1)), rest2)
       | TOK_IDENT "flat" :: TOK_IDENT "proper" :: TOK_IDENT "values" :: rest2 =>
@@ -848,7 +848,7 @@ struct
         end
     | TOK_IDENT "Tr" :: TOK_LPAREN :: rest =>
         let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HP (TpTrans t)), r2)
+          case r1 of TOK_RPAREN :: r2 => (EInject (HPTrans t), r2)
                    | _ => raise AnsiiParseError "Expected ')' after Tr("
         end
     | TOK_IDENT "Hereditary" :: TOK_LPAREN :: rest =>
@@ -873,17 +873,17 @@ struct
         end
     | TOK_IDENT "Ind" :: TOK_LPAREN :: rest =>
         let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HP (TpInd t)), r2)
+          case r1 of TOK_RPAREN :: r2 => (EInject (HPInd t), r2)
                    | _ => raise AnsiiParseError "Expected ')' after Ind("
         end
     | TOK_IDENT "Ord" :: TOK_LPAREN :: rest =>
         let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HP (TpOrd t)), r2)
+          case r1 of TOK_RPAREN :: r2 => (EInject (HPOrd t), r2)
                    | _ => raise AnsiiParseError "Expected ')' after Ord("
         end
     | TOK_IDENT "Card" :: TOK_LPAREN :: rest =>
         let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HP (TpCard t)), r2)
+          case r1 of TOK_RPAREN :: r2 => (EInject (HPCard t), r2)
                    | _ => raise AnsiiParseError "Expected ')' after Card("
         end
     | TOK_IDENT "Set" :: TOK_LPAREN :: rest =>
@@ -1294,10 +1294,6 @@ struct
          | (TpSet a1, TpSet a2) => alphaEqClassEnv env (a1, a2)
          | (TpProper a1, TpProper a2) => alphaEqClassEnv env (a1, a2)
          | (TpUniverse a1, TpUniverse a2) => alphaEqClassEnv env (a1, a2)
-         | (TpTrans a1, TpTrans a2) => alphaEqClassEnv env (a1, a2)
-         | (TpInd a1, TpInd a2) => alphaEqClassEnv env (a1, a2)
-         | (TpOrd a1, TpOrd a2) => alphaEqClassEnv env (a1, a2)
-         | (TpCard a1, TpCard a2) => alphaEqClassEnv env (a1, a2)
          | (TpSingleton a1, TpSingleton a2) => alphaEqClassEnv env (a1, a2)
          | (TpConcentrated a1, TpConcentrated a2) => alphaEqClassEnv env (a1, a2)
          | (TpFlat a1, TpFlat a2) => alphaEqClassEnv env (a1, a2)

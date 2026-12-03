@@ -825,15 +825,15 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (gForAll ^ "(X:Class)(" ^ gMathScriptCapP ^ "(X) = {y | y " ^ gSubsetOfOrEqualTo ^ " X})"),
    [rel_entry "AxmExponent", rel_entry "DefPowerfulClass"]),
 
-  ("trans-pred.html", "Tr", "\\mathrm{Tr}", "Transitive Class Predicate (Tr, AST Constructor: TpTrans)", kind_unary_pred, sig_unary_pred,
+  ("trans-pred.html", "Tr", "\\mathrm{Tr}", "Transitive Class Predicate (Tr, AST Constructor: TpSymbol \"Tr\")", kind_unary_pred, sig_unary_pred,
    "Unary predicate " ^ htCode "Tr(X)" ^ " asserting that every element of " ^ htCode "X" ^ " is a subclass of " ^ htCode "X" ^ " (Entry " ^ ref_entry "DefTransitiveClass" ^ ").",
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpTrans of 'Class_EXP)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:664" ^ "). Takes one class argument " ^ htCode ("X : Class") ^ ".")),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Tr\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPTrans" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("X : Class") ^ ".")),
    (gForAll ^ "(X:Class)(Tr(X) " ^ gLongLeftRightArrow ^ " (" ^ gForAll ^ "(y:Class)((y " ^ gElementOf ^ " X) " ^ gRightwardsArrow ^ " (y " ^ gSubsetOfOrEqualTo ^ " X))))"),
-   [rel_entry "DefTransitiveClass", ("ord-pred.html", "Ordinal Predicate Ord (TpOrd)")]),
+   [rel_entry "DefTransitiveClass", ("ord-pred.html", "Ordinal Predicate Ord")]),
 
-  ("ord-pred.html", "Ord", "\\mathrm{Ord}", "Ordinal Class Predicate (Ord, AST Constructor: TpOrd)", kind_unary_pred, sig_unary_pred,
+  ("ord-pred.html", "Ord", "\\mathrm{Ord}", "Ordinal Class Predicate (Ord, AST Constructor: TpSymbol \"Ord\")", kind_unary_pred, sig_unary_pred,
    "Unary predicate " ^ htCode "Ord(X)" ^ " asserting that " ^ htCode "X" ^ " is transitive and all its elements are transitive (Entry " ^ ref_entry "DefOrdinalClass" ^ ").",
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpOrd of 'Class_EXP)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:670" ^ "). Takes one class argument " ^ htCode ("X : Class") ^ ".")),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Ord\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPOrd" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("X : Class") ^ ".")),
    (gForAll ^ "(X:Class)(Ord(X) " ^ gLongLeftRightArrow ^ " (Tr(X) " ^ gLogicalAnd ^ " (" ^ gForAll ^ "(y:Class)((y " ^ gElementOf ^ " X) " ^ gRightwardsArrow ^ " Tr(y)))))"),
    [rel_entry "DefOrdinalClass", ("on-const.html", "Ordinal Class On (CpOn)")]),
 
@@ -841,7 +841,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "0-ary class constant " ^ htCode ("On = {x | Ord(x)}") ^ " denoting the proper class of all ordinal sets (Entry " ^ ref_entry "DefClassOfOrdinals" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HC CpOn") ^ " in " ^ htCode "Class_p" ^ " (" ^ htCode "typetheory.ML:557" ^ "). 0-ary constant taking no arguments.")),
    "On = {x | Ord(x)}",
-   [rel_entry "DefClassOfOrdinals", ("ord-pred.html", "Ordinal Predicate Ord (TpOrd)")]),
+   [rel_entry "DefClassOfOrdinals", ("ord-pred.html", "Ordinal Predicate Ord")]),
 
   ("bigunion-op.html", gNAryUnion, "\\bigcup", ("Unary Class Union Functional Symbol (" ^ gNAryUnion ^ ", AST Constructor: CpUnion)"), kind_unary_op, sig_unary_op,
    ("Unary union functional symbol " ^ htCode (gNAryUnion ^ "X = {z | " ^ gThereExists ^ "(y:Class)((z" ^ gElementOf ^ "y) " ^ gLogicalAnd ^ " (y" ^ gElementOf ^ "X))}") ^ " (Entry ") ^ ref_entry "DefUnaryUnion" ^ ").",
@@ -979,11 +979,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Unary functional symbol " ^ htCode ("|C| = " ^ gNAryIntersection ^ "{w | (w" ^ gElementOf ^ "On) " ^ gLogicalAnd ^ " (C " ^ gPrecedesAboveSingleLineEqualsSign ^ " w)}") ^ " mapping a class " ^ htCode "C" ^ " to its initial ordinal cardinal (Entry ") ^ ref_entry "DefCardinality" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HC (CpCard of 'Class_EXP)") ^ " in " ^ htCode "Class_p" ^ " (" ^ htCode "typetheory.ML:571" ^ "). Takes one class argument " ^ htCode ("C : Class") ^ ". Vertical bars " ^ htCode "|C|" ^ " outside comprehension braces resolve to this functional symbol.")),
    ("|C| = " ^ gNAryIntersection ^ "{w | (w " ^ gElementOf ^ " On) " ^ gLogicalAnd ^ " (C " ^ gPrecedesAboveSingleLineEqualsSign ^ " w)}"),
-   [rel_entry "DefCardinality", ("card-pred.html", "Cardinal Predicate Card (TpCard)")]),
+   [rel_entry "DefCardinality", ("card-pred.html", "Cardinal Predicate Card")]),
 
-  ("card-pred.html", "Card", "\\mathrm{Card}", "Cardinal Class Predicate (Card, AST Constructor: TpCard)", kind_unary_pred, sig_unary_pred,
+  ("card-pred.html", "Card", "\\mathrm{Card}", "Cardinal Class Predicate (Card, AST Constructor: TpSymbol \"Card\")", kind_unary_pred, sig_unary_pred,
    ("Unary predicate " ^ htCode ("Card(K) " ^ gLongLeftRightArrow ^ " " ^ gThereExists ^ "(C:Class)(|C| = K)") ^ " asserting that " ^ htCode "K" ^ " is the cardinality of some class (Entry ") ^ ref_entry "ThmOmegaInOrdinals" ^ ").",
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpCard of 'Class_EXP)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:671" ^ "). Takes one class argument " ^ htCode ("K : Class") ^ ".")),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Card\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPCard" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("K : Class") ^ ".")),
    ("Card(K) " ^ gLongLeftRightArrow ^ " " ^ gThereExists ^ "(C:Class)(|C| = K)"),
    [rel_entry "DefIsCardinal", ("card-op.html", "Cardinality Operator |C| (CpCard)")]),
 
@@ -1039,11 +1039,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
     ("Unary predicate " ^ htCode ("NatModel(M) " ^ gLongLeftRightArrow ^ " ((" ^ gEmptySet ^ gElementOf ^ "M) " ^ gLogicalAnd ^ " " ^ gForAll ^ "(n:Class)((n" ^ gElementOf ^ "M)" ^ gRightwardsArrow ^ "((n" ^ gUnion ^ "{n})" ^ gElementOf ^ "M)))") ^ " characterizing a set-theoretic model of natural numbers (Entry ") ^ ref_entry "DefNaturalNumberModels" ^ ").",
     htPOpen ^ htStrongOpen ^ "Formal Conservative Definition (" ^ ref_entry "DefNaturalNumberModels" ^ ("):" ^ htStrongClose ^ " " ^ htCode ("NatModel(M) " ^ gLongLeftRightArrow ^ " ((" ^ gEmptySet ^ gElementOf ^ "M) " ^ gLogicalAnd ^ " " ^ gForAll ^ "(n:Class)((n" ^ gElementOf ^ "M)" ^ gRightwardsArrow ^ "((n" ^ gUnion ^ "{n})" ^ gElementOf ^ "M)))") ^ ". Registered via " ^ htCode "KernelDefinitions" ^ "." ^ htPClose),
     ("NatModel(M) " ^ gLongLeftRightArrow ^ " ((" ^ gEmptySet ^ " " ^ gElementOf ^ " M) " ^ gLogicalAnd ^ " " ^ gForAll ^ "(n:Class)((n " ^ gElementOf ^ " M) " ^ gRightwardsArrow ^ " ((n " ^ gUnion ^ " {n}) " ^ gElementOf ^ " M)))"),
-    [rel_entry "DefNaturalNumberModels", ("ind-pred.html", "Inductive Predicate Ind (TpInd)"), ("omega-const.html", ("Smallest Inductive Ordinal " ^ gGreekSmallOmega ^ " (CpOmega)"))]),
+    [rel_entry "DefNaturalNumberModels", ("ind-pred.html", "Inductive Predicate Ind"), ("omega-const.html", ("Smallest Inductive Ordinal " ^ gGreekSmallOmega ^ " (CpOmega)"))]),
 
-  ("ind-pred.html", "Ind", "\\mathrm{Ind}", "Successor-Inductive Class Predicate (Ind, AST Constructor: TpInd)", kind_unary_pred, sig_unary_pred,
+  ("ind-pred.html", "Ind", "\\mathrm{Ind}", "Successor-Inductive Class Predicate (Ind, AST Constructor: TpSymbol \"Ind\")", kind_unary_pred, sig_unary_pred,
    ("Unary predicate " ^ htCode ("Ind(X) " ^ gLongLeftRightArrow ^ " ((" ^ gEmptySet ^ gElementOf ^ "X) " ^ gLogicalAnd ^ " " ^ gForAll ^ "(a:Class)((a" ^ gElementOf ^ "X)" ^ gRightwardsArrow ^ "((a" ^ gUnion ^ "{a})" ^ gElementOf ^ "X)))") ^ " expressing the narrowest Peano successor-inductive property (Entry ") ^ ref_entry "DefInductiveClass" ^ ").",
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpInd of 'Class_EXP)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:669" ^ "). Takes one class argument " ^ htCode ("X : Class") ^ ".")),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Ind\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPInd" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("X : Class") ^ ".")),
    ("Ind(X) " ^ gLongLeftRightArrow ^ " ((" ^ gEmptySet ^ " " ^ gElementOf ^ " X) " ^ gLogicalAnd ^ " " ^ gForAll ^ "(a:Class)((a " ^ gElementOf ^ " X) " ^ gRightwardsArrow ^ " ((a " ^ gUnion ^ " {a}) " ^ gElementOf ^ " X)))"),
    [rel_entry "DefInductiveClass", ("omega-const.html", ("Smallest Inductive Ordinal " ^ gGreekSmallOmega ^ " (CpOmega)"))]),
 
@@ -1051,7 +1051,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("0-ary class constant " ^ htCode gGreekSmallOmega ^ " defined as the intersection of all successor-inductive classes " ^ htCode "Q" ^ " (Entry ") ^ ref_entry "DefInductiveClass" ^ ("), making " ^ htCode gGreekSmallOmega ^ " both the smallest successor-inductive ordinal and the " ^ htCode gSubsetOfOrEqualTo ^ "-minimal successor-inductive class."),
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HC CpOmega") ^ " in " ^ htCode "Class_p" ^ " (" ^ htCode "typetheory.ML:558" ^ "). 0-ary constant taking no arguments.")),
    (gForAll ^ "(x:Class)((x " ^ gElementOf ^ " " ^ gGreekSmallOmega ^ ") " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(Q:Class)(Ind(Q) " ^ gRightwardsArrow ^ " (x " ^ gElementOf ^ " Q)))"),
-   [rel_entry "DefOmega", rel_entry "AxmOmegaIsSet", ("ind-pred.html", "Inductive Predicate Ind (TpInd)")]),
+   [rel_entry "DefOmega", rel_entry "AxmOmegaIsSet", ("ind-pred.html", "Inductive Predicate Ind")]),
 
   ("class-if-then-else.html", ("IF " ^ gMathBoldSmallPsi ^ " THEN A ELSE B FI"), "\\mathrm{IF}\\;\\psi\\;\\mathrm{THEN}\\;A\\;\\mathrm{ELSE}\\;B\\;\\mathrm{FI}", "Class Conditional Functional Symbol (IF..THEN..ELSE..FI, AST Constructor: EIf)", "Functional Symbol (3-ary Mixfix Class Operator)", ("Bool/Fm " ^ gMultiplicationSign ^ " Class " ^ gMultiplicationSign ^ " Class " ^ gRightwardsArrow ^ " Class"),
    ("3-ary mixfix class conditional " ^ htCode ("IF " ^ gMathBoldSmallPsi ^ " THEN A ELSE B FI") ^ " defined by class comprehension (Entry ") ^ ref_entry "DefClassConditional" ^ "). Clicking any of " ^ htCode "IF" ^ ", " ^ htCode "THEN" ^ ", " ^ htCode "ELSE" ^ ", or " ^ htCode "FI" ^ " navigates to this single symbol page.",

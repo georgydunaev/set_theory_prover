@@ -250,21 +250,27 @@ val HPLessEq: Class.Expression * Class.Expression -> Truth.Expre = HP o TpLessEq
 (*todo
 val HPIs    : Class.Expression * LPredicate.Expression -> Truth.Expre = HP o TpIs;
 *)
+(* [WHY] D3: a defined predicate is the generic head TpSymbol, and its meaning is the registry
+   definition (DefTightClass, DefClassOfOrdinals, ...). Each name is spelled only in this block;
+   HPSymClass1 builds a unary head, destHPSymClass1 recognises one. *)
+fun HPSymClass1 (name : string) (u : Class.Expression) : Truth.Expre =
+  HP (TpSymbol (name, false, [EInject (HLO (VClass u))]));
+fun destHPSymClass1 (name : string) (f : Truth.Expre) : Class.Expression option =
+  case f of
+      HP (TpSymbol (n, false, [EInject (HLO (VClass u))])) => if n = name then SOME u else NONE
+    | _ => NONE;
 val HPSet          : Class.Expression -> Truth.Expre = HP o TpSet;
 val HPProper       : Class.Expression -> Truth.Expre = HP o TpProper;
 val HPUniverse     : Class.Expression -> Truth.Expre = HP o TpUniverse;
-val HPTrans        : Class.Expression -> Truth.Expre = HP o TpTrans;
+val HPTrans        : Class.Expression -> Truth.Expre = HPSymClass1 "Tr";
 val HPHereditary   : Class.Expression -> Truth.Expre = HPSymClass1 "Hereditary";
 val HPPowerful     : Class.Expression -> Truth.Expre = HPSymClass1 "Powerful";
 val HPPairful      : Class.Expression -> Truth.Expre = HPSymClass1 "Pairful";
-(* [WHY] D3: a defined unary predicate on a class is the generic head TpSymbol; its meaning is
-   the registry definition (DefTightClass). The name is spelled only here. *)
-fun HPSymClass1 (name : string) (u : Class.Expression) : Truth.Expre =
-  HP (TpSymbol (name, false, [EInject (HLO (VClass u))]));
 val HPTight        : Class.Expression -> Truth.Expre = HPSymClass1 "Tight";
-val HPInd          : Class.Expression -> Truth.Expre = HP o TpInd;
-val HPOrd          : Class.Expression -> Truth.Expre = HP o TpOrd;
-val HPCard         : Class.Expression -> Truth.Expre = HP o TpCard;
+val HPInd          : Class.Expression -> Truth.Expre = HPSymClass1 "Ind";
+val HPOrd          : Class.Expression -> Truth.Expre = HPSymClass1 "Ord";
+val destHPOrd = destHPSymClass1 "Ord";
+val HPCard         : Class.Expression -> Truth.Expre = HPSymClass1 "Card";
 val HPSingleton    : Class.Expression -> Truth.Expre = HP o TpSingleton;
 val HPFlat         : Class.Expression -> Truth.Expre = HP o TpFlat;
 val HPConcentrated : Class.Expression -> Truth.Expre = HP o TpConcentrated;

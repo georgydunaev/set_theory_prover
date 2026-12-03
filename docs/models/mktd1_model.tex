@@ -422,7 +422,9 @@ registry. The display is generated from the definition (``define, then generate'
 \emph{Status (operator, 2026-12-03):} decided. The primitive symbols are $\in$, $\{x\mid\cdot\}$ and $\varepsilon$ with the logical symbols; the other constructors migrate one at a time.
 \emph{Progress:} migrated to \code{TpSymbol} with their registry definitions: \code{TpTight}
 (\code{DefTightClass}); \code{TpHereditary}, \code{TpPowerful}, \code{TpPairful}
-(\code{DefHereditaryClass}, \code{DefPowerfulClass}, \code{DefPairfulClass}); all 2026-12-03.
+(\code{DefHereditaryClass}, \code{DefPowerfulClass}, \code{DefPairfulClass}); \code{TpTrans},
+\code{TpInd}, \code{TpOrd}, \code{TpCard} (\code{DefTransitiveClass}, \code{DefInductiveClass},
+\code{DefOrdinalClass}, \code{DefIsCardinal}); all 2026-12-03.
 
 \item[\textbf{D4.}] \textbf{Three variable wrappers and two binder forms.}
 \code{Variable\_t}, \code{LVariable} (for untyped class binders, \code{LBound}) and
