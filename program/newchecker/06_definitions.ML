@@ -210,7 +210,6 @@ struct
              | TpHereditary a => free_vars_class bound a
              | TpPowerful a => free_vars_class bound a
              | TpPairful a => free_vars_class bound a
-             | TpTight a => free_vars_class bound a
              | TpInd a => free_vars_class bound a
              | TpOrd a => free_vars_class bound a
              | TpCard a => free_vars_class bound a
@@ -341,7 +340,6 @@ struct
              | TpHereditary a => is_object_level_class0 a
              | TpPowerful a => is_object_level_class0 a
              | TpPairful a => is_object_level_class0 a
-             | TpTight a => is_object_level_class0 a
              | TpInd a => is_object_level_class0 a
              | TpOrd a => is_object_level_class0 a
              | TpCard a => is_object_level_class0 a
@@ -468,7 +466,6 @@ struct
              | TpHereditary a => class_contains_class target a
              | TpPowerful a => class_contains_class target a
              | TpPairful a => class_contains_class target a
-             | TpTight a => class_contains_class target a
              | TpInd a => class_contains_class target a
              | TpOrd a => class_contains_class target a
              | TpCard a => class_contains_class target a
@@ -517,7 +514,6 @@ struct
              | (TpHereditary _, TpHereditary _) => true
              | (TpPowerful _, TpPowerful _) => true
              | (TpPairful _, TpPairful _) => true
-             | (TpTight _, TpTight _) => true
              | (TpInd _, TpInd _) => true
              | (TpOrd _, TpOrd _) => true
              | (TpCard _, TpCard _) => true
@@ -607,7 +603,6 @@ struct
                | TpHereditary a => class_contains_pred_head lhs_sample a
                | TpPowerful a => class_contains_pred_head lhs_sample a
                | TpPairful a => class_contains_pred_head lhs_sample a
-               | TpTight a => class_contains_pred_head lhs_sample a
                | TpInd a => class_contains_pred_head lhs_sample a
                | TpOrd a => class_contains_pred_head lhs_sample a
                | TpCard a => class_contains_pred_head lhs_sample a
@@ -695,9 +690,6 @@ struct
                  if is_bare_var_class a then ()
                  else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
              | TpPairful a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpTight a =>
                  if is_bare_var_class a then ()
                  else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
              | TpInd a =>
@@ -1165,7 +1157,6 @@ struct
              | TpHereditary a => TpHereditary (rename_class rv a)
              | TpPowerful a => TpPowerful (rename_class rv a)
              | TpPairful a => TpPairful (rename_class rv a)
-             | TpTight a => TpTight (rename_class rv a)
              | TpInd a => TpInd (rename_class rv a)
              | TpOrd a => TpOrd (rename_class rv a)
              | TpCard a => TpCard (rename_class rv a)
@@ -2060,7 +2051,7 @@ val def_tight_class_cert : KernelDefinitions.def_cert =
       name = "DefTightClass",
       params = [LVariable_id vU],
       extra_bound = [LVariable_id vB],
-      lhs = fn [U] => EInject (HP (TpTight U))
+      lhs = fn [U] => EInject (HPTight U)
              | _ => raise (excErr "DefTightClass: arity mismatch"),
       rhs = fn [U] => (fn [LVariable_id B] =>
         Fora (TyVariable_id (B, TClass))
@@ -2246,7 +2237,7 @@ val def_grothendieck_universe_cert : KernelDefinitions.def_cert =
                 ))),
                 EInject (HP (TpAnd (
                   EInject (HP (TpPowerful U)),
-                  EInject (HP (TpTight U))
+                  EInject (HPTight U)
                 )))
               )))
             )))

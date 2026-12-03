@@ -183,7 +183,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("Hereditary",     "symbols/hereditary-pred.html", "Is hereditary unary predicate symbol (Constructor: HP (TpHereditary ...))", "\\mathsf{Hereditary}"),
   ("Powerful",       "symbols/powerful-pred.html", "Is powerful unary predicate symbol (Constructor: HP (TpPowerful ...))", "\\mathsf{Powerful}"),
   ("Pairful",        "symbols/pairful-pred.html", "Is pairful unary predicate symbol (Constructor: HP (TpPairful ...))", "\\mathsf{Pairful}"),
-  ("Tight",          "symbols/tight-pred.html", "Is tight unary predicate symbol (Constructor: HP (TpTight ...))", "\\mathsf{Tight}"),
+  ("Tight",          "symbols/tight-pred.html", "Is tight unary predicate symbol (Constructor: HP (TpSymbol (\"Tight\", ...)), Entry DefTightClass)", "\\mathsf{Tight}"),
   ("mark",           "symbols/mark-op.html", "Dunaev class-list mark functional symbol (mark)", "\\mathrm{mark}"),
   ("opairK",         "symbols/ordered-pair.html", "Set-restricted Kuratowski ordered pair functional symbol opairK(a, b) = {{a,a},{a,b}} (3.52 DefKuratowskiPair, distinct from Dunaev's class pair (A, B) in 3.76)", "\\mathrm{opair}_K"),
   ("pr1",            "symbols/pr1-op.html", "First projection functional symbol of Dunaev pair (pr1)", "\\mathrm{pr}_1"),

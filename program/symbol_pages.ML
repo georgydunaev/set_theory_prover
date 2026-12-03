@@ -1005,10 +1005,10 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Pairful(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)" ^ gForAll ^ "(y" ^ gElementOf ^ "U)({x,y} " ^ gElementOf ^ " U)"),
    [rel_entry "DefPairfulClass", ("universe-pred.html", "Universe Predicate universe (TpUniverse)")]),
 
-  ("tight-pred.html", "Tight", "\\mathrm{Tight}", "Replacement-Closed Class Predicate (Tight, AST Constructor: TpTight)", kind_unary_pred, sig_unary_pred,
-   "Unary predicate " ^ htCode "Tight(U)" ^ " asserting closure of " ^ htCode "U" ^ " under images of class-functions (Entry " ^ ref_entry "DefTightClass" ^ ").",
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpTight of 'Class_EXP)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:668" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
-   (gForAll ^ "(U:Class)(Tight(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(f:Class)((f class-function) " ^ gEmDash ^ gRightwardsArrow ^ " " ^ gForAll ^ "(x:Class)(((x " ^ gElementOf ^ " U) " ^ gLogicalAnd ^ " (x " ^ gSubsetOfOrEqualTo ^ " Dom(f))) " ^ gEmDash ^ gRightwardsArrow ^ " (f[x] " ^ gElementOf ^ " U))))"),
+  ("tight-pred.html", "Tight", "\\mathrm{Tight}", "Tight Class Predicate (Tight, AST Constructor: TpSymbol \"Tight\")", kind_unary_pred, sig_unary_pred,
+   "Unary predicate " ^ htCode "Tight(U)" ^ ": a subclass of " ^ htCode "U" ^ " is smaller than " ^ htCode "U" ^ " exactly when it is an element of " ^ htCode "U" ^ " (Entry " ^ ref_entry "DefTightClass" ^ ").",
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Tight\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPTight" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
+   (gForAll ^ "(U:Class)(Tight(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(B:Class)((B " ^ gSubsetOfOrEqualTo ^ " U) " ^ gEmDash ^ gRightwardsArrow ^ " ((B " ^ sLess ^ " U) " ^ gLongLeftRightArrow ^ " (B " ^ gElementOf ^ " U))))"),
    [rel_entry "DefTightClass", ("universe-pred.html", "Universe Predicate universe (TpUniverse)")]),
 
   ("universe-pred.html", "universe", "\\mathrm{universe}", "Grothendieck-Tarski Universe Predicate (universe, AST Constructor: TpUniverse)", kind_unary_pred, sig_unary_pred,

@@ -2451,9 +2451,7 @@ fun tight_def_fm () = (
       Fora (TyVariable_id (vU,TClass)) 
       (EInject (HP (TpIff
       (
-        (EInject (HP (TpTight
-          (EVar vU)
-        )))
+        (EInject (HPTight (EVar vU))
       ,
         kon
       )
@@ -2502,9 +2500,7 @@ fun universe_def_entry_fm () = (
               (EVar vU)
             )))
           ,
-            (EInject (HP (TpTight
-              (EVar vU)
-            )))
+            (EInject (HPTight (EVar vU))
           )
         )))
       )

@@ -708,7 +708,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefPairfulClass"])
     | "tight-pred.html" =>
-        ("HP (TpTight of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"Tight\", false, [EInject (HLO (VClass U))]))  [def_tight_class_cert in 06_definitions.ML]",
          "1. Class term U : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefTightClass"])

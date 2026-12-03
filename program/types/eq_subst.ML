@@ -226,7 +226,6 @@ struct
                | TpHereditary a => SOME ("TpHereditary", [a])
                | TpPowerful a => SOME ("TpPowerful", [a])
                | TpPairful a => SOME ("TpPairful", [a])
-               | TpTight a => SOME ("TpTight", [a])
                | TpInd a => SOME ("TpInd", [a])
                | TpOrd a => SOME ("TpOrd", [a])
                | TpCard a => SOME ("TpCard", [a])

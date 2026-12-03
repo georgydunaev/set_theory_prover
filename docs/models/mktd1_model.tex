@@ -420,6 +420,8 @@ constructors \code{TpSymbol}/\code{CpSymbol} exist for exactly this purpose. \em
 plus logic. Every other symbol is $\mathsf{Sym}(f,\vec v)$ with $f$ taken from the definitions
 registry. The display is generated from the definition (``define, then generate'').
 \emph{Status (operator, 2026-12-03):} decided. The primitive symbols are $\in$, $\{x\mid\cdot\}$ and $\varepsilon$ with the logical symbols; the other constructors migrate one at a time.
+\emph{Progress:} migrated to \code{TpSymbol} with their registry definitions: \code{TpTight}
+(\code{DefTightClass}, 2026-12-03).
 
 \item[\textbf{D4.}] \textbf{Three variable wrappers and two binder forms.}
 \code{Variable\_t}, \code{LVariable} (for untyped class binders, \code{LBound}) and

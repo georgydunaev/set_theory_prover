@@ -2482,12 +2482,6 @@ end
         (Class.Expression.dStr dsz t )
         ))
       )
-    | TpTight t => (
-        (Colorise_Pred_Symb "Tight")
-      ^ (parenf true (
-        (Class.Expression.dStr dsz t )
-        ))
-      )
     | TpInd t => (
         (Colorise_Pred_Symb "Ind")
       ^ (parenf true (
@@ -2699,10 +2693,10 @@ end
         val argStrs = List.map (Large.Obj.Expression.dStr dsz) vals
       in
         case (isInfix, argStrs) of
-            (true, [a1, a2]) => "(" ^ a1 ^ " " ^ s ^ " " ^ a2 ^ ")"
-          | (true, [a1]) => "(" ^ a1 ^ " " ^ s ^ ")"
-          | (_, []) => s
-          | _ => s ^ "(" ^ String.concatWith "," argStrs ^ ")"
+            (true, [a1, a2]) => "(" ^ a1 ^ " " ^ Colorise_Pred_Symb s ^ " " ^ a2 ^ ")"
+          | (true, [a1]) => "(" ^ a1 ^ " " ^ Colorise_Pred_Symb s ^ ")"
+          | (_, []) => Colorise_Pred_Symb s
+          | _ => Colorise_Pred_Symb s ^ "(" ^ String.concatWith "," argStrs ^ ")"
       end
   end
 );

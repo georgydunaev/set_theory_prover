@@ -765,7 +765,8 @@ datatype
   | TpHereditary of 'Class_EXPRESSION
   | TpPowerful   of 'Class_EXPRESSION
   | TpPairful    of 'Class_EXPRESSION
-  | TpTight      of 'Class_EXPRESSION
+  (* MIGRATED 2026-12-03 (D3): defined notions are TpSymbol heads with a registry definition.
+  | TpTight      of 'Class_EXPRESSION        now TpSymbol "Tight", see GlobVar HPTight *)
     
   | TpInd        of 'Class_EXPRESSION
   | TpOrd        of 'Class_EXPRESSION
