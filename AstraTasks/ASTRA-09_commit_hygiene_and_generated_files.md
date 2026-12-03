@@ -27,8 +27,23 @@ Reviewer: operator's local agent, 2026-12-03
    the workspace (`regen_site_detached.sh`).
 3. Kernel and documentation changes go in separate commits from ticket files.
 4. Add these rules, in two or three lines, to `AstraTasks/README.md` under "Common rules".
+5. (Added 2026-12-03, after 1d57d5c.) `bash tools/verify_kernels.sh` does not load the site
+   generators. After renaming or removing a datatype constructor or any other name, also:
+   - check every hit of `git grep -n '<old name>' program tools tests` and decide which
+     datatype it belongs to (look at the `open` lines and the qualifier); rename only those;
+   - run the export once: `cd program && poly -q --maxheap 3300 --use export_theory_db.ML
+     </dev/null` (about 7 minutes, detached, never at the same time as another Poly/ML run),
+     and do not commit what it writes (step 2).
+   Add this rule to `AstraTasks/README.md` as well.
+
+## Evidence added 2026-12-03
+
+`1d57d5c` ("Rename NBG formula disjunction to TOr") also renamed two cases in
+`program/nbg_html_generator.ML` that print MKTD2 terms (`open DependentSyntax`), where the data
+sum is still `TSum`. The kernel gate passed (51 checks), but the site export stopped with
+"Constructor (TOr) has not been declared" (regeneration run 20261203-214413). Fixed in 1672d12.
 
 ## Done when
 
-README.md has the rules, and Astra's next 10 commits follow them (checked by the reviewer with
+README.md has the rules (including step 5), and Astra's next 10 commits follow them (checked by the reviewer with
 `git log --author=ASTRA --stat`).
