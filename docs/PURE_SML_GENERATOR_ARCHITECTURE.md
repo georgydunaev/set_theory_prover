@@ -107,9 +107,9 @@ All tokens resolve via `resolve_sym_href base_href href` to their dedicated pers
    - Recognised by `is_binder_operator_pat` across Unicode, LaTeX, and ANSII:
      * Universal quantifier `∀` / `\forall` / `forall` (`symbols/forall-binder.html`, `TpFora`)
      * Existential quantifier `∃` / `\exists` / `exists` (`symbols/exists-binder.html`, `TpExis`)
-     * Unique existential quantifier `∃!` / `\exists!` / `exists!` (`symbols/exists-uniq-binder.html`, `TpExisUniq`)
-     * At-most-one uniqueness binder `!` / `!` (`symbols/uniq-binder.html`, `TpUniq`)
-     * Definite description binder `ι` / `\iota` / `iota` (`symbols/iota-binder.html`, `CpIota`)
+     * Unique existential quantifier `∃!` / `\exists!` / `exists!` (`symbols/exists-uniq-binder.html`, `TpBinder "ExistsUnique"`)
+     * At-most-one uniqueness binder `!` / `!` (`symbols/uniq-binder.html`, `TpBinder "AtMostOne"`)
+     * Definite description binder `ι` / `\iota` / `iota` (`symbols/iota-binder.html`, `CpBinder "Description"`)
      * Indefinite description / choice descriptor binder `τ` / `\tau` / `tau` (`symbols/tau-binder.html`, $\tau \equiv \tau^{\mathrm{Un}}$)
      * Hilbert epsilon choice binders `ε` and `ɛ` / `\varepsilon` / `eps` (`symbols/eps-binder.html`, `CpEps`, $\epsilon \equiv \tau^{\exists!}_{\emptyset}, \varepsilon \equiv \tau^{\emptyset}$)
      * Class comprehension binder `κ` / `\kappa` / `kappa` and mixfix `{ x | φ(x) }` (`symbols/class-comprehension.html`, `CpKappa`)

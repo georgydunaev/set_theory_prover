@@ -62,3 +62,19 @@ Examples: `∃≤1 x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) → x = y)`; `∃! x.P 
   the new definitions (former names kept).
 - **E. Variable wrappers.** `LVariable` stays only for definition parameters; the model article and
   FACTBOOK are updated; D4 and D11 move to "fixed".
+
+## Progress
+
+- A done 2026-12-03 (ca2dc1e): one payload `Fm_TyBound_t` for every binder.
+- B and C done 2026-12-03 (52d102b): `TpBinder`, `CpBinder`, binder definitions with a definition
+  name and a symbol (as for predicates: `DefDescription` defines `Description`), rule `BinderDef`,
+  test slice y.
+- D done 2026-12-03: `DefAtMostOne`, `DefExistsUnique`, `DefDescription` registered in
+  `06_definitions.ML`; `TpUniq`, `TpExisUniq`, `CpIota` and `PUniqDef_prf`, `PExisUniqDef_prf`,
+  `PIotaDef_prf` retired (commented in `typetheory.ML`); `eq_subst.ML` unfolds every defined
+  formula binder generically. Entry 3.121 keeps its name `RulDescriptionBinder` (a rule entry whose
+  witness is `BinderDef "DefDescription"`); the reflective schemata 4.04 and 4.05 are unchanged.
+- E open: remove `LVariable` from binder construction (`FmClassBound` callers in the library,
+  `ComprAx`/`EpsChoiceAx` arguments), keep it only for definition parameters.
+- Later: binder definitions with class parameters (bounded quantifiers, `{f(x) | x ∈ A}`,
+  indexed unions); a catalogue entry per binder definition.

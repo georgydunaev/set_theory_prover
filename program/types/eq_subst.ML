@@ -25,9 +25,9 @@
   Trust: no new rules, no axioms.  Every step is an existing ThmWithPrf rule or a shared helper;
   results are re-verified by Thm.checkPipeline and Thm.slow_check in def_generators_apply.ML.
   EIf is handled by if_cong (3.22a/b).  Defined class heads reuse their cached closed
-  congruence lemma (see "congruence-lemma reuse").  TpUniq (!) and TpExisUniq (exists!) are
-  unfolded by the kernel rules UniqDef / ExisUniqDef (ticket #8094).  Unsupported nodes
-  (ESubst, CpEps, CpIota, metalevel reflection, non-Class binders) raise EqSubstError instead
+  congruence lemma (see "congruence-lemma reuse").  Defined formula binders (TpBinder: at most
+  one, exists!) are unfolded by their binder definitions (rule BinderDef, D11 option 2).  Unsupported nodes
+  (ESubst, CpEps, CpBinder, metalevel reflection, non-Class binders) raise EqSubstError instead
   of guessing.
 
   Loaded by types/foundations.ML after types/universe_definitions.ML (uses thm_eq_refl,
@@ -429,18 +429,20 @@ struct
                          (exis_imp env (y, ty) a b f, exis_imp env (y, ty) b a r)
                        end
                      else raise EqSubstError "fcong: exists binders differ or are not of type Class"
-                 | (TpUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (y, ty), a))),
-                    TpUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (y', ty'), b)))) =>
-                     if y = y' andalso ty = ty' andalso ty = TClass then
-                       let val w = DefGen.fresh_var () in
-                         def_pair_cong env (Thm.UniqDef a y w) (Thm.UniqDef b y w)
-                       end
-                     else raise EqSubstError "fcong: ! binders differ or are not of type Class"
-                 | (TpExisUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (y, ty), a))),
-                    TpExisUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (y', ty'), b)))) =>
-                     if y = y' andalso ty = ty' andalso ty = TClass then
-                       def_pair_cong env (Thm.ExisUniqDef a y) (Thm.ExisUniqDef b y)
-                     else raise EqSubstError "fcong: exists! binders differ or are not of type Class"
+                 (* [WHY] D11 option 2: a defined formula binder is unfolded by its binder
+                    definition (rule BinderDef), with fresh auxiliary variables *)
+                 | (TpBinder (n, Fm_TyBound_id (TyBound_id (TyVariable_id (y, ty), a))),
+                    TpBinder (n', Fm_TyBound_id (TyBound_id (TyVariable_id (y', ty'), b)))) =>
+                     (case KernelDefinitions.binder_definition_of_symbol n of
+                          SOME d =>
+                            if n = n' andalso y = y' andalso ty = ty' andalso ty = TClass then
+                              let
+                                val ws = List.map (fn _ => DefGen.fresh_var ()) (#2 (KernelDefinitions.binder_vars d))
+                              in
+                                def_pair_cong env (Thm.BinderDef d y a ws) (Thm.BinderDef d y b ws)
+                              end
+                            else raise EqSubstError "fcong: binders differ or are not of type Class"
+                        | NONE => raise EqSubstError "fcong: unregistered binder symbol")
                  | (TpIn (s, t), TpIn (s', t')) => in_cong env (s, t) (s', t')
                  | _ =>
                      (* [WHY] Equality keeps its short proof by symmetry and transitivity; since D3

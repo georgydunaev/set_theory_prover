@@ -345,10 +345,7 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PSigmaClassAx_prf (a, t, _) => (Class.Expression.isFree ifz a) orelse (Class.Expression.isFree ifz t)
     | PZetaAx_prf (phi, t, _) => (Truth.Expression.isFree ifz phi) orelse (Class.Expression.isFree ifz t)
     | PZetaClassAx_prf (a, t, _, _) => (Class.Expression.isFree ifz a) orelse (Class.Expression.isFree ifz t)
-    | PUniqDef_prf (phi, _, _) => Truth.Expression.isFree ifz phi
-    | PIotaDef_prf (phi, _, _) => Truth.Expression.isFree ifz phi
     | PBinderDef_prf (_, _, phi, _) => Truth.Expression.isFree ifz phi
-    | PExisUniqDef_prf (phi, _) => Truth.Expression.isFree ifz phi
   end
 ;
 
@@ -573,7 +570,6 @@ fun Class_Expre_isFree
 **)
     | CpKappa B => (Fm_TyBound_isFree ifz B)
     | CpEps B   => (Fm_TyBound_isFree ifz B)
-    | CpIota B  => (Fm_TyBound_isFree ifz B)
 (**REJECTED2
 (**newer**)
   | CpKappa_new (
@@ -718,10 +714,6 @@ fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
   | TpFora b_vty_B =>
     Fm_TyBound_isFree (ifz:isFree.state) b_vty_B
   | TpExis b_vty_B =>
-    Fm_TyBound_isFree (ifz:isFree.state) b_vty_B
-  | TpUniq b_vty_B =>
-    Fm_TyBound_isFree (ifz:isFree.state) b_vty_B
-  | TpExisUniq b_vty_B =>
     Fm_TyBound_isFree (ifz:isFree.state) b_vty_B
 (*
   | TpExists t => (Class.Expression.isFree bovar x t)
@@ -1628,9 +1620,6 @@ in
     | CpEps B => (
         Option.map CpEps (Fm_TyBound_simSubst (ssz:simSubst.state) B)
       )
-    | CpIota B => (
-        Option.map CpIota (Fm_TyBound_simSubst (ssz:simSubst.state) B)
-      )
 
 (*CLam
   | CLam   b => Option.map CLam   ((LBound_simSubst Class.Expression.simSubst) (ssz:simSubst.state) b) (* b - bound class*)
@@ -1802,13 +1791,9 @@ fun
       (Option.map TpFora (Fm_TyBound_simSubst ssz b_vty_B))
   | TpExis b_vty_B =>
       (Option.map TpExis (Fm_TyBound_simSubst ssz b_vty_B))
-  | TpUniq b_vty_B =>
-      (Option.map TpUniq (Fm_TyBound_simSubst ssz b_vty_B))
       (**TODO!
       (Option.map TpUniq (Fm_TyBound_simSubst ssz b_vty_B))
       **)
-  | TpExisUniq b_vty_B =>
-      (Option.map TpExisUniq (Fm_TyBound_simSubst ssz b_vty_B))
 (*
   | TpFora (v, f) => va1 (Fora v) (v::acc) (clean_rl v rl) (aqtcnt:Nat.t) f
   | TpExis (v, f) => va1 (Exis v) (v::acc) (clean_rl v rl) (aqtcnt:Nat.t) f

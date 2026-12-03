@@ -25,7 +25,7 @@ and for every theorem it is visible whether its proof uses only the core.
 Where we are. FACTBOOK section 3 lists the kernel axioms and rules of MKTD1 but does not separate
 the core from the extensions. Besides the MK axioms and Tarski's axiom (3.70), the kernel assumes
 CardLessOrderAx (a theorem of MK with global choice), the conditional axioms IfTrueAx and
-IfFalseAx, the defining equivalences of the uniqueness binders, the substitution and let axioms
+IfFalseAx, the binder definitions (rule BinderDef: at most one, exists unique, iota; definitional), the substitution and let axioms
 SigmaAx and ZetaAx, the reflection rules, and UnionSetAx (derivable, kept until the derivation is
 formalised). MKTD2 assumes a different set of postulates (goal 4).
 
@@ -112,11 +112,11 @@ Meaning. docs/models/mktd1_model.tex and mktd2_model.tex are the specification. 
 completely idealised. The code departs from them only where the section "Where the
 implementation departs from the model" says so, with a reason.
 
-Where we are. Open departures: D4-D8 (MKTD1; D1, D3 and D9 fixed 2026-12-03) and M1-M7 (MKTD2); D2 is an intended
+Where we are. Open departures: D4-D8 (MKTD1; D1, D3, D9 and D11 fixed 2026-12-03; D4 in progress) and M1-M7 (MKTD2); D2 is an intended
 difference (2026-12-03). Decided: four let and substitution constructs (2026-11-26); no numbered
 strata, a checking algorithm instead (2026-11-28); eval gets a typing rule; D1 plain sequents,
 D3 minimal primitives, D9 removal (2026-12-03, docs/decisions.txt "departures"). Not decided:
-D5, D6, D7, and M2 (an eliminator for equality, a new term former). Delayed: D4, D8.
+D5, D6, and M2 (an eliminator for equality, a new term former). Delayed: D8.
 
 Next steps. For
 MKTD2, M1 (definitions as declared constants) and M4 (weak existential for propositions).
@@ -318,7 +318,6 @@ DECISIONS WAITING FOR THE OPERATOR
   - The exact axioms of the core, including global choice (#8114).
   - D1: sequents symmetric in metalevel (changes the shape of every statement) (#8115).
   - M2: an eliminator for equality in the MKTD2 kernel, a new term former (#8115).
-  - D7: keep all axioms stated in 𝘍, or also state them in 𝘛 (decisions.txt, "base-theory").
 
 
 WHAT IS NOT A GOAL, AND WHY

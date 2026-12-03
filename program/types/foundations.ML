@@ -2626,7 +2626,7 @@ fun uniq_def_fm () = (
 
 (**** lll*)
     val ant = (
-      (EInject (HP (TpUniq(*OLD*)
+      (EInject (HP (TpBinder ("AtMostOne", (*OLD*)
 
 (**REJ internal **)
 (**)
@@ -5775,15 +5775,11 @@ fun global_choice_rul () : Rule = (
   end
 );
 
-(* DescriptionBinder (kernel rule PIotaDef_prf, Thm.IotaDef): the conclusion is read off the
-   kernel statement, shown for the formula variable phi. *)
+(* DescriptionBinder (rule BinderDef with the binder definition DefDescription, D11 option 2):
+   the conclusion is the registered definition, shown with its body variable P. *)
 fun description_binder_rul () : Rule = (
   let
-    open GlobVar;
-    val concl =
-      case IotaDef_Stmt_Expression (EAnti (EVar vphi)) vx vz of
-        EInject (HA (ApStmt (_, _, f))) => f
-      | _ => raise (excErr "description_binder_rul: unexpected statement shape")
+    val concl = KernelDefinitions.binder_canonical_formula "DefDescription"
   in
     ("DescriptionBinder", [], [], concl)
   end

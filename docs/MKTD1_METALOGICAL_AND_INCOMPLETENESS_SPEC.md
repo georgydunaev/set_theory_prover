@@ -128,7 +128,7 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 - **Registry Name**: `"DefAtMostOneBinder"` (`KernelDefinitions.new_general_definition`)
 - **Bound Variables**: `[vphi : TTruth_Expression, vz : TClass, vx : TClass, vy : TClass]`
 - **AST Structure**:
-  Defines the uniqueness ("at most one") binder `TpUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (gz, TClass), EAnti (EVar gphi))))` via `TpIff` with:
+  Defines the uniqueness ("at most one") binder `TpBinder ("AtMostOne", Fm_TyBound_id (TyBound_id (TyVariable_id (gz, TClass), EAnti (EVar gphi))))` via `TpIff` with:
   ```sml
   Fora (TyVariable_id (gx, TClass))
     (Fora (TyVariable_id (gy, TClass))
@@ -144,7 +144,7 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 - **Registry Name**: `"DefExistsUniqueBinder"` (`KernelDefinitions.new_general_definition`)
 - **Bound Variables**: `[vphi : TTruth_Expression, vx : TClass]`
 - **AST Structure**:
-  Defines the unique-existence binder `TpExisUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi))))` inside `Tau` (`ApStmt (EInject (HI IpTau), empctx, ...)`) as the conjunction `TpAnd (kon1, kon2)` of `TpExis` (`kon1`) and `TpUniq` (`kon2`) over the same `TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi))`.
+  Defines the unique-existence binder `TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi))))` inside `Tau` (`ApStmt (EInject (HI IpTau), empctx, ...)`) as the conjunction `TpAnd (kon1, kon2)` of `TpExis` (`kon1`) and `TpUniq` (`kon2`) over the same `TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi))`.
 - **Conservative Class-Level Counterparts (`Section 9` of `program/types/universe_definitions.ML` and `program/variant_bridge.ML`)**:
   - `def_at_most_one_member_cert` (`"DefAtMostOneMember"`, alias `"DefUniquePairMember"`):
     Class-level uniqueness predicate `AtMostOneMember(A)` equivalent to `forall (x:Class) (y:Class), if ((x in A) and (y in A)) then (x = y)`.

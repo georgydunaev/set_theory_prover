@@ -363,10 +363,10 @@ datatype
   | PSigmaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* A(|t/x|) = A[t/x] *)
   | PZetaAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* let x = t in phi <-> exists x (x = t /\ phi) *)
   | PZetaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE  (* let x = t in A = {z | exists x (x = t /\ z in A)} *)
-  | PUniqDef_prf of 'Truth_EXPRESSION * 'VARIABLE * 'VARIABLE  (* (!x. phi) <-> forall x y ((phi /\ phi[y/x]) --> x = y) *)
-  | PExisUniqDef_prf of 'Truth_EXPRESSION * 'VARIABLE  (* (exists! x. phi) <-> (exists x. phi) /\ (!x. phi) *)
+  (* RETIRED 2026-12-03 (D11 option 2, replaced by PBinderDef_prf): | PUniqDef_prf of 'Truth_EXPRESSION * 'VARIABLE * 'VARIABLE  [ (!x. phi) <-> forall x y ((phi /\ phi[y/x]) --> x = y) ] *)
+  (* RETIRED 2026-12-03 (D11 option 2, replaced by PBinderDef_prf): | PExisUniqDef_prf of 'Truth_EXPRESSION * 'VARIABLE  [ (exists! x. phi) <-> (exists x. phi) /\ (!x. phi) ] *)
   | PUnionSetAx_prf  (* 3.100 AxmUnion: the union of a set is a set; derivable (Levy), see 06_definitions.ML *)
-  | PIotaDef_prf of 'Truth_EXPRESSION * 'VARIABLE * 'VARIABLE  (* 3.121 RulDescriptionBinder: iota x.phi = {z | exists! x.phi /\ exists x (phi /\ z in x)} *)
+  (* RETIRED 2026-12-03 (D11 option 2, replaced by PBinderDef_prf): | PIotaDef_prf of 'Truth_EXPRESSION * 'VARIABLE * 'VARIABLE  [ 3.121 RulDescriptionBinder: iota x.phi = {z | exists! x.phi /\ exists x (phi /\ z in x)} ] *)
   | PBinderDef_prf of string * 'VARIABLE * 'Truth_EXPRESSION * 'VARIABLE list  (* rule BinderDef: the definition of a binder symbol, instantiated at variable x, body phi and auxiliary variables *)
   | PEpsChoiceAx_prf of 'Truth_Expression_LBound  (* 3.119 RulGlobalChoice: (exists set x, phi) --> eps x.phi in {x | phi} *)
 ;
@@ -628,7 +628,7 @@ datatype
   (** Indefinite description: **)
   | CpEps   of 'Class_Truth_FUNEX
   (** Definite description: **)
-  | CpIota  of 'Class_Truth_FUNEX
+  (* RETIRED 2026-12-03 (D11 option 2): | CpIota of 'Class_Truth_FUNEX; now CpBinder ("Description", _), defined by DefDescription *)
 (************)
   (** Explicit typed term interpretation / valuation homomorphism \mu_A : A.Expression -> Class.Expression under a fixed model and variable valuation **)
   | CpEnc   of 'Large_Obj_EXPRESSION(*no _Expression*) (* === 'SetTerm? NO *)
@@ -729,8 +729,8 @@ datatype
   | TpOr    of 'Truth_EXPRESSION * 'Truth_EXPRESSION
   | TpFora  of 'K_Truth_FUNEX
   | TpExis     of 'K_Truth_FUNEX
-  | TpUniq     of 'K_Truth_FUNEX
-  | TpExisUniq of 'K_Truth_FUNEX
+  (* RETIRED 2026-12-03 (D11 option 2): | TpUniq of 'K_Truth_FUNEX; now TpBinder ("AtMostOne", _), defined by DefAtMostOne *)
+  (* RETIRED 2026-12-03 (D11 option 2): | TpExisUniq of 'K_Truth_FUNEX; now TpBinder ("ExistsUnique", _), defined by DefExistsUnique *)
 (* ----- *)
 (** Quantifiers and Bound (Bounded) Quantifiers:
     1) In the core AST, every quantifier variable binding carries an explicit

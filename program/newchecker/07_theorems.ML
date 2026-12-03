@@ -191,11 +191,8 @@ sig
   val SigmaClassAx : Class.Expression -> Class.Expression -> Variable -> Thm
   val ZetaAx : Truth.Expression -> Class.Expression -> Variable -> Thm
   val ZetaClassAx : Class.Expression -> Class.Expression -> Variable -> Variable -> Thm
-  val UniqDef : Truth.Expression -> Variable -> Variable -> Thm
-  val IotaDef : Truth.Expression -> Variable -> Variable -> Thm
   (* D11 option 2: BinderDef name x phi aux = (F, [] |- B x.phi <-> delta[phi/P])  (or = for a class binder) *)
   val BinderDef : string -> Variable -> Truth.Expression -> Variable list -> Thm
-  val ExisUniqDef : Truth.Expression -> Variable -> Thm
 
   (* conservative definitions *)
   val KernelDef : KernelDefinitions.def_cert -> LVariable list -> Thm
@@ -430,8 +427,6 @@ struct
   fun SigmaClassAx a t x : Thm = (SigmaClassAx_Stmt_Expression a t x, SigmaClassAx_prf a t x);
   fun ZetaAx phi t x : Thm = (ZetaAx_Stmt_Expression phi t x, ZetaAx_prf phi t x);
   fun ZetaClassAx a t x z : Thm = (ZetaClassAx_Stmt_Expression a t x z, ZetaClassAx_prf a t x z);
-  fun UniqDef phi x y : Thm = (UniqDef_Stmt_Expression phi x y, UniqDef_prf phi x y);
-  fun ExisUniqDef phi x : Thm = (ExisUniqDef_Stmt_Expression phi x, ExisUniqDef_prf phi x);
 
 
 
@@ -539,10 +534,7 @@ struct
   | PSigmaClassAx_prf _ => []
   | PZetaAx_prf _ => []
   | PZetaClassAx_prf _ => []
-  | PUniqDef_prf _ => []
-  | PIotaDef_prf _ => []
   | PBinderDef_prf _ => []
-  | PExisUniqDef_prf _ => []
  );
 
   (* [WHY] D7 (operator 2026-12-03): T is the r.e., incomplete theory and F = Th(M) its complete,
@@ -568,11 +560,6 @@ struct
 
   fun InT ((s1, p1) : Thm) : Thm = (InT_guard p1; (InT_Stmt_Expression s1, InT_prf p1));
 
-  fun IotaDef phi x z : Thm =
-    if KernelDefinitions.is_object_level_fm0 phi then
-      (IotaDef_Stmt_Expression phi x z, IotaDef_prf phi x z)
-    else
-      raise (excErr "IotaDef: requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)");
 
   (* [WHY] D11 option 2 (docs/PLAN_4_BINDERS.md): one rule for every binder definition of the
      registry.  The statement is computed and checked by KernelDefinitions.binder_formula (the
@@ -698,11 +685,7 @@ struct
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx_Stmt_Expression a t x
     | PZetaAx_prf (phi, t, x) => ZetaAx_Stmt_Expression phi t x
     | PZetaClassAx_prf (a, t, x, z) => ZetaClassAx_Stmt_Expression a t x z
-    | PUniqDef_prf (phi, x, y) => UniqDef_Stmt_Expression phi x y
-    | PIotaDef_prf (phi, x, z) => #1 (IotaDef phi x z)
     | PBinderDef_prf (n, x, phi, aux) => #1 (BinderDef n x phi aux)
-    | PExisUniqDef_prf (phi, x) => ExisUniqDef_Stmt_Expression phi x
-    
   ;
 
 
@@ -818,10 +801,7 @@ struct
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx a t x
     | PZetaAx_prf (phi, t, x) => ZetaAx phi t x
     | PZetaClassAx_prf (a, t, x, z) => ZetaClassAx a t x z
-    | PUniqDef_prf (phi, x, y) => UniqDef phi x y
-    | PIotaDef_prf (phi, x, z) => IotaDef phi x z
     | PBinderDef_prf (n, x, phi, aux) => BinderDef n x phi aux
-    | PExisUniqDef_prf (phi, x) => ExisUniqDef phi x
   ;
 
 
@@ -1145,10 +1125,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PSigmaClassAx_prf (a, t, x) => (SigmaClassAx a t x, [])
   | PZetaAx_prf (phi, t, x) => (ZetaAx phi t x, [])
   | PZetaClassAx_prf (a, t, x, z) => (ZetaClassAx a t x z, [])
-  | PUniqDef_prf (phi, x, y) => (UniqDef phi x y, [])
-  | PIotaDef_prf (phi, x, z) => (IotaDef phi x z, [])
   | PBinderDef_prf (n, x, phi, aux) => (BinderDef n x phi aux, [])
-  | PExisUniqDef_prf (phi, x) => (ExisUniqDef phi x, [])
 ;
 
   (* Ticket 7511: Modular 3-Pass Proof Checking Pipeline & Fast Subgoal Solver *)
@@ -1255,10 +1232,8 @@ fun Thm_toPrf (thm:Thm) : Prf =
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 t
       | PZetaClassAx_prf (a, t, _, _) =>
           KernelDefinitions.is_object_level_class0 a andalso KernelDefinitions.is_object_level_class0 t
-      | PUniqDef_prf (phi, _, _) => KernelDefinitions.is_object_level_fm0 phi
-      | PIotaDef_prf (phi, _, _) => KernelDefinitions.is_object_level_fm0 phi
-      | PBinderDef_prf (n, _, phi, _) => KernelDefinitions.is_binder_registered n andalso KernelDefinitions.is_object_level_fm0 phi
-      | PExisUniqDef_prf (phi, _) => KernelDefinitions.is_object_level_fm0 phi;
+      | PBinderDef_prf (n, _, phi, _) => KernelDefinitions.is_binder_definition n andalso KernelDefinitions.is_object_level_fm0 phi
+;
 
   fun typingVerifyPass (Prf_id p : Prf) : bool =
     case p of
@@ -1355,10 +1330,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PSigmaClassAx_prf _ => ["AxmSigmaClass"]
       | PZetaAx_prf _ => ["AxmZeta"]
       | PZetaClassAx_prf _ => ["AxmZetaClass"]
-      | PUniqDef_prf _ => ["DefAtMostOneBinder"]
-      | PIotaDef_prf _ => ["RulDescriptionBinder"]
-      | PBinderDef_prf (n, _, _, _) => ["Def" ^ n ^ "Binder"]
-      | PExisUniqDef_prf _ => ["DefExistsUniqueBinder"]
+      | PBinderDef_prf _ => []
       | PImplR_prf p1 => axioms_used p1
       | PAnd1L_prf (_, p1) => axioms_used p1
       | PAnd2L_prf (_, p1) => axioms_used p1
@@ -1388,6 +1360,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   fun defs_used (Prf_id p : Prf) : string list =
     case p of
         PKernelDef_prf (nm, _) => [nm]
+      | PBinderDef_prf (nm, _, _, _) => [nm]
       | PIffDef_prf _ => ["DefIff"]
       | PCardLessOrderAx_prf _ => ["DefCardLess"]
       | PPairSetAx_prf _ => ["DefUnorderedPair"]
@@ -1511,10 +1484,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
             | PSigmaClassAx_prf _ => leaf "PSigmaClassAx_prf"
             | PZetaAx_prf _ => leaf "PZetaAx_prf"
             | PZetaClassAx_prf _ => leaf "PZetaClassAx_prf"
-            | PUniqDef_prf _ => leaf "PUniqDef_prf"
-            | PIotaDef_prf _ => leaf "PIotaDef_prf"
             | PBinderDef_prf _ => leaf "PBinderDef_prf"
-            | PExisUniqDef_prf _ => leaf "PExisUniqDef_prf"
             | PImplR_prf p1 => unary "PImplR_prf" p1
             | PAnd1L_prf (_, p1) => unary "PAnd1L_prf" p1
             | PAnd2L_prf (_, p1) => unary "PAnd2L_prf" p1

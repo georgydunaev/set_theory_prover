@@ -1167,8 +1167,6 @@ fun eval_truth_p_side_condition (Kon : (Huge_Col_Expre sion,
            | NONE => false)
     | TpFora _ => raise (NoncomputableSideCondition "TpFora: Universal quantifier cannot be computed as a finite side condition")
     | TpExis _ => raise (NoncomputableSideCondition "TpExis: Existential quantifier cannot be computed as a finite side condition")
-    | TpUniq _ => raise (NoncomputableSideCondition "TpUniq: Uniqueness quantifier cannot be computed as a finite side condition")
-    | TpExisUniq _ => raise (NoncomputableSideCondition "TpExisUniq: Unique existence quantifier cannot be computed as a finite side condition")
     | TpBinder _ => raise (NoncomputableSideCondition "TpBinder: a defined binder cannot be computed as a finite side condition")
     | TpIn _ => raise (NoncomputableSideCondition "TpIn: Non-syntactic membership in object theory cannot be evaluated as a finite side condition")
     | TpSymbol _ =>

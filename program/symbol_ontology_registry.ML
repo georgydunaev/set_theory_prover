@@ -470,20 +470,20 @@ fun raw_kernel_metadata slug =
          ("YES " ^ gEmDash ^ " Existential Quantifier Binder (Syntactic Signature: (Variable : Type) " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Fm; and bounded macro " ^ gThereExists ^ "(x" ^ gElementOf ^ "Y)," ^ gMathBoldSmallPhi ^ ")"),
          ["RulExistsInstantiation", "RulExistsAbstraction"])
     | "uniq-binder.html" =>
-        ("HP (TpUniq of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpBinder (\"AtMostOne\", _)), binder symbol defined by DefAtMostOne  [TpBinder in datatype Truth_p, typetheory.ML; 06_definitions.ML]",
          ("1. Domain conglomerate A : UCol; 2. Bound variable v : Variable; 3. Body " ^ gMathBoldSmallPhi ^ " : Fm"),
          ("YES " ^ gEmDash ^ " At-Most-One Uniqueness Binder (Syntactic Signature: (Variable : Type) " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Fm)"),
          ["DefAtMostOneBinder"])
     | "exists-uniq-binder.html" =>
-        ("HP (TpExisUniq of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpBinder (\"ExistsUnique\", _)), binder symbol defined by DefExistsUnique  [TpBinder in datatype Truth_p, typetheory.ML; 06_definitions.ML]",
          ("1. Domain conglomerate A : UCol; 2. Bound variable v : Variable; 3. Body " ^ gMathBoldSmallPhi ^ " : Fm"),
          ("YES " ^ gEmDash ^ " Unique Existence Quantifier Binder (Syntactic Signature: (Variable : Type) " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Fm)"),
          ["DefExistsUniqueBinder"])
     | "iota-binder.html" =>
-        ("HC (CpIota of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
+        ("HC (CpBinder (\"Description\", _)), binder symbol defined by DefDescription  [CpBinder in datatype Class_p, typetheory.ML; 06_definitions.ML]",
          ("1. Bound variable x : Variable (type Class); 2. Defining formula " ^ gMathBoldSmallPhi ^ " : Fm"),
          ("YES " ^ gEmDash ^ " Definite Description Term-Forming Binder (Syntactic Signature: (Variable : Class) " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefExistsUniqueBinder"])
+         ["RulDescriptionBinder"])
     | "eps-binder.html" =>
         ("HC (CpEps of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
          ("1. Bound variable x : Variable (type Class); 2. Matrix formula " ^ gMathBoldSmallPhi ^ " : Fm"),

@@ -71,14 +71,14 @@ To eliminate ad-hoc or inconsistent constructor aliases across `typetheory.ML`, 
   - Unary: `CpPower`, `CpUnion`, `CpInter`, `CpDom`, `CpSingleton`, `CpCard`, `CpPr1`, `CpPr2`, `CpTransfiniteRec`, `CpVonNeumannStepG`
   - Binary: `CpBinUnion`, `CpBinInter`, `CpUPair`, `CpOPair`, `CpOPairKuratowski`, `CpMark`, `CpValOf`, `CpImage`, `CpRestrict`
   - Ternary: `CpCond`, `CpSubstVar`
-  - Binders (`Fm_LBound_t`): `CpKappa`, `CpIota`, `CpEps`
+  - Binders (`Fm_TyBound_t`): `CpKappa`, `CpEps`; defined class binders `CpBinder` (ι is `CpBinder "Description"`)
   - Family Models: `CpSigma`, `CpPi`
 - `Tp<Stem>` in `datatype Truth_p`:
   - Nullary: `TpTop`, `TpBot`
   - Unary Connective: `TpNeg`
   - Binary Connectives: `TpImpl`, `TpIff`, `TpAnd`, `TpOr`
   - Class Predicates: `TpIn`, `TpEq`, `TpSub`, `TpIsSet`, `TpIsProper`, `TpTransitive`, `TpOrdinal`, `TpInductive`, `TpIsSingleton`, `TpSetValued`, `TpConcentrated`, `TpFlatProper`, `TpFamily`, `TpClassFunc`, `TpInjective`, `TpFunction`, `TpSemiSingleton`, `TpSemiSub`, `TpCardLeq`, `TpCardLt`, `TpCardinal`, `TpHereditary`, `TpPowerful`, `TpPairful`, `TpTight`, `TpUniverse`, `TpNatModel`, `TpLimitOrd`, `TpIndexedUnionClosed`, `TpVStageLaws`, `TpSetRankLaws`, `TpTransfiniteApprox`
-  - Quantifier Binders (`Fm_TyBound_t`): `TpFora`, `TpExis`, `TpUniq`, `TpExisUniq`
+  - Quantifier Binders (`Fm_TyBound_t`): `TpFora`, `TpExis`; defined formula binders `TpBinder` (`AtMostOne`, `ExistsUnique`)
   - Metatheoretic / Hygiene: `TpHolds`, `TpFFI`, `TpIFV`, `TpCtxIFV`, `TpNFV`
 - Other Base Sorts:
   - `ApStmt` in `Stmt_p`; `IpTau`, `IpFau`, `IpEau`, `IpQau` in `Theory_p`; `OpConstructor` in `Large_O_p`; `U<Sort>` in `UCol`; `P<RuleName>_prf` in `Prf_p`.

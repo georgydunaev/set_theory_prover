@@ -774,11 +774,11 @@ local
       val conc_rhs = case concl (unf def_has_concentrated_cert [eI]) of EInject (HP (TpIff (_, r))) => r | _ => err "conc"
       val eu = #2 (dest_impl (#2 (dest_impl (#2 (dest_fora conc_rhs)))))
       val (yv, phi_y) = case eu of
-                            EInject (HP (TpExisUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (yv, _), ph))))) => (yv, ph)
+                            EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (yv, _), ph))))) => (yv, ph)
                           | _ => err "exuniq shape"
       val g2 = Set (vof eI x) :: g
-      val th_eu_def = lift g2 (Thm.ExisUniqDef phi_y yv)
-      val th_uq_def_gen = Thm.UniqDef phi_y yv vz
+      val th_eu_def = lift g2 (Thm.BinderDef "DefExistsUnique" yv phi_y [])
+      val th_uq_def_gen = Thm.BinderDef "DefAtMostOne" yv phi_y [vz]
       val th_exy = exI (Ex yv phi_y) x (pair_in_I (lift g2 th_x_om))
       val uq_rhs = case concl th_uq_def_gen of EInject (HP (TpIff (_, r))) => r | _ => err "uq"
       val th_uq =

@@ -72,30 +72,34 @@ statements.
 Here $x\in\Var$, $t$ ranges over class terms, $\varphi,\psi$ over formulas, $A$ over types,
 $\Gamma$ over contexts, $T$ over theories and $o$ over objects.
 \begin{align*}
-\Expr{\Class}\ \ni\ t ::={}& \{x\mid\varphi\} \mid \varepsilon x.\varphi \mid \iota x.\varphi
- \mid f(\vec t)
- \mid \mathsf{Enc}(o) \mid \mathsf{FV}(o) \mid \mathsf{CtxFV}(\Gamma)\\
+\Expr{\Class}\ \ni\ t ::={}& \{(x{:}A)\mid\varphi\} \mid \varepsilon(x{:}A).\varphi \mid C(x{:}A).\varphi
+ \mid f(\vec t)\\
+ &\mid \mathsf{Enc}(o) \mid \mathsf{FV}(o) \mid \mathsf{CtxFV}(\Gamma)\\
 \Fm\ \ni\ \varphi ::={}& \bot\mid\top\mid\neg\varphi\mid\varphi\to\psi\mid\varphi\leftrightarrow\psi
  \mid\varphi\wedge\psi\mid\varphi\vee\psi\\
- &\mid \forall(x{:}A).\varphi \mid \exists(x{:}A).\varphi \mid \exists^{\le1}(x{:}A).\varphi\mid \exists!(x{:}A).\varphi\\
- &\mid t\in t \mid P(\vec t)
- \mid \Holds(S) \mid \mathsf{FFI}(o,o,x) \mid \mathsf{IFV}(x,o)\mid\mathsf{CtxIFV}(x,\Gamma)\\
-\Expr{\Ty}\ \ni\ A ::={}& \Class\mid\mathsf{Set}\mid\mathsf{Family}\mid \mathsf{small}(a)\mid \kappa(\vec A)
- \qquad(a\in\Expr{\STy},\ \kappa\ \text{a type constructor})\\
-\Expr{\Ctx}\ \ni\ \Gamma ::={}& [\varphi_1,\dots,\varphi_n]\qquad
-\Expr{\Stmt}\ \ni\ S ::= (T,\ \Gamma\vdash\varphi)\qquad
-\Expr{\Th}\ \ni\ T ::= \T\mid\F\mid\E\mid\W
+ &\mid \forall(x{:}A).\varphi \mid \exists(x{:}A).\varphi \mid B(x{:}A).\varphi\\
+ &\mid t\in t \mid P(\vec t)\\
+ &\mid \Holds(S) \mid \mathsf{FFI}(o,o,x) \mid \mathsf{IFV}(x,o)\mid\mathsf{CtxIFV}(x,\Gamma)\\
+\Expr{\Ty}\ \ni\ A ::={}& \Class\mid\mathsf{Set}\mid\mathsf{Family}\mid \mathsf{small}(a)\mid \kappa(\vec A)\\
+ &\qquad(a\in\Expr{\STy},\ \kappa\ \text{a type constructor})\\
+\Expr{\Ctx}\ \ni\ \Gamma ::={}& [\varphi_1,\dots,\varphi_n]\\
+\Expr{\Stmt}\ \ni\ S ::={}& (T,\ \Gamma\vdash\varphi)\\
+\Expr{\Th}\ \ni\ T ::={}& \T\mid\F\mid\E\mid\W
 \end{align*}
 $f$ and $P$ range over \emph{defined symbols}: each has a name and a defining formula in a registry
 (the definitions of FACTBOOK~\S3), for example $=$, $\mathsf{set}$, $\subseteq$, $\emptyset$, $V$,
-$\omega$, $\mathcal P$, $\{a,b\}$, $(a,b)$, $\bigcup$, $|A|$, $\mathsf{Ord}$. The \emph{primitive}
-symbols are therefore only membership $\in$, comprehension $\{x\mid\cdot\}$, the choice binder
-$\varepsilon$ and the description binder $\iota$, together with the logical and reflective
-symbols. We write $\Holds(T,\Gamma\vdash\varphi)$ for $\Holds((T,\Gamma\vdash\varphi))$.
+$\omega$, $\mathcal P$, $\{a,b\}$, $(a,b)$, $\bigcup$, $|A|$, $\mathsf{Ord}$. Likewise $B$
+ranges over \emph{defined formula binders} and $C$ over \emph{defined class binders}, for example
+$\exists^{\le1}$, $\exists!$ (formula binders) and the description binder $\iota$ (a class
+binder); each has a name and a binder definition (Section~\ref{sec:axioms}). The
+\emph{primitive} symbols are therefore only membership $\in$, comprehension $\{x\mid\cdot\}$, the
+choice binder $\varepsilon$ and the quantifiers $\forall,\exists$, together with the logical and
+reflective symbols. We write $\Holds(T,\Gamma\vdash\varphi)$ for
+$\Holds((T,\Gamma\vdash\varphi))$.
 
-The binders are $\{x\mid\cdot\}$, $\varepsilon$, $\iota$ (binding a variable of type $\Class$) and
-$\forall,\exists,\exists^{\le1},\exists!$ (binding a typed variable $x{:}A$; the default type is
-$\Class$). Of the theories, $\T$ is the base theory, $\F$ its completion by the theory of a fixed
+Every binder has the same form: it binds a typed variable $x{:}A$ in a formula, and an untyped
+binder $\forall x.\varphi$, $\{x\mid\varphi\}$, \dots\ is the case $A=\Class$. Comprehension,
+$\varepsilon$ and the defined binders are admitted only for $A=\Class$. Of the theories, $\T$ is the base theory, $\F$ its completion by the theory of a fixed
 structure (Section~\ref{sec:semantics}), $\E$ an unspecified elementary metatheory (a parameter),
 and $\W$ an arbitrary theory (a parameter).
 
@@ -200,24 +204,40 @@ infinity (3.57) & $\omega\set$\\
 union (3.100) & $x\set\to\bigcup x\set$ (derivable by Levy's argument; primitive for now)\\
 Tarski's axiom (3.70) & every set is an element of a set-sized universe\\
 global choice (3.119) & $\exists(x{:}\Class)\,(x\set\wedge\varphi)\to\varepsilon x.\varphi\in\{x\mid\varphi\}$, $\varphi$ object-level\\
-description (3.121) & $\iota x.\varphi=\{z\mid\exists!x.\varphi\wedge\exists x\,(\varphi\wedge z\in x)\}$, $\varphi$ object-level, $z\notin\mathrm{FV}(\varphi)$ (definitional)\\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Further primitives (extensions; each to be derived or justified)}}\\
 cardinal order & $|A|\prec|B|\leftrightarrow A\prec B$ (a theorem of the core, assumed for now)\\
 $V$ is a universe & proved as 3.69; kept as a backup axiom, used by no proof\\
 conditional & $\mathsf{if}\ \top\ \mathsf{then}\ a\ \mathsf{else}\ b=a$ and the $\bot$ case (definitional)\\
 $\sigma$, $\zeta$ & the substitution and let axioms of Section~1.3 (eliminable notation)\\
-uniqueness binders & $\exists^{\le1}x.\varphi\leftrightarrow\forall x\,\forall y\,((\varphi\wedge\varphi[y/x])\to x=y)$, $\exists!x.\varphi\leftrightarrow\exists x.\varphi\wedge\exists^{\le1}x.\varphi$ (definitional)\\
 definitions & $\forall\vec v\,(P(\vec v)\leftrightarrow\delta_P)$ and $\forall\vec v\,\forall y\,(y\in f(\vec v)\leftrightarrow\delta_f)$, $\delta$ object-level (conservative)\\
+binder definitions & $Bx.\varphi\leftrightarrow\delta_B[\varphi/P]$ and $Cx.\varphi=\delta_C[\varphi/P]$, $\varphi$ object-level (conservative; below)\\
 \bottomrule
 \end{tabular}
 \end{center}
 Global choice says: if some set satisfies $\varphi$, then $\varepsilon x.\varphi$ is such a set,
 because a member of $\{x\mid\varphi\}$ is a set satisfying $\varphi$. Nothing is said when no set
-satisfies $\varphi$. The description axiom is Quine's definition: if exactly one class satisfies
-$\varphi$, then $\iota x.\varphi$ is that class (also when it is a proper class), otherwise it is
-$\emptyset$; it does not use choice. It is listed under the core only because it is a definition
-of a primitive symbol.
+satisfies $\varphi$.
+
+\paragraph{Binder definitions.} A binder definition of $B$ (or $C$) gives an object-level formula
+$\delta_B$ (or class term $\delta_C$) with no free variable except a \emph{body variable} $P$,
+which occurs only as $P$ itself under a binder of $x$, or as $P[t/x]$. Its instance at a body
+$\varphi$, written $\delta[\varphi/P]$, replaces $P$ by $\varphi$ and $P[t/x]$ by
+$\varphi[t/x]$; the $x$ of $\varphi$ is bound by the binder of $x$ at that place, and no other
+variable of $\varphi$ may be captured (the auxiliary bound variables of $\delta$ are renamed
+instead). One rule, $\mathsf{BinderDef}$, gives every instance. Each definition is conservative:
+replacing $Bx.\varphi$ by $\delta_B[\varphi/P]$ from the inside out removes $B$. The definitions
+of the catalogue are
+\begin{align*}
+\exists^{\le1}x.P&\leftrightarrow\forall x\,\forall y\,((P\wedge P[y/x])\to x=y)
+ &&(\mathsf{DefAtMostOne})\\
+\exists!x.P&\leftrightarrow\exists x.P\wedge\exists^{\le1}x.P &&(\mathsf{DefExistsUnique})\\
+\iota x.P&=\{z\mid\exists!x.P\wedge\exists x\,(P\wedge z\in x)\} &&(\mathsf{DefDescription},\ 3.121)
+\end{align*}
+The last is Quine's definition: if exactly one class satisfies $\varphi$, then $\iota x.\varphi$
+is that class (also when it is a proper class), otherwise it is $\emptyset$; it does not use
+choice. Bounded quantifiers, $\{f(x)\mid x\in A\}$ and indexed unions are further binders of
+this kind once binder definitions take parameters.
 
 Some statements are postulated without a kernel derivation and are marked so on every entry that
 depends on them: the reflective schemata 4.01--4.06, the conditionals 3.22--3.24, and the theorems
@@ -342,13 +362,14 @@ substitution and freeness in \code{04\_subst.ML}; rules and axioms in \code{05\_
 \code{06\_definitions.ML}; the kernel in \code{07\_theorems.ML}, where a statement is accepted only
 as the result of a rule (abstract type \code{Thm}).
 \begin{center}\small
-\begin{tabular}{@{}ll@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.3\textwidth}>{\raggedright\arraybackslash}p{0.65\textwidth}@{}}
 \toprule
 model & SML\\
 \midrule
 $E_s=\Expr{s}$ & \code{'a expression}, with \code{EVar}, \code{EInject}, \code{EAnti}, \code{EEval}, \code{ESubst}, \code{ELet}, \code{EIf}, \code{HQuote}\\
 class terms, formulas & \code{Class\_p}, \code{Truth\_p}; defined symbols \code{CpSymbol}, \code{TpSymbol}\\
-$\varepsilon$, $\iota$, $\{x\mid\cdot\}$ & \code{CpEps}, \code{CpIota}, \code{CpKappa}\\
+$\varepsilon$, $\{x\mid\cdot\}$; binder payload $(x{:}A).\varphi$ & \code{CpEps}, \code{CpKappa}; \code{Fm\_TyBound\_t}\\
+defined binders $B$, $C$ & \code{TpBinder}, \code{CpBinder}; definitions in \code{KernelDefinitions}; rule \code{BinderDef}\\
 types, objects & \code{Huge\_Col}, \code{Small\_Col}; \code{Large\_Obj}, \code{Small\_Obj}\\
 $\Fm_0$ & \code{KernelDefinitions.is\_object\_level\_fm0}\\
 derivation & \code{Prf}, a datatype with one constructor per rule\\
@@ -373,10 +394,11 @@ premise. Both formulations derive the same statements: replacing $\F$ by $\T$ in
 gives a derivation in $\T$, and conversely $\mathsf{Ext}$ is not needed because the axioms are
 already stated in $\F$. Decided by the operator on 2026-12-03.
 
-\item[\textbf{D4.}] \textbf{Three variable wrappers and two binder forms.} \code{Variable\_t},
-\code{LVariable} (untyped class binders: comprehension, $\varepsilon$, $\iota$) and
-\code{TyVariable}$=(x,A)$ (typed binders: quantifiers). \emph{Model:} one binder form
-$(x{:}A).e$, where an untyped binder is the case $A=\Class$. Not yet scheduled.
+\item[\textbf{D4.}] \textbf{Three variable wrappers.} Since 2026-12-03 every binder carries the
+same payload $(x{:}A).\varphi$ (\code{Fm\_TyBound\_t}); the second binder form is gone. Still
+left: besides \code{Variable\_t} and \code{TyVariable}$=(x,A)$, the wrapper \code{LVariable}
+remains for definition parameters and as the input of the builder \code{FmClassBound} used by
+older library code. \emph{Model:} one kind of variable. In progress.
 
 \item[\textbf{D5.}] \textbf{Substitution and let are eliminated in one step.} The axioms $\sigma$
 and $\zeta$ rewrite a whole node through the implicit substitution, and only for object-level
@@ -399,17 +421,13 @@ the demonstration constant \code{Cpc}, and the type formers \code{OpTypeOf}, \co
 \code{OpList}, \code{OpExpression} are in the datatypes but not in the model. Each is to be
 given a place in the model or removed.
 
-\item[\textbf{D11.}] \textbf{Defined binders.} $\iota$, $\exists^{\le1}$ and $\exists!$ are
-defined by defining axioms (\code{IotaDef}, \code{UniqDef}, \code{ExisUniqDef}), each its own
-kernel constructor, because the definition registry cannot bind variables. \emph{Model:} one
-mechanism for defined binders. Decided 2026-12-03 to use defining axioms for now.
 \end{enumerate}
 
 \paragraph{Intended difference D2.} Being object-level is a checked predicate
 (\code{is\_object\_level\_fm0}), not a sort $\Fm_0\subset\Fm$. Kept on purpose to keep the kernel
 small (operator, 2026-11-28 and 2026-12-03); the gate tests the checking algorithm.
 
-The departures fixed so far (D1, D3, D9 and earlier ones) are recorded in \code{docs/decisions.txt}
+The departures fixed so far (D1, D3, D9, D11 and earlier ones) are recorded in \code{docs/decisions.txt}
 and in the git history.
 
 \end{document}

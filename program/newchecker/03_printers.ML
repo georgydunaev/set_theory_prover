@@ -1881,17 +1881,6 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
     ^ (Colorise (ref IRed) ".")
     ^ (Truth.Expression.dStr (flagoff (innerflagoff new_dsz)) f)
   end
-  | CpIota (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), f))) =>
-  let
-    val ty3 = (TClass_Expression)
-    val vty3 = (TyVariable_id (v,ty3))
-    val new_dsz = (addbind vty3 dsz)
-  in
-      (Colorise (ref IPurple) "iota ")
-    ^ (Class.Expression.dStr (mkbound new_dsz) (EVar v))
-    ^ (Colorise (ref IRed) ".")
-    ^ (Truth.Expression.dStr (flagoff (innerflagoff new_dsz)) f)
-  end
   (* [WHY] D11 option 2: a defined class binder, glyph from libs/notation.ML (binder_notation). *)
   | CpBinder (s, Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), f))) =>
   let
@@ -2311,50 +2300,7 @@ end
       )
       (**)
     **)
-    | TpUniq (
-       Fm_TyBound_id (
-         TyBound_id ((**AnyBind**) (vty, f))
-       )
-      ) =>
-      parenf (flag andalso ((innerflag) )) (
-          "!"
-        ^ ""
-        ^ (DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty)
-        ^ quacomma
-        ^ (
-          Truth.Expression.dStr
-          (innerflagon (flagoff 
-            (addbind (anotherexpr vty) dsz)
-          ))
-          f
-          )
-      )
 
-    | TpExisUniq (
-       Fm_TyBound_id (
-         TyBound_id ((**AnyBind**) (vty, f))
-       )
-      ) =>
-      parenf (flag andalso ((innerflag) )) (
-          sExis
-        ^ "!"
-        ^ ""
-        ^ (DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty)
-        ^ quacomma
-        ^ (
-          Truth.Expression.dStr(*.hlp*) 
-          (innerflagon (flagoff
-          (addbind (anotherexpr vty) dsz)
-          ))
-          (*
-          (cur:Nat.t)
-          ((TyVariable_id (v,ty))::bound)
-          (cnt:int)
-          *)
-          f
-          (*true*)
-          )
-      )
 
     (* [WHY] D11 option 2: a defined formula binder, printed like the quantifiers with the glyph
        of libs/notation.ML (binder_notation). *)

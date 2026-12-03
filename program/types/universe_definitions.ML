@@ -811,7 +811,7 @@ val def_uniq_binder_cert : KernelDefinitions.def_cert =
             EInject (HP (TpNeg (EInject (HP (TpIFV (EVar gv,
               EInject (HLT (VFm (Fm_EQuote (EInject (HPEq (EVar nw, EVar nw))))))))))))
           val side = EInject (HP (TpAnd (v_ne_w, EInject (HP (TpAnd (not_ifv_phi gv, not_ifv_phi gw))))))
-          val ant = EInject (HP (TpUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (vz, TClass), phi)))))
+          val ant = EInject (HP (TpBinder ("AtMostOne", Fm_TyBound_id (TyBound_id (TyVariable_id (vz, TClass), phi)))))
           val kon =
             Fora (TyVariable_id (nv, TClass)) (Fora (TyVariable_id (nw, TClass))
               (EInject (HP (TpImpl (EInject (HP (TpAnd (inst nv, inst nw))),
@@ -840,7 +840,7 @@ val def_exis_uniq_binder_cert : KernelDefinitions.def_cert =
       body = fn [LVariable_id gphi, LVariable_id gx] =>
         let
           val ant =
-            EInject (HP (TpExisUniq (
+            EInject (HP (TpBinder ("ExistsUnique", 
               Fm_TyBound_id (TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi)))
             )))
           val kon1 =
@@ -848,7 +848,7 @@ val def_exis_uniq_binder_cert : KernelDefinitions.def_cert =
               Fm_TyBound_id (TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi)))
             )))
           val kon2 =
-            EInject (HP (TpUniq (
+            EInject (HP (TpBinder ("AtMostOne", 
               Fm_TyBound_id (TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi)))
             )))
           val kon = EInject (HP (TpAnd (kon1, kon2)))

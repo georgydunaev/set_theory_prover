@@ -172,7 +172,7 @@ struct
         | "RulOmnis"                    => SOME (Thm.Omnis (Thm.A13 c0))
         | "RulGlobalChoice"             => SOME (Thm.EpsChoiceAx (LBound_id (LVariable_id vx, top)))
         | "RulInT"                      => SOME (Thm.InT (Thm.A13 c0))
-        | "RulDescriptionBinder"        => SOME (Thm.IotaDef top vx vz)
+        | "RulDescriptionBinder"        => SOME (Thm.BinderDef "DefDescription" vx top [vz])
         | _ => NONE
   end
 

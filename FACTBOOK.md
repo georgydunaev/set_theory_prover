@@ -107,14 +107,24 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   `LeftInSoundAx`, `RightInSoundAx`, `PairSetAx`, `SizeLimAx`, `OmegaSetAx`, `TarskiAx`
   (3.70: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD),
   `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (explicit substitution and let, §4),
-  `IotaDef` (3.121 `RulDescriptionBinder`, definite description, a defining axiom:
-  `ιx.φ = {z | ∃!x.φ ∧ ∃x (φ ∧ z ∈ x)}`, the unique class satisfying φ, otherwise ∅),
   `EpsChoiceAx` (3.119 `RulGlobalChoice`, global choice: for object-level φ,
   `(∃x. x set ∧ φ) —→ εx.φ ∈ {x | φ}`, so ε chooses a set satisfying φ when there is one),
   and `UnionSetAx` (3.100 `AxmUnion`: the union of a set is a set). `UnionSetAx` is not
   independent: Azriel Levy's argument derives it from limitation of size, powerset, heredity and
   pairing (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`). It stays primitive until
   that derivation is formalised in the kernel; then it becomes a theorem.
+- Defined binders (D11 option 2, 2026-12-03, `docs/PLAN_4_BINDERS.md`). Besides the primitive
+  binders ∀, ∃, `{x | ·}` and ε, a binder is a *binder symbol* (`TpBinder` for a formula binder,
+  `CpBinder` for a class binder) with a *binder definition* in `KernelDefinitions`: a bound
+  variable x, a body variable P and an object-level right-hand side δ in which P occurs as P (under
+  a binder of x) or as `P⦇t/x⦈`. The one kernel rule `BinderDef` gives `(𝘍, [] ⊢ B x.φ ⟺ δ[φ/P])`
+  (or `=` for a class binder) for object-level φ, capturing only x. The definitions are
+  `DefAtMostOne` (`∃≤1x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) —→ x = y)`), `DefExistsUnique`
+  (`∃!x.P ⟺ ∃x.P ∧ ∃≤1x.P`) and `DefDescription` (3.121, `ιx.P = {z | ∃!x.P ∧ ∃x (P ∧ z ∈ x)}`,
+  Quine: the unique class satisfying the body, otherwise ∅; no choice). They replace the retired
+  rules `UniqDef`, `ExisUniqDef` (#8094) and `IotaDef`. Every binder carries the same payload,
+  a typed variable `(x : A)` and a body (D4); comprehension, ε and the defined binders accept only
+  `A = Class`.
 - `EpsIndAx K` is exactly `(𝒫(K) ⊆ K) —→ (V ⊆ K)` in 𝘍 with empty context. It is the
   ∈-induction principle; do not change its form.
 - Additional primitives that are not standard MK axioms:
@@ -124,9 +134,6 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
     footprint of `3.66` (`ThmOrdinalsCardinal`), `3.69` (`ThmUniversalClassIsUniverse` via
     `v_universe_thm_proof`), and the 11 `V` closure and universe-stage lemmas;
   - `IfTrueAx` / `IfFalseAx`, the conditional `IF φ THEN A ELSE B FI`;
-  - `UniqDef` / `ExisUniqDef`, the defining equivalences of the binders `!` and `∃!`
-    (entries 4.04, 4.05): `(!x. φ) ⟺ ∀x ∀y ((φ ∧ φ[y/x]) —→ x = y)` with `y ≠ x` not free in `φ`,
-    and `(∃!x. φ) ⟺ (∃x. φ) ∧ (!x. φ)`; object-level `φ`, binder of type `Class` (#8094);
   - `VUniverseAx`, "V is a universe". It is a backup only: 3.69 is proved from the axioms above
     (`v_universe_thm_proof`), and no proof uses `VUniverseAx`.
 - **Unchecked postulates.** `KernelDefinitions.new_general_definition` emits a closed body as a

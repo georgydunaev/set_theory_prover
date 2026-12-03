@@ -126,14 +126,16 @@ Conditionals
   postulates.
 
 Binders "at most one" and "exactly one"
-  !x. φ and ∃!x. φ as binders with defining equivalences (DefAtMostOneBinder,
-  DefExistsUniqueBinder). Kind N. Status: unchecked postulates.
+  ∃≤1x. φ and ∃!x. φ as defined binders: binder definitions DefAtMostOne and DefExistsUnique,
+  used through the kernel rule BinderDef (2026-12-03). Kind D (definitional, conservative). The
+  reflective schemata 4.04 DefAtMostOneBinder and 4.05 DefExistsUniqueBinder about quoted
+  formulas remain unchecked postulates (kind N).
 
 Descriptions
   The binders ι (definite description) and ε (indefinite description) on classes. Kernel:
-  CpIota, CpEps. ε is part of the core: EpsChoiceAx (3.119) says that εx.φ is a set satisfying
-  φ when some set does; nothing is said otherwise. ι is defined by the defining axiom IotaDef
-  (3.121, Quine): ιx.φ = {z | ∃!x.φ ∧ ∃x (φ ∧ z ∈ x)}, the unique class satisfying φ, otherwise
+  CpBinder "Description", CpEps. ε is part of the core: EpsChoiceAx (3.119) says that εx.φ is a
+  set satisfying φ when some set does; nothing is said otherwise. ι is the defined binder of the
+  binder definition DefDescription (3.121, Quine, rule BinderDef): ιx.φ = {z | ∃!x.φ ∧ ∃x (φ ∧ z ∈ x)}, the unique class satisfying φ, otherwise
   the empty class. Kind D (definitional); no choice is used.
 
 3.3 Types.

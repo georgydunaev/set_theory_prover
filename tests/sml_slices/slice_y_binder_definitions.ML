@@ -23,10 +23,10 @@ struct
   val amo_rhs = Fora (tv vx) (Fora (tv vy)
                   (hp (TpImpl (hp (TpAnd (P, Pat (EVar vy))), eq (EVar vx) (EVar vy)))))
   val _ = KernelDefinitions.new_formula_binder_definition
-            {name = "SliceAtMostOne", var = vx, body_var = vP, aux_bound = [vy], rhs = amo_rhs}
+            {name = "SliceAtMostOne", symbol = "SliceAtMostOne", var = vx, body_var = vP, aux_bound = [vy], rhs = amo_rhs}
   (* a class binder:  C x.P = {x | P} *)
   val _ = KernelDefinitions.new_class_binder_definition
-            {name = "SliceCollect", var = vx, body_var = vP, aux_bound = [],
+            {name = "SliceCollect", symbol = "SliceCollect", var = vx, body_var = vP, aux_bound = [],
              rhs = EInject (HC (CpKappa (bnd vx P)))}
 
   fun mem a b = hp (TpIn (EVar a, EVar b))
@@ -43,7 +43,7 @@ struct
                        (EInject (HC (CpKappa (bnd vx (mem vx va))))))
 
   fun reg name rhs = KernelDefinitions.new_formula_binder_definition
-                       {name = name, var = vx, body_var = vP, aux_bound = [vy], rhs = rhs}
+                       {name = name, symbol = name, var = vx, body_var = vP, aux_bound = [vy], rhs = rhs}
   val results = [
     ("instance at x, body x in a", Thm.Stmt_Expression th1 = want1),
     ("instance renamed to z and X", Thm.Stmt_Expression th2 = want2),
@@ -63,6 +63,9 @@ struct
     ("refuse a forged BinderDef proof of an unregistered binder",
        rejected (fn () => ignore (Thm.derive (BinderDef_prf "Nope" vx (mem vx va) [vy])))),
     ("refuse a second definition of a name", rejected (fn () => reg "SliceAtMostOne" amo_rhs)),
+    ("refuse a second definition of a symbol",
+       rejected (fn () => KernelDefinitions.new_formula_binder_definition
+         {name = "SliceOther", symbol = "SliceAtMostOne", var = vx, body_var = vP, aux_bound = [vy], rhs = amo_rhs})),
     ("refuse a free variable in the right-hand side",
        rejected (fn () => reg "SliceBadFree" (Fora (tv vx) (hp (TpAnd (P, mem vx va)))))),
     ("refuse the body outside a binder of x", rejected (fn () => reg "SliceBadOutside" P)),

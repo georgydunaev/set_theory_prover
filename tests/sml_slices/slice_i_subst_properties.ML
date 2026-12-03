@@ -42,8 +42,8 @@ struct
   val binders : (string * (Variable -> Truth.Expression -> Truth.Expression)) list = [
     ("forall", fn v => fn b => Fora (TyVariable_id (v, TClass)) b),
     ("exists", fn v => fn b => Exis (TyVariable_id (v, TClass)) b),
-    ("at-most-one", fn v => fn b => EInject (HP (TpUniq (tyb v b)))),
-    ("exists-unique", fn v => fn b => EInject (HP (TpExisUniq (tyb v b)))),
+    ("at-most-one", fn v => fn b => EInject (HP (TpBinder ("AtMostOne", tyb v b)))),
+    ("exists-unique", fn v => fn b => EInject (HP (TpBinder ("ExistsUnique", tyb v b)))),
     ("comprehension", fn v => fn b => asFm (CKappa (lb v b))),
     ("epsilon", fn v => fn b => asFm (CEps (lb v b))),
     ("iota", fn v => fn b => asFm (CIota (lb v b))),

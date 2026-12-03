@@ -222,7 +222,7 @@ if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/sli
 
 step "4v. MKTD1 defined binders and rule BinderDef (slice y)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_y_binder_definitions.ML </dev/null > "${TMP}/y.log" 2>&1) \
-   && grep -q "^slice_y: 18/18 passed" "${TMP}/y.log"; then ok; else bad "${TMP}/y.log"; fi
+   && grep -q "^slice_y: 19/19 passed" "${TMP}/y.log"; then ok; else bad "${TMP}/y.log"; fi
 
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
