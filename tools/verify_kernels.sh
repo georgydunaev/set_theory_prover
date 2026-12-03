@@ -40,9 +40,14 @@ esac
 mkdir -p "${REPO}/build" || exit 1
 exec 9>"${REPO}/build/kernel-gate.lock"
 flock -n 9 || { echo "Another kernel verification is running" >&2; exit 1; }
-# [WHY] 4 GiB container: never beside a detached regeneration (tools/regen_site_detached.sh).
-exec 8>"${REPO}/build/poly.lock"
-flock -n 8 || { echo "A detached Poly/ML job holds build/poly.lock (bash tools/regen_site_detached.sh --status)" >&2; exit 1; }
+# [WHY] 4 GiB container: never beside the detached testing run (tools/regen_site_detached.sh),
+# which sets OBELISK_POLY_LOCK_HELD for its own gate. Not needed with 8 GiB or more.
+MEM_MAX="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)"
+if [ -z "${OBELISK_POLY_LOCK_HELD:-}" ] && [ -d /botworkspace/testing ] \
+   && [ "${MEM_MAX}" != max ] && [ "${MEM_MAX}" -lt 8589934592 ]; then
+  exec 8>/botworkspace/testing/poly.lock
+  flock -n 8 || { echo "The detached testing run is using Poly/ML (4 GiB limit); see bash tools/regen_site_detached.sh --status" >&2; exit 1; }
+fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "${TMP}"' EXIT
 python3 "${REPO}/tools/kernel_pass.py" begin "${TMP}/sources.json" || exit 1

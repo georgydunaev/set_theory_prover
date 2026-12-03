@@ -14,7 +14,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Full MKTD1 load (every entry and proof) | `bash tools/verify_kernels.sh --full`, or `cd program && poly -q --maxheap 3300 --use newchecker/all.ML </dev/null` | ~6-7 min, run detached |
 | MKTD2 library, `.nbg` programs and bridge | `poly -q --maxheap 1500 --use variants/variant2_higher_order/higher_order_assistant.ML </dev/null` | <2 min |
 | Regenerate the website (`../obeliskproofassistant.github.io/generated/`) | `cd program && poly -q --maxheap 3300 --use export_theory_db.ML </dev/null` | ~7 min, detached; do not edit sources while it runs |
-| Regenerate, check, commit and push the website without waiting (gate + export + checks on a frozen worktree of `<commit>`, default `HEAD`; the main checkout stays editable) | `bash tools/regen_site_detached.sh [--full] [<commit>]`; result: `bash tools/regen_site_detached.sh --status` | returns at once; ~10-20 min in the background |
+| Test and regenerate without waiting: gate + export + checks in clones under `/botworkspace/testing/` reset to the latest `gitlab/main`, then commit and push the generated files | `bash tools/regen_site_detached.sh [--full]`; result: `bash tools/regen_site_detached.sh --status` | returns at once; ~5-20 min in the background |
 | Regenerate the MKTD2 axiom footprint | `poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null` | <1 min |
 | Build the model articles `docs/models/mktd{1,2}_model.tex`; `--publish` copies the PDFs to `../obeliskproofassistant.github.io/articles/`; `--lean` also builds the Lean aid `formal/lean/` | `bash tools/build_models.sh [--publish] [--lean]` | <1 min |
 | Optional Python tests (not part of the gate; each drives Poly/ML, run one at a time) | `python3 -m unittest tests/test_<name>.py` | seconds to ~4 min each |
@@ -23,10 +23,13 @@ large Poly/ML jobs at once (4 GiB container limit).
 
 After regenerating, commit the website repository separately.
 
-**Do not wait for regeneration** (operator, 2026-12-03). At the end of a task, commit, start
-`tools/regen_site_detached.sh` and finish the report; check `--status` at the start of the next
-step and report a failure then. While it runs it holds `build/poly.lock`, and
-`tools/verify_kernels.sh` refuses to start beside it (4 GiB limit): do non-Poly work meanwhile.
+**Do not wait for regeneration** (operator, 2026-12-03). At the end of a task, commit, push,
+start `tools/regen_site_detached.sh` and finish the report; check `--status` at the start of the
+next step and report a failure then. The run works only in `/botworkspace/testing/` (its own
+clones of this repository, `foundations` and the site, synced through GitLab), so editing and
+committing here go on meanwhile; pull to receive its generated-file commits. The only shared
+thing is memory: while the run uses Poly/ML, a foreground `tools/verify_kernels.sh` refuses to
+start (`testing/poly.lock`) unless the container has at least 8 GiB.
 
 **Gate policy.** Run the quick gate before every commit that touches `program/`. Run `--full`
 only when a library file under `program/types/` changed in a way the quick gate does not load,
