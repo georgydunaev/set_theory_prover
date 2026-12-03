@@ -53,6 +53,22 @@ an isolated build snapshot. To wait for a detached job, record its PID (`echo $!
 use `pgrep -f "<its command line>"`, because the pattern also matches the waiting loop itself and
 the loop never ends.
 
+**Two remotes, one history** (operator, 2026-12-03). `main` is written through gitlab (this
+container, the regeneration run) and through GitHub (agents on machines without gitlab
+access). The host's `scripts/pushingwatchdog.sh` merges the two both ways; a real conflict
+becomes a report in `GlobalTickets/`. To keep conflicts away:
+- Do not commit generated outputs: the files marked `merge=generated` in `.gitattributes` here,
+  `generated/` in `foundations` and in the site. Generate them locally to look at them if you
+  like, but leave them uncommitted. `tools/regen_site_detached.sh` is the only writer.
+- Every clone sets the driver once (agents without gitlab, too):
+  `git config merge.generated.driver true`. A merge then keeps one side of a generated file
+  instead of conflicting, and the next regeneration rewrites it. (The scripts here set it
+  themselves; the regeneration run's clones use `cp %B %A`, which keeps the new output.)
+- Merge, do not rebase, commits that are already on the other remote (rebasing copies them
+  under new ids). `scripts/hostramdisk_workspace.sh pull` does this automatically.
+- Agents without gitlab access: `git pull` from GitHub before starting and push small commits
+  often, so the two sides drift apart as little as possible.
+
 ## Module boundaries
 
 - **MKTD1 trusted base:** `program/newchecker/00_preamble.ML` to `07_theorems.ML` and
