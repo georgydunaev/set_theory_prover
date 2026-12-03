@@ -19,6 +19,9 @@ git remotes, credentials, containers or scanning tools; that work stays with oth
 
 ## Common rules for every task
 
+- Keep commits to one topic, with a descriptive message; commit task records separately from code and documentation. Do not rewrite published history.
+- Before committing, inspect `git ls-files ':(attr:merge=generated)'` and the staged paths. Generated reports belong to the regeneration workflow, unless the user explicitly requests their commit.
+- Preserve meaningful code, proofs, documents and ticket evidence. The user's 2026-12-03 instruction supersedes deletion steps in these reviews: pause disputed removal work rather than remove material; continuing review and non-destructive repairs is authorized.
 - Do not write "verified", "proved" or "complete" unless you ran the check named in the task.
   Paper arguments are called "paper proof" until a kernel checks them.
 - Never weaken a proved theorem or change a kernel axiom. `EpsIndAx` keeps its form.
@@ -48,3 +51,5 @@ git remotes, credentials, containers or scanning tools; that work stays with oth
 
 Order: 08, 09, 10, 11 first (review findings of 2026-12-03), then 07 (it is read-only and finds errors the others would build on), then 01, 05, 02,
 03, 04, 06; 12 when ASTRA-08 is decided.
+
+Existing implementations are retained as the compatibility baseline, not endorsed as a proof of their semantics. New mathematical features remain paused. Documentation and behavior-preserving cleanup may proceed; do not infer permission to remove features or weaken rules from a ticket.
