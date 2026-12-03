@@ -2450,53 +2450,9 @@ end
       parenf (innerflag) (
         (Class.Expression.dStr dsz t )^" set"
       )
-    | TpProper t =>
-      parenf (innerflag) (
-        (Class.Expression.dStr dsz t )^" proper"
-      )
     | TpUniverse t =>
       parenf (innerflag) (
         (Class.Expression.dStr dsz t )^" universe"
-      )
-    | TpConcentrated t =>
-      parenf (innerflag) (
-        (Class.Expression.dStr dsz t)
-        ^" concentrated set values"
-      )
-    | TpSingleton t =>
-      parenf (innerflag) (
-        (Class.Expression.dStr dsz t)
-        ^" singleton"
-      )
-    | TpFlat t =>
-      parenf (innerflag) (
-        (Class.Expression.dStr dsz t)
-        ^" flat proper values"
-      )
-    | TpFamily t =>
-      parenf (innerflag) (
-        (Class.Expression.dStr dsz t)
-        ^" family"
-      )
-    | TpSetValued t =>
-      parenf (innerflag) (
-        (Class.Expression.dStr dsz t)
-        ^" set-valued"
-      )
-    | TpInjective t =>
-      parenf (innerflag) (
-        (Class.Expression.dStr dsz t)
-        ^" injective"
-      )
-    | TpClassFunc t =>
-      parenf (innerflag) (
-        (Class.Expression.dStr dsz t)
-        ^" class-function"
-      )
-    | TpFunc t =>
-      parenf (innerflag) (
-          (Class.Expression.dStr dsz t)
-        ^ " function"
       )
     | TpSub (t1,t2) =>
       parenf (innerflag) (*flag*) (
@@ -2651,8 +2607,8 @@ end
         val argStrs = List.map (Large.Obj.Expression.dStr dsz) vals
       in
         case (isInfix, argStrs) of
-            (true, [a1, a2]) => "(" ^ a1 ^ " " ^ Colorise_Pred_Symb s ^ " " ^ a2 ^ ")"
-          | (true, [a1]) => "(" ^ a1 ^ " " ^ Colorise_Pred_Symb s ^ ")"
+            (true, [a1, a2]) => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb s ^ " " ^ a2)
+          | (true, [a1]) => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb s)
           | (_, []) => Colorise_Pred_Symb s
           | _ => Colorise_Pred_Symb s ^ "(" ^ String.concatWith "," argStrs ^ ")"
       end

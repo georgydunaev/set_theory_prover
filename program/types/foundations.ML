@@ -1657,10 +1657,8 @@ fun isProper_def_fm () = (
     open GlobVar;
 
     val ant = (
-      (EInject (HP (TpProper
-      (
+      (EInject (HPProper (
         (EVar vK)
-      )
       )))
     );
     
@@ -3488,9 +3486,7 @@ fun is_singleton_def_entry_fm () = (
     open GlobVar;
 
     val ant = (
-          (EInject (HP (TpSingleton
-            (EVar vs)
-          )))
+          (EInject (HPSingleton (EVar vs)))
     );
 
 
@@ -3535,9 +3531,7 @@ fun is_set_valued_def_entry_fm () = (
     open GlobVar;
 
     val ant = (
-          (EInject (HP (TpSetValued
-            (EVar vF)
-          )))
+          (EInject (HPSetValued (EVar vF)))
     );
 
 
@@ -3603,9 +3597,7 @@ fun has_concentrated_def_entry_fm () = (
     open GlobVar;
 
     val ant = (
-          (EInject (HP (TpConcentrated
-            (EVar vF)
-          )))
+          (EInject (HPConcentrated (EVar vF)))
     );
 
 
@@ -3635,8 +3627,7 @@ fun has_concentrated_def_entry_fm () = (
 
 (*** WRONG
     val con2 = (
-          (EInject (HP (TpSingleton
-          (EInject (HC (CpImage
+          (EInject (HPSingleton (EInject (HC (CpImage
           (
             (EVar vF)
           ,
@@ -3644,8 +3635,7 @@ fun has_concentrated_def_entry_fm () = (
               (EVar vx)
             )))
           )
-          )))
-          )))
+          )))))
     );
 ***)
     val con2 = (
@@ -3722,9 +3712,7 @@ fun flat_def_entry_fm () = (
     open GlobVar;
     
     val ant = (
-          (EInject (HP (TpFlat
-            (EVar vF)
-          )))
+          (EInject (HPFlat (EVar vF)))
     );
 
     val con0 = (
@@ -3740,15 +3728,13 @@ fun flat_def_entry_fm () = (
     );
 
     val con1 = (
-          (EInject (HP (TpProper
-          (EInject (HC (CpValOf
+          (EInject (HPProper (EInject (HC (CpValOf
           (
             (EVar vF)
           ,
             (EVar vx)
           )
-          )))
-          )))
+          )))))
     );
 
 
@@ -3771,10 +3757,8 @@ fun flat_def_entry_fm () = (
             )
             )))
           ,
-            (EInject (HP (TpSingleton
-            (
+            (EInject (HPSingleton (
               (EVar vb)
-            )
             )))
           )
           )))
@@ -3822,23 +3806,17 @@ fun family_def_entry_fm () = (
     open GlobVar;
     
     val ant = (
-          (EInject (HP (TpFamily
-            (EVar vF)
-          )))
+          (EInject (HPFamily (EVar vF)))
     );
 
 
     val con1 = (
-          (EInject (HP (TpConcentrated
-            (EVar vF)
-          )))
+          (EInject (HPConcentrated (EVar vF)))
     );
 
 
     val con2 = (
-          (EInject (HP (TpFlat
-            (EVar vF)
-          )))
+          (EInject (HPFlat (EVar vF)))
     );
 
     
@@ -3874,23 +3852,17 @@ fun class_function_def_entry_fm () = (
     open GlobVar;
 
     val ant = (
-          (EInject (HP (TpClassFunc
-            (EVar vF)
-          )))
+          (EInject (HPClassFunc (EVar vF)))
     );
 
 
     val con1 = (
-          (EInject (HP (TpFamily
-            (EVar vF)
-          )))
+          (EInject (HPFamily (EVar vF)))
     );
 
 
     val con2 = (
-          (EInject (HP (TpSetValued
-            (EVar vF)
-          )))
+          (EInject (HPSetValued (EVar vF)))
     );
     
     val kon = (
@@ -3904,9 +3876,7 @@ fun class_function_def_entry_fm () = (
     );
 (* no need here
     val con3 = (
-          (EInject (HP (TpInjective
-            (EVar vF)
-          )))
+          (EInject (HPInjective (EVar vF)))
     );
 
     val newkon = (
@@ -3944,36 +3914,26 @@ fun injective_def_entry_fm () = (
     open GlobVar;
 
     val ant = (
-          (EInject (HP (TpInjective
-            (EVar vF)
-          )))
+          (EInject (HPInjective (EVar vF)))
     );
 
     (** PREVIOUS (before adaptation to DefInjectiveClassFunction):
     val con1 = (
-          (EInject (HP (TpFamily
-            (EVar vF)
-          )))
+          (EInject (HPFamily (EVar vF)))
     );
 
 
     val con2 = (
-          (EInject (HP (TpSetValued
-            (EVar vF)
-          )))
+          (EInject (HPSetValued (EVar vF)))
     );
     **)
     val kon = (
-          (EInject (HP (TpClassFunc
-            (EVar vF)
-          )))
+          (EInject (HPClassFunc (EVar vF)))
     );
 
     (**
     val con3 = (
-          (EInject (HP (TpInjective
-            (EVar vF)
-          )))
+          (EInject (HPInjective (EVar vF)))
     );
     **)
     val con3 = (
@@ -4082,16 +4042,12 @@ fun function_def_entry_fm () = (
     open GlobVar;
 
     val ant = (
-          (EInject (HP (TpFunc
-            (EVar vf)
-          )))
+          (EInject (HPFunc (EVar vf)))
     );
 
 
     val con1 = (
-          (EInject (HP (TpClassFunc
-            (EVar vf)
-          )))
+          (EInject (HPClassFunc (EVar vf)))
     );
 
 
@@ -4452,7 +4408,7 @@ fun family_eval_thm_entry_fm () = (
       (
         (EInject (HP (TpAnd
         (
-          (EInject (HP (TpFamily (EVar vF))))
+          (EInject (HPFamily (EVar vF)))
         ,
           (EInject (HP (TpIn
           (
@@ -4515,7 +4471,7 @@ fun sigma_model_def_entry_fm () = (
       (
       (EInject (HP (TpImpl
       (
-        (EInject (HP (TpFamily (EVar vB))))
+        (EInject (HPFamily (EVar vB)))
       ,
         (EInject (HP (TpIff
         (
@@ -4616,11 +4572,11 @@ fun pi_predicate_model_def_entry_fm () = (
       (
         (EInject (HP (TpAnd
         (
-          (EInject (HP (TpFamily (EVar vB))))
+          (EInject (HPFamily (EVar vB)))
         ,
           (EInject (HP (TpAnd
           (
-            (EInject (HP (TpFamily (EVar vf))))
+            (EInject (HPFamily (EVar vf)))
           ,
             (EInject (HP (TpAnd
             (
@@ -4717,9 +4673,7 @@ fun lesseq_def_entry_fm () = (
       (
         (EInject (HP (TpAnd
         (
-          (EInject (HP (TpClassFunc
-            (EVar vf)
-          )))
+          (EInject (HPClassFunc (EVar vf)))
         ,
           (EInject (HP (TpSub
           (
@@ -4751,9 +4705,7 @@ fun lesseq_def_entry_fm () = (
     );
 
     val con3 = (
-          (EInject (HP (TpInjective
-            (EVar vf)
-          )))
+          (EInject (HPInjective (EVar vf)))
     );
 
     val newkon = (

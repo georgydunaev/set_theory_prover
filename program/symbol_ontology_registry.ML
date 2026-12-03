@@ -533,7 +533,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefIsSet"])
     | "proper-pred.html" =>
-        ("HP (TpProper of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"proper\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPProper]",
          "1. Class term K : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefIsProperClass"])
@@ -608,7 +608,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Unary Mixfix Functional Symbol {a} (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefSingletonSet"])
     | "singleton-pred.html" =>
-        ("HP (TpSingleton of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"singleton\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPSingleton]",
          "1. Class term s : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefIsSingleton"])
@@ -628,37 +628,37 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Binary Functional Symbol opairK(a, b) (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefKuratowskiPair"])
     | "set-valued-pred.html" =>
-        ("HP (TpSetValued of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"set-valued\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPSetValued]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Hyphenated Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefIsSetValued"])
     | "concentrated-pred.html" =>
-        ("HP (TpConcentrated of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"concentrated set values\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPConcentrated]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ gEmDash ^ " Single Multi-Word Unary Postfix Predicate Symbol 'concentrated set values' (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefHasConcentratedValues"])
     | "flat-pred.html" =>
-        ("HP (TpFlat of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"flat proper values\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFlat]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ gEmDash ^ " Single Multi-Word Unary Postfix Predicate Symbol 'flat proper values' (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefFlatValues"])
     | "family-pred.html" =>
-        ("HP (TpFamily of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"family\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFamily]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Postfix Predicate Symbol (Set-and-Class-Valued Family, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefFamily"])
     | "class-func-pred.html" =>
-        ("HP (TpClassFunc of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"class-function\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassFunc]",
          "1. Family class term F : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Hyphenated Postfix Predicate Symbol (Class-Function, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefClassFunction"])
     | "injective-pred.html" =>
-        ("HP (TpInjective of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"injective\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPInjective]",
          "1. Class-function term F : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Postfix Predicate Symbol (Injectivity, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefInjectiveClassFunction"])
     | "func-pred.html" =>
-        ("HP (TpFunc of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"function\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFunc]",
          "1. Class-function term f : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Postfix Predicate Symbol (Set-Sized Function, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefSetFunction"])

@@ -424,7 +424,12 @@ registry. The display is generated from the definition (``define, then generate'
 (\code{DefTightClass}); \code{TpHereditary}, \code{TpPowerful}, \code{TpPairful}
 (\code{DefHereditaryClass}, \code{DefPowerfulClass}, \code{DefPairfulClass}); \code{TpTrans},
 \code{TpInd}, \code{TpOrd}, \code{TpCard} (\code{DefTransitiveClass}, \code{DefInductiveClass},
-\code{DefOrdinalClass}, \code{DefIsCardinal}); all 2026-12-03.
+\code{DefOrdinalClass}, \code{DefIsCardinal}); the postfix predicates \code{TpProper},
+\code{TpSingleton} and the notions of families \code{TpFlat}, \code{TpConcentrated},
+\code{TpFamily}, \code{TpSetValued}, \code{TpInjective}, \code{TpClassFunc}, \code{TpFunc}
+(\code{TpSymbol} with the postfix flag); all 2026-12-03. Still built in: \code{TpEq},
+\code{TpSet}, \code{TpUniverse}, \code{TpLess} (named by kernel axioms, migrated last),
+\code{TpSub}, \code{TpLessEq} and the class operators of \code{Class\_p}.
 
 \item[\textbf{D4.}] \textbf{Three variable wrappers and two binder forms.}
 \code{Variable\_t}, \code{LVariable} (for untyped class binders, \code{LBound}) and

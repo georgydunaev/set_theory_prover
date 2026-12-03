@@ -30,7 +30,7 @@ val nbg_extra_word_symbols : (string * string * string * string) list = [
   ("ValOf", "symbols/valof-op.html", "Evaluation of a function/family (ValOf, AST constructor: CpValOf)", "\\mathsf{ValOf}"),
   ("Image", "symbols/image-op.html", "Relational image f[A] (Image, AST constructor: CpImage)", "\\mathsf{Image}"),
   ("IsSet", "symbols/set-pred.html", "Sethood predicate IsSet(x) (AST constructor: TpSet)", "\\mathsf{IsSet}"),
-  ("IsProper", "symbols/proper-pred.html", "Proper class predicate IsProper (AST constructor: TpProper)", "\\mathsf{IsProper}"),
+  ("IsProper", "symbols/proper-pred.html", "Proper class predicate IsProper (MKTD1 head: TpSymbol \"proper\")", "\\mathsf{IsProper}"),
   ("UnivV", "symbols/universal-class-const.html", "Universal class V (AST constructor: CpSets)", "\\mathbf{V}"),
   ("EmptySet", "symbols/emptyset-const.html", "Empty set / class (AST constructor: CpEmptySet)", "\\emptyset"),
   ("UPair", "symbols/upair-op.html", "Unordered pair {x, y} (AST constructor: CpUPair)", "\\mathsf{UPair}"),

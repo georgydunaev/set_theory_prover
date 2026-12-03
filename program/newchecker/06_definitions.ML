@@ -204,16 +204,7 @@ struct
              | TpLess (a, b) => free_vars_class bound a @ free_vars_class bound b
              | TpLessEq (a, b) => free_vars_class bound a @ free_vars_class bound b
              | TpSet a => free_vars_class bound a
-             | TpProper a => free_vars_class bound a
              | TpUniverse a => free_vars_class bound a
-             | TpSingleton a => free_vars_class bound a
-             | TpFlat a => free_vars_class bound a
-             | TpConcentrated a => free_vars_class bound a
-             | TpFamily a => free_vars_class bound a
-             | TpSetValued a => free_vars_class bound a
-             | TpInjective a => free_vars_class bound a
-             | TpClassFunc a => free_vars_class bound a
-             | TpFunc a => free_vars_class bound a
              | TpSymbol (_, _, vals) =>
                  List.concat
                    (List.map
@@ -327,16 +318,7 @@ struct
              | TpLess (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
              | TpLessEq (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
              | TpSet a => is_object_level_class0 a
-             | TpProper a => is_object_level_class0 a
              | TpUniverse a => is_object_level_class0 a
-             | TpSingleton a => is_object_level_class0 a
-             | TpFlat a => is_object_level_class0 a
-             | TpConcentrated a => is_object_level_class0 a
-             | TpFamily a => is_object_level_class0 a
-             | TpSetValued a => is_object_level_class0 a
-             | TpInjective a => is_object_level_class0 a
-             | TpClassFunc a => is_object_level_class0 a
-             | TpFunc a => is_object_level_class0 a
              | TpSymbol (_, _, vals) =>
                  List.all
                    (fn EInject (HLO (VClass c)) => is_object_level_class0 c
@@ -446,16 +428,7 @@ struct
              | TpLess (a, b) => class_contains_class target a orelse class_contains_class target b
              | TpLessEq (a, b) => class_contains_class target a orelse class_contains_class target b
              | TpSet a => class_contains_class target a
-             | TpProper a => class_contains_class target a
              | TpUniverse a => class_contains_class target a
-             | TpSingleton a => class_contains_class target a
-             | TpFlat a => class_contains_class target a
-             | TpConcentrated a => class_contains_class target a
-             | TpFamily a => class_contains_class target a
-             | TpSetValued a => class_contains_class target a
-             | TpInjective a => class_contains_class target a
-             | TpClassFunc a => class_contains_class target a
-             | TpFunc a => class_contains_class target a
              | TpSymbol (_, _, vals) =>
                  List.exists
                    (fn EInject (HLO (VClass c)) => class_contains_class target c
@@ -487,16 +460,7 @@ struct
           (case (hp1, hp2) of
                (TpEq _, TpEq _) => true
              | (TpSet _, TpSet _) => true
-             | (TpProper _, TpProper _) => true
              | (TpUniverse _, TpUniverse _) => true
-             | (TpSingleton _, TpSingleton _) => true
-             | (TpFlat _, TpFlat _) => true
-             | (TpConcentrated _, TpConcentrated _) => true
-             | (TpFamily _, TpFamily _) => true
-             | (TpSetValued _, TpSetValued _) => true
-             | (TpInjective _, TpInjective _) => true
-             | (TpClassFunc _, TpClassFunc _) => true
-             | (TpFunc _, TpFunc _) => true
              | (TpSub _, TpSub _) => true
              | (TpLess _, TpLess _) => true
              | (TpLessEq _, TpLessEq _) => true
@@ -569,16 +533,7 @@ struct
                | TpLess (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
                | TpLessEq (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
                | TpSet a => class_contains_pred_head lhs_sample a
-               | TpProper a => class_contains_pred_head lhs_sample a
                | TpUniverse a => class_contains_pred_head lhs_sample a
-               | TpSingleton a => class_contains_pred_head lhs_sample a
-               | TpFlat a => class_contains_pred_head lhs_sample a
-               | TpConcentrated a => class_contains_pred_head lhs_sample a
-               | TpFamily a => class_contains_pred_head lhs_sample a
-               | TpSetValued a => class_contains_pred_head lhs_sample a
-               | TpInjective a => class_contains_pred_head lhs_sample a
-               | TpClassFunc a => class_contains_pred_head lhs_sample a
-               | TpFunc a => class_contains_pred_head lhs_sample a
                | TpSymbol (_, _, vals) =>
                    List.exists
                      (fn EInject (HLO (VClass c)) => class_contains_pred_head lhs_sample c
@@ -639,34 +594,7 @@ struct
                TpSet a =>
                  if is_bare_var_class a then ()
                  else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpProper a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
              | TpUniverse a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpSingleton a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpFlat a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpConcentrated a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpFamily a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpSetValued a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpInjective a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpClassFunc a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpFunc a =>
                  if is_bare_var_class a then ()
                  else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
              | TpEq (a, b) =>
@@ -1095,16 +1023,7 @@ struct
              | TpLess (a, b) => TpLess (rename_class rv a, rename_class rv b)
              | TpLessEq (a, b) => TpLessEq (rename_class rv a, rename_class rv b)
              | TpSet a => TpSet (rename_class rv a)
-             | TpProper a => TpProper (rename_class rv a)
              | TpUniverse a => TpUniverse (rename_class rv a)
-             | TpSingleton a => TpSingleton (rename_class rv a)
-             | TpFlat a => TpFlat (rename_class rv a)
-             | TpConcentrated a => TpConcentrated (rename_class rv a)
-             | TpFamily a => TpFamily (rename_class rv a)
-             | TpSetValued a => TpSetValued (rename_class rv a)
-             | TpInjective a => TpInjective (rename_class rv a)
-             | TpClassFunc a => TpClassFunc (rename_class rv a)
-             | TpFunc a => TpFunc (rename_class rv a)
              | TpSymbol (name, flag, args) => TpSymbol (name, flag, List.map (rename_value rv) args)
              | _ => raise KernelDefinitionError "Unsupported formula syntax in definition instantiation."))
       | EIf (p, q, r) => EIf (rename_truth rv p, rename_truth rv q, rename_truth rv r)
@@ -1373,7 +1292,7 @@ val def_proper_class_cert : KernelDefinitions.def_cert =
       name = "DefIsProperClass",
       params = [LVariable_id vK],
       extra_bound = [],
-      lhs = fn [K] => EInject (HP (TpProper K))
+      lhs = fn [K] => EInject (HPProper K)
              | _ => raise (excErr "DefIsProperClass: arity mismatch"),
       rhs = fn [K] => (fn _ =>
         EInject (HP (TpNeg (EInject (HP (TpSet K))))))
@@ -1634,7 +1553,7 @@ val def_is_singleton_cert : KernelDefinitions.def_cert =
       name = "DefIsSingleton",
       params = [LVariable_id vs],
       extra_bound = [LVariable_id vx],
-      lhs = fn [s] => EInject (HP (TpSingleton s))
+      lhs = fn [s] => EInject (HPSingleton s)
              | _ => raise (excErr "DefIsSingleton: arity mismatch"),
       rhs = fn [s] => (fn [LVariable_id x] =>
         EInject (HP (TpExisUniq (Fm_TyBound_id (TyBound_id (
@@ -1656,7 +1575,7 @@ val def_set_valued_cert : KernelDefinitions.def_cert =
       name = "DefIsSetValued",
       params = [LVariable_id vF],
       extra_bound = [LVariable_id vx],
-      lhs = fn [F] => EInject (HP (TpSetValued F))
+      lhs = fn [F] => EInject (HPSetValued F)
              | _ => raise (excErr "DefIsSetValued: arity mismatch"),
       rhs = fn [F] => (fn [LVariable_id x] =>
         Fora (TyVariable_id (x, TClass))
@@ -1680,7 +1599,7 @@ val def_has_concentrated_cert : KernelDefinitions.def_cert =
       name = "DefHasConcentratedValues",
       params = [LVariable_id vF],
       extra_bound = [LVariable_id vx, LVariable_id vy],
-      lhs = fn [F] => EInject (HP (TpConcentrated F))
+      lhs = fn [F] => EInject (HPConcentrated F)
              | _ => raise (excErr "DefHasConcentratedValues: arity mismatch"),
       rhs = fn [F] => (fn [LVariable_id x, LVariable_id y] =>
         Fora (TyVariable_id (x, TClass))
@@ -1710,18 +1629,18 @@ val def_flat_cert : KernelDefinitions.def_cert =
       name = "DefFlatValues",
       params = [LVariable_id vF],
       extra_bound = [LVariable_id vx, LVariable_id vb],
-      lhs = fn [F] => EInject (HP (TpFlat F))
+      lhs = fn [F] => EInject (HPFlat F)
              | _ => raise (excErr "DefFlatValues: arity mismatch"),
       rhs = fn [F] => (fn [LVariable_id x, LVariable_id b] =>
         Fora (TyVariable_id (x, TClass))
           (EInject (HP (TpImpl (
             EInject (HP (TpIn (EVar x, EInject (HC (CpDom F))))),
             EInject (HP (TpImpl (
-              EInject (HP (TpProper (EInject (HC (CpValOf (F, EVar x)))))),
+              EInject (HPProper (EInject (HC (CpValOf (F, EVar x))))),
               Fora (TyVariable_id (b, TClass))
                 (EInject (HP (TpImpl (
                   EInject (HP (TpIn (EInject (HC (CpOPair (EVar x, EVar b))), F))),
-                  EInject (HP (TpSingleton (EVar b)))
+                  EInject (HPSingleton (EVar b))
                 ))))
             )))
           ))))
@@ -1740,12 +1659,12 @@ val def_family_cert : KernelDefinitions.def_cert =
       name = "DefFamily",
       params = [LVariable_id vF],
       extra_bound = [],
-      lhs = fn [F] => EInject (HP (TpFamily F))
+      lhs = fn [F] => EInject (HPFamily F)
              | _ => raise (excErr "DefFamily: arity mismatch"),
       rhs = fn [F] => (fn _ =>
         EInject (HP (TpAnd (
-          EInject (HP (TpConcentrated F)),
-          EInject (HP (TpFlat F))
+          EInject (HPConcentrated F),
+          EInject (HPFlat F)
         ))))
        | _ => raise (excErr "DefFamily: params mismatch")
     }
@@ -1761,12 +1680,12 @@ val def_class_function_cert : KernelDefinitions.def_cert =
       name = "DefClassFunction",
       params = [LVariable_id vF],
       extra_bound = [],
-      lhs = fn [F] => EInject (HP (TpClassFunc F))
+      lhs = fn [F] => EInject (HPClassFunc F)
              | _ => raise (excErr "DefClassFunction: arity mismatch"),
       rhs = fn [F] => (fn _ =>
         EInject (HP (TpAnd (
-          EInject (HP (TpFamily F)),
-          EInject (HP (TpSetValued F))
+          EInject (HPFamily F),
+          EInject (HPSetValued F)
         ))))
        | _ => raise (excErr "DefClassFunction: params mismatch")
     }
@@ -1784,18 +1703,18 @@ val def_injective_cert : KernelDefinitions.def_cert =
       name = "DefInjectiveClassFunction",
       params = [LVariable_id vF],
       extra_bound = [LVariable_id vx, LVariable_id vy],
-      lhs = fn [F] => EInject (HP (TpInjective F))
+      lhs = fn [F] => EInject (HPInjective F)
              | _ => raise (excErr "DefInjectiveClassFunction: arity mismatch"),
       rhs = fn [F] => (fn [LVariable_id x, LVariable_id y] =>
         let
           (** PREVIOUS (expanded inline before adaptation to DefInjectiveClassFunction):
           val kon =
             EInject (HP (TpAnd (
-              EInject (HP (TpFamily F)),
-              EInject (HP (TpSetValued F))
+              EInject (HPFamily F),
+              EInject (HPSetValued F)
             )))
           **)
-          val kon = EInject (HP (TpClassFunc F))
+          val kon = EInject (HPClassFunc F)
           val con3 =
             Fora (TyVariable_id (x, TClass))
               (Fora (TyVariable_id (y, TClass))
@@ -1838,12 +1757,12 @@ val def_card_lesseq_cert : KernelDefinitions.def_cert =
           val kon =
             EInject (HP (TpAnd (
               EInject (HP (TpAnd (
-                EInject (HP (TpClassFunc (EVar f))),
+                EInject (HPClassFunc (EVar f)),
                 EInject (HP (TpSub (A, EInject (HC (CpDom (EVar f))))))
               ))),
               EInject (HP (TpSub (EInject (HC (CpImage (EVar f, A))), B)))
             )))
-          val con3 = EInject (HP (TpInjective (EVar f)))
+          val con3 = EInject (HPInjective (EVar f))
           val newkon = EInject (HP (TpAnd (kon, con3)))
         in
           Exis (TyVariable_id (f, TClass)) newkon

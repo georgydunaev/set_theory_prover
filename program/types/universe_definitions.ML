@@ -236,11 +236,11 @@ val def_function_cert : KernelDefinitions.def_cert =
       name = "DefSetFunction",
       params = [LVariable_id vf],
       extra_bound = [],
-      lhs = fn [f] => EInject (HP (TpFunc f))
+      lhs = fn [f] => EInject (HPFunc f)
              | _ => raise (excErr "DefSetFunction: arity mismatch"),
       rhs = fn [f] => (fn _ =>
         EInject (HP (TpAnd (
-          EInject (HP (TpClassFunc f)),
+          EInject (HPClassFunc f),
           EInject (HP (TpSet f))
         )))
        | _ => raise (excErr "DefSetFunction: extra_bound mismatch"))
@@ -328,7 +328,7 @@ fun sigma_model_def_entry_fm () : Truth.Expression =
         (
         EInject (HP (TpImpl
         (
-          EInject (HP (TpFamily (EVar gB)))
+          EInject (HPFamily (EVar gB))
         ,
           EInject (HP (TpIff
           (
@@ -390,11 +390,11 @@ fun pi_predicate_model_def_entry_fm () : Truth.Expression =
         (
           EInject (HP (TpAnd
           (
-            EInject (HP (TpFamily (EVar gB)))
+            EInject (HPFamily (EVar gB))
           ,
             EInject (HP (TpAnd
             (
-              EInject (HP (TpFamily (EVar gf)))
+              EInject (HPFamily (EVar gf))
             ,
               EInject (HP (TpAnd
               (
@@ -3827,7 +3827,7 @@ val def_indexed_union_closed_cert : KernelDefinitions.def_cert =
           val eImg = EInject (HC (CpImage (ef, eI)))
           val fm_hyp =
             And (In eI U)
-                (And (EInject (HP (TpClassFunc ef)))
+                (And (EInject (HPClassFunc ef))
                      (And (Sub eI eDomf)
                           (Sub eImg U)))
         in
@@ -3907,7 +3907,7 @@ val def_v_stage_graph_cert : KernelDefinitions.def_cert =
         EInject (HC (CpInter (
           EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
             LVariable_id V_var,
-            And (EInject (HP (TpClassFunc (EVar V_var))))
+            And (EInject (HPClassFunc (EVar V_var)))
                 (EInject (HP (TpSymbol ("VStageLaws", false, [EInject (HLO (VClass (EVar V_var)))]))))
           )))))
         )))
@@ -3982,7 +3982,7 @@ val def_rank_graph_cert : KernelDefinitions.def_cert =
         EInject (HC (CpInter (
           EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
             LVariable_id R_var,
-            And (EInject (HP (TpClassFunc (EVar R_var))))
+            And (EInject (HPClassFunc (EVar R_var)))
                 (EInject (HP (TpSymbol (
                   "SetRankLaws",
                   false,
@@ -4298,7 +4298,7 @@ val (
           derive unary union closure: forall x, (x in U -> U(x) in U) *)
     val fm_U_tr = EInject (HPTrans ctU)
     val fm_iuc_U = EInject (HP (TpSymbol ("IndexedUnionClosed", false, [lo_class ctU])))
-    val fm_f_cf = EInject (HP (TpClassFunc ctf))
+    val fm_f_cf = EInject (HPClassFunc ctf)
     val fm_V_sub_Domf = Sub (EInject (HC CpSets)) (EInject (HC (CpDom ctf)))
     val fm_f_id_all = Fora (TyVariable_id (va, TClass)) fm_fa_eq_a
     val fm_id_witness = And fm_f_cf (And fm_V_sub_Domf fm_f_id_all)
@@ -5191,7 +5191,7 @@ val def_transfinite_approx_cert : KernelDefinitions.def_cert =
           val eB = EVar B
           val eX = EVar X
           val eDomg = EInject (HC (CpDom g_fn))
-          val fm_g_func = EInject (HP (TpFunc g_fn))
+          val fm_g_func = EInject (HPFunc g_fn)
           val fm_dom_ord = In eDomg (EInject (HC CpOn))
           val fm_step_eq =
             Fora (TyVariable_id (B, TClass))
@@ -7072,7 +7072,7 @@ val (
 
     (* Adaptation lemma for 3.33 DefInjectiveClassFunction:
        forall F, (F injective) -> ((F class-function) /\ ((F family) /\ (F set-valued))) *)
-    val fm_F_inj = EInject (HP (TpInjective ctF))
+    val fm_F_inj = EInject (HPInjective ctF)
     val c_F_inj = ctx1 fm_F_inj
     val th_def_inj = Thm.KernelDef def_injective_cert [lvF, lvx, lvy]
     val th_def_cf = Thm.KernelDef def_class_function_cert [lvF]
@@ -7310,8 +7310,8 @@ val (
                (EInject (HC (CpValOf (ctB, ctu)))))
     val fm_all_u_sec = Fora (TyVariable_id (vu, TClass)) fm_u_sec
     val fm_pi_hyp =
-      And (EInject (HP (TpFamily ctB)))
-          (And (EInject (HP (TpFamily ctf)))
+      And (EInject (HPFamily ctB))
+          (And (EInject (HPFamily ctf))
                (And (Eq eDomf eDomB) fm_all_u_sec))
     val th_pi_id = Ident Fau fm_pi_hyp
     val th_pi_all_u = and_elim2_I (and_elim2_I (and_elim2_I th_pi_id))
@@ -7961,7 +7961,7 @@ val (
             EInject (HP (TpEq (_, r))) => r
           | _ => raise Fail "3.37: expected an equation"
         val eDomF = EInject (HC (CpDom ctF))
-        val fm_hyp = And (EInject (HP (TpFamily ctF))) (In ctx eDomF)
+        val fm_hyp = And (EInject (HPFamily ctF)) (In ctx eDomF)
         val c_h = ctx1 fm_hyp
         val th_x_dom = and_elim2_I (Ident Fau fm_hyp)
         (* Dom(F) = {x | exists b, (x, b) in F} *)

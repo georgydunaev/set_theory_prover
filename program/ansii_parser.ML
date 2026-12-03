@@ -760,21 +760,21 @@ struct
       | TOK_IDENT "set" :: rest2 =>
           (EInject (HP (TpSet t1)), rest2)
       | TOK_IDENT "proper" :: rest2 =>
-          (EInject (HP (TpProper t1)), rest2)
+          (EInject (HPProper t1), rest2)
       | TOK_IDENT "universe" :: rest2 =>
           (EInject (HP (TpUniverse t1)), rest2)
       | TOK_IDENT "singleton" :: rest2 =>
-          (EInject (HP (TpSingleton t1)), rest2)
+          (EInject (HPSingleton t1), rest2)
       | TOK_IDENT "family" :: rest2 =>
-          (EInject (HP (TpFamily t1)), rest2)
+          (EInject (HPFamily t1), rest2)
       | TOK_IDENT "function" :: rest2 =>
-          (EInject (HP (TpFunc t1)), rest2)
+          (EInject (HPFunc t1), rest2)
       | TOK_IDENT "class-function" :: rest2 =>
-          (EInject (HP (TpClassFunc t1)), rest2)
+          (EInject (HPClassFunc t1), rest2)
       | TOK_IDENT "injective" :: rest2 =>
-          (EInject (HP (TpInjective t1)), rest2)
+          (EInject (HPInjective t1), rest2)
       | TOK_IDENT "set-valued" :: rest2 =>
-          (EInject (HP (TpSetValued t1)), rest2)
+          (EInject (HPSetValued t1), rest2)
       | TOK_IDENT "transitive" :: rest2 =>
           (EInject (HPTrans t1), rest2)
       | TOK_IDENT "Hereditary" :: rest2 =>
@@ -788,9 +788,9 @@ struct
       | TOK_IDENT "Ind" :: rest2 =>
           (EInject (HPInd t1), rest2)
       | TOK_IDENT "concentrated" :: TOK_IDENT "set" :: TOK_IDENT "values" :: rest2 =>
-          (EInject (HP (TpConcentrated t1)), rest2)
+          (EInject (HPConcentrated t1), rest2)
       | TOK_IDENT "flat" :: TOK_IDENT "proper" :: TOK_IDENT "values" :: rest2 =>
-          (EInject (HP (TpFlat t1)), rest2)
+          (EInject (HPFlat t1), rest2)
       | _ => raise AnsiiParseError "Not a class relation or postfix predicate"
     end
 
@@ -898,7 +898,7 @@ struct
         end
     | TOK_IDENT "ProperClass" :: TOK_LPAREN :: rest =>
         let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HP (TpProper t)), r2)
+          case r1 of TOK_RPAREN :: r2 => (EInject (HPProper t), r2)
                    | _ => raise AnsiiParseError "Expected ')' after ProperClass("
         end
     | TOK_IDENT "universe" :: TOK_LPAREN :: rest =>
@@ -1292,16 +1292,7 @@ struct
          | (TpLessEq (a1, b1), TpLessEq (a2, b2)) =>
              alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
          | (TpSet a1, TpSet a2) => alphaEqClassEnv env (a1, a2)
-         | (TpProper a1, TpProper a2) => alphaEqClassEnv env (a1, a2)
          | (TpUniverse a1, TpUniverse a2) => alphaEqClassEnv env (a1, a2)
-         | (TpSingleton a1, TpSingleton a2) => alphaEqClassEnv env (a1, a2)
-         | (TpConcentrated a1, TpConcentrated a2) => alphaEqClassEnv env (a1, a2)
-         | (TpFlat a1, TpFlat a2) => alphaEqClassEnv env (a1, a2)
-         | (TpFamily a1, TpFamily a2) => alphaEqClassEnv env (a1, a2)
-         | (TpSetValued a1, TpSetValued a2) => alphaEqClassEnv env (a1, a2)
-         | (TpInjective a1, TpInjective a2) => alphaEqClassEnv env (a1, a2)
-         | (TpClassFunc a1, TpClassFunc a2) => alphaEqClassEnv env (a1, a2)
-         | (TpFunc a1, TpFunc a2) => alphaEqClassEnv env (a1, a2)
          | (TpClosure a1, TpClosure a2) => alphaEqTruthEnv env (a1, a2)
          | (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v1, ty1), b1))),
             TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v2, ty2), b2)))) =>

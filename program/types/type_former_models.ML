@@ -42,7 +42,7 @@ local
   fun dom t = EInject (HC (CpDom t))
   fun app (f, x) = EInject (HC (CpValOf (f, x)))
   fun Sub a b = EInject (HP (TpSub (a, b)))
-  fun funcP t = EInject (HP (TpFunc t))
+  fun funcP t = EInject (HPFunc t)
   val c0 = emp
   val c1 = sng c0
   val c2 = up (c0, c1)

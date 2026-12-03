@@ -758,7 +758,7 @@ datatype
   (**===========TEMPORARY:==============**)
   | TpEq       of 'Class_EXPRESSION * 'Class_EXPRESSION
   | TpSet      of 'Class_EXPRESSION
-  | TpProper   of 'Class_EXPRESSION
+  (* MIGRATED 2026-12-03 (D3): | TpProper of 'Class_EXPRESSION; now TpSymbol "proper" (GlobVar HPProper) *)
   | TpUniverse of 'Class_EXPRESSION
   (* MIGRATED 2026-12-03 (D3): | TpTrans of 'Class_EXPRESSION; now TpSymbol "Tr" (GlobVar HPTrans) *)
   
@@ -771,14 +771,14 @@ datatype
   (* MIGRATED 2026-12-03 (D3): | TpInd of 'Class_EXPRESSION; now TpSymbol "Ind" (GlobVar HPInd) *)
   (* MIGRATED 2026-12-03 (D3): | TpOrd of 'Class_EXPRESSION; now TpSymbol "Ord" (GlobVar HPOrd) *)
   (* MIGRATED 2026-12-03 (D3): | TpCard of 'Class_EXPRESSION; now TpSymbol "Card" (GlobVar HPCard) *)
-  | TpSingleton  of 'Class_EXPRESSION
-  | TpFlat       of 'Class_EXPRESSION
-  | TpConcentrated  of 'Class_EXPRESSION
-  | TpFamily     of 'Class_EXPRESSION
-  | TpSetValued  of 'Class_EXPRESSION
-  | TpClassFunc  of 'Class_EXPRESSION
-  | TpInjective  of 'Class_EXPRESSION
-  | TpFunc       of 'Class_EXPRESSION 
+  (* MIGRATED 2026-12-03 (D3): | TpSingleton of 'Class_EXPRESSION; now TpSymbol "singleton" (GlobVar HPSingleton) *)
+  (* MIGRATED 2026-12-03 (D3): | TpFlat of 'Class_EXPRESSION; now TpSymbol "flat proper values" (GlobVar HPFlat) *)
+  (* MIGRATED 2026-12-03 (D3): | TpConcentrated of 'Class_EXPRESSION; now TpSymbol "concentrated set values" (GlobVar HPConcentrated) *)
+  (* MIGRATED 2026-12-03 (D3): | TpFamily of 'Class_EXPRESSION; now TpSymbol "family" (GlobVar HPFamily) *)
+  (* MIGRATED 2026-12-03 (D3): | TpSetValued of 'Class_EXPRESSION; now TpSymbol "set-valued" (GlobVar HPSetValued) *)
+  (* MIGRATED 2026-12-03 (D3): | TpClassFunc of 'Class_EXPRESSION; now TpSymbol "class-function" (GlobVar HPClassFunc) *)
+  (* MIGRATED 2026-12-03 (D3): | TpInjective of 'Class_EXPRESSION; now TpSymbol "injective" (GlobVar HPInjective) *)
+  (* MIGRATED 2026-12-03 (D3): | TpFunc of 'Class_EXPRESSION; now TpSymbol "function" (GlobVar HPFunc) *)
   | TpSub        of 'Class_EXPRESSION * 'Class_EXPRESSION
   | TpLess       of 'Class_EXPRESSION * 'Class_EXPRESSION
   | TpLessEq     of 'Class_EXPRESSION * 'Class_EXPRESSION  

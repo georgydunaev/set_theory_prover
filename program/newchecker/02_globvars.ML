@@ -252,15 +252,18 @@ val HPIs    : Class.Expression * LPredicate.Expression -> Truth.Expre = HP o TpI
 *)
 (* [WHY] D3: a defined predicate is the generic head TpSymbol, and its meaning is the registry
    definition (DefTightClass, DefClassOfOrdinals, ...). Each name is spelled only in this block;
-   HPSymClass1 builds a unary head, destHPSymClass1 recognises one. *)
+   HPSymClass1 builds a unary prefix head (Ord(x)), HPSymClass1Post a postfix one
+   (x proper); destHPSymClass1 recognises either. *)
 fun HPSymClass1 (name : string) (u : Class.Expression) : Truth.Expre =
   HP (TpSymbol (name, false, [EInject (HLO (VClass u))]));
+fun HPSymClass1Post (name : string) (u : Class.Expression) : Truth.Expre =
+  HP (TpSymbol (name, true, [EInject (HLO (VClass u))]));   (* displayed after its argument *)
 fun destHPSymClass1 (name : string) (f : Truth.Expre) : Class.Expression option =
   case f of
-      HP (TpSymbol (n, false, [EInject (HLO (VClass u))])) => if n = name then SOME u else NONE
+      HP (TpSymbol (n, _, [EInject (HLO (VClass u))])) => if n = name then SOME u else NONE
     | _ => NONE;
 val HPSet          : Class.Expression -> Truth.Expre = HP o TpSet;
-val HPProper       : Class.Expression -> Truth.Expre = HP o TpProper;
+val HPProper       : Class.Expression -> Truth.Expre = HPSymClass1Post "proper";
 val HPUniverse     : Class.Expression -> Truth.Expre = HP o TpUniverse;
 val HPTrans        : Class.Expression -> Truth.Expre = HPSymClass1 "Tr";
 val HPHereditary   : Class.Expression -> Truth.Expre = HPSymClass1 "Hereditary";
@@ -271,14 +274,15 @@ val HPInd          : Class.Expression -> Truth.Expre = HPSymClass1 "Ind";
 val HPOrd          : Class.Expression -> Truth.Expre = HPSymClass1 "Ord";
 val destHPOrd = destHPSymClass1 "Ord";
 val HPCard         : Class.Expression -> Truth.Expre = HPSymClass1 "Card";
-val HPSingleton    : Class.Expression -> Truth.Expre = HP o TpSingleton;
-val HPFlat         : Class.Expression -> Truth.Expre = HP o TpFlat;
-val HPConcentrated : Class.Expression -> Truth.Expre = HP o TpConcentrated;
-val HPFamily       : Class.Expression -> Truth.Expre = HP o TpFamily;
-val HPSetValued    : Class.Expression -> Truth.Expre = HP o TpSetValued;
-val HPClassFunc    : Class.Expression -> Truth.Expre = HP o TpClassFunc;
-val HPInjective    : Class.Expression -> Truth.Expre = HP o TpInjective;
-val HPFunc         : Class.Expression -> Truth.Expre = HP o TpFunc;
+val HPSingleton    : Class.Expression -> Truth.Expre = HPSymClass1Post "singleton";
+val HPFlat         : Class.Expression -> Truth.Expre = HPSymClass1Post "flat proper values";
+val HPConcentrated : Class.Expression -> Truth.Expre = HPSymClass1Post "concentrated set values";
+val HPFamily       : Class.Expression -> Truth.Expre = HPSymClass1Post "family";
+val HPSetValued    : Class.Expression -> Truth.Expre = HPSymClass1Post "set-valued";
+val HPClassFunc    : Class.Expression -> Truth.Expre = HPSymClass1Post "class-function";
+val HPInjective    : Class.Expression -> Truth.Expre = HPSymClass1Post "injective";
+val destHPInjective = destHPSymClass1 "injective";
+val HPFunc         : Class.Expression -> Truth.Expre = HPSymClass1Post "function";
 
 val HPFora     : Fm_TyBound_t -> Truth.Expre = HP o TpFora ;
 val HPExis     : Fm_TyBound_t -> Truth.Expre = HP o TpExis ;

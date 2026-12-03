@@ -229,7 +229,7 @@ local
   val w = EVar vw
   val p = EVar vp
   val q = EVar vq
-  fun injP t = EInject (HP (TpInjective t))
+  fun injP t = EInject (HPInjective t)
   fun dom t = EInject (HC (CpDom t))
   fun img t A = EInject (HC (CpImage (t, A)))
   fun vof t c = EInject (HC (CpValOf (t, c)))
@@ -253,7 +253,7 @@ local
   (* gl |- f injective, gl |- s in Dom f, gl |- t in Dom f, gl |- f(s) = f(t)  ==>  gl |- s = t *)
   fun inj_apply thInj thS thT thEq =
     let
-      val g = case concl thInj of EInject (HP (TpInjective g)) => g | _ => err "inj_apply"
+      val g = case concl thInj of EInject f => (case destHPInjective f of SOME g => g | NONE => err "inj_apply") | _ => err "inj_apply"
       val (s, _) = dest_in (concl thS)
       val (t, _) = dest_in (concl thT)
     in
@@ -262,7 +262,7 @@ local
   (* gl |- f injective  ==>  gl |- forall x. (x in Dom f --> f(x) set) *)
   fun inj_sv thInj =
     let
-      val g = case concl thInj of EInject (HP (TpInjective g)) => g | _ => err "inj_sv"
+      val g = case concl thInj of EInject f => (case destHPInjective f of SOME g => g | NONE => err "inj_sv") | _ => err "inj_sv"
       val th_cf = andE1 (fwd (unf def_injective_cert [g]) thInj)
       val th_sv = andE2 (fwd (unf def_class_function_cert [g]) th_cf)
     in
@@ -803,8 +803,8 @@ local
       (* flat proper values: I(x) is a set, so "I(x) proper" is contradictory *)
       val flat_rhs = case concl (unf def_flat_cert [eI]) of EInject (HP (TpIff (_, r))) => r | _ => err "flat"
       val flat_concl = #2 (dest_impl (#2 (dest_impl (#2 (dest_fora flat_rhs)))))
-      val g4 = EInject (HP (TpProper (vof eI x))) :: g
-      val th_np = fwd (lift g4 (allE (Thm.ProperClassDef (LVariable_id vK)) [vof eI x])) (hyp g4 (EInject (HP (TpProper (vof eI x)))))
+      val g4 = EInject (HPProper (vof eI x)) :: g
+      val th_np = fwd (lift g4 (allE (Thm.ProperClassDef (LVariable_id vK)) [vof eI x])) (hyp g4 (EInject (HPProper (vof eI x))))
       val th_vset = rw (eqSym (lift g4 th_val)) (Set (vof eI x)) (in_set (lift g4 th_x_om))
       val th_flat = bwd (unf def_flat_cert [eI]) (allI vx (impI (impI (botE (negE th_np th_vset) flat_concl))))
       val th_fam = bwd (unf def_family_cert [eI]) (andI th_conc th_flat)
