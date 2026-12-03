@@ -52,7 +52,9 @@ if [ "${1:-}" = "--cancel" ]; then
     fi
   done
   for p in $(pgrep -f "verify_kernels.sh|poly -q|check_references.py|check_html_links.py"); do
-    case "$(readlink "/proc/${p}/cwd" 2>/dev/null)" in "${T}"/*) kill "${p}" 2>/dev/null ;; esac
+    case "$(readlink "/proc/${p}/cwd" 2>/dev/null) $(tr '\0' ' ' < "/proc/${p}/cmdline" 2>/dev/null)" in
+      "${T}"/*|*" ${T}/"*) kill -- "-$(ps -o pgid= -p "${p}" | tr -d ' ')" 2>/dev/null ;;
+    esac
   done
   exit 0
 fi
