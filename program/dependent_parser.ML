@@ -129,6 +129,17 @@ struct
           (Pair (a, b), rest2)
         end
 
+    (* Four atomic arguments, like Id and pair; parentheses admit compound terms. *)
+    | KW_nat_rec :: ts =>
+        let
+          val (p, rest1) = parseAtom ts
+          val (base, rest2) = parseAtom rest1
+          val (step, rest3) = parseAtom rest2
+          val (target, rest4) = parseAtom rest3
+        in
+          (NatRec (p, base, step, target), rest4)
+        end
+
     (* Pi (x : A) -> B *)
     | KW_Pi :: LPAREN :: ts =>
         let

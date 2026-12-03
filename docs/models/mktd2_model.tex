@@ -330,6 +330,16 @@ sum's witness projection.
 $\lambda$; $\eta$ is recognised only for $\lambda x.\,f\,x$ against $f$. This makes $\conv$
 incomplete, not unsound (it succeeds only on $\alpha$-equal results). \emph{Ideal:}
 normalisation by evaluation with full $\beta\eta$.
+\emph{Progress 2026-12-03:} nonnegative literals are compact successor syntax:
+$\natrec\,P\,b\,s\,(n+1)$ reduces to
+$s\,n\,(\natrec\,P\,b\,s\,n)$, and successors of representable literals
+reduce to literals. Each recursive step consumes evaluation fuel. At the host
+integer boundary the successor remains symbolic rather than overflowing.
+This repairs numeral computation, not full conversion. The executable
+\code{natural\_numbers\_theorems.odl} example checks primitive natural-number
+computations; it asserts no identification of primitive $\Nat$ with the
+set-theoretic class $\omega$.
+
 
 \item \textbf{No cumulativity; non-dependent pair inference.} Standard simplifications, to be
 kept in mind when choosing universe levels.
@@ -343,6 +353,15 @@ itself prove that elaboration preserves the meaning of the original source
 statement; source-to-target fidelity is a separate obligation. \emph{Ideal:} the front end does not assume sethood on its own
 (\code{isKnownSetTerm}), so that it accepts exactly what elaboration can justify.
 \end{enumerate}
+
+\paragraph{Executable source boundary.}
+The ODL parser now constructs \code{NatRec} from \code{nat\_rec}; its lexer
+rejects unsupported characters, oversized literals and unterminated comments,
+and handles nested comments. These checks prevent some source/AST mismatches;
+they do not establish a general elaboration-correctness theorem. Top-level
+checking still records declaration types without a transparent module runtime.
+The staged self-hosting proposal is recorded separately in
+\code{docs/SELF\_HOSTING\_PLAN.md}; no hosted MKTD1 kernel is implemented yet.
 
 \section{Decided order of work}
 The operator's 2026-12-03 order was M1, M2, M3, M5, then M4. The status descriptions

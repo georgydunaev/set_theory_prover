@@ -1,34 +1,31 @@
-(* ==================================================================== *)
-(* Obelisk Dependent Language: Natural Numbers Theorems as Programs     *)
-(* Foundational Theory: Morse-Kelley / NBG Finite Ordinals (omega)      *)
-(* Every proof is an executable-style functional program that type-checks*)
-(* ==================================================================== *)
-
-type Nat = Type 0;
-type Prop = Type 0;
-type False = Prop;
-
-(* Primitive constructors *)
+(* Primitive Nat is a data type, not a declaration alias for Type 0.
+   These examples use no set-theory axioms and assert no identification with omega. *)
 val zero : Nat = 0;
-val one  : Nat = succ 0;
+val one : Nat = succ 0;
 
-(* Theorem 1: Zero is a Natural Number (0 in omega) *)
-val thm_zero_is_nat : Id Nat 0 0 =
-  refl 0;
+val thm_zero_is_nat : Id Nat 0 0 = refl 0;
+val thm_numeral_successor : Id Nat (succ 1) 2 = refl 2;
 
-(* Theorem 2: Successor Preserves Natural Numbers *)
 val thm_succ_preserves_nat : Pi (n : Nat) -> Id Nat (succ n) (succ n) =
   fn (n : Nat) => refl (succ n);
 
-(* Theorem 3: Addition Zero Left Identity (add 0 n = n) *)
-val thm_add_zero_left : Pi (n : Nat) -> Id Nat n n =
+(* Addition recurses on its first argument. The local definition is transparent. *)
+val two_plus_three : Nat =
+  let val add : Nat -> Nat -> Nat =
+    fn (m : Nat) => fn (n : Nat) =>
+      nat_rec (fn (k : Nat) => Nat) n
+        (fn (k : Nat) => fn (acc : Nat) => succ acc) m
+  in add 2 3 end;
+
+val thm_add_zero_left : Pi (n : Nat) ->
+  Id Nat (nat_rec (fn (k : Nat) => Nat) n
+    (fn (k : Nat) => fn (acc : Nat) => succ acc) 0) n =
   fn (n : Nat) => refl n;
 
-(* Theorem 4: Double Successor Reflexivity *)
-val thm_double_succ_refl : Pi (n : Nat) -> Id Nat (succ (succ n)) (succ (succ n)) =
-  fn (n : Nat) => refl (succ (succ n));
+val thm_two_plus_three :
+  Id Nat (nat_rec (fn (k : Nat) => Nat) 3
+    (fn (k : Nat) => fn (acc : Nat) => succ acc) 2) 5 = refl 5;
 
-(* Theorem 5: Mathematical Induction Combinator Witness *)
 val thm_nat_induction :
   Pi (P : Nat -> Prop) ->
     P 0 ->
@@ -37,5 +34,4 @@ val thm_nat_induction :
   fn (P : Nat -> Prop) =>
     fn (base : P 0) =>
       fn (step : Pi (n : Nat) -> P n -> P (succ n)) =>
-        fn (n : Nat) =>
-          nat_rec P base step n;
+        fn (n : Nat) => nat_rec P base step n;

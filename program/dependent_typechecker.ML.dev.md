@@ -81,3 +81,14 @@ indices; it does not assert completeness of numeral conversion.
 represented empty values separately from absent fibres and requires the
 membership sethood guard. Projection of an opaque predicate proof uses an
 explicit let-ascription to its unfolded conjunction, as in record 232.
+
+## Executable natural-number fragment (2026-12-03)
+
+Slice ad checks literal/successor conversion, NatRec on zero and positive
+literals, dependent equality checking (including rejection), neutral arguments,
+fuel exhaustion, and the host integer boundary. It parses and type-checks every
+declaration in examples/natural_numbers_theorems.odl and evaluates its closed
+addition program. The ODL lexer must reject unsupported input rather than silently
+change the program, and the parser exposes NatRec as nat_rec. The current
+normalize helper is still computational reduction, not full beta-eta normalization.
+No primitive Nat/omega bridge or transparent top-level runtime is claimed.

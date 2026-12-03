@@ -217,6 +217,14 @@ struct
                 in
                   case target' of
                     NatLit 0 => step base
+                  (* [WHY] A numeral is compact successor syntax, not an opaque
+                     constant. Consume one successor per recursive step so the
+                     same fuel bound applies to literals and constructor terms. *)
+                  | NatLit n =>
+                      if n > 0 then
+                        step (App (App (stepFn, NatLit (n - 1)),
+                          NatRec (p, base, stepFn, NatLit (n - 1))))
+                      else NatRec (p, base, stepFn, target')
                   | Succ n =>
                       let
                         val prev = NatRec (p, base, stepFn, n)
@@ -234,7 +242,12 @@ struct
                   step (subst x v1 e2)
                 end
 
-            | Succ n => Succ (step n)
+            | Succ n =>
+                (case step n of
+                   NatLit k =>
+                     if k < 0 then Succ (NatLit k)
+                     else (NatLit (k + 1) handle Overflow => Succ (NatLit k))
+                 | n' => Succ n')
             | Pair (a, b) => Pair (step a, step b)
             | Pi (x, a, b) => Pi (x, step a, step b)
             | Sigma (x, a, b) => Sigma (x, step a, step b)
@@ -249,7 +262,7 @@ struct
   fun eval (env: Env) (t: Term) : Term =
     evalFuel 20000 env t
 
-  (* Full normalization *)
+  (* Computational reduction; not full normalization under lambdas (M5). *)
   fun normalize (env: Env) (t: Term) : Term =
     eval env t
 

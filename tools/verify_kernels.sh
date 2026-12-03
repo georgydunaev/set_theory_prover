@@ -240,6 +240,10 @@ step "4z. MKTD2 guarded domain and family values (slice ac)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ac_mktd2_family_values.ML </dev/null > "${TMP}/ac.log" 2>&1) \
    && grep -q "^slice_ac: 6/6 passed" "${TMP}/ac.log"; then ok; else bad "${TMP}/ac.log"; fi
 
+step "4aa. MKTD2 literal computation and ODL source fidelity (slice ad)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ad_mktd2_computation.ML </dev/null > "${TMP}/ad.log" 2>&1) \
+   && grep -q "^slice_ad: 16/16 passed" "${TMP}/ad.log"; then ok; else bad "${TMP}/ad.log"; fi
+
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \
