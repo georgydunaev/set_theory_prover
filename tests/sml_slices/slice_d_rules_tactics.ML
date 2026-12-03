@@ -4,7 +4,7 @@
   Verifies:
     - Core MKTD1-system sequent rules (Ident, ImplR, Cut, AndR)
     - 3-Pass Proof Verification Pipeline (Thm.checkPipeline: syntacticVerifyPass,
-      typingVerifyPass, axiomDischargePass) and rejection of PCheat_prf
+      typingVerifyPass, axiomDischargePass)
     - Backward tactics (Ident_tac, ImplR_tac) and Validation reconstruction
 **)
 
@@ -40,14 +40,9 @@ fun main () : unit =
     val _ = assertSliceD "AndR theorem ([phi] |- phi /\\ phi) passes Thm.checkPipeline"
               (Thm.Stmt_Expression checkedAndThm = Thm.Stmt_Expression andThm)
 
-    (* 4. Untrusted PCheat_prf is deterministically rejected by syntacticVerifyPass / checkPipeline *)
-    val cheatGoal = Thm.Stmt_Expression idThm
-    val cheatPrf = Prf_id (PCheat_prf cheatGoal)
-    val cheatRejected =
-      (let val _ = Thm.checkPipeline cheatPrf in false end)
-      handle excErr _ => true
-    val _ = assertSliceD "Thm.checkPipeline rejects PCheat_prf placeholder"
-              cheatRejected
+    (* 4. (D9, 2026-12-03) PCheat_prf no longer exists, so a cheat proof cannot even be written;
+       tools/verify_kernels.sh step 2d checks that it, PS1_prf and PHenkin_prf fail to compile.
+       This replaces the former runtime check that Thm.checkPipeline rejected PCheat_prf. *)
 
     (* 5. Backward tactic Ident_tac solves [phi, psi] |- phi and validates via checkPipeline *)
     val goalStmt =

@@ -111,7 +111,7 @@ sig
   val defs_used : Prf -> string list
   (* The unchecked statements a proof depends on, directly or through other theorems: the
      general definitions on KernelDefinitions.general_definition_allowlist (5.01, 5.02, ...).
-     (Thm.cheat is disabled, so PCheat_prf cannot occur in a Thm.) Computed from the proof
+     (Thm.cheat is disabled, and Prf_p has no cheat constructor since D9.) Computed from the proof
      inside the sealed Thm, so no code outside the kernel can hide the dependency. Empty means
      the proof is fully checked. *)
   val unchecked_assumptions : Prf -> string list
@@ -262,8 +262,7 @@ struct
   (*fun app4 (fs,fp) ((s,p):Thm) = ((fs a1 a2 a3 s),(fp p)); NO, IDEA IS FUTILE*)
 (*GOOD*)
   (* The untrusted development escape hatch is disabled.  A theorem may only
-     be obtained through a real derivation; `PCheat_prf` is rejected by
-     `derive`, `check`, `slow_check`, and `checkPlus`. *)
+     be obtained through a real derivation; Prf_p has no cheat constructor (D9). *)
   fun cheat (_ : Theory.Expression) (_ : Ctx.Expression)
             (_ : Truth.Expression) : Thm =
     raise (excErr "ThmWithPrf.cheat: untrusted development rule is disabled")
@@ -436,13 +435,7 @@ struct
   (* derivation *)
   fun derive (Prf_id p:Prf) : Stmt.Expression =
     case p of
-      PCheat_prf _ =>
-        raise (excErr "derive: PCheat_prf is an untrusted placeholder and cannot be checked")
-    | PS1_prf _ =>
-        raise (excErr "derive: PS1_prf is an unsupported legacy constructor")
-    | PHenkin_prf _ =>
-        raise (excErr "derive: PHenkin_prf is an unsupported legacy constructor")
-    | PWeakening_prf (A,p1) => Weakening_Stmt_Expression A (derive p1)
+      PWeakening_prf (A,p1) => Weakening_Stmt_Expression A (derive p1)
     | PWeak_prf      (l,p1) => Weak_Stmt_Expression      l (derive p1)
     | PInCtx_prf     (l,p1) => InCtx_Stmt_Expression     l (derive p1)
     | PA0_prf v => A0_Stmt_Expression v
@@ -559,13 +552,7 @@ struct
   (** OLD DEFINITION OF "check": **)
   fun slow_check (Prf_id p:Prf) : Thm =
     case p of
-      PCheat_prf _ =>
-        raise (excErr "slow_check: PCheat_prf is an untrusted placeholder and cannot be checked")
-    | PS1_prf _ =>
-        raise (excErr "slow_check: PS1_prf is an unsupported legacy constructor")
-    | PHenkin_prf _ =>
-        raise (excErr "slow_check: PHenkin_prf is an unsupported legacy constructor")
-    | PWeakening_prf (A,p1) => Weakening A (check p1)
+      PWeakening_prf (A,p1) => Weakening A (check p1)
     | PWeak_prf      (l,p1) => Weak      l (check p1)
     | PInCtx_prf     (l,p1) => InCtx     l (check p1)
     | PA0_prf v => A0 v
@@ -675,8 +662,7 @@ struct
 
   fun prev_proofs (Prf_id p:Prf) : Prf list = (
   case p of
-    PCheat_prf (EInject (HA (ApStmt (Fau, l,A)))) => []
-  | PWeakening_prf (A, p1) => [p1]
+    PWeakening_prf (A, p1) => [p1]
   | PWeak_prf      (l, p1) => [p1]
   | PInCtx_prf     (l, p1) => [p1]
 
@@ -837,13 +823,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
     in (newthm, (acc,oldthm,oldln+ln+1)::h) end
   and checkPlus (acc:int) (Prf_id p:Prf) (ln:int): Thm * ((int * Thm * int) list) =
   case p of
-    PCheat_prf _ =>
-      raise (excErr "checkPlus: PCheat_prf is an untrusted placeholder and cannot be checked")
-  | PS1_prf _ =>
-      raise (excErr "checkPlus: PS1_prf is an unsupported legacy constructor")
-  | PHenkin_prf _ =>
-      raise (excErr "checkPlus: PHenkin_prf is an unsupported legacy constructor")
-  | PA0_prf v => (A0 v, [])
+    PA0_prf v => (A0 v, [])
   | PA1_prf (c,f1,f2) => (A1 c f1 f2, [])
   | PA2_prf (c,f1,f2,f3) => (A2 c f1 f2 f3, [])
   | PA3_prf (c,f1,f2) => (A3 c f1 f2, [])
@@ -1100,10 +1080,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   (* Ticket 7511: Modular 3-Pass Proof Checking Pipeline & Fast Subgoal Solver *)
   fun syntacticVerifyPass (Prf_id p : Prf) : bool =
     case p of
-        PCheat_prf _ => raise (excErr "syntacticVerifyPass: PCheat_prf is an untrusted placeholder")
-      | PS1_prf _ => raise (excErr "syntacticVerifyPass: PS1_prf is an unsupported legacy constructor")
-      | PHenkin_prf _ => raise (excErr "syntacticVerifyPass: PHenkin_prf is an unsupported legacy constructor")
-      | PA0_prf _ => true
+        PA0_prf _ => true
       | PA1_prf _ => true
       | PA2_prf _ => true
       | PA3_prf _ => true

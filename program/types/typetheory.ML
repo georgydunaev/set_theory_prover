@@ -242,8 +242,7 @@ additional calculations.
 (* Prf_p: Untrusted syntax tree of proof certificates.
    All proof verification is performed in program/newchecker/07_theorems.ML
    (ThmWithPrf.derive, ThmWithPrf.check, ThmWithPrf.slow_check, and
-   ThmWithPrf.checkPipeline), which unconditionally reject PCheat_prf,
-   PS1_prf, and PHenkin_prf, enforce object-level Fm_0 stratification on
+   ThmWithPrf.checkPipeline), which enforce object-level Fm_0 stratification on
    PComprAx_prf, and validate PKernelDef_prf against the opaque conservative
    definition registry KernelDefinitions :> KERNEL_DEFINITIONS in
    program/newchecker/06_definitions.ML. *)
@@ -263,8 +262,13 @@ datatype
     'Truth_Expression_LBound
   ) Prf_p
  =
+  (* RETIRED 2026-12-03 (D9 of docs/models/mktd1_model.tex): PCheat_prf, PS1_prf and
+     PHenkin_prf were always rejected by every checker. The proof datatype now holds only
+     rules of the calculus; there is no untrusted proof constructor left to move elsewhere.
         PCheat_prf  of 'Stmt_EXPRESSION
-  | PWeakening_prf  of 
+  |        PS1_prf  of 'Theory_Expression_EXPRESSION * ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Large_Obj_Expression_EXPRESSION * 'VARIABLE
+  |    PHenkin_prf  of 'Prf_EXPRESSION *)
+    PWeakening_prf  of 
   
   'Truth_EXPRESSION(*_Expression*) * 'Prf_EXPRESSION
   |      PWeak_prf  of    ('Ctx_Expression_EXPRESSION) * 'Prf_EXPRESSION
@@ -283,7 +287,6 @@ datatype
   |       PA11_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION
   |       PA12_prf  of ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION
   |       PA13_prf  of ('Ctx_Expression_EXPRESSION)
-  |        PS1_prf  of 'Theory_Expression_EXPRESSION * ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Large_Obj_Expression_EXPRESSION * 'VARIABLE
   |     PCredo_prf  of 'Prf_EXPRESSION
   |     POmnis_prf  of 'Prf_EXPRESSION
   (* RETIRED 2026-11-25: POmnisSem_prf and POmnisNeg_prf were checked exactly as POmnis_prf
@@ -291,7 +294,6 @@ datatype
      which are metatheorems, not rules (FACTBOOK section 2).
   |  POmnisSem_prf  of 'Prf_EXPRESSION
   |  POmnisNeg_prf  of 'Prf_EXPRESSION *)
-  |    PHenkin_prf  of 'Prf_EXPRESSION
 
   |        PMP_prf  of        'Prf_EXPRESSION * 'Prf_EXPRESSION
   |     PIdent_prf  of 'Theory_Expression_EXPRESSION * 'Truth_EXPRESSION

@@ -690,7 +690,9 @@ val ApStmt = pAStmt
 *)
 (*val TpCheat_prf = PCheat_tree;*)
 
+(* RETIRED 2026-12-03 with PCheat_prf (D9):
 fun     cheat_prf wau l tA = Prf_id (PCheat_prf (EInject (HA (ApStmt(*_Expression*) (wau, l, tA)))));
+*)
 (*val          A0_prf =    PA0_prf       ; *)
 fun Weakening_prf A p = Prf_id (PWeakening_prf (A,p));
 fun      Weak_prf l p = Prf_id (     PWeak_prf (l,p));

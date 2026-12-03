@@ -399,6 +399,11 @@ rejected as before: substitution into the conclusion of a statement is refused w
 variable occurs free in it (it was a quotation before), and the formula arguments of the proof
 constructors (\code{ForaR}, \code{ExisR}, \code{Or1R}, \dots) are still quoted formulas; making
 them plain is a separate, optional step.
+\item[Only rules in the proof datatype (old D9).] \code{Prf\_p} contained \code{PCheat\_prf},
+\code{PS1\_prf} and \code{PHenkin\_prf}, which every checker rejected. They are removed, so the
+proof datatype contains only rules of the calculus, and a cheat proof can no longer be written at
+all; the gate checks that the three names do not compile. Nothing used them, so no untrusted
+layer was needed to hold them.
 \end{description}
 
 \subsection{Open}
@@ -455,12 +460,6 @@ type constructors are a shared polytype \code{Constructors} with both \code{UBoo
 (``a synonym of UBool''). \emph{Ideal:} one sort of types with a size predicate, or two sorts with
 one explicit inclusion. One truth-value type.
 \emph{Status (operator, 2026-12-03):} delayed until D1, D3 and D9 are done.
-
-\item[\textbf{D9.}] \textbf{Unsound or unchecked proof constructors live in the same datatype.}
-\code{Prf\_p} contains \code{PCheat\_prf}, \code{PS1\_prf} and \code{PHenkin\_prf}, which the kernel
-always rejects. \emph{Ideal:} the proof datatype contains only the rules of the calculus.
-Rejected constructors go to a separate untrusted layer.
-\emph{Status (operator, 2026-12-03):} decided; the constructors leave the proof datatype.
 \end{enumerate}
 
 \subsection{Intended differences}

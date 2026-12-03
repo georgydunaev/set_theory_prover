@@ -110,13 +110,13 @@ Meaning. docs/models/mktd1_model.tex and mktd2_model.tex are the specification. 
 completely idealised. The code departs from them only where the section "Where the
 implementation departs from the model" says so, with a reason.
 
-Where we are. Open departures: D1, D3-D9 (MKTD1) and M1-M7 (MKTD2); D2 is an intended
+Where we are. Open departures: D3-D8 (MKTD1; D1 and D9 fixed 2026-12-03) and M1-M7 (MKTD2); D2 is an intended
 difference (2026-12-03). Decided: four let and substitution constructs (2026-11-26); no numbered
 strata, a checking algorithm instead (2026-11-28); eval gets a typing rule; D1 plain sequents,
 D3 minimal primitives, D9 removal (2026-12-03, docs/decisions.txt "departures"). Not decided:
 D5, D6, D7, and M2 (an eliminator for equality, a new term former). Delayed: D4, D8.
 
-Next steps. D1 (a commit of its own), D9, then D3 one constructor or group per commit; for
+Next steps. D3 one constructor or group per commit; for
 MKTD2, M1 (definitions as declared constants) and M4 (weak existential for propositions).
 
 How to tell it is achieved.

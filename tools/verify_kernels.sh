@@ -12,6 +12,7 @@
 #   1. MKTD1 kernel layers 00-07 compile, with the sealed Thm (structure ThmWithPrf :> THM_KERNEL)
 #   2. negative test: forging (stmt, prf) : Thm must be a type error
 #  2c. negative test: a formula bound as a Prf must be a type error
+#  2d. negative test: the retired proof constructors PCheat_prf, PS1_prf, PHenkin_prf (D9) do not exist
 #  2b. negative test: new_general_definition with body FBot outside the kernel allowlist
 #   3. MKTD2 chain loads: all theorem records, context well-formedness, eliminable postulates,
 #      nbg_compiler, variant_bridge
@@ -70,6 +71,16 @@ for i in 00_preamble 01_core_ast 02_globvars 03_printers 04_subst 05_rules 06_de
 done > "${TMP}/k07.ML"
 if (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/k07.ML" </dev/null > "${TMP}/k07.log" 2>&1) \
    && grep -q "^structure ThmWithPrf: THM_KERNEL" "${TMP}/k07.log"; then ok; else bad "${TMP}/k07.log"; fi
+
+# 2d. D9: no cheat or legacy constructor in the proof datatype (replaces a runtime rejection test)
+step "2d. retired Prf constructors (D9) do not compile"
+cp "${TMP}/k07.ML" "${TMP}/retired.ML"
+echo 'val _ = (PCheat_prf, PS1_prf, PHenkin_prf);' >> "${TMP}/retired.ML"
+if (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/retired.ML" </dev/null > "${TMP}/retired.log" 2>&1); then
+  bad "${TMP}/retired.log"
+elif grep -q "(PCheat_prf) has not been declared" "${TMP}/retired.log" \
+     && grep -q "(PS1_prf) has not been declared" "${TMP}/retired.log" \
+     && grep -q "(PHenkin_prf) has not been declared" "${TMP}/retired.log"; then ok; else bad "${TMP}/retired.log"; fi
 
 # 2. forging must fail
 step "2. forging (stmt, prf) : Thm is rejected"

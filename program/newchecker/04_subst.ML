@@ -221,8 +221,7 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     fun recPrf p = Prf_isFree ifz p
   in
     case p of
-      PCheat_prf s => Stmt.Expression.isFree ifz s
-    | PWeakening_prf (A, p) =>
+      PWeakening_prf (A, p) =>
         (Truth.Expression.isFree ifz A) orelse recPrf p
     | PWeak_prf (c, p) =>
         (Ctx.Expression.isFree ifz c) orelse recPrf p
@@ -255,15 +254,8 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
         (Ctx.Expression.isFree ifz c) orelse (Truth.Expression.isFree ifz f1)
     | PA13_prf c =>
         (Ctx.Expression.isFree ifz c)
-    | PS1_prf (th, c, f, va, v) =>
-        (Theory.Expression.isFree ifz th)
-          orelse (Ctx.Expression.isFree ifz c)
-          orelse (Truth.Expression.isFree ifz f)
-          orelse (Large.Obj.Expression.isFree ifz va)
-          orelse isV v
     | PCredo_prf p => recPrf p
     | POmnis_prf p => recPrf p
-    | PHenkin_prf p => recPrf p
     | PMP_prf (p1, p2) => recPrf p1 orelse recPrf p2
     | PIdent_prf (th, f) =>
         (Theory.Expression.isFree ifz th)
