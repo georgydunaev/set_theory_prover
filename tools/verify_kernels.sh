@@ -40,6 +40,9 @@ esac
 mkdir -p "${REPO}/build" || exit 1
 exec 9>"${REPO}/build/kernel-gate.lock"
 flock -n 9 || { echo "Another kernel verification is running" >&2; exit 1; }
+# [WHY] 4 GiB container: never beside a detached regeneration (tools/regen_site_detached.sh).
+exec 8>"${REPO}/build/poly.lock"
+flock -n 8 || { echo "A detached Poly/ML job holds build/poly.lock (bash tools/regen_site_detached.sh --status)" >&2; exit 1; }
 TMP="$(mktemp -d)"
 trap 'rm -rf "${TMP}"' EXIT
 python3 "${REPO}/tools/kernel_pass.py" begin "${TMP}/sources.json" || exit 1
