@@ -92,3 +92,19 @@ addition program. The ODL lexer must reject unsupported input rather than silent
 change the program, and the parser exposes NatRec as nat_rec. The current
 normalize helper is still computational reduction, not full beta-eta normalization.
 No primitive Nat/omega bridge or transparent top-level runtime is claimed.
+
+## Propositional transport and stage zero
+
+Transport(A,P,x,y,e,px) checks A's sort, P : A -> Prop, x/y : A,
+e : Id A x y, and px : P x, then returns P y. It introduces no binder.
+Only Refl evidence reduces. All six fields participate in substitution,
+free-variable/constant collection, alpha equivalence and definition unfolding.
+Motive codomains in Type are rejected. Slice ae tests these boundaries and
+checks all library records without the five old equality axiom declarations.
+
+ODLModule is untrusted elaboration: it substitutes earlier closed definitions
+capture-avoidably and checks each resulting term/type against an empty signature.
+Only its opaque module values can be executed. Duplicate names, recursive or
+forward references and non-type aliases are rejected. This is an SML stage-zero
+runtime, not a self-hosted kernel. Slice af checks its boundary and the ODL
+arithmetic compiler against an independent ODL interpreter.

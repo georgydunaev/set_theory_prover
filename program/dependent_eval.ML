@@ -42,6 +42,7 @@ struct
     | Pair (e1, e2) => freeVars e1 @ freeVars e2
     | Fst e => freeVars e
     | Snd e => freeVars e
+    | Transport (a, p, x, y, e, px) => List.concat (List.map freeVars [a, p, x, y, e, px])
     | Refl e => freeVars e
     | NatRec (p, b, s, target) =>
         freeVars p @ freeVars b @ freeVars s @ freeVars target
@@ -128,6 +129,9 @@ struct
         Pair (subst x replacement e1, subst x replacement e2)
     | Fst e => Fst (subst x replacement e)
     | Snd e => Snd (subst x replacement e)
+    | Transport (a, p, u, v, e, pu) =>
+        Transport (subst x replacement a, subst x replacement p, subst x replacement u,
+          subst x replacement v, subst x replacement e, subst x replacement pu)
     | Refl v => Refl (subst x replacement v)
     | NatRec (p, b, s, target) =>
         NatRec (subst x replacement p, subst x replacement b,
@@ -210,6 +214,13 @@ struct
                     Pair (_, b) => step b
                   | _ => Snd e'
                 end
+
+            | Transport (a, p, x, y, e, px) =>
+                (* [WHY] Only reflexivity computes. Neutral equality evidence is
+                   retained; endpoints are never equated by evaluation alone. *)
+                (case step e of
+                   Refl _ => step px
+                 | e' => Transport (a, p, x, y, e', px))
 
             | NatRec (p, base, stepFn, target) =>
                 let
@@ -321,6 +332,9 @@ struct
         alphaEqEnv renaming a1 a2 andalso alphaEqEnv renaming b1 b2
     | (Fst e1, Fst e2) => alphaEqEnv renaming e1 e2
     | (Snd e1, Snd e2) => alphaEqEnv renaming e1 e2
+    | (Transport (a, p, x, y, e, px), Transport (b, q, u, v, f, qu)) =>
+        ListPair.allEq (fn (l, r) => alphaEqEnv renaming l r)
+          ([a, p, x, y, e, px], [b, q, u, v, f, qu])
     | (Refl v1, Refl v2) => alphaEqEnv renaming v1 v2
     | (NatRec (p1, b1, s1, t1), NatRec (p2, b2, s2, t2)) =>
         alphaEqEnv renaming p1 p2 andalso
@@ -476,6 +490,7 @@ struct
     | Pair (e1, e2) => constsOf e1 @ constsOf e2
     | Fst e => constsOf e
     | Snd e => constsOf e
+    | Transport (a, p, x, y, e, px) => List.concat (List.map constsOf [a, p, x, y, e, px])
     | Refl e => constsOf e
     | NatRec (p, b, s, target) => constsOf p @ constsOf b @ constsOf s @ constsOf target
     | Let (_, ty, e1, e2) => constsOf ty @ constsOf e1 @ constsOf e2
@@ -573,6 +588,9 @@ struct
     | Pair (e1, e2) => Pair (unfoldDefs e1, unfoldDefs e2)
     | Fst e => Fst (unfoldDefs e)
     | Snd e => Snd (unfoldDefs e)
+    | Transport (a, p, x, y, e, px) =>
+        Transport (unfoldDefs a, unfoldDefs p, unfoldDefs x, unfoldDefs y,
+          unfoldDefs e, unfoldDefs px)
     | Refl v => Refl (unfoldDefs v)
     | NatRec (p, b, s, target) =>
         NatRec (unfoldDefs p, unfoldDefs b, unfoldDefs s, unfoldDefs target)

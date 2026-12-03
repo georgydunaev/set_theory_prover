@@ -24,10 +24,12 @@ to run the first hosted checker. An interpreter is the clearest initial runtime.
 - The 2026-12-03 computation change makes literal NatRec work, exposes nat_rec
   in ODL, rejects malformed lexical input, and checks/runs the natural-number
   example. Primitive Nat is not yet identified with set-theoretic omega.
-- checkDecl records types. There is not yet a transparent top-level module
-  runtime that makes all earlier definition bodies available to conversion.
-  The addition example uses a local let deliberately.
-- Equality elimination, full conversion, data declarations, and semantic/model
+- The stage-zero ODLModule loader now implements transparent sequential modules
+  by expanding earlier closed definitions and checking each result against an
+  empty signature. tools/run_odl.sh executes a named entry. Recursive definitions
+  and postulate declarations are rejected.
+
+- Full conversion, data declarations, and semantic/model
   obligations remain. A kernel gate tests implementation behavior; it does not
   prove these obligations or consistency of the whole system.
 
@@ -37,7 +39,7 @@ Keep Pi, Sigma, universes, Id, Nat, lambda/application, let and structural
 recursion. Do not start with native code generation, optimization, general
 recursion, reflection, filesystem effects or concurrency inside the kernel.
 
-1. Specify and implement equality transport into Prop, with the reflexivity
+1. Implemented: equality transport into Prop, with the reflexivity
    computation rule, before considering unrestricted J. Audit substitution,
    binder freshness, all AST traversals, parser/printer and export behavior.
    Derive class equality symmetry/transitivity/substitution and remove their
@@ -160,8 +162,11 @@ is a compelling clarity or deployment need and a semantic justification.
 
 ## Next implementation decision
 
-Next recommended bounded change: propositional equality transport, with derived
-class equality lemmas and an audited reduction rule. Follow with conversion and
-the transparent module runtime. Review the data/recursion design before adding
-inductive declarations. No wholesale rewrite or retirement of the SML kernel is
-part of this first increment.
+The first bootstrap increment is implemented in
+[BOOTSTRAP.md](BOOTSTRAP.md): a stage-zero runner and a small arithmetic compiler
+written in ODL, producing executable stack-transformer code. This is a pilot,
+not an ODL compiler or the MKTD1 kernel. Propositional transport now replaces
+five class-equality assumptions with checked terms. Next: specify finite
+inductive data/structural recursion and improve conversion, then design an
+explicit serializable target instruction set and its semantics. Keep the
+propositional-checker milestone separate from compiler self-compilation.

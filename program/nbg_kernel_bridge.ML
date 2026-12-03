@@ -354,7 +354,10 @@ struct
                 App (App (App (Const "ax_extensionality", Var "X"), Var "Y"), agreeAll))))
             end
         | N.EAxiom ("ax_foundation", _) => foundationProof
-        | N.EAxiom (n, _) => Const n
+        | N.EAxiom (n, _) =>
+            (case List.find (fn (name, _) => name = n) VerifiedTheorems.derivedEqualityProofs of
+               SOME (_, proof) => proof
+             | NONE => Const n)
         | N.EUnit => Lam ("P", TProp, Lam ("h", Var "P", Var "h"))
         | N.ELam (h, ty, b) => Lam (h, trTy ty, elab lvl sctx ((h, ty) :: ctx) b)
         | N.EApp (f, a) => App (asShape (tyOf f) (el f), el a)
@@ -426,17 +429,17 @@ struct
         | N.ERefl t => Refl (trTm t)
         | N.ESym a =>
             (case tyOf a of
-               N.TEq (t1, t2) => App (App (App (Const "ax_eq_sym", trTm t1), trTm t2), el a)
+               N.TEq (t1, t2) => App (App (App (VerifiedTheorems.equalityProof "ax_eq_sym", trTm t1), trTm t2), el a)
              | _ => raise Elab "sym of a non-equality")
         | N.ETrans (a, b) =>
             (case (tyOf a, tyOf b) of
                (N.TEq (t1, t2), N.TEq (_, t3)) =>
-                 App (App (App (App (App (Const "ax_eq_trans", trTm t1), trTm t2), trTm t3), el a), el b)
+                 App (App (App (App (App (VerifiedTheorems.equalityProof "ax_eq_trans", trTm t1), trTm t2), trTm t3), el a), el b)
              | _ => raise Elab "trans of non-equalities")
         | N.ERewrite (eq, x, templ, base) =>
             (case tyOf eq of
                N.TEq (t1, t2) =>
-                 App (App (App (App (App (Const "ax_eq_subst",
+                 App (App (App (App (App (VerifiedTheorems.equalityProof "ax_eq_subst",
                    Lam (x, TClass, translateNBGTypeToDependent [(x, TClass)] templ)), trTm t1), trTm t2), el eq), el base)
              | _ => raise Elab "rewrite without an equality")
         | N.EUnfold (a, _) => el a

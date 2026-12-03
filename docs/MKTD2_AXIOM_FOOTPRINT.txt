@@ -4,14 +4,10 @@ Generator: tools/mktd2_axiom_footprint.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null
 
 Theorem records: 192 (Derived 169, Definitional 16, Axiomatic 7)
-Derived theorems using no postulate at all: 123 of 169
-Postulates (ax_/plan_/def_) declared in context: 34
+Derived theorems using no postulate at all: 131 of 169
+Postulates (ax_/plan_/def_) declared in context: 29
 
 Eliminable postulates (closed proof from the remaining context, re-checked at load time):
-  ax_eq_sym
-  ax_eq_trans
-  ax_eq_cong_pr1
-  ax_eq_cong_pr2
   ax_extensionality
 
 Irreducible postulates used by Derived theorems (count, then theorem names):
@@ -22,7 +18,6 @@ Irreducible postulates used by Derived theorems (count, then theorem names):
   ax_peano_zero_not_succ (1): thm_zero_not_succ
   ax_peano_succ_inj (1): thm_succ_injective
   ax_ind_intro (5): thm_v_ind, thm_omega_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on
-  ax_eq_subst (18): thm_v_ind, thm_dunaev_pair_injectivity, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_dunaev_pair_fst_snd_eq, thm_eq_sym_with_ord, thm_eq_sym_with_pair_member, thm_eq_sym_mutual_inverse_values, thm_transfinite_approx_coherence_step, thm_transfinite_recursion_equation_step, thm_transfinite_recursion_uniqueness_step, thm_von_neumann_hierarchy_by_transfinite_recursion_step, thm_reduced_var_subst_idempotent_self
   ax_empty_set (3): thm_v_ind, thm_on_ind, thm_emptyset_in_v
   ax_ord_succ_set (2): thm_v_ind, thm_on_ind
   plan_extensionality (10): thm_v_ind, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v

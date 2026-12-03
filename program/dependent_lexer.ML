@@ -9,7 +9,7 @@ struct
   datatype Token =
       KW_val | KW_fun | KW_type | KW_let | KW_in | KW_end | KW_fn | KW_case | KW_of
     | KW_Pi | KW_Sigma | KW_forall | KW_exists | KW_Id | KW_refl
-    | KW_nat_rec
+    | KW_transport | KW_nat_rec
     | KW_Type | KW_Set | KW_Class | KW_Prop | KW_Nat | KW_succ | KW_fst | KW_snd | KW_pair
     | COLON | EQUALS | DARROW | ARROW | STAR | LPAREN | RPAREN | LBRACE | RBRACE | BAR | COMMA | SEMICOLON
     | IDENT of string
@@ -111,6 +111,7 @@ struct
                   | "Class" => loop rest (KW_Class :: acc)
                   | "Prop" => loop rest (KW_Prop :: acc)
                   | "Nat" => loop rest (KW_Nat :: acc)
+                  | "transport" => loop rest (KW_transport :: acc)
                   | "nat_rec" => loop rest (KW_nat_rec :: acc)
                   | "succ" => loop rest (KW_succ :: acc)
                   | "fst" => loop rest (KW_fst :: acc)

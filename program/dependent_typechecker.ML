@@ -178,6 +178,21 @@ struct
           | _ => raise TypeError ("Snd expects Sigma/Pair type, got: " ^ termToString pTy)
         end
 
+    | Transport (a, p, x, y, e, px) =>
+        let
+          (* [WHY] Prop-only elimination: no witness extraction or large
+             elimination from proof-irrelevant identity into computational data. *)
+          val _ = sortOfIn signatureCtx ctx a
+          val binder = fresh "_transport" (freeVars a)
+          val _ = checkIn signatureCtx ctx p (Pi (binder, a, TProp))
+          val _ = checkIn signatureCtx ctx x a
+          val _ = checkIn signatureCtx ctx y a
+          val _ = checkIn signatureCtx ctx e (Id (a, x, y))
+          val _ = checkIn signatureCtx ctx px (App (p, x))
+        in
+          eval [] (App (p, y))
+        end
+
     | Refl x =>
         let
           val a = inferIn signatureCtx ctx x

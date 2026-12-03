@@ -87,6 +87,60 @@ struct
       Lam ("h", lhs, Let ("res", rhs, Var "h", Var "res")),
       Lam ("h", rhs, Let ("res", lhs, Var "h", Var "res")))
 
+  (* Derived closed equality proofs. Old ax_ names are lookup labels only:
+     they are absent from globalTheoremContext and never become trusted constants. *)
+  val derivedEqualityTypes : Context = [
+    ("ax_eq_subst", Forall "P" (Pi ("_", TClass, TProp)) (Forall "x" TClass (Forall "y" TClass (Impl (Eq (Var "x") (Var "y")) (Impl (App (Var "P", Var "x")) (App (Var "P", Var "y"))))))),
+    ("ax_eq_sym", Forall "x" TClass (Forall "y" TClass (Impl (Eq (Var "x") (Var "y")) (Eq (Var "y") (Var "x"))))),
+    ("ax_eq_trans", Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (Eq (Var "x") (Var "y")) (Impl (Eq (Var "y") (Var "z")) (Eq (Var "x") (Var "z"))))))),
+    ("ax_eq_cong_pr1", Forall "p1" TClass (Forall "p2" TClass (Impl (Eq (Var "p1") (Var "p2")) (Eq (App (Const "DunaevPr1", Var "p1")) (App (Const "DunaevPr1", Var "p2")))))),
+    ("ax_eq_cong_pr2", Forall "p1" TClass (Forall "p2" TClass (Impl (Eq (Var "p1") (Var "p2")) (Eq (App (Const "DunaevPr2", Var "p1")) (App (Const "DunaevPr2", Var "p2"))))))
+  ]
+
+  val derivedEqualityProofs : (string * Term) list =
+    let
+      fun eqP a b = Eq a b
+      fun leibniz (motive : Term) (x : Term) (y : Term) (h : Term) (px : Term) : Term =
+        Transport (TClass, motive, x, y, h, px)
+      fun pr1 t = App (Const "DunaevPr1", t)
+      fun pr2 t = App (Const "DunaevPr2", t)
+    in
+      [
+        ("ax_eq_subst",
+         Lam ("P", Pi ("_", TClass, TProp),
+           Lam ("x", TClass, Lam ("y", TClass,
+             Lam ("h", eqP (Var "x") (Var "y"),
+               Lam ("px", App (Var "P", Var "x"),
+                 leibniz (Var "P") (Var "x") (Var "y") (Var "h") (Var "px"))))))),
+        (* x = y  implies  y = x : transport Refl x along the motive w |-> w = x *)
+        ("ax_eq_sym",
+         Lam ("x", TClass, Lam ("y", TClass, Lam ("h", eqP (Var "x") (Var "y"),
+           leibniz (Lam ("w", TClass, eqP (Var "w") (Var "x")))
+                   (Var "x") (Var "y") (Var "h") (Refl (Var "x")))))),
+        (* x = y, y = z  implies  x = z : transport h1 along w |-> x = w *)
+        ("ax_eq_trans",
+         Lam ("x", TClass, Lam ("y", TClass, Lam ("z", TClass,
+           Lam ("h1", eqP (Var "x") (Var "y"), Lam ("h2", eqP (Var "y") (Var "z"),
+             leibniz (Lam ("w", TClass, eqP (Var "x") (Var "w")))
+                     (Var "y") (Var "z") (Var "h2") (Var "h1"))))))),
+        (* p1 = p2  implies  pr1 p1 = pr1 p2 *)
+        ("ax_eq_cong_pr1",
+         Lam ("p1", TClass, Lam ("p2", TClass, Lam ("h", eqP (Var "p1") (Var "p2"),
+           leibniz (Lam ("w", TClass, eqP (pr1 (Var "p1")) (pr1 (Var "w"))))
+                   (Var "p1") (Var "p2") (Var "h") (Refl (pr1 (Var "p1"))))))),
+        (* p1 = p2  implies  pr2 p1 = pr2 p2 *)
+        ("ax_eq_cong_pr2",
+         Lam ("p1", TClass, Lam ("p2", TClass, Lam ("h", eqP (Var "p1") (Var "p2"),
+           leibniz (Lam ("w", TClass, eqP (pr2 (Var "p1")) (pr2 (Var "w"))))
+                   (Var "p1") (Var "p2") (Var "h") (Refl (pr2 (Var "p1")))))))
+      ]
+    end
+
+  fun equalityProof name =
+    case List.find (fn (n, _) => n = name) derivedEqualityProofs of
+      SOME (_, proof) => proof
+    | NONE => raise Fail ("Unknown derived equality lemma: " ^ name)
+
   (* Typing context establishing foundational constants and axiomatic witnesses *)
   val globalTheoremContext : Context = [
     ("Nat", Universe 0),
@@ -124,7 +178,6 @@ struct
     ("ax_dneg_elim", Pi ("P", TProp, Pi ("_", Impl (Impl (Var "P") (Const "False")) (Const "False"), Var "P"))),
     ("ax_peirce", Pi ("P", TProp, Pi ("Q", TProp, Pi ("_", Impl (Impl (Var "P") (Var "Q")) (Var "P"), Var "P")))),
     ("ax_empty_no_elements", Pi ("z", TClass, Pi ("_", In (Var "z") EmptySet, Const "False"))),
-    ("ax_eq_subst", Forall "P" (Pi ("_", TClass, TProp)) (Forall "x" TClass (Forall "y" TClass (Impl (Eq (Var "x") (Var "y")) (Impl (App (Var "P", Var "x")) (App (Var "P", Var "y"))))))),
     ("plan_extensionality", Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
                                                                                                 (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "X")))))
                                                                         (Eq (Var "X") (Var "Y"))))),
@@ -172,10 +225,6 @@ struct
                                                                           (In (App (Const "SuccOrd", Var "y")) (Var "Q"))))))),
     ("ax_omega_elements_trans", Forall "B" TClass (Impl (In (Var "B") Omega) (Trans (Var "B")))),
     ("ax_omega_trans_from_ind", Impl (Ind Omega) (Impl (Forall "B" TClass (Impl (In (Var "B") Omega) (Trans (Var "B")))) (Trans Omega))),
-    ("ax_eq_sym", Forall "x" TClass (Forall "y" TClass (Impl (Eq (Var "x") (Var "y")) (Eq (Var "y") (Var "x"))))),
-    ("ax_eq_trans", Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (Eq (Var "x") (Var "y")) (Impl (Eq (Var "y") (Var "z")) (Eq (Var "x") (Var "z"))))))),
-    ("ax_eq_cong_pr1", Forall "p1" TClass (Forall "p2" TClass (Impl (Eq (Var "p1") (Var "p2")) (Eq (App (Const "DunaevPr1", Var "p1")) (App (Const "DunaevPr1", Var "p2")))))),
-    ("ax_eq_cong_pr2", Forall "p1" TClass (Forall "p2" TClass (Impl (Eq (Var "p1") (Var "p2")) (Eq (App (Const "DunaevPr2", Var "p1")) (App (Const "DunaevPr2", Var "p2")))))),
     ("ax_cardof_omega", Eq (App (Const "CardOf", Omega)) Omega),
     ("ax_cardof_on", Eq (App (Const "CardOf", Const "On")) (Const "On")),
     ("ax_cardof_never_v", Forall "K" TClass (Impl (Eq (App (Const "CardOf", Var "K")) UnivV) (Const "False"))),
@@ -590,7 +639,7 @@ struct
                       App (
                         App (
                           App (
-                            App (Const "ax_eq_subst", Lam ("C", TClass, In (Var "z") (Var "C"))),
+                            App (equalityProof "ax_eq_subst", Lam ("C", TClass, In (Var "z") (Var "C"))),
                             Var "X"),
                           EmptySet),
                         Var "hEq"),
@@ -633,20 +682,20 @@ struct
                     App (
                       App (
                         App (
-                          App (Const "ax_eq_subst", Lam ("C", TClass, In (Var "z") (Var "C"))),
+                          App (equalityProof "ax_eq_subst", Lam ("C", TClass, In (Var "z") (Var "C"))),
                           Var "X"),
                         UnivV),
                       Var "hEq"),
                     Var "hzX"), Var "_u"))),
                 Lam ("hzSet", IsSet (Var "z"),
                   let
-                    val hSym = App (App (App (Const "ax_eq_sym", Var "X"), UnivV), Var "hEq")
+                    val hSym = App (App (App (equalityProof "ax_eq_sym", Var "X"), UnivV), Var "hEq")
                   in
                     App (
                       App (
                         App (
                           App (
-                            App (Const "ax_eq_subst", Lam ("C", TClass, In (Var "z") (Var "C"))),
+                            App (equalityProof "ax_eq_subst", Lam ("C", TClass, In (Var "z") (Var "C"))),
                             UnivV),
                           Var "X"),
                         hSym),
@@ -1245,17 +1294,17 @@ struct
                     val projCD = App (App (#proofProgram thm_63_dunaev_tagged_pair_proj, Var "C"), Var "D")
                     val pr1AB = Fst projAB
                     val pr1CD = Fst projCD
-                    val symPr1AB = App (App (App (Const "ax_eq_sym", App (Const "DunaevPr1", pAB)), Var "A"), pr1AB)
-                    val congPr1 = App (App (App (Const "ax_eq_cong_pr1", pAB), pCD), Var "hEq")
-                    val step1 = App (App (App (App (App (Const "ax_eq_trans", Var "A"), App (Const "DunaevPr1", pAB)), App (Const "DunaevPr1", pCD)), symPr1AB), congPr1)
-                    val eqAC = App (App (App (App (App (Const "ax_eq_trans", Var "A"), App (Const "DunaevPr1", pCD)), Var "C"), step1), pr1CD)
+                    val symPr1AB = App (App (App (equalityProof "ax_eq_sym", App (Const "DunaevPr1", pAB)), Var "A"), pr1AB)
+                    val congPr1 = App (App (App (equalityProof "ax_eq_cong_pr1", pAB), pCD), Var "hEq")
+                    val step1 = App (App (App (App (App (equalityProof "ax_eq_trans", Var "A"), App (Const "DunaevPr1", pAB)), App (Const "DunaevPr1", pCD)), symPr1AB), congPr1)
+                    val eqAC = App (App (App (App (App (equalityProof "ax_eq_trans", Var "A"), App (Const "DunaevPr1", pCD)), Var "C"), step1), pr1CD)
 
                     val pr2AB = Snd projAB
                     val pr2CD = Snd projCD
-                    val symPr2AB = App (App (App (Const "ax_eq_sym", App (Const "DunaevPr2", pAB)), Var "B"), pr2AB)
-                    val congPr2 = App (App (App (Const "ax_eq_cong_pr2", pAB), pCD), Var "hEq")
-                    val step2 = App (App (App (App (App (Const "ax_eq_trans", Var "B"), App (Const "DunaevPr2", pAB)), App (Const "DunaevPr2", pCD)), symPr2AB), congPr2)
-                    val eqBD = App (App (App (App (App (Const "ax_eq_trans", Var "B"), App (Const "DunaevPr2", pCD)), Var "D"), step2), pr2CD)
+                    val symPr2AB = App (App (App (equalityProof "ax_eq_sym", App (Const "DunaevPr2", pAB)), Var "B"), pr2AB)
+                    val congPr2 = App (App (App (equalityProof "ax_eq_cong_pr2", pAB), pCD), Var "hEq")
+                    val step2 = App (App (App (App (App (equalityProof "ax_eq_trans", Var "B"), App (Const "DunaevPr2", pAB)), App (Const "DunaevPr2", pCD)), symPr2AB), congPr2)
+                    val eqBD = App (App (App (App (App (equalityProof "ax_eq_trans", Var "B"), App (Const "DunaevPr2", pCD)), Var "D"), step2), pr2CD)
                   in
                     Pair (eqAC, eqBD)
                   end)
@@ -2676,7 +2725,7 @@ struct
             Lam ("hFix", And (Ord (Var "a")) (Eq fa (Var "a")),
               Pair (
                 Fst (Var "hFix"),
-                App (App (App (Const "ax_eq_sym", fa), Var "a"), Snd (Var "hFix"))))
+                App (App (App (equalityProof "ax_eq_sym", fa), Var "a"), Snd (Var "hFix"))))
           end))
   }
 
@@ -2750,7 +2799,7 @@ struct
                 Lam ("hBval", And (In up (Var "b")) (Eq (Var "u") (Var "v")),
                   Pair (
                     Fst (Var "hBval"),
-                    App (App (App (Const "ax_eq_sym", Var "u"), Var "v"), Snd (Var "hBval"))))
+                    App (App (App (equalityProof "ax_eq_sym", Var "u"), Var "v"), Snd (Var "hBval"))))
               end))))
   }
 
@@ -2827,8 +2876,8 @@ struct
             in
               Lam ("hRT", And (Eq phiPsiU (Var "u")) (Eq psiPhiU (Var "u")),
                 Pair (
-                  App (App (App (Const "ax_eq_sym", phiPsiU), Var "u"), Fst (Var "hRT")),
-                  App (App (App (Const "ax_eq_sym", psiPhiU), Var "u"), Snd (Var "hRT"))))
+                  App (App (App (equalityProof "ax_eq_sym", phiPsiU), Var "u"), Fst (Var "hRT")),
+                  App (App (App (equalityProof "ax_eq_sym", psiPhiU), Var "u"), Snd (Var "hRT"))))
             end)))
   }
 
@@ -3718,8 +3767,8 @@ struct
                     val hgG = App (Fst (Fst (Var "hyp")), Fst (Fst (Snd (Var "hyp"))))
                     val hhG = App (Snd (Fst (Var "hyp")),
                                    Pair (Snd (Fst (Snd (Var "hyp"))), Snd (Snd (Var "hyp"))))
-                    val hGh = App (App (App (Const "ax_eq_sym", hB), gRgB), hhG)
-                    val hgh = App (App (App (App (App (Const "ax_eq_trans", gB), gRgB), hB), hgG), hGh)
+                    val hGh = App (App (App (equalityProof "ax_eq_sym", hB), gRgB), hhG)
+                    val hgh = App (App (App (App (App (equalityProof "ax_eq_trans", gB), gRgB), hB), hgG), hGh)
                   in
                     Pair (hgG, hgh)
                   end)
@@ -3775,7 +3824,7 @@ struct
               in
                 Lam ("hLaw", Impl (And aDomg eqR) eqGG,
                   Lam ("w", And eqFG (And aDomg eqR),
-                    App (App (App (App (App (Const "ax_eq_trans", fA), gA), gRFA),
+                    App (App (App (App (App (equalityProof "ax_eq_trans", fA), gA), gRFA),
                               Fst (Var "w")),
                          App (Var "hLaw", Snd (Var "w")))))
               end))))
@@ -3837,8 +3886,8 @@ struct
                   let
                     val hFG = App (Fst (Fst (Var "hyp")), Fst (Snd (Var "hyp")))
                     val hHG = App (Snd (Fst (Var "hyp")), Snd (Var "hyp"))
-                    val hGH = App (App (App (Const "ax_eq_sym", hA), gRFA), hHG)
-                    val hFH = App (App (App (App (App (Const "ax_eq_trans", fA), gRFA), hA), hFG), hGH)
+                    val hGH = App (App (App (equalityProof "ax_eq_sym", hA), gRFA), hHG)
+                    val hFH = App (App (App (App (App (equalityProof "ax_eq_trans", fA), gRFA), hA), hFG), hGH)
                   in
                     Pair (hFG, hFH)
                   end)
@@ -3878,7 +3927,7 @@ struct
               val eq2 = Eq stepRVA (Var "Ufam")
             in
               Lam ("h", And eq1 eq2,
-                App (App (App (App (App (Const "ax_eq_trans", vA), stepRVA), Var "Ufam"),
+                App (App (App (App (App (equalityProof "ax_eq_trans", vA), stepRVA), Var "Ufam"),
                           Fst (Var "h")),
                      Snd (Var "h")))
             end)))
@@ -4142,7 +4191,7 @@ struct
                             App (
                               App (
                                 App (
-                                  App (Const "ax_eq_subst", predV),
+                                  App (equalityProof "ax_eq_subst", predV),
                                   Var "v"),
                                 Var "x"),
                               Var "hEq"),
@@ -4551,6 +4600,8 @@ struct
       | Pair (a, b) => axiomsUsedInTerm b (axiomsUsedInTerm a acc)
       | Fst p => axiomsUsedInTerm p acc
       | Snd p => axiomsUsedInTerm p acc
+      | Transport (a, p, x, y, e, px) =>
+          List.foldl (fn (t, used) => axiomsUsedInTerm t used) acc [a, p, x, y, e, px]
       | Refl u => axiomsUsedInTerm u acc
       | NatRec (p, z, s, n) =>
           axiomsUsedInTerm n (axiomsUsedInTerm s (axiomsUsedInTerm z (axiomsUsedInTerm p acc)))
@@ -4663,40 +4714,13 @@ struct
   (* time against the context with ALL eliminable postulates removed.         *)
   (* ------------------------------------------------------------------------ *)
   val eliminablePostulates : (string * Term) list =
-    let
-      fun eqP a b = Eq a b
-      val subst = Const "ax_eq_subst"
-      fun leibniz (motive : Term) (x : Term) (y : Term) (h : Term) (px : Term) : Term =
-        App (App (App (App (App (subst, motive), x), y), h), px)
-      fun pr1 t = App (Const "DunaevPr1", t)
-      fun pr2 t = App (Const "DunaevPr2", t)
-    in
-      [
-        (* x = y  implies  y = x : transport Refl x along the motive w |-> w = x *)
-        ("ax_eq_sym",
-         Lam ("x", TClass, Lam ("y", TClass, Lam ("h", eqP (Var "x") (Var "y"),
-           leibniz (Lam ("w", TClass, eqP (Var "w") (Var "x")))
-                   (Var "x") (Var "y") (Var "h") (Refl (Var "x")))))),
-        (* x = y, y = z  implies  x = z : transport h1 along w |-> x = w *)
-        ("ax_eq_trans",
-         Lam ("x", TClass, Lam ("y", TClass, Lam ("z", TClass,
-           Lam ("h1", eqP (Var "x") (Var "y"), Lam ("h2", eqP (Var "y") (Var "z"),
-             leibniz (Lam ("w", TClass, eqP (Var "x") (Var "w")))
-                     (Var "y") (Var "z") (Var "h2") (Var "h1"))))))),
-        (* p1 = p2  implies  pr1 p1 = pr1 p2 *)
-        ("ax_eq_cong_pr1",
-         Lam ("p1", TClass, Lam ("p2", TClass, Lam ("h", eqP (Var "p1") (Var "p2"),
-           leibniz (Lam ("w", TClass, eqP (pr1 (Var "p1")) (pr1 (Var "w"))))
-                   (Var "p1") (Var "p2") (Var "h") (Refl (pr1 (Var "p1"))))))),
-        (* p1 = p2  implies  pr2 p1 = pr2 p2 *)
-        ("ax_eq_cong_pr2",
-         Lam ("p1", TClass, Lam ("p2", TClass, Lam ("h", eqP (Var "p1") (Var "p2"),
-           leibniz (Lam ("w", TClass, eqP (pr2 (Var "p1")) (pr2 (Var "w"))))
-                   (Var "p1") (Var "p2") (Var "h") (Refl (pr2 (Var "p1"))))))),
-        (* literally the same statement as plan_extensionality *)
-        ("ax_extensionality", Const "plan_extensionality")
-      ]
-    end
+    [("ax_extensionality", Const "plan_extensionality")]
+
+  (* Equality lemmas are checked without declarations for their old axiom names. *)
+  val _ = List.app (fn (name, body) =>
+    case List.find (fn (n, _) => n = name) derivedEqualityTypes of
+      SOME (_, ty) => check globalTheoremContext body ty
+    | NONE => raise Fail ("Missing equality lemma type: " ^ name)) derivedEqualityProofs
 
   val contextWithoutEliminable : Context =
     List.filter (fn (n, _) => not (List.exists (fn (m, _) => m = n) eliminablePostulates))

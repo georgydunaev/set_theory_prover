@@ -33,6 +33,8 @@ struct
     | Pair of Term * Term                    (* pair e1 e2 or (e1, e2) *)
     | Fst of Term                            (* fst p *)
     | Snd of Term                            (* snd p *)
+    | Transport of Term * Term * Term * Term * Term * Term
+      (* transport A P x y e px : P y, restricted to P : A -> Prop *)
     | Refl of Term                           (* refl x : Id A x x *)
     | NatRec of Term * Term * Term * Term     (* nat_rec P base step target *)
     | Let of string * Term * Term * Term     (* let val x : ty = e1 in e2 end *)
@@ -70,6 +72,8 @@ struct
         "(" ^ termToString e1 ^ ", " ^ termToString e2 ^ ")"
     | Fst e => "(fst " ^ termToString e ^ ")"
     | Snd e => "(snd " ^ termToString e ^ ")"
+    | Transport (a, p, x, y, e, px) =>
+        "(transport " ^ String.concatWith " " (List.map termToString [a, p, x, y, e, px]) ^ ")"
     | Refl x => "(refl " ^ termToString x ^ ")"
     | NatRec (p, b, s, t) =>
         "(nat_rec " ^ termToString p ^ " " ^ termToString b ^ " " ^

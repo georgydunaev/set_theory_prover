@@ -1,0 +1,63 @@
+(* Stage-zero ODL module loader. Untrusted elaboration: every closed declaration
+   is checked by DependentTypeChecker before it enters the opaque module value.
+   Earlier definitions are transparent; recursion and postulates are unsupported. *)
+signature ODL_MODULE =
+sig
+  type module
+  exception ModuleError of string
+  val loadSource : string -> module
+  val entryType : module -> string -> DependentSyntax.Term
+  val run : module -> string -> DependentSyntax.Term
+  val names : module -> string list
+end;
+structure ODLModule :> ODL_MODULE =
+struct
+  open DependentSyntax
+  exception ModuleError of string
+  type module = (string * Term * Term) list
+  fun names entries = List.map #1 entries
+  fun find entries name =
+    case List.find (fn (n, _, _) => n = name) entries of
+      SOME entry => entry
+    | NONE => raise ModuleError ("Unknown entry point: " ^ name)
+  fun entryType entries name = #2 (find entries name)
+  fun run entries name = DependentEval.eval [] (#3 (find entries name))
+  fun loadSource source =
+    let
+      val decls = DependentParser.parseProgram (DependentLexer.tokenize source)
+      (* [WHY] Stored bodies are closed, so sequential substitution cannot
+         capture variables or introduce dependencies on later declarations. *)
+      fun close entries term = List.foldl
+        (fn ((n, _, body), t) => DependentEval.subst n body t) term entries
+      fun add (decl, entries) =
+        let
+          fun bind ps body = List.foldr (fn ((n, a), b) => Lam (n, a, b)) body ps
+          fun bindTy ps body = List.foldr (fn ((n, a), b) => Pi (n, a, b)) body ps
+          val (name, body, annotation) = case decl of
+              ValDecl (n, a, b) => (n, b, SOME a)
+            | FunDecl (n, ps, a, b) => (n, bind ps b, SOME (bindTy ps a))
+            | TypeDecl (n, ps, b) => (n, bind ps b, NONE)
+          val _ = if List.exists (fn (n, _, _) => n = name) entries
+                  then raise ModuleError ("Duplicate declaration: " ^ name) else ()
+          val closed = close entries body
+          val ty = case annotation of
+              SOME a => let val a' = close entries a
+                            val _ = DependentTypeChecker.sortOf [] a'
+                            val _ = DependentTypeChecker.check [] closed a'
+                        in a' end
+            | NONE =>
+                let
+                  (* A type constructor's inferred telescope must end in a sort. *)
+                  val inferred = DependentTypeChecker.infer [] closed
+                  fun isKind (Pi (_, _, b)) = isKind b
+                    | isKind (Universe _) = true
+                    | isKind TProp = true
+                    | isKind _ = false
+                  val _ = if isKind inferred then ()
+                          else raise ModuleError ("Type declaration is not a type: " ^ name)
+                in DependentTypeChecker.infer [] closed end
+          val _ = if null (DependentEval.freeVars closed) andalso null (DependentEval.freeVars ty)
+                  then () else raise ModuleError ("Open declaration: " ^ name)
+        in entries @ [(name, ty, closed)] end
+    in List.foldl add [] decls end
+end;

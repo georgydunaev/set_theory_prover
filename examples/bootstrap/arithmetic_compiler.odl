@@ -1,0 +1,39 @@
+(* A first compiler written in ODL, executed by the SML stage-zero runner.
+   Source: zero, successor, addition (Church-encoded syntax).
+   Target: executable stack-transformer code, not native code or serialized bytecode.
+   Stack is a total sequence; generated code is run on the all-zero initial stack. *)
+type Expr = Pi (R : Type 0) -> R -> (R -> R) -> (R -> R -> R) -> R;
+type Stack = Nat -> Nat;
+type Code = Stack -> Stack;
+
+val ezero : Expr = fn (R : Type 0) => fn (z : R) =>
+  fn (s : R -> R) => fn (a : R -> R -> R) => z;
+val esucc : Expr -> Expr = fn (e : Expr) =>
+  fn (R : Type 0) => fn (z : R) => fn (s : R -> R) =>
+    fn (a : R -> R -> R) => s (e R z s a);
+val eadd : Expr -> Expr -> Expr = fn (l : Expr) => fn (r : Expr) =>
+  fn (R : Type 0) => fn (z : R) => fn (s : R -> R) =>
+    fn (a : R -> R -> R) => a (l R z s a) (r R z s a);
+
+val add : Nat -> Nat -> Nat = fn (m : Nat) => fn (n : Nat) =>
+  nat_rec (fn (k : Nat) => Nat) n
+    (fn (k : Nat) => fn (acc : Nat) => succ acc) m;
+val interpret : Expr -> Nat = fn (e : Expr) => e (Nat) 0 (fn (n : Nat) => succ n) add;
+
+val push : Nat -> Code = fn (n : Nat) => fn (stack : Stack) => fn (i : Nat) =>
+  nat_rec (fn (k : Nat) => Nat) n (fn (k : Nat) => fn (unused : Nat) => stack k) i;
+val pop : Stack -> Stack = fn (stack : Stack) => fn (i : Nat) => stack (succ i);
+val incrementTop : Code = fn (stack : Stack) => push (succ (stack 0)) (pop stack);
+val addTop : Code = fn (stack : Stack) => push (add (stack 0) (stack 1)) (pop (pop stack));
+
+(* Compilation constructs code by folding source syntax, without evaluating it to Nat. *)
+val compile : Expr -> Code = fn (e : Expr) =>
+  e Code (push 0)
+    (fn (c : Code) => fn (stack : Stack) => incrementTop (c stack))
+    (fn (l : Code) => fn (r : Code) => fn (stack : Stack) => addTop (r (l stack)));
+val run : Code -> Nat = fn (code : Code) => (code (fn (i : Nat) => 0)) 0;
+
+val sample : Expr = eadd (esucc (esucc ezero)) (esucc (esucc (esucc ezero)));
+val interpreted : Nat = interpret sample;
+val compiled : Nat = run (compile sample);
+val compilation_example : Id Nat compiled interpreted = refl 5;

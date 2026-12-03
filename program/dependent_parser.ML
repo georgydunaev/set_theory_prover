@@ -129,6 +129,16 @@ struct
           (Pair (a, b), rest2)
         end
 
+    | KW_transport :: ts =>
+        let
+          val (a, r1) = parseAtom ts
+          val (p, r2) = parseAtom r1
+          val (x, r3) = parseAtom r2
+          val (y, r4) = parseAtom r3
+          val (e, r5) = parseAtom r4
+          val (px, r6) = parseAtom r5
+        in (Transport (a, p, x, y, e, px), r6) end
+
     (* Four atomic arguments, like Id and pair; parentheses admit compound terms. *)
     | KW_nat_rec :: ts =>
         let

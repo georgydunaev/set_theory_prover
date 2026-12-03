@@ -60,6 +60,8 @@ struct
         "(pair " ^ termToDedukti e1 ^ " " ^ termToDedukti e2 ^ ")"
     | Fst e => "(fst " ^ termToDedukti e ^ ")"
     | Snd e => "(snd " ^ termToDedukti e ^ ")"
+    (* No target typing/reduction rule has been validated for Prop transport. *)
+    | Transport _ => raise Fail "Dedukti export: propositional transport is not supported"
     | Refl x => "(refl " ^ termToDedukti x ^ ")"
     | NatRec (p, b, s, target) =>
         "(nat_rec " ^ termToDedukti p ^ " " ^ termToDedukti b ^ " " ^

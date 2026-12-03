@@ -132,6 +132,7 @@ struct
         | walk (Pair (a, b)) = walk a @ walk b
         | walk (Fst a) = walk a
         | walk (Snd a) = walk a
+        | walk (Transport (a, p, x, y, e, px)) = List.concat (List.map walk [a, p, x, y, e, px])
         | walk (Refl a) = walk a
         | walk (NatRec (a, b, c, d)) = walk a @ walk b @ walk c @ walk d
         | walk (Let (_, a, b, c)) = walk a @ walk b @ walk c

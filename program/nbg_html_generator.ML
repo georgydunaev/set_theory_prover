@@ -46,6 +46,7 @@ val nbg_extra_word_symbols : (string * string * string * string) list = [
   ("Omega", "symbols/omega-const.html", "Smallest successor-inductive ordinal (omega, AST constructor: CpSymbol Omega)", "\\omega"),
   ("fst", "symbols/fst-op.html", "First projection of Sigma pair (fst)", "\\mathsf{fst}"),
   ("snd", "symbols/snd-op.html", "Second projection of Sigma pair (snd)", "\\mathsf{snd}"),
+  ("transport", "symbols/eq-pred.html", "Equality transport into propositions", "\\mathsf{transport}"),
   ("refl", "symbols/eq-pred.html", "Reflexivity witness of identity type (refl)", "\\mathsf{refl}"),
   ("choice", "symbols/eps-binder.html", "Global choice operator (choice, AST constructor: CpEps)", "\\mathsf{choice}"),
   ("SuccOrd", "symbols/binunion-op.html", "Ordinal successor x U {x} (SuccOrd)", "\\mathsf{SuccOrd}"),
@@ -383,6 +384,8 @@ in
           gMathLeftAngleBracket ^ term_to_unicode e1 ^ ", " ^ term_to_unicode e2 ^ gMathRightAngleBracket
       | Fst e => "fst(" ^ term_to_unicode e ^ ")"
       | Snd e => "snd(" ^ term_to_unicode e ^ ")"
+      | Transport (a, p, x, y, e, px) =>
+          "transport(" ^ String.concatWith ", " (List.map term_to_unicode [a, p, x, y, e, px]) ^ ")"
       | Refl x => "refl(" ^ term_to_unicode x ^ ")"
       | NatRec (p, b, s, tr) =>
           "nat_rec(" ^ term_to_unicode p ^ ", " ^ term_to_unicode b ^ ", " ^ term_to_unicode s ^ ", " ^ term_to_unicode tr ^ ")"
@@ -461,6 +464,8 @@ in
           "<" ^ term_to_ansii e1 ^ ", " ^ term_to_ansii e2 ^ ">"
       | Fst e => "fst(" ^ term_to_ansii e ^ ")"
       | Snd e => "snd(" ^ term_to_ansii e ^ ")"
+      | Transport (a, p, x, y, e, px) =>
+          "transport(" ^ String.concatWith ", " (List.map term_to_ansii [a, p, x, y, e, px]) ^ ")"
       | Refl x => "refl(" ^ term_to_ansii x ^ ")"
       | NatRec (p, b, s, tr) =>
           "nat_rec(" ^ term_to_ansii p ^ ", " ^ term_to_ansii b ^ ", " ^ term_to_ansii s ^ ", " ^ term_to_ansii tr ^ ")"
