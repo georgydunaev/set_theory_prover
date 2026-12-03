@@ -260,6 +260,9 @@ step "4ae. native lists, bytecode and ODL proof checker (slice ah)"
 if (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use tests/sml_slices/slice_ah_lists_bootstrap.ML </dev/null > "${TMP}/ah.log" 2>&1) \
    && grep -q "^slice_ah: 25/25 passed" "${TMP}/ah.log"; then ok; else bad "${TMP}/ah.log"; fi
 
+step "4af. serialized ODL bytecode boundary"
+if python3 -B -m unittest discover -s "${REPO}/tests" -p test_odl_bytecode.py > "${TMP}/bytecode.log" 2>&1; then ok; else bad "${TMP}/bytecode.log"; fi
+
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \

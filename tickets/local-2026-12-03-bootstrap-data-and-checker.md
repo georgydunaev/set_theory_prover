@@ -12,3 +12,9 @@ Jech is excluded. Record implementation evidence and remaining obligations separ
 Added the fixed strictly positive List type and dependent structural recursor, explicit ODL instruction-list compiler/VM, JSON opcode output, and an ODL K/S/MP proof checker. Slice ah checks universes, recursion, malformed data, underflow, bad opcodes, requested conclusions and invalid MP. docs/BOOTSTRAP_CORRECTNESS.md gives mathematical proofs for constructor-generated trees. General inductive declarations, parametricity of the Church proof representation, machine-checked general correctness and full MKTD1/MKTD2 hosting remain open as specified by SELF_HOSTING_PLAN.md.
 
 Targeted suites: slice ag 27/27 and slice ah 25/25. The final gate certificate records validation of the committed source revision.
+
+The serialized boundary is implemented by tools/run_odl_bytecode.py. It performs
+only input validation and invokes the ODL VM; success is checked inside the ODL
+module. Python boundary tests cover compiler output round-trip, underflow,
+unknown opcodes, persistent failure, invalid JSON element types and paths with
+spaces. This does not change the remaining full-hosting obligations above.

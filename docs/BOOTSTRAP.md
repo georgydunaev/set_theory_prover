@@ -78,3 +78,17 @@ entries return 0. No result from an exhausted computation counts as acceptance.
 Mathematical arguments and their limits are in
 [BOOTSTRAP_CORRECTNESS.md](BOOTSTRAP_CORRECTNESS.md); runtime/normal-form details
 are in [COMPUTATION_CONTRACT.md](COMPUTATION_CONTRACT.md).
+
+The emitted representation can also be loaded back through the untrusted JSON
+adapter and executed by the ODL VM:
+
+```sh
+bash tools/run_odl.sh --emit-nats examples/bootstrap/instruction_compiler.odl bytecode > /tmp/obelisk-bytecode.json
+python3 tools/run_odl_bytecode.py /tmp/obelisk-bytecode.json
+```
+
+This returns `[5]`. The adapter rejects non-integer/negative JSON values and
+implements no opcodes itself. It constructs an ODL list and requires a checked
+proof that the VM returned success before emitting its stack. Invalid opcodes,
+underflow and exhausted checks cause process failure. The round-trip and
+rejection paths are covered by `tests/test_odl_bytecode.py`.
