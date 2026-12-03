@@ -29,9 +29,11 @@ IfFalseAx, the defining equivalences of the uniqueness binders, the substitution
 SigmaAx and ZetaAx, the reflection rules, and UnionSetAx (derivable, kept until the derivation is
 formalised). MKTD2 assumes a different set of postulates (goal 4).
 
-Next steps. Write the core axiom list in the model article and in FACTBOOK, decide whether a
-global choice principle belongs to it, mark every kernel axiom and rule as core or extension, and
-let the report show, for every theorem, whether it uses only the core (#8114).
+Next steps. Global choice belongs to the core (decided 2026-12-03, docs/decisions.txt
+"global-choice"; kernel axiom EpsChoiceAx, entry 3.119), and the model article lists the core
+axioms separately from the further primitives (2026-12-03). Still to do: mark every kernel axiom
+and rule as core or extension in FACTBOOK, and let the report show, for every theorem, whether it
+uses only the core (#8114).
 
 How to tell it is achieved.
   - FACTBOOK section 3 and mktd1_model.tex list the core axioms separately, and the decision on
