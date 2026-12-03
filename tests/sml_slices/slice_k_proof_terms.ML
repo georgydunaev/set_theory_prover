@@ -42,7 +42,7 @@ struct
   val top = EInject (HP TpTop)
   fun lv v = LVariable_id v
   (* (F, [] |- f), built directly: after layer 07 the name Stmt_Expression is Thm's projection *)
-  fun fm_stmt f = EInject (HA (ApStmt (Fau, Ctx_EQuote (XCtx []), Fm_EQuote f)))
+  fun fm_stmt f = EInject (HA (ApStmt (Fau, Ctx_EQuote (XCtx []), f)))
 
   (* 1. Typed bindings: each right-hand side must have type Prf. *)
   val p_3_03 : Prf = Thm.prf (Thm.ProperClassDef (lv vK))

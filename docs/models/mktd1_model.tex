@@ -212,9 +212,10 @@ above could be written. The strata, not the choice of symbols, are what blocks i
 
 \emph{Semantics: one domain suffices.} Consider the stratum-1 class
 $T_0=\{x\mid\Holds(\F,[\,]\vdash\mathsf{Dec}_{\Fm}(x))\}$, where $x:\Class$ is a code and
-$\mathsf{Dec}_{\Fm}(x)$ the formula expression it codes (written without antiquotation: the right
-side of $\vdash$ takes a quoted formula, and $\mathsf{Dec}_{\Fm}(x)$ already is one; the term
-typechecks in the SML kernel, while comprehension rejects it today). $T_0$ is the set of codes of
+$\mathsf{Dec}_{\Fm}(x)$ the formula expression it codes (the right side of $\vdash$ takes a plain
+formula since D1 was fixed, so the code is used through its antiquotation
+$\aq{\mathsf{Dec}_{\Fm}(x)}$; the term typechecks in the SML kernel, while comprehension rejects it
+today). $T_0$ is the set of codes of
 the true stratum-0 sentences. By Tarski's theorem no stratum-0 formula defines it, but that is a
 statement about \emph{definability}, not existence: codes are hereditarily finite, so
 $T_0\subseteq V_\omega$ is a set, provided $M$ is \emph{full} (its classes are all subcollections
@@ -385,16 +386,23 @@ variables and non-\code{EInject} objects now refuse with \code{NONE} (\code{ed35
 (\code{7c77ac6}).
 \end{description}
 
+\subsection{Fixed on 2026-12-03}
+\begin{description}[leftmargin=1em,style=nextline]
+\item[Plain sequents (old D1, a commit of its own).] In \code{Stmt\_p} the conclusion had type
+\code{Truth\_Expre sion expre sion} (a quoted formula), while the hypotheses were plain, so
+$\mathsf{Ident}$ built $(T,[A]\vdash\q{A})$ and every rule unwrapped \code{HQuote} on the right
+only. Now both sides are plain formulas ($\Gamma\subseteq\Fm$, $\varphi\in\Fm$), and quotation
+belongs to $\Holds$: a statement inside $\Holds$ is a code. Where a statement has a code variable
+$u$ as its conclusion (the L\"ob and G\"odel schemata), the conclusion is its antiquotation
+$\aq{u}$. Two things are kept on purpose, so that exactly the same derivations are accepted and
+rejected as before: substitution into the conclusion of a statement is refused when a substituted
+variable occurs free in it (it was a quotation before), and the formula arguments of the proof
+constructors (\code{ForaR}, \code{ExisR}, \code{Or1R}, \dots) are still quoted formulas; making
+them plain is a separate, optional step.
+\end{description}
+
 \subsection{Open}
 \begin{enumerate}[label=\textbf{D\arabic*.},leftmargin=*]
-\item[\textbf{D1.}] \textbf{Sequents are asymmetric in metalevel.}
-In \code{Stmt\_p} the conclusion has type \code{Truth\_Expre sion expre sion} (a \emph{quoted}
-formula), while the hypotheses in \code{Ctx} are plain \code{Truth\_Expre sion}. So
-$\mathsf{Ident}$ builds $(T,[A]\vdash\q{A})$, and every rule unwraps \code{HQuote} on the
-right and not on the left. \emph{Ideal:} both sides of the sequent are at the same metalevel
-($\Gamma\subseteq\Fm$, $\varphi\in\Fm$). Quotation belongs to $\Holds$, not to the sequent.
-\emph{Status (operator, 2026-12-03):} to be fixed early, in a commit of its own. The quotation on the conclusion is a leftover: contexts were changed to plain formulas in 2025 (\code{Ctx\_t2Expre\_tmp}), conclusions were not, and no rule uses the quotation ($\Holds$ takes the whole statement).
-
 \item[\textbf{D3.}] \textbf{Defined notions are built-in constructors.}
 \code{Truth\_p} has, under the comment \code{TEMPORARY}, the constructors
 \code{TpSet}, \code{TpProper}, \code{TpUniverse}, \code{TpTrans}, \code{TpHereditary},

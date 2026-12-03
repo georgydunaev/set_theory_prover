@@ -276,7 +276,7 @@ fun shen_test () : unit = (
         (
           Fau,
           (Ctx_EQuote (XCtx [])),
-          (Fm_EQuote (
+          ((
 (
   Exis (TyVariable_id (vy,TClass))
   (Fora (TyVariable_id (vx,TClass)) (InXY))
@@ -349,7 +349,7 @@ fun shen_test () : unit = (
     (
       Fau,
       (Ctx_EQuote (XCtx [((*Fm_EQuote*) (Fora (TyVariable_id (vx,TClass)) InXY))])),
-      (Fm_EQuote (Exis (TyVariable_id (vy,TClass)) InXY))
+      (Exis (TyVariable_id (vy,TClass)) InXY)
     )
   )));
   (*([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );*)
@@ -440,7 +440,7 @@ fun ImplRE (t:Thm) : Thm =
       (
         th,
         l,
-        (EInject (HQuote (EInject (HP (TpImpl (A,B))))))
+        (EInject (HP (TpImpl (A,B))))
       )
     ))) => (
   let
@@ -489,10 +489,10 @@ if show_tests then
     val XinY = (In ctX ctY);
     val _ = print_endl "TEST: impl_to_infer ";
   (*val thmAtoB = cheat [XinY] (Impl (Top\/Bot) Top);*)
-    val thmAtoB = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) (Fm_EQuote (Impl AA BB));
+    val thmAtoB = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) ((Impl AA BB));
     val _ = Thm_show thmAtoB;
     val inference = (impl_to_infer thmAtoB);
-    val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) (Fm_EQuote (AA));
+    val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) ((AA));
     val _ = print_endl "(((((((((";
     val _ = Thm_show arg;
     val _ = print_endl "---------";
@@ -591,7 +591,7 @@ else
 
 fun and_elim1_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theo, l, (EInject(HQuote(EInject(HP(TpAnd (A,B)))))))))) =>
+    (EInject (HA (ApStmt (theo, l, (EInject (HP (TpAnd (A,B)))))))) =>
       impl_to_infer (InCtx (ctx_of th) (ImplR (And1L (Fm_EQuote B) (Ident theo ((*Fm_EQuote*) A)))) ) th
   | _ => raise (excErr "alert")
 ;
@@ -606,7 +606,7 @@ if show_tests then
     val _ = Thm_show (ImplR (And1L (Fm_EQuote BB) (Ident Fau ((*Fm_EQuote*) AA))));
 
     val inference = (and_elim1_I);
-    val arg = cheat Fau (Ctx_EQuote (XCtx [(LL)])) (Fm_EQuote (AA/\BB)); (*Ident (AA/\BB)*)
+    val arg = cheat Fau (Ctx_EQuote (XCtx [(LL)])) ((AA/\BB)); (*Ident (AA/\BB)*)
     val _ = print_endl "(((((((((";
     val _ = Thm_show arg;
     val _ = print_endl "---------";
@@ -621,7 +621,7 @@ else
 
 fun and_elim2_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theor, l, (EInject(HQuote(EInject(HP (TpAnd (A,B)))))))))) =>
+    (EInject (HA (ApStmt (theor, l, (EInject (HP (TpAnd (A,B)))))))) =>
       impl_to_infer (InCtx l (ImplR (And2L (Fm_EQuote A) (Ident theor ((*Fm_EQuote*) B))))) th
   | _ => raise (excErr "alert")
 ;
@@ -635,7 +635,7 @@ if show_tests then
     val _ = print_endl "TEST: and_elim2_I ";
     val _ = Thm_show (ImplR (And2L (Fm_EQuote AA) (Ident Fau ((*Fm_EQuote*) BB))));
     val inference = (and_elim2_I);
-    val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*)LL)])) (Fm_EQuote (AA/\BB)); (*Ident (AA/\BB)*)
+    val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*)LL)])) ((AA/\BB)); (*Ident (AA/\BB)*)
     val _ = print_endl "(((((((((";
     val _ = Thm_show arg;
     val _ = print_endl "---------";
@@ -707,7 +707,7 @@ l |- (phi --> psi)
 
 fun iff_elim_right_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theor, l, (EInject(HQuote(EInject(HP (TpIff (A,B)))))))))) =>
+    (EInject (HA (ApStmt (theor, l, (EInject (HP (TpIff (A,B)))))))) =>
       (and_elim1_I (impl_to_infer (Weak l (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -721,7 +721,7 @@ if show_tests then
     val _ = print_endl "TEST: iff_elim_right_I";
 
     val inference = (iff_elim_right_I);
-    val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) (Fm_EQuote (AA <-> BB));
+    val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) ((AA <-> BB));
     val _ = print_endl "(((((((((";
     val _ = Thm_show arg;
     val _ = print_endl "---------";
@@ -743,7 +743,7 @@ l |- (psi --> phi)
 (* later *)
 fun iff_elim_left_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theor, tga, (EInject(HQuote(EInject(HP (TpIff (A,B)))))))))) =>
+    (EInject (HA (ApStmt (theor, tga, (EInject (HP (TpIff (A,B)))))))) =>
       (and_elim2_I (impl_to_infer (Weak tga (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -782,7 +782,7 @@ fun inst (va:Large.Obj.Expression)(th:Thm): Thm =
       (
         theor,
         tga,
-        (EInject (HQuote (EInject (HP (
+        (((EInject (HP (
 (**DEL
           TpFora (
             ty,
@@ -841,7 +841,7 @@ if show_tests then
   val th2 = inst (EInject (HLO (VClass ctB))) th1; (* error here *)
   val _ = Thm_show th2;
   val inference = def_to_intro th2;
-  val arg = cheat Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Exis (TyVariable_id (vx,TClass)) (In ctB ctx)));
+  val arg = cheat Fau (Ctx_EQuote (XCtx [])) ((Exis (TyVariable_id (vx,TClass)) (In ctB ctx)));
   val _ = print_endl "(((((((((";
   val _ = Thm_show arg;
   val _ = print_endl "---------";
@@ -900,7 +900,7 @@ in
   (EInject (HLO
 *)
   print_endl "5. Limitation of size axiom";
-  Stmt.Expression.show (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (Iff (Neg (Set ctX)) (Exis (TyVariable_id (vT,TClass)) (And (Func ctT) (Sub Sets (Image ctT ctX))))))))));
+  Stmt.Expression.show (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), ((Iff (Neg (Set ctX)) (Exis (TyVariable_id (vT,TClass)) (And (Func ctT) (Sub Sets (Image ctT ctX))))))))));
 (*
 (X in V) <--> forall (f function) exists (a set) forall (x in X) : (f(x) =/= y)
 *)
@@ -929,7 +929,7 @@ in
 
   print_endl "Axiom of limitation of size:";
   print_endl "(V tight)";
-  Stmt.Expression.show (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (Impl (Neg (Set ctX)) (Exis (TyVariable_id (vT,TClass)) (And (Func ctT) (Sub Sets (Image ctT ctX))))))))));
+  Stmt.Expression.show (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), ((Impl (Neg (Set ctX)) (Exis (TyVariable_id (vT,TClass)) (And (Func ctT) (Sub Sets (Image ctT ctX))))))))));
   print_endl "(V universe)";
   ()
   end

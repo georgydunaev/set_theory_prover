@@ -1598,15 +1598,13 @@ fun class_comprehension_meta_axm_fm () = (
       ,
         empctx
       ,
-        (EInject (HQuote
-        (EInject (HP (TpIff
+        ((EInject (HP (TpIff
         (
           lhs
         ,
           rhs
         )
-        )))
-        ))
+        ))))
       )
       )))
       )))
@@ -3414,7 +3412,7 @@ val (
     (* Verify through the 3-pass proof pipeline & slow_check at load time *)
     val (checked_thm, _) = Thm.checkPipeline (Thm.prf th_v_univ)
     val slow_checked_thm = Thm.slow_check (Thm.prf th_v_univ)
-    val expected_stmt = Stmt_Expression Fau ectx (Fm_EQuote (v_universe_thm_entry_fm ()))
+    val expected_stmt = Stmt_Expression Fau ectx ((v_universe_thm_entry_fm ()))
     val _ =
       if Thm.Stmt_Expression checked_thm = expected_stmt andalso
          Thm.Stmt_Expression slow_checked_thm = expected_stmt then ()
@@ -4184,7 +4182,7 @@ fun class_if_then_else_def_entry_fm () = (
 
     val localctx = EVar vGamma;
 
-    val holds_stmt = Holds (EInject (HA (ApStmt (Wau, localctx, Fm_EQuote eq_stmt))));
+    val holds_stmt = Holds (EInject (HA (ApStmt (Wau, localctx, eq_stmt))));
 
     val body = Impl v_notin_FV_psi holds_stmt;
 
@@ -5870,7 +5868,7 @@ fun tarski_axm_entry_fm () = (
    above must be exactly the kernel statement; loading fails otherwise. *)
 val _ =
   if Thm.Stmt_Expression (TarskiAx ()) =
-     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (tarski_axm_entry_fm ()))
+     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((tarski_axm_entry_fm ()))
   then ()
   else raise Fail "3.70 AxmTarskiUniverses: catalogue formula differs from the kernel axiom TarskiAx";
 
@@ -6179,7 +6177,7 @@ fun negation_completeness_of_F_axm_entry_fm () = (
         (
           EInject (HI (IpFau)),
           empctx,
-          Fm_EQuote neg_phi
+          neg_phi
         )
         )))
         ))
@@ -6341,7 +6339,7 @@ fun instantiation_def_entry_fm () = (
       (
       Wau,
       (EAnti (EVar vG)) (*ectx*), 
-      (Fm_EQuote (
+      ((
 
 
 
@@ -6526,14 +6524,14 @@ fun generalisation_def_entry_fm () : Truth.Expression = (
 
     val f001 = (
       Holds
-      (EInject (HA (ApStmt (Wau, localctx, ((*Fm_EQuote*)
-        (EVar vphi)
+      (EInject (HA (ApStmt (Wau, localctx, ((* D1: the code variable phi, antiquoted *)
+        FAntiquote (EVar vphi)
       )))))
     );
 
     val f002 = (
       (Holds
-      (EInject (HA (ApStmt (Wau, localctx, (Fm_EQuote 
+      (EInject (HA (ApStmt (Wau, localctx, (
       
       (
         Fora
@@ -6660,7 +6658,7 @@ fun conecessitation_def_entry_fm () : Truth.Expression = (
       ,
         empctx
       ,
-        (Fm_EQuote inner_stmt)
+        (inner_stmt)
       )
       )))
       )))
@@ -6866,14 +6864,14 @@ fun loeb_thm_entry_fm () : Truth.Expression =
     val newefphi = (EVar vphi) : Truth.Expression expression
     fun Loeb (efphi:Truth.Expression expression) : Truth.Expression =
       let
-        val stm1 = Stmt_Expression Tau ectx efphi
+        val stm1 = Stmt_Expression Tau ectx (FAntiquote efphi)
         val f001 = Holds stm1
         val fphi : Truth.Expression = FAntiquote (efphi)
         val f002 = Impl f001 fphi
-        val f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002))
-        val f004 = Holds (Stmt_Expression Tau ectx efphi)
+        val f003 = Holds (Stmt_Expression Tau ectx (f002))
+        val f004 = Holds (Stmt_Expression Tau ectx (FAntiquote efphi))
         val f005 = Impl f003 f004
-        val f006 = Holds (Stmt_Expression Eau ectx (Fm_EQuote f005))
+        val f006 = Holds (Stmt_Expression Eau ectx (f005))
       in
         f006
       end
@@ -6884,13 +6882,13 @@ fun loeb_thm_entry_fm () : Truth.Expression =
 fun second_incompleteness_thm_entry_fm () : Truth.Expression =
   let
     val f001 = Holds (
-      (EInject (HA (ApStmt (Tau, ectx, (Fm_EQuote Bot)))))
+      (EInject (HA (ApStmt (Tau, ectx, (Bot)))))
     )
     val f002 = Neg f001
-    val f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002))
-    val f004 = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot) )
+    val f003 = Holds (Stmt_Expression Tau ectx (f002))
+    val f004 = Holds (Stmt_Expression Tau ectx (Bot) )
     val f005 = Impl (Neg f004) (Neg f003)
-    val f006 = Holds (Stmt_Expression Eau ectx (Fm_EQuote f005))
+    val f006 = Holds (Stmt_Expression Eau ectx (f005))
   in
     f006
   end;
@@ -6938,26 +6936,26 @@ fun example_Loeb () = (
     fun Loeb (efphi:Truth.Expression expression) : Truth.Expression = (  (*(fphi:Truth.Expression)*)
       let
       (*val stm1 = Stmt_Expression Tau ectx (CMetaTruth_Expression (CMetaClass tphi));*)
-        val stm1 = Stmt_Expression Tau ectx efphi(*(Fm_EQuote fphi)*);
+        val stm1 = Stmt_Expression Tau ectx (FAntiquote efphi) (* D1: plain conclusion *);
         val _ = Stmt.Expression.dStr dStr_init stm1;
     (*  val _ = print_endl ("03");*)
         val f001 = Holds stm1;
 
         val fphi : Truth.Expression = FAntiquote (efphi);
         val f002 = Impl f001 fphi;
-        val f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002));
+        val f003 = Holds (Stmt_Expression Tau ectx (f002));
         (**
         Idea:
         type depends on metalevel
         every type of every variable(?) becomes a class,
         **)
-        val f004 = Holds (Stmt_Expression Tau ectx efphi(*(Fm_EQuote fphi)*)); (*(CMetaTruth_Expression tphi)*)
+        val f004 = Holds (Stmt_Expression Tau ectx (FAntiquote efphi)) (* D1 *); (*(CMetaTruth_Expression tphi)*)
       (*
   (**EERRRORORRR**)  val f004 = Holds (Stmt_Expression Tau ectx (*fphi*)(Val2VTruth_Expression [] (VDec tphi)));(*(CMetaTruth_Expression tphi)*)
       *)
         val f005 = Impl f003 f004;
 
-        val f006 = Holds (Stmt_Expression Eau ectx (Fm_EQuote f005));
+        val f006 = Holds (Stmt_Expression Eau ectx (f005));
       in
         f006
       end
@@ -7006,13 +7004,13 @@ fun example_Loeb () = (
 fun example_SecondIncompleteness () = (
   let
     val f001 = Holds (
-      (EInject (HA (ApStmt (Tau, ectx, (Fm_EQuote Bot)))))
+      (EInject (HA (ApStmt (Tau, ectx, (Bot)))))
     );
     val f002 = Neg f001;
-    val f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002));
-    val f004 = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot) );
+    val f003 = Holds (Stmt_Expression Tau ectx (f002));
+    val f004 = Holds (Stmt_Expression Tau ectx (Bot) );
     val f005 = Impl (Neg f004) (Neg f003);
-    val f006 = Holds (Stmt_Expression Eau ectx (Fm_EQuote f005));
+    val f006 = Holds (Stmt_Expression Eau ectx (f005));
 
     val _ = newsubsection_adv YThm (
       sGoedel^"'s second incompleteness theorem"

@@ -30,7 +30,7 @@ struct
     fun ctx1 f = Ctx_EQuote (XCtx [f])
     fun fm_of (th: Thm) : Truth.Expression =
       case Thm.Stmt_Expression th of
-        EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+        EInject (HA (ApStmt (_, _, f))) => f
       | _ => raise Fail "LetSubst: unexpected statement shape"
     fun free_in_class (v: Variable) (t: Class.Expression) : bool =
       Class.Expression.isFree (isFree_cons [] (TyVariable_id (v, TClass)) Nat.zero) t

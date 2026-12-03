@@ -63,7 +63,7 @@ fun Ident_tac_va (x:Thm list) : Thm =
 
 fun Ident_tac ((EInject (HA (ApStmt (th,(EInject (Ctx_t2Expre_tmp (XCtx c))),tfe)))):Goal) : Goal list * Validation =
   case tfe of
-    (EInject (HQuote tf)) =>
+    tf =>
   let
     fun find_match [] _ = NONE
       | find_match (h::t) idx =
@@ -108,7 +108,7 @@ fun Cut_tac
   : Goal list * Validation = (
   case g of
     (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx Ant))), tKone)))) => (
-    ([(EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (List.take (Ant,n)))), tAe)))),
+    ([(EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (List.take (Ant,n)))), Fm_Unquote tAe)))),
       (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (List.drop (Ant,n)))), tKone))))]
       , Cut_tac_val)
   )
@@ -125,14 +125,14 @@ val ImplR_tac_val : Validation = (
 
 fun ImplR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx Ant))), (EInject (HQuote (EInject (HP Kon)))))))) => (
+    (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx Ant))), (EInject (HP Kon)))))) => (
     case Kon of
       TpImpl (X,Y) => (
       [
       (EInject (HA (ApStmt
       (th,
        (Ctx_EQuote (XCtx (((*Fm_EQuote*) X)::Ant))),
-       ((Fm_EQuote) Y)
+       Y
       )
       )))
       ], ImplR_tac_val)
@@ -157,7 +157,7 @@ fun NegL_tac (g:Goal) : Goal list * Validation = (
       case h of
         (EInject (HP (TpNeg X))) =>
         ([
-         (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx t)),((Fm_EQuote) X)))))], NegL_tac_val tKon)
+         (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx t)),X))))], NegL_tac_val (Fm_EQuote tKon))
       | _        => raise (excErr "NegL_tac: Formula is not a negation!")
     )
   )
@@ -178,11 +178,11 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
     (
       th,
       (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
-      (EInject (HQuote (EInject (HP Kon))))
+      (EInject (HP Kon))
     )
     ))) => (
     case Kon of
-      TpNeg (X) => ([(EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (((*Fm_EQuote*) X)::Ant))), (Fm_EQuote Bot)))))], NegR_tac_val)
+      TpNeg (X) => ([(EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (((*Fm_EQuote*) X)::Ant))), Bot))))], NegR_tac_val)
     | _ => raise (excErr "NegR_tac: Formula is not a negation!")
   )
 );
@@ -225,7 +225,7 @@ fun ForaR_tac (y:Variable)(*(ty:Huge.Col.Expression(*Type*))*)(g:Goal) : Goal li
     (
      th,
      (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
-     (EInject (HQuote (EInject (HP Kon))))
+     (EInject (HP Kon))
     )
     ))) =>
 
@@ -250,7 +250,7 @@ fun ForaR_tac (y:Variable)(*(ty:Huge.Col.Expression(*Type*))*)(g:Goal) : Goal li
             (
               th,
               (Ctx_EQuote (XCtx Ant)),
-              (Fm_EQuote Ayx)
+              Ayx
             )
           )))
       in
@@ -380,7 +380,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
     (
       (th),
       (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
-      (EInject (HQuote (EInject (HP B))))
+      (EInject (HP B))
     )
     ))) =>
   (case Ant of
@@ -407,7 +407,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
             (
               th,
               (Ctx_EQuote (XCtx (((*Fm_EQuote*) Ayx)::l))),
-              (EInject (HQuote (EInject (HP B))))
+              (EInject (HP B))
             )
           )))
       in
@@ -471,7 +471,7 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
     (
       (th),
       (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
-      (EInject (HQuote (EInject (HP Kon))))
+      (EInject (HP Kon))
     )
     ))) =>
   (case Ant of
@@ -497,7 +497,7 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
           (
             (th),
             (Ctx_EQuote (XCtx (((*Fm_EQuote*) Atx)::l))),
-            (EInject (HQuote (EInject (HP Kon))))
+            (EInject (HP Kon))
           )
         )))
       in
@@ -536,7 +536,7 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
     (
       (th),
       (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
-      (EInject (HQuote (EInject (HP Kon))))
+      (EInject (HP Kon))
     )
     ))) =>
 (**DEL
@@ -560,7 +560,7 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
           (
           th,
           (Ctx_EQuote (XCtx Ant)),
-          (Fm_EQuote Atx)
+          Atx
           )
         )))
       in (
@@ -588,15 +588,15 @@ fun AndR_tac (g:Goal) : Goal list * Validation = (
     (
       (th),
       (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
-      (EInject (HQuote (EInject (HP Kon))))
+      (EInject (HP Kon))
     )
     ))) => (
     case Kon of
       TpAnd (A,B) => (
         (
           [
-            (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote A))))),
-            (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote B)))))
+            (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx Ant)), A)))),
+            (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx Ant)), B))))
           ],
           (AndR_tac_val)
         )
@@ -706,7 +706,7 @@ val InXY : Truth.Expression = (
 mute();
 
 val p_AtoA_goal : Goal =
-  (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (InXY --> InXY))))));
+  (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (InXY --> InXY)))));
 
 
 val current_goal : Goal ref = ref p_AtoA_goal;

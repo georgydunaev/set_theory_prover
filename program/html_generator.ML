@@ -454,7 +454,7 @@ val ast_ctor_word_symbols : (string * string * string * string) list = [
   ("HPCtxIFV",       "symbols/ifv-pred.html", "Head symbol constructor HPCtxIFV = HP o TpCtxIFV (02_globvars.ML:282)", "\\mathtt{HPCtxIFV}"),
   ("FCtxIFV",        "symbols/ifv-pred.html", "Formula constructor FCtxIFV (02_globvars.ML:374)", "\\mathtt{FCtxIFV}"),
   ("FCtxIFV_Variable_LargeObj_Truth_Expression", "symbols/ifv-pred.html", "Canonical type-postfixed constructor FCtxIFV_Variable_LargeObj_Truth_Expression (02_globvars.ML:417)", "\\mathtt{FCtxIFV\\_Variable\\_LargeObj\\_Truth\\_Expression}"),
-  ("ApStmt",         "symbols/stmt-sort.html", "Pattern constructor ApStmt : Theory.Expression * Ctx.Expression * Truth.Expression.Expression ==> Stmt_p (typetheory.ML:819)", "\\mathtt{ApStmt}"),
+  ("ApStmt",         "symbols/stmt-sort.html", "Pattern constructor ApStmt : Theory.Expression * Ctx.Expression * Truth.Expression ==> Stmt_p (typetheory.ML:819)", "\\mathtt{ApStmt}"),
   ("AStmt_Expression", "symbols/stmt-sort.html", "Statement expression constructor AStmt_Expression = EInject o HA o ApStmt (05_rules.ML:52)", "\\mathtt{AStmt\\_Expression}"),
   ("Stmt_Expression", "symbols/stmt-sort.html", "Curried statement expression constructor Stmt_Expression (05_rules.ML:55)", "\\mathtt{Stmt\\_Expression}"),
   ("IpTau",          "symbols/theory-tau.html", "Theory constant constructor IpTau : Theory_p (typetheory.ML)", "\\mathtt{IpTau}"),

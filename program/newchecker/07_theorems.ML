@@ -125,7 +125,7 @@ sig
   val repeat : ('a -> 'a) -> int -> 'a -> 'a
 
   (* disabled development escape hatch: always raises *)
-  val cheat : Theory.Expression -> Ctx.Expression -> Truth.Expression expression -> Thm
+  val cheat : Theory.Expression -> Ctx.Expression -> Truth.Expression -> Thm
 
   (* structural and propositional sequent rules *)
   val Weakening : Truth.Expression -> Thm -> Thm
@@ -265,7 +265,7 @@ struct
      be obtained through a real derivation; `PCheat_prf` is rejected by
      `derive`, `check`, `slow_check`, and `checkPlus`. *)
   fun cheat (_ : Theory.Expression) (_ : Ctx.Expression)
-            (_ : Truth.Expression expression) : Thm =
+            (_ : Truth.Expression) : Thm =
     raise (excErr "ThmWithPrf.cheat: untrusted development rule is disabled")
 (*  freezes!
   val cheat = par3 (cheat_Stmt_Expression, cheat_prf);

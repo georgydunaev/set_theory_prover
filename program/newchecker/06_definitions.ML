@@ -236,7 +236,7 @@ struct
                       EVar v => if mem_var v bound then [] else [v]
                     | EAnti (EVar v) => if mem_var v bound then [] else [v]
                     | _ => [])
-                 @ free_vars_fcode bound fe
+                 @ free_vars_truth bound fe  (* D1: plain conclusion *)
              | _ => [])
       | EIf (p, q, r) =>
           free_vars_truth bound p @ free_vars_truth bound q @ free_vars_truth bound r
@@ -1299,7 +1299,7 @@ struct
       | GeneralDef {bound_vars, ...} => bound_vars
 
   fun def_stmt (c: def_cert) (vars: LVariable list) : Stmt.Expression =
-    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (build_formula_with_vars c vars))
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((build_formula_with_vars c vars))
 
   fun lookup_vars (name: string) : LVariable list =
     def_vars (lookup_cert name)
@@ -2284,7 +2284,7 @@ val def_dunaev_opair_cert : KernelDefinitions.def_cert =
 (** Rule: UnivClassDef (3.05 DefUniversalClass: V = {x | Top}) **)
 fun UnivClassDef_Stmt_Expression (LVariable_id x': LVariable) : Stmt.Expression =
   Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-    (Fm_EQuote (Eq Sets (CKappa (Fm_LBound_id (LBound_id (LVariable_id x', Top))))));
+    ((Eq Sets (CKappa (Fm_LBound_id (LBound_id (LVariable_id x', Top))))));
 **)
 
 (** Rule: LeftInSoundAx (3.08 AxmLeftInSound: forall X Y, (X = Y) -> forall Z, ((Z in X) <-> (Z in Y))) **)
@@ -2298,7 +2298,7 @@ fun LeftInSoundAx_Stmt_Expression (LVariable_id X': LVariable) (LVariable_id Y':
       val Z = CEVar Z'
     in
       Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-        (Fm_EQuote (Fora (TyVariable_id (X', TClass)) (Fora (TyVariable_id (Y', TClass))
+        ((Fora (TyVariable_id (X', TClass)) (Fora (TyVariable_id (Y', TClass))
           (Impl (Eq X Y) (Fora (TyVariable_id (Z', TClass)) (Iff (In Z X) (In Z Y)))))))
     end;
 
@@ -2313,7 +2313,7 @@ fun RightInSoundAx_Stmt_Expression (LVariable_id X': LVariable) (LVariable_id Y'
       val W = CEVar W'
     in
       Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-        (Fm_EQuote (Fora (TyVariable_id (X', TClass)) (Fora (TyVariable_id (Y', TClass))
+        ((Fora (TyVariable_id (X', TClass)) (Fora (TyVariable_id (Y', TClass))
           (Impl (Eq X Y) (Fora (TyVariable_id (W', TClass)) (Iff (In X W) (In Y W)))))))
     end;
 
@@ -2327,7 +2327,7 @@ fun HeredityAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LV
       val B = CEVar B'
     in
       Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-        (Fm_EQuote (Fora (TyVariable_id (A', TClass)) (Fora (TyVariable_id (B', TClass))
+        ((Fora (TyVariable_id (A', TClass)) (Fora (TyVariable_id (B', TClass))
           (Impl (And (Sub A B) (Set B)) (Set A)))))
     end;
 
@@ -2342,7 +2342,7 @@ fun SizeLimAx_Stmt_Expression (LVariable_id X': LVariable) : Stmt.Expression =
     val X = CEVar X'
   in
     Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-      (Fm_EQuote (Fora (TyVariable_id (X', TClass))
+      ((Fora (TyVariable_id (X', TClass))
         (Iff (In X Sets) (EInject (HP (TpLess (CCard X, CCard Sets)))))))
   end;
 
@@ -2356,7 +2356,7 @@ fun CardLessOrderAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B
       val B = CEVar B'
     in
       Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-        (Fm_EQuote (Fora (TyVariable_id (A', TClass)) (Fora (TyVariable_id (B', TClass))
+        ((Fora (TyVariable_id (A', TClass)) (Fora (TyVariable_id (B', TClass))
           (Iff (EInject (HP (TpLess (CCard A, CCard B)))) (EInject (HP (TpLess (A, B))))))))
     end;
 
@@ -2376,7 +2376,7 @@ fun PairSetAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVa
       val B = CEVar B'
     in
       Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-        (Fm_EQuote (Fora (TyVariable_id (A', TClass)) (Fora (TyVariable_id (B', TClass))
+        ((Fora (TyVariable_id (A', TClass)) (Fora (TyVariable_id (B', TClass))
           (Impl (And (Set A) (Set B)) (Set (EInject (HC (CpUPair (A, B)))))))))
     end;
 
@@ -2387,7 +2387,7 @@ fun UniverseDef_Stmt_Expression ...
 
 (** Rule: OmegaSetAx (3.57 AxmOmegaIsSet: (omega set)) **)
 fun OmegaSetAx_Stmt_Expression () : Stmt.Expression =
-  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Set (EInject (HC CpOmega))));
+  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Set (EInject (HC CpOmega))));
 
 (** Rules: IfTrueAx / IfFalseAx (3.22a / 3.22b conditional elimination):
       |- phi --> ((IF phi THEN A ELSE B FI) = A)
@@ -2409,16 +2409,16 @@ fun if_ax_guard (rule: string) (phi: Truth.Expression) (A: Class.Expression) (B:
 fun IfTrueAx_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : Stmt.Expression =
   (if_ax_guard "IfTrueAx" phi A B;
    Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-     (Fm_EQuote (Impl phi (Eq (EIf (phi, A, B)) A))));
+     ((Impl phi (Eq (EIf (phi, A, B)) A))));
 
 fun IfFalseAx_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : Stmt.Expression =
   (if_ax_guard "IfFalseAx" phi A B;
    Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-     (Fm_EQuote (Impl (Neg phi) (Eq (EIf (phi, A, B)) B))));
+     ((Impl (Neg phi) (Eq (EIf (phi, A, B)) B))));
 
 (** Rule: VUniverseAx (Backup axiom for 3.69: (V universe)) **)
 fun VUniverseAx_Stmt_Expression () : Stmt.Expression =
-  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (EInject (HP (TpUniverse Sets))));
+  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((EInject (HP (TpUniverse Sets))));
 
 (** Rule: TarskiAx (3.70 AxmTarskiUniverses, part of MKTD by definition, FACTBOOK section 1):
     forall (x:Class), (x set) --> exists (u:Class), (((u universe) /\ (x in u)) /\ (u set)) **)
@@ -2434,7 +2434,7 @@ fun TarskiAx_Stmt_Expression () : Stmt.Expression =
         Exis (TyVariable_id (vu, TClass))
           (hp (TpAnd (hp (TpAnd (hp (TpUniverse u), hp (TpIn (x, u)))), hp (TpSet u))))))
   in
-    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Fora (TyVariable_id (vx, TClass)) body))
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Fora (TyVariable_id (vx, TClass)) body))
   end;
 
 
@@ -2452,7 +2452,7 @@ fun UnionSetAx_Stmt_Expression () : Stmt.Expression =
     val x = EVar vx
   in
     Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-      (Fm_EQuote (Fora (TyVariable_id (vx, TClass))
+      ((Fora (TyVariable_id (vx, TClass))
         (hp (TpImpl (hp (TpSet x), hp (TpSet (EInject (HC (CpUnion x)))))))))
   end;
 
@@ -2488,7 +2488,7 @@ fun SigmaAx_Stmt_Expression (phi: Truth.Expression) (t: Class.Expression) (x: Va
      NONE => ERROR "SigmaAx: the substitution would capture a variable or enter a quotation"
    | SOME phi' =>
        Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-         (Fm_EQuote (EInject (HP (TpIff (ESubst (phi, lo_of_class t, x), phi'))))));
+         ((EInject (HP (TpIff (ESubst (phi, lo_of_class t, x), phi'))))));
 
 fun SigmaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: Variable) : Stmt.Expression =
   (let_subst_guard "SigmaClassAx" (KernelDefinitions.is_object_level_class0 A) t;
@@ -2496,13 +2496,13 @@ fun SigmaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x:
      NONE => ERROR "SigmaClassAx: the substitution would capture a variable or enter a quotation"
    | SOME A' =>
        Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-         (Fm_EQuote (EInject (HP (TpEq (ESubst (A, lo_of_class t, x), A'))))));
+         ((EInject (HP (TpEq (ESubst (A, lo_of_class t, x), A'))))));
 
 fun ZetaAx_Stmt_Expression (phi: Truth.Expression) (t: Class.Expression) (x: Variable) : Stmt.Expression =
   (let_subst_guard "ZetaAx" (KernelDefinitions.is_object_level_fm0 phi) t;
    if var_free_in_class x t then ERROR "ZetaAx: the let-variable must not occur free in t" else
    Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-     (Fm_EQuote (EInject (HP (TpIff (
+     ((EInject (HP (TpIff (
        ELet (phi, lo_of_class t, x),
        Exis (TyVariable_id (x, TClass))
          (EInject (HP (TpAnd (EInject (HP (TpEq (EVar x, t))), phi))))))))));
@@ -2520,7 +2520,7 @@ fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: 
        val rhs = EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id z, body)))))
      in
        Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-         (Fm_EQuote (hp (TpEq (ELet (A, lo_of_class t, x), rhs))))
+         ((hp (TpEq (ELet (A, lo_of_class t, x), rhs))))
      end);
 
 (** Definitional rules for the uniqueness binders (ticket #8094). Before them, TpUniq (!) and
@@ -2553,7 +2553,7 @@ fun UniqDef_Stmt_Expression (phi: Truth.Expression) (x: Variable) (y: Variable) 
           val rhs = Fora vtx (Fora vty
                       (hp (TpImpl (hp (TpAnd (phi, phi_y)), hp (TpEq (EVar x, EVar y))))))
         in
-          Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (hp (TpIff (lhs, rhs))))
+          Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((hp (TpIff (lhs, rhs))))
         end;
 
 fun ExisUniqDef_Stmt_Expression (phi: Truth.Expression) (x: Variable) : Stmt.Expression =
@@ -2567,7 +2567,7 @@ fun ExisUniqDef_Stmt_Expression (phi: Truth.Expression) (x: Variable) : Stmt.Exp
       val lhs = hp (TpExisUniq (bnd ()))
       val rhs = hp (TpAnd (Exis vtx phi, hp (TpUniq (bnd ()))))
     in
-      Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (hp (TpIff (lhs, rhs))))
+      Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((hp (TpIff (lhs, rhs))))
     end;
 
 (*** END OF RULES ***)

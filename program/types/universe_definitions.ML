@@ -107,7 +107,7 @@ val def_class_conditional_cert : KernelDefinitions.def_cert =
           val v_notin_FV_psi = EInject (HP (TpNeg (EInject (HP (TpIFV (EVar gv, EInject (HLT (VFm (EVar gpsi)))))))))
           val eq_stmt = EInject (HP (TpEq (ant, kon)))
           val localctx = EVar gGamma
-          val holds_stmt = Holds (EInject (HA (ApStmt (Wau, localctx, Fm_EQuote eq_stmt))))
+          val holds_stmt = Holds (EInject (HA (ApStmt (Wau, localctx, eq_stmt))))
           val body_fm = Impl v_notin_FV_psi holds_stmt
         in
           Fora (TyVariable_id (gGamma, TCtx)) (
@@ -657,7 +657,7 @@ val def_meta_instantiation_cert : KernelDefinitions.def_cert =
             Holds (EInject (HA (ApStmt (
               Wau,
               EAnti (EVar gG),
-              Fm_EQuote (
+              (
                 Impl
                   (Fora (TyVariable_id (IVariable_t (EVar gv), quantifiertypeA)) (EAnti (EVar gphi)))
                   (ESubst (
@@ -701,7 +701,7 @@ val def_meta_generalisation_cert : KernelDefinitions.def_cert =
           val f001 =
             Holds (EInject (HA (ApStmt (Wau, localctx, EVar gphi))))
           val f002 =
-            Holds (EInject (HA (ApStmt (Wau, localctx, Fm_EQuote (
+            Holds (EInject (HA (ApStmt (Wau, localctx, (
               Fora (TyVariable_id (IVariable_t (EVar gv), EAnti (EVar gA))) (EAnti (EVar gphi))
             )))))
         in
@@ -754,7 +754,7 @@ val def_meta_conecessitation_cert : KernelDefinitions.def_cert =
             )))
           val ant =
             EInject (HP (TpHolds (
-              EInject (HA (ApStmt (EInject (HI IpFau), empctx, Fm_EQuote inner_stmt)))
+              EInject (HA (ApStmt (EInject (HI IpFau), empctx, inner_stmt)))
             )))
           val kon = inner_stmt
         in
@@ -857,7 +857,7 @@ val def_exis_uniq_binder_cert : KernelDefinitions.def_cert =
         in
           Fora (TyVariable_id (gphi, TTruth_Expression))
             (EInject (HP (TpHolds (
-              EInject (HA (ApStmt (EInject (HI IpTau), empctx, EInject (HQuote f_iff_part))))
+              EInject (HA (ApStmt (EInject (HI IpTau), empctx, f_iff_part)))
             ))))
         end
        | _ => raise (excErr "DefExistsUniqueBinder: bound_vars mismatch")
@@ -1030,7 +1030,7 @@ val (
     (* Verify through the 3-pass proof pipeline & slow_check at load time *)
     val (checked_thm, _) = Thm.checkPipeline (Thm.prf th_v_univ)
     val slow_checked_thm = Thm.slow_check (Thm.prf th_v_univ)
-    val expected_stmt = Stmt_Expression Fau ectx (Fm_EQuote (v_universe_thm_entry_fm ()))
+    val expected_stmt = Stmt_Expression Fau ectx ((v_universe_thm_entry_fm ()))
     val _ =
       if Thm.Stmt_Expression checked_thm = expected_stmt andalso
          Thm.Stmt_Expression slow_checked_thm = expected_stmt then ()
@@ -1236,7 +1236,7 @@ val (
         val th_impl = ImplR th_in_ctx
         val fm_impl =
           case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+            EInject (HA (ApStmt (_, _, f))) => f
           | _ => raise Fail "close_forall_u: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_impl) vU vU TClass th_impl
@@ -2449,7 +2449,7 @@ val (
         val th_impl = ImplR th_in_ctx
         val fm_impl =
           case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+            EInject (HA (ApStmt (_, _, f))) => f
           | _ => raise Fail "close_forall_A: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_impl) vA vA TClass th_impl
@@ -2643,7 +2643,7 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
         val th_compr = ComprAx b_top
         val fm_compr =
           case Thm.Stmt_Expression th_compr of
-            EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+            EInject (HA (ApStmt (_, _, f))) => f
           | _ => raise Fail "build_sequent_4_06: unexpected statement"
       in
         ForaR (Fm_EQuote fm_compr) vx vx TClass th_compr
@@ -2651,8 +2651,8 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
 
     fun build_sequent_5_01 () =
       let
-        val pr_bot = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot))
-        val pr_pr_bot = Holds (Stmt_Expression Tau ectx (Fm_EQuote pr_bot))
+        val pr_bot = Holds (Stmt_Expression Tau ectx (Bot))
+        val pr_pr_bot = Holds (Stmt_Expression Tau ectx (pr_bot))
         val th_s = A2 ectx pr_bot pr_pr_bot pr_bot
         val th_k = A1 ectx pr_bot pr_pr_bot
         val th_top = A13 ectx
@@ -2663,9 +2663,9 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
 
     fun build_sequent_5_02 () =
       let
-        val pr_bot = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot))
+        val pr_bot = Holds (Stmt_Expression Tau ectx (Bot))
         val neg_pr_bot = Neg pr_bot
-        val pr_con = Holds (Stmt_Expression Tau ectx (Fm_EQuote neg_pr_bot))
+        val pr_con = Holds (Stmt_Expression Tau ectx (neg_pr_bot))
         val th_a9 = A9 ectx pr_bot
         val th_a10 = A10 ectx pr_con pr_bot
         val th_a1 = A1 ectx neg_pr_bot pr_con
@@ -2799,7 +2799,7 @@ val (
         val th_impl = ImplR th_in_ctx
         val fm_impl =
           case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+            EInject (HA (ApStmt (_, _, f))) => f
           | _ => raise Fail "close_forall: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_impl) v v TClass th_impl
@@ -2808,7 +2808,7 @@ val (
       let
         val fm_body =
           case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+            EInject (HA (ApStmt (_, _, f))) => f
           | _ => raise Fail "close_forall_direct: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_body) v v TClass th_body
@@ -4051,7 +4051,7 @@ val (
         val th_impl = ImplR th_in_ctx
         val fm_impl =
           case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+            EInject (HA (ApStmt (_, _, f))) => f
           | _ => raise Fail "close_forall: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_impl) v v TClass th_impl
@@ -4060,7 +4060,7 @@ val (
       let
         val fm_body =
           case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+            EInject (HA (ApStmt (_, _, f))) => f
           | _ => raise Fail "close_forall_direct: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_body) v v TClass th_body
@@ -5062,7 +5062,7 @@ fun verify_universe_v_kappa_step0_step1_theorems () : unit =
 
 fun thm_to_entry_fm (th: Thm) () : Truth.Expression =
   case Thm.Stmt_Expression th of
-    EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+    EInject (HA (ApStmt (_, _, f))) => f
   | _ => raise (excErr "thm_to_entry_fm: unexpected statement shape");
 
 fun limit_ord_def_entry_fm () : Truth.Expression =
@@ -5335,7 +5335,7 @@ val (
         val th_impl = ImplR th_in_ctx
         val fm_impl =
           case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+            EInject (HA (ApStmt (_, _, f))) => f
           | _ => raise Fail "close_forall: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_impl) v v TClass th_impl
@@ -5344,7 +5344,7 @@ val (
       let
         val fm_body =
           case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+            EInject (HA (ApStmt (_, _, f))) => f
           | _ => raise Fail "close_forall_direct: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_body) v v TClass th_body
@@ -6869,7 +6869,7 @@ val (
         val th_impl = ImplR th_in_ctx
         val fm_impl =
           case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+            EInject (HA (ApStmt (_, _, f))) => f
           | _ => raise Fail "close_forall: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_impl) v v TClass th_impl
@@ -6878,7 +6878,7 @@ val (
       let
         val fm_body =
           case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+            EInject (HA (ApStmt (_, _, f))) => f
           | _ => raise Fail "close_forall_direct: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_body) v v TClass th_body
@@ -7226,7 +7226,7 @@ val (
         val th_impl = ImplR th_in_ctx
         val fm_impl =
           case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+            EInject (HA (ApStmt (_, _, f))) => f
           | _ => raise Fail "close_forall: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_impl) v v TClass th_impl
@@ -7235,7 +7235,7 @@ val (
       let
         val fm_body =
           case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+            EInject (HA (ApStmt (_, _, f))) => f
           | _ => raise Fail "close_forall_direct: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_body) v v TClass th_body
@@ -7689,7 +7689,7 @@ val (
     val th_card_def_K = inst (lo_class ctK) (Thm.CardinalityDef lvK lva)
     val eCardRhsK =
       case Thm.Stmt_Expression th_card_def_K of
-        EInject (HA (ApStmt (_, _, EInject (HQuote (EInject (HP (TpEq (_, rhs)))))))) => rhs
+        EInject (HA (ApStmt (_, _, EInject (HP (TpEq (_, rhs)))))) => rhs
       | _ => raise Fail "thm_3_67_v_not_cardinal: unexpected CardinalityDef shape"
     val eCardInterPart =
       case eCardRhsK of
@@ -8099,7 +8099,7 @@ val (
           def_to_intro (inst (lo_class eOn) (Thm.IsCardinalDef lvC lvK)) th_ex_K_card_On
         val _ =
           if Thm.Stmt_Expression th_on_card_exact =
-             EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (on_card_thm_entry_fm ())))) then ()
+             EInject (HA (ApStmt (Fau, ectx, (on_card_thm_entry_fm ())))) then ()
           else raise Fail "Statement-exactness check failed for 3.66 ThmOrdinalsCardinal"
       in
         th_on_card_exact
@@ -8933,8 +8933,8 @@ val (
     (* Verify statement-exactness of 3.77 and 3.78 at load time *)
     val _ =
       let
-        val exp_3_77 = EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (dunaev_pr1_def_entry_fm ()))))
-        val exp_3_78 = EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (dunaev_pr2_def_entry_fm ()))))
+        val exp_3_77 = EInject (HA (ApStmt (Fau, ectx, (dunaev_pr1_def_entry_fm ()))))
+        val exp_3_78 = EInject (HA (ApStmt (Fau, ectx, (dunaev_pr2_def_entry_fm ()))))
       in
         if Thm.Stmt_Expression th_3_77_pr1 = exp_3_77 andalso
            Thm.Stmt_Expression th_3_78_pr2 = exp_3_78 then ()

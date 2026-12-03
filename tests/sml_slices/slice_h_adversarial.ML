@@ -53,7 +53,7 @@ struct
 
   val reject : (string * (unit -> Thm)) list = [
     ("cheat is disabled",
-       fn () => Thm.cheat Fau ectx (Fm_EQuote (Bot))),
+       fn () => Thm.cheat Fau ectx (Bot)),
     ("ForaR: eigenvariable free in the context",
        fn () => Thm.ForaR (Fm_EQuote (inF x y)) vx vx TClass (Thm.Ident Fau (inF x y))),
     ("ExisL: eigenvariable free in the conclusion",

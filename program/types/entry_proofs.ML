@@ -204,7 +204,7 @@ struct
       | NONE => NONE
 
   fun entry_stmt (f: Truth.Expression) : Stmt.Expression =
-    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote f)
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (f)
 
   datatype witness_check = WitnessProves | WitnessStatesOther | NoWitness
 

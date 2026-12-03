@@ -3000,7 +3000,7 @@ fun
     ^ ","
     ^ (Ctx.Expression.dStr (dsz:dStr.state) tc)
     ^ sDerives 
-    ^ (Truth.Expression.Expression.dStr (dsz:dStr.state) tf)
+    ^ (Truth.Expression.dStr (dsz:dStr.state) tf)
   )
    )
 (* )^")" *)

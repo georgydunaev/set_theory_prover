@@ -34,7 +34,7 @@ struct
 
     fun concl (th: Thm) : Truth.Expression =
       case Thm.Stmt_Expression th of
-          EInject (HA (ApStmt (_, _, EInject (HQuote f)))) => f
+          EInject (HA (ApStmt (_, _, f))) => f
         | _ => raise DefGenError "concl: unexpected statement shape"
 
     fun ctx1 (f: Truth.Expression) : Ctx.Expression = Ctx_EQuote (XCtx [f])

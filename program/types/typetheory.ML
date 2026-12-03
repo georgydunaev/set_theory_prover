@@ -1111,11 +1111,16 @@ and Huge_Col_Expre =
 (** there is no Stmt_t, since it's not stored **)
 and Stmt_Expre =
   (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
+  (* [WHY] D1 (mktd1_model.tex, operator 2026-12-03): the conclusion is a plain formula, at the
+     same metalevel as the hypotheses in the context.  It used to be a quoted formula
+     (Truth_Expre sion expre sion); no rule used the quotation (Holds takes the whole statement).
+     Former form:
+       HA of (Theory_Expre sion, Ctx_Expre sion, Truth_Expre sion expre sion) Stmt_p *)
   HA of
     (
       Theory_Expre sion,
          Ctx_Expre sion,
-       Truth_Expre sion expre sion
+       Truth_Expre sion
     ) Stmt_p
 (** there is no Theory_t, since it's not stored **)
 and Theory_Expre =

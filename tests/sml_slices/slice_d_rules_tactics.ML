@@ -51,7 +51,7 @@ fun main () : unit =
 
     (* 5. Backward tactic Ident_tac solves [phi, psi] |- phi and validates via checkPipeline *)
     val goalStmt =
-      EInject (HA (ApStmt (thTau, EInject (Ctx_t2Expre_tmp (XCtx [fmPhi, fmPsi])), EInject (HQuote fmPhi))))
+      EInject (HA (ApStmt (thTau, EInject (Ctx_t2Expre_tmp (XCtx [fmPhi, fmPsi])), fmPhi)))
     val (subgoals, validateFn) = Ident_tac goalStmt
     val tacThm = validateFn []
     val (checkedTacThm, _) = Thm.checkPipeline (Thm.prf tacThm)

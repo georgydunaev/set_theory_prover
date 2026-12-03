@@ -60,6 +60,13 @@ fun Stmt_Expression th tGamma tB = (EInject (HA (ApStmt (th,tGamma,tB))));
 
 fun cheat_Stmt_Expression wau l f = (Stmt_Expression wau l f);
 fun Fm_EQuote pe = EInject (HQuote pe);
+(* [WHY] D1: a quoted formula given to a rule as a proof-term argument (these are still
+   quotations) becomes a plain formula: <phi> gives phi.  Any other shape is rejected, exactly as
+   the rules rejected it before D1 (they matched only literal quotations). *)
+fun Fm_Unquote (e : Truth.Expression.Expression) : Truth.Expression =
+  case e of
+      EInject (HQuote f) => f
+    | _ => raise (excErr "Fm_Unquote: expected a quoted formula <phi>");
 
 (** Rule: Weakening **)
 fun Weakening_Stmt_Expression (A:Truth.Expression(* expression*)) ((EInject (HA (ApStmt (th, tGamma, tB)))):Stmt.Expression) : Stmt.Expression =
@@ -167,11 +174,7 @@ fun Ident_Stmt_Expression
   case eeA of
     (EInject (HQuote tA)) =>
 *)
-  let
-    val eeA = (EInject (HQuote tA))
-  in
-    EInject (HA (ApStmt (th, Ctx_EQuote (XCtx [tA]), eeA)))
-  end;
+    EInject (HA (ApStmt (th, Ctx_EQuote (XCtx [tA]), tA)));
 
 (* The following rule is too general, but should I tolerate it? *)
 (** Rule: Cut  **)
@@ -200,7 +203,7 @@ fun Cut_Stmt_Expression
       case (gamma1, gamma2) of
         (XCtx C1, XCtx l2) =>
   let
-    val (found, C2_rest) = List.partition (fn x => (tA = EInject (HQuote x))) l2
+    val (found, C2_rest) = List.partition (fn x => (tA = x)) l2
   in
     if List.null found then
       ERROR "Cut: formula A not found in assumptions of the second premise."
@@ -272,7 +275,7 @@ fun ImplL_Stmt_Expression
   (EInject (HA (ApStmt (Fau , tGamma1, eeA))):Stmt.Expression)
   (EInject (HA (ApStmt (Fau', tGamma2, eeC))):Stmt.Expression)
   : Stmt.Expression = (EInject (HA (
-  case eeA of (EInject (HQuote tA)) =>
+  let val tA = eeA in
   (if not (Theory_Expression_eq Fau Fau') then
     ERROR "ImplL: premises belong to different theories!"
    else
@@ -292,6 +295,7 @@ fun ImplL_Stmt_Expression
       (ApStmt (Fau, Ctx_EQuote (XCtx ((Impl tA tB)::l)), eeC))
   )
   ))
+  end
   )))
 ;
 
@@ -313,7 +317,7 @@ fun ImplR_Stmt_Expression
     [] => ERROR "ImplR: There are no assumptions in the Ctx."
   | tA :: l => (
   ApStmt (Fau, Ctx_EQuote (XCtx l),
-  (ImplTerm (EInject (HQuote tA)) tB))))
+  (Impl tA tB))))
 )
   )))
 ;
@@ -331,7 +335,7 @@ fun Or1R_Stmt_Expression
   (EInject (HA (ApStmt (
   case m of
     (wau,tg,f1) =>
-    (wau,tg,(Or_Expression f1 f2))
+    (wau,tg,(Or f1 (Fm_Unquote f2)))
   ))))
 ;
 
@@ -348,7 +352,7 @@ fun Or2R_Stmt_Expression
   (EInject (HA (ApStmt (
   case m of
     (wau,g,f2) =>
-    (wau,g,(Or_Expression f1 f2))
+    (wau,g,(Or (Fm_Unquote f1) f2))
     (* G = (XCtx l) *)
   ))))
 ;
@@ -509,7 +513,7 @@ fun AndR_Stmt_Expression
   (
     assert_same_theories "AndR" wau1 wau2;
     if (Ant1=Ant2) then
-      (Stmt_Expression wau1 (Ctx_EQuote (XCtx Ant1)) (AndTerm tKon1 tKon2))
+      (Stmt_Expression wau1 (Ctx_EQuote (XCtx Ant1)) (And tKon1 tKon2))
     else
       (ERROR "AndR: different contexts!")
   )
@@ -535,14 +539,9 @@ fun NegL_Stmt_Expression
     (wau1, tGamma1, tKon1) =>
   (case tGamma1 of
     (EInject (Ctx_t2Expre_tmp (XCtx Ant1))) =>
-  (case tKon1 of
-    (EInject (HQuote eA)) =>
-  (*DEK
-  case s of
-    (ApStmt (wau1, (Ctx_EQuote (XCtx Ant1)), (EInject (HQuote tA)))) =>
-  *)
-      Stmt_Expression wau1 (Ctx_EQuote (XCtx ((Neg(*Term*) eA)::Ant1))) tf
-  ))))
+  (let val eA = tKon1 in
+      Stmt_Expression wau1 (Ctx_EQuote (XCtx ((Neg(*Term*) eA)::Ant1))) (Fm_Unquote tf)
+  end))))
 );
 
 
@@ -561,21 +560,16 @@ fun NegR_Stmt_Expression
     (wau1, tGamma1, tKon1) =>
   (case tGamma1 of
     (EInject (Ctx_t2Expre_tmp (XCtx Ant1))) =>
-  (case tKon1 of
-    (EInject (HQuote eA)) =>
-(*
-  (case s of
-    (ApStmt (wau, (Ctx_EQuote (XCtx Ant)), (Fm_EQuote tKon))) =>
-*)
+  (let val eA = tKon1 in
   (case eA of
     EInject (HP (TpBot)) =>
     (case Ant1 of
       [] => ERROR "NegR: empty context!"
     | tA::l =>
-      Stmt_Expression wau1 (Ctx_EQuote (XCtx l)) (NegTerm (EInject (HQuote tA)))
+      Stmt_Expression wau1 (Ctx_EQuote (XCtx l)) (Neg tA)
     )
   | _ => ERROR "NegR: not a contradiction!"
-  )))))
+  ) end))))
   ;
 
 
@@ -599,14 +593,8 @@ fun ForaL_Stmt_Expression
     (wau, tGamma, tBe) =>
   (case tGamma of
     (EInject (Ctx_t2Expre_tmp (XCtx Atxl))) =>
-  (case tBe of
-    (EInject (HQuote tB)) =>
   (case tAe of
     (EInject (HQuote tA)) =>
-(*
-  case d of
-    (ApStmt (wau, (Ctx_EQuote (XCtx Atxl)), tB)) =>
-*)
   (case Atxl of
     [] => ERROR "ForaL: empty context!"
   | Atx::l =>
@@ -625,7 +613,7 @@ fun ForaL_Stmt_Expression
   )
   )
 
-  )))))
+  ))))
 ;
 
 
@@ -651,25 +639,20 @@ fun ExisR_Stmt_Expression
     (wau, tGamma, tBe) =>
   (case tGamma of
     (EInject (Ctx_t2Expre_tmp (XCtx l))) =>
-  (case tBe of
-    (EInject (HQuote Atx)) =>
+  (let val Atx = tBe in
   (case tAe of
     (EInject (HQuote tA)) =>
-(*
-  case d of
-    (ApStmt (wau, (Ctx_EQuote (XCtx l)), Atx)) =>
-*)
   (case (*_Expression*)Truth_Expression_subst va Nat.zero x tA of
     NONE => ERROR ("ExisR: " ^ eClassSubst)
   | SOME Atx' => (
   if not((*.Expression*)Truth_Expression_eq Atx Atx') then
     ERROR "ExisR: Such substitution does not give the derived formula."
   else
-    Stmt_Expression wau (Ctx_EQuote (XCtx l)) (Fm_EQuote (Exis(*Term*) (TyVariable_id (x,typeof va)) tA))
+    Stmt_Expression wau (Ctx_EQuote (XCtx l)) (Exis(*Term*) (TyVariable_id (x,typeof va)) tA)
   )
   )
 
-  )))))
+  ) end))))
 ;
 
 
@@ -698,14 +681,9 @@ fun ForaR_Stmt_Expression
     (wau, tGamma, tAyxe) =>
   (case tGamma of
     (EInject (Ctx_t2Expre_tmp (XCtx l))) =>
-  (case tAyxe of
-    (EInject (HQuote Ayx)) =>
+  (let val Ayx = tAyxe in
   (case tAe of
     (EInject (HQuote tA)) =>
-(*
-  case d of
-    (ApStmt (wau, (Ctx_EQuote (XCtx l)), tAyx)) =>
-*)
   let
     val rhs = (Fora (TyVariable_id (x,ty)) tA)
     val local_isFree_state = (isFree_cons [] (TyVariable_id  (y,ty)) Nat.zero)
@@ -720,7 +698,7 @@ fun ForaR_Stmt_Expression
       NONE => ERROR ("ForaR: " ^ eClassSubst) (*eVarSubst*)
     | SOME Ayx' => (
       if ((*.Expression*)Truth_Expression_eq Ayx Ayx') then
-        Stmt_Expression wau (Ctx_EQuote (XCtx l)) (Fm_EQuote rhs)
+        Stmt_Expression wau (Ctx_EQuote (XCtx l)) rhs
       else
         ERROR "ForaR: Such substitution does not give the derived formula."
       )
@@ -728,7 +706,7 @@ fun ForaR_Stmt_Expression
   )
   end
 
-  )))))
+  ) end))))
 ;
 
 (** Exists Left **)
@@ -752,14 +730,9 @@ fun ExisL_Stmt_Expression
     (wau, tGamma, tBe) =>
   (case tGamma of
     (EInject (Ctx_t2Expre_tmp (XCtx tAyxl))) =>
-  (case tBe of
-    (EInject (HQuote tB)) =>
+  (let val tB = tBe in
   (case tAe of
     (EInject (HQuote tA)) =>
-(*
-    case d of
-      (ApStmt (wau, (Ctx_EQuote (XCtx tAyxl)), tB)) =>
-*)
     (case tAyxl of
        []     => ERROR ("ExisL: not enough formulas in the context.")
      | tAyx::l =>
@@ -774,12 +747,12 @@ fun ExisL_Stmt_Expression
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")
           else
-            Stmt_Expression wau (Ctx_EQuote (XCtx ((Exis(*Term*) (TyVariable_id (x,ty)) tA)::l))) (Fm_EQuote tB)
+            Stmt_Expression wau (Ctx_EQuote (XCtx ((Exis(*Term*) (TyVariable_id (x,ty)) tA)::l))) tB
     )
     )
     )
 
-)))))
+) end))))
 ;
 val Wau = EInject (HI IpWau);
 val Fau = EInject (HI IpFau);
@@ -800,7 +773,7 @@ fun SubDef_Stmt_Expression
         val A = (CEVar A')
         val B = (CEVar B')
       in
-        Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Fora (TyVariable_id (A',TClass)) (Fora (TyVariable_id (B',TClass)) (Iff (Sub A B) (Fora (TyVariable_id (x',TClass)) (Impl (In x A) (In x B)))))))
+        Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Fora (TyVariable_id (A',TClass)) (Fora (TyVariable_id (B',TClass)) (Iff (Sub A B) (Fora (TyVariable_id (x',TClass)) (Impl (In x A) (In x B)))))))
       end
 );
 
@@ -818,7 +791,7 @@ fun SetDef_Stmt_Expression
         val x = (CEVar x')
         val B = (CEVar B')
       in
-        Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Fora (TyVariable_id (B',TClass)) (Iff (Set B) (Exis (TyVariable_id (x',TClass)) (In B x)))))
+        Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Fora (TyVariable_id (B',TClass)) (Iff (Set B) (Exis (TyVariable_id (x',TClass)) (In B x)))))
       end
 );
 
@@ -936,35 +909,35 @@ fun A0_Stmt_Expression
   Stmt_Expression
     Fau
     (Ctx_EQuote (XCtx []))
-    (Fm_EQuote (Exis (TyVariable_id (x,TClass)) Top));
+    ((Exis (TyVariable_id (x,TClass)) Top));
 
 (** Propositional Hilbert Axioms A1..A13 **)
 fun A1_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (Fm_EQuote (A --> (B --> A)));
+  Stmt_Expression Fau l ((A --> (B --> A)));
 fun A2_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) (C:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (Fm_EQuote ((A --> (B --> C)) --> ((A --> B) --> (A --> C))));
+  Stmt_Expression Fau l (((A --> (B --> C)) --> ((A --> B) --> (A --> C))));
 fun A3_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (Fm_EQuote ((A /\ B) --> A));
+  Stmt_Expression Fau l (((A /\ B) --> A));
 fun A4_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (Fm_EQuote ((A /\ B) --> B));
+  Stmt_Expression Fau l (((A /\ B) --> B));
 fun A5_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (Fm_EQuote (A --> (B --> (A /\ B))));
+  Stmt_Expression Fau l ((A --> (B --> (A /\ B))));
 fun A6_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (Fm_EQuote (A --> (A \/ B)));
+  Stmt_Expression Fau l ((A --> (A \/ B)));
 fun A7_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (Fm_EQuote (B --> (A \/ B)));
+  Stmt_Expression Fau l ((B --> (A \/ B)));
 fun A8_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) (C:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (Fm_EQuote ((A --> C) --> ((B --> C) --> ((A \/ B) --> C))));
+  Stmt_Expression Fau l (((A --> C) --> ((B --> C) --> ((A \/ B) --> C))));
 fun A9_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (Fm_EQuote ((Neg A) --> (A --> Bot)));
+  Stmt_Expression Fau l (((Neg A) --> (A --> Bot)));
 fun A10_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (Fm_EQuote ((A --> B) --> ((A --> (Neg B)) --> (Neg A))));
+  Stmt_Expression Fau l (((A --> B) --> ((A --> (Neg B)) --> (Neg A))));
 fun A11_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (Fm_EQuote (Bot --> A));
+  Stmt_Expression Fau l ((Bot --> A));
 fun A12_Stmt_Expression (l:Ctx.Expression) (A:Truth.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (Fm_EQuote (A \/ (Neg A)));
+  Stmt_Expression Fau l ((A \/ (Neg A)));
 fun A13_Stmt_Expression (l:Ctx.Expression) : Stmt.Expression =
-  Stmt_Expression Fau l (Fm_EQuote Top);
+  Stmt_Expression Fau l (Top);
 
 (****  used to work
 fun A1 (Gamma:Ctx)(A:Truth.Expression)(B:Truth.Expression) : Thm =
@@ -1037,7 +1010,7 @@ fun Credo_Stmt_Expression
   case GFPrA of
     (EInject (HA (ApStmt ps))) =>
   case ps of
-    (th, (EInject (Ctx_t2Expre_tmp (XCtx l))), (EInject (HQuote (EInject (HP FPrA))))) =>
+    (th, (EInject (Ctx_t2Expre_tmp (XCtx l))), (EInject (HP FPrA))) =>
       (
       if (th = Fau) then
         (
@@ -1058,7 +1031,7 @@ fun Credo_Stmt_Expression
 fun Omnis_Stmt_Expression
   (TGA:Stmt.Expression)
   : Stmt.Expression = (EInject (HA
-      (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (Fm_EQuote (FHolds TGA))))
+      (ApStmt (Fau, (Ctx_EQuote (XCtx [])), ((FHolds TGA))))
       ))
 ;
 (*
@@ -1072,9 +1045,9 @@ fun MP_Stmt_Expression
   (AtoB:Stmt.Expression)
   : Stmt.Expression =
   case A of
-    (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx l1))), (EInject (HQuote eFA1)))))) =>
+    (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx l1))), eFA1)))) =>
   case AtoB of
-    (EInject (HA (ApStmt (th1, (EInject (Ctx_t2Expre_tmp (XCtx l2))), (EInject (HQuote eFAtoB )))))) =>
+    (EInject (HA (ApStmt (th1, (EInject (Ctx_t2Expre_tmp (XCtx l2))), eFAtoB)))) =>
   if th = th1 then
   (* [WHY] The antecedent may be any formula expression (also ESubst, ELet, EIf or a formula
      variable); before 2026-11-26 it had to be EInject (HP _) and other shapes raised Match.
@@ -1090,7 +1063,7 @@ fun MP_Stmt_Expression
     in
       if are_equal then
         if (Truth_Expression_eq eFA1 eFA2) then
-          Stmt_Expression th (Ctx_EQuote (XCtx l)) (Fm_EQuote B) (*(MP_prf (proof A) (proof AtoB))*)
+          Stmt_Expression th (Ctx_EQuote (XCtx l)) B (*(MP_prf (proof A) (proof AtoB))*)
         else (
           print_endl ("qqqqq");
          Truth.Expression.show eFA1;(*(!Truth_Expression_pp FA1)*)
@@ -1117,7 +1090,7 @@ fun IffDef_Stmt_Expression
   (B:Truth.Expression)
   : Stmt.Expression = (
   Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-  (Fm_EQuote ((((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A)))))
+  (((((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A)))))
 );
 
 
@@ -1159,7 +1132,7 @@ fun EqDef_Stmt_Expression
     val A = CEVar A'
     val B = CEVar B'
   in
-    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Fora (TyVariable_id (A',TClass)) (Fora (TyVariable_id (B',TClass)) (Eq A B <-> ((Sub A B)/\(Sub B A)) ))))
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Fora (TyVariable_id (A',TClass)) (Fora (TyVariable_id (B',TClass)) (Eq A B <-> ((Sub A B)/\(Sub B A)) ))))
   end
 );
 
@@ -1248,7 +1221,7 @@ fun ComprAx_Stmt_Expression
     val W = CEVar W';
     val f = (Iff (In W (CKappa ((*EInject*) ((*HQuote*) (Fm_LBound_id bphi))))) (And (Set W) phi))
   in
-    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote f)
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (f)
   end
 ;
 
@@ -1269,12 +1242,12 @@ fun ComprAx_Stmt_Expression
 
 (** Rule: EpsIndAx **)
 fun EpsIndAx_Stmt_Expression (K:Class.Expression) : Stmt.Expression =
-  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Impl (Sub (Power K) K) (Sub Sets K)))
+  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Impl (Sub (Power K) K) (Sub Sets K)))
 ;
 
 (** Rule: PowSetAx **)
 fun PowSetAx_Stmt_Expression (A:Class.Expression) : Stmt.Expression =
-  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Impl (Set A) (Set (Power A))))
+  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Impl (Set A) (Set (Power A))))
 ;
 
 (** Rule: PowDef **)
@@ -1291,7 +1264,7 @@ sic! it may be enough, but is not computabely or even , since
   if (Class.Expression.isFree (isFree_cons [] (TyVariable_id (v,TClass)) Nat.zero) K) then
     ERROR "PowDef: variable should be fresh"
   else
-    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (Fm_EQuote (Eq (Power K) (Class (LVariable_id v) (Sub (CEVar v) K))))
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Eq (Power K) (Class (LVariable_id v) (Sub (CEVar v) K))))
 ;
 
 (** =========================================================================

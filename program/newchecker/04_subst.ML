@@ -192,7 +192,7 @@ fun Stmt_Expre_isFree (ifz:isFree.state)
         orelse
       (Ctx.Expression.isFree (ifz:isFree.state) tc)
         orelse
-      (Truth.Expression.Expression.isFree (ifz:isFree.state) tf)
+      (Truth.Expression.isFree (ifz:isFree.state) tf)
     )
 ;
 
@@ -1442,7 +1442,14 @@ fun
       Option.mymap3 (fn e1 => fn e2 => fn e3 => (e1,e2,e3))
       (    Theory.Expression.simSubst  (ssz:simSubst.state) th )
       (       Ctx.Expression.simSubst  (ssz:simSubst.state) tc )
-      (  Truth.Expression.Expression.simSubst  (ssz:simSubst.state) tf )
+      (* [WHY] D1 (2026-12-03): the conclusion is now a plain formula, but substitution into the
+         conclusion of a statement keeps the conservative rule it had as a quotation: it is refused
+         (NONE) when a substituted variable occurs free in it, and is the identity otherwise.  So
+         the change of representation accepts and rejects exactly the same derivations (a statement
+         inside Holds is a code; slice_f test 6). *)
+      (  Option.map (fn EInject (HQuote f') => f'
+                      | _ => raise (excErr "Stmt_Expression_simSubst: unexpected shape"))
+           (Truth.Expression.Expression.simSubst (ssz:simSubst.state) (EInject (HQuote tf))) )
     )
 ;
 
