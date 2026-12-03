@@ -107,8 +107,8 @@ local context $\Gamma=x_1{:}A_1,\dots,x_n{:}A_n$ of variables: $\Gamma\vdash t\R
 (inference) and $\Gamma\vdash t\Leftarrow A$ (checking); $\Gamma\vdash A\ \mathsf{sort}\ s$
 abbreviates $\Gamma\vdash A\Rightarrow B$ with $B\conv s\in\mathcal S$ (\code{sortOf}). Variables
 and constants are different namespaces: a local $x$ never shadows a constant $c$
-(the implementation keeps one list, local entries first, and resolves a constant to its
-\emph{last} entry).
+(internal recursive checking carries the immutable signature separately from
+the local variable context, so a local-only name cannot become a constant).
 \begin{mathpar}
 \inferrule{(x{:}A)\in\Gamma\ \text{(innermost)}}{\Gamma\vdash x\Rightarrow A}
 \and
@@ -208,6 +208,89 @@ land in $\Prop$, not a computational universe. This rule is justified in the
 intended equality model by substituting equal carrier elements into the
 propositional family. It is not unrestricted dependent $J$, nor a proof
 of soundness of the entire implementation.
+
+\subsection{Proposal: identity eliminator (M2)}
+\label{sec:m2-review}
+\textbf{For review: description of the existing implementation.}
+Retain transport into $\Prop$ rather than unrestricted dependent $J$ into every
+sort. It supplies the library's equality reasoning without adding elimination
+of proof-irrelevant identity into computational universes. Full $J$ would need
+a separate account of that elimination and its interaction with the intended
+proof-irrelevant semantics. Classical postulates do not by themselves supply
+that account. This proposal changes no kernel rule.
+
+Write $\mathsf{tr}$ for the existing six-argument transport constructor.
+Its complete formation premises and computation rule are
+\begin{mathpar}
+\inferrule{\Gamma\vdash A:s \quad s\in\mathcal S \\
+ \Gamma\vdash P:\Pi z{:}A.\Prop \\
+ \Gamma\vdash x:A \quad \Gamma\vdash y:A \\
+ \Gamma\vdash e:\Id_A(x,y) \quad \Gamma\vdash p:P(x)}
+ {\Gamma\vdash\mathsf{tr}(A,P,x,y,e,p):P(y)}
+\end{mathpar}
+\[
+ \mathsf{tr}(A,P,x,x,\refl x,p)\longrightarrow p.
+\]
+The evaluator recognizes reflexivity syntactically; the checker, not the
+reduction function, establishes the premises. Neutral evidence has no
+transport computation rule. In particular there is no computation rule
+identifying arbitrary endpoints.
+
+\paragraph{Closed derivations.}
+The following are closed lambda terms when the displayed carrier parameters
+are abstracted. Take $A:s$, $B:s'$, $P:A\to\Prop$ and $f:A\to B$.
+All identities below inhabit $\Prop$:
+\begin{align*}
+ \mathsf{subst}_A
+ &=\lambda P\,x\,y\,e\,p.\mathsf{tr}(A,P,x,y,e,p),\\
+ \mathsf{sym}_A
+ &=\lambda x\,y\,e.\mathsf{tr}(A,\lambda w{:}A.\Id_A(w,x),x,y,e,\refl x),\\
+ \mathsf{trans}_A
+ &=\lambda x\,y\,z\,e\,d.\mathsf{tr}(A,\lambda w{:}A.\Id_A(x,w),y,z,d,e),\\
+ \mathsf{cong}_{A,B}
+ &=\lambda f\,x\,y\,e.\mathsf{tr}(A,\lambda w{:}A.\Id_B(fx,fw),x,y,e,\refl(fx)).
+\end{align*}
+Their types, with the carrier parameters fixed, are respectively
+\begin{align*}
+ &\Pi P{:}(A\to\Prop).\Pi x,y{:}A.\Id_A(x,y)\to P(x)\to P(y),\\
+ &\Pi x,y{:}A.\Id_A(x,y)\to\Id_A(y,x),\\
+ &\Pi x,y,z{:}A.\Id_A(x,y)\to\Id_A(y,z)\to\Id_A(x,z),\\
+ &\Pi f{:}(A\to B).\Pi x,y{:}A.\Id_A(x,y)\to\Id_B(fx,fy).
+\end{align*}
+For substitution the source and target fibres are exactly $P(x)$ and $P(y)$.
+For symmetry they are $\Id_A(x,x)$ and $\Id_A(y,x)$, so reflexivity supplies
+the source proof. For transitivity the fibres at $y,z$ are $\Id_A(x,y)$ and
+$\Id_A(x,z)$, so $e$ supplies the source proof. For congruence the fibres
+are $\Id_B(fx,fx)$ and $\Id_B(fx,fy)$. In each case the displayed motive
+has sort $\Prop$, so the transport rule applies and lambda introduction
+discharges every free variable. Specializing $A=B=\Class$ and $f$ to
+\code{DunaevPr1} or \code{DunaevPr2} gives the two projection congruences.
+
+\paragraph{Interaction with beta reduction.}
+For the raw beta-plus-transport fragment, the transport rule is left-linear
+and has no root overlap with beta. A reduction in an erased argument joins
+by taking the outer transport step on both paths; a reduction in the retained
+proof joins by performing that same reduction after transport. An enclosing
+beta redex commutes with transport by capture-avoiding substitution: substituting
+in a transport redex preserves its reflexivity head and substitutes in its
+contractum. If substitution duplicates that redex, reduce each residual copy.
+These are precisely the additional cases in the parallel-beta diamond
+argument; together with the substitution lemma they give confluence for this
+fragment. This argument requires distinct variable/constant namespaces and
+capture avoidance. It is not a confluence or normalization proof for all
+registered definitions, eta, recursors, or the fuel-bounded SML implementation.
+
+\paragraph{Implementation correspondence.}
+\code{dependent\_syntax.ML} contains \code{Transport};
+\code{dependent\_typechecker.ML} checks every premise, and
+\code{dependent\_eval.ML} implements substitution, traversal and computation.
+The library's \code{derivedEqualityTypes} and \code{derivedEqualityProofs}
+contain the five class-specialized terms. Historical \code{ax\_eq\_*} names
+are lookup labels for these terms, not entries in the postulated signature.
+Library uses go through \code{equalityProof}; the axiom-footprint traversal
+therefore sees their actual terms. The transport regression slice checks the
+five terms and rejects a Type-valued motive. This identifies implementation
+evidence without treating it as a semantic soundness theorem.
 
 \subsection{Conversion}
 Ideally $\conv$ is the congruence generated by
