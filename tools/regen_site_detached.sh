@@ -3,6 +3,7 @@
 #
 #   bash tools/regen_site_detached.sh [--full]    # returns at once
 #   bash tools/regen_site_detached.sh --status    # last run's summary
+#   bash tools/regen_site_detached.sh --cancel    # stop the active run (queued runs go on)
 #
 # Operator rules (2026-12-03): nobody waits for the gate + export at the end of a task, and
 # development is never frozen for it. The work happens in a separate testing folder,
@@ -37,6 +38,25 @@ if [ "${1:-}" = "--status" ]; then
   exit 0
 fi
 
+if [ "${1:-}" = "--cancel" ]; then
+  # Stops the active run and everything it started. [WHY] `timeout` puts its child in a new
+  # process group, so killing the worker's group is not enough; every process working inside
+  # the testing clones belongs to a run.
+  for p in $(pgrep -f "worker.sh --worker ${RUNS}/"); do
+    run="$(tr '\0' ' ' < "/proc/${p}/cmdline" | awk '{print $4}')"
+    if grep -q "^RUNNING" "${run}/status.txt" 2>/dev/null; then
+      kill -- "-${p}" 2>/dev/null
+      echo "CANCELLED by operator or agent" > "${run}/status.txt"
+      echo "$(date -Is) - - CANCELLED ${run}" >> "${RUNS}/history.log"
+      echo "cancelled ${run}"
+    fi
+  done
+  for p in $(pgrep -f "verify_kernels.sh|poly -q|check_references.py|check_html_links.py"); do
+    case "$(readlink "/proc/${p}/cwd" 2>/dev/null)" in "${T}"/*) kill "${p}" 2>/dev/null ;; esac
+  done
+  exit 0
+fi
+
 if [ "${1:-}" != "--worker" ]; then
   MODE=fast
   [ "${1:-}" = "--full" ] && MODE=--full
@@ -52,6 +72,7 @@ if [ "${1:-}" != "--worker" ]; then
 fi
 
 RUN="$2"; MODE="$3"; SHORT="?"
+cd "${T}" || exit 1   # [WHY] --cancel finds this run's processes by their working directory
 status() { echo "$*" > "${RUN}/status.txt"; echo "[$(date +%H:%M:%S)] $*"; }
 finish() {
   status "$1"
