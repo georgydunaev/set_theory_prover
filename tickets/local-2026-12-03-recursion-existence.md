@@ -11,3 +11,5 @@ Formalize coherence for pure approximation graphs, least-counterexample inductio
 Acceptance: total set-valued pure G on V yields a unique pure F on On with the recursion equation; empty and successor approximations checked; no assumed ax_transfinite_recursion and no graph existence hidden in a helper premise.
 
 Scope: set_theory_prover and the corresponding foundations passages. Jech is excluded.
+
+**Done when:** total set-valued pure G on V yields a unique pure F on On with the recursion equation; empty and successor approximations checked; no assumed ax_transfinite_recursion and no graph existence hidden in a helper premise.

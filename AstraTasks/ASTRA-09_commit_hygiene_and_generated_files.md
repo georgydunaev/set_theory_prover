@@ -1,6 +1,6 @@
 # ASTRA-09: Commit hygiene; never commit generated files by hand
 
-Status: open
+Status: partial: rules implemented in 5536be9; reviewer observation of the next ten commits remains pending
 Reviewer: operator's local agent, 2026-12-03
 
 ## Evidence

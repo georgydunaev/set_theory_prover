@@ -11,3 +11,5 @@ Turn foundations/150_ordinals.tex prop:canonical_hierarchy_graph_scope into kern
 Acceptance: unconditional VStageLaws(VStageGraph) and SetRankLaws(SetRankGraph,VStageGraph), with no Set(graph) assumption and no inference-rule changes. Existing 3.90 retains its exact statement.
 
 Scope: set_theory_prover and the corresponding foundations passages. Jech is excluded.
+
+**Done when:** unconditional VStageLaws(VStageGraph) and SetRankLaws(SetRankGraph,VStageGraph), with no Set(graph) assumption and no inference-rule changes. Existing 3.90 retains its exact statement.

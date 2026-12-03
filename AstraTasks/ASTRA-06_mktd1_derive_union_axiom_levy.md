@@ -1,6 +1,6 @@
 # ASTRA-06: MKTD1, plan to derive `UnionSetAx` from limitation of size (Levy)
 
-Status: open
+Status: open: typed lemma-chain file and kernel validation remain required; UnionSetAx is retained
 
 ## Background
 

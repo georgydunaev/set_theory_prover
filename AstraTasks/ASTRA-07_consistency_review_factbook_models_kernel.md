@@ -1,6 +1,6 @@
 # ASTRA-07: consistency review of FACTBOOK, model articles and kernel source
 
-Status: open
+Status: done (2026-11-30, 120355c; historical review of f3e349f, not a current soundness certificate)
 
 ## Background
 

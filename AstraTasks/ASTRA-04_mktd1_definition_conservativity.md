@@ -1,6 +1,6 @@
 # ASTRA-04: MKTD1, conservativity of each definition form
 
-Status: open
+Status: open: per-definition conservativity proofs and missing-check analysis remain required
 
 ## Background
 

@@ -27,3 +27,5 @@ common ascription returns its already checked annotation instead of recursively
 rechecking the same value. Current architecture contracts distinguish classical
 postulates from executable pure programs. Site rendering has pinned dependency,
 source digest/revision metadata and a rendering regression test.
+
+**Done when:** Facade and runner use the same checked module semantics and inferred universes; malformed declarations reject and current docs are reproducibly rendered.

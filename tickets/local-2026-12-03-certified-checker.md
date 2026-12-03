@@ -24,3 +24,5 @@ postulates or runtime valuation parametricity assumption. JSON proof checking
 uses this path and can print the certificate. Slice ak: 17 checks, including
 independent checking of the computed identity proof and forged-evidence rejection.
 Exact relative soundness contract and limits are in BOOTSTRAP_CORRECTNESS.md.
+
+**Done when:** Every successful checker result carries checked evidence of validity under each valuation; malformed proofs reject and the kernel gate passes.

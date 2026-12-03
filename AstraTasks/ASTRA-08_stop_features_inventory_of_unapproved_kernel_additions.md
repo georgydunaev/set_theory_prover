@@ -1,6 +1,6 @@
 # ASTRA-08: Stop adding features; inventory the kernel additions of 2026-12-03 for the operator
 
-Status: open
+Status: done (2026-12-03; inventory and M2 subsection aaaa45e; existing work preserved by user instruction)
 Priority: highest (do this before any other Astra task)
 Reviewer: operator's local agent, 2026-12-03
 

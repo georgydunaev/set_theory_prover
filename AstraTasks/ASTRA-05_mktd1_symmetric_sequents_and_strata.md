@@ -1,6 +1,6 @@
 # ASTRA-05: MKTD1, symmetric sequents (D1) and sorts for strata (D2)
 
-Status: open
+Status: open: proposal must be reconciled with later D1/D2 decisions; no new formula sorts are authorized
 
 ## Background
 

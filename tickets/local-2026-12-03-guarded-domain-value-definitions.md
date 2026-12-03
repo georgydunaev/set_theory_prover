@@ -31,3 +31,5 @@ full MKTD1 load also passed during this batch. The footprint was checked by
 the gate. Model TeX environments and references were checked; PDF compilation
 was unavailable because pdflatex is not installed. No claim of global model
 soundness or unconditional hierarchy formalization is made.
+
+**Done when:** Registered domain/value definitions match guarded evaluation; missing fibres and represented empty values remain distinct and slice ac passes.

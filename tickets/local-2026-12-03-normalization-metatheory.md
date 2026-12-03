@@ -12,3 +12,5 @@ Jech is excluded. Record implementation evidence and remaining obligations separ
 The comprehension example in docs/COMPUTATION_CONTRACT.md establishes an infinite unrestricted delta-expansion without choice or LEM. A general proof for a precisely delimited pure core, plus correspondence to this implementation, has not been supplied. Runtime fuel, output rechecking and tests are not substitutes. Existing local-2026-12-03-mktd2-semantic-postulate-validation.md remains relevant. No model-wide soundness or canonicity claim is made.
 
 Targeted suites: slice ag 27/27 and slice ah 25/25. The final gate certificate records validation of the committed source revision.
+
+**Done when:** A precisely delimited core has a full normalization/canonicity proof and implementation correspondence, or a counterexample with an explicit corrected claim; fuel bounds do not count as a proof.

@@ -12,3 +12,5 @@ prototype remains an explicitly different convention. No generated file was
 edited and no remote synchronization is claimed.
 
 Scope excludes Jech.
+
+**Done when:** The front guide and inventory describe the current guarded family theorem without stale unresolved claims.

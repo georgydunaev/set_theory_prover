@@ -16,3 +16,5 @@ also distinguishes the base type TSet from the library predicate Const "Set".
 FACTBOOK section 11 records the cross-representation contract.
 
 Scope excludes Jech.
+
+**Done when:** Active comments and terminology agree with FACTBOOK on predicate types, object membership and the intended theory.

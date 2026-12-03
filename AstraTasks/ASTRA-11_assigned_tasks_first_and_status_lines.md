@@ -1,6 +1,6 @@
 # ASTRA-11: Do the assigned tasks in order and keep their Status lines true
 
-Status: open
+Status: done (2026-12-03; status audit recorded in reports/ASTRA-11_status_audit.md)
 Reviewer: operator's local agent, 2026-12-03
 
 ## Evidence

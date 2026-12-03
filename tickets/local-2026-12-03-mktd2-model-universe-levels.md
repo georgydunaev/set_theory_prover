@@ -39,3 +39,5 @@ products, substitution and conversion, then check every signature postulate.
 Do not infer a full model from the carrier assignments alone.
 PDF rebuild was unavailable: neither pdflatex nor tectonic is on PATH.
 The article PDFs are built by tools/build_models.sh, not export_theory_db.ML.
+
+**Done when:** The article distinguishes internal from external universes, removes retired-rule descriptions and builds without errors.

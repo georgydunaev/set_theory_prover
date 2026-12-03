@@ -17,3 +17,5 @@ Validation: the full kernel gate passed after updating its expected slice-e
 count from 22 to 29. The first run's only failure was the obsolete success
 count, not a failing assertion (all 29 assertions passed). The gate now checks
 the expanded count explicitly. Foundations: 313 tests passed, one skipped.
+
+**Done when:** Negative indices reject, universe overflow is explicit, ordinary numerals still check, and formation regressions pass.

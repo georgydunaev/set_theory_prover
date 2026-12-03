@@ -1,6 +1,6 @@
 # ASTRA-02: MKTD2, subject reduction for the ideal calculus
 
-Status: open
+Status: open: complete ideal-calculus subject-reduction proof or counterexample still required
 
 ## Background
 

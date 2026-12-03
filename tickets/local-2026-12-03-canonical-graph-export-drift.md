@@ -47,3 +47,5 @@ or stale provenance before comparing names and statuses; regression tests cover
 changed definition bytes under the same commit and missing certificates.
 The post-export freshness/reference check passed across the book, website, and
 prover documentation. No generated formula was hand-edited.
+
+**Done when:** A source-fingerprinted export displays the corrected class-quantified definitions in all report representations and passes the freshness/reference checks.

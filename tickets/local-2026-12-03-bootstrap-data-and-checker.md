@@ -1,6 +1,6 @@
 # Extend bootstrap representations toward an ODL checker
 
-**State:** partial: executable pilots implemented; full hosting remains open; not synchronized remotely
+**State:** partial: executable pilots implemented; full hosting is paused pending separate feature approval; not synchronized remotely
 **Date:** 2026-12-03
 
 Depends on computation-contract and full-normalization. Specify readable finite syntax and proof representations and an explicit target instruction list with error outcomes. Separate a propositional pilot from full MKTD1 and MKTD2. General compiler correctness, complete source coverage and eventual self-compilation are separate acceptance milestones; the existing Church arithmetic compiler is only a prototype. Follow docs/SELF_HOSTING_PLAN.md and link existing inductive datatype tickets TKT-028/TKT-608 without importing their completion claims.
@@ -27,3 +27,5 @@ applies to the retained historical Church prototype. The certified arithmetic
 compiler also supplies a general checked stack invariant for its distinct
 finite-tree/typed-instruction target. Full hosting, general inductive schemas,
 and global metatheory remain open.
+
+**Done when:** Each hosting milestone has a checked implementation and its own acceptance evidence; pilot execution alone does not close full hosting.

@@ -9,3 +9,5 @@ Build the hierarchy from the specified powerset-union step. Prove stage transiti
 Acceptance: a pure class graph Q with domain V, set ordinal values, all three SetRankLaws clauses relative to the constructed hierarchy, and ranks of emptyset, {emptyset}, {{emptyset}}. Do not introduce a general founded-recursion theorem if the least-stage construction suffices.
 
 Scope: set_theory_prover and the corresponding foundations passages. Jech is excluded.
+
+**Done when:** a pure class graph Q with domain V, set ordinal values, all three SetRankLaws clauses relative to the constructed hierarchy, and ranks of emptyset, {emptyset}, {{emptyset}}. Do not introduce a general founded-recursion theorem if the least-stage construction suffices.

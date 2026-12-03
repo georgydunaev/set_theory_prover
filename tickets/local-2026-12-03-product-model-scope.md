@@ -22,3 +22,5 @@ transfer follows from a shared displayed Pi symbol. Jech is excluded.
 The record-232 source comment now explicitly calls this a pointwise section
 predicate bridge. This corrects the interpretation of the existing checked
 proof without claiming that the genuine carrier bridge has been implemented.
+
+**Done when:** A proved carrier bridge supplies all graph, totality and single-valuedness conditions; pointwise values alone are not presented as that bridge.

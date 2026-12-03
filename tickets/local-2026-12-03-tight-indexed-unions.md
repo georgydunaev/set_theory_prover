@@ -11,3 +11,5 @@ Use ordinary Kuratowski function graphs in the diagonal argument: their individu
 Acceptance: the guarded IndexedUnionClosed(U) conclusion, proof objects and explicit choice/ordering footprint; no extension to arbitrary proper-class universes from set-cardinal comparability.
 
 Scope: set_theory_prover and the corresponding foundations passages. Jech is excluded.
+
+**Done when:** the guarded IndexedUnionClosed(U) conclusion, proof objects and explicit choice/ordering footprint; no extension to arbitrary proper-class universes from set-cardinal comparability.

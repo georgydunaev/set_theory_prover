@@ -1,6 +1,6 @@
 # ASTRA-03: MKTD1, soundness of the rules with respect to a defined class of structures
 
-Status: open
+Status: partial: semantic obstacles identified in ASTRA-07; dedicated rule-by-rule soundness section remains open
 
 ## Background
 

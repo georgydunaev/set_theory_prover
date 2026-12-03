@@ -12,3 +12,5 @@ Jech is excluded. Record implementation evidence and remaining obligations separ
 DependentComputation validates inputs and rechecks output types. ODLModule.inspect preserves dependent declaration annotations, and module inlining now carries checked let-ascriptions rather than losing Sigma dependencies. run_odl.sh supports --inspect and --emit-nats, with explicit inspection fuel. The witness/function/proof/opaque-constant tests are in slice ag.
 
 Targeted suites: slice ag 27/27 and slice ah 25/25. The final gate certificate records validation of the committed source revision.
+
+**Done when:** Inspection rechecks inputs and outputs, retains dependent annotations and distinguishes canonical from neutral results; slice ag and the gate pass.

@@ -12,3 +12,5 @@ Jech is excluded. Record implementation evidence and remaining obligations separ
 docs/COMPUTATION_CONTRACT.md specifies the pure computational reduction relation, separate mathematical definition exposure, result categories, and resource boundaries. It includes the comprehension counterexample to the no-choice/no-LEM criterion. The ODL witness example and slice ag distinguish strong Sigma projection from a Prop existential.
 
 Targeted suites: slice ag 27/27 and slice ah 25/25. The final gate certificate records validation of the committed source revision.
+
+**Done when:** The contract distinguishes data, proofs, neutral results and resource failure, with checked witness extraction and negative extraction regressions.

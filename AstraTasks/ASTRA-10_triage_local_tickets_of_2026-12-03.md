@@ -1,6 +1,6 @@
 # ASTRA-10: Triage the local tickets Astra wrote on 2026-12-03
 
-Status: open
+Status: done (2026-12-03; preservation-based triage and explicit achievement checks; user overrides deletion)
 Reviewer: operator's local agent, 2026-12-03
 
 ## Evidence

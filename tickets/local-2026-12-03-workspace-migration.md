@@ -1,6 +1,6 @@
 # Make the legacy workspace workflow usable from current checkouts
 
-**State:** open local draft; not submitted to GitLab
+**State:** paused portability proposal; preserved as host-specific evidence; not submitted to GitLab
 **Date:** 2026-12-03
 **Priority:** medium
 
@@ -33,3 +33,5 @@ Status inspection creates no directories. A missing remote gives a foreground
 diagnostic without starting a worker. Tests in temporary repositories verify
 configuration and isolation without network calls, resets of working checkouts,
 or publishing. Do not silently substitute GitHub publishing for the old workflow.
+
+**Done when:** A separately approved portability change passes isolated status/preflight/isolation tests and documents its actual remote configuration; host absence alone is not a defect in the original workspace.

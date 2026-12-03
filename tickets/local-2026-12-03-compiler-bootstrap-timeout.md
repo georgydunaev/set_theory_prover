@@ -42,3 +42,5 @@ promise control over arbitrary child processes or filesystem stalls.
 Validation: `python3 -B -m unittest discover -s tests -p test_run_ml_safe.py`
 passes all 10 tests, including mocked stalled extraction and exhaustion between
 archives. Tests neither install packages nor write to the legacy workspace.
+
+**Done when:** Mocked stalled extraction fails within the shared setup budget without publishing a wrapper; runner tests pass and CLI timeout scope is documented.

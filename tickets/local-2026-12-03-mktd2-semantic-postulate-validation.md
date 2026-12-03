@@ -16,3 +16,5 @@ logic with Choice or assume an object-level universe supplies the external
 universe tower. Report assumptions and unresolved axioms individually.
 
 Scope excludes Jech.
+
+**Done when:** a typed interpretation for Prop, Pi, Sigma, Id and all constants; validation of each postulate in globalTheoremContext; preservation for every conversion rule and typing rule. Keep TSet distinct from the Set predicate. Do not equate classical logic with Choice or assume an object-level universe supplies the external universe tower. Report assumptions and unresolved axioms individually.

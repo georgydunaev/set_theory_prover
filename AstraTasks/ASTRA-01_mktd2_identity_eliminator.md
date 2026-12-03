@@ -1,6 +1,6 @@
 # ASTRA-01: MKTD2, one identity eliminator instead of three equality postulates
 
-Status: open
+Status: done (2026-12-03, aaaa45e; M2 review subsection and successful model builds)
 
 ## Background
 

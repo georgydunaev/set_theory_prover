@@ -11,3 +11,5 @@ For wellorderable set universes in the exact six-clause 3.68 sense, derive unary
 Acceptance: a checked theorem U = VStageGraph(U intersect On) with only the stated set-universe/wellorderability hypotheses; no canonical-law or closure premise left undisclosed. Review the proof's axiom footprint and source-generated formula; do not hand-edit generated files or publish an old PDF.
 
 Scope: set_theory_prover and the corresponding foundations passages. Jech is excluded.
+
+**Done when:** a checked theorem U = VStageGraph(U intersect On) with only the stated set-universe/wellorderability hypotheses; no canonical-law or closure premise left undisclosed. Review the proof's axiom footprint and source-generated formula; do not hand-edit generated files or publish an old PDF.

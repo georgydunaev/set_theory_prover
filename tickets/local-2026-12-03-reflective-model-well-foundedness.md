@@ -20,3 +20,5 @@ a finite gate, or the bare carrier P(V_kappa). Any restriction needed must be
 implemented and regression-tested, not imposed only in the model prose.
 
 Scope excludes Jech.
+
+**Done when:** specify admissible assignments and every admitted syntax sort, construct a well-founded semantic dependency relation or another sound interpretation, check every reflective and unchecked schema, and prove soundness plus existence under the stated cardinal assumptions. Coordinate with ASTRA-03; do not infer this from object-level comprehension restrictions, a finite gate, or the bare carrier P(V_kappa). Any restriction needed must be implemented and regression-tested, not imposed only in the model prose.

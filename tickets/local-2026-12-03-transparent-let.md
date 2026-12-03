@@ -22,3 +22,5 @@ in both inference and checking. Slice al: 12 checks, including dependent Sigma
 annotations, transparent type/value aliases, shadowing, and malformed unused
 bindings. The model rule and checker sidecar now describe this same behavior.
 The generic compiler proof uses these local defining equalities successfully.
+
+**Done when:** infer/check agree on transparent locals, dependent ascriptions are preserved, shadowing and malformed unused definitions remain rejected, compiler induction can use readable local names, existing kernel tests pass. No new axiom or conversion equality is introduced; this implements existing zeta reduction.

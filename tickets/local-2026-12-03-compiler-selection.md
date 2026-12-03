@@ -22,3 +22,5 @@ Run `python3 -B -m unittest discover -s tests -p test_run_ml_safe.py`.
 
 This is a local maintenance record, not a synchronized tracker issue. The documented
 GitLab workspace and its tooling are absent from this checkout.
+
+**Done when:** PATH takes precedence, executable legacy fallback remains available, and nonexecutable candidates reject in runner tests.

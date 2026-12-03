@@ -12,3 +12,5 @@ Jech is excluded. Record implementation evidence and remaining obligations separ
 convFuel uses a shared budget for both operands and recursive comparison. It compares common structure before exposing definitions and exposes neutral spines to find membership rules after arguments unfold. unfoldDefs is bounded as well. Slice ag checks self-exposing comprehension against one expansion without saturation, and budget exhaustion is a distinct exception. The mathematical library loads successfully and its footprint was regenerated.
 
 Targeted suites: slice ag 27/27 and slice ah 25/25. The final gate certificate records validation of the committed source revision.
+
+**Done when:** Conversion either returns the checked comparison or reports fuel exhaustion; cyclic and beta-created unfolding regressions and the kernel gate pass.

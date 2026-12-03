@@ -12,3 +12,5 @@ Jech is excluded. Record implementation evidence and remaining obligations separ
 DependentEval.normalizeFuel now uses normal-order head reduction followed by full normalization beneath binders, proof constructors, neutral eliminators, Nat and List. Environment insertion avoids capture. Function eta is included; Sigma eta is not added. Shared fuel and the slice ag tests cover idempotence, selected subject-reduction instances, capture and exhaustion. This is not a general strong-normalization theorem.
 
 Targeted suites: slice ag 27/27 and slice ah 25/25. The final gate certificate records validation of the committed source revision.
+
+**Done when:** All current constructors normalize under binders without capture, budgets remain shared, and idempotence, reduction-strategy and exhaustion regressions pass.

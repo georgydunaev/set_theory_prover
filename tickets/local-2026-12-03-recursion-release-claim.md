@@ -45,3 +45,5 @@ rejects the old unconditional wording and requires the scope qualification.
 The kernel gate, presentation regressions, and post-export reference check
 passed for source commit `0c3c2401715ad2aee778d7590b9bbdcc075637ce`.
 The existing mathematical formalization tickets remain open.
+
+**Done when:** Generated release wording and hand-written explanations preserve the exact conditional recursion hypotheses and identify remaining existence work.

@@ -13,3 +13,5 @@ Avoid circularity: first bound components of an existing set of tagged pairs usi
 Acceptance: arbitrary set domain and class function, empty domain, represented empty values, proper-class graph; exact formula and axiom footprint checked by the kernel and ready for the source exporter.
 
 Scope: set_theory_prover and the corresponding foundations passages. Jech is excluded.
+
+**Done when:** arbitrary set domain and class function, empty domain, represented empty values, proper-class graph; exact formula and axiom footprint checked by the kernel and ready for the source exporter.

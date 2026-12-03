@@ -15,3 +15,5 @@ must compare the full expected target AST, not merely successful checking.
 MKTD1/MKTD2 statement translation is not automatic transfer of proof objects.
 
 Scope excludes Jech.
+
+**Done when:** Every supported source construct has a semantics-preserving elaboration argument and unsupported constructs are rejected; target checking alone is insufficient.

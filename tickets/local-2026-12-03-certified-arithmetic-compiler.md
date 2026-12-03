@@ -25,3 +25,5 @@ expression and initial stack. Its sample instance normalizes to reflexivity for
 underflow, absorbing errors and the append proof on error states. Documentation
 distinguishes this target/theorem from the original opcode prototype and global
 runtime/metatheory/self-compilation obligations.
+
+**Done when:** The finite-tree compiler and VM satisfy the generic checked stack invariant, with positive and rejection examples and the kernel gate passing.

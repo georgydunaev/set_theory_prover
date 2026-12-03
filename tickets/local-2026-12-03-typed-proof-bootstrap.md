@@ -31,3 +31,5 @@ uses the stronger certified checker (separate ticket). Python boundary suite
 covers acceptance, invalid rules/goals/syntax, and exhausted resources. Models
 and bootstrap documents updated. Final gate/report provenance validates the
 committed revision; no full-hosting claim or remote synchronization.
+
+**Done when:** positive/negative kernel and end-to-end tests, gate, updated models and bootstrap documents, regenerated report with matching provenance. This milestone does not claim full MKTD1/MKTD2 hosting, arbitrary inductive schemas, or a machine-checked general soundness theorem. Jech is excluded.

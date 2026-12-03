@@ -11,3 +11,5 @@ Implement a conservative PureGraph predicate (every member is a tagged pair of s
 Acceptance: checked derivations, no purity silently inferred from ClassFunc, rejection of the counterexample obtained by adjoining a non-pair object. Do not equate equal total values with equal arbitrary graph classes.
 
 Scope: set_theory_prover and the corresponding foundations passages. Jech is excluded.
+
+**Done when:** checked derivations, no purity silently inferred from ClassFunc, rejection of the counterexample obtained by adjoining a non-pair object. Do not equate equal total values with equal arbitrary graph classes.
