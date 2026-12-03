@@ -70,6 +70,32 @@ sig
   val is_object_level_fm0 : Truth.Expression -> bool
   val def_count : unit -> int
   val list_registered_names : unit -> string list
+
+  (* [WHY] D11 option 2 (docs/PLAN_4_BINDERS.md): defined binders.  A binder definition gives a
+     name, the canonical bound variable x, a body variable P standing for the body, the auxiliary
+     bound variables of the right-hand side, and the right-hand side delta (a formula for a
+     formula binder TpBinder, a class term for a class binder CpBinder).  In delta the body occurs
+     as P (the body at the x bound at that place) or as P[t/x] (ESubst (P, t, x)).  The kernel rule
+     BinderDef (07_theorems.ML) instantiates  B x.phi <-> delta[phi/P]  (or  = ). *)
+  type binder_cert
+  val new_formula_binder_definition :
+    { name : string, var : Variable, body_var : Variable, aux_bound : Variable list,
+      rhs : Truth.Expression } -> binder_cert
+  val new_class_binder_definition :
+    { name : string, var : Variable, body_var : Variable, aux_bound : Variable list,
+      rhs : Class.Expression } -> binder_cert
+  val is_binder_registered : string -> bool
+  val binder_is_class : string -> bool
+  (* the canonical bound variable and auxiliary bound variables *)
+  val binder_vars : string -> Variable * Variable list
+  (* the canonical right-hand side, with the body variable *)
+  val binder_body_var : string -> Variable
+  val binder_rhs_formula : string -> Truth.Expression option
+  val binder_rhs_class : string -> Class.Expression option
+  (* binder_formula name x phi aux = the defining formula  B x.phi <-> delta  or  B x.phi = delta;
+     raises KernelDefinitionError when the instance would capture a variable *)
+  val binder_formula : string -> Variable -> Truth.Expression -> Variable list -> Truth.Expression
+  val list_binder_names : unit -> string list
 end;
 
 structure KernelDefinitions :> KERNEL_DEFINITIONS =
@@ -109,6 +135,18 @@ struct
 
   val registry : (string * def_cert) list ref = ref []
 
+  datatype binder_rhs = BinderFormula of Truth.Expression | BinderClass of Class.Expression
+  type binder_cert = {
+    name : string,
+    var : Variable,
+    body_var : Variable,
+    aux_bound : Variable list,
+    rhs : binder_rhs
+  }
+  val binder_registry : (string * binder_cert) list ref = ref []
+  fun is_binder_registered (name : string) : bool =
+    List.exists (fn (n, _) => n = name) (!binder_registry)
+
   fun mem_var (v: Variable) (vs: Variable list) : bool =
     List.exists (fn w => Variable_eq v w) vs
 
@@ -136,6 +174,8 @@ struct
              | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
                  free_vars_truth (b :: bound) phi
              | CpIota (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
+                 free_vars_truth (b :: bound) phi
+             | CpBinder (_, Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), phi))) =>
                  free_vars_truth (b :: bound) phi
              | CpSymbol (_, _, vals) =>
                  List.concat
@@ -185,6 +225,8 @@ struct
              | TpUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), p))) =>
                  free_vars_truth (b :: bound) p
              | TpExisUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), p))) =>
+                 free_vars_truth (b :: bound) p
+             | TpBinder (_, Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), p))) =>
                  free_vars_truth (b :: bound) p
              | TpIn (a, b) => free_vars_class bound a @ free_vars_class bound b
              | TpSymbol (_, _, vals) =>
@@ -245,6 +287,9 @@ struct
              | CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) => bty = TClass andalso is_object_level_fm0 phi
              | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) => bty = TClass andalso is_object_level_fm0 phi
              | CpIota (Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) => bty = TClass andalso is_object_level_fm0 phi
+             (* a defined binder is object-level when it is registered (D11 option 2) *)
+             | CpBinder (name, Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) =>
+                 bty = TClass andalso is_binder_registered name andalso is_object_level_fm0 phi
              | CpSymbol (_, _, vals) =>
                  List.all
                    (fn EInject (HLO (VClass c)) => is_object_level_class0 c
@@ -280,6 +325,8 @@ struct
              | TpExis (Fm_TyBound_id (TyBound_id (_, p))) => is_object_level_fm0 p
              | TpUniq (Fm_TyBound_id (TyBound_id (_, p))) => is_object_level_fm0 p
              | TpExisUniq (Fm_TyBound_id (TyBound_id (_, p))) => is_object_level_fm0 p
+             | TpBinder (name, Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), p))) =>
+                 bty = TClass andalso is_binder_registered name andalso is_object_level_fm0 p
              | TpIn (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
              | TpSymbol (_, _, vals) =>
                  List.all
@@ -320,6 +367,7 @@ struct
                  CpKappa (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_class target phi
                | CpEps (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_class target phi
                | CpIota (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_class target phi
+               | CpBinder (_, Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_class target phi
                | CpSymbol (_, _, vals) =>
                    List.exists
                      (fn EInject (HLO (VClass c)) => class_contains_class target c
@@ -356,6 +404,7 @@ struct
              | TpExis (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_class target p
              | TpUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_class target p
              | TpExisUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_class target p
+             | TpBinder (_, Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_class target p
              | TpIn (a, b) => class_contains_class target a orelse class_contains_class target b
              | TpSymbol (_, _, vals) =>
                  List.exists
@@ -397,6 +446,7 @@ struct
                CpKappa (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
              | CpEps (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
              | CpIota (Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
+             | CpBinder (_, Fm_TyBound_id (TyBound_id (_, phi))) => truth_contains_pred_head lhs_sample phi
              | CpSymbol (_, _, vals) =>
                  List.exists
                    (fn EInject (HLO (VClass c)) => class_contains_pred_head lhs_sample c
@@ -437,6 +487,7 @@ struct
                | TpExis (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
                | TpUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
                | TpExisUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
+               | TpBinder (_, Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
                | TpIn (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
                | TpSymbol (_, _, vals) =>
                    List.exists
@@ -826,6 +877,7 @@ struct
              | CpIota (Fm_TyBound_id (TyBound_id (TyVariable_id (v, bty), phi))) =>
                  CpIota (Fm_TyBound_id (TyBound_id (TyVariable_id (rv v, bty), rename_truth rv phi)))
              | CpSymbol (name, flag, args) => CpSymbol (name, flag, List.map (rename_value rv) args)
+             | CpBinder (name, bound) => CpBinder (name, rename_bound rv bound)
              | _ => raise KernelDefinitionError "Unsupported class syntax in definition instantiation."))
       | EIf (p, a, b) => EIf (rename_truth rv p, rename_class rv a, rename_class rv b)
       | ESubst (body, value, v) => ESubst (rename_class rv body, rename_value rv value, rv v)
@@ -848,6 +900,7 @@ struct
              | TpExis bound => TpExis (rename_bound rv bound)
              | TpUniq bound => TpUniq (rename_bound rv bound)
              | TpExisUniq bound => TpExisUniq (rename_bound rv bound)
+             | TpBinder (name, bound) => TpBinder (name, rename_bound rv bound)
              | TpIn (a, b) => TpIn (rename_class rv a, rename_class rv b)
              | TpSymbol (name, flag, args) => TpSymbol (name, flag, List.map (rename_value rv) args)
              | _ => raise KernelDefinitionError "Unsupported formula syntax in definition instantiation."))
@@ -986,6 +1039,157 @@ struct
 
   fun def_count () : int =
     List.length (!registry)
+
+  (** Binder definitions (D11 option 2, docs/PLAN_4_BINDERS.md). **)
+
+  fun binder_lookup (name : string) : binder_cert =
+    case List.find (fn (n, _) => n = name) (!binder_registry) of
+        SOME (_, c) => c
+      | NONE => raise KernelDefinitionError ("Unregistered binder: " ^ name)
+
+  (* [WHY] delta[phi/P] is a second-order substitution: P stands for the body at the x bound at
+     its place, so the x of phi is meant to be captured there, and no other variable of phi may be.
+     The traversal records the variables bound on the path (bnd).  A plain P needs x in bnd and
+     no other free variable of phi in bnd; P[t/x] becomes phi[t/x], the capture-avoiding
+     substitution, with the same condition.  Any other use of P is refused, as is a binder of P. *)
+  fun binder_instance (x : Variable) (pv : Variable) (phi : Truth.Expression) =
+    let
+      fun err msg = raise KernelDefinitionError ("Binder definition: " ^ msg)
+      val phi_free = List.filter (fn v => not (Variable_eq v x)) (dedup_vars (free_vars_truth [] phi))
+      fun no_capture bnd =
+        if List.exists (fn w => mem_var w bnd) phi_free
+        then err "a free variable of the body would be captured; rename the auxiliary variables"
+        else ()
+      fun bind_var bnd b = if Variable_eq b pv then err "the body variable must not be bound" else b :: bnd
+      fun ibound bnd (Fm_TyBound_id (TyBound_id (TyVariable_id (b, ty), body))) =
+        Fm_TyBound_id (TyBound_id (TyVariable_id (b, ty), itruth (bind_var bnd b) body))
+      and iclass bnd (t : Class.Expression) : Class.Expression =
+        case t of
+            EVar v => if Variable_eq v pv then err "the body variable occurs as a class" else t
+          | EInject (HC hc) => EInject (HC
+              (case hc of
+                   Cpc => Cpc
+                 | CpKappa b => CpKappa (ibound bnd b)
+                 | CpEps b => CpEps (ibound bnd b)
+                 | CpIota b => CpIota (ibound bnd b)
+                 | CpBinder (n, b) => CpBinder (n, ibound bnd b)
+                 | CpSymbol (n, flag, args) => CpSymbol (n, flag, List.map (ivalue bnd) args)
+                 | _ => err "unsupported class syntax"))
+          | EIf (p, a, b) => EIf (itruth bnd p, iclass bnd a, iclass bnd b)
+          | ESubst (body, value, b) => ESubst (iclass (bind_var bnd b) body, ivalue bnd value, b)
+          | ELet (body, value, b) => ELet (iclass (bind_var bnd b) body, ivalue bnd value, b)
+          | _ => err "unsupported class expression"
+      and itruth bnd (f : Truth.Expression) : Truth.Expression =
+        case f of
+            EVar v =>
+              if Variable_eq v pv then
+                (if mem_var x bnd then () else err "the body occurs outside a binder of the bound variable";
+                 no_capture bnd; phi)
+              else f
+          | ESubst (EVar v, EInject (HLO (VClass t)), b) =>
+              if not (Variable_eq v pv) then ESubst (f_var v, EInject (HLO (VClass (iclass bnd t))), b)
+              else if not (Variable_eq b x) then err "the body may be substituted only for the bound variable"
+              else
+                (no_capture bnd;
+                 case Truth_Expression_subst (EInject (HLO (VClass (iclass bnd t)))) Nat.zero x phi of
+                     SOME r => r
+                   | NONE => err "the substitution into the body would capture a variable; rename the bound variables of the body")
+          | EInject (HP hp) => EInject (HP
+              (case hp of
+                   TpBot => TpBot
+                 | TpTop => TpTop
+                 | TpNeg p => TpNeg (itruth bnd p)
+                 | TpImpl (p, q) => TpImpl (itruth bnd p, itruth bnd q)
+                 | TpIff (p, q) => TpIff (itruth bnd p, itruth bnd q)
+                 | TpAnd (p, q) => TpAnd (itruth bnd p, itruth bnd q)
+                 | TpOr (p, q) => TpOr (itruth bnd p, itruth bnd q)
+                 | TpFora b => TpFora (ibound bnd b)
+                 | TpExis b => TpExis (ibound bnd b)
+                 | TpUniq b => TpUniq (ibound bnd b)
+                 | TpExisUniq b => TpExisUniq (ibound bnd b)
+                 | TpBinder (n, b) => TpBinder (n, ibound bnd b)
+                 | TpIn (a, b) => TpIn (iclass bnd a, iclass bnd b)
+                 | TpSymbol (n, flag, args) => TpSymbol (n, flag, List.map (ivalue bnd) args)
+                 | _ => err "unsupported formula syntax"))
+          | EIf (p, q, r) => EIf (itruth bnd p, itruth bnd q, itruth bnd r)
+          | ESubst (body, value, b) => ESubst (itruth (bind_var bnd b) body, ivalue bnd value, b)
+          | ELet (body, value, b) => ELet (itruth (bind_var bnd b) body, ivalue bnd value, b)
+          | _ => err "unsupported formula expression"
+      and ivalue bnd value =
+        case value of
+            EInject (HLO (VClass c)) => EInject (HLO (VClass (iclass bnd c)))
+          | EInject (HLO (VTruth p)) => EInject (HLO (VTruth (itruth bnd p)))
+          | _ => err "unsupported argument"
+      and f_var v = EVar v
+    in
+      (itruth [], iclass [])
+    end
+
+  fun rhs_used_vars (r : binder_rhs) : Variable list =
+    let
+      val seen = ref ([] : Variable list)
+      fun collect v = (seen := v :: !seen; v)
+      val _ = case r of
+          BinderFormula f => ignore (rename_truth collect f)
+        | BinderClass c => ignore (rename_class collect c)
+    in dedup_vars (!seen) end
+
+  fun new_binder_definition (name, var, body_var, aux_bound, rhs) : binder_cert =
+    let
+      fun err msg = raise KernelDefinitionError ("Binder definition '" ^ name ^ "': " ^ msg)
+      val _ = if String.size name = 0 then err "empty name" else ()
+      val _ = if is_binder_registered name orelse is_registered name then err "the name is already defined" else ()
+      val vars = var :: body_var :: aux_bound
+      val _ = if has_dup_vars vars then err "the bound, body and auxiliary variables must be distinct" else ()
+      val ok = case rhs of BinderFormula f => is_object_level_fm0 f | BinderClass c => is_object_level_class0 c
+      val _ = if ok then () else err "the right-hand side must be object-level (Fm_0 / Class_0) and use only registered binders"
+      val free = case rhs of BinderFormula f => free_vars_truth [] f | BinderClass c => free_vars_class [] c
+      val _ = if List.all (fn v => Variable_eq v body_var) free then ()
+              else err "the right-hand side may have no free variable other than the body variable"
+      val _ = if List.all (fn v => mem_var v vars) (rhs_used_vars rhs) then ()
+              else err "every variable of the right-hand side must be the bound, body or an auxiliary variable"
+      (* [WHY] the sample body x in x has only x free: its instance must be closed, which holds
+         exactly when every plain occurrence of the body lies under a binder of x *)
+      val sample = EInject (HP (TpIn (EVar var, EVar var)))
+      val (itruth, iclass) = binder_instance var body_var sample
+      val inst_free = case rhs of
+          BinderFormula f => free_vars_truth [] (itruth f)
+        | BinderClass c => free_vars_class [] (iclass c)
+      val _ = if List.null inst_free then () else err "the body occurs outside a binder of the bound variable"
+      val _ = if is_binder_registered name then err "the name was registered by a callback" else ()
+      val cert : binder_cert = {name = name, var = var, body_var = body_var, aux_bound = aux_bound, rhs = rhs}
+      val _ = binder_registry := (!binder_registry) @ [(name, cert)]
+    in cert end
+
+  fun new_formula_binder_definition {name, var, body_var, aux_bound, rhs} =
+    new_binder_definition (name, var, body_var, aux_bound, BinderFormula rhs)
+  fun new_class_binder_definition {name, var, body_var, aux_bound, rhs} =
+    new_binder_definition (name, var, body_var, aux_bound, BinderClass rhs)
+
+  fun binder_is_class name = case #rhs (binder_lookup name) of BinderClass _ => true | _ => false
+  fun binder_vars name = let val c = binder_lookup name in (#var c, #aux_bound c) end
+  fun binder_body_var name = #body_var (binder_lookup name)
+  fun binder_rhs_formula name = case #rhs (binder_lookup name) of BinderFormula f => SOME f | _ => NONE
+  fun binder_rhs_class name = case #rhs (binder_lookup name) of BinderClass c => SOME c | _ => NONE
+  fun list_binder_names () = List.map #1 (!binder_registry)
+
+  fun binder_formula (name : string) (x : Variable) (phi : Truth.Expression) (aux : Variable list) : Truth.Expression =
+    let
+      val c = binder_lookup name
+      fun err msg = raise KernelDefinitionError ("BinderDef '" ^ name ^ "': " ^ msg)
+      val _ = if List.length aux = List.length (#aux_bound c) then () else err "wrong number of auxiliary variables"
+      val _ = if has_dup_vars (x :: aux) then err "the bound and auxiliary variables must be distinct" else ()
+      val _ = if is_object_level_fm0 phi then () else err "the body must be object-level (Fm_0)"
+      val rv = definition_renaming (List.map LVariable_id (#var c :: #aux_bound c)) (List.map LVariable_id (x :: aux))
+      val pv = #body_var c
+      val _ = if mem_var pv (x :: aux) then err "a variable equals the internal body variable" else ()
+      val (itruth, iclass) = binder_instance x pv phi
+      val bnd = Fm_TyBound_id (TyBound_id (TyVariable_id (x, TClass), phi))
+    in
+      case #rhs c of
+          BinderFormula f => Iff (EInject (HP (TpBinder (name, bnd)))) (itruth (rename_truth rv f))
+        | BinderClass t => Eq (EInject (HC (CpBinder (name, bnd)))) (iclass (rename_class rv t))
+    end
 end;
 
 (* Core foundational certificates registered at kernel load time so SetDef, SubDef, EqDef, and PowClassDef
@@ -2286,6 +2490,15 @@ fun IotaDef_Stmt_Expression (phi: Truth.Expression) (x: Variable) (z: Variable) 
     in
       Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (EInject (HPEq (lhs, rhs)))
     end;
+
+(** Rule: BinderDef (D11 option 2, docs/PLAN_4_BINDERS.md), the defining axiom of a registered
+    binder symbol B, instantiated at the bound variable x, the body phi and the auxiliary bound
+    variables aux:   B x.phi <-> delta[phi/P]   (formula binder)  or  B x.phi = delta[phi/P]
+    (class binder); all checks are made by KernelDefinitions.binder_formula. **)
+fun BinderDef_Stmt_Expression (name: string) (x: Variable) (phi: Truth.Expression) (aux: Variable list) : Stmt.Expression =
+  Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+    (KernelDefinitions.binder_formula name x phi aux
+     handle KernelDefinitions.KernelDefinitionError msg => ERROR msg);
 
 (*** END OF RULES ***)
 

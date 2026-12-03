@@ -367,6 +367,7 @@ datatype
   | PExisUniqDef_prf of 'Truth_EXPRESSION * 'VARIABLE  (* (exists! x. phi) <-> (exists x. phi) /\ (!x. phi) *)
   | PUnionSetAx_prf  (* 3.100 AxmUnion: the union of a set is a set; derivable (Levy), see 06_definitions.ML *)
   | PIotaDef_prf of 'Truth_EXPRESSION * 'VARIABLE * 'VARIABLE  (* 3.121 RulDescriptionBinder: iota x.phi = {z | exists! x.phi /\ exists x (phi /\ z in x)} *)
+  | PBinderDef_prf of string * 'VARIABLE * 'Truth_EXPRESSION * 'VARIABLE list  (* rule BinderDef: the definition of a binder symbol, instantiated at variable x, body phi and auxiliary variables *)
   | PEpsChoiceAx_prf of 'Truth_Expression_LBound  (* 3.119 RulGlobalChoice: (exists set x, phi) --> eps x.phi in {x | phi} *)
 ;
 
@@ -602,6 +603,9 @@ datatype
   (* MIGRATED 2026-12-03 (D3): | CpUnion of 'Class_EXPRESSION; now CpSymbol "Union" (CHUnion) *)
   (* MIGRATED 2026-12-03 (D3): | CpCard  of 'Class_EXPRESSION; now CpSymbol "Cardinality" (CHCard) *)
   | CpSymbol of (string * bool * 'VALUE list)
+  (* D11 option 2 (docs/PLAN_4_BINDERS.md): a defined class binder, its name and the binder payload;
+     its meaning is the binder definition of that name in KernelDefinitions (rule BinderDef). *)
+  | CpBinder of (string * 'Class_Truth_FUNEX)
   (**===========PERMANENTLY:=============**)
   (** Class comprehension: **)
   | CpKappa of 'Class_Truth_FUNEX
@@ -744,6 +748,8 @@ datatype
   | TpIs       of 'Class_EXPRESSION * 'Class_Truth_FUNEX_deprecated
   *****)
   | TpSymbol   of (string * bool * 'VALUE list)
+  (* D11 option 2: a defined formula binder, its name and the binder payload (rule BinderDef). *)
+  | TpBinder   of (string * 'K_Truth_FUNEX)
   (**=========== DEFINED PREDICATES (D3, 2026-12-03) ===========**)
   (* The built-in predicates of the former TEMPORARY block are now TpSymbol heads with registry
      definitions (builders HP<Name> in 02_globvars.ML, notation in libs/notation.ML). *)

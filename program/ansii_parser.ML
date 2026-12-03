@@ -1235,6 +1235,9 @@ struct
          | (CpIota (Fm_TyBound_id (TyBound_id (TyVariable_id (v1, t1), f1))),
             CpIota (Fm_TyBound_id (TyBound_id (TyVariable_id (v2, t2), f2)))) =>
              t1 = t2 andalso alphaEqTruthEnv ((v1, v2) :: env) (f1, f2)
+         | (CpBinder (n1, Fm_TyBound_id (TyBound_id (TyVariable_id (v1, t1), f1))),
+            CpBinder (n2, Fm_TyBound_id (TyBound_id (TyVariable_id (v2, t2), f2)))) =>
+             n1 = n2 andalso t1 = t2 andalso alphaEqTruthEnv ((v1, v2) :: env) (f1, f2)
          (* [WHY] D3: defined class operators are CpSymbol heads; compare their class arguments
             under the binder renaming, as for TpSymbol in alphaEqTruthEnv. *)
          | (CpSymbol (n1, i1, vs1), CpSymbol (n2, i2, vs2)) =>
@@ -1290,6 +1293,9 @@ struct
          | (TpUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (v1, ty1), b1))),
             TpUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (v2, ty2), b2)))) =>
              (ty1 = ty2) andalso alphaEqTruthEnv ((v1, v2) :: env) (b1, b2)
+         | (TpBinder (n1, Fm_TyBound_id (TyBound_id (TyVariable_id (v1, ty1), b1))),
+            TpBinder (n2, Fm_TyBound_id (TyBound_id (TyVariable_id (v2, ty2), b2)))) =>
+             n1 = n2 andalso ty1 = ty2 andalso alphaEqTruthEnv ((v1, v2) :: env) (b1, b2)
          | _ => f1 = f2)
     | _ => f1 = f2
 

@@ -2148,6 +2148,7 @@ fun LBoundOfFm (Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), phi)) : Fm_TyBo
 val CHKappa    : Fm_TyBound_t -> Class.Expre = HC o CpKappa;
 val CHEps      : Fm_TyBound_t -> Class.Expre = HC o CpEps;
 val CHIota     : Fm_TyBound_t -> Class.Expre = HC o CpIota;
+fun CHBinder (name : string) (b : Fm_TyBound_t) : Class.Expre = HC (CpBinder (name, b));
 val CHPower : Class.Expression -> Class.Expre = fn x => CHSymClass "Power" [x];
 val destCHPower = destCH1 "Power";
 val CHDom : Class.Expression -> Class.Expre = fn x => CHSymClass "Dom" [x];

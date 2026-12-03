@@ -525,6 +525,15 @@ val symbol_notation : (string * symbol_shape) list = [
   ("Union",       Around [sUnion, ""]),
   ("Cardinality", Around ["|", "|"])
 ];
+(* [WHY] D11 option 2 (docs/PLAN_4_BINDERS.md): the glyph of each defined binder symbol, printed
+   as  glyph x. body.  A binder without a row is printed with its name. *)
+val binder_notation : (string * string) list = [
+  ("AtMostOne",    sExis ^ gLessThanOrEqualTo ^ "1"),
+  ("ExistsUnique", sExis ^ "!"),
+  ("Description",  gGreekSmallIota)
+];
+fun binder_notation_of (name : string) : string =
+  case List.find (fn (n, _) => n = name) binder_notation of SOME (_, g) => g | NONE => name;
 fun symbol_notation_of (name : string) : symbol_shape option =
   Option.map #2 (List.find (fn (n, _) => n = name) symbol_notation);
 (* p0 a1 p1 ... an pn; NONE when the numbers of strings and arguments do not fit. *)

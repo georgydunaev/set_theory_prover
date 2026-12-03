@@ -306,6 +306,7 @@ val HPFora     : Fm_TyBound_t -> Truth.Expre = HP o TpFora ;
 val HPExis     : Fm_TyBound_t -> Truth.Expre = HP o TpExis ;
 val HPUniq     : Fm_TyBound_t -> Truth.Expre = HP o TpUniq ;
 val HPExisUniq : Fm_TyBound_t -> Truth.Expre = HP o TpExisUniq ;
+fun HPBinder (name : string) (b : Fm_TyBound_t) : Truth.Expre = HP (TpBinder (name, b));
 val HPHolds    : Stmt.Expression -> Truth.Expre = HP o TpHolds;
 val HPFFI      : Large.Term.Expression * Large.Term.Expression * Variable.Expression -> Truth.Expre = HP o TpFFI;
 val HPIFV      : Variable.Expression * Large.Term.Expression -> Truth.Expre = HP o TpIFV;
@@ -840,6 +841,7 @@ fun ZetaAx_prf phi t x = Prf_id (PZetaAx_prf (phi, t, x));
 fun ZetaClassAx_prf a t x z = Prf_id (PZetaClassAx_prf (a, t, x, z));
 fun UniqDef_prf phi x y = Prf_id (PUniqDef_prf (phi, x, y));
 fun IotaDef_prf phi x z = Prf_id (PIotaDef_prf (phi, x, z));
+fun BinderDef_prf name x phi aux = Prf_id (PBinderDef_prf (name, x, phi, aux));
 fun ExisUniqDef_prf phi x = Prf_id (PExisUniqDef_prf (phi, x));
 (*
 Write a proof

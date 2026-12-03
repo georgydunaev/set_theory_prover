@@ -347,6 +347,7 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PZetaClassAx_prf (a, t, _, _) => (Class.Expression.isFree ifz a) orelse (Class.Expression.isFree ifz t)
     | PUniqDef_prf (phi, _, _) => Truth.Expression.isFree ifz phi
     | PIotaDef_prf (phi, _, _) => Truth.Expression.isFree ifz phi
+    | PBinderDef_prf (_, _, phi, _) => Truth.Expression.isFree ifz phi
     | PExisUniqDef_prf (phi, _) => Truth.Expression.isFree ifz phi
   end
 ;
@@ -602,6 +603,7 @@ fun Class_Expre_isFree
     | CpAny  => false
 *)
     | CpSymbol (_, _, vals) => List.exists (fn v => Large.Obj.Expression.isFree ifz v) vals
+    | CpBinder (_, B) => Fm_TyBound_isFree ifz B
   (** QUOTATION: Encoding the syntactic entities **)
     | CpEnc va => (Large.Obj.Expression.isFree
   (isFree_cons bovar x aqtcnt) va
@@ -766,6 +768,7 @@ fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
        (Large.Obj.Expression.isFree ifz loe))
   | TpSymbol (_, _, vals) =>
       List.exists (fn v => Large.Obj.Expression.isFree ifz v) vals
+  | TpBinder (_, B) => Fm_TyBound_isFree ifz B
   | TpClosure _ => false (** Sic! closure of formula. CLosure of Class is also possible!
   closure works only on the level, so it must be either fixed or deleted!
   **)
@@ -1670,6 +1673,7 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
         in
           Option.map (fn vals' => CpSymbol (s, b, vals')) (mapOpt vals)
         end
+    | CpBinder (s, B) => Option.map (fn B' => CpBinder (s, B')) (Fm_TyBound_simSubst ssz B)
   (*Option_map2 Image ((Class_Expression_simSubst acc rl t1),(Class_Expression_simSubst (ssz:simSubst.state) t2))*)
     | CpEnc        sva => Option.map (CpEnc) (Large.Obj.Expression.simSubst (ssz_cons ((*map TyVariable_meta*) acc) ((*map Restr_meta*) rl) (aqtcnt:Nat.t)) sva)
     | CpFV         lme => Option.map CpFV (Large.Term.Expression.simSubst ssz lme)
@@ -1850,6 +1854,7 @@ fun
       in
         Option.map (fn vals' => TpSymbol (s, b, vals')) (mapOpt vals)
       end
+  | TpBinder (s, B) => Option.map (fn B' => TpBinder (s, B')) (Fm_TyBound_simSubst ssz B)
   )
 ;
 

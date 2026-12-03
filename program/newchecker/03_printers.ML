@@ -1892,6 +1892,17 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
     ^ (Colorise (ref IRed) ".")
     ^ (Truth.Expression.dStr (flagoff (innerflagoff new_dsz)) f)
   end
+  (* [WHY] D11 option 2: a defined class binder, glyph from libs/notation.ML (binder_notation). *)
+  | CpBinder (s, Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), f))) =>
+  let
+    val vty3 = (TyVariable_id (v, TClass_Expression))
+    val new_dsz = (addbind vty3 dsz)
+  in
+      (Colorise (ref IPurple) (binder_notation_of s))
+    ^ (Class.Expression.dStr (mkbound new_dsz) (EVar v))
+    ^ (Colorise (ref IRed) ".")
+    ^ (Truth.Expression.dStr (flagoff (innerflagoff new_dsz)) f)
+  end
 (* [WHY] CpIf retired 2026-11-24 (typetheory.ML); EIf is printed by sion_dStr in 01_core_ast.ML.
   | CpIf (p,t1,t2) => (
       string_termantiq (SOME (ref Color_Off)) (
@@ -2343,6 +2354,16 @@ end
           f
           (*true*)
           )
+      )
+
+    (* [WHY] D11 option 2: a defined formula binder, printed like the quantifiers with the glyph
+       of libs/notation.ML (binder_notation). *)
+    | TpBinder (s, Fm_TyBound_id (TyBound_id (vty, f))) =>
+      parenf (flag andalso innerflag) (
+          binder_notation_of s
+        ^ (DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty)
+        ^ quacomma
+        ^ (Truth.Expression.dStr (innerflagon (flagoff (addbind (anotherexpr vty) dsz))) f)
       )
 
 (*****)
