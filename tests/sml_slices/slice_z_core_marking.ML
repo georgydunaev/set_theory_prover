@@ -27,7 +27,9 @@ struct
     ("Omnis is a reflection rule", exts (Thm.Omnis verum) = [refl]),
     ("InT is the extension of theories", exts (Thm.InT verum) = [theo]),
     ("extensions of sub-proofs are collected, outermost first", exts (Thm.Omnis ifax) = [refl, cond]),
-    ("each extension is listed once", exts (Thm.Omnis (Thm.Omnis ifax)) = [refl, cond])
+    ("each extension is listed once", exts (Thm.Omnis (Thm.Omnis ifax)) = [refl, cond]),
+    ("CardLessOrderAx, not yet derived, is not core",
+       exts (Thm.CardLessOrderAx (LVariable_id vA) (LVariable_id vB)) = ["Cardinal order axiom"])
   ]
   val passed = List.length (List.filter #2 checks)
   val _ = List.app (fn (n, ok) => if ok then () else print ("slice_z FAILED: " ^ n ^ "\n")) checks

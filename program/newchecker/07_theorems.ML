@@ -620,8 +620,9 @@ struct
 
   (* [WHY] Goal 1 (#8114, docs/extensions.txt).  No catch-all: a new rule must be classified
      here.  Core: the logical and structural rules and the axioms of MK with global choice and
-     Tarski's axiom.  CardLessOrderAx and VUniverseAx are theorems of the core assumed as
-     primitives (FACTBOOK section 3), so they are core.  Definitions (KernelDef with a checked
+     Tarski's axiom; UnionSetAx and VUniverseAx, which are proved from them in the library (3.100,
+     3.69).  CardLessOrderAx is a theorem of the core on paper but not yet derived, so it is
+     reported as an extension until it is (docs/PLAN_6_UNION_AND_CARD_ORDER.md).  Definitions (KernelDef with a checked
      definition, IffDef, BinderDef) are kind D and count as core; an unchecked general
      definition is an unchecked postulate and is reported by name.  The strings are the item
      headings of docs/extensions.txt. *)
@@ -684,7 +685,7 @@ struct
      | PSizeLimAx_prf _ => NONE
      | PPairSetAx_prf _ => NONE
      | PEpsChoiceAx_prf _ => NONE
-     | PCardLessOrderAx_prf _ => NONE
+     | PCardLessOrderAx_prf _ => SOME "Cardinal order axiom"
      | PIffDef_prf _ => NONE
      | PBinderDef_prf _ => NONE
      | POmegaSetAx_prf => NONE

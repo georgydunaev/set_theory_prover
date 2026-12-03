@@ -119,9 +119,11 @@ val tphi = CEVar vphi;
 
 
 
-(** CLOSED FORMULAS (temporarily) **)
+(** Formula variables for demonstrations.  [WHY] D10 (2026-12-03): until then they were
+    "closed formulas" TpCF n, a temporary constructor outside the model; a formula variable
+    EAnti (EVar v) plays the same role in the propositional examples. **)
 
-fun CF (n:string) : Truth.Expression = EInject (HP (TpCF n));
+fun CF (n:string) : Truth.Expression = EAnti (EVar (zero_name n));
 val AA = (CF "AA");
 val BB = (CF "BB");
 val CC = (CF "CC");
@@ -182,12 +184,7 @@ fun Ctx_Expression_isEmpty (gt:Ctx.Expression) : bool = (
 and
     Ctx_Expre_isEmpty (qh:Ctx_Expre) : bool = (
   case qh of
-    Ctx_Expre_id (HL lh) => (
-      case lh of
-        LpNil => true
-      | _     => false
-    )
-  | Ctx_t2Expre_tmp (c:Ctx) => Ctx_isEmpty c
+    Ctx_t2Expre_tmp (c:Ctx) => Ctx_isEmpty c
 )
 (*qh: Ctx_Expre *)
 (*gh: Fm_Expre erpxE_List_Expre *)

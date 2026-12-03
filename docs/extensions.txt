@@ -29,7 +29,7 @@ become a theorem.
 Which rules are core is decided in one place in the kernel: Thm.rule_extension
 (program/newchecker/07_theorems.ML, 2026-12-03), with one row per rule and no default. Core: the
 logical and structural rules, the axioms of MK with global choice and Tarski's axiom, the
-primitives CardLessOrderAx and VUniverseAx (theorems of the core), and the checked definitions
+primitives UnionSetAx and VUniverseAx (proved from them as 3.100 and 3.69), and the checked definitions
 (kind D, including BinderDef). Every other rule names the item of section 3 it belongs to; an
 unchecked general definition is reported as "Unchecked postulate <name>". Thm.extensions_used
 collects them over a whole proof; the catalogue shows the result in the row "Extensions of the
@@ -71,6 +71,14 @@ for the new principles are not yet written. Entry names refer to the catalogue
 
 
 3. THE LIST
+
+3.0 Primitives that are theorems of the core, not yet derived.
+
+Cardinal order axiom
+  CardLessOrderAx: |A| ≺ |B| ⟺ A ≺ B. A theorem of MK with global choice, assumed as a kernel
+  primitive until it is derived (docs/PLAN_6_UNION_AND_CARD_ORDER.md). Until then the kernel
+  reports it as an extension, so that no proof using it is marked as core only. Used by 3.66
+  and 3.69. Status: experimental.
 
 3.1 Formulas about formulas (reflection). Kind P unless stated.
 

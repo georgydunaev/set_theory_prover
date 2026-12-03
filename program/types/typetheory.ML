@@ -575,8 +575,7 @@ datatype
     'Ctx_EXPRESSION,
     'Large_Obj_Term_EXPRESSION (**sic! new naming *)
   ) Class_p =
-  (** An arbitrary class constant(for demo): **)
-    Cpc
+  (* RETIRED 2026-12-03 (D10): the demonstration class constant  Cpc  *)
   (**=========== DEFINED OPERATORS (D3, 2026-12-03) ===========**)
   (* The built-in operators of the former TEMPORARY block are now CpSymbol heads with registry
      definitions (builders CH<Name> in 01_core_ast.ML, notation in libs/notation.ML). *)
@@ -602,7 +601,7 @@ datatype
   (* MIGRATED 2026-12-03 (D3): | CpInter of 'Class_EXPRESSION; now CpSymbol "Inter" (CHInter) *)
   (* MIGRATED 2026-12-03 (D3): | CpUnion of 'Class_EXPRESSION; now CpSymbol "Union" (CHUnion) *)
   (* MIGRATED 2026-12-03 (D3): | CpCard  of 'Class_EXPRESSION; now CpSymbol "Cardinality" (CHCard) *)
-  | CpSymbol of (string * bool * 'VALUE list)
+    CpSymbol of (string * bool * 'VALUE list)
   (* D11 option 2 (docs/PLAN_4_BINDERS.md): a defined class binder, its name and the binder payload;
      its meaning is the binder definition of that name in KernelDefinitions (rule BinderDef). *)
   | CpBinder of (string * 'Class_Truth_FUNEX)
@@ -780,8 +779,9 @@ datatype
   | TpHolds      of 'Stmt_EXPRESSION
   (** Other names: "Der", "True", etc **)
   (** Closure operator (it just bounds all variables as universal quantifier)**)
+  (* RETIRED 2026-12-03 (D10, outside the model, unused by any proof):
   | TpClosure    of 'Truth_EXPRESSION
-  | TpCF         of string (*temporary*) (*TODO: remove *)
+  | TpCF         of string (*temporary*) *)
   (* 
   No good, since it mixes syntax and semantics!
   (** Experimental: **)
@@ -1182,8 +1182,9 @@ and Ctx_Expre =
 *)
 (* OR better *)
 and Ctx_Expre = (* transparent version *)
-  Ctx_Expre_id of Truth_Expre sion expre erpxE_List_Expre (*= Fm_Expre erpxE_List_Expre *)
-| Ctx_t2Expre_tmp of Ctx (** temporary **)
+  (* RETIRED 2026-12-03 (D6): the unused second representation of contexts,
+  Ctx_Expre_id of Truth_Expre sion expre erpxE_List_Expre (*= Fm_Expre erpxE_List_Expre *) *)
+  Ctx_t2Expre_tmp of Ctx (** temporary **)
 (** NEW!
 "XCtx of Truth_Expre sion list"
 or

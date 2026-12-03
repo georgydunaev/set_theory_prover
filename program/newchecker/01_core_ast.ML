@@ -2114,7 +2114,7 @@ val CEEval   = EEval;
 (*val EQuote = EInject o HQuote;*)
 
 (* Constants (Stage 1b: Class.Expre): *)
-val CHc        : Class.Expre = HC Cpc       ;
+(* RETIRED 2026-12-03 (D10): val CHc = HC Cpc *)
 (* [WHY] D3, docs/decisions.txt "symbol-names": a defined class operator is the generic head
    CpSymbol with an ASCII name; its meaning is its registry definition (06_definitions.ML) and its
    look comes from symbol_notation in libs/notation.ML. Each name is spelled only in this block.
@@ -2175,7 +2175,7 @@ val CHFV       : Large.Term.Expression -> Class.Expre = HC o CpFV;
 val CHCtxFV    : Ctx.Expression -> Class.Expre = HC o CpCtxFV;
 
 (* Constants (Level 1: Class.Expression): *)
-val Cc        : Class.Expression = CEInject ( CHc       );
+(* RETIRED 2026-12-03 (D10): val Cc = CEInject CHc *)
 val CEmptySet : Class.Expression = CEInject ( CHEmptySet);
 val CSets     : Class.Expression = CEInject ( CHSets    );
 val COn       : Class.Expression = CEInject ( CHOn      );

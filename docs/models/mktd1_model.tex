@@ -201,13 +201,13 @@ $\in$-induction (3.14) & $\mathcal P(K)\subseteq K\to V\subseteq K$\\
 limitation of size (3.43) & $X\in V\leftrightarrow |X|\prec|V|$\\
 pairing & $a\set\wedge b\set\to\{a,b\}\set$\\
 infinity (3.57) & $\omega\set$\\
-union (3.100) & $x\set\to\bigcup x\set$ (derivable by Levy's argument; primitive for now)\\
 Tarski's axiom (3.70) & every set is an element of a set-sized universe\\
 global choice (3.119) & $\exists(x{:}\Class)\,(x\set\wedge\varphi)\to\varepsilon x.\varphi\in\{x\mid\varphi\}$, $\varphi$ object-level\\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Further primitives (extensions; each to be derived or justified)}}\\
 cardinal order & $|A|\prec|B|\leftrightarrow A\prec B$ (a theorem of the core, assumed for now)\\
 $V$ is a universe & proved as 3.69; kept as a backup axiom, used by no proof\\
+union & $x\set\to\bigcup x\set$: proved as 3.100 from Tarski's axiom and heredity; kept, used by no proof\\
 conditional & $\mathsf{if}\ \top\ \mathsf{then}\ a\ \mathsf{else}\ b=a$ and the $\bot$ case (definitional)\\
 $\sigma$, $\zeta$ & the substitution and let axioms of Section~1.3 (eliminable notation)\\
 definitions & $\forall\vec v\,(P(\vec v)\leftrightarrow\delta_P)$ and $\forall\vec v\,\forall y\,(y\in f(\vec v)\leftrightarrow\delta_f)$, $\delta$ object-level (conservative)\\
@@ -428,20 +428,13 @@ of types with a size predicate, and one truth-value type. \emph{Decided (2026-12
 truth-value type; the single sort of types later, after the axiom table
 (\code{docs/PLAN\_5\_AXIOM\_TABLE.md}).
 
-\item[\textbf{D10.}] \textbf{Leftover constructors.} \code{TpClosure}, \code{TpCF} (``temporary''),
-the demonstration constant \code{Cpc}, and the type formers \code{OpTypeOf}, \code{OpTruth},
-\code{OpList}, \code{OpExpression} are in the datatypes but not in the model. Each is to be
-given a place in the model or removed. \emph{Decided (2026-12-03):} no library proof uses them;
-they are removed, except \code{OpTruth}, which gives formulas their type and is treated with
-the truth-value types in D8.
-
 \end{enumerate}
 
 \paragraph{Intended difference D2.} Being object-level is a checked predicate
 (\code{is\_object\_level\_fm0}), not a sort $\Fm_0\subset\Fm$. Kept on purpose to keep the kernel
 small (operator, 2026-11-28 and 2026-12-03); the gate tests the checking algorithm.
 
-The departures fixed so far (D1, D3, D9, D11 and earlier ones) are recorded in \code{docs/decisions.txt}
+The departures fixed so far (D1, D3, D9, D10, D11 and earlier ones; D10 removed the constructors \code{TpClosure}, \code{TpCF} and \code{Cpc} on 2026-12-03) are recorded in \code{docs/decisions.txt}
 and in the git history.
 
 \end{document}

@@ -557,7 +557,6 @@ fun Class_Expre_isFree
     val (aqtcnt:Nat.t) = (#field_aqtcnt ifz)
   in
     case htp of
-      Cpc => false
 (*  | CEps (v, f) => if Variable_eq x v then false else (Truth.Expression.isFree bovar x f) *)
 (*  | CKappa B => LBoundTruth.Expression.isFree bovar x B *)
 (**previous
@@ -567,7 +566,7 @@ fun Class_Expre_isFree
 (**older**)
     | CpKappa (EInject (HQuote B)) => (Fm_LBound_isFree ifz B)
 **)
-    | CpKappa B => (Fm_TyBound_isFree ifz B)
+      CpKappa B => (Fm_TyBound_isFree ifz B)
     | CpEps B   => (Fm_TyBound_isFree ifz B)
 (**REJECTED2
 (**newer**)
@@ -742,7 +741,6 @@ fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
 *****)
   
 
-  | TpCF      n => false
   | TpFFI (t1, t2, ve) =>
       ((Large.Term.Expression.isFree ifz t1)
         orelse
@@ -760,9 +758,6 @@ fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
   | TpSymbol (_, _, vals) =>
       List.exists (fn v => Large.Obj.Expression.isFree ifz v) vals
   | TpBinder (_, B) => Fm_TyBound_isFree ifz B
-  | TpClosure _ => false (** Sic! closure of formula. CLosure of Class is also possible!
-  closure works only on the level, so it must be either fixed or deleted!
-  **)
 (***************
   | TpVal va  => Large.Obj.Expression.isFree (ifz:isFree.state) va
 ***************)
@@ -867,8 +862,17 @@ fun     Restr_Expression_isFree ifz t = Expression_isFree     Restr_isFree ifz t
    shadowed the wired one above (#8095); it was removed. *)
 
 
+(* [WHY] D6 (operator 2026-12-03, docs/decisions.txt "model-differences"): a context is a set
+   of formulas, as in the model; two contexts agree when every formula of one occurs in the other
+   (structural equality, no alpha-renaming).  The list order and repetitions do not matter.
+   Sound for classical sequents, which have exchange and contraction. *)
+fun ctx_list_same_set (l1 : Truth.Expression list) (l2 : Truth.Expression list) : bool =
+  List.all (fn x => List.exists (fn y => x = y) l2) l1 andalso
+  List.all (fn y => List.exists (fn x => x = y) l1) l2;
+
+(* the first context is kept, in its own order *)
 fun merge_contexts ((XCtx l1):Ctx) ((XCtx l2):Ctx) : Ctx * bool =
-  if (l1 = l2) then ((XCtx l1), true) else ((XCtx []), false)
+  if ctx_list_same_set l1 l2 then ((XCtx l1), true) else ((XCtx []), false)
 
 (** simultaneous substitution **)
 
@@ -1604,7 +1608,6 @@ in
       end
   | (EInject (HC hu)) => Option.map (EInject o HC) (
     case hu of
-      Cpc       => SOME Cpc
 (** previous
     | CpKappa B => Option.map CpKappa (LPredicate.simSubst (ssz:simSubst.state) B)
 **)
@@ -1613,7 +1616,7 @@ in
         Option.map (CpKappa o EInject o HQuote) (Fm_LBound_simSubst (ssz:simSubst.state) B)
       )
 **)
-    | CpKappa B => (
+      CpKappa B => (
         Option.map (CpKappa (*o EInject o HQuote*)) (Fm_TyBound_simSubst (ssz:simSubst.state) B)
       )
     | CpEps B => (
@@ -1812,9 +1815,6 @@ fun
   )
 *****)
 
-  (*del : *)
-  | TpCF        n => SOME (TpCF n)
-  | TpClosure   f => SOME (TpClosure f)
   | TpHolds     s => Option.map TpHolds (Stmt.Expression.simSubst ssz s)
   | TpFFI (t1, t2, ve) =>
       Option.mymap3
@@ -1908,7 +1908,6 @@ fun
     (* The transparent representation stores the context as an expression
        list.  It is not produced by the active kernel but is kept for
        compatibility; leave it untouched rather than corrupting it. *)
-    | EInject (Ctx_Expre_id _) => SOME tGamma
     | _ => SOME tGamma
 ;
 

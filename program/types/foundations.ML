@@ -28,11 +28,7 @@ val strquote = string_textquote NONE;
             )
           )
 
-val empctx = (
-    (EInject (Ctx_Expre_id ((*EInject*) (HL (
-      LpNil
-    )))))
-);
+val empctx = Ctx_EQuote (XCtx []);
 
 (* mkka (comprehension binder) is defined in the kernel, 06_definitions.ML. *)
 

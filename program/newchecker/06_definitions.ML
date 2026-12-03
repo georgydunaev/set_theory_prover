@@ -287,10 +287,9 @@ struct
         EVar _ => true
       | EInject (HC hc) =>
           (case hc of
-               Cpc => true
              (* [WHY] D4: the binder payload is typed; comprehension, eps and iota are defined only
                 for type Class (PLAN_4_BINDERS.md), so another type is not object-level. *)
-             | CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) => bty = TClass andalso is_object_level_fm0 phi
+               CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) => bty = TClass andalso is_object_level_fm0 phi
              | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) => bty = TClass andalso is_object_level_fm0 phi
              (* a defined binder is object-level when it is registered (D11 option 2) *)
              | CpBinder (name, Fm_TyBound_id (TyBound_id (TyVariable_id (_, bty), phi))) =>
@@ -866,8 +865,7 @@ struct
         EVar v => EVar (rv v)
       | EInject (HC hc) => EInject (HC
           (case hc of
-               Cpc => Cpc
-             | CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (v, bty), phi))) =>
+               CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (v, bty), phi))) =>
                  CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (rv v, bty), rename_truth rv phi)))
              | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (v, bty), phi))) =>
                  CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (rv v, bty), rename_truth rv phi)))
@@ -1061,8 +1059,7 @@ struct
             EVar v => if Variable_eq v pv then err "the body variable occurs as a class" else t
           | EInject (HC hc) => EInject (HC
               (case hc of
-                   Cpc => Cpc
-                 | CpKappa b => CpKappa (ibound bnd b)
+                   CpKappa b => CpKappa (ibound bnd b)
                  | CpEps b => CpEps (ibound bnd b)
                  | CpBinder (n, b) => CpBinder (n, ibound bnd b)
                  | CpSymbol (n, flag, args) => CpSymbol (n, flag, List.map (ivalue bnd) args)

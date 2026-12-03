@@ -581,7 +581,6 @@ struct
     | TOK_IDENT "Sets" :: rest => (CSets, rest)
     | TOK_IDENT "On" :: rest => (EInject (CHOn), rest)
     | TOK_IDENT "omega" :: rest => (EInject (CHOmega), rest)
-    | TOK_IDENT "c" :: rest => (EInject (HC Cpc), rest)
     | TOK_IDENT "Dom" :: TOK_LPAREN :: rest =>
         let
           val (t, rest1) = parseClassExpr rest
@@ -906,11 +905,6 @@ struct
           case r1 of TOK_RPAREN :: r2 => (EInject (HPUniverse t), r2)
                    | _ => raise AnsiiParseError "Expected ')' after universe("
         end
-    | TOK_IDENT "Closure" :: TOK_LPAREN :: rest =>
-        let val (f, r1) = parseTruthExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HP (TpClosure f)), r2)
-                   | _ => raise AnsiiParseError "Expected ')' after Closure("
-        end
     | TOK_LPAREN :: rest =>
         (* Try parenthesized class relation/postfix predicate (e.g. (x in Y), (A = B), (X set)) first *)
         (let
@@ -1225,8 +1219,7 @@ struct
       (EVar v1, EVar v2) => lookupVarPair env v1 v2
     | (EInject (HC hc1), EInject (HC hc2)) =>
         (case (hc1, hc2) of
-           (Cpc, Cpc) => true
-         | (CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (v1, t1), f1))),
+           (CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (v1, t1), f1))),
             CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (v2, t2), f2)))) =>
              t1 = t2 andalso alphaEqTruthEnv ((v1, v2) :: env) (f1, f2)
          | (CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (v1, t1), f1))),
@@ -1269,7 +1262,6 @@ struct
              alphaEqTruthEnv env (a1, a2) andalso alphaEqTruthEnv env (b1, b2)
          | (TpIn (a1, b1), TpIn (a2, b2)) =>
              alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
-         | (TpClosure a1, TpClosure a2) => alphaEqTruthEnv env (a1, a2)
          (* [WHY] D3: defined predicates are TpSymbol heads; class arguments are compared under
             the binder renaming like the built-in heads were, other arguments structurally. *)
          | (TpSymbol (n1, i1, vs1), TpSymbol (n2, i2, vs2)) =>

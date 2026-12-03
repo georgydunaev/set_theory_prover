@@ -1759,7 +1759,6 @@ fun Class_p_dStr_gen (Class_p_dStr) (dsz:dStr.state) ((HC X):Class.Expre) : stri
 ***)
 fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
   case X of
-    Cpc     => (Colorise_Func_Const "c") (* letter of default color(white) means constant *)
 (*
   | CpEps (v,f) => string_paren(sEps^(Class.Expression.dStr (CVO (v,CBound)))^":"^(Truth_Expression_dStr f))
   | CpNone => Colorise_Const "None"
@@ -1796,7 +1795,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
 (** older **)
   | CpKappa (EInject (HQuote (Fm_LBound_id (LBound_id ((**AnyBind**) (LVariable_id v,f)))))) =>
 **)
-  | CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), f))) =>
+    CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), f))) =>
 (*
   | CpKappa (LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVariable_id v),f))))) =>
 *)
@@ -2336,14 +2335,6 @@ end
     fofx (LPredicate.dStr dsz p) (Class.Expression.dStr dsz t)
       )
 *****)
-    | TpCF n => n
-    | TpClosure f =>
-      (
-          (Colorise_Pred_Symb "Closure")
-        ^ "("
-        ^ (Truth.Expression.dStr (flagon dsz) f)
-        ^ ")"
-      )
     (** OBSOLETE
     | TpSubst3 (bf,loe) => (*of 'K_Truth_Fn * 'Value*) (
       case bf of
@@ -2718,9 +2709,7 @@ fun Ctx_Expre_dStr
   (hGamma : Ctx.Expre)
   = (
     case hGamma of
-      Ctx_Expre_id (plh:Truth_Expre sion expre erpxE_List_Expre) =>
-      (Truth_Expression_List_Expre_dStr dsz plh)  
-    | Ctx_t2Expre_tmp xG => (
+      Ctx_t2Expre_tmp xG => (
       (*TODO: get rid of it*)
       (*DO NOT: string_termquote (SOME (ref Color_Off)) *)
       (

@@ -19,10 +19,24 @@ fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool = (c1=c2);
 fun Ctx_Expression_eq (c1:Ctx.Expression) (c2:Ctx.Expression) : bool = (c1=c2);
 fun Truth_Expression_Expression_eq (c1:Truth.Expression.Expression) (c2:Truth.Expression.Expression) : bool = (c1=c2);
 
-(* variant2 *)
+(* variant2 (positional, before D6):
 fun Ctx_eq ((XCtx c1):Ctx) ((XCtx c2):Ctx) : bool =
   (List.length c1 = List.length c2) andalso
   conj_list (map (fn (x,y) => Truth_Expression_eq x y) (ListPair.zip (c1, c2)));
+*)
+(* D6: contexts are compared as sets (04_subst.ML, ctx_list_same_set). *)
+fun Ctx_eq ((XCtx c1):Ctx) ((XCtx c2):Ctx) : bool = ctx_list_same_set c1 c2;
+
+(* D6: the principal formula of a left rule may stand anywhere in the context.  Returns the
+   formulas before the first formula satisfying p, that formula and the formulas after it. *)
+fun ctx_split_first (p : Truth.Expression -> bool) (l : Truth.Expression list)
+  : (Truth.Expression list * Truth.Expression * Truth.Expression list) option =
+  let
+    fun go (_, []) = NONE
+      | go (pre, x :: post) = if p x then SOME (rev pre, x, post) else go (x :: pre, post)
+  in
+    go ([], l)
+  end;
 
 fun Ctx_Expression_eq (c1:Ctx.Expression) (c2:Ctx.Expression) : bool = (c1=c2);
 
@@ -71,39 +85,16 @@ fun Fm_Unquote (e : Truth.Expression.Expression) : Truth.Expression =
 (** Rule: Weakening **)
 fun Weakening_Stmt_Expression (A:Truth.Expression(* expression*)) ((EInject (HA (ApStmt (th, tGamma, tB)))):Stmt.Expression) : Stmt.Expression =
   case tGamma of
-    EInject (Ctx_Expre_id C1) => (
-(**
-    EQuote gamma => (
-      case gamma of
-        (XCtx C1) =>
-**)
-        AStmt_Expression (th, EInject (
-        Ctx_Expre_id ((*EInject*) (HL (LpCons (Fm_EQuote A,EInject C1))))
-        (** XCtx (A::C1) **)
-        ), tB)
-    )
-  (* Active kernel representation: the context is a list of formulas. *)
-  | EInject (Ctx_t2Expre_tmp (XCtx l)) =>
+  (* The context is a list of formulas (the list-expression form Ctx_Expre_id was retired in D6). *)
+    EInject (Ctx_t2Expre_tmp (XCtx l)) =>
       AStmt_Expression
         (th, EInject (Ctx_t2Expre_tmp (XCtx (A :: l))), tB)
   | _ => raise (excErr "Weakening_Stmt_Expression: malformed context")
 ;
 
 (* fun Ctx2Ctx_Expression = *)
-(* [WHY] Append of two formula-list expressions.  The previous body returned the EMPTY list
-   whenever the first list was non-empty ("TODO!!!!").  It has no caller yet; it is the append
-   that the list-expression representation of contexts (Ctx_Expre_id) needs for Weak/InCtx. *)
-fun Truth_Expression_List_Expression_concat
-(e1:Truth.Expression.Expre erpxE_List_Expre sion)
-(e2:Truth.Expression.Expre erpxE_List_Expre sion)
-: Truth.Expression.Expre erpxE_List_Expre sion
-=
-  case e1 of
-    EInject (HL LpNil) => e2
-  | EInject (HL (LpCons (fee, rest))) =>
-      EInject (HL (LpCons (fee, Truth_Expression_List_Expression_concat rest e2)))
-  | _ => raise (excErr "Truth_Expression_List_Expression_concat: not a concrete list")
-;
+(* RETIRED 2026-12-03 (D6): Truth_Expression_List_Expression_concat, the append for the
+   list-expression form of contexts (Ctx_Expre_id); it had no caller. *)
 
 (** Rule: Weak **)
 fun Ctx_EQuote ctx = EInject (Ctx_t2Expre_tmp ctx);
@@ -512,7 +503,7 @@ fun AndR_Stmt_Expression
 
   (
     assert_same_theories "AndR" wau1 wau2;
-    if (Ant1=Ant2) then
+    if Ctx_eq (XCtx Ant1) (XCtx Ant2) then
       (Stmt_Expression wau1 (Ctx_EQuote (XCtx Ant1)) (And tKon1 tKon2))
     else
       (ERROR "AndR: different contexts!")
@@ -595,18 +586,16 @@ fun ForaL_Stmt_Expression
     (EInject (Ctx_t2Expre_tmp (XCtx Atxl))) =>
   (case tAe of
     (EInject (HQuote tA)) =>
-  (case Atxl of
-    [] => ERROR "ForaL: empty context!"
-  | Atx::l =>
   (case (*Expression.*)Truth_Expression_subst va Nat.zero x tA of
     NONE => ERROR eClassSubst
   | SOME Atx' =>
-  if not((*Expression.*)Truth_Expression_eq Atx Atx') then
-    ERROR "ForaL: Such substitution does not give the first formula in the context."
-  else
+  (* D6: the instance A[t/x] may stand anywhere; its first occurrence is replaced in place *)
+  (case ctx_split_first (fn f => Truth_Expression_eq f Atx') Atxl of
+    NONE => ERROR "ForaL: the context does not contain the instance A[t/x]."
+  | SOME (pre, _, post) =>
     (Stmt_Expression
      wau
-     (Ctx_EQuote (XCtx ((Fora(*Term*) (TyVariable_id (x,typeof va)) tA)::l)))
+     (Ctx_EQuote (XCtx (pre @ (Fora(*Term*) (TyVariable_id (x,typeof va)) tA) :: post)))
      tBe
      (*ForaL_prf A t x p*)
     )
@@ -733,22 +722,21 @@ fun ExisL_Stmt_Expression
   (let val tB = tBe in
   (case tAe of
     (EInject (HQuote tA)) =>
-    (case tAyxl of
-       []     => ERROR ("ExisL: not enough formulas in the context.")
-     | tAyx::l =>
     (case (*_Expression*)Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass(*VClass*) (CEVar y))))*) Nat.zero x tA of  (** double check it! *)
        NONE      => ERROR ("ExisL: " ^ eClassSubst) (*eVarSubst*)
      | SOME tAyx' =>
-    (case (*.Expression*)Truth_Expression_eq tAyx tAyx' of
-       false => ERROR ((*_Expression*)Truth.Expression.show tAyx;(*_Expression*)Truth.Expression.show tAyx';"ExisL: Such substitution does not give the first formula in the context.")
-     | true  =>
+    (* D6: the instance A[y/x] may stand anywhere; its first occurrence is replaced in place.
+       The eigenvariable y must not be free in B, in the new formula, or in any other formula
+       of the context (all of pre and post). *)
+    (case ctx_split_first (fn f => Truth_Expression_eq f tAyx') tAyxl of
+       NONE => ERROR ("ExisL: the context does not contain the instance A[y/x].")
+     | SOME (pre, _, post) =>
           if
-            (disj_list (map ((*_Expression*)Truth.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) (tB::(Exis(*Term*) (TyVariable_id (x,ty)) tA)::l)))
+            (disj_list (map ((*_Expression*)Truth.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) (tB::(Exis(*Term*) (TyVariable_id (x,ty)) tA)::(pre @ post))))
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")
           else
-            Stmt_Expression wau (Ctx_EQuote (XCtx ((Exis(*Term*) (TyVariable_id (x,ty)) tA)::l))) tB
-    )
+            Stmt_Expression wau (Ctx_EQuote (XCtx (pre @ (Exis(*Term*) (TyVariable_id (x,ty)) tA) :: post))) tB
     )
     )
 

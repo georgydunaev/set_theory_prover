@@ -226,7 +226,11 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/sli
 
 step "4w. MKTD1 core and extensions of each rule (slice z, #8114)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_z_core_marking.ML </dev/null > "${TMP}/z.log" 2>&1) \
-   && grep -q "^slice_z: 10/10 passed" "${TMP}/z.log"; then ok; else bad "${TMP}/z.log"; fi
+   && grep -q "^slice_z: 11/11 passed" "${TMP}/z.log"; then ok; else bad "${TMP}/z.log"; fi
+
+step "4x. MKTD1 contexts are sets, D6 (slice aa, #8130)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_aa_contexts_as_sets.ML </dev/null > "${TMP}/aa.log" 2>&1) \
+   && grep -q "^slice_aa: 10/10 passed" "${TMP}/aa.log"; then ok; else bad "${TMP}/aa.log"; fi
 
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
