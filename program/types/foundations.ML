@@ -1444,6 +1444,10 @@ fun extensionality_axm_fm () = (
   end
 );
 
+fun EIn p = (EInject (HP (TpIn p )));
+fun EEq p = (EInject (HPEq p));
+
+
 fun intensionality_axm_fm () = (
   let
     open GlobVar;
@@ -1657,6 +1661,9 @@ fun if_dep_def_entry_show () = (
     ()
   end
 );
+
+val dependent_if_then_else_def_entry_show = if_dep_def_entry_show;
+
 
 (* Family Evaluation Theorem (Foundations ch. 110, Theorem [evaluation of family]):
    For a family F = (Lambda x. t) = { (x, s) | s sss t } and argument x in Dom(F),
@@ -2406,6 +2413,8 @@ fun semantic_completeness_of_F_axm_entry_fm () = (
     f
   end
 );
+
+val completeness_of_F_axm_entry_fm = semantic_completeness_of_F_axm_entry_fm;
 
 fun negation_completeness_of_F_axm_entry_fm () = (
   let

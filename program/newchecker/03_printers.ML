@@ -22,6 +22,13 @@ CEInject (CHVar v)
 CEVar v
 *)
 
+fun Class_Expression_to_Variable (t:Class.Expression) : LVariable option =
+  case t of
+    EVar v  => SOME (LVariable_id v)
+  | _       => NONE
+;
+
+
 fun Variable_eq x y = (x=y);
 
 fun List_in (x:TyVariable) (l:BoundVars) : bool = (
@@ -77,6 +84,19 @@ fun Small_Type_color_boundvar (x:Small_Col_Expre sion) = (
   )
   | _ => ERROR "match: Small_Type_color_boundvar"
 );
+
+fun Large_Type_color_boundvar (e:Huge_Col_Expre sion) =
+  case e of
+    EInject (HHI ty) => (
+      case ty of
+        OpClass         => BOUND_OBJ_VAR_COLOR
+      | OpSet           => BOUND_OBJ_VAR_COLOR
+      | OpFamily        => BOUND_OBJ_VAR_COLOR
+      | OpConstructor UTruth => BOUND_FM_VAR_COLOR
+      | _               => BOUND_OBJ_VAR_COLOR
+    )
+  | _ => BOUND_OBJ_VAR_COLOR
+;
 
 (*-----------------------------*)
 
@@ -1165,6 +1185,7 @@ fun annotate surstr (sl:string list) : string = (
   
 );
 
+val mkstr_if = annotate ["if", "then", "else", "fi"];
 val mkstr_IF = annotate ["IF", "THEN", "ELSE", "FI"];
 
 
@@ -1375,6 +1396,7 @@ val _ : unit =
   (sion_dStr false TWoInPr Restr.Expression.Expression.dStr Restr.Expre.dStr)
   );
 (**)
+fun asd (LBound_id vty) = vty;
 val quacomma = ""(**","**)
 
 

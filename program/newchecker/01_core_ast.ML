@@ -90,6 +90,7 @@ val _ = (String.const.ref := String_const)
 
 
 val eClassSubst  = "Variables in the class are bounded by a quantifier.";
+val eTruthTermNotFound  = "Formula not found in ctx.";
 val eBadSimSubst = "Bad simultaneous substitution.";
 
 
@@ -159,6 +160,8 @@ fun surroundnew_dStr (f:string->string) (g:dStr.state->'a->string) (dsz:dStr.sta
     if alreadyq then (g dsz a) else (f (g dsz a))
   end
 );
+
+fun condquotenew dsz g a = surroundnew_dStr (string_termquote (SOME (ref Color_Off))) g dsz a;
 
 fun Expression_surround dsz g_dsz_a = sur0 (string_termquote(SOME (ref Color_Off))) dsz g_dsz_a;
 
@@ -363,6 +366,18 @@ String.Expre.dStr_ref := String_Expre_dStr;
 val String_Expre_dStr = ();
 
 
+fun without_String_Expre_dStr (dsz:dStr.state) (sh:String_Expre) : string = (
+  case sh of
+    HS clh => (
+      let
+        val s = ((*string_textquote (SOME (ref Color_Off))*) clh)
+      in
+          s
+      end
+    )
+);
+
+
 fun anotherexpr tyv = (
   case tyv of
     TyVariable_id (v, ty) => TyVariable_id (v, addexpr ty) 
@@ -383,6 +398,9 @@ fun choosecolor isBinder (dsz:dStr.state) (tyv:TyVariable) = (
       col
   end
 );
+
+
+fun String2string s = s;
 
 
 fun Name_Expre_dStr (dsz:dStr.state) (hv:Name_Expre) : string = (
@@ -544,6 +562,20 @@ val colcover_sq = colcover_hlp "[" "]"
 (***
 Displaying with adding termquotes... Not very good.
 ***)
+fun old_redcover b s1 us2 = (
+  let
+    val colorcoderef = (ref IRed)
+    val s1' = 
+      if b then
+        (string_termquote (SOME colorcoderef) s1)
+      else 
+        s1
+          
+  in
+    colcover "?" (SOME colorcoderef) b s1' us2
+  end
+);
+
 fun  redcover b = colcover_sq "@" (SOME (ref BIBlue )) b;
 fun cyancover b = colcover ":" (SOME (ref ICyan)) b;
 
@@ -1215,6 +1247,8 @@ fun String2Char_List (s:String.t) : Char.List =
      cl => explode cl
 ;
 
+fun Char_List2String (cl:Char.List.t) : String =  implode cl;
+
 fun Char_List2Char_List_Expre (cl:Char.List.t) : Char.List.Expre =
   case cl of
     []     => HL (LpNil)
@@ -1262,6 +1296,8 @@ Principle:
 
 (*#$#$%$#$%$#$%*)
 val CEInject = EInject;
+val CEAnti   = EAnti;
+val CEEval   = EEval;
 (*val PEQuote = EInject o HQuote;*)
 (*val EQuote = EInject o HQuote;*)
 
@@ -1297,15 +1333,21 @@ val CHKappa    : Fm_TyBound_t -> Class.Expre = HC o CpKappa;
 val CHEps      : Fm_TyBound_t -> Class.Expre = HC o CpEps;
 (* D11 option 2: iota is the binder symbol Description, defined by DefDescription *)
 val CHIota     : Fm_TyBound_t -> Class.Expre = fn b => HC (CpBinder ("Description", b));
+fun CHBinder (name : string) (b : Fm_TyBound_t) : Class.Expre = HC (CpBinder (name, b));
 val CHPower : Class.Expression -> Class.Expre = fn x => CHSymClass "Power" [x];
+val destCHPower = destCH1 "Power";
 val CHDom : Class.Expression -> Class.Expre = fn x => CHSymClass "Dom" [x];
+val destCHDom = destCH1 "Dom";
 val CHSingleton : Class.Expression -> Class.Expre = fn x => CHSymClass "Singleton" [x];
+val destCHSingleton = destCH1 "Singleton";
 val CHImage : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "Image" [a, b];
 val destCHImage = destCH2 "Image";
 val CHUPair : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "UPair" [a, b];
+val destCHUPair = destCH2 "UPair";
 val CHOPair : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "OPair" [a, b];
 val destCHOPair = destCH2 "OPair";
 val CHValOf : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "ValOf" [a, b];
+val destCHValOf = destCH2 "ValOf";
 val CHBinInter : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "BinInter" [a, b];
 val destCHBinInter = destCH2 "BinInter";
 val CHBinUnion : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "BinUnion" [a, b];
@@ -1315,6 +1357,7 @@ val destCHInter = destCH1 "Inter";
 val CHUnion : Class.Expression -> Class.Expre = fn x => CHSymClass "Union" [x];
 val destCHUnion = destCH1 "Union";
 val CHCard : Class.Expression -> Class.Expre = fn x => CHSymClass "Cardinality" [x];
+val destCHCard = destCH1 "Cardinality";
 val CHEnc      : Large.Obj.Expression -> Class.Expre = HC o CpEnc;
 val CHFV       : Large.Term.Expression -> Class.Expre = HC o CpFV;
 val CHCtxFV    : Ctx.Expression -> Class.Expre = HC o CpCtxFV;
@@ -1375,21 +1418,91 @@ val CFV_LargeTerm_Class_Expression         : Large.Term.Expression -> Class.Expr
 val CCtxFV_Ctx_Class_Expression            : Ctx.Expression -> Class.Expression = CCtxFV;
 
 (* Descriptive & conservative-symbol Stage 1a/1b/1c Class.Expression constructors: *)
+val CHUnivClass : Class.Expre = CHSets;
+val CUnivClass  : Class.Expression = CSets;
+val CUnivClass_Class_Expression : Class.Expression = CSets_Class_Expression;
+
+val CHOrdinals : Class.Expre = CHOn;
+val COrdinals  : Class.Expression = COn;
+val COrdinals_Class_Expression : Class.Expression = COn_Class_Expression;
+
+val CCond  : Truth.Expression * Class.Expression * Class.Expression -> Class.Expression = CIf;
+val CCond_Truth_Class_Class_Class_Expression : Truth.Expression * Class.Expression * Class.Expression -> Class.Expression = CIf_Truth_Class_Class_Class_Expression;
+
+val CHZero : Class.Expre = CHEmptySet;
+val CZero  : Class.Expression = CEmptySet;
+val CZero_Class_Expression : Class.Expression = CEmptySet_Class_Expression;
+val CHOne  : Class.Expre = CHSingleton CZero;
+val COne   : Class.Expression = CSingleton CZero;
+val COne_Class_Expression  : Class.Expression = COne;
+val CHTwo  : Class.Expre = CHUPair (CZero, COne);
+val CTwo   : Class.Expression = CUPair (CZero, COne);
+val CTwo_Class_Expression  : Class.Expression = CTwo;
+
 fun class_expr_to_large_obj (x : Class.Expression) : Large.Obj.Expression =
   EInject (HLO (VClass x));
+
+val CpVStageGraph : (Large.Obj.Expression, Class.Expression, Fm_TyBound_t, Large.Obj.Expression, Truth.Expression, Ctx.Expression, Large.Term.Expression) Class_p =
+  CpSymbol ("VStageGraph", false, []);
+val CHVStageGraph : Class.Expre = HC CpVStageGraph;
+val CVStageGraph  : Class.Expression = CEInject CHVStageGraph;
+val CVStageGraph_Class_Expression : Class.Expression = CVStageGraph;
+
+val CpSetRankGraph : (Large.Obj.Expression, Class.Expression, Fm_TyBound_t, Large.Obj.Expression, Truth.Expression, Ctx.Expression, Large.Term.Expression) Class_p =
+  CpSymbol ("SetRankGraph", false, []);
+val CHSetRankGraph : Class.Expre = HC CpSetRankGraph;
+val CSetRankGraph  : Class.Expression = CEInject CHSetRankGraph;
+val CSetRankGraph_Class_Expression : Class.Expression = CSetRankGraph;
 
 val CHPr1 : Class.Expression -> Class.Expre =
   fn L => HC (CpSymbol ("pr1", false, [class_expr_to_large_obj L]));
 val CPr1 : Class.Expression -> Class.Expression = CEInject o CHPr1;
+val CPr1_Class_Class_Expression : Class.Expression -> Class.Expression = CPr1;
+
 val CHPr2 : Class.Expression -> Class.Expre =
   fn L => HC (CpSymbol ("pr2", false, [class_expr_to_large_obj L]));
 val CPr2 : Class.Expression -> Class.Expression = CEInject o CHPr2;
+val CPr2_Class_Class_Expression : Class.Expression -> Class.Expression = CPr2;
+
+val CHTransfiniteRec : Class.Expression -> Class.Expre =
+  fn G => HC (CpSymbol ("TransfiniteRec", false, [class_expr_to_large_obj G]));
+val CTransfiniteRec : Class.Expression -> Class.Expression = CEInject o CHTransfiniteRec;
+val CTransfiniteRec_Class_Class_Expression : Class.Expression -> Class.Expression = CTransfiniteRec;
+
+val CHVonNeumannStepG : Class.Expression -> Class.Expre =
+  fn f => HC (CpSymbol ("VonNeumannStepG", false, [class_expr_to_large_obj f]));
+val CVonNeumannStepG : Class.Expression -> Class.Expression = CEInject o CHVonNeumannStepG;
+val CVonNeumannStepG_Class_Class_Expression : Class.Expression -> Class.Expression = CVonNeumannStepG;
+
 val CHSigma : Class.Expression -> Class.Expre =
   fn B => HC (CpSymbol ("Sigma", false, [class_expr_to_large_obj B]));
 val CSigma : Class.Expression -> Class.Expression = CEInject o CHSigma;
+val CSigma_Class_Class_Expression : Class.Expression -> Class.Expression = CSigma;
+
 val CHPi : Class.Expression -> Class.Expre =
   fn B => HC (CpSymbol ("Pi", false, [class_expr_to_large_obj B]));
 val CPi : Class.Expression -> Class.Expression = CEInject o CHPi;
+val CPi_Class_Class_Expression : Class.Expression -> Class.Expression = CPi;
+
+val CHOPairKuratowski : Class.Expression * Class.Expression -> Class.Expre =
+  fn (a, b) => HC (CpSymbol ("opairK", false, [class_expr_to_large_obj a, class_expr_to_large_obj b]));
+val COPairKuratowski : Class.Expression * Class.Expression -> Class.Expression = CEInject o CHOPairKuratowski;
+val COPairKuratowski_Class_Class_Class_Expression : Class.Expression * Class.Expression -> Class.Expression = COPairKuratowski;
+
+val CHMark : Class.Expression * Class.Expression -> Class.Expre =
+  fn (A, n) => HC (CpSymbol ("mark", false, [class_expr_to_large_obj A, class_expr_to_large_obj n]));
+val CMark : Class.Expression * Class.Expression -> Class.Expression = CEInject o CHMark;
+val CMark_Class_Class_Class_Expression : Class.Expression * Class.Expression -> Class.Expression = CMark;
+
+val CHRestrict : Class.Expression * Class.Expression -> Class.Expre =
+  fn (F, A) => HC (CpSymbol ("Restrict", false, [class_expr_to_large_obj F, class_expr_to_large_obj A]));
+val CRestrict : Class.Expression * Class.Expression -> Class.Expression = CEInject o CHRestrict;
+val CRestrict_Class_Class_Class_Expression : Class.Expression * Class.Expression -> Class.Expression = CRestrict;
+
+val CHSubstVar : Class.Expression * Class.Expression * Class.Expression -> Class.Expre =
+  fn (t, x, v) => HC (CpSymbol ("SubstVar", false, [class_expr_to_large_obj t, class_expr_to_large_obj x, class_expr_to_large_obj v]));
+val CSubstVar : Class.Expression * Class.Expression * Class.Expression -> Class.Expression = CEInject o CHSubstVar;
+val CSubstVar_Class_Class_Class_Class_Expression : Class.Expression * Class.Expression * Class.Expression -> Class.Expression = CSubstVar;
 (*
 val CEnc   = CEInject o CHEnc  ;
 *)
@@ -1407,6 +1520,10 @@ val TTruth       = OpSmallType SYpTruth      ;
 
 val PTruth_Expression =
   LPredicate_id (LTpEmb TTruth_Expression);
+val PTruth            =
+  LPredicate_id (LTpEmb TTruth);
+
+
 (*val VVariable = VSet o SDpTypedVariable;*)
 (*
 val VTruth       = VSet o SDpTruth      ;

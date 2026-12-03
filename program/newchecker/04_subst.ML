@@ -466,6 +466,19 @@ fun Theory_Expression_isFree
 Theory.Expression.isFree_ref := Theory_Expression_isFree;
 
 
+fun LPredicate_isFree
+  (ifz:isFree.state)
+  (LPredicate_id lr:LPredicate.t)
+  : bool =
+  case lr of
+    LTpDef (a:Truth_Expre sion LBound_t) =>
+      LBound_isFree Truth.Expression.isFree (ifz:isFree.state) a
+  | LTpEmb (b:Huge_Col_Expre sion) =>
+      Huge.Col.Expression.isFree (ifz:isFree.state) b
+;
+val LPrediacte_isFree = LPredicate_isFree; (* typo alias *)
+
+
 fun Class_Expre_isFree
   (ifz:isFree.state)
   (HC htp:Class.Expre)
@@ -672,6 +685,12 @@ end
 fun       Ctx_Expression_isFree ifz t = Expression_isFree       Ctx_isFree ifz t
 ;
 !***)
+
+fun      Stmt_Expression_Expression_isFree ifz t = Expression_isFree      Stmt_Expression_isFree ifz t
+;
+
+fun     Restr_Expression_isFree ifz t = Expression_isFree     Restr_isFree ifz t
+;
 
 (* [WHY] A second, identical definition of Truth_Expression_Expression_isFree stood here and
    shadowed the wired one above (#8095); it was removed. *)
@@ -975,6 +994,9 @@ end
 val Class_Expression_Variable_simSubst =
   Variable_simSubst Class_Expression_spec;(*OpClass Class_Expression_isFree (Value2VClass dStr_init) (CEVar);*)
 
+val  Truth_Expression_Variable_simSubst =
+  Variable_simSubst Truth_Expression_spec;(*TTruth Truth.Expression.isFree (Value2VTruth_Expression dStr_init) (FVar);*)
+
 (* and so on... *)
 
 
@@ -1127,6 +1149,21 @@ fun Theory_Expression_simSubst
   )
 );
 
+
+fun Truth_Expression_LBound_simSubst
+  (ssz:simSubst.state)
+  bvf
+  = (
+    (LBound_simSubst Truth.Expression.simSubst) ssz bvf
+);
+
+
+fun Truth_Expression_Expression_LBound_simSubst
+  (ssz:simSubst.state)
+  bvf
+  = (
+    (LBound_simSubst Truth.Expression.Expression.simSubst) ssz bvf
+);
 
 fun Fm_TyBound_simSubst
     (ssz:simSubst.state)
@@ -1376,6 +1413,15 @@ fun
 ;
 
 
+fun LPredicate_simSubst
+  (ssz:simSubst.state)
+  (LPredicate_id p:LPredicate)
+  : LPredicate option =
+  Option.map (LPredicate_id) (
+  case p of
+    LTpDef (bvf : Truth.Expression LBound) => Option.map LTpDef (Truth_Expression_LBound_simSubst ssz bvf)
+  | LTpEmb (ty  : Huge.Col.Expre sion  ) => Option.map LTpEmb (      Huge.Col.Expression.simSubst ssz ty )
+);
 (* old
 fun
  "Truth_Expression_simSubst (rl:Restr list) (A:Truth.Expression) : Truth.Expression option =

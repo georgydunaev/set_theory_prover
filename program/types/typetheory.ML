@@ -1481,6 +1481,13 @@ PolyML.use "types/termtypes.ML";
 fun smaf smty = (EInject (HSI (SYpConstructor smty)));
 fun hugf laty = (EInject (HHI ( OpConstructor laty)));
 
+val SYpVoid   = smaf UVoid;
+val SYpUnit   = smaf UUnit;
+val SYpBool   = smaf UBool;
+val SYpNat    = smaf UNat;
+val SYpChar   = smaf UChar;
+val SYpString = smaf UString;
+  
 val SYpCtx    = smaf UCtx;
 val SYpPrf    = smaf UPrf;
 val SYpRestr  = smaf URestr;
@@ -1539,12 +1546,18 @@ Generic large object expression type:
 TLOE  === TLarge_Obj_Expression
 TTerm
 **)
+val siTerm = (smaf UTerm);
+
 val  TTerm = (hugf UTerm);
 val  TTerm_Expression = (addexpr TTerm);
 
 val  TLOE  = (hugf ULOE );
 
 val TTruth_Expression = (addexpr TTruth);
+val TBool_Expression  = (addexpr TBool);
+
+val TTruth_Expression_Expression = addexpr TTruth_Expression;
+
 (**** Fm is the same as Bool.Expression / Truth.Expression *)
 val TFm = TTruth_Expression;
 
@@ -1578,8 +1591,15 @@ val TRestr_Expression = addexpr TRestr;
 
 val TSet_Expression = addexpr TSet;
 
+val TClass_Variable = (hugf (Us_Variable TClass));
+val TClass_Variable_Expression = addexpr TClass_Variable;
+
 val TClass_Expression = addexpr TClass;
+val TClass_Expression_Expression = addexpr TClass_Expression;
+
 (** TCtx_Expression defined above **)
+val TCtx_Expression_Expression = addexpr TCtx_Expression;
+  
 val TVariable = (hugf UVariable);
 val TVariable_Expression = addexpr TVariable;
 

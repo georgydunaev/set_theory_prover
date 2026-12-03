@@ -1517,6 +1517,18 @@ fun transitive_class_induction_thm_entry () : Entry =
 };
 
 
+fun soundness_of_T_axm_entry () : Entry =
+{
+  field_title       = (
+      "Soundness of the theory " ^ sTau
+    ),
+  field_yty         = YAxm,
+  field_data        = DFm (soundness_of_T_axm_entry_fm),
+  field_opt_comment = SOME ("Local reflection / soundness schema for the recursively enumerable (r.e.) base theory of classes " ^ sTau ^ ": if (" ^ sTau ^ ", [] " ^ sDerives ^ (" " ^ gGreekSmallPhi ^ "), then the explicit formula valuation ") ^ sLWSquare ^ gGreekSmallPhi ^ sRWSquare ^ (" holds in the fixed background model. (Retained as metatheoretic reference; omitted from the active theory sequence to prevent inconsistency with Tarski undefinability and G" ^ gLatinSmallOWithDiaeresis ^ "del-L" ^ gLatinSmallOWithDiaeresis ^ "b restrictions).")),
+  field_cmd         = Unit_id
+};
+
+
 fun soundness_of_F_axm_entry () : Entry =
 {
   field_title       = (
@@ -1579,6 +1591,9 @@ fun semantic_completeness_of_F_axm_entry () : Entry =
   field_cmd         = Unit_id
 };
 
+val completeness_of_F_axm_entry = semantic_completeness_of_F_axm_entry;
+
+
 fun negation_completeness_of_F_axm_entry () : Entry =
 {
   field_title       = (
@@ -1619,6 +1634,16 @@ fun v_universe_thm_entry () : Entry =
 };
 
 (** Backup axiom entry for 3.69 (retained as an axiom too, just in case) **)
+fun v_universe_axm_backup_entry () : Entry =
+{
+  field_title       = (
+      "The class of all sets is a universe (backup axiom)"
+    ),
+  field_yty         = YAxm,
+  field_data        = DFm (v_universe_thm_entry_fm),
+  field_opt_comment = SOME "Backup axiom form (PVUniverseAx_prf / VUniverseAx) retained alongside the formal kernel theorem v_universe_thm_entry.",
+  field_cmd         = Unit_id
+};
 (*
 fun _entry () : Entry =
 {
@@ -1666,6 +1691,8 @@ fun class_comprehension_meta_axm_entry () : Entry = (
   field_cmd         = class_comprehension_meta_axm_entry_cmd
 });
 
+
+fun toend s = s;
 
 fun uniq_def_entry () : Entry =
 {

@@ -17,6 +17,8 @@ https://en.wikipedia.org/wiki/Sequent_calculus
    hook must never turn Top and Bot into equal premises (MP/Cut/OrL). *)
 fun Ctx_eq (c1:Ctx) (c2:Ctx) : bool = (c1=c2);
 fun Ctx_Expression_eq (c1:Ctx.Expression) (c2:Ctx.Expression) : bool = (c1=c2);
+fun Truth_Expression_Expression_eq (c1:Truth.Expression.Expression) (c2:Truth.Expression.Expression) : bool = (c1=c2);
+
 (* D6: contexts are compared as sets (04_subst.ML, ctx_list_same_set). *)
 fun Ctx_eq ((XCtx c1):Ctx) ((XCtx c2):Ctx) : bool = ctx_list_same_set c1 c2;
 
@@ -684,6 +686,41 @@ val Eau = EInject (HI IpEau);
 val Tau = EInject (HI IpTau);
 
 
+fun SubDef_Stmt_Expression
+  (LVariable_id A':LVariable)
+  (LVariable_id B':LVariable)
+  (LVariable_id x':LVariable)
+  : Stmt.Expression = (
+  if (x'=A') orelse (x'=B') then
+      ERROR ("SubDef: " ^ "this bound variable can't be used.")
+  else
+      let
+        val x = (CEVar x')
+        val A = (CEVar A')
+        val B = (CEVar B')
+      in
+        Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Fora (TyVariable_id (A',TClass)) (Fora (TyVariable_id (B',TClass)) (Iff (Sub A B) (Fora (TyVariable_id (x',TClass)) (Impl (In x A) (In x B)))))))
+      end
+);
+
+
+fun SetDef_Stmt_Expression
+  (LVariable_id B':LVariable)
+  (LVariable_id x':LVariable)
+  : Stmt.Expression = (
+  if (x'=B') then
+      ERROR ("SetDef: " ^ "this bound variable can't be used.")
+      (* can be "x' should be not free in class B" *)
+  else
+      let
+        val x = (CEVar x')
+        val B = (CEVar B')
+      in
+        Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Fora (TyVariable_id (B',TClass)) (Iff (Set B) (Exis (TyVariable_id (x',TClass)) (In B x)))))
+      end
+);
+
+
 (**
 Other rules
 **)
@@ -836,6 +873,19 @@ fun IffDef_Stmt_Expression
 
 
 (* forall A: forall B: (A=B <-> ((A \226\138\134 B)/\(B \226\138\134 A)) ) *)
+fun EqDef_Stmt_Expression
+  (LVariable_id A': LVariable)
+  (LVariable_id B': LVariable)
+  : Stmt.Expression = (
+  let
+    val A = CEVar A'
+    val B = CEVar B'
+  in
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Fora (TyVariable_id (A',TClass)) (Fora (TyVariable_id (B',TClass)) (Eq A B <-> ((Sub A B)/\(Sub B A)) ))))
+  end
+);
+
+
 (*|-forall W: P
  -------------
  |- P[Y/W]
@@ -885,6 +935,23 @@ fun EpsIndAx_Stmt_Expression (K:Class.Expression) : Stmt.Expression =
 (** Rule: PowSetAx **)
 fun PowSetAx_Stmt_Expression (A:Class.Expression) : Stmt.Expression =
   Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Impl (Set A) (Set (Power A))))
+;
+
+(** Rule: PowDef **)
+fun PowDef_Stmt_Expression (LVariable_id v:LVariable)(K:Class.Expression) : Stmt.Expression =
+(*   (Class_Expression_isFree bovar v K)  ->  ((v.K) constant expression)
+sic! it may be enough, but is not computabely or even , since
+((v.K) constant) <-> exists (z.(forall v.(z=K))) ??
+ forall v : (K unique).
+
+ We have lots of unspecified classes, just because (t exists) <-> T, by construction.
+
+
+*)
+  if (Class.Expression.isFree (isFree_cons [] (TyVariable_id (v,TClass)) Nat.zero) K) then
+    ERROR "PowDef: variable should be fresh"
+  else
+    Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Eq (Power K) (Class (LVariable_id v) (Sub (CEVar v) K))))
 ;
 
 (** =========================================================================

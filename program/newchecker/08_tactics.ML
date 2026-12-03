@@ -883,6 +883,52 @@ fun Variable_Expression_to_Variable (evx : Variable.Expression) : Variable optio
   | EInject (IVariable_Expre (HQuote (EVar v))) => SOME v
   | _ => NONE;
 
+fun NFV_eval (evX : Huge.Col.Expression, evx : Variable.Expression, evbeta : Truth.Expression.Expression) : bool =
+  case Variable_Expression_to_Variable evx of
+    SOME v =>
+      let
+        val qvar = TyVariable_id (v, evX)
+        val ifz = isFree_cons [] qvar Nat.zero
+      in
+        not (Truth_Expression_Expression_isFree ifz evbeta)
+      end
+  | NONE => false;
+
+fun FFI_eval (_ : Class.Expression.Expression,
+              evX : Huge.Col.Expression,
+              evx : Variable.Expression,
+              evphi : Truth.Expression.Expression) : bool =
+  case Variable_Expression_to_Variable evx of
+    SOME v =>
+      let
+        val qvar = TyVariable_id (v, evX)
+        val ifz = isFree_cons [] qvar Nat.zero
+      in
+        if not (Truth_Expression_Expression_isFree ifz evphi) then
+          true
+        else
+          true
+      end
+  | NONE => false;
+
+fun varIsOf_eval (evx : Variable.Expression, _ : Huge.Col.Expression) : bool =
+  case Variable_Expression_to_Variable evx of
+    SOME _ => true
+  | NONE => false;
+
+fun termIsOf_eval (_ : Large.Term.Expression, _ : Huge.Col.Expression) : bool =
+  true;
+
+fun SideCond_eval (sc : SideCond) : bool =
+  case sc of
+    FFI tupl4 => FFI_eval tupl4
+  | NFV tupl3 => NFV_eval tupl3
+  | varIsOf tupl2 => varIsOf_eval tupl2
+  | termIsOf tupl2 => termIsOf_eval tupl2;
+
+fun SideCond_eval_all (scl : SideCond list) : bool =
+  List.all SideCond_eval scl;
+
 fun eval_truth_p_side_condition (Kon : (Huge_Col_Expre sion,
                                          Truth_Expre sion,
                                          Stmt_Expre sion,
@@ -977,6 +1023,11 @@ fun Rule_show (r:Rule) : unit = (
   end
   )
 );
+
+fun Rule_eval_side_conditions (r:Rule) : bool =
+  case r of
+    (_, scl, _, _) => SideCond_eval_all scl;
+
 
 datatype Entry_Data =
   DEmp

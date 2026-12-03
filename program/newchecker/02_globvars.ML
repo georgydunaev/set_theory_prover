@@ -151,7 +151,18 @@ end;
 unmute ();
 
 (* STRANGE: *)
+val boxedA =
+  (EVar GlobVar.vA);
+val boxedA_Expression =
+  (EInject (HHI (OpConstructor (UExpression boxedA))));
+
 (* GOOD: *)
+val lazyboxedA =
+  ((EAnti) (EVar GlobVar.vA));
+val lazyboxedA_Expression =
+  (EInject (HHI (OpConstructor (UExpression lazyboxedA))));
+
+
 fun Ctx_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
 
 fun Ctx_Expression_isEmpty (gt:Ctx.Expression) : bool = (
@@ -181,6 +192,15 @@ fun  LBind x y = ( LBound_id ( (x,y)));
 fun TyBind x y = (TyBound_id ( (x,y)));
 
 
+fun Bind0 (v:Variable) (f:Truth.Expression)
+: Truth.Expression LBound =
+(
+  (* (EInject (HLD (LBound *)
+  (LBind (LVariable_id v) f)
+  (* ))) *)
+);
+
+fun LPrediBind v f = LPredicate_id (LTpDef (Bind0 v f));
 (* OR
 fun predBind  v f =  EInject (HLD (LBound_id (LBind (v, f))));?*)
 
@@ -218,6 +238,7 @@ fun destHPSymClass1 (name : string) (f : Truth.Expre) : Class.Expression option 
 val HPEq    : Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "Eq";
 val destHPEq = destHPSymClass2 "Eq";
 val HPLess  : Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "Less";
+val destHPLess = destHPSymClass2 "Less";
 val HPSub   : Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "Sub";
 val destHPSub = destHPSymClass2 "Sub";
 val HPLessEq: Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "LessEq";
@@ -256,6 +277,7 @@ val HPExis     : Fm_TyBound_t -> Truth.Expre = HP o TpExis ;
    and DefExistsUnique (06_definitions.ML); the constructors TpUniq / TpExisUniq are retired. *)
 val HPUniq     : Fm_TyBound_t -> Truth.Expre = fn b => HP (TpBinder ("AtMostOne", b));
 val HPExisUniq : Fm_TyBound_t -> Truth.Expre = fn b => HP (TpBinder ("ExistsUnique", b));
+fun HPBinder (name : string) (b : Fm_TyBound_t) : Truth.Expre = HP (TpBinder (name, b));
 val HPHolds    : Stmt.Expression -> Truth.Expre = HP o TpHolds;
 val HPFFI      : Large.Term.Expression * Large.Term.Expression * Variable.Expression -> Truth.Expre = HP o TpFFI;
 val HPIFV      : Variable.Expression * Large.Term.Expression -> Truth.Expre = HP o TpIFV;
@@ -391,12 +413,77 @@ val FUniq_FmTyBound_Truth_Expression     : Fm_TyBound_t -> Truth.Expression = FU
 val FExisUniq_FmTyBound_Truth_Expression : Fm_TyBound_t -> Truth.Expression = FExisUniq;
 val FHolds_Stmt_Truth_Expression         : Stmt.Expression -> Truth.Expression = FHolds;
 val FFFI_LargeTerm_LargeTerm_Variable_Truth_Expression : Large.Term.Expression * Large.Term.Expression * Variable.Expression -> Truth.Expression = FFFI;
+fun HPFFI_Term_Variable_Term (t : Large.Term.Expression, x : Variable.Expression, phi : Large.Term.Expression) : Truth.Expre =
+  HP (TpFFI (phi, t, x));
 fun FFFI_Term_Variable_Term_Truth_Expression (t : Large.Term.Expression, x : Variable.Expression, phi : Large.Term.Expression) : Truth.Expression =
   FFFI (phi, t, x);
 val FIFV_Variable_LargeTerm_Truth_Expression : Variable.Expression * Large.Term.Expression -> Truth.Expression = FIFV;
 val FCtxIFV_Variable_LargeObj_Truth_Expression : Variable.Expression * Large.Obj.Expression -> Truth.Expression = FCtxIFV;
 
 (* Descriptive & conservative-symbol Stage 1a/1b/1c Truth.Expression (= Fm) constructors: *)
+val FIsSet    : Class.Expression -> Truth.Expression = FSet;
+val FIsSet_Class_Truth_Expression : Class.Expression -> Truth.Expression = FSet_Class_Truth_Expression;
+val FIsProper : Class.Expression -> Truth.Expression = FProper;
+val FIsProper_Class_Truth_Expression : Class.Expression -> Truth.Expression = FProper_Class_Truth_Expression;
+val FTransitive : Class.Expression -> Truth.Expression = FTrans;
+val FTransitive_Class_Truth_Expression : Class.Expression -> Truth.Expression = FTrans_Class_Truth_Expression;
+val FOrdinal  : Class.Expression -> Truth.Expression = FOrd;
+val FOrdinal_Class_Truth_Expression : Class.Expression -> Truth.Expression = FOrd_Class_Truth_Expression;
+val FInductive : Class.Expression -> Truth.Expression = FInd;
+val FInductive_Class_Truth_Expression : Class.Expression -> Truth.Expression = FInd_Class_Truth_Expression;
+val FCardinal : Class.Expression -> Truth.Expression = FCard;
+val FCardinal_Class_Truth_Expression : Class.Expression -> Truth.Expression = FCard_Class_Truth_Expression;
+val FIsSingleton : Class.Expression -> Truth.Expression = FSingleton;
+val FIsSingleton_Class_Truth_Expression : Class.Expression -> Truth.Expression = FSingleton_Class_Truth_Expression;
+val FFlatProper : Class.Expression -> Truth.Expression = FFlat;
+val FFlatProper_Class_Truth_Expression : Class.Expression -> Truth.Expression = FFlat_Class_Truth_Expression;
+val FFunction : Class.Expression -> Truth.Expression = FFunc;
+val FFunction_Class_Truth_Expression : Class.Expression -> Truth.Expression = FFunc_Class_Truth_Expression;
+val FCardLeq  : Class.Expression * Class.Expression -> Truth.Expression = FLessEq;
+val FCardLeq_Class_Class_Truth_Expression : Class.Expression * Class.Expression -> Truth.Expression = FLessEq_Class_Class_Truth_Expression;
+val FCardLt   : Class.Expression * Class.Expression -> Truth.Expression = FLess;
+val FCardLt_Class_Class_Truth_Expression : Class.Expression * Class.Expression -> Truth.Expression = FLess_Class_Class_Truth_Expression;
+
+val HPSemiSingleton : Class.Expression -> Truth.Expre =
+  fn s => HP (TpSymbol ("semi-singleton", true, [class_expr_to_large_obj s]));
+val FSemiSingleton : Class.Expression -> Truth.Expression = Fm_id o EInject o HPSemiSingleton;
+val FSemiSingleton_Class_Truth_Expression : Class.Expression -> Truth.Expression = FSemiSingleton;
+
+val HPNatModel : Class.Expression -> Truth.Expre =
+  fn M => HP (TpSymbol ("NatModel", false, [class_expr_to_large_obj M]));
+val FNatModel : Class.Expression -> Truth.Expression = Fm_id o EInject o HPNatModel;
+val FNatModel_Class_Truth_Expression : Class.Expression -> Truth.Expression = FNatModel;
+
+val HPLimitOrd : Class.Expression -> Truth.Expre =
+  fn A => HP (TpSymbol ("LimitOrd", false, [class_expr_to_large_obj A]));
+val FLimitOrd : Class.Expression -> Truth.Expression = Fm_id o EInject o HPLimitOrd;
+val FLimitOrd_Class_Truth_Expression : Class.Expression -> Truth.Expression = FLimitOrd;
+
+val HPIndexedUnionClosed : Class.Expression -> Truth.Expre =
+  fn U => HP (TpSymbol ("IndexedUnionClosed", false, [class_expr_to_large_obj U]));
+val FIndexedUnionClosed : Class.Expression -> Truth.Expression = Fm_id o EInject o HPIndexedUnionClosed;
+val FIndexedUnionClosed_Class_Truth_Expression : Class.Expression -> Truth.Expression = FIndexedUnionClosed;
+
+val HPVStageLaws : Class.Expression -> Truth.Expre =
+  fn V => HP (TpSymbol ("VStageLaws", false, [class_expr_to_large_obj V]));
+val FVStageLaws : Class.Expression -> Truth.Expression = Fm_id o EInject o HPVStageLaws;
+val FVStageLaws_Class_Truth_Expression : Class.Expression -> Truth.Expression = FVStageLaws;
+
+val HPSemiSub : Class.Expression * Class.Expression -> Truth.Expre =
+  fn (s, B) => HP (TpSymbol ("sss", true, [class_expr_to_large_obj s, class_expr_to_large_obj B]));
+val FSemiSub : Class.Expression * Class.Expression -> Truth.Expression = Fm_id o EInject o HPSemiSub;
+val FSemiSub_Class_Class_Truth_Expression : Class.Expression * Class.Expression -> Truth.Expression = FSemiSub;
+
+val HPSetRankLaws : Class.Expression * Class.Expression -> Truth.Expre =
+  fn (R, V) => HP (TpSymbol ("SetRankLaws", false, [class_expr_to_large_obj R, class_expr_to_large_obj V]));
+val FSetRankLaws : Class.Expression * Class.Expression -> Truth.Expression = Fm_id o EInject o HPSetRankLaws;
+val FSetRankLaws_Class_Class_Truth_Expression : Class.Expression * Class.Expression -> Truth.Expression = FSetRankLaws;
+
+val HPTransfiniteApprox : Class.Expression * Class.Expression -> Truth.Expre =
+  fn (G, g) => HP (TpSymbol ("TransfiniteApprox", false, [class_expr_to_large_obj G, class_expr_to_large_obj g]));
+val FTransfiniteApprox : Class.Expression * Class.Expression -> Truth.Expression = Fm_id o EInject o HPTransfiniteApprox;
+val FTransfiniteApprox_Class_Class_Truth_Expression : Class.Expression * Class.Expression -> Truth.Expression = FTransfiniteApprox;
+
 (*
 newchecker.ML:1400: error: Type error in function application.
    Function: FFora :
@@ -435,6 +522,7 @@ fun Power t     = CPower t    ;
 fun Image t1 t2 = CImage (t1, t2);
 val Sets        = CSets       ;
 
+fun  Class_Expression_eq (t1: Class.Expression) (t2: Class.Expression) : bool = (t1 = t2)
 fun   Truth_Expression_eq (f1:  Truth.Expression) (f2:  Truth.Expression) : bool = (f1 = f2)
 fun Theory_Expression_eq (h1:Theory.Expression) (h2:Theory.Expression) : bool = (h1 = h2)
 
@@ -470,6 +558,16 @@ fun Func t     = FFunc t;
       \forall x, \varphi(x)  :\equiv  \forall (x:Class), \varphi(x)
       \exists x, \varphi(x)  :\equiv  \exists (x:Class), \varphi(x)
 **)
+fun Fora_default (v:Variable) (f:Truth.Expression) : Truth.Expression =
+  Fora (TyVariable_id (v, TClass)) f;
+fun Exis_default (v:Variable) (f:Truth.Expression) : Truth.Expression =
+  Exis (TyVariable_id (v, TClass)) f;
+
+fun Fora_in (v:Variable, y:Class.Expression) (f:Truth.Expression) : Truth.Expression =
+  Fora (TyVariable_id (v, TClass)) (Impl (In (EVar v) y) f);
+fun Exis_in (v:Variable, y:Class.Expression) (f:Truth.Expression) : Truth.Expression =
+  Exis (TyVariable_id (v, TClass)) (And (In (EVar v) y) f);
+
 val EmptySet = CEmptySet;
 fun Power t  = (CPower (t));
 val Sets     = CSets    ;
@@ -575,6 +673,16 @@ fun IffDef_prf A B   = Prf_id (PIffDef_prf (A,B));
 fun SubDef_prf A B x = Prf_id (PKernelDef_prf ("DefSubclass", [A, B, x]));
 fun SetDef_prf B x   = Prf_id (PKernelDef_prf ("DefIsSet", [B, x]));
 fun PowClassDef_prf K x = Prf_id (PKernelDef_prf ("DefPowerClass", [K, x]));
+fun UnivClassDef_prf x = Prf_id (PKernelDef_prf ("DefUniversalClass", [x]));
+fun TransDef_prf A B = Prf_id (PKernelDef_prf ("DefTransitiveClass", [A, B]));
+fun HereditaryDef_prf A B X = Prf_id (PKernelDef_prf ("DefHereditaryClass", [A, B, X]));
+fun PowerfulDef_prf U B = Prf_id (PKernelDef_prf ("DefPowerfulClass", [U, B]));
+fun PairfulDef_prf U A B = Prf_id (PKernelDef_prf ("DefPairfulClass", [U, A, B]));
+fun TightDef_prf U B = Prf_id (PKernelDef_prf ("DefTightClass", [U, B]));
+fun UniverseDef_prf U = Prf_id (PKernelDef_prf ("DefGrothendieckUniverse", [U]));
+fun SemiSingletonDef_prf s x y = Prf_id (PKernelDef_prf ("DefSemiSingleton", [s, x, y]));
+fun SemiSingletonSubclassDef_prf s A = Prf_id (PKernelDef_prf ("DefSemiSingletonSubclass", [s, A]));
+fun NatModelDef_prf M n = Prf_id (PKernelDef_prf ("DefNaturalNumberModels", [M, n]));
 fun KernelDef_prf nm vars = Prf_id (PKernelDef_prf (nm, vars));
 fun LeftInSoundAx_prf X Y Z = Prf_id (PLeftInSoundAx_prf (X, Y, Z));
 fun RightInSoundAx_prf X Y W = Prf_id (PRightInSoundAx_prf (X, Y, W));
@@ -601,6 +709,9 @@ Write a proof
 
 
 (**  Fresh variable finding **)
+fun Truth_Expression_fresh (_:Truth.Expression) : Variable =
+  raise(excErr "implement DeBruijn indeces instead");
+
 fun take_fresh (freshv:Variable list ref) : Variable =
   case (!freshv) of
     [] =>  raise(excErr "Not enough fresh variables given!")

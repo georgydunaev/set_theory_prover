@@ -57,6 +57,7 @@ PolyML.Compiler.reportDiscardNonUnit  := true;
 
 
 val eClassSubst  = "Variables in the class are bounded by a quantifier.";
+val eTruth_ExpressionNotFound  = "Formula not found in ctx.";
 val eBadSimSubst = "Bad simultaneous substitution.";
 
 val show_tests = false;
