@@ -5,8 +5,9 @@
   FEATURES & GUARANTEES:
   1. Capture-Avoiding Substitution: Detects variable capture and performs
      alpha-renaming of binders to guaranteed fresh names.
-  2. Total Fuel-Bounded Evaluation: Guarantees termination by limiting WHNF
-     reduction steps (default 20,000 fuel steps), preventing infinite loops.
+  2. Fuel-Bounded Evaluation: WHNF reduction stops with the exception EvalFuelExhausted
+     after 20,000 steps (M5, 2026-12-03), so evaluation terminates and never returns a
+     partly evaluated term.
   3. Sound Alpha-Equivalence: Compares bound scopes via de Bruijn variable
      correspondence environments without variable conflation.
 **)
@@ -35,8 +36,6 @@ struct
     | Sigma (x, a, b) =>
         freeVars a @ List.filter (fn y => y <> x) (freeVars b)
     | Id (a, u, v) => freeVars a @ freeVars u @ freeVars v
-    | Refine (x, a, p) =>
-        freeVars a @ List.filter (fn y => y <> x) (freeVars p)
     | Lam (x, a, b) =>
         freeVars a @ List.filter (fn y => y <> x) (freeVars b)
     | App (e1, e2) => freeVars e1 @ freeVars e2
@@ -107,22 +106,6 @@ struct
           end
     | Id (a, u, v) =>
         Id (subst x replacement a, subst x replacement u, subst x replacement v)
-    | Refine (y, a, p) =>
-        if x = y then Refine (y, subst x replacement a, p)
-        else
-          let
-            val replFVs = freeVars replacement
-          in
-            if List.exists (fn fv => fv = y) replFVs andalso List.exists (fn fv => fv = x) (freeVars p) then
-              let
-                val y' = fresh y (replFVs @ freeVars p)
-                val p' = subst y (Var y') p
-              in
-                Refine (y', subst x replacement a, subst x replacement p')
-              end
-            else
-              Refine (y, subst x replacement a, subst x replacement p)
-          end
     | Lam (y, a, body) =>
         if x = y then Lam (y, subst x replacement a, body)
         else
@@ -167,12 +150,17 @@ struct
               Let (y, subst x replacement ty, subst x replacement e1, subst x replacement e2)
           end
 
+  (* [WHY] M5 (operator 2026-12-03, ticket #8136): running out of steps is an error.  Until then
+     evaluation returned the term reached, so a conversion check could compare a partly
+     evaluated term without saying so.  Raising keeps conv sound and makes the limit visible. *)
+  exception EvalFuelExhausted of int
+
   (* Step-bounded weak-head normal form (WHNF) evaluation *)
   fun evalFuel (fuel: int) (env: Env) (t: Term) : Term =
     let
       val budget = ref fuel
       fun step (cur: Term) : Term =
-        if !budget <= 0 then cur (* Halts on fuel exhaustion, preventing infinite loops *)
+        if !budget <= 0 then raise EvalFuelExhausted fuel
         else
           let
             val _ = budget := !budget - 1
@@ -200,8 +188,9 @@ struct
                       step (Fst e2')
                   | Const "snd" =>
                       step (Snd e2')
-                  | App (Const "Pair", a) =>
-                      step (App (App (Const "DunaevPair", a), e2'))
+                  (* [WHY] M1 (2026-12-03): the pair (a, b) is no longer rewritten here to
+                     DunaevPair a b; it is the registered operator definition Pair below, so
+                     it is listed in the definition footprint like every other definition. *)
                   (* [WHY] Membership in EmptySet and V is no longer built in here: it is the
                      registered definitions In_EmptySet and In_V (definitionTable, #8096 step 2),
                      unfolded by conv like every other definition. *)
@@ -250,7 +239,6 @@ struct
             | Pi (x, a, b) => Pi (x, step a, step b)
             | Sigma (x, a, b) => Sigma (x, step a, step b)
             | Id (a, u, v) => Id (step a, step u, step v)
-            | Refine (x, a, p) => Refine (x, step a, step p)
             | other => other
           end
     in
@@ -299,9 +287,6 @@ struct
         alphaEqEnv renaming a1 a2 andalso
         alphaEqEnv renaming u1 u2 andalso
         alphaEqEnv renaming v1 v2
-    | (Refine (x, a1, p1), Refine (y, a2, p2)) =>
-        alphaEqEnv renaming a1 a2 andalso
-        alphaEqEnv ((x, y) :: renaming) p1 p2
     | (Lam (x, a1, b1), Lam (y, a2, b2)) =>
         alphaEqEnv renaming a1 a2 andalso
         alphaEqEnv ((x, y) :: renaming) b1 b2
@@ -366,6 +351,7 @@ struct
     | DefMemberTyped of string * Term list * Term   (* membership definition whose parameters
                                                        are not all classes (types listed) *)
     | DefClass of string * Term                     (* a class constant defined as a class term *)
+    | DefOperator of string * int * Term            (* c %1 ... %n == body, a class term (M1) *)
 
   local
     fun v i = Var ("%" ^ Int.toString i)
@@ -380,6 +366,9 @@ struct
     fun dp a b = App (App (Const "DunaevPair", a), b)
   in
     val definitionTable : Definition list = [
+      (* [WHY] M1: the class pair is the Dunaev pair, as in MKTD1 (3.76); before 2026-12-03 eval
+         rewrote it silently. *)
+      DefOperator ("Pair", 2, dp (v 1) (v 2)),
       DefPred ("Set", 1, existsP ("Y", TClass, inT (v 1) (Var "Y"))),
       DefPred ("Proper", 1, impl (App (Const "Set", v 1), Const "False")),
       DefPred ("Subset", 2, Pi ("z", TClass, impl (inT (Var "z") (v 1), inT (Var "z") (v 2)))),
@@ -427,6 +416,46 @@ struct
     | definitionName (DefPairMember (c, _, _)) = "InPair_" ^ c
     | definitionName (DefMemberTyped (c, _, _)) = "In_" ^ c
     | definitionName (DefClass (c, _)) = c
+    | definitionName (DefOperator (c, _, _)) = c
+
+  (* the head constant a definition defines, and its body (for the load-time checks of M1) *)
+  fun definitionHead (DefPred (c, _, _)) = c
+    | definitionHead (DefMember (c, _, _)) = c
+    | definitionHead (DefPairMember (c, _, _)) = c
+    | definitionHead (DefMemberTyped (c, _, _)) = c
+    | definitionHead (DefClass (c, _)) = c
+    | definitionHead (DefOperator (c, _, _)) = c
+  fun definitionBody (DefPred (_, _, b)) = b
+    | definitionBody (DefMember (_, _, b)) = b
+    | definitionBody (DefPairMember (_, _, b)) = b
+    | definitionBody (DefMemberTyped (_, _, b)) = b
+    | definitionBody (DefClass (_, b)) = b
+    | definitionBody (DefOperator (_, _, b)) = b
+  (* template parameter names a body may use free *)
+  fun definitionParams (DefPred (_, n, _)) = List.tabulate (n, fn i => "%" ^ Int.toString (i + 1))
+    | definitionParams (DefMember (_, n, _)) = "%0" :: List.tabulate (n, fn i => "%" ^ Int.toString (i + 1))
+    | definitionParams (DefPairMember (_, n, _)) = ["%x", "%y"] @ List.tabulate (n, fn i => "%" ^ Int.toString (i + 1))
+    | definitionParams (DefMemberTyped (_, tys, _)) = "%0" :: List.tabulate (List.length tys, fn i => "%" ^ Int.toString (i + 1))
+    | definitionParams (DefClass _) = []
+    | definitionParams (DefOperator (_, n, _)) = List.tabulate (n, fn i => "%" ^ Int.toString (i + 1))
+
+  (* constants occurring in a term *)
+  fun constsOf (t: Term) : string list =
+    case t of
+      Const c => [c]
+    | Succ n => constsOf n
+    | Pi (_, a, b) => constsOf a @ constsOf b
+    | Sigma (_, a, b) => constsOf a @ constsOf b
+    | Id (a, u, w) => constsOf a @ constsOf u @ constsOf w
+    | Lam (_, a, b) => constsOf a @ constsOf b
+    | App (e1, e2) => constsOf e1 @ constsOf e2
+    | Pair (e1, e2) => constsOf e1 @ constsOf e2
+    | Fst e => constsOf e
+    | Snd e => constsOf e
+    | Refl e => constsOf e
+    | NatRec (p, b, s, target) => constsOf p @ constsOf b @ constsOf s @ constsOf target
+    | Let (_, ty, e1, e2) => constsOf ty @ constsOf e1 @ constsOf e2
+    | _ => []
 
   (* head constant and arguments of an application spine *)
   fun spine (App (f, a)) = (case spine f of SOME (c, args) => SOME (c, args @ [a]) | NONE => NONE)
@@ -479,6 +508,10 @@ struct
                                   then SOME (instantiate body (("%0", z) :: paramBinds args)) else NONE
              | NONE => NONE)
         | (DefClass (c, body), Const c') => if c = c' then SOME body else NONE
+        | (DefOperator (c, n, body), _) =>
+            (case spine t of
+               SOME (c', args) => if c' = c andalso List.length args = n then SOME (instantiate body (paramBinds args)) else NONE
+             | NONE => NONE)
         | (DefMemberTyped (c, tys, body), App (App (Const "In", z), opT)) =>
             (case spine opT of
                SOME (c', args) => if c' = c andalso List.length args = List.length tys
@@ -505,7 +538,6 @@ struct
     | Pi (x, a, b) => Pi (x, unfoldDefs a, unfoldDefs b)
     | Sigma (x, a, b) => Sigma (x, unfoldDefs a, unfoldDefs b)
     | Id (a, u, v) => Id (unfoldDefs a, unfoldDefs u, unfoldDefs v)
-    | Refine (x, a, p) => Refine (x, unfoldDefs a, unfoldDefs p)
     | Lam (x, a, b) => Lam (x, unfoldDefs a, unfoldDefs b)
     | App (e1, e2) =>
         (* an argument may unfold into a definitional redex (z in V, V := Kappa ...) *)

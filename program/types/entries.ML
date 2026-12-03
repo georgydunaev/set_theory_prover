@@ -23,7 +23,6 @@ fun A01_axm_entry () : Entry = (
 });
 
 
-
 fun A02_axm_entry () : Entry = (
 {
   field_title       = "A02",
@@ -32,7 +31,6 @@ fun A02_axm_entry () : Entry = (
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
 
 
 fun A03_axm_entry () : Entry = (
@@ -45,7 +43,6 @@ fun A03_axm_entry () : Entry = (
 });
 
 
-
 fun A04_axm_entry () : Entry = (
 {
   field_title       = "A04",
@@ -54,7 +51,6 @@ fun A04_axm_entry () : Entry = (
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
 
 
 fun A05_axm_entry () : Entry = (
@@ -67,7 +63,6 @@ fun A05_axm_entry () : Entry = (
 });
 
 
-
 fun A06_axm_entry () : Entry = (
 {
   field_title       = "A06",
@@ -76,7 +71,6 @@ fun A06_axm_entry () : Entry = (
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
 
 
 fun A07_axm_entry () : Entry = (
@@ -89,7 +83,6 @@ fun A07_axm_entry () : Entry = (
 });
 
 
-
 fun A08_axm_entry () : Entry = (
 {
   field_title       = "A08",
@@ -98,7 +91,6 @@ fun A08_axm_entry () : Entry = (
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
 
 
 fun A09_axm_entry () : Entry = (
@@ -111,7 +103,6 @@ fun A09_axm_entry () : Entry = (
 });
 
 
-
 fun A10_axm_entry () : Entry = (
 {
   field_title       = "A10",
@@ -122,7 +113,6 @@ fun A10_axm_entry () : Entry = (
 });
 
 
-
 fun A11_axm_entry () : Entry = (
 {
   field_title       = "A11",
@@ -131,7 +121,6 @@ fun A11_axm_entry () : Entry = (
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 });
-
 
 
 fun A12_axm_entry () : Entry = (
@@ -184,7 +173,6 @@ fun D1_axm_entry () : Entry =
 };
 
 
-
 fun FI_rul_entry () : Entry =
 {
   field_title       = "Forall Instantiation",
@@ -193,7 +181,6 @@ fun FI_rul_entry () : Entry =
   field_opt_comment = SOME ("Inference rule schema (0-premise Hilbert-style axiom schema) of Universal Instantiation ((" ^ gForAll ^ "(x:X)" ^ gMathBoldSmallPhi ^ ") " ^ gEmDash ^ gRightwardsArrow ^ " " ^ gMathBoldSmallPhi ^ "[t/x], i.e., ((forall (x:X) phi) -> phi[t/x])) with substitution side condition Fm.FFI((t:X.Expression), x, " ^ gMathBoldSmallPhi ^ ")."),
   field_cmd         = Unit_id
 };
-
 
 
 fun EI_rul_entry () : Entry =
@@ -206,7 +193,6 @@ fun EI_rul_entry () : Entry =
 };
 
 
-
 fun FA_rul_entry () : Entry =
 {
   field_title       = "Forall Abstraction",
@@ -215,7 +201,6 @@ fun FA_rul_entry () : Entry =
   field_opt_comment = SOME (("Bernays' first quantifier rule, stated for theorems (empty context " ^ gGreekCapGamma ^ " = []). With a non-empty context the kernel rule also requires that x is not free in " ^ gGreekCapGamma ^ " (" ^ gNotSign ^ "Ctx.IFV(x, " ^ gGreekCapGamma ^ ")).")),
   field_cmd         = Unit_id
 };
-
 
 
 fun EA_rul_entry () : Entry =
@@ -237,7 +222,6 @@ fun Generalisation_rul_entry () : Entry =
   field_opt_comment = SOME (("Stated for theorems (empty context, where " ^ gNotSign ^ "Ctx.IFV(x, []) holds trivially). It is derivable from 1.13 and 2.04 with " ^ gMathBoldSmallBeta ^ " := " ^ gDownTack ^ ". For a non-empty context " ^ gGreekCapGamma ^ " see 4.02, which requires " ^ gNotSign ^ "Ctx.IFV(v, " ^ gGreekCapGamma ^ ").")),
   field_cmd         = Unit_id
 };
-
 
 
 (*** 3) Set/class-theoretic foundations of mathematics ***)
@@ -275,7 +259,6 @@ fun isSet_def_entry () : Entry = (
 });
 
 
-
 fun isProper_def_entry () : Entry = (
 {
   field_title       = (
@@ -299,7 +282,6 @@ fun empty_set_def_entry () : Entry = (
 });
 
 
-
 fun universal_class_def_entry () : Entry =
 {
   field_title       = "Universal class",
@@ -308,11 +290,6 @@ fun universal_class_def_entry () : Entry =
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-
-
-
-
 
 
 fun subclass_def_entry () : Entry =
@@ -327,7 +304,6 @@ fun subclass_def_entry () : Entry =
 };
 
 
-
 fun emptyset_is_subclass_thm_entry () : Entry =
 {
   field_title       = (
@@ -340,7 +316,6 @@ fun emptyset_is_subclass_thm_entry () : Entry =
   field_opt_comment = SOME "Derived theorem in MKTD1 from DefSubclass, DefEmptySet, and AxmPropExFalso; checked in MKTD2 as thm_26_emptyset_is_subclass and thm_95_emptyset_subset_all.",
   field_cmd         = Unit_id
 };
-
 
 
 fun left_in_sound_axm_entry () : Entry =
@@ -358,7 +333,6 @@ fun left_in_sound_axm_entry () : Entry =
 };
 
 
-
 fun right_in_sound_axm_entry () : Entry =
 {
   field_title       = (
@@ -371,8 +345,6 @@ fun right_in_sound_axm_entry () : Entry =
   field_opt_comment = SOME (("Equal classes belong to the same classes. The names of 3.08 and 3.09 (LeftIn, RightIn) do not refer to the side of " ^ gElementOf ^ " on which X and Y stand.")),
   field_cmd         = Unit_id
 };
-
-
 
 
 fun extensionality_axm_entry () : Entry =
@@ -389,7 +361,6 @@ fun extensionality_axm_entry () : Entry =
 };
 
 
-
 fun intensionality_axm_entry () : Entry =
 {
   field_title       = (
@@ -398,12 +369,11 @@ fun intensionality_axm_entry () : Entry =
         )
       ^ "(admissible)"
     ),
-  field_yty         = YThm(**YAxm**),
+  field_yty         = YThm,
   field_data        = DFm (intensionality_axm_fm),
   field_opt_comment = SOME (("Take W := {u | u = X}. X is a set, so X " ^ gElementOf ^ " W; hence Y " ^ gElementOf ^ " W, that is Y = X.")),
   field_cmd         = Unit_id
 };
-
 
 
 fun heredity_axm_entry () : Entry =
@@ -419,7 +389,6 @@ fun heredity_axm_entry () : Entry =
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
 
 
 fun exponent_axm_entry () : Entry =
@@ -446,8 +415,6 @@ fun power_class_def_entry () : Entry =
 };
 
 
-
-
 fun regularity_axm_entry () : Entry =
 {
   field_title       = (
@@ -463,10 +430,6 @@ fun regularity_axm_entry () : Entry =
 };
 
 
-
-
-
-
 fun hereditary_def_entry () : Entry =
 {
   field_title       = (
@@ -480,7 +443,6 @@ fun hereditary_def_entry () : Entry =
 };
 
 
-
 fun powerful_def_entry () : Entry =
 {
   field_title       = (
@@ -492,7 +454,6 @@ fun powerful_def_entry () : Entry =
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
 
 
 fun pairful_def_entry () : Entry =
@@ -520,7 +481,6 @@ fun tight_def_entry () : Entry =
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
 
 
 fun on_def_entry () : Entry =
@@ -559,7 +519,6 @@ fun big_domain_def_entry () : Entry =
 };
 
 
-
 fun class_if_then_else_def_entry () : Entry =
 {
   field_title       = (
@@ -582,7 +541,6 @@ fun simple_if_then_else_def_entry () : Entry =
   field_opt_comment = SOME (("A polymorphic conditional on the elements of an arbitrary type T, given by its two computation rules. It belongs to the type-theoretic language (as in MKTD2); the conditional on classes in MKTD1 is 3.22, IF " ^ gMathBoldSmallPhi ^ " THEN A ELSE B FI.")),
   field_cmd         = Unit_id
 };
-
 
 
 fun if_dep_def_entry () : Entry =
@@ -630,9 +588,6 @@ fun is_singleton_def_entry () : Entry =
       ^ " predicate"
     )  
   ,
-  (**("Is singleton"
-      (strquote "Is set-valued")^" predicate"
-    )*)
   field_yty         = YDef,
   field_data        = DFm (is_singleton_def_entry_fm),
   field_opt_comment = NONE,
@@ -708,7 +663,6 @@ fun class_function_def_entry () : Entry =
   field_cmd         = Unit_id
 };
 
-(**injective**)
 
 fun injective_def_entry () : Entry =
 {
@@ -738,7 +692,6 @@ fun function_def_entry () : Entry =
 };
 
 
-
 fun semi_singleton_def_entry () : Entry =
 {
   field_title       = (
@@ -752,7 +705,6 @@ fun semi_singleton_def_entry () : Entry =
 };
 
 
-
 fun sss_def_entry () : Entry =
 {
   field_title       = (
@@ -764,7 +716,6 @@ fun sss_def_entry () : Entry =
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
 
 
 fun family_eval_thm_entry () : Entry =
@@ -781,7 +732,6 @@ fun family_eval_thm_entry () : Entry =
 };
 
 
-
 fun sigma_model_def_entry () : Entry =
 {
   field_title       = (
@@ -795,7 +745,6 @@ fun sigma_model_def_entry () : Entry =
 };
 
 
-
 fun pi_predicate_model_def_entry () : Entry =
 {
   field_title       = (
@@ -807,7 +756,6 @@ fun pi_predicate_model_def_entry () : Entry =
   field_opt_comment = SOME (("In MKTD1 the predicate (f : " ^ gGreekCapPi ^ "(B)) is an abbreviation: f is a family with the same domain as B, and f(u) " ^ gElementOf ^ " B(u) for every u " ^ gElementOf ^ " Dom(B). Unfolding the abbreviation gives the displayed law. In MKTD2, " ^ gGreekCapPi ^ " is a primitive type former; the bridge theorem thm_232_pi_family_model_dependent_product_bridge relates the two. The rules of the Pi-type on a named class are DefDependentProduct, ThmDependentProductApplication, ThmDependentProductLambda and ThmDependentProductExtensionality.")),
   field_cmd         = Unit_id
 };
-
 
 
 fun first_projection_def_entry () : Entry =
@@ -1310,7 +1258,6 @@ fun card_def_entry () : Entry =
 };
 
 
-
 fun upair_def_entry () : Entry =
 {
   field_title       = (
@@ -1321,7 +1268,6 @@ fun upair_def_entry () : Entry =
   field_opt_comment = SOME ("Defines the unordered pair class {a, b} = { x : Class | (x = a) " ^ gLogicalOr ^ " (x = b) }. Paired in the kernel with the unordered-pair sethood axiom rule PairSetAx (PPairSetAx_prf in 06_definitions.ML: " ^ gForAll ^ "(A:Class)" ^ gForAll ^ "(B:Class)(((A set) " ^ gLogicalAnd ^ " (B set)) " ^ gEmDash ^ gRightwardsArrow ^ " ({A, B} set)))."),
   field_cmd         = Unit_id
 };
-
 
 
 fun binary_union_def_entry () : Entry =
@@ -1336,7 +1282,6 @@ fun binary_union_def_entry () : Entry =
 };
 
 
-
 fun binary_inter_def_entry () : Entry =
 {
   field_title       = (
@@ -1347,7 +1292,6 @@ fun binary_inter_def_entry () : Entry =
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
 
 
 fun ind_def_entry () : Entry =
@@ -1363,7 +1307,6 @@ fun ind_def_entry () : Entry =
 };
 
 
-
 fun omega_def_entry () : Entry =
 {
   field_title       = ("The intersection class of all successor-inductive (Peano-inductive) classes is called omega (" ^ gSubsetOfOrEqualTo ^ "-minimal successor-inductive class and smallest successor-inductive ordinal)"),
@@ -1372,7 +1315,6 @@ fun omega_def_entry () : Entry =
   field_opt_comment = SOME ((gGreekSmallOmega ^ " is the " ^ gSubsetOfOrEqualTo ^ "-least successor-inductive class: Ind(" ^ gGreekSmallOmega ^ ") and " ^ gGreekSmallOmega ^ " " ^ gSubsetOfOrEqualTo ^ " Q for every inductive class Q, which is induction up to " ^ gGreekSmallOmega ^ ". The right-hand side has no (x set) guard; it agrees with the guarded form ((x set) " ^ gLogicalAnd ^ " " ^ gHorizontalEllipsis ^ ") as soon as some inductive class exists (for example On, 3.60), because an element of a class is a set (3.02). Restricting the intersection to inductive sets, " ^ gGreekSmallOmega ^ " = " ^ gNAryIntersection ^ "{q | Ind(q)}, gives the same class once an inductive set exists (3.57).")),
   field_cmd         = omega_def_entry_cmd
 };
-
 
 
 (**
@@ -1575,18 +1517,6 @@ fun transitive_class_induction_thm_entry () : Entry =
 };
 
 
-fun soundness_of_T_axm_entry () : Entry =
-{
-  field_title       = (
-      "Soundness of the theory " ^ sTau
-    ),
-  field_yty         = YAxm,
-  field_data        = DFm (soundness_of_T_axm_entry_fm),
-  field_opt_comment = SOME ("Local reflection / soundness schema for the recursively enumerable (r.e.) base theory of classes " ^ sTau ^ ": if (" ^ sTau ^ ", [] " ^ sDerives ^ (" " ^ gGreekSmallPhi ^ "), then the explicit formula valuation ") ^ sLWSquare ^ gGreekSmallPhi ^ sRWSquare ^ (" holds in the fixed background model. (Retained as metatheoretic reference; omitted from the active theory sequence to prevent inconsistency with Tarski undefinability and G" ^ gLatinSmallOWithDiaeresis ^ "del-L" ^ gLatinSmallOWithDiaeresis ^ "b restrictions).")),
-  field_cmd         = Unit_id
-};
-
-
 fun soundness_of_F_axm_entry () : Entry =
 {
   field_title       = (
@@ -1649,9 +1579,6 @@ fun semantic_completeness_of_F_axm_entry () : Entry =
   field_cmd         = Unit_id
 };
 
-val completeness_of_F_axm_entry = semantic_completeness_of_F_axm_entry;
-
-
 fun negation_completeness_of_F_axm_entry () : Entry =
 {
   field_title       = (
@@ -1692,16 +1619,6 @@ fun v_universe_thm_entry () : Entry =
 };
 
 (** Backup axiom entry for 3.69 (retained as an axiom too, just in case) **)
-fun v_universe_axm_backup_entry () : Entry =
-{
-  field_title       = (
-      "The class of all sets is a universe (backup axiom)"
-    ),
-  field_yty         = YAxm,
-  field_data        = DFm (v_universe_thm_entry_fm),
-  field_opt_comment = SOME "Backup axiom form (PVUniverseAx_prf / VUniverseAx) retained alongside the formal kernel theorem v_universe_thm_entry.",
-  field_cmd         = Unit_id
-};
 (*
 fun _entry () : Entry =
 {
@@ -1713,8 +1630,6 @@ fun _entry () : Entry =
 };
 
 *)
-
-
 
 
 fun trans_def_entry () : Entry =
@@ -1730,7 +1645,6 @@ fun trans_def_entry () : Entry =
 };
 
 
-
 fun ord_def_entry () : Entry =
 {
   field_title       = "Ordinality predicate",
@@ -1739,8 +1653,6 @@ fun ord_def_entry () : Entry =
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-
 
 
 (*** 4) Metalogical laws ***)
@@ -1755,8 +1667,6 @@ fun class_comprehension_meta_axm_entry () : Entry = (
 });
 
 
-fun toend s = s;
-
 fun uniq_def_entry () : Entry =
 {
   field_title       = (
@@ -1768,7 +1678,6 @@ fun uniq_def_entry () : Entry =
   field_opt_comment = SOME ("Reflective schema (an unchecked postulate) for the at-most-one binder (!(z:Class)" ^ gGreekSmallPhi ^ "). The names v, w are metavariables with the side conditions that they are different names (" ^ gNotSign ^ "Fm.IFV(v, " ^ gSingleLeftPointingAngleQuotationMark ^ "w = w" ^ gSingleRightPointingAngleQuotationMark ^ ")) and that neither occurs free in " ^ gGreekSmallPhi ^ " (" ^ gNotSign ^ "Fm.IFV(v, " ^ gGreekSmallPhi ^ "), " ^ gNotSign ^ "Fm.IFV(w, " ^ gGreekSmallPhi ^ ")); the explicit substitution " ^ gGreekSmallPhi ^ gZNotationLeftImageBracket ^ "v/z" ^ gZNotationRightImageBracket ^ " avoids capture, so no FFI condition is needed."),
   field_cmd         = uniq_def_entry_cmd
 };
-
 
 
 fun unary_union_def_entry () : Entry =
@@ -1783,8 +1692,6 @@ fun unary_union_def_entry () : Entry =
 };
 
 
-
-
 fun unary_intersection_def_entry () : Entry =
 {
   field_title       = (
@@ -1795,9 +1702,6 @@ fun unary_intersection_def_entry () : Entry =
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
-
-
-
 
 
 fun instantiation_def_entry () : Entry =
@@ -1894,14 +1798,12 @@ fun exis_uniq_def_entry () : Entry =
   field_title       = (
         "Quantifier "
       ^ (strquote "exists and unique")
-(*previously WIP: add .Expression to phi in 'E!' and 'E', remove .Expression from phi in '!'*)
     ),
   field_yty         = YDef,
   field_data        = DFm (exis_uniq_def_entry_fm),
   field_opt_comment = SOME "Kernel-verified exists-unique binder definition (thm_4_05_exists_unique_binder : Thm, checked by Thm.checkPipeline and Thm.slow_check).",
   field_cmd         = exis_uniq_def_entry_cmd
 };
-
 
 
 (*
@@ -1914,20 +1816,6 @@ fun _entry () : Entry =
   field_cmd         = Unit_id
 };
 *)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 val entry_registry : (string * (unit -> Entry)) list = [

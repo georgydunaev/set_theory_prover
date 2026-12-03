@@ -111,7 +111,7 @@ struct
     | CInter of Term                         (* () A *)
     | CPower of Term                         (* P(A) *)
     | CSucc of Term                          (* Succ(x) = x u {x} *)
-    | COmega                                 (* omega *)
+    | COmega                                 
     | COn                                    (* On (Class of all ordinals) *)
 
   and Type =

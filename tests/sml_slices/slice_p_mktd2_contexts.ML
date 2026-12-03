@@ -41,8 +41,9 @@ struct
       rejects (fn () => ignore (infer [] (Pi ("A", Universe 0, Const "A"))))),
     ("Sigma formation cannot turn a local into a constant",
       rejects (fn () => ignore (infer [] (Sigma ("A", Universe 0, Const "A"))))),
-    ("Refine formation cannot turn a local into a constant",
-      rejects (fn () => ignore (infer [] (Refine ("P", TProp, Const "P"))))),
+    (* [WHY] was the same check for the refinement type, retired in M3 (2026-12-03, #8135) *)
+    ("Lam formation cannot turn a local into a constant",
+      rejects (fn () => ignore (infer [] (Lam ("P", TProp, Const "P"))))),
     ("let cannot turn a local into a constant",
       rejects (fn () => ignore (infer [] (Let ("x", TNat, NatLit 0, Const "x"))))),
     ("pair inference does not capture underscore",

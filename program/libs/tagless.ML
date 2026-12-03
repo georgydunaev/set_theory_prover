@@ -61,9 +61,7 @@ struct
   (*open AddExp*)
 end
 
-(****
-Int
-****)
+
 structure AddInt : AddExp =
 struct
   type repr = int;
@@ -120,9 +118,7 @@ struct
   structure MulExp = FinalADT_t (*sharing type repr = repr*)
 end
 
-(****
-Tree
-****)
+
   datatype Tree =
     Leaf  of string
   | Node  of string * (Tree list)

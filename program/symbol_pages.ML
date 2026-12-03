@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* symbol_pages.ML                                                           *)
+
 (* Dedicated Symbol Pages (generated/symbols/*.html)      *)
 (* Explains how each quotation/antiquotation, encoding/decoding, embedding,  *)
 (* interpretation, type/sort, binder, conditional, and delimiter symbol      *)

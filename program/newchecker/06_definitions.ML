@@ -1765,13 +1765,6 @@ val def_injective_cert : KernelDefinitions.def_cert =
              | _ => raise (excErr "DefInjectiveClassFunction: arity mismatch"),
       rhs = fn [F] => (fn [LVariable_id x, LVariable_id y] =>
         let
-          (** PREVIOUS (expanded inline before adaptation to DefInjectiveClassFunction):
-          val kon =
-            EInject (HP (TpAnd (
-              EInject (HPFamily F),
-              EInject (HPSetValued F)
-            )))
-          **)
           val kon = EInject (HPClassFunc F)
           val con3 =
             Fora (TyVariable_id (x, TClass))
@@ -2173,12 +2166,6 @@ val def_dunaev_opair_cert : KernelDefinitions.def_cert =
 
 (* ---------------- end of the definitions of axiom symbols (TKT-8105) ---------------- *)
 
-(** PREVIOUS (now registered via opaque KernelDefinitions in types/universe_definitions.ML):
-(** Rule: UnivClassDef (3.05 DefUniversalClass: V = {x | Top}) **)
-fun UnivClassDef_Stmt_Expression (LVariable_id x': LVariable) : Stmt.Expression =
-  Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-    ((Eq Sets (CKappa (Fm_LBound_id (LBound_id (LVariable_id x', Top))))));
-**)
 
 (** Rule: LeftInSoundAx (3.08 AxmLeftInSound: forall X Y, (X = Y) -> forall Z, ((Z in X) <-> (Z in Y))) **)
 fun LeftInSoundAx_Stmt_Expression (LVariable_id X': LVariable) (LVariable_id Y': LVariable) (LVariable_id Z': LVariable) : Stmt.Expression =
@@ -2224,10 +2211,6 @@ fun HeredityAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LV
           (Impl (And (Sub A B) (Set B)) (Set A)))))
     end;
 
-(** PREVIOUS (now registered via opaque KernelDefinitions in types/universe_definitions.ML):
-(** Rule: TransDef (3.15 DefTransitiveClass: forall A, (A transitive) <-> forall B, (B in A) -> (B C A)) **)
-fun TransDef_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression = ...
-**)
 
 (** Rule: SizeLimAx (3.43 AxmSizeLimitation: forall X, (X in V) <-> (|X| < |V|)) **)
 fun SizeLimAx_Stmt_Expression (LVariable_id X': LVariable) : Stmt.Expression =
@@ -2253,11 +2236,6 @@ fun CardLessOrderAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B
           (Iff (EInject (HPLess (CCard A, CCard B))) (EInject (HPLess (A, B)))))))
     end;
 
-(** PREVIOUS (now registered via opaque KernelDefinitions in types/universe_definitions.ML):
-fun HereditaryDef_Stmt_Expression ...
-fun PowerfulDef_Stmt_Expression ...
-fun PairfulDef_Stmt_Expression ...
-**)
 
 (** Rule: PairSetAx (3.49 Unordered pair sethood: forall A B, ((A set) /\ (B set)) -> ({A,B} set)) **)
 fun PairSetAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression =
@@ -2273,10 +2251,6 @@ fun PairSetAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVa
           (Impl (And (Set A) (Set B)) (Set (EInject (CHUPair (A, B))))))))
     end;
 
-(** PREVIOUS (now registered via opaque KernelDefinitions in types/universe_definitions.ML):
-fun TightDef_Stmt_Expression ...
-fun UniverseDef_Stmt_Expression ...
-**)
 
 (** Rule: OmegaSetAx (3.57 AxmOmegaIsSet: (omega set)) **)
 fun OmegaSetAx_Stmt_Expression () : Stmt.Expression =
@@ -2452,7 +2426,5 @@ fun BinderDef_Stmt_Expression (name: string) (x: Variable) (phi: Truth.Expressio
      handle KernelDefinitions.KernelDefinitionError msg => ERROR msg);
 
 (*** END OF RULES ***)
-
-
 
 

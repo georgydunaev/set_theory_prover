@@ -86,18 +86,6 @@ val On_IPurple = (gEsc ^ "[0;105m")
 val On_ICyan   = (gEsc ^ "[0;106m")
 val On_IWhite  = (gEsc ^ "[0;107m")
 
-(** a guess 
-val On_BIBlack  = "\027[1;100m"
-val On_BIRed    = "\027[1;reverse101m"
-val On_BIGreen  = "\027[1;102m"
-val On_BIYellow = "\027[1;103m"
-val On_BIBlue   = "\027[1;104m"
-val On_BIPurple = "\027[1;105m"
-val On_BICyan   = "\027[1;106m"
-val On_BIWhite  = "\027[1;107m"
-
-print_endl ("ttt \027[1m  ttt \027[3m ttt \027[5m  ttt \027[0m");
-**)
 (*
 
 fun makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
@@ -172,10 +160,6 @@ fun makecolor (fgcol:int) (bgcol:int) (fgintense:bool) (bgintense:bool)
 
     val fgbase = if fgintense then  90 else 30
     val bgbase = if bgintense then 100 else 40
-(*
-    val fgcode = if on then [] else [Int.toString (fgbase + fgcol)]
-    val bgcode   = if on then [Int.toString (bgbase + bgcol)] else []
-*)
     val fgcode = [Int.toString (fgbase + fgcol)]
     val bgcode = [Int.toString (bgbase + bgcol)]
 
@@ -204,31 +188,14 @@ val PURPLE = 5;
 val CYAN   = 6;
 val WHITE  = 7;
 
-(*TEST OK
-val fgcol:int = CYAN;
-val bgcol:int = BLUE;
-val fgintense:bool = true;
-val bgintense:bool = true;
-val bold:bool = true;
-val italic:bool = true;
-val crossed:bool = false;
-val underline:bool = true;
-val on:bool = false;
-
-(*val redText = makecolor 1 0 false false true false false false false*)
-val text = makecolor (fgcol:int) (bgcol:int) (fgintense:bool) (bgintense:bool)
-              (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool);
-
-val _ = print (text ^ "This is a test text." ^ Color_Off ^ "\n")
-*)
 val sectioncolor =
 let
-val fgcol    :int  = BLUE(*BLACK*)(*RED*)(*CYAN*);
-val bgcol    :int  = WHITE(*BLUE*);
-val fgintense:bool = false(*true*)(*true*);
-val bgintense:bool = false(*true*);
+val fgcol    :int  = BLUE;
+val bgcol    :int  = WHITE;
+val fgintense:bool = false;
+val bgintense:bool = false;
 val bold     :bool = true;
-val italic   :bool = false(*true*);
+val italic   :bool = false;
 val crossed  :bool = false;
 val underline:bool = true;
 val on       :bool = false;
@@ -254,8 +221,6 @@ in
 makecolor (fgcol:int) (bgcol:int) (fgintense:bool) (bgintense:bool)
               (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
 end;
-
-
 
 
 val namecol = (
@@ -289,7 +254,7 @@ end);
 
 fun sectypecolor_f w =
 let
-  val fgcol    :int = w (*YELLOW*);
+  val fgcol    :int = w ;
   val bgcol    :int = (BLUE);
   val fgintense:bool = true;
   val bgintense:bool = false;
@@ -303,15 +268,10 @@ in
   makecolor (fgcol:int) (bgcol:int) (fgintense:bool) (bgintense:bool)
               (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool) (has_bg:bool)
 end;
-(*
-val sectypecolor1 = sectypecolor_f BLUE;
-val sectypecolor2 = sectypecolor_f RED;
-val sectypecolor3 = sectypecolor_f GREEN;
-*)
 
 val sectypecolor1 = sectypecolor_f YELLOW;
 val sectypecolor2 = sectypecolor_f PURPLE;
-val sectypecolor3 = sectypecolor_f GREEN (*CYAN*);
+val sectypecolor3 = sectypecolor_f GREEN ;
 
 
 val funccolor = (
@@ -335,7 +295,7 @@ end
 
 val predcolor =
 let
-  val fgcol:int = BLUE(*YELLOW*);
+  val fgcol:int = BLUE;
   val bgcol:int = BLACK;
   val fgintense:bool = true;
   val bgintense:bool = false;
@@ -373,13 +333,13 @@ val    PRED_CONST_COLOR = ref "";
 val    FUNC_CONST_COLOR = ref "";
 
 fun use_color () =
-  USUAL_COLOR:=Color_Off(*NORMAL*);
+  USUAL_COLOR:=Color_Off;
 
-  BOUND_OBJ_VAR_COLOR:=IYellow(*YELLOW*);
-   FREE_OBJ_VAR_COLOR:=IRed(*RED*);
+  BOUND_OBJ_VAR_COLOR:=IYellow;
+   FREE_OBJ_VAR_COLOR:=IRed;
 
-  BOUND_FM_VAR_COLOR:=IBlue(*BLUE*);
-   FREE_FM_VAR_COLOR:=IPurple(*LBLUE*);
+  BOUND_FM_VAR_COLOR:=IBlue;
+   FREE_FM_VAR_COLOR:=IPurple;
 
   SMALL_TYPE_COLOR :=  IGreen;
   LARGE_TYPE_COLOR :=  BGreen;
@@ -387,7 +347,7 @@ fun use_color () =
 
         TYPE_COLOR := BICyan;
         
-  FM_VAR_COLOR:=Cyan(*LBLUE*);
+  FM_VAR_COLOR:=Cyan;
   
   PRED_SYMB_COLOR:=predcolor;
   FUNC_SYMB_COLOR:=funccolor;

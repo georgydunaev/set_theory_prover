@@ -232,6 +232,10 @@ step "4x. MKTD1 contexts are sets, D6 (slice aa, #8130)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_aa_contexts_as_sets.ML </dev/null > "${TMP}/aa.log" 2>&1) \
    && grep -q "^slice_aa: 10/10 passed" "${TMP}/aa.log"; then ok; else bad "${TMP}/aa.log"; fi
 
+step "4y. MKTD2 pair definition and evaluation limit, M1/M5 (slice ab, #8133, #8136)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_ab_mktd2_definitions_fuel.ML </dev/null > "${TMP}/ab.log" 2>&1) \
+   && grep -q "^slice_ab: 8/8 passed" "${TMP}/ab.log"; then ok; else bad "${TMP}/ab.log"; fi
+
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \

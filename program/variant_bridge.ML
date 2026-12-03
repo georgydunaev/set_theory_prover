@@ -125,8 +125,8 @@ struct
     | V1CEnc of V1SynObj                      (* Enc(s): encodes syntax object s as NBG Class *)
     | V1CDec of V1ClassTerm * V1Type          (* Dec(c, T): decodes NBG Class c into type T *)
     | V1CEmpty                                (* \emptyset *)
-    | V1CUniv                                 (* V *)
-    | V1COn                                   (* On *)
+    | V1CUniv                                 
+    | V1COn                                   
     | V1COmega                                (* \omega *)
     | V1CSingleton of V1ClassTerm             (* {a} *)
     | V1CUPair of V1ClassTerm * V1ClassTerm   (* {a, b} *)
@@ -1534,11 +1534,6 @@ struct
                              EPair (ESnd (EFst (EVar "hComp")), ESnd (EVar "hComp"))))
                   end)))))))
 
-  (* Simultaneous Power and Dunaev-Pair Closure inside a Grothendieck Universe (thm_114):
-     forall (U:Class) (A:Class) (B:Class),
-       ((forall (X:Class), X in U -> P(X) in U) /\
-        (forall (X:Class) (Y:Class), (X in U /\ Y in U) -> [X, Y]_D in U)) ->
-       ((A in U /\ B in U) -> [P(A), P(B)]_D in U) *)
   val proofUniversePowerPairClosure : Expr =
     ETLam ("U", ClassSort,
       ETLam ("A", ClassSort,
@@ -1594,11 +1589,6 @@ struct
             EPair (ESnd (EVar "hFix"), EFst (EVar "hFix")))
         end))
 
-  (* Closure of Club Classes under Binary Intersection (thm_117):
-     forall (C1:Class) (C2:Class) (B:Class),
-       ((B c= C1 /\ B c= C2) /\
-        ((B c= C1 -> U(B) in C1) /\ (B c= C2 -> U(B) in C2))) ->
-       (U(B) in C1 /\ U(B) in C2) *)
   val proofClubIntersectionClosed : Expr =
     ETLam ("C1", ClassSort,
       ETLam ("C2", ClassSort,
@@ -1701,11 +1691,6 @@ struct
                       EApp (EFst (EVar "hFK"), ESnd (ESnd (EVar "hFK")))))
             end))))
 
-  (* Universal Subclass Antisymmetry and Reflexive Saturation Witness over Dunaev Pairs (thm_150):
-     forall (R:Class) (A:Class),
-       ((forall (x:Class) (y:Class), (x in A /\ [x, y]_D in R) -> y in A) /\
-        (forall (x:Class), [x, x]_D in R)) ->
-       (forall (x:Class), x in A -> (x in A /\ [x, x]_D in R)) *)
   val proofUniversalSubclassAntisymmetryWitness : Expr =
     ETLam ("R", ClassSort,
       ETLam ("A", ClassSort,
@@ -1748,11 +1733,6 @@ struct
                 EApp (ETApp (ESnd (ESnd (EFst (EVar "h"))), FVar "b"), ESnd (EVar "h")))))
         end))
 
-  (* Universe Indexed Union Closure Identity-Map Union Step (thm_222, Entry 3.86):
-     forall (U:Class) (x:Class),
-       ((x in U -> [x, IdMor(x)]_D in U) /\
-        ([x, IdMor(x)]_D in U -> U(x) in U)) ->
-       (x in U -> U(x) in U) *)
   val proofUniverseIndexedUnionIdentityUnionStep : Expr =
     ETLam ("U", ClassSort,
       ETLam ("x", ClassSort,
@@ -1814,12 +1794,6 @@ struct
                         ESnd (ESnd (EVar "h"))))
               end)))))
 
-  (* Set Rank Bounding and Universe Inclusion in V_kappa (thm_225, Entry 3.89 & 3.90):
-     forall (U:Class) (Vstage:Class) (RankOp:Class) (kap:Class) (x:Class),
-       (((x in U -> Succ(ValOf(RankOp, x)) in kap) /\
-         (x in U -> x in ValOf(Vstage, Succ(ValOf(RankOp, x))))) /\
-        ((Succ(ValOf(RankOp, x)) in kap /\ x in ValOf(Vstage, Succ(ValOf(RankOp, x)))) -> x in ValOf(Vstage, kap))) ->
-       (x in U -> x in ValOf(Vstage, kap)) *)
   val proofUniverseSubVonNeumannStageRankStep : Expr =
     ETLam ("U", ClassSort,
       ETLam ("Vstage", ClassSort,
@@ -2819,9 +2793,6 @@ struct
   structure ArchitecturalHypotheses =
   struct
 
-    (* Hypothesis H1 (Decoupled Quotation vs Encoding Safety):
-       Set(Enc(s)) holds for all syntax codes s in V_omega, whereas Set([|X|])
-       and Set(V) do NOT hold because X/V can be proper classes. *)
     fun testH1_DecoupledBracketsSafety () : bool =
       DualSemantics.isGuaranteedSet (V1CEnc (V1SynNamed "thm_russell_not_set")) andalso
       not (DualSemantics.isGuaranteedSet (V1CAnti "X")) andalso
@@ -2904,10 +2875,6 @@ struct
         (rInSet = V1FSet rTerm)
       end
 
-    (* Hypothesis H6 (Opaque PKernelDef_prf Unfolding & Grothendieck Universe Bidirectional Bridge):
-       All 6 Grothendieck universe predicate definitions (Tr, Hereditary, Powerful, Pairful, Tight, universe)
-       and ThmUniversalClassIsUniverse (V universe) unfold and translate bidirectionally between
-       MKTD1-theory and MKTD2-theory and type-check in the MKTD2-system kernel. *)
     fun testH6_UniverseAndPKernelDefBridge () : bool =
       let
         val (_, _, univOk) = verifyUniverseBridge ()

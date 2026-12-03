@@ -18,7 +18,7 @@ Read: `docs/models/mktd2_model.tex` (sorts, typing, conversion, signature),
    (β, δ for table definitions, Σ projections, the `Pair` to `DunaevPair` rewrite), which
    contexts, which sorts.
 2. Prove it on paper. Expected lemmas: weakening, substitution lemma, inversion
-   (generation) lemmas for Π, λ, Σ, `Id`, refinement types; δ-preservation follows from the
+   (generation) lemmas for Π, λ, Σ, `Id` (refinement types were removed on 2026-12-03, M3); δ-preservation follows from the
    load-time check that each definition body has the declared type.
 3. Mark every place where the proof needs an assumption the implementation does not meet
    (fuel bound, no reduction under λ, M1 table in trusted source, M3 refinement types without

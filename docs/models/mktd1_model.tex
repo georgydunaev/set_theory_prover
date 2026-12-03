@@ -414,13 +414,6 @@ binders) that also cover reflective bodies. \emph{Decided (operator, 2026-12-03)
 intended difference, for a smaller kernel; stepwise rules only if a proof needs substitution
 through reflective bodies.
 
-\item[\textbf{D6.}] \textbf{Contexts are positional lists.} $\mathsf{ForaL}$ and $\mathsf{ExisL}$
-need the principal formula first, $\mathsf{Weak}$ prepends, $\mathsf{InCtx}$ appends, and
-$\mathsf{Cut}$ removes all copies of the cut formula; the context type also has a second,
-unused representation. \emph{Model:} $\Gamma$ a finite multiset or set, with exchange and
-contraction built in. \emph{Decided (2026-12-03):} the rules find their formula anywhere in the
-context, contexts are compared as sets, and the second representation is removed. Scheduled.
-
 \item[\textbf{D8.}] \textbf{Two size scales.} \code{Small\_Col}/\code{Huge\_Col} (types) and
 \code{Small\_Obj}/\code{Large\_Obj} (objects) implement the set/class distinction twice, and the
 type constructors have two truth-value types (\code{UBool}, \code{UTruth}). \emph{Model:} one sort
@@ -434,7 +427,7 @@ truth-value type; the single sort of types later, after the axiom table
 (\code{is\_object\_level\_fm0}), not a sort $\Fm_0\subset\Fm$. Kept on purpose to keep the kernel
 small (operator, 2026-11-28 and 2026-12-03); the gate tests the checking algorithm.
 
-The departures fixed so far (D1, D3, D9, D10, D11 and earlier ones; D10 removed the constructors \code{TpClosure}, \code{TpCF} and \code{Cpc} on 2026-12-03) are recorded in \code{docs/decisions.txt}
+The departures fixed so far (D1, D3, D6, D9, D10, D11 and earlier ones; on 2026-12-03 D10 removed the constructors \code{TpClosure}, \code{TpCF} and \code{Cpc}, and D6 made contexts sets: rules compare them up to order and repetition and find their principal formula anywhere) are recorded in \code{docs/decisions.txt}
 and in the git history.
 
 \end{document}

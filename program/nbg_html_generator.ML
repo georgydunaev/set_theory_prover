@@ -377,8 +377,6 @@ in
           "(" ^ paren_quant a ^ (" " ^ gMultiplicationSign ^ " ") ^ paren_quant b ^ ")"
       | Sigma (x, a, b) =>
           (gGreekCapSigma ^ "(") ^ x ^ ":" ^ term_to_unicode a ^ "), " ^ term_to_unicode b
-      | Refine (x, a, p) =>
-          "{" ^ x ^ ":" ^ term_to_unicode a ^ " | " ^ term_to_unicode p ^ "}"
       | Lam (x, a, body) =>
           ("(" ^ gGreekSmallLamda ^ "(") ^ x ^ ":" ^ term_to_unicode a ^ "). " ^ term_to_unicode body ^ ")"
       | Pair (e1, e2) =>
@@ -457,8 +455,6 @@ in
           "(" ^ paren_quant_ansii a ^ " * " ^ paren_quant_ansii b ^ ")"
       | Sigma (x, a, b) =>
           "Sigma(" ^ x ^ ":" ^ term_to_ansii a ^ "), " ^ term_to_ansii b
-      | Refine (x, a, p) =>
-          "{" ^ x ^ ":" ^ term_to_ansii a ^ " | " ^ term_to_ansii p ^ "}"
       | Lam (x, a, body) =>
           "(fun (" ^ x ^ ":" ^ term_to_ansii a ^ "). " ^ term_to_ansii body ^ ")"
       | Pair (e1, e2) =>

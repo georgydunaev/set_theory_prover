@@ -193,18 +193,7 @@ struct
           (Let (x, ty, e1, e2), rest8)
         end
 
-    (* { x : A | P } Refinement *)
-    | LBRACE :: ts =>
-        let
-          val (x, rest1) = parseIdent ts
-          val rest2 = expect COLON rest1
-          val (a, rest3) = parseTerm rest2
-          val rest4 = expect BAR rest3
-          val (p, rest5) = parseTerm rest4
-          val rest6 = expect RBRACE rest5
-        in
-          (Refine (x, a, p), rest6)
-        end
+    (* { x : A | P } was the refinement type, retired in M3 (2026-12-03); it no longer parses. *)
 
     (* (e) or (e1, e2) *)
     | LPAREN :: ts =>

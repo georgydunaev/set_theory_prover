@@ -30,4 +30,3 @@ fun copyContentBetweenMarkers inputFileName =
   end
 
 
-

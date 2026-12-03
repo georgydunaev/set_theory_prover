@@ -770,7 +770,7 @@ local
       val th_val = val_I th_x_om
       val th_sv = bwd (unf def_set_valued_cert [eI])
                     (allI vx (impI (rw (eqSym th_val) (Set (vof eI x)) (in_set th_x_om))))
-      (* concentrated *)
+      
       val conc_rhs = case concl (unf def_has_concentrated_cert [eI]) of EInject (HP (TpIff (_, r))) => r | _ => err "conc"
       val eu = #2 (dest_impl (#2 (dest_impl (#2 (dest_fora conc_rhs)))))
       val (yv, phi_y) = case eu of

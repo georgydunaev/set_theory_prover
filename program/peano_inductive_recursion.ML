@@ -26,7 +26,7 @@ struct
   open DependentEval
   open DependentTypeChecker
 
-  (* Types *)
+  
   val tyNat  = TNat
   val tyProp = TProp
 

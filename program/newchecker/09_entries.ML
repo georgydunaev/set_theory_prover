@@ -20,11 +20,10 @@ type Entry = Entry.t;
 **)
 
 
-
 val defcol = sectypecolor1;
 val axmcol = sectypecolor2;
 val thmcol = sectypecolor3;
-val rulcol = sectypecolor2;(*TODO*)
+val rulcol = sectypecolor2;
 
 structure LongSortnames =
 struct
@@ -64,49 +63,7 @@ fun EntryToStr1 (e:Entry_Sort) : string = (
       ^ Color_Off
     )
 );
-(** TODO
-const: A -> A.Term
 
-datatype Class_Term_Expre =
-...
-;
-
-**)
-
-
-(*** TODO approx
-type Styl = BGHalf * FGHalf;
-
-datatype Text =
-  TextStri of string
-| TextStyl of Style * Text
-| TextList of (Text list)
-;
-
-
-TextStyl
-(
-  innersty,
-  TextList
-  [
-    (
-      TextStyl 
-      (
-        bordersty, 
-        TextStri "<"
-      )
-    ),
-    s,
-    (
-      TextStyl
-      (
-        bordersty,
-        TextStri ">"
-      )
-    )
-  ]
-)
-**)
 
 fun newsubsection_adv yty s = (
   let
@@ -128,7 +85,7 @@ fun newsubsection_adv yty s = (
       ^ s
       ^ Color_Off
       ^ ":"
-    ); (*UBlue*)
+    ); 
 
     val _ = print_endl ("");
     
@@ -148,10 +105,6 @@ fun newsubsection s = (
   newsubsection_adv YEmp s
 );
 
-(**
-todo
-fun Entry_dStr (entry:Entry) : unit = ("");
-**)
 
 fun Entry_show (entry:Entry) : unit = (
   let
@@ -160,24 +113,6 @@ fun Entry_show (entry:Entry) : unit = (
     val yty   = (#field_yty entry);
     val _     = (newsubsection_adv yty title);
 
-    (*DEL
-    val _ = (
-      case (#field_opt_yty entry) of
-        NONE     => ()
-      | SOME yty => (
-          let
-            val _ =
-              newsubsection_adv 
-              ((**EntryToStrOpt**) yty) 
-              (
-                title
-              )
-          in
-            ()
-          end
-      )
-    );
-    *)
     val _ = (
       case (#field_data entry) of
         DEmp   => ()
@@ -229,18 +164,6 @@ end;
 (***************************)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 val subsubsectioncolor = subsectioncolor;
 val subsubsectioncolor = Color_Off;
 
@@ -260,7 +183,7 @@ fun newsubsubsection s = (
       ^ s
       ^ Color_Off
       ^ ":"
-    ); (*UBlue*)
+    ); 
   in
     ()
   end
@@ -348,7 +271,7 @@ fun shen_test () : unit = (
   (EInject (HA (ApStmt
     (
       Fau,
-      (Ctx_EQuote (XCtx [((*Fm_EQuote*) (Fora (TyVariable_id (vx,TClass)) InXY))])),
+      (Ctx_EQuote (XCtx [( (Fora (TyVariable_id (vx,TClass)) InXY))])),
       (Exis (TyVariable_id (vy,TClass)) InXY)
     )
   )));
@@ -359,12 +282,6 @@ fun shen_test () : unit = (
     ExisR_tac (EInject (HLO (VClass cty))) >>
     Ident_tac
     );
-  (*** Good, but no need:
-    val shen_test_thm0 = (prove shen_tac0 shen_goal0);
-    val _ = print_endl "!!! middle";
-    val _ = show_proof shen_test_thm0;
-    val _ = print_endl "!!! middle2";
-  ***)
     val shen_test_thm = (prove shen_tac shen_goal);
     val _ = print_endl "Displaying the proof of that theorem:";
     val _ = print_endl "Proof.";
@@ -375,10 +292,8 @@ fun shen_test () : unit = (
   end
 );
 
-(** Examples **)
 
 (* --- main --- *)
-
 
 
 (*
@@ -444,8 +359,8 @@ fun ImplRE (t:Thm) : Thm =
       )
     ))) => (
   let
-    val maj = (Weak (Ctx_EQuote (XCtx [((*Fm_EQuote*) A)])) t)         (* A, l |- A --> B *)
-    val min = (InCtx l (Ident Fau ((*Fm_EQuote*) A)))  (* A, l |- A       *)
+    val maj = (Weak (Ctx_EQuote (XCtx [( A)])) t)         (* A, l |- A --> B *)
+    val min = (InCtx l (Ident Fau ( A)))  (* A, l |- A       *)
   in
     MP maj min                     (* A, l |- B       *)
   end)
@@ -489,10 +404,10 @@ if show_tests then
     val XinY = (In ctX ctY);
     val _ = print_endl "TEST: impl_to_infer ";
   (*val thmAtoB = cheat [XinY] (Impl (Top\/Bot) Top);*)
-    val thmAtoB = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) ((Impl AA BB));
+    val thmAtoB = cheat Fau (Ctx_EQuote (XCtx [( LL)])) ((Impl AA BB));
     val _ = Thm_show thmAtoB;
     val inference = (impl_to_infer thmAtoB);
-    val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) ((AA));
+    val arg = cheat Fau (Ctx_EQuote (XCtx [( LL)])) ((AA));
     val _ = print_endl "(((((((((";
     val _ = Thm_show arg;
     val _ = print_endl "---------";
@@ -534,26 +449,11 @@ QED
 ***)
 
 
-
-
-
-
-
-
 fun ctx_of (t:Thm) : Ctx.Expression =
   case (Thm.Stmt_Expression t) of
     (EInject (HA (ApStmt (th, l, _)))) => l
 ;
 
-(*
-fun add_ctx (l:Ctx) (t:Thm) : Thm =
-  case l of
-    []     => t
-  | he::ta => add ctx (Weakening t he)  !!!! reversed order
-*)
-
-
-(** and_elim1_I **)
 
 (**
 l |- A/\B
@@ -582,7 +482,7 @@ QED
 if show_tests then
   let
     open GlobVar;
-    val _ = Thm_show (And1L (Fm_EQuote BB) (Ident Fau ((*Fm_EQuote*) AA)));
+    val _ = Thm_show (And1L (Fm_EQuote BB) (Ident Fau ( AA)));
   in 
     ()
   end
@@ -592,7 +492,7 @@ else
 fun and_elim1_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
     (EInject (HA (ApStmt (theo, l, (EInject (HP (TpAnd (A,B)))))))) =>
-      impl_to_infer (InCtx (ctx_of th) (ImplR (And1L (Fm_EQuote B) (Ident theo ((*Fm_EQuote*) A)))) ) th
+      impl_to_infer (InCtx (ctx_of th) (ImplR (And1L (Fm_EQuote B) (Ident theo ( A)))) ) th
   | _ => raise (excErr "alert")
 ;
 
@@ -603,7 +503,7 @@ if show_tests then
     open GlobVar;
     val _ = print_endl "";
     val _ = print_endl "TEST: and_elim1_I ";
-    val _ = Thm_show (ImplR (And1L (Fm_EQuote BB) (Ident Fau ((*Fm_EQuote*) AA))));
+    val _ = Thm_show (ImplR (And1L (Fm_EQuote BB) (Ident Fau ( AA))));
 
     val inference = (and_elim1_I);
     val arg = cheat Fau (Ctx_EQuote (XCtx [(LL)])) ((AA/\BB)); (*Ident (AA/\BB)*)
@@ -622,7 +522,7 @@ else
 fun and_elim2_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
     (EInject (HA (ApStmt (theor, l, (EInject (HP (TpAnd (A,B)))))))) =>
-      impl_to_infer (InCtx l (ImplR (And2L (Fm_EQuote A) (Ident theor ((*Fm_EQuote*) B))))) th
+      impl_to_infer (InCtx l (ImplR (And2L (Fm_EQuote A) (Ident theor ( B))))) th
   | _ => raise (excErr "alert")
 ;
 
@@ -633,9 +533,9 @@ if show_tests then
     open GlobVar;
     val _ = print_endl "";
     val _ = print_endl "TEST: and_elim2_I ";
-    val _ = Thm_show (ImplR (And2L (Fm_EQuote AA) (Ident Fau ((*Fm_EQuote*) BB))));
+    val _ = Thm_show (ImplR (And2L (Fm_EQuote AA) (Ident Fau ( BB))));
     val inference = (and_elim2_I);
-    val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*)LL)])) ((AA/\BB)); (*Ident (AA/\BB)*)
+    val arg = cheat Fau (Ctx_EQuote (XCtx [(LL)])) ((AA/\BB)); (*Ident (AA/\BB)*)
     val _ = print_endl "(((((((((";
     val _ = Thm_show arg;
     val _ = print_endl "---------";
@@ -659,7 +559,7 @@ fun iff_elim1
   and_elim1_I (IffDef phi psi)
 );
 
-(*TEST*)
+
 if show_tests then
   let
     open GlobVar;
@@ -679,7 +579,7 @@ else
 *)
 
 fun iff_elim2 (phi:Truth.Expression)(psi:Truth.Expression) : Thm = and_elim2_I (IffDef phi psi);
-(*TEST*)
+
 if show_tests then
   let
     open GlobVar;
@@ -690,7 +590,6 @@ if show_tests then
   end
 else
   ();
-
 
 
 (**
@@ -721,7 +620,7 @@ if show_tests then
     val _ = print_endl "TEST: iff_elim_right_I";
 
     val inference = (iff_elim_right_I);
-    val arg = cheat Fau (Ctx_EQuote (XCtx [((*Fm_EQuote*) LL)])) ((AA <-> BB));
+    val arg = cheat Fau (Ctx_EQuote (XCtx [( LL)])) ((AA <-> BB));
     val _ = print_endl "(((((((((";
     val _ = Thm_show arg;
     val _ = print_endl "---------";
@@ -740,7 +639,7 @@ l |- (phi <-> psi)
 ------------------ (iff_elim_left_I)
 l |- (psi --> phi)
 **)
-(* later *)
+
 fun iff_elim_left_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
     (EInject (HA (ApStmt (theor, tga, (EInject (HP (TpIff (A,B)))))))) =>
@@ -772,7 +671,7 @@ fun instance (B:Truth.Expression)(va:Large.Obj.Expression)(x:Variable) : Thm =
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
-    | SOME Btx => (ForaL (Fm_EQuote B) va x (Ident Fau ((*Fm_EQuote*) Btx)))
+    | SOME Btx => (ForaL (Fm_EQuote B) va x (Ident Fau ( Btx)))
   end
 
 fun inst (va:Large.Obj.Expression)(th:Thm): Thm =
@@ -783,13 +682,7 @@ fun inst (va:Large.Obj.Expression)(th:Thm): Thm =
         theor,
         tga,
         (((EInject (HP (
-(**DEL
-          TpFora (
-            ty,
-            (LPredicate_id (LTpDef (LBound_id ((**AnyBind**)  (LVariable_id x,B)))))
-          )
-**)
-    TpFora (Fm_TyBound_id (TyBound_id ((**AnyBind**) (TyVariable_id (x,ty), B))))
+    TpFora (Fm_TyBound_id (TyBound_id ( (TyVariable_id (x,ty), B))))
         )))))
       )
     ))) => (
@@ -799,7 +692,7 @@ fun inst (va:Large.Obj.Expression)(th:Thm): Thm =
   in
     case Btx_opt of
       NONE     => ERROR "instance: such substitution is not possible"
-    | SOME Btx => (impl_to_infer (Weak tga (ImplR (ForaL (Fm_EQuote B) ( va) ((*LVariable_id*) x) (Ident theor ((*Fm_EQuote*) Btx))))) th)
+    | SOME Btx => (impl_to_infer (Weak tga (ImplR (ForaL (Fm_EQuote B) ( va) ( x) (Ident theor ( Btx))))) th)
   end)
   | _ => (raise (excErr "inst: alert"))
   )
@@ -823,7 +716,6 @@ datatype Huge.Col.Expression(*Type*) =
 | imp of Huge.Col.Expression(*Type*) * Typ
 ;
 *)
-
 
 
 fun def_to_intro (th:Thm) : Thm -> Thm =
@@ -887,18 +779,6 @@ in
   print_endl "Axioms:";
 
 
-(* TODO:  check for without prf?
-  print_endl "1. Class comprehension axiom schema";
-  Thm_show (check (ComprAx_prf vX phi));
-  print_endl "2. Heredity axiom";
-  Stmt.Expression.show ([], Impl (And (Set tA) (Sub tB tA)) (Set tB));
-  print_endl "3. Powerset axiom";
-  Thm_show (check (PowSetAx_prf tA));
-  print_endl "4. Epsilon induction axiom";
-  Thm_show (check (EpsIndAx_prf tK));
-
-  (EInject (HLO
-*)
   print_endl "5. Limitation of size axiom";
   Stmt.Expression.show (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), ((Iff (Neg (Set ctX)) (Exis (TyVariable_id (vT,TClass)) (And (Func ctT) (Sub Sets (Image ctT ctX))))))))));
 (*
@@ -1196,16 +1076,7 @@ Projection class-functions:
 
 End of foundations. **)
 
-(*
- (* BEGIN ! TODO: define separately for classes and for sets *)
- (x in (dom f)) -> f(x) := (union {y|(x,y) in f}) (* works good for a relation *)
 
-*)
-
-(*
- {x,y} = {w|(w=x)\/(w=y)}   (* :Var*Class.Expression*Class.Expression->Prf *) (* BAD: good for sets, but is inadequate for classes *)
-(* OLD:   {x} = {x,x}              (* :Class.Expression->Prf *) *)
-*)
 (*note: Family can represent a "CONSTRUCTION", i.e. it has some arguments...*)
 
 (** old ordered pair definition
@@ -1220,73 +1091,9 @@ note: this is also not good, we decided, that it should be unspecified, rather t
 it should always be obvious when something is speccified or not.
 **)
 
-(** Old choice axiom:
- (* ... *)
- ((X = {}) \/ ((c X) in X))
- (c {}) = {} (* since c is a funtional symbol, it need to be defined. It is defined this way({} not V), to coincide with choice function.*)
-
-**)
-
 
 (** {t(x1,...,xn)|phi} = {z|exists x1, ..., xn: (z = t(x1,...xn)) /\ phi }, z is not free in t, z is not free in phi. Note: (z set). **)
-(** maybe for classes, but too complex
- ({a1, b1} = {a2, b2}) <-> (((a1=a2)/\(b1=b2))\/((a1=b2)/\(b1=a2)))
- ({a,b} set) <-> ((a set)/\(b set))
- ((a1, b1) = (a2, b2)) <-> ((a1=a2)/\(b1=b2))
- ((a,b) set) <-> ((a set)/\(b set))
-**)
 
-(* stop overcomplicating. Just don't consider "unatural" cases as interesting.
-
-(F family) :<-> (F relation) (*?*)
-
-(!x:phi) <-> (forall a: forall b: phi[a/x] & phi[b/x] -> (a = b)) (* :Var*Var*Var*Truth_Expression->Prf; order: a,b,x,phi *)
-(f univocal relation) <->  (f relation) /\ (forall x: !y: (x,y) in f) (* :Var*Var*Class.Expression->Prf *) (* not in line *)
-(f function) :<-> (f univocal relation)
-
-(*
-(F family) <->
-(*
-
-(Dom F) "is defined"
-(forall x in (Dom F): F(x) "is defined"
-
-(F dfn) <-> ((Dom F) dfn) /\ (forall (x in (Dom F)): (F(x) dfn))
-
-\exists! y: y=z.
-
-\exists! y: y=(Dom F). -- trviallly true
-
-eval := {(F,(a,b)) | (F family) /\ (b sss F(a)) } BAD
-BUT FAMILY MAY NOT BE A SDpT!
-
-*)
-1) (F in (Dom Dom)) BUT FAMILY MAY NOT BE A SDpT!
-2) forall x in (Dom F): ?
-Dom \208\189\208\181 \208\190\208\191\209\128\208\181\208\180\208\181\208\187\208\181\209\145\208\189, \209\130\208\176\208\186 \209\135\209\130\208\190 \208\189\208\181 \208\183\208\189\208\176\208\181\208\188, \209\135\209\130\208\190 \209\141\209\130\208\190 V.
-(eval F x) = F(x)
-F in
-
-(forall x in (Dom F): exists!
-\forall x in
-
-*)
-
-(F family) -> (x in (dom F)) -> F(x) := (union {s|(x,s) in F})
-
-(R relation) -> (dom R) := {x|exists y: (x,y) in R}  (* :Var*Var*Class.Expression->Prf *) (*order: x,y,f*)
-(R relation) -> (ran R) := {y|exists x: (x,y) in R}  (* :Var*Var*Class.Expression->Prf *) (*order: x,y,f*)
-
-(F family) -> (Dom F) := {x|exists s: (x,s) in F}
-(F family) -> (Ran F) := {y|exists (x in Dom(F)): F(x)=y}
-(* Q: What can go wrong with: (ran F) := {y|exists x: F(x)=y} ?
-   A: Easy: F(x) is not specified when x not in (dom F). Therefore the default value will bin in range, that is unacceptable.
-   Previous definition works only for univocal relations.
-   Note: We need to restrict a definition being unspecified for non-relations.
-*)
-
-
-*)
 
 (*
  (*{x,y} set,!, x set, y set -> {x,y} set, but wen families are considered, axiom may be different*)
@@ -1367,7 +1174,6 @@ The solution is to make sure through axioms that it can never be used in wrong c
 \208\156\208\190\208\182\208\181\209\130 \208\177\209\139\209\130\209\140 \208\188\208\190\208\182\208\189\208\190 \208\190\208\191\209\128\208\181\208\180\208\181\208\187\208\184\209\130\209\140 \208\180\208\181\209\129\208\186\209\128\208\184\208\191\209\130\208\190\209\128\209\139 \208\176\208\186\209\129\208\184\208\190\208\188\208\176\208\188\208\184 \209\130\208\176\208\186, \209\135\209\130\208\190\208\177\209\139 \209\129\208\189\208\176\209\128\209\131\208\182\208\184 \208\189\208\181\208\178\208\190\208\183\208\188\208\190\208\182\208\189\208\190 \208\177\209\139\208\187\208\190 \208\191\208\190\208\189\209\143\209\130\209\140, \209\135\209\130\208\190 \209\128\208\181\209\135\209\140 \208\184\208\180\209\145\209\130 \208\190 V, \208\189\208\190 \209\141\209\130\208\190 \208\189\208\181\208\178\208\190\208\183\208\188\208\190\208\182\208\189\208\190 \208\177\209\139\208\187\208\190 \208\177\209\139 \208\180\208\190\208\186\208\176\208\183\208\176\209\130\209\140.
 
 (eps x: phi) exists <-> \exist (x set): phi
-
 
 
 (iota x: phi) defined <-> \exist (x set):

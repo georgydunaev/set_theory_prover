@@ -1,8 +1,8 @@
-(** Outdated*)
+
 signature NatSig =
 sig
   eqtype t
-  (*...*)
+  
 end
 
 structure nat (*: NatSig*) =
@@ -13,10 +13,6 @@ datatype nat_t =
 | succ of nat_t
 ;
   type t = nat_t
-(*
-  val zero = ze;
-  val succ = su;
-*)
   fun toInt_acc (acc:int) (n : nat_t) : int =
   case n of
     zero   => acc

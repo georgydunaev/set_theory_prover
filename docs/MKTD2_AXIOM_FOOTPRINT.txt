@@ -44,6 +44,7 @@ Irreducible postulates used by Derived theorems (count, then theorem names):
 
 Registered definitions unfolded by conversion (DependentEval.definitionTable),
 with the theorem records whose check unfolds them:
+  Pair (1): def_dunaev_opair
   Set (13): def_isSet, def_universal_class, thm_v_ind, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_unary_inter_subset_bin_inter
   Proper (1): def_isProper
   Subset (23): def_subclass, thm_inter_subset_left, thm_inter_subset_right, thm_union_subset_left, thm_union_subset_right, thm_inter_idem_subset, thm_union_idem_subset, thm_inter_set_left, thm_semi_singleton_sub_char, thm_family_value_eval, thm_model_stratification_trans, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_inter_subset_union, thm_inter_set_right, thm_emptyset_subset_all, thm_subset_antisym, thm_every_set_subset_v, thm_inter_subset_both, thm_knaster_tarski_post_fixed, thm_subclass_union_empty, thm_subclass_transfer_pair_member, thm_unary_inter_subset_bin_inter

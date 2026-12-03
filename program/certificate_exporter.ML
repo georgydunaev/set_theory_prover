@@ -126,7 +126,6 @@ struct
         | walk (Succ a) = walk a
         | walk (Pi (_, a, b)) = walk a @ walk b
         | walk (Sigma (_, a, b)) = walk a @ walk b
-        | walk (Refine (_, a, b)) = walk a @ walk b
         | walk (Lam (_, a, b)) = walk a @ walk b
         | walk (Id (a, b, c)) = walk a @ walk b @ walk c
         | walk (App (a, b)) = walk a @ walk b

@@ -74,16 +74,15 @@ struct
     (* [WHY] Formation rules (audit #8079): every domain/codomain/carrier must be
        a TYPE, i.e. its own type must normalize to a sort (Universe i or TProp).
        The previous fallback `| _ => Universe 0` accepted numerals and other
-       terms as types, and Refine always landed in Universe 0, so that
-       Refine (x : Universe 0 | p) : Universe 0 (the Type:Type pattern).
+       terms as types, and the refinement type (retired in M3, 2026-12-03) always
+       landed in Universe 0 (the Type:Type pattern).
        Sorting discipline (CIC-style):
          - Pi into a proposition is a proposition (impredicative Prop; sound in
            the proof-irrelevant model Prop = {false, true}).
          - Sigma is a proposition only if BOTH components are propositions; a
            strong Sigma over a large carrier must never live in Prop (Coquand).
          - Otherwise Pi/Sigma live predicatively in Universe (max i j), TProp
-           counting as level 0 (TProp : Universe 0).
-         - Refine (x : A | p) lives in the sort of A. *)
+           counting as level 0 (TProp : Universe 0). *)
     | Pi (x, a, b) =>
         let
           val sortA = sortOfIn signatureCtx ctx a
@@ -115,14 +114,6 @@ struct
           TProp
         end
 
-    | Refine (x, a, p) =>
-        let
-          val sortA = sortOfIn signatureCtx ctx a
-          val (x', p') = openBinder ctx x p (freeVars a)
-          val _ = checkIn signatureCtx ((x', a) :: ctx) p' TProp
-        in
-          sortA
-        end
 
     | Lam (x, a, body) =>
         let

@@ -41,13 +41,6 @@ sig
   val click  : unit -> int
 end
 
-(*
-functor mkPreCounter () :> PreCounter =
-struct
-  type t = int
-  val cnt = ref 0
-end
-*)
 
 signature Ind = 
 sig
@@ -75,16 +68,6 @@ struct
 end
 
 
-(*
-functor mkCounter () :  =
-struct
-  structure W = mkSimpleCounter ();
-  open W
-  val click = get o inc
-  (*fun click () = get (inc ()) *)
-end
-*)
-
 functor mkAdvanced (W:SimpleCounter) =
 struct
   open W
@@ -102,23 +85,5 @@ structure C2 = mkCounter()
 val _ = (C1.cnt:=(!C2.cnt));
 
 (***)
-
-
-
-(*
-functor Start () : COUNTER =
-struct
-  type t = int
-  val cnt = ref 0
-
-  fun get () = (!cnt)  
-
-  fun click () = (cnt:=((!cnt) + 1)); get())
-
-
-end
-*)
-
-
 
 

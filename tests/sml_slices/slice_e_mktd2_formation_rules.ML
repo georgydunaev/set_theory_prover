@@ -34,11 +34,12 @@ struct
     ("Lam with numeral domain",       Lam ("x", NatLit 0, Var "x"),      NONE),
     ("Id over a numeral",             Id (NatLit 0, NatLit 0, NatLit 0), NONE),
     ("Let with numeral type",         Let ("x", NatLit 0, NatLit 0, Var "x"), NONE),
-    (* Universe levels: refinement keeps the level of its carrier *)
-    ("Refine over Universe 0 stays in Universe 1",
-                                      Refine ("x", Universe 0, triv),    SOME (Universe 1)),
-    ("Refine over TClass stays in Universe 1",
-                                      Refine ("x", TClass, triv),        SOME (Universe 1)),
+    (* Universe levels: no Type:Type.  [WHY] These two checks were about the refinement type,
+       retired in M3 (2026-12-03, #8135); the same property is checked for the binders that remain. *)
+    ("Sigma over Universe 0 stays in Universe 1",
+                                      Sigma ("x", Universe 0, triv),     SOME (Universe 1)),
+    ("Pi from Universe 0 stays in Universe 1",
+                                      Pi ("x", Universe 0, TNat),        SOME (Universe 1)),
     (* Positive: propositions *)
     ("Pi into Prop is a Prop (impredicative)",
                                       Pi ("P", TProp, Var "P"),          SOME TProp),

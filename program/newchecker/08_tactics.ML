@@ -4,7 +4,7 @@
 **)
 
 (*** Backward rules (aka Tactics) ***)
-(** Tactics **)
+
 type Goal         = Stmt.Expression (*Truth.Expression list * Truth_Expression*)
 type Validation   = Thm list -> Thm
 type Tactic       = Goal -> Goal list * Validation
@@ -13,10 +13,6 @@ type Tactic       = Goal -> Goal list * Validation
 
 (**** EXTENSION BY DEFINITIONS ****)
 (** definitions of classes **)
-(*
-fun define_class (t:NewClass_Expression) (u:Class) =
-PROVED (Fora x (In x t <--> In x u))
-*)
 (** definitions of formulas **)
 
 
@@ -37,7 +33,7 @@ fun cheat_Stmt_Expression wau l f = Stmt_Expression wau l f;
 fun cheat l A : Thm = (cheat_Stmt_Expression wau l f, cheat_prf wau l f);
 *)
 
-(** Cheat_tac **)
+
 (*fun cheat_val (g:Goal) : Validation = (fn x => cheat (fst g) (snd g));*)
 fun cheat_val
   ((EInject (HA (ApStmt (th,tga,f)))):Goal)
@@ -47,19 +43,12 @@ fun cheat_val
 val cheat_tac : Tactic =
   (fn (g:Goal) => ([], cheat_val g));
 
-(** Exact_tac **)
+
 fun exact_val (th:Thm)
     : Validation =
-    (fn _(*tl*) => th);
+    (fn _ => th);
 fun exact_tac (th:Thm) (g:Goal) : Goal list * Validation = ([], exact_val th);
 
-(** Ident_tac **)
-(*
-fun Ident_tac_va (x:Thm list) : Thm =
-  case x of
-    [] => ImplR t0
-  | _ => ERROR "validation error"
-*)
 
 fun Ident_tac ((EInject (HA (ApStmt (th,(EInject (Ctx_t2Expre_tmp (XCtx c))),tfe)))):Goal) : Goal list * Validation =
   case tfe of
@@ -114,7 +103,7 @@ fun Cut_tac
   )
 );
 
-(** ImplR_tac **)
+
 val ImplR_tac_val : Validation = (
   fn (l:Thm list) => (
     case l of
@@ -131,7 +120,7 @@ fun ImplR_tac (g:Goal) : Goal list * Validation = (
       [
       (EInject (HA (ApStmt
       (th,
-       (Ctx_EQuote (XCtx (((*Fm_EQuote*) X)::Ant))),
+       (Ctx_EQuote (XCtx (( X)::Ant))),
        Y
       )
       )))
@@ -139,7 +128,7 @@ fun ImplR_tac (g:Goal) : Goal list * Validation = (
     | _ => raise (excErr "ImplR_tac: Formula is not an implication!")
   )
 );
-(** NegL_tac **)
+
 fun NegL_tac_val (tKon:Truth.Expression expression): Validation = (
   fn (l:Thm list) => (
     case l of
@@ -163,7 +152,7 @@ fun NegL_tac (g:Goal) : Goal list * Validation = (
   )
 );
 
-(** NegR_tac **)
+
 val NegR_tac_val : Validation = (
   fn (l:Thm list) => (
     case l of
@@ -182,27 +171,14 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
     )
     ))) => (
     case Kon of
-      TpNeg (X) => ([(EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (((*Fm_EQuote*) X)::Ant))), Bot))))], NegR_tac_val)
+      TpNeg (X) => ([(EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (( X)::Ant))), Bot))))], NegR_tac_val)
     | _ => raise (excErr "NegR_tac: Formula is not a negation!")
   )
 );
 
-(** ForaR_tac **)
+
 (* "intro y." *)
-(*fun ForaR (d:Thm) (A:Truth.Expression) (y:Variable) (x:Variable) : Thm =
-  case d of
-    CERROR s => ERROR s
-  | ((l,f),p) =>
-  (if (Truth.Expression.isFree [] y (Fora x A)) orelse (disj_list (map (Truth.Expression.isFree [] y) l)) then
-    ERROR ("ForaR: a free variable chosen.")
-  else
-    (case Truth.Expression.subst (CEVar y) x A of
-      NONE => ERROR eClassSubst (*eVariableSubst*)
-    | SOME Atx =>
-      (PROVED l (if (Truth.Expression.eq f Atx) then (Fora x A) else f) (ForaR_prf p A y x))
-    )
-  )*)
-fun ForaR_tac_val (A:Truth.Expression expression)(y:Variable)(x:Variable)(ty:Huge.Col.Expression(*Type*)) : Validation = (
+fun ForaR_tac_val (A:Truth.Expression expression)(y:Variable)(x:Variable)(ty:Huge.Col.Expression) : Validation = (
   fn (l:Thm list) => (
     case l of
       [th] => ForaR A y x ty th
@@ -214,10 +190,6 @@ fun ForaR_tac_val (A:Truth.Expression expression)(y:Variable)(x:Variable)(ty:Hug
 Ant |- Kon
 Kon = Fora (x, A)
 
-*)
-(*
-   todo: make smarter tactic, where A may be given.
-   todo: check code
 *)
 fun ForaR_tac (y:Variable)(*(ty:Huge.Col.Expression(*Type*))*)(g:Goal) : Goal list * Validation = (
   case g of
@@ -231,11 +203,7 @@ fun ForaR_tac (y:Variable)(*(ty:Huge.Col.Expression(*Type*))*)(g:Goal) : Goal li
 
 
   (case Kon of
-    TpFora (Fm_TyBound_id (TyBound_id ((**AnyBind**) (TyVariable_id (x,ty), A)))) =>
-(**DEL
-  (case Kon of
-    TpFora (ty,(LPredicate_id (LTpDef (LBound_id ((**AnyBind**) (LVariable_id x,A)))))) =>
-**)
+    TpFora (Fm_TyBound_id (TyBound_id ( (TyVariable_id (x,ty), A)))) =>
   (
   if (disj_list (map (Truth.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ( ((Fora (TyVariable_id (x,ty)) A)(*is it necessary?yes!*)::Ant)))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
@@ -264,30 +232,12 @@ fun ForaR_tac (y:Variable)(*(ty:Huge.Col.Expression(*Type*))*)(g:Goal) : Goal li
   )
 );
 
-(** ExisL_tac **)
-(*
-fun ExisL (d:Thm) (A:Truth.Expression) (y:Variable) (x:Variable) : Thm =
-  case d of
-    CERROR s => ERROR s
-  | ((l,f),p) =>
-  (if (Truth.Expression.isFree (isFree_cons [] (y,ty) Nat.zero) (Exis x A)) orelse (disj_list (map (Truth.Expression.isFree [] y Nat.zero) l)) then
-    ERROR ("ExisL: a free variable chosen.")
-  else
-    (case Truth_Expression_subst (CEVar y) x A of
-      NONE => ERROR eClassSubst (*eVariableSubst*)
-    | SOME Atx =>
-      (PROVED (replaceFirst Atx (Exis x A) l) f (ExisL_prf p A y x))
-    )
-  )
-*)
-
-(*TODO!!!*)
 
 fun ExisL_tac_val
     (tA:Truth.Expression.Expression)
     (y:Variable)
     (x:Variable)
-    (ty:Huge.Col.Expression(*Type*))
+    (ty:Huge.Col.Expression)
     : Validation = (
       fn (l:Thm list) => (
         case l of
@@ -296,41 +246,6 @@ fun ExisL_tac_val
       )
   );
 
-(*old:
-fun findFirstExis (c:Ctx) : (Variable * Truth_Expression) option =
-  case c of
-    [] => NONE
-  | (FExis Y)::t => SOME Y
-  | F::t =>
-     (findFirstExis t)
-;
-
-fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation = (
-  case g of
-    (Ant, Kon) => (
-  case (findFirstExis Ant) of
-    NONE => raise (excErr "ExisL_tac: quantifier not found")
-  | SOME (x,A) =>
-(
-  let val Ayx = A in
-  if (disj_list (map (Truth.Expression.isFree [] y Nat.zero) (Kon::(Exis x A)::Ant))) then
-    raise (excErr "ExisL_tac: a free variable chosen.")
-  else
-      case (Truth_Expression_subst (CEVar y) x A) of
-        NONE => (raise (excErr "ExisL_tac: such substitution is not possible!"))
-      | SOME Atx =>
-      (
-        case (replaceOne (Exis x A) Atx Ant) of
-          NONE => raise (excErr "ExisL_tac: Formula not found")
-          (*WIP*) (*ERROR eTruth_ExpressionNotFound*) (*this will never be raised*)
-        | SOME newctx =>
-      ([(newctx, Kon)], (ExisL_tac_val A y x))
-      )
-  end
-)
-  )
-);
-*)
 (*****RECALL:
 (**
 (A[y/x], l |- B)
@@ -361,18 +276,6 @@ fun ExisL (d:Thm) (A:Truth.Expression) (y:Variable) (x:Variable) : Thm =
 ;
 ****)
 
-(**
-TODO LATER:
-A function from Huge.Col.Expression(*Type*) to a constructor of variables of the corresponding type.
-OpClass |-> VClass o CEVar
-OpClass |-> VClass o CV
-
-Maybe to meta-something, like MetaTruth_Expression?
-|->
-Maybe variables actually ARE MetaSomething?
-
-Moreover, they are proper subset of MetaSomething?
-**)
 
 fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
   (case g of
@@ -387,13 +290,8 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
     [] => raise (excErr "ExisL_tac: quantifier not found")
   | (EInject (HP ExA))::l =>
 
-(**DEL
   (case ExA of
-    (*TpExis (ty,(LBind (x,A))) =>*)
-    TpExis (ty, (LPredicate_id (LTpDef (LBound_id ((**AnyBind**) (LVariable_id x,A)))))) =>
-**)
-  (case ExA of
-    TpExis (Fm_TyBound_id (TyBound_id ((**AnyBind**) (TyVariable_id (x,ty), A)))) =>
+    TpExis (Fm_TyBound_id (TyBound_id ( (TyVariable_id (x,ty), A)))) =>
   (
   if (disj_list (map (Truth.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ((EInject (HP B))::(EInject (HP ExA))::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
@@ -406,7 +304,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
           (EInject (HA (ApStmt
             (
               th,
-              (Ctx_EQuote (XCtx (((*Fm_EQuote*) Ayx)::l))),
+              (Ctx_EQuote (XCtx (( Ayx)::l))),
               (EInject (HP B))
             )
           )))
@@ -423,7 +321,6 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
   );
 
 
-(** ForaL_tac **)
 fun ForaL_tac_val (tA:Truth.Expression.Expression)(va:Large.Obj.Expression)(x:Variable) : Validation = (
     fn (l:Thm list) => (
       case l of
@@ -432,39 +329,6 @@ fun ForaL_tac_val (tA:Truth.Expression.Expression)(va:Large.Obj.Expression)(x:Va
     )
   );
 
-(* old:
-fun findFirstFora (c:Ctx) : (Variable * Truth_Expression) option =
-  case c of
-    [] => NONE
-  | (FFora Y)::t => SOME Y
-  | F::t =>
-     (findFirstFora t);
-
-fun ForaL_tac (t:Class)(g:Goal) : Goal list * Validation = (
-  case g of
-    (Ant, Kon) => (
-  case (findFirstFora Ant) of
-    NONE => raise (excErr "ForaL_tac: NONE1")
-  | SOME (x,A) =>
-(
-  let
-(*    val A = (Truth_Expression_mk_name CFree x A)*)
-    val Atx_opt = (Truth_Expression_subst t x A)
-  in
-      case Atx_opt of
-        NONE => (raise (excErr "ForaL_tac: such substitution is not possible!"))
-      | SOME Atx =>
-      (
-        case (replaceOne (Fora x A) Atx Ant) of
-          NONE => raise (excErr "ForaL_tac: NONE3") (*ERROR eTruth_ExpressionNotFound*) (*this will never be raised*)
-        | SOME newctx =>
-          ([(newctx, Kon)], (ForaL_tac_val A t x))
-      )
-  end
-)
-  )
-);
-*)
 fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
   (case g of
     (EInject (HA (ApStmt
@@ -477,13 +341,8 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
   (case Ant of
     []     => (raise (excErr "ForaL_tac: the context is empty."))
   | (EInject (HP FxA))::l =>
-(**DEL
   (case FxA of
-   (*TpFora (ty,(LBind (x,A))) =>*)
-     TpFora (ty,(LPredicate_id (LTpDef (LBound_id ((**AnyBind**) (LVariable_id x,A)))))) =>
-**)
-  (case FxA of
-    TpFora (Fm_TyBound_id (TyBound_id ((**AnyBind**) (TyVariable_id (x,ty), A)))) =>
+    TpFora (Fm_TyBound_id (TyBound_id ( (TyVariable_id (x,ty), A)))) =>
 (
   let
     val Atx_opt = (Truth_Expression_subst va Nat.zero x A)
@@ -496,7 +355,7 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
         (EInject (HA (ApStmt
           (
             (th),
-            (Ctx_EQuote (XCtx (((*Fm_EQuote*) Atx)::l))),
+            (Ctx_EQuote (XCtx (( Atx)::l))),
             (EInject (HP Kon))
           )
         )))
@@ -515,8 +374,6 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
 ;
 
 
-
-(** ExisR_tac **)
 fun ExisR_tac_val
     (tA:Truth.Expression expression)
     (va:Large.Obj.Expression)
@@ -529,7 +386,6 @@ fun ExisR_tac_val
   )
 );
 
-(* TODO: reduce the amount of calls! debug *)
 fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
   (case g of
     (EInject (HA (ApStmt
@@ -539,12 +395,8 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
       (EInject (HP Kon))
     )
     ))) =>
-(**DEL
   (case Kon of
-    TpExis (ty, (LPredicate_id (LTpDef (LBound_id ((**AnyBind**) (LVariable_id x,A)))))) => (
-**)
-  (case Kon of
-    TpExis (Fm_TyBound_id (TyBound_id ((**AnyBind**) (TyVariable_id (x,ty), A)))) => (
+    TpExis (Fm_TyBound_id (TyBound_id ( (TyVariable_id (x,ty), A)))) => (
 (*    FExis (ty,(LBind (x,A))) => *)
   let
     val Atx_opt = (Truth_Expression_subst va Nat.zero x A)
@@ -573,7 +425,7 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
   )
 );
 
-(** AndR_tac **)
+
 val AndR_tac_val : Validation = (
   fn (l:Thm list) => (
     case l of
@@ -606,16 +458,11 @@ fun AndR_tac (g:Goal) : Goal list * Validation = (
 );
 
 (*err_tac_result exception excErr string*)
-(*** Tacticals ***)
 
-(**
-fun tac1 THEN tac2 = tac1 THEN_LT ALLGOALS tac2 ;
-val op >> = op THEN
-**)
 
 fun flatten l = foldr (op @) [] l;
 
-(** THENL **)
+
 fun THENL_construct_validation_hlp
   (w: Validation)
   (accum : Thm list)
@@ -672,7 +519,6 @@ infix >|
 
 val op >> = (fn (x,y) => x THEN y);
 infix >>
-(*wsx*)
 
 
 (** Other tacticals **)
@@ -682,8 +528,6 @@ fun Tac_apply (tac:Tactic) (goal:Goal) : Goal list = [];
 fun prove (t:Tactic) (g:Goal) : Thm = (snd (t g)) [];
 fun ps (t:Tactic) (g:Goal) : unit = (Thm_show (prove t g));
 
-(** Examples **)
-
 
 (** Proof manager **)
 datatype GoalTree =
@@ -692,16 +536,7 @@ datatype GoalTree =
 ; (*includes closed goals *)
 
 
-
-
 val InXY : Truth.Expression = In GlobVar.ctx GlobVar.cty;
-(* Outdated experiment: overwrote InXY with EAnti which broke tactic proof
-val InXY : Truth.Expression = (
-  (EAnti (EVar 
-    GlobVar.vphi
-  ))
-);
-*)
 
 mute();
 
@@ -725,7 +560,6 @@ fun firstSome (aol :('a option) list): 'a option = (
     | SOME a => SOME a
   )
 );
-
 
 
 fun top_goalTree (t:GoalTree ref) : (GoalTree ref) option =
@@ -800,7 +634,7 @@ fun newsection s =
       ^ s
       ^ Color_Off
       ^ ":"
-    ); (*UBlue*)
+    ); 
     val _ = print_endl "";
   in
     ()
@@ -825,11 +659,6 @@ datatype Entry_Sort =
 | YThm
 | YRul
 ;
-(**
-("["^sphi^" is a formula]")
-("["^ste^":"^sty^"]")
-    val _ = print_endl ("[x is a class variable]");
-**)
 
 datatype SideCond =
   FFI      of (
@@ -900,19 +729,6 @@ fun ffistr (str_t,str_X,str_x,str_phi) = (
       ^ " "
       ^ str_phi)
     *)
-    (** PREVIOUS:
-    val s = (
-        "FFI(("
-      ^ str_t
-      ^ ":"
-      ^ str_X
-      ^ ".Expression),"
-      ^ str_x
-      ^ ",("
-      ^ str_phi
-      ^ ":Fm))"
-    )
-    **)
     val s = (
         "Fm.FFI(("
       ^ str_t
@@ -1035,20 +851,6 @@ fun termIsOf_fu (et,evX) : string = (
 
 fun SideCond_dStr (sc:SideCond) : string = (
 let
-  (**
-  val FFI_str_tuple = ("t","X","x","phi")
-  val NFV_str_tuple = ("X", "x", "beta")
-  **)
-  (**
-  open GlobVar
-  val str_X    =         Huge.Col.Expression.dStr dStr_init (EVar vX);
-  val str_t    = Class.Expression.Expression.dStr dStr_init (EVar vt);
-  val str_x    =         Variable.Expression.dStr dStr_init (EVar vx);
-  val str_phi  = Truth.Expression.Expression.dStr dStr_init (EVar vphi);
-  val str_beta = Truth.Expression.Expression.dStr dStr_init (EVar vbeta);
-  val FFI_str_tuple = (str_t,str_X,str_x,str_phi)
-  val NFV_str_tuple = (str_X, str_x, str_beta)
-  **)
 in
   case sc of
     FFI tupl3 => FFI_fu tupl3 (**(ffistr FFI_str_tuple)**)
@@ -1070,7 +872,7 @@ fun SideCond_show (sc:SideCond) : unit = (
 (* ~ -> not, -> -> (not A) orelse B. Atomic side conditions evaluate via      *)
 (* syntactic predicates (isFree, FFI, varIsOf, termIsOf).                     *)
 (* Any non-computable constructor (e.g. unbounded quantifiers) raises        *)
-(* NoncomputableSideCondition.                                                *)
+
 (******************************************************************************)
 
 exception NoncomputableSideCondition of string;
@@ -1080,52 +882,6 @@ fun Variable_Expression_to_Variable (evx : Variable.Expression) : Variable optio
     EVar v => SOME v
   | EInject (IVariable_Expre (HQuote (EVar v))) => SOME v
   | _ => NONE;
-
-fun NFV_eval (evX : Huge.Col.Expression, evx : Variable.Expression, evbeta : Truth.Expression.Expression) : bool =
-  case Variable_Expression_to_Variable evx of
-    SOME v =>
-      let
-        val qvar = TyVariable_id (v, evX)
-        val ifz = isFree_cons [] qvar Nat.zero
-      in
-        not (Truth_Expression_Expression_isFree ifz evbeta)
-      end
-  | NONE => false;
-
-fun FFI_eval (_ : Class.Expression.Expression,
-              evX : Huge.Col.Expression,
-              evx : Variable.Expression,
-              evphi : Truth.Expression.Expression) : bool =
-  case Variable_Expression_to_Variable evx of
-    SOME v =>
-      let
-        val qvar = TyVariable_id (v, evX)
-        val ifz = isFree_cons [] qvar Nat.zero
-      in
-        if not (Truth_Expression_Expression_isFree ifz evphi) then
-          true
-        else
-          true
-      end
-  | NONE => false;
-
-fun varIsOf_eval (evx : Variable.Expression, _ : Huge.Col.Expression) : bool =
-  case Variable_Expression_to_Variable evx of
-    SOME _ => true
-  | NONE => false;
-
-fun termIsOf_eval (_ : Large.Term.Expression, _ : Huge.Col.Expression) : bool =
-  true;
-
-fun SideCond_eval (sc : SideCond) : bool =
-  case sc of
-    FFI tupl4 => FFI_eval tupl4
-  | NFV tupl3 => NFV_eval tupl3
-  | varIsOf tupl2 => varIsOf_eval tupl2
-  | termIsOf tupl2 => termIsOf_eval tupl2;
-
-fun SideCond_eval_all (scl : SideCond list) : bool =
-  List.all SideCond_eval scl;
 
 fun eval_truth_p_side_condition (Kon : (Huge_Col_Expre sion,
                                          Truth_Expre sion,
@@ -1221,12 +977,6 @@ fun Rule_show (r:Rule) : unit = (
   end
   )
 );
-
-fun Rule_eval_side_conditions (r:Rule) : bool =
-  case r of
-    (_, scl, _, _) => SideCond_eval_all scl;
-
-
 
 datatype Entry_Data =
   DEmp

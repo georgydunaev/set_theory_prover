@@ -534,18 +534,12 @@ struct
      conglomerate / constant-true predicate on classes \lambda(C:Class). \top). *)
   val default_type : string = "Class"
 
-  (* Untyped quantifiers implicitly bind variables of the default type Class:
-       \forall x, \varphi(x)  :\equiv  \forall (x:Class), \varphi(x)
-       \exists x, \varphi(x)  :\equiv  \exists (x:Class), \varphi(x) *)
   fun mk_default_forall (x: string, phi: PrimFormula) : PrimFormula =
     PFForall (x, phi)
 
   fun mk_default_exists (x: string, phi: PrimFormula) : PrimFormula =
     PFExists (x, phi)
 
-  (* Bound (bounded) quantifiers are short forms using the default type Class:
-       \forall (x \in Y), \varphi(x)  :\equiv  \forall (x:Class), (x \in Y) \rightarrow \varphi(x)
-       \exists (x \in Y), \varphi(x)  :\equiv  \exists (x:Class), (x \in Y) \land \varphi(x) *)
   fun mk_bounded_forall (x: string, y: PrimTerm, phi: PrimFormula) : PrimFormula =
     PFForall (x, PFImp (PFIn (PVar x, y), phi))
 

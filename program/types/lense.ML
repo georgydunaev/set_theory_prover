@@ -123,10 +123,6 @@ fun set_stored_typ sto_ty dsz = (#field_set typLens) (sto_ty) dsz;
 fun alqu    dsz = (#field_set aqLens) (true ) dsz;
 fun aqreset dsz = (#field_set aqLens) (false) dsz;(*change name*)
 
-(**
-fun alva    dsz = (#field_set avLens) (true ) dsz;
-fun nova    dsz = (#field_set avLens) (false) dsz;
-**)
 
 fun flagon   dsz = (#field_set flagLens) (true ) dsz;
 fun flagoff  dsz = (#field_set flagLens) (false) dsz;

@@ -429,11 +429,6 @@ struct
       end)
 
   (* Theorem: Bijection inverse preservation (`proofBijectiveInverse`) *)
-  (* forall f:Class. forall B:Class.
-       isBijectiveRel(f, B) ->
-       (isSingleValued(relationalInverse(f)) /\
-        (isInjectiveRel(relationalInverse(f)) /\
-         isSurjectiveRel(relationalInverse(f), relDomain(f)))) *)
   val proofBijectiveInverse : Expr =
     introAllVars [("f", ClassSort), ("B", ClassSort)]
       (ELam ("hBij", isBijectiveRel (FVar "f", FVar "B"),

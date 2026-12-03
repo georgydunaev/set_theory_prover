@@ -38,8 +38,6 @@ Q |- < T |- < (T |- phi) -> [|phi|] > -> (T |- phi) >
 **)
 
 
-
-
 (*** SIMPLE DATATYPES ***)
 (** 1) Enumerations **)
 
@@ -55,9 +53,6 @@ fun laremun (numeral x) = x;
 datatype Unit_t =
   Asterisk;
 
-(* todo later: better(?) if
-type Unit = unit;
-*)
 
 type Unit       = Unit_t;
 type Unit_Expre = Unit Enumeration_Expre;
@@ -126,11 +121,11 @@ datatype
   | UChar
   | UString
   | UName (* ok, but no need *)
-  (*...*)
+  
   | UCtx
   | UPrf
   | URestr
-  (* etc... *)
+  
   (** non-stored: **)
   | UStmt
   | UTheory
@@ -156,7 +151,7 @@ datatype
 datatype
   (
     (*'Small_Type_LBound,*)
-    'Huge_Col_EXPRESSION(*_Expression*),
+    'Huge_Col_EXPRESSION,
     'Small_Col(** ~'SELF **)
   ) Small_Col_p =
     SYpConstructor of ('Small_Col,'Huge_Col_EXPRESSION) Constructors
@@ -169,25 +164,13 @@ datatype
     'LPredicate*)
   ) Huge_Col_p =
     (**** Pre-defined conglomerates: ****)
-    OpWoInPr (** temporary **)
+    OpWoInPr 
   | OpLOST (** for debug purposes **)
 (**
 here ? or better to "Huge_Type"? (same as Large_Obj vs Large_Term)
   | OpTypeOf of Large_Obj_EXPRESSION
 
 **)
-(**** DELETED, KEPT FOR INFO
-  | OpTruth
-    (** corresponds to
-      "(lam C, (C subset of { {} } ) )", 
-      but may be better to keep underspecified
-    **)
-    (***** TODO?: REMOVE  
-    use "Bool.Expression" instead
-    *********)
-    (** size of OpTruth is unspecified **)
-  | OpFm (** TODO: move OpFm to small types **)
-****)
   | OpSet 
     (** corresponds to "(lam (C:Class), (C set))",
      a.k.a. "(lam (C:Class), exists (Q:Class), (C in Q))"
@@ -214,13 +197,10 @@ here ? or better to "Huge_Type"? (same as Large_Obj vs Large_Term)
   ('LPredicate, 'localPredicate) Huge_Col_p
   | OSubtype of 'localPredicate
   *)
-  (*todo?*)
   (**
   Any small coollection is (automatically) also a large collection:
   **)
-  | OpSmall of 'Small_Col (** OBSOLETE?:
-   it can be defined now.
-  **)
+  | OpSmall of 'Small_Col 
   | OpConstructor of ('Huge_Col_EXPRESSION,'Huge_Col_EXPRESSION) Constructors
 (** OpConstructor is used instead of repeating
 small constructors.
@@ -232,9 +212,6 @@ small constructors.
 This is done so the type of an expression
 is immediately availible at any time and requires no
 additional calculations.
-**)
-(**todo?
-  | ODef of 'LPredicate (** user-defined conglomerates **)
 **)
 ;
 
@@ -262,15 +239,9 @@ datatype
     'Truth_Expression_LBound
   ) Prf_p
  =
-  (* RETIRED 2026-12-03 (D9 of docs/models/mktd1_model.tex): PCheat_prf, PS1_prf and
-     PHenkin_prf were always rejected by every checker. The proof datatype now holds only
-     rules of the calculus; there is no untrusted proof constructor left to move elsewhere.
-        PCheat_prf  of 'Stmt_EXPRESSION
-  |        PS1_prf  of 'Theory_Expression_EXPRESSION * ('Ctx_Expression_EXPRESSION) * 'Truth_EXPRESSION * 'Large_Obj_Expression_EXPRESSION * 'VARIABLE
-  |    PHenkin_prf  of 'Prf_EXPRESSION *)
     PWeakening_prf  of 
   
-  'Truth_EXPRESSION(*_Expression*) * 'Prf_EXPRESSION
+  'Truth_EXPRESSION * 'Prf_EXPRESSION
   |      PWeak_prf  of    ('Ctx_Expression_EXPRESSION) * 'Prf_EXPRESSION
   |     PInCtx_prf  of    ('Ctx_Expression_EXPRESSION) * 'Prf_EXPRESSION
   |        PA0_prf  of 'VARIABLE
@@ -292,11 +263,6 @@ datatype
   (* 3.120 RulInT (D7, operator 2026-12-03): a derivation in F that uses neither Omnis nor Credo
      nor an unchecked general definition is a derivation in T (07_theorems.ML, is_T_derivation) *)
   |       PInT_prf  of 'Prf_EXPRESSION
-  (* RETIRED 2026-11-25: POmnisSem_prf and POmnisNeg_prf were checked exactly as POmnis_prf
-     and used by no proof; their names suggested semantic and negation completeness of F,
-     which are metatheorems, not rules (FACTBOOK section 2).
-  |  POmnisSem_prf  of 'Prf_EXPRESSION
-  |  POmnisNeg_prf  of 'Prf_EXPRESSION *)
 
   |        PMP_prf  of        'Prf_EXPRESSION * 'Prf_EXPRESSION
   |     PIdent_prf  of 'Theory_Expression_EXPRESSION * 'Truth_EXPRESSION
@@ -327,25 +293,7 @@ datatype
 
   |  PEpsIndAx_prf  of  'Class_Expression_EXPRESSION
   |  PPowSetAx_prf  of  'Class_Expression_EXPRESSION
-  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
-  |     PEqDef_prf  of   'LVariable * 'LVariable
-  **)
   |    PIffDef_prf  of  'Truth_EXPRESSION * 'Truth_EXPRESSION
-  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
-  |    PSubDef_prf  of   'LVariable * 'LVariable  * 'LVariable
-  |    PSetDef_prf  of   'LVariable * 'LVariable
-  |    PPowDef_prf  of   'LVariable * 'Class_Expression_EXPRESSION
-  | PUnivClassDef_prf of 'LVariable
-  | PTransDef_prf   of   'LVariable * 'LVariable
-  | PHereditaryDef_prf of 'LVariable * 'LVariable * 'LVariable
-  | PPowerfulDef_prf of  'LVariable * 'LVariable
-  | PPairfulDef_prf of   'LVariable * 'LVariable * 'LVariable
-  | PTightDef_prf   of   'LVariable * 'LVariable
-  | PUniverseDef_prf of  'LVariable
-  | PSemiSingletonDef_prf of 'LVariable * 'LVariable * 'LVariable
-  | PSemiSingletonSubclassDef_prf of 'LVariable * 'LVariable
-  | PNatModelDef_prf of  'LVariable * 'LVariable
-  **)
   | PKernelDef_prf  of   string * 'LVariable list
   | PLeftInSoundAx_prf of 'LVariable * 'LVariable * 'LVariable
   | PRightInSoundAx_prf of 'LVariable * 'LVariable * 'LVariable
@@ -412,7 +360,7 @@ Later, the universes will be added, but for now:
 **)
   | SDpSmall_Col of 'Small_Col_EXPRESSION(* no modifictors *)
   
-  | SDpExpression of 'Large_Obj_EXPRESSION(*_Expression*)
+  | SDpExpression of 'Large_Obj_EXPRESSION
 (* ?
   | SELarge_Type of 'Large_Type
 *)
@@ -445,12 +393,12 @@ Constructors must NOT be displayed.
 
 datatype
   (
-    'Variable, (*special*)
+    'Variable, 
     'Class_EXPRESSION,
     'Truth_EXPRESSION,
     'Family_EXPRESSION,
     'Huge_Col_EXPRESSION,
-    'TyVa__Huge_Col_EXPRESSION, (*special*)
+    'TyVa__Huge_Col_EXPRESSION, 
     'Small_Obj_EXPRESSION
 (***)
   , 'Class_Expression_EXPRESSION
@@ -475,13 +423,6 @@ datatype
   | VClass_Expression      
                 of  'Class_Expression_EXPRESSION
 (** **)
-(** TODO
-  | VClass_Term      
-                of  'Class_Term_EXPRESSION
-or even
-  | VTerm      
-                of  'Term_EXPRESSION
-**)
 
   (** Small types: **)
   | VSmall_Obj  of  'Small_Obj_EXPRESSION
@@ -558,7 +499,6 @@ All finite types are storable, but not vice versa.
 4) "FUNEX" ~ "expression of a function"
 
 
-
 **)
 
 datatype
@@ -620,10 +560,6 @@ datatype
 **)
 
   (* in this case, it is automatically assumed that type of the binding variable is OpClass *)
-(*CLam
-  (** Lambda-abstraction: **)
-  | CpLam   of Class_Expre sion LBound (* avoid using it, maybe delete it*)
-*)
   (** Indefinite description: **)
   | CpEps   of 'Class_Truth_FUNEX
   (** Definite description: **)
@@ -631,9 +567,6 @@ datatype
 (************)
   (** Explicit typed term interpretation / valuation homomorphism \mu_A : A.Expression -> Class.Expression under a fixed model and variable valuation **)
   | CpEnc   of 'Large_Obj_EXPRESSION(*no _Expression*) (* === 'SetTerm? NO *)
-  (** REJECTED:
-"use only "Small.Obj.Expression" for this polytype"
- **)
 (************)
   (** free variables of a large object expression **)
   (* no
@@ -712,7 +645,7 @@ datatype
     'Class_EXPRESSION,
     'K_Truth_FUNEX,
     'VALUE,
-    'TERM, (** todo: it is actually "'ArbitraryTypedTerm_EXPRESSION" *)
+    'TERM, 
     'Variable_EXPRESSION,
 (*    'VALUE_Expression,del? *)
  (** "'K_Truth_FUNEX" is a (huge) collection of functions with from an arbitrary collection (which must be at most large) to Truth **)
@@ -779,17 +712,6 @@ datatype
   | TpHolds      of 'Stmt_EXPRESSION
   (** Other names: "Der", "True", etc **)
   (** Closure operator (it just bounds all variables as universal quantifier)**)
-  (* RETIRED 2026-12-03 (D10, outside the model, unused by any proof):
-  | TpClosure    of 'Truth_EXPRESSION
-  | TpCF         of string (*temporary*) *)
-  (* 
-  No good, since it mixes syntax and semantics!
-  (** Experimental: **)
-  (**========(Subst)=========**)
-  | TpSubst of 'Truth_EXPRESSION * 'Class_EXPRESSION * Variable
-  (**========(Subst)=========**)
-  | TpSubst of 'Truth.Expression * 'Class.Expression * Variable
-  *)
   (**========(Explicit Substituion, Variant 3)=========
   | TpSubst3 of 'K_Truth_FUNEX * 'VALUE
   **)
@@ -810,7 +732,6 @@ datatype
     * 'TERM (** SUBSTITUTION WITH WHAT? **)
     * 'Variable_EXPRESSION (** SUBSTITUTION OF WHAT? **)
   (**| TpFFI    of ('w_expression expre sion) * (Large_Obj_Expre sion expre sion) * (Variable_Expre sion)**)
-  (* todo?: rename K_Truth_FUNEX into Value_Truth_FUNEX? *)
   | TpIFV    of
       'Variable_EXPRESSION (** WHICH VARIABLE? **)
     * 'TERM                (** IN WHICH EXPRESSION? **)
@@ -827,11 +748,6 @@ datatype (
   ApStmt  of 'Theory_EXPRESSION * 'Ctx_EXPRESSION * 'Fm_EXPRESSION
 ;
 
-(* OBSOLETE?
-datatype ('Fm_List) Ctx_p =
-    XpCtx  of 'Fm_List
-;
-*)
 
 datatype Theory_p =
   (** Predefined constants: **)
@@ -884,7 +800,6 @@ Class_Truth_Fn_Expre =?= Fm_LBound
                     === (LName_Expre sion * Fm)
 "
 **)
-
 
 
 (*new:*)
@@ -963,14 +878,7 @@ and 'a_Expression LBound_t =
         LVariable_WEXPRESSION *
       'a_Expression
     )
-(*DEL
-and 'a_Expression_Expression LBound_Expre =
-  LBound_Expre_id of
-    (
-        LVariable_Expression *
-      'a_Expression_Expression
-    ) *)
-and 'a_Expression_Expre erpxE_LBound_Expre = (**Del*)
+and 'a_Expression_Expre erpxE_LBound_Expre = 
   HLB of
     (
           LVariable_Expre sion *
@@ -982,7 +890,7 @@ and LPredicate_t =
        Truth_Expre sion LBound_t,
        Huge_Col_Expre sion
     ) LPredicate_p
-(************ DISCONTINUED*)
+
 and LPredicate_Expre = (** OVERCOMPLICATED, REMOVE
 Reason: Since LPredicate is already consists of expressions, it is possible to use "EAnti". If necessary, it's use can be hidden via the "display trick", like in Kappa, Descriptors, Quantifiers and other binders.
  **)
@@ -993,14 +901,14 @@ Reason: Since LPredicate is already consists of expressions, it is possible to u
     ) LPredicate_p
   (** === ((Truth_Expre sion) LBound) **)
 (**2**)    
-(*DISCONTINUED **************)
+
 and 'a_Expression TyBound_t =
   TyBound_id of
     (
        TyVariable_WEXPRESSION * (** make this expression different: separately Variable, separately Type *)
       'a_Expression
     )
-and 'a_Expression_Expre erpxE_TyBound_Expre = (**OBSOLETE**)
+and 'a_Expression_Expre erpxE_TyBound_Expre = 
   HTyB of
     (
          TyVariable_Expre sion *
@@ -1030,11 +938,11 @@ and TyPredicate_Expre =
 and Fm_TyBound_t =
   Fm_TyBound_id of Truth_Expre sion TyBound_t
 (** the idea:*)
-and Fm_TyBound_Expre = (** OBSOLETE **)
+and Fm_TyBound_Expre = 
   H_Fm_TyBound of Truth_Expre sion expre erpxE_TyBound_Expre sion
 (*but it is too dependent on other definitions...*)
 (**)
-and Fm_TB_Expre = (** NEWEST **) (** NO -- use metavariables **)
+and Fm_TB_Expre =  (** NO -- use metavariables **)
   H_Fm_TB of Truth_Expre sion expre erpxE_TB_Expre 
 and Fm_LBound_t = (* not "Fm_LBound_Expression_t"*)
   Fm_LBound_id of Truth_Expre sion LBound_t
@@ -1184,7 +1092,7 @@ and Ctx_Expre =
 and Ctx_Expre = (* transparent version *)
   (* RETIRED 2026-12-03 (D6): the unused second representation of contexts,
   Ctx_Expre_id of Truth_Expre sion expre erpxE_List_Expre (*= Fm_Expre erpxE_List_Expre *) *)
-  Ctx_t2Expre_tmp of Ctx (** temporary **)
+  Ctx_t2Expre_tmp of Ctx 
 (** NEW!
 "XCtx of Truth_Expre sion list"
 or
@@ -1198,12 +1106,6 @@ and Ctx =
 *)
 (**)
 (*+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*)
-(** good, but use the one which is is above.
-datatype
-  'A_expre erpxE_list_Expre = (*transparent*)
-    HNil
-  | HCons of ('A_expre sion) * ('A_expre erpxE_list_Expre sion)
-*)
 (*
 and
   Char = char
@@ -1238,14 +1140,6 @@ and
   String_Expre  =
     HS of string
 *********)
-(****
-TODO: unify, use common approach:
-
-type  String_Expre  = string Enumeration_Expre;
-
-HS ~ numeral
-(but for strings only)
-****)
 
 (*** Const of string ***)
 (*** Or, in general, 
@@ -1266,36 +1160,17 @@ type String_Expre = String_t Enumeration_Expre
 *)
 
 (*
-and
-  String_Expre  = (* visible version *)
-    HS of Char_Expre erpxE_List_Expre sion
-*)
-(*
 type String_Expre = ?
 local
   type String_Expre = Char_Expre erpxE_List_Expre
 in
 *)
-(**
-(wild) idea:
-and
-  El =
-     El_id of Huge_Col
-and
-  El_Expre =
-    HEl of String * (Huge_Col_Expre sion)
-and
-  El_Expression_Expre =
-    HEEl of (String_Expre sion)
-            * (Huge_Col_Expre sion Expre sion)
-**)
-(****** USUAL **)
+
 (**
 and
   Variable_t =
      Name of String_t
 and
-
 
 
    Variable   ~ String Enumeration_Expre sion
@@ -1305,10 +1180,6 @@ and
    Variable_t = Name_Expre sion; 
   
   Name_t = String_t
-**)
-(** DEL
-  Name_Expre (*sion*) =
-     Name of String_t
 **)
 
 
@@ -1361,17 +1232,6 @@ Variable_Expre =
 **)
 
 
-
-
-
-
-
-(*DEL
-and
-  Variable_Expre =
-      HName of String_Expre sion
-   |  tmp_Name_EXPRESSION of Name_Expre sion
-*)
 (** ******)
 
 (***** UNUSUAL
@@ -1399,15 +1259,10 @@ Variable must also be an expression, for expressiveness.
 SHOULD NOT.
 )
 ***)
-  TyVariable_WEXPRESSION(*_old*) =
+  TyVariable_WEXPRESSION =
     TyVariable_id of (Variable_t) * (Huge_Col_Expre sion)
 and
-(**
-  TyVariable_Expre = (**OK but no need**)
-    TyVariable_id of (Variable_Expre sion) * (Huge_Col_Expre sion)
-and
-**)
-  TyVariable_Expre = (**REMOVE**)
+  TyVariable_Expre = 
     HTyV of (Variable_Expre sion) * (Huge_Col_Expre sion expre sion)
 and
   TV_Expre =
@@ -1431,7 +1286,7 @@ and
   Transparent injection of the other datatype
   which has constructors of the "'a"-typed expressions.
   **)
-  | EInject of ('a_expre) (* transparent *)
+  | EInject of ('a_expre) 
   (** It injects all constants of the type 'a_Expre. **)
   (** Constructor "EAnti" **)
   | EAnti   of 'a_expre sion expre sion
@@ -1485,7 +1340,7 @@ and
       * (Large_Term_Expre sion)
       * (Variable_Expre sion)
 and Large_Obj_Expre = (* = Half of Value*)
-    HLO of (** Transparent **)
+    HLO of 
       (
          Variable_t         ,
             Class_Expre sion,
@@ -1517,24 +1372,7 @@ Expressions of type "Large_Term" are more rich than Expressions of type "Large_O
 
 (Maybe also a little bit different interpretation!)
 **)
-(**** PLAN:
-and Class_Term_Expre =
-  HCM of
-    (
-      Large_Obj_Term_Expre sion, (** as "'Large_Obj_EXPRESSION"**)      
-          Class_Term_Expre sion, (** as "'Class_EXPRESSION" **)
-      Fm_LBound_Term_t,          (** as "'Class_Truth_FUNEX" **)
-      Large_Obj_Term_Expre sion, (** as "'VALUE" **)
-          Truth_Term_Expre sion, (** as "'Truth_EXPRESSION" **)
-            Ctx_Term_Expre sion, (** as "'Ctx_EXPRESSION" **)
- Large_Obj_Term_Term_Expre sion  (** as "'Large_Obj_Term_EXPRESSION" **)
-    ) Class_p
-(*
-GET RID OF EMB?
-*)
-
-****)
-and Large_Term_Expre =  (** todo: rename to Large_Expression_Expre **)
+and Large_Term_Expre =  
     HLT of
       (
          Variable_Expre sion,
@@ -1543,10 +1381,7 @@ and Large_Term_Expre =  (** todo: rename to Large_Expression_Expre **)
            Family_Expre sion expre sion,
          Huge_Col_Expre sion expre sion,
          Huge_Col_Expre sion           , (**for TyVa *)
-(*PREVIOUS
-        Small_Obj_Expre sion expre sion
-*)
-        Small_Term_Expre sion (*EXTENSION*)
+        Small_Term_Expre sion 
 (***)
 , Class_Expre sion expre sion expre sion
 (***)
@@ -1622,8 +1457,7 @@ and
 *)
 
 (************)
-(*** TODO RM ***)
-(* Formulas *)
+
 type Fm       = Truth_Expre sion;
 type Fm_Expre = Truth_Expre sion expre; (* Fm_Expre = Fm expre; *)
 fun Fm_id f = f;
@@ -1647,17 +1481,10 @@ PolyML.use "types/termtypes.ML";
 fun smaf smty = (EInject (HSI (SYpConstructor smty)));
 fun hugf laty = (EInject (HHI ( OpConstructor laty)));
 
-val SYpVoid   = smaf UVoid;
-val SYpUnit   = smaf UUnit;
-val SYpBool   = smaf UBool;
-val SYpNat    = smaf UNat;
-val SYpChar   = smaf UChar;
-val SYpString = smaf UString;
-  (*...*)
 val SYpCtx    = smaf UCtx;
 val SYpPrf    = smaf UPrf;
 val SYpRestr  = smaf URestr;
-  (* etc... *)
+  
   (** non-stored: **)
 val SYpStmt   = smaf UStmt;
 
@@ -1679,28 +1506,15 @@ val TSet     = (EInject (HHI OpSet   ));(**MV to HSI? No.**)
 val TClass   = (EInject (HHI OpClass ));
 val TFamily  = (EInject (HHI OpFamily));
 
-(**DEL
-val TTruth      = (EInject (HHI OpTruth));
-**)
-(**todo!? --> Bool**)
 (* ====
 val TTruth      = EInject (HHI UTruth);
 **)
 val TTruth      = hugf UTruth;
 val TBool       = hugf UBool;
-(**TODO
-val TFm         = hugf UFm;
-**)
 (**
 val THuge_Col_Expression = TType;
 **)
 
-
-(***
-val OpTruth_Expression = OpSmallType (SYpLarge_TypeTerms (Fm_EQuote OpTruth));
-val PTruth_Expression = PEmb OpTruth_Expression;
-val PTruth     = PEmb OpTruth;
-***)
 
 fun addvari ty = (
   hugf (Us_Variable ty)
@@ -1718,14 +1532,6 @@ val TSmall_Obj_Expression = (
 );
 
 
-(**
-The following type is for type expressions.
-(Huge) Types themselves do not have (huge) types.
-
-huge type :== huge collection expression
-**)
-
-
 val TType = (hugf UType);
 
 (**
@@ -1733,18 +1539,12 @@ Generic large object expression type:
 TLOE  === TLarge_Obj_Expression
 TTerm
 **)
-val siTerm = (smaf UTerm);
-
 val  TTerm = (hugf UTerm);
 val  TTerm_Expression = (addexpr TTerm);
 
 val  TLOE  = (hugf ULOE );
 
 val TTruth_Expression = (addexpr TTruth);
-val TBool_Expression  = (addexpr TBool);
-
-val TTruth_Expression_Expression = addexpr TTruth_Expression;
-
 (**** Fm is the same as Bool.Expression / Truth.Expression *)
 val TFm = TTruth_Expression;
 
@@ -1762,10 +1562,6 @@ val VClass_Expr : Class_Expre sion expre sion ->
 
 
 (*****)
-(***
-val TFm =
-   (EInject (HHI (OpConstructor (UFm))));
-***)
 val TTheory = (hugf UTheory);
 
 val TTheory_Expression = addexpr TTheory;
@@ -1782,15 +1578,8 @@ val TRestr_Expression = addexpr TRestr;
 
 val TSet_Expression = addexpr TSet;
 
-val TClass_Variable = (hugf (Us_Variable TClass));
-val TClass_Variable_Expression = addexpr TClass_Variable;
-
 val TClass_Expression = addexpr TClass;
-val TClass_Expression_Expression = addexpr TClass_Expression;
-
 (** TCtx_Expression defined above **)
-val TCtx_Expression_Expression = addexpr TCtx_Expression;
-  
 val TVariable = (hugf UVariable);
 val TVariable_Expression = addexpr TVariable;
 
@@ -1801,10 +1590,6 @@ val TName_Expression_Expression = addexpr TName_Expression;
 val TString = (hugf UString);
 val TString_Expression = addexpr TString;
 
-(** wrong?
-val TTyVariable =
-   (EInject (HHI (OpConstructor (Us_Variable))));
-**)
 val TTyVariable = (hugf UTyVariable);
 
 val TTyVariable_Expression = addexpr TTyVariable;
@@ -1826,9 +1611,6 @@ Variables for an arbitrary huge object (in particular a huge collection) may not
 (***)
 
 
-
-
-
 type ('s, 'a) lens = {
   field_get : 's -> 'a,
   field_set : 'a -> 's -> 's
@@ -1847,18 +1629,12 @@ type dStr_state =
 Actually it is "field_stored_typ_opt"!
 But there is no need in this option anymore.
 **)
-  field_stored_typ        : Huge_Col_Expre sion (*option*),
+  field_stored_typ        : Huge_Col_Expre sion ,
 
   field_already_quoted    : bool,
   (*field_already_variable  : bool,*)
   field_flag              : bool,
   field_innerflag         : bool,(*not yet used*)
-  (* DEL:
-  DEPR:If "field_flag" is set to be "true", then it means
-  that an expression that is currently being printed with such state needs to have parentheses printed.  
-  old_meaning is:
-  field_parentheses_suppressing_required
-  *)
   (**
   the new meaning of "field_flag" is
     "field_parentheses_suppressing_not_allowed : bool,"
@@ -1873,8 +1649,8 @@ But there is no need in this option anymore.
   (3) to avoid "(...)" of the class construction's internal formula. "{x|(x<y)}" |-> "{x|x<y}"
   MAIN GOAL: (#2)
   **)
-  field_bound             : TyVarList, (* BoundVars*)
-  field_isBinder          : bool, (**DEPRECATED**)
+  field_bound             : TyVarList, 
+  field_isBinder          : bool, 
   field_suppress_typ_once : bool  (**REMOVE!*)
   (* field_isInQuantifier    : bool  (** **) *)
 (*
@@ -1917,15 +1693,13 @@ Which groups definitely need "(...)" outside of them:
 Some notations require outer parenthesis, some -- don't.
 
 
-
-
 TODO: function makes uppercase out of the text.
 
 **)
 
 val dStr_init : dStr_state =
 {
-  field_stored_typ               = (**NONE**)(*SOME*) TWoInPr(*TClass*),
+  field_stored_typ               =  TWoInPr,
   field_already_quoted    = false,
   (*field_already_variable  = false,*)
   field_flag              = true, (*100%*)
@@ -1956,7 +1730,7 @@ type simSubst_state =
 
 type 'a CongSpec =
 {
-  field_a        : (*Large_Type*)Huge_Col_Expre sion,
+  field_a        : Huge_Col_Expre sion,
   field_a_isFree : isFree_state -> 'a -> bool,
   field_conve    : Large_Obj_Expre sion -> 'a,
   field_ko       :        Variable_t -> 'a
@@ -1991,8 +1765,6 @@ fun cntdec dsz = dsz;
 
 (**********************************************************************)
 
-(*** SIGNATURES ***)
-(* obsolete *)
 
 signature Type_Base_0 =
 sig
@@ -2001,7 +1773,6 @@ sig
   eqtype Expre
   val small_type_opt : Small_Col_Expre sion option;
   val  huge_type_opt :  Huge_Col_Expre sion option;
-  (**** TODO!!! *)
   val storing_huge_type : Huge_Col_Expre sion;
   (**
   idea:
@@ -2033,8 +1804,6 @@ sig
 end;
 *)
 
-
-(*** FUNCTORS ***)
 
 (** blank type functions **)
 
@@ -2076,11 +1845,11 @@ struct
 
   val eq_ref : ((*dStr_state ->*) t -> t -> bool) ref =
     ref (fn a1 => (fn a2 => (a1=a2)));
-  fun eq (*dsz*) a1 a2 = !eq_ref (*dsz*) a1 a2;
+  fun eq  a1 a2 = !eq_ref  a1 a2;
 
   (*(A_simSubst : simSubst_state -> ''a -> ''a option)*)
 
-  fun show (*dszst*) x = print_endl (dStr dStr_init x); (*temp*)
+  fun show  x = print_endl (dStr dStr_init x); 
 end;
 
 functor Display (A:Type_Base_0) (*: Type_Base*)  =
@@ -2126,13 +1895,6 @@ struct
   val sName  = (A.sName ^" "^"List");
   type t     = A.t list;
   type Expre = A.Expre erpxE_List_Expre;
-  (** The following is problematic due to size issues:"
-  val a1 : Small_Col_Expre sion =
-    (EInject (HSI (SYpList A.typ)));
-  val a2 : Huge_Col_Expre sion =
-    (EInject (HHI (OpSmall a1)));
-  val small_type = a2;
-  "**)
   val small_type_opt =
     Option.map
       (fn x => (EInject (HSI (SYpConstructor (UList x)))))
@@ -2157,34 +1919,11 @@ struct
   fun dStr       dsz a  = !dStr_ref dsz a;
 end;
 
-(*** Avoid synonyms!
-
-(** Approximately this may be done later in checker:
-"
-fun apply_synonym s :=
-  case s of
-    "Truth.Expression" => "Fm"
-  | _ => s;
-"(pseudocode)
-**)
-
-fun blank_apply_synonym (s:string) = s;
-val apply_synonym_ref = ref blank_apply_synonym;
-fun apply_synonym s = !apply_synonym_ref s;
-val text_apply_synonym = blank_apply_synonym;
-
-***)
-
 
 functor Expression (A:Type_Base_0) (*: Type_Base*) = Display(
 struct
   val sName =
-    (*
-    if A.sName = "Truth" then
-      "Fm" (*Special Case*)
-    else
-    *)
-    (*text_apply_synonym*) (A.sName ^"."^"Expression");
+     (A.sName ^"."^"Expression");
 
   type t     = A.Expre sion      ;
   type Expre = A.Expre sion expre;
@@ -2204,10 +1943,6 @@ struct
     (fn lt => (EInject (HHI (OpConstructor (UExpression lt))))) A.storing_huge_type;
 
 
-  (** OR
-  val large_type =
-    (EInject (HHI (OpSmall small_type)));
-  **)
   (*del
   structure Expre =
   struct
@@ -2270,40 +2005,6 @@ struct
 end);
 
 
-(** deprecated
-functor Fn
-                      (
-                       structure A:Type_Base_0
-                       structure B:Type_Base_0
-                      ) (*: Type_Base*) = Display(
-struct
-  type t     = A.t -> B.t; (** !!! NOT AN EQTYPE !!! **)
-  type Expre = Variable * (B.Expre sion);
-  val small_type_opt =
-    SOME (EInject (HSI (SYpConstructor (U_WIP "Fn"))));(*TODO*)
-  val  huge_type_opt =
-    SOME (EInject (HHI (  OpConstructor (U_WIP "Fn"))));(*TODO*)
-end);
-**)
-(** see below. OLD CODE)
-functor LBound
-                      (
-                       (*structure A:Type_Base_0*)
-                       structure B_Expression:Type_Base_0
-                      ) (*: Type_Base*) = Display(
-struct
-(*
-  type t     = LVariable * (B.Expre sion);
-  type Expre = (LVariable_Expre sion) * (B.Expre sion expre sion);
-*)
-  type t     = B_Expression.t           LBound_t;
-  type Expre = B_Expression.Expre erpxE_LBound_Expre;
-  val small_type_opt =
-    SOME (EInject (HSI (SYpConstructor (U_WIP "LBound"))));(*TODO*)
-  val  huge_type_opt =
-    SOME (EInject (HHI (  OpConstructor (U_WIP "LBound"))));(*TODO*)
-end);
-*)
 type 'B_Expression LBound = 'B_Expression LBound_t;
 
 (** obsolete:
@@ -2329,13 +2030,6 @@ struct
   structure B_LBound_Base = LBound_Base(B_Expression);
   open B_LBound_Base;
 
-  (** The following must be done for structures individually:
-  structure Expression =
-  struct
-    open B_LBound_Expression_Base;
-  end;
-  type Expression = Expression.t;
-  **)
 end;
 (**
 The foollowing definition is, unfortunately, impossible:
@@ -2348,7 +2042,7 @@ LBound here is a functor, and not a structure.
 functor TyBound_Base (B:Type_Base_0) =
   BinaryProduct(structure A = TyVariable structure B = B);
 **)
-functor TyBound_Base (B_Expression:Type_Base_0) = (*Display*)
+functor TyBound_Base (B_Expression:Type_Base_0) = 
 struct
   val sName  = (B_Expression.sName ^" "^"TyBound");
   type t     = B_Expression.t TyBound;
@@ -2378,40 +2072,13 @@ type TyBound = TyBound_t;
 
 (*********************)
 
-(**********
-functor TyBound
-                      (
-                       structure A:Type_Base_0
-                       structure B:Type_Base_0
-                      ) (*: Type_Base*) = Display(
-struct
-  type t     =  TyVariable             * (B.Expre sion);
-  type Expre = (TyVariable_Expre sion) * (B.Expre sion expre sion);
-end);
-**********)
 (**)
 
-(**
-(*data*)
-type ('a, 'b) Fn       = ('a->'b);
-type ('a option, 'b) Fn_Expre = ('a->'b);
-**)
 (*datatype () Class_Truth_Fn_p =*)
 
 (*********************)
 
   (** Experimental: **)
-  (** LATER **
-  structure Expre =
-  struct
-    (*open Truth_Expre_Base;*)
-    structure Sion =
-    struct
-    (*...*)
-    end;
-  end;
-  structure Expression' = Expre.Sion;
-  ****)
 
 (*********************)
 
@@ -2429,16 +2096,7 @@ structure A_Expression_List_Base = List(A_Expression_Base);
 structure A_Expression_List_Expression_Base = Expression(A_Expression_List_Base);
 
 structure A_Expression_LBound_Base = LBound(A_Expression_Base);
-(*
-structure A =
-struct
   open A_Base;
-*)
-  open A_Base;
-(*
-  structure A_Display = Display(A_Base);
-  open A_Display;
-*)
   structure Expression =
   struct
     open A_Expression_Base;
@@ -2498,8 +2156,6 @@ end;
 type 'b expression = 'b expre sion;
 
 
-
-(***    STRUCTURES   ***)
 (***********************)
 mute ();
 
@@ -2625,7 +2281,6 @@ end;
 type Nat = Nat.t;
 
 
-
 (*********************)
 
 structure Char_Base (*: Type_Base_0 *) = Display(
@@ -2640,19 +2295,11 @@ struct
   val storing_huge_type : Huge_Col_Expre sion =
       (EInject (HHI (  OpConstructor UChar)));
 end);
-(*
-structure Char =
-struct
-  open Char;
-  structure Q = MAKE(structure A_Base_0 = Char_Base_0);
-  open Q;
-end;
-*)
 
 structure Char_List_Base            = List(Char_Base);
 structure Char_Expression_Base      = Expression(Char_Base);
 structure Char_List_Expression_Base = Expression(Char_List_Base);
-(*...*)
+
 
 structure Char =
 struct
@@ -2700,26 +2347,6 @@ struct
   open StringMy
 end;
 
-(***
-structure String_Expression_Base = Expression(String_Base);
-structure String_Expression_Expression_Base = Expression(String_Expression_Base);
-
-structure String =
-struct
-  open String; (* structure from the standard library *)
-  open String_Base;
-(*  structure Expression_Base = Expression(String_Base); *)
-  structure Expression =
-  struct
-    open String_Expression_Base;
-    structure Expression =
-    struct
-      open String_Expression_Expression_Base;
-    end;
-  end;
-  type Expression = Expression.t;
-end;
-***)
 type String = String.t;
 
 (*********************)
@@ -2727,7 +2354,7 @@ type String = String.t;
 structure Name_Base_0 (*: Type_Base_0*) = (* Display( *)
 struct
   val sName  = ("Name");
-  type t     = unit(*Name_t*);
+  type t     = unit;
   type Expre = Name_Expre;
   val small_type_opt =
       SOME (EInject (HSI (SYpConstructor UName)));
@@ -2813,25 +2440,8 @@ type LVariable = LVariable.t;
 
 (*********************)
 
-(** OBSOLETE
-The following attempt of definition is probleatic:
-(1) it requires simultaneous definition of
-   structures TyVariable and Large_Type,
-   which is either impossible or diffucult.
-(2) The second downside is that it enforces the use
-   of a BinaryProduct, instead of its synonyms.
-
-Solution: make a structure on top of TyVariable_WEXPRESSION instead.
-
-"
-structure TyVariable_Base = BinaryProduct(
-  structure A = Variable
-  structure B = Large_Type (**a.k.a."Huge_Col.Expression"**)
-);
-"
-**)
 structure TyVariable_Base_0 = 
-(**Display**)
+
 struct
   val sName  = ("TyVariable");
   type t     = TyVariable_WEXPRESSION;
@@ -2846,13 +2456,6 @@ struct
       (EInject (HHI ( OpConstructor UTyVariable)));
 end;
 
-(**OLD
-structure TyVariable =
-struct
-  open TyVariable_Base;
-end;
-type TyVariable = TyVariable.t;
-**)
 
 structure TyVariable = MAKE(structure A_Base_0 = TyVariable_Base_0);
 type TyVariable = TyVariable.t;
@@ -2870,7 +2473,7 @@ datatype Truth_t =
 structure Truth_Base_0 (*: Type_Base_0 *) =
 struct
   val sName  = ("Truth");
-  type     t = Void.t;(** todo? **)
+  type     t = Void.t;
   type Expre = Truth_Expre;
   val        small_type_opt = SOME SYpTruth;
 
@@ -2936,7 +2539,6 @@ Everything has genuine set/class-theoretic semantics:
 **)
 
 
-
 B) HUGE COLLECTION
            In source:  (elc:Huge.Col.Expression).
 Therefore, in theory: "( lc@Huge.Col.Expression)"FORBIDDEN?
@@ -2991,26 +2593,6 @@ structure Truth = MAKE(structure A_Base_0 = Truth_Base_0);
 type Truth = Truth.t;
 
 
-(*****TODO
-datatype Fm = 
-  IFm       of Truth_Expre sion
-;
-
-datatype Fm_Expre =
-  IFm_Expre of Truth_Expre sion expre
-;
-
-structure Fm =
-struct
-  val sName  = ("Fm");
-  type     t = Fm;
-  type Expre = Fm_Expre;
-  val small_type_opt = NONE;(**todo SOME TFm **)
-  val storing_huge_type : Huge_Col_Expre sion =
-      (EInject (HHI (  OpTruth(*OpConstructor (U_WIP "")*))))
-end
-*****)
-
 (** Note: functor MAKE is defined above.
     Duplicate commented copy removed for clarity.
 **)
@@ -3040,9 +2622,9 @@ type Class = Class.t;
 structure Small_Term_Base_0 (*: Type_Base_0 *) =
 struct
   val sName  = ("Small_Term");
-  type     t = Nonstored.t; (** Large.Obj.Expression **)
+  type     t = Nonstored.t; 
   type Expre = Small_Term_Expre;
-  val small_type_opt = NONE;(**TODO SOME SYpSmall_Term**)
+  val small_type_opt = NONE;
   val  huge_type_opt = SOME TTerm;(**???  SOME SYpSmall_Term**)
   val storing_huge_type : Huge_Col_Expre sion = TTerm_Expression;(*???*)
 
@@ -3056,7 +2638,7 @@ type Small_Term = Small_Term.t;
 structure Large_Term_Base_0 (*: Type_Base_0 *) =
 struct
   val sName  = ("Large_Term");
-  type     t = Nonstored.t; (** Large.Obj.Expression **)
+  type     t = Nonstored.t; 
   type Expre = Large_Term_Expre;
   val small_type_opt = NONE;
   val  huge_type_opt = SOME TTerm;
@@ -3110,7 +2692,7 @@ structure LPredicate = MAKE(structure A_Base_0 = LPredicate_Base_0);
 type LPredicate = LPredicate.t;
 (***)
 (*********************)
-(*new*)
+
 (*
 datatype Ctx =
   Ctx_id of Fm List;
@@ -3125,8 +2707,8 @@ Ctx.Expre = Truth.Expression.List.Expre
 structure Ctx_Base_0 (*: Type_Base_0 *) =
 struct
   val sName  = ("Ctx");
-  type     t = Ctx(*Truth.Expression.List*)(*Fm List*);(*? todo*)
-  type Expre = Ctx_Expre;(*Truth.Expression.List.Expre*);
+  type     t = Ctx(*Fm List*);(*? todo*)
+  type Expre = Ctx_Expre;;
   val small_type_opt = SOME SYpCtx;
       (*SOME (EInject (HSI (SYpConstructor UCtx(*U_WIP "Ctx_Base_0"*))));*)
   val  huge_type_opt = SOME   TCtx;
@@ -3140,12 +2722,12 @@ type Ctx = Ctx.t;
 
 (*********************)
 
-(*** Restr ***)
+
 structure Restr_Base_0 (*: Type_Base_0 *) =
 struct
   val sName  = ("Restr");
-  type     t = Restr_t(*Truth.Expression.List*)(*Fm List*);(*? todo*)
-  type Expre = Restr_Expre;(*Truth.Expression.List.Expre*);
+  type     t = Restr_t(*Fm List*);(*? todo*)
+  type Expre = Restr_Expre;;
   val small_type_opt = SOME SYpRestr;
       (*SOME (EInject (HSI (SYpConstructor (U_WIP "Restr_Base_0"))));*)
   val  huge_type_opt = SOME   TRestr;
@@ -3184,13 +2766,9 @@ type Stmt = Stmt.t;
 structure Small_Col_Base = Display(
 struct
   val sName  = ("Small_Col");
-  type t     = Void.t(**todo: Small_Col_t**);
+  type t     = Void.t;
   type Expre = Small_Col_Expre;
   val small_type_opt = NONE;
-  (** idea: 
-  val large_type_opt = SOME LTSet;
-  val  huge_type_opt = SOME HTSet;  
-  *)
   val  huge_type_opt = SOME TSet;
       (*SOME (EInject (HHI ( OpSet ) ) );*)
   val storing_huge_type : Huge_Col_Expre sion = TSet_Expression
@@ -3289,7 +2867,6 @@ structure Large_Type = Huge_Col.Expression;
 (*DUB type Large_Type = Large_Type.t; *)
 
 
-
 (** Note: structure Variable and type Variable are defined above.
     Redundant duplicate definition removed to prevent signature shadowing.
 **)
@@ -3340,7 +2917,7 @@ struct
       SOME (EInject (HHI (  OpConstructor (ULOE))));
 
   val storing_huge_type : Huge_Col_Expre sion =
-      (EInject (HHI (  OpConstructor (ULOE)))); (**ULOE**)
+      (EInject (HHI (  OpConstructor (ULOE)))); 
 
 end;
 

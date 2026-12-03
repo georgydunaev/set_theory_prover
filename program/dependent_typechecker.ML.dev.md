@@ -5,16 +5,16 @@ the cross-repo audit of 2026-11-24, P1 (removed document; see `docs/REMOVED_DOCU
 
 ## Formation rules (never weaken)
 - `sortOf ctx a` is the only way to accept `a` as a type: its type must normalize to
-  `Universe i` or `TProp`; anything else raises `TypeError`. Pi, Sigma, Lam, Let, Id, Refine,
+  `Universe i` or `TProp`; anything else raises `TypeError`. Pi, Sigma, Lam, Let, Id
   ValDecl, FunDecl and TypeDecl all go through it. Never reintroduce a `| _ => Universe 0` fallback.
 - `Pi` into `TProp` is `TProp` (impredicative Prop, proof-irrelevant model). All other Pi are
   predicative: `Universe (max i j)`, with `TProp` counting as level 0 (`TProp : Universe 0`).
 - `Sigma` is `TProp` only if both components are `TProp`. A strong Sigma over a large carrier
   (e.g. `Exists x : TClass`) must stay in `Universe i`: an impredicative strong sum is
   inconsistent (Coquand).
-- `Refine (x : A | p)` lives in the sort of `A`. Before #8079 it was always `Universe 0`, so
-  `Refine (x : Universe 0 | p) : Universe 0` (Type:Type pattern). Do not add Refine
-  introduction/elimination rules without re-checking universe levels.
+- The refinement type `Refine (x : A | p)` was removed on 2026-12-03 (M3, #8135): it had
+  formation only. Before #8079 it was always `Universe 0` (the Type:Type pattern); a future
+  refinement type needs introduction and elimination rules and a re-check of universe levels.
 - `TypeDecl` declares `name : Pi params. <actual sort of body>`, not a hard-coded `Universe 0`.
 - `illFormedContextEntries ctx` reads the context as a telescope (head declared first): each
   type is checked against the earlier entries only, and a repeated name is an error. It must
@@ -27,7 +27,7 @@ the cross-repo audit of 2026-11-24, P1 (removed document; see `docs/REMOVED_DOCU
 - Every binder extension in inference, formation, and checking renames the new binder when
   its name occurs in the existing context, the free variables of a context type, or relevant
   expected/domain types. Earlier declaration types must retain their original dependencies.
-  This includes Pi, Sigma, Refine, Lam, and Let. Pair inference chooses an unused product
+  This includes Pi, Sigma, Lam, and Let. Pair inference chooses an unused product
   binder fresh for the component types; `_` is an ordinary name, not a wildcard.
 - `Const c` resolves only in the signature supplied to the public `infer`, `check`, or `sortOf`
   call. Internal recursive calls carry that fixed signature separately from the variable

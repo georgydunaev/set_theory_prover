@@ -722,8 +722,6 @@ struct
       loop lhs rest
     end
 
-  (* Try parsing a class relation (t1 = t2, t1 in t2, t1 notin t2, t1 c= t2, t1 C t2, t1 < t2, t1 <= t2, t1 =<= t2)
-     or postfix predicate (t set, t proper, t universe, t singleton, t family, t function, etc.) *)
   and parseClassRelOrPostfix (toks: token list) : (Truth.Expression * token list) =
     let
       val (t1, rest1) = parseClassExpr toks

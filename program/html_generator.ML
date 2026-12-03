@@ -487,13 +487,6 @@ fun match_hyphenated _ _ [] = NONE
           match_hyphenated s i rest
       end;
 
-(* Contextual scanner for square brackets [ ... ]:
-   - SquareStoredType: [v @ Type] in Scheme of Types / Typed AST (contains @)
-   - SquareSubst: [t / x] in substitution notation (contains /)
-   - SquareList: [A, B] in class lists or judgment lists (contains , or ;)
-   - SquareImage: f[A] relational image (CpSymbol Image)
-   - SquareDelim: structural square brackets [ ... ]
-*)
 datatype square_kind =
     SquareStoredType
   | SquareSubst
@@ -876,7 +869,7 @@ fun is_ansii_binary_infix_op pat =
   orelse pat = gProportion (* :: *)
   orelse pat = gLongRightwardsDoubleArrowFromBar (* ==> *)
   orelse pat = gRightwardsArrowFromBar (* |-> *)
-  orelse pat = gRingOperator; (* o *)
+  orelse pat = gRingOperator; 
 
 fun unicode_op_to_ansii pat =
   if pat = sCode then "^code"
@@ -1298,8 +1291,6 @@ fun linkify_ansii_html_base base_href s =
   in
     loop 0 [] [] [] false []
   end;
-
-val linkify_ansii_html = linkify_ansii_html_base "";
 
 (* Algorithmically convert plain formula string into MathJax LaTeX with \href links *)
 val utf8_non_link_latex : (string * string) list = [];
@@ -1805,14 +1796,6 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
             ("(Evaluated Kernel Rule Definition)", "", "", "(Evaluated Kernel Rule Definition)")
         end
     | DEmp => ("(Axiomatic Foundation)", "", "", "(Axiomatic Foundation)");
-
-fun extract_formula_side_and_ast (title: string, d: Entry_Data) : (string * string * string) =
-  let val (fm, _, sc, ast) = extract_formula_judgements_side_and_ast (title, d)
-  in (fm, sc, ast) end;
-
-fun extract_formula_and_side (title: string, d: Entry_Data) : (string * string) =
-  let val (fm, sc, _) = extract_formula_side_and_ast (title, d)
-  in (fm, sc) end;
 
 fun extract_comment_str (title: string, opt_c: string option) : string =
   let
@@ -2365,8 +2348,6 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
   end;
 
 fun render_entry_row_base base_href e = render_entry_row_ctx false base_href e;
-val render_entry_row = render_entry_row_base "";
-
 fun group_by_section_base base_href entries =
   let
     fun add_to_sec sec_id sec_title sec_desc row [] =
@@ -2791,7 +2772,6 @@ fun render_glossary_page () =
 
 fun render_decisions_page () =
   GlossaryPage.render_decisions (List.map (fn (n, _) => n) entry_registry) "../docs/decisions.txt";
-
 
 
 (* Render ML-Generated Directory Index Page (generated/index.html) *)

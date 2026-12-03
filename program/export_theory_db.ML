@@ -1,5 +1,5 @@
 (* ========================================================================= *)
-(* export_theory_db.ML                                                       *)
+
 (* Dedicated SML Theory Database Exporter Utility                            *)
 (* Exports structured theory database JSON records for both MKTD1-system     *)
 (* (theory_db_raw.json) and MKTD2-system (nbg_library.json) directly from    *)

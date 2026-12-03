@@ -561,7 +561,7 @@ struct
             if c = #"{" then loop (i + 1) ("\\{" :: acc)
             else if c = #"}" then loop (i + 1) ("\\}" :: acc)
             else if c = #"|" then loop (i + 1) (" \\mid " :: acc)
-            (* if_dep *)
+            
             else if has_word_match norm i "if_dep" then
               loop (i + 6) ("\\mathrm{if}_{\\mathrm{dep}}" :: acc)
             (* Isolated V *)

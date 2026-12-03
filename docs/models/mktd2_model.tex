@@ -36,7 +36,7 @@
 MKTD2 is the second formal system of the Obelisk project: a dependent type theory with
 propositions as types, made classical by postulates. This note writes down the mathematical object
 that the SML checker is meant to implement: a pure type system with an impredicative,
-proof-irrelevant $\Prop$, predicative universes $\Type{i}$, $\Sigma$, $\Id$, refinement types
+proof-irrelevant $\Prop$, predicative universes $\Type{i}$, $\Sigma$, $\Id$
 and natural numbers, over a global signature of postulated constants. Every rule below is read off the code.
 Section~\ref{sec:gaps} then lists, item by item, where the implementation differs from the
 ideal model. Most items are couplings, where one construct is doing two jobs. The list is meant
@@ -58,13 +58,13 @@ Let $\mathcal V$ be a countable set of variables and $\mathcal C$ a set of const
 \begin{array}{rcl}
 s & ::= & \Type{i} \;(i\in\mathbb N) \mid \Prop \mid \Set \mid \Class \mid \Nat\\
 t,u,A,B & ::= & s \mid x \mid c \mid \underline n \mid \mathsf{succ}\,t
- \mid \Pi x{:}A.\,B \mid \Sigma x{:}A.\,B \mid \Id_A(t,u) \mid \{x{:}A \mid P\}\\
+ \mid \Pi x{:}A.\,B \mid \Sigma x{:}A.\,B \mid \Id_A(t,u)\\
  & \mid & \lambda x{:}A.\,t \mid t\,u \mid (t,u) \mid \fst\,t \mid \snd\,t \mid \refl\,t
  \mid \natrec(P,b,s,n) \mid \mathsf{let}\ x{:}A=t\ \mathsf{in}\ u
 \end{array}
 \]
-with $x\in\mathcal V$, $c\in\mathcal C$, $n\in\mathbb N$. The binders are $\Pi,\Sigma,\lambda$, the
-refinement $\{x{:}A\mid P\}$ and $\mathsf{let}$. Terms are identified up to $\alpha$-conversion.
+with $x\in\mathcal V$, $c\in\mathcal C$, $n\in\mathbb N$. The binders are $\Pi,\Sigma,\lambda$ and
+$\mathsf{let}$ (the refinement type $\{x{:}A\mid P\}$ was removed on 2026-12-03, item M3). Terms are identified up to $\alpha$-conversion.
 \end{definition}
 This is exactly \code{datatype Term}. Variables and constants are both strings in the
 implementation; they are distinguished by the constructors \code{Var} and \code{Const}.
@@ -234,10 +234,12 @@ binary and unary unions and intersections, singletons, pairs, restriction, $\Sig
 \code{SubstVar}). Each body is checked at load time to be a proposition when its parameters
 are classes, and the axiom footprint lists, for every definition, the records whose check
 unfolds it. \code{Set} and \code{Card} unfold to the impredicative $\exists$, so no definition
-crosses from $\Prop$ to $\Type1$ any more. Remaining: the table is part of the trusted source
-rather than a list of declared constants with checked definitions, and \code{eval} still
-rewrites \code{Pair} to \code{DunaevPair}. (\code{eval} takes a definitions parameter that every
-call passes as \code{[]}.)
+crosses from $\Prop$ to $\Type1$ any more. \emph{Fixed 2026-12-03:} the pair is the operator
+definition $\mathsf{Pair}\,a\,b := \mathsf{DunaevPair}\,a\,b$ instead of a rewrite inside
+\code{eval}, and the load-time check also requires distinct names, no free variables besides the
+parameters, and no definition depending on itself, directly or through others (so every
+definition is an abbreviation and unfolding terminates). The table itself stays in the trusted
+source.
 
 \item \textbf{Equality: formation without elimination.}
 $\Id_A(t,u)$ has formation and $\refl$ but no eliminator, so \code{ax\_eq\_subst},
@@ -245,20 +247,19 @@ $\Id_A(t,u)$ has formation and $\refl$ but no eliminator, so \code{ax\_eq\_subst
 rule $J$ (or transport into $\Prop$); the three postulates become theorems. This adds a term
 former to \code{datatype Term}.
 
-\item \textbf{Refinement types have formation only.}
-$\{x{:}A\mid P\}$ is formed (in the sort of $A$) but has no introduction or elimination, and no
-library record uses it. \emph{Ideal:} remove it, or add both rules after re-checking universe
-levels (\code{dependent\_typechecker.ML.dev.md}).
+\item \textbf{Refinement types had formation only.} \emph{Fixed 2026-12-03:} removed;
+$\{x{:}A\mid P\}$ had no introduction or elimination and no library record used it.
 
 \item \textbf{Strong and weak $\exists$.} The library writes every $\exists$ as the strong sum,
 which over $\Class$ is in $\Type1$, not $\Prop$. \code{ExistsP} exists (demonstration); library
 statements that are meant as propositions should move to it, where no proof projects the witness.
 
 \item \textbf{Conversion is fuel-bounded and partial.}
-\code{eval} stops after 20\,000 steps and returns the term reached; it does not reduce under
+\code{eval} stops after 20\,000 steps; since 2026-12-03 this is an error
+(\code{EvalFuelExhausted}), not a silent return of the term reached. It does not reduce under
 $\lambda$; $\eta$ is recognised only for $\lambda x.\,f\,x$ against $f$. This makes $\conv$
 incomplete, not unsound (it succeeds only on $\alpha$-equal results). \emph{Ideal:}
-normalisation by evaluation with full $\beta\eta$; running out of fuel is an error.
+normalisation by evaluation with full $\beta\eta$.
 
 \item \textbf{No cumulativity; non-dependent pair inference.} Standard simplifications, to be
 kept in mind when choosing universe levels.

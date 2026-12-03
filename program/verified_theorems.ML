@@ -1301,9 +1301,6 @@ struct
         Snd (App (App (Fst (App (#proofProgram thm_24_def_universal_class, UnivV)), Refl UnivV), Var "x")))
   }
 
-  (* 67. Every element of the Universal Class V is a set:
-         forall x. x in V -> Set(x)
-         Derived from universal_class definition (thm_24) instantiated at X := V and Refl V. *)
   val thm_67_in_v_is_set : TheoremRecord = {
     id = 67,
     name = "thm_in_v_is_set",
@@ -1600,10 +1597,6 @@ struct
                     end)))))))
   }
 
-  (* 83. Dependent Sum (Sigma-Type) Model Projection Rule (Foundations ch. 130):
-         forall B x y. ((In(OPair(x, y), Sigma(B)) -> (In(x, Dom(B)) /\ In(y, ValOf(B, x))))
-                        /\ In(OPair(x, y), Sigma(B)))
-           -> (In(x, Dom(B)) /\ In(y, ValOf(B, x))) *)
   val thm_83_sigma_model_proj : TheoremRecord = {
     id = 83,
     name = "thm_sigma_model_proj",
@@ -1639,9 +1632,6 @@ struct
             end)))
   }
 
-  (* 84. Dependent Product (Pi-Type) Model Elimination / Section Application Rule (Foundations ch. 130):
-         forall B f x. ((forall u. In(u, Dom(B)) -> In(ValOf(f, u), ValOf(B, u))) /\ In(x, Dom(B)))
-           -> In(ValOf(f, x), ValOf(B, x)) *)
   val thm_84_pi_model_elim : TheoremRecord = {
     id = 84,
     name = "thm_pi_model_elim",
@@ -1729,9 +1719,6 @@ struct
                 App (Snd (Var "branches"), Var "nh"))))))
   }
 
-  (* 87. Metalevel Theory Stratification Transitivity via Explicit Typed Term Interpretation mu_A(.) (Entry 6.01):
-         forall W E T F. ((mu_A(W) c= mu_A(E)) /\ ((mu_A(E) c= mu_A(T)) /\ (mu_A(T) c= mu_A(F))))
-           -> (mu_A(W) c= mu_A(F)) *)
   val thm_87_model_stratification_trans : TheoremRecord = {
     id = 87,
     name = "thm_model_stratification_trans",
@@ -2226,11 +2213,6 @@ struct
                     App (App (App (App (App (Var "hTight", Var "I"), Var "G"), Var "hI"), Var "hGSub"), Var "hImgSub"))))))))
   }
 
-  (* 106. Constructive Relational Inverse Symmetry / Involution Witness over Dunaev Pairs:
-          forall R x y.
-            (forall u v. ([u, v]_D in RelConverse(R) -> [v, u]_D in R) /\ ([v, u]_D in R -> [u, v]_D in RelConverse(R))) ->
-            (forall u v. ([u, v]_D in RelConverse(RelConverse(R)) -> [v, u]_D in RelConverse(R)) /\ ([v, u]_D in RelConverse(R) -> [u, v]_D in RelConverse(RelConverse(R)))) ->
-            (([x, y]_D in R -> [x, y]_D in RelConverse(RelConverse(R))) /\ ([x, y]_D in RelConverse(RelConverse(R)) -> [x, y]_D in R)) *)
   val thm_106_dunaev_rel_inverse_involutive : TheoremRecord = {
     id = 106,
     name = "thm_dunaev_rel_inverse_involutive",
@@ -2470,11 +2452,6 @@ struct
                    App (App (Fst (Var "hTransSucc"), Var "x"), Var "hxInA"))))))
   }
 
-  (* 112. Knaster-Tarski Post-Fixed Point Inclusion Property for Monotone Class Operators:
-          forall F A X.
-            (forall B C. Subset(B, C) -> Subset(ValOf(F, B), ValOf(F, C))) ->
-            (Subset(A, X) /\ Subset(ValOf(F, X), X)) ->
-            Subset(ValOf(F, A), X) *)
   val thm_112_knaster_tarski_post_fixed : TheoremRecord = {
     id = 112,
     name = "thm_knaster_tarski_post_fixed",
@@ -2591,11 +2568,6 @@ struct
                 end)))))
   }
 
-  (* 114. Simultaneous Power and Dunaev-Pair Closure inside a Grothendieck Universe (Entry 3.68):
-          forall U A B.
-            ((forall X. X in U -> Power(X) in U) /\
-             (forall X Y. (X in U /\ Y in U) -> [X, Y]_D in U)) ->
-            ((A in U /\ B in U) -> ([Power(A), Power(B)]_D in U)) *)
   val thm_114_universe_power_pair_closure : TheoremRecord = {
     id = 114,
     name = "thm_universe_power_pair_closure",
@@ -2655,8 +2627,6 @@ struct
   (* checker). Old names: docs/REMOVED_DOCUMENTS.md.                          *)
   (* ---------------------------------------------------------------------- *)
 
-  (* 115. (x, p) = (x, p), and (x, p) = (x, p) /\ x in V under (p in P /\ x in V)
-     (renamed 2026-11-26 from thm_forcing_check_name_refl, #8096) *)
   val thm_dunaev_pair_refl_conj : TheoremRecord = {
     id = 115,
     name = "thm_dunaev_pair_refl_conj",
@@ -2685,8 +2655,6 @@ struct
             end)))
   }
 
-  (* 116. (Ord a /\ F(a) = a) -> (Ord a /\ a = F(a))
-     (renamed 2026-11-26 from thm_veblen_normal_fixed_point, #8096) *)
   val thm_eq_sym_with_ord : TheoremRecord = {
     id = 116,
     name = "thm_eq_sym_with_ord",
@@ -2757,8 +2725,6 @@ struct
             end)))
   }
 
-  (* 119. ((u, p) in b /\ u = v) -> ((u, p) in b /\ v = u)
-     (renamed 2026-11-26 from thm_bval_extensionality_witness, #8096) *)
   val thm_eq_sym_with_pair_member : TheoremRecord = {
     id = 119,
     name = "thm_eq_sym_with_pair_member",
@@ -2804,8 +2770,6 @@ struct
           App (#proofProgram thm_26_emptyset_is_subclass, Var "L")))
   }
 
-  (* 125. (F c= B /\ x in B /\ (x, y) in F) -> (x in B /\ (x, y) in B)
-     (renamed 2026-11-26 from thm_family_canonical_record_proj, #8096) *)
   val thm_subclass_transfer_pair_member : TheoremRecord = {
     id = 125,
     name = "thm_subclass_transfer_pair_member",
@@ -2839,8 +2803,6 @@ struct
               end))))
   }
 
-  (* 127. (Phi(Psi(u)) = u /\ Psi(Phi(u)) = u) -> (u = Phi(Psi(u)) /\ u = Psi(Phi(u)))
-     (renamed 2026-11-26 from thm_yoneda_roundtrip_id, #8096) *)
   val thm_eq_sym_mutual_inverse_values : TheoremRecord = {
     id = 127,
     name = "thm_eq_sym_mutual_inverse_values",
@@ -2923,8 +2885,6 @@ struct
               end))))
   }
 
-  (* 150. (A closed along R /\ R reflexive) -> forall x in A, (x in A /\ (x, x) in R)
-     (renamed 2026-11-26 from thm_universal_subclass_antisymmetry_witness, #8096) *)
   val thm_reflexive_pair_on_members : TheoremRecord = {
     id = 150,
     name = "thm_reflexive_pair_on_members",
@@ -3002,8 +2962,6 @@ struct
       end
   }
 
-  (* 241. ~(P /\ Q) -> (P -> ~Q)
-     (general form of former records 120) *)
   val thm_not_and_to_impl_not : TheoremRecord = {
     id = 241,
     name = "thm_not_and_to_impl_not",
@@ -3061,8 +3019,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("hYon", And (Var "p1") (Impl (Var "p1") (Var "p2")), App (Snd (Var "hYon"), Fst (Var "hYon")))))
   }
 
-  (* 246. (P /\ (Q -> R)) -> (Q -> (P /\ R))
-     (general form of former records 128) *)
   val thm_and_impl_carry : TheoremRecord = {
     id = 246,
     name = "thm_and_impl_carry",
@@ -3072,8 +3028,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("hKan", And (Var "p1") (Impl (Var "p2") (Var "p3")), Lam ("hSubG", Var "p2", Pair (Fst (Var "hKan"), App (Snd (Var "hKan"), Var "hSubG")))))))
   }
 
-  (* 247. ((P \/ Q) /\ R) -> ((P /\ R) \/ (Q /\ R))
-     (general form of former records 131) *)
   val thm_or_and_distrib_right : TheoremRecord = {
     id = 247,
     name = "thm_or_and_distrib_right",
@@ -3083,8 +3037,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", And (Pi ("C", TProp, Impl (Impl (Var "p1") (Var "C")) (Impl (Impl (Var "p2") (Var "C")) (Var "C")))) (Var "p3"), Lam ("C", TProp, Lam ("fL", Impl (And (Var "p1") (Var "p3")) (Var "C"), Lam ("fR", Impl (And (Var "p2") (Var "p3")) (Var "C"), App (App (App (Fst (Var "h"), Var "C"), Lam ("hxX", Var "p1", App (Var "fL", Pair (Var "hxX", Snd (Var "h"))))), Lam ("hxY", Var "p2", App (Var "fR", Pair (Var "hxY", Snd (Var "h"))))))))))))
   }
 
-  (* 248. (P /\ (Q \/ R)) -> ((P /\ Q) \/ (P /\ R))
-     (general form of former records 132, 143) *)
   val thm_and_or_distrib_left : TheoremRecord = {
     id = 248,
     name = "thm_and_or_distrib_left",
@@ -3094,8 +3046,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", And (Var "p1") (Pi ("C", TProp, Impl (Impl (Var "p2") (Var "C")) (Impl (Impl (Var "p3") (Var "C")) (Var "C")))), Lam ("C", TProp, Lam ("fL", Impl (And (Var "p1") (Var "p2")) (Var "C"), Lam ("fR", Impl (And (Var "p1") (Var "p3")) (Var "C"), App (App (App (Snd (Var "h"), Var "C"), Lam ("hyY", Var "p2", App (Var "fL", Pair (Fst (Var "h"), Var "hyY")))), Lam ("hyZ", Var "p3", App (Var "fR", Pair (Fst (Var "h"), Var "hyZ")))))))))))
   }
 
-  (* 249. ((P /\ Q) /\ (R /\ S)) -> ((P /\ R) /\ (Q /\ S))
-     (general form of former records 133) *)
   val thm_and_interchange : TheoremRecord = {
     id = 249,
     name = "thm_and_interchange",
@@ -3116,8 +3066,6 @@ struct
       Lam ("p1", Impl (TClass) (Impl (TClass) (TProp)), Lam ("p2", Impl (TClass) (TProp), Lam ("x", TClass, Lam ("A", TClass, Lam ("hOr", Pi ("C", TProp, Impl (Impl (And (App (App (Var "p1", Var "x"), Var "A")) (Impl (App (Var "p2", Var "x")) (Const "False"))) (Var "C")) (Impl (Impl (And (App (App (Var "p1", Var "x"), Var "A")) (App (Var "p2", Var "x"))) (Var "C")) (Var "C"))), App (App (App (Var "hOr", App (App (Var "p1", Var "x"), Var "A")), Lam ("hDiff", And (App (App (Var "p1", Var "x"), Var "A")) (Impl (App (Var "p2", Var "x")) (Const "False")), Fst (Var "hDiff"))), Lam ("hInter", And (App (App (Var "p1", Var "x"), Var "A")) (App (Var "p2", Var "x")), Fst (Var "hInter"))))))))
   }
 
-  (* 251. (forall X, (P X <-> Q X)) -> ((forall X, P X -> Q X) /\ (forall X, Q X -> P X))
-     (general form of former records 135) *)
   val thm_forall_iff_split : TheoremRecord = {
     id = 251,
     name = "thm_forall_iff_split",
@@ -3127,8 +3075,6 @@ struct
       Lam ("p1", Impl (TClass) (TProp), Lam ("p2", Impl (TClass) (TProp), Lam ("hIff", Pi ("X", TClass, And (Impl (App (Var "p1", Var "X")) (App (Var "p2", Var "X"))) (Impl (App (Var "p2", Var "X")) (App (Var "p1", Var "X")))), Pair (Lam ("X", TClass, Fst (App (Var "hIff", Var "X"))), Lam ("X", TClass, Snd (App (Var "hIff", Var "X")))))))
   }
 
-  (* 252. ((forall X, P X -> Q X) /\ (forall X, Q X -> P X)) -> forall X, (P X <-> Q X)
-     (general form of former records 136) *)
   val thm_forall_iff_join : TheoremRecord = {
     id = 252,
     name = "thm_forall_iff_join",
@@ -3138,8 +3084,6 @@ struct
       Lam ("p1", Impl (TClass) (TProp), Lam ("p2", Impl (TClass) (TProp), Lam ("hConj", And (Pi ("X", TClass, Impl (App (Var "p1", Var "X")) (App (Var "p2", Var "X")))) (Pi ("X", TClass, Impl (App (Var "p2", Var "X")) (App (Var "p1", Var "X")))), Lam ("X", TClass, Pair (App (Fst (Var "hConj"), Var "X"), App (Snd (Var "hConj"), Var "X"))))))
   }
 
-  (* 253. ((P /\ Q) /\ (P -> R)) -> (R /\ Q)
-     (general form of former records 137) *)
   val thm_and_map_left : TheoremRecord = {
     id = 253,
     name = "thm_and_map_left",
@@ -3149,8 +3093,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", And (And (Var "p1") (Var "p2")) (Impl (Var "p1") (Var "p3")), Pair (App (Snd (Var "h"), Fst (Fst (Var "h"))), Snd (Fst (Var "h")))))))
   }
 
-  (* 254. ((P /\ Q) /\ (Q -> R)) -> (P /\ R)
-     (general form of former records 138) *)
   val thm_and_map_right : TheoremRecord = {
     id = 254,
     name = "thm_and_map_right",
@@ -3160,8 +3102,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", And (And (Var "p1") (Var "p2")) (Impl (Var "p2") (Var "p3")), Pair (Fst (Fst (Var "h")), App (Snd (Var "h"), Snd (Fst (Var "h"))))))))
   }
 
-  (* 255. (((A /\ ~B) \/ (B /\ ~A)) /\ ~A) -> (B /\ ~A)
-     (general form of former records 139) *)
   val thm_xor_elim_left : TheoremRecord = {
     id = 255,
     name = "thm_xor_elim_left",
@@ -3171,8 +3111,6 @@ struct
       Lam ("p1", Impl (TClass) (TProp), Lam ("p2", Impl (TClass) (Impl (TClass) (TProp)), Lam ("x", TClass, Lam ("B", TClass, Lam ("h", And (Pi ("C", TProp, Impl (Impl (And (App (Var "p1", Var "x")) (Impl (App (App (Var "p2", Var "x"), Var "B")) (Const "False"))) (Var "C")) (Impl (Impl (And (App (App (Var "p2", Var "x"), Var "B")) (Impl (App (Var "p1", Var "x")) (Const "False"))) (Var "C")) (Var "C")))) (Impl (App (Var "p1", Var "x")) (Const "False")), Pair (App (App (App (Fst (Var "h"), App (App (Var "p2", Var "x"), Var "B")), Lam ("hL", And (App (Var "p1", Var "x")) (Impl (App (App (Var "p2", Var "x"), Var "B")) (Const "False")), App (App (Const "ax_false_elim", App (App (Var "p2", Var "x"), Var "B")), App (Snd (Var "h"), Fst (Var "hL"))))), Lam ("hR", And (App (App (Var "p2", Var "x"), Var "B")) (Impl (App (Var "p1", Var "x")) (Const "False")), Fst (Var "hR"))), Snd (Var "h")))))))
   }
 
-  (* 256. (((A /\ ~B) \/ (B /\ ~A)) /\ ~B) -> (A /\ ~B)
-     (general form of former records 140) *)
   val thm_xor_elim_right : TheoremRecord = {
     id = 256,
     name = "thm_xor_elim_right",
@@ -3193,8 +3131,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", And (And (Var "p1") (Impl (Var "p1") (Var "p2"))) (And (Var "p3") (Impl (Var "p2") (Const "False"))), App (Snd (Snd (Var "h")), App (Snd (Fst (Var "h")), Fst (Fst (Var "h"))))))))
   }
 
-  (* 258. ((P /\ Q) /\ ((P -> R) /\ (Q -> S))) -> (R /\ S)
-     (general form of former records 142) *)
   val thm_and_map_both : TheoremRecord = {
     id = 258,
     name = "thm_and_map_both",
@@ -3204,8 +3140,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("p4", TProp, Lam ("h", And (And (Var "p1") (Var "p2")) (And (Impl (Var "p1") (Var "p3")) (Impl (Var "p2") (Var "p4"))), Pair (App (Fst (Snd (Var "h")), Fst (Fst (Var "h"))), App (Snd (Snd (Var "h")), Snd (Fst (Var "h")))))))))
   }
 
-  (* 259. ((P -> Q) /\ ((Q /\ R) -> S)) -> ((P /\ R) -> S)
-     (general form of former records 144) *)
   val thm_impl_then_and_rule : TheoremRecord = {
     id = 259,
     name = "thm_impl_then_and_rule",
@@ -3215,8 +3149,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("p4", TProp, Lam ("hSymTrans", And (Impl (Var "p1") (Var "p2")) (Impl (And (Var "p2") (Var "p3")) (Var "p4")), Lam ("hPair", And (Var "p1") (Var "p3"), App (Snd (Var "hSymTrans"), Pair (App (Fst (Var "hSymTrans"), Fst (Var "hPair")), Snd (Var "hPair")))))))))
   }
 
-  (* 260. ((forall X, P X -> Q X) /\ (forall X, P X -> R X)) -> forall X, (P X -> (Q X /\ R X))
-     (general form of former records 145) *)
   val thm_forall_impl_and_intro : TheoremRecord = {
     id = 260,
     name = "thm_forall_impl_and_intro",
@@ -3226,8 +3158,6 @@ struct
       Lam ("p1", Impl (TClass) (TProp), Lam ("p2", Impl (TClass) (TProp), Lam ("p3", Impl (TClass) (TProp), Lam ("hBoth", And (Pi ("X", TClass, Impl (App (Var "p1", Var "X")) (App (Var "p2", Var "X")))) (Pi ("X", TClass, Impl (App (Var "p1", Var "X")) (App (Var "p3", Var "X")))), Lam ("X", TClass, Lam ("hxA", App (Var "p1", Var "X"), Pair (App (App (Fst (Var "hBoth"), Var "X"), Var "hxA"), App (App (Snd (Var "hBoth"), Var "X"), Var "hxA"))))))))
   }
 
-  (* 261. ((forall X, (P X /\ Q X) -> R X) /\ (forall X, S X -> (P X /\ Q X))) -> forall X, (S X -> R X)
-     (general form of former records 146) *)
   val thm_forall_impl_trans_through_and : TheoremRecord = {
     id = 261,
     name = "thm_forall_impl_trans_through_and",
@@ -3237,8 +3167,6 @@ struct
       Lam ("p1", Impl (TClass) (TProp), Lam ("p2", Impl (TClass) (TProp), Lam ("p3", Impl (TClass) (TProp), Lam ("p4", Impl (TClass) (TProp), Lam ("h", And (Pi ("X", TClass, Impl (And (App (Var "p1", Var "X")) (App (Var "p2", Var "X"))) (App (Var "p3", Var "X")))) (Pi ("X", TClass, Impl (App (Var "p4", Var "X")) (And (App (Var "p1", Var "X")) (App (Var "p2", Var "X"))))), Lam ("X", TClass, Lam ("hxD", App (Var "p4", Var "X"), App (App (Fst (Var "h"), Var "X"), App (App (Snd (Var "h"), Var "X"), Var "hxD")))))))))
   }
 
-  (* 262. ((P -> Q) /\ (Q -> R)) -> (P -> R)
-     (general form of former records 147, 183, 184, 186, 193, 194, 195, 196, 198, 199, 200, 203, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 218, 219, 220) *)
   val thm_impl_trans_and : TheoremRecord = {
     id = 262,
     name = "thm_impl_trans_and",
@@ -3259,8 +3187,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("h", And (Impl (Var "p1") (Var "p2")) (And (Impl (Var "p2") (Const "False")) (Var "p1")), App (Fst (Snd (Var "h")), App (Fst (Var "h"), Snd (Snd (Var "h")))))))
   }
 
-  (* 264. ((P -> (Q /\ R)) /\ P) -> ((Q \/ S) /\ (T \/ R))
-     (general form of former records 149) *)
   val thm_impl_and_to_two_ors : TheoremRecord = {
     id = 264,
     name = "thm_impl_and_to_two_ors",
@@ -3270,8 +3196,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("p4", TProp, Lam ("p5", TProp, Lam ("h", And (Impl (Var "p1") (And (Var "p2") (Var "p3"))) (Var "p1"), Pair (Lam ("C", TProp, Lam ("fL", Impl (Var "p2") (Var "C"), Lam ("fR", Impl (Var "p4") (Var "C"), App (Var "fL", Fst (App (Fst (Var "h"), Snd (Var "h"))))))), Lam ("C", TProp, Lam ("gL", Impl (Var "p5") (Var "C"), Lam ("gR", Impl (Var "p3") (Var "C"), App (Var "gR", Snd (App (Fst (Var "h"), Snd (Var "h"))))))))))))))
   }
 
-  (* 265. ((P -> Q) /\ (Q -> (P /\ P))) -> (P -> (P /\ Q))
-     (general form of former records 151) *)
   val thm_impl_back_and_forth : TheoremRecord = {
     id = 265,
     name = "thm_impl_back_and_forth",
@@ -3281,8 +3205,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("hDiag", And (Impl (Var "p1") (Var "p2")) (Impl (Var "p2") (And (Var "p1") (Var "p1"))), Lam ("hxA", Var "p1", Pair (Fst (App (Snd (Var "hDiag"), App (Fst (Var "hDiag"), Var "hxA"))), App (Fst (Var "hDiag"), Var "hxA"))))))
   }
 
-  (* 266. R transitive -> ((R a b /\ R c b) /\ R b d) -> (R a d /\ R c d)
-     (general form of former records 152) *)
   val thm_transitive_common_upper_bound : TheoremRecord = {
     id = 266,
     name = "thm_transitive_common_upper_bound",
@@ -3292,8 +3214,6 @@ struct
       Lam ("p1", Impl (TClass) (Impl (TClass) (TProp)), Lam ("a", TClass, Lam ("b", TClass, Lam ("c", TClass, Lam ("d", TClass, Lam ("hTrans", Pi ("x", TClass, Pi ("y", TClass, Pi ("z", TClass, Impl (And (App (App (Var "p1", Var "x"), Var "y")) (App (App (Var "p1", Var "y"), Var "z"))) (App (App (Var "p1", Var "x"), Var "z"))))), Lam ("hUB", And (And (App (App (Var "p1", Var "a"), Var "b")) (App (App (Var "p1", Var "c"), Var "b"))) (App (App (Var "p1", Var "b"), Var "d")), Pair (App (App (App (App (Var "hTrans", Var "a"), Var "b"), Var "d"), Pair (Fst (Fst (Var "hUB")), Snd (Var "hUB"))), App (App (App (App (Var "hTrans", Var "c"), Var "b"), Var "d"), Pair (Snd (Fst (Var "hUB")), Snd (Var "hUB")))))))))))
   }
 
-  (* 267. R transitive -> (R d b /\ (R b a /\ R b c)) -> (R d a /\ R d c)
-     (general form of former records 153) *)
   val thm_transitive_common_lower_bound : TheoremRecord = {
     id = 267,
     name = "thm_transitive_common_lower_bound",
@@ -3303,8 +3223,6 @@ struct
       Lam ("p1", Impl (TClass) (Impl (TClass) (TProp)), Lam ("a", TClass, Lam ("b", TClass, Lam ("c", TClass, Lam ("d", TClass, Lam ("hTrans", Pi ("x", TClass, Pi ("y", TClass, Pi ("z", TClass, Impl (And (App (App (Var "p1", Var "x"), Var "y")) (App (App (Var "p1", Var "y"), Var "z"))) (App (App (Var "p1", Var "x"), Var "z"))))), Lam ("hLB", And (App (App (Var "p1", Var "d"), Var "b")) (And (App (App (Var "p1", Var "b"), Var "a")) (App (App (Var "p1", Var "b"), Var "c"))), Pair (App (App (App (App (Var "hTrans", Var "d"), Var "b"), Var "a"), Pair (Fst (Var "hLB"), Fst (Snd (Var "hLB")))), App (App (App (App (Var "hTrans", Var "d"), Var "b"), Var "c"), Pair (Fst (Var "hLB"), Snd (Snd (Var "hLB"))))))))))))
   }
 
-  (* 268. (((P /\ Q) -> R) /\ ~R) -> (P -> ~Q)
-     (general form of former records 154, 155) *)
   val thm_not_conclusion_to_not_and : TheoremRecord = {
     id = 268,
     name = "thm_not_conclusion_to_not_and",
@@ -3325,8 +3243,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", And (And (Impl (Var "p1") (Var "p2")) (Impl (Var "p2") (Var "p3"))) (Var "p1"), App (Snd (Fst (Var "h")), App (Fst (Fst (Var "h")), Snd (Var "h")))))))
   }
 
-  (* 270. ((A -> B) /\ (C -> B)) -> ((A \/ C) -> B)
-     (general form of former records 157) *)
   val thm_or_elim_common_goal : TheoremRecord = {
     id = 270,
     name = "thm_or_elim_common_goal",
@@ -3336,8 +3252,6 @@ struct
       Lam ("p1", Impl (TClass) (Impl (TClass) (TProp)), Lam ("p2", Impl (TClass) (Impl (TClass) (TProp)), Lam ("p3", Impl (TClass) (Impl (TClass) (TProp)), Lam ("x", TClass, Lam ("A", TClass, Lam ("h", And (Impl (App (App (Var "p1", Var "x"), Var "A")) (App (App (Var "p2", Var "x"), Var "A"))) (Impl (App (App (Var "p3", Var "x"), Var "A")) (App (App (Var "p2", Var "x"), Var "A"))), Lam ("hOr", Pi ("C", TProp, Impl (Impl (App (App (Var "p1", Var "x"), Var "A")) (Var "C")) (Impl (Impl (App (App (Var "p3", Var "x"), Var "A")) (Var "C")) (Var "C"))), App (App (App (Var "hOr", App (App (Var "p2", Var "x"), Var "A")), Fst (Var "h")), Snd (Var "h")))))))))
   }
 
-  (* 271. ((P -> Q) /\ (P -> R)) -> (P -> (Q /\ R))
-     (general form of former records 158, 185) *)
   val thm_impl_and_intro : TheoremRecord = {
     id = 271,
     name = "thm_impl_and_intro",
@@ -3347,8 +3261,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", And (Impl (Var "p1") (Var "p2")) (Impl (Var "p1") (Var "p3")), Lam ("hx", Var "p1", Pair (App (Fst (Var "h"), Var "hx"), App (Snd (Var "h"), Var "hx")))))))
   }
 
-  (* 272. (((P /\ Q) -> R) /\ ((S /\ R) -> T)) -> (((P /\ Q) /\ S) -> T)
-     (general form of former records 160) *)
   val thm_and_rule_then_rule : TheoremRecord = {
     id = 272,
     name = "thm_and_rule_then_rule",
@@ -3369,8 +3281,6 @@ struct
       Lam ("p1", Impl (TClass) (TProp), Lam ("p2", Impl (TClass) (TProp), Lam ("x", TClass, Lam ("h", And (App (Var "p1", Var "x")) (Pi ("Z", TClass, Impl (App (Var "p1", Var "Z")) (App (Var "p2", Var "Z")))), App (App (Snd (Var "h"), Var "x"), Fst (Var "h"))))))
   }
 
-  (* 274. ((P -> Q) /\ ((P /\ Q) -> R)) -> (P -> R)
-     (general form of former records 163) *)
   val thm_impl_trans_keep_premise : TheoremRecord = {
     id = 274,
     name = "thm_impl_trans_keep_premise",
@@ -3380,8 +3290,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", And (Impl (Var "p1") (Var "p2")) (Impl (And (Var "p1") (Var "p2")) (Var "p3")), Lam ("hxfx", Var "p1", App (Snd (Var "h"), Pair (Var "hxfx", App (Fst (Var "h"), Var "hxfx"))))))))
   }
 
-  (* 275. (H /\ (H -> R)) -> R with H = forall Y, (P Y -> Q Y)
-     (general form of former records 164) *)
   val thm_apply_hypothesis : TheoremRecord = {
     id = 275,
     name = "thm_apply_hypothesis",
@@ -3391,8 +3299,6 @@ struct
       Lam ("p1", Impl (TClass) (TProp), Lam ("p2", Impl (TClass) (TProp), Lam ("p3", TProp, Lam ("h", And (Pi ("Y", TClass, Impl (App (Var "p1", Var "Y")) (App (Var "p2", Var "Y")))) (Impl (Pi ("Y", TClass, Impl (App (Var "p1", Var "Y")) (App (Var "p2", Var "Y")))) (Var "p3")), App (Snd (Var "h"), Fst (Var "h"))))))
   }
 
-  (* 276. ((P -> (Q /\ R)) /\ P) -> (R /\ Q)
-     (general form of former records 165) *)
   val thm_impl_and_apply_swap : TheoremRecord = {
     id = 276,
     name = "thm_impl_and_apply_swap",
@@ -3402,8 +3308,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", And (Impl (Var "p1") (And (Var "p2") (Var "p3"))) (Var "p1"), Pair (Snd (App (Fst (Var "h"), Snd (Var "h"))), Fst (App (Fst (Var "h"), Snd (Var "h"))))))))
   }
 
-  (* 277. ((P /\ (P -> Q)) /\ (Q -> R)) -> (P /\ R)
-     (general form of former records 166) *)
   val thm_modus_ponens_then_impl : TheoremRecord = {
     id = 277,
     name = "thm_modus_ponens_then_impl",
@@ -3413,8 +3317,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", And (And (Var "p1") (Impl (Var "p1") (Var "p2"))) (Impl (Var "p2") (Var "p3")), Pair (Fst (Fst (Var "h")), App (Snd (Var "h"), App (Snd (Fst (Var "h")), Fst (Fst (Var "h")))))))))
   }
 
-  (* 278. ((P /\ Q) -> R) -> (P -> (Q -> R))
-     (general form of former records 167) *)
   val thm_curry : TheoremRecord = {
     id = 278,
     name = "thm_curry",
@@ -3424,8 +3326,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", Impl (And (Var "p1") (Var "p2")) (Var "p3"), Lam ("hxA", Var "p1", Lam ("hxB", Var "p2", App (Var "h", Pair (Var "hxA", Var "hxB"))))))))
   }
 
-  (* 279. (P -> (Q -> R)) -> ((P /\ Q) -> R)
-     (general form of former records 168) *)
   val thm_uncurry : TheoremRecord = {
     id = 279,
     name = "thm_uncurry",
@@ -3446,8 +3346,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", And (And (Pi ("C", TProp, Impl (Impl (Var "p1") (Var "C")) (Impl (Impl (And (Var "p2") (Var "p3")) (Var "C")) (Var "C")))) (Impl (Var "p1") (Const "False"))) (Impl (Var "p3") (Const "False")), App (App (App (Fst (Fst (Var "h")), Const "False"), Snd (Fst (Var "h"))), Lam ("hR", And (Var "p2") (Var "p3"), App (Snd (Var "h"), Snd (Var "hR"))))))))
   }
 
-  (* 281. ((A -> (B \/ C)) /\ ~(A /\ B)) -> (A -> C)
-     (general form of former records 176, 177) *)
   val thm_disjunctive_syllogism_under_impl : TheoremRecord = {
     id = 281,
     name = "thm_disjunctive_syllogism_under_impl",
@@ -3457,8 +3355,6 @@ struct
       Lam ("p1", Impl (TClass) (TProp), Lam ("p2", Impl (TClass) (TProp), Lam ("p3", Impl (TClass) (Impl (TClass) (TProp)), Lam ("x", TClass, Lam ("B2", TClass, Lam ("h", And (Impl (App (Var "p1", Var "x")) (Pi ("C", TProp, Impl (Impl (App (Var "p2", Var "x")) (Var "C")) (Impl (Impl (App (App (Var "p3", Var "x"), Var "B2")) (Var "C")) (Var "C"))))) (Impl (And (App (Var "p1", Var "x")) (App (Var "p2", Var "x"))) (Const "False")), Lam ("hxB1", App (Var "p1", Var "x"), App (App (App (App (Fst (Var "h"), Var "hxB1"), App (App (Var "p3", Var "x"), Var "B2")), Lam ("hxA", App (Var "p2", Var "x"), App (App (Const "ax_false_elim", App (App (Var "p3", Var "x"), Var "B2")), App (Snd (Var "h"), Pair (Var "hxB1", Var "hxA"))))), Lam ("hxB2", App (App (Var "p3", Var "x"), Var "B2"), Var "hxB2")))))))))
   }
 
-  (* 282. ((P /\ Q) /\ R) -> (P /\ R)
-     (general form of former records 178) *)
   val thm_and3_drop_middle : TheoremRecord = {
     id = 282,
     name = "thm_and3_drop_middle",
@@ -3468,8 +3364,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", And (And (Var "p1") (Var "p2")) (Var "p3"), Pair (Fst (Fst (Var "h")), Snd (Var "h"))))))
   }
 
-  (* 283. ((P /\ Q) /\ R) -> (Q /\ R)
-     (general form of former records 179) *)
   val thm_and3_drop_first : TheoremRecord = {
     id = 283,
     name = "thm_and3_drop_first",
@@ -3479,8 +3373,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", And (And (Var "p1") (Var "p2")) (Var "p3"), Pair (Snd (Fst (Var "h")), Snd (Var "h"))))))
   }
 
-  (* 284. (((P -> Q) /\ (P -> R)) /\ (P -> S)) -> (P -> ((Q /\ R) /\ S))
-     (general form of former records 180) *)
   val thm_impl_and3_intro : TheoremRecord = {
     id = 284,
     name = "thm_impl_and3_intro",
@@ -3490,8 +3382,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("p4", TProp, Lam ("h", And (And (Impl (Var "p1") (Var "p2")) (Impl (Var "p1") (Var "p3"))) (Impl (Var "p1") (Var "p4")), Lam ("huP", Var "p1", Pair (Pair (App (Fst (Fst (Var "h")), Var "huP"), App (Snd (Fst (Var "h")), Var "huP")), App (Snd (Var "h"), Var "huP"))))))))
   }
 
-  (* 285. (P -> (Q /\ R)) -> (P -> R)
-     (general form of former records 181) *)
   val thm_impl_and_proj_right : TheoremRecord = {
     id = 285,
     name = "thm_impl_and_proj_right",
@@ -3501,8 +3391,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", Impl (Var "p1") (And (Var "p2") (Var "p3")), Lam ("hxEq", Var "p1", Snd (App (Var "h", Var "hxEq")))))))
   }
 
-  (* 286. (((P -> Q) /\ (R -> S)) /\ (P -> R)) -> (P -> S)
-     (general form of former records 182) *)
   val thm_impl_trans_three : TheoremRecord = {
     id = 286,
     name = "thm_impl_trans_three",
@@ -3512,8 +3400,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("p4", TProp, Lam ("h", And (And (Impl (Var "p1") (Var "p2")) (Impl (Var "p3") (Var "p4"))) (Impl (Var "p1") (Var "p3")), Lam ("huX", Var "p1", App (Snd (Fst (Var "h")), App (Snd (Var "h"), Var "huX"))))))))
   }
 
-  (* 287. ((P /\ Q) /\ (Q -> R)) -> (P -> R)
-     (general form of former records 189) *)
   val thm_and_right_impl : TheoremRecord = {
     id = 287,
     name = "thm_and_right_impl",
@@ -3523,8 +3409,6 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("p3", TProp, Lam ("h", And (And (Var "p1") (Var "p2")) (Impl (Var "p2") (Var "p3")), Lam ("hfHom", Var "p1", App (Snd (Var "h"), Snd (Fst (Var "h"))))))))
   }
 
-  (* 288. (((P -> Q) /\ (P -> R)) /\ ((Q /\ R) -> S)) -> (P -> S)
-     (general form of former records 191) *)
   val thm_impl_and_intro_then_rule : TheoremRecord = {
     id = 288,
     name = "thm_impl_and_intro_then_rule",
@@ -3581,11 +3465,6 @@ struct
           end))
   }
 
-  (* 222. Universe Indexed Union Closure Identity-Map Union Step (MKTD2-theory mirror of Entry 3.86):
-          forall U x.
-            ((x in U -> [x, IdMor(x)]_D in U) /\
-             ([x, IdMor(x)]_D in U -> Union(x) in U)) ->
-            (x in U -> Union(x) in U) *)
   val thm_222_universe_indexed_union_identity_union_step : TheoremRecord = {
     id = 222,
     name = "thm_universe_indexed_union_identity_union_step",
@@ -3700,12 +3579,6 @@ struct
                 end)))))
   }
 
-  (* 225. Set Rank Bounding and Universe Inclusion in V_kappa (MKTD2-theory mirror of Entry 3.89 & 3.90):
-          forall U Vstage RankOp kap x.
-            (((x in U -> SuccOrd(ValOf(RankOp, x)) in kap) /\
-              (x in U -> x in ValOf(Vstage, SuccOrd(ValOf(RankOp, x))))) /\
-             ((SuccOrd(ValOf(RankOp, x)) in kap /\ x in ValOf(Vstage, SuccOrd(ValOf(RankOp, x)))) -> x in ValOf(Vstage, kap))) ->
-            (x in U -> x in ValOf(Vstage, kap)) *)
   val thm_225_universe_sub_von_neumann_stage_rank_step : TheoremRecord = {
     id = 225,
     name = "thm_universe_sub_von_neumann_stage_rank_step",
@@ -4670,7 +4543,6 @@ struct
       | Pi (_, d, b) => axiomsUsedInTerm b (axiomsUsedInTerm d acc)
       | Sigma (_, d, b) => axiomsUsedInTerm b (axiomsUsedInTerm d acc)
       | Id (ty, l, r) => axiomsUsedInTerm r (axiomsUsedInTerm l (axiomsUsedInTerm ty acc))
-      | Refine (_, d, p) => axiomsUsedInTerm p (axiomsUsedInTerm d acc)
       | Lam (_, d, b) => axiomsUsedInTerm b (axiomsUsedInTerm d acc)
       | App (f, a) => axiomsUsedInTerm a (axiomsUsedInTerm f acc)
       | Pair (a, b) => axiomsUsedInTerm b (axiomsUsedInTerm a acc)
@@ -4879,16 +4751,50 @@ struct
           | DependentEval.DefMemberTyped (_, tys, b) =>
               (b, ("%0", TClass) :: ListPair.zip (params (List.length tys), tys))
           | DependentEval.DefClass (_, b) => (b, [])
+          | DependentEval.DefOperator (_, n, b) => (b, classes (params n))
         val ctx = pctx @ globalTheoremContext
       in
         (case d of
            DependentEval.DefClass (_, b) =>
+             (check ctx b TClass handle TypeError m => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": " ^ m))
+         | DependentEval.DefOperator (_, _, b) =>
              (check ctx b TClass handle TypeError m => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": " ^ m))
          | _ =>
              case (sortOf ctx body handle TypeError m => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": " ^ m)) of
                TProp => ()
              | _ => raise Fail ("definition " ^ DependentEval.definitionName d ^ " is not a proposition"))
       end) DependentEval.definitionTable
+
+  (* [WHY] M1 (operator 2026-12-03, ticket #8133): the definitions are declared constants with
+     checked bodies.  Besides the typing above: each definition has its own name; a body uses no
+     free variable except its template parameters; and no definition depends on itself, directly
+     or through other definitions (the heads are partly ordered), so unfolding terminates and
+     every definition is an abbreviation. *)
+  val _ =
+    let
+      val defs = DependentEval.definitionTable
+      val names = List.map DependentEval.definitionName defs
+      fun dup [] = NONE
+        | dup (n :: r) = if List.exists (fn m => m = n) r then SOME n else dup r
+      val _ = case dup names of SOME n => raise Fail ("definition " ^ n ^ " is declared twice") | NONE => ()
+      val _ =
+        List.app (fn d =>
+          case List.filter (fn x => not (List.exists (fn p => p = x) (DependentEval.definitionParams d)))
+                 (DependentEval.freeVars (DependentEval.definitionBody d)) of
+            [] => ()
+          | x :: _ => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": free variable " ^ x)) defs
+      val heads = List.map DependentEval.definitionHead defs
+      fun uses h =
+        List.concat (List.map (fn d => if DependentEval.definitionHead d = h
+                                       then DependentEval.constsOf (DependentEval.definitionBody d) else []) defs)
+      fun visit path h =
+        if List.exists (fn p => p = h) path then
+          raise Fail ("definitions are circular: " ^ String.concatWith " -> " (List.rev (h :: path)))
+        else
+          List.app (fn c => if List.exists (fn k => k = c) heads then visit (h :: path) c else ()) (uses h)
+    in
+      List.app (visit []) heads
+    end
 
   (* Mandatory load-time verification of all MKTD2-system theorems *)
   val _ =

@@ -1,5 +1,5 @@
-(** OUTDATED*)
-(* Nat *)
+
+
 (*
 datatype Nat =
   Zero
@@ -21,7 +21,6 @@ type Nat_Expression_Expression                       = Nat_Expression Expression
 type Nat_Expression_Expression_Expression            = Nat_Expression_Expression Expression           ;
 type Nat_Expression_Expression_Expression_Expression = Nat_Expression_Expression_Expression Expression;
 (*...*)
-
 
 
 val EZero                      : Nat_Expression = EInject (HZero   );
@@ -85,36 +84,10 @@ fun Nat_dStr (pp:dStr_state) (n:Nat) : string = Int.toString (Nat_toInt n);
 
 (*-----------------------------*)
 
-(* there are various ways to print terms
-fun Nat_Expre_dStr_hlp (en:Nat_Expre) : string =
-  case n of
-    HZero   => Nat_dStr Zero
-  | HSucc n => Nat_Expre_dStr_hlp;
-
-fun Nat_Expre_dStr (en:Nat_Expre) : string =
-
-  Nat_Expre_dStr_hlp en;
-*)
 
 (*-----------------------------*)
 
-(*
-no need?
-val Nat_Expression_dStr_ref            :
-   (Nat_Expression            -> string           ) ref = ref blank_dStr;
-*)
-(****
-val                       Nat_Expression_Expression_dStr_ref :
-   (                      (dStr_state) -> Nat.Expression.Expression -> string) ref = ref blank_dStr;
 
-
-val            Nat_Expression_Expression_Expression_dStr_ref :
-   (           (dStr_state) -> Nat.Expression.Expression.Expression -> string) ref = ref blank_dStr;
-
-val Nat_Expression_Expression_Expression_Expression_dStr_ref :
-   ((dStr_state) -> Nat.Expression.Expression.Expression.Expression -> string) ref = ref blank_dStr;
-****)
-(*...*)
 
 
   (*(sion_dStr Nat_Expres pp en)*)
@@ -123,7 +96,7 @@ fun Nat_Expre_dStr (pp:dStr_state) ((HN hm):Nat_Expre) : string = (
   (
   case hm of
     pZ    => (*"Ze"*)"0"
-  | pS en => (*"Su"*)"S"^" "^(Nat.Expression.dStr(*_hlp*) (alqu pp:dStr_state) en)
+  | pS en => (*"Su"*)"S"^" "^(Nat.Expression.dStr (alqu pp:dStr_state) en)
   )
   )
 ;
@@ -134,46 +107,27 @@ fun
   Nat_Expression_dStr_hlp (pp:dStr_state) ek = sion_dStr_hlp Nat_Expression_Expression_dStr(*_ref*)  Nat_Expre_dStr (pp:dStr_state) ek
 and
 *)
-  Nat_Expression_dStr     (pp:dStr_state) ek = sion_dStr false TWoInPr     Nat.Expression.Expression.dStr(*_ref*)  Nat_Expre_dStr (pp:dStr_state) ek
+  Nat_Expression_dStr     (pp:dStr_state) ek = sion_dStr false TWoInPr     Nat.Expression.Expression.dStr  Nat_Expre_dStr (pp:dStr_state) ek
 ;
 Nat.Expression.dStr_ref := Nat_Expression_dStr;
 
-(* ToDo?
-fun Nat_Expre_dStr_G (pp:Nat_Expression -> string) (em:Nat_Expre) : string =
-  case em of
-    HZero    => (*"Ze"*)"0"
-  | HSucc en => (*"Su"*)"S"^" "^(pp en)(*(Nat_Expression_dStr_hlp en)*)
-;
-
-fun Nat_Expression_dStr (en : Nat_Expression) : string =
-let
-  fun Nat_Expre_dStr x = Nat_Expre_dStr_G Nat_Expression_dStr x
-in
-  first_dStr Nat_Expression_Expression_dStr_ref Nat_Expre_dStr en
-end
-;
-*)
 (* good but a duplicate (see just above)*)
 (*
 fun Nat_Expression_dStr (en : Nat_Expression) : string =  first_dStr Nat_Expression_Expression_dStr_ref Nat_Expre_dStr en
 *)
 
 val Nat_Expression_Expression_dStr : (dStr_state) -> Nat.Expression.Expression -> string =
-  higher_dStr Nat.Expression.Expression.Expression.dStr(*_ref*) Nat_Expression_dStr;
+  higher_dStr Nat.Expression.Expression.Expression.dStr Nat_Expression_dStr;
 val _ = Nat.Expression.Expression.dStr_ref := Nat_Expression_Expression_dStr;
 
 
 val Nat_Expression_Expression_Expression_dStr : (dStr_state) -> Nat.Expression.Expression.Expression -> string =
-  higher_dStr Nat.Expression.Expression.Expression.Expression.dStr(*_ref*)
+  higher_dStr Nat.Expression.Expression.Expression.Expression.dStr
     Nat.Expression.Expression.dStr;
 val _ = Nat.Expression.Expression.Expression.dStr_ref :=
   Nat_Expression_Expression_Expression_dStr;
 
-(*...*)
-(*
-(dStr_state) ->
-(pp:dStr_state)
-*)
+
 
 
 (* BAAAADD
@@ -241,7 +195,7 @@ fun Nat_EQuote n = EInject (HQuote n);
 
 mute ();
 val enm : Nat.Expression = EVar (name "abc");
-(*newest*)
+
 val en1 : Nat.Expression = EVar (name "n1");
 val en1plus2 : Nat.Expression = ESucc (ESucc (en1));
 val       EEZero = Nat_EQuote       EZero;
@@ -283,6 +237,5 @@ val _ = meta_test "print (Nat.Expression.dStr dStr_init uio)";
 *)
 
 (* <tests> *)
-
 
 

@@ -499,12 +499,6 @@ struct
                 ETrans (eq1, ESym eq2)
               end)))))
 
-  (* 3.9 Canonical Projection is Total onto Quotient Class A/R:
-     forall A:Class. forall R:Class.
-       (forall x:Class. x in A -> Set(mkEquivClass(A, R, x))) ->
-       (forall x:Class. x in A -> Set([x, mkEquivClass(A, R, x)]_D)) ->
-         isTotalOn(A, mkQuotientClass(A, R), mkCanonProj(A, R))
-  *)
   val proofCanonProjTotal : Expr =
     ETLam ("A", ClassSort,
       ETLam ("R", ClassSort,
@@ -567,12 +561,6 @@ struct
                 EPair (uInA, vInQuot)
               end)))))
 
-  (* 3.11 Canonical Projection is a Class Map:
-     forall A:Class. forall R:Class.
-       (forall x:Class. x in A -> Set(mkEquivClass(A, R, x))) ->
-       (forall x:Class. x in A -> Set([x, mkEquivClass(A, R, x)]_D)) ->
-         isClassMap(A, mkQuotientClass(A, R), mkCanonProj(A, R))
-  *)
   val proofCanonProjIsClassMap : Expr =
     ETLam ("A", ClassSort,
       ETLam ("R", ClassSort,
@@ -586,12 +574,6 @@ struct
               EPair (relBtw, EPair (sv, tot))
             end))))
 
-  (* 3.12 Canonical Projection is Surjective onto Quotient Class A/R:
-     forall A:Class. forall R:Class.
-       (forall x:Class. x in A -> Set(mkEquivClass(A, R, x))) ->
-       (forall x:Class. x in A -> Set([x, mkEquivClass(A, R, x)]_D)) ->
-         isClassSurj(A, mkQuotientClass(A, R), mkCanonProj(A, R))
-  *)
   val proofCanonProjIsClassSurj : Expr =
     ETLam ("A", ClassSort,
       ETLam ("R", ClassSort,

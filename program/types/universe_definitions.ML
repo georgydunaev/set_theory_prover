@@ -23,9 +23,6 @@
 (*    in newchecker/06_definitions.ML                                         *)
 (* -------------------------------------------------------------------------- *)
 
-(* 3.02 DefIsSet:
-   - Default kernel theorem form (SetDef): forall (B:Class), (B set) <-> exists (x:Class), (B in x)
-   - Entry 3.02 catalog form (isSet_def_fm): forall (X:Class), (X set) <-> exists (Y:Class), (X in Y) *)
 fun set_def_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_set_cert;
 
@@ -436,7 +433,6 @@ fun pi_predicate_model_def_entry_fm () : Truth.Expression =
        | _ => raise (excErr "ThmPiPredicateModel: bound_vars mismatch")
     }
   end;
-
 
 
 fun lesseq_def_entry_fm () : Truth.Expression =
@@ -1532,11 +1528,6 @@ val _ = KernelDefinitions.register_alias "DefLimitOrd" def_limit_ord_cert;
 fun limit_ord_def_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_limit_ord_cert;
 
-(* 8.3 DefNormalOrdFunc:
-   forall (F:Class), NormalOrdFunc(F) <->
-     ((forall (A:Class), ((A ordinal) -> (F(A) ordinal))) /\
-      ((forall (A:Class) (B:Class), (((A ordinal) /\ ((B ordinal) /\ (A in B))) -> (F(A) in F(B)))) /\
-       (forall (X:Class), (LimitOrd(X) -> (F(X) = U(F[X])))))) *)
 val def_normal_ord_func_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -1719,13 +1710,6 @@ val (
      fn () => th_lim_omega)
   end;
 
-(* 8.7 DefOrdAddLaws (TKT-044):
-   Structural characterization of an ordinal addition operation P on On:
-   1. Base: forall (A:Class), ((A ordinal) -> (add(A, emptyset) = A))
-   2. Successor: forall (A:Class) (B:Class), (((A ordinal) /\ (B ordinal)) -> (add(A, B u {B}) = (add(A, B) u {add(A, B)})))
-   3. Limit continuity: forall (A:Class) (X:Class), (((A ordinal) /\ LimitOrd(X)) -> (add(A, X) = U({Y | exists (B:Class), ((B in X) /\ (Y = add(A, B)))})))
-   4. Left cancellation: forall (A:Class) (B:Class) (X:Class), (((A ordinal) /\ ((B ordinal) /\ (X ordinal))) -> ((add(A, B) = add(A, X)) -> (B = X)))
-   5. Strict right monotonicity: forall (A:Class) (B:Class) (X:Class), (((A ordinal) /\ ((B ordinal) /\ (X ordinal))) -> ((B in X) <-> (add(A, B) in add(A, X)))) *)
 val def_ord_add_laws_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -1833,12 +1817,6 @@ val def_ord_add_laws_cert : KernelDefinitions.def_cert =
 fun ord_add_laws_def_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_ord_add_laws_cert;
 
-(* 8.8 DefOrdMulLaws (TKT-045):
-   Structural characterization of an ordinal multiplication operation M with respect to addition P:
-   1. Base: forall (A:Class), ((A ordinal) -> (mul(A, emptyset) = emptyset))
-   2. Successor: forall (A:Class) (B:Class), (((A ordinal) /\ (B ordinal)) -> (mul(A, B u {B}) = add(mul(A, B), A)))
-   3. Limit continuity: forall (A:Class) (X:Class), (((A ordinal) /\ LimitOrd(X)) -> (mul(A, X) = U({Y | exists (B:Class), ((B in X) /\ (Y = mul(A, B)))})))
-   4. Left distributivity: forall (A:Class) (B:Class) (X:Class), (((A ordinal) /\ ((B ordinal) /\ (X ordinal))) -> (mul(A, add(B, X)) = add(mul(A, B), mul(A, X)))) *)
 val def_ord_mul_laws_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -1935,11 +1913,6 @@ val def_ord_mul_laws_cert : KernelDefinitions.def_cert =
 fun ord_mul_laws_def_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_ord_mul_laws_cert;
 
-(* 8.9 DefOrdExpLaws (TKT-046):
-   Structural characterization of an ordinal exponentiation operation F with respect to multiplication M:
-   1. Base: forall (A:Class), ((A ordinal) -> (exp(A, emptyset) = (emptyset u {emptyset})))
-   2. Successor: forall (A:Class) (B:Class), (((A ordinal) /\ (B ordinal)) -> (exp(A, B u {B}) = mul(exp(A, B), A)))
-   3. Limit continuity: forall (A:Class) (X:Class), ((((A ordinal) /\ ~(A = emptyset)) /\ LimitOrd(X)) -> (exp(A, X) = U({Y | exists (B:Class), ((B in X) /\ (Y = exp(A, B)))}))) *)
 val def_ord_exp_laws_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -2708,10 +2681,6 @@ fun loeb_thm_entry_cmd () =
 
 fun second_incompleteness_thm_entry_cmd () =
   verify_meta_or_incompleteness_opt_prf opt_prf_5_02;
-
-
-
-
 
 
 (* -------------------------------------------------------------------------- *)
@@ -4712,12 +4681,6 @@ val (
     val th_step2_v_kappa_sub_u =
       close_forall_direct vV (close_forall vU th_s2m_vkap_sub_U)
 
-    (* 13. Step 3 Inductive Step Helper (rank(y)+1 in U for all y in x):
-           forall R U x,
-             (((U transitive) /\
-               ((U Pairful) /\ forall x, ((x in U) -> (U(x) in U)))) /\
-              ((x in U) /\ forall y, ((y in x) -> ((y in U) -> (R(y) in U))))) ->
-             forall y, ((y in x) -> ((R(y) u {R(y)}) in U)) *)
     val eRy = EInject (CHValOf (ctR, cty))
     val fm_U_pf = EInject (HPPairful ctU)
     val fm_u_union_closed =
@@ -4759,14 +4722,6 @@ val (
     val th_step3_rank_succ_in_u =
       close_forall_direct vR (close_forall_direct vU (close_forall vx th_s3i_fa_y))
 
-    (* 14. Step 3 Main Inclusion (U c= V_{U n On}):
-           forall V R U,
-             (VStageLaws(V) /\
-              (SetRankLaws(R, V) /\
-               (LimitOrd(U n On) /\
-                ((forall B, ((B in (U n On)) -> (V(B) in U))) /\
-                 forall x, ((x in U) -> (R(x) in U)))))) ->
-             (U c= V(U n On)) *)
     val fm_r_laws_RV =
       EInject (HP (TpSymbol ("SetRankLaws", false, [lo_class ctR, lo_class ctV])))
     val eRx = EInject (CHValOf (ctR, ctx))
@@ -4879,15 +4834,6 @@ val (
     val th_step3_u_sub_v_kappa =
       close_forall_direct vV (close_forall_direct vR (close_forall vU th_s3m_U_sub_vkap))
 
-    (* 15. Conclusion: If U is a universe, then kappa = U n On is a nonzero limit ordinal
-           and U = V(U n On):
-           forall V R U,
-             (VStageLaws(V) /\
-              (SetRankLaws(R, V) /\
-               (((U universe) /\ forall x, ((x in U) -> (U(x) in U))) /\
-                ((forall B, ((B in (U n On)) -> (V(B) in U))) /\
-                 forall x, ((x in U) -> (R(x) in U)))))) ->
-             (LimitOrd(U n On) /\ (U = V(U n On))) *)
     val fm_univ_and_uc = And fm_U_univ fm_u_union_closed
     val fm_concl_hyp =
       And fm_v_laws_V
@@ -5747,13 +5693,6 @@ val (
     val th_power_cong =
       close_forall_direct vP (close_forall vQ th_PowP_eq_PowQ)
 
-    (* 4d. Extensional Restriction Equality from Pointwise Agreement Below B:
-           forall X Y B,
-             ((forall z,
-                 ((valOf(X, pr1(z)) = valOf(Y, pr1(z))) ->
-                  ((z in X) <-> (z in Y)))) /\
-              (forall C, ((C in B) -> (valOf(X, C) = valOf(Y, C))))) ->
-             (Restrict(X, B) = Restrict(Y, B)) *)
     val eRXB = eRestrict (ctX, ctB)
     val eRYB = eRestrict (ctY, ctB)
     val ePr1z = ePr1 ctz
@@ -6081,18 +6020,6 @@ val (
         (close_forall_direct vg
           (close_forall_direct vh (close_forall vA th_fc_full_concl)))
 
-    (* 6. Entry ThmTransfiniteRecursionEquation (Steps 2 & 3 â Concrete Approximation Inclusion & Global Transfinite Recursion Equation on On):
-          forall G g F A,
-            ((TransfiniteApprox(G, g) -> ((g set) /\ (g c= TransfiniteRec(G)))) /\
-             ((((forall B,
-                   ((B in On) ->
-                    exists h,
-                      (TransfiniteApprox(G, h) /\
-                       ((B in Dom(h)) /\
-                        ((valOf(F, B) = valOf(h, B)) /\
-                         (Restrict(F, B) = Restrict(h, B))))))) /\
-                (A in On)) ->
-               (valOf(F, A) = valOf(G, Restrict(F, A)))))) *)
     val eFA = EInject (CHValOf (ctF, ctA))
     val ehA = EInject (CHValOf (cth, ctA))
     val eRFA = eRestrict (ctF, ctA)
@@ -6638,16 +6565,6 @@ val (
       close_forall_direct vf
         (close_forall_direct vV (close_forall vA th_vngs_eq_ust))
 
-    (* Combine base case and stage unfolding into Entry ThmVonNeumannHierarchyByTransfiniteRecursion:
-         forall f V A,
-           (((forall B, ~(B in Dom(f))) -> (VonNeumannStepG(f) = emptyset)) /\
-            (((valOf(V, A) = VonNeumannStepG(f)) /\
-              ((Dom(f) = A) /\
-               (forall B, ((B in A) -> (valOf(f, B) = valOf(V, B)))))) ->
-             ((VonNeumannStepG(f) =
-               U { Y : Class | exists B, ((B in A) /\ (Y = Pow(valOf(V, B)))) }) /\
-              (valOf(V, A) =
-               U { Y : Class | exists B, ((B in A) /\ (Y = Pow(valOf(V, B)))) })))) *)
     val fm_vn_full_hyp =
       And (Eq eVA eStepGf) fm_vng_stage_hyp
     val c_vn_full = ctx1 fm_vn_full_hyp

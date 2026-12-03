@@ -52,8 +52,6 @@ struct
         "(sigma " ^ termToDedukti a ^ " (" ^ sanitize x ^ " : " ^ termToDedukti a ^ " => " ^ termToDedukti b ^ "))"
     | Id (a, x, y) =>
         "(eq " ^ termToDedukti a ^ " " ^ termToDedukti x ^ " " ^ termToDedukti y ^ ")"
-    | Refine (x, a, p) =>
-        "(refinement " ^ termToDedukti a ^ " (" ^ sanitize x ^ " : " ^ termToDedukti a ^ " => " ^ termToDedukti p ^ "))"
     | Lam (x, a, body) =>
         "(" ^ sanitize x ^ " : " ^ termToDedukti a ^ " => " ^ termToDedukti body ^ ")"
     | App (e1, e2) =>

@@ -29,13 +29,6 @@ Typing in code is written with unary quotation marks: '(a:A)'.
 Typing in theory is written with binary quotation marks: "(a:A)".
 *)
 
-(*
-TODO:
-
-Value |-> ValueTerm
-Stmt.Expression |-> Stmt.Expression_Expression (kinda)
-
-*)
 
 (*
 Idea "Shift-to-Term":
@@ -57,53 +50,13 @@ Compare it with: (everything in Theory_Expression)
    Inference of the judgement "(\240\157\155\151:Truth.Expression)" allows to infere "(\226\159\166\240\157\155\151\226\159\167:Truth)".
    Inference of the judgement "(t:Class.Expression)" allows to infere "(\226\159\166t\226\159\167:Class)".
 *)
-(**  DEPRECATED IMPLEMENTATION OF PROP. (see above. No need for any implementation of it anymore.)
-signature PROP =
-sig
-  type t (* not "eqtype". *)
-  val top:t
-  val bot:t
-end;
-
-structure Truth :> PROP =
-struct
-  type t = bool; (* or Truth.Expression ? *)
-  val top = true;
-  val bot = false;
-  (*
-  MKTD1:
-  fun eq t1 t2 = false;
-  MKTD2:
-  fun eq t1 t2 = raise excErr "Equality for PROP, SET, CLASS is forbidden.";
-  Variant 3:
-           (* nothing *)
-  Variant 4:
-  "lookup in the base, fail if not found"
-  *)
-end;
-(** TESTS
-val (q1:bool) = (Truth.top = Truth.top);
-val (q2:bool) = (Truth.top = Truth.bot);
-exit();
-**)
-**)
-(**
-val oldOut = !PolyML.Compiler.output;
-val oldErr = !PolyML.Compiler.error_output;
-
-
-PolyML.Compiler.output := (fn _ => ());
-PolyML.Compiler.error_output := (fn _ => ());
-**)
 
 PolyML.Compiler.reportUnreferencedIds := true;
 PolyML.Compiler.reportDiscardFunction := true;
 PolyML.Compiler.reportDiscardNonUnit  := true;
 
 
-
 val eClassSubst  = "Variables in the class are bounded by a quantifier.";
-val eTruth_ExpressionNotFound  = "Formula not found in ctx.";
 val eBadSimSubst = "Bad simultaneous substitution.";
 
 val show_tests = false;
@@ -121,7 +74,6 @@ in De Brujin, "LBind" is just is "Lam"
 (**
 All comments with two stars and letter 'L' ("**L" and "L**") from "TO PDF PART" are converted to the LaTeX code between listings. Comments with "*" are ignored. It is important to start and ti end comment on a separate line, otherwise it doesn't work. It also reqires addin a whitespace in the beginning of each line for unknown reasons.
 **)
-
 
 
 (*

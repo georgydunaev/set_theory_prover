@@ -86,7 +86,6 @@ val sLWCurly = gLeftWhiteCurlyBracket;  (*https://symbl.cc/en/2983/*) (* \226\16
 val sRWCurly = gRightWhiteCurlyBracket;  (*https://symbl.cc/en/2984/*) (* \226\166\132 *)
 
 
-
 val sLWSquare = gMathLeftWhiteSquareBracket;  (*https://symbl.cc/en/27E6/  *) (* \226\159\166 *)
 val sRWSquare = gMathRightWhiteSquareBracket;  (*https://symbl.cc/en/27E6/  *) (* \226\159\167 *)
 
@@ -97,10 +96,6 @@ val sRWSquare = gMathRightWhiteSquareBracket;  (*https://symbl.cc/en/27E6/  *) (
 val sLMathAngle = gMathLeftAngleBracket;  (*https://symbl.cc/en/27E8/*) (* \226\159\168 *)
 val sRMathAngle = gMathRightAngleBracket;  (*https://symbl.cc/en/27E9/*) (* \226\159\169 *)
 
-(*outdated
-val sLAntiquote = sLWSquare;
-val sRAntiquote = sRWSquare;
-*)
 
 (* Originally: Single quote for meta, antiquoting, just like tags in HTML.
    NOW THE OPPOSITE: THE QUOTE SYMBOL IS FOR QUOTING
@@ -122,10 +117,6 @@ val sLQ2 = gLeftDoubleQuotationMark; (*https://symbl.cc/en/201C/*) (* \226\128\1
 val sRQ2 = gRightDoubleQuotationMark; (*https://symbl.cc/en/201D/*) (* \226\128\157 *)
 
 
-(*
-TODO: switch paring of paretheses and unicode pairing,
-because then it will be useful for unary symbols too.
-*)
 
 (*
 datatype AUSymbol =
@@ -150,10 +141,9 @@ fun AUS_init a u : AUSymbol =
 
 val AUSLWSquare : AUSymbol = AUS_init "[|" sLWSquare;
 val AUSRWSquare : AUSymbol = AUS_init "|]" sRWSquare;
-(* todo: ...continue the implementation here...*)
 
 datatype QuotationSymbol =
-  LR of string * string  (* todo: string |-> AUSymbol *)
+  LR of string * string  
 ;
 
 type 'a LeftRight =
@@ -162,9 +152,6 @@ type 'a LeftRight =
   field_right :  'a
 };
 
-(* todo:
-type QuotationSymbol = AUSymbol LeftRight
-*)
 
 
 (*ASCII-UNICODE pair*)
@@ -247,9 +234,6 @@ val AUP_DoQu       = AUPI (QSA_DoQu      , QSU_DoQu      );
 val AUP_InText     = AUPI (QSA_InText    , QSU_InText    );
 
 
-(* TODO:
-val AUPBStar = sStar
-*)
 
 (*
 Choosing the enclosing symbols for (anti)quotation, parentheses, etc:
@@ -295,9 +279,7 @@ val string_variantiq_ref : (ColorCodeRef option -> string -> string) ref = ref n
 fun string_paren     s = (!string_paren_ref    ) s;
 fun string_list      s = (!string_list_ref     ) s;
 fun string_charquote s = (!string_charquote_ref) s;
-(*
-...
-*)
+
 fun string_textquote s = (!string_textquote_ref) s;
 fun string_textantiq s = (!string_textantiq_ref) s;
 
@@ -336,8 +318,6 @@ type QuotationSettings = {
   betweencol : ColorCodeRef option,  
   outsidecol : ColorCodeRef option
 };
-
-
 
 
 fun build_encoding (ce:CharacterEncodingName) : builtEncoding =
@@ -544,7 +524,7 @@ fun symbol_around (ps : string list) (args : string list) : string option =
 
 val sGamma = gGreekCapGamma (**\206\147 , https://symbl.cc/en/0393/ **)
 
-val sPhi = gMathBoldSmallPhi;(*todo*)
+val sPhi = gMathBoldSmallPhi;
 
 (** Better Greek math alphabeth symbols: **)
 val sphi = gMathBoldSmallPhi; (* Mathematical Bold Small Phi *)
@@ -558,20 +538,11 @@ val sgamma = gMathBoldSmallGamma (** \240\157\155\132, "\\gamma", https://symbl.
 val spsi = gMathBoldSmallPsi; (** \240\157\155\153 , "\\psi" , https://symbl.cc/en/1D6D9/ **)
 val schi = gMathBoldSmallChi; (** \240\157\155\152 , "\\chi" , https://symbl.cc/en/1D6D8/ **)
 
-(* italic, phi is too similar to emptyset
-val sphi = "\240\157\156\153";(*https://symbl.cc/en/1D719/*)
-val spsi = "\240\157\156\147";(*https://symbl.cc/en/1D713/*)
-val schi = "\240\157\156\146";(*https://symbl.cc/en/1D712/*)
-*)
 
 val soe = gLatinSmallOWithDiaeresis; (*\195\182*)
 
 val sGoedel = "G"^soe^"del";
 val sLoeb   = "L"^soe^"b";
-(*
-val sTau = "\240\157\155\181";
-val sFau = "\240\157\155\181";
-*)
 
 
 val TheoryColor = IPurple;
@@ -585,12 +556,6 @@ val sQau = sEau;
 val sTau = fTheory gMathSansSerifItalicCapT;
 val sWau = fTheory gMathSansSerifItalicCapW;(* https://symbl.cc/de/1D61E/ *)
 
-(** TODO:
-(** Greek Symbols **)
-val sTheta = fTheory "\240\157\155\169";(*!!! https://symbl.cc/en/1D6E9/*)
-(* Real $\Tau$ : *)
-val sTau   = fTheory "\240\157\154\187";(* https://symbl.cc/de/1D6BB/ *)
-**)
 
 (* DUPLICATES! *)
 (*fun parenf s flag = if flag then paren s else s*)
@@ -657,14 +622,6 @@ fun substituteDigits subs n =
 val subs = [sSub0, sSub1, sSub2, sSub3, sSub4, sSub5, sSub6, sSub7, sSub8, sSub9];
 
 
-(** Test: OK
-
-val q = substituteDigits subs 1209;
-
-val _ = (print_endl q);
-
-**)
-
 val sDefined = gDownwardsArrow (*downward arrow: https://symbl.cc/en/2193/ *)
 
 
@@ -698,16 +655,13 @@ val s28  =(gEsc ^ "(0x" ^ gEsc ^ "(B")
 (* coloring constants *)
 
 
-
-
-
   
   
   
 
 fun print_endl s = print (s^(!ENDL));
 
-fun parenf flag s = (if flag then string_oparen (*NONE*)(*SOME (ref Color_Off)*) s else s);
+fun parenf flag s = (if flag then string_oparen (*SOME (ref Color_Off)*) s else s);
 
 
 (*
