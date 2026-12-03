@@ -27,8 +27,6 @@ WS=/botworkspace
 T="${WS}/testing"
 RUNS="${T}/runs"
 REPOS=(set_theory_prover foundations obeliskproofassistant.github.io)
-# Tracked files of set_theory_prover that export_theory_db.ML rewrites.
-EXPORT_OUTPUTS=(books/output.txt data/theory_database.json data/theory_db_raw.json dist/obelisk_catalog.html)
 mkdir -p "${RUNS}"
 
 if [ "${1:-}" = "--status" ]; then
@@ -114,6 +112,10 @@ for r in "${REPOS[@]}"; do
       git -C "${d}" config "${k}" "$(git -C "${WS}/${r}" config --get "${k}")"
     done
   fi
+  # [WHY] Our commit carries the freshly generated outputs: when it is rebased over a
+  # newer push, files marked merge=generated in .gitattributes take our version.
+  git -C "${d}" config merge.generated.name "generated output: take the new version"
+  git -C "${d}" config merge.generated.driver "cp %B %A"
   timeout 120 git -C "${d}" fetch -q gitlab main || finish "FAIL fetch ${r}" 1
   git -C "${d}" checkout -q -B main gitlab/main && git -C "${d}" reset -q --hard gitlab/main \
     && git -C "${d}" clean -q -fd || finish "FAIL reset ${r}" 1
@@ -122,6 +124,9 @@ done
 [ -e "${T}/georgydunaev.github.io" ] || ln -s "${WS}/georgydunaev.github.io" "${T}/georgydunaev.github.io"
 
 S="${T}/set_theory_prover"
+# Tracked files of set_theory_prover that export_theory_db.ML rewrites (.gitattributes).
+mapfile -t EXPORT_OUTPUTS < <(git -C "${S}" ls-files ':(attr:merge=generated)')
+[ "${#EXPORT_OUTPUTS[@]}" -gt 0 ] || finish "FAIL no merge=generated files in set_theory_prover/.gitattributes" 1
 SHA="$(git -C "${S}" rev-parse HEAD)"; SHORT="${SHA:0:7}"
 SUBJECT="$(git -C "${S}" log -1 --format=%s)"
 case "${SUBJECT}" in
@@ -165,7 +170,8 @@ commit_push() {   # <repo> <paths...>
   for i in 1 2 3; do
     timeout 120 git -C "${d}" push -q gitlab HEAD:main && break
     # [WHY] Someone pushed meanwhile; our commit touches only generated files.
-    timeout 120 git -c commit.gpgsign=false -C "${d}" pull -q --rebase gitlab main || return 1
+    timeout 120 git -c commit.gpgsign=false -C "${d}" pull -q --rebase gitlab main \
+      || { git -C "${d}" rebase --abort >/dev/null 2>&1; return 1; }
     [ "${i}" = 3 ] && return 1
   done
   COMMITTED="${COMMITTED} $(basename "${d}")@$(git -C "${d}" rev-parse --short HEAD)"
