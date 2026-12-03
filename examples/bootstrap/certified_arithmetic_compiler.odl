@@ -1,0 +1,119 @@
+(* Load after certified_equality.odl for cong.
+   Source: finite trees of literals and binary addition.
+   Target: typed Push/Add instructions; State carries explicit errors. *)
+type Expression = Tree Nat;
+type Instruction = Sum Nat Nat;
+type Instructions = List Instruction;
+type ValueStack = List Nat;
+type MachineState = Sum Nat ValueStack;
+val push : Nat -> Instruction = fn (n : Nat) => inl Nat Nat n;
+val addInstruction : Instruction = inr Nat Nat 0;
+val goodState : ValueStack -> MachineState = fn (s : ValueStack) => inr Nat ValueStack s;
+val badState : Nat -> MachineState = fn (code : Nat) => inl Nat ValueStack code;
+val plus : Nat -> Nat -> Nat = fn (a : Nat) => fn (b : Nat) =>
+  nat_rec (fn (n : Nat) => Nat) b (fn (n : Nat) => fn (ih : Nat) => succ ih) a;
+val expressionValue : Expression -> Nat = fn (e : Expression) =>
+  tree_rec Nat (fn (t : Expression) => Nat) (fn (n : Nat) => n)
+    (fn (l : Expression) => fn (r : Expression) => fn (vl : Nat) => fn (vr : Nat) => plus vl vr) e;
+val caseStack : Pi (R : Type 0) -> R -> (Nat -> ValueStack -> R) -> ValueStack -> R =
+  fn (R : Type 0) => fn (z : R) => fn (c : Nat -> ValueStack -> R) => fn (s : ValueStack) =>
+    list_rec Nat (fn (s : ValueStack) => R) z
+      (fn (h : Nat) => fn (t : ValueStack) => fn (ignored : R) => c h t) s;
+val machineStep : Instruction -> MachineState -> MachineState =
+  fn (op : Instruction) => fn (state : MachineState) =>
+    sum_rec Nat ValueStack (fn (s : MachineState) => MachineState) badState
+      (fn (stack : ValueStack) => sum_rec Nat Nat (fn (i : Instruction) => MachineState)
+        (fn (n : Nat) => goodState (cons Nat n stack))
+        (fn (ignored : Nat) => caseStack MachineState (badState 0)
+          (fn (right : Nat) => fn (rest : ValueStack) =>
+            caseStack MachineState (badState 0)
+              (fn (left : Nat) => fn (tail : ValueStack) => goodState (cons Nat (plus left right) tail)) rest) stack) op) state;
+val executeInstructions : Instructions -> MachineState -> MachineState = fn (code : Instructions) =>
+  list_rec Instruction (fn (code : Instructions) => MachineState -> MachineState)
+    (fn (state : MachineState) => state)
+    (fn (op : Instruction) => fn (rest : Instructions) => fn (next : MachineState -> MachineState) =>
+      fn (state : MachineState) => next (machineStep op state)) code;
+val appendInstructions : Instructions -> Instructions -> Instructions = fn (p : Instructions) => fn (q : Instructions) =>
+  list_rec Instruction (fn (p : Instructions) => Instructions) q
+    (fn (op : Instruction) => fn (rest : Instructions) => fn (ih : Instructions) => cons Instruction op ih) p;
+val compileExpression : Expression -> Instructions = fn (e : Expression) =>
+  tree_rec Nat (fn (e : Expression) => Instructions)
+    (fn (n : Nat) => cons Instruction (push n) (nil Instruction))
+    (fn (l : Expression) => fn (r : Expression) => fn (cl : Instructions) => fn (cr : Instructions) =>
+      appendInstructions cl (appendInstructions cr (cons Instruction addInstruction (nil Instruction)))) e;
+val equalityTrans : Pi (A : Type 0) -> Pi (x : A) -> Pi (y : A) -> Pi (z : A) ->
+  Id A x y -> Id A y z -> Id A x z =
+  fn (A : Type 0) => fn (x : A) => fn (y : A) => fn (z : A) =>
+    fn (xy : Id A x y) => fn (yz : Id A y z) =>
+      transport A (fn (u : A) => Id A x u) y z yz xy;
+val executionAppend : Pi (p : Instructions) -> Pi (q : Instructions) -> Pi (s : MachineState) ->
+  Id MachineState (executeInstructions (appendInstructions p q) s)
+    (executeInstructions q (executeInstructions p s)) =
+  fn (p : Instructions) => list_rec Instruction
+    (fn (p : Instructions) => Pi (q : Instructions) -> Pi (s : MachineState) ->
+      Id MachineState (executeInstructions (appendInstructions p q) s)
+        (executeInstructions q (executeInstructions p s)))
+    (fn (q : Instructions) => fn (s : MachineState) => refl (executeInstructions q s))
+    (fn (op : Instruction) => fn (rest : Instructions) =>
+      fn (ih : Pi (q : Instructions) -> Pi (s : MachineState) ->
+        Id MachineState (executeInstructions (appendInstructions rest q) s)
+          (executeInstructions q (executeInstructions rest s))) =>
+      fn (q : Instructions) => fn (s : MachineState) => ih q (machineStep op s)) p;
+
+(* General stack-preservation theorem, proved by structural induction. *)
+val compilerCorrect : Pi (e : Expression) -> Pi (s : ValueStack) ->
+  Id MachineState (executeInstructions (compileExpression e) (goodState s))
+    (goodState (cons Nat (expressionValue e) s)) =
+  fn (e : Expression) => tree_rec Nat
+    (fn (e : Expression) => Pi (s : ValueStack) ->
+      Id MachineState (executeInstructions (compileExpression e) (goodState s))
+        (goodState (cons Nat (expressionValue e) s)))
+    (fn (n : Nat) => fn (s : ValueStack) => refl (goodState (cons Nat n s)))
+    (fn (l : Expression) => fn (r : Expression) =>
+      fn (ihl : Pi (s : ValueStack) ->
+        Id MachineState (executeInstructions (compileExpression l) (goodState s))
+          (goodState (cons Nat (expressionValue l) s))) =>
+      fn (ihr : Pi (s : ValueStack) ->
+        Id MachineState (executeInstructions (compileExpression r) (goodState s))
+          (goodState (cons Nat (expressionValue r) s))) => fn (s : ValueStack) =>
+      let val cl : Instructions = compileExpression l in
+      let val cr : Instructions = compileExpression r in
+      let val last : Instructions = cons Instruction addInstruction (nil Instruction) in
+      let val continuation : Instructions = appendInstructions cr last in
+      let val initial : MachineState = goodState s in
+      let val leftStack : ValueStack = cons Nat (expressionValue l) s in
+      let val bothStack : ValueStack = cons Nat (expressionValue r) leftStack in
+      let val final : MachineState = goodState (cons Nat (plus (expressionValue l) (expressionValue r)) s) in
+      let val first : Id MachineState
+        (executeInstructions (appendInstructions cl continuation) initial)
+        (executeInstructions continuation (executeInstructions cl initial)) =
+          executionAppend cl continuation initial in
+      let val second : Id MachineState
+        (executeInstructions continuation (executeInstructions cl initial))
+        (executeInstructions continuation (goodState leftStack)) =
+          cong MachineState MachineState (executeInstructions continuation)
+            (executeInstructions cl initial) (goodState leftStack) (ihl s) in
+      let val third : Id MachineState
+        (executeInstructions continuation (goodState leftStack))
+        (executeInstructions last (executeInstructions cr (goodState leftStack))) =
+          executionAppend cr last (goodState leftStack) in
+      let val fourth : Id MachineState
+        (executeInstructions last (executeInstructions cr (goodState leftStack))) final =
+          cong MachineState MachineState (executeInstructions last)
+            (executeInstructions cr (goodState leftStack)) (goodState bothStack) (ihr leftStack) in
+        equalityTrans MachineState
+          (executeInstructions (appendInstructions cl continuation) initial)
+          (executeInstructions continuation (executeInstructions cl initial)) final first
+          (equalityTrans MachineState
+            (executeInstructions continuation (executeInstructions cl initial))
+            (executeInstructions continuation (goodState leftStack)) final second
+            (equalityTrans MachineState
+              (executeInstructions continuation (goodState leftStack))
+              (executeInstructions last (executeInstructions cr (goodState leftStack))) final third fourth))
+      end end end end end end end end end end end end) e;
+val sampleExpression : Expression = branch Nat (leaf Nat 2) (branch Nat (leaf Nat 3) (leaf Nat 4));
+val sampleInitial : ValueStack = cons Nat 17 (cons Nat 23 (nil Nat));
+val sampleRun : MachineState = executeInstructions (compileExpression sampleExpression) (goodState sampleInitial);
+val sampleCorrectness : Id MachineState sampleRun (goodState (cons Nat 9 sampleInitial)) =
+  compilerCorrect sampleExpression sampleInitial;
+val sampleCode : Instructions = compileExpression sampleExpression;

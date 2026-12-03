@@ -1,0 +1,61 @@
+(* Equality tests with identity evidence on success. Failure carries no claim
+   of inequality. These definitions require no postulates or classical logic. *)
+val cong : Pi (A : Type 0) -> Pi (B : Type 0) -> Pi (f : A -> B) ->
+  Pi (x : A) -> Pi (y : A) -> Id A x y -> Id B (f x) (f y) =
+  fn (A : Type 0) => fn (B : Type 0) => fn (f : A -> B) =>
+  fn (x : A) => fn (y : A) => fn (e : Id A x y) =>
+    transport A (fn (z : A) => Id B (f x) (f z)) x y e (refl (f x));
+val natEquality : Pi (a : Nat) -> Pi (b : Nat) -> Sum Nat (Id Nat a b) =
+  fn (a : Nat) => nat_rec
+    (fn (a : Nat) => Pi (b : Nat) -> Sum Nat (Id Nat a b))
+    (fn (b : Nat) => nat_rec
+      (fn (b : Nat) => Sum Nat (Id Nat 0 b))
+      (inr Nat (Id Nat 0 0) (refl 0))
+      (fn (b : Nat) => fn (ih : Sum Nat (Id Nat 0 b)) => inl Nat (Id Nat 0 (succ b)) 0) b)
+    (fn (a : Nat) => fn (ih : Pi (b : Nat) -> Sum Nat (Id Nat a b)) => fn (b : Nat) => nat_rec
+      (fn (b : Nat) => Sum Nat (Id Nat (succ a) b))
+      (inl Nat (Id Nat (succ a) 0) 0)
+      (fn (b : Nat) => fn (ignored : Sum Nat (Id Nat (succ a) b)) =>
+        sum_rec Nat (Id Nat a b)
+          (fn (r : Sum Nat (Id Nat a b)) => Sum Nat (Id Nat (succ a) (succ b)))
+          (fn (code : Nat) => inl Nat (Id Nat (succ a) (succ b)) code)
+          (fn (e : Id Nat a b) => inr Nat (Id Nat (succ a) (succ b))
+            (cong (Nat) (Nat) (fn (n : Nat) => succ n) a b e)) (ih b)) b) a;
+val equalityExample : Sum Nat (Id Nat 2 2) = natEquality 2 2;
+
+type EqTree = Tree Nat;
+val treeEquality : Pi (a : EqTree) -> Pi (b : EqTree) -> Sum Nat (Id EqTree a b) =
+  fn (a : EqTree) => tree_rec Nat
+    (fn (a : EqTree) => Pi (b : EqTree) -> Sum Nat (Id EqTree a b))
+    (fn (n : Nat) => fn (b : EqTree) => tree_rec Nat
+      (fn (b : EqTree) => Sum Nat (Id EqTree (leaf Nat n) b))
+      (fn (m : Nat) => sum_rec Nat (Id Nat n m)
+        (fn (r : Sum Nat (Id Nat n m)) => Sum Nat (Id EqTree (leaf Nat n) (leaf Nat m)))
+        (fn (code : Nat) => inl Nat (Id EqTree (leaf Nat n) (leaf Nat m)) code)
+        (fn (e : Id Nat n m) => inr Nat (Id EqTree (leaf Nat n) (leaf Nat m))
+          (cong (Nat) EqTree (fn (k : Nat) => leaf Nat k) n m e)) (natEquality n m))
+      (fn (l : EqTree) => fn (r : EqTree) =>
+        fn (il : Sum Nat (Id EqTree (leaf Nat n) l)) =>
+        fn (ir : Sum Nat (Id EqTree (leaf Nat n) r)) =>
+          inl Nat (Id EqTree (leaf Nat n) (branch Nat l r)) 0) b)
+    (fn (l : EqTree) => fn (r : EqTree) =>
+      fn (il : Pi (b : EqTree) -> Sum Nat (Id EqTree l b)) =>
+      fn (ir : Pi (b : EqTree) -> Sum Nat (Id EqTree r b)) =>
+      fn (b : EqTree) => tree_rec Nat
+        (fn (b : EqTree) => Sum Nat (Id EqTree (branch Nat l r) b))
+        (fn (n : Nat) => inl Nat (Id EqTree (branch Nat l r) (leaf Nat n)) 0)
+        (fn (bl : EqTree) => fn (br : EqTree) =>
+          fn (ignoredL : Sum Nat (Id EqTree (branch Nat l r) bl)) =>
+          fn (ignoredR : Sum Nat (Id EqTree (branch Nat l r) br)) =>
+          sum_rec Nat (Id EqTree l bl)
+            (fn (e : Sum Nat (Id EqTree l bl)) => Sum Nat (Id EqTree (branch Nat l r) (branch Nat bl br)))
+            (fn (code : Nat) => inl Nat (Id EqTree (branch Nat l r) (branch Nat bl br)) code)
+            (fn (el : Id EqTree l bl) => sum_rec Nat (Id EqTree r br)
+              (fn (e : Sum Nat (Id EqTree r br)) => Sum Nat (Id EqTree (branch Nat l r) (branch Nat bl br)))
+              (fn (code : Nat) => inl Nat (Id EqTree (branch Nat l r) (branch Nat bl br)) code)
+              (fn (er : Id EqTree r br) => inr Nat (Id EqTree (branch Nat l r) (branch Nat bl br))
+                (transport EqTree
+                  (fn (z : EqTree) => Id EqTree (branch Nat l r) (branch Nat bl z)) r br er
+                  (cong EqTree EqTree (fn (z : EqTree) => branch Nat z r) l bl el))) (ir br)) (il bl)) b) a;
+val sameTree : EqTree = branch Nat (leaf Nat 0) (leaf Nat 1);
+val treeEqualityExample : Sum Nat (Id EqTree sameTree sameTree) = treeEquality sameTree sameTree;

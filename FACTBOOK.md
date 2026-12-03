@@ -364,3 +364,22 @@ or the law premises of `ThmUniverseEqVonNeumannStageInterOn`.
   guarded fibre union with off-domain value V. The membership conditions
   retain sethood. These definitions are checked in the definition table;
   slice ac distinguishes missing fibres from represented empty values.
+
+
+## 12. Executable bootstrap boundary
+
+The pure MKTD2 core computes using Nat/List/Sum/Tree structural recursion,
+beta/zeta/projection rules and Prop-only equality transport. ODL modules are
+checked against an empty external signature before execution. Local definitions
+are transparent to conversion and retain their checked type annotations.
+Mathematical definition exposure is a separate bounded operation; absence of
+choice or LEM does not imply unrestricted delta normalization.
+
+The hosted K/S/MP fragment uses finite data and maps to MKTD1 A1/A2/MP. Its
+certified ODL checker returns an error or a proof of the requested formula under
+every atom valuation. The finite-tree arithmetic compiler has a checked generic
+stack-preservation theorem for its typed Push/Add instruction target. These
+are relative MKTD2 results for specific ODL programs, not a proof of the SML
+runtime or global semantic consistency. The full MKTD1 and MKTD2 kernels are
+still implemented in SML; no self-compilation or retired trusted component is
+claimed. See docs/SELF_HOSTING_PLAN.md and docs/BOOTSTRAP_CORRECTNESS.md.

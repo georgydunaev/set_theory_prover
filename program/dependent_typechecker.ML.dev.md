@@ -91,7 +91,7 @@ declaration in examples/natural_numbers_theorems.odl and evaluates its closed
 addition program. The ODL lexer must reject unsupported input rather than silently
 change the program, and the parser exposes NatRec as nat_rec. The normalize helper now reduces beneath binders with function eta; eval remains
 a separate execution operation. Neither is unrestricted mathematical delta normalization.
-No primitive Nat/omega bridge or transparent top-level runtime is claimed.
+No primitive Nat/omega bridge is claimed; the transparent top-level runtime is described below.
 
 ## Propositional transport and stage zero
 
@@ -130,3 +130,34 @@ ascriptions across module inlining, non-projectability of Prop existentials,
 list formation and recursion, the bytecode VM and the ODL implicational checker.
 These checks do not prove general normalization, canonicity, parametricity of
 Church proof encodings, or soundness of the entire MKTD1/MKTD2 implementation.
+
+
+## Fixed sums, trees and proof-producing hosting
+
+Sum(A,B) inhabits Type(max(level A,level B)); a Prop carrier counts as level 0.
+InL/InR validate both carriers and the selected payload. SumRec checks a motive
+on Sum(A,B), with branches Pi x:A.P(inl x) and Pi y:B.P(inr y).
+Tree(A) has the List universe rule, leaves labeled by A and binary branches.
+TreeRec checks leafCase : Pi x:A.P(leaf x) and branchCase :
+Pi l r:Tree(A).P(l)->P(r)->P(branch l r). Both recursors eliminate into Type or
+Prop, since their source data lives in Type. Branch names are fresh for A/P.
+Beta rules select the sum branch, or apply the tree branch to both children and
+recursive results. These are fixed positive types, not arbitrary schemas.
+
+Slice ai covers formation, dependent recursion and rejection boundaries. Slice
+aj compares finite K/S/MP trees with MKTD1. Slice ak checks generic ODL equality
+and validity evidence, independently checks the computed universal identity
+proof, and rejects forged evidence. The JSON boundary calls the proof-producing
+checker; its successful payload has type Pi valuation. meaning valuation goal.
+This is a relative fragment soundness contract, not global kernel consistency.
+
+
+## Transparent local definitions
+
+A let binding checks its annotation and value first, including unused bindings.
+The body is checked/inferred after capture-avoiding substitution of
+`(fn (fresh : A) => fresh) value` for the bound variable. This typed identity
+application preserves a dependent annotation while making the defining value
+available to conversion. Merely extending the variable context would reject
+valid local equality proofs; raw value substitution can lose a dependent pair's
+ascription. Slice al tests both issues and shadowing/unused-binding rejection.

@@ -73,9 +73,9 @@ preserves a supplied, checked annotation; ODL module inspection uses the origina
 declaration's dependent type rather than a weaker inferred product type.
 
 The report distinguishes a natural-number value, function normal form, pair
-normal form, constructor list, proof normal form, type/proposition normal form,
+normal form, constructor list/tree, sum injection, proof normal form, type/proposition normal form,
 and neutral normal form. It lists remaining free variables and constants.
-A constructor list can still contain neutral elements; a function may depend
+A constructor list/tree or sum can still contain neutral payloads; a function may depend
 on an opaque operation in its body. These labels report shape, not a proof of
 computability on every future input. There is deliberately no “no LEM means
 computable” flag. An opaque constant of type Nat is reported as neutral.

@@ -1,9 +1,10 @@
 # Scope and mathematical arguments for the bootstrap pilots
 
-These are mathematical arguments about the stated finite algorithms. They are
-not kernel-checked general correctness proofs of the ODL implementations or the
-SML runtime. The tests relate implementation examples to the specifications;
-all supported inputs are not covered by finitely many examples.
+The original arithmetic compiler and Church checker sections give mathematical
+arguments, not kernel-checked general implementation theorems. The finite-tree
+compiler section below supplies a checked general stack invariant. The new certified
+finite-data checker has a stronger, kernel-checked return type, described below.
+None of these results proves the SML runtime or MKTD2 globally sound.
 
 ## Instruction compiler
 
@@ -49,7 +50,7 @@ ODL proofs of success and the final singleton stack. The general correspondence
 between ODL operational semantics and this mathematical algorithm, and a
 machine-checked general compiler theorem, remain separate obligations.
 
-## Propositional checker
+## Original Church/prefix propositional checker
 
 Formula tokens use prefix notation: 0 is binary implication, succ n is atom n.
 The parser begins with one pending slot. Each token requires a pending slot;
@@ -86,3 +87,90 @@ by a parametricity theorem. Result pairs are public data, not a sealed theorem
 type; only the checker call on a proof and requested conclusion is the pilot
 acceptance path. The file is an experimental ODL checker, not a replacement for
 MKTD1's sealed kernel, and no global MKTD1/MKTD2 soundness claim follows from it.
+
+## Finite-data and certified checker
+
+`typed_propositional_checker.odl` replaces prefix formulas with `Tree Nat`:
+leaves are atoms and branches are implications. Proofs are trees whose leaves
+contain `Sum (Formula * Formula) (Formula * (Formula * Formula))`, distinguishing
+K and S arguments; a branch contains the minor and major MP proofs. Every
+inhabitant of this fixed inductive syntax is a finite constructor tree in the
+intended model. No Church parametricity assumption is used for this representation.
+K corresponds exactly to MKTD1 `Thm.A1`, S to `Thm.A2`, and branch checking to
+`Thm.MP minor major`, all in the empty context and theory `Fau`. Slice aj checks
+60 shared proof trees, including invalid MP combinations and nested derivations.
+This is differential evidence, not a proof of the complete translation.
+
+`certified_equality.odl` computes natural/tree comparisons with result
+`Sum Nat (Id A x y)`. A right injection contains actual identity evidence;
+a left injection means failure, with no claimed proof of inequality. The generic
+definitions use dependent structural recursion and Prop-only transport. No
+choice, excluded middle, postulates, proof erasure or external oracle is used.
+
+`certified_propositional_checker.odl` defines
+
+    meaning v (atom n)    = v n
+    meaning v (imp a b)   = meaning v a -> meaning v b
+    Valid f              = Pi (v : Nat -> Prop). meaning v f
+    CertifiedEvidence    = Sigma (f : Formula). Valid f
+    CertifiedResult      = Sum Nat CertifiedEvidence
+    certifiedDerive      : Proof -> CertifiedResult
+    certifiedCheck       : Proof -> Pi (goal : Formula). Sum Nat (Valid goal)
+
+These generic definitions are checked by MKTD2 with an empty external signature.
+K carries `lambda v x y. x`, S carries `lambda v f g x. f x (g x)`. For MP,
+structural comparison supplies equality of the minor conclusion and major
+antecedent; Prop-only transport aligns their validity proofs before function
+application. The final goal comparison likewise transports the derived proof
+to the exact requested goal. Success contains a proof quantified over *all*
+valuations, rather than a proof for one selected runtime valuation.
+
+Thus any well-typed successful result supplies `Valid goal`, relative to MKTD2's
+typing rules. This contract does not need a separate theorem connecting a bare
+boolean to the conclusion: the external driver asks this checker for evidence,
+checks its success status inside ODL, and can display the resulting proof.
+For identity the evidence normalizes to `lambda v x. x`. Slice ak independently
+rechecks that closed normal form and rejects forged validity/equality evidence.
+The boolean checker remains a comparison/reference implementation.
+
+This is soundness by a proof-carrying return type for an implicational fragment.
+It is not a completeness theorem, a machine-checked proof of the SML evaluator,
+a general proof of normalization, a proof of MKTD1's reflection, or a full
+self-hosted kernel. Public result constructors cannot forge validity without a
+term of the required proposition, but the external boundary still accepts only
+finite K/S/MP proof syntax. Resource failure never counts as success.
+
+## Finite-tree compiler with a checked stack invariant
+
+`certified_arithmetic_compiler.odl` uses `Expression = Tree Nat`: a leaf is a
+literal and a branch adds its subexpressions. Its target is `List (Sum Nat Nat)`.
+A left injection pushes its literal; a right injection adds the top two stack
+values (its Nat payload is ignored; the compiler emits zero). The result is
+`Sum Nat (List Nat)`, distinguishing errors from successful stacks. This is a
+separate typed target from the older 0/1/2 opcode example.
+
+The ODL module contains two generic checked theorems, with no added postulates:
+
+    executionAppend : Pi p q s.
+      Id MachineState (execute (append p q) s) (execute q (execute p s))
+
+    compilerCorrect : Pi e s.
+      Id MachineState (execute (compile e) (goodState s))
+                      (goodState (cons (value e) s))
+
+`executionAppend` is proved by list induction, including error states.
+`compilerCorrect` is proved by tree induction. The branch proof applies the
+append theorem twice and transports the two induction hypotheses through the
+remaining execution functions. The final addition step reduces definitionally.
+Local definitions keep the intermediates readable; the transparent-let fix is
+needed so their defining equalities participate in type checking.
+
+The second type quantifies over every source tree and initial stack. It proves
+that compiled code succeeds, puts the source value on top, and preserves the
+entire original stack below it. The sample `(2 + (3 + 4))` on `[17,23]` gives
+`[9,17,23]`; its correctness term normalizes to reflexivity. Slice am also checks
+explicit code order, underflow, absorbing failure and the append proof on errors.
+
+This is a theorem checked in MKTD2 about the actual ODL functions, relative to
+that kernel. It is not a theorem about SML's execution implementation, arbitrary
+ODL programs, the older opcode target, optimization, or self-compilation.

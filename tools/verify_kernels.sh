@@ -263,6 +263,29 @@ if (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use tests/sml_slices/sl
 step "4af. serialized ODL bytecode boundary"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_odl_bytecode.py > "${TMP}/bytecode.log" 2>&1; then ok; else bad "${TMP}/bytecode.log"; fi
 
+step "4ag. fixed sums and dependent binary trees (slice ai)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ai_sum_tree.ML </dev/null > "${TMP}/ai.log" 2>&1) \
+   && grep -q "^slice_ai: 33/33 passed" "${TMP}/ai.log"; then ok; else bad "${TMP}/ai.log"; fi
+
+step "4ah. ODL and MKTD1 finite-proof correspondence (slice aj)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_aj_typed_checker.ML </dev/null > "${TMP}/aj.log" 2>&1) \
+   && grep -q "^slice_aj: 60/60 passed" "${TMP}/aj.log"; then ok; else bad "${TMP}/aj.log"; fi
+
+step "4ai. proof-producing ODL checker (slice ak)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ak_certified_checker.ML </dev/null > "${TMP}/ak.log" 2>&1) \
+   && grep -q "^slice_ak: 17/17 passed" "${TMP}/ak.log"; then ok; else bad "${TMP}/ak.log"; fi
+
+step "4aj. serialized proof boundary and resource failures"
+if python3 -B -m unittest discover -s "${REPO}/tests" -p test_odl_proof.py > "${TMP}/proof.log" 2>&1; then ok; else bad "${TMP}/proof.log"; fi
+
+step "4ak. transparent local definitions (slice al)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_al_transparent_let.ML </dev/null > "${TMP}/al.log" 2>&1) \
+   && grep -q "^slice_al: 12/12 passed" "${TMP}/al.log"; then ok; else bad "${TMP}/al.log"; fi
+
+step "4al. checked compiler stack invariant (slice am)"
+if (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use tests/sml_slices/slice_am_certified_compiler.ML </dev/null > "${TMP}/am.log" 2>&1) \
+   && grep -q "^slice_am: 11/11 passed" "${TMP}/am.log"; then ok; else bad "${TMP}/am.log"; fi
+
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \

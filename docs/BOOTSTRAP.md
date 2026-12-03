@@ -24,8 +24,8 @@ compiler-correctness theorem.
 The target here is executable functions, not serialized bytecode or machine
 code. Stack values are total Nat-indexed sequences with a zero-filled initial
 stack. This prototype does not check underflow of arbitrary supplied target
-programs. A future instruction-list target needs an explicit stack discipline
-and a correctness statement preserving the rest of the input stack.
+programs. The newer instruction-list target below supplies an explicit stack
+discipline; its general correctness argument is documented separately.
 
 `program/odl_module.ML` is the SML stage-zero module loader. It expands earlier
 closed definitions into later declarations with capture-avoiding substitution,
@@ -37,16 +37,12 @@ repeat work; module sharing and performance are deferred.
 
 The runner depends on Poly/ML and the SML lexer, parser, type checker and
 evaluator. It is not yet a compiler for ODL, not a self-hosted MKTD2 checker,
-and not an implementation of MKTD1 in ODL. No trusted component has been
-retired. The existing fuel limit bounds computation and may reject expensive
+and not a full implementation of MKTD1 in ODL. The implicational fragment below
+is implemented in ODL. No trusted component has been retired. The existing fuel limit bounds computation and may reject expensive
 valid programs. No host filesystem operations are exposed inside ODL.
 
-Next milestones from [the self-hosting plan](SELF_HOSTING_PLAN.md): specify
-finite data types and structural recursion, improve conversion, implement an
-explicit target instruction representation/interpreter, and prove compiler
-correctness for the chosen fragment. Then build a small propositional checker
-in ODL before attempting full MKTD1 or MKTD2 self-checking. Church encodings
-are useful for this small pilot, not a requirement to encode the entire kernel.
+The [self-hosting plan](SELF_HOSTING_PLAN.md) records the current milestones and
+remaining model, language-coverage and compiler-correctness obligations.
 
 ## Instruction lists and a checker written in ODL
 
@@ -92,3 +88,63 @@ implements no opcodes itself. It constructs an ODL list and requires a checked
 proof that the VM returned success before emitting its stack. Invalid opcodes,
 underflow and exhausted checks cause process failure. The round-trip and
 rejection paths are covered by `tests/test_odl_bytecode.py`.
+
+## Finite proof data and checked validity evidence
+
+The current proof entry point uses fixed `Sum` and `Tree` data, with dependent
+structural recursion. `typed_propositional_checker.odl` provides the readable
+syntax and reference checker; `certified_equality.odl` supplies identity evidence
+for successful comparisons; `certified_propositional_checker.odl` returns a proof
+of the requested formula under **every** atom valuation on success.
+
+```sh
+python3 tools/run_odl_proof.py examples/bootstrap/identity_proof.json
+python3 tools/run_odl_proof.py --certificate examples/bootstrap/identity_proof.json
+```
+
+The first emits `[1]`. The second displays the right-injection certificate,
+whose payload reduces to `fn v => fn x => x` at type
+`Pi (v : Nat -> Prop) -> v 0 -> v 0`. Both commands check all library declarations
+and require a checked success assertion before reporting acceptance.
+
+The JSON format is `{ "version": 1, "goal": formula, "proof": proof }`:
+
+| Kind | Representation |
+|---|---|
+| Atom | `["atom", nonnegative_integer]` |
+| Implication | `["imp", antecedent, consequent]` |
+| K / MKTD1 A1 | `["K", A, B]` |
+| S / MKTD1 A2 | `["S", A, B, C]` |
+| Modus ponens | `["MP", minor_proof, major_proof]` |
+
+The adapter only validates syntax and constructs ODL inputs. It implements no
+inference rules and accepts no raw ODL, arbitrary axiom, or caller success flag.
+Duplicate/extra JSON keys, booleans as integers, malformed nodes and unsupported
+constructors fail. Limits are 1 MiB input, 1024 syntax nodes, depth 64, atom
+indices at most 1024, and 60 seconds per invocation. Conversion has its own
+budget, so a valid input within these structural limits can still exhaust
+resources. Exhaustion is a failure, never an accepted proof.
+
+Slices ai/aj/ak cover the trusted data rules, 60 comparisons with MKTD1 and the
+generic proof-producing definitions. Python tests cover the serialized boundary.
+This hosts the implicational fragment under SML; it neither replaces MKTD1's
+full kernel nor compiles/checks the entire MKTD2 implementation itself.
+
+## A compiler with a general checked correctness theorem
+
+`certified_arithmetic_compiler.odl` uses finite literal/addition trees and a typed
+Push/Add instruction list. It proves the execution/append law and the stack
+invariant for **every** source tree and input stack. Load its equality prelude
+before the compiler (the source loader processes declarations sequentially):
+
+```sh
+cat examples/bootstrap/certified_equality.odl examples/bootstrap/certified_arithmetic_compiler.odl > /tmp/obelisk-certified-compiler.odl
+OBELISK_ODL_FUEL=2000000 bash tools/run_odl.sh --inspect /tmp/obelisk-certified-compiler.odl sampleRun
+OBELISK_ODL_FUEL=2000000 bash tools/run_odl.sh --inspect /tmp/obelisk-certified-compiler.odl sampleCorrectness
+```
+
+The first result is successful stack `[9,17,23]`. The second is a reflexivity
+proof obtained by applying the generic `compilerCorrect` theorem. The output
+retains `[17,23]` beneath the value of `2 + (3 + 4)`. `sampleCode` displays the
+explicit Push 2, Push 3, Push 4, Add, Add instruction sequence. This compiler
+still compiles a small arithmetic language, not its own ODL implementation.

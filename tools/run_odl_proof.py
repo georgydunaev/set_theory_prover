@@ -5,7 +5,8 @@ JSON input: {"version": 1, "goal": formula, "proof": proof}.
 Formulas: ["atom", n] or ["imp", a, b].
 Proofs: ["K", a, b], ["S", a, b, c], or ["MP", minor, major].
 Python validates and translates syntax only; inference is performed by ODL.
-A successful run emits [1]. Resource exhaustion is failure, never acceptance.
+A successful run emits [1], or a universal validity proof with --certificate.
+Resource exhaustion is failure, never acceptance.
 """
 import argparse
 import json
@@ -73,17 +74,21 @@ def decode(document):
     return goal, term
 
 
-def run(path):
+def run(path, certificate=False):
     with path.open("rb") as source:
         data = source.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise ValueError("Proof JSON exceeds the byte limit")
     document = json.loads(data, object_pairs_hook=unique_object)
     goal, proof = decode(document)
-    module = (ROOT / "examples/bootstrap/typed_propositional_checker.odl").read_text()
+    library = ROOT / "examples/bootstrap"
+    module = "\n".join((library / name).read_text() for name in (
+        "typed_propositional_checker.odl", "certified_equality.odl",
+        "certified_propositional_checker.odl"))
     module += f"\nval submittedGoal : Formula = {goal};\n"
     module += f"val submittedProof : Proof = {proof};\n"
-    module += "val submittedCheck : Nat = check submittedProof submittedGoal;\n"
+    module += "val submittedCertificate : Sum Nat (Valid submittedGoal) = certifiedCheck submittedProof submittedGoal;\n"
+    module += "val submittedCheck : Nat = certificateStatus (Valid submittedGoal) submittedCertificate;\n"
     # This assertion is checked by MKTD2; the caller cannot supply a success bit.
     module += "val submittedAccepted : Id Nat submittedCheck 1 = refl 1;\n"
     module += "val submittedReceipt : List Nat = cons Nat submittedCheck (nil Nat);\n"
@@ -92,17 +97,19 @@ def run(path):
         source.write_text(module)
         env = os.environ.copy()
         env.setdefault("OBELISK_ODL_FUEL", "2000000")
-        result = subprocess.run(["bash", str(ROOT / "tools/run_odl.sh"), "--emit-nats",
-                                 str(source), "submittedReceipt"], env=env, timeout=60, check=False)
+        result = subprocess.run(["bash", str(ROOT / "tools/run_odl.sh"),
+                                 "--inspect" if certificate else "--emit-nats",
+                                 str(source), "submittedCertificate" if certificate else "submittedReceipt"], env=env, timeout=60, check=False)
     return result.returncode
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("proof", type=Path)
+    parser.add_argument("--certificate", action="store_true", help="display the computed universal validity proof")
     args = parser.parse_args()
     try:
-        return run(args.proof)
+        return run(args.proof, args.certificate)
     except (OSError, ValueError, RecursionError, subprocess.TimeoutExpired) as error:
         print(f"Proof: {error}", file=sys.stderr)
         return 1

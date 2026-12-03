@@ -63,7 +63,11 @@ t,u,A,B & ::= & s \mid x \mid c \mid \underline n \mid \mathsf{succ}\,t
  \mid \Pi x{:}A.\,B \mid \Sigma x{:}A.\,B \mid \Id_A(t,u)\\
  & \mid & \lambda x{:}A.\,t \mid t\,u \mid (t,u) \mid \fst\,t \mid \snd\,t \mid \refl\,t
  \mid \mathsf{List}(A) \mid \mathsf{nil}(A) \mid \mathsf{cons}(A,h,t)
- \mid \mathsf{listrec}(A,P,b,s,t) \mid \mathsf{transport}(A,P,x,y,e,p) \mid \natrec(P,b,s,n) \mid \mathsf{let}\ x{:}A=t\ \mathsf{in}\ u
+ \mid \mathsf{listrec}(A,P,b,s,t)\\
+ & \mid & \mathsf{Sum}(A,B) \mid \mathsf{inl}(A,B,t) \mid \mathsf{inr}(A,B,t)
+ \mid \mathsf{sumrec}(A,B,P,l,r,t)\\
+ & \mid & \mathsf{Tree}(A) \mid \mathsf{leaf}(A,t) \mid \mathsf{branch}(A,l,r)
+ \mid \mathsf{treerec}(A,P,l,b,t) \mid \mathsf{transport}(A,P,x,y,e,p) \mid \natrec(P,b,s,n) \mid \mathsf{let}\ x{:}A=t\ \mathsf{in}\ u
 \end{array}
 \]
 with $x\in\mathcal V$, $c\in\mathcal C$, $n\in\mathbb N$. The binders are $\Pi,\Sigma,\lambda$ and
@@ -132,14 +136,17 @@ and constants are different namespaces: a local $x$ never shadows a constant $c$
 \and
 \inferrule{\Gamma\vdash A\conv A'\\ \Gamma,x{:}A\vdash b\Leftarrow B[x/y]\\ x\notin\mathrm{FV}(B)\setminus\{y\}}{\Gamma\vdash\lambda x{:}A.\,b\Leftarrow\Pi y{:}A'.\,B}
 \and
-\inferrule{\Gamma\vdash A\ \mathsf{sort}\ s\\ \Gamma\vdash t\Leftarrow A\\ \Gamma,x{:}A\vdash u\Rightarrow B}{\Gamma\vdash\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\Rightarrow B[t/x]}
+\inferrule{\Gamma\vdash A\ \mathsf{sort}\ s\\ \Gamma\vdash t\Leftarrow A\\ \Gamma\vdash u[((\lambda z{:}A.z)t)/x]\Rightarrow B}{\Gamma\vdash\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\Rightarrow B}
 \and
 \inferrule{\Gamma\vdash t\Rightarrow A\\ A\conv B}{\Gamma\vdash t\Leftarrow B}
 \end{mathpar}
 In the $\lambda$-checking rule the side condition is met by renaming $x$ first. Without it, an
 outer $x$ of $B$ is captured, and $\lambda x.\lambda x.\,\refl\,x$ would check against
 $\forall x\,y{:}\Class.\ x=y$. In the $\mathsf{let}$ rule $A$ acts as an ascription for $t$, and
-the result $B[t/x]$ is the type of the $\zeta$-reduct, so $x$ does not escape its scope.
+the identity binder $z$ is fresh for $A$. The typed identity application preserves
+$A$ during inference while exposing $t$ to conversion. The body is checked after
+capture-avoiding substitution, so local defining equalities remain available;
+$x$ cannot escape its scope. Even an unused binding must be well typed.
 where $\sigma(\Prop,\Prop)=\Prop$ and otherwise $\sigma(s_1,s_2)=\Type{\max(\ell(s_1),\ell(s_2))}$:
 a strong sum over a large carrier is never a proposition (Coquand's paradox;
 \code{dependent\_typechecker.ML.dev.md}). The remaining rules are standard:
@@ -159,6 +166,37 @@ recursor checks $b:P(\mathsf{nil}(A))$ and
 Its result at $t$ is $P(t)$; the nil case reduces to $b$ and the cons case to
 $s_0\,h\,t\,(\mathsf{listrec}(A,P,b,s_0,t))$.
 This adds a fixed data type, not a general inductive-declaration facility.
+
+\paragraph{Finite sums and binary trees.}
+The fixed type $\mathsf{Sum}(A,B)$ lives in
+$\Type{\max(\ell(s_A),\ell(s_B))}$, treating a propositional carrier as level zero.
+Its constructors inject an $A$ or a $B$. For $P:\mathsf{Sum}(A,B)\to s$,
+the eliminator checks $l:\Pi x{:}A.P(\mathsf{inl}(A,B,x))$ and
+$r:\Pi y{:}B.P(\mathsf{inr}(A,B,y))$, returning $P(t)$.
+The two computation rules apply the matching branch to the payload.
+The intended carrier is the tagged disjoint union; tags belong to data in
+$\mathsf{Type}$, even when a payload is a proof.
+
+The fixed type $\mathsf{Tree}(A)$ has the same universe rule as lists. Its
+intended carrier comprises finite full binary trees with leaves labeled by $A$.
+Its constructors are $\mathsf{leaf}(A,x)$ and $\mathsf{branch}(A,l,r)$.
+For $P:\mathsf{Tree}(A)\to s$, the recursor checks
+\[
+ L:\Pi x{:}A.P(\mathsf{leaf}(A,x)),\qquad
+ B:\Pi l,r{:}\mathsf{Tree}(A).P(l)\to P(r)\to P(\mathsf{branch}(A,l,r)).
+\]
+It returns $P(t)$; the leaf case reduces to $L\,x$, and the branch case to
+$B\,l\,r\,(\mathsf{treerec}(A,P,L,B,l))\,(\mathsf{treerec}(A,P,L,B,r))$.
+Both recursors permit Type- or Prop-valued motives. This eliminates data,
+not an impredicative Prop existential, and introduces no unrestricted
+elimination of identity proofs into Type.
+
+The ODL implicational pilot uses these types for formulas, K/S axiom payloads,
+proof trees and errors. Its certified variant returns an error or evidence of
+$\Pi v{:}(\Nat\to\Prop).\,\mathsf{meaning}(v,\mathit{goal})$.
+The generic definition is kernel checked without postulates. This is a relative
+soundness contract for that fragment, not a proof of the host implementation or
+full self-hosting; see \code{docs/BOOTSTRAP\_CORRECTNESS.md}.
 
 \paragraph{Propositional equality transport.}
 For a well-formed carrier $A$, $P:\Pi z{:}A.\Prop$, $x,y:A$,
@@ -393,14 +431,15 @@ they do not establish a general elaboration-correctness theorem. The stage-zero 
 and checks every declaration against the empty signature before executing an entry.
 Recursive modules and axiom declarations are unsupported.
 The staged self-hosting proposal is recorded separately in
-\code{docs/SELF\_HOSTING\_PLAN.md}; no hosted MKTD1 kernel is implemented yet.
+\code{docs/SELF\_HOSTING\_PLAN.md}. The K/S/MP fragment is now hosted in ODL,
+including a proof-producing variant; the full MKTD1 and MKTD2 kernels remain in SML.
 
 \section{Decided order of work}
 The operator's 2026-12-03 order was M1, M2, M3, M5, then M4. The status descriptions
 above distinguish completed changes from remaining work: M1 has checked table
 bodies and an explicit pair definition, M3 is removed, M5 reports fuel exhaustion,
-and the M4 existential helper is already propositional. Propositional equality transport (M2), finite lists and full computational
-normalization are implemented. Unrestricted delta normalization is not promised;
+and the M4 existential helper is already propositional. Propositional equality transport (M2), finite lists/sums/trees, transparent local
+definitions and full computational normalization are implemented. Unrestricted delta normalization is not promised;
 the remaining semantic and canonicity obligations stay open. M6 stays a
 documented simplification; M7 has low priority.
 

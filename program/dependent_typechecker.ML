@@ -3,10 +3,10 @@
   Bidirectional Dependent Type Checker for Obelisk.
 
   FOUNDATIONAL SEMANTICS:
-    - Non-Computational Classical Semantics: Obelisk formalizes classical set theory
-      with Global Choice and classical logic. The semantics is declarative, not computational.
-    - Compile-to-Check Invariant: The compiler checks well-typedness of derivations.
-      Bytecode is NEVER produced.
+    - The mathematical signature formalizes classical set theory with explicit
+      postulates. The pure dependent core also computes by structural recursion.
+    - This checker validates derivations; it does not emit bytecode. ODL programs
+      checked by it may implement compilers and produce ordinary instruction data.
     - Classical logic and Choice are distinct assumptions. The supplied theorem
       signature specifies its set-theoretic and choice postulates explicitly.
 
@@ -324,9 +324,13 @@ struct
         let
           val _ = sortOfIn signatureCtx ctx ty
           val _ = checkIn signatureCtx ctx e1 ty
-          val (x', e2') = openBinder ctx x e2 (freeVars ty)
+          (* Keep the checked annotation while exposing the local definition
+             to conversion. Raw inlining loses dependent Sigma ascriptions;
+             an opaque context entry instead loses the defining equality. *)
+          val k = fresh "_letValue" (freeVars ty)
+          val ascribed = App (Lam (k, ty, Var k), e1)
         in
-          eval [] (subst x' e1 (inferIn signatureCtx ((x', ty) :: ctx) e2'))
+          eval [] (inferIn signatureCtx ctx (subst x ascribed e2))
         end
 
   (* The sort of a type: its own type, normalized, which must be Universe i or
@@ -405,9 +409,10 @@ struct
           let
             val _ = sortOfIn signatureCtx ctx ty
             val _ = checkIn signatureCtx ctx e1 ty
-            val (x, e2) = openBinder ctx x0 e2_0 (freeVars ty @ freeVars expectedNorm)
+            val k = fresh "_letValue" (freeVars ty)
+            val ascribed = App (Lam (k, ty, Var k), e1)
           in
-            checkIn signatureCtx ((x, ty) :: ctx) e2 expectedNorm
+            checkIn signatureCtx ctx (subst x0 ascribed e2_0) expectedNorm
           end
 
       | _ =>

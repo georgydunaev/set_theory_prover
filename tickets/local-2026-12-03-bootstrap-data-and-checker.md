@@ -18,3 +18,12 @@ only input validation and invokes the ODL VM; success is checked inside the ODL
 module. Python boundary tests cover compiler output round-trip, underflow,
 unknown opcodes, persistent failure, invalid JSON element types and paths with
 spaces. This does not change the remaining full-hosting obligations above.
+
+
+The later typed-proof-bootstrap and certified-checker tickets replace the current
+JSON acceptance path with finite Sum/Tree syntax and a proof-producing checker.
+Church parametricity is no longer an obligation for that new path; it still
+applies to the retained historical Church prototype. The certified arithmetic
+compiler also supplies a general checked stack invariant for its distinct
+finite-tree/typed-instruction target. Full hosting, general inductive schemas,
+and global metatheory remain open.

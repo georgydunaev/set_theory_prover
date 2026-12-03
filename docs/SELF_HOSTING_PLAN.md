@@ -29,7 +29,7 @@ to run the first hosted checker. An interpreter is the clearest initial runtime.
   empty signature. tools/run_odl.sh executes a named entry. Recursive definitions
   and postulate declarations are rejected.
 
-- Computational normalization beneath binders and a fixed List type are now
+- Computational normalization beneath binders and fixed List, Sum and Tree types are now
   implemented. General inductive declarations and semantic/model obligations remain. A kernel gate tests implementation behavior; it does not
   prove these obligations or consistency of the whole system.
 
@@ -106,8 +106,13 @@ corresponding semantic obligations, even if a propositional pilot is ready.
 
 ## Stage 3: a small MKTD1 checker in ODL
 
-Start only after the executable-core and subset-semantic gates above. This stage
-is planned, not implemented in the current change.
+The implicational pilot is implemented using fixed finite data. K and S map to
+MKTD1 A1 and A2; MP uses the same minor/major order. A 60-case differential suite
+checks accepted conclusions and rejected proof trees. The proof-producing ODL
+variant returns an error or a proof of the requested formula under every atom
+valuation. Its generic dependent type is checked with no postulates. This is a
+hosted fragment, not completion of the full MKTD1 target or the model obligations
+in Stage 2.
 
 First target: formulas built from atoms and implication; proof syntax for the
 selected existing propositional axiom schemas and modus ponens. Write down the
@@ -164,15 +169,18 @@ is a compelling clarity or deployment need and a semantic justification.
 
 The implemented pilots are documented in [BOOTSTRAP.md](BOOTSTRAP.md): the
 stage-zero runner, full computational normalization and inspection, fixed lists,
-an instruction-list arithmetic compiler/VM, and an ODL checker for K/S/MP proofs.
-The latter checks the requested conclusion and rejects malformed formulas and
-invalid MP; it remains experimental, with a Church proof interface and public
-result pairs. It is not full MKTD1 and has not retired any trusted SML component.
+sums and trees, an instruction-list arithmetic compiler/VM (including a finite-tree
+variant with a checked general stack invariant), and finite-data ODL
+checkers for K/S/MP proofs. The JSON proof boundary uses the proof-producing
+checker. Its successful result carries a universally quantified validity proof;
+caller-supplied success flags or arbitrary axiom constructors are not accepted.
+The older Church/prefix checker remains an explicitly labeled prototype.
 
 [COMPUTATION_CONTRACT.md](COMPUTATION_CONTRACT.md) separates computational
 normalization from nonterminating mathematical definition exposure.
-[BOOTSTRAP_CORRECTNESS.md](BOOTSTRAP_CORRECTNESS.md) gives mathematical
-arguments for finite constructor-generated input trees, not machine-checked
-general correctness or a parametricity theorem. Next: prove the pure core's
-metatheory and the implementation correspondences, provide general readable
-inductive syntax/proof data, and extend the coverage matrix before full hosting.
+[BOOTSTRAP_CORRECTNESS.md](BOOTSTRAP_CORRECTNESS.md) distinguishes the checked
+soundness contract of the certified fragment and the finite-tree compiler's
+checked stack invariant from mathematical arguments for the older prototypes. Next: prove the pure core's metatheory and the
+implementation correspondences, provide general readable inductive declarations,
+and extend the coverage matrix before full hosting. No trusted SML component
+has been retired, and this compiler has not compiled itself.

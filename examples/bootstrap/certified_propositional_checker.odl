@@ -1,0 +1,65 @@
+(* Load after typed_propositional_checker.odl and certified_equality.odl.
+   Success carries a proof quantified over EVERY atom valuation. The return
+   type expresses soundness relative to MKTD2; no parametricity of a runtime
+   valuation argument is needed to interpret an accepted result. *)
+val meaning : (Nat -> Prop) -> Formula -> Prop = fn (valuation : Nat -> Prop) => fn (f : Formula) =>
+  tree_rec Nat (fn (f : Formula) => Prop) valuation
+    (fn (a : Formula) => fn (b : Formula) => fn (pa : Prop) => fn (pb : Prop) => pa -> pb) f;
+val Valid : Formula -> Prop = fn (f : Formula) => Pi (v : Nat -> Prop) -> meaning v f;
+type CertifiedEvidence = Sigma (f : Formula) * Valid f;
+type CertifiedResult = Sum Nat CertifiedEvidence;
+val certifiedFailure : Nat -> CertifiedResult = fn (code : Nat) => inl Nat CertifiedEvidence code;
+val certifiedK : KArgs -> CertifiedResult = fn (args : KArgs) =>
+  let val a : Formula = fst args in let val b : Formula = snd args in
+    inr Nat CertifiedEvidence (pair (implies a (implies b a))
+      (fn (v : Nat -> Prop) => fn (ha : meaning v a) => fn (hb : meaning v b) => ha))
+  end end;
+val certifiedS : SArgs -> CertifiedResult = fn (args : SArgs) =>
+  let val a : Formula = fst args in let val b : Formula = fst (snd args) in
+  let val c : Formula = snd (snd args) in
+    inr Nat CertifiedEvidence
+      (pair (implies (implies a (implies b c)) (implies (implies a b) (implies a c)))
+        (fn (v : Nat -> Prop) => fn (f : meaning v a -> meaning v b -> meaning v c) =>
+          fn (g : meaning v a -> meaning v b) => fn (x : meaning v a) => f x (g x)))
+  end end end;
+val certifiedAxiom : Axiom -> CertifiedResult = fn (ax : Axiom) =>
+  sum_rec KArgs SArgs (fn (a : Axiom) => CertifiedResult) certifiedK certifiedS ax;
+val certifiedMP : CertifiedResult -> CertifiedResult -> CertifiedResult =
+  fn (minor : CertifiedResult) => fn (major : CertifiedResult) =>
+  sum_rec Nat CertifiedEvidence (fn (r : CertifiedResult) => CertifiedResult) certifiedFailure
+    (fn (ea : CertifiedEvidence) => sum_rec Nat CertifiedEvidence
+      (fn (r : CertifiedResult) => CertifiedResult) certifiedFailure
+      (fn (ef : CertifiedEvidence) =>
+        (tree_rec Nat (fn (f : Formula) => Valid f -> CertifiedResult)
+          (fn (n : Nat) => fn (hn : Valid (atom n)) => certifiedFailure 0)
+          (fn (antecedent : Formula) => fn (consequent : Formula) =>
+            fn (il : Valid antecedent -> CertifiedResult) =>
+            fn (ir : Valid consequent -> CertifiedResult) =>
+            fn (hf : Valid (implies antecedent consequent)) =>
+            sum_rec Nat (Id Formula (fst ea) antecedent)
+              (fn (e : Sum Nat (Id Formula (fst ea) antecedent)) => CertifiedResult)
+              certifiedFailure
+              (fn (e : Id Formula (fst ea) antecedent) =>
+                inr Nat CertifiedEvidence (pair consequent
+                  (fn (v : Nat -> Prop) => hf v
+                    ((transport Formula Valid (fst ea) antecedent e (snd ea)) v))))
+              (treeEquality (fst ea) antecedent)) (fst ef)) (snd ef)) major) minor;
+val certifiedDerive : Proof -> CertifiedResult = fn (p : Proof) =>
+  tree_rec Axiom (fn (t : Proof) => CertifiedResult) certifiedAxiom
+    (fn (minor : Proof) => fn (major : Proof) =>
+      fn (im : CertifiedResult) => fn (ij : CertifiedResult) => certifiedMP im ij) p;
+val certifiedCheck : Proof -> Pi (goal : Formula) -> Sum Nat (Valid goal) =
+  fn (p : Proof) => fn (goal : Formula) =>
+    sum_rec Nat CertifiedEvidence (fn (r : CertifiedResult) => Sum Nat (Valid goal))
+      (fn (code : Nat) => inl Nat (Valid goal) code)
+      (fn (e : CertifiedEvidence) => sum_rec Nat (Id Formula (fst e) goal)
+        (fn (eq : Sum Nat (Id Formula (fst e) goal)) => Sum Nat (Valid goal))
+        (fn (code : Nat) => inl Nat (Valid goal) code)
+        (fn (eq : Id Formula (fst e) goal) => inr Nat (Valid goal)
+          (transport Formula Valid (fst e) goal eq (snd e)))
+        (treeEquality (fst e) goal)) (certifiedDerive p);
+val certificateStatus : Pi (P : Prop) -> Sum Nat P -> Nat = fn (P : Prop) => fn (r : Sum Nat P) =>
+  sum_rec Nat P (fn (r : Sum Nat P) => Nat) (fn (code : Nat) => 0) (fn (e : P) => 1) r;
+val certifiedIdentity : Sum Nat (Valid (implies a a)) = certifiedCheck identityProof (implies a a);
+val certifiedAccepted : Nat = certificateStatus (Valid (implies a a)) certifiedIdentity;
+val certifiedRejected : Nat = certificateStatus (Valid a) (certifiedCheck identityProof a);
