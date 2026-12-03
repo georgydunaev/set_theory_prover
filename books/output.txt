@@ -992,9 +992,9 @@
 
 [3.74 / StmNegationCompletenessOfFullTheory] Negation-Completeness of the theory 𝘍 (Statement)
   Name:            StmNegationCompletenessOfFullTheory
-  Formula [0]:     (∀(𝛗:Fm)((¬(𝘍,[]⊢(¬𝛗)))—→(𝘍,[]⊢𝛗)))
+  Formula [0]:     (∀(𝛗:Fm)((¬(𝘍,[]⊢(¬⟦𝛗⟧)))—→(𝘍,[]⊢⟦𝛗⟧)))
   Proof Term:      (no proof term: a metatheorem that holds by the definition of F, not a kernel rule)
-  Scheme of Types: (∀([𝛗@Variable]:[Fm@Type])((¬(𝘍,[]⊢(¬[𝛗@Fm])))—→(𝘍,[]⊢[𝛗@Fm])))
+  Scheme of Types: (∀([𝛗@Variable]:[Fm@Type])((¬(𝘍,[]⊢(¬⟦[𝛗@Fm.Expression]⟧)))—→(𝘍,[]⊢⟦[𝛗@Fm.Expression]⟧)))
   Kernel Note:     𝘍 decides every sentence: classically this is (𝘍, [] ⊢ φ) ∨ (𝘍, [] ⊢ ¬φ). It mentions only ⊢ and ¬; 3.73 explains how it relates to semantic completeness.
   Verification:    Metatheorem (Holds by the Definition of F, Not a Kernel Rule)
 
@@ -1489,23 +1489,23 @@
 
 [4.02 / AxmMetaGeneralisation] Generalisation (Axiom)
   Name:            AxmMetaGeneralisation
-  Formula [0]:     (∀(A:Type)∀(Γ:Ctx)∀(𝛗:Fm)∀(v:Variable)((¬Ctx.IFV(v,Γ))—→((𝘞,Γ⊢𝛗)—→(𝘞,Γ⊢∀(⦃v⦄:⟦A⟧)⟦𝛗⟧))))
+  Formula [0]:     (∀(A:Type)∀(Γ:Ctx)∀(𝛗:Fm)∀(v:Variable)((¬Ctx.IFV(v,Γ))—→((𝘞,Γ⊢⟦𝛗⟧)—→(𝘞,Γ⊢∀(⦃v⦄:⟦A⟧)⟦𝛗⟧))))
   Proof Term:      PKernelDef_prf ("AxmMetaGeneralisation")  (1 kernel proof node)
   Axioms Used:     (none)
   Definitions Used: AxmMetaGeneralisation (this entry)
   Kernel Prf Nodes: 1
-  Scheme of Types: (∀([A@Variable]:[Type@Type])∀([Γ@Variable]:[Ctx@Type])∀([𝛗@Variable]:[Fm@Type])∀([v@Variable]:[Variable@Type])((¬Ctx.IFV([v@Variable.Expression],[Γ@Ctx.Expression]))—→((𝘞,[Γ@Ctx.Expression]⊢[𝛗@Fm])—→(𝘞,[Γ@Ctx.Expression]⊢∀([⦃[v@Variable.Expression]⦄@Variable]:[⟦[A@Type.Expression.Expression]⟧@Type])⟦[𝛗@Fm.Expression]⟧))))
+  Scheme of Types: (∀([A@Variable]:[Type@Type])∀([Γ@Variable]:[Ctx@Type])∀([𝛗@Variable]:[Fm@Type])∀([v@Variable]:[Variable@Type])((¬Ctx.IFV([v@Variable.Expression],[Γ@Ctx.Expression]))—→((𝘞,[Γ@Ctx.Expression]⊢⟦[𝛗@Fm.Expression]⟧)—→(𝘞,[Γ@Ctx.Expression]⊢∀([⦃[v@Variable.Expression]⦄@Variable]:[⟦[A@Type.Expression.Expression]⟧@Type])⟦[𝛗@Fm.Expression]⟧))))
   Kernel Note:     Unchecked postulate. v must not be free in Γ (¬Ctx.IFV(v, Γ)); the theory 𝘞 is assumed to have only closed axioms, so v is not free in 𝘞 either. One object-level instance is checked by the kernel (sequent_4_02_generalisation).
   Verification:    Postulated (Unchecked Kernel Schema, Not Derived)
 
 [4.03 / AxmMetaConecessitation] CoNecessitation (Axiom)
   Name:            AxmMetaConecessitation
-  Formula [0]:     (∀(Γ:Ctx)∀(𝛗:Fm)((𝘍,[]⊢(𝘍,Γ⊢𝛗))—→(𝘍,Γ⊢𝛗)))
+  Formula [0]:     (∀(Γ:Ctx)∀(𝛗:Fm)((𝘍,[]⊢(𝘍,Γ⊢⟦𝛗⟧))—→(𝘍,Γ⊢⟦𝛗⟧)))
   Proof Term:      PKernelDef_prf ("AxmMetaConecessitation")  (1 kernel proof node)
   Axioms Used:     (none)
   Definitions Used: AxmMetaConecessitation (this entry)
   Kernel Prf Nodes: 1
-  Scheme of Types: (∀([Γ@Variable]:[Ctx@Type])∀([𝛗@Variable]:[Fm@Type])((𝘍,[]⊢(𝘍,[Γ@Ctx.Expression]⊢[𝛗@Fm]))—→(𝘍,[Γ@Ctx.Expression]⊢[𝛗@Fm])))
+  Scheme of Types: (∀([Γ@Variable]:[Ctx@Type])∀([𝛗@Variable]:[Fm@Type])((𝘍,[]⊢(𝘍,[Γ@Ctx.Expression]⊢⟦[𝛗@Fm.Expression]⟧))—→(𝘍,[Γ@Ctx.Expression]⊢⟦[𝛗@Fm.Expression]⟧)))
   Kernel Note:     As a rule (from ⊢ Pr(‹𝛗›) infer ⊢ 𝛗) it is admissible for every 1-consistent (Σ₁-sound) theory 𝘞. Only the internal axiom schema Pr_𝘛(‹𝛗›) —→ 𝛗 would make the r.e. base theory 𝘛 trivial, by Löb's theorem (5.01). For 𝘍 it is soundness (3.72) instantiated at 𝛙 := ⟨𝘍, Γ ⊢ 𝛗⟩.
   Verification:    Postulated (Unchecked Kernel Schema, Not Derived)
 
