@@ -154,7 +154,7 @@ commit_push() {   # <repo> <paths...>
   for i in 1 2 3; do
     timeout 120 git -C "${d}" push -q gitlab HEAD:main && break
     # [WHY] Someone pushed meanwhile; our commit touches only generated files.
-    timeout 120 git_ -C "${d}" pull -q --rebase gitlab main || return 1
+    timeout 120 git -c commit.gpgsign=false -C "${d}" pull -q --rebase gitlab main || return 1
     [ "${i}" = 3 ] && return 1
   done
   COMMITTED="${COMMITTED} $(basename "${d}")@$(git -C "${d}" rev-parse --short HEAD)"
