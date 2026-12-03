@@ -1,6 +1,6 @@
 # Qualify the generated release claim about transfinite recursion
 
-**State:** resolved locally; no remote synchronization
+**State:** resolved locally; GitLab #8160 (closed)
 **Date:** 2026-12-03
 **Priority:** high
 **Affected repositories:** set_theory_prover, foundations, obeliskproofassistant.github.io

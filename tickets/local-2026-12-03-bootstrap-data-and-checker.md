@@ -1,6 +1,6 @@
 # Extend bootstrap representations toward an ODL checker
 
-**State:** partial: executable pilots implemented; full hosting is paused pending separate feature approval; not synchronized remotely
+**State:** partial: executable pilots implemented; full hosting is paused pending separate feature approval; GitLab #8139 (open)
 **Date:** 2026-12-03
 
 Depends on computation-contract and full-normalization. Specify readable finite syntax and proof representations and an explicit target instruction list with error outcomes. Separate a propositional pilot from full MKTD1 and MKTD2. General compiler correctness, complete source coverage and eventual self-compilation are separate acceptance milestones; the existing Church arithmetic compiler is only a prototype. Follow docs/SELF_HOSTING_PLAN.md and link existing inductive datatype tickets TKT-028/TKT-608 without importing their completion claims.

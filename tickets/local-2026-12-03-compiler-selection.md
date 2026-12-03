@@ -1,6 +1,6 @@
 # Prefer the selected compiler over the legacy workspace installation
 
-**State:** resolved locally; not submitted to GitLab
+**State:** resolved locally; GitLab #8147 (closed)
 **Date:** 2026-12-03
 **Scope:** tools/run_ml_safe.py
 

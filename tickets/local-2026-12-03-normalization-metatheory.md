@@ -1,6 +1,6 @@
 # Establish normalization and canonicity for a precisely delimited core
 
-**State:** partial: unrestricted claim refuted; pure-core proof remains open; not synchronized remotely
+**State:** partial: unrestricted claim refuted; pure-core proof remains open; GitLab #8156 (open)
 **Date:** 2026-12-03
 
 Depends on computation-contract. Define the reduction relation and scope of the theorem, prove subject reduction and termination/canonicity or give an explicit reduction-preserving embedding into a calculus with these results. Account for impredicative Prop, Sigma formation, Prop-only transport, opaque signatures and reflective set-theoretic definitions. A test suite or runtime fuel bound is not this proof. Link existing MKTD2 semantic-postulate validation rather than assuming it completed.

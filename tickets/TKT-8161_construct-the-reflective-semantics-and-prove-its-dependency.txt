@@ -1,0 +1,35 @@
+# Ticket 8161 — Construct the reflective semantics and prove its dependency is well founded
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** astra, 2026-12-03
+
+## Description
+Local ticket file: `set_theory_prover/tickets/local-2026-12-03-reflective-model-well-foundedness.md` (written by Astra on 2026-12-03; review AstraTasks/ASTRA-10).
+
+# Construct the reflective semantics and prove its dependency is well founded
+
+**State:** open semantic proof obligation; not submitted to GitLab
+**Date:** 2026-12-03
+
+docs/models/mktd1_model.tex previously claimed structural recursion justified
+truth/evaluation and that no binder ranges over expressions. The code has
+Fora binders over TTruth_Expression (for example foundations.ML's reflective
+schemata). Moreover the tree denoted by an expression need not be a strict
+subtree of that expression. The article now states these as obligations rather
+than an established construction; quotation is distinguished from syntax-sort
+variables receiving AST assignments.
+
+Acceptance: specify admissible assignments and every admitted syntax sort,
+construct a well-founded semantic dependency relation or another sound
+interpretation, check every reflective and unchecked schema, and prove
+soundness plus existence under the stated cardinal assumptions. Coordinate
+with ASTRA-03; do not infer this from object-level comprehension restrictions,
+a finite gate, or the bare carrier P(V_kappa). Any restriction needed must be
+implemented and regression-tested, not imposed only in the model prose.
+
+Scope excludes Jech.
+
+**Done when:** specify admissible assignments and every admitted syntax sort, construct a well-founded semantic dependency relation or another sound interpretation, check every reflective and unchecked schema, and prove soundness plus existence under the stated cardinal assumptions. Coordinate with ASTRA-03; do not infer this from object-level comprehension restrictions, a finite gate, or the bare carrier P(V_kappa). Any restriction needed must be implemented and regression-tested, not imposed only in the model prose.
+

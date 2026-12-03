@@ -1,6 +1,6 @@
 # Finite-data compiler with checked stack invariant
 
-**State:** implemented; final gate tracked by revision certificate; local, not synchronized remotely
+**State:** implemented; final gate tracked by revision certificate; GitLab #8144 (closed)
 **Date:** 2026-12-03
 
 The existing instruction compiler uses Church source syntax and has a written

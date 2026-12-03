@@ -1,6 +1,6 @@
 # Align MKTD2 domain and family values with guarded MKTD1 evaluation
 
-**State:** resolved locally; compatibility gate passed; not submitted to GitLab
+**State:** resolved locally; compatibility gate passed; GitLab #8152 (closed)
 **Date:** 2026-12-03
 
 Dom and ValOf were declared class operators in MKTD2 but had no registered

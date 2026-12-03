@@ -1,6 +1,6 @@
 # Normalize class functions and derive graph-agreement laws
 
-**State:** open local implementation ticket; not submitted to GitLab
+**State:** open local implementation ticket; GitLab #8158 (open)
 **Date:** 2026-12-03
 **Depends on:** None
 

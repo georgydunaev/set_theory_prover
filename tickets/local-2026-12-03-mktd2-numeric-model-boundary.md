@@ -1,6 +1,6 @@
 # Reject negative natural literals and universe levels
 
-**State:** resolved locally; targeted regressions pass; not submitted to GitLab
+**State:** resolved locally; targeted regressions pass; GitLab #8154 (closed)
 **Date:** 2026-12-03
 
 Before the fix, direct inference returned Nat for NatLit(~1) and Type 0 for

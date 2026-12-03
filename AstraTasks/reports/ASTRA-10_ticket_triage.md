@@ -52,3 +52,5 @@ Related mathematical tickets are not duplicates merely because they mention the 
 | `foundations/tickets/local-2026-12-03-tight-universe-proof-gap.md` | Keep | Keep the dependency chain: a manuscript repair, a kernel lemma and a parent theorem have different completion evidence. |
 
 Reviewed files: 42. No historical proof obligation was marked proved by this triage.
+
+Filed in the local GitLab on 2026-12-03 by the operator's agent (operator decision): set_theory_prover #8138 to #8169, foundations #8170 to #8179. Tickets whose state was "resolved" or "implemented" were filed and closed; the others are open. Each file's State line names its issue.

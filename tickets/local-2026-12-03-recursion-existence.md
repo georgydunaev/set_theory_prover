@@ -1,6 +1,6 @@
 # Construct all ordinal approximations and the global recursion graph
 
-**State:** open local implementation ticket; not submitted to GitLab
+**State:** open local implementation ticket; GitLab #8159 (open)
 **Date:** 2026-12-03
 **Depends on:** [pure-function-graphs](local-2026-12-03-pure-function-graphs.md), [set-image-replacement](local-2026-12-03-set-image-replacement.md)
 

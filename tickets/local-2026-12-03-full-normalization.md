@@ -1,6 +1,6 @@
 # Normalize computational terms beneath every binder
 
-**State:** implemented locally; not synchronized remotely
+**State:** implemented locally; GitLab #8151 (closed)
 **Date:** 2026-12-03
 
 Depends on computation-contract. Replace normalize = eval with a bounded full beta/iota/zeta normalizer, safe environment handling, and function eta reduction. Cover all AST forms, neutral eliminators, symbolic overflow successors, capture, idempotence and type preservation fixtures. Distinguish finite evaluation from a normalization theorem.

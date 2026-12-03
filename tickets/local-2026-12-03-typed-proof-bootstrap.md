@@ -1,6 +1,6 @@
 # Typed proof data and executable checker boundary
 
-**State:** implemented; final gate tracked by revision certificate; local, not synchronized remotely
+**State:** implemented; final gate tracked by revision certificate; GitLab #8167 (closed)
 **Date:** 2026-12-03
 
 Replace the propositional pilot's Church proof encoding with fixed positive data,

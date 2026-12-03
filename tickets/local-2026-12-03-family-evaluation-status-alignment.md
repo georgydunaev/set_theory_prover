@@ -1,6 +1,6 @@
 # Remove stale claims that the current family theorem is unguarded
 
-**State:** resolved locally; not submitted to GitLab
+**State:** resolved locally; GitLab #8150 (closed)
 **Date:** 2026-12-03
 
 The current source family_eval_thm_entry_fm and generated ThmFamilyEvaluation

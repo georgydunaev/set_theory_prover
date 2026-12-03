@@ -1,6 +1,6 @@
 # Prove semantic fidelity of elaboration and cross-system displays
 
-**State:** open proof obligation; not submitted to GitLab
+**State:** open proof obligation; GitLab #8141 (open)
 **Date:** 2026-12-03
 
 The MKTD2 model claimed a front-end fault cannot admit a wrong proof without

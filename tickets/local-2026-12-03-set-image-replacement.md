@@ -1,6 +1,6 @@
 # Derive Replacement and set images in MKTD1
 
-**State:** open local implementation ticket; not submitted to GitLab
+**State:** open local implementation ticket; GitLab #8162 (open)
 **Date:** 2026-12-03
 **Depends on:** [pure-function-graphs](local-2026-12-03-pure-function-graphs.md)
 

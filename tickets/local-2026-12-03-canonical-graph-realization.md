@@ -1,6 +1,6 @@
 # Derive the laws of the corrected canonical graph constants
 
-**State:** open local implementation ticket; not submitted to GitLab
+**State:** open local implementation ticket; GitLab #8143 (open)
 **Date:** 2026-12-03
 **Depends on:** [recursion-existence](local-2026-12-03-recursion-existence.md), [set-rank-construction](local-2026-12-03-set-rank-construction.md)
 

@@ -1,6 +1,6 @@
 # Discharge stage and rank membership for set universes
 
-**State:** open local implementation ticket; not submitted to GitLab
+**State:** open local implementation ticket; GitLab #8168 (open)
 **Date:** 2026-12-03
 **Depends on:** [canonical-graph-realization](local-2026-12-03-canonical-graph-realization.md), [tight-indexed-unions](local-2026-12-03-tight-indexed-unions.md)
 

@@ -1,6 +1,6 @@
 # Distinguish the pointwise product predicate from the function-graph product
 
-**State:** documentation scope corrected; carrier bridge implementation open; not submitted to GitLab
+**State:** documentation scope corrected; carrier bridge implementation open; GitLab #8157 (open)
 **Date:** 2026-12-03
 
 Confirmed definitions: dependent_eval.ML's PiModel membership is Set(f) plus

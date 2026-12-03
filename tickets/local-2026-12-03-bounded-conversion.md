@@ -1,6 +1,6 @@
 # Bound definition unfolding and integrate full conversion
 
-**State:** implemented locally; not synchronized remotely
+**State:** implemented locally; GitLab #8140 (closed)
 **Date:** 2026-12-03
 
 Depends on full-normalization. Eliminate unbounded unfolding from conversion; account for recursive definition exposure and beta-created redexes. Preserve successful comparisons that need only limited unfolding, including self-instantiating comprehension predicates. Fuel exhaustion is not false equality or success. Run all kernel/library checks.

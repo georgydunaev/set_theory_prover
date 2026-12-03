@@ -1,6 +1,6 @@
 # Construct set rank from the ordinary hierarchy
 
-**State:** open local implementation ticket; not submitted to GitLab
+**State:** open local implementation ticket; GitLab #8163 (open)
 **Date:** 2026-12-03
 **Depends on:** [recursion-existence](local-2026-12-03-recursion-existence.md)
 

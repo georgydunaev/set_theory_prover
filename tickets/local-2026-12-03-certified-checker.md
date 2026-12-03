@@ -1,6 +1,6 @@
 # Proof-producing ODL propositional checker
 
-**State:** implemented; final gate tracked by revision certificate; local, not synchronized remotely
+**State:** implemented; final gate tracked by revision certificate; GitLab #8145 (closed)
 **Date:** 2026-12-03
 
 The boolean pilot is tested but its general implementation soundness is not

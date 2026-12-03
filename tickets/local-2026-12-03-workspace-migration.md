@@ -1,6 +1,6 @@
 # Make the legacy workspace workflow usable from current checkouts
 
-**State:** paused portability proposal; preserved as host-specific evidence; not submitted to GitLab
+**State:** paused portability proposal; preserved as host-specific evidence; GitLab #8169 (open)
 **Date:** 2026-12-03
 **Priority:** medium
 

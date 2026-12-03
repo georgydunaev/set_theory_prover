@@ -1,6 +1,6 @@
 # Expose normal forms, types, dependencies and result kind
 
-**State:** implemented locally; not synchronized remotely
+**State:** implemented locally; GitLab #8149 (closed)
 **Date:** 2026-12-03
 
 Depends on computation-contract and full-normalization. Add a checked ODL inspection mode, configurable normalization fuel, explicit canonical/neutral/proof/function distinctions and no blanket termination claims. Preserve the existing run command. Add user examples exercising Sigma witness extraction and reduction under lambdas.

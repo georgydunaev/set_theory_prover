@@ -1,6 +1,6 @@
 # Align active type, syntax and proof terminology
 
-**State:** resolved locally; not submitted to GitLab
+**State:** resolved locally; GitLab #8138 (closed)
 **Date:** 2026-12-03
 
 typetheory.ML contained an obsolete comment claiming types are sets/classes

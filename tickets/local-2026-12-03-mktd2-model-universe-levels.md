@@ -1,6 +1,6 @@
 # Correct the universe sizes and retired rules in the MKTD2 model article
 
-**State:** resolved locally (article correction); not submitted to GitLab
+**State:** resolved locally (article correction); GitLab #8153 (closed)
 **Date:** 2026-12-03
 
 ## Problems and resolution

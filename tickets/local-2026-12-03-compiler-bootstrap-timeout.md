@@ -1,6 +1,6 @@
 # Bound legacy compiler bootstrap and clarify runner timeout guarantees
 
-**State:** resolved locally; not submitted to GitLab
+**State:** resolved locally; GitLab #8146 (closed)
 **Date:** 2026-12-03
 **Priority:** medium
 

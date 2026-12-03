@@ -1,6 +1,6 @@
 # Local let definitions must participate in conversion
 
-**State:** implemented; final gate tracked by revision certificate; local, not synchronized remotely
+**State:** implemented; final gate tracked by revision certificate; GitLab #8166 (closed)
 **Date:** 2026-12-03
 
 The compiler invariant exposed a completeness mismatch: evaluation reduces

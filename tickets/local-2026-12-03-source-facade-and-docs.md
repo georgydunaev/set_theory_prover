@@ -1,6 +1,6 @@
 # Unify ODL source entry points and current architecture documentation
 
-**State:** implemented; local, not synchronized remotely
+**State:** implemented; GitLab #8164 (closed)
 **Date:** 2026-12-03
 
 The older ObeliskCompiler facade used opaque sequential contexts and reported

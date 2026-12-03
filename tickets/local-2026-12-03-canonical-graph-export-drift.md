@@ -1,6 +1,6 @@
 # Regenerate canonical graph reports from the corrected class-quantified definitions
 
-**State:** resolved locally; no remote synchronization
+**State:** resolved locally; GitLab #8142 (closed)
 **Date:** 2026-12-03
 **Priority:** high
 **Affected repositories:** set_theory_prover, foundations, obeliskproofassistant.github.io
