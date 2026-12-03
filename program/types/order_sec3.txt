@@ -97,7 +97,7 @@ ThmTransfiniteRecursionEquation
 ThmTransfiniteRecursionUniqueness
 ThmVonNeumannHierarchyByTransfiniteRecursion
 DefPowerClass
-AxmUnion
+ThmUnion
 RulOmnis
 DefFirstProjection
 DefSecondProjection

@@ -1,0 +1,9 @@
+# Ticket 8136 — MKTD2 M5: running out of evaluation steps is an error
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** batch:model-differences-2026-12-03, step:8, repo:set_theory_prover
+
+## Description
+Decided 2026-12-03 (set_theory_prover/docs/decisions.txt, @ model-differences). Now: eval raises an error at the fuel limit instead of returning the term reached. Later: normalisation by evaluation. Done when: a slice shows the error; gate passes.

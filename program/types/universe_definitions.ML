@@ -7875,7 +7875,7 @@ val (
     (* ---------------------------------------------------------------------- *)
     (* 8. 3.58 ThmUniversalClassInductive: Ind(V)                             *)
     (*    0 in V; for a in V: V is pairful (v_universe_lemma_6_pairful) and   *)
-    (*    closed under unions (3.100 AxmUnion = UnionSetAx), so a u {a} in V  *)
+    (*    closed under unions (3.100, thm_union_set_from_tarski), so a u {a} in V *)
     (*    by thm_step1b_succ_in_u. Folded with DefInductiveClass.             *)
     (* ---------------------------------------------------------------------- *)
     val th_3_58_v_ind =
@@ -7887,7 +7887,7 @@ val (
         val th_x_set =
           MP (Ident Fau fm_x_in_V)
              (Weak c_x_V (inst (lo_class ctx) (v_universe_lemma_in_v_to_set ())))
-        val th_ux_set = MP th_x_set (Weak c_x_V (inst (lo_class ctx) (Thm.UnionSetAx ())))
+        val th_ux_set = MP th_x_set (Weak c_x_V (inst (lo_class ctx) thm_union_set_from_tarski))
         val th_ux_in_V =
           MP th_ux_set (Weak c_x_V (inst (lo_class e_union_x) (v_universe_lemma_set_to_in_v ())))
         val th_V_union_closed = close_forall vx th_ux_in_V

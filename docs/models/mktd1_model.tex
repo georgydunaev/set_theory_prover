@@ -410,23 +410,30 @@ payload directly. \emph{Model:} one kind of variable. In progress (definition pa
 \item[\textbf{D5.}] \textbf{Substitution and let are eliminated in one step.} The axioms $\sigma$
 and $\zeta$ rewrite a whole node through the implicit substitution, and only for object-level
 arguments. A calculus of explicit substitutions would have stepwise rules (through connectives and
-binders) that also cover reflective bodies. Not decided.
+binders) that also cover reflective bodies. \emph{Decided (operator, 2026-12-03):} kept as an
+intended difference, for a smaller kernel; stepwise rules only if a proof needs substitution
+through reflective bodies.
 
 \item[\textbf{D6.}] \textbf{Contexts are positional lists.} $\mathsf{ForaL}$ and $\mathsf{ExisL}$
 need the principal formula first, $\mathsf{Weak}$ prepends, $\mathsf{InCtx}$ appends, and
 $\mathsf{Cut}$ removes all copies of the cut formula; the context type also has a second,
 unused representation. \emph{Model:} $\Gamma$ a finite multiset or set, with exchange and
-contraction built in. Not decided.
+contraction built in. \emph{Decided (2026-12-03):} the rules find their formula anywhere in the
+context, contexts are compared as sets, and the second representation is removed. Scheduled.
 
 \item[\textbf{D8.}] \textbf{Two size scales.} \code{Small\_Col}/\code{Huge\_Col} (types) and
 \code{Small\_Obj}/\code{Large\_Obj} (objects) implement the set/class distinction twice, and the
 type constructors have two truth-value types (\code{UBool}, \code{UTruth}). \emph{Model:} one sort
-of types with a size predicate, and one truth-value type. Not yet scheduled.
+of types with a size predicate, and one truth-value type. \emph{Decided (2026-12-03):} first one
+truth-value type; the single sort of types later, after the axiom table
+(\code{docs/PLAN\_5\_AXIOM\_TABLE.md}).
 
 \item[\textbf{D10.}] \textbf{Leftover constructors.} \code{TpClosure}, \code{TpCF} (``temporary''),
 the demonstration constant \code{Cpc}, and the type formers \code{OpTypeOf}, \code{OpTruth},
 \code{OpList}, \code{OpExpression} are in the datatypes but not in the model. Each is to be
-given a place in the model or removed.
+given a place in the model or removed. \emph{Decided (2026-12-03):} no library proof uses them;
+they are removed, except \code{OpTruth}, which gives formulas their type and is treated with
+the truth-value types in D8.
 
 \end{enumerate}
 

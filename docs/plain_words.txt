@@ -369,7 +369,7 @@ The cumulative hierarchy is obtained by transfinite recursion with the step of e
 @ DefPowerClass | 3.99
 The power class of K consists of all subsets of K.
 
-@ AxmUnion | 3.100
+@ ThmUnion | 3.100
 The union of a set is a set.
 
 @ RulOmnis | 3.101

@@ -1,0 +1,9 @@
+# Ticket 8132 — MKTD1 D8b: one sort of types with a size predicate instead of Small/Large (after PLAN_5)
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** batch:model-differences-2026-12-03, step:4, repo:set_theory_prover
+
+## Description
+Decided 2026-12-03 (set_theory_prover/docs/decisions.txt, @ model-differences). Scheduled after the axiom table (docs/PLAN_5_AXIOM_TABLE.md). Done when: Small_Col/Huge_Col and Small_Obj/Large_Obj are merged; gate --full passes.

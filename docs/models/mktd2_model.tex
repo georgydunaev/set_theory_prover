@@ -272,9 +272,12 @@ but cannot admit a wrong one. \emph{Ideal:} the front end does not assume sethoo
 (\code{isKnownSetTerm}), so that it accepts exactly what elaboration can justify.
 \end{enumerate}
 
-\section{Suggested order of work}
-M1 first: it is the largest piece of trusted code that is not visible in any footprint, and its
-cross-sort rules are choice principles in disguise. Then M2 (one term former) and M4 (weak
-$\exists$ for propositions), which simplify the library. M3, M5--M7 are local.
+\section{Decided order of work}
+Decided by the operator on 2026-12-03. M1 first: it is the largest piece of trusted code that is
+not visible in any footprint; definitions become declared constants with checked bodies, and the
+rewrite of \code{Pair} to \code{DunaevPair} goes. Then M2 as one transport rule into $\Prop$ (the
+three equality postulates become theorems), M3 by removing refinement types, M5 by making the end
+of the evaluation steps an error (full normalisation later), and M4 (weak $\exists$ for
+propositions). M6 stays a documented simplification; M7 has low priority.
 
 \end{document}

@@ -115,6 +115,11 @@ sig
      inside the sealed Thm, so no code outside the kernel can hide the dependency. Empty means
      the proof is fully checked. *)
   val unchecked_assumptions : Prf -> string list
+  (* Goal 1 (#8114): the extension of the core (MK + global choice + Tarski, docs/extensions.txt)
+     that the last rule of a proof belongs to, NONE for a core rule; and the extensions a whole
+     proof uses.  Empty means the proof uses only core axioms, core rules and definitions. *)
+  val rule_extension : Prf -> string option
+  val extensions_used : Prf -> string list
   val prev_proofs : Prf -> Prf list
   val linearize : int -> Prf -> (int * Prf) list
   val prf_node_count : Prf -> int
@@ -612,6 +617,89 @@ struct
      | PUnionSetAx_prf => true
     )
     andalso List.all is_T_derivation (prev_proofs pp);
+
+  (* [WHY] Goal 1 (#8114, docs/extensions.txt).  No catch-all: a new rule must be classified
+     here.  Core: the logical and structural rules and the axioms of MK with global choice and
+     Tarski's axiom.  CardLessOrderAx and VUniverseAx are theorems of the core assumed as
+     primitives (FACTBOOK section 3), so they are core.  Definitions (KernelDef with a checked
+     definition, IffDef, BinderDef) are kind D and count as core; an unchecked general
+     definition is an unchecked postulate and is reported by name.  The strings are the item
+     headings of docs/extensions.txt. *)
+  fun rule_extension (Prf_id p : Prf) : string option =
+    case p of
+       POmnis_prf _ => SOME "Reflection rules Omnis and Credo"
+     | PCredo_prf _ => SOME "Reflection rules Omnis and Credo"
+     | PInT_prf _ => SOME "Theories as part of the language, and Holds"
+     | PIfTrueAx_prf _ => SOME "Conditionals"
+     | PIfFalseAx_prf _ => SOME "Conditionals"
+     | PSigmaAx_prf _ => SOME "Four let and substitution constructs"
+     | PSigmaClassAx_prf _ => SOME "Four let and substitution constructs"
+     | PZetaAx_prf _ => SOME "Four let and substitution constructs"
+     | PZetaClassAx_prf _ => SOME "Four let and substitution constructs"
+     | PKernelDef_prf (nm, _) =>
+         if not (KernelDefinitions.is_registered nm) then SOME ("Unregistered definition " ^ nm) else
+         (case KernelDefinitions.def_unchecked_assumption (KernelDefinitions.lookup_cert nm) of
+            NONE => NONE
+          | SOME a => SOME ("Unchecked postulate " ^ a))
+     | PWeakening_prf _ => NONE
+     | PWeak_prf _ => NONE
+     | PInCtx_prf _ => NONE
+     | PA0_prf _ => NONE
+     | PA1_prf _ => NONE
+     | PA2_prf _ => NONE
+     | PA3_prf _ => NONE
+     | PA4_prf _ => NONE
+     | PA5_prf _ => NONE
+     | PA6_prf _ => NONE
+     | PA7_prf _ => NONE
+     | PA8_prf _ => NONE
+     | PA9_prf _ => NONE
+     | PA10_prf _ => NONE
+     | PA11_prf _ => NONE
+     | PA12_prf _ => NONE
+     | PA13_prf _ => NONE
+     | PMP_prf _ => NONE
+     | PIdent_prf _ => NONE
+     | PCut_prf _ => NONE
+     | PAnd1L_prf _ => NONE
+     | PAnd2L_prf _ => NONE
+     | PAndR_prf _ => NONE
+     | POr1R_prf _ => NONE
+     | POr2R_prf _ => NONE
+     | POrL_prf _ => NONE
+     | PImplL_prf _ => NONE
+     | PImplR_prf _ => NONE
+     | PNegL_prf _ => NONE
+     | PNegR_prf _ => NONE
+     | PForaL_prf _ => NONE
+     | PExisR_prf _ => NONE
+     | PForaR_prf _ => NONE
+     | PExisL_prf _ => NONE
+     | PComprAx_prf _ => NONE
+     | PEpsIndAx_prf _ => NONE
+     | PPowSetAx_prf _ => NONE
+     | PLeftInSoundAx_prf _ => NONE
+     | PRightInSoundAx_prf _ => NONE
+     | PHeredityAx_prf _ => NONE
+     | PSizeLimAx_prf _ => NONE
+     | PPairSetAx_prf _ => NONE
+     | PEpsChoiceAx_prf _ => NONE
+     | PCardLessOrderAx_prf _ => NONE
+     | PIffDef_prf _ => NONE
+     | PBinderDef_prf _ => NONE
+     | POmegaSetAx_prf => NONE
+     | PVUniverseAx_prf => NONE
+     | PTarskiAx_prf => NONE
+     | PUnionSetAx_prf => NONE
+
+  fun extensions_used (pp : Prf) : string list =
+    let
+      fun add (e, acc) = if List.exists (fn x => x = e) acc then acc else acc @ [e]
+      fun go (q, acc) =
+        List.foldl go (case rule_extension q of SOME e => add (e, acc) | NONE => acc) (prev_proofs q)
+    in
+      go (pp, [])
+    end;
 
   fun InT_guard (p1 : Prf) : unit =
     if is_T_derivation p1 then ()

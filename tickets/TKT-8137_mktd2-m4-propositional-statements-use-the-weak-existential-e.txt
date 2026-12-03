@@ -1,0 +1,9 @@
+# Ticket 8137 — MKTD2 M4: propositional statements use the weak existential ExistsP
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** batch:model-differences-2026-12-03, step:9, repo:set_theory_prover
+
+## Description
+Decided 2026-12-03 (set_theory_prover/docs/decisions.txt, @ model-differences). Done when: library records meant as propositions use ExistsP where no proof projects the witness; gate passes.

@@ -2118,6 +2118,18 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
 val kernel_name_entries : (string * string) list =
   [("DefLimitOrd", "DefLimitOrdinal")];
 
+(* [WHY] Goal 1 (#8114): whether a proof stays inside the core (MK + global choice + Tarski).
+   Computed by the kernel (Thm.extensions_used); the names are the items of docs/extensions.txt. *)
+fun extensions_used_html th : string =
+  case Thm.extensions_used (Thm.prf th) of
+      [] => htCode "(none: core only)"
+    | es => String.concatWith ", " (List.map (fn e => htCode (html_escape e)) es);
+
+fun lookup_extensions_used (ename: string) : string list option =
+  case lookup_thm_kernel_witness ename of
+      SOME th => SOME (Thm.extensions_used (Thm.prf th))
+    | NONE => NONE;
+
 fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
   case lookup_thm_kernel_witness ename of
       NONE => ""
@@ -2157,6 +2169,7 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
         in
           row "Axioms Used" axm_html ^
           row "Definitions Used" def_html ^
+          row "Extensions of the Core Used" (extensions_used_html th) ^
           row "Kernel Prf Nodes" (htCode (Int.toString nodes))
         end;
 
@@ -2564,6 +2577,13 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
       "[" ^ String.concatWith ", " (List.map (fn s => "\"" ^ json_escape s ^ "\"") axms_used_list) ^ "]"
     val defs_json =
       "[" ^ String.concatWith ", " (List.map (fn s => "\"" ^ json_escape s ^ "\"") defs_used_list) ^ "]"
+    (* null when the entry has no kernel proof: then nothing is known *)
+    val (core_only_json, exts_json) =
+      case lookup_extensions_used ename of
+          NONE => ("null", "null")
+        | SOME es =>
+            (if List.null es then "true" else "false",
+             "[" ^ String.concatWith ", " (List.map (fn s => "\"" ^ json_escape s ^ "\"") es) ^ "]")
   in
     "    {\n" ^
     "      \"index\": " ^ Int.toString idx ^ ",\n" ^
@@ -2578,6 +2598,8 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     "      \"prf_constructor\": \"" ^ json_escape (lookup_prf_constructor ename) ^ "\",\n" ^
     "      \"axioms_used\": " ^ axms_json ^ ",\n" ^
     "      \"defs_used\": " ^ defs_json ^ ",\n" ^
+    "      \"core_only\": " ^ core_only_json ^ ",\n" ^
+    "      \"extensions_used\": " ^ exts_json ^ ",\n" ^
     "      \"scheme_of_types_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
     "      \"kernel_ast_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
     "      \"formula_unicode_html\": \"" ^ json_escape html_formula ^ "\",\n" ^

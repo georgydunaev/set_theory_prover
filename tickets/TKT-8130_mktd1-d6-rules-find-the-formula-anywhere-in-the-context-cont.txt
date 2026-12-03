@@ -1,0 +1,9 @@
+# Ticket 8130 — MKTD1 D6: rules find the formula anywhere in the context; contexts compared as sets
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** batch:model-differences-2026-12-03, step:2, repo:set_theory_prover
+
+## Description
+Decided 2026-12-03 (set_theory_prover/docs/decisions.txt, @ model-differences). ForaL/ExisL accept the principal formula at any position; context equality up to order and repetition; remove the unused second context representation. Done when: an adversarial slice shows each rule accepts a non-first position and still refuses a missing formula; gate --full passes; D6 moved to the fixed list.

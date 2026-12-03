@@ -1,0 +1,9 @@
+# Ticket 8129 — MKTD1 D10: remove unused constructors TpClosure, TpCF, Cpc, OpTypeOf, OpTruth, OpList, OpExpression
+
+**Project:** set_theory_prover
+**Importance:** 7/10
+**State:** opened
+**Labels:** batch:model-differences-2026-12-03, step:1, repo:set_theory_prover
+
+## Description
+Decided 2026-12-03 (set_theory_prover/docs/decisions.txt, @ model-differences). No library proof uses them. Done when: they are gone from typetheory.ML and every traversal; demo.ML no longer uses OpTruth; verify_kernels.sh --full passes; mktd1_model.tex D10 moved to the fixed list.

@@ -600,7 +600,7 @@ local
 
   (* ---------------- L4a': (d, e) is a set when d and e are sets ---------------- *)
   (* [WHY] The argument of L4a with k replaced by W = U{d, e} (a set by PairSetAx and
-     UnionSetAx): d c= W and e c= W, so every member of mark(d, 1) and mark(e, 2) lies in
+     3.100, thm_union_set_from_tarski): d c= W and e c= W, so every member of mark(d, 1) and mark(e, 2) lies in
      P(P(P(P(W)))).  The components are d and e, never x or a (the binders inside (A, B)). *)
   val th_pair_set_gen =
     let
@@ -612,7 +612,7 @@ local
       val th_e = andE2 th_de
       val P = up (d, e)
       val W = EInject (CHUnion P)
-      val th_W_set = use (allE (EqSubst.freshen (Thm.UnionSetAx ())) [P]) (pair_set th_d th_e)
+      val th_W_set = use (allE (EqSubst.freshen thm_union_set_from_tarski) [P]) (pair_set th_d th_e)
       (* gl |- C c= W for C one of d, e (thC : gl |- C set, thCP : C in {d, e} under any g) *)
       fun comp_sub C thC orC =
         let

@@ -109,10 +109,11 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (explicit substitution and let, §4),
   `EpsChoiceAx` (3.119 `RulGlobalChoice`, global choice: for object-level φ,
   `(∃x. x set ∧ φ) —→ εx.φ ∈ {x | φ}`, so ε chooses a set satisfying φ when there is one),
-  and `UnionSetAx` (3.100 `AxmUnion`: the union of a set is a set). `UnionSetAx` is not
-  independent: Azriel Levy's argument derives it from limitation of size, powerset, heredity and
-  pairing (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`). It stays primitive until
-  that derivation is formalised in the kernel; then it becomes a theorem.
+  and `UnionSetAx` (the union of a set is a set). `UnionSetAx` is not independent: since
+  2026-12-03 entry 3.100 `ThmUnion` proves it from `TarskiAx`, transitivity of universes and
+  `HeredityAx` (`types/union_from_tarski.ML`), and no library proof uses the primitive any more.
+  It stays in the kernel (kernel axioms are not deleted). Levy derives it even without Tarski's
+  axiom (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`).
 - Defined binders (D11 option 2, 2026-12-03, `docs/PLAN_4_BINDERS.md`). Besides the primitive
   binders ∀, ∃, `{x | ·}` and ε, a binder is a *binder symbol* (`TpBinder` for a formula binder,
   `CpBinder` for a class binder) with a *binder definition* in `KernelDefinitions`: a bound
@@ -127,6 +128,10 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   `A = Class`.
 - `EpsIndAx K` is exactly `(𝒫(K) ⊆ K) —→ (V ⊆ K)` in 𝘍 with empty context. It is the
   ∈-induction principle; do not change its form.
+- Core and extensions of each rule: `Thm.rule_extension` classifies every proof constructor
+  (no default case); `Thm.extensions_used` lists the extensions a proof uses, empty for a proof
+  inside the core (`docs/extensions.txt` section 1; fields `core_only`, `extensions_used` of
+  `theory_db.json`).
 - Additional primitives that are not standard MK axioms:
   - `CardLessOrderAx` (`PCardLessOrderAx_prf`, `|A| ≺ |B|` iff `A ≺ B`), a theorem of MK with
     global choice that is currently assumed as an intentional primitive axiom (global choice

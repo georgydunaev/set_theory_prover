@@ -79,7 +79,7 @@ struct
       case ename of
       "ThmEmptySetIsSubclass"        => SOME thm_emptyset_subclass_all
     | "AxmTarskiUniverses"           => SOME (Thm.TarskiAx ())
-    | "AxmUnion"                     => SOME (Thm.UnionSetAx ())
+    | "ThmUnion"                     => SOME thm_union_set_from_tarski
     | "ThmIntensionality"            => SOME thm_3_11_intensionality
     | "ThmOrdinalsIsOrdinal"         => SOME thm_on_is_ordinal
     | "ThmFamilyEvaluation"          => SOME thm_3_37_family_eval_when_defined
@@ -154,7 +154,6 @@ struct
         | "AxmSizeLimitation"     => SOME (Thm.SizeLimAx (lv vX))
         | "AxmOmegaIsSet"         => SOME (Thm.OmegaSetAx ())
         | "AxmTarskiUniverses"    => SOME (Thm.TarskiAx ())
-        | "AxmUnion"              => SOME (Thm.UnionSetAx ())
         | _ => NONE
 
     (* Inference rules: a small checked application of the kernel rule. Only its root node is
@@ -334,7 +333,7 @@ struct
          "AxmPropNegElim", "AxmPropNegIntro", "AxmPropExFalso", "AxmPropExcludedMiddle",
          "AxmPropVerum", "DefIff", "AxmDiscourseNonEmpty", "AxmLeftInSound", "AxmRightInSound",
          "ThmExtensionality", "AxmHeredity", "AxmExponent", "AxmRegularity", "AxmSizeLimitation",
-         "AxmOmegaIsSet", "AxmTarskiUniverses", "AxmUnion",
+         "AxmOmegaIsSet", "AxmTarskiUniverses",
          "RulModusPonens", "RulForallInstantiation", "RulExistsInstantiation",
          "RulForallAbstraction", "RulExistsAbstraction", "RulGeneralisation",
          "RulClassComprehension", "RulSoundnessOfFullTheory", "RulOmnis"]

@@ -224,6 +224,10 @@ step "4v. MKTD1 defined binders and rule BinderDef (slice y)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_y_binder_definitions.ML </dev/null > "${TMP}/y.log" 2>&1) \
    && grep -q "^slice_y: 19/19 passed" "${TMP}/y.log"; then ok; else bad "${TMP}/y.log"; fi
 
+step "4w. MKTD1 core and extensions of each rule (slice z, #8114)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_z_core_marking.ML </dev/null > "${TMP}/z.log" 2>&1) \
+   && grep -q "^slice_z: 10/10 passed" "${TMP}/z.log"; then ok; else bad "${TMP}/z.log"; fi
+
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \

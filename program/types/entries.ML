@@ -1410,7 +1410,7 @@ fun v_ind_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_ind_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_3_58_v_inductive: " ^ gEmptySet ^ " " ^ gElementOf ^ " V (3.57 AxmOmegaIsSet, 3.12 AxmHeredity); for a " ^ gElementOf ^ " V, V is pairful (PairSetAx) and closed under " ^ gNAryUnion ^ " (3.100 AxmUnion), so a " ^ gUnion ^ " {a} = " ^ gNAryUnion ^ "{a, {a}} " ^ gElementOf ^ " V; folded with 3.55 DefInductiveClass."),
+  field_opt_comment = SOME ("Kernel proof thm_3_58_v_inductive: " ^ gEmptySet ^ " " ^ gElementOf ^ " V (3.57 AxmOmegaIsSet, 3.12 AxmHeredity); for a " ^ gElementOf ^ " V, V is pairful (PairSetAx) and closed under " ^ gNAryUnion ^ " (3.100 ThmUnion), so a " ^ gUnion ^ " {a} = " ^ gNAryUnion ^ "{a, {a}} " ^ gElementOf ^ " V; folded with 3.55 DefInductiveClass."),
   field_cmd         = Unit_id
 };
 
@@ -1537,14 +1537,15 @@ fun universe_def_entry () : Entry =
 };
 
 
-(* [WHY] 3.100 is the kernel rule UnionSetAx; the entry formula is read off the kernel statement
-   (define once, generate the display). *)
-fun union_axm_entry () : Entry =
+(* [WHY] 3.100 was the kernel axiom UnionSetAx (entry AxmUnion) until 2026-12-03; it is now
+   proved from Tarski's axiom (types/union_from_tarski.ML, docs/PLAN_6_UNION_AND_CARD_ORDER.md).
+   The formula is read off the proof (define once, generate the display). *)
+fun union_thm_entry () : Entry =
 {
-  field_title       = "Union axiom: the union of a set is a set",
-  field_yty         = YAxm,
-  field_data        = DFm (thm_to_entry_fm (Thm.UnionSetAx ())),
-  field_opt_comment = SOME "Primitive kernel rule UnionSetAx for now, although it is derivable: Azriel Levy (On Von Neumann's Axiom System for Set Theory, Amer. Math. Monthly 75, 1968) derives it from limitation of size, powerset, heredity and pairing; see the theorem 'union of a set is a set' (thm:unionisset) in foundations/080_azriel_levi_union_thm.tex. When that derivation is formalised in the kernel, this entry becomes a theorem.",
+  field_title       = "The union of a set is a set",
+  field_yty         = YThm,
+  field_data        = DFm (thm_to_entry_fm thm_union_set_from_tarski),
+  field_opt_comment = SOME "Proved from Tarski's axiom (3.70): a set x lies in a universe u that is a set; u is transitive, so the union of x is a subclass of u, and a subclass of a set is a set (3.12 AxmHeredity). The kernel rule UnionSetAx remains only as an unused primitive. Azriel Levy derives the same statement without Tarski's axiom, from limitation of size, powerset, heredity and pairing (foundations/080_azriel_levi_union_thm.tex).",
   field_cmd         = Unit_id
 };
 
@@ -2072,7 +2073,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("ThmTransfiniteRecursionUniqueness", transfinite_recursion_uniqueness_thm_entry),
   ("ThmVonNeumannHierarchyByTransfiniteRecursion", von_neumann_hierarchy_by_recursion_thm_entry),
   ("DefPowerClass",                power_class_def_entry),
-  ("AxmUnion",                     union_axm_entry),
+  ("ThmUnion",                     union_thm_entry),
   ("RulOmnis",                     omnis_rul_entry),
   ("RulGlobalChoice",              global_choice_rul_entry),
   ("RulInT",                       in_t_rul_entry),
@@ -2099,6 +2100,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
    valid links: the generators write every former name as an extra anchor and page of its entry. *)
 val former_entry_names : (string * string) list = [
   ("AxmExtensionality", "ThmExtensionality"),
+  ("AxmUnion", "ThmUnion"),
   ("AxmIntensionality", "ThmIntensionality"),
   ("DefSigmaModel", "ThmSigmaModel"),
   ("DefPiPredicateModel", "ThmPiPredicateModel"),
