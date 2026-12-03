@@ -24,9 +24,15 @@ fi
 
 echo "== LaTeX: docs/models"
 cd "$ROOT/docs/models"
+# [WHY] The stamp "describes the code at commit X, date D" is generated here, never typed into
+# the .tex files, so it cannot go stale. The .tex files read it as \modelcommit and \modeldate.
+COMMIT="$(git -C "$ROOT" rev-parse --short HEAD)"
+CDATE="$(git -C "$ROOT" log -1 --format=%cs HEAD)"
+if [ -n "$(git -C "$ROOT" status --porcelain -- docs/models program)" ]; then COMMIT="$COMMIT+"; fi
 for m in mktd1_model mktd2_model; do
   for _ in 1 2; do
-    timeout 100 pdflatex -interaction=nonstopmode -halt-on-error "$m.tex" >/dev/null \
+    timeout 100 pdflatex -interaction=nonstopmode -halt-on-error -jobname="$m" \
+      "\\def\\modelcommit{$COMMIT}\\def\\modeldate{$CDATE}\\input{$m.tex}" >/dev/null \
       || { tail -30 "$m.log"; exit 1; }
   done
   echo "built $m.pdf"
