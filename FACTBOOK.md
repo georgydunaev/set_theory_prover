@@ -250,7 +250,9 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
   `2 = {∅, {∅}}` (3.76 `DefDunaevOrderedPair`, `types/universe_definitions.ML`; its only AST node is
   `CpOPair`) works for
   arbitrary classes, including proper classes. Projections and injectivity: `thm_3_77_dunaev_pr1_sub`,
-  `thm_3_78_dunaev_pr2_sub`, `thm_dunaev_opair_injective`.
+  `thm_3_78_dunaev_pr2_sub`, `thm_dunaev_opair_injective`. The projection symbols `pr1`, `pr2`
+  (`CpSymbol ("pr1", …)`) are defined by `DefFirstProjection`, `DefSecondProjection`
+  (`types/type_former_models.ML`); `ThmProjectionsOfPair` gives `pr1((A, B)) = A`, `pr2((A, B)) = B`.
 - **Kuratowski pair** `opairK(a, b) = {{a}, {a, b}}` is only meaningful for sets; it collapses on
   proper classes (AST node `CpSymbol ("opairK", …)`, 3.52 `DefKuratowskiPair`). The two pairs are
   different symbols and are never identified.
@@ -280,8 +282,9 @@ For a stem such as `EmptySet` or `In`:
 ## 10. Points of view
 
 The same objects are described from several points of view: pure class ontology (MKTD1),
-conglomerates as types, internal set-theoretic models of dependent types (`ThmSigmaModel`,
-`ThmPiPredicateModel`, `DefOmega`, `DefTransfiniteRecursionGraph`,
+conglomerates as types, internal set-theoretic models of dependent types (`DefDependentSum`,
+`DefDependentProduct`, `DefFunctionSpace`, `DefWType`, with the rules in `types/type_former_models.ML`;
+earlier `ThmSigmaModel`, `ThmPiPredicateModel`; `DefOmega`, `DefTransfiniteRecursionGraph`,
 `ThmUniverseEqVonNeumannStageInterOn`), propositions as types (MKTD2), the SML implementation
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`/`Dec`,
 `DefReducedVarSubst`). The explanation is in `docs/MATHEMATICAL_POINTS_OF_VIEW.md` and on the site's

@@ -85,6 +85,16 @@ struct
     | "ThmFamilyEvaluation"          => SOME thm_3_37_family_eval_when_defined
     | "ThmSigmaModel"                => SOME thm_3_38_sigma_model
     | "ThmPiPredicateModel"          => SOME thm_3_39_pi_predicate_model
+    | "ThmProjectionsOfPair"         => SOME thm_projections_of_pair
+    | "ThmDependentSumPairs"         => SOME thm_sigma_pair
+    | "ThmDependentSumProjections"   => SOME thm_sigma_proj
+    | "ThmEvaluationAtUniquePair"    => SOME thm_eval_unique_pair
+    | "ThmDependentProductApplication" => SOME thm_pi_app
+    | "ThmDependentProductLambda"    => SOME thm_pi_lambda
+    | "ThmDependentProductExtensionality" => SOME thm_pi_ext
+    | "ThmWTypeIntroduction"         => SOME thm_w_intro
+    | "ThmWTypeInduction"            => SOME thm_w_induction
+    | "ThmWTypeInversion"            => SOME thm_w_inversion
     | "ThmUniversalClassInductive"   => SOME thm_3_58_v_inductive
     | "ThmOmegaInductive"            => SOME thm_3_59_omega_inductive
     | "ThmOrdinalsInductive"         => SOME thm_3_60_on_inductive

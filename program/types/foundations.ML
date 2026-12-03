@@ -7032,6 +7032,7 @@ val _ = PolyML.use "types/let_subst.ML";
 val _ = PolyML.use "types/seq_kit.ML";
 val _ = PolyML.use "types/omega_cardinal.ML";
 val _ = PolyML.use "types/family_models.ML";
+val _ = PolyML.use "types/type_former_models.ML";
 val _ = PolyML.use "types/def_generators_apply.ML";
 
 (** All 52 conservative definitions in entries.ML are certified and registered

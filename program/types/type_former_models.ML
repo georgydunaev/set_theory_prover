@@ -1,0 +1,733 @@
+(**
+  program/types/type_former_models.ML
+
+  Class models of the dependent type formers Sigma, Pi and W in MKTD1 (core: MK + Tarski).
+  Foundations book: foundations/130_classes_as_types.tex (subsections "Implementing Sigma-types",
+  "Implementing Pi-types", "Implementing W-types") and 131_class_polynomial_trees.tex.
+
+  [WHY] Before this file the library had only 3.38 (the membership law of an unnamed comprehension
+  class) and 3.39 (a same-formula implication).  Neither names the carrier class of a type former,
+  and neither states introduction, elimination, beta or eta.  Here every carrier is a conservative
+  kernel definition and every rule is a theorem whose proof term the MKTD1 kernel checks
+  (DefGen.verify = Thm.checkPipeline + Thm.slow_check), and whose statement is compared with its
+  catalog entry formula at load time.
+
+  Definitions (all conservative, KernelDefinitions; no axiom, no allowlist entry):
+    pr1(L)   = { a | {{{{a}}}, {0}}    in L }   first projection of a Dunaev pair (3.77 form)
+    pr2(L)   = { b | {{{{b}}}, {0,{0}}} in L }  second projection (3.78 form)
+               [WHY] the symbols pr1/pr2 were used (3.91 Restrict) but had no definition;
+               this gives them the meaning the display and 3.77/3.78 already describe.
+    Sigma(B) = { s | exists a b. s = (a, b) /\ a in Dom(B) /\ b in B(a) }
+    Pi(B)    = { f | f function /\ Dom(f) = Dom(B) /\ every element of f is a pair
+                     /\ forall x. x in Dom(B) -> f(x) in B(x) }
+    WClosed(B, X) <-> forall a f. (a in Dom(B) /\ f function /\ Dom(f) = B(a)
+                                    /\ forall b. b in B(a) -> f(b) in X) -> (a, f) in X
+    WType(B)     = { w | forall X. WClosed(B, X) -> w in X }     (least WClosed class; like 3.56 omega)
+
+  Not here (separate tickets): W recursion with its computation rule (needs founded class
+  recursion beyond On), Replacement, and size theorems (Sigma(B), Pi(B) are sets when the data are).
+**)
+
+structure TypeFormerModels =
+struct
+local
+  open GlobVar
+  open ThmWithPrf
+  open SeqKit
+
+  exception TypeFormerModelsError of string
+  fun err s = raise TypeFormerModelsError s
+
+  fun kap v body = EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id v, body)))))
+  fun dom t = EInject (HC (CpDom t))
+  fun app (f, x) = EInject (HC (CpValOf (f, x)))
+  fun Sub a b = EInject (HP (TpSub (a, b)))
+  fun funcP t = EInject (HP (TpFunc t))
+  val c0 = emp
+  val c1 = sng c0
+  val c2 = up (c0, c1)
+  fun tag1 a = up (sng (sng (sng a)), c1)
+  fun tag2 b = up (sng (sng (sng b)), c2)
+
+  fun substv w v phi =
+    case Truth_Expression_subst (mk_tyvar_large_obj TClass w) Nat.zero v phi of
+        SOME h => h
+      | NONE => err "substv"
+  fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
+  fun dest_and f = case f of EInject (HP (TpAnd (a, b))) => (a, b) | _ => err "dest_and"
+  fun dest_pair t = case t of EInject (HC (CpOPair (p, q))) => (p, q) | _ => err "dest_pair"
+
+  val opair_inj_l = EqSubst.freshen thm_dunaev_opair_injective
+  val pair_set_l = EqSubst.freshen thm_dunaev_pair_set
+in
+
+  (* ================= projections ================= *)
+  val def_pr1_cert : KernelDefinitions.def_cert =
+    KernelDefinitions.new_class_definition {
+      name = "DefFirstProjection",
+      params = [LVariable_id vL],
+      extra_bound = [LVariable_id va],
+      lhs = fn [L] => CPr1 L | _ => err "DefFirstProjection: arity",
+      rhs = fn [L] => (fn [LVariable_id a] => kap a (In (tag1 (EVar a)) L)
+                        | _ => err "DefFirstProjection: bound")
+             | _ => err "DefFirstProjection: params"
+    }
+  val def_pr2_cert : KernelDefinitions.def_cert =
+    KernelDefinitions.new_class_definition {
+      name = "DefSecondProjection",
+      params = [LVariable_id vL],
+      extra_bound = [LVariable_id vb],
+      lhs = fn [L] => CPr2 L | _ => err "DefSecondProjection: arity",
+      rhs = fn [L] => (fn [LVariable_id b] => kap b (In (tag2 (EVar b)) L)
+                        | _ => err "DefSecondProjection: bound")
+             | _ => err "DefSecondProjection: params"
+    }
+
+  (* |- forall A B. pr1((A, B)) = A  /\  pr2((A, B)) = B      (from 3.77, 3.78) *)
+  val thm_projections_of_pair : Thm =
+    let
+      val A = EVar vA
+      val B = EVar vB
+      val p = pr (A, B)
+      val e1 = eqTrans (unf def_pr1_cert [p]) (allE thm_3_77_dunaev_pr1_sub [A, B])
+      val e2 = eqTrans (unf def_pr2_cert [p]) (allE thm_3_78_dunaev_pr2_sub [A, B])
+    in
+      allI vA (allI vB (andI e1 e2))
+    end
+  val pr_pair_l = EqSubst.freshen thm_projections_of_pair
+  fun pr1_pair a b = andE1 (allE pr_pair_l [a, b])
+  fun pr2_pair a b = andE2 (allE pr_pair_l [a, b])
+
+  (* ================= Sigma ================= *)
+  fun sigma_body B s a b =
+    Ex a (Ex b (And (Eq (EVar s) (pr (EVar a, EVar b)))
+                    (And (In (EVar a) (dom B)) (In (EVar b) (app (B, EVar a))))))
+  val def_sigma_cert : KernelDefinitions.def_cert =
+    KernelDefinitions.new_class_definition {
+      name = "DefDependentSum",
+      params = [LVariable_id vB],
+      extra_bound = [LVariable_id vs, LVariable_id va, LVariable_id vb],
+      lhs = fn [B] => CSigma B | _ => err "DefDependentSum: arity",
+      rhs = fn [B] => (fn [LVariable_id s, LVariable_id a, LVariable_id b] => kap s (sigma_body B s a b)
+                        | _ => err "DefDependentSum: bound")
+             | _ => err "DefDependentSum: params"
+    }
+
+  (* gl |- p in Sigma(B)   ==>   for fresh a b:  k (p = (a,b) /\ a in Dom B /\ b in B(a)) *)
+  fun sigma_elim thIn k =
+    let
+      val (p, S) = dest_in (concl thIn)
+      val B = case S of EInject (HC (CpSymbol ("Sigma", _, [EInject (HLO (VClass b))]))) => b
+                      | _ => err "sigma_elim"
+      val thEq = unf def_sigma_cert [B]
+      val (_, K) = dest_eq (concl thEq)
+      val thInK = rw thEq (In p K) thIn
+      val thEx = andE2 (fwd (kappa_iff K p) thInK)
+      val w1 = DefGen.fresh_var ()
+      val w2 = DefGen.fresh_var ()
+    in
+      exE_as w1 thEx (fn h1 =>
+        let val g1 = h1 :: gl_of thIn
+        in exE_as w2 (hyp g1 h1) (fn h2 => k (hyp (h2 :: g1) h2)) end)
+    end
+
+  (* |- forall B x y. ((x in Dom(B)) /\ (y in B(x))) <-> ((x, y) in Sigma(B))   (3.38 orientation) *)
+  val thm_sigma_pair : Thm =
+    let
+      val B = EVar vB
+      val x = EVar vx
+      val y = EVar vy
+      val pxy = pr (x, y)
+      val S = CSigma B
+      val L = And (In x (dom B)) (In y (app (B, x)))
+      val R = In pxy S
+      val thEq = unf def_sigma_cert [B]
+      val (_, K) = dest_eq (concl thEq)
+      val th_fwd =
+        let
+          val g1 = [L]
+          val th_L = hyp g1 L
+          val th_pset = use (allE pair_set_l [x, y]) (andI (in_set (andE1 th_L)) (in_set (andE2 th_L)))
+          val th_k = kappa_iff K pxy
+          val (_, rk) = dest_iff (concl th_k)
+          val (_, phi_s) = dest_and rk
+          val (va', phi_a) = dest_ex phi_s
+          val phi_x = substv vx va' phi_a
+          val th_body = andI (eqRefl g1 pxy) th_L
+          val th_ex = exI phi_s x (exI phi_x y th_body)
+          val th_inK = bwd th_k (andI th_pset th_ex)
+        in
+          impI (rw (eqSym thEq) R th_inK)
+        end
+      val th_bwd =
+        impI (sigma_elim (hyp [R] R) (fn th_h =>
+          let
+            val th_eq = andE1 th_h
+            val th_a = andE1 (andE2 th_h)
+            val th_b = andE2 (andE2 th_h)
+            val (_, pab) = dest_eq (concl th_eq)
+            val (ta, tb) = dest_pair pab
+            val th_inj = use (allE opair_inj_l [x, y, ta, tb]) th_eq
+            val th_xa = andE1 th_inj
+            val th_yb = andE2 th_inj
+            val th_x = rw (eqSym th_xa) (In x (dom B)) th_a
+            val th_y1 = rw (eqSym th_yb) (In y (app (B, ta))) th_b
+            val th_y = rw (eqSym th_xa) (In y (app (B, x))) th_y1
+          in
+            andI th_x th_y
+          end))
+    in
+      allI vB (allI vx (allI vy (DefGen.iff_intro th_fwd th_bwd)))
+    end
+
+  (* |- forall B p. p in Sigma(B) ->
+               ((pr1(p) in Dom(B)) /\ (pr2(p) in B(pr1(p)))) /\ (p = (pr1(p), pr2(p))) *)
+  val thm_sigma_proj : Thm =
+    let
+      val B = EVar vB
+      val p = EVar vp
+      val H = In p (CSigma B)
+      val P1 = CPr1 p
+      val P2 = CPr2 p
+      val goal = And (And (In P1 (dom B)) (In P2 (app (B, P1)))) (Eq p (pr (P1, P2)))
+      val th =
+        sigma_elim (hyp [H] H) (fn th_h =>
+          let
+            val th_eq = andE1 th_h                       (* p = (a, b) *)
+            val (_, pab) = dest_eq (concl th_eq)
+            val (ta, tb) = dest_pair pab
+            val gl = gl_of th_h
+            val th_p1 = eqTrans (rw th_eq (Eq P1 (CPr1 pab)) (eqRefl gl P1)) (lift gl (pr1_pair ta tb))
+            val th_p2 = eqTrans (rw th_eq (Eq P2 (CPr2 pab)) (eqRefl gl P2)) (lift gl (pr2_pair ta tb))
+            val th_a = rw (eqSym th_p1) (In P1 (dom B)) (andE1 (andE2 th_h))
+            val th_b0 = rw (eqSym th_p2) (In P2 (app (B, ta))) (andE2 (andE2 th_h))
+            val th_b = rw (eqSym th_p1) (In P2 (app (B, P1))) th_b0
+            val th_pp0 = rw (eqSym th_p1) (Eq p (pr (P1, tb))) th_eq
+            val th_pp = rw (eqSym th_p2) (Eq p (pr (P1, P2))) th_pp0
+          in
+            andI (andI th_a th_b) th_pp
+          end)
+      val _ = if concl th = goal then () else err "sigma_proj: statement shape"
+    in
+      allI vB (allI vp (impI th))
+    end
+
+  (* ================= evaluation at a unique pair ================= *)
+  (* |- forall f x y. (((x, y) in f) /\ ((y set) /\ forall z. ((x, z) in f) -> (z = y))) -> (f(x) = y) *)
+  val thm_eval_unique_pair : Thm =
+    let
+      val f = EVar vf
+      val x = EVar vx
+      val y = EVar vy
+      val H = And (In (pr (x, y)) f)
+                  (And (EInject (HP (TpSet y))) (Fa vz (Impl (In (pr (x, EVar vz)) f) (Eq (EVar vz) y))))
+      val gl = [H]
+      val thH = hyp gl H
+      val th_xy = andE1 thH
+      val th_ys = andE1 (andE2 thH)
+      val th_u = andE2 (andE2 thH)
+      val th_val = lift gl (unf def_value_at_arg_cert [f, x])
+      val (c, eThen, eElse) =
+        case #2 (dest_eq (concl th_val)) of EIf (p, a, b) => (p, a, b) | _ => err "eval: not IF"
+      val th_if = use (Thm.IfTrueAx c eThen eElse) (exI c y th_xy)
+      val K = case eThen of EInject (HC (CpUnion k)) => k | _ => err "eval: not a union"
+      val th_un = unf def_unary_union_cert [K]
+      val (_, UK) = dest_eq (concl th_un)
+      val u = DefGen.fresh_var ()
+      val eu = EVar u
+      val sub1 =
+        let
+          val g1 = In eu eThen :: gl
+          val th1 = rw th_un (In eu UK) (hyp g1 (In eu eThen))
+          val th_ex = andE2 (fwd (kappa_iff UK eu) th1)
+          val w = DefGen.fresh_var ()
+          val th =
+            exE_as w th_ex (fn h =>
+              let
+                val g2 = h :: g1
+                val th_h = hyp g2 h
+                val th_wK = andE1 th_h
+                val th_uw = andE2 th_h
+                val (tw, _) = dest_in (concl th_wK)
+                val th_xw = andE2 (fwd (kappa_iff K tw) th_wK)
+                val th_wy = use (allE th_u [tw]) th_xw
+              in
+                rw th_wy (In eu y) th_uw
+              end)
+        in
+          subI eThen y u th
+        end
+      val sub2 =
+        let
+          val g1 = In eu y :: gl
+          val th_uy = hyp g1 (In eu y)
+          val th_yK = bwd (kappa_iff K y) (andI (lift g1 th_ys) (lift g1 th_xy))
+          val th_k = kappa_iff UK eu
+          val (_, rk) = dest_iff (concl th_k)
+          val (_, exf) = dest_and rk
+          val th_inUK = bwd th_k (andI (in_set th_uy) (exI exf y (andI th_yK th_uy)))
+        in
+          subI y eThen u (rw (eqSym th_un) (In eu eThen) th_inUK)
+        end
+      val th_fin = eqTrans th_val (eqTrans th_if (eqI sub1 sub2))
+    in
+      allI vf (allI vx (allI vy (impI th_fin)))
+    end
+  val eval_l = EqSubst.freshen thm_eval_unique_pair
+  val sigma_pair_l = EqSubst.freshen thm_sigma_pair
+  val hered_l = EqSubst.freshen (Thm.HeredityAx (LVariable_id vA) (LVariable_id vB))
+
+  (* ================= Pi ================= *)
+  fun total_on A f x y = Fa x (Impl (In (EVar x) A) (Ex y (In (pr (EVar x, EVar y)) f)))
+  fun single_valued f x y z =
+    Fa x (Fa y (Fa z (Impl (And (In (pr (EVar x, EVar y)) f) (In (pr (EVar x, EVar z)) f))
+                           (Eq (EVar y) (EVar z)))))
+  val def_pi_cert : KernelDefinitions.def_cert =
+    KernelDefinitions.new_class_definition {
+      name = "DefDependentProduct",
+      params = [LVariable_id vB],
+      extra_bound = [LVariable_id vf, LVariable_id vx, LVariable_id vy, LVariable_id vz],
+      lhs = fn [B] => CPi B | _ => err "DefDependentProduct: arity",
+      rhs = fn [B] => (fn [LVariable_id f, LVariable_id x, LVariable_id y, LVariable_id z] =>
+                         kap f (And (Sub (EVar f) (CSigma B))
+                                    (And (total_on (dom B) (EVar f) x y) (single_valued (EVar f) x y z)))
+                        | _ => err "DefDependentProduct: bound")
+             | _ => err "DefDependentProduct: params"
+    }
+
+  (* gl |- (x, b) in f,  gl |- b set,  gl |- single_valued f  ==>  gl |- f(x) = b *)
+  fun eval_by_sv th_xb th_bset th_sv =
+    let
+      val (pxb, f) = dest_in (concl th_xb)
+      val (x, b) = dest_pair pxb
+      val gl = gl_of th_xb
+      val thE = allE eval_l [f, x, b]
+      (* [WHY] formula equality is syntactic: generalise over the target's own binder name *)
+      val (z, _) = dest_fora (#2 (dest_and (#2 (dest_and (#1 (dest_impl (concl thE)))))))
+      val hz = In (pr (x, EVar z)) f
+      val g3 = hz :: gl
+      val th_zb = eqSym (use (allE th_sv [x, b, EVar z]) (andI (lift g3 th_xb) (hyp g3 hz)))
+      val th_u = allI z (impI th_zb)
+    in
+      use thE (andI th_xb (andI th_bset th_u))
+    end
+
+  (* gl |- f in Pi(B)  ==>  (f set, f c= Sigma(B), total, single-valued) *)
+  fun pi_parts th_fPi =
+    let
+      val (f, P) = dest_in (concl th_fPi)
+      val B = case P of EInject (HC (CpSymbol ("Pi", _, [EInject (HLO (VClass b))]))) => b | _ => err "pi_parts"
+      val th_m = fwd (elem def_pi_cert [B] f) th_fPi
+    in
+      (andE1 th_m, andE1 (andE2 th_m), andE1 (andE2 (andE2 th_m)), andE2 (andE2 (andE2 th_m)))
+    end
+
+  (* |- forall B f x. ((f in Pi(B)) /\ (x in Dom(B))) -> (((x, f(x)) in f) /\ (f(x) in B(x))) *)
+  val thm_pi_app : Thm =
+    let
+      val B = EVar vB
+      val f = EVar vf
+      val x = EVar vx
+      val H = And (In f (CPi B)) (In x (dom B))
+      val gl = [H]
+      val (_, th_sub, th_tot, th_sv) = pi_parts (andE1 (hyp gl H))
+      val th_ex = use (allE th_tot [x]) (andE2 (hyp gl H))
+      val y' = DefGen.fresh_var ()
+      val th =
+        exE_as y' th_ex (fn h =>
+          let
+            val g2 = h :: gl
+            val th_xy = hyp g2 h
+            val (_, yt) = dest_pair (#1 (dest_in h))
+            val th_sp = bwd (allE sigma_pair_l [B, x, yt]) (subE (lift g2 th_sub) th_xy)
+            val th_yB = andE2 th_sp
+            val th_eval = eval_by_sv th_xy (in_set th_yB) (lift g2 th_sv)
+            val fx = app (f, x)
+          in
+            andI (rw (eqSym th_eval) (In (pr (x, fx)) f) th_xy)
+                 (rw (eqSym th_eval) (In fx (app (B, x))) th_yB)
+          end)
+    in
+      allI vB (allI vf (allI vx (impI th)))
+    end
+  val pi_app_l = EqSubst.freshen thm_pi_app
+
+  (* lambda and beta.  For a set t that assigns to each x in Dom(B) exactly one value,
+     and that value lies in B(x), the cut-down graph t n Sigma(B) is in Pi(B), and it has the
+     same values as t on Dom(B):
+     |- forall B t. ((t set) /\ ((forall x. (x in Dom(B)) -> exists y. (((x, y) in t) /\ (y in B(x))))
+                                 /\ single_valued t))
+                    -> (((t n Sigma(B)) in Pi(B)) /\ forall x. (x in Dom(B)) -> ((t n Sigma(B))(x) = t(x))) *)
+  val thm_pi_lambda : Thm =
+    let
+      val B = EVar vB
+      val t = EVar vt
+      val x = EVar vx
+      val S = CSigma B
+      val L = EInject (HC (CpBinInter (t, S)))
+      val totB = Fa vx (Impl (In x (dom B)) (Ex vy (And (In (pr (x, EVar vy)) t) (In (EVar vy) (app (B, x))))))
+      val H = And (EInject (HP (TpSet t))) (And totB (single_valued t vx vy vz))
+      val gl = [H]
+      val thH = hyp gl H
+      val th_ts = andE1 thH
+      val th_tot = andE1 (andE2 thH)
+      val th_sv = andE2 (andE2 thH)
+      fun inter_parts th_uL =
+        let val (uu, _) = dest_in (concl th_uL)
+        in andE2 (fwd (elem def_bininter_cert [t, S] uu) th_uL) end
+      fun subL_part sel Y =
+        let
+          val u = DefGen.fresh_var ()
+          val g1 = In (EVar u) L :: gl
+        in
+          subI L Y u (sel (inter_parts (hyp g1 (In (EVar u) L))))
+        end
+      val th_Lt = subL_part andE1 t
+      val th_LS = subL_part andE2 S
+      val th_Lset = use (allE hered_l [L, t]) (andI th_Lt th_ts)
+      (* for x in Dom(B): a witness y with (x, y) in L, y in B(x), and (x, y) in t *)
+      fun with_witness gx th_xdom k =
+        let
+          val th_ex = use (allE th_tot [#1 (dest_in (concl th_xdom))]) th_xdom
+          val y' = DefGen.fresh_var ()
+        in
+          exE_as y' th_ex (fn h =>
+            let
+              val g2 = h :: gx
+              val th_h = hyp g2 h
+              val th_xyt = andE1 th_h
+              val th_yB = andE2 th_h
+              val (pxy, _) = dest_in (concl th_xyt)
+              val (xx, yy) = dest_pair pxy
+              val th_xyS = fwd (allE sigma_pair_l [B, xx, yy]) (andI (lift g2 th_xdom) th_yB)
+              val th_xyL = bwd (elem def_bininter_cert [t, S] pxy) (andI (in_set th_xyt) (andI th_xyt th_xyS))
+            in
+              k g2 (th_xyt, th_yB, th_xyL)
+            end)
+        end
+      val th_totL =
+        let
+          val g1 = In x (dom B) :: gl
+          val th = with_witness g1 (hyp g1 (In x (dom B))) (fn _ => fn (_, _, th_xyL) =>
+                     let val (pxy, _) = dest_in (concl th_xyL)
+                         val (_, yy) = dest_pair pxy
+                     in exI (Ex vy (In (pr (x, EVar vy)) L)) yy th_xyL end)
+        in
+          allI vx (impI th)
+        end
+      val th_svL =
+        let
+          val y = EVar vy
+          val z = EVar vz
+          val hh = And (In (pr (x, y)) L) (In (pr (x, z)) L)
+          val g1 = hh :: gl
+          val th_hh = hyp g1 hh
+          fun toT th = andE1 (inter_parts th)
+        in
+          allI vx (allI vy (allI vz (impI
+            (use (allE th_sv [x, y, z]) (andI (toT (andE1 th_hh)) (toT (andE2 th_hh)))))))
+        end
+      val th_LPi = bwd (elem def_pi_cert [B] L) (andI th_Lset (andI th_LS (andI th_totL th_svL)))
+      val th_beta =
+        let
+          val g1 = In x (dom B) :: gl
+          val th = with_witness g1 (hyp g1 (In x (dom B))) (fn g2 => fn (th_xyt, th_yB, th_xyL) =>
+                     let
+                       val th_ys = in_set th_yB
+                       val th_Lx = eval_by_sv th_xyL th_ys (lift g2 th_svL)
+                       val th_tx = eval_by_sv th_xyt th_ys (lift g2 th_sv)
+                     in
+                       eqTrans th_Lx (eqSym th_tx)
+                     end)
+        in
+          allI vx (impI th)
+        end
+    in
+      allI vB (allI vt (impI (andI th_LPi th_beta)))
+    end
+
+  (* eta / extensionality:
+     |- forall B f g. (((f in Pi(B)) /\ (g in Pi(B))) /\ forall x. (x in Dom(B)) -> (f(x) = g(x))) -> (f = g) *)
+  val thm_pi_ext : Thm =
+    let
+      val B = EVar vB
+      val f = EVar vf
+      val g = EVar vg
+      val x = EVar vx
+      val Ext = Fa vx (Impl (In x (dom B)) (Eq (app (f, x)) (app (g, x))))
+      val H = And (And (In f (CPi B)) (In g (CPi B))) Ext
+      val gl = [H]
+      val thH = hyp gl H
+      val th_f = andE1 (andE1 thH)
+      val th_g = andE2 (andE1 thH)
+      val th_ext = andE2 thH
+      (* f1 c= f2, given f1 f2 in Pi(B) and pointwise f1(x) = f2(x) (oriented by eqo) *)
+      fun incl th_f1 th_f2 orient =
+        let
+          val (f1, _) = dest_in (concl th_f1)
+          val (f2, _) = dest_in (concl th_f2)
+          val (_, th_sub1, _, th_sv1) = pi_parts th_f1
+          val u = DefGen.fresh_var ()
+          val eu = EVar u
+          val g1 = In eu f1 :: gl
+          val th_uf = hyp g1 (In eu f1)
+          val th_uS = subE (lift g1 th_sub1) th_uf
+          val th =
+            sigma_elim th_uS (fn th_h =>
+              let
+                val g2 = gl_of th_h
+                val th_eq = andE1 th_h                         (* u = (a, b) *)
+                val th_a = andE1 (andE2 th_h)
+                val th_b = andE2 (andE2 th_h)
+                val (_, pab) = dest_eq (concl th_eq)
+                val (ta, _) = dest_pair pab
+                val th_abf = rw th_eq (In pab f1) (lift g2 th_uf)
+                val th_f1a = eval_by_sv th_abf (in_set th_b) (lift g2 th_sv1)   (* f1(a) = b *)
+                val th_pt = use (allE (lift g2 th_ext) [ta]) th_a               (* f(a) = g(a) *)
+                val th_f1f2 = orient th_pt                                      (* f1(a) = f2(a) *)
+                val th_app2 = andE1 (use (allE pi_app_l [B, f2, ta]) (andI (lift g2 th_f2) th_a))
+                val th_b_f2a = eqTrans (eqSym th_f1a) th_f1f2                   (* b = f2(a) *)
+                val (_, tb) = dest_pair pab
+                val th_abf2 = rw (eqSym th_b_f2a) (In pab f2) th_app2
+              in
+                rw (eqSym th_eq) (In eu f2) th_abf2
+              end)
+        in
+          subI f1 f2 u th
+        end
+      val th_fg = incl th_f th_g (fn th => th)
+      val th_gf = incl th_g th_f eqSym
+    in
+      allI vB (allI vf (allI vg (impI (eqI th_fg th_gf))))
+    end
+
+  (* ================= Arrow (set functions A -> X) ================= *)
+  fun arrowT (A, X) = EInject (HC (CpSymbol ("Arrow", false, [lo A, lo X])))
+  val def_arrow_cert : KernelDefinitions.def_cert =
+    KernelDefinitions.new_class_definition {
+      name = "DefFunctionSpace",
+      params = [LVariable_id vA, LVariable_id vX],
+      extra_bound = [LVariable_id vf, LVariable_id vz, LVariable_id vu, LVariable_id vv,
+                     LVariable_id vx, LVariable_id vy, LVariable_id vw],
+      lhs = fn [A, X] => arrowT (A, X) | _ => err "DefFunctionSpace: arity",
+      rhs = fn [A, X] => (fn [LVariable_id f, LVariable_id z, LVariable_id u, LVariable_id v,
+                              LVariable_id x, LVariable_id y, LVariable_id w] =>
+                kap f (And (Fa z (Impl (In (EVar z) (EVar f))
+                                       (Ex u (Ex v (And (Eq (EVar z) (pr (EVar u, EVar v)))
+                                                        (And (In (EVar u) A) (In (EVar v) X)))))))
+                           (And (total_on A (EVar f) x y) (single_valued (EVar f) x y w)))
+              | _ => err "DefFunctionSpace: bound")
+             | _ => err "DefFunctionSpace: params"
+    }
+
+  (* gl |- X c= Y,  gl |- f in Arrow(A, X)  ==>  gl |- f in Arrow(A, Y) *)
+  fun arrow_mono th_XY th_f =
+    let
+      val (X, Y) = dest_sub (concl th_XY)
+      val (f, AX) = dest_in (concl th_f)
+      val A = case AX of EInject (HC (CpSymbol ("Arrow", _, [EInject (HLO (VClass a)), _]))) => a
+                       | _ => err "arrow_mono"
+      val gl = gl_of th_f
+      val th_m = fwd (elem def_arrow_cert [A, X] f) th_f
+      val th_PX = andE1 (andE2 th_m)
+      val th_rest = andE2 (andE2 th_m)
+      val iffY = elem def_arrow_cert [A, Y] f
+      val (_, rY) = dest_iff (concl iffY)
+      val PY = #1 (dest_and (#2 (dest_and rY)))
+      val (zv, implY) = dest_fora PY
+      val (_, exY) = dest_impl implY
+      val z = EVar zv
+      val g1 = In z f :: gl
+      val th_ex = use (allE (lift g1 th_PX) [z]) (hyp g1 (In z f))
+      val w1 = DefGen.fresh_var ()
+      val w2 = DefGen.fresh_var ()
+      val th =
+        exE_as w1 th_ex (fn h1 =>
+          let val g2 = h1 :: g1 in
+            exE_as w2 (hyp g2 h1) (fn h2 =>
+              let
+                val g3 = h2 :: g2
+                val th_h = hyp g3 h2
+                val th_eq = andE1 th_h
+                val th_u = andE1 (andE2 th_h)
+                val th_vY = subE (lift g3 th_XY) (andE2 (andE2 th_h))
+                val (_, puv) = dest_eq (concl th_eq)
+                val (tu, tv) = dest_pair puv
+                val (uv, ex2) = dest_ex exY
+                val ex2u = substv w1 uv ex2
+              in
+                exI exY (EVar w1) (exI ex2u (EVar w2) (andI th_eq (andI th_u th_vY)))
+              end)
+          end)
+      val th_PY = allI zv (impI th)
+    in
+      bwd iffY (andI (andE1 th_m) (andI th_PY th_rest))
+    end
+
+  (* ================= W ================= *)
+  fun wT B = EInject (HC (CpSymbol ("WType", false, [lo B])))
+  fun wclosedP (B, X) = EInject (HP (TpSymbol ("WClosed", false, [lo B, lo X])))
+  val def_wclosed_cert : KernelDefinitions.def_cert =
+    KernelDefinitions.new_pred_definition {
+      name = "DefWClosed",
+      params = [LVariable_id vB, LVariable_id vX],
+      extra_bound = [LVariable_id vr, LVariable_id vs],
+      lhs = fn [B, X] => wclosedP (B, X) | _ => err "DefWClosed: arity",
+      rhs = fn [B, X] => (fn [LVariable_id r, LVariable_id s] =>
+                Fa r (Fa s (Impl (And (In (EVar r) (dom B)) (In (EVar s) (arrowT (app (B, EVar r), X))))
+                                 (In (pr (EVar r, EVar s)) X)))
+              | _ => err "DefWClosed: bound")
+             | _ => err "DefWClosed: params"
+    }
+  val def_w_cert : KernelDefinitions.def_cert =
+    KernelDefinitions.new_class_definition {
+      name = "DefWType",
+      params = [LVariable_id vB],
+      extra_bound = [LVariable_id vw, LVariable_id vX],
+      lhs = fn [B] => wT B | _ => err "DefWType: arity",
+      rhs = fn [B] => (fn [LVariable_id w, LVariable_id X] =>
+                kap w (Fa X (Impl (wclosedP (B, EVar X)) (In (EVar w) (EVar X))))
+              | _ => err "DefWType: bound")
+             | _ => err "DefWType: params"
+    }
+
+  (* gl |- WClosed(B, X)  ==>  gl |- WType(B) c= X *)
+  fun w_below th_cl =
+    let
+      val (B, X) = case concl th_cl of
+                       EInject (HP (TpSymbol ("WClosed", _, [EInject (HLO (VClass b)), EInject (HLO (VClass x))]))) => (b, x)
+                     | _ => err "w_below"
+      val gl = gl_of th_cl
+      val u = DefGen.fresh_var ()
+      val eu = EVar u
+      val WB = wT B
+      val g1 = In eu WB :: gl
+      val th_all = andE2 (fwd (elem def_w_cert [B] eu) (hyp g1 (In eu WB)))
+    in
+      subI WB X u (use (allE th_all [X]) (lift g1 th_cl))
+    end
+
+  (* |- forall B a f. ((a in Dom(B)) /\ (f in Arrow(B(a), WType(B)))) -> ((a, f) in WType(B)) *)
+  val thm_w_intro : Thm =
+    let
+      val B = EVar vB
+      val a = EVar va
+      val f = EVar vf
+      val WB = wT B
+      val H = And (In a (dom B)) (In f (arrowT (app (B, a), WB)))
+      val gl = [H]
+      val th_a = andE1 (hyp gl H)
+      val th_f = andE2 (hyp gl H)
+      val paf = pr (a, f)
+      val th_set = use (allE pair_set_l [a, f]) (andI (in_set th_a) (in_set th_f))
+      val iffW = elem def_w_cert [B] paf
+      val (_, rW) = dest_iff (concl iffW)
+      val phi = #2 (dest_and rW)
+      val (Xv, _) = dest_fora phi
+      val eX = EVar Xv
+      val hc = wclosedP (B, eX)
+      val g2 = hc :: gl
+      val th_cl = hyp g2 hc
+      val th_fX = arrow_mono (w_below th_cl) (lift g2 th_f)
+      val th_clu = fwd (unf def_wclosed_cert [B, eX]) th_cl
+      val th_in = use (allE th_clu [a, f]) (andI (lift g2 th_a) th_fX)
+    in
+      allI vB (allI va (allI vf (impI (bwd iffW (andI th_set (allI Xv (impI th_in)))))))
+    end
+  val w_intro_l = EqSubst.freshen thm_w_intro
+
+  (* |- forall B P. WClosed(B, P) -> (WType(B) c= P) *)
+  val thm_w_induction : Thm =
+    let
+      val B = EVar vB
+      val P = EVar vP
+      val hc = wclosedP (B, P)
+    in
+      allI vB (allI vP (impI (w_below (hyp [hc] hc))))
+    end
+
+  (* |- forall B w. (w in WType(B)) ->
+               exists a f. ((w = (a, f)) /\ ((a in Dom(B)) /\ (f in Arrow(B(a), WType(B))))) *)
+  val thm_w_inversion : Thm =
+    let
+      val B = EVar vB
+      val WB = wT B
+      fun G t = Ex va (Ex vf (And (Eq t (pr (EVar va, EVar vf)))
+                                  (And (In (EVar va) (dom B)) (In (EVar vf) (arrowT (app (B, EVar va), WB))))))
+      val w = EVar vw
+      val Q = kap vw (And (In w WB) (G w))
+      (* Q c= WType(B) *)
+      val th_QW =
+        let
+          val u = DefGen.fresh_var ()
+          val g1 = [In (EVar u) Q]
+        in
+          subI Q WB u (andE1 (andE2 (fwd (kappa_iff Q (EVar u)) (hyp g1 (In (EVar u) Q)))))
+        end
+      (* WClosed(B, Q) *)
+      val th_clQ =
+        let
+          val unfQ = unf def_wclosed_cert [B, Q]
+          val (_, rQ) = dest_iff (concl unfQ)
+          val (rv, r1) = dest_fora rQ
+          val (sv, r2) = dest_fora r1
+          val (hyp2, _) = dest_impl r2
+          val r = EVar rv
+          val s = EVar sv
+          val g1 = [hyp2]
+          val th_h = hyp g1 hyp2
+          val th_r = andE1 th_h
+          val th_sW = arrow_mono (lift g1 th_QW) (andE2 th_h)
+          val th_rsW = use (allE w_intro_l [B, r, s]) (andI th_r th_sW)
+          val prs = pr (r, s)
+          val Grs = G prs
+          val (_, gf) = dest_ex Grs
+          val gfr = substv rv va gf
+          val th_G = exI Grs r (exI gfr s (andI (eqRefl g1 prs) (andI th_r th_sW)))
+          val th_inQ = bwd (kappa_iff Q prs) (andI (in_set th_rsW) (andI th_rsW th_G))
+        in
+          bwd unfQ (allI rv (allI sv (impI th_inQ)))
+        end
+      val th_WQ = w_below th_clQ
+      val hw = In w WB
+      val g1 = [hw]
+      val th_wQ = subE (lift g1 th_WQ) (hyp g1 hw)
+      val th = andE2 (andE2 (fwd (kappa_iff Q w) th_wQ))
+    in
+      allI vB (allI vw (impI th))
+    end
+
+end
+end;
+
+val thm_projections_of_pair = DefGen.verify "thm_projections_of_pair" TypeFormerModels.thm_projections_of_pair;
+val thm_sigma_pair = DefGen.verify "thm_sigma_pair" TypeFormerModels.thm_sigma_pair;
+val thm_sigma_proj = DefGen.verify "thm_sigma_proj" TypeFormerModels.thm_sigma_proj;
+val thm_eval_unique_pair = DefGen.verify "thm_eval_unique_pair" TypeFormerModels.thm_eval_unique_pair;
+val thm_pi_app = DefGen.verify "thm_pi_app" TypeFormerModels.thm_pi_app;
+val thm_pi_lambda = DefGen.verify "thm_pi_lambda" TypeFormerModels.thm_pi_lambda;
+val thm_pi_ext = DefGen.verify "thm_pi_ext" TypeFormerModels.thm_pi_ext;
+val thm_w_intro = DefGen.verify "thm_w_intro" TypeFormerModels.thm_w_intro;
+val thm_w_induction = DefGen.verify "thm_w_induction" TypeFormerModels.thm_w_induction;
+val thm_w_inversion = DefGen.verify "thm_w_inversion" TypeFormerModels.thm_w_inversion;
+val _ = print "TypeFormerModels: all blocks checked.\n";
+
+(* Entry formulas (types/entries.ML).  Definitions: the certificate's own formula.  Theorems: the
+   statement read off the kernel theorem, so the catalog shows exactly what was proved. *)
+fun first_projection_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_pr1_cert;
+fun second_projection_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_pr2_cert;
+val projections_of_pair_thm_entry_fm = thm_to_entry_fm thm_projections_of_pair;
+fun dependent_sum_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_sigma_cert;
+val dependent_sum_pairs_thm_entry_fm = thm_to_entry_fm thm_sigma_pair;
+val dependent_sum_projections_thm_entry_fm = thm_to_entry_fm thm_sigma_proj;
+val evaluation_at_unique_pair_thm_entry_fm = thm_to_entry_fm thm_eval_unique_pair;
+fun dependent_product_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_pi_cert;
+val dependent_product_application_thm_entry_fm = thm_to_entry_fm thm_pi_app;
+val dependent_product_lambda_thm_entry_fm = thm_to_entry_fm thm_pi_lambda;
+val dependent_product_extensionality_thm_entry_fm = thm_to_entry_fm thm_pi_ext;
+fun function_space_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_arrow_cert;
+fun w_closed_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_wclosed_cert;
+fun w_type_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_w_cert;
+val w_type_introduction_thm_entry_fm = thm_to_entry_fm thm_w_intro;
+val w_type_induction_thm_entry_fm = thm_to_entry_fm thm_w_induction;
+val w_type_inversion_thm_entry_fm = thm_to_entry_fm thm_w_inversion;

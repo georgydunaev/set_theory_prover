@@ -141,14 +141,23 @@ Types as predicates on classes
   expression to its predicate is written Emb in the sources. Kind N. Status: experimental.
 
 Set-theoretic models of dependent types
-  The dependent sum and the dependent product over a family, built as classes (ThmSigmaModel,
-  ThmPiPredicateModel). Kind D. Status: experimental.
+  Classes defined in the core language for the dependent sum Sigma(B) (DefDependentSum), the
+  dependent product Pi(B) (DefDependentProduct), the function space Arrow(A, X)
+  (DefFunctionSpace) and the W-type WType(B) of well-founded trees (DefWClosed, DefWType), with
+  their rules as kernel theorems: ThmDependentSumPairs, ThmDependentSumProjections,
+  ThmDependentProductApplication, ThmDependentProductLambda, ThmDependentProductExtensionality,
+  ThmWTypeIntroduction, ThmWTypeInduction, ThmWTypeInversion. The earlier family versions are
+  ThmSigmaModel and ThmPiPredicateModel. Missing: the W recursion rule with its computation
+  equation, and Replacement, needed to build a lambda term from an operation instead of a given
+  set graph. Kind D. Status: experimental.
 
 3.4 Constructions on classes. Kind D.
 
 The ordered pair of Dunaev
   An ordered pair (A, B) that works for proper classes too (DefDunaevOrderedPair), with both
-  projections and injectivity proved (ThmDunaevFirstProjection, ThmDunaevSecondProjection).
+  projections and injectivity proved (ThmDunaevFirstProjection, ThmDunaevSecondProjection);
+  the projection symbols pr1, pr2 are defined by DefFirstProjection, DefSecondProjection
+  (before 2026-12-03 they were used in DefDomainRestriction without a definition).
   The Kuratowski pair (DefKuratowskiPair) remains available for sets. Status: experimental.
 
 Class-functions and families

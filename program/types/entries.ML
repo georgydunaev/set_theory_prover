@@ -804,10 +804,180 @@ fun pi_predicate_model_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (pi_predicate_model_def_entry_fm),
-  field_opt_comment = SOME (("In MKTD1 the predicate (f : " ^ gGreekCapPi ^ "(B)) is an abbreviation: f is a family with the same domain as B, and f(u) " ^ gElementOf ^ " B(u) for every u " ^ gElementOf ^ " Dom(B). Unfolding the abbreviation gives the displayed law. In MKTD2, " ^ gGreekCapPi ^ " is a primitive type former; the bridge theorem thm_232_pi_family_model_dependent_product_bridge relates the two.")),
+  field_opt_comment = SOME (("In MKTD1 the predicate (f : " ^ gGreekCapPi ^ "(B)) is an abbreviation: f is a family with the same domain as B, and f(u) " ^ gElementOf ^ " B(u) for every u " ^ gElementOf ^ " Dom(B). Unfolding the abbreviation gives the displayed law. In MKTD2, " ^ gGreekCapPi ^ " is a primitive type former; the bridge theorem thm_232_pi_family_model_dependent_product_bridge relates the two. The rules of the Pi-type on a named class are DefDependentProduct, ThmDependentProductApplication, ThmDependentProductLambda and ThmDependentProductExtensionality.")),
   field_cmd         = Unit_id
 };
 
+
+
+fun first_projection_def_entry () : Entry =
+{
+  field_title       = "First projection pr1 of a Dunaev pair",
+  field_yty         = YDef,
+  field_data        = DFm (first_projection_def_entry_fm),
+  field_opt_comment = SOME ("Conservative definition (DefFirstProjection, types/type_former_models.ML). pr1(L) collects every a whose first-coordinate tag {{{{a}}}, {" ^ gEmptySet ^ "}} lies in L, the same class as in 3.77. Before this definition the symbol pr1 was used (3.91 DefDomainRestriction) but had no kernel meaning."),
+  field_cmd         = Unit_id
+};
+
+
+fun second_projection_def_entry () : Entry =
+{
+  field_title       = "Second projection pr2 of a Dunaev pair",
+  field_yty         = YDef,
+  field_data        = DFm (second_projection_def_entry_fm),
+  field_opt_comment = SOME ("Conservative definition (DefSecondProjection, types/type_former_models.ML). pr2(L) collects every b whose second-coordinate tag {{{{b}}}, {" ^ gEmptySet ^ ", {" ^ gEmptySet ^ "}}} lies in L, the same class as in 3.78."),
+  field_cmd         = Unit_id
+};
+
+
+fun projections_of_pair_thm_entry () : Entry =
+{
+  field_title       = "Projections of a Dunaev pair: pr1((A, B)) = A and pr2((A, B)) = B",
+  field_yty         = YThm,
+  field_data        = DFm (projections_of_pair_thm_entry_fm),
+  field_opt_comment = SOME ("Kernel proof thm_projections_of_pair (types/type_former_models.ML): unfold DefFirstProjection and DefSecondProjection, then apply 3.77 and 3.78. Holds for arbitrary classes A and B."),
+  field_cmd         = Unit_id
+};
+
+
+fun dependent_sum_def_entry () : Entry =
+{
+  field_title       = "Dependent sum Sigma(B): the class model of the Sigma-type",
+  field_yty         = YDef,
+  field_data        = DFm (dependent_sum_def_entry_fm),
+  field_opt_comment = SOME ("Conservative definition (DefDependentSum, types/type_former_models.ML). Sigma(B) is the class of pairs (a, b) with a in Dom(B) and b in B(a); it names the class of 3.38. B is an arbitrary class; for a family B it reads as the sum of the classes B(a) over a in Dom(B)."),
+  field_cmd         = Unit_id
+};
+
+
+fun dependent_sum_pairs_thm_entry () : Entry =
+{
+  field_title       = "Pairs in Sigma(B): introduction of the Sigma-type and its converse",
+  field_yty         = YThm,
+  field_data        = DFm (dependent_sum_pairs_thm_entry_fm),
+  field_opt_comment = SOME ("Kernel proof thm_sigma_pair. (->) x and y are sets, so (x, y) is a set and lies in Sigma(B) with a := x, b := y. (<-) Sigma(B) gives (x, y) = (a, b), and injectivity of the Dunaev pair gives x = a, y = b. Same statement as 3.38, without the family hypothesis and about the named class Sigma(B)."),
+  field_cmd         = Unit_id
+};
+
+
+fun dependent_sum_projections_thm_entry () : Entry =
+{
+  field_title       = "Projections out of Sigma(B): elimination and eta of the Sigma-type",
+  field_yty         = YThm,
+  field_data        = DFm (dependent_sum_projections_thm_entry_fm),
+  field_opt_comment = SOME ("Kernel proof thm_sigma_proj. An element p of Sigma(B) is a pair (a, b); by ThmProjectionsOfPair pr1(p) = a and pr2(p) = b, so pr1(p) is in Dom(B), pr2(p) is in B(pr1(p)), and p = (pr1(p), pr2(p)). Beta of the Sigma-type is ThmProjectionsOfPair."),
+  field_cmd         = Unit_id
+};
+
+
+fun evaluation_at_unique_pair_thm_entry () : Entry =
+{
+  field_title       = "Value f(x) when (x, y) is the only pair in f with first coordinate x",
+  field_yty         = YThm,
+  field_data        = DFm (evaluation_at_unique_pair_thm_entry_fm),
+  field_opt_comment = SOME ("Kernel proof thm_eval_unique_pair. The condition of 3.25 DefValueAtArg holds with witness y (IfTrueAx), so f(x) is the union of { s | (x, s) in f } = {y}, which is y. y must be a set: a proper class is not a member of { s | ... }."),
+  field_cmd         = Unit_id
+};
+
+
+fun dependent_product_def_entry () : Entry =
+{
+  field_title       = "Dependent product Pi(B): the class model of the Pi-type",
+  field_yty         = YDef,
+  field_data        = DFm (dependent_product_def_entry_fm),
+  field_opt_comment = SOME ("Conservative definition (DefDependentProduct, types/type_former_models.ML). Pi(B) is the class of sets f contained in Sigma(B) that give every x in Dom(B) exactly one value. Every element of Pi(B) is a set; for a proper class Dom(B) the predicate reading of 3.39 remains the model."),
+  field_cmd         = Unit_id
+};
+
+
+fun dependent_product_application_thm_entry () : Entry =
+{
+  field_title       = "Application of an element of Pi(B): elimination of the Pi-type",
+  field_yty         = YThm,
+  field_data        = DFm (dependent_product_application_thm_entry_fm),
+  field_opt_comment = SOME ("Kernel proof thm_pi_app. For x in Dom(B), totality gives a pair (x, y) in f; f " ^ gSubsetOfOrEqualTo ^ " Sigma(B) gives y in B(x); single-valuedness and ThmEvaluationAtUniquePair give f(x) = y."),
+  field_cmd         = Unit_id
+};
+
+
+fun dependent_product_lambda_thm_entry () : Entry =
+{
+  field_title       = "Lambda abstraction into Pi(B) and beta: introduction and computation of the Pi-type",
+  field_yty         = YThm,
+  field_data        = DFm (dependent_product_lambda_thm_entry_fm),
+  field_opt_comment = SOME ("Kernel proof thm_pi_lambda. The abstraction of a set graph t is t " ^ gIntersection ^ " Sigma(B): it is a set (3.12 AxmHeredity, as a subclass of t), it lies in Sigma(B), and it keeps exactly one value for each x in Dom(B). Beta: both (t " ^ gIntersection ^ " Sigma(B))(x) and t(x) equal the unique y (ThmEvaluationAtUniquePair). The graph t is given as a set; building it from an operation on Dom(B) needs Replacement, which is not yet a library theorem."),
+  field_cmd         = Unit_id
+};
+
+
+fun dependent_product_extensionality_thm_entry () : Entry =
+{
+  field_title       = "Extensionality of Pi(B): eta of the Pi-type",
+  field_yty         = YThm,
+  field_data        = DFm (dependent_product_extensionality_thm_entry_fm),
+  field_opt_comment = SOME ("Kernel proof thm_pi_ext. Every element of f in Pi(B) is a pair (a, b) with b = f(a) = g(a), and (a, g(a)) is in g (ThmDependentProductApplication), so f " ^ gSubsetOfOrEqualTo ^ " g; symmetrically g " ^ gSubsetOfOrEqualTo ^ " f. With ThmDependentProductLambda this gives eta: f equals the abstraction of its own values."),
+  field_cmd         = Unit_id
+};
+
+
+fun function_space_def_entry () : Entry =
+{
+  field_title       = "Function space Arrow(A, X): set functions from A to X",
+  field_yty         = YDef,
+  field_data        = DFm (function_space_def_entry_fm),
+  field_opt_comment = SOME ("Conservative definition (DefFunctionSpace, types/type_former_models.ML). The non-dependent case of Pi: sets of pairs (u, v) with u in A and v in X, giving every element of A exactly one value. Used for the subtrees of a W-type node."),
+  field_cmd         = Unit_id
+};
+
+
+fun w_closed_def_entry () : Entry =
+{
+  field_title       = "WClosed(B, X): X is closed under forming trees (r, s)",
+  field_yty         = YDef,
+  field_data        = DFm (w_closed_def_entry_fm),
+  field_opt_comment = SOME ("Conservative definition (DefWClosed, types/type_former_models.ML). For every label r in Dom(B) and every set function s from the branch class B(r) into X, the tree (r, s) is in X."),
+  field_cmd         = Unit_id
+};
+
+
+fun w_type_def_entry () : Entry =
+{
+  field_title       = "W-type WType(B): the class model of well-founded trees",
+  field_yty         = YDef,
+  field_data        = DFm (w_type_def_entry_fm),
+  field_opt_comment = SOME ("Conservative definition (DefWType, types/type_former_models.ML). WType(B) is the intersection of all WClosed classes, defined like 3.56 omega with a quantifier over classes (Morse-Kelley comprehension). A label a has branches B(a); a tree is (a, f) with f giving a subtree for every branch. Only set-sized branch classes contribute trees, since f must be a set."),
+  field_cmd         = Unit_id
+};
+
+
+fun w_type_introduction_thm_entry () : Entry =
+{
+  field_title       = "Trees (a, f) are in WType(B): introduction of the W-type (sup)",
+  field_yty         = YThm,
+  field_data        = DFm (w_type_introduction_thm_entry_fm),
+  field_opt_comment = SOME ("Kernel proof thm_w_intro. (a, f) is a set (Dunaev pair of sets). For any WClosed class X, WType(B) " ^ gSubsetOfOrEqualTo ^ " X, so f is also a set function from B(a) into X, and closure of X gives (a, f) in X. Hence WType(B) itself is WClosed."),
+  field_cmd         = Unit_id
+};
+
+
+fun w_type_induction_thm_entry () : Entry =
+{
+  field_title       = "Induction over WType(B): elimination of the W-type into propositions",
+  field_yty         = YThm,
+  field_data        = DFm (w_type_induction_thm_entry_fm),
+  field_opt_comment = SOME ("Kernel proof thm_w_induction: unfold DefWType. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(B). The recursion rule with its computation equation is not yet formalised (it needs founded class recursion beyond On)."),
+  field_cmd         = Unit_id
+};
+
+
+fun w_type_inversion_thm_entry () : Entry =
+{
+  field_title       = "Every element of WType(B) is a tree (a, f): inversion of the W-type",
+  field_yty         = YThm,
+  field_data        = DFm (w_type_inversion_thm_entry_fm),
+  field_opt_comment = SOME ("Kernel proof thm_w_inversion. The class Q of elements of WType(B) that have the stated form is WClosed (by ThmWTypeIntroduction), so WType(B) " ^ gSubsetOfOrEqualTo ^ " Q by ThmWTypeInduction. Injectivity of the tree constructor (a, f) is injectivity of the Dunaev pair (3.77, 3.78)."),
+  field_cmd         = Unit_id
+};
 
 
 fun lesseq_def_entry () : Entry =
@@ -1798,6 +1968,23 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("ThmFamilyEvaluation",          family_eval_thm_entry),
   ("ThmSigmaModel",                sigma_model_def_entry),
   ("ThmPiPredicateModel",          pi_predicate_model_def_entry),
+  ("DefFirstProjection",             first_projection_def_entry),
+  ("DefSecondProjection",            second_projection_def_entry),
+  ("ThmProjectionsOfPair",           projections_of_pair_thm_entry),
+  ("DefDependentSum",                dependent_sum_def_entry),
+  ("ThmDependentSumPairs",           dependent_sum_pairs_thm_entry),
+  ("ThmDependentSumProjections",     dependent_sum_projections_thm_entry),
+  ("ThmEvaluationAtUniquePair",      evaluation_at_unique_pair_thm_entry),
+  ("DefDependentProduct",            dependent_product_def_entry),
+  ("ThmDependentProductApplication", dependent_product_application_thm_entry),
+  ("ThmDependentProductLambda",      dependent_product_lambda_thm_entry),
+  ("ThmDependentProductExtensionality", dependent_product_extensionality_thm_entry),
+  ("DefFunctionSpace",               function_space_def_entry),
+  ("DefWClosed",                     w_closed_def_entry),
+  ("DefWType",                       w_type_def_entry),
+  ("ThmWTypeIntroduction",           w_type_introduction_thm_entry),
+  ("ThmWTypeInduction",              w_type_induction_thm_entry),
+  ("ThmWTypeInversion",              w_type_inversion_thm_entry),
   ("DefCardLessEq",                lesseq_def_entry),
   ("DefCardinality",               card_def_entry),
   ("DefCardLess",                  less_def_entry),

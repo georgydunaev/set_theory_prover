@@ -258,10 +258,12 @@ struct
             if KernelDefinitions.def_is_predicate cert then Option.map #1 (pred_head l) else NONE
         | _ => NONE
 
-    (* [WHY] #8082: Precompute the (tag, cert) table once at module load rather than
-       scanning all 69 registered definitions and reconstructing 138 formula ASTs on
-       every recursive unfold_pair call. *)
-    val plain_certs_table : (string * KernelDefinitions.def_cert) list =
+    (* [WHY] #8082: Precompute the (tag, cert) table once rather than scanning all registered
+       definitions and reconstructing their formula ASTs on every recursive unfold_pair call.
+       Library files loaded after this one (types/type_former_models.ML) register further
+       definitions, so a tag with no entry triggers one rebuild from the kernel registry.
+       Only certificates already admitted by KernelDefinitions enter the table. *)
+    fun compute_plain_certs_table () : (string * KernelDefinitions.def_cert) list =
       List.mapPartial
         (fn nm =>
            let val c = KernelDefinitions.lookup_cert nm in
@@ -272,11 +274,18 @@ struct
              else NONE
            end handle _ => NONE)
         (KernelDefinitions.list_registered_names ())
+    val plain_certs_table : (string * KernelDefinitions.def_cert) list ref =
+      ref (compute_plain_certs_table ())
 
     fun certs_for (tag: string) : KernelDefinitions.def_cert list =
-      List.mapPartial
-        (fn (t, c) => if t = tag then SOME c else NONE)
-        plain_certs_table
+      let
+        fun pick () =
+          List.mapPartial (fn (t, c) => if t = tag then SOME c else NONE) (!plain_certs_table)
+      in
+        case pick () of
+            [] => (plain_certs_table := compute_plain_certs_table (); pick ())
+          | cs => cs
+      end
 
     (* [WHY] Internal unfoldings use one shared list of fresh variables for both sides:
        their binders never reach the final statement, and sharing keeps the two definientia

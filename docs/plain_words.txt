@@ -370,6 +370,57 @@ The union of a set is a set.
 @ RulOmnis | 3.101
 Whatever can be derived in any theory, 𝘍 can derive that it is derivable.
 
+@ DefFirstProjection | 3.102
+pr1(L) is the class of all a whose first-coordinate tag lies in L; for a pair (A, B) this is A.
+
+@ DefSecondProjection | 3.103
+pr2(L) is the class of all b whose second-coordinate tag lies in L; for a pair (A, B) this is B.
+
+@ ThmProjectionsOfPair | 3.104
+The first projection of the pair (A, B) is A and the second is B, for any classes A and B.
+
+@ DefDependentSum | 3.105
+Σ(B) is the class of pairs (a, b) where a is an index of B and b lies in B(a): the dependent sum of the classes B(a).
+
+@ ThmDependentSumPairs | 3.106
+The pair (x, y) lies in Σ(B) exactly when x is an index of B and y lies in B(x).
+
+@ ThmDependentSumProjections | 3.107
+Every element p of Σ(B) is the pair of its two projections, its first projection is an index of B, and its second projection lies in B at that index.
+
+@ ThmEvaluationAtUniquePair | 3.108
+If (x, y) is the only pair in f that starts with x, and y is a set, then the value f(x) is y.
+
+@ DefDependentProduct | 3.109
+Π(B) is the class of sets f of pairs from Σ(B) that give every index x of B exactly one value: the dependent functions.
+
+@ ThmDependentProductApplication | 3.110
+A dependent function f in Π(B) applied to an index x of B gives a value f(x) that lies in B(x), and (x, f(x)) is in f.
+
+@ ThmDependentProductLambda | 3.111
+A set t that gives every index x of B exactly one value, lying in B(x), becomes an element of Π(B) when cut down to Σ(B), and the result has the same values as t.
+
+@ ThmDependentProductExtensionality | 3.112
+Two elements of Π(B) that have the same value at every index of B are equal.
+
+@ DefFunctionSpace | 3.113
+Arrow(A, X) is the class of set functions from A to X: sets of pairs that give every element of A exactly one value in X.
+
+@ DefWClosed | 3.114
+WClosed(B, X) says that X contains every tree (r, s) with a label r of B whose subtree function s sends each branch of r into X.
+
+@ DefWType | 3.115
+WType(B) is the class of the elements that lie in every class closed under forming trees: the well-founded trees with labels from B and branches B(a).
+
+@ ThmWTypeIntroduction | 3.116
+If a is a label of B and f sends every branch of a to a tree in WType(B), then (a, f) is a tree in WType(B).
+
+@ ThmWTypeInduction | 3.117
+Every class that is closed under forming trees contains all of WType(B).
+
+@ ThmWTypeInversion | 3.118
+Every element of WType(B) is a tree (a, f) with a label a of B and a function f from the branches of a into WType(B).
+
 @ AxmMetaInstantiation | 4.01
 For every formula, what is provable for all v is provable for any term t substituted for v.
 
