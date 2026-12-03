@@ -51,9 +51,20 @@ if [ "${1:-}" = "--cancel" ]; then
       echo "cancelled ${run}"
     fi
   done
-  for p in $(pgrep -f "verify_kernels.sh|poly -q|check_references.py|check_html_links.py"); do
-    case "$(readlink "/proc/${p}/cwd" 2>/dev/null) $(tr '\0' ' ' < "/proc/${p}/cmdline" 2>/dev/null)" in
-      "${T}"/*|*" ${T}/"*) kill -- "-$(ps -o pgid= -p "${p}" | tr -d ' ')" 2>/dev/null ;;
+  # [WHY] Match only programs run from or on the testing clones, and never the caller's own
+  # process group: a shell whose command line merely mentions these paths matched before.
+  own="$(ps -o pgid= -p $$ | tr -d ' ')"
+  for p in $(pgrep -x "poly|timeout|python3|bash"); do
+    [ "${p}" = "$$" ] && continue
+    args="$(tr '\0' ' ' < "/proc/${p}/cmdline" 2>/dev/null)" || continue
+    case "${args}" in
+      *"verify_kernels.sh"*|"poly -q"*|*"/poly -q"*|*"check_references.py"*|*"check_html_links.py"*) ;;
+      *) continue ;;
+    esac
+    case "$(readlink "/proc/${p}/cwd" 2>/dev/null) ${args}" in
+      "${T}"/*|*"${T}/set_theory_prover/"*|*"${T}/obeliskproofassistant.github.io/"*)
+        g="$(ps -o pgid= -p "${p}" | tr -d ' ')"
+        [ -n "${g}" ] && [ "${g}" != "${own}" ] && kill -- "-${g}" 2>/dev/null ;;
     esac
   done
   exit 0
