@@ -15,14 +15,14 @@ struct
     lhs_class = fn _ => head name, rhs = fn _ => body}
   val good = define "GuardedMembership" (fn x => fn _ => And (set x) Top)
   val right_guard = define "RightGuardedMembership"
-    (fn x => fn _ => And (set (EInject (HC CpEmptySet))) (set x))
+    (fn x => fn _ => And (set (EInject (CHEmptySet))) (set x))
   val results = [
     ("either conjunct can guard the member", KernelDefinitions.is_registered
       (KernelDefinitions.def_name right_guard)),
     ("unrestricted universal membership is rejected", rejected (fn () => ignore
       (define "AllClassesMember" (fn _ => fn _ => Top)))),
     ("unrelated sethood does not guard the member", rejected (fn () => ignore
-      (define "WrongMemberGuard" (fn _ => fn _ => And (set (EInject (HC CpEmptySet))) Top)))),
+      (define "WrongMemberGuard" (fn _ => fn _ => And (set (EInject (CHEmptySet))) Top)))),
     ("a disjunctive guard is insufficient", rejected (fn () => ignore
       (define "OrMemberGuard" (fn x => fn _ => Or (set x) Top)))),
     ("guarded membership keeps its exact definition", KernelDefinitions.def_formula good =

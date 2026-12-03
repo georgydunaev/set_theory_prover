@@ -1842,7 +1842,7 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
         (
           (EVar v)
         ,
-          (EInject (HC (CpSets)))
+          (EInject (CHSets))
         )
         ))) 
       )
@@ -1892,51 +1892,6 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
     ^ (Colorise (ref IRed) ".")
     ^ (Truth.Expression.dStr (flagoff (innerflagoff new_dsz)) f)
   end
-  | CpEmptySet    => Colorise_Func_Const sEmptySet
-  | CpSets        => Colorise_Func_Const "V" (*"Sets"*)
-  | CpOn          => Colorise_Func_Const "On"
-  | CpOmega       => Colorise_Func_Const sOmega
-  | CpSingleton t     =>
-(**
-        "{"
-      ^ (Class.Expression.dStr (dsz:dStr.state) t)
-      ^ "}"
-**)
-        (Colorise (ref IGreen) "{")
-      ^ (Class.Expression.dStr (dsz:dStr.state) t)
-      ^ (Colorise (ref IGreen) "}")
-  | CpDom t     =>
-        (Colorise_Func_Symb "Dom")
-      ^ "("
-      ^ (Class.Expression.dStr (dsz:dStr.state) t)
-      ^ ")"
-  | CpPower t     =>
-        (Colorise_Func_Symb sPow)
-      ^ "("
-      ^ (Class.Expression.dStr (dsz:dStr.state) t)
-      ^ ")"
-  | CpBinUnion (t1,t2) => (
-        "("
-      ^ (Class.Expression.dStr (dsz:dStr.state) t1)
-      ^ sBinUnion
-      ^ (Class.Expression.dStr (dsz:dStr.state) t2)
-      ^ ")"
-    )
-  | CpBinInter (t1,t2) => (
-        "("
-      ^ (Class.Expression.dStr (dsz:dStr.state) t1)
-      ^ sBinInter
-      ^ (Class.Expression.dStr (dsz:dStr.state) t2)
-      ^ ")"
-    )
-  | CpUnion t     => (
-        sUnion
-      ^ (Class.Expression.dStr (dsz:dStr.state) t)
-    )
-  | CpInter t     => (
-        sInter
-      ^ (Class.Expression.dStr (dsz:dStr.state) t)
-    )
 (* [WHY] CpIf retired 2026-11-24 (typetheory.ML); EIf is printed by sion_dStr in 01_core_ast.ML.
   | CpIf (p,t1,t2) => (
       string_termantiq (SOME (ref Color_Off)) (
@@ -1961,45 +1916,21 @@ fun fntmpinv q = case q of LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVa
       *)
     )
 *)
-  | CpImage (t1,t2) => (
-        (Class.Expression.dStr (dsz:dStr.state) t1)
-      ^ (Colorise (ref IPurple) "[")
-      ^ (Class.Expression.dStr (dsz:dStr.state) t2)
-      ^ (Colorise (ref IPurple) "]")
-    )
-  | CpUPair (t1,t2) => (
-        (Colorise (ref IGreen) "{")
-      ^ (Class.Expression.dStr (dsz:dStr.state) t1)
-      ^ (Colorise (ref IGreen) ",")
-      ^ (Class.Expression.dStr (dsz:dStr.state) t2)
-      ^ (Colorise (ref IGreen) "}")
-    )
-  | CpOPair (t1,t2) => (
-        (Colorise (ref IGreen) "(")
-      ^ (Class.Expression.dStr (dsz:dStr.state) t1)
-      ^ (Colorise (ref IGreen) ",")
-      ^ (Class.Expression.dStr (dsz:dStr.state) t2)
-      ^ (Colorise (ref IGreen) ")")
-    )
-  | CpValOf (t1,t2) => (
-        (Class.Expression.dStr (dsz:dStr.state) t1)
-      ^ (Colorise (ref IPurple) "(")
-      ^ (Class.Expression.dStr (dsz:dStr.state) t2)
-      ^ (Colorise (ref IPurple) ")")
-    )
-  | CpCard t     =>
-        "|"
-      ^ (Class.Expression.dStr (dsz:dStr.state) t)
-      ^ "|"
   | CpSymbol (s, isInfix, vals) =>
       let
         val argStrs = List.map (Large.Obj.Expression.dStr dsz) vals
+        fun plain () =
+          case (isInfix, argStrs) of
+              (true, [a1, a2]) => "(" ^ a1 ^ " " ^ s ^ " " ^ a2 ^ ")"
+            | (true, [a1]) => "(" ^ a1 ^ " " ^ s ^ ")"
+            | (_, []) => s
+            | _ => s ^ "(" ^ String.concatWith "," argStrs ^ ")"
       in
-        case (isInfix, argStrs) of
-            (true, [a1, a2]) => "(" ^ a1 ^ " " ^ s ^ " " ^ a2 ^ ")"
-          | (true, [a1]) => "(" ^ a1 ^ " " ^ s ^ ")"
-          | (_, []) => s
-          | _ => s ^ "(" ^ String.concatWith "," argStrs ^ ")"
+        (* [WHY] D3: the look of a defined operator comes from libs/notation.ML. *)
+        case (symbol_notation_of s, argStrs) of
+            (SOME (Around ps), _) => (case symbol_around ps argStrs of SOME r => r | NONE => plain ())
+          | (SOME (Between g), [a1, a2]) => "(" ^ a1 ^ g ^ a2 ^ ")"
+          | _ => plain ()
       end
   | CpFV 
       (lme : Large_Term_Expre sion)
@@ -2593,15 +2524,18 @@ end
     | TpSymbol (s, isInfix, vals) =>
       let
         val argStrs = List.map (Large.Obj.Expression.dStr dsz) vals
+        fun plain () =
+          case (isInfix, argStrs) of
+              (true, [a1, a2]) => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb s ^ " " ^ a2)
+            | (true, [a1]) => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb s)
+            | (_, []) => Colorise_Pred_Symb s
+            | _ => Colorise_Pred_Symb s ^ "(" ^ String.concatWith "," argStrs ^ ")"
       in
-        case (isInfix, argStrs) of
-            (true, [a1, a2]) =>
-              (case symbol_notation_of s of
-                   SOME g => parenf innerflag (a1 ^ g ^ a2)
-                 | NONE => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb s ^ " " ^ a2))
-          | (true, [a1]) => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb s)
-          | (_, []) => Colorise_Pred_Symb s
-          | _ => Colorise_Pred_Symb s ^ "(" ^ String.concatWith "," argStrs ^ ")"
+        (* [WHY] D3: the look of a defined predicate comes from libs/notation.ML. *)
+        case (symbol_notation_of s, argStrs) of
+            (SOME (Between g), [a1, a2]) => parenf innerflag (a1 ^ g ^ a2)
+          | (SOME (Around ps), _) => (case symbol_around ps argStrs of SOME r => r | NONE => plain ())
+          | _ => plain ()
       end
   end
 );

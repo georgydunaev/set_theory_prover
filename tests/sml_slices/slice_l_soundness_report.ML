@@ -31,7 +31,7 @@ struct
   fun attempt (f : unit -> Thm) : bool = (ignore (f ()); true) handle _ => false
   fun eqf (a, b) = EInject (HP (TpEq (a, b)))
   fun impf (a, b) = EInject (HP (TpImpl (a, b)))
-  val emp = EInject (HC CpEmptySet)
+  val emp = EInject (CHEmptySet)
   val c0 = Ctx_EQuote (XCtx [])
   val top = EInject (HP TpTop)
   val x = EVar vx

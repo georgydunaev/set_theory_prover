@@ -573,19 +573,19 @@ datatype
     Cpc
   (**===========TEMPORARY:=============**)(*it can be deleted later*)
   (** Class constructors, which are useful for formulating axioms, just built-in: **)
-  | CpEmptySet
+  (* MIGRATED 2026-12-03 (D3): | CpEmptySet; now CpSymbol "EmptySet" (CHEmptySet) *)
   (** The class of all sets: **)
-  | CpSets
+  (* MIGRATED 2026-12-03 (D3): | CpSets; now CpSymbol "Sets" (CHSets) *)
   (** The class of all ordinals: **)
-  | CpOn
+  (* MIGRATED 2026-12-03 (D3): | CpOn; now CpSymbol "On" (CHOn) *)
   (** The class of all finite ordinals: **)
-  | CpOmega
+  (* MIGRATED 2026-12-03 (D3): | CpOmega; now CpSymbol "Omega" (CHOmega) *)
   (** Powerclass: **)
-  | CpPower of 'Class_EXPRESSION
+  (* MIGRATED 2026-12-03 (D3): | CpPower of 'Class_EXPRESSION; now CpSymbol "Power" (CHPower) *)
   (** Dom: **)
-  | CpDom of 'Class_EXPRESSION
+  (* MIGRATED 2026-12-03 (D3): | CpDom of 'Class_EXPRESSION; now CpSymbol "Dom" (CHDom) *)
   (** Singleton: **)
-  | CpSingleton of 'Class_EXPRESSION
+  (* MIGRATED 2026-12-03 (D3): | CpSingleton of 'Class_EXPRESSION; now CpSymbol "Singleton" (CHSingleton) *)
   (** IF-THEN-ELSE: retired 2026-11-24, see below.
   | CpIf of ('Truth_EXPRESSION(*_Expression*) * 'Class_EXPRESSION * 'Class_EXPRESSION)
   [WHY] Two class conditionals existed: this CpIf and the polymorphic EIf of the expression
@@ -593,23 +593,23 @@ datatype
   CpIf, so a parsed IF ... FI could not use them.  The conditional is now only EIf
   (docs/models/mktd1_model.tex, D4). **)
   (** Image of a functional class: **)
-  | CpImage of ('Class_EXPRESSION * 'Class_EXPRESSION)
+  (* MIGRATED 2026-12-03 (D3): | CpImage of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "Image" (CHImage) *)
   (** Unordered pair **)
-  | CpUPair of ('Class_EXPRESSION * 'Class_EXPRESSION)
+  (* MIGRATED 2026-12-03 (D3): | CpUPair of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "UPair" (CHUPair) *)
   (** Ordered pair **)
-  | CpOPair of ('Class_EXPRESSION * 'Class_EXPRESSION)
+  (* MIGRATED 2026-12-03 (D3): | CpOPair of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "OPair" (CHOPair) *)
   (** Value of a class-function/family: **)
-  | CpValOf of ('Class_EXPRESSION * 'Class_EXPRESSION)
+  (* MIGRATED 2026-12-03 (D3): | CpValOf of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "ValOf" (CHValOf) *)
   (** Binary intersection of a pair of classes: **)
-  | CpBinInter of ('Class_EXPRESSION * 'Class_EXPRESSION)
+  (* MIGRATED 2026-12-03 (D3): | CpBinInter of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "BinInter" (CHBinInter) *)
   (** Binary intersection of a pair of classes: **)
-  | CpBinUnion of ('Class_EXPRESSION * 'Class_EXPRESSION)
+  (* MIGRATED 2026-12-03 (D3): | CpBinUnion of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "BinUnion" (CHBinUnion) *)
   (** Intersection of a class: **)
-  | CpInter of 'Class_EXPRESSION
+  (* MIGRATED 2026-12-03 (D3): | CpInter of 'Class_EXPRESSION; now CpSymbol "Inter" (CHInter) *)
   (** Union of a class: **)
-  | CpUnion of 'Class_EXPRESSION
+  (* MIGRATED 2026-12-03 (D3): | CpUnion of 'Class_EXPRESSION; now CpSymbol "Union" (CHUnion) *)
   (** Cardinality of a class: **)
-  | CpCard  of 'Class_EXPRESSION
+  (* MIGRATED 2026-12-03 (D3): | CpCard  of 'Class_EXPRESSION; now CpSymbol "Cardinality" (CHCard) *)
   (** User-defined conservative class constant/operator symbol: **)
   | CpSymbol of (string * bool * 'VALUE list)
   (* etc *)

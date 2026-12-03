@@ -27,23 +27,23 @@ use "html_common.ML";
    "in" is membership in .nbg sources, but "let ... in" on the MKTD1 pages, so it is overridden here. *)
 val nbg_extra_word_symbols : (string * string * string * string) list = [
   ("in", "symbols/in-pred.html", "Class membership relation / let scope (in)", "\\in"),
-  ("ValOf", "symbols/valof-op.html", "Evaluation of a function/family (ValOf, AST constructor: CpValOf)", "\\mathsf{ValOf}"),
-  ("Image", "symbols/image-op.html", "Relational image f[A] (Image, AST constructor: CpImage)", "\\mathsf{Image}"),
+  ("ValOf", "symbols/valof-op.html", "Evaluation of a function/family (ValOf, AST constructor: CpSymbol ValOf)", "\\mathsf{ValOf}"),
+  ("Image", "symbols/image-op.html", "Relational image f[A] (Image, AST constructor: CpSymbol Image)", "\\mathsf{Image}"),
   ("IsSet", "symbols/set-pred.html", "Sethood predicate IsSet(x) (AST constructor: TpSet)", "\\mathsf{IsSet}"),
   ("IsProper", "symbols/proper-pred.html", "Proper class predicate IsProper (MKTD1 head: TpSymbol \"proper\")", "\\mathsf{IsProper}"),
-  ("UnivV", "symbols/universal-class-const.html", "Universal class V (AST constructor: CpSets)", "\\mathbf{V}"),
-  ("EmptySet", "symbols/emptyset-const.html", "Empty set / class (AST constructor: CpEmptySet)", "\\emptyset"),
-  ("UPair", "symbols/upair-op.html", "Unordered pair {x, y} (AST constructor: CpUPair)", "\\mathsf{UPair}"),
-  ("Singleton", "symbols/singleton-op.html", "Singleton class {x} (AST constructor: CpSingleton)", "\\mathsf{Singleton}"),
+  ("UnivV", "symbols/universal-class-const.html", "Universal class V (MKTD1 head: CpSymbol \"Sets\")", "\\mathbf{V}"),
+  ("EmptySet", "symbols/emptyset-const.html", "Empty set / class (MKTD1 head: CpSymbol \"EmptySet\")", "\\emptyset"),
+  ("UPair", "symbols/upair-op.html", "Unordered pair {x, y} (MKTD1 head: CpSymbol \"UPair\")", "\\mathsf{UPair}"),
+  ("Singleton", "symbols/singleton-op.html", "Singleton class {x} (MKTD1 head: CpSymbol \"Singleton\")", "\\mathsf{Singleton}"),
   ("Subset", "symbols/sub-pred.html", "Subclass relation (MKTD1 head: TpSymbol \"Sub\")", "\\subseteq"),
-  ("BinUnion", "symbols/binunion-op.html", "Binary union of classes (AST constructor: CpBinUnion)", "\\cup"),
-  ("BinInter", "symbols/bininter-op.html", "Binary intersection of classes (AST constructor: CpBinInter)", "\\cap"),
-  ("UnaryUnion", "symbols/bigunion-op.html", "Unary union of a class (AST constructor: CpUnion)", "\\bigcup"),
-  ("UnaryInter", "symbols/biginter-op.html", "Unary intersection of a class (AST constructor: CpInter)", "\\bigcap"),
-  ("DunaevPair", "symbols/opair-op.html", "Dunaev ordered pair / class-list cons (AST constructor: CpOPair)", "\\mathsf{DunaevPair}"),
+  ("BinUnion", "symbols/binunion-op.html", "Binary union of classes (MKTD1 head: CpSymbol \"BinUnion\")", "\\cup"),
+  ("BinInter", "symbols/bininter-op.html", "Binary intersection of classes (MKTD1 head: CpSymbol \"BinInter\")", "\\cap"),
+  ("UnaryUnion", "symbols/bigunion-op.html", "Unary union of a class (MKTD1 head: CpSymbol \"Union\")", "\\bigcup"),
+  ("UnaryInter", "symbols/biginter-op.html", "Unary intersection of a class (MKTD1 head: CpSymbol \"Inter\")", "\\bigcap"),
+  ("DunaevPair", "symbols/opair-op.html", "Dunaev ordered pair / class-list cons (MKTD1 head: CpSymbol \"OPair\")", "\\mathsf{DunaevPair}"),
   ("DunaevPr1", "symbols/pr1-op.html", "First projection of Dunaev pair (pr1)", "\\mathrm{pr}_1"),
   ("DunaevPr2", "symbols/pr2-op.html", "Second projection of Dunaev pair (pr2)", "\\mathrm{pr}_2"),
-  ("Omega", "symbols/omega-const.html", "Smallest successor-inductive ordinal (omega, AST constructor: CpOmega)", "\\omega"),
+  ("Omega", "symbols/omega-const.html", "Smallest successor-inductive ordinal (omega, AST constructor: CpSymbol Omega)", "\\omega"),
   ("fst", "symbols/fst-op.html", "First projection of Sigma pair (fst)", "\\mathsf{fst}"),
   ("snd", "symbols/snd-op.html", "Second projection of Sigma pair (snd)", "\\mathsf{snd}"),
   ("refl", "symbols/eq-pred.html", "Reflexivity witness of identity type (refl)", "\\mathsf{refl}"),
@@ -51,7 +51,7 @@ val nbg_extra_word_symbols : (string * string * string * string) list = [
   ("SuccOrd", "symbols/binunion-op.html", "Ordinal successor x U {x} (SuccOrd)", "\\mathsf{SuccOrd}"),
   ("succ", "symbols/omega-const.html", "Peano successor operator (succ)", "\\mathsf{succ}"),
   ("nat_rec", "symbols/omega-const.html", "Peano natural number recursor (nat_rec)", "\\mathsf{nat\\_rec}"),
-  ("CardOf", "symbols/card-op.html", "Cardinality assignment operator (CardOf, AST constructor: CpCard)", "\\mathsf{CardOf}"),
+  ("CardOf", "symbols/card-op.html", "Cardinality assignment operator (CardOf, AST constructor: CpSymbol Cardinality)", "\\mathsf{CardOf}"),
   ("SymDiff", "symbols/binunion-op.html", "Symmetric difference operator A \\triangle B (SymDiff)", "\\mathrm{SymDiff}"),
   ("IdMor", "symbols/func-pred.html", "Identity morphism operator id_A (IdMor)", "\\mathrm{IdMor}"),
   ("Universe", "symbols/universe-pred.html", "Grothendieck/Tarski universe predicate (AST constructor: TpUniverse)", "\\mathsf{Universe}"),
@@ -197,7 +197,7 @@ fun linkify_unicode_html_base base_href s =
                        ("Class comprehension separator | in { x | " ^ gGreekKaiSymbol ^ " } (AST constructor: CpKappa, binder)"))
                   | _ =>
                       ("symbols/card-op.html",
-                       "Cardinality / equinumerosity |C| (AST constructor: CpCard, functional symbol)")
+                       "Cardinality / equinumerosity |C| (AST constructor: CpSymbol Cardinality, functional symbol)")
             in
               loop (i + 1) bstack (wrap_link href title "|" :: acc)
             end

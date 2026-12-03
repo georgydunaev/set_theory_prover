@@ -14,7 +14,7 @@ struct
     name = "ExampleChooseSet", params = params, extra_bound = [],
     lhs = head "ExampleChooseSet", condition = unary set,
     when_true = unary (fn x => x),
-    when_false = fn _ => fn _ => EInject (HC CpEmptySet)}
+    when_false = fn _ => fn _ => EInject (CHEmptySet)}
   val true_branch = GuardedDefinitions.unfold_true choose_set [x]
   val false_branch = GuardedDefinitions.unfold_false choose_set [x]
 

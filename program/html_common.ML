@@ -149,18 +149,18 @@ val sCode = (gModifierSmallC ^ gModifierSmallO ^ gModifierSmallD ^ gModifierSmal
    symbol: (text, link, hover title, LaTeX).  Lookups take the first match, so order matters for
    the prefix-matched operators (longer patterns first). *)
 val shared_word_symbols : (string * string * string * string) list = [
-  ("valOf",          "symbols/valof-op.html", "Evaluation of a function/family (Constructor: HC (CpValOf ...))", "\\mathsf{valOf}"),
+  ("valOf",          "symbols/valof-op.html", "Evaluation of a function/family (Constructor: HC (CpSymbol (\"ValOf\", ...)))", "\\mathsf{valOf}"),
   ("mu_A",           "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation (mu_A : A.Expression -> Class.Expression)", "\\mu_A"),
   ("Model",          "symbols/model-const.html", "Inner set model constant (Model)", "\\mathsf{Model}"),
   ("Class",          "symbols/class-type.html", "Default Type Class (universal conglomerate / constant-true predicate on classes)", "\\mathsf{Class}"),
   ("Set",            "symbols/set-pred.html", "Is a set unary predicate symbol (Constructor: HP (TpSet ...))", "\\mathsf{Set}"),
   ("set",            "symbols/set-pred.html", "Is a set unary predicate symbol (Constructor: HP (TpSet ...))", "\\mathsf{set}"),
   ("proper",         "symbols/proper-pred.html", "Is a proper class unary predicate symbol (Constructor: HP (TpSymbol (\"proper\", ...)))", "\\mathsf{proper}"),
-  ("V",              "symbols/universal-class-const.html", "Universal class V constant (Constructor: HC CpSets)", "\\mathbf{V}"),
+  ("V",              "symbols/universal-class-const.html", "Universal class V constant (Constructor: HC (CpSymbol (\"Sets\", ...)))", "\\mathbf{V}"),
   ("Tr",             "symbols/trans-pred.html", "Transitivity unary predicate symbol (Constructor: HP (TpSymbol (\"Tr\", ...)))", "\\mathrm{Tr}"),
   ("Ord",            "symbols/ord-pred.html", "Ordinality unary predicate symbol (Constructor: HP (TpSymbol (\"Ord\", ...)))", "\\mathrm{Ord}"),
-  ("On",             "symbols/on-const.html", "Class of all ordinal sets On constant (Constructor: HC CpOn)", "\\mathbf{On}"),
-  ("Dom",            "symbols/dom-op.html", "Domain unary functional symbol (Constructor: HC (CpDom ...))", "\\mathrm{Dom}"),
+  ("On",             "symbols/on-const.html", "Class of all ordinal sets On constant (Constructor: HC (CpSymbol (\"On\", ...)))", "\\mathbf{On}"),
+  ("Dom",            "symbols/dom-op.html", "Domain unary functional symbol (Constructor: HC (CpSymbol (\"Dom\", ...)))", "\\mathrm{Dom}"),
   ("IF",             "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol (Constructor: EIf)", "\\mathbf{IF}"),
   ("THEN",           "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol (Constructor: EIf)", "\\mathbf{THEN}"),
   ("ELSE",           "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol (Constructor: EIf)", "\\mathbf{ELSE}"),
@@ -305,8 +305,8 @@ val shared_utf8_operators : (string * string * string * string) list = [
   (gMathSansSerifItalicCapF,  "symbols/theory-fau.html", "Non-r.e. Theory F of the Intended Model (Constructor: HI IpFau)", "\\mathcal{F}"),
   (gMathSansSerifItalicCapE,  "symbols/theory-eau.html", "Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
   (gMathSansSerifItalicCapW,  "symbols/theory-wau.html", "Schematic Formal Theory Variable W (W : Theory)", "\\mathcal{W}"),
-  (gMathScriptCapV,  "symbols/universal-class-const.html", "Universal class of all sets V (Constructor: HC CpSets)", "\\mathcal{V}"),
-  (gMathScriptCapP,  "symbols/power-op.html", "Powerclass / Exponent unary functional symbol (Constructor: HC (CpPower ...))", "\\mathcal{P}"),
+  (gMathScriptCapV,  "symbols/universal-class-const.html", "Universal class of all sets V (Constructor: HC (CpSymbol (\"Sets\", ...)))", "\\mathcal{V}"),
+  (gMathScriptCapP,  "symbols/power-op.html", "Powerclass / Exponent unary functional symbol (Constructor: HC (CpSymbol (\"Power\", ...)))", "\\mathcal{P}"),
   (gMathBoldSmallAlpha,  "symbols/formula-metavariables.html", ("Formula variable alpha (" ^ gMathBoldSmallAlpha ^ " : Fm)"), "\\boldsymbol{\\alpha}"),
   (gMathBoldSmallBeta,  "symbols/formula-metavariables.html", ("Formula variable beta (" ^ gMathBoldSmallBeta ^ " : Fm)"), "\\boldsymbol{\\beta}"),
   (gMathBoldSmallGamma,  "symbols/formula-metavariables.html", ("Formula variable gamma (" ^ gMathBoldSmallGamma ^ " : Fm)"), "\\boldsymbol{\\gamma}"),
@@ -350,11 +350,11 @@ val shared_utf8_operators : (string * string * string * string) list = [
   (gElementOf,      "symbols/in-pred.html", "Class membership binary predicate symbol (Constructor: HP (TpIn ...))", "\\in"),
   (gNotAnElementOf,      "symbols/notin-pred.html", "Negated class membership binary predicate symbol", "\\notin"),
   (gSubsetOfOrEqualTo,      "symbols/sub-pred.html", "Subclass inclusion binary predicate symbol (Constructor: HP (TpSymbol (\"Sub\", ...)))", "\\subseteq"),
-  (gEmptySet,      "symbols/emptyset-const.html", "Empty set / empty class constant (Constructor: HC CpEmptySet)", "\\emptyset"),
-  (gNAryUnion,      "symbols/bigunion-op.html", "Unary union functional symbol (Constructor: HC (CpUnion ...))", "\\bigcup"),
-  (gNAryIntersection,      "symbols/biginter-op.html", "Unary intersection functional symbol (Constructor: HC (CpInter ...))", "\\bigcap"),
-  (gUnion,      "symbols/binunion-op.html", "Binary union functional symbol (Constructor: HC (CpBinUnion ...))", "\\cup"),
-  (gIntersection,      "symbols/bininter-op.html", "Binary intersection functional symbol (Constructor: HC (CpBinInter ...))", "\\cap"),
+  (gEmptySet,      "symbols/emptyset-const.html", "Empty set / empty class constant (Constructor: HC (CpSymbol (\"EmptySet\", ...)))", "\\emptyset"),
+  (gNAryUnion,      "symbols/bigunion-op.html", "Unary union functional symbol (Constructor: HC (CpSymbol (\"Union\", ...)))", "\\bigcup"),
+  (gNAryIntersection,      "symbols/biginter-op.html", "Unary intersection functional symbol (Constructor: HC (CpSymbol (\"Inter\", ...)))", "\\bigcap"),
+  (gUnion,      "symbols/binunion-op.html", "Binary union functional symbol (Constructor: HC (CpSymbol (\"BinUnion\", ...)))", "\\cup"),
+  (gIntersection,      "symbols/bininter-op.html", "Binary intersection functional symbol (Constructor: HC (CpSymbol (\"BinInter\", ...)))", "\\cap"),
   (gRightTack,      "symbols/turnstile-derivability.html", "Formal derivability turnstile predicate symbol (Constructor: HP (TpHolds (ApStmt ...)))", "\\vdash"),
   ((gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal), "symbols/turnstile-derivability.html", "Gentzen horizontal inference bar separating rule premises (above) from conclusion (below)", "\\dfrac"),
   (gPrecedesAboveSingleLineEqualsSign,      "symbols/card-leq-pred.html", "Less than or equal in cardinality predicate symbol (Constructor: HP (TpSymbol (\"LessEq\", ...)))", "\\preceq"),
@@ -367,7 +367,7 @@ val shared_utf8_operators : (string * string * string * string) list = [
   (gGreekSmallIota,          "symbols/iota-binder.html", "Definite description binder (Constructor: HC (CpIota ...))", "\\iota"),
   (gGreekSmallEpsilon,          "symbols/eps-binder.html", "Hilbert epsilon choice binder (Constructor: HC (CpEps ...))", "\\varepsilon"),
   (gGreekSmallKappa,          "symbols/class-comprehension.html", "Class comprehension binder { x | phi } (Constructor: HC (CpKappa ...))", "\\kappa"),
-  (gGreekSmallOmega,          "symbols/omega-const.html", "Smallest successor-inductive ordinal and subseteq-minimal successor-inductive class (Constructor: HC CpOmega)", "\\omega"),
+  (gGreekSmallOmega,          "symbols/omega-const.html", "Smallest successor-inductive ordinal and subseteq-minimal successor-inductive class (Constructor: HC (CpSymbol (\"Omega\", ...)))", "\\omega"),
   (gNotSign,          "symbols/neg-conn.html", "Logical negation connective (Constructor: HP (TpNeg ...))", "\\neg"),
   ("[]",                "symbols/empty-list-const.html", "Empty hypothesis context []", "[\\,]"),
   ("{",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi } (Constructor: HC (CpKappa ...))", "\\{"),
@@ -401,7 +401,7 @@ fun match_prefix_list s i [] = NONE
           match_prefix_list s i rest
       end;
 
-(* Contextual mixfix scanner for { ... | ... } (CpKappa), {a, b} (CpUPair), {a} (CpSingleton) *)
+(* Contextual mixfix scanner for { ... | ... } (CpKappa), {a, b} (CpSymbol UPair), {a} (CpSymbol Singleton) *)
 datatype brace_kind = BraceComprehension | BraceUPair | BraceSingleton;
 
 fun scan_brace_kind s j len depth has_bar has_comma =
@@ -453,11 +453,11 @@ fun brace_kind_meta BraceComprehension =
        "\\{", " \\mid ", "\\}")
   | brace_kind_meta BraceUPair =
       ("symbols/upair-op.html",
-       "Unordered pair {a, b} (AST constructor: CpUPair, functional symbol)",
+       "Unordered pair {a, b} (AST constructor: CpSymbol UPair, functional symbol)",
        "\\{", " \\mid ", "\\}")
   | brace_kind_meta BraceSingleton =
       ("symbols/singleton-op.html",
-       "Singleton set {a} (AST constructor: CpSingleton, functional symbol)",
+       "Singleton set {a} (AST constructor: CpSymbol Singleton, functional symbol)",
        "\\{", " \\mid ", "\\}");
 
 (* Deterministic Git Commit Hash & Commit Timestamp Helpers (#8082, #8086) *)

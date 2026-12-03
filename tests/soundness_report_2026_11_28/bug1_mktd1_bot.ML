@@ -1,6 +1,6 @@
 local open GlobVar in
 fun eqf (a, b) = EInject (HP (TpEq (a, b)))
-val emp = EInject (HC CpEmptySet)
+val emp = EInject (CHEmptySet)
 val c0 = Ctx_EQuote (XCtx [])
 fun ps th = Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th)
 fun show n th = print ("@@" ^ n ^ ": " ^ ps th ^ "\n")

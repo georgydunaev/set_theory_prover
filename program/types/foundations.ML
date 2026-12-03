@@ -1273,8 +1273,7 @@ fun class_comprehension_rul () = (
           locavari
         )
       (*
-      (EInject (HC (CpSets
-      )))
+      (EInject (CHSets))
       *)
       ,
         (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
@@ -1695,8 +1694,7 @@ fun empty_set_def_fm () = (
     val f : Truth.Expression = (
       (EInject (HP (TpEq
       (
-      (EInject (HC (CpEmptySet
-      )))
+      (EInject (CHEmptySet))
       ,
       (EInject (HC (CpKappa ((*EInject*) ((*HQuote*)
       
@@ -1726,8 +1724,7 @@ fun universal_class_def_fm () = (
     val f : Truth.Expression = (
       (EInject (HP (TpEq
       (
-      (EInject (HC (CpSets
-      )))
+      (EInject (CHSets))
       ,
       (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
 (**
@@ -1843,7 +1840,7 @@ fun emptyset_is_subclass_thm_fm () = (
 
     val emptysubx : Truth.Expression = (
       (EInject (HPSub (
-        (EInject (HC (CpEmptySet)))
+        (EInject (CHEmptySet))
       ,
         (EVar vX)
       )))
@@ -1857,7 +1854,7 @@ fun emptyset_is_subclass_thm_fm () = (
     val vx = Name "x": Variable;
     val TClass
             = (EInject (HHI OClass)) : Huge_Col_Expre sion;
-    val ... = (EInject (HC (CpEmptySet))) : Class_Expre sion;
+    val ... = (EInject (CHEmptySet)) : Class_Expre sion;
     val ... = (EVar vx) : Class_Expre sion;
     **)
 
@@ -2281,11 +2278,9 @@ fun powerful_def_fm () = (
       ,
         (EInject (HP (TpIn
         (
-          (EInject (HC (CpPower
-            (
+          (EInject (CHPower (
               (EVar vB)
-            )
-          )))
+            )))
         ,
           (EVar vU)
         )
@@ -2354,13 +2349,11 @@ fun pairful_def_fm () = (
       ,
         (EInject (HP (TpIn
         (
-          (EInject (HC (CpUPair
-            (
+          (EInject (CHUPair (
               (EVar vA)
             ,
               (EVar vB)
-            )
-          )))
+            )))
         ,
           (EVar vU)
         )
@@ -2456,7 +2449,7 @@ fun universe_def_entry_fm () = (
     (
       (EInject (HP (TpIn
       (
-        eOmega (*(EInject (HC (CpOmega)))*)
+        eOmega (*(EInject (CHOmega))*)
       ,
         (EVar vU)
       )
@@ -2853,9 +2846,7 @@ fun unary_IU_def_fm_f arCpU arTpE arTpAnd _ () = (
     open GlobVar;
 
     val lhs = (
-      (EInject (HC (arCpU 
-        (EVar vK)
-      )))
+      (EInject (arCpU (EVar vK)))
     );
 
     val xiny = (
@@ -2935,11 +2926,11 @@ fun unary_IU_def_fm_f arCpU arTpE arTpAnd _ () = (
 );
 
 fun unary_union_def_fm () = (
-  unary_IU_def_fm_f CpUnion TpExis TpAnd  "Union"        ()
+  unary_IU_def_fm_f CHUnion TpExis TpAnd  "Union"        ()
 );
 
 fun unary_intersection_def_fm () = (
-  unary_IU_def_fm_f CpInter TpFora TpImpl "Intersection" ()
+  unary_IU_def_fm_f CHInter TpFora TpImpl "Intersection" ()
 );
 
 
@@ -2948,18 +2939,14 @@ fun big_domain_def_entry_fm () = (
     open GlobVar;
 
     val lhs = (
-      (EInject (HC (CpDom 
-        (EVar vF)
-      )))
+      (EInject (CHDom (EVar vF)))
     );
 
     val pa = (
-      (EInject (HC (CpOPair
-      (
+      (EInject (CHOPair (
         (EVar vx)
       ,
         (EVar vb)
-      )
       )))
     );
 
@@ -3155,7 +3142,7 @@ fun on_def_entry_fm () = (
     val f : Truth.Expression = (
       (EInject (HP (TpEq
         (
-          (EInject (HC (CpOn  )))
+          (EInject (CHOn))
         ,
           (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
             (Fm_LBound_id (LBound_id ((**AnyBind**)
@@ -3182,7 +3169,7 @@ fun on_ord_thm_entry_fm () = (
     open GlobVar;
     val f : Truth.Expression = (
       (EInject (HPOrd (
-          (EInject (HC (CpOn  )))
+          (EInject (CHOn))
         )))
     );
   in
@@ -3197,7 +3184,7 @@ fun v_universe_thm_entry_fm () = (
     val f : Truth.Expression = (
       (EInject (HP (TpUniverse
         (
-          (EInject (HC (CpSets  )))
+          (EInject (CHSets))
         )
       )))
     );
@@ -3335,7 +3322,7 @@ val (
     val th_5_tight = def_to_intro (inst (lo_class eSets) (TightDef lvU lvB)) tg6
 
     (* 6. (V Pairful) *)
-    val upair_AB = EInject (HC (CpUPair (ctA, ctB)))
+    val upair_AB = EInject (CHUPair (ctA, ctB))
     val fm_A_in_V = In ctA eSets
     val fm_AB_in_V = And fm_A_in_V fm_B_in_V
     val fm_upair_in_V = In upair_AB eSets
@@ -3398,18 +3385,14 @@ fun card_def_entry_fm () = (
     open GlobVar;
 
     val ant = (
-      (EInject (HC (CpCard
-        (EVar vK)
-      )))
+      (EInject (CHCard (EVar vK)))
     );
 
     val kon = (
-      (EInject (HC (CpBinInter
-      (
-        (EInject (HC (CpOn)))
+      (EInject (CHBinInter (
+        (EInject (CHOn))
       ,
-        (EInject (HC (CpInter
-        (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
+        (EInject (CHInter (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
 
 (Fm_LBound_id (LBound_id ((**AnyBind**)
       (
@@ -3422,7 +3405,7 @@ fun card_def_entry_fm () = (
           (
             (EVar va)
           ,
-            (EInject (HC (CpOn)))
+            (EInject (CHOn))
           )
           )))
         ,
@@ -3438,11 +3421,7 @@ fun card_def_entry_fm () = (
       )
 )))
 
-        )))))
-        )))
-      )
-
-
+        )))))))
       )))
     );
 
@@ -3526,21 +3505,17 @@ fun is_set_valued_def_entry_fm () = (
           (
             (EVar vx)
           ,
-            (EInject (HC (CpDom
-              (EVar vF)
-            )))
+            (EInject (CHDom (EVar vF)))
           )
           )))
     );
 
     val con1 = (
           (EInject (HP (TpSet
-          (EInject (HC (CpValOf
-          (
+          (EInject (CHValOf (
             (EVar vF)
           ,
             (EVar vx)
-          )
           )))
           )))
     );
@@ -3592,35 +3567,27 @@ fun has_concentrated_def_entry_fm () = (
           (
             (EVar vx)
           ,
-            (EInject (HC (CpDom
-              (EVar vF)
-            )))
+            (EInject (CHDom (EVar vF)))
           )
           )))
     );
 
     val con1 = (
           (EInject (HP (TpSet
-          (EInject (HC (CpValOf
-          (
+          (EInject (CHValOf (
             (EVar vF)
           ,
             (EVar vx)
-          )
           )))
           )))
     );
 
 (*** WRONG
     val con2 = (
-          (EInject (HPSingleton (EInject (HC (CpImage
-          (
+          (EInject (HPSingleton (EInject (CHImage (
             (EVar vF)
           ,
-            (EInject (HC (CpSingleton
-              (EVar vx)
-            )))
-          )
+            (EInject (CHSingleton (EVar vx)))
           )))))
     );
 ***)
@@ -3637,12 +3604,10 @@ fun has_concentrated_def_entry_fm () = (
 
             (EInject (HP (TpIn
             (
-              (EInject (HC (CpOPair
-              (
+              (EInject (CHOPair (
                 (EVar vx)
               ,
                 (EVar vy)
-              )
               )))
             ,
               (EVar vF)
@@ -3706,20 +3671,16 @@ fun flat_def_entry_fm () = (
           (
             (EVar vx)
           ,
-            (EInject (HC (CpDom
-              (EVar vF)
-            )))
+            (EInject (CHDom (EVar vF)))
           )
           )))
     );
 
     val con1 = (
-          (EInject (HPProper (EInject (HC (CpValOf
-          (
+          (EInject (HPProper (EInject (CHValOf (
             (EVar vF)
           ,
             (EVar vx)
-          )
           )))))
     );
 
@@ -3731,12 +3692,10 @@ fun flat_def_entry_fm () = (
           (
             (EInject (HP (TpIn
             (
-              (EInject (HC (CpOPair
-              (
+              (EInject (CHOPair (
                 (EVar vx)
               ,
                 (EVar vb)
-              )
               )))
             ,
               (EVar vF)
@@ -3935,7 +3894,7 @@ fun injective_def_entry_fm () = (
             (
               (EVar vx)
             ,
-              (EInject (HC (CpDom (EVar vF))))
+              (EInject (CHDom (EVar vF)))
             )
             )))
           ,
@@ -3943,7 +3902,7 @@ fun injective_def_entry_fm () = (
             (
               (EVar vy)
             ,
-              (EInject (HC (CpDom (EVar vF))))
+              (EInject (CHDom (EVar vF)))
             )
             )))
           )
@@ -3951,20 +3910,16 @@ fun injective_def_entry_fm () = (
         ,
           (EInject (HP (TpEq
           (
-            (EInject (HC (CpValOf
-            (
+            (EInject (CHValOf (
               (EVar vF)
             ,
               (EVar vx)
-            )
             )))
           ,
-            (EInject (HC (CpValOf
-            (
+            (EInject (CHValOf (
               (EVar vF)
             ,
               (EVar vy)
-            )
             )))
           )
           )))
@@ -4140,12 +4095,10 @@ fun value_def_entry_fm () = (
     open GlobVar;
 
     val ant = (
-            (EInject (HC (CpValOf
-            (
+            (EInject (CHValOf (
               (EVar vF)
             ,
               (EVar va)
-            )
             )))
     );
 
@@ -4153,12 +4106,10 @@ fun value_def_entry_fm () = (
       Exis (TyVariable_id (vs,TClass)) 
       (EInject (HP (TpIn
       (
-        (EInject (HC (CpOPair
-        (
+        (EInject (CHOPair (
           (EVar va)
         ,
           (EVar vs)
-        )
         )))
       ,
         (EVar vF)
@@ -4167,8 +4118,7 @@ fun value_def_entry_fm () = (
     );
     
     val valu = (
-        (EInject (HC (CpUnion
-        (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
+        (EInject (CHUnion (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
 
 (Fm_LBound_id (LBound_id ((**AnyBind**)
       (
@@ -4177,12 +4127,10 @@ fun value_def_entry_fm () = (
         ((*EInject*) ((*HQuote*)
         (EInject (HP (TpIn
         (
-          (EInject (HC (CpOPair
-          (
+          (EInject (CHOPair (
             (EVar va)
           ,
             (EVar vs)
-          )
           )))
         ,
           (EVar vF)
@@ -4191,8 +4139,7 @@ fun value_def_entry_fm () = (
         ))
       )
 )))
-        )))))
-        )))
+        )))))))
     );
 
     (* Upgraded to first-class decoupled 'a_expression constructor EIf *)
@@ -4221,12 +4168,10 @@ fun image_def_entry_fm () = (
     open GlobVar;
 
     val ant = (
-      (EInject (HC (CpImage
-      (
+      (EInject (CHImage (
         (EVar vf)
       ,
         (EVar vA)
-      )
       )))
     );
     
@@ -4251,12 +4196,10 @@ fun image_def_entry_fm () = (
         ,
           (EInject (HP (TpEq
           (
-            (EInject (HC (CpValOf
-            (
+            (EInject (CHValOf (
               (EVar vf)
             ,
               (EVar va)
-            )
             )))
           ,
             (EVar vb)
@@ -4400,7 +4343,7 @@ fun family_eval_thm_entry_fm () = (
           (
             (EVar vx)
           ,
-            (EInject (HC (CpDom (EVar vF))))
+            (EInject (CHDom (EVar vF)))
           )
           )))
         )
@@ -4408,10 +4351,9 @@ fun family_eval_thm_entry_fm () = (
       ,
         (EInject (HP (TpEq
         (
-          (EInject (HC (CpValOf (EVar vF, EVar vx))))
+          (EInject (CHValOf (EVar vF, EVar vx)))
         ,
-          (EInject (HC (CpUnion
-          (
+          (EInject (CHUnion (
             (EInject (HC (CpKappa
             (Fm_LBound_id (LBound_id
             (
@@ -4419,7 +4361,7 @@ fun family_eval_thm_entry_fm () = (
             ,
               (EInject (HP (TpIn
               (
-                (EInject (HC (CpOPair (EVar vx, EVar vs))))
+                (EInject (CHOPair (EVar vx, EVar vs)))
               ,
                 (EVar vF)
               )
@@ -4427,7 +4369,6 @@ fun family_eval_thm_entry_fm () = (
             )
             ))
             )))
-          )
           )))
         )
         )))
@@ -4467,7 +4408,7 @@ fun sigma_model_def_entry_fm () = (
             (
               (EVar vx)
             ,
-              (EInject (HC (CpDom (EVar vB))))
+              (EInject (CHDom (EVar vB)))
             )
             )))
           ,
@@ -4475,7 +4416,7 @@ fun sigma_model_def_entry_fm () = (
             (
               (EVar vy)
             ,
-              (EInject (HC (CpValOf (EVar vB, EVar vx))))
+              (EInject (CHValOf (EVar vB, EVar vx)))
             )
             )))
           )
@@ -4483,7 +4424,7 @@ fun sigma_model_def_entry_fm () = (
         ,
           (EInject (HP (TpIn
           (
-            (EInject (HC (CpOPair (EVar vx, EVar vy))))
+            (EInject (CHOPair (EVar vx, EVar vy)))
           ,
             (EInject (HC (CpKappa
             (Fm_LBound_id (LBound_id
@@ -4498,7 +4439,7 @@ fun sigma_model_def_entry_fm () = (
                 (
                   (EVar vs)
                 ,
-                  (EInject (HC (CpOPair (EVar va, EVar vb))))
+                  (EInject (CHOPair (EVar va, EVar vb)))
                 )
                 )))
               ,
@@ -4508,7 +4449,7 @@ fun sigma_model_def_entry_fm () = (
                   (
                     (EVar va)
                   ,
-                    (EInject (HC (CpDom (EVar vB))))
+                    (EInject (CHDom (EVar vB)))
                   )
                   )))
                 ,
@@ -4516,7 +4457,7 @@ fun sigma_model_def_entry_fm () = (
                   (
                     (EVar vb)
                   ,
-                    (EInject (HC (CpValOf (EVar vB, EVar va))))
+                    (EInject (CHValOf (EVar vB, EVar va)))
                   )
                   )))
                 )
@@ -4568,9 +4509,9 @@ fun pi_predicate_model_def_entry_fm () = (
             (
               (EInject (HP (TpEq
               (
-                (EInject (HC (CpDom (EVar vf))))
+                (EInject (CHDom (EVar vf)))
               ,
-                (EInject (HC (CpDom (EVar vB))))
+                (EInject (CHDom (EVar vB)))
               )
               )))
             ,
@@ -4583,15 +4524,15 @@ fun pi_predicate_model_def_entry_fm () = (
                   (
                     (EVar vu)
                   ,
-                    (EInject (HC (CpDom (EVar vB))))
+                    (EInject (CHDom (EVar vB)))
                   )
                   )))
                 ,
                   (EInject (HP (TpIn
                   (
-                    (EInject (HC (CpValOf (EVar vf, EVar vu))))
+                    (EInject (CHValOf (EVar vf, EVar vu)))
                   ,
-                    (EInject (HC (CpValOf (EVar vB, EVar vu))))
+                    (EInject (CHValOf (EVar vB, EVar vu)))
                   )
                   )))
                 )
@@ -4614,15 +4555,15 @@ fun pi_predicate_model_def_entry_fm () = (
             (
               (EVar vx)
             ,
-              (EInject (HC (CpDom (EVar vB))))
+              (EInject (CHDom (EVar vB)))
             )
             )))
           ,
             (EInject (HP (TpIn
             (
-              (EInject (HC (CpValOf (EVar vf, EVar vx))))
+              (EInject (CHValOf (EVar vf, EVar vx)))
             ,
-              (EInject (HC (CpValOf (EVar vB, EVar vx))))
+              (EInject (CHValOf (EVar vB, EVar vx)))
             )
             )))
           )
@@ -4662,21 +4603,17 @@ fun lesseq_def_entry_fm () = (
           (EInject (HPSub (
             (EVar vA)
           ,
-            (EInject (HC (CpDom
-              (EVar vf)
-            )))
+            (EInject (CHDom (EVar vf)))
           )))
         )
         )))
       ,
         (EInject (HPSub (
-          (EInject (HC (CpImage
-            (
+          (EInject (CHImage (
               (EVar vf)
             ,
               (EVar vA)
-            )
-          )))
+            )))
         ,
           (EVar vB)
         )))
@@ -4849,20 +4786,16 @@ fun ind_def_entry_fm () = (
     );
 
     val sa = (
-      (EInject (HC (CpSingleton
-      (
+      (EInject (CHSingleton (
         (EVar va)
-      )
       )))
     );
     
     val ausa = (
-      (EInject (HC (CpBinUnion
-      (
+      (EInject (CHBinUnion (
         (EVar va)
       ,
         sa
-      )
       )))
     );
 
@@ -4935,10 +4868,8 @@ fun singleton_def_entry_fm () = (
     );
     
     val lhs = (
-      (EInject (HC (CpSingleton
-      (
+      (EInject (CHSingleton (
         (EVar va)
-      )
       )))
     );
 
@@ -5000,12 +4931,10 @@ fun upair_def_entry_fm () = (
     );
     
     val lhs = (
-      (EInject (HC (CpUPair
-      (
+      (EInject (CHUPair (
         (EVar va)
       ,
         (EVar vb)
-      )
       )))
     );
 
@@ -5123,11 +5052,11 @@ fun classlist_entry_show () = (
 fun dunaev_opair_def_entry_fm () : Truth.Expression = (
   let
     open GlobVar
-    val c0 = EInject (HC CpEmptySet)
-    val c1 = EInject (HC (CpSingleton c0))
-    val c2 = EInject (HC (CpUPair (c0, c1)))
-    val lhs = EInject (HC (CpOPair (EVar vA, EVar vB)))
-    val rhs = EInject (HC (CpBinUnion (mark_class_term (EVar vA, c1), mark_class_term (EVar vB, c2))))
+    val c0 = EInject (CHEmptySet)
+    val c1 = EInject (CHSingleton c0)
+    val c2 = EInject (CHUPair (c0, c1))
+    val lhs = EInject (CHOPair (EVar vA, EVar vB))
+    val rhs = EInject (CHBinUnion (mark_class_term (EVar vA, c1), mark_class_term (EVar vB, c2)))
   in
     Fora (TyVariable_id (vA, TClass))
       (Fora (TyVariable_id (vB, TClass))
@@ -5139,11 +5068,11 @@ fun dunaev_opair_def_entry_fm () : Truth.Expression = (
 fun dunaev_pr1_def_entry_fm () : Truth.Expression = (
   let
     open GlobVar
-    val c0 = EInject (HC CpEmptySet)
-    val c1 = EInject (HC (CpSingleton c0))
-    fun sng t = EInject (HC (CpSingleton t))
-    fun up (t1, t2) = EInject (HC (CpUPair (t1, t2)))
-    val pairAB = EInject (HC (CpOPair (EVar vA, EVar vB)))
+    val c0 = EInject (CHEmptySet)
+    val c1 = EInject (CHSingleton c0)
+    fun sng t = EInject (CHSingleton t)
+    fun up (t1, t2) = EInject (CHUPair (t1, t2))
+    val pairAB = EInject (CHOPair (EVar vA, EVar vB))
     val cofo = EInject (HP (TpIn (up (sng (sng (sng (EVar va))), c1), pairAB)))
     val pr1_pair = EInject (HC (CpKappa (mkka va cofo)))
   in
@@ -5156,12 +5085,12 @@ fun dunaev_pr1_def_entry_fm () : Truth.Expression = (
 fun dunaev_pr2_def_entry_fm () : Truth.Expression = (
   let
     open GlobVar
-    val c0 = EInject (HC CpEmptySet)
-    val c1 = EInject (HC (CpSingleton c0))
-    val c2 = EInject (HC (CpUPair (c0, c1)))
-    fun sng t = EInject (HC (CpSingleton t))
-    fun up (t1, t2) = EInject (HC (CpUPair (t1, t2)))
-    val pairAB = EInject (HC (CpOPair (EVar vA, EVar vB)))
+    val c0 = EInject (CHEmptySet)
+    val c1 = EInject (CHSingleton c0)
+    val c2 = EInject (CHUPair (c0, c1))
+    fun sng t = EInject (CHSingleton t)
+    fun up (t1, t2) = EInject (CHUPair (t1, t2))
+    val pairAB = EInject (CHOPair (EVar vA, EVar vB))
     val cofo = EInject (HP (TpIn (up (sng (sng (sng (EVar vb))), c2), pairAB)))
     val pr2_pair = EInject (HC (CpKappa (mkka vb cofo)))
   in
@@ -5178,43 +5107,35 @@ fun kuratowsky_opair_def_entry_fm () = (
     open GlobVar;
     
     val lhs = (
-      (EInject (HC (CpOPair
-      (
+      (EInject (CHOPair (
         (EVar va)
       ,
         (EVar vb)
-      )
       )))
     );
 
 
     val p1 = (
-      (EInject (HC (CpUPair
-      (
+      (EInject (CHUPair (
         (EVar va)
       ,
         (EVar va)
-      )
       )))
     );
 
     val p2 = (
-      (EInject (HC (CpUPair
-      (
+      (EInject (CHUPair (
         (EVar va)
       ,
         (EVar vb)
-      )
       )))
     );
     
     val rhs = (
-      (EInject (HC (CpUPair
-      (
+      (EInject (CHUPair (
         p1
       ,
         p2
-      )
       )))
     );
     
@@ -5272,12 +5193,10 @@ fun binary_union_def_entry_fm () = (
     );
     
     val lhs = (
-      (EInject (HC (CpBinUnion
-      (
+      (EInject (CHBinUnion (
         (EVar vA)
       ,
         (EVar vB)
-      )
       )))
     );
 
@@ -5354,12 +5273,10 @@ fun binary_inter_def_entry_fm () = (
     );
     
     val lhs = (
-      (EInject (HC (CpBinInter
-      (
+      (EInject (CHBinInter (
         (EVar vA)
       ,
         (EVar vB)
-      )
       )))
     );
 
@@ -5583,10 +5500,8 @@ fun isCard_def_entry_fm () = (
     );
 
     val fq = (
-      (EInject (HC (CpCard
-      (
+      (EInject (CHCard (
         (EVar vK)
-      )
       )))
     );
 
@@ -5755,14 +5670,10 @@ fun transitive_class_induction_thm_entry_fm () = (
     open GlobVar;
 
     val ant1 = (
-      (EInject (HC (CpBinInter
-      (
+      (EInject (CHBinInter (
         (EVar vK)
       ,
-        (EInject (HC (CpPower
-          (EVar vA)
-        )))
-      )
+        (EInject (CHPower (EVar vA)))
       )))
     );    
 

@@ -5,8 +5,8 @@ struct
   fun lv v = LVariable_id v
   fun lo c = EInject (HLO (VClass c))
   fun head name args = EInject (HC (CpSymbol (name, false, List.map lo args)))
-  val empty = EInject (HC CpEmptySet)
-  val universe = EInject (HC CpSets)
+  val empty = EInject (CHEmptySet)
+  val universe = EInject (CHSets)
   fun set x = EInject (HP (TpSet x))
   fun neg p = EInject (HP (TpNeg p))
   fun rejected f = (f (); false) handle _ => true

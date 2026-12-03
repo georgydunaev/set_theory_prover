@@ -39,8 +39,8 @@ local
   fun err s = raise TypeFormerModelsError s
 
   fun kap v body = EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id v, body)))))
-  fun dom t = EInject (HC (CpDom t))
-  fun app (f, x) = EInject (HC (CpValOf (f, x)))
+  fun dom t = EInject (CHDom t)
+  fun app (f, x) = EInject (CHValOf (f, x))
   fun Sub a b = EInject (HPSub (a, b))
   fun funcP t = EInject (HPFunc t)
   val c0 = emp
@@ -55,7 +55,7 @@ local
       | NONE => err "substv"
   fun dest_iff f = case f of EInject (HP (TpIff (a, b))) => (a, b) | _ => err "dest_iff"
   fun dest_and f = case f of EInject (HP (TpAnd (a, b))) => (a, b) | _ => err "dest_and"
-  fun dest_pair t = case t of EInject (HC (CpOPair (p, q))) => (p, q) | _ => err "dest_pair"
+  fun dest_pair t = case t of EInject h__ => (case destCHOPair h__ of SOME (p, q) => (p, q) | NONE => err "dest_pair") | _ => err "dest_pair"
 
   val opair_inj_l = EqSubst.freshen thm_dunaev_opair_injective
   val pair_set_l = EqSubst.freshen thm_dunaev_pair_set
@@ -230,7 +230,7 @@ in
       val (c, eThen, eElse) =
         case #2 (dest_eq (concl th_val)) of EIf (p, a, b) => (p, a, b) | _ => err "eval: not IF"
       val th_if = use (Thm.IfTrueAx c eThen eElse) (exI c y th_xy)
-      val K = case eThen of EInject (HC (CpUnion k)) => k | _ => err "eval: not a union"
+      val K = case eThen of EInject h__ => (case destCHUnion h__ of SOME k => k | NONE => err "eval: not a union") | _ => err "eval: not a union"
       val th_un = unf def_unary_union_cert [K]
       val (_, UK) = dest_eq (concl th_un)
       val u = DefGen.fresh_var ()
@@ -364,7 +364,7 @@ in
       val t = EVar vt
       val x = EVar vx
       val S = CSigma B
-      val L = EInject (HC (CpBinInter (t, S)))
+      val L = EInject (CHBinInter (t, S))
       val totB = Fa vx (Impl (In x (dom B)) (Ex vy (And (In (pr (x, EVar vy)) t) (In (EVar vy) (app (B, x))))))
       val H = And (EInject (HP (TpSet t))) (And totB (single_valued t vx vy vz))
       val gl = [H]

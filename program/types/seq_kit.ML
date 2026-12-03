@@ -146,15 +146,15 @@ struct
 
   (* ---------------- terms ---------------- *)
   val om = eOmega
-  val on = EInject (HC CpOn)
-  val emp = EInject (HC CpEmptySet)
-  fun sng t = EInject (HC (CpSingleton t))
-  fun succ t = EInject (HC (CpBinUnion (t, sng t)))
+  val on = EInject (CHOn)
+  val emp = EInject (CHEmptySet)
+  fun sng t = EInject (CHSingleton t)
+  fun succ t = EInject (CHBinUnion (t, sng t))
   fun ordP t = EInject (HPOrd t)
   fun Fa v f = Fora (TyVariable_id (v, TClass)) f
   fun Ex v f = Exis (TyVariable_id (v, TClass)) f
-  fun up (t1, t2) = EInject (HC (CpUPair (t1, t2)))
-  fun pr (t1, t2) = EInject (HC (CpOPair (t1, t2)))
+  fun up (t1, t2) = EInject (CHUPair (t1, t2))
+  fun pr (t1, t2) = EInject (CHOPair (t1, t2))
 
   (* gl |- t in {w | phi}  <->  ((t set) /\ phi[t/w]) for a literal comprehension term *)
   fun kappa_iff K t =

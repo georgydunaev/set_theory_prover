@@ -430,8 +430,12 @@ registry. The display is generated from the definition (``define, then generate'
 (\code{TpSymbol} with the postfix flag); the infix \code{TpSub}, \code{TpLessEq} (names
 \code{Sub}, \code{LessEq}); all 2026-12-03. A symbol's name is an ASCII identifier and its glyph
 comes from one table, \code{symbol\_notation} in \code{libs/notation.ML} (docs/decisions.txt,
-``symbol-names''). Still built in: \code{TpEq}, \code{TpSet}, \code{TpUniverse}, \code{TpLess}
-(named by kernel axioms, migrated last) and the class operators of \code{Class\_p}.
+``symbol-names''). The class operators of \code{Class\_p} followed on the same day: $\emptyset$, $V$, $\mathrm{On}$,
+$\omega$, $\mathcal{P}$, $\mathrm{Dom}$, $\{a\}$, $\{a,b\}$, $(a,b)$, $f[A]$, $f(a)$, $\cap$, $\cup$,
+$\bigcap$, $\bigcup$, $|A|$ are \code{CpSymbol} heads (names \code{EmptySet}, \dots,
+\code{Cardinality}) with their registry definitions; the notation table gives each its shape.
+Still built in: \code{TpEq}, \code{TpSet}, \code{TpUniverse}, \code{TpLess} (named by kernel
+axioms, migrated last).
 
 \item[\textbf{D4.}] \textbf{Three variable wrappers and two binder forms.}
 \code{Variable\_t}, \code{LVariable} (for untyped class binders, \code{LBound}) and

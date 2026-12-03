@@ -31,7 +31,7 @@ val CDecClass        = CMetaClass;
 
 
 
-val constV = (EInject (HC (CpSets)));
+val constV = (EInject (CHSets));
     
 
 val _ = PolyML.use "types/demo.ML";

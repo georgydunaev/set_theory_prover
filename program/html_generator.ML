@@ -190,68 +190,52 @@ val ast_ctor_word_symbols : (string * string * string * string) list = [
   ("Huge_Col",       "symbols/type-sort.html", "Huge collection / conglomerate sort Huge_Col (typetheory.ML:3228)", "\\mathsf{Huge\\_Col}"),
   ("Truth",          "symbols/fm-sort.html", "Truth sort structure Truth (Truth.Expression = Fm, typetheory.ML:2960)", "\\mathsf{Truth}"),
   ("Nonstored",      "symbols/class-type.html", "Semantic non-stored carrier Nonstored.t for large objects (typetheory.ML:2518)", "\\mathsf{Nonstored}"),
-  ("CpEmptySet",     "symbols/emptyset-const.html", "Pattern constructor CpEmptySet : Class_p (typetheory.ML:567)", "\\mathtt{CpEmptySet}"),
-  ("CHEmptySet",     "symbols/emptyset-const.html", "Head symbol constructor CHEmptySet = HC(CpEmptySet) : Class.Expre (01_core_ast.ML:2100)", "\\mathtt{CHEmptySet}"),
+  ("CHEmptySet",     "symbols/emptyset-const.html", "Head symbol constructor CHEmptySet = CHSymClass EmptySet [] : Class.Expre (01_core_ast.ML:2100)", "\\mathtt{CHEmptySet}"),
   ("CEmptySet",      "symbols/emptyset-const.html", "Class expression constructor CEmptySet = EInject(CHEmptySet) : Class.Expression (01_core_ast.ML:2130)", "\\mathtt{CEmptySet}"),
   ("CEmptySet_Class_Expression", "symbols/emptyset-const.html", "Canonical type-postfixed constructor CEmptySet_Class_Expression : Class.Expression (01_core_ast.ML:2155)", "\\mathtt{CEmptySet\\_Class\\_Expression}"),
-  ("CpSets",         "symbols/universal-class-const.html", "Pattern constructor CpSets : Class_p (typetheory.ML:569)", "\\mathtt{CpSets}"),
-  ("CHSets",         "symbols/universal-class-const.html", "Head symbol constructor CHSets = HC(CpSets) : Class.Expre (01_core_ast.ML:2101)", "\\mathtt{CHSets}"),
+  ("CHSets",         "symbols/universal-class-const.html", "Head symbol constructor CHSets = CHSymClass Sets [] : Class.Expre (01_core_ast.ML:2101)", "\\mathtt{CHSets}"),
   ("CSets",          "symbols/universal-class-const.html", "Class expression constructor CSets = EInject(CHSets) : Class.Expression (01_core_ast.ML:2131)", "\\mathtt{CSets}"),
   ("CSets_Class_Expression", "symbols/universal-class-const.html", "Canonical type-postfixed constructor CSets_Class_Expression : Class.Expression (01_core_ast.ML:2156)", "\\mathtt{CSets\\_Class\\_Expression}"),
-  ("CpOn",           "symbols/on-const.html", "Pattern constructor CpOn : Class_p (typetheory.ML:571)", "\\mathtt{CpOn}"),
-  ("CHOn",           "symbols/on-const.html", "Head symbol constructor CHOn = HC(CpOn) : Class.Expre (01_core_ast.ML:2102)", "\\mathtt{CHOn}"),
+  ("CHOn",           "symbols/on-const.html", "Head symbol constructor CHOn = CHSymClass On [] : Class.Expre (01_core_ast.ML:2102)", "\\mathtt{CHOn}"),
   ("COn",            "symbols/on-const.html", "Class expression constructor COn = EInject(CHOn) : Class.Expression (01_core_ast.ML:2132)", "\\mathtt{COn}"),
   ("COn_Class_Expression", "symbols/on-const.html", "Canonical type-postfixed constructor COn_Class_Expression : Class.Expression (01_core_ast.ML:2157)", "\\mathtt{COn\\_Class\\_Expression}"),
-  ("CpOmega",        "symbols/omega-const.html", "Pattern constructor CpOmega : Class_p (typetheory.ML:573)", "\\mathtt{CpOmega}"),
-  ("CHOmega",        "symbols/omega-const.html", "Head symbol constructor CHOmega = HC(CpOmega) : Class.Expre (01_core_ast.ML:2103)", "\\mathtt{CHOmega}"),
+  ("CHOmega",        "symbols/omega-const.html", "Head symbol constructor CHOmega = CHSymClass Omega [] : Class.Expre (01_core_ast.ML:2103)", "\\mathtt{CHOmega}"),
   ("COmega",         "symbols/omega-const.html", "Class expression constructor COmega = EInject(CHOmega) : Class.Expression (01_core_ast.ML:2133)", "\\mathtt{COmega}"),
   ("COmega_Class_Expression", "symbols/omega-const.html", "Canonical type-postfixed constructor COmega_Class_Expression : Class.Expression (01_core_ast.ML:2158)", "\\mathtt{COmega\\_Class\\_Expression}"),
-  ("CpPower",        "symbols/power-op.html", "Pattern constructor CpPower : Class.Expression ==> Class_p (typetheory.ML:575)", "\\mathtt{CpPower}"),
-  ("CHPower",        "symbols/power-op.html", "Head symbol constructor CHPower = HC o CpPower : Class.Expression ==> Class.Expre (01_core_ast.ML:2109)", "\\mathtt{CHPower}"),
+  ("CHPower",        "symbols/power-op.html", "Head symbol constructor CHPower = CHSymClass \"Power\" : Class.Expression ==> Class.Expre (01_core_ast.ML:2109)", "\\mathtt{CHPower}"),
   ("CPower",         "symbols/power-op.html", "Class expression constructor CPower = EInject o CHPower : Class.Expression ==> Class.Expression (01_core_ast.ML:2139)", "\\mathtt{CPower}"),
   ("CPower_Class_Class_Expression", "symbols/power-op.html", "Canonical type-postfixed constructor CPower_Class_Class_Expression : Class.Expression ==> Class.Expression (01_core_ast.ML:2159)", "\\mathtt{CPower\\_Class\\_Class\\_Expression}"),
-  ("CpDom",          "symbols/dom-op.html", "Pattern constructor CpDom : Class.Expression ==> Class_p (typetheory.ML:577)", "\\mathtt{CpDom}"),
-  ("CHDom",          "symbols/dom-op.html", "Head symbol constructor CHDom = HC o CpDom : Class.Expression ==> Class.Expre (01_core_ast.ML:2110)", "\\mathtt{CHDom}"),
+  ("CHDom",          "symbols/dom-op.html", "Head symbol constructor CHDom = CHSymClass \"Dom\" : Class.Expression ==> Class.Expre (01_core_ast.ML:2110)", "\\mathtt{CHDom}"),
   ("CDom",           "symbols/dom-op.html", "Class expression constructor CDom = EInject o CHDom : Class.Expression ==> Class.Expression (01_core_ast.ML:2140)", "\\mathtt{CDom}"),
   ("CDom_Class_Class_Expression", "symbols/dom-op.html", "Canonical type-postfixed constructor CDom_Class_Class_Expression : Class.Expression ==> Class.Expression (01_core_ast.ML:2160)", "\\mathtt{CDom\\_Class\\_Class\\_Expression}"),
-  ("CpSingleton",    "symbols/singleton-op.html", "Pattern constructor CpSingleton : Class.Expression ==> Class_p (typetheory.ML:579)", "\\mathtt{CpSingleton}"),
-  ("CHSingleton",    "symbols/singleton-op.html", "Head symbol constructor CHSingleton = HC o CpSingleton : Class.Expression ==> Class.Expre (01_core_ast.ML:2111)", "\\mathtt{CHSingleton}"),
+  ("CHSingleton",    "symbols/singleton-op.html", "Head symbol constructor CHSingleton = CHSymClass \"Singleton\" : Class.Expression ==> Class.Expre (01_core_ast.ML:2111)", "\\mathtt{CHSingleton}"),
   ("CSingleton",     "symbols/singleton-op.html", "Class expression constructor CSingleton = EInject o CHSingleton : Class.Expression ==> Class.Expression (01_core_ast.ML:2141)", "\\mathtt{CSingleton}"),
   ("CSingleton_Class_Class_Expression", "symbols/singleton-op.html", "Canonical type-postfixed constructor CSingleton_Class_Class_Expression : Class.Expression ==> Class.Expression (01_core_ast.ML:2161)", "\\mathtt{CSingleton\\_Class\\_Class\\_Expression}"),
-  ("CpUnion",        "symbols/bigunion-op.html", "Pattern constructor CpUnion : Class.Expression ==> Class_p (typetheory.ML:597)", "\\mathtt{CpUnion}"),
-  ("CHUnion",        "symbols/bigunion-op.html", "Head symbol constructor CHUnion = HC o CpUnion : Class.Expression ==> Class.Expre (01_core_ast.ML:2120)", "\\mathtt{CHUnion}"),
+  ("CHUnion",        "symbols/bigunion-op.html", "Head symbol constructor CHUnion = CHSymClass \"Union\" : Class.Expression ==> Class.Expre (01_core_ast.ML:2120)", "\\mathtt{CHUnion}"),
   ("CUnion",         "symbols/bigunion-op.html", "Class expression constructor CUnion = EInject o CHUnion : Class.Expression ==> Class.Expression (01_core_ast.ML:2150)", "\\mathtt{CUnion}"),
   ("CUnion_Class_Class_Expression", "symbols/bigunion-op.html", "Canonical type-postfixed constructor CUnion_Class_Class_Expression : Class.Expression ==> Class.Expression (01_core_ast.ML:2163)", "\\mathtt{CUnion\\_Class\\_Class\\_Expression}"),
-  ("CpInter",        "symbols/biginter-op.html", "Pattern constructor CpInter : Class.Expression ==> Class_p (typetheory.ML:595)", "\\mathtt{CpInter}"),
-  ("CHInter",        "symbols/biginter-op.html", "Head symbol constructor CHInter = HC o CpInter : Class.Expression ==> Class.Expre (01_core_ast.ML:2119)", "\\mathtt{CHInter}"),
+  ("CHInter",        "symbols/biginter-op.html", "Head symbol constructor CHInter = CHSymClass \"Inter\" : Class.Expression ==> Class.Expre (01_core_ast.ML:2119)", "\\mathtt{CHInter}"),
   ("CInter",         "symbols/biginter-op.html", "Class expression constructor CInter = EInject o CHInter : Class.Expression ==> Class.Expression (01_core_ast.ML:2149)", "\\mathtt{CInter}"),
   ("CInter_Class_Class_Expression", "symbols/biginter-op.html", "Canonical type-postfixed constructor CInter_Class_Class_Expression : Class.Expression ==> Class.Expression (01_core_ast.ML:2162)", "\\mathtt{CInter\\_Class\\_Class\\_Expression}"),
-  ("CpCard",         "symbols/card-op.html", "Pattern constructor CpCard : Class.Expression ==> Class_p (typetheory.ML:599)", "\\mathtt{CpCard}"),
-  ("CHCard",         "symbols/card-op.html", "Head symbol constructor CHCard = HC o CpCard : Class.Expression ==> Class.Expre (01_core_ast.ML:2121)", "\\mathtt{CHCard}"),
+  ("CHCard",         "symbols/card-op.html", "Head symbol constructor CHCard = CHSymClass \"Cardinality\" : Class.Expression ==> Class.Expre (01_core_ast.ML:2121)", "\\mathtt{CHCard}"),
   ("CCard",          "symbols/card-op.html", "Class expression constructor CCard = EInject o CHCard : Class.Expression ==> Class.Expression (01_core_ast.ML:2151)", "\\mathtt{CCard}"),
   ("CCard_Class_Class_Expression", "symbols/card-op.html", "Canonical type-postfixed constructor CCard_Class_Class_Expression : Class.Expression ==> Class.Expression (01_core_ast.ML:2164)", "\\mathtt{CCard\\_Class\\_Class\\_Expression}"),
-  ("CpBinUnion",     "symbols/binunion-op.html", "Pattern constructor CpBinUnion : Class.Expression * Class.Expression ==> Class_p (typetheory.ML:593)", "\\mathtt{CpBinUnion}"),
-  ("CHBinUnion",     "symbols/binunion-op.html", "Head symbol constructor CHBinUnion = HC o CpBinUnion : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2118)", "\\mathtt{CHBinUnion}"),
+  ("CHBinUnion",     "symbols/binunion-op.html", "Head symbol constructor CHBinUnion = CHSymClass \"BinUnion\" : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2118)", "\\mathtt{CHBinUnion}"),
   ("CBinUnion",      "symbols/binunion-op.html", "Class expression constructor CBinUnion : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2148)", "\\mathtt{CBinUnion}"),
   ("CBinUnion_Class_Class_Class_Expression", "symbols/binunion-op.html", "Canonical type-postfixed constructor CBinUnion_Class_Class_Class_Expression : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2165)", "\\mathtt{CBinUnion\\_Class\\_Class\\_Class\\_Expression}"),
-  ("CpBinInter",     "symbols/bininter-op.html", "Pattern constructor CpBinInter : Class.Expression * Class.Expression ==> Class_p (typetheory.ML:591)", "\\mathtt{CpBinInter}"),
-  ("CHBinInter",     "symbols/bininter-op.html", "Head symbol constructor CHBinInter = HC o CpBinInter : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2117)", "\\mathtt{CHBinInter}"),
+  ("CHBinInter",     "symbols/bininter-op.html", "Head symbol constructor CHBinInter = CHSymClass \"BinInter\" : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2117)", "\\mathtt{CHBinInter}"),
   ("CBinInter",      "symbols/bininter-op.html", "Class expression constructor CBinInter : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2147)", "\\mathtt{CBinInter}"),
   ("CBinInter_Class_Class_Class_Expression", "symbols/bininter-op.html", "Canonical type-postfixed constructor CBinInter_Class_Class_Class_Expression : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2166)", "\\mathtt{CBinInter\\_Class\\_Class\\_Class\\_Expression}"),
-  ("CpUPair",        "symbols/upair-op.html", "Pattern constructor CpUPair : Class.Expression * Class.Expression ==> Class_p (typetheory.ML:585)", "\\mathtt{CpUPair}"),
-  ("CHUPair",        "symbols/upair-op.html", "Head symbol constructor CHUPair = HC o CpUPair : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2114)", "\\mathtt{CHUPair}"),
+  ("CHUPair",        "symbols/upair-op.html", "Head symbol constructor CHUPair = CHSymClass \"UPair\" : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2114)", "\\mathtt{CHUPair}"),
   ("CUPair",         "symbols/upair-op.html", "Class expression constructor CUPair : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2144)", "\\mathtt{CUPair}"),
   ("CUPair_Class_Class_Class_Expression", "symbols/upair-op.html", "Canonical type-postfixed constructor CUPair_Class_Class_Class_Expression : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2167)", "\\mathtt{CUPair\\_Class\\_Class\\_Class\\_Expression}"),
-  ("CpOPair",        "symbols/opair-op.html", "Pattern constructor CpOPair : Class.Expression * Class.Expression ==> Class_p (typetheory.ML:587)", "\\mathtt{CpOPair}"),
-  ("CHOPair",        "symbols/opair-op.html", "Head symbol constructor CHOPair = HC o CpOPair : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2115)", "\\mathtt{CHOPair}"),
+  ("CHOPair",        "symbols/opair-op.html", "Head symbol constructor CHOPair = CHSymClass \"OPair\" : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2115)", "\\mathtt{CHOPair}"),
   ("COPair",         "symbols/opair-op.html", "Class expression constructor COPair : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2145)", "\\mathtt{COPair}"),
   ("COPair_Class_Class_Class_Expression", "symbols/opair-op.html", "Canonical type-postfixed constructor COPair_Class_Class_Class_Expression : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2168)", "\\mathtt{COPair\\_Class\\_Class\\_Class\\_Expression}"),
-  ("CpImage",        "symbols/image-op.html", "Pattern constructor CpImage : Class.Expression * Class.Expression ==> Class_p (typetheory.ML:583)", "\\mathtt{CpImage}"),
-  ("CHImage",        "symbols/image-op.html", "Head symbol constructor CHImage = HC o CpImage : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2113)", "\\mathtt{CHImage}"),
+  ("CHImage",        "symbols/image-op.html", "Head symbol constructor CHImage = CHSymClass \"Image\" : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2113)", "\\mathtt{CHImage}"),
   ("CImage",         "symbols/image-op.html", "Class expression constructor CImage : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2143)", "\\mathtt{CImage}"),
   ("CImage_Class_Class_Class_Expression", "symbols/image-op.html", "Canonical type-postfixed constructor CImage_Class_Class_Class_Expression : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2169)", "\\mathtt{CImage\\_Class\\_Class\\_Class\\_Expression}"),
-  ("CpValOf",        "symbols/valof-op.html", "Pattern constructor CpValOf : Class.Expression * Class.Expression ==> Class_p (typetheory.ML:589)", "\\mathtt{CpValOf}"),
-  ("CHValOf",        "symbols/valof-op.html", "Head symbol constructor CHValOf = HC o CpValOf : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2116)", "\\mathtt{CHValOf}"),
+  ("CHValOf",        "symbols/valof-op.html", "Head symbol constructor CHValOf = CHSymClass \"ValOf\" : Class.Expression * Class.Expression ==> Class.Expre (01_core_ast.ML:2116)", "\\mathtt{CHValOf}"),
   ("CValOf",         "symbols/valof-op.html", "Class expression constructor CValOf : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2146)", "\\mathtt{CValOf}"),
   ("CValOf_Class_Class_Class_Expression", "symbols/valof-op.html", "Canonical type-postfixed constructor CValOf_Class_Class_Class_Expression : Class.Expression * Class.Expression ==> Class.Expression (01_core_ast.ML:2170)", "\\mathtt{CValOf\\_Class\\_Class\\_Class\\_Expression}"),
   ("CIf",            "symbols/class-if-then-else.html", "Class conditional CIf = EIf on Class.Expression (01_core_ast.ML)", "\\mathtt{CIf}"),
@@ -512,7 +496,7 @@ fun match_hyphenated _ _ [] = NONE
    - SquareStoredType: [v @ Type] in Scheme of Types / Typed AST (contains @)
    - SquareSubst: [t / x] in substitution notation (contains /)
    - SquareList: [A, B] in class lists or judgment lists (contains , or ;)
-   - SquareImage: f[A] relational image (CpImage)
+   - SquareImage: f[A] relational image (CpSymbol Image)
    - SquareDelim: structural square brackets [ ... ]
 *)
 datatype square_kind =
@@ -637,9 +621,9 @@ fun square_kind_meta SquareStoredType =
        "]")
   | square_kind_meta SquareImage =
       ("symbols/image-op.html",
-       "Left relational image bracket f[A] (AST constructor: CpImage)",
+       "Left relational image bracket f[A] (MKTD1 head: CpSymbol \"Image\")",
        "[",
-       "Right relational image bracket f[A] (AST constructor: CpImage)",
+       "Right relational image bracket f[A] (MKTD1 head: CpSymbol \"Image\")",
        "]")
   | square_kind_meta SquareDelim =
       ("symbols/square-brackets.html",
@@ -782,7 +766,7 @@ fun linkify_unicode_html_base base_href s =
                        ("Class comprehension separator | in { x | " ^ gGreekKaiSymbol ^ " } (AST constructor: CpKappa, binder)"))
                   | _ =>
                       ("symbols/card-op.html",
-                       "Cardinality / equinumerosity |C| (AST constructor: CpCard, functional symbol)")
+                       "Cardinality / equinumerosity |C| (AST constructor: CpSymbol Cardinality, functional symbol)")
             in
               loop (i + 1) bstack sstack span_stack false (wrap_link href title "|" :: acc)
             end
@@ -1192,7 +1176,7 @@ fun linkify_ansii_html_base base_href s =
                        "Class comprehension separator | in { x | phi } (AST constructor: CpKappa, binder)")
                   | _ =>
                       ("symbols/card-op.html",
-                       "Cardinality / equinumerosity |C| (AST constructor: CpCard, functional symbol)")
+                       "Cardinality / equinumerosity |C| (AST constructor: CpSymbol Cardinality, functional symbol)")
             in
               loop (i + 1) bstack sstack span_stack false (wrap_link href title "|" :: acc)
             end

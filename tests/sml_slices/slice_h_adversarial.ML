@@ -83,18 +83,18 @@ struct
     ("ZetaAx: let-variable free in its value",
        fn () => Thm.ZetaAx (inF x x) x vx),
     ("ZetaClassAx: member variable not fresh",
-       fn () => Thm.ZetaClassAx (EInject (HC (CpSingleton z))) y vx vz),
+       fn () => Thm.ZetaClassAx (EInject (CHSingleton z)) y vx vz),
     ("ZetaAx with a reflective body",
        fn () => Thm.ZetaAx metaFm y vx),
     ("redefine omega := V (omega is predefined by the kernel, TKT-8105)",
        fn () => Thm.KernelDef (KernelDefinitions.new_class_definition {
          name = "DefEvilOmega", params = [], extra_bound = [],
-         lhs = fn _ => EInject (HC CpOmega), rhs = fn _ => (fn _ => EInject (HC CpSets)) }) []),
+         lhs = fn _ => EInject (CHOmega), rhs = fn _ => (fn _ => EInject (CHSets)) }) []),
     ("redefine {a, b} := V (unordered pair is predefined, TKT-8105)",
        fn () => Thm.KernelDef (KernelDefinitions.new_class_definition {
          name = "DefEvilUPair", params = [LVariable_id vx, LVariable_id vy], extra_bound = [],
-         lhs = fn [a, b] => EInject (HC (CpUPair (a, b))) | _ => raise Fail "arity",
-         rhs = fn _ => (fn _ => EInject (HC CpSets)) }) [LVariable_id vx, LVariable_id vy]),
+         lhs = fn [a, b] => EInject (CHUPair (a, b)) | _ => raise Fail "arity",
+         rhs = fn _ => (fn _ => EInject (CHSets)) }) [LVariable_id vx, LVariable_id vy]),
     ("redefine 'universe' (predefined, TKT-8105)",
        fn () => Thm.KernelDef (KernelDefinitions.new_pred_definition {
          name = "DefEvilUniverse", params = [LVariable_id vx], extra_bound = [],

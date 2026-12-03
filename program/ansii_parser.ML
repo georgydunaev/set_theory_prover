@@ -490,7 +490,7 @@ struct
           val (inner, rest1) = parseClassExpr rest
         in
           case rest1 of
-            TOK_PIPE :: rest2 => (EInject (HC (CpCard inner)), rest2)
+            TOK_PIPE :: rest2 => (EInject (CHCard inner), rest2)
           | _ => raise AnsiiParseError "Expected closing '|' for cardinality |A|"
         end
     | TOK_LBRACE :: TOK_RBRACE :: rest =>
@@ -518,14 +518,14 @@ struct
            in
              case rest1 of
                TOK_RBRACE :: rest2 =>
-                 (EInject (HC (CpSingleton t1)), rest2)
+                 (EInject (CHSingleton t1), rest2)
              | TOK_COMMA :: rest2 =>
                  let
                    val (t2, rest3) = parseClassExpr rest2
                  in
                    case rest3 of
                      TOK_RBRACE :: rest4 =>
-                       (EInject (HC (CpUPair (t1, t2))), rest4)
+                       (EInject (CHUPair (t1, t2)), rest4)
                    | _ => raise AnsiiParseError "Expected '}' closing unordered pair {a, b}"
                  end
              | _ => raise AnsiiParseError "Expected '}' or ',' inside '{...}'"
@@ -560,7 +560,7 @@ struct
               in
                 case rest3 of
                   TOK_RPAREN :: rest4 =>
-                    (EInject (HC (CpOPair (t1, t2))), rest4)
+                    (EInject (CHOPair (t1, t2)), rest4)
                 | _ => raise AnsiiParseError "Expected ')' closing ordered pair (a, b)"
               end
           | TOK_COLON :: rest2 =>
@@ -579,15 +579,15 @@ struct
     | TOK_IDENT "0" :: rest => (CEmptySet, rest)
     | TOK_IDENT "V" :: rest => (CSets, rest)
     | TOK_IDENT "Sets" :: rest => (CSets, rest)
-    | TOK_IDENT "On" :: rest => (EInject (HC CpOn), rest)
-    | TOK_IDENT "omega" :: rest => (EInject (HC CpOmega), rest)
+    | TOK_IDENT "On" :: rest => (EInject (CHOn), rest)
+    | TOK_IDENT "omega" :: rest => (EInject (CHOmega), rest)
     | TOK_IDENT "c" :: rest => (EInject (HC Cpc), rest)
     | TOK_IDENT "Dom" :: TOK_LPAREN :: rest =>
         let
           val (t, rest1) = parseClassExpr rest
         in
           case rest1 of
-            TOK_RPAREN :: rest2 => (EInject (HC (CpDom t)), rest2)
+            TOK_RPAREN :: rest2 => (EInject (CHDom t), rest2)
           | _ => raise AnsiiParseError "Expected ')' after Dom("
         end
     | TOK_IDENT "Power" :: TOK_LPAREN :: rest =>
@@ -595,7 +595,7 @@ struct
           val (t, rest1) = parseClassExpr rest
         in
           case rest1 of
-            TOK_RPAREN :: rest2 => (EInject (HC (CpPower t)), rest2)
+            TOK_RPAREN :: rest2 => (EInject (CHPower t), rest2)
           | _ => raise AnsiiParseError "Expected ')' after Power("
         end
     | TOK_IDENT "Pow" :: TOK_LPAREN :: rest =>
@@ -603,7 +603,7 @@ struct
           val (t, rest1) = parseClassExpr rest
         in
           case rest1 of
-            TOK_RPAREN :: rest2 => (EInject (HC (CpPower t)), rest2)
+            TOK_RPAREN :: rest2 => (EInject (CHPower t), rest2)
           | _ => raise AnsiiParseError "Expected ')' after Pow("
         end
     | TOK_IDENT "Union" :: TOK_LPAREN :: rest =>
@@ -611,28 +611,28 @@ struct
           val (t, rest1) = parseClassExpr rest
         in
           case rest1 of
-            TOK_RPAREN :: rest2 => (EInject (HC (CpUnion t)), rest2)
+            TOK_RPAREN :: rest2 => (EInject (CHUnion t), rest2)
           | _ => raise AnsiiParseError "Expected ')' after Union("
         end
     | TOK_IDENT "Union" :: rest =>
         let
           val (t, rest1) = parsePostfixClass rest
         in
-          (EInject (HC (CpUnion t)), rest1)
+          (EInject (CHUnion t), rest1)
         end
     | TOK_IDENT "Inter" :: TOK_LPAREN :: rest =>
         let
           val (t, rest1) = parseClassExpr rest
         in
           case rest1 of
-            TOK_RPAREN :: rest2 => (EInject (HC (CpInter t)), rest2)
+            TOK_RPAREN :: rest2 => (EInject (CHInter t), rest2)
           | _ => raise AnsiiParseError "Expected ')' after Inter("
         end
     | TOK_IDENT "Inter" :: rest =>
         let
           val (t, rest1) = parsePostfixClass rest
         in
-          (EInject (HC (CpInter t)), rest1)
+          (EInject (CHInter t), rest1)
         end
     | TOK_IDENT "eps" :: rest =>
         let
@@ -681,7 +681,7 @@ struct
              in
                case tail1 of
                  TOK_RBRACK :: tail2 =>
-                   loop (EInject (HC (CpImage (acc, arg)))) tail2
+                   loop (EInject (CHImage (acc, arg))) tail2
                | _ => (acc, cur)
              end
              handle AnsiiParseError _ => (acc, cur))
@@ -692,7 +692,7 @@ struct
              in
                case tail1 of
                  TOK_RPAREN :: tail2 =>
-                   loop (EInject (HC (CpValOf (acc, arg)))) tail2
+                   loop (EInject (CHValOf (acc, arg))) tail2
                | _ => (acc, cur)
              end
              handle AnsiiParseError _ => (acc, cur))
@@ -710,13 +710,13 @@ struct
             let
               val (rhs, tail1) = parsePostfixClass tail
             in
-              loop (EInject (HC (CpBinUnion (acc, rhs)))) tail1
+              loop (EInject (CHBinUnion (acc, rhs))) tail1
             end
         | TOK_INTER_BIN :: tail =>
             let
               val (rhs, tail1) = parsePostfixClass tail
             in
-              loop (EInject (HC (CpBinInter (acc, rhs)))) tail1
+              loop (EInject (CHBinInter (acc, rhs))) tail1
             end
         | _ => (acc, cur)
     in
@@ -1226,28 +1226,6 @@ struct
     | (EInject (HC hc1), EInject (HC hc2)) =>
         (case (hc1, hc2) of
            (Cpc, Cpc) => true
-         | (CpEmptySet, CpEmptySet) => true
-         | (CpSets, CpSets) => true
-         | (CpOn, CpOn) => true
-         | (CpOmega, CpOmega) => true
-         | (CpSingleton a1, CpSingleton a2) => alphaEqClassEnv env (a1, a2)
-         | (CpDom a1, CpDom a2) => alphaEqClassEnv env (a1, a2)
-         | (CpPower a1, CpPower a2) => alphaEqClassEnv env (a1, a2)
-         | (CpUnion a1, CpUnion a2) => alphaEqClassEnv env (a1, a2)
-         | (CpInter a1, CpInter a2) => alphaEqClassEnv env (a1, a2)
-         | (CpCard a1, CpCard a2) => alphaEqClassEnv env (a1, a2)
-         | (CpBinUnion (a1, b1), CpBinUnion (a2, b2)) =>
-             alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
-         | (CpBinInter (a1, b1), CpBinInter (a2, b2)) =>
-             alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
-         | (CpImage (a1, b1), CpImage (a2, b2)) =>
-             alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
-         | (CpUPair (a1, b1), CpUPair (a2, b2)) =>
-             alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
-         | (CpOPair (a1, b1), CpOPair (a2, b2)) =>
-             alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
-         | (CpValOf (a1, b1), CpValOf (a2, b2)) =>
-             alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
          | (CpKappa (Fm_LBound_id (LBound_id (LVariable_id v1, f1))),
             CpKappa (Fm_LBound_id (LBound_id (LVariable_id v2, f2)))) =>
              alphaEqTruthEnv ((v1, v2) :: env) (f1, f2)

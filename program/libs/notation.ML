@@ -494,15 +494,41 @@ val sSub      = addws gSubsetOfOrEqualTo;
 val sPow      = addws gMathScriptCapP; (*https://symbl.cc/en/1D4AB/*)
 
 (* [WHY] D3, docs/decisions.txt "symbol-names": a defined symbol (TpSymbol / CpSymbol) is
-   identified by an ASCII name; how it looks comes from this table, keyed by that name. The
-   string is printed exactly (between the arguments of an infix symbol, so it carries its own
-   spacing). A name without an entry is printed as itself, with spaces around it. *)
-val symbol_notation : (string * string) list = [
-  ("Sub",    sSub),
-  ("LessEq", sLessEq)
+   identified by an ASCII name; how it looks comes from this table, keyed by that name.
+   Between g : a binary symbol printed as  a g b  (g carries its own spacing), bracketed when
+               nested.
+   Around ps : the strings ps are printed around and between the arguments:
+               p0 a1 p1 ... an pn, so a constant is Around [glyph] and {a,b} is
+               Around ["{", ",", "}"].
+   A name without an entry is printed as itself: name(args), or with the infix flag between or
+   after its arguments. *)
+datatype symbol_shape = Between of string | Around of string list;
+val symbol_notation : (string * symbol_shape) list = [
+  ("Sub",         Between sSub),
+  ("LessEq",      Between sLessEq),
+  ("EmptySet",    Around [sEmptySet]),
+  ("Sets",        Around ["V"]),
+  ("On",          Around ["On"]),
+  ("Omega",       Around [sOmega]),
+  ("Power",       Around [sPow ^ "(", ")"]),
+  ("Dom",         Around ["Dom(", ")"]),
+  ("Singleton",   Around ["{", "}"]),
+  ("Image",       Around ["", "[", "]"]),
+  ("UPair",       Around ["{", ",", "}"]),
+  ("OPair",       Around ["(", ",", ")"]),
+  ("ValOf",       Around ["", "(", ")"]),
+  ("BinInter",    Around ["(", sBinInter, ")"]),
+  ("BinUnion",    Around ["(", sBinUnion, ")"]),
+  ("Inter",       Around [sInter, ""]),
+  ("Union",       Around [sUnion, ""]),
+  ("Cardinality", Around ["|", "|"])
 ];
-fun symbol_notation_of (name : string) : string option =
+fun symbol_notation_of (name : string) : symbol_shape option =
   Option.map #2 (List.find (fn (n, _) => n = name) symbol_notation);
+(* p0 a1 p1 ... an pn; NONE when the numbers of strings and arguments do not fit. *)
+fun symbol_around (ps : string list) (args : string list) : string option =
+  if length ps <> length args + 1 then NONE
+  else SOME (hd ps ^ String.concat (ListPair.map (op ^) (args, tl ps)));
 
 
 val sGamma = gGreekCapGamma (**\206\147 , https://symbl.cc/en/0393/ **)

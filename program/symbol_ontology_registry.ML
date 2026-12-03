@@ -538,17 +538,17 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefIsProperClass"])
     | "emptyset-const.html" =>
-        ("HC CpEmptySet  [in datatype Class_p, typetheory.ML]",
+        ("CHEmptySet  [in datatype Class_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
          ["DefEmptySet"])
     | "universal-class-const.html" =>
-        ("HC CpSets  [in datatype Class_p, typetheory.ML]",
+        ("CHSets  [in datatype Class_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
          ["DefUniversalClass"])
     | "power-op.html" =>
-        ("HC (CpPower of 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
+        ("CHPower of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
          "1. Class term K : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefPowerClass"])
@@ -563,47 +563,47 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Defined Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefOrdinalClass"])
     | "on-const.html" =>
-        ("HC CpOn  [in datatype Class_p, typetheory.ML]",
+        ("CHOn  [in datatype Class_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
          ["DefClassOfOrdinals"])
     | "bigunion-op.html" =>
-        ("HC (CpUnion of 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
+        ("CHUnion of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
          "1. Class family term X : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefUnaryUnion"])
     | "biginter-op.html" =>
-        ("HC (CpInter of 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
+        ("CHInter of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
          "1. Class family term X : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefUnaryIntersection"])
     | "binunion-op.html" =>
-        ("HC (CpBinUnion of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML]",
+        ("CHBinUnion of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Infix Functional Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefBinaryUnion"])
     | "bininter-op.html" =>
-        ("HC (CpBinInter of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML]",
+        ("CHBinInter of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Infix Functional Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefBinaryIntersection"])
     | "dom-op.html" =>
-        ("HC (CpDom of 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
+        ("CHDom of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
          "1. Relation/family class term F : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefBigDomain"])
     | "valof-op.html" =>
-        ("HC (CpValOf of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML]",
+        ("CHValOf of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. Relation/function class term F : Class.Expression; 2. Argument class term x : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Application Functional Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefValueAtArg"])
     | "image-op.html" =>
-        ("HC (CpImage of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML]",
+        ("CHImage of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. Relation/function class term f : Class.Expression; 2. Subdomain class term A : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Mixfix Functional Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefRelationalImage"])
     | "singleton-op.html" =>
-        ("HC (CpSingleton of 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
+        ("CHSingleton of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
          "1. Element class term a : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Mixfix Functional Symbol {a} (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefSingletonSet"])
@@ -613,12 +613,12 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefIsSingleton"])
     | "upair-op.html" =>
-        ("HC (CpUPair of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML]",
+        ("CHUPair of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. First element term a : Class.Expression; 2. Second element term b : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Mixfix Functional Symbol {a, b} (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefUnorderedPair"])
     | "opair-op.html" =>
-        ("HC (CpOPair of ('Class_EXP * 'Class_EXP))  [in datatype Class_p, typetheory.ML]",
+        ("CHOPair of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. First component term A : Class.Expression; 2. Second component term B : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Mixfix Functional Symbol (A, B) (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefDunaevOrderedPair"])
@@ -683,7 +683,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Binary Infix Predicate Symbol (Strict Cardinality Order, Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefCardLess"])
     | "card-op.html" =>
-        ("HC (CpCard of 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
+        ("CHCard of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
          "1. Class term C : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Mixfix Functional Symbol |C| (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["DefCardinality"])
@@ -743,7 +743,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Narrowest Peano Successor-Inductive Class, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefInductiveClass"])
     | "omega-const.html" =>
-        ("HC CpOmega  [in datatype Class_p, typetheory.ML]",
+        ("CHOmega  [in datatype Class_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " 0-ary Functional Symbol / Class Constant (Smallest Successor-Inductive Ordinal " ^ gGreekSmallOmega ^ ", Syntactic Signature: Class.Expression)"),
          ["DefOmega"])
@@ -999,7 +999,7 @@ fun raw_kernel_metadata slug =
          ["DefIsSet"])
     | "parentheses.html" =>
         ("Syntactic Grouping, Operator Application f(x), and Dunaev Ordered Pair (A, B) Delimiters",
-         "Encloses subformulas, operator argument lists, or ordered pair components (CpOPair)",
+         "Encloses subformulas, operator argument lists, or ordered pair components",
          ("No " ^ gEmDash ^ " Structural Grouping & Application Delimiter (and Binary Mixfix Pair Token in (A, B))"),
          ["DefDunaevOrderedPair"])
     | "stored-type-brackets.html" =>
@@ -1083,17 +1083,17 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " 0-ary Metatheoretic Constant"),
          ["RulSoundnessOfFullTheory"])
     | "numeral-0.html" =>
-        (("HC CpEmptySet (0 " ^ gIdenticalTo ^ " " ^ gEmptySet ^ ")  [in datatype Class_p, typetheory.ML]"),
+        (("CHEmptySet (0 " ^ gIdenticalTo ^ " " ^ gEmptySet ^ ")  [in datatype Class_p, typetheory.ML]"),
          ("0-ary von Neumann ordinal numeral zero (0 = " ^ gEmptySet ^ ")"),
          ("No " ^ gEmDash ^ " 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)"),
          ["DefEmptySet"])
     | "numeral-1.html" =>
-        (("HC (CpSingleton (HC CpEmptySet)) (1 " ^ gIdenticalTo ^ " {0} = {" ^ gEmptySet ^ "})  [typetheory.ML]"),
+        (("CHSingleton (CHEmptySet) (1 " ^ gIdenticalTo ^ " {0} = {" ^ gEmptySet ^ "})  [typetheory.ML]"),
          ("0-ary von Neumann ordinal numeral one (1 = 0 " ^ gUnion ^ " {0} = {" ^ gEmptySet ^ "})"),
          ("No " ^ gEmDash ^ " 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)"),
          ["DefSingletonSet"])
     | "numeral-2.html" =>
-        (("HC (CpUPair (0, 1)) (2 " ^ gIdenticalTo ^ " 1 " ^ gUnion ^ " {1} = {0, 1})  [typetheory.ML]"),
+        (("CHUPair (0, 1) (2 " ^ gIdenticalTo ^ " 1 " ^ gUnion ^ " {1} = {0, 1})  [typetheory.ML]"),
          ("0-ary von Neumann ordinal numeral two (2 = 1 " ^ gUnion ^ " {1} = {" ^ gEmptySet ^ ", {" ^ gEmptySet ^ "}})"),
          ("No " ^ gEmDash ^ " 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)"),
          ["DefUnorderedPair"])

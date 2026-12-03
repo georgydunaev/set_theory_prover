@@ -190,23 +190,7 @@ struct
       case t of
           EInject (HC hc) =>
             (case hc of
-                 CpEmptySet => SOME ("CpEmptySet", [])
-               | CpSets => SOME ("CpSets", [])
-               | CpOn => SOME ("CpOn", [])
-               | CpOmega => SOME ("CpOmega", [])
-               | CpPower a => SOME ("CpPower", [a])
-               | CpUnion a => SOME ("CpUnion", [a])
-               | CpInter a => SOME ("CpInter", [a])
-               | CpDom a => SOME ("CpDom", [a])
-               | CpSingleton a => SOME ("CpSingleton", [a])
-               | CpCard a => SOME ("CpCard", [a])
-               | CpImage (a, b) => SOME ("CpImage", [a, b])
-               | CpUPair (a, b) => SOME ("CpUPair", [a, b])
-               | CpOPair (a, b) => SOME ("CpOPair", [a, b])
-               | CpValOf (a, b) => SOME ("CpValOf", [a, b])
-               | CpBinUnion (a, b) => SOME ("CpBinUnion", [a, b])
-               | CpBinInter (a, b) => SOME ("CpBinInter", [a, b])
-               | CpSymbol (s, _, vals) =>
+                 CpSymbol (s, _, vals) =>
                    (case class_args vals of SOME cs => SOME ("CpSymbol:" ^ s, cs) | NONE => NONE)
                | _ => NONE)
         | _ => NONE

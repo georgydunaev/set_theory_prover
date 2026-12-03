@@ -598,35 +598,7 @@ fun Class_Expre_isFree
     | CpNone => false
     | CpAny  => false
 *)
-    | CpEmptySet => false
-    | CpSingleton t  => Class.Expression.isFree (ifz:isFree.state) t
-    | CpDom t  => Class.Expression.isFree (ifz:isFree.state) t
-    | CpPower t  => Class.Expression.isFree (ifz:isFree.state) t
-    | CpImage (t1,t2) => (
-             (Class.Expression.isFree (ifz:isFree.state) t1)
-      orelse (Class.Expression.isFree (ifz:isFree.state) t2)       )
-    | CpUPair (t1,t2) => (
-             (Class.Expression.isFree (ifz:isFree.state) t1)
-      orelse (Class.Expression.isFree (ifz:isFree.state) t2)       )
-    | CpOPair (t1,t2) => (
-             (Class.Expression.isFree (ifz:isFree.state) t1)
-      orelse (Class.Expression.isFree (ifz:isFree.state) t2)       )
-    | CpValOf (t1,t2) => (
-             (Class.Expression.isFree (ifz:isFree.state) t1) 
-      orelse (Class.Expression.isFree (ifz:isFree.state) t2)       )
-    | CpBinUnion (t1,t2) => (
-             (Class.Expression.isFree (ifz:isFree.state) t1) 
-      orelse (Class.Expression.isFree (ifz:isFree.state) t2)       )
-    | CpBinInter (t1,t2) => (
-             (Class.Expression.isFree (ifz:isFree.state) t1) 
-      orelse (Class.Expression.isFree (ifz:isFree.state) t2)       )
-    | CpUnion t  => Class.Expression.isFree (ifz:isFree.state) t
-    | CpInter t  => Class.Expression.isFree (ifz:isFree.state) t
-    | CpCard t  => Class.Expression.isFree (ifz:isFree.state) t
     | CpSymbol (_, _, vals) => List.exists (fn v => Large.Obj.Expression.isFree ifz v) vals
-    | CpSets     => false
-    | CpOn       => false
-    | CpOmega    => false
   (** QUOTATION: Encoding the syntactic entities **)
     | CpEnc va => (Large.Obj.Expression.isFree
   (isFree_cons bovar x aqtcnt) va
@@ -1692,22 +1664,6 @@ fun Restr_simSubst (ssz:simSubst.state) (r:Restr) : Restr =
   case r of
     RSubst (v, u) => RSubst (v, Class_Expression_simSubst (ssz:simSubst.state) u)
 *)
-    | CpEmptySet      => SOME CpEmptySet
-    | CpSets          => SOME CpSets
-    | CpOn            => SOME CpOn
-    | CpOmega         => SOME CpOmega
-    | CpSingleton       t => Option.map CpSingleton (Class.Expression.simSubst (ssz:simSubst.state) t)
-    | CpDom       t => Option.map CpDom (Class.Expression.simSubst (ssz:simSubst.state) t)
-    | CpPower       t => Option.map CpPower (Class.Expression.simSubst (ssz:simSubst.state) t)
-    | CpImage (t1,t2) => Option.mymap2 (curry CpImage) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
-    | CpUPair (t1,t2) => Option.mymap2 (curry CpUPair) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
-    | CpOPair (t1,t2) => Option.mymap2 (curry CpOPair) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
-    | CpValOf (t1,t2) => Option.mymap2 (curry CpValOf) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
-    | CpBinUnion (t1,t2) => Option.mymap2 (curry CpBinUnion) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
-    | CpBinInter (t1,t2) => Option.mymap2 (curry CpBinInter) (Class.Expression.simSubst ssz t1) (Class.Expression.simSubst ssz t2)
-    | CpUnion      t => Option.map CpUnion (Class.Expression.simSubst (ssz:simSubst.state) t)
-    | CpInter      t => Option.map CpInter (Class.Expression.simSubst (ssz:simSubst.state) t)
-    | CpCard       t => Option.map CpCard (Class.Expression.simSubst (ssz:simSubst.state) t)
     | CpSymbol (s, b, vals) =>
         let
           fun mapOpt [] = SOME []

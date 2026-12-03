@@ -2115,27 +2115,54 @@ val CEEval   = EEval;
 
 (* Constants (Stage 1b: Class.Expre): *)
 val CHc        : Class.Expre = HC Cpc       ;
-val CHEmptySet : Class.Expre = HC CpEmptySet;
-val CHSets     : Class.Expre = HC CpSets    ;
-val CHOn       : Class.Expre = HC CpOn      ;
-val CHOmega    : Class.Expre = HC CpOmega   ;
+(* [WHY] D3, docs/decisions.txt "symbol-names": a defined class operator is the generic head
+   CpSymbol with an ASCII name; its meaning is its registry definition (06_definitions.ML) and its
+   look comes from symbol_notation in libs/notation.ML. Each name is spelled only in this block.
+   destCH* recognise a head built here. *)
+fun CHSymClass (name : string) (args : Class.Expression list) : Class.Expre =
+  HC (CpSymbol (name, false, List.map (fn x => EInject (HLO (VClass x))) args));
+fun destCHSymClass (name : string) (h : Class.Expre) : Class.Expression list option =
+  case h of
+      HC (CpSymbol (n, _, vals)) =>
+        if n <> name then NONE
+        else List.foldr (fn (EInject (HLO (VClass x)), SOME acc) => SOME (x :: acc) | _ => NONE)
+                        (SOME []) vals
+    | _ => NONE;
+fun destCH1 name h = case destCHSymClass name h of SOME [x] => SOME x | _ => NONE;
+fun destCH2 name h = case destCHSymClass name h of SOME [a, b] => SOME (a, b) | _ => NONE;
+val CHEmptySet : Class.Expre = CHSymClass "EmptySet" [];
+val CHSets : Class.Expre = CHSymClass "Sets" [];
+val CHOn : Class.Expre = CHSymClass "On" [];
+val CHOmega : Class.Expre = CHSymClass "Omega" [];
 
 (* Functional & Binder symbols (Stage 1b: Class.Expre): *)
 val CHKappa    : Fm_LBound_t -> Class.Expre = HC o CpKappa;
 val CHEps      : Fm_LBound_t -> Class.Expre = HC o CpEps;
 val CHIota     : Fm_LBound_t -> Class.Expre = HC o CpIota;
-val CHPower    : Class.Expression -> Class.Expre = HC o CpPower;
-val CHDom      : Class.Expression -> Class.Expre = HC o CpDom;
-val CHSingleton: Class.Expression -> Class.Expre = HC o CpSingleton;
-val CHImage    : Class.Expression * Class.Expression -> Class.Expre = HC o CpImage;
-val CHUPair    : Class.Expression * Class.Expression -> Class.Expre = HC o CpUPair;
-val CHOPair    : Class.Expression * Class.Expression -> Class.Expre = HC o CpOPair;
-val CHValOf    : Class.Expression * Class.Expression -> Class.Expre = HC o CpValOf;
-val CHBinInter : Class.Expression * Class.Expression -> Class.Expre = HC o CpBinInter;
-val CHBinUnion : Class.Expression * Class.Expression -> Class.Expre = HC o CpBinUnion;
-val CHInter    : Class.Expression -> Class.Expre = HC o CpInter;
-val CHUnion    : Class.Expression -> Class.Expre = HC o CpUnion;
-val CHCard     : Class.Expression -> Class.Expre = HC o CpCard;
+val CHPower : Class.Expression -> Class.Expre = fn x => CHSymClass "Power" [x];
+val destCHPower = destCH1 "Power";
+val CHDom : Class.Expression -> Class.Expre = fn x => CHSymClass "Dom" [x];
+val destCHDom = destCH1 "Dom";
+val CHSingleton : Class.Expression -> Class.Expre = fn x => CHSymClass "Singleton" [x];
+val destCHSingleton = destCH1 "Singleton";
+val CHImage : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "Image" [a, b];
+val destCHImage = destCH2 "Image";
+val CHUPair : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "UPair" [a, b];
+val destCHUPair = destCH2 "UPair";
+val CHOPair : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "OPair" [a, b];
+val destCHOPair = destCH2 "OPair";
+val CHValOf : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "ValOf" [a, b];
+val destCHValOf = destCH2 "ValOf";
+val CHBinInter : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "BinInter" [a, b];
+val destCHBinInter = destCH2 "BinInter";
+val CHBinUnion : Class.Expression * Class.Expression -> Class.Expre = fn (a, b) => CHSymClass "BinUnion" [a, b];
+val destCHBinUnion = destCH2 "BinUnion";
+val CHInter : Class.Expression -> Class.Expre = fn x => CHSymClass "Inter" [x];
+val destCHInter = destCH1 "Inter";
+val CHUnion : Class.Expression -> Class.Expre = fn x => CHSymClass "Union" [x];
+val destCHUnion = destCH1 "Union";
+val CHCard : Class.Expression -> Class.Expre = fn x => CHSymClass "Cardinality" [x];
+val destCHCard = destCH1 "Cardinality";
 val CHEnc      : Large.Obj.Expression -> Class.Expre = HC o CpEnc;
 val CHFV       : Large.Term.Expression -> Class.Expre = HC o CpFV;
 val CHCtxFV    : Ctx.Expression -> Class.Expre = HC o CpCtxFV;
@@ -2196,12 +2223,10 @@ val CFV_LargeTerm_Class_Expression         : Large.Term.Expression -> Class.Expr
 val CCtxFV_Ctx_Class_Expression            : Ctx.Expression -> Class.Expression = CCtxFV;
 
 (* Descriptive & conservative-symbol Stage 1a/1b/1c Class.Expression constructors: *)
-val CpUnivClass = CpSets;
 val CHUnivClass : Class.Expre = CHSets;
 val CUnivClass  : Class.Expression = CSets;
 val CUnivClass_Class_Expression : Class.Expression = CSets_Class_Expression;
 
-val CpOrdinals = CpOn;
 val CHOrdinals : Class.Expre = CHOn;
 val COrdinals  : Class.Expression = COn;
 val COrdinals_Class_Expression : Class.Expression = COn_Class_Expression;
@@ -2209,7 +2234,6 @@ val COrdinals_Class_Expression : Class.Expression = COn_Class_Expression;
 val CCond  : Truth.Expression * Class.Expression * Class.Expression -> Class.Expression = CIf;
 val CCond_Truth_Class_Class_Class_Expression : Truth.Expression * Class.Expression * Class.Expression -> Class.Expression = CIf_Truth_Class_Class_Class_Expression;
 
-val CpZero = CpEmptySet;
 val CHZero : Class.Expre = CHEmptySet;
 val CZero  : Class.Expression = CEmptySet;
 val CZero_Class_Expression : Class.Expression = CEmptySet_Class_Expression;

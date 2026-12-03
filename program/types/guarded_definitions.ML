@@ -51,7 +51,7 @@ struct
     Partial (define_conditional {
       name = name, params = params, extra_bound = extra_bound, lhs = lhs,
       condition = domain, when_true = value,
-      when_false = fn _ => fn _ => EInject (HC CpSets)})
+      when_false = fn _ => fn _ => EInject (CHSets)})
 
   fun certificate (Conditional cert) = cert
   fun partial_certificate (Partial definition) = certificate definition

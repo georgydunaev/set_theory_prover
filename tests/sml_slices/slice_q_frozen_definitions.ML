@@ -19,7 +19,7 @@ struct
   val c = KernelDefinitions.new_class_definition {
     name = "FrozenClass", params = [], extra_bound = [],
     lhs = fn _ => cls (if !changed then "ChangedHead" else "FrozenClass") [],
-    rhs = fn _ => fn _ => (calls := !calls + 1; if !changed then EInject (HC CpSets) else EInject (HC CpEmptySet))}
+    rhs = fn _ => fn _ => (calls := !calls + 1; if !changed then EInject (CHSets) else EInject (CHEmptySet))}
   val p = KernelDefinitions.new_pred_definition {
     name = "FrozenPred", params = [lv vx], extra_bound = [],
     lhs = pred "FrozenPred",
@@ -58,8 +58,8 @@ struct
       rhs = fn _ => fn _ =>
         (ignore (KernelDefinitions.new_class_definition {
           name = "InnerReentry", params = [], extra_bound = [], lhs = cls "Reentry",
-          rhs = fn _ => fn _ => EInject (HC CpEmptySet)});
-         EInject (HC CpSets))}))
+          rhs = fn _ => fn _ => EInject (CHEmptySet)});
+         EInject (CHSets))}))
   val results = [
     ("class callback cannot change certificate", KernelDefinitions.def_formula c = c0),
     ("predicate callback cannot change certificate", KernelDefinitions.def_formula p = p0),
@@ -68,7 +68,7 @@ struct
     ("callbacks evaluated only once", !calls = 3),
     ("mutable head cannot disappear from registry", rejected (fn () => ignore (
       KernelDefinitions.new_class_definition {name = "ReplaceFrozen", params = [], extra_bound = [],
-        lhs = cls "FrozenClass", rhs = fn _ => fn _ => EInject (HC CpSets)}))),
+        lhs = cls "FrozenClass", rhs = fn _ => fn _ => EInject (CHSets)}))),
     ("name-sensitive predicate callback cannot inject false",
       formulaAt p [lv vy] = all vy (Iff (pred "FrozenPred" [EVar vy]) (EInject (HP (TpSet (EVar vy)))))),
     ("membership parameters and element rename simultaneously",

@@ -131,11 +131,11 @@ struct
     (* (x in omega)(|emptyset/x|) <-> (emptyset in omega) *)
     val thm_sigma_example = Thm.SigmaAx e_x_in_omega eEmptySet vx
     (* {x}(|emptyset/x|) = {emptyset} *)
-    val thm_sigma_class_example = Thm.SigmaClassAx (EInject (HC (CpSingleton ctx))) eEmptySet vx
+    val thm_sigma_class_example = Thm.SigmaClassAx (EInject (CHSingleton ctx)) eEmptySet vx
     (* (let x = emptyset in x in omega) <-> exists x, ((x = emptyset) /\ (x in omega)) *)
     val thm_zeta_example = Thm.ZetaAx e_x_in_omega eEmptySet vx
     (* (let x = emptyset in {x}) = {z | exists x, ((x = emptyset) /\ (z in {x}))} *)
-    val thm_zeta_class_example = Thm.ZetaClassAx (EInject (HC (CpSingleton ctx))) eEmptySet vx vz
+    val thm_zeta_class_example = Thm.ZetaClassAx (EInject (CHSingleton ctx)) eEmptySet vx vz
     (* (let x = emptyset in x in omega) <-> (x in omega)(|emptyset/x|) *)
     val thm_let_iff_subst_example = let_iff_subst e_x_in_omega eEmptySet vx
 

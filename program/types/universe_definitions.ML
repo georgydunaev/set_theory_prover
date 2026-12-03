@@ -334,14 +334,14 @@ fun sigma_model_def_entry_fm () : Truth.Expression =
           (
             EInject (HP (TpAnd
             (
-              EInject (HP (TpIn (EVar gx, EInject (HC (CpDom (EVar gB))))))
+              EInject (HP (TpIn (EVar gx, EInject (CHDom (EVar gB)))))
             ,
-              EInject (HP (TpIn (EVar gy, EInject (HC (CpValOf (EVar gB, EVar gx))))))
+              EInject (HP (TpIn (EVar gy, EInject (CHValOf (EVar gB, EVar gx)))))
             )))
           ,
             EInject (HP (TpIn
             (
-              EInject (HC (CpOPair (EVar gx, EVar gy)))
+              EInject (CHOPair (EVar gx, EVar gy))
             ,
               EInject (HC (CpKappa
               (Fm_LBound_id (LBound_id
@@ -352,13 +352,13 @@ fun sigma_model_def_entry_fm () : Truth.Expression =
                 (Exis (TyVariable_id (gb, TClass))
                 (EInject (HP (TpAnd
                 (
-                  EInject (HP (TpEq (EVar gs, EInject (HC (CpOPair (EVar ga, EVar gb))))))
+                  EInject (HP (TpEq (EVar gs, EInject (CHOPair (EVar ga, EVar gb)))))
                 ,
                   EInject (HP (TpAnd
                   (
-                    EInject (HP (TpIn (EVar ga, EInject (HC (CpDom (EVar gB))))))
+                    EInject (HP (TpIn (EVar ga, EInject (CHDom (EVar gB)))))
                   ,
-                    EInject (HP (TpIn (EVar gb, EInject (HC (CpValOf (EVar gB, EVar ga))))))
+                    EInject (HP (TpIn (EVar gb, EInject (CHValOf (EVar gB, EVar ga)))))
                   )))
                 )))))
               )))))
@@ -400,22 +400,22 @@ fun pi_predicate_model_def_entry_fm () : Truth.Expression =
               (
                 EInject (HP (TpEq
                 (
-                  EInject (HC (CpDom (EVar gf)))
+                  EInject (CHDom (EVar gf))
                 ,
-                  EInject (HC (CpDom (EVar gB)))
+                  EInject (CHDom (EVar gB))
                 )))
               ,
                 Fora (TyVariable_id (gu, TClass))
                 (
                   EInject (HP (TpImpl
                   (
-                    EInject (HP (TpIn (EVar gu, EInject (HC (CpDom (EVar gB))))))
+                    EInject (HP (TpIn (EVar gu, EInject (CHDom (EVar gB)))))
                   ,
                     EInject (HP (TpIn
                     (
-                      EInject (HC (CpValOf (EVar gf, EVar gu)))
+                      EInject (CHValOf (EVar gf, EVar gu))
                     ,
-                      EInject (HC (CpValOf (EVar gB, EVar gu)))
+                      EInject (CHValOf (EVar gB, EVar gu))
                     )))
                   )))
                 )
@@ -427,13 +427,13 @@ fun pi_predicate_model_def_entry_fm () : Truth.Expression =
           (
             EInject (HP (TpImpl
             (
-              EInject (HP (TpIn (EVar gx, EInject (HC (CpDom (EVar gB))))))
+              EInject (HP (TpIn (EVar gx, EInject (CHDom (EVar gB)))))
             ,
               EInject (HP (TpIn
               (
-                EInject (HC (CpValOf (EVar gf, EVar gx)))
+                EInject (CHValOf (EVar gf, EVar gx))
               ,
-                EInject (HC (CpValOf (EVar gB, EVar gx)))
+                EInject (CHValOf (EVar gB, EVar gx))
               )))
             )))
           )
@@ -503,7 +503,7 @@ val def_natural_number_models_cert : KernelDefinitions.def_cert =
             (EInject (HP (TpImpl (
               EInject (HP (TpIn (EVar n, M))),
               EInject (HP (TpIn (
-                EInject (HC (CpBinUnion (EVar n, EInject (HC (CpSingleton (EVar n)))))),
+                EInject (CHBinUnion (EVar n, EInject (CHSingleton (EVar n)))),
                 M
               )))
             ))))
@@ -530,9 +530,9 @@ val def_class_lists_cert : KernelDefinitions.def_cert =
              | _ => raise (excErr "DefClassLists: arity mismatch"),
       rhs = fn [A, n] => (fn [LVariable_id x, LVariable_id a] =>
         let
-          val c0 = EInject (HC CpEmptySet)
-          fun sng t = EInject (HC (CpSingleton t))
-          fun up (t1, t2) = EInject (HC (CpUPair (t1, t2)))
+          val c0 = EInject (CHEmptySet)
+          fun sng t = EInject (CHSingleton t)
+          fun up (t1, t2) = EInject (CHUPair (t1, t2))
           val hdr = sng (up (c0, n))
           val tagged_elem = up (sng (sng (sng (EVar a))), n)
           val cofo =
@@ -543,7 +543,7 @@ val def_class_lists_cert : KernelDefinitions.def_cert =
               ))))
           val body_set = EInject (HC (CpKappa (mkka x cofo)))
         in
-          EInject (HC (CpBinUnion (hdr, body_set)))
+          EInject (CHBinUnion (hdr, body_set))
         end
        | _ => raise (excErr "DefClassLists: extra_bound mismatch"))
        | _ => raise (excErr "DefClassLists: params mismatch")
@@ -566,10 +566,10 @@ val def_kuratowski_pair_cert : KernelDefinitions.def_cert =
       lhs = fn [a, b] => EInject (HC (CpSymbol ("opairK", false, [EInject (HLO (VClass a)), EInject (HLO (VClass b))])))
              | _ => raise (excErr "DefKuratowskiPair: arity mismatch"),
       rhs = fn [a, b] => (fn _ =>
-        EInject (HC (CpUPair (
-          EInject (HC (CpUPair (a, a))),
-          EInject (HC (CpUPair (a, b)))
-        ))))
+        EInject (CHUPair (
+          EInject (CHUPair (a, a)),
+          EInject (CHUPair (a, b))
+        )))
        | _ => raise (excErr "DefKuratowskiPair: params mismatch")
     }
   end;
@@ -613,7 +613,7 @@ val def_is_cardinal_cert : KernelDefinitions.def_cert =
              | _ => raise (excErr "DefIsCardinal: arity mismatch"),
       rhs = fn [C] => (fn [LVariable_id K] =>
         Exis (TyVariable_id (K, TClass))
-          (EInject (HP (TpEq (EInject (HC (CpCard (EVar K))), C))))
+          (EInject (HP (TpEq (EInject (CHCard (EVar K)), C))))
        | _ => raise (excErr "DefIsCardinal: extra_bound mismatch"))
        | _ => raise (excErr "DefIsCardinal: params mismatch")
     }
@@ -877,7 +877,7 @@ fun v_universe_thm_entry_fm () : Truth.Expression =
   let
     open GlobVar
   in
-    EInject (HP (TpUniverse (EInject (HC CpSets))))
+    EInject (HP (TpUniverse (EInject (CHSets))))
   end;
 
 val (
@@ -997,7 +997,7 @@ val (
     val th_5_tight = def_to_intro (inst (lo_class eSets) (Thm.KernelDef def_tight_class_cert [lvU, lvB])) tg6
 
     (* 6. (V Pairful) *)
-    val upair_AB = EInject (HC (CpUPair (ctA, ctB)))
+    val upair_AB = EInject (CHUPair (ctA, ctB))
     val fm_A_in_V = In ctA eSets
     val fm_AB_in_V = And fm_A_in_V fm_B_in_V
     val fm_upair_in_V = In upair_AB eSets
@@ -1137,7 +1137,7 @@ fun universe_tight_indexed_union_closure
   (F : Class.Expression)
   (th_univ : Thm) : Thm =
   let
-    val indexed_union = EInject (HC (CpUnion (EInject (HC (CpImage (F, I))))))
+    val indexed_union = EInject (CHUnion (EInject (CHImage (F, I))))
     val lo_indexed_union = EInject (HLO (VClass indexed_union))
   in
     inst lo_indexed_union (universe_elim_tight_unfolded U th_univ)
@@ -1493,7 +1493,7 @@ val def_ord_succ_cert : KernelDefinitions.def_cert =
       lhs = fn [a] => EInject (HC (CpSymbol ("OrdSucc", false, [EInject (HLO (VClass a))])))
              | _ => raise (excErr "DefOrdSucc: arity mismatch"),
       rhs = fn [a] => (fn _ =>
-        EInject (HC (CpBinUnion (a, EInject (HC (CpSingleton a))))))
+        EInject (CHBinUnion (a, EInject (CHSingleton a))))
        | _ => raise (excErr "DefOrdSucc: params mismatch")
     }
   end;
@@ -1518,7 +1518,7 @@ val def_limit_ord_cert : KernelDefinitions.def_cert =
         let
           val fm_ord_A = EInject (HPOrd A)
           val fm_nonempty = EInject (HP (TpNeg (EInject (HP (TpEq (A, eEmptySet))))))
-          val succ_B = EInject (HC (CpBinUnion (EVar B, EInject (HC (CpSingleton (EVar B))))))
+          val succ_B = EInject (CHBinUnion (EVar B, EInject (CHSingleton (EVar B))))
           val fm_succ_closed =
             Fora (TyVariable_id (B, TClass))
               (EInject (HP (TpImpl (
@@ -1555,7 +1555,7 @@ val def_normal_ord_func_cert : KernelDefinitions.def_cert =
              | _ => raise (excErr "DefNormalOrdFunc: arity mismatch"),
       rhs = fn [F] => (fn [LVariable_id A, LVariable_id B, LVariable_id X] =>
         let
-          fun val_F t = EInject (HC (CpValOf (F, t)))
+          fun val_F t = EInject (CHValOf (F, t))
           val fm_closure =
             Fora (TyVariable_id (A, TClass))
               (EInject (HP (TpImpl (
@@ -1578,7 +1578,7 @@ val def_normal_ord_func_cert : KernelDefinitions.def_cert =
           val fm_limit_X =
             EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass (EVar X)))])))
           val sup_F_X =
-            EInject (HC (CpUnion (EInject (HC (CpImage (F, EVar X))))))
+            EInject (CHUnion (EInject (CHImage (F, EVar X))))
           val fm_cont =
             Fora (TyVariable_id (X, TClass))
               (EInject (HP (TpImpl (
@@ -1616,7 +1616,7 @@ val def_ord_fixed_point_cert : KernelDefinitions.def_cert =
       rhs = fn [F, A] => (fn _ =>
         EInject (HP (TpAnd (
           EInject (HPOrd A),
-          EInject (HP (TpEq (EInject (HC (CpValOf (F, A))), A)))
+          EInject (HP (TpEq (EInject (CHValOf (F, A)), A)))
         ))))
        | _ => raise (excErr "DefOrdFixedPoint: params mismatch")
     }
@@ -1746,9 +1746,9 @@ val def_ord_add_laws_cert : KernelDefinitions.def_cert =
       rhs = fn [P] => (fn [LVariable_id A, LVariable_id B, LVariable_id X, LVariable_id Y] =>
         let
           fun bin_op op_cls (t1, t2) =
-            EInject (HC (CpValOf (op_cls, EInject (HC (CpOPair (t1, t2))))))
+            EInject (CHValOf (op_cls, EInject (CHOPair (t1, t2))))
           fun succ_term t =
-            EInject (HC (CpBinUnion (t, EInject (HC (CpSingleton t)))))
+            EInject (CHBinUnion (t, EInject (CHSingleton t)))
           val eA = EVar A
           val eB = EVar B
           val eX = EVar X
@@ -1777,7 +1777,7 @@ val def_ord_add_laws_cert : KernelDefinitions.def_cert =
                 )))))
 
           val sup_add_A_X =
-            EInject (HC (CpUnion (
+            EInject (CHUnion (
               EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
                 LVariable_id Y,
                 Exis (TyVariable_id (B, TClass))
@@ -1786,7 +1786,7 @@ val def_ord_add_laws_cert : KernelDefinitions.def_cert =
                     EInject (HP (TpEq (eY, bin_op P (eA, eB))))
                   ))))
               )))))
-            )))
+            ))
 
           val law3_limit =
             Fora (TyVariable_id (A, TClass))
@@ -1866,9 +1866,9 @@ val def_ord_mul_laws_cert : KernelDefinitions.def_cert =
       rhs = fn [M, P] => (fn [LVariable_id A, LVariable_id B, LVariable_id X, LVariable_id Y] =>
         let
           fun bin_op op_cls (t1, t2) =
-            EInject (HC (CpValOf (op_cls, EInject (HC (CpOPair (t1, t2))))))
+            EInject (CHValOf (op_cls, EInject (CHOPair (t1, t2))))
           fun succ_term t =
-            EInject (HC (CpBinUnion (t, EInject (HC (CpSingleton t)))))
+            EInject (CHBinUnion (t, EInject (CHSingleton t)))
           val eA = EVar A
           val eB = EVar B
           val eX = EVar X
@@ -1897,7 +1897,7 @@ val def_ord_mul_laws_cert : KernelDefinitions.def_cert =
                 )))))
 
           val sup_mul_A_X =
-            EInject (HC (CpUnion (
+            EInject (CHUnion (
               EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
                 LVariable_id Y,
                 Exis (TyVariable_id (B, TClass))
@@ -1906,7 +1906,7 @@ val def_ord_mul_laws_cert : KernelDefinitions.def_cert =
                     EInject (HP (TpEq (eY, bin_op M (eA, eB))))
                   ))))
               )))))
-            )))
+            ))
 
           val law3_limit =
             Fora (TyVariable_id (A, TClass))
@@ -1970,9 +1970,9 @@ val def_ord_exp_laws_cert : KernelDefinitions.def_cert =
       rhs = fn [F, M] => (fn [LVariable_id A, LVariable_id B, LVariable_id X, LVariable_id Y] =>
         let
           fun bin_op op_cls (t1, t2) =
-            EInject (HC (CpValOf (op_cls, EInject (HC (CpOPair (t1, t2))))))
+            EInject (CHValOf (op_cls, EInject (CHOPair (t1, t2))))
           fun succ_term t =
-            EInject (HC (CpBinUnion (t, EInject (HC (CpSingleton t)))))
+            EInject (CHBinUnion (t, EInject (CHSingleton t)))
           val eA = EVar A
           val eB = EVar B
           val eX = EVar X
@@ -2001,7 +2001,7 @@ val def_ord_exp_laws_cert : KernelDefinitions.def_cert =
                 )))))
 
           val sup_exp_A_X =
-            EInject (HC (CpUnion (
+            EInject (CHUnion (
               EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
                 LVariable_id Y,
                 Exis (TyVariable_id (B, TClass))
@@ -2010,7 +2010,7 @@ val def_ord_exp_laws_cert : KernelDefinitions.def_cert =
                     EInject (HP (TpEq (eY, bin_op F (eA, eB))))
                   ))))
               )))))
-            )))
+            ))
 
           val fm_pos_ord_A =
             EInject (HP (TpAnd (
@@ -2185,12 +2185,12 @@ val def_ord_add_graph_cert : KernelDefinitions.def_cert =
       lhs = fn [] => eOrdAddGraph
              | _ => raise (excErr "DefOrdAddGraph: arity mismatch"),
       rhs = fn [] => (fn [LVariable_id P] =>
-        EInject (HC (CpInter (
+        EInject (CHInter (
           EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
             LVariable_id P,
             EInject (HP (TpSymbol ("OrdAddLaws", false, [EInject (HLO (VClass (EVar P)))])))
           )))))
-        )))
+        ))
        | _ => raise (excErr "DefOrdAddGraph: extra_bound mismatch"))
        | _ => raise (excErr "DefOrdAddGraph: params mismatch")
     }
@@ -2212,7 +2212,7 @@ val def_ord_mul_graph_cert : KernelDefinitions.def_cert =
       lhs = fn [] => eOrdMulGraph
              | _ => raise (excErr "DefOrdMulGraph: arity mismatch"),
       rhs = fn [] => (fn [LVariable_id M] =>
-        EInject (HC (CpInter (
+        EInject (CHInter (
           EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
             LVariable_id M,
             EInject (HP (TpSymbol (
@@ -2221,7 +2221,7 @@ val def_ord_mul_graph_cert : KernelDefinitions.def_cert =
               [EInject (HLO (VClass (EVar M))), EInject (HLO (VClass eOrdAddGraph))]
             )))
           )))))
-        )))
+        ))
        | _ => raise (excErr "DefOrdMulGraph: extra_bound mismatch"))
        | _ => raise (excErr "DefOrdMulGraph: params mismatch")
     }
@@ -2243,7 +2243,7 @@ val def_ord_exp_graph_cert : KernelDefinitions.def_cert =
       lhs = fn [] => eOrdExpGraph
              | _ => raise (excErr "DefOrdExpGraph: arity mismatch"),
       rhs = fn [] => (fn [LVariable_id F] =>
-        EInject (HC (CpInter (
+        EInject (CHInter (
           EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
             LVariable_id F,
             EInject (HP (TpSymbol (
@@ -2252,7 +2252,7 @@ val def_ord_exp_graph_cert : KernelDefinitions.def_cert =
               [EInject (HLO (VClass (EVar F))), EInject (HLO (VClass eOrdMulGraph))]
             )))
           )))))
-        )))
+        ))
        | _ => raise (excErr "DefOrdExpGraph: extra_bound mismatch"))
        | _ => raise (excErr "DefOrdExpGraph: params mismatch")
     }
@@ -2901,12 +2901,12 @@ val (
     val th_on_def = Thm.ClassOfOrdinalsDef lvx
     val th_lis_on =
       inst (lo_class kappa_ord)
-        (inst (lo_class (EInject (HC CpOn))) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class (EInject (CHOn))) (LeftInSoundAx lvX lvY lvz))
     val th_forall_z_on_iff = MP th_on_def th_lis_on
     val th_x_in_on_iff_kappa = inst (lo_class ctx) th_forall_z_on_iff
     val th_x_in_kappa_ord_iff = ComprAx b_ord
 
-    val eOn = EInject (HC CpOn)
+    val eOn = EInject (CHOn)
     val fm_x_in_on = In ctx eOn
     val fm_x_set = Set ctx
     val fm_x_ord = EInject (HPOrd ctx)
@@ -3007,7 +3007,7 @@ val (
     (*    ((U transitive) -> ((U n On) ordinal)),                             *)
     (*    ((U universe) -> ((U n On) ordinal))                                *)
     (* ---------------------------------------------------------------------- *)
-    val eAB_inter = EInject (HC (CpBinInter (ctA, ctB)))
+    val eAB_inter = EInject (CHBinInter (ctA, ctB))
     val fm_w_in_A = In ctw ctA
     val fm_w_in_B = In ctw ctB
     val fm_w_in_AB_conj = And fm_w_in_A fm_w_in_B
@@ -3105,7 +3105,7 @@ val (
       close_forall_direct vA (close_forall vB th_tr1_inter_tr)
 
     (* Step 0a: forall (U:Class), ((U transitive) -> ((U n On) ordinal)) *)
-    val eKappa = EInject (HC (CpBinInter (ctU, eOn)))
+    val eKappa = EInject (CHBinInter (ctU, eOn))
     val fm_U_tr = EInject (HPTrans ctU)
     val c_U_tr = ctx1 fm_U_tr
     val th_U_and_On_tr = AndR (Ident Fau fm_U_tr) (Weak c_U_tr th_on_trans)
@@ -3139,7 +3139,7 @@ val (
     (* 4. Step 0b: Foundation witness (x in U /\ x n U = emptyset) ->         *)
     (*    (x = emptyset /\ emptyset in U), plus unconditional universe form   *)
     (* ---------------------------------------------------------------------- *)
-    val e_xU_inter = EInject (HC (CpBinInter (ctx, ctU)))
+    val e_xU_inter = EInject (CHBinInter (ctx, ctU))
     val fm_x_in_U = In ctx ctU
     val fm_xU_eq_emp = Eq e_xU_inter eEmptySet
     val fm_fnd_hyp = And fm_U_tr (And fm_x_in_U fm_xU_eq_emp)
@@ -3225,8 +3225,8 @@ val (
     (* 5. Step 1b: {a, a} = {a}, ({a} in U /\ {a, {a}} in U),                 *)
     (*    (B ordinal -> (B u {B}) ordinal), and (a set -> a u {a} = U{a,{a}}) *)
     (* ---------------------------------------------------------------------- *)
-    val e_upair_aa = EInject (HC (CpUPair (cta, cta)))
-    val e_sng_a = EInject (HC (CpSingleton cta))
+    val e_upair_aa = EInject (CHUPair (cta, cta))
+    val e_sng_a = EInject (CHSingleton cta)
     val fm_x_eq_a = Eq ctx cta
     val fm_x_eq_a_or = Or fm_x_eq_a fm_x_eq_a
     val b_upair_aa = LBound_id (lvx, fm_x_eq_a_or)
@@ -3313,8 +3313,8 @@ val (
       close_forall_direct vU (close_forall va (AndR th_pfa_sng_in_U th_pfa_step_pair_in_U))
 
     (* Ordinal successor is an ordinal: forall (B:Class), ((B ordinal) -> ((B u {B}) ordinal)) *)
-    val e_sng_B = EInject (HC (CpSingleton ctB))
-    val e_succ_B = EInject (HC (CpBinUnion (ctB, e_sng_B)))
+    val e_sng_B = EInject (CHSingleton ctB)
+    val e_succ_B = EInject (CHBinUnion (ctB, e_sng_B))
     val fm_x_in_sng_B = In ctx e_sng_B
     val fm_x_in_B_or_sng = Or fm_x_in_B fm_x_in_sng_B
     val b_bunion_B = LBound_id (lvx, fm_x_in_B_or_sng)
@@ -3485,9 +3485,9 @@ val (
     val th_fa_ord_succ_is_ord = close_forall vB th_Bord_succ_ord
 
     (* Step 1b union identity: forall (a:Class), ((a set) -> ((a u {a}) = U({a, {a}}))) *)
-    val e_succ_a = EInject (HC (CpBinUnion (cta, e_sng_a)))
-    val e_pair_a_sng = EInject (HC (CpUPair (cta, e_sng_a)))
-    val e_union_pair = EInject (HC (CpUnion e_pair_a_sng))
+    val e_succ_a = EInject (CHBinUnion (cta, e_sng_a))
+    val e_pair_a_sng = EInject (CHUPair (cta, e_sng_a))
+    val e_union_pair = EInject (CHUnion e_pair_a_sng)
     val fm_a_set = Set cta
     val c_a_set = ctx1 fm_a_set
 
@@ -3699,7 +3699,7 @@ val (
     (* Step 1b: (((U Pairful) /\ forall x, (x in U -> U(x) in U)) /\ (a in U)) -> ((a u {a}) in U) *)
     val fm_u_union_closed =
       Fora (TyVariable_id (vx, TClass))
-        (Impl (In ctx ctU) (In (EInject (HC (CpUnion ctx))) ctU))
+        (Impl (In ctx ctU) (In (EInject (CHUnion ctx)) ctU))
     val fm_pf_uc_a = And (And fm_U_pf fm_u_union_closed) fm_a_in_U
     val c_pf_uc_a = ctx1 fm_pf_uc_a
     val th_puca_id = Ident Fau fm_pf_uc_a
@@ -3823,8 +3823,8 @@ val def_indexed_union_closed_cert : KernelDefinitions.def_cert =
         let
           val eI = EVar I_var
           val ef = EVar f_var
-          val eDomf = EInject (HC (CpDom ef))
-          val eImg = EInject (HC (CpImage (ef, eI)))
+          val eDomf = EInject (CHDom ef)
+          val eImg = EInject (CHImage (ef, eI))
           val fm_hyp =
             And (In eI U)
                 (And (EInject (HPClassFunc ef))
@@ -3833,7 +3833,7 @@ val def_indexed_union_closed_cert : KernelDefinitions.def_cert =
         in
           Fora (TyVariable_id (I_var, TClass))
             (Fora (TyVariable_id (f_var, TClass))
-              (Impl fm_hyp (In (EInject (HC (CpUnion eImg))) U)))
+              (Impl fm_hyp (In (EInject (CHUnion eImg)) U)))
         end
        | _ => raise (excErr "DefIndexedUnionClosed: extra_bound mismatch"))
        | _ => raise (excErr "DefIndexedUnionClosed: params mismatch")
@@ -3854,8 +3854,8 @@ val def_v_stage_laws_cert : KernelDefinitions.def_cert =
              | _ => raise (excErr "DefVonNeumannStageLaws: arity mismatch"),
       rhs = fn [V_op] => (fn [LVariable_id A, LVariable_id B, LVariable_id Y] =>
         let
-          fun v_of t = EInject (HC (CpValOf (V_op, t)))
-          fun succ_term t = EInject (HC (CpBinUnion (t, EInject (HC (CpSingleton t)))))
+          fun v_of t = EInject (CHValOf (V_op, t))
+          fun succ_term t = EInject (CHBinUnion (t, EInject (CHSingleton t)))
           val eA = EVar A
           val eB = EVar B
           val eY = EVar Y
@@ -3864,7 +3864,7 @@ val def_v_stage_laws_cert : KernelDefinitions.def_cert =
           val law1_base = Eq (v_of eEmptySet) eEmptySet
           val law2_succ =
             Fora (TyVariable_id (A, TClass))
-              (Impl fm_ord_A (Eq (v_of (succ_term eA)) (EInject (HC (CpPower (v_of eA))))))
+              (Impl fm_ord_A (Eq (v_of (succ_term eA)) (EInject (CHPower (v_of eA)))))
           val fam_v_A =
             EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
               LVariable_id Y,
@@ -3873,7 +3873,7 @@ val def_v_stage_laws_cert : KernelDefinitions.def_cert =
             )))))
           val law3_limit =
             Fora (TyVariable_id (A, TClass))
-              (Impl fm_lim_A (Eq (v_of eA) (EInject (HC (CpUnion fam_v_A)))))
+              (Impl fm_lim_A (Eq (v_of eA) (EInject (CHUnion fam_v_A))))
           val law4_dichot =
             Fora (TyVariable_id (A, TClass))
               (Impl fm_ord_A
@@ -3904,13 +3904,13 @@ val def_v_stage_graph_cert : KernelDefinitions.def_cert =
       lhs = fn [] => eVStageGraph
              | _ => raise (excErr "DefVonNeumannStageGraph: arity mismatch"),
       rhs = fn [] => (fn [LVariable_id V_var] =>
-        EInject (HC (CpInter (
+        EInject (CHInter (
           EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
             LVariable_id V_var,
             And (EInject (HPClassFunc (EVar V_var)))
                 (EInject (HP (TpSymbol ("VStageLaws", false, [EInject (HLO (VClass (EVar V_var)))]))))
           )))))
-        )))
+        ))
        | _ => raise (excErr "DefVonNeumannStageGraph: extra_bound mismatch"))
        | _ => raise (excErr "DefVonNeumannStageGraph: params mismatch")
     }
@@ -3934,9 +3934,9 @@ val def_rank_laws_cert : KernelDefinitions.def_cert =
              | _ => raise (excErr "DefSetRankLaws: arity mismatch"),
       rhs = fn [R_op, V_op] => (fn [LVariable_id x, LVariable_id y, LVariable_id z] =>
         let
-          fun r_of t = EInject (HC (CpValOf (R_op, t)))
-          fun v_of t = EInject (HC (CpValOf (V_op, t)))
-          fun succ_term t = EInject (HC (CpBinUnion (t, EInject (HC (CpSingleton t)))))
+          fun r_of t = EInject (CHValOf (R_op, t))
+          fun v_of t = EInject (CHValOf (V_op, t))
+          fun succ_term t = EInject (CHBinUnion (t, EInject (CHSingleton t)))
           val ex = EVar x
           val ey = EVar y
           val ez = EVar z
@@ -3952,7 +3952,7 @@ val def_rank_laws_cert : KernelDefinitions.def_cert =
               (Impl fm_x_set (EInject (HPOrd (r_of ex))))
           val law2_sup =
             Fora (TyVariable_id (x, TClass))
-              (Impl fm_x_set (Eq (r_of ex) (EInject (HC (CpUnion fam_succ_r_x)))))
+              (Impl fm_x_set (Eq (r_of ex) (EInject (CHUnion fam_succ_r_x))))
           val law3_stage =
             Fora (TyVariable_id (x, TClass))
               (Impl fm_x_set (In ex (v_of (succ_term (r_of ex)))))
@@ -3979,7 +3979,7 @@ val def_rank_graph_cert : KernelDefinitions.def_cert =
       lhs = fn [] => eSetRankGraph
              | _ => raise (excErr "DefSetRankGraph: arity mismatch"),
       rhs = fn [] => (fn [LVariable_id R_var] =>
-        EInject (HC (CpInter (
+        EInject (CHInter (
           EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
             LVariable_id R_var,
             And (EInject (HPClassFunc (EVar R_var)))
@@ -3989,7 +3989,7 @@ val def_rank_graph_cert : KernelDefinitions.def_cert =
                   [EInject (HLO (VClass (EVar R_var))), EInject (HLO (VClass eVStageGraph))]
                 ))))
           )))))
-        )))
+        ))
        | _ => raise (excErr "DefSetRankGraph: extra_bound mismatch"))
        | _ => raise (excErr "DefSetRankGraph: params mismatch")
     }
@@ -4145,7 +4145,7 @@ val (
 
     (* 3. Power class membership iff:
           forall K x, (x in Pow(K)) <-> ((x set) /\ (x c= K)) *)
-    val ePowK = EInject (HC (CpPower ctK))
+    val ePowK = EInject (CHPower ctK)
     val fm_x_sub_K = Sub ctx ctK
     val b_pow = LBound_id (lvx, fm_x_sub_K)
     val kappa_pow = CKappa (Fm_LBound_id b_pow)
@@ -4176,7 +4176,7 @@ val (
 
     (* 4. General UnaryUnion membership iff:
           forall K w, (w in U(K)) <-> ((w set) /\ exists y, ((y in K) /\ (w in y))) *)
-    val eUnionK = EInject (HC (CpUnion ctK))
+    val eUnionK = EInject (CHUnion ctK)
     val fm_y_in_K = In cty ctK
     val fm_w_in_y = In ctw cty
     val fm_ex_y_K = Exis (TyVariable_id (vy, TClass)) (And fm_y_in_K fm_w_in_y)
@@ -4209,13 +4209,13 @@ val (
 
     (* 5. Step 1a Part 1: Identity function image equals index set I:
           forall f I, (forall a, ((a in I) -> (f(a) = a))) -> (f[I] = I) *)
-    val eImg_fI = EInject (HC (CpImage (ctf, ctI)))
+    val eImg_fI = EInject (CHImage (ctf, ctI))
     val fm_a_in_I = In cta ctI
-    val fm_fa_eq_a = Eq (EInject (HC (CpValOf (ctf, cta)))) cta
+    val fm_fa_eq_a = Eq (EInject (CHValOf (ctf, cta))) cta
     val fm_id_on_I = Fora (TyVariable_id (va, TClass)) (Impl fm_a_in_I fm_fa_eq_a)
     val c_id_on_I = ctx1 fm_id_on_I
 
-    val fm_fa_eq_b = Eq (EInject (HC (CpValOf (ctf, cta)))) ctb
+    val fm_fa_eq_b = Eq (EInject (CHValOf (ctf, cta))) ctb
     val fm_ex_a_img = Exis (TyVariable_id (va, TClass)) (And fm_a_in_I fm_fa_eq_b)
     val b_img = LBound_id (lvb, fm_ex_a_img)
     val kappa_img = CKappa (Fm_LBound_id b_img)
@@ -4240,12 +4240,12 @@ val (
       MP th_af_fa_eq_a
          (Weak c_af_id
            (inst (lo_class cta)
-             (inst (lo_class (EInject (HC (CpValOf (ctf, cta))))) th_eq_sym)))
+             (inst (lo_class (EInject (CHValOf (ctf, cta)))) th_eq_sym)))
     val th_af_a_eq_b =
       MP (AndR th_af_a_eq_fa th_af_fa_eq_b)
          (Weak c_af_id
            (inst (lo_class ctb)
-             (inst (lo_class (EInject (HC (CpValOf (ctf, cta)))))
+             (inst (lo_class (EInject (CHValOf (ctf, cta))))
                (inst (lo_class cta) th_eq_trans))))
     val th_ris_ab =
       inst (lo_class ctb) (inst (lo_class cta) (RightInSoundAx lvX lvY lvW))
@@ -4299,7 +4299,7 @@ val (
     val fm_U_tr = EInject (HPTrans ctU)
     val fm_iuc_U = EInject (HP (TpSymbol ("IndexedUnionClosed", false, [lo_class ctU])))
     val fm_f_cf = EInject (HPClassFunc ctf)
-    val fm_V_sub_Domf = Sub (EInject (HC CpSets)) (EInject (HC (CpDom ctf)))
+    val fm_V_sub_Domf = Sub (EInject (CHSets)) (EInject (CHDom ctf))
     val fm_f_id_all = Fora (TyVariable_id (va, TClass)) fm_fa_eq_a
     val fm_id_witness = And fm_f_cf (And fm_V_sub_Domf fm_f_id_all)
     val fm_step1a_hyp = And (And fm_U_tr fm_iuc_U) fm_id_witness
@@ -4322,7 +4322,7 @@ val (
     val th_univ_def = Thm.UnivClassDef lva
     val th_lis_univ =
       inst (lo_class kappa_top)
-        (inst (lo_class (EInject (HC CpSets))) (LeftInSoundAx lvX lvY lvz))
+        (inst (lo_class (EInject (CHSets))) (LeftInSoundAx lvX lvY lvz))
     val th_a_in_V_iff_kappa = inst (lo_class cta) (MP th_univ_def th_lis_univ)
     val th_a_in_kappa_top_iff = ComprAx b_top
 
@@ -4335,12 +4335,12 @@ val (
         (def_to_intro (Weak c_ax th_a_in_kappa_top_iff) (AndR th_ax_set (A13 c_ax)))
 
     (* By transitivity of Sub (x c= V and V c= Dom(f)), get x c= Dom(f) *)
-    val eDomf = EInject (HC (CpDom ctf))
+    val eDomf = EInject (CHDom ctf)
     val c_ax_s1a = Ctx_EQuote (XCtx [fm_a_in_x, fm_x_in_U, fm_step1a_hyp])
     val th_axs_in_V = InCtx c_x_s1a th_ax_in_V
     val th_axs_V_sub_Domf_unf =
       def_to_elim
-        (Weak c_ax_s1a (inst (lo_class eDomf) (inst (lo_class (EInject (HC CpSets))) (Thm.SubDef lvX lvY lva))))
+        (Weak c_ax_s1a (inst (lo_class eDomf) (inst (lo_class (EInject (CHSets))) (Thm.SubDef lvX lvY lva))))
         (Weak (ctx1 fm_a_in_x) th_s1a_V_sub_Domf)
     val th_axs_in_Domf = MP th_axs_in_V (inst (lo_class cta) th_axs_V_sub_Domf_unf)
     val th_s1a_x_sub_Domf =
@@ -4357,7 +4357,7 @@ val (
          (Weak c_x_s1a (inst (lo_class ctx) (inst (lo_class ctf) th_step1a_id_fn)))
 
     (* Since U is transitive and x in U, x c= U; since f[x] = x, f[x] c= U *)
-    val eImg_fx = EInject (HC (CpImage (ctf, ctx)))
+    val eImg_fx = EInject (CHImage (ctf, ctx))
     val th_s1a_U_tr_unf =
       def_to_elim (Weak c_x_s1a (inst (lo_class ctU) (Thm.TransDef lvA lvB))) th_s1a_U_tr
     val th_s1a_x_sub_U = MP th_s1a_x_in_U (inst (lo_class ctx) th_s1a_U_tr_unf)
@@ -4398,8 +4398,8 @@ val (
     val th_s1a_ufx_in_U = MP th_s1a_iuc_conj th_s1a_iuc_at_xf
 
     (* Show U(f[x]) = U(x) and transport U(f[x]) in U to U(x) in U *)
-    val eUnion_fx = EInject (HC (CpUnion eImg_fx))
-    val eUnion_x = EInject (HC (CpUnion ctx))
+    val eUnion_fx = EInject (CHUnion eImg_fx)
+    val eUnion_x = EInject (CHUnion ctx)
     val th_lis_fx_x =
       inst (lo_class ctx) (inst (lo_class eImg_fx) (LeftInSoundAx lvX lvY lvz))
     val th_s1a_fa_z_fx_x = MP th_s1a_fx_eq_x (Weak c_x_s1a th_lis_fx_x)
@@ -4500,8 +4500,8 @@ val (
     (* 8. Step 0 Trivial Case (U = emptyset):
           forall V U, (VStageLaws(V) /\ (U = emptyset)) ->
             (((U n On) = emptyset) /\ (U = V(emptyset))) *)
-    val eKappa = EInject (HC (CpBinInter (ctU, eOn)))
-    val eV0 = EInject (HC (CpValOf (ctV, eEmptySet)))
+    val eKappa = EInject (CHBinInter (ctU, eOn))
+    val eV0 = EInject (CHValOf (ctV, eEmptySet))
     val fm_v_laws_V = EInject (HP (TpSymbol ("VStageLaws", false, [lo_class ctV])))
     val fm_U_eq_emp = Eq ctU eEmptySet
     val fm_triv_hyp = And fm_v_laws_V fm_U_eq_emp
@@ -4579,10 +4579,10 @@ val (
            forall V U A,
              (VStageLaws(V) /\ ((U Powerful) /\ ((A ordinal) /\ (V(A) in U)))) ->
              (V(A u {A}) in U) *)
-    val eVA = EInject (HC (CpValOf (ctV, ctA)))
-    val eSuccA = EInject (HC (CpBinUnion (ctA, EInject (HC (CpSingleton ctA)))))
-    val eVSuccA = EInject (HC (CpValOf (ctV, eSuccA)))
-    val ePowVA = EInject (HC (CpPower eVA))
+    val eVA = EInject (CHValOf (ctV, ctA))
+    val eSuccA = EInject (CHBinUnion (ctA, EInject (CHSingleton ctA)))
+    val eVSuccA = EInject (CHValOf (ctV, eSuccA))
+    val ePowVA = EInject (CHPower eVA)
     val fm_U_pow = EInject (HPPowerful ctU)
     val fm_A_ord = EInject (HPOrd ctA)
     val fm_VA_in_U = In eVA ctU
@@ -4622,7 +4622,7 @@ val (
            forall V U A,
              (forall B, ((B in A) -> (V(B) in U))) ->
              ({Y | exists B, ((B in A) /\ (Y = V(B)))} c= U) *)
-    val eVB = EInject (HC (CpValOf (ctV, ctB)))
+    val eVB = EInject (CHValOf (ctV, ctB))
     val fm_B_in_A_and_Y_eq_VB = And (In ctB ctA) (Eq ctY eVB)
     val fm_ex_B_A = Exis (TyVariable_id (vB, TClass)) fm_B_in_A_and_Y_eq_VB
     val b_fam_A = LBound_id (lvY, fm_ex_B_A)
@@ -4668,7 +4668,7 @@ val (
                (LimitOrd(U n On) /\
                 forall B, ((B in (U n On)) -> (V(B) in U))))) ->
              (V(U n On) c= U) *)
-    val eVKappa = EInject (HC (CpValOf (ctV, eKappa)))
+    val eVKappa = EInject (CHValOf (ctV, eKappa))
     val fm_lim_kappa =
       EInject (HP (TpSymbol ("LimitOrd", false, [lo_class eKappa])))
     val fm_all_B_kap_in_U =
@@ -4677,7 +4677,7 @@ val (
     val fm_ex_B_kap = Exis (TyVariable_id (vB, TClass)) fm_B_in_kap_and_Y_eq_VB
     val b_fam_kap = LBound_id (lvY, fm_ex_B_kap)
     val eFamKap = CKappa (Fm_LBound_id b_fam_kap)
-    val eUnionFamKap = EInject (HC (CpUnion eFamKap))
+    val eUnionFamKap = EInject (CHUnion eFamKap)
 
     val fm_s2_main_hyp =
       And fm_v_laws_V (And fm_U_tr (And fm_lim_kappa fm_all_B_kap_in_U))
@@ -4754,11 +4754,11 @@ val (
                ((U Pairful) /\ forall x, ((x in U) -> (U(x) in U)))) /\
               ((x in U) /\ forall y, ((y in x) -> ((y in U) -> (R(y) in U))))) ->
              forall y, ((y in x) -> ((R(y) u {R(y)}) in U)) *)
-    val eRy = EInject (HC (CpValOf (ctR, cty)))
+    val eRy = EInject (CHValOf (ctR, cty))
     val fm_U_pf = EInject (HPPairful ctU)
     val fm_u_union_closed =
       Fora (TyVariable_id (vx, TClass))
-        (Impl (In ctx ctU) (In (EInject (HC (CpUnion ctx))) ctU))
+        (Impl (In ctx ctU) (In (EInject (CHUnion ctx)) ctU))
     val fm_ih_rank_x =
       Fora (TyVariable_id (vy, TClass))
         (Impl (In cty ctx) (Impl (In cty ctU) (In eRy ctU)))
@@ -4805,7 +4805,7 @@ val (
              (U c= V(U n On)) *)
     val fm_r_laws_RV =
       EInject (HP (TpSymbol ("SetRankLaws", false, [lo_class ctR, lo_class ctV])))
-    val eRx = EInject (HC (CpValOf (ctR, ctx)))
+    val eRx = EInject (CHValOf (ctR, ctx))
     val fm_all_x_rank_in_U =
       Fora (TyVariable_id (vx, TClass)) (Impl (In ctx ctU) (In eRx ctU))
     val fm_s3_main_hyp =
@@ -4847,9 +4847,9 @@ val (
     val th_s3m_lim_succ_closed = and_elim2_I (and_elim2_I th_s3m_lim_unf)
 
     (* Work with element a in U *)
-    val eRa = EInject (HC (CpValOf (ctR, cta)))
-    val eSuccRa = EInject (HC (CpBinUnion (eRa, EInject (HC (CpSingleton eRa)))))
-    val eVSuccRa = EInject (HC (CpValOf (ctV, eSuccRa)))
+    val eRa = EInject (CHValOf (ctR, cta))
+    val eSuccRa = EInject (CHBinUnion (eRa, EInject (CHSingleton eRa)))
+    val eVSuccRa = EInject (CHValOf (ctV, eSuccRa))
     val fm_a_in_U = In cta ctU
     val c_aU_s3 = Ctx_EQuote (XCtx [fm_a_in_U, fm_s3_main_hyp])
     val th_aU_in_U = InCtx c_s3_main (Ident Fau fm_a_in_U)
@@ -5190,16 +5190,16 @@ val def_transfinite_approx_cert : KernelDefinitions.def_cert =
         let
           val eB = EVar B
           val eX = EVar X
-          val eDomg = EInject (HC (CpDom g_fn))
+          val eDomg = EInject (CHDom g_fn)
           val fm_g_func = EInject (HPFunc g_fn)
-          val fm_dom_ord = In eDomg (EInject (HC CpOn))
+          val fm_dom_ord = In eDomg (EInject (CHOn))
           val fm_step_eq =
             Fora (TyVariable_id (B, TClass))
               (Fora (TyVariable_id (X, TClass))
                 (Impl
                   (And (In eB eDomg) (Eq eX (eRestrict (g_fn, eB))))
-                  (Eq (EInject (HC (CpValOf (g_fn, eB))))
-                      (EInject (HC (CpValOf (G_op, eX)))))))
+                  (Eq (EInject (CHValOf (g_fn, eB)))
+                      (EInject (CHValOf (G_op, eX))))))
         in
           And fm_g_func (And fm_dom_ord fm_step_eq)
         end
@@ -5227,12 +5227,12 @@ val def_transfinite_rec_graph_cert : KernelDefinitions.def_cert =
       lhs = fn [G_op] => eTransfiniteRec G_op
              | _ => raise (excErr "DefTransfiniteRecursionGraph: arity mismatch"),
       rhs = fn [G_op] => (fn [LVariable_id g] =>
-        EInject (HC (CpUnion (
+        EInject (CHUnion (
           EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
             LVariable_id g,
             fmTransfiniteApprox (G_op, EVar g)
           )))))
-        )))
+        ))
        | _ => raise (excErr "DefTransfiniteRecursionGraph: extra_bound mismatch"))
        | _ => raise (excErr "DefTransfiniteRecursionGraph: params mismatch")
     }
@@ -5260,16 +5260,16 @@ val def_von_neumann_step_g_cert : KernelDefinitions.def_cert =
         let
           val eY = EVar Y
           val eB = EVar B
-          val eDomf = EInject (HC (CpDom f_fn))
-          val ePowVal = EInject (HC (CpPower (EInject (HC (CpValOf (f_fn, eB))))))
+          val eDomf = EInject (CHDom f_fn)
+          val ePowVal = EInject (CHPower (EInject (CHValOf (f_fn, eB))))
         in
-          EInject (HC (CpUnion (
+          EInject (CHUnion (
             EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
               LVariable_id Y,
               Exis (TyVariable_id (B, TClass))
                 (And (In eB eDomf) (Eq eY ePowVal))
             )))))
-          )))
+          ))
         end
        | _ => raise (excErr "DefVonNeumannStepGenerator: extra_bound mismatch"))
        | _ => raise (excErr "DefVonNeumannStepGenerator: params mismatch")
@@ -5356,8 +5356,8 @@ val (
       in
         MP th_t_in_w th_imp
       end
-    val eSets = EInject (HC CpSets)
-    val eOn = EInject (HC CpOn)
+    val eSets = EInject (CHSets)
+    val eOn = EInject (CHOn)
     val b_top_v = LBound_id (lva, Top)
     val kappa_top_v = CKappa (Fm_LBound_id b_top_v)
     val th_univ_def_v = Thm.UnivClassDef lva
@@ -5476,7 +5476,7 @@ val (
     (* 4. Iterated restriction law:
           forall F A B, Restrict(Restrict(F, A), B) = Restrict(F, A n B) *)
     val eR_RFA_B = eRestrict (eR_FA, ctB)
-    val eAnB = EInject (HC (CpBinInter (ctA, ctB)))
+    val eAnB = EInject (CHBinInter (ctA, ctB))
     val eR_F_AnB = eRestrict (ctF, eAnB)
 
     (* Direction 1: z in Restrict(Restrict(F, A), B) -> z in Restrict(F, A n B) *)
@@ -5598,7 +5598,7 @@ val (
             (ImplR th_g_in_AC_to_ap) (ImplR th_ap_to_g_in_AC)))
 
     val eTRecG = eTransfiniteRec ctG
-    val eUnionApproxCls = EInject (HC (CpUnion eApproxCls))
+    val eUnionApproxCls = EInject (CHUnion eApproxCls)
     val th_trec_G = inst (lo_class ctG) th_def_trec
     val th_lis_trec =
       inst (lo_class eUnionApproxCls) (inst (lo_class eTRecG) (LeftInSoundAx lvX lvY lvz))
@@ -5701,8 +5701,8 @@ val (
 
     (* 4c. Powerclass Congruence:
            forall P Q, (P = Q) -> (Pow(P) = Pow(Q)) *)
-    val ePowP = EInject (HC (CpPower ctP))
-    val ePowQ = EInject (HC (CpPower ctQ))
+    val ePowP = EInject (CHPower ctP)
+    val ePowQ = EInject (CHPower ctQ)
     val fm_P_eq_Q = Eq ctP ctQ
     val c_PeqQ = ctx1 fm_P_eq_Q
     val th_PeqQ_id = Ident Fau fm_P_eq_Q
@@ -5802,10 +5802,10 @@ val (
     val eRXB = eRestrict (ctX, ctB)
     val eRYB = eRestrict (ctY, ctB)
     val ePr1z = ePr1 ctz
-    val eValX_pr1 = EInject (HC (CpValOf (ctX, ePr1z)))
-    val eValY_pr1 = EInject (HC (CpValOf (ctY, ePr1z)))
-    val eValX_C = EInject (HC (CpValOf (ctX, ctC)))
-    val eValY_C = EInject (HC (CpValOf (ctY, ctC)))
+    val eValX_pr1 = EInject (CHValOf (ctX, ePr1z))
+    val eValY_pr1 = EInject (CHValOf (ctY, ePr1z))
+    val eValX_C = EInject (CHValOf (ctX, ctC))
+    val eValY_C = EInject (CHValOf (ctY, ctC))
     val fm_rel_coh_XYB =
       Fora (TyVariable_id (vz, TClass))
         (Impl
@@ -5888,14 +5888,14 @@ val (
           First prove the single-step lemma `thm_transfinite_approx_coherence_step`,
           and then discharge `Restrict(g, B) = Restrict(h, B)` by genuine transfinite
           epsilon-induction (`EpsIndAx`) on `Dom(g) n Dom(h)`! *)
-    val eDomg = EInject (HC (CpDom ctg))
-    val eDomh = EInject (HC (CpDom cth))
-    val eDomInter = EInject (HC (CpBinInter (eDomg, eDomh)))
+    val eDomg = EInject (CHDom ctg)
+    val eDomh = EInject (CHDom cth)
+    val eDomInter = EInject (CHBinInter (eDomg, eDomh))
     val eRgB = eRestrict (ctg, ctB)
     val eRhB = eRestrict (cth, ctB)
-    val egB = EInject (HC (CpValOf (ctg, ctB)))
-    val ehB = EInject (HC (CpValOf (cth, ctB)))
-    val eG_RgB = EInject (HC (CpValOf (ctG, eRgB)))
+    val egB = EInject (CHValOf (ctg, ctB))
+    val ehB = EInject (CHValOf (cth, ctB))
+    val eG_RgB = EInject (CHValOf (ctG, eRgB))
 
     val fm_ap_g = fmTransfiniteApprox (ctG, ctg)
     val fm_ap_h = fmTransfiniteApprox (ctG, cth)
@@ -5963,8 +5963,8 @@ val (
     val fm_rel_coh_gh_allB =
       Fora (TyVariable_id (vz, TClass))
         (Impl
-          (Eq (EInject (HC (CpValOf (ctg, ePr1z))))
-              (EInject (HC (CpValOf (cth, ePr1z)))))
+          (Eq (EInject (CHValOf (ctg, ePr1z)))
+              (EInject (CHValOf (cth, ePr1z))))
           (Iff (In ctz ctg) (In ctz cth)))
     val fm_A_in_inter = In ctA eDomInter
     val fm_full_coh_hyp =
@@ -6005,7 +6005,7 @@ val (
     val fm_K1_body = Impl fm_B_in_inter (Eq egB ehB)
     val b_K1 = LBound_id (lvB, fm_K1_body)
     val eK1 = CKappa (Fm_LBound_id b_K1)
-    val ePowK1 = EInject (HC (CpPower eK1))
+    val ePowK1 = EInject (CHPower eK1)
     val th_fa_B_K1_iff = close_forall_direct vB (ComprAx b_K1)
     val th_C_in_K1_iff = inst (lo_class ctC) th_fa_B_K1_iff
 
@@ -6138,14 +6138,14 @@ val (
                          (Restrict(F, B) = Restrict(h, B))))))) /\
                 (A in On)) ->
                (valOf(F, A) = valOf(G, Restrict(F, A)))))) *)
-    val eFA = EInject (HC (CpValOf (ctF, ctA)))
-    val ehA = EInject (HC (CpValOf (cth, ctA)))
+    val eFA = EInject (CHValOf (ctF, ctA))
+    val ehA = EInject (CHValOf (cth, ctA))
     val eRFA = eRestrict (ctF, ctA)
     val eRhA = eRestrict (cth, ctA)
-    val eG_RFA = EInject (HC (CpValOf (ctG, eRFA)))
+    val eG_RFA = EInject (CHValOf (ctG, eRFA))
 
-    val eFB = EInject (HC (CpValOf (ctF, ctB)))
-    val ehB_var = EInject (HC (CpValOf (cth, ctB)))
+    val eFB = EInject (CHValOf (ctF, ctB))
+    val ehB_var = EInject (CHValOf (cth, ctB))
     val eRFB = eRestrict (ctF, ctB)
     val fm_ex_h_body_B =
       And fm_ap_h
@@ -6205,11 +6205,11 @@ val (
           First prove the single-step lemma `thm_transfinite_recursion_uniqueness_step`,
           and then discharge `Restrict(F, B) = Restrict(H, B)` by genuine transfinite
           epsilon-induction (`EpsIndAx`) on `On`! *)
-    val eHB = EInject (HC (CpValOf (ctH, ctB)))
-    val eHA = EInject (HC (CpValOf (ctH, ctA)))
+    val eHB = EInject (CHValOf (ctH, ctB))
+    val eHA = EInject (CHValOf (ctH, ctA))
     val eRHB = eRestrict (ctH, ctB)
     val eRHA = eRestrict (ctH, ctA)
-    val eGX = EInject (HC (CpValOf (ctG, ctX)))
+    val eGX = EInject (CHValOf (ctG, ctX))
 
     val fm_F_rec_law =
       Fora (TyVariable_id (vB, TClass))
@@ -6260,8 +6260,8 @@ val (
     val fm_rel_coh_FH_allB =
       Fora (TyVariable_id (vz, TClass))
         (Impl
-          (Eq (EInject (HC (CpValOf (ctF, ePr1z))))
-              (EInject (HC (CpValOf (ctH, ePr1z)))))
+          (Eq (EInject (CHValOf (ctF, ePr1z)))
+              (EInject (CHValOf (ctH, ePr1z))))
           (Iff (In ctz ctF) (In ctz ctH)))
     val fm_full_uniq_hyp =
       And (And fm_F_rec_law fm_H_rec_law)
@@ -6277,7 +6277,7 @@ val (
     val fm_K4_body = Impl fm_B_in_On (Eq eFB eHB)
     val b_K4 = LBound_id (lvB, fm_K4_body)
     val eK4 = CKappa (Fm_LBound_id b_K4)
-    val ePowK4 = EInject (HC (CpPower eK4))
+    val ePowK4 = EInject (CHPower eK4)
     val th_fa_B_K4_iff = close_forall_direct vB (ComprAx b_K4)
     val th_C_in_K4_iff = inst (lo_class ctC) th_fa_B_K4_iff
 
@@ -6392,15 +6392,15 @@ val (
 
     (* 8. Base Case of VonNeumannStepG:
           forall f, (forall B, ~(B in Dom(f))) -> (VonNeumannStepG(f) = emptyset) *)
-    val eDomf = EInject (HC (CpDom ctf))
+    val eDomf = EInject (CHDom ctf)
     val eStepGf = eVonNeumannStepG ctf
-    val efB = EInject (HC (CpValOf (ctf, ctB)))
-    val ePow_fB = EInject (HC (CpPower efB))
+    val efB = EInject (CHValOf (ctf, ctB))
+    val ePow_fB = EInject (CHPower efB)
     val fm_B_in_Domf_and_Y = And (In ctB eDomf) (Eq ctY ePow_fB)
     val fm_ex_B_step = Exis (TyVariable_id (vB, TClass)) fm_B_in_Domf_and_Y
     val b_step_fam = LBound_id (lvY, fm_ex_B_step)
     val eStepFam = CKappa (Fm_LBound_id b_step_fam)
-    val eUnionStepFam = EInject (HC (CpUnion eStepFam))
+    val eUnionStepFam = EInject (CHUnion eStepFam)
 
     val fm_dom_empty = Fora (TyVariable_id (vB, TClass)) (Neg (In ctB eDomf))
     val c_dom_emp = ctx1 fm_dom_empty
@@ -6486,14 +6486,14 @@ val (
           by unfolding DefVonNeumannStepGenerator and applying `thm_power_cong`
           (Pow(valOf(f, B)) = Pow(valOf(V, B))), and then combine with
           valOf(V, A) = VonNeumannStepG(f) without assuming the unfolded equality! *)
-    val eVA = EInject (HC (CpValOf (ctV, ctA)))
-    val eVB = EInject (HC (CpValOf (ctV, ctB)))
-    val ePow_VB = EInject (HC (CpPower eVB))
+    val eVA = EInject (CHValOf (ctV, ctA))
+    val eVB = EInject (CHValOf (ctV, ctB))
+    val ePow_VB = EInject (CHPower eVB)
     val fm_B_in_A_and_Y = And (In ctB ctA) (Eq ctY ePow_VB)
     val fm_ex_B_stage = Exis (TyVariable_id (vB, TClass)) fm_B_in_A_and_Y
     val b_vn_stage_A = LBound_id (lvY, fm_ex_B_stage)
     val eStageFam = CKappa (Fm_LBound_id b_vn_stage_A)
-    val eUnionPowVB = EInject (HC (CpUnion eStageFam))
+    val eUnionPowVB = EInject (CHUnion eStageFam)
 
     val fm_Domf_eq_A = Eq eDomf ctA
     val fm_f_agrees_V =
@@ -7088,8 +7088,8 @@ val (
        forall K A B, ((A in K) /\ (B in K)) -> (Inter(K) c= (A n B))
        Proves in MKTD1-system that the unary intersection Inter(K) of a class K
        containing A and B is a subclass of the binary intersection (A n B). *)
-    val eInterK = EInject (HC (CpInter ctK))
-    val eAnB = EInject (HC (CpBinInter (ctA, ctB)))
+    val eInterK = EInject (CHInter ctK)
+    val eAnB = EInject (CHBinInter (ctA, ctB))
     val fm_AB_in_K = And (In ctA ctK) (In ctB ctK)
     val c_AB_in_K = ctx1 fm_AB_in_K
     val th_AB_id = Ident Fau fm_AB_in_K
@@ -7302,12 +7302,12 @@ val (
     (*        forall u, ((u in Dom(B)) -> (f(u) in B(u)))))) ->               *)
     (*      forall x, ((x in Dom(B)) -> (f(x) in B(x)))                       *)
     (* ---------------------------------------------------------------------- *)
-    val eDomB = EInject (HC (CpDom ctB))
-    val eDomf = EInject (HC (CpDom ctf))
+    val eDomB = EInject (CHDom ctB)
+    val eDomf = EInject (CHDom ctf)
     val fm_u_sec =
       Impl (In ctu eDomB)
-           (In (EInject (HC (CpValOf (ctf, ctu))))
-               (EInject (HC (CpValOf (ctB, ctu)))))
+           (In (EInject (CHValOf (ctf, ctu)))
+               (EInject (CHValOf (ctB, ctu))))
     val fm_all_u_sec = Fora (TyVariable_id (vu, TClass)) fm_u_sec
     val fm_pi_hyp =
       And (EInject (HPFamily ctB))
@@ -7335,8 +7335,8 @@ val (
     val th_emp_in_omega =
       def_to_intro (inst (lo_class eEmptySet) th_omega_def) th_fa_Q_emp
 
-    val e_sng_a = EInject (HC (CpSingleton cta))
-    val e_succ_a = EInject (HC (CpBinUnion (cta, e_sng_a)))
+    val e_sng_a = EInject (CHSingleton cta)
+    val e_succ_a = EInject (CHBinUnion (cta, e_sng_a))
     val fm_a_in_omega = In cta eOmega
     val c_a_omega = ctx1 fm_a_in_omega
     val c_Q_a_omega = Ctx_EQuote (XCtx [fm_Q_ind, fm_a_in_omega])
@@ -7539,7 +7539,7 @@ val (
     val th_aOn_tr_unf =
       def_to_elim (Weak c_a_On (inst (lo_class cta) (Thm.TransDef lvA lvx))) th_aOn_tr
 
-    val e_pow_a = EInject (HC (CpPower cta))
+    val e_pow_a = EInject (CHPower cta)
     val c_xsucc_On = Ctx_EQuote (XCtx [fm_x_in_succ_a, fm_a_in_On])
     val th_xsOn_in_succ = InCtx c_a_On (Ident Fau fm_x_in_succ_a)
     val th_xsOn_in_k =
@@ -7618,8 +7618,8 @@ val (
         close_forall_direct va (close_forall vx th_eq)
       end
 
-    val e_c1 = EInject (HC (CpSingleton eEmptySet))
-    val e_c2 = EInject (HC (CpSingleton e_c1))
+    val e_c1 = EInject (CHSingleton eEmptySet)
+    val e_c2 = EInject (CHSingleton e_c1)
     val th_emp_in_V =
       MP th_emp_set (inst (lo_class eEmptySet) (v_universe_lemma_set_to_in_v ()))
     val th_c1_in_V =
@@ -7675,7 +7675,7 @@ val (
     val th_c2_in_On_to_bot = ImplR th_c2On_bot
 
     (* Show [|K| = V] |- Bot *)
-    val eCardK = EInject (HC (CpCard ctK))
+    val eCardK = EInject (CHCard ctK)
     val fm_cardK_eq_V = Eq eCardK eSets
     val c_cardK_V = ctx1 fm_cardK_eq_V
     val th_cKV_V_eq_cardK =
@@ -7693,8 +7693,10 @@ val (
       | _ => raise Fail "thm_3_67_v_not_cardinal: unexpected CardinalityDef shape"
     val eCardInterPart =
       case eCardRhsK of
-        EInject (HC (CpBinInter (_, r))) => r
-      | _ => raise Fail "thm_3_67_v_not_cardinal: unexpected CpBinInter shape"
+        EInject h => (case destCHBinInter h of
+                          SOME (_, r) => r
+                        | NONE => raise Fail "thm_3_67_v_not_cardinal: unexpected BinInter shape")
+      | _ => raise Fail "thm_3_67_v_not_cardinal: unexpected BinInter shape"
     val th_cKV_lis_rhs =
       MP (Weak c_cardK_V th_card_def_K)
          (Weak c_cardK_V (inst (lo_class eCardRhsK) (inst (lo_class eCardK) (LeftInSoundAx lvP lvQ lvz))))
@@ -7723,8 +7725,8 @@ val (
     (*    forall K A, ((Tr(K) /\ ((K n Pow(A)) c= A)) -> (K c= A))            *)
     (*    Proved via EpsIndAx on W = { x : Class | (x in K) -> (x in A) }!    *)
     (* ---------------------------------------------------------------------- *)
-    val ePowA = EInject (HC (CpPower ctA))
-    val eKnPowA = EInject (HC (CpBinInter (ctK, ePowA)))
+    val ePowA = EInject (CHPower ctA)
+    val eKnPowA = EInject (CHBinInter (ctK, ePowA))
     val fm_K_tr = EInject (HPTrans ctK)
     val fm_ind_step = Sub eKnPowA ctA
     val fm_tci_hyp = And fm_K_tr fm_ind_step
@@ -7737,7 +7739,7 @@ val (
     val fm_u_K_imp_A = Impl (In ctu ctK) (In ctu ctA)
     val b_W = LBound_id (lvu, fm_u_K_imp_A)
     val eW = CKappa (Fm_LBound_id b_W)
-    val ePowW = EInject (HC (CpPower eW))
+    val ePowW = EInject (CHPower eW)
     val th_u_in_W_iff = close_forall_direct vu (ComprAx b_W)
 
     (* Show Pow(W) c= W in context c_tci *)
@@ -7847,7 +7849,7 @@ val (
     (* ---------------------------------------------------------------------- *)
     val b_Wirr = LBound_id (lvu, Neg (In ctu ctu))
     val eWirr = CKappa (Fm_LBound_id b_Wirr)
-    val ePowWirr = EInject (HC (CpPower eWirr))
+    val ePowWirr = EInject (CHPower eWirr)
     val th_u_in_Wirr_iff = close_forall_direct vu (ComprAx b_Wirr)
     val fm_x_in_PowWirr = In ctx ePowWirr
     val c_x_PowWirr = ctx1 fm_x_in_PowWirr
@@ -7924,7 +7926,7 @@ val (
     val th_3_58_v_ind =
       let
         (* forall x, (x in V) -> (U(x) in V) *)
-        val e_union_x = EInject (HC (CpUnion ctx))
+        val e_union_x = EInject (CHUnion ctx)
         val fm_x_in_V = In ctx eSets
         val c_x_V = ctx1 fm_x_in_V
         val th_x_set =
@@ -7960,7 +7962,7 @@ val (
           case thm_to_entry_fm th () of
             EInject (HP (TpEq (_, r))) => r
           | _ => raise Fail "3.37: expected an equation"
-        val eDomF = EInject (HC (CpDom ctF))
+        val eDomF = EInject (CHDom ctF)
         val fm_hyp = And (EInject (HPFamily ctF)) (In ctx eDomF)
         val c_h = ctx1 fm_hyp
         val th_x_dom = and_elim2_I (Ident Fau fm_hyp)
@@ -7977,8 +7979,8 @@ val (
         val th_x_K = def_to_elim (Weak c_h th_dom_iff) th_x_dom
         val th_ex_b = and_elim2_I (def_to_elim (Weak c_h (ComprAx b_dom)) th_x_K)
         (* exists b, (x, b) in F  -->  exists s, (x, s) in F *)
-        val fm_xb = In (EInject (HC (CpOPair (ctx, ctb)))) ctF
-        val fm_xs = In (EInject (HC (CpOPair (ctx, EVar vs)))) ctF
+        val fm_xb = In (EInject (CHOPair (ctx, ctb))) ctF
+        val fm_xs = In (EInject (CHOPair (ctx, EVar vs))) ctF
         val th_b_to_s =
           ImplR (ExisL (Fm_EQuote fm_xb) vb vb TClass
                   (ExisR (Fm_EQuote fm_xs) (lo_class ctb) vs (Ident Fau fm_xb)))
@@ -7986,7 +7988,7 @@ val (
         (* F(x) = IF exists s ... THEN U{s | ...} ELSE V FI *)
         val th_val = inst (lo_class ctx) (inst (lo_class ctF)
                        (Thm.KernelDef def_value_at_arg_cert [lvF, lva, lvs]))
-        val eValF = EInject (HC (CpValOf (ctF, ctx)))
+        val eValF = EInject (CHValOf (ctF, ctx))
         val (phi, eThen, eElse) =
           case eq_rhs th_val of
             EIf (p, a, b) => (p, a, b)
@@ -8008,14 +8010,14 @@ val (
         (* Prove |V| = On from 3.41 DefCardinality, 3.42 DefCardLess,
            3.43 AxmSizeLimitation, CardLessOrderAx, and 3.20 DefUnaryIntersection,
            then conclude (On cardinal) via ExisR (witness K := V) and 3.64 DefIsCardinal! *)
-        val eCardV = EInject (HC (CpCard eSets))
+        val eCardV = EInject (CHCard eSets)
         val th_card_def_V = inst (lo_class eSets) (Thm.CardinalityDef lvK lva)
         val fm_SV_body =
           And (In cta eOn) (EInject (HPLessEq (eSets, cta)))
         val b_SV = LBound_id (lva, fm_SV_body)
         val eSV = CKappa (Fm_LBound_id b_SV)
-        val eInterSV = EInject (HC (CpInter eSV))
-        val eCardRhsV = EInject (HC (CpBinInter (eOn, eInterSV)))
+        val eInterSV = EInject (CHInter eSV)
+        val eCardRhsV = EInject (CHBinInter (eOn, eInterSV))
 
         (* Direction 1: (On n Inter(SV)) c= On *)
         val fm_x_in_rhsV = In ctx eCardRhsV
@@ -8092,7 +8094,7 @@ val (
         val th_cardV_eq_On =
           MP (AndR th_card_def_V th_rhsV_eq_On)
              (inst (lo_class eOn) (inst (lo_class eCardRhsV) (inst (lo_class eCardV) thm_eq_trans)))
-        val fm_cardK_eq_On = Eq (EInject (HC (CpCard ctK))) eOn
+        val fm_cardK_eq_On = Eq (EInject (CHCard ctK)) eOn
         val th_ex_K_card_On =
           ExisR (Fm_EQuote fm_cardK_eq_On) (lo_class eSets) vK th_cardV_eq_On
         val th_on_card_exact =
@@ -8140,12 +8142,12 @@ val (
             (MP (AndR (Weak c_P (v_universe_lemma_6_pairful ())) th_in_V)
                 (Weak c_P (inst (lo_class ctP) (inst (lo_class eSets) thm_step1b_singleton_and_step_pair_in_u))))
       in
-        close_forall vP (in_to_set (EInject (HC (CpSingleton ctP))) eSets th_sng_in_V)
+        close_forall vP (in_to_set (EInject (CHSingleton ctP)) eSets th_sng_in_V)
       end
 
     val th_sng_neq_emp_P =
       let
-        val e_sng_P = EInject (HC (CpSingleton ctP))
+        val e_sng_P = EInject (CHSingleton ctP)
         val fm_eq0 = Eq e_sng_P eEmptySet
         val c_s0 = Ctx_EQuote (XCtx [fm_eq0, Set ctP])
         val th_P_in_sng =
@@ -8163,8 +8165,8 @@ val (
 
     val th_sng_inj_PQ =
       let
-        val e_sng_P = EInject (HC (CpSingleton ctP))
-        val e_sng_Q = EInject (HC (CpSingleton ctQ))
+        val e_sng_P = EInject (CHSingleton ctP)
+        val e_sng_Q = EInject (CHSingleton ctQ)
         val fm_eq = Eq e_sng_P e_sng_Q
         val c_sq = Ctx_EQuote (XCtx [fm_eq, Set ctP])
         val th_P_in_sngP =
@@ -8183,7 +8185,7 @@ val (
 
     val (th_upair_elim_PQz, th_upair_self_left_PQ, th_upair_self_right_PQ) =
       let
-        val e_up_PQ = EInject (HC (CpUPair (ctP, ctQ)))
+        val e_up_PQ = EInject (CHUPair (ctP, ctQ))
         val fm_z_or = Or (Eq ctz ctP) (Eq ctz ctQ)
         val b_up = LBound_id (lvz, fm_z_or)
         val eK_up = CKappa (Fm_LBound_id b_up)
@@ -8228,7 +8230,7 @@ val (
 
     val (th_bunion_intro1_PQz, th_bunion_intro2_PQz, th_bunion_elim_PQz) =
       let
-        val e_bu_PQ = EInject (HC (CpBinUnion (ctP, ctQ)))
+        val e_bu_PQ = EInject (CHBinUnion (ctP, ctQ))
         val fm_z_or = Or (In ctz ctP) (In ctz ctQ)
         val b_bu = LBound_id (lvz, fm_z_or)
         val eK_bu = CKappa (Fm_LBound_id b_bu)
@@ -8273,9 +8275,9 @@ val (
         (th_fa_i1, th_fa_i2, th_fa_elim)
       end
 
-    val e_tag2 = EInject (HC (CpUPair (eEmptySet, e_c1)))
-    fun sng_c t = EInject (HC (CpSingleton t))
-    fun up_c (t1, t2) = EInject (HC (CpUPair (t1, t2)))
+    val e_tag2 = EInject (CHUPair (eEmptySet, e_c1))
+    fun sng_c t = EInject (CHSingleton t)
+    fun up_c (t1, t2) = EInject (CHUPair (t1, t2))
     fun s3_c t = sng_c (sng_c (sng_c t))
     fun tag1_c t = up_c (s3_c t, e_c1)
     fun tag2_c t = up_c (s3_c t, e_tag2)
@@ -8608,15 +8610,15 @@ val (
         Exis (TyVariable_id (va, TClass))
           (And (In cta ctA) (Eq ctx (tag1_c cta))))
     val e_body_A1 = EInject (HC (CpKappa (Fm_LBound_id b_body_A1)))
-    val e_mark_A1 = EInject (HC (CpBinUnion (e_hdr1, e_body_A1)))
+    val e_mark_A1 = EInject (CHBinUnion (e_hdr1, e_body_A1))
     val b_body_B2 =
       LBound_id (lvx,
         Exis (TyVariable_id (va, TClass))
           (And (In cta ctB) (Eq ctx (tag2_c cta))))
     val e_body_B2 = EInject (HC (CpKappa (Fm_LBound_id b_body_B2)))
-    val e_mark_B2 = EInject (HC (CpBinUnion (e_hdr2, e_body_B2)))
-    val e_rhs_pairAB = EInject (HC (CpBinUnion (e_mark_A1, e_mark_B2)))
-    val e_pairAB = EInject (HC (CpOPair (ctA, ctB)))
+    val e_mark_B2 = EInject (CHBinUnion (e_hdr2, e_body_B2))
+    val e_rhs_pairAB = EInject (CHBinUnion (e_mark_A1, e_mark_B2))
+    val e_pairAB = EInject (CHOPair (ctA, ctB))
 
     val th_dopair_AB =
       inst (lo_class ctB) (inst (lo_class ctA) (dunaev_opair_def_thm ()))
@@ -8950,7 +8952,7 @@ val (
             (inst (lo_class ctR) (inst (lo_class ctQ) (inst (lo_class ctP) thm_eq_trans)))))
     val th_dunaev_opair_inj =
       let
-        val e_pairCD = EInject (HC (CpOPair (ctC, ctD)))
+        val e_pairCD = EInject (CHOPair (ctC, ctD))
         val fm_pair_eq = Eq e_pairAB e_pairCD
         val c_peq = ctx1 fm_pair_eq
         val th_lis_pair =

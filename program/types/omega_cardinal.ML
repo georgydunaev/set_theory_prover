@@ -65,7 +65,7 @@ local
   fun succ_cases thIn =
     let
       val (z, s) = dest_in (concl thIn)
-      val n = case s of EInject (HC (CpBinUnion (n, _))) => n | _ => err "succ_cases"
+      val n = case s of EInject h__ => (case destCHBinUnion h__ of SOME (n, _) => n | NONE => err "succ_cases") | _ => err "succ_cases"
       val e1 = fwd (elem def_binunion_cert [n, sng n] z) thIn
       val gl = gl_of thIn
       val h1 = In z n
@@ -230,9 +230,9 @@ local
   val p = EVar vp
   val q = EVar vq
   fun injP t = EInject (HPInjective t)
-  fun dom t = EInject (HC (CpDom t))
-  fun img t A = EInject (HC (CpImage (t, A)))
-  fun vof t c = EInject (HC (CpValOf (t, c)))
+  fun dom t = EInject (CHDom t)
+  fun img t A = EInject (CHImage (t, A))
+  fun vof t c = EInject (CHValOf (t, c))
   fun infP S =
     And (Ex vu (In u S))
         (And (Sub S on) (Fa vu (Impl (In u S) (Ex vw (And (In w S) (In u w))))))
@@ -284,7 +284,7 @@ local
   fun img_elim g thB =
     let
       val (b, gA) = dest_in (concl thB)
-      val A = case gA of EInject (HC (CpImage (_, A))) => A | _ => err "img_elim"
+      val A = case gA of EInject h__ => (case destCHImage h__ of SOME (_, A) => A | NONE => err "img_elim") | _ => err "img_elim"
     in andE2 (fwd (elem def_relational_image_cert [g, A] b) thB) end
   val not_in_self_l = EqSubst.freshen thm_not_in_self
   val not_in_emp_l = EqSubst.freshen thm_not_in_emptyset
@@ -538,10 +538,10 @@ local
       val (B, _) = dest_sub (concl thB)
       val v = DefGen.fresh_var ()
       val zv = EVar v
-      val g = In zv (EInject (HC (CpBinUnion (A, B)))) :: gl_of thA
-      val th_or = andE2 (fwd (elem def_binunion_cert [A, B] zv) (hyp g (In zv (EInject (HC (CpBinUnion (A, B)))))))
+      val g = In zv (EInject (CHBinUnion (A, B))) :: gl_of thA
+      val th_or = andE2 (fwd (elem def_binunion_cert [A, B] zv) (hyp g (In zv (EInject (CHBinUnion (A, B))))))
     in
-      subI (EInject (HC (CpBinUnion (A, B)))) S v
+      subI (EInject (CHBinUnion (A, B))) S v
         (orE th_or
            (subE (lift (In zv A :: g) thA) (hyp (In zv A :: g) (In zv A)))
            (subE (lift (In zv B :: g) thB) (hyp (In zv B :: g) (In zv B))))
@@ -569,7 +569,7 @@ local
       val c2_3 = in_pow_pair e2 c1_2
       fun mark_sub (M, thN3) =
         let
-          val (hdr, K) = case M of EInject (HC (CpBinUnion (h, K))) => (h, K) | _ => err "mark_sub"
+          val (hdr, K) = case M of EInject h__ => (case destCHBinUnion h__ of SOME (h, K) => (h, K) | NONE => err "mark_sub") | _ => err "mark_sub"
           val th_hdr = sng_sub (in_pow_pair e3 thN3)
           val v = DefGen.fresh_var ()
           val zv = EVar v
@@ -591,7 +591,7 @@ local
         in
           union_sub th_hdr (subI K S4 v th_K)
         end
-      val (M1, M2) = case rhs of EInject (HC (CpBinUnion (m1, m2))) => (m1, m2) | _ => err "opair rhs"
+      val (M1, M2) = case rhs of EInject h__ => (case destCHBinUnion h__ of SOME (m1, m2) => (m1, m2) | NONE => err "opair rhs") | _ => err "opair rhs"
       val th_rhs_sub = union_sub (mark_sub (M1, c1_3)) (mark_sub (M2, c2_3))
       val th_rhs_set = use (allE (EqSubst.freshen (Thm.HeredityAx (LVariable_id vA) (LVariable_id vB))) [rhs, S4]) (andI th_rhs_sub th_S4_set)
     in
@@ -611,7 +611,7 @@ local
       val th_d = andE1 th_de
       val th_e = andE2 th_de
       val P = up (d, e)
-      val W = EInject (HC (CpUnion P))
+      val W = EInject (CHUnion P)
       val th_W_set = use (allE (EqSubst.freshen (Thm.UnionSetAx ())) [P]) (pair_set th_d th_e)
       (* gl |- C c= W for C one of d, e (thC : gl |- C set, thCP : C in {d, e} under any g) *)
       fun comp_sub C thC orC =
@@ -643,7 +643,7 @@ local
       val c2_3 = in_pow_pair e2 c1_2
       fun mark_sub (M, thN3, thCW) =
         let
-          val (_, K) = case M of EInject (HC (CpBinUnion (h, K))) => (h, K) | _ => err "mark_sub'"
+          val (_, K) = case M of EInject h__ => (case destCHBinUnion h__ of SOME (h, K) => (h, K) | NONE => err "mark_sub'") | _ => err "mark_sub'"
           val th_hdr = sng_sub (in_pow_pair e3 thN3)
           val v = DefGen.fresh_var ()
           val zv = EVar v
@@ -665,7 +665,7 @@ local
         in
           union_sub th_hdr (subI K S4 v th_K)
         end
-      val (M1, M2) = case rhs of EInject (HC (CpBinUnion (m1, m2))) => (m1, m2) | _ => err "opair rhs'"
+      val (M1, M2) = case rhs of EInject h__ => (case destCHBinUnion h__ of SOME (m1, m2) => (m1, m2) | NONE => err "opair rhs'") | _ => err "opair rhs'"
       val th_rhs_sub = union_sub (mark_sub (M1, c1_3, th_dW)) (mark_sub (M2, c2_3, th_eW))
       val th_rhs_set = use (allE (EqSubst.freshen (Thm.HeredityAx (LVariable_id vA) (LVariable_id vB))) [rhs, S4]) (andI th_rhs_sub th_S4_set)
     in
@@ -691,7 +691,7 @@ local
   fun pair_of_I thP =
     let
       val (cd, _) = dest_in (concl thP)
-      val (c, d) = case cd of EInject (HC (CpOPair (c, d))) => (c, d) | _ => err "pair_of_I"
+      val (c, d) = case cd of EInject h__ => (case destCHOPair h__ of SOME (c, d) => (c, d) | NONE => err "pair_of_I") | _ => err "pair_of_I"
       val th_ex = andE2 (fwd (kappa_iff eI cd) thP)
       val ev = DefGen.fresh_var ()
     in
@@ -732,7 +732,7 @@ local
       val (cond, tt, ee) = case #2 (dest_eq (concl th_def)) of EIf (p, t1, t2) => (p, t1, t2) | _ => err "val_I"
       val th_cond = exI cond c (pair_in_I thC)
       val th_if = mp (lift gl (Thm.IfTrueAx cond tt ee)) th_cond
-      val Ks = case tt of EInject (HC (CpUnion K)) => K | _ => err "val_I union"
+      val Ks = case tt of EInject h__ => (case destCHUnion h__ of SOME K => K | NONE => err "val_I union") | _ => err "val_I union"
       val zv = DefGen.fresh_var ()
       val zz = EVar zv
       (* U Ks c= c *)
@@ -855,11 +855,11 @@ local
     let
       val th_cdef = unf def_cardinality_cert [om]
       val (_, rhs) = dest_eq (concl th_cdef)
-      val eInter = case rhs of EInject (HC (CpBinInter (_, i))) => i | _ => err "card rhs"
-      val eS = case eInter of EInject (HC (CpInter s)) => s | _ => err "card inter"
+      val eInter = case rhs of EInject h__ => (case destCHBinInter h__ of SOME (_, i) => i | NONE => err "card rhs") | _ => err "card rhs"
+      val eS = case eInter of EInject h__ => (case destCHInter h__ of SOME s => s | NONE => err "card inter") | _ => err "card inter"
       val bininter_l = EqSubst.freshen thm_in_bininter_iff
       val inter_iff = elem def_unary_intersection_cert [eS] z
-      val card_om = EInject (HC (CpCard om))
+      val card_om = EInject (CHCard om)
       (* |omega| c= omega *)
       val g1 = [In z card_om]
       val th_z_rhs = rw (lift g1 th_cdef) (In z rhs) (hyp g1 (In z card_om))

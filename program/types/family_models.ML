@@ -103,7 +103,7 @@ local
                      val th_a = andE1 (andE2 th_h)
                      val th_b = andE2 (andE2 th_h)
                      val (_, pab) = dest_eq (concl th_eq)
-                     val (ta, tb) = case pab of EInject (HC (CpOPair (p, q))) => (p, q) | _ => err "3.38 pair"
+                     val (ta, tb) = case pab of EInject h__ => (case destCHOPair h__ of SOME (p, q) => (p, q) | NONE => err "3.38 pair") | _ => err "3.38 pair"
                      val th_inj = use (allE opair_inj_l [x, y, ta, tb]) th_eq
                      val th_xa = andE1 th_inj
                      val th_yb = andE2 th_inj

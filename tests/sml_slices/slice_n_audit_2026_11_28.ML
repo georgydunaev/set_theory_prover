@@ -32,7 +32,7 @@ struct
   fun eqf (a, b) = EInject (HP (TpEq (a, b)))
   fun inf (a, b) = EInject (HP (TpIn (a, b)))
   fun lv v = LVariable_id v
-  val emp = EInject (HC CpEmptySet)
+  val emp = EInject (CHEmptySet)
   val c0 = Ctx_EQuote (XCtx [])
   val hy = fn () => Thm.Ident Fau (eqf (EVar vy, emp))
 
