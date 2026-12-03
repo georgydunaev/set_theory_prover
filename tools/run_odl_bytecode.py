@@ -12,14 +12,29 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+MAX_BYTES = 1_048_576
+MAX_INSTRUCTIONS = 1024
+MAX_OPCODE = 1024
+TIMEOUT_SECONDS = 60
+
+
+def decode(instructions):
+    if type(instructions) is not list or any(type(n) is not int or n < 0 for n in instructions):
+        raise ValueError("Bytecode must be a JSON list of nonnegative integer opcodes")
+    if len(instructions) > MAX_INSTRUCTIONS:
+        raise ValueError("Bytecode exceeds the instruction limit")
+    if any(n > MAX_OPCODE for n in instructions):
+        raise ValueError("Bytecode exceeds the opcode magnitude limit")
+    # Unknown opcodes within the structural bounds still reach the ODL VM.
+    return "".join(f"(cons Nat {n} " for n in instructions) + "(nil Nat)" + ")" * len(instructions)
 
 
 def run(path):
-    with path.open(encoding="utf-8") as source:
-        instructions = json.load(source)
-    if not isinstance(instructions, list) or any(type(n) is not int or n < 0 for n in instructions):
-        raise ValueError("Bytecode must be a JSON list of nonnegative integer opcodes")
-    code = "".join(f"(cons Nat {n} " for n in instructions) + "(nil Nat)" + ")" * len(instructions)
+    with path.open("rb") as source:
+        data = source.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise ValueError("Bytecode JSON exceeds the byte limit")
+    code = decode(json.loads(data))
     module = (ROOT / "examples/bootstrap/instruction_compiler.odl").read_text()
     module += f"\nval decodedCode : Code = {code};\n"
     module += "val decodedState : State = runCode decodedCode;\n"
@@ -31,7 +46,7 @@ def run(path):
         source = Path(temporary) / "program.odl"
         source.write_text(module)
         result = subprocess.run(["bash", str(ROOT / "tools/run_odl.sh"), "--emit-nats",
-                                 str(source), "decodedStack"], check=False)
+                                 str(source), "decodedStack"], check=False, timeout=TIMEOUT_SECONDS)
     return result.returncode
 
 
@@ -41,7 +56,7 @@ def main():
     args = parser.parse_args()
     try:
         return run(args.bytecode)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RecursionError, subprocess.TimeoutExpired) as error:
         print(f"Bytecode: {error}", file=sys.stderr)
         return 1
 

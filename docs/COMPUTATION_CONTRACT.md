@@ -1,7 +1,7 @@
 # MKTD2 computation: implemented contract and mathematical limits
 
 The executable core consists of variables, lambda/application, Pi/Sigma, pairs
-and projections, let, universes, primitive Nat and List, identity/reflexivity,
+and projections, let, universes, primitive Nat, List, Sum and Tree, identity/reflexivity,
 Prop-only equality transport, and their structural recursors. The stage-zero
 ODL loader expands checked nonrecursive definitions with checked ascriptions.
 It accepts no postulate declarations. Primitive Class/Set carriers are not
@@ -15,7 +15,7 @@ algorithms for enumerating their inhabitants or deciding membership.
   binders, proof constructors, neutral eliminators and type annotations. It
   uses normal-order head reduction followed by recursive normalization and
   function eta contraction. It handles beta, let, pair projections, NatRec,
-  ListRec and reflexivity transport. Each phase shares its caller's budget.
+  ListRec, SumRec, TreeRec and reflexivity transport. Each phase shares its caller's budget.
 - Mathematical `definitionTable` constants are not automatically expanded by
   computational normalization. `convFuel` compares computational normal forms,
   checks common subterms, and exposes registered definitions as needed, with
@@ -36,6 +36,13 @@ checker. Environment substitution is capture-avoiding, and bound variables and
 signature constants retain distinct scope behavior. Checked inspection validates
 the input and checks the returned term against the original type. This per-run
 check is not a general subject-reduction proof.
+
+Normal-order reduction can discard a subterm before visiting it: an unused
+beta argument or let value, the other component of a projected pair, or the
+step branch of a zero-valued Nat recursor. Slice ag tests these cases using a
+divergent raw AST in the discarded position, while normalizing that AST alone
+exhausts fuel. These are reduction-strategy tests on raw syntax, not examples
+of well-typed divergent programs or proofs of strong normalization.
 
 ## Why unrestricted unfolding has no normalization guarantee
 

@@ -14,6 +14,7 @@ struct
   val expected = Lam ("n", TNat, Succ (Var "n"))
   val identity = Lam ("x", TNat, Var "x")
   val omega = Lam ("x", TNat, App (Var "x", Var "x"))
+  val divergent = App (omega, omega)
   fun fuel f = (f (); false) handle EvalFuelExhausted _ => true
   fun reject f = (f (); false) handle TypeError _ => true
   val input = TextIO.openIn "examples/bootstrap/computational_witness.odl"
@@ -51,6 +52,10 @@ struct
     ("normalizer idempotence", List.all (fn t => normalize [] (normalize [] t) = normalize [] t) fixtures),
     ("subject reduction fixtures", List.all preserved fixtures),
     ("raw looping term exhausts", fuel (fn () => ignore (normalizeFuel 100 [] (App (omega, omega))))),
+    ("normal order discards unused beta argument", normalizeFuel 100 [] (App (Lam ("x", TNat, NatLit 7), divergent)) = NatLit 7),
+    ("normal order discards unused let value", normalizeFuel 100 [] (Let ("x", TNat, divergent, NatLit 7)) = NatLit 7),
+    ("normal order projects before traversing pair", normalizeFuel 100 [] (Fst (Pair (NatLit 7, divergent))) = NatLit 7),
+    ("normal order selects recursor base first", normalizeFuel 100 [] (NatRec (Lam ("n", TNat, TNat), NatLit 7, divergent, NatLit 0)) = NatLit 7),
     ("cyclic environment exhausts", fuel (fn () => ignore (normalizeFuel 100 [("x", Var "x")] (Var "x")))),
     ("zero fuel is explicit failure", fuel (fn () => ignore (normalizeFuel 0 [] (NatLit 0)))),
     ("conversion normalizes functions", conv [] lambda expected),

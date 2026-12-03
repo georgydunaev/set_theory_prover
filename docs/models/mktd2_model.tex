@@ -434,6 +434,17 @@ The staged self-hosting proposal is recorded separately in
 \code{docs/SELF\_HOSTING\_PLAN.md}. The K/S/MP fragment is now hosted in ODL,
 including a proof-producing variant; the full MKTD1 and MKTD2 kernels remain in SML.
 
+The serialized bootstrap interfaces are untrusted syntax adapters, not additional
+inference engines. The bytecode adapter builds a finite ODL list and requires
+a checked identity asserting the VM's success before emitting its stack.
+It accepts at most 1\,MiB, 1024 instructions and integer codes between 0 and 1024;
+only codes 0, 1 and 2 have VM meanings. Unknown codes and stack underflow fail
+inside ODL. The proof adapter similarly requires a checked success assertion
+from the certified K/S/MP checker. Both adapters impose a 60-second process
+timeout in addition to kernel computation fuel. Resource failure supplies no
+accepted result and says nothing about validity of the requested judgment.
+These executable bounds do not prove normalization or establish self-hosting.
+
 \section{Decided order of work}
 The operator's 2026-12-03 order was M1, M2, M3, M5, then M4. The status descriptions
 above distinguish completed changes from remaining work: M1 has checked table

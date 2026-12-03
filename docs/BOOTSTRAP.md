@@ -90,6 +90,15 @@ proof that the VM returned success before emitting its stack. Invalid opcodes,
 underflow and exhausted checks cause process failure. The round-trip and
 rejection paths are covered by `tests/test_odl_bytecode.py`.
 
+The bytecode adapter bounds input before building ODL source: at most 1 MiB,
+1024 instructions, and integer values from 0 through 1024. This range is a
+serialization limit, not the opcode set: values other than 0/1/2 still fail in
+the ODL VM. An empty program succeeds with an empty stack. A 60-second process
+timeout complements the kernel's computation budget. Oversized or malformed
+JSON, timeout, and fuel exhaustion all fail without an accepted stack. These
+limits can reject otherwise valid programs; they are not a termination or
+normalization theorem.
+
 ## Finite proof data and checked validity evidence
 
 The current proof entry point uses fixed `Sum` and `Tree` data, with dependent

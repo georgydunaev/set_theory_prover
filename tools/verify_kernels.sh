@@ -254,7 +254,7 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/sli
 
 step "4ad. full normalization, bounded conversion and witness inspection (slice ag)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ag_mktd2_normalization.ML </dev/null > "${TMP}/ag.log" 2>&1) \
-   && grep -q "^slice_ag: 27/27 passed" "${TMP}/ag.log"; then ok; else bad "${TMP}/ag.log"; fi
+   && grep -q "^slice_ag: 31/31 passed" "${TMP}/ag.log"; then ok; else bad "${TMP}/ag.log"; fi
 
 step "4ae. native lists, bytecode and ODL proof checker (slice ah)"
 if (cd "${REPO}" && timeout 180 poly -q --maxheap 1500 --use tests/sml_slices/slice_ah_lists_bootstrap.ML </dev/null > "${TMP}/ah.log" 2>&1) \
