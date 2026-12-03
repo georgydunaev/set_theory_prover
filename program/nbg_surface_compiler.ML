@@ -418,7 +418,7 @@ struct
     | TInjective (f, a, b) => CDunaevPair (Const "Q_Injective", CDunaevPair (encodeQuotedTerm f, CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b)))
     | TArrow (a, b) => CDunaevPair (Const "Q_Impl", CDunaevPair (encodeQuotedFormula a, encodeQuotedFormula b))
     | TProd (a, b) => CDunaevPair (Const "Q_And", CDunaevPair (encodeQuotedFormula a, encodeQuotedFormula b))
-    | TSum (a, b) => CDunaevPair (Const "Q_Or", CDunaevPair (encodeQuotedFormula a, encodeQuotedFormula b))
+    | TOr (a, b) => CDunaevPair (Const "Q_Or", CDunaevPair (encodeQuotedFormula a, encodeQuotedFormula b))
     | TNeg a => CDunaevPair (Const "Q_Neg", encodeQuotedFormula a)
     | TIff (a, b) => CDunaevPair (Const "Q_Iff", CDunaevPair (encodeQuotedFormula a, encodeQuotedFormula b))
     | TPi (x, s, body) =>
@@ -635,7 +635,7 @@ struct
       case rest1 of
         TokOr :: rest2 =>
           let val (rhs, rest3) = parseOrFormula rest2
-          in (TSum (lhs, rhs), rest3) end
+          in (TOr (lhs, rhs), rest3) end
       | _ => (lhs, rest1)
     end
 
@@ -1374,7 +1374,7 @@ struct
             end
         | TArrow (a, b) => TArrow (resolveFormulaAliases fNames a, resolveFormulaAliases fNames b)
         | TProd (a, b) => TProd (resolveFormulaAliases fNames a, resolveFormulaAliases fNames b)
-        | TSum (a, b) => TSum (resolveFormulaAliases fNames a, resolveFormulaAliases fNames b)
+        | TOr (a, b) => TOr (resolveFormulaAliases fNames a, resolveFormulaAliases fNames b)
         | TNeg a => TNeg (resolveFormulaAliases fNames a)
         | TIff (a, b) => TIff (resolveFormulaAliases fNames a, resolveFormulaAliases fNames b)
         | TPi (v, s, body) => TPi (v, s, resolveFormulaAliases fNames body)

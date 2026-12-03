@@ -68,7 +68,7 @@ struct
 
   (* Theorem: Constructive De Morgan 1: ((A \/ B) -> _|_) -> ((A -> _|_) /\ (B -> _|_)) *)
   fun proofDeMorganNotOr (tyA: Type) (tyB: Type) : Expr =
-    ELam ("notOr", TArrow (TSum (tyA, tyB), TBottom),
+    ELam ("notOr", TArrow (TOr (tyA, tyB), TBottom),
       EPair (
         ELam ("a", tyA, EApp (EVar "notOr", EInl (EVar "a", tyB))),
         ELam ("b", tyB, EApp (EVar "notOr", EInr (EVar "b", tyA)))
@@ -77,7 +77,7 @@ struct
   (* Theorem: Constructive De Morgan 2: ((A -> _|_) /\ (B -> _|_)) -> ((A \/ B) -> _|_) *)
   fun proofDeMorganAndNotToNotOr (tyA: Type) (tyB: Type) : Expr =
     ELam ("p", TProd (TArrow (tyA, TBottom), TArrow (tyB, TBottom)),
-      ELam ("disj", TSum (tyA, tyB),
+      ELam ("disj", TOr (tyA, tyB),
         ECase (EVar "disj",
           "a", EApp (EFst (EVar "p"), EVar "a"),
           "b", EApp (ESnd (EVar "p"), EVar "b"))))

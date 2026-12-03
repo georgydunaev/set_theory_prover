@@ -838,7 +838,7 @@ struct
     | TInjective (f, a, b) => V1FInjective (translateTermV2ToV1 f, translateTermV2ToV1 a, translateTermV2ToV1 b)
     | TArrow (a, b) => V1FImp (translateTypeV2ToV1Fm a, translateTypeV2ToV1Fm b)
     | TProd (a, b) => V1FAnd (translateTypeV2ToV1Fm a, translateTypeV2ToV1Fm b)
-    | TSum (a, b) => V1FOr (translateTypeV2ToV1Fm a, translateTypeV2ToV1Fm b)
+    | TOr (a, b) => V1FOr (translateTypeV2ToV1Fm a, translateTypeV2ToV1Fm b)
     | TBottom => V1FBot
     | TTop => V1FTop
     | TNeg a => V1FNeg (translateTypeV2ToV1Fm a)
@@ -996,7 +996,7 @@ struct
     | V1FInjective (f, a, b) => TInjective (translateTermV1ToV2 f, translateTermV1ToV2 a, translateTermV1ToV2 b)
     | V1FImp (a, b) => TArrow (translateFmV1ToV2Type a, translateFmV1ToV2Type b)
     | V1FAnd (a, b) => TProd (translateFmV1ToV2Type a, translateFmV1ToV2Type b)
-    | V1FOr (a, b) => TSum (translateFmV1ToV2Type a, translateFmV1ToV2Type b)
+    | V1FOr (a, b) => TOr (translateFmV1ToV2Type a, translateFmV1ToV2Type b)
     | V1FNeg a => TNeg (translateFmV1ToV2Type a)
     | V1FIff (a, b) => TIff (translateFmV1ToV2Type a, translateFmV1ToV2Type b)
     | V1FForall (x, V1TySet, body) => TPi (x, SetSort, translateFmV1ToV2Type body)
@@ -1393,7 +1393,7 @@ struct
       ETLam ("A", ClassSort,
         ETLam ("B", ClassSort,
           ETLam ("C", ClassSort,
-            ELam ("h", TSum (TIn (FVar "z", FVar "A"), TProd (TIn (FVar "z", FVar "B"), TIn (FVar "z", FVar "C"))),
+            ELam ("h", TOr (TIn (FVar "z", FVar "A"), TProd (TIn (FVar "z", FVar "B"), TIn (FVar "z", FVar "C"))),
               EPair (
                 ECase (EVar "h",
                   "hA", EInl (EVar "hA", TIn (FVar "z", FVar "B")),
@@ -2732,11 +2732,11 @@ struct
     let
       val br1 = TProd (TEq (FVar "v", FVar "x"), TIn (FVar "w", FVar "t"))
       val br2 = TProd (TNeg (TEq (FVar "v", FVar "x")), TIn (FVar "w", FVar "v"))
-      val body = TSum (br1, br2)
+      val body = TOr (br1, br2)
       val svClass = CKappa ("w", body)
       val uBr1 = TProd (TEq (FVar "v", FVar "x"), TIn (FVar "u", FVar "t"))
       val uBr2 = TProd (TNeg (TEq (FVar "v", FVar "x")), TIn (FVar "u", FVar "v"))
-      val uBody = TSum (uBr1, uBr2)
+      val uBody = TOr (uBr1, uBr2)
       val hitProof =
         ELam ("hHit", uBr1,
           let

@@ -57,7 +57,7 @@ struct
   (*   Core von Neumann ordinal lemma: any transitive class has a transitive successor.*)
   val proofSuccPreservesTrans : Expr =
     let
-      val phi = TSum (TIn (FVar "u", FVar "x"), TEq (FVar "u", FVar "x"))
+      val phi = TOr (TIn (FVar "u", FVar "x"), TEq (FVar "u", FVar "x"))
       val sX = CKappa ("u", phi)
     in
       ETLam ("x", ClassSort,

@@ -24,7 +24,7 @@ class TestNBGCompiler(unittest.TestCase):
         """Verifies that rich types for NBG are properly defined."""
         expected_types = [
             "TProp", "TIn", "TEq", "TSet", "TSub", "TProper",
-            "TArrow", "TProd", "TSum", "TBottom", "TTop", "TNeg", "TIff",
+            "TArrow", "TProd", "TOr", "TBottom", "TTop", "TNeg", "TIff",
             "TPi", "TSigma"
         ]
         for ty in expected_types:

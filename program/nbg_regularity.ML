@@ -37,7 +37,7 @@ struct
       (ELam ("hSets", TProd (TSet (FVar "a"), TSet (FVar "b")),
         ELam ("hCycle", TProd (TIn (FVar "a", FVar "b"), TIn (FVar "b", FVar "a")),
           let
-            val pairPhi = TSum (TEq (FVar "u", FVar "a"), TEq (FVar "u", FVar "b"))
+            val pairPhi = TOr (TEq (FVar "u", FVar "a"), TEq (FVar "u", FVar "b"))
             val upAB = CKappa ("u", pairPhi)
             val prfAinUp =
               EApp (ESnd (EAxCompr ("u", pairPhi, FVar "a")),

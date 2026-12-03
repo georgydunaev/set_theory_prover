@@ -117,7 +117,7 @@ struct
       | NBGCompiler.TInjective (f, a, b) => pred3 "InjectiveOn" f a b
       | NBGCompiler.TArrow (a, b) => impl (trTy a) (trTy b)
       | NBGCompiler.TProd (a, b) => conj (trTy a) (trTy b)
-      | NBGCompiler.TSum (a, b) => disj (trTy a) (trTy b)
+      | NBGCompiler.TOr (a, b) => disj (trTy a) (trTy b)
       | NBGCompiler.TBottom => Const "False"
       | NBGCompiler.TTop => Const "True"
       | NBGCompiler.TNeg a => impl (trTy a) (Const "False")
@@ -189,7 +189,7 @@ struct
     | NBGCompiler.TInjective (f, a, b) => freeClassVarsOfTerm f @ freeClassVarsOfTerm a @ freeClassVarsOfTerm b
     | NBGCompiler.TArrow (a, b) => freeClassVarsOfType a @ freeClassVarsOfType b
     | NBGCompiler.TProd (a, b) => freeClassVarsOfType a @ freeClassVarsOfType b
-    | NBGCompiler.TSum (a, b) => freeClassVarsOfType a @ freeClassVarsOfType b
+    | NBGCompiler.TOr (a, b) => freeClassVarsOfType a @ freeClassVarsOfType b
     | NBGCompiler.TBottom => []
     | NBGCompiler.TTop => []
     | NBGCompiler.TNeg a => freeClassVarsOfType a
@@ -368,7 +368,7 @@ struct
         | N.EInr (b, lTy) => orInr (trTy lTy, trTy (tyOf b)) (el b)
         | N.ECase (sc, x1, e1, x2, e2) =>
             (case tyOf sc of
-               N.TSum (l, r) =>
+               N.TOr (l, r) =>
                  App (App (App (el sc, trTy (tyOf e)),
                    Lam (x1, trTy l, elab lvl sctx ((x1, l) :: ctx) e1)),
                    Lam (x2, trTy r, elab lvl sctx ((x2, r) :: ctx) e2))
@@ -379,7 +379,7 @@ struct
             let
               val a = trTy ty
               val na = impl a (Const "False")
-              val orT = trTy (N.TSum (ty, N.TArrow (ty, N.TBottom)))
+              val orT = trTy (N.TOr (ty, N.TArrow (ty, N.TBottom)))
               val n = freshFor "_n" [a, orT]
               val h = DependentEval.fresh "_a" (n :: DependentEval.freeVars a @ DependentEval.freeVars orT)
               val inner = Lam (n, impl orT (Const "False"),

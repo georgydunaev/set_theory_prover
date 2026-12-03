@@ -82,7 +82,7 @@ struct
     | TInjective (f, a, b) => "(inj_fm " ^ termToLP f ^ " " ^ termToLP a ^ " " ^ termToLP b ^ ")"
     | TArrow (a, b) => "(imp_fm " ^ typeToLP a ^ " " ^ typeToLP b ^ ")"
     | TProd (a, b) => "(and_fm " ^ typeToLP a ^ " " ^ typeToLP b ^ ")"
-    | TSum (a, b) => "(or_fm " ^ typeToLP a ^ " " ^ typeToLP b ^ ")"
+    | TOr (a, b) => "(or_fm " ^ typeToLP a ^ " " ^ typeToLP b ^ ")"
     | TBottom => "bot_fm"
     | TTop => "top_fm"
     | TNeg a => "(imp_fm " ^ typeToLP a ^ " bot_fm)"

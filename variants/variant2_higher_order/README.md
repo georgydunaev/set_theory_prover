@@ -27,7 +27,7 @@ In MKTD2, mathematical statements of NBG and MK Class Theory are interpreted **s
 | Set-hood `Set(x)` | `TSet(x)` | `set_def(x)`, `pairing(a, b)`, `union_ax(a)`, `power_ax(a)`, `infinity_ax` |
 | Implication `(φ → ψ)` | Function Space `TArrow(φ, ψ)` | `fn (h : φ) => e` (`ELam`) / Application `(f a)` (`EApp`) |
 | Conjunction `(φ ∧ ψ)` | Cartesian Product `TProd(φ, ψ)` | `pair(e1, e2)` (`EPair`) / Projections `fst(e)`, `snd(e)` |
-| Disjunction `(φ ∨ ψ)` | Disjoint Sum `TSum(φ, ψ)` | `inl(e, ψ)`, `inr(e, φ)` / Pattern Match `case s of inl x => e1 \| inr y => e2` |
+| Disjunction `(φ ∨ ψ)` | Disjoint Sum `TOr(φ, ψ)` | `inl(e, ψ)`, `inr(e, φ)` / Pattern Match `case s of inl x => e1 \| inr y => e2` |
 | Universal `(∀(x:Sort), φ(x))` | Dependent Product `TPi(x, Sort, φ)` | `Lam (x:Sort) => e` (`ETLam`) / Type-level Application `tapp(e, t)` (`ETApp`) |
 | Existential `(∃(x:Sort), φ(x))` | Dependent Sum `TSigma(x, Sort, φ)` | `pack(t, e, ∃x. φ(x))` (`EPack`) / `unpack e1 as (x, h) in e2` (`EUnpack`) |
 | Falsity `⊥` / Classical Logic | Empty Type `TBottom` | `abort(e, φ)` (`EAbort`), `dne(e, φ)` (`EDNE`), `lem(φ)` (`ELEM`) |
@@ -97,7 +97,7 @@ Because every constructive or classical proof term `e : Expr` in MKTD2 (`NBGComp
 1. **`translateTermV2ToV1 : NBGCompiler.Term -> V1ClassTerm`** and **`translateTermV1ToV2 : V1ClassTerm -> NBGCompiler.Term`**:
    - Preserves class comprehension `{ x | φ(x) }`, Hilbert choice `εx. φ(x)`, Dunaev tagged ordered pairs `[A, B]_D` and projections `pr1`/`pr2`, `V`, `On`, `ω`, `∅`, unions, intersections, and power classes.
 2. **`translateTypeV2ToV1Fm : NBGCompiler.Type -> V1Fm`** and **`translateFmV1ToV2Type : V1Fm -> NBGCompiler.Type`**:
-   - Translates dependent function/product/sum types (`TArrow`, `TProd`, `TSum`, `TPi`, `TSigma`) to 1st-order NBG logical connectives and sorted quantifiers (`V1FImp`, `V1FAnd`, `V1FOr`, `V1FForall`, `V1FExists`), and vice versa, including $\beta$-reduction of semantic type predicates `Emb(T)(c)`.
+   - Translates dependent function/product/sum types (`TArrow`, `TProd`, `TOr`, `TPi`, `TSigma`) to 1st-order NBG logical connectives and sorted quantifiers (`V1FImp`, `V1FAnd`, `V1FOr`, `V1FForall`, `V1FExists`), and vice versa, including $\beta$-reduction of semantic type predicates `Emb(T)(c)`.
 3. **`translateExprV2ToV1Anatomy`** and **`translateAnatomyV1ToV2`**:
    - Type-checks a MKTD2 proof program `prf : Expr` under `NBG_Predicative` or `MK_Impredicative`, peels leading universal quantifiers into explicit schematic parameters `(params)`, packages the 7-part Option B `Stmt` anatomy in MKTD1, and verifies that round-tripping back to MKTD2 re-typechecks to an $\alpha\beta$-convertible theorem type!
 

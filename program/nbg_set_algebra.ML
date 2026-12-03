@@ -51,7 +51,7 @@ struct
   val proofUnionIdemp : Expr =
     introAllVars [("A", ClassSort), ("x", ClassSort)]
       (let
-        val unionPhi = TSum (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", FVar "A"))
+        val unionPhi = TOr (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", FVar "A"))
         val unionKappa = CKappa ("_u", unionPhi)
         val comprX = EAxCompr ("_u", unionPhi, FVar "x")
         val fwd =
@@ -128,7 +128,7 @@ struct
   val proofUnionSubLeft : Expr =
     introAllVars [("A", ClassSort), ("B", ClassSort)]
       (let
-        val unionPhi = TSum (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", FVar "B"))
+        val unionPhi = TOr (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", FVar "B"))
         val comprZ = EAxCompr ("_u", unionPhi, FVar "z")
         val body =
           ETLam ("z", ClassSort,
@@ -151,7 +151,7 @@ struct
   val proofUnionSubRight : Expr =
     introAllVars [("A", ClassSort), ("B", ClassSort)]
       (let
-        val unionPhi = TSum (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", FVar "B"))
+        val unionPhi = TOr (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", FVar "B"))
         val comprZ = EAxCompr ("_u", unionPhi, FVar "z")
         val body =
           ETLam ("z", ClassSort,
@@ -195,7 +195,7 @@ struct
   val proofUnionEmptyRight : Expr =
     introAllVars [("A", ClassSort), ("x", ClassSort)]
       (let
-        val unionPhi = TSum (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", CEmpty))
+        val unionPhi = TOr (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", CEmpty))
         val unionKappa = CKappa ("_u", unionPhi)
         val comprX = EAxCompr ("_u", unionPhi, FVar "x")
         val fwd =
@@ -268,8 +268,8 @@ struct
   val proofUnionComm : Expr =
     introAllVars [("A", ClassSort), ("B", ClassSort), ("x", ClassSort)]
       (let
-        val unionPhiAB = TSum (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", FVar "B"))
-        val unionPhiBA = TSum (TIn (FVar "_u", FVar "B"), TIn (FVar "_u", FVar "A"))
+        val unionPhiAB = TOr (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", FVar "B"))
+        val unionPhiBA = TOr (TIn (FVar "_u", FVar "B"), TIn (FVar "_u", FVar "A"))
         val comprAB = EAxCompr ("_u", unionPhiAB, FVar "x")
         val comprBA = EAxCompr ("_u", unionPhiBA, FVar "x")
         val fwd =
@@ -330,7 +330,7 @@ struct
   val proofUnionEmptyLeft : Expr =
     introAllVars [("A", ClassSort), ("x", ClassSort)]
       (let
-        val unionPhi = TSum (TIn (FVar "_u", CEmpty), TIn (FVar "_u", FVar "A"))
+        val unionPhi = TOr (TIn (FVar "_u", CEmpty), TIn (FVar "_u", FVar "A"))
         val unionKappa = CKappa ("_u", unionPhi)
         val comprX = EAxCompr ("_u", unionPhi, FVar "x")
         val fwd =
@@ -434,7 +434,7 @@ struct
       (ELam ("hAC", TSub (FVar "A", FVar "C"),
         ELam ("hBC", TSub (FVar "B", FVar "C"),
           let
-            val unionPhi = TSum (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", FVar "B"))
+            val unionPhi = TOr (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", FVar "B"))
             val unionKappa = CKappa ("_u", unionPhi)
             val comprZ = EAxCompr ("_u", unionPhi, FVar "z")
             val unAC = EUnfold (EVar "hAC", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TIn (FVar "z", FVar "C"))))
@@ -464,7 +464,7 @@ struct
     introAllVars [("A", ClassSort), ("B", ClassSort), ("x", ClassSort)]
       (let
         val unionAB = CBinUnion (FVar "A", FVar "B")
-        val unionPhi = TSum (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", FVar "B"))
+        val unionPhi = TOr (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", FVar "B"))
         val comprUnion = EAxCompr ("_u", unionPhi, FVar "x")
         val interPhi = TProd (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", unionAB))
         val comprInter = EAxCompr ("_u", interPhi, FVar "x")
@@ -501,7 +501,7 @@ struct
         val interAB = CBinInter (FVar "A", FVar "B")
         val interPhi = TProd (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", FVar "B"))
         val comprInter = EAxCompr ("_u", interPhi, FVar "x")
-        val unionPhi = TSum (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", interAB))
+        val unionPhi = TOr (TIn (FVar "_u", FVar "A"), TIn (FVar "_u", interAB))
         val comprUnion = EAxCompr ("_u", unionPhi, FVar "x")
         val fwd =
           ELam ("hInUnion", TIn (FVar "x", CBinUnion (FVar "A", interAB)),

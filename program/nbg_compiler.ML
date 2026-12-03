@@ -135,7 +135,7 @@ struct
     | TInjective of Term * Term * Term       (* Injective(F, A, B) *)
     | TArrow of Type * Type                  (* A -> B (Implication) *)
     | TProd of Type * Type                   (* A * B (Conjunction) *)
-    | TSum of Type * Type                    (* A + B (Disjunction) *)
+    | TOr of Type * Type                    (* A + B (Disjunction) *)
     | TBottom                                (* False / Contradiction *)
     | TTop                                   (* True / Unit *)
     | TNeg of Type                           (* ~A (Negation) *)
@@ -255,7 +255,7 @@ struct
     | TInjective (f, a, b) => "Injective(" ^ termToString f ^ ", " ^ termToString a ^ ", " ^ termToString b ^ ")"
     | TArrow (t1, t2) => "(" ^ typeToString t1 ^ " -> " ^ typeToString t2 ^ ")"
     | TProd (t1, t2) => "(" ^ typeToString t1 ^ " /\\ " ^ typeToString t2 ^ ")"
-    | TSum (t1, t2) => "(" ^ typeToString t1 ^ " \\/ " ^ typeToString t2 ^ ")"
+    | TOr (t1, t2) => "(" ^ typeToString t1 ^ " \\/ " ^ typeToString t2 ^ ")"
     | TBottom => "_|_"
     | TTop => "Top"
     | TNeg a => "(~" ^ typeToString a ^ ")"
@@ -390,7 +390,7 @@ struct
     | (StratLatex, TProd (t1, t2)) => "(" ^ typeToStrategy st t1 ^ " \\times " ^ typeToStrategy st t2 ^ ")"
     | (StratUnicode, TProd (t1, t2)) => "(" ^ typeToStrategy st t1 ^ (" " ^ gMultiplicationSign ^ " ") ^ typeToStrategy st t2 ^ ")"
     | (StratAscii, TProd (t1, t2)) => "(" ^ typeToStrategy st t1 ^ " * " ^ typeToStrategy st t2 ^ ")"
-    | (_, TSum (t1, t2)) => "(" ^ typeToStrategy st t1 ^ " + " ^ typeToStrategy st t2 ^ ")"
+    | (_, TOr (t1, t2)) => "(" ^ typeToStrategy st t1 ^ " + " ^ typeToStrategy st t2 ^ ")"
     | (StratLatex, TNeg a) => "(" ^ typeToStrategy st a ^ " \\rightarrow \\mathbf{0})"
     | (StratUnicode, TNeg a) => "(" ^ typeToStrategy st a ^ (" " ^ gRightwardsArrow ^ " " ^ gMathDoubleStruckDigitZero ^ ")")
     | (StratAscii, TNeg a) => "(" ^ typeToStrategy st a ^ " -> Void)"
@@ -518,7 +518,7 @@ struct
     | TInjective (f, a, b) => unionVars (freeVarsTerm f) (unionVars (freeVarsTerm a) (freeVarsTerm b))
     | TArrow (a, b) => unionVars (freeVarsType a) (freeVarsType b)
     | TProd (a, b) => unionVars (freeVarsType a) (freeVarsType b)
-    | TSum (a, b) => unionVars (freeVarsType a) (freeVarsType b)
+    | TOr (a, b) => unionVars (freeVarsType a) (freeVarsType b)
     | TBottom => []
     | TTop => []
     | TNeg a => freeVarsType a
@@ -638,7 +638,7 @@ struct
         | TInjective (f, a, b) => okTerm bound f andalso okTerm bound a andalso okTerm bound b
         | TArrow (a, b) => okType bound a andalso okType bound b
         | TProd (a, b) => okType bound a andalso okType bound b
-        | TSum (a, b) => okType bound a andalso okType bound b
+        | TOr (a, b) => okType bound a andalso okType bound b
         | TBottom => true
         | TTop => true
         | TNeg a => okType bound a
@@ -709,7 +709,7 @@ struct
         | TInjective (f, a, b) => okTerm bound f andalso okTerm bound a andalso okTerm bound b
         | TArrow (a, b) => okType bound a andalso okType bound b
         | TProd (a, b) => okType bound a andalso okType bound b
-        | TSum (a, b) => okType bound a andalso okType bound b
+        | TOr (a, b) => okType bound a andalso okType bound b
         | TBottom => true
         | TTop => true
         | TNeg a => okType bound a
@@ -788,7 +788,7 @@ struct
     | TInjective (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
     | TArrow (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
     | TProd (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
-    | TSum (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
+    | TOr (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
     | TBottom => true
     | TTop => true
     | TNeg a => isPredicativeFormula a
@@ -891,7 +891,7 @@ struct
         TInjective (substTermInTerm x rep f, substTermInTerm x rep a, substTermInTerm x rep b)
     | TArrow (a, b) => TArrow (substTermInType x rep a, substTermInType x rep b)
     | TProd (a, b) => TProd (substTermInType x rep a, substTermInType x rep b)
-    | TSum (a, b) => TSum (substTermInType x rep a, substTermInType x rep b)
+    | TOr (a, b) => TOr (substTermInType x rep a, substTermInType x rep b)
     | TBottom => TBottom
     | TTop => TTop
     | TNeg a => TNeg (substTermInType x rep a)
@@ -935,14 +935,14 @@ struct
         let val a' = unfoldTerm a
             val b' = unfoldTerm b
             val v = freshVar "_u" (unionVars (freeVarsTerm a') (freeVarsTerm b'))
-        in CKappa (v, TSum (TEq (FVar v, a'), TEq (FVar v, b'))) end
+        in CKappa (v, TOr (TEq (FVar v, a'), TEq (FVar v, b'))) end
     | COPair (a, b) =>
         unfoldTerm (CUPair (CSingleton a, CUPair (a, b)))
     | CBinUnion (a, b) =>
         let val a' = unfoldTerm a
             val b' = unfoldTerm b
             val v = freshVar "_u" (unionVars (freeVarsTerm a') (freeVarsTerm b'))
-        in CKappa (v, TSum (TIn (FVar v, a'), TIn (FVar v, b'))) end
+        in CKappa (v, TOr (TIn (FVar v, a'), TIn (FVar v, b'))) end
     | CBinInter (a, b) =>
         let val a' = unfoldTerm a
             val b' = unfoldTerm b
@@ -1099,7 +1099,7 @@ struct
         end
     | TArrow (a, b) => TArrow (unfoldType a, unfoldType b)
     | TProd (a, b) => TProd (unfoldType a, unfoldType b)
-    | TSum (a, b) => TSum (unfoldType a, unfoldType b)
+    | TOr (a, b) => TOr (unfoldType a, unfoldType b)
     | TBottom => TBottom
     | TTop => TTop
     | TNeg a => TArrow (unfoldType a, TBottom)
@@ -1171,7 +1171,7 @@ struct
         alphaEqTerm (f1, f2) andalso alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
     | (TArrow (a1, b1), TArrow (a2, b2)) => alphaEqType (a1, a2) andalso alphaEqType (b1, b2)
     | (TProd (a1, b1), TProd (a2, b2)) => alphaEqType (a1, a2) andalso alphaEqType (b1, b2)
-    | (TSum (a1, b1), TSum (a2, b2)) => alphaEqType (a1, a2) andalso alphaEqType (b1, b2)
+    | (TOr (a1, b1), TOr (a2, b2)) => alphaEqType (a1, a2) andalso alphaEqType (b1, b2)
     | (TBottom, TBottom) => true
     | (TTop, TTop) => true
     | (TNeg a1, TNeg a2) => alphaEqType (a1, a2)
@@ -1249,7 +1249,7 @@ struct
     | TInjective (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
     | TArrow (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
     | TProd (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
-    | TSum (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
+    | TOr (a, b) => isPredicativeFormula a andalso isPredicativeFormula b
     | TBottom => true
     | TTop => true
     | TNeg a => isPredicativeFormula a
@@ -1290,8 +1290,8 @@ struct
         TSigma ("p", SetSort,
           TPi ("z", SetSort,
             TProd (
-              TArrow (TIn (FVar "z", FVar "p"), TSum (TEq (FVar "z", FVar "x"), TEq (FVar "z", FVar "y"))),
-              TArrow (TSum (TEq (FVar "z", FVar "x"), TEq (FVar "z", FVar "y")), TIn (FVar "z", FVar "p"))
+              TArrow (TIn (FVar "z", FVar "p"), TOr (TEq (FVar "z", FVar "x"), TEq (FVar "z", FVar "y"))),
+              TArrow (TOr (TEq (FVar "z", FVar "x"), TEq (FVar "z", FVar "y")), TIn (FVar "z", FVar "p"))
             )
           )
         )
@@ -1516,19 +1516,19 @@ struct
         let
           val leftTy = tc sctx ctx e1
         in
-          TSum (leftTy, rightTy)
+          TOr (leftTy, rightTy)
         end
 
     | EInr (e1, leftTy) =>
         let
           val rightTy = tc sctx ctx e1
         in
-          TSum (leftTy, rightTy)
+          TOr (leftTy, rightTy)
         end
 
     | ECase (scrut, x1, e1, x2, e2) =>
         (case tc sctx ctx scrut of
-          TSum (t1, t2) =>
+          TOr (t1, t2) =>
             let
               val res1 = tc sctx ((x1, t1) :: ctx) e1
               val res2 = tc sctx ((x2, t2) :: ctx) e2
@@ -1556,7 +1556,7 @@ struct
         end
 
     | ELEM targetTy =>
-        TSum (targetTy, TArrow (targetTy, TBottom))
+        TOr (targetTy, TArrow (targetTy, TBottom))
 
     | EIffIntro (eLR, eRL) =>
         let
@@ -1771,8 +1771,8 @@ struct
           val memEqv =
             TPi (z, SetSort,
               TProd (
-                TArrow (TIn (FVar z, up), TSum (TEq (FVar z, a), TEq (FVar z, b))),
-                TArrow (TSum (TEq (FVar z, a), TEq (FVar z, b)), TIn (FVar z, up))
+                TArrow (TIn (FVar z, up), TOr (TEq (FVar z, a), TEq (FVar z, b))),
+                TArrow (TOr (TEq (FVar z, a), TEq (FVar z, b)), TIn (FVar z, up))
               )
             )
         in
@@ -2104,7 +2104,7 @@ struct
 
   (* Theorem: Disjunction Commutativity: (A \/ B) -> (B \/ A) *)
   fun proofOrComm (tyA: Type) (tyB: Type) : Expr =
-    ELam ("s", TSum (tyA, tyB),
+    ELam ("s", TOr (tyA, tyB),
       ECase (EVar "s",
         "a", EInr (EVar "a", tyB),
         "b", EInl (EVar "b", tyA)))
@@ -2254,8 +2254,8 @@ struct
       ETLam ("B", ClassSort,
         ETLam ("z", ClassSort,
           let
-            val phiAB = TSum (TIn (FVar "x", FVar "A"), TIn (FVar "x", FVar "B"))
-            val phiBA = TSum (TIn (FVar "x", FVar "B"), TIn (FVar "x", FVar "A"))
+            val phiAB = TOr (TIn (FVar "x", FVar "A"), TIn (FVar "x", FVar "B"))
+            val phiBA = TOr (TIn (FVar "x", FVar "B"), TIn (FVar "x", FVar "A"))
             val unionAB = CKappa ("x", phiAB)
             val comprAB = EAxCompr ("x", phiAB, FVar "z")
             val comprBA = EAxCompr ("x", phiBA, FVar "z")
@@ -2380,7 +2380,7 @@ struct
     ETLam ("x", ClassSort,
       ELam ("hSetX", TSet (FVar "x"),
         let
-          val phi = TSum (TIn (FVar "u", FVar "x"), TEq (FVar "u", FVar "x"))
+          val phi = TOr (TIn (FVar "u", FVar "x"), TEq (FVar "u", FVar "x"))
           val compr = EAxCompr ("u", phi, FVar "x")
           val disj = EInr (ERefl (FVar "x"), TIn (FVar "x", FVar "x"))
         in
@@ -2394,7 +2394,7 @@ struct
       ETLam ("z", ClassSort,
         ELam ("hInX", TIn (FVar "z", FVar "x"),
           let
-            val phi = TSum (TIn (FVar "u", FVar "x"), TEq (FVar "u", FVar "x"))
+            val phi = TOr (TIn (FVar "u", FVar "x"), TEq (FVar "u", FVar "x"))
             val compr = EAxCompr ("u", phi, FVar "z")
             val hSetZ = EApp (EAxHeredity (FVar "z", FVar "x"), EVar "hInX")
             val disj = EInl (EVar "hInX", TEq (FVar "z", FVar "x"))
@@ -2522,7 +2522,7 @@ struct
       ETLam ("B", ClassSort,
         ETLam ("z", ClassSort,
           let
-            val phiAB = TSum (TIn (FVar "u", FVar "A"), TIn (FVar "u", FVar "B"))
+            val phiAB = TOr (TIn (FVar "u", FVar "A"), TIn (FVar "u", FVar "B"))
             val comprAB = EAxCompr ("u", phiAB, FVar "z")
           in
             ELam ("hInA", TIn (FVar "z", FVar "A"),

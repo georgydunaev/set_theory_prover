@@ -386,7 +386,7 @@ in
       | Snd e => "snd(" ^ term_to_unicode e ^ ")"
       | Transport (a, p, x, y, e, px) =>
           "transport(" ^ String.concatWith ", " (List.map term_to_unicode [a, p, x, y, e, px]) ^ ")"
-      | TSum (a, b) => "Sum(" ^ String.concatWith ", " (List.map term_to_unicode [a, b]) ^ ")"
+      | TOr (a, b) => "Sum(" ^ String.concatWith ", " (List.map term_to_unicode [a, b]) ^ ")"
       | InL (a, b, x) => "inl(" ^ String.concatWith ", " (List.map term_to_unicode [a, b, x]) ^ ")"
       | InR (a, b, x) => "inr(" ^ String.concatWith ", " (List.map term_to_unicode [a, b, x]) ^ ")"
       | SumRec (a, b, p, l, r, v) => "sum_rec(" ^ String.concatWith ", " (List.map term_to_unicode [a, b, p, l, r, v]) ^ ")"
@@ -478,7 +478,7 @@ in
       | Snd e => "snd(" ^ term_to_ansii e ^ ")"
       | Transport (a, p, x, y, e, px) =>
           "transport(" ^ String.concatWith ", " (List.map term_to_ansii [a, p, x, y, e, px]) ^ ")"
-      | TSum (a, b) => "Sum(" ^ String.concatWith ", " (List.map term_to_ansii [a, b]) ^ ")"
+      | TOr (a, b) => "Sum(" ^ String.concatWith ", " (List.map term_to_ansii [a, b]) ^ ")"
       | InL (a, b, x) => "inl(" ^ String.concatWith ", " (List.map term_to_ansii [a, b, x]) ^ ")"
       | InR (a, b, x) => "inr(" ^ String.concatWith ", " (List.map term_to_ansii [a, b, x]) ^ ")"
       | SumRec (a, b, p, l, r, v) => "sum_rec(" ^ String.concatWith ", " (List.map term_to_ansii [a, b, p, l, r, v]) ^ ")"

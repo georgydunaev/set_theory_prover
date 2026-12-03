@@ -2,8 +2,9 @@
 
 > **Parent Ruleset**: Read `/botworkspace/AGENTS.md` and `PROJECT.dev.md` first.
 
-## `MKTD2-system` Formulas-as-Types Kernel Rationale
+## NBG front-end boundary
 - **`[WHY:CLOSED_INFERENCE_CONSTRUCTORS]`**:
-  - In `MKTD2-system`, formulas are types and proofs are terms built from the kernel's closed set of inference constructors. Defining a formula (`NBGCompiler.Type`) never proves a theorem; only typechecking a proof term via `NBGCompiler.typeCheckWithTheory` verifies a theorem (`[SEE: docs/WORKSPACE_CLARITY_GUIDE.md]`).
+  - `NBGCompiler.Type` and its proof terms are an untrusted source representation. `typeCheckWithTheory` guides elaboration; acceptance requires translating the statement and proof through `NBGKernelBridge` and checking them with `DependentTypeChecker`. Front-end checking alone is not a kernel certificate.
+  - `TOr (a,b)` denotes formula disjunction. It was named `TSum` before the ASTRA-12 cleanup. Update SML callers to `NBGCompiler.TOr`; textual `.nbg` syntax and displayed formulas are unchanged. `DependentSyntax.TSum` remains the distinct MKTD2 data-sum constructor.
 - **`[WHY:ZERO_PLAN_PLACEHOLDERS]`**:
   - Unproven placeholder constants (such as `Const "plan_..."`) are rejected by `tools/kernel_integrity_gate.py` and `model_capability_guard.py`.

@@ -102,7 +102,7 @@ struct
           TIn (FVar "x", a),
           TArrow (
             TIn (FVar "y", a),
-            TSum (
+            TOr (
               TIn (CDunaevPair (FVar "x", FVar "y"), r),
               TIn (CDunaevPair (FVar "y", FVar "x"), r)
             )))))
@@ -126,9 +126,9 @@ struct
           TIn (FVar "x", a),
           TArrow (
             TIn (FVar "y", a),
-            TSum (
+            TOr (
               TIn (CDunaevPair (FVar "x", FVar "y"), r),
-              TSum (
+              TOr (
                 TEq (FVar "x", FVar "y"),
                 TIn (CDunaevPair (FVar "y", FVar "x"), r)
               )
@@ -155,7 +155,7 @@ struct
             TIn (FVar "x", c),
             TArrow (
               TIn (FVar "y", c),
-              TSum (
+              TOr (
                 TIn (CDunaevPair (FVar "x", FVar "y"), r),
                 TIn (CDunaevPair (FVar "y", FVar "x"), r)
               )

@@ -186,7 +186,7 @@ struct
     | TProper a => Fn ("QuoteProper", [reflectStage1Term a])
     | TArrow (a, b) => Fn ("QuoteArrow", [reflectStage1Type a, reflectStage1Type b])
     | TProd (a, b) => Fn ("QuoteProd", [reflectStage1Type a, reflectStage1Type b])
-    | TSum (a, b) => Fn ("QuoteSum", [reflectStage1Type a, reflectStage1Type b])
+    | TOr (a, b) => Fn ("QuoteSum", [reflectStage1Type a, reflectStage1Type b])
     | TBottom => Fn ("QuoteBottom", [])
     | TTop => Fn ("QuoteTop", [])
     | TNeg a => Fn ("QuoteNeg", [reflectStage1Type a])
@@ -317,7 +317,7 @@ struct
       | QProper a => TProper (evalQuoteTerm ambient env a)
       | QArrow (a, b) => TArrow (evalQuoteFm ambient env a, evalQuoteFm ambient env b)
       | QProd (a, b) => TProd (evalQuoteFm ambient env a, evalQuoteFm ambient env b)
-      | QSum (a, b) => TSum (evalQuoteFm ambient env a, evalQuoteFm ambient env b)
+      | QSum (a, b) => TOr (evalQuoteFm ambient env a, evalQuoteFm ambient env b)
       | QBottom => TBottom
       | QTop => TTop
       | QNeg a => TNeg (evalQuoteFm ambient env a)

@@ -41,9 +41,9 @@ struct
           TIn (FVar "_u", a),
           TArrow (
             TIn (FVar "_v", a),
-            TSum (
+            TOr (
               TIn (FVar "_u", FVar "_v"),
-              TSum (
+              TOr (
                 TEq (FVar "_u", FVar "_v"),
                 TIn (FVar "_v", FVar "_u")
               ))))))
@@ -327,8 +327,8 @@ struct
             ELam ("hXIn0", TIn (FVar "x", CEmpty),
               ELam ("hYIn0", TIn (FVar "y", CEmpty),
                 EAbort (EApp (ETApp (proofEmptyClassNoElements, FVar "x"), EVar "hXIn0"),
-                  TSum (TIn (FVar "x", FVar "y"),
-                    TSum (TEq (FVar "x", FVar "y"), TIn (FVar "y", FVar "x"))))))))
+                  TOr (TIn (FVar "x", FVar "y"),
+                    TOr (TEq (FVar "x", FVar "y"), TIn (FVar "y", FVar "x"))))))))
 
       val emptyTrans =
         ETLam ("x", ClassSort,
@@ -361,7 +361,7 @@ struct
 
           val succUnf = unfoldTerm sA
           val singKappa = CKappa ("_u", TEq (FVar "_u", aTerm))
-          val succPhi = TSum (TIn (FVar "_u", aTerm), TIn (FVar "_u", singKappa))
+          val succPhi = TOr (TIn (FVar "_u", aTerm), TIn (FVar "_u", singKappa))
           fun comprSucc t = EAxCompr ("_u", succPhi, t)
           fun unpackSucc t = EFst (comprSucc t)
           fun packSuccInA t hSet h = EApp (ESnd (comprSucc t), EPair (hSet, EInl (h, TIn (t, singKappa))))
@@ -413,7 +413,7 @@ struct
                 ELam ("hXInS", TIn (FVar "x", sA),
                   ELam ("hYInS", TIn (FVar "y", sA),
                     let
-                      val targetTy = TSum (TIn (FVar "x", FVar "y"), TSum (TEq (FVar "x", FVar "y"), TIn (FVar "y", FVar "x")))
+                      val targetTy = TOr (TIn (FVar "x", FVar "y"), TOr (TEq (FVar "x", FVar "y"), TIn (FVar "y", FVar "x")))
                       val unpX = ESnd (EApp (unpackSucc (FVar "x"), EVar "hXInS"))
                       val unpY = ESnd (EApp (unpackSucc (FVar "y"), EVar "hYInS"))
                     in
@@ -425,7 +425,7 @@ struct
                             val yEqA = ESnd (EApp (EFst (EAxCompr ("_u", TEq (FVar "_u", aTerm), FVar "y")), EVar "hYinSing"))
                             val xInY = ERewrite (ESym yEqA, "c", TIn (FVar "x", FVar "c"), EVar "hXinA")
                           in
-                            EInl (xInY, TSum (TEq (FVar "x", FVar "y"), TIn (FVar "y", FVar "x")))
+                            EInl (xInY, TOr (TEq (FVar "x", FVar "y"), TIn (FVar "y", FVar "x")))
                           end),
                         "hXinSing",
                         let
@@ -643,9 +643,9 @@ struct
           isOrdinal (FVar "alpha"),
           TArrow (
             isOrdinal (FVar "beta"),
-            TSum (
+            TOr (
               TIn (FVar "alpha", FVar "beta"),
-              TSum (
+              TOr (
                 TEq (FVar "alpha", FVar "beta"),
                 TIn (FVar "beta", FVar "alpha")
               )
@@ -725,7 +725,7 @@ struct
                       let
                         val unfX = elimUnionMember (FVar "x") sTerm (EVar "hXinU")
                         val unfY = elimUnionMember (FVar "y") sTerm (EVar "hYinU")
-                        val targetTy = TSum (TIn (FVar "x", FVar "y"), TSum (TEq (FVar "x", FVar "y"), TIn (FVar "y", FVar "x")))
+                        val targetTy = TOr (TIn (FVar "x", FVar "y"), TOr (TEq (FVar "x", FVar "y"), TIn (FVar "y", FVar "x")))
                       in
                         EUnpack (unfX, "A", "hApack",
                           EUnpack (unfY, "B", "hBpack",
@@ -935,7 +935,7 @@ struct
           val aTerm = FVar "alpha"
           val lemZero = ELEM (isZeroOrd aTerm)
           val lemSucc = ELEM (isSuccOrd aTerm)
-          val subDisjTy = TSum (isSuccOrd aTerm, isLimitOrd aTerm)
+          val subDisjTy = TOr (isSuccOrd aTerm, isLimitOrd aTerm)
         in
           ECase (lemZero, "hZero",
             EInl (EVar "hZero", subDisjTy),
@@ -1153,8 +1153,8 @@ struct
               TArrow (
                 isOrdinal (FVar "gamma"),
                 TArrow (
-                  TSum (TIn (FVar "alpha", FVar "beta"), TEq (FVar "alpha", FVar "beta")),
-                  TSum (TIn (mkOrdAdd (FVar "alpha", FVar "gamma"), mkOrdAdd (FVar "beta", FVar "gamma")),
+                  TOr (TIn (FVar "alpha", FVar "beta"), TEq (FVar "alpha", FVar "beta")),
+                  TOr (TIn (mkOrdAdd (FVar "alpha", FVar "gamma"), mkOrdAdd (FVar "beta", FVar "gamma")),
                         TEq (mkOrdAdd (FVar "alpha", FVar "gamma"), mkOrdAdd (FVar "beta", FVar "gamma")))
                 )))))))
 
@@ -1533,7 +1533,7 @@ struct
         TPi ("alpha", ClassSort,
           TArrow (
             isOrdinal (FVar "alpha"),
-            TSum (
+            TOr (
               TIn (FVar "alpha", appClassMap (FVar "F", FVar "alpha")),
               TEq (FVar "alpha", appClassMap (FVar "F", FVar "alpha"))
             )))))
@@ -1557,7 +1557,7 @@ struct
               TProd (
                 isOrdinal (FVar "gamma"),
                 TProd (
-                  TSum (TIn (FVar "alpha", FVar "gamma"), TEq (FVar "alpha", FVar "gamma")),
+                  TOr (TIn (FVar "alpha", FVar "gamma"), TEq (FVar "alpha", FVar "gamma")),
                   isFixedPoint (FVar "F", FVar "gamma")
                 )))))))
 
