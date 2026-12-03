@@ -2454,22 +2454,10 @@ end
       parenf (innerflag) (
         (Class.Expression.dStr dsz t )^" universe"
       )
-    | TpSub (t1,t2) =>
-      parenf (innerflag) (*flag*) (
-        (Class.Expression.dStr dsz t1)
-          ^ sSub ^
-        (Class.Expression.dStr dsz t2)
-      )
     | TpLess (t1,t2) =>
       parenf (innerflag) (*flag*) (
         (Class.Expression.dStr dsz t1)
           ^ sLess ^
-        (Class.Expression.dStr dsz t2)
-      )
-    | TpLessEq (t1,t2) =>
-      parenf (innerflag) (*flag*) (
-        (Class.Expression.dStr dsz t1)
-          ^ sLessEq ^
         (Class.Expression.dStr dsz t2)
       )
     | TpCF n => n
@@ -2607,7 +2595,10 @@ end
         val argStrs = List.map (Large.Obj.Expression.dStr dsz) vals
       in
         case (isInfix, argStrs) of
-            (true, [a1, a2]) => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb s ^ " " ^ a2)
+            (true, [a1, a2]) =>
+              (case symbol_notation_of s of
+                   SOME g => parenf innerflag (a1 ^ g ^ a2)
+                 | NONE => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb s ^ " " ^ a2))
           | (true, [a1]) => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb s)
           | (_, []) => Colorise_Pred_Symb s
           | _ => Colorise_Pred_Symb s ^ "(" ^ String.concatWith "," argStrs ^ ")"

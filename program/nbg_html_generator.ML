@@ -35,7 +35,7 @@ val nbg_extra_word_symbols : (string * string * string * string) list = [
   ("EmptySet", "symbols/emptyset-const.html", "Empty set / class (AST constructor: CpEmptySet)", "\\emptyset"),
   ("UPair", "symbols/upair-op.html", "Unordered pair {x, y} (AST constructor: CpUPair)", "\\mathsf{UPair}"),
   ("Singleton", "symbols/singleton-op.html", "Singleton class {x} (AST constructor: CpSingleton)", "\\mathsf{Singleton}"),
-  ("Subset", "symbols/sub-pred.html", "Subclass relation (AST constructor: TpSub)", "\\subseteq"),
+  ("Subset", "symbols/sub-pred.html", "Subclass relation (MKTD1 head: TpSymbol \"Sub\")", "\\subseteq"),
   ("BinUnion", "symbols/binunion-op.html", "Binary union of classes (AST constructor: CpBinUnion)", "\\cup"),
   ("BinInter", "symbols/bininter-op.html", "Binary intersection of classes (AST constructor: CpBinInter)", "\\cap"),
   ("UnaryUnion", "symbols/bigunion-op.html", "Unary union of a class (AST constructor: CpUnion)", "\\bigcup"),

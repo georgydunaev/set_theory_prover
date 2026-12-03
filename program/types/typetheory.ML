@@ -779,9 +779,9 @@ datatype
   (* MIGRATED 2026-12-03 (D3): | TpClassFunc of 'Class_EXPRESSION; now TpSymbol "class-function" (GlobVar HPClassFunc) *)
   (* MIGRATED 2026-12-03 (D3): | TpInjective of 'Class_EXPRESSION; now TpSymbol "injective" (GlobVar HPInjective) *)
   (* MIGRATED 2026-12-03 (D3): | TpFunc of 'Class_EXPRESSION; now TpSymbol "function" (GlobVar HPFunc) *)
-  | TpSub        of 'Class_EXPRESSION * 'Class_EXPRESSION
+  (* MIGRATED 2026-12-03 (D3): | TpSub of 'Class_EXPRESSION * 'Class_EXPRESSION; now TpSymbol "Sub" (GlobVar HPSub) *)
   | TpLess       of 'Class_EXPRESSION * 'Class_EXPRESSION
-  | TpLessEq     of 'Class_EXPRESSION * 'Class_EXPRESSION  
+  (* MIGRATED 2026-12-03 (D3): | TpLessEq of 'Class_EXPRESSION * 'Class_EXPRESSION; now TpSymbol "LessEq" (GlobVar HPLessEq) *)
   (**==============META:================**)
   | TpHolds      of 'Stmt_EXPRESSION
   (** Other names: "Der", "True", etc **)

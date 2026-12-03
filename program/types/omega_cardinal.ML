@@ -452,7 +452,7 @@ local
     end
   val th_l3_ind = omega_ind vn phi3 l3_base vm l3_step
 
-  fun le A B = EInject (HP (TpLessEq (A, B)))
+  fun le A B = EInject (HPLessEq (A, B))
   val th_l3 =
     let
       val gl = [le om n, In n om]

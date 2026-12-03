@@ -744,19 +744,19 @@ struct
           in (EInject (HP (TpNeg (EInject (HP (TpIn (t1, t2)))))), rest3) end
       | TOK_SUB :: rest2 =>
           let val (t2, rest3) = parseClassExpr rest2
-          in (EInject (HP (TpSub (t1, t2))), rest3) end
+          in (EInject (HPSub (t1, t2)), rest3) end
       | TOK_IDENT "C" :: rest2 =>
           let val (t2, rest3) = parseClassExpr rest2
-          in (EInject (HP (TpSub (t1, t2))), rest3) end
+          in (EInject (HPSub (t1, t2)), rest3) end
       | TOK_LT :: rest2 =>
           let val (t2, rest3) = parseClassExpr rest2
           in (EInject (HP (TpLess (t1, t2))), rest3) end
       | TOK_LE :: rest2 =>
           let val (t2, rest3) = parseClassExpr rest2
-          in (EInject (HP (TpLessEq (t1, t2))), rest3) end
+          in (EInject (HPLessEq (t1, t2)), rest3) end
       | TOK_LEQ_ALT :: rest2 =>
           let val (t2, rest3) = parseClassExpr rest2
-          in (EInject (HP (TpLessEq (t1, t2))), rest3) end
+          in (EInject (HPLessEq (t1, t2)), rest3) end
       | TOK_IDENT "set" :: rest2 =>
           (EInject (HP (TpSet t1)), rest2)
       | TOK_IDENT "proper" :: rest2 =>
@@ -1285,15 +1285,19 @@ struct
              alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
          | (TpIn (a1, b1), TpIn (a2, b2)) =>
              alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
-         | (TpSub (a1, b1), TpSub (a2, b2)) =>
-             alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
          | (TpLess (a1, b1), TpLess (a2, b2)) =>
-             alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
-         | (TpLessEq (a1, b1), TpLessEq (a2, b2)) =>
              alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
          | (TpSet a1, TpSet a2) => alphaEqClassEnv env (a1, a2)
          | (TpUniverse a1, TpUniverse a2) => alphaEqClassEnv env (a1, a2)
          | (TpClosure a1, TpClosure a2) => alphaEqTruthEnv env (a1, a2)
+         (* [WHY] D3: defined predicates are TpSymbol heads; class arguments are compared under
+            the binder renaming like the built-in heads were, other arguments structurally. *)
+         | (TpSymbol (n1, i1, vs1), TpSymbol (n2, i2, vs2)) =>
+             n1 = n2 andalso i1 = i2 andalso length vs1 = length vs2 andalso
+             ListPair.all
+               (fn (EInject (HLO (VClass a1)), EInject (HLO (VClass a2))) => alphaEqClassEnv env (a1, a2)
+                 | (v1, v2) => v1 = v2)
+               (vs1, vs2)
          | (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v1, ty1), b1))),
             TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v2, ty2), b2)))) =>
              (ty1 = ty2) andalso alphaEqTruthEnv ((v1, v2) :: env) (b1, b2)

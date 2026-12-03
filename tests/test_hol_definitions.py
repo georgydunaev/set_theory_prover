@@ -111,7 +111,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                name = "BadUnboundRHS",
                params = [LVariable_id vA],
                extra_bound = [],
-               lhs = fn [A] => EInject (HP (TpTrans A)) | _ => Top,
+               lhs = fn [A] => EInject (HPTrans A) | _ => Top,
                rhs = fn [A] => (fn _ => EInject (HP (TpIn (EVar vB, A)))) | _ => (fn _ => Top)
              }
            in false end)
@@ -123,8 +123,8 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                name = "BadCircularRHS",
                params = [LVariable_id vA],
                extra_bound = [],
-               lhs = fn [A] => EInject (HP (TpTrans A)) | _ => Top,
-               rhs = fn [A] => (fn _ => EInject (HP (TpTrans A))) | _ => (fn _ => Top)
+               lhs = fn [A] => EInject (HPTrans A) | _ => Top,
+               rhs = fn [A] => (fn _ => EInject (HPTrans A)) | _ => (fn _ => Top)
              }
            in false end)
           handle KernelDefinitions.KernelDefinitionError _ => true;
@@ -135,7 +135,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                name = "BadMissingLHSParam",
                params = [LVariable_id vA, LVariable_id vB],
                extra_bound = [],
-               lhs = fn [A, _] => EInject (HP (TpTrans A)) | _ => Top,
+               lhs = fn [A, _] => EInject (HPTrans A) | _ => Top,
                rhs = fn [A, _] => (fn _ => EInject (HP (TpSet A))) | _ => (fn _ => Top)
              }
            in false end)

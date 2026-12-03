@@ -493,6 +493,17 @@ val sEps      =       gGreekSmallEpsilon;  (* Greek epsilon U+03B5, the glyph of
 val sSub      = addws gSubsetOfOrEqualTo;
 val sPow      = addws gMathScriptCapP; (*https://symbl.cc/en/1D4AB/*)
 
+(* [WHY] D3, docs/decisions.txt "symbol-names": a defined symbol (TpSymbol / CpSymbol) is
+   identified by an ASCII name; how it looks comes from this table, keyed by that name. The
+   string is printed exactly (between the arguments of an infix symbol, so it carries its own
+   spacing). A name without an entry is printed as itself, with spaces around it. *)
+val symbol_notation : (string * string) list = [
+  ("Sub",    sSub),
+  ("LessEq", sLessEq)
+];
+fun symbol_notation_of (name : string) : string option =
+  Option.map #2 (List.find (fn (n, _) => n = name) symbol_notation);
+
 
 val sGamma = gGreekCapGamma (**\206\147 , https://symbl.cc/en/0393/ **)
 

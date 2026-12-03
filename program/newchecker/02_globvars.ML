@@ -242,26 +242,35 @@ val HPAnd   : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpAnd;
 val HPOr    : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpOr;
 val HPImpl  : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpImpl;
 val HPEq    : Class.Expression * Class.Expression -> Truth.Expre = HP o TpEq;
-val HPSub   : Class.Expression * Class.Expression -> Truth.Expre = HP o TpSub;
 val HPIff   : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpIff;
 val HPIn    : Class.Expression * Class.Expression -> Truth.Expre = HP o TpIn;
 val HPLess  : Class.Expression * Class.Expression -> Truth.Expre = HP o TpLess;
-val HPLessEq: Class.Expression * Class.Expression -> Truth.Expre = HP o TpLessEq;
 (*todo
 val HPIs    : Class.Expression * LPredicate.Expression -> Truth.Expre = HP o TpIs;
 *)
 (* [WHY] D3: a defined predicate is the generic head TpSymbol, and its meaning is the registry
    definition (DefTightClass, DefClassOfOrdinals, ...). Each name is spelled only in this block;
    HPSymClass1 builds a unary prefix head (Ord(x)), HPSymClass1Post a postfix one
-   (x proper); destHPSymClass1 recognises either. *)
+   (x proper), HPSymClass2 a binary infix one (A Sub B, shown by libs/notation.ML);
+   destHPSymClass1/2 recognise them. *)
 fun HPSymClass1 (name : string) (u : Class.Expression) : Truth.Expre =
   HP (TpSymbol (name, false, [EInject (HLO (VClass u))]));
 fun HPSymClass1Post (name : string) (u : Class.Expression) : Truth.Expre =
   HP (TpSymbol (name, true, [EInject (HLO (VClass u))]));   (* displayed after its argument *)
+fun HPSymClass2 (name : string) ((a, b) : Class.Expression * Class.Expression) : Truth.Expre =
+  HP (TpSymbol (name, true, [EInject (HLO (VClass a)), EInject (HLO (VClass b))]));
+fun destHPSymClass2 (name : string) (f : Truth.Expre) : (Class.Expression * Class.Expression) option =
+  case f of
+      HP (TpSymbol (n, _, [EInject (HLO (VClass a)), EInject (HLO (VClass b))])) =>
+        if n = name then SOME (a, b) else NONE
+    | _ => NONE;
 fun destHPSymClass1 (name : string) (f : Truth.Expre) : Class.Expression option =
   case f of
       HP (TpSymbol (n, _, [EInject (HLO (VClass u))])) => if n = name then SOME u else NONE
     | _ => NONE;
+val HPSub   : Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "Sub";
+val destHPSub = destHPSymClass2 "Sub";
+val HPLessEq: Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "LessEq";
 val HPSet          : Class.Expression -> Truth.Expre = HP o TpSet;
 val HPProper       : Class.Expression -> Truth.Expre = HPSymClass1Post "proper";
 val HPUniverse     : Class.Expression -> Truth.Expre = HP o TpUniverse;

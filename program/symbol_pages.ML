@@ -789,9 +789,9 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (gEmptySet ^ " " ^ gNotEqualTo ^ " " ^ gMathScriptCapV),
    [("eq-pred.html", "Equality Predicate = (TpEq)"), ("neg-conn.html", ("Negation Connective " ^ gNotSign ^ " (TpNeg)")), rel_entry "ThmExtensionality", rel_entry "DefUniversalClass"]),
 
-  ("sub-pred.html", gSubsetOfOrEqualTo, "\\subseteq", ("Subclass Inclusion Predicate (" ^ gSubsetOfOrEqualTo ^ ", AST Constructor: TpSub)"), kind_binary_rel, sig_binary_rel,
+  ("sub-pred.html", gSubsetOfOrEqualTo, "\\subseteq", ("Subclass Inclusion Predicate (" ^ gSubsetOfOrEqualTo ^ ", AST Constructor: TpSymbol \"Sub\")"), kind_binary_rel, sig_binary_rel,
    ("Binary subclass inclusion predicate " ^ htCode ("X " ^ gSubsetOfOrEqualTo ^ " Y") ^ " defined by " ^ htCode (gForAll ^ "(z:Class)((z" ^ gElementOf ^ "X) " ^ gRightwardsArrow ^ " (z" ^ gElementOf ^ "Y))") ^ " (Entry ") ^ ref_entry "DefSubclass" ^ ").",
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSub of ('Class_EXP * 'Class_EXP))") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:679" ^ "). Takes two class arguments " ^ htCode ("(X : Class, Y : Class)") ^ ".")),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HPSub of ('Class_EXP * 'Class_EXP)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:679" ^ "). Takes two class arguments " ^ htCode ("(X : Class, Y : Class)") ^ ".")),
    (gForAll ^ "(X:Class)" ^ gForAll ^ "(Y:Class)((X " ^ gSubsetOfOrEqualTo ^ " Y) " ^ gLongLeftRightArrow ^ " (" ^ gForAll ^ "(z:Class)((z " ^ gElementOf ^ " X) " ^ gRightwardsArrow ^ " (z " ^ gElementOf ^ " Y))))"),
    [rel_entry "DefSubclass", ("in-pred.html", ("Membership " ^ gElementOf ^ " (TpIn)"))]),
 
@@ -943,7 +943,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Unary predicate asserting that " ^ htCode "F" ^ " is a class-function that is one-to-one on " ^ htCode "Dom(F)" ^ " (Entry " ^ ref_entry "DefInjectiveClassFunction" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"injective\", true, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPInjective" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("F : Class") ^ ".")),
    (gForAll ^ "(F:Class)((F injective) " ^ gLongLeftRightArrow ^ " ((F class-function) " ^ gLogicalAnd ^ " " ^ gForAll ^ "(x:Class)" ^ gForAll ^ "(y:Class)(((x " ^ gElementOf ^ " Dom(F)) " ^ gLogicalAnd ^ " ((y " ^ gElementOf ^ " Dom(F)) " ^ gLogicalAnd ^ " (F(x) = F(y)))) " ^ gEmDash ^ gRightwardsArrow ^ " (x = y))))"),
-   [rel_entry "DefInjectiveClassFunction", ("class-func-pred.html", "Class-Function class-function"), ("card-leq-pred.html", ("Cardinality Order " ^ gPrecedesAboveSingleLineEqualsSign ^ " (TpLessEq)"))]),
+   [rel_entry "DefInjectiveClassFunction", ("class-func-pred.html", "Class-Function class-function"), ("card-leq-pred.html", ("Cardinality Order " ^ gPrecedesAboveSingleLineEqualsSign ^ ""))]),
 
   ("func-pred.html", "function", "\\mathrm{function}", "Set-Sized Function Predicate (function, AST Constructor: TpSymbol \"function\")", kind_unary_pred, sig_unary_pred,
    ("Unary postfix predicate symbol " ^ htCode ("(f function) " ^ gLongLeftRightArrow ^ " ((f class-function) " ^ gLogicalAnd ^ " (f set))") ^ " (Entry ") ^ ref_entry "DefSetFunction" ^ ").",
@@ -963,9 +963,9 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("(s sss A) " ^ gLongLeftRightArrow ^ " ((s semi-singleton) " ^ gLogicalAnd ^ " (s " ^ gSubsetOfOrEqualTo ^ " A))"),
    [rel_entry "DefSemiSingletonSubclass", rel_entry "ThmFamilyEvaluation"]),
 
-  ("card-leq-pred.html", gPrecedesAboveSingleLineEqualsSign, "\\preceq", ("Cardinality Injection Order Predicate (" ^ gPrecedesAboveSingleLineEqualsSign ^ ", AST Constructor: TpLessEq)"), kind_binary_rel, sig_binary_rel,
+  ("card-leq-pred.html", gPrecedesAboveSingleLineEqualsSign, "\\preceq", ("Cardinality Injection Order Predicate (" ^ gPrecedesAboveSingleLineEqualsSign ^ ", AST Constructor: TpSymbol \"LessEq\")"), kind_binary_rel, sig_binary_rel,
    ("Binary cardinality preorder " ^ htCode ("A " ^ gPrecedesAboveSingleLineEqualsSign ^ " B") ^ " asserting existence of an injective class-function from " ^ htCode "A" ^ " into " ^ htCode "B" ^ " (Entry ") ^ ref_entry "ThmPiPredicateModel" ^ ").",
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpLessEq of ('Class_EXP * 'Class_EXP))") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:681" ^ "). Takes two class arguments " ^ htCode ("(A : Class, B : Class)") ^ ".")),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HPLessEq of ('Class_EXP * 'Class_EXP)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:681" ^ "). Takes two class arguments " ^ htCode ("(A : Class, B : Class)") ^ ".")),
    (gForAll ^ "(A:Class)" ^ gForAll ^ "(B:Class)((A " ^ gPrecedesAboveSingleLineEqualsSign ^ " B) " ^ gLongLeftRightArrow ^ " " ^ gThereExists ^ "(f:Class)((f injective) " ^ gLogicalAnd ^ " ((A " ^ gSubsetOfOrEqualTo ^ " Dom(f)) " ^ gLogicalAnd ^ " (f[A] " ^ gSubsetOfOrEqualTo ^ " B))))"),
    [rel_entry "DefCardLessEq", ("card-lt-pred.html", ("Strict Cardinality Order " ^ gPrecedes ^ " (TpLess)")), ("card-op.html", "Cardinality Operator |C| (CpCard)")]),
 
@@ -973,7 +973,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Binary strict cardinality relation " ^ htCode ("(A " ^ gPrecedes ^ " B) " ^ gLongLeftRightArrow ^ " " ^ gNotSign ^ "(B " ^ gPrecedesAboveSingleLineEqualsSign ^ " A)") ^ " (Entry ") ^ ref_entry "DefCardLess" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpLess of ('Class_EXP * 'Class_EXP))") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:680" ^ "). Takes two class arguments " ^ htCode ("(A : Class, B : Class)") ^ ".")),
    ("(A " ^ gPrecedes ^ " B) " ^ gLongLeftRightArrow ^ " " ^ gNotSign ^ "(B " ^ gPrecedesAboveSingleLineEqualsSign ^ " A)"),
-   [rel_entry "DefCardLess", ("card-leq-pred.html", ("Cardinality Order " ^ gPrecedesAboveSingleLineEqualsSign ^ " (TpLessEq)"))]),
+   [rel_entry "DefCardLess", ("card-leq-pred.html", ("Cardinality Order " ^ gPrecedesAboveSingleLineEqualsSign ^ ""))]),
 
   ("card-op.html", "|C|", "|C|", "Cardinality Functional Symbol (|C|, AST Constructor: CpCard)", kind_unary_op, sig_unary_op,
    ("Unary functional symbol " ^ htCode ("|C| = " ^ gNAryIntersection ^ "{w | (w" ^ gElementOf ^ "On) " ^ gLogicalAnd ^ " (C " ^ gPrecedesAboveSingleLineEqualsSign ^ " w)}") ^ " mapping a class " ^ htCode "C" ^ " to its initial ordinal cardinal (Entry ") ^ ref_entry "DefCardinality" ^ ").",

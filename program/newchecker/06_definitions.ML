@@ -200,9 +200,7 @@ struct
                  free_vars_truth (b :: bound) p
              | TpEq (a, b) => free_vars_class bound a @ free_vars_class bound b
              | TpIn (a, b) => free_vars_class bound a @ free_vars_class bound b
-             | TpSub (a, b) => free_vars_class bound a @ free_vars_class bound b
              | TpLess (a, b) => free_vars_class bound a @ free_vars_class bound b
-             | TpLessEq (a, b) => free_vars_class bound a @ free_vars_class bound b
              | TpSet a => free_vars_class bound a
              | TpUniverse a => free_vars_class bound a
              | TpSymbol (_, _, vals) =>
@@ -314,9 +312,7 @@ struct
              | TpExisUniq (Fm_TyBound_id (TyBound_id (_, p))) => is_object_level_fm0 p
              | TpEq (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
              | TpIn (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
-             | TpSub (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
              | TpLess (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
-             | TpLessEq (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
              | TpSet a => is_object_level_class0 a
              | TpUniverse a => is_object_level_class0 a
              | TpSymbol (_, _, vals) =>
@@ -424,9 +420,7 @@ struct
              | TpExisUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_class target p
              | TpEq (a, b) => class_contains_class target a orelse class_contains_class target b
              | TpIn (a, b) => class_contains_class target a orelse class_contains_class target b
-             | TpSub (a, b) => class_contains_class target a orelse class_contains_class target b
              | TpLess (a, b) => class_contains_class target a orelse class_contains_class target b
-             | TpLessEq (a, b) => class_contains_class target a orelse class_contains_class target b
              | TpSet a => class_contains_class target a
              | TpUniverse a => class_contains_class target a
              | TpSymbol (_, _, vals) =>
@@ -461,9 +455,7 @@ struct
                (TpEq _, TpEq _) => true
              | (TpSet _, TpSet _) => true
              | (TpUniverse _, TpUniverse _) => true
-             | (TpSub _, TpSub _) => true
              | (TpLess _, TpLess _) => true
-             | (TpLessEq _, TpLessEq _) => true
              | (TpSymbol (s1, _, _), TpSymbol (s2, _, _)) => s1 = s2
              | _ => lhs_sample = f)
       | _ => lhs_sample = f
@@ -529,9 +521,7 @@ struct
                | TpExisUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
                | TpEq (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
                | TpIn (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
-               | TpSub (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
                | TpLess (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
-               | TpLessEq (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
                | TpSet a => class_contains_pred_head lhs_sample a
                | TpUniverse a => class_contains_pred_head lhs_sample a
                | TpSymbol (_, _, vals) =>
@@ -600,13 +590,7 @@ struct
              | TpEq (a, b) =>
                  if all_bare_vars_class [a, b] then ()
                  else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS arguments must be variables.")
-             | TpSub (a, b) =>
-                 if all_bare_vars_class [a, b] then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS arguments must be variables.")
              | TpLess (a, b) =>
-                 if all_bare_vars_class [a, b] then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS arguments must be variables.")
-             | TpLessEq (a, b) =>
                  if all_bare_vars_class [a, b] then ()
                  else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS arguments must be variables.")
              | TpSymbol (sym, _, vals) =>
@@ -1019,9 +1003,7 @@ struct
              | TpExisUniq bound => TpExisUniq (rename_bound rv bound)
              | TpEq (a, b) => TpEq (rename_class rv a, rename_class rv b)
              | TpIn (a, b) => TpIn (rename_class rv a, rename_class rv b)
-             | TpSub (a, b) => TpSub (rename_class rv a, rename_class rv b)
              | TpLess (a, b) => TpLess (rename_class rv a, rename_class rv b)
-             | TpLessEq (a, b) => TpLessEq (rename_class rv a, rename_class rv b)
              | TpSet a => TpSet (rename_class rv a)
              | TpUniverse a => TpUniverse (rename_class rv a)
              | TpSymbol (name, flag, args) => TpSymbol (name, flag, List.map (rename_value rv) args)
@@ -1191,7 +1173,7 @@ val def_subclass_cert : KernelDefinitions.def_cert =
       name = "DefSubclass",
       params = [LVariable_id vX, LVariable_id vY],
       extra_bound = [LVariable_id va],
-      lhs = fn [X, Y] => EInject (HP (TpSub (X, Y)))
+      lhs = fn [X, Y] => EInject (HPSub (X, Y))
              | _ => raise (excErr "DefSubclass: arity mismatch"),
       rhs = fn [X, Y] => (fn [LVariable_id a] =>
         Fora (TyVariable_id (a, TClass))
@@ -1216,8 +1198,8 @@ val def_classeq_cert : KernelDefinitions.def_cert =
              | _ => raise (excErr "DefClassEq: arity mismatch"),
       rhs = fn [A, B] => (fn _ =>
         EInject (HP (TpAnd (
-          EInject (HP (TpSub (A, B))),
-          EInject (HP (TpSub (B, A)))
+          EInject (HPSub (A, B)),
+          EInject (HPSub (B, A))
         )))
        | _ => raise (excErr "DefClassEq: extra_bound mismatch"))
        | _ => raise (excErr "DefClassEq: params mismatch")
@@ -1237,7 +1219,7 @@ val def_power_class_cert : KernelDefinitions.def_cert =
       rhs = fn [K] => (fn [LVariable_id x] =>
         EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
           LVariable_id x,
-          EInject (HP (TpSub (EVar x, K)))
+          EInject (HPSub (EVar x, K))
         )))))
        | _ => raise (excErr "DefPowerClass: extra_bound mismatch"))
        | _ => raise (excErr "DefPowerClass: params mismatch")
@@ -1350,7 +1332,7 @@ val def_transitive_class_cert : KernelDefinitions.def_cert =
         Fora (TyVariable_id (B, TClass))
           (EInject (HP (TpImpl (
             EInject (HP (TpIn (EVar B, A))),
-            EInject (HP (TpSub (EVar B, A)))
+            EInject (HPSub (EVar B, A))
           ))))
        | _ => raise (excErr "DefTransitiveClass: extra_bound mismatch"))
        | _ => raise (excErr "DefTransitiveClass: params mismatch")
@@ -1750,7 +1732,7 @@ val def_card_lesseq_cert : KernelDefinitions.def_cert =
       name = "DefCardLessEq",
       params = [LVariable_id vA, LVariable_id vB],
       extra_bound = [LVariable_id vf],
-      lhs = fn [A, B] => EInject (HP (TpLessEq (A, B)))
+      lhs = fn [A, B] => EInject (HPLessEq (A, B))
              | _ => raise (excErr "DefCardLessEq: arity mismatch"),
       rhs = fn [A, B] => (fn [LVariable_id f] =>
         let
@@ -1758,9 +1740,9 @@ val def_card_lesseq_cert : KernelDefinitions.def_cert =
             EInject (HP (TpAnd (
               EInject (HP (TpAnd (
                 EInject (HPClassFunc (EVar f)),
-                EInject (HP (TpSub (A, EInject (HC (CpDom (EVar f))))))
+                EInject (HPSub (A, EInject (HC (CpDom (EVar f)))))
               ))),
-              EInject (HP (TpSub (EInject (HC (CpImage (EVar f, A))), B)))
+              EInject (HPSub (EInject (HC (CpImage (EVar f, A))), B))
             )))
           val con3 = EInject (HPInjective (EVar f))
           val newkon = EInject (HP (TpAnd (kon, con3)))
@@ -1792,7 +1774,7 @@ val def_cardinality_cert : KernelDefinitions.def_cert =
               LVariable_id a,
               EInject (HP (TpAnd (
                 EInject (HP (TpIn (EVar a, EInject (HC CpOn)))),
-                EInject (HP (TpLessEq (K, EVar a)))
+                EInject (HPLessEq (K, EVar a))
               )))
             )))))
           )))
@@ -1815,7 +1797,7 @@ val def_card_less_cert : KernelDefinitions.def_cert =
       lhs = fn [A, B] => EInject (HP (TpLess (A, B)))
              | _ => raise (excErr "DefCardLess: arity mismatch"),
       rhs = fn [A, B] => (fn _ =>
-        EInject (HP (TpNeg (EInject (HP (TpLessEq (B, A)))))))
+        EInject (HP (TpNeg (EInject (HPLessEq (B, A))))))
        | _ => raise (excErr "DefCardLess: params mismatch")
     }
   end;
@@ -1838,7 +1820,7 @@ val def_hereditary_class_cert : KernelDefinitions.def_cert =
             EInject (HP (TpIn (EVar B, A))),
             Fora (TyVariable_id (X, TClass))
               (EInject (HP (TpImpl (
-                EInject (HP (TpSub (EVar X, EVar B))),
+                EInject (HPSub (EVar X, EVar B)),
                 EInject (HP (TpIn (EVar X, A)))
               ))))
           ))))
@@ -1912,7 +1894,7 @@ val def_tight_class_cert : KernelDefinitions.def_cert =
       rhs = fn [U] => (fn [LVariable_id B] =>
         Fora (TyVariable_id (B, TClass))
           (EInject (HP (TpImpl (
-            EInject (HP (TpSub (EVar B, U))),
+            EInject (HPSub (EVar B, U)),
             EInject (HP (TpIff (
               EInject (HP (TpLess (EVar B, U))),
               EInject (HP (TpIn (EVar B, U)))

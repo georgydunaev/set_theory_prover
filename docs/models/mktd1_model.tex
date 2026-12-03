@@ -427,9 +427,11 @@ registry. The display is generated from the definition (``define, then generate'
 \code{DefOrdinalClass}, \code{DefIsCardinal}); the postfix predicates \code{TpProper},
 \code{TpSingleton} and the notions of families \code{TpFlat}, \code{TpConcentrated},
 \code{TpFamily}, \code{TpSetValued}, \code{TpInjective}, \code{TpClassFunc}, \code{TpFunc}
-(\code{TpSymbol} with the postfix flag); all 2026-12-03. Still built in: \code{TpEq},
-\code{TpSet}, \code{TpUniverse}, \code{TpLess} (named by kernel axioms, migrated last),
-\code{TpSub}, \code{TpLessEq} and the class operators of \code{Class\_p}.
+(\code{TpSymbol} with the postfix flag); the infix \code{TpSub}, \code{TpLessEq} (names
+\code{Sub}, \code{LessEq}); all 2026-12-03. A symbol's name is an ASCII identifier and its glyph
+comes from one table, \code{symbol\_notation} in \code{libs/notation.ML} (docs/decisions.txt,
+``symbol-names''). Still built in: \code{TpEq}, \code{TpSet}, \code{TpUniverse}, \code{TpLess}
+(named by kernel axioms, migrated last) and the class operators of \code{Class\_p}.
 
 \item[\textbf{D4.}] \textbf{Three variable wrappers and two binder forms.}
 \code{Variable\_t}, \code{LVariable} (for untyped class binders, \code{LBound}) and

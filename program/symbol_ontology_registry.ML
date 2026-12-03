@@ -523,7 +523,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Defined Binary Infix Inequality Predicate Symbol (Syntactic Signature: A.Expression " ^ gMultiplicationSign ^ " A.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["ThmExtensionality"])
     | "sub-pred.html" =>
-        ("HP (TpSub of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML]",
+        ("HPSub of ('Class_EXP * 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Subclass term X : Class.Expression; 2. Superclass term Y : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefSubclass"])
@@ -673,7 +673,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefSemiSingletonSubclass"])
     | "card-leq-pred.html" =>
-        ("HP (TpLessEq of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML]",
+        ("HPLessEq of ('Class_EXP * 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Domain class term A : Class.Expression; 2. Codomain class term B : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Infix Predicate Symbol (Cardinality Injection Preorder, Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefCardLessEq"])

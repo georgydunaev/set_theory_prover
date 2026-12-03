@@ -216,9 +216,7 @@ struct
           EInject (HP hp) =>
             (case hp of
                  TpEq (a, b) => SOME ("TpEq", [a, b])
-               | TpSub (a, b) => SOME ("TpSub", [a, b])
                | TpLess (a, b) => SOME ("TpLess", [a, b])
-               | TpLessEq (a, b) => SOME ("TpLessEq", [a, b])
                | TpSet a => SOME ("TpSet", [a])
                | TpUniverse a => SOME ("TpUniverse", [a])
                | TpSymbol (s, _, vals) =>

@@ -787,17 +787,7 @@ fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
   | TpUniverse  t => (Class.Expression.isFree ifz t)
   
 
-  | TpSub (t1,t2) => (
-      (Class.Expression.isFree (ifz:isFree.state) t1)
-        orelse
-      (Class.Expression.isFree (ifz:isFree.state) t2)
-    )
   | TpLess (t1,t2) => (
-      (Class.Expression.isFree (ifz:isFree.state) t1)
-        orelse
-      (Class.Expression.isFree (ifz:isFree.state) t2)
-    )
-  | TpLessEq (t1,t2) => (
       (Class.Expression.isFree (ifz:isFree.state) t1)
         orelse
       (Class.Expression.isFree (ifz:isFree.state) t2)
@@ -1910,9 +1900,7 @@ fun
 *****)
   | TpSet       t => Option.map TpSet (Class.Expression.simSubst (ssz:simSubst.state) t)
   | TpUniverse  t => Option.map TpUniverse (Class.Expression.simSubst (ssz:simSubst.state) t)
-  | TpSub (t1,t2) => (Option.map_pair TpSub ((Class.Expression.simSubst (ssz:simSubst.state) t1),(Class.Expression.simSubst (ssz:simSubst.state) t2)))
   | TpLess (t1,t2) => (Option.map_pair TpLess ((Class.Expression.simSubst (ssz:simSubst.state) t1),(Class.Expression.simSubst (ssz:simSubst.state) t2)))
-  | TpLessEq (t1,t2) => (Option.map_pair TpLessEq ((Class.Expression.simSubst (ssz:simSubst.state) t1),(Class.Expression.simSubst (ssz:simSubst.state) t2)))
 
   (*del : *)
   | TpCF        n => SOME (TpCF n)

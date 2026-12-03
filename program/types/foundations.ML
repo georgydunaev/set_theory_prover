@@ -1765,11 +1765,11 @@ fun subclass_def_fm () = (
     open GlobVar;
 
     val XsubY : Truth.Expression = (
-      (EInject (HP (TpSub (
+      (EInject (HPSub (
         (EVar vX)
       ,
         (EVar vY)
-      ))))
+      )))
     );
 
     val ainX : Truth.Expression = (
@@ -1801,19 +1801,19 @@ fun subclass_def_fm () = (
     
 (*
     val YsubX : Truth.Expression = (
-      (EInject (HP (TpSub (
+      (EInject (HPSub (
         (EVar vY)
       ,
         (EVar vX)
-      ))))
+      )))
     );
 
     val XeqX : Truth.Expression = (
-      (EInject (HP (TpSub (
+      (EInject (HPSub (
         (EVar vY)
       ,
         (EVar vX)
-      ))))
+      )))
     );
 *)
 
@@ -1842,11 +1842,11 @@ fun emptyset_is_subclass_thm_fm () = (
     open GlobVar;
 
     val emptysubx : Truth.Expression = (
-      (EInject (HP (TpSub (
+      (EInject (HPSub (
         (EInject (HC (CpEmptySet)))
       ,
         (EVar vX)
-      ))))
+      )))
     );
     val f : Truth.Expression = (
       Fora (TyVariable_id (vX,TClass))
@@ -2096,12 +2096,10 @@ fun heredity_axm_fm () = (
     val ant = (
       (EInject (HP (TpAnd
       (
-      (EInject (HP (TpSub
-      (
+      (EInject (HPSub (
         (EVar vA)
       ,
         (EVar vB)
-      )
       )))
       ,
       (EInject (HP (TpSet
@@ -2178,22 +2176,18 @@ fun regularity_axm_fm () = (
     open GlobVar;
 
     val ant = (
-      (EInject (HP (TpSub
-      (
+      (EInject (HPSub (
         (Power (EVar vX))
       ,
         (EVar vX)
-      )
       )))
     );
     
     val kon = (
-      (EInject (HP (TpSub
-      (
+      (EInject (HPSub (
         constV 
       ,
         (EVar vX)
-      )
       )))
     );
     
@@ -2233,13 +2227,11 @@ fun hereditary_def_fm () = (
         (Fora (TyVariable_id (vX,TClass))
         (EInject (HP (TpImpl
         (
-          (EInject (HP (TpSub
-            (
+          (EInject (HPSub (
               (EVar vX)
             ,
               (EVar vB)
-            )
-          )))
+            )))
         ,
           (EInject (HP (TpIn
             (
@@ -2403,13 +2395,11 @@ fun tight_def_fm () = (
       (Fora (TyVariable_id (vB,TClass))
       (EInject (HP (TpImpl
       (
-        (EInject (HP (TpSub
-          (
+        (EInject (HPSub (
             (EVar vB)
           ,
             (EVar vU)
-          )
-        )))
+          )))
       ,
         (EInject (HP (TpIff
         (
@@ -2550,13 +2540,11 @@ fun trans_def_fm () = (
           )
         )))
       ,
-        (EInject (HP (TpSub
-          (
+        (EInject (HPSub (
             (EVar vB)
           ,
             (EVar vA)
-          )
-        )))
+          )))
       )
       )))
 
@@ -3438,12 +3426,10 @@ fun card_def_entry_fm () = (
           )
           )))
         ,
-          (EInject (HP (TpLessEq
-          (
+          (EInject (HPLessEq (
             (EVar vK)
           ,
             (EVar va)
-          )
           )))
           (*(EInject (HP (TpTop)))TODO(EVar vK)*)
         )
@@ -4357,7 +4343,7 @@ fun sss_def_entry_fm () = (
       (
       (EInject (HP (TpAnd
       (
-        (EInject (HP (TpSub (EVar vs, EVar vA))))
+        (EInject (HPSub (EVar vs, EVar vA)))
       ,
         (
           Fora (TyVariable_id (vx, TClass))
@@ -4659,12 +4645,10 @@ fun lesseq_def_entry_fm () = (
     open GlobVar;
 
     val ant = (
-      (EInject (HP (TpLessEq
-      (
+      (EInject (HPLessEq (
         (EVar vA)
       ,
         (EVar vB)
-      )
       )))
     );
 
@@ -4675,20 +4659,17 @@ fun lesseq_def_entry_fm () = (
         (
           (EInject (HPClassFunc (EVar vf)))
         ,
-          (EInject (HP (TpSub
-          (
+          (EInject (HPSub (
             (EVar vA)
           ,
             (EInject (HC (CpDom
               (EVar vf)
             )))
-          )
           )))
         )
         )))
       ,
-        (EInject (HP (TpSub
-        (
+        (EInject (HPSub (
           (EInject (HC (CpImage
             (
               (EVar vf)
@@ -4698,7 +4679,6 @@ fun lesseq_def_entry_fm () = (
           )))
         ,
           (EVar vB)
-        )
         )))
       )
       )))
@@ -4761,12 +4741,10 @@ fun less_def_entry_fm () = (
     
     val kon = (
       (EInject (HP (TpNeg
-      (EInject (HP (TpLessEq
-      (
+      (EInject (HPLessEq (
         (EVar vB)
       ,
         (EVar vA)
-      )
       )))
       )))
     );
@@ -5789,12 +5767,10 @@ fun transitive_class_induction_thm_entry_fm () = (
     );    
 
     val ant0 = (
-      (EInject (HP (TpSub
-      (
+      (EInject (HPSub (
         ant1
       ,
         (EVar vA)
-      )
       )))
     );    
 
@@ -5809,12 +5785,10 @@ fun transitive_class_induction_thm_entry_fm () = (
     );
     
     val kon = (
-      (EInject (HP (TpSub
-      (
+      (EInject (HPSub (
         (EVar vK)       
       ,
         (EVar vA)
-      )
       )))
     );
 

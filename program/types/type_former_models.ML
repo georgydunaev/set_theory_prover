@@ -41,7 +41,7 @@ local
   fun kap v body = EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id v, body)))))
   fun dom t = EInject (HC (CpDom t))
   fun app (f, x) = EInject (HC (CpValOf (f, x)))
-  fun Sub a b = EInject (HP (TpSub (a, b)))
+  fun Sub a b = EInject (HPSub (a, b))
   fun funcP t = EInject (HPFunc t)
   val c0 = emp
   val c1 = sng c0

@@ -300,7 +300,7 @@ val def_sss_cert : KernelDefinitions.def_cert =
       rhs = fn [s, A] => (fn _ =>
         EInject (HP (TpAnd (
           EInject (HP (TpSymbol ("semi-singleton", true, [EInject (HLO (VClass s))]))),
-          EInject (HP (TpSub (s, A)))
+          EInject (HPSub (s, A))
         ))))
        | _ => raise (excErr "DefSemiSingletonSubclass: params mismatch")
     }
@@ -8011,7 +8011,7 @@ val (
         val eCardV = EInject (HC (CpCard eSets))
         val th_card_def_V = inst (lo_class eSets) (Thm.CardinalityDef lvK lva)
         val fm_SV_body =
-          And (In cta eOn) (EInject (HP (TpLessEq (eSets, cta))))
+          And (In cta eOn) (EInject (HPLessEq (eSets, cta)))
         val b_SV = LBound_id (lva, fm_SV_body)
         val eSV = CKappa (Fm_LBound_id b_SV)
         val eInterSV = EInject (HC (CpInter eSV))
@@ -8051,7 +8051,7 @@ val (
         val th_ySV_not_V_le_y = def_to_elim (Weak c_ySV th_cl_yV) th_ySV_lt_V
         val th_ySV_bot =
           MP th_ySV_V_le_y
-             (MP th_ySV_not_V_le_y (A9 c_ySV (EInject (HP (TpLessEq (eSets, cty))))))
+             (MP th_ySV_not_V_le_y (A9 c_ySV (EInject (HPLessEq (eSets, cty)))))
         val th_fa_y_not_SV = close_forall vy (MP th_ySV_bot (A11 c_ySV (In ctx cty)))
 
         (* Unfold Inter(SV) = { x | forall y, (y in SV) -> (x in y) } *)
