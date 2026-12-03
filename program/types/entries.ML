@@ -1619,6 +1619,15 @@ fun global_choice_rul_entry () : Entry =
   field_cmd         = Unit_id
 };
 
+fun description_binder_rul_entry () : Entry =
+{
+  field_title       = ("Definite description: " ^ gGreekSmallIota ^ "x." ^ gGreekSmallPhi ^ " is the unique class satisfying " ^ gGreekSmallPhi),
+  field_yty         = YRul,
+  field_data        = DRul (description_binder_rul),
+  field_opt_comment = SOME ("Kernel rule IotaDef (PIotaDef_prf), a defining axiom over object-level formulas " ^ gGreekSmallPhi ^ " (Quine's definition). If exactly one class satisfies " ^ gGreekSmallPhi ^ ", then " ^ gGreekSmallIota ^ "x." ^ gGreekSmallPhi ^ " is that class, also when it is a proper class; otherwise it is the empty class. It does not use choice. It is a defining axiom rather than a registered definition because registered definitions cannot bind variables."),
+  field_cmd         = Unit_id
+};
+
 fun in_t_rul_entry () : Entry =
 {
   field_title       = ("InT: a derivation without reflection is a derivation in " ^ sTau),
@@ -2067,6 +2076,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("RulOmnis",                     omnis_rul_entry),
   ("RulGlobalChoice",              global_choice_rul_entry),
   ("RulInT",                       in_t_rul_entry),
+  ("RulDescriptionBinder",         description_binder_rul_entry),
 
   (* Section 4: Metalogical Laws *)
   ("AxmMetaInstantiation",         instantiation_def_entry),

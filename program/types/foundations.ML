@@ -5775,6 +5775,20 @@ fun global_choice_rul () : Rule = (
   end
 );
 
+(* DescriptionBinder (kernel rule PIotaDef_prf, Thm.IotaDef): the conclusion is read off the
+   kernel statement, shown for the formula variable phi. *)
+fun description_binder_rul () : Rule = (
+  let
+    open GlobVar;
+    val concl =
+      case IotaDef_Stmt_Expression (EAnti (EVar vphi)) vx vz of
+        EInject (HA (ApStmt (_, _, f))) => f
+      | _ => raise (excErr "description_binder_rul: unexpected statement shape")
+  in
+    ("DescriptionBinder", [], [], concl)
+  end
+);
+
 (* InT (kernel rule PInT_prf, Thm.InT): from (F, G |- phi), derived without Omnis, Credo and
    unchecked general definitions, derive (T, G |- phi). Displayed for G = []. *)
 fun in_t_rul () : Rule = (

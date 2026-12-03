@@ -839,6 +839,7 @@ fun SigmaClassAx_prf a t x = Prf_id (PSigmaClassAx_prf (a, t, x));
 fun ZetaAx_prf phi t x = Prf_id (PZetaAx_prf (phi, t, x));
 fun ZetaClassAx_prf a t x z = Prf_id (PZetaClassAx_prf (a, t, x, z));
 fun UniqDef_prf phi x y = Prf_id (PUniqDef_prf (phi, x, y));
+fun IotaDef_prf phi x z = Prf_id (PIotaDef_prf (phi, x, z));
 fun ExisUniqDef_prf phi x = Prf_id (PExisUniqDef_prf (phi, x));
 (*
 Write a proof

@@ -107,6 +107,8 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   `LeftInSoundAx`, `RightInSoundAx`, `PairSetAx`, `SizeLimAx`, `OmegaSetAx`, `TarskiAx`
   (3.70: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD),
   `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (explicit substitution and let, §4),
+  `IotaDef` (3.121 `RulDescriptionBinder`, definite description, a defining axiom:
+  `ιx.φ = {z | ∃!x.φ ∧ ∃x (φ ∧ z ∈ x)}`, the unique class satisfying φ, otherwise ∅),
   `EpsChoiceAx` (3.119 `RulGlobalChoice`, global choice: for object-level φ,
   `(∃x. x set ∧ φ) —→ εx.φ ∈ {x | φ}`, so ε chooses a set satisfying φ when there is one),
   and `UnionSetAx` (3.100 `AxmUnion`: the union of a set is a set). `UnionSetAx` is not

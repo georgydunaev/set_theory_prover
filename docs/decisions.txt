@@ -55,6 +55,9 @@ The core is [[glossary:mk|Morse–Kelley class theory]] with global choice (see 
 @ global-choice | Does MKTD have a global choice principle?
 Yes (decided 2026-12-03). The binder ε is primitive, and the axiom <<RulGlobalChoice|entry 3.119>> says: if some set satisfies φ, then εx.φ is such a set. It is a schema over object-level formulas φ. Nothing is said when no set satisfies φ. This is global choice for sets, as in Kelley's and Morse's systems, and part of the [[glossary:extension|core]]. It holds in the model proposed in the model article, where ε is read by a choice function on the nonempty classes of sets.
 
+@ description | What does ιx.φ mean?
+The unique class satisfying φ, if there is exactly one; otherwise the empty class (decided 2026-12-03). It is defined by the defining axiom <<RulDescriptionBinder|entry 3.121>>, ιx.φ = {z | ∃!x.φ ∧ ∃x (φ ∧ z ∈ x)} (Quine's definition), and does not use choice. A defining axiom is used because the kernel's definitions cannot bind variables; a general mechanism for defined binders may come later.
+
 @ dunaev-pair | Is there more than one Dunaev pair?
 No. The Dunaev pair is the one defined in <<DefDunaevOrderedPair|entry 3.76>> (see the [[glossary:dunaev-pair|glossary]]). A different tagging, {0, {x}}, together with the claim that it was formalised in Isabelle/ZF, had been written by an AI on the author's personal site; it was not true and has been removed.
 

@@ -2260,6 +2260,31 @@ fun ExisUniqDef_Stmt_Expression (phi: Truth.Expression) (x: Variable) : Stmt.Exp
       Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((hp (TpIff (lhs, rhs))))
     end;
 
+(** Rule: IotaDef (3.121 RulDescriptionBinder), definite description as a defined binder:
+      iota x. phi  =  {z | (exists! (x:Class), phi) /\ exists (x:Class), (phi /\ z in x)}
+    with x <> z and z not free in phi.
+    [WHY] operator 2026-12-03 (option 1 of D11 in mktd1_model.tex): iota had no axiom. This is
+    Quine's definition: if exactly one class satisfies phi, iota x.phi is that class (proper
+    classes included, since comprehension may quantify over classes); otherwise it is the empty
+    class. It does not use choice. The kernel's definition registry cannot bind variables, so
+    the definition is a defining axiom, like UniqDef. The object-level check is made by the
+    kernel (07_theorems.ML, IotaDef), so that the catalogue can display the schema with a
+    formula variable. **)
+fun IotaDef_Stmt_Expression (phi: Truth.Expression) (x: Variable) (z: Variable) : Stmt.Expression =
+  if Variable_eq x z then ERROR "IotaDef: the two variables must be distinct"
+  else if var_free_in_truth z phi then ERROR "IotaDef: the second variable must not occur free in the body"
+  else
+    let
+      fun hp p = EInject (HP p)
+      val vtx = TyVariable_id (x, TClass)
+      val lhs = CIota (Fm_LBound_id (LBound_id (LVariable_id x, phi)))
+      val body = hp (TpAnd (hp (TpExisUniq (Fm_TyBound_id (TyBound_id (vtx, phi)))),
+                            Exis vtx (hp (TpAnd (phi, hp (TpIn (EVar z, EVar x)))))))
+      val rhs = CKappa (Fm_LBound_id (LBound_id (LVariable_id z, body)))
+    in
+      Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (EInject (HPEq (lhs, rhs)))
+    end;
+
 (*** END OF RULES ***)
 
 

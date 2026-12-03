@@ -192,6 +192,7 @@ sig
   val ZetaAx : Truth.Expression -> Class.Expression -> Variable -> Thm
   val ZetaClassAx : Class.Expression -> Class.Expression -> Variable -> Variable -> Thm
   val UniqDef : Truth.Expression -> Variable -> Variable -> Thm
+  val IotaDef : Truth.Expression -> Variable -> Variable -> Thm
   val ExisUniqDef : Truth.Expression -> Variable -> Thm
 
   (* conservative definitions *)
@@ -537,6 +538,7 @@ struct
   | PZetaAx_prf _ => []
   | PZetaClassAx_prf _ => []
   | PUniqDef_prf _ => []
+  | PIotaDef_prf _ => []
   | PExisUniqDef_prf _ => []
  );
 
@@ -562,6 +564,12 @@ struct
     else raise (excErr "InT: the derivation uses Omnis, Credo or an unchecked general definition, so it is not a derivation in T");
 
   fun InT ((s1, p1) : Thm) : Thm = (InT_guard p1; (InT_Stmt_Expression s1, InT_prf p1));
+
+  fun IotaDef phi x z : Thm =
+    if KernelDefinitions.is_object_level_fm0 phi then
+      (IotaDef_Stmt_Expression phi x z, IotaDef_prf phi x z)
+    else
+      raise (excErr "IotaDef: requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)");
 
   fun EpsChoiceAx (bphi as LBound_id (_, phi) : Truth.Expression LBound) : Thm =
     if KernelDefinitions.is_object_level_fm0 phi then
@@ -681,6 +689,7 @@ struct
     | PZetaAx_prf (phi, t, x) => ZetaAx_Stmt_Expression phi t x
     | PZetaClassAx_prf (a, t, x, z) => ZetaClassAx_Stmt_Expression a t x z
     | PUniqDef_prf (phi, x, y) => UniqDef_Stmt_Expression phi x y
+    | PIotaDef_prf (phi, x, z) => #1 (IotaDef phi x z)
     | PExisUniqDef_prf (phi, x) => ExisUniqDef_Stmt_Expression phi x
     
   ;
@@ -799,6 +808,7 @@ struct
     | PZetaAx_prf (phi, t, x) => ZetaAx phi t x
     | PZetaClassAx_prf (a, t, x, z) => ZetaClassAx a t x z
     | PUniqDef_prf (phi, x, y) => UniqDef phi x y
+    | PIotaDef_prf (phi, x, z) => IotaDef phi x z
     | PExisUniqDef_prf (phi, x) => ExisUniqDef phi x
   ;
 
@@ -1124,6 +1134,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PZetaAx_prf (phi, t, x) => (ZetaAx phi t x, [])
   | PZetaClassAx_prf (a, t, x, z) => (ZetaClassAx a t x z, [])
   | PUniqDef_prf (phi, x, y) => (UniqDef phi x y, [])
+  | PIotaDef_prf (phi, x, z) => (IotaDef phi x z, [])
   | PExisUniqDef_prf (phi, x) => (ExisUniqDef phi x, [])
 ;
 
@@ -1232,6 +1243,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PZetaClassAx_prf (a, t, _, _) =>
           KernelDefinitions.is_object_level_class0 a andalso KernelDefinitions.is_object_level_class0 t
       | PUniqDef_prf (phi, _, _) => KernelDefinitions.is_object_level_fm0 phi
+      | PIotaDef_prf (phi, _, _) => KernelDefinitions.is_object_level_fm0 phi
       | PExisUniqDef_prf (phi, _) => KernelDefinitions.is_object_level_fm0 phi;
 
   fun typingVerifyPass (Prf_id p : Prf) : bool =
@@ -1330,6 +1342,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PZetaAx_prf _ => ["AxmZeta"]
       | PZetaClassAx_prf _ => ["AxmZetaClass"]
       | PUniqDef_prf _ => ["DefAtMostOneBinder"]
+      | PIotaDef_prf _ => ["RulDescriptionBinder"]
       | PExisUniqDef_prf _ => ["DefExistsUniqueBinder"]
       | PImplR_prf p1 => axioms_used p1
       | PAnd1L_prf (_, p1) => axioms_used p1
@@ -1484,6 +1497,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
             | PZetaAx_prf _ => leaf "PZetaAx_prf"
             | PZetaClassAx_prf _ => leaf "PZetaClassAx_prf"
             | PUniqDef_prf _ => leaf "PUniqDef_prf"
+            | PIotaDef_prf _ => leaf "PIotaDef_prf"
             | PExisUniqDef_prf _ => leaf "PExisUniqDef_prf"
             | PImplR_prf p1 => unary "PImplR_prf" p1
             | PAnd1L_prf (_, p1) => unary "PAnd1L_prf" p1

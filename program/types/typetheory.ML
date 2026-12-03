@@ -366,6 +366,7 @@ datatype
   | PUniqDef_prf of 'Truth_EXPRESSION * 'VARIABLE * 'VARIABLE  (* (!x. phi) <-> forall x y ((phi /\ phi[y/x]) --> x = y) *)
   | PExisUniqDef_prf of 'Truth_EXPRESSION * 'VARIABLE  (* (exists! x. phi) <-> (exists x. phi) /\ (!x. phi) *)
   | PUnionSetAx_prf  (* 3.100 AxmUnion: the union of a set is a set; derivable (Levy), see 06_definitions.ML *)
+  | PIotaDef_prf of 'Truth_EXPRESSION * 'VARIABLE * 'VARIABLE  (* 3.121 RulDescriptionBinder: iota x.phi = {z | exists! x.phi /\ exists x (phi /\ z in x)} *)
   | PEpsChoiceAx_prf of 'Truth_Expression_LBound  (* 3.119 RulGlobalChoice: (exists set x, phi) --> eps x.phi in {x | phi} *)
 ;
 

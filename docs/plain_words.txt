@@ -456,3 +456,6 @@ If some set has a property, the choice symbol names one such set.
 
 @ RulInT | 3.120
 A derivation in 𝘘 that does not use the reflection rules is also a derivation in 𝘛.
+
+@ RulDescriptionBinder | 3.121
+If exactly one class has a property, the description symbol names it; otherwise it names the empty class.

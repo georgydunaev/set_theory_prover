@@ -200,6 +200,7 @@ infinity (3.57) & $\omega\set$\\
 union (3.100) & $x\set\to\bigcup x\set$ (derivable by Levy's argument; primitive for now)\\
 Tarski's axiom (3.70) & every set is an element of a set-sized universe\\
 global choice (3.119) & $\exists(x{:}\Class)\,(x\set\wedge\varphi)\to\varepsilon x.\varphi\in\{x\mid\varphi\}$, $\varphi$ object-level\\
+description (3.121) & $\iota x.\varphi=\{z\mid\exists!x.\varphi\wedge\exists x\,(\varphi\wedge z\in x)\}$, $\varphi$ object-level, $z\notin\mathrm{FV}(\varphi)$ (definitional)\\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Further primitives (extensions; each to be derived or justified)}}\\
 cardinal order & $|A|\prec|B|\leftrightarrow A\prec B$ (a theorem of the core, assumed for now)\\
@@ -213,7 +214,10 @@ definitions & $\forall\vec v\,(P(\vec v)\leftrightarrow\delta_P)$ and $\forall\v
 \end{center}
 Global choice says: if some set satisfies $\varphi$, then $\varepsilon x.\varphi$ is such a set,
 because a member of $\{x\mid\varphi\}$ is a set satisfying $\varphi$. Nothing is said when no set
-satisfies $\varphi$. The description binder $\iota$ has no axiom yet.
+satisfies $\varphi$. The description axiom is Quine's definition: if exactly one class satisfies
+$\varphi$, then $\iota x.\varphi$ is that class (also when it is a proper class), otherwise it is
+$\emptyset$; it does not use choice. It is listed under the core only because it is a definition
+of a primitive symbol.
 
 Some statements are postulated without a kernel derivation and are marked so on every entry that
 depends on them: the reflective schemata 4.01--4.06, the conditionals 3.22--3.24, and the theorems
@@ -395,10 +399,10 @@ the demonstration constant \code{Cpc}, and the type formers \code{OpTypeOf}, \co
 \code{OpList}, \code{OpExpression} are in the datatypes but not in the model. Each is to be
 given a place in the model or removed.
 
-\item[\textbf{D11.}] \textbf{$\iota$ without meaning.} $\iota$ is a primitive binder with no
-axiom, so nothing can be proved about it. \emph{Model:} a defined binder, for example
-$\iota x.\varphi=\varepsilon x.(\varphi\wedge\exists!x.\varphi)$ on sets. The kernel's definitions
-cannot yet bind variables, so this needs a decision on how binders are defined.
+\item[\textbf{D11.}] \textbf{Defined binders.} $\iota$, $\exists^{\le1}$ and $\exists!$ are
+defined by defining axioms (\code{IotaDef}, \code{UniqDef}, \code{ExisUniqDef}), each its own
+kernel constructor, because the definition registry cannot bind variables. \emph{Model:} one
+mechanism for defined binders. Decided 2026-12-03 to use defining axioms for now.
 \end{enumerate}
 
 \paragraph{Intended difference D2.} Being object-level is a checked predicate

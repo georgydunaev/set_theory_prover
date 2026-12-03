@@ -132,8 +132,9 @@ Binders "at most one" and "exactly one"
 Descriptions
   The binders ι (definite description) and ε (indefinite description) on classes. Kernel:
   CpIota, CpEps. ε is part of the core: EpsChoiceAx (3.119) says that εx.φ is a set satisfying
-  φ when some set does; nothing is said otherwise. ι has no axiom (status: syntax only); it is to
-  become a defined symbol, for example ιx.φ := ε x.(φ ∧ ∃!x.φ) on sets.
+  φ when some set does; nothing is said otherwise. ι is defined by the defining axiom IotaDef
+  (3.121, Quine): ιx.φ = {z | ∃!x.φ ∧ ∃x (φ ∧ z ∈ x)}, the unique class satisfying φ, otherwise
+  the empty class. Kind D (definitional); no choice is used.
 
 3.3 Types.
 

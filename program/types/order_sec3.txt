@@ -118,3 +118,4 @@ ThmWTypeInduction
 ThmWTypeInversion
 RulGlobalChoice
 RulInT
+RulDescriptionBinder
