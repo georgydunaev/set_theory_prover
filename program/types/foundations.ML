@@ -6165,7 +6165,7 @@ fun negation_completeness_of_F_axm_entry_fm () = (
     val neg_phi = (
       EInject (HP (TpNeg
       (
-        EVar vphi
+        EAnti (EVar vphi) (* D1: 'phi : Fm' is a code; in a conclusion it is used through its antiquotation *)
       )))
     );
 
@@ -6190,7 +6190,7 @@ fun negation_completeness_of_F_axm_entry_fm () = (
       (
         EInject (HI (IpFau)),
         empctx,
-        EVar vphi
+        EAnti (EVar vphi)
       )
       )))
       ))
@@ -6645,7 +6645,7 @@ fun conecessitation_def_entry_fm () : Truth.Expression = (
       ,
         localctx
       ,
-        (EVar vphi)
+        (EAnti (EVar vphi)) (* D1: 'phi : Fm' is a code; in a conclusion it is used through its antiquotation *)
       )
       )))
       )))

@@ -699,7 +699,7 @@ val def_meta_generalisation_cert : KernelDefinitions.def_cert =
               )))
             )))
           val f001 =
-            Holds (EInject (HA (ApStmt (Wau, localctx, EVar gphi))))
+            Holds (EInject (HA (ApStmt (Wau, localctx, EAnti (EVar gphi))))) (* D1: 'phi : Fm' is a code; in a conclusion it is used through its antiquotation *)
           val f002 =
             Holds (EInject (HA (ApStmt (Wau, localctx, (
               Fora (TyVariable_id (IVariable_t (EVar gv), EAnti (EVar gA))) (EAnti (EVar gphi))
@@ -750,7 +750,7 @@ val def_meta_conecessitation_cert : KernelDefinitions.def_cert =
           val localctx = EVar gGamma
           val inner_stmt =
             EInject (HP (TpHolds (
-              EInject (HA (ApStmt (EInject (HI IpFau), localctx, EVar gphi)))
+              EInject (HA (ApStmt (EInject (HI IpFau), localctx, EAnti (EVar gphi)))) (* D1: 'phi : Fm' is a code; in a conclusion it is used through its antiquotation *)
             )))
           val ant =
             EInject (HP (TpHolds (
