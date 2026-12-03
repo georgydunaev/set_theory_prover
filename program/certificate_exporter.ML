@@ -133,6 +133,14 @@ struct
         | walk (Fst a) = walk a
         | walk (Snd a) = walk a
         | walk (Transport (a, p, x, y, e, px)) = List.concat (List.map walk [a, p, x, y, e, px])
+        | walk (TSum (a, b)) = List.concat (List.map walk [a, b])
+        | walk (InL (a, b, x)) = List.concat (List.map walk [a, b, x])
+        | walk (InR (a, b, x)) = List.concat (List.map walk [a, b, x])
+        | walk (SumRec (a, b, p, l, r, v)) = List.concat (List.map walk [a, b, p, l, r, v])
+        | walk (TTree a) = List.concat (List.map walk [a])
+        | walk (Leaf (a, x)) = List.concat (List.map walk [a, x])
+        | walk (Branch (a, l, r)) = List.concat (List.map walk [a, l, r])
+        | walk (TreeRec (a, p, l, b, t)) = List.concat (List.map walk [a, p, l, b, t])
         | walk (TList a) = walk a
         | walk (Nil a) = walk a
         | walk (Cons (a, h, t)) = List.concat (List.map walk [a, h, t])

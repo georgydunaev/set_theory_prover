@@ -29,6 +29,14 @@ struct
     | TSet => []
     | TClass => []
     | TNat => []
+    | TSum (a, b) => List.concat (List.map freeVars [a, b])
+    | InL (a, b, x) => List.concat (List.map freeVars [a, b, x])
+    | InR (a, b, x) => List.concat (List.map freeVars [a, b, x])
+    | SumRec (a, b, p, l, r, v) => List.concat (List.map freeVars [a, b, p, l, r, v])
+    | TTree a => List.concat (List.map freeVars [a])
+    | Leaf (a, x) => List.concat (List.map freeVars [a, x])
+    | Branch (a, l, r) => List.concat (List.map freeVars [a, l, r])
+    | TreeRec (a, p, l, b, t) => List.concat (List.map freeVars [a, p, l, b, t])
     | TList a => freeVars a
     | Nil a => freeVars a
     | Cons (a, h, t) => List.concat (List.map freeVars [a, h, t])
@@ -136,6 +144,14 @@ struct
     | Transport (a, p, u, v, e, pu) =>
         Transport (subst x replacement a, subst x replacement p, subst x replacement u,
           subst x replacement v, subst x replacement e, subst x replacement pu)
+    | TSum (a, b) => TSum ((subst x replacement a), (subst x replacement b))
+    | InL (a, b, u) => InL ((subst x replacement a), (subst x replacement b), (subst x replacement u))
+    | InR (a, b, u) => InR ((subst x replacement a), (subst x replacement b), (subst x replacement u))
+    | SumRec (a, b, p, l, r, v) => SumRec ((subst x replacement a), (subst x replacement b), (subst x replacement p), (subst x replacement l), (subst x replacement r), (subst x replacement v))
+    | TTree a => TTree (subst x replacement a)
+    | Leaf (a, u) => Leaf ((subst x replacement a), (subst x replacement u))
+    | Branch (a, l, r) => Branch ((subst x replacement a), (subst x replacement l), (subst x replacement r))
+    | TreeRec (a, p, l, b, t) => TreeRec ((subst x replacement a), (subst x replacement p), (subst x replacement l), (subst x replacement b), (subst x replacement t))
     | TList a => TList (subst x replacement a)
     | Nil a => Nil (subst x replacement a)
     | Cons (a, h, t) => Cons (subst x replacement a, subst x replacement h, subst x replacement t)
@@ -257,6 +273,21 @@ struct
                                  target')
                 end
 
+            | TSum (a, b) => TSum ((step a), (step b))
+            | InL (a, b, x) => InL ((step a), (step b), (step x))
+            | InR (a, b, x) => InR ((step a), (step b), (step x))
+            | TTree a => TTree (step a)
+            | Leaf (a, x) => Leaf ((step a), (step x))
+            | Branch (a, l, r) => Branch ((step a), (step l), (step r))
+            | SumRec (a, b, p, l, r, v) =>
+                (case step v of InL (_, _, x) => step (App (l, x))
+                 | InR (_, _, x) => step (App (r, x))
+                 | v' => SumRec (step a, step b, step p, step l, step r, v'))
+            | TreeRec (a, p, l, b, t) =>
+                (case step t of Leaf (_, x) => step (App (l, x))
+                 | Branch (_, x, y) => step (App (App (App (App (b, x), y),
+                     TreeRec (a, p, l, b, x)), TreeRec (a, p, l, b, y)))
+                 | t' => TreeRec (step a, step p, step l, step b, t'))
             | TList a => TList (step a)
             | Nil a => Nil (step a)
             | Cons (a, h, t) => Cons (step a, step h, step t)
@@ -325,6 +356,15 @@ struct
                            else NatRec (p, b, s, NatLit k)
              | Succ k => h (App (App (s, k), NatRec (p, b, s, k)))
              | t' => NatRec (p, b, s, t'))
+        | SumRec (a, b, p, l, r, v) =>
+            (case h v of InL (_, _, x) => h (App (l, x))
+             | InR (_, _, x) => h (App (r, x))
+             | v' => SumRec (a, b, p, l, r, v'))
+        | TreeRec (a, p, l, b, t) =>
+            (case h t of Leaf (_, x) => h (App (l, x))
+             | Branch (_, x, y) => h (App (App (App (App (b, x), y),
+                 TreeRec (a, p, l, b, x)), TreeRec (a, p, l, b, y)))
+             | t' => TreeRec (a, p, l, b, t'))
         | ListRec (a, p, b, s, t) =>
             (case h t of Nil _ => h b
              | Cons (_, x, xs) => h (App (App (App (s, x), xs), ListRec (a, p, b, s, xs)))
@@ -373,6 +413,21 @@ struct
           | Pair (a, b) => Pair (n a, n b)
           | Fst p => (case n p of Pair (a, _) => a | p' => Fst p')
           | Snd p => (case n p of Pair (_, b) => b | p' => Snd p')
+          | TSum (a, b) => TSum ((n a), (n b))
+          | InL (a, b, x) => InL ((n a), (n b), (n x))
+          | InR (a, b, x) => InR ((n a), (n b), (n x))
+          | TTree a => TTree (n a)
+          | Leaf (a, x) => Leaf ((n a), (n x))
+          | Branch (a, l, r) => Branch ((n a), (n l), (n r))
+          | SumRec (a, b, p, l, r, v) =>
+              (case n v of InL (_, _, x) => n (App (l, x))
+               | InR (_, _, x) => n (App (r, x))
+               | v' => SumRec (n a, n b, n p, n l, n r, v'))
+          | TreeRec (a, p, l, b, t) =>
+              (case n t of Leaf (_, x) => n (App (l, x))
+               | Branch (_, x, y) => n (App (App (App (App (b, x), y),
+                   TreeRec (a, p, l, b, x)), TreeRec (a, p, l, b, y)))
+               | t' => TreeRec (n a, n p, n l, n b, t'))
           | TList a => TList (n a)
           | Nil a => Nil (n a)
           | Cons (a, h, t) => Cons (n a, n h, n t)
@@ -421,6 +476,14 @@ struct
     | (TSet, TSet) => true
     | (TClass, TClass) => true
     | (TNat, TNat) => true
+    | (TSum (a, b), TSum (a2, b2)) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a, b], [a2, b2])
+    | (InL (a, b, x), InL (a2, b2, x2)) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a, b, x], [a2, b2, x2])
+    | (InR (a, b, x), InR (a2, b2, x2)) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a, b, x], [a2, b2, x2])
+    | (SumRec (a, b, p, l, r, v), SumRec (a2, b2, p2, l2, r2, v2)) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a, b, p, l, r, v], [a2, b2, p2, l2, r2, v2])
+    | (TTree a, TTree a2) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a], [a2])
+    | (Leaf (a, x), Leaf (a2, x2)) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a, x], [a2, x2])
+    | (Branch (a, l, r), Branch (a2, l2, r2)) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a, l, r], [a2, l2, r2])
+    | (TreeRec (a, p, l, b, t), TreeRec (a2, p2, l2, b2, t2)) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a, p, l, b, t], [a2, p2, l2, b2, t2])
     | (TList a, TList b) => alphaEqEnv renaming a b
     | (Nil a, Nil b) => alphaEqEnv renaming a b
     | (Cons (a, h, t), Cons (b, j, u)) => ListPair.allEq (fn (x, y) => alphaEqEnv renaming x y) ([a, h, t], [b, j, u])
@@ -632,6 +695,14 @@ struct
     | Fst e => constsOf e
     | Snd e => constsOf e
     | Transport (a, p, x, y, e, px) => List.concat (List.map constsOf [a, p, x, y, e, px])
+    | TSum (a, b) => List.concat (List.map constsOf [a, b])
+    | InL (a, b, x) => List.concat (List.map constsOf [a, b, x])
+    | InR (a, b, x) => List.concat (List.map constsOf [a, b, x])
+    | SumRec (a, b, p, l, r, v) => List.concat (List.map constsOf [a, b, p, l, r, v])
+    | TTree a => List.concat (List.map constsOf [a])
+    | Leaf (a, x) => List.concat (List.map constsOf [a, x])
+    | Branch (a, l, r) => List.concat (List.map constsOf [a, l, r])
+    | TreeRec (a, p, l, b, t) => List.concat (List.map constsOf [a, p, l, b, t])
     | TList a => constsOf a
     | Nil a => constsOf a
     | Cons (a, h, t) => List.concat (List.map constsOf [a, h, t])
@@ -740,6 +811,14 @@ struct
     | Transport (a, p, x, y, e, px) =>
         Transport (unfoldDefs a, unfoldDefs p, unfoldDefs x, unfoldDefs y,
           unfoldDefs e, unfoldDefs px)
+    | TSum (a, b) => TSum ((unfoldDefs a), (unfoldDefs b))
+    | InL (a, b, x) => InL ((unfoldDefs a), (unfoldDefs b), (unfoldDefs x))
+    | InR (a, b, x) => InR ((unfoldDefs a), (unfoldDefs b), (unfoldDefs x))
+    | SumRec (a, b, p, l, r, v) => SumRec ((unfoldDefs a), (unfoldDefs b), (unfoldDefs p), (unfoldDefs l), (unfoldDefs r), (unfoldDefs v))
+    | TTree a => TTree (unfoldDefs a)
+    | Leaf (a, x) => Leaf ((unfoldDefs a), (unfoldDefs x))
+    | Branch (a, l, r) => Branch ((unfoldDefs a), (unfoldDefs l), (unfoldDefs r))
+    | TreeRec (a, p, l, b, t) => TreeRec ((unfoldDefs a), (unfoldDefs p), (unfoldDefs l), (unfoldDefs b), (unfoldDefs t))
     | TList a => TList (unfoldDefs a)
     | Nil a => Nil (unfoldDefs a)
     | Cons (a, h, t) => Cons (unfoldDefs a, unfoldDefs h, unfoldDefs t)
@@ -771,6 +850,8 @@ struct
           case lookupDefinition t of SOME u => u | NONE =>
           case t of
             App (f, x) => App (expose f, expose x)
+          | SumRec (a, b, p, l, r, v) => SumRec (a, b, p, l, r, expose v)
+          | TreeRec (a, p, l, b, t) => TreeRec (a, p, l, b, expose t)
           | ListRec (a, p, b, s, t) => ListRec (a, p, b, s, expose t)
           | Fst x => Fst (expose x)
           | Snd x => Snd (expose x)
@@ -792,6 +873,14 @@ struct
             | (App (f, x), App (g, y)) => both [f, x] [g, y]
             | (Pair (x, y), Pair (u, v)) => both [x, y] [u, v]
             | (Id (t, x, y), Id (u, v, w)) => both [t, x, y] [u, v, w]
+            | (TSum (a, b), TSum (a2, b2)) => both [a, b] [a2, b2]
+            | (InL (a, b, x), InL (a2, b2, x2)) => both [a, b, x] [a2, b2, x2]
+            | (InR (a, b, x), InR (a2, b2, x2)) => both [a, b, x] [a2, b2, x2]
+            | (SumRec (a, b, p, l, r, v), SumRec (a2, b2, p2, l2, r2, v2)) => both [a, b, p, l, r, v] [a2, b2, p2, l2, r2, v2]
+            | (TTree a, TTree a2) => both [a] [a2]
+            | (Leaf (a, x), Leaf (a2, x2)) => both [a, x] [a2, x2]
+            | (Branch (a, l, r), Branch (a2, l2, r2)) => both [a, l, r] [a2, l2, r2]
+            | (TreeRec (a, p, l, b, t), TreeRec (a2, p2, l2, b2, t2)) => both [a, p, l, b, t] [a2, p2, l2, b2, t2]
             | (TList x, TList y) => loop x y
             | (Nil x, Nil y) => loop x y
             | (Cons (a, h, t), Cons (b, j, u)) => both [a, h, t] [b, j, u]

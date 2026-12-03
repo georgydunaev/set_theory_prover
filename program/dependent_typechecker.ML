@@ -178,6 +178,71 @@ struct
           | _ => raise TypeError ("Snd expects Sigma/Pair type, got: " ^ termToString pTy)
         end
 
+    (* Fixed positive sums and trees live in Type, including Prop carriers. *)
+    | TSum (a, b) =>
+        let fun level t = case sortOfIn signatureCtx ctx t of
+                  TProp => 0 | Universe n => n
+                | _ => raise TypeError "Sum carrier is not a type"
+        in Universe (Int.max (level a, level b)) end
+    | InL (a, b, x) =>
+        (ignore (sortOfIn signatureCtx ctx (TSum (a, b)));
+         checkIn signatureCtx ctx x a; TSum (a, b))
+    | InR (a, b, x) =>
+        (ignore (sortOfIn signatureCtx ctx (TSum (a, b)));
+         checkIn signatureCtx ctx x b; TSum (a, b))
+    | SumRec (a, b, p, l, r, target) =>
+        let
+          val sumTy = TSum (a, b)
+          val _ = sortOfIn signatureCtx ctx sumTy
+          val _ = checkIn signatureCtx ctx target sumTy
+          val _ = case eval [] (inferIn signatureCtx ctx p) of
+              Pi (_, domain, codomain) =>
+                if conv [] domain sumTy then
+                  (case codomain of Universe _ => () | TProp => ()
+                   | _ => raise TypeError "SumRec motive must land in Type or Prop")
+                else raise TypeError "SumRec motive has the wrong sum domain"
+            | _ => raise TypeError "SumRec expects a family over sums"
+          val x = fresh "payload" (freeVars a @ freeVars b @ freeVars p)
+          val _ = checkIn signatureCtx ctx l
+            (Pi (x, a, App (p, InL (a, b, Var x))))
+          val _ = checkIn signatureCtx ctx r
+            (Pi (x, b, App (p, InR (a, b, Var x))))
+        in eval [] (App (p, target)) end
+    | TTree a =>
+        (case sortOfIn signatureCtx ctx a of TProp => Universe 0 | s => s)
+    | Leaf (a, x) =>
+        (ignore (sortOfIn signatureCtx ctx a);
+         checkIn signatureCtx ctx x a; TTree a)
+    | Branch (a, l, r) =>
+        (ignore (sortOfIn signatureCtx ctx a);
+         checkIn signatureCtx ctx l (TTree a);
+         checkIn signatureCtx ctx r (TTree a); TTree a)
+    | TreeRec (a, p, leafCase, branchCase, target) =>
+        let
+          val _ = sortOfIn signatureCtx ctx a
+          val treeTy = TTree a
+          val _ = checkIn signatureCtx ctx target treeTy
+          val _ = case eval [] (inferIn signatureCtx ctx p) of
+              Pi (_, domain, codomain) =>
+                if conv [] domain treeTy then
+                  (case codomain of Universe _ => () | TProp => ()
+                   | _ => raise TypeError "TreeRec motive must land in Type or Prop")
+                else raise TypeError "TreeRec motive has the wrong tree domain"
+            | _ => raise TypeError "TreeRec expects a family over trees"
+          val used = freeVars a @ freeVars p
+          val x = fresh "payload" used
+          val l = fresh "left" used
+          val r = fresh "right" (l :: used)
+          val il = fresh "ihLeft" (r :: l :: used)
+          val ir = fresh "ihRight" (il :: r :: l :: used)
+          val _ = checkIn signatureCtx ctx leafCase
+            (Pi (x, a, App (p, Leaf (a, Var x))))
+          val stepTy = Pi (l, treeTy, Pi (r, treeTy,
+            Pi (il, App (p, Var l), Pi (ir, App (p, Var r),
+              App (p, Branch (a, Var l, Var r))))))
+          val _ = checkIn signatureCtx ctx branchCase stepTy
+        in eval [] (App (p, target)) end
+
     (* A fixed strictly positive data type; List never inhabits Prop. *)
     | TList a =>
         (case sortOfIn signatureCtx ctx a of TProp => Universe 0 | s => s)

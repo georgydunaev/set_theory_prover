@@ -129,6 +129,63 @@ struct
           (Pair (a, b), rest2)
         end
 
+    | KW_Sum :: ts =>
+        let
+          val (a, r1) = parseAtom ts
+          val (b, r2) = parseAtom r1
+        in (TSum (a, b), r2) end
+
+    | KW_inl :: ts =>
+        let
+          val (a, r1) = parseAtom ts
+          val (b, r2) = parseAtom r1
+          val (x, r3) = parseAtom r2
+        in (InL (a, b, x), r3) end
+
+    | KW_inr :: ts =>
+        let
+          val (a, r1) = parseAtom ts
+          val (b, r2) = parseAtom r1
+          val (x, r3) = parseAtom r2
+        in (InR (a, b, x), r3) end
+
+    | KW_sum_rec :: ts =>
+        let
+          val (a, r1) = parseAtom ts
+          val (b, r2) = parseAtom r1
+          val (p, r3) = parseAtom r2
+          val (l, r4) = parseAtom r3
+          val (r, r5) = parseAtom r4
+          val (v, r6) = parseAtom r5
+        in (SumRec (a, b, p, l, r, v), r6) end
+
+    | KW_Tree :: ts =>
+        let
+          val (a, r1) = parseAtom ts
+        in (TTree a, r1) end
+
+    | KW_leaf :: ts =>
+        let
+          val (a, r1) = parseAtom ts
+          val (x, r2) = parseAtom r1
+        in (Leaf (a, x), r2) end
+
+    | KW_branch :: ts =>
+        let
+          val (a, r1) = parseAtom ts
+          val (l, r2) = parseAtom r1
+          val (r, r3) = parseAtom r2
+        in (Branch (a, l, r), r3) end
+
+    | KW_tree_rec :: ts =>
+        let
+          val (a, r1) = parseAtom ts
+          val (p, r2) = parseAtom r1
+          val (l, r3) = parseAtom r2
+          val (b, r4) = parseAtom r3
+          val (t, r5) = parseAtom r4
+        in (TreeRec (a, p, l, b, t), r5) end
+
     | KW_List :: ts => let val (a, rest) = parseAtom ts in (TList a, rest) end
     | KW_nil :: ts => let val (a, rest) = parseAtom ts in (Nil a, rest) end
     | KW_cons :: ts =>

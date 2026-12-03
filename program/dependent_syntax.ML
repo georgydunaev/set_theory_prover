@@ -18,6 +18,15 @@ struct
     | TProp                                  (* Universe of propositions *)
     | TSet                                   (* Sort of sets *)
     | TClass                                 (* Sort of classes *)
+    | TSum of Term * Term
+    | InL of Term * Term * Term
+    | InR of Term * Term * Term
+    | SumRec of Term * Term * Term * Term * Term * Term
+    | TTree of Term
+    | Leaf of Term * Term
+    | Branch of Term * Term * Term
+    | TreeRec of Term * Term * Term * Term * Term
+      (* tree_rec A P leafCase branchCase tree; branch case receives l,r,IHl,IHr *)
     | TList of Term
     | Nil of Term
     | Cons of Term * Term * Term
@@ -59,6 +68,14 @@ struct
     | TSet => "Set"
     | TClass => "Class"
     | TNat => "Nat"
+    | TSum (a, b) => "(Sum " ^ termToString a ^ " " ^ termToString b ^ ")"
+    | InL (a, b, x) => "(inl " ^ String.concatWith " " (List.map termToString [a, b, x]) ^ ")"
+    | InR (a, b, x) => "(inr " ^ String.concatWith " " (List.map termToString [a, b, x]) ^ ")"
+    | SumRec (a, b, p, l, r, v) => "(sum_rec " ^ String.concatWith " " (List.map termToString [a, b, p, l, r, v]) ^ ")"
+    | TTree a => "(Tree " ^ termToString a ^ ")"
+    | Leaf (a, x) => "(leaf " ^ termToString a ^ " " ^ termToString x ^ ")"
+    | Branch (a, l, r) => "(branch " ^ String.concatWith " " (List.map termToString [a, l, r]) ^ ")"
+    | TreeRec (a, p, l, b, t) => "(tree_rec " ^ String.concatWith " " (List.map termToString [a, p, l, b, t]) ^ ")"
     | TList a => "(List " ^ termToString a ^ ")"
     | Nil a => "(nil " ^ termToString a ^ ")"
     | Cons (a, h, t) => "(cons " ^ String.concatWith " " (List.map termToString [a, h, t]) ^ ")"

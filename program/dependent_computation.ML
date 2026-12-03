@@ -3,11 +3,13 @@
 structure DependentComputation =
 struct
   open DependentSyntax
-  datatype ResultKind = Numeral | ListForm | Function | PairForm | ProofForm | TypeForm | Neutral
+  datatype ResultKind = Numeral | ListForm | SumForm | TreeForm | Function | PairForm | ProofForm | TypeForm | Neutral
   type Report = {normal: Term, ty: Term, kind: ResultKind,
                  freeVariables: string list, constants: string list}
   fun kindName Numeral = "natural-number value"
     | kindName ListForm = "constructor list (elements may be neutral)"
+    | kindName SumForm = "sum constructor (payload may be neutral)"
+    | kindName TreeForm = "constructor tree (labels may be neutral)"
     | kindName Function = "function normal form"
     | kindName PairForm = "pair normal form (inspect components to extract data)"
     | kindName ProofForm = "proof normal form (not a projected data witness)"
@@ -35,6 +37,9 @@ struct
       fun constructorList (Nil _) = true
         | constructorList (Cons (_, _, t)) = constructorList t
         | constructorList _ = false
+      fun constructorTree (Leaf _) = true
+        | constructorTree (Branch (_, l, r)) = constructorTree l andalso constructorTree r
+        | constructorTree _ = false
       val kind =
         if ty' = TNat andalso numeral value then Numeral
         else case ty' of
@@ -43,7 +48,10 @@ struct
         | _ =>
           if DependentTypeChecker.sortOf ctx ty = TProp then ProofForm
           else case (ty', value) of
-            (TList _, Nil _) => ListForm
+            (TSum _, InL _) => SumForm
+          | (TSum _, InR _) => SumForm
+          | (TTree _, _) => if constructorTree value then TreeForm else Neutral
+          | (TList _, Nil _) => ListForm
           | (TList _, Cons _) => if constructorList value then ListForm else Neutral
           | (Pi _, Lam _) => Function
           | (Sigma _, Pair _) => PairForm

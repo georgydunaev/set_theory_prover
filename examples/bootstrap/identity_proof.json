@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "goal": ["imp", ["atom", 0], ["atom", 0]],
+  "proof": ["MP",
+    ["K", ["atom", 0], ["atom", 0]],
+    ["MP",
+      ["K", ["atom", 0], ["imp", ["atom", 0], ["atom", 0]]],
+      ["S", ["atom", 0], ["imp", ["atom", 0], ["atom", 0]], ["atom", 0]]
+    ]
+  ]
+}

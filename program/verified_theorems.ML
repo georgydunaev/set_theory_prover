@@ -4602,6 +4602,14 @@ struct
       | Snd p => axiomsUsedInTerm p acc
       | Transport (a, p, x, y, e, px) =>
           List.foldl (fn (t, used) => axiomsUsedInTerm t used) acc [a, p, x, y, e, px]
+      | TSum (a, b) => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a, b]
+      | InL (a, b, x) => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a, b, x]
+      | InR (a, b, x) => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a, b, x]
+      | SumRec (a, b, p, l, r, v) => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a, b, p, l, r, v]
+      | TTree a => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a]
+      | Leaf (a, x) => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a, x]
+      | Branch (a, l, r) => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a, l, r]
+      | TreeRec (a, p, l, b, t) => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a, p, l, b, t]
       | TList a => axiomsUsedInTerm a acc
       | Nil a => axiomsUsedInTerm a acc
       | Cons (a, h, t) => List.foldl (fn (x, used) => axiomsUsedInTerm x used) acc [a, h, t]
