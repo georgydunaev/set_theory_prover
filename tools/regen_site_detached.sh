@@ -14,7 +14,8 @@
 #   4. runs program/export_theory_db.ML in the worktree;
 #   5. runs tools/check_references.py and the site's link checker;
 #   6. if everything passed: commits only generated/ in obeliskproofassistant.github.io and
-#      foundations ("Regenerate site from set_theory_prover <sha>") and pushes them to gitlab;
+#      foundations, and the export's own outputs in this repository (EXPORT_OUTPUTS below),
+#      each as "Regenerate site from set_theory_prover <sha>", and pushes them to gitlab;
 #   7. removes the worktree on success, keeps it on failure for inspection.
 # [WHY] The worktree is a frozen snapshot: the main checkout can be edited while the job runs,
 # which the plain in-place export forbids.
@@ -49,6 +50,8 @@ if [ "${1:-}" != "--worker" ]; then
 fi
 
 RUN="$2"; SHA="$3"; MODE="$4"; SHORT="${SHA:0:7}"
+# Tracked files of this repository that export_theory_db.ML rewrites.
+EXPORT_OUTPUTS=(books/output.txt data/theory_database.json data/theory_db_raw.json dist/obelisk_catalog.html)
 status() { echo "$*" > "${RUN}/status.txt"; echo "[$(date +%H:%M:%S)] $*"; }
 finish() {
   status "$1"
@@ -94,7 +97,22 @@ for r in obeliskproofassistant.github.io foundations; do
   COMMITTED="${COMMITTED} ${r}@$(git -C "${d}" rev-parse --short HEAD)"
 done
 
+# Carry the export's outputs back into the main checkout (only those paths, committed alone).
+OTHER="$(git -C "${SNAP}" status --porcelain | grep -v -F -f <(printf ' %s\n' "${EXPORT_OUTPUTS[@]}") || true)"
+[ -n "${OTHER}" ] && echo "${OTHER}" > "${RUN}/snapshot_other_changes.txt"
+CHANGED=()
+for f in "${EXPORT_OUTPUTS[@]}"; do
+  git -C "${SNAP}" diff --quiet -- "${f}" && continue
+  cp "${SNAP}/${f}" "${REPO}/${f}" && CHANGED+=("${f}")
+done
+if [ "${#CHANGED[@]}" -gt 0 ] && ! git -C "${REPO}" diff --quiet -- "${CHANGED[@]}"; then
+  git -C "${REPO}" -c commit.gpgsign=false commit -q -m "${MSG}" -- "${CHANGED[@]}" \
+    || finish "FAIL commit set_theory_prover outputs" 1
+  bash "${WS}/scripts/hostramdisk_workspace.sh" sync set_theory_prover || finish "FAIL push set_theory_prover" 1
+  COMMITTED="${COMMITTED} set_theory_prover@$(git -C "${REPO}" rev-parse --short HEAD)"
+fi
+
 git -C "${REPO}" worktree remove --force "${SNAP}" && git -C "${REPO}" worktree prune
 EXTRA=""
-[ -s "${RUN}/snapshot_changes.txt" ] && EXTRA=" (snapshot files changed: see snapshot_changes.txt)"
+[ -s "${RUN}/snapshot_other_changes.txt" ] && EXTRA=" (other snapshot files changed: see snapshot_other_changes.txt)"
 finish "PASS ${SHORT}:${COMMITTED:- nothing to commit}${EXTRA}" 0
