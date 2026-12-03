@@ -1,6 +1,6 @@
 # Qualify the generated release claim about transfinite recursion
 
-**State:** open local ticket; no remote synchronization
+**State:** resolved locally; no remote synchronization
 **Date:** 2026-12-03
 **Priority:** high
 **Affected repositories:** set_theory_prover, foundations, obeliskproofassistant.github.io
@@ -32,3 +32,16 @@ status and catalogue identifiers. Link the manuscript's exact scope discussion.
 
 This is a presentation correction, separate from implementing the existing
 recursion proof tickets. Jech is excluded.
+
+## Resolution (2026-12-03)
+
+The producer and regenerated changelog now describe conditional recursion
+results. The release text states the MKTD1 approximation/graph-agreement
+premises and audits MKTD2 records separately: 226 unfolds membership, 227/229
+assume restriction equality and local equations, 228 transfers the local
+equation under agreement, and 230 composes assumed equalities. It explicitly
+states that a global recursion witness is not constructed. A focused regression
+rejects the old unconditional wording and requires the scope qualification.
+The kernel gate, presentation regressions, and post-export reference check
+passed for source commit `0c3c2401715ad2aee778d7590b9bbdcc075637ce`.
+The existing mathematical formalization tickets remain open.

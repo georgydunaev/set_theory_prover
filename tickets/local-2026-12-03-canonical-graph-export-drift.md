@@ -1,6 +1,6 @@
 # Regenerate canonical graph reports from the corrected class-quantified definitions
 
-**State:** open local ticket; no remote synchronization
+**State:** resolved locally; no remote synchronization
 **Date:** 2026-12-03
 **Priority:** high
 **Affected repositories:** set_theory_prover, foundations, obeliskproofassistant.github.io
@@ -35,3 +35,15 @@ This does not discharge witness existence or canonical laws; those remain in
 [canonical-graph-realization](local-2026-12-03-canonical-graph-realization.md).
 The exporter environment dependency is tracked in
 [workspace-migration](local-2026-12-03-workspace-migration.md). Jech is excluded.
+
+## Resolution (2026-12-03)
+
+The SML exporter regenerated the website from source commit
+`0c3c2401715ad2aee778d7590b9bbdcc075637ce` after the kernel gate passed.
+Both top-level entries and nested sections now display class-quantified
+comprehensions for the stage and rank graphs. The generated certificate records
+that revision and its source fingerprint. check_references.py now rejects absent
+or stale provenance before comparing names and statuses; regression tests cover
+changed definition bytes under the same commit and missing certificates.
+The post-export freshness/reference check passed across the book, website, and
+prover documentation. No generated formula was hand-edited.
