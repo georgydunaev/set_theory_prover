@@ -161,3 +161,14 @@ application preserves a dependent annotation while making the defining value
 available to conversion. Merely extending the variable context would reject
 valid local equality proofs; raw value substitution can lose a dependent pair's
 ascription. Slice al tests both issues and shadowing/unused-binding rejection.
+
+The common ascription `let x:A=t in x` returns its already checked annotation
+(and compares that annotation in checking mode), avoiding duplicate checking of
+t through a generated identity. The value is still checked first. General lets
+continue to use capture-avoiding typed substitution.
+
+ObeliskCompiler.compileString now delegates to ODLModule and reports its actual
+entry types. Slice an checks source agreement, universe reporting, dependent
+ascriptions, rejected modules and lexical errors. Both paths use an empty
+external signature; no primitive-name assumptions or second declaration
+semantics are introduced by the reporting facade.

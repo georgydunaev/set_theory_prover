@@ -14,6 +14,8 @@ local
     "dependent_parser.ML",
     "dependent_eval.ML",
     "dependent_typechecker.ML",
+    "dependent_computation.ML",
+    "odl_module.ML",
     "obelisk_compiler.ML",
     "demo_types.ML",
     "nat_prover.ML",

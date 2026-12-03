@@ -121,16 +121,27 @@ Obelisk resolves this in two complementary ways whose scopes should be clearly d
 
 ---
 
-## 5. Non-Computational Classical Semantics, Normalization, and Checking
+## 5. Classical semantics, computation and checking
 
-### 5.1 Separating Proof Checking, Strong Normalization, and Canonicity (`010_logic.tex`)
-In Obelisk, the foundational theory includes classical logic (LEM), Impredicative Class Comprehension (`3.01`), and Choice / Size Limitation (`3.43`, `3.47`). As established in [`docs/COMPILER_SEMANTICS_NON_COMPUTATIONAL.md`](COMPILER_SEMANTICS_NON_COMPUTATIONAL.md) and proved in the book's `010_logic.tex`, three properties must be kept distinct:
-1. **Static Proof Checking:** Both kernels (`newchecker.ML` in Variant 1 and `DependentTypeChecker.check` in Variant 2) statically verify finite derivations without emitting executable bytecode.
-2. **Strong Normalization:** Adding opaque classical or choice constants with *no reduction rules* to a strongly normalizing calculus (such as the simple Boolean calculus in `010_logic.tex`) **preserves strong normalization** (replacing the finitely many constants in a term by fresh typed free variables transports any reduction step to the constant-free calculus).
-3. **Failure of Canonicity:** Opaque classical/choice constants break **canonicity** (not normalization): a closed normal form of type `Bool` or $\Sigma x : A.\,P(x)$ containing an opaque constant is already normal, yet is neither `true` nor `false` (nor an explicit computable witness).
+The classical mathematical signature and the executable pure ODL core coexist.
+MKTD1 quotation and rule instantiation are checked against explicit syntactic
+side conditions. MKTD2 also computes by beta reduction and structural recursion;
+its checked programs can implement compilers and proof checkers.
 
-### 5.2 Static Verification Without Unfounded Complexity Claims
-Because Obelisk is a verification-only compiler, quotation (`Enc_A`), decoding (`Dec_A`), and rule instantiation (`AxmMetaInstantiation`, `4.01`) are checked statically against explicit syntactic side conditions (`FFI`, `FV`, `NFV`). Note that omitting bytecode emission is an architectural design choice and does not by itself determine the asymptotic complexity of conversion checking: in Variant 1 (`newchecker.ML`), each primitive rule step is a bounded structural AST comparison, whereas in Variant 2 (`DependentTypeChecker.check`), the cost of definitional conversion (`conv` via `DependentEval.whnf`) depends on the reduction steps of the terms being compared.
+Proof checking, normalization of a specified reduction relation, and canonicity
+of closed data terms are separate claims. An inert constant can leave a neutral
+normal form; it does not prevent every program containing classical declarations
+from computing. The inert-extension argument applies to a calculus already
+known to normalize for open terms. It is not a normalization theorem for the
+whole current checker. Unrestricted mathematical definition exposure can repeat
+even without choice or LEM; see [COMPUTATION_CONTRACT.md](COMPUTATION_CONTRACT.md).
+
+Neither omitting code generation from the reporting facade nor using explicit
+syntax makes dependent conversion polynomial-time. The current bounded
+`DependentEval.convFuel` performs computational normalization and controlled
+definition exposure. Exhaustion does not count as equality or acceptance.
+[BOOTSTRAP.md](BOOTSTRAP.md) documents the executable path and its limits;
+MKTD1 reflection is not thereby implemented in the hosted implicational pilot.
 
 ---
 

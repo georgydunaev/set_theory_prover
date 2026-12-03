@@ -330,7 +330,10 @@ struct
           val k = fresh "_letValue" (freeVars ty)
           val ascribed = App (Lam (k, ty, Var k), e1)
         in
-          eval [] (inferIn signatureCtx ctx (subst x ascribed e2))
+          (* The common ascription form already has a checked result type.
+             Do not recheck its value through another identity application. *)
+          if e2 = Var x then eval [] ty
+          else eval [] (inferIn signatureCtx ctx (subst x ascribed e2))
         end
 
   (* The sort of a type: its own type, normalized, which must be Universe i or
@@ -412,7 +415,10 @@ struct
             val k = fresh "_letValue" (freeVars ty)
             val ascribed = App (Lam (k, ty, Var k), e1)
           in
-            checkIn signatureCtx ctx (subst x0 ascribed e2_0) expectedNorm
+            if e2_0 = Var x0 then
+              (if conv [] ty expectedNorm then ()
+               else raise TypeError "Let ascription does not match the expected type")
+            else checkIn signatureCtx ctx (subst x0 ascribed e2_0) expectedNorm
           end
 
       | _ =>

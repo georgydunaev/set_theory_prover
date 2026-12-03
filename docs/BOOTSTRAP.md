@@ -32,7 +32,8 @@ closed definitions into later declarations with capture-avoiding substitution,
 checks each declaration with the MKTD2 kernel in an empty signature, and stores
 checked bodies in an opaque module. It provides transparent type aliases and
 nonrecursive functions. It rejects duplicate declarations, forward/recursive
-references and invalid types/proofs. This deliberately simple expansion may
+references and invalid types/proofs. `ObeliskCompiler.compileString` delegates
+to this same loader and reports its actual checked types, including universes. This deliberately simple expansion may
 repeat work; module sharing and performance are deferred.
 
 The runner depends on Poly/ML and the SML lexer, parser, type checker and

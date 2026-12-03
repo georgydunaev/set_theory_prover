@@ -69,10 +69,9 @@ val _ = print "[SOUNDNESS AUDIT TEST: ALL 3 VERIFICATION GATES PASSED SOUNDLY]\\
         self.assertEqual(proc.returncode, 0)
         self.assertIn("ALL 3 VERIFICATION GATES PASSED SOUNDLY", proc.stdout)
 
-    def test_non_computational_classical_semantics_and_compiler_verification(self):
-        """Verifies author architectural invariant:
-        1. Semantics is non-computational (choice and classical axioms check statically without bytecode).
-        2. ObeliskCompiler compiles strictly to check, never producing bytecode.
+    def test_classical_signature_and_compiler_reporting(self):
+        """The reporting facade checks modules; classical library proofs still check.
+        This does not deny computation or instruction data produced by ODL programs.
         """
         import sys
         sys.path.insert(0, TOOLS_DIR)
@@ -85,6 +84,8 @@ PolyML.use "dependent_lexer.ML";
 PolyML.use "dependent_parser.ML";
 PolyML.use "dependent_eval.ML";
 PolyML.use "dependent_typechecker.ML";
+PolyML.use "dependent_computation.ML";
+PolyML.use "odl_module.ML";
 PolyML.use "obelisk_compiler.ML";
 PolyML.use "verified_theorems.ML";
 
@@ -106,7 +107,7 @@ val _ = case res of
             else raise Fail "FAILED: Incorrect declaration count in compiler report!"
         | CompileError err => raise Fail ("FAILED: Compiler error: " ^ err);
 
-val _ = print "[NON-COMPUTATIONAL CLASSICAL VERIFICATION: PASSED (ZERO BYTECODE)]\\n";
+val _ = print "[CLASSICAL SIGNATURE AND MODULE REPORTING: PASSED]\\n";
 """
         proc = subprocess.run(
             [poly_bin, "-q", "--error-exit", "--eval", sml_test_script + " OS.Process.exit OS.Process.success;"],
