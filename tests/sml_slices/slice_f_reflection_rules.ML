@@ -55,7 +55,7 @@ struct
   val ok4 = mustFail (fn () => Thm.Credo th_top)
 
   (* 5. Negative: Direct Thm.ComprAx and Thm.check on PComprAx_prf must reject TpHolds (Fm_0 guard). *)
-  val bphi_holds = LBound_id (lvx, fm_holds_top)
+  val bphi_holds = ClassBound vx fm_holds_top
   val ok5a = mustFail (fn () => Thm.ComprAx bphi_holds)
   val ok5b = mustFail (fn () => Thm.check (ComprAx_prf bphi_holds))
   val ok5c = mustFail (fn () => Thm.slow_check (ComprAx_prf bphi_holds))

@@ -213,6 +213,16 @@ Stmt.Expression.isFree_ref := Stmt_Expression_isFree;
    cannot be inspected at rank 1; report it conservatively as free (TKT-006). *)
 fun Prf_Expre_isFree (_:isFree.state) (_:Prf_Expre sion) : bool = true;
 
+(* [WHY] D4 (docs/PLAN_4_BINDERS.md): one binder payload for every binder. The untyped
+   Fm_LBound_isFree and Fm_LBound_simSubst are replaced by these typed versions, defined here so
+   that the proof and class functions below can use them. *)
+fun Fm_TyBound_isFree (ifz:isFree.state) (b_vty_B:Fm_TyBound_t) : bool =
+  case b_vty_B of
+    Fm_TyBound_id (TyBound_id (vty, f)) =>
+      if vty = (#field_x ifz) then false
+      else Truth.Expression.isFree ifz f
+;
+
 fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
   let
     val TyVariable_id (w, _) = (#field_x ifz)
@@ -293,10 +303,8 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
         (Truth.Expression.Expression.isFree ifz A)
           orelse (Huge.Col.Expression.isFree ifz ty)
           orelse isV y orelse isV x orelse recPrf p
-    | PComprAx_prf bphi =>
-        TLBound_isFree TClass Truth.Expression.isFree ifz bphi
-    | PEpsChoiceAx_prf bphi =>
-        TLBound_isFree TClass Truth.Expression.isFree ifz bphi
+    | PComprAx_prf bphi => Fm_TyBound_isFree ifz bphi
+    | PEpsChoiceAx_prf bphi => Fm_TyBound_isFree ifz bphi
     | PEpsIndAx_prf K => Class.Expression.isFree ifz K
     | PPowSetAx_prf A => Class.Expression.isFree ifz A
     (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
@@ -524,15 +532,6 @@ fun Theory_Expression_isFree
 Theory.Expression.isFree_ref := Theory_Expression_isFree;
 
 
-(* [WHY] D4 (docs/PLAN_4_BINDERS.md): one binder payload for every binder. The untyped
-   Fm_LBound_isFree and Fm_LBound_simSubst are replaced by these typed versions, defined here so
-   that the class functions below can use them. *)
-fun Fm_TyBound_isFree (ifz:isFree.state) (b_vty_B:Fm_TyBound_t) : bool =
-  case b_vty_B of
-    Fm_TyBound_id (TyBound_id (vty, f)) =>
-      if vty = (#field_x ifz) then false
-      else Truth.Expression.isFree ifz f
-;
 
 fun LPredicate_isFree
   (ifz:isFree.state)

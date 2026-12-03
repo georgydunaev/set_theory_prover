@@ -39,7 +39,7 @@ fun main () : unit =
 
     (* Fact 3: Class comprehension {x | Bot} uses LVariable_id (Class variable binder) *)
     val emptyCompr =
-      EInject (HC (CpKappa (FmClassBound (LBound_id (LVariable_id vx, FBot)))))
+      EInject (HC (CpKappa (ClassBound vx FBot)))
     val isKappaWithX =
       case emptyCompr of
         EInject (HC (CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), b))))) =>

@@ -579,7 +579,7 @@ fun Class v f = CKappa (EInject (HQuote (Fm_LBound_id (LBind v (EInject (HQuote 
 (**
 (for "'Class_Truth_FUNEX" variant of the implementation)
 **)
-fun Class v f = CKappa (FmClassBound (LBind v ((*EInject*) ((*HQuote*) f))));
+fun Class (LVariable_id v) f = CKappa (ClassBound v f);
 
 (*
 erpxE_LBound_Expre
@@ -605,8 +605,8 @@ fun Class_new v f = (
   )))
 );
 *)
-fun Eps   v f =   CEps (FmClassBound (LBind v f));
-fun Iota  v f =  CIota (FmClassBound (LBind v f));
+fun Eps   (LVariable_id v) f =   CEps (ClassBound v f);
+fun Iota  (LVariable_id v) f =  CIota (ClassBound v f);
 
 val EmptySet    = CEmptySet   ;
 fun Power t     = CPower t    ;

@@ -1227,14 +1227,14 @@ It is assumed, that the user knows what he wants.
 (** (W in {W|phi}) <-> ((W set)/\(phi)) **)
 (*fun ComprAx_Stmt_Expression (W':LVariable)(phi:Truth.Expression) : Stmt.Expression =*)
 fun ComprAx_Stmt_Expression
-  (bphi:Truth.Expression(*REJ4.Expression*) LBound)
+  (bphi:Fm_TyBound_t)
   : Stmt.Expression =
   case bphi of
-  (**fun  LBind x y = ( LBound_id ((**AnyBind**) (x,y))); *)
-    (LBound_id ((**AnyBind**) ((LVariable_id W'), ((*EInject*) ((*HQuote*) phi))))) =>
+    Fm_TyBound_id (TyBound_id (TyVariable_id (W', ty), phi)) =>
+  if ty <> TClass then ERROR "ComprAx: comprehension binds a variable of type Class" else
   let
     val W = CEVar W';
-    val f = (Iff (In W (CKappa ((*EInject*) ((*HQuote*) (FmClassBound bphi))))) (And (Set W) phi))
+    val f = (Iff (In W (CKappa bphi)) (And (Set W) phi))
   in
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) (f)
   end

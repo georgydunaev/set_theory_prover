@@ -544,7 +544,7 @@ struct
             SOME (_, _, th) => eq_sym env th
           | NONE =>
         case (s, t) of
-            (EInject (HC (CpKappa fb1)), EInject (HC (CpKappa fb2))) => let val b1 = LBoundOfFm fb1 val b2 = LBoundOfFm fb2 in
+            (EInject (HC (CpKappa fb1)), EInject (HC (CpKappa fb2))) => let val b1 = fb1 val b2 = fb2 in
               kappa_cong env (s, b1) (t, b2) end
           | (EIf (p, a, b), EIf (p', a', b')) => if_cong env (p, a, b) (p', a', b')
           | _ =>
@@ -600,9 +600,9 @@ struct
     (* G |- { w | psi } = { w' | psi' }   by extensionality *)
     and kappa_cong (env: env) (k1, b1) (k2, b2) : Thm =
       let
-        fun binder (LBound_id (LVariable_id w, _)) = w
+        fun binder (Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), _))) = w
         (* |- (a in K) <-> ((a set) /\ psi[a/w]) *)
-        fun compr_at a (b: Truth.Expression LBound) =
+        fun compr_at a (b: Fm_TyBound_t) =
           inst (lo_class (EVar a)) (DefGen.close_forall_direct (binder b) (ComprAx b))
         fun sub_var th =
           case #2 (lhs_rhs_iff th) of

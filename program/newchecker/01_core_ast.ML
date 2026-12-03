@@ -2136,14 +2136,10 @@ val CHOn : Class.Expre = CHSymClass "On" [];
 val CHOmega : Class.Expre = CHSymClass "Omega" [];
 
 (* Functional & Binder symbols (Stage 1b: Class.Expre): *)
-(* [WHY] D4 (docs/PLAN_4_BINDERS.md): comprehension, eps and iota carry the same binder payload as
-   the quantifiers, a typed variable and a body; an untyped binder is the case of type Class.
-   FmClassBound builds that payload from the untyped form (x, body) still used by most callers;
-   LBoundOfFm reads it back. *)
-fun FmClassBound (LBound_id (LVariable_id x, phi)) : Fm_TyBound_t =
+(* [WHY] D4 (docs/PLAN_4_BINDERS.md): every binder carries the same payload, a typed variable and
+   a body; an untyped binder is the case of type Class.  ClassBound x phi builds it. *)
+fun ClassBound (x : Variable) (phi : Truth.Expression) : Fm_TyBound_t =
   Fm_TyBound_id (TyBound_id (TyVariable_id (x, TClass), phi));
-fun LBoundOfFm (Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), phi)) : Fm_TyBound_t) =
-  LBound_id (LVariable_id x, phi);
 
 val CHKappa    : Fm_TyBound_t -> Class.Expre = HC o CpKappa;
 val CHEps      : Fm_TyBound_t -> Class.Expre = HC o CpEps;
@@ -2426,7 +2422,7 @@ sig
   val MP : Thm -> Thm -> Thm
   val IffDef : Truth.Expression -> Truth.Expression -> Thm
   val EqDef : LVariable -> LVariable -> Thm
-  val ComprAx : (Truth.Expression LBound) -> Thm
+  val ComprAx : Fm_TyBound_t -> Thm
   val EpsIndAx : Class.Expression -> Thm
   val PowSetAx : Class.Expression -> Thm
   val PowDef : LVariable -> Class.Expression -> Thm

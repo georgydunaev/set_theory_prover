@@ -118,9 +118,9 @@ struct
         val th_eq = unfold cert args
         val (lhs, rhs, bphi) =
           case eqParts (concl th_eq) of
-              SOME (l, r as EInject (HC (CpKappa fb))) => (l, r, LBoundOfFm fb)
+              SOME (l, r as EInject (HC (CpKappa fb))) => (l, r, fb)
             | _ => raise DefGenError ("elem_iff " ^ name ^ ": definiens is not a class comprehension")
-        val LBound_id (LVariable_id w, _) = bphi
+        val Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), _)) = bphi
         (* z in F(args) <-> z in K *)
         val th_lis = LeftInSoundAx (fresh_lvar ()) (fresh_lvar ()) (fresh_lvar ())
         val th_in_eq = inst (lo_class z) (MP th_eq (inst_all th_lis [lhs, rhs]))

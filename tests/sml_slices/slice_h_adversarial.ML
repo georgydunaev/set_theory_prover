@@ -73,7 +73,7 @@ struct
     ("Credo on a statement that is not (F, [] |- Holds(S))",
        fn () => Thm.Credo (Thm.A13 ectx)),
     ("ComprAx with a reflective formula",
-       fn () => Thm.ComprAx (LBound_id (LVariable_id vx, metaFm))),
+       fn () => Thm.ComprAx (ClassBound vx metaFm)),
     ("IfTrueAx with a reflective condition",
        fn () => Thm.IfTrueAx metaFm x y),
     ("SigmaAx: substitution that would capture",

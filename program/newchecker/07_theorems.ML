@@ -171,8 +171,8 @@ sig
   val A13 : Ctx.Expression -> Thm
 
   (* MK/NBG axioms *)
-  val ComprAx : Truth.Expression LBound -> Thm
-  val EpsChoiceAx : Truth.Expression LBound -> Thm
+  val ComprAx : Fm_TyBound_t -> Thm
+  val EpsChoiceAx : Fm_TyBound_t -> Thm
   val EpsIndAx : Class.Expression -> Thm
   val PowSetAx : Class.Expression -> Thm
   val HeredityAx : LVariable -> LVariable -> Thm
@@ -346,7 +346,7 @@ struct
   fun EqDef (A':LVariable) (B':LVariable) : Thm = (EqDef_Stmt_Expression A' B', EqDef_prf A' B');
   **)
   fun EqDef (A':LVariable) (B':LVariable) : Thm = (KernelDefinitions.lookup_stmt "DefClassEq" [A', B'], EqDef_prf A' B');
-  fun ComprAx (bphi as LBound_id (_, phi) : Truth.Expression(*REJ4.Expression*) LBound) : Thm =
+  fun ComprAx (bphi as Fm_TyBound_id (TyBound_id (_, phi)) : Fm_TyBound_t) : Thm =
     if KernelDefinitions.is_object_level_fm0 phi then
       (ComprAx_Stmt_Expression bphi, ComprAx_prf bphi)
     else
@@ -551,7 +551,66 @@ struct
          (case KernelDefinitions.def_unchecked_assumption (KernelDefinitions.lookup_cert nm) of
             NONE => true
           | SOME _ => false)
-     | _ => true)
+     (* [WHY] no catch-all: every rule is listed, so a new rule must be classified here.  The
+        logical and structural rules, the axioms and the checked definitions belong to T (D7). *)
+     | PWeakening_prf _ => true
+     | PWeak_prf _ => true
+     | PInCtx_prf _ => true
+     | PA0_prf _ => true
+     | PA1_prf _ => true
+     | PA2_prf _ => true
+     | PA3_prf _ => true
+     | PA4_prf _ => true
+     | PA5_prf _ => true
+     | PA6_prf _ => true
+     | PA7_prf _ => true
+     | PA8_prf _ => true
+     | PA9_prf _ => true
+     | PA10_prf _ => true
+     | PA11_prf _ => true
+     | PA12_prf _ => true
+     | PA13_prf _ => true
+     | PInT_prf _ => true
+     | PMP_prf _ => true
+     | PIdent_prf _ => true
+     | PCut_prf _ => true
+     | PAnd1L_prf _ => true
+     | PAnd2L_prf _ => true
+     | PAndR_prf _ => true
+     | POr1R_prf _ => true
+     | POr2R_prf _ => true
+     | POrL_prf _ => true
+     | PImplL_prf _ => true
+     | PImplR_prf _ => true
+     | PNegL_prf _ => true
+     | PNegR_prf _ => true
+     | PForaL_prf _ => true
+     | PExisR_prf _ => true
+     | PForaR_prf _ => true
+     | PExisL_prf _ => true
+     | PComprAx_prf _ => true
+     | PEpsIndAx_prf _ => true
+     | PPowSetAx_prf _ => true
+     | PIffDef_prf _ => true
+     | PLeftInSoundAx_prf _ => true
+     | PRightInSoundAx_prf _ => true
+     | PHeredityAx_prf _ => true
+     | PSizeLimAx_prf _ => true
+     | PCardLessOrderAx_prf _ => true
+     | PPairSetAx_prf _ => true
+     | PIfTrueAx_prf _ => true
+     | PIfFalseAx_prf _ => true
+     | PSigmaAx_prf _ => true
+     | PSigmaClassAx_prf _ => true
+     | PZetaAx_prf _ => true
+     | PZetaClassAx_prf _ => true
+     | PBinderDef_prf _ => true
+     | PEpsChoiceAx_prf _ => true
+     | POmegaSetAx_prf => true
+     | PVUniverseAx_prf => true
+     | PTarskiAx_prf => true
+     | PUnionSetAx_prf => true
+    )
     andalso List.all is_T_derivation (prev_proofs pp);
 
   fun InT_guard (p1 : Prf) : unit =
@@ -568,7 +627,7 @@ struct
   fun BinderDef name x phi aux : Thm =
     (BinderDef_Stmt_Expression name x phi aux, BinderDef_prf name x phi aux);
 
-  fun EpsChoiceAx (bphi as LBound_id (_, phi) : Truth.Expression LBound) : Thm =
+  fun EpsChoiceAx (bphi as Fm_TyBound_id (TyBound_id (_, phi)) : Fm_TyBound_t) : Thm =
     if KernelDefinitions.is_object_level_fm0 phi then
       (EpsChoiceAx_Stmt_Expression bphi, EpsChoiceAx_prf bphi)
     else
@@ -628,7 +687,7 @@ struct
     | PForaR_prf (A,y,x,ty,p) => ForaR_Stmt_Expression A y x ty (derive p)
     | PExisL_prf (A,y,x,ty,p) => ExisL_Stmt_Expression A y x ty (derive p)
     (** Axioms **)
-    | _ => case p of  PComprAx_prf (bphi as LBound_id (_, phi)) =>
+    | _ => case p of  PComprAx_prf (bphi as Fm_TyBound_id (TyBound_id (_, phi))) =>
         if KernelDefinitions.is_object_level_fm0 phi then
           ComprAx_Stmt_Expression bphi
         else
@@ -745,7 +804,7 @@ struct
     | PForaR_prf (A,y,x,ty,p) => ForaR A y x ty (check p)
     | PExisL_prf (A,y,x,ty,p) => ExisL A y x ty (check p)
     (** Axioms **)
-    |  PComprAx_prf (bphi as LBound_id (_, phi)) =>
+    |  PComprAx_prf (bphi as Fm_TyBound_id (TyBound_id (_, phi))) =>
         if KernelDefinitions.is_object_level_fm0 phi then
           ComprAx bphi
         else
@@ -1071,7 +1130,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
     in
       (newthm, (acc, newthm, maxln+ln+1)::(h1 @ h2))
     end)
-  | PComprAx_prf (bphi as LBound_id (_, phi)) =>
+  | PComprAx_prf (bphi as Fm_TyBound_id (TyBound_id (_, phi))) =>
       if KernelDefinitions.is_object_level_fm0 phi then
         (ComprAx bphi, [])
       else
@@ -1170,7 +1229,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PMP_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
       | PCut_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
       | PImplL_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
-      | PComprAx_prf (LBound_id (_, phi)) =>
+      | PComprAx_prf (Fm_TyBound_id (TyBound_id (_, phi))) =>
           if KernelDefinitions.is_object_level_fm0 phi then true
           else raise (excErr "syntacticVerifyPass: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
       | PEpsIndAx_prf _ => true
@@ -1223,7 +1282,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PVUniverseAx_prf => true
       | PTarskiAx_prf => true
       | PUnionSetAx_prf => true
-      | PEpsChoiceAx_prf (LBound_id (_, phi)) => KernelDefinitions.is_object_level_fm0 phi
+      | PEpsChoiceAx_prf (Fm_TyBound_id (TyBound_id (_, phi))) => KernelDefinitions.is_object_level_fm0 phi
       | PSigmaAx_prf (phi, t, _) =>
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 t
       | PSigmaClassAx_prf (a, t, _) =>

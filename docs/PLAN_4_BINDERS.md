@@ -74,7 +74,9 @@ Examples: `∃≤1 x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) → x = y)`; `∃! x.P 
   `PIotaDef_prf` retired (commented in `typetheory.ML`); `eq_subst.ML` unfolds every defined
   formula binder generically. Entry 3.121 keeps its name `RulDescriptionBinder` (a rule entry whose
   witness is `BinderDef "DefDescription"`); the reflective schemata 4.04 and 4.05 are unchanged.
-- E open: remove `LVariable` from binder construction (`FmClassBound` callers in the library,
-  `ComprAx`/`EpsChoiceAx` arguments), keep it only for definition parameters.
+- E done 2026-12-03: `FmClassBound`/`LBoundOfFm` removed; `ComprAx`, `EpsChoiceAx` and their
+  proof terms take the binder payload `Fm_TyBound_t` (built with `ClassBound x phi`) and refuse a
+  bound variable not of type Class. `LVariable` remains only for definition parameters
+  (`extra_bound`, `def_vars`) and the legacy `LPredicate` code (D4 rest).
 - Later: binder definitions with class parameters (bounded quantifiers, `{f(x) | x ∈ A}`,
   indexed unions); a catalogue entry per binder definition.

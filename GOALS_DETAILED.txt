@@ -271,6 +271,20 @@ How to tell it is achieved.
     mathematician from outside the project states and checks one small new lemma using only the
     manual, and the result is recorded.
 
+Natural language keeps the metalevels apart (operator, 2026-12-03). The proof assistant
+distinguishes the object level from the metalevel, and its sentences in words must do the same: a
+formula ("if α then β", "α implies β") is never written like a statement about derivations ("if α
+has been derived, then β may be derived"), and "and" between a formula and a side condition is
+not read as a conjunction. The rules for the plain-words rows are in the header of
+docs/plain_words.txt.
+  Check now: every plain-words row of a rule speaks of derivations, every other row reads its one
+  formula (review of docs/plain_words.txt, 2026-12-03).
+  Ideal, not a goal for now (to be taken up when both kernels are stable): every sentence in
+  natural language on the site and in the book has exactly one reading as a statement of one of
+  the proof assistants, written next to it, and that statement is checked. A first step would be
+  a controlled English for the plain-words rows that the parser reads back into the entry's
+  formula.
+
 Tickets: #8097, #8107, #8122 (a design note first; nothing is built yet).
 
 

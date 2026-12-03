@@ -80,9 +80,8 @@ struct
     fun where_class (a: Class.Expression) (t: Class.Expression) (x: Variable) (z: Variable) : Class.Expression =
       if free_in_class x t then raise LetSubstError "where_class: x occurs free in t"
       else
-        EInject (HC (CpKappa (FmClassBound (LBound_id (LVariable_id z,
-          Exis (TyVariable_id (x, TClass))
-            (hp (TpAnd (EInject (HPEq (EVar x, t)), hp (TpIn (EVar z, a))))))))))
+        EInject (HC (CpKappa (ClassBound z (Exis (TyVariable_id (x, TClass))
+            (hp (TpAnd (EInject (HPEq (EVar x, t)), hp (TpIn (EVar z, a)))))))))
 
     (* ---------- where they meet ----------
        |- (exists x, ((x = t) /\ phi)) <-> phi[t/x]     (x not free in t; phi object-level)

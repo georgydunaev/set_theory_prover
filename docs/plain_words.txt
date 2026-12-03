@@ -3,48 +3,53 @@
 # Read by html_generator.ML (plain_words_table); an unknown entry name stops the export.
 # Rules: say what the formula means, in ordinary words, without claiming more than the formula.
 # The status of the entry (proved, assumed, defined) is shown in its own row; do not repeat it here.
+# Keep the metalevels apart (operator, 2026-12-03). An axiom, definition or theorem row reads its
+# one formula: "if ... then" and "implies" are the implication inside the formula, "and", "or",
+# "not" its connectives; such a row never speaks of deriving or concluding. A rule row speaks of
+# derivations: its premises "have been derived", its conclusion "may be derived", and the formulas
+# it names are in quotation marks. "Derivable in a theory" is the reflected statement Holds.
 
 @ AxmPropWeakening | 1.01
-If α is true, then α follows from any further assumption β.
+If α, then: if β, then α.
 
 @ AxmPropFrege | 1.02
-If γ follows from α and β, and β follows from α, then γ follows from α alone.
+If α implies "β implies γ", then: if α implies β, then α implies γ.
 
 @ AxmPropConjLeft | 1.03
-From "α and β" one may conclude α.
+If α and β, then α.
 
 @ AxmPropConjRight | 1.04
-From "α and β" one may conclude β.
+If α and β, then β.
 
 @ AxmPropConjIntro | 1.05
-From α and β one may conclude "α and β".
+If α, then: if β, then "α and β".
 
 @ AxmPropDisjLeft | 1.06
-From α one may conclude "α or β".
+If α, then "α or β".
 
 @ AxmPropDisjRight | 1.07
-From β one may conclude "α or β".
+If β, then "α or β".
 
 @ AxmPropDisjElim | 1.08
-If γ follows from α and also from β, then γ follows from "α or β".
+If α implies γ, then: if β implies γ, then "α or β" implies γ.
 
 @ AxmPropNegElim | 1.09
-A formula and its negation together give a contradiction.
+If not α, then α implies falsity.
 
 @ AxmPropNegIntro | 1.10
-If α leads both to β and to "not β", then α is false.
+If α implies β, then: if α implies "not β", then not α.
 
 @ AxmPropExFalso | 1.11
-From a contradiction anything follows.
+Falsity implies any formula α.
 
 @ AxmPropExcludedMiddle | 1.12
-Every formula is either true or false.
+For any formula α: α or not α.
 
 @ AxmPropVerum | 1.13
 "True" holds.
 
 @ RulModusPonens | 1.14
-From α and "α implies β" one may conclude β.
+If α has been derived and "α implies β" has been derived, then β may be derived.
 
 @ DefIff | 1.15
 "α if and only if β" means that each of them implies the other.
@@ -53,19 +58,19 @@ From α and "α implies β" one may conclude β.
 There is at least one class.
 
 @ RulForallInstantiation | 2.02
-What holds for every x holds for any particular term t.
+If φ holds for every x, then φ holds for any term t that is free for x in φ.
 
 @ RulExistsInstantiation | 2.03
-If a formula holds for a particular term t, then it holds for some x.
+If φ holds for a term t that is free for x in φ, then φ holds for some x.
 
 @ RulForallAbstraction | 2.04
-If β implies α and x does not occur free in β, then β implies "α for every x".
+If "β implies α" has been derived and x does not occur free in β, then "β implies that α holds for every x" may be derived.
 
 @ RulExistsAbstraction | 2.05
-If α implies β and x does not occur free in β, then "α for some x" implies β.
+If "α implies β" has been derived and x does not occur free in β, then "if α holds for some x, then β" may be derived.
 
 @ RulGeneralisation | 2.06
-What has been proved without assumptions about x holds for every x.
+If α has been derived without assumptions that mention x, then "α holds for every x" may be derived.
 
 @ RulClassComprehension | 3.01
 Something is an element of the class {x | φ} exactly when it is a set and satisfies φ.
@@ -281,7 +286,7 @@ Every set is an element of some universe that is a set.
 If K is transitive and every subset of A that is an element of K lies in A, then K is contained in A.
 
 @ RulSoundnessOfFullTheory | 3.72
-Everything provable in 𝘍 is true in the intended model.
+If 𝘍 derives that a statement is derivable, then the statement itself may be derived.
 
 @ StmSemanticCompletenessOfFullTheory | 3.73
 Everything true in the intended model is provable in 𝘍.
@@ -368,7 +373,7 @@ The power class of K consists of all subsets of K.
 The union of a set is a set.
 
 @ RulOmnis | 3.101
-Whatever can be derived in any theory, 𝘍 can derive that it is derivable.
+If a statement has been derived in a theory, then it may be derived in 𝘍 that the statement is derivable in that theory.
 
 @ DefFirstProjection | 3.102
 pr1(L) is the class of all a whose first-coordinate tag lies in L; for a pair (A, B) this is A.
@@ -455,7 +460,7 @@ Gödel's second incompleteness theorem: if 𝘛 is consistent, it cannot prove i
 If some set has a property, the choice symbol names one such set.
 
 @ RulInT | 3.120
-A derivation in 𝘘 that does not use the reflection rules is also a derivation in 𝘛.
+If a statement has been derived in 𝘍 without the reflection rules and without unchecked postulates, then the same statement may be derived in 𝘛.
 
 @ RulDescriptionBinder | 3.121
 If exactly one class has a property, the description symbol names it; otherwise it names the empty class.

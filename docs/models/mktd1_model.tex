@@ -389,16 +389,23 @@ signature.
 \item[\textbf{D7.}] \textbf{Where the axioms are stated.} The kernel states every axiom in $\F$,
 not in $\T$, and has the rule $\mathsf{InT}$ (3.120) instead of $\mathsf{Ext}$: from
 $(\F,\Gamma\vdash\varphi)$, derived without $\mathsf{Omnis}$, $\mathsf{Credo}$ and the unchecked
-postulates, it derives $(\T,\Gamma\vdash\varphi)$; the kernel checks the whole proof of the
-premise. Both formulations derive the same statements: replacing $\F$ by $\T$ in such a derivation
-gives a derivation in $\T$, and conversely $\mathsf{Ext}$ is not needed because the axioms are
-already stated in $\F$. Decided by the operator on 2026-12-03.
+postulates, it derives $(\T,\Gamma\vdash\varphi)$. The kernel checks the whole proof of the
+premise against an explicit list of the rules that belong to $\T$. \emph{Why the two formulations
+agree} (an argument, not checked by a program): in both, every rule other than $\mathsf{Omnis}$,
+$\mathsf{Credo}$, $\mathsf{Ext}$ and $\mathsf{InT}$ keeps the theory of its premises, and the
+kernel's axioms are the axioms of $\T$; so writing $\T$ for $\F$ in a derivation accepted by
+$\mathsf{InT}$ gives a derivation in $\T$, and a derivation in $\T$ followed by $\mathsf{Ext}$ is,
+in the kernel, the same derivation in $\F$. The argument depends on the kernel implementing
+these rules as described. $\mathsf{InT}$ is needed only for statements \emph{about} $\T$: with
+$\mathsf{Omnis}$ it gives $\Holds(\T,\Gamma\vdash\varphi)$, as used in the incompleteness
+statements 5.01 and 5.02; ordinary mathematics in $\F$ does not use it, and no proof of the
+library uses it yet. Decided by the operator on 2026-12-03.
 
 \item[\textbf{D4.}] \textbf{Three variable wrappers.} Since 2026-12-03 every binder carries the
 same payload $(x{:}A).\varphi$ (\code{Fm\_TyBound\_t}); the second binder form is gone. Still
 left: besides \code{Variable\_t} and \code{TyVariable}$=(x,A)$, the wrapper \code{LVariable}
-remains for definition parameters and as the input of the builder \code{FmClassBound} used by
-older library code. \emph{Model:} one kind of variable. In progress.
+remains only for the parameters of definitions; comprehension and $\varepsilon$ take the binder
+payload directly. \emph{Model:} one kind of variable. In progress (definition parameters).
 
 \item[\textbf{D5.}] \textbf{Substitution and let are eliminated in one step.} The axioms $\sigma$
 and $\zeta$ rewrite a whole node through the implicit substitution, and only for object-level

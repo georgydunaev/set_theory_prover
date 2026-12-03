@@ -507,7 +507,7 @@ struct
                in
                  case rest3 of
                    TOK_RBRACE :: rest4 =>
-                     (EInject (HC (CpKappa (FmClassBound (LBound_id (LVariable_id v, phi))))), rest4)
+                     (EInject (HC (CpKappa (ClassBound v phi))), rest4)
                  | _ => raise AnsiiParseError "Expected '}' closing class comprehension {x | phi}"
                end
            | _ => raise AnsiiParseError "Not a comprehension"
@@ -644,7 +644,7 @@ struct
           val rest2 = consumeOptionalBinderSep rest1
           val (phi, rest3) = parseTruthExpr rest2
         in
-          (EInject (HC (CpEps (FmClassBound (LBound_id (LVariable_id v, phi))))), rest3)
+          (EInject (HC (CpEps (ClassBound v phi))), rest3)
         end
     | TOK_IDENT "iota" :: rest =>
         let
@@ -656,7 +656,7 @@ struct
           val rest2 = consumeOptionalBinderSep rest1
           val (phi, rest3) = parseTruthExpr rest2
         in
-          (EInject (HC (CpBinder ("Description", FmClassBound (LBound_id (LVariable_id v, phi))))), rest3)
+          (EInject (HC (CpBinder ("Description", (ClassBound v phi)))), rest3)
         end
     | TOK_IDENT s :: rest =>
         if s = "THEN" orelse s = "ELSE" orelse s = "FI"

@@ -93,8 +93,8 @@ local
   fun omega_ind v phi th_base sv th_step =
     let
       val a = EVar va
-      val b = LBound_id (LVariable_id va, And (In a om) (phi a))
-      val Q = CKappa (FmClassBound b)
+      val b = (ClassBound va (And (In a om) (phi a)))
+      val Q = CKappa (b)
       val q_iff = allI va (ComprAx b)
       fun q_at t = allE q_iff [t]
       val th_e = bwd (q_at emp) (andI (in_set th_emp_in_omega) (andI th_emp_in_omega th_base))
@@ -174,8 +174,8 @@ local
   val n = EVar vn
   val x = EVar vx
   fun cmp t = Fa vn (Impl (In n om) (Or (In n t) (Sub t n)))
-  val bK = LBound_id (LVariable_id va, Impl (In a on) (cmp a))
-  val eK = CKappa (FmClassBound bK)
+  val bK = (ClassBound va (Impl (In a on) (cmp a)))
+  val eK = CKappa (bK)
   val k_iff = allI va (ComprAx bK)
   fun k_at t = allE k_iff [t]
 
@@ -327,8 +327,8 @@ local
       val th_X_on = andE1 (andE2 th_inf)
       val th_nomax = andE2 (andE2 th_inf)
       (* X' = {x | x in X /\ ~(f(x) = m)} *)
-      val bX' = LBound_id (LVariable_id vx, And (In x X) (Neg (Eq (vof f x) m)))
-      val X' = CKappa (FmClassBound bX')
+      val bX' = (ClassBound vx (And (In x X) (Neg (Eq (vof f x) m))))
+      val X' = CKappa (bX')
       val x'_iff = allI vx (ComprAx bX')
       fun x'_at t = allE x'_iff [t]
       fun x'_intro thTX thNeq = let val (t, _) = dest_in (concl thTX) in bwd (x'_at t) (andI (in_set thTX) (andI thTX thNeq)) end
@@ -673,8 +673,8 @@ local
     end
 
   (* ---------------- L4b: the identity on omega ---------------- *)
-  val bI = LBound_id (LVariable_id vp, Ex vk (And (In k om) (Eq p (pr (k, k)))))
-  val eI = CKappa (FmClassBound bI)
+  val bI = (ClassBound vp (Ex vk (And (In k om) (Eq p (pr (k, k))))))
+  val eI = CKappa (bI)
   val opair_inj_l = EqSubst.freshen thm_dunaev_opair_injective
   (* gl |- c in omega  ==>  gl |- (c, c) in I *)
   fun pair_in_I thC =

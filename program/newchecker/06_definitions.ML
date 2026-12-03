@@ -1317,10 +1317,7 @@ val def_power_class_cert : KernelDefinitions.def_cert =
       lhs = fn [K] => EInject (CHPower K)
              | _ => raise (excErr "DefPowerClass: arity mismatch"),
       rhs = fn [K] => (fn [LVariable_id x] =>
-        EInject (HC (CpKappa (FmClassBound (LBound_id (
-          LVariable_id x,
-          EInject (HPSub (EVar x, K))
-        )))))
+        EInject (HC (CpKappa (ClassBound x (EInject (HPSub (EVar x, K))))))
        | _ => raise (excErr "DefPowerClass: extra_bound mismatch"))
        | _ => raise (excErr "DefPowerClass: params mismatch")
     }
@@ -1337,7 +1334,7 @@ val def_power_class_cert : KernelDefinitions.def_cert =
    ------------------------------------------------------------------------------------------ *)
 
 (* the binder of the comprehension {vx | cofo} *)
-fun mkka (vx : Variable) (cofo : Truth.Expression) = FmClassBound (LBound_id (LVariable_id vx, cofo));
+fun mkka (vx : Variable) (cofo : Truth.Expression) = (ClassBound vx cofo);
 
 val eOmega : Class.Expression = EInject (CHOmega);
 val eOn : Class.Expression = EInject (CHOn);
@@ -1393,8 +1390,8 @@ val def_empty_set_cert : KernelDefinitions.def_cert =
       params = [],
       extra_bound = [LVariable_id vx],
       lhs = fn _ => EInject (CHEmptySet),
-      rhs = fn _ => (fn [lvx] =>
-        EInject (HC (CpKappa (FmClassBound (LBound_id (lvx, EInject (HP TpBot))))))
+      rhs = fn _ => (fn [LVariable_id x0] =>
+        EInject (HC (CpKappa (ClassBound x0 (EInject (HP TpBot)))))
        | _ => raise (excErr "DefEmptySet: extra_bound mismatch"))
     }
   end;
@@ -1410,8 +1407,8 @@ val def_universal_class_cert : KernelDefinitions.def_cert =
       params = [],
       extra_bound = [LVariable_id vx],
       lhs = fn _ => EInject (CHSets),
-      rhs = fn _ => fn [lvx] =>
-        EInject (HC (CpKappa (FmClassBound (LBound_id (lvx, EInject (HP TpTop))))))
+      rhs = fn _ => fn [LVariable_id x0] =>
+        EInject (HC (CpKappa (ClassBound x0 (EInject (HP TpTop)))))
        | _ => raise (excErr "DefUniversalClass: arity mismatch")
     }
   end;
@@ -1477,10 +1474,7 @@ val def_class_of_ordinals_cert : KernelDefinitions.def_cert =
       extra_bound = [LVariable_id vw],
       lhs = fn _ => EInject (CHOn),
       rhs = fn _ => (fn [LVariable_id w] =>
-        EInject (HC (CpKappa (FmClassBound (LBound_id (
-          LVariable_id w,
-          EInject (HPOrd (EVar w))
-        )))))
+        EInject (HC (CpKappa (ClassBound w (EInject (HPOrd (EVar w))))))
        | _ => raise (excErr "DefClassOfOrdinals: extra_bound mismatch"))
     }
   end;
@@ -1498,16 +1492,13 @@ val def_unary_union_cert : KernelDefinitions.def_cert =
       lhs = fn [K] => EInject (CHUnion K)
              | _ => raise (excErr "DefUnaryUnion: arity mismatch"),
       rhs = fn [K] => (fn [LVariable_id x, LVariable_id y] =>
-        EInject (HC (CpKappa (FmClassBound (LBound_id (
-          LVariable_id x,
-          EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (
+        EInject (HC (CpKappa (ClassBound x (EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (
             TyVariable_id (y, TClass),
             EInject (HP (TpAnd (
               EInject (HP (TpIn (EVar y, K))),
               EInject (HP (TpIn (EVar x, EVar y)))
             )))
-          )))))
-        )))))
+          )))))))))
        | _ => raise (excErr "DefUnaryUnion: extra_bound mismatch"))
        | _ => raise (excErr "DefUnaryUnion: params mismatch")
     }
@@ -1526,16 +1517,13 @@ val def_unary_intersection_cert : KernelDefinitions.def_cert =
       lhs = fn [K] => EInject (CHInter K)
              | _ => raise (excErr "DefUnaryIntersection: arity mismatch"),
       rhs = fn [K] => (fn [LVariable_id x, LVariable_id y] =>
-        EInject (HC (CpKappa (FmClassBound (LBound_id (
-          LVariable_id x,
-          EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (
+        EInject (HC (CpKappa (ClassBound x (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (
             TyVariable_id (y, TClass),
             EInject (HP (TpImpl (
               EInject (HP (TpIn (EVar y, K))),
               EInject (HP (TpIn (EVar x, EVar y)))
             )))
-          )))))
-        )))))
+          )))))))))
        | _ => raise (excErr "DefUnaryIntersection: extra_bound mismatch"))
        | _ => raise (excErr "DefUnaryIntersection: params mismatch")
     }
@@ -1554,13 +1542,10 @@ val def_big_domain_cert : KernelDefinitions.def_cert =
       lhs = fn [F] => EInject (CHDom F)
              | _ => raise (excErr "DefBigDomain: arity mismatch"),
       rhs = fn [F] => (fn [LVariable_id x, LVariable_id b] =>
-        EInject (HC (CpKappa (FmClassBound (LBound_id (
-          LVariable_id x,
-          EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (
+        EInject (HC (CpKappa (ClassBound x (EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (
             TyVariable_id (b, TClass),
             EInject (HP (TpIn (EInject (CHOPair (EVar x, EVar b)), F)))
-          )))))
-        )))))
+          )))))))))
        | _ => raise (excErr "DefBigDomain: extra_bound mismatch"))
        | _ => raise (excErr "DefBigDomain: params mismatch")
     }
@@ -1586,10 +1571,7 @@ val def_value_at_arg_cert : KernelDefinitions.def_cert =
               (EInject (HP (TpIn (EInject (CHOPair (a, EVar s)), F))))
           val valu =
             EInject (CHUnion (
-              EInject (HC (CpKappa (FmClassBound (LBound_id (
-                LVariable_id s,
-                EInject (HP (TpIn (EInject (CHOPair (a, EVar s)), F)))
-              )))))
+              EInject (HC (CpKappa (ClassBound s (EInject (HP (TpIn (EInject (CHOPair (a, EVar s)), F)))))))
             ))
         in
           EIf (con, valu, eSets)
@@ -1612,14 +1594,11 @@ val def_relational_image_cert : KernelDefinitions.def_cert =
       lhs = fn [f, A] => EInject (CHImage (f, A))
              | _ => raise (excErr "DefRelationalImage: arity mismatch"),
       rhs = fn [f, A] => (fn [LVariable_id b, LVariable_id a] =>
-        EInject (HC (CpKappa (FmClassBound (LBound_id (
-          LVariable_id b,
-          Exis (TyVariable_id (a, TClass))
+        EInject (HC (CpKappa (ClassBound b (Exis (TyVariable_id (a, TClass))
             (EInject (HP (TpAnd (
               EInject (HP (TpIn (EVar a, A))),
               EInject (HPEq (EInject (CHValOf (f, EVar a)), EVar b))
-            ))))
-        )))))
+            ))))))))
        | _ => raise (excErr "DefRelationalImage: extra_bound mismatch"))
        | _ => raise (excErr "DefRelationalImage: params mismatch")
     }
@@ -1870,13 +1849,10 @@ val def_cardinality_cert : KernelDefinitions.def_cert =
         EInject (CHBinInter (
           EInject (CHOn),
           EInject (CHInter (
-            EInject (HC (CpKappa (FmClassBound (LBound_id (
-              LVariable_id a,
-              EInject (HP (TpAnd (
+            EInject (HC (CpKappa (ClassBound a (EInject (HP (TpAnd (
                 EInject (HP (TpIn (EVar a, EInject (CHOn)))),
                 EInject (HPLessEq (K, EVar a))
-              )))
-            )))))
+              )))))))
           ))
         ))
        | _ => raise (excErr "DefCardinality: extra_bound mismatch"))
@@ -2018,10 +1994,7 @@ val def_singleton_cert : KernelDefinitions.def_cert =
       lhs = fn [a] => EInject (CHSingleton a)
              | _ => raise (excErr "DefSingletonSet: arity mismatch"),
       rhs = fn [a] => (fn [LVariable_id x] =>
-        EInject (HC (CpKappa (FmClassBound (LBound_id (
-          LVariable_id x,
-          EInject (HPEq (EVar x, a))
-        )))))
+        EInject (HC (CpKappa (ClassBound x (EInject (HPEq (EVar x, a))))))
        | _ => raise (excErr "DefSingletonSet: extra_bound mismatch"))
        | _ => raise (excErr "DefSingletonSet: params mismatch")
     }
@@ -2062,13 +2035,10 @@ val def_binunion_cert : KernelDefinitions.def_cert =
       lhs = fn [A, B] => EInject (CHBinUnion (A, B))
              | _ => raise (excErr "DefBinaryUnion: arity mismatch"),
       rhs = fn [A, B] => (fn [LVariable_id x] =>
-        EInject (HC (CpKappa (FmClassBound (LBound_id (
-          LVariable_id x,
-          EInject (HP (TpOr (
+        EInject (HC (CpKappa (ClassBound x (EInject (HP (TpOr (
             EInject (HP (TpIn (EVar x, A))),
             EInject (HP (TpIn (EVar x, B)))
-          )))
-        )))))
+          )))))))
        | _ => raise (excErr "DefBinaryUnion: extra_bound mismatch"))
        | _ => raise (excErr "DefBinaryUnion: params mismatch")
     }
@@ -2087,13 +2057,10 @@ val def_bininter_cert : KernelDefinitions.def_cert =
       lhs = fn [A, B] => EInject (CHBinInter (A, B))
              | _ => raise (excErr "DefBinaryIntersection: arity mismatch"),
       rhs = fn [A, B] => (fn [LVariable_id x] =>
-        EInject (HC (CpKappa (FmClassBound (LBound_id (
-          LVariable_id x,
-          EInject (HP (TpAnd (
+        EInject (HC (CpKappa (ClassBound x (EInject (HP (TpAnd (
             EInject (HP (TpIn (EVar x, A))),
             EInject (HP (TpIn (EVar x, B)))
-          )))
-        )))))
+          )))))))
        | _ => raise (excErr "DefBinaryIntersection: extra_bound mismatch"))
        | _ => raise (excErr "DefBinaryIntersection: params mismatch")
     }
@@ -2393,13 +2360,14 @@ fun UnionSetAx_Stmt_Expression () : Stmt.Expression =
     is a set satisfying phi, by ComprAx). Nothing is said when no set satisfies phi. Stating it
     through comprehension avoids a substitution phi[eps x.phi / x] in the kernel. It is true in
     the structure of mktd1_model.tex (a choice function on the nonempty subsets of V_kappa). **)
-fun EpsChoiceAx_Stmt_Expression (bphi : Truth.Expression LBound) : Stmt.Expression =
+fun EpsChoiceAx_Stmt_Expression (bphi : Fm_TyBound_t) : Stmt.Expression =
   case bphi of
-    (LBound_id (LVariable_id x', phi)) =>
+    Fm_TyBound_id (TyBound_id (TyVariable_id (x', ty), phi)) =>
+      if ty <> TClass then ERROR "EpsChoiceAx: eps binds a variable of type Class" else
       let
         val x = CEVar x'
-        val e = CEps (FmClassBound bphi)
-        val k = CKappa (FmClassBound bphi)
+        val e = CEps bphi
+        val k = CKappa bphi
       in
         Stmt_Expression Fau (Ctx_EQuote (XCtx []))
           (Impl (Exis (TyVariable_id (x', TClass)) (And (Set x) phi)) (In e k))
@@ -2466,7 +2434,7 @@ fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: 
        fun hp p = EInject (HP p)
        val body = Exis (TyVariable_id (x, TClass))
                     (hp (TpAnd (EInject (HPEq (EVar x, t)), hp (TpIn (EVar z, A)))))
-       val rhs = EInject (HC (CpKappa (FmClassBound (LBound_id (LVariable_id z, body)))))
+       val rhs = EInject (HC (CpKappa (ClassBound z body)))
      in
        Stmt_Expression Fau (Ctx_EQuote (XCtx []))
          ((EInject (HPEq (ELet (A, lo_of_class t, x), rhs))))

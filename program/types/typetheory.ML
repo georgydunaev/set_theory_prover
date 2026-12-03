@@ -1137,7 +1137,7 @@ and
       Class_Expre sion,
       LVariable_WEXPRESSION, (**double check!**)
       Truth_Expre sion expre sion,
-      Truth_Expre sion LBound_t
+      Fm_TyBound_t  (* D4 stage E: ComprAx and EpsChoiceAx carry the common binder payload *)
     ) Prf_p
 and
   Prf_Expre =

@@ -1286,22 +1286,7 @@ fun class_comprehension_rul () = (
       )
 )))
 **)
-(FmClassBound (LBound_id ((**AnyBind**)
-      (
-        (*(LVariable_id vx)*)
-        (*(LVariable_id (IVariable_t (EVar vx)))*)
-        (LVariable_id locavari)
-      ,
-        (*
-        (EInject ((*HQuote*) ((*EInject*) (HP (TpTop)))))
-        *)
-        (EAnti 
-          (EVar
-            GlobVar.vphi
-          )
-        )
-      )
-)))
+(ClassBound locavari (EAnti (EVar GlobVar.vphi)))
 
 
         )))))
@@ -1396,18 +1381,7 @@ fun class_comprehension_meta_axm_fm () = (
         (EAnti (EVar vk))
       ,
         (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
-          (FmClassBound (LBound_id ((**AnyBind**)
-          (
-            (*
-            (LVariable_id vx)
-            *)
-            (LVariable_id locavari)
-          ,
-            (EAnti
-              (EVar vphi)
-            )
-          )
-          )))
+          (ClassBound locavari (EAnti (EVar vphi)))
         )))))
       )
       )))
@@ -4294,11 +4268,7 @@ fun family_eval_thm_entry_fm () = (
         ,
           (EInject (CHUnion (
             (EInject (HC (CpKappa
-            (FmClassBound (LBound_id
-            (
-              (LVariable_id vs)
-            ,
-              (EInject (HP (TpIn
+            (ClassBound vs (EInject (HP (TpIn
               (
                 (EInject (CHOPair (EVar vx, EVar vs)))
               ,
@@ -4306,7 +4276,6 @@ fun family_eval_thm_entry_fm () = (
               )
               )))
             )
-            ))
             )))
           )))
         )))
@@ -5767,7 +5736,7 @@ fun global_choice_rul () : Rule = (
   let
     open GlobVar;
     val concl =
-      case EpsChoiceAx_Stmt_Expression (LBound_id (LVariable_id vx, EAnti (EVar vphi))) of
+      case EpsChoiceAx_Stmt_Expression (ClassBound vx (EAnti (EVar vphi))) of
         EInject (HA (ApStmt (_, _, f))) => f
       | _ => raise (excErr "global_choice_rul: unexpected statement shape")
   in

@@ -167,10 +167,10 @@ struct
         | "RulForallAbstraction"   => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
         | "RulExistsAbstraction"   => SOME (Thm.ExisL (Fm_EQuote top) vX vX TClass (SeqKit.hyp [top] top))
         | "RulGeneralisation"      => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
-        | "RulClassComprehension"  => SOME (Thm.ComprAx (LBound_id (LVariable_id vx, top)))
+        | "RulClassComprehension"  => SOME (Thm.ComprAx (ClassBound vx top))
         | "RulSoundnessOfFullTheory"    => SOME (Thm.Credo (Thm.Omnis (Thm.A13 c0)))
         | "RulOmnis"                    => SOME (Thm.Omnis (Thm.A13 c0))
-        | "RulGlobalChoice"             => SOME (Thm.EpsChoiceAx (LBound_id (LVariable_id vx, top)))
+        | "RulGlobalChoice"             => SOME (Thm.EpsChoiceAx (ClassBound vx top))
         | "RulInT"                      => SOME (Thm.InT (Thm.A13 c0))
         | "RulDescriptionBinder"        => SOME (Thm.BinderDef "DefDescription" vx top [vz])
         | _ => NONE
