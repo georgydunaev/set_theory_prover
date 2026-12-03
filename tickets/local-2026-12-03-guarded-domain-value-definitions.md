@@ -1,6 +1,6 @@
 # Align MKTD2 domain and family values with guarded MKTD1 evaluation
 
-**State:** implemented locally; compatibility gate in progress; not submitted to GitLab
+**State:** resolved locally; compatibility gate passed; not submitted to GitLab
 **Date:** 2026-12-03
 
 Dom and ValOf were declared class operators in MKTD2 but had no registered
@@ -22,3 +22,12 @@ and absent fibre. The slice is included in verify_kernels.sh.
 The MKTD2 article and FACTBOOK state the same equations. The axiom-footprint
 file was regenerated through tools/mktd2_axiom_footprint.ML, not hand-edited.
 Jech and published site/PDF artifacts were not touched.
+
+Validation: all six slice_ac cases pass, the complete MKTD2 record/bridge chain
+passes, and the final fast kernel gate passed against revision 211b7da. A
+previous run passed every test but correctly refused its certificate because
+HEAD changed during verification; it was rerun on the stable revision. The
+full MKTD1 load also passed during this batch. The footprint was checked by
+the gate. Model TeX environments and references were checked; PDF compilation
+was unavailable because pdflatex is not installed. No claim of global model
+soundness or unconditional hierarchy formalization is made.

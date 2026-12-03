@@ -18,3 +18,7 @@ that predicate, and compare it with the MKTD1 defining formula. Do not silently
 strengthen a definition while keeping old proof terms that used its weaker
 meaning. Include the empty-domain counterexample as a regression. No proof
 transfer follows from a shared displayed Pi symbol. Jech is excluded.
+
+The record-232 source comment now explicitly calls this a pointwise section
+predicate bridge. This corrects the interpretation of the existing checked
+proof without claiming that the genuine carrier bridge has been implemented.
