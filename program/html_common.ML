@@ -153,8 +153,8 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("mu_A",           "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation (mu_A : A.Expression -> Class.Expression)", "\\mu_A"),
   ("Model",          "symbols/model-const.html", "Inner set model constant (Model)", "\\mathsf{Model}"),
   ("Class",          "symbols/class-type.html", "Default Type Class (universal conglomerate / constant-true predicate on classes)", "\\mathsf{Class}"),
-  ("Set",            "symbols/set-pred.html", "Is a set unary predicate symbol (Constructor: HP (TpSet ...))", "\\mathsf{Set}"),
-  ("set",            "symbols/set-pred.html", "Is a set unary predicate symbol (Constructor: HP (TpSet ...))", "\\mathsf{set}"),
+  ("Set",            "symbols/set-pred.html", "Is a set unary predicate symbol (Constructor: HP (TpSymbol (\"set\", ...)))", "\\mathsf{Set}"),
+  ("set",            "symbols/set-pred.html", "Is a set unary predicate symbol (Constructor: HP (TpSymbol (\"set\", ...)))", "\\mathsf{set}"),
   ("proper",         "symbols/proper-pred.html", "Is a proper class unary predicate symbol (Constructor: HP (TpSymbol (\"proper\", ...)))", "\\mathsf{proper}"),
   ("V",              "symbols/universal-class-const.html", "Universal class V constant (Constructor: HC (CpSymbol (\"Sets\", ...)))", "\\mathbf{V}"),
   ("Tr",             "symbols/trans-pred.html", "Transitivity unary predicate symbol (Constructor: HP (TpSymbol (\"Tr\", ...)))", "\\mathrm{Tr}"),
@@ -196,7 +196,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("NatModel",       "symbols/nat-model-pred.html", "Set-theoretic model of natural numbers unary predicate symbol (NatModel)", "\\mathsf{NatModel}"),
   ("Ind",            "symbols/ind-pred.html", "Is successor-inductive (Peano-inductive) unary predicate symbol (Constructor: HP (TpSymbol (\"Ind\", ...)))", "\\mathrm{Ind}"),
   ("Card",           "symbols/card-pred.html", "Is a cardinal unary predicate symbol (Constructor: HP (TpSymbol (\"Card\", ...)))", "\\mathrm{Card}"),
-  ("universe",       "symbols/universe-pred.html", "Is a Grothendieck/Tarski universe unary predicate symbol (Constructor: HP (TpUniverse ...))", "\\mathsf{universe}"),
+  ("universe",       "symbols/universe-pred.html", "Is a Grothendieck/Tarski universe unary predicate symbol (Constructor: HP (TpSymbol (\"universe\", ...)))", "\\mathsf{universe}"),
   ("LimitOrd",       "symbols/limit-ord-pred.html", "Is a nonzero limit ordinal unary predicate symbol (Constructor: HP (TpSymbol (\"LimitOrd\", ...)))", "\\mathrm{LimitOrd}"),
   ("IndexedUnionClosed", "symbols/indexed-union-closed-pred.html", "Indexed-union closure unary predicate symbol (Constructor: HP (TpSymbol (\"IndexedUnionClosed\", ...)))", "\\mathrm{IndexedUnionClosed}"),
   ("VStageLaws",     "symbols/v-stage-laws-pred.html", "Von Neumann cumulative hierarchy recursion laws predicate symbol (Constructor: HP (TpSymbol (\"VStageLaws\", ...)))", "\\mathrm{VStageLaws}"),
@@ -358,7 +358,7 @@ val shared_utf8_operators : (string * string * string * string) list = [
   (gRightTack,      "symbols/turnstile-derivability.html", "Formal derivability turnstile predicate symbol (Constructor: HP (TpHolds (ApStmt ...)))", "\\vdash"),
   ((gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal), "symbols/turnstile-derivability.html", "Gentzen horizontal inference bar separating rule premises (above) from conclusion (below)", "\\dfrac"),
   (gPrecedesAboveSingleLineEqualsSign,      "symbols/card-leq-pred.html", "Less than or equal in cardinality predicate symbol (Constructor: HP (TpSymbol (\"LessEq\", ...)))", "\\preceq"),
-  (gPrecedes,      "symbols/card-lt-pred.html", "Strictly less in cardinality predicate symbol (Constructor: HP (TpLess ...))", "\\prec"),
+  (gPrecedes,      "symbols/card-lt-pred.html", "Strictly less in cardinality predicate symbol (Constructor: HP (TpSymbol (\"Less\", ...)))", "\\prec"),
   (gIdenticalTo,      "symbols/definitional-eq.html", "Definitional / syntactic identity symbol", "\\equiv"),
   (gGreekCapGamma,          "symbols/formula-metavariables.html", ("Context variable Gamma (" ^ gGreekCapGamma ^ " : Ctx)"), "\\Gamma"),
   (gGreekCapSigma,          "symbols/sigma-binder.html", "Dependent sum binder / type constructor (Sigma)", "\\Sigma"),
@@ -386,7 +386,7 @@ val shared_utf8_operators : (string * string * string * string) list = [
   ("2",                 "symbols/numeral-2.html", "von Neumann natural number 2 = {0,1}", "2"),
   ("3",                 "symbols/numeral-3.html", "von Neumann natural number 3 = {0,1,2}", "3"),
   (gNotEqualTo,      "symbols/neq-pred.html", "Extensional inequality binary predicate symbol", "\\neq"),
-  ("=",                 "symbols/eq-pred.html", "Extensional equality binary predicate symbol (Constructor: HP (TpEq ...))", "=")
+  ("=",                 "symbols/eq-pred.html", "Extensional equality binary predicate symbol (Constructor: HP (TpSymbol (\"Eq\", ...)))", "=")
 ];
 
 fun match_prefix_list s i [] = NONE

@@ -29,7 +29,7 @@ structure SliceN_Audit =
 struct
   open GlobVar
   fun attempt (f : unit -> Thm) : bool = (ignore (f ()); true) handle _ => false
-  fun eqf (a, b) = EInject (HP (TpEq (a, b)))
+  fun eqf (a, b) = EInject (HPEq (a, b))
   fun inf (a, b) = EInject (HP (TpIn (a, b)))
   fun lv v = LVariable_id v
   val emp = EInject (CHEmptySet)

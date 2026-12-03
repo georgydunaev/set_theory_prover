@@ -504,6 +504,8 @@ val sPow      = addws gMathScriptCapP; (*https://symbl.cc/en/1D4AB/*)
    after its arguments. *)
 datatype symbol_shape = Between of string | Around of string list;
 val symbol_notation : (string * symbol_shape) list = [
+  ("Eq",          Between "="),
+  ("Less",        Between sLess),
   ("Sub",         Between sSub),
   ("LessEq",      Between sLessEq),
   ("EmptySet",    Around [sEmptySet]),

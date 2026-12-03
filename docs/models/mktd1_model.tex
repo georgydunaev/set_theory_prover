@@ -404,39 +404,26 @@ them plain is a separate, optional step.
 proof datatype contains only rules of the calculus, and a cheat proof can no longer be written at
 all; the gate checks that the three names do not compile. Nothing used them, so no untrusted
 layer was needed to hold them.
+\item[Defined notions are defined symbols (old D3).] \code{Truth\_p} and \code{Class\_p} had a
+\code{TEMPORARY} block of constructors for defined notions ($=$, set, universe, $\prec$,
+$\subseteq$, Tr, Ord, Card, \dots; $\emptyset$, $V$, $\omega$, $\mathcal{P}$, $\{a,b\}$, $(a,b)$,
+$\bigcup$, $|A|$, \dots), so each symbol was fixed in the datatype and only its meaning was a
+definition. All of them are now the generic heads \code{TpSymbol}/\code{CpSymbol} with an ASCII
+name (\code{Eq}, \code{set}, \code{universe}, \code{Less}, \dots, \code{EmptySet}, \dots,
+\code{Cardinality}), and their meaning is their registry definition (\code{DefClassEq},
+\code{DefIsSet}, \code{DefGrothendieckUniverse}, \code{DefCardLess}, \dots). The primitive
+signature is $\in$, $\{x\mid\cdot\}$ and $\varepsilon$ with the logical symbols. Each symbol is
+built by one function (\code{HP}\textit{Name}, \code{CH}\textit{Name}) and recognised by one
+(\code{destHP}\textit{Name}, \code{destCH}\textit{Name}); its glyph and shape come from one table,
+\code{symbol\_notation} in \code{libs/notation.ML} (docs/decisions.txt, ``symbol-names''). The
+kernel axioms that mention $=$, set and universe state them with these symbols. Two places treat
+equality specially and still do: congruence for an equation is proved by symmetry and
+transitivity (\code{eq\_subst.ML}), and an equation side condition is decided by syntactic
+identity (\code{08\_tactics.ML}); both recognise the symbol \code{Eq}.
 \end{description}
 
 \subsection{Open}
 \begin{enumerate}[label=\textbf{D\arabic*.},leftmargin=*]
-\item[\textbf{D3.}] \textbf{Defined notions are built-in constructors.}
-\code{Truth\_p} has, under the comment \code{TEMPORARY}, the constructors
-\code{TpSet}, \code{TpProper}, \code{TpUniverse}, \code{TpTrans}, \code{TpHereditary},
-\code{TpPowerful}, \code{TpPairful}, \code{TpTight}, \code{TpInd}, \code{TpOrd},
-\code{TpCard}, \dots, \code{TpSub}, \code{TpLess}, \code{TpLessEq}. \code{Class\_p} has \code{CpPower},
-\code{CpDom}, \code{CpUnion}, \dots. These constructors are the left-hand sides of kernel
-definitions (e.g.\ \code{TpTrans} in \code{DefTransitiveClass}, \code{types/universe\_definitions.ML}),
-so the symbol is fixed in the datatype and only its meaning is a definition. The generic
-constructors \code{TpSymbol}/\code{CpSymbol} exist for exactly this purpose. \emph{Ideal:} the primitive signature is $\{\in,\{x\mid\cdot\},\varepsilon\}$
-plus logic. Every other symbol is $\mathsf{Sym}(f,\vec v)$ with $f$ taken from the definitions
-registry. The display is generated from the definition (``define, then generate'').
-\emph{Status (operator, 2026-12-03):} decided. The primitive symbols are $\in$, $\{x\mid\cdot\}$ and $\varepsilon$ with the logical symbols; the other constructors migrate one at a time.
-\emph{Progress:} migrated to \code{TpSymbol} with their registry definitions: \code{TpTight}
-(\code{DefTightClass}); \code{TpHereditary}, \code{TpPowerful}, \code{TpPairful}
-(\code{DefHereditaryClass}, \code{DefPowerfulClass}, \code{DefPairfulClass}); \code{TpTrans},
-\code{TpInd}, \code{TpOrd}, \code{TpCard} (\code{DefTransitiveClass}, \code{DefInductiveClass},
-\code{DefOrdinalClass}, \code{DefIsCardinal}); the postfix predicates \code{TpProper},
-\code{TpSingleton} and the notions of families \code{TpFlat}, \code{TpConcentrated},
-\code{TpFamily}, \code{TpSetValued}, \code{TpInjective}, \code{TpClassFunc}, \code{TpFunc}
-(\code{TpSymbol} with the postfix flag); the infix \code{TpSub}, \code{TpLessEq} (names
-\code{Sub}, \code{LessEq}); all 2026-12-03. A symbol's name is an ASCII identifier and its glyph
-comes from one table, \code{symbol\_notation} in \code{libs/notation.ML} (docs/decisions.txt,
-``symbol-names''). The class operators of \code{Class\_p} followed on the same day: $\emptyset$, $V$, $\mathrm{On}$,
-$\omega$, $\mathcal{P}$, $\mathrm{Dom}$, $\{a\}$, $\{a,b\}$, $(a,b)$, $f[A]$, $f(a)$, $\cap$, $\cup$,
-$\bigcap$, $\bigcup$, $|A|$ are \code{CpSymbol} heads (names \code{EmptySet}, \dots,
-\code{Cardinality}) with their registry definitions; the notation table gives each its shape.
-Still built in: \code{TpEq}, \code{TpSet}, \code{TpUniverse}, \code{TpLess} (named by kernel
-axioms, migrated last).
-
 \item[\textbf{D4.}] \textbf{Three variable wrappers and two binder forms.}
 \code{Variable\_t}, \code{LVariable} (for untyped class binders, \code{LBound}) and
 \code{TyVariable}$=(x,A)$ (for typed binders, \code{TyBound}). Comprehension and descriptions use

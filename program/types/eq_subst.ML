@@ -69,9 +69,9 @@ struct
     val eq_trans_l = freshen thm_eq_trans
 
     fun lhs_rhs_eq (th: Thm) : Class.Expression * Class.Expression =
-      case concl th of
-          EInject (HP (TpEq (a, b))) => (a, b)
-        | _ => raise EqSubstError "expected an equation"
+      case eqParts (concl th) of
+          SOME (a, b) => (a, b)
+        | NONE => raise EqSubstError "expected an equation"
 
     fun lhs_rhs_iff (th: Thm) : Truth.Expression * Truth.Expression =
       case concl th of
@@ -199,11 +199,7 @@ struct
       case f of
           EInject (HP hp) =>
             (case hp of
-                 TpEq (a, b) => SOME ("TpEq", [a, b])
-               | TpLess (a, b) => SOME ("TpLess", [a, b])
-               | TpSet a => SOME ("TpSet", [a])
-               | TpUniverse a => SOME ("TpUniverse", [a])
-               | TpSymbol (s, _, vals) =>
+                 TpSymbol (s, _, vals) =>
                    (case class_args vals of SOME cs => SOME ("TpSymbol:" ^ s, cs) | NONE => NONE)
                | _ => NONE)
         | _ => NONE
@@ -216,9 +212,12 @@ struct
 
     fun def_lhs_tag (cert: KernelDefinitions.def_cert) : string option =
       case #2 (DefGen.strip_fora (KernelDefinitions.def_formula cert)) of
-          EInject (HP (TpEq (l, _))) =>
-            if KernelDefinitions.def_is_predicate cert then NONE
-            else Option.map #1 (class_head l)
+          f as EInject (HP (TpSymbol _)) =>
+            (case eqParts f of
+                 SOME (l, _) =>
+                   if KernelDefinitions.def_is_predicate cert then NONE
+                   else Option.map #1 (class_head l)
+               | NONE => NONE)
         | EInject (HP (TpIff (l, _))) =>
             if KernelDefinitions.def_is_predicate cert then Option.map #1 (pred_head l) else NONE
         | _ => NONE
@@ -443,8 +442,12 @@ struct
                        def_pair_cong env (Thm.ExisUniqDef a y) (Thm.ExisUniqDef b y)
                      else raise EqSubstError "fcong: exists! binders differ or are not of type Class"
                  | (TpIn (s, t), TpIn (s', t')) => in_cong env (s, t) (s', t')
-                 | (TpEq (s, t), TpEq (s', t')) => eq_atom_cong env (s, t) (s', t')
-                 | _ => pred_cong env p q)
+                 | _ =>
+                     (* [WHY] Equality keeps its short proof by symmetry and transitivity; since D3
+                        it is the defined symbol Eq, recognised by eqParts. *)
+                     (case (eqParts p, eqParts q) of
+                          (SOME st, SOME st') => eq_atom_cong env st st'
+                        | _ => pred_cong env p q))
           | _ => (!show_fm_ref p; !show_fm_ref q; raise EqSubstError "fcong: unsupported formula node")
 
     (* p <-> Dp,  q <-> Dq  (definitional),  Dp ~ Dq  (recursive) *)

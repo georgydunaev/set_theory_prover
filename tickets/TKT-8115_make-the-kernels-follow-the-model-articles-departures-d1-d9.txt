@@ -16,8 +16,8 @@ ticket. This issue tracks all of them; open a separate issue when work on one it
 - D2 object-level vs reflective is a predicate, not a sort. **Decided 2026-11-28**: keep the
   checking algorithm, no numbered strata. To do: the article lists D2 as an intended difference
   with this reason, not as open.
-- D3 defined notions are built-in constructors (the `TEMPORARY` block in `types/typetheory.ML`).
-  Move them to the definitions registry; removes the most code.
+- D3 defined notions are built-in constructors. **Fixed 2026-12-03**: every former `TEMPORARY`
+  constructor is a TpSymbol/CpSymbol head with its registry definition (e44e243 .. this commit).
 - D4 three variable wrappers and two binder forms: one binder form `(x : A). e`.
 - D5 explicit substitution and let are eliminated in one step: stepwise rules (decision
   2026-11-26: four constructs).

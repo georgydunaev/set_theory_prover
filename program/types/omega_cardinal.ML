@@ -497,13 +497,13 @@ local
     let val (t, S) = dest_sub (concl thSub) in bwd (allE power_iff_l [S, t]) (andI thSet thSub) end
   fun pair_set thA thB =
     let
-      val ta = case concl thA of EInject (HP (TpSet t)) => t | _ => err "pair_set"
-      val tb = case concl thB of EInject (HP (TpSet t)) => t | _ => err "pair_set"
+      val ta = case setPart (concl thA) of SOME t => t | NONE => err "pair_set"
+      val tb = case setPart (concl thB) of SOME t => t | NONE => err "pair_set"
     in
       use (allE (EqSubst.freshen (Thm.PairSetAx (LVariable_id vA) (LVariable_id vB))) [ta, tb]) (andI thA thB)
     end
   fun sng_set thA =
-    let val ta = case concl thA of EInject (HP (TpSet t)) => t | _ => err "sng_set"
+    let val ta = case setPart (concl thA) of SOME t => t | NONE => err "sng_set"
     in rw (lift (gl_of thA) (allE upair_diag_l [ta])) (Set (sng ta)) (pair_set thA thA) end
   (* gl |- a in S  ==>  gl |- {a} c= S *)
   fun sng_sub thA =

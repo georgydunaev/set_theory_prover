@@ -98,7 +98,7 @@ struct
     ("redefine 'universe' (predefined, TKT-8105)",
        fn () => Thm.KernelDef (KernelDefinitions.new_pred_definition {
          name = "DefEvilUniverse", params = [LVariable_id vx], extra_bound = [],
-         lhs = fn [a] => EInject (HP (TpUniverse a)) | _ => raise Fail "arity",
+         lhs = fn [a] => EInject (HPUniverse a) | _ => raise Fail "arity",
          rhs = fn _ => (fn _ => EInject (HP TpTop)) }) [LVariable_id vx]),
     ("UniqDef with equal variables (would read !x.phi as trivially true)",
        fn () => Thm.UniqDef (inF x z) vx vx),

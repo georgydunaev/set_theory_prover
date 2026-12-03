@@ -29,7 +29,7 @@ structure SliceL_SoundnessReport =
 struct
   open GlobVar
   fun attempt (f : unit -> Thm) : bool = (ignore (f ()); true) handle _ => false
-  fun eqf (a, b) = EInject (HP (TpEq (a, b)))
+  fun eqf (a, b) = EInject (HPEq (a, b))
   fun impf (a, b) = EInject (HP (TpImpl (a, b)))
   val emp = EInject (CHEmptySet)
   val c0 = Ctx_EQuote (XCtx [])

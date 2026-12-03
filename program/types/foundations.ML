@@ -1310,13 +1310,11 @@ fun class_comprehension_rul () = (
     );
     
     val anvxset = (
-      (EInject (HP (TpSet
-      (
+      (EInject (HPSet (
         (*(EAnti (EVar GlobVar.vphi))*)
         (EVar (IVariable_t (EVar 
           GlobVar.vx
         )))
-      )
       )))
     );
     
@@ -1416,10 +1414,8 @@ fun class_comprehension_meta_axm_fm () = (
     );
 
     val rhs1 = (
-      (EInject (HP (TpSet
-      (
+      (EInject (HPSet (
         (EAnti (EVar vk))
-      )
       )))
     );
 
@@ -1629,9 +1625,7 @@ fun isSet_def_fm () = (
       (Fora (TyVariable_id (vX,TClass))
       (EInject (HP (TpIff
       (
-        (EInject (HP (TpSet
-          (EVar vX)
-        )))
+        (EInject (HPSet (EVar vX)))
       ,
         (
           Exis
@@ -1663,9 +1657,7 @@ fun isProper_def_fm () = (
     
     val kon = (
       (EInject (HP (TpNeg
-      (EInject (HP (TpSet
-        (EVar vK)
-      )))
+      (EInject (HPSet (EVar vK)))
       )))
     );
 
@@ -1692,8 +1684,7 @@ fun empty_set_def_fm () = (
     open GlobVar;
 
     val f : Truth.Expression = (
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
       (EInject (CHEmptySet))
       ,
       (EInject (HC (CpKappa ((*EInject*) ((*HQuote*)
@@ -1707,7 +1698,6 @@ fun empty_set_def_fm () = (
 )))
 
       )))))
-      )
       )))
     );
 
@@ -1722,8 +1712,7 @@ fun universal_class_def_fm () = (
     open GlobVar;
     
     val f : Truth.Expression = (
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
       (EInject (CHSets))
       ,
       (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
@@ -1746,7 +1735,6 @@ fun universal_class_def_fm () = (
 
 
       )))))
-      )
       )))
     );
 
@@ -1874,12 +1862,10 @@ fun left_in_sound_axm_fm () = (
       (Fora (TyVariable_id (vY,TClass))
       (EInject (HP (TpImpl
       (
-        (EInject (HP (TpEq
-        (
+        (EInject (HPEq (
           (EVar vX)
         ,
           (EVar vY)
-        )
         )))
       ,
         (
@@ -1920,12 +1906,10 @@ fun right_in_sound_axm_fm () = (
       (Fora (TyVariable_id (vY,TClass))
       (EInject (HP (TpImpl
       (
-        (EInject (HP (TpEq
-        (
+        (EInject (HPEq (
           (EVar vX)
         ,
           (EVar vY)
-        )
         )))
       ,
         (
@@ -1987,12 +1971,10 @@ fun extensionality_axm_fm () = (
           )
         )
       ,
-        (EInject (HP (TpEq
-        (
+        (EInject (HPEq (
           (EVar vX)
         ,
           (EVar vY)
-        )
         )))
 
       )
@@ -2006,7 +1988,7 @@ fun extensionality_axm_fm () = (
 );
 
 fun EIn p = (EInject (HP (TpIn p )));
-fun EEq p = (EInject (HP (TpEq p )));
+fun EEq p = (EInject (HPEq p));
 (*...*)
 
 fun intensionality_axm_fm () = (
@@ -2038,12 +2020,10 @@ fun intensionality_axm_fm () = (
           )
         )
       ,
-        (EInject (HP (TpEq
-        (
+        (EInject (HPEq (
           (EVar vX)
         ,
           (EVar vY)
-        )
         )))
 
       )
@@ -2053,9 +2033,9 @@ fun intensionality_axm_fm () = (
 val f1 = (
       (EInject (HP (TpAnd
       (
-          (EInject (HP (TpSet (EVar vX))))
+          (EInject (HPSet (EVar vX)))
       ,
-          (EInject (HP (TpSet (EVar vY))))
+          (EInject (HPSet (EVar vY)))
       )
       )))
 );
@@ -2099,17 +2079,13 @@ fun heredity_axm_fm () = (
         (EVar vB)
       )))
       ,
-      (EInject (HP (TpSet
-        (EVar vB)
-      )))
+      (EInject (HPSet (EVar vB)))
       )
       )))
     );
     
     val kon = (
-      (EInject (HP (TpSet
-        (EVar vA)
-      )))
+      (EInject (HPSet (EVar vA)))
     );
     
     val f : Truth.Expression = (
@@ -2138,15 +2114,11 @@ fun exponent_axm_fm () = (
     open GlobVar;
 
     val ant = (
-      (EInject (HP (TpSet
-        (EVar vX)
-      )))
+      (EInject (HPSet (EVar vX)))
     );
     
     val kon = (
-      (EInject (HP (TpSet
-        (Power (EVar vX))
-      )))
+      (EInject (HPSet (Power (EVar vX))))
     );
     
     val f : Truth.Expression = (
@@ -2397,12 +2369,10 @@ fun tight_def_fm () = (
         (EInject (HP (TpIff
         (
 
-        (EInject (HP (TpLess
-        (
+        (EInject (HPLess (
           (EVar vB)
         ,
           (EVar vU)
-        )
         )))
 
         ,
@@ -2494,9 +2464,7 @@ fun universe_def_entry_fm () = (
       Fora (TyVariable_id (vU,TClass)) 
       (EInject (HP (TpIff
       (
-        (EInject (HP (TpUniverse
-          (EVar vU)
-        )))
+        (EInject (HPUniverse (EVar vU)))
       ,
         konnew
       )
@@ -2807,12 +2775,10 @@ fun uniq_def_fm () = (
         )
         )))
       ,
-        (EInject (HP (TpEq
-        (
+        (EInject (HPEq (
           (EVar vx)
         ,
           (EVar vy)
-        )
         )))
       )
       )))
@@ -2911,12 +2877,10 @@ fun unary_IU_def_fm_f arCpU arTpE arTpAnd _ () = (
 
     val f : Truth.Expression = (
       (Fora (TyVariable_id (vK,TClass)) 
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
         lhs
       ,
         rhs
-      )
       )))
       )
     );
@@ -2991,12 +2955,10 @@ fun big_domain_def_entry_fm () = (
 
     val f : Truth.Expression = (
       (Fora (TyVariable_id (vF,TClass)) 
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
         lhs
       ,
         rhs
-      )
       )))
       )
     );
@@ -3140,8 +3102,7 @@ fun on_def_entry_fm () = (
   let
     open GlobVar;
     val f : Truth.Expression = (
-      (EInject (HP (TpEq
-        (
+      (EInject (HPEq (
           (EInject (CHOn))
         ,
           (EInject (HC (CpKappa ((*EInject*) ((*HQuote*) 
@@ -3155,8 +3116,7 @@ fun on_def_entry_fm () = (
               )
             )))
           )))))
-        )
-      )))
+        )))
     );
   in
     f
@@ -3182,11 +3142,9 @@ fun v_universe_thm_entry_fm () = (
   let
     open GlobVar;
     val f : Truth.Expression = (
-      (EInject (HP (TpUniverse
-        (
+      (EInject (HPUniverse (
           (EInject (CHSets))
-        )
-      )))
+        )))
     );
   in
     f
@@ -3305,7 +3263,7 @@ val (
     val th_4_powerful = def_to_intro (inst (lo_class eSets) (PowerfulDef lvU lvB)) p4
 
     (* 5. (V Tight) *)
-    val fm_B_less_V = EInject (HP (TpLess (ctB, eSets)))
+    val fm_B_less_V = EInject (HPLess (ctB, eSets))
     val th_sl_B = inst (lo_class ctB) (SizeLimAx lvX)
     val th_co_BV = inst (lo_class eSets) (inst (lo_class ctB) (CardLessOrderAx lvX lvY))
     val c_B_less_V = ctx1 fm_B_less_V
@@ -3427,12 +3385,10 @@ fun card_def_entry_fm () = (
 
     val f : Truth.Expression = (
       Fora (TyVariable_id (vK,TClass)) 
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
         ant
       ,
         kon
-      )
       )))
     );
   in
@@ -3511,13 +3467,11 @@ fun is_set_valued_def_entry_fm () = (
     );
 
     val con1 = (
-          (EInject (HP (TpSet
-          (EInject (CHValOf (
+          (EInject (HPSet (EInject (CHValOf (
             (EVar vF)
           ,
             (EVar vx)
-          )))
-          )))
+          )))))
     );
 
 
@@ -3573,13 +3527,11 @@ fun has_concentrated_def_entry_fm () = (
     );
 
     val con1 = (
-          (EInject (HP (TpSet
-          (EInject (CHValOf (
+          (EInject (HPSet (EInject (CHValOf (
             (EVar vF)
           ,
             (EVar vx)
-          )))
-          )))
+          )))))
     );
 
 (*** WRONG
@@ -3908,8 +3860,7 @@ fun injective_def_entry_fm () = (
           )
           )))
         ,
-          (EInject (HP (TpEq
-          (
+          (EInject (HPEq (
             (EInject (CHValOf (
               (EVar vF)
             ,
@@ -3921,17 +3872,14 @@ fun injective_def_entry_fm () = (
             ,
               (EVar vy)
             )))
-          )
           )))
         )
         )))
       ,
-        (EInject (HP (TpEq
-        (
+        (EInject (HPEq (
           (EVar vx)
         ,
           (EVar vy)
-        )
         )))
       )
       )))
@@ -3993,9 +3941,7 @@ fun function_def_entry_fm () = (
 
 
     val con2 = (
-          (EInject (HP (TpSet
-            (EVar vf)
-          )))
+          (EInject (HPSet (EVar vf)))
     );
 
     
@@ -4045,7 +3991,7 @@ fun class_if_then_else_def_entry_fm () = (
     **)
     val v_notin_FV_psi = EInject (HP (TpNeg (EInject (HP (TpIFV (EVar vv, EInject (HLT (VFm (EVar vpsi)))))))));
 
-    val eq_stmt = EInject (HP (TpEq (ant, kon)));
+    val eq_stmt = EInject (HPEq (ant, kon));
 
     val localctx = EVar vGamma;
 
@@ -4148,12 +4094,10 @@ fun value_def_entry_fm () = (
     val f : Truth.Expression = (
       (Fora (TyVariable_id (vF,TClass))
       (Fora (TyVariable_id (va,TClass))
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
         ant
       ,
         kon
-      )
       )))
       )
       )
@@ -4194,8 +4138,7 @@ fun image_def_entry_fm () = (
           )
           )))
         ,
-          (EInject (HP (TpEq
-          (
+          (EInject (HPEq (
             (EInject (CHValOf (
               (EVar vf)
             ,
@@ -4203,7 +4146,6 @@ fun image_def_entry_fm () = (
             )))
           ,
             (EVar vb)
-          )
           )))
         )
         )))
@@ -4219,12 +4161,10 @@ fun image_def_entry_fm () = (
     val f(*_image_def*) : Truth.Expression = (
       (Fora (TyVariable_id (vf,TClass))
       (Fora (TyVariable_id (vA,TClass))
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
         ant
       ,
         kon
-      )
       )))
       )
       )
@@ -4261,7 +4201,7 @@ fun semi_singleton_def_entry_fm () = (
         )
         )))
       ,
-        (EInject (HP (TpEq (EVar vx, EVar vy))))
+        (EInject (HPEq (EVar vx, EVar vy)))
       )
       )))
       )
@@ -4303,7 +4243,7 @@ fun sss_def_entry_fm () = (
             )
             )))
           ,
-            (EInject (HP (TpEq (EVar vx, EVar vy))))
+            (EInject (HPEq (EVar vx, EVar vy)))
           )
           )))
           )
@@ -4349,8 +4289,7 @@ fun family_eval_thm_entry_fm () = (
         )
         )))
       ,
-        (EInject (HP (TpEq
-        (
+        (EInject (HPEq (
           (EInject (CHValOf (EVar vF, EVar vx)))
         ,
           (EInject (CHUnion (
@@ -4370,7 +4309,6 @@ fun family_eval_thm_entry_fm () = (
             ))
             )))
           )))
-        )
         )))
       )
       )))
@@ -4435,12 +4373,10 @@ fun sigma_model_def_entry_fm () = (
               (Exis (TyVariable_id (vb, TClass))
               (EInject (HP (TpAnd
               (
-                (EInject (HP (TpEq
-                (
+                (EInject (HPEq (
                   (EVar vs)
                 ,
                   (EInject (CHOPair (EVar va, EVar vb)))
-                )
                 )))
               ,
                 (EInject (HP (TpAnd
@@ -4507,12 +4443,10 @@ fun pi_predicate_model_def_entry_fm () = (
           ,
             (EInject (HP (TpAnd
             (
-              (EInject (HP (TpEq
-              (
+              (EInject (HPEq (
                 (EInject (CHDom (EVar vf)))
               ,
                 (EInject (CHDom (EVar vB)))
-              )
               )))
             ,
               (
@@ -4667,12 +4601,10 @@ fun less_def_entry_fm () = (
   let
     open GlobVar;
     val ant = (
-      (EInject (HP (TpLess
-      (
+      (EInject (HPLess (
         (EVar vA)
       ,
         (EVar vB)
-      )
       )))
     );
     
@@ -4720,12 +4652,10 @@ fun size_limitation_axm_entry_fm () = (
     );
     
     val kon = (
-      (EInject (HP (TpLess
-      (
+      (EInject (HPLess (
         (CCard (EVar vX))        
       ,
         (CCard constV)
-      )
       )))
     );
 
@@ -4858,12 +4788,10 @@ fun singleton_def_entry_fm () = (
     open GlobVar;
     
     val cofo = (
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
         (EVar vx)
       ,
         (EVar va)
-      )
       )))
     );
     
@@ -4882,12 +4810,10 @@ fun singleton_def_entry_fm () = (
     
     val f : Truth.Expression = (
       Fora (TyVariable_id (va,TClass))
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
         lhs
       ,
         rhs
-      )
       )))
     );
 
@@ -4901,22 +4827,18 @@ fun upair_def_entry_fm () = (
     open GlobVar;
     
     val cofo1 = (
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
         (EVar vx)
       ,
         (EVar va)
-      )
       )))
     );
 
     val cofo2 = (
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
         (EVar vx)
       ,
         (EVar vb)
-      )
       )))
     );
 
@@ -4947,12 +4869,10 @@ fun upair_def_entry_fm () = (
     val f : Truth.Expression = (
       (Fora (TyVariable_id (va,TClass))
       (Fora (TyVariable_id (vb,TClass))
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
         lhs
       ,
         rhs
-      )
       )))
       )
       )
@@ -5060,7 +4980,7 @@ fun dunaev_opair_def_entry_fm () : Truth.Expression = (
   in
     Fora (TyVariable_id (vA, TClass))
       (Fora (TyVariable_id (vB, TClass))
-        (EInject (HP (TpEq (lhs, rhs)))))
+        (EInject (HPEq (lhs, rhs))))
   end
 );
 **)
@@ -5078,7 +4998,7 @@ fun dunaev_pr1_def_entry_fm () : Truth.Expression = (
   in
     Fora (TyVariable_id (vA, TClass))
       (Fora (TyVariable_id (vB, TClass))
-        (EInject (HP (TpEq (pr1_pair, EVar vA)))))
+        (EInject (HPEq (pr1_pair, EVar vA))))
   end
 );
 
@@ -5096,7 +5016,7 @@ fun dunaev_pr2_def_entry_fm () : Truth.Expression = (
   in
     Fora (TyVariable_id (vA, TClass))
       (Fora (TyVariable_id (vB, TClass))
-        (EInject (HP (TpEq (pr2_pair, EVar vB)))))
+        (EInject (HPEq (pr2_pair, EVar vB))))
   end
 );
 
@@ -5142,12 +5062,10 @@ fun kuratowsky_opair_def_entry_fm () = (
     val f : Truth.Expression = (
       (Fora (TyVariable_id (va,TClass))
       (Fora (TyVariable_id (vb,TClass))
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
         lhs
       ,
         rhs
-      )
       )))
       )
       )
@@ -5209,12 +5127,10 @@ fun binary_union_def_entry_fm () = (
     val f : Truth.Expression = (
       (Fora (TyVariable_id (vA,TClass))
       (Fora (TyVariable_id (vB,TClass))
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
         lhs
       ,
         rhs
-      )
       )))
       )
       )
@@ -5289,12 +5205,10 @@ fun binary_inter_def_entry_fm () = (
     val f : Truth.Expression = (
       (Fora (TyVariable_id (vA,TClass))
       (Fora (TyVariable_id (vB,TClass))
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
         lhs
       ,
         rhs
-      )
       )))
       )
       )
@@ -5392,10 +5306,8 @@ fun omega_set_axm_entry_fm () = (
   let
     open GlobVar;
     val f = (
-      (EInject (HP (TpSet
-      (
+      (EInject (HPSet (
         eOmega
-      )
       )))
     );
   in
@@ -5507,12 +5419,10 @@ fun isCard_def_entry_fm () = (
 
     val f2 = (
       (Exis (TyVariable_id (vK,TClass))
-      (EInject (HP (TpEq
-      (
+      (EInject (HPEq (
         fq   
       ,
         (EVar vC)
-      )
       )))
       )
     );
@@ -5586,18 +5496,14 @@ fun tarski_axm_entry_fm () = (
     val vU = vu;
         
     val ant = (
-      (EInject (HP (TpSet
-      (
+      (EInject (HPSet (
         (EVar vX)
-      )
       )))
     );
     
 
     val kona = (
-      (EInject (HP (TpUniverse
-        (EVar vU)        
-      )))
+      (EInject (HPUniverse (EVar vU)))
     );
 
     val konb = (
@@ -5611,9 +5517,7 @@ fun tarski_axm_entry_fm () = (
     );
 
     val konc = (
-      (EInject (HP (TpSet
-        (EVar vU)        
-      )))
+      (EInject (HPSet (EVar vU)))
     );
 
 

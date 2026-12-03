@@ -117,8 +117,8 @@ struct
         val name = KernelDefinitions.def_name cert
         val th_eq = unfold cert args
         val (lhs, rhs, bphi) =
-          case concl th_eq of
-              EInject (HP (TpEq (l, r as EInject (HC (CpKappa (Fm_LBound_id b)))))) => (l, r, b)
+          case eqParts (concl th_eq) of
+              SOME (l, r as EInject (HC (CpKappa (Fm_LBound_id b)))) => (l, r, b)
             | _ => raise DefGenError ("elem_iff " ^ name ^ ": definiens is not a class comprehension")
         val LBound_id (LVariable_id w, _) = bphi
         (* z in F(args) <-> z in K *)
@@ -138,8 +138,8 @@ struct
         val params = List.map (fn LVariable_id v => v) (List.take (KernelDefinitions.def_vars cert, n))
         val th_eq = unfold cert (List.map EVar params)
         val w =
-          case concl th_eq of
-              EInject (HP (TpEq (_, EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id w, _)))))))) => w
+          case eqParts (concl th_eq) of
+              SOME (_, EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id w, _)))))) => w
             | _ => raise DefGenError ("elem_iff_thm " ^ KernelDefinitions.def_name cert ^ ": not a comprehension")
       in
         close_foralls (params @ [w]) (elem_iff cert (List.map EVar params) (EVar w))
@@ -161,8 +161,8 @@ struct
       end
 
     fun is_comprehension_def (cert: KernelDefinitions.def_cert) : bool =
-      case #2 (strip_fora (KernelDefinitions.def_formula cert)) of
-          EInject (HP (TpEq (_, EInject (HC (CpKappa _))))) => true
+      case eqParts (#2 (strip_fora (KernelDefinitions.def_formula cert))) of
+          SOME (_, EInject (HC (CpKappa _))) => true
         | _ => false
 
     (* Re-derive th's proof through the 3-pass pipeline and the slow checker and

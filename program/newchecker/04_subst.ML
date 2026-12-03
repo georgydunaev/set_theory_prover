@@ -724,11 +724,6 @@ fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
     Fm_TyBound_isFree (ifz:isFree.state) b_vty_B
   | TpExisUniq b_vty_B =>
     Fm_TyBound_isFree (ifz:isFree.state) b_vty_B
-  | TpEq (t1,t2) => (
-      (Class.Expression.isFree (ifz:isFree.state) t1)
-        orelse
-      (Class.Expression.isFree (ifz:isFree.state) t2)
-    )
 (*
   | TpExists t => (Class.Expression.isFree bovar x t)
   | TpUnique t => (Class.Expression.isFree bovar x t)
@@ -755,15 +750,8 @@ fun Truth_Expre_isFree (ifz:isFree.state)(HP A:Truth.Expre): bool =
       (LPredicate.isFree (ifz:isFree.state) (p:LPredicate))
     )
 *****)
-  | TpSet  t => (Class.Expression.isFree ifz t)
-  | TpUniverse  t => (Class.Expression.isFree ifz t)
   
 
-  | TpLess (t1,t2) => (
-      (Class.Expression.isFree (ifz:isFree.state) t1)
-        orelse
-      (Class.Expression.isFree (ifz:isFree.state) t2)
-    )
   | TpCF      n => false
   | TpFFI (t1, t2, ve) =>
       ((Large.Term.Expression.isFree ifz t1)
@@ -1840,10 +1828,6 @@ fun
   | TpExists t => SOME (FExists (Class_Expression_simSubst (ssz:simSubst.state) t))
   | TpUnique t => SOME (TpUnique (Class_Expression_simSubst (ssz:simSubst.state) t))
 *)
-  | TpEq  (t1,t2) => Option.map_pair TpEq (
-      (Class.Expression.simSubst (ssz:simSubst.state) t1),
-      (Class.Expression.simSubst (ssz:simSubst.state) t2)
-    )
   | TpIn  (t1,t2) => Option.map_pair TpIn (
       (Class.Expression.simSubst (ssz:simSubst.state) t1),
       (Class.Expression.simSubst (ssz:simSubst.state) t2)
@@ -1854,9 +1838,6 @@ fun
       (      LPredicate.simSubst (ssz:simSubst.state) p)
   )
 *****)
-  | TpSet       t => Option.map TpSet (Class.Expression.simSubst (ssz:simSubst.state) t)
-  | TpUniverse  t => Option.map TpUniverse (Class.Expression.simSubst (ssz:simSubst.state) t)
-  | TpLess (t1,t2) => (Option.map_pair TpLess ((Class.Expression.simSubst (ssz:simSubst.state) t1),(Class.Expression.simSubst (ssz:simSubst.state) t2)))
 
   (*del : *)
   | TpCF        n => SOME (TpCF n)

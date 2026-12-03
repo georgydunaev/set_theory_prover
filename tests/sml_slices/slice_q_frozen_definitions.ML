@@ -24,13 +24,13 @@ struct
     name = "FrozenPred", params = [lv vx], extra_bound = [],
     lhs = pred "FrozenPred",
     rhs = fn [x] => (fn _ => (calls := !calls + 1;
-      if !changed orelse x <> EVar vx then Bot else EInject (HP (TpSet x))))
+      if !changed orelse x <> EVar vx then Bot else EInject (HPSet x)))
       | _ => raise Fail "arity"}
   val m = KernelDefinitions.new_membership_class_definition {
     name = "FrozenMember", params = [lv vx], elem_var = lv vy, extra_bound = [],
     lhs_class = cls "FrozenMember",
     rhs = fn [x] => (fn y => fn _ => (calls := !calls + 1;
-      if !changed then Bot else And (EInject (HP (TpSet y))) (In y x)))
+      if !changed then Bot else And (EInject (HPSet y)) (In y x)))
       | _ => raise Fail "arity"}
   val c0 = KernelDefinitions.def_formula c
   val p0 = KernelDefinitions.def_formula p
@@ -70,11 +70,11 @@ struct
       KernelDefinitions.new_class_definition {name = "ReplaceFrozen", params = [], extra_bound = [],
         lhs = cls "FrozenClass", rhs = fn _ => fn _ => EInject (CHSets)}))),
     ("name-sensitive predicate callback cannot inject false",
-      formulaAt p [lv vy] = all vy (Iff (pred "FrozenPred" [EVar vy]) (EInject (HP (TpSet (EVar vy)))))),
+      formulaAt p [lv vy] = all vy (Iff (pred "FrozenPred" [EVar vy]) (EInject (HPSet (EVar vy))))),
     ("membership parameters and element rename simultaneously",
       formulaAt m [lv vy, lv vx] = all vy (all vx
         (Iff (In (EVar vx) (cls "FrozenMember" [EVar vy]))
-             (And (EInject (HP (TpSet (EVar vx)))) (In (EVar vx) (EVar vy)))))),
+             (And (EInject (HPSet (EVar vx))) (In (EVar vx) (EVar vy)))))),
     ("parameter permutation does not cascade",
       formulaAt swap [lv vy, lv vx] = all vy (all vx
         (Iff (pred "SwapParams" [EVar vy, EVar vx]) (In (EVar vy) (EVar vx))))),

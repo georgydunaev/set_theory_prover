@@ -732,10 +732,10 @@ struct
       case rest1 of
         TOK_EQ :: rest2 =>
           let val (t2, rest3) = parseClassExpr rest2
-          in (EInject (HP (TpEq (t1, t2))), rest3) end
+          in (EInject (HPEq (t1, t2)), rest3) end
       | TOK_NEQ :: rest2 =>
           let val (t2, rest3) = parseClassExpr rest2
-          in (EInject (HP (TpNeg (EInject (HP (TpEq (t1, t2)))))), rest3) end
+          in (EInject (HP (TpNeg (EInject (HPEq (t1, t2))))), rest3) end
       | TOK_IN :: rest2 =>
           let val (t2, rest3) = parseClassExpr rest2
           in (EInject (HP (TpIn (t1, t2))), rest3) end
@@ -750,7 +750,7 @@ struct
           in (EInject (HPSub (t1, t2)), rest3) end
       | TOK_LT :: rest2 =>
           let val (t2, rest3) = parseClassExpr rest2
-          in (EInject (HP (TpLess (t1, t2))), rest3) end
+          in (EInject (HPLess (t1, t2)), rest3) end
       | TOK_LE :: rest2 =>
           let val (t2, rest3) = parseClassExpr rest2
           in (EInject (HPLessEq (t1, t2)), rest3) end
@@ -758,11 +758,11 @@ struct
           let val (t2, rest3) = parseClassExpr rest2
           in (EInject (HPLessEq (t1, t2)), rest3) end
       | TOK_IDENT "set" :: rest2 =>
-          (EInject (HP (TpSet t1)), rest2)
+          (EInject (HPSet t1), rest2)
       | TOK_IDENT "proper" :: rest2 =>
           (EInject (HPProper t1), rest2)
       | TOK_IDENT "universe" :: rest2 =>
-          (EInject (HP (TpUniverse t1)), rest2)
+          (EInject (HPUniverse t1), rest2)
       | TOK_IDENT "singleton" :: rest2 =>
           (EInject (HPSingleton t1), rest2)
       | TOK_IDENT "family" :: rest2 =>
@@ -888,12 +888,12 @@ struct
         end
     | TOK_IDENT "Set" :: TOK_LPAREN :: rest =>
         let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HP (TpSet t)), r2)
+          case r1 of TOK_RPAREN :: r2 => (EInject (HPSet t), r2)
                    | _ => raise AnsiiParseError "Expected ')' after Set("
         end
     | TOK_IDENT "isSet" :: TOK_LPAREN :: rest =>
         let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HP (TpSet t)), r2)
+          case r1 of TOK_RPAREN :: r2 => (EInject (HPSet t), r2)
                    | _ => raise AnsiiParseError "Expected ')' after isSet("
         end
     | TOK_IDENT "ProperClass" :: TOK_LPAREN :: rest =>
@@ -903,7 +903,7 @@ struct
         end
     | TOK_IDENT "universe" :: TOK_LPAREN :: rest =>
         let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HP (TpUniverse t)), r2)
+          case r1 of TOK_RPAREN :: r2 => (EInject (HPUniverse t), r2)
                    | _ => raise AnsiiParseError "Expected ')' after universe("
         end
     | TOK_IDENT "Closure" :: TOK_LPAREN :: rest =>
@@ -1235,6 +1235,14 @@ struct
          | (CpIota (Fm_LBound_id (LBound_id (LVariable_id v1, f1))),
             CpIota (Fm_LBound_id (LBound_id (LVariable_id v2, f2)))) =>
              alphaEqTruthEnv ((v1, v2) :: env) (f1, f2)
+         (* [WHY] D3: defined class operators are CpSymbol heads; compare their class arguments
+            under the binder renaming, as for TpSymbol in alphaEqTruthEnv. *)
+         | (CpSymbol (n1, i1, vs1), CpSymbol (n2, i2, vs2)) =>
+             n1 = n2 andalso i1 = i2 andalso length vs1 = length vs2 andalso
+             ListPair.all
+               (fn (EInject (HLO (VClass a1)), EInject (HLO (VClass a2))) => alphaEqClassEnv env (a1, a2)
+                 | (v1, v2) => v1 = v2)
+               (vs1, vs2)
          | _ => c1 = c2)
     | (EIf (p1, a1, b1), EIf (p2, a2, b2)) =>
         alphaEqTruthEnv env (p1, p2) andalso
@@ -1259,14 +1267,8 @@ struct
              alphaEqTruthEnv env (a1, a2) andalso alphaEqTruthEnv env (b1, b2)
          | (TpOr (a1, b1), TpOr (a2, b2)) =>
              alphaEqTruthEnv env (a1, a2) andalso alphaEqTruthEnv env (b1, b2)
-         | (TpEq (a1, b1), TpEq (a2, b2)) =>
-             alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
          | (TpIn (a1, b1), TpIn (a2, b2)) =>
              alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
-         | (TpLess (a1, b1), TpLess (a2, b2)) =>
-             alphaEqClassEnv env (a1, a2) andalso alphaEqClassEnv env (b1, b2)
-         | (TpSet a1, TpSet a2) => alphaEqClassEnv env (a1, a2)
-         | (TpUniverse a1, TpUniverse a2) => alphaEqClassEnv env (a1, a2)
          | (TpClosure a1, TpClosure a2) => alphaEqTruthEnv env (a1, a2)
          (* [WHY] D3: defined predicates are TpSymbol heads; class arguments are compared under
             the binder renaming like the built-in heads were, other arguments structurally. *)

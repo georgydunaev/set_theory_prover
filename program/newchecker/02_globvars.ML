@@ -241,10 +241,8 @@ val HPNeg   : Truth.Expression -> Truth.Expre = HP o TpNeg;
 val HPAnd   : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpAnd;
 val HPOr    : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpOr;
 val HPImpl  : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpImpl;
-val HPEq    : Class.Expression * Class.Expression -> Truth.Expre = HP o TpEq;
 val HPIff   : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpIff;
 val HPIn    : Class.Expression * Class.Expression -> Truth.Expre = HP o TpIn;
-val HPLess  : Class.Expression * Class.Expression -> Truth.Expre = HP o TpLess;
 (*todo
 val HPIs    : Class.Expression * LPredicate.Expression -> Truth.Expre = HP o TpIs;
 *)
@@ -268,12 +266,23 @@ fun destHPSymClass1 (name : string) (f : Truth.Expre) : Class.Expression option 
   case f of
       HP (TpSymbol (n, _, [EInject (HLO (VClass u))])) => if n = name then SOME u else NONE
     | _ => NONE;
+val HPEq    : Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "Eq";
+val destHPEq = destHPSymClass2 "Eq";
+val HPLess  : Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "Less";
+val destHPLess = destHPSymClass2 "Less";
 val HPSub   : Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "Sub";
 val destHPSub = destHPSymClass2 "Sub";
 val HPLessEq: Class.Expression * Class.Expression -> Truth.Expre = HPSymClass2 "LessEq";
-val HPSet          : Class.Expression -> Truth.Expre = HP o TpSet;
+val HPSet          : Class.Expression -> Truth.Expre = HPSymClass1Post "set";
+val destHPSet = destHPSymClass1 "set";
+(* [WHY] Views for code that inspects formulas: the old patterns EInject (HP (TpEq (a, b))) and
+   EInject (HP (TpSet t)) become  case eqParts f of SOME (a, b) => ...  (D3). *)
+fun eqParts (f : Truth.Expression) : (Class.Expression * Class.Expression) option =
+  case f of EInject h => destHPEq h | _ => NONE;
+fun setPart (f : Truth.Expression) : Class.Expression option =
+  case f of EInject h => destHPSet h | _ => NONE;
 val HPProper       : Class.Expression -> Truth.Expre = HPSymClass1Post "proper";
-val HPUniverse     : Class.Expression -> Truth.Expre = HP o TpUniverse;
+val HPUniverse     : Class.Expression -> Truth.Expre = HPSymClass1Post "universe";
 val HPTrans        : Class.Expression -> Truth.Expre = HPSymClass1 "Tr";
 val HPHereditary   : Class.Expression -> Truth.Expre = HPSymClass1 "Hereditary";
 val HPPowerful     : Class.Expression -> Truth.Expre = HPSymClass1 "Powerful";

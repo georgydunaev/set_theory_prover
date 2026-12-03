@@ -220,7 +220,7 @@ in
       val x = EVar vx
       val y = EVar vy
       val H = And (In (pr (x, y)) f)
-                  (And (EInject (HP (TpSet y))) (Fa vz (Impl (In (pr (x, EVar vz)) f) (Eq (EVar vz) y))))
+                  (And (EInject (HPSet y)) (Fa vz (Impl (In (pr (x, EVar vz)) f) (Eq (EVar vz) y))))
       val gl = [H]
       val thH = hyp gl H
       val th_xy = andE1 thH
@@ -366,7 +366,7 @@ in
       val S = CSigma B
       val L = EInject (CHBinInter (t, S))
       val totB = Fa vx (Impl (In x (dom B)) (Ex vy (And (In (pr (x, EVar vy)) t) (In (EVar vy) (app (B, x))))))
-      val H = And (EInject (HP (TpSet t))) (And totB (single_valued t vx vy vz))
+      val H = And (EInject (HPSet t)) (And totB (single_valued t vx vy vz))
       val gl = [H]
       val thH = hyp gl H
       val th_ts = andE1 thH

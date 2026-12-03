@@ -571,20 +571,15 @@ datatype
   ) Class_p =
   (** An arbitrary class constant(for demo): **)
     Cpc
-  (**===========TEMPORARY:=============**)(*it can be deleted later*)
-  (** Class constructors, which are useful for formulating axioms, just built-in: **)
+  (**=========== DEFINED OPERATORS (D3, 2026-12-03) ===========**)
+  (* The built-in operators of the former TEMPORARY block are now CpSymbol heads with registry
+     definitions (builders CH<Name> in 01_core_ast.ML, notation in libs/notation.ML). *)
   (* MIGRATED 2026-12-03 (D3): | CpEmptySet; now CpSymbol "EmptySet" (CHEmptySet) *)
-  (** The class of all sets: **)
   (* MIGRATED 2026-12-03 (D3): | CpSets; now CpSymbol "Sets" (CHSets) *)
-  (** The class of all ordinals: **)
   (* MIGRATED 2026-12-03 (D3): | CpOn; now CpSymbol "On" (CHOn) *)
-  (** The class of all finite ordinals: **)
   (* MIGRATED 2026-12-03 (D3): | CpOmega; now CpSymbol "Omega" (CHOmega) *)
-  (** Powerclass: **)
   (* MIGRATED 2026-12-03 (D3): | CpPower of 'Class_EXPRESSION; now CpSymbol "Power" (CHPower) *)
-  (** Dom: **)
   (* MIGRATED 2026-12-03 (D3): | CpDom of 'Class_EXPRESSION; now CpSymbol "Dom" (CHDom) *)
-  (** Singleton: **)
   (* MIGRATED 2026-12-03 (D3): | CpSingleton of 'Class_EXPRESSION; now CpSymbol "Singleton" (CHSingleton) *)
   (** IF-THEN-ELSE: retired 2026-11-24, see below.
   | CpIf of ('Truth_EXPRESSION(*_Expression*) * 'Class_EXPRESSION * 'Class_EXPRESSION)
@@ -592,27 +587,16 @@ datatype
   layer.  The axioms IfTrueAx / IfFalseAx are stated for EIf, but the ANSII parser produced
   CpIf, so a parsed IF ... FI could not use them.  The conditional is now only EIf
   (docs/models/mktd1_model.tex, D4). **)
-  (** Image of a functional class: **)
   (* MIGRATED 2026-12-03 (D3): | CpImage of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "Image" (CHImage) *)
-  (** Unordered pair **)
   (* MIGRATED 2026-12-03 (D3): | CpUPair of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "UPair" (CHUPair) *)
-  (** Ordered pair **)
   (* MIGRATED 2026-12-03 (D3): | CpOPair of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "OPair" (CHOPair) *)
-  (** Value of a class-function/family: **)
   (* MIGRATED 2026-12-03 (D3): | CpValOf of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "ValOf" (CHValOf) *)
-  (** Binary intersection of a pair of classes: **)
   (* MIGRATED 2026-12-03 (D3): | CpBinInter of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "BinInter" (CHBinInter) *)
-  (** Binary intersection of a pair of classes: **)
   (* MIGRATED 2026-12-03 (D3): | CpBinUnion of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "BinUnion" (CHBinUnion) *)
-  (** Intersection of a class: **)
   (* MIGRATED 2026-12-03 (D3): | CpInter of 'Class_EXPRESSION; now CpSymbol "Inter" (CHInter) *)
-  (** Union of a class: **)
   (* MIGRATED 2026-12-03 (D3): | CpUnion of 'Class_EXPRESSION; now CpSymbol "Union" (CHUnion) *)
-  (** Cardinality of a class: **)
   (* MIGRATED 2026-12-03 (D3): | CpCard  of 'Class_EXPRESSION; now CpSymbol "Cardinality" (CHCard) *)
-  (** User-defined conservative class constant/operator symbol: **)
   | CpSymbol of (string * bool * 'VALUE list)
-  (* etc *)
   (**===========PERMANENTLY:=============**)
   (** Class comprehension: **)
   | CpKappa of 'Class_Truth_FUNEX
@@ -755,19 +739,18 @@ datatype
   | TpIs       of 'Class_EXPRESSION * 'Class_Truth_FUNEX_deprecated
   *****)
   | TpSymbol   of (string * bool * 'VALUE list)
-  (**===========TEMPORARY:==============**)
-  | TpEq       of 'Class_EXPRESSION * 'Class_EXPRESSION
-  | TpSet      of 'Class_EXPRESSION
+  (**=========== DEFINED PREDICATES (D3, 2026-12-03) ===========**)
+  (* The built-in predicates of the former TEMPORARY block are now TpSymbol heads with registry
+     definitions (builders HP<Name> in 02_globvars.ML, notation in libs/notation.ML). *)
+  (* MIGRATED 2026-12-03 (D3): | TpEq of 'Class_EXPRESSION * 'Class_EXPRESSION; now TpSymbol "Eq" (GlobVar HPEq) *)
+  (* MIGRATED 2026-12-03 (D3): | TpSet of 'Class_EXPRESSION; now TpSymbol "set" (GlobVar HPSet) *)
   (* MIGRATED 2026-12-03 (D3): | TpProper of 'Class_EXPRESSION; now TpSymbol "proper" (GlobVar HPProper) *)
-  | TpUniverse of 'Class_EXPRESSION
+  (* MIGRATED 2026-12-03 (D3): | TpUniverse of 'Class_EXPRESSION; now TpSymbol "universe" (GlobVar HPUniverse) *)
   (* MIGRATED 2026-12-03 (D3): | TpTrans of 'Class_EXPRESSION; now TpSymbol "Tr" (GlobVar HPTrans) *)
-  
   (* MIGRATED 2026-12-03 (D3): | TpHereditary of 'Class_EXPRESSION; now TpSymbol "Hereditary" (GlobVar HPHereditary) *)
   (* MIGRATED 2026-12-03 (D3): | TpPowerful of 'Class_EXPRESSION; now TpSymbol "Powerful" (GlobVar HPPowerful) *)
   (* MIGRATED 2026-12-03 (D3): | TpPairful of 'Class_EXPRESSION; now TpSymbol "Pairful" (GlobVar HPPairful) *)
-  (* MIGRATED 2026-12-03 (D3): defined notions are TpSymbol heads with a registry definition.
-  | TpTight      of 'Class_EXPRESSION        now TpSymbol "Tight", see GlobVar HPTight *)
-    
+  (* MIGRATED 2026-12-03 (D3): | TpTight of 'Class_EXPRESSION; now TpSymbol "Tight" (GlobVar HPTight) *)
   (* MIGRATED 2026-12-03 (D3): | TpInd of 'Class_EXPRESSION; now TpSymbol "Ind" (GlobVar HPInd) *)
   (* MIGRATED 2026-12-03 (D3): | TpOrd of 'Class_EXPRESSION; now TpSymbol "Ord" (GlobVar HPOrd) *)
   (* MIGRATED 2026-12-03 (D3): | TpCard of 'Class_EXPRESSION; now TpSymbol "Card" (GlobVar HPCard) *)
@@ -780,7 +763,7 @@ datatype
   (* MIGRATED 2026-12-03 (D3): | TpInjective of 'Class_EXPRESSION; now TpSymbol "injective" (GlobVar HPInjective) *)
   (* MIGRATED 2026-12-03 (D3): | TpFunc of 'Class_EXPRESSION; now TpSymbol "function" (GlobVar HPFunc) *)
   (* MIGRATED 2026-12-03 (D3): | TpSub of 'Class_EXPRESSION * 'Class_EXPRESSION; now TpSymbol "Sub" (GlobVar HPSub) *)
-  | TpLess       of 'Class_EXPRESSION * 'Class_EXPRESSION
+  (* MIGRATED 2026-12-03 (D3): | TpLess of 'Class_EXPRESSION * 'Class_EXPRESSION; now TpSymbol "Less" (GlobVar HPLess) *)
   (* MIGRATED 2026-12-03 (D3): | TpLessEq of 'Class_EXPRESSION * 'Class_EXPRESSION; now TpSymbol "LessEq" (GlobVar HPLessEq) *)
   (**==============META:================**)
   | TpHolds      of 'Stmt_EXPRESSION

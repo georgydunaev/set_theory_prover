@@ -54,7 +54,7 @@ struct
 
   fun dest_or f = case f of EInject (HP (TpOr (a, b))) => (a, b) | _ => err "dest_or"
   fun dest_neg f = case f of EInject (HP (TpNeg a)) => a | _ => err "dest_neg"
-  fun dest_eq f = case f of EInject (HP (TpEq (a, b))) => (a, b) | _ => err "dest_eq"
+  fun dest_eq f = case eqParts f of SOME (a, b) => (a, b) | NONE => err "dest_eq"
   fun dest_in f = case f of EInject (HP (TpIn (a, b))) => (a, b) | _ => err "dest_in"
   fun dest_sub f = case f of EInject g => (case destHPSub g of SOME ab => ab | NONE => err "dest_sub") | _ => err "dest_sub"
   fun dest_impl f = case f of EInject (HP (TpImpl (a, b))) => (a, b) | _ => err "dest_impl"

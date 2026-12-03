@@ -3,7 +3,7 @@ structure GuardedDefinitionsExample =
 struct
   fun head name args = EInject (HC (CpSymbol (name, false,
     List.map (fn c => EInject (HLO (VClass c))) args)))
-  fun set c = EInject (HP (TpSet c))
+  fun set c = EInject (HPSet c)
   fun unary f [x] = (fn _ => f x)
     | unary _ _ = raise Fail "Expected one class argument"
   val x = EVar GlobVar.vx

@@ -359,8 +359,10 @@ struct
       val (sym_name, is_infix) =
         case body_fm of
             EInject (HP (TpIff (EInject (HP (TpSymbol (s, inf, _))), _))) => (s, inf)
-          | EInject (HP (TpEq (EInject (HC (CpSymbol (s, inf, _))), _))) => (s, inf)
-          | _ => (def_nm, false)
+          | _ =>
+              (case eqParts body_fm of
+                   SOME (EInject (HC (CpSymbol (s, inf, _))), _) => (s, inf)
+                 | _ => (def_nm, false))
       val syn =
         if arity = 0 then SynNullary sym_name
         else if is_infix andalso arity = 2 then SynInfix sym_name
@@ -513,12 +515,12 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Defined Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefEmptySet"])
     | "eq-pred.html" =>
-        ("HP (TpEq of (UCol * 'a * 'a))  [in datatype Truth_p, typetheory.ML]",
+        ("HPEq of (UCol * 'a * 'a)  [in datatype Truth_p, typetheory.ML]",
          "1. Sort A : UCol; 2. Left term X : A.Expression; 3. Right term Y : A.Expression",
          ("No " ^ gEmDash ^ " Binary Infix Identity Predicate Symbol (Syntactic Signature: A.Expression " ^ gMultiplicationSign ^ " A.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["AxmLeftInSound", "AxmRightInSound", "ThmExtensionality"])
     | "neq-pred.html" =>
-        ("HP (TpNeg (HP (TpEq (A, X, Y))))  [in datatype Truth_p, typetheory.ML,660]",
+        ("HP (TpNeg (HPEq (A, X, Y)))  [in datatype Truth_p, typetheory.ML,660]",
          "1. Sort A : UCol; 2. Left term X : A.Expression; 3. Right term Y : A.Expression",
          ("No " ^ gEmDash ^ " Defined Binary Infix Inequality Predicate Symbol (Syntactic Signature: A.Expression " ^ gMultiplicationSign ^ " A.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["ThmExtensionality"])
@@ -528,7 +530,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Defined Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefSubclass"])
     | "set-pred.html" =>
-        ("HP (TpSet of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"set\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPSet]",
          "1. Class term X : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefIsSet"])
@@ -678,7 +680,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Binary Infix Predicate Symbol (Cardinality Injection Preorder, Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefCardLessEq"])
     | "card-lt-pred.html" =>
-        ("HP (TpLess of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML]",
+        ("HPLess of ('Class_EXP * 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Smaller class term A : Class.Expression; 2. Larger class term B : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Infix Predicate Symbol (Strict Cardinality Order, Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefCardLess"])
@@ -713,7 +715,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefTightClass"])
     | "universe-pred.html" =>
-        ("HP (TpUniverse of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"universe\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPUniverse]",
          "1. Class term U : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefGrothendieckUniverse"])

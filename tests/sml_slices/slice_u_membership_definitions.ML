@@ -7,7 +7,7 @@ val _ = OS.FileSys.chDir "..";
 structure SliceU =
 struct
   open GlobVar
-  fun set c = EInject (HP (TpSet c))
+  fun set c = EInject (HPSet c)
   fun head name = EInject (HC (CpSymbol (name, false, [])))
   fun rejected action = (action (); false) handle KernelDefinitions.KernelDefinitionError _ => true
   fun define name body = KernelDefinitions.new_membership_class_definition {

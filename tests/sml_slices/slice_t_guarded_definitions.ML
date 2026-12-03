@@ -7,7 +7,7 @@ struct
   fun head name args = EInject (HC (CpSymbol (name, false, List.map lo args)))
   val empty = EInject (CHEmptySet)
   val universe = EInject (CHSets)
-  fun set x = EInject (HP (TpSet x))
+  fun set x = EInject (HPSet x)
   fun neg p = EInject (HP (TpNeg p))
   fun rejected f = (f (); false) handle _ => true
   fun checked th = Thm.derive (Thm.prf th) = Thm.Stmt_Expression th andalso

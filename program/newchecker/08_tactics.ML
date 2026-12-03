@@ -1165,12 +1165,17 @@ fun eval_truth_p_side_condition (Kon : (Huge_Col_Expre sion,
                  Large.Obj.Expression.isFree ifz loe
                end
            | NONE => false)
-    | TpEq (t1, t2) => (t1 = t2)
     | TpFora _ => raise (NoncomputableSideCondition "TpFora: Universal quantifier cannot be computed as a finite side condition")
     | TpExis _ => raise (NoncomputableSideCondition "TpExis: Existential quantifier cannot be computed as a finite side condition")
     | TpUniq _ => raise (NoncomputableSideCondition "TpUniq: Uniqueness quantifier cannot be computed as a finite side condition")
     | TpExisUniq _ => raise (NoncomputableSideCondition "TpExisUniq: Unique existence quantifier cannot be computed as a finite side condition")
     | TpIn _ => raise (NoncomputableSideCondition "TpIn: Non-syntactic membership in object theory cannot be evaluated as a finite side condition")
+    | TpSymbol _ =>
+        (* [WHY] Syntactic identity decides an equation side condition; Eq is a defined symbol
+           since D3 and is recognised by destHPEq. *)
+        (case destHPEq (HP Kon) of
+             SOME (t1, t2) => (t1 = t2)
+           | NONE => raise (NoncomputableSideCondition "Unhandled formula constructor in side condition evaluator"))
     | _ => raise (NoncomputableSideCondition "Unhandled formula constructor in side condition evaluator")
 
 and eval_truth_expre_side_condition (HP kon : Truth.Expre) : bool =

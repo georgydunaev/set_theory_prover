@@ -46,8 +46,8 @@ fun main () : unit =
              name = "TestSliceC_DupParam",
              params = [lvx, lvx],
              extra_bound = [],
-             lhs = (fn [x, _] => EInject (HP (TpSet x)) | _ => FBot),
-             rhs = (fn [x, _] => (fn _ => EInject (HP (TpSet x))) | _ => fn _ => FBot)
+             lhs = (fn [x, _] => EInject (HPSet x) | _ => FBot),
+             rhs = (fn [x, _] => (fn _ => EInject (HPSet x)) | _ => fn _ => FBot)
            }
        in
          false
@@ -63,7 +63,7 @@ fun main () : unit =
              name = "TestSliceC_UnboundRHS",
              params = [lvx],
              extra_bound = [],
-             lhs = (fn [x] => EInject (HP (TpSet x)) | _ => FBot),
+             lhs = (fn [x] => EInject (HPSet x) | _ => FBot),
              rhs = (fn [x] => (fn _ => EInject (HP (TpIn (x, EVar GlobVar.vz)))) | _ => fn _ => FBot)
            }
        in

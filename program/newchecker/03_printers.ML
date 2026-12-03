@@ -2346,14 +2346,6 @@ end
       )
 
 (*****)
-    | TpEq (t1,t2) => (
-        parenf ((innerflag) )
-        (
-        (Class.Expression.dStr dsz t1)
-          ^ "=" ^
-        (Class.Expression.dStr dsz t2)
-        )
-      )
 (*
     | TpExists t => paren(Class.Expression.dStr dsz t)^sExists
     | TpUnique t => paren(Class.Expression.dStr dsz t)^sUnique
@@ -2377,20 +2369,6 @@ end
     fofx (LPredicate.dStr dsz p) (Class.Expression.dStr dsz t)
       )
 *****)
-    | TpSet t =>
-      parenf (innerflag) (
-        (Class.Expression.dStr dsz t )^" set"
-      )
-    | TpUniverse t =>
-      parenf (innerflag) (
-        (Class.Expression.dStr dsz t )^" universe"
-      )
-    | TpLess (t1,t2) =>
-      parenf (innerflag) (*flag*) (
-        (Class.Expression.dStr dsz t1)
-          ^ sLess ^
-        (Class.Expression.dStr dsz t2)
-      )
     | TpCF n => n
     | TpClosure f =>
       (

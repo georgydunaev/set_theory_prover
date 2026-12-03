@@ -85,8 +85,8 @@ struct
                      end
         in attempt (choose (List.length canonical) 0 []) end
       val equation = attempt canonical handle _ => fresh_attempt ()
-    in case DefGen.concl equation of
-        EInject (HP (TpEq (lhs, EIf (guard, yes, no)))) => (equation, lhs, guard, yes, no)
+    in case eqParts (DefGen.concl equation) of
+        SOME (lhs, EIf (guard, yes, no)) => (equation, lhs, guard, yes, no)
       | _ => raise GuardedDefinitionError "Expected a conditional class definition"
     end
 

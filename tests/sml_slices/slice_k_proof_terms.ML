@@ -74,7 +74,7 @@ struct
   val proper_def_formula =
     Fora (TyVariable_id (vK, TClass))
       (EInject (HP (TpIff (EInject (HPProper (EVar vK)),
-                           EInject (HP (TpNeg (EInject (HP (TpSet (EVar vK))))))))))
+                           EInject (HP (TpNeg (EInject (HPSet (EVar vK)))))))))
   fun is_proper_def_node (Prf_id (PKernelDef_prf ("DefIsProperClass", [_]))) = true
     | is_proper_def_node _ = false
 

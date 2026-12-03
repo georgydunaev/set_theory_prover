@@ -1,5 +1,5 @@
 local open GlobVar in
-fun eqf (a, b) = EInject (HP (TpEq (a, b)))
+fun eqf (a, b) = EInject (HPEq (a, b))
 val emp = EInject (CHEmptySet)
 val c0 = Ctx_EQuote (XCtx [])
 fun ps th = Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th)
@@ -25,7 +25,7 @@ val _ = print ("@@unchecked_assumptions of step 5: [" ^ String.concatWith ", " (
 val eqOn = valOf (step "6a On = 0" (fn () => SeqKit.allE th5 [SeqKit.on]))
 val eqOm = valOf (step "6b omega = 0" (fn () => SeqKit.allE th5 [SeqKit.om]))
 val onOm = valOf (step "6c On = omega" (fn () => SeqKit.eqTrans eqOn (SeqKit.eqSym eqOm)))
-fun setf t = EInject (HP (TpSet t))
+fun setf t = EInject (HPSet t)
 val onSet = valOf (step "6d On set" (fn () => SeqKit.rw (SeqKit.eqSym onOm) (setf SeqKit.on) (Thm.OmegaSetAx ())))
 val notOnSet = valOf (step "6e not (On set)" (fn () => SeqKit.fwd (SeqKit.allE (Thm.ProperClassDef (LVariable_id vK)) [SeqKit.on]) thm_burali_forti_on_proper))
 val bot = valOf (step "6f Bot" (fn () => SeqKit.negE notOnSet onSet))

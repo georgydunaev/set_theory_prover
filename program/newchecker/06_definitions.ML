@@ -186,11 +186,7 @@ struct
                  free_vars_truth (b :: bound) p
              | TpExisUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (b, _), p))) =>
                  free_vars_truth (b :: bound) p
-             | TpEq (a, b) => free_vars_class bound a @ free_vars_class bound b
              | TpIn (a, b) => free_vars_class bound a @ free_vars_class bound b
-             | TpLess (a, b) => free_vars_class bound a @ free_vars_class bound b
-             | TpSet a => free_vars_class bound a
-             | TpUniverse a => free_vars_class bound a
              | TpSymbol (_, _, vals) =>
                  List.concat
                    (List.map
@@ -282,11 +278,7 @@ struct
              | TpExis (Fm_TyBound_id (TyBound_id (_, p))) => is_object_level_fm0 p
              | TpUniq (Fm_TyBound_id (TyBound_id (_, p))) => is_object_level_fm0 p
              | TpExisUniq (Fm_TyBound_id (TyBound_id (_, p))) => is_object_level_fm0 p
-             | TpEq (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
              | TpIn (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
-             | TpLess (a, b) => is_object_level_class0 a andalso is_object_level_class0 b
-             | TpSet a => is_object_level_class0 a
-             | TpUniverse a => is_object_level_class0 a
              | TpSymbol (_, _, vals) =>
                  List.all
                    (fn EInject (HLO (VClass c)) => is_object_level_class0 c
@@ -362,11 +354,7 @@ struct
              | TpExis (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_class target p
              | TpUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_class target p
              | TpExisUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_class target p
-             | TpEq (a, b) => class_contains_class target a orelse class_contains_class target b
              | TpIn (a, b) => class_contains_class target a orelse class_contains_class target b
-             | TpLess (a, b) => class_contains_class target a orelse class_contains_class target b
-             | TpSet a => class_contains_class target a
-             | TpUniverse a => class_contains_class target a
              | TpSymbol (_, _, vals) =>
                  List.exists
                    (fn EInject (HLO (VClass c)) => class_contains_class target c
@@ -396,11 +384,7 @@ struct
     case (lhs_sample, f) of
         (EInject (HP hp1), EInject (HP hp2)) =>
           (case (hp1, hp2) of
-               (TpEq _, TpEq _) => true
-             | (TpSet _, TpSet _) => true
-             | (TpUniverse _, TpUniverse _) => true
-             | (TpLess _, TpLess _) => true
-             | (TpSymbol (s1, _, _), TpSymbol (s2, _, _)) => s1 = s2
+               (TpSymbol (s1, _, _), TpSymbol (s2, _, _)) => s1 = s2
              | _ => lhs_sample = f)
       | _ => lhs_sample = f
 
@@ -451,11 +435,7 @@ struct
                | TpExis (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
                | TpUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
                | TpExisUniq (Fm_TyBound_id (TyBound_id (_, p))) => truth_contains_pred_head lhs_sample p
-               | TpEq (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
                | TpIn (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
-               | TpLess (a, b) => class_contains_pred_head lhs_sample a orelse class_contains_pred_head lhs_sample b
-               | TpSet a => class_contains_pred_head lhs_sample a
-               | TpUniverse a => class_contains_pred_head lhs_sample a
                | TpSymbol (_, _, vals) =>
                    List.exists
                      (fn EInject (HLO (VClass c)) => class_contains_pred_head lhs_sample c
@@ -513,19 +493,7 @@ struct
     case lhs_expr of
         EInject (HP hp) =>
           (case hp of
-               TpSet a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpUniverse a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpEq (a, b) =>
-                 if all_bare_vars_class [a, b] then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS arguments must be variables.")
-             | TpLess (a, b) =>
-                 if all_bare_vars_class [a, b] then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS arguments must be variables.")
-             | TpSymbol (sym, _, vals) =>
+               TpSymbol (sym, _, vals) =>
                  if String.size sym = 0 then
                    raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' has empty symbol name.")
                  else if is_user_pred_symbol_registered sym then
@@ -691,7 +659,8 @@ struct
          including proper classes. User membership definitions must expose the
          sethood restriction of class comprehension. Preserve only the exact
          built-in omega formula, whose existence is part of the trusted theory. *)
-      fun is_member_guard (EInject (HP (TpSet candidate))) = candidate = elem_term
+      fun is_member_guard (EInject h) =
+            (case destHPSet h of SOME candidate => candidate = elem_term | NONE => false)
         | is_member_guard _ = false
       val has_member_guard =
         case rhs_expr of
@@ -877,11 +846,7 @@ struct
              | TpExis bound => TpExis (rename_bound rv bound)
              | TpUniq bound => TpUniq (rename_bound rv bound)
              | TpExisUniq bound => TpExisUniq (rename_bound rv bound)
-             | TpEq (a, b) => TpEq (rename_class rv a, rename_class rv b)
              | TpIn (a, b) => TpIn (rename_class rv a, rename_class rv b)
-             | TpLess (a, b) => TpLess (rename_class rv a, rename_class rv b)
-             | TpSet a => TpSet (rename_class rv a)
-             | TpUniverse a => TpUniverse (rename_class rv a)
              | TpSymbol (name, flag, args) => TpSymbol (name, flag, List.map (rename_value rv) args)
              | _ => raise KernelDefinitionError "Unsupported formula syntax in definition instantiation."))
       | EIf (p, q, r) => EIf (rename_truth rv p, rename_truth rv q, rename_truth rv r)
@@ -1031,7 +996,7 @@ val def_set_cert : KernelDefinitions.def_cert =
       name = "DefIsSet",
       params = [LVariable_id vX],
       extra_bound = [LVariable_id vY],
-      lhs = fn [X] => EInject (HP (TpSet X))
+      lhs = fn [X] => EInject (HPSet X)
              | _ => raise (excErr "DefIsSet: arity mismatch"),
       rhs = fn [X] => (fn [LVariable_id Y] =>
         Exis (TyVariable_id (Y, TClass))
@@ -1070,7 +1035,7 @@ val def_classeq_cert : KernelDefinitions.def_cert =
       name = "DefClassEq",
       params = [LVariable_id vA, LVariable_id vB],
       extra_bound = [],
-      lhs = fn [A, B] => EInject (HP (TpEq (A, B)))
+      lhs = fn [A, B] => EInject (HPEq (A, B))
              | _ => raise (excErr "DefClassEq: arity mismatch"),
       rhs = fn [A, B] => (fn _ =>
         EInject (HP (TpAnd (
@@ -1133,7 +1098,7 @@ fun mark_class_term (cA : Class.Expression, cn : Class.Expression) : Class.Expre
       Exis (TyVariable_id (va, TClass))
         (EInject (HP (TpAnd (
           EInject (HP (TpIn (EVar va, cA))),
-          EInject (HP (TpEq (EVar vx, tagged_elem)))
+          EInject (HPEq (EVar vx, tagged_elem))
         ))))
     val body_set = EInject (HC (CpKappa (mkka vx cofo)))
   in
@@ -1153,7 +1118,7 @@ val def_proper_class_cert : KernelDefinitions.def_cert =
       lhs = fn [K] => EInject (HPProper K)
              | _ => raise (excErr "DefIsProperClass: arity mismatch"),
       rhs = fn [K] => (fn _ =>
-        EInject (HP (TpNeg (EInject (HP (TpSet K))))))
+        EInject (HP (TpNeg (EInject (HPSet K)))))
        | _ => raise (excErr "DefIsProperClass: params mismatch")
     }
   end;
@@ -1393,7 +1358,7 @@ val def_relational_image_cert : KernelDefinitions.def_cert =
           Exis (TyVariable_id (a, TClass))
             (EInject (HP (TpAnd (
               EInject (HP (TpIn (EVar a, A))),
-              EInject (HP (TpEq (EInject (CHValOf (f, EVar a)), EVar b)))
+              EInject (HPEq (EInject (CHValOf (f, EVar a)), EVar b))
             ))))
         )))))
        | _ => raise (excErr "DefRelationalImage: extra_bound mismatch"))
@@ -1439,7 +1404,7 @@ val def_set_valued_cert : KernelDefinitions.def_cert =
         Fora (TyVariable_id (x, TClass))
           (EInject (HP (TpImpl (
             EInject (HP (TpIn (EVar x, EInject (CHDom F)))),
-            EInject (HP (TpSet (EInject (CHValOf (F, EVar x)))))
+            EInject (HPSet (EInject (CHValOf (F, EVar x))))
           ))))
        | _ => raise (excErr "DefIsSetValued: extra_bound mismatch"))
        | _ => raise (excErr "DefIsSetValued: params mismatch")
@@ -1464,7 +1429,7 @@ val def_has_concentrated_cert : KernelDefinitions.def_cert =
           (EInject (HP (TpImpl (
             EInject (HP (TpIn (EVar x, EInject (CHDom F)))),
             EInject (HP (TpImpl (
-              EInject (HP (TpSet (EInject (CHValOf (F, EVar x))))),
+              EInject (HPSet (EInject (CHValOf (F, EVar x)))),
               EInject (HP (TpExisUniq (Fm_TyBound_id (TyBound_id (
                 TyVariable_id (y, TClass),
                 EInject (HP (TpIn (EInject (CHOPair (EVar x, EVar y)), F)))
@@ -1582,12 +1547,12 @@ val def_injective_cert : KernelDefinitions.def_cert =
                       EInject (HP (TpIn (EVar x, EInject (CHDom F)))),
                       EInject (HP (TpIn (EVar y, EInject (CHDom F))))
                     ))),
-                    EInject (HP (TpEq (
+                    EInject (HPEq (
                       EInject (CHValOf (F, EVar x)),
                       EInject (CHValOf (F, EVar y))
-                    )))
+                    ))
                   ))),
-                  EInject (HP (TpEq (EVar x, EVar y)))
+                  EInject (HPEq (EVar x, EVar y))
                 )))))
         in
           EInject (HP (TpAnd (kon, con3)))
@@ -1670,7 +1635,7 @@ val def_card_less_cert : KernelDefinitions.def_cert =
       name = "DefCardLess",
       params = [LVariable_id vA, LVariable_id vB],
       extra_bound = [],
-      lhs = fn [A, B] => EInject (HP (TpLess (A, B)))
+      lhs = fn [A, B] => EInject (HPLess (A, B))
              | _ => raise (excErr "DefCardLess: arity mismatch"),
       rhs = fn [A, B] => (fn _ =>
         EInject (HP (TpNeg (EInject (HPLessEq (B, A))))))
@@ -1772,7 +1737,7 @@ val def_tight_class_cert : KernelDefinitions.def_cert =
           (EInject (HP (TpImpl (
             EInject (HPSub (EVar B, U)),
             EInject (HP (TpIff (
-              EInject (HP (TpLess (EVar B, U))),
+              EInject (HPLess (EVar B, U)),
               EInject (HP (TpIn (EVar B, U)))
             )))
           ))))
@@ -1796,7 +1761,7 @@ val def_singleton_cert : KernelDefinitions.def_cert =
       rhs = fn [a] => (fn [LVariable_id x] =>
         EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
           LVariable_id x,
-          EInject (HP (TpEq (EVar x, a)))
+          EInject (HPEq (EVar x, a))
         )))))
        | _ => raise (excErr "DefSingletonSet: extra_bound mismatch"))
        | _ => raise (excErr "DefSingletonSet: params mismatch")
@@ -1817,8 +1782,8 @@ val def_upair_cert : KernelDefinitions.def_cert =
              | _ => raise (excErr "DefUnorderedPair: arity mismatch"),
       rhs = fn [a, b] => (fn [LVariable_id x] =>
         EInject (HC (CpKappa (mkka x (EInject (HP (TpOr (
-          EInject (HP (TpEq (EVar x, a))),
-          EInject (HP (TpEq (EVar x, b)))
+          EInject (HPEq (EVar x, a)),
+          EInject (HPEq (EVar x, b))
         )))))))
        | _ => raise (excErr "DefUnorderedPair: extra_bound mismatch"))
        | _ => raise (excErr "DefUnorderedPair: params mismatch")
@@ -1937,7 +1902,7 @@ val def_grothendieck_universe_cert : KernelDefinitions.def_cert =
       name = "DefGrothendieckUniverse",
       params = [LVariable_id vU],
       extra_bound = [],
-      lhs = fn [U] => EInject (HP (TpUniverse U))
+      lhs = fn [U] => EInject (HPUniverse U)
              | _ => raise (excErr "DefGrothendieckUniverse: arity mismatch"),
       rhs = fn [U] => (fn _ =>
         let
@@ -2048,7 +2013,7 @@ fun SizeLimAx_Stmt_Expression (LVariable_id X': LVariable) : Stmt.Expression =
   in
     Stmt_Expression Fau (Ctx_EQuote (XCtx []))
       ((Fora (TyVariable_id (X', TClass))
-        (Iff (In X Sets) (EInject (HP (TpLess (CCard X, CCard Sets)))))))
+        (Iff (In X Sets) (EInject (HPLess (CCard X, CCard Sets))))))
   end;
 
 (** Rule: CardLessOrderAx (3.41/3.42 DefCardinality/DefCardLess: forall A B, (|A| < |B|) <-> (A < B)) **)
@@ -2062,7 +2027,7 @@ fun CardLessOrderAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B
     in
       Stmt_Expression Fau (Ctx_EQuote (XCtx []))
         ((Fora (TyVariable_id (A', TClass)) (Fora (TyVariable_id (B', TClass))
-          (Iff (EInject (HP (TpLess (CCard A, CCard B)))) (EInject (HP (TpLess (A, B))))))))
+          (Iff (EInject (HPLess (CCard A, CCard B))) (EInject (HPLess (A, B)))))))
     end;
 
 (** PREVIOUS (now registered via opaque KernelDefinitions in types/universe_definitions.ML):
@@ -2123,7 +2088,7 @@ fun IfFalseAx_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: 
 
 (** Rule: VUniverseAx (Backup axiom for 3.69: (V universe)) **)
 fun VUniverseAx_Stmt_Expression () : Stmt.Expression =
-  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((EInject (HP (TpUniverse Sets))));
+  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((EInject (HPUniverse Sets)));
 
 (** Rule: TarskiAx (3.70 AxmTarskiUniverses, part of MKTD by definition, FACTBOOK section 1):
     forall (x:Class), (x set) --> exists (u:Class), (((u universe) /\ (x in u)) /\ (u set)) **)
@@ -2135,9 +2100,9 @@ fun TarskiAx_Stmt_Expression () : Stmt.Expression =
     val x = EVar vx
     val u = EVar vu
     val body =
-      hp (TpImpl (hp (TpSet x),
+      hp (TpImpl (EInject (HPSet x),
         Exis (TyVariable_id (vu, TClass))
-          (hp (TpAnd (hp (TpAnd (hp (TpUniverse u), hp (TpIn (x, u)))), hp (TpSet u))))))
+          (hp (TpAnd (hp (TpAnd (EInject (HPUniverse u), hp (TpIn (x, u)))), EInject (HPSet u))))))
   in
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Fora (TyVariable_id (vx, TClass)) body))
   end;
@@ -2158,7 +2123,7 @@ fun UnionSetAx_Stmt_Expression () : Stmt.Expression =
   in
     Stmt_Expression Fau (Ctx_EQuote (XCtx []))
       ((Fora (TyVariable_id (vx, TClass))
-        (hp (TpImpl (hp (TpSet x), hp (TpSet (EInject (CHUnion x))))))))
+        (hp (TpImpl (EInject (HPSet x), EInject (HPSet (EInject (CHUnion x))))))))
   end;
 
 (** Rules for the explicit substitution e(|t/x|) (ESubst) and the explicit let-binder
@@ -2201,7 +2166,7 @@ fun SigmaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x:
      NONE => ERROR "SigmaClassAx: the substitution would capture a variable or enter a quotation"
    | SOME A' =>
        Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-         ((EInject (HP (TpEq (ESubst (A, lo_of_class t, x), A'))))));
+         ((EInject (HPEq (ESubst (A, lo_of_class t, x), A')))));
 
 fun ZetaAx_Stmt_Expression (phi: Truth.Expression) (t: Class.Expression) (x: Variable) : Stmt.Expression =
   (let_subst_guard "ZetaAx" (KernelDefinitions.is_object_level_fm0 phi) t;
@@ -2210,7 +2175,7 @@ fun ZetaAx_Stmt_Expression (phi: Truth.Expression) (t: Class.Expression) (x: Var
      ((EInject (HP (TpIff (
        ELet (phi, lo_of_class t, x),
        Exis (TyVariable_id (x, TClass))
-         (EInject (HP (TpAnd (EInject (HP (TpEq (EVar x, t))), phi))))))))));
+         (EInject (HP (TpAnd (EInject (HPEq (EVar x, t)), phi))))))))));
 
 fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: Variable) (z: Variable) : Stmt.Expression =
   (let_subst_guard "ZetaClassAx" (KernelDefinitions.is_object_level_class0 A) t;
@@ -2221,11 +2186,11 @@ fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: 
      let
        fun hp p = EInject (HP p)
        val body = Exis (TyVariable_id (x, TClass))
-                    (hp (TpAnd (hp (TpEq (EVar x, t)), hp (TpIn (EVar z, A)))))
+                    (hp (TpAnd (EInject (HPEq (EVar x, t)), hp (TpIn (EVar z, A)))))
        val rhs = EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id z, body)))))
      in
        Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-         ((hp (TpEq (ELet (A, lo_of_class t, x), rhs))))
+         ((EInject (HPEq (ELet (A, lo_of_class t, x), rhs))))
      end);
 
 (** Definitional rules for the uniqueness binders (ticket #8094). Before them, TpUniq (!) and
@@ -2256,7 +2221,7 @@ fun UniqDef_Stmt_Expression (phi: Truth.Expression) (x: Variable) (y: Variable) 
           val vty = TyVariable_id (y, TClass)
           val lhs = hp (TpUniq (Fm_TyBound_id (TyBound_id (vtx, phi))))
           val rhs = Fora vtx (Fora vty
-                      (hp (TpImpl (hp (TpAnd (phi, phi_y)), hp (TpEq (EVar x, EVar y))))))
+                      (hp (TpImpl (hp (TpAnd (phi, phi_y)), EInject (HPEq (EVar x, EVar y))))))
         in
           Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((hp (TpIff (lhs, rhs))))
         end;

@@ -625,7 +625,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "RulClassComprehension",
     rel_entry "AxmMetaClassComprehension",
     ("in-pred.html", ("Membership Predicate " ^ gElementOf ^ " (TpIn)")),
-    ("set-pred.html", "Sethood Predicate set (TpSet)")]),
+    ("set-pred.html", "Sethood Predicate set")]),
 
   ("impl-conn.html", (gEmDash ^ gRightwardsArrow), "\\longrightarrow", "Material Implication Connective", "Logical Connective (MKTD1-system Formula Implication)", ("Fm " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Fm"),
    ("Primitive binary logical connective of material implication on formulas in MKTD1-system (Unicode: " ^ htCode (gMathBoldSmallAlpha ^ " " ^ gEmDash ^ gRightwardsArrow ^ " " ^ gMathBoldSmallBeta) ^ ", LaTeX: " ^ htCode "\\longrightarrow" ^ ", Plain-text ASCII: " ^ htCode "--&gt;" ^ "), governed by Hilbert axioms A01, A02 and Modus Ponens (Rule ") ^ ref_entry "RulModusPonens" ^ ").",
@@ -777,17 +777,17 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (gForAll ^ "(x:Class)(x " ^ gNotAnElementOf ^ " " ^ gEmptySet ^ ")"),
    [("in-pred.html", ("Membership Predicate " ^ gElementOf ^ " (TpIn)")), ("neg-conn.html", ("Negation Connective " ^ gNotSign ^ " (TpNeg)")), rel_entry "DefEmptySet", rel_entry "DefIsSet"]),
 
-  ("eq-pred.html", "=", "=", "Class &amp; Term Equality Predicate (=, AST Constructor: TpEq)", "Predicate Symbol (Binary Identity Relation)", ("Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm   |   Class " ^ gMultiplicationSign ^ " Class " ^ gRightwardsArrow ^ " Bool   |   A " ^ gMultiplicationSign ^ " A " ^ gRightwardsArrow ^ " Bool"),
+  ("eq-pred.html", "=", "=", "Class &amp; Term Equality Predicate (=, AST Constructor: TpSymbol \"Eq\")", "Predicate Symbol (Binary Identity Relation)", ("Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm   |   Class " ^ gMultiplicationSign ^ " Class " ^ gRightwardsArrow ^ " Bool   |   A " ^ gMultiplicationSign ^ " A " ^ gRightwardsArrow ^ " Bool"),
    ("Binary identity predicate " ^ htCode ("X = Y") ^ " on classes and typed terms, governed by Left/Right " ^ gElementOf ^ "-Soundness (") ^ ref_entry "AxmLeftInSound" ^ ", " ^ ref_entry "AxmRightInSound" ^ "), Extensionality (" ^ ref_entry "ThmExtensionality" ^ "), and Intensionality (" ^ ref_entry "ThmIntensionality" ^ ").",
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpEq of (UCol * 'a * 'a))") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:660" ^ "). Takes conglomerate type " ^ htCode ("A : UCol") ^ " and two operands " ^ htCode ("(X : A, Y : A)") ^ ".")),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HPEq of (UCol * 'a * 'a)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:660" ^ "). Takes conglomerate type " ^ htCode ("A : UCol") ^ " and two operands " ^ htCode ("(X : A, Y : A)") ^ ".")),
    ("(" ^ gForAll ^ "(z:Class)((z " ^ gElementOf ^ " X) " ^ gLongLeftRightArrow ^ " (z " ^ gElementOf ^ " Y))) " ^ gRightwardsArrow ^ " (X = Y)"),
    [rel_entry "AxmLeftInSound", rel_entry "AxmRightInSound", rel_entry "ThmExtensionality", rel_entry "ThmIntensionality"]),
 
   ("neq-pred.html", gNotEqualTo, "\\neq", ("Defined Class &amp; Term Inequality Predicate (" ^ gNotEqualTo ^ ")"), "Predicate Symbol (Binary Defined Relation)", ("Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm   |   Class " ^ gMultiplicationSign ^ " Class " ^ gRightwardsArrow ^ " Bool   |   A " ^ gMultiplicationSign ^ " A " ^ gRightwardsArrow ^ " Bool"),
    ("Defined binary inequality predicate " ^ htCode ("X " ^ gNotEqualTo ^ " Y") ^ " asserting that " ^ htCode "X" ^ " and " ^ htCode "Y" ^ " are distinct objects (defined as " ^ htCode (gNotSign ^ "(X = Y)") ^ ")."),
-   htP (htStrong ("SML AST Representation:") ^ " Formed by applying logical negation " ^ htCode ("HP (TpNeg ...)") ^ " to the identity relation " ^ htCode ("HP (TpEq (A, X, Y))") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML" ^ "). Asserts that classes or typed terms " ^ htCode "X" ^ " and " ^ htCode "Y" ^ " do not denote the same object.") ^ (htP ("In " ^ htStrong "MKTD1-system" ^ " and " ^ htStrong "MKTD2-system" ^ ", " ^ htCode ("X " ^ gNotEqualTo ^ " Y") ^ " is logically equivalent to " ^ htCode (gNotSign ^ "(X = Y)") ^ ". In particular, the empty set and the universal class are provably distinct: " ^ htCode (gEmptySet ^ " " ^ gNotEqualTo ^ " " ^ gMathScriptCapV) ^ ".")),
+   htP (htStrong ("SML AST Representation:") ^ " Formed by applying logical negation " ^ htCode ("HP (TpNeg ...)") ^ " to the identity relation " ^ htCode ("HPEq (A, X, Y)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML" ^ "). Asserts that classes or typed terms " ^ htCode "X" ^ " and " ^ htCode "Y" ^ " do not denote the same object.") ^ (htP ("In " ^ htStrong "MKTD1-system" ^ " and " ^ htStrong "MKTD2-system" ^ ", " ^ htCode ("X " ^ gNotEqualTo ^ " Y") ^ " is logically equivalent to " ^ htCode (gNotSign ^ "(X = Y)") ^ ". In particular, the empty set and the universal class are provably distinct: " ^ htCode (gEmptySet ^ " " ^ gNotEqualTo ^ " " ^ gMathScriptCapV) ^ ".")),
    (gEmptySet ^ " " ^ gNotEqualTo ^ " " ^ gMathScriptCapV),
-   [("eq-pred.html", "Equality Predicate = (TpEq)"), ("neg-conn.html", ("Negation Connective " ^ gNotSign ^ " (TpNeg)")), rel_entry "ThmExtensionality", rel_entry "DefUniversalClass"]),
+   [("eq-pred.html", "Equality Predicate ="), ("neg-conn.html", ("Negation Connective " ^ gNotSign ^ " (TpNeg)")), rel_entry "ThmExtensionality", rel_entry "DefUniversalClass"]),
 
   ("sub-pred.html", gSubsetOfOrEqualTo, "\\subseteq", ("Subclass Inclusion Predicate (" ^ gSubsetOfOrEqualTo ^ ", AST Constructor: TpSymbol \"Sub\")"), kind_binary_rel, sig_binary_rel,
    ("Binary subclass inclusion predicate " ^ htCode ("X " ^ gSubsetOfOrEqualTo ^ " Y") ^ " defined by " ^ htCode (gForAll ^ "(z:Class)((z" ^ gElementOf ^ "X) " ^ gRightwardsArrow ^ " (z" ^ gElementOf ^ "Y))") ^ " (Entry ") ^ ref_entry "DefSubclass" ^ ").",
@@ -795,9 +795,9 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (gForAll ^ "(X:Class)" ^ gForAll ^ "(Y:Class)((X " ^ gSubsetOfOrEqualTo ^ " Y) " ^ gLongLeftRightArrow ^ " (" ^ gForAll ^ "(z:Class)((z " ^ gElementOf ^ " X) " ^ gRightwardsArrow ^ " (z " ^ gElementOf ^ " Y))))"),
    [rel_entry "DefSubclass", ("in-pred.html", ("Membership " ^ gElementOf ^ " (TpIn)"))]),
 
-  ("set-pred.html", "set", "\\mathrm{set}", "Sethood Predicate (set, AST Constructor: TpSet)", kind_unary_postfix_pred, sig_unary_pred,
+  ("set-pred.html", "set", "\\mathrm{set}", "Sethood Predicate (set, AST Constructor: TpSymbol \"set\")", kind_unary_postfix_pred, sig_unary_pred,
    "Unary sethood predicate " ^ htCode ("X set") ^ " asserting that class " ^ htCode "X" ^ " is an element of some class " ^ htCode "Y" ^ " (Entry " ^ ref_entry "DefIsSet" ^ "). Variables always keep default type " ^ htCode "Class" ^ "; sethood is always a predicate on " ^ htCode "Class" ^ ".",
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSet of 'Class_EXP)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:661" ^ "). Takes one class argument " ^ htCode ("X : Class") ^ ".")),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"set\", true, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPSet" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("X : Class") ^ ".")),
    (gForAll ^ "(X:Class)((X set) " ^ gLongLeftRightArrow ^ " (" ^ gThereExists ^ "(Y:Class)(X " ^ gElementOf ^ " Y)))"),
    [rel_entry "DefIsSet", ("proper-pred.html", "Proper Class Predicate proper")]),
 
@@ -805,7 +805,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Unary predicate " ^ htCode ("K proper") ^ " asserting that class " ^ htCode "K" ^ " is not a set: " ^ htCode (gNotSign ^ "(K set)") ^ " (Entry ") ^ ref_entry "DefIsProperClass" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"proper\", true, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPProper" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("K : Class") ^ ".")),
    (gForAll ^ "(K:Class)((K proper) " ^ gLongLeftRightArrow ^ " (" ^ gNotSign ^ "(K set)))"),
-   [rel_entry "DefIsProperClass", ("set-pred.html", "Sethood Predicate set (TpSet)")]),
+   [rel_entry "DefIsProperClass", ("set-pred.html", "Sethood Predicate set")]),
 
   ("emptyset-const.html", gEmptySet, "\\emptyset", ("Empty Class Constant (" ^ gEmptySet ^ ", AST Constructor: CpSymbol \"EmptySet\")"), kind_constant, sig_constant,
    ("0-ary class constant " ^ htCode (gEmptySet ^ " = {x | " ^ gUpTack ^ "}") ^ " denoting the unique empty class/set (Entry ") ^ ref_entry "DefEmptySet" ^ ") and the ordinal " ^ htCode "0" ^ ".",
@@ -967,11 +967,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Binary cardinality preorder " ^ htCode ("A " ^ gPrecedesAboveSingleLineEqualsSign ^ " B") ^ " asserting existence of an injective class-function from " ^ htCode "A" ^ " into " ^ htCode "B" ^ " (Entry ") ^ ref_entry "ThmPiPredicateModel" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HPLessEq of ('Class_EXP * 'Class_EXP)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:681" ^ "). Takes two class arguments " ^ htCode ("(A : Class, B : Class)") ^ ".")),
    (gForAll ^ "(A:Class)" ^ gForAll ^ "(B:Class)((A " ^ gPrecedesAboveSingleLineEqualsSign ^ " B) " ^ gLongLeftRightArrow ^ " " ^ gThereExists ^ "(f:Class)((f injective) " ^ gLogicalAnd ^ " ((A " ^ gSubsetOfOrEqualTo ^ " Dom(f)) " ^ gLogicalAnd ^ " (f[A] " ^ gSubsetOfOrEqualTo ^ " B))))"),
-   [rel_entry "DefCardLessEq", ("card-lt-pred.html", ("Strict Cardinality Order " ^ gPrecedes ^ " (TpLess)")), ("card-op.html", "Cardinality Operator |C|")]),
+   [rel_entry "DefCardLessEq", ("card-lt-pred.html", ("Strict Cardinality Order " ^ gPrecedes ^ "")), ("card-op.html", "Cardinality Operator |C|")]),
 
-  ("card-lt-pred.html", gPrecedes, "\\prec", ("Strict Cardinality Order Predicate (" ^ gPrecedes ^ ", AST Constructor: TpLess)"), kind_binary_rel, sig_binary_rel,
+  ("card-lt-pred.html", gPrecedes, "\\prec", ("Strict Cardinality Order Predicate (" ^ gPrecedes ^ ", AST Constructor: TpSymbol \"Less\")"), kind_binary_rel, sig_binary_rel,
    ("Binary strict cardinality relation " ^ htCode ("(A " ^ gPrecedes ^ " B) " ^ gLongLeftRightArrow ^ " " ^ gNotSign ^ "(B " ^ gPrecedesAboveSingleLineEqualsSign ^ " A)") ^ " (Entry ") ^ ref_entry "DefCardLess" ^ ").",
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpLess of ('Class_EXP * 'Class_EXP))") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:680" ^ "). Takes two class arguments " ^ htCode ("(A : Class, B : Class)") ^ ".")),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HPLess of ('Class_EXP * 'Class_EXP)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:680" ^ "). Takes two class arguments " ^ htCode ("(A : Class, B : Class)") ^ ".")),
    ("(A " ^ gPrecedes ^ " B) " ^ gLongLeftRightArrow ^ " " ^ gNotSign ^ "(B " ^ gPrecedesAboveSingleLineEqualsSign ^ " A)"),
    [rel_entry "DefCardLess", ("card-leq-pred.html", ("Cardinality Order " ^ gPrecedesAboveSingleLineEqualsSign ^ ""))]),
 
@@ -991,29 +991,29 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Unary predicate " ^ htCode ("Hereditary(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)((" ^ gMathScriptCapP ^ "(x) " ^ gIntersection ^ " " ^ gMathScriptCapV ^ ") " ^ gSubsetOfOrEqualTo ^ " U)") ^ " asserting closure under subsets (Entry ") ^ ref_entry "DefHereditaryClass" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Hereditary\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPHereditary" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
    ("Hereditary(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)((" ^ gMathScriptCapP ^ "(x) " ^ gIntersection ^ " " ^ gMathScriptCapV ^ ") " ^ gSubsetOfOrEqualTo ^ " U)"),
-   [rel_entry "DefHereditaryClass", ("universe-pred.html", "Universe Predicate universe (TpUniverse)")]),
+   [rel_entry "DefHereditaryClass", ("universe-pred.html", "Universe Predicate universe")]),
 
   ("powerful-pred.html", "Powerful", "\\mathrm{Powerful}", "Power-Closed Class Predicate (Powerful, AST Constructor: TpSymbol \"Powerful\")", kind_unary_pred, sig_unary_pred,
    ("Unary predicate " ^ htCode ("Powerful(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)(" ^ gMathScriptCapP ^ "(x) " ^ gElementOf ^ " U)") ^ " asserting closure under power sets (Entry ") ^ ref_entry "DefPowerfulClass" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Powerful\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPPowerful" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
    ("Powerful(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)(" ^ gMathScriptCapP ^ "(x) " ^ gElementOf ^ " U)"),
-   [rel_entry "DefPowerfulClass", ("universe-pred.html", "Universe Predicate universe (TpUniverse)")]),
+   [rel_entry "DefPowerfulClass", ("universe-pred.html", "Universe Predicate universe")]),
 
   ("pairful-pred.html", "Pairful", "\\mathrm{Pairful}", "Pair-Closed Class Predicate (Pairful, AST Constructor: TpSymbol \"Pairful\")", kind_unary_pred, sig_unary_pred,
    ("Unary predicate " ^ htCode ("Pairful(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)" ^ gForAll ^ "(y" ^ gElementOf ^ "U)({x,y} " ^ gElementOf ^ " U)") ^ " asserting closure under unordered pairs (Entry ") ^ ref_entry "DefPairfulClass" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Pairful\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPPairful" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
    ("Pairful(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)" ^ gForAll ^ "(y" ^ gElementOf ^ "U)({x,y} " ^ gElementOf ^ " U)"),
-   [rel_entry "DefPairfulClass", ("universe-pred.html", "Universe Predicate universe (TpUniverse)")]),
+   [rel_entry "DefPairfulClass", ("universe-pred.html", "Universe Predicate universe")]),
 
   ("tight-pred.html", "Tight", "\\mathrm{Tight}", "Tight Class Predicate (Tight, AST Constructor: TpSymbol \"Tight\")", kind_unary_pred, sig_unary_pred,
    "Unary predicate " ^ htCode "Tight(U)" ^ ": a subclass of " ^ htCode "U" ^ " is smaller than " ^ htCode "U" ^ " exactly when it is an element of " ^ htCode "U" ^ " (Entry " ^ ref_entry "DefTightClass" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Tight\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPTight" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
    (gForAll ^ "(U:Class)(Tight(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(B:Class)((B " ^ gSubsetOfOrEqualTo ^ " U) " ^ gEmDash ^ gRightwardsArrow ^ " ((B " ^ sLess ^ " U) " ^ gLongLeftRightArrow ^ " (B " ^ gElementOf ^ " U))))"),
-   [rel_entry "DefTightClass", ("universe-pred.html", "Universe Predicate universe (TpUniverse)")]),
+   [rel_entry "DefTightClass", ("universe-pred.html", "Universe Predicate universe")]),
 
-  ("universe-pred.html", "universe", "\\mathrm{universe}", "Grothendieck-Tarski Universe Predicate (universe, AST Constructor: TpUniverse)", kind_unary_pred, sig_unary_pred,
+  ("universe-pred.html", "universe", "\\mathrm{universe}", "Grothendieck-Tarski Universe Predicate (universe, AST Constructor: TpSymbol \"universe\")", kind_unary_pred, sig_unary_pred,
    ("Unary postfix predicate symbol " ^ htCode ("(U universe) " ^ gLongLeftRightArrow ^ " (Tr(U) " ^ gLogicalAnd ^ " Hereditary(U) " ^ gLogicalAnd ^ " Powerful(U) " ^ gLogicalAnd ^ " Pairful(U) " ^ gLogicalAnd ^ " Tight(U))") ^ " (Entries ") ^ ref_entry "DefGrothendieckUniverse" ^ ", " ^ ref_entry "AxmTarskiUniverses" ^ ").",
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpUniverse of 'Class_EXP)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:663" ^ "), printed in postfix notation " ^ htCode ("(U universe)") ^ ".")),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HPUniverse of 'Class_EXP") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:663" ^ "), printed in postfix notation " ^ htCode ("(U universe)") ^ ".")),
    (gForAll ^ "(U:Class)((U universe) " ^ gLongLeftRightArrow ^ " (Tr(U) " ^ gLogicalAnd ^ " (Hereditary(U) " ^ gLogicalAnd ^ " (Powerful(U) " ^ gLogicalAnd ^ " (Pairful(U) " ^ gLogicalAnd ^ " Tight(U))))))"),
    [rel_entry "DefGrothendieckUniverse", rel_entry "AxmTarskiUniverses"]),
 
@@ -1249,7 +1249,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Denotes definitional identity or syntactic abbreviation " ^ htCode ("M " ^ gIdenticalTo ^ " N") ^ ", distinct from MKTD1 extensional equality " ^ htCode ("X = Y") ^ " (" ^ htAA [htAttr "href" "eq-pred.html", htAttr "class" "sym-link"] (htCode "symbols/eq-pred.html") ^ ")."),
    (htP (htStrong "Semantics:" ^ " Asserts that two expressions are definitionally or syntactically identical.")),
    ("Fm " ^ gIdenticalTo ^ " Bool.Expression"),
-   [("eq-pred.html", "Extensional Equality = (TpEq)"), ("iff-conn.html", ("Logical Equivalence " ^ gLongLeftRightArrow ^ " (TpIff)"))]),
+   [("eq-pred.html", "Extensional Equality ="), ("iff-conn.html", ("Logical Equivalence " ^ gLongLeftRightArrow ^ " (TpIff)"))]),
 
   ("limit-ord-pred.html", "LimitOrd", "\\mathrm{LimitOrd}", "Nonzero Limit Ordinal Predicate Symbol (LimitOrd)", kind_unary_pred, sig_unary_pred,
    ("Asserts that class " ^ htCode "A" ^ " is a nonzero limit ordinal: " ^ htCode ("Ord(A) " ^ gLogicalAnd ^ " (" ^ gEmptySet ^ " " ^ gElementOf ^ " A) " ^ gLogicalAnd ^ " " ^ gForAll ^ "(B:Class)((B " ^ gElementOf ^ " A) " ^ gEmDash ^ gRightwardsArrow ^ " ((B " ^ gUnion ^ " {B}) " ^ gElementOf ^ " A))") ^ " (Entry ") ^ ref_entry "DefLimitOrdinal" ^ ").",

@@ -1,5 +1,5 @@
 local open GlobVar in
-fun eqf (a, b) = EInject (HP (TpEq (a, b)))
+fun eqf (a, b) = EInject (HPEq (a, b))
 val x = EVar vx
 val aqx : Class.Expression = EAnti (EInject (HQuote x))
 fun ps th = Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th)
