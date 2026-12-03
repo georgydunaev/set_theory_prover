@@ -357,13 +357,13 @@ or the law premises of `ThmUniverseEqVonNeumannStageInterOn`.
   asserts single-valuedness of represented pairs, not sethood or graph purity.
   Its historical `PiModel` is the pointwise section predicate restricted to
   sets. It is not MKTD1 `DefDependentProduct` / `Pi`, whose definition includes
-  the graph, totality and single-valuedness conditions. Record 232 eliminates
+  the graph, totality and single-valuedness conditions. The pointwise elimination theorem eliminates
   the pointwise hypothesis; it does not establish a carrier equivalence.
 
-- MKTD2 now defines `Dom` by represented tagged pairs and `ValOf` by the
+- MKTD2 defines `Dom` by represented tagged pairs and `ValOf` by the
   guarded fibre union with off-domain value V. The membership conditions
-  retain sethood. These definitions are checked in the definition table;
-  slice ac distinguishes missing fibres from represented empty values.
+  retain sethood. These definitions are checked in the definition table.
+  A missing fibre and a represented empty value are distinct cases.
 
 
 ## 12. Executable bootstrap boundary

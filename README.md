@@ -19,7 +19,7 @@ MKTD is developed in two formal systems (see `FACTBOOK.md` §1):
 
 ```bash
 cd /botworkspace/set_theory_prover
-bash tools/verify_kernels.sh          # about 1 minute: kernel core, MKTD2 library, regression slices
+bash tools/verify_kernels.sh          # several minutes: kernels, MKTD2 library and bootstrap regression slices
 bash tools/verify_kernels.sh --full   # adds the full MKTD1 library load (about 6-7 minutes)
 ```
 

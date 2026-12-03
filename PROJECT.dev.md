@@ -10,7 +10,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 
 | Task | Command | Time |
 |---|---|---|
-| Quick gate before committing kernel or library changes | `bash tools/verify_kernels.sh` | ~1 min |
+| Quick gate before committing kernel or library changes | `bash tools/verify_kernels.sh` | several minutes with bootstrap proof checks |
 | Full MKTD1 load (every entry and proof) | `bash tools/verify_kernels.sh --full`, or `cd program && poly -q --maxheap 3300 --use newchecker/all.ML </dev/null` | ~6-7 min, run detached |
 | MKTD2 library, `.nbg` programs and bridge | `poly -q --maxheap 1500 --use variants/variant2_higher_order/higher_order_assistant.ML </dev/null` | <2 min |
 | Regenerate the website (`../obeliskproofassistant.github.io/generated/`) | `cd program && poly -q --maxheap 3300 --use export_theory_db.ML </dev/null` | ~7 min, detached; do not edit sources while it runs |
@@ -68,6 +68,17 @@ becomes a report in `GlobalTickets/`. To keep conflicts away:
   under new ids). `scripts/hostramdisk_workspace.sh pull` does this automatically.
 - Agents without gitlab access: `git pull` from GitHub before starting and push small commits
   often, so the two sides drift apart as little as possible.
+
+## Documentation ownership
+
+`FACTBOOK.md` owns current definitions; `docs/models/` owns mathematical rules,
+proposals and proof obligations. This file owns development commands, and module
+`.dev.md` sidecars own implementation invariants. Preserve the existing bootstrap
+documents with distinct purposes: `BOOTSTRAP.md` is the executable walkthrough,
+`BOOTSTRAP_CORRECTNESS.md` states the pilot's correctness contract,
+`COMPUTATION_CONTRACT.md` specifies observable computation and resource failure,
+and `SELF_HOSTING_PLAN.md` is a future proposal, not an authorized feature queue.
+Link to those sources rather than copy their content into other documents.
 
 ## Module boundaries
 

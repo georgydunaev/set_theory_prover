@@ -21,9 +21,10 @@ the cross-repo audit of 2026-11-24, P1 (removed document; see `docs/REMOVED_DOCU
   return `[]` for `VerifiedTheorems.globalTheoremContext`;
   `verifyTheorem` checks `sortOf` of every statement before checking the proof.
 
-- `let x : A = t in u` types `u` under `x : A` (an ascription the library relies on) and
-  returns `B[t/x]`, never `B`: the bound `x` must not escape. In checking mode the binder is
-  renamed if the expected type mentions an outer `x`.
+- `let x : A = t in u` checks `A` and `t`, then substitutes a typed identity
+  application for `x` in `u`. This exposes the local defining equality while
+  preserving its ascription; the bound `x` must not escape. The direct body `x`
+  returns the already checked annotation. Substitution remains capture avoiding.
 - Every binder extension in inference, formation, and checking renames the new binder when
   its name occurs in the existing context, the free variables of a context type, or relevant
   expected/domain types. Earlier declaration types must retain their original dependencies.
@@ -42,6 +43,11 @@ the cross-repo audit of 2026-11-24, P1 (removed document; see `docs/REMOVED_DOCU
   statements.
 
 ## Tests
+
+`checkRecursorMotive` shares the list/sum/tree family check: infer and evaluate
+the motive's type, compare its domain by conversion, and require a Type- or
+Prop-valued codomain. Each recursor still checks its own carrier, target,
+branches and fresh dependent step binders. This does not relax formation.
 `poly -q --use tests/sml_slices/slice_e_mktd2_formation_rules.ML </dev/null` (run from repo root):
 29 exact assertions (the original 22 formation/scope checks plus seven
 numeric syntax/model boundary regressions).
