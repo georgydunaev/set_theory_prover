@@ -40,6 +40,11 @@ git remotes, credentials, containers or scanning tools; that work stays with oth
 | ASTRA-05 | MKTD1: symmetric sequents (D1) and sorts for strata (D2), migration plan | proposal in `docs/models/mktd1_model.tex` |
 | ASTRA-06 | MKTD1: plan to derive `UnionSetAx` (Levy) in the kernel | lemma chain with SML-typechecked statements |
 | ASTRA-07 | Consistency review: FACTBOOK vs model articles vs kernel source | report file, no code change |
+| ASTRA-08 | Review 2026-12-03: stop feature work; inventory unapproved kernel additions | report + ASTRA-01 subsection |
+| ASTRA-09 | Review 2026-12-03: commit hygiene; generated files never committed by hand | rules in this README |
+| ASTRA-10 | Review 2026-12-03: triage the 38 local tickets of 2026-12-03 | triage report |
+| ASTRA-11 | Review 2026-12-03: assigned tasks first, true Status lines | Status lines |
+| ASTRA-12 | Review 2026-12-03: one place per reduction rule, names, docs | refactor + docs |
 
-Order: 07 first (it is read-only and finds errors the others would build on), then 01, 05, 02,
-03, 04, 06.
+Order: 08, 09, 10, 11 first (review findings of 2026-12-03), then 07 (it is read-only and finds errors the others would build on), then 01, 05, 02,
+03, 04, 06; 12 when ASTRA-08 is decided.
