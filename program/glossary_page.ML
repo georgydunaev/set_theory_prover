@@ -148,7 +148,7 @@ struct
     ".lead{color:#555;font-size:.95rem}" ^
     ".index{font-size:.95rem;line-height:1.9}" ^
     "section{border-top:1px solid #e5e5e5}" ^
-    "footer{color:#777;font-size:.85rem;margin-top:3rem}"
+    ".page-provenance{color:#777;font-size:.85rem;margin:0 0 1rem}"
 
   (* [WHY] one parser and one page layout for every plain-text page (glossary, decisions):
      only the heading, the lead sentence and the source file differ. *)
@@ -166,7 +166,7 @@ struct
       fun sec ({id, term, paras} : entry) =
         htSectionA [htAttr "id" (esc id)] ("\n" ^ htH2 (esc term) ^ "\n" ^ String.concat (List.map (fn p => htP (render_text (ids, names) id p) ^ "\n") paras)) ^ "\n"
     in
-      htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n" ^ htMetaA [htAttr "charset" "utf-8"] ^ "\n" ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1"] ^ "\n" ^ htTitle (esc title) ^ "\n" ^ htStyle style ^ "\n") ^ "\n" ^ htBody ("\n" ^ htMain ("\n" ^ htH1 (esc title) ^ "\n" ^ htPA [htAttr "class" "lead"] (lead ^ " " ^ htAA [htAttr "href" "../index.html"] ("Back to the site") ^ ".") ^ "\n" ^ htPA [htAttr "class" "index"] index ^ "\n" ^ String.concat (List.map sec es) ^ htFooter ("Generated from " ^ esc source_note ^ " by program/glossary_page.ML.") ^ "\n") ^ "\n") ^ "\n") ^ "\n"
+      htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n" ^ htMetaA [htAttr "charset" "utf-8"] ^ "\n" ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1"] ^ "\n" ^ htTitle (esc title) ^ "\n" ^ htStyle style ^ "\n") ^ "\n" ^ htBody ("\n" ^ htMain ("\n" ^ htPA [htAttr "class" "page-provenance"] ("Generated from " ^ esc source_note ^ " by program/glossary_page.ML.") ^ "\n" ^ htH1 (esc title) ^ "\n" ^ htPA [htAttr "class" "lead"] (lead ^ " " ^ htAA [htAttr "href" "../index.html"] ("Back to the site") ^ ".") ^ "\n" ^ htPA [htAttr "class" "index"] index ^ "\n" ^ String.concat (List.map sec es)) ^ "\n") ^ "\n") ^ "\n"
     end
 
   val render =
