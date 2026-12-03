@@ -21,6 +21,8 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
+from kernel_pass import read_json, snapshot, SCHEMA
 
 WS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DB = os.path.join(WS, "obeliskproofassistant.github.io/generated/theory_db.json")
@@ -136,6 +138,16 @@ def check_file(path, byname, known):
 
 def main():
     quiet = "--quiet" in sys.argv
+    # Names/statuses alone cannot detect an old formula with the same identifier.
+    try:
+        stamp = read_json(Path(DB).parent / "KERNEL_PASS.json")
+        current = snapshot(Path(WS) / "set_theory_prover")
+        if (stamp.get("schema") != SCHEMA or stamp.get("dirty") is not False
+                or current["dirty"] or any(stamp.get(k) != v for k, v in current.items())):
+            raise ValueError("generated report does not match current source revision and bytes")
+    except (OSError, ValueError) as exc:
+        print("Report freshness: %s; run the kernel gate and SML exporter." % exc)
+        return 1
     d = json.load(open(DB, encoding="utf-8"))
     es = d["entries"] if isinstance(d, dict) and "entries" in d else d
     byname = {e["name"]: e for e in es}

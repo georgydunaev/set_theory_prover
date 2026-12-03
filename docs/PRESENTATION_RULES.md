@@ -62,3 +62,12 @@ is in `../NOTATION.txt`.
   Mathematical symbols (`∀ ∃ ∈ ⊆ ⟦ ⟧ ⊢ ⟹` and so on) are not emojis.
 - No arrows (`→ ← ↑ ↓`) in names, titles, buttons or link text. Inside formulas arrows are syntax.
 - Link text is a short name (`MKTD1`, `MKTD2`), not a definition.
+
+## Report freshness
+
+Run `python3 tools/check_references.py` from set_theory_prover after export.
+It first compares the generated `KERNEL_PASS.json` source revision and source
+fingerprint with the current checkout, then checks catalogue references. A stale
+or absent certificate is a failure even if names and statuses match. The SML
+exporter publishes that certificate only after revalidating its source snapshot.
+This records build provenance, not a proof of semantic soundness.
