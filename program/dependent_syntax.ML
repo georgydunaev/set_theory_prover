@@ -7,7 +7,6 @@
     - Pi types:   Pi (x : A) -> B(x)    (Dependent function type)
     - Sigma types: Sigma (x : A) * B(x)   (Dependent pair type)
     - Equality:   Id A x y              (Type depending on values x and y)
-    - Refinements:{ x : A | P(x) }      (Types filtered by value predicates)
     - Universes:  Type i, Set, Class, Prop
 **)
 
@@ -15,14 +14,14 @@ structure DependentSyntax =
 struct
 
   datatype Term =
-      Universe of int                        (* Type 0, Type 1, ... *)
+      Universe of int                        (* Type 0, Type 1, ...; checker rejects negative indices *)
     | TProp                                  (* Universe of propositions *)
     | TSet                                   (* Sort of sets *)
     | TClass                                 (* Sort of classes *)
     | TNat                                   (* Primitive natural numbers type *)
     | Var of string                          (* Variable reference: x, y, z *)
     | Const of string                        (* Constant / Axiom witness *)
-    | NatLit of int                          (* Numeric literal value: 0, 1, 2, ... *)
+    | NatLit of int                          (* 0, 1, 2, ...; checker rejects negative integers *)
     | Succ of Term                           (* Successor value: succ n *)
     | Pi of string * Term * Term             (* Pi (x : A) -> B(x) *)
     | Sigma of string * Term * Term          (* Sigma (x : A) * B(x) *)

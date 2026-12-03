@@ -291,8 +291,11 @@ ranges over the classes satisfying $A$.
 $\varepsilon x.\varphi$ denotes $c(\{a\mid a\text{ a set},\ \sem{\varphi}_{\rho[x:=a]}=1\})$ when
 this class is nonempty, and $\emptyset$ otherwise. $\iota x.\varphi$ denotes the unique class
 satisfying $\varphi$ if there is one, and $\emptyset$ otherwise.
-\item \textbf{Syntax, read literally.} An expression of metalevel at least 1 denotes itself:
-$\q{e}$ denotes $e$, and $\aq{u}$ the expression that $u$ denotes. $\mathsf{FV}$, $\mathsf{IFV}$,
+\item \textbf{Syntax, read literally.} The carriers of syntax sorts consist of
+syntax trees. Quotation $\q{e}$ denotes the tree $e$; a variable of a syntax
+sort receives a tree from its assignment. Thus an arbitrary expression of
+syntax sort need not denote its own tree. Antiquotation $\aq{u}$ uses the
+expression that $u$ denotes. $\mathsf{FV}$, $\mathsf{IFV}$,
 $\mathsf{CtxIFV}$, $\mathsf{FFI}$ have their syntactic meanings. $\mathsf{eval}(u)$ denotes the
 value in $M$, under the current assignment, of the expression that $u$ denotes.
 \item \textbf{Derivability, read literally.} $\Holds(T,\Gamma\vdash\varphi)$ is true when the
@@ -305,23 +308,26 @@ Every axiom of Section~\ref{sec:axioms} must be true in $M$. Then $\F=\mathrm{Th
 of statements that hold in $M$, is a complete extension of $\T$ that is not recursively
 axiomatisable.
 
-\paragraph{Well-definedness.} Parts 3 and 4 define truth by recursion on the syntax of a
-statement: $\Holds(\F,S)$ and $\mathsf{eval}$ refer to the truth of a formula that is part of the
-statement, or that an expression in it denotes. The recursion is well-founded under two
-conditions, which the soundness proof must confirm:
-\begin{enumerate}[label=(\roman*)]
-\item formula and expression metavariables are schematic: no binder ranges over expressions,
-so every instance of a statement is a concrete statement;
-\item $\mathsf{Dec}$ is read only on codes of object-level formulas. It has no axioms, so the
-reading is free to choose this.
-\end{enumerate}
-Without them, $\Holds(\F,[\,]\vdash\cdot)$ would be a truth predicate for all formulas, itself
-included, and the reading could be circular, as in the liar paradox.
+\paragraph{Well-definedness remains an obligation.}
+The clauses above specify intended meanings, not a completed recursive
+construction of truth. Syntax denoted by an expression need not be a strict
+syntactic subexpression of that expression. A well-founded semantic dependency
+relation for $\Holds$, evaluation and decoding must be exhibited before
+structural recursion can justify these clauses.
+The implementation also has typed binders and reflective schemata involving
+syntax sorts; they cannot be dismissed by saying that no binder ranges over
+expressions. Object-level restrictions on comprehension and instantiation
+block specified constructions, but alone are not a proof of semantic
+well-foundedness. The interpretation of every admitted reflective schema,
+and of any partial or default decoding operation, remains part of the
+admissibility and soundness audit. No self-applicable truth predicate is
+assumed to have been constructed here.
 
 \paragraph{The intended model.} $\F$ is the theory of one admissible structure $M$, fixed but
 arbitrary; informally, $M$ is the universe of classes that the axioms are meant to describe.
-Nothing depends on which admissible structure is fixed: soundness says that every derivable
-statement holds in every admissible structure.
+The proposed soundness theorem would say that every derivable statement
+holds in every admissible structure. Both that theorem and existence of
+such structures remain proof obligations below.
 
 \paragraph{Why $\F$ must be the theory of a structure.} Consistency of $\T$ alone is not enough.
 By G\"odel's second theorem $\T+\neg\mathrm{Con}(\T)$ is consistent, so some consistent complete
@@ -347,13 +353,15 @@ holds because every $x\in V_\kappa$ lies in some $V_\mu$ with $\mu<\kappa$ inacc
 $V_\mu$ is a universe in the sense of 3.68: $\omega\in V_\mu$; it is transitive, hereditary,
 powerful and pairful; and it is tight, because a subset of $V_\mu$ is an element of $V_\mu$
 exactly when its cardinality is below $\mu$. The remaining axioms must be checked in the same way.
-\item \textbf{Relative consistency.} From 1 and 2: if ZFC with such a cardinal $\kappa$ is
-consistent, then the calculus does not derive $(\F,[\,]\vdash\bot)$.
+\item \textbf{Conditional relative-consistency programme.} If 1 and 2 are proved,
+consistency of the stated metatheory would imply that the calculus does not
+derive $(\F,[\,]\vdash\bot)$. The carrier construction alone does not
+establish admissibility for the reflective language.
 \item \textbf{Not provable.} Consistency in an absolute sense: by G\"odel's second theorem no
 consistent recursively axiomatised theory proves its own consistency, so a proof can only pass the
-responsibility on to a stronger assumption. The correctness of the SML program is not a
-mathematical theorem at all; for it there is only evidence (a small kernel, tests, partial models
-in Lean~4, GitLab \#8125).
+responsibility on to a stronger assumption. Correctness of the SML program relative to a precise specification could
+be a mathematical theorem, but has not been proved here. Current evidence
+consists of kernel checks, tests and partial models (GitLab \#8125).
 \end{enumerate}
 
 \appendix

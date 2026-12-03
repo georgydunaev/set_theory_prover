@@ -1,7 +1,7 @@
 % set_theory_prover/docs/models/mktd2_model.tex
 % The ideal mathematical model of the MKTD2 language and calculus, compared with the
 % implementation (program/dependent_syntax.ML, dependent_eval.ML, dependent_typechecker.ML,
-% verified_theorems.ML).  Build: pdflatex mktd2_model.tex (twice).
+% verified_theorems.ML). Build through tools/build_models.sh for revision metadata.
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage[T1]{fontenc}
@@ -47,7 +47,7 @@ as a work plan, not as criticism.
 
 \section{Scope and sources}
 The trusted base of MKTD2 is three files (FACTBOOK~\S1):
-\code{dependent\_syntax.ML} (83 lines, the term grammar), \code{dependent\_eval.ML} (substitution,
+\code{dependent\_syntax.ML} (the term grammar), \code{dependent\_eval.ML} (substitution,
 evaluation, conversion) and \code{dependent\_typechecker.ML} (bidirectional checking). The theorem
 library \code{verified\_theorems.ML} supplies the global context of postulated constants and the
 records checked against it. MKTD2 and MKTD1 share a domain (classes of a Morse--Kelley model with
@@ -68,7 +68,9 @@ t,u,A,B & ::= & s \mid x \mid c \mid \underline n \mid \mathsf{succ}\,t
 with $x\in\mathcal V$, $c\in\mathcal C$, $n\in\mathbb N$. The binders are $\Pi,\Sigma,\lambda$ and
 $\mathsf{let}$ (the refinement type $\{x{:}A\mid P\}$ was removed on 2026-12-03, item M3). Terms are identified up to $\alpha$-conversion.
 \end{definition}
-This is exactly \code{datatype Term}. Variables and constants are both strings in the
+The raw \code{datatype Term} stores numeral and universe indices as SML
+integers; checking restricts them to nonnegative integers. An unrepresentable
+universe successor is rejected explicitly. Variables and constants are both strings in the
 implementation; they are distinguished by the constructors \code{Var} and \code{Const}.
 
 \begin{definition}[Declarations]
@@ -86,7 +88,12 @@ The ideal model is the pure type system with
 \[
 \mathcal R = \{(s,\Prop,\Prop) : s\in\mathcal S\}\cup\{(\Type i,\Type j,\Type{\max(i,j)})\}\cup\{(\Prop,\Type j,\Type j)\}.
 \]
-The base types are $\Nat:\Type0$, $\Set:\Type0$ and $\Class:\Type1$. The axioms are implemented by
+The base types are $\Nat:\Type0$, $\Set:\Type0$ and $\Class:\Type1$.
+The base type $\Set$ is the AST constructor \code{TSet}; the library predicate
+\code{Const "Set"}:$\Class\to\Prop$ is a different expression. A binder over
+\code{TClass} guarded by this predicate is not definitionally a binder over
+\code{TSet}. Likewise a type judgement is not object-level membership.
+The axioms are implemented by
 \code{infer} on sorts; the rules by \code{infer (Pi \_)} with $\mathsf{sortLevel}(\Prop)=0$.
 
 \subsection{Typing}
@@ -213,11 +220,47 @@ ZFC with the above external hierarchy and the proposed class-model assumptions,
 consistency of that metatheory implies that no closed term checks against $\bot$
 in $\Sigma_0$. This is not yet a relative-consistency theorem, nor does the size
 arrangement show that the single-cardinal assumption of MKTD1 suffices for MKTD2.
-\item \textbf{Not provable.} Consistency in an absolute sense (G\"odel's second theorem), and the
-correctness of the checker, for which there is only evidence (GitLab \#8125).
+\item \textbf{Limits of the claim.} No absolute consistency result is claimed
+(G\"odel's second theorem applies under its hypotheses). Correctness of the
+checker relative to a precise specification is in principle a separate
+mathematical theorem, but has not been proved here; current checks supply
+test evidence (GitLab \#8125).
 \end{enumerate}
 A record is \emph{correct} when its statement is a proposition and its proof term checks against
 it in $\Sigma_0$.
+
+\paragraph{Domain and guarded family values.}
+The definitions of \code{Dom} and \code{ValOf} follow the MKTD1 convention:
+\[
+ x\in\operatorname{Dom}(F)\iff\operatorname{Set}(x)\land
+ \exists y,\ (x,y)_D\in F,
+\]
+\[
+\begin{split}
+z\in F(x)\iff\operatorname{Set}(z)\land\bigl(
+ &(\exists s,\ (x,s)_D\in F\land z\in s)\\
+ &\lor\neg\exists s,\ (x,s)_D\in F\bigr).
+\end{split}
+\]
+An absent fibre gives $F(x)=V$; a represented empty value instead has
+no members. The membership guards remain explicit. These are registered
+definitions, not additional postulates; slice \code{ac} checks both branches.
+
+\paragraph{Names shared with the foundations book.}
+The MKTD2 predicate \code{Func} expresses single-valuedness of represented
+pairs; it does not assert sethood, graph purity or a specified total domain.
+It must not be substituted for MKTD1's set-function predicate without the
+additional hypotheses. Likewise the historical \code{PiModel(B)} currently
+collects sets satisfying the pointwise condition
+$\forall u\in\operatorname{Dom}(B),\ f(u)\in B(u)$.
+It is not the graph-based dependent product \code{Pi(B)} of MKTD1's
+\code{DefDependentProduct}, which also requires graph shape, totality and
+single-valuedness. In particular, when $\operatorname{Dom}(B)=\emptyset$,
+the pointwise class admits every set, whereas the ordinary product on an
+empty domain contains only the empty function graph.
+Record 232 is an elimination of the pointwise condition, not an equivalence
+between these two carriers. A shared type-former interpretation would need
+the stronger graph conditions and separate bridge proofs.
 
 \section{Where the implementation departs from the model}\label{sec:gaps}
 \subsection{Fixed on 2026-11-24}
@@ -254,7 +297,7 @@ both $\Prop$ and $\Class$; \code{Refine} used as comprehension).
 Conversion unfolds a constant only through \code{DependentEval.definitionTable}: predicate
 definitions $c\,\vec x := t$ (\code{Set}, \code{Proper}, \code{Subset}, \code{Ord}, \code{Func},
 \code{Card}) and membership definitions $z\in c\,\vec x := t$ ($\emptyset$, $V$, $\omega$, the
-binary and unary unions and intersections, singletons, pairs, restriction, $\Sigma$/$\Pi$ models,
+binary and unary unions and intersections, singletons, pairs, domain, guarded family evaluation, restriction, $\Sigma$/$\Pi$ models,
 \code{SubstVar}). Each body is checked at load time to be a proposition when its parameters
 are classes, and the axiom footprint lists, for every definition, the records whose check
 unfolds it. \code{Set} and \code{Card} unfold to the impredicative $\exists$, so no definition
@@ -295,8 +338,9 @@ kept in mind when choosing universe levels.
 \code{.nbg} and bridge proofs; every such proof is elaborated into a term of this calculus (a
 set-sorted binder becomes $x{:}\Class$ with a hypothesis $\code{Set}\,x$; each set-witness gets an
 explicit proof; extensionality over sets is derived from the class form) and checked by
-\code{DependentTypeChecker} (gate step 3b). A fault in the front end can reject a correct proof
-but cannot admit a wrong one. \emph{Ideal:} the front end does not assume sethood on its own
+\code{DependentTypeChecker} (gate step 3b). The kernel checks the elaborated statement and proof. This does not by
+itself prove that elaboration preserves the meaning of the original source
+statement; source-to-target fidelity is a separate obligation. \emph{Ideal:} the front end does not assume sethood on its own
 (\code{isKnownSetTerm}), so that it accepts exactly what elaboration can justify.
 \end{enumerate}
 

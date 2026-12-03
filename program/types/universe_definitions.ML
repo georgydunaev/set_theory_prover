@@ -3834,6 +3834,10 @@ val def_v_stage_laws_cert : KernelDefinitions.def_cert =
 val eVStageGraph : Class.Expression =
   EInject (HC (CpSymbol ("VStageGraph", false, [])));
 
+(* [WHY] An intersection of a class of graphs quantifies only over set graphs.
+   No set graph realizes all ordinal stages.  Quantify over class functions
+   inside the membership predicate instead (MK impredicative comprehension).
+   This defines the common graph without trying to collect proper classes. *)
 val def_v_stage_graph_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -3842,14 +3846,17 @@ val def_v_stage_graph_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
       name = "DefVonNeumannStageGraph",
       params = [],
-      extra_bound = [LVariable_id vV],
+      extra_bound = [LVariable_id vV, LVariable_id vz],
       lhs = fn [] => eVStageGraph
              | _ => raise (excErr "DefVonNeumannStageGraph: arity mismatch"),
-      rhs = fn [] => (fn [LVariable_id V_var] =>
-        EInject (CHInter (
-          EInject (HC (CpKappa (ClassBound V_var (And (EInject (HPClassFunc (EVar V_var)))
-                (EInject (HP (TpSymbol ("VStageLaws", false, [EInject (HLO (VClass (EVar V_var)))]))))))))
-        ))
+      rhs = fn [] => (fn [LVariable_id V_var, LVariable_id z_var] =>
+        EInject (HC (CpKappa (ClassBound z_var
+          (Fora (TyVariable_id (V_var, TClass))
+            (Impl
+              (And (EInject (HPClassFunc (EVar V_var)))
+                (EInject (HP (TpSymbol ("VStageLaws", false,
+                  [EInject (HLO (VClass (EVar V_var)))])))))
+              (In (EVar z_var) (EVar V_var)))))))
        | _ => raise (excErr "DefVonNeumannStageGraph: extra_bound mismatch"))
        | _ => raise (excErr "DefVonNeumannStageGraph: params mismatch")
     }
@@ -3903,6 +3910,10 @@ val def_rank_laws_cert : KernelDefinitions.def_cert =
 val eSetRankGraph : Class.Expression =
   EInject (HC (CpSymbol ("SetRankGraph", false, [])));
 
+(* [WHY] As for VStageGraph, class quantification must occur inside the
+   comprehension.  The family of all global rank graphs is not a class of
+   sets.  The definition still requires existence/uniqueness proofs before
+   its SetRankLaws may be used without a hypothesis. *)
 val def_rank_graph_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -3911,18 +3922,18 @@ val def_rank_graph_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
       name = "DefSetRankGraph",
       params = [],
-      extra_bound = [LVariable_id vR],
+      extra_bound = [LVariable_id vR, LVariable_id vz],
       lhs = fn [] => eSetRankGraph
              | _ => raise (excErr "DefSetRankGraph: arity mismatch"),
-      rhs = fn [] => (fn [LVariable_id R_var] =>
-        EInject (CHInter (
-          EInject (HC (CpKappa (ClassBound R_var (And (EInject (HPClassFunc (EVar R_var)))
-                (EInject (HP (TpSymbol (
-                  "SetRankLaws",
-                  false,
-                  [EInject (HLO (VClass (EVar R_var))), EInject (HLO (VClass eVStageGraph))]
-                ))))))))
-        ))
+      rhs = fn [] => (fn [LVariable_id R_var, LVariable_id z_var] =>
+        EInject (HC (CpKappa (ClassBound z_var
+          (Fora (TyVariable_id (R_var, TClass))
+            (Impl
+              (And (EInject (HPClassFunc (EVar R_var)))
+                (EInject (HP (TpSymbol ("SetRankLaws", false,
+                  [EInject (HLO (VClass (EVar R_var))),
+                   EInject (HLO (VClass eVStageGraph))])))))
+              (In (EVar z_var) (EVar R_var)))))))
        | _ => raise (excErr "DefSetRankGraph: extra_bound mismatch"))
        | _ => raise (excErr "DefSetRankGraph: params mismatch")
     }
@@ -3934,6 +3945,8 @@ val (
   thm_def_v_stage_graph,
   thm_def_set_rank_laws,
   thm_def_set_rank_graph,
+  thm_v_stage_graph_sub_witness,
+  thm_set_rank_graph_sub_witness,
   thm_eq_refl,
   thm_eq_sym,
   thm_eq_trans,
@@ -4009,9 +4022,50 @@ val (
     (* 0. Definition theorems *)
     val th_def_iuc = Thm.KernelDef def_indexed_union_closed_cert [lvU, lvI, lvf]
     val th_def_v_laws = Thm.KernelDef def_v_stage_laws_cert [lvV, lvA, lvB, lvY]
-    val th_def_v_graph = Thm.KernelDef def_v_stage_graph_cert [lvV]
+    val th_def_v_graph = Thm.KernelDef def_v_stage_graph_cert [lvV, lvz]
     val th_def_r_laws = Thm.KernelDef def_rank_laws_cert [lvR, lvV, lvx, lvy, lvz]
-    val th_def_r_graph = Thm.KernelDef def_rank_graph_cert [lvR]
+    val th_def_r_graph = Thm.KernelDef def_rank_graph_cert [lvR, lvz]
+
+    (* [WHY] A witness may be a proper class.  These derived rules establish
+       the useful direction of the corrected comprehension without assuming
+       Set(F), without an existence axiom, and without claiming its laws. *)
+    fun common_graph_sub_witness graph th_definition graph_var witness_laws =
+      let
+        fun qualifies t = And (EInject (HPClassFunc t)) (witness_laws t)
+        val fm_body = Fora (TyVariable_id (graph_var, TClass))
+          (Impl (qualifies (EVar graph_var)) (In ctz (EVar graph_var)))
+        val bound = ClassBound vz fm_body
+        val common = CKappa bound
+        val th_transport = inst (lo_class ctz)
+          (MP th_definition
+            (inst (lo_class common)
+              (inst (lo_class graph) (LeftInSoundAx lvX lvY lva))))
+        val fm_qualified = qualifies ctF
+        val fm_member = In ctz graph
+        val context = Ctx_EQuote (XCtx [fm_member, fm_qualified])
+        val th_member = InCtx (ctx1 fm_qualified) (Ident Fau fm_member)
+        val th_qualified = Weak (ctx1 fm_member) (Ident Fau fm_qualified)
+        val th_in_comprehension =
+          def_to_elim (Weak context th_transport) th_member
+        val th_all_witnesses = and_elim2_I
+          (def_to_elim (Weak context (ComprAx bound)) th_in_comprehension)
+        val th_in_witness = MP th_qualified (inst (lo_class ctF) th_all_witnesses)
+        val th_pointwise = close_forall vz th_in_witness
+        val th_sub = def_to_intro
+          (Weak (ctx1 fm_qualified)
+            (inst (lo_class ctF) (inst (lo_class graph) (Thm.SubDef lvX lvY lvz))))
+          th_pointwise
+      in
+        close_forall vF th_sub
+      end
+    val th_v_graph_sub_witness =
+      common_graph_sub_witness eVStageGraph th_def_v_graph vV
+        (fn f => EInject (HP (TpSymbol ("VStageLaws", false,
+          [EInject (HLO (VClass f))]))))
+    val th_r_graph_sub_witness =
+      common_graph_sub_witness eSetRankGraph th_def_r_graph vR
+        (fn f => EInject (HP (TpSymbol ("SetRankLaws", false,
+          [EInject (HLO (VClass f)), EInject (HLO (VClass eVStageGraph))]))))
 
     (* 1. Equality symmetry: forall X Z, (X = Z) -> (Z = X) *)
     val fm_X_eq_Z_sym = Eq ctX ctZ
@@ -4893,6 +4947,8 @@ val (
      th_def_v_graph,
      th_def_r_laws,
      th_def_r_graph,
+     th_v_graph_sub_witness,
+     th_r_graph_sub_witness,
      th_eq_refl,
      th_eq_sym,
      th_eq_trans,
@@ -4941,6 +4997,8 @@ val all_universe_v_kappa_theorems : (string * Thm) list = [
   ("thm_def_v_stage_graph", thm_def_v_stage_graph),
   ("thm_def_set_rank_laws", thm_def_set_rank_laws),
   ("thm_def_set_rank_graph", thm_def_set_rank_graph),
+  ("thm_v_stage_graph_sub_witness", thm_v_stage_graph_sub_witness),
+  ("thm_set_rank_graph_sub_witness", thm_set_rank_graph_sub_witness),
   ("thm_eq_refl", thm_eq_refl),
   ("thm_eq_sym", thm_eq_sym),
   ("thm_eq_trans", thm_eq_trans),

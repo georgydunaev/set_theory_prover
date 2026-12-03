@@ -399,6 +399,17 @@ struct
       DefMember ("UPair", 2, andP (App (Const "Set", m),
                                   orP (Id (TClass, m, v 1), Id (TClass, m, v 2)))),
       DefMember ("Restrict", 2, andP (inT m (v 1), inT (App (Const "pr1", m)) (v 2))),
+      (* [WHY] Match MKTD1 DefBigDomain and the guarded DefValueAtArg.
+         Off-domain evaluation is V, so every set is a member of that value;
+         a represented empty value instead has no members. *)
+      DefMember ("Dom", 1, andP (App (Const "Set", m),
+        existsP ("y", TClass, inT (dp m (Var "y")) (v 1)))),
+      DefMember ("ValOf", 2, andP (App (Const "Set", m),
+        orP (
+          existsP ("s", TClass,
+            andP (inT (dp (v 2) (Var "s")) (v 1), inT m (Var "s"))),
+          impl (existsP ("s", TClass, inT (dp (v 2) (Var "s")) (v 1)),
+                Const "False")))),
       DefPairMember ("SigmaModel", 1, andP (inT (Var "%x") (App (Const "Dom", v 1)),
                                             inT (Var "%y") (App (App (Const "ValOf", v 1), Var "%x")))),
       DefMember ("PiModel", 1, andP (App (Const "Set", m), Pi ("u", TClass,

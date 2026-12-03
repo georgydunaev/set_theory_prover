@@ -3938,7 +3938,10 @@ struct
         end)
   }
 
-  (* 232. Dependent Product (Pi-Type) Family Class Model Bridge (Foundations ch. 130, Entry ThmPiPredicateModel):
+  (* 232. Pointwise section predicate bridge (Foundations ch. 130, Entry ThmPiPredicateModel).
+          [WHY] PiModel here is the historical pointwise predicate on sets,
+          not MKTD1 DefDependentProduct's pure function-graph carrier:
+
           forall B f x.
             (f in PiModel(B) /\ x in Dom(B)) ->
             Sigma (y:Class). (y = ValOf(f, x) /\ y in ValOf(B, x))

@@ -45,3 +45,20 @@
    - Therefore, quantify general helper lemmas (`thm_in_restrict_iff`, `thm_power_cong`, `th_eq_trans_PQR`, `Thm.SubDef lvP lvQ lvu`) over fresh parameter variables (`vP, vQ, vR`) that do not appear in the target terms (`ctX, ctY, ctV, eVB`) being substituted.
 3. **`Ctx_EQuote` is a Function, Not a Constructor**:
    - Never pattern-match on `Ctx_EQuote`; pass `Truth.Expression list` when building contexts or use `InCtx` / `Weak`.
+
+## Canonical graph scope (2026-12-03)
+
+`DefVonNeumannStageGraph` and `DefSetRankGraph` use membership comprehensions
+with an internal universal class quantifier, not `Inter({graph | laws})`.
+The latter collects only set graphs and excludes the global witnesses.
+The two certificate argument lists include the graph variable and member
+variable (`[lvV, lvz]` and `[lvR, lvz]`). This is MK impredicative comprehension;
+it is not an elementary NBG construction. The universe characterization still
+retains its stage/rank laws and closure premises. Registering a corrected
+conservative definition is not a derivation of those premises.
+
+The derived lemmas `thm_v_stage_graph_sub_witness` and
+`thm_set_rank_graph_sub_witness` prove containment in any qualifying class
+function, without a sethood premise on that witness. They are in
+`all_universe_v_kappa_theorems` and were included in the passing full load.
+They do not supply existence of a qualifying witness.

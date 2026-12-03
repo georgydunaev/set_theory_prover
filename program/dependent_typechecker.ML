@@ -7,11 +7,11 @@
       with Global Choice and classical logic. The semantics is declarative, not computational.
     - Compile-to-Check Invariant: The compiler checks well-typedness of derivations.
       Bytecode is NEVER produced.
-    - Technically type theory may be computational without choice, but choice is mandatory
-      for classical mathematics.
+    - Classical logic and Choice are distinct assumptions. The supplied theorem
+      signature specifies its set-theoretic and choice postulates explicitly.
 
   Features:
-    - Types depending on values (Pi, Sigma, Id, Refinement).
+    - Types depending on values (Pi, Sigma, Id).
     - Dependent Application: (f a) has type B[x := a] when f has type Pi (x:A) -> B.
     - Dependent Pairs: (a, b) has type Sigma (x:A) * B where b has type B[x := a].
     - Propositional Equality: Id A x y with Refl witness.
@@ -57,12 +57,18 @@ struct
   (* Bidirectional checking: infer type of term *)
   fun inferIn (signatureCtx: Context) (ctx: Context) (t: Term) : Term =
     case t of
-      Universe i => Universe (i + 1)
+      (* [WHY] The raw AST stores machine integers, but the model's universe
+         levels and natural literals range over nonnegative integers only. *)
+      Universe i =>
+        if i < 0 then raise TypeError "Universe level must be nonnegative"
+        else (Universe (i + 1)
+              handle Overflow => raise TypeError "Universe successor exceeds integer range")
     | TProp => Universe 0
     | TSet => Universe 0
     | TClass => Universe 1
     | TNat => Universe 0
-    | NatLit _ => TNat
+    | NatLit n =>
+        if n < 0 then raise TypeError "Natural literal must be nonnegative" else TNat
     | Succ n =>
         let val _ = checkIn signatureCtx ctx n TNat in
           TNat

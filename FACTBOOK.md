@@ -318,3 +318,49 @@ from `PeanoInductiveRecursion.theorems`, checked under the explicit, well-formed
 `verificationContext`. It does not certify the general ZF recursion theorem.
 The report lists actual helper assumptions and has no fabricated step counts or
 cryptographic seals. Both bundle-export entry points share its renderer.
+
+
+### Canonical hierarchy graph definitions
+
+`DefVonNeumannStageGraph` and `DefSetRankGraph` (in
+`program/types/universe_definitions.ML`) define membership by universal
+quantification over class functions satisfying the respective laws. They do
+not collect those functions as members of a class; global function graphs
+may be proper classes. These impredicative definitions use MK comprehension.
+Their defining certificates alone do not supply existence, functionality,
+or the law premises of `ThmUniverseEqVonNeumannStageInterOn`.
+
+
+## 11. Cross-representation contract
+
+- `program/types/typetheory.ML` is MKTD1 syntax, not the MKTD2 term calculus.
+  MKTD1 types are interpreted by predicates on classes; the `Class` type is
+  not a class with every class as a member. Typing and membership stay distinct.
+- MKTD2 `TClass`, `TSet`, `TProp` and `Universe i` are constructors of its own
+  term grammar. `TSet` and the library predicate `Const "Set"` are distinct.
+  Raw integer payloads for `Universe` and `NatLit` are checked for nonnegativity.
+- The marker-tagged pair and guarded family value are the current library
+  conventions. Recursive pairs and empty-default evaluation retained in the
+  foundations book are explicitly local alternatives, not definitions of the
+  active checker. Canonical graph witnesses range over classes, not members
+  of a class of set graphs.
+- The two model articles describe intended interpretations and explicit
+  departures. Their carrier assignments, passing kernel checks and finite
+  tests are not a completed soundness or relative-consistency proof.
+  Reflective semantic well-foundedness for MKTD1 and typing soundness plus
+  validation of all postulates for MKTD2 remain separate obligations.
+- A checked bridge proves the elaborated target judgement. Agreement of
+  source and target meanings requires its own argument; no proof transfer
+  between MKTD1 and MKTD2 is inferred merely from matching names or formulas.
+
+- Shared mathematical names do not override defining formulas: MKTD2 `Func`
+  asserts single-valuedness of represented pairs, not sethood or graph purity.
+  Its historical `PiModel` is the pointwise section predicate restricted to
+  sets. It is not MKTD1 `DefDependentProduct` / `Pi`, whose definition includes
+  the graph, totality and single-valuedness conditions. Record 232 eliminates
+  the pointwise hypothesis; it does not establish a carrier equivalence.
+
+- MKTD2 now defines `Dom` by represented tagged pairs and `ValOf` by the
+  guarded fibre union with off-domain value V. The membership conditions
+  retain sethood. These definitions are checked in the definition table;
+  slice ac distinguishes missing fibres from represented empty values.

@@ -1270,9 +1270,9 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "DefVonNeumannStageLaws", rel_entry "DefVonNeumannStageGraph", ("v-stage-graph-const.html", "Canonical Hierarchy Graph VStageGraph")]),
 
   ("v-stage-graph-const.html", "VStageGraph", "\\mathrm{VStageGraph}", "Canonical Von Neumann Cumulative Hierarchy Graph Constant (VStageGraph)", kind_constant, sig_constant,
-   ("Canonical class graph of the von Neumann cumulative hierarchy " ^ htCode ("V_" ^ gGreekSmallAlpha) ^ ", defined as " ^ htCode (gNAryIntersection ^ "{V : Class | (V class-function) " ^ gLogicalAnd ^ " VStageLaws(V)}") ^ " (Entry ") ^ ref_entry "DefVonNeumannStageGraph" ^ ").",
+   ("Canonical class graph of the von Neumann cumulative hierarchy " ^ htCode ("V_" ^ gGreekSmallAlpha) ^ ", defined as " ^ htCode ("{z : Class | forall (V : Class), ((V class-function) " ^ gLogicalAnd ^ " VStageLaws(V)) --> z in V}") ^ " (Entry ") ^ ref_entry "DefVonNeumannStageGraph" ^ ").",
    htP (htStrong ("Formal Definition (" ^ ref_entry "DefVonNeumannStageGraph" ^ "):") ^ " Certified via " ^ htCode "def_v_stage_graph_cert" ^ " in " ^ htCode "universe_definitions.ML" ^ "."),
-   ("VStageGraph = " ^ gNAryIntersection ^ "{V : Class | (V class-function) " ^ gLogicalAnd ^ " VStageLaws(V)}"),
+   ("VStageGraph = " ^ "{z : Class | forall (V : Class), ((V class-function) " ^ gLogicalAnd ^ " VStageLaws(V)) --> z in V}"),
    [rel_entry "DefVonNeumannStageGraph", rel_entry "ThmUniverseEqVonNeumannStageInterOn", ("v-stage-laws-pred.html", "Stage Laws VStageLaws")]),
 
   ("set-rank-laws-pred.html", "SetRankLaws", "\\mathrm{SetRankLaws}", "Mirimanoff-Von Neumann Set Rank Laws Predicate (SetRankLaws)", kind_binary_rel, sig_binary_rel,
@@ -1282,9 +1282,9 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "DefSetRankLaws", rel_entry "DefSetRankGraph", ("set-rank-graph-const.html", "Canonical Rank Graph SetRankGraph")]),
 
   ("set-rank-graph-const.html", "SetRankGraph", "\\mathrm{SetRankGraph}", "Canonical Mirimanoff-Von Neumann Set Rank Graph Constant (SetRankGraph)", kind_constant, sig_constant,
-   ("Canonical class graph of the Mirimanoff-von Neumann set rank operator, defined as " ^ htCode (gNAryIntersection ^ "{R : Class | (R class-function) " ^ gLogicalAnd ^ " SetRankLaws(R, VStageGraph)}") ^ " (Entry ") ^ ref_entry "DefSetRankGraph" ^ ").",
+   ("Canonical class graph of the Mirimanoff-von Neumann set rank operator, defined as " ^ htCode ("{z : Class | forall (R : Class), ((R class-function) " ^ gLogicalAnd ^ " SetRankLaws(R, VStageGraph)) --> z in R}") ^ " (Entry ") ^ ref_entry "DefSetRankGraph" ^ ").",
    htP (htStrong ("Formal Definition (" ^ ref_entry "DefSetRankGraph" ^ "):") ^ " Certified via " ^ htCode "def_rank_graph_cert" ^ " in " ^ htCode "universe_definitions.ML" ^ "."),
-   ("SetRankGraph = " ^ gNAryIntersection ^ "{R : Class | (R class-function) " ^ gLogicalAnd ^ " SetRankLaws(R, VStageGraph)}"),
+   ("SetRankGraph = " ^ "{z : Class | forall (R : Class), ((R class-function) " ^ gLogicalAnd ^ " SetRankLaws(R, VStageGraph)) --> z in R}"),
    [rel_entry "DefSetRankGraph", rel_entry "ThmUniverseSubVonNeumannStage", ("set-rank-laws-pred.html", "Rank Laws SetRankLaws")]),
 
   ("restrict-op.html", "Restrict", "\\mathrm{Restrict}", "Domain Restriction Operator on Class Relations and Functions (Restrict)", kind_binary_op, sig_binary_op,

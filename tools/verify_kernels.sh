@@ -133,7 +133,7 @@ if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use variants/variant2_h
 # 4. formation-rule slice
 step "4. MKTD2 formation-rule slice"
 if (cd "${REPO}" && timeout 60 poly -q --use tests/sml_slices/slice_e_mktd2_formation_rules.ML </dev/null > "${TMP}/e.log" 2>&1) \
-   && grep -q "slice_e: 22/22 passed" "${TMP}/e.log"; then ok; else bad "${TMP}/e.log"; fi
+   && grep -q "slice_e: 29/29 passed" "${TMP}/e.log"; then ok; else bad "${TMP}/e.log"; fi
 
 # 4b. MKTD1 reflection-rule & Fm0 stratification slice (#8090)
 step "4b. MKTD1 reflection-rule & Fm0 stratification slice"
@@ -235,6 +235,10 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/sli
 step "4y. MKTD2 pair definition and evaluation limit, M1/M5 (slice ab, #8133, #8136)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_ab_mktd2_definitions_fuel.ML </dev/null > "${TMP}/ab.log" 2>&1) \
    && grep -q "^slice_ab: 8/8 passed" "${TMP}/ab.log"; then ok; else bad "${TMP}/ab.log"; fi
+
+step "4z. MKTD2 guarded domain and family values (slice ac)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ac_mktd2_family_values.ML </dev/null > "${TMP}/ac.log" 2>&1) \
+   && grep -q "^slice_ac: 6/6 passed" "${TMP}/ac.log"; then ok; else bad "${TMP}/ac.log"; fi
 
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"

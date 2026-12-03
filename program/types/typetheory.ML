@@ -751,9 +751,10 @@ datatype (
 
 datatype Theory_p =
   (** Predefined constants: **)
-    IpTau (** consistent, recursively axiomatizable foundational theory,
-            it is being partially implemented, it is a metatheory of Fau  **)
-  | IpFau (** completion of a foundational theory, not recursively axiomatizable **)
+    IpTau (** recursively axiomatized base theory; consistency is assumed,
+             not established by this datatype. See FACTBOOK section 2. **)
+  | IpFau (** Th(M) for one fixed admissible structure M: a complete extension
+             of Tau, not an arbitrary consistent completion or a metatheory. **)
   | IpEau (** Unspecified elementary metatheory E in {I\Sigma_1, PA, T, NBG, MK} (not Robinson's Q; see Hajek & Pudlak 1993, Bezboruah & Shepherdson 1976).
             [WHY] Renamed from IpQau on 2026-11-24: the old name suggested Robinson's Q. **)
   | IpWau (** arbitrary MKTD1 theory **)
@@ -2541,21 +2542,20 @@ A type of expressions which meaning is at most of class size.
 Therefore the abstract "Large.Obj" is of a conglomerate size.
 
 (**
-Foundational Morse-Kelley Semantics (User Directive):
-=====================================================
-There is NO uninterpreted colon (":") relation in the object theory or metatheory.
-Everything has genuine set/class-theoretic semantics:
-1. Types are sets or classes (e.g. Bool = {True, False}, Class is the universe of all classes).
-2. The foundational relation is MEMBERSHIP ("\in"):
-   - "x \in Class" (x is a class)
-   - "\alpha \in Bool" (\alpha is a truth value)
-   - "v_x \in Variable" (v_x is a variable identifier in metatheory)
-3. A side condition is also an ordinary formula:
-   - It is decidable in the ambient type theory.
-   - Instead of object variables, it contains constant identifiers (v_x, v_y, v_C)
-     representing those variables in the metatheory.
-   - Visual distinction: Object variables (italicized) vs Metatheoretic constants
-     (upright bold / distinct color) must never be conflated.
+Historical semantics note (superseded by FACTBOOK sections 4-6):
+===============================================================
+The earlier note here identified types with sets/classes and replaced typing
+by membership, including "x in Class". That interpretation is not the active
+MKTD1 model. In the active interpretation:
+1. Class terms denote classes; types are predicates on classes. Class is the
+   constant-true predicate, not an object-level class containing all classes.
+2. A typing judgement x : A is distinct from the object formula x in Y.
+   Membership in a class Y captures only set instances of a predicate.
+3. Variable names, class-expression ASTs, formulas and their values are distinct.
+   Freeness and substitution act on syntax; they are not properties of semantic
+   classes. SML stores expressions, not the semantic Class carrier.
+The old note is retained here as a historical explanation of the correction,
+not as an alternative interpretation of the current checker.
 **)
 
 

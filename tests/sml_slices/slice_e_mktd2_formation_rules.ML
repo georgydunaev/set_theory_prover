@@ -27,6 +27,14 @@ struct
 
   (* (name, term, expected result of infer) *)
   val cases : (string * Term * Term option) list = [
+    (* The raw int payload must not enlarge the model's natural index domains. *)
+    ("negative natural literal",       NatLit (~1),                      NONE),
+    ("negative universe index",        Universe (~1),                    NONE),
+    ("negative natural under successor", Succ (NatLit (~1)),             NONE),
+    ("negative universe as Pi domain", Pi ("x", Universe (~1), TNat),     NONE),
+    ("natural literal zero",           NatLit 0,                         SOME TNat),
+    ("natural literal positive",       NatLit 3,                         SOME TNat),
+    ("universe zero",                  Universe 0,                       SOME (Universe 1)),
     (* Negative: non-types used as types must be rejected *)
     ("Pi with numeral domain",        Pi ("x", NatLit 0, TNat),          NONE),
     ("Pi with numeral codomain",      Pi ("x", TNat, NatLit 1),          NONE),

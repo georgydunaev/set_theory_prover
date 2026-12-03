@@ -43,8 +43,8 @@ the cross-repo audit of 2026-11-24, P1 (removed document; see `docs/REMOVED_DOCU
 
 ## Tests
 `poly -q --use tests/sml_slices/slice_e_mktd2_formation_rules.ML </dev/null` (run from repo root):
-22 exact assertions (10 fail on the pre-#8079 checker; 8 cover let, the telescope, constant lookup
-and binder capture in checking mode).
+29 exact assertions (the original 22 formation/scope checks plus seven
+numeric syntax/model boundary regressions).
 `variants/variant2_higher_order/higher_order_assistant.ML` (gate step 3b) cross-checks all bridged
 statements.
 
@@ -67,3 +67,17 @@ The singleton inclusion, intersection inclusion, and product bridge statements r
 wording; their proofs extract or construct the guard. Slice s rejects the old all-classes-set
 proof and checks both guarded introductions and rejection of unguarded conditions. No
 postulate was added to perform these repairs.
+
+## Numeric syntax/model boundary (2026-12-03)
+
+Raw `Universe` and `NatLit` carry SML `int`, but inference rejects negative
+levels/literals with TypeError. Universe successor overflow is also a TypeError,
+not an uncaught implementation exception. Slice e checks both rejection and
+ordinary zero/positive cases. This implements the model's natural-number
+indices; it does not assert completeness of numeral conversion.
+
+`tests/sml_slices/slice_ac_mktd2_family_values.ML` checks registered `Dom` and
+`ValOf` definitions against both guarded-evaluation branches. It checks
+represented empty values separately from absent fibres and requires the
+membership sethood guard. Projection of an opaque predicate proof uses an
+explicit let-ascription to its unfolded conjunction, as in record 232.

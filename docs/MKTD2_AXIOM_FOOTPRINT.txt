@@ -63,6 +63,8 @@ with the theorem records whose check unfolds them:
   In_Singleton (5): def_singleton, thm_singleton_self_in, thm_singleton_elem_eq, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right
   In_UPair (5): def_upair, thm_upair_left_in, thm_upair_right_in, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right
   In_Restrict (1): thm_domain_restriction_elem_iff
+  In_Dom (0):
+  In_ValOf (0):
   InPair_SigmaModel (1): thm_sigma_family_model_dependent_pair_bridge
   In_PiModel (1): thm_pi_family_model_dependent_product_bridge
   In_Kappa (9): def_universal_class, thm_v_ind, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
