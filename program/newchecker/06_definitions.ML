@@ -207,9 +207,6 @@ struct
              | TpProper a => free_vars_class bound a
              | TpUniverse a => free_vars_class bound a
              | TpTrans a => free_vars_class bound a
-             | TpHereditary a => free_vars_class bound a
-             | TpPowerful a => free_vars_class bound a
-             | TpPairful a => free_vars_class bound a
              | TpInd a => free_vars_class bound a
              | TpOrd a => free_vars_class bound a
              | TpCard a => free_vars_class bound a
@@ -337,9 +334,6 @@ struct
              | TpProper a => is_object_level_class0 a
              | TpUniverse a => is_object_level_class0 a
              | TpTrans a => is_object_level_class0 a
-             | TpHereditary a => is_object_level_class0 a
-             | TpPowerful a => is_object_level_class0 a
-             | TpPairful a => is_object_level_class0 a
              | TpInd a => is_object_level_class0 a
              | TpOrd a => is_object_level_class0 a
              | TpCard a => is_object_level_class0 a
@@ -463,9 +457,6 @@ struct
              | TpProper a => class_contains_class target a
              | TpUniverse a => class_contains_class target a
              | TpTrans a => class_contains_class target a
-             | TpHereditary a => class_contains_class target a
-             | TpPowerful a => class_contains_class target a
-             | TpPairful a => class_contains_class target a
              | TpInd a => class_contains_class target a
              | TpOrd a => class_contains_class target a
              | TpCard a => class_contains_class target a
@@ -511,9 +502,6 @@ struct
              | (TpProper _, TpProper _) => true
              | (TpUniverse _, TpUniverse _) => true
              | (TpTrans _, TpTrans _) => true
-             | (TpHereditary _, TpHereditary _) => true
-             | (TpPowerful _, TpPowerful _) => true
-             | (TpPairful _, TpPairful _) => true
              | (TpInd _, TpInd _) => true
              | (TpOrd _, TpOrd _) => true
              | (TpCard _, TpCard _) => true
@@ -600,9 +588,6 @@ struct
                | TpProper a => class_contains_pred_head lhs_sample a
                | TpUniverse a => class_contains_pred_head lhs_sample a
                | TpTrans a => class_contains_pred_head lhs_sample a
-               | TpHereditary a => class_contains_pred_head lhs_sample a
-               | TpPowerful a => class_contains_pred_head lhs_sample a
-               | TpPairful a => class_contains_pred_head lhs_sample a
                | TpInd a => class_contains_pred_head lhs_sample a
                | TpOrd a => class_contains_pred_head lhs_sample a
                | TpCard a => class_contains_pred_head lhs_sample a
@@ -681,15 +666,6 @@ struct
                  if is_bare_var_class a then ()
                  else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
              | TpTrans a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpHereditary a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpPowerful a =>
-                 if is_bare_var_class a then ()
-                 else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
-             | TpPairful a =>
                  if is_bare_var_class a then ()
                  else raise KernelDefinitionError ("Predicate definition '" ^ name ^ "' LHS argument must be a variable.")
              | TpInd a =>
@@ -1154,9 +1130,6 @@ struct
              | TpProper a => TpProper (rename_class rv a)
              | TpUniverse a => TpUniverse (rename_class rv a)
              | TpTrans a => TpTrans (rename_class rv a)
-             | TpHereditary a => TpHereditary (rename_class rv a)
-             | TpPowerful a => TpPowerful (rename_class rv a)
-             | TpPairful a => TpPairful (rename_class rv a)
              | TpInd a => TpInd (rename_class rv a)
              | TpOrd a => TpOrd (rename_class rv a)
              | TpCard a => TpCard (rename_class rv a)
@@ -1974,7 +1947,7 @@ val def_hereditary_class_cert : KernelDefinitions.def_cert =
       name = "DefHereditaryClass",
       params = [LVariable_id vA],
       extra_bound = [LVariable_id vB, LVariable_id vX],
-      lhs = fn [A] => EInject (HP (TpHereditary A))
+      lhs = fn [A] => EInject (HPHereditary A)
              | _ => raise (excErr "DefHereditaryClass: arity mismatch"),
       rhs = fn [A] => (fn [LVariable_id B, LVariable_id X] =>
         Fora (TyVariable_id (B, TClass))
@@ -2001,7 +1974,7 @@ val def_powerful_class_cert : KernelDefinitions.def_cert =
       name = "DefPowerfulClass",
       params = [LVariable_id vU],
       extra_bound = [LVariable_id vB],
-      lhs = fn [U] => EInject (HP (TpPowerful U))
+      lhs = fn [U] => EInject (HPPowerful U)
              | _ => raise (excErr "DefPowerfulClass: arity mismatch"),
       rhs = fn [U] => (fn [LVariable_id B] =>
         Fora (TyVariable_id (B, TClass))
@@ -2024,7 +1997,7 @@ val def_pairful_class_cert : KernelDefinitions.def_cert =
       name = "DefPairfulClass",
       params = [LVariable_id vU],
       extra_bound = [LVariable_id vA, LVariable_id vB],
-      lhs = fn [U] => EInject (HP (TpPairful U))
+      lhs = fn [U] => EInject (HPPairful U)
              | _ => raise (excErr "DefPairfulClass: arity mismatch"),
       rhs = fn [U] => (fn [LVariable_id A, LVariable_id B] =>
         Fora (TyVariable_id (A, TClass))
@@ -2233,16 +2206,16 @@ val def_grothendieck_universe_cert : KernelDefinitions.def_cert =
               EInject (HP (TpAnd (
                 EInject (HP (TpAnd (
                   EInject (HP (TpTrans U)),
-                  EInject (HP (TpHereditary U))
+                  EInject (HPHereditary U)
                 ))),
                 EInject (HP (TpAnd (
-                  EInject (HP (TpPowerful U)),
+                  EInject (HPPowerful U),
                   EInject (HPTight U)
                 )))
               )))
             )))
         in
-          EInject (HP (TpAnd (kon, EInject (HP (TpPairful U)))))
+          EInject (HP (TpAnd (kon, EInject (HPPairful U))))
         end)
        | _ => raise (excErr "DefGrothendieckUniverse: params mismatch")
     }

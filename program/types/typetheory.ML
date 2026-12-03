@@ -762,9 +762,9 @@ datatype
   | TpUniverse of 'Class_EXPRESSION
   | TpTrans    of 'Class_EXPRESSION
   
-  | TpHereditary of 'Class_EXPRESSION
-  | TpPowerful   of 'Class_EXPRESSION
-  | TpPairful    of 'Class_EXPRESSION
+  (* MIGRATED 2026-12-03 (D3): | TpHereditary of 'Class_EXPRESSION; now TpSymbol "Hereditary" (GlobVar HPHereditary) *)
+  (* MIGRATED 2026-12-03 (D3): | TpPowerful of 'Class_EXPRESSION; now TpSymbol "Powerful" (GlobVar HPPowerful) *)
+  (* MIGRATED 2026-12-03 (D3): | TpPairful of 'Class_EXPRESSION; now TpSymbol "Pairful" (GlobVar HPPairful) *)
   (* MIGRATED 2026-12-03 (D3): defined notions are TpSymbol heads with a registry definition.
   | TpTight      of 'Class_EXPRESSION        now TpSymbol "Tight", see GlobVar HPTight *)
     

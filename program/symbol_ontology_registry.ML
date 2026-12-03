@@ -693,17 +693,17 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Cardinal Class, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefIsCardinal"])
     | "hereditary-pred.html" =>
-        ("HP (TpHereditary of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"Hereditary\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPHereditary]",
          "1. Class term U : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefHereditaryClass"])
     | "powerful-pred.html" =>
-        ("HP (TpPowerful of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"Powerful\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPPowerful]",
          "1. Class term U : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefPowerfulClass"])
     | "pairful-pred.html" =>
-        ("HP (TpPairful of 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
+        ("HP (TpSymbol (\"Pairful\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPPairful]",
          "1. Class term U : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["DefPairfulClass"])

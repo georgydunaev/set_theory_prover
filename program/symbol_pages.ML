@@ -987,21 +987,21 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Card(K) " ^ gLongLeftRightArrow ^ " " ^ gThereExists ^ "(C:Class)(|C| = K)"),
    [rel_entry "DefIsCardinal", ("card-op.html", "Cardinality Operator |C| (CpCard)")]),
 
-  ("hereditary-pred.html", "Hereditary", "\\mathrm{Hereditary}", "Hereditary Class Predicate (Hereditary, AST Constructor: TpHereditary)", kind_unary_pred, sig_unary_pred,
+  ("hereditary-pred.html", "Hereditary", "\\mathrm{Hereditary}", "Hereditary Class Predicate (Hereditary, AST Constructor: TpSymbol \"Hereditary\")", kind_unary_pred, sig_unary_pred,
    ("Unary predicate " ^ htCode ("Hereditary(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)((" ^ gMathScriptCapP ^ "(x) " ^ gIntersection ^ " " ^ gMathScriptCapV ^ ") " ^ gSubsetOfOrEqualTo ^ " U)") ^ " asserting closure under subsets (Entry ") ^ ref_entry "DefHereditaryClass" ^ ").",
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpHereditary of 'Class_EXP)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:665" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Hereditary\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPHereditary" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
    ("Hereditary(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)((" ^ gMathScriptCapP ^ "(x) " ^ gIntersection ^ " " ^ gMathScriptCapV ^ ") " ^ gSubsetOfOrEqualTo ^ " U)"),
    [rel_entry "DefHereditaryClass", ("universe-pred.html", "Universe Predicate universe (TpUniverse)")]),
 
-  ("powerful-pred.html", "Powerful", "\\mathrm{Powerful}", "Power-Closed Class Predicate (Powerful, AST Constructor: TpPowerful)", kind_unary_pred, sig_unary_pred,
+  ("powerful-pred.html", "Powerful", "\\mathrm{Powerful}", "Power-Closed Class Predicate (Powerful, AST Constructor: TpSymbol \"Powerful\")", kind_unary_pred, sig_unary_pred,
    ("Unary predicate " ^ htCode ("Powerful(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)(" ^ gMathScriptCapP ^ "(x) " ^ gElementOf ^ " U)") ^ " asserting closure under power sets (Entry ") ^ ref_entry "DefPowerfulClass" ^ ").",
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpPowerful of 'Class_EXP)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:666" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Powerful\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPPowerful" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
    ("Powerful(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)(" ^ gMathScriptCapP ^ "(x) " ^ gElementOf ^ " U)"),
    [rel_entry "DefPowerfulClass", ("universe-pred.html", "Universe Predicate universe (TpUniverse)")]),
 
-  ("pairful-pred.html", "Pairful", "\\mathrm{Pairful}", "Pair-Closed Class Predicate (Pairful, AST Constructor: TpPairful)", kind_unary_pred, sig_unary_pred,
+  ("pairful-pred.html", "Pairful", "\\mathrm{Pairful}", "Pair-Closed Class Predicate (Pairful, AST Constructor: TpSymbol \"Pairful\")", kind_unary_pred, sig_unary_pred,
    ("Unary predicate " ^ htCode ("Pairful(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)" ^ gForAll ^ "(y" ^ gElementOf ^ "U)({x,y} " ^ gElementOf ^ " U)") ^ " asserting closure under unordered pairs (Entry ") ^ ref_entry "DefPairfulClass" ^ ").",
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpPairful of 'Class_EXP)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:667" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Pairful\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPPairful" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
    ("Pairful(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)" ^ gForAll ^ "(y" ^ gElementOf ^ "U)({x,y} " ^ gElementOf ^ " U)"),
    [rel_entry "DefPairfulClass", ("universe-pred.html", "Universe Predicate universe (TpUniverse)")]),
 

@@ -2262,9 +2262,7 @@ fun hereditary_def_fm () = (
       Fora (TyVariable_id (vA,TClass)) 
       (EInject (HP (TpIff
       (
-        (EInject (HP (TpHereditary
-          (EVar vA)
-        )))
+        (EInject (HPHereditary (EVar vA)))
       ,
         kon
       )
@@ -2311,9 +2309,7 @@ fun powerful_def_fm () = (
       Fora (TyVariable_id (vU,TClass)) 
       (EInject (HP (TpIff
       (
-        (EInject (HP (TpPowerful
-          (EVar vU)
-        )))
+        (EInject (HPPowerful (EVar vU)))
       ,
         kon
       )
@@ -2389,9 +2385,7 @@ fun pairful_def_fm () = (
       Fora (TyVariable_id (vU,TClass)) 
       (EInject (HP (TpIff
       (
-        (EInject (HP (TpPairful
-          (EVar vU)
-        )))
+        (EInject (HPPairful (EVar vU)))
       ,
         kon
       )
@@ -2488,17 +2482,13 @@ fun universe_def_entry_fm () = (
               (EVar vU)
             )))
           ,
-            (EInject (HP (TpHereditary
-              (EVar vU)
-            )))
+            (EInject (HPHereditary (EVar vU)))
           )
         )))
       ,
         (EInject (HP (TpAnd
           (
-            (EInject (HP (TpPowerful
-              (EVar vU)
-            )))
+            (EInject (HPPowerful (EVar vU)))
           ,
             (EInject (HPTight (EVar vU))
           )
@@ -2514,9 +2504,7 @@ fun universe_def_entry_fm () = (
       (
           kon
         ,
-          (EInject (HP (TpPairful
-            (EVar vU)
-          )))
+          (EInject (HPPairful (EVar vU)))
       )
       )))
 

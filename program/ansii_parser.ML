@@ -778,11 +778,11 @@ struct
       | TOK_IDENT "transitive" :: rest2 =>
           (EInject (HP (TpTrans t1)), rest2)
       | TOK_IDENT "Hereditary" :: rest2 =>
-          (EInject (HP (TpHereditary t1)), rest2)
+          (EInject (HPHereditary t1), rest2)
       | TOK_IDENT "Powerful" :: rest2 =>
-          (EInject (HP (TpPowerful t1)), rest2)
+          (EInject (HPPowerful t1), rest2)
       | TOK_IDENT "Pairful" :: rest2 =>
-          (EInject (HP (TpPairful t1)), rest2)
+          (EInject (HPPairful t1), rest2)
       | TOK_IDENT "Tight" :: rest2 =>
           (EInject (HPTight t1), rest2)
       | TOK_IDENT "Ind" :: rest2 =>
@@ -853,17 +853,17 @@ struct
         end
     | TOK_IDENT "Hereditary" :: TOK_LPAREN :: rest =>
         let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HP (TpHereditary t)), r2)
+          case r1 of TOK_RPAREN :: r2 => (EInject (HPHereditary t), r2)
                    | _ => raise AnsiiParseError "Expected ')' after Hereditary("
         end
     | TOK_IDENT "Powerful" :: TOK_LPAREN :: rest =>
         let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HP (TpPowerful t)), r2)
+          case r1 of TOK_RPAREN :: r2 => (EInject (HPPowerful t), r2)
                    | _ => raise AnsiiParseError "Expected ')' after Powerful("
         end
     | TOK_IDENT "Pairful" :: TOK_LPAREN :: rest =>
         let val (t, r1) = parseClassExpr rest in
-          case r1 of TOK_RPAREN :: r2 => (EInject (HP (TpPairful t)), r2)
+          case r1 of TOK_RPAREN :: r2 => (EInject (HPPairful t), r2)
                    | _ => raise AnsiiParseError "Expected ')' after Pairful("
         end
     | TOK_IDENT "Tight" :: TOK_LPAREN :: rest =>
@@ -1295,9 +1295,6 @@ struct
          | (TpProper a1, TpProper a2) => alphaEqClassEnv env (a1, a2)
          | (TpUniverse a1, TpUniverse a2) => alphaEqClassEnv env (a1, a2)
          | (TpTrans a1, TpTrans a2) => alphaEqClassEnv env (a1, a2)
-         | (TpHereditary a1, TpHereditary a2) => alphaEqClassEnv env (a1, a2)
-         | (TpPowerful a1, TpPowerful a2) => alphaEqClassEnv env (a1, a2)
-         | (TpPairful a1, TpPairful a2) => alphaEqClassEnv env (a1, a2)
          | (TpInd a1, TpInd a2) => alphaEqClassEnv env (a1, a2)
          | (TpOrd a1, TpOrd a2) => alphaEqClassEnv env (a1, a2)
          | (TpCard a1, TpCard a2) => alphaEqClassEnv env (a1, a2)

@@ -3287,7 +3287,7 @@ val (
     val th_fa_upair_diag_eq_sng = close_forall_direct va th_upair_aa_eq_sng_a
 
     (* Step 1b pairing closure: ((U Pairful) /\ (a in U)) -> (({a} in U) /\ ({a, {a}} in U)) *)
-    val fm_U_pf = EInject (HP (TpPairful ctU))
+    val fm_U_pf = EInject (HPPairful ctU)
     val fm_a_in_U = In cta ctU
     val fm_pf_and_a = And fm_U_pf fm_a_in_U
     val c_pf_a = ctx1 fm_pf_and_a
@@ -4583,7 +4583,7 @@ val (
     val eSuccA = EInject (HC (CpBinUnion (ctA, EInject (HC (CpSingleton ctA)))))
     val eVSuccA = EInject (HC (CpValOf (ctV, eSuccA)))
     val ePowVA = EInject (HC (CpPower eVA))
-    val fm_U_pow = EInject (HP (TpPowerful ctU))
+    val fm_U_pow = EInject (HPPowerful ctU)
     val fm_A_ord = EInject (HP (TpOrd ctA))
     val fm_VA_in_U = In eVA ctU
     val fm_s2_succ_hyp = And fm_v_laws_V (And fm_U_pow (And fm_A_ord fm_VA_in_U))
@@ -4755,7 +4755,7 @@ val (
               ((x in U) /\ forall y, ((y in x) -> ((y in U) -> (R(y) in U))))) ->
              forall y, ((y in x) -> ((R(y) u {R(y)}) in U)) *)
     val eRy = EInject (HC (CpValOf (ctR, cty)))
-    val fm_U_pf = EInject (HP (TpPairful ctU))
+    val fm_U_pf = EInject (HPPairful ctU)
     val fm_u_union_closed =
       Fora (TyVariable_id (vx, TClass))
         (Impl (In ctx ctU) (In (EInject (HC (CpUnion ctx))) ctU))

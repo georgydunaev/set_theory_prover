@@ -254,9 +254,9 @@ val HPSet          : Class.Expression -> Truth.Expre = HP o TpSet;
 val HPProper       : Class.Expression -> Truth.Expre = HP o TpProper;
 val HPUniverse     : Class.Expression -> Truth.Expre = HP o TpUniverse;
 val HPTrans        : Class.Expression -> Truth.Expre = HP o TpTrans;
-val HPHereditary   : Class.Expression -> Truth.Expre = HP o TpHereditary;
-val HPPowerful     : Class.Expression -> Truth.Expre = HP o TpPowerful;
-val HPPairful      : Class.Expression -> Truth.Expre = HP o TpPairful;
+val HPHereditary   : Class.Expression -> Truth.Expre = HPSymClass1 "Hereditary";
+val HPPowerful     : Class.Expression -> Truth.Expre = HPSymClass1 "Powerful";
+val HPPairful      : Class.Expression -> Truth.Expre = HPSymClass1 "Pairful";
 (* [WHY] D3: a defined unary predicate on a class is the generic head TpSymbol; its meaning is
    the registry definition (DefTightClass). The name is spelled only here. *)
 fun HPSymClass1 (name : string) (u : Class.Expression) : Truth.Expre =

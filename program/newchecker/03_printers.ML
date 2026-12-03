@@ -2464,24 +2464,6 @@ end
         (Class.Expression.dStr dsz t )(*^" trans"*)
         ))
       )
-    | TpHereditary t => (
-        (Colorise_Pred_Symb "Hereditary")
-      ^ (parenf true (
-        (Class.Expression.dStr dsz t )
-        ))
-      )
-    | TpPowerful t => (
-        (Colorise_Pred_Symb "Powerful")
-      ^ (parenf true (
-        (Class.Expression.dStr dsz t )
-        ))
-      )
-    | TpPairful t => (
-        (Colorise_Pred_Symb "Pairful")
-      ^ (parenf true (
-        (Class.Expression.dStr dsz t )
-        ))
-      )
     | TpInd t => (
         (Colorise_Pred_Symb "Ind")
       ^ (parenf true (
