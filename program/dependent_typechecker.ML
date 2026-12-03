@@ -195,13 +195,7 @@ struct
           val sumTy = TSum (a, b)
           val _ = sortOfIn signatureCtx ctx sumTy
           val _ = checkIn signatureCtx ctx target sumTy
-          val _ = case eval [] (inferIn signatureCtx ctx p) of
-              Pi (_, domain, codomain) =>
-                if conv [] domain sumTy then
-                  (case codomain of Universe _ => () | TProp => ()
-                   | _ => raise TypeError "SumRec motive must land in Type or Prop")
-                else raise TypeError "SumRec motive has the wrong sum domain"
-            | _ => raise TypeError "SumRec expects a family over sums"
+          val _ = checkRecursorMotive signatureCtx ctx "SumRec" "sum" sumTy p
           val x = fresh "payload" (freeVars a @ freeVars b @ freeVars p)
           val _ = checkIn signatureCtx ctx l
             (Pi (x, a, App (p, InL (a, b, Var x))))
@@ -222,13 +216,7 @@ struct
           val _ = sortOfIn signatureCtx ctx a
           val treeTy = TTree a
           val _ = checkIn signatureCtx ctx target treeTy
-          val _ = case eval [] (inferIn signatureCtx ctx p) of
-              Pi (_, domain, codomain) =>
-                if conv [] domain treeTy then
-                  (case codomain of Universe _ => () | TProp => ()
-                   | _ => raise TypeError "TreeRec motive must land in Type or Prop")
-                else raise TypeError "TreeRec motive has the wrong tree domain"
-            | _ => raise TypeError "TreeRec expects a family over trees"
+          val _ = checkRecursorMotive signatureCtx ctx "TreeRec" "tree" treeTy p
           val used = freeVars a @ freeVars p
           val x = fresh "payload" used
           val l = fresh "left" used
@@ -256,13 +244,7 @@ struct
           val _ = sortOfIn signatureCtx ctx a
           val listTy = TList a
           val _ = checkIn signatureCtx ctx target listTy
-          val _ = case eval [] (inferIn signatureCtx ctx p) of
-              Pi (_, domain, codomain) =>
-                if conv [] domain listTy then
-                  (case codomain of Universe _ => () | TProp => ()
-                   | _ => raise TypeError "ListRec motive must land in Type or Prop")
-                else raise TypeError "ListRec motive has the wrong list domain"
-            | _ => raise TypeError "ListRec expects a family over lists"
+          val _ = checkRecursorMotive signatureCtx ctx "ListRec" "list" listTy p
           val _ = checkIn signatureCtx ctx b (App (p, Nil a))
           val used = freeVars a @ freeVars p
           val h = fresh "head" used
@@ -345,6 +327,17 @@ struct
     | s => raise TypeError ("Not a type: " ^ termToString a ^
                             " has type " ^ termToString s ^
                             ", which is not a sort (Universe i or Prop)")
+
+  (* [WHY] Lists, sums and trees share the same motive formation check;
+     branch types and freshness remain specific to each recursor. *)
+  and checkRecursorMotive signatureCtx ctx name carrier expectedDomain motive =
+    case eval [] (inferIn signatureCtx ctx motive) of
+      Pi (_, domain, codomain) =>
+        if conv [] domain expectedDomain then
+          (case codomain of Universe _ => () | TProp => ()
+           | _ => raise TypeError (name ^ " motive must land in Type or Prop"))
+        else raise TypeError (name ^ " motive has the wrong " ^ carrier ^ " domain")
+    | _ => raise TypeError (name ^ " expects a family over " ^ carrier ^ "s")
 
   and sortLevel (s: Term) : int =
     case s of

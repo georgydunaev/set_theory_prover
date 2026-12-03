@@ -184,7 +184,31 @@ struct
      evaluated term without saying so.  Raising keeps conv sound and makes the limit visible. *)
   exception EvalFuelExhausted of int
 
-  (* Step-bounded weak-head normal form (WHNF) evaluation *)
+  (* [WHY] Constructor computation is shared; callers own traversal order and
+     fuel. This function performs no recursive evaluation or type checking. *)
+  fun iotaStep term =
+    case term of
+      Fst (Pair (a, _)) => SOME a
+    | Snd (Pair (_, b)) => SOME b
+    | Transport (_, _, _, _, Refl _, px) => SOME px
+    | NatRec (_, b, _, NatLit 0) => SOME b
+    | NatRec (p, b, s, NatLit k) =>
+        if k > 0 then SOME (App (App (s, NatLit (k - 1)),
+          NatRec (p, b, s, NatLit (k - 1)))) else NONE
+    | NatRec (p, b, s, Succ k) =>
+        SOME (App (App (s, k), NatRec (p, b, s, k)))
+    | ListRec (_, _, b, _, Nil _) => SOME b
+    | ListRec (a, p, b, s, Cons (_, x, xs)) =>
+        SOME (App (App (App (s, x), xs), ListRec (a, p, b, s, xs)))
+    | SumRec (_, _, _, l, _, InL (_, _, x)) => SOME (App (l, x))
+    | SumRec (_, _, _, _, r, InR (_, _, x)) => SOME (App (r, x))
+    | TreeRec (_, _, l, _, Leaf (_, x)) => SOME (App (l, x))
+    | TreeRec (a, p, l, b, Branch (_, x, y)) =>
+        SOME (App (App (App (App (b, x), y),
+          TreeRec (a, p, l, b, x)), TreeRec (a, p, l, b, y)))
+    | _ => NONE
+
+  (* Bounded eager evaluation; full normal-order normalization is separate. *)
   fun evalFuel (fuel: int) (env: Env) (t: Term) : Term =
     let
       val budget = ref fuel
@@ -227,50 +251,24 @@ struct
                 end
 
             | Fst e =>
-                let val e' = step e in
-                  case e' of
-                    Pair (a, _) => step a
-                  | _ => Fst e'
-                end
+                let val reduced = Fst (step e)
+                in case iotaStep reduced of SOME result => step result | NONE => reduced end
 
             | Snd e =>
-                let val e' = step e in
-                  case e' of
-                    Pair (_, b) => step b
-                  | _ => Snd e'
-                end
+                let val reduced = Snd (step e)
+                in case iotaStep reduced of SOME result => step result | NONE => reduced end
 
             | Transport (a, p, x, y, e, px) =>
-                (* [WHY] Only reflexivity computes. Neutral equality evidence is
-                   retained; endpoints are never equated by evaluation alone. *)
-                (case step e of
-                   Refl _ => step px
-                 | e' => Transport (a, p, x, y, e', px))
+                let val reduced = Transport (a, p, x, y, step e, px)
+                in case iotaStep reduced of SOME result => step result | NONE => reduced end
 
             | NatRec (p, base, stepFn, target) =>
-                let
-                  val target' = step target
-                in
-                  case target' of
-                    NatLit 0 => step base
-                  (* [WHY] A numeral is compact successor syntax, not an opaque
-                     constant. Consume one successor per recursive step so the
-                     same fuel bound applies to literals and constructor terms. *)
-                  | NatLit n =>
-                      if n > 0 then
-                        step (App (App (stepFn, NatLit (n - 1)),
-                          NatRec (p, base, stepFn, NatLit (n - 1))))
-                      else NatRec (p, base, stepFn, target')
-                  | Succ n =>
-                      let
-                        val prev = NatRec (p, base, stepFn, n)
-                      in
-                        step (App (App (stepFn, n), prev))
-                      end
-                  | _ => NatRec (step p,
-                                 step base,
-                                 step stepFn,
-                                 target')
+                let val target' = step target
+                    val reduced = NatRec (p, base, stepFn, target')
+                in case iotaStep reduced of
+                     SOME result => step result
+                   | NONE => (case target' of NatLit _ => reduced
+                       | _ => NatRec (step p, step base, step stepFn, target'))
                 end
 
             | TSum (a, b) => TSum ((step a), (step b))
@@ -280,23 +278,29 @@ struct
             | Leaf (a, x) => Leaf ((step a), (step x))
             | Branch (a, l, r) => Branch ((step a), (step l), (step r))
             | SumRec (a, b, p, l, r, v) =>
-                (case step v of InL (_, _, x) => step (App (l, x))
-                 | InR (_, _, x) => step (App (r, x))
-                 | v' => SumRec (step a, step b, step p, step l, step r, v'))
+                let val target' = step v
+                    val reduced = SumRec (a, b, p, l, r, target')
+                in case iotaStep reduced of
+                     SOME result => step result
+                   | NONE => SumRec (step a, step b, step p, step l, step r, target')
+                end
             | TreeRec (a, p, l, b, t) =>
-                (case step t of Leaf (_, x) => step (App (l, x))
-                 | Branch (_, x, y) => step (App (App (App (App (b, x), y),
-                     TreeRec (a, p, l, b, x)), TreeRec (a, p, l, b, y)))
-                 | t' => TreeRec (step a, step p, step l, step b, t'))
+                let val target' = step t
+                    val reduced = TreeRec (a, p, l, b, target')
+                in case iotaStep reduced of
+                     SOME result => step result
+                   | NONE => TreeRec (step a, step p, step l, step b, target')
+                end
             | TList a => TList (step a)
             | Nil a => Nil (step a)
             | Cons (a, h, t) => Cons (step a, step h, step t)
             | ListRec (a, p, b, s, target) =>
-                (case step target of
-                   Nil _ => step b
-                 | Cons (_, h, t) => step (App (App (App (s, h), t), ListRec (a, p, b, s, t)))
-                 | t => ListRec (step a, step p, step b, step s, t))
-
+                let val target' = step target
+                    val reduced = ListRec (a, p, b, s, target')
+                in case iotaStep reduced of
+                     SOME result => step result
+                   | NONE => ListRec (step a, step p, step b, step s, target')
+                end
             | Let (x, _, e1, e2) =>
                 let val v1 = step e1 in
                   step (subst x v1 e2)
@@ -348,29 +352,27 @@ struct
              | Const "snd" => h (Snd arg)
              | f' => App (f', arg))
         | Let (x, _, value, body) => h (subst x value body)
-        | Fst p => (case h p of Pair (a, _) => h a | p' => Fst p')
-        | Snd p => (case h p of Pair (_, b) => h b | p' => Snd p')
+        | Fst p =>
+            let val reduced = Fst (h p)
+            in case iotaStep reduced of SOME result => h result | NONE => reduced end
+        | Snd p =>
+            let val reduced = Snd (h p)
+            in case iotaStep reduced of SOME result => h result | NONE => reduced end
         | NatRec (p, b, s, t) =>
-            (case h t of NatLit 0 => h b
-             | NatLit k => if k > 0 then h (App (App (s, NatLit (k - 1)), NatRec (p, b, s, NatLit (k - 1))))
-                           else NatRec (p, b, s, NatLit k)
-             | Succ k => h (App (App (s, k), NatRec (p, b, s, k)))
-             | t' => NatRec (p, b, s, t'))
+            let val reduced = NatRec (p, b, s, h t)
+            in case iotaStep reduced of SOME result => h result | NONE => reduced end
         | SumRec (a, b, p, l, r, v) =>
-            (case h v of InL (_, _, x) => h (App (l, x))
-             | InR (_, _, x) => h (App (r, x))
-             | v' => SumRec (a, b, p, l, r, v'))
+            let val reduced = SumRec (a, b, p, l, r, h v)
+            in case iotaStep reduced of SOME result => h result | NONE => reduced end
         | TreeRec (a, p, l, b, t) =>
-            (case h t of Leaf (_, x) => h (App (l, x))
-             | Branch (_, x, y) => h (App (App (App (App (b, x), y),
-                 TreeRec (a, p, l, b, x)), TreeRec (a, p, l, b, y)))
-             | t' => TreeRec (a, p, l, b, t'))
+            let val reduced = TreeRec (a, p, l, b, h t)
+            in case iotaStep reduced of SOME result => h result | NONE => reduced end
         | ListRec (a, p, b, s, t) =>
-            (case h t of Nil _ => h b
-             | Cons (_, x, xs) => h (App (App (App (s, x), xs), ListRec (a, p, b, s, xs)))
-             | t' => ListRec (a, p, b, s, t'))
+            let val reduced = ListRec (a, p, b, s, h t)
+            in case iotaStep reduced of SOME result => h result | NONE => reduced end
         | Transport (a, p, x, y, e, px) =>
-            (case h e of Refl _ => h px | e' => Transport (a, p, x, y, e', px))
+            let val reduced = Transport (a, p, x, y, h e, px)
+            in case iotaStep reduced of SOME result => h result | NONE => reduced end
         | _ => cur end
       fun norm bound cur =
         let
@@ -411,8 +413,12 @@ struct
                | f' => App (f', n arg))
           | Let (x, _, value, body) => n (subst x value body)
           | Pair (a, b) => Pair (n a, n b)
-          | Fst p => (case n p of Pair (a, _) => a | p' => Fst p')
-          | Snd p => (case n p of Pair (_, b) => b | p' => Snd p')
+          | Fst p =>
+              let val reduced = Fst (n p)
+              in case iotaStep reduced of SOME result => result | NONE => reduced end
+          | Snd p =>
+              let val reduced = Snd (n p)
+              in case iotaStep reduced of SOME result => result | NONE => reduced end
           | TSum (a, b) => TSum ((n a), (n b))
           | InL (a, b, x) => InL ((n a), (n b), (n x))
           | InR (a, b, x) => InR ((n a), (n b), (n x))
@@ -420,22 +426,29 @@ struct
           | Leaf (a, x) => Leaf ((n a), (n x))
           | Branch (a, l, r) => Branch ((n a), (n l), (n r))
           | SumRec (a, b, p, l, r, v) =>
-              (case n v of InL (_, _, x) => n (App (l, x))
-               | InR (_, _, x) => n (App (r, x))
-               | v' => SumRec (n a, n b, n p, n l, n r, v'))
+              let val target' = n v
+                  val reduced = SumRec (a, b, p, l, r, target')
+              in case iotaStep reduced of
+                   SOME result => n result
+                 | NONE => SumRec (n a, n b, n p, n l, n r, target')
+              end
           | TreeRec (a, p, l, b, t) =>
-              (case n t of Leaf (_, x) => n (App (l, x))
-               | Branch (_, x, y) => n (App (App (App (App (b, x), y),
-                   TreeRec (a, p, l, b, x)), TreeRec (a, p, l, b, y)))
-               | t' => TreeRec (n a, n p, n l, n b, t'))
+              let val target' = n t
+                  val reduced = TreeRec (a, p, l, b, target')
+              in case iotaStep reduced of
+                   SOME result => n result
+                 | NONE => TreeRec (n a, n p, n l, n b, target')
+              end
           | TList a => TList (n a)
           | Nil a => Nil (n a)
           | Cons (a, h, t) => Cons (n a, n h, n t)
           | ListRec (a, p, b, s, target) =>
-              (case n target of
-                 Nil _ => n b
-               | Cons (_, h, t) => n (App (App (App (s, h), t), ListRec (a, p, b, s, t)))
-               | t => ListRec (n a, n p, n b, n s, t))
+              let val target' = n target
+                  val reduced = ListRec (a, p, b, s, target')
+              in case iotaStep reduced of
+                   SOME result => n result
+                 | NONE => ListRec (n a, n p, n b, n s, target')
+              end
           | Id (a, x, y) => Id (n a, n x, n y)
           | Refl x => Refl (n x)
           | Succ x =>
@@ -444,17 +457,19 @@ struct
                              else (NatLit (k + 1) handle Overflow => Succ (NatLit k))
                | x' => Succ x')
           | NatRec (p, b, s, target) =>
-              (case n target of
-                 NatLit 0 => n b
-               | NatLit k => if k > 0 then
-                   n (App (App (s, NatLit (k - 1)), NatRec (p, b, s, NatLit (k - 1))))
-                   else NatRec (n p, n b, n s, NatLit k)
-               | Succ k => n (App (App (s, k), NatRec (p, b, s, k)))
-               | target' => NatRec (n p, n b, n s, target'))
+              let val target' = n target
+                  val reduced = NatRec (p, b, s, target')
+              in case iotaStep reduced of
+                   SOME result => n result
+                 | NONE => NatRec (n p, n b, n s, target')
+              end
           | Transport (a, p, x, y, e, px) =>
-              (case n e of
-                 Refl _ => n px
-               | e' => Transport (n a, n p, n x, n y, e', n px))
+              let val e' = n e
+                  val reduced = Transport (a, p, x, y, e', px)
+              in case iotaStep reduced of
+                   SOME result => n result
+                 | NONE => Transport (n a, n p, n x, n y, e', n px)
+              end
           | other => other
         end
     in norm [] end
