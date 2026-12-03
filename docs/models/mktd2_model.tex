@@ -110,8 +110,6 @@ and constants are different namespaces: a local $x$ never shadows a constant $c$
 \and
 \inferrule{\Gamma\vdash A\ \mathsf{sort}\ s\\ \Gamma\vdash t\Leftarrow A\\ \Gamma\vdash u\Leftarrow A}{\Gamma\vdash\Id_A(t,u)\Rightarrow\Prop}
 \and
-\inferrule{\Gamma\vdash A\ \mathsf{sort}\ s\\ \Gamma,x{:}A\vdash P\Leftarrow\Prop}{\Gamma\vdash\{x{:}A\mid P\}\Rightarrow s}
-\and
 \inferrule{\Gamma\vdash A\ \mathsf{sort}\ s\\ \Gamma,x{:}A\vdash t\Rightarrow B}{\Gamma\vdash\lambda x{:}A.t\Rightarrow\Pi x{:}A.B}
 \and
 \inferrule{\Gamma\vdash f\Rightarrow \Pi x{:}A.B\\ \Gamma\vdash u\Leftarrow A}{\Gamma\vdash f\,u\Rightarrow B[u/x]}
@@ -173,13 +171,34 @@ MKTD2 is classical: $\Sigma_0$ contains \code{ax\_dneg\_elim} $: \Pi P{:}\Prop.\
 \code{ax\_peirce} (FACTBOOK~\S1).
 
 \subsection{Semantics, and what is proved about it}
-The intended interpretation is set-theoretic with proof irrelevance. It is built in an admissible
-structure $M$ of the MKTD1 article (section ``Semantics'') whose classes are all subcollections of
-its sets, for example the structure obtained there from an inaccessible cardinal that is a limit
-of inaccessible cardinals: $\Prop=\{0,1\}$ (impredicative $\Pi$ into $\Prop$ is the infimum),
-$\Type i$ is the $i$-th Grothendieck universe of $M$, $\Class$ is the collection of all classes
-(hence in $\Type1$, not $\Type0$), $\Set$ the sets, and each postulate $c:A$ is interpreted by an
-element of $A^{M}$, which for $A$ in $\Prop$ means that $A^{M}=1$.
+The intended interpretation is set-theoretic with proof irrelevance. There are two
+distinct size hierarchies: the sets and classes of a structure $M$, and the external
+universes interpreting the type sorts. For the proposed full-class structure with
+sets $V_\kappa$ and classes $\mathcal P(V_\kappa)$, neither carrier is an element
+of any internal universe $V_\mu$ with $\mu<\kappa$. Thus the type sorts cannot
+be interpreted by the successive universes \emph{inside} that structure.
+
+A sufficient size arrangement in the ambient set theory is to assume, in addition
+to the proposed inaccessible limit $\kappa$, a strictly increasing sequence of
+strongly inaccessible cardinals $\lambda_0,\lambda_1,\ldots$ above $\kappa$, and put
+\[
+\llbracket\Type i\rrbracket=V_{\lambda_i},\qquad
+\llbracket\Set\rrbracket=V_\kappa,\qquad
+\llbracket\Class\rrbracket=\mathcal P(V_\kappa).
+\]
+Indeed $V_\kappa\in V_{\lambda_0}$,
+$\mathcal P(V_\kappa)\in V_{\lambda_1}$, and
+$V_{\lambda_i}\in V_{\lambda_{i+1}}$, as required by the sort axioms.
+This arrangement also places the class carrier in $V_{\lambda_0}$; the syntax
+need not expose every membership true in a semantic interpretation, and still
+assigns $\Class:\Type1$. These size checks alone are not a soundness proof.
+
+Interpret $\Prop$ by the two truth values $\{0,1\}$, decoding false as the empty
+proof set and true as a singleton. An impredicative product into $\Prop$ is true
+exactly when every instance is true. Every postulate $c:A$ must separately be
+interpreted by an element of the decoded interpretation of $A$; for a proposition
+this requires its truth. In particular, assigning carriers does not establish
+the postulates or the admissibility conditions of the MKTD1 article.
 
 What is proved, and relative to what:
 \begin{enumerate}
@@ -189,8 +208,11 @@ postulates by the axioms of MKTD and the laws of classical logic.
 \item \textbf{Soundness of the typing rules (to be written).} Every term that checks against a type
 denotes an element of that type's interpretation. Subject reduction is a part of it
 (AstraTasks ASTRA-02).
-\item \textbf{Relative consistency.} From 1 and 2: if ZFC with such a cardinal is consistent, no
-closed term checks against $\bot$ in $\Sigma_0$.
+\item \textbf{Conditional relative-consistency programme.} If 1 and 2 are proved in
+ZFC with the above external hierarchy and the proposed class-model assumptions,
+consistency of that metatheory implies that no closed term checks against $\bot$
+in $\Sigma_0$. This is not yet a relative-consistency theorem, nor does the size
+arrangement show that the single-cardinal assumption of MKTD1 suffices for MKTD2.
 \item \textbf{Not provable.} Consistency in an absolute sense (G\"odel's second theorem), and the
 correctness of the checker, for which there is only evidence (GitLab \#8125).
 \end{enumerate}
@@ -252,9 +274,12 @@ former to \code{datatype Term}.
 \item \textbf{Refinement types had formation only.} \emph{Fixed 2026-12-03:} removed;
 $\{x{:}A\mid P\}$ had no introduction or elimination and no library record used it.
 
-\item \textbf{Strong and weak $\exists$.} The library writes every $\exists$ as the strong sum,
-which over $\Class$ is in $\Type1$, not $\Prop$. \code{ExistsP} exists (demonstration); library
-statements that are meant as propositions should move to it, where no proof projects the witness.
+\item \textbf{Strong sums and propositional $\exists$.} The library helper
+\code{Exists} already calls \code{DependentEval.existsP}, the impredicative
+encoding in Section~\ref{sec:sig}. Explicit strong sums remain as data types;
+over $\Class$ they lie in $\Type1$, not $\Prop$. The two constructions must not
+be identified: a proof of the encoded existential does not provide the strong
+sum's witness projection.
 
 \item \textbf{Conversion is fuel-bounded and partial.}
 \code{eval} stops after 20\,000 steps; since 2026-12-03 this is an error
@@ -276,11 +301,11 @@ but cannot admit a wrong one. \emph{Ideal:} the front end does not assume sethoo
 \end{enumerate}
 
 \section{Decided order of work}
-Decided by the operator on 2026-12-03. M1 first: it is the largest piece of trusted code that is
-not visible in any footprint; definitions become declared constants with checked bodies, and the
-rewrite of \code{Pair} to \code{DunaevPair} goes. Then M2 as one transport rule into $\Prop$ (the
-three equality postulates become theorems), M3 by removing refinement types, M5 by making the end
-of the evaluation steps an error (full normalisation later), and M4 (weak $\exists$ for
-propositions). M6 stays a documented simplification; M7 has low priority.
+The operator's 2026-12-03 order was M1, M2, M3, M5, then M4. The status descriptions
+above distinguish completed changes from remaining work: M1 has checked table
+bodies and an explicit pair definition, M3 is removed, M5 reports fuel exhaustion,
+and the M4 existential helper is already propositional. Equality transport (M2),
+full conversion, and the semantic obligations remain separate tasks. M6 stays a
+documented simplification; M7 has low priority.
 
 \end{document}

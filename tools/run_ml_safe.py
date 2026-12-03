@@ -51,7 +51,9 @@ def _ensure_local_poly() -> str | None:
     return None
 
 def get_poly_bin():
-    for candidate in ("/botworkspace/installed/poly", shutil.which("poly"), "/usr/local/bin/poly", "/usr/bin/poly"):
+    # [WHY] Respect the toolchain selected by PATH, as the shell verification
+    # scripts do; an old workspace installation must not shadow an upgrade.
+    for candidate in (shutil.which("poly"), "/botworkspace/installed/poly", "/usr/local/bin/poly", "/usr/bin/poly"):
         if candidate and os.path.isfile(candidate) and os.access(candidate, os.X_OK):
             return candidate
     return _ensure_local_poly()

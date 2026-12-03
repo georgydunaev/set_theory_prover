@@ -29,6 +29,30 @@ class TestSafeMLRunner(unittest.TestCase):
         self.assertEqual(result["status"], "UNAVAILABLE")
         self.assertIn("not checked", result["message"])
 
+    def test_path_compiler_takes_precedence_over_legacy_installation(self):
+        with patch.object(runner.shutil, "which", return_value="/selected/bin/poly"), patch.object(
+            runner.os.path, "isfile", return_value=True
+        ), patch.object(runner.os, "access", return_value=True), patch.object(
+            runner, "_ensure_local_poly"
+        ) as bootstrap:
+            self.assertEqual(runner.get_poly_bin(), "/selected/bin/poly")
+        bootstrap.assert_not_called()
+
+    def test_missing_path_compiler_retains_legacy_fallback(self):
+        with patch.object(runner.shutil, "which", return_value=None), patch.object(
+            runner.os.path, "isfile", return_value=True
+        ), patch.object(runner.os, "access", return_value=True):
+            self.assertEqual(runner.get_poly_bin(), "/botworkspace/installed/poly")
+
+    def test_nonexecutable_candidates_are_not_selected(self):
+        with patch.object(runner.shutil, "which", return_value="/selected/bin/poly"), patch.object(
+            runner.os.path, "isfile", return_value=True
+        ), patch.object(runner.os, "access", return_value=False), patch.object(
+            runner, "_ensure_local_poly", return_value=None
+        ) as bootstrap:
+            self.assertIsNone(runner.get_poly_bin())
+        bootstrap.assert_called_once_with()
+
     def test_missing_master_loader_is_an_error(self):
         with patch.object(runner, "PROGRAM_DIR", self.tmp.name), contextlib.redirect_stdout(io.StringIO()):
             self.assertFalse(runner.check_all_modules())
