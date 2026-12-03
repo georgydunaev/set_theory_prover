@@ -1609,6 +1609,24 @@ fun omnis_rul_entry () : Entry =
   field_cmd         = Unit_id
 };
 
+(* [WHY] 3.119 and 3.120, operator 2026-12-03 (docs/decisions.txt, "global-choice" and "D7"). *)
+fun global_choice_rul_entry () : Entry =
+{
+  field_title       = ("Global choice: " ^ sEps ^ " chooses a set"),
+  field_yty         = YRul,
+  field_data        = DRul (global_choice_rul),
+  field_opt_comment = SOME ("Kernel rule EpsChoiceAx (PEpsChoiceAx_prf), a schema over object-level formulas " ^ gGreekSmallPhi ^ ": if some set satisfies " ^ gGreekSmallPhi ^ ", then " ^ sEps ^ "x." ^ gGreekSmallPhi ^ " is such a set (a member of {x | " ^ gGreekSmallPhi ^ "} is a set satisfying " ^ gGreekSmallPhi ^ ", by 3.01). Nothing is said when no set satisfies " ^ gGreekSmallPhi ^ ". This is global choice for sets, as in Kelley's and Morse's systems; it gives a well-ordering of all sets. It is part of the core."),
+  field_cmd         = Unit_id
+};
+
+fun in_t_rul_entry () : Entry =
+{
+  field_title       = ("InT: a derivation without reflection is a derivation in " ^ sTau),
+  field_yty         = YRul,
+  field_data        = DRul (in_t_rul),
+  field_opt_comment = SOME ("Kernel rule InT (PInT_prf): from (" ^ sFau ^ ", " ^ gGreekCapGamma ^ " " ^ sDerives ^ " " ^ gGreekSmallPhi ^ "), derived without Omnis (3.101), Credo (3.72) and without an unchecked general definition, derive (" ^ sTau ^ ", " ^ gGreekCapGamma ^ " " ^ sDerives ^ " " ^ gGreekSmallPhi ^ "). " ^ sTau ^ " is the recursively axiomatised, incomplete theory; " ^ sFau ^ " is its complete extension, the theory of the intended model. The axioms, definitions and logical rules belong to " ^ sTau ^ "; only Omnis and Credo are specific to " ^ sFau ^ ". The kernel checks the whole proof of the premise."),
+  field_cmd         = Unit_id
+};
 
 fun semantic_completeness_of_F_axm_entry () : Entry =
 {
@@ -2047,6 +2065,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("DefPowerClass",                power_class_def_entry),
   ("AxmUnion",                     union_axm_entry),
   ("RulOmnis",                     omnis_rul_entry),
+  ("RulGlobalChoice",              global_choice_rul_entry),
+  ("RulInT",                       in_t_rul_entry),
 
   (* Section 4: Metalogical Laws *)
   ("AxmMetaInstantiation",         instantiation_def_entry),

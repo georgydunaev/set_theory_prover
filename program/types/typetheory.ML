@@ -289,6 +289,9 @@ datatype
   |       PA13_prf  of ('Ctx_Expression_EXPRESSION)
   |     PCredo_prf  of 'Prf_EXPRESSION
   |     POmnis_prf  of 'Prf_EXPRESSION
+  (* 3.120 RulInT (D7, operator 2026-12-03): a derivation in F that uses neither Omnis nor Credo
+     nor an unchecked general definition is a derivation in T (07_theorems.ML, is_T_derivation) *)
+  |       PInT_prf  of 'Prf_EXPRESSION
   (* RETIRED 2026-11-25: POmnisSem_prf and POmnisNeg_prf were checked exactly as POmnis_prf
      and used by no proof; their names suggested semantic and negation completeness of F,
      which are metatheorems, not rules (FACTBOOK section 2).
@@ -363,6 +366,7 @@ datatype
   | PUniqDef_prf of 'Truth_EXPRESSION * 'VARIABLE * 'VARIABLE  (* (!x. phi) <-> forall x y ((phi /\ phi[y/x]) --> x = y) *)
   | PExisUniqDef_prf of 'Truth_EXPRESSION * 'VARIABLE  (* (exists! x. phi) <-> (exists x. phi) /\ (!x. phi) *)
   | PUnionSetAx_prf  (* 3.100 AxmUnion: the union of a set is a set; derivable (Levy), see 06_definitions.ML *)
+  | PEpsChoiceAx_prf of 'Truth_Expression_LBound  (* 3.119 RulGlobalChoice: (exists set x, phi) --> eps x.phi in {x | phi} *)
 ;
 
 

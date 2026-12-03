@@ -5761,6 +5761,31 @@ fun omnis_rul () : Rule = (
   end
 );
 
+(* GlobalChoice (kernel rule PEpsChoiceAx_prf, Thm.EpsChoiceAx): the conclusion is read off the
+   kernel statement, shown for the formula variable phi. *)
+fun global_choice_rul () : Rule = (
+  let
+    open GlobVar;
+    val concl =
+      case EpsChoiceAx_Stmt_Expression (LBound_id (LVariable_id vx, EAnti (EVar vphi))) of
+        EInject (HA (ApStmt (_, _, f))) => f
+      | _ => raise (excErr "global_choice_rul: unexpected statement shape")
+  in
+    ("GlobalChoice", [], [], concl)
+  end
+);
+
+(* InT (kernel rule PInT_prf, Thm.InT): from (F, G |- phi), derived without Omnis, Credo and
+   unchecked general definitions, derive (T, G |- phi). Displayed for G = []. *)
+fun in_t_rul () : Rule = (
+  let
+    open GlobVar;
+    fun stmt th = EInject (HP (TpHolds (EInject (HA (ApStmt (EInject (HI th), empctx, EVar valpha))))))
+  in
+    ("InT", [], [stmt IpFau], stmt IpTau)
+  end
+);
+
 fun soundness_def_entry_show () = (
   let
     val _ = Truth.Expression.show (soundness_of_T_axm_entry_fm ());

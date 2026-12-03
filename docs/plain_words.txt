@@ -450,3 +450,9 @@ Löb's theorem: if 𝘛 proves "if φ is provable then φ", then 𝘛 proves φ.
 
 @ ThmSecondIncompleteness | 5.02
 Gödel's second incompleteness theorem: if 𝘛 is consistent, it cannot prove its own consistency.
+
+@ RulGlobalChoice | 3.119
+If some set has a property, the choice symbol names one such set.
+
+@ RulInT | 3.120
+A derivation in 𝘘 that does not use the reflection rules is also a derivation in 𝘛.

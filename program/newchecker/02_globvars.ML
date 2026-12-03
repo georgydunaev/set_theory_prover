@@ -733,6 +733,7 @@ fun        A0_prf v   = Prf_id (       PA0_prf (v));
 
 fun        Credo_prf p   = Prf_id (    PCredo_prf (p));
 fun        Omnis_prf p   = Prf_id (    POmnis_prf (p));
+fun          InT_prf p   = Prf_id (      PInT_prf (p));
 fun      A1_prf l a b   = Prf_id (PA1_prf (l,a,b));
 fun    A2_prf l a b c   = Prf_id (PA2_prf (l,a,b,c));
 fun      A3_prf l a b   = Prf_id (PA3_prf (l,a,b));
@@ -832,6 +833,7 @@ fun IfFalseAx_prf phi A B = Prf_id (PIfFalseAx_prf (phi, A, B));
 fun VUniverseAx_prf () = Prf_id PVUniverseAx_prf;
 fun TarskiAx_prf () = Prf_id PTarskiAx_prf;
 fun UnionSetAx_prf () = Prf_id PUnionSetAx_prf;
+fun EpsChoiceAx_prf bphi = Prf_id (PEpsChoiceAx_prf bphi);
 fun SigmaAx_prf phi t x = Prf_id (PSigmaAx_prf (phi, t, x));
 fun SigmaClassAx_prf a t x = Prf_id (PSigmaClassAx_prf (a, t, x));
 fun ZetaAx_prf phi t x = Prf_id (PZetaAx_prf (phi, t, x));

@@ -256,6 +256,7 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
         (Ctx.Expression.isFree ifz c)
     | PCredo_prf p => recPrf p
     | POmnis_prf p => recPrf p
+    | PInT_prf p => recPrf p
     | PMP_prf (p1, p2) => recPrf p1 orelse recPrf p2
     | PIdent_prf (th, f) =>
         (Theory.Expression.isFree ifz th)
@@ -293,6 +294,8 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
           orelse (Huge.Col.Expression.isFree ifz ty)
           orelse isV y orelse isV x orelse recPrf p
     | PComprAx_prf bphi =>
+        TLBound_isFree TClass Truth.Expression.isFree ifz bphi
+    | PEpsChoiceAx_prf bphi =>
         TLBound_isFree TClass Truth.Expression.isFree ifz bphi
     | PEpsIndAx_prf K => Class.Expression.isFree ifz K
     | PPowSetAx_prf A => Class.Expression.isFree ifz A

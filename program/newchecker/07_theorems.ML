@@ -133,6 +133,7 @@ sig
   val InCtx : Ctx.Expression -> Thm -> Thm
   val Credo : Thm -> Thm
   val Omnis : Thm -> Thm
+  val InT : Thm -> Thm
   val Ident : Theory.Expression -> Truth.Expression -> Thm
   val Cut : Thm -> Thm -> Thm
   val ImplL : Thm -> Thm -> Thm
@@ -171,6 +172,7 @@ sig
 
   (* MK/NBG axioms *)
   val ComprAx : Truth.Expression LBound -> Thm
+  val EpsChoiceAx : Truth.Expression LBound -> Thm
   val EpsIndAx : Class.Expression -> Thm
   val PowSetAx : Class.Expression -> Thm
   val HeredityAx : LVariable -> LVariable -> Thm
@@ -431,6 +433,142 @@ struct
 
 
 
+  (* [WHY] prev_proofs is defined before derive because is_T_derivation needs it. It matches
+     every constructor of Prf_p without a wildcard, so a new constructor that carries a subproof
+     cannot be skipped silently (the compiler reports the missing case). *)
+  fun prev_proofs (Prf_id p:Prf) : Prf list = (
+  case p of
+    PWeakening_prf (A, p1) => [p1]
+  | PWeak_prf      (l, p1) => [p1]
+  | PInCtx_prf     (l, p1) => [p1]
+
+  | PCredo_prf     (p1) => [p1]
+  | POmnis_prf     (p1) => [p1]
+  | PInT_prf       (p1) => [p1]
+  (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf  (p1) => [p1] *)
+  (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf  (p1) => [p1] *)
+
+  | PA0_prf v => []
+  | PA1_prf _ => []
+  | PA2_prf _ => []
+  | PA3_prf _ => []
+  | PA4_prf _ => []
+  | PA5_prf _ => []
+  | PA6_prf _ => []
+  | PA7_prf _ => []
+  | PA8_prf _ => []
+  | PA9_prf _ => []
+  | PA10_prf _ => []
+  | PA11_prf _ => []
+  | PA12_prf _ => []
+  | PA13_prf _ => []
+  | PMP_prf (p1,p2) => [p1, p2]
+  | PIdent_prf a => []
+  | PCut_prf (p1, p2) => [p1, p2]
+  | PImplL_prf (p1, p2) => [p1, p2]
+  | PImplR_prf p => [p]
+
+  | PAnd1L_prf (f,p) => [p]
+  | PAnd2L_prf (f,p) => [p]
+  | PAndR_prf (p1,p2) => [p1, p2]
+
+  | POr1R_prf (f,p)   => [p]
+  | POr2R_prf (f,p)   => [p]
+  | POrL_prf  (p1,p2) => [p1, p2]
+
+  | PNegR_prf  p    => [p]
+  | PNegL_prf (f,p) => [p]
+
+  | PForaL_prf (A,va,x,p) => [p]
+  | PExisR_prf (A,va,x,p) => [p]
+  | PForaR_prf (A,y,x,ty,p) => [p]
+  | PExisL_prf (A,y,x,ty,p) => [p]
+  (** Axioms **)
+  |  PComprAx_prf bphi => []
+  | PEpsIndAx_prf K        => []
+  | PPowSetAx_prf A        => []
+
+  (** Definitions **)
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
+  | PEqDef_prf    (s,t) => []
+  **)
+  | PIffDef_prf   (A,B) => []
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
+  | PSetDef_prf   (B,x) => []
+  | PSubDef_prf (A,B,x) => []
+  | PPowDef_prf   (v,K) => []
+  **)
+  | PKernelDef_prf _ => []
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
+  | PUnivClassDef_prf _ => []
+  **)
+  | PLeftInSoundAx_prf _ => []
+  | PRightInSoundAx_prf _ => []
+  | PHeredityAx_prf _ => []
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
+  | PTransDef_prf _ => []
+  **)
+  | PSizeLimAx_prf _ => []
+  | PCardLessOrderAx_prf _ => []
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
+  | PHereditaryDef_prf _ => []
+  | PPowerfulDef_prf _ => []
+  | PPairfulDef_prf _ => []
+  **)
+  | PPairSetAx_prf _ => []
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
+  | PTightDef_prf _ => []
+  **)
+  | POmegaSetAx_prf => []
+  | PIfTrueAx_prf _ => []
+  | PIfFalseAx_prf _ => []
+  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
+  | PUniverseDef_prf _ => []
+  | PSemiSingletonDef_prf _ => []
+  | PSemiSingletonSubclassDef_prf _ => []
+  | PNatModelDef_prf _ => []
+  **)
+  | PVUniverseAx_prf => []
+  | PTarskiAx_prf => []
+  | PUnionSetAx_prf => []
+  | PEpsChoiceAx_prf _ => []
+  | PSigmaAx_prf _ => []
+  | PSigmaClassAx_prf _ => []
+  | PZetaAx_prf _ => []
+  | PZetaClassAx_prf _ => []
+  | PUniqDef_prf _ => []
+  | PExisUniqDef_prf _ => []
+ );
+
+  (* [WHY] D7 (operator 2026-12-03): T is the r.e., incomplete theory and F = Th(M) its complete,
+     non-r.e. extension. The axioms, definitions and logical rules belong to T; only Omnis and
+     Credo, and the general definitions that are unchecked assumptions (5.01, 5.02, ...), are
+     specific to F. A derivation of (F, G |- phi) that uses none of them is a derivation from the
+     axioms of T, and InT records it as (T, G |- phi). *)
+  fun is_T_derivation (pp as Prf_id p : Prf) : bool =
+    (case p of
+       POmnis_prf _ => false
+     | PCredo_prf _ => false
+     | PKernelDef_prf (nm, _) =>
+         KernelDefinitions.is_registered nm andalso
+         (case KernelDefinitions.def_unchecked_assumption (KernelDefinitions.lookup_cert nm) of
+            NONE => true
+          | SOME _ => false)
+     | _ => true)
+    andalso List.all is_T_derivation (prev_proofs pp);
+
+  fun InT_guard (p1 : Prf) : unit =
+    if is_T_derivation p1 then ()
+    else raise (excErr "InT: the derivation uses Omnis, Credo or an unchecked general definition, so it is not a derivation in T");
+
+  fun InT ((s1, p1) : Thm) : Thm = (InT_guard p1; (InT_Stmt_Expression s1, InT_prf p1));
+
+  fun EpsChoiceAx (bphi as LBound_id (_, phi) : Truth.Expression LBound) : Thm =
+    if KernelDefinitions.is_object_level_fm0 phi then
+      (EpsChoiceAx_Stmt_Expression bphi, EpsChoiceAx_prf bphi)
+    else
+      raise (excErr "EpsChoiceAx: requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)");
+
   (** Derivation of the statement using only proof class. **)
   (* derivation *)
   fun derive (Prf_id p:Prf) : Stmt.Expression =
@@ -459,6 +597,7 @@ struct
     | _ => case p of
       PCredo_prf     (p1) => Credo_Stmt_Expression (derive p1)
     | POmnis_prf     (p1) => Omnis_Stmt_Expression (derive p1)
+    | PInT_prf       (p1) => (InT_guard p1; InT_Stmt_Expression (derive p1))
     (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf  (p1) => Omnis_Stmt_Expression (derive p1) *)
     (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf  (p1) => Omnis_Stmt_Expression (derive p1) *)
 
@@ -536,6 +675,7 @@ struct
     | PVUniverseAx_prf => VUniverseAx_Stmt_Expression ()
     | PTarskiAx_prf => TarskiAx_Stmt_Expression ()
     | PUnionSetAx_prf => UnionSetAx_Stmt_Expression ()
+    | PEpsChoiceAx_prf bphi => #1 (EpsChoiceAx bphi)
     | PSigmaAx_prf (phi, t, x) => SigmaAx_Stmt_Expression phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx_Stmt_Expression a t x
     | PZetaAx_prf (phi, t, x) => ZetaAx_Stmt_Expression phi t x
@@ -558,6 +698,7 @@ struct
     | PA0_prf v => A0 v
 
     | POmnis_prf p1 => Omnis (check p1)
+    | PInT_prf p1 => InT (check p1)
     (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => Omnis (check p1) *)
     (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => Omnis (check p1) *)
     | PCredo_prf p1 => Credo (check p1)
@@ -652,6 +793,7 @@ struct
     | PVUniverseAx_prf => VUniverseAx ()
     | PTarskiAx_prf => TarskiAx ()
     | PUnionSetAx_prf => UnionSetAx ()
+    | PEpsChoiceAx_prf bphi => EpsChoiceAx bphi
     | PSigmaAx_prf (phi, t, x) => SigmaAx phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx a t x
     | PZetaAx_prf (phi, t, x) => ZetaAx phi t x
@@ -660,107 +802,6 @@ struct
     | PExisUniqDef_prf (phi, x) => ExisUniqDef phi x
   ;
 
-  fun prev_proofs (Prf_id p:Prf) : Prf list = (
-  case p of
-    PWeakening_prf (A, p1) => [p1]
-  | PWeak_prf      (l, p1) => [p1]
-  | PInCtx_prf     (l, p1) => [p1]
-
-  | PCredo_prf     (p1) => [p1]
-  | POmnis_prf     (p1) => [p1]
-  (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf  (p1) => [p1] *)
-  (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf  (p1) => [p1] *)
-
-  | PA0_prf v => []
-  | PA1_prf _ => []
-  | PA2_prf _ => []
-  | PA3_prf _ => []
-  | PA4_prf _ => []
-  | PA5_prf _ => []
-  | PA6_prf _ => []
-  | PA7_prf _ => []
-  | PA8_prf _ => []
-  | PA9_prf _ => []
-  | PA10_prf _ => []
-  | PA11_prf _ => []
-  | PA12_prf _ => []
-  | PA13_prf _ => []
-  | PMP_prf (p1,p2) => [p1, p2]
-  | PIdent_prf a => []
-  | PCut_prf (p1, p2) => [p1, p2]
-  | PImplL_prf (p1, p2) => [p1, p2]
-  | PImplR_prf p => [p]
-
-  | PAnd1L_prf (f,p) => [p]
-  | PAnd2L_prf (f,p) => [p]
-  | PAndR_prf (p1,p2) => [p1, p2]
-
-  | POr1R_prf (f,p)   => [p]
-  | POr2R_prf (f,p)   => [p]
-  | POrL_prf  (p1,p2) => [p1, p2]
-
-  | PNegR_prf  p    => [p]
-  | PNegL_prf (f,p) => [p]
-
-  | PForaL_prf (A,va,x,p) => [p]
-  | PExisR_prf (A,va,x,p) => [p]
-  | PForaR_prf (A,y,x,ty,p) => [p]
-  | PExisL_prf (A,y,x,ty,p) => [p]
-  (** Axioms **)
-  |  PComprAx_prf bphi => []
-  | PEpsIndAx_prf K        => []
-  | PPowSetAx_prf A        => []
-
-  (** Definitions **)
-  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
-  | PEqDef_prf    (s,t) => []
-  **)
-  | PIffDef_prf   (A,B) => []
-  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
-  | PSetDef_prf   (B,x) => []
-  | PSubDef_prf (A,B,x) => []
-  | PPowDef_prf   (v,K) => []
-  **)
-  | PKernelDef_prf _ => []
-  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
-  | PUnivClassDef_prf _ => []
-  **)
-  | PLeftInSoundAx_prf _ => []
-  | PRightInSoundAx_prf _ => []
-  | PHeredityAx_prf _ => []
-  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
-  | PTransDef_prf _ => []
-  **)
-  | PSizeLimAx_prf _ => []
-  | PCardLessOrderAx_prf _ => []
-  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
-  | PHereditaryDef_prf _ => []
-  | PPowerfulDef_prf _ => []
-  | PPairfulDef_prf _ => []
-  **)
-  | PPairSetAx_prf _ => []
-  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
-  | PTightDef_prf _ => []
-  **)
-  | POmegaSetAx_prf => []
-  | PIfTrueAx_prf _ => []
-  | PIfFalseAx_prf _ => []
-  (** PREVIOUS (superseded by PKernelDef_prf of string * 'LVariable list per Fact 10):
-  | PUniverseDef_prf _ => []
-  | PSemiSingletonDef_prf _ => []
-  | PSemiSingletonSubclassDef_prf _ => []
-  | PNatModelDef_prf _ => []
-  **)
-  | PVUniverseAx_prf => []
-  | PTarskiAx_prf => []
-  | PUnionSetAx_prf => []
-  | PSigmaAx_prf _ => []
-  | PSigmaClassAx_prf _ => []
-  | PZetaAx_prf _ => []
-  | PZetaClassAx_prf _ => []
-  | PUniqDef_prf _ => []
-  | PExisUniqDef_prf _ => []
- );
 
 (* old
 fun Thm_toPrf (thm:Thm) : Prf =
@@ -963,6 +1004,14 @@ fun Thm_toPrf (thm:Thm) : Prf =
     in
       (newthm, (acc, newthm, oldln+ln+1)::h)
     end)
+  | PInT_prf p1 => (
+    let
+      val (oldthm, h) = checkPlus acc p1 ln
+      val oldln = head_ln h
+      val newthm = InT oldthm
+    in
+      (newthm, (acc, newthm, oldln+ln+1)::h)
+    end)
   (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => (
     let
       val (oldthm, h) = checkPlus acc p1 ln
@@ -1069,6 +1118,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
   | PVUniverseAx_prf => (VUniverseAx (), [])
   | PTarskiAx_prf => (TarskiAx (), [])
   | PUnionSetAx_prf => (UnionSetAx (), [])
+  | PEpsChoiceAx_prf bphi => (EpsChoiceAx bphi, [])
   | PSigmaAx_prf (phi, t, x) => (SigmaAx phi t x, [])
   | PSigmaClassAx_prf (a, t, x) => (SigmaClassAx a t x, [])
   | PZetaAx_prf (phi, t, x) => (ZetaAx phi t x, [])
@@ -1112,6 +1162,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PWeak_prf (_, p1) => syntacticVerifyPass p1
       | PInCtx_prf (_, p1) => syntacticVerifyPass p1
       | POmnis_prf p1 => syntacticVerifyPass p1
+      | PInT_prf p1 => syntacticVerifyPass p1
       (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => syntacticVerifyPass p1 *)
       (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => syntacticVerifyPass p1 *)
       | PCredo_prf p1 => syntacticVerifyPass p1
@@ -1171,6 +1222,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PVUniverseAx_prf => true
       | PTarskiAx_prf => true
       | PUnionSetAx_prf => true
+      | PEpsChoiceAx_prf (LBound_id (_, phi)) => KernelDefinitions.is_object_level_fm0 phi
       | PSigmaAx_prf (phi, t, _) =>
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 t
       | PSigmaClassAx_prf (a, t, _) =>
@@ -1207,6 +1259,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PWeak_prf (_, p1) => typingVerifyPass p1
       | PInCtx_prf (_, p1) => typingVerifyPass p1
       | POmnis_prf p1 => typingVerifyPass p1
+      | PInT_prf p1 => typingVerifyPass p1
       (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => typingVerifyPass p1 *)
       (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => typingVerifyPass p1 *)
       | PCredo_prf p1 => typingVerifyPass p1
@@ -1271,6 +1324,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PVUniverseAx_prf => ["AxmUniversalClassIsUniverseBackup"]
       | PTarskiAx_prf => ["AxmTarskiUniverses"]
       | PUnionSetAx_prf => ["AxmUnion"]
+      | PEpsChoiceAx_prf _ => ["RulGlobalChoice"]
       | PSigmaAx_prf _ => ["AxmSigma"]
       | PSigmaClassAx_prf _ => ["AxmSigmaClass"]
       | PZetaAx_prf _ => ["AxmZeta"]
@@ -1294,6 +1348,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PWeak_prf (_, p1) => axioms_used p1
       | PInCtx_prf (_, p1) => axioms_used p1
       | POmnis_prf p1 => axioms_used p1
+      | PInT_prf p1 => axioms_used p1
       (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => axioms_used p1 *)
       (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => axioms_used p1 *)
       | PCredo_prf p1 => axioms_used p1
@@ -1325,6 +1380,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PWeak_prf (_, p1) => defs_used p1
       | PInCtx_prf (_, p1) => defs_used p1
       | POmnis_prf p1 => defs_used p1
+      | PInT_prf p1 => defs_used p1
       (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => defs_used p1 *)
       (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => defs_used p1 *)
       | PCredo_prf p1 => defs_used p1
@@ -1365,6 +1421,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
       | PWeak_prf (_, p1) => 1 + prf_node_count p1
       | PInCtx_prf (_, p1) => 1 + prf_node_count p1
       | POmnis_prf p1 => 1 + prf_node_count p1
+      | PInT_prf p1 => 1 + prf_node_count p1
       (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => 1 + prf_node_count p1 *)
       (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => 1 + prf_node_count p1 *)
       | PCredo_prf p1 => 1 + prf_node_count p1
@@ -1421,6 +1478,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
             | PVUniverseAx_prf => leaf "PVUniverseAx_prf"
             | PTarskiAx_prf => leaf "PTarskiAx_prf"
             | PUnionSetAx_prf => leaf "PUnionSetAx_prf"
+            | PEpsChoiceAx_prf _ => leaf "PEpsChoiceAx_prf"
             | PSigmaAx_prf _ => leaf "PSigmaAx_prf"
             | PSigmaClassAx_prf _ => leaf "PSigmaClassAx_prf"
             | PZetaAx_prf _ => leaf "PZetaAx_prf"
@@ -1444,6 +1502,7 @@ fun Thm_toPrf (thm:Thm) : Prf =
             | PWeak_prf (_, p1) => unary "PWeak_prf" p1
             | PInCtx_prf (_, p1) => unary "PInCtx_prf" p1
             | POmnis_prf p1 => unary "POmnis_prf" p1
+            | PInT_prf p1 => unary "PInT_prf" p1
             (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => unary "POmnisSem_prf" p1 *)
             (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => unary "POmnisNeg_prf" p1 *)
             | PCredo_prf p1 => unary "PCredo_prf" p1

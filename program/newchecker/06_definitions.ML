@@ -2126,6 +2126,26 @@ fun UnionSetAx_Stmt_Expression () : Stmt.Expression =
         (hp (TpImpl (EInject (HPSet x), EInject (HPSet (EInject (CHUnion x))))))))
   end;
 
+(** Rule: EpsChoiceAx (3.119 RulGlobalChoice), a schema over object-level phi:
+      (exists (x:Class), (x set) /\ phi) --> (eps x. phi) in {x | phi}
+    [WHY] operator 2026-12-03 (decisions.txt, "global-choice"): eps is a primitive binder (D3)
+    and had no axiom, so nothing could be proved about it. This axiom makes eps a global choice
+    operator on sets: if some set satisfies phi, eps x. phi is such a set (a member of {x | phi}
+    is a set satisfying phi, by ComprAx). Nothing is said when no set satisfies phi. Stating it
+    through comprehension avoids a substitution phi[eps x.phi / x] in the kernel. It is true in
+    the structure of mktd1_model.tex (a choice function on the nonempty subsets of V_kappa). **)
+fun EpsChoiceAx_Stmt_Expression (bphi : Truth.Expression LBound) : Stmt.Expression =
+  case bphi of
+    (LBound_id (LVariable_id x', phi)) =>
+      let
+        val x = CEVar x'
+        val e = CEps (Fm_LBound_id bphi)
+        val k = CKappa (Fm_LBound_id bphi)
+      in
+        Stmt_Expression Fau (Ctx_EQuote (XCtx []))
+          (Impl (Exis (TyVariable_id (x', TClass)) (And (Set x) phi)) (In e k))
+      end;
+
 (** Rules for the explicit substitution e(|t/x|) (ESubst) and the explicit let-binder
     (let x = t in e) (ELet), operator decision 2026-11-26 (four constructs: explicit/implicit
     let, explicit/implicit substitution; FACTBOOK section 4).

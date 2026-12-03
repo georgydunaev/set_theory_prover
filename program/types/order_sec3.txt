@@ -116,3 +116,5 @@ DefWType
 ThmWTypeIntroduction
 ThmWTypeInduction
 ThmWTypeInversion
+RulGlobalChoice
+RulInT

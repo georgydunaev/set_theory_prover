@@ -1027,6 +1027,21 @@ fun Credo_Stmt_Expression
   | _ => ERROR "Credo: delayed proof is not yet implemented"
 ;
 
+(** Rule InT (D7, operator 2026-12-03): (F, G |- phi) becomes (T, G |- phi).
+    [WHY] T is the r.e., incomplete theory; F = Th(M) is its complete, non-r.e. extension. The
+    axioms, definitions and logical rules belong to T; only Omnis and Credo (and the unchecked
+    general definitions) are specific to F. The premise's proof is checked for that in
+    07_theorems.ML (is_T_derivation); this function only rewrites the theory. **)
+fun InT_Stmt_Expression
+  (s:Stmt.Expression)
+  : Stmt.Expression =
+  case s of
+    (EInject (HA (ApStmt (th, g, f)))) =>
+      if Theory_Expression_eq th Fau then EInject (HA (ApStmt (Tau, g, f)))
+      else ERROR "InT: the premise must be a statement of the theory F."
+  | _ => ERROR "InT: the premise is not a concrete statement."
+;
+
 (** Necessitation **)
 fun Omnis_Stmt_Expression
   (TGA:Stmt.Expression)
