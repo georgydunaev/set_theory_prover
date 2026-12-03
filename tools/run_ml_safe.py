@@ -22,6 +22,7 @@ else:
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
+POLY_SETUP_TIMEOUT_SEC = 15
 
 def _ensure_local_poly() -> str | None:
     wrapper = "/botworkspace/installed/poly"
@@ -30,11 +31,21 @@ def _ensure_local_poly() -> str | None:
     if os.path.isfile(wrapper) and os.access(wrapper, os.X_OK):
         return wrapper
     if os.path.isdir(deb_dir):
+        # [WHY] All archives share one setup budget; compilation has its own
+        # timeout. Discovery must not start an unbounded package extraction.
+        deadline = time.monotonic() + POLY_SETUP_TIMEOUT_SEC
         try:
             os.makedirs(root_dir, exist_ok=True)
             for fname in sorted(os.listdir(deb_dir)):
                 if fname.endswith(".deb"):
-                    subprocess.run(["dpkg-deb", "-x", os.path.join(deb_dir, fname), root_dir], check=True)
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise TimeoutError("Poly/ML setup budget exhausted")
+                    subprocess.run(["dpkg-deb", "-x", os.path.join(deb_dir, fname), root_dir],
+                                   check=True, timeout=remaining, stdin=subprocess.DEVNULL)
+            if not (os.path.isfile(root_dir + "/usr/bin/poly") and
+                    os.access(root_dir + "/usr/bin/poly", os.X_OK)):
+                raise RuntimeError("Extracted Poly/ML executable is missing")
             script = (
                 "#!/bin/sh\n"
                 f'export LD_LIBRARY_PATH="{root_dir}/usr/lib/x86_64-linux-gnu${{LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}}"\n'
@@ -46,8 +57,8 @@ def _ensure_local_poly() -> str | None:
             os.chmod(tmp, 0o755)
             os.replace(tmp, wrapper)
             return wrapper
-        except Exception:
-            pass
+        except (OSError, subprocess.SubprocessError, RuntimeError) as error:
+            raise RuntimeError(f"Poly/ML setup failed: {error}") from error
     return None
 
 def get_poly_bin():
@@ -63,7 +74,10 @@ def get_smlsharp_bin():
 
 def run_ml_safe(ml_file: str, timeout_sec: int = 15, verbose: bool = False):
     """
-    Runs or compiles an ML source file safely, guaranteeing termination and no CLI hangs.
+    Run with a compiler-process timeout and a separate 15-second extraction budget.
+
+    Discovery/filesystem operations are not covered by the compiler timeout.
+    Arbitrary child processes spawned by source code are not sandboxed or managed.
     """
     abs_path = os.path.abspath(ml_file)
     if not os.path.isfile(abs_path):
@@ -77,10 +91,14 @@ def run_ml_safe(ml_file: str, timeout_sec: int = 15, verbose: bool = False):
         return {"status": "ERROR", "file": abs_path,
                 "message": "Timeout must be positive.", "time_ms": 0}
 
-    poly_bin = get_poly_bin()
-    smlsharp_bin = get_smlsharp_bin()
-
     start_time = time.monotonic()
+    try:
+        poly_bin = get_poly_bin()
+        smlsharp_bin = get_smlsharp_bin()
+    except RuntimeError as error:
+        return {"status": "ERROR", "engine": None, "file": os.path.basename(abs_path),
+                "message": str(error),
+                "time_ms": int((time.monotonic() - start_time) * 1000)}
     marker = "OBELISK_ML_COMPLETE_" + secrets.token_hex(16)
 
     # Priority 1: PolyML (native Obelisk development engine)
@@ -143,8 +161,8 @@ def run_ml_safe(ml_file: str, timeout_sec: int = 15, verbose: bool = False):
                 "status": "TIMEOUT",
                 "engine": engine,
                 "file": os.path.basename(abs_path),
-                "message": f"Process safely killed after {timeout_sec}s timeout (did not hang CLI).",
-                "time_ms": timeout_sec * 1000
+                "message": f"Compiler process exceeded its {timeout_sec}s timeout and was killed.",
+                "time_ms": int((time.monotonic() - start_time) * 1000)
             }
         except Exception as e:
             return {
@@ -190,7 +208,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Safely run or compile ML code without hanging CLI.")
     parser.add_argument("file", nargs="?", help="Specific .ML file to run or check")
     parser.add_argument("--check-all", action="store_true", help="Batch-check all key ML modules in program/")
-    parser.add_argument("--timeout", type=int, default=15, help="Timeout in seconds (default: 15)")
+    parser.add_argument("--timeout", type=int, default=15,
+                        help="Compiler-process timeout in seconds (default: 15); legacy extraction has a separate 15s budget")
 
     args = parser.parse_args()
 

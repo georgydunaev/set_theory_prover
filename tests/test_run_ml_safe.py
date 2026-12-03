@@ -57,6 +57,40 @@ class TestSafeMLRunner(unittest.TestCase):
         with patch.object(runner, "PROGRAM_DIR", self.tmp.name), contextlib.redirect_stdout(io.StringIO()):
             self.assertFalse(runner.check_all_modules())
 
+    def test_stalled_bootstrap_reports_failure_without_publishing_wrapper(self):
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(patch.object(runner.shutil, "which", return_value=None))
+            stack.enter_context(patch.object(runner.os.path, "isfile", side_effect=lambda p: p == str(self.source)))
+            stack.enter_context(patch.object(runner.os.path, "isdir", return_value=True))
+            stack.enter_context(patch.object(runner.os, "makedirs"))
+            stack.enter_context(patch.object(runner.os, "listdir", return_value=["poly.deb"]))
+            extract = stack.enter_context(patch.object(runner.subprocess, "run",
+                side_effect=subprocess.TimeoutExpired(["dpkg-deb"], 15)))
+            publish = stack.enter_context(patch.object(runner.os, "replace"))
+            write = stack.enter_context(patch("builtins.open"))
+            result = runner.run_ml_safe(str(self.source))
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("Poly/ML setup failed", result["message"])
+        self.assertGreater(extract.call_args.kwargs["timeout"], 0)
+        self.assertLessEqual(extract.call_args.kwargs["timeout"], runner.POLY_SETUP_TIMEOUT_SEC)
+        publish.assert_not_called()
+        write.assert_not_called()
+
+    def test_bootstrap_archives_share_a_budget(self):
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(patch.object(runner.os.path, "isfile", return_value=False))
+            stack.enter_context(patch.object(runner.os.path, "isdir", return_value=True))
+            stack.enter_context(patch.object(runner.os, "makedirs"))
+            stack.enter_context(patch.object(runner.os, "listdir", return_value=["a.deb", "b.deb"]))
+            stack.enter_context(patch.object(runner.time, "monotonic", side_effect=[100, 102, 116]))
+            extract = stack.enter_context(patch.object(runner.subprocess, "run"))
+            publish = stack.enter_context(patch.object(runner.os, "replace"))
+            with self.assertRaisesRegex(RuntimeError, "setup budget exhausted"):
+                runner._ensure_local_poly()
+        extract.assert_called_once()
+        self.assertEqual(extract.call_args.kwargs["timeout"], 13)
+        publish.assert_not_called()
+
     def test_timeout_is_reported(self):
         with patch.object(runner, "get_poly_bin", return_value="poly"), patch.object(
             runner.subprocess, "run", side_effect=subprocess.TimeoutExpired(["poly"], 2)
