@@ -331,11 +331,14 @@ DECISIONS WAITING FOR THE OPERATOR
 
   - The exact axioms of the core, including global choice (#8114).
   - D1: sequents symmetric in metalevel (changes the shape of every statement) (#8115).
-  - M2: an eliminator for equality in the MKTD2 kernel, a new term former (#8115).
 
 
 WHAT IS NOT A GOAL, AND WHY
 
+  - Self-hosting (the ODL bootstrap: lists, sums, trees, the ODL machine and the checker written
+    in ODL). The existing code is kept and tested, but no new features are added; it is not a
+    step towards goals 1 to 4 (docs/decisions.txt, astra-2026-12-03). M2 was decided on
+    2026-12-03 as transport into Prop and is implemented (48e6498).
   - Claims of absolute correctness or consistency: they cannot be established, and making them
     would cost the project its credibility.
   - Many theorems, or distant topics (forcing, determinacy, large cardinals), before goals 1 to 4:
