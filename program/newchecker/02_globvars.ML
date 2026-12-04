@@ -111,9 +111,6 @@ val ctY = CEwVar vY;
 val ctZ = CEwVar vZ;
 
 
-(** Mono
-val tphi = CEVar vphi;
-*)
 
 
 (** Formula variables for demonstrations.  [WHY] D10 (2026-12-03): until then they were
@@ -288,9 +285,6 @@ val EPIff   = EInject o HPIff;
 val EPIn    = EInject o HPIn;
 val EPLess  = EInject o HPLess;
 val EPLessEq= EInject o HPLessEq;
-(*
-val EPIs    = EInject o HPIs;
-*)
 val EPSet          = EInject o HPSet;
 val EPProper       = EInject o HPProper;
 val EPUniverse     = EInject o HPUniverse;
@@ -334,9 +328,6 @@ val FIff   = Fm_id o EPIff;
 val FIn    = Fm_id o EPIn;
 val FLess  = Fm_id o EPLess;
 val FLessEq= Fm_id o EPLessEq;
-(*
-val FIs    = Fm_id o EPIs;
-*)
 val FSet          = Fm_id o EPSet;
 val FProper       = Fm_id o EPProper;
 val FUniverse     = Fm_id o EPUniverse;
