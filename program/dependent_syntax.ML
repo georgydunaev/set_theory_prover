@@ -40,8 +40,6 @@ struct
     | Pi of string * Term * Term             (* Pi (x : A) -> B(x) *)
     | Sigma of string * Term * Term          (* Sigma (x : A) * B(x) *)
     | Id of Term * Term * Term               (* Id A x y (Type depending on values x and y!) *)
-    (* RETIRED 2026-12-03 (M3, ticket #8135; formation only, unused):
-    | Refine of string * Term * Term         (* { x : A | P(x) } *) *)
     | Lam of string * Term * Term            (* fn (x : A) => e *)
     | App of Term * Term                     (* e1 e2 *)
     | Pair of Term * Term                    (* pair e1 e2 or (e1, e2) *)

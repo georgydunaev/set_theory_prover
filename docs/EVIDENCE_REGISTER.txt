@@ -21,303 +21,363 @@ Omnis  [extension: Reflection rules Omnis and Credo]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, k, n, z
+  Library: entries.ML, entry_proofs.ML, foundations.ML, universe_definitions.ML
 Credo  [extension: Reflection rules Omnis and Credo]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.credo
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, n
+  Library: entries.ML, entry_proofs.ML, foundations.ML, universe_definitions.ML
 InT  [extension: Theories as part of the language, and Holds]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices z
+  Library: entries.ML, entry_proofs.ML
 IfTrueAx  [extension: Conditionals]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, z
+  Library: eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, type_former_models.ML, universe_definitions.ML
 IfFalseAx  [extension: Conditionals]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: eq_subst.ML, guarded_definitions.ML
 SigmaAx  [extension: Four let and substitution constructs]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
+  Library: let_subst.ML
 SigmaClassAx  [extension: Four let and substitution constructs]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: let_subst.ML
 ZetaAx  [extension: Four let and substitution constructs]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
+  Library: let_subst.ML
 ZetaClassAx  [extension: Four let and substitution constructs]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
+  Library: let_subst.ML
 KernelDef  [core, or an unchecked postulate (decided per definition)]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, k, u
+  Library: def_generators.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, universe_definitions.ML
 Weakening  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
   Recheck: none yet
   Self:    none yet
   Tests:   slices n
+  Library: none
 Weak  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, h
+  Library: def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 InCtx  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.ident
   Recheck: none yet
   Self:    none yet
-  Tests:   slices aa
+  Tests:   slices aa, ao
+  Library: def_generators.ML, eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
 A0  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML
 A1  [core]
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
   Self:    none yet
   Tests:   slices aj, k
+  Library: entry_proofs.ML, universe_definitions.ML
 A2  [core]
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
   Self:    none yet
   Tests:   slices aj
+  Library: entry_proofs.ML, universe_definitions.ML
 A3  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML
 A4  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML
 A5  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML
 A6  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML
 A7  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML
 A8  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML, seq_kit_base.ML
 A9  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML, seq_kit_base.ML, universe_definitions.ML
 A10  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML, universe_definitions.ML
 A11  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML, seq_kit_base.ML, universe_definitions.ML
 A12  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.em
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML, eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
 A13  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, k, l, n, v, z
+  Library: entry_proofs.ML, omega_cardinal.ML, universe_definitions.ML
 MP  [core]
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
   Self:    none yet
-  Tests:   slices aa, aj, h, k, v
+  Tests:   slices aa, aj, ak, h, k, v
+  Library: def_generators.ML, entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 Ident  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.ident
   Recheck: none yet
   Self:    none yet
-  Tests:   slices aa, d, f, g, h, l, n, t, v
+  Tests:   slices aa, ao, d, f, g, h, l, n, t, v
+  Library: def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 Cut  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.cut
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, v
+  Library: none
 And1L  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andL
   Recheck: none yet
   Self:    none yet
-  Tests:   none yet
+  Tests:   slices ao
+  Library: none
 And2L  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andL
   Recheck: none yet
   Self:    none yet
-  Tests:   none yet
+  Tests:   slices ao
+  Library: none
 AndR  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andR
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, d, h, o, v
+  Library: def_generators.ML, eq_subst.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 Or1R  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.or
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
 Or2R  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.or
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
 OrL  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.orL
   Recheck: none yet
   Self:    none yet
   Tests:   slices v
+  Library: eq_subst.ML, universe_definitions.ML
 ImplL  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.impL
   Recheck: none yet
   Self:    none yet
-  Tests:   none yet
+  Tests:   slices ao
+  Library: none
 ImplR  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.impR
   Recheck: none yet
   Self:    none yet
-  Tests:   slices aa, d, f, h, l, v
+  Tests:   slices aa, ao, d, f, h, l, v
+  Library: def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 NegL  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.negL
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: eq_subst.ML
 NegR  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.negR
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: eq_subst.ML, seq_kit_base.ML, universe_definitions.ML
 ForaL  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.allL
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, f, g, h, l, n
+  Library: entry_proofs.ML, universe_definitions.ML
 ExisR  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.exR
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, l
+  Library: eq_subst.ML, foundations.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 ForaR  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.allR
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, l, n
+  Library: def_generators.ML, eq_subst.ML, universe_definitions.ML
 ExisL  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.exL
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, h, n
+  Library: entry_proofs.ML, eq_subst.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 ComprAx  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/MK.lean MKAx.compr (object-level bodies only)
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, z
+  Library: def_generators.ML, entry_proofs.ML, eq_subst.ML, omega_cardinal.ML, seq_kit.ML, universe_definitions.ML
 EpsIndAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML, omega_cardinal.ML, universe_definitions.ML
 PowSetAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML, omega_cardinal.ML, universe_definitions.ML
 LeftInSoundAx  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.eqSubst
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, k
+  Library: def_generators.ML, entry_proofs.ML, eq_subst.ML, universe_definitions.ML
 RightInSoundAx  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.eqSubst
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
+  Library: entry_proofs.ML, eq_subst.ML, universe_definitions.ML
 HeredityAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
+  Library: entry_proofs.ML, omega_cardinal.ML, type_former_models.ML, union_from_tarski.ML, universe_definitions.ML
 SizeLimAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML, universe_definitions.ML
 PairSetAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
+  Library: entries.ML, omega_cardinal.ML, universe_definitions.ML
 EpsChoiceAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entries.ML, entry_proofs.ML
 CardLessOrderAx  [extension: Cardinal order axiom]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, z
+  Library: entries.ML, universe_definitions.ML
 IffDef  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML
 BinderDef  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, y
+  Library: entries.ML, entry_proofs.ML, eq_subst.ML, omega_cardinal.ML
 OmegaSetAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: entry_proofs.ML, omega_cardinal.ML, universe_definitions.ML
 VUniverseAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: universe_definitions.ML
 TarskiAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices k, z
+  Library: entry_proofs.ML, foundations.ML, union_from_tarski.ML
 UnionSetAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices z
+  Library: entries.ML, union_from_tarski.ML
 
-Rows: 60; with Lean 25, Recheck 3, Self 0, Tests 33.
+Rows: 60; with Lean 25, Recheck 3, Self 0, Tests 36, Library 55.
 
 MKTD2 term formers and their typing rules (DependentSyntax.Term)
 ================================================================
@@ -326,176 +386,199 @@ Universe  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ah, ai, al, an, e, j, p
+  Library: verified_theorems.ML
 TProp  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, ak, e, j, m, p, r, s
+  Library: verified_theorems.ML
 TSet  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.setT
   Recheck: none yet
   Self:    none yet
   Tests:   slices l, n
+  Library: none
 TClass  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.classT
   Recheck: none yet
   Self:    none yet
   Tests:   slices a, aa, ab, ac, ag, ah, ai, b, c, e, f, g, h, i, j, k, l, n, p, q, r, s, t, u, x, y
+  Library: verified_theorems.ML
 TSum  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai, am
+  Library: verified_theorems.ML
 InL  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ai, am
+  Tests:   slices ai, ak, am
+  Library: verified_theorems.ML
 InR  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ai, aj, ak, am
+  Tests:   slices ai, ak, am
+  Library: verified_theorems.ML
 SumRec  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai
+  Library: verified_theorems.ML
 TTree  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai
+  Library: verified_theorems.ML
 Leaf  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ai, aj
+  Tests:   slices ai
+  Library: verified_theorems.ML
 Branch  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ai, aj
+  Tests:   slices ai
+  Library: verified_theorems.ML
 TreeRec  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai
+  Library: verified_theorems.ML
 TList  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ah
+  Tests:   slices ah, ai, am
+  Library: verified_theorems.ML
 Nil  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   none yet
+  Tests:   slices ah, ai, am
+  Library: verified_theorems.ML
 Cons  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ah, am
+  Library: verified_theorems.ML
 ListRec  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   slices ah
+  Library: verified_theorems.ML
 TNat  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.nat
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ae, ag, ah, ai, aj, ak, al, am, e, p
+  Library: verified_theorems.ML
 Var  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.var
   Recheck: none yet
   Self:    none yet
-  Tests:   none yet
+  Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, e, g, j, m, p, r, s, x
+  Library: verified_theorems.ML
 Const  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.const
   Recheck: none yet
   Self:    none yet
-  Tests:   none yet
+  Tests:   slices ab, ac, ae, ag, ah, ai, e, g, j, m, p, r, s
+  Library: verified_theorems.ML
 NatLit  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.lit
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, e
+  Tests:   slices ad, ae, af, ag, ah, ai, ak, al, am, e, p
+  Library: verified_theorems.ML
 Succ  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.succ
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ag, ah, ai, e
+  Library: verified_theorems.ML
 Pi  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.pi
   Recheck: none yet
   Self:    none yet
   Tests:   slices ag, ak, al, e, j, m, p, r, s
+  Library: verified_theorems.ML
 Sigma  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.sigma
   Recheck: none yet
   Self:    none yet
   Tests:   slices ag, al, an, e, j, p, r, s
+  Library: verified_theorems.ML
 Id  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.id
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, ag, ah, ai, al, am, e, p, r, s
-Refine  [term former]
-  Lean:    none yet
-  Recheck: none yet
-  Self:    none yet
-  Tests:   none yet
-P  [term former]
-  Lean:    none yet
-  Recheck: none yet
-  Self:    none yet
-  Tests:   slices m
+  Tests:   slices ad, ae, af, ag, ah, ai, ak, al, am, an, e, p, r, s
+  Library: verified_theorems.ML
 Lam  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.lam
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, e, g, j, m, p, r, s, w
+  Library: verified_theorems.ML
 App  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.app
   Recheck: none yet
   Self:    none yet
   Tests:   slices ab, ac, ag, ak, e, g, j, m, p, r, s
+  Library: verified_theorems.ML
 Pair  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.pair
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ac, ag, ah, al, p, r, s, x
+  Tests:   slices ab, ac, ag, ah, al, g, p, r, s, x
+  Library: verified_theorems.ML
 Fst  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.fst
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, ag, j, x
+  Library: verified_theorems.ML
 Snd  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.snd
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, al, j
+  Library: verified_theorems.ML
 Transport  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.transp
   Recheck: none yet
   Self:    ax_eq_subst, ax_eq_sym, ax_eq_trans are closed terms built with it (VerifiedTheorems.derivedEqualityProofs, slice ae)
   Tests:   slices ae
+  Library: verified_theorems.ML
 Refl  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.refl
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, ag, ah, ai, al, am, e, j, p
+  Tests:   slices ad, ae, ag, ah, ai, al, am, e, g, j, p, s
+  Library: verified_theorems.ML
 NatRec  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.natrec
   Recheck: none yet
   Self:    none yet
   Tests:   slices ad, ag
+  Library: verified_theorems.ML
 Let  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.letE
   Recheck: none yet
   Self:    none yet
   Tests:   slices ac, ag, al, e, j, m, p, x
+  Library: verified_theorems.ML
 
-Rows: 35; with Lean 21, Recheck 0, Self 1, Tests 31.
+Rows: 33; with Lean 21, Recheck 0, Self 1, Tests 33, Library 32.
 

@@ -290,6 +290,10 @@ step "4am. ODL reporting and execution share source semantics (slice an)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_an_odl_facade.ML </dev/null > "${TMP}/an.log" 2>&1) \
    && grep -q "^slice_an: 14/14 passed" "${TMP}/an.log"; then ok; else bad "${TMP}/an.log"; fi
 
+step "4an. MKTD1 left rules And1L, And2L, ImplL (slice ao, #8125)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ao_left_rules.ML </dev/null > "${TMP}/ao.log" 2>&1) \
+   && grep -q "^slice_ao: 7/7 passed" "${TMP}/ao.log"; then ok; else bad "${TMP}/ao.log"; fi
+
 step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
 cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \

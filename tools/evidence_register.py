@@ -10,7 +10,9 @@ Four kinds of evidence (issue #8125):
              the model; the gap between model and SML code is stated in formal/lean/README.md;
   2 Recheck - an independent checker re-checks the same proofs (slice aj: ODL checker);
   3 Self   - a statement about the rule proved inside Obelisk;
-  4 Tests  - gate slices (tests/sml_slices/) that name the rule, found by search.
+  4 Tests  - gate slices (tests/sml_slices/) that name the rule, found by search; and the
+             library files whose checked proofs call it (MKTD1: program/types/*.ML, checked by
+             verify_kernels.sh --full; MKTD2: verified_theorems.ML, checked at load, step 3).
 Kinds 1-3 are listed by hand in the tables below; kind 4 is computed. A rule without evidence of
 a kind says "none yet". The tables may name only existing rules (checked).
 
@@ -26,6 +28,8 @@ ROOT = Path(__file__).resolve().parents[1]
 THEOREMS = ROOT / "program" / "newchecker" / "07_theorems.ML"
 SYNTAX = ROOT / "program" / "dependent_syntax.ML"
 SLICES = ROOT / "tests" / "sml_slices"
+LIB1 = ROOT / "program" / "types"
+LIB2 = [ROOT / "program" / "verified_theorems.ML"]
 OUT = ROOT / "docs" / "EVIDENCE_REGISTER.txt"
 
 LEAN1 = "formal/lean/ObeliskModels/MKTD1/"
@@ -74,6 +78,35 @@ SELF = {
 }
 
 
+def strip_sml_comments(src):
+    """Remove (nested) SML comments, keeping string literals."""
+    out, i, depth, n = [], 0, 0, len(src)
+    while i < n:
+        if src.startswith("(*", i):
+            depth += 1
+            i += 2
+        elif depth and src.startswith("*)", i):
+            depth -= 1
+            i += 2
+        elif depth:
+            i += 1
+        elif src[i] == '"':
+            j = i + 1
+            while j < n and src[j] != '"':
+                j += 2 if src[j] == "\\" else 1
+            out.append(src[i:j + 1])
+            i = j + 1
+        else:
+            out.append(src[i])
+            i += 1
+    return "".join(out)
+
+
+def call_patterns(name):
+    """A call of a rule or constructor: the name (optionally Thm.) followed by an argument."""
+    return [r"(?<![\w.])(?:Thm\.)?%s(?:\s+[\w(\"\[]|\s*\()" % re.escape(name), r"\bP%s_prf\b" % re.escape(name)]
+
+
 def mktd1_rules():
     src = THEOREMS.read_text(encoding="utf-8")
     start = src.index("fun rule_extension")
@@ -94,7 +127,7 @@ def mktd1_rules():
 
 
 def mktd2_constructors():
-    src = SYNTAX.read_text(encoding="utf-8")
+    src = strip_sml_comments(SYNTAX.read_text(encoding="utf-8"))
     start = src.index("datatype Term")
     end = src.index("and Decl", start) if "and Decl" in src[start:] else src.index("datatype Decl", start)
     names = re.findall(r"(?:^|\|)\s*([A-Z][A-Za-z]*)\b", src[start + len("datatype Term ="):end], re.M)
@@ -106,7 +139,16 @@ def mktd2_constructors():
 
 
 def slice_texts():
-    return {p.stem: p.read_text(encoding="utf-8", errors="replace") for p in sorted(SLICES.glob("slice_*.ML"))}
+    return {p.stem: strip_sml_comments(p.read_text(encoding="utf-8", errors="replace"))
+            for p in sorted(SLICES.glob("slice_*.ML"))}
+
+
+def library_texts(paths):
+    return {p.name: strip_sml_comments(p.read_text(encoding="utf-8", errors="replace")) for p in paths}
+
+
+def files_naming(patterns, texts):
+    return [n for n, t in texts.items() if any(re.search(p, t) for p in patterns)]
 
 
 def slices_naming(patterns, texts):
@@ -119,6 +161,8 @@ def slices_naming(patterns, texts):
 
 def render():
     texts = slice_texts()
+    lib1 = library_texts(sorted(LIB1.glob("*.ML")))
+    lib2 = library_texts(LIB2)
     m1 = mktd1_rules()
     m2 = mktd2_constructors()
     known1 = {n for n, _ in m1}
@@ -157,34 +201,39 @@ def render():
         lines.append(title)
         lines.append("=" * len(title))
         counts = {"Lean": 0, "Recheck": 0, "Self": 0, "Tests": 0}
-        for name, where, lean, rec, slf, tests in rows:
+        nlib = 0
+        for name, where, lean, rec, slf, tests, lib in rows:
             lines.append("%s  [%s]" % (name, where))
             lines.append("  Lean:    " + (lean or "none yet"))
             lines.append("  Recheck: " + (rec or "none yet"))
             lines.append("  Self:    " + (slf or "none yet"))
             lines.append("  Tests:   " + ("slices " + ", ".join(tests) if tests else "none yet"))
+            lines.append("  Library: " + (", ".join(lib) if lib else "none"))
+            nlib += 1 if lib else 0
             for k, v in (("Lean", lean), ("Recheck", rec), ("Self", slf), ("Tests", tests)):
                 counts[k] += 1 if v else 0
         lines.append("")
-        lines.append("Rows: %d; with Lean %d, Recheck %d, Self %d, Tests %d." % (
-            len(rows), counts["Lean"], counts["Recheck"], counts["Self"], counts["Tests"]))
+        lines.append("Rows: %d; with Lean %d, Recheck %d, Self %d, Tests %d, Library %d." % (
+            len(rows), counts["Lean"], counts["Recheck"], counts["Self"], counts["Tests"], nlib))
         lines.append("")
 
     rows1 = []
     for name, where in m1:
-        pats = [r"\bThm\.%s\b" % name, r"\bP%s_prf\b" % name]
+        pats = call_patterns(name)
         lean = LEAN1 + LEAN_MKTD1[name] if name in LEAN_MKTD1 else ""
         rows1.append((name, where, lean, RECHECK.get(("MKTD1", name), ""),
-                      SELF.get(("MKTD1", name), ""), slices_naming(pats, texts)))
+                      SELF.get(("MKTD1", name), ""), slices_naming(pats, texts),
+                      files_naming(pats[:1], lib1)))
     block("MKTD1 kernel rules (Thm.rule_extension)", rows1)
 
     rows2 = []
     for name in m2:
-        pats = [r"\b%s\s*\(" % name, r"\b%s\b(?!\s*\.)" % name] if name in ("TProp", "TSet", "TClass", "TNat", "Universe") \
-            else [r"\b%s\s*\(" % name]
+        pats = [r"\b%s\b(?!\s*\.)" % name] if name in ("TProp", "TSet", "TClass", "TNat") \
+            else call_patterns(name)[:1]
         lean = LEAN2 + "Syntax.lean Tm." + LEAN_MKTD2[name] if name in LEAN_MKTD2 else ""
         rows2.append((name, "term former", lean, RECHECK.get(("MKTD2", name), ""),
-                      SELF.get(("MKTD2", name), ""), slices_naming(pats, texts)))
+                      SELF.get(("MKTD2", name), ""), slices_naming(pats, texts),
+                      files_naming(pats, lib2)))
     block("MKTD2 term formers and their typing rules (DependentSyntax.Term)", rows2)
     return "\n".join(lines) + "\n", errors
 
