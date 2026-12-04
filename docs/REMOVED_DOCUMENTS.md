@@ -212,3 +212,8 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 - To `archive/`: `export/cantor_conjecture.p`, `export/morse_kelley.p`, `export/nbg_finite_axioms.p`
   (October TPTP files without readers), `data/sml_kernel_export.json` (read only by the retired Python
   pipeline), `run_afterwards.sh` (pushed the retired `bot0001` worker branch).
+- `docs/PURE_SML_GENERATOR_ARCHITECTURE.md`: the plan for moving the site from hand-made pages to the
+  SML generators. The move is done; the file had gone stale (hand-written page counts and source line
+  numbers, retired outputs such as `item-<num>.html` and `data/theory_db_raw.json`, the removed
+  `exportAllToDir`). The rules it stated are in `docs/PRESENTATION_RULES.md`, the commands in
+  `PROJECT.dev.md`.

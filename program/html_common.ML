@@ -8,7 +8,7 @@
 (* [WHY] De-duplicates string replacement, ANSI/HTML stripping, whitespace   *)
 (* normalization, HTML/JSON escaping, and output file writers across the     *)
 (* Pure SML documentation and theory database generators (Ticket #8068).     *)
-(* [SEE: docs/PURE_SML_GENERATOR_ARCHITECTURE.md]                            *)
+(* [SEE: docs/PRESENTATION_RULES.md]                                       *)
 (* ========================================================================= *)
 
 (* [WHY] Glyph names (gEsc, cEsc, ...) and HTML functions (htCode, ...) for the strings below. This file is loaded before the
