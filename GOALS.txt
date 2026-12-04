@@ -23,7 +23,7 @@ Behind all three: mathematical knowledge written so that both people and program
 
 THE MINIMAL AND THE MAXIMAL PROGRAMME
 
-Minimal programme: a proof assistant that implements Morse-Kelley class theory with Tarski's
+Minimal programme: a proof assistant that implements Morse-Kelley class theory with global choice and Tarski's
 axiom of universes (the core), with a library of the basic theory built on it.
 
 Maximal programme: as many extensions of the core as can each be defined precisely and
