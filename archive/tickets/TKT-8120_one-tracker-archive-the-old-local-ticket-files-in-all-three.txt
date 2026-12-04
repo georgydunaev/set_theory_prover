@@ -2,7 +2,7 @@
 
 **Project:** set_theory_prover
 **Importance:** 9/10
-**State:** opened
+**State:** closed
 **Labels:** goals-2026-11-30, priority:medium, repo:set_theory_prover, repo:foundations, repo:obeliskproofassistant.github.io, cleanup
 
 ## Description

@@ -190,6 +190,6 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 
 `docs/MKTD2_CONSTRUCTIVE_CATALOG.md` was renamed `docs/MKTD2_CATALOG.md`: MKTD2 is classical (FACTBOOK §1).
 
-2026-12-04 (#8120): 768 ticket snapshots of closed or never-filed tickets moved from `tickets/` to `archive/tickets/`, and `settickets/` (51 files) to `archive/settickets/`. `tickets/` keeps its README, the snapshots of open GitLab issues and Astra's `local-2026-12-03-*.md` files (triaged "Keep" in ASTRA-10).
+2026-12-04 (#8120): 768 ticket snapshots of closed or never-filed tickets moved from `tickets/` to `archive/tickets/`, and `settickets/` (51 files) to `archive/settickets/`. `tickets/` keeps its README, the snapshots of open GitLab issues and Astra's `local-2026-12-03-*.md` files (triaged "Keep" in ASTRA-10). Later the same day the snapshots of the closed issues #8120 and #8128 followed; the local GitLab server no longer writes snapshots and archives a snapshot when its issue is closed.
 
 2026-12-04 (#8119 step 4): the untrusted toy illustration `IncompletenessMechanization` (lines 18-1443 of `program/incompleteness.ML`, its own formula type, loaded by nothing outside the file, no load-time checks) moved to `archive/incompleteness_toy_illustration_2026-12-04.ML`; the functor `IncompletenessMKTD1KernelFn` stays in `program/incompleteness.ML`.
