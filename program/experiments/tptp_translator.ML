@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/tptp_translator.ML
+  set_theory_prover/program/experiments/tptp_translator.ML
   TPTP (Thousands of Problems for Theorem Provers) CNF and FOF Exporter in Standard ML.
 
   Target: Poly/ML (v5.7.1+) and CakeML (v2000+).

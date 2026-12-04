@@ -9,11 +9,11 @@
   Executes pure SML validation suites directly without Python wrapper overhead.
 **)
 
-val _ = PolyML.use "program/unification.ML";
-val _ = PolyML.use "program/subsumption.ML";
-val _ = PolyML.use "program/resolution_prover.ML";
-val _ = PolyML.use "program/tableaux_prover.ML";
-val _ = PolyML.use "program/tptp_translator.ML";
+val _ = PolyML.use "program/experiments/unification.ML";
+val _ = PolyML.use "program/experiments/subsumption.ML";
+val _ = PolyML.use "program/experiments/resolution_prover.ML";
+val _ = PolyML.use "program/experiments/tableaux_prover.ML";
+val _ = PolyML.use "program/experiments/tptp_translator.ML";
 
 structure SMLTestSuite =
 struct

@@ -245,7 +245,7 @@ echo -e "\n${BOLD}[Stage 6/6] Running Security Guard Audit...${RESET}"
 SECURITY_FILES=(
     "${REPO_DIR}/program/types/foundations.ML"
     "${REPO_DIR}/program/types/universe_definitions.ML"
-    "${REPO_DIR}/program/hol_universe_definitions.ML"
+    "${REPO_DIR}/program/experiments/hol_universe_definitions.ML"
     "${REPO_DIR}/program/types/entries.ML"
     "${REPO_DIR}/program/html_generator.ML"
     "${REPO_DIR}/program/nbg_html_generator.ML"

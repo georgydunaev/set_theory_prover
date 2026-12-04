@@ -323,7 +323,7 @@ val _ = print ("DPR2_STR=" ^ s_dpr2 ^ "\\n");
         sml = f"""
 val old_dir = OS.FileSys.getDir ();
 val _ = OS.FileSys.chDir "{REPO_ROOT / 'program'}";
-val _ = PolyML.use "demo_newchecker.ML";
+val _ = PolyML.use "experiments/demo_newchecker.ML";
 val _ = main_DEMO ();
 val _ = OS.FileSys.chDir old_dir;
 val _ = print "DEMO_NEWCHECKER_OK\\n";

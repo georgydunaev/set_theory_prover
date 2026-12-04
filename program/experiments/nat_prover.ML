@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/nat_prover.ML
+  set_theory_prover/program/experiments/nat_prover.ML
   Automated Prover for Natural Numbers in NBG / Morse-Kelley Foundations.
 
   Writes mathematical proofs as functional programs (terms in the Obelisk language)

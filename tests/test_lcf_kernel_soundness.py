@@ -28,7 +28,7 @@ class TestLCFKernelSoundness(unittest.TestCase):
         self.assertIsNotNone(poly_bin)
 
         sml_script = """
-PolyML.use "lcf.ML";
+PolyML.use "experiments/lcf.ML";
 open LCFKernel;
 
 (* 1. Sound Generalization: x not free in hypotheses *)

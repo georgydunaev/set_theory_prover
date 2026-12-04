@@ -10,7 +10,7 @@ All foundational kernel structures, proof checkers, bidirectional bridges, and c
 
 Across both compilers, the codebase strictly preserves the two co-existing Obelisk proof assistant variants (User Directives #15 & #19):
 1. **`MKTD1-system` / `MKTD1-prover`** (`MKTD1-framework`, `MKTD1-theory`): Sequent calculus and typed AST architecture implemented in `program/newchecker/00_preamble.ML`..`11_meta_and_main.ML`, `program/types/typetheory.ML`, and `program/types/foundations.ML`.
-2. **`MKTD2-system` / `MKTD2-prover`** (`MKTD2-framework`, `MKTD2-theory`): Propositions-as-types and lambda-term architecture implemented in `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML`, `program/dependent_eval.ML`, `program/dependent_typechecker.ML`, `program/lcf.ML`, and `program/verified_theorems.ML`.
+2. **`MKTD2-system` / `MKTD2-prover`** (`MKTD2-framework`, `MKTD2-theory`): Propositions-as-types and lambda-term architecture implemented in `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML`, `program/dependent_eval.ML`, `program/dependent_typechecker.ML`, `program/experiments/lcf.ML`, and `program/verified_theorems.ML`.
 
 ---
 
@@ -118,7 +118,7 @@ The following audit covers all **128** `.ML` files under `/botworkspace/set_theo
 | `program/code_examples/stlc.ML` | 15 | 555 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/code_examples/universal.ML` | 8 | 133 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/code_examples/void.ML` | 10 | 187 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/demo_newchecker.ML` | 8048 | 243179 | `0` | Session Loader / Demo Entrypoint Only |
+| `program/experiments/demo_newchecker.ML` | 8048 | 243179 | `0` | Session Loader / Demo Entrypoint Only |
 | `program/demo_types.ML` | 323 | 13143 | `0` | Isolated Loader Pragma (Stripped by Unfolder) |
 | `program/dependent_eval.ML` | 354 | 13257 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/dependent_lexer.ML` | 114 | 4578 | `0` | 0 Pragmas (Pure SML97 Module) |
@@ -128,11 +128,11 @@ The following audit covers all **128** `.ML` files under `/botworkspace/set_theo
 | `program/export_certificates_and_bundles.ML` | 350 | 20016 | `0` | Session Loader / Batch Entrypoint Only |
 | `program/export_dedukti.ML` | 160 | 6595 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/export_theory_db.ML` | 49 | 4105 | `0` | Session Loader / Batch Entrypoint Only |
-| `program/hol_definitions.ML` | 904 | 37368 | `0` | Isolated Loader Pragma (Stripped by Unfolder) |
-| `program/hol_universe_definitions.ML` | 169 | 7639 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/experiments/hol_definitions.ML` | 904 | 37368 | `0` | Isolated Loader Pragma (Stripped by Unfolder) |
+| `program/experiments/hol_universe_definitions.ML` | 169 | 7639 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/html_generator.ML` | 3727 | 197736 | `0` | Session Loader / Batch Entrypoint Only |
 | `program/incompleteness.ML` | 951 | 37440 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/lcf.ML` | 185 | 6937 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/experiments/lcf.ML` | 185 | 6937 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/libs/000_use_all_libs.ML` | 19 | 408 | `0` | Session Loader / Batch Entrypoint Only |
 | `program/libs/colors.ML` | 409 | 9504 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/libs/counter.ML` | 124 | 1456 | `0` | 0 Pragmas (Pure SML97 Module) |
@@ -148,7 +148,7 @@ The following audit covers all **128** `.ML` files under `/botworkspace/set_theo
 | `program/libs/tagless.ML` | 174 | 3203 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/libs/topological.ML` | 60 | 2226 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/libs/unicodedefs.ML` | 674 | 24667 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nat_prover.ML` | 344 | 15658 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/experiments/nat_prover.ML` | 344 | 15658 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/nbg_choice_theorems.ML` | 34 | 1245 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/nbg_compiler.ML` | 2480 | 115479 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/nbg_dedukti_exporter.ML` | 344 | 17885 | `0` | 0 Pragmas (Pure SML97 Module) |
@@ -185,13 +185,13 @@ The following audit covers all **128** `.ML` files under `/botworkspace/set_theo
 | `program/obelisk_compiler.ML` | 96 | 3539 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/ordinal_theorems.ML` | 385 | 18130 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/peano_inductive_recursion.ML` | 277 | 11617 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/resolution_prover.ML` | 157 | 5451 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/subsumption.ML` | 112 | 3628 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/experiments/resolution_prover.ML` | 157 | 5451 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/experiments/subsumption.ML` | 112 | 3628 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/symbol_pages.ML` | 2431 | 276189 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/tableaux_prover.ML` | 165 | 6309 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/experiments/tableaux_prover.ML` | 165 | 6309 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/tmp/generated_getters.ML` | 40 | 1991 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/tmpTEST.ML` | 1 | 220 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/tptp_translator.ML` | 102 | 3549 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/experiments/tptp_translator.ML` | 102 | 3549 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/types/Bool.ML` | 14 | 217 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/types/Nat.ML` | 288 | 8013 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/types/PreChar.ML` | 225 | 3614 | `0` | 0 Pragmas (Pure SML97 Module) |
@@ -209,7 +209,7 @@ The following audit covers all **128** `.ML` files under `/botworkspace/set_theo
 | `program/types/termtypes.ML` | 90 | 2533 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/types/typetheory.ML` | 3358 | 89344 | `0` | Isolated Loader Pragma (`types/` Loader) |
 | `program/types/universe_definitions.ML` | 3119 | 119273 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/unification.ML` | 89 | 2910 | `0` | 0 Pragmas (Pure SML97 Module) |
+| `program/experiments/unification.ML` | 89 | 2910 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/variant_bridge.ML` | 2046 | 94507 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/verified_theorems.ML` | 2163 | 94859 | `0` | 0 Pragmas (Pure SML97 Module) |
 

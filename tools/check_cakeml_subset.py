@@ -40,11 +40,11 @@ DEFAULT_KERNEL_FILES = [
     "nbg_ordinal_properties.ML",
     "nbg_choice_theorems.ML",
     "nbg_limitation_of_size.ML",
-    "lcf.ML",
+    "experiments/lcf.ML",
     "variant_bridge.ML",
-    "resolution_prover.ML",
-    "tableaux_prover.ML",
-    "tptp_translator.ML",
+    "experiments/resolution_prover.ML",
+    "experiments/tableaux_prover.ML",
+    "experiments/tptp_translator.ML",
 ]
 
 FORBIDDEN_CONSTRUCTS = [

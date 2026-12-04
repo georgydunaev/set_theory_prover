@@ -16,7 +16,7 @@ REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 class TestSMLModules(unittest.TestCase):
     def test_unification_module(self):
-        path = os.path.join(REPO_DIR, "program", "unification.ML")
+        path = os.path.join(REPO_DIR, "program", "experiments", "unification.ML")
         self.assertTrue(os.path.isfile(path))
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()
@@ -27,7 +27,7 @@ class TestSMLModules(unittest.TestCase):
         self.assertIn("unify", content)
 
     def test_subsumption_module(self):
-        path = os.path.join(REPO_DIR, "program", "subsumption.ML")
+        path = os.path.join(REPO_DIR, "program", "experiments", "subsumption.ML")
         self.assertTrue(os.path.isfile(path))
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()

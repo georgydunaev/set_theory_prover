@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/tableaux_prover.ML
+  set_theory_prover/program/experiments/tableaux_prover.ML
   Analytic Tableaux Refutation Proof Engine in Standard ML.
 
   Target: Poly/ML (v5.7.1+) and CakeML (v2000+).

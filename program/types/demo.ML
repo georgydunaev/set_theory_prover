@@ -207,7 +207,7 @@ fun main_DEMO() = (
   (* explicit forward proof *)
   let
     open GlobVar;
-    val inFile = "demo_newchecker.ML";
+    val inFile = "experiments/demo_newchecker.ML";
     val _ = copyContentBetweenMarkers inFile;
 
     val show_types_saved = !show_types;

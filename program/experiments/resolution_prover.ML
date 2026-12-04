@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/resolution_prover.ML
+  set_theory_prover/program/experiments/resolution_prover.ML
   Propositional and First-Order Resolution Refutation Prover in Standard ML.
 
   Target: Poly/ML (v5.7.1+) and CakeML (v2000+).

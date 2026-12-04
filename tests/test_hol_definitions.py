@@ -30,7 +30,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             self.skipTest("Poly/ML binary not available")
 
         sml_script = """
-        use "libs/unicodedefs.ML"; use "hol_definitions.ML";
+        use "libs/unicodedefs.ML"; use "experiments/hol_definitions.ML";
         val _ = if HOLDefinitions.runSelfTests () then print "SELFTESTS_OK\\n" else print "SELFTESTS_FAIL\\n";
         val _ = print ("DEF_COUNT=" ^ Int.toString (HOLDefinitions.def_count HOLDefinitions.standard_store) ^ "\\n");
         val _ = List.app (fn d => print ("DEF:" ^ HOLDefinitions.def_name d ^ ":" ^ HOLDefinitions.def_to_string d ^ "\\n"))
@@ -95,7 +95,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             self.skipTest("Poly/ML binary not available")
 
         sml_script = """
-        use "libs/unicodedefs.ML"; use "hol_definitions.ML";
+        use "libs/unicodedefs.ML"; use "experiments/hol_definitions.ML";
         val _ = if HOLUniverseDefinitions.runUniverseSelfTests () then print "HOL_UNIV_OK\\n" else print "HOL_UNIV_FAIL\\n";
         val _ = print ("UNIV_STORE_COUNT=" ^ Int.toString (HOLDefinitions.def_count HOLUniverseDefinitions.universe_store) ^ "\\n");
         PolyML.use "newchecker.ML";

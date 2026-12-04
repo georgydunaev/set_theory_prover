@@ -28,10 +28,10 @@ val _ = PolyML.use "libs/unicodedefs.ML"; val _ = PolyML.use "dependent_syntax.M
 val _ = PolyML.use "dependent_eval.ML";
 val _ = PolyML.use "dependent_typechecker.ML";
 val _ = PolyML.use "verified_theorems.ML";
-val _ = PolyML.use "unification.ML";
-val _ = PolyML.use "subsumption.ML";
-val _ = PolyML.use "tptp_translator.ML";
-val _ = PolyML.use "lcf.ML";
+val _ = PolyML.use "experiments/unification.ML";
+val _ = PolyML.use "experiments/subsumption.ML";
+val _ = PolyML.use "experiments/tptp_translator.ML";
+val _ = PolyML.use "experiments/lcf.ML";
 val _ = OS.FileSys.chDir "..";
 
 structure SliceG_CarryoverAudit =

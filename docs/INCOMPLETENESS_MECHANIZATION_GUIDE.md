@@ -20,7 +20,7 @@ This guide documents [`program/incompleteness.ML`](../program/incompleteness.ML)
   - Step-by-step metatheoretic trace (not a kernel derivation; 5.01 is postulated, FACTBOOK §3) of `5.01` `ThmLoeb` (`derive_loeb_trace`, `derive_loeb_theorem`)
   - Step-by-step metatheoretic trace (not a kernel derivation; 5.02 is postulated) of `5.02` `ThmSecondIncompleteness` (`derive_second_incompleteness_trace`, `derive_second_incompleteness`) by instantiating Loeb's Theorem at $\varphi = \bot$.
 
-In accordance with Decision #7 (Question #21 in `catalog/questions_for_user.html`), isolating the self-referential provability predicate and Hilbert-Bernays-Loeb derivations inside `structure IncompletenessMechanization :> INCOMPLETENESS_MECHANIZATION` in [`program/incompleteness.ML`](../program/incompleteness.ML) keeps the core LCF kernels of `MKTD1-system` (`program/newchecker/`) and `MKTD2-system` (`program/lcf.ML`, `program/nbg_compiler.ML`) completely free of self-referential reflection axioms.
+In accordance with Decision #7 (Question #21 in `catalog/questions_for_user.html`), isolating the self-referential provability predicate and Hilbert-Bernays-Loeb derivations inside `structure IncompletenessMechanization :> INCOMPLETENESS_MECHANIZATION` in [`program/incompleteness.ML`](../program/incompleteness.ML) keeps the core LCF kernels of `MKTD1-system` (`program/newchecker/`) and `MKTD2-system` (`program/experiments/lcf.ML`, `program/nbg_compiler.ML`) completely free of self-referential reflection axioms.
 
 ---
 

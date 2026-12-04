@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/subsumption.ML
+  set_theory_prover/program/experiments/subsumption.ML
   First-Order Clause Subsumption Algorithm in Standard ML.
 
   Target: Poly/ML and CakeML.

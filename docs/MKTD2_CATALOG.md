@@ -9,7 +9,7 @@ Across the Obelisk Proof Assistant ecosystem in `/botworkspace/set_theory_prover
    - `MKTD2-framework`: Intensional Martin-Lof / Curry-Howard dependent type framework where formulas are types (`Type`) and proofs are lambda-terms (`Expr` / `Term`).
 2. **Proof Assistant Systems / Provers**:
    - `MKTD1-system` / `MKTD1-prover`: Implemented in `program/newchecker/` (`00_preamble.ML` through `11_meta_and_main.ML` and `all.ML`), `program/newchecker.ML`, `program/types/typetheory.ML`, `program/types/foundations.ML`, and `program/types/universe_definitions.ML`.
-   - `MKTD2-system` / `MKTD2-prover`: Implemented in `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML`, `program/dependent_syntax.ML`, `program/dependent_eval.ML`, `program/dependent_typechecker.ML`, `program/lcf.ML`, `program/verified_theorems.ML`, `program/nbg_html_generator.ML`, and `.nbg` surface proof libraries.
+   - `MKTD2-system` / `MKTD2-prover`: Implemented in `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML`, `program/dependent_syntax.ML`, `program/dependent_eval.ML`, `program/dependent_typechecker.ML`, `program/experiments/lcf.ML`, `program/verified_theorems.ML`, `program/nbg_html_generator.ML`, and `.nbg` surface proof libraries.
 3. **Foundational Theories**:
    - `MKTD1-theory`: Classical deductive sequent theory with primitive judgment `Gamma |- phi` (`Stmt = Theory * Ctx * Fm`) and conservative definition store `KernelDefinitions :> KERNEL_DEFINITIONS` (`PKernelDef_prf`).
    - `MKTD2-theory`: Dependent type theory of classes with primitive judgment `p : A`, decidable conversion (`convType` / Normalization-by-Evaluation), and comprehension stratification (`NBG_Predicative` vs `MK_Impredicative` vs `MK_TarskiUniverses` vs `StageIII_MetaQuotation`).
@@ -22,7 +22,7 @@ All Standard ML modules in `MKTD2-system` conform to Dual CakeML (`v2000+`) and 
 
 | Module Path | Structure Name | Role in MKTD2-System and MKTD2-Theory |
 | :--- | :--- | :--- |
-| `program/lcf.ML` | `LCF :> LCF_KERNEL` | Sealed Milner-style LCF kernel encapsulating abstract type `thm` (`Sequent of Term list * Term`) with closed inference rules (`assume`, `implies_intr`, `implies_elim`, `forall_intr`, `forall_elim`, `refl`, `subst`, `beta_conv`, `nbg_compr`, `nbg_ext`, `nbg_limitation_of_size`). |
+| `program/experiments/lcf.ML` | `LCF :> LCF_KERNEL` | Sealed Milner-style LCF kernel encapsulating abstract type `thm` (`Sequent of Term list * Term`) with closed inference rules (`assume`, `implies_intr`, `implies_elim`, `forall_intr`, `forall_elim`, `refl`, `subst`, `beta_conv`, `nbg_compr`, `nbg_ext`, `nbg_limitation_of_size`). |
 | `program/dependent_syntax.ML` | `DependentSyntax` | AST definitions (`Term`, `Context`) for the dependent lambda calculus (`Universe`, `TProp`, `TSet`, `TClass`, `TNat`, `Var`, `Const`, `NatLit`, `Succ`, `Pi`, `Sigma`, `Id`, `Refine`, `Lam`, `App`, `Pair`, `Fst`, `Snd`, `Refl`, `NatRec`, `Let`; there is no eliminator for `Id`). |
 | `program/dependent_eval.ML` | `DependentEval` | Fuel-bounded evaluator (`eval`, `conv`, `subst`): beta reduction, projections, `NatRec`, `Let`, limited eta, and hard-wired definition unfoldings (see `docs/models/mktd2_model.tex`, M1 and M5). |
 | `program/dependent_typechecker.ML` | `DependentTypeChecker` | Bidirectional dependent type checker (`infer`, `check`) verifying that every `MKTD2-theory` theorem program inhabits its declared type specification. |

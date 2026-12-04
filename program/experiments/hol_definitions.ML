@@ -1,5 +1,5 @@
 (**
-  set_theory_prover/program/hol_definitions.ML
+  set_theory_prover/program/experiments/hol_definitions.ML
   HOL-Inspired Opaque Definitional Extension Mechanism for Obelisk.
 
   MOTIVATION (User Item #13 & typetheory.ML lines 504-539 / 673-700):
@@ -894,5 +894,5 @@ struct
 
 end;
 
-val _ = PolyML.use "hol_universe_definitions.ML";
+val _ = PolyML.use "experiments/hol_universe_definitions.ML";
 
