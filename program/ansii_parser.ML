@@ -1071,6 +1071,8 @@ struct
     ((gGreekSmallMu ^ "_" ^ gGreekSmallRho), "mu_rho"),
     ((gGreekSmallMu ^ "^val_" ^ gGreekSmallRho), "mu_val_rho"),
     (("Val_" ^ gGreekSmallRho), "Val_rho"),
+    (* [WHY] AtMostOne prints as exists-<=-1 (libs/notation.ML); its ASCII form is the "!" binder. *)
+    ((gThereExists ^ gLessThanOrEqualTo ^ "1"), "!"),
     ((gThereExists ^ "! "), "exists! "),
     ((gThereExists ^ "!"), "exists! "),
     ((gEmDash ^ gRightwardsArrow), " --> "),
