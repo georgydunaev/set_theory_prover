@@ -313,6 +313,10 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_html_in_source.py 
 step "5e. every MKTD1 kernel axiom is paired with MKTD2 (#8114)"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_mktd_axiom_table.py > "${TMP}/axtable.log" 2>&1; then ok; else bad "${TMP}/axtable.log"; fi
 
+# [WHY] #8125: every kernel rule has a row in the evidence register; a new rule or slice changes it.
+step "5f. evidence register up to date (#8125)"
+if python3 "${REPO}/tools/evidence_register.py" --check > "${TMP}/evidence.log" 2>&1; then ok; else bad "${TMP}/evidence.log"; fi
+
 # full mode: whole MKTD1 entry registry
 if [ "${MODE}" = "--full" ]; then
   step "6. MKTD1 full library and guarded definition proofs (slow)"

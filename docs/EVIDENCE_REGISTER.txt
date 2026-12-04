@@ -1,0 +1,501 @@
+GENERATED FILE - do not edit by hand.
+Generator: tools/evidence_register.py (GitLab #8125). Regenerate: python3 tools/evidence_register.py
+
+EVIDENCE THAT THE KERNELS CHECK CORRECTLY
+
+Absolute correctness cannot be shown; this register lists independent pieces of evidence, each
+with its limits. Kinds: Lean = a rule of the hand-written Lean 4 model (formal/lean/), whose
+soundness is proved about the model, not about the SML code (gaps: formal/lean/README.md);
+Recheck = an independent checker re-checks the same proofs; Self = a statement about the rule
+proved in Obelisk; Tests = gate slices (tests/sml_slices/slice_<x>.ML, tools/verify_kernels.sh)
+that name the rule, found by search (naming a rule is not the same as testing every case).
+By Goedel's second theorem no evidence of kind Self can include the consistency of Obelisk.
+
+MKTD1 Lean results: soundness, consistent (Sequent.lean); mk_soundness, mk_consistent (MK.lean).
+MKTD2 Lean results: step?_sound, conv?_sound, infer_sound, check_sound (Check.lean).
+
+MKTD1 kernel rules (Thm.rule_extension)
+=======================================
+Omnis  [extension: Reflection rules Omnis and Credo]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.omnis
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices f, k, n, z
+Credo  [extension: Reflection rules Omnis and Credo]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.credo
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices f, h, n
+InT  [extension: Theories as part of the language, and Holds]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices z
+IfTrueAx  [extension: Conditionals]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices h, z
+IfFalseAx  [extension: Conditionals]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+SigmaAx  [extension: Four let and substitution constructs]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices h
+SigmaClassAx  [extension: Four let and substitution constructs]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+ZetaAx  [extension: Four let and substitution constructs]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices h
+ZetaClassAx  [extension: Four let and substitution constructs]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices h
+KernelDef  [core, or an unchecked postulate (decided per definition)]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices h, k, u
+Weakening  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices n
+Weak  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices aa, h
+InCtx  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.ident
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices aa
+A0  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+A1  [core]
+  Lean:    none yet
+  Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
+  Self:    none yet
+  Tests:   slices aj, k
+A2  [core]
+  Lean:    none yet
+  Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
+  Self:    none yet
+  Tests:   slices aj
+A3  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+A4  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+A5  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+A6  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+A7  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+A8  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+A9  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+A10  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+A11  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+A12  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.em
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+A13  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices f, h, k, l, n, v, z
+MP  [core]
+  Lean:    none yet
+  Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
+  Self:    none yet
+  Tests:   slices aa, aj, h, k, v
+Ident  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.ident
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices aa, d, f, g, h, l, n, t, v
+Cut  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.cut
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices h, v
+And1L  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andL
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+And2L  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andL
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+AndR  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.andR
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices aa, d, h, o, v
+Or1R  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.or
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+Or2R  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.or
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+OrL  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.orL
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices v
+ImplL  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.impL
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+ImplR  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.impR
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices aa, d, f, h, l, v
+NegL  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.negL
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+NegR  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.negR
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+ForaL  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.allL
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices aa, f, g, h, l, n
+ExisR  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.exR
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices h, l
+ForaR  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.allR
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices f, h, l, n
+ExisL  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.exL
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices aa, h, n
+ComprAx  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/MK.lean MKAx.compr (object-level bodies only)
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices f, h, z
+EpsIndAx  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+PowSetAx  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+LeftInSoundAx  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.eqSubst
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices h, k
+RightInSoundAx  [core]
+  Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.eqSubst
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices h
+HeredityAx  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices h
+SizeLimAx  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+PairSetAx  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices h
+EpsChoiceAx  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+CardLessOrderAx  [extension: Cardinal order axiom]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices h, z
+IffDef  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+BinderDef  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices h, y
+OmegaSetAx  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+VUniverseAx  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+TarskiAx  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices k, z
+UnionSetAx  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices z
+
+Rows: 60; with Lean 25, Recheck 3, Self 0, Tests 33.
+
+MKTD2 term formers and their typing rules (DependentSyntax.Term)
+================================================================
+Universe  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.srt
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ah, ai, al, an, e, j, p
+TProp  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.srt
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ac, ak, e, j, m, p, r, s
+TSet  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.setT
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices l, n
+TClass  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.classT
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices a, aa, ab, ac, ag, ah, ai, b, c, e, f, g, h, i, j, k, l, n, p, q, r, s, t, u, x, y
+TSum  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ai, am
+InL  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ai, am
+InR  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ai, aj, ak, am
+SumRec  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ai
+TTree  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ai
+Leaf  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ai, aj
+Branch  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ai, aj
+TreeRec  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ai
+TList  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ah
+Nil  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+Cons  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ah, am
+ListRec  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ah
+TNat  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.nat
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ad, ae, ag, ah, ai, aj, ak, al, am, e, p
+Var  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.var
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+Const  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.const
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+NatLit  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.lit
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ad, e
+Succ  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.succ
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ad, ag, ah, ai, e
+Pi  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.pi
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ag, ak, al, e, j, m, p, r, s
+Sigma  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.sigma
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ag, al, an, e, j, p, r, s
+Id  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.id
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ad, ae, ag, ah, ai, al, am, e, p, r, s
+Refine  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+P  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices m
+Lam  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.lam
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, e, g, j, m, p, r, s, w
+App  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.app
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ab, ac, ag, ak, e, g, j, m, p, r, s
+Pair  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.pair
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ac, ag, ah, al, p, r, s, x
+Fst  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.fst
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ac, ag, j, x
+Snd  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.snd
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ac, al, j
+Transport  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.transp
+  Recheck: none yet
+  Self:    ax_eq_subst, ax_eq_sym, ax_eq_trans are closed terms built with it (VerifiedTheorems.derivedEqualityProofs, slice ae)
+  Tests:   slices ae
+Refl  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.refl
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ad, ae, ag, ah, ai, al, am, e, j, p
+NatRec  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.natrec
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ad, ag
+Let  [term former]
+  Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.letE
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ac, ag, al, e, j, m, p, x
+
+Rows: 35; with Lean 21, Recheck 0, Self 1, Tests 31.
+
