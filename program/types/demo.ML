@@ -3,9 +3,6 @@ val asdfg = 0;
 val demo_show_types = ref (asdfg = 1);
 
 val _ = PolyML.use "types/foundations.ML";
-(*
-val _ = PolyML.use "fformulas.ML";
-*)
 val _ = PolyML.use "types/entries.ML";
 (* the typed proof term of every entry; checks all of them when loaded *)
 val _ = PolyML.use "types/entry_proofs.ML";
@@ -23,14 +20,6 @@ fun example_WIP_003 () = (
 fun example_WIP_004 () = (
   let
     open GlobVar;
-(**
-    val _ = print
-("\
-\Host functional symbols:\n\
-\(DecTruth : Class.Expression -> Truth.Expression),\n\
-\(EncTruth : Truth.Expression -> Class.Expression).\n\
-\ ");
-**)
   in
     ()
   end
