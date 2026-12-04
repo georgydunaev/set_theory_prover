@@ -2280,6 +2280,33 @@ fun format_latex_linked_base base_href raw_s =
 val format_unicode_html = format_unicode_html_base "";
 val format_latex_linked = format_latex_linked_base "";
 
+val (build_hash, build_datetime_iso, build_datetime_display, build_date_ymd) =
+  get_git_build_info ();
+
+(* [WHY] #8128: the bare word "Verified" said neither how, where nor in which theory. The cell now
+   states the system, the checker, the file whose load runs the check and the commit; the rows
+   above it list the axioms and definitions used. The status string itself (EntryProofs.status,
+   theory_db.json) is unchanged. *)
+val factbook_tcb_url =
+  "https://github.com/georgydunaev/set_theory_prover/blob/main/FACTBOOK.md#13-trusted-computing-base";
+
+fun verification_cell (is_standalone: bool) (proof_status: string) : string =
+  if String.isPrefix "Verified" proof_status then
+    let
+      val rest = String.extract (proof_status, String.size "Verified", NONE)
+      val glossary = (if is_standalone then "../" else "") ^ "glossary.html#status"
+    in
+      "Kernel-checked in MKTD1: the proof term is a kernel " ^ htCode "Thm" ^ " (" ^
+      htCode "program/newchecker/07_theorems.ML" ^ "), and " ^ htCode "EntryProofs.check_all" ^
+      " re-derives exactly this statement from it with " ^ htCode "Thm.derive" ^ " when " ^
+      htCode "program/types/entry_proofs.ML" ^ " loads, at commit " ^ htCode build_hash ^ " (gate " ^ htCode "tools/verify_kernels.sh" ^
+      "). Axioms, definitions and extensions used: rows above" ^
+      (if rest = "" then "" else "; " ^ ansi_to_html rest) ^ ". " ^
+      htAA [htAttr "href" glossary] "What the statuses mean" ^ "; " ^
+      htAA [htAttr "href" factbook_tcb_url] "what the kernel trusts" ^ "."
+    end
+  else ansi_to_html proof_status;
+
 fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
     val clean_num = clean_plain_text num
@@ -2353,7 +2380,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
       String.concat (List.map (fn a => htSpanA [htAttr "id" a] "")
         (List.map #1 (List.filter (fn (_, n) => n = ename) former_entry_names) @ kernel_name_anchors))
   in
-    "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ("item-" ^ clean_num)] "" ^ htSpanA [htAttr "id" ml_label] "" ^ htSpanA [htAttr "id" ml_label_num] "" ^ alias_spans ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] clean_num) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ plain_words_row ename ^ "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ latex_formula ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ scheme_rows ^ judg_row ^ side_row ^ axioms_used_row ^ proof_term_row ^ comment_row ^ source_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (ansi_to_html proof_status) ^ "\n            ") ^ "\n" ^ (if is_standalone then "" else
+    "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ("item-" ^ clean_num)] "" ^ htSpanA [htAttr "id" ml_label] "" ^ htSpanA [htAttr "id" ml_label_num] "" ^ alias_spans ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] clean_num) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ plain_words_row ename ^ "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ latex_formula ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ scheme_rows ^ judg_row ^ side_row ^ axioms_used_row ^ proof_term_row ^ comment_row ^ source_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (verification_cell is_standalone proof_status) ^ "\n            ") ^ "\n" ^ (if is_standalone then "" else
     "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Standalone Page") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htAA [htAttr "href" cert_href, htAttr "class" "sym-link"] (htCode ename ^ " (" ^ clean_num ^ ")")) ^ "\n            ") ^ "\n") ^ "            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
   end;
 
@@ -2445,8 +2472,7 @@ val manual_the_rest_header =
     ""
   ) ^ "  " ^ htMainOpen ^ "\n  " ^ provenance_html "" ^ "\n";
 
-val (build_hash, build_datetime_iso, build_datetime_display, build_date_ymd) =
-  get_git_build_info ();
+(* build_hash etc. are bound above render_entry_row_ctx (the Verification row cites the commit) *)
 
 (* [WHY] nothing visible at the end of a page (the provenance line is at the top); only the
    closing tags and the scripts of the controls. *)
