@@ -693,6 +693,7 @@ fun PairSetAx_prf A B = Prf_id (PPairSetAx_prf (A, B));
 fun OmegaSetAx_prf () = Prf_id POmegaSetAx_prf;
 fun IfTrueAx_prf phi A B = Prf_id (PIfTrueAx_prf (phi, A, B));
 fun IfFalseAx_prf phi A B = Prf_id (PIfFalseAx_prf (phi, A, B));
+fun IfDef_prf phi A B z = Prf_id (PIfDef_prf (phi, A, B, z));
 fun VUniverseAx_prf () = Prf_id PVUniverseAx_prf;
 fun TarskiAx_prf () = Prf_id PTarskiAx_prf;
 fun UnionSetAx_prf () = Prf_id PUnionSetAx_prf;

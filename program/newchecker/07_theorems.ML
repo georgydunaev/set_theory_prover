@@ -120,6 +120,8 @@ sig
   val CardLessOrderAx : LVariable -> LVariable -> Thm
   val IfTrueAx : Truth.Expression -> Class.Expression -> Class.Expression -> Thm
   val IfFalseAx : Truth.Expression -> Class.Expression -> Class.Expression -> Thm
+  (* D12: IfDef phi A B z = (F, [] |- (IF phi THEN A ELSE B FI) = {z | (phi /\ z in A) \/ (~phi /\ z in B)}) *)
+  val IfDef : Truth.Expression -> Class.Expression -> Class.Expression -> Variable -> Thm
   val VUniverseAx : unit -> Thm
   val TarskiAx : unit -> Thm
   val UnionSetAx : unit -> Thm
@@ -307,6 +309,8 @@ struct
     (IfTrueAx_Stmt_Expression phi A B, IfTrueAx_prf phi A B);
   fun IfFalseAx (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : Thm =
     (IfFalseAx_Stmt_Expression phi A B, IfFalseAx_prf phi A B);
+  fun IfDef (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) (z: Variable) : Thm =
+    (IfDef_Stmt_Expression phi A B z, IfDef_prf phi A B z);
   fun UniverseDef (U': LVariable) : Thm = KernelDefByName "DefGrothendieckUniverse" [U'];
   fun ProperClassDef (K': LVariable) : Thm = KernelDefByName "DefIsProperClass" [K'];
   fun EmptySetDef (x': LVariable) : Thm = KernelDefByName "DefEmptySet" [x'];
@@ -405,6 +409,7 @@ struct
   | POmegaSetAx_prf => []
   | PIfTrueAx_prf _ => []
   | PIfFalseAx_prf _ => []
+  | PIfDef_prf _ => []
   | PVUniverseAx_prf => []
   | PTarskiAx_prf => []
   | PUnionSetAx_prf => []
@@ -479,6 +484,7 @@ struct
      | PPairSetAx_prf _ => true
      | PIfTrueAx_prf _ => true
      | PIfFalseAx_prf _ => true
+     | PIfDef_prf _ => true
      | PSigmaAx_prf _ => true
      | PSigmaClassAx_prf _ => true
      | PZetaAx_prf _ => true
@@ -497,7 +503,7 @@ struct
      Tarski's axiom; UnionSetAx and VUniverseAx, which are proved from them in the library (3.100,
      3.69).  CardLessOrderAx is a theorem of the core on paper but not yet derived, so it is
      reported as an extension until it is (docs/PLAN_6_UNION_AND_CARD_ORDER.md).  Definitions (KernelDef with a checked
-     definition, IffDef, BinderDef) are kind D and count as core; an unchecked general
+     definition, IffDef, BinderDef, IfDef) are kind D and count as core; an unchecked general
      definition is an unchecked postulate and is reported by name.  The strings are the item
      headings of docs/extensions.txt. *)
   fun rule_extension (Prf_id p : Prf) : string option =
@@ -562,6 +568,7 @@ struct
      | PCardLessOrderAx_prf _ => SOME "Cardinal order axiom"
      | PIffDef_prf _ => NONE
      | PBinderDef_prf _ => NONE
+     | PIfDef_prf _ => NONE
      | POmegaSetAx_prf => NONE
      | PVUniverseAx_prf => NONE
      | PTarskiAx_prf => NONE
@@ -666,6 +673,7 @@ struct
     | POmegaSetAx_prf => OmegaSetAx_Stmt_Expression ()
     | PIfTrueAx_prf (phi, A, B) => IfTrueAx_Stmt_Expression phi A B
     | PIfFalseAx_prf (phi, A, B) => IfFalseAx_Stmt_Expression phi A B
+    | PIfDef_prf (phi, A, B, z) => IfDef_Stmt_Expression phi A B z
     | PVUniverseAx_prf => VUniverseAx_Stmt_Expression ()
     | PTarskiAx_prf => TarskiAx_Stmt_Expression ()
     | PUnionSetAx_prf => UnionSetAx_Stmt_Expression ()
@@ -750,6 +758,7 @@ struct
     | POmegaSetAx_prf => OmegaSetAx ()
     | PIfTrueAx_prf (phi, A, B) => IfTrueAx phi A B
     | PIfFalseAx_prf (phi, A, B) => IfFalseAx phi A B
+    | PIfDef_prf (phi, A, B, z) => IfDef phi A B z
     | PVUniverseAx_prf => VUniverseAx ()
     | PTarskiAx_prf => TarskiAx ()
     | PUnionSetAx_prf => UnionSetAx ()
@@ -1014,6 +1023,7 @@ struct
   | POmegaSetAx_prf => (OmegaSetAx (), [])
   | PIfTrueAx_prf (phi, A, B) => (IfTrueAx phi A B, [])
   | PIfFalseAx_prf (phi, A, B) => (IfFalseAx phi A B, [])
+  | PIfDef_prf (phi, A, B, z) => (IfDef phi A B z, [])
   | PVUniverseAx_prf => (VUniverseAx (), [])
   | PTarskiAx_prf => (TarskiAx (), [])
   | PUnionSetAx_prf => (UnionSetAx (), [])
@@ -1087,6 +1097,9 @@ struct
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 A
           andalso KernelDefinitions.is_object_level_class0 B
       | PIfFalseAx_prf (phi, A, B) =>
+          KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 A
+          andalso KernelDefinitions.is_object_level_class0 B
+      | PIfDef_prf (phi, A, B, _) =>
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 A
           andalso KernelDefinitions.is_object_level_class0 B
       | PVUniverseAx_prf => true
@@ -1191,6 +1204,7 @@ struct
       | POmegaSetAx_prf => ["AxmOmegaIsSet"]
       | PIfTrueAx_prf _ => ["AxmIfTrue"]
       | PIfFalseAx_prf _ => ["AxmIfFalse"]
+      | PIfDef_prf _ => []
       | PVUniverseAx_prf => ["AxmUniversalClassIsUniverseBackup"]
       | PTarskiAx_prf => ["AxmTarskiUniverses"]
       | PUnionSetAx_prf => ["AxmUnion"]
@@ -1345,6 +1359,7 @@ struct
             | POmegaSetAx_prf => leaf "POmegaSetAx_prf"
             | PIfTrueAx_prf _ => leaf "PIfTrueAx_prf"
             | PIfFalseAx_prf _ => leaf "PIfFalseAx_prf"
+            | PIfDef_prf _ => leaf "PIfDef_prf"
             | PVUniverseAx_prf => leaf "PVUniverseAx_prf"
             | PTarskiAx_prf => leaf "PTarskiAx_prf"
             | PUnionSetAx_prf => leaf "PUnionSetAx_prf"

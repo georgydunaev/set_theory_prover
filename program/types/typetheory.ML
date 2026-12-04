@@ -304,6 +304,9 @@ datatype
   (* 3.22a/3.22b conditional elimination (IfTrueAx / IfFalseAx): phi, A, B *)
   | PIfTrueAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION
   | PIfFalseAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION
+  (* D12 (operator 2026-12-04): rule IfDef, the definition of the class conditional:
+     IF phi THEN A ELSE B FI = {z | (phi /\ z in A) \/ (~phi /\ z in B)}, z fresh *)
+  | PIfDef_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE
   | PVUniverseAx_prf
   | PTarskiAx_prf  (* 3.70 AxmTarskiUniverses: every set lies in a set-sized universe *)
   | PSigmaAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* phi(|t/x|) <-> phi[t/x] *)

@@ -2798,6 +2798,7 @@ val _ = PolyML.use "incompleteness.ML";
 val _ = PolyML.use "types/def_generators.ML";
 val _ = PolyML.use "types/seq_kit_base.ML";
 val _ = PolyML.use "types/union_from_tarski.ML";
+val _ = PolyML.use "types/conditional_from_comprehension.ML";
 val _ = PolyML.use "types/universe_definitions.ML";
 val _ = PolyML.use "types/eq_subst.ML";
 val _ = PolyML.use "types/guarded_definitions.ML";

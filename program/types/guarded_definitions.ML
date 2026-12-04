@@ -3,7 +3,7 @@
     and default to V off-domain; comparing the value with V is not a domain test.
     Branch theorems retain their guard, and application requires a proof of it.
     Registration freezes syntax through KernelDefinitions. No new axiom or proof
-    constructor is introduced: branch proofs use IfTrueAx/IfFalseAx and derived
+    constructor is introduced: branch proofs use the conditional laws derived from IfDef (D12) and derived
     equality transitivity. Load after eq_subst.ML. **)
 signature GUARDED_DEFINITIONS =
 sig
@@ -98,7 +98,7 @@ struct
       val (equation, _, guard, yes, no) = parts definition args
       val premise = if take_true then guard else EInject (HP (TpNeg guard))
       val env : EqSubst.env = {gl = [premise], eqs = []}
-      val branch_axiom = if take_true then Thm.IfTrueAx guard yes no else Thm.IfFalseAx guard yes no
+      val branch_axiom = if take_true then CondFromCompr.if_true guard yes no else CondFromCompr.if_false guard yes no
       val branch_equation = Thm.MP (Thm.Ident Fau premise) (EqSubst.weak_g env branch_axiom)
     in
       Thm.ImplR (EqSubst.eq_trans env (EqSubst.weak_g env equation) branch_equation)

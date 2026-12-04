@@ -2425,6 +2425,27 @@ fun BinderDef_Stmt_Expression (name: string) (x: Variable) (phi: Truth.Expressio
     (KernelDefinitions.binder_formula name x phi aux
      handle KernelDefinitions.KernelDefinitionError msg => ERROR msg);
 
+(** Rule: IfDef (D12, operator 2026-12-04), the definition of the class conditional:
+      |- (IF phi THEN A ELSE B FI) = {z | (phi /\ z in A) \/ (~phi /\ z in B)}
+    for object-level phi, A, B and a variable z that is not free in phi, A or B.
+    [WHY] A definition (kind D, core): the conditional is a name for this comprehension class,
+    so replacing it by the class removes it (eliminable, mktd1_model.tex "Conditionals are
+    eliminable").  IfTrueAx and IfFalseAx follow from it by comprehension and extensionality;
+    the library proves them (types/conditional_from_comprehension.ML) and no longer uses the two
+    primitive axioms, which stay in the kernel unused.  Same guard as IfTrueAx / IfFalseAx. **)
+fun IfDef_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) (z: Variable) : Stmt.Expression =
+  (if_ax_guard "IfDef" phi A B;
+   if var_free_in_truth z phi orelse var_free_in_class z A orelse var_free_in_class z B
+   then ERROR "IfDef: the member variable z must not occur free in phi, A or B"
+   else
+     let
+       val zz = EVar z
+       val body = Or (And phi (In zz A)) (And (Neg phi) (In zz B))
+       val rhs = EInject (HC (CpKappa (ClassBound z body)))
+     in
+       Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Eq (EIf (phi, A, B)) rhs))
+     end);
+
 (*** END OF RULES ***)
 
 

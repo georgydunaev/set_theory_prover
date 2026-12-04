@@ -731,7 +731,7 @@ local
       val th_def = lift gl (unf def_value_at_arg_cert [eI, c])
       val (cond, tt, ee) = case #2 (dest_eq (concl th_def)) of EIf (p, t1, t2) => (p, t1, t2) | _ => err "val_I"
       val th_cond = exI cond c (pair_in_I thC)
-      val th_if = mp (lift gl (Thm.IfTrueAx cond tt ee)) th_cond
+      val th_if = mp (lift gl (CondFromCompr.if_true cond tt ee)) th_cond
       val Ks = case tt of EInject h__ => (case destCHUnion h__ of SOME K => K | NONE => err "val_I union") | _ => err "val_I union"
       val zv = DefGen.fresh_var ()
       val zz = EVar zv

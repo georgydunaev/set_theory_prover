@@ -563,7 +563,7 @@ struct
               end
 
     (* G |- (IF p THEN a ELSE b FI) = (IF p' THEN a' ELSE b' FI)
-       by cases on  p \/ ~p  (A12), using IfTrueAx / IfFalseAx (3.22a / 3.22b) in each branch. *)
+       by cases on  p \/ ~p  (A12), using the conditional laws (CondFromCompr.if_true / if_false, derived from IfDef) in each branch. *)
     and if_cong (env: env) (p, a, b) (p', a', b') : Thm =
       let
         val gl = #gl env
@@ -576,8 +576,8 @@ struct
             val envp = { gl = p :: gl, eqs = [] } : env
             val hp = hyp p gl
             val hp' = MP hp (lift [p] pf)
-            val e1 = MP hp (weak_g envp (Thm.IfTrueAx p a b))
-            val e2 = MP hp' (weak_g envp (Thm.IfTrueAx p' a' b'))
+            val e1 = MP hp (weak_g envp (CondFromCompr.if_true p a b))
+            val e2 = MP hp' (weak_g envp (CondFromCompr.if_true p' a' b'))
           in
             eq_trans envp e1 (eq_trans envp (lift [p] ea) (eq_sym envp e2))
           end
@@ -588,8 +588,8 @@ struct
             val envn = { gl = np :: gl, eqs = [] } : env
             val hn = hyp np gl
             val hn' = MP hn (lift [np] (neg_imp env p p' pr))
-            val e1 = MP hn (weak_g envn (Thm.IfFalseAx p a b))
-            val e2 = MP hn' (weak_g envn (Thm.IfFalseAx p' a' b'))
+            val e1 = MP hn (weak_g envn (CondFromCompr.if_false p a b))
+            val e2 = MP hn' (weak_g envn (CondFromCompr.if_false p' a' b'))
           in
             eq_trans envn e1 (eq_trans envn (lift [np] eb) (eq_sym envn e2))
           end

@@ -308,6 +308,10 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PZetaAx_prf (phi, t, _) => (Truth.Expression.isFree ifz phi) orelse (Class.Expression.isFree ifz t)
     | PZetaClassAx_prf (a, t, _, _) => (Class.Expression.isFree ifz a) orelse (Class.Expression.isFree ifz t)
     | PBinderDef_prf (_, _, phi, _) => Truth.Expression.isFree ifz phi
+    | PIfDef_prf (phi, A, B, _) =>
+        (Truth.Expression.isFree ifz phi)
+          orelse (Class.Expression.isFree ifz A)
+          orelse (Class.Expression.isFree ifz B)
   end
 ;
 

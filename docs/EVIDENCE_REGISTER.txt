@@ -39,13 +39,13 @@ IfTrueAx  [extension: Conditionals]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, z
-  Library: eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, type_former_models.ML, universe_definitions.ML
+  Library: none
 IfFalseAx  [extension: Conditionals]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: eq_subst.ML, guarded_definitions.ML
+  Library: none
 SigmaAx  [extension: Four let and substitution constructs]
   Lean:    none yet
   Recheck: none yet
@@ -285,7 +285,7 @@ ComprAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, z
-  Library: def_generators.ML, entry_proofs.ML, eq_subst.ML, omega_cardinal.ML, seq_kit.ML, universe_definitions.ML
+  Library: conditional_from_comprehension.ML, def_generators.ML, entry_proofs.ML, eq_subst.ML, omega_cardinal.ML, seq_kit.ML, universe_definitions.ML
 EpsIndAx  [core]
   Lean:    none yet
   Recheck: none yet
@@ -352,6 +352,12 @@ BinderDef  [core]
   Self:    none yet
   Tests:   slices h, y
   Library: entries.ML, entry_proofs.ML, eq_subst.ML, omega_cardinal.ML
+IfDef  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices h, z
+  Library: conditional_from_comprehension.ML
 OmegaSetAx  [core]
   Lean:    none yet
   Recheck: none yet
@@ -377,7 +383,7 @@ UnionSetAx  [core]
   Tests:   slices z
   Library: entries.ML, union_from_tarski.ML
 
-Rows: 60; with Lean 25, Recheck 3, Self 0, Tests 36, Library 55.
+Rows: 61; with Lean 25, Recheck 3, Self 0, Tests 37, Library 54.
 
 MKTD2 term formers and their typing rules (DependentSyntax.Term)
 ================================================================

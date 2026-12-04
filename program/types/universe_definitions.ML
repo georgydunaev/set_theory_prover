@@ -7884,7 +7884,7 @@ val (
     (* 9. 3.37 ThmFamilyEvaluation:                                          *)
     (*    forall F x, ((F family) /\ (x in Dom(F))) -> (F(x) = U{s | (x, s) in F}) *)
     (*    x in Dom(F) gives exists s, (x, s) in F (3.21 DefBigDomain); then the  *)
-    (*    conditional in 3.25 DefValueAtArg takes its THEN branch (IfTrueAx).   *)
+    (*    conditional in 3.25 DefValueAtArg takes its THEN branch (derived law). *)
     (*    The family hypothesis is not needed for this direction.               *)
     val th_3_37_fam_eval =
       let
@@ -7924,7 +7924,7 @@ val (
             EIf (p, a, b) => (p, a, b)
           | _ => raise Fail "3.37: F(x) definiens is not a conditional"
         val eIf = EIf (phi, eThen, eElse)
-        val th_if_then = MP th_ex_s (Weak c_h (Thm.IfTrueAx phi eThen eElse))
+        val th_if_then = MP th_ex_s (Weak c_h (CondFromCompr.if_true phi eThen eElse))
         val th_eq =
           MP (AndR (Weak c_h th_val) th_if_then)
              (Weak c_h (inst (lo_class eThen) (inst (lo_class eIf) (inst (lo_class eValF) thm_eq_trans))))

@@ -32,9 +32,9 @@ val elem_iff_theorems : (string * Thm) list =
 (* Definitional congruence  (X1 = Y1) --> ... --> (Xn = Yn) --> (F(X) = F(Y))  /  P(X) <-> P(Y)
    for every plain class-operator and predicate definition, via EqSubst (types/eq_subst.ML).
    [WHY] A definition whose congruence cannot be derived is reported as blocked, not
-   worked around.  Since #8094 none is: the conditional is handled by IfTrueAx/IfFalseAx,
+   worked around.  Since #8094 none is: the conditional is handled by the laws derived from IfDef (conditional_from_comprehension.ML),
    nested defined heads such as F(a) by the cached congruence lemmas, and ! / exists! by
-   UniqDef / ExisUniqDef. *)
+   their binder definitions (rule BinderDef). *)
 (* [WHY] Only the names are kept: the verified congruence Thm values (nested F(a)/IF
    proofs, e.g. DefOrdMulLaws) are large, and retaining all of them pushed the export
    (export_theory_db.ML = kernel + HTML generators) over the 4 GiB container limit:

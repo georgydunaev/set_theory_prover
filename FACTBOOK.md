@@ -137,7 +137,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   `EpsIndAx`, `PowSetAx`, `HeredityAx`, `LeftInSoundAx`, `RightInSoundAx`, `SizeLimAx`,
   `PairSetAx`, `OmegaSetAx`, `TarskiAx`, `EpsChoiceAx`; the primitives `UnionSetAx` and
   `VUniverseAx`, which are proved from these (3.100, 3.69); checked definitions (`IffDef`,
-  `KernelDef`, `BinderDef`). Every other rule belongs to an extension (`docs/extensions.txt`).
+  `KernelDef`, `BinderDef`, and `IfDef`, the definition of the class conditional, D12). Every other rule belongs to an extension (`docs/extensions.txt`).
   The MKTD2 counterpart of each kernel axiom is listed in `VerifiedTheorems.mktd1AxiomRules`
   and shown in `docs/MKTD2_AXIOM_FOOTPRINT.txt`; gate step 5e fails on a kernel axiom without a row.
 - Additional primitives that are not standard MK axioms:
@@ -146,9 +146,10 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
     itself is now `EpsChoiceAx`, so it can in principle be derived); it is in the axiom
     footprint of `3.66` (`ThmOrdinalsCardinal`), `3.69` (`ThmUniversalClassIsUniverse` via
     `v_universe_thm_proof`), and the `V` closure and universe-stage lemmas;
-  - `IfTrueAx` / `IfFalseAx`, the conditional `IF φ THEN A ELSE B FI`. At sort Class it is
-    eliminable: the core proves both laws for `{x | (φ ∧ x ∈ A) ∨ (¬φ ∧ x ∈ B)}`
-    (`docs/models/mktd1_model.tex`, "Conditionals are eliminable"; departure D12);
+  - `IfTrueAx` / `IfFalseAx`, the two laws of the conditional `IF φ THEN A ELSE B FI`. Kept, but
+    no proof uses them (D12, 2026-12-04): the core rule `IfDef` defines the class conditional as
+    `{x | (φ ∧ x ∈ A) ∨ (¬φ ∧ x ∈ B)}`, and `types/conditional_from_comprehension.ML` derives
+    both laws from it (`docs/models/mktd1_model.tex`, "Conditionals are eliminable");
   - `VUniverseAx`, "V is a universe". It is a backup only: 3.69 is proved from the axioms above
     (`v_universe_thm_proof`), and no proof uses `VUniverseAx`.
 - **Unchecked postulates.** `KernelDefinitions.new_general_definition` emits a closed body as a

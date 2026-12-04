@@ -727,7 +727,7 @@ fun family_eval_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (family_eval_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_3_37_family_eval_when_defined: x " ^ gElementOf ^ " Dom(F) gives " ^ gThereExists ^ "s((x, s) " ^ gElementOf ^ " F) by 3.21 DefBigDomain, so the conditional of 3.25 DefValueAtArg takes its THEN branch (IfTrueAx): F(x) = " ^ gNAryUnion ^ "{ s : Class | (x, s) " ^ gElementOf ^ " F }. The family hypothesis is not used."),
+  field_opt_comment = SOME ("Kernel proof thm_3_37_family_eval_when_defined: x " ^ gElementOf ^ " Dom(F) gives " ^ gThereExists ^ "s((x, s) " ^ gElementOf ^ " F) by 3.21 DefBigDomain, so the conditional of 3.25 DefValueAtArg takes its THEN branch (conditional law, derived from IfDef): F(x) = " ^ gNAryUnion ^ "{ s : Class | (x, s) " ^ gElementOf ^ " F }. The family hypothesis is not used."),
   field_cmd         = Unit_id
 };
 
@@ -823,7 +823,7 @@ fun evaluation_at_unique_pair_thm_entry () : Entry =
   field_title       = "Value f(x) when (x, y) is the only pair in f with first coordinate x",
   field_yty         = YThm,
   field_data        = DFm (evaluation_at_unique_pair_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_eval_unique_pair. The condition of 3.25 DefValueAtArg holds with witness y (IfTrueAx), so f(x) is the union of { s | (x, s) in f } = {y}, which is y. y must be a set: a proper class is not a member of { s | ... }."),
+  field_opt_comment = SOME ("Kernel proof thm_eval_unique_pair. The condition of 3.25 DefValueAtArg holds with witness y (conditional law, derived from IfDef), so f(x) is the union of { s | (x, s) in f } = {y}, which is y. y must be a set: a proper class is not a member of { s | ... }."),
   field_cmd         = Unit_id
 };
 

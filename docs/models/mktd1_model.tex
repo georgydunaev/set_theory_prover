@@ -210,10 +210,12 @@ global choice (3.119) & $\exists(x{:}\Class)\,(x\set\wedge\varphi)\to\varepsilon
 cardinal order & $|A|\prec|B|\leftrightarrow A\prec B$ (a theorem of the core, assumed for now)\\
 $V$ is a universe & proved as 3.69; kept as a backup axiom, used by no proof\\
 union & $x\set\to\bigcup x\set$: proved as 3.100 from Tarski's axiom and heredity; kept, used by no proof\\
-conditional & $\varphi\to(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)=A$ and $\neg\varphi\to(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)=B$, $\varphi,A,B$ object-level (eliminable; below)\\
 $\sigma$, $\zeta$ & the substitution and let axioms of Section~1.3 (eliminable notation)\\
-definitions & $\forall\vec v\,(P(\vec v)\leftrightarrow\delta_P)$ and $\forall\vec v\,\forall y\,(y\in f(\vec v)\leftrightarrow\delta_f)$, $\delta$ object-level (conservative)\\
-binder definitions & $Bx.\varphi\leftrightarrow\delta_B[\varphi/P]$ and $Cx.\varphi=\delta_C[\varphi/P]$, $\varphi$ object-level (conservative; below)\\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Definitions (counted as core; meant to be conservative, the proof is AstraTasks ASTRA-04)}}\\
+definitions & $\forall\vec v\,(P(\vec v)\leftrightarrow\delta_P)$ and $\forall\vec v\,\forall y\,(y\in f(\vec v)\leftrightarrow\delta_f)$, $\delta$ object-level\\
+binder definitions & $Bx.\varphi\leftrightarrow\delta_B[\varphi/P]$ and $Cx.\varphi=\delta_C[\varphi/P]$, $\varphi$ object-level (below)\\
+conditional & $(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)=c(\varphi,A,B)$, $\varphi,A,B$ object-level (rule $\mathsf{IfDef}$; below)\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -227,8 +229,8 @@ which occurs only as $P$ itself under a binder of $x$, or as $P[t/x]$. Its insta
 $\varphi$, written $\delta[\varphi/P]$, replaces $P$ by $\varphi$ and $P[t/x]$ by
 $\varphi[t/x]$; the $x$ of $\varphi$ is bound by the binder of $x$ at that place, and no other
 variable of $\varphi$ may be captured (the auxiliary bound variables of $\delta$ are renamed
-instead). One rule, $\mathsf{BinderDef}$, gives every instance. Each definition is conservative:
-replacing $Bx.\varphi$ by $\delta_B[\varphi/P]$ from the inside out removes $B$. The definitions
+instead). One rule, $\mathsf{BinderDef}$, gives every instance. Each definition is meant to be
+conservative, because replacing $Bx.\varphi$ by $\delta_B[\varphi/P]$ from the inside out removes $B$. The definitions
 of the catalogue are
 \begin{align*}
 \exists^{\le1}x.P&\leftrightarrow\forall x\,\forall y\,((P\wedge P[y/x])\to x=y)
@@ -261,9 +263,17 @@ renamed away. So on object-level statements the conditional adds nothing to the 
 quotation the conditional is a node of syntax and is not replaced; its value under $\mathsf{eval}$
 is given by the clause: $\mathsf{if}\ \varphi\ \mathsf{then}\ e\ \mathsf{else}\ e'$ denotes the
 value of $e$ when $\varphi$ is true and the value of $e'$ otherwise, and $c(\varphi,A,B)$ has the
-same value. This is an argument on paper, not yet read by a second reader. The conditionals over
-types, 3.23 and 3.24, are not covered by it. The kernel still reports the conditional as an
-extension, because its proofs use the two axioms (D12).
+same value. The conditionals over types, 3.23 and 3.24, are not covered by this argument.
+
+The kernel follows this exactly (decided 2026-12-04, former departure D12). Its rule
+$\mathsf{IfDef}$ gives $(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)=c(\varphi,A,B)$
+for object-level $\varphi,A,B$ and a fresh $x$; it is a definition and counts as core. The
+library derives the two laws from it by the proof above
+(\code{types/conditional\_from\_comprehension.ML}), and every library proof uses these derived
+laws. The former axioms $\mathsf{IfTrueAx}$ and $\mathsf{IfFalseAx}$ stay in the kernel, used by
+no proof (kernel axioms are not deleted). The lemma is thus checked by the kernel; that
+$\mathsf{IfDef}$, like every definition, adds nothing new is the general argument about
+definitions, which is not yet written (AstraTasks ASTRA-04).
 
 Some statements are postulated without a kernel derivation and are marked so on every entry that
 depends on them: the reflective schemata 4.01--4.06, the conditionals 3.22--3.24, and the theorems
@@ -433,14 +443,6 @@ sort of types comes after the axiom table (\code{docs/PLAN\_5\_AXIOM\_TABLE.md})
 is done (2026-12-04): there is one truth-value type, \code{UTruth} (\code{Bool} is its second
 name).
 
-\item[\textbf{D12.}] \textbf{The conditional is a primitive.} The kernel has the node
-\code{EIf} with the axioms \code{IfTrueAx} and \code{IfFalseAx}, so every theorem whose proof uses
-a conditional is reported as using an extension (3.37, 3.38, 3.65, 3.106--3.108, 3.110--3.112).
-\emph{Model:} at sort $\Class$ the conditional is $c(\varphi,A,B)$ (Section~\ref{sec:axioms},
-``Conditionals are eliminable''). \emph{To do:} let the kernel build the class conditional as
-$c(\varphi,A,B)$, prove the lemma in the library, and use it in place of the two axioms; those
-theorems then use only the core.
-
 \end{enumerate}
 
 \paragraph{Intended difference D2: object-level formulas.} Being object-level is a checked predicate
@@ -468,7 +470,7 @@ $\mathsf{Omnis}$ it gives $\Holds(\T,\Gamma\vdash\varphi)$, as used in the incom
 statements 5.01 and 5.02; ordinary mathematics in $\F$ does not use it, and no proof of the
 library uses it yet. Decided by the operator on 2026-12-03.
 
-The departures fixed so far (D1, D3, D6, D9, D10, D11 and earlier ones; on 2026-12-03 D10 removed the constructors \code{TpClosure}, \code{TpCF} and \code{Cpc}, and D6 made contexts sets: rules compare them up to order and repetition and find their principal formula anywhere) are recorded in \code{docs/decisions.txt}
+The departures fixed so far (D1, D3, D6, D9, D10, D11, D12 and earlier ones; on 2026-12-04 D12 made the class conditional a definition (rule IfDef); on 2026-12-03 D10 removed the constructors \code{TpClosure}, \code{TpCF} and \code{Cpc}, and D6 made contexts sets: rules compare them up to order and repetition and find their principal formula anywhere) are recorded in \code{docs/decisions.txt}
 and in the git history.
 
 \end{document}

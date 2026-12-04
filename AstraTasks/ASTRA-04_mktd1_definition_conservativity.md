@@ -15,7 +15,8 @@ Read: FACTBOOK §3 ("Unchecked postulates", "Other definitions", "Predefined sym
 ## Task
 
 1. List every definition form the store accepts (predicate symbol, class-term symbol, binder
-   definitions such as `!` and `∃!`, conditionals, `new_general_definition`).
+   definitions such as `!` and `∃!`, the class conditional (rule `IfDef`, D12),
+   `new_general_definition`).
 2. For each form, prove on paper that adding the definition is conservative and eliminable over
    the theory without it (translation that removes the symbol, and preservation of derivations),
    or show why it is not.

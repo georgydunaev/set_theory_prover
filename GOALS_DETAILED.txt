@@ -27,17 +27,15 @@ the core axioms (computed from Thm.rule_extension in program/newchecker/07_theor
 choice belongs to the core (decided 2026-12-03, docs/decisions.txt "global-choice"; kernel axiom
 EpsChoiceAx, entry 3.119), and the model article lists the core axioms separately from the
 further primitives. Besides the core, the kernel assumes CardLessOrderAx (a theorem of MK with
-global choice), the conditional axioms IfTrueAx and IfFalseAx, the substitution and let axioms
-SigmaAx and ZetaAx and the reflection rules. UnionSetAx is primitive but proved from the core
-(3.100). generated/theory_db.json has the computed fields core_only and extensions_used for every
-entry with a kernel proof. The verified theorems that are not core-only use either the
-conditional axioms or the cardinal order axiom. MKTD2 assumes a different set of postulates
-(goal 4).
+global choice), the substitution and let axioms SigmaAx and ZetaAx and the reflection rules.
+UnionSetAx is primitive but proved from the core (3.100). The class conditional is a definition
+(rule IfDef, core) since 2026-12-04 (D12); the former axioms IfTrueAx and IfFalseAx are kept but
+used by no proof. generated/theory_db.json has the computed fields core_only and extensions_used
+for every entry with a kernel proof. MKTD2 assumes a different set of postulates (goal 4).
 
-Next steps. The conditional is eliminable on paper (model article, "Conditionals are
-eliminable"); departure D12 says how to remove it from the kernel, which changes kernel rules and
-waits for the operator. The cardinal order axiom is to be derived from global choice
-(docs/PLAN_6_UNION_AND_CARD_ORDER.md, #8114).
+Next steps. The cardinal order axiom is to be derived from global choice
+(docs/PLAN_6_UNION_AND_CARD_ORDER.md, #8114); the verified theorems that are not core-only use it
+(see the field core_only).
 
 How to tell it is achieved.
   - FACTBOOK section 3 and mktd1_model.tex list the core axioms separately, and the decision on
@@ -111,7 +109,7 @@ How to tell it is achieved.
   - Each Lean 4 check names what it models, what it proves, and how the model was compared with
     the code (for example differential tests on the same inputs).
 
-Tickets: #8124, #8125, #8116; AstraTasks ASTRA-02, ASTRA-03, ASTRA-04.
+Tickets: #8124, #8125, #8116, #8180, #8181, #8182; AstraTasks ASTRA-02, ASTRA-03, ASTRA-04.
 
 
 3. A CLEAR AND SMALL TYPE THEORY
@@ -120,11 +118,10 @@ Meaning. docs/models/mktd1_model.tex and mktd2_model.tex are the specification. 
 completely idealised. The code departs from them only where the section "Where the
 implementation departs from the model" says so, with a reason.
 
-Where we are. MKTD1 article: open departures D4 (in progress), D8 (first step done) and D12
-(the conditional, waits for the operator); intended differences, with reasons, D2, D5 and D7.
+Where we are. MKTD1 article: open departures D4 (in progress) and D8 (first step done); intended differences, with reasons, D2, D5 and D7.
 MKTD2 article: M2, M3, M4 and M5 are fixed and the decided step of M1 is done; open are the
 rest of M1 (the table of definitions is in the trusted source) and M7; intended difference M6. D1, D3, D6,
-D9, D10 and D11 are fixed (docs/decisions.txt, "departures"). The article lists are the source;
+D9, D10, D11 and D12 are fixed (docs/decisions.txt, "departures"). The article lists are the source;
 this paragraph only summarises them.
 
 Next steps. For MKTD1, finish D4 (definition parameters). For MKTD2, the rest of M1.
@@ -207,7 +204,7 @@ How to tell it is achieved, for each extension.
 The maximal programme has no final state: it is measured by which extensions are justified,
 never by how many extensions exist.
 
-Tickets: #8124, #8126, #8127; AstraTasks ASTRA-04; new tickets per extension when work starts.
+Tickets: #8124, #8126, #8127, #8183; AstraTasks ASTRA-04; new tickets per extension when work starts.
 
 
 6. HONEST REPORTS, GENERATED FROM THE KERNELS
@@ -232,7 +229,7 @@ How to tell it is achieved.
   - Wording retired by a decision (for example "Henkin completion" for 𝘍, "metalevel 0/+1" for
     strata) appears nowhere outside git history and the decision record.
 
-Tickets: #8117, #8118, #8120, #8107.
+Tickets: #8117, #8118, #8120, #8107, #8184.
 
 
 7. A LIBRARY OF CLASS THEORY THAT THE BOOK NEEDS
@@ -337,15 +334,13 @@ How to tell it is achieved.
   - No string, table or function is defined twice (git grep when a file is touched; repeated
     strings become constants).
 
-Tickets: #8119, #8120.
+Tickets: #8119, #8120, #8185.
 
 
 DECISIONS WAITING FOR THE OPERATOR
 
-  - D12: remove the primitive conditional (EIf, IfTrueAx, IfFalseAx) from the kernel and build
-    the class conditional by comprehension (mktd1_model.tex, D12). It changes kernel rules.
-  (Decided on 2026-12-03 and no longer waiting: global choice in the core, EpsChoiceAx; D1 plain
-  sequents.)
+  None at present. (Decided and no longer waiting: global choice in the core, EpsChoiceAx, and D1
+  plain sequents on 2026-12-03; D12, the class conditional as a definition, on 2026-12-04.)
 
 
 WHAT IS NOT A GOAL, AND WHY

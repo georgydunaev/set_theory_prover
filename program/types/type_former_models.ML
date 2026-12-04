@@ -229,7 +229,7 @@ in
       val th_val = lift gl (unf def_value_at_arg_cert [f, x])
       val (c, eThen, eElse) =
         case #2 (dest_eq (concl th_val)) of EIf (p, a, b) => (p, a, b) | _ => err "eval: not IF"
-      val th_if = use (Thm.IfTrueAx c eThen eElse) (exI c y th_xy)
+      val th_if = use (CondFromCompr.if_true c eThen eElse) (exI c y th_xy)
       val K = case eThen of EInject h__ => (case destCHUnion h__ of SOME k => k | NONE => err "eval: not a union") | _ => err "eval: not a union"
       val th_un = unf def_unary_union_cert [K]
       val (_, UK) = dest_eq (concl th_un)
