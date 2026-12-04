@@ -13,7 +13,10 @@ Checks, for every file scanned:
   2. an entry number written next to a name (either order, e.g. "3.65 ThmX" or "ThmX (3.65)")
      is the number the report gives;
   3. a claim word next to a name ("machine-checked", "verified", "proved", "not proved", ...)
-     agrees with the entry's status (Verified or not).
+     agrees with the entry's status (Verified or not);
+  4. (book chapters only, foundations #8123) every catalogue entry named in a chapter shows its
+     exported statement there with \\kernelstmt{Name}, unless the chapter says why not in a
+     comment line "% no-kernelstmt: Name -- reason".
 
 Usage:  python3 tools/check_references.py [--quiet]      exit 1 if anything is flagged
 """
@@ -105,7 +108,7 @@ def strip_comments(text, path):
     return text
 
 
-def check_file(path, byname, known):
+def check_file(path, byname, known, book_chapter=False):
     raw = open(path, encoding="utf-8", errors="replace").read()
     text = re.sub(r"\\allowbreak\s*", "", strip_comments(raw, path).replace("\\_", "_"))
     issues = []
@@ -133,6 +136,15 @@ def check_file(path, byname, known):
             issues.append((line_of(m.start()), "%s is '%s', but the text near it claims a kernel proof" % (m.group(1), e.get("status"))))
         if NEGATIVE.search(window) and verified and not POSITIVE.search(window):
             issues.append((line_of(m.start()), "%s is Verified, but the text near it says it is not proved" % m.group(1)))
+    if book_chapter:
+        shown = set(re.findall(r"\\kernelstmt\{(" + NAME + r")\}", text))
+        exempt = set(re.findall(r"%\s*no-kernelstmt:\s*(" + NAME + r")", raw))
+        for m in BARE.finditer(text):
+            n = m.group(1)
+            if n in byname and n not in shown and n not in exempt:
+                issues.append((line_of(m.start()), "%s is named but its statement is not shown "
+                               "(add \\kernelstmt{%s} or a '%% no-kernelstmt: %s -- reason' line)" % (n, n, n)))
+                shown.add(n)  # one report per name and file
     return sorted(set(issues))
 
 
@@ -160,7 +172,9 @@ def main():
     ]
     total = 0
     for label, files in groups:
-        found = [(f, check_file(f, byname, known)) for f in files]
+        book = label.startswith("foundations")
+        found = [(f, check_file(f, byname, known,
+                                book and not f.endswith("001_foundations.tex"))) for f in files]
         found = [(f, i) for f, i in found if i]
         n = sum(len(i) for _, i in found)
         total += n
