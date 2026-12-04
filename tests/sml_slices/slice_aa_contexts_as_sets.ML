@@ -16,7 +16,7 @@ struct
   fun mem a b = EInject (HP (TpIn (EVar a, EVar b)))
   fun ctx_of th =
     case Thm.Stmt_Expression th of
-        EInject (HA (ApStmt (_, EInject (Ctx_t2Expre_tmp (XCtx l)), _))) => l
+        EInject (HA (ApStmt (_, EInject (HX (XCtx l)), _))) => l
       | _ => raise Fail "ctx_of"
   val p = mem va vb
   val q = mem vb vc

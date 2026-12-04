@@ -1761,7 +1761,7 @@ fun Ctx_Expre_dStr
   (hGamma : Ctx.Expre)
   = (
     case hGamma of
-      Ctx_t2Expre_tmp xG => (
+      HX xG => (
       (*DO NOT: string_termquote (SOME (ref Color_Off)) *)
       (
         (Ctx_dStr2 dsz xG)

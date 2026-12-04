@@ -50,7 +50,7 @@ fun exact_val (th:Thm)
 fun exact_tac (th:Thm) (g:Goal) : Goal list * Validation = ([], exact_val th);
 
 
-fun Ident_tac ((EInject (HA (ApStmt (th,(EInject (Ctx_t2Expre_tmp (XCtx c))),tfe)))):Goal) : Goal list * Validation =
+fun Ident_tac ((EInject (HA (ApStmt (th,(EInject (HX (XCtx c))),tfe)))):Goal) : Goal list * Validation =
   case tfe of
     tf =>
   let
@@ -96,7 +96,7 @@ fun Cut_tac
   (g:Goal)
   : Goal list * Validation = (
   case g of
-    (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx Ant))), tKone)))) => (
+    (EInject (HA (ApStmt (th, (EInject (HX (XCtx Ant))), tKone)))) => (
     ([(EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (List.take (Ant,n)))), Fm_Unquote tAe)))),
       (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (List.drop (Ant,n)))), tKone))))]
       , Cut_tac_val)
@@ -114,7 +114,7 @@ val ImplR_tac_val : Validation = (
 
 fun ImplR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx Ant))), (EInject (HP Kon)))))) => (
+    (EInject (HA (ApStmt (th, (EInject (HX (XCtx Ant))), (EInject (HP Kon)))))) => (
     case Kon of
       TpImpl (X,Y) => (
       [
@@ -139,7 +139,7 @@ fun NegL_tac_val (tKon:Truth.Expression expression): Validation = (
 
 fun NegL_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx Ant))), tKon)))) => (
+    (EInject (HA (ApStmt (th, (EInject (HX (XCtx Ant))), tKon)))) => (
     case Ant of
       []   => raise (excErr "NegL_tac: Ctx.Expression is empty!")
     | (*EInject (HP h)*)h::t => (
@@ -166,7 +166,7 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
     (EInject (HA (ApStmt
     (
       th,
-      (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
+      (EInject (HX (XCtx Ant))),
       (EInject (HP Kon))
     )
     ))) => (
@@ -196,7 +196,7 @@ fun ForaR_tac (y:Variable)(*(ty:Huge.Col.Expression(*Type*))*)(g:Goal) : Goal li
     (EInject (HA (ApStmt
     (
      th,
-     (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
+     (EInject (HX (XCtx Ant))),
      (EInject (HP Kon))
     )
     ))) =>
@@ -282,7 +282,7 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
     (EInject (HA (ApStmt
     (
       (th),
-      (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
+      (EInject (HX (XCtx Ant))),
       (EInject (HP B))
     )
     ))) =>
@@ -334,7 +334,7 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
     (EInject (HA (ApStmt
     (
       (th),
-      (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
+      (EInject (HX (XCtx Ant))),
       (EInject (HP Kon))
     )
     ))) =>
@@ -391,7 +391,7 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
     (EInject (HA (ApStmt
     (
       (th),
-      (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
+      (EInject (HX (XCtx Ant))),
       (EInject (HP Kon))
     )
     ))) =>
@@ -439,7 +439,7 @@ fun AndR_tac (g:Goal) : Goal list * Validation = (
     (EInject (HA (ApStmt
     (
       (th),
-      (EInject (Ctx_t2Expre_tmp (XCtx Ant))),
+      (EInject (HX (XCtx Ant))),
       (EInject (HP Kon))
     )
     ))) => (

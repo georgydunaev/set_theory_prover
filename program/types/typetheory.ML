@@ -1064,140 +1064,20 @@ and
       Truth_Expre sion expre sion expre sion,
       Truth_Expre sion expre sion expre erpxE_LBound_Expre sion
     ) Prf_p
-(**)
-(*
-???and Ctx_Expre =
-  HX of pCtx
-*)
-(*------------------*)
-(* LATER!
-and 'q expressionT =
- Expn of 'q expre sion
-*)
-(*****************************  Fm = Truth_Expression
-and Fm =
-  Fm_id of Truth_Expre sion
-and Fm_Expre =
-  HF of Fm expre sion
-******************************)
-(*cut
-and Ctx =
-  Ctx_id of Fm List
-*)
-(*
+(* Contexts: a context is a list of formulas (D6: compared as sets by the rules). HX injects a
+   context into the expressions of sort Ctx, like HP for formulas and HC for class terms. *)
 and Ctx_Expre =
-  HX of Fm_Expre erpxE_List_Expre sion
-*)
-(* OR better *)
-and Ctx_Expre = (* transparent version *)
-  (* RETIRED 2026-12-03 (D6): the unused second representation of contexts,
-  Ctx_Expre_id of Truth_Expre sion expre erpxE_List_Expre (*= Fm_Expre erpxE_List_Expre *) *)
-  Ctx_t2Expre_tmp of Ctx 
-(** NEW!
-"XCtx of Truth_Expre sion list"
-or
-"EQuote of Ctx"
-**)
+  HX of Ctx
 and Ctx =
   XCtx of Truth_Expre sion list
-(*
-and Ctx =
-  XCtx of
-*)
-(**)
-(*+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*)
-(*
-and
-  Char = char
-and
-  Char_Expre = char
-*)
-
-(*
-Instead of it the one from the standard library is used:
-  String =
-    String_id of Char List
-and
-"type String = string;"
-*)
 and
   Nat_Expre =
   HN of (Nat_Expre sion) Nat_p
+(* [WHY] Strings (names of variables and symbols) are constants: names are never computed, so
+   there is no expression language for strings. *)
 and
   String_Expre =
   HS of string
-(** 1) transparent version **)
-(**********************BEST?
-  String_Expre  =
-    SH_id of Char_Expre erpxE_List_Expre
-*************************)
-(** 2) simpler version:
-  where all the string terms are just constants
-  rename to "String_ConstExpre" or "String_Const"? 
-  (or even "CString"? No.)
-**)
-(******** CURRENT VERSION, ABOVE
-  String_Expre  =
-    HS of string
-*********)
-
-(*** Const of string ***)
-(*** Or, in general, 
-"
-and
-  A_Expre =
-    AConst of A
-" ("of A" here is in "stored" sense! )
-in case if A is storable    
-*)
-(**
-type String_Expre = String_t Enumeration_Expre
-**)
-(* Notions/Concepts:
-"literal string"
-"numeric string"
-"bit string"
-*)
-
-(*
-type String_Expre = ?
-local
-  type String_Expre = Char_Expre erpxE_List_Expre
-in
-*)
-
-(**
-and
-  Variable_t =
-     Name of String_t
-and
-
-
-   Variable   ~ String Enumeration_Expre sion
-   Name_Expre ~ String Enumeration_Expre
-   true but not good: Name_Expre ~ String
-   Name_t     ~ String
-   Variable_t = Name_Expre sion; 
-  
-  Name_t = String_t
-**)
-
-
-(**
-A type of "simple strings"(expressions: vars & consts only)
-==========================
-Here it is decided that all strings are stored as constants and it is not possible to do manipulation with strings for variable names, because it would be an antipattern.
-**)
-(**
-"
-type SimpleString_t     = string;
-type SimpleString_Expre = string Enumeration_Expre;
-
-type String_t     = SimpleString_t;
-type String_Expre = SimpleString_Expre;
-"
-(it is commented, because it may be interesting to use richer string expressions than currently, such that absolutely everythng is an expression)
-**)
 
 (**
 A type of variables' names.

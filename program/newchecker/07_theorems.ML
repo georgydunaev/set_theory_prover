@@ -1153,7 +1153,7 @@ struct
 
   fun solveTrivialSubgoal (th: Theory.Expression) (ctx: Truth.Expression list) (goal: Truth.Expression) : Thm option =
     if Truth_Expression_in goal ctx then
-      SOME (Weak (EInject (Ctx_t2Expre_tmp (XCtx ctx))) (Ident th goal))
+      SOME (Weak (EInject (HX (XCtx ctx))) (Ident th goal))
     else
       NONE;
 

@@ -637,7 +637,7 @@ struct
             let
               val gl =
                 case Thm.Stmt_Expression th of
-                    EInject (HA (ApStmt (_, EInject (Ctx_t2Expre_tmp (XCtx l)), _))) => l
+                    EInject (HA (ApStmt (_, EInject (HX (XCtx l)), _))) => l
                   | _ => raise EqSubstError "mk_env: malformed hypothesis"
             in
               { gl = gl, eqs = List.map (fn h => let val (a, b) = lhs_rhs_eq h in (a, b, h) end) hyps }

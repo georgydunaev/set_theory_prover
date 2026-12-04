@@ -22,7 +22,7 @@ struct
   fun cx gl = Ctx_EQuote (XCtx gl)
   fun gl_of th =
     case Thm.Stmt_Expression th of
-        EInject (HA (ApStmt (_, EInject (Ctx_t2Expre_tmp (XCtx l)), _))) => l
+        EInject (HA (ApStmt (_, EInject (HX (XCtx l)), _))) => l
       | _ => err "gl_of"
   val concl = DefGen.concl
 

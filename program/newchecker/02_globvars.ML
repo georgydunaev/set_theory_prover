@@ -174,7 +174,7 @@ fun Ctx_Expression_isEmpty (gt:Ctx.Expression) : bool = (
 and
     Ctx_Expre_isEmpty (qh:Ctx_Expre) : bool = (
   case qh of
-    Ctx_t2Expre_tmp (c:Ctx) => Ctx_isEmpty c
+    HX (c:Ctx) => Ctx_isEmpty c
 )
 (*qh: Ctx_Expre *)
 (*gh: Fm_Expre erpxE_List_Expre *)

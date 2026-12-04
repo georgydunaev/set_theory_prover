@@ -1468,9 +1468,9 @@ fun
 fun
   Ctx_Expression_simSubst  (ssz:simSubst.state) (tGamma:Ctx.Expression) : Ctx.Expression option =
     case tGamma of
-      EInject (Ctx_t2Expre_tmp (XCtx l)) =>
+      EInject (HX (XCtx l)) =>
         Option.map
-          (fn l' => EInject (Ctx_t2Expre_tmp (XCtx l')))
+          (fn l' => EInject (HX (XCtx l')))
           (Option.sequenceOptions
              (List.map (Truth.Expression.simSubst ssz) l))
     (* The transparent representation stores the context as an expression

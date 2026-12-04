@@ -79,9 +79,9 @@ fun Fm_Unquote (e : Truth.Expression.Expression) : Truth.Expression =
 fun Weakening_Stmt_Expression (A:Truth.Expression) ((EInject (HA (ApStmt (th, tGamma, tB)))):Stmt.Expression) : Stmt.Expression =
   case tGamma of
   (* The context is a list of formulas (the list-expression form Ctx_Expre_id was retired in D6). *)
-    EInject (Ctx_t2Expre_tmp (XCtx l)) =>
+    EInject (HX (XCtx l)) =>
       AStmt_Expression
-        (th, EInject (Ctx_t2Expre_tmp (XCtx (A :: l))), tB)
+        (th, EInject (HX (XCtx (A :: l))), tB)
   | _ => raise (excErr "Weakening_Stmt_Expression: malformed context")
 ;
 
@@ -90,7 +90,7 @@ fun Weakening_Stmt_Expression (A:Truth.Expression) ((EInject (HA (ApStmt (th, tG
    list-expression form of contexts (Ctx_Expre_id); it had no caller. *)
 
 (** Rule: Weak **)
-fun Ctx_EQuote ctx = EInject (Ctx_t2Expre_tmp ctx);
+fun Ctx_EQuote ctx = EInject (HX ctx);
 
 fun Weak_Stmt_Expression
 (ce:Ctx.Expression)
@@ -99,17 +99,17 @@ fun Weak_Stmt_Expression
 : Stmt.Expression =
   (
   case ce of
-    (EInject (Ctx_t2Expre_tmp (XCtx l))) =>
+    (EInject (HX (XCtx l))) =>
   (
   case se of
     (EInject (HA (ApStmt (th, tGamma, tB)))) =>
   (
   case tGamma of
-   EInject (Ctx_t2Expre_tmp (XCtx C1)) => (
+   EInject (HX (XCtx C1)) => (
     (AStmt_Expression
       (
         th,
-        EInject (Ctx_t2Expre_tmp (XCtx (l @ C1))),
+        EInject (HX (XCtx (l @ C1))),
 (*        EQuote (XCtx (l @ C1)),*)
 
         tB
@@ -125,12 +125,12 @@ fun Weak_Stmt_Expression
 ;
 
 (** Rule: InCtx **)
-fun InCtx_Stmt_Expression (EInject (Ctx_t2Expre_tmp (XCtx l)):Ctx.Expression) (EInject (HA (ApStmt (th, tGamma, tB))):Stmt.Expression) : Stmt.Expression =
+fun InCtx_Stmt_Expression (EInject (HX (XCtx l)):Ctx.Expression) (EInject (HA (ApStmt (th, tGamma, tB))):Stmt.Expression) : Stmt.Expression =
   case tGamma of
-    EInject (Ctx_t2Expre_tmp gamma) => (
+    EInject (HX gamma) => (
       case gamma of
         XCtx C1 =>
-  EInject (HA (ApStmt (th, EInject (Ctx_t2Expre_tmp (XCtx (C1 @ l))), tB))
+  EInject (HA (ApStmt (th, EInject (HX (XCtx (C1 @ l))), tB))
     )
     )
   | _ => raise (excErr "InCtx: malformed statement context (expected active XCtx list)")
@@ -165,8 +165,8 @@ fun Cut_Stmt_Expression
     ERROR "Cut: premises belong to different theories!"
   else
   case (tGamma1, tGamma2) of
-    (EInject (Ctx_t2Expre_tmp gamma1),
-     EInject (Ctx_t2Expre_tmp gamma2)) => (
+    (EInject (HX gamma1),
+     EInject (HX gamma2)) => (
       case (gamma1, gamma2) of
         (XCtx C1, XCtx l2) =>
   let
@@ -232,8 +232,8 @@ fun ImplL_Stmt_Expression
     ERROR "ImplL: premises belong to different theories!"
    else
   case (tGamma1, tGamma2) of
-    (EInject (Ctx_t2Expre_tmp gamma1),
-     EInject (Ctx_t2Expre_tmp gamma2)) => (
+    (EInject (HX gamma1),
+     EInject (HX gamma2)) => (
       case (gamma1, gamma2) of
         (XCtx Ant1, XCtx Ant2) =>
   (case Ant2 of
@@ -262,7 +262,7 @@ fun ImplR_Stmt_Expression
   (EInject (HA (ApStmt (Fau, tGamma, tB))):Stmt.Expression)
   : Stmt.Expression = (EInject (HA (
   case tGamma of
-    EInject (Ctx_t2Expre_tmp gamma) => (
+    EInject (HX gamma) => (
       case gamma of
         XCtx Al => (
   case Al of
@@ -340,9 +340,9 @@ fun OrL_Stmt_Expression
   (case (tg1,tg2) of
     (EInject hg1, EInject hg2) =>
   (case hg1 of
-     (Ctx_t2Expre_tmp (XCtx Ant1)) =>
+     (HX (XCtx Ant1)) =>
   (case hg2 of
-     (Ctx_t2Expre_tmp (XCtx Ant2)) =>
+     (HX (XCtx Ant2)) =>
 
   (case Ant1 of
     [] => ERROR "OrL: There are no assumptions in the Ctx."
@@ -381,7 +381,7 @@ fun And1L_Stmt_Expression
   (case s of
     EInject (HA (ApStmt (wau, tGamma, tKon))) =>
       (case tGamma of
-        EInject (Ctx_t2Expre_tmp (XCtx Ant)) =>
+        EInject (HX (XCtx Ant)) =>
           (case Ant of
             [] => ERROR "And1L: There are no assumptions in the Ctx."
           | tA :: l =>
@@ -403,7 +403,7 @@ fun And2L_Stmt_Expression
   (case s of
     EInject (HA (ApStmt (wau, tGamma, tKon))) =>
       (case tGamma of
-        EInject (Ctx_t2Expre_tmp (XCtx Ant)) =>
+        EInject (HX (XCtx Ant)) =>
           (case Ant of
             [] => ERROR "And2L: There are no assumptions in the Ctx."
           | tB :: l =>
@@ -433,14 +433,14 @@ fun AndR_Stmt_Expression
   (case ps1 of
     (wau1, tGamma1, tKon1) =>
   (case tGamma1 of
-    (EInject (Ctx_t2Expre_tmp (XCtx Ant1))) =>
+    (EInject (HX (XCtx Ant1))) =>
 
   (case s2 of
     (EInject (HA (ApStmt ps2))) =>
   (case ps2 of
     (wau2, tGamma2, tKon2) =>
   (case tGamma2 of
-    (EInject (Ctx_t2Expre_tmp (XCtx Ant2))) =>
+    (EInject (HX (XCtx Ant2))) =>
 
   (
     assert_same_theories "AndR" wau1 wau2;
@@ -470,7 +470,7 @@ fun NegL_Stmt_Expression
   (case ps1 of
     (wau1, tGamma1, tKon1) =>
   (case tGamma1 of
-    (EInject (Ctx_t2Expre_tmp (XCtx Ant1))) =>
+    (EInject (HX (XCtx Ant1))) =>
   (let val eA = tKon1 in
       Stmt_Expression wau1 (Ctx_EQuote (XCtx ((Neg eA)::Ant1))) (Fm_Unquote tf)
   end))))
@@ -491,7 +491,7 @@ fun NegR_Stmt_Expression
   (case ps1 of
     (wau1, tGamma1, tKon1) =>
   (case tGamma1 of
-    (EInject (Ctx_t2Expre_tmp (XCtx Ant1))) =>
+    (EInject (HX (XCtx Ant1))) =>
   (let val eA = tKon1 in
   (case eA of
     EInject (HP (TpBot)) =>
@@ -523,7 +523,7 @@ fun ForaL_Stmt_Expression
   (case ps of
     (wau, tGamma, tBe) =>
   (case tGamma of
-    (EInject (Ctx_t2Expre_tmp (XCtx Atxl))) =>
+    (EInject (HX (XCtx Atxl))) =>
   (case tAe of
     (EInject (HQuote tA)) =>
   (case Truth_Expression_subst va Nat.zero x tA of
@@ -565,7 +565,7 @@ fun ExisR_Stmt_Expression
   (case ps of
     (wau, tGamma, tBe) =>
   (case tGamma of
-    (EInject (Ctx_t2Expre_tmp (XCtx l))) =>
+    (EInject (HX (XCtx l))) =>
   (let val Atx = tBe in
   (case tAe of
     (EInject (HQuote tA)) =>
@@ -607,7 +607,7 @@ fun ForaR_Stmt_Expression
   (case ps of
     (wau, tGamma, tAyxe) =>
   (case tGamma of
-    (EInject (Ctx_t2Expre_tmp (XCtx l))) =>
+    (EInject (HX (XCtx l))) =>
   (let val Ayx = tAyxe in
   (case tAe of
     (EInject (HQuote tA)) =>
@@ -656,7 +656,7 @@ fun ExisL_Stmt_Expression
   (case ps of
     (wau, tGamma, tBe) =>
   (case tGamma of
-    (EInject (Ctx_t2Expre_tmp (XCtx tAyxl))) =>
+    (EInject (HX (XCtx tAyxl))) =>
   (let val tB = tBe in
   (case tAe of
     (EInject (HQuote tA)) =>
@@ -774,7 +774,7 @@ fun Credo_Stmt_Expression
   case GFPrA of
     (EInject (HA (ApStmt ps))) =>
   case ps of
-    (th, (EInject (Ctx_t2Expre_tmp (XCtx l))), (EInject (HP FPrA))) =>
+    (th, (EInject (HX (XCtx l))), (EInject (HP FPrA))) =>
       (
       if (th = Fau) then
         (
@@ -818,9 +818,9 @@ fun MP_Stmt_Expression
   (AtoB:Stmt.Expression)
   : Stmt.Expression =
   case A of
-    (EInject (HA (ApStmt (th, (EInject (Ctx_t2Expre_tmp (XCtx l1))), eFA1)))) =>
+    (EInject (HA (ApStmt (th, (EInject (HX (XCtx l1))), eFA1)))) =>
   case AtoB of
-    (EInject (HA (ApStmt (th1, (EInject (Ctx_t2Expre_tmp (XCtx l2))), eFAtoB)))) =>
+    (EInject (HA (ApStmt (th1, (EInject (HX (XCtx l2))), eFAtoB)))) =>
   if th = th1 then
   (* [WHY] The antecedent may be any formula expression (also ESubst, ELet, EIf or a formula
      variable); before 2026-11-26 it had to be EInject (HP _) and other shapes raised Match.
