@@ -470,6 +470,13 @@ Nonnegative literals compute as successor syntax; at the host integer boundary,
 successor remains symbolic. Primitive $\Nat$ has not been identified with the
 set-theoretic class $\omega$ by this implementation work.
 
+\item[M4. Strong sums and propositional $\exists$.] The library helper
+\code{Exists} already calls \code{DependentEval.existsP}, the impredicative
+encoding in Section~\ref{sec:sig}. Explicit strong sums remain as data types;
+over $\Class$ they lie in $\Type1$, not $\Prop$. The two constructions must not
+be identified: a proof of the encoded existential does not provide the strong
+sum's witness projection.
+
 \end{description}
 
 \subsection{Open}
@@ -486,15 +493,9 @@ crosses from $\Prop$ to $\Type1$ any more. \emph{Fixed 2026-12-03:} the pair is 
 definition $\mathsf{Pair}\,a\,b := \mathsf{DunaevPair}\,a\,b$ instead of a rewrite inside
 \code{eval}, and the load-time check also requires distinct names, no free variables besides the
 parameters, and no definition depending on itself, directly or through others (so every
-definition is an abbreviation and unfolding terminates). The table itself stays in the trusted
-source.
-
-\item[\textbf{M4.}] \textbf{Strong sums and propositional $\exists$.} The library helper
-\code{Exists} already calls \code{DependentEval.existsP}, the impredicative
-encoding in Section~\ref{sec:sig}. Explicit strong sums remain as data types;
-over $\Class$ they lie in $\Type1$, not $\Prop$. The two constructions must not
-be identified: a proof of the encoded existential does not provide the strong
-sum's witness projection.
+definition is an abbreviation and unfolding terminates). This was the decided step (\#8133).
+\emph{Still open:} the table itself stays in the trusted source; in the model, definitions are
+declared constants of the signature.
 
 \item[\textbf{M7.}] \textbf{The \code{.nbg} front end is untrusted code.} \code{NBGCompiler} infers types for
 \code{.nbg} and bridge proofs; every such proof is elaborated into a term of this calculus (a
@@ -534,9 +535,9 @@ accepted result and says nothing about validity of the requested judgment.
 These executable bounds do not prove normalization or establish self-hosting.
 
 \section{Decided order of work}
-The operator's order of 2026-12-03 was M1, M2, M3, M5, then M4. M2, M3 and M5 are done. What is
-left: M1 (the table of definitions is still part of the trusted source), M4 (one existential for
-propositions everywhere) and M7 (low priority). Unrestricted delta normalization is not promised,
+The operator's order of 2026-12-03 was M1, M2, M3, M5, then M4. M2, M3, M4 and M5 are done, and
+so is the decided step of M1 (\#8133). What is left: the table of definitions is still part of
+the trusted source (M1), and M7 (low priority). Unrestricted delta normalization is not promised,
 and the semantic and canonicity obligations stay open.
 
 \end{document}

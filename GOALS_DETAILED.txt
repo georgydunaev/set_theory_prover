@@ -122,12 +122,12 @@ implementation departs from the model" says so, with a reason.
 
 Where we are. MKTD1 article: open departures D4 (in progress), D8 (first step done) and D12
 (the conditional, waits for the operator); intended differences, with reasons, D2, D5 and D7.
-MKTD2 article: M2, M3 and M5 are fixed; open M1, M4 and M7; intended difference M6. D1, D3, D6,
+MKTD2 article: M2, M3, M4 and M5 are fixed and the decided step of M1 is done; open are the
+rest of M1 (the table of definitions is in the trusted source) and M7; intended difference M6. D1, D3, D6,
 D9, D10 and D11 are fixed (docs/decisions.txt, "departures"). The article lists are the source;
 this paragraph only summarises them.
 
-Next steps. For MKTD1, finish D4 (definition parameters). For MKTD2, M1 (the table of
-definitions leaves the trusted source) and M4 (one weak existential for propositions).
+Next steps. For MKTD1, finish D4 (definition parameters). For MKTD2, the rest of M1.
 
 How to tell it is achieved.
   - The "Open" lists in both articles are empty; every former item is removed from the code or
