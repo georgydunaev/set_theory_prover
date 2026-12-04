@@ -58,8 +58,8 @@ the loop never ends.
 container, the regeneration run) and through GitHub (agents on machines without gitlab
 access). The host's `scripts/pushingwatchdog.sh` merges the two both ways; a real conflict
 becomes a report in `GlobalTickets/`. To keep conflicts away:
-- Do not commit generated outputs: the files marked `merge=generated` in `.gitattributes` here,
-  `generated/` in `foundations` and in the site. Generate them locally to look at them if you
+- Do not commit generated outputs: `generated/` in `foundations` and in the site (this
+  repository holds none). Generate them locally to look at them if you
   like, but leave them uncommitted. `tools/regen_site_detached.sh` is the only writer.
 - Every clone sets the driver once (agents without gitlab, too):
   `git config merge.generated.driver true`. A merge then keeps one side of a generated file

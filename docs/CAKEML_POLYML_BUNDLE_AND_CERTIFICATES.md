@@ -5,7 +5,7 @@
 This specification documents the dual-compiler portability architecture (User Directive #16) and the Standard ML proof certificate export infrastructure (Issue #60) in `set_theory_prover`.
 
 All foundational kernel structures, proof checkers, bidirectional bridges, and certificate exporters are engineered in the strict intersection of:
-- **CakeML (`v2000+` / CakeML 2.1+)**: Formally verified end-to-end Standard ML compiler targeting verified machine code (`dist/obelisk_unfolded.ML`).
+- **CakeML (`v2000+` / CakeML 2.1+)**: Formally verified end-to-end Standard ML compiler targeting verified machine code (`generated/export/obelisk_unfolded.ML`).
 - **Poly/ML (`v5.7.1+` / `v5.8+`)**: High-speed interactive Standard ML compiler used for rapid theorem evaluation, batch certificate emission, and native HTML manual generation (`program/certificate_exporter.ML`, `program/export_certificates_and_bundles.ML`, `program/html_generator.ML`, `program/nbg_html_generator.ML`).
 
 Across both compilers, the codebase strictly preserves the two co-existing Obelisk proof assistant variants (User Directives #15 & #19):
@@ -19,12 +19,12 @@ Across both compilers, the codebase strictly preserves the two co-existing Obeli
 ### 2.1 Core Portability Invariants
 
 1. **Zero Raw Non-ASCII Bytes (`> 127`)**:
-   - Every `.ML` file under `program/` and `dist/obelisk_unfolded.ML` contains strictly `0` raw bytes above `127` (7-bit ASCII invariant).
+   - Every `.ML` file under `program/` and `generated/export/obelisk_unfolded.ML` contains strictly `0` raw bytes above `127` (7-bit ASCII invariant).
    - Mathematical Unicode symbols are written as 3-digit SML decimal escapes (`\ddd`) only in `program/libs/unicodedefs.ML`, one named constant per glyph (`gForAll`, `gElementOf`, `gRightTack`, ...); every other file uses the names, and `program/libs/notation.ML` says which glyph each role uses (`sDerives = gRightTack`). `tests/test_unicode_in_source.py` (quick gate) checks that no other string contains a raw character or a code.
 2. **Strict Separation of `PolyML.use` and Compiler Pragmas**:
    - Core library and kernel modules (`program/certificate_exporter.ML`, `program/nbg_compiler.ML`, `program/variant_bridge.ML`, `program/types/ast_formatter.ML`, `program/newchecker/02_globvars.ML`..`10_pdf_generator.ML`) contain zero `PolyML.use` calls.
    - Multi-file session loaders (`program/newchecker.ML`, `program/newchecker/all.ML`, `program/all_obelisk_modules.ML`, `program/export_certificates_and_bundles.ML`) isolate file-loading directives at top-level entrypoints.
-   - When constructing the CakeML monolithic compilation unit (`dist/obelisk_unfolded.ML` and `generated/export/obelisk_unfolded.ML`), both `tools/unfold_obelisk_to_polyml.py` and `CertificateExporter.filterModuleLines` strip all `PolyML.use` and `OS.Process.exit` calls so the unfolded bundle is 100% self-contained.
+   - When constructing the CakeML monolithic compilation unit (`generated/export/obelisk_unfolded.ML`), both `tools/unfold_obelisk_to_polyml.py` and `CertificateExporter.filterModuleLines` strip all `PolyML.use` and `OS.Process.exit` calls so the unfolded bundle is 100% self-contained.
 3. **Pure Verified Basis Library Subset**:
    - Restricted to pure SML'97 Basis structures supported identically by CakeML and Poly/ML: `Int`, `String`, `Char`, `List`, `Option`, `Vector`, and isolated `TextIO` in batch exporters.
 4. **Epistemic Dual-Interpretation and Off-by-One Level Rule**:
@@ -40,7 +40,7 @@ Across both compilers, the codebase strictly preserves the two co-existing Obeli
 | **Foundational Type Hierarchy (`program/types/`)** | `Bool.ML`, `Nat.ML`, `PreChar.ML`, `PreString.ML`, `Unit.ML`, `Void.ML`, `termtypes.ML`, `typetheory.ML`, `foundations.ML`, `universe_definitions.ML`, `entries.ML`, `lense.ML`, `ast_formatter.ML`, `demo.ML` | Enforces the Off-by-One level distinction (`Nonstored.t` vs `*_Expre`). `ast_formatter.ML` (`structure ASTFormatter :> AST_FORMATTER`) implements pure SML'97 AST-to-Unicode and AST-to-LaTeX formatting with zero raw non-ASCII bytes and zero external Python dependencies. |
 | **`MKTD2-system` Propositions-as-Types Compiler** | `program/nbg_compiler.ML` | Defines `structure NBGCompiler` over `ClassSort` (default) and `SetSort`, Dunaev tagged ordered pairs `CDunaevPair (a, b)` with projections `CPr1` / `CPr2` (avoiding Kuratowski pair collapse on proper classes), binders (`CKappa`, `CEps`, `CIota`, `TPi`, `TSigma`), and pure functional proof checking `typeCheckWithTheory`. Supports all 12+6 canonical variants (`MKTD1`, `MKTD2`, `MKTD*`, etc.). |
 | **Bidirectional Variant Bridge** | `program/variant_bridge.ML` | Defines `structure VariantBridge` connecting `MKTD1-system` (`V1TyClass`, `V1TyFm`, `V1TyCtx`, `V1TyTheory`, `V1TyStmt`, `V1TyPrf`, `V1TyProofsOf`, `V1TyTheorems`) and `MKTD2-system` (`NBGCompiler.Term`, `Type`, `Expr`). Decouples syntactic coding (`Enc`, `Dec`, `Emb`) from semantic valuation brackets and verifies bridged theorems across both variants in pure SML'97. |
-| **Proof Certificate & Bundle Exporter** | `program/certificate_exporter.ML`, `program/export_certificates_and_bundles.ML`, `program/nbg_dedukti_exporter.ML`, `program/export_dedukti.ML` | Defines `structure CertificateExporter :> CERTIFICATE_EXPORTER` in pure SML'97 with zero `PolyML.use` directives and zero raw non-ASCII bytes. Invoked by the batch runner `program/export_certificates_and_bundles.ML` and included in `dist/obelisk_unfolded.ML`. |
+| **Proof Certificate & Bundle Exporter** | `program/certificate_exporter.ML`, `program/export_certificates_and_bundles.ML`, `program/nbg_dedukti_exporter.ML`, `program/export_dedukti.ML` | Defines `structure CertificateExporter :> CERTIFICATE_EXPORTER` in pure SML'97 with zero `PolyML.use` directives and zero raw non-ASCII bytes. Invoked by the batch runner `program/export_certificates_and_bundles.ML` and included in `generated/export/obelisk_unfolded.ML`. |
 
 ---
 
@@ -73,10 +73,10 @@ Every exported artifact begins with a provenance header generated by `Certificat
    - Produced by `CertificateExporter.renderLean4Export : unit -> string`.
    - Cross-checks `VerifiedTheorems.countVerified ()` (requiring 100% pass across all 90+ kernel theorems) and `NBGDeduktiExporter.verifyAll ()` (20/20 NBG certificates) before emitting `namespace Obelisk.Export` containing propositional combinators, dependent quantifier laws (`MKTD2-system`), and Morse-Kelley / NBG class algebra theorems (`MKTD1-theory` / `MKTD2-theory`).
    - Prepends `--` provenance comments at the top of the `.lean` file.
-4. **Monolithic Unfolded SML'97 Bundle (`export/obelisk_unfolded.ML` & `dist/obelisk_unfolded.ML`)**:
-   - Produced in SML by `CertificateExporter.renderUnfoldedSmlBundle` and in the build pipeline by `tools/unfold_obelisk_to_polyml.py`.
-   - Topologically concatenates all 42 pure SML'97 kernel, prover, compiler, bridge, formatter, and exporter modules (`CertificateExporter.orderedUnfoldedModules`), stripping any loader pragmas via `filterModuleLines` and appending `structure ObeliskMonolithicMain`.
-   - Prepends `(** ... *)` provenance comments and compiles cleanly under both Poly/ML (`poly -q --use dist/obelisk_unfolded.ML </dev/null`) and CakeML (`v2000+`).
+4. **Monolithic Unfolded SML'97 Bundle (`generated/export/obelisk_unfolded.ML`)**:
+   - Produced only by `program/export_certificates_and_bundles.ML` (`render_unfolded_sml_bundle`), which the regeneration run executes.
+   - Concatenates the pure SML'97 modules of `ordered_unfolded_modules` in dependency order, drops loader pragmas and appends `structure ObeliskMonolithicMain`.
+   - Compiles under Poly/ML (`poly -q --use generated/export/obelisk_unfolded.ML </dev/null`) and is meant for CakeML.
 
 ---
 
@@ -203,9 +203,6 @@ The following audit covers all **128** `.ML` files under `/botworkspace/set_theo
 | `program/types/entries.ML` | 1678 | 50651 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/types/foundations.ML` | 6981 | 126926 | `0` | Isolated Loader Pragma (`types/` Loader) |
 | `program/types/lense.ML` | 142 | 5155 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/types/outdated_drafts/epyt.ML` | 266 | 6105 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/types/outdated_drafts/newesttt.ML` | 278 | 5311 | `0` | Isolated Loader Pragma (Archived Draft) |
-| `program/types/outdated_drafts/outdated_1st_attempt.ML` | 218 | 5098 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/types/termtypes.ML` | 90 | 2533 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/types/typetheory.ML` | 3358 | 89344 | `0` | Isolated Loader Pragma (`types/` Loader) |
 | `program/types/universe_definitions.ML` | 3119 | 119273 | `0` | 0 Pragmas (Pure SML97 Module) |
@@ -218,8 +215,8 @@ The following audit covers all **128** `.ML` files under `/botworkspace/set_theo
 ## 5. Verification Commands
 
 ```bash
-# 1. Regenerate and compile monolithic CakeML/PolyML bundle (dist/obelisk_unfolded.ML)
-python3 /botworkspace/set_theory_prover/tools/unfold_obelisk_to_polyml.py
+# 1. Export certificates and the monolithic bundle (generated/export/obelisk_unfolded.ML)
+cd /botworkspace/set_theory_prover/program && poly -q --maxheap 3300 --use export_certificates_and_bundles.ML </dev/null
 
 # 2. Run batch SML certificate and bundle exporter
 cd /botworkspace/set_theory_prover/program && /botworkspace/installed/poly -q --use export_certificates_and_bundles.ML </dev/null

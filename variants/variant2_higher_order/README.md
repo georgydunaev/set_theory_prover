@@ -109,7 +109,7 @@ To run the standalone MKTD2 verification suite (and its translation bridge to MK
 ```bash
 poly -q --use /botworkspace/set_theory_prover/variants/variant2_higher_order/higher_order_assistant.ML
 ```
-To unfold and verify the entire 11,000-line monolithic MKTD2 + Bridge compilation unit:
+To export the monolithic MKTD2 + bridge compilation unit (`generated/export/obelisk_unfolded.ML`):
 ```bash
-python3 /botworkspace/set_theory_prover/tools/unfold_obelisk_to_polyml.py
+cd /botworkspace/set_theory_prover/program && poly -q --maxheap 3300 --use export_certificates_and_bundles.ML </dev/null
 ```

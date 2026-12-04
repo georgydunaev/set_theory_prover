@@ -13,8 +13,9 @@ import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
-DIST_DIR = os.path.join(REPO_DIR, "dist")
-UNFOLDED_ML = os.path.join(DIST_DIR, "obelisk_unfolded.ML")
+SITE_GENERATED = os.path.join(REPO_DIR, "..", "obeliskproofassistant.github.io", "generated")
+# Written by program/export_certificates_and_bundles.ML (tools/regen_site_detached.sh).
+UNFOLDED_ML = os.path.join(SITE_GENERATED, "export", "obelisk_unfolded.ML")
 sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
 from run_ml_safe import get_poly_bin, run_ml_safe
 POLY_BIN = get_poly_bin()
@@ -41,13 +42,7 @@ class TestCakeMLPolyMLCompatibility(unittest.TestCase):
                 f"File {fpath} contains {len(non_ascii)} raw non-ASCII bytes. CakeML and PolyML 5.7.1 require strict ASCII escapes.")
 
     def test_monolithic_unfolded_no_polyml_use(self):
-        """CakeML target dist/obelisk_unfolded.ML must contain zero PolyML.use pragmas."""
-        if not os.path.exists(UNFOLDED_ML):
-            # Generate it if missing
-            sys.path.insert(0, os.path.join(REPO_DIR, "tools"))
-            from unfold_obelisk_to_polyml import generate_monolithic_polyml
-            generate_monolithic_polyml(UNFOLDED_ML)
-
+        """The CakeML target generated/export/obelisk_unfolded.ML must contain no PolyML.use pragma."""
         self.assertTrue(os.path.isfile(UNFOLDED_ML))
         with open(UNFOLDED_ML, "r", encoding="utf-8") as f:
             content = f.read()
@@ -55,7 +50,7 @@ class TestCakeMLPolyMLCompatibility(unittest.TestCase):
         # Check no active PolyML.use
         active_uses = re.findall(r'^\s*PolyML\.use\s+"[^"]+"', content, re.MULTILINE)
         self.assertEqual(len(active_uses), 0,
-            f"dist/obelisk_unfolded.ML must be self-contained for CakeML, but found active PolyML.use: {active_uses}")
+            f"generated/export/obelisk_unfolded.ML must be self-contained for CakeML, but found active PolyML.use: {active_uses}")
 
     def test_polyml_compiles_unfolded_cleanly(self):
         """Verifies that PolyML evaluates the CakeML monolithic compilation unit without errors."""
@@ -66,9 +61,7 @@ class TestCakeMLPolyMLCompatibility(unittest.TestCase):
 
     def test_dual_notation_in_database(self):
         """Verifies that theory database sections and entry counts match program/types/order_sec*.txt."""
-        db_path = os.path.join(REPO_DIR, "data", "theory_db_raw.json")
-        if not os.path.isfile(db_path):
-            db_path = os.path.join(REPO_DIR, "data", "theory_database.json")
+        db_path = os.path.join(SITE_GENERATED, "theory_db.json")
         self.assertTrue(os.path.isfile(db_path))
         import json
         with open(db_path, "r", encoding="utf-8") as f:

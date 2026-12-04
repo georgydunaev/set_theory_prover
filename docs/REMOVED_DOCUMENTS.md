@@ -193,3 +193,19 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 2026-12-04 (#8120): 768 ticket snapshots of closed or never-filed tickets moved from `tickets/` to `archive/tickets/`, and `settickets/` (51 files) to `archive/settickets/`. `tickets/` keeps its README, the snapshots of open GitLab issues and Astra's `local-2026-12-03-*.md` files (triaged "Keep" in ASTRA-10). Later the same day the snapshots of the closed issues #8120 and #8128 followed; the local GitLab server no longer writes snapshots and archives a snapshot when its issue is closed.
 
 2026-12-04 (#8119 step 4): the untrusted toy illustration `IncompletenessMechanization` (lines 18-1443 of `program/incompleteness.ML`, its own formula type, loaded by nothing outside the file, no load-time checks) moved to `archive/incompleteness_toy_illustration_2026-12-04.ML`; the functor `IncompletenessMKTD1KernelFn` stays in `program/incompleteness.ML`.
+
+## 2026-12-04: copies and dead drafts
+- `books/output.txt`, `data/theory_db_raw.json`, `data/theory_database.json`, `dist/obelisk_catalog.html`:
+  copies of `generated/mktd1_entries.txt`, `generated/theory_db.json` and `generated/mktd1_entries.html`
+  that the export also wrote into this repository. The export no longer writes them; read the site's `generated/`.
+- `generated/data/nbg_library.json` (site): copy of `generated/nbg_library.json`; the export deletes it.
+- `program/types/outdated_drafts/` (`epyt.ML`, `newesttt.ML`, `outdated_1st_attempt.ML`, README): early
+  type-theory drafts, superseded by `program/types/`; nothing loaded them.
+- `books/output.pdf`: PDF from the retired Python catalog pipeline (operator 2026-12-04).
+- `tools/unfold_obelisk_to_polyml.py` (now `archive/tools/`), `tests/test_unfolding.py` and
+  `tests/test_unfold_runner.py` (now `archive/tests/`), `dist/` (`obelisk_unfolded.ML`,
+  `obelisk_catalog.html`, `nbg_compiler_certificates.lp`): the Python producer of the unfolded SML bundle. The
+  bundle has one producer, `program/export_certificates_and_bundles.ML`, which writes
+  `generated/export/obelisk_unfolded.ML` and now runs in every regeneration (operator 2026-12-04).
+- From `program/certificate_exporter.ML`: the copies of the Lambdapi, Lean, bundle and README renderers
+  and the unused `exportAllToDir`; the file keeps the recursion check report only.

@@ -193,7 +193,7 @@ else
     def test_nbg_compiler_decidable_side_conditions_and_meta_quotation(self):
         """Verify NBGCompiler.check_nfv, check_ffi, eval_side_condition, and NBGSurfaceCompiler << ... >> / Holds."""
         sml = f"""
-PolyML.use "{REPO_ROOT / 'dist' / 'obelisk_unfolded.ML'}";
+PolyML.use "{REPO_ROOT.parent / 'obeliskproofassistant.github.io' / 'generated' / 'export' / 'obelisk_unfolded.ML'}";
 open NBGCompiler;
 
 (* 1. check_nfv & check_ffi *)
@@ -259,7 +259,7 @@ val _ = print ("CONEC_STR=" ^ s_conec ^ "\\n");
         self.assertIn("(𝘍,[]⊢‹𝘍,Γ⊢𝛗›)—→(𝘍,Γ⊢𝛗)", clean_out)
 
         sml_vt = f"""
-PolyML.use "{REPO_ROOT / 'dist' / 'obelisk_unfolded.ML'}";
+PolyML.use "{REPO_ROOT.parent / 'obeliskproofassistant.github.io' / 'generated' / 'export' / 'obelisk_unfolded.ML'}";
 val counts = VerifiedTheorems.countProofKinds ();
 val results = VerifiedTheorems.verifyAll ();
 val allOk = List.all (fn r => case r of VerifiedTheorems.Verified _ => true | _ => false) results;

@@ -12,10 +12,11 @@
 # The worker, detached:
 #   1. waits for its turn (one run at a time; see POLY_LOCK below for memory);
 #   2. resets each clone to the newest gitlab/main;
-#   3. runs tools/verify_kernels.sh [--full] and program/export_theory_db.ML in the clone;
+#   3. runs tools/verify_kernels.sh [--full], program/export_theory_db.ML and
+#      program/export_certificates_and_bundles.ML in the clone;
 #   4. runs tools/check_references.py and the site's link checker;
 #   5. if everything passed: commits the generated outputs (site generated/, foundations
-#      generated/, this repository's EXPORT_OUTPUTS) as "Regenerate site from set_theory_prover
+#      generated/; this repository holds none) as "Regenerate site from set_theory_prover
 #      <sha>" and pushes them to gitlab (rebasing over newer pushes). The working repositories
 #      in /botworkspace receive them with the usual pull.
 # Nothing in /botworkspace/<repo> is read or locked, so editing and committing go on meanwhile.
@@ -133,9 +134,6 @@ done
 [ -e "${T}/georgydunaev.github.io" ] || ln -s "${WS}/georgydunaev.github.io" "${T}/georgydunaev.github.io"
 
 S="${T}/set_theory_prover"
-# Tracked files of set_theory_prover that export_theory_db.ML rewrites (.gitattributes).
-mapfile -t EXPORT_OUTPUTS < <(git -C "${S}" ls-files ':(attr:merge=generated)')
-[ "${#EXPORT_OUTPUTS[@]}" -gt 0 ] || finish "FAIL no merge=generated files in set_theory_prover/.gitattributes" 1
 SHA="$(git -C "${S}" rev-parse HEAD)"; SHORT="${SHA:0:7}"
 SUBJECT="$(git -C "${S}" log -1 --format=%s)"
 case "${SUBJECT}" in
@@ -156,6 +154,8 @@ timeout 900 bash "${S}/tools/verify_kernels.sh" "${MODE}" || finish "FAIL gate" 
 status "RUNNING export on ${SHORT}"
 (cd "${S}/program" && timeout 900 poly -q --maxheap 3300 --use export_theory_db.ML </dev/null) \
   || finish "FAIL export" 1
+(cd "${S}/program" && timeout 600 poly -q --maxheap 3300 --use export_certificates_and_bundles.ML </dev/null) \
+  || finish "FAIL bundle export" 1
 # [WHY] The remaining steps use little memory; let a foreground gate start now.
 exec 8>&-
 
@@ -163,7 +163,7 @@ status "RUNNING checks"
 CHECKS=ok
 python3 "${S}/tools/check_references.py" --quiet || CHECKS="references flagged"
 python3 "${T}/obeliskproofassistant.github.io/tools/check_html_links.py" || CHECKS="${CHECKS}; links flagged"
-OTHER="$(git -C "${S}" status --porcelain | grep -v -F -f <(printf ' %s\n' "${EXPORT_OUTPUTS[@]}") || true)"
+OTHER="$(git -C "${S}" status --porcelain)"
 [ -n "${OTHER}" ] && echo "${OTHER}" > "${RUN}/other_changes.txt"
 [ "${CHECKS}" = ok ] || finish "FAIL checks: ${CHECKS} (nothing committed)" 1
 
@@ -187,7 +187,6 @@ commit_push() {   # <repo> <paths...>
 }
 commit_push obeliskproofassistant.github.io generated || finish "FAIL commit/push site" 1
 commit_push foundations generated || finish "FAIL commit/push foundations" 1
-commit_push set_theory_prover "${EXPORT_OUTPUTS[@]}" || finish "FAIL commit/push set_theory_prover" 1
 
 EXTRA=""
 [ -n "${OTHER}" ] && EXTRA=" (other files changed in the clone: other_changes.txt)"

@@ -2,7 +2,7 @@
 
 (* Dedicated SML Theory Database Exporter Utility                            *)
 (* Exports structured theory database JSON records for both MKTD1-system     *)
-(* (theory_db_raw.json) and MKTD2-system (nbg_library.json) directly from    *)
+(* (generated/theory_db.json) and MKTD2-system (generated/nbg_library.json) *)
 (* SML ASTs without requiring Python or manual edits.                        *)
 (* Fulfills User Directives #15, #17, and #19 (MKTD1 / MKTD2 taxonomy).      *)
 (* Usage: cd set_theory_prover/program && poly -q --use export_theory_db.ML  *)
@@ -81,5 +81,5 @@ val _ =
 
 val _ = print "\n[STP EXPORT] ================================================================\n";
 val _ = print "[STP EXPORT] SML Theory Database Export Completed Successfully (MKTD1-system & MKTD2-system).\n";
-val _ = print "[STP EXPORT] Generated: data/theory_db_raw.json & data/nbg_library.json\n";
+val _ = print "[STP EXPORT] Generated: generated/theory_db.json & generated/nbg_library.json\n";
 val _ = print "[STP EXPORT] ================================================================\n\n";

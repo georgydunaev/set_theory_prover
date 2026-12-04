@@ -117,19 +117,15 @@ echo -e "\n${BOLD}[5/6] Ensuring Directory Structure & File Permissions...${RESE
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SITE_DIR="/botworkspace/obeliskproofassistant.github.io"
 
-mkdir -p "${SCRIPT_DIR}/data" "${SCRIPT_DIR}/books" "${SCRIPT_DIR}/dist"
-mkdir -p "${SITE_DIR}/data"
+mkdir -p "${SCRIPT_DIR}/data" "${SCRIPT_DIR}/books"
 
 # Make helper scripts executable
 chmod +x "${SCRIPT_DIR}/install.sh" 2>/dev/null || true
 if [ -f "${SCRIPT_DIR}/build.sh" ]; then
     chmod +x "${SCRIPT_DIR}/build.sh" 2>/dev/null || true
 fi
-if [ -f "/botworkspace/tools/systematic_catalog_generator.py" ]; then
-    chmod +x "/botworkspace/tools/systematic_catalog_generator.py" 2>/dev/null || true
-fi
 
-echo -e "  ✓ Directories verified: data/, books/, dist/"
+echo -e "  ✓ Directories verified: data/, books/"
 
 # ------------------------------------------------------------------------------
 # 6. Verification Summary
@@ -139,6 +135,6 @@ echo -e "${BOLD}${GREEN}========================================================
 echo -e "${BOLD}${GREEN}✓ All Obelisk dependencies and runtime engines are ready.${RESET}"
 echo -e "${BOLD}${GREEN}====================================================================${RESET}"
 echo -e "Next steps:"
-echo -e "  - Run the build script to compile the catalog and PDFs: ${CYAN}bash build.sh${RESET}"
+echo -e "  - Run the build script (kernel checks, generated pages, tests): ${CYAN}bash build.sh${RESET}"
 echo -e "  - Read the workflow and layout:                          ${CYAN}cat PROJECT.dev.md${RESET}"
 echo -e ""

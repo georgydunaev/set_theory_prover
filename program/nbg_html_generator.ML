@@ -814,7 +814,6 @@ val _ =
     val _ = remove_generated "variant2.md"
     val _ = remove_generated "variant2.txt"
     val _ = write_both "nbg_library.json" json_str
-    val _ = (write_both "data/nbg_library.json" json_str handle _ => ())
     val _ = print ("Successfully generated obeliskproofassistant.github.io/generated/{nbg_library.html,nbg_library.md,nbg_library.txt,nbg_library.json} (" ^ stats_summary ^ ")\n")
   in
     ()

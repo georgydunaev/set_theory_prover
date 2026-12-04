@@ -780,8 +780,10 @@ def cmd_export_lp(input_nbg: Optional[str] = None, output_lp: Optional[str] = No
 
 
 def cmd_bundle() -> int:
-    unfold_script = os.path.join(TOOLS_DIR, "unfold_obelisk_to_polyml.py")
-    proc = subprocess.run([sys.executable, unfold_script], text=True)
+    # [WHY] The bundle has one producer, the SML exporter; it writes generated/export/obelisk_unfolded.ML.
+    proc = subprocess.run([find_poly_binary(), "-q", "--maxheap", "3300", "--use",
+                           "export_certificates_and_bundles.ML"],
+                          cwd=os.path.join(REPO_DIR, "program"), stdin=subprocess.DEVNULL, text=True)
     return proc.returncode
 
 
@@ -921,7 +923,7 @@ def run_interactive_repl(input_stream=None):
   :quote <schema> [Theory] Instantiate a Stage III quoted schema under Tarski stratification
   :status                  Show environment, Poly/ML engine, and kernel diagnostic status
   :test                    Run automated kernel verification test suite
-  :build                   Build & verify monolithic unfolded kernel dist/obelisk_unfolded.ML""")
+  :build                   Export certificates and the unfolded bundle generated/export/obelisk_unfolded.ML""")
             continue
 
         if cmd == ":list":
@@ -1007,8 +1009,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_lp.add_argument("--input", default=None, help="Optional input .nbg file (defaults to built-in NBG stdlib)")
     p_lp.add_argument("--output", default=None, help="Output .lp path")
 
-    sub.add_parser("bundle", help="Build and verify single-file unfolded monolith dist/obelisk_unfolded.ML")
-    sub.add_parser("build", help="Alias for 'bundle': compile unfolded monolith dist/obelisk_unfolded.ML")
+    sub.add_parser("bundle", help="Export certificates and the unfolded bundle generated/export/obelisk_unfolded.ML")
+    sub.add_parser("build", help="Alias for 'bundle'")
 
     p_status = sub.add_parser("status", help="Show proof assistant environment, Poly/ML engine, and kernel status")
     p_status.add_argument("--json", action="store_true", help="Output machine-readable JSON")
@@ -1035,7 +1037,7 @@ def print_welcome_guide():
     print("  test [filter]        Run the automated test suite in tests/")
     print("  list [--category]    List theorem candidates & Stage III quotation schemas")
     print("  demo                 Run full 3-stage Poly/ML verification suite")
-    print("  bundle / build       Build and verify single-file monolith dist/obelisk_unfolded.ML\n")
+    print("  bundle / build       Export the unfolded bundle generated/export/obelisk_unfolded.ML\n")
     print("Run 'obelisk --help' for all commands and options.")
 
 

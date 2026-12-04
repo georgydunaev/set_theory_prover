@@ -33,10 +33,10 @@ To ensure 100% cross-compilation between CakeML and Poly/ML, adhere to the follo
   - Keep compiler-specific directives exclusively in outer session wrappers (`interactive.ML`, `botharness.py`).
   - Kernel and library code must consist solely of standard SML'97 declarations (`datatype`, `type`, `val`, `fun`, `structure`, `signature`, `functor`, `exception`).
 
-### Rule 3: Monolithic Source Unfolding for CakeML (`dist/obelisk_unfolded.ML`)
+### Rule 3: Monolithic Source Unfolding for CakeML (`generated/export/obelisk_unfolded.ML`)
 - CakeML compilers process self-contained source units without relying on filesystem-dependent `use` directives.
-- Use `python3 /botworkspace/set_theory_prover/tools/unfold_obelisk_to_polyml.py` to topologically sort and concatenate all modules into `dist/obelisk_unfolded.ML`.
-- Both CakeML and Poly/ML compile `dist/obelisk_unfolded.ML` without external dependencies.
+- `program/export_certificates_and_bundles.ML` concatenates the modules of `ordered_unfolded_modules` into the site's `generated/export/obelisk_unfolded.ML`; the regeneration run (`tools/regen_site_detached.sh`) runs it.
+- Both CakeML and Poly/ML compile the bundle without external dependencies.
 
 ### Rule 4: Disciplined Basis Library Subset
 - Restrict standard library calls to the pure, verified CakeML subset:
@@ -100,8 +100,8 @@ Run the automated compatibility suite before pushing:
 cd /botworkspace/set_theory_prover/program && /botworkspace/installed/poly -q --use newchecker.ML </dev/null
 cd /botworkspace/set_theory_prover/program && /botworkspace/installed/poly -q --use html_generator.ML </dev/null
 
-# 2. Verify monolithic unfolding for CakeML
-python3 /botworkspace/set_theory_prover/tools/unfold_obelisk_to_polyml.py
+# 2. Export the monolithic bundle for CakeML
+cd /botworkspace/set_theory_prover/program && poly -q --maxheap 3300 --use export_certificates_and_bundles.ML </dev/null
 
 # 3. Run CakeML & PolyML cross-compatibility unit tests
 python3 -m unittest discover -s /botworkspace/set_theory_prover/tests -p "test_cakeml_compatibility.py"

@@ -158,7 +158,7 @@ class TestNBGCompiler(unittest.TestCase):
 
     def test_nbg_standard_library_modules_in_polyml(self):
         """Verifies the expanded NBG standard library modules (regularity, set algebra, power, functions)."""
-        unfolded_path = os.path.join(REPO_DIR, "dist", "obelisk_unfolded.ML")
+        unfolded_path = os.path.join(REPO_DIR, "..", "obeliskproofassistant.github.io", "generated", "export", "obelisk_unfolded.ML")
         self.assertTrue(os.path.isfile(unfolded_path))
         sml_script = f"""
         use "{unfolded_path}";

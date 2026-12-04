@@ -60,7 +60,6 @@ For compilation checks and a portable combined source file:
 
 ```bash
 python3 tools/run_ml_safe.py --check-all --timeout 120
-python3 tools/unfold_obelisk_to_polyml.py --output /tmp/obelisk.ML --timeout 120
 ```
 
 The runner reports missing compilers, timeouts and incomplete loads as failures.

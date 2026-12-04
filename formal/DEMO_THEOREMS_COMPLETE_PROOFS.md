@@ -298,4 +298,4 @@ Every theorem listed above is mapped to an exact, type-checked proof term in Pol
 | `thm_61_upair_def` | `Forall a b z. z in {a, b} <-> z = a \/ z = b` | `Const "plan_upair"` |
 | `thm_62_russell_not_set`| `~ exists R. Set(R) /\ (forall x. x in R <-> Set(x) /\ ~ x in x)` | `Lam ("hExists", ..., App (App (App (ax_russell_diagonal, R), hSet), hDefInst))` |
 
-All 62 terms are certified terminating, capture-avoiding, and sound under `program/types/foundations.ML` and `dist/obelisk_unfolded.ML`. Dedukti proof certificates independently verified under the de Bruijn criterion (`export/obelisk_theorems.lp`).
+All 62 terms are certified terminating, capture-avoiding, and sound under `program/types/foundations.ML` and `generated/export/obelisk_unfolded.ML`. Dedukti proof certificates independently verified under the de Bruijn criterion (`export/obelisk_theorems.lp`).

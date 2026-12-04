@@ -2704,7 +2704,8 @@ fun remove_generated rel_path =
 val retired_outputs = [
   "output.html", "output.txt", "variant1.html", "variant1.md", "variant1.txt",
   "data/theory_db_raw.json", "data/theory_database.json",
-  "manual.html", "manual.md", "manual.txt", "manual_top.html", "manual_the_rest.html"];
+  "manual.html", "manual.md", "manual.txt", "manual_top.html", "manual_the_rest.html",
+  "data/nbg_library.json"];
 
 fun prune_unwritten_in dir =
   let
@@ -2935,18 +2936,6 @@ val _ =
     val _ = write_both "theory_db.json" full_json
     val _ = List.app remove_generated retired_outputs
     val _ =
-      case generated_out_dir_override of
-          SOME _ => ()
-        | NONE =>
-            let
-              val _ = (write_file "../books/output.txt" full_plain handle _ => ())
-              val _ = (write_file "../data/theory_db_raw.json" full_json handle _ => ())
-              val _ = (write_file "../data/theory_database.json" full_json handle _ => ())
-              val _ = (write_file "../dist/obelisk_catalog.html" full_html handle _ => ())
-            in
-              ()
-            end
-    val _ =
       let
         val notation_src =
           (let
@@ -3086,7 +3075,7 @@ val _ =
       end) all_kernel_entries
     val _ = prune_unwritten_proofs ()
 
-    val _ = print ("Successfully generated " ^ total_entry_count_str ^ " verified kernel entries (build-time AST consistency check passed) across generated/, data/theory_db_raw.json, books/output.txt, and dist/obelisk_catalog.html\n")
+    val _ = print ("Successfully generated " ^ total_entry_count_str ^ " verified kernel entries (build-time AST consistency check passed) in generated/\n")
   in
     ()
   end;
