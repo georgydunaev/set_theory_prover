@@ -243,8 +243,10 @@ its kind (Axm, Def, Thm, Rul, Stm) and has a row in docs/plain_words.txt. New re
 because a chapter of the book or a question about the kernel needs them.
 
 Specific targets, in order.
-  a. Derive the union axiom (3.100, UnionSetAx) by Azriel Levy's argument from limitation of
-     size, power set, heredity and pairing (AstraTasks ASTRA-06, foundations ASTRA-F01).
+  a. Derive the union axiom (3.100, UnionSetAx). Done from Tarski's axiom and heredity
+     (2026-12-03: 3.100 is ThmUnion, types/union_from_tarski.ML). Still open: Azriel Levy's
+     argument from limitation of size, power set, heredity and pairing, without Tarski's axiom
+     (AstraTasks ASTRA-06, foundations ASTRA-F01).
   b. Derive the textbook regularity axiom from epsilon-induction (decisions.txt, "regularity").
   c. Prove that Obelisk's universes (3.68) are exactly the textbook Grothendieck universes
      (decisions.txt, "universe").
@@ -253,8 +255,9 @@ Specific targets, in order.
 
 How to tell it is achieved.
   - Each target has the status "Verified" in generated/theory_db.json, and its axioms-used list
-    does not contain what it was meant to replace. For (a): entry 3.100 changes its prefix from
-    Axm to Thm, keeps its number and formula, and UnionSetAx leaves FACTBOOK section 3.
+    does not contain what it was meant to replace. For (a): entry 3.100 has the prefix Thm and
+    keeps its number and formula (done), and no proof uses the kernel axiom UnionSetAx, which
+    stays in the kernel because kernel axioms are not deleted (axiom footprint).
   - Every \kernelstmt in the book refers to an entry whose status the book states correctly
     (tools/check_references.py).
   - The commit that adds a theorem names the chapter or the kernel question that uses it.
