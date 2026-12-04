@@ -237,9 +237,6 @@ Char_List_Expre === (Char.List.Expre)
       (special_Char_List_Expression_dStr (alqu dsz) ( ( ta)))
 
 (*
-val Char_List_Expre_dStr = general_Char_List_Expre_dStr;
-*)
-(*
 *)
 (*FIRST: something different*)
 
@@ -699,9 +696,6 @@ TyVariable.dStr_ref := DisplayedTyVariable_dStr false;
 
 TyVariable.Expre.dStr_ref := TyVariable_Expre_dStr;
 
-(*
-val TyVariable_dStr = ();
-*)
 
 (**
 When xxxExpre is defined manually, thenn xxxExpression must also be defined manually.
@@ -715,11 +709,7 @@ val typeof_ref = ref (fn (va:Large.Obj.Expression) => ((ERROR "typeof: It is too
 
 fun typeof va = ((!typeof_ref) va);
 
-(*structure ('a_Expre) xyz =*)
 
-(**
-val id a = id true;
-**)
 
 (**
 Store everything,
@@ -862,9 +852,6 @@ fun ESubst__sion_dStr (is_let:bool) iae_str dsz (iae,loe,v) = (
         val v_typ = (EInject (HHI (OpConstructor (UVariable )))); (*maybe add "expression"*)
                 
         val v_dsz = (set_stored_typ  ( ( v_typ)) dsz);
-        (**
-        val iae_typ = ?;
-        **)
         val loe_str = (Large.Obj.Expression.dStr ((flagoff) k_dsz) loe)
         (* [WHY] Same printer as binders (withtyp_variable_dStr): a spliced metavariable name
            prints as {|x|} here as in {{|x|} | ...}, so one variable has one form (#8102). *)
@@ -1201,9 +1188,6 @@ PolyML.print_depth 1;
 val hlc1 : Char.List.Expre      = Char_List2Char_List_Expre lc1;
 val elc1 : Char.List.Expre sion = EInject hlc1;
 PolyML.print_depth default_depth;
-(*
-val ecl1 = EInject (HQuote lc1);
-*)
 val _ = meta_test "print (general_Char_List_Expression_dStr dStr_init elc1)";
 
 PolyML.print_depth 1;
@@ -1441,13 +1425,7 @@ val CHSubstVar : Class.Expression * Class.Expression * Class.Expression -> Class
   fn (t, x, v) => HC (CpSymbol ("SubstVar", false, [class_expr_to_large_obj t, class_expr_to_large_obj x, class_expr_to_large_obj v]));
 val CSubstVar : Class.Expression * Class.Expression * Class.Expression -> Class.Expression = CEInject o CHSubstVar;
 val CSubstVar_Class_Class_Class_Class_Expression : Class.Expression * Class.Expression * Class.Expression -> Class.Expression = CSubstVar;
-(*
-val CEnc   = CEInject o CHEnc  ;
-*)
 val CLOS       = ELOS;
-(*
-val OpClass      = TLarge LClass;
-*)
 
 
 
