@@ -103,6 +103,9 @@ A design for proof checkers, named after the LCF system of Robin Milner (1972). 
 
 Reference: [https://en.wikipedia.org/wiki/Logic_for_Computable_Functions|Wikipedia: Logic for Computable Functions].
 
+@ trusted-base | Trusted computing base
+The parts of Obelisk that must be correct for an accepted proof to be correct: the [[kernel]] of each system, the axioms and postulates it assumes, and the compiler (Poly/ML) that runs it. Everything else can only propose proofs. The exact list is section 13 of [https://github.com/georgydunaev/set_theory_prover/blob/main/FACTBOOK.md|the FACTBOOK].
+
 @ derivation | Derivation
 A tree of inference-rule applications whose root is the statement proved. The MKTD1 [[kernel]] keeps the tree of every theorem and can check it again from the start.
 

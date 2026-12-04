@@ -383,3 +383,46 @@ are relative MKTD2 results for specific ODL programs, not a proof of the SML
 runtime or global semantic consistency. The full MKTD1 and MKTD2 kernels are
 still implemented in SML; no self-compilation or retired trusted component is
 claimed. See docs/SELF_HOSTING_PLAN.md and docs/BOOTSTRAP_CORRECTNESS.md.
+
+## 13. Trusted computing base
+
+What must be correct for an accepted proof to be a proof (GitLab #8116). Everything not listed
+here can only propose proofs; a bug in it can make a proof fail or be displayed wrongly, but
+cannot make a wrong statement accepted.
+
+**MKTD1.** A statement is accepted when a value of the abstract type `ThmWithPrf.Thm`
+(`structure ThmWithPrf :> THM_KERNEL`) carries it. Trusted:
+- `program/types/typetheory.ML` (the syntax datatypes, loaded by `01_core_ast.ML`);
+- `program/newchecker/00_preamble.ML` to `07_theorems.ML`: syntax, substitution and
+  α-equivalence (`04_subst.ML`), the rules and axioms (`05_rules.ML`), the predefined kernel
+  definitions and the definition checker (`06_definitions.ML`), and the abstract type with its
+  checkers `check`, `slow_check`, `checkPipeline` (`07_theorems.ML`);
+- the unchecked postulates on `KernelDefinitions.general_definition_allowlist`
+  (`06_definitions.ML`); `ThmWithPrf.unchecked_assumptions` reports which of them a proof uses.
+
+**MKTD2.** A statement is accepted when `DependentTypeChecker.check ctx term stmt` succeeds.
+Trusted:
+- `program/dependent_syntax.ML`, `program/dependent_eval.ML` (with its `definitionTable`) and
+  `program/dependent_typechecker.ML`;
+- the context `ctx` the check runs in. For the library this is
+  `VerifiedTheorems.globalTheoremContext` (`program/verified_theorems.ML`); every postulate in
+  it is an assumption. Some modules check against an extended context, and their results are
+  relative to the extra postulates too: `ordinalContext` (`program/ordinal_theorems.ML`, adds
+  `ax_reg_irreflexive`, `ax_ord_heredity` and further `ax_` witnesses), `demoContext`
+  (`program/demo_types.ML`), `crossCheckContext` (`program/nbg_kernel_bridge.ML`).
+
+**Both systems** trust the compiler and runtime: Poly/ML and its SML Basis Library.
+
+**Not trusted:** the theorem libraries (`program/types/`, the proof programs in
+`verified_theorems.ML`), tactics (`newchecker/08_tactics.ML`), the `.nbg` front end
+(`nbg_compiler.ML`, `nbg_surface_compiler.ML`, `NBGCompiler.typeCheck`), `variant_bridge.ML`,
+all page, LaTeX and certificate generators (including the printers in `03_printers.ML`, which
+affect only what a reader sees), the JavaScript REPL, and every Python and shell tool.
+
+**Reading of the code (2026-12-04).** `Thm` is opaque outside `ThmWithPrf`; no other structure
+is ascribed `THM_KERNEL` (the legacy single-file prover `program/demo_newchecker.ML` has its own
+`ThmWithPrf` but is not loaded by `newchecker/all.ML` or any build, and is not part of MKTD1-system), and `git grep` finds no `RunCall.unsafeCast` or `Unsafe.` in
+`program/`. The MKTD2 `definitionTable` is an immutable `val`; the kernel has no global context,
+so "extending the context" means passing a longer list to `check`, which is why the extended
+contexts above are part of the base for the results checked in them. Not excluded by this
+reading: a later file that rebinds the name `ThmWithPrf` or `DependentTypeChecker`.
