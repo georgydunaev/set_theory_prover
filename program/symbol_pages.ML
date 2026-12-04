@@ -1541,7 +1541,7 @@ fun formation_rule_metalevel_badge form_id =
   if form_id = "FormDependentBinder" orelse form_id = "FormTypeConstructor" orelse form_id = "FormEval" then
     (htSpanA [htAttr "style" "color: #c084fc; font-weight: 600;"] ("Typing rule (judgements t : A), not grammar of the MKTD1 language"))
   else if form_id = "FormMetaHygiene" then
-    (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: the rule builds a formula"] "1" ^ " " ^ htSpanA [htAttr "style" "color: #c084fc; font-weight: 600;"] ("Metalevel 1: builds a reflective formula (it speaks about syntax or derivability)"))
+    (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: the rule builds a formula"] "1" ^ " " ^ htSpanA [htAttr "style" "color: #c084fc; font-weight: 600;"] ("Metalevel 1, like every formula; the formula is reflective (stratum above 0: it speaks about syntax), so comprehension and definitions do not admit it"))
   else
     (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: the rule builds an expression"] "1" ^ " " ^ htSpanA [htAttr "style" "color: #c084fc; font-weight: 600;"] ("Metalevel 1: builds an expression (a class term or a formula)"));
 
