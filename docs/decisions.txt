@@ -81,3 +81,6 @@ Decided by the operator on 2026-12-03. It is kept: the transport rule into Prop 
 
 @ conditional-d12 | Is the class conditional "if φ then A else B" a primitive of the kernel?
 No. Decided by the operator on 2026-12-04 (departure D12 of the MKTD1 model article). For object-level φ, A and B, the kernel rule IfDef defines it as the class {x | (φ ∧ x ∈ A) ∨ (¬φ ∧ x ∈ B)}, with x fresh. This is a definition and belongs to the core. The two laws (φ → if φ then A else B = A, and ¬φ → if φ then A else B = B) are proved from it in the library by comprehension and extensionality. The former axioms IfTrueAx and IfFalseAx stay in the kernel, because kernel axioms are not deleted, but no proof uses them. The conditionals over types (entries 3.23 and 3.24) are not covered and remain unchecked postulates.
+
+@ dec | Does the kernel have a law for decoding, Dec_A(Enc(o)) = o?
+No, not now (decided 2026-12-04, ticket #8182). The decoding Dec_A(t) is an object constructor of the MKTD1 kernel (VDec), listed in the signature of docs/models/mktd1_model.tex. No rule or axiom uses it, and the kernel refuses it as a quantifier instance because nothing checks that t has type A (#8109). An inverse law would first need objects that carry a checked type. Dec is not removed, because live constructors are hidden, not deleted.

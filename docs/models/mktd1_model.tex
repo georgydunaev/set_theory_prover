@@ -68,7 +68,10 @@ $\Ty$ the types (predicates on classes, ``conglomerates''), $\STy$ the set-sized
 one metalevel up: a class \emph{term} has sort $\Expr{\Class}$, and a \emph{formula} has sort
 $\Fm:=\Expr{\mathsf{Bool}}$. The sort $\Obj$ of \emph{objects} is the tagged sum of the expression
 sorts whose members can be substituted for a variable: class terms, formulas, types, contexts and
-statements.
+statements. It has one further constructor, the decoding $\mathsf{Dec}_A(t)\in\Obj$ of a class
+term $t$ as an object of type $A$, the opposite of $\mathsf{Enc}$. No rule or axiom mentions
+$\mathsf{Dec}$, and the kernel refuses it as an instance of a quantifier, because nothing checks
+that $t$ really has type $A$; so it takes no part in derivations.
 
 \subsection{Signature}
 Here $x\in\Var$, $t$ ranges over class terms, $\varphi,\psi$ over formulas, $A$ over types,
@@ -303,7 +306,7 @@ and a matching display.
 up / in & down / out & law\\
 \midrule
 quotation $\q{e}$ & antiquotation $\aq{u}$ & $\aq{\q{e}}=e$\\
-$\mathsf{Enc}:\Obj\to\Class$ & $\mathsf{Dec}:\Class\times\Ty\to\Obj$ & $\mathsf{Dec}_A(\mathsf{Enc}(o))=o$ (no axiom yet)\\
+$\mathsf{Enc}:\Obj\to\Class$ & $\mathsf{Dec}:\Class\times\Ty\to\Obj$ & none: no rule uses $\mathsf{Dec}$; an inverse law needs objects with checked types\\
 $\mathsf{Omnis}$: derivation $\to$ $\Holds$ & $\mathsf{Credo}$: $\Holds\to$ statement & reflection\\
 comprehension $\{x\mid\varphi\}$ & membership $t\in\cdot$ & $t\in\{x\mid\varphi\}\leftrightarrow t\set\wedge\varphi[t/x]$\\
 $\varepsilon x.\varphi$ (term binder) & $\exists x.\varphi$ (formula binder) & $\exists x\,(x\set\wedge\varphi)\to\varepsilon x.\varphi\in\{x\mid\varphi\}$\\
