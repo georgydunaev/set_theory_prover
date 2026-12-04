@@ -357,7 +357,9 @@ val shared_utf8_operators : (string * string * string * string) list = [
   (gIntersection,      "symbols/bininter-op.html", "Binary intersection functional symbol (Constructor: HC (CpSymbol (\"BinInter\", ...)))", "\\cap"),
   (gRightTack,      "symbols/turnstile-derivability.html", "Formal derivability turnstile predicate symbol (Constructor: HP (TpHolds (ApStmt ...)))", "\\vdash"),
   ((gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal), "symbols/turnstile-derivability.html", "Gentzen horizontal inference bar separating rule premises (above) from conclusion (below)", "\\dfrac"),
-  (gPrecedesAboveSingleLineEqualsSign,      "symbols/card-leq-pred.html", "Less than or equal in cardinality predicate symbol (Constructor: HP (TpSymbol (\"LessEq\", ...)))", "\\preceq"),
+  (* [WHY] must be the glyph of sLessEq in libs/notation.ML (not loaded yet here), otherwise the
+     LaTeX export passes the raw character through and pdflatex fails (#8123). *)
+  (gPrecedesOrEqualTo,      "symbols/card-leq-pred.html", "Less than or equal in cardinality predicate symbol (Constructor: HP (TpSymbol (\"LessEq\", ...)))", "\\preccurlyeq"),
   (gPrecedes,      "symbols/card-lt-pred.html", "Strictly less in cardinality predicate symbol (Constructor: HP (TpSymbol (\"Less\", ...)))", "\\prec"),
   (gIdenticalTo,      "symbols/definitional-eq.html", "Definitional / syntactic identity symbol", "\\equiv"),
   (gGreekCapGamma,          "symbols/formula-metavariables.html", ("Context variable Gamma (" ^ gGreekCapGamma ^ " : Ctx)"), "\\Gamma"),

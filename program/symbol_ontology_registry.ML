@@ -1317,7 +1317,7 @@ fun raw_formation_rule_info lookup_formation_catalog slug =
         | "sss-pred.html" =>
             ("FormBinaryClassPred", mk_form_binary (("s", "Class.Expression"), ("B", "Class.Expression"), "(s sss B)", "Fm"))
         | "card-leq-pred.html" =>
-            ("FormBinaryClassPred", mk_form_binary (("A", "Class.Expression"), ("B", "Class.Expression"), ("(A " ^ gPrecedesAboveSingleLineEqualsSign ^ " B)"), "Fm"))
+            ("FormBinaryClassPred", mk_form_binary (("A", "Class.Expression"), ("B", "Class.Expression"), ("(A " ^ gPrecedesOrEqualTo ^ " B)"), "Fm"))
         | "card-lt-pred.html" =>
             ("FormBinaryClassPred", mk_form_binary (("A", "Class.Expression"), ("B", "Class.Expression"), ("(A " ^ gPrecedes ^ " B)"), "Fm"))
         | "set-rank-laws-pred.html" =>
