@@ -181,12 +181,6 @@ and
 (**
 
 **)
-(**
-val  LBind :  LVariable * 'b -> ( LVariable, 'b) AnyBound_p
- = AnyBind;
-val TyBind : TyVariable * 'b -> (TyVariable, 'b) AnyBound_p
- = AnyBind;
-**)
 fun  LBind x y = ( LBound_id ( (x,y)));
 fun TyBind x y = (TyBound_id ( (x,y)));
 
@@ -200,8 +194,6 @@ fun Bind0 (v:Variable) (f:Truth.Expression)
 );
 
 fun LPrediBind v f = LPredicate_id (LTpDef (Bind0 v f));
-(* OR
-fun predBind  v f =  EInject (HLD (LBound_id (LBind (v, f))));?*)
 
 (** Synonyms. (The types may be explicitly specified here later.) **)
 (* (0) Stage 1b: Head-Injected Truth.Expre Constructors *)
@@ -525,9 +517,6 @@ fun  Class_Expression_eq (t1: Class.Expression) (t2: Class.Expression) : bool = 
 fun   Truth_Expression_eq (f1:  Truth.Expression) (f2:  Truth.Expression) : bool = (f1 = f2)
 fun Theory_Expression_eq (h1:Theory.Expression) (h2:Theory.Expression) : bool = (h1 = h2)
 
-(* Rest_toValue is better
-fun Restr_toClass r = case r of RSubst (v,t) => t;
-*)
 
 fun Holds s = FHolds s;
 
@@ -596,10 +585,6 @@ struct
   val not_fm = FNeg
 end;
 
-(* Unfortunately, Unicode is not supported:
-infix \226\138\134
-val op \226\138\134 = CSub
-*)
 
 (* \208\155\208\190\208\178\208\184\209\130\209\140 \208\184\209\129\208\186\208\187\209\142\209\135\208\181\208\189\208\184\209\143 \208\191\209\128\208\184 \208\184\209\129\208\191\208\190\208\187\208\189\208\181\208\189\208\184\208\184 \208\180\208\187\209\143 \209\128\208\176\208\183\209\128\208\181\209\136\208\181\208\189\208\184\209\143 *)
 

@@ -84,9 +84,6 @@ fun List_const
 );
 
 
-(**
-val _ = (String.const.ref := String_const)
-**)
 
 
 val eClassSubst  = "Variables in the class are bounded by a quantifier.";
@@ -99,17 +96,11 @@ PolyML.use "types/lense.ML";
 
 (*-----------------------------*)
 
-(*****BAD
-fun EQuote (x:'a_Expre sion) : 'a_Expre sion expression = EInject (HQuote x);
-*********)
 
 
 fun vari (s:String) : Variable = (IVariable_t (EInject (IName_Expre (HS s))));
 (** ***)
 
-(*** UNUSUAL **
-fun vari (s:String) : Variable = Name (EInject (HS s));
- ** ***)
 
 val vx : Variable = vari "x";
 
@@ -212,16 +203,7 @@ fun special_Char_List_Expression_Expression_dStr     x y =
    !special_Char_List_Expression_Expression_dStr_ref x y;
 
 
-(*continue here*)
 
-(************!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-val Variable_Expression_dStr_ref : ((dStr.state)->(Variable_Expression)->string) ref = ref blank_dStr;
-fun Variable_Expression_dStr (dsz:dStr.state) (se:Variable_Expression) : string =
-  !Variable_Expression_dStr_ref dsz se;
-
-val Variable_Expression_Expression_dStr_ref : (dStr.state->(Variable_Expression expression)->string) ref = ref blank_dStr;
-(*...*)
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!*)
 (* Char_List_Expre_dStr:
 1) It is a prototype for A_List_Expre_dStr, not for String_Expre_dStr.
 2) change _dStr to something else later, since it is intended not only for Unicode anymore.
@@ -462,9 +444,6 @@ fun withtyp_variable_dStr
     (HS s) =>
   ( 
   let
-    (*
-    val s = (case r of (IName_Expre (HS s)) => s)
-    *)
   in
     case tyv_opt of
       NONE     => s
@@ -524,11 +503,6 @@ Variable.Expre.dStr_ref := Variable_Expre_dStr;
 (** USUAL ENDS ****)
 
 
-(*del
-fun Variable_without_type_dStr 
-(dsz:dStr.state) (v:Variable) : string = (
-IYellow
-*)
 
 val show_types : bool ref = ref false;
 (**)
@@ -621,9 +595,6 @@ case tyv of
   let
     val stoty = ty
     val dsz = mkfree dsz
-    (*****
-    val stoty = (#field_stored_typ dsz)
-    *****)
     
     fun ha j = (EInject (HHI (OpConstructor (j))))
 
@@ -667,9 +638,6 @@ case tyv of
       )
     
 
-(*
-    val another_tyv = TyVariable_id (v, addexpr ty) 
-*)
   in
 
       (
@@ -738,11 +706,6 @@ val TyVariable_dStr = ();
 (**
 When xxxExpre is defined manually, thenn xxxExpression must also be defined manually.
 **)
-(* it does nothing!
-fun stillva (dsz:dStr.state) : dStr.state =
-  if (#field_already_variable dsz) then dsz else nova dsz
-;
-*)
 
 val smalltypeof_ref = ref (fn (va:Small.Obj.Expression) => ((ERROR "smalltypeof: It is too early to call this function!"): Small.Col.Expression));
 
@@ -957,13 +920,7 @@ fun sion_dStr
   let
 
     val orig_dsz = dsz
-    (*** don't use it
-    val  new_dsz = (set_stored_typ  stoty dsz)
-    ***)
     val      dsz = ""
-    (**
-    val dsz = set_stored_typ (TLOST) dsz
-    **)
     val typ_arg = stoty
   in 
 (** print <...> not here! **)
@@ -1196,9 +1153,6 @@ val _ : unit =
   );
 
 
-(* There is no need in the following:
-fun Expression_Expression_dStr ? ? ? = ... ;
-*)
 
 
 (* (a_EE_dStr_ref : ('a_Expre sion expre sion -> string) ref ) *)
@@ -1495,9 +1449,6 @@ val CLOS       = ELOS;
 val OpClass      = TLarge LClass;
 *)
 
-(*
-val TTruth       = OpSmallType SYpTruth      ;
-*)
 
 
 val PTruth_Expression =
@@ -1506,14 +1457,8 @@ val PTruth            =
   LPredicate_id (LTpEmb TTruth);
 
 
-(*
-val VTruth       = VSet o SDpTruth      ;
-*)
 
 
-(*???
-val VSmall_Type    = VSet o SDpSmall_Col   ;
-*)
 (*
     SDpVariable  of Variable
   | SDpTruth      of Truth_Expression
@@ -1597,10 +1542,6 @@ whether kernel should or should not store proof objects, so all of that
 is defined later in code.
 *)
 type Goal         = Stmt.Expression;
-(**
-type Validation   = Thm List -> Thm;
-type Tactic       = Goal -> Goal List * Validation;
-**)
 
 (** ==== Variables ===== **)
 
