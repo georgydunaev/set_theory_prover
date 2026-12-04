@@ -9,10 +9,6 @@ sig
   type t
   type Sort = Entry_Sort
   **)
-  (* no need, since, it will be
-     ONE STRUCTURE FOR ALL ENTRIES
-  val entry : Entry
-  *)
   val show  : Entry -> unit
 end;
 (**
@@ -67,7 +63,6 @@ fun EntryToStr1 (e:Entry_Sort) : string = (
 
 fun newsubsection_adv yty s = (
   let
-    (*val _ = print_endl ("");*)
     val _ = (subsectioncnt := ((!subsectioncnt)+1));
     val _ = print_endl (
         subsectioncolor
@@ -146,8 +141,6 @@ fun Entry_show (entry:Entry) : unit = (
   end
 );
 
-(* fun tofun x () = x;*)
-(* fun append f2 f1 () = f2 (f1 ()); *)
 
 
 structure Entry : Entry =
@@ -157,8 +150,6 @@ struct
   type Type = Entry_Sort
   **)
   val show   =        Entry_show;
-(*val showa   =  append Entry_show;*)
-(*val showa f = (Entry_show o f);*)
 end;
 
 (***************************)
@@ -169,7 +160,6 @@ val subsubsectioncolor = Color_Off;
 
 fun newsubsubsection s = (
   let
-    (*val _ = print_endl ("");*)
     val _ = (subsubsectioncnt := ((!subsubsectioncnt)+1));
     val _ = print_endl (
         "\r"
@@ -193,7 +183,6 @@ fun newsubsubsection s = (
 fun shen_test () : unit = (
   let
     open GlobVar;
-   (* val _ = print_endl "??? start";*)
     val shen_goal:Goal =
       (EInject (HA (ApStmt
         (
@@ -211,34 +200,6 @@ fun shen_test () : unit = (
           ))
         )
       )));
-  (*
-    val shen_tac_variant1:Tactic = (
-    ImplR_tac >>
-    ForaR_tac x >>
-    ExisL_tac y >>
-    ExisR_tac (CEVar y) >>
-    ForaL_tac (CEVar x) >>
-    Ident_tac
-    );
-
-    val shen_tac_variant2:Tactic = (
-    ImplR_tac >>
-    ExisL_tac y >>
-    ForaR_tac x >>
-    ExisR_tac (CEVar y) >>
-    ForaL_tac (CEVar x) >>
-    Ident_tac
-    );
-
-    val shen_tac_variant3:Tactic = (
-    ImplR_tac >>
-    ExisL_tac y >>
-    ForaR_tac x >>
-    ForaL_tac (CEVar x) >>
-    ExisR_tac (CEVar y) >>
-    Ident_tac
-    );
-  *)
     val shen_tac_variant4:Tactic = (
     ImplR_tac >>
     ForaR_tac va >>
@@ -403,7 +364,6 @@ if show_tests then
     val AinB = (In ctA ctB);
     val XinY = (In ctX ctY);
     val _ = print_endl "TEST: impl_to_infer ";
-  (*val thmAtoB = cheat [XinY] (Impl (Top\/Bot) Top);*)
     val thmAtoB = cheat Fau (Ctx_EQuote (XCtx [( LL)])) ((Impl AA BB));
     val _ = Thm_show thmAtoB;
     val inference = (impl_to_infer thmAtoB);
@@ -596,8 +556,6 @@ else
 l |- (phi <-> psi) --> (phi --> psi)
 **)
 
-(*fun iff_elim_right (phi:Truth.Expression)(psi:Truth.Expression) : Thm = (fn th => MP th AtoB);
-*)
 (**
 l |- (phi <-> psi)
 ------------------ (iff_elim_right_I)
@@ -611,7 +569,6 @@ fun iff_elim_right_I (th:Thm) : Thm =
   | _ => raise (excErr "alert")
 ;
 
-(*val iff_elim_right_I = and_elim1_I (impl_to_infer (iff_elim2 phi psi));*)
 
 if show_tests then
   let
