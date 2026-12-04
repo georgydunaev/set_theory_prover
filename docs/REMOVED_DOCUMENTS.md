@@ -217,3 +217,11 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
   numbers, retired outputs such as `item-<num>.html` and `data/theory_db_raw.json`, the removed
   `exportAllToDir`). The rules it stated are in `docs/PRESENTATION_RULES.md`, the commands in
   `PROJECT.dev.md`.
+- `docs/REFLECTION_RULES_SOUNDNESS.md` renamed to `docs/REFLECTION_RULES_SIDE_CONDITIONS.md` and
+  rewritten: it gave source line numbers, described the conclusion as a quoted formula (before D1),
+  used the retired wording "metalevel +1" for strata, and called the rules sound on the ground that
+  𝘍 is the theory of the intended model. No soundness argument exists yet (QUARANTINED_CLAIMS.md).
+- `docs/obelisk_language_specification.md` (November 2026): an early description of the ODL language,
+  linked from nowhere. Its examples used `Vec` and `vcons`, which the language does not have, and it
+  said that a successful compilation "constitutes machine-checked mathematical proof". The language
+  as implemented is described in `docs/BOOTSTRAP.md` and `docs/COMPUTATION_CONTRACT.md`.
