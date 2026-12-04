@@ -410,12 +410,6 @@ datatype
   (** Large types: **)
     VFamily     of  'Family_EXPRESSION
   | VClass      of  'Class_EXPRESSION
-  (* Deprecated VTyVa constructor retired from active MKTD1-system (MKTD1-theory)
-     compilation (Issue #1). Typed variables are represented uniformly via
-     TyVariable_id and Small_Obj_p / Large_Obj_p without a separate VTyVa tag:
-  (***!!! TODO: RM VTyVa !!!***)
-  | VTyVa       of  'Variable * 'TyVa__Huge_Col_EXPRESSION
-  *)
 (**
   | VX of 'Large_Obj_EXPRESSION
   | VX of 'Large_Term_EXPRESSION
@@ -432,11 +426,6 @@ datatype
   VSmall_Obj is a transparent extension in case of Large_Obj_Expre, and
   VSmall_Obj is a constructor in case of Large_Term_Expre
   **)
-  (**! idea
-  | VTyVa      of  'VARIABLE * 'Huge_Col_EXPRESSION
-  or better:
-  | VTyVa      of  'Variable_EXPRESSION * 'Huge_Col_EXPRESSION
-  !**)
   (**
   (**)
   VLet IS INTERPRETED AS THE EMPTY SET 
@@ -517,32 +506,9 @@ datatype
     'Ctx_EXPRESSION,
     'Large_Obj_Term_EXPRESSION (**sic! new naming *)
   ) Class_p =
-  (* RETIRED 2026-12-03 (D10): the demonstration class constant  Cpc  *)
   (**=========== DEFINED OPERATORS (D3, 2026-12-03) ===========**)
   (* The built-in operators of the former TEMPORARY block are now CpSymbol heads with registry
      definitions (builders CH<Name> in 01_core_ast.ML, notation in libs/notation.ML). *)
-  (* MIGRATED 2026-12-03 (D3): | CpEmptySet; now CpSymbol "EmptySet" (CHEmptySet) *)
-  (* MIGRATED 2026-12-03 (D3): | CpSets; now CpSymbol "Sets" (CHSets) *)
-  (* MIGRATED 2026-12-03 (D3): | CpOn; now CpSymbol "On" (CHOn) *)
-  (* MIGRATED 2026-12-03 (D3): | CpOmega; now CpSymbol "Omega" (CHOmega) *)
-  (* MIGRATED 2026-12-03 (D3): | CpPower of 'Class_EXPRESSION; now CpSymbol "Power" (CHPower) *)
-  (* MIGRATED 2026-12-03 (D3): | CpDom of 'Class_EXPRESSION; now CpSymbol "Dom" (CHDom) *)
-  (* MIGRATED 2026-12-03 (D3): | CpSingleton of 'Class_EXPRESSION; now CpSymbol "Singleton" (CHSingleton) *)
-  (** IF-THEN-ELSE: retired 2026-11-24, see below.
-  | CpIf of ('Truth_EXPRESSION(*_Expression*) * 'Class_EXPRESSION * 'Class_EXPRESSION)
-  [WHY] Two class conditionals existed: this CpIf and the polymorphic EIf of the expression
-  layer.  The axioms IfTrueAx / IfFalseAx are stated for EIf, but the ANSII parser produced
-  CpIf, so a parsed IF ... FI could not use them.  The conditional is now only EIf
-  (docs/models/mktd1_model.tex, D4). **)
-  (* MIGRATED 2026-12-03 (D3): | CpImage of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "Image" (CHImage) *)
-  (* MIGRATED 2026-12-03 (D3): | CpUPair of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "UPair" (CHUPair) *)
-  (* MIGRATED 2026-12-03 (D3): | CpOPair of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "OPair" (CHOPair) *)
-  (* MIGRATED 2026-12-03 (D3): | CpValOf of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "ValOf" (CHValOf) *)
-  (* MIGRATED 2026-12-03 (D3): | CpBinInter of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "BinInter" (CHBinInter) *)
-  (* MIGRATED 2026-12-03 (D3): | CpBinUnion of ('Class_EXPRESSION * 'Class_EXPRESSION); now CpSymbol "BinUnion" (CHBinUnion) *)
-  (* MIGRATED 2026-12-03 (D3): | CpInter of 'Class_EXPRESSION; now CpSymbol "Inter" (CHInter) *)
-  (* MIGRATED 2026-12-03 (D3): | CpUnion of 'Class_EXPRESSION; now CpSymbol "Union" (CHUnion) *)
-  (* MIGRATED 2026-12-03 (D3): | CpCard  of 'Class_EXPRESSION; now CpSymbol "Cardinality" (CHCard) *)
     CpSymbol of (string * bool * 'VALUE list)
   (* D11 option 2 (docs/PLAN_4_BINDERS.md): a defined class binder, its name and the binder payload;
      its meaning is the binder definition of that name in KernelDefinitions (rule BinderDef). *)
@@ -687,29 +653,6 @@ datatype
   (**=========== DEFINED PREDICATES (D3, 2026-12-03) ===========**)
   (* The built-in predicates of the former TEMPORARY block are now TpSymbol heads with registry
      definitions (builders HP<Name> in 02_globvars.ML, notation in libs/notation.ML). *)
-  (* MIGRATED 2026-12-03 (D3): | TpEq of 'Class_EXPRESSION * 'Class_EXPRESSION; now TpSymbol "Eq" (GlobVar HPEq) *)
-  (* MIGRATED 2026-12-03 (D3): | TpSet of 'Class_EXPRESSION; now TpSymbol "set" (GlobVar HPSet) *)
-  (* MIGRATED 2026-12-03 (D3): | TpProper of 'Class_EXPRESSION; now TpSymbol "proper" (GlobVar HPProper) *)
-  (* MIGRATED 2026-12-03 (D3): | TpUniverse of 'Class_EXPRESSION; now TpSymbol "universe" (GlobVar HPUniverse) *)
-  (* MIGRATED 2026-12-03 (D3): | TpTrans of 'Class_EXPRESSION; now TpSymbol "Tr" (GlobVar HPTrans) *)
-  (* MIGRATED 2026-12-03 (D3): | TpHereditary of 'Class_EXPRESSION; now TpSymbol "Hereditary" (GlobVar HPHereditary) *)
-  (* MIGRATED 2026-12-03 (D3): | TpPowerful of 'Class_EXPRESSION; now TpSymbol "Powerful" (GlobVar HPPowerful) *)
-  (* MIGRATED 2026-12-03 (D3): | TpPairful of 'Class_EXPRESSION; now TpSymbol "Pairful" (GlobVar HPPairful) *)
-  (* MIGRATED 2026-12-03 (D3): | TpTight of 'Class_EXPRESSION; now TpSymbol "Tight" (GlobVar HPTight) *)
-  (* MIGRATED 2026-12-03 (D3): | TpInd of 'Class_EXPRESSION; now TpSymbol "Ind" (GlobVar HPInd) *)
-  (* MIGRATED 2026-12-03 (D3): | TpOrd of 'Class_EXPRESSION; now TpSymbol "Ord" (GlobVar HPOrd) *)
-  (* MIGRATED 2026-12-03 (D3): | TpCard of 'Class_EXPRESSION; now TpSymbol "Card" (GlobVar HPCard) *)
-  (* MIGRATED 2026-12-03 (D3): | TpSingleton of 'Class_EXPRESSION; now TpSymbol "singleton" (GlobVar HPSingleton) *)
-  (* MIGRATED 2026-12-03 (D3): | TpFlat of 'Class_EXPRESSION; now TpSymbol "flat proper values" (GlobVar HPFlat) *)
-  (* MIGRATED 2026-12-03 (D3): | TpConcentrated of 'Class_EXPRESSION; now TpSymbol "concentrated set values" (GlobVar HPConcentrated) *)
-  (* MIGRATED 2026-12-03 (D3): | TpFamily of 'Class_EXPRESSION; now TpSymbol "family" (GlobVar HPFamily) *)
-  (* MIGRATED 2026-12-03 (D3): | TpSetValued of 'Class_EXPRESSION; now TpSymbol "set-valued" (GlobVar HPSetValued) *)
-  (* MIGRATED 2026-12-03 (D3): | TpClassFunc of 'Class_EXPRESSION; now TpSymbol "class-function" (GlobVar HPClassFunc) *)
-  (* MIGRATED 2026-12-03 (D3): | TpInjective of 'Class_EXPRESSION; now TpSymbol "injective" (GlobVar HPInjective) *)
-  (* MIGRATED 2026-12-03 (D3): | TpFunc of 'Class_EXPRESSION; now TpSymbol "function" (GlobVar HPFunc) *)
-  (* MIGRATED 2026-12-03 (D3): | TpSub of 'Class_EXPRESSION * 'Class_EXPRESSION; now TpSymbol "Sub" (GlobVar HPSub) *)
-  (* MIGRATED 2026-12-03 (D3): | TpLess of 'Class_EXPRESSION * 'Class_EXPRESSION; now TpSymbol "Less" (GlobVar HPLess) *)
-  (* MIGRATED 2026-12-03 (D3): | TpLessEq of 'Class_EXPRESSION * 'Class_EXPRESSION; now TpSymbol "LessEq" (GlobVar HPLessEq) *)
   (**==============META:================**)
   | TpHolds      of 'Stmt_EXPRESSION
   (** Other names: "Der", "True", etc **)

@@ -400,9 +400,6 @@ fun
   (** Large types: **)
     VFamily   _ => TFamily
   | VClass    _ => TClass
-  (* Deprecated VTyVa match arm retired in-place (Issue #1):
-  | VTyVa (ve,hce) => hce
-  *)
 
   (***)
   | VClass_Expression _ => TClass_Expression
