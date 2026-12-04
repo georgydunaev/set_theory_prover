@@ -3049,7 +3049,35 @@ val _ =
       "../",
       true
     )
-    val _ = write_both "proofs/index.html" (proofs_idx_hdr ^ render_sections grouped_for_subpages ^ html_footer_sub)
+    (* [WHY] #8086 (operator 2026-12-04): the index lists names and links to each entry's page;
+       the full linked formulas are on those pages, on sections/ and on the list of all entries. *)
+    fun index_item e =
+      let
+        val ((num, title, status, _, _, _), _) = e
+        val clean_num = clean_plain_text num
+        val ename = lookup_entry_name clean_num
+        val clean_status = clean_plain_text status
+      in
+        (section_info clean_num,
+         "      " ^ htLiA [htAttr "id" ename, htAttr "class" "index-item"]
+           (htSpanA [htAttr "class" ("badge " ^ badge_class clean_status)] (html_escape clean_status) ^ " " ^
+            htCode clean_num ^ " " ^ htAA [htAttr "href" (ename ^ ".html")] (htCode ename) ^ " " ^
+            html_escape (clean_plain_text title)) ^ "\n")
+      end
+    (* sections in first-appearance order; items of a section in entry order *)
+    fun add_item (sid, stitle) item [] = [(sid, stitle, [item])]
+      | add_item (sid, stitle) item ((id, t, items) :: rest) =
+          if id = sid then (id, t, item :: items) :: rest
+          else (id, t, items) :: add_item (sid, stitle) item rest
+    fun index_sections es =
+      List.foldl (fn (e, acc) =>
+        let val ((sid, stitle, _), item) = index_item e in add_item (sid, stitle) item acc end) [] es
+    val proofs_idx_body = String.concat (List.map (fn (sid, stitle, items) =>
+        "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" sid]
+          ("\n    " ^ htH2 (stitle ^ " " ^ htAA [htAttr "href" ("../sections/" ^ sid ^ ".html")] "(with formulas)") ^
+           "\n    " ^ htUlA [htAttr "class" "entry-index"] ("\n" ^ String.concat (List.rev items) ^ "    ") ^ "\n  ") ^ "\n")
+      (index_sections all_kernel_entries))
+    val _ = write_both "proofs/index.html" (proofs_idx_hdr ^ proofs_idx_body ^ html_footer_sub)
 
     val _ = List.app (fn e =>
       let
