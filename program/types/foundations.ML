@@ -3,9 +3,6 @@ Verification of all theorem's proofs is too time consuming.
 Writing its statement formally is a reasonable compromise.
 ***)
 
-(** non-unicode version with simple double quotes:
-fun strquote s = ("\"" ^ s ^ "\"");
-**)
 (** unicode smart quotation function: **)
 
 val strquote = string_textquote NONE;

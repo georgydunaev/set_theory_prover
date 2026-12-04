@@ -65,9 +65,6 @@ fun meta_test (s:string) : unit =  (
 
         val _ = TextIO.output(out_stream, text);
 
-        (*
-	val _ = TextIO.setOutstream(TextIO.stdOut, sast); (** recovering the stream **)
-	*)
         val _ = TextIO.closeOut(out_stream);
   in
     use "tmpTEST.ML";
