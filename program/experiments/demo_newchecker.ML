@@ -1006,7 +1006,6 @@ datatype Cmd = (* one-level tree of commands, without underlying proof objects *
 val OClass      = TLarge LClass;
 *)
 
-(*val TyVariable = OSmallType SYTypedVariable;*)
 (*
 val TProp       = OSmallType SYProp      ;
 *)
@@ -1020,7 +1019,6 @@ val TPrf        = OSmallType SYPrf       ;
 val TRestr      = OSmallType SYRestr     ;
 val TStmt       = OSmallType SYStmt      ;
 
-(*val VVariable = VSet o SETypedVariable;*)
 (*
 val VProp       = VSet o SEProp      ;
 *)
@@ -1149,13 +1147,11 @@ fun zero_name  (v:string) : Variable = (namelvl (v, Nat.zero, SOME Nat.zero));
 (*?
 val EncProp:   PropTerm -> ClassTerm = CEnc o SEProp;
 *)
-(*val EncClass : ClassTerm -> ClassTerm = CEnc o SEClass; DEPRECATED*)
 
 val EncCtx   :   Ctx Term -> ClassTerm = CEnc o SECtx  ;
 
 
 val DecPropTerm: ClassTerm -> PropTerm = (fn x => FVal (VDec (x, TProp)));
-(*val DecClass : ClassTerm -> ClassTerm = (fn x => CVal (VDec (x,OClass)));*)
 (*
 fun DecCtx   : ClassTerm -> CtxTerm   = (fn x => CVal2Ctx   (VDec (x,TCtx  )));
 ...*)
@@ -1164,7 +1160,6 @@ fun DecCtx   : ClassTerm -> CtxTerm   = (fn x => CVal2Ctx   (VDec (x,TCtx  )));
 (*?
 val BoldPropTerm:   PropTerm -> ClassTerm = EncPropTerm;
 *)
-(*val BoldClass : ClassTerm -> ClassTerm = EncClass;*)
 val BoldCtx   :   Ctx Term -> ClassTerm = EncCtx  ;
 
 
@@ -1286,7 +1281,6 @@ val ctk = CVar vk;
 val ctl = CVar vl;
 val ctm = CVar vm;
 val ctn = CVar vn;
-(*val cto = CVar vo;*)
 val ctp = CVar vp;
 val ctq = CVar vq;
 val ctr = CVar vr;
@@ -1406,7 +1400,6 @@ fun all_variables (f:PropTerm) : Variable list
 
 f
 **)
-(*val cheat_prf = PCheat_prf;*)
 
 fun Ctx_isEmpty ((XCtx l):Ctx) : bool = (List.null l);
 
@@ -1437,10 +1430,7 @@ fun TheoryTerm_eq (h1:TheoryTerm) (h2:TheoryTerm) : bool = (h1 = h2)
 (* Rest_toValue is better
 fun Restr_toClass r = case r of CSubst (v,t) => t;
 *)
-(*val None = CNone;*)
-(*val Any  = CAny ;*)
 
-(*fun Truth t1 t2 t3 = FTruth (t1, t2, t3);*)
 fun Truth s = FTruth s;
 
 val Bot = FBot;
@@ -1511,7 +1501,6 @@ end;
 (** Carried versions of proof constructers **)
 
 fun     cheat_prf wau l tA = PCheat_prf (AStmt (wau, l, tA));
-(*val          A0_prf =    PA0_prf       ; *)
 fun Weakening_prf A p = PWeakening_prf (A,p);
 fun      Weak_prf l p =      PWeak_prf (l,p);
 fun     InCtx_prf l p =     PInCtx_prf (l,p);
@@ -1542,7 +1531,6 @@ fun ForaR_prf A y x ty p = PForaR_prf (A,y,x,ty,p);
 fun ExisL_prf A y x ty p = PExisL_prf (A,y,x,ty,p);
 
 
-(*fun  ComprAx_prf W' phi =  PComprAx_prf (W',phi);*)
 fun  ComprAx_prf bphi =  PComprAx_prf bphi;
 fun EpsIndAx_prf K      = PEpsIndAx_prf (K)     ;
 fun PowSetAx_prf K      = PPowSetAx_prf (K)     ;
@@ -1571,7 +1559,6 @@ fun take_fresh (freshv:Variable list ref) : Variable =
 ;
 
 val TCongTypeTerms = OSmallType o SYCongTypeTerms o EQuote;
-(* val SYFm = SYCongTypeTerms OProp; no need for it *)
 val TFm = TCongTypeTerms OProp;
 
 (**  Semantics of CongType **)
@@ -2063,7 +2050,6 @@ flag_print_code_decode := true;
 *)
 
 
-(*fun value_to_string (v:Value) Later!*)
 fun make_err (st:pp_state)(*(cur:Nat.t) bound*) sy v =
   ("The argument has type " ^ (CongType_upp (st:pp_state) (typeof v)) ^ ", while it is expected to be " ^ sy)
 ;
@@ -2152,7 +2138,6 @@ fun get_CongType bound (v:Value) : CongType =
 (* ======== *)
 
 
-(* fun StmtToFTruth (s:Stmt) : PropTerm = CMetaPropTerm (CEnc (VStmt s)); (* type mismatch! *) *)
 
 
 (* For encoding functions *)
@@ -2449,7 +2434,6 @@ fun use_color () =
 
 use_color ();
 
-(*fun CPROVED x = x;*)
 fun STMT   wau tc f   =  (AStmt (wau, tc, f));
 fun PROVED wau tc f p = ((AStmt (wau, tc, f)),p);
 
@@ -2536,7 +2520,6 @@ fun Variable_compaq (x : Variable) : Variable =
   case x of
     (namelvl (na,lvl)) => namelvl (na,Nat.succ lvl);
 (*  | IVar v => (?)  *)
-(*fun meta ((q1,q2,q3) : TyVariable * nat) = (q1,q2,Nat.succ q3);*)
 
 fun TyVariable_compaq ((q1,q2) : TyVariable) : TyVariable =
   (Variable_compaq q1, CongType_compaq q2)
@@ -2665,7 +2648,6 @@ fun Variable_meta (x : Variable) : Variable =
     (namelvl (na,lvl,h)) => namelvl (na,Nat.succ lvl, h)
 (*  | IVar v => IVar (Variable_meta v)(* no good...*)*)
 ;
-(*fun meta ((q1,q2,q3) : TyVariable * nat) = (q1,q2,Nat.succ q3); =======*)
 
 fun TermTerm_meta
   (AT_meta : ''a Term -> ''a Term)
@@ -2673,7 +2655,6 @@ fun TermTerm_meta
   : (''a TermTerm)
 = (
 let
-  (*val ATT_meta = TermTerm_meta (Term_meta A_meta)*)
 in
   case S of
     EEVar v       => EEVar (Variable_meta v)
@@ -3824,7 +3805,6 @@ fun assert_same_theories funame wau1 wau2 =
 
 fun OrL_stmt (s1:Stmt)(s2:Stmt): Stmt =
   let
-    (*val default_output = OrL_? s1 s2*)
   in
   (case s1 of
     (AStmt (wau1, tg1, f1)) =>
@@ -4224,7 +4204,6 @@ It is assumed, that the user knows what he wants.
 
 
 (** (W in {W|phi}) <-> ((W set)/\(phi)) **)
-(*fun ComprAx_stmt (W':LVariable)(phi:PropTerm) : Stmt =*)
 fun ComprAx_stmt (bphi:PropTerm LBound) : Stmt =
   case bphi of
     LBind (W', phi) =>
@@ -4304,7 +4283,6 @@ struct
   fun par3 (fs,fp) a1 a2 a3 = ((fs a1 a2 a3),(fp a1 a2 a3));
   (** for applications: **)
   fun app (fs,fp) ((s,p):Thm) = ((fs s),(fp p));
-  (*fun app4 (fs,fp) ((s,p):Thm) = ((fs a1 a2 a3 s),(fp p)); NO, IDEA IS FUTILE*)
 
   fun cheat wau l f : Thm = (cheat_stmt wau l f, cheat_prf wau l f);
   val Weakening = app o par (Weakening_stmt,Weakening_prf);
@@ -4326,8 +4304,6 @@ struct
   val AndR = app o app (AndR_stmt,AndR_prf);
   val NegL = app o par (NegL_stmt,NegL_prf);
   val NegR = app (NegR_stmt,NegR_prf);
-  (*val ForaL =  par3 (ForaL_stmt,ForaL_prf);*)
-  (*fun ForaL A t x (s,p) = (ForaL_stmt A t x s, ForaL_prf A t x p);*)
   fun ForaL A va x : Thm -> Thm = app (ForaL_stmt A va x, ForaL_prf A va x);
   fun ExisR A va x : Thm -> Thm = app (ExisR_stmt A va x, ExisR_prf A va x);
   fun ForaR A y x ty : Thm -> Thm = app (ForaR_stmt A y x ty, ForaR_prf A y x ty);
@@ -4337,7 +4313,6 @@ struct
 
   fun A0 (x:Variable) : Thm = (A0_stmt x, A0_prf x);
   val MP = app o app (MP_stmt,MP_prf);
-  (* fun MP ((s1,p1):Thm) ((s2,p2):Thm) : Thm = (MP_stmt s1 s2, MP_prf p1 p2); *)
   fun IffDef (A:PropTerm)(B:PropTerm) : Thm = (IffDef_stmt A B, IffDef_prf A B)
   fun EqDef (A':LVariable) (B':LVariable) : Thm = (EqDef_stmt A' B', EqDef_prf A' B')
   fun ComprAx (bphi:PropTerm LBound) : Thm = (ComprAx_stmt bphi, ComprAx_prf bphi)
@@ -4491,7 +4466,6 @@ fun prev_proofs (p:Prf) : Prf list =
 ;
 
 
-(*val li : Prf ref;*)
 
 fun linearize (n:int) (p:Prf) : (int*Prf) list = (
   (n,p)::(List.concat (map (linearize (n+1)) (prev_proofs p)))
@@ -4653,7 +4627,6 @@ fun cheat l A : Thm = (cheat_stmt wau l f, cheat_prf wau l f);
 *)
 
 
-(*fun cheat_val (g:Goal) : Validation = (fn x => cheat (fst g) (snd g));*)
 fun cheat_val ((AStmt (th,tga,f)):Goal) : Validation = (fn _ => cheat th tga f);
 val cheat_tac : Tactic = (fn (g:Goal) => ([], cheat_val g));
 
@@ -4902,7 +4875,6 @@ fun ExisR_tac (va:Value)(g:Goal) : Goal list * Validation =
       FExis (ty,(LBind (x,A))) => (
   let
     val Atx_opt = (PropTerm_subst va Nat.zero x A)
-    (*val _ = print_endl ("debug1: "^ (PropTerm_upp A))*)
   in
       case Atx_opt of
         NONE => (raise (excErr "ExisR_tac: such substitution is not possible!"))
@@ -4989,7 +4961,6 @@ fun THENL (t1:Tactic)(tali:Tactic list) : Tactic = (
 val op >| = (fn (x,y) => THENL x y);
 infix >|
 
-(*val op >> = (fn (x,y) => THEN x y);*)
 val op >> = (fn (x,y) => THENL x [y]);
 infix >>
 
@@ -5089,7 +5060,6 @@ fun ee (ta:Tactic) : unit =
 fun shen_test () : unit = (
   let
     open GlobVar;
-   (* val _ = print "??? start\n";*)
     val shen_goal:Goal = (AStmt (Fau, (EQuote (XCtx [])), (EQuote ((Exis (vy,OClass) (Fora (vx,OClass) (InXY)))-->(Fora (vx,OClass) (Exis (vy,OClass) (InXY))))) ));
   (*
   val shen_tac_variant1:Tactic = (
@@ -5267,7 +5237,6 @@ open GlobVar;
 val AinB = (In ctA ctB);
 val XinY = (In ctX ctY);
   val _ = print_endl "TEST: impl_to_infer ";
-  (*val thmAtoB = cheat [XinY] (Impl (Top\/Bot) Top);*)
   val thmAtoB = cheat Fau (EQuote (XCtx [(EQuote LL)])) (EQuote (Impl AA BB));
   val _ = Thm_show thmAtoB;
   val inference = (impl_to_infer thmAtoB);
@@ -5442,7 +5411,6 @@ fun iff_elim_right_I (th:Thm) : Thm =
   | _ => raise (excErr "alert")
 ;
 
-(*val iff_elim_right_I = and_elim1_I (impl_to_infer (iff_elim2 phi psi));*)
 
 if show_tests then let
   open GlobVar;
@@ -6196,12 +6164,9 @@ fun main_DEMO() = (
   val res2 = Omnis res2;
   val res2 = Credo res2;
 
-  (*val _ = print_endl ("");*)
   val _ = print_endl (sectioncolor^"Incompleteness-related statements"^Color_Off^":"); 
-  (*val _ = print_endl ("");*)
 (*
 *)
-  (* val CPropTerm = CEnc (VCongType TProp); *)
   (**! may not be true, but interesting:
   "
   val CPropTerm = CEmb TProp;
@@ -6215,7 +6180,6 @@ fun main_DEMO() = (
 
 (*(CMetaPropTerm (CMetaClass ))*)
   val vphicode = namelvl (sphi^sCode, Nat.zero, SOME Nat.zero)
-(*  val vphicode = Variable_meta vphi;*)
   val tphi = CVar vphicode;
   val fphi = (FVar vphi);
   val fphicode = (CDecPropTerm (CVar vphicode)); 
@@ -6226,12 +6190,9 @@ fun main_DEMO() = (
 
   fun Loeb (efphi:PropTerm Term) : PropTerm = (  (*(fphi:PropTerm)*)
     let
-    (*val stm1 = Stmt Tau ectx (CMetaPropTerm (CMetaClass tphi));*)
     val stm1 = Stmt Tau ectx efphi(*(EQuote fphi)*);
     val _ = Stmt_upp pp_init stm1;
-    (*  val _ = print_endl ("03");*)
     val f001 = Truth stm1;
-    (*    val _ = print_endl ("04");*)
     val fphi : PropTerm = FAntiquote (efphi);
     val f002 = Impl f001 fphi;
     val f003 = Truth (Stmt Tau ectx (EQuote f002));
@@ -6251,7 +6212,6 @@ fun main_DEMO() = (
     end
   );
 
-  (*val f007 = Fora (vphicode,OClass) (Impl (Is tphi PPropTerm ) f006);*)
   val _ = print_endl ("Let "^(TheoryTerm_upp pp_init Qau)^" be Robinson's arithmetic.");
   val _ = print_endl ("Let "^(TheoryTerm_upp pp_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
   val _ = print_endl ("Let "^(TheoryTerm_upp pp_init Fau)^" be an extension(not recursively axiomatizable) of "^(TheoryTerm_upp pp_init Tau)^" (in the extension\n\
@@ -6263,8 +6223,6 @@ fun main_DEMO() = (
   val _ = print_endl ("1) partially unfolded version, for demonstration purposes");
   val f007 = Fora (vphicode,OClass) (Impl (Is tphi PPropTerm ) (Loeb (efphicode)));
   val _ = PropTerm_show f007;
-  (*val _ = print_endl ("");*)
-  (*val _ = print_endl (subsectioncolor^sLoeb ^ "'s theorem"^Color_Off^" (in the most laconic higher-order notation):"^Color_Off);*)
   val _ = print_endl ("2) in the most laconic higher-order notation");
   val f007 = Fora (vphi,TFm) (Loeb newefphi);
   val _ = PropTerm_show f007;
@@ -6274,10 +6232,8 @@ fun main_DEMO() = (
   val f004 = Truth (Stmt Tau ectx (EQuote Bot) );
   val f005 = Impl (Neg f004) (Neg f003);
   val f006 = Truth (Stmt Qau ectx (EQuote f005));
-  (*val _ = print_endl ("");*)
   val _ = print_endl (subsectioncolor^sGoedel^"'s second incompleteness theorem"^Color_Off^":"^Color_Off);
   val _ = PropTerm_show f006;
-  (*val _ = print_endl ("");*)
   val _ = print_endl ("Host functional symbols: (DecProp : ClassTerm -> PropTerm), (EncProp : PropTerm -> ClassTerm)");
 
 (* sssss !PropTerm_pp *)
@@ -6289,7 +6245,6 @@ fun main_DEMO() = (
                             (PropTermTerm_upp f2)^"  "^ sRSquiggle ^"  "^(PropTermTerm_upp (f)));
   (**)
     (**)
-  (*val _ = show_proof res2;*)
   in
 
     ()

@@ -74,7 +74,6 @@ val ctk = CEwVar vk;
 val ctl = CEwVar vl;
 val ctm = CEwVar vm;
 val ctn = CEwVar vn;
-(*val cto = CEwVar vo;*)
 val ctp = CEwVar vp;
 val ctq = CEwVar vq;
 val ctr = CEwVar vr;
@@ -529,10 +528,7 @@ fun Theory_Expression_eq (h1:Theory.Expression) (h2:Theory.Expression) : bool = 
 (* Rest_toValue is better
 fun Restr_toClass r = case r of RSubst (v,t) => t;
 *)
-(*val None = CNone;*)
-(*val Any  = CAny ;*)
 
-(*fun Holds t1 t2 t3 = FHolds (t1, t2, t3);*)
 fun Holds s = FHolds s;
 
 val Bot = FBot;
@@ -615,9 +611,7 @@ fun Truth_Expression_in (x:Truth.Expression) (l:Truth.Expression.List) : bool =
 
 
 val ctx_map = List.map
-(*val TpCheat_prf = PCheat_tree;*)
 
-(*val          A0_prf =    PA0_prf       ; *)
 fun Weakening_prf A p = Prf_id (PWeakening_prf (A,p));
 fun      Weak_prf l p = Prf_id (     PWeak_prf (l,p));
 fun     InCtx_prf l p = Prf_id (    PInCtx_prf (l,p));
@@ -662,7 +656,6 @@ fun ForaR_prf A y x ty p = Prf_id (PForaR_prf (A,y,x,ty,p));
 fun ExisL_prf A y x ty p = Prf_id (PExisL_prf (A,y,x,ty,p));
 
 
-(*fun  ComprAx_prf W' phi = Prf_id ( PComprAx_prf (W',phi);*)
 fun  ComprAx_prf bphi = Prf_id ( PComprAx_prf bphi);
 fun EpsIndAx_prf K      = Prf_id (PEpsIndAx_prf (K)     );
 fun PowSetAx_prf K      = Prf_id (PPowSetAx_prf (K)     );

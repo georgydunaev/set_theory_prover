@@ -64,7 +64,6 @@ fun example_AllPropositionalLogic () = (
 fun example_AllPredicateLogic () = (
   let
     val show_types_saved = !show_types;
-    (*val _ = (show_types:=((not) false));*)
     val _ = (show_types:=(!demo_show_types));
     
     val _ = newsection (
@@ -99,7 +98,6 @@ fun example_AllClassTheory () = (
   let
     open GlobVar;
     val show_types_saved = !show_types;
-    (*val _ = (show_types:=((not) false));*)
     val _ = (show_types:=(!demo_show_types));
 
 
@@ -174,7 +172,6 @@ fun example_AllIncompletenessRelated () = (
 
 fun example_WIP_001 () = (
   let
-    (*val _ = show_proof res2;*)
   in
     ()
   end

@@ -242,7 +242,6 @@ Char_List_Expre === (Char.List.Expre)
 ;
 
 (* SPECIAL FUNCTION FOR THE TYPE STRING *)
-(*fun special_Char_List_Expre_dStr dsz = general_Char_List_Expre_dStr dsz;*)
 fun special_Char_List_Expre_dStr (dsz:dStr.state) ((HL clh):Char.List.Expre) : string =
 (*
 Char_List_Expre === (Char.List.Expre)
@@ -261,7 +260,6 @@ val Char_List_Expre_dStr = general_Char_List_Expre_dStr;
 (*
 *)
 (*FIRST: something different*)
-(*fun surr (f:string->string) (g_dsz:'a->string) (dsz:dStr.state) (a:'a) : string = *)
 
 fun Char_dStr (_:dStr.state) (c :Char.t    ) : string =
   str ( c)
@@ -287,7 +285,6 @@ fun Char_List_dStr (dsz:dStr.state) (cl:Char.List.t) : string =
     val sl  = (List.map (Char_dStr (aqreset dsz)) ( cl))
     val cct = (String.concatWith ";" sl)
     val ret = (surr (string_list (SOME (ref Color_Off))) (fn x=>x) (aqreset dsz) cct) (*???*)
-    (*val ret = ("["^cct^"]")*)
   in
     ret
   end
@@ -385,7 +382,6 @@ fun anotherexpr tyv = (
 
 fun choosecolor isBinder (dsz:dStr.state) (tyv:TyVariable) = (
   let
-    (*val isBinder = (#field_isBinder dsz)*)
     val b = (List.exists (fn x => ( x = tyv)) (#field_bound dsz));
     val col = 
       (
@@ -542,7 +538,6 @@ val show_types : bool ref = ref true;
 
 fun colcover_hlp le ra mid pare_color_opt b s1 us2 = (
   let
-    (*val pare_color = ref IRed*)
   in
     if b then (
         (Colorise_opt pare_color_opt le )
@@ -624,13 +619,11 @@ case tyv of
   TyVariable_id (v, ty) =>
   (
   let
-    (*val isBinder = (#field_isBinder dsz)*)
     val stoty = ty
     val dsz = mkfree dsz
     (*****
     val stoty = (#field_stored_typ dsz)
     *****)
-    (*val s = (Variable.dStr dsz v);*)
     
     fun ha j = (EInject (HHI (OpConstructor (j))))
 
@@ -677,7 +670,6 @@ case tyv of
 (*
     val another_tyv = TyVariable_id (v, addexpr ty) 
 *)
-    (*val t_str = ((* Colorise col*) s)*)    
   in
 
       (
@@ -706,7 +698,6 @@ fun TyVariable_Expre_dStr (dsz:dStr.state) (tyvh:TyVariable.Expre) : string = (
     val s = (Variable.Expression.dStr dsz ve);
     val t_str = (
     let
-      (*val s = (Variable.dStr dsz v);*)
     in
       Colorise BOUND_OBJ_VAR_COLOR s
     end
@@ -777,7 +768,6 @@ the just cut off the last
 fun EVar___sion_dStr isBinder typ_arg dsz (v:Variable) = (
       (*"var("^*)
       let
-        (*val isBinder = (#field_isBinder dsz)*)
         val col = TYPE_COLOR
       in
       (
@@ -815,7 +805,6 @@ fun EInject___sion_dStr
         val        aq = (#field_already_quoted orig_dsz);
         val      flag = (#field_flag           orig_dsz);
         val innerflag = (#field_innerflag      orig_dsz);
-    (*val dsz = (innerflagon dsz);*)
         val insides = (
           
           a_Expre_dStr
@@ -902,7 +891,6 @@ fun EEval___sion_dStr
 fun ESubst__sion_dStr (is_let:bool) iae_str dsz (iae,loe,v) = (
   (
       let
-        (*val k_typ = TClass_Expression;*)
         
         val k_typ = (typeof loe);
         val k_dsz = (set_stored_typ  ((addexpr k_typ)) dsz)
@@ -1087,8 +1075,6 @@ ae_dStr ((flagoff (innerflagoff dsz)):dStr.state) ec
 
         (*(Huge.Col.Expression.Expression.dStr dsz iaee) *)
         (** ~ (sion_dStr a_EE_dStr a_Expre_dStr dsz iae)**)
-        (* val iaee_str = (a_EE_dStr dsz iae)*)
-        (**val loee_str = (Large.Obj.Expression.Expression.dStr dsz loee)**)
         val lte_str = (Large.Term.Expression.dStr dsz lte)
         
         val ve_str = (Variable.Expression.dStr (mkbound dsz) ve)
@@ -1298,8 +1284,6 @@ Principle:
 val CEInject = EInject;
 val CEAnti   = EAnti;
 val CEEval   = EEval;
-(*val PEQuote = EInject o HQuote;*)
-(*val EQuote = EInject o HQuote;*)
 
 (* Constants (Stage 1b: Class.Expre): *)
 (* RETIRED 2026-12-03 (D10): val CHc = HC Cpc *)
@@ -1506,13 +1490,11 @@ val CSubstVar_Class_Class_Class_Class_Expression : Class.Expression * Class.Expr
 (*
 val CEnc   = CEInject o CHEnc  ;
 *)
-(*val CLOS       = CEInject o CHVal;*)
 val CLOS       = ELOS;
 (*
 val OpClass      = TLarge LClass;
 *)
 
-(*val TyVariable = OpSmallType SYpTypedVariable;*)
 (*
 val TTruth       = OpSmallType SYpTruth      ;
 *)
@@ -1524,7 +1506,6 @@ val PTruth            =
   LPredicate_id (LTpEmb TTruth);
 
 
-(*val VVariable = VSet o SDpTypedVariable;*)
 (*
 val VTruth       = VSet o SDpTruth      ;
 *)

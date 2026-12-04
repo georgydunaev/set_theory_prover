@@ -108,12 +108,10 @@ sig
   type 'a t
   val RChar  : Char t
   val RBool  : bool t (*temporarily bool, instead of Bool*)
-(*val RNat   : Nat  t*)
   (*...*)
   (*
   val RFam   : 'a t -> ('a -> Type) t
   *)
-  (*val RPi    :*)
 
   val toType : 'a t -> Type;
 end;
@@ -130,7 +128,6 @@ struct
   (*...*)
 
   fun toType (rt : 'a t) : Type = (case rt of reg ty => ty)
-  (*val RFam : *)
   (*
   fun RFam (base:'a Reg_t) : ('a -> Type) Reg_t = reg (YFam (toType base));
   *)

@@ -29,7 +29,6 @@ fun err_tac_result (s:string) : Goal list * Validation =
 
 
 
-(*fun cheat_val (g:Goal) : Validation = (fn x => cheat (fst g) (snd g));*)
 fun cheat_val
   ((EInject (HA (ApStmt (th,tga,f)))):Goal)
   : Validation =
@@ -395,7 +394,6 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
 (*    FExis (ty,(LBind (x,A))) => *)
   let
     val Atx_opt = (Truth_Expression_subst va Nat.zero x A)
-    (*val _ = print_endl ("debug1: "^ (Truth_Expression_dStr A))*)
   in
       case Atx_opt of
         NONE => (raise (excErr "ExisR_tac: such substitution is not possible!"))
@@ -677,7 +675,6 @@ datatype SideCond =
               )
 ;
 
-(* fun sideconbrackets s = (string_termantiq (SOME (ref Color_Off)) s); *)
 fun sideconbrackets s = (Colorise (ref Color_Off) s);
 
 fun varIsOfstr (str_ve,str_lte) = (
@@ -1012,7 +1009,6 @@ fun Rule_show (r:Rule) : unit = (
     (*
     val _ = print_endl(")))))))))");
     *)
-    (*val _ = print_endl("");*)
   in
     ()
   end

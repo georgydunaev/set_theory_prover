@@ -414,7 +414,6 @@ val sTimes    = addws gMultiplicationSign;
 (* Boolean values (Bool : Type): unambiguous true / false *)
 val sBoolTrue  = "true";
 val sBoolFalse = "false";
-(*val sAnd = " \226\136\167 ";*)
 val sAnd      = addws gLogicalAnd;
 val sOr       = addws gLogicalOr;
 
@@ -558,7 +557,6 @@ val sWau = fTheory gMathSansSerifItalicCapW;(* https://symbl.cc/de/1D61E/ *)
 
 
 (* DUPLICATES! *)
-(*fun parenf s flag = if flag then paren s else s*)
 val sImpl    = addws (gEmDash ^ gRightwardsArrow); (*\226\128\148\226\134\146*)
 val sDerives = addws gRightTack; (*\226\138\162,https://symbl.cc/en/22A2/*)
 val sPi      =       gNAryProduct; (*\226\136\143*)

@@ -23,7 +23,6 @@ fun goto_glob () = (current_namespace:=PolyML.globalNameSpace);
 fun diveinto s = (
 let
   val li = (Option.valOf ((#lookupStruct (!current_namespace)) s));
-  (*val pp = PolyML.NameSpace.Structures.print (li,40,NONE);*)
   val nestedns = PolyML.NameSpace.Structures.contents li;
 in
   (current_namespace:=nestedns);

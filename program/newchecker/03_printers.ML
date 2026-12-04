@@ -459,7 +459,6 @@ flag_print_code_decode := true;
 *)
 
 
-(*fun value_to_string (v:Large.Obj.Expression) Later!*)
 fun make_err (dsz:dStr.state)(*(cur:Nat.t) bound*) sy v =
   ("The argument has type " ^ (Huge.Col.Expression.dStr (dsz:dStr.state) (typeof v)) ^ ", while it is expected to be " ^ sy)
 ;
@@ -546,7 +545,6 @@ fun get_Large_Type bound (v:Large.Obj.Expression) : Huge.Col.Expression(*Type*) 
 (* ======== *)
 
 
-(* fun Stmt_ExpressionToFHolds (s:Stmt.Expression) : Truth.Expression = CMetaTruth_Expression (CEnc (VStmt_Expression s)); (* type mismatch! *) *)
 
 
 (* For encoding functions *)
@@ -1640,7 +1638,6 @@ sig
 (*  type u =
   sharing type Expre.t = (A_Expression.t expre);
   *)
-  (**val prnt_typ : Huge_Col_Expre sion;**)
   val  huge_type_opt : Huge_Col_Expre sion option;
   val storing_huge_type : Huge_Col_Expre sion;
 end;
@@ -1824,7 +1821,6 @@ val _ = (Stmt.Expression.dStr_ref := Stmt_Expression_dStr);
 *)
 
 
-(*fun CPROVED x = x;*)
 fun Stmt_Expression   wau tc f   =  (ApStmt (wau, tc, f));
 fun PROVED wau tc f p = ((ApStmt (wau, tc, f)),p);
 
