@@ -22,23 +22,22 @@ Meaning. The core is Morse-Kelley class theory with Tarski's axiom of universes,
 first-order logic. Its axioms are written down exactly once, both formal systems implement them,
 and for every theorem it is visible whether its proof uses only the core.
 
-Where we are. FACTBOOK section 3 lists the kernel axioms and rules of MKTD1 but does not separate
-the core from the extensions. Besides the MK axioms and Tarski's axiom (3.70), the kernel assumes
-CardLessOrderAx (a theorem of MK with global choice), the conditional axioms IfTrueAx and
-IfFalseAx, the binder definitions (rule BinderDef: at most one, exists unique, iota; definitional), the substitution and let axioms
-SigmaAx and ZetaAx, the reflection rules, and UnionSetAx (derivable, kept until the derivation is
-formalised). MKTD2 assumes a different set of postulates (goal 4).
+Where we are. FACTBOOK section 3 lists the kernel axioms and rules of MKTD1 and, separately,
+the core axioms (computed from Thm.rule_extension in program/newchecker/07_theorems.ML). Global
+choice belongs to the core (decided 2026-12-03, docs/decisions.txt "global-choice"; kernel axiom
+EpsChoiceAx, entry 3.119), and the model article lists the core axioms separately from the
+further primitives. Besides the core, the kernel assumes CardLessOrderAx (a theorem of MK with
+global choice), the conditional axioms IfTrueAx and IfFalseAx, the substitution and let axioms
+SigmaAx and ZetaAx and the reflection rules. UnionSetAx is primitive but proved from the core
+(3.100). generated/theory_db.json has the computed fields core_only and extensions_used for every
+entry with a kernel proof. The verified theorems that are not core-only use either the
+conditional axioms or the cardinal order axiom. MKTD2 assumes a different set of postulates
+(goal 4).
 
-Next steps. Global choice belongs to the core (decided 2026-12-03, docs/decisions.txt
-"global-choice"; kernel axiom EpsChoiceAx, entry 3.119), and the model article lists the core
-axioms separately from the further primitives (2026-12-03). The kernel classifies every rule as
-core or extension (Thm.rule_extension in program/newchecker/07_theorems.ML), and
-generated/theory_db.json has the computed fields core_only and extensions_used for every entry
-with a kernel proof. The verified theorems that are not core-only use either the conditional
-axioms or the cardinal order axiom. The conditional is eliminable on paper (model article,
-"Conditionals are eliminable"; departure D12 says how to remove it from the kernel); the cardinal
-order axiom is to be derived (docs/PLAN_6_UNION_AND_CARD_ORDER.md, #8114). FACTBOOK section 3 lists the
-core axioms separately (from Thm.rule_extension).
+Next steps. The conditional is eliminable on paper (model article, "Conditionals are
+eliminable"); departure D12 says how to remove it from the kernel, which changes kernel rules and
+waits for the operator. The cardinal order axiom is to be derived from global choice
+(docs/PLAN_6_UNION_AND_CARD_ORDER.md, #8114).
 
 How to tell it is achieved.
   - FACTBOOK section 3 and mktd1_model.tex list the core axioms separately, and the decision on
@@ -121,14 +120,14 @@ Meaning. docs/models/mktd1_model.tex and mktd2_model.tex are the specification. 
 completely idealised. The code departs from them only where the section "Where the
 implementation departs from the model" says so, with a reason.
 
-Where we are. Open departures: D4-D8 (MKTD1; D1, D3, D9 and D11 fixed 2026-12-03; D4 in progress) and M1-M7 (MKTD2); D2 is an intended
-difference (2026-12-03). Decided: four let and substitution constructs (2026-11-26); no numbered
-strata, a checking algorithm instead (2026-11-28); eval gets a typing rule; D1 plain sequents,
-D3 minimal primitives, D9 removal (2026-12-03, docs/decisions.txt "departures"). Not decided:
-D5, D6, and M2 (an eliminator for equality, a new term former). Delayed: D8.
+Where we are. MKTD1 article: open departures D4 (in progress), D8 (first step done) and D12
+(the conditional, waits for the operator); intended differences, with reasons, D2, D5 and D7.
+MKTD2 article: M2, M3 and M5 are fixed; open M1, M4 and M7; intended difference M6. D1, D3, D6,
+D9, D10 and D11 are fixed (docs/decisions.txt, "departures"). The article lists are the source;
+this paragraph only summarises them.
 
-Next steps. For
-MKTD2, M1 (definitions as declared constants) and M4 (weak existential for propositions).
+Next steps. For MKTD1, finish D4 (definition parameters). For MKTD2, M1 (the table of
+definitions leaves the trusted source) and M4 (one weak existential for propositions).
 
 How to tell it is achieved.
   - The "Open" lists in both articles are empty; every former item is removed from the code or
@@ -340,16 +339,17 @@ Tickets: #8119, #8120.
 
 DECISIONS WAITING FOR THE OPERATOR
 
-  - The exact axioms of the core, including global choice (#8114).
-  - D1: sequents symmetric in metalevel (changes the shape of every statement) (#8115).
+  - D12: remove the primitive conditional (EIf, IfTrueAx, IfFalseAx) from the kernel and build
+    the class conditional by comprehension (mktd1_model.tex, D12). It changes kernel rules.
+  (Decided on 2026-12-03 and no longer waiting: global choice in the core, EpsChoiceAx; D1 plain
+  sequents.)
 
 
 WHAT IS NOT A GOAL, AND WHY
 
   - Self-hosting (the ODL bootstrap: lists, sums, trees, the ODL machine and the checker written
     in ODL). The existing code is kept and tested, but no new features are added; it is not a
-    step towards goals 1 to 4 (docs/decisions.txt, astra-2026-12-03). M2 was decided on
-    2026-12-03 as transport into Prop and is implemented (48e6498).
+    step towards goals 1 to 4 (docs/decisions.txt, astra-2026-12-03).
   - Claims of absolute correctness or consistency: they cannot be established, and making them
     would cost the project its credibility.
   - Many theorems, or distant topics (forcing, determinacy, large cardinals), before goals 1 to 4:

@@ -145,8 +145,10 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
     global choice that is currently assumed as an intentional primitive axiom (global choice
     itself is now `EpsChoiceAx`, so it can in principle be derived); it is in the axiom
     footprint of `3.66` (`ThmOrdinalsCardinal`), `3.69` (`ThmUniversalClassIsUniverse` via
-    `v_universe_thm_proof`), and the 11 `V` closure and universe-stage lemmas;
-  - `IfTrueAx` / `IfFalseAx`, the conditional `IF φ THEN A ELSE B FI`;
+    `v_universe_thm_proof`), and the `V` closure and universe-stage lemmas;
+  - `IfTrueAx` / `IfFalseAx`, the conditional `IF φ THEN A ELSE B FI`. At sort Class it is
+    eliminable: the core proves both laws for `{x | (φ ∧ x ∈ A) ∨ (¬φ ∧ x ∈ B)}`
+    (`docs/models/mktd1_model.tex`, "Conditionals are eliminable"; departure D12);
   - `VUniverseAx`, "V is a universe". It is a backup only: 3.69 is proved from the axioms above
     (`v_universe_thm_proof`), and no proof uses `VUniverseAx`.
 - **Unchecked postulates.** `KernelDefinitions.new_general_definition` emits a closed body as a

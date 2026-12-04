@@ -209,15 +209,14 @@ intended equality model by substituting equal carrier elements into the
 propositional family. It is not unrestricted dependent $J$, nor a proof
 of soundness of the entire implementation.
 
-\subsection{Proposal: identity eliminator (M2)}
+\subsection{The identity eliminator (M2)}
 \label{sec:m2-review}
-\textbf{For review: description of the existing implementation.}
-Retain transport into $\Prop$ rather than unrestricted dependent $J$ into every
-sort. It supplies the library's equality reasoning without adding elimination
+The kernel has transport into $\Prop$ rather than unrestricted dependent $J$ into every
+sort (decided 2026-12-03). Transport supplies the library's equality reasoning without adding elimination
 of proof-irrelevant identity into computational universes. Full $J$ would need
 a separate account of that elimination and its interaction with the intended
 proof-irrelevant semantics. Classical postulates do not by themselves supply
-that account. This proposal changes no kernel rule.
+that account.
 
 Write $\mathsf{tr}$ for the existing six-argument transport constructor.
 Its complete formation premises and computation rule are
@@ -438,24 +437,9 @@ statements; three were not propositions (strong $\exists$ over $\Class$; a symbo
 both $\Prop$ and $\Class$; \code{Refine} used as comprehension).
 \end{description}
 
-\subsection{Open}
-\begin{enumerate}[label=\textbf{M\arabic*.},leftmargin=*]
-\item \textbf{Definitions are a table, but bodies are fixed in the kernel source.}
-Conversion unfolds a constant only through \code{DependentEval.definitionTable}: predicate
-definitions $c\,\vec x := t$ (\code{Set}, \code{Proper}, \code{Subset}, \code{Ord}, \code{Func},
-\code{Card}) and membership definitions $z\in c\,\vec x := t$ ($\emptyset$, $V$, $\omega$, the
-binary and unary unions and intersections, singletons, pairs, domain, guarded family evaluation, restriction, $\Sigma$/$\Pi$ models,
-\code{SubstVar}). Each body is checked at load time to be a proposition when its parameters
-are classes, and the axiom footprint lists, for every definition, the records whose check
-unfolds it. \code{Set} and \code{Card} unfold to the impredicative $\exists$, so no definition
-crosses from $\Prop$ to $\Type1$ any more. \emph{Fixed 2026-12-03:} the pair is the operator
-definition $\mathsf{Pair}\,a\,b := \mathsf{DunaevPair}\,a\,b$ instead of a rewrite inside
-\code{eval}, and the load-time check also requires distinct names, no free variables besides the
-parameters, and no definition depending on itself, directly or through others (so every
-definition is an abbreviation and unfolding terminates). The table itself stays in the trusted
-source.
-
-\item \textbf{Equality transport into propositions.} \emph{Fixed 2026-12-03:}
+\subsection{Fixed on 2026-12-03}
+\begin{description}[leftmargin=1em,style=nextline]
+\item[M2. Equality transport into propositions.]
 \code{Transport} implements the rule above. Class substitution, symmetry,
 transitivity and both projection-congruence lemmas are closed proof terms,
 checked without their former axiom declarations. The NBG bridge inserts these
@@ -463,18 +447,11 @@ terms rather than assuming their old names. General dependent $J$ and large
 elimination remain outside this implemented rule. The Dedukti exporter rejects
 transport explicitly until a target interpretation is validated.
 
-\item \textbf{Refinement types had formation only.} \emph{Fixed 2026-12-03:} removed;
+\item[M3. Refinement types had formation only.] Removed;
 $\{x{:}A\mid P\}$ had no introduction or elimination and no library record used it.
 
-\item \textbf{Strong sums and propositional $\exists$.} The library helper
-\code{Exists} already calls \code{DependentEval.existsP}, the impredicative
-encoding in Section~\ref{sec:sig}. Explicit strong sums remain as data types;
-over $\Class$ they lie in $\Type1$, not $\Prop$. The two constructions must not
-be identified: a proof of the encoded existential does not provide the strong
-sum's witness projection.
-
-\item \textbf{Conversion is fuel-bounded and partial.}
-\emph{Updated 2026-12-03:} \code{normalizeFuel} performs full computational
+\item[M5. Conversion is fuel-bounded and partial.]
+\code{normalizeFuel} performs full computational
 normalization beneath binders, proof constructors and neutral eliminators,
 using normal-order head reduction and function eta contraction. \code{eval}
 remains the separate execution operation. Conversion shares one fuel budget
@@ -493,10 +470,33 @@ Nonnegative literals compute as successor syntax; at the host integer boundary,
 successor remains symbolic. Primitive $\Nat$ has not been identified with the
 set-theoretic class $\omega$ by this implementation work.
 
-\item \textbf{No cumulativity; non-dependent pair inference.} Standard simplifications, to be
-kept in mind when choosing universe levels.
+\end{description}
 
-\item \textbf{The \code{.nbg} front end is untrusted code.} \code{NBGCompiler} infers types for
+\subsection{Open}
+\begin{enumerate}[label=\textbf{M\arabic*.},leftmargin=*]
+\item[\textbf{M1.}] \textbf{Definitions are a table, but bodies are fixed in the kernel source.}
+Conversion unfolds a constant only through \code{DependentEval.definitionTable}: predicate
+definitions $c\,\vec x := t$ (\code{Set}, \code{Proper}, \code{Subset}, \code{Ord}, \code{Func},
+\code{Card}) and membership definitions $z\in c\,\vec x := t$ ($\emptyset$, $V$, $\omega$, the
+binary and unary unions and intersections, singletons, pairs, domain, guarded family evaluation, restriction, $\Sigma$/$\Pi$ models,
+\code{SubstVar}). Each body is checked at load time to be a proposition when its parameters
+are classes, and the axiom footprint lists, for every definition, the records whose check
+unfolds it. \code{Set} and \code{Card} unfold to the impredicative $\exists$, so no definition
+crosses from $\Prop$ to $\Type1$ any more. \emph{Fixed 2026-12-03:} the pair is the operator
+definition $\mathsf{Pair}\,a\,b := \mathsf{DunaevPair}\,a\,b$ instead of a rewrite inside
+\code{eval}, and the load-time check also requires distinct names, no free variables besides the
+parameters, and no definition depending on itself, directly or through others (so every
+definition is an abbreviation and unfolding terminates). The table itself stays in the trusted
+source.
+
+\item[\textbf{M4.}] \textbf{Strong sums and propositional $\exists$.} The library helper
+\code{Exists} already calls \code{DependentEval.existsP}, the impredicative
+encoding in Section~\ref{sec:sig}. Explicit strong sums remain as data types;
+over $\Class$ they lie in $\Type1$, not $\Prop$. The two constructions must not
+be identified: a proof of the encoded existential does not provide the strong
+sum's witness projection.
+
+\item[\textbf{M7.}] \textbf{The \code{.nbg} front end is untrusted code.} \code{NBGCompiler} infers types for
 \code{.nbg} and bridge proofs; every such proof is elaborated into a term of this calculus (a
 set-sorted binder becomes $x{:}\Class$ with a hypothesis $\code{Set}\,x$; each set-witness gets an
 explicit proof; extensionality over sets is derived from the class form) and checked by
@@ -505,6 +505,11 @@ itself prove that elaboration preserves the meaning of the original source
 statement; source-to-target fidelity is a separate obligation. \emph{Ideal:} the front end does not assume sethood on its own
 (\code{isKnownSetTerm}), so that it accepts exactly what elaboration can justify.
 \end{enumerate}
+
+\paragraph{Intended difference M6.} No cumulativity, and the pair type is inferred non-dependently.
+These are standard simplifications, kept on purpose (operator, 2026-12-03); they matter when
+choosing universe levels.
+
 
 \paragraph{Executable source boundary.}
 The ODL parser now constructs \code{NatRec} from \code{nat\_rec}; its lexer
@@ -529,12 +534,9 @@ accepted result and says nothing about validity of the requested judgment.
 These executable bounds do not prove normalization or establish self-hosting.
 
 \section{Decided order of work}
-The operator's 2026-12-03 order was M1, M2, M3, M5, then M4. The status descriptions
-above distinguish completed changes from remaining work: M1 has checked table
-bodies and an explicit pair definition, M3 is removed, M5 reports fuel exhaustion,
-and the M4 existential helper is already propositional. Propositional equality transport (M2), finite lists/sums/trees, transparent local
-definitions and full computational normalization are implemented. Unrestricted delta normalization is not promised;
-the remaining semantic and canonicity obligations stay open. M6 stays a
-documented simplification; M7 has low priority.
+The operator's order of 2026-12-03 was M1, M2, M3, M5, then M4. M2, M3 and M5 are done. What is
+left: M1 (the table of definitions is still part of the trusted source), M4 (one existential for
+propositions everywhere) and M7 (low priority). Unrestricted delta normalization is not promised,
+and the semantic and canonicity obligations stay open.
 
 \end{document}

@@ -420,7 +420,40 @@ signature.
 
 \subsection{Differences from the model}
 \begin{enumerate}[label=\textbf{D\arabic*.},leftmargin=*]
-\item[\textbf{D7.}] \textbf{Where the axioms are stated.} The kernel states every axiom in $\F$,
+\item[\textbf{D4.}] \textbf{Three variable wrappers.} Since 2026-12-03 every binder carries the
+same payload $(x{:}A).\varphi$ (\code{Fm\_TyBound\_t}); the second binder form is gone. Still
+left: besides \code{Variable\_t} and \code{TyVariable}$=(x,A)$, the wrapper \code{LVariable}
+remains only for the parameters of definitions; comprehension and $\varepsilon$ take the binder
+payload directly. \emph{Model:} one kind of variable. In progress (definition parameters).
+
+\item[\textbf{D8.}] \textbf{Two size scales.} \code{Small\_Col}/\code{Huge\_Col} (types) and
+\code{Small\_Obj}/\code{Large\_Obj} (objects) implement the set/class distinction twice.
+\emph{Model:} one sort of types with a size predicate. \emph{Decided (2026-12-03):} the single
+sort of types comes after the axiom table (\code{docs/PLAN\_5\_AXIOM\_TABLE.md}). The first step
+is done (2026-12-04): there is one truth-value type, \code{UTruth} (\code{Bool} is its second
+name).
+
+\item[\textbf{D12.}] \textbf{The conditional is a primitive.} The kernel has the node
+\code{EIf} with the axioms \code{IfTrueAx} and \code{IfFalseAx}, so every theorem whose proof uses
+a conditional is reported as using an extension (3.37, 3.38, 3.65, 3.106--3.108, 3.110--3.112).
+\emph{Model:} at sort $\Class$ the conditional is $c(\varphi,A,B)$ (Section~\ref{sec:axioms},
+``Conditionals are eliminable''). \emph{To do:} let the kernel build the class conditional as
+$c(\varphi,A,B)$, prove the lemma in the library, and use it in place of the two axioms; those
+theorems then use only the core.
+
+\end{enumerate}
+
+\paragraph{Intended difference D2: object-level formulas.} Being object-level is a checked predicate
+(\code{is\_object\_level\_fm0}), not a sort $\Fm_0\subset\Fm$. Kept on purpose to keep the kernel
+small (operator, 2026-11-28 and 2026-12-03); the gate tests the checking algorithm.
+
+\paragraph{Intended difference D5: substitution and let are eliminated in one step.} The axioms $\sigma$
+and $\zeta$ rewrite a whole node through the implicit substitution, and only for object-level
+arguments. A calculus of explicit substitutions would have stepwise rules (through connectives and
+binders) that also cover reflective bodies. Kept on purpose for a smaller kernel (operator, 2026-12-03); stepwise rules only if a proof needs substitution
+through reflective bodies.
+
+\paragraph{Intended difference D7: where the axioms are stated.} The kernel states every axiom in $\F$,
 not in $\T$, and has the rule $\mathsf{InT}$ (3.120) instead of $\mathsf{Ext}$: from
 $(\F,\Gamma\vdash\varphi)$, derived without $\mathsf{Omnis}$, $\mathsf{Credo}$ and the unchecked
 postulates, it derives $(\T,\Gamma\vdash\varphi)$. The kernel checks the whole proof of the
@@ -434,41 +467,6 @@ these rules as described. $\mathsf{InT}$ is needed only for statements \emph{abo
 $\mathsf{Omnis}$ it gives $\Holds(\T,\Gamma\vdash\varphi)$, as used in the incompleteness
 statements 5.01 and 5.02; ordinary mathematics in $\F$ does not use it, and no proof of the
 library uses it yet. Decided by the operator on 2026-12-03.
-
-\item[\textbf{D4.}] \textbf{Three variable wrappers.} Since 2026-12-03 every binder carries the
-same payload $(x{:}A).\varphi$ (\code{Fm\_TyBound\_t}); the second binder form is gone. Still
-left: besides \code{Variable\_t} and \code{TyVariable}$=(x,A)$, the wrapper \code{LVariable}
-remains only for the parameters of definitions; comprehension and $\varepsilon$ take the binder
-payload directly. \emph{Model:} one kind of variable. In progress (definition parameters).
-
-\item[\textbf{D5.}] \textbf{Substitution and let are eliminated in one step.} The axioms $\sigma$
-and $\zeta$ rewrite a whole node through the implicit substitution, and only for object-level
-arguments. A calculus of explicit substitutions would have stepwise rules (through connectives and
-binders) that also cover reflective bodies. \emph{Decided (operator, 2026-12-03):} kept as an
-intended difference, for a smaller kernel; stepwise rules only if a proof needs substitution
-through reflective bodies.
-
-\item[\textbf{D8.}] \textbf{Two size scales.} \code{Small\_Col}/\code{Huge\_Col} (types) and
-\code{Small\_Obj}/\code{Large\_Obj} (objects) implement the set/class distinction twice, and the
-type constructors have two truth-value types (\code{UBool}, \code{UTruth}). \emph{Model:} one sort
-of types with a size predicate, and one truth-value type. \emph{Decided (2026-12-03):} first one
-truth-value type; the single sort of types later, after the axiom table
-(\code{docs/PLAN\_5\_AXIOM\_TABLE.md}). \emph{Done (2026-12-04, D8a):} \code{UBool} is merged into
-\code{UTruth}, the one truth-value type; \code{Bool} is its second name.
-
-\item[\textbf{D12.}] \textbf{The conditional is a primitive.} The kernel has the node
-\code{EIf} with the axioms \code{IfTrueAx} and \code{IfFalseAx}, so every theorem whose proof uses
-a conditional is reported as using an extension (3.37, 3.38, 3.65, 3.106--3.108, 3.110--3.112).
-\emph{Model:} at sort $\Class$ the conditional is $c(\varphi,A,B)$ (Section~\ref{sec:axioms},
-``Conditionals are eliminable''). \emph{To do:} let the kernel build the class conditional as
-$c(\varphi,A,B)$, prove the lemma in the library, and use it in place of the two axioms; those
-theorems then use only the core.
-
-\end{enumerate}
-
-\paragraph{Intended difference D2.} Being object-level is a checked predicate
-(\code{is\_object\_level\_fm0}), not a sort $\Fm_0\subset\Fm$. Kept on purpose to keep the kernel
-small (operator, 2026-11-28 and 2026-12-03); the gate tests the checking algorithm.
 
 The departures fixed so far (D1, D3, D6, D9, D10, D11 and earlier ones; on 2026-12-03 D10 removed the constructors \code{TpClosure}, \code{TpCF} and \code{Cpc}, and D6 made contexts sets: rules compare them up to order and repetition and find their principal formula anywhere) are recorded in \code{docs/decisions.txt}
 and in the git history.
