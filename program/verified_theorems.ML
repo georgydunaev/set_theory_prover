@@ -4559,6 +4559,33 @@ struct
 
   val axiomaticWitnessNames : string list = List.map #1 mktdAxiomTable
 
+  (* [WHY] #8114: every primitive axiom rule of the MKTD1 kernel (a row of Thm.rule_extension in
+     newchecker/07_theorems.ML whose constructor ends in Ax_prf) with its MKTD2 counterpart: an
+     MKTD axiom of mktdAxiomTable, a definition, or "none" and the reason. Both directions are
+     checked by tests/test_mktd_axiom_table.py (gate step 5e). *)
+  val mktd1AxiomRules : (string * string) list = [
+    ("ComprAx", "definition: In_Kappa of DependentEval.definitionTable (members of {x | phi} are the sets satisfying phi)"),
+    ("EpsIndAx", "ax_regularity"),
+    ("PowSetAx", "ax_exponent"),
+    ("HeredityAx", "ax_heredity"),
+    ("OmegaSetAx", "ax_omega_set"),
+    ("TarskiAx", "ax_tarski_universes"),
+    ("EpsChoiceAx", "ax_global_choice"),
+    ("LeftInSoundAx", "logic: the identity type Id and its transport"),
+    ("RightInSoundAx", "logic: the identity type Id and its transport"),
+    ("SizeLimAx", "none: MKTD2 does not postulate limitation of size; no MKTD2 theorem needs it"),
+    ("PairSetAx", "none: MKTD2 does not postulate pairing; ax_ord_succ_set is assumed instead (mktd2PostulateTable)"),
+    ("UnionSetAx", "none: MKTD1 proves it as 3.100 ThmUnion"),
+    ("VUniverseAx", "none: backup only, MKTD1 proves it as 3.69"),
+    ("CardLessOrderAx", "none: extension 'Cardinal order axiom' (docs/extensions.txt 3.0)"),
+    ("IfTrueAx", "none: extension 'Conditionals'"),
+    ("IfFalseAx", "none: extension 'Conditionals'"),
+    ("SigmaAx", "none: extension 'Four let and substitution constructs'"),
+    ("SigmaClassAx", "none: extension 'Four let and substitution constructs'"),
+    ("ZetaAx", "none: extension 'Four let and substitution constructs'"),
+    ("ZetaClassAx", "none: extension 'Four let and substitution constructs'")
+  ]
+
   fun nameIn (names: string list) (name: string) : bool =
     List.exists (fn n => n = name) names
 
@@ -4723,9 +4750,65 @@ struct
   (* so c adds no logical strength.  Each justification is re-checked at load *)
   (* time against the context with ALL eliminable postulates removed.         *)
   (* ------------------------------------------------------------------------ *)
-  (* [WHY] Until 2026-12-04 ax_extensionality stood here, justified by Const "plan_extensionality",
-     an identical second postulate: circular, so extensionality was postulated all along (#8114). *)
-  val eliminablePostulates : (string * Term) list = []
+  (* [WHY] #8114: these seven follow from the definitions of the empty class, Trans, Ord, Ind and
+     On (DependentEval.definitionTable, as MKTD1 3.04, 3.15-3.17, 3.55) and from heredity. *)
+  local
+    val emptyNoElements =
+      Lam ("z", TClass, Lam ("h", In (Var "z") EmptySet,
+        Let ("h2", And (IsSet (Var "z")) (Const "False"), Var "h", Snd (Var "h2"))))
+    fun absurd z h p = App (App (Const "ax_false_elim", p), App (App (emptyNoElements, z), h))
+    fun fromEmpty p = Lam ("B", TClass, Lam ("h", In (Var "B") EmptySet, absurd (Var "B") (Var "h") (p (Var "B"))))
+    val emptySubOmega = Lam ("z", TClass, Lam ("h", In (Var "z") EmptySet, absurd (Var "z") (Var "h") (In (Var "z") Omega)))
+    val indBody = And (In EmptySet (Var "X"))
+                      (Forall "y" TClass (Impl (In (Var "y") (Var "X")) (In (App (Const "SuccOrd", Var "y")) (Var "X"))))
+  in
+    val eliminablePostulates : (string * Term) list = [
+      ("ax_empty_no_elements", emptyNoElements),
+      ("ax_empty_set", App (App (App (Const "ax_heredity", EmptySet), Omega), Pair (emptySubOmega, Const "ax_omega_set"))),
+      ("ax_empty_ord", Pair (fromEmpty (fn b => Subset b EmptySet), fromEmpty Trans)),
+      ("ax_on_intro", Lam ("x", TClass, Lam ("h", And (IsSet (Var "x")) (Ord (Var "x")), Var "h"))),
+      ("ax_on_elim", Lam ("x", TClass, Lam ("h", In (Var "x") (Const "On"), Var "h"))),
+      ("ax_ind_intro", Lam ("X", TClass, Lam ("h", indBody, Var "h"))),
+      ("ax_ind_elim", Lam ("Q", TClass, Lam ("h", Ind (Var "Q"), Var "h")))
+    ]
+  end
+
+  (* [WHY] #8114: every other postulate of MKTD2, classified once. Kinds:
+       "logic"   - a law of classical logic (MKTD1: the propositional axioms A0-A13);
+       "system"  - a law of the type Nat of MKTD2-system, not a statement about classes;
+       "theorem" - a theorem of MKTD, assumed in MKTD2 until it is derived there; the note names
+                   the MKTD1 entry that proves it, or says why the MKTD2 form differs.
+     Together with mktdAxiomTable and eliminablePostulates this covers every ax_ postulate of
+     globalTheoremContext; the load-time check below refuses an unclassified one. *)
+  val mktd2PostulateTable : (string * string * string) list = [
+    ("ax_false_elim", "logic", "ex falso quodlibet"),
+    ("ax_dneg_elim", "logic", "double negation elimination (MKTD1 A12, excluded middle)"),
+    ("ax_peirce", "logic", "Peirce's law"),
+    ("ax_peano_zero_not_succ", "system", "0 is not a successor in the type Nat"),
+    ("ax_peano_succ_inj", "system", "the successor of the type Nat is injective"),
+    ("ax_dunaev_pr1", "theorem", "MKTD1 3.77 ThmDunaevFirstProjection"),
+    ("ax_dunaev_pr2", "theorem", "MKTD1 3.78 ThmDunaevSecondProjection"),
+    ("ax_ord_succ_set", "theorem", "Set(a) -> Set(a u {a}); MKTD1 uses PairSetAx and 3.100 ThmUnion, which MKTD2 does not postulate; SuccOrd is an undefined constant in MKTD2"),
+    ("ax_ord_succ_ord", "theorem", "the successor of an ordinal set is an ordinal; a step of MKTD1 3.60 ThmOrdinalsInductive"),
+    ("ax_omega_elements_trans", "theorem", "every element of omega is transitive; a step of MKTD1 3.61-3.62"),
+    ("ax_omega_trans_from_ind", "theorem", "a step of MKTD1 3.61 ThmOmegaTransitive"),
+    ("ax_cardof_omega", "theorem", "|omega| = omega under MKTD1 3.41 DefCardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; CardOf is an undefined constant in MKTD2"),
+    ("ax_cardof_on", "theorem", "|On| = On under MKTD1 3.41 DefCardinality (no ordinal dominates On); CardOf is an undefined constant in MKTD2"),
+    ("ax_cardof_never_v", "theorem", "|K| is never V, since |K| is a subclass of On (MKTD1 3.41, 3.67 ThmUniversalClassNotCardinal)")
+  ]
+
+  fun postulateClass (c : string) : string option =
+    if nameIn axiomaticWitnessNames c then SOME "MKTD axiom"
+    else if List.exists (fn (n, _) => n = c) eliminablePostulates then SOME "eliminable"
+    else case List.find (fn (n, _, _) => n = c) mktd2PostulateTable of
+           SOME (_, k, _) => SOME k
+         | NONE => NONE
+
+  val _ =
+    case List.filter (fn (n, _) => startsWithAx n andalso postulateClass n = NONE) globalTheoremContext of
+      [] => ()
+    | bad => raise Fail ("Unclassified MKTD2 postulates (add them to mktdAxiomTable or mktd2PostulateTable): " ^
+                         String.concatWith ", " (List.map #1 bad))
 
   (* Equality lemmas are checked without declarations for their old axiom names. *)
   val _ = List.app (fn (name, body) =>

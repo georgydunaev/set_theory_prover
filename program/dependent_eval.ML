@@ -620,6 +620,12 @@ struct
       DefPred ("Subset", 2, Pi ("z", TClass, impl (inT (Var "z") (v 1), inT (Var "z") (v 2)))),
       DefPred ("Ord", 1, andP (App (Const "Trans", v 1),
                                Pi ("B", TClass, impl (inT (Var "B") (v 1), App (Const "Trans", Var "B"))))),
+      (* [WHY] #8114: Trans, Ind and On as in MKTD1 3.15, 3.55 and 3.17 (On = {w | Ord(w)}, so its
+         members are the sets that are ordinals); the successor stays the constant SuccOrd. *)
+      DefPred ("Trans", 1, Pi ("B", TClass, impl (inT (Var "B") (v 1), App (App (Const "Subset", Var "B"), v 1)))),
+      DefPred ("Ind", 1, andP (inT (Const "EmptySet") (v 1),
+                               Pi ("y", TClass, impl (inT (Var "y") (v 1), inT (App (Const "SuccOrd", Var "y")) (v 1))))),
+      DefMember ("On", 0, andP (App (Const "Set", m), App (Const "Ord", m))),
       DefPred ("Func", 1, Pi ("x", TClass, Pi ("y", TClass, Pi ("z", TClass,
                  impl (andP (inT (dp (Var "x") (Var "y")) (v 1), inT (dp (Var "x") (Var "z")) (v 1)),
                        Id (TClass, Var "y", Var "z")))))),

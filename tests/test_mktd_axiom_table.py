@@ -1,0 +1,50 @@
+"""#8114: one axiom list for MKTD1 and MKTD2.
+
+Every primitive axiom rule of the MKTD1 kernel (Thm.rule_extension, constructors P<Name>Ax_prf)
+has a row in VerifiedTheorems.mktd1AxiomRules, and every row names a real kernel rule; every
+MKTD axiom that MKTD2 postulates (mktdAxiomTable) is the counterpart of an MKTD1 kernel axiom or
+is marked as proved in MKTD1. The MKTD2 side (every ax_ postulate classified) is checked when
+program/verified_theorems.ML loads.
+"""
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+THEOREMS = ROOT / "program" / "newchecker" / "07_theorems.ML"
+VERIFIED = ROOT / "program" / "verified_theorems.ML"
+
+
+def mktd1_axiom_rules():
+    src = THEOREMS.read_text(encoding="utf-8")
+    start = src.index("fun rule_extension")
+    end = src.index("fun extensions_used", start)
+    return set(re.findall(r"\|\s*P(\w+Ax)_prf\b", src[start:end]))
+
+
+def sml_list(name):
+    src = VERIFIED.read_text(encoding="utf-8")
+    start = src.index("val " + name)
+    end = src.index("\n  ]", start)
+    return src[start:end]
+
+
+class TestMktdAxiomTable(unittest.TestCase):
+    def test_every_mktd1_axiom_rule_has_a_row(self):
+        rules = mktd1_axiom_rules()
+        self.assertGreater(len(rules), 10)
+        rows = set(re.findall(r'\("(\w+)",', sml_list("mktd1AxiomRules")))
+        self.assertEqual(sorted(rules - rows), [], "MKTD1 axiom rules missing from mktd1AxiomRules")
+        self.assertEqual(sorted(rows - rules), [], "mktd1AxiomRules rows that are no MKTD1 rule")
+
+    def test_every_mktd2_axiom_is_paired(self):
+        counterparts = set(re.findall(r'\("\w+", "(ax_\w+)"\)', sml_list("mktd1AxiomRules")))
+        table = sml_list("mktdAxiomTable")
+        for name, note in re.findall(r'\("(ax_\w+)", "[^"]*", "([^"]*)"\)', table):
+            with self.subTest(axiom=name):
+                self.assertTrue(name in counterparts or "MKTD1 proves it" in note,
+                                name + " has no MKTD1 kernel axiom and is not marked as proved in MKTD1")
+
+
+if __name__ == "__main__":
+    unittest.main()

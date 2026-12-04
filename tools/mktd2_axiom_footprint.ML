@@ -41,15 +41,31 @@ in
   val _ = w "MKTD axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):"
   val _ = List.app (fn (n, m1, note) => w ("  " ^ n ^ " = MKTD1 " ^ m1 ^ ": " ^ note)) mktdAxiomTable
   val _ = w ""
+  val _ = w "MKTD1 kernel axiom rules and their MKTD2 counterparts (mktd1AxiomRules):"
+  val _ = List.app (fn (r, c) => w ("  " ^ r ^ " -> " ^ c)) mktd1AxiomRules
+  val _ = w ""
   val _ = w "Eliminable postulates (closed proof from the remaining context, re-checked at load time):"
   val _ = List.app (fn (n, _) => w ("  " ^ n)) eliminablePostulates
   val _ = w ""
-  val _ = w "Irreducible postulates used by Derived theorems (count, then theorem names):"
+  val _ = w "Other postulates of MKTD2 (mktd2PostulateTable; kind, then note):"
+  val _ = List.app (fn (n, kind, note) => w ("  " ^ n ^ " [" ^ kind ^ "]: " ^ note)) mktd2PostulateTable
+  val _ = w ""
+  val _ = w "Irreducible postulates used by Derived theorems (kind, count, then theorem names):"
+  fun kindOf c = case postulateClass c of SOME k => k | NONE => "unclassified"
   val _ = List.app (fn c =>
             let val us = users c in
-              w ("  " ^ c ^ " (" ^ Int.toString (List.length us) ^ "): " ^
+              w ("  " ^ c ^ " [" ^ kindOf c ^ "] (" ^ Int.toString (List.length us) ^ "): " ^
                  String.concatWith ", " (List.map #name us))
             end) used
+  val _ = w ""
+  (* [WHY] #8114: a reader must see which MKTD2 results are theorems of MKTD outright. *)
+  fun restsOnAssumed th = List.exists (fn c => kindOf c = "theorem") (irreducibleAxiomsUsed th)
+  val assumedUsers = List.filter restsOnAssumed derived
+  val _ = w ("Derived theorems that use only MKTD axioms, logic and the type Nat: " ^
+             Int.toString (List.length derived - List.length assumedUsers) ^ " of " ^ Int.toString (List.length derived))
+  val _ = w ("Derived theorems that also use a theorem of MKTD assumed in MKTD2 (kind 'theorem'): " ^
+             Int.toString (List.length assumedUsers))
+  val _ = List.app (fn th => w ("  " ^ #name th)) assumedUsers
   val _ = w ""
   val _ = w "Registered definitions unfolded by conversion (DependentEval.definitionTable),"
   val _ = w "with the theorem records whose check unfolds them:"

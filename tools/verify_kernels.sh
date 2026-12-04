@@ -309,6 +309,10 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_unicode_in_source.
 step "5d. no HTML tags in SML strings outside htmltags.ML"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_html_in_source.py > "${TMP}/htmltags.log" 2>&1; then ok; else bad "${TMP}/htmltags.log"; fi
 
+# [WHY] #8114: one axiom list for both systems; an MKTD1 kernel axiom without a row fails here.
+step "5e. every MKTD1 kernel axiom is paired with MKTD2 (#8114)"
+if python3 -B -m unittest discover -s "${REPO}/tests" -p test_mktd_axiom_table.py > "${TMP}/axtable.log" 2>&1; then ok; else bad "${TMP}/axtable.log"; fi
+
 # full mode: whole MKTD1 entry registry
 if [ "${MODE}" = "--full" ]; then
   step "6. MKTD1 full library and guarded definition proofs (slow)"

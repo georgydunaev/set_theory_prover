@@ -132,6 +132,14 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   (no default case); `Thm.extensions_used` lists the extensions a proof uses, empty for a proof
   inside the core (`docs/extensions.txt` section 1; fields `core_only`, `extensions_used` of
   `theory_db.json`).
+- **The core axioms, listed separately** (from `Thm.rule_extension`, #8114). Logic: the sequent
+  rules and `A0`–`A13`. Class axioms of MK with global choice and Tarski's axiom: `ComprAx`,
+  `EpsIndAx`, `PowSetAx`, `HeredityAx`, `LeftInSoundAx`, `RightInSoundAx`, `SizeLimAx`,
+  `PairSetAx`, `OmegaSetAx`, `TarskiAx`, `EpsChoiceAx`; the primitives `UnionSetAx` and
+  `VUniverseAx`, which are proved from these (3.100, 3.69); checked definitions (`IffDef`,
+  `KernelDef`, `BinderDef`). Every other rule belongs to an extension (`docs/extensions.txt`).
+  The MKTD2 counterpart of each kernel axiom is listed in `VerifiedTheorems.mktd1AxiomRules`
+  and shown in `docs/MKTD2_AXIOM_FOOTPRINT.txt`; gate step 5e fails on a kernel axiom without a row.
 - Additional primitives that are not standard MK axioms:
   - `CardLessOrderAx` (`PCardLessOrderAx_prf`, `|A| ≺ |B|` iff `A ≺ B`), a theorem of MK with
     global choice that is currently assumed as an intentional primitive axiom (global choice

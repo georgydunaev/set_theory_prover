@@ -21,10 +21,11 @@ adding no inconsistency to the core.
 The ordered pair of Dunaev is one extension among many. It does not define the project; the
 letters of the name MKTD recall Morse, Kelley, Tarski and Dunaev.
 
-Open question about the core (GitLab #8114). Its exact axiom list must be fixed in the model
-article. Global choice belongs to it (decided 2026-12-03). The kernel also assumes
-CardLessOrderAx, which is a theorem of MK with global choice (FACTBOOK section 3); it should
-become a theorem.
+The axiom list of the core is in FACTBOOK section 3 ("The core axioms, listed separately"), and
+its pairing with the MKTD2 postulates in docs/MKTD2_AXIOM_FOOTPRINT.txt (GitLab #8114). Global
+choice belongs to the core (decided 2026-12-03). The kernel also assumes CardLessOrderAx, which
+is a theorem of MK with global choice; until it is derived it is reported as an extension
+(section 3.0). The model article still has to state the same list.
 
 Which rules are core is decided in one place in the kernel: Thm.rule_extension
 (program/newchecker/07_theorems.ML, 2026-12-03), with one row per rule and no default. Core: the

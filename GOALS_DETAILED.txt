@@ -141,11 +141,11 @@ Tickets: #8115; AstraTasks ASTRA-01, ASTRA-05, ASTRA-07.
 Meaning. MKTD1 and MKTD2 assume the same axioms, each in its own form, and differ only in how
 proofs are written (derivation trees or terms). They are never merged.
 
-Where we are. The MKTD2 context also assumes results that MKTD1 proves (for example the
-projections of the Dunaev pair) and facts about particular classes (omega, On, cardinals). The
-MKTD axioms it postulates are listed once in mktdAxiomTable (program/verified_theorems.ML) with
-their MKTD1 entries; the plan_* placeholders are gone and refused at load time
-(docs/MKTD2_AXIOM_FOOTPRINT.txt). program/variant_bridge.ML translates
+Where we are (2026-12-04). docs/MKTD2_AXIOM_FOOTPRINT.txt pairs every MKTD1 kernel axiom with
+its MKTD2 counterpart (gate step 5e) and classifies every MKTD2 postulate (checked at load): MKTD
+axiom, logic, the type Nat, eliminable (seven, derived from the definitions), or a theorem of
+MKTD assumed in MKTD2 (nine: Dunaev projections, successor, omega and cardinal facts); the
+report lists the derived theorems that use one of the nine. No plan_* postulate is left. program/variant_bridge.ML translates
 statements between the systems; it does not transfer proofs.
 
 How to tell it is achieved.
