@@ -27,11 +27,6 @@ type Tactic       = Goal -> Goal list * Validation
 fun err_tac_result (s:string) : Goal list * Validation =
   ([], fn _ => ERROR s)
 
-(* reminder:
-(** Rule: cheat **)
-fun cheat_Stmt_Expression wau l f = Stmt_Expression wau l f;
-fun cheat l A : Thm = (cheat_Stmt_Expression wau l f, cheat_prf wau l f);
-*)
 
 
 (*fun cheat_val (g:Goal) : Validation = (fn x => cheat (fst g) (snd g));*)

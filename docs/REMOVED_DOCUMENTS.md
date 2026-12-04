@@ -225,3 +225,6 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
   linked from nowhere. Its examples used `Vec` and `vcons`, which the language does not have, and it
   said that a successful compilation "constitutes machine-checked mathematical proof". The language
   as implemented is described in `docs/BOOTSTRAP.md` and `docs/COMPUTATION_CONTRACT.md`.
+- `program/types/entries.ML.prev`, `foundations.ML.prev`, `typetheory.ML.prev` (2026-12-04, #8185):
+  untracked copies from 2026-11-06, byte-identical to committed versions (4ec8345, c73ab31); no
+  process read them.

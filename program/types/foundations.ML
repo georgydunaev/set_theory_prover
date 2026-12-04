@@ -44,7 +44,6 @@ val k_classterm001 = (
   end
 );
 
-(*val k_classterm = k_classterm001;*)
 
 (**
 
@@ -562,24 +561,6 @@ fun MP_rul () : Rule = (
      
 
 
-(*
-    val _ = newsubsection_adv YRul (
-      "Modus Ponens"
-    );
-    val _ = print_endl "(((((((((";
-    val _ = print "min : ";
-    val _ = Truth.Expression.show A;
-    val _ = print "maj : ";
-    val _ = Truth.Expression.show AtoB;
-    (*val _ = Thm_show arg;*)
-    val _ = print_endl "------------------------------------------  (MP)";
-    (*val res = (inference arg);*)
-    val _ = print "res : ";
-    val _ = Truth.Expression.show B;
-    (*val _ = Thm_show res;*)
-    val _ = print_endl ")))))))))";
-    val _ = print_endl ("");
-*)
     val ur = ("MP", [], [A, AtoB], B);
   in
     ur
@@ -644,7 +625,6 @@ val (
 ) = (
   let
     open GlobVar;
-    (*val A  = (EVar vA);*)
 
     val FxA = (
       (Fora 
@@ -666,7 +646,6 @@ val (
         A
       )
     )
-    (*val A = (EVar vA);*)
     val t = (EVar vt);
     val t' = (
       (EInject (HLO (VClass
@@ -699,9 +678,6 @@ val (
   let
     open GlobVar;
     val zphi  = (EVar vphi);
-(*
-    val TX = (EVar vX);
-*)
     val t  = (EVar vt);
 
     val Fxphi = (
@@ -817,7 +793,6 @@ struct
       )))
     );
 
-(*    val res_phi = Fxphi_to_phitx; *)
 
 
 (**)
@@ -844,7 +819,6 @@ struct
     val res_philet = FxA_to_phitx_let;
     
     
-(*    val res = res_phi *)
 
 end
 
@@ -876,27 +850,6 @@ fun FI_rul () : Rule = (
   let
     open GlobVar;
      
-    (** 
-    val _ = print_endl "(((((((((";
-    val _ = print_endl ffistr;
-    val _ = print_endl "------------------------------------------  (FI)";(*S1*)
-    (*val res = (inference arg);*)
-    (***)
-    val _ = print_endl "res : (forall ({|x|}:[|X|]), [|phi|]) -> [|phi(t/x)|]";
-    (***)
-    val _ = print_endl ")))))))))";
-
-    val _ = print_endl "Alternatives(WIP):";
-    val _ = print "Either res1 : ";
-    val _ = Truth.Expression.show PREDICATE_FORMULAS.res;
-    val _ = print "    or res2 : ";
-    val _ = Truth.Expression.show PREDICATE_FORMULAS.res_philet;
-(**
-    val _ = print "    or res3 : bad";
-    val _ = Truth.Expression.show res_let;
-**)
-    val _ = print_endl ("");
-    **)
     val ur = ("FI", [sidconFFI], [], PREDICATE_FORMULAS.Fxphi_to_phitx);
   in
     ur
@@ -906,30 +859,6 @@ fun FI_rul () : Rule = (
 fun EI_rul () : Rule = (
   let
     open GlobVar;
-(*     
-    val A = (EVar vA);
-    val B = (EVar vB);
-
-    val AtoB = (
-      (EInject (HP (TpImpl
-      (
-        A
-      ,
-        B
-      )
-      )))
-    );
-
-    val _ = print_endl "(((((((((";
-    val _ = print_endl ffistr;
-    val _ = print_endl "------------------------------------------  (EI)"; (*S2*)
-    (*val res = (inference arg);*)
-    val _ = print "res : [|phi(t/x)|] -> (exists (x:X), [|phi|]) \n";
-    (*val _ = Truth.Expression.show B;*)
-    (*val _ = Thm_show res;*)
-    val _ = print_endl ")))))))))";
-    val _ = print_endl ("");
-*)  
 
     val ur = ("EI", [sidconFFI], [], PREDICATE_FORMULAS.phitx_to_Exphi);
   in
@@ -1030,27 +959,6 @@ fun Generalisation_rul () : Rule = (
       )
     );
 
-(*
-    val _ = print_endl "(((((((((";
-    (*NO val _ = print_endl nfvstr;*)
-    (*
-    val _ = print_endl "asm : A";
-    *)
-    val _ = print "asm : ";
-    val _ = Truth.Expression.show A;
-
-    val _ = print_endl "------------------------------------------  (Gen)";
-    (*
-    val _ = print_endl "res : (forall (x:X), A)";
-    *)
-(**)
-    val _ = print "res : ";
-    val _ = Truth.Expression.show FxA;
-(**)
-    (*val _ = Thm_show res;*)
-    val _ = print_endl ")))))))))";
-    val _ = print_endl ("");
-    *)
     val ur = ("Gen", [(*NFV ()*)], [A], FxA);
   in
     ur
@@ -1118,42 +1026,6 @@ fun class_comprehension_rul () = (
   end
 );
 
-(***
-fun class_comprehension_rul_show () = (
-  let
-    open GlobVar;
-
-
-    
-    val res = (
-    
-    );
-    (*val _ = print_endl ("(((((((((");*)
-(*
-    val _ = print_endl nfvstr;
-    val _ = print_endl "asm : A";
-*)
-    val _ = print_endl ("["^sphi^" is a formula]");
-    val _ = print_endl ("[x is a class variable]");
-    val _ = print_endl ("------------------------------------------  (CCR)");
-    (*val res = (inference arg);*)
-    val _ = print_endl (
- "(({|x|}"
- ^sIn
- ^"{ {|x|} |[|"^sphi^"|]}) <-> (({|x|} set)/\\[|"^sphi^"|]))"
-    );
-(**
-    val _ = print "res : ";
-    val _ = Truth.Expression.show res;
-**)
-    (*val _ = Thm_show res;*)
-    (*val _ = print_endl (")))))))))");*)
-    (*val _ = print_endl ("");*)
-  in
-    ()
-  end
-);
-***)
 
 
 fun class_comprehension_meta_axm_fm () = (
@@ -1783,7 +1655,6 @@ fun nat_num_models_entry_show () = (
     val _ = print_endl ("Def.:  (2:Class) = "  ^ sc2);
     val _ = print_endl ("Def.:  (3:Class) = "  ^ sc3);
     val _ = print_endl ("Def.:  ...");
-    (*val _ = print_endl ("");*)
 
   in
     ()
@@ -2541,7 +2412,6 @@ mute();
     val th1 = Weak (Ctx_EQuote (XCtx [( (In ctB ctx))])) (SetDef lvB (LVariable_id vx));
     val th2 = inst (EInject (HLO (VClass ctB))) th1;
 
-  (*val pre_th5 = (Ident Fau ((*Fm_EQuote*) (In ctB ctx)));*)
 
     val inference = (def_to_intro th2);
     val th5 = ExisR (Fm_EQuote (In ctB ctx)) (EInject (HLO (VClass ctx))) vx (Ident Fau ( (In ctB ctx)));
@@ -2557,22 +2427,12 @@ fun example_Feature_elementary () = (
     val _ = newsubsection (
       "Elementary theorems"
     );
-    (**OK
-    val _ = print "th5 : ";
-    **)
     val _ = Thm_show th5;
 
-    (**OK
-    val _ = print "th1 : ";
-    **)
     val _ = Thm_show th1;
-    (**OK
-    val _ = print "th2 : ";
-    **)
     val _ = Thm_show th2;
     val _ = print_endl ("");
     val _ = (show_types:=show_types_saved);
-    (**val _ = print_endl ("");**)
   in
     ()
   end
@@ -2593,16 +2453,9 @@ fun example_Feature_inference () = (
     val _ = Thm_show arg;
     val _ = print_endl "------------------------------------------  (def_to_intro th2)";
     val res = (inference arg);
-    (**OK
-    val _ = print "res : ";
-    **)
     val _ = Thm_show res;
-    (**OK
-    val _ = print_endl ")))))))))";
-    **)
     val _ = print_endl ("");
     val _ = (show_types:=show_types_saved);
-    (**val _ = print_endl ("");**)
   in
     ()
   end
@@ -2621,25 +2474,18 @@ fun example_Feature_deduction () = (
 
     val res = (inference arg);
     val res2 = ImplR res;
-    (**OK
-    val _ = print "res2 : ";
-    **)
     val _ = Thm_show res2;
 
     val _ = Omnis res2;
     val _ = Credo res2;
 
     (** GOOD: **)
-    (*?
-    val _ = print_endl "Using: shen_test ();";
-    *)
     val _ = shen_test ();
     (**)
 
     val _ = Omnis res2;
     val _ = Credo res2;
     val _ = (show_types:=show_types_saved);
-    (**val _ = print_endl ("");**)
   in
     ()
   end
@@ -2706,35 +2552,15 @@ fun example_Loeb () = (
     val show_types_saved = !show_types;
     val _ = (show_types:=false);
 
-   (* val CTruth_Expression = CEnc (VLarge_Type TTruth); *)
-  (**! may not be true, but interesting:
-  "
-  val CTruth_Expression = CEmb TTruth;
-  "
-  now it should be something like
-  "
-  val CTruth_Expression = CKappa (PEmb TTruth);
-  "
-  PEmb = sem ???!!!
-  **)
 
-  (*(CMetaTruth_Expression (CMetaClass ))*)
 
-(*    val vphicode = Variable_meta vphi;*)
-    (*val tphi = CEVar (LVariable_id vphicode);*)
-    (*val fphi = (FVar vphi);*)
-    (*val fphicode = (CDecTruth_Expression (CEVar (LVariable_id vphicode))); (*DEPRECATED*)*)
-    (*val efphicode = (CDecTruth_Expression_Expression (CEVar (LVariable_id vphicode)));*)
     val newefphi = (EVar vphi): Truth.Expression expression;
-    (*val newfphi : Truth.Expression = FAntiquote (newefphi);*)
 
 
     fun Loeb (efphi:Truth.Expression expression) : Truth.Expression = (  (*(fphi:Truth.Expression)*)
       let
-      (*val stm1 = Stmt_Expression Tau ectx (CMetaTruth_Expression (CMetaClass tphi));*)
         val stm1 = Stmt_Expression Tau ectx (FAntiquote efphi) (* D1: plain conclusion *);
         val _ = Stmt.Expression.dStr dStr_init stm1;
-    (*  val _ = print_endl ("03");*)
         val f001 = Holds stm1;
 
         val fphi : Truth.Expression = FAntiquote (efphi);
@@ -2746,9 +2572,6 @@ fun example_Loeb () = (
         every type of every variable(?) becomes a class,
         **)
         val f004 = Holds (Stmt_Expression Tau ectx (FAntiquote efphi)) ; (*(CMetaTruth_Expression tphi)*)
-      (*
-  (**EERRRORORRR**)  val f004 = Holds (Stmt_Expression Tau ectx (*fphi*)(Val2VTruth_Expression [] (VDec tphi)));(*(CMetaTruth_Expression tphi)*)
-      *)
         val f005 = Impl f003 f004;
 
         val f006 = Holds (Stmt_Expression Eau ectx (f005));
@@ -2764,9 +2587,6 @@ fun example_Loeb () = (
     val f007 = Fora (TyVariable_id (vphi,TFm)) (Loeb newefphi);
     val _ = Truth.Expression.show f007;
     val _ = print_endl ("");
-    (*
-    val f007 = Fora (vphicode,OpClass) (Impl (Is tphi PTruth_Expression ) f006);
-    *)
     val _ = (show_types:=show_types_saved);
   in
     ()

@@ -313,10 +313,7 @@ datatype
   | PSigmaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* A(|t/x|) = A[t/x] *)
   | PZetaAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* let x = t in phi <-> exists x (x = t /\ phi) *)
   | PZetaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE  (* let x = t in A = {z | exists x (x = t /\ z in A)} *)
-  (* RETIRED 2026-12-03 (D11 option 2, replaced by PBinderDef_prf): | PUniqDef_prf of 'Truth_EXPRESSION * 'VARIABLE * 'VARIABLE  [ (!x. phi) <-> forall x y ((phi /\ phi[y/x]) --> x = y) ] *)
-  (* RETIRED 2026-12-03 (D11 option 2, replaced by PBinderDef_prf): | PExisUniqDef_prf of 'Truth_EXPRESSION * 'VARIABLE  [ (exists! x. phi) <-> (exists x. phi) /\ (!x. phi) ] *)
   | PUnionSetAx_prf  (* 3.100 AxmUnion: the union of a set is a set; derivable (Levy), see 06_definitions.ML *)
-  (* RETIRED 2026-12-03 (D11 option 2, replaced by PBinderDef_prf): | PIotaDef_prf of 'Truth_EXPRESSION * 'VARIABLE * 'VARIABLE  [ 3.121 RulDescriptionBinder: iota x.phi = {z | exists! x.phi /\ exists x (phi /\ z in x)} ] *)
   | PBinderDef_prf of string * 'VARIABLE * 'Truth_EXPRESSION * 'VARIABLE list  (* rule BinderDef: the definition of a binder symbol, instantiated at variable x, body phi and auxiliary variables *)
   | PEpsChoiceAx_prf of 'Truth_Expression_LBound  (* 3.119 RulGlobalChoice: (exists set x, phi) --> eps x.phi in {x | phi} *)
 ;
@@ -451,7 +448,6 @@ datatype
       - In Large_Term_Expre (HLT), 'Truth_EXPRESSION = Truth_Expre sion expre sion (Fm = Bool.Expression).
       Free variables FV(...) and FFI(...) exist ONLY in syntactic expressions (Fm = Bool.Expression,
       Class.Expression, etc.), NEVER in semantic Bool! Use VFm / VClass_Expr when constructing HLT. **)
-(*| VTruth_Expression       of  'Truth_EXPRESSION expre sion*)
 (* "Value" = "AnyTerm", except from itself and other either technical or paradox-risky things: conglomerates, simulations, encoder-decoders, quotations-antiquotations *)
 (*
 There are two typings:
@@ -530,8 +526,6 @@ datatype
   (* in this case, it is automatically assumed that type of the binding variable is OpClass *)
   (** Indefinite description: **)
   | CpEps   of 'Class_Truth_FUNEX
-  (** Definite description: **)
-  (* RETIRED 2026-12-03 (D11 option 2): | CpIota of 'Class_Truth_FUNEX; now CpBinder ("Description", _), defined by DefDescription *)
 (************)
   (** Explicit typed term interpretation / valuation homomorphism \mu_A : A.Expression -> Class.Expression under a fixed model and variable valuation **)
   | CpEnc   of 'Large_Obj_EXPRESSION(*no _Expression*) (* === 'SetTerm? NO *)
@@ -577,39 +571,13 @@ type ('VALUE,'Type) struc =
   field_args : 'VALUE list
 };
 
-(*
-val types = ref []; 
 
-ERROR "end";
-*)
-
-(**
-(**** EXPERIMENT BEGIN ****)
-signature TYPE =
-sig
-  type t
-  type Expression
-end;
-
-functor FunTo (Y:TYPE) =
-struct
-  type t    = Variable.t * Huge.Col.t * Y.Term
-  type Term = 
-        Variable.Expression *
-        Huge.Col.Expression *
-          Y.Term.Expression
-end;
-(**** EXPERIMENT END ****)
-**)
 
 datatype
   (
     'Huge_Col_EXPRESSION,
     'Truth_EXPRESSION,
     'Stmt_EXPRESSION,
-    (*****
-    'Class_Truth_FUNEX_deprecated,
-    *****)
     'Class_EXPRESSION,
     'K_Truth_FUNEX,
     'VALUE,
@@ -629,8 +597,6 @@ datatype
   | TpOr    of 'Truth_EXPRESSION * 'Truth_EXPRESSION
   | TpFora  of 'K_Truth_FUNEX
   | TpExis     of 'K_Truth_FUNEX
-  (* RETIRED 2026-12-03 (D11 option 2): | TpUniq of 'K_Truth_FUNEX; now TpBinder ("AtMostOne", _), defined by DefAtMostOne *)
-  (* RETIRED 2026-12-03 (D11 option 2): | TpExisUniq of 'K_Truth_FUNEX; now TpBinder ("ExistsUnique", _), defined by DefExistsUnique *)
 (* ----- *)
 (** Quantifiers and Bound (Bounded) Quantifiers:
     1) In the core AST, every quantifier variable binding carries an explicit
@@ -641,12 +607,8 @@ datatype
          \forall (x \in Y), \varphi(x)  :\equiv  \forall (x:Class), (x \in Y) \rightarrow \varphi(x)
          \exists (x \in Y), \varphi(x)  :\equiv  \exists (x:Class), (x \in Y) \land \varphi(x)
 **)
-(*| FHolds  of 'Class_EXPRESSION * 'Class_EXPRESSION * 'Class_EXPRESSION *)
 
   | TpIn       of 'Class_EXPRESSION * 'Class_EXPRESSION
-  (*****
-  | TpIs       of 'Class_EXPRESSION * 'Class_Truth_FUNEX_deprecated
-  *****)
   | TpSymbol   of (string * bool * 'VALUE list)
   (* D11 option 2: a defined formula binder, its name and the binder payload (rule BinderDef). *)
   | TpBinder   of (string * 'K_Truth_FUNEX)
@@ -721,18 +683,7 @@ datatype 'A List =
 ;
 "
 **)
-(*
-datatype
-  'Fm_List Ctx_p =
-     Ctx_id  of 'Fm_List
-;*)
 
-(*
-datatype Char_List =
-  TCL of (Char, Char_List) List_p
-and Char_List_Expre =
-  HCL of (Char_Expre sion, Char_List_Expre sion) List_p
-*)
 (* Fm === Truth_Expression *)
 
 (**
@@ -873,14 +824,6 @@ and TyPredicate_t =
            Truth_Expre sion TyBound_t,
         Huge_Col_Expre sion
     ) TyPredicate_p
-(*
-and TyPredicate_Expre =
-  HYD of
-    (
-      Truth_Expre sion Expre erpxE_LBound_Expre sion,
-       Huge_Col_Expre sion
-    ) TyPredicate_p
-*)
 and Fm_TyBound_t =
   Fm_TyBound_id of Truth_Expre sion TyBound_t
 (** the idea:*)
@@ -1034,10 +977,6 @@ Here it is decided negatively, whether it is possible to use variable of type st
 and Name_t     = IName       of String_t
 and Name_Expre = IName_Expre of String_Expre
 
-(*
-type Name_t     ~ String_t;
-type Name_Expre ~ String_t Enumeration_Expre;
-*)
 (**
 The naming of constructors is unusual, because Variable_t pretends to be a basic type, while it is actually an expression, which is hidden.
 Here it is decided positively, whether it is possible to antiquote variables.
@@ -1149,11 +1088,8 @@ and
   | EIf     of (Truth_Expre sion * 'a_expre sion * 'a_expre sion)
 and 
   'w_expression expre =     (** This type is a simplified version of W_Term_Expre, because it can't deal with variables. **)
-  (** HCode retired 2026-11-24:
-    HCode  of 'w_expression (** HCode codes an expression as an expression of an expression. **)
-  [WHY] There was one quotation in the model but two constructors.  Every function treated
-  HCode exactly like HQuote (freeness, variable extraction), and the library used it only in
-  a commented-out example, so the two are merged into HQuote (mktd1_model.tex, D6). **)
+  (** [WHY] One quotation constructor, as in the model (mktd1_model.tex, D6); the former
+  HCode behaved exactly like HQuote and was merged into it. **)
     HQuote of 'w_expression (** HQuote: quotation, one metalevel up **)
   (**! (HQuote must be treated in a special way) !**)
   
@@ -1325,9 +1261,6 @@ val SYpTheory = smaf UTheory;
 (**)
 val SYpTruth  = smaf UTruth;
 (**)
-(**
-val SYpFm  = smaf UFm;
-**)
 
 val SYpUn         = smaf o UUn;
 val SYpExpression = smaf o UExpression;
@@ -1341,9 +1274,6 @@ val TFamily  = (EInject (HHI OpFamily));
 val TTruth      = hugf UTruth;
 (* [WHY] D8a (#8131): Bool and Truth are one type; TBool is its second name. *)
 val TBool       = TTruth;
-(**
-val THuge_Col_Expression = TType;
-**)
 
 
 fun addvari ty = (
@@ -1579,28 +1509,6 @@ type 'a CongSpec =
   field_ko       :        Variable_t -> 'a
 };
 
-(*
-val cntLens : (dStr.state, int) lens = {
-  field_get = fn p => #field_cnt p,
-  field_set = fn new_cnt => fn p => {
-    field_cur   = #field_cur   p,
-    field_bound = #field_bound p,
-    field_cnt   = new_cnt
-  }
-}
-
-val boundLens : (dStr.state, BoundVars) lens = {
-  field_get = fn p => #field_bound p,
-  field_set = fn new_bound => fn p => {
-    field_cur   = #field_cur p,
-    field_bound = new_bound,
-    field_cnt   = #field_cnt p
-  }
-}
-
-fun cntinc dsz = (#field_set cntLens) ((#field_cnt dsz)+1) dsz;
-fun cntdec dsz = (#field_set cntLens) ((#field_cnt dsz)-1) dsz;
-*)
 
 fun cntinc dsz = dsz;
 fun cntdec dsz = dsz;
@@ -1632,20 +1540,10 @@ sig
   val show     : ((*dStr_state ->*) t -> string)
   val Expre_dStr_ref : (dStr_state -> Expre -> string) ref
   val Expre_dStr     : (dStr_state -> Expre -> string)
-(*val Expre_show     : ((*dStr_state ->*) t -> string)*)
 end;
 
 signature Type_Base = Type_Base_1;
 
-(*
-signature Type_Base =
-sig
-  type t
-  type Expre
-  val dStr_ref : (dStr_state -> t -> string) ref
-  val dStr     : (dStr_state -> t -> string)
-end;
-*)
 
 
 (** blank type functions **)
@@ -1714,7 +1612,6 @@ end;
 functor Enumeration (
     val sName : string;
     eqtype E
-    (*val tyconst : Small_Col_Expre sion*)
     val small_type_opt : Small_Col_Expre sion option;
     val  huge_type_opt : Huge_Col_Expre sion option;
     val storing_huge_type : Huge_Col_Expre sion;
@@ -1728,10 +1625,6 @@ struct
   val storing_huge_type : Huge_Col_Expre sion = storing_huge_type;
 end;
 
-(* reminder
-  val general_Char_Expression_dStr_ref : (dStr_state->(Char.Expre sion)->string) ref =
-  ref blank_dStr;
-*)
 
 functor List (A:Type_Base_0) (*: Type_Base*) = Display(
 struct
@@ -1771,7 +1664,6 @@ struct
   type t     = A.Expre sion      ;
   type Expre = A.Expre sion expre;
 
-  (* fun mktyp ty = (SYpConstructor (UExpression ty)); *)
 
 
   val small_type_opt = (** special case: A.large_type is used **)
@@ -1786,19 +1678,8 @@ struct
     (fn lt => (EInject (HHI (OpConstructor (UExpression lt))))) A.storing_huge_type;
 
 
-  (*del
-  structure Expre =
-  struct
-    type t = Expre;
-    (*open A_Expre_Base;*)
-  end;
-  type Expre = Expre.t;
-  *)
 end);
 
-(* no need in
-type ('a, 'b) BinaryProduct_p = 'a * 'b;
-*)
 
 (** OK, but types may not be obvious: "
 functor BinaryProduct
@@ -1850,10 +1731,6 @@ end);
 
 type 'B_Expression LBound = 'B_Expression LBound_t;
 
-(** obsolete:
-functor LBound_Base (B:Type_Base_0) =
-  BinaryProduct(structure A = LVariable structure B = B);
-**)
 functor LBound_Base (B_Expression:Type_Base_0) = Display(
 struct
   val sName  = (B_Expression.sName ^" "^"LBound");
@@ -1881,10 +1758,6 @@ LBound here is a functor, and not a structure.
 **)
 
 (*********************)
-(** obsolete
-functor TyBound_Base (B:Type_Base_0) =
-  BinaryProduct(structure A = TyVariable structure B = B);
-**)
 functor TyBound_Base (B_Expression:Type_Base_0) = 
 struct
   val sName  = (B_Expression.sName ^" "^"TyBound");
@@ -1908,16 +1781,11 @@ struct
   open B_Expression_TyBound_Base;
 end;
 
-(*
-structure TyBound = MAKE(structure A_Base_0 = TyBound_0);
-type TyBound = TyBound_t;
-*)
 
 (*********************)
 
 (**)
 
-(*datatype () Class_Truth_Fn_p =*)
 
 (*********************)
 
@@ -1990,10 +1858,6 @@ structure A_Expression_LBound_Base = LBound(A_Expression_Base);
   end;
   type Expression = Expression.t;
 
-(*
-end;
-type A = A.t;
-*)
 end;
 
 type 'b expression = 'b expre sion;
@@ -2082,23 +1946,9 @@ structure Bool_Base_0 (*: Type_Base_0 *) =
   );
 structure Bool = MAKE(structure A_Base_0 = Bool_Base_0);
 type Bool = Bool.t;
-(*  structure Expression = A.Expression;*)
 type Bool_Expression = Bool.Expression.t
 
 (*********************)
-(* reminder:
-datatype
-  ('self) Nat_p =
-    pZ
-  | pS of 'self
-;
-
-datatype Nat_t =
-  Nat_id of (Nat_t) Nat_p
-;
-
-
-*)
 
 structure Nat_Base_0 (*: Type_Base_0 *) =
 struct
@@ -2147,7 +1997,6 @@ structure Char_List_Expression_Base = Expression(Char_List_Base);
 structure Char =
 struct
   open Char; (* structure from the standard library *)
-  (* structure Q = Display(Char_Base); open Q; *)
   open Char_Base;
   structure List =
   struct
@@ -2231,7 +2080,6 @@ structure Variable_Expression_Expression_Base = Expression(Variable_Expression_B
 
 structure Variable =
 struct
-  (* structure Q = Display(Variable_Base); open Q; *)
   open Variable_Base;
   structure Expression =
   struct
@@ -2306,12 +2154,6 @@ type TyVariable = TyVariable.t;
 
 (*********************)
 
-(**
-datatype Truth_t = 
-  Bot
-| Top
-;
-**)
 
 structure Truth_Base_0 (*: Type_Base_0 *) =
 struct
@@ -2535,16 +2377,6 @@ type LPredicate = LPredicate.t;
 (***)
 (*********************)
 
-(*
-datatype Ctx =
-  Ctx_id of Fm List;
-
-Ctx = Truth.Expression.List;
-
-or even
-
-Ctx.Expre = Truth.Expression.List.Expre
-*)
 
 structure Ctx_Base_0 (*: Type_Base_0 *) =
 struct
