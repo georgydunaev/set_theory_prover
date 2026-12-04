@@ -24,7 +24,7 @@ local
   fun users c = List.filter (fn th => mem c (irreducibleAxiomsUsed th)) derived
   val pure = List.filter (fn th => null (irreducibleAxiomsUsed th)) derived
   val k = countProofKinds ()
-  val ctxPost = List.filter (fn (n, _) => startsWithAx n orelse startsWithPlan n orelse startsWithDef n)
+  val ctxPost = List.filter (fn (n, _) => startsWithAx n orelse startsWithDef n)
                             globalTheoremContext
 in
   val _ = w "GENERATED FILE - do not edit by hand."
@@ -36,7 +36,10 @@ in
              ", Definitional " ^ Int.toString (#definitional k) ^ ", Axiomatic " ^ Int.toString (#axiomatic k) ^ ")")
   val _ = w ("Derived theorems using no postulate at all: " ^ Int.toString (List.length pure) ^
              " of " ^ Int.toString (List.length derived))
-  val _ = w ("Postulates (ax_/plan_/def_) declared in context: " ^ Int.toString (List.length ctxPost))
+  val _ = w ("Postulates (ax_/def_) declared in context: " ^ Int.toString (List.length ctxPost))
+  val _ = w ""
+  val _ = w "MKTD axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):"
+  val _ = List.app (fn (n, m1, note) => w ("  " ^ n ^ " = MKTD1 " ^ m1 ^ ": " ^ note)) mktdAxiomTable
   val _ = w ""
   val _ = w "Eliminable postulates (closed proof from the remaining context, re-checked at load time):"
   val _ = List.app (fn (n, _) => w ("  " ^ n)) eliminablePostulates

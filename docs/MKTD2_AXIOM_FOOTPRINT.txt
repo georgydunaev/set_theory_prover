@@ -5,10 +5,18 @@ Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use t
 
 Theorem records: 192 (Derived 169, Definitional 16, Axiomatic 7)
 Derived theorems using no postulate at all: 131 of 169
-Postulates (ax_/plan_/def_) declared in context: 29
+Postulates (ax_/def_) declared in context: 28
+
+MKTD axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):
+  ax_extensionality = MKTD1 ThmExtensionality (3.10): MKTD1 proves it; MKTD2 postulates it
+  ax_heredity = MKTD1 AxmHeredity (3.12): axiom in both
+  ax_exponent = MKTD1 AxmExponent (3.13): axiom in both
+  ax_regularity = MKTD1 AxmRegularity (3.14): axiom in both
+  ax_omega_set = MKTD1 AxmOmegaIsSet (3.57): axiom in both
+  ax_tarski_universes = MKTD1 AxmTarskiUniverses (3.70): axiom in both
+  ax_global_choice = MKTD1 RulGlobalChoice (3.119): MKTD1 states it for the binder epsilon, MKTD2 for the constant choice
 
 Eliminable postulates (closed proof from the remaining context, re-checked at load time):
-  ax_extensionality
 
 Irreducible postulates used by Derived theorems (count, then theorem names):
   ax_dneg_elim (1): thm_A10
@@ -18,14 +26,14 @@ Irreducible postulates used by Derived theorems (count, then theorem names):
   ax_peano_zero_not_succ (1): thm_zero_not_succ
   ax_peano_succ_inj (1): thm_succ_injective
   ax_ind_intro (5): thm_v_ind, thm_omega_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on
+  ax_extensionality (10): thm_v_ind, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   ax_empty_set (3): thm_v_ind, thm_on_ind, thm_emptyset_in_v
   ax_ord_succ_set (2): thm_v_ind, thm_on_ind
-  plan_extensionality (10): thm_v_ind, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   ax_ind_elim (4): thm_omega_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on
   ax_omega_trans_from_ind (3): thm_tr_omega, thm_ord_omega, thm_omega_in_on
   ax_omega_elements_trans (3): thm_tr_omega, thm_ord_omega, thm_omega_in_on
   ax_on_intro (2): thm_omega_in_on, thm_on_ind
-  plan_omega_set (4): thm_omega_in_on, thm_omega_in_v, thm_power_omega_is_set, thm_power_omega_in_v
+  ax_omega_set (4): thm_omega_in_on, thm_omega_in_v, thm_power_omega_is_set, thm_power_omega_in_v
   ax_empty_ord (1): thm_on_ind
   ax_on_elim (1): thm_on_ind
   ax_ord_succ_ord (1): thm_on_ind
@@ -34,8 +42,8 @@ Irreducible postulates used by Derived theorems (count, then theorem names):
   ax_cardof_never_v (1): thm_v_not_card
   ax_dunaev_pr1 (4): thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_dunaev_pair_fst_beta, thm_dunaev_pair_fst_snd_eq
   ax_dunaev_pr2 (5): thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_dunaev_pair_snd_beta, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq
-  plan_exponent (2): thm_power_omega_is_set, thm_power_omega_in_v
-  plan_heredity (2): thm_inter_set_left, thm_inter_set_right
+  ax_exponent (2): thm_power_omega_is_set, thm_power_omega_in_v
+  ax_heredity (2): thm_inter_set_left, thm_inter_set_right
 
 Registered definitions unfolded by conversion (DependentEval.definitionTable),
 with the theorem records whose check unfolds them:
@@ -66,6 +74,6 @@ with the theorem records whose check unfolds them:
   In_SubstVar (3): thm_reduced_var_subst_hit_and_miss, thm_reduced_var_subst_diagonal_eval, thm_reduced_var_subst_idempotent_self
 
 Declared but unused by any Derived theorem:
-  plan_regularity
-  plan_global_choice
-  plan_tarski_axm
+  ax_regularity
+  ax_global_choice
+  ax_tarski_universes

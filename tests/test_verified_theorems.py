@@ -467,15 +467,15 @@ def get_base_context():
                                                                  Eq(Var("X"), Const("V")))))
     ctx["plan_subclass_def"] = Pi("X", TClass(), Pi("Y", TClass(), And(Impl(Subset(Var("X"), Var("Y")), Pi("z", TClass(), Impl(In(Var("z"), Var("X")), In(Var("z"), Var("Y"))))),
                                                                         Impl(Pi("z", TClass(), Impl(In(Var("z"), Var("X")), In(Var("z"), Var("Y")))), Subset(Var("X"), Var("Y"))))))
-    ctx["plan_extensionality"] = Pi("X", TClass(), Pi("Y", TClass(), Impl(Pi("z", TClass(), And(Impl(In(Var("z"), Var("X")), In(Var("z"), Var("Y"))),
+    ctx["ax_extensionality"] = Pi("X", TClass(), Pi("Y", TClass(), Impl(Pi("z", TClass(), And(Impl(In(Var("z"), Var("X")), In(Var("z"), Var("Y"))),
                                                                                                  Impl(In(Var("z"), Var("Y")), In(Var("z"), Var("X"))))),
                                                                            Eq(Var("X"), Var("Y")))))
-    ctx["plan_heredity"] = Pi("A", TClass(), Pi("B", TClass(), Impl(And(Subset(Var("A"), Var("B")), IsSet(Var("B"))), IsSet(Var("A")))))
-    ctx["plan_exponent"] = Pi("x", TClass(), Impl(IsSet(Var("x")), IsSet(Power(Var("x")))))
-    ctx["plan_regularity"] = Pi("X", TClass(), Impl(Subset(Power(Var("X")), Var("X")), Subset(Const("V"), Var("X"))))
+    ctx["ax_heredity"] = Pi("A", TClass(), Pi("B", TClass(), Impl(And(Subset(Var("A"), Var("B")), IsSet(Var("B"))), IsSet(Var("A")))))
+    ctx["ax_exponent"] = Pi("x", TClass(), Impl(IsSet(Var("x")), IsSet(Power(Var("x")))))
+    ctx["ax_regularity"] = Pi("X", TClass(), Impl(Subset(Power(Var("X")), Var("X")), Subset(Const("V"), Var("X"))))
     ctx["plan_ord_def"] = Pi("A", TClass(), And(Impl(Ord(Var("A")), And(Trans(Var("A")), Pi("B", TClass(), Impl(In(Var("B"), Var("A")), Trans(Var("B")))))),
                                                 Impl(And(Trans(Var("A")), Pi("B", TClass(), Impl(In(Var("B"), Var("A")), Trans(Var("B"))))), Ord(Var("A")))))
-    ctx["plan_global_choice"] = Pi("A", TClass(), Impl(Sigma("x", TClass(), In(Var("x"), Var("A"))), In(App(Const("choice"), Var("A")), Var("A"))))
+    ctx["ax_global_choice"] = Pi("A", TClass(), Impl(Sigma("x", TClass(), In(Var("x"), Var("A"))), In(App(Const("choice"), Var("A")), Var("A"))))
     def Iff(a, b):
         return And(Impl(a, b), Impl(b, a))
     def UPair(a, b):
@@ -741,23 +741,23 @@ class TestVerifiedTheorems(unittest.TestCase):
 
             # 27. extensionality
             (27, "ax_extensionality",
-             self.ctx["plan_extensionality"],
-             Const("plan_extensionality")),
+             self.ctx["ax_extensionality"],
+             Const("ax_extensionality")),
 
             # 28. heredity
             (28, "ax_heredity",
-             self.ctx["plan_heredity"],
-             Const("plan_heredity")),
+             self.ctx["ax_heredity"],
+             Const("ax_heredity")),
 
             # 29. exponent
             (29, "ax_exponent",
-             self.ctx["plan_exponent"],
-             Const("plan_exponent")),
+             self.ctx["ax_exponent"],
+             Const("ax_exponent")),
 
             # 30. regularity
             (30, "ax_regularity",
-             self.ctx["plan_regularity"],
-             Const("plan_regularity")),
+             self.ctx["ax_regularity"],
+             Const("ax_regularity")),
 
             # 31. ord definition
             (31, "def_ord",
@@ -766,8 +766,8 @@ class TestVerifiedTheorems(unittest.TestCase):
 
             # 32. global choice
             (32, "ax_global_choice",
-             self.ctx["plan_global_choice"],
-             Const("plan_global_choice")),
+             self.ctx["ax_global_choice"],
+             Const("ax_global_choice")),
 
             # 33. subset reflexivity
             (33, "thm_subset_refl",

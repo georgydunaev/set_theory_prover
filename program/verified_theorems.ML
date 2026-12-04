@@ -17,12 +17,13 @@
     program (term) that strictly type-checks against its theorem type using
     DependentTypeChecker in MKTD2-system.
 
-    EPISTEMIC NOTE: `proofProgram = Const "plan_*"` records are not derivations.
-    They are explicitly classified by `proofKind` as either Definitional
-    (conservative definitions of Set, Proper, EmptySet, V, Ord, union, ...) or
-    Axiomatic (Extensionality, Heredity, Power, Regularity, Global Choice,
-    Infinity, Tarski universes). `countProofKinds()` reports the three counts
-    separately, and the module refuses to load an unclassified plan_* witness.
+    EPISTEMIC NOTE: a record whose whole proof is one postulate (`Const "ax_*"`,
+    `Const "def_*"`) is not a derivation. `proofKind` classifies it as either
+    Definitional (conservative definitions of Set, Proper, EmptySet, V, Ord, union, ...)
+    or Axiomatic (the MKTD axioms of mktdAxiomTable: Extensionality, Heredity,
+    Power, Regularity, Infinity, Tarski universes, Global Choice).
+    `countProofKinds()` reports the three counts separately, and the module refuses
+    to load an unclassified one or any `plan_` postulate (#8114).
 **)
 
 structure VerifiedTheorems =
@@ -178,14 +179,11 @@ struct
     ("ax_dneg_elim", Pi ("P", TProp, Pi ("_", Impl (Impl (Var "P") (Const "False")) (Const "False"), Var "P"))),
     ("ax_peirce", Pi ("P", TProp, Pi ("Q", TProp, Pi ("_", Impl (Impl (Var "P") (Var "Q")) (Var "P"), Var "P")))),
     ("ax_empty_no_elements", Pi ("z", TClass, Pi ("_", In (Var "z") EmptySet, Const "False"))),
-    ("plan_extensionality", Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
-                                                                                                (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "X")))))
-                                                                        (Eq (Var "X") (Var "Y"))))),
-    ("plan_heredity", Forall "A" TClass (Forall "B" TClass (Impl (And (Subset (Var "A") (Var "B")) (IsSet (Var "B"))) (IsSet (Var "A"))))),
-    ("plan_exponent", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (Power (Var "x"))))),
-    ("plan_regularity", Forall "X" TClass (Impl (Subset (Power (Var "X")) (Var "X")) (Subset UnivV (Var "X")))),
-    ("plan_global_choice", Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice", Var "A")) (Var "A")))),
-    ("plan_omega_set", IsSet Omega),
+    ("ax_heredity", Forall "A" TClass (Forall "B" TClass (Impl (And (Subset (Var "A") (Var "B")) (IsSet (Var "B"))) (IsSet (Var "A"))))),
+    ("ax_exponent", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (Power (Var "x"))))),
+    ("ax_regularity", Forall "X" TClass (Impl (Subset (Power (Var "X")) (Var "X")) (Subset UnivV (Var "X")))),
+    ("ax_global_choice", Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice", Var "A")) (Var "A")))),
+    ("ax_omega_set", IsSet Omega),
     ("ax_on_intro", Forall "x" TClass (Impl (And (IsSet (Var "x")) (Ord (Var "x"))) (In (Var "x") (Const "On")))),
     ("SuccOrd", Pi ("_", TClass, TClass)),
     ("ax_empty_set", IsSet EmptySet),
@@ -239,7 +237,7 @@ struct
     ("pr1", Pi ("_", TClass, TClass)),
     ("VonNeumannStepG", Pi ("_", TClass, TClass)),
     ("SubstVar", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TClass)))),
-    ("plan_tarski_axm", Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (And (In (Var "X") (Var "U")) (IsSet (Var "U")))))))
+    ("ax_tarski_universes", Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (And (In (Var "X") (Var "U")) (IsSet (Var "U")))))))
   ]
 
   (* Structure of a Theorem with Statement and Proof Program *)
@@ -748,7 +746,7 @@ struct
     statement = Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
                                                                                    (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "X")))))
                                                            (Eq (Var "X") (Var "Y")))),
-    proofProgram = Const "plan_extensionality"
+    proofProgram = Const "ax_extensionality"
   }
 
   (* 28. Heredity Axiom (foundations.ML:2023): forall A B. A subset B /\ Set(B) -> Set(A) *)
@@ -756,7 +754,7 @@ struct
     id = 28,
     name = "ax_heredity",
     statement = Forall "A" TClass (Forall "B" TClass (Impl (And (Subset (Var "A") (Var "B")) (IsSet (Var "B"))) (IsSet (Var "A")))),
-    proofProgram = Const "plan_heredity"
+    proofProgram = Const "ax_heredity"
   }
 
   (* 29. Exponent / Power Set Axiom: forall x. Set(x) -> Set(Power(x)) *)
@@ -764,7 +762,7 @@ struct
     id = 29,
     name = "ax_exponent",
     statement = Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (Power (Var "x")))),
-    proofProgram = Const "plan_exponent"
+    proofProgram = Const "ax_exponent"
   }
 
   (* 30. Regularity / Foundation Axiom: forall X. Power(X) subset X -> V subset X *)
@@ -772,7 +770,7 @@ struct
     id = 30,
     name = "ax_regularity",
     statement = Forall "X" TClass (Impl (Subset (Power (Var "X")) (Var "X")) (Subset UnivV (Var "X"))),
-    proofProgram = Const "plan_regularity"
+    proofProgram = Const "ax_regularity"
   }
 
   (* 31. Von Neumann Ordinal Definition: Ord(A) <-> Trans(A) /\ forall B in A. Trans(B) *)
@@ -792,7 +790,7 @@ struct
     id = 32,
     name = "ax_global_choice",
     statement = Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice", Var "A")) (Var "A"))),
-    proofProgram = Const "plan_global_choice"
+    proofProgram = Const "ax_global_choice"
   }
 
   (* 33. Subset Reflexivity: forall X. X subset X *)
@@ -990,7 +988,7 @@ struct
     id = 45,
     name = "thm_omega_set",
     statement = IsSet Omega,
-    proofProgram = Const "plan_omega_set"
+    proofProgram = Const "ax_omega_set"
   }
 
   (* 46. Omega is Inductive: Ind(Omega) -- Constructively derived by Argon from thm_44_omega_def + ax_ind_elim + ax_ind_intro *)
@@ -1134,7 +1132,7 @@ struct
     id = 55,
     name = "ax_tarski_universes",
     statement = Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (And (In (Var "X") (Var "U")) (IsSet (Var "U")))))),
-    proofProgram = Const "plan_tarski_axm"
+    proofProgram = Const "ax_tarski_universes"
   }
 
   (* 56. Binary Union: z in (A union B) <-> z in A \/ z in B *)
@@ -1313,7 +1311,7 @@ struct
 
   (* 65. Empty Set Elimination via Extensionality:
          forall X. (forall z. z in X -> False) -> X = EmptySet.
-         The converse direction is the definitional plan_empty_set_def; this
+         The converse direction is the definition def_empty_set; this
          derived direction is the useful elimination rule for proving equality
          to the empty class. *)
   val thm_65_empty_set_elim : TheoremRecord = {
@@ -4512,10 +4510,9 @@ struct
   (* ----------------------------------------------------------------------- *)
   (* Epistemic classification of theorem records.                            *)
   (*                                                                         *)
-  (* `proofProgram = Const "plan_*"` records are NOT derived proofs. They    *)
+  (* Records whose whole proof is one postulate are NOT derived proofs. They *)
   (* are either conservative definitions of the language (e.g. Set, Ord,     *)
-  (* EmptySet, union, power) or irreducible Morse-Kelley axioms (e.g.        *)
-  (* Extensionality, Heredity, Global Choice, Infinity, Tarski universes).   *)
+  (* EmptySet, union, power) or MKTD axioms (mktdAxiomTable).                *)
   (* Keeping them in the catalog as a single undifferentiated "verified"     *)
   (* count would overstate the kernel's actual derivations.                  *)
   (* ----------------------------------------------------------------------- *)
@@ -4541,33 +4538,26 @@ struct
   ]
 
   val definitionalWitnessNames : string list = [
-    "plan_isSet_def",
-    "plan_isProper_def",
-    "plan_empty_set_def",
-    "plan_universal_class_def",
-    "plan_subclass_def",
-    "plan_ord_def",
-    "def_dunaev_opair_witness",
-    "plan_relational_func_def",
-    "plan_omega_def",
-    "plan_card_def",
-    "plan_bin_union",
-    "plan_bin_inter",
-    "plan_unary_union",
-    "plan_unary_inter",
-    "plan_singleton",
-    "plan_upair"
+    "def_dunaev_opair_witness"
   ]
 
-  val axiomaticWitnessNames : string list = [
-    "plan_extensionality",
-    "plan_heredity",
-    "plan_exponent",
-    "plan_regularity",
-    "plan_global_choice",
-    "plan_omega_set",
-    "plan_tarski_axm"
+  (* [WHY] #8114: the MKTD axioms that MKTD2 postulates, written once. Each postulate has the
+     name of the record that states it; the second column is the MKTD1 catalogue entry with the
+     same content; all seven belong to the core (MK with global choice and Tarski's axiom,
+     docs/extensions.txt). The laws of logic (ax_false_elim, ax_dneg_elim, ax_peirce) and the
+     facts about particular classes (ax_cardof_*, ax_on_*, ax_ind_*, ...) are not in this table;
+     they are classified by the footprint report (docs/MKTD2_AXIOM_FOOTPRINT.txt). *)
+  val mktdAxiomTable : (string * string * string) list = [
+    ("ax_extensionality", "ThmExtensionality (3.10)", "MKTD1 proves it; MKTD2 postulates it"),
+    ("ax_heredity", "AxmHeredity (3.12)", "axiom in both"),
+    ("ax_exponent", "AxmExponent (3.13)", "axiom in both"),
+    ("ax_regularity", "AxmRegularity (3.14)", "axiom in both"),
+    ("ax_omega_set", "AxmOmegaIsSet (3.57)", "axiom in both"),
+    ("ax_tarski_universes", "AxmTarskiUniverses (3.70)", "axiom in both"),
+    ("ax_global_choice", "RulGlobalChoice (3.119)", "MKTD1 states it for the binder epsilon, MKTD2 for the constant choice")
   ]
+
+  val axiomaticWitnessNames : string list = List.map #1 mktdAxiomTable
 
   fun nameIn (names: string list) (name: string) : bool =
     List.exists (fn n => n = name) names
@@ -4641,15 +4631,16 @@ struct
     | Definitional => "Definitional"
     | Axiomatic => "Axiomatic"
 
-  (* A plan-backed record must be classified explicitly; adding a new        *)
-  (* `plan_*` proof without classifying it is a build-time error.            *)
+  (* A record whose whole proof is one postulate (ax_..., def_...) must be classified explicitly;
+     otherwise it would count as Derived. Adding one without classifying it is a build-time error. *)
   fun unclassifiedWitnesses () : (string * string) list =
     let
       val allWitnesses = definitionalWitnessNames @ axiomaticWitnessNames
       fun collect (th: TheoremRecord, acc: (string * string) list) =
         case #proofProgram th of
           Const c =>
-            if (startsWithPlan c orelse startsWithDef c) andalso not (nameIn allWitnesses c)
+            if (startsWithPlan c orelse startsWithDef c orelse startsWithAx c)
+               andalso not (nameIn allWitnesses c)
             then (#name th, c) :: acc
             else acc
         | _ => acc
@@ -4661,9 +4652,16 @@ struct
     case unclassifiedWitnesses () of
       [] => ()
     | missing =>
-        raise Fail ("Unclassified definition/plan proof witnesses: " ^
+        raise Fail ("Unclassified postulate proof witnesses: " ^
                     String.concatWith ", "
                       (List.map (fn (n, c) => n ^ " (" ^ c ^ ")") missing))
+
+  (* [WHY] #8114 step 3: placeholder names hid which MKTD axiom a postulate is. *)
+  val _ =
+    case List.filter (fn (n, _) => startsWithPlan n) globalTheoremContext of
+      [] => ()
+    | bad => raise Fail ("plan_ postulates are not allowed; name the axiom (mktdAxiomTable): " ^
+                         String.concatWith ", " (List.map #1 bad))
 
   (* Counts are returned separately so callers cannot mistake axioms and     *)
   (* definitions for derived theorems.                                       *)
@@ -4725,8 +4723,9 @@ struct
   (* so c adds no logical strength.  Each justification is re-checked at load *)
   (* time against the context with ALL eliminable postulates removed.         *)
   (* ------------------------------------------------------------------------ *)
-  val eliminablePostulates : (string * Term) list =
-    [("ax_extensionality", Const "plan_extensionality")]
+  (* [WHY] Until 2026-12-04 ax_extensionality stood here, justified by Const "plan_extensionality",
+     an identical second postulate: circular, so extensionality was postulated all along (#8114). *)
+  val eliminablePostulates : (string * Term) list = []
 
   (* Equality lemmas are checked without declarations for their old axiom names. *)
   val _ = List.app (fn (name, body) =>

@@ -249,12 +249,12 @@ struct
       | NONE =>
           (case t of
              N.CEmpty => Const "ax_empty_set"
-           | N.COmega => Const "plan_omega_set"
+           | N.COmega => Const "ax_omega_set"
            | N.FVar v =>
                (case lookupS (sctx, v) of
                   SOME N.SetSort => Var (hset v)
                 | _ => raise Elab ("no proof that " ^ v ^ " is a set"))
-           | N.CPower a => App (App (Const "plan_exponent", trTm a), setProof sctx ctx a)
+           | N.CPower a => App (App (Const "ax_exponent", trTm a), setProof sctx ctx a)
            | _ => raise Elab ("no explicit proof that " ^ N.termToString t ^ " is a set"))
     (* [WHY] DependentTypeChecker's eliminators (Fst, Snd, application) need the head shape
        syntactically; NBGCompiler reaches it by its own unfolding. Where the .nbg type is not
@@ -313,7 +313,7 @@ struct
         val contradiction =
           Let ("closure", Subset (Power complement) complement, closure,
             Let ("all", subset (Const "V") complement,
-              App (App (Const "plan_regularity", complement), Var "closure"),
+              App (App (Const "ax_regularity", complement), Var "closure"),
               ExElim (Var "nonempty") bottom ("x", TClass, nonemptyBody) "member"
                 (Let ("inV", In x (Const "V"), Pair (Fst (Var "member"), TrueIntro),
                   Let ("inC", compBody x, App (App (Var "all", x), Var "inV"),
@@ -465,7 +465,7 @@ struct
                the same extensionality proof, not an additional postulate. *)
             App (App (el (N.EAxiom ("ax_extensionality", N.axExtensionality)), trTm a), trTm b)
         | N.EAxFoundation a => App (foundationProof, trTm a)
-        | N.EAxPower a => App (Const "plan_exponent", trTm a)
+        | N.EAxPower a => App (Const "ax_exponent", trTm a)
         | N.EAxDunaevPairProj (a, b) =>
             Pair (App (App (Const "ax_dunaev_pr1", trTm a), trTm b), App (App (Const "ax_dunaev_pr2", trTm a), trTm b))
         | _ => raise Elab ("no elaboration rule for " ^ N.exprToString e)

@@ -37,8 +37,8 @@ All Standard ML modules in `MKTD2-system` conform to Dual CakeML (`v2000+`) and 
 
 In `VerifiedTheorems` (`program/verified_theorems.ML`), every entry is classified by `proofKind : TheoremRecord -> ProofKind` into one of three disjoint epistemic categories (`countProofKinds()`):
 - **Derived**: lambda-term proof programs (`Lam`, `App`, `Pair`, `Fst`, `Snd`, `Refl`, `NatRec`, `Let`) checked by `DependentTypeChecker.check` against the global context of postulates.
-- **Definitional**: Conservative language definitions (`plan_isSet_def`, `plan_isProper_def`, `plan_empty_set_def`, `plan_universal_class_def`, `plan_subclass_def`, `plan_ord_def`, `def_dunaev_opair_witness`, `plan_relational_func_def`, `plan_omega_def`, `plan_card_def`, `plan_bin_union`, `plan_bin_inter`, `plan_unary_union`, `plan_unary_inter`, `plan_singleton`, `plan_upair`).
-- **Axiomatic**: Irreducible axioms of `MKTD2-theory` (`plan_extensionality`, `plan_heredity`, `plan_exponent`, `plan_regularity`, `plan_global_choice`, `plan_omega_set`, `plan_tarski_axm`).
+- **Definitional**: conservative language definitions: the records listed in `definitionalTheoremNames` (`def_isSet`, `def_ord`, `def_empty_set`, ...) and records proved by `def_dunaev_opair_witness`.
+- **Axiomatic**: the MKTD axioms that `MKTD2-theory` postulates, listed once in `mktdAxiomTable` with their MKTD1 entries (`ax_extensionality`, `ax_heredity`, `ax_exponent`, `ax_regularity`, `ax_omega_set`, `ax_tarski_universes`, `ax_global_choice`; report: `docs/MKTD2_AXIOM_FOOTPRINT.txt`). A `plan_` postulate is refused at load time (#8114).
 
 ### Summary by Mathematical Domain
 

@@ -142,8 +142,10 @@ Meaning. MKTD1 and MKTD2 assume the same axioms, each in its own form, and diffe
 proofs are written (derivation trees or terms). They are never merged.
 
 Where we are. The MKTD2 context also assumes results that MKTD1 proves (for example the
-projections of the Dunaev pair), facts about particular classes (omega, On, cardinals), and
-placeholders named plan_* (docs/MKTD2_AXIOM_FOOTPRINT.txt). program/variant_bridge.ML translates
+projections of the Dunaev pair) and facts about particular classes (omega, On, cardinals). The
+MKTD axioms it postulates are listed once in mktdAxiomTable (program/verified_theorems.ML) with
+their MKTD1 entries; the plan_* placeholders are gone and refused at load time
+(docs/MKTD2_AXIOM_FOOTPRINT.txt). program/variant_bridge.ML translates
 statements between the systems; it does not transfer proofs.
 
 How to tell it is achieved.
