@@ -198,17 +198,12 @@ struct
   fun par3 (fs,fp) a1 a2 a3 = ((fs a1 a2 a3), (fp a1 a2 a3));
   (** for applications: **)
   fun app (fs,fp) ((s,p):Thm) = ((fs s), (fp p));
-(*  fun last ((s,p):Thm) = (s,Prf_id p);*)
-  (*fun app4 (fs,fp) ((s,p):Thm) = ((fs a1 a2 a3 s),(fp p)); NO, IDEA IS FUTILE*)
 
   (* The untrusted development escape hatch is disabled.  A theorem may only
      be obtained through a real derivation; Prf_p has no cheat constructor (D9). *)
   fun cheat (_ : Theory.Expression) (_ : Ctx.Expression)
             (_ : Truth.Expression) : Thm =
     raise (excErr "ThmWithPrf.cheat: untrusted development rule is disabled")
-(*  freezes!
-  val cheat = par3 (cheat_Stmt_Expression, cheat_prf);
-*)
   val Weakening = app o par (Weakening_Stmt_Expression,Weakening_prf);
 
   val Weak = app o par (Weak_Stmt_Expression,Weak_prf);
@@ -230,8 +225,6 @@ struct
   val AndR = app o app (AndR_Stmt_Expression,AndR_prf);
   val NegL = app o par (NegL_Stmt_Expression,NegL_prf);
   val NegR = app (NegR_Stmt_Expression,NegR_prf);
-  (*val ForaL =  par3 (ForaL_Stmt_Expression,ForaL_prf);*)
-  (*fun ForaL A t x (s,p) = (ForaL_Stmt_Expression A t x s, ForaL_prf A t x p);*)
   (* [WHY] Stratification of quantifier instances (audit 2026-11-26): instantiating an
      object-level body (Fm_0) with a reflective class term (antiquotation, eval, FV, Enc, ...)
      produced object-level statements such as (z) in y outside any quotation. As for ComprAx,
@@ -274,7 +267,6 @@ struct
   fun A12 (l:Ctx.Expression) (A:Truth.Expression) : Thm = (A12_Stmt_Expression l A, A12_prf l A);
   fun A13 (l:Ctx.Expression) : Thm = (A13_Stmt_Expression l, A13_prf l);
   val MP = app o app (MP_Stmt_Expression,MP_prf);
-  (* fun MP ((s1,p1):Thm) ((s2,p2):Thm) : Thm = (MP_Stmt_Expression s1 s2, MP_prf p1 p2); *)
   fun IffDef (A(*:Truth.Expression*))(B(*:Truth.Expression*)) : Thm = (IffDef_Stmt_Expression A B, IffDef_prf A B)
   fun EqDef (A':LVariable) (B':LVariable) : Thm = (KernelDefinitions.lookup_stmt "DefClassEq" [A', B'], EqDef_prf A' B');
   fun ComprAx (bphi as Fm_TyBound_id (TyBound_id (_, phi)) : Fm_TyBound_t) : Thm =
@@ -771,7 +763,6 @@ struct
   ;
 
 
-(*val li : Prf ref;*)
 
   fun linearize (n:int) (p:Prf) : (int*Prf) list = (
     (n,p)::(List.concat (map (linearize (n+1)) (prev_proofs p)))

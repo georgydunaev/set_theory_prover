@@ -85,7 +85,6 @@ fun Weakening_Stmt_Expression (A:Truth.Expression) ((EInject (HA (ApStmt (th, tG
   | _ => raise (excErr "Weakening_Stmt_Expression: malformed context")
 ;
 
-(* fun Ctx2Ctx_Expression = *)
 (* RETIRED 2026-12-03 (D6): Truth_Expression_List_Expression_concat, the append for the
    list-expression form of contexts (Ctx_Expre_id); it had no caller. *)
 
@@ -199,9 +198,6 @@ fun liftBinaryTerm oper (tA:Truth.Expression expression) (tB:Truth.Expression ex
     (EInject (HQuote fA), EInject (HQuote fB)) => EInject (HQuote (oper fA fB))
   | (_,_)                  => raise (excErr "liftBinaryTerm: expected pair of HQuote truth expressions")
 ;
-(*
-fun ImplTerm (tA:Truth.Expression expression) (tB:Truth.Expression expression) : Truth.Expression expression = liftBinaryTerm Impl;
-*)
 val  NegTerm = liftUnaryTerm Neg;
 
 val ImplTerm = liftBinaryTerm Impl;
@@ -328,7 +324,6 @@ fun OrL_Stmt_Expression
   ((EInject (HA (ApStmt s2))):Stmt.Expression)
   : Stmt.Expression =
   let
-    (*val default_output = OrL_? s1 s2*)
   in
   (case s1 of
     (wau1, tg1, f1) =>
@@ -614,9 +609,6 @@ fun ForaR_Stmt_Expression
   let
     val rhs = (Fora (TyVariable_id (x,ty)) tA)
     val local_isFree_state = (isFree_cons [] (TyVariable_id  (y,ty)) Nat.zero)
-(*
-    val simSubst.state = (ssz_cons (VClass (CEVar y)) Nat.zero x)
-*)
   in
   (if (Truth_Expression_isFree local_isFree_state rhs) orelse (disj_list (map (Truth_Expression_isFree local_isFree_state) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
@@ -726,9 +718,6 @@ Other rules
 **)
 
 val Top = FTop;
-(*
-val Top = FRef (AU "Top" sTop) (ref (Bot-->Bot))
-*)
 (** Rule: A0 **)
 fun A0_Stmt_Expression
   (x:Variable)
@@ -905,7 +894,6 @@ It is assumed, that the user knows what he wants.
 
 
 (** (W in {W|phi}) <-> ((W set)/\(phi)) **)
-(*fun ComprAx_Stmt_Expression (W':LVariable)(phi:Truth.Expression) : Stmt.Expression =*)
 fun ComprAx_Stmt_Expression
   (bphi:Fm_TyBound_t)
   : Stmt.Expression =
