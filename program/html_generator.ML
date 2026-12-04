@@ -2559,7 +2559,7 @@ fun render_markdown_catalog (doc_title: string, doc_subtitle: string, entries) =
           end
       end
   in
-    htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/newchecker.ML,\n                   set_theory_prover/program/types/typetheory.ML,\n                   set_theory_prover/program/types/foundations.ML,\n                   set_theory_prover/program/types/entries.ML\n     Generator:    set_theory_prover/program/html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use export_theory_db.ML\n" ^ htCommentClose ^ "\n\n# " ^ doc_title ^ "\n\n" ^ doc_subtitle ^ "\n\n- **Machine-Readable JSON Database:** [theory_db.json](theory_db.json)\n- **MKTD2-system Formulas-as-Types Markdown:** [nbg_library.md](nbg_library.md)\n- **MKTD2-system JSON Database:** [nbg_library.json](nbg_library.json)\n- **Plain-Text Specification:** [output.txt](output.txt)\n\n" ^ render_sec_md ("sec-1", "1.", sec1_range_plain) ^ render_sec_md ("sec-2", "2.", sec2_range_plain) ^ render_sec_md ("sec-3", "3.", sec3_range_plain) ^ render_sec_md ("sec-4", "4.", sec4_range_plain) ^ render_sec_md ("sec-5", "5.", sec5_range_plain)
+    htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/newchecker.ML,\n                   set_theory_prover/program/types/typetheory.ML,\n                   set_theory_prover/program/types/foundations.ML,\n                   set_theory_prover/program/types/entries.ML\n     Generator:    set_theory_prover/program/html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use export_theory_db.ML\n" ^ htCommentClose ^ "\n\n# " ^ doc_title ^ "\n\n" ^ doc_subtitle ^ "\n\n- **Machine-Readable JSON Database:** [theory_db.json](theory_db.json)\n- **MKTD2-system Formulas-as-Types Markdown:** [nbg_library.md](nbg_library.md)\n- **MKTD2-system JSON Database:** [nbg_library.json](nbg_library.json)\n- **Plain-Text Specification:** [manual.txt](manual.txt)\n\n" ^ render_sec_md ("sec-1", "1.", sec1_range_plain) ^ render_sec_md ("sec-2", "2.", sec2_range_plain) ^ render_sec_md ("sec-3", "3.", sec3_range_plain) ^ render_sec_md ("sec-4", "4.", sec4_range_plain) ^ render_sec_md ("sec-5", "5.", sec5_range_plain)
   end;
 
 fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof_status), idx) =
@@ -2673,20 +2673,44 @@ fun render_json_db entries =
 val generated_out_dir : string =
   resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated";
 
+(* [WHY] #8086: the export owns generated/proofs/. Every page written there is recorded, and
+   prune_unwritten_proofs deletes the others at the end of the export (retired copies such as
+   item-<num>.html, pages under former entry names, pages of removed entries). *)
+val written_proof_pages : string list ref = ref [];
+
 fun write_both rel_path content =
   let
     val _ = write_file (generated_out_dir ^ "/" ^ rel_path) content
+    val _ =
+      if String.isPrefix "proofs/" rel_path
+      then written_proof_pages := rel_path :: !written_proof_pages
+      else ()
   in
     ()
   end;
 
 (* [WHY] #8086 (operator 2026-12-04): every page is written once; copies under a second name
-   (output.html = manual.html, proofs/item-<num>.html = proofs/<Name>.html) are retired without
-   redirect stubs. Nothing prunes generated/, so the export itself removes a retired output; the
-   testing pipeline's commit (git add -A generated) then records the deletion, and no generated
-   file is changed by hand. Removing a file that is already gone does nothing. *)
+   (output.html, output.txt, variant1.txt = manual.*; data/theory_db_raw.json,
+   data/theory_database.json = theory_db.json) are retired without redirect stubs. Nothing else
+   prunes generated/, so the export itself removes a retired output; the testing pipeline's
+   commit (git add -A generated) then records the deletion, and no generated file is changed by
+   hand. Removing a file that is already gone does nothing. *)
 fun remove_generated rel_path =
   OS.FileSys.remove (generated_out_dir ^ "/" ^ rel_path) handle OS.SysErr _ => ();
+
+fun prune_unwritten_proofs () =
+  let
+    val d = OS.FileSys.openDir (generated_out_dir ^ "/proofs")
+    fun loop acc = case OS.FileSys.readDir d of NONE => acc | SOME f => loop (f :: acc)
+    val files = loop []
+    val _ = OS.FileSys.closeDir d
+    fun written f = List.exists (fn p => p = "proofs/" ^ f) (!written_proof_pages)
+    val stale = List.filter (fn f => String.isSuffix ".html" f andalso not (written f)) files
+  in
+    List.app (fn f => remove_generated ("proofs/" ^ f)) stale;
+    print ("Removed " ^ Int.toString (List.length stale) ^ " stale pages from generated/proofs\n")
+  end
+  handle OS.SysErr _ => ();
 
 use "symbol_pages.ML";
 use "ast_linked_printer.ML";
@@ -2833,7 +2857,7 @@ fun render_generated_index_page () =
       ("15", "sections/sec-5.html", "Section 5: Incompleteness Statements (" ^ sec5_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 5 catalog page."),
       ("16", "theory_db.json", "MKTD1-system Machine-Readable Entity Database", "JSON Export", "html_generator.ML from newchecker.ML", total_entry_count_str ^ " MKTD1-theory kernel entries with Unicode, SML Kernel AST, HTML-linked Unicode, and hyperlinked LaTeX fields."),
       ("17", "nbg_library.json", "MKTD2-system Machine-Readable Library", "JSON Export", "nbg_html_generator.ML from verified_theorems.ML", "Type-checked MKTD2-theory records in structured JSON format, including current counts and assumptions."),
-      ("18", "output.txt", "Plain-Text Kernel Entity Database", "Plain Text", "html_generator.ML from newchecker.ML", "Clean plain-text dump of all " ^ total_entry_count_str ^ " entries (" ^ full_range_plain ^ ")."),
+      ("18", "manual.txt", "Plain-Text Kernel Entity Database", "Plain Text", "html_generator.ML from newchecker.ML", "Clean plain-text dump of all " ^ total_entry_count_str ^ " entries (" ^ full_range_plain ^ ")."),
       ("19", "changelog.html", "Kernel Entity Database & Presentation Changelog", "HTML Document", "html_generator.ML", "Documented changelog of additions (Dunaev pairs, Dunaev class-lists, Incompleteness, Metatheory), renumberings, and presentation pipeline revisions."),
       ("20", "glossary.html", "Glossary", "HTML Glossary", "glossary_page.ML from docs/glossary.txt", "What the words used on the site mean, in plain language."),
       ("21", "certificates/nbg_propositions_as_types.lp", "MKTD2-system Lambdapi export (experimental)", "Lambdapi file", "export_certificates_and_bundles.ML from nbg_compiler.ML & nbg_dedukti_exporter.ML", "Experimental export of NBG proofs to the Lambdapi format. Not checked with Lambdapi or Dedukti, so not a certificate."),
@@ -2879,7 +2903,7 @@ val _ =
     val (_, ast_printer_ok) = AstLinkedPrinter.verify_ast_printer_consistency all_kernel_entries_and_asts
     val latex_stmt_count = AstLinkedPrinter.emit_latex_statement_files all_kernel_entries_and_asts
 
-    (* 1. Complete Manual (manual.html), Plain Text (output.txt), JSON (theory_db.json & data/theory_db_raw.json) *)
+    (* 1. Complete Manual (manual.html), Plain Text (manual.txt), JSON (theory_db.json) *)
     val grouped = group_by_section all_kernel_entries
     val body_html = render_sections grouped
     val full_html = html_header ^ body_html ^ html_footer
@@ -2898,15 +2922,15 @@ val _ =
     val _ = write_both "manual.html" full_html
     val _ = write_both "manual.md" full_md
     val _ = write_both "manual.txt" full_plain
-    val _ = write_both "variant1.md" full_md
-    val _ = write_both "variant1.txt" full_plain
+    val _ = remove_generated "variant1.md"
+    val _ = remove_generated "variant1.txt"
     val _ = write_both "manual_top.html" manual_top_html
     val _ = write_both "manual_the_rest.html" manual_the_rest_html
     val _ = remove_generated "output.html"
-    val _ = write_both "output.txt" full_plain
+    val _ = remove_generated "output.txt"
     val _ = write_both "theory_db.json" full_json
-    val _ = write_both "data/theory_db_raw.json" full_json
-    val _ = write_both "data/theory_database.json" full_json
+    val _ = remove_generated "data/theory_db_raw.json"
+    val _ = remove_generated "data/theory_database.json"
     val _ =
       case generated_out_dir_override of
           SOME _ => ()
@@ -3063,14 +3087,10 @@ val _ =
         val item_body = render_sections [(sec_id, "Details", "", [row_html])]
         val page_html = item_hdr ^ item_body ^ html_footer_sub
         val _ = write_both ("proofs/" ^ ename ^ ".html") page_html
-        val _ = remove_generated ("proofs/item-" ^ clean_num ^ ".html")
-        (* pages under former names keep old links working *)
-        val _ =
-          List.app (fn (old, _) => write_both ("proofs/" ^ old ^ ".html") page_html)
-            (List.filter (fn (_, n) => n = ename) former_entry_names)
       in
         ()
       end) all_kernel_entries
+    val _ = prune_unwritten_proofs ()
 
     val _ = print ("Successfully generated " ^ total_entry_count_str ^ " verified kernel entries (build-time AST consistency check passed) across generated/, data/theory_db_raw.json, books/output.txt, and dist/obelisk_catalog.html\n")
   in

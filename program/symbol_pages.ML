@@ -1669,11 +1669,10 @@ fun generate_all_personal_symbol_pages () =
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/proofs") handle _ => ())
     val _ = List.app (fn f_rec =>
       let
-        val (form_id, form_num, _, _, _) = f_rec
+        val (form_id, _, _, _, _) = f_rec
         val f_html = render_formation_rule_page f_rec
       in
-        write_both ("proofs/" ^ form_id ^ ".html") f_html;
-        remove_generated ("proofs/item-" ^ form_num ^ ".html")
+        write_both ("proofs/" ^ form_id ^ ".html") f_html
       end) formation_rule_catalog
     val _ = write_both "symbols/index.html" (render_personal_symbols_index ())
     val _ = List.app (fn page =>
