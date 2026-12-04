@@ -189,7 +189,7 @@ and
   case lih of
     (HHI x) => (
   case x of
-    OpConstructor UTruth  => (*"Bool"*)("Truth")
+    OpConstructor UTruth  => "Truth"
   | OpClass  => "Class"
   | OpSet    => "Set" (*this type has b*)
   | OpFamily => "Family"
@@ -232,7 +232,7 @@ fun Constructors_dStr_mk f_Huge_Col_Expre_dStr dsz co =
   (** stored: **)
   | UVoid   => sco "Void"
   | UUnit   => sco "Unit"
-  | UBool   => sco "Bool"
+  | UTruth  => sco "Bool"
   | UNat    => sco "Nat"
   | UChar   => sco "Char"
   | UString => sco "String"
@@ -265,7 +265,7 @@ fun Constructors_dStr_mk f_Huge_Col_Expre_dStr dsz co =
        val s2 = (sco "Expression")
      in
        if 
-         (lce = TTruth) orelse (lce = TBool)
+         lce = TTruth
        then
          (sco "Fm")
        else
@@ -324,7 +324,7 @@ fun Huge_Col_Expre_dStr dsz lch = (
   case lcp of
     OpWoInPr => lco "Term.Expression" 
   | OpLOST   => lco "THE TYPE IS LOST!"
-  | OpConstructor UTruth  => (sco "Truth")(*sco "Truth"*)(*sco "Bool"*)(* lco "STruth"*)(*symbolic computation bool two bin *)
+  | OpConstructor UTruth  => sco "Truth"
   | OpSet    => lco "Set"
   | OpClass  => hco "Class"
   | OpFamily => hco "Family"

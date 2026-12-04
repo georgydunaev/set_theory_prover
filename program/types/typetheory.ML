@@ -112,8 +112,7 @@ datatype
   (** stored: **)
   | UVoid (** It is implemented via structures. **)
   | UUnit
-  | UBool
-  | UTruth (**A synonym of UBool, since two-valued logic.**)
+  | UTruth (** the one truth-value type, Bool (D8a, #8131: UBool merged into it) **)
 (**
   | UFm    (** Fm ~ Truth.Expression ~ Bool.Expression **)
 **)
@@ -1484,7 +1483,6 @@ fun hugf laty = (EInject (HHI ( OpConstructor laty)));
 
 val SYpVoid   = smaf UVoid;
 val SYpUnit   = smaf UUnit;
-val SYpBool   = smaf UBool;
 val SYpNat    = smaf UNat;
 val SYpChar   = smaf UChar;
 val SYpString = smaf UString;
@@ -1514,11 +1512,9 @@ val TSet     = (EInject (HHI OpSet   ));(**MV to HSI? No.**)
 val TClass   = (EInject (HHI OpClass ));
 val TFamily  = (EInject (HHI OpFamily));
 
-(* ====
-val TTruth      = EInject (HHI UTruth);
-**)
 val TTruth      = hugf UTruth;
-val TBool       = hugf UBool;
+(* [WHY] D8a (#8131): Bool and Truth are one type; TBool is its second name. *)
+val TBool       = TTruth;
 (**
 val THuge_Col_Expression = TType;
 **)
@@ -2252,11 +2248,11 @@ structure Bool_Base_0 (*: Type_Base_0 *) =
     val sName  = ("Bool");
     type E = Bool_t
     val small_type_opt =
-      SOME (EInject (HSI (SYpConstructor UBool)));
+      SOME (EInject (HSI (SYpConstructor UTruth)));
     val  huge_type_opt =
-      SOME (EInject (HHI (  OpConstructor UBool)));
+      SOME (EInject (HHI (  OpConstructor UTruth)));
     val storing_huge_type : Huge_Col_Expre sion =
-      (EInject (HHI (  OpConstructor UBool)));
+      (EInject (HHI (  OpConstructor UTruth)));
   );
 structure Bool = MAKE(structure A_Base_0 = Bool_Base_0);
 type Bool = Bool.t;

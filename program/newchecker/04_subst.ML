@@ -385,7 +385,6 @@ fun Constructors_isFree
   (** stored: **)
   | UVoid         => false
   | UUnit         => false
-  | UBool         => false
   | UNat          => false
   | UChar         => false
   | UString       => false
