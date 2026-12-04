@@ -150,6 +150,28 @@ fun resolve_generated_out_dir default_dir =
       SOME s => s
     | NONE => default_dir;
 
+(* The site's generated/ directory, written by every generator. *)
+val generated_out_dir : string =
+  resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated";
+
+(* [WHY] #8086 (operator 2026-12-04): every page is written once; copies under a second name
+   (output.html, output.txt, variant1.html, variant1.txt = the list of entries; data/theory_db_raw.json,
+   data/theory_database.json = theory_db.json) are retired without redirect stubs. Nothing else
+   prunes generated/, so the export itself removes a retired output; the testing pipeline's
+   commit (git add -A generated) then records the deletion, and no generated file is changed by
+   hand. Removing a file that is already gone does nothing. *)
+fun remove_generated rel_path =
+  OS.FileSys.remove (generated_out_dir ^ "/" ^ rel_path) handle OS.SysErr _ => ();
+
+(* Outputs under former names, deleted by every export: copies (#8086) and the list of entries
+   under its former name "manual" (renamed 2026-12-04; html_common.ML: entries_page). *)
+val retired_outputs = [
+  "output.html", "output.txt", "variant1.html", "variant1.md", "variant1.txt",
+  "data/theory_db_raw.json", "data/theory_database.json",
+  "manual.html", "manual.md", "manual.txt", "manual_top.html", "manual_the_rest.html",
+  "data/nbg_library.json", "variant2.html", "variant2.md", "variant2.txt"];
+
+
 (* Names used in the tables below; the same values as libs/unicodedefs.ML, repeated because
    this file is loaded before the kernel. *)
 val sIfDep = "if_dep";

@@ -743,22 +743,15 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
     "  Definitions Used: " ^ render_nbg_defs_used_plain th ^ "\n\n"
   end;
 
-val nbg_generated_out_dir : string =
-  resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated";
 
 fun write_both rel_path content =
   let
-    val _ = write_file (nbg_generated_out_dir ^ "/" ^ rel_path) content
+    val _ = write_file (generated_out_dir ^ "/" ^ rel_path) content
   in
     ()
   end;
 
-(* [WHY] #8086 (operator 2026-12-04): every page is written once. variant2.html, .md and .txt
-   were copies of nbg_library.* under a second title; the export removes them (as
-   html_generator.ML does for its retired copies). Removing a file that is already gone does
-   nothing. *)
-fun remove_generated rel_path =
-  OS.FileSys.remove (nbg_generated_out_dir ^ "/" ^ rel_path) handle OS.SysErr _ => ();
+
 
 val _ =
   let
@@ -820,8 +813,8 @@ val _ =
       "  ]\n" ^
       "}\n"
 
-    val _ = (OS.FileSys.mkDir nbg_generated_out_dir handle _ => ())
-    val _ = (OS.FileSys.mkDir (nbg_generated_out_dir ^ "/data") handle _ => ())
+    val _ = (OS.FileSys.mkDir generated_out_dir handle _ => ())
+    val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/data") handle _ => ())
     val md_str =
       htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/dependent_syntax.ML,\n                   set_theory_prover/program/dependent_eval.ML,\n                   set_theory_prover/program/dependent_typechecker.ML,\n                   set_theory_prover/program/verified_theorems.ML\n     Generator:    set_theory_prover/program/nbg_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^ htCommentClose ^ "\n\n# Obelisk MKTD2-system Formulas-as-Types Library (MKTD2-theory)\n\nAgent-friendly Markdown edition generated directly from `set_theory_prover/program/verified_theorems.ML` via `nbg_html_generator.ML` for **MKTD2-system / MKTD2-prover (MKTD2-framework, MKTD2-theory)**.\n\n- **Live Kernel Audit:** " ^ stats_summary ^ "\n- **Machine-Readable JSON Database:** [nbg_library.json](nbg_library.json)\n- **MKTD1: all entries (Markdown):** [" ^ entries_stem ^ ".md](" ^ entries_stem ^ ".md)\n\n" ^ String.concat (List.map thm_to_markdown VerifiedTheorems.allTheorems)
     val plain_str =
@@ -831,6 +824,7 @@ val _ =
       "# Summary: " ^ stats_summary ^ "\n\n" ^
       String.concat (List.map thm_to_plain_text VerifiedTheorems.allTheorems)
     val _ = write_both "nbg_library.html" nbg_html
+    val _ = List.app remove_generated retired_outputs
     val _ = write_both pages_css_file pages_css
     val _ = List.app (fn (sid, stitle, sdesc, rows) =>
         write_both (section_page sid)
@@ -838,9 +832,6 @@ val _ =
                       render_nbg_sections [(sid, stitle, sdesc, rows)]))) grouped
     val _ = write_both "nbg_library.md" md_str
     val _ = write_both "nbg_library.txt" plain_str
-    val _ = remove_generated "variant2.html"
-    val _ = remove_generated "variant2.md"
-    val _ = remove_generated "variant2.txt"
     val _ = write_both "nbg_library.json" json_str
     val _ = print ("Successfully generated obeliskproofassistant.github.io/generated/{nbg_library.html,nbg_library.md,nbg_library.txt,nbg_library.json} (" ^ stats_summary ^ ")\n")
   in
