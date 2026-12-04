@@ -130,8 +130,11 @@ fun json_escape s =
     String.translate esc s
   end;
 
+(* [WHY] Every HTML page passes through here, so repeated symbol tooltips are compacted in one
+   place (htCompactSymTips in htmltags.ML, #8184). *)
 fun write_file path content =
   let
+    val content = if String.isSuffix ".html" path then htCompactSymTips content else content
     val out = TextIO.openOut path
     val _ = TextIO.output (out, content)
     val _ = TextIO.closeOut out
