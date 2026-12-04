@@ -2,7 +2,9 @@
 
 ## 1. Architectural Purpose and Kernel Isolation (Decision #7)
 
-This guide documents [`program/incompleteness.ML`](../program/incompleteness.ML), which provides an explicit, self-contained Standard ML (`SML'97`) mechanization of:
+**Archived 2026-12-04 (#8119).** The structure described here, `IncompletenessMechanization`, is an untrusted illustration in its own toy formula type; no kernel checks it and nothing loads it. It is now in [`archive/incompleteness_toy_illustration_2026-12-04.ML`](../archive/incompleteness_toy_illustration_2026-12-04.ML). The MKTD1 entries 4.01-4.06 and 5.01-5.02 are built by the functor `IncompletenessMKTD1KernelFn` in [`program/incompleteness.ML`](../program/incompleteness.ML).
+
+This guide documents that illustration, which provides an explicit, self-contained Standard ML (`SML'97`) mechanization of:
 
 - **Section 4 Metalogical Laws (`4.01` through `4.06`)**:
   - `4.01` `AxmMetaInstantiation` (`law_4_01_meta_instantiation`)
@@ -140,7 +142,7 @@ Given $\mathcal{E}$, `derive_second_incompleteness_trace e` derives Goedel's Sec
 Run the standalone verification in Poly/ML:
 
 ```bash
-poly -q --use /botworkspace/set_theory_prover/program/incompleteness.ML <<'EOF'
+cd /botworkspace/set_theory_prover/program && poly -q --use ../archive/incompleteness_toy_illustration_2026-12-04.ML <<'EOF'
 val true = IncompletenessMechanization.verify_all_metatheories ();
 val _ = print (IncompletenessMechanization.verification_report ());
 EOF
