@@ -22,9 +22,6 @@ fun isFree_cons x1 x2 x3 : isFree.state =
   field_x        = x2,
   field_aqtcnt   = x3
 };
-(*
-val isFree_init : isFree.state = ifz_cons [] [] Nat.zero;
-*)
 (* Double check: *)
 (* Polymorphic function: *)
 fun TLBound_isFree (et:Huge.Col.Expression)(*expected type*)
@@ -641,11 +638,6 @@ Truth.Expression.Expression.isFree_ref :=
   Truth_Expression_Expression_isFree;
 
 
-(* no need
-fun Fm2Truth_Expression (f:Fm) : Truth.Expression =
-  case f of
-;
-*)
 
 fun
  Ctx_isFree (ifz:isFree.state) (Gamma:Ctx) : bool =
@@ -684,10 +676,6 @@ in
    )
 end
 ;
-(***!
-fun       Ctx_Expression_isFree ifz t = Expression_isFree       Ctx_isFree ifz t
-;
-!***)
 
 fun      Stmt_Expression_Expression_isFree ifz t = Expression_isFree      Stmt_Expression_isFree ifz t
 ;
@@ -720,19 +708,9 @@ in
   (disj_list (map (fn v => a_isFree (isFree_cons bovar v (aqtcnt:Nat.t)) t) bulk))
 end
 ;
-(* good but it was already generalised:
-fun Class_Expression_bulk_isFree (bovar:BoundVars) (bulk : TyVarList) (aqtcnt:Nat.t) (t : Class_Expression) : bool =
-  (disj_list (map (fn v => Class_Expression_isFree bovar v (aqtcnt:Nat.t) t) bulk))
-;
-*)
 val Class_Expression_bulk_isFree = A_bulk_isFree Class.Expression.isFree;
 
 
-(* no need:
-fun simSubst_clean (rl:Restr list) : Restr list =
-  List.filter (fn p => case p of RSubst (v,t) => (t = (CEVar v))) rl
-;
-*)
 (*
 \209\131 \209\130\208\181\209\128\208\188\208\176 \208\188\208\189\208\190\208\179\208\190 \208\191\208\181\209\128\208\181\208\188\208\181\208\189\208\189\209\139\209\133, \209\131 \208\176\208\186\208\186\209\131\208\188\209\131\208\187\209\143\209\130\208\190\209\128\208\176 \209\130\208\190\208\182\208\181.
 \208\181\209\129\208\187\208\184 \208\191\208\181\209\128\208\181\209\129\208\181\208\186\208\176\209\142\209\130\209\129\209\143 \208\187\208\184\209\129\209\130\209\139, \209\130\208\190 \208\191\208\190\208\180\209\129\209\130\208\176\208\189\208\190\208\178\208\186\208\176 \208\189\208\181\208\178\208\190\208\183\208\188\208\190\208\182\208\189\208\176.
@@ -847,9 +825,6 @@ fun Value2VTruth (dsz:dStr.state) (va:Large.Obj.Expression) : Truth.Expression =
 val Class_Expression_spec : Class.Expression CongSpec =
   CongSpec_cons TClass Class.Expression.isFree (Value2VClass dStr_init) (EVar);
 
-(*?
-val OpTruth = OpSmallType SYpTruth;
-*)
 
 val Truth_Expression_spec : Truth.Expression CongSpec =
   CongSpec_cons TTruth Truth.Expression.isFree (Value2VTruth dStr_init) (EVar);
@@ -1315,12 +1290,6 @@ fun Huge_Col_Expression_simSubst
 (********)
 
 
-(** REM
-fun
-  va1 (unary_f(*:Truth.Expression->Truth.Expression*)) (ssz:simSubst.state) (f:Truth.Expression) (*: Truth.Expression option*) =
-    Option.map unary_f (Truth.Expression.simSubst (ssz:simSubst.state) f)
-;
-**)
 
 fun
  Truth_Expression_simSubst (ssz:simSubst.state) (at:Truth.Expression) : Truth.Expression option =
@@ -1425,17 +1394,6 @@ fun LPredicate_simSubst
     LTpDef (bvf : Truth.Expression LBound) => Option.map LTpDef (Truth_Expression_LBound_simSubst ssz bvf)
   | LTpEmb (ty  : Huge.Col.Expre sion  ) => Option.map LTpEmb (      Huge.Col.Expression.simSubst ssz ty )
 );
-(* old
-fun
- "Truth_Expression_simSubst (rl:Restr list) (A:Truth.Expression) : Truth.Expression option =
- Truth_Expression_simSubst_hlp [] rl A"
-;
-
-fun
- Truth_Expression_subst (t:Class.Expression) (x:Variable) (A:Truth.Expression) : Truth.Expression option =
- Truth_Expression_simSubst [] [RSubst (x,t)] A
-;
-*)
 
 
 fun

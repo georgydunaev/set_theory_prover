@@ -636,13 +636,6 @@ fun newsection s =
 
 (***************************)
 
-(***
-datatype Statements =
-  YDef
-| YAxm
-| YThm
-;
-****)
 
 
 datatype Entry_Sort =
@@ -681,18 +674,12 @@ fun varIsOfstr (str_ve,str_lte) = (
   let
     val s = (str_ve ^ ":" ^ str_lte)
     val s = (  "("  ^  s  ^  ")"   )
-    (*del
-    val s =  "[" ^ s ^ "]"
-    *)
     val s = sideconbrackets s
   in
     s
   end
 );
 
-(*
-fun nfvstr (str_X, str_x, str_beta) = (
-**)
 fun termIsOfstr (str_lte,str_hce) = (
   let
     val s = (str_lte ^ ":" ^ str_hce)
@@ -707,20 +694,6 @@ fun ffistr (str_t,str_X,str_x,str_phi) = (
   (* "[(typeof(" ^ str_t ^ ") = " ^ str_X ^ ")]\n"
   ^ *)
   let
-    (*
-    val s = (
-        "term"
-      ^ " "
-      ^ str_t
-      ^ " "
-      ^ "is free for substitution instead of"
-      ^ " all samely typed free occurences of the variable "
-      ^ str_x
-      ^ " "
-      ^ "in the formula"
-      ^ " "
-      ^ str_phi)
-    *)
     val s = (
         "Fm.FFI(("
       ^ str_t
@@ -750,29 +723,6 @@ fun ffistr (str_t,str_X,str_x,str_phi) = (
 
 fun nfvstr (str_X, str_x, str_beta) = (
   let
-    (*
-    val s = (
-        "variable "
-      ^ str_x 
-      ^ " of type "
-      ^ str_X 
-      ^ " does not occure free in formula "
-      ^ str_beta
-    )
-    val s = (
-        "name"
-      ^ " "
-      ^ str_x 
-      ^ " "
-      ^ "does not occure free as a variable of type"
-      ^ " "
-      ^ str_X 
-      ^ " "
-      ^ "in formula"
-      ^ " "
-      ^ str_beta
-    )
-    *)
     val s = (
         "NFV("
       ^ str_X
@@ -999,16 +949,10 @@ fun Rule_show (r:Rule) : unit = (
   case r of
     (srnm, scl, fml, fm) => (
   let
-    (*
-    val _ = print_endl("(((((((((");
-    *)
     val _ = List.map SideCond_show scl;
     val _ = List.map Truth.Expression.show fml;
     val _ = print_endl("------------------------------------------  (" ^ srnm ^ ")");
     val _ = ((**print("res : ");**) Truth.Expression.show fm);
-    (*
-    val _ = print_endl(")))))))))");
-    *)
   in
     ()
   end
