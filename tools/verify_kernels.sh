@@ -324,6 +324,11 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_mktd_axiom_table.p
 step "5f. evidence register up to date (#8125)"
 if python3 "${REPO}/tools/evidence_register.py" --check > "${TMP}/evidence.log" 2>&1; then ok; else bad "${TMP}/evidence.log"; fi
 
+# [WHY] #8189: the ASCII printer and parser must round-trip kernel formulas; it broke unnoticed
+# (AtMostOne, fixed in 01a3e40) while this test was outside the gate.
+step "5g. ASCII printer/parser round-trip (#8189)"
+if python3 -B -m unittest discover -s "${REPO}/tests" -p test_ansii_parser.py > "${TMP}/ansii.log" 2>&1; then ok; else bad "${TMP}/ansii.log"; fi
+
 # full mode: whole MKTD1 entry registry
 if [ "${MODE}" = "--full" ]; then
   step "6. MKTD1 full library and guarded definition proofs (slow)"
