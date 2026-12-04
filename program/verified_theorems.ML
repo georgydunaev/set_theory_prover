@@ -3937,6 +3937,8 @@ struct
              (Sigma (x:Class). Sigma (y:Class). (x in Dom(B) /\ y in ValOf(B, x)))) /\
             ((Sigma (x:Class). Sigma (y:Class). (x in Dom(B) /\ y in ValOf(B, x))) ->
              (Sigma (x:Class). Sigma (y:Class). OPair(x, y) in Sigma(B)))
+          [WHY] M4 (#8137): the strong Sigma is intended here; the statement is about the
+          dependent pair itself and the proof projects both witnesses (Fst).
           Constructs a dependent Sigma-type proof object in MKTD2-system directly from a
           class-membership proof OPair(x, y) in Sigma(B) (and vice versa) via definitional
           unfolding of ThmSigmaModel. *)
@@ -3991,7 +3993,8 @@ struct
 
           forall B f x.
             (f in PiModel(B) /\ x in Dom(B)) ->
-            Sigma (y:Class). (y = ValOf(f, x) /\ y in ValOf(B, x))
+            exists (y:Class). (y = ValOf(f, x) /\ y in ValOf(B, x))
+          [WHY] M4 (#8137): a proposition, so the weak existential; no proof projects y.
           Constructs a dependent existence/fiber proof in MKTD2-system directly from the
           class-membership proof f in PiModel(B) and x in Dom(B), interpreting f in PiModel(B)
           as sethood of f together with the dependent product section
@@ -4010,7 +4013,7 @@ struct
               val bx = App (App (Const "ValOf", Var "B"), Var "x")
             in
               Impl (And (In (Var "f") piB) (In (Var "x") domB))
-                   (Sigma ("y", TClass, And (Eq (Var "y") fx) (In (Var "y") bx)))
+                   (Exists "y" TClass (And (Eq (Var "y") fx) (In (Var "y") bx)))
             end))),
     proofProgram =
       Lam ("B", TClass,
@@ -4029,9 +4032,8 @@ struct
               Lam ("h", And (In (Var "f") piB) (In (Var "x") domB),
                 Let ("sec", secType,
                   Let ("member", And (IsSet (Var "f")) secType, Fst (Var "h"), Snd (Var "member")),
-                  Pair (fx,
-                        Pair (Refl fx,
-                              App (App (Var "sec", Var "x"), Snd (Var "h"))))))
+                  ExIntro ("y", TClass, And (Eq (Var "y") fx) (In (Var "y") (App (App (Const "ValOf", Var "B"), Var "x"))))
+                    fx (Pair (Refl fx, App (App (Var "sec", Var "x"), Snd (Var "h"))))))
             end)))
   }
 
