@@ -66,7 +66,7 @@ becomes a report in `GlobalTickets/`. To keep conflicts away:
   instead of conflicting, and the next regeneration rewrites it. (The scripts here set it
   themselves; the regeneration run's clones use `cp %B %A`, which keeps the new output.)
 - Merge, do not rebase, commits that are already on the other remote (rebasing copies them
-  under new ids). `scripts/hostramdisk_workspace.sh pull` does this automatically.
+  under new ids). `scripts/workspace.sh pull` does this automatically.
 - Agents without gitlab access: `git pull` from GitHub before starting and push small commits
   often, so the two sides drift apart as little as possible.
 
