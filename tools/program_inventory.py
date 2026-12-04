@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Inventory of program/*.ML: the role of each file and what actually loads it (#8119).
+
+Roles are stated once in ROLES below; "loaded by" is computed by following `use "..."`
+statements (comments skipped) from the real entry points: the gate (tools/verify_kernels.sh),
+the site export (program/export_theory_db.ML), the master loader all_obelisk_modules.ML, and
+the Python tests that load a file directly.
+
+  python3 tools/program_inventory.py           # write docs/PROGRAM_FILES.md
+  python3 tools/program_inventory.py --check   # exit 1 if a file has no role or no loader
+"""
+import glob
+import os
+import re
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROG = os.path.join(REPO, "program")
+OUT = os.path.join(REPO, "docs", "PROGRAM_FILES.md")
+
+# [WHY] One place for the role of every top-level program file; the table is generated.
+ROLES = {
+    # MKTD2 kernel (trusted base, FACTBOOK section 13)
+    "dependent_syntax.ML": ("kernel", "MKTD2 kernel: terms and contexts"),
+    "dependent_eval.ML": ("kernel", "MKTD2 kernel: substitution, normalization, definitional equality"),
+    "dependent_typechecker.ML": ("kernel", "MKTD2 kernel: the type checker"),
+    "newchecker.ML": ("kernel", "loads the MKTD1 kernel and library in program/newchecker/"),
+    # libraries: statements and proofs, checked when loaded
+    "verified_theorems.ML": ("library", "MKTD2 theorem library, every record checked at load time"),
+    "demo_types.ML": ("library", "MKTD2 demonstration statements as types (gate step m2)"),
+    "ordinal_theorems.ML": ("library", "MKTD2 ordinal theorems (own ordinalContext with extra axioms)"),
+    "nbg_set_algebra.ML": ("library", "NBGCompiler library: set and class algebra"),
+    "nbg_relational_algebra.ML": ("library", "NBGCompiler library: relations, pair operations"),
+    "nbg_functions.ML": ("library", "NBGCompiler library: functions and injections"),
+    "nbg_function_spaces.ML": ("library", "NBGCompiler library: function spaces, bijections"),
+    "nbg_orders.ML": ("library", "NBGCompiler library: orders and bounds"),
+    "nbg_quotients.ML": ("library", "NBGCompiler library: equivalence relations, quotients"),
+    "nbg_ordinals.ML": ("library", "NBGCompiler library: ordinals"),
+    "nbg_ordinal_properties.ML": ("library", "NBGCompiler library: empty class, omega"),
+    "nbg_power_theorems.ML": ("library", "NBGCompiler library: power class"),
+    "nbg_regularity.ML": ("library", "NBGCompiler library: regularity, no self-membership"),
+    "nbg_choice_theorems.ML": ("library", "NBGCompiler library: global choice, description"),
+    "nbg_limitation_of_size.ML": ("library", "NBGCompiler library: limitation of size"),
+    "nbg_quat_ext.ML": ("library", "NBGCompiler library: quotation schemas"),
+    "nbg_quat_stage3.ML": ("library", "NBGCompiler library: quotation and antiquotation stage III"),
+    "peano_inductive_recursion.ML": ("library", "MKTD2 checks of arithmetic over a primitive Nat"),
+    "incompleteness.ML": ("library", "MKTD1 incompleteness material used by the entries; has its own toy formula datatype (#8119 step 4)"),
+    # untrusted front ends: their output is checked by a kernel
+    "nbg_compiler.ML": ("front end", "NBGCompiler: untrusted; terms are checked by the MKTD2 kernel"),
+    "nbg_surface_compiler.ML": ("front end", "surface language of .nbg programs"),
+    "nbg_kernel_bridge.ML": ("front end", "elaborates NBG proofs into the MKTD2 kernel"),
+    "nbg_tactics.ML": ("front end", "tactic combinators on NBGCompiler"),
+    "variant_bridge.ML": ("front end", "translation between MKTD1 and MKTD2 displays (moves no proofs)"),
+    "dependent_lexer.ML": ("front end", "ODL lexer"),
+    "dependent_parser.ML": ("front end", "ODL parser"),
+    "dependent_computation.ML": ("front end", "inspection of computational normal forms (ODL bootstrap, paused)"),
+    "odl_module.ML": ("front end", "ODL module loader (bootstrap, paused)"),
+    "obelisk_compiler.ML": ("front end", "ODL module checker facade (bootstrap, paused)"),
+    # generators: read the libraries, write HTML / JSON / text
+    "export_theory_db.ML": ("generator", "site export entry point (regen_site_detached.sh)"),
+    "html_generator.ML": ("generator", "MKTD1 pages"),
+    "nbg_html_generator.ML": ("generator", "MKTD2 pages"),
+    "html_common.ML": ("generator", "shared escaping and file helpers"),
+    "htmltags.ML": ("generator", "the only file that spells HTML tags"),
+    "glossary_page.ML": ("generator", "glossary.html from docs/glossary.txt"),
+    "symbol_pages.ML": ("generator", "generated/symbols/*.html"),
+    "symbol_ontology_registry.ML": ("generator", "symbol specifications for the symbol pages"),
+    "ast_linked_printer.ML": ("generator", "AST-to-linked-text printer"),
+    "export_certificates_and_bundles.ML": ("generator", "proof certificates and bundles"),
+    "certificate_exporter.ML": ("generator", "certificate exporter loader"),
+    "export_dedukti.ML": ("generator", "Dedukti export of MKTD2 terms"),
+    "nbg_dedukti_exporter.ML": ("generator", "Dedukti export of NBGCompiler terms"),
+    # loaders and tools
+    "all_obelisk_modules.ML": ("tool", "master loader (tools/run_ml_safe.py); compiles the listed modules"),
+    "ansii_parser.ML": ("tool", "ASCII formula parser and formatter"),
+    # experiments: kept, not part of the kernels or the site
+    "lcf.ML": ("experiment", "a separate LCF-style kernel"),
+    "nat_prover.ML": ("experiment", "automated prover for natural numbers"),
+    "resolution_prover.ML": ("experiment", "resolution prover"),
+    "tableaux_prover.ML": ("experiment", "tableaux prover"),
+    "tptp_translator.ML": ("experiment", "TPTP exporter"),
+    "unification.ML": ("experiment", "first-order unification"),
+    "subsumption.ML": ("experiment", "clause subsumption"),
+    "hol_definitions.ML": ("experiment", "HOL-style definitional extension"),
+    "hol_universe_definitions.ML": ("experiment", "HOL-style universe definitions"),
+    "demo_newchecker.ML": ("experiment", "old monolithic MKTD1 demo with its own ThmWithPrf; loaded by no build (FACTBOOK section 13)"),
+}
+
+USE = re.compile(r'(?:PolyML\.use|\buse)\s*\(?\s*"([^"]+\.ML)"')
+
+
+def strip_comments(s):
+    out, depth, i, in_str = [], 0, 0, False
+    while i < len(s):
+        c = s[i]
+        if in_str:
+            out.append(c)
+            if c == "\\":
+                out.append(s[i + 1:i + 2])
+                i += 2
+                continue
+            if c == '"':
+                in_str = False
+            i += 1
+            continue
+        if s.startswith("(*", i):
+            depth += 1
+            i += 2
+            continue
+        if depth and s.startswith("*)", i):
+            depth -= 1
+            i += 2
+            continue
+        if not depth:
+            out.append(c)
+            if c == '"':
+                in_str = True
+        i += 1
+    return "".join(out)
+
+
+def deps(path):
+    try:
+        text = strip_comments(open(path, errors="replace").read())
+    except OSError:
+        return []
+    names = USE.findall(text)
+    if path.endswith("all_obelisk_modules.ML"):
+        names += re.findall(r'"([^"]+\.ML)"', text)
+    found = []
+    for name in names:
+        for base in (os.path.dirname(path), PROG, REPO):
+            cand = os.path.normpath(os.path.join(base, name))
+            if os.path.exists(cand):
+                found.append(cand)
+                break
+    return found
+
+
+def closure(roots):
+    seen, stack = set(), list(roots)
+    while stack:
+        f = stack.pop()
+        if f not in seen:
+            seen.add(f)
+            stack += deps(f)
+    return seen
+
+
+def entry_points():
+    gate_text = open(os.path.join(REPO, "tools", "verify_kernels.sh")).read()
+    gate = [os.path.join(PROG, "newchecker", os.path.basename(p))
+            for p in sorted(glob.glob(os.path.join(PROG, "newchecker", "0[0-7]_*.ML")))]
+    gate += [os.path.join(PROG, n) for n in re.findall(r'use "([a-z_/]+\.ML)"', gate_text)
+             if os.path.exists(os.path.join(PROG, n))]
+    gate += [os.path.join(REPO, p) for p in
+             re.findall(r"((?:tests/sml_slices|tools|variants/[a-z0-9_]+)/[A-Za-z0-9_/]+\.ML)", gate_text)
+             if os.path.exists(os.path.join(REPO, p))]
+    roots = {
+        "gate": gate,
+        "full gate": [os.path.join(PROG, "newchecker", "all.ML")],
+        "site export": [os.path.join(PROG, "export_theory_db.ML")],
+        "all_obelisk_modules": [os.path.join(PROG, "all_obelisk_modules.ML")],
+    }
+    # [WHY] export_certificates_and_bundles.ML reads (not `use`s) the files of its list
+    # ordered_unfolded_modules and concatenates them into the SML'97 bundle obelisk_unfolded.ML.
+    bundle_src = strip_comments(open(os.path.join(PROG, "export_certificates_and_bundles.ML")).read())
+    m = re.search(r"ordered_unfolded_modules\s*:\s*string list\s*=\s*\[(.*?)\]", bundle_src, re.S)
+    roots["SML bundle (export_certificates_and_bundles.ML)"] = [
+        os.path.join(PROG, n) for n in re.findall(r'"([^"]+\.ML)"', m.group(1) if m else "")
+        if os.path.exists(os.path.join(PROG, n))]
+    for t in sorted(glob.glob(os.path.join(REPO, "tests", "*.py"))):
+        names = re.findall(r"""['"/]([A-Za-z0-9_]+\.ML)['"]""", open(t, errors="replace").read())
+        files = [os.path.join(PROG, n) for n in names if os.path.exists(os.path.join(PROG, n))]
+        if files:
+            roots["tests/" + os.path.basename(t)] = files
+    return roots
+
+
+def main():
+    tracked = subprocess.run(["git", "-C", REPO, "ls-files", "program/*.ML"],
+                             capture_output=True, text=True, check=True).stdout.split()
+    files = sorted(os.path.join(REPO, f) for f in tracked if f.count("/") == 1)
+    roots = entry_points()
+    reach = {k: (set(v) if k.startswith("SML bundle") else closure(v)) for k, v in roots.items()}
+    rows, problems = [], []
+    for f in files:
+        name = os.path.basename(f)
+        by = [k for k in roots if f in reach[k] and not k.startswith("tests/")]
+        tests = [k for k in roots if k.startswith("tests/") and f in reach[k]]
+        if tests:
+            by.append(", ".join(tests[:3]) + (" and %d more tests" % (len(tests) - 3) if len(tests) > 3 else ""))
+        role, what = ROLES.get(name, ("?", ""))
+        if role == "?":
+            problems.append(name + ": no role in ROLES")
+        if not by:
+            problems.append(name + ": loaded by nothing")
+        rows.append("| `%s` | %s | %s | %s |" % (name, role, what, "; ".join(by) or "nothing"))
+    if "--check" in sys.argv:
+        print("\n".join(problems) or "OK: %d files, each with a role and a loader" % len(files))
+        return 1 if problems else 0
+    head = ("# Files in program/: role and what loads them\n\n"
+            "Generated by `python3 tools/program_inventory.py` (roles in its `ROLES` table; "
+            "do not edit by hand). Roles: **kernel** (trusted base, FACTBOOK section 13), "
+            "**library** (statements and proofs checked when loaded), **front end** (untrusted; "
+            "its output is checked by a kernel), **generator** (writes the site), **tool**, "
+            "**experiment** (kept, not part of the kernels or the site). \"Loaded by\" follows "
+            "`use` statements from the gate (`tools/verify_kernels.sh`), the full gate "
+            "(`newchecker/all.ML`), the site export (`export_theory_db.ML`), the master loader "
+            "and the Python tests; \"SML bundle\" means the file is copied into the single-file "
+            "bundle `obelisk_unfolded.ML`. The MKTD1 kernel itself is in `program/newchecker/` "
+            "(`README.md` there).\n\n"
+            "| File | Role | What it is | Loaded by |\n|---|---|---|---|\n")
+    with open(OUT, "w") as fh:
+        fh.write(head + "\n".join(rows) + "\n")
+    print("wrote %s (%d files)" % (os.path.relpath(OUT, REPO), len(files)))
+    if problems:
+        print("\n".join(problems))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
