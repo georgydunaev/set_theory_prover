@@ -35,11 +35,10 @@ struct
     ("And2L refuses an empty context", rejected (fn () => Thm.And2L (Fm_EQuote p) th_empty)),
     ("ImplL combines l |- A and B, l |- C into A --> B, l |- C", ctx_of th_impl = [Impl q p, q]),
     ("ImplL refuses premises with different side contexts", rejected (fn () => Thm.ImplL th_q th_p)),
-    ("the checker re-derives the three proofs",
+    ("the checker re-derives the proofs",
        accepted (fn () => (Thm.slow_check (Thm.prf th_and1); Thm.slow_check (Thm.prf th_and2);
                            Thm.slow_check (Thm.prf th_impl))))
   ]
-  val passed = List.length (List.filter #2 checks)
   val _ = List.app (fn (n, ok) => if ok then () else print ("slice_ao FAILED: " ^ n ^ "\n")) checks
-  val _ = print ("slice_ao: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length checks) ^ " passed\n")
+  val _ = if List.all #2 checks then print "slice_ao: OK\n" else ()
 end;

@@ -4548,7 +4548,7 @@ struct
 
   (* [WHY] #8114: the MKTD axioms that MKTD2 postulates, written once. Each postulate has the
      name of the record that states it; the second column is the MKTD1 catalogue entry with the
-     same content; all seven belong to the core (MK with global choice and Tarski's axiom,
+     same content; all belong to the core (MK with global choice and Tarski's axiom,
      docs/extensions.txt). The laws of logic (ax_false_elim, ax_dneg_elim, ax_peirce) and the
      facts about particular classes (ax_cardof_*, ax_on_*, ax_ind_*, ...) are not in this table;
      they are classified by the footprint report (docs/MKTD2_AXIOM_FOOTPRINT.txt). *)
@@ -4757,9 +4757,8 @@ struct
   (* so c adds no logical strength.  Each justification is re-checked at load *)
   (* time against the context with ALL eliminable postulates removed.         *)
   (* ------------------------------------------------------------------------ *)
-  (* [WHY] #8114: these follow from the definitions of the empty class, Trans, Ord, Ind, On and
-     the successor a u {a} (DependentEval.definitionTable, as MKTD1 3.04, 3.15-3.17, 3.55), from
-     heredity, pairing and union. *)
+  (* [WHY] #8114: each postulate here has a closed proof from the remaining context, so it adds
+     no strength; the proofs use the definitions of DependentEval.definitionTable. *)
   local
     val emptyNoElements =
       Lam ("z", TClass, Lam ("h", In (Var "z") EmptySet,

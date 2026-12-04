@@ -5,7 +5,7 @@ correctly (GitLab #8125, goal 2 of GOALS.txt).
 Rows are taken from the kernels themselves, so a new rule gets a row without editing this file:
   MKTD1: every constructor of Thm.rule_extension (program/newchecker/07_theorems.ML);
   MKTD2: every constructor of the Term datatype (program/dependent_syntax.ML).
-Four kinds of evidence (issue #8125):
+Kinds of evidence (issue #8125):
   1 Lean   - a rule of the hand-written Lean 4 model (formal/lean/) with a soundness proof about
              the model; the gap between model and SML code is stated in formal/lean/README.md;
   2 Recheck - an independent checker re-checks the same proofs (slice aj: ODL checker);
