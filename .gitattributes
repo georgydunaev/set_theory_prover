@@ -1,8 +1,0 @@
-# Generated outputs: written only by tools/regen_site_detached.sh, which reads this list
-# (git ls-files ':(attr:merge=generated)'). "merge=generated" makes a merge or rebase keep
-# one side instead of conflicting; the next regeneration rewrites the file anyway.
-# The driver lives in each clone's config (PROJECT.dev.md, "Two remotes").
-books/output.txt merge=generated
-data/theory_database.json merge=generated
-data/theory_db_raw.json merge=generated
-dist/obelisk_catalog.html merge=generated
