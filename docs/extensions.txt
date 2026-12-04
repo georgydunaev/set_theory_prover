@@ -142,7 +142,11 @@ Conditionals
   IF φ THEN A ELSE B FI on classes (DefClassConditional), a polymorphic conditional over types
   (DefSimpleConditional) and a dependent conditional (DefDependentConditional); kernel axioms
   IfTrueAx and IfFalseAx. Kind N. Status: experimental; the three entries are unchecked
-  postulates.
+  postulates. The class conditional with object-level arguments is eliminable: it equals
+  {x | (φ ∧ x ∈ A) ∨ (¬φ ∧ x ∈ B)}, and the core derives both axioms for that class
+  (docs/models/mktd1_model.tex, "Conditionals are eliminable"; a paper argument, not yet read by
+  a second reader). The kernel still uses the two axioms; departure D12 of the model article
+  says how to remove them.
 
 Binders "at most one" and "exactly one"
   ∃≤1x. φ and ∃!x. φ as defined binders: binder definitions DefAtMostOne and DefExistsUnique,

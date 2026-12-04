@@ -210,7 +210,7 @@ global choice (3.119) & $\exists(x{:}\Class)\,(x\set\wedge\varphi)\to\varepsilon
 cardinal order & $|A|\prec|B|\leftrightarrow A\prec B$ (a theorem of the core, assumed for now)\\
 $V$ is a universe & proved as 3.69; kept as a backup axiom, used by no proof\\
 union & $x\set\to\bigcup x\set$: proved as 3.100 from Tarski's axiom and heredity; kept, used by no proof\\
-conditional & $\mathsf{if}\ \top\ \mathsf{then}\ a\ \mathsf{else}\ b=a$ and the $\bot$ case (definitional)\\
+conditional & $\varphi\to(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)=A$ and $\neg\varphi\to(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)=B$, $\varphi,A,B$ object-level (eliminable; below)\\
 $\sigma$, $\zeta$ & the substitution and let axioms of Section~1.3 (eliminable notation)\\
 definitions & $\forall\vec v\,(P(\vec v)\leftrightarrow\delta_P)$ and $\forall\vec v\,\forall y\,(y\in f(\vec v)\leftrightarrow\delta_f)$, $\delta$ object-level (conservative)\\
 binder definitions & $Bx.\varphi\leftrightarrow\delta_B[\varphi/P]$ and $Cx.\varphi=\delta_C[\varphi/P]$, $\varphi$ object-level (conservative; below)\\
@@ -240,6 +240,30 @@ The last is Quine's definition: if exactly one class satisfies $\varphi$, then $
 is that class (also when it is a proper class), otherwise it is $\emptyset$; it does not use
 choice. Bounded quantifiers, $\{f(x)\mid x\in A\}$ and indexed unions are further binders of
 this kind once binder definitions take parameters.
+
+\paragraph{Conditionals are eliminable.} For object-level $\varphi$ and class terms $A,B$ put
+\[
+c(\varphi,A,B)=\{x\mid(\varphi\wedge x\in A)\vee(\neg\varphi\wedge x\in B)\},
+\qquad x\notin\mathrm{FV}(\varphi)\cup\mathrm{FV}(A)\cup\mathrm{FV}(B).
+\]
+\emph{Lemma.} The core derives $\varphi\to c(\varphi,A,B)=A$ and $\neg\varphi\to c(\varphi,A,B)=B$.
+\emph{Proof.} Assume $\varphi$ and let $t$ be a class. By comprehension, $t\in c(\varphi,A,B)$ iff
+$t\set$ and $(\varphi\wedge t\in A)\vee(\neg\varphi\wedge t\in B)$, since $x$ is not free in
+$\varphi$, $A$, $B$; under $\varphi$ this is $t\set\wedge t\in A$, which is $t\in A$ because a
+member of a class is a set ($t\set$ is $\exists u\,(t\in u)$). So $c(\varphi,A,B)$ and $A$ have
+the same elements, and by extensionality they are equal. The case $\neg\varphi$ is the same with
+$B$. \qed
+
+Hence replacing every conditional at sort $\Class$ outside quotations by $c$, from the inside
+out, turns the two conditional axioms into theorems of the core; the other rules are schematic in
+class terms and are preserved, because $c$ commutes with substitution once its bound $x$ is
+renamed away. So on object-level statements the conditional adds nothing to the core. Inside a
+quotation the conditional is a node of syntax and is not replaced; its value under $\mathsf{eval}$
+is given by the clause: $\mathsf{if}\ \varphi\ \mathsf{then}\ e\ \mathsf{else}\ e'$ denotes the
+value of $e$ when $\varphi$ is true and the value of $e'$ otherwise, and $c(\varphi,A,B)$ has the
+same value. This is an argument on paper, not yet read by a second reader. The conditionals over
+types, 3.23 and 3.24, are not covered by it. The kernel still reports the conditional as an
+extension, because its proofs use the two axioms (D12).
 
 Some statements are postulated without a kernel derivation and are marked so on every entry that
 depends on them: the reflective schemata 4.01--4.06, the conditionals 3.22--3.24, and the theorems
@@ -431,6 +455,14 @@ of types with a size predicate, and one truth-value type. \emph{Decided (2026-12
 truth-value type; the single sort of types later, after the axiom table
 (\code{docs/PLAN\_5\_AXIOM\_TABLE.md}). \emph{Done (2026-12-04, D8a):} \code{UBool} is merged into
 \code{UTruth}, the one truth-value type; \code{Bool} is its second name.
+
+\item[\textbf{D12.}] \textbf{The conditional is a primitive.} The kernel has the node
+\code{EIf} with the axioms \code{IfTrueAx} and \code{IfFalseAx}, so every theorem whose proof uses
+a conditional is reported as using an extension (3.37, 3.38, 3.65, 3.106--3.108, 3.110--3.112).
+\emph{Model:} at sort $\Class$ the conditional is $c(\varphi,A,B)$ (Section~\ref{sec:axioms},
+``Conditionals are eliminable''). \emph{To do:} let the kernel build the class conditional as
+$c(\varphi,A,B)$, prove the lemma in the library, and use it in place of the two axioms; those
+theorems then use only the core.
 
 \end{enumerate}
 

@@ -31,9 +31,14 @@ formalised). MKTD2 assumes a different set of postulates (goal 4).
 
 Next steps. Global choice belongs to the core (decided 2026-12-03, docs/decisions.txt
 "global-choice"; kernel axiom EpsChoiceAx, entry 3.119), and the model article lists the core
-axioms separately from the further primitives (2026-12-03). Still to do: mark every kernel axiom
-and rule as core or extension in FACTBOOK, and let the report show, for every theorem, whether it
-uses only the core (#8114).
+axioms separately from the further primitives (2026-12-03). The kernel classifies every rule as
+core or extension (Thm.rule_extension in program/newchecker/07_theorems.ML), and
+generated/theory_db.json has the computed fields core_only and extensions_used for every entry
+with a kernel proof. The verified theorems that are not core-only use either the conditional
+axioms or the cardinal order axiom. The conditional is eliminable on paper (model article,
+"Conditionals are eliminable"; departure D12 says how to remove it from the kernel); the cardinal
+order axiom is to be derived (docs/PLAN_6_UNION_AND_CARD_ORDER.md, #8114). FACTBOOK section 3 lists the
+core axioms separately (from Thm.rule_extension).
 
 How to tell it is achieved.
   - FACTBOOK section 3 and mktd1_model.tex list the core axioms separately, and the decision on
