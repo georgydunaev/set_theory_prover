@@ -184,8 +184,6 @@ struct
     ("ax_regularity", Forall "X" TClass (Impl (Subset (Power (Var "X")) (Var "X")) (Subset UnivV (Var "X")))),
     ("ax_global_choice", Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice", Var "A")) (Var "A")))),
     ("ax_omega_set", IsSet Omega),
-    ("ax_pair_set", Forall "A" TClass (Forall "B" TClass (Impl (And (IsSet (Var "A")) (IsSet (Var "B"))) (IsSet (UPair (Var "A") (Var "B")))))),
-    ("ax_union_set", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (App (Const "Union", Var "x"))))),
     ("ax_on_intro", Forall "x" TClass (Impl (And (IsSet (Var "x")) (Ord (Var "x"))) (In (Var "x") (Const "On")))),
     ("SuccOrd", Pi ("_", TClass, TClass)),
     ("ax_empty_set", IsSet EmptySet),
@@ -240,6 +238,8 @@ struct
     ("pr1", Pi ("_", TClass, TClass)),
     ("VonNeumannStepG", Pi ("_", TClass, TClass)),
     ("SubstVar", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TClass)))),
+    ("ax_pair_set", Forall "A" TClass (Forall "B" TClass (Impl (And (IsSet (Var "A")) (IsSet (Var "B"))) (IsSet (UPair (Var "A") (Var "B")))))),
+    ("ax_union_set", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (App (Const "Union", Var "x"))))),
     ("ax_tarski_universes", Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (And (In (Var "X") (Var "U")) (IsSet (Var "U")))))))
   ]
 
@@ -4789,8 +4789,8 @@ struct
     (* cases on hB : B in a u {a}: inA (B in a) or isA (B = a) *)
     fun succCases (b, a, hB, goal) inA isA =
       App (App (App (asT (Or (In b a) (In b (App (Const "Singleton", a)))) hB, goal), inA),
-        Lam ("hs%", In b (App (Const "Singleton", a)),
-          App (isA, Snd (asT (And (IsSet a) (Eq b a)) (Var "hs%")))))
+        Lam ("hsg%", In b (App (Const "Singleton", a)),
+          App (isA, Snd (asT (And (IsSet a) (Eq b a)) (Var "hsg%")))))
     (* a subset of a u {a} *)
     fun subSucc a =
       Lam ("z", TClass, Lam ("hz%", In (Var "z") a,
@@ -4852,7 +4852,7 @@ struct
                    ExIntro ("y", TClass, And (In (Var "y") pr) (In (Var "z") (Var "y"))) a (Pair (aInPr, Var "hza%"))))
                 (Lam ("e%", Eq (Var "z") a,
                    ExIntro ("y", TClass, And (In (Var "y") pr) (In (Var "z") (Var "y"))) sg
-                     (Pair (sgInPr, asT (In (Var "z") sg) (asT (And (IsSet a) (Eq (Var "z") a)) (Pair (Var "hs%", Var "e%")))))))))))
+                     (Pair (sgInPr, asT (In (Var "z") sg) (asT (And (IsSet a) (Eq (Var "z") a)) (Pair (Var "hs%", Var "e%"))))))))))
         val unionSet = App (App (Const "ax_union_set", pr), pairSet a sg (Var "hs%") sgSet)
       in
         Lam ("a", TClass, Lam ("hs%", IsSet a, her (mkSucc a) (App (Const "Union", pr)) succSubUnion unionSet))
