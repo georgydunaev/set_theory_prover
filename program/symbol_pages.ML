@@ -1679,9 +1679,6 @@ fun generate_all_personal_symbol_pages () =
       let val (slug, _, _, _, _, _, _, _, _, _) = page
       in write_both ("symbols/" ^ slug) (render_personal_symbol_page page)
       end) personal_symbol_pages
-    val _ = case List.find (fn (s, _, _, _, _, _, _, _, _, _) => s = "concentrated-pred.html") personal_symbol_pages of
-        SOME p => write_both "symbols/values-pred.html" (render_personal_symbol_page p)
-      | NONE => ()
   in
     ()
   end;

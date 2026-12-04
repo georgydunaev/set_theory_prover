@@ -2673,16 +2673,17 @@ fun render_json_db entries =
 val generated_out_dir : string =
   resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated";
 
-(* [WHY] #8086: the export owns generated/proofs/. Every page written there is recorded, and
-   prune_unwritten_proofs deletes the others at the end of the export (retired copies such as
-   item-<num>.html, pages under former entry names, pages of removed entries). *)
+(* [WHY] #8086: the export owns generated/proofs/ and generated/symbols/. Every page written there
+   is recorded, and prune_unwritten_proofs deletes the others at the end of the export (retired
+   copies such as item-<num>.html or symbols/values-pred.html, pages under former names, pages of
+   removed entries). *)
 val written_proof_pages : string list ref = ref [];
 
 fun write_both rel_path content =
   let
     val _ = write_file (generated_out_dir ^ "/" ^ rel_path) content
     val _ =
-      if String.isPrefix "proofs/" rel_path
+      if String.isPrefix "proofs/" rel_path orelse String.isPrefix "symbols/" rel_path
       then written_proof_pages := rel_path :: !written_proof_pages
       else ()
   in
@@ -2698,19 +2699,21 @@ fun write_both rel_path content =
 fun remove_generated rel_path =
   OS.FileSys.remove (generated_out_dir ^ "/" ^ rel_path) handle OS.SysErr _ => ();
 
-fun prune_unwritten_proofs () =
+fun prune_unwritten_in dir =
   let
-    val d = OS.FileSys.openDir (generated_out_dir ^ "/proofs")
+    val d = OS.FileSys.openDir (generated_out_dir ^ "/" ^ dir)
     fun loop acc = case OS.FileSys.readDir d of NONE => acc | SOME f => loop (f :: acc)
     val files = loop []
     val _ = OS.FileSys.closeDir d
-    fun written f = List.exists (fn p => p = "proofs/" ^ f) (!written_proof_pages)
+    fun written f = List.exists (fn p => p = dir ^ "/" ^ f) (!written_proof_pages)
     val stale = List.filter (fn f => String.isSuffix ".html" f andalso not (written f)) files
   in
-    List.app (fn f => remove_generated ("proofs/" ^ f)) stale;
-    print ("Removed " ^ Int.toString (List.length stale) ^ " stale pages from generated/proofs\n")
+    List.app (fn f => remove_generated (dir ^ "/" ^ f)) stale;
+    print ("Removed " ^ Int.toString (List.length stale) ^ " stale pages from generated/" ^ dir ^ "\n")
   end
   handle OS.SysErr _ => ();
+
+fun prune_unwritten_proofs () = (prune_unwritten_in "proofs"; prune_unwritten_in "symbols");
 
 use "symbol_pages.ML";
 use "ast_linked_printer.ML";
