@@ -38,18 +38,20 @@
 MKTD2 is the second formal system of the Obelisk project: a dependent type theory with
 propositions as types, made classical by postulates. This note writes down the mathematical object
 that the SML checker is meant to implement: a pure type system with an impredicative,
-proof-irrelevant $\Prop$, predicative universes $\Type{i}$, $\Sigma$, $\Id$
-and natural numbers, over a global signature of postulated constants. Every rule below is read off the code.
+proof-irrelevant $\Prop$, predicative universes $\Type{i}$, $\Sigma$, $\Id$ with transport into
+$\Prop$, natural numbers and three fixed data types (lists, sums, binary trees), over a global
+signature of postulated constants. Every rule below is read off the code.
 Section~\ref{sec:gaps} then lists, item by item, where the implementation differs from the
 ideal model. Most items are couplings, where one construct is doing two jobs. The list is meant
 as a work plan, not as criticism.
 \end{abstract}
 
 \section{Scope and sources}
-The trusted base of MKTD2 is three files (FACTBOOK~\S1):
+The trusted base of MKTD2 (FACTBOOK~\S13) is
 \code{dependent\_syntax.ML} (the term grammar), \code{dependent\_eval.ML} (substitution,
-evaluation, conversion) and \code{dependent\_typechecker.ML} (bidirectional checking). The theorem
-library \code{verified\_theorems.ML} supplies the global context of postulated constants and the
+evaluation, conversion, the table of definitions) and \code{dependent\_typechecker.ML}
+(bidirectional checking), together with the context a check runs in. For the library this is the
+global context of postulated constants in \code{verified\_theorems.ML}, which also holds the
 records checked against it. MKTD2 and MKTD1 share a domain (classes of a Morse--Kelley model with
 universes) but are separate systems; this note does not touch MKTD1.
 
@@ -140,6 +142,10 @@ the local variable context, so a local-only name cannot become a constant).
 \and
 \inferrule{\Gamma\vdash t\Rightarrow A\\ A\conv B}{\Gamma\vdash t\Leftarrow B}
 \end{mathpar}
+In the $\Sigma$ rule, $\sigma(\Prop,\Prop)=\Prop$ and otherwise
+$\sigma(s_1,s_2)=\Type{\max(\ell(s_1),\ell(s_2))}$, where $\ell(\Prop)=0$ and $\ell(\Type i)=i$:
+a strong sum over a large carrier is never a proposition (Coquand's paradox;
+\code{dependent\_typechecker.ML.dev.md}).
 In the $\lambda$-checking rule the side condition is met by renaming $x$ first. Without it, an
 outer $x$ of $B$ is captured, and $\lambda x.\lambda x.\,\refl\,x$ would check against
 $\forall x\,y{:}\Class.\ x=y$. In the $\mathsf{let}$ rule $A$ acts as an ascription for $t$, and
@@ -147,9 +153,7 @@ the identity binder $z$ is fresh for $A$. The typed identity application preserv
 $A$ during inference while exposing $t$ to conversion. The body is checked after
 capture-avoiding substitution, so local defining equalities remain available;
 $x$ cannot escape its scope. Even an unused binding must be well typed.
-where $\sigma(\Prop,\Prop)=\Prop$ and otherwise $\sigma(s_1,s_2)=\Type{\max(\ell(s_1),\ell(s_2))}$:
-a strong sum over a large carrier is never a proposition (Coquand's paradox;
-\code{dependent\_typechecker.ML.dev.md}). The remaining rules are standard:
+The remaining rules are standard:
 $\underline n\Rightarrow\Nat$, $\mathsf{succ}$, $\natrec$ with motive $P:\Nat\to s$, base
 $b\Leftarrow P\,0$, step $\Pi n{:}\Nat.\,P\,n\to P(\mathsf{succ}\,n)$ (with $n$ fresh for $P$), result $P\,n$.
 
@@ -191,12 +195,8 @@ Both recursors permit Type- or Prop-valued motives. This eliminates data,
 not an impredicative Prop existential, and introduces no unrestricted
 elimination of identity proofs into Type.
 
-The ODL implicational pilot uses these types for formulas, K/S axiom payloads,
-proof trees and errors. Its certified variant returns an error or evidence of
-$\Pi v{:}(\Nat\to\Prop).\,\mathsf{meaning}(v,\mathit{goal})$.
-The generic definition is kernel checked without postulates. This is a relative
-soundness contract for that fragment, not a proof of the host implementation or
-full self-hosting; see \code{docs/BOOTSTRAP\_CORRECTNESS.md}.
+These data types are used by the ODL bootstrap, which is kept but paused and is not part of
+this model (\code{docs/BOOTSTRAP.md}).
 
 \paragraph{Propositional equality transport.}
 For a well-formed carrier $A$, $P:\Pi z{:}A.\Prop$, $x,y:A$,
@@ -266,7 +266,7 @@ discharges every free variable. Specializing $A=B=\Class$ and $f$ to
 \code{DunaevPr1} or \code{DunaevPr2} gives the two projection congruences.
 
 \paragraph{Interaction with beta reduction.}
-For the raw beta-plus-transport fragment, the transport rule is left-linear
+The following is a sketch, not a written proof. For the raw beta-plus-transport fragment, the transport rule is left-linear
 and has no root overlap with beta. A reduction in an erased argument joins
 by taking the outer transport step on both paths; a reduction in the retained
 proof joins by performing that same reduction after transport. An enclosing
@@ -284,11 +284,12 @@ registered definitions, eta, recursors, or the fuel-bounded SML implementation.
 \code{dependent\_typechecker.ML} checks every premise, and
 \code{dependent\_eval.ML} implements substitution, traversal and computation.
 The library's \code{derivedEqualityTypes} and \code{derivedEqualityProofs}
-contain the five class-specialized terms. Historical \code{ax\_eq\_*} names
+contain the class-specialized terms (substitution, symmetry, transitivity and the two
+projection congruences). Historical \code{ax\_eq\_*} names
 are lookup labels for these terms, not entries in the postulated signature.
 Library uses go through \code{equalityProof}; the axiom-footprint traversal
-therefore sees their actual terms. The transport regression slice checks the
-five terms and rejects a Type-valued motive. This identifies implementation
+therefore sees their actual terms. The transport regression slice checks these
+terms and rejects a Type-valued motive. This identifies implementation
 evidence without treating it as a semantic soundness theorem.
 
 \subsection{Conversion}
@@ -299,7 +300,9 @@ Ideally $\conv$ is the congruence generated by
 \end{gather*}
 $\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\to_\zeta u[t/x]$, $\eta$ for $\Pi$, and $\delta$-unfolding of
 \emph{defined} constants $c := t$ taken from a definitions environment $\Delta$
-(in the code: \code{DependentEval.definitionTable}).
+(in the code: \code{DependentEval.definitionTable}), together with the computation rules of the
+data types and of transport given above. Conversion does not identify two proofs of the same
+proposition: proof irrelevance holds in the intended semantics, not in the checker.
 
 \subsection{Signature and classical logic}\label{sec:sig}
 The theory is fixed by a global signature $\Sigma_0$ of postulated constants $c : A$
@@ -356,11 +359,11 @@ the postulates or the admissibility conditions of the MKTD1 article.
 What is proved, and relative to what:
 \begin{enumerate}
 \item \textbf{The postulates are true (to be checked).} Every postulate of $\Sigma_0$ must be shown
-true in this interpretation, one by one. This comes after GitLab \#8114, which replaces the present
-postulates by the axioms of MKTD and the laws of classical logic.
+true in this interpretation, one by one (GitLab \#8155). This comes after GitLab \#8114, which
+replaces the present postulates by the axioms of MKTD and the laws of classical logic.
 \item \textbf{Soundness of the typing rules (to be written).} Every term that checks against a type
 denotes an element of that type's interpretation. Subject reduction is a part of it
-(AstraTasks ASTRA-02).
+(GitLab \#8155; normalization and canonicity of a delimited core: \#8156).
 \item \textbf{Conditional relative-consistency programme.} If 1 and 2 are proved in
 ZFC with the above external hierarchy and the proposed class-model assumptions,
 consistency of that metatheory implies that no closed term checks against $\bot$
@@ -370,7 +373,7 @@ arrangement show that the single-cardinal assumption of MKTD1 suffices for MKTD2
 (G\"odel's second theorem applies under its hypotheses). Correctness of the
 checker relative to a precise specification is in principle a separate
 mathematical theorem, but has not been proved here; current checks supply
-test evidence (GitLab \#8125).
+test evidence (the plan of evidence is in \code{GOALS\_DETAILED.txt}, goal 2).
 \end{enumerate}
 A record is \emph{correct} when its statement is a proposition and its proof term checks against
 it in $\Sigma_0$.
@@ -420,9 +423,10 @@ proved $\forall x\,y{:}\Class.\ x=y$. Same capture in the step type of $\natrec$
 \item[Soundness: constants shadowed by binders (\code{0ac84fd}).] A local $c$ gave the constant
 $c$ its type, while substitution and conversion treated $c$ as the constant; subject reduction
 failed for $(\lambda V{:}\Nat.\,V)\,0$.
-\item[Capture in the $\vee$ encoding (\code{0b58eb2}).] The motive was always named $C$; three
+\item[Capture in the $\vee$ encoding (\code{0b58eb2}).] The motive was always named $C$; some
 bridged statements with a class variable $C$ were quantified wrongly (the bridge cross-check
-was 143/146 and not run by the gate; it now checks every bridged proof and is gated).
+did not pass on all of them and was not run by the gate; it now checks every bridged proof and
+is gated).
 \item[Truth values (old M1, \code{b1d6f58}).] Atoms were $\Id_\Prop(a,\code{true})$ with four
 truth constants $\code{true},\code{false},\code{True},\code{False}:\Prop$; now atoms are $a:\Prop$ and
 only $\top,\bot$ remain. All records checked unchanged.
@@ -432,8 +436,8 @@ is gone, and the bridge translates the Kuratowski pair by its definition.
 \item[\textsf{let} scope escape (old M6) and telescope (old M7, \code{0b58eb2}).] See the rules above.
 \item[Trusted dead code.] \code{In\,t\,V} rewrote to the undeclared \code{isSet}, and four
 truth-table rules applied to undeclared \code{And}/\code{Or}; removed.
-\item[Unchecked demonstration (\code{0ac84fd}).] \code{demo\_types.ML} now type-checks its 28
-statements; three were not propositions (strong $\exists$ over $\Class$; a symbol \code{Sem} on
+\item[Unchecked demonstration (\code{0ac84fd}).] \code{demo\_types.ML} now type-checks all its
+statements; some were not propositions (strong $\exists$ over $\Class$; a symbol \code{Sem} on
 both $\Prop$ and $\Class$; \code{Refine} used as comprehension).
 \end{description}
 
@@ -503,7 +507,7 @@ set-sorted binder becomes $x{:}\Class$ with a hypothesis $\code{Set}\,x$; each s
 explicit proof; extensionality over sets is derived from the class form) and checked by
 \code{DependentTypeChecker} (gate step 3b). The kernel checks the elaborated statement and proof. This does not by
 itself prove that elaboration preserves the meaning of the original source
-statement; source-to-target fidelity is a separate obligation. \emph{Ideal:} the front end does not assume sethood on its own
+statement; source-to-target fidelity is a separate obligation (GitLab \#8141). \emph{Ideal:} the front end does not assume sethood on its own
 (\code{isKnownSetTerm}), so that it accepts exactly what elaboration can justify.
 \end{enumerate}
 
@@ -512,27 +516,8 @@ These are standard simplifications, kept on purpose (operator, 2026-12-03); they
 choosing universe levels.
 
 
-\paragraph{Executable source boundary.}
-The ODL parser now constructs \code{NatRec} from \code{nat\_rec}; its lexer
-rejects unsupported characters, oversized literals and unterminated comments,
-and handles nested comments. These checks prevent some source/AST mismatches;
-they do not establish a general elaboration-correctness theorem. The stage-zero \code{ODLModule} loader now expands earlier closed definitions
-and checks every declaration against the empty signature before executing an entry.
-Recursive modules and axiom declarations are unsupported.
-The staged self-hosting proposal is recorded separately in
-\code{docs/SELF\_HOSTING\_PLAN.md}. The K/S/MP fragment is now hosted in ODL,
-including a proof-producing variant; the full MKTD1 and MKTD2 kernels remain in SML.
-
-The serialized bootstrap interfaces are untrusted syntax adapters, not additional
-inference engines. The bytecode adapter builds a finite ODL list and requires
-a checked identity asserting the VM's success before emitting its stack.
-It accepts at most 1\,MiB, 1024 instructions and integer codes between 0 and 1024;
-only codes 0, 1 and 2 have VM meanings. Unknown codes and stack underflow fail
-inside ODL. The proof adapter similarly requires a checked success assertion
-from the certified K/S/MP checker. Both adapters impose a 60-second process
-timeout in addition to kernel computation fuel. Resource failure supplies no
-accepted result and says nothing about validity of the requested judgment.
-These executable bounds do not prove normalization or establish self-hosting.
+\paragraph{Bootstrap.} The ODL loader, lexer and serialized adapters, and their resource bounds,
+are untrusted code outside this model; they are described in \code{docs/BOOTSTRAP.md}.
 
 \section{Decided order of work}
 The operator's order of 2026-12-03 was M1, M2, M3, M5, then M4. M2, M3, M4 and M5 are done, and

@@ -41,6 +41,9 @@ evaluator. It is not yet a compiler for ODL, not a self-hosted MKTD2 checker,
 and not a full implementation of MKTD1 in ODL. The implicational fragment below
 is implemented in ODL. No trusted component has been retired. The existing fuel limit bounds computation and may reject expensive
 valid programs. No host filesystem operations are exposed inside ODL.
+The ODL parser builds `NatRec` from `nat_rec`; its lexer rejects unsupported characters,
+oversized literals and unterminated comments, and handles nested comments. These checks prevent
+some mismatches between source and syntax tree; they are not an elaboration-correctness theorem.
 
 The [self-hosting plan](SELF_HOSTING_PLAN.md) records the current milestones and
 remaining model, language-coverage and compiler-correctness obligations.
