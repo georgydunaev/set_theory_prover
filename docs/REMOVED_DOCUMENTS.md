@@ -189,3 +189,5 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 | `docs/AUDIT_2026-11-24_CROSS_REPO_TOP_PROBLEMS.md` (2026-11-25) | point-in-time audit; P1-P3, P5, P7, P8 are fixed, so it described the code wrongly | open items: P9 GitLab #8086 (site), P10 #8089 (foundations), P6 new foundations ticket; P4 is settled by `AGENTS.md` section 6 (`tools/verify_kernels.sh` is the gate) |
 
 `docs/MKTD2_CONSTRUCTIVE_CATALOG.md` was renamed `docs/MKTD2_CATALOG.md`: MKTD2 is classical (FACTBOOK §1).
+
+2026-12-04 (#8120): 768 ticket snapshots of closed or never-filed tickets moved from `tickets/` to `archive/tickets/`, and `settickets/` (51 files) to `archive/settickets/`. `tickets/` keeps its README, the snapshots of open GitLab issues and Astra's `local-2026-12-03-*.md` files (triaged "Keep" in ASTRA-10).

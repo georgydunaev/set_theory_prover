@@ -91,6 +91,6 @@ echo "--- Commits on $BRANCH not yet on main ---"
 git log --oneline main..HEAD 2>/dev/null || echo "    (none or main not present locally)"
 echo
 echo "--- New ticket/bug files added this session ---"
-ls -1 settickets/ uncertain_bugs/ 2>/dev/null || echo "    (none found)"
+ls -1 uncertain_bugs/ 2>/dev/null || echo "    (none found)"
 echo
 echo "run_afterwards.sh finished."
