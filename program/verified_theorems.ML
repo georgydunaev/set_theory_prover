@@ -197,6 +197,7 @@ struct
     ("ax_peano_succ_inj", Pi ("n", TNat, Pi ("m", TNat, Pi ("h", Id (TNat, Succ (Var "n"), Succ (Var "m")), Id (TNat, Var "n", Var "m"))))),
     ("Card", Pi ("_", TClass, TProp)),
     ("CardOf", Pi ("_", TClass, TClass)),
+    ("CardLessEq", Pi ("_", TClass, Pi ("_", TClass, TProp))),
     ("Universe", Pi ("_", TClass, TProp)),
     ("BinUnion", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("BinInter", Pi ("_", TClass, Pi ("_", TClass, TClass))),
@@ -4856,6 +4857,38 @@ struct
       in
         Lam ("a", TClass, Lam ("hs%", IsSet a, her (mkSucc a) (App (Const "Union", pr)) succSubUnion unionSet))
       end
+    (* |K| is never V: |K| is a subclass of On, but {{0}} is a set that is not an ordinal
+       ({0} in {{0}} would give 0 in {{0}}, so 0 = {0}, so 0 in 0). *)
+    val cardOfNeverV =
+      let
+        val e0 = EmptySet
+        val s1 = UPair e0 e0
+        val w = UPair s1 s1
+        fun inUPair z x y = And (IsSet z) (Or (Eq z x) (Eq z y))
+        fun pairSet x y hx hy = App (App (App (Const "ax_pair_set", x), y), Pair (hx, hy))
+        val setS1 = pairSet e0 e0 emptySetProof emptySetProof
+        val setW = pairSet s1 s1 setS1 setS1
+        val wInV = asT (In w UnivV) (asT (And (IsSet w) (Const "True")) (Pair (setW, TrueIntro)))
+        val s1InW = asT (inUPair s1 s1 s1) (Pair (setS1, orInl (Eq s1 s1) (Eq s1 s1) (Refl s1)))
+        val e0InS1 = asT (In e0 s1) (asT (inUPair e0 e0 e0) (Pair (emptySetProof, orInl (Eq e0 e0) (Eq e0 e0) (Refl e0))))
+        val card = App (Const "CardOf", Var "K")
+        val interPart = App (Const "Inter", App (Const "Kappa", Lam ("a", TClass,
+                          And (In (Var "a") (Const "On")) (App (App (Const "CardLessEq", Var "K"), Var "a")))))
+        fun absurdFrom e = (* e : 0 = {0} *)
+          App (App (emptyNoElements, e0),
+            transport (Lam ("X", TClass, In e0 (Var "X"))) s1 e0 (eqSym e0 s1 e) e0InS1)
+      in
+        Lam ("K", TClass, Lam ("h%", Eq card UnivV,
+          Let ("wc%", And (In w (Const "On")) (In w interPart),
+            transport (Lam ("X", TClass, In w (Var "X"))) UnivV card (eqSym card UnivV (Var "h%")) wInV,
+            Let ("ow%", And (Trans w) (Forall "B" TClass (Impl (In (Var "B") w) (Trans (Var "B")))),
+              Snd (asT (And (IsSet w) (Ord w)) (Fst (Var "wc%"))),
+              Let ("e0w%", inUPair e0 s1 s1,
+                App (App (asT (subTy s1 w) (App (App (asT (transTy w) (Fst (Var "ow%")), s1), s1InW)), e0), e0InS1),
+                App (App (App (asT (Or (Eq e0 s1) (Eq e0 s1)) (Snd (Var "e0w%")), Const "False"),
+                          Lam ("e1%", Eq e0 s1, absurdFrom (Var "e1%"))),
+                     Lam ("e2%", Eq e0 s1, absurdFrom (Var "e2%"))))))))
+      end
     fun kappa x body = App (Const "Kappa", Lam (x, TClass, body))
     fun indTy q = And (In EmptySet q) (Forall "y" TClass (Impl (In (Var "y") q) (In (mkSucc (Var "y")) q)))
     fun omegaTy b = Pi ("Q", TClass, Impl (Ind (Var "Q")) (In b (Var "Q")))
@@ -4919,6 +4952,7 @@ struct
       ("ax_ind_elim", Lam ("Q", TClass, Lam ("h", Ind (Var "Q"), Var "h"))),
       ("ax_ord_succ_set", ordSuccSet),
       ("ax_ord_succ_ord", ordSuccOrd),
+      ("ax_cardof_never_v", cardOfNeverV),
       ("ax_omega_elements_trans", omegaElementsTrans),
       ("ax_omega_trans_from_ind", omegaTransFromInd)
     ]
@@ -4939,9 +4973,8 @@ struct
     ("ax_peano_succ_inj", "system", "the successor of the type Nat is injective"),
     ("ax_dunaev_pr1", "theorem", "MKTD1 3.77 ThmDunaevFirstProjection"),
     ("ax_dunaev_pr2", "theorem", "MKTD1 3.78 ThmDunaevSecondProjection"),
-    ("ax_cardof_omega", "theorem", "|omega| = omega under MKTD1 3.41 DefCardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; CardOf is an undefined constant in MKTD2"),
-    ("ax_cardof_on", "theorem", "|On| = On under MKTD1 3.41 DefCardinality (no ordinal dominates On); CardOf is an undefined constant in MKTD2"),
-    ("ax_cardof_never_v", "theorem", "|K| is never V, since |K| is a subclass of On (MKTD1 3.41, 3.67 ThmUniversalClassNotCardinal)")
+    ("ax_cardof_omega", "theorem", "|omega| = omega under MKTD1 3.41 DefCardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; in MKTD2 CardOf is defined as in 3.41 but the order CardLessEq is still undefined"),
+    ("ax_cardof_on", "theorem", "|On| = On under MKTD1 3.41 DefCardinality (no ordinal dominates On); in MKTD2 CardOf is defined as in 3.41 but the order CardLessEq is still undefined")
   ]
 
   fun postulateClass (c : string) : string option =

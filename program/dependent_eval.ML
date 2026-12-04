@@ -628,6 +628,11 @@ struct
       DefMember ("On", 0, andP (App (Const "Set", m), App (Const "Ord", m))),
       (* [WHY] #8114: the successor a u {a}, as in MKTD1 3.55 DefInductiveClass. *)
       DefOperator ("SuccOrd", 1, App (App (Const "BinUnion", v 1), App (Const "Singleton", v 1))),
+      (* [WHY] #8114: |K| = On n Inter{a | a in On and K <= a}, as MKTD1 3.41 DefCardinality; the
+         order CardLessEq (MKTD1 3.40) is still an undefined constant in MKTD2. *)
+      DefOperator ("CardOf", 1, App (App (Const "BinInter", Const "On"),
+        App (Const "Inter", App (Const "Kappa", Lam ("a", TClass,
+          andP (inT (Var "a") (Const "On"), App (App (Const "CardLessEq", v 1), Var "a"))))))),
       DefPred ("Func", 1, Pi ("x", TClass, Pi ("y", TClass, Pi ("z", TClass,
                  impl (andP (inT (dp (Var "x") (Var "y")) (v 1), inT (dp (Var "x") (Var "z")) (v 1)),
                        Id (TClass, Var "y", Var "z")))))),
