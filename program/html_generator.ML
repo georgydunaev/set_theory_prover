@@ -2339,7 +2339,6 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val html_comment = ansi_to_html comment_str
     val rel_root = if String.isPrefix "../" base_href then "../" else ""
     val cert_href = rel_root ^ "proofs/" ^ ename ^ ".html"
-    val legacy_cert_href = rel_root ^ "proofs/item-" ^ clean_num ^ ".html"
     val name_href = (if base_href = "" then "" else base_href) ^ "#" ^ ename
     (* [WHY] the badge is the metalevel of what the row shows (FACTBOOK section 6, values at 0):
        a formula and its scheme are expressions (1); a side condition is a reflective formula (1);
@@ -2691,6 +2690,14 @@ fun write_both rel_path content =
     ()
   end;
 
+(* [WHY] #8086 (operator 2026-12-04): every page is written once; copies under a second name
+   (output.html = manual.html, proofs/item-<num>.html = proofs/<Name>.html) are retired without
+   redirect stubs. Nothing prunes generated/, so the export itself removes a retired output; the
+   testing pipeline's commit (git add -A generated) then records the deletion, and no generated
+   file is changed by hand. Removing a file that is already gone does nothing. *)
+fun remove_generated rel_path =
+  OS.FileSys.remove (generated_out_dir ^ "/" ^ rel_path) handle OS.SysErr _ => ();
+
 use "symbol_pages.ML";
 use "ast_linked_printer.ML";
 
@@ -2882,7 +2889,7 @@ val _ =
     val (_, ast_printer_ok) = AstLinkedPrinter.verify_ast_printer_consistency all_kernel_entries_and_asts
     val latex_stmt_count = AstLinkedPrinter.emit_latex_statement_files all_kernel_entries_and_asts
 
-    (* 1. Complete Manual (manual.html & output.html), Plain Text (output.txt), JSON (theory_db.json & data/theory_db_raw.json) *)
+    (* 1. Complete Manual (manual.html), Plain Text (output.txt), JSON (theory_db.json & data/theory_db_raw.json) *)
     val grouped = group_by_section all_kernel_entries
     val body_html = render_sections grouped
     val full_html = html_header ^ body_html ^ html_footer
@@ -2905,7 +2912,7 @@ val _ =
     val _ = write_both "variant1.txt" full_plain
     val _ = write_both "manual_top.html" manual_top_html
     val _ = write_both "manual_the_rest.html" manual_the_rest_html
-    val _ = write_both "output.html" full_html
+    val _ = remove_generated "output.html"
     val _ = write_both "output.txt" full_plain
     val _ = write_both "theory_db.json" full_json
     val _ = write_both "data/theory_db_raw.json" full_json
@@ -3038,7 +3045,7 @@ val _ =
         write_both ("sections/" ^ sec_id ^ ".html") (sec_hdr ^ sec_body ^ html_footer_sub)
       end) grouped_for_subpages
 
-    (* 8. Individual Standalone Entry Pages (generated/proofs/<ename>.html, generated/proofs/item-<num>.html & generated/proofs/index.html) *)
+    (* 8. Individual Standalone Entry Pages (generated/proofs/<ename>.html & generated/proofs/index.html) *)
     val proofs_idx_hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Standalone Entity &amp; Certificate Pages (" ^ full_range_html ^ ")",
       "All " ^ total_entry_count_str ^ " kernel entries generated directly from " ^ htCode "set_theory_prover/program/newchecker.ML" ^ ".",
@@ -3066,7 +3073,7 @@ val _ =
         val item_body = render_sections [(sec_id, "Details", "", [row_html])]
         val page_html = item_hdr ^ item_body ^ html_footer_sub
         val _ = write_both ("proofs/" ^ ename ^ ".html") page_html
-        val _ = write_both ("proofs/item-" ^ clean_num ^ ".html") page_html
+        val _ = remove_generated ("proofs/item-" ^ clean_num ^ ".html")
         (* pages under former names keep old links working *)
         val _ =
           List.app (fn (old, _) => write_both ("proofs/" ^ old ^ ".html") page_html)

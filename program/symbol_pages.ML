@@ -1673,7 +1673,7 @@ fun generate_all_personal_symbol_pages () =
         val f_html = render_formation_rule_page f_rec
       in
         write_both ("proofs/" ^ form_id ^ ".html") f_html;
-        write_both ("proofs/item-" ^ form_num ^ ".html") f_html
+        remove_generated ("proofs/item-" ^ form_num ^ ".html")
       end) formation_rule_catalog
     val _ = write_both "symbols/index.html" (render_personal_symbols_index ())
     val _ = List.app (fn page =>
