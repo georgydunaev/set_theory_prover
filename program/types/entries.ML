@@ -998,7 +998,9 @@ fun classlist_entry () : Entry =
 {
   field_title       = "Lists of classes (also of proper classes)",
   field_yty         = YDef,
-  field_data        = DShow (classlist_entry_show),
+  (* [WHY] the formula comes from the kernel definition def_class_lists_cert
+     (universe_definitions.ML); DShow exported only a placeholder text (#8123). *)
+  field_data        = DFm (classlist_def_entry_fm),
   field_opt_comment = SOME (("Dunaev pair: mark(A, n) tags each element a " ^ gElementOf ^ " A with the index n as {{{{a}}}, n} and also contains {0, n}; (A, B) = mark(A, 1) " ^ gUnion ^ " mark(B, 2). Unlike the Kuratowski pair of sets (3.52, a different symbol), it works for proper classes. 3.76 expands the same definition into primitive constructors.")),
   field_cmd         = Unit_id
 };
