@@ -2171,31 +2171,21 @@ fun render_proof_term_row base_href ename =
     val prf_code =
       (* [WHY] no hand-written proof trees: every row shows Thm.prf_tree_summary of the real
          witness (two hand-typed trees for 3.07 and 3.69 differed from the kernel proofs). *)
-      if ename = "ThmLoeb" then
-        (case lookup_thm_kernel_witness ename of
-            SOME th =>
-              "(* MKTD1 kernel proof: first conjunct of IncompletenessMKTD1Kernel.sequent_5_01_loeb, which rests on the unchecked postulate ThmLoeb: *)\n" ^
-              Thm.prf_tree_summary 4 (Thm.prf th) ^ "\n\n" ^
-              "(* Informal proof outline, NOT kernel-checked (toy model in incompleteness.ML): *)\n" ^
-              IncompletenessMechanization.format_loeb_trace
-                (IncompletenessMechanization.derive_loeb_trace
-                   IncompletenessMechanization.ISigma1
-                   (IncompletenessMechanization.FmAtom "phi"))
-          | NONE => lookup_prf_constructor ename)
-      else if ename = "ThmSecondIncompleteness" then
-        (case lookup_thm_kernel_witness ename of
-            SOME th =>
-              "(* MKTD1 kernel proof: first conjunct of IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness, which rests on the unchecked postulates ThmSecondIncompleteness and ThmLoeb: *)\n" ^
-              Thm.prf_tree_summary 4 (Thm.prf th) ^ "\n\n" ^
-              "(* Informal proof outline, NOT kernel-checked (toy model in incompleteness.ML): *)\n" ^
-              IncompletenessMechanization.format_second_incompleteness_trace
-                (IncompletenessMechanization.derive_second_incompleteness_trace
-                   IncompletenessMechanization.ISigma1)
-          | NONE => lookup_prf_constructor ename)
-      else
-        (case lookup_thm_kernel_witness ename of
-            SOME th => Thm.prf_tree_summary 4 (Thm.prf th)
-          | NONE => lookup_prf_constructor ename)
+      (* [WHY] 5.01 and 5.02 rest on unchecked postulates; the row says which. Their informal
+         toy outline was archived on 2026-12-04 (archive/incompleteness_toy_illustration_*.ML):
+         no kernel checks it, so it is not shown as part of a proof. *)
+      let
+        val premise_note =
+          if ename = "ThmLoeb" then
+            "(* MKTD1 kernel proof: first conjunct of IncompletenessMKTD1Kernel.sequent_5_01_loeb, which rests on the unchecked postulate ThmLoeb: *)\n"
+          else if ename = "ThmSecondIncompleteness" then
+            "(* MKTD1 kernel proof: first conjunct of IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness, which rests on the unchecked postulates ThmSecondIncompleteness and ThmLoeb: *)\n"
+          else ""
+      in
+        case lookup_thm_kernel_witness ename of
+            SOME th => premise_note ^ Thm.prf_tree_summary 4 (Thm.prf th)
+          | NONE => lookup_prf_constructor ename
+      end
     (* [WHY] the node count is its own row (Kernel Prf Nodes); not repeated in the proof term *)
     val prf_code =
       String.concatWith "\n"
