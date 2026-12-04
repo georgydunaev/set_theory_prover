@@ -15,7 +15,7 @@ When mathematicians, logicians, and computer scientists write $x : A$, they may 
 6. A topological wire-and-box syntax graph modulo bound-variable naming (`WireBoxSchema`, following Vereschagin & Shen).
 7. A Gödel-coded set/class inside the object theory itself (`Enc(u)`, `Dec(c)`, `SubstVar(t, x, v)`), where the object theory models its own syntax, substitution, and derivability.
 
-Confusion arises only when two points of view are silently conflated. **Mathematical clarity—and the power of the Obelisk Proof Assistant—comes from untangling each point of view cleanly and then constructing explicit, verified bridges (`variant_bridge.ML`, internal models, and reflection operators) showing how our foundational system models all of them.**
+Confusion arises only when two points of view are silently conflated. **Mathematical clarity—and the power of the Obelisk Proof Assistant—comes from untangling each point of view cleanly and then constructing explicit bridges between them: internal models (View 3), reflection operators (View 7), and the statement translation of `variant_bridge.ML`, which checks correspondence of statements but transfers no proofs (FACTBOOK §1).**
 
 ```
                       +-------------------------------------------------------+
@@ -23,7 +23,7 @@ Confusion arises only when two points of view are silently conflated. **Mathemat
                       |  Nonstored.t -> .Expre -> .Expression -> .Expr.Expr   |
                       +-------------------------------------------------------+
                                      |                         |
-                    generates &      |                         |  verified by
+                    generates &      |                         |  checked by
                     type-checks      v                         v
 +-----------------------------------------+               +-----------------------------------------+
 |     View 1: Pure Class Ontology         |               |   View 4: Propositions-as-Types         |
@@ -52,7 +52,7 @@ Confusion arises only when two points of view are silently conflated. **Mathemat
 
 ---
 
-## 2. View 1: The Pure Class-Ontological View (`MKTD1-theory` at Metalevel 0)
+## 2. View 1: The Pure Class-Ontological View (`MKTD1-theory`, object-level formulas)
 
 In **View 1**, the universe of discourse consists entirely of **Classes** (`Class`):
 - **Everything at the object level is a `Class`**:
@@ -148,8 +148,8 @@ In **View 6**, following N. K. Vereschagin and A. Shen (*Mathematical Logic and 
 ## 8. View 7: The Self-Referential Internalized Metatheory View (`Enc`, `Dec`, `SubstVar`, $\mathcal{T}$ vs. $\mathcal{F}$)
 
 Finally, in **View 7**, the circle closes completely: **the metatheory (View 5 and View 6) is embedded back inside the object class theory (View 1)!**
-- Expressions can be named inside the theory by the coding symbol $\mathrm{Enc}(o)$ (`CpEnc`), a metalevel symbol excluded from $\mathrm{Fm}_0$. The catalogue has no axioms about coding yet (no round-trip law $\mathrm{Dec}(\mathrm{Enc}(u)) = u$).
+- Expressions can be named inside the theory by the coding symbol $\mathrm{Enc}(o)$ (`CpEnc`), a reflective symbol (stratum above 0, FACTBOOK §6) excluded from $\mathrm{Fm}_0$. The catalogue has no axioms about coding yet (no round-trip law $\mathrm{Dec}(\mathrm{Enc}(u)) = u$).
 - The operator $\mathrm{SubstVar}(t, x, v)$ (`#DefReducedVarSubst`) is the class conditional
   $$\mathrm{SubstVar}(t, x, v) = \mathrm{IF}\; v = x \;\mathrm{THEN}\; t \;\mathrm{ELSE}\; v \;\mathrm{FI}$$
   on arbitrary classes, with its hit, miss, self and diagonal laws proved in the kernel (`#ThmReducedVarSubstLaws`). It is intended as the atomic case of substitution applied to *codes* of variables; that link (through $\mathrm{Enc}$) is not formalised, so $\mathrm{SubstVar}$ is not itself syntactic substitution (FACTBOOK §4: substitution acts on expressions, not on classes).
-- The theories $\mathcal{T}, \mathcal{F}, \mathcal{E}, \mathcal{W} : \mathrm{Theory}$ and the derivability relation $(\mathcal{W}, \Gamma \vdash \varphi)$ (`TpHolds`) are objects of reasoning. Löb's theorem (`#ThmLoeb`) and Gödel's second incompleteness theorem (`#ThmSecondIncompleteness`) are *stated* and postulated, not derived (FACTBOOK §3). The Metalevel `0` (`Fm_0`) vs. Metalevel `+1` stratification keeps them away from comprehension and definitions.
+- The theories $\mathcal{T}, \mathcal{F}, \mathcal{E}, \mathcal{W} : \mathrm{Theory}$ and the derivability relation $(\mathcal{W}, \Gamma \vdash \varphi)$ (`TpHolds`) are objects of reasoning. Löb's theorem (`#ThmLoeb`) and Gödel's second incompleteness theorem (`#ThmSecondIncompleteness`) are *stated* and postulated, not derived (FACTBOOK §3). The distinction of strata (object-level formulas `Fm₀` versus reflective formulas; all of them have metalevel 1, FACTBOOK §6) keeps them away from comprehension and definitions.
