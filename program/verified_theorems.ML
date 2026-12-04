@@ -184,6 +184,8 @@ struct
     ("ax_regularity", Forall "X" TClass (Impl (Subset (Power (Var "X")) (Var "X")) (Subset UnivV (Var "X")))),
     ("ax_global_choice", Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice", Var "A")) (Var "A")))),
     ("ax_omega_set", IsSet Omega),
+    ("ax_pair_set", Forall "A" TClass (Forall "B" TClass (Impl (And (IsSet (Var "A")) (IsSet (Var "B"))) (IsSet (UPair (Var "A") (Var "B")))))),
+    ("ax_union_set", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (App (Const "Union", Var "x"))))),
     ("ax_on_intro", Forall "x" TClass (Impl (And (IsSet (Var "x")) (Ord (Var "x"))) (In (Var "x") (Const "On")))),
     ("SuccOrd", Pi ("_", TClass, TClass)),
     ("ax_empty_set", IsSet EmptySet),
@@ -4555,6 +4557,8 @@ struct
     ("ax_exponent", "AxmExponent (3.13)", "axiom in both"),
     ("ax_regularity", "AxmRegularity (3.14)", "axiom in both"),
     ("ax_omega_set", "AxmOmegaIsSet (3.57)", "axiom in both"),
+    ("ax_pair_set", "kernel rule PairSetAx (no catalogue entry)", "axiom in both"),
+    ("ax_union_set", "ThmUnion (3.100)", "axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx"),
     ("ax_tarski_universes", "AxmTarskiUniverses (3.70)", "axiom in both"),
     ("ax_global_choice", "RulGlobalChoice (3.119)", "MKTD1 states it for the binder epsilon, MKTD2 for the constant choice")
   ]
@@ -4576,8 +4580,8 @@ struct
     ("LeftInSoundAx", "logic: the identity type Id and its transport"),
     ("RightInSoundAx", "logic: the identity type Id and its transport"),
     ("SizeLimAx", "none: MKTD2 does not postulate limitation of size; no MKTD2 theorem needs it"),
-    ("PairSetAx", "none: MKTD2 does not postulate pairing; ax_ord_succ_set is assumed instead (mktd2PostulateTable)"),
-    ("UnionSetAx", "none: MKTD1 proves it as 3.100 ThmUnion"),
+    ("PairSetAx", "ax_pair_set"),
+    ("UnionSetAx", "ax_union_set"),
     ("VUniverseAx", "none: backup only, MKTD1 proves it as 3.69"),
     ("CardLessOrderAx", "none: extension 'Cardinal order axiom' (docs/extensions.txt 3.0)"),
     ("IfTrueAx", "none: extension 'Conditionals'"),
@@ -4754,7 +4758,7 @@ struct
   (* ------------------------------------------------------------------------ *)
   (* [WHY] #8114: these follow from the definitions of the empty class, Trans, Ord, Ind, On and
      the successor a u {a} (DependentEval.definitionTable, as MKTD1 3.04, 3.15-3.17, 3.55), from
-     heredity, and (the last two) from ax_ord_succ_set. *)
+     heredity, pairing and union. *)
   local
     val emptyNoElements =
       Lam ("z", TClass, Lam ("h", In (Var "z") EmptySet,
@@ -4814,6 +4818,44 @@ struct
                        (Lam ("e%", Eq (Var "C") (Var "a"),
                           transport (Lam ("w", TClass, Trans (Var "w"))) (Var "a") (Var "C")
                                     (eqSym (Var "C") (Var "a") (Var "e%")) (Fst (Var "ho%")))))))))))
+    (* Set(a) ==> Set(a u {a}): {a} is a subclass of the set {a, a}; a u {a} is a subclass of the
+       set U{a, {a}} (pairing, union, heredity; MKTD1 PairSetAx, UnionSetAx). *)
+    val ordSuccSet =
+      let
+        val a = Var "a"
+        val sg = App (Const "Singleton", a)
+        val pr = UPair a sg
+        fun her x y sub sety = App (App (App (Const "ax_heredity", x), y), Pair (sub, sety))
+        fun pairSet x y hx hy = App (App (App (Const "ax_pair_set", x), y), Pair (hx, hy))
+        fun inUPair z x y = And (IsSet z) (Or (Eq z x) (Eq z y))
+        fun orInr a' b' t =
+          case Or a' b' of
+            Pi (c, _, _) => Lam (c, TProp, Lam ("l%", Impl a' (Var c), Lam ("r%", Impl b' (Var c), App (Var "r%", t))))
+          | _ => raise Fail "orInr"
+        val sgSubPair =
+          Lam ("z", TClass, Lam ("hz%", In (Var "z") sg,
+            Let ("hz2%", And (IsSet a) (Eq (Var "z") a), Var "hz%",
+              asT (In (Var "z") (UPair a a)) (asT (inUPair (Var "z") a a)
+                (Pair (transport (Lam ("w", TClass, IsSet (Var "w"))) a (Var "z")
+                                 (eqSym (Var "z") a (Snd (Var "hz2%"))) (Var "hs%"),
+                       orInl (Eq (Var "z") a) (Eq (Var "z") a) (Snd (Var "hz2%"))))))))
+        val sgSet = her sg (UPair a a) sgSubPair (pairSet a a (Var "hs%") (Var "hs%"))
+        val unionTy = fn z => Exists "y" TClass (And (In (Var "y") pr) (In z (Var "y")))
+        val aInPr = asT (In a pr) (asT (inUPair a a sg) (Pair (Var "hs%", orInl (Eq a a) (Eq a sg) (Refl a))))
+        val sgInPr = asT (In sg pr) (asT (inUPair sg a sg) (Pair (sgSet, orInr (Eq sg a) (Eq sg sg) (Refl sg))))
+        val succSubUnion =
+          Lam ("z", TClass, Lam ("hz%", In (Var "z") (mkSucc a),
+            asT (In (Var "z") (App (Const "Union", pr))) (
+              succCases (Var "z", a, Var "hz%", unionTy (Var "z"))
+                (Lam ("hza%", In (Var "z") a,
+                   ExIntro ("y", TClass, And (In (Var "y") pr) (In (Var "z") (Var "y"))) a (Pair (aInPr, Var "hza%"))))
+                (Lam ("e%", Eq (Var "z") a,
+                   ExIntro ("y", TClass, And (In (Var "y") pr) (In (Var "z") (Var "y"))) sg
+                     (Pair (sgInPr, asT (In (Var "z") sg) (asT (And (IsSet a) (Eq (Var "z") a)) (Pair (Var "hs%", Var "e%")))))))))))
+        val unionSet = App (App (Const "ax_union_set", pr), pairSet a sg (Var "hs%") sgSet)
+      in
+        Lam ("a", TClass, Lam ("hs%", IsSet a, her (mkSucc a) (App (Const "Union", pr)) succSubUnion unionSet))
+      end
     fun kappa x body = App (Const "Kappa", Lam (x, TClass, body))
     fun indTy q = And (In EmptySet q) (Forall "y" TClass (Impl (In (Var "y") q) (In (mkSucc (Var "y")) q)))
     fun omegaTy b = Pi ("Q", TClass, Impl (Ind (Var "Q")) (In b (Var "Q")))
@@ -4826,7 +4868,7 @@ struct
             Let ("hy2%", And (IsSet (Var "y")) (Trans (Var "y")), Var "hy%",
               asT (In (mkSucc (Var "y")) q)
                 (asT (And (IsSet (mkSucc (Var "y"))) (Trans (mkSucc (Var "y"))))
-                  (Pair (App (App (Const "ax_ord_succ_set", Var "y"), Fst (Var "hy2%")),
+                  (Pair (App (App (ordSuccSet, Var "y"), Fst (Var "hy2%")),
                          transSucc (Var "y") (Snd (Var "hy2%"))))))))
         val indQ = asT (Ind q) (asT (indTy q) (Pair (asT (In EmptySet q) (asT (And (IsSet EmptySet) (Trans EmptySet)) (Pair (emptySetProof, transEmpty))), step)))
       in
@@ -4857,7 +4899,7 @@ struct
                                    (eqSym (Var "z") (Var "y") (Var "e%")) yInO))))
               in
                 asT (In (mkSucc (Var "y")) q) (asT (qTy (mkSucc (Var "y")))
-                  (Pair (App (App (Const "ax_ord_succ_set", Var "y"), Fst (Var "hy2%")),
+                  (Pair (App (App (ordSuccSet, Var "y"), Fst (Var "hy2%")),
                          Pair (App (App (Snd io, Var "y"), yInO), succSub))))
               end)))
         val indQ = asT (Ind q) (asT (indTy q) (Pair (emptyIn, step)))
@@ -4875,6 +4917,7 @@ struct
       ("ax_on_elim", Lam ("x", TClass, Lam ("h", In (Var "x") (Const "On"), Var "h"))),
       ("ax_ind_intro", Lam ("X", TClass, Lam ("h", indBody, Var "h"))),
       ("ax_ind_elim", Lam ("Q", TClass, Lam ("h", Ind (Var "Q"), Var "h"))),
+      ("ax_ord_succ_set", ordSuccSet),
       ("ax_ord_succ_ord", ordSuccOrd),
       ("ax_omega_elements_trans", omegaElementsTrans),
       ("ax_omega_trans_from_ind", omegaTransFromInd)
@@ -4896,7 +4939,6 @@ struct
     ("ax_peano_succ_inj", "system", "the successor of the type Nat is injective"),
     ("ax_dunaev_pr1", "theorem", "MKTD1 3.77 ThmDunaevFirstProjection"),
     ("ax_dunaev_pr2", "theorem", "MKTD1 3.78 ThmDunaevSecondProjection"),
-    ("ax_ord_succ_set", "theorem", "Set(a) -> Set(a u {a}); MKTD1 uses PairSetAx and 3.100 ThmUnion, which MKTD2 does not postulate"),
     ("ax_cardof_omega", "theorem", "|omega| = omega under MKTD1 3.41 DefCardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; CardOf is an undefined constant in MKTD2"),
     ("ax_cardof_on", "theorem", "|On| = On under MKTD1 3.41 DefCardinality (no ordinal dominates On); CardOf is an undefined constant in MKTD2"),
     ("ax_cardof_never_v", "theorem", "|K| is never V, since |K| is a subclass of On (MKTD1 3.41, 3.67 ThmUniversalClassNotCardinal)")
