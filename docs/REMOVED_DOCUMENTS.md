@@ -209,3 +209,6 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
   `generated/export/obelisk_unfolded.ML` and now runs in every regeneration (operator 2026-12-04).
 - From `program/certificate_exporter.ML`: the copies of the Lambdapi, Lean, bundle and README renderers
   and the unused `exportAllToDir`; the file keeps the recursion check report only.
+- To `archive/`: `export/cantor_conjecture.p`, `export/morse_kelley.p`, `export/nbg_finite_axioms.p`
+  (October TPTP files without readers), `data/sml_kernel_export.json` (read only by the retired Python
+  pipeline), `run_afterwards.sh` (pushed the retired `bot0001` worker branch).

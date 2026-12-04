@@ -117,7 +117,7 @@ echo -e "\n${BOLD}[5/6] Ensuring Directory Structure & File Permissions...${RESE
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SITE_DIR="/botworkspace/obeliskproofassistant.github.io"
 
-mkdir -p "${SCRIPT_DIR}/data" "${SCRIPT_DIR}/books"
+mkdir -p "${SCRIPT_DIR}/books"
 
 # Make helper scripts executable
 chmod +x "${SCRIPT_DIR}/install.sh" 2>/dev/null || true
@@ -125,7 +125,7 @@ if [ -f "${SCRIPT_DIR}/build.sh" ]; then
     chmod +x "${SCRIPT_DIR}/build.sh" 2>/dev/null || true
 fi
 
-echo -e "  ✓ Directories verified: data/, books/"
+echo -e "  ✓ Directories verified: books/"
 
 # ------------------------------------------------------------------------------
 # 6. Verification Summary
