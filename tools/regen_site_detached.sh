@@ -23,12 +23,13 @@
 # Check them at the start of the next step and report failures to the operator then.
 
 set -u
-WS=/botworkspace
+# [WHY] #8169: the workspace root can be overridden (OBELISK_WS) on hosts without /botworkspace.
+WS="${OBELISK_WS:-/botworkspace}"
 T="${WS}/testing"
 RUNS="${T}/runs"
 REPOS=(set_theory_prover foundations obeliskproofassistant.github.io)
-mkdir -p "${RUNS}"
 
+# [WHY] #8169: --status only reads; it creates nothing.
 if [ "${1:-}" = "--status" ]; then
   [ -f "${RUNS}/LATEST" ] || { echo "no runs yet"; exit 0; }
   run="$(cat "${RUNS}/LATEST")"
@@ -71,6 +72,14 @@ fi
 if [ "${1:-}" != "--worker" ]; then
   MODE=fast
   [ "${1:-}" = "--full" ] && MODE=--full
+  # [WHY] #8169: a missing repository or gitlab remote is reported here, in the foreground,
+  # before any worker starts.
+  for r in "${REPOS[@]}"; do
+    [ -d "${WS}/${r}/.git" ] || { echo "regen_site_detached: no repository ${WS}/${r}; nothing started" >&2; exit 1; }
+    git -C "${WS}/${r}" remote get-url gitlab >/dev/null 2>&1 \
+      || { echo "regen_site_detached: ${WS}/${r} has no gitlab remote; nothing started" >&2; exit 1; }
+  done
+  mkdir -p "${RUNS}"
   RUN="${RUNS}/$(date +%Y%m%d-%H%M%S)"
   mkdir -p "${RUN}"
   # [WHY] Run a private copy: bash reads scripts while running, and the source may be edited.
