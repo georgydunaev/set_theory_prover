@@ -42,7 +42,7 @@ is in `../NOTATION.txt`.
 
 ## Pages
 
-- List pages (`manual.html`, `sections/sec-<n>.html`) show formulas and a "Scheme of Types" row. The
+- List pages (`mktd1_entries.html`, `sections/sec-<n>.html`) show formulas and a "Scheme of Types" row. The
   "Proof Term" and "SML Kernel AST" rows appear only on an entry's own page
   (`generated/proofs/<Name>.html`).
 - Every distinct symbol has its own page `generated/symbols/<slug>.html`. The two exceptions are

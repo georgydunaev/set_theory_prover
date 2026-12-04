@@ -8,9 +8,9 @@
 #   1. Theory Database Assembly (JSON Schema Source of Truth)
 #   2. PolyML Kernel & Foundations Evaluation (Syntax & Proof Verification)
 #   3. Systematic Multi-Target Compilation:
-#      - manual.html (Interactive Catalog with Semantic/Syntax decoupling)
+#      - mktd1_entries.html (Interactive Catalog with Semantic/Syntax decoupling)
 #      - metatheory.html (Reflected side conditions & side-side conditions)
-#      - manual.txt (plain-text view)
+#      - mktd1_entries.txt (plain-text view)
 #      - output.pdf & output_white.pdf (Dark and Light publication PDFs)
 #   4. Bidirectional Anchor Consistency & HTML5 Integrity Verification
 #   5. Unit Test Suite Execution
@@ -95,19 +95,19 @@ else
     echo -e "  [PASS] PolyML foundations evaluation: ${GREEN}PASS${RESET} (0 static errors)"
 fi
 
-echo -e "\n${BOLD}[Stage 2b/6] Compiling MKTD1-system Web Reference Manual (Pure SML)...${RESET}"
+echo -e "\n${BOLD}[Stage 2b/6] Compiling the list of all MKTD1 entries (Pure SML)...${RESET}"
 cd "${REPO_DIR}/program"
 POLY_GEN_OUTPUT=$("$POLY_BIN" -q --use html_generator.ML </dev/null 2>&1 || true)
 if echo "$POLY_GEN_OUTPUT" | grep -q "Static Errors"; then
     echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in html_generator.ML:${RESET}" >&2
     echo "$POLY_GEN_OUTPUT" | grep -E "error:|Static Errors" >&2
     exit 1
-elif [ ! -f "${SITE_DIR}/generated/manual.html" ]; then
-    echo -e "  ${RED}[FAIL] Error: ${SITE_DIR}/generated/manual.html was not generated!${RESET}" >&2
+elif [ ! -f "${SITE_DIR}/generated/mktd1_entries.html" ]; then
+    echo -e "  ${RED}[FAIL] Error: ${SITE_DIR}/generated/mktd1_entries.html was not generated!${RESET}" >&2
     exit 1
 else
-    SZ=$(stat -c%s "${SITE_DIR}/generated/manual.html" 2>/dev/null || stat -f%z "${SITE_DIR}/generated/manual.html")
-    echo -e "  [PASS] Native PolyML manual generated: ${GREEN}generated/manual.html${RESET} (${SZ} bytes)"
+    SZ=$(stat -c%s "${SITE_DIR}/generated/mktd1_entries.html" 2>/dev/null || stat -f%z "${SITE_DIR}/generated/mktd1_entries.html")
+    echo -e "  [PASS] List of MKTD1 entries generated: ${GREEN}generated/mktd1_entries.html${RESET} (${SZ} bytes)"
 fi
 
 # ------------------------------------------------------------------------------
@@ -129,7 +129,7 @@ fi
 
 # Verify all generated artifacts exist on disk
 ARTIFACTS=(
-    "${SITE_DIR}/generated/manual.html"
+    "${SITE_DIR}/generated/mktd1_entries.html"
     "${SITE_DIR}/generated/metatheory.html"
     "${SITE_DIR}/generated/symbols.html"
     "${SITE_DIR}/generated/symbols/index.html"
@@ -190,31 +190,31 @@ done
 # ------------------------------------------------------------------------------
 # Stage 4: Bidirectional Anchor Consistency & HTML Integrity
 # ------------------------------------------------------------------------------
-# Ensures every side condition link in manual.html points to a valid ID in
-# metatheory.html, and every origin link in metatheory.html points to manual.html.
+# Ensures every side condition link in mktd1_entries.html points to a valid ID in
+# metatheory.html, and every origin link in metatheory.html points to mktd1_entries.html.
 echo -e "\n${BOLD}[Stage 4/6] Verifying Bidirectional HTML Links & Anchors...${RESET}"
 
 python3 -c "
 import re, os
 
-manual_path = '${SITE_DIR}/generated/manual.html' if os.path.exists('${SITE_DIR}/generated/manual.html') else '${SITE_DIR}/manual.html'
+entries_path = '${SITE_DIR}/generated/mktd1_entries.html' if os.path.exists('${SITE_DIR}/generated/mktd1_entries.html') else '${SITE_DIR}/mktd1_entries.html'
 meta_path = '${SITE_DIR}/generated/metatheory.html' if os.path.exists('${SITE_DIR}/generated/metatheory.html') else '${SITE_DIR}/metatheory.html'
 
-with open(manual_path, 'r', encoding='utf-8') as f:
-    manual = f.read()
+with open(entries_path, 'r', encoding='utf-8') as f:
+    entries = f.read()
 
 with open(meta_path, 'r', encoding='utf-8') as f:
     meta = f.read()
 
-# Forward links: manual.html -> metatheory.html#<anchor>
-forward = re.findall(r'href=\"metatheory\.html#([^\"]+)\"', manual)
+# Forward links: mktd1_entries.html -> metatheory.html#<anchor>
+forward = re.findall(r'href=\"metatheory\.html#([^\"]+)\"', entries)
 for target in forward:
     assert f'id=\"{target}\"' in meta, f'Missing anchor in metatheory: {target}'
 
-# Back links: metatheory.html -> manual.html#<anchor>
-backward = re.findall(r'href=\"manual\.html#([^\"]+)\"', meta)
+# Back links: metatheory.html -> mktd1_entries.html#<anchor>
+backward = re.findall(r'href=\"mktd1_entries\.html#([^\"]+)\"', meta)
 for target in backward:
-    assert f'id=\"{target}\"' in manual, f'Missing anchor in manual: {target}'
+    assert f'id=\"{target}\"' in entries, f'Missing anchor in the list of entries: {target}'
 
 print(f'  [PASS] Bidirectional integrity verified: {len(forward)} forward links, {len(backward)} back links sound.')
 "
@@ -251,7 +251,7 @@ SECURITY_FILES=(
     "${REPO_DIR}/program/export_theory_db.ML"
     "${REPO_DIR}/CAKEML_POLYML_GUIDE.md"
     "${SITE_DIR}/data/theory_database.json"
-    "${SITE_DIR}/generated/manual.html"
+    "${SITE_DIR}/generated/mktd1_entries.html"
     "${SITE_DIR}/generated/metatheory.html"
 )
 
@@ -270,7 +270,7 @@ echo -e "\n${BOLD}${GREEN}======================================================
 echo -e "${BOLD}${GREEN}[SUCCESS] ALL SYSTEMS COMPILED, VERIFIED & READY FOR PUBLICATION!${RESET}"
 echo -e "${BOLD}${GREEN}====================================================================${RESET}"
 echo -e "Summary of Assets:"
-echo -e "  • Web Reference Manual: file://${SITE_DIR}/generated/manual.html"
+echo -e "  • Web Reference Manual: file://${SITE_DIR}/generated/mktd1_entries.html"
 echo -e "  • NBG Library Manual:   file://${SITE_DIR}/generated/nbg_library.html"
 echo -e "  • Metatheory Spec:      file://${SITE_DIR}/generated/metatheory.html"
 echo -e "  • Symbol Directory:     file://${SITE_DIR}/generated/symbols.html"

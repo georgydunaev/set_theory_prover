@@ -16,6 +16,12 @@
 use "libs/unicodedefs.ML";
 use "htmltags.ML";  (* the only place that spells HTML tags *)
 
+(* [WHY] The list of all MKTD1 entries is named here once; every link and file name uses these. *)
+val entries_stem = "mktd1_entries";
+val entries_page = entries_stem ^ ".html";
+val entries_header_page = entries_stem ^ "_header.html";
+val entries_body_page = entries_stem ^ "_body.html";
+
 fun str_replace target replacement s =
   let
     val tlen = String.size target
