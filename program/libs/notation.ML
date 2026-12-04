@@ -10,9 +10,6 @@
 
 
 (* The necessity of adding the space bars depends on the chosen font. *)
-(** 
-fun addws s = (s^" ");
-**)
 fun addws s = s; (* if no need *)
 
 
@@ -118,11 +115,6 @@ val sRQ2 = gRightDoubleQuotationMark; (*https://symbl.cc/en/201D/*) (* \226\128\
 
 
 
-(*
-datatype AUSymbol =
-  AUSI of ASymbol * USymbol
-;
-*)
 
 type ASymbol = string;
 type USymbol = string;

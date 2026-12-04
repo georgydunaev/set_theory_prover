@@ -112,9 +112,6 @@ and
 Nat.Expression.dStr_ref := Nat_Expression_dStr;
 
 (* good but a duplicate (see just above)*)
-(*
-fun Nat_Expression_dStr (en : Nat_Expression) : string =  first_dStr Nat_Expression_Expression_dStr_ref Nat_Expre_dStr en
-*)
 
 val Nat_Expression_Expression_dStr : (dStr_state) -> Nat.Expression.Expression -> string =
   higher_dStr Nat.Expression.Expression.Expression.dStr Nat_Expression_dStr;
@@ -130,33 +127,6 @@ val _ = Nat.Expression.Expression.Expression.dStr_ref :=
 
 
 
-(* BAAAADD
-datatype 'a functorNat =
-  fZero
-| fSucc  of 'a functorNat
-| INJ of 'a
-;
-
-datatype fixpointNat =
-  q of fixpointNat functorNat
-;
-
-val fZero':fixpointNat = q (fZero      );
-val fOne  :fixpointNat = q (fSucc (INJ fZero));
-val fTwo  :fixpointNat = q (fSucc (INJ fOne ));
-
-qqqq;
-*)
-(*
-
-datatype 'a functorNat =
-  fZero
-| fSucc  of ('a functorNat) sion
-;
-
-
- BAD
- *)
 
 
 (* Examples: *)
@@ -232,9 +202,6 @@ val _ = meta_test "print (Nat.Expression.dStr dStr_init enZero)";
 val _ = meta_test "print (Nat.Expression.dStr dStr_init enm)";
 val _ = meta_test "print (Nat.Expression.dStr dStr_init en1plus2)";
 
-(*
-val _ = meta_test "print (Nat.Expression.dStr dStr_init uio)";
-*)
 
 (* <tests> *)
 

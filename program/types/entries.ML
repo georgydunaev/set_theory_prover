@@ -226,16 +226,6 @@ fun Generalisation_rul_entry () : Entry =
 
 (*** 3) Set/class-theoretic foundations of mathematics ***)
 
-(**
-fun class_comprehension_rul_entry1 () : Entry =
-{
-  field_title       = "Class comprehension",
-  field_yty         = YRul,
-  field_data        = DShow ( ? class_comprehension_rul_show),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-**)
 
 fun class_comprehension_rul_entry2 () : Entry =
 {
@@ -1319,16 +1309,6 @@ fun omega_def_entry () : Entry =
 };
 
 
-(**
-fun special_omega_def_entry () : Entry =
-{
-  field_title       = "(DRY RUN) The intersection class of all successor-inductive sets is called omega",
-  field_yty         = YDef,
-  field_data        = DFm (special_omega_def_entry_fm),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-**)
 
 fun omega_set_axm_entry () : Entry =
 {
@@ -1646,17 +1626,6 @@ fun v_universe_axm_backup_entry () : Entry =
   field_opt_comment = SOME "Backup axiom form (PVUniverseAx_prf / VUniverseAx) retained alongside the formal kernel theorem v_universe_thm_entry.",
   field_cmd         = Unit_id
 };
-(*
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_data        = DShow (_show),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-
-*)
 
 
 fun trans_def_entry () : Entry =
@@ -1835,16 +1804,6 @@ fun exis_uniq_def_entry () : Entry =
 };
 
 
-(*
-fun _entry () : Entry =
-{
-  field_title       = "",
-  field_yty         = YDef,
-  field_data        = DShow (_show),
-  field_opt_comment = NONE,
-  field_cmd         = Unit_id
-};
-*)
 
 
 val entry_registry : (string * (unit -> Entry)) list = [

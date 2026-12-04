@@ -1,12 +1,3 @@
-(**
-signature Primitive =
-sig
-  type t1
-  type t2  
-  val inc  : t1 -> t1
-  val get  : t1 -> t2
-end
-**)
 
 signature PreCounter =
 sig
@@ -25,15 +16,6 @@ sig
   include PreCounter
   include Simple
 end
-(*
-signature SimpleCounter =
-sig
-  type t
-  val cnt  : t ref
-  val inc  : unit -> unit
-  val get  : unit -> int
-end
-*)
 
 signature Counter =
 sig

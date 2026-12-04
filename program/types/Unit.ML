@@ -1,30 +1,4 @@
 (*-----------------------------*)
-(* OUTDATED:
-(* Unit *)
-datatype Unit =
-  Asterisk
-;
-datatype Unit_Expre =
-  HAsterisk
-;
-val EAsterisk = EInject HAsterisk;
-
-(*
-type Unit_Expre = Unit;
-*)
-
-(*
-reminder:
-type       'a Expression =       'a Expre sion;
-*)
-
-
-type Unit_Expression                       = Unit_Expre sion                      ;
-type Unit_Expression_Expression            = Unit_Expression Expression           ;
-type Unit_Expression_Expression_Expression = Unit_Expression_Expression Expression;
-type Unit_Expression_Expression_Expression_Expression = Unit_Expression_Expression_Expression Expression;
-(*...*)
-*)
 (*
 Note:
 The type 'Unit Expression' is not used and forbidden.
@@ -80,12 +54,6 @@ val Unit_Expression_Expression_Expression_dStr : (dStr_state) -> Unit.Expression
 
 val _ = Unit.Expression.Expression.Expression.dStr_ref := Unit_Expression_Expression_Expression_dStr;
 
-(*
-val _ =
-  Unit.Expression.Expression.Expression.Expression.dStr_ref
-  :=
-  Unit_Expression_Expression_Expression_Expression_dStr;
-*)
 
 (*-----------------------------*)
 

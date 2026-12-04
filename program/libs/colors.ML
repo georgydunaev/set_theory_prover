@@ -5,11 +5,6 @@ https://stackoverflow.com/questions/5947742/how-to-change-the-output-color-of-ec
 https://www.rapidtables.com/convert/number/octal-to-decimal.html
 \027 is \033, but in octal format
 **)
-(*
-datatype ColorCode =
-  CoCo  of string
-;
-*)
 type ColorCode    = string;
 type ColorCodeRef = string ref;
 
@@ -86,18 +81,6 @@ val On_IPurple = (gEsc ^ "[0;105m")
 val On_ICyan   = (gEsc ^ "[0;106m")
 val On_IWhite  = (gEsc ^ "[0;107m")
 
-(*
-
-fun makecolor (textcol:int) (bgcol:int) (textintense:bool) (bgintense:bool)
- (bold:bool) (italic:bool) (crossed:bool) (underline:bool) (on:bool)
-: string =
-(
-"\027["
-(* write code instead of this comment... *)
-^"m"
-)
-;
-*)
 
 datatype COLO =
   COLOBLACK 
