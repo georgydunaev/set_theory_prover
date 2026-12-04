@@ -10,7 +10,7 @@
 #   3. Systematic Multi-Target Compilation:
 #      - manual.html (Interactive Catalog with Semantic/Syntax decoupling)
 #      - metatheory.html (Reflected side conditions & side-side conditions)
-#      - output.html & output.txt (ANSI/Text demonstration views)
+#      - manual.txt (plain-text view)
 #      - output.pdf & output_white.pdf (Dark and Light publication PDFs)
 #   4. Bidirectional Anchor Consistency & HTML5 Integrity Verification
 #   5. Unit Test Suite Execution
@@ -134,14 +134,12 @@ ARTIFACTS=(
     "${SITE_DIR}/generated/symbols.html"
     "${SITE_DIR}/generated/symbols/index.html"
     "${SITE_DIR}/generated/nbg_library.html"
-    "${SITE_DIR}/generated/variant1.html"
-    "${SITE_DIR}/generated/variant2.html"
     "${SITE_DIR}/generated/dependent_types.html"
     "${SITE_DIR}/generated/proofs.html"
     "${SITE_DIR}/generated/proofs/index.html"
     "${SITE_DIR}/generated/changelog.html"
     "${SITE_DIR}/generated/glossary.html"
-    "${SITE_DIR}/generated/data/theory_db_raw.json"
+    "${SITE_DIR}/generated/theory_db.json"
     "${SITE_DIR}/generated/data/nbg_library.json"
     "${REPO_DIR}/dist/obelisk_catalog.html"
     "${REPO_DIR}/books/output.txt"
@@ -276,7 +274,7 @@ echo -e "  • Web Reference Manual: file://${SITE_DIR}/generated/manual.html"
 echo -e "  • NBG Library Manual:   file://${SITE_DIR}/generated/nbg_library.html"
 echo -e "  • Metatheory Spec:      file://${SITE_DIR}/generated/metatheory.html"
 echo -e "  • Symbol Directory:     file://${SITE_DIR}/generated/symbols.html"
-echo -e "  • SML Raw Theory DB:    file://${SITE_DIR}/generated/data/theory_db_raw.json"
+echo -e "  • SML Theory DB:        file://${SITE_DIR}/generated/theory_db.json"
 echo -e "  • Dark Publication PDF: file://${SITE_DIR}/output.pdf"
 echo -e "  • Light Publication PDF:file://${SITE_DIR}/output_white.pdf"
 echo -e "  • ML Foundations:       file://${REPO_DIR}/program/types/foundations.ML"

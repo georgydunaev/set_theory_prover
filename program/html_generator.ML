@@ -2419,7 +2419,7 @@ fun provenance_html (rel_root: string) =
                         rel_root = rel_root};
 
 fun make_header_content (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
-"  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ provenance_html rel_root ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" (rel_root ^ "../index.html")] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "manual.html")] ("All Entries (" ^ full_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "variant1.html")] "MKTD1" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "variant2.html")] "MKTD2" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "proofs.html")] ("Theorems &amp; Rules") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "symbols.html")] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "dependent_types.html")] ("Dependent Types") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "metatheory.html")] "Metatheory" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "theory_db.json")] ("JSON DB") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "../repl.html")] ("Interactive REPL") ^ "\n      ") ^ "\n      " ^ htH1 page_title ^ "\n      " ^ htPA [htAttr "class" "subtitle"] subtitle_html ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-latex", htAttr "class" "toggle-btn", htAttr "onclick" "toggleFormatHide('latex')"] ("Hide LaTeX") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-unicode", htAttr "class" "toggle-btn", htAttr "onclick" "toggleFormatHide('unicode')"] ("Hide Unicode") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-ansii", htAttr "class" "toggle-btn active", htAttr "onclick" "toggleFormatHide('ansii')"] ("Hide ASCII") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-schemata", htAttr "class" "toggle-btn", htAttr "onclick" "toggleSchemataHide()"] ("Hide Schemata of Types") ^ "\n        ") ^ "\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Proof Trees:") ^ "\n          " ^ htButtonA [htAttr "class" "toggle-btn", htAttr "onclick" "if(window.ProofTreeCollapse)ProofTreeCollapse.expandAll()"] ("Expand All") ^ "\n          " ^ htButtonA [htAttr "class" "toggle-btn", htAttr "onclick" "if(window.ProofTreeCollapse)ProofTreeCollapse.collapseAll()"] ("Collapse All") ^ "\n        ") ^ "\n      ") ^ "\n" ^ (if show_toc then
+"  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ provenance_html rel_root ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" (rel_root ^ "../index.html")] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "manual.html")] ("All Entries (" ^ full_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "nbg_library.html")] "MKTD2" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "proofs.html")] ("Theorems &amp; Rules") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "symbols.html")] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "dependent_types.html")] ("Dependent Types") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "metatheory.html")] "Metatheory" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "theory_db.json")] ("JSON DB") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "../repl.html")] ("Interactive REPL") ^ "\n      ") ^ "\n      " ^ htH1 page_title ^ "\n      " ^ htPA [htAttr "class" "subtitle"] subtitle_html ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-latex", htAttr "class" "toggle-btn", htAttr "onclick" "toggleFormatHide('latex')"] ("Hide LaTeX") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-unicode", htAttr "class" "toggle-btn", htAttr "onclick" "toggleFormatHide('unicode')"] ("Hide Unicode") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-ansii", htAttr "class" "toggle-btn active", htAttr "onclick" "toggleFormatHide('ansii')"] ("Hide ASCII") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-schemata", htAttr "class" "toggle-btn", htAttr "onclick" "toggleSchemataHide()"] ("Hide Schemata of Types") ^ "\n        ") ^ "\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Proof Trees:") ^ "\n          " ^ htButtonA [htAttr "class" "toggle-btn", htAttr "onclick" "if(window.ProofTreeCollapse)ProofTreeCollapse.expandAll()"] ("Expand All") ^ "\n          " ^ htButtonA [htAttr "class" "toggle-btn", htAttr "onclick" "if(window.ProofTreeCollapse)ProofTreeCollapse.collapseAll()"] ("Collapse All") ^ "\n        ") ^ "\n      ") ^ "\n" ^ (if show_toc then
   (* [WHY] The top-header page has no section bodies of its own. Explicitly
      target the full manual, including when this header is rendered at its root. *)
   let val toc_base = rel_root ^ "manual.html"
@@ -2691,7 +2691,7 @@ fun write_both rel_path content =
   end;
 
 (* [WHY] #8086 (operator 2026-12-04): every page is written once; copies under a second name
-   (output.html, output.txt, variant1.txt = manual.*; data/theory_db_raw.json,
+   (output.html, output.txt, variant1.html, variant1.txt = manual.*; data/theory_db_raw.json,
    data/theory_database.json = theory_db.json) are retired without redirect stubs. Nothing else
    prunes generated/, so the export itself removes a retired output; the testing pipeline's
    commit (git add -A generated) then records the deletion, and no generated file is changed by
@@ -2844,8 +2844,6 @@ fun render_generated_index_page () =
       ("01", "manual.html", "All Entries (" ^ full_range_plain ^ ")", "HTML Catalog", "html_generator.ML from newchecker.ML", "All " ^ total_entry_count_str ^ " MKTD1-system (MKTD1-theory) kernel axioms, inference rules, definitions, and theorems with clickable Unicode & LaTeX formulas."),
       ("01a", "manual_top.html", "Decoupled Entity Database Top Navigation & Header Component", "HTML Component", "html_generator.ML from newchecker.ML", "Top header component of the manual (title, subtitle, quick navigation, formula display controls, and TOC)."),
       ("01b", "manual_the_rest.html", "Decoupled Entity Database Body (Sections 1-5 Without Header)", "HTML Component", "html_generator.ML from newchecker.ML", "Decoupled body component of the manual containing all " ^ total_entry_count_str ^ " kernel entities without duplicate top header, tailored for portal embedding."),
-      ("02", "variant1.html", "MKTD1-system / MKTD1-prover Catalog (MKTD1-framework)", "HTML Catalog", "html_generator.ML from newchecker.ML", "Dedicated MKTD1-system reference catalog (Fm_Expre, Class_Expre, Stmt, Ctx, Theory, Prf, Class)."),
-      ("03", "variant2.html", "MKTD2-system / MKTD2-prover Catalog (MKTD2-framework)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Dedicated MKTD2-system Formulas-as-Types reference catalog (239 mechanically type-checked records: 216 Derived + 16 Definitions + 7 Axioms)."),
       ("04", "nbg_library.html", "MKTD2-system Library Catalog (MKTD2-theory)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Complete MKTD2-system lambda-term library with proof term sizes and clickable formulas."),
       ("05", "proofs.html", "Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML from newchecker.ML", "Filtered gallery of all theorems and primitive/derived inference rules; each entry shows its own status (Verified, or Postulated / Depends on Unchecked)."),
       ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML from newchecker.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via types/order_dependent_types.txt."),
@@ -2925,6 +2923,7 @@ val _ =
     val _ = write_both "manual.html" full_html
     val _ = write_both "manual.md" full_md
     val _ = write_both "manual.txt" full_plain
+    val _ = remove_generated "variant1.html"
     val _ = remove_generated "variant1.md"
     val _ = remove_generated "variant1.txt"
     val _ = write_both "manual_top.html" manual_top_html
@@ -2962,15 +2961,6 @@ val _ =
       in
         if notation_src <> "" then write_both "notation.txt" (notation_hdr ^ notation_src) else ()
       end
-
-    (* 2. MKTD1-system Page (generated/variant1.html) *)
-    val v1_hdr = make_html_header (
-      "MKTD1-system / MKTD1-prover: Sequent Calculus &amp; Typed AST Kernel (newchecker.ML)",
-      ("Morse-Kelley + Tarski + Dunaev (" ^ htStrong "MKTD1-theory" ^ ", " ^ htStrong "MKTD1-framework" ^ ") statements about classes enriched with kernel AST sorts (" ^ htCode "Fm_Expre" ^ ", " ^ htCode "Class_Expre" ^ ", " ^ htCode "Stmt" ^ ", " ^ htCode "Ctx" ^ ", " ^ htCode "Theory" ^ ", " ^ htCode "Prf" ^ ", " ^ htCode "Class" ^ "). Generated directly from " ^ htCode "newchecker.ML" ^ "."),
-      "",
-      true
-    )
-    val _ = write_both "variant1.html" (v1_hdr ^ body_html ^ html_footer)
 
     (* 3. Theorems & Inference Rules Gallery (generated/proofs.html) *)
     val thm_rul_entries = List.filter (fn ((_, _, st, _, _, _), _) =>
