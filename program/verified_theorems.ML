@@ -4752,8 +4752,9 @@ struct
   (* so c adds no logical strength.  Each justification is re-checked at load *)
   (* time against the context with ALL eliminable postulates removed.         *)
   (* ------------------------------------------------------------------------ *)
-  (* [WHY] #8114: these seven follow from the definitions of the empty class, Trans, Ord, Ind and
-     On (DependentEval.definitionTable, as MKTD1 3.04, 3.15-3.17, 3.55) and from heredity. *)
+  (* [WHY] #8114: these follow from the definitions of the empty class, Trans, Ord, Ind, On and
+     the successor a u {a} (DependentEval.definitionTable, as MKTD1 3.04, 3.15-3.17, 3.55), from
+     heredity, and (the last two) from ax_ord_succ_set. *)
   local
     val emptyNoElements =
       Lam ("z", TClass, Lam ("h", In (Var "z") EmptySet,
@@ -4763,15 +4764,120 @@ struct
     val emptySubOmega = Lam ("z", TClass, Lam ("h", In (Var "z") EmptySet, absurd (Var "z") (Var "h") (In (Var "z") Omega)))
     val indBody = And (In EmptySet (Var "X"))
                       (Forall "y" TClass (Impl (In (Var "y") (Var "X")) (In (App (Const "SuccOrd", Var "y")) (Var "X"))))
+    val emptySetProof = App (App (App (Const "ax_heredity", EmptySet), Omega), Pair (emptySubOmega, Const "ax_omega_set"))
+    val transEmpty = fromEmpty (fn b => Subset b EmptySet)
+
+    (* [WHY] #8114: the checker unfolds a definition when it checks a term against a type, but an
+       eliminator (Fst, Snd, application) needs the unfolded shape syntactically; asT states it. *)
+    fun asT ty t = Let ("asT", ty, t, Var "asT")
+    fun so y = App (Const "SuccOrd", y)
+    fun subTy x y = Pi ("z", TClass, Impl (In (Var "z") x) (In (Var "z") y))
+    fun transTy x = Pi ("B", TClass, Impl (In (Var "B") x) (Subset (Var "B") x))
+    fun orInl a b t =
+      case Or a b of
+        Pi (c, _, _) => Lam (c, TProp, Lam ("l%", Impl a (Var c), Lam ("r%", Impl b (Var c), App (Var "l%", t))))
+      | _ => raise Fail "orInl"
+    fun eqSym x y h = App (App (App (equalityProof "ax_eq_sym", x), y), h)
+    (* ax_eq_subst P x y (h : x = y) (px : P x) : P y *)
+    fun transport p x y h px = App (App (App (App (App (equalityProof "ax_eq_subst", p), x), y), h), px)
+    fun mkSucc y = so y
+    (* cases on hB : B in a u {a}: inA (B in a) or isA (B = a) *)
+    fun succCases (b, a, hB, goal) inA isA =
+      App (App (App (asT (Or (In b a) (In b (App (Const "Singleton", a)))) hB, goal), inA),
+        Lam ("hs%", In b (App (Const "Singleton", a)),
+          App (isA, Snd (asT (And (IsSet a) (Eq b a)) (Var "hs%")))))
+    (* a subset of a u {a} *)
+    fun subSucc a =
+      Lam ("z", TClass, Lam ("hz%", In (Var "z") a,
+        asT (In (Var "z") (mkSucc a))
+          (asT (Or (In (Var "z") a) (In (Var "z") (App (Const "Singleton", a)))) (orInl (In (Var "z") a) (In (Var "z") (App (Const "Singleton", a))) (Var "hz%")))))
+    fun compose x y w s1 s2 =
+      Lam ("z", TClass, Lam ("hz%", In (Var "z") x,
+        App (App (asT (subTy y w) s2, Var "z"), App (App (asT (subTy x y) s1, Var "z"), Var "hz%"))))
+    (* Trans a  ==>  Trans (a u {a}) *)
+    fun transSucc a ta =
+      Lam ("B", TClass, Lam ("hB%", In (Var "B") (mkSucc a),
+        succCases (Var "B", a, Var "hB%", Subset (Var "B") (mkSucc a))
+          (Lam ("hBa%", In (Var "B") a,
+             compose (Var "B") a (mkSucc a) (App (App (asT (transTy a) ta, Var "B"), Var "hBa%")) (subSucc a)))
+          (Lam ("e%", Eq (Var "B") a,
+             transport (Lam ("w", TClass, Subset (Var "w") (mkSucc a))) a (Var "B")
+                       (eqSym (Var "B") a (Var "e%")) (subSucc a)))))
+    val ordSuccOrd =
+      Lam ("a", TClass, Lam ("h%", And (IsSet (Var "a")) (Ord (Var "a")),
+        Let ("ho%", And (Trans (Var "a")) (Forall "B" TClass (Impl (In (Var "B") (Var "a")) (Trans (Var "B")))), Snd (Var "h%"),
+          asT (Ord (mkSucc (Var "a")))
+            (Pair (transSucc (Var "a") (Fst (Var "ho%")),
+                   Lam ("C", TClass, Lam ("hC%", In (Var "C") (mkSucc (Var "a")),
+                     succCases (Var "C", Var "a", Var "hC%", Trans (Var "C"))
+                       (Lam ("hCa%", In (Var "C") (Var "a"), App (App (Snd (Var "ho%"), Var "C"), Var "hCa%")))
+                       (Lam ("e%", Eq (Var "C") (Var "a"),
+                          transport (Lam ("w", TClass, Trans (Var "w"))) (Var "a") (Var "C")
+                                    (eqSym (Var "C") (Var "a") (Var "e%")) (Fst (Var "ho%")))))))))))
+    fun kappa x body = App (Const "Kappa", Lam (x, TClass, body))
+    fun indTy q = And (In EmptySet q) (Forall "y" TClass (Impl (In (Var "y") q) (In (mkSucc (Var "y")) q)))
+    fun omegaTy b = Pi ("Q", TClass, Impl (Ind (Var "Q")) (In b (Var "Q")))
+    (* every element of omega is transitive: induction over {x | Trans x} *)
+    val omegaElementsTrans =
+      let
+        val q = kappa "x" (Trans (Var "x"))
+        val step =
+          Lam ("y", TClass, Lam ("hy%", In (Var "y") q,
+            Let ("hy2%", And (IsSet (Var "y")) (Trans (Var "y")), Var "hy%",
+              asT (In (mkSucc (Var "y")) q)
+                (asT (And (IsSet (mkSucc (Var "y"))) (Trans (mkSucc (Var "y"))))
+                  (Pair (App (App (Const "ax_ord_succ_set", Var "y"), Fst (Var "hy2%")),
+                         transSucc (Var "y") (Snd (Var "hy2%"))))))))
+        val indQ = asT (Ind q) (asT (indTy q) (Pair (asT (In EmptySet q) (asT (And (IsSet EmptySet) (Trans EmptySet)) (Pair (emptySetProof, transEmpty))), step)))
+      in
+        Lam ("B", TClass, Lam ("hB%", In (Var "B") Omega,
+          Snd (asT (And (IsSet (Var "B")) (Trans (Var "B")))
+                 (App (App (asT (omegaTy (Var "B")) (Var "hB%"), q), indQ)))))
+      end
+    (* Ind omega ==> ... ==> Trans omega: induction over {x | x in omega and x subset omega} *)
+    val omegaTransFromInd =
+      let
+        val q = kappa "x" (And (In (Var "x") Omega) (Subset (Var "x") Omega))
+        fun qTy x = And (IsSet x) (And (In x Omega) (Subset x Omega))
+        val io = asT (indTy Omega) (Var "hi%")
+        val emptyIn = asT (In EmptySet q) (asT (qTy EmptySet)
+                        (Pair (emptySetProof, Pair (Fst io, emptySubOmega))))
+        val step =
+          Lam ("y", TClass, Lam ("hy%", In (Var "y") q,
+            Let ("hy2%", qTy (Var "y"), Var "hy%",
+              let
+                val yInO = Fst (Snd (Var "hy2%"))
+                val ySubO = Snd (Snd (Var "hy2%"))
+                val succSub =
+                  Lam ("z", TClass, Lam ("hz%", In (Var "z") (mkSucc (Var "y")),
+                    succCases (Var "z", Var "y", Var "hz%", In (Var "z") Omega)
+                      (Lam ("hzy%", In (Var "z") (Var "y"), App (App (asT (subTy (Var "y") Omega) ySubO, Var "z"), Var "hzy%")))
+                      (Lam ("e%", Eq (Var "z") (Var "y"),
+                         transport (Lam ("w", TClass, In (Var "w") Omega)) (Var "y") (Var "z")
+                                   (eqSym (Var "z") (Var "y") (Var "e%")) yInO))))
+              in
+                asT (In (mkSucc (Var "y")) q) (asT (qTy (mkSucc (Var "y")))
+                  (Pair (App (App (Const "ax_ord_succ_set", Var "y"), Fst (Var "hy2%")),
+                         Pair (App (App (Snd io, Var "y"), yInO), succSub))))
+              end)))
+        val indQ = asT (Ind q) (asT (indTy q) (Pair (emptyIn, step)))
+      in
+        Lam ("hi%", Ind Omega, Lam ("_", Forall "B" TClass (Impl (In (Var "B") Omega) (Trans (Var "B"))),
+          asT (Trans Omega) (Lam ("B", TClass, Lam ("hB%", In (Var "B") Omega,
+            Snd (Snd (asT (qTy (Var "B")) (App (App (asT (omegaTy (Var "B")) (Var "hB%"), q), indQ)))))))))
+      end
   in
     val eliminablePostulates : (string * Term) list = [
       ("ax_empty_no_elements", emptyNoElements),
-      ("ax_empty_set", App (App (App (Const "ax_heredity", EmptySet), Omega), Pair (emptySubOmega, Const "ax_omega_set"))),
-      ("ax_empty_ord", Pair (fromEmpty (fn b => Subset b EmptySet), fromEmpty Trans)),
+      ("ax_empty_set", emptySetProof),
+      ("ax_empty_ord", Pair (transEmpty, fromEmpty Trans)),
       ("ax_on_intro", Lam ("x", TClass, Lam ("h", And (IsSet (Var "x")) (Ord (Var "x")), Var "h"))),
       ("ax_on_elim", Lam ("x", TClass, Lam ("h", In (Var "x") (Const "On"), Var "h"))),
       ("ax_ind_intro", Lam ("X", TClass, Lam ("h", indBody, Var "h"))),
-      ("ax_ind_elim", Lam ("Q", TClass, Lam ("h", Ind (Var "Q"), Var "h")))
+      ("ax_ind_elim", Lam ("Q", TClass, Lam ("h", Ind (Var "Q"), Var "h"))),
+      ("ax_ord_succ_ord", ordSuccOrd),
+      ("ax_omega_elements_trans", omegaElementsTrans),
+      ("ax_omega_trans_from_ind", omegaTransFromInd)
     ]
   end
 
@@ -4790,10 +4896,7 @@ struct
     ("ax_peano_succ_inj", "system", "the successor of the type Nat is injective"),
     ("ax_dunaev_pr1", "theorem", "MKTD1 3.77 ThmDunaevFirstProjection"),
     ("ax_dunaev_pr2", "theorem", "MKTD1 3.78 ThmDunaevSecondProjection"),
-    ("ax_ord_succ_set", "theorem", "Set(a) -> Set(a u {a}); MKTD1 uses PairSetAx and 3.100 ThmUnion, which MKTD2 does not postulate; SuccOrd is an undefined constant in MKTD2"),
-    ("ax_ord_succ_ord", "theorem", "the successor of an ordinal set is an ordinal; a step of MKTD1 3.60 ThmOrdinalsInductive"),
-    ("ax_omega_elements_trans", "theorem", "every element of omega is transitive; a step of MKTD1 3.61-3.62"),
-    ("ax_omega_trans_from_ind", "theorem", "a step of MKTD1 3.61 ThmOmegaTransitive"),
+    ("ax_ord_succ_set", "theorem", "Set(a) -> Set(a u {a}); MKTD1 uses PairSetAx and 3.100 ThmUnion, which MKTD2 does not postulate"),
     ("ax_cardof_omega", "theorem", "|omega| = omega under MKTD1 3.41 DefCardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; CardOf is an undefined constant in MKTD2"),
     ("ax_cardof_on", "theorem", "|On| = On under MKTD1 3.41 DefCardinality (no ordinal dominates On); CardOf is an undefined constant in MKTD2"),
     ("ax_cardof_never_v", "theorem", "|K| is never V, since |K| is a subclass of On (MKTD1 3.41, 3.67 ThmUniversalClassNotCardinal)")

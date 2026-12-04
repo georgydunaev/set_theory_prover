@@ -626,6 +626,8 @@ struct
       DefPred ("Ind", 1, andP (inT (Const "EmptySet") (v 1),
                                Pi ("y", TClass, impl (inT (Var "y") (v 1), inT (App (Const "SuccOrd", Var "y")) (v 1))))),
       DefMember ("On", 0, andP (App (Const "Set", m), App (Const "Ord", m))),
+      (* [WHY] #8114: the successor a u {a}, as in MKTD1 3.55 DefInductiveClass. *)
+      DefOperator ("SuccOrd", 1, App (App (Const "BinUnion", v 1), App (Const "Singleton", v 1))),
       DefPred ("Func", 1, Pi ("x", TClass, Pi ("y", TClass, Pi ("z", TClass,
                  impl (andP (inT (dp (Var "x") (Var "y")) (v 1), inT (dp (Var "x") (Var "z")) (v 1)),
                        Id (TClass, Var "y", Var "z")))))),
