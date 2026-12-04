@@ -20,7 +20,6 @@ use "htmltags.ML";  (* the only place that spells HTML tags *)
 val entries_stem = "mktd1_entries";
 val entries_page = entries_stem ^ ".html";
 val entries_header_page = entries_stem ^ "_header.html";
-val entries_body_page = entries_stem ^ "_body.html";
 
 (* [WHY] One stylesheet for the generated catalogue pages (MKTD1 and MKTD2), written once as
    generated/obelisk_pages.css and linked from every page instead of a copy in each page. *)
@@ -164,12 +163,15 @@ fun remove_generated rel_path =
   OS.FileSys.remove (generated_out_dir ^ "/" ^ rel_path) handle OS.SysErr _ => ();
 
 (* Outputs under former names, deleted by every export: copies (#8086) and the list of entries
-   under its former name "manual" (renamed 2026-12-04; html_common.ML: entries_page). *)
+   under its former name "manual" (renamed 2026-12-04; html_common.ML: entries_page).
+   mktd1_entries_body.html was the list of entries again without its top frame (retired
+   2026-12-04, #8086); nothing linked to it except the index of generated pages. *)
 val retired_outputs = [
   "output.html", "output.txt", "variant1.html", "variant1.md", "variant1.txt",
   "data/theory_db_raw.json", "data/theory_database.json",
   "manual.html", "manual.md", "manual.txt", "manual_top.html", "manual_the_rest.html",
-  "data/nbg_library.json", "variant2.html", "variant2.md", "variant2.txt"];
+  "data/nbg_library.json", "variant2.html", "variant2.md", "variant2.txt",
+  "mktd1_entries_body.html"];
 
 
 (* Names used in the tables below; the same values as libs/unicodedefs.ML, repeated because

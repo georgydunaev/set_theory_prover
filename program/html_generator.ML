@@ -2456,12 +2456,6 @@ val entries_header_html =
     true
   ) ^ htBodyClose ^ "\n" ^ htHtmlClose ^ "\n";
 
-val entries_body_header =
-  make_html_head (
-    entries_title_html ^ " [The Rest: Sections 1&ndash;5]",
-    ""
-  ) ^ "  " ^ htMainOpen ^ "\n  " ^ provenance_html "" ^ "\n";
-
 (* build_hash etc. are bound above render_entry_row_ctx (the Verification row cites the commit) *)
 
 (* [WHY] nothing visible at the end of a page (the provenance line is at the top); only the
@@ -2832,7 +2826,6 @@ fun render_generated_index_page () =
     val files = [
       ("01", entries_page, "All Entries (" ^ full_range_plain ^ ")", "HTML Catalog", "html_generator.ML from newchecker.ML", "All " ^ total_entry_count_str ^ " MKTD1-system (MKTD1-theory) kernel axioms, inference rules, definitions, and theorems with clickable Unicode & LaTeX formulas."),
       ("01a", entries_header_page, "Decoupled Entity Database Top Navigation & Header Component", "HTML Component", "html_generator.ML from newchecker.ML", "Top header component of the list of all entries (title, subtitle, quick navigation, formula display controls, and TOC)."),
-      ("01b", entries_body_page, "Decoupled Entity Database Body (Sections 1-5 Without Header)", "HTML Component", "html_generator.ML from newchecker.ML", "Decoupled body component of the list of all entries containing all " ^ total_entry_count_str ^ " kernel entities without duplicate top header, tailored for portal embedding."),
       ("04", "nbg_library.html", "MKTD2-system Library Catalog (MKTD2-theory)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Complete MKTD2-system lambda-term library with proof term sizes and clickable formulas."),
       ("05", "proofs.html", "Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML from newchecker.ML", "Filtered gallery of all theorems and primitive/derived inference rules; each entry shows its own status (Verified, or Postulated / Depends on Unchecked)."),
       ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML from newchecker.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via types/order_dependent_types.txt."),
@@ -2897,7 +2890,6 @@ val _ =
     val grouped = group_by_section all_kernel_entries
     val body_html = render_sections grouped
     val full_html = html_header ^ body_html ^ html_footer
-    val entries_body_html = entries_body_header ^ body_html ^ html_footer
     val plain_header =
       "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
       "# Source: set_theory_prover/program/newchecker.ML\n" ^
@@ -2914,7 +2906,6 @@ val _ =
     val _ = write_both (entries_stem ^ ".md") full_md
     val _ = write_both (entries_stem ^ ".txt") full_plain
     val _ = write_both entries_header_page entries_header_html
-    val _ = write_both entries_body_page entries_body_html
     val _ = write_both "theory_db.json" full_json
     val _ = List.app remove_generated retired_outputs
     val _ =
