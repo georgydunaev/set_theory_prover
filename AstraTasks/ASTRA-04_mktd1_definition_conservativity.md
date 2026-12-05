@@ -1,6 +1,6 @@
 # ASTRA-04: MKTD1, conservativity of each definition form
 
-Status: open: per-definition conservativity proofs and missing-check analysis remain required
+Status: done 2026-12-05: docs/models/mktd1_model.tex, section "Conservativity of definitions" (five forms, one proof by translation; the allow-listed general definitions are axioms, each shown valid under R; no missing check needed, one to make explicit: Dec in is_object_level_*).
 
 ## Background
 

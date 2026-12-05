@@ -223,7 +223,7 @@ $V$ is a universe & proved as 3.69; kept as a backup axiom, used by no proof\\
 union & $x\set\to\bigcup x\set$: proved as 3.100 from Tarski's axiom and heredity; kept, used by no proof\\
 $\sigma$, $\zeta$ & the substitution and let axioms of Section~1.3 (eliminable notation)\\
 \midrule
-\multicolumn{2}{@{}l}{\emph{Definitions (counted as core; meant to be conservative, the proof is AstraTasks ASTRA-04)}}\\
+\multicolumn{2}{@{}l}{\emph{Definitions (counted as core; conservative, Section~\ref{sec:conservativity})}}\\
 definitions & $\forall\vec v\,(P(\vec v)\leftrightarrow\delta_P)$ and $\forall\vec v\,\forall y\,(y\in f(\vec v)\leftrightarrow\delta_f)$, $\delta$ object-level\\
 binder definitions & $Bx.\varphi\leftrightarrow\delta_B[\varphi/P]$ and $Cx.\varphi=\delta_C[\varphi/P]$, $\varphi$ object-level (below)\\
 conditional & $(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)=c(\varphi,A,B)$, $\varphi,A,B$ object-level (rule $\mathsf{IfDef}$; below)\\
@@ -288,7 +288,7 @@ library derives the two laws from it by the proof above
 laws. The former axioms $\mathsf{IfTrueAx}$ and $\mathsf{IfFalseAx}$ stay in the kernel, used by
 no proof (kernel axioms are not deleted). The lemma is thus checked by the kernel; that
 $\mathsf{IfDef}$, like every definition, adds nothing new is the general argument about
-definitions, which is not yet written (AstraTasks ASTRA-04).
+definitions, Section~\ref{sec:conservativity}.
 
 Some statements are postulated without a kernel derivation and are marked so on every entry that
 depends on them: the reflective schemata 4.01--4.06, the reflective conditional schema 3.22, and the theorems
@@ -480,8 +480,7 @@ literal reading, so $\F$ contains $\Holds(\T,[\,]\vdash\bot)$ only if $\T$ reall
 \begin{enumerate}
 \item \textbf{Soundness (non-reflective part written, Section~\ref{sec:soundness-nonrefl}; the
 full calculus under restriction R in Section~\ref{sec:soundness-refl}; R is enforced in the kernel
-for class terms and contexts; open: the unchecked general definitions other than 4.01--4.06,
-5.01, 5.02, AstraTasks ASTRA-04).} Every derivable statement holds in every admissible
+for class terms and contexts; definitions are conservative by Section~\ref{sec:conservativity}).} Every derivable statement holds in every admissible
 structure. The proof is an induction on derivations in an ordinary metatheory (ZFC is enough).
 Two cases are immediate from the definitions: a derivation in $\T$ is, by part 4, exactly what
 makes a statement about $\T$ hold; and $\mathsf{Omnis}$ and $\mathsf{Credo}$ are sound by the
@@ -562,7 +561,8 @@ conditional schema 3.22, the reflective schemata 4.01--4.06, 5.01 and 5.02) are 
 $\T$ and belong to item 1.
 \item \textbf{Conditional relative consistency (Section~\ref{sec:soundness-refl}, corollary).}
 By 1 and 2, consistency of the stated metatheory implies that the calculus does not derive
-$(\F,[\,]\vdash\bot)$, with the reservation of item 1 (ASTRA-04). Admissibility for the
+$(\F,[\,]\vdash\bot)$, for $\T$ with its definitions, by Section~\ref{sec:conservativity} also for $\T$
+without them. Admissibility for the
 reflective language rests on the construction under R in Section~\ref{sec:semantics}.
 \item \textbf{Not provable.} Consistency in an absolute sense: by G\"odel's second theorem no
 consistent recursively axiomatised theory proves its own consistency, so a proof can only pass the
@@ -686,8 +686,8 @@ for $\Holds(\T,\cdot)$ consults.
 \item $\mathsf{eval}$ and $\Holds$ inside formulas need no rule: their values are given by their
  clauses, and the rules above treat them as atoms.
 \item The postulated schemata 4.01--4.06 and 5.01, 5.02: each instance is valid by
- Section~\ref{sec:semantics}, ``The postulated schemata under R''. The other unchecked general
- definitions must be checked one by one (AstraTasks ASTRA-04).
+ Section~\ref{sec:semantics}, ``The postulated schemata under R''. 3.22, the remaining unchecked general
+ definition, is valid by Section~\ref{sec:conservativity}, ``Unchecked general definitions''.
 \item $\mathsf{InT}$, premise $(\F,\Gamma\vdash\varphi)$ derived plainly, conclusion
  $(\T,\Gamma\vdash\varphi)$. Validity does not depend on the theory symbol. For the second claim:
  of all rules only $\mathsf{Credo}$ and $\mathsf{InT}$ inspect the theory symbol of a statement
@@ -704,6 +704,61 @@ $(\F,[\,]\vdash\bot)$ is not derivable, since it is not valid; and $(\T,[\,]\vda
 derivable either, by $\mathsf{Ext}$. Hence the consistency of ZFC plus those inaccessibles implies
 that the calculus does not derive $\bot$. The proof is the induction above, carried out in that
 theory. \qed
+
+\subsection{Conservativity of definitions}\label{sec:conservativity}
+(AstraTasks ASTRA-04.) Let $\T_0$ be $\T$ without defined symbols and $\T_1$ its extension by the
+definitions accepted by the store \code{KernelDefinitions} (\code{newchecker/06\_definitions.ML}).
+The store accepts five forms:
+\begin{enumerate}[nosep]
+\item predicate symbols, $P(\bar x):\leftrightarrow\varphi(\bar x)$ (also rule $\mathsf{IffDef}$);
+\item class symbols, $c(\bar x):=t(\bar x)$;
+\item membership class symbols, $z\in c(\bar x):\leftrightarrow \mathrm{Set}(z)\wedge\varphi(z,\bar x)$;
+\item binder symbols (rule $\mathsf{BinderDef}$: $!$, $\exists!$, $\iota$), whose definiens has a
+ formula parameter;
+\item the class conditional (rule $\mathsf{IfDef}$, D12), $\mathrm{if}\ \varphi\ \mathrm{then}\ A\
+ \mathrm{else}\ B:=\{z\mid(\varphi\wedge z\in A)\vee(\neg\varphi\wedge z\in B)\}$.
+\end{enumerate}
+The store checks for each: the head is new; the arguments of the head are distinct variables; the
+definiens is object-level and has no free variable outside the parameters; the definiens does not
+mention the symbol being defined (so the definitions are well ordered by registration); for form
+3, $\mathrm{Set}(z)$ is a top-level conjunct (the only exception is the built-in $\omega$,
+$z\in\omega:\leftrightarrow\forall q\,(\mathrm{Ind}(q)\to z\in q)$, whose members are sets because
+the universal class is inductive); for form 4, the side conditions of the binder (the bound names
+are distinct and not free in the body).
+
+\paragraph{Theorem.} $\T_1$ is a conservative extension of $\T_0$, and every formula of $\T_1$ is
+equivalent in $\T_1$ to its translation into $\T_0$.
+
+\emph{Proof.} Form 3 is form 2 with $t=\{z\mid\mathrm{Set}(z)\wedge\varphi\}$: by
+$\mathsf{ComprAx}$ (impredicative, $\varphi$ object-level) this term satisfies the defining
+equivalence, and by extensionality it is the only class that does; the conjunct $\mathrm{Set}(z)$
+is what makes the equivalence consistent with ``only sets are elements'' (without it,
+$z\in c:\leftrightarrow\top$ would make every class a set). Forms 4 and 5 are forms 1 and 2 with a
+parameter. Define the translation $e^*$ by replacing, innermost first, every defined symbol by its
+definiens with the arguments substituted; it terminates because the definitions are well
+ordered, and it is capture-free because the definiens is closed apart from its parameters and
+substitution renames bound variables (Section~\ref{sec:soundness-nonrefl}, substitution lemma;
+for form 4 the binder's side conditions are exactly what the renaming needs). Then (a) $e^*=e$
+for $e$ in the language of $\T_0$; (b) $*$ commutes with substitution; (c) the translation of a
+defining axiom is a logical truth or an instance of $\mathsf{ComprAx}$; (d) the translation of
+every other axiom or rule instance of $\T_1$ is an axiom or rule instance of $\T_0$, by (b) and
+because the axioms of $\T$ are schemata closed under substitution. By induction on derivations,
+$\T_1\vdash S$ implies $\T_0\vdash S^*$, and with (a) conservativity follows; the equivalence
+$e\leftrightarrow e^*$ is proved in $\T_1$ by unfolding the defining axioms. \qed
+
+\paragraph{Unchecked general definitions.} \code{new\_general\_definition} emits its statement
+without any check, so each of its names is an axiom, not a definition. The allow-list contains
+exactly 3.22 (\code{def\_class\_conditional}, the defining equation of form 5 lifted to a schema
+about $\W$), 4.01--4.06 and 5.01, 5.02. Each is shown valid under R in
+Section~\ref{sec:semantics} (``The postulated schemata under R''); 3.22 because for object-level
+$\psi$, $A$, $B$ (R) its quoted equation is an instance of $\mathsf{IfDef}$, derivable in $\T$
+and so in $\F$. They are therefore sound, but they are axioms: the soundness theorem
+(Section~\ref{sec:soundness-refl}) covers them through these arguments, not through this section.
+
+\paragraph{Checks the code does not make.} None was found that the proof above needs. One to
+confirm: the object-level tests \code{is\_object\_level\_fm0}/\code{\_class0} list the
+reflective nodes they reject; the object $\mathsf{Dec}$ is rejected only indirectly (it is not a
+class argument), and an explicit case would make the condition visible.
 
 \section{The implementation}\label{sec:gaps}
 \subsection{Correspondence}

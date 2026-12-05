@@ -180,10 +180,11 @@ Extensions are judged together, not only one by one: two extensions that are har
 separately can be inconsistent together. Reflection with unrestricted comprehension gives the
 liar paradox, and stratification exists to prevent exactly that.
 
-Where we are. No extension is justified yet. The definitional ones (the Dunaev pair,
-class-functions and families, semi-singletons, lists of classes, the models of dependent types)
-all wait for the general argument about definitions (AstraTasks ASTRA-04). The reflective
-principles wait for the precise reading of 𝘍 and Holds (#8124). The description binders ι and ε
+Where we are (2026-12-05). The definitional extensions (the Dunaev pair, class-functions and
+families, semi-singletons, lists of classes, the models of dependent types) are justified on
+paper by the general argument about definitions (docs/models/mktd1_model.tex, "Conservativity
+of definitions", ASTRA-04). The reflective principles are justified on paper under restriction R
+("Soundness of the full calculus under R", #8161), which the kernel enforces for instances. The description binders ι and ε
 exist only as syntax. Since 2026-12-03 the models of dependent types are named classes with
 their rules as kernel theorems (Sigma, Pi, function space, W-type: entries def_dependent_sum to
 thm_w_type_inversion, types/type_former_models.ML); still missing there: W recursion (#8126) and
