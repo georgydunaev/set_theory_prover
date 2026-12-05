@@ -718,7 +718,7 @@ struct
                 existsP ("x", TClass, existsP ("y", TClass,
                   andP (Id (TClass, Var "p", dp (Var "x") (Var "y")),
                     andP (inT (Var "x") (App (Const "Dom", v 1)),
-                          inT (Var "y") (App (App (Const "ValOf", v 1), Var "x"))))))))),
+                          inT (Var "y") (App (App (Const "ValOf", v 1), Var "x")))))))),
           andP (Pi ("x", TClass, impl (inT (Var "x") (App (Const "Dom", v 1)),
                   existsP ("y", TClass, inT (dp (Var "x") (Var "y")) m))),
                 App (Const "Func", m))))),

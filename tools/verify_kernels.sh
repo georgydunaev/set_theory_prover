@@ -38,6 +38,8 @@ case "${MODE}" in
   *) echo "Usage: $0 [fast|--full]" >&2; exit 2 ;;
 esac
 [ "$#" -le 1 ] || { echo "Usage: $0 [fast|--full]" >&2; exit 2; }
+# [WHY] A selected check (tools/check_selected.sh) is partial; the gate never runs under it.
+[ -z "${OBELISK_CHECK_ONLY:-}" ] || { echo "verify_kernels.sh refuses to run with OBELISK_CHECK_ONLY set" >&2; exit 2; }
 # [WHY] Concurrent gates race on the footprint and the success certificate.
 mkdir -p "${REPO}/build" || exit 1
 exec 9>"${REPO}/build/kernel-gate.lock"

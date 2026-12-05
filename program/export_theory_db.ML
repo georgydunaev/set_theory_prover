@@ -22,6 +22,11 @@ use "html_common.ML";
 (* [WHY] A commit hash alone does not identify uncommitted source bytes. The
    shared helper parses the stamp and checks both cleanliness and fingerprints. *)
 val kernelGateBypassed = OS.Process.getEnv "OBELISK_SKIP_KERNEL_GATE" = SOME "1";
+(* [WHY] Reports never come from a selected (partial) check (tools/check_selected.sh). *)
+val _ = case OS.Process.getEnv "OBELISK_CHECK_ONLY" of
+          NONE => () | SOME "" => ()
+        | SOME _ => (print "export_theory_db.ML refuses to run with OBELISK_CHECK_ONLY set\n";
+                     OS.Process.exit OS.Process.failure);
 val kernelPassDestination = OS.Path.concat
   (resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated", "KERNEL_PASS.json");
 (* [WHY] OBELISK_GEN_DIR is a filesystem path, never shell syntax. *)

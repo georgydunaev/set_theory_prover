@@ -29,6 +29,8 @@ WS="${OBELISK_WS:-/botworkspace}"
 T="${WS}/testing"
 RUNS="${T}/runs"
 REPOS=(set_theory_prover foundations obeliskproofassistant.github.io)
+# [WHY] Generated outputs never come from a selected (partial) check.
+[ -z "${OBELISK_CHECK_ONLY:-}" ] || { echo "regen_site_detached.sh refuses to run with OBELISK_CHECK_ONLY set" >&2; exit 2; }
 
 # [WHY] #8169: --status only reads; it creates nothing.
 if [ "${1:-}" = "--status" ]; then

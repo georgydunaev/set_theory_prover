@@ -389,6 +389,26 @@ struct
       else
         raise Fail ("EntryProofs.check_all:\n  " ^ String.concatWith "\n  " all_problems)
     end
+
+  (* Selected checking (libs/check_selection.ML): the proof term of each selected entry, by the
+     same test as check_all; the registry-wide tables are checked only by check_all. *)
+  fun check_selected () : unit =
+    List.app (fn (n, _) =>
+      if CheckSelection.wants n then
+        let
+          fun derives th = Thm.derive (Thm.prf th) = Thm.Stmt_Expression th
+          val problem =
+            (case proof_of n of
+                 Proved th => if derives th then NONE else SOME "proof term not accepted by derive"
+               | Rule th => if derives th then NONE else SOME "rule instance not accepted by derive"
+               | NoProof WitnessDiffers => SOME "linked kernel proof states something else"
+               | NoProof _ => NONE)
+            handle ex => SOME (exnMessage ex)
+        in
+          CheckSelection.report "entry" n (not (Option.isSome problem)) (getOpt (problem, ""))
+        end
+      else ())
+      entry_registry
 end;
 
-val _ = EntryProofs.check_all ();
+val _ = if CheckSelection.active then EntryProofs.check_selected () else EntryProofs.check_all ();

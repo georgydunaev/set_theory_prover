@@ -4312,6 +4312,26 @@ struct
       end
   }
 
+  (* [WHY] #8157: Fst/Snd do not unfold a membership definition; a hypothesis
+     h : f in PiGraph(B) is first ascribed its unfolded type by a typed let (as record 24 does
+     for V), after which its four components can be projected. *)
+  fun piGraphUnfolded (b : Term) (f : Term) : Term =
+    let
+      fun dom t = App (Const "Dom", t)
+      fun valOf g x = App (App (Const "ValOf", g), x)
+      fun dp x y = App (App (Const "DunaevPair", x), y)
+      val pure = Forall "p" TClass (Impl (In (Var "p") f)
+        (Exists "x" TClass (Exists "y" TClass
+          (And (Id (TClass, Var "p", dp (Var "x") (Var "y")))
+               (And (In (Var "x") (dom b)) (In (Var "y") (valOf b (Var "x"))))))))
+      val total = Forall "x" TClass (Impl (In (Var "x") (dom b))
+        (Exists "y" TClass (In (dp (Var "x") (Var "y")) f)))
+    in
+      And (IsSet f) (And pure (And total (App (Const "Func", f))))
+    end
+  fun asPiGraph (b : Term) (f : Term) (h : Term) : Term =
+    Let ("_pg", piGraphUnfolded b f, h, Var "_pg")
+
   (* 240. #8157 empty-domain regression for the function-graph product PiGraph:
           forall B. (forall x. x in Dom(B) -> False) -> EmptySet in PiGraph(B).
           (The pointwise PiModel admits every set on an empty domain; PiGraph admits the empty
@@ -4355,6 +4375,7 @@ struct
           forall B f. f in PiGraph(B) -> (Set(f) /\ Func(f)) *)
   val thm_241_pigraph_set_func : TheoremRecord =
     let
+      val hPG = asPiGraph (Var "B") (Var "f") (Var "h")
       val memb = In (Var "f") (App (Const "PiGraph", Var "B"))
     in {
       id = 241,
@@ -4364,13 +4385,14 @@ struct
           (Impl memb (And (IsSet (Var "f")) (App (Const "Func", Var "f"))))),
       proofProgram =
         Lam ("B", TClass, Lam ("f", TClass, Lam ("h", memb,
-          Pair (Fst (Var "h"), Snd (Snd (Snd (Var "h")))))))
+          Pair (Fst hPG, Snd (Snd (Snd hPG))))))
     } end
 
   (* 242. #8157 PiGraph application (totality): every x in Dom(B) has a value in f.
           forall B f x. f in PiGraph(B) -> x in Dom(B) -> exists y. (x, y)_D in f *)
   val thm_242_pigraph_total : TheoremRecord =
     let
+      val hPG = asPiGraph (Var "B") (Var "f") (Var "h")
       val memb = In (Var "f") (App (Const "PiGraph", Var "B"))
       val inDom = In (Var "x") (App (Const "Dom", Var "B"))
       val hasVal = Exists "y" TClass
@@ -4384,7 +4406,7 @@ struct
       proofProgram =
         Lam ("B", TClass, Lam ("f", TClass, Lam ("x", TClass,
           Lam ("h", memb, Lam ("hx", inDom,
-            App (App (Fst (Snd (Snd (Var "h"))), Var "x"), Var "hx"))))))
+            App (App (Fst (Snd (Snd hPG)), Var "x"), Var "hx"))))))
     } end
 
   (* 243. #8157 PiGraph introduction: a set graph that is pure (all members Dunaev pairs (x, y)
@@ -4421,6 +4443,7 @@ struct
           injectivity (record 64) and transport carry this back to a and b. *)
   val thm_244_pigraph_value : TheoremRecord =
     let
+      val hPG = asPiGraph (Var "B") (Var "f") (Var "h")
       val bB = Var "B"
       val f = Var "f"
       val a = Var "a"
@@ -4445,7 +4468,7 @@ struct
         Transport (TClass, Lam ("w", TClass, In (Var "w") (valOf bB x1)), y1, b, by, Snd (Snd (Var "e2")))
       val bInVa =
         Transport (TClass, Lam ("w", TClass, In b (valOf bB (Var "w"))), x1, a, ax, bInVx1)
-      val pureAt = App (App (Fst (Snd (Var "h")), dp a b), Var "hab")
+      val pureAt = App (App (Fst (Snd hPG), dp a b), Var "hab")
     in {
       id = 244,
       name = "thm_pigraph_value",
@@ -4469,6 +4492,7 @@ struct
           on an empty domain PiModel admits every set, record 240's remark.) *)
   val thm_245_pigraph_sub_pimodel : TheoremRecord =
     let
+      val hPG = asPiGraph (Var "B") (Var "f") (Var "h")
       val bB = Var "B"
       val f = Var "f"
       val u = Var "u"
@@ -4480,7 +4504,10 @@ struct
       val sym = equalityProof "ax_eq_sym"
       val memb = In f (App (Const "PiGraph", bB))
       val gu = In (valOf f u) (valOf bB u)
-      val func = Snd (Snd (Snd (Var "h")))
+      val funcType = Forall "x" TClass (Forall "y" TClass (Forall "z" TClass
+        (Impl (And (In (dp (Var "x") (Var "y")) f) (In (dp (Var "x") (Var "z")) f))
+              (Id (TClass, Var "y", Var "z")))))
+      val func = Let ("_fn", funcType, Snd (Snd (Snd hPG)), Var "_fn")
       (* the two disjuncts of z in ValOf(f, u) *)
       val caseA = Exists "s" TClass (And (In (dp u (Var "s")) f) (In z (Var "s")))
       val hasVal = Exists "s" TClass (In (dp u (Var "s")) f)
@@ -4499,7 +4526,9 @@ struct
           Var "_e")
       val case2 =
         Lam ("nex", caseB, App (App (Const "ax_false_elim", In z y), App (Var "nex", exUY)))
-      val dir1 = Lam ("hz", In z (valOf f u), App (App (App (Snd (Var "hz"), In z y), case1), case2))
+      (* z in ValOf(f, u) ascribed its unfolded type (Set(z) and the two cases), as asPiGraph *)
+      val hzU = Let ("_hz", And (IsSet z) (Or caseA caseB), Var "hz", Var "_hz")
+      val dir1 = Lam ("hz", In z (valOf f u), App (App (App (Snd hzU, In z y), case1), case2))
       val setZ =
         Let ("_s", Exists "Y" TClass (In z (Var "Y")),
           Lam ("C", TProp, Lam ("k", Pi ("Y", TClass, Pi ("_", In z (Var "Y"), Var "C")),
@@ -4519,7 +4548,7 @@ struct
                              Var "h"), Var "hy")
       val mainY = Transport (TClass, Lam ("w", TClass, In (Var "w") (valOf bB u)), y, valOf f u,
                              eqYV, Snd valLaw)
-      val tot = App (App (Fst (Snd (Snd (Var "h"))), u), Var "hu")
+      val tot = App (App (Fst (Snd (Snd hPG)), u), Var "hu")
     in {
       id = 245,
       name = "thm_pigraph_sub_pimodel",
@@ -4527,7 +4556,7 @@ struct
         Forall "B" TClass (Forall "f" TClass (Impl memb (In f (App (Const "PiModel", bB))))),
       proofProgram =
         Lam ("B", TClass, Lam ("f", TClass, Lam ("h", memb,
-          Pair (Fst (Var "h"),
+          Pair (Fst hPG,
             Lam ("u", TClass, Lam ("hu", In u (dom bB),
               App (App (tot, gu), Lam ("y", TClass, Lam ("hy", In (dp u y) f, mainY)))))))))
     } end
@@ -4562,7 +4591,7 @@ struct
          eqOf inSrc inDst: a proof of Eq y y2 from (x,y) in src and (x,y2) in dst *)
       fun direction src dst hSrc hDst eqOf =
         let
-          val pureAt = App (App (Fst (Snd (Var hSrc)), p), Var "hp")
+          val pureAt = App (App (Fst (Snd (asPiGraph bB src (Var hSrc))), p), Var "hp")
           val inSrc = Transport (TClass, Lam ("w", TClass, In (Var "w") src), p, dp x y,
                                  Fst (Var "e2"), Var "hp")
           val eqYY2 = eqOf inSrc (Var "hy2")
@@ -4570,7 +4599,7 @@ struct
                                 eqYY2, Fst (Var "e2"))
           val result = Transport (TClass, Lam ("w", TClass, In (Var "w") dst), dp x y2, p,
                                   App (App (App (sym, p), dp x y2), pXY2), Var "hy2")
-          val tot = App (App (Fst (Snd (Snd (Var hDst))), x), Fst (Snd (Var "e2")))
+          val tot = App (App (Fst (Snd (Snd (asPiGraph bB dst (Var hDst)))), x), Fst (Snd (Var "e2")))
         in
           Lam ("hp", In p src,
             App (App (pureAt, In p dst),
@@ -5288,6 +5317,54 @@ struct
       SOME (_, ty) => check globalTheoremContext body ty
     | NONE => raise Fail ("Missing equality lemma type: " ^ name)) derivedEqualityProofs
 
+  (* ------------------------------------------------------------------------ *)
+  (* Selected checking (tools/check_selected.sh; hook in dependent_syntax.ML). *)
+  (* [WHY] Operator 2026-12-05: checking a list of records loads and checks    *)
+  (* only what the list uses: the selected records, the definitions whose     *)
+  (* heads occur in them (closed under definition bodies) and the eliminable   *)
+  (* postulates they mention. Conversion still sees the whole definitionTable, *)
+  (* so a selected proof is checked exactly as in the full load. With the hook *)
+  (* NONE (every other loader) everything below is checked as before.          *)
+  (* ------------------------------------------------------------------------ *)
+  val selectionActive : bool = Option.isSome (!mktd2CheckSelection)
+  fun selectedName (n : string) : bool =
+    case !mktd2CheckSelection of NONE => true | SOME w => w n
+  val selectedRecords : TheoremRecord list =
+    List.filter (fn (r : TheoremRecord) => selectedName (#name r)) allTheorems
+  val usedConstants : string list =
+    let
+      fun addU (x, acc) = if List.exists (fn y => y = x) acc then acc else x :: acc
+      val direct =
+        List.foldl (fn (r : TheoremRecord, acc) =>
+            List.foldl addU acc (DependentEval.constsOf (#statement r) @
+                                 DependentEval.constsOf (#proofProgram r)))
+          [] selectedRecords
+      fun bodyConsts c =
+        List.concat (List.map (fn d => if DependentEval.definitionHead d = c
+                                       then DependentEval.constsOf (DependentEval.definitionBody d)
+                                       else []) DependentEval.definitionTable)
+      fun close seen [] = seen
+        | close seen (c :: rest) =
+            if List.exists (fn y => y = c) seen then close seen rest
+            else close (c :: seen) (bodyConsts c @ rest)
+    in
+      close [] direct
+    end
+  fun usesConst (c : string) : bool =
+    not selectionActive orelse List.exists (fn y => y = c) usedConstants
+  val checkedDefinitions =
+    List.filter (fn d => usesConst (DependentEval.definitionHead d) orelse
+                         (selectionActive andalso selectedName (DependentEval.definitionName d)))
+      DependentEval.definitionTable
+  val checkedEliminable : (string * Term) list =
+    List.filter (fn (n, _) => usesConst n) eliminablePostulates
+  val _ =
+    if selectionActive then
+      print ("[check-selection] MKTD2: " ^ Int.toString (List.length selectedRecords) ^
+             " records, " ^ Int.toString (List.length checkedDefinitions) ^ " definitions, " ^
+             Int.toString (List.length checkedEliminable) ^ " eliminable postulates\n")
+    else ()
+
   val contextWithoutEliminable : Context =
     List.filter (fn (n, _) => not (List.exists (fn (m, _) => m = n) eliminablePostulates))
                 globalTheoremContext
@@ -5304,7 +5381,7 @@ struct
            handle TypeError msg =>
              raise Fail ("eliminablePostulates: justification of " ^ name ^ " failed: " ^ msg)
          end)
-      eliminablePostulates
+      checkedEliminable
 
   (* Irreducible postulates a theorem rests on: its axiom footprint minus the
      eliminable ones (whose justifications use only irreducible postulates). *)
@@ -5356,7 +5433,7 @@ struct
              case (sortOf ctx body handle TypeError m => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": " ^ m)) of
                TProp => ()
              | _ => raise Fail ("definition " ^ DependentEval.definitionName d ^ " is not a proposition"))
-      end) DependentEval.definitionTable
+      end) checkedDefinitions
 
   (* [WHY] M1 (operator 2026-12-03, ticket #8133): the definitions are declared constants with
      checked bodies.  Besides the typing above: each definition has its own name; a body uses no
@@ -5396,8 +5473,20 @@ struct
                         NONE => () | SOME reason => raise Fail reason)
       DependentEval.definitionTable
 
-  (* Mandatory load-time verification of all MKTD2-system theorems *)
+  (* Mandatory load-time verification of all MKTD2-system theorems; in selected checking one
+     PASS/FAIL line per selected record and no exception, so every selected record is reported. *)
   val _ =
+    if selectionActive then
+      (List.app (fn r =>
+         case verifyTheorem r of
+           Verified _ => print ("[check-selection] PASS record " ^ #name r ^ "\n")
+         | VerificationFailed e => print ("[check-selection] FAIL record " ^ #name r ^ ": " ^ #error e ^ "\n"))
+         selectedRecords;
+       List.app (fn d => if selectedName (DependentEval.definitionName d)
+                         then print ("[check-selection] PASS definition " ^ DependentEval.definitionName d ^ "\n")
+                         else ())
+         checkedDefinitions)
+    else
     case List.filter (fn (VerificationFailed _) => true | _ => false) (verifyAll ()) of
       [] => ()
     | failures =>

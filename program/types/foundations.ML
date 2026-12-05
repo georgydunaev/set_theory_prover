@@ -2611,21 +2611,23 @@ fun example_SecondIncompleteness () = (
   end
 );
 
-val _ = PolyML.use "incompleteness.ML";
-val _ = PolyML.use "types/def_generators.ML";
-val _ = PolyML.use "types/seq_kit_base.ML";
-val _ = PolyML.use "types/union_from_tarski.ML";
-val _ = PolyML.use "types/conditional_from_comprehension.ML";
-val _ = PolyML.use "types/universe_definitions.ML";
-val _ = PolyML.use "types/eq_subst.ML";
-val _ = PolyML.use "types/type_conditionals.ML";
-val _ = PolyML.use "types/guarded_definitions.ML";
-val _ = PolyML.use "types/let_subst.ML";
-val _ = PolyML.use "types/seq_kit.ML";
-val _ = PolyML.use "types/omega_cardinal.ML";
-val _ = PolyML.use "types/family_models.ML";
-val _ = PolyML.use "types/type_former_models.ML";
-val _ = PolyML.use "types/def_generators_apply.ML";
+(* [WHY] useIfNeeded (libs/check_selection.ML): the chain is linear; a selected check stops after
+   the file named by OBELISK_CHECK_UPTO. Without it every file loads, as before. *)
+val _ = CheckSelection.useIfNeeded "incompleteness.ML";
+val _ = CheckSelection.useIfNeeded "types/def_generators.ML";
+val _ = CheckSelection.useIfNeeded "types/seq_kit_base.ML";
+val _ = CheckSelection.useIfNeeded "types/union_from_tarski.ML";
+val _ = CheckSelection.useIfNeeded "types/conditional_from_comprehension.ML";
+val _ = CheckSelection.useIfNeeded "types/universe_definitions.ML";
+val _ = CheckSelection.useIfNeeded "types/eq_subst.ML";
+val _ = CheckSelection.useIfNeeded "types/type_conditionals.ML";
+val _ = CheckSelection.useIfNeeded "types/guarded_definitions.ML";
+val _ = CheckSelection.useIfNeeded "types/let_subst.ML";
+val _ = CheckSelection.useIfNeeded "types/seq_kit.ML";
+val _ = CheckSelection.useIfNeeded "types/omega_cardinal.ML";
+val _ = CheckSelection.useIfNeeded "types/family_models.ML";
+val _ = CheckSelection.useIfNeeded "types/type_former_models.ML";
+val _ = CheckSelection.useIfNeeded "types/def_generators_apply.ML";
 
 (** All 52 conservative definitions in entries.ML are certified and registered
     in program/newchecker/06_definitions.ML and program/types/universe_definitions.ML

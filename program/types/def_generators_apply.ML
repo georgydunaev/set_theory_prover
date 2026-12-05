@@ -27,7 +27,7 @@ val elem_iff_theorems : (string * Thm) list =
          then SOME (nm, DefGen.verify nm (DefGen.elem_iff_thm c))
          else NONE
        end)
-    (KernelDefinitions.list_registered_names ());
+    (List.filter CheckSelection.wants (KernelDefinitions.list_registered_names ()));
 
 (* Definitional congruence  (X1 = Y1) --> ... --> (Xn = Yn) --> (F(X) = F(Y))  /  P(X) <-> P(Y)
    for every plain class-operator and predicate definition, via EqSubst (types/eq_subst.ML).
@@ -51,7 +51,7 @@ val (congruence_theorems, congruence_blocked) =
          else (ok, blocked)
        end)
     ([], [])
-    (KernelDefinitions.list_registered_names ());
+    (List.filter CheckSelection.wants (KernelDefinitions.list_registered_names ()));
 end;
 
 val _ =
@@ -76,4 +76,14 @@ val _ =
     print ("DefGen: " ^ Int.toString (List.length DefGenApplied.elem_iff_theorems)
            ^ " membership theorems generated from KernelDefinitions certificates and verified"
            ^ " (checkPipeline + slow_check); 3 hand-written lemmas reproduced exactly.\n")
-  end;
+end;
+
+(* [WHY] Selected checking: the two loops above run only over the selected definitions
+   (CheckSelection.wants is true for every name when nothing is selected). A selected
+   definition that reached this point was registered and passed both generators. *)
+val _ =
+  if CheckSelection.active then
+    List.app (fn nm => if CheckSelection.wants nm
+                       then CheckSelection.report "definition" nm true "" else ())
+      (KernelDefinitions.list_registered_names ())
+  else ()

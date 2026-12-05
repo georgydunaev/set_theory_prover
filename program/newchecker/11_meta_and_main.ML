@@ -31,14 +31,3 @@ val constV = (EInject (CHSets));
 val _ = PolyML.use "types/demo.ML";
 
 
-structure NewChecker = struct
-  fun main() = (
-
-    main_DEMO ();
-    ()
-  );
-end;
-(**)
-(**)
-
-
