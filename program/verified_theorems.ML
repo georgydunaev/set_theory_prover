@@ -4348,7 +4348,7 @@ struct
                     Lam ("h", And (In (dp (Var "x") (Var "y")) EmptySet)
                                   (In (dp (Var "x") (Var "z")) EmptySet),
                       exFalso (Id (TClass, Var "y", Var "z"))
-                        (noElem (dp (Var "x") (Var "y")) (Fst (Var "h")))))))))))))
+                        (noElem (dp (Var "x") (Var "y")) (Fst (Var "h"))))))))))))
     } end
 
   (* Complete table of the theorem records (count: docs/MKTD2_AXIOM_FOOTPRINT.txt) *)
