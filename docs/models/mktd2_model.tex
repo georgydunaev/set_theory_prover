@@ -535,7 +535,28 @@ axioms of MKTD, and each change must be checked again.
 \item \textbf{Soundness of the typing rules (on paper, above).} Every term that checks against a
 type denotes an element of that type's interpretation. This is a proof about the ideal rules of
 this article; that \code{dependent\_typechecker.ML} implements exactly these rules is not proved
-(Section~\ref{sec:gaps}). Normalization and canonicity of a delimited core: \#8156.
+(Section~\ref{sec:gaps}).
+\item \textbf{Normalization: a delimited claim (\#8156).} With the membership rewrites
+($\mathsf{DefMember}$, $\mathsf{DefMemberTyped}$, $\mathsf{DefPairMember}$) conversion does not
+terminate: for $K=\code{Kappa}(\lambda x.\,x\in x)$ the term $K\in K$ rewrites to
+$\code{Set}(K)\wedge K\in K$ (\code{docs/COMPUTATION\_CONTRACT.md}). So no normalization theorem
+holds for the implemented conversion. The \emph{core} is the calculus of this article without
+these rewrites: $\beta$, projections, the recursors of $\Nat$, $\mathsf{List}$, $\mathsf{Sum}$,
+$\mathsf{Tree}$, transport at $\refl$, $\zeta$, and $\delta$ for the acyclic table of
+$\mathsf{DefPred}$/$\mathsf{DefOperator}$/$\mathsf{DefClass}$ (an acyclic $\delta$ can be
+unfolded away in advance). The core translates into the Calculus of Inductive Constructions with
+an impredicative $\Prop$ and predicative $\Type i$: $\Sigma$ over two propositions is a
+one-constructor inductive in $\Prop$ (its projections eliminate into $\Prop$ only), other
+$\Sigma$ are dependent pairs in $\Type{}$, $\Id$ is equality in $\Prop$ with transport its
+eliminator into $\Prop$, $\Nat$, lists, sums and trees are inductive types, and $\Set$, $\Class$
+and the constants of $\Sigma_0$ are axioms. The translation preserves typing and one-step
+reduction, so strong normalization of the core follows from that of CIC (taken from the
+literature, not proved here; $\eta$ is used by the checker as a conversion check, not as a
+reduction). \emph{Canonicity for $\Nat$}: a closed normal term of type $\Nat$ is a numeral,
+because a neutral term has a constant of $\Sigma_0$ at its head, and these have types built
+from $\Class$ and $\Prop$, whose eliminations never return data in $\Nat$ (propositions
+eliminate only into $\Prop$). Not covered: that the checker's fuel-bounded evaluation decides
+this conversion, and the full calculus with the membership rewrites.
 \item \textbf{Conditional relative-consistency programme.} If 1 and 2 are proved in
 ZFC with the above external hierarchy and the proposed class-model assumptions,
 consistency of that metatheory implies that no closed term checks against $\bot$
