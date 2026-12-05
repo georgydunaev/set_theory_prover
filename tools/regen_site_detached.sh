@@ -15,16 +15,18 @@
 # development is never frozen for it. The work happens in a separate testing folder,
 # /botworkspace/testing/, holding clones of set_theory_prover, foundations and
 # obeliskproofassistant.github.io that follow gitlab/main (the last pushed commits).
-# The worker, detached:
+# The worker, detached (order since 2026-12-05: publish first, test afterwards):
 #   1. waits for its turn (one run at a time; see POLY_LOCK below for memory);
 #   2. resets each clone to the newest gitlab/main;
-#   3. runs tools/verify_kernels.sh [--full], program/export_theory_db.ML and
-#      program/export_certificates_and_bundles.ML in the clone;
-#   4. runs tools/check_references.py and the site's link checker;
-#   5. if everything passed: commits the generated outputs (site generated/, foundations
-#      generated/; this repository holds none) as "Regenerate site from set_theory_prover
-#      <sha>" and pushes them to gitlab (rebasing over newer pushes). The working repositories
-#      in /botworkspace receive them with the usual pull.
+#   3. runs program/export_theory_db.ML and program/export_certificates_and_bundles.ML;
+#   4. runs tools/check_references.py and the site's link checker (a failure blocks publishing);
+#   5. commits the generated outputs (site generated/, foundations generated/) as "Regenerate
+#      site from set_theory_prover <sha>" and pushes them to gitlab (rebasing over newer
+#      pushes); the working repositories in /botworkspace receive them with the usual pull;
+#   6. runs tools/verify_kernels.sh [--full] (with >= 8 GiB of memory: alongside steps 3-5)
+#      and ends with "PASS" or "PUBLISHED ..., gate FAIL: <steps>" (fix at once).
+# Each launch also starts tools/publish_pdfs_detached.sh (the PDF lane: model articles and the
+# book, published within minutes; page testing/progress_pdf.html).
 # Nothing in /botworkspace/<repo> is read or locked, so editing and committing go on meanwhile.
 # Results: testing/runs/<run>/{status.txt,log.txt}, testing/runs/LATEST, testing/runs/history.log.
 # Check them at the start of the next step and report failures to the operator then.
@@ -44,6 +46,9 @@ if [ "${1:-}" = "--status" ]; then
   run="$(cat "${RUNS}/LATEST")"
   echo "run: ${run}"; cat "${run}/status.txt"
   [ -f "${run}/progress.txt" ] && echo "progress: $(cat "${run}/progress.txt")  (page: ${T}/progress.html)"
+  if [ -f "${RUNS}/LATEST_PDF" ]; then
+    pr="$(cat "${RUNS}/LATEST_PDF")"; echo "PDF lane: $(cat "${pr}/status.txt" 2>/dev/null)  (page: ${T}/progress_pdf.html)"
+  fi
   echo "history:"; tail -5 "${RUNS}/history.log" 2>/dev/null
   exit 0
 fi
@@ -61,7 +66,7 @@ if [ "${1:-}" = "--wait" ]; then
   echo "run: ${run}"; cat "${run}/status.txt"
   grep -E "FAIL$" "${run}/log.txt" 2>/dev/null | head -20
   grep -qE "^(PASS|SKIP)" "${run}/status.txt"
-  exit $?
+  exit $?   # "PUBLISHED ..., gate FAIL" exits 1: the gate failure is to be fixed at once
 fi
 
 if [ "${1:-}" = "--cancel" ]; then
@@ -117,6 +122,8 @@ if [ "${1:-}" != "--worker" ]; then
   echo "${RUN}" > "${RUNS}/LATEST"
   setsid nohup bash "${RUN}/worker.sh" --worker "${RUN}" "${MODE}" > "${RUN}/log.txt" 2>&1 < /dev/null &
   echo "started pid $! (${MODE}); status: bash tools/regen_site_detached.sh --status"
+  # [WHY] Operator 2026-12-05: PDFs follow each push at once; their lane needs no Poly/ML.
+  bash "$(dirname "$0")/publish_pdfs_detached.sh" | tail -1
   exit 0
 fi
 
@@ -188,18 +195,32 @@ if grep -q " ${SRC} ${MODE} PASS" "${RUNS}/history.log" 2>/dev/null \
 fi
 SHORT="${SRC}"
 
-status "RUNNING gate (${MODE}) on ${SHORT}"
+# [WHY] Operator 2026-12-05: generated pages are published as fast as possible, regardless of
+# the tests; the gate runs afterwards (or alongside, with >= 8 GiB) and gives the final status:
+# "PASS" or "PUBLISHED ..., gate FAIL" (to be fixed by a follow-up commit at once).
 # [WHY] #8189: --full also runs the slow unit tests (step 7, about 9 min) after the full load.
 GATE_LIMIT=900; [ "${MODE}" = "--full" ] && GATE_LIMIT=1800
-timeout "${GATE_LIMIT}" bash "${S}/tools/verify_kernels.sh" "${MODE}" || finish "FAIL gate" 1
+MEM_MAX="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)"
+GATE_PID=""
+if [ "${MEM_MAX}" = max ] || [ "${MEM_MAX}" -ge 8589934592 ]; then
+  echo "[$(date +%H:%M:%S)] memory ${MEM_MAX}: gate runs alongside the export"
+  timeout "${GATE_LIMIT}" bash "${S}/tools/verify_kernels.sh" "${MODE}" &
+  GATE_PID=$!
+fi
+run_gate() {   # sets GATE_OK
+  if [ -n "${GATE_PID}" ]; then wait "${GATE_PID}"; else
+    timeout "${GATE_LIMIT}" bash "${S}/tools/verify_kernels.sh" "${MODE}"; fi && GATE_OK=1 || GATE_OK=""
+}
+fail_publish() {   # a failure before publishing: still report the gate when it runs alongside
+  [ -n "${GATE_PID}" ] && { status "RUNNING gate (publishing failed: $1)"; run_gate; }
+  finish "FAIL $1" 1
+}
 
 status "RUNNING export on ${SHORT}"
 (cd "${S}/program" && timeout 900 poly -q --maxheap 3300 --use export_theory_db.ML </dev/null) \
-  || finish "FAIL export" 1
+  || fail_publish "export"
 (cd "${S}/program" && timeout 600 poly -q --maxheap 3300 --use export_certificates_and_bundles.ML </dev/null) \
-  || finish "FAIL bundle export" 1
-# [WHY] The remaining steps use little memory; let a foreground gate start now.
-exec 8>&-
+  || fail_publish "bundle export"
 
 status "RUNNING checks"
 CHECKS=ok
@@ -207,7 +228,7 @@ python3 "${S}/tools/check_references.py" --quiet || CHECKS="references flagged"
 python3 "${T}/obeliskproofassistant.github.io/tools/check_html_links.py" || CHECKS="${CHECKS}; links flagged"
 OTHER="$(git -C "${S}" status --porcelain)"
 [ -n "${OTHER}" ] && echo "${OTHER}" > "${RUN}/other_changes.txt"
-[ "${CHECKS}" = ok ] || finish "FAIL checks: ${CHECKS} (nothing committed)" 1
+[ "${CHECKS}" = ok ] || fail_publish "checks: ${CHECKS} (nothing committed)"
 
 status "RUNNING commit"
 MSG="Regenerate site from set_theory_prover ${SHORT} (${SUBJECT})"
@@ -227,9 +248,14 @@ commit_push() {   # <repo> <paths...>
   done
   COMMITTED="${COMMITTED} $(basename "${d}")@$(git -C "${d}" rev-parse --short HEAD)"
 }
-commit_push obeliskproofassistant.github.io generated || finish "FAIL commit/push site" 1
-commit_push foundations generated || finish "FAIL commit/push foundations" 1
-
+commit_push obeliskproofassistant.github.io generated || fail_publish "commit/push site"
+commit_push foundations generated || fail_publish "commit/push foundations"
 EXTRA=""
 [ -n "${OTHER}" ] && EXTRA=" (other files changed in the clone: other_changes.txt)"
+echo "[$(date +%H:%M:%S)] PUBLISHED ${SHORT}:${COMMITTED:- nothing to commit}"
+
+status "RUNNING gate (${MODE}) on ${SHORT}; published:${COMMITTED:- nothing to commit}"
+run_gate
+exec 8>&-
+[ -n "${GATE_OK}" ] || finish "PUBLISHED ${SHORT}:${COMMITTED:- nothing to commit}, gate FAIL: $(grep -E 'FAIL$' "${RUN}/log.txt" | grep -oE '^[0-9]+[a-z]*' | tr '\n' ' ')" 1
 finish "PASS ${SHORT}:${COMMITTED:- nothing to commit}${EXTRA}" 0

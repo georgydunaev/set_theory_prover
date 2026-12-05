@@ -24,7 +24,8 @@ import time
 
 WS = os.environ.get("OBELISK_WS", "/botworkspace")
 RUNS = os.path.join(WS, "testing", "runs")
-PHASES = ["sync", "gate", "export", "checks", "commit"]
+PHASES = ["sync", "export", "checks", "commit", "gate"]   # site run (publish first)
+PDF_PHASES = ["sync", "build", "commit"]                   # PDF lane (*-pdf runs)
 STEP_RE = re.compile(r"^(\d+[a-z]*)\. (.*?)\s*(PASS|FAIL)\s*$")
 
 
@@ -49,17 +50,21 @@ def steps_of(log):
     return out
 
 
-def phase_of(status):
+def phase_of(status, phases):
     s = status.lower()
-    if s.startswith(("pass", "fail", "skip", "cancel")):
+    if s.startswith(("pass", "fail", "skip", "cancel", "published")):
         return "done"
-    for p in PHASES:
+    if s.startswith("running gate"):
+        return "gate" if "gate" in phases else "build"
+    for p in phases:
         if p in s:
             return p
     return "waiting"
 
 
 def mode_of(run):
+    if run.rstrip("/").endswith("-pdf"):
+        return "pdf"
     log = read(os.path.join(run, "log.txt"))
     if "--full" in read(os.path.join(run, "status.txt")) or "(--full)" in log:
         return "--full"
@@ -89,7 +94,8 @@ def render(run):
     status = read(os.path.join(run, "status.txt")).strip() or "?"
     log = read(os.path.join(run, "log.txt"))
     mode = mode_of(run)
-    phase = phase_of(status)
+    phases = PDF_PHASES if mode == "pdf" else PHASES
+    phase = phase_of(status, phases)
     steps = steps_of(log)
     pj = os.path.join(run, "progress.json")
     state = json.loads(read(pj, "{}") or "{}")
@@ -130,7 +136,11 @@ def render(run):
     if ref:
         ref_ids = [s[0] for s in steps_of(read(os.path.join(ref, "log.txt")))]
         rst = json.loads(read(os.path.join(ref, "progress.json"), "{}") or "{}")
+        # the gate ended at the export (old order) or at the end of the run (publish first)
+        last_seen = max(rst.get("seen", {}).values() or [0])
         ref_end = rst.get("phases", {}).get("export")
+        if not ref_end or ref_end < last_seen:
+            ref_end = rst.get("end")
         if rst and not rst.get("post_hoc"):
             ref_dur = durations(rst, ref_ids, ref_end)
             if sum(ref_dur.values()) < 60:
@@ -145,25 +155,22 @@ def render(run):
     else:
         gate_pct = 100.0 * len(done_ids & set(total_ids)) / max(1, len(total_ids))
         remaining = None
-    phase_idx = {"waiting": 0, "sync": 0, "gate": 1, "export": 2, "checks": 3, "commit": 4, "done": 5}
+    phase_idx = {"waiting": -1, "done": len(phases)}
+    phase_idx.update({p: i for i, p in enumerate(phases)})
     k = phase_idx[phase]
-    # overall: gate 80 %, export 15 %, checks + commit 5 %
-    if k <= 0:
-        overall = 0.0
-    elif k == 1:
-        overall = 0.8 * gate_pct
-    elif k == 2:
-        overall = 80.0
-    elif k <= 4:
-        overall = 95.0
-    else:
+    # overall: site run export 25 %, checks 3 %, commit 2 %, gate 70 %; PDF lane 5/85/10 %
+    weights = {"sync": 0, "export": 25, "checks": 3, "commit": 2, "gate": 70, "build": 85}
+    if mode == "pdf":
+        weights.update(sync=5, commit=10)
+    overall = float(sum(weights[p] for p in phases[:max(k, 0)]))
+    if phase == "gate":
+        overall += weights["gate"] * gate_pct / 100.0
+    if phase == "done":
         overall = 100.0
-    if phase == "done" and not status.startswith("PASS"):
-        overall = min(overall, 99.0) if not status.startswith("SKIP") else 100.0
     elapsed = (state.get("end") or now) - state["start"]
     eta = ""
-    if remaining is not None and k == 1:
-        eta = " ETA %d min (gate) + export ~7 min" % round(remaining / 60)
+    if remaining is not None and phase == "gate":
+        eta = " ETA gate %d min" % round(remaining / 60)
     fails = [(sid, t) for sid, t, r in steps if r == "FAIL"]
     running = [(sid, t) for sid, t, r in steps if r is None]
     line = "%3.0f%%  %s  elapsed %d min%s%s" % (
@@ -218,16 +225,16 @@ pre .f{color:#f87171;font-weight:700}
 %s<div class="phases">%s</div><h2 style="font-size:1rem">Gate steps</h2>%s
 <table>%s</table><h2 style="font-size:1rem">Log (last 150 lines)</h2><pre>%s</pre></body></html>
 """ % (refresh, overall, html.escape(status), html.escape(os.path.basename(run)), mode,
-       html.escape(status), elapsed // 60, html.escape(eta), html.escape(os.path.basename(ref) if ref else "none"),
+       html.escape(status) + ("" if mode == "pdf" else (" &middot; <b>published</b>" if ("published" in status.lower() or status.startswith("PASS")) else "")), elapsed // 60, html.escape(eta), html.escape(os.path.basename(ref) if ref else "none"),
        time.strftime("%H:%M:%S"), bar(overall),
        "".join('<span class="%s">%s</span>' % ("done" if phase_idx[p] < k else ("cur" if phase_idx[p] == k else ""), p)
-               for p in PHASES),
+               for p in phases),
        bar(gate_pct), "".join(rows), tail_html)
     out = os.path.join(run, "progress.html")
     with open(out + ".tmp", "w", encoding="utf-8") as f:
         f.write(page)
     os.replace(out + ".tmp", out)
-    latest = os.path.join(WS, "testing", "progress.html")
+    latest = os.path.join(WS, "testing", "progress_pdf.html" if mode == "pdf" else "progress.html")
     with open(latest + ".tmp", "w", encoding="utf-8") as f:
         f.write(page)
     os.replace(latest + ".tmp", latest)

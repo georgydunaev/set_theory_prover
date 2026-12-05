@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# set_theory_prover/tools/publish_pdfs_detached.sh -- the PDF lane: rebuild and publish the PDFs
+# of the site from the latest gitlab/main, detached, without waiting for any test.
+#
+#   bash tools/publish_pdfs_detached.sh            # start (returns at once)
+#   bash tools/publish_pdfs_detached.sh --force    # rebuild all PDFs even if no source changed
+#
+# Builds, in its own clones under /botworkspace/testing/pdf/ (never edit there):
+#   set_theory_prover/docs/models/mktd{1,2}_model.tex -> site articles/   (tools/build_models.sh)
+#   foundations/001_foundations.tex                   -> site foundations.pdf (pdflatex, biber)
+# only when its sources changed since the last published build (testing/pdf/stamps), then
+# commits and pushes the PDFs to obeliskproofassistant.github.io on gitlab.
+# Runs: testing/runs/<time>-pdf/{status.txt,log.txt}; progress page testing/progress_pdf.html.
+# Started by tools/regen_site_detached.sh on every launch, so PDFs follow each push.
+#
+# [WHY] Operator 2026-12-05: PDFs and generated pages must appear as fast as possible,
+# regardless of the tests. LaTeX needs no Poly/ML, so this lane never takes testing/poly.lock
+# and runs alongside the site run; it has its own lock (testing/pdf.lock).
+set -u
+WS="${OBELISK_WS:-/botworkspace}"
+T="${WS}/testing"
+P="${T}/pdf"
+RUNS="${T}/runs"
+REPOS=(set_theory_prover foundations obeliskproofassistant.github.io)
+SITE_NAME=obeliskproofassistant.github.io
+
+if [ "${1:-}" != "--worker" ]; then
+  FORCE=""; [ "${1:-}" = "--force" ] && FORCE=--force
+  for r in "${REPOS[@]}"; do
+    git -C "${WS}/${r}" remote get-url gitlab >/dev/null 2>&1 \
+      || { echo "publish_pdfs_detached: ${WS}/${r} has no gitlab remote; nothing started" >&2; exit 1; }
+  done
+  mkdir -p "${RUNS}" "${P}"
+  RUN="${RUNS}/$(date +%Y%m%d-%H%M%S)-pdf"
+  mkdir -p "${RUN}"
+  cp "$0" "${RUN}/worker.sh"
+  cp "$(dirname "$0")/run_progress.py" "${RUN}/run_progress.py" 2>/dev/null
+  echo "QUEUED pdf" > "${RUN}/status.txt"
+  echo "${RUN}" > "${RUNS}/LATEST_PDF"
+  setsid nohup bash "${RUN}/worker.sh" --worker "${RUN}" "${FORCE}" > "${RUN}/log.txt" 2>&1 < /dev/null &
+  echo "PDF lane started (${RUN}); page: ${T}/progress_pdf.html"
+  exit 0
+fi
+
+RUN="$2"; FORCE="${3:-}"
+cd "${P}" || exit 1
+status() { echo "$*" > "${RUN}/status.txt"; echo "[$(date +%H:%M:%S)] $*"; }
+finish() {
+  status "$1"
+  echo "$(date -Is) - pdf $1 ${RUN}" >> "${RUNS}/history.log"
+  [ -n "${PROGRESS_PID:-}" ] && kill "${PROGRESS_PID}" 2>/dev/null
+  python3 "${RUN}/run_progress.py" "${RUN}" >/dev/null 2>&1
+  exit "$2"
+}
+PROGRESS_PID=""
+if [ -f "${RUN}/run_progress.py" ]; then
+  ( while kill -0 $$ 2>/dev/null; do
+      python3 "${RUN}/run_progress.py" "${RUN}" >/dev/null 2>&1; sleep 5
+    done ) &
+  PROGRESS_PID=$!
+fi
+
+exec 7>"${T}/pdf.lock"
+status "WAITING for the previous PDF run"
+flock 7
+
+status "RUNNING sync with gitlab/main"
+for r in "${REPOS[@]}"; do
+  d="${P}/${r}"
+  if [ ! -d "${d}/.git" ]; then
+    url="$(git -C "${WS}/${r}" remote get-url gitlab)"
+    # [WHY] The site repository is large (~260 MB); borrow objects from the site run's clone.
+    timeout 600 git clone -q --origin gitlab --reference-if-able "${T}/${r}" "${url}" "${d}" \
+      || finish "FAIL clone ${r}" 1
+    for k in user.name user.email; do
+      git -C "${d}" config "${k}" "$(git -C "${WS}/${r}" config --get "${k}")"
+    done
+  fi
+  git -C "${d}" config merge.generated.name "generated output: take the new version"
+  git -C "${d}" config merge.generated.driver "cp %B %A"
+  timeout 120 git -C "${d}" fetch -q gitlab main || finish "FAIL fetch ${r}" 1
+  git -C "${d}" checkout -q -f -B main gitlab/main && git -C "${d}" reset -q --hard gitlab/main \
+    && git -C "${d}" clean -q -fdx -e build || finish "FAIL reset ${r}" 1
+done
+
+STAMPS="${P}/stamps"; touch "${STAMPS}"
+stamp() { awk -v k="$1" '$1==k{print $2}' "${STAMPS}"; }
+changed() {   # <key> <repo> <paths...>: true if <paths> changed since the stamped commit
+  local key="$1" repo="$2"; shift 2
+  local old; old="$(stamp "${key}")"
+  [ -n "${FORCE}" ] || [ -z "${old}" ] && return 0
+  git -C "${P}/${repo}" cat-file -e "${old}^{commit}" 2>/dev/null || return 0
+  ! git -C "${P}/${repo}" diff --quiet "${old}" HEAD -- "$@"
+}
+S_SHA="$(git -C "${P}/set_theory_prover" rev-parse --short HEAD)"
+F_SHA="$(git -C "${P}/foundations" rev-parse --short HEAD)"
+SITE="${P}/${SITE_NAME}"
+BUILT=""; NEW_STAMPS=()
+
+if changed models set_theory_prover docs/models tools/build_models.sh; then
+  status "RUNNING build model articles (set_theory_prover ${S_SHA})"
+  timeout 300 bash "${P}/set_theory_prover/tools/build_models.sh" --publish || finish "FAIL build model articles" 1
+  BUILT="${BUILT} models@${S_SHA}"; NEW_STAMPS+=("models ${S_SHA}")
+fi
+
+CORE=program/newchecker/01_core_ast.ML
+C_SHA="$(git -C "${P}/set_theory_prover" log -1 --format=%h -- "${CORE}")"
+if changed book foundations . || changed bookcore set_theory_prover "${CORE}"; then
+  # [WHY] 010_logic.tex lists ../set_theory_prover/program/CONTENT.ML (ignored, generated):
+  # the kernel datatypes between the "TO PDF PART" markers, the rule of
+  # program/newchecker/10_pdf_generator.ML. 2026-12-05: the hand-built book still listed a
+  # stale CONTENT.ML extracted from the archived experiments/demo_newchecker.ML.
+  sed -n '/^(\*\*\* TO PDF PART BEGIN \*\*\*)/,/^(\*\*\* TO PDF PART END \*\*\*)/p' \
+    "${P}/set_theory_prover/${CORE}" > "${P}/set_theory_prover/program/CONTENT.ML"
+  [ -s "${P}/set_theory_prover/program/CONTENT.ML" ] || finish "FAIL no TO PDF PART markers in ${CORE}" 1
+  status "RUNNING build foundations book (foundations ${F_SHA})"
+  OUT="${RUN}/book"; mkdir -p "${OUT}"
+  pass() { (cd "${P}/foundations" && timeout 300 pdflatex -interaction=nonstopmode \
+             -output-directory="${OUT}" 001_foundations.tex >/dev/null) || true; echo "  pdflatex pass done"; }
+  pass
+  (cd "${OUT}" && BIBINPUTS="${P}/foundations" timeout 120 biber -q 001_foundations) || echo "  biber failed"
+  pass; pass
+  [ -s "${OUT}/001_foundations.pdf" ] || { tail -30 "${OUT}/001_foundations.log"; finish "FAIL build foundations book" 1; }
+  grep -E "^! " "${OUT}/001_foundations.log" | sort | uniq -c | head -10
+  cp "${OUT}/001_foundations.pdf" "${SITE}/foundations.pdf"
+  rm -rf "${OUT}"
+  BUILT="${BUILT} book@${F_SHA}"; NEW_STAMPS+=("book ${F_SHA}" "bookcore ${C_SHA}")
+fi
+
+[ -n "${BUILT}" ] || finish "SKIP PDFs: sources unchanged (set_theory_prover ${S_SHA}, foundations ${F_SHA})" 0
+
+status "RUNNING commit PDFs"
+MSG="PDFs rebuilt:${BUILT} (PDF lane)"
+git -C "${SITE}" add -A -- foundations.pdf articles || finish "FAIL commit PDFs" 1
+if ! git -C "${SITE}" diff --cached --quiet; then
+  git -c commit.gpgsign=false -C "${SITE}" commit -q -m "${MSG}" || finish "FAIL commit PDFs" 1
+  ok=""
+  for i in 1 2 3; do
+    timeout 120 git -C "${SITE}" push -q gitlab HEAD:main && { ok=1; break; }
+    # [WHY] The site run may have pushed generated files meanwhile; our commit touches only PDFs.
+    timeout 120 git -c commit.gpgsign=false -C "${SITE}" pull -q --rebase gitlab main \
+      || { git -C "${SITE}" rebase --abort >/dev/null 2>&1; break; }
+  done
+  [ -n "${ok}" ] || finish "FAIL push PDFs" 1
+fi
+for s in "${NEW_STAMPS[@]}"; do
+  k="${s%% *}"; grep -v "^${k} " "${STAMPS}" > "${STAMPS}.tmp"; echo "${s}" >> "${STAMPS}.tmp"; mv "${STAMPS}.tmp" "${STAMPS}"
+done
+finish "PASS PDFs:${BUILT} -> ${SITE_NAME}@$(git -C "${SITE}" rev-parse --short HEAD)" 0
