@@ -2850,8 +2850,15 @@ fun outline_rows () : (string * string * string * string * string) list =
     val lems = List.filter (fn (l, _) => not (isEntry l)) (DefGen.lemmas ())
     fun lemRow (i, (label, th)) =
       let
+        (* [WHY] Thm.Stmt_Expression is a Stmt.Expression term, not a pair: the
+           conclusion is the quoted formula in ApStmt (theory, context, conclusion),
+           as in newchecker/09_entries.ML; other shapes print the whole statement. *)
+        val se = Thm.Stmt_Expression th
         val fm = with_show_types false (fn () =>
-                   (Truth.Expression.dStr dStr_init (#2 (Thm.Stmt_Expression th))) handle _ => "")
+                   (case se of
+                      EInject (HA (ApStmt (_, _, EInject (HQuote c)))) =>
+                        Truth.Expression.dStr dStr_init c
+                    | _ => Stmt.Expression.dStr dStr_init se) handle _ => "")
       in
         ("L." ^ Int.toString i, "Lem", label, fm, "")
       end

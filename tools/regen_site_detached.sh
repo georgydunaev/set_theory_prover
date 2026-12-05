@@ -23,7 +23,9 @@
 #   5. commits the generated outputs (site generated/, foundations generated/) as "Regenerate
 #      site from set_theory_prover <sha>" and pushes them to gitlab (rebasing over newer
 #      pushes); the working repositories in /botworkspace receive them with the usual pull;
-#   6. runs tools/verify_kernels.sh [--full] (with >= 8 GiB of memory: alongside steps 3-5)
+#   6. runs tools/verify_kernels.sh [--full] (with >= 8 GiB of memory: alongside steps 3-5);
+#      after a PASS it publishes generated/KERNEL_PASS.json in a second commit (step 3 ran with
+#      the kernel gate bypassed when no pass for HEAD existed yet)
 #      and ends with "PASS" or "PUBLISHED ..., gate FAIL: <steps>" (fix at once).
 # Each launch also starts tools/publish_pdfs_detached.sh (the PDF lane: model articles and the
 # book, published within minutes; page testing/progress_pdf.html).
@@ -216,8 +218,14 @@ fail_publish() {   # a failure before publishing: still report the gate when it 
   finish "FAIL $1" 1
 }
 
-status "RUNNING export on ${SHORT}"
-(cd "${S}/program" && timeout 900 poly -q --maxheap 3300 --use export_theory_db.ML </dev/null) \
+# [WHY] Publish first: the exporter refuses to run without a kernel pass for HEAD, which only
+# the gate produces. Without one yet, export with the gate bypassed (no KERNEL_PASS.json is
+# published then) and publish the certificate after the gate passes (below).
+EXPORT_ENV=""
+(cd "${S}/program" && python3 ../tools/kernel_pass.py validate >/dev/null 2>&1) \
+  || EXPORT_ENV="OBELISK_SKIP_KERNEL_GATE=1"
+status "RUNNING export on ${SHORT}${EXPORT_ENV:+ (kernel pass after the gate)}"
+(cd "${S}/program" && env ${EXPORT_ENV} timeout 900 poly -q --maxheap 3300 --use export_theory_db.ML </dev/null) \
   || fail_publish "export"
 (cd "${S}/program" && timeout 600 poly -q --maxheap 3300 --use export_certificates_and_bundles.ML </dev/null) \
   || fail_publish "bundle export"
@@ -257,5 +265,17 @@ echo "[$(date +%H:%M:%S)] PUBLISHED ${SHORT}:${COMMITTED:- nothing to commit}"
 status "RUNNING gate (${MODE}) on ${SHORT}; published:${COMMITTED:- nothing to commit}"
 run_gate
 exec 8>&-
+# [WHY] The certificate certifies the gate that just ran; it is a separate commit because the
+# pages were published before the gate.
+if [ -n "${GATE_OK}" ] && [ -n "${EXPORT_ENV}" ]; then
+  KP="${T}/obeliskproofassistant.github.io/generated/KERNEL_PASS.json"
+  MSG="Kernel pass certificate for set_theory_prover ${SHORT}"
+  if (cd "${S}/program" && python3 ../tools/kernel_pass.py publish "${KP}"); then
+    commit_push obeliskproofassistant.github.io generated/KERNEL_PASS.json \
+      || EXTRA="${EXTRA} (KERNEL_PASS.json not pushed)"
+  else
+    EXTRA="${EXTRA} (kernel pass not valid after the gate; KERNEL_PASS.json not published)"
+  fi
+fi
 [ -n "${GATE_OK}" ] || finish "PUBLISHED ${SHORT}:${COMMITTED:- nothing to commit}, gate FAIL: $(grep -E 'FAIL$' "${RUN}/log.txt" | grep -oE '^[0-9]+[a-z]*' | tr '\n' ' ')" 1
 finish "PASS ${SHORT}:${COMMITTED:- nothing to commit}${EXTRA}" 0
