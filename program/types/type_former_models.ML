@@ -224,6 +224,39 @@ in
       allI vG (allI vx (allI vy (impI (impI (DefGen.iff_intro toG toP)))))
     end
 
+  (* #8158 regression: purity rejects a graph with a member that is no pair of sets
+     (e.g. G with a non-pair object adjoined), so purity is never obtained for free:
+     |- forall G t. t in G -> (forall a b. Set a -> Set b -> ~(t = (a, b))) -> ~PureGraph(G) *)
+  val thm_pure_graph_rejects_nonpair : Thm =
+    let
+      val G = EVar vG
+      val t = EVar vt
+      fun neg f = EInject (HP (TpNeg f))
+      val notPair = Fa va (Fa vb (Impl (EInject (HPSet (EVar va)))
+                                (Impl (EInject (HPSet (EVar vb))) (neg (Eq t (pr (EVar va, EVar vb)))))))
+      val gl = [pureGraphP G, notPair, In t G]
+      val thEx = use (allE (fwd (unf def_pure_graph_cert [G]) (hyp gl (pureGraphP G))) [t])
+                     (hyp gl (In t G))
+      val w1 = DefGen.fresh_var ()
+      val w2 = DefGen.fresh_var ()
+      val bot =
+        exE_as w1 thEx (fn h1 =>
+          let val g1 = h1 :: gl
+          in
+            exE_as w2 (hyp g1 h1) (fn h2 =>
+              let
+                val g2 = h2 :: g1
+                val hh = hyp g2 h2
+                val n = use (use (allE (hyp g2 notPair) [EVar w1, EVar w2]) (andE1 hh))
+                            (andE1 (andE2 hh))
+              in
+                negE n (andE2 (andE2 hh))
+              end)
+          end)
+    in
+      allI vG (allI vt (impI (impI (negI bot))))
+    end
+
   (* |- forall A B. pr1((A, B)) = A  /\  pr2((A, B)) = B      (from 3.77, 3.78) *)
   val thm_projections_of_pair : Thm =
     let
@@ -451,6 +484,258 @@ in
       val th_u = allI z (impI th_zb)
     in
       use thE (andI th_xb (andI th_bset th_u))
+    end
+
+  (* ================= family extensionality (#8158) =================
+     |- forall F G. Family(F) -> Family(G) -> PureGraph(F) -> PureGraph(G) -> Dom(F) = Dom(G)
+                    -> (forall x. x in Dom(F) -> F(x) = G(x)) -> F = G
+     At a point a of the domain the value is a set or a proper class.  Set: concentration gives
+     exactly one pair (a, y) in F and F(a) = y.  Proper: flatness makes every second component a
+     singleton {c}, and F(a) = U{ s | (a, s) in F } gives (a, {c}) in F iff c in F(a).  Either way
+     the pairs at a are determined by F(a); purity removes members that are no pairs.
+     [WHY] Dom(F) = Dom(G) is a hypothesis: outside the domain F(x) is V, and a flat family may
+     have the value V inside it ({(0, {c}) | c set} against the empty family).  Function and
+     class-function extensionality are instances. *)
+  fun eu_parts thEU =
+    let
+      val (yv, phi) =
+        case concl thEU of
+            EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (yv, _), ph))))) => (yv, ph)
+          | _ => err "eu_parts"
+      val th = fwd (Thm.BinderDef "DefExistsUnique" yv phi []) thEU
+      val zv = DefGen.fresh_var ()
+      val amoU = fwd (Thm.BinderDef "DefAtMostOne" yv phi [zv]) (andE2 th)
+      fun amo t1 t2 th1 th2 = use (allE amoU [t1, t2]) (andI th1 th2)
+    in
+      (andE1 th, amo)
+    end
+
+  (* gl |- (x, b) in F,  gl |- b set,  amo (at most one y with (x, y) in F)  ==>  gl |- F(x) = b *)
+  fun eval_at th_xb amo th_bset =
+    let
+      val (pxb, f) = dest_in (concl th_xb)
+      val (x, b) = dest_pair pxb
+      val gl = gl_of th_xb
+      val thE = allE eval_l [f, x, b]
+      val (z, _) = dest_fora (#2 (dest_and (#2 (dest_and (#1 (dest_impl (concl thE)))))))
+      val hz = In (pr (x, EVar z)) f
+      val g3 = hz :: gl
+      val th_zb = eqSym (amo b (EVar z) (lift g3 th_xb) (hyp g3 hz))
+    in
+      use thE (andI th_xb (andI th_bset (allI z (impI th_zb))))
+    end
+
+  (* gl |- (x, s) in F  ==>  (gl |- F(x) = U K, U K, K, |- U K = UK', UK')  with K = { s | (x, s) in F } *)
+  fun val_union th_pair =
+    let
+      val (pxs, F) = dest_in (concl th_pair)
+      val (x, s) = dest_pair pxs
+      val gl = gl_of th_pair
+      val th_val = lift gl (unf def_value_at_arg_cert [F, x])
+      val (c, eThen, eElse) =
+        case #2 (dest_eq (concl th_val)) of EIf (p, a, b) => (p, a, b) | _ => err "val_union: not IF"
+      val th_if = use (CondFromCompr.if_true c eThen eElse) (exI c s th_pair)
+      val K = case eThen of EInject h__ => (case destCHUnion h__ of SOME k => k | NONE => err "val_union") | _ => err "val_union"
+      val th_un = unf def_unary_union_cert [K]
+      val (_, UK) = dest_eq (concl th_un)
+    in
+      (eqTrans th_val th_if, eThen, K, th_un, UK)
+    end
+
+  (* c in s, s set, (x, s) in F  ==>  c in F(x) *)
+  fun into_val (thV, eThen, K, th_un, UK) th_pair th_sset th_cs =
+    let
+      val (c, s) = dest_in (concl th_cs)
+      val (_, F) = dest_in (concl th_pair)
+      val (x, _) = dest_pair (#1 (dest_in (concl th_pair)))
+      val th_sK = bwd (kappa_iff K s) (andI th_sset th_pair)
+      val th_k = kappa_iff UK c
+      val (_, rk) = dest_iff (concl th_k)
+      val (_, exf) = dest_and rk
+      val th_inUK = bwd th_k (andI (in_set th_cs) (exI exf s (andI th_sK th_cs)))
+      val th_then = rw (eqSym th_un) (In c eThen) th_inUK
+    in
+      rw (eqSym thV) (In c (app (F, x))) th_then
+    end
+
+  (* gl |- c in F(x)  ==>  k g s (s set) ((x, s) in F) (c in s)  for a fresh s *)
+  fun out_of_val (thV, eThen, K, th_un, UK) th_c k =
+    let
+      val (c, _) = dest_in (concl th_c)
+      val gl = gl_of th_c
+      val th1 = rw (lift gl thV) (In c eThen) th_c
+      val th2 = rw th_un (In c UK) th1
+      val th_ex = andE2 (fwd (kappa_iff UK c) th2)
+      val w = DefGen.fresh_var ()
+    in
+      exE_as w th_ex (fn h =>
+        let
+          val g = h :: gl
+          val th_h = hyp g h
+          val th_wK = andE1 th_h
+          val (tw, _) = dest_in (concl th_wK)
+          val th_m = fwd (kappa_iff K tw) th_wK
+        in
+          k g tw (andE1 th_m) (andE2 th_m) (andE2 th_h)
+        end)
+    end
+
+  (* gl |- PureGraph(X),  gl |- (p, q) in X  ==>  k g (p set) (q set) *)
+  fun pure_comps thPure thPair k =
+    let
+      val (pq, X) = dest_in (concl thPair)
+      val (p, q) = dest_pair pq
+      val gl = gl_of thPair
+      val thEx = use (allE (fwd (unf def_pure_graph_cert [X]) thPure) [pq]) thPair
+      val w1 = DefGen.fresh_var ()
+      val w2 = DefGen.fresh_var ()
+    in
+      exE_as w1 thEx (fn h1 =>
+        let val g1 = h1 :: gl
+        in
+          exE_as w2 (hyp g1 h1) (fn h2 =>
+            let
+              val g2 = h2 :: g1
+              val hh = hyp g2 h2
+              val inj = use (allE opair_inj_l [p, q, EVar w1, EVar w2]) (andE2 (andE2 hh))
+              val setP = rw (eqSym (andE1 inj)) (EInject (HPSet p)) (andE1 hh)
+              val setQ = rw (eqSym (andE2 inj)) (EInject (HPSet q)) (andE1 (andE2 hh))
+            in
+              k g2 setP setQ
+            end)
+        end)
+    end
+
+  fun properIff t = allE (Thm.ProperClassDef (LVariable_id vK)) [t]
+
+  (* gl |- (a, b) in X  ==>  gl |- (a, b) in Y, from the family, purity, domain and value hypotheses *)
+  fun family_dir X Y famX famY pureX pureY domXY valXY thPair =
+    pure_comps pureX thPair (fn g => fn setA => fn setB =>
+      let
+        val L = lift g
+        val thP = L thPair
+        val (a, b) = dest_pair (#1 (dest_in (concl thPair)))
+        val thDomIff = elem def_big_domain_cert [X] a
+        val (_, drhs) = dest_iff (concl thDomIff)
+        val (_, exfm) = dest_and drhs
+        val aDomX = bwd thDomIff (andI setA (exI exfm b thP))
+        val thV = use (allE (L valXY) [a]) aDomX
+        val aDomY = rw (L domXY) (In a (dom Y)) aDomX
+        val famXp = fwd (unf def_family_cert [X]) (L famX)
+        val famYp = fwd (unf def_family_cert [Y]) (L famY)
+        val Xa = app (X, a)
+        val Ya = app (Y, a)
+        val setXa = EInject (HPSet Xa)
+        (* the value is a set *)
+        val g1 = setXa :: g
+        val L1 = lift g1
+        val hS = hyp g1 setXa
+        val (_, amoX) = eu_parts (use (use (allE (fwd (unf def_has_concentrated_cert [X]) (L1 (andE1 famXp))) [a]) (L1 aDomX)) hS)
+        val Xa_b = eval_at (L1 thP) amoX (L1 setB)
+        val setYa = rw (L1 thV) (EInject (HPSet Ya)) hS
+        val (exY, amoY) = eu_parts (use (use (allE (fwd (unf def_has_concentrated_cert [Y]) (L1 (andE1 famYp))) [a]) (L1 aDomY)) setYa)
+        val wv = DefGen.fresh_var ()
+        val setCase =
+          exE_as wv exY (fn h =>
+            let
+              val g2 = h :: g1
+              val pw = hyp g2 h
+            in
+              pure_comps (lift g2 (L pureY)) pw (fn g3 => fn _ => fn setW =>
+                let
+                  val pw3 = lift g3 pw
+                  val Ya_w = eval_at pw3 amoY setW
+                  val b_w = eqTrans (eqSym (lift g3 Xa_b)) (eqTrans (lift g3 thV) Ya_w)
+                in
+                  rw (eqSym b_w) (In (pr (a, b)) Y) pw3
+                end)
+            end)
+        (* the value is a proper class *)
+        fun neg f = EInject (HP (TpNeg f))
+        val n1 = neg setXa :: g
+        val hN = hyp n1 (neg setXa)
+        val propX = bwd (properIff Xa) hN
+        val sgB = use (allE (use (use (allE (fwd (unf def_flat_cert [X]) (lift n1 (andE2 famXp))) [a]) (lift n1 aDomX)) propX) [b])
+                      (lift n1 thP)
+        val (exB, amoB) = eu_parts (fwd (unf def_is_singleton_cert [b]) sgB)
+        val cv = DefGen.fresh_var ()
+        val propCase =
+          exE_as cv exB (fn h =>
+            let
+              val g2 = h :: n1
+              val cb = hyp g2 h
+              val (c, _) = dest_in h
+              val vuX = val_union (lift g2 thP)
+              val cX = into_val vuX (lift g2 thP) (lift g2 setB) cb
+              val cY = rw (lift g2 thV) (In c Ya) cX
+              val domYw = andE2 (fwd (elem def_big_domain_cert [Y] a) (lift g2 aDomY))
+              val vv = DefGen.fresh_var ()
+            in
+              exE_as vv domYw (fn hv =>
+                let
+                  val g3 = hv :: g2
+                  val vuY = val_union (hyp g3 hv)
+                in
+                  out_of_val vuY (lift g3 cY) (fn g4 => fn s => fn _ => fn thPairS => fn thCinS =>
+                    let
+                      val nY = rw (lift g4 thV) (neg (EInject (HPSet Ya))) (lift g4 hN)
+                      val propY = bwd (properIff Ya) nY
+                      val sgS = use (allE (use (use (allE (fwd (unf def_flat_cert [Y]) (lift g4 (andE2 famYp))) [a])
+                                                    (lift g4 aDomY)) propY) [s]) thPairS
+                      val (_, amoS) = eu_parts (fwd (unf def_is_singleton_cert [s]) sgS)
+                      val u = DefGen.fresh_var ()
+                      val eu = EVar u
+                      val gs = In eu s :: g4
+                      val e1 = amoS eu c (hyp gs (In eu s)) (lift gs thCinS)
+                      val sub1 = subI s b u (rw (eqSym e1) (In eu b) (lift gs cb))
+                      val gb = In eu b :: g4
+                      val e2 = amoB eu c (hyp gb (In eu b)) (lift gb cb)
+                      val sub2 = subI b s u (rw (eqSym e2) (In eu s) (lift gb thCinS))
+                    in
+                      rw (eqI sub1 sub2) (In (pr (a, b)) Y) thPairS
+                    end)
+                end)
+            end)
+      in
+        cases g setXa setCase propCase
+      end)
+
+  val thm_family_ext : Thm =
+    let
+      val F = EVar vF
+      val G = EVar vG
+      fun famP t = EInject (HPFamily t)
+      val x = EVar vx
+      val valFG = Fa vx (Impl (In x (dom F)) (Eq (app (F, x)) (app (G, x))))
+      val domFG = Eq (dom F) (dom G)
+      val gl = [valFG, domFG, pureGraphP G, pureGraphP F, famP G, famP F]
+      fun h f = hyp gl f
+      val domGF = eqSym (h domFG)
+      val valGF =
+        let
+          val gx = In x (dom G) :: gl
+          val xF = rw (eqSym (lift gx domGF)) (In x (dom F)) (hyp gx (In x (dom G)))
+        in
+          allI vx (impI (eqSym (use (allE (lift gx (h valFG)) [x]) xF)))
+        end
+      (* [WHY] the unfolded definitions bind a and b: the two directions are proved for fresh
+         p, q and renamed to a, b at the end, so no instance captures a variable. *)
+      val pv = DefGen.fresh_var ()
+      val qv = DefGen.fresh_var ()
+      val pab = pr (EVar pv, EVar qv)
+      val gF = In pab F :: gl
+      val toG = impI (family_dir F G (lift gF (h (famP F))) (lift gF (h (famP G)))
+                        (lift gF (h (pureGraphP F))) (lift gF (h (pureGraphP G)))
+                        (lift gF (h domFG)) (lift gF (h valFG)) (hyp gF (In pab F)))
+      val gG = In pab G :: gl
+      val toF = impI (family_dir G F (lift gG (h (famP G))) (lift gG (h (famP F)))
+                        (lift gG (h (pureGraphP G))) (lift gG (h (pureGraphP F)))
+                        (lift gG domGF) (lift gG valGF) (hyp gG (In pab G)))
+      val samePQ = allI pv (allI qv (DefGen.iff_intro toG toF))
+      val same = allI va (allI vb (allE samePQ [EVar va, EVar vb]))
+      val th = use (use (use (allE thm_pure_graph_ext [F, G]) (h (pureGraphP F))) (h (pureGraphP G))) same
+    in
+      allI vF (allI vG (impI (impI (impI (impI (impI (impI th)))))))
     end
 
   (* gl |- f in Pi(B)  ==>  (f set, f c= Sigma(B), total, single-valued) *)
@@ -844,6 +1129,11 @@ end;
 val thm_projections_of_pair = DefGen.verify "thm_projections_of_pair" TypeFormerModels.thm_projections_of_pair;
 val thm_sigma_pair = DefGen.verify "thm_sigma_pair" TypeFormerModels.thm_sigma_pair;
 val thm_sigma_proj = DefGen.verify "thm_sigma_proj" TypeFormerModels.thm_sigma_proj;
+val thm_pure_graph_ext = DefGen.verify "thm_pure_graph_ext" TypeFormerModels.thm_pure_graph_ext;
+val thm_pure_part_pure = DefGen.verify "thm_pure_part_pure" TypeFormerModels.thm_pure_part_pure;
+val thm_pure_part_pairs = DefGen.verify "thm_pure_part_pairs" TypeFormerModels.thm_pure_part_pairs;
+val thm_family_ext = DefGen.verify "thm_family_ext" TypeFormerModels.thm_family_ext;
+val thm_pure_graph_rejects_nonpair = DefGen.verify "thm_pure_graph_rejects_nonpair" TypeFormerModels.thm_pure_graph_rejects_nonpair;
 val thm_eval_unique_pair = DefGen.verify "thm_eval_unique_pair" TypeFormerModels.thm_eval_unique_pair;
 val thm_pi_app = DefGen.verify "thm_pi_app" TypeFormerModels.thm_pi_app;
 val thm_pi_lambda = DefGen.verify "thm_pi_lambda" TypeFormerModels.thm_pi_lambda;
