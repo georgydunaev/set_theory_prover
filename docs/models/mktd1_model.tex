@@ -407,8 +407,8 @@ depend on the values of all trees, $L$ among them; the recursion above has no me
 decrease, and whether some other semantics (a Kripke-style fixed point, for instance) suits
 the rules is open.
 
-\emph{Soundness of the reflective rules under R} (to be added to the induction of
-Section~\ref{sec:soundness-nonrefl}). First the non-reflective induction for derivations without
+\emph{Soundness of the reflective rules under R} (the full induction is
+Section~\ref{sec:soundness-refl}; in short:) First the non-reflective induction for derivations without
 $\mathsf{Omnis}$ and $\mathsf{Credo}$: every $\T$-derivable statement is valid. Then the full
 induction: $\mathsf{Omnis}$ from a derivation of $(\F,\Gamma\vdash\varphi)$ gives
 $\Holds(\F,\Gamma\vdash\varphi)=1$ by the induction hypothesis (validity is the $\Holds(\F)$
@@ -479,8 +479,9 @@ literal reading, so $\F$ contains $\Holds(\T,[\,]\vdash\bot)$ only if $\T$ reall
 \subsection{What is proved, and relative to what}\label{sec:relative}
 \begin{enumerate}
 \item \textbf{Soundness (non-reflective part written, Section~\ref{sec:soundness-nonrefl}; the
-reflective part under restriction R in Section~\ref{sec:semantics}; R is enforced in the kernel for class terms and
-contexts; the full write-up of the reflective induction remains, GitLab \#8161).} Every derivable statement holds in every admissible
+full calculus under restriction R in Section~\ref{sec:soundness-refl}; R is enforced in the kernel
+for class terms and contexts; open: the unchecked general definitions other than 4.01--4.06,
+5.01, 5.02, AstraTasks ASTRA-04).} Every derivable statement holds in every admissible
 structure. The proof is an induction on derivations in an ordinary metatheory (ZFC is enough).
 Two cases are immediate from the definitions: a derivation in $\T$ is, by part 4, exactly what
 makes a statement about $\T$ hold; and $\mathsf{Omnis}$ and $\mathsf{Credo}$ are sound by the
@@ -559,10 +560,10 @@ $\kappa$; the other rows need only that $\kappa$ is a limit ordinal above $\omeg
 cardinal order and global choice use AC in the metatheory. The postulated statements outside the table (the reflective
 conditional schema 3.22, the reflective schemata 4.01--4.06, 5.01 and 5.02) are not axioms of
 $\T$ and belong to item 1.
-\item \textbf{Conditional relative-consistency programme.} If 1 and 2 are proved,
-consistency of the stated metatheory would imply that the calculus does not
-derive $(\F,[\,]\vdash\bot)$. The carrier construction alone does not
-establish admissibility for the reflective language.
+\item \textbf{Conditional relative consistency (Section~\ref{sec:soundness-refl}, corollary).}
+By 1 and 2, consistency of the stated metatheory implies that the calculus does not derive
+$(\F,[\,]\vdash\bot)$, with the reservation of item 1 (ASTRA-04). Admissibility for the
+reflective language rests on the construction under R in Section~\ref{sec:semantics}.
 \item \textbf{Not provable.} Consistency in an absolute sense: by G\"odel's second theorem no
 consistent recursively axiomatised theory proves its own consistency, so a proof can only pass the
 responsibility on to a stronger assumption. Correctness of the SML program relative to a precise specification could
@@ -635,16 +636,69 @@ $\mathsf{IfDef}$: a defined symbol denotes, by the clause of its definition, exa
 its defining body, so the defining equation or equivalence is valid. The kernel checks that the
 body is object-level and closed apart from the parameters, which is what makes this clause
 well-defined.
-\item $\mathsf{InT}$: it turns an $\F$-statement derived without $\mathsf{Omnis}$, $\mathsf{Credo}$
-and unchecked definitions into the same $\T$-statement. Validity does not depend on $T$, so the
-case is trivial here; that the premise derivation stays inside the rules of this list is the
-kernel's check.
+\item $\mathsf{InT}$: quarantined, the kernel refuses it (\#8195); see
+Section~\ref{sec:soundness-refl}.
 \end{itemize}
-What this does not cover: statements whose slots are letters of sort $\Fm$ or contain
-$\Holds$, $\mathsf{eval}$, $\mathsf{FFI}$, $\mathsf{IFV}$, and the rules $\mathsf{Omnis}$,
-$\mathsf{Credo}$ and the postulated schemata. Their meaning needs the well-founded dependency of
-$\Holds$ and evaluation (Section~\ref{sec:semantics}, ``Well-definedness remains an
-obligation''); that is \#8161.
+Statements whose slots are letters of sort $\Fm$ or contain $\Holds$, $\mathsf{eval}$,
+$\mathsf{FFI}$, $\mathsf{IFV}$, and the rules $\mathsf{Omnis}$, $\mathsf{Credo}$ and the postulated
+schemata, are covered in Section~\ref{sec:soundness-refl}, under restriction R.
+
+\subsection{Soundness of the full calculus under R}\label{sec:soundness-refl}
+Fix an admissible structure $M$ and read every expression by the values $V(e,\rho)$ of
+Section~\ref{sec:semantics} (``Well-definedness: a construction under restriction R''), for
+R-assignments $\rho$ (syntax variables, contexts included, receive object-level trees).
+A statement $(W,\Gamma\vdash u)$ with $W\in\{\T,\F\}$ is \emph{valid} if for every R-assignment
+$\rho$, when every formula of the context that $\Gamma$ denotes has value $1$, the formula that $u$
+denotes has value $1$. By the clause for $\Holds(\F,\cdot)$, $S$ is valid exactly when
+$\Holds(\F,S)$ has value $1$. A derivation is \emph{plain} if it uses no $\mathsf{Omnis}$, no
+$\mathsf{Credo}$ and no unchecked general definition.
+
+\paragraph{Theorem.} Every derivable statement is valid. Moreover, the conclusion of a plain
+derivation of a $\T$-statement is derivable in the calculus of $\T$, the calculus that the clause
+for $\Holds(\T,\cdot)$ consults.
+
+\emph{Proof.} Induction on the height of derivations, for both claims together.
+\begin{itemize}[nosep]
+\item The rules of Section~\ref{sec:soundness-nonrefl}: the cases there hold verbatim with $V$ in
+ place of $\sem{\cdot}$, because the clauses for connectives, quantifiers and definitions are the
+ same. The quantifier cases with an instance of a syntax variable need the instance to denote an
+ object-level tree, so that $\rho[x:=\text{tree}]$ is again an R-assignment: this is restriction R,
+ enforced by \code{quant\_inst\_guard} for class terms and contexts (formula variables are never
+ instantiated by these rules). The substitution lemma applies because the kernel refuses to
+ substitute where the variable is free in a quoted slot. A plain $\T$-derivation uses only rules
+ of $\T$, so its conclusion is $\T$-derivable.
+\item $\mathsf{Ext}$: validity does not depend on the theory symbol.
+\item $\mathsf{Omnis}$, premise $(W,\Gamma\vdash\varphi)$ derived, conclusion
+ $(\F,[\,]\vdash\Holds(W,\Gamma\vdash\varphi))$. For $W=\F$ the premise is valid by the
+ induction hypothesis, so the $\Holds(\F)$ clause gives value $1$ under every $\rho$. For $W=\T$
+ the formula $\Holds(\T,\cdot)$ has value $1$ when the statement is $\T$-derivable. A derivation of
+ a $\T$-statement can contain $\mathsf{Omnis}$ or $\mathsf{Credo}$ only above a $\mathsf{Credo}$
+ whose conclusion is that $\T$-statement (no other rule turns an $\F$-statement into a
+ $\T$-statement while $\mathsf{InT}$ is quarantined, \#8195); by the $\mathsf{Credo}$ case below,
+ the statement is then $\T$-derivable; otherwise the derivation is plain and the second claim
+ applies.
+\item $\mathsf{Credo}$, premise $(\F,[\,]\vdash\Holds(S))$ valid by the induction hypothesis, so
+ $\Holds(S)$ has value $1$. If $S$ is about $\F$, the clause says that $S$ is valid. If $S$ is
+ about $\T$, the clause says that $S$ is $\T$-derivable (in particular the second claim holds), and
+ a $\T$-derivation is plain, so $S$ is valid by the induction hypothesis applied to that
+ derivation; its height is not bounded by the current one, so the claim for plain
+ $\T$-derivations is proved first, by its own induction (the cases above without
+ $\mathsf{Omnis}$ and $\mathsf{Credo}$), and used here.
+\item $\mathsf{eval}$ and $\Holds$ inside formulas need no rule: their values are given by their
+ clauses, and the rules above treat them as atoms.
+\item The postulated schemata 4.01--4.06 and 5.01, 5.02: each instance is valid by
+ Section~\ref{sec:semantics}, ``The postulated schemata under R''. The other unchecked general
+ definitions must be checked one by one (AstraTasks ASTRA-04).
+\item $\mathsf{InT}$ is quarantined (\#8195); the kernel refuses it, so it has no case.
+\end{itemize}
+\qed
+
+\paragraph{Corollary (conditional relative consistency).} If an admissible structure exists (item 2
+of Section~\ref{sec:relative}, in ZFC with the inaccessibles stated there), then
+$(\F,[\,]\vdash\bot)$ is not derivable, since it is not valid; and $(\T,[\,]\vdash\bot)$ is not
+derivable either, by $\mathsf{Ext}$. Hence the consistency of ZFC plus those inaccessibles implies
+that the calculus does not derive $\bot$. The proof is the induction above, carried out in that
+theory. \qed
 
 \section{The implementation}\label{sec:gaps}
 \subsection{Correspondence}
