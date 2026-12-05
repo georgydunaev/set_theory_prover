@@ -411,8 +411,39 @@ $\Holds(\F,\Gamma\vdash\varphi)=1$ by the induction hypothesis (validity is the 
 clause), and from a derivation of $(\T,\Gamma\vdash\varphi)$ gives $\Holds(\T,\cdot)=1$ by the
 derivation itself; $\mathsf{Credo}$ takes $\Holds(S)=1$ to the validity of $S$, for $S$ about
 $\F$ by the clause and for $S$ about $\T$ by the first induction. The quantifier cases need R
-exactly where they assign the value of an instance to a syntax variable. The postulated
-schemata 3.22, 4.01--4.06, 5.01, 5.02 remain to be checked one by one against these clauses.
+exactly where they assign the value of an instance to a syntax variable.
+
+\emph{The postulated schemata under R.} Statements about the parameters $\W$ and $\E$ are read
+with $\T$ or $\F$ in their place. Two facts about $\T$ are used. (i) $\T$-derivations use no rule
+or axiom that inspects $\Holds(\T,\cdot)$ (axioms and definitions are object-level; $\mathsf{Omnis}$,
+$\mathsf{Credo}$ and the general definitions belong to $\F$), so they are sound in every
+structure that agrees with $M$ except that $\Holds(\T,\cdot)$ is an arbitrary predicate on
+statements. (ii) Replacing every node $\Holds(\T,\cdot)$ by $\top$ commutes with substitution,
+because the replacement does not look at the argument; so it maps $\T$-derivations to
+$\T$-derivations, and leaves object-level formulas unchanged.
+\begin{itemize}[nosep]
+\item 4.01 (instantiation) and 4.02 (generalisation) hold for $\W\in\{\T,\F\}$: for $\F$ by the
+ substitution lemma and the eigenvariable argument, for $\T$ because $\mathsf{ForaL}$ with
+ $\sigma$, and $\mathsf{ForaR}$ under the stated freshness condition, derive the instances (the
+ formula variable ranges over object-level trees by R).
+\item 4.03 (co-necessitation) holds, but as written it says less than its name: inside the
+ quotation of the antecedent, $\Gamma$ and $\varphi$ are not antiquoted, so the quoted statement
+ is valid only if every sequent is; the antecedent is false and the schema is vacuously true.
+ The intended schema has $\aq{\Gamma}$, $\aq{\varphi}$ there; it also holds under R, by the clause
+ for $\Holds(\F,\cdot)$.
+\item 4.04, 4.05: binder definitions, true by the meaning of the binders, under their side
+ conditions ($v\ne w$, neither free in $\varphi$).
+\item 5.01 (L\"ob) and 5.02 (second incompleteness) are stated as $\Holds(\E,\dots)$. Read with
+ $\E=\F$ they are true: if $\T\vdash\Holds(\T,\varphi)\to\varphi$ then by (ii) $\T\vdash\top\to\varphi$,
+ so $\T\vdash\varphi$ ($\varphi$ object-level by R); if $\T\vdash\neg\Holds(\T,\bot)$ then by (ii)
+ $\T\vdash\neg\top$, so $\T$ is inconsistent. Read with $\E=\T$ they are false: by (i), $\T$ does
+ not derive them, since $\Holds(\T,\cdot)$ may be read as true exactly at
+ $\Holds(\T,\bot)\to\bot$ (5.01), or at $\neg\Holds(\T,\bot)$ (5.02). So they do not hold
+ for every reading of $\E$, and the reason they hold for $\F$ is (ii), not L\"ob's argument: $\T$
+ has no derivability conditions for $\Holds(\T,\cdot)$ (item 1).
+\item 4.06 (class comprehension stated with $\mathsf{Dec}$) and 3.22 (reflective conditional)
+ remain: their meaning needs the clause for $\mathsf{Dec}$, which no rule uses.
+\end{itemize}
 
 \emph{Implementation.} The kernel enforces a different guard today
 (\code{quant\_inst\_guard} in \code{newchecker/07\_theorems.ML}: an object-level body takes no
