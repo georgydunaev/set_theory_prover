@@ -177,7 +177,7 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
     where:
     - `lhs` is `TpIn (EAnti (EVar vk), EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id locavari, EAnti (EVar vphi)))))))`
     - `rhs` is `TpAnd (TpSet (EAnti (EVar vk)), ESubst (EAnti (EVar vphi), k_classterm001, IVariable_t (EVar vx)))`
-- **Metalogical Meaning**: Internalizes the general class comprehension schema (`3.01 rul_class_comprehension` / `ComprAx_Stmt_Expression` in `06_definitions.ML:315-336`) inside the base theory `Tau` guarded by the explicit substitutability condition `Fm.FFI(phi, k, x)`.
+- **Metalogical Meaning**: Internalizes the general class comprehension schema (`3.01 axm_class_comprehension` / `ComprAx_Stmt_Expression` in `06_definitions.ML:315-336`) inside the base theory `Tau` guarded by the explicit substitutability condition `Fm.FFI(phi, k, x)`.
 
 ---
 

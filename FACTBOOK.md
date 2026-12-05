@@ -107,7 +107,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   `LeftInSoundAx`, `RightInSoundAx`, `PairSetAx`, `SizeLimAx`, `OmegaSetAx`, `TarskiAx`
   (3.70: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD),
   `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (explicit substitution and let, §4),
-  `EpsChoiceAx` (3.119 `rul_global_choice`, global choice: for object-level φ,
+  `EpsChoiceAx` (3.119 `axm_global_choice`, global choice: for object-level φ,
   `(∃x. x set ∧ φ) —→ εx.φ ∈ {x | φ}`, so ε chooses a set satisfying φ when there is one),
   and `UnionSetAx` (the union of a set is a set). `UnionSetAx` is not independent: since
   2026-12-03 entry 3.100 `thm_union` proves it from `TarskiAx`, transitivity of universes and

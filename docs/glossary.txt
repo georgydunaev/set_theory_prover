@@ -47,7 +47,7 @@ The textbook notion is the Grothendieck universe: [https://en.wikipedia.org/wiki
 The axiom that every [[set]] is an element of some [[universe]] that is itself a set (<<axm_tarski_universes|axiom>>).
 
 @ global-choice | Global choice
-The axiom that makes choices for all sets at once: for every [[object-level]] formula φ, if some [[set]] satisfies φ, then εx.φ is such a set (<<rul_global_choice|axiom>>). Here ε is a binder of the language: εx.φ is a class term. Nothing is said about εx.φ when no set satisfies φ. Global choice is part of the core.
+The axiom that makes choices for all sets at once: for every [[object-level]] formula φ, if some [[set]] satisfies φ, then εx.φ is such a set (<<axm_global_choice|axiom>>). Here ε is a binder of the language: εx.φ is a class term. Nothing is said about εx.φ when no set satisfies φ. Global choice is part of the core.
 
 @ dunaev-pair | Dunaev pair
 The ordered pair of [[mktd|MKTD]], written (A, B) (<<def_dunaev_ordered_pair|definition>>). Write 1 = {∅} and 2 = {∅, {∅}}. Every element a of A is replaced by the set {{{{a}}}, 1}, and every element b of B by {{{{b}}}, 2}; (A, B) is the class of all these sets together with the two markers {∅, 1} and {∅, 2}.

@@ -61,7 +61,7 @@ In **View 1**, the universe of discourse consists entirely of **Classes** (`Clas
   - A **proper class** is a class that is not an element of any class:
     $$K\;\mathrm{proper} \iff \neg(K\;\mathrm{set}) \iff K \notin V \quad (\texttt{\#def_is_proper_class})$$
 - **Why Class Comprehension Must Never Restrict the Binder to `Set`**:
-  - Because membership $z \in \{x : \mathrm{Class} \mid \varphi(x)\}$ automatically enforces that any element $z$ of a class is a set ($z \in V \land \varphi(z)$, `#rul_class_comprehension`), the bound variable $x$ in $\{x : \mathrm{Class} \mid \varphi(x)\}$ ranges over `Class`.
+  - Because membership $z \in \{x : \mathrm{Class} \mid \varphi(x)\}$ automatically enforces that any element $z$ of a class is a set ($z \in V \land \varphi(z)$, `#axm_class_comprehension`), the bound variable $x$ in $\{x : \mathrm{Class} \mid \varphi(x)\}$ ranges over `Class`.
 - **Total Class Operations via Dunaev Tagged Ordered Pairs**:
   - In classical set theory, Kuratowski's pair $\{\{A\}, \{A, B\}\}$ breaks down on proper classes because $\{A\} = \emptyset$ whenever $A$ is a proper class.
   - In View 1, every class $A$ is tagged via $\mathrm{mark}(A, n) = \{\{0, n\}\} \cup \{\{\{\{\{a\}\}\}, n\} \mid a \in A\}$ (entry 3.51 `def_class_lists`), and the **Dunaev Ordered Pair** is

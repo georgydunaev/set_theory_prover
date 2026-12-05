@@ -2028,7 +2028,7 @@ fun strip_redcover_sq (s: string) : string =
    Verifies that for every entry in all_kernel_entries:
    1. Its plain-English name consists strictly of ASCII letters (A-Za-z).
    2. The rendered formula and the explicit typed SML Kernel AST derive from the exact same kernel term.
-   3. rul_exists_abstraction has conclusion ((exists(x:X)alpha)->beta) and rul_class_comprehension has
+   3. rul_exists_abstraction has conclusion ((exists(x:X)alpha)->beta) and axm_class_comprehension has
       Judgements [(x:Name), (phi:Fm)] and a trivial Side Condition (since 0101386 a trivial
       condition is omitted and shows as empty, not as Top; is_trivial_side_condition accepts both). *)
 fun verify_kernel_entries_consistency () =
@@ -2062,8 +2062,8 @@ fun verify_kernel_entries_consistency () =
         val e2 =
           if ename = "rul_exists_abstraction" andalso not (String.isSubstring ("(" ^ gThereExists ^ "(" ^ gLeftWhiteCurlyBracket ^ "x" ^ gRightWhiteCurlyBracket ^ ":" ^ gMathLeftWhiteSquareBracket ^ "X" ^ gMathRightWhiteSquareBracket ^ ")" ^ gMathLeftWhiteSquareBracket ^ gMathBoldSmallAlpha ^ gMathRightWhiteSquareBracket ^ ")" ^ gEmDash ^ gRightwardsArrow ^ gMathLeftWhiteSquareBracket ^ gMathBoldSmallBeta ^ gMathRightWhiteSquareBracket) c_formula) then
             ["rul_exists_abstraction conclusion mismatch: " ^ c_formula]
-          else if ename = "rul_class_comprehension" andalso (c_judg <> ("[(x:Variable), (" ^ gMathBoldSmallPhi ^ ":Fm)]") orelse not (is_trivial_side_condition c_side)) then
-            ["rul_class_comprehension Judgements/Side Condition mismatch: judgements=" ^ c_judg ^ ", side=" ^ c_side]
+          else if ename = "axm_class_comprehension" andalso (c_judg <> ("[(x:Variable), (" ^ gMathBoldSmallPhi ^ ":Fm)]") orelse not (is_trivial_side_condition c_side)) then
+            ["axm_class_comprehension Judgements/Side Condition mismatch: judgements=" ^ c_judg ^ ", side=" ^ c_side]
           else []
       in
         e1 @ e2

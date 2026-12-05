@@ -1,4 +1,4 @@
-rul_class_comprehension
+axm_class_comprehension
 def_is_set
 def_is_proper_class
 def_empty_set
@@ -116,6 +116,6 @@ def_w_type
 thm_w_type_introduction
 thm_w_type_induction
 thm_w_type_inversion
-rul_global_choice
+axm_global_choice
 rul_in_t
-rul_description_binder
+def_description_binder

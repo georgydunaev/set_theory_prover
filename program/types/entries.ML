@@ -178,7 +178,7 @@ fun FI_rul_entry () : Entry =
   field_title       = "Forall Instantiation",
   field_yty         = YRul,
   field_data        = DRul (FI_rul),
-  field_opt_comment = SOME ("Inference rule schema (0-premise Hilbert-style axiom schema) of Universal Instantiation ((" ^ gForAll ^ "(x:X)" ^ gMathBoldSmallPhi ^ ") " ^ gEmDash ^ gRightwardsArrow ^ " " ^ gMathBoldSmallPhi ^ "[t/x], i.e., ((forall (x:X) phi) -> phi[t/x])) with substitution side condition Fm.FFI((t:X.Expression), x, " ^ gMathBoldSmallPhi ^ ")."),
+  field_opt_comment = SOME ("Kernel rule ForaL (the sequent left rule), shown for theorems: from a derivation of " ^ gMathBoldSmallPhi ^ "[t/x] " ^ gEmDash ^ gRightwardsArrow ^ " " ^ gMathBoldSmallBeta ^ " derive (" ^ gForAll ^ "(x:X)" ^ gMathBoldSmallPhi ^ ") " ^ gEmDash ^ gRightwardsArrow ^ " " ^ gMathBoldSmallBeta ^ ". Until 2026-12-05 shown as the premise-free Hilbert-style schema of Universal Instantiation ((" ^ gForAll ^ "(x:X)" ^ gMathBoldSmallPhi ^ ") " ^ gEmDash ^ gRightwardsArrow ^ " " ^ gMathBoldSmallPhi ^ "[t/x], i.e., ((forall (x:X) phi) -> phi[t/x])) with substitution side condition Fm.FFI((t:X.Expression), x, " ^ gMathBoldSmallPhi ^ ")."),
   field_cmd         = Unit_id
 };
 
@@ -188,7 +188,7 @@ fun EI_rul_entry () : Entry =
   field_title       = "Exists Introduction",
   field_yty         = YRul,
   field_data        = DRul (EI_rul),
-  field_opt_comment = SOME ("Inference rule schema (0-premise Hilbert-style axiom schema) of Existential Introduction (" ^ gMathBoldSmallPhi ^ "[t/x] " ^ gEmDash ^ gRightwardsArrow ^ " (" ^ gThereExists ^ "(x:X)" ^ gMathBoldSmallPhi ^ "), i.e., (phi[t/x] -> (exists (x:X) phi))) with substitution side condition Fm.FFI((t:X.Expression), x, " ^ gMathBoldSmallPhi ^ "). Dual to Universal Instantiation."),
+  field_opt_comment = SOME ("Kernel rule ExisR (the sequent right rule): from a derivation of " ^ gMathBoldSmallPhi ^ "[t/x] derive " ^ gThereExists ^ "(x:X)" ^ gMathBoldSmallPhi ^ ". Until 2026-12-05 shown as the premise-free Hilbert-style schema of Existential Introduction (" ^ gMathBoldSmallPhi ^ "[t/x] " ^ gEmDash ^ gRightwardsArrow ^ " (" ^ gThereExists ^ "(x:X)" ^ gMathBoldSmallPhi ^ "), i.e., (phi[t/x] -> (exists (x:X) phi))) with substitution side condition Fm.FFI((t:X.Expression), x, " ^ gMathBoldSmallPhi ^ "). Dual to Universal Instantiation."),
   field_cmd         = Unit_id
 };
 
@@ -230,7 +230,7 @@ fun Generalisation_rul_entry () : Entry =
 fun class_comprehension_rul_entry2 () : Entry =
 {
   field_title       = "Class comprehension",
-  field_yty         = YRul,
+  field_yty         = YAxm,
   field_data        = DRul (class_comprehension_rul),
   field_opt_comment = SOME (("Impredicative (Morse-Kelley): " ^ gMathBoldSmallPhi ^ " may quantify over classes. Inside {x | " ^ gMathBoldSmallPhi ^ "} the binder x binds the x of " ^ gMathBoldSmallPhi ^ "; the x on the left of " ^ gElementOf ^ " and in (x set) is free. For a class term k that is free for x in " ^ gMathBoldSmallPhi ^ ", 4.06 gives the instance (k " ^ gElementOf ^ " {x | " ^ gMathBoldSmallPhi ^ "}) " ^ gLongLeftRightArrow ^ " ((k set) " ^ gLogicalAnd ^ " (let x = k in " ^ gMathBoldSmallPhi ^ ")).")),
   field_cmd         = Unit_id
@@ -1517,7 +1517,7 @@ fun soundness_of_F_axm_entry () : Entry =
       "Soundness of the theory " ^ sFau
     ),
   field_yty         = YRul,
-  field_data        = DFm (soundness_of_F_axm_entry_fm),
+  field_data        = DRul (credo_rul),
   field_opt_comment = SOME (sLWSquare ^ gGreekSmallPhi ^ sRWSquare ^ (" means that " ^ gGreekSmallPhi ^ " is true in the fixed intended model M. 3.72-3.74 and 4.03 are reflective formulas (they mention derivability), so they never occur inside a class comprehension or a definition, which take only object-level formulas (Fm" ^ gSubscriptZero ^ "). For this reason the diagonal lemma cannot produce a liar sentence or a L" ^ gLatinSmallOWithDiaeresis ^ "b fixed point " ^ gGreekSmallPsi ^ " " ^ gLongLeftRightArrow ^ " ((") ^ sFau ^ ", [] " ^ sDerives ^ (" " ^ gGreekSmallPsi ^ ") " ^ gEmDash ^ gRightwardsArrow ^ " " ^ gGreekSmallPhi ^ ").")),
   field_cmd         = Unit_id
 };
@@ -1538,7 +1538,7 @@ fun omnis_rul_entry () : Entry =
 fun global_choice_rul_entry () : Entry =
 {
   field_title       = ("Global choice: " ^ sEps ^ " chooses a set"),
-  field_yty         = YRul,
+  field_yty         = YAxm,
   field_data        = DRul (global_choice_rul),
   field_opt_comment = SOME ("Kernel rule EpsChoiceAx (PEpsChoiceAx_prf), a schema over object-level formulas " ^ gGreekSmallPhi ^ ": if some set satisfies " ^ gGreekSmallPhi ^ ", then " ^ sEps ^ "x." ^ gGreekSmallPhi ^ " is such a set (a member of {x | " ^ gGreekSmallPhi ^ "} is a set satisfying " ^ gGreekSmallPhi ^ ", by 3.01). Nothing is said when no set satisfies " ^ gGreekSmallPhi ^ ". This is global choice for sets, as in Kelley's and Morse's systems; it gives a well-ordering of all sets. It is part of the core."),
   field_cmd         = Unit_id
@@ -1547,7 +1547,7 @@ fun global_choice_rul_entry () : Entry =
 fun description_binder_rul_entry () : Entry =
 {
   field_title       = ("Definite description: " ^ gGreekSmallIota ^ "x." ^ gGreekSmallPhi ^ " is the unique class satisfying " ^ gGreekSmallPhi),
-  field_yty         = YRul,
+  field_yty         = YDef,
   field_data        = DRul (description_binder_rul),
   field_opt_comment = SOME ("The binder definition def_description of the binder symbol Description, used through the kernel rule BinderDef (PBinderDef_prf) for any object-level body " ^ gGreekSmallPhi ^ " (Quine's definition). P stands for the body. If exactly one class satisfies " ^ gGreekSmallPhi ^ ", then " ^ gGreekSmallIota ^ "x." ^ gGreekSmallPhi ^ " is that class, also when it is a proper class; otherwise it is the empty class. It does not use choice."),
   field_cmd         = Unit_id
@@ -1841,7 +1841,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("rul_generalisation",            Generalisation_rul_entry),
 
   (* Section 3: Set/Class-Theoretic Foundations *)
-  ("rul_class_comprehension",        class_comprehension_rul_entry2),
+  ("axm_class_comprehension",        class_comprehension_rul_entry2),
   ("def_is_set",                     isSet_def_entry),
   ("def_is_proper_class",             isProper_def_entry),
   ("def_empty_set",                  empty_set_def_entry),
@@ -1959,9 +1959,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_power_class",                power_class_def_entry),
   ("thm_union",                     union_thm_entry),
   ("rul_omnis",                     omnis_rul_entry),
-  ("rul_global_choice",              global_choice_rul_entry),
+  ("axm_global_choice",              global_choice_rul_entry),
   ("rul_in_t",                       in_t_rul_entry),
-  ("rul_description_binder",         description_binder_rul_entry),
+  ("def_description_binder",         description_binder_rul_entry),
 
   (* Section 4: Metalogical Laws *)
   ("axm_meta_instantiation",         instantiation_def_entry),
@@ -2022,7 +2022,10 @@ val former_entry_names : (string * string) list = [
   ("RulForallAbstraction", "rul_forall_abstraction"),
   ("RulExistsAbstraction", "rul_exists_abstraction"),
   ("RulGeneralisation", "rul_generalisation"),
-  ("RulClassComprehension", "rul_class_comprehension"),
+  ("RulClassComprehension", "axm_class_comprehension"),
+  ("rul_class_comprehension", "axm_class_comprehension"),
+  ("rul_global_choice", "axm_global_choice"),
+  ("rul_description_binder", "def_description_binder"),
   ("DefIsSet", "def_is_set"),
   ("DefIsProperClass", "def_is_proper_class"),
   ("DefEmptySet", "def_empty_set"),
@@ -2140,9 +2143,9 @@ val former_entry_names : (string * string) list = [
   ("DefPowerClass", "def_power_class"),
   ("ThmUnion", "thm_union"),
   ("RulOmnis", "rul_omnis"),
-  ("RulGlobalChoice", "rul_global_choice"),
+  ("RulGlobalChoice", "axm_global_choice"),
   ("RulInT", "rul_in_t"),
-  ("RulDescriptionBinder", "rul_description_binder"),
+  ("RulDescriptionBinder", "def_description_binder"),
   ("AxmMetaInstantiation", "axm_meta_instantiation"),
   ("AxmMetaGeneralisation", "axm_meta_generalisation"),
   ("AxmMetaConecessitation", "axm_meta_conecessitation"),

@@ -423,7 +423,7 @@ fun raw_kernel_metadata slug =
         ("HC (CpKappa of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
          ("1. Bound variable x : Variable (default type Class, never Set); 2. Formula matrix " ^ gMathBoldSmallPhi ^ " : Fm (= Bool.Expression)"),
          ("YES " ^ gEmDash ^ " Variable-Binding Class-Forming Functional Symbol (Binder, Syntactic Signature: Variable " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Class.Expression). All three tokens '{', '|', and '}' in { x | " ^ gMathBoldSmallPhi ^ " } link to this single symbol page."),
-         ["rul_class_comprehension"])
+         ["axm_class_comprehension"])
     | "impl-conn.html" =>
         ("HP (TpImpl of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
          ("1. Antecedent formula " ^ gMathBoldSmallAlpha ^ " : Fm; 2. Consequent formula " ^ gMathBoldSmallBeta ^ " : Fm"),
@@ -483,7 +483,7 @@ fun raw_kernel_metadata slug =
         ("HC (CpBinder (\"Description\", _)), binder symbol defined by def_description  [CpBinder in datatype Class_p, typetheory.ML; 06_definitions.ML]",
          ("1. Bound variable x : Variable (type Class); 2. Defining formula " ^ gMathBoldSmallPhi ^ " : Fm"),
          ("YES " ^ gEmDash ^ " Definite Description Term-Forming Binder (Syntactic Signature: (Variable : Class) " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["rul_description_binder"])
+         ["def_description_binder"])
     | "eps-binder.html" =>
         ("HC (CpEps of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
          ("1. Bound variable x : Variable (type Class); 2. Matrix formula " ^ gMathBoldSmallPhi ^ " : Fm"),
@@ -508,7 +508,7 @@ fun raw_kernel_metadata slug =
         ("HP (TpIn of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML]",
          "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
          ("No " ^ gEmDash ^ " Primitive Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["rul_class_comprehension", "thm_extensionality", "axm_heredity", "axm_exponent", "axm_regularity", "axm_size_limitation", "axm_omega_is_set", "axm_tarski_universes"])
+         ["axm_class_comprehension", "thm_extensionality", "axm_heredity", "axm_exponent", "axm_regularity", "axm_size_limitation", "axm_omega_is_set", "axm_tarski_universes"])
     | "notin-pred.html" =>
         ("HP (TpNeg (HP (TpIn (x, Y))))  [in datatype Truth_p, typetheory.ML,659]",
          "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
@@ -893,7 +893,7 @@ fun raw_kernel_metadata slug =
         ("OpConstructor UClass (TClass = hugf UClass)  [in datatype UCol, typetheory.ML]",
          ("Default 0-ary object sort / constant-true conglomerate predicate " ^ gGreekSmallLamda ^ "(C:Class). " ^ gDownTack),
          ("No " ^ gEmDash ^ " Primitive Default Object Type / Conglomerate Sort (Class : Type)"),
-         ["rul_class_comprehension", "def_is_set"])
+         ["axm_class_comprehension", "def_is_set"])
     | "typing-colon.html" =>
         ("No constructor of its own: part of the typed variable TyVariable_id (x, A) of a binder  [typetheory.ML]",
          "1. Variable name x : Variable; 2. Type expression A : Type.Expression",
@@ -928,7 +928,7 @@ fun raw_kernel_metadata slug =
         (("UExpression TTruth (Fm " ^ gIdenticalTo ^ " Bool.Expression)  [in datatype UCol, typetheory.ML]"),
          "0-ary syntactic sort of object-language formula ASTs",
          ("No " ^ gEmDash ^ " Syntactic Formula Sort (Fm = Bool.Expression)"),
-         ["axm_prop_weakening", "rul_class_comprehension"])
+         ["axm_prop_weakening", "axm_class_comprehension"])
     | "stmt-sort.html" =>
         ("OpConstructor UStmt (TStmt)  [in datatype Stmt_p, typetheory.ML]",
          ("Sequent judgment sort pairing context " ^ gGreekCapGamma ^ " : Ctx and formula " ^ gMathBoldSmallPhi ^ " : Fm"),
@@ -963,7 +963,7 @@ fun raw_kernel_metadata slug =
         ("TName / IName_Expre  [Syntactic Variable-Name Sort, typetheory.ML]",
          "Raw variable-name token lifted into Variable",
          ("No " ^ gEmDash ^ " Syntactic Variable-Name Sort (Name)"),
-         ["rul_class_comprehension"])
+         ["axm_class_comprehension"])
     | "lcewip-sort.html" =>
         ("OpConstructor UTerm (TTerm / Term.Expression)  [in datatype UCol, typetheory.ML]",
          "Polymorphic term sort Term and its syntactic expression sort Term.Expression",
@@ -988,7 +988,7 @@ fun raw_kernel_metadata slug =
         ("LBound_id (LVariable_id v, body)  [Unified Kernel Binder Abstraction Node, typetheory.ML]",
          "1. Bound variable v : Variable (default sort Class); 2. Body expression or formula",
          ("YES " ^ gEmDash ^ " Unified Variable-Binding Operator Family (" ^ gForAll ^ ", " ^ gThereExists ^ ", " ^ gThereExists ^ "!, !, " ^ gGreekSmallKappa ^ "/{x|" ^ gMathBoldSmallPhi ^ "}, " ^ gGreekSmallIota ^ ", " ^ gGreekSmallEpsilon ^ ", " ^ gGreekSmallLamda ^ ", " ^ gGreekCapPi ^ ", " ^ gGreekCapSigma ^ ", let..in)"),
-         ["rul_class_comprehension", "rul_forall_instantiation", "rul_forall_abstraction", "rul_exists_instantiation", "rul_exists_abstraction"])
+         ["axm_class_comprehension", "rul_forall_instantiation", "rul_forall_abstraction", "rul_exists_instantiation", "rul_exists_abstraction"])
     | "formula-metavariables.html" =>
         (("TyVariable (name, TTruth_Expression)  [Formula Metavariables " ^ gMathBoldSmallAlpha ^ ", " ^ gMathBoldSmallBeta ^ ", " ^ gMathBoldSmallGamma ^ ", " ^ gMathBoldSmallPhi ^ ", " ^ gMathBoldSmallPsi ^ ", " ^ gMathBoldSmallChi ^ " : Fm, typetheory.ML]"),
          "Schematic formula variable ranging over syntactic sort Fm (= Bool.Expression)",
@@ -1018,7 +1018,7 @@ fun raw_kernel_metadata slug =
         ("Disambiguated Kernel Bracket & Punctuation Architecture  [html_common.ML / html_generator.ML]",
          ("Contextually disambiguates ( ), [ ], { }, |, " ^ gSingleLeftPointingAngleQuotationMark ^ " " ^ gSingleRightPointingAngleQuotationMark ^ ", " ^ gMathLeftAngleBracket ^ " " ^ gMathRightAngleBracket ^ ", " ^ gMathLeftWhiteSquareBracket ^ " " ^ gMathRightWhiteSquareBracket ^ ", " ^ gLeftWhiteCurlyBracket ^ " " ^ gRightWhiteCurlyBracket ^ ", ',', '.', and '/'"),
          ("Comprehension braces {x | " ^ gMathBoldSmallPhi ^ "} are part of the " ^ gGreekSmallKappa ^ "-binder; other delimiters are structural or mixfix tokens"),
-         ["rul_class_comprehension"])
+         ["axm_class_comprehension"])
     | "empty-list-const.html" =>
         ("XCtx [] : Ctx  [Empty Sequent Context in Ctx_p, typetheory.ML]",
          "0-ary constant denoting the empty hypothesis context [] : Ctx (or empty class list)",

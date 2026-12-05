@@ -58,10 +58,10 @@ If α has been derived and "α implies β" has been derived, then β may be deri
 There is at least one class.
 
 @ rul_forall_instantiation | 2.02
-If φ holds for every x, then φ holds for any term t that is free for x in φ.
+If "φ[t/x] implies β" has been derived for a term t that is free for x in φ, then "if φ holds for every x, then β" may be derived.
 
 @ rul_exists_instantiation | 2.03
-If φ holds for a term t that is free for x in φ, then φ holds for some x.
+If "φ[t/x]" has been derived for a term t that is free for x in φ, then "φ holds for some x" may be derived.
 
 @ rul_forall_abstraction | 2.04
 If "β implies α" has been derived and x does not occur free in β, then "β implies that α holds for every x" may be derived.
@@ -72,7 +72,7 @@ If "α implies β" has been derived and x does not occur free in β, then "if α
 @ rul_generalisation | 2.06
 If α has been derived without assumptions that mention x, then "α holds for every x" may be derived.
 
-@ rul_class_comprehension | 3.01
+@ axm_class_comprehension | 3.01
 Something is an element of the class {x | φ} exactly when it is a set and satisfies φ.
 
 @ def_is_set | 3.02
@@ -456,11 +456,11 @@ Löb's theorem: if 𝘛 proves "if φ is provable then φ", then 𝘛 proves φ.
 @ thm_second_incompleteness | 5.02
 Gödel's second incompleteness theorem: if 𝘛 is consistent, it cannot prove its own consistency.
 
-@ rul_global_choice | 3.119
+@ axm_global_choice | 3.119
 If some set has a property, the choice symbol names one such set.
 
 @ rul_in_t | 3.120
 If a statement has been derived in 𝘍 without the reflection rules and without unchecked postulates, then the same statement may be derived in 𝘛.
 
-@ rul_description_binder | 3.121
+@ def_description_binder | 3.121
 If exactly one class has a property, the description symbol names it; otherwise it names the empty class.

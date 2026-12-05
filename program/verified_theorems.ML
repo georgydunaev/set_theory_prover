@@ -5057,7 +5057,7 @@ struct
     ("axm_pair_set", "kernel rule PairSetAx (no catalogue entry)", "axiom in both"),
     ("axm_union_set", "thm_union (3.100)", "axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx"),
     ("axm_tarski_universes", "axm_tarski_universes (3.70)", "axiom in both"),
-    ("axm_global_choice", "rul_global_choice (3.119)", "MKTD1 states it for the binder epsilon, MKTD2 for the constant choice")
+    ("axm_global_choice", "axm_global_choice (3.119)", "MKTD1 states it for the binder epsilon, MKTD2 for the constant choice")
   ]
 
   val axiomaticWitnessNames : string list = List.map #1 mktdAxiomTable

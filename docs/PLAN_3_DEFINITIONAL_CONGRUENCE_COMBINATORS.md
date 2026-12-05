@@ -29,7 +29,7 @@ flowchart TD
 1. **`derive_def_unfold_iff (cert : def_cert) (args : Class.Expression list) : Thm`**:
    - Automatically instantiates the universally quantified parameters of `PKernelDef_prf (cert, args)` via iterated `PForaL_prf` and `PMP_prf`, returning the ready-to-use equivalence theorem $\vdash P(\vec{t}) \longleftrightarrow \psi(\vec{t})$ (for predicates) or $\vdash F(\vec{t}) = \{z : \mathrm{Class} \mid \varphi(z, \vec{t})\}$ (for class operators).
 2. **`derive_def_elem_iff (cert : def_cert) (z : Class.Expression) (args : Class.Expression list) : Thm`**:
-   - Composes `derive_def_unfold_iff` with `PComprAx_prf` (`rul_class_comprehension`, verified `Fm_0` by `cert`) and `PLeftInSoundAx_prf` (`3.08`) to derive $\vdash (z \in F(\vec{t})) \longleftrightarrow ((z\ \mathrm{set}) \wedge \varphi(z, \vec{t}))$ in one call.
+   - Composes `derive_def_unfold_iff` with `PComprAx_prf` (`axm_class_comprehension`, verified `Fm_0` by `cert`) and `PLeftInSoundAx_prf` (`3.08`) to derive $\vdash (z \in F(\vec{t})) \longleftrightarrow ((z\ \mathrm{set}) \wedge \varphi(z, \vec{t}))$ in one call.
 3. **`derive_def_congruence (cert : def_cert) : Thm`**:
    - By structural induction on the formula matrix `rhs_ast` (using `PRightInSoundAx_prf` `3.09`, `PLeftInSoundAx_prf` `3.08`, and `PExtDef_prf` `3.10`), automatically constructs the kernel proof tree for $\forall \vec{A}\,\vec{B},\ (\bigwedge_i A_i = B_i) \longrightarrow (F(\vec{A}) = F(\vec{B}))$ (or $P(\vec{A}) \longleftrightarrow P(\vec{B})$).
 4. **`derive_def_symbol_spec (cert : def_cert) : SymbolSpec`**:

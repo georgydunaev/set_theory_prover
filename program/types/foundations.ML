@@ -853,7 +853,11 @@ fun FI_rul () : Rule = (
   let
     open GlobVar;
      
-    val ur = ("FI", [sidconFFI], [], PREDICATE_FORMULAS.Fxphi_to_phitx);
+    (* [WHY] Operator 2026-12-05: a rule without premises is an axiom schema; the kernel rule ForaL
+       has a premise (sequent left rule), shown for theorems like 2.04/2.05:
+       from phi[t/x] --> beta derive (forall x phi) --> beta. *)
+    fun impl (a, b) = EInject (HP (TpImpl (a, b)))
+    val ur = ("FI", [sidconFFI], [impl (phitx, B)], impl (Fxphi, B));
   in
     ur
   end
@@ -863,7 +867,9 @@ fun EI_rul () : Rule = (
   let
     open GlobVar;
 
-    val ur = ("EI", [sidconFFI], [], PREDICATE_FORMULAS.phitx_to_Exphi);
+    (* [WHY] Operator 2026-12-05: the kernel rule ExisR (sequent right rule) has a premise:
+       from phi[t/x] derive exists x phi. *)
+    val ur = ("EI", [sidconFFI], [phitx], Exphi);
   in
     ur
   end
@@ -2168,6 +2174,30 @@ fun omnis_rul () : Rule = (
       )))
   in
     ("Omnis", [], [prem], concl)
+  end
+);
+
+(* Credo (kernel rule PCredo_prf, Thm.Credo), entry 3.72: from (F, [] |- Holds(S)) derive S, the
+   converse of Omnis. [WHY] Operator 2026-12-05: until then shown as the formula
+   forall phi ((F, [] |- phi) --> eval(phi)), which reads as an axiom; the kernel rule has a premise.
+   Displayed like Omnis: premise Holds(F, [] |- alpha), conclusion <<alpha>>. *)
+fun credo_rul () : Rule = (
+  let
+    open GlobVar;
+    val prem =
+      (EInject (HP (TpHolds
+      (EInject (HA (ApStmt
+      (
+        (EInject (HI (IpFau)))
+      ,
+        empctx
+      ,
+        (EVar valpha)
+      )
+      )))
+      )))
+  in
+    ("Credo", [], [prem], EAnti (EVar valpha))
   end
 );
 

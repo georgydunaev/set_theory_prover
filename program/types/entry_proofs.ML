@@ -168,12 +168,12 @@ struct
         | "rul_forall_abstraction"   => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
         | "rul_exists_abstraction"   => SOME (Thm.ExisL (Fm_EQuote top) vX vX TClass (SeqKit.hyp [top] top))
         | "rul_generalisation"      => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
-        | "rul_class_comprehension"  => SOME (Thm.ComprAx (ClassBound vx top))
+        | "axm_class_comprehension"  => SOME (Thm.ComprAx (ClassBound vx top))
         | "rul_soundness_of_full_theory"    => SOME (Thm.Credo (Thm.Omnis (Thm.A13 c0)))
         | "rul_omnis"                    => SOME (Thm.Omnis (Thm.A13 c0))
-        | "rul_global_choice"             => SOME (Thm.EpsChoiceAx (ClassBound vx top))
+        | "axm_global_choice"             => SOME (Thm.EpsChoiceAx (ClassBound vx top))
         (* [WHY] rul_in_t has no witness while InT is quarantined (#8195). *)
-        | "rul_description_binder"        => SOME (Thm.BinderDef "def_description" vx top [vz])
+        | "def_description_binder"        => SOME (Thm.BinderDef "def_description" vx top [vz])
         | _ => NONE
   end
 
@@ -236,6 +236,11 @@ struct
                SOME th => Rule th
              | NONE => NoProof (no_proof_reason ename))
 
+  (* [WHY] Operator 2026-12-05: a rule without premises is an axiom schema. The witness of a
+     rule-like entry is an instance of a kernel rule; it has premises exactly when its root node
+     has subproofs. *)
+  fun premise_free (th: Thm) : bool = List.null (Thm.prev_proofs (Thm.prf th))
+
   fun reason_text (r: no_proof_reason) : string =
     case r of
         Metatheorem => "(no proof term: a metatheorem that holds by the definition of F, not a kernel rule)"
@@ -257,7 +262,9 @@ struct
         Proved th =>
           let val n = Thm.prf_node_count (Thm.prf th)
           in root_text th ^ "  (" ^ Int.toString n ^ (if n = 1 then " kernel proof node)" else " kernel proof nodes)") end
-      | Rule th => "inference rule; kernel proof node: " ^ root_text th
+      | Rule th =>
+          (if premise_free th then "schema (kernel rule without premises); kernel proof node: "
+           else "inference rule; kernel proof node: ") ^ root_text th
       | NoProof r => reason_text r
 
   (* The unchecked statements an entry depends on: the kernel's flag Thm.unchecked_assumptions of
@@ -286,7 +293,11 @@ struct
         NoProof Metatheorem => "Metatheorem (Holds by the Definition of F, Not a Kernel Rule)"
       | NoProof NotLinked => "Stated (No Kernel Proof Linked)"
       | NoProof WitnessDiffers => "Stated (Linked Kernel Proof Has a Different Statement)"
-      | Rule _ => "Primitive / Derived Rule (Kernel)"
+      | Rule th =>
+          if not (premise_free th) then "Primitive / Derived Rule (Kernel)"
+          else (case Option.map #field_yty (entry_of ename) of
+                    SOME YDef => "Definition Schema (Kernel Rule Without Premises)"
+                  | _ => "Axiom Schema (Kernel Rule Without Premises)")
       | Proved th =>
           let
             val u = Thm.unchecked_assumptions (Thm.prf th)
@@ -314,9 +325,10 @@ struct
      4. every name in the tables above is a catalog entry (no misspelt row);
      5. the registry and the displayed sections (types/order_sec1-5.txt) list the same entries;
      6. a name starts with the prefix of its kind (Axm, Def, Thm, Rul, Stm);
-     7. the kind agrees with the proof: a rule entry has a rule proof and only a rule entry has
-        one; the proof of an axiom or definition uses that entry alone (otherwise it is a
-        theorem); a statement (Stm) has no kernel proof;
+     7. the kind agrees with the proof: a rule entry has a rule proof with at least one premise;
+        an axiom or definition entry has either a proof that uses that entry alone or a rule proof
+        without premises (an axiom or definition schema; operator 2026-12-05); a theorem has no
+        rule proof; a statement (stm) has no kernel proof;
      8. every former name points to a current entry and is not itself a current name.
      Entries in quarantined_entries are exempt from 3 and 7 (and only from them). *)
   fun check_all () : unit =
@@ -346,7 +358,7 @@ struct
          "axm_omega_is_set", "axm_tarski_universes",
          "rul_modus_ponens", "rul_forall_instantiation", "rul_exists_instantiation",
          "rul_forall_abstraction", "rul_exists_abstraction", "rul_generalisation",
-         "rul_class_comprehension", "rul_soundness_of_full_theory", "rul_omnis"]
+         "axm_class_comprehension", "rul_soundness_of_full_theory", "rul_omnis"]
       val unknown =
         List.map (fn n => n ^ ": table row for an unknown entry")
           (List.filter (fn n => not (List.exists (fn m => m = n) names)) table_names)
@@ -368,8 +380,10 @@ struct
           val kind_ok =
             is_quarantined n orelse
             case (k, p) of
-                (YRul, Rule _) => true
+                (YRul, Rule th) => not (premise_free th)
               | (YRul, _) => false
+              | (YAxm, Rule th) => premise_free th
+              | (YDef, Rule th) => premise_free th
               | (_, Rule _) => false
               | (YAxm, Proved th) => uses th = [n]
               | (YDef, Proved th) => uses th = [n]

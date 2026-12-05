@@ -2384,7 +2384,7 @@ fun UnionSetAx_Stmt_Expression () : Stmt.Expression =
         (hp (TpImpl (EInject (HPSet x), EInject (HPSet (EInject (CHUnion x))))))))
   end;
 
-(** Rule: EpsChoiceAx (3.119 rul_global_choice), a schema over object-level phi:
+(** Rule: EpsChoiceAx (3.119 axm_global_choice), a schema over object-level phi:
       (exists (x:Class), (x set) /\ phi) --> (eps x. phi) in {x | phi}
     [WHY] operator 2026-12-03 (decisions.txt, "global-choice"): eps is a primitive binder (D3)
     and had no axiom, so nothing could be proved about it. This axiom makes eps a global choice

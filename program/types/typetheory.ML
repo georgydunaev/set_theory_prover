@@ -315,7 +315,7 @@ datatype
   | PZetaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE  (* let x = t in A = {z | exists x (x = t /\ z in A)} *)
   | PUnionSetAx_prf  (* 3.100 axm_union: the union of a set is a set; derivable (Levy), see 06_definitions.ML *)
   | PBinderDef_prf of string * 'VARIABLE * 'Truth_EXPRESSION * 'VARIABLE list  (* rule BinderDef: the definition of a binder symbol, instantiated at variable x, body phi and auxiliary variables *)
-  | PEpsChoiceAx_prf of 'Truth_Expression_LBound  (* 3.119 rul_global_choice: (exists set x, phi) --> eps x.phi in {x | phi} *)
+  | PEpsChoiceAx_prf of 'Truth_Expression_LBound  (* 3.119 axm_global_choice: (exists set x, phi) --> eps x.phi in {x | phi} *)
 ;
 
 

@@ -866,7 +866,7 @@ struct
       page_target = DedicatedPersonalPage "symbols/in-pred.html",
       short_title = "Primitive Class Membership Predicate (MKTD1-theory)",
       formal_or_nl_def = "Primitive binary membership relation of MKTD1-theory (x is a member of class Y). Surrounded by mandatory spaces in ANSII mode (\" in \").",
-      canonical_entries = [("rul_class_comprehension", "Class Comprehension"), ("def_is_set", "Sethood Definition")]
+      canonical_entries = [("axm_class_comprehension", "Class Comprehension"), ("def_is_set", "Sethood Definition")]
     },
     {
       sym_id = "class_type",
@@ -898,7 +898,7 @@ struct
       page_target = DualSymbolPage { page = "symbols/class-comprehension.html", pair_id = "{|}" },
       short_title = "Class Comprehension Binder (MKTD1-theory)",
       formal_or_nl_def = "Primitive class-forming binder {x : Class | phi(x)} (kappa-binder) in MKTD1-theory. Binds a class variable x : Class (never Set) ranging over all classes.",
-      canonical_entries = [("rul_class_comprehension", "Rule 3.01"), ("axm_meta_class_comprehension", "Schema 4.03")]
+      canonical_entries = [("axm_class_comprehension", "Rule 3.01"), ("axm_meta_class_comprehension", "Schema 4.03")]
     },
     {
       sym_id = "var_x_class",

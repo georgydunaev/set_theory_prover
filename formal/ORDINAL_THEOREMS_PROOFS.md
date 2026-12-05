@@ -3,7 +3,7 @@
 **Repository:** `set_theory_prover`  
 **File:** `formal/ORDINAL_THEOREMS_PROOFS.md` (exported to `docs/ORDINAL_THEOREMS_PROOFS.md`)  
 **Theory:** Von Neumann–Bernays–Gödel (NBG) / Morse–Kelley (MK) Class Theory with Regularity (`axm_regularity`, `3.14`).  
-**Mathematical Standards:** Classical First-Order Logic with Identity, Class Comprehension (`rul_class_comprehension`, `3.01`), and Acyclic Proof Dependencies.
+**Mathematical Standards:** Classical First-Order Logic with Identity, Class Comprehension (`axm_class_comprehension`, `3.01`), and Acyclic Proof Dependencies.
 
 ---
 
@@ -31,7 +31,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 
 4. **Class of All Set Ordinals $\mathrm{On}$ (`def_class_of_ordinals`, `3.17`):**
    $$\mathrm{On} = \{x \mid \operatorname{isSet}(x) \land \operatorname{Ord}(x)\}$$
-   By `rul_class_comprehension` (`3.01`), $x \in \mathrm{On} \iff \operatorname{isSet}(x) \land \operatorname{Ord}(x)$.
+   By `axm_class_comprehension` (`3.01`), $x \in \mathrm{On} \iff \operatorname{isSet}(x) \land \operatorname{Ord}(x)$.
 
 5. **Ordinal Successor (`SuccOrd`):**
    $$\alpha^+ = \alpha \cup \{\alpha\}$$
