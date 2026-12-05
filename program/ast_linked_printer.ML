@@ -254,7 +254,8 @@ struct
     end
 
   (* Build-time verification of AST printer across all 4 TargetFormats (#8077, #8088) *)
-  fun verify_ast_printer_consistency entries_and_asts : int * bool =
+  (* [WHY] Raises Fail on the first inconsistency; a result value would always be "ok". *)
+  fun verify_ast_printer_consistency entries_and_asts : unit =
     let
       fun check_one (((_, title, _, formula, _, _), _), (_, ename, _, _, _)) =
         let
@@ -269,9 +270,8 @@ struct
             raise Fail ("AstLinkedPrinter.format_latex_plain leaked \\href in " ^ ename)
           else ()
         end
-      val _ = List.app check_one entries_and_asts
     in
-      (List.length entries_and_asts, true)
+      List.app check_one entries_and_asts
     end
 
 end;

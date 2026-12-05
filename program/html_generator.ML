@@ -2977,8 +2977,9 @@ val _ =
       "  \"personal_symbol_pages\": " ^ personal_sym_count_str ^ "\n" ^
       "}\n"
     val _ = write_both "BUILD.json" build_json
-    val (_, ast_printer_ok) = AstLinkedPrinter.verify_ast_printer_consistency all_kernel_entries_and_asts
-    val latex_stmt_count = AstLinkedPrinter.emit_latex_statement_files all_kernel_entries_and_asts
+    val _ = AstLinkedPrinter.verify_ast_printer_consistency all_kernel_entries_and_asts
+    val _ = print ("[STP EXPORT] LaTeX statement files: " ^
+                   Int.toString (AstLinkedPrinter.emit_latex_statement_files all_kernel_entries_and_asts) ^ "\n")
 
     (* 1. List of all entries (entries_page, .md, .txt), JSON (theory_db.json) *)
     val grouped = group_by_section all_kernel_entries
@@ -3154,7 +3155,7 @@ val _ =
         val ename = lookup_entry_name clean_num
         val clean_title = html_escape (clean_plain_text title)
         val clean_status = html_escape (clean_plain_text status)
-        val (sec_id, sec_title, sec_desc) = section_info clean_num
+        val (sec_id, sec_title, _) = section_info clean_num
         val row_html = render_entry_row_ctx true ("../" ^ entries_page) e
         val item_hdr = make_html_header (
           clean_num ^ " " ^ clean_title,

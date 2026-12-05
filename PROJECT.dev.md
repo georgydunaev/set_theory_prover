@@ -11,6 +11,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Task | Command | Time |
 |---|---|---|
 | Check a list of theorems, loading only what they use (development aid, no reports) | `bash tools/check_selected.sh --mktd2 NAME...` (records, definitions `In_X`/`X`) or `--mktd1 NAME...` (library theorems, `Def...` certificates, catalogue entries) | MKTD2 seconds; MKTD1 up to the file of the last name |
+| Debug the site generators without reloading the MKTD1 kernel and library (development aid, never writes `generated/`) | `bash tools/heap_debug.sh save` once per kernel/library change, then `bash tools/heap_debug.sh gen [FILE.ML...]` (output in `build/heap/gen/`) | save ~6 min; gen only the generators |
 | Quick gate before committing kernel or library changes | `bash tools/verify_kernels.sh` | several minutes with bootstrap proof checks |
 | Full MKTD1 load (every entry and proof) | `bash tools/verify_kernels.sh --full`, or `cd program && poly -q --maxheap 3300 --use newchecker/all.ML </dev/null` | ~6-7 min, run detached |
 | MKTD2 library, `.nbg` programs and bridge | `poly -q --maxheap 1500 --use variants/variant2_higher_order/higher_order_assistant.ML </dev/null` | <2 min |
