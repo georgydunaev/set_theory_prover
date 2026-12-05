@@ -1555,10 +1555,10 @@ fun description_binder_rul_entry () : Entry =
 
 fun in_t_rul_entry () : Entry =
 {
-  field_title       = ("InT: a derivation without reflection is a derivation in " ^ sTau ^ " (WIP, quarantined: #8195)"),
+  field_title       = ("InT: a derivation without reflection is a derivation in " ^ sTau ^ ""),
   field_yty         = YRul,
   field_data        = DRul (in_t_rul),
-  field_opt_comment = SOME ("WIP, quarantined (#8195): the kernel refuses InT until its side condition is settled; it may also have to exclude rules other than Omnis and Credo. Kernel rule InT (PInT_prf): from (" ^ sFau ^ ", " ^ gGreekCapGamma ^ " " ^ sDerives ^ " " ^ gGreekSmallPhi ^ "), derived as the side condition says, derive (" ^ sTau ^ ", " ^ gGreekCapGamma ^ " " ^ sDerives ^ " " ^ gGreekSmallPhi ^ "). " ^ sTau ^ " is the recursively axiomatised, incomplete theory; " ^ sFau ^ " is its complete extension, the theory of the intended model. The axioms, definitions and logical rules belong to " ^ sTau ^ "; only Omnis and Credo are specific to " ^ sFau ^ ". The kernel checks the whole proof of the premise."),
+  field_opt_comment = SOME ("Kernel rule InT (PInT_prf): from (" ^ sFau ^ ", " ^ gGreekCapGamma ^ " " ^ sDerives ^ " " ^ gGreekSmallPhi ^ "), derived as the side condition says, derive (" ^ sTau ^ ", " ^ gGreekCapGamma ^ " " ^ sDerives ^ " " ^ gGreekSmallPhi ^ "). " ^ sTau ^ " is the recursively axiomatised, incomplete theory; " ^ sFau ^ " is its complete extension, the theory of the intended model. The axioms, definitions and logical rules belong to " ^ sTau ^ "; only Omnis and Credo are specific to " ^ sFau ^ ". The kernel checks the whole proof of the premise."),
   field_cmd         = Unit_id
 };
 

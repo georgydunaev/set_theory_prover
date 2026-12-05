@@ -636,8 +636,7 @@ $\mathsf{IfDef}$: a defined symbol denotes, by the clause of its definition, exa
 its defining body, so the defining equation or equivalence is valid. The kernel checks that the
 body is object-level and closed apart from the parameters, which is what makes this clause
 well-defined.
-\item $\mathsf{InT}$: quarantined, the kernel refuses it (\#8195); see
-Section~\ref{sec:soundness-refl}.
+\item $\mathsf{InT}$: see Section~\ref{sec:soundness-refl}.
 \end{itemize}
 Statements whose slots are letters of sort $\Fm$ or contain $\Holds$, $\mathsf{eval}$,
 $\mathsf{FFI}$, $\mathsf{IFV}$, and the rules $\mathsf{Omnis}$, $\mathsf{Credo}$ and the postulated
@@ -673,8 +672,8 @@ for $\Holds(\T,\cdot)$ consults.
  induction hypothesis, so the $\Holds(\F)$ clause gives value $1$ under every $\rho$. For $W=\T$
  the formula $\Holds(\T,\cdot)$ has value $1$ when the statement is $\T$-derivable. A derivation of
  a $\T$-statement can contain $\mathsf{Omnis}$ or $\mathsf{Credo}$ only above a $\mathsf{Credo}$
- whose conclusion is that $\T$-statement (no other rule turns an $\F$-statement into a
- $\T$-statement while $\mathsf{InT}$ is quarantined, \#8195); by the $\mathsf{Credo}$ case below,
+ whose conclusion is that $\T$-statement (the only other rule that turns an $\F$-statement into a
+ $\T$-statement is $\mathsf{InT}$, whose premise is plain); by the $\mathsf{Credo}$ case below,
  the statement is then $\T$-derivable; otherwise the derivation is plain and the second claim
  applies.
 \item $\mathsf{Credo}$, premise $(\F,[\,]\vdash\Holds(S))$ valid by the induction hypothesis, so
@@ -689,7 +688,13 @@ for $\Holds(\T,\cdot)$ consults.
 \item The postulated schemata 4.01--4.06 and 5.01, 5.02: each instance is valid by
  Section~\ref{sec:semantics}, ``The postulated schemata under R''. The other unchecked general
  definitions must be checked one by one (AstraTasks ASTRA-04).
-\item $\mathsf{InT}$ is quarantined (\#8195); the kernel refuses it, so it has no case.
+\item $\mathsf{InT}$, premise $(\F,\Gamma\vdash\varphi)$ derived plainly, conclusion
+ $(\T,\Gamma\vdash\varphi)$. Validity does not depend on the theory symbol. For the second claim:
+ of all rules only $\mathsf{Credo}$ and $\mathsf{InT}$ inspect the theory symbol of a statement
+ (\code{newchecker/05\_rules.ML}); every other rule only requires its premises to share one
+ theory, and treats $\Holds(\F,\cdot)$ inside formulas as an atom. So the plain derivation with $\F$
+ replaced by $\T$ in every statement is a derivation in the calculus of $\T$ (\#8195, audit of
+ 2026-12-05; the kernel checks plainness with \code{is\_T\_derivation}).
 \end{itemize}
 \qed
 

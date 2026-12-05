@@ -172,7 +172,7 @@ struct
         | "rul_soundness_of_full_theory"    => SOME (Thm.Credo (Thm.Omnis (Thm.A13 c0)))
         | "rul_omnis"                    => SOME (Thm.Omnis (Thm.A13 c0))
         | "axm_global_choice"             => SOME (Thm.EpsChoiceAx (ClassBound vx top))
-        (* [WHY] rul_in_t has no witness while InT is quarantined (#8195). *)
+        | "rul_in_t"                      => SOME (Thm.InT (Thm.A13 c0))
         | "def_description_binder"        => SOME (Thm.BinderDef "def_description" vx top [vz])
         | _ => NONE
   end
@@ -278,7 +278,7 @@ struct
   (* [WHY] Operator 2026-12-05 (#8195): a quarantined entry is kept in the catalogue, but the kernel
      refuses its rule until its statement is settled, so it has no proof term. Only the entries
      listed here are exempt from checks 3 and 7 below; remove a name when its ticket is resolved. *)
-  val quarantined_entries = ["rul_in_t"];
+  val quarantined_entries : string list = []   (* rul_in_t released 2026-12-05, #8195 *)
   fun is_quarantined (n: string) : bool = List.exists (fn q => q = n) quarantined_entries;
 
   fun kind_prefix (s: Entry_Sort) : string =

@@ -376,8 +376,6 @@ struct
   | PCredo_prf     (p1) => [p1]
   | POmnis_prf     (p1) => [p1]
   | PInT_prf       (p1) => [p1]
-  (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf  (p1) => [p1] *)
-  (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf  (p1) => [p1] *)
 
   | PA0_prf v => []
   | PA1_prf _ => []
@@ -605,11 +603,15 @@ struct
       go (pp, [])
     end;
 
-  (* [WHY] #8195, operator 2026-12-05: InT is quarantined. "No Omnis, Credo or unchecked general
-     definition" may not be enough for a derivation in F to be one in T; until the correct side
-     condition is found (is_T_derivation is kept for that work), the kernel refuses every InT. *)
-  fun InT_guard (_ : Prf) : unit =
-    raise (excErr "InT is quarantined (#8195): its side condition may be insufficient");
+  (* [WHY] #8195, audit 2026-12-05 (docs/models/mktd1_model.tex, "Soundness of the full calculus
+     under R"): of all rules only Credo and InT look at the theory symbol (05_rules.ML); every other
+     rule only requires its premises to share one theory, and reads Holds(F, .) inside formulas as
+     an atom. So a derivation in F without Omnis, Credo and unchecked general definitions, with F
+     replaced by T, is a derivation in the calculus of T, and the side condition is sufficient.
+     The quarantine of the same day is lifted. *)
+  fun InT_guard (p : Prf) : unit =
+    if is_T_derivation p then ()
+    else raise (excErr "InT: the premise is derived with Omnis, Credo or an unchecked general definition, so it is not a derivation in T");
 
   fun InT ((s1, p1) : Thm) : Thm = (InT_guard p1; (InT_Stmt_Expression s1, InT_prf p1));
 
@@ -652,8 +654,6 @@ struct
       PCredo_prf     (p1) => Credo_Stmt_Expression (derive p1)
     | POmnis_prf     (p1) => Omnis_Stmt_Expression (derive p1)
     | PInT_prf       (p1) => (InT_guard p1; InT_Stmt_Expression (derive p1))
-    (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf  (p1) => Omnis_Stmt_Expression (derive p1) *)
-    (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf  (p1) => Omnis_Stmt_Expression (derive p1) *)
 
     | PMP_prf (p1,p2) => MP_Stmt_Expression (derive p1) (derive p2)
     | _ => case p of PIdent_prf (th,a) => Ident_Stmt_Expression th a
@@ -723,8 +723,6 @@ struct
 
     | POmnis_prf p1 => Omnis (check p1)
     | PInT_prf p1 => InT (check p1)
-    (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => Omnis (check p1) *)
-    (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => Omnis (check p1) *)
     | PCredo_prf p1 => Credo (check p1)
 
     | PA1_prf (c,f1,f2) => A1 c f1 f2
@@ -1094,8 +1092,6 @@ struct
       | PInCtx_prf (_, p1) => syntacticVerifyPass p1
       | POmnis_prf p1 => syntacticVerifyPass p1
       | PInT_prf p1 => syntacticVerifyPass p1
-      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => syntacticVerifyPass p1 *)
-      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => syntacticVerifyPass p1 *)
       | PCredo_prf p1 => syntacticVerifyPass p1
       | PMP_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
       | PCut_prf (p1, p2) => syntacticVerifyPass p1 andalso syntacticVerifyPass p2
@@ -1166,8 +1162,6 @@ struct
       | PInCtx_prf (_, p1) => typingVerifyPass p1
       | POmnis_prf p1 => typingVerifyPass p1
       | PInT_prf p1 => typingVerifyPass p1
-      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => typingVerifyPass p1 *)
-      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => typingVerifyPass p1 *)
       | PCredo_prf p1 => typingVerifyPass p1
       | PMP_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
       | PCut_prf (p1, p2) => typingVerifyPass p1 andalso typingVerifyPass p2
@@ -1255,8 +1249,6 @@ struct
       | PInCtx_prf (_, p1) => axioms_used p1
       | POmnis_prf p1 => axioms_used p1
       | PInT_prf p1 => axioms_used p1
-      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => axioms_used p1 *)
-      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => axioms_used p1 *)
       | PCredo_prf p1 => axioms_used p1
       | PMP_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
       | PCut_prf (p1, p2) => merge_unique_strs (axioms_used p1) (axioms_used p2)
@@ -1288,8 +1280,6 @@ struct
       | PInCtx_prf (_, p1) => defs_used p1
       | POmnis_prf p1 => defs_used p1
       | PInT_prf p1 => defs_used p1
-      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => defs_used p1 *)
-      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => defs_used p1 *)
       | PCredo_prf p1 => defs_used p1
       | PMP_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
       | PCut_prf (p1, p2) => merge_unique_strs (defs_used p1) (defs_used p2)
@@ -1329,8 +1319,6 @@ struct
       | PInCtx_prf (_, p1) => 1 + prf_node_count p1
       | POmnis_prf p1 => 1 + prf_node_count p1
       | PInT_prf p1 => 1 + prf_node_count p1
-      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => 1 + prf_node_count p1 *)
-      (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => 1 + prf_node_count p1 *)
       | PCredo_prf p1 => 1 + prf_node_count p1
       | PMP_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
       | PCut_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
@@ -1410,8 +1398,6 @@ struct
             | PInCtx_prf (_, p1) => unary "PInCtx_prf" p1
             | POmnis_prf p1 => unary "POmnis_prf" p1
             | PInT_prf p1 => unary "PInT_prf" p1
-            (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisSem_prf p1 => unary "POmnisSem_prf" p1 *)
-            (* RETIRED 2026-11-25, alias of POmnis_prf: | POmnisNeg_prf p1 => unary "POmnisNeg_prf" p1 *)
             | PCredo_prf p1 => unary "PCredo_prf" p1
             | PMP_prf (p1, p2) => binary "PMP_prf" p1 p2
             | PCut_prf (p1, p2) => binary "PCut_prf" p1 p2
