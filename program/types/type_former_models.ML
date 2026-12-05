@@ -83,6 +83,26 @@ in
              | _ => err "DefSecondProjection: params"
     }
 
+  (* [WHY] #8158: PureGraph(G) says every member of G is a Dunaev pair of two sets. ClassFunc
+     constrains the represented fibres but admits irrelevant non-pair members; purity is a
+     separate hypothesis and is never inferred from ClassFunc. Conservative definition; not yet
+     in the catalogue (hidden until its laws are proved). *)
+  val def_pure_graph_cert : KernelDefinitions.def_cert =
+    KernelDefinitions.new_pred_definition {
+      name = "DefPureGraph",
+      params = [LVariable_id vG],
+      extra_bound = [LVariable_id vz, LVariable_id va, LVariable_id vb],
+      lhs = fn [G] => EInject (HP (TpSymbol ("PureGraph", false, [EInject (HLO (VClass G))])))
+             | _ => err "DefPureGraph: arity",
+      rhs = fn [G] => (fn [LVariable_id z, LVariable_id a, LVariable_id b] =>
+                         Fa z (Impl (In (EVar z) G)
+                           (Ex a (Ex b (And (EInject (HPSet (EVar a)))
+                                         (And (EInject (HPSet (EVar b)))
+                                              (Eq (EVar z) (pr (EVar a, EVar b))))))))
+                        | _ => err "DefPureGraph: bound")
+             | _ => err "DefPureGraph: params"
+    }
+
   (* |- forall A B. pr1((A, B)) = A  /\  pr2((A, B)) = B      (from 3.77, 3.78) *)
   val thm_projections_of_pair : Thm =
     let
