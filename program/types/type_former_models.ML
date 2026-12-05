@@ -103,6 +103,53 @@ in
              | _ => err "DefPureGraph: params"
     }
 
+  fun pureGraphP t = EInject (HP (TpSymbol ("PureGraph", false, [EInject (HLO (VClass t))])))
+
+  (* #8158 graph extensionality under purity:
+     |- forall G H. PureGraph(G) -> PureGraph(H) -> (forall a b. (a,b) in G <-> (a,b) in H) -> G = H
+     A member z of G is a pair (w1, w2) of sets by purity; the hypothesis moves (w1, w2) to H;
+     rewriting back gives z in H. Purity is a hypothesis, never inferred from ClassFunc. *)
+  val thm_pure_graph_ext : Thm =
+    let
+      val G = EVar vG
+      val H = EVar vH
+      val z = EVar vz
+      fun pairIn (x, y) X = In (pr (x, y)) X
+      val same = Fa va (Fa vb (Iff (pairIn (EVar va, EVar vb) G) (pairIn (EVar va, EVar vb) H)))
+      val gl = [same, pureGraphP H, pureGraphP G]
+      (* X, Y in {G, H}; dir moves a pair from X to Y through the instantiated hypothesis *)
+      fun inclusion X Y pX dir =
+        let
+          val gz = In z X :: gl
+          val pureX = fwd (unf def_pure_graph_cert [X]) (hyp gz pX)
+          val thEx = use (allE pureX [z]) (hyp gz (In z X))
+          val w1 = DefGen.fresh_var ()
+          val w2 = DefGen.fresh_var ()
+          val th =
+            exE_as w1 thEx (fn h1 =>
+              let val g1 = h1 :: gz
+              in
+                exE_as w2 (hyp g1 h1) (fn h2 =>
+                  let
+                    val g2 = h2 :: g1
+                    val eqZ = andE2 (andE2 (hyp g2 h2))
+                    val p = (EVar w1, EVar w2)
+                    val inX = rw eqZ (pairIn p X) (hyp g2 (In z X))
+                    val sameAt = allE (hyp g2 same) [EVar w1, EVar w2]
+                    val inY = dir sameAt inX
+                  in
+                    rw (eqSym eqZ) (In z Y) inY
+                  end)
+              end)
+        in
+          subI X Y vz th
+        end
+      val sub1 = inclusion G H (pureGraphP G) fwd
+      val sub2 = inclusion H G (pureGraphP H) bwd
+    in
+      allI vG (allI vH (impI (impI (impI (eqI sub1 sub2)))))
+    end
+
   (* |- forall A B. pr1((A, B)) = A  /\  pr2((A, B)) = B      (from 3.77, 3.78) *)
   val thm_projections_of_pair : Thm =
     let
