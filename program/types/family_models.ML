@@ -131,5 +131,5 @@ in
 end
 end;
 
-val thm_3_38_sigma_model = DefGen.verify "thm_3_38_sigma_model" FamilyModels.thm_3_38_sigma_model;
+val thm_3_38_sigma_model = DefGen.verify "lem_sigma_model" FamilyModels.thm_3_38_sigma_model;
 val _ = print "FamilyModels: 3.38 verified (checkPipeline + slow_check); 3.39 witness matches its entry.\n";

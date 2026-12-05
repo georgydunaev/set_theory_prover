@@ -46,6 +46,8 @@ sig
   (* names whose GeneralDef body is an unchecked postulate (see new_general_definition) *)
   val general_definition_allowlist : string list
   val register_alias : string -> def_cert -> def_cert
+  (* true for a name registered by register_alias (a second name of an existing definition) *)
+  val is_alias : string -> bool
   val lookup_cert : string -> def_cert
   val def_unchecked_assumption : def_cert -> string option
   val def_name : def_cert -> string
@@ -796,6 +798,12 @@ struct
       cert
     end
 
+  (* [WHY] Generators that run over every registered name (types/def_generators_apply.ML) must
+     skip aliases: an alias is the same definition, and its generated lemma was proved again and
+     shown under the alias name (outline_mktd1, operator 2026-12-05). *)
+  val alias_names : string list ref = ref []
+  fun is_alias (n: string) : bool = List.exists (fn a => a = n) (!alias_names)
+
   fun register_alias (alias_name: string) (c: def_cert) : def_cert =
     let
       val _ =
@@ -809,6 +817,7 @@ struct
       val cert : def_cert = {name = alias_name, kind = #kind c,
                             unchecked_assumption = #unchecked_assumption c}
       val _ = registry := (!registry) @ [(alias_name, cert)]
+      val _ = alias_names := alias_name :: !alias_names
     in
       cert
     end

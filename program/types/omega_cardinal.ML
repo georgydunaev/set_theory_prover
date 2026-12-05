@@ -958,12 +958,12 @@ end;
 
 (* [WHY] like the rest of the library, every theorem is re-derived at load time by the
    3-pass pipeline and the slow checker (DefGen.verify raises on any mismatch). *)
-val thm_omega_finite_sub = DefGen.verify "thm_omega_finite_sub" OmegaCardinal.thm_omega_finite_sub;
-val thm_on_omega_compare = DefGen.verify "thm_on_omega_compare" OmegaCardinal.thm_on_omega_compare;
-val thm_omega_pigeonhole = DefGen.verify "thm_omega_pigeonhole" OmegaCardinal.thm_omega_pigeonhole;
-val thm_dunaev_pair_diag_set = DefGen.verify "thm_dunaev_pair_diag_set" OmegaCardinal.thm_dunaev_pair_diag_set;
-val thm_dunaev_pair_set = DefGen.verify "thm_dunaev_pair_set" OmegaCardinal.thm_dunaev_pair_set;
-val thm_omega_lesseq_self = DefGen.verify "thm_omega_lesseq_self" OmegaCardinal.thm_omega_lesseq_self;
-val thm_omega_card_eq = DefGen.verify "thm_omega_card_eq" OmegaCardinal.thm_omega_card_eq;
-val thm_3_65_omega_cardinal = DefGen.verify "thm_3_65_omega_cardinal" OmegaCardinal.thm_3_65_omega_cardinal;
+val thm_omega_finite_sub = DefGen.verify "lem_omega_finite_sub" OmegaCardinal.thm_omega_finite_sub;
+val thm_on_omega_compare = DefGen.verify "lem_on_omega_compare" OmegaCardinal.thm_on_omega_compare;
+val thm_omega_pigeonhole = DefGen.verify "lem_omega_pigeonhole" OmegaCardinal.thm_omega_pigeonhole;
+val thm_dunaev_pair_diag_set = DefGen.verify "lem_dunaev_pair_diag_set" OmegaCardinal.thm_dunaev_pair_diag_set;
+val thm_dunaev_pair_set = DefGen.verify "lem_dunaev_pair_set" OmegaCardinal.thm_dunaev_pair_set;
+val thm_omega_lesseq_self = DefGen.verify "lem_omega_lesseq_self" OmegaCardinal.thm_omega_lesseq_self;
+val thm_omega_card_eq = DefGen.verify "lem_omega_card_eq" OmegaCardinal.thm_omega_card_eq;
+val thm_3_65_omega_cardinal = DefGen.verify "lem_omega_cardinal" OmegaCardinal.thm_3_65_omega_cardinal;
 val _ = print "OmegaCardinal: 8 theorems verified (checkPipeline + slow_check), 3.65 Card(omega) among them.\n";

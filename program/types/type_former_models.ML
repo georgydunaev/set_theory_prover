@@ -1114,21 +1114,21 @@ in
 end
 end;
 
-val thm_projections_of_pair = DefGen.verify "thm_projections_of_pair" TypeFormerModels.thm_projections_of_pair;
-val thm_sigma_pair = DefGen.verify "thm_sigma_pair" TypeFormerModels.thm_sigma_pair;
-val thm_sigma_proj = DefGen.verify "thm_sigma_proj" TypeFormerModels.thm_sigma_proj;
-val thm_pure_graph_ext = DefGen.verify "thm_pure_graph_ext" TypeFormerModels.thm_pure_graph_ext;
-val thm_pure_part_pure = DefGen.verify "thm_pure_part_pure" TypeFormerModels.thm_pure_part_pure;
-val thm_pure_part_pairs = DefGen.verify "thm_pure_part_pairs" TypeFormerModels.thm_pure_part_pairs;
-val thm_family_ext = DefGen.verify "thm_family_ext" TypeFormerModels.thm_family_ext;
-val thm_pure_graph_rejects_nonpair = DefGen.verify "thm_pure_graph_rejects_nonpair" TypeFormerModels.thm_pure_graph_rejects_nonpair;
-val thm_eval_unique_pair = DefGen.verify "thm_eval_unique_pair" TypeFormerModels.thm_eval_unique_pair;
-val thm_pi_app = DefGen.verify "thm_pi_app" TypeFormerModels.thm_pi_app;
-val thm_pi_lambda = DefGen.verify "thm_pi_lambda" TypeFormerModels.thm_pi_lambda;
-val thm_pi_ext = DefGen.verify "thm_pi_ext" TypeFormerModels.thm_pi_ext;
-val thm_w_intro = DefGen.verify "thm_w_intro" TypeFormerModels.thm_w_intro;
-val thm_w_induction = DefGen.verify "thm_w_induction" TypeFormerModels.thm_w_induction;
-val thm_w_inversion = DefGen.verify "thm_w_inversion" TypeFormerModels.thm_w_inversion;
+val thm_projections_of_pair = DefGen.verify "lem_projections_of_pair" TypeFormerModels.thm_projections_of_pair;
+val thm_sigma_pair = DefGen.verify "lem_sigma_pair" TypeFormerModels.thm_sigma_pair;
+val thm_sigma_proj = DefGen.verify "lem_sigma_proj" TypeFormerModels.thm_sigma_proj;
+val thm_pure_graph_ext = DefGen.verify "lem_pure_graph_ext" TypeFormerModels.thm_pure_graph_ext;
+val thm_pure_part_pure = DefGen.verify "lem_pure_part_pure" TypeFormerModels.thm_pure_part_pure;
+val thm_pure_part_pairs = DefGen.verify "lem_pure_part_pairs" TypeFormerModels.thm_pure_part_pairs;
+val thm_family_ext = DefGen.verify "lem_family_ext" TypeFormerModels.thm_family_ext;
+val thm_pure_graph_rejects_nonpair = DefGen.verify "lem_pure_graph_rejects_nonpair" TypeFormerModels.thm_pure_graph_rejects_nonpair;
+val thm_eval_unique_pair = DefGen.verify "lem_eval_unique_pair" TypeFormerModels.thm_eval_unique_pair;
+val thm_pi_app = DefGen.verify "lem_pi_app" TypeFormerModels.thm_pi_app;
+val thm_pi_lambda = DefGen.verify "lem_pi_lambda" TypeFormerModels.thm_pi_lambda;
+val thm_pi_ext = DefGen.verify "lem_pi_ext" TypeFormerModels.thm_pi_ext;
+val thm_w_intro = DefGen.verify "lem_w_intro" TypeFormerModels.thm_w_intro;
+val thm_w_induction = DefGen.verify "lem_w_induction" TypeFormerModels.thm_w_induction;
+val thm_w_inversion = DefGen.verify "lem_w_inversion" TypeFormerModels.thm_w_inversion;
 val _ = print "TypeFormerModels: all blocks checked.\n";
 
 (* Entry formulas (types/entries.ML).  Definitions: the certificate's own formula.  Theorems: the

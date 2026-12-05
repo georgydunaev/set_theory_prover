@@ -165,6 +165,33 @@ struct
           SOME (_, EInject (HC (CpKappa _))) => true
         | _ => false
 
+    (* [WHY] Operator 2026-12-05: names are lowercase snake_case with a lowercase kind prefix;
+       a library lemma is lem_<words>. snake "BinaryInter" = "binary_inter",
+       snake "ZFSet" = "zf_set": an underscore before an upper-case letter that follows a
+       lower-case letter or digit, or that starts a word after an upper-case run. *)
+    fun snake (s: string) : string =
+      let
+        val cs = String.explode s
+        fun go (_, []) = []
+          | go (prev, c :: rest) =
+              let
+                val next_lower = (case rest of n :: _ => Char.isLower n | [] => false)
+                val brk = Char.isUpper c andalso
+                          (case prev of
+                             NONE => false
+                           | SOME p => Char.isLower p orelse Char.isDigit p
+                                       orelse (Char.isUpper p andalso next_lower))
+              in
+                (if brk then [#"_", Char.toLower c] else [Char.toLower c]) @ go (SOME c, rest)
+              end
+      in
+        String.implode (go (NONE, cs))
+      end
+    (* lemma_name "DefBinaryInter" "congruence" = "lem_binary_inter_congruence" *)
+    fun lemma_name (defname: string) (what: string) : string =
+      let val stem = if String.isPrefix "Def" defname then String.extract (defname, 3, NONE) else defname
+      in "lem_" ^ snake stem ^ "_" ^ what end
+
     (* Library lemmas checked by verify, newest first ([WHY] the generated outline lists every
        checked lemma; html_generator.ML, outline_mktd1.html / .txt). *)
     val checked_lemmas : (string * Thm) list ref = ref []

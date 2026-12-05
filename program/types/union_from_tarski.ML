@@ -88,4 +88,4 @@ end
 end;
 
 val thm_union_set_from_tarski =
-  DefGen.verify "thm_union_set_from_tarski" UnionFromTarski.thm_union_set_from_tarski;
+  DefGen.verify "lem_union_set_from_tarski" UnionFromTarski.thm_union_set_from_tarski;

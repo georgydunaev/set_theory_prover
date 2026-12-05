@@ -24,10 +24,11 @@ val elem_iff_theorems : (string * Thm) list =
          val c = KernelDefinitions.lookup_cert nm
        in
          if DefGen.is_comprehension_def c
-         then SOME (nm, DefGen.verify nm (DefGen.elem_iff_thm c))
+         then SOME (nm, DefGen.verify (DefGen.lemma_name nm "membership") (DefGen.elem_iff_thm c))
          else NONE
        end)
-    (List.filter CheckSelection.wants (KernelDefinitions.list_registered_names ()));
+    (List.filter (fn nm => CheckSelection.wants nm andalso not (KernelDefinitions.is_alias nm))
+                 (KernelDefinitions.list_registered_names ()));
 
 (* Definitional congruence  (X1 = Y1) --> ... --> (Xn = Yn) --> (F(X) = F(Y))  /  P(X) <-> P(Y)
    for every plain class-operator and predicate definition, via EqSubst (types/eq_subst.ML).
@@ -46,12 +47,13 @@ val (congruence_theorems, congruence_blocked) =
          val c = KernelDefinitions.lookup_cert nm
        in
          if EqSubst.is_congruence_candidate c then
-           ((ignore (DefGen.verify nm (EqSubst.congruence_thm c)); nm) :: ok, blocked)
+           ((ignore (DefGen.verify (DefGen.lemma_name nm "congruence") (EqSubst.congruence_thm c)); nm) :: ok, blocked)
            handle EqSubst.EqSubstError m => (ok, (nm, m) :: blocked)
          else (ok, blocked)
        end)
     ([], [])
-    (List.filter CheckSelection.wants (KernelDefinitions.list_registered_names ()));
+    (List.filter (fn nm => CheckSelection.wants nm andalso not (KernelDefinitions.is_alias nm))
+                 (KernelDefinitions.list_registered_names ()));
 end;
 
 val _ =

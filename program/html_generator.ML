@@ -2853,8 +2853,24 @@ fun outline_rows () : (string * string * string * string * string) list =
                       val hide = is_trivial_side_condition side_cond
                   in (n, outline_kind status, lookup_entry_name n, formula, if hide then "" else side_cond) end)
                all_kernel_entries
-    fun isEntry name = List.exists (fn (n, _) => n = name) entry_registry
-    val lems = List.filter (fn (l, _) => not (isEntry l)) (DefGen.lemmas ())
+    (* [WHY] A lemma that is the kernel witness of a catalogue entry is that entry; it is listed
+       once, as the entry. (Until 2026-12-05 the filter compared labels with entry names, which
+       hid the generated lemmas of every definition and showed only those of its aliases.) *)
+    val entry_stmts =
+      List.mapPartial (fn (n, _) => Option.map Thm.Stmt_Expression (EntryProofs.witness n)) entry_registry
+    fun isEntry (th: Thm) = List.exists (fn st => st = Thm.Stmt_Expression th) entry_stmts
+    val lems = List.filter (fn (_, th) => not (isEntry th)) (DefGen.lemmas ())
+    (* [WHY] Operator 2026-12-05: a library lemma is named lem_<lowercase snake_case>, and each
+       name names one lemma. All violations are reported at once. *)
+    fun good_name l =
+      String.isPrefix "lem_" l andalso
+      List.all (fn c => Char.isLower c orelse Char.isDigit c orelse c = #"_") (String.explode l)
+    val labels = List.map #1 lems
+    fun dup l = List.length (List.filter (fn x => x = l) labels) > 1
+    val bad = List.filter (fn l => not (good_name l) orelse dup l) labels
+    val _ = if List.null bad then ()
+            else raise Fail ("outline: library lemma names must be unique lem_<snake_case>: " ^
+                             String.concatWith ", " bad)
     fun lemRow (i, (label, th)) =
       let
         (* [WHY] Thm.Stmt_Expression is a Stmt.Expression term, not a pair: the
