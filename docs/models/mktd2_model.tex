@@ -356,6 +356,82 @@ interpreted by an element of the decoded interpretation of $A$; for a propositio
 this requires its truth. In particular, assigning carriers does not establish
 the postulates or the admissibility conditions of the MKTD1 article.
 
+\paragraph{Terms.}
+Take the truth values to be the ordinals $0=\emptyset$ and $1=\{\emptyset\}$, so that the proof set of
+a proposition $p$ is $p$ itself; write $\ast=\emptyset$ for the unique proof of a true proposition.
+For a type $A$ put $\mathrm{El}(\llbracket A\rrbracket)=\llbracket A\rrbracket$ if $A$ is a type of
+some $\Type i$ and $\mathrm{El}(\llbracket A\rrbracket)=\llbracket A\rrbracket\subseteq\{\ast\}$ if
+$A:\Prop$. Let $\rho$ assign to each variable $x{:}A$ an element of
+$\mathrm{El}(\llbracket A\rrbracket_\rho)$ and to each postulate $c:A$ of $\Sigma_0$ an element of
+$\mathrm{El}(\llbracket A\rrbracket)$; a defined constant $c:=t$ denotes $\llbracket t\rrbracket$
+(the definition table has distinct names, closed bodies and no cycles, item M1, so this is a
+definition by recursion on the table). Pairs $(a,b)$ are pairs of the ambient set theory.
+Every term whose type is a proposition denotes $\ast$. For the other terms:
+\begin{itemize}[nosep]
+\item $\llbracket\Nat\rrbracket=\omega$, $\llbracket\underline n\rrbracket=n$,
+ $\llbracket\mathsf{succ}\,t\rrbracket=\llbracket t\rrbracket+1$.
+\item $\llbracket\Pi x{:}A.B\rrbracket_\rho$: if $B$ is a proposition, $1$ when
+ $\llbracket B\rrbracket_{\rho[x\mapsto a]}=1$ for every $a\in\mathrm{El}(\llbracket A\rrbracket_\rho)$
+ and $0$ otherwise; else the set of functions $f$ on $\mathrm{El}(\llbracket A\rrbracket_\rho)$ with
+ $f(a)\in\mathrm{El}(\llbracket B\rrbracket_{\rho[x\mapsto a]})$.
+ $\llbracket\lambda x{:}A.t\rrbracket_\rho=(a\mapsto\llbracket t\rrbracket_{\rho[x\mapsto a]})$,
+ $\llbracket t\,u\rrbracket=\llbracket t\rrbracket(\llbracket u\rrbracket)$.
+\item $\llbracket\Sigma x{:}A.B\rrbracket_\rho$: if $A$ and $B$ are propositions, $1$ when both are
+ true and $0$ otherwise; else $\{(a,b): a\in\mathrm{El}(\llbracket A\rrbracket_\rho),\
+ b\in\mathrm{El}(\llbracket B\rrbracket_{\rho[x\mapsto a]})\}$.
+ $\llbracket(t,u)\rrbracket=(\llbracket t\rrbracket,\llbracket u\rrbracket)$, and $\fst$, $\snd$ are
+ the two projections.
+\item $\llbracket\Id_A(t,u)\rrbracket=1$ if $\llbracket t\rrbracket=\llbracket u\rrbracket$, else $0$;
+ $\refl\,t$ and $\mathsf{transport}(A,P,x,y,e,p)$ have propositional types and denote $\ast$.
+\item $\llbracket\natrec(P,b,s,n)\rrbracket=r(\llbracket n\rrbracket)$, where $r(0)=\llbracket b\rrbracket$
+ and $r(k+1)=\llbracket s\rrbracket(k)(r(k))$ (recursion on $\omega$).
+\item $\llbracket\mathsf{List}(A)\rrbracket$ is the set of finite sequences of elements of
+ $\mathrm{El}(\llbracket A\rrbracket)$; $\mathsf{nil}$ is the empty sequence and $\mathsf{cons}(A,h,t)$
+ is $\llbracket h\rrbracket$ put in front of $\llbracket t\rrbracket$.
+ $\llbracket\mathsf{listrec}(A,P,b,s_0,t)\rrbracket=r(\llbracket t\rrbracket)$, where
+ $r(\langle\rangle)=\llbracket b\rrbracket$ and $r(\langle h\rangle\frown l)=\llbracket s_0\rrbracket(h)(l)(r(l))$
+ (recursion on the length).
+\item $\llbracket\mathsf{Sum}(A,B)\rrbracket=\{(0,a):a\in\mathrm{El}(\llbracket A\rrbracket)\}\cup
+ \{(1,b):b\in\mathrm{El}(\llbracket B\rrbracket)\}$, $\llbracket\mathsf{inl}(A,B,t)\rrbracket=(0,\llbracket t\rrbracket)$,
+ $\llbracket\mathsf{inr}(A,B,t)\rrbracket=(1,\llbracket t\rrbracket)$;
+ $\llbracket\mathsf{sumrec}(A,B,P,l,r,t)\rrbracket$ is $\llbracket l\rrbracket(a)$ if $\llbracket t\rrbracket=(0,a)$
+ and $\llbracket r\rrbracket(b)$ if $\llbracket t\rrbracket=(1,b)$.
+\item $\llbracket\mathsf{Tree}(A)\rrbracket=\bigcup_{n\in\omega}T_n$, where
+ $T_0=\{(0,a):a\in\mathrm{El}(\llbracket A\rrbracket)\}$ and $T_{n+1}=T_n\cup\{(1,(l,r)):l,r\in T_n\}$;
+ $\mathsf{leaf}(A,t)$ denotes $(0,\llbracket t\rrbracket)$ and $\mathsf{branch}(A,l,r)$ denotes
+ $(1,(\llbracket l\rrbracket,\llbracket r\rrbracket))$.
+ $\llbracket\mathsf{treerec}(A,P,L,B,t)\rrbracket=r(\llbracket t\rrbracket)$, where $r((0,a))=\llbracket L\rrbracket(a)$
+ and $r((1,(l,r')))=\llbracket B\rrbracket(l)(r')(r(l))(r(r'))$ (recursion on the least $n$ with the tree in $T_n$).
+\item $\llbracket\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\rrbracket_\rho=\llbracket u\rrbracket_{\rho[x\mapsto\llbracket t\rrbracket_\rho]}$.
+\end{itemize}
+Sizes: if the carriers involved lie in $V_{\lambda_i}$, so do function sets, sums of families,
+finite sequences, tagged unions and $\bigcup_n T_n$, because $\lambda_i$ is strongly inaccessible;
+a type over propositional carriers ($\mathrm{El}\subseteq\{\ast\}$) lies in $V_{\lambda_0}$. This
+matches the universe levels of the typing rules.
+
+\emph{Computation rules.} Each holds in this interpretation; the substitution lemma
+$\llbracket t[u/x]\rrbracket_\rho=\llbracket t\rrbracket_{\rho[x\mapsto\llbracket u\rrbracket_\rho]}$
+(by induction on $t$, using capture avoidance) is used in the first and the last item.
+\begin{itemize}[nosep]
+\item $\beta$: $\llbracket(\lambda x{:}A.t)\,u\rrbracket=\llbracket t\rrbracket_{\rho[x\mapsto\llbracket u\rrbracket]}=\llbracket t[u/x]\rrbracket$;
+ $\eta$: $\llbracket\lambda x{:}A.f\,x\rrbracket=(a\mapsto\llbracket f\rrbracket(a))=\llbracket f\rrbracket$,
+ since $\llbracket f\rrbracket$ is a function on $\mathrm{El}(\llbracket A\rrbracket)$.
+\item $\fst(t,u)$, $\snd(t,u)$: the projections of the pair $(\llbracket t\rrbracket,\llbracket u\rrbracket)$.
+\item $\natrec$ at $0$ and at $\mathsf{succ}\,n$: the two equations defining $r$.
+\item $\mathsf{listrec}$ at $\mathsf{nil}$ and $\mathsf{cons}$, $\mathsf{sumrec}$ at $\mathsf{inl}$ and
+ $\mathsf{inr}$, $\mathsf{treerec}$ at $\mathsf{leaf}$ and $\mathsf{branch}$: the defining equations
+ of the corresponding $r$, read at the value of the constructor term.
+\item $\mathsf{tr}(A,P,x,x,\refl x,p)\to p$: both sides have the propositional type $P(x)$, so both denote $\ast$.
+ The same holds for every computation rule whose result type is a proposition (a recursor with a
+ $\Prop$-valued motive): proof irrelevance makes the two sides equal.
+\item $\delta$: $\llbracket c\rrbracket=\llbracket t\rrbracket$ for $c:=t$, by definition.
+ $\zeta$: $\llbracket\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\rrbracket=\llbracket u[t/x]\rrbracket$ by the substitution lemma.
+\end{itemize}
+These clauses fix what each term \emph{should} denote and check the conversion rules. They do not
+show that every well-typed term has a denotation in the interpretation of its type (an argument
+lies in the domain of a function, a pair in its $\Sigma$-set). That is the soundness of the typing
+rules, item 2 below (GitLab \#8155).
+
 What is proved, and relative to what:
 \begin{enumerate}
 \item \textbf{The postulates are true (to be checked).} Every postulate of $\Sigma_0$ must be shown
