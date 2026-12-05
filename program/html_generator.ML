@@ -2326,6 +2326,8 @@ fun verification_cell (base_href: string) (proof_status: string) : string =
     end
   else ansi_to_html proof_status;
 
+fun entry_proof_page name = "proofs/" ^ name ^ ".html";
+
 fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
     val clean_num = clean_plain_text num
@@ -2356,7 +2358,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val clean_comment = clean_plain_text comment_str
     val html_comment = ansi_to_html comment_str
     val rel_root = if String.isPrefix "../" base_href then "../" else ""
-    val cert_href = rel_root ^ "proofs/" ^ ename ^ ".html"
+    val cert_href = rel_root ^ entry_proof_page ename
     val name_href = (if base_href = "" then "" else base_href) ^ "#" ^ ename
     (* [WHY] the badge is the metalevel of what the row shows (FACTBOOK section 6, values at 0):
        a formula and its scheme are expressions (1); a side condition is a reflective formula (1);
@@ -2871,7 +2873,7 @@ fun outline_pad (n: int) (s: string) : string =
   if String.size s >= n then s ^ " " else s ^ CharVector.tabulate (n - String.size s, fn _ => #" ");
 
 (* (num, kind, name, formula, side) for the catalogue and the lemmas; formula/side are raw (ANSI) *)
-fun outline_rows () : (string * string * string * string * string) list =
+fun outline_rows () =
   let
     val cat =
       List.map (fn ((num, _, status, formula, side_cond, _), _) =>
@@ -2914,7 +2916,7 @@ fun outline_rows () : (string * string * string * string * string) list =
     fun number _ [] = []
       | number i (x :: xs) = (i, x) :: number (i + 1) xs
   in
-    cat @ List.map lemRow (number 1 lems)
+    (cat @ List.map lemRow (number 1 lems), lems)
   end;
 
 fun outline_plain (rows) : string =
@@ -2933,7 +2935,7 @@ fun outline_html_rows (rows) : string =
              CharVector.tabulate (Int.max (1, 7 - String.size num), fn _ => #" ")
     in
       numHtml ^ htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline_pad 4 kind) ^
-      htSpanA [htAttr "class" "ol-name"] (html_escape name) ^ "\n" ^
+      htAA [htAttr "class" "ol-name", htAttr "href" (entry_proof_page name)] (html_escape name) ^ "\n" ^
       "         " ^ format_unicode_html_base "" fm ^ "\n" ^
       (if clean_plain_text side = "" then ""
        else "         " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ format_unicode_html_base "" side) ^ "\n")
@@ -2941,7 +2943,15 @@ fun outline_html_rows (rows) : string =
 
 fun write_outline () : int =
   let
-    val rows = outline_rows ()
+    val (rows, lemmas) = outline_rows ()
+    fun write_lemma (name, th) =
+      let
+        val back = htAA [htAttr "href" ("../" ^ outline_mktd1_stem ^ ".html")] "MKTD1 outline"
+        val header = make_html_header (html_escape name, "Checked library lemma &middot; " ^ back, "../", false)
+        val statement = with_show_types false (fn () => Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th))
+        val body = htPreA [htAttr "class" "outline"] (format_unicode_html_base ("../" ^ entries_page) statement)
+      in write_both (entry_proof_page name) (header ^ body ^ html_footer_sub) end
+    val _ = List.app write_lemma lemmas
     val n = Int.toString (List.length rows)
     val plain =
       "MKTD1 Outline\n\n" ^
@@ -3216,7 +3226,7 @@ val _ =
         (* [WHY] the description of the whole section read as if it described this entry *)
         val item_body = render_sections [(sec_id, "Details", "", [row_html])]
         val page_html = item_hdr ^ item_body ^ html_footer_sub
-        val _ = write_both ("proofs/" ^ ename ^ ".html") page_html
+        val _ = write_both (entry_proof_page ename) page_html
         (* [WHY] Operator 2026-12-05 (snake_case names): links to a former name's page (the site,
            the book, outside readers) keep working through a small redirect page. *)
         fun redirect old =

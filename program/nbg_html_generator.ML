@@ -783,6 +783,10 @@ fun outline2_plain rows : string =
     outline2_pad 9 num ^ outline2_pad 4 kind ^ name ^ (if note = "" then "" else "   [" ^ note ^ "]") ^ "\n" ^
     "           " ^ st ^ "\n") rows);
 
+(* Context symbols and checked records may use the same name. Keep their pages distinct. *)
+fun outline2_entry_page num name =
+  (if String.isPrefix "NBG-" num then "mktd2_record_" else "mktd2_context_") ^ name ^ ".html";
+
 fun outline2_html rows : string =
   String.concat (List.map (fn (num, kind, name, st, note) =>
     (if String.isPrefix "NBG-" num
@@ -790,7 +794,7 @@ fun outline2_html rows : string =
           CharVector.tabulate (Int.max (1, 9 - String.size num), fn _ => #" ")
      else htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 num)) ^
     htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline2_pad 4 kind) ^
-    htSpanA [htAttr "class" "ol-name"] (html_escape name) ^
+    htAA [htAttr "class" "ol-name", htAttr "href" (outline2_entry_page num name)] (html_escape name) ^
     (if note = "" then "" else "   " ^ htSpanA [htAttr "class" "ol-side"] ("[" ^ html_escape note ^ "]")) ^ "\n" ^
     "           " ^ linkify_unicode_html_base entries_page (wrap_dual_colons (html_escape st)) ^ "\n") rows);
 
@@ -884,6 +888,24 @@ val _ =
     val _ = write_both "nbg_library.txt" plain_str
     val _ = write_both "nbg_library.json" json_str
     val o2rows = outline2_rows ()
+    val back = htAA [htAttr "href" (outline_mktd2_stem ^ ".html")] "MKTD2 outline"
+    fun write_record (th: VerifiedTheorems.TheoremRecord) =
+      let val num = "NBG-" ^ pad3 (#id th)
+          val name = #name th
+          val body = render_nbg_sections [("record", "Details", "", [render_nbg_row th])]
+      in write_both (outline2_entry_page num name)
+           (make_page (html_escape name, num ^ " &middot; " ^ back, body)) end
+    fun write_context (num, _, name, statement, note) =
+      if String.isPrefix "NBG-" num then ()
+      else
+        let val classification = if note = "" then "constant" else note
+            val body = htPreA [htAttr "class" "outline"]
+              (linkify_unicode_html_base entries_page (wrap_dual_colons (html_escape statement)))
+        in write_both (outline2_entry_page num name)
+             (make_page (html_escape name, num ^ " &middot; " ^ html_escape classification ^
+                         " &middot; " ^ back, body)) end
+    val _ = List.app write_record VerifiedTheorems.allTheorems
+    val _ = List.app write_context o2rows
     val _ = write_both (outline_mktd2_stem ^ ".txt")
               ("MKTD2 Outline\n\n" ^
                "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
