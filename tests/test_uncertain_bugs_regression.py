@@ -18,6 +18,7 @@ and program/newchecker.ML:
 
 import re
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -41,6 +42,25 @@ def _run_poly_sml(sml_code: str, timeout: float = 150.0) -> str:
 
 
 class TestUncertainBugsRegression(unittest.TestCase):
+    @classmethod
+    def load_kernel(cls):
+        """Start each regression from the same freshly checked public entrypoint."""
+        if not hasattr(cls, "kernel_heap"):
+            tmp = tempfile.TemporaryDirectory()
+            cls.addClassCleanup(tmp.cleanup)
+            heap = Path(tmp.name) / "newchecker.heap"
+            # Load through --use so a top-level compiler error exits nonzero.
+            setup = Path(tmp.name) / "setup.ML"
+            setup.write_text('use "newchecker.ML";\n'
+                             f'PolyML.SaveState.saveState "{heap}";\n')
+            proc = subprocess.run(["poly", "-q", "--maxheap", "3300", "--use", str(setup)],
+                                  cwd=REPO_ROOT / "program", stdin=subprocess.DEVNULL,
+                                  capture_output=True, text=True, timeout=900)
+            if proc.returncode or not heap.is_file():
+                raise AssertionError((proc.stdout + proc.stderr)[-4000:])
+            cls.kernel_heap = heap
+        return f'PolyML.SaveState.loadState "{cls.kernel_heap}";'
+
     def test_unk_001_capture_avoiding_substitution_under_nested_binders(self):
         """UNK-001: DependentEval.subst avoids variable capture under Lam, Pi, and Sigma."""
         sml = f"""
@@ -88,7 +108,7 @@ val _ = case subSigma of
     def test_unk_002_newchecker_open_terms_and_wip_exception(self):
         """UNK-002: Verify newchecker.ML loads cleanly, exposes show_types, and defines example_WIP_001/002."""
         sml = f"""
-PolyML.use "{REPO_ROOT / 'program' / 'newchecker.ML'}";
+{self.load_kernel()}
 val prev = !show_types;
 val _ = show_types := true;
 val after = !show_types;
@@ -156,7 +176,7 @@ else
     def test_newchecker_mixed_type_substitution_and_injective_def(self):
         """Verify Variable_simSubst mixed-type safety (TClass vs TTruth), ForaR/ExisL with TTruth, and injective_def_entry_fm."""
         sml = f"""
-PolyML.use "{REPO_ROOT / 'program' / 'newchecker.ML'}";
+{self.load_kernel()}
 open GlobVar;
 
 (* 1. Verify injective_def_entry_fm () is no longer identical to class_function_def_entry_fm () *)
@@ -232,7 +252,7 @@ val _ = case NBGSurfaceCompiler.compileSurfaceString src of
     def test_metalogical_laws_and_verified_theorems(self):
         """Check Section 4 metalogical formulas and the loaded theorem inventory."""
         sml = f"""
-PolyML.use "{REPO_ROOT / 'program' / 'newchecker.ML'}";
+{self.load_kernel()}
 open GlobVar;
 val _ = show_types := false;
 
@@ -274,11 +294,8 @@ else
     def test_ctx_eq_length_soundness_and_metatheorems(self):
         """Regression test for Ctx_eq length-truncation bug and Loeb/Goedel II formulas."""
         sml = f"""
-val old_dir = OS.FileSys.getDir ();
-val _ = OS.FileSys.chDir "{REPO_ROOT / 'program'}";
-val _ = PolyML.use "newchecker.ML";
+{self.load_kernel()}
 val _ = PolyML.print_depth 0;
-val _ = OS.FileSys.chDir old_dir;
 
 val fTop = EInject (HP TpTop);
 val fBot = EInject (HP TpBot);
@@ -339,11 +356,8 @@ val _ = print "DEMO_NEWCHECKER_OK\\n";
     def test_v_universe_thm_3_69_kernel_proof_and_backup_axiom(self):
         """Verify 3.69 #thm_universal_class_is_universe is proven from other axioms via v_universe_thm_proof () and checked by Thm.checkPipeline and Thm.slow_check, with backup axiom VUniverseAx () retained."""
         sml = f"""
-val old_dir = OS.FileSys.getDir ();
-val _ = OS.FileSys.chDir "{REPO_ROOT / 'program'}";
-val _ = PolyML.use "newchecker.ML";
+{self.load_kernel()}
 val _ = PolyML.print_depth 0;
-val _ = OS.FileSys.chDir old_dir;
 
 val th = v_universe_thm_proof ();
 val (checked_th, _) = Thm.checkPipeline (Thm.prf th);
