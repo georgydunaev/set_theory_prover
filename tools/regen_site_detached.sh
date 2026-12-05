@@ -43,9 +43,31 @@ REPOS=(set_theory_prover foundations obeliskproofassistant.github.io)
 # [WHY] Generated outputs never come from a selected (partial) check.
 [ -z "${OBELISK_CHECK_ONLY:-}" ] || { echo "regen_site_detached.sh refuses to run with OBELISK_CHECK_ONLY set" >&2; exit 2; }
 
-# [WHY] #8169: --status only reads; it creates nothing.
+# [WHY] Operator 2026-12-05: a run whose worker was killed (container restart, OOM) kept
+# "RUNNING ..." for hours, and the waiter ended without saying why. A run whose status is not
+# final, whose worker is gone and whose status is older than 60 s (the worker starts right after
+# QUEUED is written) is marked DIED, in its status, the history and its page.
+sweep_dead() {
+  local st run last
+  for st in "${RUNS}"/*/status.txt; do
+    [ -f "${st}" ] || continue
+    grep -qE "^(QUEUED|WAITING|RUNNING)" "${st}" || continue
+    run="$(dirname "${st}")"
+    pgrep -f "worker.sh --worker ${run} " >/dev/null && continue
+    [ $(( $(date +%s) - $(stat -c %Y "${st}") )) -ge 60 ] || continue
+    last="$(date -r "${run}/log.txt" +%H:%M 2>/dev/null || echo "?")"
+    echo "DIED (worker gone; last log ${last}; was: $(head -1 "${st}"))" > "${st}"
+    echo "$(date -Is) - - DIED ${run}" >> "${RUNS}/history.log"
+    python3 "$(dirname "$0")/run_progress.py" "${run}" >/dev/null 2>&1
+  done
+  python3 "$(dirname "$0")/run_progress.py" --index >/dev/null 2>&1
+  return 0
+}
+
+# [WHY] #8169: --status creates nothing; it only marks dead runs (sweep_dead).
 if [ "${1:-}" = "--status" ]; then
   [ -f "${RUNS}/LATEST" ] || { echo "no runs yet"; exit 0; }
+  sweep_dead
   run="$(cat "${RUNS}/LATEST")"
   echo "run: ${run}"; cat "${run}/status.txt"
   [ -f "${run}/progress.txt" ] && echo "progress: $(cat "${run}/progress.txt")  (page: ${T}/progress.html)"
@@ -66,6 +88,7 @@ if [ "${1:-}" = "--wait" ]; then
         && pgrep -f "worker.sh --worker ${run} " >/dev/null; do
     sleep 15
   done
+  sweep_dead
   echo "run: ${run}"; cat "${run}/status.txt"
   grep -E "FAIL$" "${run}/log.txt" 2>/dev/null | head -20
   grep -qE "^(PASS|SKIP)" "${run}/status.txt"

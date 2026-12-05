@@ -55,7 +55,7 @@ def steps_of(log):
 
 def phase_of(status, phases):
     s = status.lower()
-    if s.startswith(("pass", "fail", "skip", "cancel", "published")):
+    if s.startswith(("pass", "fail", "skip", "cancel", "published", "died")):
         return "done"
     if s.startswith("running gate"):
         return "gate" if "gate" in phases else "build"
@@ -116,7 +116,7 @@ def run_label(name, kind, status):
 
 def status_class(status):
     s = status.lower()
-    if "fail" in s:
+    if "fail" in s or s.startswith(("died", "cancel")):
         return "fail"
     if s.startswith(("pass", "skip")):
         return "pass"
@@ -317,10 +317,14 @@ pre .f{color:#f87171;font-weight:700}
     with open(out + ".tmp", "w", encoding="utf-8") as f:
         f.write(own)
     os.replace(out + ".tmp", out)
-    latest = os.path.join(WS, "testing", latest_name)
-    with open(latest + ".tmp", "w", encoding="utf-8") as f:
-        f.write(top)
-    os.replace(latest + ".tmp", latest)
+    # [WHY] Only the newest run of its kind owns testing/progress*.html; re-rendering an older
+    # run (marked DIED by regen_site_detached.sh) must not replace it.
+    newest = read(os.path.join(RUNS, "LATEST_PDF" if mode == "pdf" else "LATEST")).strip()
+    if not newest or os.path.basename(newest.rstrip("/")) == name:
+        latest = os.path.join(WS, "testing", latest_name)
+        with open(latest + ".tmp", "w", encoding="utf-8") as f:
+            f.write(top)
+        os.replace(latest + ".tmp", latest)
     write_index()
     return line
 
