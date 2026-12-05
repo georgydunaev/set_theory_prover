@@ -268,6 +268,12 @@ struct
       | Rule th => Thm.unchecked_assumptions (Thm.prf th)
       | NoProof _ => []
 
+  (* [WHY] Operator 2026-12-05 (#8195): a quarantined entry is kept in the catalogue, but the kernel
+     refuses its rule until its statement is settled, so it has no proof term. Only the entries
+     listed here are exempt from checks 3 and 7 below; remove a name when its ticket is resolved. *)
+  val quarantined_entries = ["RulInT"];
+  fun is_quarantined (n: string) : bool = List.exists (fn q => q = n) quarantined_entries;
+
   fun kind_prefix (s: Entry_Sort) : string =
     case s of YAxm => "Axm" | YDef => "Def" | YThm => "Thm" | YRul => "Rul" | YEmp => "Stm"
 
@@ -275,6 +281,7 @@ struct
      proof term. No entry has a status of its own (until 2026-11-28 the generator special-cased
      entry names and searched titles for "admissible"). *)
   fun status (ename: string) : string =
+    if is_quarantined ename then "Quarantined (WIP, #8195: the kernel refuses this rule)" else
     case proof_of ename of
         NoProof Metatheorem => "Metatheorem (Holds by the Definition of F, Not a Kernel Rule)"
       | NoProof NotLinked => "Stated (No Kernel Proof Linked)"
@@ -310,7 +317,8 @@ struct
      7. the kind agrees with the proof: a rule entry has a rule proof and only a rule entry has
         one; the proof of an axiom or definition uses that entry alone (otherwise it is a
         theorem); a statement (Stm) has no kernel proof;
-     8. every former name points to a current entry and is not itself a current name. *)
+     8. every former name points to a current entry and is not itself a current name.
+     Entries in quarantined_entries are exempt from 3 and 7 (and only from them). *)
   fun check_all () : unit =
     let
       fun sort_is_basic s = case s of YAxm => true | YDef => true | YRul => true | _ => false
@@ -321,7 +329,7 @@ struct
            | Rule th => if derives th then NONE else SOME (n ^ ": rule instance not accepted by derive")
            | NoProof WitnessDiffers => SOME (n ^ ": linked kernel proof states something else")
            | NoProof NotLinked =>
-               if sort_is_basic (#field_yty e)
+               if sort_is_basic (#field_yty e) andalso not (is_quarantined n)
                then SOME (n ^ ": axiom, definition or rule without a kernel proof term")
                else NONE
            | NoProof _ => NONE)
@@ -358,6 +366,7 @@ struct
           val prefix_ok = String.isPrefix (kind_prefix k) n
           fun uses th = Thm.axioms_used (Thm.prf th) @ Thm.defs_used (Thm.prf th)
           val kind_ok =
+            is_quarantined n orelse
             case (k, p) of
                 (YRul, Rule _) => true
               | (YRul, _) => false
