@@ -4972,8 +4972,8 @@ struct
     ("ax_peano_succ_inj", "system", "the successor of the type Nat is injective"),
     ("ax_dunaev_pr1", "theorem", "MKTD1 3.77 ThmDunaevFirstProjection"),
     ("ax_dunaev_pr2", "theorem", "MKTD1 3.78 ThmDunaevSecondProjection"),
-    ("ax_cardof_omega", "theorem", "|omega| = omega under MKTD1 3.41 DefCardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; in MKTD2 CardOf is defined as in 3.41 but the order CardLessEq is still undefined"),
-    ("ax_cardof_on", "theorem", "|On| = On under MKTD1 3.41 DefCardinality (no ordinal dominates On); in MKTD2 CardOf is defined as in 3.41 but the order CardLessEq is still undefined")
+    ("ax_cardof_omega", "theorem", "|omega| = omega under MKTD1 3.41 DefCardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open"),
+    ("ax_cardof_on", "theorem", "|On| = On under MKTD1 3.41 DefCardinality (no ordinal dominates On); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open")
   ]
 
   fun postulateClass (c : string) : string option =

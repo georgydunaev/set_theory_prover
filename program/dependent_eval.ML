@@ -629,10 +629,19 @@ struct
       (* [WHY] #8114: the successor a u {a}, as in MKTD1 3.55 DefInductiveClass. *)
       DefOperator ("SuccOrd", 1, App (App (Const "BinUnion", v 1), App (Const "Singleton", v 1))),
       (* [WHY] #8114: |K| = On n Inter{a | a in On and K <= a}, as MKTD1 3.41 DefCardinality; the
-         order CardLessEq (MKTD1 3.40) is still an undefined constant in MKTD2. *)
+         order CardLessEq is MKTD1 3.40, defined below. *)
       DefOperator ("CardOf", 1, App (App (Const "BinInter", Const "On"),
         App (Const "Inter", App (Const "Kappa", Lam ("a", TClass,
           andP (inT (Var "a") (Const "On"), App (App (Const "CardLessEq", v 1), Var "a"))))))),
+      (* [WHY] #8114: the injection order A <= B of MKTD1 3.40: some class f is single-valued on
+         Dunaev pairs, sends every member of A to a member of B, and is one-to-one. *)
+      DefPred ("CardLessEq", 2, existsP ("f", TClass,
+        andP (App (Const "Func", Var "f"),
+          andP (Pi ("x", TClass, impl (inT (Var "x") (v 1),
+                  existsP ("y", TClass, andP (inT (Var "y") (v 2), inT (dp (Var "x") (Var "y")) (Var "f"))))),
+                Pi ("x", TClass, Pi ("x2", TClass, Pi ("y", TClass,
+                  impl (inT (dp (Var "x") (Var "y")) (Var "f"),
+                    impl (inT (dp (Var "x2") (Var "y")) (Var "f"), Id (TClass, Var "x", Var "x2")))))))))),
       DefPred ("Func", 1, Pi ("x", TClass, Pi ("y", TClass, Pi ("z", TClass,
                  impl (andP (inT (dp (Var "x") (Var "y")) (v 1), inT (dp (Var "x") (Var "z")) (v 1)),
                        Id (TClass, Var "y", Var "z")))))),
