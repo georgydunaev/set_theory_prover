@@ -7,6 +7,9 @@ Architected & Rewritten by Gemini 4 Argon (Ticket TKT-634).
 
 Subcommands:
   obelisk compile <file.nbg|file.odl|file.ML> [--stage nbg|mk|tarski] [--normalize] [--emit-lp <out.lp>] [--json]
+  obelisk interpret <file.odl> <entry> [NAT ...]
+  obelisk extract <file.odl> <entry>
+  obelisk compile <file.odl> --entry <entry> -o <executable>
   obelisk check   <file_or_theorem>           [--stage nbg|mk|tarski] [--normalize]
   obelisk theorem <name>                      [--normalize] [--show-term] [--emit-lp] [--json]
   obelisk list                                [--category all|nbg|mk|ordinals|stage3] [--json]
@@ -25,6 +28,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from typing import Dict, List, Optional, Tuple
 
@@ -573,6 +577,36 @@ def cmd_theorem(
     return 1
 
 
+def cmd_odl_entry(target, entry, mode, arguments=(), output=None):
+    source = resolve_file_path(target)
+    if not source or not source.endswith(".odl"):
+        print(f"Expected an existing .odl source file: {target}", file=sys.stderr)
+        return 2
+    runner = ["bash", os.path.join(TOOLS_DIR, "run_odl.sh"), mode, source, entry, *arguments]
+    try:
+        if output is None:
+            return subprocess.run(runner).returncode
+        destination = os.path.abspath(output)
+        if os.path.exists(destination) and os.path.samefile(source, destination):
+            print("Executable output would overwrite the ODL source", file=sys.stderr)
+            return 2
+        # Build beside the destination so even a failed link leaves an earlier executable intact.
+        with tempfile.TemporaryDirectory(dir=os.path.dirname(destination)) as work:
+            with open(os.path.join(work, "entry.sml"), "wb") as stream:
+                status = subprocess.run(runner, stdout=stream).returncode
+            if status:
+                return status
+            compiler = shutil.which(os.environ.get("POLYC_BIN") or "polyc")
+            if compiler is None:
+                raise FileNotFoundError("native compilation requires polyc (or POLYC_BIN)")
+            subprocess.run([os.path.abspath(compiler), "-o", "program", "entry.sml"], cwd=work, check=True)
+            os.replace(os.path.join(work, "program"), destination)
+        return 0
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"ODL {mode}: {error}", file=sys.stderr)
+        return 1
+
+
 def cmd_compile(
     file_path: str,
     stage: str = "nbg",
@@ -986,9 +1020,19 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_verify.add_argument("--normalize", action="store_true", help="Normalize proof term and verify subject reduction")
     p_verify.add_argument("--json", action="store_true", help="Output machine-readable JSON")
 
+    for command, help_text in (("interpret", "Interpret a checked numeric ODL entry"),
+                               ("extract", "Write standalone Standard ML for a checked numeric ODL entry")):
+        entry_parser = sub.add_parser(command, help=help_text)
+        entry_parser.add_argument("target", help="ODL source file")
+        entry_parser.add_argument("entry", help="Declaration to execute or extract")
+        if command == "interpret":
+            entry_parser.add_argument("arguments", nargs="*", help="Decimal natural-number arguments")
+
     p_compile = sub.add_parser("compile", help="Compile a .nbg, .odl, or .ML source file in Poly/ML")
     p_compile.add_argument("target", help="Path to .nbg, .odl, or .ML file")
-    p_compile.add_argument("--stage", default="nbg", choices=["nbg", "mk", "tarski"], help="NBG theory stage")
+    p_compile.add_argument("--entry", help="Numeric ODL declaration to compile with polyc")
+    p_compile.add_argument("-o", "--output", help="Native executable path for --entry")
+    p_compile.add_argument("--stage", default=None, choices=["nbg", "mk", "tarski"], help="NBG theory stage")
     p_compile.add_argument("--normalize", action="store_true", help="Normalize proof terms and check subject reduction")
     p_compile.add_argument("--emit-lp", default=None, help="Output path for Dedukti / LambdaPi (.lp) certificate")
     p_compile.add_argument("--json", action="store_true", help="Output machine-readable JSON")
@@ -1111,10 +1155,20 @@ def main(argv: Optional[List[str]] = None) -> int:
             emit_lp=args.emit_lp,
             as_json=args.json,
         )
+    if args.subcommand == "interpret":
+        return cmd_odl_entry(args.target, args.entry, "--interpret", args.arguments)
+    if args.subcommand == "extract":
+        return cmd_odl_entry(args.target, args.entry, "--extract-sml")
     if args.subcommand == "compile":
+        if args.entry is not None or args.output is not None:
+            if not (args.entry and args.output):
+                parser.error("native compilation requires both --entry NAME and -o PATH")
+            if args.stage or args.normalize or args.emit_lp or args.json:
+                parser.error("native compilation accepts --entry and -o")
+            return cmd_odl_entry(args.target, args.entry, "--extract-sml", output=args.output)
         return cmd_compile(
             args.target,
-            stage=args.stage,
+            stage=args.stage or "nbg",
             normalize=args.normalize,
             emit_lp=args.emit_lp,
             as_json=args.json,

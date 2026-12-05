@@ -8,7 +8,8 @@ fun bootstrapMain () =
     val _ = use "program/dependent_lexer.ML"
     val _ = use "program/dependent_parser.ML"
     val _ = use "program/dependent_computation.ML";
-    val _ = use "program/odl_module.ML"
+    val _ = use "program/odl_module.ML";
+    val _ = use "program/obelisk_compiler.ML"
   in () end;
 val _ = bootstrapMain ();
 val _ =
@@ -19,14 +20,19 @@ val _ =
       val m = ODLModule.loadSource source
       val entry = env "OBELISK_ODL_ENTRY"
       val mode = case OS.Process.getEnv "OBELISK_ODL_MODE" of SOME s => s | NONE => "run"
+      fun fuel () = case OS.Process.getEnv "OBELISK_ODL_FUEL" of
+          NONE => 20000
+        | SOME s => (case Int.fromString s of SOME n => if n > 0 then n else raise Fail "Fuel must be positive"
+                     | NONE => raise Fail "Invalid fuel")
     in
-      if mode = "inspect" orelse mode = "emit-nats" then
+      if mode = "extract-sml" then print (ObeliskCompiler.extractSML (fuel ()) m entry)
+      else if mode = "interpret" then
+        let fun natural s = case Int.fromString s of SOME n => n | NONE => raise Fail "Invalid Nat argument"
+            val args = List.map natural (String.tokens Char.isSpace (env "OBELISK_ODL_ARGS"))
+        in print (IntInf.toString (ObeliskCompiler.interpretNats (fuel ()) m entry args) ^ "\n") end
+      else if mode = "inspect" orelse mode = "emit-nats" then
         let
-          val fuel = case OS.Process.getEnv "OBELISK_ODL_FUEL" of
-              NONE => 20000
-            | SOME s => (case Int.fromString s of SOME n => if n > 0 then n else raise Fail "Fuel must be positive"
-                       | NONE => raise Fail "Invalid fuel")
-          val report = ODLModule.inspect fuel m entry
+          val report = ODLModule.inspect (fuel ()) m entry
           fun numbers (DependentSyntax.Nil DependentSyntax.TNat) = []
             | numbers (DependentSyntax.Cons (DependentSyntax.TNat, DependentSyntax.NatLit n, rest)) =
                 if n >= 0 then Int.toString n :: numbers rest else raise Fail "Negative list member"

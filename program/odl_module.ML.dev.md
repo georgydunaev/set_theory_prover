@@ -12,6 +12,7 @@ cannot construct a module by supplying unchecked entries.
 - [WHY] Substituted bodies carry a checked let-ascription. Substituting only a
   raw pair would lose its dependent Sigma type; making every earlier name
   opaque would lose defining equalities needed by conversion.
+- `ascribedEntry` returns the closed term with its checked type for application and witness projection.
 - `entryType` returns the stored type. `run` performs bounded eager execution;
   `inspect` requests normal-order inspection with the stored annotation and
   output rechecking. These interfaces intentionally have different result forms.

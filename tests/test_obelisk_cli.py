@@ -18,6 +18,72 @@ NBG_PROGRAMS = os.path.join(REPO_DIR, "variants", "variant2_higher_order", "veri
 
 
 class TestObeliskCLI(unittest.TestCase):
+    def test_extracted_witness_matches_interpreter_on_runtime_inputs(self):
+        source = Path(REPO_DIR, "examples/bootstrap/extraction.odl")
+        cli = [sys.executable, OBELISK_CLI]
+        code = subprocess.check_output([*cli, "extract", source, "certifiedAdd"], text=True)
+        for args, expected in ((["0", "7"], "7"), (["3", "8"], "11")):
+            with self.subTest(args=args):
+                interpreted = subprocess.check_output([*cli, "interpret", source, "certifiedAdd", *args], text=True)
+                self.assertEqual(interpreted.strip(), expected)
+        with tempfile.TemporaryDirectory() as work:
+            artifact = Path(work, "standalone.sml")
+            artifact.write_text(code + "\nval _ = runObelisk (List.drop (CommandLine.arguments (), 2));\n")
+            for args in (["0", "7"], ["3", "8"], ["1"], ["2", "3x"], ["~1", "3"]):
+                with self.subTest(native_arguments=args):
+                    result = subprocess.run(["poly", "--script", artifact, *args], cwd=work,
+                                            capture_output=True, text=True, timeout=15)
+                    if len(args) == 2 and all(n.isdecimal() for n in args):
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertEqual(result.stdout.strip(), str(sum(map(int, args))))
+                    else:
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertEqual(result.stdout, "")
+
+    def test_extraction_of_residual_data_recursors(self):
+        module = """type T = Tree Nat;
+type S = Sum Nat Nat;
+type L = List Nat;
+fun tree (n : Nat) : T = nat_rec (fn (i : Nat) => T) (leaf Nat 0)
+  (fn (i : Nat) => fn (t : T) => branch Nat t (leaf Nat i)) n;
+fun leaves (n : Nat) : L = tree_rec Nat (fn (t : T) => L)
+  (fn (x : Nat) => cons Nat x (nil Nat))
+  (fn (l : T) => fn (r : T) => fn (xs : L) => fn (ys : L) => cons Nat 9 xs) (tree n);
+fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
+  (fn (x : Nat) => x) (fn (y : Nat) => succ y)
+  (list_rec Nat (fn (xs : L) => S) (inl Nat Nat 0)
+    (fn (x : Nat) => fn (tail : L) => fn (ih : S) => inr Nat Nat x) (leaves n));
+"""
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work, "data.odl")
+            source.write_text(module)
+            code = subprocess.check_output([sys.executable, OBELISK_CLI, "extract", source, "result"], text=True)
+            generated = Path(work, "data.sml")
+            generated.write_text(code + '\nval _ = List.app (fn n => print (IntInf.toString (obeliskEntry n) ^ "\\n")) [0, 3];\n')
+            actual = subprocess.check_output(["poly", "--script", generated], text=True)
+            self.assertEqual(actual, "1\n10\n")
+            for n, value in zip(("0", "3"), actual.splitlines()):
+                interpreted = subprocess.check_output([sys.executable, OBELISK_CLI, "interpret", source, "result", n], text=True)
+                self.assertEqual(interpreted.strip(), value)
+
+    def test_extraction_rejects_proofs_and_checks_the_whole_module(self):
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work, "program.odl")
+            output = Path(work, "executable")
+            output.write_bytes(b"previous build")
+            for program, entry in [
+                ("val p : Id Nat 0 0 = refl 0;", "p"),
+                ("val p : Sigma (n : Nat) * Nat = pair 1 2;", "p"),
+                ("val n : Nat = 1; val bad : Id Nat 0 1 = refl 0;", "n"),
+                ("val n : Nat = 1;", "missing"),
+            ]:
+                source.write_text(program)
+                with self.subTest(program=program, entry=entry):
+                    failed = subprocess.run([sys.executable, OBELISK_CLI, "compile", source,
+                                             "--entry", entry, "-o", output], capture_output=True)
+                    self.assertNotEqual(failed.returncode, 0)
+                    self.assertEqual(output.read_bytes(), b"previous build")
+
     def test_cli_list_json(self):
         proc = subprocess.run(
             [sys.executable, OBELISK_CLI, "list", "--json"],

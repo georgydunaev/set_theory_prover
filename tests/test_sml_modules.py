@@ -10,6 +10,8 @@ of the Standard ML modules:
 import os
 import shutil
 import subprocess
+import tempfile
+from pathlib import Path
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -51,6 +53,21 @@ class TestSMLModules(unittest.TestCase):
         self.assertIn("proofUncurry", content)
         self.assertIn("proofDoubleNegIntro", content)
         self.assertIn("proofExFalso", content)
+
+    def test_native_odl_entry_runs_without_source(self):
+        if not (os.environ.get("POLYC_BIN") or shutil.which("polyc")):
+            self.skipTest("Native extraction requires polyc")
+        with tempfile.TemporaryDirectory(prefix="odl native ") as work:
+            source = Path(work, "program.odl")
+            output = Path(work, "native program")
+            source.write_bytes(Path(REPO_DIR, "examples/bootstrap/extraction.odl").read_bytes())
+            subprocess.run([os.path.join(REPO_DIR, "obelisk"), "compile", source,
+                            "--entry", "certifiedAdd", "-o", output], check=True, timeout=30)
+            source.rename(source.with_suffix(".unused"))
+            self.assertEqual(subprocess.check_output([output, "12", "9"], cwd=work, text=True), "21\n")
+            invalid = subprocess.run([output, "-1", "9"], cwd=work, capture_output=True)
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertFalse(invalid.stdout)
 
     def test_polyc_modular_newchecker_slices(self):
         """Issue #61: Verify standalone polyc test harness for modular newchecker slices A..D."""

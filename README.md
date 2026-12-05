@@ -31,6 +31,17 @@ What is proved, and from which axioms, is reported only by generated output:
   constructors, axioms used and definitions used.
 - `docs/MKTD2_AXIOM_FOOTPRINT.txt`: which MKTD2 postulates each theorem rests on.
 
+### Run an extracted program
+
+```sh
+./obelisk interpret examples/bootstrap/extraction.odl certifiedAdd 4 9
+./obelisk compile examples/bootstrap/extraction.odl --entry certifiedAdd -o ./certifiedAdd
+./certifiedAdd 4 9
+```
+
+Both commands that execute the program print `13`. The [extraction walkthrough](docs/BOOTSTRAP.md)
+also shows how to export the standalone Standard ML source.
+
 ### Command-line proof checking
 
 ```bash

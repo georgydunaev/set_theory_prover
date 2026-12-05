@@ -7,6 +7,7 @@ sig
   exception ModuleError of string
   val loadSource : string -> module
   val entryType : module -> string -> DependentSyntax.Term
+  val ascribedEntry : module -> string -> DependentSyntax.Term
   val run : module -> string -> DependentSyntax.Term
   val inspect : int -> module -> string -> DependentComputation.Report
   val names : module -> string list
@@ -22,6 +23,9 @@ struct
       SOME entry => entry
     | NONE => raise ModuleError ("Unknown entry point: " ^ name)
   fun entryType entries name = #2 (find entries name)
+  fun ascribedEntry entries name =
+    let val (_, ty, body) = find entries name
+    in Let ("_module", ty, body, Var "_module") end
   fun run entries name = DependentEval.eval [] (#3 (find entries name))
   fun inspect fuel entries name =
     let val (_, ty, body) = find entries name

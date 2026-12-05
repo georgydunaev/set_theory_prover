@@ -1,0 +1,6 @@
+(* The pair carries its computed value and its equality certificate. *)
+fun add (n : Nat) (m : Nat) : Nat =
+  nat_rec (fn (k : Nat) => Nat) m
+    (fn (k : Nat) => fn (acc : Nat) => succ acc) n;
+fun certifiedAdd (n : Nat) (m : Nat) : Sigma (v : Nat) * Id Nat v (add n m) =
+  pair (add n m) (refl (add n m));

@@ -1,5 +1,36 @@
 # Bootstrap prototype
 
+## Interpret, extract and compile an ODL entry
+
+Run these commands from the prover repository. The example returns a dependent
+pair containing a sum and its equality proof.
+
+```sh
+./obelisk interpret examples/bootstrap/extraction.odl certifiedAdd 4 9
+./obelisk extract examples/bootstrap/extraction.odl certifiedAdd > certifiedAdd.sml
+./obelisk compile examples/bootstrap/extraction.odl --entry certifiedAdd -o ./certifiedAdd
+./certifiedAdd 4 9
+```
+
+Both executions print `13`. The interpreter reduces the checked ODL application.
+Extraction checks the whole module, projects the natural-number witness, normalizes
+the resulting function on symbolic inputs, and translates its residual operations
+to Standard ML. The extracted `obeliskEntry` can be called from SML. The native
+build uses `polyc` and its C linker, and the executable needs the Poly/ML runtime
+libraries. It can run with the ODL file and prover checkout absent.
+
+The command-line interface accepts zero or more decimal natural-number arguments
+within the host `Int` input range. Its result is a natural number, either direct
+or the first projection of a strong Sigma with a certificate in Prop. Internal
+simple functions, products, lists, sums and trees and their structural recursors
+can survive extraction. The backend rejects a residual dependent recursion motive
+or unsupported computational construct. Target arithmetic uses `IntInf`.
+`OBELISK_ODL_FUEL` bounds source normalization. The native program has ordinary
+host time and memory limits. The translation has differential tests. A general
+source-to-native preservation theorem remains open.
+
+## Arithmetic compiler written in ODL
+
 Run from the set_theory_prover root:
 
 ```sh
@@ -37,8 +68,7 @@ to this same loader and reports its actual checked types, including universes. T
 repeat work; module sharing and performance are deferred.
 
 The runner depends on Poly/ML and the SML lexer, parser, type checker and
-evaluator. It is not yet a compiler for ODL, not a self-hosted MKTD2 checker,
-and not a full implementation of MKTD1 in ODL. The implicational fragment below
+evaluator. The stage-zero runner and the numeric extraction backend are hosted in SML. The implicational fragment below
 is implemented in ODL. No trusted component has been retired. The existing fuel limit bounds computation and may reject expensive
 valid programs. No host filesystem operations are exposed inside ODL.
 The ODL parser builds `NatRec` from `nat_rec`; its lexer rejects unsupported characters,
