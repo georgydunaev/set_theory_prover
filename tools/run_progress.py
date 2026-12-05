@@ -3,12 +3,15 @@
 
     python3 tools/run_progress.py RUN_DIR          # render RUN_DIR/progress.{html,txt,json}
     python3 tools/run_progress.py --latest         # the run named in testing/runs/LATEST
+    python3 tools/run_progress.py --index          # only testing/runs.html (list of all runs)
 
 Reads RUN_DIR/status.txt and log.txt (written by tools/regen_site_detached.sh) and writes
   RUN_DIR/progress.html  (refreshes itself every 5 s; bars, steps, last log lines)
   RUN_DIR/progress.txt   (one line: percent, phase, ETA; shown by --status)
   RUN_DIR/progress.json  (first time each step was seen, for durations)
 and copies the page to testing/progress.html (always the newest rendered run).
+Every page has a selector of all runs (newest first), and testing/runs.html lists them all;
+a finished run's page lists only the runs known when it was rendered, runs.html is current.
 
 [WHY] Operator 2026-12-05: a run takes 20-35 min; status.txt alone does not show whether it
 progresses or hangs. The worker calls this every 5 s (a few ms each); no Poly/ML involved.
@@ -81,6 +84,79 @@ def reference(run, mode):
             if os.path.isdir(d) and os.path.basename(d) < os.path.basename(run):
                 best = d
     return best
+
+
+RUN_RE = re.compile(r"^(\d{8})-(\d{6})(-pdf)?$")
+
+
+def all_runs():
+    """[(name, kind, status)] of every run directory, newest first.
+    [WHY] Operator 2026-12-05: the progress page showed only the newest run; earlier runs
+    (a failed gate, a killed export) must stay one click away."""
+    out = []
+    try:
+        names = os.listdir(RUNS)
+    except OSError:
+        names = []
+    for n in names:
+        m = RUN_RE.match(n)
+        if m and os.path.isdir(os.path.join(RUNS, n)):
+            st = read(os.path.join(RUNS, n, "status.txt")).strip().splitlines()
+            out.append((n, "pdf" if m.group(3) else "site", st[0] if st else "?"))
+    out.sort(key=lambda r: r[0], reverse=True)
+    return out
+
+
+def run_label(name, kind, status):
+    m = RUN_RE.match(name)
+    when = "%s-%s %s:%s" % (m.group(1)[4:6], m.group(1)[6:8], m.group(2)[0:2], m.group(2)[2:4])
+    short = status if len(status) <= 90 else status[:87] + "..."
+    return "%s  %-4s  %s" % (when, kind, short)
+
+
+def status_class(status):
+    s = status.lower()
+    if "fail" in s:
+        return "fail"
+    if s.startswith(("pass", "skip")):
+        return "pass"
+    if s.startswith("published"):
+        return "pass"
+    return "run"
+
+
+def nav_html(current, prefix, newest_href, index_href):
+    """Run selector. prefix: path from the page to testing/runs/ ("runs/" or "../")."""
+    opts = ['<option value="%s">newest run (this page follows it)</option>' % html.escape(newest_href)]
+    for name, kind, status in all_runs():
+        opts.append('<option value="%s"%s>%s</option>' % (
+            html.escape(prefix + name + "/progress.html"),
+            " selected" if name == current else "",
+            html.escape(run_label(name, kind, status))))
+    return ('<div class="runs">Run: <select onchange="location.href=this.value">%s</select> '
+            '<a href="%s">all runs</a></div>' % ("".join(opts), html.escape(index_href)))
+
+
+def write_index():
+    """testing/runs.html: every run, newest first, with its status and page."""
+    rows = []
+    for name, kind, status in all_runs():
+        rows.append('<tr class="%s"><td><a href="runs/%s/progress.html">%s</a></td><td>%s</td><td>%s</td></tr>' % (
+            status_class(status), html.escape(name), html.escape(name), kind, html.escape(status)))
+    page = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="refresh" content="15"><title>Detached runs</title><style>
+body{background:#0b0f19;color:#e5e7eb;font-family:system-ui,sans-serif;margin:1.2rem 2rem}
+h1{font-size:1.3rem} a{color:#38bdf8} table{border-collapse:collapse;font-size:.85rem}
+td{padding:.15rem .6rem;border-bottom:1px solid #1e293b;vertical-align:top}
+tr.fail td:nth-child(3){color:#f87171} tr.pass td:nth-child(3){color:#4ade80} tr.run td:nth-child(3){color:#fbbf24}
+</style></head><body><h1>Detached runs (newest first)</h1>
+<p><a href="progress.html">newest site run</a> &middot; <a href="progress_pdf.html">newest PDF run</a> &middot; rendered %s</p>
+<table><tr><th>run</th><th>kind</th><th>status</th></tr>%s</table></body></html>
+""" % (time.strftime("%H:%M:%S"), "".join(rows))
+    out = os.path.join(WS, "testing", "runs.html")
+    with open(out + ".tmp", "w", encoding="utf-8") as f:
+        f.write(page)
+    os.replace(out + ".tmp", out)
 
 
 def bar(pct, cls=""):
@@ -219,7 +295,10 @@ tr.pass td:nth-child(3){color:#4ade80} tr.fail td{color:#f87171;font-weight:700}
 tr.run td{color:#fbbf24} tr.todo td{color:#64748b}
 pre{background:#000;color:#d4d4d4;padding:.8rem;border-radius:6px;font-size:.78rem;white-space:pre-wrap}
 pre .f{color:#f87171;font-weight:700}
+.runs{margin-bottom:.8rem;font-size:.85rem} .runs select{background:#1e293b;color:#e5e7eb;border:1px solid #334155;font-family:monospace;max-width:100%%}
+.runs a{color:#38bdf8;margin-left:.6rem}
 </style></head><body>
+<!--RUNNAV-->
 <h1>Detached run %s (%s)</h1>
 <div class="meta">%s &middot; elapsed %d min%s &middot; reference: %s &middot; rendered %s</div>
 %s<div class="phases">%s</div><h2 style="font-size:1rem">Gate steps</h2>%s
@@ -230,14 +309,19 @@ pre .f{color:#f87171;font-weight:700}
        "".join('<span class="%s">%s</span>' % ("done" if phase_idx[p] < k else ("cur" if phase_idx[p] == k else ""), p)
                for p in phases),
        bar(gate_pct), "".join(rows), tail_html)
+    name = os.path.basename(run.rstrip("/"))
+    latest_name = "progress_pdf.html" if mode == "pdf" else "progress.html"
+    own = page.replace("<!--RUNNAV-->", nav_html(name, "../", "../../" + latest_name, "../../runs.html"), 1)
+    top = page.replace("<!--RUNNAV-->", nav_html(name, "runs/", latest_name, "runs.html"), 1)
     out = os.path.join(run, "progress.html")
     with open(out + ".tmp", "w", encoding="utf-8") as f:
-        f.write(page)
+        f.write(own)
     os.replace(out + ".tmp", out)
-    latest = os.path.join(WS, "testing", "progress_pdf.html" if mode == "pdf" else "progress.html")
+    latest = os.path.join(WS, "testing", latest_name)
     with open(latest + ".tmp", "w", encoding="utf-8") as f:
-        f.write(page)
+        f.write(top)
     os.replace(latest + ".tmp", latest)
+    write_index()
     return line
 
 
@@ -246,6 +330,10 @@ def main():
         print(__doc__.strip().splitlines()[2])
         return 2
     run = sys.argv[1]
+    if run == "--index":
+        write_index()
+        print(os.path.join(WS, "testing", "runs.html"))
+        return 0
     if run == "--latest":
         run = read(os.path.join(RUNS, "LATEST")).strip()
     if not os.path.isdir(run):
