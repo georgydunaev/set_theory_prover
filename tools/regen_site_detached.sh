@@ -165,7 +165,9 @@ for r in "${REPOS[@]}"; do
   git -C "${d}" config merge.generated.name "generated output: take the new version"
   git -C "${d}" config merge.generated.driver "cp %B %A"
   timeout 120 git -C "${d}" fetch -q gitlab main || finish "FAIL fetch ${r}" 1
-  git -C "${d}" checkout -q -B main gitlab/main && git -C "${d}" reset -q --hard gitlab/main \
+  # [WHY] -f: a failed gate step may leave a regenerated report modified in the clone, and a
+  # plain checkout then refuses (2026-12-05: "FAIL reset set_theory_prover").
+  git -C "${d}" checkout -q -f -B main gitlab/main && git -C "${d}" reset -q --hard gitlab/main \
     && git -C "${d}" clean -q -fd || finish "FAIL reset ${r}" 1
 done
 # check_references.py also reads this sibling; it is only read, never changed here.
