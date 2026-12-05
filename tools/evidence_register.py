@@ -73,7 +73,7 @@ RECHECK = {
 
 # Kind 3: statements about the rule proved inside Obelisk.
 SELF = {
-    ("MKTD2", "Transport"): "ax_eq_subst, ax_eq_sym, ax_eq_trans are closed terms built with it "
+    ("MKTD2", "Transport"): "pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it "
                             "(VerifiedTheorems.derivedEqualityProofs, slice ae)",
 }
 

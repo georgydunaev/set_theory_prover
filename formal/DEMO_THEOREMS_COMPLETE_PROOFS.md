@@ -283,8 +283,8 @@ Every theorem listed above is mapped to an exact, type-checked proof term in Pol
 | `thm_46_omega_ind` | `Ind(omega)` | `Const "plan_omega_ind"` |
 | `thm_47_tr_omega` | `Trans(omega)` | `Const "plan_tr_omega"` |
 | `thm_48_ord_omega` | `Ord(omega)` | `Const "plan_ord_omega"` |
-| `thm_49_omega_in_on` | `omega in On` | `App (App (Const "ax_on_intro", Omega), Pair (plan_omega_set, plan_ord_omega))` |
-| `thm_50_on_ind` | `Ind(On)` | `Pair (emptyInOn, succInOn)` via `ax_on_intro` and successor ordinality |
+| `thm_49_omega_in_on` | `omega in On` | `App (App (Const "pst_on_intro", Omega), Pair (plan_omega_set, plan_ord_omega))` |
+| `thm_50_on_ind` | `Ind(On)` | `Pair (emptyInOn, succInOn)` via `pst_on_intro` and successor ordinality |
 | `thm_51_isCard_def` | `Forall C. Card(C) <-> exists K. |K| = C` | `Const "plan_card_def"` |
 | `thm_52_omega_card` | `Card(omega)` | `Const "plan_omega_card"` |
 | `thm_53_on_card` | `Card(On)` | `Const "plan_on_card"` |

@@ -33,7 +33,7 @@ What is proved, and from which axioms, is reported only by generated output:
 ```bash
 ./obelisk theorem proofEqSym --normalize --json
 ./obelisk compile variants/variant2_higher_order/verified_proofs_of.nbg --json
-./obelisk theorem thm_A01 --json
+./obelisk theorem thm_a01 --json
 ```
 
 The CLI elaborates `.nbg` proofs through `NBGKernelBridge` and checks their

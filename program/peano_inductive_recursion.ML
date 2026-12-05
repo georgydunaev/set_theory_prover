@@ -98,7 +98,7 @@ struct
         (* Step case: ih : k + 0 = k  |-  succ k + 0 = succ k *)
         Lam ("k", tyNat,
           Lam ("ih", NatEq (Add (Var "k") (NatLit 0)) (Var "k"),
-            App (App (Const "ax_nat_congruence_succ", Var "k"), Var "ih"))),
+            App (App (Const "pst_nat_congruence_succ", Var "k"), Var "ih"))),
         Var "n"
       ))
 
@@ -122,7 +122,7 @@ struct
           Refl (Succ (Var "m")),
           Lam ("k", tyNat,
             Lam ("ih", NatEq (Add (Var "k") (Succ (Var "m"))) (Succ (Add (Var "k") (Var "m"))),
-              App (App (App (Const "ax_nat_congruence_succ_right", Var "m"), Var "k"), Var "ih"))),
+              App (App (App (Const "pst_nat_congruence_succ_right", Var "m"), Var "k"), Var "ih"))),
           Var "n"
         )))
 
@@ -138,10 +138,10 @@ struct
       Lam ("m", tyNat,
         NatRec (
           Lam ("k", tyNat, NatEq (Add (Var "k") (Var "m")) (Add (Var "m") (Var "k"))),
-          App (Const "ax_nat_add_zero_comm", Var "m"),
+          App (Const "pst_nat_add_zero_comm", Var "m"),
           Lam ("k", tyNat,
             Lam ("ih", NatEq (Add (Var "k") (Var "m")) (Add (Var "m") (Var "k")),
-              App (App (App (Const "ax_nat_add_succ_comm", Var "k"), Var "m"), Var "ih"))),
+              App (App (App (Const "pst_nat_add_succ_comm", Var "k"), Var "m"), Var "ih"))),
           Var "n"
         )))
 
@@ -186,7 +186,7 @@ struct
         Refl (NatLit 0),
         Lam ("k", tyNat,
           Lam ("ih", NatEq (Mul (Var "k") (NatLit 0)) (NatLit 0),
-            App (App (Const "ax_nat_mul_zero_step", Var "k"), Var "ih"))),
+            App (App (Const "pst_nat_mul_zero_step", Var "k"), Var "ih"))),
         Var "n"
       ))
 
@@ -203,7 +203,7 @@ struct
     Lam ("n", tyNat,
       Lam ("m", tyNat,
         Lam ("h", NatEq (Succ (Var "n")) (Succ (Var "m")),
-          App (App (App (Const "ax_peano_succ_inj", Var "n"), Var "m"), Var "h"))))
+          App (App (App (Const "pst_peano_succ_inj", Var "n"), Var "m"), Var "h"))))
 
   (* -------------------------------------------------------------------------
      Theorem 10: Zero is Not Successor: forall n. succ n = 0 -> False
@@ -217,7 +217,7 @@ struct
   val zero_not_succ_proof =
     Lam ("n", tyNat,
       Lam ("h", NatEq (Succ (Var "n")) (NatLit 0),
-        App (App (Const "ax_peano_zero_not_succ", Var "n"), Var "h")))
+        App (App (Const "pst_peano_zero_not_succ", Var "n"), Var "h")))
 
   (* -------------------------------------------------------------------------
      Theorem 11: Well-Founded Mathematical Induction Principle (Peano Axiom 5)
@@ -248,17 +248,17 @@ struct
   (* [WHY] Every parameter of an assumed lemma must be explicitly quantified.
      A free m in the signature used to be captured by the proof lambda. *)
   val verificationContext = [
-        ("ax_nat_congruence_succ", NatPi "k" (PropPi "ih" (NatEq (Add (Var "k") (NatLit 0)) (Var "k"))
+        ("pst_nat_congruence_succ", NatPi "k" (PropPi "ih" (NatEq (Add (Var "k") (NatLit 0)) (Var "k"))
                                                           (NatEq (Succ (Add (Var "k") (NatLit 0))) (Succ (Var "k"))))),
-        ("ax_nat_congruence_succ_right", NatPi "m" (NatPi "k" (PropPi "ih" (NatEq (Add (Var "k") (Succ (Var "m"))) (Succ (Add (Var "k") (Var "m"))))
+        ("pst_nat_congruence_succ_right", NatPi "m" (NatPi "k" (PropPi "ih" (NatEq (Add (Var "k") (Succ (Var "m"))) (Succ (Add (Var "k") (Var "m"))))
                                                                 (NatEq (Succ (Add (Var "k") (Succ (Var "m")))) (Succ (Succ (Add (Var "k") (Var "m")))))))),
-        ("ax_nat_add_zero_comm", NatPi "m" (NatEq (Add (NatLit 0) (Var "m")) (Add (Var "m") (NatLit 0)))),
-        ("ax_nat_add_succ_comm", NatPi "k" (NatPi "m" (PropPi "ih" (NatEq (Add (Var "k") (Var "m")) (Add (Var "m") (Var "k")))
+        ("pst_nat_add_zero_comm", NatPi "m" (NatEq (Add (NatLit 0) (Var "m")) (Add (Var "m") (NatLit 0)))),
+        ("pst_nat_add_succ_comm", NatPi "k" (NatPi "m" (PropPi "ih" (NatEq (Add (Var "k") (Var "m")) (Add (Var "m") (Var "k")))
                                                                    (NatEq (Add (Succ (Var "k")) (Var "m")) (Add (Var "m") (Succ (Var "k"))))))),
-        ("ax_nat_mul_zero_step", NatPi "k" (PropPi "ih" (NatEq (Mul (Var "k") (NatLit 0)) (NatLit 0))
+        ("pst_nat_mul_zero_step", NatPi "k" (PropPi "ih" (NatEq (Mul (Var "k") (NatLit 0)) (NatLit 0))
                                                         (NatEq (Mul (Succ (Var "k")) (NatLit 0)) (NatLit 0)))),
-        ("ax_peano_succ_inj", NatPi "n" (NatPi "m" (PropPi "h" (NatEq (Succ (Var "n")) (Succ (Var "m"))) (NatEq (Var "n") (Var "m"))))),
-        ("ax_peano_zero_not_succ", NatPi "n" (PropPi "h" (NatEq (Succ (Var "n")) (NatLit 0)) (Const "False"))),
+        ("pst_peano_succ_inj", NatPi "n" (NatPi "m" (PropPi "h" (NatEq (Succ (Var "n")) (Succ (Var "m"))) (NatEq (Var "n") (Var "m"))))),
+        ("pst_peano_zero_not_succ", NatPi "n" (PropPi "h" (NatEq (Succ (Var "n")) (NatLit 0)) (Const "False"))),
         ("False", tyProp)
       ]
 

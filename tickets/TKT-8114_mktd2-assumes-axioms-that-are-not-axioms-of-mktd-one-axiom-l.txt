@@ -12,12 +12,12 @@ Goal 3 of set_theory_prover/GOALS.txt: MKTD1 and MKTD2 formalise the same theory
 The MKTD1 kernel axioms are listed in FACTBOOK section 3. The MKTD2 context
 (`program/verified_theorems.ML`, `globalTheoremContext`; report `docs/MKTD2_AXIOM_FOOTPRINT.txt`)
 declares postulates of three other kinds:
-- results that MKTD1 proves, assumed here: `ax_dunaev_pr1`, `ax_dunaev_pr2` (MKTD1 3.77, 3.78),
-  `ax_extensionality` (MKTD1 3.10);
-- facts about particular classes: `ax_cardof_omega`, `ax_cardof_on`, `ax_cardof_never_v`,
-  `ax_empty_ord`, `ax_on_intro`, `ax_on_elim`, `ax_ord_succ_set`, `ax_ord_succ_ord`,
-  `ax_omega_trans_from_ind`, `ax_omega_elements_trans`, `ax_ind_intro`, `ax_ind_elim`,
-  `ax_peano_zero_not_succ`, `ax_peano_succ_inj`, `ax_empty_set`, `ax_empty_no_elements`;
+- results that MKTD1 proves, assumed here: `pst_dunaev_pr1`, `pst_dunaev_pr2` (MKTD1 3.77, 3.78),
+  `axm_extensionality` (MKTD1 3.10);
+- facts about particular classes: `pst_cardof_omega`, `pst_cardof_on`, `pst_cardof_never_v`,
+  `pst_empty_ord`, `pst_on_intro`, `pst_on_elim`, `pst_ord_succ_set`, `pst_ord_succ_ord`,
+  `pst_omega_trans_from_ind`, `pst_omega_elements_trans`, `pst_ind_intro`, `pst_ind_elim`,
+  `pst_peano_zero_not_succ`, `pst_peano_succ_inj`, `pst_empty_set`, `pst_empty_no_elements`;
 - placeholders: `plan_extensionality`, `plan_omega_set`, `plan_exponent`, `plan_heredity`,
   `plan_regularity`, `plan_global_choice`, `plan_tarski_axm`.
 So MKTD2-theory is at present a different theory from MKTD1-theory, and a reader cannot tell
@@ -25,7 +25,7 @@ which MKTD2 results are theorems of MKTD.
 
 ## Plan
 1. Write the list of MKTD axioms once (an SML table), each with its MKTD1 kernel name and its
-   MKTD2 postulate name. The laws of logic (`ax_dneg_elim`, `ax_peirce`, `ax_false_elim`, the
+   MKTD2 postulate name. The laws of logic (`pst_dneg_elim`, `pst_peirce`, `pst_false_elim`, the
    equality postulates) form a separate list.
 2. Classify every other MKTD2 postulate: (a) a definition: move it to the definitions table;
    (b) a theorem of MKTD: derive it in MKTD2, as MKTD1 does; (c) a genuine extra axiom: ask the

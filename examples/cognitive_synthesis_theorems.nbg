@@ -335,7 +335,7 @@ theorem prod_intro :
             fn (hy : y in B) =>
               (snd(compr(p. exists (u : Class). exists (v : Class). ((u in A /\ v in B) /\ p = [u, v]_D), [x, y]_D)))
                 (pair(
-                  ((tapp(tapp(ax_dunaev_pair_set, x), y))
+                  ((tapp(tapp(pst_dunaev_pair_set, x), y))
                     (pair((heredity(x, A)) hx, (heredity(y, B)) hy))),
                   pack(x,
                     pack(y,

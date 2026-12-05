@@ -256,7 +256,7 @@ struct
       val p = CDunaevPair (u, v)
       val q = CDunaevPair (v, u)
       val hSetQ = EApp (EAxHeredity (q, r), hInR)
-      val axSwap = EAxiom ("ax_dunaev_pair_swap_set", axDunaevPairSwapSet)
+      val axSwap = EAxiom ("pst_dunaev_pair_swap_set", axDunaevPairSwapSet)
       val hSetP = EApp (ETApp (ETApp (axSwap, v), u), hSetQ)
       val phi =
         TSigma ("u", ClassSort,
@@ -301,7 +301,7 @@ struct
           val p = CDunaevPair (x, y)
           val hxSet = EApp (EAxHeredity (x, a), EFst (EVar "hAB"))
           val hySet = EApp (EAxHeredity (y, b), ESnd (EVar "hAB"))
-          val axPairSet = EAxiom ("ax_dunaev_pair_set", axDunaevPairSet)
+          val axPairSet = EAxiom ("pst_dunaev_pair_set", axDunaevPairSet)
           val hpSet = EApp (ETApp (ETApp (axPairSet, x), y), EPair (hxSet, hySet))
           val phi =
             TSigma ("u", ClassSort,

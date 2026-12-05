@@ -131,8 +131,8 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 | 166 | `thm_heyting_implication_modus_ponens_internal` | thm_modus_ponens_then_impl (277) |
 | 167 | `thm_heyting_implication_exportation_witness` | thm_curry (278) |
 | 168 | `thm_heyting_implication_importation_witness` | thm_uncurry (279) |
-| 169 | `thm_dunaev_pair_lexicographic_order_first_branch` | instance of existing thm_A06 |
-| 170 | `thm_dunaev_pair_lexicographic_order_second_branch` | instance of existing thm_A07 |
+| 169 | `thm_dunaev_pair_lexicographic_order_first_branch` | instance of existing thm_a06 |
+| 170 | `thm_dunaev_pair_lexicographic_order_second_branch` | instance of existing thm_a07 |
 | 171 | `thm_dunaev_pair_lexicographic_irreflexivity_step` | thm_or_both_refuted (280) |
 | 172 | `thm_directed_class_upper_bound_pair_witness` | thm_modus_ponens_and (289) (via a special case) |
 | 173 | `thm_filtered_class_lower_bound_pair_witness` | thm_modus_ponens_and (289) (via a special case) |

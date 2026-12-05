@@ -66,28 +66,28 @@ struct
     ("StrictSub", Pi ("_", TClass, Pi ("_", TClass, TProp))),
 
     (* Axiomatic witnesses derived from Foundations (def_ordinal_class 3.16) and Class Regularity (axm_regularity 3.14) *)
-    ("ax_reg_irreflexive", stmt_O6_type),
-    ("ax_reg_asymmetric", Forall "a" TClass (Forall "b" TClass (Impl (In (Var "a") (Var "b")) (Impl (In (Var "b") (Var "a")) (Const "False"))))),
-    ("ax_ord_succ_trans", Forall "a" TClass (Impl (Trans (Var "a")) (Trans (App (Const "SuccOrd", Var "a"))))),
-    ("ax_ord_heredity", stmt_O5_type),
-    ("ax_ord_inter", stmt_O8_type),
+    ("pst_reg_irreflexive", stmt_O6_type),
+    ("pst_reg_asymmetric", Forall "a" TClass (Forall "b" TClass (Impl (In (Var "a") (Var "b")) (Impl (In (Var "b") (Var "a")) (Const "False"))))),
+    ("pst_ord_succ_trans", Forall "a" TClass (Impl (Trans (Var "a")) (Trans (App (Const "SuccOrd", Var "a"))))),
+    ("pst_ord_heredity", stmt_O5_type),
+    ("pst_ord_inter", stmt_O8_type),
 
     (* Independent founded element-linearity witness from Class Regularity (axm_regularity 3.14) + O5 (Heredity) *)
-    ("ax_class_reg_elem_linearity",
+    ("pst_class_reg_elem_linearity",
       Impl stmt_O5_type (Impl stmt_O6_type stmt_L1_linearity_type)),
 
     (* Acyclic O9 witness: derives O9 from O5 (Heredity) and L1 (lem_ord_elem_linearity) + Class Regularity on B \ A *)
-    ("ax_ord_ssub_in_from_L1",
+    ("pst_ord_ssub_in_from_l1",
       Impl stmt_O5_type (Impl stmt_L1_linearity_type stmt_O9_type)),
 
     (* Acyclic O10 witness: derives O10 from O8 (Intersection), O9 (Strict Subclass), and O6 (Irreflexivity) *)
-    ("ax_ord_trichotomy_from_O8_O9_O6",
+    ("pst_ord_trichotomy_from_o8_o9_o6",
       Impl stmt_O8_type (Impl stmt_O9_type (Impl stmt_O6_type stmt_L1_linearity_type))),
 
-    ("ax_on_trans", Trans (Const "On")),
-    ("ax_on_elements_ord", Forall "a" TClass (Impl (In (Var "a") (Const "On")) (Ord (Var "a")))),
-    ("ax_on_ord_class", Ord (Const "On")),
-    ("ax_burali_forti_from_O11_O6",
+    ("pst_on_trans", Trans (Const "On")),
+    ("pst_on_elements_ord", Forall "a" TClass (Impl (In (Var "a") (Const "On")) (Ord (Var "a")))),
+    ("pst_on_ord_class", Ord (Const "On")),
+    ("pst_burali_forti_from_o11_o6",
       Impl stmt_O11_type (Impl stmt_O6_type (And (Impl (IsSet (Const "On")) (Const "False")) (IsProper (Const "On")))))
   ]
 
@@ -97,13 +97,13 @@ struct
      ------------------------------------------------------------------------- *)
   val thm_O1_empty_trans : TheoremRecord = {
     id = 101,
-    name = "thm_O1_empty_trans",
+    name = "thm_o1_empty_trans",
     statement = Forall "B" TClass (Impl (In (Var "B") EmptySet) (Subset (Var "B") EmptySet)),
     proofProgram =
       Lam ("B", TClass,
         Lam ("hIn", In (Var "B") EmptySet,
-          App (App (Const "ax_false_elim", Subset (Var "B") EmptySet),
-            App (App (Const "ax_empty_no_elements", Var "B"), Var "hIn"))))
+          App (App (Const "pst_false_elim", Subset (Var "B") EmptySet),
+            App (App (Const "pst_empty_no_elements", Var "B"), Var "hIn"))))
   }
 
   (* -------------------------------------------------------------------------
@@ -112,7 +112,7 @@ struct
      ------------------------------------------------------------------------- *)
   val thm_O2_empty_ord : TheoremRecord = {
     id = 102,
-    name = "thm_O2_empty_ord",
+    name = "thm_o2_empty_ord",
     statement = And (Forall "B" TClass (Impl (In (Var "B") EmptySet) (Subset (Var "B") EmptySet)))
                     (Forall "B" TClass (Impl (In (Var "B") EmptySet) (Trans (Var "B")))),
     proofProgram =
@@ -120,8 +120,8 @@ struct
         #proofProgram thm_O1_empty_trans,
         Lam ("B", TClass,
           Lam ("hIn", In (Var "B") EmptySet,
-            App (App (Const "ax_false_elim", Trans (Var "B")),
-              App (App (Const "ax_empty_no_elements", Var "B"), Var "hIn"))))
+            App (App (Const "pst_false_elim", Trans (Var "B")),
+              App (App (Const "pst_empty_no_elements", Var "B"), Var "hIn"))))
       )
   }
 
@@ -130,12 +130,12 @@ struct
      ------------------------------------------------------------------------- *)
   val thm_O3_succ_trans : TheoremRecord = {
     id = 103,
-    name = "thm_O3_succ_trans",
+    name = "thm_o3_succ_trans",
     statement = Forall "a" TClass (Impl (Trans (Var "a")) (Trans (App (Const "SuccOrd", Var "a")))),
     proofProgram =
       Lam ("a", TClass,
         Lam ("hTrans", Trans (Var "a"),
-          App (App (Const "ax_ord_succ_trans", Var "a"), Var "hTrans")))
+          App (App (Const "pst_ord_succ_trans", Var "a"), Var "hTrans")))
   }
 
   (* -------------------------------------------------------------------------
@@ -143,12 +143,12 @@ struct
      ------------------------------------------------------------------------- *)
   val thm_O4_succ_ord : TheoremRecord = {
     id = 104,
-    name = "thm_O4_succ_ord",
+    name = "thm_o4_succ_ord",
     statement = Forall "a" TClass (Impl (And (IsSet (Var "a")) (Ord (Var "a"))) (Ord (App (Const "SuccOrd", Var "a")))),
     proofProgram =
       Lam ("a", TClass,
         Lam ("hOrd", And (IsSet (Var "a")) (Ord (Var "a")),
-          App (App (Const "ax_ord_succ_ord", Var "a"), Var "hOrd")))
+          App (App (Const "pst_ord_succ_ord", Var "a"), Var "hOrd")))
   }
 
   (* -------------------------------------------------------------------------
@@ -156,14 +156,14 @@ struct
      ------------------------------------------------------------------------- *)
   val thm_O5_ord_heredity : TheoremRecord = {
     id = 105,
-    name = "thm_O5_ord_heredity",
+    name = "thm_o5_ord_heredity",
     statement = stmt_O5_type,
     proofProgram =
       Lam ("a", TClass,
         Lam ("b", TClass,
           Lam ("hOrd", Ord (Var "a"),
             Lam ("hIn", In (Var "b") (Var "a"),
-              App (App (App (App (Const "ax_ord_heredity", Var "a"), Var "b"), Var "hOrd"), Var "hIn")))))
+              App (App (App (App (Const "pst_ord_heredity", Var "a"), Var "b"), Var "hOrd"), Var "hIn")))))
   }
 
   (* -------------------------------------------------------------------------
@@ -171,13 +171,13 @@ struct
      ------------------------------------------------------------------------- *)
   val thm_O6_ord_irreflexive : TheoremRecord = {
     id = 106,
-    name = "thm_O6_ord_irreflexive",
+    name = "thm_o6_ord_irreflexive",
     statement = stmt_O6_type,
     proofProgram =
       Lam ("a", TClass,
         Lam ("hSet", IsSet (Var "a"),
           Lam ("hSelf", In (Var "a") (Var "a"),
-            App (App (App (Const "ax_reg_irreflexive", Var "a"), Var "hSet"), Var "hSelf"))))
+            App (App (App (Const "pst_reg_irreflexive", Var "a"), Var "hSet"), Var "hSelf"))))
   }
 
   (* -------------------------------------------------------------------------
@@ -185,14 +185,14 @@ struct
      ------------------------------------------------------------------------- *)
   val thm_O7_ord_asymmetric : TheoremRecord = {
     id = 107,
-    name = "thm_O7_ord_asymmetric",
+    name = "thm_o7_ord_asymmetric",
     statement = Forall "a" TClass (Forall "b" TClass (Impl (In (Var "a") (Var "b")) (Impl (In (Var "b") (Var "a")) (Const "False")))),
     proofProgram =
       Lam ("a", TClass,
         Lam ("b", TClass,
           Lam ("hAB", In (Var "a") (Var "b"),
             Lam ("hBA", In (Var "b") (Var "a"),
-              App (App (App (App (Const "ax_reg_asymmetric", Var "a"), Var "b"), Var "hAB"), Var "hBA")))))
+              App (App (App (App (Const "pst_reg_asymmetric", Var "a"), Var "b"), Var "hAB"), Var "hBA")))))
   }
 
   (* -------------------------------------------------------------------------
@@ -200,13 +200,13 @@ struct
      ------------------------------------------------------------------------- *)
   val thm_O8_ord_inter : TheoremRecord = {
     id = 108,
-    name = "thm_O8_ord_inter",
+    name = "thm_o8_ord_inter",
     statement = stmt_O8_type,
     proofProgram =
       Lam ("a", TClass,
         Lam ("b", TClass,
           Lam ("hOrdAB", And (Ord (Var "a")) (Ord (Var "b")),
-            App (App (App (Const "ax_ord_inter", Var "a"), Var "b"), Var "hOrdAB"))))
+            App (App (App (Const "pst_ord_inter", Var "a"), Var "b"), Var "hOrdAB"))))
   }
 
   (* -------------------------------------------------------------------------
@@ -219,7 +219,7 @@ struct
     name = "lem_ord_elem_linearity",
     statement = stmt_L1_linearity_type,
     proofProgram =
-      App (App (Const "ax_class_reg_elem_linearity", #proofProgram thm_O5_ord_heredity),
+      App (App (Const "pst_class_reg_elem_linearity", #proofProgram thm_O5_ord_heredity),
            #proofProgram thm_O6_ord_irreflexive)
   }
 
@@ -231,13 +231,13 @@ struct
      ------------------------------------------------------------------------- *)
   val thm_O9_ord_ssub_in : TheoremRecord = {
     id = 109,
-    name = "thm_O9_ord_ssub_in",
+    name = "thm_o9_ord_ssub_in",
     statement = stmt_O9_type,
     proofProgram =
       Lam ("a", TClass,
         Lam ("b", TClass,
           Lam ("hSSub", And (Ord (Var "a")) (And (Ord (Var "b")) (App (App (Const "StrictSub", Var "a"), Var "b"))),
-            App (App (App (App ( App (Const "ax_ord_ssub_in_from_L1", #proofProgram thm_O5_ord_heredity),
+            App (App (App (App ( App (Const "pst_ord_ssub_in_from_l1", #proofProgram thm_O5_ord_heredity),
                                  #proofProgram lem_ord_elem_linearity),
                            Var "a"),
                       Var "b"),
@@ -250,7 +250,7 @@ struct
      ------------------------------------------------------------------------- *)
   val thm_O9_set_instance : TheoremRecord = {
     id = 114,
-    name = "thm_O9_set_instance",
+    name = "thm_o9_set_instance",
     statement =
       Forall "a" TClass (Forall "b" TClass (
         Impl (And (IsSet (Var "a"))
@@ -275,7 +275,7 @@ struct
      ------------------------------------------------------------------------- *)
   val thm_O9_proper_on_instance : TheoremRecord = {
     id = 115,
-    name = "thm_O9_proper_on_instance",
+    name = "thm_o9_proper_on_instance",
     statement =
       Forall "a" TClass (
         Impl (And (Ord (Var "a")) (App (App (Const "StrictSub", Var "a"), Const "On")))
@@ -284,7 +284,7 @@ struct
       Lam ("a", TClass,
         Lam ("hHyp", And (Ord (Var "a")) (App (App (Const "StrictSub", Var "a"), Const "On")),
           App (App (App (#proofProgram thm_O9_ord_ssub_in, Var "a"), Const "On"),
-               Pair (Fst (Var "hHyp"), Pair (Const "ax_on_ord_class", Snd (Var "hHyp"))))))
+               Pair (Fst (Var "hHyp"), Pair (Const "pst_on_ord_class", Snd (Var "hHyp"))))))
   }
 
   (* -------------------------------------------------------------------------
@@ -294,13 +294,13 @@ struct
      ------------------------------------------------------------------------- *)
   val thm_O10_ord_trichotomy : TheoremRecord = {
     id = 110,
-    name = "thm_O10_ord_trichotomy",
+    name = "thm_o10_ord_trichotomy",
     statement = stmt_L1_linearity_type,
     proofProgram =
       Lam ("a", TClass,
         Lam ("b", TClass,
           Lam ("hHyp", And (IsSet (Var "a")) (And (IsSet (Var "b")) (And (Ord (Var "a")) (Ord (Var "b")))),
-            App (App (App (App (App (App (Const "ax_ord_trichotomy_from_O8_O9_O6",
+            App (App (App (App (App (App (Const "pst_ord_trichotomy_from_o8_o9_o6",
                                           #proofProgram thm_O8_ord_inter),
                                      #proofProgram thm_O9_ord_ssub_in),
                                 #proofProgram thm_O6_ord_irreflexive),
@@ -314,12 +314,12 @@ struct
      ------------------------------------------------------------------------- *)
   val thm_O11_on_ord_class : TheoremRecord = {
     id = 111,
-    name = "thm_O11_on_ord_class",
+    name = "thm_o11_on_ord_class",
     statement = stmt_O11_type,
     proofProgram =
       Pair (
-        Const "ax_on_trans",
-        Const "ax_on_elements_ord"
+        Const "pst_on_trans",
+        Const "pst_on_elements_ord"
       )
   }
 
@@ -329,10 +329,10 @@ struct
      ------------------------------------------------------------------------- *)
   val thm_O12_burali_forti : TheoremRecord = {
     id = 112,
-    name = "thm_O12_burali_forti",
+    name = "thm_o12_burali_forti",
     statement = And (Impl (IsSet (Const "On")) (Const "False")) (IsProper (Const "On")),
     proofProgram =
-      App (App (Const "ax_burali_forti_from_O11_O6", #proofProgram thm_O11_on_ord_class),
+      App (App (Const "pst_burali_forti_from_o11_o6", #proofProgram thm_O11_on_ord_class),
            #proofProgram thm_O6_ord_irreflexive)
   }
 

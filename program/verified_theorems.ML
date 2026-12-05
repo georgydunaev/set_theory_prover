@@ -17,7 +17,7 @@
     program (term) that strictly type-checks against its theorem type using
     DependentTypeChecker in MKTD2-system.
 
-    EPISTEMIC NOTE: a record whose whole proof is one postulate (`Const "ax_*"`,
+    EPISTEMIC NOTE: a record whose whole proof is one postulate (`Const "pst_*"` or `Const "axm_*"`,
     `Const "def_*"`) is not a derivation. `proofKind` classifies it as either
     Definitional (conservative definitions of Set, Proper, EmptySet, V, Ord, union, ...)
     or Axiomatic (the MKTD axioms of mktdAxiomTable: Extensionality, Heredity,
@@ -88,14 +88,14 @@ struct
       Lam ("h", lhs, Let ("res", rhs, Var "h", Var "res")),
       Lam ("h", rhs, Let ("res", lhs, Var "h", Var "res")))
 
-  (* Derived closed equality proofs. Old ax_ names are lookup labels only:
+  (* Derived closed equality proofs. Old pst_eq_* names (ax_ until 2026-12-05) are lookup labels only:
      they are absent from globalTheoremContext and never become trusted constants. *)
   val derivedEqualityTypes : Context = [
-    ("ax_eq_subst", Forall "P" (Pi ("_", TClass, TProp)) (Forall "x" TClass (Forall "y" TClass (Impl (Eq (Var "x") (Var "y")) (Impl (App (Var "P", Var "x")) (App (Var "P", Var "y"))))))),
-    ("ax_eq_sym", Forall "x" TClass (Forall "y" TClass (Impl (Eq (Var "x") (Var "y")) (Eq (Var "y") (Var "x"))))),
-    ("ax_eq_trans", Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (Eq (Var "x") (Var "y")) (Impl (Eq (Var "y") (Var "z")) (Eq (Var "x") (Var "z"))))))),
-    ("ax_eq_cong_pr1", Forall "p1" TClass (Forall "p2" TClass (Impl (Eq (Var "p1") (Var "p2")) (Eq (App (Const "DunaevPr1", Var "p1")) (App (Const "DunaevPr1", Var "p2")))))),
-    ("ax_eq_cong_pr2", Forall "p1" TClass (Forall "p2" TClass (Impl (Eq (Var "p1") (Var "p2")) (Eq (App (Const "DunaevPr2", Var "p1")) (App (Const "DunaevPr2", Var "p2"))))))
+    ("pst_eq_subst", Forall "P" (Pi ("_", TClass, TProp)) (Forall "x" TClass (Forall "y" TClass (Impl (Eq (Var "x") (Var "y")) (Impl (App (Var "P", Var "x")) (App (Var "P", Var "y"))))))),
+    ("pst_eq_sym", Forall "x" TClass (Forall "y" TClass (Impl (Eq (Var "x") (Var "y")) (Eq (Var "y") (Var "x"))))),
+    ("pst_eq_trans", Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (Eq (Var "x") (Var "y")) (Impl (Eq (Var "y") (Var "z")) (Eq (Var "x") (Var "z"))))))),
+    ("pst_eq_cong_pr1", Forall "p1" TClass (Forall "p2" TClass (Impl (Eq (Var "p1") (Var "p2")) (Eq (App (Const "DunaevPr1", Var "p1")) (App (Const "DunaevPr1", Var "p2")))))),
+    ("pst_eq_cong_pr2", Forall "p1" TClass (Forall "p2" TClass (Impl (Eq (Var "p1") (Var "p2")) (Eq (App (Const "DunaevPr2", Var "p1")) (App (Const "DunaevPr2", Var "p2"))))))
   ]
 
   val derivedEqualityProofs : (string * Term) list =
@@ -107,30 +107,30 @@ struct
       fun pr2 t = App (Const "DunaevPr2", t)
     in
       [
-        ("ax_eq_subst",
+        ("pst_eq_subst",
          Lam ("P", Pi ("_", TClass, TProp),
            Lam ("x", TClass, Lam ("y", TClass,
              Lam ("h", eqP (Var "x") (Var "y"),
                Lam ("px", App (Var "P", Var "x"),
                  leibniz (Var "P") (Var "x") (Var "y") (Var "h") (Var "px"))))))),
         (* x = y  implies  y = x : transport Refl x along the motive w |-> w = x *)
-        ("ax_eq_sym",
+        ("pst_eq_sym",
          Lam ("x", TClass, Lam ("y", TClass, Lam ("h", eqP (Var "x") (Var "y"),
            leibniz (Lam ("w", TClass, eqP (Var "w") (Var "x")))
                    (Var "x") (Var "y") (Var "h") (Refl (Var "x")))))),
         (* x = y, y = z  implies  x = z : transport h1 along w |-> x = w *)
-        ("ax_eq_trans",
+        ("pst_eq_trans",
          Lam ("x", TClass, Lam ("y", TClass, Lam ("z", TClass,
            Lam ("h1", eqP (Var "x") (Var "y"), Lam ("h2", eqP (Var "y") (Var "z"),
              leibniz (Lam ("w", TClass, eqP (Var "x") (Var "w")))
                      (Var "y") (Var "z") (Var "h2") (Var "h1"))))))),
         (* p1 = p2  implies  pr1 p1 = pr1 p2 *)
-        ("ax_eq_cong_pr1",
+        ("pst_eq_cong_pr1",
          Lam ("p1", TClass, Lam ("p2", TClass, Lam ("h", eqP (Var "p1") (Var "p2"),
            leibniz (Lam ("w", TClass, eqP (pr1 (Var "p1")) (pr1 (Var "w"))))
                    (Var "p1") (Var "p2") (Var "h") (Refl (pr1 (Var "p1"))))))),
         (* p1 = p2  implies  pr2 p1 = pr2 p2 *)
-        ("ax_eq_cong_pr2",
+        ("pst_eq_cong_pr2",
          Lam ("p1", TClass, Lam ("p2", TClass, Lam ("h", eqP (Var "p1") (Var "p2"),
            leibniz (Lam ("w", TClass, eqP (pr2 (Var "p1")) (pr2 (Var "w"))))
                    (Var "p1") (Var "p2") (Var "h") (Refl (pr2 (Var "p1")))))))
@@ -175,24 +175,24 @@ struct
     ("DunaevPr2", Pi ("_", TClass, TClass)),
 
     (* Foundational axioms and irreducible MK/NBG axiomatic witnesses aligned with foundations.ML & newchecker.ML *)
-    ("ax_false_elim", Pi ("P", TProp, Pi ("_", Const "False", Var "P"))),
-    ("ax_dneg_elim", Pi ("P", TProp, Pi ("_", Impl (Impl (Var "P") (Const "False")) (Const "False"), Var "P"))),
-    ("ax_peirce", Pi ("P", TProp, Pi ("Q", TProp, Pi ("_", Impl (Impl (Var "P") (Var "Q")) (Var "P"), Var "P")))),
-    ("ax_empty_no_elements", Pi ("z", TClass, Pi ("_", In (Var "z") EmptySet, Const "False"))),
-    ("ax_heredity", Forall "A" TClass (Forall "B" TClass (Impl (And (Subset (Var "A") (Var "B")) (IsSet (Var "B"))) (IsSet (Var "A"))))),
-    ("ax_exponent", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (Power (Var "x"))))),
-    ("ax_regularity", Forall "X" TClass (Impl (Subset (Power (Var "X")) (Var "X")) (Subset UnivV (Var "X")))),
-    ("ax_global_choice", Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice", Var "A")) (Var "A")))),
-    ("ax_omega_set", IsSet Omega),
-    ("ax_on_intro", Forall "x" TClass (Impl (And (IsSet (Var "x")) (Ord (Var "x"))) (In (Var "x") (Const "On")))),
+    ("pst_false_elim", Pi ("P", TProp, Pi ("_", Const "False", Var "P"))),
+    ("pst_dneg_elim", Pi ("P", TProp, Pi ("_", Impl (Impl (Var "P") (Const "False")) (Const "False"), Var "P"))),
+    ("pst_peirce", Pi ("P", TProp, Pi ("Q", TProp, Pi ("_", Impl (Impl (Var "P") (Var "Q")) (Var "P"), Var "P")))),
+    ("pst_empty_no_elements", Pi ("z", TClass, Pi ("_", In (Var "z") EmptySet, Const "False"))),
+    ("axm_heredity", Forall "A" TClass (Forall "B" TClass (Impl (And (Subset (Var "A") (Var "B")) (IsSet (Var "B"))) (IsSet (Var "A"))))),
+    ("axm_exponent", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (Power (Var "x"))))),
+    ("axm_regularity", Forall "X" TClass (Impl (Subset (Power (Var "X")) (Var "X")) (Subset UnivV (Var "X")))),
+    ("axm_global_choice", Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice", Var "A")) (Var "A")))),
+    ("axm_omega_set", IsSet Omega),
+    ("pst_on_intro", Forall "x" TClass (Impl (And (IsSet (Var "x")) (Ord (Var "x"))) (In (Var "x") (Const "On")))),
     ("SuccOrd", Pi ("_", TClass, TClass)),
-    ("ax_empty_set", IsSet EmptySet),
-    ("ax_empty_ord", Ord EmptySet),
-    ("ax_ord_succ_set", Forall "a" TClass (Impl (IsSet (Var "a")) (IsSet (App (Const "SuccOrd", Var "a"))))),
-    ("ax_ord_succ_ord", Forall "a" TClass (Impl (And (IsSet (Var "a")) (Ord (Var "a"))) (Ord (App (Const "SuccOrd", Var "a"))))),
-    ("ax_on_elim", Forall "x" TClass (Impl (In (Var "x") (Const "On")) (And (IsSet (Var "x")) (Ord (Var "x"))))),
-    ("ax_peano_zero_not_succ", Pi ("n", TNat, Pi ("h", Id (TNat, Succ (Var "n"), NatLit 0), Const "False"))),
-    ("ax_peano_succ_inj", Pi ("n", TNat, Pi ("m", TNat, Pi ("h", Id (TNat, Succ (Var "n"), Succ (Var "m")), Id (TNat, Var "n", Var "m"))))),
+    ("pst_empty_set", IsSet EmptySet),
+    ("pst_empty_ord", Ord EmptySet),
+    ("pst_ord_succ_set", Forall "a" TClass (Impl (IsSet (Var "a")) (IsSet (App (Const "SuccOrd", Var "a"))))),
+    ("pst_ord_succ_ord", Forall "a" TClass (Impl (And (IsSet (Var "a")) (Ord (Var "a"))) (Ord (App (Const "SuccOrd", Var "a"))))),
+    ("pst_on_elim", Forall "x" TClass (Impl (In (Var "x") (Const "On")) (And (IsSet (Var "x")) (Ord (Var "x"))))),
+    ("pst_peano_zero_not_succ", Pi ("n", TNat, Pi ("h", Id (TNat, Succ (Var "n"), NatLit 0), Const "False"))),
+    ("pst_peano_succ_inj", Pi ("n", TNat, Pi ("m", TNat, Pi ("h", Id (TNat, Succ (Var "n"), Succ (Var "m")), Id (TNat, Var "n", Var "m"))))),
     ("Card", Pi ("_", TClass, TProp)),
     ("CardOf", Pi ("_", TClass, TClass)),
     ("CardLessEq", Pi ("_", TClass, Pi ("_", TClass, TProp))),
@@ -211,24 +211,24 @@ struct
     ("Dom", Pi ("_", TClass, TClass)),
     ("Ran", Pi ("_", TClass, TClass)),
     ("IdMor", Pi ("_", TClass, TClass)),
-    ("ax_extensionality", Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
+    ("axm_extensionality", Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
                                                                                              (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "X")))))
                                                                      (Eq (Var "X") (Var "Y"))))),
-    ("ax_ind_intro", Forall "X" TClass (Impl (And (In EmptySet (Var "X"))
+    ("pst_ind_intro", Forall "X" TClass (Impl (And (In EmptySet (Var "X"))
                                                   (Forall "y" TClass (Impl (In (Var "y") (Var "X"))
                                                                            (In (App (Const "SuccOrd", Var "y")) (Var "X")))))
                                              (Ind (Var "X")))),
-    ("ax_ind_elim", Forall "Q" TClass (Impl (Ind (Var "Q"))
+    ("pst_ind_elim", Forall "Q" TClass (Impl (Ind (Var "Q"))
                                             (And (In EmptySet (Var "Q"))
                                                  (Forall "y" TClass (Impl (In (Var "y") (Var "Q"))
                                                                           (In (App (Const "SuccOrd", Var "y")) (Var "Q"))))))),
-    ("ax_omega_elements_trans", Forall "B" TClass (Impl (In (Var "B") Omega) (Trans (Var "B")))),
-    ("ax_omega_trans_from_ind", Impl (Ind Omega) (Impl (Forall "B" TClass (Impl (In (Var "B") Omega) (Trans (Var "B")))) (Trans Omega))),
-    ("ax_cardof_omega", Eq (App (Const "CardOf", Omega)) Omega),
-    ("ax_cardof_on", Eq (App (Const "CardOf", Const "On")) (Const "On")),
-    ("ax_cardof_never_v", Forall "K" TClass (Impl (Eq (App (Const "CardOf", Var "K")) UnivV) (Const "False"))),
-    ("ax_dunaev_pr1", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr1", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "A")))),
-    ("ax_dunaev_pr2", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr2", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "B")))),
+    ("pst_omega_elements_trans", Forall "B" TClass (Impl (In (Var "B") Omega) (Trans (Var "B")))),
+    ("pst_omega_trans_from_ind", Impl (Ind Omega) (Impl (Forall "B" TClass (Impl (In (Var "B") Omega) (Trans (Var "B")))) (Trans Omega))),
+    ("pst_cardof_omega", Eq (App (Const "CardOf", Omega)) Omega),
+    ("pst_cardof_on", Eq (App (Const "CardOf", Const "On")) (Const "On")),
+    ("pst_cardof_never_v", Forall "K" TClass (Impl (Eq (App (Const "CardOf", Var "K")) UnivV) (Const "False"))),
+    ("pst_dunaev_pr1", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr1", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "A")))),
+    ("pst_dunaev_pr2", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr2", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "B")))),
     (* [WHY] The dependent-sum model is SigmaModel (not Sigma, the type former), and its
        elements are Dunaev pairs, as in MKTD1 thm_sigma_model (FACTBOOK 7).  An opaque
        constant OPair stood here; it shared its name with the Kuratowski helper OPair. *)
@@ -239,9 +239,9 @@ struct
     ("pr1", Pi ("_", TClass, TClass)),
     ("VonNeumannStepG", Pi ("_", TClass, TClass)),
     ("SubstVar", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TClass)))),
-    ("ax_pair_set", Forall "A" TClass (Forall "B" TClass (Impl (And (IsSet (Var "A")) (IsSet (Var "B"))) (IsSet (UPair (Var "A") (Var "B")))))),
-    ("ax_union_set", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (App (Const "Union", Var "x"))))),
-    ("ax_tarski_universes", Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (And (In (Var "X") (Var "U")) (IsSet (Var "U")))))))
+    ("axm_pair_set", Forall "A" TClass (Forall "B" TClass (Impl (And (IsSet (Var "A")) (IsSet (Var "B"))) (IsSet (UPair (Var "A") (Var "B")))))),
+    ("axm_union_set", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (App (Const "Union", Var "x"))))),
+    ("axm_tarski_universes", Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (And (In (Var "X") (Var "U")) (IsSet (Var "U")))))))
   ]
 
   (* Structure of a Theorem with Statement and Proof Program *)
@@ -259,7 +259,7 @@ struct
   (* 1. A01: A -> (B -> A) *)
   val thm_01_A01 : TheoremRecord = {
     id = 1,
-    name = "thm_A01",
+    name = "thm_a01",
     statement = Pi ("A", TProp, Pi ("B", TProp, Impl (Var "A") (Impl (Var "B") (Var "A")))),
     proofProgram =
       Lam ("A", TProp,
@@ -272,7 +272,7 @@ struct
   (* 2. A02: (A -> B -> C) -> (A -> B) -> (A -> C) *)
   val thm_02_A02 : TheoremRecord = {
     id = 2,
-    name = "thm_A02",
+    name = "thm_a02",
     statement =
       Pi ("A", TProp,
         Pi ("B", TProp,
@@ -293,7 +293,7 @@ struct
   (* 3. A03: (A /\ B) -> A
      Note: (fn (A:Prop) => (fn (B:Prop) => (fn (p:(A /\ B)) => fst(p))))
      is eta-equivalent to (fn (A:Prop) => (fn (B:Prop) => fst)).
-     Both forms type-check against thm_A03's statement and are definitionally equal. *)
+     Both forms type-check against thm_a03's statement and are definitionally equal. *)
   val thm_03_A03_expanded_prog : Term =
     Lam ("A", TProp,
       Lam ("B", TProp,
@@ -307,21 +307,21 @@ struct
 
   val thm_03_A03 : TheoremRecord = {
     id = 3,
-    name = "thm_A03",
+    name = "thm_a03",
     statement = Pi ("A", TProp, Pi ("B", TProp, Impl (And (Var "A") (Var "B")) (Var "A"))),
     proofProgram = thm_03_A03_expanded_prog
   }
 
   val thm_03_A03_eta : TheoremRecord = {
     id = 3,
-    name = "thm_A03_eta",
+    name = "thm_a03_eta",
     statement = Pi ("A", TProp, Pi ("B", TProp, Impl (And (Var "A") (Var "B")) (Var "A"))),
     proofProgram = thm_03_A03_eta_prog
   }
 
   val thm_03_A03_eta_equiv : TheoremRecord = {
     id = 3,
-    name = "thm_A03_eta_equiv",
+    name = "thm_a03_eta_equiv",
     statement =
       Id (Pi ("A", TProp, Pi ("B", TProp, Impl (And (Var "A") (Var "B")) (Var "A"))),
           thm_03_A03_expanded_prog,
@@ -332,7 +332,7 @@ struct
   (* 4. A04: (A /\ B) -> B *)
   val thm_04_A04 : TheoremRecord = {
     id = 4,
-    name = "thm_A04",
+    name = "thm_a04",
     statement = Pi ("A", TProp, Pi ("B", TProp, Impl (And (Var "A") (Var "B")) (Var "B"))),
     proofProgram =
       Lam ("A", TProp,
@@ -344,7 +344,7 @@ struct
   (* 5. A05: A -> B -> (A /\ B) *)
   val thm_05_A05 : TheoremRecord = {
     id = 5,
-    name = "thm_A05",
+    name = "thm_a05",
     statement = Pi ("A", TProp, Pi ("B", TProp, Impl (Var "A") (Impl (Var "B") (And (Var "A") (Var "B"))))),
     proofProgram =
       Lam ("A", TProp,
@@ -357,7 +357,7 @@ struct
   (* 6. A06: A -> (A \/ B) (using second-order / impredicative encoding) *)
   val thm_06_A06 : TheoremRecord = {
     id = 6,
-    name = "thm_A06",
+    name = "thm_a06",
     statement =
       Pi ("A", TProp,
         Pi ("B", TProp,
@@ -376,7 +376,7 @@ struct
   (* 7. A07: B -> (A \/ B) *)
   val thm_07_A07 : TheoremRecord = {
     id = 7,
-    name = "thm_A07",
+    name = "thm_a07",
     statement =
       Pi ("A", TProp,
         Pi ("B", TProp,
@@ -395,7 +395,7 @@ struct
   (* 8. A08: (A -> C) -> (B -> C) -> (A \/ B) -> C *)
   val thm_08_A08 : TheoremRecord = {
     id = 8,
-    name = "thm_A08",
+    name = "thm_a08",
     statement =
       Pi ("A", TProp,
         Pi ("B", TProp,
@@ -417,7 +417,7 @@ struct
   (* 9. A09: (A -> B) -> (A -> ~B) -> ~A *)
   val thm_09_A09 : TheoremRecord = {
     id = 9,
-    name = "thm_A09",
+    name = "thm_a09",
     statement =
       Pi ("A", TProp,
         Pi ("B", TProp,
@@ -436,35 +436,35 @@ struct
   (* 10. A10: ~~A -> A (Double Negation Elimination) *)
   val thm_10_A10 : TheoremRecord = {
     id = 10,
-    name = "thm_A10",
+    name = "thm_a10",
     statement = Pi ("A", TProp, Impl (Impl (Impl (Var "A") (Const "False")) (Const "False")) (Var "A")),
     proofProgram =
       Lam ("A", TProp,
         Lam ("dneg", Impl (Impl (Var "A") (Const "False")) (Const "False"),
-          App (App (Const "ax_dneg_elim", Var "A"), Var "dneg")))
+          App (App (Const "pst_dneg_elim", Var "A"), Var "dneg")))
   }
 
   (* 11. A11: False -> A (Ex Falso Quodlibet) *)
   val thm_11_A11 : TheoremRecord = {
     id = 11,
-    name = "thm_A11",
+    name = "thm_a11",
     statement = Pi ("A", TProp, Impl (Const "False") (Var "A")),
     proofProgram =
       Lam ("A", TProp,
         Lam ("falsum", Const "False",
-          App (App (Const "ax_false_elim", Var "A"), Var "falsum")))
+          App (App (Const "pst_false_elim", Var "A"), Var "falsum")))
   }
 
   (* 12. A12: ((A -> B) -> A) -> A (Peirce's Law) *)
   val thm_12_A12 : TheoremRecord = {
     id = 12,
-    name = "thm_A12",
+    name = "thm_a12",
     statement = Pi ("A", TProp, Pi ("B", TProp, Impl (Impl (Impl (Var "A") (Var "B")) (Var "A")) (Var "A"))),
     proofProgram =
       Lam ("A", TProp,
         Lam ("B", TProp,
           Lam ("h", Impl (Impl (Var "A") (Var "B")) (Var "A"),
-            App (App (App (Const "ax_peirce", Var "A"), Var "B"), Var "h"))))
+            App (App (App (Const "pst_peirce", Var "A"), Var "B"), Var "h"))))
   }
 
   (* 13. Identity: A -> A *)
@@ -550,7 +550,7 @@ struct
   (* 18. D01: (forall x. A -> B(x)) -> (A -> forall x. B(x)) *)
   val thm_18_D01 : TheoremRecord = {
     id = 18,
-    name = "thm_D01",
+    name = "thm_d01",
     statement =
       Pi ("A", TProp,
         Pi ("B", Pi ("_", TClass, TProp),
@@ -604,7 +604,7 @@ struct
   (* 21. isSet Definition: forall X. Set(X) <-> exists Y. X in Y *)
   val thm_21_def_isSet : TheoremRecord = {
     id = 21,
-    name = "def_isSet",
+    name = "def_is_set",
     statement = Forall "X" TClass (And (Impl (IsSet (Var "X")) (Exists "Y" TClass (In (Var "X") (Var "Y"))))
                                        (Impl (Exists "Y" TClass (In (Var "X") (Var "Y"))) (IsSet (Var "X")))),
     proofProgram =
@@ -615,7 +615,7 @@ struct
   (* 22. isProper Definition: forall K. Proper(K) <-> ~ Set(K) *)
   val thm_22_def_isProper : TheoremRecord = {
     id = 22,
-    name = "def_isProper",
+    name = "def_is_proper",
     statement = Forall "K" TClass (And (Impl (IsProper (Var "K")) (Impl (IsSet (Var "K")) (Const "False")))
                                        (Impl (Impl (IsSet (Var "K")) (Const "False")) (IsProper (Var "K")))),
     proofProgram =
@@ -641,25 +641,25 @@ struct
                       App (
                         App (
                           App (
-                            App (equalityProof "ax_eq_subst", Lam ("C", TClass, In (Var "z") (Var "C"))),
+                            App (equalityProof "pst_eq_subst", Lam ("C", TClass, In (Var "z") (Var "C"))),
                             Var "X"),
                           EmptySet),
                         Var "hEq"),
                       Var "hzX")
                 in
-                  App (App (Const "ax_empty_no_elements", Var "z"), hzEmpty)
+                  App (App (Const "pst_empty_no_elements", Var "z"), hzEmpty)
                 end))),
           Lam ("hNoElts", Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False")),
             App (
-              App (App (Const "ax_extensionality", Var "X"), EmptySet),
+              App (App (Const "axm_extensionality", Var "X"), EmptySet),
               Lam ("z", TClass,
                 Pair (
                   Lam ("hzX", In (Var "z") (Var "X"),
-                    App (App (Const "ax_false_elim", In (Var "z") EmptySet),
+                    App (App (Const "pst_false_elim", In (Var "z") EmptySet),
                          App (App (Var "hNoElts", Var "z"), Var "hzX"))),
                   Lam ("hzE", In (Var "z") EmptySet,
-                    App (App (Const "ax_false_elim", In (Var "z") (Var "X")),
-                         App (App (Const "ax_empty_no_elements", Var "z"), Var "hzE")))))))))
+                    App (App (Const "pst_false_elim", In (Var "z") (Var "X")),
+                         App (App (Const "pst_empty_no_elements", Var "z"), Var "hzE")))))))))
   }
 
   (* 24. universal_class Definition: forall X. X = V <-> forall z. z in X <-> Set(z) *)
@@ -684,20 +684,20 @@ struct
                     App (
                       App (
                         App (
-                          App (equalityProof "ax_eq_subst", Lam ("C", TClass, In (Var "z") (Var "C"))),
+                          App (equalityProof "pst_eq_subst", Lam ("C", TClass, In (Var "z") (Var "C"))),
                           Var "X"),
                         UnivV),
                       Var "hEq"),
                     Var "hzX"), Var "_u"))),
                 Lam ("hzSet", IsSet (Var "z"),
                   let
-                    val hSym = App (App (App (equalityProof "ax_eq_sym", Var "X"), UnivV), Var "hEq")
+                    val hSym = App (App (App (equalityProof "pst_eq_sym", Var "X"), UnivV), Var "hEq")
                   in
                     App (
                       App (
                         App (
                           App (
-                            App (equalityProof "ax_eq_subst", Lam ("C", TClass, In (Var "z") (Var "C"))),
+                            App (equalityProof "pst_eq_subst", Lam ("C", TClass, In (Var "z") (Var "C"))),
                             UnivV),
                           Var "X"),
                         hSym),
@@ -705,7 +705,7 @@ struct
                   end)))),
           Lam ("hChar", Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
                                                (Impl (IsSet (Var "z")) (In (Var "z") (Var "X")))),
-            App (App (App (Const "ax_extensionality", Var "X"), UnivV),
+            App (App (App (Const "axm_extensionality", Var "X"), UnivV),
               Lam ("z", TClass,
                 Pair (Lam ("_a", In (Var "z") (Var "X"),
                         Pair (App (Fst (App (Var "hChar", Var "z")), Var "_a"), TrueIntro)),
@@ -737,44 +737,44 @@ struct
         Lam ("z", TClass,
           Lam ("h", In (Var "z") EmptySet,
             let
-              val falsum = App (App (Const "ax_empty_no_elements", Var "z"), Var "h")
+              val falsum = App (App (Const "pst_empty_no_elements", Var "z"), Var "h")
             in
-              App (App (Const "ax_false_elim", In (Var "z") (Var "X")), falsum)
+              App (App (Const "pst_false_elim", In (Var "z") (Var "X")), falsum)
             end)))
   }
 
   (* 27. Axiom of Extensionality *)
   val thm_27_ax_extensionality : TheoremRecord = {
     id = 27,
-    name = "ax_extensionality",
+    name = "axm_extensionality",
     statement = Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
                                                                                    (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "X")))))
                                                            (Eq (Var "X") (Var "Y")))),
-    proofProgram = Const "ax_extensionality"
+    proofProgram = Const "axm_extensionality"
   }
 
   (* 28. Heredity Axiom (foundations.ML:2023): forall A B. A subset B /\ Set(B) -> Set(A) *)
   val thm_28_ax_heredity : TheoremRecord = {
     id = 28,
-    name = "ax_heredity",
+    name = "axm_heredity",
     statement = Forall "A" TClass (Forall "B" TClass (Impl (And (Subset (Var "A") (Var "B")) (IsSet (Var "B"))) (IsSet (Var "A")))),
-    proofProgram = Const "ax_heredity"
+    proofProgram = Const "axm_heredity"
   }
 
   (* 29. Exponent / Power Set Axiom: forall x. Set(x) -> Set(Power(x)) *)
   val thm_29_ax_exponent : TheoremRecord = {
     id = 29,
-    name = "ax_exponent",
+    name = "axm_exponent",
     statement = Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (Power (Var "x")))),
-    proofProgram = Const "ax_exponent"
+    proofProgram = Const "axm_exponent"
   }
 
   (* 30. Regularity / Foundation Axiom: forall X. Power(X) subset X -> V subset X *)
   val thm_30_ax_regularity : TheoremRecord = {
     id = 30,
-    name = "ax_regularity",
+    name = "axm_regularity",
     statement = Forall "X" TClass (Impl (Subset (Power (Var "X")) (Var "X")) (Subset UnivV (Var "X"))),
-    proofProgram = Const "ax_regularity"
+    proofProgram = Const "axm_regularity"
   }
 
   (* 31. Von Neumann Ordinal Definition: Ord(A) <-> Trans(A) /\ forall B in A. Trans(B) *)
@@ -792,9 +792,9 @@ struct
   (* 32. Global Choice Axiom for Classes *)
   val thm_32_ax_global_choice : TheoremRecord = {
     id = 32,
-    name = "ax_global_choice",
+    name = "axm_global_choice",
     statement = Forall "A" TClass (Impl (Exists "x" TClass (In (Var "x") (Var "A"))) (In (App (Const "choice", Var "A")) (Var "A"))),
-    proofProgram = Const "ax_global_choice"
+    proofProgram = Const "axm_global_choice"
   }
 
   (* 33. Subset Reflexivity: forall X. X subset X *)
@@ -897,7 +897,7 @@ struct
     proofProgram =
       Lam ("n", TNat,
         Lam ("h", Id (TNat, Succ (Var "n"), NatLit 0),
-          App (App (Const "ax_peano_zero_not_succ", Var "n"), Var "h")))
+          App (App (Const "pst_peano_zero_not_succ", Var "n"), Var "h")))
   }
 
   (* 40. Successor Injective: Pi (n m : Nat) -> Id Nat (succ n) (succ m) -> Id Nat n m *)
@@ -913,7 +913,7 @@ struct
       Lam ("n", TNat,
         Lam ("m", TNat,
           Lam ("h", Id (TNat, Succ (Var "n"), Succ (Var "m")),
-            App (App (App (Const "ax_peano_succ_inj", Var "n"), Var "m"), Var "h"))))
+            App (App (App (Const "pst_peano_succ_inj", Var "n"), Var "m"), Var "h"))))
   }
 
   (* 41. Addition Zero Left Identity: Pi (n : Nat) -> Id Nat (add 0 n) n *)
@@ -951,7 +951,7 @@ struct
       end
   }
 
-  (* 43. Universal Class is Inductive: Ind(V) -- Derived by Argon from UnivV char + ax_empty_set + ax_ord_succ_set *)
+  (* 43. Universal Class is Inductive: Ind(V) -- Derived by Argon from UnivV char + pst_empty_set + pst_ord_succ_set *)
   val thm_43_v_ind : TheoremRecord = {
     id = 43,
     name = "thm_v_ind",
@@ -960,25 +960,25 @@ struct
       let
         (* vChar : forall z:Class. (z in V -> Set(z)) /\ (Set(z) -> z in V) *)
         val vChar = App (Fst (App (#proofProgram thm_24_def_universal_class, UnivV)), Refl UnivV)
-        val emptyInV = App (Snd (App (vChar, EmptySet)), Const "ax_empty_set")
+        val emptyInV = App (Snd (App (vChar, EmptySet)), Const "pst_empty_set")
         val stepInV =
           Lam ("y", TClass,
             Lam ("hyInV", In (Var "y") UnivV,
               let
                 val hySet = App (Fst (App (vChar, Var "y")), Var "hyInV")
-                val hSuccSet = App (App (Const "ax_ord_succ_set", Var "y"), hySet)
+                val hSuccSet = App (App (Const "pst_ord_succ_set", Var "y"), hySet)
               in
                 App (Snd (App (vChar, App (Const "SuccOrd", Var "y"))), hSuccSet)
               end))
       in
-        App (App (Const "ax_ind_intro", UnivV), Pair (emptyInV, stepInV))
+        App (App (Const "pst_ind_intro", UnivV), Pair (emptyInV, stepInV))
       end
   }
 
   (* 44. Intersection of Inductive Classes is Omega: Omega def *)
   val thm_44_omega_def : TheoremRecord = {
     id = 44,
-    name = "thm_omega_def",
+    name = "def_omega",
     statement = Forall "x" TClass (And (Impl (In (Var "x") Omega) (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))))
                                       (Impl (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))) (In (Var "x") Omega))),
     proofProgram =
@@ -990,12 +990,12 @@ struct
   (* 45. Axiom of Infinity: Set(Omega) *)
   val thm_45_omega_set : TheoremRecord = {
     id = 45,
-    name = "thm_omega_set",
+    name = "axm_omega_set",
     statement = IsSet Omega,
-    proofProgram = Const "ax_omega_set"
+    proofProgram = Const "axm_omega_set"
   }
 
-  (* 46. Omega is Inductive: Ind(Omega) -- Constructively derived by Argon from thm_44_omega_def + ax_ind_elim + ax_ind_intro *)
+  (* 46. Omega is Inductive: Ind(Omega) -- Constructively derived by Argon from thm_44_omega_def + pst_ind_elim + pst_ind_intro *)
   val thm_46_omega_ind : TheoremRecord = {
     id = 46,
     name = "thm_omega_ind",
@@ -1006,7 +1006,7 @@ struct
           App (Snd (App (#proofProgram thm_44_omega_def, EmptySet)),
             Lam ("Q", TClass,
               Lam ("hIndQ", Ind (Var "Q"),
-                Fst (App (App (Const "ax_ind_elim", Var "Q"), Var "hIndQ")))))
+                Fst (App (App (Const "pst_ind_elim", Var "Q"), Var "hIndQ")))))
         val stepInOmega =
           Lam ("y", TClass,
             Lam ("hyInOmega", In (Var "y") Omega,
@@ -1016,23 +1016,23 @@ struct
                     let
                       val hyInQ = App (App (Fst (App (#proofProgram thm_44_omega_def, Var "y")), Var "hyInOmega"), Var "Q")
                       val hyInQProof = App (hyInQ, Var "hIndQ")
-                      val hStepQ = Snd (App (App (Const "ax_ind_elim", Var "Q"), Var "hIndQ"))
+                      val hStepQ = Snd (App (App (Const "pst_ind_elim", Var "Q"), Var "hIndQ"))
                     in
                       App (App (hStepQ, Var "y"), hyInQProof)
                     end)))))
       in
-        App (App (Const "ax_ind_intro", Omega), Pair (emptyInOmega, stepInOmega))
+        App (App (Const "pst_ind_intro", Omega), Pair (emptyInOmega, stepInOmega))
       end
   }
 
-  (* 47. Transitivity of Omega: Trans(Omega) -- Constructively derived by Argon from thm_46_omega_ind + ax_omega_elements_trans *)
+  (* 47. Transitivity of Omega: Trans(Omega) -- Constructively derived by Argon from thm_46_omega_ind + pst_omega_elements_trans *)
   val thm_47_tr_omega : TheoremRecord = {
     id = 47,
     name = "thm_tr_omega",
     statement = Trans Omega,
     proofProgram =
-      App (App (Const "ax_omega_trans_from_ind", #proofProgram thm_46_omega_ind),
-        Const "ax_omega_elements_trans")
+      App (App (Const "pst_omega_trans_from_ind", #proofProgram thm_46_omega_ind),
+        Const "pst_omega_elements_trans")
   }
 
   (* 48. Omega is an Ordinal: Ord(Omega) -- Derived by Argon from def_ord + Trans(Omega) + elements transitive *)
@@ -1042,7 +1042,7 @@ struct
     statement = Ord Omega,
     proofProgram =
       App (Snd (App (#proofProgram thm_31_def_ord, Omega)),
-        Pair (#proofProgram thm_47_tr_omega, Const "ax_omega_elements_trans"))
+        Pair (#proofProgram thm_47_tr_omega, Const "pst_omega_elements_trans"))
   }
 
   (* 49. Omega in On: Omega in On -- Derived from Set(Omega) and Ord(Omega) *)
@@ -1051,7 +1051,7 @@ struct
     name = "thm_omega_in_on",
     statement = In Omega (Const "On"),
     proofProgram =
-      App (App (Const "ax_on_intro", Omega),
+      App (App (Const "pst_on_intro", Omega),
         Pair (#proofProgram thm_45_omega_set, #proofProgram thm_48_ord_omega))
   }
 
@@ -1066,19 +1066,19 @@ struct
     proofProgram =
       let
         val emptyInOn =
-          App (App (Const "ax_on_intro", EmptySet),
-            Pair (Const "ax_empty_set", Const "ax_empty_ord"))
+          App (App (Const "pst_on_intro", EmptySet),
+            Pair (Const "pst_empty_set", Const "pst_empty_ord"))
         val succInOn =
           Lam ("a", TClass,
             Lam ("hIn", In (Var "a") (Const "On"),
               let
-                val hAnd = App (App (Const "ax_on_elim", Var "a"), Var "hIn")
+                val hAnd = App (App (Const "pst_on_elim", Var "a"), Var "hIn")
                 val hSet = Fst hAnd
-                val hSuccSet = App (App (Const "ax_ord_succ_set", Var "a"), hSet)
-                val hSuccOrd = App (App (Const "ax_ord_succ_ord", Var "a"), hAnd)
+                val hSuccSet = App (App (Const "pst_ord_succ_set", Var "a"), hSet)
+                val hSuccOrd = App (App (Const "pst_ord_succ_ord", Var "a"), hAnd)
                 val hSuccPair = Pair (hSuccSet, hSuccOrd)
               in
-                App (App (Const "ax_on_intro", App (Const "SuccOrd", Var "a")), hSuccPair)
+                App (App (Const "pst_on_intro", App (Const "SuccOrd", Var "a")), hSuccPair)
               end))
       in
         Pair (emptyInOn, succInOn)
@@ -1088,7 +1088,7 @@ struct
   (* 51. Cardinal Definition: Card(C) <-> exists K. |K| = C *)
   val thm_51_isCard_def : TheoremRecord = {
     id = 51,
-    name = "def_isCard",
+    name = "def_is_card",
     statement = Forall "C" TClass (Iff (App (Const "Card", Var "C")) (Exists "K" TClass (Eq (App (Const "CardOf", Var "K")) (Var "C")))),
     proofProgram =
       Lam ("C", TClass,
@@ -1096,27 +1096,27 @@ struct
                (Exists "K" TClass (Eq (App (Const "CardOf", Var "K")) (Var "C"))))
   }
 
-  (* 52. Omega is Cardinal: Card(Omega) -- Derived by Argon from def_isCard + ax_cardof_omega *)
+  (* 52. Omega is Cardinal: Card(Omega) -- Derived by Argon from def_is_card + pst_cardof_omega *)
   val thm_52_omega_card : TheoremRecord = {
     id = 52,
     name = "thm_omega_card",
     statement = App (Const "Card", Omega),
     proofProgram =
       App (Snd (App (#proofProgram thm_51_isCard_def, Omega)),
-        ExIntro ("K", TClass, Eq (App (Const "CardOf", Var "K")) Omega) Omega (Const "ax_cardof_omega"))
+        ExIntro ("K", TClass, Eq (App (Const "CardOf", Var "K")) Omega) Omega (Const "pst_cardof_omega"))
   }
 
-  (* 53. On is Cardinal Class: Card(On) -- Derived by Argon from def_isCard + ax_cardof_on *)
+  (* 53. On is Cardinal Class: Card(On) -- Derived by Argon from def_is_card + pst_cardof_on *)
   val thm_53_on_card : TheoremRecord = {
     id = 53,
     name = "thm_on_card",
     statement = App (Const "Card", Const "On"),
     proofProgram =
       App (Snd (App (#proofProgram thm_51_isCard_def, Const "On")),
-        ExIntro ("K", TClass, Eq (App (Const "CardOf", Var "K")) (Const "On")) (Const "On") (Const "ax_cardof_on"))
+        ExIntro ("K", TClass, Eq (App (Const "CardOf", Var "K")) (Const "On")) (Const "On") (Const "pst_cardof_on"))
   }
 
-  (* 54. Universal Class Not Cardinal: ~Card(V) -- Derived by Argon from def_isCard + ax_cardof_never_v *)
+  (* 54. Universal Class Not Cardinal: ~Card(V) -- Derived by Argon from def_is_card + pst_cardof_never_v *)
   val thm_54_v_not_card : TheoremRecord = {
     id = 54,
     name = "thm_v_not_card",
@@ -1127,16 +1127,16 @@ struct
           val hEx = App (Fst (App (#proofProgram thm_51_isCard_def, UnivV)), Var "hCardV")
         in
           ExElim hEx (Const "False") ("K", TClass, Eq (App (Const "CardOf", Var "K")) UnivV) "hEqV"
-            (App (App (Const "ax_cardof_never_v", Var "K"), Var "hEqV"))
+            (App (App (Const "pst_cardof_never_v", Var "K"), Var "hEqV"))
         end)
   }
 
   (* 55. Tarski Axiom of Universes: forall X. Set(X) -> exists U. Universe(U) /\ X in U /\ Set(U) *)
   val thm_55_tarski_axm : TheoremRecord = {
     id = 55,
-    name = "ax_tarski_universes",
+    name = "axm_tarski_universes",
     statement = Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (And (In (Var "X") (Var "U")) (IsSet (Var "U")))))),
-    proofProgram = Const "ax_tarski_universes"
+    proofProgram = Const "axm_tarski_universes"
   }
 
   (* 56. Binary Union: z in (A union B) <-> z in A \/ z in B *)
@@ -1263,8 +1263,8 @@ struct
       Lam ("A", TClass,
         Lam ("B", TClass,
           Pair (
-            App (App (Const "ax_dunaev_pr1", Var "A"), Var "B"),
-            App (App (Const "ax_dunaev_pr2", Var "A"), Var "B")
+            App (App (Const "pst_dunaev_pr1", Var "A"), Var "B"),
+            App (App (Const "pst_dunaev_pr2", Var "A"), Var "B")
           )))
   }
 
@@ -1296,17 +1296,17 @@ struct
                     val projCD = App (App (#proofProgram thm_63_dunaev_tagged_pair_proj, Var "C"), Var "D")
                     val pr1AB = Fst projAB
                     val pr1CD = Fst projCD
-                    val symPr1AB = App (App (App (equalityProof "ax_eq_sym", App (Const "DunaevPr1", pAB)), Var "A"), pr1AB)
-                    val congPr1 = App (App (App (equalityProof "ax_eq_cong_pr1", pAB), pCD), Var "hEq")
-                    val step1 = App (App (App (App (App (equalityProof "ax_eq_trans", Var "A"), App (Const "DunaevPr1", pAB)), App (Const "DunaevPr1", pCD)), symPr1AB), congPr1)
-                    val eqAC = App (App (App (App (App (equalityProof "ax_eq_trans", Var "A"), App (Const "DunaevPr1", pCD)), Var "C"), step1), pr1CD)
+                    val symPr1AB = App (App (App (equalityProof "pst_eq_sym", App (Const "DunaevPr1", pAB)), Var "A"), pr1AB)
+                    val congPr1 = App (App (App (equalityProof "pst_eq_cong_pr1", pAB), pCD), Var "hEq")
+                    val step1 = App (App (App (App (App (equalityProof "pst_eq_trans", Var "A"), App (Const "DunaevPr1", pAB)), App (Const "DunaevPr1", pCD)), symPr1AB), congPr1)
+                    val eqAC = App (App (App (App (App (equalityProof "pst_eq_trans", Var "A"), App (Const "DunaevPr1", pCD)), Var "C"), step1), pr1CD)
 
                     val pr2AB = Snd projAB
                     val pr2CD = Snd projCD
-                    val symPr2AB = App (App (App (equalityProof "ax_eq_sym", App (Const "DunaevPr2", pAB)), Var "B"), pr2AB)
-                    val congPr2 = App (App (App (equalityProof "ax_eq_cong_pr2", pAB), pCD), Var "hEq")
-                    val step2 = App (App (App (App (App (equalityProof "ax_eq_trans", Var "B"), App (Const "DunaevPr2", pAB)), App (Const "DunaevPr2", pCD)), symPr2AB), congPr2)
-                    val eqBD = App (App (App (App (App (equalityProof "ax_eq_trans", Var "B"), App (Const "DunaevPr2", pCD)), Var "D"), step2), pr2CD)
+                    val symPr2AB = App (App (App (equalityProof "pst_eq_sym", App (Const "DunaevPr2", pAB)), Var "B"), pr2AB)
+                    val congPr2 = App (App (App (equalityProof "pst_eq_cong_pr2", pAB), pCD), Var "hEq")
+                    val step2 = App (App (App (App (App (equalityProof "pst_eq_trans", Var "B"), App (Const "DunaevPr2", pAB)), App (Const "DunaevPr2", pCD)), symPr2AB), congPr2)
+                    val eqBD = App (App (App (App (App (equalityProof "pst_eq_trans", Var "B"), App (Const "DunaevPr2", pCD)), Var "D"), step2), pr2CD)
                   in
                     Pair (eqAC, eqBD)
                   end)
@@ -1332,11 +1332,11 @@ struct
             Lam ("z", TClass,
               Pair (
                 Lam ("hz", In (Var "z") (Var "X"),
-                  App (App (Const "ax_false_elim", In (Var "z") EmptySet),
+                  App (App (Const "pst_false_elim", In (Var "z") EmptySet),
                        App (App (Var "h", Var "z"), Var "hz"))),
                 Lam ("hz", In (Var "z") EmptySet,
-                  App (App (Const "ax_false_elim", In (Var "z") (Var "X")),
-                       App (App (Const "ax_empty_no_elements", Var "z"), Var "hz")))
+                  App (App (Const "pst_false_elim", In (Var "z") (Var "X")),
+                       App (App (Const "pst_empty_no_elements", Var "z"), Var "hz")))
               )))))
   }
 
@@ -1363,13 +1363,13 @@ struct
 
   (* 68. The Empty Set belongs to the Universal Class V:
          EmptySet in V
-         Derived from thm_66_every_set_in_v and ax_empty_set. *)
+         Derived from thm_66_every_set_in_v and pst_empty_set. *)
   val thm_68_emptyset_in_v : TheoremRecord = {
     id = 68,
     name = "thm_emptyset_in_v",
     statement = In EmptySet UnivV,
     proofProgram =
-      App (App (#proofProgram thm_66_every_set_in_v, EmptySet), Const "ax_empty_set")
+      App (App (#proofProgram thm_66_every_set_in_v, EmptySet), Const "pst_empty_set")
   }
 
   (* 69. Omega belongs to the Universal Class V:
@@ -1832,7 +1832,7 @@ struct
     proofProgram =
       Lam ("x", TClass,
         Lam ("y", TClass,
-          App (App (Const "ax_dunaev_pr1", Var "x"), Var "y")))
+          App (App (Const "pst_dunaev_pr1", Var "x"), Var "y")))
   }
 
   (* 89. Dunaev Tagged Ordered Pair Second-Projection Beta Law (Foundations ch. 100):
@@ -1848,7 +1848,7 @@ struct
     proofProgram =
       Lam ("x", TClass,
         Lam ("y", TClass,
-          App (App (Const "ax_dunaev_pr2", Var "x"), Var "y")))
+          App (App (Const "pst_dunaev_pr2", Var "x"), Var "y")))
   }
 
   (* 90. Singleton Membership Inversion: forall a z. (z in {a}) -> (z = a) *)
@@ -2219,7 +2219,7 @@ struct
               Eq (App (App (Const "ValOf", Var "G"), Var "x"))
                  (App (Const "Union", App (App (Const "Image", Var "G"), App (Const "Singleton", Var "x")))),
               Pair (
-                App (App (Const "ax_dunaev_pr2", Var "I"), Var "G"),
+                App (App (Const "pst_dunaev_pr2", Var "I"), Var "G"),
                 Var "hValImg")))))
   }
 
@@ -2727,7 +2727,7 @@ struct
             Lam ("hFix", And (Ord (Var "a")) (Eq fa (Var "a")),
               Pair (
                 Fst (Var "hFix"),
-                App (App (App (equalityProof "ax_eq_sym", fa), Var "a"), Snd (Var "hFix"))))
+                App (App (App (equalityProof "pst_eq_sym", fa), Var "a"), Snd (Var "hFix"))))
           end))
   }
 
@@ -2801,7 +2801,7 @@ struct
                 Lam ("hBval", And (In up (Var "b")) (Eq (Var "u") (Var "v")),
                   Pair (
                     Fst (Var "hBval"),
-                    App (App (App (equalityProof "ax_eq_sym", Var "u"), Var "v"), Snd (Var "hBval"))))
+                    App (App (App (equalityProof "pst_eq_sym", Var "u"), Var "v"), Snd (Var "hBval"))))
               end))))
   }
 
@@ -2878,8 +2878,8 @@ struct
             in
               Lam ("hRT", And (Eq phiPsiU (Var "u")) (Eq psiPhiU (Var "u")),
                 Pair (
-                  App (App (App (equalityProof "ax_eq_sym", phiPsiU), Var "u"), Fst (Var "hRT")),
-                  App (App (App (equalityProof "ax_eq_sym", psiPhiU), Var "u"), Snd (Var "hRT"))))
+                  App (App (App (equalityProof "pst_eq_sym", phiPsiU), Var "u"), Fst (Var "hRT")),
+                  App (App (App (equalityProof "pst_eq_sym", psiPhiU), Var "u"), Snd (Var "hRT"))))
             end)))
   }
 
@@ -3159,7 +3159,7 @@ struct
     statement =
       Pi ("p1", Impl (TClass) (TProp), Pi ("p2", Impl (TClass) (Impl (TClass) (TProp)), Pi ("x", TClass, Pi ("B", TClass, Impl (And (Pi ("C", TProp, Impl (Impl (And (App (Var "p1", Var "x")) (Impl (App (App (Var "p2", Var "x"), Var "B")) (Const "False"))) (Var "C")) (Impl (Impl (And (App (App (Var "p2", Var "x"), Var "B")) (Impl (App (Var "p1", Var "x")) (Const "False"))) (Var "C")) (Var "C")))) (Impl (App (Var "p1", Var "x")) (Const "False"))) (And (App (App (Var "p2", Var "x"), Var "B")) (Impl (App (Var "p1", Var "x")) (Const "False"))))))),
     proofProgram =
-      Lam ("p1", Impl (TClass) (TProp), Lam ("p2", Impl (TClass) (Impl (TClass) (TProp)), Lam ("x", TClass, Lam ("B", TClass, Lam ("h", And (Pi ("C", TProp, Impl (Impl (And (App (Var "p1", Var "x")) (Impl (App (App (Var "p2", Var "x"), Var "B")) (Const "False"))) (Var "C")) (Impl (Impl (And (App (App (Var "p2", Var "x"), Var "B")) (Impl (App (Var "p1", Var "x")) (Const "False"))) (Var "C")) (Var "C")))) (Impl (App (Var "p1", Var "x")) (Const "False")), Pair (App (App (App (Fst (Var "h"), App (App (Var "p2", Var "x"), Var "B")), Lam ("hL", And (App (Var "p1", Var "x")) (Impl (App (App (Var "p2", Var "x"), Var "B")) (Const "False")), App (App (Const "ax_false_elim", App (App (Var "p2", Var "x"), Var "B")), App (Snd (Var "h"), Fst (Var "hL"))))), Lam ("hR", And (App (App (Var "p2", Var "x"), Var "B")) (Impl (App (Var "p1", Var "x")) (Const "False")), Fst (Var "hR"))), Snd (Var "h")))))))
+      Lam ("p1", Impl (TClass) (TProp), Lam ("p2", Impl (TClass) (Impl (TClass) (TProp)), Lam ("x", TClass, Lam ("B", TClass, Lam ("h", And (Pi ("C", TProp, Impl (Impl (And (App (Var "p1", Var "x")) (Impl (App (App (Var "p2", Var "x"), Var "B")) (Const "False"))) (Var "C")) (Impl (Impl (And (App (App (Var "p2", Var "x"), Var "B")) (Impl (App (Var "p1", Var "x")) (Const "False"))) (Var "C")) (Var "C")))) (Impl (App (Var "p1", Var "x")) (Const "False")), Pair (App (App (App (Fst (Var "h"), App (App (Var "p2", Var "x"), Var "B")), Lam ("hL", And (App (Var "p1", Var "x")) (Impl (App (App (Var "p2", Var "x"), Var "B")) (Const "False")), App (App (Const "pst_false_elim", App (App (Var "p2", Var "x"), Var "B")), App (Snd (Var "h"), Fst (Var "hL"))))), Lam ("hR", And (App (App (Var "p2", Var "x"), Var "B")) (Impl (App (Var "p1", Var "x")) (Const "False")), Fst (Var "hR"))), Snd (Var "h")))))))
   }
 
   val thm_xor_elim_right : TheoremRecord = {
@@ -3168,7 +3168,7 @@ struct
     statement =
       Pi ("p1", Impl (TClass) (Impl (TClass) (TProp)), Pi ("p2", Impl (TClass) (TProp), Pi ("x", TClass, Pi ("A", TClass, Impl (And (Pi ("C", TProp, Impl (Impl (And (App (App (Var "p1", Var "x"), Var "A")) (Impl (App (Var "p2", Var "x")) (Const "False"))) (Var "C")) (Impl (Impl (And (App (Var "p2", Var "x")) (Impl (App (App (Var "p1", Var "x"), Var "A")) (Const "False"))) (Var "C")) (Var "C")))) (Impl (App (Var "p2", Var "x")) (Const "False"))) (And (App (App (Var "p1", Var "x"), Var "A")) (Impl (App (Var "p2", Var "x")) (Const "False"))))))),
     proofProgram =
-      Lam ("p1", Impl (TClass) (Impl (TClass) (TProp)), Lam ("p2", Impl (TClass) (TProp), Lam ("x", TClass, Lam ("A", TClass, Lam ("h", And (Pi ("C", TProp, Impl (Impl (And (App (App (Var "p1", Var "x"), Var "A")) (Impl (App (Var "p2", Var "x")) (Const "False"))) (Var "C")) (Impl (Impl (And (App (Var "p2", Var "x")) (Impl (App (App (Var "p1", Var "x"), Var "A")) (Const "False"))) (Var "C")) (Var "C")))) (Impl (App (Var "p2", Var "x")) (Const "False")), Pair (App (App (App (Fst (Var "h"), App (App (Var "p1", Var "x"), Var "A")), Lam ("hL", And (App (App (Var "p1", Var "x"), Var "A")) (Impl (App (Var "p2", Var "x")) (Const "False")), Fst (Var "hL"))), Lam ("hR", And (App (Var "p2", Var "x")) (Impl (App (App (Var "p1", Var "x"), Var "A")) (Const "False")), App (App (Const "ax_false_elim", App (App (Var "p1", Var "x"), Var "A")), App (Snd (Var "h"), Fst (Var "hR"))))), Snd (Var "h")))))))
+      Lam ("p1", Impl (TClass) (Impl (TClass) (TProp)), Lam ("p2", Impl (TClass) (TProp), Lam ("x", TClass, Lam ("A", TClass, Lam ("h", And (Pi ("C", TProp, Impl (Impl (And (App (App (Var "p1", Var "x"), Var "A")) (Impl (App (Var "p2", Var "x")) (Const "False"))) (Var "C")) (Impl (Impl (And (App (Var "p2", Var "x")) (Impl (App (App (Var "p1", Var "x"), Var "A")) (Const "False"))) (Var "C")) (Var "C")))) (Impl (App (Var "p2", Var "x")) (Const "False")), Pair (App (App (App (Fst (Var "h"), App (App (Var "p1", Var "x"), Var "A")), Lam ("hL", And (App (App (Var "p1", Var "x"), Var "A")) (Impl (App (Var "p2", Var "x")) (Const "False")), Fst (Var "hL"))), Lam ("hR", And (App (Var "p2", Var "x")) (Impl (App (App (Var "p1", Var "x"), Var "A")) (Const "False")), App (App (Const "pst_false_elim", App (App (Var "p1", Var "x"), Var "A")), App (Snd (Var "h"), Fst (Var "hR"))))), Snd (Var "h")))))))
   }
 
   (* 257. ((P /\ (P -> Q)) /\ (R /\ ~Q)) -> False
@@ -3403,7 +3403,7 @@ struct
     statement =
       Pi ("p1", Impl (TClass) (TProp), Pi ("p2", Impl (TClass) (TProp), Pi ("p3", Impl (TClass) (Impl (TClass) (TProp)), Pi ("x", TClass, Pi ("B2", TClass, Impl (And (Impl (App (Var "p1", Var "x")) (Pi ("C", TProp, Impl (Impl (App (Var "p2", Var "x")) (Var "C")) (Impl (Impl (App (App (Var "p3", Var "x"), Var "B2")) (Var "C")) (Var "C"))))) (Impl (And (App (Var "p1", Var "x")) (App (Var "p2", Var "x"))) (Const "False"))) (Impl (App (Var "p1", Var "x")) (App (App (Var "p3", Var "x"), Var "B2")))))))),
     proofProgram =
-      Lam ("p1", Impl (TClass) (TProp), Lam ("p2", Impl (TClass) (TProp), Lam ("p3", Impl (TClass) (Impl (TClass) (TProp)), Lam ("x", TClass, Lam ("B2", TClass, Lam ("h", And (Impl (App (Var "p1", Var "x")) (Pi ("C", TProp, Impl (Impl (App (Var "p2", Var "x")) (Var "C")) (Impl (Impl (App (App (Var "p3", Var "x"), Var "B2")) (Var "C")) (Var "C"))))) (Impl (And (App (Var "p1", Var "x")) (App (Var "p2", Var "x"))) (Const "False")), Lam ("hxB1", App (Var "p1", Var "x"), App (App (App (App (Fst (Var "h"), Var "hxB1"), App (App (Var "p3", Var "x"), Var "B2")), Lam ("hxA", App (Var "p2", Var "x"), App (App (Const "ax_false_elim", App (App (Var "p3", Var "x"), Var "B2")), App (Snd (Var "h"), Pair (Var "hxB1", Var "hxA"))))), Lam ("hxB2", App (App (Var "p3", Var "x"), Var "B2"), Var "hxB2")))))))))
+      Lam ("p1", Impl (TClass) (TProp), Lam ("p2", Impl (TClass) (TProp), Lam ("p3", Impl (TClass) (Impl (TClass) (TProp)), Lam ("x", TClass, Lam ("B2", TClass, Lam ("h", And (Impl (App (Var "p1", Var "x")) (Pi ("C", TProp, Impl (Impl (App (Var "p2", Var "x")) (Var "C")) (Impl (Impl (App (App (Var "p3", Var "x"), Var "B2")) (Var "C")) (Var "C"))))) (Impl (And (App (Var "p1", Var "x")) (App (Var "p2", Var "x"))) (Const "False")), Lam ("hxB1", App (Var "p1", Var "x"), App (App (App (App (Fst (Var "h"), Var "hxB1"), App (App (Var "p3", Var "x"), Var "B2")), Lam ("hxA", App (Var "p2", Var "x"), App (App (Const "pst_false_elim", App (App (Var "p3", Var "x"), Var "B2")), App (Snd (Var "h"), Pair (Var "hxB1", Var "hxA"))))), Lam ("hxB2", App (App (Var "p3", Var "x"), Var "B2"), Var "hxB2")))))))))
   }
 
   val thm_and3_drop_middle : TheoremRecord = {
@@ -3718,7 +3718,7 @@ struct
              ((B in Dom(g) /\ B in Dom(h)) /\ Restrict(g, B) = Restrict(h, B))) ->
             (ValOf(g, B) = ValOf(G, Restrict(g, B)) /\
              ValOf(g, B) = ValOf(h, B))
-          Proved constructively using ax_eq_sym and ax_eq_trans to deduce ValOf(g, B) = ValOf(h, B). *)
+          Proved constructively using pst_eq_sym and pst_eq_trans to deduce ValOf(g, B) = ValOf(h, B). *)
   val thm_227_transfinite_approx_coherence_step : TheoremRecord = {
     id = 227,
     name = "thm_transfinite_approx_coherence_step",
@@ -3769,8 +3769,8 @@ struct
                     val hgG = App (Fst (Fst (Var "hyp")), Fst (Fst (Snd (Var "hyp"))))
                     val hhG = App (Snd (Fst (Var "hyp")),
                                    Pair (Snd (Fst (Snd (Var "hyp"))), Snd (Snd (Var "hyp"))))
-                    val hGh = App (App (App (equalityProof "ax_eq_sym", hB), gRgB), hhG)
-                    val hgh = App (App (App (App (App (equalityProof "ax_eq_trans", gB), gRgB), hB), hgG), hGh)
+                    val hGh = App (App (App (equalityProof "pst_eq_sym", hB), gRgB), hhG)
+                    val hgh = App (App (App (App (App (equalityProof "pst_eq_trans", gB), gRgB), hB), hgG), hGh)
                   in
                     Pair (hgG, hgh)
                   end)
@@ -3784,7 +3784,7 @@ struct
             (((ValOf(F, A) = ValOf(g, A)) /\
               (A in Dom(g) /\ Restrict(F, A) = Restrict(g, A))) ->
              ValOf(F, A) = ValOf(G, Restrict(F, A)))
-          Proved via ax_eq_trans without assuming any tautological transitivity premise. *)
+          Proved via pst_eq_trans without assuming any tautological transitivity premise. *)
   val thm_228_transfinite_recursion_equation_step : TheoremRecord = {
     id = 228,
     name = "thm_transfinite_recursion_equation_step",
@@ -3826,7 +3826,7 @@ struct
               in
                 Lam ("hLaw", Impl (And aDomg eqR) eqGG,
                   Lam ("w", And eqFG (And aDomg eqR),
-                    App (App (App (App (App (equalityProof "ax_eq_trans", fA), gA), gRFA),
+                    App (App (App (App (App (equalityProof "pst_eq_trans", fA), gA), gRFA),
                               Fst (Var "w")),
                          App (Var "hLaw", Snd (Var "w")))))
               end))))
@@ -3840,7 +3840,7 @@ struct
              (A in On /\ Restrict(F, A) = Restrict(H, A))) ->
             (ValOf(F, A) = ValOf(G, Restrict(F, A)) /\
              ValOf(F, A) = ValOf(H, A))
-          Proved via ax_eq_sym and ax_eq_trans. *)
+          Proved via pst_eq_sym and pst_eq_trans. *)
   val thm_229_transfinite_recursion_uniqueness_step : TheoremRecord = {
     id = 229,
     name = "thm_transfinite_recursion_uniqueness_step",
@@ -3888,8 +3888,8 @@ struct
                   let
                     val hFG = App (Fst (Fst (Var "hyp")), Fst (Snd (Var "hyp")))
                     val hHG = App (Snd (Fst (Var "hyp")), Snd (Var "hyp"))
-                    val hGH = App (App (App (equalityProof "ax_eq_sym", hA), gRFA), hHG)
-                    val hFH = App (App (App (App (App (equalityProof "ax_eq_trans", fA), gRFA), hA), hFG), hGH)
+                    val hGH = App (App (App (equalityProof "pst_eq_sym", hA), gRFA), hHG)
+                    val hFH = App (App (App (App (App (equalityProof "pst_eq_trans", fA), gRFA), hA), hFG), hGH)
                   in
                     Pair (hFG, hFH)
                   end)
@@ -3901,7 +3901,7 @@ struct
             (ValOf(V, A) = App(VonNeumannStepG, Restrict(V, A)) /\
              App(VonNeumannStepG, Restrict(V, A)) = Ufam) ->
             ValOf(V, A) = Ufam
-          Proved directly via ax_eq_trans without any tautological implication hypothesis. *)
+          Proved directly via pst_eq_trans without any tautological implication hypothesis. *)
   val thm_230_von_neumann_hierarchy_by_transfinite_recursion_step : TheoremRecord = {
     id = 230,
     name = "thm_von_neumann_hierarchy_by_transfinite_recursion_step",
@@ -3929,7 +3929,7 @@ struct
               val eq2 = Eq stepRVA (Var "Ufam")
             in
               Lam ("h", And eq1 eq2,
-                App (App (App (App (App (equalityProof "ax_eq_trans", vA), stepRVA), Var "Ufam"),
+                App (App (App (App (App (equalityProof "pst_eq_trans", vA), stepRVA), Var "Ufam"),
                           Fst (Var "h")),
                      Snd (Var "h")))
             end)))
@@ -4195,7 +4195,7 @@ struct
                             App (
                               App (
                                 App (
-                                  App (equalityProof "ax_eq_subst", predV),
+                                  App (equalityProof "pst_eq_subst", predV),
                                   Var "v"),
                                 Var "x"),
                               Var "hEq"),
@@ -4343,8 +4343,8 @@ struct
       fun valOf f x = App (App (Const "ValOf", f), x)
       fun dp x y = App (App (Const "DunaevPair", x), y)
       val noDom = Forall "x" TClass (Impl (In (Var "x") (dom b)) (Const "False"))
-      fun noElem z h = App (App (Const "ax_empty_no_elements", z), h)
-      fun exFalso prop h = App (App (Const "ax_false_elim", prop), h)
+      fun noElem z h = App (App (Const "pst_empty_no_elements", z), h)
+      fun exFalso prop h = App (App (Const "pst_false_elim", prop), h)
       val pureGoal =
         Exists "x" TClass (Exists "y" TClass
           (And (Id (TClass, Var "p", dp (Var "x") (Var "y")))
@@ -4358,7 +4358,7 @@ struct
       proofProgram =
         Lam ("B", TClass,
           Lam ("hNoDom", noDom,
-            Pair (Const "ax_empty_set",
+            Pair (Const "pst_empty_set",
               Pair (Lam ("p", TClass, Lam ("hp", In (Var "p") EmptySet,
                       exFalso pureGoal (noElem (Var "p") (Var "hp")))),
                 Pair (Lam ("x", TClass, Lam ("hx", In (Var "x") (dom b),
@@ -4457,7 +4457,7 @@ struct
                            (And (In x1 (dom bB)) (In y1 (valOf bB x1)))
       val x1 = Var "x1"
       val y1 = Var "y1"
-      val sym = equalityProof "ax_eq_sym"
+      val sym = equalityProof "pst_eq_sym"
       val inj = App (App (App (App (App (#proofProgram thm_64_dunaev_pair_injectivity, a), b), x1), y1),
                      Fst (Var "e2"))
       val ax = App (App (App (sym, a), x1), Fst inj)      (* x1 = a *)
@@ -4501,7 +4501,7 @@ struct
       fun dom t = App (Const "Dom", t)
       fun valOf g x = App (App (Const "ValOf", g), x)
       fun dp x1 y1 = App (App (Const "DunaevPair", x1), y1)
-      val sym = equalityProof "ax_eq_sym"
+      val sym = equalityProof "pst_eq_sym"
       val memb = In f (App (Const "PiGraph", bB))
       val gu = In (valOf f u) (valOf bB u)
       val funcType = Forall "x" TClass (Forall "y" TClass (Forall "z" TClass
@@ -4525,7 +4525,7 @@ struct
             App (App (Var "k", y), Var "hy"))),
           Var "_e")
       val case2 =
-        Lam ("nex", caseB, App (App (Const "ax_false_elim", In z y), App (Var "nex", exUY)))
+        Lam ("nex", caseB, App (App (Const "pst_false_elim", In z y), App (Var "nex", exUY)))
       (* z in ValOf(f, u) ascribed its unfolded type (Set(z) and the two cases), as asPiGraph *)
       val hzU = Let ("_hz", And (IsSet z) (Or caseA caseB), Var "hz", Var "_hz")
       val dir1 = Lam ("hz", In z (valOf f u), App (App (App (Snd hzU, In z y), case1), case2))
@@ -4541,7 +4541,7 @@ struct
         Lam ("C", TProp, Lam ("l", Pi ("_", caseA, Var "C"), Lam ("r", Pi ("_", caseB, Var "C"),
           App (Var "l", exA))))
       val dir2 = Lam ("hzy", In z y, Pair (setZ, orLeft))
-      val eqVY = App (App (App (Const "ax_extensionality", valOf f u), y),
+      val eqVY = App (App (App (Const "axm_extensionality", valOf f u), y),
                       Lam ("z", TClass, Pair (dir1, dir2)))
       val eqYV = App (App (App (sym, valOf f u), y), eqVY)
       val valLaw = App (App (App (App (App (App (#proofProgram thm_244_pigraph_value, bB), f), u), y),
@@ -4573,7 +4573,7 @@ struct
       fun dom t = App (Const "Dom", t)
       fun valOf g x = App (App (Const "ValOf", g), x)
       fun dp x1 y1 = App (App (Const "DunaevPair", x1), y1)
-      val sym = equalityProof "ax_eq_sym"
+      val sym = equalityProof "pst_eq_sym"
       fun memb t = In t (App (Const "PiGraph", bB))
       val hyp =
         Forall "x" TClass (Impl (In (Var "x") (dom bB))
@@ -4622,7 +4622,7 @@ struct
       proofProgram =
         Lam ("B", TClass, Lam ("f", TClass, Lam ("g", TClass,
           Lam ("hf", memb (Var "f"), Lam ("hg", memb (Var "g"), Lam ("hH", hyp,
-            App (App (App (Const "ax_extensionality", Var "f"), Var "g"),
+            App (App (App (Const "axm_extensionality", Var "f"), Var "g"),
               Lam ("p", TClass, Pair (d1, d2)))))))))
     } end
 
@@ -4646,21 +4646,21 @@ struct
     fun memDP a b m =
       And (IsSet m) (Or (Or (hdrEq m tag1) (tagged a tag1 m)) (Or (hdrEq m tag2) (tagged b tag2 m)))
     fun asT ty h = Let ("_as", ty, h, Var "_as")
-    fun sym x y e = App (App (App (equalityProof "ax_eq_sym", x), y), e)
-    fun exFalso goal f = App (App (Const "ax_false_elim", goal), f)
+    fun sym x y e = App (App (App (equalityProof "pst_eq_sym", x), y), e)
+    fun exFalso goal f = App (App (Const "pst_false_elim", goal), f)
     fun tr motive x y e px = Transport (TClass, motive, x, y, e, px)
     fun inMotive y = Lam ("w", TClass, In y (Var "w"))
-    fun ext x y f = App (App (App (Const "ax_extensionality", x), y), f)
+    fun ext x y f = App (App (App (Const "axm_extensionality", x), y), f)
     (* Set a -> Set {a}: {a} is a subclass of the set {a, a} (heredity) *)
     fun setSng a h =
-      App (App (App (Const "ax_heredity", sng a), UPair a a),
+      App (App (App (Const "axm_heredity", sng a), UPair a a),
         Pair (App (App (#proofProgram thm_91_singleton_subset_upair_left, a), a),
-              App (App (App (Const "ax_pair_set", a), a), Pair (h, h))))
+              App (App (App (Const "axm_pair_set", a), a), Pair (h, h))))
     fun setSS z hz = setSng (sng z) (setSng z hz)
     fun setSSS z hz = setSng (sng (sng z)) (setSS z hz)
-    val setE0 = Const "ax_empty_set"
+    val setE0 = Const "pst_empty_set"
     val setTag1 = setSng e0 setE0
-    val setTag2 = App (App (App (Const "ax_pair_set", e0), tag1), Pair (setE0, setTag1))
+    val setTag2 = App (App (App (Const "axm_pair_set", e0), tag1), Pair (setE0, setTag1))
     (* a member of a class is a set *)
     fun setOfMem x cls h =
       Let ("_sm", Exists "Y" TClass (In x (Var "Y")),
@@ -4678,7 +4678,7 @@ struct
     fun orL a b pa = Lam ("C", TProp, Lam ("l", Impl a (Var "C"), Lam ("r", Impl b (Var "C"), App (Var "l", pa))))
     fun orR a b pb = Lam ("C", TProp, Lam ("l", Impl a (Var "C"), Lam ("r", Impl b (Var "C"), App (Var "r", pb))))
     (* y in x, x = 0 -> False *)
-    fun notEmpty y x hy e = App (App (Const "ax_empty_no_elements", y), tr (inMotive y) x e0 e hy)
+    fun notEmpty y x hy e = App (App (Const "pst_empty_no_elements", y), tr (inMotive y) x e0 e hy)
     (* {x} = {y} -> x = y, for a set x *)
     fun sngInj x y hx e = elemEq y x (tr (inMotive x) (sng x) (sng y) e (selfIn x hx))
     fun sssInj z a hz e =
@@ -4769,7 +4769,7 @@ struct
         val dirF = Lam ("hP", In z p, orElim (Snd hT) goal firstCase secondCase)
         (* z in own component -> z in pr_i(...) *)
         val hzS = setOfMem z ownCls (Var "hzA")
-        val setTz = App (App (App (Const "ax_pair_set", sss z), own), Pair (setSSS z hzS, setOwn))
+        val setTz = App (App (App (Const "axm_pair_set", sss z), own), Pair (setSSS z hzS, setOwn))
         val exTz = Lam ("C", TProp, Lam ("k", Pi ("a", TClass, Pi ("_", And (In a ownCls) (Eq tz (mkTag a own)), Var "C")),
                      App (App (Var "k", z), Pair (Var "hzA", Refl tz))))
         val h1 = Or (hdrEq tz tag1) (tagged vA tag1 tz)
@@ -4782,14 +4782,14 @@ struct
         Lam ("A", TClass, Lam ("B", TClass, ext p ownCls (Lam ("z", TClass, Pair (dirF, dirB)))))
       end
   in
-    (* 247. #8114 MKTD1 3.77 in MKTD2: pr1((A, B)) = A, from the definitions (was ax_dunaev_pr1). *)
+    (* 247. #8114 MKTD1 3.77 in MKTD2: pr1((A, B)) = A, from the definitions (was pst_dunaev_pr1). *)
     val thm_247_dunaev_pr1_derived : TheoremRecord = {
       id = 247,
       name = "thm_dunaev_pr1_derived",
       statement = statementFor "DunaevPr1" vA,
       proofProgram = proofFor "DunaevPr1" tag1 tag2 vA vB true
     }
-    (* 248. #8114 MKTD1 3.78 in MKTD2: pr2((A, B)) = B, from the definitions (was ax_dunaev_pr2). *)
+    (* 248. #8114 MKTD1 3.78 in MKTD2: pr2((A, B)) = B, from the definitions (was pst_dunaev_pr2). *)
     val thm_248_dunaev_pr2_derived : TheoremRecord = {
       id = 248,
       name = "thm_dunaev_pr2_derived",
@@ -5020,16 +5020,16 @@ struct
   datatype ProofKind = Derived | Definitional | Axiomatic
 
   val definitionalTheoremNames : string list = [
-    "def_isSet",
-    "def_isProper",
+    "def_is_set",
+    "def_is_proper",
     "def_empty_set",
     "def_universal_class",
     "def_subclass",
     "def_ord",
     "def_dunaev_opair",
     "def_relational_func",
-    "thm_omega_def",
-    "def_isCard",
+    "def_omega",
+    "def_is_card",
     "def_binary_union",
     "def_binary_inter",
     "def_unary_union",
@@ -5045,19 +5045,19 @@ struct
   (* [WHY] #8114: the MKTD axioms that MKTD2 postulates, written once. Each postulate has the
      name of the record that states it; the second column is the MKTD1 catalogue entry with the
      same content; all belong to the core (MK with global choice and Tarski's axiom,
-     docs/extensions.txt). The laws of logic (ax_false_elim, ax_dneg_elim, ax_peirce) and the
-     facts about particular classes (ax_cardof_*, ax_on_*, ax_ind_*, ...) are not in this table;
+     docs/extensions.txt). The laws of logic (pst_false_elim, pst_dneg_elim, pst_peirce) and the
+     facts about particular classes (pst_cardof_*, pst_on_*, pst_ind_*, ...) are not in this table;
      they are classified by the footprint report (docs/MKTD2_AXIOM_FOOTPRINT.txt). *)
   val mktdAxiomTable : (string * string * string) list = [
-    ("ax_extensionality", "thm_extensionality (3.10)", "MKTD1 proves it; MKTD2 postulates it"),
-    ("ax_heredity", "axm_heredity (3.12)", "axiom in both"),
-    ("ax_exponent", "axm_exponent (3.13)", "axiom in both"),
-    ("ax_regularity", "axm_regularity (3.14)", "axiom in both"),
-    ("ax_omega_set", "axm_omega_is_set (3.57)", "axiom in both"),
-    ("ax_pair_set", "kernel rule PairSetAx (no catalogue entry)", "axiom in both"),
-    ("ax_union_set", "thm_union (3.100)", "axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx"),
-    ("ax_tarski_universes", "axm_tarski_universes (3.70)", "axiom in both"),
-    ("ax_global_choice", "rul_global_choice (3.119)", "MKTD1 states it for the binder epsilon, MKTD2 for the constant choice")
+    ("axm_extensionality", "thm_extensionality (3.10)", "MKTD1 proves it; MKTD2 postulates it"),
+    ("axm_heredity", "axm_heredity (3.12)", "axiom in both"),
+    ("axm_exponent", "axm_exponent (3.13)", "axiom in both"),
+    ("axm_regularity", "axm_regularity (3.14)", "axiom in both"),
+    ("axm_omega_set", "axm_omega_is_set (3.57)", "axiom in both"),
+    ("axm_pair_set", "kernel rule PairSetAx (no catalogue entry)", "axiom in both"),
+    ("axm_union_set", "thm_union (3.100)", "axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx"),
+    ("axm_tarski_universes", "axm_tarski_universes (3.70)", "axiom in both"),
+    ("axm_global_choice", "rul_global_choice (3.119)", "MKTD1 states it for the binder epsilon, MKTD2 for the constant choice")
   ]
 
   val axiomaticWitnessNames : string list = List.map #1 mktdAxiomTable
@@ -5068,17 +5068,17 @@ struct
      checked by tests/test_mktd_axiom_table.py (gate step 5e). *)
   val mktd1AxiomRules : (string * string) list = [
     ("ComprAx", "definition: In_Kappa of DependentEval.definitionTable (members of {x | phi} are the sets satisfying phi)"),
-    ("EpsIndAx", "ax_regularity"),
-    ("PowSetAx", "ax_exponent"),
-    ("HeredityAx", "ax_heredity"),
-    ("OmegaSetAx", "ax_omega_set"),
-    ("TarskiAx", "ax_tarski_universes"),
-    ("EpsChoiceAx", "ax_global_choice"),
+    ("EpsIndAx", "axm_regularity"),
+    ("PowSetAx", "axm_exponent"),
+    ("HeredityAx", "axm_heredity"),
+    ("OmegaSetAx", "axm_omega_set"),
+    ("TarskiAx", "axm_tarski_universes"),
+    ("EpsChoiceAx", "axm_global_choice"),
     ("LeftInSoundAx", "logic: the identity type Id and its transport"),
     ("RightInSoundAx", "logic: the identity type Id and its transport"),
     ("SizeLimAx", "none: MKTD2 does not postulate limitation of size; no MKTD2 theorem needs it"),
-    ("PairSetAx", "ax_pair_set"),
-    ("UnionSetAx", "ax_union_set"),
+    ("PairSetAx", "axm_pair_set"),
+    ("UnionSetAx", "axm_union_set"),
     ("VUniverseAx", "none: backup only, MKTD1 proves it as 3.69"),
     ("CardLessOrderAx", "none: extension 'Cardinal order axiom' (docs/extensions.txt 3.0)"),
     ("IfTrueAx", "none: extension 'Conditionals'; kept unused, the library derives it from the definition IfDef (D12)"),
@@ -5098,8 +5098,10 @@ struct
   fun startsWithDef (c: string) : bool =
     String.size c >= 4 andalso String.substring (c, 0, 4) = "def_"
 
+  (* [WHY] Operator 2026-12-05: a postulated constant is pst_<name> (context postulate) or
+     axm_<name> (the postulate of an axiomatic record); until then ax_<name>. *)
   fun startsWithAx (c: string) : bool =
-    String.size c >= 3 andalso String.substring (c, 0, 3) = "ax_"
+    String.isPrefix "pst_" c orelse String.isPrefix "axm_" c
 
   fun axiomsUsedInTerm (tm: Term) (acc: string list) : string list =
     let
@@ -5259,12 +5261,12 @@ struct
     val emptyNoElements =
       Lam ("z", TClass, Lam ("h", In (Var "z") EmptySet,
         Let ("h2", And (IsSet (Var "z")) (Const "False"), Var "h", Snd (Var "h2"))))
-    fun absurd z h p = App (App (Const "ax_false_elim", p), App (App (emptyNoElements, z), h))
+    fun absurd z h p = App (App (Const "pst_false_elim", p), App (App (emptyNoElements, z), h))
     fun fromEmpty p = Lam ("B", TClass, Lam ("h", In (Var "B") EmptySet, absurd (Var "B") (Var "h") (p (Var "B"))))
     val emptySubOmega = Lam ("z", TClass, Lam ("h", In (Var "z") EmptySet, absurd (Var "z") (Var "h") (In (Var "z") Omega)))
     val indBody = And (In EmptySet (Var "X"))
                       (Forall "y" TClass (Impl (In (Var "y") (Var "X")) (In (App (Const "SuccOrd", Var "y")) (Var "X"))))
-    val emptySetProof = App (App (App (Const "ax_heredity", EmptySet), Omega), Pair (emptySubOmega, Const "ax_omega_set"))
+    val emptySetProof = App (App (App (Const "axm_heredity", EmptySet), Omega), Pair (emptySubOmega, Const "axm_omega_set"))
     val transEmpty = fromEmpty (fn b => Subset b EmptySet)
 
     (* [WHY] #8114: the checker unfolds a definition when it checks a term against a type, but an
@@ -5277,9 +5279,9 @@ struct
       case Or a b of
         Pi (c, _, _) => Lam (c, TProp, Lam ("l%", Impl a (Var c), Lam ("r%", Impl b (Var c), App (Var "l%", t))))
       | _ => raise Fail "orInl"
-    fun eqSym x y h = App (App (App (equalityProof "ax_eq_sym", x), y), h)
-    (* ax_eq_subst P x y (h : x = y) (px : P x) : P y *)
-    fun transport p x y h px = App (App (App (App (App (equalityProof "ax_eq_subst", p), x), y), h), px)
+    fun eqSym x y h = App (App (App (equalityProof "pst_eq_sym", x), y), h)
+    (* pst_eq_subst P x y (h : x = y) (px : P x) : P y *)
+    fun transport p x y h px = App (App (App (App (App (equalityProof "pst_eq_subst", p), x), y), h), px)
     fun mkSucc y = so y
     (* cases on hB : B in a u {a}: inA (B in a) or isA (B = a) *)
     fun succCases (b, a, hB, goal) inA isA =
@@ -5321,8 +5323,8 @@ struct
         val a = Var "a"
         val sg = App (Const "Singleton", a)
         val pr = UPair a sg
-        fun her x y sub sety = App (App (App (Const "ax_heredity", x), y), Pair (sub, sety))
-        fun pairSet x y hx hy = App (App (App (Const "ax_pair_set", x), y), Pair (hx, hy))
+        fun her x y sub sety = App (App (App (Const "axm_heredity", x), y), Pair (sub, sety))
+        fun pairSet x y hx hy = App (App (App (Const "axm_pair_set", x), y), Pair (hx, hy))
         fun inUPair z x y = And (IsSet z) (Or (Eq z x) (Eq z y))
         fun orInr a' b' t =
           case Or a' b' of
@@ -5348,7 +5350,7 @@ struct
                 (Lam ("e%", Eq (Var "z") a,
                    ExIntro ("y", TClass, And (In (Var "y") pr) (In (Var "z") (Var "y"))) sg
                      (Pair (sgInPr, asT (In (Var "z") sg) (asT (And (IsSet a) (Eq (Var "z") a)) (Pair (Var "hs%", Var "e%"))))))))))
-        val unionSet = App (App (Const "ax_union_set", pr), pairSet a sg (Var "hs%") sgSet)
+        val unionSet = App (App (Const "axm_union_set", pr), pairSet a sg (Var "hs%") sgSet)
       in
         Lam ("a", TClass, Lam ("hs%", IsSet a, her (mkSucc a) (App (Const "Union", pr)) succSubUnion unionSet))
       end
@@ -5360,7 +5362,7 @@ struct
         val s1 = UPair e0 e0
         val w = UPair s1 s1
         fun inUPair z x y = And (IsSet z) (Or (Eq z x) (Eq z y))
-        fun pairSet x y hx hy = App (App (App (Const "ax_pair_set", x), y), Pair (hx, hy))
+        fun pairSet x y hx hy = App (App (App (Const "axm_pair_set", x), y), Pair (hx, hy))
         val setS1 = pairSet e0 e0 emptySetProof emptySetProof
         val setW = pairSet s1 s1 setS1 setS1
         val wInV = asT (In w UnivV) (asT (And (IsSet w) (Const "True")) (Pair (setW, TrueIntro)))
@@ -5436,8 +5438,8 @@ struct
           asT (Trans Omega) (Lam ("B", TClass, Lam ("hB%", In (Var "B") Omega,
             Snd (Snd (asT (qTy (Var "B")) (App (App (asT (omegaTy (Var "B")) (Var "hB%"), q), indQ)))))))))
       end
-    (* [WHY] #8114: records 247/248 derive ax_dunaev_pr1/pr2 but cite the eliminable postulates
-       ax_empty_set / ax_empty_no_elements; a justification is checked without the eliminable
+    (* [WHY] #8114: records 247/248 derive pst_dunaev_pr1/pr2 but cite the eliminable postulates
+       pst_empty_set / pst_empty_no_elements; a justification is checked without the eliminable
        postulates, so those constants are replaced by their (closed) justification terms. *)
     fun inlineConsts (binds : (string * Term) list) (t : Term) : Term =
       let
@@ -5459,24 +5461,24 @@ struct
         | Let (x, ty, e1, e2) => Let (x, f ty, f e1, f e2)
         | _ => t
       end
-    val inlineEmpty = inlineConsts [("ax_empty_set", emptySetProof),
-                                    ("ax_empty_no_elements", emptyNoElements)]
+    val inlineEmpty = inlineConsts [("pst_empty_set", emptySetProof),
+                                    ("pst_empty_no_elements", emptyNoElements)]
   in
     val eliminablePostulates : (string * Term) list = [
-      ("ax_empty_no_elements", emptyNoElements),
-      ("ax_empty_set", emptySetProof),
-      ("ax_empty_ord", Pair (transEmpty, fromEmpty Trans)),
-      ("ax_on_intro", Lam ("x", TClass, Lam ("h", And (IsSet (Var "x")) (Ord (Var "x")), Var "h"))),
-      ("ax_on_elim", Lam ("x", TClass, Lam ("h", In (Var "x") (Const "On"), Var "h"))),
-      ("ax_ind_intro", Lam ("X", TClass, Lam ("h", indBody, Var "h"))),
-      ("ax_ind_elim", Lam ("Q", TClass, Lam ("h", Ind (Var "Q"), Var "h"))),
-      ("ax_ord_succ_set", ordSuccSet),
-      ("ax_ord_succ_ord", ordSuccOrd),
-      ("ax_cardof_never_v", cardOfNeverV),
-      ("ax_omega_elements_trans", omegaElementsTrans),
-      ("ax_omega_trans_from_ind", omegaTransFromInd),
-      ("ax_dunaev_pr1", inlineEmpty (#proofProgram thm_247_dunaev_pr1_derived)),
-      ("ax_dunaev_pr2", inlineEmpty (#proofProgram thm_248_dunaev_pr2_derived))
+      ("pst_empty_no_elements", emptyNoElements),
+      ("pst_empty_set", emptySetProof),
+      ("pst_empty_ord", Pair (transEmpty, fromEmpty Trans)),
+      ("pst_on_intro", Lam ("x", TClass, Lam ("h", And (IsSet (Var "x")) (Ord (Var "x")), Var "h"))),
+      ("pst_on_elim", Lam ("x", TClass, Lam ("h", In (Var "x") (Const "On"), Var "h"))),
+      ("pst_ind_intro", Lam ("X", TClass, Lam ("h", indBody, Var "h"))),
+      ("pst_ind_elim", Lam ("Q", TClass, Lam ("h", Ind (Var "Q"), Var "h"))),
+      ("pst_ord_succ_set", ordSuccSet),
+      ("pst_ord_succ_ord", ordSuccOrd),
+      ("pst_cardof_never_v", cardOfNeverV),
+      ("pst_omega_elements_trans", omegaElementsTrans),
+      ("pst_omega_trans_from_ind", omegaTransFromInd),
+      ("pst_dunaev_pr1", inlineEmpty (#proofProgram thm_247_dunaev_pr1_derived)),
+      ("pst_dunaev_pr2", inlineEmpty (#proofProgram thm_248_dunaev_pr2_derived))
     ]
   end
 
@@ -5485,16 +5487,16 @@ struct
        "system"  - a law of the type Nat of MKTD2-system, not a statement about classes;
        "theorem" - a theorem of MKTD, assumed in MKTD2 until it is derived there; the note names
                    the MKTD1 entry that proves it, or says why the MKTD2 form differs.
-     Together with mktdAxiomTable and eliminablePostulates this covers every ax_ postulate of
+     Together with mktdAxiomTable and eliminablePostulates this covers every pst_ and axm_ postulate of
      globalTheoremContext; the load-time check below refuses an unclassified one. *)
   val mktd2PostulateTable : (string * string * string) list = [
-    ("ax_false_elim", "logic", "ex falso quodlibet"),
-    ("ax_dneg_elim", "logic", "double negation elimination (MKTD1 A12, excluded middle)"),
-    ("ax_peirce", "logic", "Peirce's law"),
-    ("ax_peano_zero_not_succ", "system", "0 is not a successor in the type Nat"),
-    ("ax_peano_succ_inj", "system", "the successor of the type Nat is injective"),
-    ("ax_cardof_omega", "theorem", "|omega| = omega under MKTD1 3.41 def_cardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open"),
-    ("ax_cardof_on", "theorem", "|On| = On under MKTD1 3.41 def_cardinality (no ordinal dominates On); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open")
+    ("pst_false_elim", "logic", "ex falso quodlibet"),
+    ("pst_dneg_elim", "logic", "double negation elimination (MKTD1 A12, excluded middle)"),
+    ("pst_peirce", "logic", "Peirce's law"),
+    ("pst_peano_zero_not_succ", "system", "0 is not a successor in the type Nat"),
+    ("pst_peano_succ_inj", "system", "the successor of the type Nat is injective"),
+    ("pst_cardof_omega", "theorem", "|omega| = omega under MKTD1 3.41 def_cardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open"),
+    ("pst_cardof_on", "theorem", "|On| = On under MKTD1 3.41 def_cardinality (no ordinal dominates On); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open")
   ]
 
   fun postulateClass (c : string) : string option =

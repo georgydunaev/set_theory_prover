@@ -8,8 +8,8 @@ Parent: foundations/tickets/local-2026-12-03-recursion-export-scope.md. Conditio
 
 Formalize coherence for pure approximation graphs, least-counterexample induction on set ordinals, Replacement collecting unique earlier approximations, and successor extension by a set value. Construct the union graph and prove purity, ClassFunc, domain On, and the exact Cover(G,F) premise. Apply the existing conditional equation and uniqueness theorems only after deriving their premises. Keep ordinary set-ordinal indices separate from proper-class evaluation.
 
-Acceptance: total set-valued pure G on V yields a unique pure F on On with the recursion equation; empty and successor approximations checked; no assumed ax_transfinite_recursion and no graph existence hidden in a helper premise.
+Acceptance: total set-valued pure G on V yields a unique pure F on On with the recursion equation; empty and successor approximations checked; no assumed pst_transfinite_recursion and no graph existence hidden in a helper premise.
 
 Scope: set_theory_prover and the corresponding foundations passages. Jech is excluded.
 
-**Done when:** total set-valued pure G on V yields a unique pure F on On with the recursion equation; empty and successor approximations checked; no assumed ax_transfinite_recursion and no graph existence hidden in a helper premise.
+**Done when:** total set-valued pure G on V yields a unique pure F on On with the recursion equation; empty and successor approximations checked; no assumed pst_transfinite_recursion and no graph existence hidden in a helper premise.

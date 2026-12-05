@@ -107,13 +107,13 @@ class TestNBGOrdinals(unittest.TestCase):
             "proofOrdinalElementIsOrdinal": "Application of non-function type",
             "proofOrdinalInterIsOrdinal": "Application of non-function type",
             "proofOrdinalUnionSetIsOrdinal": "Type mismatch",
-            "proofOrdinalTrichotomy": "Unknown constant: ax_ordinal_trichotomy",
+            "proofOrdinalTrichotomy": "Unknown constant: pst_ordinal_trichotomy",
             "proofOrdClassTransitive": "Application of non-function type",
-            "proofOrdClassInWellOrdered": "Unknown constant: ax_ordinal_trichotomy",
+            "proofOrdClassInWellOrdered": "Unknown constant: pst_ordinal_trichotomy",
             "proofBuraliFortiNotSet": "Application of non-function type",
             "proofBuraliFortiProperClass": "Application of non-function type",
             "proofTransfiniteInductionSchema": "Unbound identifier: P",
-            "proofTransfiniteRecUniqueness": "Unknown constant: ax_transfinite_recursion",
+            "proofTransfiniteRecUniqueness": "Unknown constant: pst_transfinite_recursion",
         }
         for thm in theorems_to_verify:
             res = subprocess.run(

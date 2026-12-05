@@ -72,7 +72,7 @@ struct
                 App (
                   App (
                     App (
-                      App (VerifiedTheorems.equalityProof "ax_eq_subst",
+                      App (VerifiedTheorems.equalityProof "pst_eq_subst",
                         Lam ("Z", TClass, Eq choiceA (App (Const "choice", Var "Z")))),
                       Var "A"),
                     Var "B"),

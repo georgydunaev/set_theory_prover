@@ -147,7 +147,7 @@ MKTD1 reflection is not thereby implemented in the hosted implicational pilot.
 
 ## 6. Concrete Example of Level-Explicit Verification
 
-Consider Theorem O11 (`thm_O11_on_ord_class` in `program/ordinal_theorems.ML`: $\operatorname{Trans}(\mathrm{On}) \land \forall \alpha \in \mathrm{On}.\;\operatorname{Ord}(\alpha)$):
+Consider Theorem O11 (`thm_o11_on_ord_class` in `program/ordinal_theorems.ML`: $\operatorname{Trans}(\mathrm{On}) \land \forall \alpha \in \mathrm{On}.\;\operatorname{Ord}(\alpha)$):
 ```sml
 (* Level 1: Syntactic statement in Truth.Expression / Term *)
 val stmt_O11 =
@@ -156,7 +156,7 @@ val stmt_O11 =
 
 (* Level 1: Proof term certificate *)
 val proof_O11 =
-  Pair (Const "ax_on_trans", Const "ax_on_elements_ord");
+  Pair (Const "pst_on_trans", Const "pst_on_elements_ord");
 
 (* Static kernel verification: checks proof_O11 : stmt_O11 *)
 val () = check ordinalContext proof_O11 stmt_O11;

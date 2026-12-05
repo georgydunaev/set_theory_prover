@@ -27,7 +27,7 @@ struct
         (Let ("p", And (IsSet x) (Subset x a), Var "hp", Fst (Var "p"))) (IsSet x); true))
   ]
   val proofs = [
-    ("general foundation schema", NBGCompiler.EAxiom ("ax_foundation", NBGCompiler.axFoundation)),
+    ("general foundation schema", NBGCompiler.EAxiom ("pst_foundation", NBGCompiler.axFoundation)),
     ("no self membership", NBGRegularity.proofNoSelfMembership),
     ("no two cycle", NBGRegularity.proofNoTwoCycle),
     ("universal class is not a set", NBGRegularity.proofUniversalClassNotSet),

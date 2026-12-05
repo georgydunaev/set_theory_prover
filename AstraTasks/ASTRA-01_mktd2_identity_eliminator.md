@@ -5,8 +5,8 @@ Status: done (2026-12-03, aaaa45e; M2 review subsection and successful model bui
 ## Background
 
 `docs/models/mktd2_model.tex`, section "Where the implementation departs", item **M2**:
-`Id_A(t, u)` has formation and `refl` but no eliminator. Therefore `ax_eq_subst`, `ax_eq_sym`
-and `ax_eq_trans` are postulated in the signature (for `Class` only). The ideal calculus has one
+`Id_A(t, u)` has formation and `refl` but no eliminator. Therefore `pst_eq_subst`, `pst_eq_sym`
+and `pst_eq_trans` are postulated in the signature (for `Class` only). The ideal calculus has one
 eliminator, and the three postulates become theorems.
 
 Read: `docs/models/mktd2_model.tex` (whole file), `program/dependent_typechecker.ML.dev.md`,
@@ -16,7 +16,7 @@ Read: `docs/models/mktd2_model.tex` (whole file), `program/dependent_typechecker
 
 1. Choose the eliminator. Compare (a) full `J` into any sort and (b) transport into `Prop` only
    (`Id_A(t,u) → P t → P u` for `P : A → Prop`). Take into account: proof-irrelevant `Prop`,
-   predicative `Type i`, no cumulativity (M6), classical postulates `ax_dneg_elim`, `ax_peirce`.
+   predicative `Type i`, no cumulativity (M6), classical postulates `pst_dneg_elim`, `pst_peirce`.
    Recommend one and give the reason in at most one paragraph.
 2. Write its typing rule and its reduction rule (`elim(refl) ⟶ …`) in the style of the existing
    rules in the article (`\inferrule`).

@@ -40,7 +40,7 @@ struct
     ("fst of a non-pair is rejected",
        fn () => checks (Lam ("h", In (Const "EmptySet") (Const "EmptySet"), Fst (Var "h")), TClass)),
     ("a typed let whose value has another type is rejected",
-       fn () => checks (Let ("u", F, Const "ax_empty_set", Var "u"), F)),
+       fn () => checks (Let ("u", F, Const "pst_empty_set", Var "u"), F)),
     ("membership in the empty class is not convertible to False alone",
        fn () => checks (Lam ("h", In (Const "EmptySet") (Const "EmptySet"), Var "h"),
                         Pi ("_", In (Const "EmptySet") (Const "EmptySet"), F))),
@@ -49,11 +49,11 @@ struct
                         Pi ("x", TClass, Pi ("_", VerifiedTheorems.IsSet (Var "x"), In (Var "x") (Var "x"))))),
     ("an undeclared constant is rejected", fn () => checks (Const "no_such_axiom", F)),
     ("applying a proof to the wrong argument is rejected",
-       fn () => checks (App (Const "ax_false_elim", Const "ax_empty_set"), F))
+       fn () => checks (App (Const "pst_false_elim", Const "pst_empty_set"), F))
   ]
 
   val accept : (string * (unit -> bool)) list = [
-    ("ex falso", fn () => checks (Lam ("P", TProp, Lam ("h", F, App (App (Const "ax_false_elim", Var "P"), Var "h"))),
+    ("ex falso", fn () => checks (Lam ("P", TProp, Lam ("h", F, App (App (Const "pst_false_elim", Var "P"), Var "h"))),
                                   Pi ("P", TProp, Pi ("_", F, Var "P")))),
     ("Type 0 : Type 1", fn () => checks (Universe 0, Universe 1)),
     ("Prop : Type 0", fn () => checks (TProp, Universe 0)),

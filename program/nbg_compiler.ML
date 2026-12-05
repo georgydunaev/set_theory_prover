@@ -1359,15 +1359,15 @@ struct
 
   (* Standard NBG Initial Context *)
   val initialNBGContext : Context = [
-    ("ax_extensionality", axExtensionality),
-    ("ax_pairing", axPairing),
-    ("ax_foundation", axFoundation),
-    ("ax_union", axUnion),
-    ("ax_power", axPower),
-    ("ax_infinity", axInfinity),
-    ("ax_limitation_of_size", axLimitationOfSize),
-    ("ax_dunaev_pair_set", axDunaevPairSet),
-    ("ax_dunaev_pair_swap_set", axDunaevPairSwapSet)
+    ("axm_extensionality", axExtensionality),
+    ("pst_pairing", axPairing),
+    ("pst_foundation", axFoundation),
+    ("pst_union", axUnion),
+    ("pst_power", axPower),
+    ("pst_infinity", axInfinity),
+    ("pst_limitation_of_size", axLimitationOfSize),
+    ("pst_dunaev_pair_set", axDunaevPairSet),
+    ("pst_dunaev_pair_swap_set", axDunaevPairSwapSet)
   ]
 
   (* Extensible axiom registry for subsequent foundational modules *)
@@ -2446,7 +2446,7 @@ struct
         ELam ("hSubXY", TPi ("z", SetSort, TArrow (TIn (FVar "z", FVar "X"), TIn (FVar "z", FVar "Y"))),
           ELam ("hSubYX", TPi ("z", SetSort, TArrow (TIn (FVar "z", FVar "Y"), TIn (FVar "z", FVar "X"))),
             let
-              val axExt = EAxiom ("ax_extensionality", axExtensionality)
+              val axExt = EAxiom ("axm_extensionality", axExtensionality)
               val extXY = ETApp (ETApp (axExt, FVar "X"), FVar "Y")
               val prem =
                 ETLam ("z", SetSort,
@@ -2468,7 +2468,7 @@ struct
         ELam ("hEmp1", TPi ("z", SetSort, TArrow (TIn (FVar "z", FVar "e1"), TBottom)),
           ELam ("hEmp2", TPi ("z", SetSort, TArrow (TIn (FVar "z", FVar "e2"), TBottom)),
             let
-              val axExt = EAxiom ("ax_extensionality", axExtensionality)
+              val axExt = EAxiom ("axm_extensionality", axExtensionality)
               val extE1E2 = ETApp (ETApp (axExt, FVar "e1"), FVar "e2")
               val prem =
                 ETLam ("z", SetSort,

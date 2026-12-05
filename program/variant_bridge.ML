@@ -580,9 +580,9 @@ struct
       | (V1SynNamed name, V1TyTheory) =>
           String.isPrefix "theory_" name orelse String.isPrefix "\\tau" name
       | (V1SynNamed name, V1TyStmt) =>
-          String.isPrefix "thm_" name orelse String.isPrefix "ax_" name orelse name = "s"
+          String.isPrefix "thm_" name orelse String.isPrefix "axm_" name orelse name = "s"
       | (V1SynNamed name, V1TyTheorems) =>
-          String.isPrefix "thm_" name orelse String.isPrefix "ax_" name
+          String.isPrefix "thm_" name orelse String.isPrefix "axm_" name
       | (V1SynNamed name, V1TyPrf) =>
           String.isPrefix "prf_" name orelse name = "p"
       | (V1SynNamed name, V1TyProofsOf _) =>
@@ -681,7 +681,7 @@ struct
         val antiXSet = isGuaranteedSet (V1CAnti "X")
         val encSSet = isGuaranteedSet (V1CEnc (V1SynNamed "thm_russell_not_set"))
         (* 3. Dec(Enc(s), Stmt) reduces cleanly back to s when sort matches, and refuses mismatched sort *)
-        val roundTrip = reduceDecEnc (V1CDec (V1CEnc (V1SynNamed "thm_A1"), V1TyStmt))
+        val roundTrip = reduceDecEnc (V1CDec (V1CEnc (V1SynNamed "thm_a1"), V1TyStmt))
         val badDecodeTerm = V1CDec (V1CEnc (V1SynNamed "fm_A1"), V1TyPrf)
         val badRoundTripUnchanged = (reduceDecEnc badDecodeTerm = badDecodeTerm)
         (* 4. Semantic Emb(Theorems)(Enc(s)) unfolds to the existential proof witness formula *)
@@ -695,7 +695,7 @@ struct
         (not setVGuaranteed) andalso
         (not antiXSet) andalso
         encSSet andalso
-        (roundTrip = V1CConst "thm_A1") andalso
+        (roundTrip = V1CConst "thm_a1") andalso
         badRoundTripUnchanged andalso
         thmPredOk
       end
@@ -730,7 +730,7 @@ struct
       val fmName = "fm_" ^ (#baseName a)
       val ctxName = "ctx_" ^ (#baseName a)
       val thName = "theory_" ^ (#baseName a)
-      val stName = (if #isAxiom a then "ax_" else "thm_") ^ (#baseName a)
+      val stName = (if #isAxiom a then "axm_" else "thm_") ^ (#baseName a)
       val prfName = "prf_" ^ (#baseName a)
 
       val fmFull = fmName ^ pDecl
@@ -2582,8 +2582,8 @@ struct
       EFold (hInKappa, TIn (COmega, CUniv))
     end
 
-  val _ = registerAxiom ("ax_univ_hereditary", THereditary CUniv)
-  val _ = registerAxiom ("ax_univ_tight", TTight CUniv)
+  val _ = registerAxiom ("pst_univ_hereditary", THereditary CUniv)
+  val _ = registerAxiom ("pst_univ_tight", TTight CUniv)
 
   (* Theorem 3.69 (thm_universal_class_is_universe): (V universe) *)
   val proofUniversalClassIsUniverse : Expr =
@@ -2592,13 +2592,13 @@ struct
         EPair (
           proofUnivIsTransitive,
           EPair (
-            EAxiom ("ax_univ_hereditary", THereditary CUniv),
+            EAxiom ("pst_univ_hereditary", THereditary CUniv),
             EPair (
               proofUnivIsPowerful,
               EPair (
                 proofUnivIsPairful,
                 EPair (
-                  EAxiom ("ax_univ_tight", TTight CUniv),
+                  EAxiom ("pst_univ_tight", TTight CUniv),
                   proofOmegaInUniv
                 )
               )
@@ -2804,7 +2804,7 @@ struct
        cross-sort decoding Dec(Enc(fm_A1), Prf) is blocked. *)
     fun testH2_SortSafeDecodeRoundTrip () : bool =
       let
-        val okStmt = DualSemantics.tryDecode (V1CDec (V1CEnc (V1SynNamed "thm_A1"), V1TyStmt))
+        val okStmt = DualSemantics.tryDecode (V1CDec (V1CEnc (V1SynNamed "thm_a1"), V1TyStmt))
         val okFm = DualSemantics.tryDecode (V1CDec (V1CEnc (V1SynNamed "fm_A1"), V1TyFm))
         val okPrf = DualSemantics.tryDecode (V1CDec (V1CEnc (V1SynNamed "prf_A1"), V1TyPrf))
         val badCross1 = DualSemantics.tryDecode (V1CDec (V1CEnc (V1SynNamed "fm_A1"), V1TyPrf))

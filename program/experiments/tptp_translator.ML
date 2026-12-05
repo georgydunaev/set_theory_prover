@@ -74,10 +74,10 @@ struct
     "fof(ax_set_def, axiom, ! [X] : ( is_set(X) <=> ? [Y] : in(X, Y) ))."
 
   fun nbgExtensionalityTPTP () : string =
-    "fof(ax_extensionality, axiom, ! [X, Y] : ( ( ! [Z] : ( in(Z, X) <=> in(Z, Y) ) ) => X = Y ))."
+    "fof(axm_extensionality, axiom, ! [X, Y] : ( ( ! [Z] : ( in(Z, X) <=> in(Z, Y) ) ) => X = Y ))."
 
   fun nbgPairingTPTP () : string =
-    "fof(ax_pairing, axiom, ! [X, Y] : ( ( is_set(X) & is_set(Y) ) => ? [Z] : ( is_set(Z) & ! [W] : ( in(W, Z) <=> ( W = X | W = Y ) ) ) ))."
+    "fof(pst_pairing, axiom, ! [X, Y] : ( ( is_set(X) & is_set(Y) ) => ? [Z] : ( is_set(Z) & ! [W] : ( in(W, Z) <=> ( W = X | W = Y ) ) ) ))."
 
   fun nbgUniversalClassTPTP () : string =
     "fof(ax_universal_class, axiom, ? [V] : ! [X] : ( in(X, V) <=> is_set(X) ))."
@@ -114,16 +114,16 @@ struct
       val ok_t1 = (s_t1 = "f(X, a)")
 
       val c1 = [Pos ("in", [Var "x", Const "v"]), Neg ("subset", [Var "x", Var "y"])]
-      val s_c1 = clauseToTPTP c1 "ax_sample" "axiom"
-      val ok_c1 = String.isPrefix "cnf(ax_sample, axiom," s_c1
+      val s_c1 = clauseToTPTP c1 "pst_sample" "axiom"
+      val ok_c1 = String.isPrefix "cnf(pst_sample, axiom," s_c1
 
       val s_ax = nbgSetDefTPTP ()
       val ok_ax = String.isPrefix "fof(ax_set_def, axiom," s_ax
 
       val s_compr =
-        nbgComprehensionInstanceTPTP "ax_compr_inter" ["a", "b"] "x" "c" "in(X, A) & in(X, B)"
+        nbgComprehensionInstanceTPTP "pst_compr_inter" ["a", "b"] "x" "c" "in(X, A) & in(X, B)"
       val ok_compr =
-        (s_compr = "fof(ax_compr_inter, axiom, ! [A, B] : ( ? [C] : ! [X] : ( in(X, C) <=> ( is_set(X) & (in(X, A) & in(X, B)) ) ) )).")
+        (s_compr = "fof(pst_compr_inter, axiom, ! [A, B] : ( ? [C] : ! [X] : ( in(X, C) <=> ( is_set(X) & (in(X, A) & in(X, B)) ) ) )).")
     in
       ok_t1 andalso ok_c1 andalso ok_ax andalso ok_compr
     end

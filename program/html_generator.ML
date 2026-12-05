@@ -3209,6 +3209,15 @@ val _ =
         val item_body = render_sections [(sec_id, "Details", "", [row_html])]
         val page_html = item_hdr ^ item_body ^ html_footer_sub
         val _ = write_both ("proofs/" ^ ename ^ ".html") page_html
+        (* [WHY] Operator 2026-12-05 (snake_case names): links to a former name's page (the site,
+           the book, outside readers) keep working through a small redirect page. *)
+        fun redirect old =
+          write_both ("proofs/" ^ old ^ ".html")
+            (htDoctype ^ "\n" ^
+             htHtml (htHead (htMetaA [htAttr "charset" "utf-8"] ^
+                             htMetaA [htAttr "http-equiv" "refresh", htAttr "content" ("0; url=" ^ ename ^ ".html")]) ^
+                     htBody ("Renamed: " ^ htAA [htAttr "href" (ename ^ ".html")] ename ^ ".")) ^ "\n")
+        val _ = List.app (fn (old, n) => if n = ename then redirect old else ()) former_entry_names
       in
         ()
       end) all_kernel_entries

@@ -78,7 +78,7 @@ class TestObeliskCLI(unittest.TestCase):
 
     def test_cli_rejects_frontend_only_proofs(self):
         cases = [
-            (["theorem", "proofOrdinalTrichotomy", "--json"], "Unknown constant: ax_ordinal_trichotomy"),
+            (["theorem", "proofOrdinalTrichotomy", "--json"], "Unknown constant: pst_ordinal_trichotomy"),
             (["compile", os.path.join(REPO_DIR, "examples", "nbg_verified_programs.nbg"), "--json"], "if_dep"),
         ]
         for args, reason in cases:
@@ -101,11 +101,11 @@ class TestObeliskCLI(unittest.TestCase):
 
     def test_cli_actual_dependent_catalog_name(self):
         proc = subprocess.run(
-            [sys.executable, OBELISK_CLI, "theorem", "thm_A01", "--json"],
+            [sys.executable, OBELISK_CLI, "theorem", "thm_a01", "--json"],
             capture_output=True, text=True, timeout=20,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(json.loads(proc.stdout)["theorem"], "thm_A01")
+        self.assertEqual(json.loads(proc.stdout)["theorem"], "thm_a01")
 
     def test_cli_quoted_unicode_paths_and_formula_aliases(self):
         with tempfile.TemporaryDirectory() as tmp:

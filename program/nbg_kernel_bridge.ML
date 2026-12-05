@@ -248,13 +248,13 @@ struct
         SOME p => p
       | NONE =>
           (case t of
-             N.CEmpty => Const "ax_empty_set"
-           | N.COmega => Const "ax_omega_set"
+             N.CEmpty => Const "pst_empty_set"
+           | N.COmega => Const "axm_omega_set"
            | N.FVar v =>
                (case lookupS (sctx, v) of
                   SOME N.SetSort => Var (hset v)
                 | _ => raise Elab ("no proof that " ^ v ^ " is a set"))
-           | N.CPower a => App (App (Const "ax_exponent", trTm a), setProof sctx ctx a)
+           | N.CPower a => App (App (Const "axm_exponent", trTm a), setProof sctx ctx a)
            | _ => raise Elab ("no explicit proof that " ^ N.termToString t ^ " is a set"))
     (* [WHY] DependentTypeChecker's eliminators (Fst, Snd, application) need the head shape
        syntactically; NBGCompiler reaches it by its own unfolding. Where the .nbg type is not
@@ -313,7 +313,7 @@ struct
         val contradiction =
           Let ("closure", Subset (Power complement) complement, closure,
             Let ("all", subset (Const "V") complement,
-              App (App (Const "ax_regularity", complement), Var "closure"),
+              App (App (Const "axm_regularity", complement), Var "closure"),
               ExElim (Var "nonempty") bottom ("x", TClass, nonemptyBody) "member"
                 (Let ("inV", In x (Const "V"), Pair (Fst (Var "member"), TrueIntro),
                   Let ("inC", compBody x, App (App (Var "all", x), Var "inV"),
@@ -321,7 +321,7 @@ struct
       in
         Lam ("X", TClass,
           Lam ("nonempty", Exists "x" TClass nonemptyBody,
-            App (App (Const "ax_dneg_elim", goal), Lam ("noMin", neg goal, contradiction))))
+            App (App (Const "pst_dneg_elim", goal), Lam ("noMin", neg goal, contradiction))))
       end
     val orInl = orIntro true
     val orInr = orIntro false
@@ -333,7 +333,7 @@ struct
       in
         case e of
           N.EVar h => Var h
-        | N.EAxiom ("ax_extensionality", _) =>
+        | N.EAxiom ("axm_extensionality", _) =>
             (* NBG extensionality needs agreement only on sets; it follows from the MKTD2 axiom
                (agreement on all classes) because a member of X or Y is a set (heredity). *)
             let
@@ -351,9 +351,9 @@ struct
                           App (Snd (App (App (Var "_hx", Var "z"), setOf "z" "Y" (Var "_b"))), Var "_b"))))
             in
               Lam ("X", TClass, Lam ("Y", TClass, Lam ("_hx", hTy,
-                App (App (App (Const "ax_extensionality", Var "X"), Var "Y"), agreeAll))))
+                App (App (App (Const "axm_extensionality", Var "X"), Var "Y"), agreeAll))))
             end
-        | N.EAxiom ("ax_foundation", _) => foundationProof
+        | N.EAxiom ("pst_foundation", _) => foundationProof
         | N.EAxiom (n, _) =>
             (case List.find (fn (name, _) => name = n) VerifiedTheorems.derivedEqualityProofs of
                SOME (_, proof) => proof
@@ -373,8 +373,8 @@ struct
                    Lam (x1, trTy l, elab lvl sctx ((x1, l) :: ctx) e1)),
                    Lam (x2, trTy r, elab lvl sctx ((x2, r) :: ctx) e2))
              | _ => raise Elab "case on a non-sum")
-        | N.EAbort (a, ty) => App (App (Const "ax_false_elim", trTy ty), el a)
-        | N.EDNE (a, ty) => App (App (Const "ax_dneg_elim", trTy ty), el a)
+        | N.EAbort (a, ty) => App (App (Const "pst_false_elim", trTy ty), el a)
+        | N.EDNE (a, ty) => App (App (Const "pst_dneg_elim", trTy ty), el a)
         | N.ELEM ty =>
             let
               val a = trTy ty
@@ -386,7 +386,7 @@ struct
                             App (Var n, orInr (a, na)
                               (Lam (h, a, App (Var n, orInl (a, na) (Var h))))))
             in
-              App (App (Const "ax_dneg_elim", orT), inner)
+              App (App (Const "pst_dneg_elim", orT), inner)
             end
         | N.EIffIntro (a, b) => Pair (el a, el b)
         | N.EIffElimL a => Fst (asShape (tyOf a) (el a))
@@ -429,17 +429,17 @@ struct
         | N.ERefl t => Refl (trTm t)
         | N.ESym a =>
             (case tyOf a of
-               N.TEq (t1, t2) => App (App (App (VerifiedTheorems.equalityProof "ax_eq_sym", trTm t1), trTm t2), el a)
+               N.TEq (t1, t2) => App (App (App (VerifiedTheorems.equalityProof "pst_eq_sym", trTm t1), trTm t2), el a)
              | _ => raise Elab "sym of a non-equality")
         | N.ETrans (a, b) =>
             (case (tyOf a, tyOf b) of
                (N.TEq (t1, t2), N.TEq (_, t3)) =>
-                 App (App (App (App (App (VerifiedTheorems.equalityProof "ax_eq_trans", trTm t1), trTm t2), trTm t3), el a), el b)
+                 App (App (App (App (App (VerifiedTheorems.equalityProof "pst_eq_trans", trTm t1), trTm t2), trTm t3), el a), el b)
              | _ => raise Elab "trans of non-equalities")
         | N.ERewrite (eq, x, templ, base) =>
             (case tyOf eq of
                N.TEq (t1, t2) =>
-                 App (App (App (App (App (VerifiedTheorems.equalityProof "ax_eq_subst",
+                 App (App (App (App (App (VerifiedTheorems.equalityProof "pst_eq_subst",
                    Lam (x, TClass, translateNBGTypeToDependent [(x, TClass)] templ)), trTm t1), trTm t2), el eq), el base)
              | _ => raise Elab "rewrite without an equality")
         | N.EUnfold (a, _) => el a
@@ -463,11 +463,11 @@ struct
         | N.EAxExt (a, b) =>
             (* [WHY] The specialized front-end constructor is an instance of
                the same extensionality proof, not an additional postulate. *)
-            App (App (el (N.EAxiom ("ax_extensionality", N.axExtensionality)), trTm a), trTm b)
+            App (App (el (N.EAxiom ("axm_extensionality", N.axExtensionality)), trTm a), trTm b)
         | N.EAxFoundation a => App (foundationProof, trTm a)
-        | N.EAxPower a => App (Const "ax_exponent", trTm a)
+        | N.EAxPower a => App (Const "axm_exponent", trTm a)
         | N.EAxDunaevPairProj (a, b) =>
-            Pair (App (App (Const "ax_dunaev_pr1", trTm a), trTm b), App (App (Const "ax_dunaev_pr2", trTm a), trTm b))
+            Pair (App (App (Const "pst_dunaev_pr1", trTm a), trTm b), App (App (Const "pst_dunaev_pr2", trTm a), trTm b))
         | _ => raise Elab ("no elaboration rule for " ^ N.exprToString e)
       end
   end

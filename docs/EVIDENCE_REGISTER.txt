@@ -564,7 +564,7 @@ Snd  [term former]
 Transport  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.transp
   Recheck: none yet
-  Self:    ax_eq_subst, ax_eq_sym, ax_eq_trans are closed terms built with it (VerifiedTheorems.derivedEqualityProofs, slice ae)
+  Self:    pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it (VerifiedTheorems.derivedEqualityProofs, slice ae)
   Tests:   slices ae
   Library: verified_theorems.ML
 Refl  [term former]

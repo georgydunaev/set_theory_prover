@@ -42,9 +42,9 @@ class PeanoExportTests(unittest.TestCase):
         used = set().union(*(set(item["axioms_used"]) for item in self.report["theorems"]))
         self.assertEqual(set(self.report["axioms_used"]), used)
         self.assertTrue(used <= declared.keys())
-        self.assertIn("ax_nat_congruence_succ_right", used)
-        self.assertNotIn("ax_replacement_schema", used)
-        self.assertTrue(declared["ax_nat_congruence_succ_right"].startswith("(Pi (m : Nat)"))
+        self.assertIn("pst_nat_congruence_succ_right", used)
+        self.assertNotIn("pst_replacement_schema", used)
+        self.assertTrue(declared["pst_nat_congruence_succ_right"].startswith("(Pi (m : Nat)"))
 
     def test_no_fabricated_seal_or_general_zf_claim(self):
         self.assertEqual(self.report["certificate_kind"], "kernel_check_report")

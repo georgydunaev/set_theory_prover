@@ -62,7 +62,7 @@ struct
       val signatureContext = PeanoInductiveRecursion.verificationContext
       fun array values = "[" ^ String.concatWith "," values ^ "]"
       fun assumptions names = List.map (jsonString o #1)
-        (List.filter (fn (name, _) => String.isPrefix "ax_" name andalso
+        (List.filter (fn (name, _) => (String.isPrefix "pst_" name orelse String.isPrefix "axm_" name) andalso
           List.exists (fn used => used = name) names) signatureContext)
       fun render (name, statement, proof) =
         "{\"name\":" ^ jsonString name ^

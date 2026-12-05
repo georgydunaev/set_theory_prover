@@ -655,10 +655,10 @@ struct
       )
     )
 
-  val _ = registerAxiom ("ax_ordinal_trichotomy", axOrdinalTrichotomyTy)
+  val _ = registerAxiom ("pst_ordinal_trichotomy", axOrdinalTrichotomyTy)
 
   val proofOrdinalTrichotomy : Expr =
-    EAxiom ("ax_ordinal_trichotomy", axOrdinalTrichotomyTy)
+    EAxiom ("pst_ordinal_trichotomy", axOrdinalTrichotomyTy)
 
   (* Helper functions for unpacking/packing union membership via NBG comprehension *)
   fun elimUnionMember (tTerm: Term) (sTerm: Term) (hInU: Expr) : Expr =
@@ -805,8 +805,8 @@ struct
   (* 3.1 Ordinal Strict Trichotomy Theorem:
      forall alpha:Class. forall beta:Class.
        isOrdinal(alpha) -> isOrdinal(beta) -> (alpha in beta \/ (alpha = beta \/ beta in alpha))
-     Note: Defined above as proofOrdinalTrichotomy via registered axiom ax_ordinal_trichotomy
-     (also matching ordinal_theorems.ML:84 ax_ord_trichotomy_from_O8_O9_O6).
+     Note: Defined above as proofOrdinalTrichotomy via registered axiom pst_ordinal_trichotomy
+     (also matching ordinal_theorems.ML:84 pst_ord_trichotomy_from_o8_o9_o6).
   *)
 
   (* 3.2 Morse-Kelley Class Ord is Transitive:
@@ -971,10 +971,10 @@ struct
       TPi ("alpha", ClassSort,
         TArrow (isOrdinal (FVar "alpha"), TIn (FVar "alpha", FVar "P"))))
 
-  val _ = registerAxiom ("ax_transfinite_induction", axTransfiniteInductionTy)
+  val _ = registerAxiom ("pst_transfinite_induction", axTransfiniteInductionTy)
 
   val proofTransfiniteInductionSchema : Expr =
-    EAxiom ("ax_transfinite_induction", axTransfiniteInductionTy)
+    EAxiom ("pst_transfinite_induction", axTransfiniteInductionTy)
 
   (* 4.3 Transfinite Recursion Solution Uniqueness:
      forall G:Class. forall F1:Class. forall F2:Class.
@@ -996,10 +996,10 @@ struct
                   TEq (mkMapApply (FVar "F1", FVar "alpha"), mkMapApply (FVar "F2", FVar "alpha"))
                 )))))))
 
-  val _ = registerAxiom ("ax_transfinite_recursion", axTransfiniteRecUniquenessTy)
+  val _ = registerAxiom ("pst_transfinite_recursion", axTransfiniteRecUniquenessTy)
 
   val proofTransfiniteRecUniqueness : Expr =
-    EAxiom ("ax_transfinite_recursion", axTransfiniteRecUniquenessTy)
+    EAxiom ("pst_transfinite_recursion", axTransfiniteRecUniquenessTy)
 
   (* ========================================================================= *)
   (* 5. TKT-047: Ordinal Addition and Left Monotonicity                        *)
@@ -1015,9 +1015,9 @@ struct
         TEq (mkOrdAdd (FVar "alpha", CEmpty), FVar "alpha")
       ))
 
-  val _ = registerAxiom ("ax_ord_add_zero_right", axOrdAddZeroRightTy)
+  val _ = registerAxiom ("pst_ord_add_zero_right", axOrdAddZeroRightTy)
   val proofOrdAddZeroRight : Expr =
-    EAxiom ("ax_ord_add_zero_right", axOrdAddZeroRightTy)
+    EAxiom ("pst_ord_add_zero_right", axOrdAddZeroRightTy)
 
   (* 5.2 Left Zero for Ordinal Addition:
      forall alpha:Class. isOrdinal(alpha) -> mkOrdAdd(0, alpha) = alpha
@@ -1029,9 +1029,9 @@ struct
         TEq (mkOrdAdd (CEmpty, FVar "alpha"), FVar "alpha")
       ))
 
-  val _ = registerAxiom ("ax_ord_add_zero_left", axOrdAddZeroLeftTy)
+  val _ = registerAxiom ("pst_ord_add_zero_left", axOrdAddZeroLeftTy)
   val proofOrdAddZeroLeft : Expr =
-    EAxiom ("ax_ord_add_zero_left", axOrdAddZeroLeftTy)
+    EAxiom ("pst_ord_add_zero_left", axOrdAddZeroLeftTy)
 
   (* 5.3 Right Successor for Ordinal Addition:
      forall alpha:Class. forall beta:Class.
@@ -1047,9 +1047,9 @@ struct
             TEq (mkOrdAdd (FVar "alpha", CSucc (FVar "beta")), CSucc (mkOrdAdd (FVar "alpha", FVar "beta")))
           ))))
 
-  val _ = registerAxiom ("ax_ord_add_succ_right", axOrdAddSuccRightTy)
+  val _ = registerAxiom ("pst_ord_add_succ_right", axOrdAddSuccRightTy)
   val proofOrdAddSuccRight : Expr =
-    EAxiom ("ax_ord_add_succ_right", axOrdAddSuccRightTy)
+    EAxiom ("pst_ord_add_succ_right", axOrdAddSuccRightTy)
 
   (* 5.4 Right Limit for Ordinal Addition:
      forall alpha:Class. forall lambda:Class.
@@ -1067,9 +1067,9 @@ struct
                  CUnion (mkImage (mkOrdAddCurried (FVar "alpha"), FVar "lambda")))
           ))))
 
-  val _ = registerAxiom ("ax_ord_add_limit_right", axOrdAddLimitRightTy)
+  val _ = registerAxiom ("pst_ord_add_limit_right", axOrdAddLimitRightTy)
   val proofOrdAddLimitRight : Expr =
-    EAxiom ("ax_ord_add_limit_right", axOrdAddLimitRightTy)
+    EAxiom ("pst_ord_add_limit_right", axOrdAddLimitRightTy)
 
   (* 5.5 Ordinal Addition Preserves Ordinality:
      forall alpha:Class. forall beta:Class.
@@ -1085,9 +1085,9 @@ struct
             isOrdinal (mkOrdAdd (FVar "alpha", FVar "beta"))
           ))))
 
-  val _ = registerAxiom ("ax_ord_add_is_ordinal", axOrdAddIsOrdinalTy)
+  val _ = registerAxiom ("pst_ord_add_is_ordinal", axOrdAddIsOrdinalTy)
   val proofOrdAddIsOrdinal : Expr =
-    EAxiom ("ax_ord_add_is_ordinal", axOrdAddIsOrdinalTy)
+    EAxiom ("pst_ord_add_is_ordinal", axOrdAddIsOrdinalTy)
 
   (* 5.6 Associativity of Ordinal Addition:
      forall alpha:Class. forall beta:Class. forall gamma:Class.
@@ -1108,9 +1108,9 @@ struct
                      mkOrdAdd (mkOrdAdd (FVar "alpha", FVar "beta"), FVar "gamma"))
               ))))))
 
-  val _ = registerAxiom ("ax_ord_add_associative", axOrdAddAssociativeTy)
+  val _ = registerAxiom ("pst_ord_add_associative", axOrdAddAssociativeTy)
   val proofOrdAddAssociative : Expr =
-    EAxiom ("ax_ord_add_associative", axOrdAddAssociativeTy)
+    EAxiom ("pst_ord_add_associative", axOrdAddAssociativeTy)
 
   (* 5.7 Strict Right Monotonicity of Ordinal Addition:
      forall alpha:Class. forall beta:Class. forall gamma:Class.
@@ -1132,9 +1132,9 @@ struct
                   TIn (mkOrdAdd (FVar "alpha", FVar "beta"), mkOrdAdd (FVar "alpha", FVar "gamma"))
                 )))))))
 
-  val _ = registerAxiom ("ax_ord_add_strict_monotone_right", axOrdAddStrictMonotoneRightTy)
+  val _ = registerAxiom ("pst_ord_add_strict_monotone_right", axOrdAddStrictMonotoneRightTy)
   val proofOrdAddStrictMonotoneRight : Expr =
-    EAxiom ("ax_ord_add_strict_monotone_right", axOrdAddStrictMonotoneRightTy)
+    EAxiom ("pst_ord_add_strict_monotone_right", axOrdAddStrictMonotoneRightTy)
 
   (* 5.8 Weak Left Monotonicity of Ordinal Addition:
      forall alpha:Class. forall beta:Class. forall gamma:Class.
@@ -1158,9 +1158,9 @@ struct
                         TEq (mkOrdAdd (FVar "alpha", FVar "gamma"), mkOrdAdd (FVar "beta", FVar "gamma")))
                 )))))))
 
-  val _ = registerAxiom ("ax_ord_add_weak_monotone_left", axOrdAddWeakMonotoneLeftTy)
+  val _ = registerAxiom ("pst_ord_add_weak_monotone_left", axOrdAddWeakMonotoneLeftTy)
   val proofOrdAddWeakMonotoneLeft : Expr =
-    EAxiom ("ax_ord_add_weak_monotone_left", axOrdAddWeakMonotoneLeftTy)
+    EAxiom ("pst_ord_add_weak_monotone_left", axOrdAddWeakMonotoneLeftTy)
 
   (* 5.9 Non-Commutativity of Ordinal Addition:
      mkOrdAdd(1, mkOmega) = mkOmega /\ (mkOrdAdd(mkOmega, 1) = mkOmega -> False)
@@ -1171,9 +1171,9 @@ struct
       TArrow (TEq (mkOrdAdd (mkOmega, mkOne), mkOmega), TBottom)
     )
 
-  val _ = registerAxiom ("ax_ord_add_non_commutative", axOrdAddNonCommutativeTy)
+  val _ = registerAxiom ("pst_ord_add_non_commutative", axOrdAddNonCommutativeTy)
   val proofOrdAddNonCommutative : Expr =
-    EAxiom ("ax_ord_add_non_commutative", axOrdAddNonCommutativeTy)
+    EAxiom ("pst_ord_add_non_commutative", axOrdAddNonCommutativeTy)
 
   (* ========================================================================= *)
   (* 6. TKT-048: Ordinal Multiplication and Distributivity                     *)
@@ -1189,9 +1189,9 @@ struct
         TEq (mkOrdMul (FVar "alpha", CEmpty), CEmpty)
       ))
 
-  val _ = registerAxiom ("ax_ord_mul_zero_right", axOrdMulZeroRightTy)
+  val _ = registerAxiom ("pst_ord_mul_zero_right", axOrdMulZeroRightTy)
   val proofOrdMulZeroRight : Expr =
-    EAxiom ("ax_ord_mul_zero_right", axOrdMulZeroRightTy)
+    EAxiom ("pst_ord_mul_zero_right", axOrdMulZeroRightTy)
 
   (* 6.2 Left Zero for Ordinal Multiplication:
      forall alpha:Class. isOrdinal(alpha) -> mkOrdMul(0, alpha) = 0
@@ -1203,9 +1203,9 @@ struct
         TEq (mkOrdMul (CEmpty, FVar "alpha"), CEmpty)
       ))
 
-  val _ = registerAxiom ("ax_ord_mul_zero_left", axOrdMulZeroLeftTy)
+  val _ = registerAxiom ("pst_ord_mul_zero_left", axOrdMulZeroLeftTy)
   val proofOrdMulZeroLeft : Expr =
-    EAxiom ("ax_ord_mul_zero_left", axOrdMulZeroLeftTy)
+    EAxiom ("pst_ord_mul_zero_left", axOrdMulZeroLeftTy)
 
   (* 6.3 Right One for Ordinal Multiplication:
      forall alpha:Class. isOrdinal(alpha) -> mkOrdMul(alpha, 1) = alpha
@@ -1217,9 +1217,9 @@ struct
         TEq (mkOrdMul (FVar "alpha", mkOne), FVar "alpha")
       ))
 
-  val _ = registerAxiom ("ax_ord_mul_one_right", axOrdMulOneRightTy)
+  val _ = registerAxiom ("pst_ord_mul_one_right", axOrdMulOneRightTy)
   val proofOrdMulOneRight : Expr =
-    EAxiom ("ax_ord_mul_one_right", axOrdMulOneRightTy)
+    EAxiom ("pst_ord_mul_one_right", axOrdMulOneRightTy)
 
   (* 6.4 Left One for Ordinal Multiplication:
      forall alpha:Class. isOrdinal(alpha) -> mkOrdMul(1, alpha) = alpha
@@ -1231,9 +1231,9 @@ struct
         TEq (mkOrdMul (mkOne, FVar "alpha"), FVar "alpha")
       ))
 
-  val _ = registerAxiom ("ax_ord_mul_one_left", axOrdMulOneLeftTy)
+  val _ = registerAxiom ("pst_ord_mul_one_left", axOrdMulOneLeftTy)
   val proofOrdMulOneLeft : Expr =
-    EAxiom ("ax_ord_mul_one_left", axOrdMulOneLeftTy)
+    EAxiom ("pst_ord_mul_one_left", axOrdMulOneLeftTy)
 
   (* 6.5 Right Successor for Ordinal Multiplication:
      forall alpha:Class. forall beta:Class.
@@ -1251,9 +1251,9 @@ struct
                  mkOrdAdd (mkOrdMul (FVar "alpha", FVar "beta"), FVar "alpha"))
           ))))
 
-  val _ = registerAxiom ("ax_ord_mul_succ_right", axOrdMulSuccRightTy)
+  val _ = registerAxiom ("pst_ord_mul_succ_right", axOrdMulSuccRightTy)
   val proofOrdMulSuccRight : Expr =
-    EAxiom ("ax_ord_mul_succ_right", axOrdMulSuccRightTy)
+    EAxiom ("pst_ord_mul_succ_right", axOrdMulSuccRightTy)
 
   (* 6.6 Right Limit for Ordinal Multiplication:
      forall alpha:Class. forall lambda:Class.
@@ -1271,9 +1271,9 @@ struct
                  CUnion (mkImage (mkOrdMulCurried (FVar "alpha"), FVar "lambda")))
           ))))
 
-  val _ = registerAxiom ("ax_ord_mul_limit_right", axOrdMulLimitRightTy)
+  val _ = registerAxiom ("pst_ord_mul_limit_right", axOrdMulLimitRightTy)
   val proofOrdMulLimitRight : Expr =
-    EAxiom ("ax_ord_mul_limit_right", axOrdMulLimitRightTy)
+    EAxiom ("pst_ord_mul_limit_right", axOrdMulLimitRightTy)
 
   (* 6.7 Ordinal Multiplication Preserves Ordinality:
      forall alpha:Class. forall beta:Class.
@@ -1289,9 +1289,9 @@ struct
             isOrdinal (mkOrdMul (FVar "alpha", FVar "beta"))
           ))))
 
-  val _ = registerAxiom ("ax_ord_mul_is_ordinal", axOrdMulIsOrdinalTy)
+  val _ = registerAxiom ("pst_ord_mul_is_ordinal", axOrdMulIsOrdinalTy)
   val proofOrdMulIsOrdinal : Expr =
-    EAxiom ("ax_ord_mul_is_ordinal", axOrdMulIsOrdinalTy)
+    EAxiom ("pst_ord_mul_is_ordinal", axOrdMulIsOrdinalTy)
 
   (* 6.8 Associativity of Ordinal Multiplication:
      forall alpha:Class. forall beta:Class. forall gamma:Class.
@@ -1312,9 +1312,9 @@ struct
                      mkOrdMul (mkOrdMul (FVar "alpha", FVar "beta"), FVar "gamma"))
               ))))))
 
-  val _ = registerAxiom ("ax_ord_mul_associative", axOrdMulAssociativeTy)
+  val _ = registerAxiom ("pst_ord_mul_associative", axOrdMulAssociativeTy)
   val proofOrdMulAssociative : Expr =
-    EAxiom ("ax_ord_mul_associative", axOrdMulAssociativeTy)
+    EAxiom ("pst_ord_mul_associative", axOrdMulAssociativeTy)
 
   (* 6.9 Left Distributivity of Ordinal Multiplication:
      forall alpha:Class. forall beta:Class. forall gamma:Class.
@@ -1335,9 +1335,9 @@ struct
                      mkOrdAdd (mkOrdMul (FVar "alpha", FVar "beta"), mkOrdMul (FVar "alpha", FVar "gamma")))
               ))))))
 
-  val _ = registerAxiom ("ax_ord_mul_left_distributive", axOrdMulLeftDistributiveTy)
+  val _ = registerAxiom ("pst_ord_mul_left_distributive", axOrdMulLeftDistributiveTy)
   val proofOrdMulLeftDistributive : Expr =
-    EAxiom ("ax_ord_mul_left_distributive", axOrdMulLeftDistributiveTy)
+    EAxiom ("pst_ord_mul_left_distributive", axOrdMulLeftDistributiveTy)
 
   val proofOrdMulDistributiveLeft : Expr =
     proofOrdMulLeftDistributive
@@ -1352,9 +1352,9 @@ struct
       TBottom
     )
 
-  val _ = registerAxiom ("ax_ord_mul_right_non_distributive", axOrdMulRightNonDistributiveTy)
+  val _ = registerAxiom ("pst_ord_mul_right_non_distributive", axOrdMulRightNonDistributiveTy)
   val proofOrdMulRightNonDistributive : Expr =
-    EAxiom ("ax_ord_mul_right_non_distributive", axOrdMulRightNonDistributiveTy)
+    EAxiom ("pst_ord_mul_right_non_distributive", axOrdMulRightNonDistributiveTy)
 
   (* 6.11 Strict Right Monotonicity of Ordinal Multiplication:
      forall alpha:Class. forall beta:Class. forall gamma:Class.
@@ -1378,9 +1378,9 @@ struct
                     TIn (mkOrdMul (FVar "alpha", FVar "beta"), mkOrdMul (FVar "alpha", FVar "gamma"))
                   ))))))))
 
-  val _ = registerAxiom ("ax_ord_mul_strict_monotone_right", axOrdMulStrictMonotoneRightTy)
+  val _ = registerAxiom ("pst_ord_mul_strict_monotone_right", axOrdMulStrictMonotoneRightTy)
   val proofOrdMulStrictMonotoneRight : Expr =
-    EAxiom ("ax_ord_mul_strict_monotone_right", axOrdMulStrictMonotoneRightTy)
+    EAxiom ("pst_ord_mul_strict_monotone_right", axOrdMulStrictMonotoneRightTy)
 
   (* ========================================================================= *)
   (* 7. TKT-049: Ordinal Exponentiation, Normal Functions & Veblen Fixed Point *)
@@ -1396,9 +1396,9 @@ struct
         TEq (mkOrdExp (FVar "alpha", CEmpty), mkOne)
       ))
 
-  val _ = registerAxiom ("ax_ord_exp_zero_right", axOrdExpZeroRightTy)
+  val _ = registerAxiom ("pst_ord_exp_zero_right", axOrdExpZeroRightTy)
   val proofOrdExpZeroRight : Expr =
-    EAxiom ("ax_ord_exp_zero_right", axOrdExpZeroRightTy)
+    EAxiom ("pst_ord_exp_zero_right", axOrdExpZeroRightTy)
 
   (* 7.2 Right Successor for Ordinal Exponentiation:
      forall alpha:Class. forall beta:Class.
@@ -1416,9 +1416,9 @@ struct
                  mkOrdMul (mkOrdExp (FVar "alpha", FVar "beta"), FVar "alpha"))
           ))))
 
-  val _ = registerAxiom ("ax_ord_exp_succ_right", axOrdExpSuccRightTy)
+  val _ = registerAxiom ("pst_ord_exp_succ_right", axOrdExpSuccRightTy)
   val proofOrdExpSuccRight : Expr =
-    EAxiom ("ax_ord_exp_succ_right", axOrdExpSuccRightTy)
+    EAxiom ("pst_ord_exp_succ_right", axOrdExpSuccRightTy)
 
   (* 7.3 Right Limit for Ordinal Exponentiation:
      forall alpha:Class. forall lambda:Class.
@@ -1438,9 +1438,9 @@ struct
                    CUnion (mkImage (mkOrdExpCurried (FVar "alpha"), FVar "lambda")))
             )))))
 
-  val _ = registerAxiom ("ax_ord_exp_limit_right", axOrdExpLimitRightTy)
+  val _ = registerAxiom ("pst_ord_exp_limit_right", axOrdExpLimitRightTy)
   val proofOrdExpLimitRight : Expr =
-    EAxiom ("ax_ord_exp_limit_right", axOrdExpLimitRightTy)
+    EAxiom ("pst_ord_exp_limit_right", axOrdExpLimitRightTy)
 
   (* 7.4 Ordinal Exponentiation Preserves Ordinality:
      forall alpha:Class. forall beta:Class.
@@ -1456,9 +1456,9 @@ struct
             isOrdinal (mkOrdExp (FVar "alpha", FVar "beta"))
           ))))
 
-  val _ = registerAxiom ("ax_ord_exp_is_ordinal", axOrdExpIsOrdinalTy)
+  val _ = registerAxiom ("pst_ord_exp_is_ordinal", axOrdExpIsOrdinalTy)
   val proofOrdExpIsOrdinal : Expr =
-    EAxiom ("ax_ord_exp_is_ordinal", axOrdExpIsOrdinalTy)
+    EAxiom ("pst_ord_exp_is_ordinal", axOrdExpIsOrdinalTy)
 
   (* 7.5 Exponent Addition Law:
      forall alpha:Class. forall beta:Class. forall gamma:Class.
@@ -1479,9 +1479,9 @@ struct
                      mkOrdMul (mkOrdExp (FVar "alpha", FVar "beta"), mkOrdExp (FVar "alpha", FVar "gamma")))
               ))))))
 
-  val _ = registerAxiom ("ax_ord_exp_add_exponent", axOrdExpAddExponentTy)
+  val _ = registerAxiom ("pst_ord_exp_add_exponent", axOrdExpAddExponentTy)
   val proofOrdExpAddExponent : Expr =
-    EAxiom ("ax_ord_exp_add_exponent", axOrdExpAddExponentTy)
+    EAxiom ("pst_ord_exp_add_exponent", axOrdExpAddExponentTy)
 
   (* 7.6 Exponent Multiplication Law:
      forall alpha:Class. forall beta:Class. forall gamma:Class.
@@ -1502,9 +1502,9 @@ struct
                      mkOrdExp (mkOrdExp (FVar "alpha", FVar "beta"), FVar "gamma"))
               ))))))
 
-  val _ = registerAxiom ("ax_ord_exp_mul_exponent", axOrdExpMulExponentTy)
+  val _ = registerAxiom ("pst_ord_exp_mul_exponent", axOrdExpMulExponentTy)
   val proofOrdExpMulExponent : Expr =
-    EAxiom ("ax_ord_exp_mul_exponent", axOrdExpMulExponentTy)
+    EAxiom ("pst_ord_exp_mul_exponent", axOrdExpMulExponentTy)
 
   (* 7.7 Exponentiation with Base >= 2 is a Normal Function:
      forall alpha:Class. isOrdinal(alpha) -> 1 in alpha -> isNormalFunction(mkOrdExpCurried(alpha))
@@ -1518,9 +1518,9 @@ struct
           isNormalFunction (mkOrdExpCurried (FVar "alpha"))
         )))
 
-  val _ = registerAxiom ("ax_ord_exp_normal", axOrdExpNormalTy)
+  val _ = registerAxiom ("pst_ord_exp_normal", axOrdExpNormalTy)
   val proofOrdExpNormal : Expr =
-    EAxiom ("ax_ord_exp_normal", axOrdExpNormalTy)
+    EAxiom ("pst_ord_exp_normal", axOrdExpNormalTy)
 
   (* 7.8 Normal Function Monotonicity (alpha <= F(alpha)):
      forall F:Class. isNormalFunction(F) -> forall alpha:Class. isOrdinal(alpha) ->
@@ -1538,9 +1538,9 @@ struct
               TEq (FVar "alpha", appClassMap (FVar "F", FVar "alpha"))
             )))))
 
-  val _ = registerAxiom ("ax_normal_function_monotone", axNormalFunctionMonotoneTy)
+  val _ = registerAxiom ("pst_normal_function_monotone", axNormalFunctionMonotoneTy)
   val proofNormalFunctionMonotone : Expr =
-    EAxiom ("ax_normal_function_monotone", axNormalFunctionMonotoneTy)
+    EAxiom ("pst_normal_function_monotone", axNormalFunctionMonotoneTy)
 
   (* 7.9 Veblen Fixed Point Lemma:
      forall F:Class. isNormalFunction(F) -> forall alpha:Class. isOrdinal(alpha) ->
@@ -1561,9 +1561,9 @@ struct
                   isFixedPoint (FVar "F", FVar "gamma")
                 )))))))
 
-  val _ = registerAxiom ("ax_normal_function_fixed_point", axNormalFunctionFixedPointTy)
+  val _ = registerAxiom ("pst_normal_function_fixed_point", axNormalFunctionFixedPointTy)
   val proofNormalFunctionFixedPoint : Expr =
-    EAxiom ("ax_normal_function_fixed_point", axNormalFunctionFixedPointTy)
+    EAxiom ("pst_normal_function_fixed_point", axNormalFunctionFixedPointTy)
 
   (* 7.10 Strict Right Monotonicity of Ordinal Exponentiation:
      forall alpha:Class. forall beta:Class. forall gamma:Class.
@@ -1587,8 +1587,8 @@ struct
                     TIn (mkOrdExp (FVar "alpha", FVar "beta"), mkOrdExp (FVar "alpha", FVar "gamma"))
                   ))))))))
 
-  val _ = registerAxiom ("ax_ord_exp_strict_monotone_right", axOrdExpStrictMonotoneRightTy)
+  val _ = registerAxiom ("pst_ord_exp_strict_monotone_right", axOrdExpStrictMonotoneRightTy)
   val proofOrdExpStrictMonotoneRight : Expr =
-    EAxiom ("ax_ord_exp_strict_monotone_right", axOrdExpStrictMonotoneRightTy)
+    EAxiom ("pst_ord_exp_strict_monotone_right", axOrdExpStrictMonotoneRightTy)
 
 end;

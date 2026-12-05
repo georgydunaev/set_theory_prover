@@ -36,25 +36,25 @@ struct
     ("False", TProp),
     ("add", Pi ("_", TNat, Pi ("_", TNat, TNat))),
     ("mul", Pi ("_", TNat, Pi ("_", TNat, TNat))),
-    ("ax_peano_zero_not_succ",
+    ("pst_peano_zero_not_succ",
       Pi ("n", TNat, Pi ("h", IdNat (Succ (Var "n")) (NatLit 0), Const "False"))),
-    ("ax_peano_succ_inj",
+    ("pst_peano_succ_inj",
       Pi ("n", TNat, Pi ("m", TNat, Pi ("h", IdNat (Succ (Var "n")) (Succ (Var "m")), IdNat (Var "n") (Var "m"))))),
-    ("ax_id_sym",
+    ("pst_id_sym",
       Pi ("A", Universe 0, Pi ("x", Var "A", Pi ("y", Var "A", Pi ("h", Id (Var "A", Var "x", Var "y"), Id (Var "A", Var "y", Var "x")))))),
-    ("ax_id_trans",
+    ("pst_id_trans",
       Pi ("A", Universe 0, Pi ("x", Var "A", Pi ("y", Var "A", Pi ("z", Var "A", Pi ("h1", Id (Var "A", Var "x", Var "y"), Pi ("h2", Id (Var "A", Var "y", Var "z"), Id (Var "A", Var "x", Var "z")))))))),
-    ("ax_succ_cong",
+    ("pst_succ_cong",
       Pi ("x", TNat, Pi ("y", TNat, Pi ("h", IdNat (Var "x") (Var "y"), IdNat (Succ (Var "x")) (Succ (Var "y")))))),
-    ("ax_add_zero_right",
+    ("pst_add_zero_right",
       Pi ("n", TNat, IdNat (App (App (Const "add", Var "n"), NatLit 0)) (Var "n"))),
-    ("ax_add_succ_right",
+    ("pst_add_succ_right",
       Pi ("n", TNat, Pi ("m", TNat, IdNat (App (App (Const "add", Var "n"), Succ (Var "m"))) (Succ (App (App (Const "add", Var "n"), Var "m")))))),
-    ("ax_add_assoc",
+    ("pst_add_assoc",
       Pi ("a", TNat, Pi ("b", TNat, Pi ("c", TNat, IdNat (App (App (Const "add", App (App (Const "add", Var "a"), Var "b")), Var "c")) (App (App (Const "add", Var "a"), App (App (Const "add", Var "b"), Var "c"))))))),
-    ("ax_mul_zero_left",
+    ("pst_mul_zero_left",
       Pi ("n", TNat, IdNat (App (App (Const "mul", NatLit 0), Var "n")) (NatLit 0))),
-    ("ax_mul_one_left",
+    ("pst_mul_one_left",
       Pi ("n", TNat, IdNat (App (App (Const "mul", NatLit 1), Var "n")) (Var "n")))
   ]
 
@@ -101,7 +101,7 @@ struct
       val proofTerm =
         Lam ("n", TNat,
           Lam ("h", IdNat (Succ (Var "n")) (NatLit 0),
-            App2 (Const "ax_peano_zero_not_succ") (Var "n") (Var "h")))
+            App2 (Const "pst_peano_zero_not_succ") (Var "n") (Var "h")))
     in
       let val _ = check natContext proofTerm thmType in
         ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }
@@ -126,7 +126,7 @@ struct
         Lam ("n", TNat,
           Lam ("m", TNat,
             Lam ("h", IdNat (Succ (Var "n")) (Succ (Var "m")),
-              App3 (Const "ax_peano_succ_inj") (Var "n") (Var "m") (Var "h"))))
+              App3 (Const "pst_peano_succ_inj") (Var "n") (Var "m") (Var "h"))))
     in
       let val _ = check natContext proofTerm thmType in
         ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }
@@ -194,7 +194,7 @@ struct
         Lam ("a", TNat,
           Lam ("b", TNat,
             Lam ("h", IdNat (Var "a") (Var "b"),
-              App (App (App (App (Const "ax_id_sym", TNat), Var "a"), Var "b"), Var "h"))))
+              App (App (App (App (Const "pst_id_sym", TNat), Var "a"), Var "b"), Var "h"))))
     in
       let val _ = check natContext proofTerm thmType in
         ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }
@@ -222,7 +222,7 @@ struct
             Lam ("c", TNat,
               Lam ("h1", IdNat (Var "a") (Var "b"),
                 Lam ("h2", IdNat (Var "b") (Var "c"),
-                  App (App (App (App (App (App (Const "ax_id_trans", TNat), Var "a"), Var "b"), Var "c"), Var "h1"), Var "h2"))))))
+                  App (App (App (App (App (App (Const "pst_id_trans", TNat), Var "a"), Var "b"), Var "c"), Var "h1"), Var "h2"))))))
     in
       let val _ = check natContext proofTerm thmType in
         ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }
@@ -246,7 +246,7 @@ struct
         Lam ("a", TNat,
           Lam ("b", TNat,
             Lam ("h", IdNat (Var "a") (Var "b"),
-              App (App (App (Const "ax_succ_cong", Var "a"), Var "b"), Var "h"))))
+              App (App (App (Const "pst_succ_cong", Var "a"), Var "b"), Var "h"))))
     in
       let val _ = check natContext proofTerm thmType in
         ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }
@@ -271,7 +271,7 @@ struct
         Lam ("a", TNat,
           Lam ("b", TNat,
             Lam ("c", TNat,
-              App (App (App (Const "ax_add_assoc", Var "a"), Var "b"), Var "c"))))
+              App (App (App (Const "pst_add_assoc", Var "a"), Var "b"), Var "c"))))
     in
       let val _ = check natContext proofTerm thmType in
         ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }
@@ -287,7 +287,7 @@ struct
     let
       val name = "thm_mul_zero_left"
       val thmType = Pi ("n", TNat, IdNat (App (App (Const "mul", NatLit 0), Var "n")) (NatLit 0))
-      val proofTerm = Lam ("n", TNat, App (Const "ax_mul_zero_left", Var "n"))
+      val proofTerm = Lam ("n", TNat, App (Const "pst_mul_zero_left", Var "n"))
     in
       let val _ = check natContext proofTerm thmType in
         ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }
@@ -303,7 +303,7 @@ struct
     let
       val name = "thm_mul_one_left"
       val thmType = Pi ("n", TNat, IdNat (App (App (Const "mul", NatLit 1), Var "n")) (Var "n"))
-      val proofTerm = Lam ("n", TNat, App (Const "ax_mul_one_left", Var "n"))
+      val proofTerm = Lam ("n", TNat, App (Const "pst_mul_one_left", Var "n"))
     in
       let val _ = check natContext proofTerm thmType in
         ProvenTheorem { name = name, theorem = thmType, proofProgram = proofTerm }

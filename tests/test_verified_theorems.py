@@ -446,12 +446,12 @@ def get_base_context():
         "Ord": Pi("_", TClass(), TProp()),
         "On": TClass(),
         "choice": Pi("_", TClass(), TClass()),
-        "ax_false_elim": Pi("P", TProp(), Pi("_", Const("False"), Var("P"))),
-        "ax_dneg_elim": Pi("P", TProp(), Pi("_", Impl(Impl(Var("P"), Const("False")), Const("False")), Var("P"))),
-        "ax_peirce": Pi("P", TProp(), Pi("Q", TProp(), Pi("_", Impl(Impl(Var("P"), Var("Q")), Var("P")), Var("P")))),
-        "ax_empty_no_elements": Pi("z", TClass(), Pi("_", In(Var("z"), Const("EmptySet")), Const("False"))),
-        "ax_peano_zero_not_succ": Pi("n", TNat(), Pi("h", Id(TNat(), Succ(Var("n")), NatLit(0)), Const("False"))),
-        "ax_peano_succ_inj": Pi("n", TNat(), Pi("m", TNat(), Pi("h", Id(TNat(), Succ(Var("n")), Succ(Var("m"))), Id(TNat(), Var("n"), Var("m"))))),
+        "pst_false_elim": Pi("P", TProp(), Pi("_", Const("False"), Var("P"))),
+        "pst_dneg_elim": Pi("P", TProp(), Pi("_", Impl(Impl(Var("P"), Const("False")), Const("False")), Var("P"))),
+        "pst_peirce": Pi("P", TProp(), Pi("Q", TProp(), Pi("_", Impl(Impl(Var("P"), Var("Q")), Var("P")), Var("P")))),
+        "pst_empty_no_elements": Pi("z", TClass(), Pi("_", In(Var("z"), Const("EmptySet")), Const("False"))),
+        "pst_peano_zero_not_succ": Pi("n", TNat(), Pi("h", Id(TNat(), Succ(Var("n")), NatLit(0)), Const("False"))),
+        "pst_peano_succ_inj": Pi("n", TNat(), Pi("m", TNat(), Pi("h", Id(TNat(), Succ(Var("n")), Succ(Var("m"))), Id(TNat(), Var("n"), Var("m"))))),
     }
     # Axiom plan witnesses aligned with foundations.ML
     ctx["plan_isSet_def"] = Pi("X", TClass(), And(Impl(IsSet(Var("X")), Sigma("Y", TClass(), In(Var("X"), Var("Y")))),
@@ -467,15 +467,15 @@ def get_base_context():
                                                                  Eq(Var("X"), Const("V")))))
     ctx["plan_subclass_def"] = Pi("X", TClass(), Pi("Y", TClass(), And(Impl(Subset(Var("X"), Var("Y")), Pi("z", TClass(), Impl(In(Var("z"), Var("X")), In(Var("z"), Var("Y"))))),
                                                                         Impl(Pi("z", TClass(), Impl(In(Var("z"), Var("X")), In(Var("z"), Var("Y")))), Subset(Var("X"), Var("Y"))))))
-    ctx["ax_extensionality"] = Pi("X", TClass(), Pi("Y", TClass(), Impl(Pi("z", TClass(), And(Impl(In(Var("z"), Var("X")), In(Var("z"), Var("Y"))),
+    ctx["axm_extensionality"] = Pi("X", TClass(), Pi("Y", TClass(), Impl(Pi("z", TClass(), And(Impl(In(Var("z"), Var("X")), In(Var("z"), Var("Y"))),
                                                                                                  Impl(In(Var("z"), Var("Y")), In(Var("z"), Var("X"))))),
                                                                            Eq(Var("X"), Var("Y")))))
-    ctx["ax_heredity"] = Pi("A", TClass(), Pi("B", TClass(), Impl(And(Subset(Var("A"), Var("B")), IsSet(Var("B"))), IsSet(Var("A")))))
-    ctx["ax_exponent"] = Pi("x", TClass(), Impl(IsSet(Var("x")), IsSet(Power(Var("x")))))
-    ctx["ax_regularity"] = Pi("X", TClass(), Impl(Subset(Power(Var("X")), Var("X")), Subset(Const("V"), Var("X"))))
+    ctx["axm_heredity"] = Pi("A", TClass(), Pi("B", TClass(), Impl(And(Subset(Var("A"), Var("B")), IsSet(Var("B"))), IsSet(Var("A")))))
+    ctx["axm_exponent"] = Pi("x", TClass(), Impl(IsSet(Var("x")), IsSet(Power(Var("x")))))
+    ctx["axm_regularity"] = Pi("X", TClass(), Impl(Subset(Power(Var("X")), Var("X")), Subset(Const("V"), Var("X"))))
     ctx["plan_ord_def"] = Pi("A", TClass(), And(Impl(Ord(Var("A")), And(Trans(Var("A")), Pi("B", TClass(), Impl(In(Var("B"), Var("A")), Trans(Var("B")))))),
                                                 Impl(And(Trans(Var("A")), Pi("B", TClass(), Impl(In(Var("B"), Var("A")), Trans(Var("B"))))), Ord(Var("A")))))
-    ctx["ax_global_choice"] = Pi("A", TClass(), Impl(Sigma("x", TClass(), In(Var("x"), Var("A"))), In(App(Const("choice"), Var("A")), Var("A"))))
+    ctx["axm_global_choice"] = Pi("A", TClass(), Impl(Sigma("x", TClass(), In(Var("x"), Var("A"))), In(App(Const("choice"), Var("A")), Var("A"))))
     def Iff(a, b):
         return And(Impl(a, b), Impl(b, a))
     def UPair(a, b):
@@ -568,7 +568,7 @@ class TestVerifiedTheorems(unittest.TestCase):
         self.assertTrue(os.path.isfile(path))
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()
-        self.assertIn("thm_01_A01", content)
+        self.assertIn("thm_01_a01", content)
         self.assertIn("thm_40_mathematical_induction", content)
 
     def test_general_pair_and_func_use_dunaev_not_kuratowski(self):
@@ -597,12 +597,12 @@ class TestVerifiedTheorems(unittest.TestCase):
         """Mechanically type-check the 42 historical theorem records against their proof programs."""
         theorems = [
             # 1. A01
-            (1, "thm_A01",
+            (1, "thm_a01",
              Pi("A", TProp(), Pi("B", TProp(), Impl(Var("A"), Impl(Var("B"), Var("A"))))),
              Lam("A", TProp(), Lam("B", TProp(), Lam("a", Var("A"), Lam("b", Var("B"), Var("a")))))),
 
             # 2. A02
-            (2, "thm_A02",
+            (2, "thm_a02",
              Pi("A", TProp(), Pi("B", TProp(), Pi("C", TProp(),
                 Impl(Impl(Var("A"), Impl(Var("B"), Var("C"))),
                      Impl(Impl(Var("A"), Var("B")), Impl(Var("A"), Var("C"))))))),
@@ -612,32 +612,32 @@ class TestVerifiedTheorems(unittest.TestCase):
                         Lam("x", Var("A"), App(App(Var("f"), Var("x")), App(Var("g"), Var("x")))))))))),
 
             # 3. A03
-            (3, "thm_A03",
+            (3, "thm_a03",
              Pi("A", TProp(), Pi("B", TProp(), Impl(And(Var("A"), Var("B")), Var("A")))),
              Lam("A", TProp(), Lam("B", TProp(), Lam("p", And(Var("A"), Var("B")), Fst(Var("p")))))),
 
             # 4. A04
-            (4, "thm_A04",
+            (4, "thm_a04",
              Pi("A", TProp(), Pi("B", TProp(), Impl(And(Var("A"), Var("B")), Var("B")))),
              Lam("A", TProp(), Lam("B", TProp(), Lam("p", And(Var("A"), Var("B")), Snd(Var("p")))))),
 
             # 5. A05
-            (5, "thm_A05",
+            (5, "thm_a05",
              Pi("A", TProp(), Pi("B", TProp(), Impl(Var("A"), Impl(Var("B"), And(Var("A"), Var("B")))))),
              Lam("A", TProp(), Lam("B", TProp(), Lam("a", Var("A"), Lam("b", Var("B"), Pair(Var("a"), Var("b"))))))),
 
             # 6. A06
-            (6, "thm_A06",
+            (6, "thm_a06",
              Pi("A", TProp(), Pi("B", TProp(), Impl(Var("A"), Pi("C", TProp(), Impl(Impl(Var("A"), Var("C")), Impl(Impl(Var("B"), Var("C")), Var("C"))))))),
              Lam("A", TProp(), Lam("B", TProp(), Lam("a", Var("A"), Lam("C", TProp(), Lam("fa", Impl(Var("A"), Var("C")), Lam("fb", Impl(Var("B"), Var("C")), App(Var("fa"), Var("a"))))))))),
 
             # 7. A07
-            (7, "thm_A07",
+            (7, "thm_a07",
              Pi("A", TProp(), Pi("B", TProp(), Impl(Var("B"), Pi("C", TProp(), Impl(Impl(Var("A"), Var("C")), Impl(Impl(Var("B"), Var("C")), Var("C"))))))),
              Lam("A", TProp(), Lam("B", TProp(), Lam("b", Var("B"), Lam("C", TProp(), Lam("fa", Impl(Var("A"), Var("C")), Lam("fb", Impl(Var("B"), Var("C")), App(Var("fb"), Var("b"))))))))),
 
             # 8. A08
-            (8, "thm_A08",
+            (8, "thm_a08",
              Pi("A", TProp(), Pi("B", TProp(), Pi("C", TProp(),
                 Impl(Impl(Var("A"), Var("C")),
                      Impl(Impl(Var("B"), Var("C")),
@@ -649,24 +649,24 @@ class TestVerifiedTheorems(unittest.TestCase):
                             App(App(App(Var("disj"), Var("C")), Var("fa")), Var("fb"))))))))),
 
             # 9. A09
-            (9, "thm_A09",
+            (9, "thm_a09",
              Pi("A", TProp(), Pi("B", TProp(), Impl(Impl(Var("A"), Var("B")), Impl(Impl(Var("A"), Impl(Var("B"), Const("False"))), Impl(Var("A"), Const("False")))))),
              Lam("A", TProp(), Lam("B", TProp(), Lam("f", Impl(Var("A"), Var("B")), Lam("g", Impl(Var("A"), Impl(Var("B"), Const("False"))), Lam("a", Var("A"), App(App(Var("g"), Var("a")), App(Var("f"), Var("a"))))))))),
 
             # 10. A10
-            (10, "thm_A10",
+            (10, "thm_a10",
              Pi("A", TProp(), Impl(Impl(Impl(Var("A"), Const("False")), Const("False")), Var("A"))),
-             Lam("A", TProp(), Lam("dneg", Impl(Impl(Var("A"), Const("False")), Const("False")), App(App(Const("ax_dneg_elim"), Var("A")), Var("dneg"))))),
+             Lam("A", TProp(), Lam("dneg", Impl(Impl(Var("A"), Const("False")), Const("False")), App(App(Const("pst_dneg_elim"), Var("A")), Var("dneg"))))),
 
             # 11. A11
-            (11, "thm_A11",
+            (11, "thm_a11",
              Pi("A", TProp(), Impl(Const("False"), Var("A"))),
-             Lam("A", TProp(), Lam("falsum", Const("False"), App(App(Const("ax_false_elim"), Var("A")), Var("falsum"))))),
+             Lam("A", TProp(), Lam("falsum", Const("False"), App(App(Const("pst_false_elim"), Var("A")), Var("falsum"))))),
 
             # 12. A12
-            (12, "thm_A12",
+            (12, "thm_a12",
              Pi("A", TProp(), Pi("B", TProp(), Impl(Impl(Impl(Var("A"), Var("B")), Var("A")), Var("A")))),
-             Lam("A", TProp(), Lam("B", TProp(), Lam("h", Impl(Impl(Var("A"), Var("B")), Var("A")), App(App(App(Const("ax_peirce"), Var("A")), Var("B")), Var("h")))))),
+             Lam("A", TProp(), Lam("B", TProp(), Lam("h", Impl(Impl(Var("A"), Var("B")), Var("A")), App(App(App(Const("pst_peirce"), Var("A")), Var("B")), Var("h")))))),
 
             # 13. Identity
             (13, "thm_identity",
@@ -694,7 +694,7 @@ class TestVerifiedTheorems(unittest.TestCase):
              Lam("A", TProp(), Lam("B", TProp(), Lam("f", Impl(Var("A"), Var("B")), Lam("nb", Impl(Var("B"), Const("False")), Lam("a", Var("A"), App(Var("nb"), App(Var("f"), Var("a"))))))))),
 
             # 18. D01
-            (18, "thm_D01",
+            (18, "thm_d01",
              Pi("A", TProp(), Pi("B", Pi("_", TClass(), TProp()), Impl(Pi("x", TClass(), Impl(Var("A"), App(Var("B"), Var("x")))), Impl(Var("A"), Pi("x", TClass(), App(Var("B"), Var("x"))))))),
              Lam("A", TProp(), Lam("B", Pi("_", TClass(), TProp()), Lam("h", Pi("x", TClass(), Impl(Var("A"), App(Var("B"), Var("x")))), Lam("a", Var("A"), Lam("x", TClass(), App(App(Var("h"), Var("x")), Var("a")))))))),
 
@@ -709,12 +709,12 @@ class TestVerifiedTheorems(unittest.TestCase):
              Lam("B", Pi("_", TClass(), TProp()), Lam("c", TClass(), Lam("witness", App(Var("B"), Var("c")), Pair(Var("c"), Var("witness")))))),
 
             # 21. isSet Definition
-            (21, "def_isSet",
+            (21, "def_is_set",
              self.ctx["plan_isSet_def"],
              Const("plan_isSet_def")),
 
             # 22. isProper Definition
-            (22, "def_isProper",
+            (22, "def_is_proper",
              self.ctx["plan_isProper_def"],
              Const("plan_isProper_def")),
 
@@ -737,27 +737,27 @@ class TestVerifiedTheorems(unittest.TestCase):
             (26, "thm_emptyset_is_subclass",
              Pi("X", TClass(), Pi("z", TClass(), Impl(In(Var("z"), Const("EmptySet")), In(Var("z"), Var("X"))))),
              Lam("X", TClass(), Lam("z", TClass(), Lam("h", In(Var("z"), Const("EmptySet")),
-                App(App(Const("ax_false_elim"), In(Var("z"), Var("X"))), App(App(Const("ax_empty_no_elements"), Var("z")), Var("h"))))))),
+                App(App(Const("pst_false_elim"), In(Var("z"), Var("X"))), App(App(Const("pst_empty_no_elements"), Var("z")), Var("h"))))))),
 
             # 27. extensionality
-            (27, "ax_extensionality",
-             self.ctx["ax_extensionality"],
-             Const("ax_extensionality")),
+            (27, "axm_extensionality",
+             self.ctx["axm_extensionality"],
+             Const("axm_extensionality")),
 
             # 28. heredity
-            (28, "ax_heredity",
-             self.ctx["ax_heredity"],
-             Const("ax_heredity")),
+            (28, "axm_heredity",
+             self.ctx["axm_heredity"],
+             Const("axm_heredity")),
 
             # 29. exponent
-            (29, "ax_exponent",
-             self.ctx["ax_exponent"],
-             Const("ax_exponent")),
+            (29, "axm_exponent",
+             self.ctx["axm_exponent"],
+             Const("axm_exponent")),
 
             # 30. regularity
-            (30, "ax_regularity",
-             self.ctx["ax_regularity"],
-             Const("ax_regularity")),
+            (30, "axm_regularity",
+             self.ctx["axm_regularity"],
+             Const("axm_regularity")),
 
             # 31. ord definition
             (31, "def_ord",
@@ -765,9 +765,9 @@ class TestVerifiedTheorems(unittest.TestCase):
              Const("plan_ord_def")),
 
             # 32. global choice
-            (32, "ax_global_choice",
-             self.ctx["ax_global_choice"],
-             Const("ax_global_choice")),
+            (32, "axm_global_choice",
+             self.ctx["axm_global_choice"],
+             Const("axm_global_choice")),
 
             # 33. subset reflexivity
             (33, "thm_subset_refl",
@@ -815,13 +815,13 @@ class TestVerifiedTheorems(unittest.TestCase):
             (39, "thm_zero_not_succ",
              Pi("n", TNat(), Pi("h", Id(TNat(), Succ(Var("n")), NatLit(0)), Const("False"))),
              Lam("n", TNat(), Lam("h", Id(TNat(), Succ(Var("n")), NatLit(0)),
-                App(App(Const("ax_peano_zero_not_succ"), Var("n")), Var("h"))))),
+                App(App(Const("pst_peano_zero_not_succ"), Var("n")), Var("h"))))),
 
             # 40. succ injective
             (40, "thm_succ_injective",
              Pi("n", TNat(), Pi("m", TNat(), Pi("h", Id(TNat(), Succ(Var("n")), Succ(Var("m"))), Id(TNat(), Var("n"), Var("m"))))),
              Lam("n", TNat(), Lam("m", TNat(), Lam("h", Id(TNat(), Succ(Var("n")), Succ(Var("m"))),
-                App(App(App(Const("ax_peano_succ_inj"), Var("n")), Var("m")), Var("h")))))),
+                App(App(App(Const("pst_peano_succ_inj"), Var("n")), Var("m")), Var("h")))))),
 
             # 41. add zero left
             (41, "thm_add_zero_left",

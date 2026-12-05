@@ -2,7 +2,7 @@
 """
 tests/test_hol_definitions.py — Verification Suite for:
   1. Item 11: Typing colon ':' notation (A:Prop), (x:Class), (p:Bool) across both variants.
-  2. Item 12: thm_A03 eta-equivalence:
+  2. Item 12: thm_a03 eta-equivalence:
        (λ(A:Prop). (λ(B:Prop). (λ(p:(A ∧ B)). fst(p)))) ≡ (λ(A:Prop). (λ(B:Prop). fst))
   3. Item 13: Opaque structure `HOLDefinitions :> HOL_DEFINITIONS` (`program/hol_definitions.ML`)
      with 8 conservative definitions not hardcoded in the core AST.

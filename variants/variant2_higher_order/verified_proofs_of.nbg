@@ -63,6 +63,6 @@ Theorem thm_dunaev_pair_injective : ProofsOf(<| \forall (A : Class). \forall (B 
                       snd(dunaev_proj(C, D))))
             );
 
-Theorem thm_russell_not_in_V : ProofsOf(<| ({ x | (x \in x) -> \Bot } \in V) -> \Bot |>) =
+Theorem thm_russell_not_in_v : ProofsOf(<| ({ x | (x \in x) -> \Bot } \in V) -> \Bot |>) =
   fn (hInV : ProofsOf(<| { x | (x \in x) -> \Bot } \in V |>)) =>
     (thm_russell_not_set (heredity({ x | (x \in x) -> \Bot }, V) hInV));

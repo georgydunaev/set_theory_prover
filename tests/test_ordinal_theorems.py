@@ -16,8 +16,8 @@ Verifies:
 - O8: Ord(a) /\ Ord(b) -> Ord(a cap b)
 - L1 (lem_ord_elem_linearity): Independent founded comparability of set ordinals
 - O9: Ord(a) /\ Ord(b) /\ (a ssub b) -> a in b (acyclic: proved from O5 + L1)
-- O9a (thm_O9_set_instance): Set-ordinal instance of O9
-- O9b (thm_O9_proper_on_instance): Proper ordinal-class (On) instance of O9
+- O9a (thm_o9_set_instance): Set-ordinal instance of O9
+- O9b (thm_o9_proper_on_instance): Proper ordinal-class (On) instance of O9
 - O10: isSet(a) /\ isSet(b) /\ Ord(a) /\ Ord(b) -> (a in b \/ a = b \/ b in a)
        (acyclic: proved from O8 + O9 + O6)
 - O11: Trans(On) /\ forall a in On. Ord(a)
@@ -67,7 +67,7 @@ class TestOrdinalTheorems(unittest.TestCase):
         )
 
     def test_acyclic_O9_O10_and_separate_set_and_proper_on_instances(self):
-        """Verifies lem_ord_elem_linearity, thm_O9_set_instance, and thm_O9_proper_on_instance separately."""
+        """Verifies lem_ord_elem_linearity, thm_o9_set_instance, and thm_o9_proper_on_instance separately."""
         sml_code = (
             'use "libs/unicodedefs.ML"; use "dependent_syntax.ML"; '
             'use "dependent_eval.ML"; '
@@ -78,11 +78,11 @@ class TestOrdinalTheorems(unittest.TestCase):
             '(#proofProgram OrdinalTheorems.lem_ord_elem_linearity) '
             '(#statement OrdinalTheorems.lem_ord_elem_linearity); '
             'val _ = DependentTypeChecker.check OrdinalTheorems.ordinalContext '
-            '(#proofProgram OrdinalTheorems.thm_O9_set_instance) '
-            '(#statement OrdinalTheorems.thm_O9_set_instance); '
+            '(#proofProgram OrdinalTheorems.thm_o9_set_instance) '
+            '(#statement OrdinalTheorems.thm_o9_set_instance); '
             'val _ = DependentTypeChecker.check OrdinalTheorems.ordinalContext '
-            '(#proofProgram OrdinalTheorems.thm_O9_proper_on_instance) '
-            '(#statement OrdinalTheorems.thm_O9_proper_on_instance); '
+            '(#proofProgram OrdinalTheorems.thm_o9_proper_on_instance) '
+            '(#statement OrdinalTheorems.thm_o9_proper_on_instance); '
             'OS.Process.exit OS.Process.success;'
         )
 

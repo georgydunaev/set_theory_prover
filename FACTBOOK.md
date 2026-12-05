@@ -25,7 +25,7 @@ judgment. They are never merged.
 | | MKTD1 | MKTD2 |
 |---|---|---|
 | Primitive judgment | sequent derivability `(T, Γ ⊢ φ)` | typing `p : A` |
-| Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `ax_dneg_elim` and `ax_peirce`) |
+| Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim` and `pst_peirce`) |
 | Proof objects | derivation trees `Prf` | λ-terms |
 | Trusted checker | `program/newchecker/` (`structure ThmWithPrf :> THM_KERNEL`, `Thm` abstract) | `program/dependent_typechecker.ML` + `program/dependent_eval.ML` |
 | Theorem library | `program/types/` (`foundations.ML`, `universe_definitions.ML`, `entries.ML`) | `program/verified_theorems.ML` (checked at load time) |
@@ -428,7 +428,7 @@ Trusted:
   `VerifiedTheorems.globalTheoremContext` (`program/verified_theorems.ML`); every postulate in
   it is an assumption. Some modules check against an extended context, and their results are
   relative to the extra postulates too: `ordinalContext` (`program/ordinal_theorems.ML`, adds
-  `ax_reg_irreflexive`, `ax_ord_heredity` and further `ax_` witnesses), `demoContext`
+  `pst_reg_irreflexive`, `pst_ord_heredity` and further `ax_` witnesses), `demoContext`
   (`program/demo_types.ML`), `crossCheckContext` (`program/nbg_kernel_bridge.ML`).
 
 **Both systems** trust the compiler and runtime: Poly/ML and its SML Basis Library.

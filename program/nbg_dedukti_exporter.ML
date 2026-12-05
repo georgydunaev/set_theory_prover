@@ -265,13 +265,13 @@ struct
     "symbol nbg_ax_choice : (phi : Class -> Fm) -> Prf (imp_fm (exists_fm SetSort phi) (and_fm (isset_fm (eps phi)) (phi (eps phi))));\n" ^
     "symbol nbg_ax_choice_ext : (phi : Class -> Fm) -> (psi : Class -> Fm) -> Prf (imp_fm (forall_fm SetSort (x : Class => and_fm (imp_fm (phi x) (psi x)) (imp_fm (psi x) (phi x)))) (eq_fm (eps phi) (eps psi)));\n" ^
     "symbol nbg_ax_dunaev_pair_proj : (A : Class) -> (B : Class) -> Prf (and_fm (eq_fm (dunaev_pr1 (dunaev_pair A B)) A) (eq_fm (dunaev_pr2 (dunaev_pair A B)) B));\n" ^
-    "symbol ax_extensionality : Prf " ^ typeToLP axExtensionality ^ ";\n" ^
-    "symbol ax_pairing : Prf " ^ typeToLP axPairing ^ ";\n" ^
-    "symbol ax_foundation : Prf " ^ typeToLP axFoundation ^ ";\n" ^
-    "symbol ax_union : Prf " ^ typeToLP axUnion ^ ";\n" ^
-    "symbol ax_power : Prf " ^ typeToLP axPower ^ ";\n" ^
-    "symbol ax_infinity : Prf " ^ typeToLP axInfinity ^ ";\n" ^
-    "symbol ax_limitation_of_size : Prf " ^ typeToLP axLimitationOfSize ^ ";\n\n"
+    "symbol axm_extensionality : Prf " ^ typeToLP axExtensionality ^ ";\n" ^
+    "symbol pst_pairing : Prf " ^ typeToLP axPairing ^ ";\n" ^
+    "symbol pst_foundation : Prf " ^ typeToLP axFoundation ^ ";\n" ^
+    "symbol pst_union : Prf " ^ typeToLP axUnion ^ ";\n" ^
+    "symbol pst_power : Prf " ^ typeToLP axPower ^ ";\n" ^
+    "symbol pst_infinity : Prf " ^ typeToLP axInfinity ^ ";\n" ^
+    "symbol pst_limitation_of_size : Prf " ^ typeToLP axLimitationOfSize ^ ";\n\n"
 
   val certifiedNBGTheorems : (string * Expr) list = [
     ("nbg_thm_01_empty_class_no_elements", proofEmptyClassNoElements),

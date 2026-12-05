@@ -104,7 +104,7 @@ During our analysis of the specification, we identified and resolved five subtle
      `((thm_X(params)):Stmt) := (theory_X, ctx_X(params), fm_X(params))`.
    - Why Option B wins: Whether a formula is a theorem depends on **which theory** (`\tau_MK` vs. `\tau_NBG`) and **which context of hypotheses** `ctx` are active! Packing `(theory, ctx, fm)` into `Stmt` makes `(Enc(thm_X(params)) ∈ Theorems)` completely self-contained and unambiguous.
 5. **Explicit Parameters on All Schemas**:
-   - Schematic formulas, contexts, statements, and proofs always display their parameters explicitly: `fm_A1(α:Fm, β:Fm)`, `thm_A1(α:Fm, β:Fm)`, `prf_A1(α:Fm, β:Fm)`. Closed (unschematic) theorems like `thm_russell_not_set` take zero parameters.
+   - Schematic formulas, contexts, statements, and proofs always display their parameters explicitly: `fm_A1(α:Fm, β:Fm)`, `thm_a1(α:Fm, β:Fm)`, `prf_A1(α:Fm, β:Fm)`. Closed (unschematic) theorems like `thm_russell_not_set` take zero parameters.
 
 ---
 

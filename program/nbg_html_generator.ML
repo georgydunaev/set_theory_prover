@@ -589,7 +589,7 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
                      VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03_eta_equiv) of
                    (VerifiedTheorems.Verified _, VerifiedTheorems.Verified _) =>
                      (htSpanA [htAttr "class" "ansi-bold-green"] ("Mechanically Type-Checked (DependentTypeChecker.check; both expanded &amp; " ^ gGreekSmallEta ^ "-reduced fst forms verified equal via refl)"))
-                 | _ => (htSpanA [htAttr "class" "ansi-bold-red"] ("FAILED: thm_A03 eta equivalence check"))
+                 | _ => (htSpanA [htAttr "class" "ansi-bold-red"] ("FAILED: thm_a03 eta equivalence check"))
              else
                (htSpanA [htAttr "class" "ansi-bold-green"] ("Mechanically Type-Checked (DependentTypeChecker.check)")))
         | VerifiedTheorems.VerificationFailed {error, ...} => htSpanA [htAttr "class" "ansi-bold-red"] ("FAILED: " ^ html_escape error)

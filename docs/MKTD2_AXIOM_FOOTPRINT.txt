@@ -8,29 +8,29 @@ Derived theorems using no postulate at all: 135 of 178
 Postulates (ax_/def_) declared in context: 30
 
 MKTD axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):
-  ax_extensionality = MKTD1 thm_extensionality (3.10): MKTD1 proves it; MKTD2 postulates it
-  ax_heredity = MKTD1 axm_heredity (3.12): axiom in both
-  ax_exponent = MKTD1 axm_exponent (3.13): axiom in both
-  ax_regularity = MKTD1 axm_regularity (3.14): axiom in both
-  ax_omega_set = MKTD1 axm_omega_is_set (3.57): axiom in both
-  ax_pair_set = MKTD1 kernel rule PairSetAx (no catalogue entry): axiom in both
-  ax_union_set = MKTD1 thm_union (3.100): axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx
-  ax_tarski_universes = MKTD1 axm_tarski_universes (3.70): axiom in both
-  ax_global_choice = MKTD1 rul_global_choice (3.119): MKTD1 states it for the binder epsilon, MKTD2 for the constant choice
+  axm_extensionality = MKTD1 thm_extensionality (3.10): MKTD1 proves it; MKTD2 postulates it
+  axm_heredity = MKTD1 axm_heredity (3.12): axiom in both
+  axm_exponent = MKTD1 axm_exponent (3.13): axiom in both
+  axm_regularity = MKTD1 axm_regularity (3.14): axiom in both
+  axm_omega_set = MKTD1 axm_omega_is_set (3.57): axiom in both
+  axm_pair_set = MKTD1 kernel rule PairSetAx (no catalogue entry): axiom in both
+  axm_union_set = MKTD1 thm_union (3.100): axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx
+  axm_tarski_universes = MKTD1 axm_tarski_universes (3.70): axiom in both
+  axm_global_choice = MKTD1 rul_global_choice (3.119): MKTD1 states it for the binder epsilon, MKTD2 for the constant choice
 
 MKTD1 kernel axiom rules and their MKTD2 counterparts (mktd1AxiomRules):
   ComprAx -> definition: In_Kappa of DependentEval.definitionTable (members of {x | phi} are the sets satisfying phi)
-  EpsIndAx -> ax_regularity
-  PowSetAx -> ax_exponent
-  HeredityAx -> ax_heredity
-  OmegaSetAx -> ax_omega_set
-  TarskiAx -> ax_tarski_universes
-  EpsChoiceAx -> ax_global_choice
+  EpsIndAx -> axm_regularity
+  PowSetAx -> axm_exponent
+  HeredityAx -> axm_heredity
+  OmegaSetAx -> axm_omega_set
+  TarskiAx -> axm_tarski_universes
+  EpsChoiceAx -> axm_global_choice
   LeftInSoundAx -> logic: the identity type Id and its transport
   RightInSoundAx -> logic: the identity type Id and its transport
   SizeLimAx -> none: MKTD2 does not postulate limitation of size; no MKTD2 theorem needs it
-  PairSetAx -> ax_pair_set
-  UnionSetAx -> ax_union_set
+  PairSetAx -> axm_pair_set
+  UnionSetAx -> axm_union_set
   VUniverseAx -> none: backup only, MKTD1 proves it as 3.69
   CardLessOrderAx -> none: extension 'Cardinal order axiom' (docs/extensions.txt 3.0)
   IfTrueAx -> none: extension 'Conditionals'; kept unused, the library derives it from the definition IfDef (D12)
@@ -41,44 +41,44 @@ MKTD1 kernel axiom rules and their MKTD2 counterparts (mktd1AxiomRules):
   ZetaClassAx -> none: extension 'Four let and substitution constructs'
 
 Eliminable postulates (closed proof from the remaining context, re-checked at load time):
-  ax_empty_no_elements
-  ax_empty_set
-  ax_empty_ord
-  ax_on_intro
-  ax_on_elim
-  ax_ind_intro
-  ax_ind_elim
-  ax_ord_succ_set
-  ax_ord_succ_ord
-  ax_cardof_never_v
-  ax_omega_elements_trans
-  ax_omega_trans_from_ind
-  ax_dunaev_pr1
-  ax_dunaev_pr2
+  pst_empty_no_elements
+  pst_empty_set
+  pst_empty_ord
+  pst_on_intro
+  pst_on_elim
+  pst_ind_intro
+  pst_ind_elim
+  pst_ord_succ_set
+  pst_ord_succ_ord
+  pst_cardof_never_v
+  pst_omega_elements_trans
+  pst_omega_trans_from_ind
+  pst_dunaev_pr1
+  pst_dunaev_pr2
 
 Other postulates of MKTD2 (mktd2PostulateTable; kind, then note):
-  ax_false_elim [logic]: ex falso quodlibet
-  ax_dneg_elim [logic]: double negation elimination (MKTD1 A12, excluded middle)
-  ax_peirce [logic]: Peirce's law
-  ax_peano_zero_not_succ [system]: 0 is not a successor in the type Nat
-  ax_peano_succ_inj [system]: the successor of the type Nat is injective
-  ax_cardof_omega [theorem]: |omega| = omega under MKTD1 3.41 def_cardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
-  ax_cardof_on [theorem]: |On| = On under MKTD1 3.41 def_cardinality (no ordinal dominates On); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
+  pst_false_elim [logic]: ex falso quodlibet
+  pst_dneg_elim [logic]: double negation elimination (MKTD1 A12, excluded middle)
+  pst_peirce [logic]: Peirce's law
+  pst_peano_zero_not_succ [system]: 0 is not a successor in the type Nat
+  pst_peano_succ_inj [system]: the successor of the type Nat is injective
+  pst_cardof_omega [theorem]: |omega| = omega under MKTD1 3.41 def_cardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
+  pst_cardof_on [theorem]: |On| = On under MKTD1 3.41 def_cardinality (no ordinal dominates On); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
 
 Irreducible postulates used by Derived theorems (kind, count, then theorem names):
-  ax_dneg_elim [logic] (1): thm_A10
-  ax_false_elim [logic] (26): thm_A11, thm_emptyset_is_subclass, thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_empty_set_elim, thm_emptyset_in_v, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_emptyset_subset_all, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_subclass_union_empty, thm_xor_elim_left, thm_xor_elim_right, thm_disjunctive_syllogism_under_impl, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
-  ax_peirce [logic] (1): thm_A12
-  ax_peano_zero_not_succ [system] (1): thm_zero_not_succ
-  ax_peano_succ_inj [system] (1): thm_succ_injective
-  ax_extensionality [MKTD axiom] (21): thm_v_ind, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
-  ax_heredity [MKTD axiom] (20): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_emptyset_in_v, thm_inter_set_left, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_inter_set_right, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
-  ax_omega_set [MKTD axiom] (21): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_emptyset_in_v, thm_omega_in_v, thm_power_omega_is_set, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
-  ax_pair_set [MKTD axiom] (16): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
-  ax_union_set [MKTD axiom] (5): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind
-  ax_cardof_omega [theorem] (1): thm_omega_card
-  ax_cardof_on [theorem] (1): thm_on_card
-  ax_exponent [MKTD axiom] (2): thm_power_omega_is_set, thm_power_omega_in_v
+  pst_dneg_elim [logic] (1): thm_a10
+  pst_false_elim [logic] (26): thm_a11, thm_emptyset_is_subclass, thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_empty_set_elim, thm_emptyset_in_v, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_emptyset_subset_all, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_subclass_union_empty, thm_xor_elim_left, thm_xor_elim_right, thm_disjunctive_syllogism_under_impl, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  pst_peirce [logic] (1): thm_a12
+  pst_peano_zero_not_succ [system] (1): thm_zero_not_succ
+  pst_peano_succ_inj [system] (1): thm_succ_injective
+  axm_extensionality [MKTD axiom] (21): thm_v_ind, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  axm_heredity [MKTD axiom] (20): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_emptyset_in_v, thm_inter_set_left, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_inter_set_right, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  axm_omega_set [MKTD axiom] (21): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_emptyset_in_v, thm_omega_in_v, thm_power_omega_is_set, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  axm_pair_set [MKTD axiom] (16): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  axm_union_set [MKTD axiom] (5): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind
+  pst_cardof_omega [theorem] (1): thm_omega_card
+  pst_cardof_on [theorem] (1): thm_on_card
+  axm_exponent [MKTD axiom] (2): thm_power_omega_is_set, thm_power_omega_in_v
 
 Derived theorems that use only MKTD axioms, logic and the type Nat: 176 of 178
 Derived theorems that also use a theorem of MKTD assumed in MKTD2 (kind 'theorem'): 2
@@ -91,8 +91,8 @@ with the theorem records whose check unfolds them:
   In_DunaevPair (2): thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   In_DunaevPr1 (1): thm_dunaev_pr1_derived
   In_DunaevPr2 (1): thm_dunaev_pr2_derived
-  Set (6): def_isSet, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
-  Proper (1): def_isProper
+  Set (6): def_is_set, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  Proper (1): def_is_proper
   Subset (25): def_subclass, thm_inter_subset_left, thm_inter_subset_right, thm_union_subset_left, thm_union_subset_right, thm_inter_idem_subset, thm_union_idem_subset, thm_inter_set_left, thm_semi_singleton_sub_char, thm_family_value_eval, thm_model_stratification_trans, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_inter_subset_union, thm_inter_set_right, thm_emptyset_subset_all, thm_subset_antisym, thm_every_set_subset_v, thm_inter_subset_both, thm_knaster_tarski_post_fixed, thm_subclass_union_empty, thm_subclass_transfer_pair_member, thm_unary_inter_subset_bin_inter, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   Ord (3): def_ord, thm_ord_omega, thm_omega_in_on
   Trans (0):
@@ -102,12 +102,12 @@ with the theorem records whose check unfolds them:
   CardOf (0):
   CardLessEq (0):
   Func (3): def_relational_func, thm_pigraph_empty_domain, thm_pigraph_sub_pimodel
-  Card (4): def_isCard, thm_omega_card, thm_on_card, thm_v_not_card
+  Card (4): def_is_card, thm_omega_card, thm_on_card, thm_v_not_card
   True (9): def_universal_class, thm_v_ind, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   EmptySet (0):
   V (9): def_universal_class, thm_v_ind, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   In_Power (0):
-  In_omega (5): thm_omega_def, thm_omega_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on
+  In_omega (5): def_omega, thm_omega_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on
   In_BinUnion (6): def_binary_union, thm_union_subset_left, thm_union_subset_right, thm_union_idem_subset, thm_inter_subset_union, thm_subclass_union_empty
   In_BinInter (10): def_binary_inter, thm_inter_subset_left, thm_inter_subset_right, thm_inter_idem_subset, thm_inter_set_left, thm_inter_subset_union, thm_inter_set_right, thm_inter_subset_both, thm_union_in_inter_of_union_closed, thm_unary_inter_subset_bin_inter
   In_Union (1): def_unary_union
@@ -124,6 +124,6 @@ with the theorem records whose check unfolds them:
   In_SubstVar (3): thm_reduced_var_subst_hit_and_miss, thm_reduced_var_subst_diagonal_eval, thm_reduced_var_subst_idempotent_self
 
 Declared but unused by any Derived theorem:
-  ax_regularity
-  ax_global_choice
-  ax_tarski_universes
+  axm_regularity
+  axm_global_choice
+  axm_tarski_universes
