@@ -242,6 +242,17 @@ struct
        No proof uses VDec as an instance; refuse it until objects carry a checked type (#8105). *)
     | (_, EInject (HLO (VDec _))) =>
         raise (excErr (rule ^ ": an instance must be a class or a formula, not an object VDec (t, A) with an unchecked type"))
+    (* [WHY] Restriction R (#8161, docs/models/mktd1_model.tex, "Well-definedness: a
+       construction under restriction R"): a variable of syntax sort ranges over object-level
+       trees, so its instance must denote one. Sufficient: a variable, or a quotation of an
+       object-level class term. Without R the clause for Holds(F, .) has no decreasing measure. *)
+    | (_, EInject (HLO (VClass_Expression ce))) =>
+        (case ce of
+           EVar _ => ()
+         | EInject (HQuote t) =>
+             if KernelDefinitions.is_object_level_class0 t then ()
+             else raise (excErr (rule ^ ": an instance of a class-term variable must quote an object-level class term (restriction R, #8161)"))
+         | _ => raise (excErr (rule ^ ": an instance of a class-term variable must be a variable or a quotation (restriction R, #8161)")))
     | _ => ()
   fun ForaL A va x : Thm -> Thm =
     (quant_inst_guard "ForaL" A va; app (ForaL_Stmt_Expression A va x, ForaL_prf A va x))

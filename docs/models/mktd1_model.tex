@@ -445,11 +445,10 @@ $\T$-derivations, and leaves object-level formulas unchanged.
  remain: their meaning needs the clause for $\mathsf{Dec}$, which no rule uses.
 \end{itemize}
 
-\emph{Implementation.} The kernel enforces a different guard today
-(\code{quant\_inst\_guard} in \code{newchecker/07\_theorems.ML}: an object-level body takes no
-reflective class term); it does not yet enforce R for instances of syntax-sort variables
-(\code{VClass\_Expression}). Until it does, the construction covers the calculus with R, not
-the implemented one.
+\emph{Implementation.} \code{quant\_inst\_guard} in \code{newchecker/07\_theorems.ML} enforces
+R for instances of class-term variables (\code{VClass\_Expression}): the instance must be a
+variable or a quotation of an object-level class term (added 2026-12-05, not yet run through a
+full load). Instances of formula variables are not yet covered.
 
 \paragraph{The intended model.} $\F$ is the theory of one admissible structure $M$, fixed but
 arbitrary; informally, $M$ is the universe of classes that the axioms are meant to describe.
