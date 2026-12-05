@@ -21,7 +21,7 @@ MKTD is developed in two formal systems (see `FACTBOOK.md` §1):
 ## Verify
 
 ```bash
-cd /botworkspace/set_theory_prover
+# From the root of the set_theory_prover checkout
 bash tools/verify_kernels.sh          # several minutes: kernels, MKTD2 library and bootstrap regression slices
 bash tools/verify_kernels.sh --full   # adds the full MKTD1 library load (about 6-7 minutes)
 ```
@@ -49,6 +49,15 @@ also shows how to export the standalone Standard ML source.
 ./obelisk compile variants/variant2_higher_order/verified_proofs_of.nbg --json
 ./obelisk theorem thm_a01 --json
 ```
+
+`check` and `verify` require the exact theorem name. `theorem` also accepts
+abbreviations for catalogued NBG theorems and reports the resolved name. For
+MKTD2 records, JSON output includes the checked formula and the library's
+classification as derived, definitional or axiomatic. With `--normalize`, the
+checker also checks the normalized proof against the original statement.
+For an NBG file, each theorem follows the stage declared in the file. Passing
+`--stage` requires every theorem to use that stage. The JSON report includes
+each theorem's declared stage.
 
 The CLI elaborates `.nbg` proofs through `NBGKernelBridge` and checks their
 declared statements with `DependentTypeChecker`, using the same elaborator as

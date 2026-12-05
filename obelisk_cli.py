@@ -449,88 +449,8 @@ def cmd_list(category: str = "all", as_json: bool = False) -> int:
     return 0
 
 
-def cmd_theorem(
-    name: str,
-    stage: Optional[str] = None,
-    normalize: bool = False,
-    show_term: bool = False,
-    emit_lp: bool = False,
-    as_json: bool = False,
-) -> int:
-    resolved, suggestions = resolve_theorem_name(name)
-    if resolved:
-        if resolved != name and not as_json:
-            print(f"Notice: Resolved theorem query '{name}' -> '{resolved}'.")
-        name = resolved
-
-    if name in NBG_THEOREM_CATALOG:
-        sml_expr, default_stage, desc = NBG_THEOREM_CATALOG[name]
-        eff_stage = stage or default_stage
-        sml_theory = STAGE_TO_SML.get(eff_stage.lower(), "NBG_Predicative")
-        preamble = build_nbg_load_preamble()
-        sml_code = f"""
-        {preamble}
-        open NBGCompiler;
-        val prf = {sml_expr};
-        val ty = typeCheckWithTheory {sml_theory} [] prf;
-        val normPrf = normalizeExpr prf;
-        val normTy = typeCheckWithTheory {sml_theory} [] normPrf;
-        val _ = case NBGKernelBridge.elaborateAndCheck ({sml_string(name)}, {sml_theory}, prf) of
-                  NONE => ()
-                | SOME msg => raise Fail ("MKTD2 kernel rejected proof: " ^ msg);
-        val _ = case NBGKernelBridge.elaborateExpectedWith [] ({sml_string(name)}, {sml_theory}, ty, normPrf) of
-                  (_, NONE) => ()
-                | (_, SOME msg) => raise Fail ("MKTD2 kernel rejected normalized proof: " ^ msg);
-        val srOk = convType (ty, normTy);
-        val _ = if srOk then () else raise Fail "Subject reduction failed";
-        val _ = print ("OBELISK_THM_NAME=" ^ "{name}\\n");
-        val _ = print ("OBELISK_STAGE=" ^ "{sml_theory}\\n");
-        val _ = print ("OBELISK_FORMULA=" ^ typeToString ty ^ "\\n");
-        val _ = print ("OBELISK_RAW_SIZE=" ^ Int.toString (proofSize prf) ^ "\\n");
-        val _ = print ("OBELISK_NORM_SIZE=" ^ Int.toString (proofSize normPrf) ^ "\\n");
-        val _ = print ("OBELISK_PROOF_TERM=" ^ exprToString prf ^ "\\n");
-        val _ = print ("OBELISK_NORM_TERM=" ^ exprToString normPrf ^ "\\n");
-        val _ = print ("OBELISK_LP_TERM=" ^ NBGDeduktiExporter.exprToLP prf ^ "\\n");
-        """
-        rc, out, err = run_polyml(sml_code)
-        if rc != 0:
-            sys.stderr.write(f"[ERROR] Verification failed for theorem '{name}':\n{out}\n{err}\n")
-            return 1
-        kv: Dict[str, str] = {}
-        for line in out.splitlines():
-            if line.startswith("OBELISK_") and "=" in line:
-                k, v = line.split("=", 1)
-                kv[k] = v
-        if as_json:
-            print(json.dumps({
-                "theorem": kv.get("OBELISK_THM_NAME", name),
-                "description": desc,
-                "stage": kv.get("OBELISK_STAGE", sml_theory),
-                "formula": kv.get("OBELISK_FORMULA", ""),
-                "raw_size": int(kv.get("OBELISK_RAW_SIZE", "0")),
-                "normalized_size": int(kv.get("OBELISK_NORM_SIZE", "0")),
-                "proof_term": kv.get("OBELISK_PROOF_TERM", ""),
-                "normalized_term": kv.get("OBELISK_NORM_TERM", ""),
-                "lambdapi_term": kv.get("OBELISK_LP_TERM", ""),
-                "subject_reduction": True,
-                "checker": "DependentTypeChecker",
-            }, indent=2))
-            return 0
-
-        print(f"[VERIFIED] Theorem : {name}")
-        print(f"  Description      : {desc}")
-        print(f"  Theory Stage     : {kv.get('OBELISK_STAGE', sml_theory)}")
-        print(f"  Formula (Type)   : {kv.get('OBELISK_FORMULA', '')}")
-        print(f"  Proof AST Size   : {kv.get('OBELISK_RAW_SIZE', '')} nodes (normalized: {kv.get('OBELISK_NORM_SIZE', '')} nodes, subject reduction: PASS)")
-        if show_term or not normalize:
-            print(f"  Proof Program    : {kv.get('OBELISK_PROOF_TERM', '')}")
-        if normalize:
-            print(f"  Normalized Term  : {kv.get('OBELISK_NORM_TERM', '')}")
-        if emit_lp:
-            print(f"  LambdaPi (.lp)   : {kv.get('OBELISK_LP_TERM', '')}")
-        return 0
-
-    # Check if theorem is in program/verified_theorems.ML (e.g. thm_62_russell_class_not_set)
+def check_mktd2_record(name, stage, normalize, show_term, emit_lp, as_json) -> Optional[int]:
+    """Return None only when the checked record catalogue has no such name."""
     sml_code = f"""
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_syntax.ML'))};
@@ -545,29 +465,152 @@ def cmd_theorem(
       case entry of
         SOME th =>
           (case verifyTheorem th of
-             Verified {{name, ...}} => print ("OBELISK_MK_VERIFIED=" ^ name ^ "\\n")
+             Verified {{name, statement, program, ...}} =>
+               (print ("OBELISK_MK_VERIFIED=" ^ name ^ "\\n");
+                print ("FORMULA=" ^ termToString statement ^ "\\n");
+                print ("KIND=" ^ proofKindName (proofKind th) ^ "\\n");
+                print ("PROOF=" ^ termToString program ^ "\\n");
+                if {"true" if normalize else "false"} then
+                  let val normal = DependentEval.normalizeFuel 20000 [] program
+                      val _ = check globalTheoremContext normal statement
+                  in print ("NORMAL=" ^ termToString normal ^ "\\n") end
+                else ())
            | VerificationFailed {{error, ...}} => raise Fail error)
-      | NONE => raise Fail "Unknown theorem";
+      | NONE => print "OBELISK_MK_UNKNOWN\\n";
     """
     rc, out, err = run_polyml(sml_code)
-    if rc == 0 and f"OBELISK_MK_VERIFIED={name}" in out:
+    if rc:
+        print(f"Verification failed for '{name}':\n{out}\n{err}", file=sys.stderr)
+        return rc
+    fields = dict(line.split("=", 1) for line in out.splitlines() if "=" in line)
+    if fields.get("OBELISK_MK_VERIFIED") == name:
+        required = {"FORMULA", "KIND", "PROOF"}
+        if normalize:
+            required.add("NORMAL")
+        if not required.issubset(fields):
+            print(f"Incomplete verification report for '{name}'", file=sys.stderr)
+            return 1
+        if stage or emit_lp:
+            print("--stage and --emit-lp apply to NBG surface theorems", file=sys.stderr)
+            return 2
+        record = {"theorem": name, "status": "PASS", "checker": "DependentTypeChecker",
+                  "formula": fields["FORMULA"], "proof_kind": fields["KIND"]}
+        if show_term or as_json:
+            record["proof_term"] = fields["PROOF"]
+        if normalize:
+            record.update(normalized_term=fields["NORMAL"], subject_reduction=True)
         if as_json:
-            print(json.dumps({"theorem": name, "status": "PASS", "checker": "DependentTypeChecker"}, indent=2))
+            print(json.dumps(record, indent=2))
         else:
-            print(f"[VERIFIED] Dependent MK Theorem '{name}' passed DependentTypeChecker.")
+            print(f"[VERIFIED] {name} ({record['proof_kind']}) : {record['formula']}")
+            if show_term:
+                print(f"Proof term: {record['proof_term']}")
+            if normalize:
+                print(f"Checked normal form: {record['normalized_term']}")
         return 0
 
-    if suggestions:
-        sys.stderr.write(f"[ERROR] Unknown theorem '{name}'. Did you mean:\n")
-        for s in suggestions:
-            sys.stderr.write(f"  • {s} ({NBG_THEOREM_CATALOG.get(s, ('', '', ''))[2]})\n")
-    else:
-        close = difflib.get_close_matches(name, list(NBG_THEOREM_CATALOG.keys()), n=3, cutoff=0.25)
-        if close:
-            sys.stderr.write(f"[ERROR] Unknown theorem '{name}'. Did you mean: {', '.join(close)}?\n")
+    if "OBELISK_MK_UNKNOWN" not in out.splitlines():
+        print(f"Incomplete verification report for '{name}'", file=sys.stderr)
+        return 1
+    return None
+
+
+def cmd_theorem(
+    name: str,
+    stage: Optional[str] = None,
+    normalize: bool = False,
+    show_term: bool = False,
+    emit_lp: bool = False,
+    as_json: bool = False,
+    exact: bool = False,
+) -> int:
+    if name not in NBG_THEOREM_CATALOG:
+        status = check_mktd2_record(name, stage, normalize, show_term, emit_lp, as_json)
+        if status is not None:
+            return status
+        resolved, suggestions = resolve_theorem_name(name)
+        if resolved and not exact:
+            if not as_json:
+                print(f"Notice: Resolved theorem query '{name}' -> '{resolved}'.")
+            name = resolved
         else:
-            sys.stderr.write(f"[ERROR] Unknown theorem '{name}'. Run 'obelisk list' to see all available theorems.\n")
-    return 1
+            if resolved:
+                suggestions = [resolved]
+            print(f"Unknown theorem '{name}'.", file=sys.stderr)
+            if suggestions:
+                print("Did you mean: " + ", ".join(suggestions) + "?", file=sys.stderr)
+            return 1
+
+    sml_expr, default_stage, desc = NBG_THEOREM_CATALOG[name]
+    eff_stage = stage or default_stage
+    sml_theory = STAGE_TO_SML.get(eff_stage.lower(), "NBG_Predicative")
+    preamble = build_nbg_load_preamble()
+    sml_code = f"""
+    {preamble}
+    open NBGCompiler;
+    val prf = {sml_expr};
+    val ty = typeCheckWithTheory {sml_theory} [] prf;
+    val normPrf = normalizeExpr prf;
+    val normTy = typeCheckWithTheory {sml_theory} [] normPrf;
+    val _ = case NBGKernelBridge.elaborateAndCheck ({sml_string(name)}, {sml_theory}, prf) of
+              NONE => ()
+            | SOME msg => raise Fail ("MKTD2 kernel rejected proof: " ^ msg);
+    val _ = case NBGKernelBridge.elaborateExpectedWith [] ({sml_string(name)}, {sml_theory}, ty, normPrf) of
+              (_, NONE) => ()
+            | (_, SOME msg) => raise Fail ("MKTD2 kernel rejected normalized proof: " ^ msg);
+    val srOk = convType (ty, normTy);
+    val _ = if srOk then () else raise Fail "Subject reduction failed";
+    val _ = print ("OBELISK_THM_NAME=" ^ "{name}\\n");
+    val _ = print ("OBELISK_STAGE=" ^ "{sml_theory}\\n");
+    val _ = print ("OBELISK_FORMULA=" ^ typeToString ty ^ "\\n");
+    val _ = print ("OBELISK_RAW_SIZE=" ^ Int.toString (proofSize prf) ^ "\\n");
+    val _ = print ("OBELISK_NORM_SIZE=" ^ Int.toString (proofSize normPrf) ^ "\\n");
+    val _ = print ("OBELISK_PROOF_TERM=" ^ exprToString prf ^ "\\n");
+    val _ = print ("OBELISK_NORM_TERM=" ^ exprToString normPrf ^ "\\n");
+    val _ = print ("OBELISK_LP_TERM=" ^ NBGDeduktiExporter.exprToLP prf ^ "\\n");
+    """
+    rc, out, err = run_polyml(sml_code)
+    if rc != 0:
+        sys.stderr.write(f"[ERROR] Verification failed for theorem '{name}':\n{out}\n{err}\n")
+        return 1
+    kv: Dict[str, str] = {}
+    for line in out.splitlines():
+        if line.startswith("OBELISK_") and "=" in line:
+            k, v = line.split("=", 1)
+            kv[k] = v
+    required = ("OBELISK_THM_NAME", "OBELISK_STAGE", "OBELISK_FORMULA", "OBELISK_RAW_SIZE",
+                "OBELISK_NORM_SIZE", "OBELISK_PROOF_TERM", "OBELISK_NORM_TERM", "OBELISK_LP_TERM")
+    if any(not kv.get(key) for key in required) or kv["OBELISK_THM_NAME"] != name:
+        print(f"Incomplete verification report for '{name}'", file=sys.stderr)
+        return 1
+    if as_json:
+        print(json.dumps({
+            "theorem": kv["OBELISK_THM_NAME"],
+            "description": desc,
+            "stage": kv["OBELISK_STAGE"],
+            "formula": kv["OBELISK_FORMULA"],
+            "raw_size": int(kv["OBELISK_RAW_SIZE"]),
+            "normalized_size": int(kv["OBELISK_NORM_SIZE"]),
+            "proof_term": kv["OBELISK_PROOF_TERM"],
+            "normalized_term": kv["OBELISK_NORM_TERM"],
+            "lambdapi_term": kv["OBELISK_LP_TERM"],
+            "subject_reduction": True,
+            "checker": "DependentTypeChecker",
+        }, indent=2))
+        return 0
+
+    print(f"[VERIFIED] Theorem : {name}")
+    print(f"  Description      : {desc}")
+    print(f"  Theory Stage     : {kv['OBELISK_STAGE']}")
+    print(f"  Formula (Type)   : {kv['OBELISK_FORMULA']}")
+    print(f"  Proof AST Size   : {kv['OBELISK_RAW_SIZE']} nodes (normalized: {kv['OBELISK_NORM_SIZE']} nodes, subject reduction: PASS)")
+    if show_term or not normalize:
+        print(f"  Proof Program    : {kv['OBELISK_PROOF_TERM']}")
+    if normalize:
+        print(f"  Normalized Term  : {kv['OBELISK_NORM_TERM']}")
+    if emit_lp:
+        print(f"  LambdaPi (.lp)   : {kv['OBELISK_LP_TERM']}")
+    return 0
 
 
 def run_odl(source, mode, arguments, **options):
@@ -636,10 +679,24 @@ def cmd_odl_entry(target, entry, operation, arguments=(), output=None):
         return 1
 
 
+def run_lp_export(sml_code: str, output: str) -> Tuple[int, str, str]:
+    """Install the certificate after the exporter completes all its checks."""
+    destination = os.path.abspath(output)
+    try:
+        with tempfile.TemporaryDirectory(dir=os.path.dirname(destination)) as work:
+            artifact = os.path.join(work, "certificate.lp")
+            result = run_polyml(f"val obeliskLPOutput = {sml_string(artifact)};\n" + sml_code)
+            if result[0] == 0:
+                os.replace(artifact, destination)
+            return result
+    except OSError as error:
+        return 1, "", str(error)
+
+
 def cmd_compile(
     file_path: str,
-    stage: str = "nbg",
-    normalize: bool = True,
+    stage: Optional[str] = None,
+    normalize: bool = False,
     emit_lp: Optional[str] = None,
     as_json: bool = False,
 ) -> int:
@@ -651,22 +708,42 @@ def cmd_compile(
             sys.stderr.write(f"Notice: '{file_path}' matches theorem '{res_thm}'. Run 'obelisk theorem {res_thm}' or 'obelisk check {res_thm}'.\n")
         return 1
     abs_path = resolved
+    if not abs_path.endswith(".nbg") and (stage is not None or normalize):
+        print("File-level --stage and --normalize apply to NBG sources. "
+              "Use inspect SOURCE ENTRY to normalize an ODL declaration.", file=sys.stderr)
+        return 2
+
+    if emit_lp is not None:
+        if not abs_path.endswith(".nbg"):
+            print("--emit-lp requires an NBG source file", file=sys.stderr)
+            return 2
+        if os.path.exists(emit_lp) and os.path.samefile(abs_path, emit_lp):
+            print("Certificate output would overwrite the NBG source", file=sys.stderr)
+            return 2
 
     if abs_path.endswith(".nbg"):
         preamble = build_nbg_load_preamble()
+        stage_check = ""
+        if stage is not None:
+            required_stage = STAGE_TO_SML[stage]
+            stage_check = f"""
+            val _ = List.app (fn (th: CheckedTheorem) =>
+              if #theory th = {required_stage} then ()
+              else raise Fail (#name th ^ " declares " ^ theoryLevelToString (#theory th) ^
+                               ", requested {required_stage}")) declarations;
+            """
         lp_snippet = ""
         if emit_lp:
-            abs_lp = os.path.abspath(emit_lp)
-            lp_snippet = f"""
+            lp_snippet = """
             val thmTerms = List.map (fn (th: NBGSurfaceCompiler.CheckedTheorem) => (#name th, #proofTerm th)) declarations;
-            val _ = NBGDeduktiExporter.exportTheoremsToLPFile {sml_string(abs_lp)} thmTerms;
-            val _ = print ("OBELISK_LP_EXPORTED=" ^ {sml_string(abs_lp)} ^ "\\n");
+            val _ = NBGDeduktiExporter.exportTheoremsToLPFile obeliskLPOutput thmTerms;
             """
         sml_code = f"""
         {preamble}
         open NBGCompiler;
         open NBGSurfaceCompiler;
         val declarations = extractCheckedTheorems {sml_string(abs_path)};
+        {stage_check}
         val _ = List.app (fn (th: CheckedTheorem) =>
           if List.null (freeVarsType (#formula th)) then ()
           else raise Fail ("Theorem statement contains free class variables: " ^ #name th)
@@ -676,13 +753,13 @@ def cmd_compile(
             | SOME msg => raise Fail ("MKTD2 kernel rejected " ^ name ^ ": " ^ msg)
         ) (NBGKernelBridge.elaborateDeclarations declarations);
         val _ = print ("SURFACE_COMPILE_SUCCESS=" ^ Int.toString (List.length declarations) ^ "\\n");
-        val _ = List.app (fn ({{ name, formula, proofSize, normalizedSize, ... }}: CheckedTheorem) =>
-          print ("VERIFIED_ENTRY=" ^ name ^ "|" ^ Int.toString proofSize ^ "|" ^
+        val _ = List.app (fn ({{ name, theory, formula, proofSize, normalizedSize, ... }}: CheckedTheorem) =>
+          print ("VERIFIED_ENTRY=" ^ name ^ "|" ^ theoryLevelToString theory ^ "|" ^ Int.toString proofSize ^ "|" ^
                  Int.toString normalizedSize ^ "|" ^ typeToString formula ^ "\\n")
         ) declarations;
         {lp_snippet}
         """
-        rc, out, err = run_polyml(sml_code)
+        rc, out, err = run_lp_export(sml_code, emit_lp) if emit_lp is not None else run_polyml(sml_code)
         if rc != 0:
             for line in out.splitlines():
                 if line.startswith("SURFACE_CLOSEDNESS_FAILURE="):
@@ -698,9 +775,10 @@ def cmd_compile(
         for line in out.splitlines():
             if line.startswith("VERIFIED_ENTRY="):
                 payload = line.split("=", 1)[1]
-                name, rsize, nsize, fm = payload.split("|", 3)
+                name, declared_stage, rsize, nsize, fm = payload.split("|", 4)
                 entries.append({
                     "name": name,
+                    "declared_stage": declared_stage,
                     "proof_size": int(rsize),
                     "normalized_size": int(nsize),
                     "formula": fm,
@@ -724,9 +802,6 @@ def cmd_compile(
         return 0
 
     if abs_path.endswith(".odl"):
-        if emit_lp is not None:
-            print("--emit-lp requires an NBG source file", file=sys.stderr)
-            return 2
         return check_odl(abs_path, as_json)
 
     if abs_path.endswith(".ML"):
@@ -808,10 +883,10 @@ def cmd_export_lp(input_nbg: Optional[str] = None, output_lp: Optional[str] = No
             NONE => ()
           | SOME msg => raise Fail ("MKTD2 kernel rejected " ^ name ^ ": " ^ msg)
         ) NBGDeduktiExporter.certifiedNBGTheorems;
-        val _ = NBGDeduktiExporter.exportNBGCertificateToFile {sml_string(out_path)};
+        val _ = NBGDeduktiExporter.exportNBGCertificateToFile obeliskLPOutput;
         val _ = print ("LP_EXPORT_DONE=" ^ Int.toString (List.length NBGDeduktiExporter.certifiedNBGTheorems) ^ "\\n");
         """
-    rc, out, err = run_polyml(sml_code)
+    rc, out, err = run_lp_export(sml_code, out_path)
     if rc != 0:
         sys.stderr.write(f"[ERROR] Failed to export Dedukti/Lambdapi certificate:\n{out}\n{err}\n")
         return 1
@@ -984,7 +1059,10 @@ def run_interactive_repl(input_stream=None):
         if cmd.startswith(":norm "):
             cmd_theorem(cmd.split(maxsplit=1)[1].strip(), normalize=True, show_term=True)
             continue
-        if cmd.startswith(":compile ") or cmd.startswith(":check "):
+        if cmd.startswith(":check "):
+            main(["check", cmd.split(maxsplit=1)[1].strip()])
+            continue
+        if cmd.startswith(":compile "):
             cmd_compile(cmd.split(maxsplit=1)[1].strip())
             continue
         if cmd.startswith(":quote "):
@@ -994,12 +1072,7 @@ def run_interactive_repl(input_stream=None):
             cmd_quote(schema_name, amb)
             continue
 
-        res_thm, _ = resolve_theorem_name(cmd)
-        target_cmd = res_thm or cmd
-        if target_cmd in NBG_THEOREM_CATALOG:
-            cmd_theorem(target_cmd, normalize=False, show_term=True)
-        else:
-            print("Unknown command or theorem. Use ':thm <name>', ':list', or 'help'.")
+        cmd_theorem(cmd, show_term=True)
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
@@ -1172,7 +1245,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             return cmd_odl_entry(args.target, entry, "compile", output=args.output)
         return cmd_compile(
             args.target,
-            stage=args.stage or "nbg",
+            stage=args.stage,
             normalize=args.normalize,
             emit_lp=args.emit_lp,
             as_json=args.json,
@@ -1180,16 +1253,25 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.subcommand in ("check", "verify"):
         t0 = time.monotonic()
         resolved_file = resolve_file_path(args.target)
+        logged_stage = args.stage
         if resolved_file:
-            rc = cmd_compile(resolved_file, stage=args.stage or "nbg", normalize=args.normalize, as_json=args.json)
+            if logged_stage is None:
+                # An NBG file can change stage between declarations.
+                logged_stage = {".odl": "odl", ".ML": "sml", ".nbg": "source"}.get(os.path.splitext(resolved_file)[1])
+            rc = cmd_compile(resolved_file, stage=args.stage, normalize=args.normalize, as_json=args.json)
         else:
-            rc = cmd_theorem(args.target, stage=args.stage, normalize=args.normalize, show_term=True, as_json=args.json)
+            if logged_stage is None and args.target in NBG_THEOREM_CATALOG:
+                logged_stage = NBG_THEOREM_CATALOG[args.target][1]
+            rc = cmd_theorem(args.target, stage=args.stage, normalize=args.normalize, show_term=True,
+                             as_json=args.json, exact=True)
+            if logged_stage is None and rc == 0:
+                logged_stage = "mktd2"
         elapsed = round(max(0.0, time.monotonic() - t0), 6)
         telemetry_record = {
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "theorem_name": args.target,
             "target": resolved_file or args.target,
-            "stage": "odl" if resolved_file and resolved_file.endswith(".odl") else (args.stage or "nbg"),
+            "stage": logged_stage,
             "seconds": elapsed,
             "duration_sec": elapsed,
             "success": (rc == 0),

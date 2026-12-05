@@ -110,12 +110,51 @@ recursors into Standard ML. A residual dependent recursion motive or
 unsupported construct makes extraction fail. A successful interpretation on
 one input can therefore coexist with an unsupported extraction.
 
-CLI inputs are decimal digits in the host `Int` range. The target uses
-`IntInf` for natural-number arithmetic. `OBELISK_ODL_FUEL` is a positive
+CLI inputs are decimal digits in the host `Int` range. Direct SML calls to
+`obeliskEntry` accept nonnegative `IntInf.int` arguments and raise `Domain`
+on a negative argument to a fully applied entry. A zero-argument entry is an
+SML value. The target uses `IntInf` for arithmetic. `OBELISK_ODL_FUEL` is a positive
 decimal budget for source normalization. Native execution uses the host's time
 and memory. Differential tests compare executions. The
 [preservation ticket](../tickets/local-2026-12-05-numeric-extraction-preservation.md)
 records the remaining proof obligation.
+
+### Agreement for the simply typed residual fragment
+
+Take a successfully extracted residual term with a simple typing derivation
+using Nat, ordinary products, sums, lists, finite trees and function types.
+Use the ordinary total interpretation of those types, with functions as total
+maps and recursion on finite values. Interpret both terms in environments
+representing the same assignments. Relate a source Nat to an equal nonnegative SML integer, a product
+componentwise, and a sum, list or tree by its constructor and related payloads.
+Interpret a lambda as the map given by its body in the extended environment.
+Application is map application. Substitution agrees with extending the
+environment by induction on the term, with the binder case using fresh names.
+Thus beta and function eta preserve this interpretation. The following
+induction compares the denotation of the residual with that of the emitted
+expression, abstracting from implementation resource limits.
+
+| Residual case | Argument |
+|---|---|
+| Variable, lambda, application | The emitter looks up the nearest binding and gives each nested binder a distinct SML name. Extending both environments by related arguments proves the lambda case. The function relation gives application. |
+| Literal, successor | The typed integer literal denotes its nonnegative source value. Target addition by one agrees with source successor, including a symbolic successor at the host `Int` boundary. |
+| Pair, projections, injections, nil, cons, leaf, branch | Each emitter branch constructs the corresponding target value from its related components. Both projections select the same component. |
+| Nat recursion | After `k` iterations the accumulator represents the source recursor at `k`. The initial value represents its zero branch. Applying the related step to index `k` and that accumulator establishes the invariant at `k + 1`. Returning at the input index proves the case. |
+| List and sum elimination | For a cons, structural induction relates the recursive result on the tail. Both steps receive the head, original tail and that result in order. Nil returns the base. Both sum eliminators select the matching branch and pass the payload. |
+| Tree elimination | A leaf passes its payload to the leaf handler. At a branch the two subtree inductions relate the two results. Both handlers receive the left tree, right tree, left result and right result in that order. |
+
+Consequently, a closed residual of numeric interface returns the same integer
+on related inputs when both executions succeed. This argument assumes the
+displayed SML constructors, arithmetic and functions have their Standard ML
+semantics, and native compilation preserves that behavior. Eager SML can
+evaluate an argument the normal-order source discards, so completion within a
+given resource budget is a separate question.
+
+The end-to-end obligation also covers elaboration, projection of a certified
+witness and symbolic normalization. A successful type recheck establishes the
+residual's type. Connecting its value on every input to the original application
+requires semantic preservation for those transformations and a coverage argument
+from the implemented emitter to the simple derivations above.
 
 ## Commands
 

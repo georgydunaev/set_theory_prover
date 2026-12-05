@@ -30,6 +30,14 @@ class TestObeliskCLI(unittest.TestCase):
             artifact = Path(work, "standalone.sml")
             subprocess.run([*cli, "extract", source, "certifiedAdd", "-o", artifact], check=True)
             self.assertEqual(artifact.read_text(), code)
+            artifact.write_text(code + """
+fun rejects f = (f (); raise Fail "accepted negative Nat") handle Domain => ();
+val _ = rejects (fn () => obeliskEntry 0 (~1));
+val _ = rejects (fn () => obeliskEntry (~1) 0);
+val _ = if obeliskEntry 0 100000000000000000000 = 100000000000000000000 then ()
+        else raise Fail "IntInf input truncated";
+""")
+            subprocess.run(["poly", "--script", artifact], cwd=work, check=True, timeout=10)
             artifact.write_text(code + "\nval _ = runObelisk (List.drop (CommandLine.arguments (), 2));\n")
             for args in (["0", "7"], ["3", "8"], ["1"], ["2", "3x"], ["~1", "3"]):
                 with self.subTest(native_arguments=args):
@@ -41,6 +49,26 @@ class TestObeliskCLI(unittest.TestCase):
                     else:
                         self.assertNotEqual(result.returncode, 0)
                         self.assertEqual(result.stdout, "")
+
+    def test_higher_order_and_zero_argument_extraction(self):
+        module = """fun twiceCount (n : Nat) : Nat =
+  (nat_rec (fn (i : Nat) => Nat -> Nat) (fn (x : Nat) => x)
+    (fn (i : Nat) => fn (f : Nat -> Nat) => fn (x : Nat) => succ (f x)) n) n;
+val answer : Sigma (n : Nat) * Id Nat n 6 = pair (twiceCount 3) (refl 6);
+"""
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work, "numeric.odl")
+            source.write_text(module)
+            cli = [sys.executable, OBELISK_CLI]
+            for entry, args, expected in (("answer", [], "6"), ("twiceCount", ["4"], "8")):
+                interpreted = subprocess.check_output([*cli, "interpret", source, entry, *args], text=True)
+                artifact = Path(work, "numeric.sml")
+                subprocess.run([*cli, "extract", source, entry, "-o", artifact], check=True)
+                with artifact.open("a") as stream:
+                    stream.write("\nval _ = runObelisk (List.drop (CommandLine.arguments (), 2));\n")
+                generated = subprocess.check_output(["poly", "--script", artifact, *args], text=True)
+                self.assertEqual(interpreted.strip(), expected)
+                self.assertEqual(generated, interpreted)
 
     def test_extraction_of_residual_data_recursors(self):
         module = """type T = Tree Nat;
@@ -193,11 +221,26 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
 
     def test_cli_actual_dependent_catalog_name(self):
         proc = subprocess.run(
-            [sys.executable, OBELISK_CLI, "theorem", "thm_a01", "--json"],
+            [sys.executable, OBELISK_CLI, "check", "thm_a01", "--normalize", "--json"],
             capture_output=True, text=True, timeout=20,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(json.loads(proc.stdout)["theorem"], "thm_a01")
+        record = json.loads(proc.stdout)
+        self.assertEqual(record["theorem"], "thm_a01")
+        self.assertEqual(record["proof_kind"], "Derived")
+        self.assertIn("Prop", record["formula"])
+        self.assertTrue(record["normalized_term"])
+        self.assertTrue(record["subject_reduction"])
+        axiom = subprocess.check_output([sys.executable, OBELISK_CLI, "check", "axm_global_choice", "--json"])
+        self.assertEqual(json.loads(axiom)["proof_kind"], "Axiomatic")
+
+    def test_verification_requires_exact_theorem_names(self):
+        for command, query in (("check", "EqSym"), ("verify", "PROOFEQSYM")):
+            result = subprocess.run([sys.executable, OBELISK_CLI, command, query, "--json"],
+                                    text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(result.stdout)
+            self.assertIn("proofEqSym", result.stderr)
 
     def test_cli_quoted_unicode_paths_and_formula_aliases(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -207,12 +250,26 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
                               "theorem first : (Identity) = fn (h : Top) => h;\n"
                               "theorem second : (Identity) = first;\n", encoding="utf-8")
             proc = subprocess.run(
-                [sys.executable, OBELISK_CLI, "compile", str(source), "--emit-lp", str(output), "--json"],
+                [sys.executable, OBELISK_CLI, "compile", str(source), "--stage", "nbg",
+                 "--emit-lp", str(output), "--json"],
                 capture_output=True, text=True, timeout=20, cwd=tmp,
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertEqual(json.loads(proc.stdout)["count"], 2)
-            self.assertIn("def second", output.read_text())
+            self.assertEqual(json.loads(proc.stdout)["theorems"][0]["declared_stage"], "NBG_Predicative")
+            certificate = output.read_text()
+            self.assertIn("def second", certificate)
+            mismatch = subprocess.run([sys.executable, OBELISK_CLI, "verify", source, "--stage", "mk"],
+                                      capture_output=True, text=True)
+            self.assertNotEqual(mismatch.returncode, 0)
+            self.assertIn("requested MK_Impredicative", mismatch.stderr)
+            previous = source.read_bytes()
+            alias = Path(tmp, "alias.lp")
+            alias.hardlink_to(source)
+            failed = subprocess.run([sys.executable, OBELISK_CLI, "compile", source, "--emit-lp", alias],
+                                    capture_output=True)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertEqual(source.read_bytes(), previous)
 
     def test_cli_does_not_accept_early_successful_exit(self):
         with tempfile.TemporaryDirectory() as tmp:

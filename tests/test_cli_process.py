@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -14,6 +15,27 @@ import obelisk_cli as cli
 
 
 class TestCLIProcess(unittest.TestCase):
+    def test_partial_certificate_is_never_installed(self):
+        with tempfile.TemporaryDirectory() as work:
+            output = Path(work, "proof.lp")
+            output.write_text("previous certificate")
+            code, _, _ = cli.run_lp_export("""
+                val stream = TextIO.openOut obeliskLPOutput;
+                val _ = TextIO.output (stream, "partial");
+                val _ = TextIO.closeOut stream;
+                val _ = raise Fail "export interrupted";
+            """, str(output))
+            self.assertNotEqual(code, 0)
+            self.assertEqual(output.read_text(), "previous certificate")
+
+    def test_record_lookup_reports_checker_failure(self):
+        output = io.StringIO()
+        with patch.object(cli, "run_polyml", return_value=(124, "", "time limit")), contextlib.redirect_stderr(output):
+            code = cli.cmd_theorem("thm_a01", exact=True)
+        self.assertEqual(code, 124)
+        self.assertIn("time limit", output.getvalue())
+        self.assertNotIn("Unknown theorem", output.getvalue())
+
     def test_missing_compiler_has_a_readable_error(self):
         with patch.object(cli, "find_poly_binary", side_effect=RuntimeError("Poly/ML missing")):
             code, out, err = cli.run_polyml("val x = 1;")

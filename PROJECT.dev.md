@@ -50,7 +50,8 @@ at once, before other work. A local gate in the working checkout is optional; do
 while one runs there. The export refuses to run unless
 `build/KERNEL_PASS.json` names the current full `HEAD` and matches the source fingerprint,
 with no staged, unstaged, or untracked changes in `program/`, `tests/`, `tools/`, `variants/`,
-`stdlib/`, or `examples/`. Commit the relevant changes first and then re-run the quick gate.
+`stdlib/`, `examples/`, or the CLI entry points `obelisk` and `obelisk_cli.py`.
+Commit the relevant changes first and then re-run the quick gate.
 The gate removes an earlier stamp before starting and refuses to issue one if sources or HEAD
 change during the run. A passing dirty run is useful for development but cannot authorize an
 export. Legacy stamps must be regenerated. `python3 tools/kernel_pass.py validate` checks the

@@ -104,7 +104,7 @@ struct
                     | isKind _ = false
                   val _ = if isKind inferred then ()
                           else raise ModuleError ("Type declaration is not a type: " ^ name)
-                in DependentTypeChecker.infer [] closed end
+                in inferred end
           val _ = if null (DependentEval.freeVars closed) andalso null (DependentEval.freeVars ty)
                   then () else raise ModuleError ("Open declaration: " ^ name)
         in entries @ [(name, ty, closed)] end

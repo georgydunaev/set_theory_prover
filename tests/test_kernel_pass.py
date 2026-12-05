@@ -21,8 +21,10 @@ class KernelPassTests(unittest.TestCase):
         self.git("config", "user.email", "test@example.invalid")
         self.git("config", "user.name", "Test")
         self.write(".gitignore", "build/\n__pycache__/\n")
-        for directory in kp.SOURCE_PATHS:
+        for directory in kp.SOURCE_DIRS:
             self.write(f"{directory}/source", directory)
+        for filename in kp.SOURCE_FILES:
+            self.write(filename, filename)
         self.write("docs/report", "documentation")
         self.commit()
         self.start = self.repo / "build/start.json"
@@ -49,14 +51,15 @@ class KernelPassTests(unittest.TestCase):
             self.pass_gate(mode)
             self.assertEqual(kp.validate(self.repo)["mode"], mode)
 
-    def test_every_source_directory_invalidates_pass(self):
-        for directory in kp.SOURCE_PATHS:
-            with self.subTest(directory=directory):
+    def test_every_source_path_invalidates_pass(self):
+        paths = [f"{directory}/source" for directory in kp.SOURCE_DIRS] + list(kp.SOURCE_FILES)
+        for path in paths:
+            with self.subTest(path=path):
                 self.pass_gate()
-                self.write(f"{directory}/source", "changed")
+                self.write(path, "changed")
                 with self.assertRaisesRegex(ValueError, "uncommitted"):
                     kp.validate(self.repo)
-                self.git("checkout", "--", directory)
+                self.git("checkout", "--", path)
 
     def test_dirty_run_is_recorded_but_not_exportable(self):
         self.write("variants/source", "changed")
