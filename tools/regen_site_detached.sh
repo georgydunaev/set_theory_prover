@@ -8,6 +8,7 @@
 #
 # Progress: testing/progress.html (newest run; refreshes every 5 s: bars, steps, last log
 # lines) and testing/runs/<run>/progress.{html,txt}, written by tools/run_progress.py every 5 s.
+# Every page has a selector of all runs; testing/runs.html lists all runs with their status.
 # [WHY] Operator 2026-12-05: wait with --wait, never with a hand-written polling loop (a
 # `pgrep -f` loop matched itself and never ended; duplicate loops piled up after interruptions).
 #
