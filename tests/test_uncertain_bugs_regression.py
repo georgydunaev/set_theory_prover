@@ -319,11 +319,11 @@ val _ = print ("DPR2_STR=" ^ s_dpr2 ^ "\\n");
         self.assertIn("{b|{{{{b}}},{∅,{∅}}}∈(A,B)}=B", clean_out)
 
     def test_demo_newchecker_compiles_and_executes_main_demo(self):
-        """Regression test verifying demo_newchecker.ML compiles cleanly and executes main_DEMO ()."""
+        """Regression test verifying archive/DEPRECATED/demo_newchecker.ML (archived 2026-12-05, #8187) compiles cleanly and executes main_DEMO ()."""
         sml = f"""
 val old_dir = OS.FileSys.getDir ();
 val _ = OS.FileSys.chDir "{REPO_ROOT / 'program'}";
-val _ = PolyML.use "experiments/demo_newchecker.ML";
+val _ = PolyML.use "../archive/DEPRECATED/demo_newchecker.ML";
 val _ = main_DEMO ();
 val _ = OS.FileSys.chDir old_dir;
 val _ = print "DEMO_NEWCHECKER_OK\\n";

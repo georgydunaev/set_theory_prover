@@ -431,7 +431,7 @@ all page, LaTeX and certificate generators (including the printers in `03_printe
 affect only what a reader sees), the JavaScript REPL, and every Python and shell tool.
 
 **Reading of the code (2026-12-04).** `Thm` is opaque outside `ThmWithPrf`; no other structure
-is ascribed `THM_KERNEL` (the legacy single-file prover `program/experiments/demo_newchecker.ML` has its own
+is ascribed `THM_KERNEL` (the legacy single-file prover `archive/DEPRECATED/demo_newchecker.ML` has its own
 `ThmWithPrf` but is not loaded by `newchecker/all.ML` or any build, and is not part of MKTD1-system), and `git grep` finds no `RunCall.unsafeCast` or `Unsafe.` in
 `program/`. The MKTD2 `definitionTable` is an immutable `val`; the kernel has no global context,
 so "extending the context" means passing a longer list to `check`, which is why the extended

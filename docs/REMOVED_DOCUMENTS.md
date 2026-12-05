@@ -7,6 +7,14 @@ lost: restore any of them with
     git -C /botworkspace/set_theory_prover show <hash>^:<path>
 
 
+
+## 2026-12-05: `program/experiments/demo_newchecker.ML` and `program/ALL_DEPENDENT/` archived (#8187)
+
+`demo_newchecker.ML` (6294 lines) is the old single-file MKTD1 prover with its own `ThmWithPrf`;
+no build loads it. It is now `archive/DEPRECATED/demo_newchecker.ML`; the regression test
+`tests/test_uncertain_bugs_regression.py` still compiles it from there. `ALL_DEPENDENT/attempt.ML`
+and `first_attempt.ML` were early drafts of a dependent type datatype, loaded by nothing; they are
+now `archive/approaches/ALL_DEPENDENT/`. Operator decision of 2026-12-05 (archive both).
 ## 2026-12-05: historical commented blocks moved to `archive/commented_blocks/` (#8188)
 
 The informal MK + Tarski presentation (a comment in `program/newchecker/09_entries.ML`) and

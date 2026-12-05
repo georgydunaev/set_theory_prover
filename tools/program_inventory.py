@@ -84,7 +84,6 @@ ROLES = {
     "subsumption.ML": ("experiment", "clause subsumption"),
     "hol_definitions.ML": ("experiment", "HOL-style definitional extension"),
     "hol_universe_definitions.ML": ("experiment", "HOL-style universe definitions"),
-    "demo_newchecker.ML": ("experiment", "old monolithic MKTD1 demo with its own ThmWithPrf; loaded by no build (FACTBOOK section 13)"),
 }
 
 USE = re.compile(r'(?:PolyML\.use|\buse)\s*\(?\s*"([^"]+\.ML)"')
