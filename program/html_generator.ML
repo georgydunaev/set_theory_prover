@@ -2024,9 +2024,16 @@ fun strip_redcover_sq (s: string) : string =
     res
   end;
 
+(* [WHY] Operator 2026-12-05: "if a name contains both e.g. def and thm, then one needs to
+   go". A name has at most one kind marker among its underscore-separated parts. *)
+fun one_kind_marker s =
+  let val markers = ["axm", "ax", "def", "thm", "lem", "rul", "stm", "pst"]
+      val parts = String.tokens (fn c => c = #"_") s
+  in List.length (List.filter (fn w => List.exists (fn m => m = w) markers) parts) <= 1 end
+
 (* Build-time consistency check across all kernel entries:
    Verifies that for every entry in all_kernel_entries:
-   1. Its plain-English name consists strictly of ASCII letters (A-Za-z).
+   1. Its name is lowercase snake_case with at most one kind marker (one_kind_marker).
    2. The rendered formula and the explicit typed SML Kernel AST derive from the exact same kernel term.
    3. rul_exists_abstraction has conclusion ((exists(x:X)alpha)->beta) and axm_class_comprehension has
       Judgements [(x:Name), (phi:Fm)] and a trivial Side Condition (since 0101386 a trivial
@@ -2042,6 +2049,7 @@ fun verify_kernel_entries_consistency () =
       in
         String.size s > 0 andalso Char.isLower (hd cs) andalso List.all ok cs
         andalso not (String.isSuffix "_" s) andalso not (String.isSubstring "__" s)
+        andalso one_kind_marker s
       end
     fun check_one (((num, title, _, formula, side_cond, _), _), (_, ename, judg_str, c_ast, _)) =
       let
@@ -2881,13 +2889,13 @@ fun outline_rows () : (string * string * string * string * string) list =
     (* [WHY] Operator 2026-12-05: a library lemma is named lem_<lowercase snake_case>, and each
        name names one lemma. All violations are reported at once. *)
     fun good_name l =
-      String.isPrefix "lem_" l andalso
+      String.isPrefix "lem_" l andalso one_kind_marker l andalso
       List.all (fn c => Char.isLower c orelse Char.isDigit c orelse c = #"_") (String.explode l)
     val labels = List.map #1 lems
     fun dup l = List.length (List.filter (fn x => x = l) labels) > 1
     val bad = List.filter (fn l => not (good_name l) orelse dup l) labels
     val _ = if List.null bad then ()
-            else raise Fail ("outline: library lemma names must be unique lem_<snake_case>: " ^
+            else raise Fail ("outline: library lemma names must be unique lem_<snake_case> with no second kind marker: " ^
                              String.concatWith ", " bad)
     fun lemRow (i, (label, th)) =
       let
@@ -3064,22 +3072,22 @@ val _ =
       end
 
     (* 3. Theorems & Inference Rules Gallery (generated/proofs.html) *)
-    val thm_rul_entries = List.filter (fn ((_, _, st, _, _, _), _) =>
+    val theorems_and_rules = List.filter (fn ((_, _, st, _, _, _), _) =>
       st = "Theorem" orelse st = "Inference Rule") all_kernel_entries
-    val proofs_grouped = group_by_section_base entries_page thm_rul_entries
+    val proofs_grouped = group_by_section_base entries_page theorems_and_rules
     val proofs_hdr = make_html_header (
       "Obelisk Proof Assistant &mdash; Theorems &amp; Inference Rules Gallery",
-      "Generated directly from " ^ htCode "set_theory_prover/program/newchecker.ML" ^ " via " ^ htCode "html_generator.ML" ^ " (" ^ Int.toString (List.length thm_rul_entries) ^ " theorems and inference rules; the Verification line of each entry says whether it is kernel-checked or rests on an unchecked postulate).",
+      "Generated directly from " ^ htCode "set_theory_prover/program/newchecker.ML" ^ " via " ^ htCode "html_generator.ML" ^ " (" ^ Int.toString (List.length theorems_and_rules) ^ " theorems and inference rules; the Verification line of each entry says whether it is kernel-checked or rests on an unchecked postulate).",
       "",
       false
     )
-    val proofs_plain = plain_header ^ String.concat (List.map render_plain_text_entry thm_rul_entries)
+    val proofs_plain = plain_header ^ String.concat (List.map render_plain_text_entry theorems_and_rules)
     val _ = write_both "proofs.html" (proofs_hdr ^ render_sections proofs_grouped ^ html_footer)
     val _ = write_both "proofs.txt" proofs_plain
     val _ = write_both "proofs.md" (render_markdown_catalog (
       ("Obelisk Proof Assistant " ^ gEmDash ^ " Theorems & Inference Rules Gallery (MKTD1-system)"),
-      "Agent-friendly Markdown edition of all " ^ Int.toString (List.length thm_rul_entries) ^ " kernel theorems and inference rules in `MKTD1-system`.",
-      thm_rul_entries
+      "Agent-friendly Markdown edition of all " ^ Int.toString (List.length theorems_and_rules) ^ " kernel theorems and inference rules in `MKTD1-system`.",
+      theorems_and_rules
     ))
 
     (* 4. Dependent Types & Families Catalog (generated/dependent_types.html) *)

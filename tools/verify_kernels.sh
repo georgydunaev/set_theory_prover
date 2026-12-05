@@ -323,6 +323,10 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_unicode_in_source.
 step "5d. no HTML tags in SML strings outside htmltags.ML"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_html_in_source.py > "${TMP}/htmltags.log" 2>&1; then ok; else bad "${TMP}/htmltags.log"; fi
 
+# [WHY] Operator 2026-12-05: a name has at most one kind marker (def, thm, axm, ...).
+step "5k. at most one kind marker per name"
+if python3 -B -m unittest discover -s "${REPO}/tests" -p test_one_kind_marker.py > "${TMP}/markers.log" 2>&1; then ok; else bad "${TMP}/markers.log"; fi
+
 # [WHY] #8114: one axiom list for both systems; an MKTD1 kernel axiom without a row fails here.
 step "5e. every MKTD1 kernel axiom is paired with MKTD2 (#8114)"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_mktd_axiom_table.py > "${TMP}/axtable.log" 2>&1; then ok; else bad "${TMP}/axtable.log"; fi

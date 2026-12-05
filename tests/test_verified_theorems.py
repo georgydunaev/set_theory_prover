@@ -586,8 +586,8 @@ class TestVerifiedTheorems(unittest.TestCase):
         path = os.path.join(REPO_DIR, "program", "verified_theorems.ML")
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()
-        thm35_start = content.index("val thm_35_def_dunaev_opair")
-        thm35_end = content.index("val thm_36_def_relational_func")
+        thm35_start = content.index("val def_35_dunaev_opair")
+        thm35_end = content.index("val def_36_relational_func")
         thm36_end = content.index("PART 4:", thm35_end)
         class_pair_block = content[thm35_start:thm36_end]
         self.assertIn("DunaevPair", class_pair_block)

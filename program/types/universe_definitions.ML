@@ -2414,7 +2414,7 @@ val def_meta_class_comprehension_cert : KernelDefinitions.def_cert =
     }
   end;
 
-val def_thm_loeb_cert : KernelDefinitions.def_cert =
+val thm_loeb_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
@@ -2425,7 +2425,7 @@ val def_thm_loeb_cert : KernelDefinitions.def_cert =
     }
   end;
 
-val def_thm_second_incompleteness_cert : KernelDefinitions.def_cert =
+val thm_second_incompleteness_cert : KernelDefinitions.def_cert =
   KernelDefinitions.new_general_definition {
     name = "thm_second_incompleteness",
     bound_vars = [],
@@ -2498,11 +2498,11 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
 
     fun build_thm_5_01 () =
       let open GlobVar in
-        Thm.KernelDef def_thm_loeb_cert [LVariable_id vphi]
+        Thm.KernelDef thm_loeb_cert [LVariable_id vphi]
       end
 
     fun build_thm_5_02 () =
-      Thm.KernelDef def_thm_second_incompleteness_cert []
+      Thm.KernelDef thm_second_incompleteness_cert []
 
     (* Multi-step 07_theorems.ML sequent derivations *)
     fun build_sequent_4_01 () =
@@ -3897,11 +3897,11 @@ val def_rank_graph_cert : KernelDefinitions.def_cert =
   end;
 
 val (
-  thm_def_indexed_union_closed,
-  thm_def_v_stage_laws,
-  thm_def_v_stage_graph,
-  thm_def_set_rank_laws,
-  thm_def_set_rank_graph,
+  def_indexed_union_closed_instance,
+  def_v_stage_laws_instance,
+  def_v_stage_graph_instance,
+  def_set_rank_laws_instance,
+  def_set_rank_graph_instance,
   thm_v_stage_graph_sub_witness,
   thm_set_rank_graph_sub_witness,
   thm_eq_refl,
@@ -4949,11 +4949,11 @@ val all_universe_v_kappa_theorems : (string * Thm) list = [
   ("thm_step1b_succ_eq_union_pair", thm_step1b_succ_eq_union_pair),
   ("thm_step1b_succ_in_u", thm_step1b_succ_in_u),
   ("thm_step1c_kappa_is_limit_ord", thm_step1c_kappa_is_limit_ord),
-  ("thm_def_indexed_union_closed", thm_def_indexed_union_closed),
-  ("thm_def_v_stage_laws", thm_def_v_stage_laws),
-  ("thm_def_v_stage_graph", thm_def_v_stage_graph),
-  ("thm_def_set_rank_laws", thm_def_set_rank_laws),
-  ("thm_def_set_rank_graph", thm_def_set_rank_graph),
+  ("def_indexed_union_closed_instance", def_indexed_union_closed_instance),
+  ("def_v_stage_laws_instance", def_v_stage_laws_instance),
+  ("def_v_stage_graph_instance", def_v_stage_graph_instance),
+  ("def_set_rank_laws_instance", def_set_rank_laws_instance),
+  ("def_set_rank_graph_instance", def_set_rank_graph_instance),
   ("thm_v_stage_graph_sub_witness", thm_v_stage_graph_sub_witness),
   ("thm_set_rank_graph_sub_witness", thm_set_rank_graph_sub_witness),
   ("thm_eq_refl", thm_eq_refl),
@@ -5193,10 +5193,10 @@ val def_von_neumann_step_g_cert : KernelDefinitions.def_cert =
   end;
 
 val (
-  thm_def_domain_restriction,
-  thm_def_transfinite_approx,
-  thm_def_transfinite_rec_graph,
-  thm_def_von_neumann_step_g,
+  def_domain_restriction_instance,
+  def_transfinite_approx_instance,
+  def_transfinite_rec_graph_instance,
+  def_von_neumann_step_g_instance,
   thm_in_restrict_iff,
   thm_restrict_subclass,
   thm_restrict_mono,
@@ -6628,10 +6628,10 @@ val (
   end;
 
 val all_transfinite_recursion_theorems : (string * Thm) list = [
-  ("thm_def_domain_restriction", thm_def_domain_restriction),
-  ("thm_def_transfinite_approx", thm_def_transfinite_approx),
-  ("thm_def_transfinite_rec_graph", thm_def_transfinite_rec_graph),
-  ("thm_def_von_neumann_step_g", thm_def_von_neumann_step_g),
+  ("def_domain_restriction_instance", def_domain_restriction_instance),
+  ("def_transfinite_approx_instance", def_transfinite_approx_instance),
+  ("def_transfinite_rec_graph_instance", def_transfinite_rec_graph_instance),
+  ("def_von_neumann_step_g_instance", def_von_neumann_step_g_instance),
   ("thm_in_restrict_iff", thm_in_restrict_iff),
   ("thm_restrict_subclass", thm_restrict_subclass),
   ("thm_restrict_mono", thm_restrict_mono),
