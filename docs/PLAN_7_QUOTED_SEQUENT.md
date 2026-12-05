@@ -73,4 +73,6 @@ with concrete formulas, so they show `‹…›` on every slot and change in not
 - After each step: `tools/verify_kernels.sh` fast. At the end: `--full`, run detached.
 - No entry may lose its proof (`theory_db.json`: `status`, `prf_constructor`).
 - No `⊢`-slot letter may be stored `@Fm` afterwards: the five entries above show
-  `@Fm.Expression`. A gate test asserts this on the generated report.
+  `@Fm.Expression`. `tools/check_references.py` (check 5) asserts this on the generated report;
+  it runs after the export in `tools/regen_site_detached.sh`, since `verify_kernels.sh` runs
+  before the report exists. Its unit test is in `tests/test_report_consistency.py`.

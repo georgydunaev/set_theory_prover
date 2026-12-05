@@ -33,6 +33,15 @@ class ReportConsistency(unittest.TestCase):
         self.assertIn('These results do not construct a global recursion witness.', source)
         self.assertIn('MKTD1 retains approximation and graph-agreement premises.', source)
 
+    def test_sequent_slot_letters_are_quoted(self):
+        # D1 (docs/PLAN_7_QUOTED_SEQUENT.md): a letter in a sequent slot is stored @Fm.Expression.
+        slots = checker.plain_slot_letters
+        self.assertEqual(slots('(\U0001d618,[]⊢[\U0001d6d7@Fm])'), ['[\U0001d6d7@Fm]'])
+        self.assertEqual(slots('(\U0001d618,[[a@Fm],⟦[b@Fm.Expression]⟧]⊢[c@Fm.Expression])'),
+                         ['[a@Fm]'])
+        self.assertEqual(slots('(\U0001d618,[G@Ctx.Expression]⊢[c@Fm.Expression])'), [])
+        self.assertEqual(slots('([P@Fm]∧(\U0001d618,[]⊢⟦[P@Fm.Expression]⟧))'), [])
+
 
 if __name__ == '__main__':
     unittest.main()

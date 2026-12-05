@@ -17,6 +17,9 @@ Checks, for every file scanned:
   4. (book chapters only, foundations #8123) every catalogue entry named in a chapter shows its
      exported statement there with \\kernelstmt{Name}, unless the chapter says why not in a
      comment line "% no-kernelstmt: Name -- reason".
+  5. (the report itself, D1, docs/PLAN_7_QUOTED_SEQUENT.md) no slot of a sequent, hypothesis or
+     conclusion, holds a letter stored @Fm in an entry's kernel_ast_unicode: every slot holds an
+     object of type Fm, so a letter there is stored @Fm.Expression.
 
 Usage:  python3 tools/check_references.py [--quiet]      exit 1 if anything is flagged
 """
@@ -148,6 +151,63 @@ def check_file(path, byname, known, book_chapter=False):
     return sorted(set(issues))
 
 
+def _match(s, i, step):
+    """Index of the bracket matching the one at s[i]; step +1 scans right from '[', -1 left from ']'."""
+    depth = 0
+    while 0 <= i < len(s):
+        if s[i] == "[":
+            depth += step
+        elif s[i] == "]":
+            depth -= step
+        if depth == 0:
+            return i
+        i += step
+    return None
+
+
+def _top_items(body):
+    """The top-level comma-separated items of a bracket list body."""
+    items, depth, start = [], 0, 0
+    for i, c in enumerate(body):
+        if c in "[(\u27e6":
+            depth += 1
+        elif c in "])\u27e7":
+            depth -= 1
+        elif c == "," and depth == 0:
+            items.append(body[start:i])
+            start = i + 1
+    items.append(body[start:])
+    return [x for x in items if x]
+
+
+LETTER_AT_FM = re.compile(r"^\[[^\[\]@]+@Fm\]$")
+
+
+def plain_slot_letters(ast):
+    """Slots of the sequents in a kernel_ast_unicode string that hold a letter stored @Fm (check 5)."""
+    bad = []
+    for m in re.finditer("\u22a2", ast):
+        k = m.start()
+        if k + 1 < len(ast) and ast[k + 1] == "[":
+            j = _match(ast, k + 1, 1)
+            if j is not None and LETTER_AT_FM.match(ast[k + 1:j + 1]):
+                bad.append(ast[k + 1:j + 1])
+        if k > 0 and ast[k - 1] == "]":
+            j = _match(ast, k - 1, -1)
+            if j is not None:
+                bad += [x for x in _top_items(ast[j + 1:k - 1]) if LETTER_AT_FM.match(x)]
+    return bad
+
+
+def check_report_slots(es):
+    issues = []
+    for e in es:
+        for slot in plain_slot_letters(e.get("kernel_ast_unicode") or ""):
+            issues.append("%s (%s): sequent slot %s is stored @Fm, not @Fm.Expression"
+                          % (e.get("num"), e.get("name"), slot))
+    return sorted(set(issues))
+
+
 def main():
     quiet = "--quiet" in sys.argv
     # Names/statuses alone cannot detect an old formula with the same identifier.
@@ -170,7 +230,12 @@ def main():
         ("georgydunaev.github.io", site_files("georgydunaev.github.io")),
         ("set_theory_prover docs", stp_docs()),
     ]
-    total = 0
+    slots = check_report_slots(es)
+    total = len(slots)
+    print("%-55s %4d entries, %3d issues" % ("generated report (sequent slots, D1)", len(es), total))
+    if not quiet:
+        for msg in slots:
+            print("  " + msg)
     for label, files in groups:
         book = label.startswith("foundations")
         found = [(f, check_file(f, byname, known,
