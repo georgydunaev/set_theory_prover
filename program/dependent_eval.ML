@@ -632,6 +632,14 @@ struct
           andP (App (Const "Set", m),
             orP (orP (hdr tag1, tagged (v 1) tag1), orP (hdr tag2, tagged (v 2) tag2)))
         end),
+      (* [WHY] #8114: the projections of MKTD1 (DefFirstProjection, DefSecondProjection,
+         types/type_former_models.ML): pr_i(L) = {a | {{{{a}}}, i} in L}. *)
+      DefMember ("DunaevPr1", 1, andP (App (Const "Set", m),
+        inT (App (App (Const "UPair", App (Const "Singleton", App (Const "Singleton", App (Const "Singleton", m)))),
+                  App (Const "Singleton", Const "EmptySet"))) (v 1))),
+      DefMember ("DunaevPr2", 1, andP (App (Const "Set", m),
+        inT (App (App (Const "UPair", App (Const "Singleton", App (Const "Singleton", App (Const "Singleton", m)))),
+                  App (App (Const "UPair", Const "EmptySet"), App (Const "Singleton", Const "EmptySet")))) (v 1))),
       DefPred ("Set", 1, existsP ("Y", TClass, inT (v 1) (Var "Y"))),
       DefPred ("Proper", 1, impl (App (Const "Set", v 1), Const "False")),
       DefPred ("Subset", 2, Pi ("z", TClass, impl (inT (Var "z") (v 1), inT (Var "z") (v 2)))),
