@@ -4673,8 +4673,8 @@ struct
     fun upR a b h = App (App (App (#proofProgram thm_73_upair_right_in, a), b), h)
     (* w in {p, q} -> w = p \/ w = q *)
     fun upCases p q w h = Snd (App (Fst (App (App (App (#proofProgram thm_61_upair_def, p), q), w)), h))
-    fun orElim o goal (na, ta, fa) (nb, tb, fb) =
-      App (App (App (o, goal), Lam (na, ta, fa)), Lam (nb, tb, fb))
+    fun orElim ov goal (na, ta, fa) (nb, tb, fb) =
+      App (App (App (ov, goal), Lam (na, ta, fa)), Lam (nb, tb, fb))
     fun orL a b pa = Lam ("C", TProp, Lam ("l", Impl a (Var "C"), Lam ("r", Impl b (Var "C"), App (Var "l", pa))))
     fun orR a b pb = Lam ("C", TProp, Lam ("l", Impl a (Var "C"), Lam ("r", Impl b (Var "C"), App (Var "r", pb))))
     (* y in x, x = 0 -> False *)
