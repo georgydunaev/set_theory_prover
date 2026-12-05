@@ -2618,6 +2618,7 @@ val _ = PolyML.use "types/union_from_tarski.ML";
 val _ = PolyML.use "types/conditional_from_comprehension.ML";
 val _ = PolyML.use "types/universe_definitions.ML";
 val _ = PolyML.use "types/eq_subst.ML";
+val _ = PolyML.use "types/type_conditionals.ML";
 val _ = PolyML.use "types/guarded_definitions.ML";
 val _ = PolyML.use "types/let_subst.ML";
 val _ = PolyML.use "types/seq_kit.ML";

@@ -274,7 +274,11 @@ renamed away. So on object-level statements the conditional adds nothing to the 
 quotation the conditional is a node of syntax and is not replaced; its value under $\mathsf{eval}$
 is given by the clause: $\mathsf{if}\ \varphi\ \mathsf{then}\ e\ \mathsf{else}\ e'$ denotes the
 value of $e$ when $\varphi$ is true and the value of $e'$ otherwise, and $c(\varphi,A,B)$ has the
-same value. The conditionals over types, 3.23 and 3.24, are not covered by this argument.
+same value. The conditionals over types, 3.23 and 3.24, are instances: a type is a class and
+$\mathsf{Bool}=\{\top,\bot\}$, so 3.23 is the pair of laws for $\varphi=\top$ and $\varphi=\bot$, and
+3.24 says that $\mathsf{if}\ \top\ \mathsf{then}\ x\ \mathsf{else}\ y\in\mathsf{if}\ \top\
+\mathsf{then}\ X\ \mathsf{else}\ Y$ when $x\in X$, and likewise for $\bot$ (kernel proofs since
+2026-12-05, \code{types/type\_conditionals.ML}).
 
 The kernel follows this exactly (decided 2026-12-04, former departure D12). Its rule
 $\mathsf{IfDef}$ gives $(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)=c(\varphi,A,B)$
@@ -287,7 +291,7 @@ $\mathsf{IfDef}$, like every definition, adds nothing new is the general argumen
 definitions, which is not yet written (AstraTasks ASTRA-04).
 
 Some statements are postulated without a kernel derivation and are marked so on every entry that
-depends on them: the reflective schemata 4.01--4.06, the conditionals 3.22--3.24, and the theorems
+depends on them: the reflective schemata 4.01--4.06, the reflective conditional schema 3.22, and the theorems
 of L\"ob (5.01) and G\"odel (5.02).
 
 \subsection{Reflection}\label{sec:reflection}
@@ -457,8 +461,8 @@ $|V_\kappa|=\kappa$. One line per row of the table of Section~\ref{sec:axioms}:
 No row needs a further hypothesis. Limitation of size and the universe rows use that $\kappa$
 (or $\mu$) is regular and a strong limit; the Tarski row also needs the inaccessibles below
 $\kappa$; the other rows need only that $\kappa$ is a limit ordinal above $\omega$. Limitation of size,
-cardinal order and global choice use AC in the metatheory. The postulated statements outside the table (the type
-conditionals 3.23 and 3.24, the reflective schemata 4.01--4.06, 5.01 and 5.02) are not axioms of
+cardinal order and global choice use AC in the metatheory. The postulated statements outside the table (the reflective
+conditional schema 3.22, the reflective schemata 4.01--4.06, 5.01 and 5.02) are not axioms of
 $\T$ and belong to item 1.
 \item \textbf{Conditional relative-consistency programme.} If 1 and 2 are proved,
 consistency of the stated metatheory would imply that the calculus does not

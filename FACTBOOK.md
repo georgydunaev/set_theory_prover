@@ -154,7 +154,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
     (`v_universe_thm_proof`), and no proof uses `VUniverseAx`.
 - **Unchecked postulates.** `KernelDefinitions.new_general_definition` emits a closed body as a
   theorem without any conservativity check, so it is an axiom in all but name. Only the names in
-  `general_definition_allowlist` (`06_definitions.ML`) may use it: the conditionals 3.22–3.24,
+  `general_definition_allowlist` (`06_definitions.ML`) may use it: the reflective conditional schema 3.22,
   the reflective principles 4.01–4.06, and `ThmLoeb` and
   `ThmSecondIncompleteness` (5.01, 5.02, postulated, not derived). Generated reports mark them
   "Postulated (Unchecked Kernel Schema, Not Derived)". Each certificate retains its canonical

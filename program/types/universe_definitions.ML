@@ -122,51 +122,8 @@ val def_class_conditional_cert : KernelDefinitions.def_cert =
 fun class_if_then_else_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_class_conditional_cert;
 
-(* 3.23 DefSimpleConditional:
-   Polymorphic non-dependent conditional over Type *)
-val def_simple_conditional_cert : KernelDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    KernelDefinitions.new_general_definition {
-      name = "DefSimpleConditional",
-      bound_vars = [LVariable_id vA, LVariable_id vB],
-      body = fn [LVariable_id gA, LVariable_id gB] =>
-        Fora (TyVariable_id (gA, TClass))
-          (Fora (TyVariable_id (gB, TClass))
-            (EInject (HP (TpAnd (
-              EInject (HPEq (EIf (Top, EVar gA, EVar gB), EVar gA)),
-              EInject (HPEq (EIf (Bot, EVar gA, EVar gB), EVar gB))
-            )))))
-       | _ => raise (excErr "DefSimpleConditional: bound_vars mismatch")
-    }
-  end;
-
-fun simple_if_then_else_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_simple_conditional_cert;
-
-(* 3.24 DefDependentConditional:
-   Dependent conditional over (Bool -> Type) *)
-val def_dependent_conditional_cert : KernelDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    KernelDefinitions.new_general_definition {
-      name = "DefDependentConditional",
-      bound_vars = [LVariable_id vA, LVariable_id vB],
-      body = fn [LVariable_id gA, LVariable_id gB] =>
-        Fora (TyVariable_id (gA, TClass))
-          (Fora (TyVariable_id (gB, TClass))
-            (EInject (HP (TpAnd (
-              EInject (HPEq (EIf (Top, EVar gA, EVar gB), EVar gA)),
-              EInject (HPEq (EIf (Bot, EVar gA, EVar gB), EVar gB))
-            )))))
-       | _ => raise (excErr "DefDependentConditional: bound_vars mismatch")
-    }
-  end;
-
-fun dependent_if_then_else_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_dependent_conditional_cert;
+(* 3.23 DefSimpleConditional and 3.24 DefDependentConditional are theorems derived from rule
+   IfDef since 2026-12-05 (#8183): types/type_conditionals.ML. *)
 
 
 fun value_def_entry_fm () : Truth.Expression =

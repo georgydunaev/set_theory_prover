@@ -142,13 +142,16 @@ Four let and substitution constructs
 Conditionals
   IF φ THEN A ELSE B FI on classes (DefClassConditional), a polymorphic conditional over types
   (DefSimpleConditional) and a dependent conditional (DefDependentConditional); kernel axioms
-  IfTrueAx and IfFalseAx. Kind N. Status: experimental; the three entries are unchecked
-  postulates. The class conditional with object-level arguments is part of the core since
+  IfTrueAx and IfFalseAx. Kind N. Status: experimental for the reflective schema 3.22, which
+  is an unchecked postulate. The class conditional with object-level arguments is part of the core since
   2026-12-04 (D12): the kernel rule IfDef defines it as {x | (φ ∧ x ∈ A) ∨ (¬φ ∧ x ∈ B)} (kind D),
   and the library derives the two laws from it (types/conditional_from_comprehension.ML;
   docs/models/mktd1_model.tex, "Conditionals are eliminable"). The axioms IfTrueAx and IfFalseAx
-  stay in the kernel, used by no proof. Still experimental: the conditionals over types (3.23,
-  3.24) and the reflective schema 3.22.
+  stay in the kernel, used by no proof. The conditionals over types are core theorems since
+  2026-12-05 (#8183): in MKTD1 a type is a class and Bool is {⊤, ⊥}, so 3.23 states the two
+  computation rules IF ⊤/⊥ THEN A ELSE B FI = A/B and 3.24 that the selected element lies in
+  the selected type; both are derived from IfDef (types/type_conditionals.ML). Still
+  experimental: the reflective schema 3.22.
 
 Binders "at most one" and "exactly one"
   ∃≤1x. φ and ∃!x. φ as defined binders: binder definitions DefAtMostOne and DefExistsUnique,

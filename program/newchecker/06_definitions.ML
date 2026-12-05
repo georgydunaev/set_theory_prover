@@ -758,8 +758,9 @@ struct
      effect of loading a theory file.  Every name below is an UNCHECKED POSTULATE of the
      MKTD1-theory; reports must not call the corresponding entries "verified". *)
   val general_definition_allowlist : string list =
-    [ (* conditionals 3.22-3.24 (3.23/3.24 also follow from IfTrueAx/IfFalseAx) *)
-      "DefClassConditional", "DefSimpleConditional", "DefDependentConditional",
+    [ (* conditional 3.22; 3.23 / 3.24 left this list on 2026-12-05 (#8183): they are theorems
+         derived from rule IfDef (types/type_conditionals.ML) *)
+      "DefClassConditional",
       (* 3.38 ThmSigmaModel and 3.39 ThmPiPredicateModel left this list on 2026-11-28: they are
          object-level theorems (types/family_models.ML, universe_definitions.ML section 14). *)
       (* reflective principles 4.01-4.06 *)
