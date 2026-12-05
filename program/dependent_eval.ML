@@ -615,6 +615,23 @@ struct
       (* [WHY] M1: the class pair is the Dunaev pair, as in MKTD1 (3.76); before 2026-12-03 eval
          rewrote it silently. *)
       DefOperator ("Pair", 2, dp (v 1) (v 2)),
+      (* [WHY] #8114: the Dunaev pair of MKTD1 3.76, (A, B) = mark(A, 1) u mark(B, 2), with
+         mark(A, n) = {{0, n}} u {{{{{a}}}, n} | a in A} (3.51) and tags 1 = {0}, 2 = {0, {0}}.
+         Its members are the two headers and the tagged elements of A and of B. *)
+      DefMember ("DunaevPair", 2,
+        let
+          val e0 = Const "EmptySet"
+          fun sng t = App (Const "Singleton", t)
+          fun up a b = App (App (Const "UPair", a), b)
+          val tag1 = sng e0
+          val tag2 = up e0 (sng e0)
+          fun hdr n = Id (TClass, m, up e0 n)
+          fun tagged cls n = existsP ("a", TClass,
+            andP (inT (Var "a") cls, Id (TClass, m, up (sng (sng (sng (Var "a")))) n)))
+        in
+          andP (App (Const "Set", m),
+            orP (orP (hdr tag1, tagged (v 1) tag1), orP (hdr tag2, tagged (v 2) tag2)))
+        end),
       DefPred ("Set", 1, existsP ("Y", TClass, inT (v 1) (Var "Y"))),
       DefPred ("Proper", 1, impl (App (Const "Set", v 1), Const "False")),
       DefPred ("Subset", 2, Pi ("z", TClass, impl (inT (Var "z") (v 1), inT (Var "z") (v 2)))),
