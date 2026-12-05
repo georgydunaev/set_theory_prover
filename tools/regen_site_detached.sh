@@ -149,7 +149,9 @@ fi
 SHORT="${SRC}"
 
 status "RUNNING gate (${MODE}) on ${SHORT}"
-timeout 900 bash "${S}/tools/verify_kernels.sh" "${MODE}" || finish "FAIL gate" 1
+# [WHY] #8189: --full also runs the slow unit tests (step 7, about 9 min) after the full load.
+GATE_LIMIT=900; [ "${MODE}" = "--full" ] && GATE_LIMIT=1800
+timeout "${GATE_LIMIT}" bash "${S}/tools/verify_kernels.sh" "${MODE}" || finish "FAIL gate" 1
 
 status "RUNNING export on ${SHORT}"
 (cd "${S}/program" && timeout 900 poly -q --maxheap 3300 --use export_theory_db.ML </dev/null) \
