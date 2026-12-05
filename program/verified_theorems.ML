@@ -4312,6 +4312,45 @@ struct
       end
   }
 
+  (* 240. #8157 empty-domain regression for the function-graph product PiGraph:
+          forall B. (forall x. x in Dom(B) -> False) -> EmptySet in PiGraph(B).
+          (The pointwise PiModel admits every set on an empty domain; PiGraph admits the empty
+          graph, which is pure, total and single-valued vacuously.) *)
+  val thm_240_pigraph_empty_domain : TheoremRecord =
+    let
+      val b = Var "B"
+      fun dom t = App (Const "Dom", t)
+      fun valOf f x = App (App (Const "ValOf", f), x)
+      fun dp x y = App (App (Const "DunaevPair", x), y)
+      val noDom = Forall "x" TClass (Impl (In (Var "x") (dom b)) (Const "False"))
+      fun noElem z h = App (App (Const "ax_empty_no_elements", z), h)
+      fun exFalso prop h = App (App (Const "ax_false_elim", prop), h)
+      val pureGoal =
+        Exists "x" TClass (Exists "y" TClass
+          (And (Id (TClass, Var "p", dp (Var "x") (Var "y")))
+               (And (In (Var "x") (dom b)) (In (Var "y") (valOf b (Var "x"))))))
+      val totalGoal = Exists "y" TClass (In (dp (Var "x") (Var "y")) EmptySet)
+    in {
+      id = 240,
+      name = "thm_pigraph_empty_domain",
+      statement =
+        Forall "B" TClass (Impl noDom (In EmptySet (App (Const "PiGraph", b)))),
+      proofProgram =
+        Lam ("B", TClass,
+          Lam ("hNoDom", noDom,
+            Pair (Const "ax_empty_set",
+              Pair (Lam ("p", TClass, Lam ("hp", In (Var "p") EmptySet,
+                      exFalso pureGoal (noElem (Var "p") (Var "hp")))),
+                Pair (Lam ("x", TClass, Lam ("hx", In (Var "x") (dom b),
+                        exFalso totalGoal (App (App (Var "hNoDom", Var "x"), Var "hx")))),
+                  (* Func(EmptySet): forall x y z. ((x,y) in 0 /\ (x,z) in 0) -> y = z *)
+                  Lam ("x", TClass, Lam ("y", TClass, Lam ("z", TClass,
+                    Lam ("h", And (In (dp (Var "x") (Var "y")) EmptySet)
+                                  (In (dp (Var "x") (Var "z")) EmptySet),
+                      exFalso (Id (TClass, Var "y", Var "z"))
+                        (noElem (dp (Var "x") (Var "y")) (Fst (Var "h")))))))))))))
+    } end
+
   (* Complete table of the theorem records (count: docs/MKTD2_AXIOM_FOOTPRINT.txt) *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
@@ -4505,7 +4544,8 @@ struct
     thm_impl_trans_three,
     thm_and_right_impl,
     thm_impl_and_intro_then_rule,
-    thm_modus_ponens_and
+    thm_modus_ponens_and,
+    thm_240_pigraph_empty_domain
   ]
 
   (* Verification Result Datatype *)
