@@ -697,9 +697,12 @@ sum's witness projection.
 \begin{enumerate}[label=\textbf{M\arabic*.},leftmargin=*]
 \item[\textbf{M1.}] \textbf{Definitions are a table, but bodies are fixed in the kernel source.}
 Conversion unfolds a constant only through \code{DependentEval.definitionTable}: predicate
-definitions $c\,\vec x := t$ (\code{Set}, \code{Proper}, \code{Subset}, \code{Ord}, \code{Func},
-\code{Card}) and membership definitions $z\in c\,\vec x := t$ ($\emptyset$, $V$, $\omega$, the
-binary and unary unions and intersections, singletons, pairs, domain, guarded family evaluation, restriction, $\Sigma$/$\Pi$ models,
+definitions $c\,\vec x := t$ (\code{Set}, \code{Proper}, \code{Subset}, \code{Trans}, \code{Ord},
+\code{Ind}, \code{Func}, \code{Card}, \code{CardLessEq}), operator definitions (\code{Pair},
+\code{SuccOrd}, \code{CardOf}) and membership definitions $z\in c\,\vec x := t$ ($\emptyset$, $V$,
+$\omega$, $\mathrm{On}$, the binary and unary unions and intersections, singletons, unordered
+pairs, the Dunaev pair and its two projections, domain, guarded family evaluation, restriction,
+the $\Sigma$ model, the pointwise \code{PiModel} and the graph product \code{PiGraph},
 \code{SubstVar}). Each body is checked at load time to be a proposition when its parameters
 are classes, and the axiom footprint lists, for every definition, the records whose check
 unfolds it. \code{Set} and \code{Card} unfold to the impredicative $\exists$, so no definition
