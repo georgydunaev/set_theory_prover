@@ -4416,6 +4416,52 @@ struct
             Pair (Var "hs", Pair (Var "hp", Pair (Var "ht", Var "hf")))))))))
     } end
 
+  (* 244. #8157 PiGraph value law: a pair (a, b)_D in a member f of PiGraph(B) has a in Dom(B)
+          and b in B(a).  Purity gives (a, b)_D = (x1, y1)_D with x1 in Dom(B), y1 in B(x1);
+          injectivity (record 64) and transport carry this back to a and b. *)
+  val thm_244_pigraph_value : TheoremRecord =
+    let
+      val bB = Var "B"
+      val f = Var "f"
+      val a = Var "a"
+      val b = Var "b"
+      fun dom t = App (Const "Dom", t)
+      fun valOf g x = App (App (Const "ValOf", g), x)
+      fun dp x y = App (App (Const "DunaevPair", x), y)
+      val memb = In f (App (Const "PiGraph", bB))
+      val goal = And (In a (dom bB)) (In b (valOf bB a))
+      fun body x1 y1 = And (Id (TClass, dp a b, dp x1 y1))
+                           (And (In x1 (dom bB)) (In y1 (valOf bB x1)))
+      val x1 = Var "x1"
+      val y1 = Var "y1"
+      val sym = equalityProof "ax_eq_sym"
+      val inj = App (App (App (App (App (#proofProgram thm_64_dunaev_pair_injectivity, a), b), x1), y1),
+                     Fst (Var "e2"))
+      val ax = App (App (App (sym, a), x1), Fst inj)      (* x1 = a *)
+      val by = App (App (App (sym, b), y1), Snd inj)      (* y1 = b *)
+      val aInDom =
+        Transport (TClass, Lam ("w", TClass, In (Var "w") (dom bB)), x1, a, ax, Fst (Snd (Var "e2")))
+      val bInVx1 =
+        Transport (TClass, Lam ("w", TClass, In (Var "w") (valOf bB x1)), y1, b, by, Snd (Snd (Var "e2")))
+      val bInVa =
+        Transport (TClass, Lam ("w", TClass, In b (valOf bB (Var "w"))), x1, a, ax, bInVx1)
+      val pureAt = App (App (Fst (Snd (Var "h")), dp a b), Var "hab")
+    in {
+      id = 244,
+      name = "thm_pigraph_value",
+      statement =
+        Forall "B" TClass (Forall "f" TClass (Forall "a" TClass (Forall "b" TClass
+          (Impl memb (Impl (In (dp a b) f) goal))))),
+      proofProgram =
+        Lam ("B", TClass, Lam ("f", TClass, Lam ("a", TClass, Lam ("b", TClass,
+          Lam ("h", memb, Lam ("hab", In (dp a b) f,
+            App (App (pureAt, goal),
+              Lam ("x1", TClass, Lam ("e1", Exists "y" TClass (body x1 (Var "y")),
+                App (App (Var "e1", goal),
+                  Lam ("y1", TClass, Lam ("e2", body x1 y1,
+                    Pair (aInDom, bInVa)))))))))))))
+    } end
+
   (* Complete table of the theorem records (count: docs/MKTD2_AXIOM_FOOTPRINT.txt) *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
@@ -4613,7 +4659,8 @@ struct
     thm_240_pigraph_empty_domain,
     thm_241_pigraph_set_func,
     thm_242_pigraph_total,
-    thm_243_pigraph_intro
+    thm_243_pigraph_intro,
+    thm_244_pigraph_value
   ]
 
   (* Verification Result Datatype *)
