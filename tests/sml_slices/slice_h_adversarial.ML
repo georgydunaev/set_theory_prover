@@ -40,7 +40,7 @@ struct
   val z = CEVar vz
   fun lo c = EInject (HLO (VClass c))
   fun inF a b = EInject (HP (TpIn (a, b)))
-  fun ctx1 f = Ctx_EQuote (XCtx [f])
+  fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
   val ectx = Ctx_EQuote (XCtx [])
   fun exisC v f = Exis (TyVariable_id (v, TClass)) f
   fun foraC v f = Fora (TyVariable_id (v, TClass)) f

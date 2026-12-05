@@ -1613,7 +1613,7 @@ fun
   Ctx_dStr (dsz:dStr.state) (xGamma : Ctx) =
     case xGamma of
       (XCtx gamma) =>
-        ("["^ (String.concatWith ";" (List.map (Truth.Expression.dStr ((***!aqreset!***) (dsz:dStr.state))) gamma) )^"]")
+        ("["^ (String.concatWith ";" (List.map (Truth.Expression.Expression.dStr (dsz:dStr.state)) gamma) )^"]")
 
 fun
   Ctx_dStr2 (dsz:dStr.state) (xGamma : Ctx) =
@@ -1622,17 +1622,7 @@ fun
         (
     "["
   ^ (String.concatWith ";" 
-      (List.map 
-      (
-        fn te =>
-        (
-        Truth.Expression.Expression.dStr 
-        ( (dsz:dStr.state))
-          (EInject (HQuote        
-            te
-          ))
-        )
-      ) gamma) )
+      (List.map (Truth.Expression.Expression.dStr (dsz:dStr.state)) gamma) )
   ^ "]" 
          )
 
@@ -1707,7 +1697,7 @@ fun
     ^ ","
     ^ (Ctx.Expression.dStr (dsz:dStr.state) tc)
     ^ sDerives 
-    ^ (Truth.Expression.dStr (dsz:dStr.state) tf)
+    ^ (Truth.Expression.Expression.dStr (dsz:dStr.state) tf)
   )
    )
 (* )^")" *)

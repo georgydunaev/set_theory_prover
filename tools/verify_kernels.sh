@@ -352,7 +352,7 @@ FAST_TESTS="test_cakeml_compatibility test_cakeml_subset test_cli_process test_d
   test_run_ml_safe test_soundness_audit test_two_variants_and_bridge test_verified_theorems"
 SLOW_TESTS="test_hol_definitions test_nbg_function_spaces test_nbg_orders test_nbg_ordinal_arithmetic
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_obelisk_cli
-  test_true_vs_false_mk_statements"
+  test_true_vs_false_mk_statements test_uncertain_bugs_regression"
 run_tests() {  # run_tests <log> <test>...: every test must pass; the log names the failures
   local log="$1" t rc=0; shift
   : > "${log}"

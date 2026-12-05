@@ -267,6 +267,12 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
   about syntax or derivability. Every formula, object-level or reflective, has metalevel 1. The
   same holds for class terms (`Class₀`). Comprehension, definitions and quantifier instances take
   only stratum 0 (section 3); the proposal #8104 numbers the strata `Fm₀, Fm₁, …`.
+- **Sequent slots** (D1, operator 2026-12-05, `docs/PLAN_7_QUOTED_SEQUENT.md`). In an MKTD1
+  sequent `(T, Γ ⊢ φ)` every slot, each hypothesis of `Γ` and the conclusion, holds an object
+  `: Fm`, stored `@ Fm.Expression` (SML `Truth.Expression.Expression`). A concrete formula is
+  written quoted, `(𝘍, [‹x ∈ y›] ⊢ ‹x ∈ y›)`; a letter `𝛙 : Fm` stands bare, `(𝘍, [𝛙] ⊢ 𝛙)`; a
+  truth value `b : Bool` is quoted, `‹b›`. The rules unquote a slot (`Fm_Unquote`) only where
+  they build a formula from its parts.
 - **Judgements** such as `(t : X)`, `(x : Variable)`, `(𝛗 : Fm)` are not formulas; they speak about
   expressions of metalevel 1 and are themselves at metalevel 2. Side conditions such as
   `FFI(t, x, 𝛗)` and `NFV(X, x, 𝛃)` are reflective formulas (metalevel 1, stratum above 0).

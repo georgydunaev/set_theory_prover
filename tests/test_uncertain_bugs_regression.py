@@ -283,10 +283,10 @@ val _ = OS.FileSys.chDir old_dir;
 val fTop = EInject (HP TpTop);
 val fBot = EInject (HP TpBot);
 val eq_empty_empty = Ctx_eq (XCtx []) (XCtx []);
-val eq_empty_singleton = Ctx_eq (XCtx []) (XCtx [fTop]);
-val eq_singleton_empty = Ctx_eq (XCtx [fTop]) (XCtx []);
-val eq_singleton_same = Ctx_eq (XCtx [fTop]) (XCtx [fTop]);
-val eq_singleton_diff = Ctx_eq (XCtx [fTop]) (XCtx [fBot]);
+val eq_empty_singleton = Ctx_eq (XCtx []) (XCtx_of_formulas [fTop]);
+val eq_singleton_empty = Ctx_eq (XCtx_of_formulas [fTop]) (XCtx []);
+val eq_singleton_same = Ctx_eq (XCtx_of_formulas [fTop]) (XCtx_of_formulas [fTop]);
+val eq_singleton_diff = Ctx_eq (XCtx_of_formulas [fTop]) (XCtx_of_formulas [fBot]);
 val _ = if eq_empty_empty andalso (not eq_empty_singleton) andalso (not eq_singleton_empty) andalso eq_singleton_same andalso (not eq_singleton_diff) then
   print "CTX_EQ_SOUND_OK\\n"
 else

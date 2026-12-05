@@ -104,7 +104,7 @@ val def_class_conditional_cert : KernelDefinitions.def_cert =
           val v_notin_FV_psi = EInject (HP (TpNeg (EInject (HP (TpIFV (EVar gv, EInject (HLT (VFm (EVar gpsi)))))))))
           val eq_stmt = EInject (HPEq (ant, kon))
           val localctx = EVar gGamma
-          val holds_stmt = Holds (EInject (HA (ApStmt (Wau, localctx, eq_stmt))))
+          val holds_stmt = Holds (EInject (HA (ApStmt (Wau, localctx, Fm_EQuote eq_stmt))))
           val body_fm = Impl v_notin_FV_psi holds_stmt
         in
           Fora (TyVariable_id (gGamma, TCtx)) (
@@ -647,7 +647,7 @@ val def_meta_instantiation_cert : KernelDefinitions.def_cert =
             Holds (EInject (HA (ApStmt (
               Wau,
               EAnti (EVar gG),
-              (
+              Fm_EQuote (
                 Impl
                   (Fora (TyVariable_id (IVariable_t (EVar gv), quantifiertypeA)) (EAnti (EVar gphi)))
                   (ESubst (
@@ -689,9 +689,9 @@ val def_meta_generalisation_cert : KernelDefinitions.def_cert =
               )))
             )))
           val f001 =
-            Holds (EInject (HA (ApStmt (Wau, localctx, EAnti (EVar gphi))))) (* D1: 'phi : Fm' is a code; in a conclusion it is used through its antiquotation *)
+            Holds (EInject (HA (ApStmt (Wau, localctx, EVar gphi)))) (* D1 (PLAN_7): 'phi : Fm' stands bare in a slot *)
           val f002 =
-            Holds (EInject (HA (ApStmt (Wau, localctx, (
+            Holds (EInject (HA (ApStmt (Wau, localctx, Fm_EQuote (
               Fora (TyVariable_id (IVariable_t (EVar gv), EAnti (EVar gA))) (EAnti (EVar gphi))
             )))))
         in
@@ -740,11 +740,11 @@ val def_meta_conecessitation_cert : KernelDefinitions.def_cert =
           val localctx = EVar gGamma
           val inner_stmt =
             EInject (HP (TpHolds (
-              EInject (HA (ApStmt (EInject (HI IpFau), localctx, EAnti (EVar gphi)))) (* D1: 'phi : Fm' is a code; in a conclusion it is used through its antiquotation *)
+              EInject (HA (ApStmt (EInject (HI IpFau), localctx, EVar gphi))) (* D1 (PLAN_7): 'phi : Fm' stands bare in a slot *)
             )))
           val ant =
             EInject (HP (TpHolds (
-              EInject (HA (ApStmt (EInject (HI IpFau), empctx, inner_stmt)))
+              EInject (HA (ApStmt (EInject (HI IpFau), empctx, Fm_EQuote inner_stmt)))
             )))
           val kon = inner_stmt
         in
@@ -847,7 +847,7 @@ val def_exis_uniq_binder_cert : KernelDefinitions.def_cert =
         in
           Fora (TyVariable_id (gphi, TTruth_Expression))
             (EInject (HP (TpHolds (
-              EInject (HA (ApStmt (EInject (HI IpTau), empctx, f_iff_part)))
+              EInject (HA (ApStmt (EInject (HI IpTau), empctx, Fm_EQuote f_iff_part)))
             ))))
         end
        | _ => raise (excErr "DefExistsUniqueBinder: bound_vars mismatch")
@@ -890,7 +890,7 @@ val (
     val lvY = LVariable_id vY
     val lvU = LVariable_id vU
     fun lo_class c = EInject (HLO (VClass c))
-    fun ctx1 f = Ctx_EQuote (XCtx [f])
+    fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
     fun def_to_elim (th_iff: Thm) : Thm -> Thm =
       impl_to_infer (iff_elim_right_I th_iff)
     fun iff_intro_empty (A: Truth.Expression) (B: Truth.Expression) (th_ab: Thm) (th_ba: Thm) : Thm =
@@ -945,7 +945,7 @@ val (
     (* 3. (V Hereditary) *)
     val fm_X_sub_B = Sub ctX ctB
     val fm_X_in_V = In ctX eSets
-    val c_XB = Ctx_EQuote (XCtx [fm_X_sub_B, fm_B_in_V])
+    val c_XB = Ctx_EQuote (XCtx_of_formulas [fm_X_sub_B, fm_B_in_V])
     val h1 = InCtx (ctx1 fm_B_in_V) (Ident Fau fm_X_sub_B)
     val h2 = Weak (ctx1 fm_X_sub_B) (Ident Fau fm_B_in_V)
     val h3 = MP h2 (Weak c_XB (in_v_to_set_at ctB))
@@ -1226,7 +1226,7 @@ val (
         val th_impl = ImplR th_in_ctx
         val fm_impl =
           case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, f))) => f
+            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
           | _ => raise Fail "close_forall_u: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_impl) vU vU TClass th_impl
@@ -2398,7 +2398,7 @@ val (
         val th_impl = ImplR th_in_ctx
         val fm_impl =
           case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, f))) => f
+            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
           | _ => raise Fail "close_forall_A: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_impl) vA vA TClass th_impl
@@ -2592,7 +2592,7 @@ structure IncompletenessMKTD1Kernel = IncompletenessMKTD1KernelFn(
         val th_compr = ComprAx b_top
         val fm_compr =
           case Thm.Stmt_Expression th_compr of
-            EInject (HA (ApStmt (_, _, f))) => f
+            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
           | _ => raise Fail "build_sequent_4_06: unexpected statement"
       in
         ForaR (Fm_EQuote fm_compr) vx vx TClass th_compr
@@ -2734,7 +2734,7 @@ val (
     val lvY = LVariable_id vY
 
     fun lo_class c = EInject (HLO (VClass c))
-    fun ctx1 f = Ctx_EQuote (XCtx [f])
+    fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
     fun def_to_elim (th_iff: Thm) : Thm -> Thm =
       impl_to_infer (iff_elim_right_I th_iff)
     fun iff_intro_ctx (c: Ctx.Expression) (A: Truth.Expression) (B: Truth.Expression) (th_ab: Thm) (th_ba: Thm) : Thm =
@@ -2744,7 +2744,7 @@ val (
         val th_impl = ImplR th_in_ctx
         val fm_impl =
           case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, f))) => f
+            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
           | _ => raise Fail "close_forall: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_impl) v v TClass th_impl
@@ -2753,7 +2753,7 @@ val (
       let
         val fm_body =
           case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, f))) => f
+            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
           | _ => raise Fail "close_forall_direct: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_body) v v TClass th_body
@@ -2911,7 +2911,7 @@ val (
 
     (* 3.18 ThmOrdinalsIsOrdinal: (On transitive) and (On ordinal) *)
     val fm_B_in_On = In ctB eOn
-    val c_aB_On = Ctx_EQuote (XCtx [fm_a_in_B, fm_B_in_On])
+    val c_aB_On = Ctx_EQuote (XCtx_of_formulas [fm_a_in_B, fm_B_in_On])
     val th_aB_a_in_B = InCtx (ctx1 fm_B_in_On) (Ident Fau fm_a_in_B)
     val th_aB_B_in_On = Weak (ctx1 fm_a_in_B) (Ident Fau fm_B_in_On)
     val th_aB_B_ord =
@@ -3000,12 +3000,12 @@ val (
     val fm_B_tr = EInject (HPTrans ctB)
     val fm_AB_tr = And fm_A_tr fm_B_tr
     val fm_a_in_x = In cta ctx
-    val c_tr3 = Ctx_EQuote (XCtx [fm_a_in_x, fm_x_in_inter, fm_AB_tr])
-    val th_tr3_a_in_x = InCtx (Ctx_EQuote (XCtx [fm_x_in_inter, fm_AB_tr])) (Ident Fau fm_a_in_x)
+    val c_tr3 = Ctx_EQuote (XCtx_of_formulas [fm_a_in_x, fm_x_in_inter, fm_AB_tr])
+    val th_tr3_a_in_x = InCtx (Ctx_EQuote (XCtx_of_formulas [fm_x_in_inter, fm_AB_tr])) (Ident Fau fm_a_in_x)
     val th_tr3_x_in_inter =
       Weak (ctx1 fm_a_in_x) (InCtx (ctx1 fm_AB_tr) (Ident Fau fm_x_in_inter))
     val th_tr3_AB_tr =
-      Weak (Ctx_EQuote (XCtx [fm_a_in_x, fm_x_in_inter])) (Ident Fau fm_AB_tr)
+      Weak (Ctx_EQuote (XCtx_of_formulas [fm_a_in_x, fm_x_in_inter])) (Ident Fau fm_AB_tr)
     val th_tr3_A_tr = and_elim1_I th_tr3_AB_tr
     val th_tr3_B_tr = and_elim2_I th_tr3_AB_tr
     val th_tr3_x_in_A_and_B =
@@ -3036,7 +3036,7 @@ val (
         (Weak c_tr3 (bininter_iff_at ctA ctB cta))
         (AndR th_tr3_a_in_A th_tr3_a_in_B)
     val th_tr2_fa_a = close_forall va th_tr3_a_in_inter
-    val c_tr2 = Ctx_EQuote (XCtx [fm_x_in_inter, fm_AB_tr])
+    val c_tr2 = Ctx_EQuote (XCtx_of_formulas [fm_x_in_inter, fm_AB_tr])
     val th_tr2_x_sub_inter =
       def_to_intro
         (Weak c_tr2 (inst (lo_class eAB_inter) (inst (lo_class ctx) (Thm.SubDef lvX lvY lva))))
@@ -3058,7 +3058,7 @@ val (
       MP th_U_and_On_tr
          (Weak c_U_tr (inst (lo_class eOn) (inst (lo_class ctU) th_fa_bininter_transitive)))
     val fm_B_in_kappa = In ctB eKappa
-    val c_B_kappa = Ctx_EQuote (XCtx [fm_B_in_kappa, fm_U_tr])
+    val c_B_kappa = Ctx_EQuote (XCtx_of_formulas [fm_B_in_kappa, fm_U_tr])
     val th_Bk_in_kappa = InCtx c_U_tr (Ident Fau fm_B_in_kappa)
     val th_Bk_in_On =
       and_elim2_I (def_to_elim (Weak c_B_kappa (bininter_iff_at ctU eOn ctB)) th_Bk_in_kappa)
@@ -3103,7 +3103,7 @@ val (
         (Weak c_fnd (inst (lo_class ctU) (inst (lo_class ctx) (Thm.SubDef lvX lvY lva))))
         th_fnd_x_sub_U
 
-    val c_a_fnd = Ctx_EQuote (XCtx [fm_a_in_x, fm_fnd_hyp])
+    val c_a_fnd = Ctx_EQuote (XCtx_of_formulas [fm_a_in_x, fm_fnd_hyp])
     val th_af_a_in_x = InCtx c_fnd (Ident Fau fm_a_in_x)
     val th_af_a_in_U =
       MP th_af_a_in_x (Weak (ctx1 fm_a_in_x) (inst (lo_class cta) th_fnd_x_sub_U_unf))
@@ -3151,7 +3151,7 @@ val (
         (Weak c_U_univ (bininter_iff_at ctU eOn eEmptySet))
         (AndR th_u_emp_in_U th_u_emp_in_On)
     val fm_kappa_eq_emp = Eq eKappa eEmptySet
-    val c_keq = Ctx_EQuote (XCtx [fm_kappa_eq_emp, fm_U_univ])
+    val c_keq = Ctx_EQuote (XCtx_of_formulas [fm_kappa_eq_emp, fm_U_univ])
     val th_keq_eq = InCtx c_U_univ (Ident Fau fm_kappa_eq_emp)
     val th_lis_kappa_emp =
       inst (lo_class eEmptySet)
@@ -3315,7 +3315,7 @@ val (
     val fm_Y_sub_Z = Sub ctY ctZ
     val fm_sub_trans_hyp = And fm_X_sub_Y fm_Y_sub_Z
     val fm_a_in_X = In cta ctX
-    val c_st = Ctx_EQuote (XCtx [fm_a_in_X, fm_sub_trans_hyp])
+    val c_st = Ctx_EQuote (XCtx_of_formulas [fm_a_in_X, fm_sub_trans_hyp])
     val th_st_a_in_X = InCtx (ctx1 fm_sub_trans_hyp) (Ident Fau fm_a_in_X)
     val th_st_hyp = Weak (ctx1 fm_a_in_X) (Ident Fau fm_sub_trans_hyp)
     val th_st_XY_unf =
@@ -3346,7 +3346,7 @@ val (
     val th_ctx_x_eq_B_to_sub = and_elim1_I th_x_eq_B_unf
 
     (* Branch 1 of (B u {B}) transitive: [x in B, B ordinal] |- x c= (B u {B}) *)
-    val c_xB_Bord = Ctx_EQuote (XCtx [fm_x_in_B, fm_B_ord])
+    val c_xB_Bord = Ctx_EQuote (XCtx_of_formulas [fm_x_in_B, fm_B_ord])
     val th_b1_x_in_B = InCtx (ctx1 fm_B_ord) (Ident Fau fm_x_in_B)
     val th_b1_B_ord = Weak (ctx1 fm_x_in_B) (Ident Fau fm_B_ord)
     val th_b1_B_tr =
@@ -3360,7 +3360,7 @@ val (
          (Weak c_xB_Bord (inst (lo_class e_succ_B) (inst (lo_class ctB) (inst (lo_class ctx) th_fa_sub_trans))))
 
     (* Branch 2 of (B u {B}) transitive: [x in {B}, B ordinal] |- x c= (B u {B}) *)
-    val c_xsB_Bord = Ctx_EQuote (XCtx [fm_x_in_sng_B, fm_B_ord])
+    val c_xsB_Bord = Ctx_EQuote (XCtx_of_formulas [fm_x_in_sng_B, fm_B_ord])
     val th_b2_x_in_sng = InCtx (ctx1 fm_B_ord) (Ident Fau fm_x_in_sng_B)
     val th_b2_x_eq_B =
       MP th_b2_x_in_sng (Weak c_xsB_Bord (inst (lo_class ctx) th_fa_in_sng_B_to_eq))
@@ -3371,7 +3371,7 @@ val (
          (Weak c_xsB_Bord (inst (lo_class e_succ_B) (inst (lo_class ctB) (inst (lo_class ctx) th_fa_sub_trans))))
 
     val th_or_x_sub_succ = OrL th_b1_x_sub_succ th_b2_x_sub_succ
-    val c_xsucc_Bord = Ctx_EQuote (XCtx [fm_x_in_succ_B, fm_B_ord])
+    val c_xsucc_Bord = Ctx_EQuote (XCtx_of_formulas [fm_x_in_succ_B, fm_B_ord])
     val th_xs_in_succ = InCtx (ctx1 fm_B_ord) (Ident Fau fm_x_in_succ_B)
     val th_xs_or =
       MP th_xs_in_succ (Weak c_xsucc_Bord (inst (lo_class ctx) th_fa_in_succ_to_or))
@@ -3401,7 +3401,7 @@ val (
     val th_b2_B_tr_unf =
       def_to_elim (Weak c_xsB_Bord (inst (lo_class ctB) (Thm.TransDef lvA lvX))) th_b2_B_tr
     val fm_z_in_x = In ctz ctx
-    val c_z_xsB = Ctx_EQuote (XCtx [fm_z_in_x, fm_x_in_sng_B, fm_B_ord])
+    val c_z_xsB = Ctx_EQuote (XCtx_of_formulas [fm_z_in_x, fm_x_in_sng_B, fm_B_ord])
     val th_zx_z_in_x = InCtx c_xsB_Bord (Ident Fau fm_z_in_x)
     val th_zx_x_sub_B_unf =
       def_to_elim
@@ -3442,7 +3442,7 @@ val (
          (Weak c_a_set (inst (lo_class cta) (inst (lo_class cta) (PairSetAx lvA lvB))))
     val th_upair_aa_set_unf =
       def_to_elim (Weak c_a_set (inst (lo_class e_upair_aa) (Thm.SetDef lvX lvY))) th_pair_set_aa
-    val c_Y_aset = Ctx_EQuote (XCtx [In e_upair_aa ctY, fm_a_set])
+    val c_Y_aset = Ctx_EQuote (XCtx_of_formulas [In e_upair_aa ctY, fm_a_set])
     val th_Y_up_in_Y = InCtx c_a_set (Ident Fau (In e_upair_aa ctY))
     val th_Y_forall_W =
       MP (Weak (ctx1 (In e_upair_aa ctY)) (Weak c_a_set th_upair_aa_eq_sng_a))
@@ -3522,7 +3522,7 @@ val (
     (* Inclusion 1: [a set] |- (a u {a}) c= U({a, {a}}) *)
     val fm_x_in_a = In ctx cta
     val fm_x_in_succ_a = In ctx e_succ_a
-    val c_xa_aset = Ctx_EQuote (XCtx [fm_x_in_a, fm_a_set])
+    val c_xa_aset = Ctx_EQuote (XCtx_of_formulas [fm_x_in_a, fm_a_set])
     val th_xa_in_a = InCtx c_a_set (Ident Fau fm_x_in_a)
     val th_xa_x_set = in_to_set ctx cta th_xa_in_a
     val th_xa_a_in_pair = Weak (ctx1 fm_x_in_a) th_aset_a_in_pair
@@ -3534,7 +3534,7 @@ val (
         (Weak c_xa_aset th_x_in_uunion_iff_kappa)
         (def_to_intro (Weak c_xa_aset th_x_in_kappa_uunion_iff) (AndR th_xa_x_set th_xa_ex_y))
 
-    val c_xsng_aset = Ctx_EQuote (XCtx [fm_x_in_sng_a, fm_a_set])
+    val c_xsng_aset = Ctx_EQuote (XCtx_of_formulas [fm_x_in_sng_a, fm_a_set])
     val th_xsng_in_sng = InCtx c_a_set (Ident Fau fm_x_in_sng_a)
     val th_xsng_x_set = in_to_set ctx e_sng_a th_xsng_in_sng
     val th_xsng_sng_in_pair = Weak (ctx1 fm_x_in_sng_a) th_aset_sng_in_pair
@@ -3547,7 +3547,7 @@ val (
         (def_to_intro (Weak c_xsng_aset th_x_in_kappa_uunion_iff) (AndR th_xsng_x_set th_xsng_ex_y))
 
     val th_or_in_uunion = OrL th_xa_in_uunion th_xsng_in_uunion
-    val c_xsucc_aset = Ctx_EQuote (XCtx [fm_x_in_succ_a, fm_a_set])
+    val c_xsucc_aset = Ctx_EQuote (XCtx_of_formulas [fm_x_in_succ_a, fm_a_set])
     val th_xsa_in_succ = InCtx c_a_set (Ident Fau fm_x_in_succ_a)
     val th_xsa_or =
       MP th_xsa_in_succ
@@ -3576,7 +3576,7 @@ val (
     val th_x_in_kappa_bunion_a_iff = ComprAx b_bunion_a
 
     (* From [y = a, x in y] |- x in (a u {a}) *)
-    val c_yeqa_xy = Ctx_EQuote (XCtx [fm_y_eq_a, fm_x_in_y])
+    val c_yeqa_xy = Ctx_EQuote (XCtx_of_formulas [fm_y_eq_a, fm_x_in_y])
     val th_ya_eq = InCtx (ctx1 fm_x_in_y) (Ident Fau fm_y_eq_a)
     val th_ya_x_in_y = Weak (ctx1 fm_y_eq_a) (Ident Fau fm_x_in_y)
     val th_ya_x_set = in_to_set ctx cty th_ya_x_in_y
@@ -3591,7 +3591,7 @@ val (
         (def_to_intro (Weak c_yeqa_xy th_x_in_kappa_bunion_a_iff) (AndR th_ya_x_set th_ya_or))
 
     (* From [y = {a}, x in y] |- x in (a u {a}) *)
-    val c_yeqsng_xy = Ctx_EQuote (XCtx [fm_y_eq_sng, fm_x_in_y])
+    val c_yeqsng_xy = Ctx_EQuote (XCtx_of_formulas [fm_y_eq_sng, fm_x_in_y])
     val th_ys_eq = InCtx (ctx1 fm_x_in_y) (Ident Fau fm_y_eq_sng)
     val th_ys_x_in_y = Weak (ctx1 fm_y_eq_sng) (Ident Fau fm_x_in_y)
     val th_ys_x_set = in_to_set ctx cty th_ys_x_in_y
@@ -3686,7 +3686,7 @@ val (
       MP th_uuc_univ (Weak c_uuc (inst (lo_class ctU) th_step0_univ_emp))
     val th_uuc_kappa_neq_emp = and_elim2_I (and_elim2_I th_uuc_emp_all)
 
-    val c_Bk_uuc = Ctx_EQuote (XCtx [fm_B_in_kappa, fm_univ_and_uc])
+    val c_Bk_uuc = Ctx_EQuote (XCtx_of_formulas [fm_B_in_kappa, fm_univ_and_uc])
     val th_Bku_in_kappa = InCtx c_uuc (Ident Fau fm_B_in_kappa)
     val th_Bku_in_U_and_On =
       def_to_elim (Weak c_Bk_uuc (bininter_iff_at ctU eOn ctB)) th_Bku_in_kappa
@@ -3987,7 +3987,7 @@ val (
     val lvZ = LVariable_id vZ
 
     fun lo_class c = EInject (HLO (VClass c))
-    fun ctx1 f = Ctx_EQuote (XCtx [f])
+    fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
     fun def_to_elim (th_iff: Thm) : Thm -> Thm =
       impl_to_infer (iff_elim_right_I th_iff)
     fun iff_intro_ctx (c: Ctx.Expression) (A: Truth.Expression) (B: Truth.Expression) (th_ab: Thm) (th_ba: Thm) : Thm =
@@ -3997,7 +3997,7 @@ val (
         val th_impl = ImplR th_in_ctx
         val fm_impl =
           case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, f))) => f
+            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
           | _ => raise Fail "close_forall: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_impl) v v TClass th_impl
@@ -4006,7 +4006,7 @@ val (
       let
         val fm_body =
           case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, f))) => f
+            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
           | _ => raise Fail "close_forall_direct: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_body) v v TClass th_body
@@ -4042,7 +4042,7 @@ val (
               (inst (lo_class graph) (LeftInSoundAx lvX lvY lva))))
         val fm_qualified = qualifies ctF
         val fm_member = In ctz graph
-        val context = Ctx_EQuote (XCtx [fm_member, fm_qualified])
+        val context = Ctx_EQuote (XCtx_of_formulas [fm_member, fm_qualified])
         val th_member = InCtx (ctx1 fm_qualified) (Ident Fau fm_member)
         val th_qualified = Weak (ctx1 fm_member) (Ident Fau fm_qualified)
         val th_in_comprehension =
@@ -4217,7 +4217,7 @@ val (
 
     (* Direction 1: [b in f[I], fm_id_on_I] |- b in I *)
     val fm_aI_and_fab = And fm_a_in_I fm_fa_eq_b
-    val c_af_id = Ctx_EQuote (XCtx [fm_aI_and_fab, fm_id_on_I])
+    val c_af_id = Ctx_EQuote (XCtx_of_formulas [fm_aI_and_fab, fm_id_on_I])
     val th_af_id_hyp = InCtx c_id_on_I (Ident Fau fm_aI_and_fab)
     val th_af_a_in_I = and_elim1_I th_af_id_hyp
     val th_af_fa_eq_b = and_elim2_I th_af_id_hyp
@@ -4242,7 +4242,7 @@ val (
       ImplR (ExisL (Fm_EQuote fm_aI_and_fab) va va TClass th_af_b_in_I)
 
     val fm_b_in_img = In ctb eImg_fI
-    val c_bimg_id = Ctx_EQuote (XCtx [fm_b_in_img, fm_id_on_I])
+    val c_bimg_id = Ctx_EQuote (XCtx_of_formulas [fm_b_in_img, fm_id_on_I])
     val th_bi_in_img = InCtx c_id_on_I (Ident Fau fm_b_in_img)
     val th_bi_ex_a =
       and_elim2_I
@@ -4258,7 +4258,7 @@ val (
 
     (* Direction 2: [b in I, fm_id_on_I] |- b in f[I] *)
     val fm_b_in_I = In ctb ctI
-    val c_bI_id = Ctx_EQuote (XCtx [fm_b_in_I, fm_id_on_I])
+    val c_bI_id = Ctx_EQuote (XCtx_of_formulas [fm_b_in_I, fm_id_on_I])
     val th_bI_in_I = InCtx c_id_on_I (Ident Fau fm_b_in_I)
     val th_bI_b_set = in_to_set ctb ctI th_bI_in_I
     val th_bI_id_law = Weak (ctx1 fm_b_in_I) (Ident Fau fm_id_on_I)
@@ -4291,7 +4291,7 @@ val (
     val fm_id_witness = And fm_f_cf (And fm_V_sub_Domf fm_f_id_all)
     val fm_step1a_hyp = And (And fm_U_tr fm_iuc_U) fm_id_witness
     val fm_x_in_U = In ctx ctU
-    val c_x_s1a = Ctx_EQuote (XCtx [fm_x_in_U, fm_step1a_hyp])
+    val c_x_s1a = Ctx_EQuote (XCtx_of_formulas [fm_x_in_U, fm_step1a_hyp])
     val th_s1a_x_in_U = InCtx (ctx1 fm_step1a_hyp) (Ident Fau fm_x_in_U)
     val th_s1a_hyp = Weak (ctx1 fm_x_in_U) (Ident Fau fm_step1a_hyp)
     val th_s1a_tr_iuc = and_elim1_I th_s1a_hyp
@@ -4323,7 +4323,7 @@ val (
 
     (* By transitivity of Sub (x c= V and V c= Dom(f)), get x c= Dom(f) *)
     val eDomf = EInject (CHDom ctf)
-    val c_ax_s1a = Ctx_EQuote (XCtx [fm_a_in_x, fm_x_in_U, fm_step1a_hyp])
+    val c_ax_s1a = Ctx_EQuote (XCtx_of_formulas [fm_a_in_x, fm_x_in_U, fm_step1a_hyp])
     val th_axs_in_V = InCtx c_x_s1a th_ax_in_V
     val th_axs_V_sub_Domf_unf =
       def_to_elim
@@ -4354,7 +4354,7 @@ val (
           (Weak c_x_s1a (inst (lo_class ctx) (inst (lo_class eImg_fx) (Thm.EqDef lvA lvB))))
           th_s1a_fx_eq_x)
     val fm_a_in_fx = In cta eImg_fx
-    val c_afx_s1a = Ctx_EQuote (XCtx [fm_a_in_fx, fm_x_in_U, fm_step1a_hyp])
+    val c_afx_s1a = Ctx_EQuote (XCtx_of_formulas [fm_a_in_fx, fm_x_in_U, fm_step1a_hyp])
     val th_afx_in_fx = InCtx c_x_s1a (Ident Fau fm_a_in_fx)
     val th_afx_fx_sub_x_unf =
       def_to_elim
@@ -4393,7 +4393,7 @@ val (
 
     (* U(f[x]) c= U(x) *)
     val fm_w_in_ufx = In ctw eUnion_fx
-    val c_wufx = Ctx_EQuote (XCtx [fm_w_in_ufx, fm_x_in_U, fm_step1a_hyp])
+    val c_wufx = Ctx_EQuote (XCtx_of_formulas [fm_w_in_ufx, fm_x_in_U, fm_step1a_hyp])
     val th_wu1_in = InCtx c_x_s1a (Ident Fau fm_w_in_ufx)
     val th_wu1_set_ex =
       def_to_elim
@@ -4409,7 +4409,7 @@ val (
     val th_yfx_w_in_y = and_elim2_I th_yfx_id
     val th_yfx_in_x =
       def_to_elim
-        (Weak (Ctx_EQuote (XCtx [fm_y_in_fx_and_wy, fm_w_in_ufx])) th_s1a_y_in_fx_iff_x)
+        (Weak (Ctx_EQuote (XCtx_of_formulas [fm_y_in_fx_and_wy, fm_w_in_ufx])) th_s1a_y_in_fx_iff_x)
         th_yfx_in_fx
     val th_yfx_ex_y_x =
       ExisR (Fm_EQuote (And (In cty ctx) (In ctw cty))) (lo_class cty) vy
@@ -4428,7 +4428,7 @@ val (
 
     (* U(x) c= U(f[x]) *)
     val fm_w_in_ux = In ctw eUnion_x
-    val c_wux = Ctx_EQuote (XCtx [fm_w_in_ux, fm_x_in_U, fm_step1a_hyp])
+    val c_wux = Ctx_EQuote (XCtx_of_formulas [fm_w_in_ux, fm_x_in_U, fm_step1a_hyp])
     val th_wu2_in = InCtx c_x_s1a (Ident Fau fm_w_in_ux)
     val th_wu2_set_ex =
       def_to_elim
@@ -4443,7 +4443,7 @@ val (
     val th_yx_w_in_y = and_elim2_I th_yx_id
     val th_yx_in_fx =
       def_to_intro
-        (Weak (Ctx_EQuote (XCtx [fm_y_in_x_and_wy, fm_w_in_ux])) th_s1a_y_in_fx_iff_x)
+        (Weak (Ctx_EQuote (XCtx_of_formulas [fm_y_in_x_and_wy, fm_w_in_ux])) th_s1a_y_in_fx_iff_x)
         th_yx_in_x
     val th_yx_ex_y_fx =
       ExisR (Fm_EQuote fm_y_in_fx_and_wy) (lo_class cty) vy
@@ -4499,7 +4499,7 @@ val (
 
     (* (U n On) c= emptyset *)
     val fm_x_in_kap = In ctx eKappa
-    val c_xkap_triv = Ctx_EQuote (XCtx [fm_x_in_kap, fm_triv_hyp])
+    val c_xkap_triv = Ctx_EQuote (XCtx_of_formulas [fm_x_in_kap, fm_triv_hyp])
     val th_xkt_in_kap = InCtx c_triv (Ident Fau fm_x_in_kap)
     val th_xkt_in_U =
       and_elim1_I
@@ -4617,18 +4617,18 @@ val (
     val fm_ih_A = Fora (TyVariable_id (vB, TClass)) (Impl (In ctB ctA) (In eVB ctU))
     val c_ih_A = ctx1 fm_ih_A
     val fm_Y_in_famA = In ctY eFamA
-    val c_Yfam_ih = Ctx_EQuote (XCtx [fm_Y_in_famA, fm_ih_A])
+    val c_Yfam_ih = Ctx_EQuote (XCtx_of_formulas [fm_Y_in_famA, fm_ih_A])
     val th_Yfi_in_fam = InCtx c_ih_A (Ident Fau fm_Y_in_famA)
     val th_Yfi_ex_B =
       and_elim2_I
         (def_to_elim (Weak c_Yfam_ih (ComprAx b_fam_A)) th_Yfi_in_fam)
 
-    val c_BY_ih = Ctx_EQuote (XCtx [fm_B_in_A_and_Y_eq_VB, fm_Y_in_famA, fm_ih_A])
+    val c_BY_ih = Ctx_EQuote (XCtx_of_formulas [fm_B_in_A_and_Y_eq_VB, fm_Y_in_famA, fm_ih_A])
     val th_BY_id = InCtx c_Yfam_ih (Ident Fau fm_B_in_A_and_Y_eq_VB)
     val th_BY_B_in_A = and_elim1_I th_BY_id
     val th_BY_Y_eq_VB = and_elim2_I th_BY_id
     val th_BY_ih =
-      Weak (Ctx_EQuote (XCtx [fm_B_in_A_and_Y_eq_VB, fm_Y_in_famA])) (Ident Fau fm_ih_A)
+      Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_A_and_Y_eq_VB, fm_Y_in_famA])) (Ident Fau fm_ih_A)
     val th_BY_VB_in_U = MP th_BY_B_in_A (inst (lo_class ctB) th_BY_ih)
     val th_BY_VB_eq_Y =
       MP th_BY_Y_eq_VB
@@ -4693,7 +4693,7 @@ val (
       MP th_s2m_vkap_eq_ufam (Weak c_s2_main th_lis_vkap_ufam)
 
     val fm_w_in_vkap = In ctw eVKappa
-    val c_wvkap = Ctx_EQuote (XCtx [fm_w_in_vkap, fm_s2_main_hyp])
+    val c_wvkap = Ctx_EQuote (XCtx_of_formulas [fm_w_in_vkap, fm_s2_main_hyp])
     val th_wvk_in = InCtx c_s2_main (Ident Fau fm_w_in_vkap)
     val th_wvk_in_ufam =
       def_to_elim
@@ -4706,19 +4706,19 @@ val (
           th_wvk_in_ufam)
 
     val fm_y_in_fam_and_wy = And (In cty eFamKap) (In ctw cty)
-    val c_yf_wvk = Ctx_EQuote (XCtx [fm_y_in_fam_and_wy, fm_w_in_vkap, fm_s2_main_hyp])
+    val c_yf_wvk = Ctx_EQuote (XCtx_of_formulas [fm_y_in_fam_and_wy, fm_w_in_vkap, fm_s2_main_hyp])
     val th_yf_id = InCtx c_wvkap (Ident Fau fm_y_in_fam_and_wy)
     val th_yf_in_fam = and_elim1_I th_yf_id
     val th_yf_w_in_y = and_elim2_I th_yf_id
     val th_yf_fam_sub_U_unf =
       def_to_elim
         (Weak c_yf_wvk (inst (lo_class ctU) (inst (lo_class eFamKap) (Thm.SubDef lvX lvY lva))))
-        (Weak (Ctx_EQuote (XCtx [fm_y_in_fam_and_wy, fm_w_in_vkap])) th_s2m_fam_sub_U)
+        (Weak (Ctx_EQuote (XCtx_of_formulas [fm_y_in_fam_and_wy, fm_w_in_vkap])) th_s2m_fam_sub_U)
     val th_yf_y_in_U = MP th_yf_in_fam (inst (lo_class cty) th_yf_fam_sub_U_unf)
     val th_yf_U_tr_unf =
       def_to_elim
         (Weak c_yf_wvk (inst (lo_class ctU) (Thm.TransDef lvA lvB)))
-        (Weak (Ctx_EQuote (XCtx [fm_y_in_fam_and_wy, fm_w_in_vkap])) th_s2m_U_tr)
+        (Weak (Ctx_EQuote (XCtx_of_formulas [fm_y_in_fam_and_wy, fm_w_in_vkap])) th_s2m_U_tr)
     val th_yf_y_sub_U = MP th_yf_y_in_U (inst (lo_class cty) th_yf_U_tr_unf)
     val th_yf_y_sub_U_unf =
       def_to_elim
@@ -4748,7 +4748,7 @@ val (
           (And fm_x_in_U fm_ih_rank_x)
     val c_s3_ind = ctx1 fm_s3_ind_hyp
     val fm_y_in_x = In cty ctx
-    val c_yx_s3 = Ctx_EQuote (XCtx [fm_y_in_x, fm_s3_ind_hyp])
+    val c_yx_s3 = Ctx_EQuote (XCtx_of_formulas [fm_y_in_x, fm_s3_ind_hyp])
     val th_s3i_y_in_x = InCtx c_s3_ind (Ident Fau fm_y_in_x)
     val th_s3i_hyp = Weak (ctx1 fm_y_in_x) (Ident Fau fm_s3_ind_hyp)
     val th_s3i_u_props = and_elim1_I th_s3i_hyp
@@ -4824,7 +4824,7 @@ val (
     val eSuccRa = EInject (CHBinUnion (eRa, EInject (CHSingleton eRa)))
     val eVSuccRa = EInject (CHValOf (ctV, eSuccRa))
     val fm_a_in_U = In cta ctU
-    val c_aU_s3 = Ctx_EQuote (XCtx [fm_a_in_U, fm_s3_main_hyp])
+    val c_aU_s3 = Ctx_EQuote (XCtx_of_formulas [fm_a_in_U, fm_s3_main_hyp])
     val th_aU_in_U = InCtx c_s3_main (Ident Fau fm_a_in_U)
     val th_aU_a_set = in_to_set cta ctU th_aU_in_U
 
@@ -5030,7 +5030,7 @@ fun verify_universe_v_kappa_step0_step1_theorems () : unit =
 
 fun thm_to_entry_fm (th: Thm) () : Truth.Expression =
   case Thm.Stmt_Expression th of
-    EInject (HA (ApStmt (_, _, f))) => f
+    EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
   | _ => raise (excErr "thm_to_entry_fm: unexpected statement shape");
 
 fun limit_ord_def_entry_fm () : Truth.Expression =
@@ -5284,7 +5284,7 @@ val (
     val lvZ = LVariable_id vZ
 
     fun lo_class c = EInject (HLO (VClass c))
-    fun ctx1 f = Ctx_EQuote (XCtx [f])
+    fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
     fun def_to_elim (th_iff: Thm) : Thm -> Thm =
       impl_to_infer (iff_elim_right_I th_iff)
     fun iff_intro_ctx (c: Ctx.Expression) (A: Truth.Expression) (B: Truth.Expression) (th_ab: Thm) (th_ba: Thm) : Thm =
@@ -5294,7 +5294,7 @@ val (
         val th_impl = ImplR th_in_ctx
         val fm_impl =
           case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, f))) => f
+            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
           | _ => raise Fail "close_forall: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_impl) v v TClass th_impl
@@ -5303,7 +5303,7 @@ val (
       let
         val fm_body =
           case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, f))) => f
+            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
           | _ => raise Fail "close_forall_direct: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_body) v v TClass th_body
@@ -5404,7 +5404,7 @@ val (
     val eR_FB = eRestrict (ctF, ctB)
     val fm_A_sub_B = Sub ctA ctB
     val c_AsubB = ctx1 fm_A_sub_B
-    val c_zRFA_AsubB = Ctx_EQuote (XCtx [fm_z_in_RFA, fm_A_sub_B])
+    val c_zRFA_AsubB = Ctx_EQuote (XCtx_of_formulas [fm_z_in_RFA, fm_A_sub_B])
     val th_zm_in_RFA = InCtx c_AsubB (Ident Fau fm_z_in_RFA)
     val th_zm_AsubB = Weak (ctx1 fm_z_in_RFA) (Ident Fau fm_A_sub_B)
     val th_zm_unf =
@@ -5565,7 +5565,7 @@ val (
       inst (lo_class ctz) (MP th_trec_G th_lis_trec)
 
     val fm_z_in_g = In ctz ctg
-    val c_zg_ap = Ctx_EQuote (XCtx [fm_z_in_g, fm_ap_Gg])
+    val c_zg_ap = Ctx_EQuote (XCtx_of_formulas [fm_z_in_g, fm_ap_Gg])
     val th_zga_in_g = InCtx c_ap_Gg (Ident Fau fm_z_in_g)
     val th_zga_in_AC = Weak (ctx1 fm_z_in_g) th_ap_to_g_in_AC
     val fm_y_in_AC_and_zy = And (In cty eApproxCls) (In ctz cty)
@@ -5604,7 +5604,7 @@ val (
 
     (* RFB c= RgB *)
     val fm_z_in_RFB = In ctz eRFB_s3
-    val c_zRFB_s3 = Ctx_EQuote (XCtx [fm_z_in_RFB, fm_s3_hyp])
+    val c_zRFB_s3 = Ctx_EQuote (XCtx_of_formulas [fm_z_in_RFB, fm_s3_hyp])
     val th_zrf_in = InCtx c_s3 (Ident Fau fm_z_in_RFB)
     val th_zrf_unf =
       def_to_elim
@@ -5626,7 +5626,7 @@ val (
 
     (* RgB c= RFB *)
     val fm_z_in_RgB = In ctz eRgB_s3
-    val c_zRgB_s3 = Ctx_EQuote (XCtx [fm_z_in_RgB, fm_s3_hyp])
+    val c_zRgB_s3 = Ctx_EQuote (XCtx_of_formulas [fm_z_in_RgB, fm_s3_hyp])
     val th_zrg_in = InCtx c_s3 (Ident Fau fm_z_in_RgB)
     val th_zrg_unf =
       def_to_elim
@@ -5680,9 +5680,9 @@ val (
                          (th_12: Thm)
                          (th_23: Thm) : Thm =
       let
-        val c_cur = Ctx_EQuote (XCtx fs_cur)
+        val c_cur = Ctx_EQuote (XCtx_of_formulas fs_cur)
         val fm_a_in_t1 = In cta t1
-        val c_a = Ctx_EQuote (XCtx (fm_a_in_t1 :: fs_cur))
+        val c_a = Ctx_EQuote (XCtx_of_formulas (fm_a_in_t1 :: fs_cur))
         val th_a_t1 = InCtx c_cur (Ident Fau fm_a_in_t1)
         val th_12_unf =
           def_to_elim
@@ -5702,7 +5702,7 @@ val (
 
     (* Pow(P) c= Pow(Q) *)
     val fm_x_in_PowP = In ctx ePowP
-    val c_xPowP = Ctx_EQuote (XCtx [fm_x_in_PowP, fm_P_eq_Q])
+    val c_xPowP = Ctx_EQuote (XCtx_of_formulas [fm_x_in_PowP, fm_P_eq_Q])
     val th_xpu_in = InCtx c_PeqQ (Ident Fau fm_x_in_PowP)
     val th_xpu_unf =
       def_to_elim
@@ -5724,7 +5724,7 @@ val (
 
     (* Pow(Q) c= Pow(P) *)
     val fm_x_in_PowQ = In ctx ePowQ
-    val c_xPowQ = Ctx_EQuote (XCtx [fm_x_in_PowQ, fm_P_eq_Q])
+    val c_xPowQ = Ctx_EQuote (XCtx_of_formulas [fm_x_in_PowQ, fm_P_eq_Q])
     val th_xpv_in = InCtx c_PeqQ (Ident Fau fm_x_in_PowQ)
     val th_xpv_unf =
       def_to_elim
@@ -5774,7 +5774,7 @@ val (
 
     (* Restrict(X, B) c= Restrict(Y, B) *)
     val fm_z_in_RXB = In ctz eRXB
-    val c_zRXB = Ctx_EQuote (XCtx [fm_z_in_RXB, fm_req_hyp])
+    val c_zRXB = Ctx_EQuote (XCtx_of_formulas [fm_z_in_RXB, fm_req_hyp])
     val th_zrx_in = InCtx c_req (Ident Fau fm_z_in_RXB)
     val th_zrx_unf =
       def_to_elim
@@ -5802,7 +5802,7 @@ val (
 
     (* Restrict(Y, B) c= Restrict(X, B) *)
     val fm_z_in_RYB = In ctz eRYB
-    val c_zRYB = Ctx_EQuote (XCtx [fm_z_in_RYB, fm_req_hyp])
+    val c_zRYB = Ctx_EQuote (XCtx_of_formulas [fm_z_in_RYB, fm_req_hyp])
     val th_zry_in = InCtx c_req (Ident Fau fm_z_in_RYB)
     val th_zry_unf =
       def_to_elim
@@ -5963,7 +5963,7 @@ val (
 
     (* Show [B in Pow(K1), fm_full_coh_hyp] |- B in K1 *)
     val fm_B_in_PowK1 = In ctB ePowK1
-    val c_BPowK1 = Ctx_EQuote (XCtx [fm_B_in_PowK1, fm_full_coh_hyp])
+    val c_BPowK1 = Ctx_EQuote (XCtx_of_formulas [fm_B_in_PowK1, fm_full_coh_hyp])
     val th_bpk1_in = InCtx c_fcoh (Ident Fau fm_B_in_PowK1)
     val th_bpk1_unf =
       def_to_elim
@@ -5973,16 +5973,16 @@ val (
     val th_bpk1_B_sub_K1 = and_elim2_I th_bpk1_unf
 
     (* Assume B in Dom(g) n Dom(h); show for all C in B, valOf(g, C) = valOf(h, C) *)
-    val c_Bint_BPowK1 = Ctx_EQuote (XCtx [fm_B_in_inter, fm_B_in_PowK1, fm_full_coh_hyp])
+    val c_Bint_BPowK1 = Ctx_EQuote (XCtx_of_formulas [fm_B_in_inter, fm_B_in_PowK1, fm_full_coh_hyp])
     val th_bb1_B_inter = InCtx c_BPowK1 (Ident Fau fm_B_in_inter)
     val th_bb1_Inter_tr_unf =
       def_to_elim
         (Weak c_Bint_BPowK1 (inst (lo_class eDomInter) (Thm.TransDef lvA lvX)))
-        (Weak (Ctx_EQuote (XCtx [fm_B_in_inter, fm_B_in_PowK1])) th_fc_DomInter_tr)
+        (Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_inter, fm_B_in_PowK1])) th_fc_DomInter_tr)
     val th_bb1_B_sub_Inter = MP th_bb1_B_inter (inst (lo_class ctB) th_bb1_Inter_tr_unf)
 
     val fm_C_in_B = In ctC ctB
-    val c_CB_Bint = Ctx_EQuote (XCtx [fm_C_in_B, fm_B_in_inter, fm_B_in_PowK1, fm_full_coh_hyp])
+    val c_CB_Bint = Ctx_EQuote (XCtx_of_formulas [fm_C_in_B, fm_B_in_inter, fm_B_in_PowK1, fm_full_coh_hyp])
     val th_cb1_C_in_B = InCtx c_Bint_BPowK1 (Ident Fau fm_C_in_B)
     val th_cb1_B_sub_Inter_unf =
       def_to_elim
@@ -5992,7 +5992,7 @@ val (
     val th_cb1_B_sub_K1_unf =
       def_to_elim
         (Weak c_CB_Bint (inst (lo_class eK1) (inst (lo_class ctB) (Thm.SubDef lvX lvY lva))))
-        (Weak (Ctx_EQuote (XCtx [fm_C_in_B, fm_B_in_inter])) th_bpk1_B_sub_K1)
+        (Weak (Ctx_EQuote (XCtx_of_formulas [fm_C_in_B, fm_B_in_inter])) th_bpk1_B_sub_K1)
     val th_cb1_C_in_K1 = MP th_cb1_C_in_B (inst (lo_class ctC) th_cb1_B_sub_K1_unf)
     val th_cb1_K1_imp =
       and_elim2_I (def_to_elim (Weak c_CB_Bint th_C_in_K1_iff) th_cb1_C_in_K1)
@@ -6001,7 +6001,7 @@ val (
 
     (* Deduce Restrict(g, B) = Restrict(h, B) from th_restrict_eq_from_below *)
     val th_bb1_rel_coh_B =
-      Weak (Ctx_EQuote (XCtx [fm_B_in_inter, fm_B_in_PowK1])) th_fc_rel_coh
+      Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_inter, fm_B_in_PowK1])) th_fc_rel_coh
     val th_bb1_RgB_eq_RhB =
       MP (AndR th_bb1_rel_coh_B th_bb1_all_C_eq)
          (Weak c_Bint_BPowK1
@@ -6009,8 +6009,8 @@ val (
 
     (* Apply th_transfinite_approx_coherence_step to get valOf(g, B) = valOf(h, B) *)
     val th_bb1_step_hyp =
-      AndR (Weak (Ctx_EQuote (XCtx [fm_B_in_inter, fm_B_in_PowK1])) th_fc_ap_g)
-           (AndR (Weak (Ctx_EQuote (XCtx [fm_B_in_inter, fm_B_in_PowK1])) th_fc_ap_h)
+      AndR (Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_inter, fm_B_in_PowK1])) th_fc_ap_g)
+           (AndR (Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_inter, fm_B_in_PowK1])) th_fc_ap_h)
                  (AndR th_bb1_B_inter th_bb1_RgB_eq_RhB))
     val th_bb1_gB_eq_hB =
       and_elim2_I
@@ -6044,7 +6044,7 @@ val (
          (inst (lo_class ctA)
            (def_to_elim (Weak c_fcoh (inst (lo_class eDomInter) (Thm.TransDef lvA lvX))) th_fc_DomInter_tr))
     val fm_C_in_A = In ctC ctA
-    val c_CA_fcoh = Ctx_EQuote (XCtx [fm_C_in_A, fm_full_coh_hyp])
+    val c_CA_fcoh = Ctx_EQuote (XCtx_of_formulas [fm_C_in_A, fm_full_coh_hyp])
     val th_ca1_C_in_A = InCtx c_fcoh (Ident Fau fm_C_in_A)
     val th_ca1_A_sub_Inter_unf =
       def_to_elim
@@ -6108,7 +6108,7 @@ val (
       And fm_ap_h
           (And (In ctA eDomh)
                (And (Eq eFA ehA) (Eq eRFA eRhA)))
-    val c_hA_trec = Ctx_EQuote (XCtx [fm_ex_h_body_A, fm_trec_hyp])
+    val c_hA_trec = Ctx_EQuote (XCtx_of_formulas [fm_ex_h_body_A, fm_trec_hyp])
     val th_hA_id = InCtx c_trec (Ident Fau fm_ex_h_body_A)
     val th_hA_ap = and_elim1_I th_hA_id
     val th_hA_rest1 = and_elim2_I th_hA_id
@@ -6223,7 +6223,7 @@ val (
 
     (* Show [B in Pow(K4), fm_full_uniq_hyp] |- B in K4 *)
     val fm_B_in_PowK4 = In ctB ePowK4
-    val c_BPowK4 = Ctx_EQuote (XCtx [fm_B_in_PowK4, fm_full_uniq_hyp])
+    val c_BPowK4 = Ctx_EQuote (XCtx_of_formulas [fm_B_in_PowK4, fm_full_uniq_hyp])
     val th_bpk4_in = InCtx c_funiq (Ident Fau fm_B_in_PowK4)
     val th_bpk4_unf =
       def_to_elim
@@ -6232,7 +6232,7 @@ val (
     val th_bpk4_B_set = and_elim1_I th_bpk4_unf
     val th_bpk4_B_sub_K4 = and_elim2_I th_bpk4_unf
 
-    val c_BOn_BPowK4 = Ctx_EQuote (XCtx [fm_B_in_On, fm_B_in_PowK4, fm_full_uniq_hyp])
+    val c_BOn_BPowK4 = Ctx_EQuote (XCtx_of_formulas [fm_B_in_On, fm_B_in_PowK4, fm_full_uniq_hyp])
     val th_bb4_B_in_On = InCtx c_BPowK4 (Ident Fau fm_B_in_On)
     val th_bb4_On_tr_unf =
       def_to_elim
@@ -6240,7 +6240,7 @@ val (
         (Weak c_BOn_BPowK4 thm_on_is_transitive)
     val th_bb4_B_sub_On = MP th_bb4_B_in_On (inst (lo_class ctB) th_bb4_On_tr_unf)
 
-    val c_CB_BOn = Ctx_EQuote (XCtx [fm_C_in_B, fm_B_in_On, fm_B_in_PowK4, fm_full_uniq_hyp])
+    val c_CB_BOn = Ctx_EQuote (XCtx_of_formulas [fm_C_in_B, fm_B_in_On, fm_B_in_PowK4, fm_full_uniq_hyp])
     val th_cb4_C_in_B = InCtx c_BOn_BPowK4 (Ident Fau fm_C_in_B)
     val th_cb4_B_sub_On_unf =
       def_to_elim
@@ -6250,7 +6250,7 @@ val (
     val th_cb4_B_sub_K4_unf =
       def_to_elim
         (Weak c_CB_BOn (inst (lo_class eK4) (inst (lo_class ctB) (Thm.SubDef lvX lvY lva))))
-        (Weak (Ctx_EQuote (XCtx [fm_C_in_B, fm_B_in_On])) th_bpk4_B_sub_K4)
+        (Weak (Ctx_EQuote (XCtx_of_formulas [fm_C_in_B, fm_B_in_On])) th_bpk4_B_sub_K4)
     val th_cb4_C_in_K4 = MP th_cb4_C_in_B (inst (lo_class ctC) th_cb4_B_sub_K4_unf)
     val th_cb4_K4_imp =
       and_elim2_I (def_to_elim (Weak c_CB_BOn th_C_in_K4_iff) th_cb4_C_in_K4)
@@ -6258,14 +6258,14 @@ val (
     val th_bb4_all_C_eq = close_forall vC th_cb4_FC_eq_HC
 
     val th_bb4_rel_coh_B =
-      Weak (Ctx_EQuote (XCtx [fm_B_in_On, fm_B_in_PowK4])) th_fu_rel_coh
+      Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_On, fm_B_in_PowK4])) th_fu_rel_coh
     val th_bb4_RFB_eq_RHB =
       MP (AndR th_bb4_rel_coh_B th_bb4_all_C_eq)
          (Weak c_BOn_BPowK4
            (inst (lo_class ctB) (inst (lo_class ctH) (inst (lo_class ctF) th_restrict_eq_from_below))))
 
     val th_bb4_step_hyp =
-      AndR (Weak (Ctx_EQuote (XCtx [fm_B_in_On, fm_B_in_PowK4])) th_fu_laws)
+      AndR (Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_On, fm_B_in_PowK4])) th_fu_laws)
            (AndR th_bb4_B_in_On th_bb4_RFB_eq_RHB)
     val th_bb4_FB_eq_HB =
       MP th_bb4_step_hyp
@@ -6296,7 +6296,7 @@ val (
          (inst (lo_class ctA)
            (def_to_elim (Weak c_funiq (inst (lo_class eOn) (Thm.TransDef lvA lvX)))
              (Weak c_funiq thm_on_is_transitive)))
-    val c_CA_funiq = Ctx_EQuote (XCtx [fm_C_in_A, fm_full_uniq_hyp])
+    val c_CA_funiq = Ctx_EQuote (XCtx_of_formulas [fm_C_in_A, fm_full_uniq_hyp])
     val th_ca4_C_in_A = InCtx c_funiq (Ident Fau fm_C_in_A)
     val th_ca4_A_sub_On_unf =
       def_to_elim
@@ -6352,7 +6352,7 @@ val (
       inst (lo_class ctw) (MP th_vn_g_f th_lis_vng)
 
     val fm_w_in_vng = In ctw eStepGf
-    val c_wvng_emp = Ctx_EQuote (XCtx [fm_w_in_vng, fm_dom_empty])
+    val c_wvng_emp = Ctx_EQuote (XCtx_of_formulas [fm_w_in_vng, fm_dom_empty])
     val th_wve_in_vng = InCtx c_dom_emp (Ident Fau fm_w_in_vng)
     val th_wve_in_u =
       def_to_elim (Weak c_wvng_emp th_w_in_vng_iff_u) th_wve_in_vng
@@ -6364,16 +6364,16 @@ val (
 
     (* First show eStepFam c= emptyset under fm_dom_empty using ComprAx b_step_fam on Y *)
     val fm_Y_in_sfam = In ctY eStepFam
-    val c_Ysf_emp = Ctx_EQuote (XCtx [fm_Y_in_sfam, fm_dom_empty])
+    val c_Ysf_emp = Ctx_EQuote (XCtx_of_formulas [fm_Y_in_sfam, fm_dom_empty])
     val th_Ysf_in = InCtx c_dom_emp (Ident Fau fm_Y_in_sfam)
     val th_Ysf_ex_B =
       and_elim2_I (def_to_elim (Weak c_Ysf_emp (ComprAx b_step_fam)) th_Ysf_in)
 
-    val c_Bdom_Y_emp = Ctx_EQuote (XCtx [fm_B_in_Domf_and_Y, fm_Y_in_sfam, fm_dom_empty])
+    val c_Bdom_Y_emp = Ctx_EQuote (XCtx_of_formulas [fm_B_in_Domf_and_Y, fm_Y_in_sfam, fm_dom_empty])
     val th_Bdom_Y_id = InCtx c_Ysf_emp (Ident Fau fm_B_in_Domf_and_Y)
     val th_Bdom_Y_in = and_elim1_I th_Bdom_Y_id
     val th_Bdom_Y_all_neg =
-      Weak (Ctx_EQuote (XCtx [fm_B_in_Domf_and_Y, fm_Y_in_sfam]))
+      Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_Domf_and_Y, fm_Y_in_sfam]))
            (Ident Fau fm_dom_empty)
     val th_Bdom_Y_neg = inst (lo_class ctB) th_Bdom_Y_all_neg
     val th_Bdom_Y_bot =
@@ -6390,13 +6390,13 @@ val (
 
     (* Inside exists y: [y in eStepFam /\ w in y, fm_w_in_vng, fm_dom_empty] |- w in emptyset *)
     val fm_y_in_sfam_and_wy = And (In cty eStepFam) (In ctw cty)
-    val c_ysf_emp = Ctx_EQuote (XCtx [fm_y_in_sfam_and_wy, fm_w_in_vng, fm_dom_empty])
+    val c_ysf_emp = Ctx_EQuote (XCtx_of_formulas [fm_y_in_sfam_and_wy, fm_w_in_vng, fm_dom_empty])
     val th_ysf_id = InCtx c_wvng_emp (Ident Fau fm_y_in_sfam_and_wy)
     val th_ysf_in_sfam = and_elim1_I th_ysf_id
     val th_ysf_sfam_sub_emp_unf =
       def_to_elim
         (Weak c_ysf_emp (inst (lo_class eEmptySet) (inst (lo_class eStepFam) (Thm.SubDef lvX lvZ lva))))
-        (Weak (Ctx_EQuote (XCtx [fm_y_in_sfam_and_wy, fm_w_in_vng])) th_sfam_sub_emp)
+        (Weak (Ctx_EQuote (XCtx_of_formulas [fm_y_in_sfam_and_wy, fm_w_in_vng])) th_sfam_sub_emp)
     val th_ysf_y_in_emp = MP th_ysf_in_sfam (inst (lo_class cty) th_ysf_sfam_sub_emp_unf)
     val th_ysf_not_y_emp =
       Weak c_ysf_emp (inst (lo_class cty) thm_not_in_emptyset)
@@ -6450,7 +6450,7 @@ val (
     val th_vngs_fa_z_dom = MP th_vngs_dom_eq (Weak c_vngs th_lis_dom_A)
 
     (* Show eStepFam c= eStageFam under fm_vng_stage_hyp *)
-    val c_Ysf_vngs = Ctx_EQuote (XCtx [fm_Y_in_sfam, fm_vng_stage_hyp])
+    val c_Ysf_vngs = Ctx_EQuote (XCtx_of_formulas [fm_Y_in_sfam, fm_vng_stage_hyp])
     val th_Ysv1_in = InCtx c_vngs (Ident Fau fm_Y_in_sfam)
     val th_Ysv1_unf = def_to_elim (Weak c_Ysf_vngs (ComprAx b_step_fam)) th_Ysv1_in
     val th_Ysv1_set = and_elim1_I th_Ysv1_unf
@@ -6462,19 +6462,19 @@ val (
           (close_forall_direct vR
             (inst (lo_class ctR) (inst (lo_class ctQ) (inst (lo_class ctP) thm_eq_trans)))))
 
-    val c_Bdom_vngs = Ctx_EQuote (XCtx [fm_B_in_Domf_and_Y, fm_Y_in_sfam, fm_vng_stage_hyp])
+    val c_Bdom_vngs = Ctx_EQuote (XCtx_of_formulas [fm_B_in_Domf_and_Y, fm_Y_in_sfam, fm_vng_stage_hyp])
     val th_bdv1_id = InCtx c_Ysf_vngs (Ident Fau fm_B_in_Domf_and_Y)
     val th_bdv1_B_dom = and_elim1_I th_bdv1_id
     val th_bdv1_Y_eq_pfB = and_elim2_I th_bdv1_id
     val th_bdv1_B_in_A =
       def_to_elim
         (inst (lo_class ctB)
-          (Weak (Ctx_EQuote (XCtx [fm_B_in_Domf_and_Y, fm_Y_in_sfam])) th_vngs_fa_z_dom))
+          (Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_Domf_and_Y, fm_Y_in_sfam])) th_vngs_fa_z_dom))
         th_bdv1_B_dom
     val th_bdv1_fB_eq_VB =
       MP th_bdv1_B_in_A
          (inst (lo_class ctB)
-           (Weak (Ctx_EQuote (XCtx [fm_B_in_Domf_and_Y, fm_Y_in_sfam])) th_vngs_agree))
+           (Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_Domf_and_Y, fm_Y_in_sfam])) th_vngs_agree))
     val th_bdv1_pfB_eq_pVB =
       MP th_bdv1_fB_eq_VB
          (Weak c_Bdom_vngs (inst (lo_class eVB) (inst (lo_class efB) th_power_cong)))
@@ -6499,25 +6499,25 @@ val (
 
     (* Show eStageFam c= eStepFam under fm_vng_stage_hyp *)
     val fm_Y_in_stfam = In ctY eStageFam
-    val c_Yst_vngs = Ctx_EQuote (XCtx [fm_Y_in_stfam, fm_vng_stage_hyp])
+    val c_Yst_vngs = Ctx_EQuote (XCtx_of_formulas [fm_Y_in_stfam, fm_vng_stage_hyp])
     val th_Ysv2_in = InCtx c_vngs (Ident Fau fm_Y_in_stfam)
     val th_Ysv2_unf = def_to_elim (Weak c_Yst_vngs (ComprAx b_vn_stage_A)) th_Ysv2_in
     val th_Ysv2_set = and_elim1_I th_Ysv2_unf
     val th_Ysv2_ex_B = and_elim2_I th_Ysv2_unf
 
-    val c_BA_vngs = Ctx_EQuote (XCtx [fm_B_in_A_and_Y, fm_Y_in_stfam, fm_vng_stage_hyp])
+    val c_BA_vngs = Ctx_EQuote (XCtx_of_formulas [fm_B_in_A_and_Y, fm_Y_in_stfam, fm_vng_stage_hyp])
     val th_bdv2_id = InCtx c_Yst_vngs (Ident Fau fm_B_in_A_and_Y)
     val th_bdv2_B_in_A = and_elim1_I th_bdv2_id
     val th_bdv2_Y_eq_pVB = and_elim2_I th_bdv2_id
     val th_bdv2_B_dom =
       def_to_intro
         (inst (lo_class ctB)
-          (Weak (Ctx_EQuote (XCtx [fm_B_in_A_and_Y, fm_Y_in_stfam])) th_vngs_fa_z_dom))
+          (Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_A_and_Y, fm_Y_in_stfam])) th_vngs_fa_z_dom))
         th_bdv2_B_in_A
     val th_bdv2_fB_eq_VB =
       MP th_bdv2_B_in_A
          (inst (lo_class ctB)
-           (Weak (Ctx_EQuote (XCtx [fm_B_in_A_and_Y, fm_Y_in_stfam])) th_vngs_agree))
+           (Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_A_and_Y, fm_Y_in_stfam])) th_vngs_agree))
     val th_bdv2_VB_eq_fB =
       MP th_bdv2_fB_eq_VB
          (Weak c_BA_vngs (inst (lo_class eVB) (inst (lo_class efB) thm_eq_sym)))
@@ -6544,7 +6544,7 @@ val (
         (close_forall vY th_Ysv2_in_step)
 
     (* Show VonNeumannStepG(f) = eUnionPowVB from eStepFam c= eStageFam and eStageFam c= eStepFam *)
-    val c_wvng_s = Ctx_EQuote (XCtx [fm_w_in_vng, fm_vng_stage_hyp])
+    val c_wvng_s = Ctx_EQuote (XCtx_of_formulas [fm_w_in_vng, fm_vng_stage_hyp])
     val th_wvs1_in_vng = InCtx c_vngs (Ident Fau fm_w_in_vng)
     val th_wvs1_in_u = def_to_elim (Weak c_wvng_s th_w_in_vng_iff_u) th_wvs1_in_vng
     val th_wvs1_set_ex =
@@ -6555,14 +6555,14 @@ val (
     val th_wvs1_ex_y = and_elim2_I th_wvs1_set_ex
 
     val fm_y_in_stfam_and_wy = And (In cty eStageFam) (In ctw cty)
-    val c_ysf_s1 = Ctx_EQuote (XCtx [fm_y_in_sfam_and_wy, fm_w_in_vng, fm_vng_stage_hyp])
+    val c_ysf_s1 = Ctx_EQuote (XCtx_of_formulas [fm_y_in_sfam_and_wy, fm_w_in_vng, fm_vng_stage_hyp])
     val th_ys1_id = InCtx c_wvng_s (Ident Fau fm_y_in_sfam_and_wy)
     val th_ys1_in_sfam = and_elim1_I th_ys1_id
     val th_ys1_wy = and_elim2_I th_ys1_id
     val th_ys1_sub_unf =
       def_to_elim
         (Weak c_ysf_s1 (inst (lo_class eStageFam) (inst (lo_class eStepFam) (Thm.SubDef lvX lvZ lva))))
-        (Weak (Ctx_EQuote (XCtx [fm_y_in_sfam_and_wy, fm_w_in_vng])) th_vngs_sfam_sub_stfam)
+        (Weak (Ctx_EQuote (XCtx_of_formulas [fm_y_in_sfam_and_wy, fm_w_in_vng])) th_vngs_sfam_sub_stfam)
     val th_ys1_in_stfam = MP th_ys1_in_sfam (inst (lo_class cty) th_ys1_sub_unf)
     val th_ys1_ex_st =
       ExisR (Fm_EQuote fm_y_in_stfam_and_wy) (lo_class cty) vy
@@ -6580,7 +6580,7 @@ val (
         (close_forall vw th_wvs1_in_ust)
 
     val fm_w_in_ust = In ctw eUnionPowVB
-    val c_wust_s = Ctx_EQuote (XCtx [fm_w_in_ust, fm_vng_stage_hyp])
+    val c_wust_s = Ctx_EQuote (XCtx_of_formulas [fm_w_in_ust, fm_vng_stage_hyp])
     val th_wvs2_in_ust = InCtx c_vngs (Ident Fau fm_w_in_ust)
     val th_wvs2_set_ex =
       def_to_elim
@@ -6589,14 +6589,14 @@ val (
     val th_wvs2_set = and_elim1_I th_wvs2_set_ex
     val th_wvs2_ex_y = and_elim2_I th_wvs2_set_ex
 
-    val c_yst_s2 = Ctx_EQuote (XCtx [fm_y_in_stfam_and_wy, fm_w_in_ust, fm_vng_stage_hyp])
+    val c_yst_s2 = Ctx_EQuote (XCtx_of_formulas [fm_y_in_stfam_and_wy, fm_w_in_ust, fm_vng_stage_hyp])
     val th_ys2_id = InCtx c_wust_s (Ident Fau fm_y_in_stfam_and_wy)
     val th_ys2_in_stfam = and_elim1_I th_ys2_id
     val th_ys2_wy = and_elim2_I th_ys2_id
     val th_ys2_sub_unf =
       def_to_elim
         (Weak c_yst_s2 (inst (lo_class eStepFam) (inst (lo_class eStageFam) (Thm.SubDef lvX lvZ lva))))
-        (Weak (Ctx_EQuote (XCtx [fm_y_in_stfam_and_wy, fm_w_in_ust])) th_vngs_stfam_sub_sfam)
+        (Weak (Ctx_EQuote (XCtx_of_formulas [fm_y_in_stfam_and_wy, fm_w_in_ust])) th_vngs_stfam_sub_sfam)
     val th_ys2_in_sfam = MP th_ys2_in_stfam (inst (lo_class cty) th_ys2_sub_unf)
     val th_ys2_ex_sf =
       ExisR (Fm_EQuote fm_y_in_sfam_and_wy) (lo_class cty) vy
@@ -6788,7 +6788,7 @@ val (
     val lvQ = LVariable_id vQ
 
     fun lo_class c = EInject (HLO (VClass c))
-    fun ctx1 f = Ctx_EQuote (XCtx [f])
+    fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
     fun def_to_elim (th_iff: Thm) : Thm -> Thm =
       impl_to_infer (iff_elim_right_I th_iff)
     fun close_forall (v: Variable) (th_in_ctx: Thm) : Thm =
@@ -6796,7 +6796,7 @@ val (
         val th_impl = ImplR th_in_ctx
         val fm_impl =
           case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, f))) => f
+            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
           | _ => raise Fail "close_forall: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_impl) v v TClass th_impl
@@ -6805,7 +6805,7 @@ val (
       let
         val fm_body =
           case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, f))) => f
+            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
           | _ => raise Fail "close_forall_direct: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_body) v v TClass th_body
@@ -6840,7 +6840,7 @@ val (
 
     (* Hit law: [v = x] |- SubstVar(t, x, v) = t *)
     val c_hit = ctx1 fm_v_eq_x
-    val c_u_sv_hit = Ctx_EQuote (XCtx [fm_u_in_sv, fm_v_eq_x])
+    val c_u_sv_hit = Ctx_EQuote (XCtx_of_formulas [fm_u_in_sv, fm_v_eq_x])
     val th_uh1_in_sv = InCtx c_hit (Ident Fau fm_u_in_sv)
     val th_uh1_in_k = def_to_elim (Weak c_u_sv_hit th_u_in_sv_iff_k) th_uh1_in_sv
     val th_uh1_or =
@@ -6848,10 +6848,10 @@ val (
 
     val th_br1_hit_u_t = and_elim2_I (InCtx c_u_sv_hit (Ident Fau fm_sv_br1))
 
-    val c_br2_hit = Ctx_EQuote (XCtx [fm_sv_br2, fm_u_in_sv, fm_v_eq_x])
+    val c_br2_hit = Ctx_EQuote (XCtx_of_formulas [fm_sv_br2, fm_u_in_sv, fm_v_eq_x])
     val th_br2_hit_neq = and_elim1_I (InCtx c_u_sv_hit (Ident Fau fm_sv_br2))
     val th_br2_hit_eq =
-      Weak (Ctx_EQuote (XCtx [fm_sv_br2, fm_u_in_sv])) (Ident Fau fm_v_eq_x)
+      Weak (Ctx_EQuote (XCtx_of_formulas [fm_sv_br2, fm_u_in_sv])) (Ident Fau fm_v_eq_x)
     val th_br2_hit_bot =
       MP th_br2_hit_eq (MP th_br2_hit_neq (A9 c_br2_hit fm_v_eq_x))
     val th_br2_hit_u_t = MP th_br2_hit_bot (A11 c_br2_hit fm_u_in_t)
@@ -6863,7 +6863,7 @@ val (
         (Weak c_hit (inst (lo_class ctt) (inst (lo_class eSV) (Thm.SubDef lvP lvQ lvu))))
         (close_forall vu th_uh1_u_in_t)
 
-    val c_u_t_hit = Ctx_EQuote (XCtx [fm_u_in_t, fm_v_eq_x])
+    val c_u_t_hit = Ctx_EQuote (XCtx_of_formulas [fm_u_in_t, fm_v_eq_x])
     val th_uh2_in_t = InCtx c_hit (Ident Fau fm_u_in_t)
     val th_uh2_u_set = in_to_set ctu ctt th_uh2_in_t
     val th_uh2_eq = Weak (ctx1 fm_u_in_t) (Ident Fau fm_v_eq_x)
@@ -6888,16 +6888,16 @@ val (
 
     (* Miss law: [~(v = x)] |- SubstVar(t, x, v) = v *)
     val c_miss = ctx1 fm_v_neq_x
-    val c_u_sv_miss = Ctx_EQuote (XCtx [fm_u_in_sv, fm_v_neq_x])
+    val c_u_sv_miss = Ctx_EQuote (XCtx_of_formulas [fm_u_in_sv, fm_v_neq_x])
     val th_um1_in_sv = InCtx c_miss (Ident Fau fm_u_in_sv)
     val th_um1_in_k = def_to_elim (Weak c_u_sv_miss th_u_in_sv_iff_k) th_um1_in_sv
     val th_um1_or =
       and_elim2_I (def_to_elim (Weak c_u_sv_miss th_u_in_k_iff) th_um1_in_k)
 
-    val c_br1_miss = Ctx_EQuote (XCtx [fm_sv_br1, fm_u_in_sv, fm_v_neq_x])
+    val c_br1_miss = Ctx_EQuote (XCtx_of_formulas [fm_sv_br1, fm_u_in_sv, fm_v_neq_x])
     val th_br1_miss_eq = and_elim1_I (InCtx c_u_sv_miss (Ident Fau fm_sv_br1))
     val th_br1_miss_neq =
-      Weak (Ctx_EQuote (XCtx [fm_sv_br1, fm_u_in_sv])) (Ident Fau fm_v_neq_x)
+      Weak (Ctx_EQuote (XCtx_of_formulas [fm_sv_br1, fm_u_in_sv])) (Ident Fau fm_v_neq_x)
     val th_br1_miss_bot =
       MP th_br1_miss_eq (MP th_br1_miss_neq (A9 c_br1_miss fm_v_eq_x))
     val th_br1_miss_u_v = MP th_br1_miss_bot (A11 c_br1_miss fm_u_in_v)
@@ -6911,7 +6911,7 @@ val (
         (Weak c_miss (inst (lo_class ctv) (inst (lo_class eSV) (Thm.SubDef lvP lvQ lvu))))
         (close_forall vu th_um1_u_in_v)
 
-    val c_u_v_miss = Ctx_EQuote (XCtx [fm_u_in_v, fm_v_neq_x])
+    val c_u_v_miss = Ctx_EQuote (XCtx_of_formulas [fm_u_in_v, fm_v_neq_x])
     val th_um2_in_v = InCtx c_miss (Ident Fau fm_u_in_v)
     val th_um2_u_set = in_to_set ctu ctv th_um2_in_v
     val th_um2_neq = Weak (ctx1 fm_u_in_v) (Ident Fau fm_v_neq_x)
@@ -7034,7 +7034,7 @@ val (
     val th_u_in_k_inter_iff = ComprAx b_inter_K
 
     val fm_u_in_InterK = In ctu eInterK
-    val c_u_InterK = Ctx_EQuote (XCtx [fm_u_in_InterK, fm_AB_in_K])
+    val c_u_InterK = Ctx_EQuote (XCtx_of_formulas [fm_u_in_InterK, fm_AB_in_K])
     val th_ui_in = InCtx c_AB_in_K (Ident Fau fm_u_in_InterK)
     val th_ui_in_k = def_to_elim (Weak c_u_InterK th_u_in_inter_iff_k) th_ui_in
     val th_ui_all_y =
@@ -7145,7 +7145,7 @@ val (
     val lvY = LVariable_id vY
 
     fun lo_class c = EInject (HLO (VClass c))
-    fun ctx1 f = Ctx_EQuote (XCtx [f])
+    fun ctx1 f = Ctx_EQuote (XCtx_of_formulas [f])
     fun def_to_elim (th_iff: Thm) : Thm -> Thm =
       impl_to_infer (iff_elim_right_I th_iff)
     fun close_forall (v: Variable) (th_in_ctx: Thm) : Thm =
@@ -7153,7 +7153,7 @@ val (
         val th_impl = ImplR th_in_ctx
         val fm_impl =
           case Thm.Stmt_Expression th_impl of
-            EInject (HA (ApStmt (_, _, f))) => f
+            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
           | _ => raise Fail "close_forall: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_impl) v v TClass th_impl
@@ -7162,7 +7162,7 @@ val (
       let
         val fm_body =
           case Thm.Stmt_Expression th_body of
-            EInject (HA (ApStmt (_, _, f))) => f
+            EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
           | _ => raise Fail "close_forall_direct: unexpected statement shape"
       in
         ForaR (Fm_EQuote fm_body) v v TClass th_body
@@ -7197,7 +7197,7 @@ val (
     val fm_XY_set = And (Set ctX) (Set ctY)
     val fm_all_W_iff =
       Fora (TyVariable_id (vW, TClass)) (Iff (In ctX ctW) (In ctY ctW))
-    val c_int = Ctx_EQuote (XCtx [fm_all_W_iff, fm_XY_set])
+    val c_int = Ctx_EQuote (XCtx_of_formulas [fm_all_W_iff, fm_XY_set])
     val th_int_all_W = InCtx (ctx1 fm_XY_set) (Ident Fau fm_all_W_iff)
     val th_int_XY_set = Weak (ctx1 fm_all_W_iff) (Ident Fau fm_XY_set)
     val th_int_X_set = and_elim1_I th_int_XY_set
@@ -7266,7 +7266,7 @@ val (
     val e_succ_a = EInject (CHBinUnion (cta, e_sng_a))
     val fm_a_in_omega = In cta eOmega
     val c_a_omega = ctx1 fm_a_in_omega
-    val c_Q_a_omega = Ctx_EQuote (XCtx [fm_Q_ind, fm_a_in_omega])
+    val c_Q_a_omega = Ctx_EQuote (XCtx_of_formulas [fm_Q_ind, fm_a_in_omega])
     val th_Qa_Q_ind = InCtx c_a_omega (Ident Fau fm_Q_ind)
     val th_Qa_a_omega = Weak c_Q_ind (Ident Fau fm_a_in_omega)
     val th_Qa_a_omega_unf =
@@ -7287,7 +7287,7 @@ val (
 
     (* Helper: [Ind(Q)] |- omega c= Q *)
     val fm_x_in_omega = In ctx eOmega
-    val c_x_omega_Q = Ctx_EQuote (XCtx [fm_x_in_omega, fm_Q_ind])
+    val c_x_omega_Q = Ctx_EQuote (XCtx_of_formulas [fm_x_in_omega, fm_Q_ind])
     val th_xoQ_x_omega = InCtx c_Q_ind (Ident Fau fm_x_in_omega)
     val th_xoQ_Q_ind = Weak (ctx1 fm_x_in_omega) (Ident Fau fm_Q_ind)
     val th_xoQ_x_unf =
@@ -7360,7 +7360,7 @@ val (
     val th_x_in_sng_a_iff_k = inst (lo_class ctx) (MP th_sng_a_def th_lis_sng_a)
     val th_x_in_k_sng_a_iff = ComprAx b_sng_a
 
-    val c_xsucc_T3 = Ctx_EQuote (XCtx [fm_x_in_succ_a, fm_a_in_T3])
+    val c_xsucc_T3 = Ctx_EQuote (XCtx_of_formulas [fm_x_in_succ_a, fm_a_in_T3])
     val th_xsT3_in_succ = InCtx c_a_T3 (Ident Fau fm_x_in_succ_a)
     val th_xsT3_in_k =
       def_to_elim (Weak c_xsucc_T3 th_x_in_succ_a_iff_k) th_xsT3_in_succ
@@ -7368,16 +7368,16 @@ val (
       and_elim2_I (def_to_elim (Weak c_xsucc_T3 th_x_in_k_bu_a_iff) th_xsT3_in_k)
 
     (* Branch 1: [x in a, x in (a u {a}), a in T3] |- x in omega *)
-    val c_b1_T3 = Ctx_EQuote (XCtx [fm_x_in_a, fm_x_in_succ_a, fm_a_in_T3])
+    val c_b1_T3 = Ctx_EQuote (XCtx_of_formulas [fm_x_in_a, fm_x_in_succ_a, fm_a_in_T3])
     val th_b1_x_in_a = InCtx c_xsucc_T3 (Ident Fau fm_x_in_a)
     val th_b1_a_sub_unf =
       def_to_elim
         (Weak c_b1_T3 (inst (lo_class eOmega) (inst (lo_class cta) (Thm.SubDef lvP lvQ lvx))))
-        (Weak (Ctx_EQuote (XCtx [fm_x_in_a, fm_x_in_succ_a])) th_aT3_sub_omega)
+        (Weak (Ctx_EQuote (XCtx_of_formulas [fm_x_in_a, fm_x_in_succ_a])) th_aT3_sub_omega)
     val th_b1_x_in_omega = MP th_b1_x_in_a (inst (lo_class ctx) th_b1_a_sub_unf)
 
     (* Branch 2: [x in {a}, x in (a u {a}), a in T3] |- x in omega *)
-    val c_b2_T3 = Ctx_EQuote (XCtx [fm_x_in_sng_a, fm_x_in_succ_a, fm_a_in_T3])
+    val c_b2_T3 = Ctx_EQuote (XCtx_of_formulas [fm_x_in_sng_a, fm_x_in_succ_a, fm_a_in_T3])
     val th_b2_x_in_sng = InCtx c_xsucc_T3 (Ident Fau fm_x_in_sng_a)
     val th_b2_in_k =
       def_to_elim (Weak c_b2_T3 th_x_in_sng_a_iff_k) th_b2_x_in_sng
@@ -7387,7 +7387,7 @@ val (
       inst (lo_class cta) (inst (lo_class ctx) (RightInSoundAx lvP lvQ lvX))
     val th_b2_fa_X = MP th_b2_x_eq_a (Weak c_b2_T3 th_ris_x_a)
     val th_b2_a_in_omega =
-      Weak (Ctx_EQuote (XCtx [fm_x_in_sng_a, fm_x_in_succ_a])) th_aT3_in_omega
+      Weak (Ctx_EQuote (XCtx_of_formulas [fm_x_in_sng_a, fm_x_in_succ_a])) th_aT3_in_omega
     val th_b2_x_in_omega =
       def_to_intro (inst (lo_class eOmega) th_b2_fa_X) th_b2_a_in_omega
 
@@ -7467,26 +7467,26 @@ val (
       def_to_elim (Weak c_a_On (inst (lo_class cta) (Thm.TransDef lvA lvx))) th_aOn_tr
 
     val e_pow_a = EInject (CHPower cta)
-    val c_xsucc_On = Ctx_EQuote (XCtx [fm_x_in_succ_a, fm_a_in_On])
+    val c_xsucc_On = Ctx_EQuote (XCtx_of_formulas [fm_x_in_succ_a, fm_a_in_On])
     val th_xsOn_in_succ = InCtx c_a_On (Ident Fau fm_x_in_succ_a)
     val th_xsOn_in_k =
       def_to_elim (Weak c_xsucc_On th_x_in_succ_a_iff_k) th_xsOn_in_succ
     val th_xsOn_or =
       and_elim2_I (def_to_elim (Weak c_xsucc_On th_x_in_k_bu_a_iff) th_xsOn_in_k)
 
-    val c_b1_On = Ctx_EQuote (XCtx [fm_x_in_a, fm_x_in_succ_a, fm_a_in_On])
+    val c_b1_On = Ctx_EQuote (XCtx_of_formulas [fm_x_in_a, fm_x_in_succ_a, fm_a_in_On])
     val th_b1On_x_in_a = InCtx c_xsucc_On (Ident Fau fm_x_in_a)
     val th_b1On_x_set = in_to_set ctx cta th_b1On_x_in_a
     val th_b1On_x_sub_a =
       MP th_b1On_x_in_a
-         (Weak (Ctx_EQuote (XCtx [fm_x_in_a, fm_x_in_succ_a]))
+         (Weak (Ctx_EQuote (XCtx_of_formulas [fm_x_in_a, fm_x_in_succ_a]))
            (inst (lo_class ctx) th_aOn_tr_unf))
     val th_b1On_x_in_pow =
       def_to_intro
         (Weak c_b1_On (inst (lo_class ctx) (inst (lo_class cta) th_in_power_iff_PX)))
         (AndR th_b1On_x_set th_b1On_x_sub_a)
 
-    val c_b2_On = Ctx_EQuote (XCtx [fm_x_in_sng_a, fm_x_in_succ_a, fm_a_in_On])
+    val c_b2_On = Ctx_EQuote (XCtx_of_formulas [fm_x_in_sng_a, fm_x_in_succ_a, fm_a_in_On])
     val th_b2On_x_in_sng = InCtx c_xsucc_On (Ident Fau fm_x_in_sng_a)
     val th_b2On_sng_unf =
       def_to_elim
@@ -7617,7 +7617,7 @@ val (
     val eCardRhsK =
       case Thm.Stmt_Expression th_card_def_K of
         EInject (HA (ApStmt (_, _, f))) =>
-          (case eqParts f of
+          (case eqParts (Fm_Unquote f) of
                SOME (_, rhs) => rhs
              | NONE => raise Fail "thm_3_67_v_not_cardinal: unexpected CardinalityDef shape")
       | _ => raise Fail "thm_3_67_v_not_cardinal: unexpected CardinalityDef shape"
@@ -7674,9 +7674,9 @@ val (
 
     (* Show Pow(W) c= W in context c_tci *)
     val fm_x_in_PowW = In ctx ePowW
-    val c_xK_PowW_tci = Ctx_EQuote (XCtx [fm_x_in_K, fm_x_in_PowW, fm_tci_hyp])
+    val c_xK_PowW_tci = Ctx_EQuote (XCtx_of_formulas [fm_x_in_K, fm_x_in_PowW, fm_tci_hyp])
     val th_tci1_x_in_K =
-      InCtx (Ctx_EQuote (XCtx [fm_x_in_PowW, fm_tci_hyp])) (Ident Fau fm_x_in_K)
+      InCtx (Ctx_EQuote (XCtx_of_formulas [fm_x_in_PowW, fm_tci_hyp])) (Ident Fau fm_x_in_K)
     val th_tci1_x_in_PowW =
       Weak (ctx1 fm_x_in_K) (InCtx c_tci (Ident Fau fm_x_in_PowW))
     val th_tci1_x_set_sub_W =
@@ -7693,7 +7693,7 @@ val (
     val th_tci1_K_tr_unf =
       def_to_elim
         (Weak c_xK_PowW_tci (inst (lo_class ctK) (Thm.TransDef lvP lvQ)))
-        (Weak (Ctx_EQuote (XCtx [fm_x_in_K, fm_x_in_PowW])) th_tci_K_tr)
+        (Weak (Ctx_EQuote (XCtx_of_formulas [fm_x_in_K, fm_x_in_PowW])) th_tci_K_tr)
     val th_tci1_x_sub_K = MP th_tci1_x_in_K (inst (lo_class ctx) th_tci1_K_tr_unf)
     val th_tci1_x_sub_K_unf =
       def_to_elim
@@ -7702,7 +7702,7 @@ val (
 
     (* Show x c= A: for any y in x, y in K and y in W, so y in A *)
     val fm_y_in_x = In cty ctx
-    val c_y_xK_PowW_tci = Ctx_EQuote (XCtx [fm_y_in_x, fm_x_in_K, fm_x_in_PowW, fm_tci_hyp])
+    val c_y_xK_PowW_tci = Ctx_EQuote (XCtx_of_formulas [fm_y_in_x, fm_x_in_K, fm_x_in_PowW, fm_tci_hyp])
     val th_tciy_in_x = InCtx c_xK_PowW_tci (Ident Fau fm_y_in_x)
     val th_tciy_in_K =
       MP th_tciy_in_x (Weak (ctx1 fm_y_in_x) (inst (lo_class cty) th_tci1_x_sub_K_unf))
@@ -7727,12 +7727,12 @@ val (
     val th_tci1_step_unf =
       def_to_elim
         (Weak c_xK_PowW_tci (inst (lo_class ctA) (inst (lo_class eKnPowA) (Thm.SubDef lvP lvQ lvx))))
-        (Weak (Ctx_EQuote (XCtx [fm_x_in_K, fm_x_in_PowW])) th_tci_step)
+        (Weak (Ctx_EQuote (XCtx_of_formulas [fm_x_in_K, fm_x_in_PowW])) th_tci_step)
     val th_tci1_x_in_A =
       MP th_tci1_x_in_KnPowA (inst (lo_class ctx) th_tci1_step_unf)
     val th_tci_PowW_imp_K_imp_A = ImplR th_tci1_x_in_A
 
-    val c_PowW_tci = Ctx_EQuote (XCtx [fm_x_in_PowW, fm_tci_hyp])
+    val c_PowW_tci = Ctx_EQuote (XCtx_of_formulas [fm_x_in_PowW, fm_tci_hyp])
     val th_tci_PowW_x_set =
       in_to_set ctx ePowW (InCtx c_tci (Ident Fau fm_x_in_PowW))
     val th_tci_PowW_x_in_W =
@@ -7753,7 +7753,7 @@ val (
         th_tci_V_sub_W
 
     (* Conclude K c= A: for any x in K, x is a set, so x in V, hence x in W, hence x in A *)
-    val c_xK_tci = Ctx_EQuote (XCtx [fm_x_in_K, fm_tci_hyp])
+    val c_xK_tci = Ctx_EQuote (XCtx_of_formulas [fm_x_in_K, fm_tci_hyp])
     val th_tcik_in_K = InCtx c_tci (Ident Fau fm_x_in_K)
     val th_tcik_x_set = in_to_set ctx ctK th_tcik_in_K
     val th_tcik_x_in_V =
@@ -7793,7 +7793,7 @@ val (
         (Weak c_x_PowWirr (inst (lo_class eWirr) (inst (lo_class ctx) (Thm.SubDef lvP lvQ lvy))))
         (and_elim2_I th_pw_unf)
     val fm_x_in_x = In ctx ctx
-    val c_xx_PowWirr = Ctx_EQuote (XCtx [fm_x_in_x, fm_x_in_PowWirr])
+    val c_xx_PowWirr = Ctx_EQuote (XCtx_of_formulas [fm_x_in_x, fm_x_in_PowWirr])
     val th_xx_in_x = InCtx c_x_PowWirr (Ident Fau fm_x_in_x)
     val th_xx_in_Wirr =
       MP th_xx_in_x (Weak (ctx1 fm_x_in_x) (inst (lo_class ctx) th_pw_x_sub))
@@ -8031,7 +8031,7 @@ val (
           def_to_intro (inst (lo_class eOn) (Thm.IsCardinalDef lvC lvK)) th_ex_K_card_On
         val _ =
           if Thm.Stmt_Expression th_on_card_exact =
-             EInject (HA (ApStmt (Fau, ectx, (on_card_thm_entry_fm ())))) then ()
+             EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (on_card_thm_entry_fm ())))) then ()
           else raise Fail "Statement-exactness check failed for 3.66 ThmOrdinalsCardinal"
       in
         th_on_card_exact
@@ -8079,7 +8079,7 @@ val (
       let
         val e_sng_P = EInject (CHSingleton ctP)
         val fm_eq0 = Eq e_sng_P eEmptySet
-        val c_s0 = Ctx_EQuote (XCtx [fm_eq0, Set ctP])
+        val c_s0 = Ctx_EQuote (XCtx_of_formulas [fm_eq0, Set ctP])
         val th_P_in_sng =
           MP (Weak (ctx1 fm_eq0) (Ident Fau (Set ctP)))
              (Weak c_s0 (inst (lo_class ctP) th_sng_self_P))
@@ -8098,7 +8098,7 @@ val (
         val e_sng_P = EInject (CHSingleton ctP)
         val e_sng_Q = EInject (CHSingleton ctQ)
         val fm_eq = Eq e_sng_P e_sng_Q
-        val c_sq = Ctx_EQuote (XCtx [fm_eq, Set ctP])
+        val c_sq = Ctx_EQuote (XCtx_of_formulas [fm_eq, Set ctP])
         val th_P_in_sngP =
           MP (Weak (ctx1 fm_eq) (Ident Fau (Set ctP)))
              (Weak c_sq (inst (lo_class ctP) th_sng_self_P))
@@ -8285,14 +8285,14 @@ val (
           MP th_s2_set (Weak c_u (inst (lo_class (sng_c (sng_c ctu))) th_sng_neq_emp_P))
 
         val fm_0_eq_s3 = Eq eEmptySet (s3_c ctu)
-        val c_0s3 = Ctx_EQuote (XCtx [fm_0_eq_s3, Set ctu])
+        val c_0s3 = Ctx_EQuote (XCtx_of_formulas [fm_0_eq_s3, Set ctu])
         val th_s3_eq_0 =
           MP (InCtx c_u (Ident Fau fm_0_eq_s3))
              (Weak c_0s3 (inst (lo_class (s3_c ctu)) (inst (lo_class eEmptySet) thm_eq_sym)))
         val th_0s3_bot = MP th_s3_eq_0 (Weak (ctx1 fm_0_eq_s3) th_s3_neq_0)
 
         val fm_s3_eq_c1 = Eq (s3_c ctu) e_c1
-        val c_s3c1 = Ctx_EQuote (XCtx [fm_s3_eq_c1, Set ctu])
+        val c_s3c1 = Ctx_EQuote (XCtx_of_formulas [fm_s3_eq_c1, Set ctu])
         val th_s2_eq_0 =
           MP (InCtx c_u (Ident Fau fm_s3_eq_c1))
              (MP (Weak (ctx1 fm_s3_eq_c1) th_s2_set)
@@ -8300,14 +8300,14 @@ val (
         val th_s3c1_bot = MP th_s2_eq_0 (Weak (ctx1 fm_s3_eq_c1) th_s2_neq_0)
 
         val fm_c1_eq_s3 = Eq e_c1 (s3_c ctu)
-        val c_c1s3 = Ctx_EQuote (XCtx [fm_c1_eq_s3, Set ctu])
+        val c_c1s3 = Ctx_EQuote (XCtx_of_formulas [fm_c1_eq_s3, Set ctu])
         val th_s3_eq_c1_from_sym =
           MP (InCtx c_u (Ident Fau fm_c1_eq_s3))
              (Weak c_c1s3 (inst (lo_class (s3_c ctu)) (inst (lo_class e_c1) thm_eq_sym)))
         val th_c1s3_bot = MP th_s3_eq_c1_from_sym (Weak (ctx1 fm_c1_eq_s3) (ImplR th_s3c1_bot))
 
         val fm_s3_eq_t2 = Eq (s3_c ctu) e_tag2
-        val c_s3t2 = Ctx_EQuote (XCtx [fm_s3_eq_t2, Set ctu])
+        val c_s3t2 = Ctx_EQuote (XCtx_of_formulas [fm_s3_eq_t2, Set ctu])
         val th_t2_eq_s3 =
           MP (InCtx c_u (Ident Fau fm_s3_eq_t2))
              (Weak c_s3t2 (inst (lo_class e_tag2) (inst (lo_class (s3_c ctu)) thm_eq_sym)))
@@ -8325,7 +8325,7 @@ val (
         val th_s3t2_bot = MP th_s2_eq_0_from_t2 (Weak (ctx1 fm_s3_eq_t2) th_s2_neq_0)
 
         val fm_s3_eq_s3 = Eq (s3_c ctu) (s3_c cty)
-        val c_s3s3 = Ctx_EQuote (XCtx [fm_s3_eq_s3, Set ctu])
+        val c_s3s3 = Ctx_EQuote (XCtx_of_formulas [fm_s3_eq_s3, Set ctu])
         val th_s2_eq_s2 =
           MP (InCtx c_u (Ident Fau fm_s3_eq_s3))
              (MP (Weak (ctx1 fm_s3_eq_s3) th_s2_set)
@@ -8353,7 +8353,7 @@ val (
       let
         val e_hdr_n = sng_c (up_c (eEmptySet, ctn))
         val fm_in_hdr = In (tag1_c ctu) e_hdr_n
-        val c_h = Ctx_EQuote (XCtx [fm_in_hdr, Set ctu])
+        val c_h = Ctx_EQuote (XCtx_of_formulas [fm_in_hdr, Set ctu])
         val th_eq_hdr =
           MP (InCtx (ctx1 (Set ctu)) (Ident Fau fm_in_hdr))
              (Weak c_h (inst (lo_class (tag1_c ctu)) (inst (lo_class (up_c (eEmptySet, ctn))) th_sng_elim_PQ)))
@@ -8369,12 +8369,12 @@ val (
         val th_or =
           MP th_0_in_t1
              (Weak c_h (inst (lo_class eEmptySet) (inst (lo_class e_c1) (inst (lo_class (s3_c ctu)) th_upair_elim_PQz))))
-        val c_b1 = Ctx_EQuote (XCtx [Eq eEmptySet (s3_c ctu), fm_in_hdr, Set ctu])
+        val c_b1 = Ctx_EQuote (XCtx_of_formulas [Eq eEmptySet (s3_c ctu), fm_in_hdr, Set ctu])
         val th_b1_bot =
           MP (InCtx c_h (Ident Fau (Eq eEmptySet (s3_c ctu))))
-             (MP (Weak (Ctx_EQuote (XCtx [Eq eEmptySet (s3_c ctu), fm_in_hdr])) (Ident Fau (Set ctu)))
+             (MP (Weak (Ctx_EQuote (XCtx_of_formulas [Eq eEmptySet (s3_c ctu), fm_in_hdr])) (Ident Fau (Set ctu)))
                  (Weak c_b1 (inst (lo_class ctu) th_c0_neq_s3_u)))
-        val c_b2 = Ctx_EQuote (XCtx [Eq eEmptySet e_c1, fm_in_hdr, Set ctu])
+        val c_b2 = Ctx_EQuote (XCtx_of_formulas [Eq eEmptySet e_c1, fm_in_hdr, Set ctu])
         val th_b2_bot =
           MP (InCtx c_h (Ident Fau (Eq eEmptySet e_c1))) (Weak c_b2 th_c0_neq_c1)
         val th_bot = MP th_or (ImplR (OrL th_b1_bot th_b2_bot))
@@ -8386,7 +8386,7 @@ val (
       let
         val e_hdr_n = sng_c (up_c (eEmptySet, ctn))
         val fm_in_hdr = In (tag2_c ctu) e_hdr_n
-        val c_h = Ctx_EQuote (XCtx [fm_in_hdr, Set ctu])
+        val c_h = Ctx_EQuote (XCtx_of_formulas [fm_in_hdr, Set ctu])
         val th_eq_hdr =
           MP (InCtx (ctx1 (Set ctu)) (Ident Fau fm_in_hdr))
              (Weak c_h (inst (lo_class (tag2_c ctu)) (inst (lo_class (up_c (eEmptySet, ctn))) th_sng_elim_PQ)))
@@ -8402,12 +8402,12 @@ val (
         val th_or =
           MP th_0_in_t2
              (Weak c_h (inst (lo_class eEmptySet) (inst (lo_class e_tag2) (inst (lo_class (s3_c ctu)) th_upair_elim_PQz))))
-        val c_b1 = Ctx_EQuote (XCtx [Eq eEmptySet (s3_c ctu), fm_in_hdr, Set ctu])
+        val c_b1 = Ctx_EQuote (XCtx_of_formulas [Eq eEmptySet (s3_c ctu), fm_in_hdr, Set ctu])
         val th_b1_bot =
           MP (InCtx c_h (Ident Fau (Eq eEmptySet (s3_c ctu))))
-             (MP (Weak (Ctx_EQuote (XCtx [Eq eEmptySet (s3_c ctu), fm_in_hdr])) (Ident Fau (Set ctu)))
+             (MP (Weak (Ctx_EQuote (XCtx_of_formulas [Eq eEmptySet (s3_c ctu), fm_in_hdr])) (Ident Fau (Set ctu)))
                  (Weak c_b1 (inst (lo_class ctu) th_c0_neq_s3_u)))
-        val c_b2 = Ctx_EQuote (XCtx [Eq eEmptySet e_tag2, fm_in_hdr, Set ctu])
+        val c_b2 = Ctx_EQuote (XCtx_of_formulas [Eq eEmptySet e_tag2, fm_in_hdr, Set ctu])
         val th_b2_bot =
           MP (InCtx c_h (Ident Fau (Eq eEmptySet e_tag2))) (Weak c_b2 th_c0_neq_tag2)
         val th_bot = MP th_or (ImplR (OrL th_b1_bot th_b2_bot))
@@ -8418,7 +8418,7 @@ val (
     val th_tag1_inj_uy =
       let
         val fm_eq = Eq (tag1_c ctu) (tag1_c cty)
-        val c_eq = Ctx_EQuote (XCtx [fm_eq, Set ctu])
+        val c_eq = Ctx_EQuote (XCtx_of_formulas [fm_eq, Set ctu])
         val th_u_set = Weak (ctx1 fm_eq) (Ident Fau (Set ctu))
         val th_s3u_set = MP th_u_set (Weak c_eq (inst (lo_class ctu) th_s3_set_u))
         val th_s3u_in_t1u =
@@ -8430,15 +8430,15 @@ val (
         val th_or =
           MP th_s3u_in_t1y
              (Weak c_eq (inst (lo_class (s3_c ctu)) (inst (lo_class e_c1) (inst (lo_class (s3_c cty)) th_upair_elim_PQz))))
-        val c_b1 = Ctx_EQuote (XCtx [Eq (s3_c ctu) (s3_c cty), fm_eq, Set ctu])
+        val c_b1 = Ctx_EQuote (XCtx_of_formulas [Eq (s3_c ctu) (s3_c cty), fm_eq, Set ctu])
         val th_b1_uy =
           MP (InCtx c_eq (Ident Fau (Eq (s3_c ctu) (s3_c cty))))
-             (MP (Weak (Ctx_EQuote (XCtx [Eq (s3_c ctu) (s3_c cty), fm_eq])) (Ident Fau (Set ctu)))
+             (MP (Weak (Ctx_EQuote (XCtx_of_formulas [Eq (s3_c ctu) (s3_c cty), fm_eq])) (Ident Fau (Set ctu)))
                  (Weak c_b1 (inst (lo_class cty) (inst (lo_class ctu) th_s3_inj_uy))))
-        val c_b2 = Ctx_EQuote (XCtx [Eq (s3_c ctu) e_c1, fm_eq, Set ctu])
+        val c_b2 = Ctx_EQuote (XCtx_of_formulas [Eq (s3_c ctu) e_c1, fm_eq, Set ctu])
         val th_b2_bot =
           MP (InCtx c_eq (Ident Fau (Eq (s3_c ctu) e_c1)))
-             (MP (Weak (Ctx_EQuote (XCtx [Eq (s3_c ctu) e_c1, fm_eq])) (Ident Fau (Set ctu)))
+             (MP (Weak (Ctx_EQuote (XCtx_of_formulas [Eq (s3_c ctu) e_c1, fm_eq])) (Ident Fau (Set ctu)))
                  (Weak c_b2 (inst (lo_class ctu) th_s3_neq_c1_u)))
         val th_b2_uy = MP th_b2_bot (A11 c_b2 (Eq ctu cty))
         val th_uy = MP th_or (ImplR (OrL th_b1_uy th_b2_uy))
@@ -8449,7 +8449,7 @@ val (
     val th_tag2_inj_uy =
       let
         val fm_eq = Eq (tag2_c ctu) (tag2_c cty)
-        val c_eq = Ctx_EQuote (XCtx [fm_eq, Set ctu])
+        val c_eq = Ctx_EQuote (XCtx_of_formulas [fm_eq, Set ctu])
         val th_u_set = Weak (ctx1 fm_eq) (Ident Fau (Set ctu))
         val th_s3u_set = MP th_u_set (Weak c_eq (inst (lo_class ctu) th_s3_set_u))
         val th_s3u_in_t2u =
@@ -8461,15 +8461,15 @@ val (
         val th_or =
           MP th_s3u_in_t2y
              (Weak c_eq (inst (lo_class (s3_c ctu)) (inst (lo_class e_tag2) (inst (lo_class (s3_c cty)) th_upair_elim_PQz))))
-        val c_b1 = Ctx_EQuote (XCtx [Eq (s3_c ctu) (s3_c cty), fm_eq, Set ctu])
+        val c_b1 = Ctx_EQuote (XCtx_of_formulas [Eq (s3_c ctu) (s3_c cty), fm_eq, Set ctu])
         val th_b1_uy =
           MP (InCtx c_eq (Ident Fau (Eq (s3_c ctu) (s3_c cty))))
-             (MP (Weak (Ctx_EQuote (XCtx [Eq (s3_c ctu) (s3_c cty), fm_eq])) (Ident Fau (Set ctu)))
+             (MP (Weak (Ctx_EQuote (XCtx_of_formulas [Eq (s3_c ctu) (s3_c cty), fm_eq])) (Ident Fau (Set ctu)))
                  (Weak c_b1 (inst (lo_class cty) (inst (lo_class ctu) th_s3_inj_uy))))
-        val c_b2 = Ctx_EQuote (XCtx [Eq (s3_c ctu) e_tag2, fm_eq, Set ctu])
+        val c_b2 = Ctx_EQuote (XCtx_of_formulas [Eq (s3_c ctu) e_tag2, fm_eq, Set ctu])
         val th_b2_bot =
           MP (InCtx c_eq (Ident Fau (Eq (s3_c ctu) e_tag2)))
-             (MP (Weak (Ctx_EQuote (XCtx [Eq (s3_c ctu) e_tag2, fm_eq])) (Ident Fau (Set ctu)))
+             (MP (Weak (Ctx_EQuote (XCtx_of_formulas [Eq (s3_c ctu) e_tag2, fm_eq])) (Ident Fau (Set ctu)))
                  (Weak c_b2 (inst (lo_class ctu) th_s3_neq_tag2_u)))
         val th_b2_uy = MP th_b2_bot (A11 c_b2 (Eq ctu cty))
         val th_uy = MP th_or (ImplR (OrL th_b1_uy th_b2_uy))
@@ -8480,7 +8480,7 @@ val (
     val th_tag1_neq_tag2_uy =
       let
         val fm_eq = Eq (tag1_c ctu) (tag2_c cty)
-        val c_eq = Ctx_EQuote (XCtx [fm_eq, Set cty])
+        val c_eq = Ctx_EQuote (XCtx_of_formulas [fm_eq, Set cty])
         val th_c1_in_t1u =
           Weak c_eq (MP th_c1_set (inst (lo_class e_c1) (inst (lo_class (s3_c ctu)) th_upair_self_right_PQ)))
         val th_lis =
@@ -8490,12 +8490,12 @@ val (
         val th_or =
           MP th_c1_in_t2y
              (Weak c_eq (inst (lo_class e_c1) (inst (lo_class e_tag2) (inst (lo_class (s3_c cty)) th_upair_elim_PQz))))
-        val c_b1 = Ctx_EQuote (XCtx [Eq e_c1 (s3_c cty), fm_eq, Set cty])
+        val c_b1 = Ctx_EQuote (XCtx_of_formulas [Eq e_c1 (s3_c cty), fm_eq, Set cty])
         val th_b1_bot =
           MP (InCtx c_eq (Ident Fau (Eq e_c1 (s3_c cty))))
-             (MP (Weak (Ctx_EQuote (XCtx [Eq e_c1 (s3_c cty), fm_eq])) (Ident Fau (Set cty)))
+             (MP (Weak (Ctx_EQuote (XCtx_of_formulas [Eq e_c1 (s3_c cty), fm_eq])) (Ident Fau (Set cty)))
                  (Weak c_b1 (inst (lo_class cty) th_c1_neq_s3_u)))
-        val c_b2 = Ctx_EQuote (XCtx [Eq e_c1 e_tag2, fm_eq, Set cty])
+        val c_b2 = Ctx_EQuote (XCtx_of_formulas [Eq e_c1 e_tag2, fm_eq, Set cty])
         val th_b2_bot =
           MP (InCtx c_eq (Ident Fau (Eq e_c1 e_tag2))) (Weak c_b2 th_c1_neq_tag2)
         val th_bot = MP th_or (ImplR (OrL th_b1_bot th_b2_bot))
@@ -8506,7 +8506,7 @@ val (
     val th_tag2_neq_tag1_uy =
       let
         val fm_eq = Eq (tag2_c ctu) (tag1_c cty)
-        val c_eq = Ctx_EQuote (XCtx [fm_eq, Set ctu])
+        val c_eq = Ctx_EQuote (XCtx_of_formulas [fm_eq, Set ctu])
         val th_sym =
           MP (InCtx (ctx1 (Set ctu)) (Ident Fau fm_eq))
              (Weak c_eq (inst (lo_class (tag1_c cty)) (inst (lo_class (tag2_c ctu)) thm_eq_sym)))
@@ -8519,12 +8519,12 @@ val (
         val th_or =
           MP th_c1_in_t2u
              (Weak c_eq (inst (lo_class e_c1) (inst (lo_class e_tag2) (inst (lo_class (s3_c ctu)) th_upair_elim_PQz))))
-        val c_b1 = Ctx_EQuote (XCtx [Eq e_c1 (s3_c ctu), fm_eq, Set ctu])
+        val c_b1 = Ctx_EQuote (XCtx_of_formulas [Eq e_c1 (s3_c ctu), fm_eq, Set ctu])
         val th_b1_bot =
           MP (InCtx c_eq (Ident Fau (Eq e_c1 (s3_c ctu))))
-             (MP (Weak (Ctx_EQuote (XCtx [Eq e_c1 (s3_c ctu), fm_eq])) (Ident Fau (Set ctu)))
+             (MP (Weak (Ctx_EQuote (XCtx_of_formulas [Eq e_c1 (s3_c ctu), fm_eq])) (Ident Fau (Set ctu)))
                  (Weak c_b1 (inst (lo_class ctu) th_c1_neq_s3_u)))
-        val c_b2 = Ctx_EQuote (XCtx [Eq e_c1 e_tag2, fm_eq, Set ctu])
+        val c_b2 = Ctx_EQuote (XCtx_of_formulas [Eq e_c1 e_tag2, fm_eq, Set ctu])
         val th_b2_bot =
           MP (InCtx c_eq (Ident Fau (Eq e_c1 e_tag2))) (Weak c_b2 th_c1_neq_tag2)
         val th_bot = MP th_or (ImplR (OrL th_b1_bot th_b2_bot))
@@ -8599,32 +8599,32 @@ val (
 
         (* Branch m1: tag1(u) in e_mark_A1 *)
         val fm_in_m1 = In (tag1_c ctu) e_mark_A1
-        val c_m1 = Ctx_EQuote (XCtx [fm_in_m1, fm_hyp])
+        val c_m1 = Ctx_EQuote (XCtx_of_formulas [fm_in_m1, fm_hyp])
         val th_or_m1 =
           MP (InCtx c_hyp (Ident Fau fm_in_m1))
              (Weak c_m1 (inst (lo_class (tag1_c ctu)) (inst (lo_class e_body_A1) (inst (lo_class e_hdr1) th_bunion_elim_PQz))))
         val fm_in_h1 = In (tag1_c ctu) e_hdr1
-        val c_h1 = Ctx_EQuote (XCtx [fm_in_h1, fm_in_m1, fm_hyp])
+        val c_h1 = Ctx_EQuote (XCtx_of_formulas [fm_in_h1, fm_in_m1, fm_hyp])
         val th_h1_bot =
           MP (InCtx c_m1 (Ident Fau fm_in_h1))
-             (MP (Weak (Ctx_EQuote (XCtx [fm_in_h1, fm_in_m1])) th_u_set)
+             (MP (Weak (Ctx_EQuote (XCtx_of_formulas [fm_in_h1, fm_in_m1])) th_u_set)
                  (Weak c_h1 (inst (lo_class e_c1) (inst (lo_class ctu) th_tag1_not_hdr_un))))
         val th_h1_uA = MP th_h1_bot (A11 c_h1 (In ctu ctA))
 
         val fm_in_bA1 = In (tag1_c ctu) e_body_A1
-        val c_bA1 = Ctx_EQuote (XCtx [fm_in_bA1, fm_in_m1, fm_hyp])
+        val c_bA1 = Ctx_EQuote (XCtx_of_formulas [fm_in_bA1, fm_in_m1, fm_hyp])
         val th_bA1_ex =
           and_elim2_I
             (def_to_elim (Weak c_bA1 (inst (lo_class (tag1_c ctu)) th_x_in_body_A1_iff))
               (InCtx c_m1 (Ident Fau fm_in_bA1)))
         val fm_wA1 = And (In cta ctA) (Eq (tag1_c ctu) (tag1_c cta))
-        val c_wA1 = Ctx_EQuote (XCtx [fm_wA1, fm_in_bA1, fm_in_m1, fm_hyp])
+        val c_wA1 = Ctx_EQuote (XCtx_of_formulas [fm_wA1, fm_in_bA1, fm_in_m1, fm_hyp])
         val th_wA1_id = InCtx c_bA1 (Ident Fau fm_wA1)
         val th_wA1_a_in_A = and_elim1_I th_wA1_id
         val th_wA1_eq = and_elim2_I th_wA1_id
         val th_wA1_u_eq_a =
           MP th_wA1_eq
-             (MP (Weak (Ctx_EQuote (XCtx [fm_wA1, fm_in_bA1, fm_in_m1])) th_u_set)
+             (MP (Weak (Ctx_EQuote (XCtx_of_formulas [fm_wA1, fm_in_bA1, fm_in_m1])) th_u_set)
                  (Weak c_wA1 (inst (lo_class cta) (inst (lo_class ctu) th_tag1_inj_uy))))
         val th_wA1_ris =
           MP th_wA1_u_eq_a
@@ -8636,26 +8636,26 @@ val (
 
         (* Branch m2: tag1(u) in e_mark_B2 *)
         val fm_in_m2 = In (tag1_c ctu) e_mark_B2
-        val c_m2 = Ctx_EQuote (XCtx [fm_in_m2, fm_hyp])
+        val c_m2 = Ctx_EQuote (XCtx_of_formulas [fm_in_m2, fm_hyp])
         val th_or_m2 =
           MP (InCtx c_hyp (Ident Fau fm_in_m2))
              (Weak c_m2 (inst (lo_class (tag1_c ctu)) (inst (lo_class e_body_B2) (inst (lo_class e_hdr2) th_bunion_elim_PQz))))
         val fm_in_h2 = In (tag1_c ctu) e_hdr2
-        val c_h2 = Ctx_EQuote (XCtx [fm_in_h2, fm_in_m2, fm_hyp])
+        val c_h2 = Ctx_EQuote (XCtx_of_formulas [fm_in_h2, fm_in_m2, fm_hyp])
         val th_h2_bot =
           MP (InCtx c_m2 (Ident Fau fm_in_h2))
-             (MP (Weak (Ctx_EQuote (XCtx [fm_in_h2, fm_in_m2])) th_u_set)
+             (MP (Weak (Ctx_EQuote (XCtx_of_formulas [fm_in_h2, fm_in_m2])) th_u_set)
                  (Weak c_h2 (inst (lo_class e_tag2) (inst (lo_class ctu) th_tag1_not_hdr_un))))
         val th_h2_uA = MP th_h2_bot (A11 c_h2 (In ctu ctA))
 
         val fm_in_bB2 = In (tag1_c ctu) e_body_B2
-        val c_bB2 = Ctx_EQuote (XCtx [fm_in_bB2, fm_in_m2, fm_hyp])
+        val c_bB2 = Ctx_EQuote (XCtx_of_formulas [fm_in_bB2, fm_in_m2, fm_hyp])
         val th_bB2_ex =
           and_elim2_I
             (def_to_elim (Weak c_bB2 (inst (lo_class (tag1_c ctu)) th_x_in_body_B2_iff))
               (InCtx c_m2 (Ident Fau fm_in_bB2)))
         val fm_wB2 = And (In cta ctB) (Eq (tag1_c ctu) (tag2_c cta))
-        val c_wB2 = Ctx_EQuote (XCtx [fm_wB2, fm_in_bB2, fm_in_m2, fm_hyp])
+        val c_wB2 = Ctx_EQuote (XCtx_of_formulas [fm_wB2, fm_in_bB2, fm_in_m2, fm_hyp])
         val th_wB2_id = InCtx c_bB2 (Ident Fau fm_wB2)
         val th_wB2_a_set = in_to_set cta ctB (and_elim1_I th_wB2_id)
         val th_wB2_eq = and_elim2_I th_wB2_id
@@ -8716,30 +8716,30 @@ val (
 
         (* Branch m1: tag2(u) in e_mark_A1 *)
         val fm_in_m1 = In (tag2_c ctu) e_mark_A1
-        val c_m1 = Ctx_EQuote (XCtx [fm_in_m1, fm_hyp])
+        val c_m1 = Ctx_EQuote (XCtx_of_formulas [fm_in_m1, fm_hyp])
         val th_or_m1 =
           MP (InCtx c_hyp (Ident Fau fm_in_m1))
              (Weak c_m1 (inst (lo_class (tag2_c ctu)) (inst (lo_class e_body_A1) (inst (lo_class e_hdr1) th_bunion_elim_PQz))))
         val fm_in_h1 = In (tag2_c ctu) e_hdr1
-        val c_h1 = Ctx_EQuote (XCtx [fm_in_h1, fm_in_m1, fm_hyp])
+        val c_h1 = Ctx_EQuote (XCtx_of_formulas [fm_in_h1, fm_in_m1, fm_hyp])
         val th_h1_bot =
           MP (InCtx c_m1 (Ident Fau fm_in_h1))
-             (MP (Weak (Ctx_EQuote (XCtx [fm_in_h1, fm_in_m1])) th_u_set)
+             (MP (Weak (Ctx_EQuote (XCtx_of_formulas [fm_in_h1, fm_in_m1])) th_u_set)
                  (Weak c_h1 (inst (lo_class e_c1) (inst (lo_class ctu) th_tag2_not_hdr_un))))
         val th_h1_uB = MP th_h1_bot (A11 c_h1 (In ctu ctB))
 
         val fm_in_bA1 = In (tag2_c ctu) e_body_A1
-        val c_bA1 = Ctx_EQuote (XCtx [fm_in_bA1, fm_in_m1, fm_hyp])
+        val c_bA1 = Ctx_EQuote (XCtx_of_formulas [fm_in_bA1, fm_in_m1, fm_hyp])
         val th_bA1_ex =
           and_elim2_I
             (def_to_elim (Weak c_bA1 (inst (lo_class (tag2_c ctu)) th_x_in_body_A1_iff))
               (InCtx c_m1 (Ident Fau fm_in_bA1)))
         val fm_wA1 = And (In cta ctA) (Eq (tag2_c ctu) (tag1_c cta))
-        val c_wA1 = Ctx_EQuote (XCtx [fm_wA1, fm_in_bA1, fm_in_m1, fm_hyp])
+        val c_wA1 = Ctx_EQuote (XCtx_of_formulas [fm_wA1, fm_in_bA1, fm_in_m1, fm_hyp])
         val th_wA1_eq = and_elim2_I (InCtx c_bA1 (Ident Fau fm_wA1))
         val th_wA1_bot =
           MP th_wA1_eq
-             (MP (Weak (Ctx_EQuote (XCtx [fm_wA1, fm_in_bA1, fm_in_m1])) th_u_set)
+             (MP (Weak (Ctx_EQuote (XCtx_of_formulas [fm_wA1, fm_in_bA1, fm_in_m1])) th_u_set)
                  (Weak c_wA1 (inst (lo_class cta) (inst (lo_class ctu) th_tag2_neq_tag1_uy))))
         val th_wA1_u_in_B = MP th_wA1_bot (A11 c_wA1 (In ctu ctB))
         val th_bA1_uB =
@@ -8748,32 +8748,32 @@ val (
 
         (* Branch m2: tag2(u) in e_mark_B2 *)
         val fm_in_m2 = In (tag2_c ctu) e_mark_B2
-        val c_m2 = Ctx_EQuote (XCtx [fm_in_m2, fm_hyp])
+        val c_m2 = Ctx_EQuote (XCtx_of_formulas [fm_in_m2, fm_hyp])
         val th_or_m2 =
           MP (InCtx c_hyp (Ident Fau fm_in_m2))
              (Weak c_m2 (inst (lo_class (tag2_c ctu)) (inst (lo_class e_body_B2) (inst (lo_class e_hdr2) th_bunion_elim_PQz))))
         val fm_in_h2 = In (tag2_c ctu) e_hdr2
-        val c_h2 = Ctx_EQuote (XCtx [fm_in_h2, fm_in_m2, fm_hyp])
+        val c_h2 = Ctx_EQuote (XCtx_of_formulas [fm_in_h2, fm_in_m2, fm_hyp])
         val th_h2_bot =
           MP (InCtx c_m2 (Ident Fau fm_in_h2))
-             (MP (Weak (Ctx_EQuote (XCtx [fm_in_h2, fm_in_m2])) th_u_set)
+             (MP (Weak (Ctx_EQuote (XCtx_of_formulas [fm_in_h2, fm_in_m2])) th_u_set)
                  (Weak c_h2 (inst (lo_class e_tag2) (inst (lo_class ctu) th_tag2_not_hdr_un))))
         val th_h2_uB = MP th_h2_bot (A11 c_h2 (In ctu ctB))
 
         val fm_in_bB2 = In (tag2_c ctu) e_body_B2
-        val c_bB2 = Ctx_EQuote (XCtx [fm_in_bB2, fm_in_m2, fm_hyp])
+        val c_bB2 = Ctx_EQuote (XCtx_of_formulas [fm_in_bB2, fm_in_m2, fm_hyp])
         val th_bB2_ex =
           and_elim2_I
             (def_to_elim (Weak c_bB2 (inst (lo_class (tag2_c ctu)) th_x_in_body_B2_iff))
               (InCtx c_m2 (Ident Fau fm_in_bB2)))
         val fm_wB2 = And (In cta ctB) (Eq (tag2_c ctu) (tag2_c cta))
-        val c_wB2 = Ctx_EQuote (XCtx [fm_wB2, fm_in_bB2, fm_in_m2, fm_hyp])
+        val c_wB2 = Ctx_EQuote (XCtx_of_formulas [fm_wB2, fm_in_bB2, fm_in_m2, fm_hyp])
         val th_wB2_id = InCtx c_bB2 (Ident Fau fm_wB2)
         val th_wB2_a_in_B = and_elim1_I th_wB2_id
         val th_wB2_eq = and_elim2_I th_wB2_id
         val th_wB2_u_eq_a =
           MP th_wB2_eq
-             (MP (Weak (Ctx_EQuote (XCtx [fm_wB2, fm_in_bB2, fm_in_m2])) th_u_set)
+             (MP (Weak (Ctx_EQuote (XCtx_of_formulas [fm_wB2, fm_in_bB2, fm_in_m2])) th_u_set)
                  (Weak c_wB2 (inst (lo_class cta) (inst (lo_class ctu) th_tag2_inj_uy))))
         val th_wB2_ris =
           MP th_wB2_u_eq_a
@@ -8863,8 +8863,8 @@ val (
     (* Verify statement-exactness of 3.77 and 3.78 at load time *)
     val _ =
       let
-        val exp_3_77 = EInject (HA (ApStmt (Fau, ectx, (dunaev_pr1_def_entry_fm ()))))
-        val exp_3_78 = EInject (HA (ApStmt (Fau, ectx, (dunaev_pr2_def_entry_fm ()))))
+        val exp_3_77 = EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (dunaev_pr1_def_entry_fm ()))))
+        val exp_3_78 = EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (dunaev_pr2_def_entry_fm ()))))
       in
         if Thm.Stmt_Expression th_3_77_pr1 = exp_3_77 andalso
            Thm.Stmt_Expression th_3_78_pr2 = exp_3_78 then ()
@@ -8891,7 +8891,7 @@ val (
         val e_pr1_CD = EInject (HC (CpKappa (b_pr1_CD)))
         val th_a_in_pr1_CD_iff = ComprAx b_pr1_CD
 
-        val c_a_pr1AB = Ctx_EQuote (XCtx [In cta e_pr1_pair, fm_pair_eq])
+        val c_a_pr1AB = Ctx_EQuote (XCtx_of_formulas [In cta e_pr1_pair, fm_pair_eq])
         val th_a1_unf =
           def_to_elim (Weak c_a_pr1AB th_a_in_pr1_iff) (InCtx c_peq (Ident Fau (In cta e_pr1_pair)))
         val th_a1_t1_in_CD =
@@ -8905,7 +8905,7 @@ val (
             (Weak c_peq (inst (lo_class e_pr1_CD) (inst (lo_class e_pr1_pair) (Thm.SubDef lvP lvQ lva))))
             (close_forall va th_a1_in_pr1CD)
 
-        val c_a_pr1CD = Ctx_EQuote (XCtx [In cta e_pr1_CD, fm_pair_eq])
+        val c_a_pr1CD = Ctx_EQuote (XCtx_of_formulas [In cta e_pr1_CD, fm_pair_eq])
         val th_a2_unf =
           def_to_elim (Weak c_a_pr1CD th_a_in_pr1_CD_iff) (InCtx c_peq (Ident Fau (In cta e_pr1_CD)))
         val th_a2_t1_in_AB =
@@ -8939,7 +8939,7 @@ val (
         val e_pr2_CD = EInject (HC (CpKappa (b_pr2_CD)))
         val th_b_in_pr2_CD_iff = ComprAx b_pr2_CD
 
-        val c_b_pr2AB = Ctx_EQuote (XCtx [In ctb e_pr2_pair, fm_pair_eq])
+        val c_b_pr2AB = Ctx_EQuote (XCtx_of_formulas [In ctb e_pr2_pair, fm_pair_eq])
         val th_b1_unf =
           def_to_elim (Weak c_b_pr2AB th_b_in_pr2_iff) (InCtx c_peq (Ident Fau (In ctb e_pr2_pair)))
         val th_b1_t2_in_CD =
@@ -8953,7 +8953,7 @@ val (
             (Weak c_peq (inst (lo_class e_pr2_CD) (inst (lo_class e_pr2_pair) (Thm.SubDef lvP lvQ lvb))))
             (close_forall vb th_b1_in_pr2CD)
 
-        val c_b_pr2CD = Ctx_EQuote (XCtx [In ctb e_pr2_CD, fm_pair_eq])
+        val c_b_pr2CD = Ctx_EQuote (XCtx_of_formulas [In ctb e_pr2_CD, fm_pair_eq])
         val th_b2_unf =
           def_to_elim (Weak c_b_pr2CD th_b_in_pr2_CD_iff) (InCtx c_peq (Ident Fau (In ctb e_pr2_CD)))
         val th_b2_t2_in_AB =

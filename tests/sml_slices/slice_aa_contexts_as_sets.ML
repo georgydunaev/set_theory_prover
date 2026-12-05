@@ -11,12 +11,12 @@ struct
   open GlobVar
   fun rejected f = (f (); false) handle _ => true
   fun accepted f = not (rejected f)
-  fun cx gl = Ctx_EQuote (XCtx gl)
+  fun cx gl = Ctx_EQuote (XCtx_of_formulas gl)
   fun lo t = EInject (HLO (VClass t))
   fun mem a b = EInject (HP (TpIn (EVar a, EVar b)))
   fun ctx_of th =
     case Thm.Stmt_Expression th of
-        EInject (HA (ApStmt (_, EInject (HX (XCtx l)), _))) => l
+        EInject (HA (ApStmt (_, EInject (HX (XCtx l)), _))) => List.map Fm_Unquote l
       | _ => raise Fail "ctx_of"
   val p = mem va vb
   val q = mem vb vc

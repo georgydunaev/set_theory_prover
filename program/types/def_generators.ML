@@ -34,10 +34,10 @@ struct
 
     fun concl (th: Thm) : Truth.Expression =
       case Thm.Stmt_Expression th of
-          EInject (HA (ApStmt (_, _, f))) => f
+          EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
         | _ => raise DefGenError "concl: unexpected statement shape"
 
-    fun ctx1 (f: Truth.Expression) : Ctx.Expression = Ctx_EQuote (XCtx [f])
+    fun ctx1 (f: Truth.Expression) : Ctx.Expression = Ctx_EQuote (XCtx_of_formulas [f])
 
     (* Leading universally quantified variables of a formula. *)
     fun strip_fora (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), b)))))) =

@@ -905,16 +905,14 @@ and Huge_Col_Expre =
 (** there is no Stmt_t, since it's not stored **)
 and Stmt_Expre =
   (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
-  (* [WHY] D1 (mktd1_model.tex, operator 2026-12-03): the conclusion is a plain formula, at the
-     same metalevel as the hypotheses in the context.  It used to be a quoted formula
-     (Truth_Expre sion expre sion); no rule used the quotation (Holds takes the whole statement).
-     Former form:
-       HA of (Theory_Expre sion, Ctx_Expre sion, Truth_Expre sion expre sion) Stmt_p *)
+  (* [WHY] D1 (operator 2026-12-05, docs/PLAN_7_QUOTED_SEQUENT.md): the conclusion, like every
+     hypothesis, is a formula object (type Fm, stored @ Fm.Expression).  The plain conclusion of
+     62f32b9 stored a formula variable at two sorts in one statement (3.73, 3.101, ...). *)
   HA of
     (
       Theory_Expre sion,
          Ctx_Expre sion,
-       Truth_Expre sion
+       Truth_Expre sion expre sion
     ) Stmt_p
 (** there is no Theory_t, since it's not stored **)
 and Theory_Expre =
@@ -953,12 +951,15 @@ and
       Truth_Expre sion expre sion expre sion,
       Truth_Expre sion expre sion expre erpxE_LBound_Expre sion
     ) Prf_p
-(* Contexts: a context is a list of formulas (D6: compared as sets by the rules). HX injects a
-   context into the expressions of sort Ctx, like HP for formulas and HC for class terms. *)
+(* Contexts: a context is a list of formula objects (D6: compared as sets by the rules). HX
+   injects a context into the expressions of sort Ctx, like HP for formulas and HC for class terms.
+   [WHY] D1 (operator 2026-12-05, docs/PLAN_7_QUOTED_SEQUENT.md): every slot of a sequent holds an
+   object of type Fm, stored @ Fm.Expression (SML Truth_Expre sion expre sion): a quotation <b> of
+   a formula, or a variable phi : Fm, which stands bare. *)
 and Ctx_Expre =
   HX of Ctx
 and Ctx =
-  XCtx of Truth_Expre sion list
+  XCtx of Truth_Expre sion expre sion list
 and
   Nat_Expre =
   HN of (Nat_Expre sion) Nat_p

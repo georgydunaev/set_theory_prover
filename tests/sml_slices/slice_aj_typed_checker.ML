@@ -49,7 +49,7 @@ struct
     | (DependentSyntax.InR (_,_,f), SOME theorem) =>
         (case Thm.Stmt_Expression theorem of
           EInject (HA (ApStmt (_, _, conclusion))) =>
-            Truth_Expression_eq conclusion (kernelFormula (fromTerm f))
+            Truth_Expression_eq (Fm_Unquote conclusion) (kernelFormula (fromTerm f))
         | _ => false)
     | _ => false end
   val outcomes = mapi agrees proofs

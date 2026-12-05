@@ -87,8 +87,8 @@ $\Gamma$ over contexts, $T$ over theories and $o$ over objects.
  &\mid \Holds(S) \mid \mathsf{FFI}(o,o,x) \mid \mathsf{IFV}(x,o)\mid\mathsf{CtxIFV}(x,\Gamma)\\
 \Expr{\Ty}\ \ni\ A ::={}& \Class\mid\mathsf{Set}\mid\mathsf{Family}\mid \mathsf{small}(a)\mid \kappa(\vec A)\\
  &\qquad(a\in\Expr{\STy},\ \kappa\ \text{a type constructor})\\
-\Expr{\Ctx}\ \ni\ \Gamma ::={}& [\varphi_1,\dots,\varphi_n]\\
-\Expr{\Stmt}\ \ni\ S ::={}& (T,\ \Gamma\vdash\varphi)\\
+\Expr{\Ctx}\ \ni\ \Gamma ::={}& [u_1,\dots,u_n]\qquad(u_i\in E_{\Expr{\Fm}})\\
+\Expr{\Stmt}\ \ni\ S ::={}& (T,\ \Gamma\vdash u)\qquad(u\in E_{\Expr{\Fm}})\\
 \Expr{\Th}\ \ni\ T ::={}& \T\mid\F\mid\E\mid\W
 \end{align*}
 $f$ and $P$ range over \emph{defined symbols}: each has a name and a defining formula in a registry
@@ -101,6 +101,14 @@ binder); each has a name and a binder definition (Section~\ref{sec:axioms}). The
 choice binder $\varepsilon$ and the quantifiers $\forall,\exists$, together with the logical and
 reflective symbols. We write $\Holds(T,\Gamma\vdash\varphi)$ for
 $\Holds((T,\Gamma\vdash\varphi))$.
+
+\emph{Slots} (decision D1, 2026-12-05). Every slot of a statement, each hypothesis and the
+conclusion, holds an object of sort $\Fm$ and is therefore an expression of sort $\Expr{\Fm}$:
+a concrete formula is written quoted, $(\F,[\q{x\in y}]\vdash\q{x\in y})$, and a letter
+$\psi$ of sort $\Fm$ stands bare, $(\F,[\psi]\vdash\psi)$. In the rules below a slot written
+$\varphi$ means the quotation $\q{\varphi}$ of the formula $\varphi$; a rule that builds a formula
+from slots (for example $\mathsf{ImplR}$) reads them through $\aq{\cdot}$, which on quotations
+is the identity: $\aq{\q{\varphi}}=\varphi$.
 
 Every binder has the same form: it binds a typed variable $x{:}A$ in a formula, and an untyped
 binder $\forall x.\varphi$, $\{x\mid\varphi\}$, \dots\ is the case $A=\Class$. Comprehension,

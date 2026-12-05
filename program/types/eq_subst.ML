@@ -46,7 +46,7 @@ struct
 
     type env = { gl : Truth.Expression list, eqs : (Class.Expression * Class.Expression * Thm) list }
 
-    fun ctx_l (gl: Truth.Expression list) : Ctx.Expression = Ctx_EQuote (XCtx gl)
+    fun ctx_l (gl: Truth.Expression list) : Ctx.Expression = Ctx_EQuote (XCtx_of_formulas gl)
     fun weak_g (env: env) (th: Thm) : Thm = Weak (ctx_l (#gl env)) th
 
     (* h :: gl |- h *)
@@ -637,7 +637,7 @@ struct
             let
               val gl =
                 case Thm.Stmt_Expression th of
-                    EInject (HA (ApStmt (_, EInject (HX (XCtx l)), _))) => l
+                    EInject (HA (ApStmt (_, EInject (HX (XCtx l)), _))) => List.map Fm_Unquote l
                   | _ => raise EqSubstError "mk_env: malformed hypothesis"
             in
               { gl = gl, eqs = List.map (fn h => let val (a, b) = lhs_rhs_eq h in (a, b, h) end) hyps }

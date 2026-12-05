@@ -19,10 +19,10 @@ struct
 
   (* ---------------- toolkit ---------------- *)
   fun lo c = EInject (HLO (VClass c))
-  fun cx gl = Ctx_EQuote (XCtx gl)
+  fun cx gl = Ctx_EQuote (XCtx_of_formulas gl)
   fun gl_of th =
     case Thm.Stmt_Expression th of
-        EInject (HA (ApStmt (_, EInject (HX (XCtx l)), _))) => l
+        EInject (HA (ApStmt (_, EInject (HX (XCtx l)), _))) => List.map Fm_Unquote l
       | _ => err "gl_of"
   val concl = DefGen.concl
 

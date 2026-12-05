@@ -17,7 +17,7 @@ struct
   val P = EVar vP
   fun Pat t = ESubst (P, lo t, vx)
   fun eq a b = EInject (HPEq (a, b))
-  fun stmt f = EInject (HA (ApStmt (Fau, Ctx_EQuote (XCtx []), f)))
+  fun stmt f = EInject (HA (ApStmt (Fau, Ctx_EQuote (XCtx []), Fm_EQuote f)))
 
   (* at most one:  B x.P <-> forall x y ((P /\ P[y/x]) --> x = y) *)
   val amo_rhs = Fora (tv vx) (Fora (tv vy)

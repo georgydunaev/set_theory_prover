@@ -248,8 +248,9 @@ struct
                  (case ctx of
                       EVar v => if mem_var v bound then [] else [v]
                     | EAnti (EVar v) => if mem_var v bound then [] else [v]
+                    | EInject (HX (XCtx hyps)) => List.concat (List.map (free_vars_fcode bound) hyps)
                     | _ => [])
-                 @ free_vars_truth bound fe  (* D1: plain conclusion *)
+                 @ free_vars_fcode bound fe  (* D1 (PLAN_7): every slot is a formula code *)
              | _ => [])
       | EIf (p, q, r) =>
           free_vars_truth bound p @ free_vars_truth bound q @ free_vars_truth bound r

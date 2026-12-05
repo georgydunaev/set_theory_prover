@@ -25,11 +25,11 @@ large Poly/ML jobs at once (4 GiB container limit).
 After regenerating, commit the website repository separately.
 
 **Tests outside the gate** (#8189, 2026-12-05). Every `tests/test_*.py` runs in
-`tools/verify_kernels.sh` (its own step, step 5j, or step 7 in `--full`), except:
-- `test_sml_modules.py`: compiles slices with `polyc`, which needs `gcc`; this container has none.
-  Run it where `gcc` is installed.
-- `test_uncertain_bugs_regression.py`: `test_metalogical_laws_and_verified_theorems` expects the
-  quoted-sequent display of D1 (`docs/PLAN_7_QUOTED_SEQUENT.md`); the test joins the gate with D1.
+`tools/verify_kernels.sh` (its own step, step 5j, or step 7 in `--full`), except
+`test_sml_modules.py`: it compiles slices with `polyc`, which links through `gcc`, and the worker
+container has no C compiler. Agents do not change the container; the operator installs the
+toolchain with `mybot/host_tasks/46-install-gcc-for-polyc-in-worker.sh` (#8190), after which the
+test joins the gate.
 
 **Do not wait for regeneration** (operator, 2026-12-03). At the end of a task, commit, push,
 start `tools/regen_site_detached.sh` and finish the report; check `--status` at the start of the

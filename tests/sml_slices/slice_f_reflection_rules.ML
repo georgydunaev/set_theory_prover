@@ -62,7 +62,7 @@ struct
 
   (* 6. Negative: ForaR must reject generalizing a variable y that occurs free inside the quoted
         formula of TpHolds, or when TpHolds contains an antiquoted formula EAnti. *)
-  val stmt_with_x = EInject (HA (ApStmt (Fau, ectx, fm_x_in_x)))
+  val stmt_with_x = EInject (HA (ApStmt (Fau, ectx, Fm_EQuote fm_x_in_x)))
   val fm_holds_with_x = FHolds stmt_with_x
   val th_holds_imp = Thm.ImplR (Thm.Ident Fau fm_holds_with_x)
   (* Attempting to generalize vx with eigenvariable vy <> vx fails because Truth_Expression_subst
@@ -70,9 +70,9 @@ struct
   val ok6a = mustFail (fn () =>
     Thm.ForaR (Fm_EQuote (Impl fm_holds_with_x fm_holds_with_x)) vy vx TClass th_holds_imp)
 
-  (* Antiquoted formula inside TpHolds: EAnti is conservatively treated as containing all free variables,
-     so ForaR must reject generalizing over it. *)
-  val anti_fm : Truth.Expression = EAnti (EVar vx)
+  (* A formula letter inside TpHolds: under D1 the slot holds the code variable x bare (x : Fm);
+     x occurs free in it, so ForaR must reject generalizing over x. *)
+  val anti_fm : Truth.Expression.Expression = EVar vx
   val stmt_anti = EInject (HA (ApStmt (Fau, ectx, anti_fm)))
   val fm_holds_anti = FHolds stmt_anti
   val th_anti_imp = Thm.ImplR (Thm.Ident Fau fm_holds_anti)
@@ -94,7 +94,7 @@ struct
     ("Thm.check rejects PComprAx_prf with TpHolds", ok5b),
     ("Thm.slow_check rejects PComprAx_prf with TpHolds", ok5c),
     ("ForaR rejects renaming inside quoted TpHolds conclusion", ok6a),
-    ("ForaR rejects antiquoted EAnti inside TpHolds", ok6b),
+    ("ForaR rejects a formula letter inside TpHolds", ok6b),
     ("ForaL rejects instantiating inside quoted TpHolds conclusion", ok7)
   ]
 

@@ -188,7 +188,7 @@ fun shen_test () : unit = (
         (
           Fau,
           (Ctx_EQuote (XCtx [])),
-          ((
+          Fm_EQuote ((
 (
   Exis (TyVariable_id (vy,TClass))
   (Fora (TyVariable_id (vx,TClass)) (InXY))
@@ -232,8 +232,8 @@ fun shen_test () : unit = (
   (EInject (HA (ApStmt
     (
       Fau,
-      (Ctx_EQuote (XCtx [( (Fora (TyVariable_id (vx,TClass)) InXY))])),
-      (Exis (TyVariable_id (vy,TClass)) InXY)
+      (Ctx_EQuote (XCtx_of_formulas [( (Fora (TyVariable_id (vx,TClass)) InXY))])),
+      Fm_EQuote (Exis (TyVariable_id (vy,TClass)) InXY)
     )
   )));
   (*([], (Exis y (Fora x (InXY)))-->(Fora x (Exis y (InXY))) );*)
@@ -316,11 +316,11 @@ fun ImplRE (t:Thm) : Thm =
       (
         th,
         l,
-        (EInject (HP (TpImpl (A,B))))
+        (EInject (HQuote (EInject (HP (TpImpl (A,B))))))
       )
     ))) => (
   let
-    val maj = (Weak (Ctx_EQuote (XCtx [( A)])) t)         (* A, l |- A --> B *)
+    val maj = (Weak (Ctx_EQuote (XCtx_of_formulas [( A)])) t)         (* A, l |- A --> B *)
     val min = (InCtx l (Ident Fau ( A)))  (* A, l |- A       *)
   in
     MP maj min                     (* A, l |- B       *)
@@ -364,10 +364,10 @@ if show_tests then
     val AinB = (In ctA ctB);
     val XinY = (In ctX ctY);
     val _ = print_endl "TEST: impl_to_infer ";
-    val thmAtoB = cheat Fau (Ctx_EQuote (XCtx [( LL)])) ((Impl AA BB));
+    val thmAtoB = cheat Fau (Ctx_EQuote (XCtx_of_formulas [( LL)])) ((Impl AA BB));
     val _ = Thm_show thmAtoB;
     val inference = (impl_to_infer thmAtoB);
-    val arg = cheat Fau (Ctx_EQuote (XCtx [( LL)])) ((AA));
+    val arg = cheat Fau (Ctx_EQuote (XCtx_of_formulas [( LL)])) ((AA));
     val _ = print_endl "(((((((((";
     val _ = Thm_show arg;
     val _ = print_endl "---------";
@@ -451,7 +451,7 @@ else
 
 fun and_elim1_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theo, l, (EInject (HP (TpAnd (A,B)))))))) =>
+    (EInject (HA (ApStmt (theo, l, EInject (HQuote (EInject (HP (TpAnd (A,B))))))))) =>
       impl_to_infer (InCtx (ctx_of th) (ImplR (And1L (Fm_EQuote B) (Ident theo ( A)))) ) th
   | _ => raise (excErr "alert")
 ;
@@ -466,7 +466,7 @@ if show_tests then
     val _ = Thm_show (ImplR (And1L (Fm_EQuote BB) (Ident Fau ( AA))));
 
     val inference = (and_elim1_I);
-    val arg = cheat Fau (Ctx_EQuote (XCtx [(LL)])) ((AA/\BB)); (*Ident (AA/\BB)*)
+    val arg = cheat Fau (Ctx_EQuote (XCtx_of_formulas [(LL)])) ((AA/\BB)); (*Ident (AA/\BB)*)
     val _ = print_endl "(((((((((";
     val _ = Thm_show arg;
     val _ = print_endl "---------";
@@ -481,7 +481,7 @@ else
 
 fun and_elim2_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theor, l, (EInject (HP (TpAnd (A,B)))))))) =>
+    (EInject (HA (ApStmt (theor, l, EInject (HQuote (EInject (HP (TpAnd (A,B))))))))) =>
       impl_to_infer (InCtx l (ImplR (And2L (Fm_EQuote A) (Ident theor ( B))))) th
   | _ => raise (excErr "alert")
 ;
@@ -495,7 +495,7 @@ if show_tests then
     val _ = print_endl "TEST: and_elim2_I ";
     val _ = Thm_show (ImplR (And2L (Fm_EQuote AA) (Ident Fau ( BB))));
     val inference = (and_elim2_I);
-    val arg = cheat Fau (Ctx_EQuote (XCtx [(LL)])) ((AA/\BB)); (*Ident (AA/\BB)*)
+    val arg = cheat Fau (Ctx_EQuote (XCtx_of_formulas [(LL)])) ((AA/\BB)); (*Ident (AA/\BB)*)
     val _ = print_endl "(((((((((";
     val _ = Thm_show arg;
     val _ = print_endl "---------";
@@ -564,7 +564,7 @@ l |- (phi --> psi)
 
 fun iff_elim_right_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theor, l, (EInject (HP (TpIff (A,B)))))))) =>
+    (EInject (HA (ApStmt (theor, l, EInject (HQuote (EInject (HP (TpIff (A,B))))))))) =>
       (and_elim1_I (impl_to_infer (Weak l (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -577,7 +577,7 @@ if show_tests then
     val _ = print_endl "TEST: iff_elim_right_I";
 
     val inference = (iff_elim_right_I);
-    val arg = cheat Fau (Ctx_EQuote (XCtx [( LL)])) ((AA <-> BB));
+    val arg = cheat Fau (Ctx_EQuote (XCtx_of_formulas [( LL)])) ((AA <-> BB));
     val _ = print_endl "(((((((((";
     val _ = Thm_show arg;
     val _ = print_endl "---------";
@@ -599,7 +599,7 @@ l |- (psi --> phi)
 
 fun iff_elim_left_I (th:Thm) : Thm =
   case (Thm.Stmt_Expression th) of
-    (EInject (HA (ApStmt (theor, tga, (EInject (HP (TpIff (A,B)))))))) =>
+    (EInject (HA (ApStmt (theor, tga, EInject (HQuote (EInject (HP (TpIff (A,B))))))))) =>
       (and_elim2_I (impl_to_infer (Weak tga (iff_elim2 A B)) th))
   | _ => raise (excErr "alert")
 ;
@@ -638,7 +638,7 @@ fun inst (va:Large.Obj.Expression)(th:Thm): Thm =
       (
         theor,
         tga,
-        (((EInject (HP (
+        (EInject (HQuote (EInject (HP (
     TpFora (Fm_TyBound_id (TyBound_id ( (TyVariable_id (x,ty), B))))
         )))))
       )
@@ -737,7 +737,7 @@ in
 
 
   print_endl "5. Limitation of size axiom";
-  Stmt.Expression.show (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), ((Iff (Neg (Set ctX)) (Exis (TyVariable_id (vT,TClass)) (And (Func ctT) (Sub Sets (Image ctT ctX))))))))));
+  Stmt.Expression.show (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), Fm_EQuote ((Iff (Neg (Set ctX)) (Exis (TyVariable_id (vT,TClass)) (And (Func ctT) (Sub Sets (Image ctT ctX))))))))));
 (*
 (X in V) <--> forall (f function) exists (a set) forall (x in X) : (f(x) =/= y)
 *)
@@ -766,7 +766,7 @@ in
 
   print_endl "Axiom of limitation of size:";
   print_endl "(V tight)";
-  Stmt.Expression.show (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), ((Impl (Neg (Set ctX)) (Exis (TyVariable_id (vT,TClass)) (And (Func ctT) (Sub Sets (Image ctT ctX))))))))));
+  Stmt.Expression.show (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), Fm_EQuote ((Impl (Neg (Set ctX)) (Exis (TyVariable_id (vT,TClass)) (And (Func ctT) (Sub Sets (Image ctT ctX))))))))));
   print_endl "(V universe)";
   ()
   end
@@ -975,6 +975,6 @@ save_thm : Thm -> new state of additonal axioms.
 val ectx = (Ctx_EQuote (XCtx []));
 
 fun Stmt_Expression th tga fo =
-  (EInject (HA (ApStmt (th, tga, fo))));
+  (EInject (HA (ApStmt (th, tga, Fm_EQuote fo))));
 
 

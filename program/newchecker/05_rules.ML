@@ -24,8 +24,8 @@ fun Ctx_eq ((XCtx c1):Ctx) ((XCtx c2):Ctx) : bool = ctx_list_same_set c1 c2;
 
 (* D6: the principal formula of a left rule may stand anywhere in the context.  Returns the
    formulas before the first formula satisfying p, that formula and the formulas after it. *)
-fun ctx_split_first (p : Truth.Expression -> bool) (l : Truth.Expression list)
-  : (Truth.Expression list * Truth.Expression * Truth.Expression list) option =
+fun ctx_split_first (p : Truth.Expression.Expression -> bool) (l : Truth.Expression.Expression list)
+  : (Truth.Expression.Expression list * Truth.Expression.Expression * Truth.Expression.Expression list) option =
   let
     fun go (_, []) = NONE
       | go (pre, x :: post) = if p x then SOME (rev pre, x, post) else go (x :: pre, post)
@@ -62,18 +62,21 @@ L|-A
 fun AStmt_Expression (th, tGamma, tB)
   = (EInject (HA (ApStmt (th, tGamma, tB))));
 
-fun Stmt_Expression th tGamma tB = (EInject (HA (ApStmt (th,tGamma,tB))));
-
-
-fun cheat_Stmt_Expression wau l f = (Stmt_Expression wau l f);
+(* [WHY] D1 (operator 2026-12-05, docs/PLAN_7_QUOTED_SEQUENT.md): every slot of a statement is a
+   formula object (type Fm, stored @ Fm.Expression).  A rule reads a slot it must inspect with
+   Fm_Unquote, which accepts only a literal quotation <phi> (a variable phi : Fm is refused, as it
+   was before 62f32b9), and passes the other slots on unchanged (AStmt_Expression).  Stmt_Expression
+   takes a plain formula phi and stores <phi>. *)
 fun Fm_EQuote pe = EInject (HQuote pe);
-(* [WHY] D1: a quoted formula given to a rule as a proof-term argument (these are still
-   quotations) becomes a plain formula: <phi> gives phi.  Any other shape is rejected, exactly as
-   the rules rejected it before D1 (they matched only literal quotations). *)
 fun Fm_Unquote (e : Truth.Expression.Expression) : Truth.Expression =
   case e of
       EInject (HQuote f) => f
     | _ => raise (excErr "Fm_Unquote: expected a quoted formula <phi>");
+fun Stmt_Expression th tGamma tB = (EInject (HA (ApStmt (th,tGamma,Fm_EQuote tB))));
+fun XCtx_of_formulas (l : Truth.Expression list) : Ctx = XCtx (List.map Fm_EQuote l);
+
+
+fun cheat_Stmt_Expression wau l f = (Stmt_Expression wau l f);
 
 (** Rule: Weakening **)
 fun Weakening_Stmt_Expression (A:Truth.Expression) ((EInject (HA (ApStmt (th, tGamma, tB)))):Stmt.Expression) : Stmt.Expression =
@@ -81,7 +84,7 @@ fun Weakening_Stmt_Expression (A:Truth.Expression) ((EInject (HA (ApStmt (th, tG
   (* The context is a list of formulas (the list-expression form Ctx_Expre_id was retired in D6). *)
     EInject (HX (XCtx l)) =>
       AStmt_Expression
-        (th, EInject (HX (XCtx (A :: l))), tB)
+        (th, EInject (HX (XCtx (Fm_EQuote A :: l))), tB)
   | _ => raise (excErr "Weakening_Stmt_Expression: malformed context")
 ;
 
@@ -93,7 +96,6 @@ fun Ctx_EQuote ctx = EInject (HX ctx);
 
 fun Weak_Stmt_Expression
 (ce:Ctx.Expression)
-(*((AStmt_Expression (th, tGamma, tB)):Stmt.Expression)*)
 (se:Stmt.Expression)
 : Stmt.Expression =
   (
@@ -109,8 +111,6 @@ fun Weak_Stmt_Expression
       (
         th,
         EInject (HX (XCtx (l @ C1))),
-(*        EQuote (XCtx (l @ C1)),*)
-
         tB
       )
     )
@@ -144,7 +144,7 @@ A|-A
 fun Ident_Stmt_Expression
   (th:Theory.Expression)
   (tA:Truth.Expression) : Stmt.Expression =
-    EInject (HA (ApStmt (th, Ctx_EQuote (XCtx [tA]), tA)));
+    EInject (HA (ApStmt (th, Ctx_EQuote (XCtx [Fm_EQuote tA]), Fm_EQuote tA)));
 
 (** Rule: Cut  **)
 (**
@@ -240,7 +240,7 @@ fun ImplL_Stmt_Expression
       Stmt.Expression.show (AStmt_Expression (Fau, Ctx_EQuote (XCtx Ant2), eeC));
       ERROR "ImplL: contexts do not coincide."
     ) else
-      (ApStmt (Fau, Ctx_EQuote (XCtx ((Impl tA tB)::l)), eeC))
+      (ApStmt (Fau, Ctx_EQuote (XCtx ((ImplTerm tA tB)::l)), eeC))
   )
   ))
   end
@@ -265,7 +265,7 @@ fun ImplR_Stmt_Expression
     [] => ERROR "ImplR: There are no assumptions in the Ctx."
   | tA :: l => (
   ApStmt (Fau, Ctx_EQuote (XCtx l),
-  (Impl tA tB))))
+  (ImplTerm tA tB))))
 )
   )))
 ;
@@ -283,7 +283,7 @@ fun Or1R_Stmt_Expression
   (EInject (HA (ApStmt (
   case m of
     (wau,tg,f1) =>
-    (wau,tg,(Or f1 (Fm_Unquote f2)))
+    (wau,tg,(Or_Expression f1 f2))
   ))))
 ;
 
@@ -300,7 +300,7 @@ fun Or2R_Stmt_Expression
   (EInject (HA (ApStmt (
   case m of
     (wau,g,f2) =>
-    (wau,g,(Or (Fm_Unquote f1) f2))
+    (wau,g,(Or_Expression f1 f2))
     (* G = (XCtx l) *)
   ))))
 ;
@@ -351,7 +351,7 @@ fun OrL_Stmt_Expression
   (if not(Ctx_eq (XCtx l1) (XCtx l2)) then
     ERROR "OrL: Different te contexts!"
   else let val l = l1 in
-    Stmt_Expression wau (Ctx_EQuote (XCtx ((Or vfA vfB)::l))) f
+    AStmt_Expression (wau, Ctx_EQuote (XCtx ((Or_Expression vfA vfB)::l)), f)
   end)
   end)
   ))))
@@ -380,8 +380,8 @@ fun And1L_Stmt_Expression
           (case Ant of
             [] => ERROR "And1L: There are no assumptions in the Ctx."
           | tA :: l =>
-              Stmt_Expression wau
-                (Ctx_EQuote (XCtx ((And tA tB) :: l))) tKon)
+              AStmt_Expression (wau,
+                Ctx_EQuote (XCtx (Fm_EQuote (And (Fm_Unquote tA) tB) :: l)), tKon))
       | _ => ERROR "And1L: malformed context (expected active XCtx list)")
   | _ => ERROR "And1L: malformed statement")
 ;
@@ -402,8 +402,8 @@ fun And2L_Stmt_Expression
           (case Ant of
             [] => ERROR "And2L: There are no assumptions in the Ctx."
           | tB :: l =>
-              Stmt_Expression wau
-                (Ctx_EQuote (XCtx ((And tA tB) :: l))) tKon)
+              AStmt_Expression (wau,
+                Ctx_EQuote (XCtx (Fm_EQuote (And tA (Fm_Unquote tB)) :: l)), tKon))
       | _ => ERROR "And2L: malformed context (expected active XCtx list)")
   | _ => ERROR "And2L: malformed statement")
 ;
@@ -440,7 +440,7 @@ fun AndR_Stmt_Expression
   (
     assert_same_theories "AndR" wau1 wau2;
     if Ctx_eq (XCtx Ant1) (XCtx Ant2) then
-      (Stmt_Expression wau1 (Ctx_EQuote (XCtx Ant1)) (And tKon1 tKon2))
+      (AStmt_Expression (wau1, Ctx_EQuote (XCtx Ant1), AndTerm tKon1 tKon2))
     else
       (ERROR "AndR: different contexts!")
   )
@@ -467,7 +467,7 @@ fun NegL_Stmt_Expression
   (case tGamma1 of
     (EInject (HX (XCtx Ant1))) =>
   (let val eA = tKon1 in
-      Stmt_Expression wau1 (Ctx_EQuote (XCtx ((Neg eA)::Ant1))) (Fm_Unquote tf)
+      AStmt_Expression (wau1, Ctx_EQuote (XCtx ((NegTerm eA)::Ant1)), tf)
   end))))
 );
 
@@ -489,11 +489,11 @@ fun NegR_Stmt_Expression
     (EInject (HX (XCtx Ant1))) =>
   (let val eA = tKon1 in
   (case eA of
-    EInject (HP (TpBot)) =>
+    EInject (HQuote (EInject (HP (TpBot)))) =>
     (case Ant1 of
       [] => ERROR "NegR: empty context!"
     | tA::l =>
-      Stmt_Expression wau1 (Ctx_EQuote (XCtx l)) (Neg tA)
+      AStmt_Expression (wau1, Ctx_EQuote (XCtx l), NegTerm tA)
     )
   | _ => ERROR "NegR: not a contradiction!"
   ) end))))
@@ -525,14 +525,13 @@ fun ForaL_Stmt_Expression
     NONE => ERROR eClassSubst
   | SOME Atx' =>
   (* D6: the instance A[t/x] may stand anywhere; its first occurrence is replaced in place *)
-  (case ctx_split_first (fn f => Truth_Expression_eq f Atx') Atxl of
+  (case ctx_split_first (fn f => Truth_Expression_Expression_eq f (Fm_EQuote Atx')) Atxl of
     NONE => ERROR "ForaL: the context does not contain the instance A[t/x]."
   | SOME (pre, _, post) =>
-    (Stmt_Expression
-     wau
-     (Ctx_EQuote (XCtx (pre @ (Fora (TyVariable_id (x,typeof va)) tA) :: post)))
-     tBe
-     (*ForaL_prf A t x p*)
+    (AStmt_Expression
+     (wau,
+      Ctx_EQuote (XCtx (pre @ Fm_EQuote (Fora (TyVariable_id (x,typeof va)) tA) :: post)),
+      tBe)
     )
   )
   )
@@ -567,7 +566,7 @@ fun ExisR_Stmt_Expression
   (case Truth_Expression_subst va Nat.zero x tA of
     NONE => ERROR ("ExisR: " ^ eClassSubst)
   | SOME Atx' => (
-  if not(Truth_Expression_eq Atx Atx') then
+  if not(Truth_Expression_Expression_eq Atx (Fm_EQuote Atx')) then
     ERROR "ExisR: Such substitution does not give the derived formula."
   else
     Stmt_Expression wau (Ctx_EQuote (XCtx l)) (Exis (TyVariable_id (x,typeof va)) tA)
@@ -610,13 +609,13 @@ fun ForaR_Stmt_Expression
     val rhs = (Fora (TyVariable_id (x,ty)) tA)
     val local_isFree_state = (isFree_cons [] (TyVariable_id  (y,ty)) Nat.zero)
   in
-  (if (Truth_Expression_isFree local_isFree_state rhs) orelse (disj_list (map (Truth_Expression_isFree local_isFree_state) l)) then
+  (if (Truth_Expression_isFree local_isFree_state rhs) orelse (disj_list (map (Truth_Expression_Expression_isFree local_isFree_state) l)) then
     ERROR ("ForaR: " ^ "a free variable chosen.")
   else
     (case Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass (CEVar y))))*) Nat.zero x tA of  (* \208\191\208\190 \209\129\209\131\209\130\208\184 \208\191\209\128\208\190\208\178\208\181\209\128\208\186\208\176, \209\135\209\130\208\190 \208\178\209\129\208\181 \208\178\209\133\208\190\208\182\208\180\208\181\208\189\208\184\209\143 \209\133 \209\129\208\178\208\190\208\177\208\190\208\180\208\189\209\139 \208\190\209\130 y  ; used to be VClass*)
       NONE => ERROR ("ForaR: " ^ eClassSubst) 
     | SOME Ayx' => (
-      if (Truth_Expression_eq Ayx Ayx') then
+      if (Truth_Expression_Expression_eq Ayx (Fm_EQuote Ayx')) then
         Stmt_Expression wau (Ctx_EQuote (XCtx l)) rhs
       else
         ERROR "ForaR: Such substitution does not give the derived formula."
@@ -658,15 +657,15 @@ fun ExisL_Stmt_Expression
     (* D6: the instance A[y/x] may stand anywhere; its first occurrence is replaced in place.
        The eigenvariable y must not be free in B, in the new formula, or in any other formula
        of the context (all of pre and post). *)
-    (case ctx_split_first (fn f => Truth_Expression_eq f tAyx') tAyxl of
+    (case ctx_split_first (fn f => Truth_Expression_Expression_eq f (Fm_EQuote tAyx')) tAyxl of
        NONE => ERROR ("ExisL: the context does not contain the instance A[y/x].")
      | SOME (pre, _, post) =>
           if
-            (disj_list (map (Truth.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) (tB::(Exis (TyVariable_id (x,ty)) tA)::(pre @ post))))
+            (disj_list (map (Truth.Expression.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) (tB::(Fm_EQuote (Exis (TyVariable_id (x,ty)) tA))::(pre @ post))))
           then
             ERROR ("ExisL: " ^ "a free variable chosen.")
           else
-            Stmt_Expression wau (Ctx_EQuote (XCtx (pre @ (Exis (TyVariable_id (x,ty)) tA) :: post))) tB
+            AStmt_Expression (wau, Ctx_EQuote (XCtx (pre @ Fm_EQuote (Exis (TyVariable_id (x,ty)) tA) :: post)), tB)
     )
     )
 
@@ -763,7 +762,7 @@ fun Credo_Stmt_Expression
   case GFPrA of
     (EInject (HA (ApStmt ps))) =>
   case ps of
-    (th, (EInject (HX (XCtx l))), (EInject (HP FPrA))) =>
+    (th, (EInject (HX (XCtx l))), (EInject (HQuote (EInject (HP FPrA))))) =>
       (
       if (th = Fau) then
         (
@@ -799,7 +798,7 @@ fun InT_Stmt_Expression
 fun Omnis_Stmt_Expression
   (TGA:Stmt.Expression)
   : Stmt.Expression = (EInject (HA
-      (ApStmt (Fau, (Ctx_EQuote (XCtx [])), ((FHolds TGA))))
+      (ApStmt (Fau, (Ctx_EQuote (XCtx [])), Fm_EQuote (FHolds TGA)))
       ))
 ;
 fun MP_Stmt_Expression
@@ -815,18 +814,18 @@ fun MP_Stmt_Expression
      variable); before 2026-11-26 it had to be EInject (HP _) and other shapes raised Match.
      Soundness needs only that it equals the premise of the implication (checked below). *)
   case eFAtoB of
-    (EInject (HP FAtoB)) =>
+    (EInject (HQuote (EInject (HP FAtoB)))) =>
   case FAtoB of
     TpImpl (eFA2,B) =>
     let
       val ((XCtx l), are_equal) = merge_contexts (XCtx l1) (XCtx l2) (*it just checks that they are equal*)
     in
       if are_equal then
-        if (Truth_Expression_eq eFA1 eFA2) then
+        if (Truth_Expression_Expression_eq eFA1 (Fm_EQuote eFA2)) then
           Stmt_Expression th (Ctx_EQuote (XCtx l)) B (*(MP_prf (proof A) (proof AtoB))*)
         else (
           print_endl ("qqqqq");
-         Truth.Expression.show eFA1;(*(!Truth_Expression_pp FA1)*)
+         Truth.Expression.Expression.show eFA1;
           print_endl ("wwwww");
          Truth.Expression.show eFA2;
           ERROR ("MP: antecedental formula"^" is different from "^".")

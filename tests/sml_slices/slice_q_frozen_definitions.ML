@@ -50,7 +50,7 @@ struct
       | _ => raise Fail "extra") | _ => raise Fail "arity"}
   fun formulaAt cert vars =
     case KernelDefinitions.def_stmt cert vars of
-      EInject (HA (ApStmt (_, _, f))) => f
+      EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
     | _ => raise Fail "statement"
   val reentryRejected = rejected (fn () => ignore (
     KernelDefinitions.new_class_definition {

@@ -163,7 +163,7 @@ fun Stmt_Expre_isFree (ifz:isFree.state)
         orelse
       (Ctx.Expression.isFree (ifz:isFree.state) tc)
         orelse
-      (Truth.Expression.isFree (ifz:isFree.state) tf)
+      (Truth.Expression.Expression.isFree (ifz:isFree.state) tf)
     )
 ;
 
@@ -648,7 +648,8 @@ let
 in
    case Gamma of
      XCtx l =>
-       (disj_list (List.map (Truth.Expression.isFree (ifz:isFree.state)) l) )
+       (* D1 (PLAN_7): the hypotheses are formula objects; a literal quotation is inspected inside *)
+       (disj_list (List.map (Truth.Expression.Expression.isFree (ifz:isFree.state)) l) )
 end
 ;
 
@@ -691,7 +692,7 @@ fun     Restr_Expression_isFree ifz t = Expression_isFree     Restr_isFree ifz t
    of formulas, as in the model; two contexts agree when every formula of one occurs in the other
    (structural equality, no alpha-renaming).  The list order and repetitions do not matter.
    Sound for classical sequents, which have exchange and contraction. *)
-fun ctx_list_same_set (l1 : Truth.Expression list) (l2 : Truth.Expression list) : bool =
+fun ctx_list_same_set (l1 : Truth.Expression.Expression list) (l2 : Truth.Expression.Expression list) : bool =
   List.all (fn x => List.exists (fn y => x = y) l2) l1 andalso
   List.all (fn y => List.exists (fn x => x = y) l1) l2;
 
@@ -1003,14 +1004,11 @@ fun
       Option.mymap3 (fn e1 => fn e2 => fn e3 => (e1,e2,e3))
       (    Theory.Expression.simSubst  (ssz:simSubst.state) th )
       (       Ctx.Expression.simSubst  (ssz:simSubst.state) tc )
-      (* [WHY] D1 (2026-12-03): the conclusion is now a plain formula, but substitution into the
-         conclusion of a statement keeps the conservative rule it had as a quotation: it is refused
-         (NONE) when a substituted variable occurs free in it, and is the identity otherwise.  So
-         the change of representation accepts and rejects exactly the same derivations (a statement
-         inside Holds is a code; slice_f test 6). *)
-      (  Option.map (fn EInject (HQuote f') => f'
-                      | _ => raise (excErr "Stmt_Expression_simSubst: unexpected shape"))
-           (Truth.Expression.Expression.simSubst (ssz:simSubst.state) (EInject (HQuote tf))) )
+      (* [WHY] D1 (operator 2026-12-05, docs/PLAN_7_QUOTED_SEQUENT.md): every slot is a formula
+         object, so substitution into a statement treats each hypothesis like the conclusion: it is
+         refused (NONE) when a substituted variable occurs free in a quotation, and is the identity
+         otherwise (a statement inside Holds is a code; slice_f test 6). *)
+      (  Truth.Expression.Expression.simSubst (ssz:simSubst.state) tf )
     )
 ;
 
@@ -1411,7 +1409,7 @@ fun
     case gamma of
       XCtx l =>
         (Option.map XCtx
-        (Option.sequenceOptions (List.map (Truth.Expression.simSubst  (ssz:simSubst.state)) l))
+        (Option.sequenceOptions (List.map (Truth.Expression.Expression.simSubst  (ssz:simSubst.state)) l))
         )
   )
 ;
@@ -1434,7 +1432,7 @@ fun
         Option.map
           (fn l' => EInject (HX (XCtx l')))
           (Option.sequenceOptions
-             (List.map (Truth.Expression.simSubst ssz) l))
+             (List.map (Truth.Expression.Expression.simSubst ssz) l))
     (* The transparent representation stores the context as an expression
        list.  It is not produced by the active kernel but is kept for
        compatibility; leave it untouched rather than corrupting it. *)

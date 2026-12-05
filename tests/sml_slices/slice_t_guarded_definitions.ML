@@ -67,7 +67,7 @@ struct
     ("condition is immutable", GuardedDefinitions.condition conditional [y] = set y),
     ("partial domain is exposed", GuardedDefinitions.domain partial [y] = set y),
     ("domain proof yields branch equality", DefGen.concl applied = Eq (head "TestPartial" [y]) y),
-    ("domain proof context is retained", ctx_of applied = Ctx_EQuote (XCtx [set y])),
+    ("domain proof context is retained", ctx_of applied = Ctx_EQuote (XCtx_of_formulas [set y])),
     ("negative premise yields explicit fallback", DefGen.concl false_applied = Eq (head "TestConditional" [y]) empty),
     ("wrong domain proof rejected", rejected (fn () => ignore
       (GuardedDefinitions.apply_partial partial [y] (Thm.Ident Fau (set x))))),

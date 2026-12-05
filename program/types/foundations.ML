@@ -1132,7 +1132,7 @@ fun class_comprehension_meta_axm_fm () = (
       ,
         empctx
       ,
-        ((EInject (HP (TpIff
+        Fm_EQuote ((EInject (HP (TpIff
         (
           lhs
         ,
@@ -2172,7 +2172,7 @@ fun global_choice_rul () : Rule = (
     open GlobVar;
     val concl =
       case EpsChoiceAx_Stmt_Expression (ClassBound vx (EAnti (EVar vphi))) of
-        EInject (HA (ApStmt (_, _, f))) => f
+        EInject (HA (ApStmt (_, _, f))) => Fm_Unquote f
       | _ => raise (excErr "global_choice_rul: unexpected statement shape")
   in
     ("GlobalChoice", [], [], concl)
@@ -2291,7 +2291,7 @@ fun negation_completeness_of_F_axm_entry_fm () = (
     val neg_phi = (
       EInject (HP (TpNeg
       (
-        EAnti (EVar vphi) (* D1: 'phi : Fm' is a code; in a conclusion it is used through its antiquotation *)
+        EAnti (EVar vphi) (* inside a formula, 'phi : Fm' is used through its antiquotation *)
       )))
     );
 
@@ -2303,7 +2303,7 @@ fun negation_completeness_of_F_axm_entry_fm () = (
         (
           EInject (HI (IpFau)),
           empctx,
-          neg_phi
+          Fm_EQuote neg_phi (* D1: the slot holds the formula <~[phi]> *)
         )
         )))
         ))
@@ -2316,7 +2316,7 @@ fun negation_completeness_of_F_axm_entry_fm () = (
       (
         EInject (HI (IpFau)),
         empctx,
-        EAnti (EVar vphi)
+        EVar vphi
       )
       )))
       ))
@@ -2406,7 +2406,7 @@ mute();
     open GlobVar;
 
 
-    val th1 = Weak (Ctx_EQuote (XCtx [( (In ctB ctx))])) (SetDef lvB (LVariable_id vx));
+    val th1 = Weak (Ctx_EQuote (XCtx_of_formulas [( (In ctB ctx))])) (SetDef lvB (LVariable_id vx));
     val th2 = inst (EInject (HLO (VClass ctB))) th1;
 
 
@@ -2532,7 +2532,7 @@ fun loeb_thm_entry_fm () : Truth.Expression =
 fun second_incompleteness_thm_entry_fm () : Truth.Expression =
   let
     val f001 = Holds (
-      (EInject (HA (ApStmt (Tau, ectx, (Bot)))))
+      (EInject (HA (ApStmt (Tau, ectx, Fm_EQuote Bot))))
     )
     val f002 = Neg f001
     val f003 = Holds (Stmt_Expression Tau ectx (f002))
@@ -2594,7 +2594,7 @@ fun example_Loeb () = (
 fun example_SecondIncompleteness () = (
   let
     val f001 = Holds (
-      (EInject (HA (ApStmt (Tau, ectx, (Bot)))))
+      (EInject (HA (ApStmt (Tau, ectx, Fm_EQuote Bot))))
     );
     val f002 = Neg f001;
     val f003 = Holds (Stmt_Expression Tau ectx (f002));

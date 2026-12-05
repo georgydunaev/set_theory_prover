@@ -32,7 +32,7 @@ fun err_tac_result (s:string) : Goal list * Validation =
 fun cheat_val
   ((EInject (HA (ApStmt (th,tga,f)))):Goal)
   : Validation =
-  (fn _ => cheat th tga f);
+  (fn _ => cheat th tga (Fm_Unquote f));
 
 val cheat_tac : Tactic =
   (fn (g:Goal) => ([], cheat_val g));
@@ -50,7 +50,7 @@ fun Ident_tac ((EInject (HA (ApStmt (th,(EInject (HX (XCtx c))),tfe)))):Goal) : 
   let
     fun find_match [] _ = NONE
       | find_match (h::t) idx =
-          if Truth.Expression.eq tf h then SOME (idx, h)
+          if tf = h then SOME (idx, h)  (* D1: slots are formula objects, compared structurally *)
           else find_match t (idx + 1)
   in
     case find_match c 0 of
@@ -62,7 +62,7 @@ fun Ident_tac ((EInject (HA (ApStmt (th,(EInject (HX (XCtx c))),tfe)))):Goal) : 
             case l of
               [] =>
                 let
-                  val base = Ident th tf
+                  val base = Ident th (Fm_Unquote tf)
                   val with_left = if null left then base else Weak (Ctx_EQuote (XCtx left)) base
                   val with_right = if null right then with_left else InCtx (Ctx_EQuote (XCtx right)) with_left
                 in
@@ -91,7 +91,7 @@ fun Cut_tac
   : Goal list * Validation = (
   case g of
     (EInject (HA (ApStmt (th, (EInject (HX (XCtx Ant))), tKone)))) => (
-    ([(EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (List.take (Ant,n)))), Fm_Unquote tAe)))),
+    ([(EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (List.take (Ant,n)))), tAe)))),
       (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (List.drop (Ant,n)))), tKone))))]
       , Cut_tac_val)
   )
@@ -108,14 +108,14 @@ val ImplR_tac_val : Validation = (
 
 fun ImplR_tac (g:Goal) : Goal list * Validation = (
   case g of
-    (EInject (HA (ApStmt (th, (EInject (HX (XCtx Ant))), (EInject (HP Kon)))))) => (
+    (EInject (HA (ApStmt (th, (EInject (HX (XCtx Ant))), (EInject (HQuote (EInject (HP Kon)))))))) => (
     case Kon of
       TpImpl (X,Y) => (
       [
       (EInject (HA (ApStmt
       (th,
-       (Ctx_EQuote (XCtx (( X)::Ant))),
-       Y
+       (Ctx_EQuote (XCtx ((Fm_EQuote X)::Ant))),
+       Fm_EQuote Y
       )
       )))
       ], ImplR_tac_val)
@@ -138,9 +138,9 @@ fun NegL_tac (g:Goal) : Goal list * Validation = (
       []   => raise (excErr "NegL_tac: Ctx.Expression is empty!")
     | (*EInject (HP h)*)h::t => (
       case h of
-        (EInject (HP (TpNeg X))) =>
+        (EInject (HQuote (EInject (HP (TpNeg X))))) =>
         ([
-         (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx t)),X))))], NegL_tac_val (Fm_EQuote tKon))
+         (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx t)), Fm_EQuote X))))], NegL_tac_val tKon)
       | _        => raise (excErr "NegL_tac: Formula is not a negation!")
     )
   )
@@ -161,11 +161,11 @@ fun NegR_tac (g:Goal) : Goal list * Validation = (
     (
       th,
       (EInject (HX (XCtx Ant))),
-      (EInject (HP Kon))
+      (EInject (HQuote (EInject (HP Kon))))
     )
     ))) => (
     case Kon of
-      TpNeg (X) => ([(EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx (( X)::Ant))), Bot))))], NegR_tac_val)
+      TpNeg (X) => ([(EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx ((Fm_EQuote X)::Ant))), Fm_EQuote Bot))))], NegR_tac_val)
     | _ => raise (excErr "NegR_tac: Formula is not a negation!")
   )
 );
@@ -191,7 +191,7 @@ fun ForaR_tac (y:Variable)(*(ty:Huge.Col.Expression(*Type*))*)(g:Goal) : Goal li
     (
      th,
      (EInject (HX (XCtx Ant))),
-     (EInject (HP Kon))
+     (EInject (HQuote (EInject (HP Kon))))
     )
     ))) =>
 
@@ -199,7 +199,7 @@ fun ForaR_tac (y:Variable)(*(ty:Huge.Col.Expression(*Type*))*)(g:Goal) : Goal li
   (case Kon of
     TpFora (Fm_TyBound_id (TyBound_id ( (TyVariable_id (x,ty), A)))) =>
   (
-  if (disj_list (map (Truth.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ( ((Fora (TyVariable_id (x,ty)) A)(*is it necessary?yes!*)::Ant)))) then
+  if (disj_list (map (Truth.Expression.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ((Fm_EQuote (Fora (TyVariable_id (x,ty)) A))::Ant))) then
     raise (excErr "ForaR_tac: a free variable chosen.")
   else
     case (Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass(*VClass*) (CEVar y))))*) Nat.zero x A) of
@@ -212,7 +212,7 @@ fun ForaR_tac (y:Variable)(*(ty:Huge.Col.Expression(*Type*))*)(g:Goal) : Goal li
             (
               th,
               (Ctx_EQuote (XCtx Ant)),
-              Ayx
+              Fm_EQuote Ayx
             )
           )))
       in
@@ -277,17 +277,17 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
     (
       (th),
       (EInject (HX (XCtx Ant))),
-      (EInject (HP B))
+      (EInject (HQuote (EInject (HP B))))
     )
     ))) =>
   (case Ant of
     [] => raise (excErr "ExisL_tac: quantifier not found")
-  | (EInject (HP ExA))::l =>
+  | (EInject (HQuote (EInject (HP ExA))))::l =>
 
   (case ExA of
     TpExis (Fm_TyBound_id (TyBound_id ( (TyVariable_id (x,ty), A)))) =>
   (
-  if (disj_list (map (Truth.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ((EInject (HP B))::(EInject (HP ExA))::l))) then
+  if (disj_list (map (Truth.Expression.Expression.isFree (isFree_cons [] (TyVariable_id (y,ty)) Nat.zero)) ((Fm_EQuote (EInject (HP B)))::(Fm_EQuote (EInject (HP ExA)))::l))) then
     raise (excErr "ExisL_tac: a free variable chosen!")
   else
       case (Truth_Expression_subst (mk_tyvar_large_obj ty y) (*(EInject (HLO (VClass(*VClass*) (CEVar y))))*) Nat.zero x A) of
@@ -298,8 +298,8 @@ fun ExisL_tac (y:Variable)(g:Goal) : Goal list * Validation =
           (EInject (HA (ApStmt
             (
               th,
-              (Ctx_EQuote (XCtx (( Ayx)::l))),
-              (EInject (HP B))
+              (Ctx_EQuote (XCtx ((Fm_EQuote Ayx)::l))),
+              Fm_EQuote (EInject (HP B))
             )
           )))
       in
@@ -329,12 +329,12 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
     (
       (th),
       (EInject (HX (XCtx Ant))),
-      (EInject (HP Kon))
+      (EInject (HQuote (EInject (HP Kon))))
     )
     ))) =>
   (case Ant of
     []     => (raise (excErr "ForaL_tac: the context is empty."))
-  | (EInject (HP FxA))::l =>
+  | (EInject (HQuote (EInject (HP FxA))))::l =>
   (case FxA of
     TpFora (Fm_TyBound_id (TyBound_id ( (TyVariable_id (x,ty), A)))) =>
 (
@@ -349,8 +349,8 @@ fun ForaL_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
         (EInject (HA (ApStmt
           (
             (th),
-            (Ctx_EQuote (XCtx (( Atx)::l))),
-            (EInject (HP Kon))
+            (Ctx_EQuote (XCtx ((Fm_EQuote Atx)::l))),
+            Fm_EQuote (EInject (HP Kon))
           )
         )))
       in
@@ -386,7 +386,7 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
     (
       (th),
       (EInject (HX (XCtx Ant))),
-      (EInject (HP Kon))
+      (EInject (HQuote (EInject (HP Kon))))
     )
     ))) =>
   (case Kon of
@@ -405,7 +405,7 @@ fun ExisR_tac (va:Large.Obj.Expression)(g:Goal) : Goal list * Validation =
           (
           th,
           (Ctx_EQuote (XCtx Ant)),
-          Atx
+          Fm_EQuote Atx
           )
         )))
       in (
@@ -433,15 +433,15 @@ fun AndR_tac (g:Goal) : Goal list * Validation = (
     (
       (th),
       (EInject (HX (XCtx Ant))),
-      (EInject (HP Kon))
+      (EInject (HQuote (EInject (HP Kon))))
     )
     ))) => (
     case Kon of
       TpAnd (A,B) => (
         (
           [
-            (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx Ant)), A)))),
-            (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx Ant)), B))))
+            (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx Ant)), Fm_EQuote A)))),
+            (EInject (HA (ApStmt (th, (Ctx_EQuote (XCtx Ant)), Fm_EQuote B))))
           ],
           (AndR_tac_val)
         )
@@ -534,7 +534,7 @@ val InXY : Truth.Expression = In GlobVar.ctx GlobVar.cty;
 mute();
 
 val p_AtoA_goal : Goal =
-  (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), (InXY --> InXY)))));
+  (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), Fm_EQuote (InXY --> InXY)))));
 
 
 val current_goal : Goal ref = ref p_AtoA_goal;
