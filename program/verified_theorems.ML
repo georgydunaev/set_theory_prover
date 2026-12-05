@@ -234,6 +234,7 @@ struct
        constant OPair stood here; it shared its name with the Kuratowski helper OPair. *)
     ("SigmaModel", Pi ("_", TClass, TClass)),
     ("PiModel", Pi ("_", TClass, TClass)),
+    ("PiGraph", Pi ("_", TClass, TClass)),  (* #8157: function-graph product, definitionTable *)
     ("Restrict", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("pr1", Pi ("_", TClass, TClass)),
     ("VonNeumannStepG", Pi ("_", TClass, TClass)),

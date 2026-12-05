@@ -582,6 +582,11 @@ empty domain contains only the empty function graph.
 Record 232 is an elimination of the pointwise condition, not an equivalence
 between these two carriers. A shared type-former interpretation would need
 the stronger graph conditions and separate bridge proofs.
+The graph product is now a registered definition, \code{PiGraph(B)} (\#8157): its members are
+set graphs consisting only of Dunaev pairs $(x,y)_D$ with $x\in\operatorname{Dom}(B)$,
+$y\in B(x)$, total on $\operatorname{Dom}(B)$ and single-valued; on an empty domain only the
+empty graph belongs to it. Its introduction, application and extensionality laws and the bridge
+to \code{PiModel} are still to be proved.
 
 \section{Where the implementation departs from the model}\label{sec:gaps}
 \subsection{Fixed on 2026-11-24}

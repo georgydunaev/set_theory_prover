@@ -708,6 +708,20 @@ struct
       DefMember ("PiModel", 1, andP (App (Const "Set", m), Pi ("u", TClass,
                    impl (inT (Var "u") (App (Const "Dom", v 1)),
                          inT (App (App (Const "ValOf", m), Var "u")) (App (App (Const "ValOf", v 1), Var "u")))))),
+      (* [WHY] #8157: PiModel above is the historical POINTWISE predicate (kept: record 232 uses
+         it); on an empty domain it admits every set. PiGraph is the function-graph product of
+         MKTD1 DefDependentProduct: a set graph whose members are all Dunaev pairs (x, y) with
+         x in Dom(B) and y in B(x), total on Dom(B) and single-valued. On an empty domain only
+         the empty graph is a member. *)
+      DefMember ("PiGraph", 1, andP (App (Const "Set", m),
+        andP (Pi ("p", TClass, impl (inT (Var "p") m,
+                existsP ("x", TClass, existsP ("y", TClass,
+                  andP (Id (TClass, Var "p", dp (Var "x") (Var "y")),
+                    andP (inT (Var "x") (App (Const "Dom", v 1)),
+                          inT (Var "y") (App (App (Const "ValOf", v 1), Var "x"))))))))),
+          andP (Pi ("x", TClass, impl (inT (Var "x") (App (Const "Dom", v 1)),
+                  existsP ("y", TClass, inT (dp (Var "x") (Var "y")) m))),
+                App (Const "Func", m))))),
       (* class comprehension {x | phi} = Kappa (fn x => phi): members are the sets satisfying phi *)
       DefMemberTyped ("Kappa", [Pi ("_", TClass, TProp)], andP (App (Const "Set", m), App (v 1, m))),
       DefMember ("SubstVar", 3, orP (andP (Id (TClass, v 3, v 2), inT m (v 1)),
