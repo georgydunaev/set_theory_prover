@@ -3,8 +3,8 @@
 **Status** Open. The interpreter, SML extractor, native build and differential
 tests are implemented. The source-to-target preservation argument is outstanding.
 
-**Scope** Start with the checked interface in `ObeliskCompiler.numericEntry`
-and the residual syntax accepted by `extractSML`. The external inputs are
+**Scope** Start with the checked interface in `ODLModule.numericEntry`
+and the residual syntax accepted by `ObeliskCompiler.extractSML`. The external inputs are
 natural numbers. A strong Sigma with a Nat first component and a proposition
 as its second component contributes its first projection to the interface.
 

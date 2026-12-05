@@ -27,8 +27,7 @@ struct
     let
       val m = ODLModule.loadSource source
     in
-      CompileSuccess (List.map (fn name => (name, ODLModule.entryType m name))
-        (ODLModule.names m))
+      CompileSuccess (ODLModule.declarations m)
     end
     handle LexError msg => CompileError ("Lexical Error: " ^ msg)
          | ParseError msg => CompileError ("Parse Error: " ^ msg)
@@ -37,39 +36,9 @@ struct
          | DependentEval.EvalFuelExhausted fuel =>
              CompileError ("Resource limit exhausted: " ^ Int.toString fuel)
 
-  (* Build a checked Nat interface. Projecting before normalization discards a
-     Sigma certificate while retaining the ascription on the original body. *)
-  fun numericEntry fuel m name =
-    let
-      val ty = DependentEval.normalizeFuel fuel [] (ODLModule.entryType m name)
-      fun prepare ctx term (Pi (x, TNat, result)) =
-            let
-              val arg = "@input" ^ Int.toString (length ctx)
-              val (body, inputs) = prepare ((arg, TNat) :: ctx) (App (term, Var arg))
-                (DependentEval.subst x (Var arg) result)
-            in (Lam (arg, TNat, body), arg :: inputs) end
-        | prepare _ term TNat = (term, [])
-        | prepare ctx term (Sigma (x, TNat, property)) =
-            if DependentTypeChecker.sortOf (("@witness", TNat) :: ctx)
-                 (DependentEval.subst x (Var "@witness") property) = TProp
-            then (Fst term, [])
-            else raise Fail "Expected a Nat witness with a certificate in Prop"
-        | prepare _ _ _ = raise Fail "Expected Nat arguments and a Nat or certified Nat result"
-      val (term, inputs) = prepare [] (ODLModule.ascribedEntry m name) ty
-      val interface = List.foldr (fn (x, rest) => Pi (x, TNat, rest)) TNat inputs
-      val _ = DependentTypeChecker.check [] term interface
-    in (term, interface, inputs) end
-
-  fun interpretNats fuel m name args =
-    let
-      val (term, _, inputs) = numericEntry fuel m name
-      val _ = if length args = length inputs then () else raise Fail "Wrong number of Nat arguments"
-      val applied = List.foldl (fn (n, f) => App (f, NatLit n)) term args
-      val report = DependentComputation.inspectAs fuel [] applied TNat
-      fun number (NatLit n) acc = IntInf.fromInt n + acc
-        | number (Succ n) acc = number n (acc + 1)
-        | number _ _ = raise Fail "Interpreted entry did not produce a numeral"
-    in number (#normal report) 0 end
+  (* Existing SML clients also access these module operations through this facade. *)
+  val numericEntry = ODLModule.numericEntry
+  val interpretNats = ODLModule.interpretNats
 
   fun extractSML fuel m name =
     let

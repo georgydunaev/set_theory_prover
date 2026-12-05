@@ -63,6 +63,8 @@ class TestSMLModules(unittest.TestCase):
             source.write_bytes(Path(REPO_DIR, "examples/bootstrap/extraction.odl").read_bytes())
             subprocess.run([os.path.join(REPO_DIR, "obelisk"), "compile", source,
                             "--entry", "certifiedAdd", "-o", output], check=True, timeout=30)
+            subprocess.run([os.path.join(REPO_DIR, "obelisk"), "compile", source,
+                            "certifiedAdd", "-o", output], check=True, timeout=30)
             source.rename(source.with_suffix(".unused"))
             self.assertEqual(subprocess.check_output([output, "12", "9"], cwd=work, text=True), "21\n")
             invalid = subprocess.run([output, "-1", "9"], cwd=work, capture_output=True)

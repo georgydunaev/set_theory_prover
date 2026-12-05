@@ -2,32 +2,37 @@
 
 ## Interpret, extract and compile an ODL entry
 
-Run these commands from the prover repository. The example returns a dependent
-pair containing a sum and its equality proof.
+Every command below checks the entire ODL module. The example's
+`certifiedAdd` declaration returns a dependent pair containing a sum and its
+equality proof. Run from the prover repository.
+
+| Command | Result |
+| --- | --- |
+| `check SOURCE` | Checks every declaration and reports the total. Add `--json` for names and types in source order. |
+| `inspect SOURCE ENTRY` | Displays the declared type, checked normal form and any remaining variables or constants. |
+| `interpret SOURCE ENTRY [NAT ...]` | Applies the checked numeric entry to concrete arguments and prints the resulting number. |
+| `extract SOURCE ENTRY [-o FILE]` | Emits standalone Standard ML. The default destination is standard output. |
+| `compile SOURCE ENTRY -o FILE` | Extracts the same SML and links a native executable with `polyc`. |
 
 ```sh
-./obelisk interpret examples/bootstrap/extraction.odl certifiedAdd 4 9
-./obelisk extract examples/bootstrap/extraction.odl certifiedAdd > certifiedAdd.sml
-./obelisk compile examples/bootstrap/extraction.odl --entry certifiedAdd -o ./certifiedAdd
+src=examples/bootstrap/extraction.odl
+./obelisk check "$src" --json
+./obelisk inspect "$src" certifiedAdd
+./obelisk interpret "$src" certifiedAdd 4 9
+./obelisk extract "$src" certifiedAdd -o certifiedAdd.sml
+./obelisk compile "$src" certifiedAdd -o ./certifiedAdd
 ./certifiedAdd 4 9
 ```
 
-Both executions print `13`. The interpreter reduces the checked ODL application.
-Extraction checks the whole module, projects the natural-number witness, normalizes
-the resulting function on symbolic inputs, and translates its residual operations
-to Standard ML. The extracted `obeliskEntry` can be called from SML. The native
-build uses `polyc` and its C linker, and the executable needs the Poly/ML runtime
-libraries. It can run with the ODL file and prover checkout absent.
+The interpreter and executable both print `13`. The generated SML also exposes
+`obeliskEntry` for calls from SML. The native executable needs the Poly/ML
+runtime libraries and can run outside the prover checkout. File outputs are
+replaced after a successful extraction or build. Existing scripts can still
+use `compile SOURCE --entry ENTRY -o FILE` and the declaration-report form
+`compile SOURCE --json`.
 
-The command-line interface accepts zero or more decimal natural-number arguments
-within the host `Int` input range. Its result is a natural number, either direct
-or the first projection of a strong Sigma with a certificate in Prop. Internal
-simple functions, products, lists, sums and trees and their structural recursors
-can survive extraction. The backend rejects a residual dependent recursion motive
-or unsupported computational construct. Target arithmetic uses `IntInf`.
-`OBELISK_ODL_FUEL` bounds source normalization. The native program has ordinary
-host time and memory limits. The translation has differential tests. A general
-source-to-native preservation theorem remains open.
+The [computation contract](COMPUTATION_CONTRACT.md#numeric-entries-and-extraction)
+specifies the numeric interface, supported residual operations and resource limits.
 
 ## Arithmetic compiler written in ODL
 
@@ -85,7 +90,7 @@ The newer instruction-list target and VM are in
 
 ```sh
 bash tools/run_odl.sh --emit-nats examples/bootstrap/instruction_compiler.odl bytecode
-bash tools/run_odl.sh --inspect examples/bootstrap/instruction_compiler.odl compiledStack
+./obelisk inspect examples/bootstrap/instruction_compiler.odl compiledStack
 ```
 
 The first command emits `[0, 1, 1, 0, 1, 1, 1, 2]`. The second shows `[5]` as
@@ -100,7 +105,7 @@ conclusions. It uses a Church proof-tree interface and is a pilot, not the full
 MKTD1 kernel or a sealed theorem API. The larger example uses an explicit budget:
 
 ```sh
-OBELISK_ODL_FUEL=2000000 bash tools/run_odl.sh --inspect examples/bootstrap/propositional_checker.odl accepted
+OBELISK_ODL_FUEL=2000000 ./obelisk inspect examples/bootstrap/propositional_checker.odl accepted
 ```
 
 It returns 1 for the identity proof; the `rejected`, `malformed`, and `badMP`
@@ -182,8 +187,8 @@ before the compiler (the source loader processes declarations sequentially):
 
 ```sh
 cat examples/bootstrap/certified_equality.odl examples/bootstrap/certified_arithmetic_compiler.odl > /tmp/obelisk-certified-compiler.odl
-OBELISK_ODL_FUEL=2000000 bash tools/run_odl.sh --inspect /tmp/obelisk-certified-compiler.odl sampleRun
-OBELISK_ODL_FUEL=2000000 bash tools/run_odl.sh --inspect /tmp/obelisk-certified-compiler.odl sampleCorrectness
+OBELISK_ODL_FUEL=2000000 ./obelisk inspect /tmp/obelisk-certified-compiler.odl sampleRun
+OBELISK_ODL_FUEL=2000000 ./obelisk inspect /tmp/obelisk-certified-compiler.odl sampleCorrectness
 ```
 
 The first result is successful stack `[9,17,23]`. The second is a reflexivity

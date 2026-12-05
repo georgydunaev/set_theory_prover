@@ -35,7 +35,7 @@ What is proved, and from which axioms, is reported only by generated output:
 
 ```sh
 ./obelisk interpret examples/bootstrap/extraction.odl certifiedAdd 4 9
-./obelisk compile examples/bootstrap/extraction.odl --entry certifiedAdd -o ./certifiedAdd
+./obelisk compile examples/bootstrap/extraction.odl certifiedAdd -o ./certifiedAdd
 ./certifiedAdd 4 9
 ```
 

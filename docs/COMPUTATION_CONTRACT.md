@@ -94,13 +94,36 @@ component. The impredicative Prop existential does not provide that projection.
 witness 5 and its separate equality proof. A regression rejects projection from
 the propositional existential.
 
+## Numeric entries and extraction
+
+The interpreter and extractor use the same checked interface. Each parameter is
+a `Nat`; the result is either a `Nat` or a strong Sigma with a `Nat` first
+projection and a certificate in Prop. For the latter, the loader keeps the
+declared dependent type on the pair, projects the witness, and checks the
+resulting function. A proof by itself has no numeric result. Use `inspect`
+to view the full checked term, including its certificate.
+
+Interpretation normalizes the application to concrete inputs. Extraction
+normalizes the function with symbolic inputs, then translates the remaining
+simple functions, ordinary products, lists, sums, trees and structural
+recursors into Standard ML. A residual dependent recursion motive or
+unsupported construct makes extraction fail. A successful interpretation on
+one input can therefore coexist with an unsupported extraction.
+
+CLI inputs are decimal digits in the host `Int` range. The target uses
+`IntInf` for natural-number arithmetic. `OBELISK_ODL_FUEL` is a positive
+decimal budget for source normalization. Native execution uses the host's time
+and memory. Differential tests compare executions. The
+[preservation ticket](../tickets/local-2026-12-05-numeric-extraction-preservation.md)
+records the remaining proof obligation.
+
 ## Commands
 
 ```sh
-bash tools/run_odl.sh --inspect examples/bootstrap/computational_witness.odl witness
-bash tools/run_odl.sh --inspect examples/bootstrap/computational_witness.odl successorFunction
+./obelisk inspect examples/bootstrap/computational_witness.odl witness
+./obelisk inspect examples/bootstrap/computational_witness.odl successorFunction
 bash tools/run_odl.sh --emit-nats examples/bootstrap/instruction_compiler.odl bytecode
-OBELISK_ODL_FUEL=2000000 bash tools/run_odl.sh --inspect examples/bootstrap/propositional_checker.odl accepted
+OBELISK_ODL_FUEL=2000000 ./obelisk inspect examples/bootstrap/propositional_checker.odl accepted
 ```
 
 Inspection fuel covers normalization of the entry and its type. Module checking

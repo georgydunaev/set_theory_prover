@@ -1,61 +1,74 @@
-(* Run from the repository root, through run_odl.sh. No untyped result is executed. *)
-fun bootstrapMain () =
-  let
-    val _ = use "program/libs/unicodedefs.ML"
-    val _ = use "program/dependent_syntax.ML"
-    val _ = use "program/dependent_eval.ML"
-    val _ = use "program/dependent_typechecker.ML"
-    val _ = use "program/dependent_lexer.ML"
-    val _ = use "program/dependent_parser.ML"
-    val _ = use "program/dependent_computation.ML";
-    val _ = use "program/odl_module.ML";
-    val _ = use "program/obelisk_compiler.ML"
-  in () end;
-val _ = bootstrapMain ();
-val _ =
-  ((let
-      fun env n = case OS.Process.getEnv n of SOME s => s | NONE => raise Fail ("Missing " ^ n)
-      val stream = TextIO.openIn (env "OBELISK_ODL_SOURCE")
-      val source = TextIO.inputAll stream before TextIO.closeIn stream
-      val m = ODLModule.loadSource source
-      val entry = env "OBELISK_ODL_ENTRY"
-      val mode = case OS.Process.getEnv "OBELISK_ODL_MODE" of SOME s => s | NONE => "run"
-      fun fuel () = case OS.Process.getEnv "OBELISK_ODL_FUEL" of
-          NONE => 20000
-        | SOME s => (case Int.fromString s of SOME n => if n > 0 then n else raise Fail "Fuel must be positive"
-                     | NONE => raise Fail "Invalid fuel")
-    in
-      if mode = "extract-sml" then print (ObeliskCompiler.extractSML (fuel ()) m entry)
-      else if mode = "interpret" then
-        let fun natural s = case Int.fromString s of SOME n => n | NONE => raise Fail "Invalid Nat argument"
-            val args = List.map natural (String.tokens Char.isSpace (env "OBELISK_ODL_ARGS"))
-        in print (IntInf.toString (ObeliskCompiler.interpretNats (fuel ()) m entry args) ^ "\n") end
-      else if mode = "inspect" orelse mode = "emit-nats" then
-        let
-          val report = ODLModule.inspect (fuel ()) m entry
-          fun numbers (DependentSyntax.Nil DependentSyntax.TNat) = []
-            | numbers (DependentSyntax.Cons (DependentSyntax.TNat, DependentSyntax.NatLit n, rest)) =
-                if n >= 0 then Int.toString n :: numbers rest else raise Fail "Negative list member"
-            | numbers _ = raise Fail "emit-nats requires a fully computed List Nat with representable literals"
-        in
-          if mode = "emit-nats" then
-            (if #ty report = DependentSyntax.TList DependentSyntax.TNat then
-               print ("[" ^ String.concatWith ", " (numbers (#normal report)) ^ "]\n")
-             else raise Fail "emit-nats expects List Nat")
-          else (
-          print (entry ^ " : " ^ DependentSyntax.termToString (#ty report) ^ "\n");
-          print (DependentComputation.kindName (#kind report) ^ "\n");
-          print (DependentSyntax.termToString (#normal report) ^ "\n");
-          print ("Remaining free variables: " ^ String.concatWith ", " (#freeVariables report) ^ "\n");
-          print ("Remaining constants: " ^ String.concatWith ", " (#constants report) ^ "\n"))
-        end
-      else
-        let val value = ODLModule.run m entry in
-          print (entry ^ " : " ^ DependentSyntax.termToString (DependentEval.eval [] (ODLModule.entryType m entry)) ^ "\n");
-          print (DependentSyntax.termToString value ^ "\n")
-        end
-    end;
+(* All ODL CLI operations load and check the same source module. *)
+use "program/libs/unicodedefs.ML";
+use "program/dependent_syntax.ML";
+use "program/dependent_eval.ML";
+use "program/dependent_typechecker.ML";
+use "program/dependent_lexer.ML";
+use "program/dependent_parser.ML";
+use "program/dependent_computation.ML";
+use "program/odl_module.ML";
+use "program/obelisk_compiler.ML";
 
-    OS.Process.exit OS.Process.success)
-   handle ex => (TextIO.output (TextIO.stdErr, "ODL: " ^ General.exnMessage ex ^ "\n");
-                 OS.Process.exit OS.Process.failure));
+local
+  open DependentSyntax
+
+  fun decimal label s =
+    if s <> "" andalso CharVector.all Char.isDigit s then
+      (case Int.fromString s of SOME n => n | NONE => raise Fail ("Invalid " ^ label))
+      handle Overflow => raise Fail (label ^ " exceeds the input range")
+    else raise Fail ("Expected decimal digits for " ^ label)
+
+  fun fuel () =
+    case OS.Process.getEnv "OBELISK_ODL_FUEL" of
+        NONE => 20000
+      | SOME s => let val n = decimal "fuel" s
+                  in if n > 0 then n else raise Fail "Fuel must be positive" end
+
+  fun printReport entry (report : DependentComputation.Report) =
+    print (entry ^ " : " ^ termToString (#ty report) ^ "\n" ^
+           DependentComputation.kindName (#kind report) ^ "\n" ^
+           termToString (#normal report) ^ "\nRemaining free variables: " ^
+           String.concatWith ", " (#freeVariables report) ^ "\nRemaining constants: " ^
+           String.concatWith ", " (#constants report) ^ "\n")
+
+  fun emitNats (report : DependentComputation.Report) =
+    let fun numbers (Nil TNat) = []
+          | numbers (Cons (TNat, NatLit n, rest)) =
+              if n >= 0 then Int.toString n :: numbers rest else raise Fail "Negative list member"
+          | numbers _ = raise Fail "emit-nats requires a fully computed List Nat with representable literals"
+    in if #ty report = TList TNat then
+         print ("[" ^ String.concatWith ", " (numbers (#normal report)) ^ "]\n")
+       else raise Fail "emit-nats expects List Nat"
+    end
+
+  fun dispatch m ("check", []) =
+        (List.app (fn (name, ty) => print ("ODL_DECL=" ^ name ^ "|" ^ termToString ty ^ "\n"))
+           (ODLModule.declarations m);
+         print "ODL_COMPILE_PASS\n")
+    | dispatch m ("inspect", [entry]) = printReport entry (ODLModule.inspect (fuel ()) m entry)
+    | dispatch m ("emit-nats", [entry]) = emitNats (ODLModule.inspect (fuel ()) m entry)
+    | dispatch m ("extract-sml", [entry]) = print (ObeliskCompiler.extractSML (fuel ()) m entry)
+    | dispatch m ("interpret", entry :: args) =
+        print (IntInf.toString (ODLModule.interpretNats (fuel ()) m entry (List.map (decimal "Nat argument") args)) ^ "\n")
+    | dispatch m ("run", [entry]) =
+        let val value = ODLModule.run m entry
+            val ty = DependentEval.eval [] (ODLModule.entryType m entry)
+        in print (entry ^ " : " ^ termToString ty ^ "\n" ^ termToString value ^ "\n") end
+    | dispatch _ (mode, _) = raise Fail ("Invalid arguments for ODL operation " ^ mode)
+
+  (* Poly/ML includes its own options and script filename in CommandLine.arguments. *)
+  fun scriptArgs ("--script" :: _ :: args) = args
+    | scriptArgs (_ :: rest) = scriptArgs rest
+    | scriptArgs [] = raise Fail "Missing --script arguments"
+
+  fun run (mode :: path :: args) =
+        let val stream = TextIO.openIn path
+            val source = TextIO.inputAll stream handle ex => (TextIO.closeIn stream; raise ex)
+            val _ = TextIO.closeIn stream
+        in dispatch (ODLModule.loadSource source) (mode, args) end
+    | run _ = raise Fail "Expected an ODL operation and source path"
+in
+  val _ = run (scriptArgs (CommandLine.arguments ()))
+          handle ex => (TextIO.output (TextIO.stdErr, "ODL: " ^ General.exnMessage ex ^ "\n");
+                        OS.Process.exit OS.Process.failure)
+end;

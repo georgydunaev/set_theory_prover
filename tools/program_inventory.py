@@ -55,8 +55,8 @@ ROLES = {
     "dependent_lexer.ML": ("front end", "ODL lexer"),
     "dependent_parser.ML": ("front end", "ODL parser"),
     "dependent_computation.ML": ("front end", "inspection of computational normal forms (ODL bootstrap, paused)"),
-    "odl_module.ML": ("front end", "ODL module loader (bootstrap, paused)"),
-    "obelisk_compiler.ML": ("front end", "ODL module checker, numeric interpreter and Standard ML extraction"),
+    "odl_module.ML": ("front end", "Checked ODL module loader, entry inspection and numeric interpretation"),
+    "obelisk_compiler.ML": ("front end", "ODL declaration reports and Standard ML extraction"),
     # generators: read the libraries, write HTML / JSON / text
     "export_theory_db.ML": ("generator", "site export entry point (regen_site_detached.sh)"),
     "html_generator.ML": ("generator", "MKTD1 pages"),

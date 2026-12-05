@@ -16,6 +16,10 @@ cannot construct a module by supplying unchecked entries.
 - `entryType` returns the stored type. `run` performs bounded eager execution;
   `inspect` requests normal-order inspection with the stored annotation and
   output rechecking. These interfaces intentionally have different result forms.
+- `declarations` returns the ordered names and types for both reporting interfaces.
+  `numericEntry` prepares the common typed interface for interpretation and extraction.
+  `interpretNats` applies it to concrete inputs. The SML backend consumes the same
+  interface with symbolic arguments.
 - Unknown entry points, parsing, typing and resource errors are failures. The
   module does not silently install axioms, infer unsupported source constructs
   or certify source/target semantic fidelity.

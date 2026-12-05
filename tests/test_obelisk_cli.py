@@ -28,6 +28,8 @@ class TestObeliskCLI(unittest.TestCase):
                 self.assertEqual(interpreted.strip(), expected)
         with tempfile.TemporaryDirectory() as work:
             artifact = Path(work, "standalone.sml")
+            subprocess.run([*cli, "extract", source, "certifiedAdd", "-o", artifact], check=True)
+            self.assertEqual(artifact.read_text(), code)
             artifact.write_text(code + "\nval _ = runObelisk (List.drop (CommandLine.arguments (), 2));\n")
             for args in (["0", "7"], ["3", "8"], ["1"], ["2", "3x"], ["~1", "3"]):
                 with self.subTest(native_arguments=args):
@@ -79,10 +81,34 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
             ]:
                 source.write_text(program)
                 with self.subTest(program=program, entry=entry):
-                    failed = subprocess.run([sys.executable, OBELISK_CLI, "compile", source,
-                                             "--entry", entry, "-o", output], capture_output=True)
-                    self.assertNotEqual(failed.returncode, 0)
-                    self.assertEqual(output.read_bytes(), b"previous build")
+                    for command in ("extract", "compile"):
+                        failed = subprocess.run([sys.executable, OBELISK_CLI, command, source,
+                                                 entry, "-o", output], capture_output=True)
+                        self.assertNotEqual(failed.returncode, 0)
+                        self.assertEqual(output.read_bytes(), b"previous build")
+            original = source.read_bytes()
+            failed = subprocess.run([sys.executable, OBELISK_CLI, "extract", source, "n", "-o", source],
+                                    capture_output=True)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertEqual(source.read_bytes(), original)
+
+    def test_inspection_and_numeric_argument_boundaries(self):
+        source = Path(REPO_DIR, "examples/bootstrap/computational_witness.odl")
+        cli = [sys.executable, OBELISK_CLI]
+        inspected = subprocess.check_output([*cli, "inspect", source, "witness"])
+        legacy = subprocess.check_output([Path(REPO_DIR, "tools/run_odl.sh"), "--inspect", source, "witness"])
+        self.assertEqual(inspected, legacy)
+        self.assertIn(b"witness : Nat", inspected)
+        for arg in ("", "4 9", "--version", "12x"):
+            with self.subTest(arg=arg):
+                bad = subprocess.run([*cli, "interpret", source, "successorFunction", "--", arg],
+                                     capture_output=True)
+                self.assertNotEqual(bad.returncode, 0)
+                self.assertFalse(bad.stdout)
+        bad = subprocess.run([*cli, "inspect", source, "witness"], capture_output=True,
+                             env=dict(os.environ, OBELISK_ODL_FUEL="20000junk"))
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertFalse(bad.stdout)
 
     def test_cli_list_json(self):
         proc = subprocess.run(
@@ -205,6 +231,8 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
                                   capture_output=True, text=True, timeout=10)
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertEqual(json.loads(proc.stdout)["declarations"][0]["name"], "identity")
+            checked = subprocess.check_output([sys.executable, OBELISK_CLI, "check", str(source), "--json"])
+            self.assertEqual(json.loads(checked), json.loads(proc.stdout))
             source.write_text("val wrong : Nat = fn (x : Nat) => x;\n")
             proc = subprocess.run([sys.executable, OBELISK_CLI, "compile", str(source), "--json"],
                                   capture_output=True, text=True, timeout=10)

@@ -8,8 +8,9 @@ Architected & Rewritten by Gemini 4 Argon (Ticket TKT-634).
 Subcommands:
   obelisk compile <file.nbg|file.odl|file.ML> [--stage nbg|mk|tarski] [--normalize] [--emit-lp <out.lp>] [--json]
   obelisk interpret <file.odl> <entry> [NAT ...]
-  obelisk extract <file.odl> <entry>
-  obelisk compile <file.odl> --entry <entry> -o <executable>
+  obelisk inspect <file.odl> <entry>
+  obelisk extract <file.odl> <entry> [-o <output.sml>]
+  obelisk compile <file.odl> <entry> -o <executable>
   obelisk check   <file_or_theorem>           [--stage nbg|mk|tarski] [--normalize]
   obelisk theorem <name>                      [--normalize] [--show-term] [--emit-lp] [--json]
   obelisk list                                [--category all|nbg|mk|ordinals|stage3] [--json]
@@ -342,13 +343,10 @@ STAGE3_SCHEMAS: Dict[str, Tuple[str, str]] = {
 
 
 def find_poly_binary() -> str:
-    for candidate in ("/botworkspace/installed/poly", shutil.which("poly"), "/usr/local/bin/poly", "/usr/bin/poly"):
-        if candidate and os.path.isfile(candidate) and os.access(candidate, os.X_OK):
-            return candidate
     from tools.run_ml_safe import get_poly_bin
-    recovered = get_poly_bin()
-    if recovered:
-        return recovered
+    binary = get_poly_bin()
+    if binary:
+        return binary
     raise RuntimeError("Poly/ML binary ('poly') not found on PATH or /botworkspace/installed/poly")
 
 
@@ -536,13 +534,8 @@ def cmd_theorem(
     sml_code = f"""
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_syntax.ML'))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_lexer.ML'))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_parser.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_eval.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_typechecker.ML'))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_computation.ML'))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'odl_module.ML'))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'obelisk_compiler.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'verified_theorems.ML'))};
     open DependentSyntax;
     open DependentTypeChecker;
@@ -577,33 +570,69 @@ def cmd_theorem(
     return 1
 
 
-def cmd_odl_entry(target, entry, mode, arguments=(), output=None):
+def run_odl(source, mode, arguments, **options):
+    runner = ["bash", os.path.join(TOOLS_DIR, "run_odl.sh"), "--" + mode, source, *arguments]
+    return subprocess.run(runner, env=dict(os.environ, POLY_BIN=os.path.abspath(find_poly_binary())), **options)
+
+
+def check_odl(source, as_json):
+    try:
+        result = run_odl(source, "check", [], capture_output=True, text=True, timeout=20)
+    except subprocess.TimeoutExpired:
+        print("ODL checking exceeded the 20-second time limit", file=sys.stderr)
+        return 124
+    except (OSError, RuntimeError) as error:
+        print(f"ODL check: {error}", file=sys.stderr)
+        return 1
+    lines = result.stdout.splitlines()
+    if result.returncode or not lines or lines[-1] != "ODL_COMPILE_PASS":
+        print(f"ODL check failed for {source}: {result.stderr or result.stdout}", file=sys.stderr)
+        return 1
+    declarations = []
+    for line in lines[:-1]:
+        if not line.startswith("ODL_DECL=") or "|" not in line:
+            print("Incomplete ODL declaration report", file=sys.stderr)
+            return 1
+        name, ty = line[len("ODL_DECL="):].split("|", 1)
+        declarations.append({"name": name, "type": ty})
+    if as_json:
+        print(json.dumps({"file": source, "status": "PASS", "checker": "DependentTypeChecker",
+                          "count": len(declarations), "declarations": declarations}, indent=2))
+    else:
+        print(f"[PASS] Checked '{source}' ({len(declarations)} declarations).")
+    return 0
+
+
+def cmd_odl_entry(target, entry, operation, arguments=(), output=None):
     source = resolve_file_path(target)
     if not source or not source.endswith(".odl"):
         print(f"Expected an existing .odl source file: {target}", file=sys.stderr)
         return 2
-    runner = ["bash", os.path.join(TOOLS_DIR, "run_odl.sh"), mode, source, entry, *arguments]
+    mode = "extract-sml" if operation in ("extract", "compile") else operation
     try:
         if output is None:
-            return subprocess.run(runner).returncode
+            return run_odl(source, mode, [entry, *arguments]).returncode
         destination = os.path.abspath(output)
         if os.path.exists(destination) and os.path.samefile(source, destination):
-            print("Executable output would overwrite the ODL source", file=sys.stderr)
+            print("Output would overwrite the ODL source", file=sys.stderr)
             return 2
-        # Build beside the destination so even a failed link leaves an earlier executable intact.
+        # Both artifacts are installed only after their final writer succeeds.
         with tempfile.TemporaryDirectory(dir=os.path.dirname(destination)) as work:
-            with open(os.path.join(work, "entry.sml"), "wb") as stream:
-                status = subprocess.run(runner, stdout=stream).returncode
+            artifact = os.path.join(work, "entry.sml")
+            with open(artifact, "wb") as stream:
+                status = run_odl(source, mode, [entry], stdout=stream).returncode
             if status:
                 return status
-            compiler = shutil.which(os.environ.get("POLYC_BIN") or "polyc")
-            if compiler is None:
-                raise FileNotFoundError("native compilation requires polyc (or POLYC_BIN)")
-            subprocess.run([os.path.abspath(compiler), "-o", "program", "entry.sml"], cwd=work, check=True)
-            os.replace(os.path.join(work, "program"), destination)
+            if operation == "compile":
+                compiler = shutil.which(os.environ.get("POLYC_BIN") or "polyc")
+                if compiler is None:
+                    raise FileNotFoundError("native compilation requires polyc (or POLYC_BIN)")
+                subprocess.run([os.path.abspath(compiler), "-o", "program", "entry.sml"], cwd=work, check=True)
+                artifact = os.path.join(work, "program")
+            os.replace(artifact, destination)
         return 0
-    except (OSError, subprocess.CalledProcessError) as error:
-        print(f"ODL {mode}: {error}", file=sys.stderr)
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
+        print(f"ODL {operation}: {error}", file=sys.stderr)
         return 1
 
 
@@ -695,37 +724,10 @@ def cmd_compile(
         return 0
 
     if abs_path.endswith(".odl"):
-        sml_code = f"""
-        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML'))};
-        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_syntax.ML'))};
-        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_lexer.ML'))};
-        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_parser.ML'))};
-        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_eval.ML'))};
-        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_typechecker.ML'))};
-        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_computation.ML'))};
-        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'odl_module.ML'))};
-        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'obelisk_compiler.ML'))};
-        val input = TextIO.openIn {sml_string(abs_path)};
-        val source = TextIO.inputAll input handle e => (TextIO.closeIn input; raise e);
-        val _ = TextIO.closeIn input;
-        val _ = case ObeliskCompiler.compileString source of
-          ObeliskCompiler.CompileSuccess declarations => (
-            List.app (fn (name, ty) => print ("ODL_DECL=" ^ name ^ "|" ^ DependentSyntax.termToString ty ^ "\\n")) declarations;
-            print "ODL_COMPILE_PASS\\n")
-        | ObeliskCompiler.CompileError msg => raise Fail msg;
-        """
-        rc, out, err = run_polyml(sml_code)
-        if rc != 0 or "ODL_COMPILE_PASS" not in out:
-            sys.stderr.write(f"[COMPILE ERROR] ODL file '{file_path}' failed verification:\n{out}\n{err}\n")
-            return 1
-        declarations = [dict(zip(("name", "type"), line[len("ODL_DECL="):].split("|", 1)))
-                        for line in out.splitlines() if line.startswith("ODL_DECL=")]
-        if as_json:
-            print(json.dumps({"file": abs_path, "status": "PASS", "checker": "DependentTypeChecker",
-                              "count": len(declarations), "declarations": declarations}, indent=2))
-        else:
-            print(f"[PASS] Compiled '{file_path}' via ObeliskCompiler ({len(declarations)} declarations).")
-        return 0
+        if emit_lp is not None:
+            print("--emit-lp requires an NBG source file", file=sys.stderr)
+            return 2
+        return check_odl(abs_path, as_json)
 
     if abs_path.endswith(".ML"):
         rc, out, err = run_polyml(f'PolyML.use {sml_string(abs_path)};')
@@ -1020,18 +1022,22 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_verify.add_argument("--normalize", action="store_true", help="Normalize proof term and verify subject reduction")
     p_verify.add_argument("--json", action="store_true", help="Output machine-readable JSON")
 
-    for command, help_text in (("interpret", "Interpret a checked numeric ODL entry"),
+    for command, help_text in (("inspect", "Show the type and checked normal form of an ODL declaration"),
+                               ("interpret", "Interpret a checked numeric ODL entry"),
                                ("extract", "Write standalone Standard ML for a checked numeric ODL entry")):
         entry_parser = sub.add_parser(command, help=help_text)
         entry_parser.add_argument("target", help="ODL source file")
         entry_parser.add_argument("entry", help="Declaration to execute or extract")
+        if command == "extract":
+            entry_parser.add_argument("-o", "--output", help="Write SML to this file (default: standard output)")
         if command == "interpret":
             entry_parser.add_argument("arguments", nargs="*", help="Decimal natural-number arguments")
 
     p_compile = sub.add_parser("compile", help="Compile a .nbg, .odl, or .ML source file in Poly/ML")
     p_compile.add_argument("target", help="Path to .nbg, .odl, or .ML file")
-    p_compile.add_argument("--entry", help="Numeric ODL declaration to compile with polyc")
-    p_compile.add_argument("-o", "--output", help="Native executable path for --entry")
+    p_compile.add_argument("entry", nargs="?", help="Numeric ODL declaration to build")
+    p_compile.add_argument("--entry", dest="named_entry", help="Alternative spelling of the positional ODL entry")
+    p_compile.add_argument("-o", "--output", help="Native executable path for the selected ODL entry")
     p_compile.add_argument("--stage", default=None, choices=["nbg", "mk", "tarski"], help="NBG theory stage")
     p_compile.add_argument("--normalize", action="store_true", help="Normalize proof terms and check subject reduction")
     p_compile.add_argument("--emit-lp", default=None, help="Output path for Dedukti / LambdaPi (.lp) certificate")
@@ -1125,14 +1131,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                 return 0
         return 0
 
-    if "--version" in args_list or "-v" in args_list or args_list == ["version"]:
-        print(f"Obelisk Proof Assistant v{VERSION} (Poly/ML 5.7.1, 3-Stage NBG/MK/Tarski Compiler)")
-        return 0
-
     parser = build_arg_parser()
     args = parser.parse_args(args_list)
 
-    if args.subcommand in ("version",):
+    if args.version or args.subcommand == "version":
         print(f"Obelisk Proof Assistant v{VERSION} (Poly/ML 5.7.1, 3-Stage NBG/MK/Tarski Compiler)")
         return 0
     if args.subcommand == "status":
@@ -1155,17 +1157,19 @@ def main(argv: Optional[List[str]] = None) -> int:
             emit_lp=args.emit_lp,
             as_json=args.json,
         )
-    if args.subcommand == "interpret":
-        return cmd_odl_entry(args.target, args.entry, "--interpret", args.arguments)
-    if args.subcommand == "extract":
-        return cmd_odl_entry(args.target, args.entry, "--extract-sml")
+    if args.subcommand in ("inspect", "interpret", "extract"):
+        return cmd_odl_entry(args.target, args.entry, args.subcommand,
+                             getattr(args, "arguments", ()), getattr(args, "output", None))
     if args.subcommand == "compile":
-        if args.entry is not None or args.output is not None:
-            if not (args.entry and args.output):
-                parser.error("native compilation requires both --entry NAME and -o PATH")
+        if args.entry is not None and args.named_entry is not None:
+            parser.error("supply the entry name only once, either as ENTRY or with --entry")
+        entry = args.entry if args.entry is not None else args.named_entry
+        if entry is not None or args.output is not None:
+            if not (entry and args.output):
+                parser.error("native compilation requires an entry name and -o PATH")
             if args.stage or args.normalize or args.emit_lp or args.json:
-                parser.error("native compilation accepts --entry and -o")
-            return cmd_odl_entry(args.target, args.entry, "--extract-sml", output=args.output)
+                parser.error("native compilation accepts an entry name and -o PATH")
+            return cmd_odl_entry(args.target, entry, "compile", output=args.output)
         return cmd_compile(
             args.target,
             stage=args.stage or "nbg",
@@ -1185,7 +1189,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "theorem_name": args.target,
             "target": resolved_file or args.target,
-            "stage": args.stage or "nbg",
+            "stage": "odl" if resolved_file and resolved_file.endswith(".odl") else (args.stage or "nbg"),
             "seconds": elapsed,
             "duration_sec": elapsed,
             "success": (rc == 0),
