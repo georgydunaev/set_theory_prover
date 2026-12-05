@@ -4462,6 +4462,76 @@ struct
                     Pair (aInDom, bInVa)))))))))))))
     } end
 
+  (* 245. #8157 bridge: the function-graph product lies in the pointwise product,
+          forall B f. f in PiGraph(B) -> f in PiModel(B).
+          For u in Dom(B), totality gives y with (u, y)_D in f; single-valuedness and
+          extensionality give ValOf(f, u) = y; record 244 gives y in B(u). (The converse fails:
+          on an empty domain PiModel admits every set, record 240's remark.) *)
+  val thm_245_pigraph_sub_pimodel : TheoremRecord =
+    let
+      val bB = Var "B"
+      val f = Var "f"
+      val u = Var "u"
+      val y = Var "y"
+      val z = Var "z"
+      fun dom t = App (Const "Dom", t)
+      fun valOf g x = App (App (Const "ValOf", g), x)
+      fun dp x1 y1 = App (App (Const "DunaevPair", x1), y1)
+      val sym = equalityProof "ax_eq_sym"
+      val memb = In f (App (Const "PiGraph", bB))
+      val gu = In (valOf f u) (valOf bB u)
+      val func = Snd (Snd (Snd (Var "h")))
+      (* the two disjuncts of z in ValOf(f, u) *)
+      val caseA = Exists "s" TClass (And (In (dp u (Var "s")) f) (In z (Var "s")))
+      val hasVal = Exists "s" TClass (In (dp u (Var "s")) f)
+      val caseB = Impl hasVal (Const "False")
+      val case1 =
+        Lam ("ex1", caseA,
+          App (App (Var "ex1", In z y),
+            Lam ("s", TClass, Lam ("hs", And (In (dp u (Var "s")) f) (In z (Var "s")),
+              Transport (TClass, Lam ("w", TClass, In z (Var "w")), Var "s", y,
+                App (App (App (App (func, u), Var "s"), y), Pair (Fst (Var "hs"), Var "hy")),
+                Snd (Var "hs"))))))
+      val exUY =
+        Let ("_e", hasVal,
+          Lam ("C", TProp, Lam ("k", Pi ("s", TClass, Pi ("_", In (dp u (Var "s")) f, Var "C")),
+            App (App (Var "k", y), Var "hy"))),
+          Var "_e")
+      val case2 =
+        Lam ("nex", caseB, App (App (Const "ax_false_elim", In z y), App (Var "nex", exUY)))
+      val dir1 = Lam ("hz", In z (valOf f u), App (App (App (Snd (Var "hz"), In z y), case1), case2))
+      val setZ =
+        Let ("_s", Exists "Y" TClass (In z (Var "Y")),
+          Lam ("C", TProp, Lam ("k", Pi ("Y", TClass, Pi ("_", In z (Var "Y"), Var "C")),
+            App (App (Var "k", y), Var "hzy"))),
+          Var "_s")
+      val exA =
+        Lam ("C2", TProp, Lam ("k", Pi ("s", TClass, Pi ("_", And (In (dp u (Var "s")) f) (In z (Var "s")), Var "C2")),
+          App (App (Var "k", y), Pair (Var "hy", Var "hzy"))))
+      val orLeft =
+        Lam ("C", TProp, Lam ("l", Pi ("_", caseA, Var "C"), Lam ("r", Pi ("_", caseB, Var "C"),
+          App (Var "l", exA))))
+      val dir2 = Lam ("hzy", In z y, Pair (setZ, orLeft))
+      val eqVY = App (App (App (Const "ax_extensionality", valOf f u), y),
+                      Lam ("z", TClass, Pair (dir1, dir2)))
+      val eqYV = App (App (App (sym, valOf f u), y), eqVY)
+      val valLaw = App (App (App (App (App (App (#proofProgram thm_244_pigraph_value, bB), f), u), y),
+                             Var "h"), Var "hy")
+      val mainY = Transport (TClass, Lam ("w", TClass, In (Var "w") (valOf bB u)), y, valOf f u,
+                             eqYV, Snd valLaw)
+      val tot = App (App (Fst (Snd (Snd (Var "h"))), u), Var "hu")
+    in {
+      id = 245,
+      name = "thm_pigraph_sub_pimodel",
+      statement =
+        Forall "B" TClass (Forall "f" TClass (Impl memb (In f (App (Const "PiModel", bB))))),
+      proofProgram =
+        Lam ("B", TClass, Lam ("f", TClass, Lam ("h", memb,
+          Pair (Fst (Var "h"),
+            Lam ("u", TClass, Lam ("hu", In u (dom bB),
+              App (App (tot, gu), Lam ("y", TClass, Lam ("hy", In (dp u y) f, mainY)))))))))
+    } end
+
   (* Complete table of the theorem records (count: docs/MKTD2_AXIOM_FOOTPRINT.txt) *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
@@ -4660,7 +4730,8 @@ struct
     thm_241_pigraph_set_func,
     thm_242_pigraph_total,
     thm_243_pigraph_intro,
-    thm_244_pigraph_value
+    thm_244_pigraph_value,
+    thm_245_pigraph_sub_pimodel
   ]
 
   (* Verification Result Datatype *)
