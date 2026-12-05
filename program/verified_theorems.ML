@@ -5096,6 +5096,13 @@ struct
       List.app (visit []) heads
     end
 
+  (* #8193: every membership definition is false for a proper-class member (see
+     DependentEval.properClassFalse and the MKTD2 model article). *)
+  val _ =
+    List.app (fn d => case DependentEval.membershipGuardViolation d of
+                        NONE => () | SOME reason => raise Fail reason)
+      DependentEval.definitionTable
+
   (* Mandatory load-time verification of all MKTD2-system theorems *)
   val _ =
     case List.filter (fn (VerificationFailed _) => true | _ => false) (verifyAll ()) of

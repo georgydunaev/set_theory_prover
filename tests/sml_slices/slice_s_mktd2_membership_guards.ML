@@ -54,7 +54,22 @@ struct
     ("product section alone is insufficient", rejects (fn () =>
       check (("condition", productCondition) :: localCtx) (Var "condition") product)),
     ("guarded product introduction accepted",
-      (check (("condition", productCondition) :: localCtx) (Pair (Var "sz", Var "condition")) product; true))
+      (check (("condition", productCondition) :: localCtx) (Pair (Var "sz", Var "condition")) product; true)),
+    (* #8193: every membership definition is false for a proper-class member *)
+    ("every registered membership definition passes the proper-class guard check",
+      List.all (fn d => membershipGuardViolation d = NONE) definitionTable),
+    ("unguarded membership definition rejected",
+      membershipGuardViolation (DefMember ("Bad", 0, Const "True")) <> NONE),
+    ("equality without sethood of the other side rejected",
+      membershipGuardViolation (DefMember ("Bad", 1, Id (TClass, Var "%0", Var "%1"))) <> NONE),
+    ("guard on a parameter instead of the member rejected",
+      membershipGuardViolation (DefMember ("Bad", 1, Sigma ("_", isSet (Var "%1"), Const "True"))) <> NONE),
+    ("disjunction with one unguarded side rejected",
+      membershipGuardViolation (DefMember ("Bad", 1,
+        Pi ("C", TProp, Pi ("_", Pi ("_", isSet (Var "%0"), Var "C"),
+          Pi ("_", Pi ("_", Const "True", Var "C"), Var "C"))))) <> NONE),
+    ("pair membership needs both components guarded",
+      membershipGuardViolation (DefPairMember ("Bad", 1, member (Var "%x") (Var "%1"))) <> NONE)
   ]
   val _ = List.app (fn (name, ok) => if ok then () else print ("[FAIL] " ^ name ^ "\n")) results
   val passed = List.length (List.filter #2 results)
