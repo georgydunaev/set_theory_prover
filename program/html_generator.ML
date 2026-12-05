@@ -2043,25 +2043,30 @@ fun verify_kernel_entries_consistency () =
         val c_judg = clean_plain_text judg_str
         val c_side = clean_plain_text side_cond
         val stripped_ast = strip_redcover_sq c_ast
-        val _ =
+        val e1 =
           if not (is_plain_english_alpha ename) then
-            raise Fail ("Entry name must use only plain English alphabet letters: " ^ ename)
+            ["Entry name must use only plain English alphabet letters: " ^ ename]
           else if c_formula = "" orelse c_ast = "" then
-            raise Fail ("Empty formula or AST in entry " ^ ename ^ " (" ^ c_title ^ ")")
+            ["Empty formula or AST in entry " ^ ename ^ " (" ^ c_title ^ ")"]
           else if stripped_ast <> c_formula then
-            raise Fail ("Build-time consistency check failed for entry " ^ ename ^ " (" ^ c_title ^ "): formula=" ^ c_formula ^ " vs stripped_ast=" ^ stripped_ast)
-          else ()
-        val _ =
+            ["Build-time consistency check failed for entry " ^ ename ^ " (" ^ c_title ^ "): formula=" ^ c_formula ^ " vs stripped_ast=" ^ stripped_ast]
+          else []
+        val e2 =
           if ename = "RulExistsAbstraction" andalso not (String.isSubstring ("(" ^ gThereExists ^ "(" ^ gLeftWhiteCurlyBracket ^ "x" ^ gRightWhiteCurlyBracket ^ ":" ^ gMathLeftWhiteSquareBracket ^ "X" ^ gMathRightWhiteSquareBracket ^ ")" ^ gMathLeftWhiteSquareBracket ^ gMathBoldSmallAlpha ^ gMathRightWhiteSquareBracket ^ ")" ^ gEmDash ^ gRightwardsArrow ^ gMathLeftWhiteSquareBracket ^ gMathBoldSmallBeta ^ gMathRightWhiteSquareBracket) c_formula) then
-            raise Fail ("RulExistsAbstraction conclusion mismatch: " ^ c_formula)
+            ["RulExistsAbstraction conclusion mismatch: " ^ c_formula]
           else if ename = "RulClassComprehension" andalso (c_judg <> ("[(x:Variable), (" ^ gMathBoldSmallPhi ^ ":Fm)]") orelse not (is_trivial_side_condition c_side)) then
-            raise Fail ("RulClassComprehension Judgements/Side Condition mismatch: judgements=" ^ c_judg ^ ", side=" ^ c_side)
-          else ()
+            ["RulClassComprehension Judgements/Side Condition mismatch: judgements=" ^ c_judg ^ ", side=" ^ c_side]
+          else []
       in
-        ()
+        e1 @ e2
       end
+    (* [WHY] Speed-up plan step 6 (operator 2026-12-05): every failing entry is reported in one
+       run, not only the first; the check is as strict as before. *)
+    val errors = List.concat (List.map check_one all_kernel_entries_and_asts)
   in
-    List.app check_one all_kernel_entries_and_asts
+    if List.null errors then ()
+    else raise Fail ("verify_kernel_entries_consistency: " ^ Int.toString (List.length errors) ^
+                     " failure(s):\n  " ^ String.concatWith "\n  " errors)
   end;
 
 val _ = verify_kernel_entries_consistency ();
