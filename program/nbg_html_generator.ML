@@ -885,15 +885,10 @@ val _ =
     val _ = write_both "nbg_library.json" json_str
     val o2rows = outline2_rows ()
     val _ = write_both "outline_mktd2.txt"
-              ("# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.
-" ^
-               "# Source: set_theory_prover/program/verified_theorems.ML
-" ^
-               "# Generator: set_theory_prover/program/nbg_html_generator.ML (outline2_rows)
-" ^
-               "# Columns: number, kind (Def Axm Thm; postulates: Axm Pst Con), name; statement.
-
-" ^
+              ("# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
+               "# Source: set_theory_prover/program/verified_theorems.ML\n" ^
+               "# Generator: set_theory_prover/program/nbg_html_generator.ML (outline2_rows)\n" ^
+               "# Columns: number, kind (Def Axm Thm; postulates: Axm Pst Con), name; statement.\n\n" ^
                outline2_plain o2rows)
     val _ = write_both "outline_mktd2.html"
               (make_page ("MKTD2 Outline",
