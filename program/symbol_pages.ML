@@ -518,12 +518,16 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Dependent Conditional (" ^ sIfDep ^ ", Entry 3.24)",
    "Conditionals &amp; Dependent Elimination",
    (gGreekCapPi ^ "(") ^ sTe ^ (" : Bool " ^ gRightwardsArrow ^ " Type), " ^ gGreekCapPi ^ "(b : Bool), ") ^ sTe ^ ("(true) " ^ gRightwardsArrow ^ " ") ^ sTe ^ ("(false) " ^ gRightwardsArrow ^ " ") ^ sTe ^ "(b)",
-   "Eliminates a Boolean condition " ^ htCode ("b : Bool") ^ " into a dependent type family " ^ htCodeOpen ^ sTe ^ (" : Bool " ^ gRightwardsArrow ^ " Type" ^ htCodeClose ^ " (Entry ") ^ ref_entry "thm_dependent_conditional" ^ "), where the true branch has type " ^ htCode (sTe ^ "(true)") ^ " and the false branch has type " ^ htCode (sTe ^ "(false)") ^ ".",
-   htP (htStrong ("Notation &amp; Semantics of " ^ htCode sIfDep ^ " (Directive 13 &amp; Entries " ^ ref_entry "thm_simple_conditional" ^ "&ndash;" ^ ref_entry "thm_dependent_conditional" ^ "):")) ^ htUl (htLi (htStrong ("Unicode Subscript Rendering") ^ ": In Unicode formula mode, the dependent conditional is rendered with true Unicode subscript/modifier letters as " ^ htCode sIfDep ^ ", and its branch parameters use Unicode subscripts " ^ htCode sTe ^ ", " ^ htCode st1 ^ ", " ^ htCode st2 ^ ".") ^ htLi (htStrong ("LaTeX Rendering") ^ ": In LaTeX mode, it renders via MathJax as " ^ htCode "\\mathsf{if}_{\\mathsf{dep}}" ^ " with branch parameters " ^ htCode ("T_e, t_1, t_2") ^ " and boolean values " ^ htCode ("\\mathsf{true}, \\mathsf{false}") ^ ".") ^ htLi (htStrong ("Dependent Typing Rule (Entry " ^ ref_entry "thm_dependent_conditional" ^ ")") ^ ": Given a family of types " ^ htCode (sTe ^ (" : Bool " ^ gRightwardsArrow ^ " Type" ^ htCodeClose ^ ", a Boolean " ^ htCode ("b : Bool") ^ ", a true-branch witness " ^ htCodeOpen) ^ st1 ^ " : " ^ sTe ^ "(true)") ^ ", and a false-branch witness " ^ htCode (st2 ^ " : " ^ sTe ^ "(false)") ^ ", the term " ^ htCode (sIfDep ^ "(b, " ^ st1 ^ ", " ^ st2 ^ ")") ^ " has type " ^ htCode (sTe ^ "(b)") ^ " and satisfies the beta-reduction laws " ^ htCode (sIfDep ^ "(true, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1) ^ " and " ^ htCode (sIfDep ^ "(false, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2) ^ " (verified in MKTD2-system as " ^ htCode "thm_85_if_dep_true_branch" ^ " and " ^ htCode "thm_86_if_dep_false_branch" ^ ").")),
-   "(" ^ sIfDep ^ "(true, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1 ^ (") " ^ gLogicalAnd ^ " (") ^ sIfDep ^ "(false, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2 ^ ")",
+   "Book notation for selection from a Boolean-indexed type family. MKTD1 entry " ^
+   ref_entry "thm_dependent_conditional" ^ " proves class membership for each of the two branches of the class conditional.",
+   htP ("For the true condition the theorem places the selected element in the selected class when x belongs to X. For the false condition its premise is that y belongs to Y.") ^
+   htP ("MKTD2 records 85 and 86 project one of two supplied branch proofs and apply it to evidence for the proposition or its negation."),
+   sIfDep ^ "(b, " ^ st1 ^ ", " ^ st2 ^ ")",
    [("bool-sort.html", "Propositions Prop and Booleans Bool"),
     ("bool-true.html", "Boolean Value true : Bool"),
     ("bool-false.html", "Boolean Value false : Bool"),
+    ("../mktd2_record_thm_if_dep_true_branch.html", "MKTD2 record 85: true branch"),
+    ("../mktd2_record_thm_if_dep_false_branch.html", "MKTD2 record 86: false branch"),
     rel_entry "thm_simple_conditional",
     rel_entry "thm_dependent_conditional"]),
 
@@ -1228,10 +1232,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "rul_soundness_of_full_theory", rel_entry "axm_meta_conecessitation", ("theory-tau.html", ("Base Theory " ^ gMathSansSerifItalicCapT)), ("theory-sort.html", "Theory Sort Theory")]),
 
   ("theory-eau.html", gMathSansSerifItalicCapE, "\\mathcal{E}", ("Unspecified Elementary Metatheory Constant (" ^ gMathSansSerifItalicCapE ^ ", Eau)"), "Metatheoretic Theory Constant", "Theory",
-   ("Constant " ^ htCode (gMathSansSerifItalicCapE ^ " : Theory") ^ " denoting the unspecified elementary metatheory ranging over " ^ htCode ("{I" ^ gGreekCapSigma ^ gSubscriptOne ^ ", PA, " ^ gMathSansSerifItalicCapT ^ ", NBG, MK}") ^ " in L" ^ gLatinSmallOWithDiaeresis ^ "b's theorem and G" ^ gLatinSmallOWithDiaeresis ^ "del's Second Incompleteness Theorem."),
-   htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode "Eau" ^ " in " ^ htCode "Theory_p" ^ " (" ^ htCode "typetheory.ML" ^ "). Governed by Entries " ^ ref_entry "thm_loeb" ^ " and " ^ ref_entry "thm_second_incompleteness" ^ "."),
+   ("Constant " ^ htCode (gMathSansSerifItalicCapE ^ " : Theory") ^ " denoting the unspecified elementary metatheory ranging over " ^ htCode ("{I" ^ gGreekCapSigma ^ gSubscriptOne ^ ", PA, " ^ gMathSansSerifItalicCapT ^ ", NBG, MK}") ^ ". Earlier formulations of entries 5.01 and 5.02 used this constant. The current entries are unchecked postulates stated in " ^ htCode gMathSansSerifItalicCapF ^ "."),
+   htP ("The theory constant is represented by " ^ htCode "Eau" ^ ". The current catalogue statements can be read on their individual pages."),
    (gMathSansSerifItalicCapE ^ " " ^ gElementOf ^ " {I" ^ gGreekCapSigma ^ gSubscriptOne ^ ", PA, " ^ gMathSansSerifItalicCapT ^ ", NBG, MK}"),
-   [rel_entry "thm_loeb", rel_entry "thm_second_incompleteness", ("theory-tau.html", ("Base Theory " ^ gMathSansSerifItalicCapT)), ("theory-sort.html", "Theory Sort Theory")]),
+   [("../proofs/thm_loeb.html", "Current statement of entry 5.01"),
+    ("../proofs/thm_second_incompleteness.html", "Current statement of entry 5.02"), ("theory-tau.html", ("Base Theory " ^ gMathSansSerifItalicCapT)), ("theory-sort.html", "Theory Sort Theory")]),
 
   ("theory-wau.html", gMathSansSerifItalicCapW, "\\mathcal{W}", ("Schematic Formal Theory Variable (" ^ gMathSansSerifItalicCapW ^ ", Wau)"), "Metatheoretic Theory Variable", "Theory",
    ("Schematic variable " ^ htCode (gMathSansSerifItalicCapW ^ " : Theory") ^ " ranging over formal theories in metatheoretic inference rules and sequent judgments " ^ htCode ("(" ^ gMathSansSerifItalicCapW ^ ", G " ^ gRightTack ^ " " ^ gMathBoldSmallPhi ^ ")") ^ "."),

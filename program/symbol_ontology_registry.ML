@@ -760,7 +760,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " 4-ary Polymorphic Functional Symbol"),
          ["thm_simple_conditional"])
     | "conditionals-if-dep.html" =>
-        ("No constructor: symbol of 3.24 thm_dependent_conditional (a theorem derived from rule IfDef, #8183)",
+        ("Book notation for dependent selection. The MKTD1 theorem uses the class conditional.",
          ("1. Type family T" ^ gLatinSubscriptSmallE ^ " : Bool " ^ gRightwardsArrow ^ " Type; 2. Condition b : Bool; 3. True branch t" ^ gSubscriptOne ^ " : " ^ gMathLeftWhiteSquareBracket ^ "T" ^ gLatinSubscriptSmallE ^ "(" ^ gDownTack ^ ")" ^ gMathRightWhiteSquareBracket ^ "; 4. False branch t" ^ gSubscriptTwo ^ " : " ^ gMathLeftWhiteSquareBracket ^ "T" ^ gLatinSubscriptSmallE ^ "(" ^ gUpTack ^ ")" ^ gMathRightWhiteSquareBracket),
          ("No " ^ gEmDash ^ " Dependent Conditional Functional Symbol"),
          ["thm_dependent_conditional"])
@@ -1118,7 +1118,7 @@ fun raw_kernel_metadata slug =
         (("IpEau (" ^ gScriptCapE ^ " : Theory)  [in datatype Theory_p, typetheory.ML]"),
          ("0-ary constant denoting the unspecified elementary metatheory " ^ gScriptCapE ^ " " ^ gElementOf ^ " {I" ^ gGreekCapSigma ^ gSubscriptOne ^ ", PA, " ^ gMathScriptCapT ^ ", NBG, MK}"),
          ("No " ^ gEmDash ^ " 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)"),
-         ["thm_loeb", "thm_second_incompleteness"])
+         [])
     | "theory-wau.html" =>
         (("VTheory (" ^ gMathScriptCapW ^ " : Theory)  [Schematic Formal Theory Variable, typetheory.ML]"),
          ("Schematic variable " ^ gMathScriptCapW ^ " : Theory ranging over formal theories in metatheoretic rules"),
