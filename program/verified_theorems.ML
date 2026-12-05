@@ -4532,6 +4532,71 @@ struct
               App (App (tot, gu), Lam ("y", TClass, Lam ("hy", In (dp u y) f, mainY)))))))))
     } end
 
+  (* 246. #8157 graph extensionality for PiGraph: two members with the same values on Dom(B)
+          are equal.
+          forall B f g. f in PiGraph(B) -> g in PiGraph(B) ->
+            (forall x. x in Dom(B) -> forall y y2. (x,y)_D in f -> (x,y2)_D in g -> y = y2) -> f = g
+          A member p of f is (x, y)_D by purity; totality of g gives (x, y2)_D in g; the
+          hypothesis gives y = y2, so p = (x, y2)_D is in g. The other direction is symmetric. *)
+  val thm_246_pigraph_ext : TheoremRecord =
+    let
+      val bB = Var "B"
+      fun dom t = App (Const "Dom", t)
+      fun valOf g x = App (App (Const "ValOf", g), x)
+      fun dp x1 y1 = App (App (Const "DunaevPair", x1), y1)
+      val sym = equalityProof "ax_eq_sym"
+      fun memb t = In t (App (Const "PiGraph", bB))
+      val hyp =
+        Forall "x" TClass (Impl (In (Var "x") (dom bB))
+          (Forall "y" TClass (Forall "y2" TClass
+            (Impl (In (dp (Var "x") (Var "y")) (Var "f"))
+              (Impl (In (dp (Var "x") (Var "y2")) (Var "g"))
+                (Eq (Var "y") (Var "y2")))))))
+      val p = Var "p"
+      val x = Var "x"
+      val y = Var "y"
+      val y2 = Var "y2"
+      fun body xx yy = And (Id (TClass, p, dp xx yy))
+                           (And (In xx (dom bB)) (In yy (valOf bB xx)))
+      (* p in src -> p in dst; hSrc, hDst: membership proofs of src, dst in PiGraph(B);
+         eqOf inSrc inDst: a proof of Eq y y2 from (x,y) in src and (x,y2) in dst *)
+      fun direction src dst hSrc hDst eqOf =
+        let
+          val pureAt = App (App (Fst (Snd (Var hSrc)), p), Var "hp")
+          val inSrc = Transport (TClass, Lam ("w", TClass, In (Var "w") src), p, dp x y,
+                                 Fst (Var "e2"), Var "hp")
+          val eqYY2 = eqOf inSrc (Var "hy2")
+          val pXY2 = Transport (TClass, Lam ("w", TClass, Id (TClass, p, dp x (Var "w"))), y, y2,
+                                eqYY2, Fst (Var "e2"))
+          val result = Transport (TClass, Lam ("w", TClass, In (Var "w") dst), dp x y2, p,
+                                  App (App (App (sym, p), dp x y2), pXY2), Var "hy2")
+          val tot = App (App (Fst (Snd (Snd (Var hDst))), x), Fst (Snd (Var "e2")))
+        in
+          Lam ("hp", In p src,
+            App (App (pureAt, In p dst),
+              Lam ("x", TClass, Lam ("e1", Exists "y" TClass (body x (Var "y")),
+                App (App (Var "e1", In p dst),
+                  Lam ("y", TClass, Lam ("e2", body x y,
+                    App (App (tot, In p dst),
+                      Lam ("y2", TClass, Lam ("hy2", In (dp x y2) dst, result))))))))))
+        end
+      fun hApp a b inF inG = App (App (App (App (App (App (Var "hH", x), Fst (Snd (Var "e2"))), a), b), inF), inG)
+      val d1 = direction (Var "f") (Var "g") "hf" "hg" (fn inF => fn inG => hApp y y2 inF inG)
+      val d2 = direction (Var "g") (Var "f") "hg" "hf"
+                 (fn inG => fn inF => App (App (App (sym, y2), y), hApp y2 y inF inG))
+    in {
+      id = 246,
+      name = "thm_pigraph_ext",
+      statement =
+        Forall "B" TClass (Forall "f" TClass (Forall "g" TClass
+          (Impl (memb (Var "f")) (Impl (memb (Var "g")) (Impl hyp (Eq (Var "f") (Var "g"))))))),
+      proofProgram =
+        Lam ("B", TClass, Lam ("f", TClass, Lam ("g", TClass,
+          Lam ("hf", memb (Var "f"), Lam ("hg", memb (Var "g"), Lam ("hH", hyp,
+            App (App (App (Const "ax_extensionality", Var "f"), Var "g"),
+              Lam ("p", TClass, Pair (d1, d2)))))))))
+    } end
+
   (* Complete table of the theorem records (count: docs/MKTD2_AXIOM_FOOTPRINT.txt) *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
@@ -4731,7 +4796,8 @@ struct
     thm_242_pigraph_total,
     thm_243_pigraph_intro,
     thm_244_pigraph_value,
-    thm_245_pigraph_sub_pimodel
+    thm_245_pigraph_sub_pimodel,
+    thm_246_pigraph_ext
   ]
 
   (* Verification Result Datatype *)
