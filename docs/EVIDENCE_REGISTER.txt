@@ -177,7 +177,7 @@ A13  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, k, l, n, v, z
-  Library: entry_proofs.ML, omega_cardinal.ML, type_conditionals.ML, universe_definitions.ML
+  Library: cardinal_bounds.ML, entry_proofs.ML, omega_cardinal.ML, type_conditionals.ML, universe_definitions.ML
 MP  [core]
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
@@ -321,7 +321,7 @@ SizeLimAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML, universe_definitions.ML
+  Library: cardinal_bounds.ML, entry_proofs.ML, universe_definitions.ML
 PairSetAx  [core]
   Lean:    none yet
   Recheck: none yet

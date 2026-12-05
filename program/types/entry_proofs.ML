@@ -83,6 +83,7 @@ struct
     | "thm_class_function_agreement" => SOME thm_class_function_agreement
     | "thm_approx_coherence_on_overlap" => SOME thm_approx_coherence_on_overlap
     | "thm_recursion_graph_unique" => SOME thm_recursion_graph_unique
+    | "thm_set_by_ordinal_injection_bounds" => SOME thm_set_by_ordinal_injection_bounds
     | "thm_union"                     => SOME thm_union_set_from_tarski
     | "thm_simple_conditional"         => SOME TypeConditionals.thm_simple
     | "thm_dependent_conditional"      => SOME TypeConditionals.thm_dependent

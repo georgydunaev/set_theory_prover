@@ -123,3 +123,4 @@ thm_unordered_set_pair
 thm_class_function_agreement
 thm_approx_coherence_on_overlap
 thm_recursion_graph_unique
+thm_set_by_ordinal_injection_bounds

@@ -1482,7 +1482,7 @@ fun unordered_set_pair_entry () : Entry =
   field_cmd = Unit_id
 };
 
-fun checked_graph_law title witness () : Entry =
+fun checked_class_law title witness () : Entry =
 {
   field_title = title,
   field_yty = YThm,
@@ -1976,9 +1976,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_von_neumann_hierarchy_by_transfinite_recursion", von_neumann_hierarchy_by_recursion_thm_entry),
   ("def_power_class",                power_class_def_entry),
   ("thm_unordered_set_pair", unordered_set_pair_entry),
-  ("thm_class_function_agreement", checked_graph_law "Membership agreement of class functions" thm_class_function_agreement),
-  ("thm_approx_coherence_on_overlap", checked_graph_law "Coherence of ordinal approximations on their common domain" thm_approx_coherence_on_overlap),
-  ("thm_recursion_graph_unique", checked_graph_law "Uniqueness of a class recursion graph on the ordinals" thm_recursion_graph_unique),
+  ("thm_class_function_agreement", checked_class_law "Membership agreement of class functions" thm_class_function_agreement),
+  ("thm_approx_coherence_on_overlap", checked_class_law "Coherence of ordinal approximations on their common domain" thm_approx_coherence_on_overlap),
+  ("thm_recursion_graph_unique", checked_class_law "Uniqueness of a class recursion graph on the ordinals" thm_recursion_graph_unique),
+  ("thm_set_by_ordinal_injection_bounds", checked_class_law "Sethood from ordinal injection bounds" thm_set_by_ordinal_injection_bounds),
   ("thm_union",                     union_thm_entry),
   ("rul_omnis",                     omnis_rul_entry),
   ("axm_global_choice",              global_choice_rul_entry),

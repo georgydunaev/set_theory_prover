@@ -476,3 +476,6 @@ Two set approximations for one generator have equal restrictions and equal value
 
 @ thm_recursion_graph_unique | 3.125
 Two class functions with domain On that satisfy the same recursion equation have equal graphs.
+
+@ thm_set_by_ordinal_injection_bounds | 3.126
+Suppose I is a set. If X injects into every set ordinal into which I injects, then X is a set.
