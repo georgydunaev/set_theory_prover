@@ -2029,7 +2029,8 @@ fun strip_redcover_sq (s: string) : string =
    1. Its plain-English name consists strictly of ASCII letters (A-Za-z).
    2. The rendered formula and the explicit typed SML Kernel AST derive from the exact same kernel term.
    3. RulExistsAbstraction has conclusion ((exists(x:X)alpha)->beta) and RulClassComprehension has
-      Judgements [(x:Name), (phi:Fm)] and Side Condition Top. *)
+      Judgements [(x:Name), (phi:Fm)] and a trivial Side Condition (since 0101386 a trivial
+      condition is omitted and shows as empty, not as Top; is_trivial_side_condition accepts both). *)
 fun verify_kernel_entries_consistency () =
   let
     fun is_plain_english_alpha s =
@@ -2053,7 +2054,7 @@ fun verify_kernel_entries_consistency () =
         val _ =
           if ename = "RulExistsAbstraction" andalso not (String.isSubstring ("(" ^ gThereExists ^ "(" ^ gLeftWhiteCurlyBracket ^ "x" ^ gRightWhiteCurlyBracket ^ ":" ^ gMathLeftWhiteSquareBracket ^ "X" ^ gMathRightWhiteSquareBracket ^ ")" ^ gMathLeftWhiteSquareBracket ^ gMathBoldSmallAlpha ^ gMathRightWhiteSquareBracket ^ ")" ^ gEmDash ^ gRightwardsArrow ^ gMathLeftWhiteSquareBracket ^ gMathBoldSmallBeta ^ gMathRightWhiteSquareBracket) c_formula) then
             raise Fail ("RulExistsAbstraction conclusion mismatch: " ^ c_formula)
-          else if ename = "RulClassComprehension" andalso (c_judg <> ("[(x:Variable), (" ^ gMathBoldSmallPhi ^ ":Fm)]") orelse c_side <> gDownTack) then
+          else if ename = "RulClassComprehension" andalso (c_judg <> ("[(x:Variable), (" ^ gMathBoldSmallPhi ^ ":Fm)]") orelse not (is_trivial_side_condition c_side)) then
             raise Fail ("RulClassComprehension Judgements/Side Condition mismatch: judgements=" ^ c_judg ^ ", side=" ^ c_side)
           else ()
       in
