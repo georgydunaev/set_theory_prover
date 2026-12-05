@@ -4,6 +4,12 @@
 #   bash tools/regen_site_detached.sh [--full]    # returns at once
 #   bash tools/regen_site_detached.sh --status    # last run's summary
 #   bash tools/regen_site_detached.sh --cancel    # stop the active run (queued runs go on)
+#   bash tools/regen_site_detached.sh --wait [RUN] # block until RUN (default: newest) ends
+#
+# Progress: testing/progress.html (newest run; refreshes every 5 s: bars, steps, last log
+# lines) and testing/runs/<run>/progress.{html,txt}, written by tools/run_progress.py every 5 s.
+# [WHY] Operator 2026-12-05: wait with --wait, never with a hand-written polling loop (a
+# `pgrep -f` loop matched itself and never ended; duplicate loops piled up after interruptions).
 #
 # Operator rules (2026-12-03): nobody waits for the gate + export at the end of a task, and
 # development is never frozen for it. The work happens in a separate testing folder,
@@ -36,8 +42,26 @@ REPOS=(set_theory_prover foundations obeliskproofassistant.github.io)
 if [ "${1:-}" = "--status" ]; then
   [ -f "${RUNS}/LATEST" ] || { echo "no runs yet"; exit 0; }
   run="$(cat "${RUNS}/LATEST")"
-  echo "run: ${run}"; cat "${run}/status.txt"; echo "history:"; tail -5 "${RUNS}/history.log" 2>/dev/null
+  echo "run: ${run}"; cat "${run}/status.txt"
+  [ -f "${run}/progress.txt" ] && echo "progress: $(cat "${run}/progress.txt")  (page: ${T}/progress.html)"
+  echo "history:"; tail -5 "${RUNS}/history.log" 2>/dev/null
   exit 0
+fi
+
+# [WHY] One waiter per run, ending by itself: stops when the run's status is final or its
+# worker is gone. The worker is found by "worker.sh --worker RUN", which never occurs in the
+# waiter's own command line.
+if [ "${1:-}" = "--wait" ]; then
+  run="${2:-$(cat "${RUNS}/LATEST" 2>/dev/null)}"
+  [ -d "${run}" ] || { echo "no such run: ${run}"; exit 1; }
+  while grep -qE "^(QUEUED|WAITING|RUNNING)" "${run}/status.txt" 2>/dev/null \
+        && pgrep -f "worker.sh --worker ${run} " >/dev/null; do
+    sleep 15
+  done
+  echo "run: ${run}"; cat "${run}/status.txt"
+  grep -E "FAIL$" "${run}/log.txt" 2>/dev/null | head -20
+  grep -qE "^(PASS|SKIP)" "${run}/status.txt"
+  exit $?
 fi
 
 if [ "${1:-}" = "--cancel" ]; then
@@ -49,6 +73,7 @@ if [ "${1:-}" = "--cancel" ]; then
     if grep -q "^RUNNING" "${run}/status.txt" 2>/dev/null; then
       kill -- "-${p}" 2>/dev/null
       echo "CANCELLED by operator or agent" > "${run}/status.txt"
+      python3 "${run}/run_progress.py" "${run}" >/dev/null 2>&1
       echo "$(date -Is) - - CANCELLED ${run}" >> "${RUNS}/history.log"
       echo "cancelled ${run}"
     fi
@@ -87,6 +112,7 @@ if [ "${1:-}" != "--worker" ]; then
   mkdir -p "${RUN}"
   # [WHY] Run a private copy: bash reads scripts while running, and the source may be edited.
   cp "$0" "${RUN}/worker.sh"
+  cp "$(dirname "$0")/run_progress.py" "${RUN}/run_progress.py" 2>/dev/null
   echo "QUEUED mode=${MODE}" > "${RUN}/status.txt"
   echo "${RUN}" > "${RUNS}/LATEST"
   setsid nohup bash "${RUN}/worker.sh" --worker "${RUN}" "${MODE}" > "${RUN}/log.txt" 2>&1 < /dev/null &
@@ -100,8 +126,18 @@ status() { echo "$*" > "${RUN}/status.txt"; echo "[$(date +%H:%M:%S)] $*"; }
 finish() {
   status "$1"
   echo "$(date -Is) ${SHORT} ${MODE} $1 ${RUN}" >> "${RUNS}/history.log"
+  [ -n "${PROGRESS_PID:-}" ] && kill "${PROGRESS_PID}" 2>/dev/null
+  python3 "${RUN}/run_progress.py" "${RUN}" >/dev/null 2>&1
   exit "$2"
 }
+# Progress page every 5 s while this worker lives (dies with it on --cancel: same group).
+PROGRESS_PID=""
+if [ -f "${RUN}/run_progress.py" ]; then
+  ( while kill -0 $$ 2>/dev/null; do
+      python3 "${RUN}/run_progress.py" "${RUN}" >/dev/null 2>&1; sleep 5
+    done ) &
+  PROGRESS_PID=$!
+fi
 git_() { git -c commit.gpgsign=false "$@"; }
 
 exec 7>"${T}/run.lock"

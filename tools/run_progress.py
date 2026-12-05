@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""set_theory_prover/tools/run_progress.py -- progress page of a detached site run.
+
+    python3 tools/run_progress.py RUN_DIR          # render RUN_DIR/progress.{html,txt,json}
+    python3 tools/run_progress.py --latest         # the run named in testing/runs/LATEST
+
+Reads RUN_DIR/status.txt and log.txt (written by tools/regen_site_detached.sh) and writes
+  RUN_DIR/progress.html  (refreshes itself every 5 s; bars, steps, last log lines)
+  RUN_DIR/progress.txt   (one line: percent, phase, ETA; shown by --status)
+  RUN_DIR/progress.json  (first time each step was seen, for durations)
+and copies the page to testing/progress.html (always the newest rendered run).
+
+[WHY] Operator 2026-12-05: a run takes 20-35 min; status.txt alone does not show whether it
+progresses or hangs. The worker calls this every 5 s (a few ms each); no Poly/ML involved.
+Percent: steps finished / steps of the newest earlier passing run of the same mode (its
+progress.json, when present, weights the steps by their durations and gives an ETA).
+"""
+import html
+import json
+import os
+import re
+import sys
+import time
+
+WS = os.environ.get("OBELISK_WS", "/botworkspace")
+RUNS = os.path.join(WS, "testing", "runs")
+PHASES = ["sync", "gate", "export", "checks", "commit"]
+STEP_RE = re.compile(r"^(\d+[a-z]*)\. (.*?)\s*(PASS|FAIL)\s*$")
+
+
+def read(path, default=""):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return default
+
+
+def steps_of(log):
+    """[(id, title, result or None)] in order; a step line without result is running."""
+    out = []
+    for line in log.splitlines():
+        m = STEP_RE.match(line.rstrip("\n"))
+        if m:
+            out.append((m.group(1), m.group(2).strip(), m.group(3)))
+        elif re.match(r"^\d+[a-z]*\. \S", line) and not line.startswith(" "):
+            sid = line.split(".", 1)[0]
+            out.append((sid, line.split(". ", 1)[1].strip(), None))
+    return out
+
+
+def phase_of(status):
+    s = status.lower()
+    if s.startswith(("pass", "fail", "skip", "cancel")):
+        return "done"
+    for p in PHASES:
+        if p in s:
+            return p
+    return "waiting"
+
+
+def mode_of(run):
+    log = read(os.path.join(run, "log.txt"))
+    if "--full" in read(os.path.join(run, "status.txt")) or "(--full)" in log:
+        return "--full"
+    return "fast"
+
+
+def reference(run, mode):
+    """The newest earlier passing run of the same mode (directory), or None."""
+    best = None
+    for line in read(os.path.join(RUNS, "history.log")).splitlines():
+        parts = line.split()
+        if len(parts) >= 5 and parts[2] == mode and parts[3] == "PASS":
+            d = parts[-1]
+            if os.path.isdir(d) and os.path.basename(d) < os.path.basename(run):
+                best = d
+    return best
+
+
+def bar(pct, cls=""):
+    pct = max(0, min(100, pct))
+    return ('<div class="bar %s"><div style="width:%.1f%%"></div><span>%.0f%%</span></div>'
+            % (cls, pct, pct))
+
+
+def render(run):
+    now = time.time()
+    status = read(os.path.join(run, "status.txt")).strip() or "?"
+    log = read(os.path.join(run, "log.txt"))
+    mode = mode_of(run)
+    phase = phase_of(status)
+    steps = steps_of(log)
+    pj = os.path.join(run, "progress.json")
+    state = json.loads(read(pj, "{}") or "{}")
+    if "start" not in state:
+        try:   # worker.sh is copied into the run directory once, at the start
+            state["start"] = os.path.getmtime(os.path.join(run, "worker.sh"))
+        except OSError:
+            state["start"] = now
+    if "seen" not in state and phase == "done":
+        state["post_hoc"] = True   # rendered after the end: no real step times
+    seen = state.setdefault("seen", {})
+    phases_seen = state.setdefault("phases", {})
+    for sid, _, _ in steps:
+        seen.setdefault(sid, now)
+    phases_seen.setdefault(phase, now)
+    if phase == "done":
+        state.setdefault("end", now)
+    with open(pj + ".tmp", "w") as f:
+        json.dump(state, f)
+    os.replace(pj + ".tmp", pj)
+
+    # durations of this run's steps (time until the next step was first seen)
+    order = [s[0] for s in steps]
+
+    def durations(st, ids, end):
+        d = {}
+        for i, sid in enumerate(ids):
+            t0 = st.get("seen", {}).get(sid)
+            if t0 is None:
+                continue
+            t1 = st.get("seen", {}).get(ids[i + 1]) if i + 1 < len(ids) else end
+            if t1:
+                d[sid] = max(0.0, t1 - t0)
+        return d
+
+    ref = reference(run, mode)
+    ref_ids, ref_dur = [], {}
+    if ref:
+        ref_ids = [s[0] for s in steps_of(read(os.path.join(ref, "log.txt")))]
+        rst = json.loads(read(os.path.join(ref, "progress.json"), "{}") or "{}")
+        ref_end = rst.get("phases", {}).get("export")
+        if rst and not rst.get("post_hoc"):
+            ref_dur = durations(rst, ref_ids, ref_end)
+            if sum(ref_dur.values()) < 60:
+                ref_dur = {}
+    total_ids = ref_ids or order
+    done_ids = {sid for sid, _, r in steps if r}
+    if ref_dur and len(ref_dur) >= len(ref_ids) // 2:
+        w = {sid: ref_dur.get(sid, 1.0) for sid in total_ids}
+        tot = sum(w.values()) or 1.0
+        gate_pct = 100.0 * sum(w[s] for s in total_ids if s in done_ids) / tot
+        remaining = sum(w[s] for s in total_ids if s not in done_ids)
+    else:
+        gate_pct = 100.0 * len(done_ids & set(total_ids)) / max(1, len(total_ids))
+        remaining = None
+    phase_idx = {"waiting": 0, "sync": 0, "gate": 1, "export": 2, "checks": 3, "commit": 4, "done": 5}
+    k = phase_idx[phase]
+    # overall: gate 80 %, export 15 %, checks + commit 5 %
+    if k <= 0:
+        overall = 0.0
+    elif k == 1:
+        overall = 0.8 * gate_pct
+    elif k == 2:
+        overall = 80.0
+    elif k <= 4:
+        overall = 95.0
+    else:
+        overall = 100.0
+    if phase == "done" and not status.startswith("PASS"):
+        overall = min(overall, 99.0) if not status.startswith("SKIP") else 100.0
+    elapsed = (state.get("end") or now) - state["start"]
+    eta = ""
+    if remaining is not None and k == 1:
+        eta = " ETA %d min (gate) + export ~7 min" % round(remaining / 60)
+    fails = [(sid, t) for sid, t, r in steps if r == "FAIL"]
+    running = [(sid, t) for sid, t, r in steps if r is None]
+    line = "%3.0f%%  %s  elapsed %d min%s%s" % (
+        overall, status, elapsed // 60, eta,
+        ("  FAIL: " + ", ".join(s for s, _ in fails)) if fails else "")
+    with open(os.path.join(run, "progress.txt"), "w") as f:
+        f.write(line + "\n")
+
+    rows = []
+    mydur = durations(state, order, None)
+    present = {s[0]: s for s in steps}
+    for sid in (total_ids + [s for s in order if s not in total_ids]):
+        _, title, res = present.get(sid, (sid, "", None))
+        if sid not in present:
+            title = next((t for i, t, _ in steps_of(read(os.path.join(ref, "log.txt"))) if i == sid), "") if ref else ""
+            cls, txt = "todo", ""
+        elif res == "PASS":
+            cls, txt = "pass", "PASS"
+        elif res == "FAIL":
+            cls, txt = "fail", "FAIL"
+        else:
+            cls, txt = "run", "running"
+        d = mydur.get(sid)
+        if cls == "run":
+            d = now - seen.get(sid, now)
+        rd = ref_dur.get(sid)
+        pct = 100.0 if cls in ("pass", "fail") else (min(99.0, 100.0 * d / rd) if (cls == "run" and rd) else 0.0)
+        rows.append('<tr class="%s"><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (
+            cls, html.escape(sid), html.escape(title), txt,
+            ("%d s" % d) if d is not None else "", bar(pct, "small")))
+    tail = log.splitlines()[-150:]
+    tail_html = "\n".join(('<span class="f">%s</span>' if "FAIL" in l else "%s") % html.escape(l) for l in tail)
+    refresh = '' if phase == "done" else '<meta http-equiv="refresh" content="5">'
+    page = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">%s
+<title>%.0f%% %s</title><style>
+body{background:#0b0f19;color:#e5e7eb;font-family:system-ui,sans-serif;margin:1.2rem 2rem}
+h1{font-size:1.3rem;margin:0 0 .4rem} .meta{color:#94a3b8;font-size:.9rem;margin-bottom:1rem}
+.bar{position:relative;background:#1e293b;border-radius:6px;height:22px;margin:.3rem 0 1rem}
+.bar div{background:linear-gradient(90deg,#2563eb,#22c55e);height:100%%;border-radius:6px}
+.bar span{position:absolute;left:50%%;top:2px;transform:translateX(-50%%);font-size:.8rem}
+.bar.small{height:10px;width:140px;margin:0} .bar.small span{display:none}
+.phases span{display:inline-block;padding:.2rem .6rem;margin-right:.3rem;border-radius:4px;background:#1e293b;color:#64748b}
+.phases span.done{background:#14532d;color:#bbf7d0} .phases span.cur{background:#1d4ed8;color:#fff}
+table{border-collapse:collapse;font-size:.85rem} td{padding:.15rem .6rem;border-bottom:1px solid #1e293b}
+tr.pass td:nth-child(3){color:#4ade80} tr.fail td{color:#f87171;font-weight:700}
+tr.run td{color:#fbbf24} tr.todo td{color:#64748b}
+pre{background:#000;color:#d4d4d4;padding:.8rem;border-radius:6px;font-size:.78rem;white-space:pre-wrap}
+pre .f{color:#f87171;font-weight:700}
+</style></head><body>
+<h1>Detached run %s (%s)</h1>
+<div class="meta">%s &middot; elapsed %d min%s &middot; reference: %s &middot; rendered %s</div>
+%s<div class="phases">%s</div><h2 style="font-size:1rem">Gate steps</h2>%s
+<table>%s</table><h2 style="font-size:1rem">Log (last 150 lines)</h2><pre>%s</pre></body></html>
+""" % (refresh, overall, html.escape(status), html.escape(os.path.basename(run)), mode,
+       html.escape(status), elapsed // 60, html.escape(eta), html.escape(os.path.basename(ref) if ref else "none"),
+       time.strftime("%H:%M:%S"), bar(overall),
+       "".join('<span class="%s">%s</span>' % ("done" if phase_idx[p] < k else ("cur" if phase_idx[p] == k else ""), p)
+               for p in PHASES),
+       bar(gate_pct), "".join(rows), tail_html)
+    out = os.path.join(run, "progress.html")
+    with open(out + ".tmp", "w", encoding="utf-8") as f:
+        f.write(page)
+    os.replace(out + ".tmp", out)
+    latest = os.path.join(WS, "testing", "progress.html")
+    with open(latest + ".tmp", "w", encoding="utf-8") as f:
+        f.write(page)
+    os.replace(latest + ".tmp", latest)
+    return line
+
+
+def main():
+    if len(sys.argv) != 2:
+        print(__doc__.strip().splitlines()[2])
+        return 2
+    run = sys.argv[1]
+    if run == "--latest":
+        run = read(os.path.join(RUNS, "LATEST")).strip()
+    if not os.path.isdir(run):
+        print("no such run: %s" % run)
+        return 1
+    print(render(run))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
