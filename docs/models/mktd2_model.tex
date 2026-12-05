@@ -612,6 +612,14 @@ not yet loaded); the value law ($(a,b)_D\in f$ gives $a\in\operatorname{Dom}(B)$
 record 244; the bridge $\code{PiGraph}(B)\subseteq\code{PiModel}(B)$ is record 245 (the converse
 fails on an empty domain); graph extensionality (two members with the same values on
 $\operatorname{Dom}(B)$ are equal) is record 246.
+Comparison with MKTD1 (on paper): \code{DefDependentProduct} asks that $f$ be a function, that
+every element of $f$ be a pair, that $\operatorname{Dom}(f)=\operatorname{Dom}(B)$, and that
+$f(x)\in B(x)$ for $x\in\operatorname{Dom}(B)$. For a set $f$ these are the clauses of
+\code{PiGraph}: purity gives ``every element is a pair'' and $\operatorname{Dom}(f)\subseteq
+\operatorname{Dom}(B)$, totality the other inclusion, \code{Func} single-valuedness, and for a
+single-valued $f$ the value $f(x)$ is the unique $y$ with $(x,y)_D\in f$ (the argument of record
+245), so $f(x)\in B(x)$ is the purity clause $y\in B(x)$. The two systems state this in their own
+words; no proof object passes between them.
 
 \section{Where the implementation departs from the model}\label{sec:gaps}
 \subsection{Fixed on 2026-11-24}
