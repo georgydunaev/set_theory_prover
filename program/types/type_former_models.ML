@@ -150,6 +150,80 @@ in
       allI vG (allI vH (impI (impI (impI (eqI sub1 sub2)))))
     end
 
+  (* #8158 normalization: the pure part of a graph,
+       PurePart(G) = { z | z in G /\ exists a b. Set a /\ Set b /\ z = (a, b) }.
+     It is a pure graph and has the same pairs of sets as G (so the same domain and values). *)
+  fun purePartBody G z a b =
+    And (In z G) (Ex a (Ex b (And (EInject (HPSet (EVar a)))
+                                  (And (EInject (HPSet (EVar b))) (Eq z (pr (EVar a, EVar b)))))))
+  val def_pure_part_cert : KernelDefinitions.def_cert =
+    KernelDefinitions.new_class_definition {
+      name = "DefPurePart",
+      params = [LVariable_id vG],
+      extra_bound = [LVariable_id vz, LVariable_id va, LVariable_id vb],
+      lhs = fn [G] => EInject (HC (CpSymbol ("PurePart", false, [EInject (HLO (VClass G))])))
+             | _ => err "DefPurePart: arity",
+      rhs = fn [G] => (fn [LVariable_id z, LVariable_id a, LVariable_id b] =>
+                         kap z (purePartBody G (EVar z) a b)
+                        | _ => err "DefPurePart: bound")
+             | _ => err "DefPurePart: params"
+    }
+  fun purePart G = EInject (HC (CpSymbol ("PurePart", false, [EInject (HLO (VClass G))])))
+
+  (* gl |- t in PurePart(G)  ==>  gl |- Set t /\ (t in G /\ exists a b. ...) *)
+  fun pure_part_elim thIn =
+    let
+      val (t, P) = dest_in (concl thIn)
+      val G = case P of EInject (HC (CpSymbol ("PurePart", _, [EInject (HLO (VClass g))]))) => g
+                      | _ => err "pure_part_elim"
+      val thEq = unf def_pure_part_cert [G]
+      val (_, K) = dest_eq (concl thEq)
+    in
+      fwd (kappa_iff K t) (rw thEq (In t K) thIn)
+    end
+
+  (* |- forall G. PureGraph(PurePart(G)) *)
+  val thm_pure_part_pure : Thm =
+    let
+      val G = EVar vG
+      val P = purePart G
+      val z = EVar vz
+      val gz = [In z P]
+      val th = andE2 (andE2 (pure_part_elim (hyp gz (In z P))))
+    in
+      allI vG (bwd (unf def_pure_graph_cert [P]) (allI vz (impI th)))
+    end
+
+  (* |- forall G x y. Set x -> Set y -> ((x, y) in PurePart(G) <-> (x, y) in G) *)
+  val thm_pure_part_pairs : Thm =
+    let
+      val G = EVar vG
+      val P = purePart G
+      val x = EVar vx
+      val y = EVar vy
+      val pxy = pr (x, y)
+      val gl = [EInject (HPSet y), EInject (HPSet x)]
+      val hx = hyp gl (EInject (HPSet x))
+      val hy = hyp gl (EInject (HPSet y))
+      (* -> *)
+      val gl1 = In pxy P :: gl
+      val toG = impI (andE1 (andE2 (pure_part_elim (hyp gl1 (In pxy P)))))
+      (* <- *)
+      val gl2 = In pxy G :: gl
+      val thEq = unf def_pure_part_cert [G]
+      val (_, K) = dest_eq (concl thEq)
+      val fmA = Ex va (Ex vb (And (EInject (HPSet (EVar va)))
+                               (And (EInject (HPSet (EVar vb))) (Eq pxy (pr (EVar va, EVar vb))))))
+      val fmB = Ex vb (And (EInject (HPSet x)) (And (EInject (HPSet (EVar vb))) (Eq pxy (pr (x, EVar vb)))))
+      val witness =
+        exI fmA x (exI fmB y (andI (lift gl2 hx) (andI (lift gl2 hy) (eqRefl gl2 pxy))))
+      val setP = use (allE pair_set_l [x, y]) (andI (lift gl2 hx) (lift gl2 hy))
+      val inK = bwd (kappa_iff K pxy) (andI setP (andI (hyp gl2 (In pxy G)) witness))
+      val toP = impI (rw (eqSym thEq) (In pxy P) inK)
+    in
+      allI vG (allI vx (allI vy (impI (impI (DefGen.iff_intro toG toP)))))
+    end
+
   (* |- forall A B. pr1((A, B)) = A  /\  pr2((A, B)) = B      (from 3.77, 3.78) *)
   val thm_projections_of_pair : Thm =
     let
