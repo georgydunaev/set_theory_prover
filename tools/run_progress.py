@@ -29,7 +29,7 @@ WS = os.environ.get("OBELISK_WS", "/botworkspace")
 RUNS = os.path.join(WS, "testing", "runs")
 PHASES = ["sync", "export", "checks", "commit", "gate"]   # site run (publish first)
 PDF_PHASES = ["sync", "build", "commit"]                   # PDF lane (*-pdf runs)
-STEP_RE = re.compile(r"^(\d+[a-z]*)\. (.*?)\s*(PASS|FAIL)\s*$")
+STEP_RE = re.compile(r"^(\d+[a-z]*)\. (.*?)\s*(?:\b\d+s\s+)?(PASS|FAIL)\s*$")   # "  23s PASS" since 2026-12-05
 
 
 def read(path, default=""):

@@ -56,12 +56,16 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "${TMP}"' EXIT
 python3 "${REPO}/tools/kernel_pass.py" begin "${TMP}/sources.json" || exit 1
 FAILED=0
-step() { printf '%-62s' "$1"; }
-ok()   { echo "PASS"; }
+# [WHY] Operator 2026-12-05 (speed-up plan): each step shows its duration before the result, so
+# the slow steps can be named; lines still end in PASS/FAIL for the parsers (run_progress.py,
+# regen_site_detached.sh).
+step() { STEP_T0=${SECONDS}; printf '%-62s' "$1"; }
+took() { printf '%5ss ' "$(( SECONDS - ${STEP_T0:-SECONDS} ))"; }
+ok()   { took; echo "PASS"; }
 # [WHY] A slice prints "slice_x: <passed>/<total> passed"; the gate requires passed = total
 # without a hard-coded count.
 all_passed() { awk -v s="$1:" '$1 == s { split($2, a, "/"); if (a[1] == a[2] && $3 == "passed") ok = 1 } END { exit !ok }' "$2"; }
-bad()  { echo "FAIL"; FAILED=1; [ -n "${1:-}" ] && sed 's/^/    /' "$1" | tail -15; }
+bad()  { took; echo "FAIL"; FAILED=1; [ -n "${1:-}" ] && sed 's/^/    /' "$1" | tail -15; }
 
 step "0. kernel-pass provenance regressions"
 if python3 -m unittest discover -s "${REPO}/tests" -p test_kernel_pass.py > "${TMP}/pass.log" 2>&1; then
@@ -356,12 +360,14 @@ SLOW_TESTS="test_hol_definitions test_nbg_function_spaces test_nbg_orders test_n
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_obelisk_cli
   test_true_vs_false_mk_statements test_uncertain_bugs_regression"
 run_tests() {  # run_tests <log> <test>...: every test must pass; the log names the failures
-  local log="$1" t rc=0; shift
-  : > "${log}"
+  local log="$1" t t0 rc=0; shift
+  : > "${log}"; : > "${log}.times"
   for t in "$@"; do
+    t0=${SECONDS}
     if ! (cd "${REPO}" && timeout 600 python3 -B -m unittest discover -s tests -p "${t}.py" > "${TMP}/${t}.log" 2>&1); then
       rc=1; { echo "== ${t}: FAILED"; tail -20 "${TMP}/${t}.log"; } >> "${log}"
     fi
+    echo "    ${t} $(( SECONDS - t0 ))s" >> "${log}.times"
   done
   return "${rc}"
 }
@@ -369,6 +375,7 @@ run_tests() {  # run_tests <log> <test>...: every test must pass; the log names 
 step "5j. formerly ungated quick tests (#8189)"
 # shellcheck disable=SC2086
 if run_tests "${TMP}/fasttests.log" ${FAST_TESTS}; then ok; else bad "${TMP}/fasttests.log"; fi
+cat "${TMP}/fasttests.log.times"
 
 # full mode: whole MKTD1 entry registry
 if [ "${MODE}" = "--full" ]; then
@@ -385,6 +392,7 @@ SML
   step "7. formerly ungated slow tests (#8189)"
   # shellcheck disable=SC2086
   if run_tests "${TMP}/slowtests.log" ${SLOW_TESTS}; then ok; else bad "${TMP}/slowtests.log"; fi
+  cat "${TMP}/slowtests.log.times"
 fi
 
 if [ "${FAILED}" -eq 0 ]; then
