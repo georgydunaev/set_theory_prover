@@ -4351,6 +4351,42 @@ struct
                         (noElem (dp (Var "x") (Var "y")) (Fst (Var "h"))))))))))))
     } end
 
+  (* 241. #8157 PiGraph elimination: a member of PiGraph(B) is a set and single-valued.
+          forall B f. f in PiGraph(B) -> (Set(f) /\ Func(f)) *)
+  val thm_241_pigraph_set_func : TheoremRecord =
+    let
+      val memb = In (Var "f") (App (Const "PiGraph", Var "B"))
+    in {
+      id = 241,
+      name = "thm_pigraph_set_func",
+      statement =
+        Forall "B" TClass (Forall "f" TClass
+          (Impl memb (And (IsSet (Var "f")) (App (Const "Func", Var "f"))))),
+      proofProgram =
+        Lam ("B", TClass, Lam ("f", TClass, Lam ("h", memb,
+          Pair (Fst (Var "h"), Snd (Snd (Snd (Var "h")))))))
+    } end
+
+  (* 242. #8157 PiGraph application (totality): every x in Dom(B) has a value in f.
+          forall B f x. f in PiGraph(B) -> x in Dom(B) -> exists y. (x, y)_D in f *)
+  val thm_242_pigraph_total : TheoremRecord =
+    let
+      val memb = In (Var "f") (App (Const "PiGraph", Var "B"))
+      val inDom = In (Var "x") (App (Const "Dom", Var "B"))
+      val hasVal = Exists "y" TClass
+        (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "f"))
+    in {
+      id = 242,
+      name = "thm_pigraph_total",
+      statement =
+        Forall "B" TClass (Forall "f" TClass (Forall "x" TClass
+          (Impl memb (Impl inDom hasVal)))),
+      proofProgram =
+        Lam ("B", TClass, Lam ("f", TClass, Lam ("x", TClass,
+          Lam ("h", memb, Lam ("hx", inDom,
+            App (App (Fst (Snd (Snd (Var "h"))), Var "x"), Var "hx"))))))
+    } end
+
   (* Complete table of the theorem records (count: docs/MKTD2_AXIOM_FOOTPRINT.txt) *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
@@ -4545,7 +4581,9 @@ struct
     thm_and_right_impl,
     thm_impl_and_intro_then_rule,
     thm_modus_ponens_and,
-    thm_240_pigraph_empty_domain
+    thm_240_pigraph_empty_domain,
+    thm_241_pigraph_set_func,
+    thm_242_pigraph_total
   ]
 
   (* Verification Result Datatype *)
