@@ -459,9 +459,10 @@ variable or a quotation of an object-level class term (added 2026-12-05; every f
 check: $\mathsf{ForaL}$ and $\mathsf{ExisR}$ give the quantified variable the sort of the instance,
 and no instance has sort $\Fm$ (the instances are classes, class terms, small objects such as
 contexts and names, and truth values of sort $\mathsf{Bool}$, which need no restriction), so a
-quantifier over $\Fm$ is never instantiated by these rules. Regression tests:
-\code{tests/sml\_slices/slice\_l\_soundness\_report.ML}. Open: whether contexts
-($\mathsf{Ctx}$ instances) need R as well.
+quantifier over $\Fm$ is never instantiated by these rules. A context is a list of formula codes, so a context variable is a syntax variable as well: an
+instance of it must be a variable or a literal list of variables and quotations of object-level
+formulas (same function, 2026-12-05). Regression tests:
+\code{tests/sml\_slices/slice\_l\_soundness\_report.ML}.
 
 \paragraph{The intended model.} $\F$ is the theory of one admissible structure $M$, fixed but
 arbitrary; informally, $M$ is the universe of classes that the axioms are meant to describe.
@@ -478,8 +479,8 @@ literal reading, so $\F$ contains $\Holds(\T,[\,]\vdash\bot)$ only if $\T$ reall
 \subsection{What is proved, and relative to what}\label{sec:relative}
 \begin{enumerate}
 \item \textbf{Soundness (non-reflective part written, Section~\ref{sec:soundness-nonrefl}; the
-reflective part under restriction R in Section~\ref{sec:semantics}; R is enforced in the kernel; open:
-whether contexts need R, GitLab \#8161).} Every derivable statement holds in every admissible
+reflective part under restriction R in Section~\ref{sec:semantics}; R is enforced in the kernel for class terms and
+contexts; the full write-up of the reflective induction remains, GitLab \#8161).} Every derivable statement holds in every admissible
 structure. The proof is an induction on derivations in an ordinary metatheory (ZFC is enough).
 Two cases are immediate from the definitions: a derivation in $\T$ is, by part 4, exactly what
 makes a statement about $\T$ hold; and $\mathsf{Omnis}$ and $\mathsf{Credo}$ are sound by the

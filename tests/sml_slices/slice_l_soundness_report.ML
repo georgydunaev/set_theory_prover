@@ -44,6 +44,7 @@ struct
   fun cexpr u = EInject (HLO (VClass_Expression u))
   val holdsF = EInject (HP (TpHolds (EInject (HA (ApStmt (EInject (HI IpFau), c0, Fm_EQuote top))))))
   val reflective_class = EInject (HC (CpKappa (ClassBound vx holdsF)))
+  fun ctxinst l = EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx (Ctx_EQuote (XCtx l)))))))
 
   val reject = [
     ("report step 2: ForaR (x : Set) with the eigenvariable y in the context [y = 0]",
@@ -56,7 +57,9 @@ struct
     ("restriction R: ExisR instantiating a class-term variable with <{x | Holds(F, [] |- T)}>",
      fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EInject (HQuote reflective_class))) vx (Thm.A13 c0)),
     ("restriction R: ExisR instantiating a class-term variable with an antiquotation",
-     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EAnti (EVar vy))) vx (Thm.A13 c0))
+     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EAnti (EVar vy))) vx (Thm.A13 c0)),
+    ("restriction R: ExisR instantiating a context variable with [<Holds(F, [] |- T)>]",
+     fn () => Thm.ExisR (Fm_EQuote top) (ctxinst [Fm_EQuote holdsF]) vx (Thm.A13 c0))
   ]
 
   val accept = [
@@ -72,7 +75,9 @@ struct
     ("restriction R: ExisR instantiating a class-term variable with the object-level <0>",
      fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EInject (HQuote emp))) vx (Thm.A13 c0)),
     ("restriction R: ExisR instantiating a class-term variable with a variable",
-     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EVar vy)) vx (Thm.A13 c0))
+     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EVar vy)) vx (Thm.A13 c0)),
+    ("restriction R: ExisR instantiating a context variable with [<T>]",
+     fn () => Thm.ExisR (Fm_EQuote top) (ctxinst [Fm_EQuote top]) vx (Thm.A13 c0))
   ]
 
   (* #8111: rank-0 substitution must refuse when the variable occurs under an antiquotation,

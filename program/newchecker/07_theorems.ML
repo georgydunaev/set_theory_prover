@@ -253,6 +253,25 @@ struct
              if KernelDefinitions.is_object_level_class0 t then ()
              else raise (excErr (rule ^ ": an instance of a class-term variable must quote an object-level class term (restriction R, #8161)"))
          | _ => raise (excErr (rule ^ ": an instance of a class-term variable must be a variable or a quotation (restriction R, #8161)")))
+    (* [WHY] Restriction R for contexts (2026-12-05, #8161): a context is a list of formula codes
+       (mktd1_model.tex, signature), so a context variable is a syntax variable; assigned a
+       reflective formula it brings back the circularity of the clause for Holds(F, .). The
+       instance must be a variable or a literal list of variables and quotations of
+       object-level formulas. No library proof instantiates a context variable (2026-12-05).
+       Formula variables need no case: no instance has sort Fm. *)
+    | (_, EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx c)))))) =>
+        let
+          fun code_ok (EVar _) = true
+            | code_ok (EInject (HQuote f)) = KernelDefinitions.is_object_level_fm0 f
+            | code_ok _ = false
+        in
+          case c of
+            EVar _ => ()
+          | EInject (HX (XCtx l)) =>
+              if List.all code_ok l then ()
+              else raise (excErr (rule ^ ": an instance of a context variable may contain only variables and quotations of object-level formulas (restriction R, #8161)"))
+          | _ => raise (excErr (rule ^ ": an instance of a context variable must be a variable or a literal context (restriction R, #8161)"))
+        end
     | _ => ()
   fun ForaL A va x : Thm -> Thm =
     (quant_inst_guard "ForaL" A va; app (ForaL_Stmt_Expression A va x, ForaL_prf A va x))
