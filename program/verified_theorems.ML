@@ -4387,6 +4387,35 @@ struct
             App (App (Fst (Snd (Snd (Var "h"))), Var "x"), Var "hx"))))))
     } end
 
+  (* 243. #8157 PiGraph introduction: a set graph that is pure (all members Dunaev pairs (x, y)
+          with x in Dom(B), y in B(x)), total on Dom(B) and single-valued belongs to PiGraph(B). *)
+  val thm_243_pigraph_intro : TheoremRecord =
+    let
+      val b = Var "B"
+      val f = Var "f"
+      fun dom t = App (Const "Dom", t)
+      fun valOf g x = App (App (Const "ValOf", g), x)
+      fun dp x y = App (App (Const "DunaevPair", x), y)
+      val pure = Forall "p" TClass (Impl (In (Var "p") f)
+        (Exists "x" TClass (Exists "y" TClass
+          (And (Id (TClass, Var "p", dp (Var "x") (Var "y")))
+               (And (In (Var "x") (dom b)) (In (Var "y") (valOf b (Var "x"))))))))
+      val total = Forall "x" TClass (Impl (In (Var "x") (dom b))
+        (Exists "y" TClass (In (dp (Var "x") (Var "y")) f)))
+      val func = App (Const "Func", f)
+    in {
+      id = 243,
+      name = "thm_pigraph_intro",
+      statement =
+        Forall "B" TClass (Forall "f" TClass
+          (Impl (IsSet f) (Impl pure (Impl total (Impl func
+            (In f (App (Const "PiGraph", b)))))))),
+      proofProgram =
+        Lam ("B", TClass, Lam ("f", TClass,
+          Lam ("hs", IsSet f, Lam ("hp", pure, Lam ("ht", total, Lam ("hf", func,
+            Pair (Var "hs", Pair (Var "hp", Pair (Var "ht", Var "hf")))))))))
+    } end
+
   (* Complete table of the theorem records (count: docs/MKTD2_AXIOM_FOOTPRINT.txt) *)
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
@@ -4583,7 +4612,8 @@ struct
     thm_modus_ponens_and,
     thm_240_pigraph_empty_domain,
     thm_241_pigraph_set_func,
-    thm_242_pigraph_total
+    thm_242_pigraph_total,
+    thm_243_pigraph_intro
   ]
 
   (* Verification Result Datatype *)
