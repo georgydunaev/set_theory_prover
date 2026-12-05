@@ -1650,6 +1650,8 @@ fun extract_rule_judgements_and_side (rname: string, scl: SideCond list) : (stri
             in
               (jacc', pacc @ [NFV_fu (evX, evx, evbeta)])
             end
+        | CondFm _ => (jacc, pacc @ [SideCond_dStr sc])
+        | DerivedWithout _ => (jacc, pacc @ [SideCond_dStr sc])
     val (j_from_scl, p_from_scl) = List.foldl step ([], []) scl
     val j_final =
       if not (List.null j_from_scl) then j_from_scl
@@ -1837,7 +1839,11 @@ fun build_section_entries_with_ast (sec_num: int, named_fns: (string * (unit -> 
             val yty = #field_yty e
             val status = sort_to_status yty
             val proof_st = sort_to_proof_for_entry (ename, title, yty)
-            val (fm_str, judg_str, sc_str, ast_str) = extract_formula_judgements_side_and_ast (clean_t, #field_data e)
+            val (fm_str, judg_str, sc_rul, ast_str) = extract_formula_judgements_side_and_ast (clean_t, #field_data e)
+            val sc_extra = List.map (fn sc => with_show_types false (fn () => SideCond_dStr sc))
+                                    (entry_side_conditions ename)
+            val sc_str = String.concatWith (" " ^ gLogicalAnd ^ " ")
+                           ((if is_trivial_side_condition sc_rul then [] else [sc_rul]) @ sc_extra)
             val comment_str = extract_comment_str (clean_t, #field_opt_comment e)
           in
             (((num_str, title, status, fm_str, sc_str, comment_str), proof_st), (num_str, ename, judg_str, clean_plain_text ast_str, ast_str))
@@ -2895,19 +2901,20 @@ fun write_outline () : int =
     val rows = outline_rows ()
     val n = Int.toString (List.length rows)
     val plain =
+      "MKTD1 Outline\n\n" ^
       "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
       "# Source: set_theory_prover/program/types/entries.ML and the library lemmas (DefGen.verify)\n" ^
       "# Generator: set_theory_prover/program/html_generator.ML (write_outline)\n" ^
       "# Columns: number, kind (Def Axm Thm Lem Rul Stm), name; statement; side condition.\n\n" ^
       outline_plain rows
     val page =
-      make_html_header ("Outline", "Every catalogue entry and every checked library lemma (" ^ n ^
+      make_html_header ("MKTD1 Outline", "Every catalogue entry and every checked library lemma (" ^ n ^
                         " rows): number, kind, name, statement, side condition. Plain text: " ^
-                        htAA [htAttr "href" "outline.txt"] "outline.txt" ^ ". MKTD2: " ^
-                        htAA [htAttr "href" "outline_mktd2.html"] "outline_mktd2.html" ^ ".", "", false) ^
+                        htAA [htAttr "href" (outline_mktd1_stem ^ ".txt")] (outline_mktd1_stem ^ ".txt") ^ ". MKTD2: " ^
+                        htAA [htAttr "href" (outline_mktd2_stem ^ ".html")] (outline_mktd2_stem ^ ".html") ^ ".", "", false) ^
       htPreA [htAttr "class" "outline"] (outline_html_rows rows) ^ "\n" ^ html_footer
-    val _ = write_both "outline.txt" plain
-    val _ = write_both "outline.html" page
+    val _ = write_both (outline_mktd1_stem ^ ".txt") plain
+    val _ = write_both (outline_mktd1_stem ^ ".html") page
   in
     List.length rows
   end;
@@ -2917,8 +2924,8 @@ fun render_generated_index_page () =
   let
     val files = [
       ("01", entries_page, "All Entries (" ^ full_range_plain ^ ")", "HTML Catalog", "html_generator.ML from newchecker.ML", "All " ^ total_entry_count_str ^ " MKTD1-system (MKTD1-theory) kernel axioms, inference rules, definitions, and theorems with clickable Unicode & LaTeX formulas."),
-      ("01b", "outline.html", "Outline of All Statements", "HTML Catalog", "html_generator.ML from entries.ML and the library lemmas", "One line per catalogue entry and checked library lemma: number, kind, name, statement, side condition (plain text: outline.txt)."),
-      ("01c", "outline_mktd2.html", "MKTD2 Outline", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "One line per MKTD2 record and context postulate: number, kind, name, statement (plain text: outline_mktd2.txt)."),
+      ("01b", outline_mktd1_stem ^ ".html", "MKTD1 Outline", "HTML Catalog", "html_generator.ML from entries.ML and the library lemmas", "One line per catalogue entry and checked library lemma: number, kind, name, statement, side condition (plain text: " ^ outline_mktd1_stem ^ ".txt)."),
+      ("01c", outline_mktd2_stem ^ ".html", "MKTD2 Outline", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "One line per MKTD2 record and context postulate: number, kind, name, statement (plain text: " ^ outline_mktd2_stem ^ ".txt)."),
       ("01a", entries_header_page, "Decoupled Entity Database Top Navigation & Header Component", "HTML Component", "html_generator.ML from newchecker.ML", "Top header component of the list of all entries (title, subtitle, quick navigation, formula display controls, and TOC)."),
       ("04", "nbg_library.html", "MKTD2-system Library Catalog (MKTD2-theory)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Complete MKTD2-system lambda-term library with proof term sizes and clickable formulas."),
       ("05", "proofs.html", "Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML from newchecker.ML", "Filtered gallery of all theorems and primitive/derived inference rules; each entry shows its own status (Verified, or Postulated / Depends on Unchecked)."),

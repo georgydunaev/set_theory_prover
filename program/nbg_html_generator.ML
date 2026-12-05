@@ -745,7 +745,7 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
 
 
 (* ---------------- MKTD2 outline (operator 2026-12-05) ----------------
-   [WHY] Companion of the MKTD1 outline (html_generator.ML, outline.html): one compact list in the
+   [WHY] Companion of the MKTD1 outline (html_generator.ML, outline_mktd1.html): one compact list in the
    look of the old terminal demo. Rows: every record of allTheorems (number, kind, name, statement),
    then every postulate of globalTheoremContext (P.n, kind from its classification, name, type).
    MKTD2 rules carry no side conditions; the last column names the postulate's classification. *)
@@ -884,18 +884,19 @@ val _ =
     val _ = write_both "nbg_library.txt" plain_str
     val _ = write_both "nbg_library.json" json_str
     val o2rows = outline2_rows ()
-    val _ = write_both "outline_mktd2.txt"
-              ("# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
+    val _ = write_both (outline_mktd2_stem ^ ".txt")
+              ("MKTD2 Outline\n\n" ^
+               "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
                "# Source: set_theory_prover/program/verified_theorems.ML\n" ^
                "# Generator: set_theory_prover/program/nbg_html_generator.ML (outline2_rows)\n" ^
                "# Columns: number, kind (Def Axm Thm; postulates: Axm Pst Con), name; statement.\n\n" ^
                outline2_plain o2rows)
-    val _ = write_both "outline_mktd2.html"
+    val _ = write_both (outline_mktd2_stem ^ ".html")
               (make_page ("MKTD2 Outline",
                           "Every MKTD2 record and every postulate of the context (" ^ Int.toString (List.length o2rows) ^
                           " rows): number, kind, name, statement. Plain text: " ^
-                          htAA [htAttr "href" "outline_mktd2.txt"] "outline_mktd2.txt" ^ ". MKTD1: " ^
-                          htAA [htAttr "href" "outline.html"] "outline.html" ^ ".",
+                          htAA [htAttr "href" (outline_mktd2_stem ^ ".txt")] (outline_mktd2_stem ^ ".txt") ^ ". MKTD1: " ^
+                          htAA [htAttr "href" (outline_mktd1_stem ^ ".html")] (outline_mktd1_stem ^ ".html") ^ ".",
                           htPreA [htAttr "class" "outline"] (outline2_html o2rows)))
     val _ = print ("Successfully generated obeliskproofassistant.github.io/generated/{nbg_library.html,nbg_library.md,nbg_library.txt,nbg_library.json} (" ^ stats_summary ^ ")\n")
   in

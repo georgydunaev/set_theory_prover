@@ -822,6 +822,12 @@ end
 val sidconFFI = (FFI ((EVar GlobVar.vt),(EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vphi)));
 
 val sidconNFV = (NFV ((EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vbeta)));
+(* [WHY] 2.04/2.05 are shown for theorems (empty context); the kernel rule with a context Gamma
+   also needs x not free in Gamma (same formula as in 4.02 AxmMetaGeneralisation). *)
+val sidconCtxNFV = CondFm (EInject (HP (TpNeg (
+  EInject (HP (TpCtxIFV (
+    EVar GlobVar.vx,
+    EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx (EVar GlobVar.vGamma))))))))))));
 
 (* *)
 
@@ -913,7 +919,7 @@ fun FA_rul () : Rule = (
       )))
     );
     
-    val ur = ("FA", [sidconNFV], [BtoA], B_to_FxA);
+    val ur = ("FA", [sidconNFV, sidconCtxNFV], [BtoA], B_to_FxA);
   in
     ur
   end
@@ -934,7 +940,7 @@ fun EA_rul () : Rule = (
       )))
     );
     
-    val ur = ("EA", [sidconNFV], [AtoB], ExA_to_B);
+    val ur = ("EA", [sidconNFV, sidconCtxNFV], [AtoB], ExA_to_B);
   in
     ur
   end
@@ -2196,7 +2202,8 @@ fun in_t_rul () : Rule = (
     open GlobVar;
     fun stmt th = EInject (HP (TpHolds (EInject (HA (ApStmt (EInject (HI th), empctx, EVar valpha))))))
   in
-    ("InT", [], [stmt IpFau], stmt IpTau)
+    ("InT", [DerivedWithout ["Omnis (3.101)", "Credo (3.72)", "an unchecked general definition"]],
+     [stmt IpFau], stmt IpTau)
   end
 );
 

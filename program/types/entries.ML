@@ -198,7 +198,7 @@ fun FA_rul_entry () : Entry =
   field_title       = "Forall Abstraction",
   field_yty         = YRul,
   field_data        = DRul (FA_rul),
-  field_opt_comment = SOME (("Bernays' first quantifier rule, stated for theorems (empty context " ^ gGreekCapGamma ^ " = []). With a non-empty context the kernel rule also requires that x is not free in " ^ gGreekCapGamma ^ " (" ^ gNotSign ^ "Ctx.IFV(x, " ^ gGreekCapGamma ^ ")).")),
+  field_opt_comment = SOME (("Bernays' first quantifier rule, stated for theorems (empty context " ^ gGreekCapGamma ^ " = []); the second side condition is for the kernel rule with a context " ^ gGreekCapGamma ^ ".")),
   field_cmd         = Unit_id
 };
 
@@ -208,7 +208,7 @@ fun EA_rul_entry () : Entry =
   field_title       = "Exists Abstraction",
   field_yty         = YRul,
   field_data        = DRul (EA_rul),
-  field_opt_comment = SOME (("Bernays' second quantifier rule, stated for theorems (empty context " ^ gGreekCapGamma ^ " = []). With a non-empty context the kernel rule also requires that x is not free in " ^ gGreekCapGamma ^ " (" ^ gNotSign ^ "Ctx.IFV(x, " ^ gGreekCapGamma ^ ")).")),
+  field_opt_comment = SOME (("Bernays' second quantifier rule, stated for theorems (empty context " ^ gGreekCapGamma ^ " = []); the second side condition is for the kernel rule with a context " ^ gGreekCapGamma ^ ".")),
   field_cmd         = Unit_id
 };
 
@@ -1558,7 +1558,7 @@ fun in_t_rul_entry () : Entry =
   field_title       = ("InT: a derivation without reflection is a derivation in " ^ sTau ^ " (WIP, quarantined: #8195)"),
   field_yty         = YRul,
   field_data        = DRul (in_t_rul),
-  field_opt_comment = SOME ("WIP, quarantined (#8195): the kernel refuses InT until its side condition is settled; it may also have to exclude rules other than Omnis and Credo. Kernel rule InT (PInT_prf): from (" ^ sFau ^ ", " ^ gGreekCapGamma ^ " " ^ sDerives ^ " " ^ gGreekSmallPhi ^ "), derived without Omnis (3.101), Credo (3.72) and without an unchecked general definition, derive (" ^ sTau ^ ", " ^ gGreekCapGamma ^ " " ^ sDerives ^ " " ^ gGreekSmallPhi ^ "). " ^ sTau ^ " is the recursively axiomatised, incomplete theory; " ^ sFau ^ " is its complete extension, the theory of the intended model. The axioms, definitions and logical rules belong to " ^ sTau ^ "; only Omnis and Credo are specific to " ^ sFau ^ ". The kernel checks the whole proof of the premise."),
+  field_opt_comment = SOME ("WIP, quarantined (#8195): the kernel refuses InT until its side condition is settled; it may also have to exclude rules other than Omnis and Credo. Kernel rule InT (PInT_prf): from (" ^ sFau ^ ", " ^ gGreekCapGamma ^ " " ^ sDerives ^ " " ^ gGreekSmallPhi ^ "), derived as the side condition says, derive (" ^ sTau ^ ", " ^ gGreekCapGamma ^ " " ^ sDerives ^ " " ^ gGreekSmallPhi ^ "). " ^ sTau ^ " is the recursively axiomatised, incomplete theory; " ^ sFau ^ " is its complete extension, the theory of the intended model. The axioms, definitions and logical rules belong to " ^ sTau ^ "; only Omnis and Credo are specific to " ^ sFau ^ ". The kernel checks the whole proof of the premise."),
   field_cmd         = Unit_id
 };
 
@@ -1709,7 +1709,7 @@ fun instantiation_def_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (instantiation_def_entry_fm),
-  field_opt_comment = SOME (("Unchecked postulate. It requires that t is free for v in " ^ gGreekSmallPhi ^ " (Fm.FFI(t, v, " ^ gGreekSmallPhi ^ ")). One object-level instance is checked by the kernel (sequent_4_01_instantiation).")),
+  field_opt_comment = SOME (("Unchecked postulate (side condition: t is free for v in " ^ gGreekSmallPhi ^ "). One object-level instance is checked by the kernel (sequent_4_01_instantiation).")),
   field_cmd         = instantiation_def_entry_cmd
 };
 
@@ -1805,6 +1805,14 @@ fun exis_uniq_def_entry () : Entry =
 
 
 
+
+(* [WHY] Operator 2026-12-05: side conditions of entries that are not rules (rules carry theirs
+   in their SideCond list), shown with the entry in every view. *)
+fun entry_side_conditions (ename : string) : SideCond list =
+  case ename of
+    "AxmMetaInstantiation" =>
+      [FFI (EVar GlobVar.vt, EVar GlobVar.vA, EVar GlobVar.vv, EVar GlobVar.vphi)]
+  | _ => [];
 
 val entry_registry : (string * (unit -> Entry)) list = [
   (* Section 1: Propositional Logic *)

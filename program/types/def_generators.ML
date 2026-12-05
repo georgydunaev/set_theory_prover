@@ -166,7 +166,7 @@ struct
         | _ => false
 
     (* Library lemmas checked by verify, newest first ([WHY] the generated outline lists every
-       checked lemma; html_generator.ML, outline.html / outline.txt). *)
+       checked lemma; html_generator.ML, outline_mktd1.html / .txt). *)
     val checked_lemmas : (string * Thm) list ref = ref []
     fun lemmas () : (string * Thm) list = List.rev (!checked_lemmas)
 

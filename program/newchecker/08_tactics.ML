@@ -666,6 +666,14 @@ datatype SideCond =
                   Large.Term.Expression
                 * Huge.Col.Expression
               )
+(* [WHY] Operator 2026-12-05: every side condition is data, shown in every view (entries page,
+   outlines, JSON), not only in a comment.
+   CondFm: a schematic side condition written as a formula of the metalanguage over the
+   metavariables of the entry (e.g. not Ctx.IFV(x, Gamma)); it is decided only for an instance.
+   DerivedWithout: the derivation of the premise uses none of the named rules; the kernel checks
+   it on the proof itself (07_theorems.ML, InT_guard), not on the displayed schema. *)
+| CondFm   of Truth.Expression
+| DerivedWithout of string list
 ;
 
 fun sideconbrackets s = (Colorise (ref Color_Off) s);
@@ -799,6 +807,8 @@ in
   | NFV tupl4 => NFV_fu tupl4 (**(nfvstr NFV_str_tuple)**)
   |  varIsOf tupl2 =>  varIsOf_fu tupl2
   | termIsOf tupl2 => termIsOf_fu tupl2
+  | CondFm f => Truth.Expression.dStr dStr_init f
+  | DerivedWithout rules => "premise derived without " ^ String.concatWith ", " rules
 end
 );
 
@@ -866,7 +876,11 @@ fun SideCond_eval (sc : SideCond) : bool =
     FFI tupl4 => FFI_eval tupl4
   | NFV tupl3 => NFV_eval tupl3
   | varIsOf tupl2 => varIsOf_eval tupl2
-  | termIsOf tupl2 => termIsOf_eval tupl2;
+  | termIsOf tupl2 => termIsOf_eval tupl2
+  (* [WHY] Neither is decidable on the schema: CondFm only for an instance, DerivedWithout only
+     on a proof (by the kernel). Undecided counts as not satisfied. *)
+  | CondFm _ => false
+  | DerivedWithout _ => false;
 
 fun SideCond_eval_all (scl : SideCond list) : bool =
   List.all SideCond_eval scl;
