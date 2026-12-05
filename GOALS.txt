@@ -39,11 +39,11 @@ theorem shows whether its proof uses only the core.
 
 WHAT CAN AND CANNOT BE ESTABLISHED
 
-No proof assistant can establish its own correctness absolutely. The consistency of a theory can
-be proved only in a stronger theory, whose consistency is then assumed (Gödel's second
-incompleteness theorem); and a program can be checked only by trusting another program, or a
-person. Obelisk therefore aims at relative results and independent evidence, each stated with
-its assumptions:
+Obelisk aims at relative results and independent evidence, each stated with its assumptions.
+Gödel's second incompleteness theorem limits internal self-consistency proofs for suitable
+consistent effective theories with sufficient arithmetic and an appropriate proof predicate.
+It does not prohibit external consistency proofs or formal proofs of implementation correctness.
+The specification, metatheory, proof checker and execution assumptions remain explicit:
 
   - mathematical arguments: soundness of each calculus with respect to a precisely defined class
     of structures; the existence of such structures, relative to a set theory with large
@@ -135,3 +135,10 @@ ORDER OF WORK NOW
 The kernel gate of goal 2 runs on every commit. Goals 1, 3 and 4 come next: they fix the core and
 change the kernels, so they come before more library work and before new extensions. Goal 6 is
 kept true after every step. Then goal 5 (one extension at a time), 7, 10, 8 and 9.
+
+CURRENT REQUIREMENTS REVIEW (2026-12-05)
+
+See docs/GOAL_ASSESSMENT.txt for dated evidence, docs/REQUIREMENTS.txt for a proposed
+finite end state and measurable acceptance criteria, and docs/PHENOMENA_RESEARCH.txt
+for the distinctions behind them. These do not declare the goals achieved or
+restart the paused self-hosting direction.

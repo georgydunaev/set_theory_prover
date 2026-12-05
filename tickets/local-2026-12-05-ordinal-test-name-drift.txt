@@ -1,0 +1,20 @@
+Title: Repair ordinal regression fixtures after identifier changes
+Status: implemented locally; targeted validation running; not filed externally
+Priority: P2
+Sources: tests/test_ordinal_theorems.py; tests/test_nbg_ordinal_arithmetic.py
+
+Evidence
+The full gate failed because the SML record bindings thm_O9_set_instance and
+thm_O9_proper_on_instance were referenced with lowercase o9, while the records'
+public name strings use lowercase. A negative CLI test expected the obsolete
+ax_normal_function_ prefix rather than the current pst_normal_function_ name.
+The CLI correctly rejected the unavailable kernel assumption.
+
+Resolution
+Use actual case-sensitive SML bindings and current rejection diagnostics.
+Keep all kernel checks, nonzero exit assertions and no-VERIFIED assertions.
+
+Acceptance
+Both test modules pass, including all rejected ordinal CLI cases. Rerun the
+standard kernel gate for the final source revision. Retain the failed full log
+and distinguish its failure from subsequent passing runs.

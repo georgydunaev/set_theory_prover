@@ -1,5 +1,5 @@
 Title: Repair the MKTD2 article's subject-reduction argument and pair rules
-Status: implemented locally; untested at user request; not filed in GitLab
+Status: implemented locally; validated as described below; not filed in GitLab
 Priority: P1
 Kind: proof gap and specification incompleteness; no kernel inconsistency shown
 Reviewed revision: e04a4b1d8002f8d709a4d54077c763f1df1924ea
@@ -55,5 +55,11 @@ preservation arguments. Explicitly limited their scope and corrected the
 unsupported completed-normalization claim. Full contextual preservation and
 checker correspondence remain the broader #8156 programme, not this repair.
 
-No tests, executable probes, builds or kernel gates were run for this change.
-Earlier review evidence above is historical, not validation of this edit.
+The initial implementation was untested at the earlier user request.
+Validation was subsequently authorized and is recorded below.
+
+Validation update — 2026-12-05
+Both model PDFs built successfully with Tectonic 0.17.0, stamped with
+source revision ca96e93. Context checks: 38/38; core-marking checks: 15/15;
+verified-theorem tests: 6/6. Full kernel gate is running; its final result
+will be appended. Logs: /home/gdunaev/math-audit-2026-12-05/.

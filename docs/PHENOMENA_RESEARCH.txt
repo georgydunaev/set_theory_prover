@@ -1,0 +1,86 @@
+WHY THE DISTINCTIONS MATTER — RESEARCH NOTES, 2026-12-05
+
+These are architectural conclusions for Obelisk, grounded in local counterexamples
+and published work. They are not new soundness theorems about its implementation.
+
+1. A trusted boundary narrows the obligation; it does not prove its rules sound.
+The LCF pattern uses an abstract theorem type whose constructors implement the
+inference rules. Obelisk's sealed MKTD1 theorem type follows this useful pattern.
+The remaining obligation is correctness of those constructors and their runtime.
+Source: Paulson, Natural Deduction as Higher-Order Resolution / Isabelle account:
+https://www.cl.cam.ac.uk/~lp15/papers/Automation/info-and-comp.pdf
+Project evidence: FACTBOOK section 13; gate rejects forged theorem pairs.
+Requirement consequence: R01-R03; keep tactics outside the accepting boundary.
+
+2. Checking a target is different from checking the intended source statement.
+Lean's validation documentation explicitly relates acceptance to the elaborated
+statement and its imported definitions/theorems/axioms. Dependency inspection is
+separate. Obelisk likewise needs both target checking and elaboration fidelity.
+Source: https://lean-lang.org/doc/reference/latest/ValidatingProofs/
+Project evidence: local-2026-12-03-bridge-source-target-fidelity.md (#8141).
+Consequence: R06 and R11; show the exact target and its assumptions.
+
+3. Independent replay is another implementation, not another report generator.
+Lean documents independent kernels and an export format. This motivates a
+versioned artifact and independently implemented replay path; it does not prove
+that independent implementations cannot share a specification error.
+Source: https://lean-lang.org/doc/reference/latest/External-Kernels/
+Project evidence: EVIDENCE_REGISTER.txt has fragment replay for A1/A2/MP, while
+many other rules have no replay evidence. R07 must name its exact coverage.
+
+4. Program correctness is a meaningful relative theorem.
+Abrahamsson's verified HOL proof checker combines a logical checker proof,
+proof-producing synthesis to CakeML and compilation correctness. It is an
+example of connecting specification to executable behavior, rather than a
+reason to call all software correctness unprovable. The underlying logic,
+model and execution assumptions remain explicit.
+Source: https://cakeml.org/jlamp20.pdf (abstract, introduction, verification chain).
+Consequence: R03/R11. Compiling Obelisk with CakeML alone would not prove its
+kernel logic, source elaboration or its own use of the runtime correct.
+
+5. Incompleteness does not forbid useful assurance.
+The second incompleteness theorem concerns a suitable effective theory, its
+arithmetised proof predicate and its own consistency statement, with sufficient
+arithmetic/derivability hypotheses. It is not a blanket prohibition on proving
+an implementation refines a specification, nor on external consistency proofs.
+Source: https://plato.stanford.edu/entries/goedel-incompleteness/ (sections 3-4).
+Consequence: keep model existence, soundness and implementation refinement apart;
+fix sweeping impossibility claims rather than weakening the engineering target.
+
+6. Reflection needs a combined semantic argument.
+Curry-style paradoxes exploit implication and self-reference; removing negation
+alone is not a repair. In Obelisk, restrictions on comprehension do not by
+themselves prove closure under syntax assignments, let, substitution and eval.
+Source: https://plato.stanford.edu/entries/curry-paradox/
+Project evidence: ASTRA-07 C07/C08; #8161 and the local R-environment repair.
+Consequence: R05; specify admissible assignments and a well-founded interpretation
+for all accepted reflective constructs, or enforce a smaller release profile.
+No contradiction in the current kernel is asserted by this observation.
+
+7. Termination of a run is not normalization of a calculus.
+Project counterexample: R = In K K, K = Kappa (lambda x. In x x), expands by the
+registered comprehension rule into Sigma (_ : Set K). R. Repeated unrestricted
+delta exposure can continue beneath constructors. Acyclic named definitions do
+not prevent substitution from recreating an exposure. This is not a proof of R.
+Source: docs/COMPUTATION_CONTRACT.md and #8156. Consequence: R08 needs a pure
+reduction relation, not the slogan "without choice/LEM everything computes".
+
+8. Preservation can fail at a namespace boundary.
+The audit accepted fst(n:Nat):Nat=n while evaluation treated the name as primitive
+projection, reducing fst 0 to ill-typed Fst(0). Reserving the names at public
+signature/declaration boundaries fixes this concrete defect. The new tests are
+regressions, not a proof of preservation for every checker branch.
+Source: local-2026-12-05-projection-constant-collision.txt. Consequence: R01-R03
+include signatures, namespaces and substitution invariants in the specification.
+
+9. Bookkeeping equality is weaker than theoretical equivalence.
+The current axiom table explicitly has no MKTD2 counterpart for SizeLimAx;
+cardinality facts remain assumed, and native Nat is not already set omega.
+Giving every row a classification can pass a bookkeeping gate without meeting
+"one theory in two formal systems". Consequence: R04 separates registration,
+formula translation, derivability and semantic interpretation.
+Source: docs/MKTD2_AXIOM_FOOTPRINT.txt; FACTBOOK sections 11-12.
+
+Research boundaries: sources were consulted on 2026-12-05. External systems
+supply architectural comparisons, not certificates for Obelisk. No fresh
+independent human review or general metatheory proof was performed in this run.

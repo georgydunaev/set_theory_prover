@@ -1,6 +1,9 @@
 # Toward a proof assistant written in its own language
 
-Status: staged implementation proposal, 2026-12-03. Priority: clarity and a small,
+Status: paused proposal; no new self-hosting features (decisions.txt,
+astra-2026-12-03). Existing pilots are retained and tested. This document records
+a possible sequence if explicitly resumed, not the current release requirements.
+Original proposal: 2026-12-03. Priority: clarity and a small,
 reviewable trusted base. Jech is outside scope. This plan does not declare either
 ideal model complete and does not authorize replacing the existing checker with
 an experimental checker.

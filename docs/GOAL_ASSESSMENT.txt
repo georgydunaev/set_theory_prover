@@ -1,0 +1,140 @@
+ARE OBELISK'S GOALS ACHIEVED? — EVIDENCE REVIEW, 2026-12-05
+
+Answer: no, not as a whole. There is substantial implemented infrastructure and
+useful checked mathematics. The minimal programme, the common-theory claim,
+full assurance and the working-mathematician goal still have explicit gaps.
+A passing gate does not settle those gaps. Nothing here claims a newly found
+contradiction in the current kernel.
+
+Scope: local checkout ca96e93 plus the document repairs/requirements in this
+review; foundations 0075180 with validation notes c440ee7. External tracker
+status was not accessible. Existing numbered tickets below are references to
+local snapshots, not claims about their live remote state. ASTRA-07 is a real
+historical review; it is not sign-off on this new source revision.
+
+Statuses: partial = some acceptance evidence exists but at least one criterion
+is unmet; not demonstrated = no completion evidence established in this review.
+These are assessment states, not edits to the external issue tracker.
+
+Goal 1 — Correct core: PARTIAL.
+  Present: sealed MKTD1 theorem type, explicit core/extension classification,
+  checked definitions, generated axiom footprints, full library tests.
+  Missing: finite core-only theorem acceptance manifest; remaining cardinal-order,
+  graph/recursion/universe obligations; parity with MKTD2.
+  Requirements R01-R05/R10. Tickets: release-acceptance-manifest, axiom-parity-contract;
+  existing #8114, #8143, #8162, #8165, #8168 and recursion tickets.
+
+Goal 2 — Evidence of checker correctness: PARTIAL.
+  Present: trusted-base inventory, adversarial gate, partial Lean models,
+  generated evidence register and an independently checked implicational pilot.
+  Missing: full code/spec correspondence, broad independent replay and review
+  of the exact current specification/implementation. Lean omissions are explicit.
+  R02/R03/R07/R11. Tickets: checker-specification-coverage, independent-core-replay;
+  existing #8125, #8156, #8161. No test suite proves absence of all bugs.
+
+Goal 3 — Clear small calculi matching code: PARTIAL.
+  Present: both model articles, documented departures and recent repairs.
+  Missing: open D4/D8 and M1/M7 items or an explicit accepted scope for them;
+  total rule-to-code coverage and the independent reader reconstruction exercise.
+  R01/R03. Ticket: checker-specification-coverage; parent #8115.
+  A design departure is not automatically a soundness defect.
+
+Goal 4 — One theory in two formal systems: NOT DEMONSTRATED.
+  Present: axiom classification/table and checked elaboration for supported cases.
+  Missing: limitation-of-size counterpart, elimination/justification of remaining
+  cardinality assumptions, and semantic interpretation of representation gaps.
+  R04/R06. Ticket: axiom-parity-contract; existing #8114/#8141.
+  Keeping MKTD1 and MKTD2 separate is intentional; proof transfer is not required.
+
+Goal 5 — Justified extensions: PARTIAL, NOT COMPLETE.
+  Present: extensions are classified; some definitions have paper arguments;
+  guards and dependency reporting restrict several known dangerous interactions.
+  Missing: joint justification of the full reflective language and all schemata,
+  conservativity where promised and independent review for selected extensions.
+  R03/R05. Existing #8161 is refined with the executable-fragment closure condition.
+  The R-environment manuscript repair does not close #8161 for the full kernel.
+
+Goal 6 — Honest generated reporting: PARTIAL.
+  Present: generated dependency/status reports, source-matched gate mechanism,
+  reference checker and link checker; historical ODL labeling repaired.
+  Missing: current release receipts until generation finishes, repeated release
+  operation from a clean supported environment, and maintained goal/evidence status.
+  R06/R11/R12. Tickets: portable-release-validation, goal-evidence-reconciliation.
+  A successful local run does not demonstrate a gate on every remote commit.
+
+Goal 7 — Required class-theory library: PARTIAL.
+  Present: checked core results including union derived using Tarski's axiom.
+  Missing: all stated core-only library targets and the exact theorem/hypothesis
+  manifest. A law parameter in a theorem is not a construction satisfying the law.
+  R10. Ticket: release-acceptance-manifest links existing mathematical tasks.
+  This review neither re-proves nor independently signs off the entire library.
+
+Goal 8 — Readable and usable by mathematicians: PARTIAL.
+  Present: multiple printed notations, plain-words descriptions, parsers and
+  a concrete PLAN_8 lemma-input design note.
+  Missing: demonstrated real-kernel input workflow and outside-user acceptance
+  for the proposed release. A JavaScript preview is not that workflow.
+  R06/R09. Ticket: mathematician-acceptance-trial, child of #8122.
+
+Goal 9 — Reasoning-oriented programming language: NOT ACHIEVED; SEPARATE TRACK.
+  Present: SML subset checks and retained ODL/compiler/checker pilots.
+  Missing: evidence of the promised real CakeML bundle compilation and accepted
+  long-term language design. Self-hosting is expressly paused, not a release goal.
+  R11 covers truthful toolchain evidence; no new self-hosting implementation ticket.
+  A successful CakeML compile would not itself verify the kernel or its logic.
+
+Goal 10 — Simple codebase and bounded validation: PARTIAL.
+  Present: tools/program_inventory.py and generated roles/loaders; one kernel gate.
+  Missing: inventory check reports incompleteness.ML loaded by nothing; the old
+  roughly-one-minute quick-gate target conflicts with current mandatory work.
+  R12. Ticket: validation-tiers-and-inventory, linked to #8119/#8185.
+
+PRIORITIZED NEW TICKETS
+All paths are relative to tickets/ and begin local-2026-12-05-.
+P1 release-acceptance-manifest.txt — define exactly what a core release must prove.
+P1 axiom-parity-contract.txt — require semantic/core coverage, not just row coverage.
+P1 checker-specification-coverage.txt — close accepting implementation/spec gaps.
+P1 independent-core-replay.txt — replay the release corpus outside the original kernel.
+P2 mathematician-acceptance-trial.txt — test the real workflow with an outside reader.
+P2 portable-release-validation.txt — reproduce the release with declared dependencies.
+P2 validation-tiers-and-inventory.txt — fix the loader gap and budget validation honestly.
+P2 goal-evidence-reconciliation.txt — keep claims, evidence and status synchronized.
+
+EXISTING OBLIGATIONS REFINED, NOT DUPLICATED
+local-2026-12-03-reflective-model-well-foundedness.md (#8161)
+local-2026-12-03-normalization-metatheory.md (#8156)
+local-2026-12-03-bridge-source-target-fidelity.md (#8141)
+Their added acceptance detail separates paper restrictions, executable checks,
+semantic proofs and implementation correspondence. They remain open.
+
+RECOMMENDED ORDER
+1. Agree the exact core release profile and acceptance manifest (R01/R10).
+2. Close safety/specification and parity gaps (R02-R05), preserving regressions.
+3. Obtain independent review and replay for that profile (R03/R07).
+4. Reproduce the release and validate source/display fidelity (R06/R11/R12).
+5. Run the mathematician exercise (R09). Fix what that exercise reveals.
+6. Admit only individually and jointly justified extensions; keep the language
+   and self-hosting research separate from the core product's completion claim.
+These are dependencies and priorities, not a promise of research completion dates.
+
+LOCAL VALIDATION
+- Foundations: 313 tests pass, one pdfLaTeX-specific class skipped; 20 additional
+  document checks and the preamble check pass.
+- Five PDFs build with Tectonic 0.17.0/biber 2.17; typesetting warnings remain.
+- Targeted contexts: 38/38; core marking: 15/15; theorem tests: 6/6.
+- Full MKTD1 library and guarded definitions pass, including 20/20 guard checks.
+- Full gate completed with two stale ordinal test-fixture failures (case-sensitive
+  SML binding and renamed postulate diagnostic); all other stages passed. Both
+  fixtures are repaired. Targeted reruns and the final standard gate/export are
+  pending; do not describe the failed full run as passing.
+- Existing site: 549746 local references checked, no broken links. Final generated
+  reference/link checks will be recorded after export.
+- Inventory check identifies the loader gap above; it is not silently marked pass.
+- Both pushes fail with GitHub public-key authentication. No tracker tickets have
+  been filed remotely. All requirements/tickets remain reviewable locally.
+
+Supporting documents: REQUIREMENTS.txt (12 requirements and E0-E3 milestones),
+PHENOMENA_RESEARCH.txt (local counterexamples and external sources),
+/home/gdunaev/math-review-2026-12-05.txt (earlier audit repairs),
+/home/gdunaev/math-audit-2026-12-05/ (validation logs),
+/home/gdunaev/math-build-2026-12-05/ (PDFs, source snapshots and manifest).

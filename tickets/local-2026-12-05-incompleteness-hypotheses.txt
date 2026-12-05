@@ -1,0 +1,23 @@
+Title: State the hypotheses of the second incompleteness theorem
+Status: implemented locally; validated; not filed externally
+Priority: P2
+Source: docs/models/mktd1_model.tex, What is proved, and relative to what
+
+Problem
+The article claimed no consistent recursively axiomatised theory proves its own
+consistency and described consistency in an absolute sense as not provable.
+This omits arithmetic strength and the chosen arithmetisation of provability;
+the second incompleteness theorem is not a ban on external consistency proofs.
+
+Resolution / acceptance criteria
+State sufficient arithmetic, effective axiomatization, consistency and the
+standard provability predicate with derivability conditions. Require these
+hypotheses for any application to MKTD1; distinguish the relative model argument.
+
+Reference
+Stanford Encyclopedia of Philosophy, Goedel's Incompleteness Theorems:
+https://plato.stanford.edu/entries/goedel-incompleteness/
+Sections on the second theorem and conditions on the provability predicate.
+
+Validation
+Manually checked the corrected scope against the reference. Rebuilt the model PDF successfully with Tectonic 0.17.0 (revision ca96e93+).

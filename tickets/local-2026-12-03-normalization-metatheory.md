@@ -14,3 +14,9 @@ The comprehension example in docs/COMPUTATION_CONTRACT.md establishes an infinit
 Targeted suites: slice ag 27/27 and slice ah 25/25. The final gate certificate records validation of the committed source revision.
 
 **Done when:** A precisely delimited core has a full normalization/canonicity proof and implementation correspondence, or a counterexample with an explicit corrected claim; fuel bounds do not count as a proof.
+
+## Requirements review, 2026-12-05
+
+R08 separates subject reduction, normalization, canonicity, decision completeness and runtime bounds. Give each theorem its exact signature and relation. The projection-name fix is regression evidence only. A conservative, explicit bounded computation contract is acceptable for release without claiming unrestricted normalization.
+
+See `../docs/REQUIREMENTS.txt` and `../docs/GOAL_ASSESSMENT.txt`. This adds acceptance detail; it does not change remote status or claim the proof is complete.

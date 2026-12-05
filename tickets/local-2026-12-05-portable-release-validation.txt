@@ -1,0 +1,23 @@
+Title: Make release validation reproducible outside the legacy workspace
+Status: open local requirement ticket; external tracker status unverified
+Priority: P2
+Requirements: R11
+Related work: Release acceptance refinement of existing #8169
+Owner: role named by the linked requirements; no person assigned
+
+Evidence / problem
+This checkout has no /botworkspace or GitLab endpoint. Both GitHub pushes fail public-key authentication. pdfLaTeX and gcc are unavailable; PDFs built with Tectonic, while a pdfLaTeX-specific test was skipped and polyc tests are outside the gate.
+
+Work
+Make commands checkout-relative and document/pin the supported toolchain. Distinguish optional tool absence, mandatory release checks and remote publication. Preserve existing source fingerprint and dirty-source protections.
+
+Acceptance
+A fresh supported environment runs the full gate, documents, certified export, references, links and independent replay. Missing mandatory tools fail explicitly; credentials affect publication only. Record tool versions and all skipped checks. Never use a gate bypass to claim a release.
+
+Dependencies and limits
+Update #8169 implementation rather than building a second workspace framework; depends on R07 for full E1 acceptance.
+
+Requirements and research
+../docs/REQUIREMENTS.txt
+../docs/PHENOMENA_RESEARCH.txt
+../docs/GOAL_ASSESSMENT.txt

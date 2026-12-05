@@ -1,0 +1,172 @@
+OBELISK: PROPOSED END STATE AND ACCEPTANCE REQUIREMENTS
+Review date: 2026-12-05
+Basis: GOALS.txt, GOALS_DETAILED.txt, FACTBOOK.md, the model articles,
+COMPUTATION_CONTRACT.md, BOOTSTRAP_CORRECTNESS.md and the local evidence register.
+Status: requirements proposal requested by the user; not a claim of completion,
+not a replacement for recorded operator decisions. See GOAL_ASSESSMENT.txt for
+current evidence and PHENOMENA_RESEARCH.txt for the reasoning and sources.
+
+1. A REASONABLE END STATE
+
+A mathematician can state and prove a new lemma in a documented language,
+inspect the exact statement the kernel checked and every assumption it used,
+save a portable proof artifact, and have it checked again without trusting the
+original tactics, interface or HTML report. The assistant has a fixed, documented
+core calculus; its implementation and mathematical justification have explicit
+coverage and independently reviewed limits. A clean checkout reproduces this
+behavior. Experimental extensions are opt-in and cannot silently support a
+result advertised as core-only.
+
+This is a finite release target. It does not require deciding every true
+mathematical statement, proving unconditional self-consistency, self-hosting,
+a new native compiler, or accumulating an arbitrarily large library.
+
+Milestone E0 — reviewable research system: exact claims, regression gate,
+assumption/provenance reports and fail-closed interfaces. Substantial parts exist.
+Milestone E1 — dependable core assistant: R01-R08 and R10-R12 below satisfied for
+an explicit core release profile and a fixed library acceptance manifest.
+Milestone E2 — usable mathematical assistant: E1 plus R09 and an outside-reader
+exercise. This is the recommended product end state.
+Milestone E3 — justified extensions: selected extensions satisfy R05 jointly.
+There is no requirement to finish every conceivable extension.
+The programming-language aim is a separate long-term track; the self-hosting
+pause in decisions.txt remains in force. Maintenance of existing pilots continues.
+
+2. NOTIONS THAT MUST REMAIN SEPARATE
+
+- A calculus specifies derivability. A theory chooses axioms. A model interprets
+  them. A checker implements acceptance. A front end determines the formal
+  statement corresponding to source text. A printer displays that statement.
+- Well-formedness of an axiom is not truth or consistency of that axiom.
+- Kernel acceptance is derivability relative to a context, provided the checker
+  implements the calculus. Soundness connects derivability to a specified model.
+  Consistency excludes a contradiction; it is weaker than intended soundness.
+- Model existence, calculus soundness and code-to-calculus correspondence are
+  three obligations. A Lean theorem about a smaller model discharges none of
+  the omitted implementation cases automatically.
+- Conservativity preserves old-language consequences. Relative consistency
+  preserves consistency under stated assumptions. They are different promises.
+- Preserving denotation is not syntactic subject reduction. Subject reduction,
+  normalization, canonicity, completeness of checking and practical resource
+  bounds are separate properties with separate hypotheses.
+- Prop existence is not a computable Sigma witness. Normal-form shape is not a
+  theorem of computability. Opaque/classical assumptions must remain visible.
+- Syntactic quotation depth is not a semantic stratum. External finite
+  derivability, an internal proof predicate and truth in a model are different.
+- A theorem name in a catalogue is not a checked theorem; an exported file is
+  not an independently replayed proof; a matching hash is not a soundness proof.
+- A shared axiom label is not an interpretation theorem. Statement translation
+  is not proof transfer. A hosted checker is not self-hosting, and neither is
+  correctness of the compiler/runtime executing it.
+
+3. REQUIREMENTS (MUST = RELEASE CRITERION, NOT A CLAIM ABOUT TODAY)
+
+R01 — Exact core and release profile. MUST version the grammar, judgments,
+axioms, formation/typing rules, conversion rules, definition mechanism and
+side conditions. Enumerate supported constructors and intentional departures.
+Acceptance: every accepting code branch maps to a specified rule or an explicit
+implementation lemma; every specification rule is implemented or rejected as
+unsupported. No open safety-relevant departure is hidden in an E1 profile.
+Owner: kernel maintainers and mathematical specification reviewer.
+
+R02 — Acceptance is fail-closed. MUST check the requested conclusion, complete
+signature and assumptions through the designated kernel. Invalid, unsupported,
+resource-exhausted and internal-error outcomes are distinct from checked.
+Acceptance: regressions include malformed contexts, binder capture, reserved
+names, negative literals, altered conclusions, omitted premises and exhausted
+conversion. No exception handler or front-end success can produce a checked result.
+Owner: kernel/interface maintainers. Existing defenses count as partial evidence.
+
+R03 — Mathematical assurance. MUST state and review separate model-existence,
+calculus-soundness and implementation-correspondence obligations for the release
+profile. Each theorem states its metatheory, signature and admitted expressions.
+Acceptance: rule-by-rule arguments and an explicit coverage matrix; a named
+independent reviewer signs the exact revision with unresolved issues listed.
+A restricted model counts only for a checker profile enforcing its restrictions.
+Formal proofs are desirable and their code/model gap must be named. Tests alone
+cannot close this requirement. Owner: mathematical specification reviewers.
+
+R04 — One intended core, two explicit representations. MUST distinguish common
+core, justified additional structure and unsupported translations. Compare full
+formulas, binding, guards and semantic meanings, not labels alone.
+Acceptance: limitation of size has an MKTD2 derivation/encoding with justified
+translation, or the project explicitly narrows its parity claim; cardinality
+postulates and native Nat receive a derivation/interpretation or remain visible
+extra assumptions. The mandatory parity profile rejects unresolved rows.
+No automatic bidirectional proof transfer is required. Owner: both kernel teams.
+
+R05 — Controlled extensions. MUST classify a definition, eliminable notation
+or new principle before adoption. Keep unchecked schemata distinct from derived
+results. Prove the promised property for the combined selected extensions.
+Acceptance: conservativity/translation/relative-consistency obligations and
+interaction tests cover comprehension, reflection, evaluation and substitution.
+Core acceptance checks dependency closure and rejects an extension dependency.
+Full reflection remains outside E1 until its semantic/implementation gap closes.
+Owner: extension author and independent reviewer.
+
+R06 — Source and display fidelity. MUST expose the exact checked AST, declaration
+context and assumptions. Elaboration preserves source binding and guards; all
+printers preserve distinctions of sorts, theory and quotation.
+Acceptance: an AST-level corpus and malicious mutations check the whole target
+statement; unsupported forms fail. Round trips supplement a preservation argument.
+A JavaScript preview is labelled preview and cannot emit kernel acceptance.
+Owner: front-end and presentation maintainers; existing obligation #8141.
+
+R07 — Portable independently checked artifacts. MUST export a versioned proof,
+conclusion, definitions and assumptions, with source/profile identifiers. An
+independent implementation replays every rule used in the release corpus.
+Acceptance: replay in a fresh process without calling the original kernel;
+mutations to conclusions, rule arguments, dependencies and unknown versions fail.
+Publish coverage and shared trusted dependencies. The K/S/MP pilot counts only
+for that fragment. Serialization hashes establish identity, not proof validity.
+Owner: artifact/rechecker maintainer; parent evidence goal #8125.
+
+R08 — Computation contract. MUST distinguish computational reduction, bounded
+mathematical unfolding and propositional reasoning. Define fuel/error semantics.
+Acceptance: preservation and any normalization/canonicity theorem names its pure
+fragment and admissible signatures; it excludes unrestricted comprehension
+unfolding. Checked inspections preserve original dependent types. A Prop
+existential is never advertised as an extracted witness. No unrestricted
+normalization or completeness claim is needed for E1.
+Owner: MKTD2 maintainers; existing obligation #8156.
+
+R09 — Mathematician workflow. MUST supply a small documented input/proof language,
+real-kernel execution, statement echo and useful step-local diagnostics.
+Acceptance: an outside mathematician, unfamiliar with SML, states and checks a
+new lemma from the manual; corrects a deliberate error; inspects assumptions;
+saves and replays the proof. Record the session, difficulties and exact revision.
+Begin with PLAN_8_LEMMA_INPUT.md, respecting its design-review prerequisite.
+Owner: interface maintainer and outside reader. Required for E2, not E1.
+
+R10 — Finite core library target. MUST select the basic results required by the
+book, with exact statements, hypotheses and allowed dependencies in a manifest.
+Acceptance: each target is checked and core-only; a conditional graph law cannot
+stand in for graph existence or discharged premises. Include extensionality,
+pairs, functions, ordinals, omega, recursion and universes from goal 1. Link the
+existing graph/Replacement/recursion/universe tickets. Do not rank success by count.
+Owner: library/book maintainers. No distant-topic expansion is required.
+
+R11 — Reproducible release evidence. MUST provide checkout-relative commands,
+pinned tool versions and a source-matched gate/export receipt. Every theorem
+claim links to the exact statement, assumptions and checking revision.
+Acceptance: clean-checkout gate, export, reference/link checks and artifact replay
+pass with documented resources; missing tools/remotes are explicit failures.
+Generated output carries no stale certificate after interrupted generation.
+A local passing run is not evidence that every remote commit was tested.
+Owner: release maintainer; existing workspace portability obligation #8169.
+
+R12 — Bounded maintenance and honest status. MUST inventory live modules and
+loaders, distinguish smoke/full/release checks, and keep achieved/partial/open/
+not-evaluated statuses tied to dated evidence. No test is dropped to meet a timer.
+Acceptance: inventory check passes, mandatory checks and tool exclusions are
+listed, runtime budgets are measured on named hardware, model claims link to
+review evidence. Quick feedback and full assurance are separately budgeted.
+Owner: maintainers. Existing goals 2, 6, 10 and #8119/#8125.
+
+4. RELEASE DECISION
+
+E1/E2 acceptance is a conjunction of the applicable requirements, not an average
+score. An implemented feature, passing test, paper argument, formal model proof,
+independent review and independent replay each receive separate evidence fields.
+Every open requirement has an owner role, concrete deliverable and ticket.
+Do not silently reclassify an unmet requirement as optional to declare success.

@@ -1,0 +1,23 @@
+Title: Make core completion a finite acceptance manifest
+Status: open local requirement ticket; external tracker status unverified
+Priority: P1
+Requirements: R01 R03 R10 R11 R12
+Related work: Goals 1, 2, 6, 7; parent #8114 and existing graph/recursion tickets
+Owner: role named by the linked requirements; no person assigned
+
+Evidence / problem
+GOALS_DETAILED.txt requires basic core-only theorems but supplies no single executable release manifest. Conditional graph laws and assumed canonical-law premises are not the requested existence theorems.
+
+Work
+Define the E1 core profile and exact theorem statements with permitted hypotheses/dependencies. Include extensionality, pairs, functions, ordinals, omega, recursion and universes. Link existing #8143, #8162, #8165 and #8168 rather than duplicating their proofs.
+
+Acceptance
+A generated check rejects missing targets, altered statements, unchecked assumptions and extension dependencies. Each unmet row links to one ticket. Run from a fresh checkout and attach review and source-matched receipts; do not close by theorem count.
+
+Dependencies and limits
+Core profile and mathematical statement review precede library expansion.
+
+Requirements and research
+../docs/REQUIREMENTS.txt
+../docs/PHENOMENA_RESEARCH.txt
+../docs/GOAL_ASSESSMENT.txt

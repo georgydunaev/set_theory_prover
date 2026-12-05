@@ -8,6 +8,9 @@ CakeML). The project website, generated from this repository, is
 
 What the project aims at, and how to tell whether each aim is reached: `GOALS.txt` (in
 general) and `GOALS_DETAILED.txt` (in detail).
+The dated gap review is in `docs/GOAL_ASSESSMENT.txt`; proposed release acceptance
+requirements are in `docs/REQUIREMENTS.txt`, with research in
+`docs/PHENOMENA_RESEARCH.txt`.
 
 MKTD is developed in two formal systems (see `FACTBOOK.md` §1):
 - **MKTD1**: a classical sequent calculus with explicit derivation trees. Kernel:

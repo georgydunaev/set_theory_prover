@@ -17,3 +17,9 @@ MKTD1/MKTD2 statement translation is not automatic transfer of proof objects.
 Scope excludes Jech.
 
 **Done when:** Every supported source construct has a semantics-preserving elaboration argument and unsupported constructs are rejected; target checking alone is insufficient.
+
+## Requirements review, 2026-12-05
+
+R04/R06 require comparison of full formulas, binding, guards and theory/sort meanings. A table row or a successful target type check is not translation correctness. Require malformed-source rejection and exact-AST tests plus a preservation argument; proof transfer remains out of scope.
+
+See `../docs/REQUIREMENTS.txt` and `../docs/GOAL_ASSESSMENT.txt`. This adds acceptance detail; it does not change remote status or claim the proof is complete.

@@ -647,9 +647,14 @@ By 1 and 2, consistency of the stated metatheory implies that the restricted cal
 $(\F,[\,]\vdash\bot)$, for $\T$ with its definitions, by Section~\ref{sec:conservativity} also for $\T$
 without them. Admissibility for the
 reflective language rests on the construction under R in Section~\ref{sec:semantics}.
-\item \textbf{Not provable.} Consistency in an absolute sense: by G\"odel's second theorem no
-consistent recursively axiomatised theory proves its own consistency, so a proof can only pass the
-responsibility on to a stronger assumption. Correctness of the SML program relative to a precise specification could
+\item \textbf{Limits of internal consistency proofs.} G\"odel's second incompleteness theorem
+applies to a consistent, effectively axiomatised theory with sufficient arithmetic and a
+standard arithmetised provability predicate satisfying the derivability conditions: such a
+theory cannot prove its own associated consistency sentence. This is not a theorem about
+all recursively axiomatised theories, nor a prohibition on external consistency proofs.
+Applying it to a particular encoding of MKTD1 requires establishing those hypotheses;
+the relative consistency argument above instead states its metatheoretic assumptions explicitly.
+Correctness of the SML program relative to a precise specification could
 be a mathematical theorem, but has not been proved here. Current evidence
 consists of kernel checks, tests and partial models (GitLab \#8125).
 \end{enumerate}

@@ -68,8 +68,10 @@ What can be established, and relative to what (FACTBOOK section 2; mktd1_model.t
      it must be checked against Obelisk's exact axioms. With (a) it gives the consistency of the
      core relative to that set theory.
   c. Conservativity or relative consistency of each extension over the core (goal 5).
-  d. Not establishable: absolute consistency (Gödel II), and the correctness of the program in an
-     absolute sense. For the program there is only evidence.
+  d. No unconditional self-certification is claimed. Gödel II has arithmetic and
+     provability hypotheses (FACTBOOK section 2). Implementation refinement can be a
+     mathematical theorem under explicit semantics and metatheoretic assumptions;
+     such a theorem for the full SML kernels is not supplied here.
 
 Kinds of evidence about the program (plan: #8125).
   - A small trusted base, listed exactly in FACTBOOK (#8116), with the theorem type sealed.
@@ -86,8 +88,10 @@ Kinds of evidence about the program (plan: #8125).
   program's correctness go no further than this register.
 
 Where we are. The theorem type is sealed (ThmWithPrf :> THM_KERNEL) and the gate runs negative
-tests and adversarial slices. No soundness argument is written (docs/QUARANTINED_CLAIMS.md, claim
-5). Since 2026-11-30 FACTBOOK section 2 and the model article define 𝘍 precisely: the intended
+tests and adversarial slices. The model articles now contain paper arguments for
+specified rules/fragments, with full reflective coverage and checker correspondence still
+open; formal/lean/README.md states the gaps of the partial Lean models. These do not
+establish full-kernel soundness. Since 2026-11-30 FACTBOOK section 2 and the model article define 𝘍 precisely: the intended
 model is one admissible structure, fixed but arbitrary, in which the reflective vocabulary is read
 literally. The article lists what remains open: that this reading is well-defined (formula
 metavariables are schematic; Dec is read only on codes of object-level formulas), that the
@@ -322,9 +326,11 @@ Meaning. Every file has one clear role (kernel, library, generator, tool, experi
 Generators read the libraries and never define mathematics. There is one implementation of each
 thing, one gate, and everything runs within the 4 GiB memory limit.
 
-Where we are. program/ mixes kernels, libraries, generators, old experiments and demos; one file
-(incompleteness.ML) has its own toy formula datatype. The symbol tables of the generators are
-already shared.
+Where we are (2026-12-05 review). tools/program_inventory.py and docs/PROGRAM_FILES.md
+now provide roles/loaders; its check reports incompleteness.ML loaded by nothing in this
+checkout. The old description of that file as a toy formula implementation is stale: the
+inventory describes an MKTD1 kernel functor. The loader gap remains to be resolved.
+The symbol tables of the generators are already shared.
 
 How to tell it is achieved.
   - PROJECT.dev.md has a table in which every program/*.ML file has a role and a loader (a gate
@@ -362,3 +368,11 @@ WHAT IS NOT A GOAL, AND WHY
   - Exports to Dedukti, TPTP or Lean as certificates: worth nothing until the target checker is
     actually run on the output.
   - New Python code for the project's own algorithms: Standard ML is preferred.
+
+CURRENT ASSESSMENT (2026-12-05)
+
+The sections above retain the goal structure and historical plans. The current
+evidence matrix and open acceptance gaps are in docs/GOAL_ASSESSMENT.txt. Proposed
+release requirements are in docs/REQUIREMENTS.txt; research is in
+docs/PHENOMENA_RESEARCH.txt. A passing gate is implementation evidence, not
+completion of all goals or mathematical proof obligations.

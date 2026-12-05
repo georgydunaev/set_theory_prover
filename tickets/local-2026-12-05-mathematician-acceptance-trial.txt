@@ -1,0 +1,23 @@
+Title: Turn the lemma-input design into a measurable user acceptance trial
+Status: open local requirement ticket; external tracker status unverified
+Priority: P2
+Requirements: R06 R09
+Related work: Implementation follow-up to #8122 / docs/PLAN_8_LEMMA_INPUT.md
+Owner: role named by the linked requirements; no person assigned
+
+Evidence / problem
+PLAN_8 is a design note for review, not a completed kernel-backed input workflow. The web REPL is a preview and there is no recorded acceptance session for this release.
+
+Work
+Review the existing design, implement its smallest approved real-kernel lemma workflow, and provide a short manual. Separate parser errors, proof errors and resource failures; echo the formal statement and assumptions.
+
+Acceptance
+An outside mathematician unfamiliar with SML writes a new small lemma, repairs a deliberately invalid step, and saves/replays its proof using the manual. Record assistance, failures, revision and results. Preview-only execution cannot pass.
+
+Dependencies and limits
+Design review required by #8122; R02/R06. This ticket authorizes a plan, not unreviewed feature work.
+
+Requirements and research
+../docs/REQUIREMENTS.txt
+../docs/PHENOMENA_RESEARCH.txt
+../docs/GOAL_ASSESSMENT.txt

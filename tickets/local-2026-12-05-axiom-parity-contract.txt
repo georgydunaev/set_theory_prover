@@ -1,0 +1,23 @@
+Title: Replace axiom-table coverage with an explicit parity contract
+Status: open local requirement ticket; external tracker status unverified
+Priority: P1
+Requirements: R04 R05
+Related work: Refinement of #8114; related #8141
+Owner: role named by the linked requirements; no person assigned
+
+Evidence / problem
+MKTD2_AXIOM_FOOTPRINT.txt classifies SizeLimAx as having no MKTD2 counterpart. It also retains cardinality theorem postulates and native Nat assumptions. A row existing is weaker than a common-core interpretation.
+
+Work
+Separate classification completeness from common-core coverage. For every required axiom give exact source/target formulas and translation, checked derivation or explicit unresolved status. Settle limitation of size and cardinality assumptions without silently adding axioms.
+
+Acceptance
+The parity gate fails on a required missing or merely classified row. It checks full formulas/guards and points to derivation or reviewed interpretation evidence. Until then reports say shared domain with incomplete parity. A deliberate narrowing of the goal needs an explicit recorded decision.
+
+Dependencies and limits
+R01; #8141; existing #8114 derivations. No automatic proof-transfer feature is required.
+
+Requirements and research
+../docs/REQUIREMENTS.txt
+../docs/PHENOMENA_RESEARCH.txt
+../docs/GOAL_ASSESSMENT.txt

@@ -1,5 +1,5 @@
 Title: Close restriction R under let and explicit substitution in the model
-Status: implemented locally; untested at user request; not filed in GitLab
+Status: implemented locally; validated as described below; not filed in GitLab
 Priority: P1
 Kind: missing semantic closure case; no derivation of contradiction claimed
 Reviewed revision: e04a4b1d8002f8d709a4d54077c763f1df1924ea
@@ -56,5 +56,11 @@ the fragment. Limited the consistency argument accordingly and identified
 the gap between quantifier guards and a kernel-wide admissibility checker.
 Full kernel correspondence remains the broader #8161 programme.
 
-No tests, executable probes, builds or kernel gates were run for this change.
-Earlier review evidence above is historical, not validation of this edit.
+The initial implementation was untested at the earlier user request.
+Validation was subsequently authorized and is recorded below.
+
+Validation update — 2026-12-05
+Both model PDFs built successfully with Tectonic 0.17.0, stamped with
+source revision ca96e93. Context checks: 38/38; core-marking checks: 15/15;
+verified-theorem tests: 6/6. Full kernel gate is running; its final result
+will be appended. Logs: /home/gdunaev/math-audit-2026-12-05/.

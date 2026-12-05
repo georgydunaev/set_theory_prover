@@ -82,9 +82,12 @@ Known architectural debt (tracked in GitLab):
 - *To be proved on paper and reviewed:* soundness of every rule for every admissible structure
   (AstraTasks ASTRA-03), and the existence claim above. Together they give relative consistency:
   if ZFC with such a cardinal is consistent, the kernel does not derive `(𝘍, [] ⊢ ⊥)`.
-- *Not provable:* consistency in an absolute sense (no consistent theory proves its own
-  consistency, Gödel II), and the correctness of the program, for which there is only evidence
-  (`GOALS_DETAILED.txt`, goal 2).
+- *Limits of the claim:* Gödel II concerns self-consistency for a sufficiently strong,
+  consistent, effectively axiomatised theory with an appropriate arithmetised provability
+  predicate and derivability conditions. It does not forbid external consistency proofs or
+  proving that a program implements a specification. No complete implementation-correctness
+  theorem is supplied here; existing models and tests have the limits stated in
+  `formal/lean/README.md` and `docs/EVIDENCE_REGISTER.txt`. See `docs/REQUIREMENTS.txt` R03.
 - Why 𝘍 must be the theory of a structure and not just a consistent completion of 𝘛: some
   consistent completion of 𝘛 contains `Holds(𝘛, [] ⊢ ⊥)` (Gödel II), and with it `Credo` would
   derive `(𝘛, [] ⊢ ⊥)`.

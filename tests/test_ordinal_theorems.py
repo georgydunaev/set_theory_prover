@@ -78,11 +78,11 @@ class TestOrdinalTheorems(unittest.TestCase):
             '(#proofProgram OrdinalTheorems.lem_ord_elem_linearity) '
             '(#statement OrdinalTheorems.lem_ord_elem_linearity); '
             'val _ = DependentTypeChecker.check OrdinalTheorems.ordinalContext '
-            '(#proofProgram OrdinalTheorems.thm_o9_set_instance) '
-            '(#statement OrdinalTheorems.thm_o9_set_instance); '
+            '(#proofProgram OrdinalTheorems.thm_O9_set_instance) '
+            '(#statement OrdinalTheorems.thm_O9_set_instance); '
             'val _ = DependentTypeChecker.check OrdinalTheorems.ordinalContext '
-            '(#proofProgram OrdinalTheorems.thm_o9_proper_on_instance) '
-            '(#statement OrdinalTheorems.thm_o9_proper_on_instance); '
+            '(#proofProgram OrdinalTheorems.thm_O9_proper_on_instance) '
+            '(#statement OrdinalTheorems.thm_O9_proper_on_instance); '
             'OS.Process.exit OS.Process.success;'
         )
 

@@ -1,0 +1,23 @@
+Title: Restore the module inventory and define honest validation budgets
+Status: open local requirement ticket; external tracker status unverified
+Priority: P2
+Requirements: R12
+Related work: Refinement of #8119/#8185; no checks removed
+Owner: role named by the linked requirements; no person assigned
+
+Evidence / problem
+python3 tools/program_inventory.py --check reports incompleteness.ML loaded by nothing. GOALS_DETAILED.txt asks for a roughly one-minute quick gate, while mandatory bootstrap and regression steps already exceed that.
+
+Work
+Resolve the unowned loader entry by identifying its supported loader or classifying/archiving it consistently. Define separate smoke, full and release tiers and measure their time/memory on a named environment. Update the obsolete one-minute target rather than silently dropping checks.
+
+Acceptance
+Inventory check succeeds with no fictitious loaders. A generated/checkable matrix assigns every regression to a mandatory tier. Full/release still run all required safety checks and fail on omissions. Publish baseline timings and a regression budget.
+
+Dependencies and limits
+Inspect whether incompleteness.ML is intentionally standalone before moving anything; preserve required historical artifacts.
+
+Requirements and research
+../docs/REQUIREMENTS.txt
+../docs/PHENOMENA_RESEARCH.txt
+../docs/GOAL_ASSESSMENT.txt
