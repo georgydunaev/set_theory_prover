@@ -29,7 +29,8 @@ struct
     ("IfDef refuses a member variable that is free in the condition",
        (ignore (Thm.IfDef (mem vz va) (EVar vA) (EVar vB) vz); false) handle _ => true),
     ("Omnis is a reflection rule", exts (Thm.Omnis verum) = [refl]),
-    ("InT is the extension of theories", exts (Thm.InT verum) = [theo]),
+    (* [WHY] #8195: InT is quarantined; restore the extension check when it is lifted. *)
+    ("InT is quarantined (#8195)", (ignore (Thm.InT verum); false) handle _ => true),
     ("extensions of sub-proofs are collected, outermost first", exts (Thm.Omnis ifax) = [refl, cond]),
     ("each extension is listed once", exts (Thm.Omnis (Thm.Omnis ifax)) = [refl, cond]),
     ("CardLessOrderAx, not yet derived, is not core",

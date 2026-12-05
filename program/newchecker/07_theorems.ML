@@ -586,9 +586,11 @@ struct
       go (pp, [])
     end;
 
-  fun InT_guard (p1 : Prf) : unit =
-    if is_T_derivation p1 then ()
-    else raise (excErr "InT: the derivation uses Omnis, Credo or an unchecked general definition, so it is not a derivation in T");
+  (* [WHY] #8195, operator 2026-12-05: InT is quarantined. "No Omnis, Credo or unchecked general
+     definition" may not be enough for a derivation in F to be one in T; until the correct side
+     condition is found (is_T_derivation is kept for that work), the kernel refuses every InT. *)
+  fun InT_guard (_ : Prf) : unit =
+    raise (excErr "InT is quarantined (#8195): its side condition may be insufficient");
 
   fun InT ((s1, p1) : Thm) : Thm = (InT_guard p1; (InT_Stmt_Expression s1, InT_prf p1));
 

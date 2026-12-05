@@ -172,7 +172,7 @@ struct
         | "RulSoundnessOfFullTheory"    => SOME (Thm.Credo (Thm.Omnis (Thm.A13 c0)))
         | "RulOmnis"                    => SOME (Thm.Omnis (Thm.A13 c0))
         | "RulGlobalChoice"             => SOME (Thm.EpsChoiceAx (ClassBound vx top))
-        | "RulInT"                      => SOME (Thm.InT (Thm.A13 c0))
+        (* [WHY] RulInT has no witness while InT is quarantined (#8195). *)
         | "RulDescriptionBinder"        => SOME (Thm.BinderDef "DefDescription" vx top [vz])
         | _ => NONE
   end
