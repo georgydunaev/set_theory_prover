@@ -124,5 +124,5 @@ Link to those sources rather than copy their content into other documents.
 
 - Portable SML'97 for Poly/ML and CakeML; non-ASCII characters in strings as `\ddd` escapes
   (details in `CAKEML_POLYML_GUIDE.md`).
-- Explain every non-obvious choice in a `[WHY]` comment. Keep historical commented-out blocks in
-  kernel files.
+- Explain every non-obvious choice in a `[WHY]` comment. Delete commented-out code, kernel files
+  included; git keeps the history (`/botworkspace/AGENTS.md`, principle 5).
