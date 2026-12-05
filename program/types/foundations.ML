@@ -827,7 +827,7 @@ val sidconNFV = (NFV ((EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vbeta)))
 val sidconCtxNFV = CondFm (EInject (HP (TpNeg (
   EInject (HP (TpCtxIFV (
     EVar GlobVar.vx,
-    EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx (EVar GlobVar.vGamma))))))))))));
+    EInject (HLO (VSmall_Obj (EInject (HSO (SDpCtx (EVar GlobVar.vGamma)))))))))))));
 
 (* *)
 
