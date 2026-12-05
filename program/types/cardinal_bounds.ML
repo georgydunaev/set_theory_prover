@@ -3,7 +3,6 @@
 local
   open GlobVar ThmWithPrf SeqKit
   fun le a b = EInject (HPLessEq (a,b))
-  fun sub a b = EInject (HPSub (a,b))
   fun right th = case concl th of EInject (HP (TpIff (_,r))) => r
                                | _ => err "expected an equivalence"
 
