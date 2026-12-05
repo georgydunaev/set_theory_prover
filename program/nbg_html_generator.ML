@@ -744,6 +744,56 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
   end;
 
 
+(* ---------------- MKTD2 outline (operator 2026-12-05) ----------------
+   [WHY] Companion of the MKTD1 outline (html_generator.ML, outline.html): one compact list in the
+   look of the old terminal demo. Rows: every record of allTheorems (number, kind, name, statement),
+   then every postulate of globalTheoremContext (P.n, kind from its classification, name, type).
+   MKTD2 rules carry no side conditions; the last column names the postulate's classification. *)
+fun outline2_pad (n: int) (s: string) : string =
+  if String.size s >= n then s ^ " " else s ^ CharVector.tabulate (n - String.size s, fn _ => #" ");
+
+fun outline2_rows () : (string * string * string * string * string) list =
+  let
+    fun recRow (th: VerifiedTheorems.TheoremRecord) =
+      let
+        val kind =
+          case VerifiedTheorems.proofKind th of
+              VerifiedTheorems.Derived => "Thm"
+            | VerifiedTheorems.Definitional => "Def"
+            | VerifiedTheorems.Axiomatic => "Axm"
+      in
+        ("NBG-" ^ pad3 (#id th), kind, #name th, term_to_unicode (#statement th), "")
+      end
+    fun number _ [] = []
+      | number i (x :: xs) = (i, x) :: number (i + 1) xs
+    fun postRow (i, (name, ty)) =
+      let
+        val cls = case VerifiedTheorems.postulateClass name of SOME c => c | NONE => "constant"
+        val kind = if cls = "MKTD axiom" then "Axm" else if cls = "constant" then "Con" else "Pst"
+      in
+        ("P." ^ Int.toString i, kind, name, term_to_unicode ty, if cls = "constant" then "" else cls)
+      end
+  in
+    List.map recRow VerifiedTheorems.allTheorems @
+    List.map postRow (number 1 VerifiedTheorems.globalTheoremContext)
+  end;
+
+fun outline2_plain rows : string =
+  String.concat (List.map (fn (num, kind, name, st, note) =>
+    outline2_pad 9 num ^ outline2_pad 4 kind ^ name ^ (if note = "" then "" else "   [" ^ note ^ "]") ^ "\n" ^
+    "           " ^ st ^ "\n") rows);
+
+fun outline2_html rows : string =
+  String.concat (List.map (fn (num, kind, name, st, note) =>
+    (if String.isPrefix "NBG-" num
+     then htAA [htAttr "class" "ol-num", htAttr "href" ("nbg_library.html#item-" ^ num)] num ^
+          CharVector.tabulate (Int.max (1, 9 - String.size num), fn _ => #" ")
+     else htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 num)) ^
+    htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline2_pad 4 kind) ^
+    htSpanA [htAttr "class" "ol-name"] (html_escape name) ^
+    (if note = "" then "" else "   " ^ htSpanA [htAttr "class" "ol-side"] ("[" ^ html_escape note ^ "]")) ^ "\n" ^
+    "           " ^ linkify_unicode_html_base entries_page (wrap_dual_colons (html_escape st)) ^ "\n") rows);
+
 fun write_both rel_path content =
   let
     val _ = write_file (generated_out_dir ^ "/" ^ rel_path) content
@@ -833,6 +883,25 @@ val _ =
     val _ = write_both "nbg_library.md" md_str
     val _ = write_both "nbg_library.txt" plain_str
     val _ = write_both "nbg_library.json" json_str
+    val o2rows = outline2_rows ()
+    val _ = write_both "outline_mktd2.txt"
+              ("# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.
+" ^
+               "# Source: set_theory_prover/program/verified_theorems.ML
+" ^
+               "# Generator: set_theory_prover/program/nbg_html_generator.ML (outline2_rows)
+" ^
+               "# Columns: number, kind (Def Axm Thm; postulates: Axm Pst Con), name; statement.
+
+" ^
+               outline2_plain o2rows)
+    val _ = write_both "outline_mktd2.html"
+              (make_page ("MKTD2 Outline",
+                          "Every MKTD2 record and every postulate of the context (" ^ Int.toString (List.length o2rows) ^
+                          " rows): number, kind, name, statement. Plain text: " ^
+                          htAA [htAttr "href" "outline_mktd2.txt"] "outline_mktd2.txt" ^ ". MKTD1: " ^
+                          htAA [htAttr "href" "outline.html"] "outline.html" ^ ".",
+                          htPreA [htAttr "class" "outline"] (outline2_html o2rows)))
     val _ = print ("Successfully generated obeliskproofassistant.github.io/generated/{nbg_library.html,nbg_library.md,nbg_library.txt,nbg_library.json} (" ^ stats_summary ^ ")\n")
   in
     ()

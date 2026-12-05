@@ -2896,7 +2896,8 @@ fun write_outline () : int =
     val page =
       make_html_header ("Outline", "Every catalogue entry and every checked library lemma (" ^ n ^
                         " rows): number, kind, name, statement, side condition. Plain text: " ^
-                        htAA [htAttr "href" "outline.txt"] "outline.txt" ^ ".", "", false) ^
+                        htAA [htAttr "href" "outline.txt"] "outline.txt" ^ ". MKTD2: " ^
+                        htAA [htAttr "href" "outline_mktd2.html"] "outline_mktd2.html" ^ ".", "", false) ^
       htPreA [htAttr "class" "outline"] (outline_html_rows rows) ^ "\n" ^ html_footer
     val _ = write_both "outline.txt" plain
     val _ = write_both "outline.html" page
@@ -2910,6 +2911,7 @@ fun render_generated_index_page () =
     val files = [
       ("01", entries_page, "All Entries (" ^ full_range_plain ^ ")", "HTML Catalog", "html_generator.ML from newchecker.ML", "All " ^ total_entry_count_str ^ " MKTD1-system (MKTD1-theory) kernel axioms, inference rules, definitions, and theorems with clickable Unicode & LaTeX formulas."),
       ("01b", "outline.html", "Outline of All Statements", "HTML Catalog", "html_generator.ML from entries.ML and the library lemmas", "One line per catalogue entry and checked library lemma: number, kind, name, statement, side condition (plain text: outline.txt)."),
+      ("01c", "outline_mktd2.html", "MKTD2 Outline", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "One line per MKTD2 record and context postulate: number, kind, name, statement (plain text: outline_mktd2.txt)."),
       ("01a", entries_header_page, "Decoupled Entity Database Top Navigation & Header Component", "HTML Component", "html_generator.ML from newchecker.ML", "Top header component of the list of all entries (title, subtitle, quick navigation, formula display controls, and TOC)."),
       ("04", "nbg_library.html", "MKTD2-system Library Catalog (MKTD2-theory)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Complete MKTD2-system lambda-term library with proof term sizes and clickable formulas."),
       ("05", "proofs.html", "Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML from newchecker.ML", "Filtered gallery of all theorems and primitive/derived inference rules; each entry shows its own status (Verified, or Postulated / Depends on Unchecked)."),
