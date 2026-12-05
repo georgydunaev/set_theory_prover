@@ -386,7 +386,8 @@ literal reading, so $\F$ contains $\Holds(\T,[\,]\vdash\bot)$ only if $\T$ reall
 
 \subsection{What is proved, and relative to what}\label{sec:relative}
 \begin{enumerate}
-\item \textbf{Soundness (to be written).} Every derivable statement holds in every admissible
+\item \textbf{Soundness (non-reflective part written, Section~\ref{sec:soundness-nonrefl}; the
+reflective part remains, GitLab \#8161).} Every derivable statement holds in every admissible
 structure. The proof is an induction on derivations in an ordinary metatheory (ZFC is enough).
 Two cases are immediate from the definitions: a derivation in $\T$ is, by part 4, exactly what
 makes a statement about $\T$ hold; and $\mathsf{Omnis}$ and $\mathsf{Credo}$ are sound by the
@@ -476,6 +477,69 @@ consists of kernel checks, tests and partial models (GitLab \#8125).
 \end{enumerate}
 
 \appendix
+\subsection{Soundness of the non-reflective rules}\label{sec:soundness-nonrefl}
+Fix an admissible structure $M$. A statement $(T,\Gamma\vdash u)$ whose slots are quotations of
+object-level formulas, $\Gamma=[\q{\gamma_1},\dots,\q{\gamma_n}]$ and $u=\q{\varphi}$, is
+\emph{valid in $M$} if for every assignment $\rho$ with $\sem{\gamma_i}_\rho=1$ for all $i$ also
+$\sem{\varphi}_\rho=1$. We show: every rule below takes valid premises to a valid conclusion,
+and every axiom instance is valid. By induction on derivations, every derivation that uses only
+these rules ends in a valid statement. The theory $T$ plays no role in these cases. The rules are
+those of the proof constructors in \code{program/types/typetheory.ML} except $\mathsf{Omnis}$,
+$\mathsf{Credo}$ and the postulated schemata; those are the reflective part (\#8161).
+
+\paragraph{Substitution lemma.} If $o$ is free for $x$ in $\varphi$ (no free variable of $o$ is
+captured), then $\sem{\varphi[o/x]}_\rho=\sem{\varphi}_{\rho[x:=\sem{o}_\rho]}$, and likewise for
+class terms; proof by induction on $\varphi$, the binder case renaming the bound variable. The
+kernel meets the hypothesis by construction: substitution (\code{newchecker/04\_subst.ML})
+renames a bound variable apart when it would capture, and refuses (does not rename) where a
+substituted variable is free in a quoted slot, so every substitution it performs is one the lemma
+covers.
+
+\paragraph{Cases.}
+\begin{itemize}
+\item $\mathsf{Ident}$, $\mathsf{InCtx}$, $\mathsf{Weak}$, $\mathsf{Weakening}$: adding
+hypotheses only shrinks the set of assignments to check; $\varphi$ from $[\varphi]$ is trivial.
+\item $\mathsf{Cut}$, $\mathsf{MP}$: if every $\rho$ satisfying $\Gamma_1$ makes $\varphi$ true
+and every $\rho$ satisfying $\Gamma_2$ makes $\psi$ true, then every $\rho$ satisfying
+$\Gamma_1,\Gamma_2\setminus\varphi$ makes $\psi$ true; $\mathsf{MP}$ is the case
+$\varphi\to\psi$.
+\item Propositional rules $\mathsf{ImplL/R}$, $\mathsf{AndR}$, $\mathsf{And1L/2L}$,
+$\mathsf{Or1R/2R}$, $\mathsf{OrL}$, $\mathsf{NegL/R}$: each is the truth table of its
+connective applied pointwise in $\rho$; $\mathsf{NegR}$ uses that $\bot$ is false under every
+$\rho$.
+\item $A_1$--$A_{11}$, $A_{13}$: tautologies, valid under every $\rho$; $A_{12}$ (excluded middle)
+because $\sem{\cdot}_\rho$ is two-valued. $A_0$: $\sem{\Class}$ is not empty.
+\item $\mathsf{ForaL}$, $\mathsf{ExisR}$: by the substitution lemma
+$\sem{\varphi[o/x]}_\rho=\sem{\varphi}_{\rho[x:=\sem{o}_\rho]}$, and $\sem{o}_\rho$ satisfies
+the type $A_o$ over which the quantifier ranges.
+\item $\mathsf{ForaR}$, $\mathsf{ExisL}$: the eigenvariable $y$ is not free in $\Gamma$ or the
+conclusion (checked by the kernel rule), so every $\rho$ satisfying $\Gamma$ can be varied at $y$
+freely; with the substitution lemma for the variable $y$ the premise gives the conclusion for
+every value of the bound variable.
+\item Axioms of the table ($\mathsf{ComprAx}$, $\mathsf{LeftInSoundAx}$, $\mathsf{RightInSoundAx}$,
+$\mathsf{HeredityAx}$, $\mathsf{PowSetAx}$, $\mathsf{EpsIndAx}$, $\mathsf{SizeLimAx}$,
+$\mathsf{PairSetAx}$, $\mathsf{OmegaSetAx}$, $\mathsf{CardLessOrderAx}$, $\mathsf{VUniverseAx}$,
+$\mathsf{UnionSetAx}$, $\mathsf{TarskiAx}$, $\mathsf{EpsChoiceAx}$, $\mathsf{SigmaAx}$,
+$\mathsf{ZetaAx}$ and their class versions, $\mathsf{IfTrueAx}$, $\mathsf{IfFalseAx}$): valid
+because an admissible structure makes every axiom of Section~\ref{sec:axioms} true; for the
+structure of item 2 this is checked row by row there.
+$\mathsf{SigmaAx}$/$\mathsf{ZetaAx}$ are the substitution lemma read as equations.
+\item Definition rules $\mathsf{KernelDef}$, $\mathsf{IffDef}$, $\mathsf{BinderDef}$,
+$\mathsf{IfDef}$: a defined symbol denotes, by the clause of its definition, exactly the value of
+its defining body, so the defining equation or equivalence is valid. The kernel checks that the
+body is object-level and closed apart from the parameters, which is what makes this clause
+well-defined.
+\item $\mathsf{InT}$: it turns an $\F$-statement derived without $\mathsf{Omnis}$, $\mathsf{Credo}$
+and unchecked definitions into the same $\T$-statement. Validity does not depend on $T$, so the
+case is trivial here; that the premise derivation stays inside the rules of this list is the
+kernel's check.
+\end{itemize}
+What this does not cover: statements whose slots are letters of sort $\Fm$ or contain
+$\Holds$, $\mathsf{eval}$, $\mathsf{FFI}$, $\mathsf{IFV}$, and the rules $\mathsf{Omnis}$,
+$\mathsf{Credo}$ and the postulated schemata. Their meaning needs the well-founded dependency of
+$\Holds$ and evaluation (Section~\ref{sec:semantics}, ``Well-definedness remains an
+obligation''); that is \#8161.
+
 \section{The implementation}\label{sec:gaps}
 \subsection{Correspondence}
 The syntax is in \code{program/types/typetheory.ML} and \code{program/newchecker/01\_core\_ast.ML};
