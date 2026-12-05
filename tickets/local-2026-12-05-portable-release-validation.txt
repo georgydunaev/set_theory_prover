@@ -21,3 +21,10 @@ Requirements and research
 ../docs/REQUIREMENTS.txt
 ../docs/PHENOMENA_RESEARCH.txt
 ../docs/GOAL_ASSESSMENT.txt
+
+Report provenance repair
+A matching source receipt alone previously allowed a stale catalogue beside a
+current certificate. The exporter now records SHA-256 digests for both theory
+databases along with their generating source fingerprint. Reference and release
+checks verify the bytes and reject changed files. The exporter integration test
+covers this case. Independent proof replay and clean-host release remain open.

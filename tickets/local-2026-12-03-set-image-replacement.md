@@ -15,3 +15,17 @@ Acceptance: arbitrary set domain and class function, empty domain, represented e
 Scope: set_theory_prover and the corresponding foundations passages. Jech is excluded.
 
 **Done when:** arbitrary set domain and class function, empty domain, represented empty values, proper-class graph; exact formula and axiom footprint checked by the kernel and ready for the source exporter.
+
+Core-only route, 2026-12-05
+Entry 3.126 proves that X is a set if I is a set and X injects into every
+set ordinal into which I injects. The intersection defining |X| is then
+contained in the intersection defining |I|. Widening the codomain of an
+injection from |V| to |X| would produce an injection into |I|, contradicting
+SizeLimAx for I. This argument also covers an empty family of ordinal bounds.
+
+For X = Image(F,I), each y in X has a preimage in I. Select one by epsilon.
+For any injection j from I into a set ordinal, map y to j of that chosen
+preimage. Functionality of F makes the resulting map injective. The remaining
+kernel work is to construct that graph, check all function, domain and image
+guards, and apply 3.126. This route avoids the cardinal-order axiom used by
+the earlier proposed proof. A bounded restriction graph needs its own proof.

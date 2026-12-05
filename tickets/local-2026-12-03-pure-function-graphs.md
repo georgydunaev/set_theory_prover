@@ -4,12 +4,19 @@
 **Date:** 2026-12-03
 **Depends on:** None
 
-ClassFunc currently constrains represented fibres but does not prohibit irrelevant non-pair elements. The manuscript's ordinary function graphs are pure. Recursion exports 3.95 and 3.97 retain an explicit graph-agreement implication.
+MKTD1 now defines ClassFunc as Family together with SetValued. PureGraph is
+an explicit conjunct of Family. Membership in a graph therefore supplies a
+pair of sets, and a represented fibre has a set value. Evaluation outside
+the domain returns V. Since V is proper, an equal set value in another class
+function forces the corresponding fibre to exist there.
 
-Implement a conservative PureGraph predicate (every member is a tagged pair of sets), normalization preserving domain and values, and graph extensionality under purity. Derive the exact Agr(g,h) premise used by those exports for pure set-valued graphs, including disjoint domains and off-domain V defaults. Reuse thm_projections_of_pair and thm_eval_unique_pair in type_former_models.ML.
+Implemented in program/types/type_former_models.ML. The kernel checks that
+PurePart is pure, preserves every represented pair of sets, and fixes a pure
+graph. The latter equality preserves both the domain and every evaluation of
+an MKTD1 class function. The nonpair rejection regression remains in place.
+Entry 3.123 derives the precise membership agreement used in 3.95 and 3.97.
+Entries 3.124 and 3.125 apply it to approximation coherence and graph uniqueness.
 
-Acceptance: checked derivations, no purity silently inferred from ClassFunc, rejection of the counterexample obtained by adjoining a non-pair object. Do not equate equal total values with equal arbitrary graph classes.
-
-Scope: set_theory_prover and the corresponding foundations passages. Jech is excluded.
-
-**Done when:** checked derivations, no purity silently inferred from ClassFunc, rejection of the counterexample obtained by adjoining a non-pair object. Do not equate equal total values with equal arbitrary graph classes.
+Local implementation complete for MKTD1. The claim about normalization concerns
+pure graphs and represented pairs of sets. MKTD2 has its own function predicate.
+External tracker status has not been verified here.

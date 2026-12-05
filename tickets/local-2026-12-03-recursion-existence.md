@@ -13,3 +13,9 @@ Acceptance: total set-valued pure G on V yields a unique pure F on On with the r
 Scope: set_theory_prover and the corresponding foundations passages. Jech is excluded.
 
 **Done when:** total set-valued pure G on V yields a unique pure F on On with the recursion equation; empty and successor approximations checked; no assumed pst_transfinite_recursion and no graph existence hidden in a helper premise.
+
+Implementation evidence, 2026-12-05
+Entries 3.124 and 3.125 discharge graph agreement and prove coherence on the
+overlap and graph uniqueness for any two solutions with domain On. The open
+existence proof must construct a set approximation on each ordinal domain,
+collect earlier stages at limits, and prove that the union graph has domain On.

@@ -81,6 +81,16 @@ Giving every row a classification can pass a bookkeeping gate without meeting
 formula translation, derivability and semantic interpretation.
 Source: docs/MKTD2_AXIOM_FOOTPRINT.txt; FACTBOOK sections 11-12.
 
+10. A complete truth theory is not an executable truth oracle.
+FACTBOOK defines F as Th(M), distinct from recursively axiomatized T. The
+semantic label does not make all truths of M effectively recognizable by the
+implemented rules. Likewise a kernel accepting a presented proof is not an
+automatic procedure for finding one. Completeness claims must name their
+language, consequence relation and algorithm. This follows the distinctions
+in the incompleteness reference above, not a new impossibility result for a
+particular Obelisk algorithm. Consequence: R01/R03 must specify the implemented
+judgment; R09 promises usable proof authoring, not universal automation.
+
 Research boundaries: sources were consulted on 2026-12-05. External systems
 supply architectural comparisons, not certificates for Obelisk. No fresh
 independent human review or general metatheory proof was performed in this run.

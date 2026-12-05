@@ -41,6 +41,16 @@ pause in decisions.txt remains in force. Maintenance of existing pilots continue
 - Kernel acceptance is derivability relative to a context, provided the checker
   implements the calculus. Soundness connects derivability to a specified model.
   Consistency excludes a contradiction; it is weaker than intended soundness.
+- Truth-completeness of Th(M), completeness of a calculus for a specified semantic
+  consequence relation, completeness of an implemented checker and completeness
+  of automated proof search are distinct. Naming F = Th(M) does not give the
+  executable assistant an oracle for every truth of M.
+- Literal AST equality, alpha-equivalence, definitional conversion, propositional
+  equality and equality of denotations are different relations. A routine named
+  alphaEq that implements eta/projection cases needs those additional invariants
+  specified; the name is not its mathematical contract.
+- A closed theorem has no local hypotheses; it can still depend on global axioms,
+  postulates, definitions and the checker/runtime. Empty context is not axiom-free.
 - Model existence, calculus soundness and code-to-calculus correspondence are
   three obligations. A Lean theorem about a smaller model discharges none of
   the omitted implementation cases automatically.

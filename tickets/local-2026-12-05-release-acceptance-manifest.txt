@@ -1,5 +1,5 @@
 Title: Make core completion a finite acceptance manifest
-Status: open local requirement ticket; external tracker status unverified
+Status: executable book manifest implemented locally; outstanding targets and review open
 Priority: P1
 Requirements: R01 R03 R10 R11 R12
 Related work: Goals 1, 2, 6, 7; parent #8114 and existing graph/recursion tickets
@@ -21,3 +21,18 @@ Requirements and research
 ../docs/REQUIREMENTS.txt
 ../docs/PHENOMENA_RESEARCH.txt
 ../docs/GOAL_ASSESSMENT.txt
+
+Implementation evidence
+Foundations commit 269a495 supplies docs/core_library_targets.json and
+check_core_library.py. Run python3 check_core_library.py from the book checkout.
+A fresh book clone using the sibling certified export of prover 76270fe
+reported six passing targets out of ten and exit status 1. Four mutation and
+missing-evidence regression tests passed. The book suite ran 317 tests with
+one optional pdfLaTeX check skipped.
+
+Open work
+Entry 3.122 now supplies the combined unordered-set-pair theorem. Discharge the cardinal-order
+dependency (#8114), construct the canonical recursion graph (#8159, #8162)
+and discharge the set-universe premises (#8168, #8143, #8165). Review the
+selected exact statements and allowed dependencies independently. The proposed
+allowlists for passing rows were initialized from the current export.

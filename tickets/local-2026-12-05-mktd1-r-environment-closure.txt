@@ -61,6 +61,11 @@ Validation was subsequently authorized and is recorded below.
 
 Validation update — 2026-12-05
 Both model PDFs built successfully with Tectonic 0.17.0, stamped with
-source revision ca96e93. Context checks: 38/38; core-marking checks: 15/15;
-verified-theorem tests: 6/6. Full kernel gate is running; its final result
-will be appended. Logs: /home/gdunaev/math-audit-2026-12-05/.
+source revision 76270fe. Context checks: 38/38; core-marking checks: 15/15;
+verified-theorem tests: 6/6. The standard gate passed at 76270fe. The earlier full run
+passed the library and other slow stages but failed two ordinal fixtures;
+both repaired modules subsequently passed all 7 targeted tests. Logs: /home/gdunaev/math-audit-2026-12-05/.
+
+Final standard gate: PASS, commit 76270fe; valid build/KERNEL_PASS.json.
+Full-gate failure and targeted repair evidence are retained in
+/home/gdunaev/math-audit-2026-12-05/. No fresh full-mode aggregate pass is claimed.

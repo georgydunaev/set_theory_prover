@@ -1,5 +1,5 @@
 Title: Repair ordinal regression fixtures after identifier changes
-Status: implemented locally; targeted validation running; not filed externally
+Status: implemented locally; targeted validation passed; not filed externally
 Priority: P2
 Sources: tests/test_ordinal_theorems.py; tests/test_nbg_ordinal_arithmetic.py
 
@@ -18,3 +18,10 @@ Acceptance
 Both test modules pass, including all rejected ordinal CLI cases. Rerun the
 standard kernel gate for the final source revision. Retain the failed full log
 and distinguish its failure from subsequent passing runs.
+
+Validation update
+Both test modules pass: 7 tests in 73.223s. Final standard gate runs at 76270fe.
+
+Final standard gate: PASS, commit 76270fe; valid build/KERNEL_PASS.json.
+Full-gate failure and targeted repair evidence are retained in
+/home/gdunaev/math-audit-2026-12-05/. No fresh full-mode aggregate pass is claimed.

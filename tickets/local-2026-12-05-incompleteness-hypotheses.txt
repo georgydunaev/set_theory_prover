@@ -20,4 +20,4 @@ https://plato.stanford.edu/entries/goedel-incompleteness/
 Sections on the second theorem and conditions on the provability predicate.
 
 Validation
-Manually checked the corrected scope against the reference. Rebuilt the model PDF successfully with Tectonic 0.17.0 (revision ca96e93+).
+Manually checked the corrected scope against the reference. Rebuilt the model PDF successfully with Tectonic 0.17.0 (revision 76270fe).

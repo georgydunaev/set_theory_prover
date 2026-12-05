@@ -6,7 +6,7 @@ full assurance and the working-mathematician goal still have explicit gaps.
 A passing gate does not settle those gaps. Nothing here claims a newly found
 contradiction in the current kernel.
 
-Scope: local checkout ca96e93 plus the document repairs/requirements in this
+Scope: source checkout 76270fe plus the final evidence/clarification notes in this
 review; foundations 0075180 with validation notes c440ee7. External tracker
 status was not accessible. Existing numbered tickets below are references to
 local snapshots, not claims about their live remote state. ASTRA-07 is a real
@@ -19,7 +19,7 @@ These are assessment states, not edits to the external issue tracker.
 Goal 1 — Correct core: PARTIAL.
   Present: sealed MKTD1 theorem type, explicit core/extension classification,
   checked definitions, generated axiom footprints, full library tests.
-  Missing: finite core-only theorem acceptance manifest; remaining cardinal-order,
+  Missing: independent approval of the proposed core library manifest; remaining cardinal-order,
   graph/recursion/universe obligations; parity with MKTD2.
   Requirements R01-R05/R10. Tickets: release-acceptance-manifest, axiom-parity-contract;
   existing #8114, #8143, #8162, #8165, #8168 and recursion tickets.
@@ -57,15 +57,18 @@ Goal 5 — Justified extensions: PARTIAL, NOT COMPLETE.
 Goal 6 — Honest generated reporting: PARTIAL.
   Present: generated dependency/status reports, source-matched gate mechanism,
   reference checker and link checker; historical ODL labeling repaired.
-  Missing: current release receipts until generation finishes, repeated release
-  operation from a clean supported environment, and maintained goal/evidence status.
+  Missing: repeated release operation from a clean supported environment and
+  maintained goal/evidence status. This local certified export and its checks pass.
   R06/R11/R12. Tickets: portable-release-validation, goal-evidence-reconciliation.
   A successful local run does not demonstrate a gate on every remote commit.
 
 Goal 7 — Required class-theory library: PARTIAL.
   Present: checked core results including union derived using Tarski's axiom.
-  Missing: all stated core-only library targets and the exact theorem/hypothesis
-  manifest. A law parameter in a theorem is not a construction satisfying the law.
+  The book now checks its proposed manifest with python3 check_core_library.py.
+  Entry 3.122 supplies the combined unordered-set-pair theorem. The remaining
+  mathematical obligations cover the universal class, global recursion and set
+  universes. Entries 3.123–3.125 settle graph agreement, coherence and uniqueness.
+  The proposed targets and their dependency bounds await independent review.
   R10. Ticket: release-acceptance-manifest links existing mathematical tasks.
   This review neither re-proves nor independently signs off the entire library.
 
@@ -85,8 +88,9 @@ Goal 9 — Reasoning-oriented programming language: NOT ACHIEVED; SEPARATE TRACK
 
 Goal 10 — Simple codebase and bounded validation: PARTIAL.
   Present: tools/program_inventory.py and generated roles/loaders; one kernel gate.
-  Missing: inventory check reports incompleteness.ML loaded by nothing; the old
-  roughly-one-minute quick-gate target conflicts with current mandatory work.
+  The inventory recognizes the selection-aware foundations loader. The gate checks
+  coverage of Python regression modules and retains per-suite logs. Release-host
+  timing and memory budgets still need a baseline.
   R12. Ticket: validation-tiers-and-inventory, linked to #8119/#8185.
 
 PRIORITIZED NEW TICKETS
@@ -125,10 +129,13 @@ LOCAL VALIDATION
 - Full MKTD1 library and guarded definitions pass, including 20/20 guard checks.
 - Full gate completed with two stale ordinal test-fixture failures (case-sensitive
   SML binding and renamed postulate diagnostic); all other stages passed. Both
-  fixtures are repaired. Targeted reruns and the final standard gate/export are
-  pending; do not describe the failed full run as passing.
-- Existing site: 549746 local references checked, no broken links. Final generated
-  reference/link checks will be recorded after export.
+  fixtures are repaired and their modules pass all 7 targeted tests. The standard
+  gate passes at 76270fe and its certificate validates. No new full-mode aggregate
+  pass is claimed. Certified generation completed successfully; its certificate
+  validates and no proof-witness mismatch was reported.
+- Regenerated site: 549746 local references checked, no broken links.
+  Cross-repository references: zero issues in the available repositories.
+  Generated artifacts remain local and uncommitted under repository policy.
 - Inventory check identifies the loader gap above; it is not silently marked pass.
 - Both pushes fail with GitHub public-key authentication. No tracker tickets have
   been filed remotely. All requirements/tickets remain reviewable locally.
