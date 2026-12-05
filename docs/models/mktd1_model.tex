@@ -381,15 +381,77 @@ makes a statement about $\T$ hold; and $\mathsf{Omnis}$ and $\mathsf{Credo}$ are
 literal reading of $\Holds$. For the postulated schemata 4.01--4.06 and the statements 5.01 and
 5.02 it must be checked that they hold under that reading; whether 5.01 and 5.02 then express
 L\"ob's and G\"odel's theorems depends on which axioms about $\Holds$ belong to $\T$ (today none).
-\item \textbf{An admissible structure exists (expected, to be checked).} Let $\kappa$ be an
+\item \textbf{The axioms hold in the proposed structure (checked on paper below; the
+reflective part is item 1 and GitLab \#8161).} Work in ZFC. Let $\kappa$ be an
 inaccessible cardinal such that the inaccessible cardinals below $\kappa$ are unbounded in
 $\kappa$. Take the subsets of $V_\kappa$ as classes, the elements of $V_\kappa$ as sets, and
-membership as membership. MK holds because $\kappa$ is inaccessible. Global choice holds with $c$
-a choice function on the nonempty subsets of $V_\kappa$, which exists in ZFC. Tarski's axiom
-holds because every $x\in V_\kappa$ lies in some $V_\mu$ with $\mu<\kappa$ inaccessible, and
-$V_\mu$ is a universe in the sense of 3.68: $\omega\in V_\mu$; it is transitive, hereditary,
-powerful and pairful; and it is tight, because a subset of $V_\mu$ is an element of $V_\mu$
-exactly when its cardinality is below $\mu$. The remaining axioms must be checked in the same way.
+membership as membership; $c$ is a choice function on the nonempty subsets of $V_\kappa$ (AC).
+The classes form a set, $\mathcal P(V_\kappa)$, so truth of object-level formulas, whose
+quantifiers range over classes, is defined in ZFC by Tarski's clauses. Three facts are used
+throughout. (a) $V_\kappa$ is transitive and closed under subsets, pairs, unions and power sets,
+since $\kappa$ is a limit ordinal; hence a Dunaev pair of two sets is a set, and the class
+functions of $M$ with set arguments are the real functions between subsets of $V_\kappa$.
+(b) For $X\subseteq V_\kappa$: $X\in V_\kappa$ iff $|X|<\kappa$ (real cardinality), because
+$\kappa$ is regular (the ranks of the elements are bounded) and a strong limit
+($|V_\alpha|<\kappa$ for $\alpha<\kappa$). (c) The defined order (3.40, 3.42) is the real
+injection order between subsets of $V_\kappa$, by (a); the defined cardinality (3.41) of
+$K\subseteq V_\kappa$ is the real cardinal of $K$ if it is below $\kappa$, and otherwise
+$\mathrm{On}\cap\bigcap\emptyset=\mathrm{On}=\kappa$. In both cases $|K|$ is in bijection with $K$, because
+$|V_\kappa|=\kappa$. One line per row of the table of Section~\ref{sec:axioms}:
+\begin{itemize}[nosep]
+\item \emph{Comprehension} (3.01): $\{x\mid\varphi\}$ denotes $\{a\in V_\kappa\mid\varphi(a)\}$,
+ a subset of $V_\kappa$, hence a class; its members are exactly the sets satisfying $\varphi$.
+\item \emph{Extensionality} (3.08, 3.09): $=$ is $\subseteq$ both ways, which on subsets of
+ $V_\kappa$ is real equality; equal classes then have the same elements and the same memberships.
+\item \emph{Heredity} (3.12): a subset of an element of $V_\kappa$ is in $V_\kappa$, by (a).
+\item \emph{Power set} (3.13): $\mathcal P(X)$ of $M$ is $\{y\in V_\kappa\mid y\subseteq X\}$, the
+ real power set of $X$ by (a); it lies in $V_\kappa$ for $X\in V_\kappa$.
+\item \emph{$\in$-induction} (3.14): if every set that is a subset of $K$ belongs to $K$, a set of
+ least rank outside $K$ would be a subset of $K$, so none exists, and $V_\kappa\subseteq K$.
+\item \emph{Limitation of size} (3.43): $|V|=\kappa$ by (c), so $|X|\prec|V|$ says $|X|<\kappa$,
+ which is $X\in V_\kappa$ by (b).
+\item \emph{Pairing}: $\{a,b\}\in V_\kappa$ for $a,b\in V_\kappa$, by (a).
+\item \emph{Infinity} (3.57): $\mathsf{Ind}$ (3.55) has its real meaning, so $\omega$ of $M$ (3.56, the sets in
+ every inductive class) is the real $\omega$: the real $\omega$ is an inductive class, and every
+ inductive class contains every natural number. And $\omega\in V_\kappa$, as $\kappa>\omega$.
+\item \emph{Tarski's axiom} (3.70): every $x\in V_\kappa$ lies in $V_\mu$ for an inaccessible
+ $\mu$ with $\operatorname{rank}(x)<\mu<\kappa$, which exists by the hypothesis on $\kappa$, and
+ $V_\mu\in V_\kappa$. $V_\mu$ is a universe (3.68): $\omega\in V_\mu$; it is transitive,
+ hereditary, powerful and pairful, as in (a); and it is tight (3.47), because for
+ $B\subseteq V_\mu$, $B\prec V_\mu$ says $|B|<\mu$ by (c), which is $B\in V_\mu$ as in (b) with $\mu$
+ for $\kappa$. Only this row uses the inaccessibles below $\kappa$.
+\item \emph{Global choice} (3.119): if some set satisfies $\varphi$, the class of such sets is a
+ nonempty subset of $V_\kappa$, and $\varepsilon x.\varphi$ denotes its element chosen by $c$.
+\item \emph{Cardinal order} ($|A|\prec|B|\leftrightarrow A\prec B$): $|A|$ and $A$ are in bijection,
+ and so are $|B|$ and $B$, by (c); the injection order does not change under bijections.
+\item \emph{$V$ is a universe}: the argument of the Tarski row with $\kappa$ in place of $\mu$.
+\item \emph{Union}: $\bigcup x\in V_\kappa$ for $x\in V_\kappa$, by (a).
+\item \emph{$\sigma$, $\zeta$}: an explicit substitution or let with object-level arguments denotes
+ its body under the assignment $\rho[x:=\sem{t}_\rho]$; so does $\varphi[t/x]$, by the substitution
+ lemma (induction on $\varphi$; capture is avoided by renaming), and so does
+ $\exists(x{:}\Class)(x=t\wedge\varphi)$ when $x\notin\mathrm{FV}(t)$, because $x$ ranges over all
+ classes, including the value of $t$.
+\item \emph{Definitions}: each defined symbol is interpreted by its defining formula, which is
+ object-level, so the definitional axiom is true. For an operation the axiom is
+ $\forall y\,(y\in f(\vec v)\leftrightarrow\delta_f)$, and it can hold only if $\delta_f$ implies
+ that $y$ is a set; the kernel requires $y\set$ as a conjunct of $\delta_f$. The one exception,
+ $\omega$ (3.56), still holds: a proper class $y$ belongs to no class, and $V$ is an inductive class, so
+ both sides are false for it.
+\item \emph{Binder definitions}: the same, for $\exists^{\le1}$, $\exists!$ and $\iota$. $\iota$
+ then denotes the class of $\mathsf{DefDescription}$, which is the clause of part~2 of the
+ definition of admissible structures.
+\item \emph{Conditional} ($\mathsf{IfDef}$): the conditional denotes the value of $A$ if $\varphi$
+ is true and of $B$ otherwise, and so does $c(\varphi,A,B)$, by the lemma of
+ Section~\ref{sec:axioms}, whose proof uses only comprehension and extensionality.
+\item \emph{Logical axioms}: $A_1$--$A_{13}$ are propositional tautologies, true under the
+ two-valued reading; $A_0$ holds because $\mathcal P(V_\kappa)$ is not empty.
+\end{itemize}
+No row needs a further hypothesis. Limitation of size and the universe rows use that $\kappa$
+(or $\mu$) is regular and a strong limit; the Tarski row also needs the inaccessibles below
+$\kappa$; the other rows need only that $\kappa$ is a limit ordinal above $\omega$. Limitation of size,
+cardinal order and global choice use AC in the metatheory. The postulated statements outside the table (the type
+conditionals 3.23 and 3.24, the reflective schemata 4.01--4.06, 5.01 and 5.02) are not axioms of
+$\T$ and belong to item 1.
 \item \textbf{Conditional relative-consistency programme.} If 1 and 2 are proved,
 consistency of the stated metatheory would imply that the calculus does not
 derive $(\F,[\,]\vdash\bot)$. The carrier construction alone does not
