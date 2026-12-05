@@ -334,6 +334,11 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_ansii_parser.py > 
 step "5h. side-condition evaluator (#8189)"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_side_condition_evaluator.py > "${TMP}/sidecond.log" 2>&1; then ok; else bad "${TMP}/sidecond.log"; fi
 
+# [WHY] #8188/#8189: the historical commented-out blocks live in archive/commented_blocks/
+# (operator, 2026-12-05, option a); this test failed unnoticed while it was outside the gate.
+step "5i. archived commented blocks preserved (#8188)"
+if python3 -B -m unittest discover -s "${REPO}/tests" -p test_commented_blocks_audit.py > "${TMP}/cblocks.log" 2>&1; then ok; else bad "${TMP}/cblocks.log"; fi
+
 # full mode: whole MKTD1 entry registry
 if [ "${MODE}" = "--full" ]; then
   step "6. MKTD1 full library and guarded definition proofs (slow)"

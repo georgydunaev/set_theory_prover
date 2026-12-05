@@ -6,6 +6,14 @@ lost: restore any of them with
     git -C /botworkspace/set_theory_prover log --diff-filter=D --format=%h -1 -- <path>
     git -C /botworkspace/set_theory_prover show <hash>^:<path>
 
+
+## 2026-12-05: historical commented blocks moved to `archive/commented_blocks/` (#8188)
+
+The informal MK + Tarski presentation (a comment in `program/newchecker/09_entries.ML`) and
+`program/types/PreChar.ML` (commented out as a whole, loaded by nothing) were moved to
+`archive/commented_blocks/`, together with the Hilbert/Bernays rules and the `ThmWithoutPrf` draft
+that the cleanup 549775c had deleted from `newchecker/05_rules.ML` and `07_theorems.ML` (restored
+from 549775c^). Operator decision: `docs/decisions.txt` @ commented-blocks.
 ## 2026-11-28: toy "tagged pair" modules moved to `archive/dunaev_toy_pairs_2026-11-28/`
 
 `program/dunaev_pairs.ML` was a stand-alone syntax tree with pair, triple and k-tuple "tags" and a

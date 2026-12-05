@@ -84,3 +84,6 @@ No. Decided by the operator on 2026-12-04 (departure D12 of the MKTD1 model arti
 
 @ dec | Does the kernel have a law for decoding, Dec_A(Enc(o)) = o?
 No, not now (decided 2026-12-04, ticket #8182). The decoding Dec_A(t) is an object constructor of the MKTD1 kernel (VDec), listed in the signature of docs/models/mktd1_model.tex. No rule or axiom uses it, and the kernel refuses it as a quantifier instance because nothing checks that t has type A (#8109). An inverse law would first need objects that carry a checked type. Dec is not removed, because live constructors are hidden, not deleted.
+
+@ commented-blocks | Where do the historical commented-out blocks of the kernel go?
+To archive/commented_blocks/ (operator, 2026-12-05, ticket #8188, option a). The MK + Tarski presentation, the Hilbert/Bernays rules, the ThmWithoutPrf draft and the PreChar alphabet were pinned in the kernel sources by tests/test_commented_blocks_audit.py, which contradicted "commented-out code is deleted" (AGENTS.md principle 5). They are kept as archive files, and the test checks them there (gate step 5i). The kernel sources hold no commented-out code.

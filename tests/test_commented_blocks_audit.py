@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 r"""
-tests/test_commented_blocks_audit.py — Audit & Verification of Commented-Out ML Chunks
+tests/test_commented_blocks_audit.py: the historical commented-out ML blocks are preserved.
 
-Grounds Session 3 of the Metacognitive Readiness Roadmap:
-1. Non-Destructive Preservation: Asserts that key historical ML blocks remain preserved.
-2. Classification of Commented Blocks:
-   - Category A: MK + Tarski Mathematical Foundation (newchecker.ML lines 11650-11909)
-   - Category B: Hilbert Calculus Transition (newchecker.ML lines 8731-8781)
-   - Category C: Performance Optimization ThmWithoutPrf (newchecker.ML lines 9084-9134)
-   - Category D: Inductive Character Primitives (PreChar.ML lines 1-225)
-3. Evaluates that the active Poly/ML kernel builds cleanly without uncommented syntax conflicts.
+Operator decision 2026-12-05 (#8188, option a; docs/decisions.txt @ commented-blocks): the blocks
+were moved out of the kernel sources into archive/commented_blocks/, and this test checks that
+they are there, with the same text as before:
+   - Category A: MK + Tarski presentation        (mk_tarski_presentation.txt)
+   - Category B: Hilbert / Bernays rules         (hilbert_bernays_rules.ML)
+   - Category C: ThmWithoutPrf draft             (thm_without_prf.ML)
+   - Category D: the inductive alphabet          (PreChar.ML)
+It also checks that a Hilbert-style term can be evaluated in Poly/ML in isolation.
 """
 
 import os
@@ -19,60 +19,38 @@ import subprocess
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROGRAM_DIR = os.path.join(REPO_DIR, "program")
 TOOLS_DIR = os.path.join(REPO_DIR, "tools")
+ARCHIVE_DIR = os.path.join(REPO_DIR, "archive", "commented_blocks")
 
 
 class TestCommentedBlocksAudit(unittest.TestCase):
+    def _read_archived(self, name):
+        path = os.path.join(ARCHIVE_DIR, name)
+        self.assertTrue(os.path.isfile(path), f"archive/commented_blocks/{name} must exist")
+        with open(path, "r", encoding="utf-8", errors="ignore") as fp:
+            return fp.read()
+
     def test_newchecker_commented_blocks_presence(self):
-        """Verifies that large foundational commented blocks in newchecker.ML and newchecker/ modules are preserved."""
-        newchecker_path = os.path.join(PROGRAM_DIR, "newchecker.ML")
-        self.assertTrue(os.path.isfile(newchecker_path), "newchecker.ML must exist")
-
-        with open(newchecker_path, "r", encoding="utf-8", errors="ignore") as fp:
-            content = fp.read()
-
+        """The commented blocks of the MKTD1 kernel are preserved in archive/commented_blocks/."""
         # 1. Category A: MK + Tarski mathematical presentation
-        self.assertIn("Complete Presentation of underlying theory of Class-Theoretic Foundations", content)
-        self.assertIn("Morse-Kelley class theory + Tarski's axiom", content)
-        self.assertIn("super global choice", content.lower())
+        cat_a = self._read_archived("mk_tarski_presentation.txt")
+        self.assertIn("Complete Presentation of underlying theory of Class-Theoretic Foundations", cat_a)
+        self.assertIn("Morse-Kelley class theory + Tarski's axiom", cat_a)
+        self.assertIn("super global choice", cat_a.lower())
 
         # 2. Category B: Hilbert calculus rules
-        self.assertIn("Bernay's rule 1", content)
-        self.assertIn("Bernay's rule 2", content)
-        self.assertIn("A1 (Gamma:Ctx)", content)
+        cat_b = self._read_archived("hilbert_bernays_rules.ML")
+        self.assertIn("Bernay's rule 1", cat_b)
+        self.assertIn("Bernay's rule 2", cat_b)
+        self.assertIn("A1 (Gamma:Ctx)", cat_b)
 
         # 3. Category C: ThmWithoutPrf performance structure
-        self.assertIn("structure ThmWithoutPrf", content)
-        self.assertIn("TODO! WIP, UNCOMMENT", content)
-
-        # 4. Verify modular preservation inside program/newchecker/
-        newchecker_dir = os.path.join(PROGRAM_DIR, "newchecker")
-        if os.path.isdir(newchecker_dir):
-            entries_path = os.path.join(newchecker_dir, "09_entries.ML")
-            with open(entries_path, "r", encoding="utf-8", errors="ignore") as fp:
-                cat_a = fp.read()
-            self.assertIn("Complete Presentation of underlying theory of Class-Theoretic Foundations", cat_a)
-            self.assertIn("Morse-Kelley class theory + Tarski's axiom", cat_a)
-
-            rules_path = os.path.join(newchecker_dir, "05_rules.ML")
-            with open(rules_path, "r", encoding="utf-8", errors="ignore") as fp:
-                cat_b = fp.read()
-            self.assertIn("Bernay's rule 1", cat_b)
-            self.assertIn("Bernay's rule 2", cat_b)
-
-            theorems_path = os.path.join(newchecker_dir, "07_theorems.ML")
-            with open(theorems_path, "r", encoding="utf-8", errors="ignore") as fp:
-                cat_c = fp.read()
-            self.assertIn("structure ThmWithoutPrf", cat_c)
-            self.assertIn("TODO! WIP, UNCOMMENT", cat_c)
+        cat_c = self._read_archived("thm_without_prf.ML")
+        self.assertIn("structure ThmWithoutPrf", cat_c)
+        self.assertIn("TODO! WIP, UNCOMMENT", cat_c)
 
     def test_prechar_inductive_alphabet_presence(self):
-        """Verifies that PreChar.ML inductive alphabet remains preserved."""
-        prechar_path = os.path.join(PROGRAM_DIR, "types", "PreChar.ML")
-        self.assertTrue(os.path.isfile(prechar_path), "PreChar.ML must exist")
-
-        with open(prechar_path, "r", encoding="utf-8", errors="ignore") as fp:
-            content = fp.read()
-
+        """The PreChar.ML inductive alphabet is preserved."""
+        content = self._read_archived("PreChar.ML")
         self.assertIn("structure Alphabet", content)
         self.assertIn("for the faster development, but also it may stay this way", content)
         self.assertIn("structure Y_Digit", content)
