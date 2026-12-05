@@ -273,8 +273,6 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             "DefUnaryIntersection",
             "DefBigDomain",
             "DefClassConditional",
-            "DefSimpleConditional",
-            "DefDependentConditional",
             "DefValueAtArg",
             "DefRelationalImage",
             "DefIsSetValued",
@@ -317,6 +315,9 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         # These are derived theorems, not axioms introduced as definitions.
         self.assertNotIn("KDEF:ThmSigmaModel", proc.stdout)
         self.assertNotIn("KDEF:ThmPiPredicateModel", proc.stdout)
+        # #8183: 3.23 and 3.24 are theorems derived from IfDef, not kernel definitions
+        self.assertNotIn("KDEF:ThmSimpleConditional", proc.stdout)
+        self.assertNotIn("KDEF:ThmDependentConditional", proc.stdout)
 
 
 if __name__ == "__main__":

@@ -20,8 +20,8 @@ DefUnaryUnion
 DefUnaryIntersection
 DefBigDomain
 DefClassConditional
-DefSimpleConditional
-DefDependentConditional
+ThmSimpleConditional
+ThmDependentConditional
 DefValueAtArg
 DefRelationalImage
 DefIsSingleton

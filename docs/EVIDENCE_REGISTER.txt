@@ -177,7 +177,7 @@ A13  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, k, l, n, v, z
-  Library: entry_proofs.ML, omega_cardinal.ML, universe_definitions.ML
+  Library: entry_proofs.ML, omega_cardinal.ML, type_conditionals.ML, universe_definitions.ML
 MP  [core]
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
@@ -357,7 +357,7 @@ IfDef  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, z
-  Library: conditional_from_comprehension.ML
+  Library: conditional_from_comprehension.ML, entries.ML
 OmegaSetAx  [core]
   Lean:    none yet
   Recheck: none yet

@@ -758,12 +758,12 @@ fun raw_kernel_metadata slug =
         ("EIf of (UCol * 'Truth_EXP * 'a * 'a)  [in datatype EXP, typetheory.ML]",
          ("1. Target type T" ^ gLatinSubscriptSmallE ^ " : Type; 2. Condition b : Bool; 3. True branch t" ^ gSubscriptOne ^ " : T" ^ gLatinSubscriptSmallE ^ "; 4. False branch t" ^ gSubscriptTwo ^ " : T" ^ gLatinSubscriptSmallE),
          ("No " ^ gEmDash ^ " 4-ary Polymorphic Functional Symbol"),
-         ["DefSimpleConditional"])
+         ["ThmSimpleConditional"])
     | "conditionals-if-dep.html" =>
-        ("No constructor: defined symbol 3.24 DefDependentConditional (an allowlisted unchecked postulate, FACTBOOK section 3)",
+        ("No constructor: symbol of 3.24 ThmDependentConditional (a theorem derived from rule IfDef, #8183)",
          ("1. Type family T" ^ gLatinSubscriptSmallE ^ " : Bool " ^ gRightwardsArrow ^ " Type; 2. Condition b : Bool; 3. True branch t" ^ gSubscriptOne ^ " : " ^ gMathLeftWhiteSquareBracket ^ "T" ^ gLatinSubscriptSmallE ^ "(" ^ gDownTack ^ ")" ^ gMathRightWhiteSquareBracket ^ "; 4. False branch t" ^ gSubscriptTwo ^ " : " ^ gMathLeftWhiteSquareBracket ^ "T" ^ gLatinSubscriptSmallE ^ "(" ^ gUpTack ^ ")" ^ gMathRightWhiteSquareBracket),
          ("No " ^ gEmDash ^ " Dependent Conditional Functional Symbol"),
-         ["DefDependentConditional"])
+         ["ThmDependentConditional"])
     | "let-binder.html" =>
         ("MKTD1: ELet of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]; MKTD2: Let of string * Term * Term * Term  [dependent_syntax.ML]",
          "1. Body e : B.Expression (x bound); 2. Value t : Class.Expression; 3. Bound variable x : Variable",
@@ -903,12 +903,12 @@ fun raw_kernel_metadata slug =
         ("OpConstructor UType (TType = hugf UType)  [in datatype UCol, typetheory.ML]",
          "0-ary super-sort of conglomerate types (predicates on Class)",
          ("No " ^ gEmDash ^ " Primitive Universe of Conglomerate Types (Type)"),
-         ["DefSimpleConditional", "DefDependentConditional"])
+         ["ThmSimpleConditional", "ThmDependentConditional"])
     | "bool-sort.html" =>
         ("OpConstructor UTruth (TTruth = Bool)  [in datatype UCol, typetheory.ML]",
          ("0-ary two-element semantic truth-value conglomerate Bool = {" ^ gDownTack ^ ", " ^ gUpTack ^ "}"),
          ("No " ^ gEmDash ^ " Semantic Truth-Value Type (distinct from syntactic formula sort Fm = Bool.Expression)"),
-         ["DefSimpleConditional", "DefDependentConditional"])
+         ["ThmSimpleConditional", "ThmDependentConditional"])
     | "prop-sort.html" =>
         ("TProp  [in datatype Term, dependent_syntax.ML (MKTD2-system)]",
          "0-ary propositions-as-types universe Prop in MKTD2-system",
@@ -918,12 +918,12 @@ fun raw_kernel_metadata slug =
         ("HP TpTop : Bool / true : Bool  [in datatype Truth_p, typetheory.ML]",
          "0-ary canonical true value of Bool",
          ("No " ^ gEmDash ^ " 0-ary Boolean Truth Constant (true : Bool)"),
-         ["DefSimpleConditional"])
+         ["ThmSimpleConditional"])
     | "bool-false.html" =>
         ("HP TpBot : Bool / false : Bool  [in datatype Truth_p, typetheory.ML]",
          "0-ary canonical false value of Bool",
          ("No " ^ gEmDash ^ " 0-ary Boolean Falsity Constant (false : Bool)"),
-         ["DefSimpleConditional"])
+         ["ThmSimpleConditional"])
     | "fm-sort.html" =>
         (("UExpression TTruth (Fm " ^ gIdenticalTo ^ " Bool.Expression)  [in datatype UCol, typetheory.ML]"),
          "0-ary syntactic sort of object-language formula ASTs",

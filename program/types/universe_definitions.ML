@@ -122,7 +122,7 @@ val def_class_conditional_cert : KernelDefinitions.def_cert =
 fun class_if_then_else_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_class_conditional_cert;
 
-(* 3.23 DefSimpleConditional and 3.24 DefDependentConditional are theorems derived from rule
+(* 3.23 ThmSimpleConditional and 3.24 ThmDependentConditional are theorems derived from rule
    IfDef since 2026-12-05 (#8183): types/type_conditionals.ML. *)
 
 

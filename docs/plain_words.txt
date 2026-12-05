@@ -138,10 +138,10 @@ The domain of F consists of all x that F pairs with something.
 @ DefClassConditional | 3.22
 "If ψ then A else B" is the class A when ψ holds and the class B otherwise.
 
-@ DefSimpleConditional | 3.23
+@ ThmSimpleConditional | 3.23
 A conditional that chooses between two values of the same type according to a truth value.
 
-@ DefDependentConditional | 3.24
+@ ThmDependentConditional | 3.24
 A conditional whose two branches may have different types, depending on the truth value.
 
 @ DefValueAtArg | 3.25

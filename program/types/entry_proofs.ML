@@ -80,8 +80,8 @@ struct
       "ThmEmptySetIsSubclass"        => SOME thm_emptyset_subclass_all
     | "AxmTarskiUniverses"           => SOME (Thm.TarskiAx ())
     | "ThmUnion"                     => SOME thm_union_set_from_tarski
-    | "DefSimpleConditional"         => SOME TypeConditionals.thm_simple
-    | "DefDependentConditional"      => SOME TypeConditionals.thm_dependent
+    | "ThmSimpleConditional"         => SOME TypeConditionals.thm_simple
+    | "ThmDependentConditional"      => SOME TypeConditionals.thm_dependent
     | "ThmIntensionality"            => SOME thm_3_11_intensionality
     | "ThmOrdinalsIsOrdinal"         => SOME thm_on_is_ordinal
     | "ThmFamilyEvaluation"          => SOME thm_3_37_family_eval_when_defined

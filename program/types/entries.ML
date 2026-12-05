@@ -526,7 +526,7 @@ fun simple_if_then_else_def_entry () : Entry =
   field_title       = (
       "simple_if (polymorphic non-dependent conditional over Type)"
     ),
-  field_yty         = YDef,
+  field_yty         = YThm,
   field_data        = DFm (TypeConditionals.simple_formula),
   field_opt_comment = SOME (("The polymorphic conditional simple_if(T, b, t1, t2) on the elements of a type T: in MKTD1 a type is a class and Bool is {" ^ gDownTack ^ ", " ^ gUpTack ^ "}, so its two computation rules are those of the class conditional 3.22 with b = " ^ gDownTack ^ " and b = " ^ gUpTack ^ ", derived from rule IfDef (#8183).")),
   field_cmd         = Unit_id
@@ -538,7 +538,7 @@ fun if_dep_def_entry () : Entry =
   field_title       = (
       sIfDep ^ (" (dependent conditional over (Bool " ^ gRightwardsArrow ^ " Type))")
     ),
-  field_yty         = YDef,
+  field_yty         = YThm,
   field_data        = DFm (TypeConditionals.dependent_formula),
   field_opt_comment = SOME ("The dependent version of 3.23: the type T(b) of the result depends on the Boolean b. For the family T(" ^ gDownTack ^ ") = X, T(" ^ gUpTack ^ ") = Y the selected element lies in the selected type IF b THEN X ELSE Y FI; derived from rule IfDef (#8183), as MKTD2 proves thm_85 and thm_86."),
   field_cmd         = Unit_id
@@ -1855,8 +1855,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("DefUnaryIntersection",         unary_intersection_def_entry),
   ("DefBigDomain",                 big_domain_def_entry),
   ("DefClassConditional",          class_if_then_else_def_entry),
-  ("DefSimpleConditional",         simple_if_then_else_def_entry),
-  ("DefDependentConditional",      dependent_if_then_else_def_entry),
+  ("ThmSimpleConditional",         simple_if_then_else_def_entry),
+  ("ThmDependentConditional",      dependent_if_then_else_def_entry),
   ("DefValueAtArg",                value_def_entry),
   ("DefRelationalImage",           image_def_entry),
   ("DefIsSingleton",               is_singleton_def_entry),
@@ -1975,6 +1975,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
    Names changed on 2026-11-28 to follow this rule, and two former duplicate registry names, stay
    valid links: the generators write every former name as an extra anchor and page of its entry. *)
 val former_entry_names : (string * string) list = [
+  ("DefSimpleConditional", "ThmSimpleConditional"),
+  ("DefDependentConditional", "ThmDependentConditional"),
   ("AxmExtensionality", "ThmExtensionality"),
   ("AxmUnion", "ThmUnion"),
   ("AxmIntensionality", "ThmIntensionality"),

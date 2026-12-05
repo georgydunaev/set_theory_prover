@@ -10,8 +10,8 @@
 - Entry-formula accessors (`*_def_fm`) for the definitions predefined by the kernel
   (`DefIsSet` … `DefGrothendieckUniverse`, `DefDunaevOrderedPair`; certificates such as
   `def_omega_cert` are defined in `newchecker/06_definitions.ML`).
-- Library definitions: conditionals (`DefClassConditional`, `DefSimpleConditional`,
-  `DefDependentConditional`), `DefSemiSingleton`, `ThmSigmaModel`, `ThmPiPredicateModel`,
+- Library definitions: the class conditional `DefClassConditional` (its type-level laws
+  `ThmSimpleConditional`, `ThmDependentConditional` are theorems in `type_conditionals.ML`, #8183), `DefSemiSingleton`, `ThmSigmaModel`, `ThmPiPredicateModel`,
   natural-number models, lists, `DefKuratowskiPair`, `DefIsCardinal`, ordinal arithmetic graphs.
 - Dunaev projections (`thm_3_77_dunaev_pr1`, `thm_3_78_dunaev_pr2`) and `v_universe_thm_proof` (`V universe`).
 - **Section 11 — Grothendieck Universe $U = V_{U \cap \mathrm{On}}$, 45 Theorems**:

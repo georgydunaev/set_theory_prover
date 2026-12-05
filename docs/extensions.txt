@@ -141,7 +141,7 @@ Four let and substitution constructs
 
 Conditionals
   IF φ THEN A ELSE B FI on classes (DefClassConditional), a polymorphic conditional over types
-  (DefSimpleConditional) and a dependent conditional (DefDependentConditional); kernel axioms
+  (ThmSimpleConditional) and a dependent conditional (ThmDependentConditional); kernel axioms
   IfTrueAx and IfFalseAx. Kind N. Status: experimental for the reflective schema 3.22, which
   is an unchecked postulate. The class conditional with object-level arguments is part of the core since
   2026-12-04 (D12): the kernel rule IfDef defines it as {x | (φ ∧ x ∈ A) ∨ (¬φ ∧ x ∈ B)} (kind D),

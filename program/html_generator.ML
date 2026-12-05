@@ -148,7 +148,7 @@ val ast_ctor_word_symbols : (string * string * string * string) list = [
   ("ESubst",         "symbols/explicit-substitution.html", "Explicit substitution constructor ESubst (e(|t/x|), rule SigmaAx, typetheory.ML)", "\\mathtt{ESubst}"),
   ("ELet",           "symbols/let-binder.html", "Explicit let-binder constructor ELet (let x = t in e, rule ZetaAx, typetheory.ML)", "\\mathtt{ELet}"),
   ("EIf",            "symbols/simple-if.html", "Polymorphic conditional constructor EIf : Truth.Expression * A.Expression * A.Expression ==> A.Expression (typetheory.ML:1442)", "\\mathtt{EIf}"),
-  ("EIfDep",         "symbols/conditionals-if-dep.html", "Dependent conditional constructor EIfDep (3.24 DefDependentConditional)", "\\mathtt{EIfDep}"),
+  ("EIfDep",         "symbols/conditionals-if-dep.html", "Dependent conditional constructor EIfDep (3.24 ThmDependentConditional)", "\\mathtt{EIfDep}"),
   ("HC",             "symbols/class-type.html", "Head class half-expression wrapper HC : Class_p ==> Class.Expre (typetheory.ML:1034)", "\\mathtt{HC}"),
   ("HP",             "symbols/fm-sort.html", "Head truth/formula half-expression wrapper HP : Truth_p ==> Truth.Expre (typetheory.ML:1064)", "\\mathtt{HP}"),
   ("HA",             "symbols/stmt-sort.html", "Head statement half-expression wrapper HA : Stmt_p ==> Stmt.Expre (typetheory.ML:1102)", "\\mathtt{HA}"),

@@ -1,7 +1,7 @@
 (**
   program/types/type_conditionals.ML
 
-  #8183: the conditionals over types, 3.23 DefSimpleConditional and 3.24 DefDependentConditional,
+  #8183: the conditionals over types, 3.23 ThmSimpleConditional and 3.24 ThmDependentConditional,
   are theorems of the core, derived from the class conditional (rule IfDef, D12) through the laws
   CondFromCompr.if_true / if_false.
 
