@@ -201,7 +201,8 @@ SHORT="${SRC}"
 # the tests; the gate runs afterwards (or alongside, with >= 8 GiB) and gives the final status:
 # "PASS" or "PUBLISHED ..., gate FAIL" (to be fixed by a follow-up commit at once).
 # [WHY] #8189: --full also runs the slow unit tests (step 7, about 9 min) after the full load.
-GATE_LIMIT=900; [ "${MODE}" = "--full" ] && GATE_LIMIT=1800
+# [WHY] 2026-12-05: a --full gate ran out of 30 min in step 7 (run 20261205-152531, "Terminated").
+GATE_LIMIT=900; [ "${MODE}" = "--full" ] && GATE_LIMIT=2700
 MEM_MAX="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)"
 GATE_PID=""
 if [ "${MEM_MAX}" = max ] || [ "${MEM_MAX}" -ge 8589934592 ]; then
