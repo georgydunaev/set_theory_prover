@@ -364,8 +364,11 @@ or the law premises of `ThmUniverseEqVonNeumannStageInterOn`.
 - The two model articles describe intended interpretations and explicit
   departures. Their carrier assignments, passing kernel checks and finite
   tests are not a completed soundness or relative-consistency proof.
-  Reflective semantic well-foundedness for MKTD1 and typing soundness plus
-  validation of all postulates for MKTD2 remain separate obligations.
+  Reflective semantic well-foundedness for MKTD1 remains a separate obligation
+  (#8161). For MKTD2 the article gives, on paper, the check of every postulate of
+  `globalTheoremContext` and of the registered definitions, and typing soundness
+  for its ideal rules (#8155); that the checker implements exactly those rules is
+  not proved.
 - A checked bridge proves the elaborated target judgement. Agreement of
   source and target meanings requires its own argument; no proof transfer
   between MKTD1 and MKTD2 is inferred merely from matching names or formulas.

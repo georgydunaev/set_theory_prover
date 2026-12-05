@@ -427,19 +427,113 @@ $\llbracket t[u/x]\rrbracket_\rho=\llbracket t\rrbracket_{\rho[x\mapsto\llbracke
 \item $\delta$: $\llbracket c\rrbracket=\llbracket t\rrbracket$ for $c:=t$, by definition.
  $\zeta$: $\llbracket\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\rrbracket=\llbracket u[t/x]\rrbracket$ by the substitution lemma.
 \end{itemize}
-These clauses fix what each term \emph{should} denote and check the conversion rules. They do not
-show that every well-typed term has a denotation in the interpretation of its type (an argument
-lies in the domain of a function, a pair in its $\Sigma$-set). That is the soundness of the typing
-rules, item 2 below (GitLab \#8155).
+These clauses fix what each term \emph{should} denote and check the computation rules. The
+constants of $\Sigma_0$, the registered definitions and the soundness of the typing rules follow.
+
+\paragraph{Constants and registered definitions.}
+Let $M$ be the structure of the MKTD1 article (sets $V_\kappa$, classes $\mathcal P(V_\kappa)$, a
+choice function $c$). Interpret $\code{In}$ as membership, $\code{True},\code{False}$ as $1,0$, and
+every constant whose name is an MKTD1 notion by that notion in $M$: $\code{DunaevPair}$ as the
+Dunaev pair 3.76 (defined for all classes), $\code{DunaevPr1},\code{DunaevPr2}$ as its projections,
+$\code{CardLessEq}$ as the injection order 3.40, $\code{Universe}$ as 3.68, $\code{choice}(A)$ as
+$c(A)$ for nonempty $A$ and $\emptyset$ otherwise. A constant that no postulate and no definition
+mentions (\code{Model}, \code{mu\_A}, \code{Image}, \dots) may denote any element of its type.
+Conversion also unfolds the registered definitions of \code{DependentEval.definitionTable}:
+\begin{itemize}[nosep]
+\item $\mathsf{DefPred}$, $\mathsf{DefOperator}$, $\mathsf{DefClass}$ ($c\,\vec a\equiv\delta$): the
+ constant denotes the function given by its body; this is $\delta$ above. The table is acyclic (M1).
+\item $\mathsf{DefMember}$, $\mathsf{DefMemberTyped}$ ($z\in c\,\vec a\equiv\delta(z)$): let $c\,\vec a$
+ denote $\{z\in V_\kappa\mid\llbracket\delta(z)\rrbracket=1\}$. The rewrite is then sound exactly
+ when $\delta(z)$ is false for every proper class $z$, since a proper class belongs to no class.
+ Every entry satisfies this: $\code{On}$, $\code{Power}$, $\code{Inter}$, $\code{UPair}$,
+ $\code{Dom}$, $\code{ValOf}$, $\code{PiModel}$, $\code{Kappa}$ carry the guard $\code{Set}(z)$;
+ $\code{BinUnion}$, $\code{BinInter}$, $\code{Union}$, $\code{Restrict}$, $\code{SubstVar}$ are built
+ from $z\in X$; $\code{Singleton}$ requires $z=a$ with $\code{Set}(a)$; and for $\omega$,
+ $\forall Q\,(\code{Ind}(Q)\to z\in Q)$ fails at $Q=V$, which is inductive.
+\item $\mathsf{DefPairMember}$ ($(x,y)_D\in\code{SigmaModel}(B)\equiv\delta(x,y)$): let
+ $\code{SigmaModel}(B)$ denote the set of pairs $(x,y)_D$ of sets with $\llbracket\delta\rrbracket=1$.
+ The rewrite is well defined because the Dunaev pair is injective, and $\delta$ is false when
+ $x$ or $y$ is a proper class, as is the left side.
+\end{itemize}
+The definitions of $\code{Set}$, $\code{Subset}$, $\code{Trans}$, $\code{Ord}$, $\code{Ind}$,
+$\code{SuccOrd}$, $\code{CardOf}$ and $\code{Card}$ are then those of MKTD1 (3.15, 3.17, 3.41,
+3.55), read in $M$.
+
+\paragraph{The postulates are true.} Each postulate of \code{globalTheoremContext} denotes $1$:
+\begin{itemize}[nosep]
+\item Logic: $\code{ax\_false\_elim}$, $\code{ax\_dneg\_elim}$, $\code{ax\_peirce}$, because
+ $\Prop$ is two-valued. (Classical logic is not choice; choice is $\code{ax\_global\_choice}$.)
+\item $\Nat$: $\code{ax\_peano\_zero\_not\_succ}$, $\code{ax\_peano\_succ\_inj}$ hold in $\omega$.
+\item MKTD axioms: $\code{ax\_extensionality}$ (equality is $\Id_{\Class}$, and classes are
+ subsets of $V_\kappa$), $\code{ax\_heredity}$, $\code{ax\_exponent}$, $\code{ax\_regularity}$,
+ $\code{ax\_omega\_set}$, $\code{ax\_pair\_set}$, $\code{ax\_union\_set}$,
+ $\code{ax\_tarski\_universes}$, $\code{ax\_global\_choice}$: the corresponding rows of item~2 of
+ the MKTD1 article, since every symbol in them is read as in $M$.
+\item Ordinals and $\omega$: $\code{ax\_empty\_no\_elements}$, $\code{ax\_empty\_set}$,
+ $\code{ax\_empty\_ord}$, $\code{ax\_on\_intro}$, $\code{ax\_on\_elim}$, $\code{ax\_ord\_succ\_set}$,
+ $\code{ax\_ord\_succ\_ord}$, $\code{ax\_ind\_intro}$, $\code{ax\_ind\_elim}$,
+ $\code{ax\_omega\_elements\_trans}$, $\code{ax\_omega\_trans\_from\_ind}$: facts about the real
+ ordinals below $\kappa$ and the real $\omega$ (a successor $a\cup\{a\}$ of a set is a set, of an
+ ordinal an ordinal; natural numbers are transitive). All of these are also eliminable (the
+ footprint report), so their truth follows from the others.
+\item Cardinals: $\code{CardOf}(K)=\mathrm{On}\cap\bigcap\{a\in\mathrm{On}\mid K\preccurlyeq a\}$, where
+ $\mathrm{On}=\kappa$ and $\bigcap\emptyset=V_\kappa$. So $\code{CardOf}(\omega)=\omega$
+ ($\code{ax\_cardof\_omega}$); no $a<\kappa$ dominates $\kappa$, so $\code{CardOf}(\mathrm{On})=\mathrm{On}$
+ ($\code{ax\_cardof\_on}$); and $\code{CardOf}(K)\subseteq\kappa\ne V_\kappa$
+ ($\code{ax\_cardof\_never\_v}$).
+\item Pairs: $\code{ax\_dunaev\_pr1}$, $\code{ax\_dunaev\_pr2}$ are MKTD1 3.77 and 3.78, which
+ hold for all classes, so they hold in $M$ for proper classes too.
+\end{itemize}
+Assumptions used: ZFC, the inaccessible $\kappa$ with unboundedly many inaccessibles below it (for
+$\code{ax\_tarski\_universes}$), and the inaccessibles $\lambda_0<\lambda_1<\cdots$ above $\kappa$
+for the type sorts. No postulate needs more. Each new postulate must be added to this list.
+
+\paragraph{Soundness of the typing rules.} Call $\rho$ \emph{typed} for $\Gamma$ if
+$\rho(x)\in\mathrm{El}(\llbracket A\rrbracket_\rho)$ for each $(x{:}A)\in\Gamma$.
+\emph{Claim.} If $\Gamma\vdash t\Rightarrow A$ or $\Gamma\vdash t\Leftarrow A$, then for every typed
+$\rho$: $\llbracket t\rrbracket_\rho\in\mathrm{El}(\llbracket A\rrbracket_\rho)$; and if $A$ is a
+sort $s$, then $\llbracket t\rrbracket_\rho\in\llbracket s\rrbracket$ ($\{0,1\}$ for $\Prop$,
+$V_{\lambda_i}$ for $\Type i$). \emph{Proof}, by induction on the derivation, one case per rule:
+\begin{itemize}[nosep]
+\item Variable, constant: the typing of $\rho$, and the paragraph on constants.
+\item Sorts and base types: $\{0,1\},\omega,V_\kappa\in V_{\lambda_0}$, $\mathcal P(V_\kappa)\in
+ V_{\lambda_1}$, $V_{\lambda_i}\in V_{\lambda_{i+1}}$.
+\item $\Pi$ with $(s_1,s_2,s_3)\in\mathcal R$: into $\Prop$ a truth value; otherwise a set of
+ functions, in $V_{\lambda_{\max(i,j)}}$ by the size remark (also when $s_1=\Prop$).
+ $\Sigma$: likewise with $\sigma(s_1,s_2)$. $\Id_A(t,u)\in\{0,1\}$.
+\item $\lambda$ (inference and checking): by induction the body lands in
+ $\mathrm{El}(\llbracket B\rrbracket_{\rho[x\mapsto a]})$ for each $a$, so the function lies in the
+ $\Pi$-set; into $\Prop$ the body is $\ast$, so the $\Pi$ is $1$. Application: the substitution
+ lemma gives $\llbracket B[u/x]\rrbracket_\rho=\llbracket B\rrbracket_{\rho[x\mapsto\llbracket u\rrbracket]}$.
+\item Pair, $\fst$, $\snd$: the $\Sigma$-set and its projections; $\snd$ uses the substitution
+ lemma for $B[\fst\,p/x]$. Propositional $\Sigma$: both components $\ast$.
+\item $\refl$: $u\equiv t\equiv v$ gives $\llbracket u\rrbracket=\llbracket v\rrbracket$ (conversion
+ is sound, by the computation rules and definitions above), so $\Id_A(u,v)$ is $1$ and $\ast$
+ belongs to it.
+\item $\mathsf{transport}$: $e$ proves $\Id_A(x,y)$, so $\llbracket x\rrbracket=\llbracket y\rrbracket$
+ and $\llbracket P(x)\rrbracket=\llbracket P(y)\rrbracket$; $p$ gives $\ast\in\llbracket P(x)\rrbracket$.
+\item $\natrec$, $\mathsf{listrec}$, $\mathsf{sumrec}$, $\mathsf{treerec}$ and the constructors: the
+ function $r$ of the term clauses satisfies $r(v)\in\mathrm{El}(\llbracket P\rrbracket(v))$, by
+ induction on $\omega$, on the length, by cases, and on the least $n$ with $v\in T_n$.
+\item $\mathsf{let}$: the typed $\rho[x\mapsto\llbracket t\rrbracket_\rho]$ and the substitution lemma.
+\item Conversion: if $A\equiv B$ then $\llbracket A\rrbracket_\rho=\llbracket B\rrbracket_\rho$,
+ because every generating rule ($\beta$, $\eta$, projections, recursors, transport, $\zeta$,
+ $\delta$ and the registered definitions) is an equation between denotations, and denotation is
+ compositional.
+\end{itemize}
+Subject reduction for the conversion rules is the last item: a reduct has the same denotation.
+In particular no closed term checks against $\code{False}$ in $\Sigma_0$, since
+$\mathrm{El}(0)=\emptyset$.
 
 What is proved, and relative to what:
 \begin{enumerate}
-\item \textbf{The postulates are true (to be checked).} Every postulate of $\Sigma_0$ must be shown
-true in this interpretation, one by one (GitLab \#8155). This comes after GitLab \#8114, which
-replaces the present postulates by the axioms of MKTD and the laws of classical logic.
-\item \textbf{Soundness of the typing rules (to be written).} Every term that checks against a type
-denotes an element of that type's interpretation. Subject reduction is a part of it
-(GitLab \#8155; normalization and canonicity of a delimited core: \#8156).
+\item \textbf{The postulates are true (on paper, above).} Checked one by one for the postulates
+of \code{globalTheoremContext} as of this commit; GitLab \#8114 will replace some of them by the
+axioms of MKTD, and each change must be checked again.
+\item \textbf{Soundness of the typing rules (on paper, above).} Every term that checks against a
+type denotes an element of that type's interpretation. This is a proof about the ideal rules of
+this article; that \code{dependent\_typechecker.ML} implements exactly these rules is not proved
+(Section~\ref{sec:gaps}). Normalization and canonicity of a delimited core: \#8156.
 \item \textbf{Conditional relative-consistency programme.} If 1 and 2 are proved in
 ZFC with the above external hierarchy and the proposed class-model assumptions,
 consistency of that metatheory implies that no closed term checks against $\bot$
