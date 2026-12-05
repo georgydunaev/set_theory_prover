@@ -1709,8 +1709,39 @@ val def_flat_cert : KernelDefinitions.def_cert =
     }
   end;
 
+(* DefPureGraph (#8158): forall (G:Class), PureGraph(G) <->
+     forall z. z in G -> exists a b. Set a /\ Set b /\ z = (a, b)
+   [WHY] Concentration and flatness speak only about the pairs of a class; without purity a
+   family could hold members that are no pairs ({{0}} is then a family with no pairs, different
+   from the empty family with the same domain and values). Kernel level because DefFamily uses it. *)
+val def_pure_graph_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+    fun hp p = EInject (HP p)
+    fun ex v f = Exis (TyVariable_id (v, TClass)) f
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "DefPureGraph",
+      params = [LVariable_id vG],
+      extra_bound = [LVariable_id vz, LVariable_id va, LVariable_id vb],
+      lhs = fn [G] => hp (TpSymbol ("PureGraph", false, [EInject (HLO (VClass G))]))
+             | _ => raise (excErr "DefPureGraph: arity mismatch"),
+      rhs = fn [G] => (fn [LVariable_id z, LVariable_id a, LVariable_id b] =>
+                         Fora (TyVariable_id (z, TClass))
+                           (hp (TpImpl (hp (TpIn (EVar z, G)),
+                             ex a (ex b (hp (TpAnd (EInject (HPSet (EVar a)),
+                                           hp (TpAnd (EInject (HPSet (EVar b)),
+                                             EInject (HPEq (EVar z, EInject (CHOPair (EVar a, EVar b)))))))))))))
+                        | _ => raise (excErr "DefPureGraph: extra_bound mismatch"))
+             | _ => raise (excErr "DefPureGraph: params mismatch")
+    }
+  end;
+
 (* 3.31 DefFamily:
-   forall (F:Class), (F family) <-> ((F concentrated set values) /\ (F flat proper values)) *)
+   forall (F:Class), (F family) <->
+     ((F concentrated set values) /\ ((F flat proper values) /\ PureGraph(F)))
+   [WHY] PureGraph added (operator 2026-12-05): with it, a family is determined by its domain
+   and its values (thm_family_ext). *)
 val def_family_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -1724,7 +1755,10 @@ val def_family_cert : KernelDefinitions.def_cert =
       rhs = fn [F] => (fn _ =>
         EInject (HP (TpAnd (
           EInject (HPConcentrated F),
-          EInject (HPFlat F)
+          EInject (HP (TpAnd (
+            EInject (HPFlat F),
+            EInject (HP (TpSymbol ("PureGraph", false, [EInject (HLO (VClass F))])))
+          )))
         ))))
        | _ => raise (excErr "DefFamily: params mismatch")
     }

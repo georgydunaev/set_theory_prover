@@ -87,22 +87,8 @@ in
      constrains the represented fibres but admits irrelevant non-pair members; purity is a
      separate hypothesis and is never inferred from ClassFunc. Conservative definition; not yet
      in the catalogue (hidden until its laws are proved). *)
-  val def_pure_graph_cert : KernelDefinitions.def_cert =
-    KernelDefinitions.new_pred_definition {
-      name = "DefPureGraph",
-      params = [LVariable_id vG],
-      extra_bound = [LVariable_id vz, LVariable_id va, LVariable_id vb],
-      lhs = fn [G] => EInject (HP (TpSymbol ("PureGraph", false, [EInject (HLO (VClass G))])))
-             | _ => err "DefPureGraph: arity",
-      rhs = fn [G] => (fn [LVariable_id z, LVariable_id a, LVariable_id b] =>
-                         Fa z (Impl (In (EVar z) G)
-                           (Ex a (Ex b (And (EInject (HPSet (EVar a)))
-                                         (And (EInject (HPSet (EVar b)))
-                                              (Eq (EVar z) (pr (EVar a, EVar b))))))))
-                        | _ => err "DefPureGraph: bound")
-             | _ => err "DefPureGraph: params"
-    }
-
+  (* DefPureGraph (#8158) is a kernel definition (newchecker/06_definitions.ML, def_pure_graph_cert):
+     DefFamily uses it. Purity is never inferred from ClassFunc's other conjuncts. *)
   fun pureGraphP t = EInject (HP (TpSymbol ("PureGraph", false, [EInject (HLO (VClass t))])))
 
   (* #8158 graph extensionality under purity:
@@ -487,12 +473,13 @@ in
     end
 
   (* ================= family extensionality (#8158) =================
-     |- forall F G. Family(F) -> Family(G) -> PureGraph(F) -> PureGraph(G) -> Dom(F) = Dom(G)
+     |- forall F G. Family(F) -> Family(G) -> Dom(F) = Dom(G)
                     -> (forall x. x in Dom(F) -> F(x) = G(x)) -> F = G
      At a point a of the domain the value is a set or a proper class.  Set: concentration gives
      exactly one pair (a, y) in F and F(a) = y.  Proper: flatness makes every second component a
      singleton {c}, and F(a) = U{ s | (a, s) in F } gives (a, {c}) in F iff c in F(a).  Either way
-     the pairs at a are determined by F(a); purity removes members that are no pairs.
+     the pairs at a are determined by F(a); purity (a conjunct of DefFamily since 2026-12-05)
+     removes members that are no pairs.
      [WHY] Dom(F) = Dom(G) is a hypothesis: outside the domain F(x) is V, and a flat family may
      have the value V inside it ({(0, {c}) | c set} against the empty family).  Function and
      class-function extensionality are instances. *)
@@ -655,7 +642,7 @@ in
         val n1 = neg setXa :: g
         val hN = hyp n1 (neg setXa)
         val propX = bwd (properIff Xa) hN
-        val sgB = use (allE (use (use (allE (fwd (unf def_flat_cert [X]) (lift n1 (andE2 famXp))) [a]) (lift n1 aDomX)) propX) [b])
+        val sgB = use (allE (use (use (allE (fwd (unf def_flat_cert [X]) (lift n1 (andE1 (andE2 famXp)))) [a]) (lift n1 aDomX)) propX) [b])
                       (lift n1 thP)
         val (exB, amoB) = eu_parts (fwd (unf def_is_singleton_cert [b]) sgB)
         val cv = DefGen.fresh_var ()
@@ -680,7 +667,7 @@ in
                     let
                       val nY = rw (lift g4 thV) (neg (EInject (HPSet Ya))) (lift g4 hN)
                       val propY = bwd (properIff Ya) nY
-                      val sgS = use (allE (use (use (allE (fwd (unf def_flat_cert [Y]) (lift g4 (andE2 famYp))) [a])
+                      val sgS = use (allE (use (use (allE (fwd (unf def_flat_cert [Y]) (lift g4 (andE1 (andE2 famYp)))) [a])
                                                     (lift g4 aDomY)) propY) [s]) thPairS
                       val (_, amoS) = eu_parts (fwd (unf def_is_singleton_cert [s]) sgS)
                       val u = DefGen.fresh_var ()
@@ -708,8 +695,9 @@ in
       val x = EVar vx
       val valFG = Fa vx (Impl (In x (dom F)) (Eq (app (F, x)) (app (G, x))))
       val domFG = Eq (dom F) (dom G)
-      val gl = [valFG, domFG, pureGraphP G, pureGraphP F, famP G, famP F]
+      val gl = [valFG, domFG, famP G, famP F]
       fun h f = hyp gl f
+      fun pureOf t = andE2 (andE2 (fwd (unf def_family_cert [t]) (h (famP t))))
       val domGF = eqSym (h domFG)
       val valGF =
         let
@@ -725,17 +713,17 @@ in
       val pab = pr (EVar pv, EVar qv)
       val gF = In pab F :: gl
       val toG = impI (family_dir F G (lift gF (h (famP F))) (lift gF (h (famP G)))
-                        (lift gF (h (pureGraphP F))) (lift gF (h (pureGraphP G)))
+                        (lift gF (pureOf F)) (lift gF (pureOf G))
                         (lift gF (h domFG)) (lift gF (h valFG)) (hyp gF (In pab F)))
       val gG = In pab G :: gl
       val toF = impI (family_dir G F (lift gG (h (famP G))) (lift gG (h (famP F)))
-                        (lift gG (h (pureGraphP G))) (lift gG (h (pureGraphP F)))
+                        (lift gG (pureOf G)) (lift gG (pureOf F))
                         (lift gG domGF) (lift gG valGF) (hyp gG (In pab G)))
       val samePQ = allI pv (allI qv (DefGen.iff_intro toG toF))
       val same = allI va (allI vb (allE samePQ [EVar va, EVar vb]))
-      val th = use (use (use (allE thm_pure_graph_ext [F, G]) (h (pureGraphP F))) (h (pureGraphP G))) same
+      val th = use (use (use (allE thm_pure_graph_ext [F, G]) (pureOf F)) (pureOf G)) same
     in
-      allI vF (allI vG (impI (impI (impI (impI (impI (impI th)))))))
+      allI vF (allI vG (impI (impI (impI (impI th)))))
     end
 
   (* gl |- f in Pi(B)  ==>  (f set, f c= Sigma(B), total, single-valued) *)

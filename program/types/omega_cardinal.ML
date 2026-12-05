@@ -807,7 +807,34 @@ local
       val th_np = fwd (lift g4 (allE (Thm.ProperClassDef (LVariable_id vK)) [vof eI x])) (hyp g4 (EInject (HPProper (vof eI x))))
       val th_vset = rw (eqSym (lift g4 th_val)) (Set (vof eI x)) (in_set (lift g4 th_x_om))
       val th_flat = bwd (unf def_flat_cert [eI]) (allI vx (impI (impI (botE (negE th_np th_vset) flat_concl))))
-      val th_fam = bwd (unf def_family_cert [eI]) (andI th_conc th_flat)
+      (* pure: a member of I is (k, k) for some k in omega, a pair of two sets (DefFamily, #8158) *)
+      val th_pure =
+        let
+          val pure_rhs = case concl (unf def_pure_graph_cert [eI]) of EInject (HP (TpIff (_, r))) => r | _ => err "pure"
+          val (zv, zbody) = dest_fora pure_rhs
+          val (_, fmA) = dest_impl zbody
+          val (av, bodyA) = dest_ex fmA
+          val z = EVar zv
+          val gz = [In z eI]
+          val th_ex = andE2 (fwd (kappa_iff eI z) (hyp gz (In z eI)))
+          val kv = DefGen.fresh_var ()
+          val th =
+            exE_as kv th_ex (fn h =>
+              let
+                val g5 = h :: gz
+                val kk = EVar kv
+                val th_k = andE1 (hyp g5 h)
+                val th_eq = andE2 (hyp g5 h)
+                val th_ks = in_set th_k
+                val fmB = case Truth_Expression_subst (mk_tyvar_large_obj TClass kv) Nat.zero av bodyA of
+                              SOME f => f | NONE => err "pure: subst"
+              in
+                exI fmA kk (exI fmB kk (andI th_ks (andI th_ks th_eq)))
+              end)
+        in
+          bwd (unf def_pure_graph_cert [eI]) (allI zv (impI th))
+        end
+      val th_fam = bwd (unf def_family_cert [eI]) (andI th_conc (andI th_flat th_pure))
     in
       bwd (unf def_class_function_cert [eI]) (andI th_fam th_sv)
     end

@@ -163,7 +163,7 @@ F has concentrated set values when, wherever its value is a set, F pairs the poi
 F has flat proper values when, wherever its value is a proper class, everything F pairs the point with is a singleton.
 
 @ DefFamily | 3.31
-A family is a class that has concentrated set values and flat proper values, so that each of its values, set or proper class, is well determined.
+A family is a class that has concentrated set values and flat proper values and whose members are all pairs of two sets, so that each of its values, set or proper class, is well determined, and the family is determined by its domain and its values.
 
 @ DefClassFunction | 3.32
 A class function is a family all of whose values are sets.
