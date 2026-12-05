@@ -1771,7 +1771,7 @@ fun loeb_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (loeb_thm_entry_fm),
   field_opt_comment = SOME (
-      "Not derived: the kernel accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. " ^ sEau ^ (" " ^ gElementOf ^ " {I" ^ gGreekCapSigma ^ gSubscriptOne ^ ", PA, ") ^ sTau ^ ", NBG, MK} is an unspecified elementary metatheory that proves the derivability conditions D1-D3 for the r.e. base theory " ^ sTau ^ (". D3 (formalised " ^ gGreekCapSigma ^ gSubscriptOne ^ "-completeness, " ^ gGreekSmallPsi ^ " " ^ gEmDash ^ gRightwardsArrow ^ " Pr_") ^ sTau ^ ("(" ^ gTopLeftCorner ^ gGreekSmallPsi ^ gTopRightCorner ^ ")) needs " ^ gGreekCapSigma ^ gSubscriptOne ^ "-induction and is not provable in Robinson's Q (H" ^ gLatinSmallAWithAcute ^ "jek & Pudl" ^ gLatinSmallAWithAcute ^ "k 1993; Bezboruah & Shepherdson 1976; Boolos 1993). An informal outline, not connected to the kernel, is in archive/incompleteness_toy_illustration_2026-12-04.ML.")
+      "Not derived: the kernel accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. Stated in " ^ sFau ^ " (since 2026-12-05, #8194; before, in an unspecified elementary metatheory " ^ sEau ^ "): it says that L" ^ gLatinSmallOWithDiaeresis ^ "b's theorem holds for the r.e. base theory " ^ sTau ^ ". It is not a derivation in " ^ sTau ^ " itself: " ^ sTau ^ " has no derivability conditions D1-D3 for Holds(" ^ sTau ^ ", .), and without them the statement read in " ^ sTau ^ " is false in some structure. In the model it is true because replacing every Holds(" ^ sTau ^ ", .) by " ^ gDownTack ^ " maps " ^ sTau ^ "-derivations to " ^ sTau ^ "-derivations (docs/models/mktd1_model.tex). An informal outline, not connected to the kernel, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
     ),
   field_cmd         = loeb_thm_entry_cmd
 };
@@ -1785,7 +1785,7 @@ fun second_incompleteness_thm_entry () : Entry =
   field_yty         = YThm,
   field_data        = DFm (second_incompleteness_thm_entry_fm),
   field_opt_comment = SOME (
-      "Not derived: the kernel accepts this statement as an unchecked postulate of the same name, and it depends on 5.01. It is about the r.e. base theory " ^ sTau ^ " and is stated in the elementary metatheory " ^ sEau ^ " of 5.01; it does not apply to " ^ sFau ^ ", which is not r.e. An informal outline, not connected to the kernel, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
+      "Not derived: the kernel accepts this statement as an unchecked postulate of the same name, and it depends on 5.01. It is about the r.e. base theory " ^ sTau ^ " and is stated in " ^ sFau ^ ", as 5.01 (#8194, 2026-12-05); it does not apply to " ^ sFau ^ ", which is not r.e. An informal outline, not connected to the kernel, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
     ),
   field_cmd         = second_incompleteness_thm_entry_cmd
 };

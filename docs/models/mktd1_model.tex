@@ -343,8 +343,12 @@ $\varepsilon x.\varphi$ denotes $c(\{a\mid a\text{ a set},\ \sem{\varphi}_{\rho[
 this class is nonempty, and $\emptyset$ otherwise. $\iota x.\varphi$ denotes the unique class
 satisfying $\varphi$ if there is one, and $\emptyset$ otherwise.
 \item \textbf{Syntax, read literally.} The carriers of syntax sorts consist of
-syntax trees. Quotation $\q{e}$ denotes the tree $e$; a variable of a syntax
-sort receives a tree from its assignment. Thus an arbitrary expression of
+syntax trees. Quotation $\q{e}$ denotes the tree $e$ in which each free letter of a syntax
+sort is replaced by the tree it is assigned (quasi-quotation; letters of other sorts, such as
+classes and $\mathsf{Bool}$, stay literal); a variable of a syntax sort receives a tree from its
+assignment. This is the kernel's reading: by D1 a letter $\varphi{:}\Fm$ stands bare in a slot of
+$\vdash$ and means its value, and the kernel refuses to substitute inside quotations rather than
+treating such a letter as a different, literal one (operator decision 2026-12-05, GitLab \#8194). Thus an arbitrary expression of
 syntax sort need not denote its own tree. Antiquotation $\aq{u}$ uses the
 expression that $u$ denotes. $\mathsf{FV}$, $\mathsf{IFV}$,
 $\mathsf{CtxIFV}$, $\mathsf{FFI}$ have their syntactic meanings. $\mathsf{eval}(u)$ denotes the
@@ -380,7 +384,7 @@ definition in ZFC, because the classes form the set $\mathcal P(V_\kappa)$.
 $\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FV}$, $\mathsf{CtxFV}$, $\mathsf{Enc}$
 in $e$, including those inside quotations. Under R, the tree denoted by an expression $u$ of
 syntax sort is the literal tree of $u$'s quotations with object-level trees spliced in for
-antiquoted variables; splicing adds no counted node and removes the antiquotation nodes, so the
+antiquoted variables and for free letters of syntax sorts; splicing adds no counted node and removes the antiquotation nodes, so the
 denoted tree $t$ satisfies $m(t)\le m(u)$. Define the value $V(e,\rho)$ by recursion on the pair
 $(m(e),|e|)$ in the lexicographic order, which is well founded:
 \begin{itemize}[nosep]
@@ -426,29 +430,38 @@ $\T$-derivations, and leaves object-level formulas unchanged.
  substitution lemma and the eigenvariable argument, for $\T$ because $\mathsf{ForaL}$ with
  $\sigma$, and $\mathsf{ForaR}$ under the stated freshness condition, derive the instances (the
  formula variable ranges over object-level trees by R).
-\item 4.03 (co-necessitation) holds, but as written it says less than its name: inside the
- quotation of the antecedent, $\Gamma$ and $\varphi$ are not antiquoted, so the quoted statement
- is valid only if every sequent is; the antecedent is false and the schema is vacuously true.
- The intended schema has $\aq{\Gamma}$, $\aq{\varphi}$ there; it also holds under R, by the clause
- for $\Holds(\F,\cdot)$.
+\item 4.03 (co-necessitation) holds under R, by the clause for $\Holds(\F,\cdot)$: by the reading
+ of quotation above, $\Gamma$ and $\varphi$ inside the quotation of the antecedent denote their
+ values, so the antecedent says that $\F$ derives the statement $\Holds(\F,\Gamma\vdash\varphi)$
+ for the given $\Gamma$ and $\varphi$. (Under a literal reading of quotation it would be vacuous;
+ that reading is not used, \#8194.)
 \item 4.04, 4.05: binder definitions, true by the meaning of the binders, under their side
  conditions ($v\ne w$, neither free in $\varphi$).
-\item 5.01 (L\"ob) and 5.02 (second incompleteness) are stated as $\Holds(\E,\dots)$. Read with
- $\E=\F$ they are true: if $\T\vdash\Holds(\T,\varphi)\to\varphi$ then by (ii) $\T\vdash\top\to\varphi$,
+\item 5.01 (L\"ob) and 5.02 (second incompleteness) are stated as $\Holds(\F,\dots)$ (until
+ 2026-12-05 as $\Holds(\E,\dots)$, \#8194; $\E$ has no clause in this model). They are true: if $\T\vdash\Holds(\T,\varphi)\to\varphi$ then by (ii) $\T\vdash\top\to\varphi$,
  so $\T\vdash\varphi$ ($\varphi$ object-level by R); if $\T\vdash\neg\Holds(\T,\bot)$ then by (ii)
- $\T\vdash\neg\top$, so $\T$ is inconsistent. Read with $\E=\T$ they are false: by (i), $\T$ does
+ $\T\vdash\neg\top$, so $\T$ is inconsistent. Read with $\T$ in place of $\F$ they would be false: by (i), $\T$ does
  not derive them, since $\Holds(\T,\cdot)$ may be read as true exactly at
  $\Holds(\T,\bot)\to\bot$ (5.01), or at $\neg\Holds(\T,\bot)$ (5.02). So they do not hold
  for every reading of $\E$, and the reason they hold for $\F$ is (ii), not L\"ob's argument: $\T$
  has no derivability conditions for $\Holds(\T,\cdot)$ (item 1).
-\item 4.06 (class comprehension stated with $\mathsf{Dec}$) and 3.22 (reflective conditional)
- remain: their meaning needs the clause for $\mathsf{Dec}$, which no rule uses.
+\item 4.06 (class comprehension as a schema about $\T$) holds: for an object-level $\varphi$ and an
+ object-level class term $k$ (by R) with $\mathsf{FFI}(k,x,\varphi)$, $\T$ derives the quoted
+ instance by $\mathsf{ComprAx}$, $\mathsf{ForaR}$ and $\mathsf{ForaL}$ with the class term $k$ (object-level, so the guard accepts it), and
+ $\sigma$ identifies $\varphi\llparenthesis k/x\rrparenthesis$ with $\varphi[k/x]$. Its statement uses no
+ $\mathsf{Dec}$ (an earlier version of this article said it did). 3.22, the class conditional,
+ is a definition since D12 (rule $\mathsf{IfDef}$) and is covered with the definitions.
 \end{itemize}
 
 \emph{Implementation.} \code{quant\_inst\_guard} in \code{newchecker/07\_theorems.ML} enforces
 R for instances of class-term variables (\code{VClass\_Expression}): the instance must be a
-variable or a quotation of an object-level class term (added 2026-12-05, not yet run through a
-full load). Instances of formula variables are not yet covered.
+variable or a quotation of an object-level class term (added 2026-12-05; every full load and site export since includes it). Formula variables need no
+check: $\mathsf{ForaL}$ and $\mathsf{ExisR}$ give the quantified variable the sort of the instance,
+and no instance has sort $\Fm$ (the instances are classes, class terms, small objects such as
+contexts and names, and truth values of sort $\mathsf{Bool}$, which need no restriction), so a
+quantifier over $\Fm$ is never instantiated by these rules. Regression tests:
+\code{tests/sml\_slices/slice\_l\_soundness\_report.ML}. Open: whether contexts
+($\mathsf{Ctx}$ instances) need R as well.
 
 \paragraph{The intended model.} $\F$ is the theory of one admissible structure $M$, fixed but
 arbitrary; informally, $M$ is the universe of classes that the axioms are meant to describe.
@@ -465,14 +478,15 @@ literal reading, so $\F$ contains $\Holds(\T,[\,]\vdash\bot)$ only if $\T$ reall
 \subsection{What is proved, and relative to what}\label{sec:relative}
 \begin{enumerate}
 \item \textbf{Soundness (non-reflective part written, Section~\ref{sec:soundness-nonrefl}; the
-reflective part under restriction R in Section~\ref{sec:semantics}; R in the kernel and the
-postulated schemata remain, GitLab \#8161).} Every derivable statement holds in every admissible
+reflective part under restriction R in Section~\ref{sec:semantics}; R is enforced in the kernel; open:
+whether contexts need R, GitLab \#8161).} Every derivable statement holds in every admissible
 structure. The proof is an induction on derivations in an ordinary metatheory (ZFC is enough).
 Two cases are immediate from the definitions: a derivation in $\T$ is, by part 4, exactly what
 makes a statement about $\T$ hold; and $\mathsf{Omnis}$ and $\mathsf{Credo}$ are sound by the
-literal reading of $\Holds$. For the postulated schemata 4.01--4.06 and the statements 5.01 and
-5.02 it must be checked that they hold under that reading; whether 5.01 and 5.02 then express
-L\"ob's and G\"odel's theorems depends on which axioms about $\Holds$ belong to $\T$ (today none).
+literal reading of $\Holds$. The postulated schemata 4.01--4.05 and the statements 5.01 and 5.02
+hold under that reading, and so does 4.06 (Section~\ref{sec:semantics}, ``The postulated
+schemata under R''). 5.01 and 5.02 are stated in $\F$: they say that L\"ob's and G\"odel's theorems hold for
+$\T$, not that $\T$ derives them, which would need axioms about $\Holds(\T,\cdot)$ in $\T$ (today none).
 \item \textbf{The axioms hold in the proposed structure (checked on paper below; the
 reflective part is item 1 and GitLab \#8161).} Work in ZFC. Let $\kappa$ be an
 inaccessible cardinal such that the inaccessible cardinals below $\kappa$ are unbounded in

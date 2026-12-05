@@ -15,7 +15,7 @@ In `program/types/typetheory.ML` (`Small_Ind_p`) and `program/newchecker/02_glob
 1. **`Wau` (`EVar vW`)**: An arbitrary theory variable of type `TTheory` (`OpTheory`).
 2. **`Tau` (`EInject (HI IpTau)`)**: The recursively enumerable (`r.e.`) base theory of classes of `MKTD1-system`.
 3. **`Fau` (`EInject (HI IpFau)`)**: The non-r.e. theory of the intended model (a complete extension of `Tau`; its witness constants denote classes of the model), admitting reflection and negation completeness (`3.72` through `3.75`).
-4. **`Eau` (`EInject (HI IpEau)`)**: An unspecified elementary metatheory selected from `{I Sigma_1, PA, Tau, NBG, MK}` capable of proving the Hilbert-Bernays-Loeb derivability conditions `D1`, `D2`, and `D3` (specifically `Sigma_1`-completeness `D3`, which requires `Sigma_1`-induction and fails in Robinson's arithmetic `Q`).
+4. **`Eau` (`EInject (HI IpEau)`)**: An unspecified elementary metatheory selected from `{I Sigma_1, PA, Tau, NBG, MK}` capable of proving the Hilbert-Bernays-Loeb derivability conditions `D1`, `D2`, and `D3` (specifically `Sigma_1`-completeness `D3`, which requires `Sigma_1`-induction and fails in Robinson's arithmetic `Q`). Since 2026-12-05 no entry uses it: 5.01 and 5.02 are stated in `Fau` (#8194, docs/decisions.txt "loeb-in-f").
 
 ### 1.2 Statement Reflection (`ApStmt` and `TpHolds`)
 
@@ -195,7 +195,7 @@ section 4.2 is the intended proof, not a checked one.
 ### 4.1 `5.01 thm_loeb` (`loeb_thm_entry_fm`, `foundations.ML:6806-6825`, `entries.ML:1405-1416`)
 
 - **Registry Name**: `"thm_loeb"`
-- **Metatheory**: `Eau` (`\mathcal{E} \in \{\mathrm{I}\Sigma_1, \mathrm{PA}, \mathcal{T}, \mathrm{NBG}, \mathrm{MK}\}`)
+- **Theory of the statement**: `Fau` since 2026-12-05 (#8194; before: `Eau`, `\mathcal{E} \in \{\mathrm{I}\Sigma_1, \mathrm{PA}, \mathcal{T}, \mathrm{NBG}, \mathrm{MK}\}`)
 - **Object Theory**: `Tau` (`\mathcal{T}`, recursively enumerable base theory of classes)
 - **AST Construction (`foundations.ML:6806-6825`)**:
   For `efphi = EVar vphi : Truth.Expression expression` quantified by `Fora (TyVariable_id (vphi, TFm))`:
@@ -206,8 +206,8 @@ section 4.2 is the intended proof, not a checked one.
   5. `f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002))` (`<(Tau, [] |- (<(Tau, [] |- [|phi|])> implies [|phi|]))>`)
   6. `f004 = Holds (Stmt_Expression Tau ectx efphi)` (`<(Tau, [] |- [|phi|])>`)
   7. `f005 = Impl f003 f004`
-  8. `f006 = Holds (Stmt_Expression Eau ectx (Fm_EQuote f005))`
-- **Formal Derivation Structure in `Eau`**:
+  8. `f006 = Holds (Stmt_Expression Fau ectx (Fm_EQuote f005))`
+- **Classical derivation in an elementary metatheory `Eau`** (informal background; not how the entry is justified in the model, which uses `Fau`):
   Requires the three Hilbert-Bernays-Loeb (HBL) derivability conditions for the `r.e.` theory `Tau` inside `Eau`:
   - **D1 (Internalized Necessitation)**: From `Tau, [] |- psi`, `Eau` proves `<(Tau, [] |- psi)>`.
   - **D2 (Internalized Distribution / Modus Ponens)**: `Eau` proves that `<(Tau, [] |- (psi_1 implies psi_2))>` and `<(Tau, [] |- psi_1)>` imply `<(Tau, [] |- psi_2)>`.
@@ -225,7 +225,7 @@ section 4.2 is the intended proof, not a checked one.
   3. `f003 = Holds (Stmt_Expression Tau ectx (Fm_EQuote f002))` (`<(Tau, [] |- not <(Tau, [] |- Bot)>)>`)
   4. `f004 = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot))` (`<(Tau, [] |- Bot)>`)
   5. `f005 = Impl (Neg f004) (Neg f003)` (`(not <(Tau, [] |- Bot)>) implies (not <(Tau, [] |- not <(Tau, [] |- Bot)>)>)`)
-  6. `f006 = Holds (Stmt_Expression Eau ectx (Fm_EQuote f005))`
+  6. `f006 = Holds (Stmt_Expression Fau ectx (Fm_EQuote f005))`
 - **Formal Derivation Structure from `5.01 thm_loeb`**:
   1. Instantiate `5.01 thm_loeb` (`forall (phi : Fm), ...`) at `phi := Fm_EQuote Bot` using `ForaL` / `inst` inside `Eau`:
      `Eau, [] |- (<(Tau, [] |- (<(Tau, [] |- Bot)> implies Bot))> implies <(Tau, [] |- Bot)>)`.

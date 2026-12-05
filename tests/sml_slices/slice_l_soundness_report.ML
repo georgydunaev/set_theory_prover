@@ -10,6 +10,10 @@
   correct uses of the same rules must still be accepted. Also (#8111): rank-0 substitution under
   an antiquotation refuses instead of silently doing nothing.
 
+  Restriction R (#8161, 2026-12-05): an instance of a class-term variable must be a variable or a
+  quotation of an object-level class term. (Formula variables cannot be instantiated by ForaL or
+  ExisR at all: no instance has sort Fm.)
+
   Run from the repository root:
     poly -q --maxheap 2000 --use tests/sml_slices/slice_l_soundness_report.ML </dev/null
 **)
@@ -36,6 +40,10 @@ struct
   val top = EInject (HP TpTop)
   val x = EVar vx
   val y = EVar vy
+  (* restriction R (#8161): instances of a class-term variable (sort Class.Expression) *)
+  fun cexpr u = EInject (HLO (VClass_Expression u))
+  val holdsF = EInject (HP (TpHolds (EInject (HA (ApStmt (EInject (HI IpFau), c0, Fm_EQuote top))))))
+  val reflective_class = EInject (HC (CpKappa (ClassBound vx holdsF)))
 
   val reject = [
     ("report step 2: ForaR (x : Set) with the eigenvariable y in the context [y = 0]",
@@ -44,7 +52,11 @@ struct
      fn () => Thm.ForaL (Fm_EQuote (eqf (x, emp))) (EInject (HLO (VDec (emp, TSet)))) vx
                 (Thm.Ident Fau (eqf (x, emp)))),
     ("report: ExisR with VDec (0, Void) inhabits Void",
-     fn () => Thm.ExisR (Fm_EQuote top) (EInject (HLO (VDec (emp, hugf UVoid)))) vx (Thm.A13 c0))
+     fn () => Thm.ExisR (Fm_EQuote top) (EInject (HLO (VDec (emp, hugf UVoid)))) vx (Thm.A13 c0)),
+    ("restriction R: ExisR instantiating a class-term variable with <{x | Holds(F, [] |- T)}>",
+     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EInject (HQuote reflective_class))) vx (Thm.A13 c0)),
+    ("restriction R: ExisR instantiating a class-term variable with an antiquotation",
+     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EAnti (EVar vy))) vx (Thm.A13 c0))
   ]
 
   val accept = [
@@ -56,7 +68,11 @@ struct
                 (Thm.ImplR (Thm.Ident Fau (eqf (y, emp))))),
     ("ForaL instantiating x with the class 0",
      fn () => Thm.ForaL (Fm_EQuote (eqf (x, emp))) (EInject (HLO (VClass emp))) vx
-                (Thm.Ident Fau (eqf (emp, emp))))
+                (Thm.Ident Fau (eqf (emp, emp)))),
+    ("restriction R: ExisR instantiating a class-term variable with the object-level <0>",
+     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EInject (HQuote emp))) vx (Thm.A13 c0)),
+    ("restriction R: ExisR instantiating a class-term variable with a variable",
+     fn () => Thm.ExisR (Fm_EQuote top) (cexpr (EVar vy)) vx (Thm.A13 c0))
   ]
 
   (* #8111: rank-0 substitution must refuse when the variable occurs under an antiquotation,

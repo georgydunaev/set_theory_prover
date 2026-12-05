@@ -2558,7 +2558,11 @@ fun loeb_thm_entry_fm () : Truth.Expression =
         val f003 = Holds (Stmt_Expression Tau ectx (f002))
         val f004 = Holds (Stmt_Expression Tau ectx (FAntiquote efphi))
         val f005 = Impl f003 f004
-        val f006 = Holds (Stmt_Expression Eau ectx (f005))
+        (* [WHY] #8194, 2026-12-05: stated in F, not in the parameter E. E has no clause in the
+           model (docs/models/mktd1_model.tex), and read as T the statement is false, since T has
+           no derivability conditions for Holds(T, .). In F it is true: it says that Loeb's
+           theorem holds for T. *)
+        val f006 = Holds (Stmt_Expression Fau ectx (f005))
       in
         f006
       end
@@ -2575,7 +2579,8 @@ fun second_incompleteness_thm_entry_fm () : Truth.Expression =
     val f003 = Holds (Stmt_Expression Tau ectx (f002))
     val f004 = Holds (Stmt_Expression Tau ectx (Bot) )
     val f005 = Impl (Neg f004) (Neg f003)
-    val f006 = Holds (Stmt_Expression Eau ectx (f005))
+    (* [WHY] #8194, 2026-12-05: stated in F, as 5.01. *)
+    val f006 = Holds (Stmt_Expression Fau ectx (f005))
   in
     f006
   end;
@@ -2608,7 +2613,7 @@ fun example_Loeb () = (
         val f004 = Holds (Stmt_Expression Tau ectx (FAntiquote efphi)) ; (*(CMetaTruth_Expression tphi)*)
         val f005 = Impl f003 f004;
 
-        val f006 = Holds (Stmt_Expression Eau ectx (f005));
+        val f006 = Holds (Stmt_Expression Fau ectx (f005));
       in
         f006
       end
@@ -2637,7 +2642,7 @@ fun example_SecondIncompleteness () = (
     val f003 = Holds (Stmt_Expression Tau ectx (f002));
     val f004 = Holds (Stmt_Expression Tau ectx (Bot) );
     val f005 = Impl (Neg f004) (Neg f003);
-    val f006 = Holds (Stmt_Expression Eau ectx (f005));
+    val f006 = Holds (Stmt_Expression Fau ectx (f005));
 
     val _ = newsubsection_adv YThm (
       sGoedel^"'s second incompleteness theorem"

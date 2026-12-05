@@ -61,7 +61,7 @@ Known architectural debt (tracked in GitLab):
 |---|---|---|
 | `IpTau` | 𝘛 | the base theory: consistent, recursively axiomatizable |
 | `IpFau` | 𝘍 | the theory of the intended model M (all statements true in M; M is defined below): a complete extension of 𝘛; not recursively axiomatizable |
-| `IpEau` | 𝘌 | an unspecified elementary metatheory 𝘌 ∈ {IΣ₁, PA, 𝘛, NBG, MK}; strong enough for the Hilbert–Bernays–Löb conditions, so **not** Robinson's Q |
+| `IpEau` | 𝘌 | an unspecified elementary metatheory 𝘌 ∈ {IΣ₁, PA, 𝘛, NBG, MK}; strong enough for the Hilbert–Bernays–Löb conditions, so **not** Robinson's Q. No entry uses it since 2026-12-05: 5.01 and 5.02 are stated in 𝘍 (decisions.txt, "loeb-in-f"; 𝘌 has no clause in the model) |
 | `IpWau` | 𝘞 | an arbitrary MKTD1 theory (a parameter) |
 
 **The intended model, and what is assumed and proved about it** (details:
