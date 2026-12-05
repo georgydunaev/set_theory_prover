@@ -1,0 +1,13 @@
+Title: Reserve projection constant names at signature boundaries
+Status: implemented locally; validation in progress; not filed in an external tracker
+Priority: P1
+Sources: program/dependent_typechecker.ML; tests/sml_slices/slice_p_mktd2_contexts.ML
+
+Problem and evidence
+A declaration fst(n:Nat):Nat=n (and snd) was accepted, but applying its constant to 0 reduced to Fst(0) (or Snd(0)), which the checker rejects. This is a subject-reduction defect at an accepted declaration boundary, not a proof of False.
+
+Resolution / acceptance criteria
+Reject fst/snd as top-level declarations and caller-supplied signature names; retain local variable binders and checking-directed projection shorthand. Document the invariant.
+
+Validation
+38/38 context checks pass, including 18 new tests covering both names, all declaration forms, public checker entry points, telescope diagnostics, local binders and reduction of the legitimate shorthand.

@@ -33,7 +33,7 @@ InT  [extension: Theories as part of the language, and Holds]
   Recheck: none yet
   Self:    none yet
   Tests:   slices z
-  Library: entries.ML
+  Library: entries.ML, entry_proofs.ML
 IfTrueAx  [extension: Conditionals]
   Lean:    none yet
   Recheck: none yet
@@ -80,7 +80,7 @@ Weakening  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
   Recheck: none yet
   Self:    none yet
-  Tests:   slices n
+  Tests:   slices n, z
   Library: none
 Weak  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
@@ -242,7 +242,7 @@ ImplR  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.impR
   Recheck: none yet
   Self:    none yet
-  Tests:   slices aa, ao, d, f, h, l, v
+  Tests:   slices aa, ao, d, f, h, l, v, z
   Library: def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 NegL  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.negL
@@ -261,13 +261,13 @@ ForaL  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, f, g, h, l, n
-  Library: entry_proofs.ML, universe_definitions.ML
+  Library: entries.ML, entry_proofs.ML, universe_definitions.ML
 ExisR  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.exR
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, l
-  Library: eq_subst.ML, foundations.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
+  Library: entries.ML, eq_subst.ML, foundations.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
 ForaR  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.allR
   Recheck: none yet

@@ -21,7 +21,37 @@ struct
     App (App (App (App (capture, Var "x"), Var "x"), Refl (Var "x")), Var "y")))
   val falseTy = Pi ("x", TClass, Pi ("y", TClass, Id (TClass, Var "y", Var "x")))
   val natCtx = [("p", Id (TNat, Var "a", NatLit 0)), ("a", TNat)]
-  val results = [
+  val projectionResults = List.concat (List.map (fn name =>
+    let
+      val fnTy = Pi ("n", TNat, TNat)
+      val forgedCtx = [(name, fnTy)]
+      val product = Sigma ("n", TNat, TNat)
+      val projectionTy = Pi ("p", product, TNat)
+      val applied = App (Lam ("f", projectionTy,
+        App (Var "f", Pair (NatLit 2, NatLit 3))), Const name)
+      val expected = NatLit (if name = "fst" then 2 else 3)
+    in [
+      (name ^ " function declaration rejected", rejects (fn () => ignore
+        (checkDecl [] (FunDecl (name, [("n", TNat)], TNat, Var "n"))))),
+      (name ^ " value declaration rejected", rejects (fn () => ignore
+        (checkDecl [] (ValDecl (name, TNat, NatLit 0))))),
+      (name ^ " type declaration rejected", rejects (fn () => ignore
+        (checkDecl [] (TypeDecl (name, [], TNat))))),
+      (name ^ " forged signature rejected by infer", rejects (fn () => ignore
+        (infer forgedCtx (App (Const name, NatLit 0))))),
+      (name ^ " forged signature rejected by check", rejects (fn () =>
+        check forgedCtx (App (Const name, NatLit 0)) TNat)),
+      (name ^ " forged signature rejected by sortOf", rejects (fn () => ignore
+        (sortOf forgedCtx TNat))),
+      (name ^ " telescope reports collision", not (null (illFormedContextEntries forgedCtx))),
+      (name ^ " local binder remains legal",
+        (check [] (Lam (name, TNat, Var name)) fnTy; true)),
+      (name ^ " shorthand remains typed and computes",
+        (check [] applied TNat;
+         DependentEval.eval [] applied = expected andalso
+         (check [] (DependentEval.eval [] applied) TNat; true)))
+    ] end) ["fst", "snd"])
+  val results = projectionResults @ [
     ("a local binder is not a constant", rejects (fn () => ignore (infer [] localConst))),
     ("an actual signature constant survives shadowing",
       infer [("V", TClass)] (App (Lam ("V", TNat, Const "V"), NatLit 0)) = TClass),

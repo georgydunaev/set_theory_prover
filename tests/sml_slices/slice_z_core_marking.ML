@@ -16,6 +16,8 @@ struct
   val cond = "Conditionals"
   val theo = "Theories as part of the language, and Holds"
   val verum = Thm.A13 ctx0
+  val reflected = Thm.Omnis verum
+  val nestedReflected = Thm.ImplR (Thm.Weakening (hp TpTop) reflected)
   val ifax = Thm.IfTrueAx (mem vx va) (EVar vA) (EVar vB)
   val checks = [
     ("A13 is core", exts verum = []),
@@ -29,8 +31,14 @@ struct
     ("IfDef refuses a member variable that is free in the condition",
        (ignore (Thm.IfDef (mem vz va) (EVar vA) (EVar vB) vz); false) handle _ => true),
     ("Omnis is a reflection rule", exts (Thm.Omnis verum) = [refl]),
-    (* [WHY] #8195: InT is quarantined; restore the extension check when it is lifted. *)
-    ("InT is quarantined (#8195)", (ignore (Thm.InT verum); false) handle _ => true),
+    (* [WHY] #8195 permits plain T-derivations, while reflection cannot be
+       imported into T. Check both the positive case and the guard. *)
+    ("InT accepts a plain derivation and records its extension",
+       exts (Thm.InT verum) = [theo]),
+    ("InT rejects a reflected derivation",
+       (ignore (Thm.InT reflected); false) handle _ => true),
+    ("InT rejects reflection below a logical rule",
+       (ignore (Thm.InT nestedReflected); false) handle _ => true),
     ("extensions of sub-proofs are collected, outermost first", exts (Thm.Omnis ifax) = [refl, cond]),
     ("each extension is listed once", exts (Thm.Omnis (Thm.Omnis ifax)) = [refl, cond]),
     ("CardLessOrderAx, not yet derived, is not core",

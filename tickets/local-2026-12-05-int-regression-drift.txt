@@ -1,0 +1,13 @@
+Title: Align InT regression tests with guarded core marking
+Status: implemented locally; validation in progress; not filed in an external tracker
+Priority: P2
+Sources: tests/sml_slices/slice_z_core_marking.ML; docs/EVIDENCE_REGISTER.txt
+
+Problem and evidence
+The gate still required all InT uses to be quarantined, while the implementation permits plain proofs and recursively excludes reflective proofs. This stale test both fails valid behavior and misses the recursive boundary.
+
+Resolution / acceptance criteria
+Accept the plain verum control; reject direct Omnis and an Omnis proof nested through weakening and implication introduction. Construct adversarial proofs before rejection handlers. Regenerate the evidence register.
+
+Validation
+15/15 core-marking checks pass. Full gate validation is recorded separately.

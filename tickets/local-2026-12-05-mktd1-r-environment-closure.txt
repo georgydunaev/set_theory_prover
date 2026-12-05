@@ -1,0 +1,60 @@
+Title: Close restriction R under let and explicit substitution in the model
+Status: implemented locally; untested at user request; not filed in GitLab
+Priority: P1
+Kind: missing semantic closure case; no derivation of contradiction claimed
+Reviewed revision: e04a4b1d8002f8d709a4d54077c763f1df1924ea
+Sources: docs/models/mktd1_model.tex:127-129, 145-157, 372-402, 656-705
+Related: #8161, local-2026-12-03-reflective-model-well-foundedness.md
+The parent identifier comes from a local snapshot; live status is unavailable.
+
+Problem
+The expression grammar permits explicit let and substitution with object
+arguments. Restriction R constrains syntax-variable assignments and explicitly
+guards ForaL/ExisR instances. Stage 2 then claims a value for every expression
+by recursion on (number of reflective nodes, expression size), but supplies
+no let/substitution case establishing that the updated assignment still
+satisfies R. A quotation can itself denote a reflective tree.
+
+Evidence / boundary case to settle
+Let r be the class term {z | H and H and H}, where
+H = Holds(F, [] |- <Top>). Consider the grammar-level expression
+  let x = <r> in eval(x)
+with x a class-expression variable. The initial assignment can satisfy R,
+but evaluating the body with x assigned r does not: r is reflective.
+Rejecting such a binding would repair this case, but the article must
+state and justify that restriction for this constructor, not just for
+quantifier instantiation.
+
+The claimed node bound also needs attention when a let body duplicates
+the code: let x=<r> in <pair([[x]],[[x]]) denotes pair(r,r).
+With the article's count, the input has three Holds plus two antiquotation
+nodes, whereas the output has six Holds nodes. Thus the stated bound
+m(denoted tree) <= m(input) does not follow for unrestricted such bindings.
+This is a schematic example in the article's expression language, not an
+assertion that a corresponding kernel proof is accepted.
+
+Requested change
+Define the admissible-expression fragment, including let, explicit
+substitution, nested quotation and antiquotation, and prove preservation
+of R by every environment update. Either disallow reflective syntax values
+in these bindings, or replace the induction measure/construction with one
+that handles them. Relate the resulting restriction to concrete AST guards.
+
+Acceptance criteria
+- Give an explicit admitted/rejected status and typing for both examples.
+- Include let and substitution cases in the well-definedness argument.
+- Every use of evaluation under an updated assignment proves it admissible.
+- Limit the relative-consistency claim to the fragment actually constructed.
+- Treat this as a focused follow-up to #8161 rather than a new general
+  soundness programme; do not claim a kernel inconsistency without a proof.
+
+Implementation — 2026-12-05
+Defined the restricted L_R expression fragment and inductive code
+certificates, supplied the environment-closure lemma and let/substitution
+semantic cases, and classified both reported reflective bindings as outside
+the fragment. Limited the consistency argument accordingly and identified
+the gap between quantifier guards and a kernel-wide admissibility checker.
+Full kernel correspondence remains the broader #8161 programme.
+
+No tests, executable probes, builds or kernel gates were run for this change.
+Earlier review evidence above is historical, not validation of this edit.

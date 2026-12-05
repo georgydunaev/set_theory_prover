@@ -1,0 +1,13 @@
+Title: Label historical ODL examples accurately and repair their fixture test
+Status: implemented locally; validation in progress; not filed in an external tracker
+Priority: P2
+Sources: examples/verified_theorems.odl; tests/test_verified_theorems.py
+
+Problem and evidence
+The historical ODL file claimed all proof programs were verified despite obsolete aliases and axiom names. Its existence test expected a lowercase identifier absent from the file, and did not verify these declarations.
+
+Resolution / acceptance criteria
+Mark the file historical and unverified as a current module; point to the checked ML records. Test actual case-sensitive declaration names and require the disclaimer.
+
+Validation
+All 6 verified-theorem tests pass. The ML check accepts 42 historical records: 29 derived records and 13 separately classified definition/axiom witnesses. This does not certify the historical ODL module.

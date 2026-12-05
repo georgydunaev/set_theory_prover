@@ -366,8 +366,8 @@ axiomatisable.
 \paragraph{Well-definedness: a construction under restriction R.}
 The clauses above are circular as they stand: an expression of syntax sort need not denote a
 subtree of itself, and a variable of syntax sort may be assigned a tree that again contains
-$\Holds$ or $\mathsf{eval}$. The following construction removes the circularity under one
-restriction on assignments and instances (GitLab \#8161).
+$\Holds$ or $\mathsf{eval}$. The following construction addresses circularity for an explicitly restricted
+expression fragment and its admissible assignments (GitLab \#8161).
 
 \emph{Restriction R.} A variable of a syntax sort $\Expr{s}$ ranges over \emph{object-level}
 trees ($\Fm_0$ and the object-level class terms of the subsection ``Object-level and reflective formulas''), and an
@@ -376,30 +376,105 @@ tree; a sufficient syntactic condition is that $o$ is a variable or a quotation 
 object-level. Variables of sort $\mathsf{Bool}$ range over $\{0,1\}$ and need no restriction: a
 reflective formula has a truth value like any other.
 
-\emph{Stage 1.} For object-level trees, the value under an assignment is Tarski's truth and
-denotation in $M$, defined by structural recursion; for the structure of item~2 below this is a
-definition in ZFC, because the classes form the set $\mathcal P(V_\kappa)$.
+\paragraph{Admissible expressions and environment closure.}
+R is an assignment condition, not by itself a grammar restriction. The
+following construction concerns a restricted fragment $\mathcal L_R$ of the
+raw language. Its syntax-valued expressions are variables, finite literal
+quotation templates, finite context lists, conditionals, and the guarded
+bindings described below. A template can contain reflective formulas and
+nested literal quotations, but every splice is a syntax variable with an
+R-assignment or a literal quotation of an object-level tree. Splices do not
+execute arbitrary syntax-producing programs. Evaluation may return a class
+or a truth value; evaluation returning syntax, and arbitrary computed
+antiquotation, are outside this fragment. Every subexpression and every
+literal template must obey these restrictions recursively. Defined symbols
+are expanded through their finite acyclic definitions before measuring an
+expression. This restriction does not identify the entire raw sort tower
+with the class-term, formula and context code carriers used here.
 
-\emph{Stage 2.} Let $m(e)$ count the nodes $\Holds$, $\mathsf{eval}$, antiquotation,
-$\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FV}$, $\mathsf{CtxFV}$, $\mathsf{Enc}$
-in $e$, including those inside quotations. Under R, the tree denoted by an expression $u$ of
-syntax sort is the literal tree of $u$'s quotations with object-level trees spliced in for
-antiquoted variables and for free letters of syntax sorts; splicing adds no counted node and removes the antiquotation nodes, so the
-denoted tree $t$ satisfies $m(t)\le m(u)$. Define the value $V(e,\rho)$ by recursion on the pair
-$(m(e),|e|)$ in the lexicographic order, which is well founded:
+For an update $x:=o$, require that the value of $o$ have the declared sort
+of $x$. If $x$ is a syntax variable, additionally require an object-level
+code certificate: $o$ is an R-variable, a literal object-level quotation,
+a context list of such codes, a conditional with certified branches, or a
+let of certified codes with a certified body. This is an inductively defined
+syntactic condition, not an appeal to the evaluation being constructed.
+For contexts, ``object-level'' means that every formula entry is object-level.
+A class or Boolean variable needs only its ordinary typed value; in a
+quotation its occurrences remain literal and do not splice reflective code.
+
+A let $\mathsf{let}\ x=o\ \mathsf{in}\ e$ belongs to $\mathcal L_R$ only
+with this update condition and an admissible body under the declaration of
+$x$. An explicit substitution is admitted here only with an object-level
+replacement (or certified object-level code at a syntax sort) and where the
+capture-avoiding substitution operation is defined; in particular it cannot
+cross a quotation containing a free occurrence of the substituted variable.
+It is interpreted by that substitution. These are restrictions of the model
+fragment, not new claims about kernel rejection of every other raw term.
+
+\emph{Closure lemma.} If $\rho$ is an R-assignment and an admitted binding
+has value $a$ for its right side, then $\rho[x:=a]$ is an R-assignment.
+For a syntax variable, induction on the code certificate proves that $a$
+is an object-level tree: variables use R, literals and lists use their
+formation conditions, a conditional selects a certified branch, and a let
+uses the induction hypothesis first for its binding and then for its body.
+For a class or Boolean variable the typed-value condition suffices and
+all syntax assignments are unchanged. Renaming a binder fresh before
+substitution preserves these conditions. Thus every environment update used
+in this fragment preserves R, including the updates inside nested bindings.
+
+\emph{Boundary examples.} Put $H=\Holds(\F,[\,]\vdash\q{\top})$ and
+$r=\{z\mid H\wedge H\wedge H\}$. In the raw grammar, $\q r$ is class-term
+code, so a let binding it to a class-expression variable $x$ is sort-correct.
+Nevertheless both $\mathsf{let}\ x=\q r\ \mathsf{in}\ \mathsf{eval}(x)$
+and $\mathsf{let}\ x=\q r\ \mathsf{in}\ \q{\mathsf{pair}(\aq x,\aq x)}$
+are excluded from $\mathcal L_R$: the right side is not object-level code.
+Their raw result sorts are respectively class and class-term code. Without
+this exclusion, the latter expression has three $\Holds$ and two
+antiquotation nodes, but denotes a tree with six $\Holds$ nodes. In contrast,
+$\mathsf{let}\ x=\q{\emptyset}\ \mathsf{in}\ \mathsf{eval}(x)$ is admitted.
+Nested literal quotations do not waive the binding or splice restrictions.
+
+\emph{Stage 1.} Object-level trees have their usual Tarski truth and
+denotation, by structural recursion in the set-sized structure described
+below. Substitution of an object-level tree for an admissible code splice
+introduces no reflective node.
+
+\emph{Stage 2.} Count the nodes $\Holds$, $\mathsf{eval}$, antiquotation,
+$\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FV}$,
+$\mathsf{CtxFV}$ and $\mathsf{Enc}$, including those inside quotations;
+write the count as $m(e)$. The code grammar and the closure lemma give
+$m(t)\leq m(u)$ whenever an admissible syntax expression $u$ denotes $t$:
+variables contribute object-level trees, literal templates only splice such
+trees, conditionals select one branch, and guarded lets evaluate their body
+under an R-assignment. The permitted explicit substitutions introduce no
+counted nodes. Lists add the counts of their entries. This structural
+argument applies inside nested literal templates as well.
+
+Define $V(e,\rho)$ by well-founded recursion on $(m(e),|e|)$:
 \begin{itemize}[nosep]
-\item connectives, quantifiers over classes or $\mathsf{Bool}$, comprehension, $\varepsilon$,
- defined symbols: from the values of the immediate subexpressions (same $m$ or smaller, smaller
- size); a quantifier over a syntax sort ranges over the object-level trees, by R;
-\item $\mathsf{eval}(u)$: $V(t,\rho)$ for the tree $t$ that $u$ denotes; $m(t)\le m(u)<m(\mathsf{eval}(u))$;
-\item $\Holds(\F,\Gamma\vdash\varphi)$: $1$ iff $\bigwedge\Gamma\to\varphi$ has value $1$ under
- every R-assignment, for the denoted trees, whose $m$ is below $m$ of the $\Holds$ node;
-\item $\Holds(\T,S)$: derivability of the denoted statement in the calculus of $\T$, a property
- of finite trees defined by recursion on derivations, which does not consult $V$;
-\item $\mathsf{FV}$, $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FFI}$, $\mathsf{Enc}$: syntactic
- functions of the denoted trees (trees are finite and coded in $V_\omega$).
+\item Ordinary constructors use immediate subexpressions. Quantifiers over
+ syntax range over object-level trees (or their finite context lists).
+\item A let first evaluates its right side, then its body under the updated
+ assignment. Both are smaller subexpressions; the closure lemma makes the
+ second recursive call legitimate. An admitted explicit substitution uses
+ its body under the typed updated assignment, by the capture-avoiding
+ substitution lemma; the quotation restriction is essential to that lemma.
+\item Quotation and admissible splicing construct finite trees as above.
+ For $\mathsf{eval}(u)$, evaluating the denoted tree $t$ decreases the first
+ coordinate: $m(t)\leq m(u)<m(\mathsf{eval}(u))$.
+\item $\Holds(\F,\Gamma\vdash\varphi)$ uses validity of the denoted
+ formulas under all R-assignments. Each evaluated formula has smaller
+ reflective count than this enclosing $\Holds$ expression. Boolean
+ combination of their values does not require constructing a larger input.
+\item $\Holds(\T,S)$ consults derivability of the denoted statement in
+ the restricted calculus of $\T$, independently of $V$.
+\item The free-variable, freeness and encoding operations act on finite
+ denoted trees; they do not evaluate those trees.
 \end{itemize}
-So, under R, every expression has a value, and $\F=\mathrm{Th}(M)$ is well defined.
+Thus every admitted expression has a value. Here $\F=\mathrm{Th}(M)$
+means the theory of this fragment, not a theory of all raw expressions.
+Closure of the full implementation under these conditions has not been
+established by this construction.
 
 \emph{Without R it fails.} If a syntax variable $\psi$ may be assigned the tree
 $L=\neg\Holds(\F,[\,]\vdash\psi)$, the clause for $\Holds(\F,\cdot)$ makes the value of $L$
@@ -407,7 +482,7 @@ depend on the values of all trees, $L$ among them; the recursion above has no me
 decrease, and whether some other semantics (a Kripke-style fixed point, for instance) suits
 the rules is open.
 
-\emph{Soundness of the reflective rules under R} (the full induction is
+\emph{Soundness of the reflective rules in the admissible fragment} (the full induction is
 Section~\ref{sec:soundness-refl}; in short:) First the non-reflective induction for derivations without
 $\mathsf{Omnis}$ and $\mathsf{Credo}$: every $\T$-derivable statement is valid. Then the full
 induction: $\mathsf{Omnis}$ from a derivation of $(\F,\Gamma\vdash\varphi)$ gives
@@ -464,6 +539,15 @@ instance of it must be a variable or a literal list of variables and quotations 
 formulas (same function, 2026-12-05). Regression tests:
 \code{tests/sml\_slices/slice\_l\_soundness\_report.ML}.
 
+The guards just described check quantifier instances. The kernel's
+$\mathsf{SigmaAx}$/$\mathsf{ZetaAx}$ interfaces take class-term replacements;
+object-level classification is recorded by the checks in
+\code{newchecker/07\_theorems.ML}. These facts do not constitute a recursive
+admissibility check for every raw let, substitution or syntax-valued evaluation.
+The extra restrictions defining $\mathcal L_R$ above are therefore explicit
+hypotheses of the paper argument. A kernel-wide correspondence remains work
+under \#8161, and is not established by the quantifier guards alone.
+
 \paragraph{The intended model.} $\F$ is the theory of one admissible structure $M$, fixed but
 arbitrary; informally, $M$ is the universe of classes that the axioms are meant to describe.
 The proposed soundness theorem would say that every derivable statement
@@ -479,8 +563,7 @@ literal reading, so $\F$ contains $\Holds(\T,[\,]\vdash\bot)$ only if $\T$ reall
 \subsection{What is proved, and relative to what}\label{sec:relative}
 \begin{enumerate}
 \item \textbf{Soundness (non-reflective part written, Section~\ref{sec:soundness-nonrefl}; the
-full calculus under restriction R in Section~\ref{sec:soundness-refl}; R is enforced in the kernel
-for class terms and contexts; definitions are conservative by Section~\ref{sec:conservativity}).} Every derivable statement holds in every admissible
+admissible fragment under restriction R in Section~\ref{sec:soundness-refl}; quantifier-instance guards are implemented, but closure of all kernel expressions under the fragment restrictions remains open; definitions are conservative by Section~\ref{sec:conservativity}).} Every derivation staying in the stated admissible fragment is valid in every such
 structure. The proof is an induction on derivations in an ordinary metatheory (ZFC is enough).
 Two cases are immediate from the definitions: a derivation in $\T$ is, by part 4, exactly what
 makes a statement about $\T$ hold; and $\mathsf{Omnis}$ and $\mathsf{Credo}$ are sound by the
@@ -560,7 +643,7 @@ cardinal order and global choice use AC in the metatheory. The postulated statem
 conditional schema 3.22, the reflective schemata 4.01--4.06, 5.01 and 5.02) are not axioms of
 $\T$ and belong to item 1.
 \item \textbf{Conditional relative consistency (Section~\ref{sec:soundness-refl}, corollary).}
-By 1 and 2, consistency of the stated metatheory implies that the calculus does not derive
+By 1 and 2, consistency of the stated metatheory implies that the restricted calculus does not derive
 $(\F,[\,]\vdash\bot)$, for $\T$ with its definitions, by Section~\ref{sec:conservativity} also for $\T$
 without them. Admissibility for the
 reflective language rests on the construction under R in Section~\ref{sec:semantics}.
@@ -642,7 +725,7 @@ Statements whose slots are letters of sort $\Fm$ or contain $\Holds$, $\mathsf{e
 $\mathsf{FFI}$, $\mathsf{IFV}$, and the rules $\mathsf{Omnis}$, $\mathsf{Credo}$ and the postulated
 schemata, are covered in Section~\ref{sec:soundness-refl}, under restriction R.
 
-\subsection{Soundness of the full calculus under R}\label{sec:soundness-refl}
+\subsection{Soundness of the admissible fragment under R}\label{sec:soundness-refl}
 Fix an admissible structure $M$ and read every expression by the values $V(e,\rho)$ of
 Section~\ref{sec:semantics} (``Well-definedness: a construction under restriction R''), for
 R-assignments $\rho$ (syntax variables, contexts included, receive object-level trees).
@@ -652,7 +735,11 @@ denotes has value $1$. By the clause for $\Holds(\F,\cdot)$, $S$ is valid exactl
 $\Holds(\F,S)$ has value $1$. A derivation is \emph{plain} if it uses no $\mathsf{Omnis}$, no
 $\mathsf{Credo}$ and no unchecked general definition.
 
-\paragraph{Theorem.} Every derivable statement is valid. Moreover, the conclusion of a plain
+\paragraph{Theorem (restricted scope).} Every statement with a derivation
+whose expressions, substitutions, instances and intermediate statements all
+belong to $\mathcal L_R$ is valid. The calculus consulted by $\Holds(\T,\cdot)$
+is this same restricted calculus, so its derivations obey these conditions
+as well. Moreover, the conclusion of a plain
 derivation of a $\T$-statement is derivable in the calculus of $\T$, the calculus that the clause
 for $\Holds(\T,\cdot)$ consults.
 
@@ -660,7 +747,8 @@ for $\Holds(\T,\cdot)$ consults.
 \begin{itemize}[nosep]
 \item The rules of Section~\ref{sec:soundness-nonrefl}: the cases there hold verbatim with $V$ in
  place of $\sem{\cdot}$, because the clauses for connectives, quantifiers and definitions are the
- same. The quantifier cases with an instance of a syntax variable need the instance to denote an
+ same. Let and explicit substitution use the environment-closure lemma above;
+ no reflective code is assigned to a syntax variable. The quantifier cases with an instance of a syntax variable need the instance to denote an
  object-level tree, so that $\rho[x:=\text{tree}]$ is again an R-assignment: this is restriction R,
  enforced by \code{quant\_inst\_guard} for class terms and contexts (formula variables are never
  instantiated by these rules). The substitution lemma applies because the kernel refuses to
@@ -699,11 +787,13 @@ for $\Holds(\T,\cdot)$ consults.
 \qed
 
 \paragraph{Corollary (conditional relative consistency).} If an admissible structure exists (item 2
-of Section~\ref{sec:relative}, in ZFC with the inaccessibles stated there), then
+of Section~\ref{sec:relative}, in ZFC with the inaccessibles stated there), then in the restricted calculus
 $(\F,[\,]\vdash\bot)$ is not derivable, since it is not valid; and $(\T,[\,]\vdash\bot)$ is not
 derivable either, by $\mathsf{Ext}$. Hence the consistency of ZFC plus those inaccessibles implies
-that the calculus does not derive $\bot$. The proof is the induction above, carried out in that
-theory. \qed
+that this restricted calculus does not derive $\bot$. Transferring this conclusion
+to the full SML kernel requires proving that its admitted derivations stay in
+$\mathcal L_R$, or extending the semantic construction. The proof here is the
+induction above, carried out in that theory. \qed
 
 \subsection{Conservativity of definitions}\label{sec:conservativity}
 (AstraTasks ASTRA-04.) Let $\T_0$ be $\T$ without defined symbols and $\T_1$ its extension by the

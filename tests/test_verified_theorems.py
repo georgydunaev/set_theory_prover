@@ -568,8 +568,10 @@ class TestVerifiedTheorems(unittest.TestCase):
         self.assertTrue(os.path.isfile(path))
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()
-        self.assertIn("thm_01_a01", content)
-        self.assertIn("thm_40_mathematical_induction", content)
+        # This is an archival fixture, not evidence that the module typechecks.
+        self.assertIn("Not a current checked module", content)
+        self.assertRegex(content, r"\bval\s+thm_01_A01\s*:")
+        self.assertRegex(content, r"\bval\s+thm_40_mathematical_induction\s*:")
 
     def test_general_pair_and_func_use_dunaev_not_kuratowski(self):
         """The class-level Pair/Func interface must not use Kuratowski pairs."""

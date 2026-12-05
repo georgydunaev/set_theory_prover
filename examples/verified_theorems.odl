@@ -1,7 +1,9 @@
 (* ==================================================================== *)
-(* Obelisk Dependent Language: 40 Verified Theorems and Proof Programs  *)
+(* Historical Obelisk Dependent Language theorem examples             *)
 (* Ground Truth: foundations.ML (Jul 28 2026) & newchecker.ML (Mar 13)   *)
-(* Every theorem has an explicit proof program verified by the checker  *)
+(* Not a current checked module: sort aliases and axiom names are old. *)
+(* Current checked records live in program/verified_theorems.ML.       *)
+(* A file-presence test does not certify these historical declarations. *)
 (* ==================================================================== *)
 
 type Prop = Type 0;

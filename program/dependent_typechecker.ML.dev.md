@@ -4,6 +4,12 @@ TCB for MKTD2-system (with `dependent_eval.ML`). See GitLab #8079 and
 the cross-repo audit of 2026-11-24, P1 (removed document; see `docs/REMOVED_DOCUMENTS.md`).
 
 ## Formation rules (never weaken)
+- `fst` and `snd` are reserved constant names for the evaluator's projection
+  shorthands. Public `infer`, `check`, and `sortOf` reject signatures containing
+  either name; `checkDecl` and telescope validation reject their declarations.
+  Otherwise a declaration `fst : Nat -> Nat` could typecheck while its
+  application reduces to `Fst 0`. Local `Var` binders may still use these names.
+  Slice p covers collisions, forged signatures, and typed shorthand computation.
 - `sortOf ctx a` is the only way to accept `a` as a type: its type must normalize to
   `Universe i` or `TProp`; anything else raises `TypeError`. Pi, Sigma, Lam, Let, Id
   ValDecl, FunDecl and TypeDecl all go through it. Never reintroduce a `| _ => Universe 0` fallback.
