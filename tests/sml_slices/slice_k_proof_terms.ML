@@ -7,7 +7,7 @@
     1. binds kernel proof terms with an explicit type annotation (val _ : Prf = ...), so a
        formula, class or other non-proof value in their place does not compile;
     2. checks that the kernel accepts each one: derive p is exactly the expected statement;
-    3. checks 3.03 in particular: its proof is PKernelDef_prf ("DefIsProperClass", [K]) and it
+    3. checks 3.03 in particular: its proof is PKernelDef_prf ("def_is_proper_class", [K]) and it
        proves (F, [] |- forall K ((K proper) <-> ~(K set)));
     4. checks every definition registered in the kernel: KernelDefByName name (lookup_vars name)
        proves exactly lookup_formula name (this is how the generator obtains definition proofs);
@@ -75,18 +75,18 @@ struct
     Fora (TyVariable_id (vK, TClass))
       (EInject (HP (TpIff (EInject (HPProper (EVar vK)),
                            EInject (HP (TpNeg (EInject (HPSet (EVar vK)))))))))
-  fun is_proper_def_node (Prf_id (PKernelDef_prf ("DefIsProperClass", [_]))) = true
+  fun is_proper_def_node (Prf_id (PKernelDef_prf ("def_is_proper_class", [_]))) = true
     | is_proper_def_node _ = false
 
   (* 5. The unchecked flag: a theorem derived from an unchecked (allowlisted) statement carries it,
         and nothing outside the kernel can remove it; a fully checked proof has none. *)
   val _ = KernelDefinitions.new_general_definition
-            {name = "ThmLoeb", bound_vars = [], body = fn _ => top}
-  val th_unchecked = Thm.KernelDefByName "ThmLoeb" []
+            {name = "thm_loeb", bound_vars = [], body = fn _ => top}
+  val th_unchecked = Thm.KernelDefByName "thm_loeb" []
   val th_derived = Thm.MP th_unchecked (Thm.A1 c0 top top)
   val flag_cases = [
-    ("unchecked statement flags itself", Thm.unchecked_assumptions (Thm.prf th_unchecked) = ["ThmLoeb"]),
-    ("a theorem derived from it carries the flag", Thm.unchecked_assumptions (Thm.prf th_derived) = ["ThmLoeb"]),
+    ("unchecked statement flags itself", Thm.unchecked_assumptions (Thm.prf th_unchecked) = ["thm_loeb"]),
+    ("a theorem derived from it carries the flag", Thm.unchecked_assumptions (Thm.prf th_derived) = ["thm_loeb"]),
     ("a fully checked proof has no flag", Thm.unchecked_assumptions p_mp = []),
     ("a conservative definition is not flagged", Thm.unchecked_assumptions p_3_03 = [])
   ]
@@ -104,7 +104,7 @@ struct
         (if ok then () else print ("[FAIL] " ^ name ^ "\n"); ok)
       val rs =
         List.map (fn (n, p, st) => check (n ^ ": derive gives the stated statement", derives (p, st))) typed_cases
-        @ [check ("3.03: proof term is PKernelDef_prf (\"DefIsProperClass\", [K])", is_proper_def_node p_3_03),
+        @ [check ("3.03: proof term is PKernelDef_prf (\"def_is_proper_class\", [K])", is_proper_def_node p_3_03),
            check ("3.03: it proves (F, [] |- forall K ((K proper) <-> ~(K set)))",
                   derives (p_3_03, fm_stmt proper_def_formula))]
         @ List.map (fn (n, ok) => check ("unchecked flag: " ^ n, ok)) flag_cases

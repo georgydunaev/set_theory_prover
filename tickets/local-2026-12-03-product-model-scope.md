@@ -4,7 +4,7 @@
 **Date:** 2026-12-03
 
 Confirmed definitions: dependent_eval.ML's PiModel membership is Set(f) plus
-pointwise values in B over Dom(B). MKTD1 DefDependentProduct in
+pointwise values in B over Dom(B). MKTD1 def_dependent_product in
 type_former_models.ML additionally requires f subset Sigma(B), totality on
 Dom(B), and single-valuedness. If Dom(B) is empty, the first admits every set;
 the genuine empty-domain product has only the empty graph. These are not

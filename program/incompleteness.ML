@@ -3,7 +3,7 @@
 (* Module: functor IncompletenessMKTD1KernelFn                                *)
 (* Purpose: assembles the MKTD1 Thm values for 4.01-4.06 and 5.01-5.02        *)
 (*     (universe_definitions.ML section 10).  5.01 and 5.02 rest on the       *)
-(*     unchecked postulates ThmLoeb and ThmSecondIncompleteness (allowlist,   *)
+(*     unchecked postulates thm_loeb and thm_second_incompleteness (allowlist,   *)
 (*     newchecker/06_definitions.ML).                                         *)
 (*     The former informal illustration IncompletenessMechanization (its own  *)
 (*     toy formula type, never kernel-checked) is in                          *)

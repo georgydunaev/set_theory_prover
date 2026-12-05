@@ -9,458 +9,458 @@
 # derivations: its premises "have been derived", its conclusion "may be derived", and the formulas
 # it names are in quotation marks. "Derivable in a theory" is the reflected statement Holds.
 
-@ AxmPropWeakening | 1.01
+@ axm_prop_weakening | 1.01
 If α, then: if β, then α.
 
-@ AxmPropFrege | 1.02
+@ axm_prop_frege | 1.02
 If α implies "β implies γ", then: if α implies β, then α implies γ.
 
-@ AxmPropConjLeft | 1.03
+@ axm_prop_conj_left | 1.03
 If α and β, then α.
 
-@ AxmPropConjRight | 1.04
+@ axm_prop_conj_right | 1.04
 If α and β, then β.
 
-@ AxmPropConjIntro | 1.05
+@ axm_prop_conj_intro | 1.05
 If α, then: if β, then "α and β".
 
-@ AxmPropDisjLeft | 1.06
+@ axm_prop_disj_left | 1.06
 If α, then "α or β".
 
-@ AxmPropDisjRight | 1.07
+@ axm_prop_disj_right | 1.07
 If β, then "α or β".
 
-@ AxmPropDisjElim | 1.08
+@ axm_prop_disj_elim | 1.08
 If α implies γ, then: if β implies γ, then "α or β" implies γ.
 
-@ AxmPropNegElim | 1.09
+@ axm_prop_neg_elim | 1.09
 If not α, then α implies falsity.
 
-@ AxmPropNegIntro | 1.10
+@ axm_prop_neg_intro | 1.10
 If α implies β, then: if α implies "not β", then not α.
 
-@ AxmPropExFalso | 1.11
+@ axm_prop_ex_falso | 1.11
 Falsity implies any formula α.
 
-@ AxmPropExcludedMiddle | 1.12
+@ axm_prop_excluded_middle | 1.12
 For any formula α: α or not α.
 
-@ AxmPropVerum | 1.13
+@ axm_prop_verum | 1.13
 "True" holds.
 
-@ RulModusPonens | 1.14
+@ rul_modus_ponens | 1.14
 If α has been derived and "α implies β" has been derived, then β may be derived.
 
-@ DefIff | 1.15
+@ def_iff | 1.15
 "α if and only if β" means that each of them implies the other.
 
-@ AxmDiscourseNonEmpty | 2.01
+@ axm_discourse_non_empty | 2.01
 There is at least one class.
 
-@ RulForallInstantiation | 2.02
+@ rul_forall_instantiation | 2.02
 If φ holds for every x, then φ holds for any term t that is free for x in φ.
 
-@ RulExistsInstantiation | 2.03
+@ rul_exists_instantiation | 2.03
 If φ holds for a term t that is free for x in φ, then φ holds for some x.
 
-@ RulForallAbstraction | 2.04
+@ rul_forall_abstraction | 2.04
 If "β implies α" has been derived and x does not occur free in β, then "β implies that α holds for every x" may be derived.
 
-@ RulExistsAbstraction | 2.05
+@ rul_exists_abstraction | 2.05
 If "α implies β" has been derived and x does not occur free in β, then "if α holds for some x, then β" may be derived.
 
-@ RulGeneralisation | 2.06
+@ rul_generalisation | 2.06
 If α has been derived without assumptions that mention x, then "α holds for every x" may be derived.
 
-@ RulClassComprehension | 3.01
+@ rul_class_comprehension | 3.01
 Something is an element of the class {x | φ} exactly when it is a set and satisfies φ.
 
-@ DefIsSet | 3.02
+@ def_is_set | 3.02
 A set is a class that is an element of some class.
 
-@ DefIsProperClass | 3.03
+@ def_is_proper_class | 3.03
 A proper class is a class that is not a set.
 
-@ DefEmptySet | 3.04
+@ def_empty_set | 3.04
 The empty set ∅ is the class with no elements.
 
-@ DefUniversalClass | 3.05
+@ def_universal_class | 3.05
 V is the class of all sets.
 
-@ DefSubclass | 3.06
+@ def_subclass | 3.06
 X is a subclass of Y when every element of X is an element of Y.
 
-@ ThmEmptySetIsSubclass | 3.07
+@ thm_empty_set_is_subclass | 3.07
 The empty set is a subclass of every class.
 
-@ AxmLeftInSound | 3.08
+@ axm_left_in_sound | 3.08
 Equal classes have the same elements.
 
-@ AxmRightInSound | 3.09
+@ axm_right_in_sound | 3.09
 Equal classes are elements of the same classes.
 
-@ ThmExtensionality | 3.10
+@ thm_extensionality | 3.10
 Classes with the same elements are equal.
 
-@ ThmIntensionality | 3.11
+@ thm_intensionality | 3.11
 Two sets that belong to exactly the same classes are equal.
 
-@ AxmHeredity | 3.12
+@ axm_heredity | 3.12
 Every subclass of a set is a set.
 
-@ AxmExponent | 3.13
+@ axm_exponent | 3.13
 The power class of a set is a set.
 
-@ AxmRegularity | 3.14
+@ axm_regularity | 3.14
 A class that contains every set all of whose elements it contains already contains all sets (∈-induction).
 
-@ DefTransitiveClass | 3.15
+@ def_transitive_class | 3.15
 A class is transitive when every element of it is also a subclass of it.
 
-@ DefOrdinalClass | 3.16
+@ def_ordinal_class | 3.16
 An ordinal is a transitive class whose elements are all transitive.
 
-@ DefClassOfOrdinals | 3.17
+@ def_class_of_ordinals | 3.17
 On is the class of all ordinals that are sets.
 
-@ ThmOrdinalsIsOrdinal | 3.18
+@ thm_ordinals_is_ordinal | 3.18
 The class On of all ordinals is itself an ordinal (a proper class one).
 
-@ DefUnaryUnion | 3.19
+@ def_unary_union | 3.19
 The union of K consists of the elements of the elements of K.
 
-@ DefUnaryIntersection | 3.20
+@ def_unary_intersection | 3.20
 The intersection of K consists of the sets that belong to every element of K.
 
-@ DefBigDomain | 3.21
+@ def_big_domain | 3.21
 The domain of F consists of all x that F pairs with something.
 
-@ DefClassConditional | 3.22
+@ def_class_conditional | 3.22
 "If ψ then A else B" is the class A when ψ holds and the class B otherwise.
 
-@ ThmSimpleConditional | 3.23
+@ thm_simple_conditional | 3.23
 A conditional that chooses between two values of the same type according to a truth value.
 
-@ ThmDependentConditional | 3.24
+@ thm_dependent_conditional | 3.24
 A conditional whose two branches may have different types, depending on the truth value.
 
-@ DefValueAtArg | 3.25
+@ def_value_at_arg | 3.25
 F(a) is the union of all values that F pairs with a; if F pairs a with nothing, F(a) is V.
 
-@ DefRelationalImage | 3.26
+@ def_relational_image | 3.26
 f[A] consists of the values f(a) for a in A.
 
-@ DefIsSingleton | 3.27
+@ def_is_singleton | 3.27
 A singleton is a class with exactly one element.
 
-@ DefIsSetValued | 3.28
+@ def_is_set_valued | 3.28
 F is set-valued when its value at every point of its domain is a set.
 
-@ DefHasConcentratedValues | 3.29
+@ def_has_concentrated_values | 3.29
 F has concentrated set values when, wherever its value is a set, F pairs the point with exactly one thing.
 
-@ DefFlatValues | 3.30
+@ def_flat_values | 3.30
 F has flat proper values when, wherever its value is a proper class, everything F pairs the point with is a singleton.
 
-@ DefFamily | 3.31
+@ def_family | 3.31
 A family is a class that has concentrated set values and flat proper values and whose members are all pairs of two sets, so that each of its values, set or proper class, is well determined, and the family is determined by its domain and its values.
 
-@ DefClassFunction | 3.32
+@ def_class_function | 3.32
 A class function is a family all of whose values are sets.
 
-@ DefInjectiveClassFunction | 3.33
+@ def_injective_class_function | 3.33
 An injective class function never gives the same value at two different points of its domain.
 
-@ DefSetFunction | 3.34
+@ def_set_function | 3.34
 A function is a class function that is itself a set.
 
-@ DefSemiSingleton | 3.35
+@ def_semi_singleton | 3.35
 A semi-singleton is a class with at most one element.
 
-@ DefSemiSingletonSubclass | 3.36
+@ def_semi_singleton_subclass | 3.36
 s is a semi-singleton subclass of A when it has at most one element and is contained in A.
 
-@ ThmFamilyEvaluation | 3.37
+@ thm_family_evaluation | 3.37
 At a point of its domain, the value of a family is the union of what it pairs with that point.
 
-@ ThmSigmaModel | 3.38
+@ thm_sigma_model | 3.38
 For a family B, the pair (x, y) is in the dependent sum of B exactly when x is in the domain of B and y is in B(x).
 
-@ ThmPiPredicateModel | 3.39
+@ thm_pi_predicate_model | 3.39
 If f is a family with the same domain as B and f(u) ∈ B(u) for every u, then f(x) ∈ B(x) for every x in the domain.
 
-@ DefCardLessEq | 3.40
+@ def_card_less_eq | 3.40
 A ≼ B means that A can be mapped into B without two elements going to the same place.
 
-@ DefCardinality | 3.41
+@ def_cardinality | 3.41
 The cardinality |K| is the least ordinal into which K can be mapped injectively (or On if there is none).
 
-@ DefCardLess | 3.42
+@ def_card_less | 3.42
 A ≺ B means that B cannot be mapped injectively into A.
 
-@ AxmSizeLimitation | 3.43
+@ axm_size_limitation | 3.43
 A class is a set exactly when its cardinality is strictly smaller than that of V.
 
-@ DefHereditaryClass | 3.44
+@ def_hereditary_class | 3.44
 A class is hereditary when every subclass of an element of it is again an element of it.
 
-@ DefPowerfulClass | 3.45
+@ def_powerful_class | 3.45
 A class is powerful when it contains the power class of each of its elements.
 
-@ DefPairfulClass | 3.46
+@ def_pairful_class | 3.46
 A class is pairful when it contains {A, B} for any two of its elements A and B.
 
-@ DefTightClass | 3.47
+@ def_tight_class | 3.47
 A class U is tight when a subclass of U is an element of U exactly when it is strictly smaller than U.
 
-@ DefSingletonSet | 3.48
+@ def_singleton_set | 3.48
 {a} is the class whose only possible element is a.
 
-@ DefUnorderedPair | 3.49
+@ def_unordered_pair | 3.49
 {a, b} is the class whose possible elements are a and b.
 
-@ DefNaturalNumberModels | 3.50
+@ def_natural_number_models | 3.50
 A natural-number model is a class that contains ∅ and with every n also n ∪ {n}.
 
-@ DefClassLists | 3.51
+@ def_class_lists | 3.51
 Lists of classes are built from tagged copies of their entries, so that the entries may be proper classes.
 
-@ DefKuratowskiPair | 3.52
+@ def_kuratowski_pair | 3.52
 The Kuratowski pair of a and b is {{a, a}, {a, b}}; it works only for sets.
 
-@ DefBinaryUnion | 3.53
+@ def_binary_union | 3.53
 A ∪ B consists of the sets that are in A or in B.
 
-@ DefBinaryIntersection | 3.54
+@ def_binary_intersection | 3.54
 A ∩ B consists of the sets that are in both A and B.
 
-@ DefInductiveClass | 3.55
+@ def_inductive_class | 3.55
 A class is inductive when it contains ∅ and with every a also a ∪ {a}.
 
-@ DefOmega | 3.56
+@ def_omega | 3.56
 ω consists of the sets that belong to every inductive class: the natural numbers.
 
-@ AxmOmegaIsSet | 3.57
+@ axm_omega_is_set | 3.57
 ω is a set.
 
-@ ThmUniversalClassInductive | 3.58
+@ thm_universal_class_inductive | 3.58
 V is inductive.
 
-@ ThmOmegaInductive | 3.59
+@ thm_omega_inductive | 3.59
 ω is inductive.
 
-@ ThmOrdinalsInductive | 3.60
+@ thm_ordinals_inductive | 3.60
 On is inductive.
 
-@ ThmOmegaTransitive | 3.61
+@ thm_omega_transitive | 3.61
 Every element of ω is a subset of ω.
 
-@ ThmOmegaOrdinal | 3.62
+@ thm_omega_ordinal | 3.62
 ω is an ordinal.
 
-@ ThmOmegaInOrdinals | 3.63
+@ thm_omega_in_ordinals | 3.63
 ω is an element of On.
 
-@ DefIsCardinal | 3.64
+@ def_is_cardinal | 3.64
 A cardinal is a class that is the cardinality of some class.
 
-@ ThmOmegaCardinal | 3.65
+@ thm_omega_cardinal | 3.65
 ω, the set of natural numbers, is a cardinal number.
 
-@ ThmOrdinalsCardinal | 3.66
+@ thm_ordinals_cardinal | 3.66
 The class On of all ordinals is a cardinal.
 
-@ ThmUniversalClassNotCardinal | 3.67
+@ thm_universal_class_not_cardinal | 3.67
 The class V of all sets is not a cardinal.
 
-@ DefGrothendieckUniverse | 3.68
+@ def_grothendieck_universe | 3.68
 A universe is a class that contains ω and is closed under the operations listed in the formula.
 
-@ ThmUniversalClassIsUniverse | 3.69
+@ thm_universal_class_is_universe | 3.69
 The class V of all sets is a universe.
 
-@ AxmTarskiUniverses | 3.70
+@ axm_tarski_universes | 3.70
 Every set is an element of some universe that is a set.
 
-@ ThmTransitiveClassInduction | 3.71
+@ thm_transitive_class_induction | 3.71
 If K is transitive and every subset of A that is an element of K lies in A, then K is contained in A.
 
-@ RulSoundnessOfFullTheory | 3.72
+@ rul_soundness_of_full_theory | 3.72
 If 𝘍 derives that a statement is derivable, then the statement itself may be derived.
 
-@ StmSemanticCompletenessOfFullTheory | 3.73
+@ stm_semantic_completeness_of_full_theory | 3.73
 Everything true in the intended model is provable in 𝘍.
 
-@ StmNegationCompletenessOfFullTheory | 3.74
+@ stm_negation_completeness_of_full_theory | 3.74
 If 𝘍 does not prove "not φ", then 𝘍 proves φ.
 
-@ StmBaseSubtheoryOfFull | 3.75
+@ stm_base_subtheory_of_full | 3.75
 Everything provable in 𝘛 is provable in 𝘍.
 
-@ DefDunaevOrderedPair | 3.76
+@ def_dunaev_ordered_pair | 3.76
 The ordered pair (A, B) of two classes, built from tagged copies of their elements, so that A and B may be proper classes.
 
-@ ThmDunaevFirstProjection | 3.77
+@ thm_dunaev_first_projection | 3.77
 The first component A can be recovered from the pair (A, B).
 
-@ ThmDunaevSecondProjection | 3.78
+@ thm_dunaev_second_projection | 3.78
 The second component B can be recovered from the pair (A, B).
 
-@ DefLimitOrdinal | 3.79
+@ def_limit_ordinal | 3.79
 A limit ordinal is a nonzero ordinal that contains, with every element B, also B ∪ {B}.
 
-@ DefIndexedUnionClosed | 3.80
+@ def_indexed_union_closed | 3.80
 U is closed under indexed unions when the union of values f(i), for i in an index set in U, is again in U.
 
-@ DefVonNeumannStageLaws | 3.81
+@ def_von_neumann_stage_laws | 3.81
 The laws of the cumulative hierarchy: stage ∅ is empty, the next stage is the power set, and at limits one takes unions.
 
-@ DefVonNeumannStageGraph | 3.82
+@ def_von_neumann_stage_graph | 3.82
 The graph of the stages V(α) of the cumulative hierarchy, given by its laws.
 
-@ DefSetRankLaws | 3.83
+@ def_set_rank_laws | 3.83
 The laws of the rank function: the rank of a set is an ordinal, determined by the ranks of its elements.
 
-@ DefSetRankGraph | 3.84
+@ def_set_rank_graph | 3.84
 The graph of the rank function, given by its laws.
 
-@ ThmUniverseInterOnIsOrdinal | 3.85
+@ thm_universe_inter_on_is_ordinal | 3.85
 The ordinals in a universe form an ordinal.
 
-@ ThmUniverseUnionClosedFromIndexedUnion | 3.86
+@ thm_universe_union_closed_from_indexed_union | 3.86
 A transitive class closed under indexed unions is closed under unions (the hypotheses also provide an identity class function).
 
-@ ThmUniverseInterOnIsLimitOrdinal | 3.87
+@ thm_universe_inter_on_is_limit_ordinal | 3.87
 If a universe is closed under unions, the ordinals in it form a limit ordinal.
 
-@ ThmVonNeumannStageSubUniverse | 3.88
+@ thm_von_neumann_stage_sub_universe | 3.88
 Under the stated hypotheses, the stage of the cumulative hierarchy at U ∩ On is contained in U.
 
-@ ThmUniverseSubVonNeumannStage | 3.89
+@ thm_universe_sub_von_neumann_stage | 3.89
 Under the stated hypotheses, U is contained in the stage of the cumulative hierarchy at U ∩ On.
 
-@ ThmUniverseEqVonNeumannStageInterOn | 3.90
+@ thm_universe_eq_von_neumann_stage_inter_on | 3.90
 Under the stated hypotheses, a universe closed under unions equals the stage of the cumulative hierarchy at its ordinals.
 
-@ DefDomainRestriction | 3.91
+@ def_domain_restriction | 3.91
 The restriction of F to A keeps the pairs of F whose first component is in A.
 
-@ DefTransfiniteApproximation | 3.92
+@ def_transfinite_approximation | 3.92
 An approximation to transfinite recursion with step G is a function on an ordinal whose every value is G applied to the earlier values.
 
-@ DefTransfiniteRecursionGraph | 3.93
+@ def_transfinite_recursion_graph | 3.93
 The function defined by transfinite recursion with step G: the union of all approximations.
 
-@ DefVonNeumannStepGenerator | 3.94
+@ def_von_neumann_step_generator | 3.94
 The step of the cumulative hierarchy: the union of the power sets of the earlier stages.
 
-@ ThmTransfiniteApproxCoherence | 3.95
+@ thm_transfinite_approx_coherence | 3.95
 Two approximations to the same recursion agree wherever both are defined.
 
-@ ThmTransfiniteRecursionEquation | 3.96
+@ thm_transfinite_recursion_equation | 3.96
 The function defined by transfinite recursion satisfies its recursion equation.
 
-@ ThmTransfiniteRecursionUniqueness | 3.97
+@ thm_transfinite_recursion_uniqueness | 3.97
 Two functions on the ordinals that satisfy the same recursion equation are equal.
 
-@ ThmVonNeumannHierarchyByTransfiniteRecursion | 3.98
+@ thm_von_neumann_hierarchy_by_transfinite_recursion | 3.98
 The cumulative hierarchy is obtained by transfinite recursion with the step of entry 3.94.
 
-@ DefPowerClass | 3.99
+@ def_power_class | 3.99
 The power class of K consists of all subsets of K.
 
-@ ThmUnion | 3.100
+@ thm_union | 3.100
 The union of a set is a set.
 
-@ RulOmnis | 3.101
+@ rul_omnis | 3.101
 If a statement has been derived in a theory, then it may be derived in 𝘍 that the statement is derivable in that theory.
 
-@ DefFirstProjection | 3.102
+@ def_first_projection | 3.102
 pr1(L) is the class of all a whose first-coordinate tag lies in L; for a pair (A, B) this is A.
 
-@ DefSecondProjection | 3.103
+@ def_second_projection | 3.103
 pr2(L) is the class of all b whose second-coordinate tag lies in L; for a pair (A, B) this is B.
 
-@ ThmProjectionsOfPair | 3.104
+@ thm_projections_of_pair | 3.104
 The first projection of the pair (A, B) is A and the second is B, for any classes A and B.
 
-@ DefDependentSum | 3.105
+@ def_dependent_sum | 3.105
 Σ(B) is the class of pairs (a, b) where a is an index of B and b lies in B(a): the dependent sum of the classes B(a).
 
-@ ThmDependentSumPairs | 3.106
+@ thm_dependent_sum_pairs | 3.106
 The pair (x, y) lies in Σ(B) exactly when x is an index of B and y lies in B(x).
 
-@ ThmDependentSumProjections | 3.107
+@ thm_dependent_sum_projections | 3.107
 Every element p of Σ(B) is the pair of its two projections, its first projection is an index of B, and its second projection lies in B at that index.
 
-@ ThmEvaluationAtUniquePair | 3.108
+@ thm_evaluation_at_unique_pair | 3.108
 If (x, y) is the only pair in f that starts with x, and y is a set, then the value f(x) is y.
 
-@ DefDependentProduct | 3.109
+@ def_dependent_product | 3.109
 Π(B) is the class of sets f of pairs from Σ(B) that give every index x of B exactly one value: the dependent functions.
 
-@ ThmDependentProductApplication | 3.110
+@ thm_dependent_product_application | 3.110
 A dependent function f in Π(B) applied to an index x of B gives a value f(x) that lies in B(x), and (x, f(x)) is in f.
 
-@ ThmDependentProductLambda | 3.111
+@ thm_dependent_product_lambda | 3.111
 A set t that gives every index x of B exactly one value, lying in B(x), becomes an element of Π(B) when cut down to Σ(B), and the result has the same values as t.
 
-@ ThmDependentProductExtensionality | 3.112
+@ thm_dependent_product_extensionality | 3.112
 Two elements of Π(B) that have the same value at every index of B are equal.
 
-@ DefFunctionSpace | 3.113
+@ def_function_space | 3.113
 Arrow(A, X) is the class of set functions from A to X: sets of pairs that give every element of A exactly one value in X.
 
-@ DefWClosed | 3.114
+@ def_w_closed | 3.114
 WClosed(B, X) says that X contains every tree (r, s) with a label r of B whose subtree function s sends each branch of r into X.
 
-@ DefWType | 3.115
+@ def_w_type | 3.115
 WType(B) is the class of the elements that lie in every class closed under forming trees: the well-founded trees with labels from B and branches B(a).
 
-@ ThmWTypeIntroduction | 3.116
+@ thm_w_type_introduction | 3.116
 If a is a label of B and f sends every branch of a to a tree in WType(B), then (a, f) is a tree in WType(B).
 
-@ ThmWTypeInduction | 3.117
+@ thm_w_type_induction | 3.117
 Every class that is closed under forming trees contains all of WType(B).
 
-@ ThmWTypeInversion | 3.118
+@ thm_w_type_inversion | 3.118
 Every element of WType(B) is a tree (a, f) with a label a of B and a function f from the branches of a into WType(B).
 
-@ AxmMetaInstantiation | 4.01
+@ axm_meta_instantiation | 4.01
 For every formula, what is provable for all v is provable for any term t substituted for v.
 
-@ AxmMetaGeneralisation | 4.02
+@ axm_meta_generalisation | 4.02
 If v is not free in the hypotheses, what is provable for v is provable for all v.
 
-@ AxmMetaConecessitation | 4.03
+@ axm_meta_conecessitation | 4.03
 If 𝘍 proves that a statement is provable in 𝘍, then the statement is provable in 𝘍.
 
-@ DefAtMostOneBinder | 4.04
+@ def_at_most_one_binder | 4.04
 "There is at most one z with φ" means that any two z with φ are equal.
 
-@ DefExistsUniqueBinder | 4.05
+@ def_exists_unique_binder | 4.05
 "There is exactly one x with φ" means that there is one and there is at most one.
 
-@ AxmMetaClassComprehension | 4.06
+@ axm_meta_class_comprehension | 4.06
 Class comprehension stated for every formula φ at once, as a statement about formulas.
 
-@ DefReducedVarSubst | 4.07
+@ def_reduced_var_subst | 4.07
 SubstVar(t, x, v) is t when v is the variable x, and v otherwise: substitution for a single variable.
 
-@ ThmReducedVarSubstLaws | 4.08
+@ thm_reduced_var_subst_laws | 4.08
 The two defining cases of SubstVar hold.
 
-@ ThmLoeb | 5.01
+@ thm_loeb | 5.01
 Löb's theorem: if 𝘛 proves "if φ is provable then φ", then 𝘛 proves φ.
 
-@ ThmSecondIncompleteness | 5.02
+@ thm_second_incompleteness | 5.02
 Gödel's second incompleteness theorem: if 𝘛 is consistent, it cannot prove its own consistency.
 
-@ RulGlobalChoice | 3.119
+@ rul_global_choice | 3.119
 If some set has a property, the choice symbol names one such set.
 
-@ RulInT | 3.120
+@ rul_in_t | 3.120
 If a statement has been derived in 𝘍 without the reflection rules and without unchecked postulates, then the same statement may be derived in 𝘛.
 
-@ RulDescriptionBinder | 3.121
+@ rul_description_binder | 3.121
 If exactly one class has a property, the description symbol names it; otherwise it names the empty class.

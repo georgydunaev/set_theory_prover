@@ -423,347 +423,347 @@ fun raw_kernel_metadata slug =
         ("HC (CpKappa of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
          ("1. Bound variable x : Variable (default type Class, never Set); 2. Formula matrix " ^ gMathBoldSmallPhi ^ " : Fm (= Bool.Expression)"),
          ("YES " ^ gEmDash ^ " Variable-Binding Class-Forming Functional Symbol (Binder, Syntactic Signature: Variable " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Class.Expression). All three tokens '{', '|', and '}' in { x | " ^ gMathBoldSmallPhi ^ " } link to this single symbol page."),
-         ["RulClassComprehension"])
+         ["rul_class_comprehension"])
     | "impl-conn.html" =>
         ("HP (TpImpl of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
          ("1. Antecedent formula " ^ gMathBoldSmallAlpha ^ " : Fm; 2. Consequent formula " ^ gMathBoldSmallBeta ^ " : Fm"),
          ("No " ^ gEmDash ^ " Binary Logical Connective (Formula-Forming Symbol, Syntactic Signature: Fm " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Fm)"),
-         ["AxmPropWeakening", "AxmPropFrege", "RulModusPonens"])
+         ["axm_prop_weakening", "axm_prop_frege", "rul_modus_ponens"])
     | "iff-conn.html" =>
         ("HP (TpIff of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
          ("1. Left formula " ^ gMathBoldSmallAlpha ^ " : Fm; 2. Right formula " ^ gMathBoldSmallBeta ^ " : Fm"),
          ("No " ^ gEmDash ^ " Binary Logical Connective (Logical Equivalence, Syntactic Signature: Fm " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefIff"])
+         ["def_iff"])
     | "and-conn.html" =>
         ("HP (TpAnd of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
          ("1. Left conjunct " ^ gMathBoldSmallAlpha ^ " : Fm; 2. Right conjunct " ^ gMathBoldSmallBeta ^ " : Fm"),
          ("No " ^ gEmDash ^ " Binary Logical Connective (Conjunction, Syntactic Signature: Fm " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Fm)"),
-         ["AxmPropConjLeft", "AxmPropConjRight", "AxmPropConjIntro"])
+         ["axm_prop_conj_left", "axm_prop_conj_right", "axm_prop_conj_intro"])
     | "or-conn.html" =>
         ("HP (TpOr of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
          ("1. Left disjunct " ^ gMathBoldSmallAlpha ^ " : Fm; 2. Right disjunct " ^ gMathBoldSmallBeta ^ " : Fm"),
          ("No " ^ gEmDash ^ " Binary Logical Connective (Disjunction, Syntactic Signature: Fm " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Fm)"),
-         ["AxmPropDisjLeft", "AxmPropDisjRight", "AxmPropDisjElim"])
+         ["axm_prop_disj_left", "axm_prop_disj_right", "axm_prop_disj_elim"])
     | "neg-conn.html" =>
         ("HP (TpNeg of 'Truth_EXP)  [in datatype Truth_p, typetheory.ML]",
          ("1. Negated formula " ^ gMathBoldSmallAlpha ^ " : Fm"),
          ("No " ^ gEmDash ^ " Unary Logical Connective (Negation, Syntactic Signature: Fm " ^ gRightwardsArrow ^ " Fm)"),
-         ["AxmPropNegElim", "AxmPropNegIntro", "AxmPropExcludedMiddle"])
+         ["axm_prop_neg_elim", "axm_prop_neg_intro", "axm_prop_excluded_middle"])
     | "top-const.html" =>
         ("HP TpTop  [in datatype Truth_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " 0-ary Logical Formula Constant (Verum, Syntactic Signature: Fm)"),
-         ["AxmPropVerum"])
+         ["axm_prop_verum"])
     | "bot-const.html" =>
         ("HP TpBot  [in datatype Truth_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " 0-ary Logical Formula Constant (Falsum, Syntactic Signature: Fm)"),
-         ["AxmPropExFalso"])
+         ["axm_prop_ex_falso"])
     | "forall-binder.html" =>
         ("HP (TpFora of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML]",
          ("1. Domain conglomerate A : UCol (default Class); 2. Bound variable x : Variable; 3. Body " ^ gMathBoldSmallPhi ^ " : Fm"),
          ("YES " ^ gEmDash ^ " Universal Quantifier Binder (Syntactic Signature: (Variable : Type) " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Fm; and bounded macro " ^ gForAll ^ "(x" ^ gElementOf ^ "Y)," ^ gMathBoldSmallPhi ^ ")"),
-         ["RulForallInstantiation", "RulForallAbstraction"])
+         ["rul_forall_instantiation", "rul_forall_abstraction"])
     | "exists-binder.html" =>
         ("HP (TpExis of (UCol * 'Truth_AFUNEX))  [in datatype Truth_p, typetheory.ML]",
          ("1. Domain conglomerate A : UCol (default Class); 2. Bound variable x : Variable; 3. Body " ^ gMathBoldSmallPhi ^ " : Fm"),
          ("YES " ^ gEmDash ^ " Existential Quantifier Binder (Syntactic Signature: (Variable : Type) " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Fm; and bounded macro " ^ gThereExists ^ "(x" ^ gElementOf ^ "Y)," ^ gMathBoldSmallPhi ^ ")"),
-         ["RulExistsInstantiation", "RulExistsAbstraction"])
+         ["rul_exists_instantiation", "rul_exists_abstraction"])
     | "uniq-binder.html" =>
-        ("HP (TpBinder (\"AtMostOne\", _)), binder symbol defined by DefAtMostOne  [TpBinder in datatype Truth_p, typetheory.ML; 06_definitions.ML]",
+        ("HP (TpBinder (\"AtMostOne\", _)), binder symbol defined by def_at_most_one  [TpBinder in datatype Truth_p, typetheory.ML; 06_definitions.ML]",
          ("1. Domain conglomerate A : UCol; 2. Bound variable v : Variable; 3. Body " ^ gMathBoldSmallPhi ^ " : Fm"),
          ("YES " ^ gEmDash ^ " At-Most-One Uniqueness Binder (Syntactic Signature: (Variable : Type) " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefAtMostOneBinder"])
+         ["def_at_most_one_binder"])
     | "exists-uniq-binder.html" =>
-        ("HP (TpBinder (\"ExistsUnique\", _)), binder symbol defined by DefExistsUnique  [TpBinder in datatype Truth_p, typetheory.ML; 06_definitions.ML]",
+        ("HP (TpBinder (\"ExistsUnique\", _)), binder symbol defined by def_exists_unique  [TpBinder in datatype Truth_p, typetheory.ML; 06_definitions.ML]",
          ("1. Domain conglomerate A : UCol; 2. Bound variable v : Variable; 3. Body " ^ gMathBoldSmallPhi ^ " : Fm"),
          ("YES " ^ gEmDash ^ " Unique Existence Quantifier Binder (Syntactic Signature: (Variable : Type) " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefExistsUniqueBinder"])
+         ["def_exists_unique_binder"])
     | "iota-binder.html" =>
-        ("HC (CpBinder (\"Description\", _)), binder symbol defined by DefDescription  [CpBinder in datatype Class_p, typetheory.ML; 06_definitions.ML]",
+        ("HC (CpBinder (\"Description\", _)), binder symbol defined by def_description  [CpBinder in datatype Class_p, typetheory.ML; 06_definitions.ML]",
          ("1. Bound variable x : Variable (type Class); 2. Defining formula " ^ gMathBoldSmallPhi ^ " : Fm"),
          ("YES " ^ gEmDash ^ " Definite Description Term-Forming Binder (Syntactic Signature: (Variable : Class) " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["RulDescriptionBinder"])
+         ["rul_description_binder"])
     | "eps-binder.html" =>
         ("HC (CpEps of 'Class_Truth_FUNEX)  [in datatype Class_p, typetheory.ML]",
          ("1. Bound variable x : Variable (type Class); 2. Matrix formula " ^ gMathBoldSmallPhi ^ " : Fm"),
          ("YES " ^ gEmDash ^ " Hilbert Indefinite Choice / Tau Term-Forming Binder (Syntactic Signature: (Variable : Class) " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["AxmSizeLimitation"])
+         ["axm_size_limitation"])
     | "lambda-binder.html" =>
         ("MKTD2: Lam of string * Term * Term  [DependentSyntax.Term, dependent_syntax.ML]; MKTD1 has no lambda",
          "1. Domain type A : UCol; 2. Bound variable x : Variable; 3. Body term t(x)",
          ("YES " ^ gEmDash ^ " Function / Class-Family Abstraction Binder (Syntactic Signature: (Variable : A) " ^ gMultiplicationSign ^ " B.Expression " ^ gRightwardsArrow ^ " (" ^ gGreekCapPi ^ "(x:A),B(x)).Expression)"),
-         ["ThmPiPredicateModel"])
+         ["thm_pi_predicate_model"])
     | "sigma-binder.html" =>
-        ("Sigma_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.38 ThmSigmaModel)]",
+        ("Sigma_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.38 thm_sigma_model)]",
          "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
          ("YES " ^ gEmDash ^ " Dependent Sum Binder / Conglomerate Type Constructor (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["ThmSigmaModel"])
+         ["thm_sigma_model"])
     | "pi-binder.html" =>
-        ("Pi_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.39 ThmPiPredicateModel)]",
+        ("Pi_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.39 thm_pi_predicate_model)]",
          "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
          ("YES " ^ gEmDash ^ " Dependent Product Binder / Conglomerate Type Constructor (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["ThmPiPredicateModel"])
+         ["thm_pi_predicate_model"])
     | "in-pred.html" =>
         ("HP (TpIn of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML]",
          "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
          ("No " ^ gEmDash ^ " Primitive Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["RulClassComprehension", "ThmExtensionality", "AxmHeredity", "AxmExponent", "AxmRegularity", "AxmSizeLimitation", "AxmOmegaIsSet", "AxmTarskiUniverses"])
+         ["rul_class_comprehension", "thm_extensionality", "axm_heredity", "axm_exponent", "axm_regularity", "axm_size_limitation", "axm_omega_is_set", "axm_tarski_universes"])
     | "notin-pred.html" =>
         ("HP (TpNeg (HP (TpIn (x, Y))))  [in datatype Truth_p, typetheory.ML,659]",
          "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefEmptySet"])
+         ["def_empty_set"])
     | "eq-pred.html" =>
         ("HPEq of (UCol * 'a * 'a)  [in datatype Truth_p, typetheory.ML]",
          "1. Sort A : UCol; 2. Left term X : A.Expression; 3. Right term Y : A.Expression",
          ("No " ^ gEmDash ^ " Binary Infix Identity Predicate Symbol (Syntactic Signature: A.Expression " ^ gMultiplicationSign ^ " A.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["AxmLeftInSound", "AxmRightInSound", "ThmExtensionality"])
+         ["axm_left_in_sound", "axm_right_in_sound", "thm_extensionality"])
     | "neq-pred.html" =>
         ("HP (TpNeg (HPEq (A, X, Y)))  [in datatype Truth_p, typetheory.ML,660]",
          "1. Sort A : UCol; 2. Left term X : A.Expression; 3. Right term Y : A.Expression",
          ("No " ^ gEmDash ^ " Defined Binary Infix Inequality Predicate Symbol (Syntactic Signature: A.Expression " ^ gMultiplicationSign ^ " A.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["ThmExtensionality"])
+         ["thm_extensionality"])
     | "sub-pred.html" =>
         ("HPSub of ('Class_EXP * 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Subclass term X : Class.Expression; 2. Superclass term Y : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefSubclass"])
+         ["def_subclass"])
     | "set-pred.html" =>
         ("HP (TpSymbol (\"set\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPSet]",
          "1. Class term X : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefIsSet"])
+         ["def_is_set"])
     | "proper-pred.html" =>
         ("HP (TpSymbol (\"proper\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPProper]",
          "1. Class term K : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefIsProperClass"])
+         ["def_is_proper_class"])
     | "emptyset-const.html" =>
         ("CHEmptySet  [in datatype Class_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
-         ["DefEmptySet"])
+         ["def_empty_set"])
     | "universal-class-const.html" =>
         ("CHSets  [in datatype Class_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
-         ["DefUniversalClass"])
+         ["def_universal_class"])
     | "power-op.html" =>
         ("CHPower of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
          "1. Class term K : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefPowerClass"])
+         ["def_power_class"])
     | "trans-pred.html" =>
         ("HP (TpSymbol (\"Tr\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPTrans]",
          "1. Class term X : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefTransitiveClass"])
+         ["def_transitive_class"])
     | "ord-pred.html" =>
         ("HP (TpSymbol (\"Ord\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPOrd]",
          "1. Class term X : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefOrdinalClass"])
+         ["def_ordinal_class"])
     | "on-const.html" =>
         ("CHOn  [in datatype Class_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
-         ["DefClassOfOrdinals"])
+         ["def_class_of_ordinals"])
     | "bigunion-op.html" =>
         ("CHUnion of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
          "1. Class family term X : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefUnaryUnion"])
+         ["def_unary_union"])
     | "biginter-op.html" =>
         ("CHInter of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
          "1. Class family term X : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefUnaryIntersection"])
+         ["def_unary_intersection"])
     | "binunion-op.html" =>
         ("CHBinUnion of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Infix Functional Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefBinaryUnion"])
+         ["def_binary_union"])
     | "bininter-op.html" =>
         ("CHBinInter of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Infix Functional Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefBinaryIntersection"])
+         ["def_binary_intersection"])
     | "dom-op.html" =>
         ("CHDom of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
          "1. Relation/family class term F : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefBigDomain"])
+         ["def_big_domain"])
     | "valof-op.html" =>
         ("CHValOf of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. Relation/function class term F : Class.Expression; 2. Argument class term x : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Application Functional Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefValueAtArg"])
+         ["def_value_at_arg"])
     | "image-op.html" =>
         ("CHImage of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. Relation/function class term f : Class.Expression; 2. Subdomain class term A : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Mixfix Functional Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefRelationalImage"])
+         ["def_relational_image"])
     | "singleton-op.html" =>
         ("CHSingleton of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
          "1. Element class term a : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Mixfix Functional Symbol {a} (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefSingletonSet"])
+         ["def_singleton_set"])
     | "singleton-pred.html" =>
         ("HP (TpSymbol (\"singleton\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPSingleton]",
          "1. Class term s : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefIsSingleton"])
+         ["def_is_singleton"])
     | "upair-op.html" =>
         ("CHUPair of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. First element term a : Class.Expression; 2. Second element term b : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Mixfix Functional Symbol {a, b} (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefUnorderedPair"])
+         ["def_unordered_pair"])
     | "opair-op.html" =>
         ("CHOPair of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
          "1. First component term A : Class.Expression; 2. Second component term B : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Mixfix Functional Symbol (A, B) (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefDunaevOrderedPair"])
+         ["def_dunaev_ordered_pair"])
     | "ordered-pair.html" =>
-        ("opairK_def_entry  [Defined Binary Functional Symbol, entries.ML (3.52 DefKuratowskiPair)]",
+        ("opairK_def_entry  [Defined Binary Functional Symbol, entries.ML (3.52 def_kuratowski_pair)]",
          "1. First set term a : Class.Expression; 2. Second set term b : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Functional Symbol opairK(a, b) (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefKuratowskiPair"])
+         ["def_kuratowski_pair"])
     | "set-valued-pred.html" =>
         ("HP (TpSymbol (\"set-valued\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPSetValued]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Hyphenated Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefIsSetValued"])
+         ["def_is_set_valued"])
     | "concentrated-pred.html" =>
         ("HP (TpSymbol (\"concentrated set values\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPConcentrated]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ gEmDash ^ " Single Multi-Word Unary Postfix Predicate Symbol 'concentrated set values' (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefHasConcentratedValues"])
+         ["def_has_concentrated_values"])
     | "flat-pred.html" =>
         ("HP (TpSymbol (\"flat proper values\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFlat]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ gEmDash ^ " Single Multi-Word Unary Postfix Predicate Symbol 'flat proper values' (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefFlatValues"])
+         ["def_flat_values"])
     | "family-pred.html" =>
         ("HP (TpSymbol (\"family\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFamily]",
          "1. Relation class term F : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Postfix Predicate Symbol (Set-and-Class-Valued Family, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefFamily"])
+         ["def_family"])
     | "class-func-pred.html" =>
         ("HP (TpSymbol (\"class-function\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassFunc]",
          "1. Family class term F : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Hyphenated Postfix Predicate Symbol (Class-Function, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefClassFunction"])
+         ["def_class_function"])
     | "injective-pred.html" =>
         ("HP (TpSymbol (\"injective\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPInjective]",
          "1. Class-function term F : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Postfix Predicate Symbol (Injectivity, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefInjectiveClassFunction"])
+         ["def_injective_class_function"])
     | "func-pred.html" =>
         ("HP (TpSymbol (\"function\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPFunc]",
          "1. Class-function term f : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Postfix Predicate Symbol (Set-Sized Function, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefSetFunction"])
+         ["def_set_function"])
     | "semi-singleton-pred.html" =>
-        ("SemiSingleton_def_entry  [Defined Unary Postfix Predicate Symbol, entries.ML (3.35 DefSemiSingleton)]",
+        ("SemiSingleton_def_entry  [Defined Unary Postfix Predicate Symbol, entries.ML (3.35 def_semi_singleton)]",
          "1. Class term s : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Hyphenated Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefSemiSingleton"])
+         ["def_semi_singleton"])
     | "sss-pred.html" =>
-        ("Sss_def_entry  [Defined Binary Infix Predicate Symbol, entries.ML (3.36 DefSemiSingletonSubclass)]",
+        ("Sss_def_entry  [Defined Binary Infix Predicate Symbol, entries.ML (3.36 def_semi_singleton_subclass)]",
          "1. Subclass term s : Class.Expression; 2. Target class term A : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefSemiSingletonSubclass"])
+         ["def_semi_singleton_subclass"])
     | "card-leq-pred.html" =>
         ("HPLessEq of ('Class_EXP * 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Domain class term A : Class.Expression; 2. Codomain class term B : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Infix Predicate Symbol (Cardinality Injection Preorder, Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefCardLessEq"])
+         ["def_card_less_eq"])
     | "card-lt-pred.html" =>
         ("HPLess of ('Class_EXP * 'Class_EXP)  [in datatype Truth_p, typetheory.ML]",
          "1. Smaller class term A : Class.Expression; 2. Larger class term B : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Infix Predicate Symbol (Strict Cardinality Order, Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefCardLess"])
+         ["def_card_less"])
     | "card-op.html" =>
         ("CHCard of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
          "1. Class term C : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Mixfix Functional Symbol |C| (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefCardinality"])
+         ["def_cardinality"])
     | "card-pred.html" =>
         ("HP (TpSymbol (\"Card\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPCard]",
          "1. Class term K : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Cardinal Class, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefIsCardinal"])
+         ["def_is_cardinal"])
     | "hereditary-pred.html" =>
         ("HP (TpSymbol (\"Hereditary\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPHereditary]",
          "1. Class term U : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefHereditaryClass"])
+         ["def_hereditary_class"])
     | "powerful-pred.html" =>
         ("HP (TpSymbol (\"Powerful\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPPowerful]",
          "1. Class term U : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefPowerfulClass"])
+         ["def_powerful_class"])
     | "pairful-pred.html" =>
         ("HP (TpSymbol (\"Pairful\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPPairful]",
          "1. Class term U : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefPairfulClass"])
+         ["def_pairful_class"])
     | "tight-pred.html" =>
         ("HP (TpSymbol (\"Tight\", false, [EInject (HLO (VClass U))]))  [def_tight_class_cert in 06_definitions.ML]",
          "1. Class term U : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefTightClass"])
+         ["def_tight_class"])
     | "universe-pred.html" =>
         ("HP (TpSymbol (\"universe\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPUniverse]",
          "1. Class term U : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefGrothendieckUniverse"])
+         ["def_grothendieck_universe"])
     | "mark-op.html" =>
-        ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (3.51 DefClassLists & 3.76 DefDunaevOrderedPair)]",
+        ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (3.51 def_class_lists & 3.76 def_dunaev_ordered_pair)]",
          "1. Class term A : Class.Expression; 2. Index ordinal term n : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Functional Symbol (Dunaev Class-List Tagging, Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefClassLists"])
+         ["def_class_lists"])
     | "pr1-op.html" =>
-        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (3.51 DefClassLists & 3.77 ThmDunaevFirstProjection)]",
+        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (3.51 def_class_lists & 3.77 thm_dunaev_first_projection)]",
          "1. Dunaev class-pair term L : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Functional Symbol (First Class-Pair Projection, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefClassLists"])
+         ["def_class_lists"])
     | "pr2-op.html" =>
-        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (3.51 DefClassLists & 3.78 ThmDunaevSecondProjection)]",
+        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (3.51 def_class_lists & 3.78 thm_dunaev_second_projection)]",
          "1. Dunaev class-pair term L : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Functional Symbol (Second Class-Pair Projection, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefClassLists"])
+         ["def_class_lists"])
     | "nat-model-pred.html" =>
         ("HP (TpSymbol (\"NatModel\", false, [EInject (HLO (VClass M))]))  [registered via KernelDefinitions in universe_definitions.ML]",
          "1. Class term M : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Set-Theoretic Model of Natural Numbers, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefNaturalNumberModels"])
+         ["def_natural_number_models"])
     | "ind-pred.html" =>
         ("HP (TpSymbol (\"Ind\", false, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPInd]",
          "1. Class term X : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Narrowest Peano Successor-Inductive Class, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefInductiveClass"])
+         ["def_inductive_class"])
     | "omega-const.html" =>
         ("CHOmega  [in datatype Class_p, typetheory.ML]",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " 0-ary Functional Symbol / Class Constant (Smallest Successor-Inductive Ordinal " ^ gGreekSmallOmega ^ ", Syntactic Signature: Class.Expression)"),
-         ["DefOmega"])
+         ["def_omega"])
     | "class-if-then-else.html" =>
         ("EIf of (Truth_Expre sion * 'a_expre sion * 'a_expre sion)  [in datatype Class_p, typetheory.ML]",
          ("1. Condition " ^ gMathBoldSmallPsi ^ " : Fm/Bool; 2. Then-class A : Class.Expression; 3. Else-class B : Class.Expression"),
          ("No " ^ gEmDash ^ " 3-ary Mixfix Functional Symbol (Syntactic Signature: Fm " ^ gMultiplicationSign ^ " Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression; all tokens IF, THEN, ELSE, FI link here)"),
-         ["DefClassConditional"])
+         ["def_class_conditional"])
     | "simple-if.html" =>
         ("EIf of (UCol * 'Truth_EXP * 'a * 'a)  [in datatype EXP, typetheory.ML]",
          ("1. Target type T" ^ gLatinSubscriptSmallE ^ " : Type; 2. Condition b : Bool; 3. True branch t" ^ gSubscriptOne ^ " : T" ^ gLatinSubscriptSmallE ^ "; 4. False branch t" ^ gSubscriptTwo ^ " : T" ^ gLatinSubscriptSmallE),
          ("No " ^ gEmDash ^ " 4-ary Polymorphic Functional Symbol"),
-         ["ThmSimpleConditional"])
+         ["thm_simple_conditional"])
     | "conditionals-if-dep.html" =>
-        ("No constructor: symbol of 3.24 ThmDependentConditional (a theorem derived from rule IfDef, #8183)",
+        ("No constructor: symbol of 3.24 thm_dependent_conditional (a theorem derived from rule IfDef, #8183)",
          ("1. Type family T" ^ gLatinSubscriptSmallE ^ " : Bool " ^ gRightwardsArrow ^ " Type; 2. Condition b : Bool; 3. True branch t" ^ gSubscriptOne ^ " : " ^ gMathLeftWhiteSquareBracket ^ "T" ^ gLatinSubscriptSmallE ^ "(" ^ gDownTack ^ ")" ^ gMathRightWhiteSquareBracket ^ "; 4. False branch t" ^ gSubscriptTwo ^ " : " ^ gMathLeftWhiteSquareBracket ^ "T" ^ gLatinSubscriptSmallE ^ "(" ^ gUpTack ^ ")" ^ gMathRightWhiteSquareBracket),
          ("No " ^ gEmDash ^ " Dependent Conditional Functional Symbol"),
-         ["ThmDependentConditional"])
+         ["thm_dependent_conditional"])
     | "let-binder.html" =>
         ("MKTD1: ELet of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]; MKTD2: Let of string * Term * Term * Term  [dependent_syntax.ML]",
          "1. Body e : B.Expression (x bound); 2. Value t : Class.Expression; 3. Bound variable x : Variable",
@@ -773,127 +773,127 @@ fun raw_kernel_metadata slug =
         ("Stage 1a: CpEnc :: Class_p  |  Stage 1b: CHEnc :: Class.Expre  |  Stage 1c: CEnc / CEnc_LargeObj_Class_Expression :: Large.Obj.Expression ==> Class.Expression  [typetheory.ML]",
          "1. Syntactic sort A.Expression; 2. Syntactic term u : A.Expression",
          ("No " ^ gEmDash ^ " Primitive Metatheoretic Functional Symbol (Goedel-Dunaev Encoding, Syntactic Signature: A.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefClassConditional", "AxmMetaGeneralisation"])
+         ["def_class_conditional", "axm_meta_generalisation"])
     | "fv-op.html" =>
         ("HC (CpFV of 'Large_Obj_Term_EXPRESSION), HC (CpCtxFV of 'Ctx_EXPRESSION)  [in datatype Class_p, typetheory.ML-600]",
          "1. Syntactic expression e : A.Expression (Fm, Ctx, or ClassTerm)",
          ("No " ^ gEmDash ^ " Type-Qualified Metatheoretic Functional Symbol (Fm.FV, Ctx.FV, ClassTerm.FV, Syntactic Signature: A.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefClassConditional", "AxmMetaGeneralisation"])
+         ["def_class_conditional", "axm_meta_generalisation"])
     | "ifv-pred.html" =>
         ("Stage 1a: TpIFV of ('Variable_EXPRESSION * 'TERM) :: Truth_p  |  Stage 1b: HPIFV :: Truth.Expre  |  Stage 1c: FIFV :: Variable.Expression * Large.Term.Expression ==> Fm  [typetheory.ML, 02_globvars.ML:371]",
          "1. Target variable v : Variable.Expression; 2. Syntactic expression e : Large.Term.Expression (Fm, Ctx, or ClassTerm)",
          ("No " ^ gEmDash ^ " 2-ary Type-Qualified Metatheoretic Free-Variable Predicate Symbol (Not a Binder)"),
-         ["DefClassConditional", "AxmMetaGeneralisation"])
+         ["def_class_conditional", "axm_meta_generalisation"])
     | "ffi-pred.html" =>
         (("Stage 1a: TpFFI of ('TERM * 'TERM * 'Variable_EXPRESSION) :: Truth_p  |  Stage 1b: HPFFI :: Truth.Expre  |  Stage 1c: FFFI (" ^ gMathBoldSmallPhi ^ ", t, x) / FFFI_Term_Variable_Term_Truth_Expression (t, x, " ^ gMathBoldSmallPhi ^ ") :: Fm  [typetheory.ML, 02_globvars.ML:278,370,414]"),
          ("In SML AST TpFFI(" ^ gMathBoldSmallPhi ^ ", t, x): 1. Target expression " ^ gMathBoldSmallPhi ^ " : Large.Term.Expression (where_in); 2. Replacement term t : Large.Term.Expression (with_what); 3. Target variable x : Variable.Expression (instead_of). Displayed by dStr (03_printers.ML:2606) in 3-argument surface order Fm.FFI((t:X.Expression), x, " ^ gMathBoldSmallPhi ^ ")."),
          ("No " ^ gEmDash ^ " 3-ary Type-Qualified Metatheoretic Capture-Avoidance Predicate Symbol (Not a Binder)"),
-         ["RulForallInstantiation", "RulExistsInstantiation", "AxmMetaClassComprehension"])
+         ["rul_forall_instantiation", "rul_exists_instantiation", "axm_meta_class_comprehension"])
     | "nfv-pred.html" =>
         ("NFV of (Huge.Col.Expression * Variable.Expression * Truth.Expression.Expression) :: SideCond  [08_tactics.ML:841]",
          ("1. Sort X : Type; 2. Variable x : Variable; 3. Formula " ^ gMathBoldSmallBeta ^ " : Fm"),
          ("No " ^ gEmDash ^ " 3-ary Metatheoretic Hygiene Predicate Symbol (Not a Binder)"),
-         ["RulForallAbstraction", "RulExistsAbstraction"])
+         ["rul_forall_abstraction", "rul_exists_abstraction"])
     | "turnstile-derivability.html" =>
         ("HP (TpHolds of ('Theory_EXP * 'Ctx_EXP * 'Truth_Expression_EXP))  [in datatype Truth_p, typetheory.ML]",
          ("1. Formal theory " ^ gMathScriptCapW ^ " : Theory; 2. Hypothesis context " ^ gGreekCapGamma ^ " : Ctx; 3. Formula " ^ gMathBoldSmallPhi ^ " : Fm"),
          ("No " ^ gEmDash ^ " Ternary Metatheoretic Derivability Predicate Symbol (" ^ gMathScriptCapW ^ ", " ^ gGreekCapGamma ^ " " ^ gRightTack ^ " " ^ gMathBoldSmallPhi ^ ", Syntactic Signature: Theory " ^ gMultiplicationSign ^ " Ctx " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Fm)"),
-         ["RulSoundnessOfFullTheory", "AxmMetaInstantiation", "AxmMetaGeneralisation", "AxmMetaConecessitation"])
+         ["rul_soundness_of_full_theory", "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation"])
     | "limit-ord-pred.html" =>
         ("HP (TpSymbol (\"LimitOrd\", false, [EInject (HLO (VClass A))]))  [def_limit_ord_cert in universe_definitions.ML]",
          "1. Class term A : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Unary Prefix Predicate Symbol (Nonzero Limit Ordinal, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefLimitOrdinal"])
+         ["def_limit_ordinal"])
     | "indexed-union-closed-pred.html" =>
         ("HP (TpSymbol (\"IndexedUnionClosed\", false, [EInject (HLO (VClass U))]))  [def_indexed_union_closed_cert in universe_definitions.ML]",
          "1. Class term U : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Unary Prefix Predicate Symbol (Indexed-Union Closure, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefIndexedUnionClosed"])
+         ["def_indexed_union_closed"])
     | "v-stage-laws-pred.html" =>
         ("HP (TpSymbol (\"VStageLaws\", false, [EInject (HLO (VClass V))]))  [def_v_stage_laws_cert in universe_definitions.ML]",
          "1. Class graph term V : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Unary Prefix Predicate Symbol (Von Neumann Cumulative Stage Laws, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefVonNeumannStageLaws"])
+         ["def_von_neumann_stage_laws"])
     | "v-stage-graph-const.html" =>
         ("HC (CpSymbol (\"VStageGraph\", false, []))  [def_v_stage_graph_cert in universe_definitions.ML]",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " Defined 0-ary Functional Symbol (Canonical Von Neumann Hierarchy Graph, Syntactic Signature: Class.Expression)"),
-         ["DefVonNeumannStageGraph"])
+         ["def_von_neumann_stage_graph"])
     | "set-rank-laws-pred.html" =>
         ("HP (TpSymbol (\"SetRankLaws\", false, [EInject (HLO (VClass R)), EInject (HLO (VClass V))]))  [def_rank_laws_cert in universe_definitions.ML]",
          "1. Rank graph term R : Class.Expression; 2. Hierarchy graph term V : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Binary Prefix Predicate Symbol (Mirimanoff-Von Neumann Set Rank Laws, Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefSetRankLaws"])
+         ["def_set_rank_laws"])
     | "set-rank-graph-const.html" =>
         ("HC (CpSymbol (\"SetRankGraph\", false, []))  [def_rank_graph_cert in universe_definitions.ML]",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " Defined 0-ary Functional Symbol (Canonical Set Rank Graph, Syntactic Signature: Class.Expression)"),
-         ["DefSetRankGraph"])
+         ["def_set_rank_graph"])
     | "restrict-op.html" =>
         ("HC (CpSymbol (\"Restrict\", false, [EInject (HLO (VClass F)), EInject (HLO (VClass A))]))  [def_domain_restriction_cert in universe_definitions.ML]",
          "1. Class relation/function term F : Class.Expression; 2. Domain class term A : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Binary Prefix Functional Symbol (Domain Restriction Restrict(F, A), Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefDomainRestriction"])
+         ["def_domain_restriction"])
     | "transfinite-approx-pred.html" =>
         ("HP (TpSymbol (\"TransfiniteApprox\", false, [EInject (HLO (VClass G)), EInject (HLO (VClass g))]))  [def_transfinite_approx_cert in universe_definitions.ML]",
          "1. Generator class-function term G : Class.Expression; 2. Set-sized ordinal approximation term g : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Binary Prefix Predicate Symbol (Transfinite Recursion Approximation, Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["DefTransfiniteApproximation"])
+         ["def_transfinite_approximation"])
     | "transfinite-rec-op.html" =>
         ("HC (CpSymbol (\"TransfiniteRec\", false, [EInject (HLO (VClass G))]))  [def_transfinite_rec_graph_cert in universe_definitions.ML]",
          "1. Generator class-function term G : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Unary Prefix Functional Symbol (Transfinite Recursion Class-Function Graph, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefTransfiniteRecursionGraph"])
+         ["def_transfinite_recursion_graph"])
     | "von-neumann-step-g-op.html" =>
         ("HC (CpSymbol (\"VonNeumannStepG\", false, [EInject (HLO (VClass f))]))  [def_von_neumann_step_g_cert in universe_definitions.ML]",
          "1. Set-sized ordinal approximation function term f : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Unary Prefix Functional Symbol (Von Neumann Hierarchy Step Generator, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefVonNeumannStepGenerator"])
+         ["def_von_neumann_step_generator"])
     | "subst-var-op.html" =>
         ("HC (CpSymbol (\"SubstVar\", false, [EInject (HLO (VClass t)), EInject (HLO (VClass x)), EInject (HLO (VClass v))]))  [def_reduced_var_subst_cert in universe_definitions.ML]",
          "1. Replacement class term t : Class.Expression; 2. Target variable class x : Class.Expression; 3. Subject variable class v : Class.Expression",
          ("No " ^ gEmDash ^ " Defined Ternary Prefix Functional Symbol (Reduced Object-Level Variable Substitution, Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
-         ["DefReducedVarSubst"])
+         ["def_reduced_var_subst"])
     | "quotation.html" =>
         (("HQuote of 'w_expression: quotation " ^ gSingleLeftPointingAngleQuotationMark ^ "e" ^ gSingleRightPointingAngleQuotationMark ^ "  [expression layer, typetheory.ML]"),
          ("1. Object-level expression e : A (reified to its syntactic AST object " ^ gSingleLeftPointingAngleQuotationMark ^ "e" ^ gSingleRightPointingAngleQuotationMark ^ " : A.Expression)"),
          ("No " ^ gEmDash ^ " Reflection / Quotation Operator (Syntactic Signature: A " ^ gRightwardsArrow ^ " A.Expression)"),
-         ["AxmMetaConecessitation"])
+         ["axm_meta_conecessitation"])
     | "antiquotation.html" =>
         (("EAnti: Antiquotation " ^ gMathLeftWhiteSquareBracket ^ "u" ^ gMathRightWhiteSquareBracket ^ "  [in datatype expression, typetheory.ML]"),
          ("1. Metalevel syntactic expression u : A.Expression spliced into a quotation " ^ gSingleLeftPointingAngleQuotationMark ^ "..." ^ gSingleRightPointingAngleQuotationMark ^ " or evaluated"),
          ("No " ^ gEmDash ^ " Reflection / Antiquotation Splicing Operator (Syntactic Signature: A.Expression " ^ gRightwardsArrow ^ " A)"),
-         ["AxmMetaInstantiation"])
+         ["axm_meta_instantiation"])
     | "metalevel-brackets.html" =>
         (("IVariable_t: a variable as a syntactic object " ^ gLeftWhiteCurlyBracket ^ "v" ^ gRightWhiteCurlyBracket ^ "  [in typetheory.ML]"),
          "1. Variable v : Variable",
          ("No " ^ gEmDash ^ " Variable-name brackets (Syntactic Signature: Variable " ^ gRightwardsArrow ^ " Variable)"),
-         ["AxmMetaInstantiation"])
+         ["axm_meta_instantiation"])
     | "dec.html" =>
         (("Dec_A : Class " ^ gRightwardsArrow ^ " A.Expression  [Partial Left-Inverse of CpEnc, 130_classes_as_types.tex]"),
          ("1. Class code c : Class.Expression (valid on c " ^ gElementOf ^ " Code_A " ^ gSubsetOfOrEqualTo ^ " V)"),
          ("No " ^ gEmDash ^ " Metatheoretic Syntactic Decoding Functional Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " A.Expression)"),
-         ["AxmMetaGeneralisation"])
+         ["axm_meta_generalisation"])
     | "emb.html" =>
         ("LTpEmb of 'Huge_Col_EXPRESSION  [datatype LPredicate_p, typetheory.ML]",
          "1. Type expression A : Type.Expression",
          ("No " ^ gEmDash ^ " Type-to-predicate embedding (Syntactic Signature: Type.Expression " ^ gRightwardsArrow ^ " Predicate)"),
-         ["AxmMetaInstantiation"])
+         ["axm_meta_instantiation"])
     | "mu-interpretation.html" =>
-        ((gGreekSmallMu ^ "_A : A.Expression " ^ gRightwardsArrow ^ " Class.Expression  [Type-Indexed Expression Translation, 4.02 AxmMetaGeneralisation]"),
+        ((gGreekSmallMu ^ "_A : A.Expression " ^ gRightwardsArrow ^ " Class.Expression  [Type-Indexed Expression Translation, 4.02 axm_meta_generalisation]"),
          "1. Sort A : Type; 2. Syntactic expression e : A.Expression",
          ("No " ^ gEmDash ^ " Type-Indexed Expression Translation & Semantic Valuation Functional Symbol"),
-         ["AxmMetaGeneralisation"])
+         ["axm_meta_generalisation"])
     | "eval.html" =>
         ("EEval of 'a_expre sion expre sion  [expression layer, typetheory.ML]",
          "1. Expression u : A.Expression.Expression",
          ("No " ^ gEmDash ^ " Evaluation (Syntactic Signature: A.Expression.Expression " ^ gRightwardsArrow ^ " A.Expression)"),
-         ["RulSoundnessOfFullTheory", "StmSemanticCompletenessOfFullTheory"])
+         ["rul_soundness_of_full_theory", "stm_semantic_completeness_of_full_theory"])
     | "class-type.html" =>
         ("OpConstructor UClass (TClass = hugf UClass)  [in datatype UCol, typetheory.ML]",
          ("Default 0-ary object sort / constant-true conglomerate predicate " ^ gGreekSmallLamda ^ "(C:Class). " ^ gDownTack),
          ("No " ^ gEmDash ^ " Primitive Default Object Type / Conglomerate Sort (Class : Type)"),
-         ["RulClassComprehension", "DefIsSet"])
+         ["rul_class_comprehension", "def_is_set"])
     | "typing-colon.html" =>
         ("No constructor of its own: part of the typed variable TyVariable_id (x, A) of a binder  [typetheory.ML]",
          "1. Variable name x : Variable; 2. Type expression A : Type.Expression",
@@ -903,77 +903,77 @@ fun raw_kernel_metadata slug =
         ("OpConstructor UType (TType = hugf UType)  [in datatype UCol, typetheory.ML]",
          "0-ary super-sort of conglomerate types (predicates on Class)",
          ("No " ^ gEmDash ^ " Primitive Universe of Conglomerate Types (Type)"),
-         ["ThmSimpleConditional", "ThmDependentConditional"])
+         ["thm_simple_conditional", "thm_dependent_conditional"])
     | "bool-sort.html" =>
         ("OpConstructor UTruth (TTruth = Bool)  [in datatype UCol, typetheory.ML]",
          ("0-ary two-element semantic truth-value conglomerate Bool = {" ^ gDownTack ^ ", " ^ gUpTack ^ "}"),
          ("No " ^ gEmDash ^ " Semantic Truth-Value Type (distinct from syntactic formula sort Fm = Bool.Expression)"),
-         ["ThmSimpleConditional", "ThmDependentConditional"])
+         ["thm_simple_conditional", "thm_dependent_conditional"])
     | "prop-sort.html" =>
         ("TProp  [in datatype Term, dependent_syntax.ML (MKTD2-system)]",
          "0-ary propositions-as-types universe Prop in MKTD2-system",
          ("No " ^ gEmDash ^ " Constructive Propositions-as-Types Sort (MKTD2-system)"),
-         ["AxmPropWeakening", "AxmPropFrege", "RulModusPonens"])
+         ["axm_prop_weakening", "axm_prop_frege", "rul_modus_ponens"])
     | "bool-true.html" =>
         ("HP TpTop : Bool / true : Bool  [in datatype Truth_p, typetheory.ML]",
          "0-ary canonical true value of Bool",
          ("No " ^ gEmDash ^ " 0-ary Boolean Truth Constant (true : Bool)"),
-         ["ThmSimpleConditional"])
+         ["thm_simple_conditional"])
     | "bool-false.html" =>
         ("HP TpBot : Bool / false : Bool  [in datatype Truth_p, typetheory.ML]",
          "0-ary canonical false value of Bool",
          ("No " ^ gEmDash ^ " 0-ary Boolean Falsity Constant (false : Bool)"),
-         ["ThmSimpleConditional"])
+         ["thm_simple_conditional"])
     | "fm-sort.html" =>
         (("UExpression TTruth (Fm " ^ gIdenticalTo ^ " Bool.Expression)  [in datatype UCol, typetheory.ML]"),
          "0-ary syntactic sort of object-language formula ASTs",
          ("No " ^ gEmDash ^ " Syntactic Formula Sort (Fm = Bool.Expression)"),
-         ["AxmPropWeakening", "RulClassComprehension"])
+         ["axm_prop_weakening", "rul_class_comprehension"])
     | "stmt-sort.html" =>
         ("OpConstructor UStmt (TStmt)  [in datatype Stmt_p, typetheory.ML]",
          ("Sequent judgment sort pairing context " ^ gGreekCapGamma ^ " : Ctx and formula " ^ gMathBoldSmallPhi ^ " : Fm"),
          ("No " ^ gEmDash ^ " Syntactic Sequent Judgment Sort (Stmt)"),
-         ["RulSoundnessOfFullTheory"])
+         ["rul_soundness_of_full_theory"])
     | "ctx-sort.html" =>
         ("OpConstructor UCtx (TCtx)  [in datatype Ctx_p, typetheory.ML]",
          ("Syntactic sort of finite hypothesis contexts " ^ gGreekCapGamma ^ " : Ctx"),
          ("No " ^ gEmDash ^ " Syntactic Hypothesis Context Sort (Ctx)"),
-         ["AxmMetaGeneralisation"])
+         ["axm_meta_generalisation"])
     | "theory-sort.html" =>
         ("OpConstructor UTheory (TTheory)  [in datatype Theory_p, typetheory.ML]",
          ("Syntactic sort of formal axiomatic theories (" ^ gMathScriptCapT ^ ", " ^ gScriptCapF ^ ", " ^ gScriptCapE ^ ", " ^ gMathScriptCapW ^ " : Theory)"),
          ("No " ^ gEmDash ^ " Syntactic Formal Theory Sort (Theory)"),
-         ["RulSoundnessOfFullTheory", "StmSemanticCompletenessOfFullTheory"])
+         ["rul_soundness_of_full_theory", "stm_semantic_completeness_of_full_theory"])
     | "prf-sort.html" =>
         ("datatype Prf_p  [Explicit Kernel Derivation Tree Sort, typetheory.ML / 05_rules.ML]",
          "Explicit kernel derivation tree / proof certificate p : Prf",
          ("No " ^ gEmDash ^ " Syntactic Proof Certificate Sort (Prf)"),
-         ["RulModusPonens"])
+         ["rul_modus_ponens"])
     | "variable-sort.html" =>
         ("OpConstructor UVariable (TVariable)  [in datatype UCol, typetheory.ML]",
          "Syntactic sort Variable of variable identifiers (distinct from semantic Class)",
          ("No " ^ gEmDash ^ " Syntactic Variable Identifier Sort (Variable)"),
-         ["AxmMetaInstantiation"])
+         ["axm_meta_instantiation"])
     | "expression-sort.html" =>
         ("UExpression of UCol (addexpr A = A.Expression)  [in datatype UCol, typetheory.ML]",
          "1. Base sort A : UCol mapped to its syntactic AST sort A.Expression",
          ("No " ^ gEmDash ^ " Unary Postfix Sort Constructor (.Expression : Sort " ^ gRightwardsArrow ^ " Sort)"),
-         ["AxmMetaInstantiation"])
+         ["axm_meta_instantiation"])
     | "name-sort.html" =>
         ("TName / IName_Expre  [Syntactic Variable-Name Sort, typetheory.ML]",
          "Raw variable-name token lifted into Variable",
          ("No " ^ gEmDash ^ " Syntactic Variable-Name Sort (Name)"),
-         ["RulClassComprehension"])
+         ["rul_class_comprehension"])
     | "lcewip-sort.html" =>
         ("OpConstructor UTerm (TTerm / Term.Expression)  [in datatype UCol, typetheory.ML]",
          "Polymorphic term sort Term and its syntactic expression sort Term.Expression",
          ("No " ^ gEmDash ^ " Polymorphic Metatheoretic Term Sort (Term / Term.Expression)"),
-         ["RulForallInstantiation"])
+         ["rul_forall_instantiation"])
     | "explicit-substitution.html" =>
         ("ESubst of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]",
          "1. Body e : A.Expression (x bound); 2. Replacement t : Class.Expression; 3. Variable x : Variable",
          ("YES " ^ gEmDash ^ " Explicit Substitution (e" ^ gZNotationLeftImageBracket ^ "t/x" ^ gZNotationRightImageBracket ^ "; rule SigmaAx)"),
-         ["AxmMetaClassComprehension"])
+         ["axm_meta_class_comprehension"])
     | "implicit-substitution.html" =>
         ("Not a constructor: simSubst / Truth_Expression_subst  [04_subst.ML]; LetSubst.subst_fm, LetSubst.subst_class  [types/let_subst.ML]",
          "1. Body e : A.Expression; 2. Replacement t : Class.Expression; 3. Variable x : Variable",
@@ -988,147 +988,147 @@ fun raw_kernel_metadata slug =
         ("LBound_id (LVariable_id v, body)  [Unified Kernel Binder Abstraction Node, typetheory.ML]",
          "1. Bound variable v : Variable (default sort Class); 2. Body expression or formula",
          ("YES " ^ gEmDash ^ " Unified Variable-Binding Operator Family (" ^ gForAll ^ ", " ^ gThereExists ^ ", " ^ gThereExists ^ "!, !, " ^ gGreekSmallKappa ^ "/{x|" ^ gMathBoldSmallPhi ^ "}, " ^ gGreekSmallIota ^ ", " ^ gGreekSmallEpsilon ^ ", " ^ gGreekSmallLamda ^ ", " ^ gGreekCapPi ^ ", " ^ gGreekCapSigma ^ ", let..in)"),
-         ["RulClassComprehension", "RulForallInstantiation", "RulForallAbstraction", "RulExistsInstantiation", "RulExistsAbstraction"])
+         ["rul_class_comprehension", "rul_forall_instantiation", "rul_forall_abstraction", "rul_exists_instantiation", "rul_exists_abstraction"])
     | "formula-metavariables.html" =>
         (("TyVariable (name, TTruth_Expression)  [Formula Metavariables " ^ gMathBoldSmallAlpha ^ ", " ^ gMathBoldSmallBeta ^ ", " ^ gMathBoldSmallGamma ^ ", " ^ gMathBoldSmallPhi ^ ", " ^ gMathBoldSmallPsi ^ ", " ^ gMathBoldSmallChi ^ " : Fm, typetheory.ML]"),
          "Schematic formula variable ranging over syntactic sort Fm (= Bool.Expression)",
          ("No " ^ gEmDash ^ " Syntactic Formula Metavariable (Sort: Fm)"),
-         ["AxmPropWeakening"])
+         ["axm_prop_weakening"])
     | "variables.html" =>
         ("VClass / TyVariable (name, sort)  [Typed Object & Metatheoretic Variables, typetheory.ML]",
          "1. Variable identifier name : string; 2. Declared sort : UCol (default Class)",
          "May occur as Binder (at binding site), Bound (in scope), or Free (unbound); note that a Class itself is never free or bound",
-         ["DefIsSet"])
+         ["def_is_set"])
     | "parentheses.html" =>
         ("Syntactic Grouping, Operator Application f(x), and Dunaev Ordered Pair (A, B) Delimiters",
          "Encloses subformulas, operator argument lists, or ordered pair components",
          ("No " ^ gEmDash ^ " Structural Grouping & Application Delimiter (and Binary Mixfix Pair Token in (A, B))"),
-         ["DefDunaevOrderedPair"])
+         ["def_dunaev_ordered_pair"])
     | "stored-type-brackets.html" =>
         ("TyVariable (name, sort)  [Scheme of Types Stored-Type Brackets [v @ Type], 03_printers.ML]",
          "1. Variable or subterm v; 2. Stored kernel sort Type",
          ("No " ^ gEmDash ^ " Scheme of Types AST Sort-Annotation Delimiter ([v @ Type])"),
-         ["AxmPropWeakening"])
+         ["axm_prop_weakening"])
     | "square-brackets.html" =>
         ("XCtx [...] / Substitution [t/x] / Class List [A, B]  [typetheory.ML / 03_printers.ML]",
          "Encloses sequent hypothesis lists, class lists, or schematic substitution [t/x]",
          ("No " ^ gEmDash ^ " Structural List, Context & Substitution Delimiter ([ ... ])"),
-         ["DefClassLists"])
+         ["def_class_lists"])
     | "delimiters-brackets.html" =>
         ("Disambiguated Kernel Bracket & Punctuation Architecture  [html_common.ML / html_generator.ML]",
          ("Contextually disambiguates ( ), [ ], { }, |, " ^ gSingleLeftPointingAngleQuotationMark ^ " " ^ gSingleRightPointingAngleQuotationMark ^ ", " ^ gMathLeftAngleBracket ^ " " ^ gMathRightAngleBracket ^ ", " ^ gMathLeftWhiteSquareBracket ^ " " ^ gMathRightWhiteSquareBracket ^ ", " ^ gLeftWhiteCurlyBracket ^ " " ^ gRightWhiteCurlyBracket ^ ", ',', '.', and '/'"),
          ("Comprehension braces {x | " ^ gMathBoldSmallPhi ^ "} are part of the " ^ gGreekSmallKappa ^ "-binder; other delimiters are structural or mixfix tokens"),
-         ["RulClassComprehension"])
+         ["rul_class_comprehension"])
     | "empty-list-const.html" =>
         ("XCtx [] : Ctx  [Empty Sequent Context in Ctx_p, typetheory.ML]",
          "0-ary constant denoting the empty hypothesis context [] : Ctx (or empty class list)",
          ("No " ^ gEmDash ^ " 0-ary Context / List Constant (Syntactic Signature: Ctx)"),
-         ["DefClassLists"])
+         ["def_class_lists"])
     | "comma-delim.html" =>
         ("Tuple, Sequent & Multi-Argument Separator Token ','  [03_printers.ML]",
          ("Separates arguments in F(x, y), pair components in (A, B), and sequent components in (" ^ gMathScriptCapW ^ ", " ^ gGreekCapGamma ^ " " ^ gRightTack ^ " " ^ gMathBoldSmallPhi ^ ")"),
          ("No " ^ gEmDash ^ " Structural Separator Token"),
-         ["DefDunaevOrderedPair"])
+         ["def_dunaev_ordered_pair"])
     | "dot-delim.html" =>
         ("Binder Matrix Separator '.' and Sort Qualification Dot 'A.Expression'  [03_printers.ML]",
          ("Separates bound variable from body in " ^ gGreekSmallLamda ^ "x. t / " ^ gGreekSmallIota ^ "x. " ^ gMathBoldSmallPhi ^ " and qualifies syntactic sorts A.Expression"),
          "Part of Binder / Sort Qualification Syntax",
-         ["AxmMetaInstantiation"])
+         ["axm_meta_instantiation"])
     | "subst-slash.html" =>
         (("Schematic Substitution Separator '/' in " ^ gMathBoldSmallPhi ^ "[t/x]  [03_printers.ML]"),
          "Separates replacement term t from target variable x in substitution notation [t/x]",
          ("No " ^ gEmDash ^ " Substitution Notation Separator"),
-         ["AxmMetaInstantiation"])
+         ["axm_meta_instantiation"])
     | "func-arrow.html" =>
         ("TArrow (A, B) / Pi (\"_\", A, B)  [in dependent_syntax.ML (MKTD2-system)]",
          "1. Domain type A : Type; 2. Codomain type B : Type",
          ("No " ^ gEmDash ^ " Binary Function-Space Type Constructor in MKTD2-system (Syntactic Signature: Type " ^ gMultiplicationSign ^ " Type " ^ gRightwardsArrow ^ " Type)"),
-         ["ThmPiPredicateModel"])
+         ["thm_pi_predicate_model"])
     | "type-iff.html" =>
         (("TIff (A, B) " ^ gIdenticalTo ^ " TProd (TArrow (A, B), TArrow (B, A))  [in dependent_syntax.ML (MKTD2-system)]"),
          "1. Left type A : Type; 2. Right type B : Type",
          ("No " ^ gEmDash ^ " Binary Type-Equivalence Constructor in MKTD2-system (Syntactic Signature: Type " ^ gMultiplicationSign ^ " Type " ^ gRightwardsArrow ^ " Type)"),
-         ["DefIff"])
+         ["def_iff"])
     | "prod-type.html" =>
         ("UBinaryProduct (A, B) / TProd (A, B)  [in typetheory.ML / dependent_syntax.ML (MKTD2-system)]",
          "1. Left factor type A : Type; 2. Right factor type B : Type",
          ("No " ^ gEmDash ^ " Binary Cartesian Product Type Constructor in MKTD2-system (Syntactic Signature: Type " ^ gMultiplicationSign ^ " Type " ^ gRightwardsArrow ^ " Type)"),
-         ["ThmSigmaModel"])
+         ["thm_sigma_model"])
     | "unit-type.html" =>
         ("UUnit / Const \"True\"  [in typetheory.ML / dependent_syntax.ML (MKTD2-system)]",
          ("0-ary canonical singleton/top type " ^ gMathDoubleStruckDigitOne ^ " in MKTD2-system"),
          ("No " ^ gEmDash ^ " 0-ary Constructive Unit Type Constant (" ^ gMathDoubleStruckDigitOne ^ " : Type)"),
-         ["AxmPropVerum"])
+         ["axm_prop_verum"])
     | "void-type.html" =>
         ("UVoid / Const \"False\"  [in typetheory.ML / dependent_syntax.ML (MKTD2-system)]",
          ("0-ary uninhabited empty/bottom type " ^ gMathDoubleStruckDigitZero ^ " in MKTD2-system"),
          ("No " ^ gEmDash ^ " 0-ary Constructive Void Type Constant (" ^ gMathDoubleStruckDigitZero ^ " : Type)"),
-         ["AxmPropExFalso"])
+         ["axm_prop_ex_falso"])
     | "fst-op.html" =>
         ("Fst of Term  [in datatype Term, dependent_syntax.ML (MKTD2-system)]",
          ("1. Dependent pair p : " ^ gGreekCapSigma ^ "(x:A), B(x)"),
          ("No " ^ gEmDash ^ " Unary First-Projection Functional Symbol (Syntactic Signature: (" ^ gGreekCapSigma ^ "(x:A),B(x)).Expression " ^ gRightwardsArrow ^ " A.Expression)"),
-         ["ThmSigmaModel"])
+         ["thm_sigma_model"])
     | "snd-op.html" =>
         ("Snd of Term  [in datatype Term, dependent_syntax.ML (MKTD2-system)]",
          ("1. Dependent pair p : " ^ gGreekCapSigma ^ "(x:A), B(x)"),
          ("No " ^ gEmDash ^ " Unary Second-Projection Functional Symbol (Syntactic Signature: p : (" ^ gGreekCapSigma ^ "(x:A),B(x)).Expression " ^ gRightwardsArrow ^ " B(fst(p)).Expression)"),
-         ["ThmSigmaModel"])
+         ["thm_sigma_model"])
     | "fresh-pred.html" =>
         ("HP (TpIFV / TpCtxIFV Negated Freshness Guard)  [in datatype Truth_p, typetheory.ML-772]",
          "1. Variable v : Variable; 2. Syntactic expression or context e : A.Expression",
          ("No " ^ gEmDash ^ " Binary Metatheoretic Freshness Predicate Symbol (Syntactic Signature: Variable " ^ gMultiplicationSign ^ " A.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["RulForallAbstraction", "RulExistsAbstraction"])
+         ["rul_forall_abstraction", "rul_exists_abstraction"])
     | "model-const.html" =>
         ("Fixed Background Interpretation Model Constant  [Metatheoretic Reflection Layer]",
          "0-ary metatheoretic model constant",
          ("No " ^ gEmDash ^ " 0-ary Metatheoretic Constant"),
-         ["RulSoundnessOfFullTheory"])
+         ["rul_soundness_of_full_theory"])
     | "numeral-0.html" =>
         (("CHEmptySet (0 " ^ gIdenticalTo ^ " " ^ gEmptySet ^ ")  [in datatype Class_p, typetheory.ML]"),
          ("0-ary von Neumann ordinal numeral zero (0 = " ^ gEmptySet ^ ")"),
          ("No " ^ gEmDash ^ " 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)"),
-         ["DefEmptySet"])
+         ["def_empty_set"])
     | "numeral-1.html" =>
         (("CHSingleton (CHEmptySet) (1 " ^ gIdenticalTo ^ " {0} = {" ^ gEmptySet ^ "})  [typetheory.ML]"),
          ("0-ary von Neumann ordinal numeral one (1 = 0 " ^ gUnion ^ " {0} = {" ^ gEmptySet ^ "})"),
          ("No " ^ gEmDash ^ " 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)"),
-         ["DefSingletonSet"])
+         ["def_singleton_set"])
     | "numeral-2.html" =>
         (("CHUPair (0, 1) (2 " ^ gIdenticalTo ^ " 1 " ^ gUnion ^ " {1} = {0, 1})  [typetheory.ML]"),
          ("0-ary von Neumann ordinal numeral two (2 = 1 " ^ gUnion ^ " {1} = {" ^ gEmptySet ^ ", {" ^ gEmptySet ^ "}})"),
          ("No " ^ gEmDash ^ " 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)"),
-         ["DefUnorderedPair"])
+         ["def_unordered_pair"])
     | "numeral-3.html" =>
         (("3 " ^ gIdenticalTo ^ " 2 " ^ gUnion ^ " {2} = {0, 1, 2}  [Von Neumann Ordinal Numeral Three]"),
          ("0-ary von Neumann ordinal numeral three (3 = 2 " ^ gUnion ^ " {2})"),
          ("No " ^ gEmDash ^ " 0-ary Functional Symbol / Ordinal Numeral Constant (Syntactic Signature: Class.Expression)"),
-         ["DefBinaryUnion"])
+         ["def_binary_union"])
     | "theory-tau.html" =>
         (("IpTau (" ^ gMathScriptCapT ^ " : Theory)  [in datatype Theory_p, typetheory.ML]"),
          ("0-ary constant denoting the recursively enumerable (r.e.) base object theory " ^ gMathScriptCapT),
          ("No " ^ gEmDash ^ " 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)"),
-         ["StmBaseSubtheoryOfFull"])
+         ["stm_base_subtheory_of_full"])
     | "theory-fau.html" =>
         (("IpFau (" ^ gScriptCapF ^ " : Theory)  [in datatype Theory_p, typetheory.ML]"),
          ("0-ary constant denoting the non-r.e. theory of the intended model " ^ gScriptCapF),
          ("No " ^ gEmDash ^ " 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)"),
-         ["RulSoundnessOfFullTheory", "StmSemanticCompletenessOfFullTheory", "StmNegationCompletenessOfFullTheory"])
+         ["rul_soundness_of_full_theory", "stm_semantic_completeness_of_full_theory", "stm_negation_completeness_of_full_theory"])
     | "theory-eau.html" =>
         (("IpEau (" ^ gScriptCapE ^ " : Theory)  [in datatype Theory_p, typetheory.ML]"),
          ("0-ary constant denoting the unspecified elementary metatheory " ^ gScriptCapE ^ " " ^ gElementOf ^ " {I" ^ gGreekCapSigma ^ gSubscriptOne ^ ", PA, " ^ gMathScriptCapT ^ ", NBG, MK}"),
          ("No " ^ gEmDash ^ " 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)"),
-         ["ThmLoeb", "ThmSecondIncompleteness"])
+         ["thm_loeb", "thm_second_incompleteness"])
     | "theory-wau.html" =>
         (("VTheory (" ^ gMathScriptCapW ^ " : Theory)  [Schematic Formal Theory Variable, typetheory.ML]"),
          ("Schematic variable " ^ gMathScriptCapW ^ " : Theory ranging over formal theories in metatheoretic rules"),
          ("No " ^ gEmDash ^ " Metatheoretic Theory Variable (Sort: Theory)"),
-         ["AxmMetaInstantiation", "AxmMetaGeneralisation", "AxmMetaConecessitation"])
+         ["axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation"])
     | "definitional-eq.html" =>
         (("Metatheoretic Definitional / Syntactic Identity Symbol (M " ^ gIdenticalTo ^ " N)"),
          "1. Left expression or sort M; 2. Right expression or sort N",
          ("No " ^ gEmDash ^ " Binary Metatheoretic Definitional Identity Relation"),
-         ["DefIff"])
+         ["def_iff"])
     | _ =>
         ("Kernel AST Symbol / Sort Constructor in typetheory.ML (Class_p / Truth_p / EXP / UCol)",
          "Typed arguments as specified by the Syntactic & Semantic Signature field above",

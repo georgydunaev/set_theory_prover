@@ -64,31 +64,31 @@ in
   (* ================= projections ================= *)
   val def_pr1_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
-      name = "DefFirstProjection",
+      name = "def_first_projection",
       params = [LVariable_id vL],
       extra_bound = [LVariable_id va],
-      lhs = fn [L] => CPr1 L | _ => err "DefFirstProjection: arity",
+      lhs = fn [L] => CPr1 L | _ => err "def_first_projection: arity",
       rhs = fn [L] => (fn [LVariable_id a] => kap a (In (tag1 (EVar a)) L)
-                        | _ => err "DefFirstProjection: bound")
-             | _ => err "DefFirstProjection: params"
+                        | _ => err "def_first_projection: bound")
+             | _ => err "def_first_projection: params"
     }
   val def_pr2_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
-      name = "DefSecondProjection",
+      name = "def_second_projection",
       params = [LVariable_id vL],
       extra_bound = [LVariable_id vb],
-      lhs = fn [L] => CPr2 L | _ => err "DefSecondProjection: arity",
+      lhs = fn [L] => CPr2 L | _ => err "def_second_projection: arity",
       rhs = fn [L] => (fn [LVariable_id b] => kap b (In (tag2 (EVar b)) L)
-                        | _ => err "DefSecondProjection: bound")
-             | _ => err "DefSecondProjection: params"
+                        | _ => err "def_second_projection: bound")
+             | _ => err "def_second_projection: params"
     }
 
   (* [WHY] #8158: PureGraph(G) says every member of G is a Dunaev pair of two sets. ClassFunc
      constrains the represented fibres but admits irrelevant non-pair members; purity is a
      separate hypothesis and is never inferred from ClassFunc. Conservative definition; not yet
      in the catalogue (hidden until its laws are proved). *)
-  (* DefPureGraph (#8158) is a kernel definition (newchecker/06_definitions.ML, def_pure_graph_cert):
-     DefFamily uses it. Purity is never inferred from ClassFunc's other conjuncts. *)
+  (* def_pure_graph (#8158) is a kernel definition (newchecker/06_definitions.ML, def_pure_graph_cert):
+     def_family uses it. Purity is never inferred from ClassFunc's other conjuncts. *)
   fun pureGraphP t = EInject (HP (TpSymbol ("PureGraph", false, [EInject (HLO (VClass t))])))
 
   (* #8158 graph extensionality under purity:
@@ -144,15 +144,15 @@ in
                                   (And (EInject (HPSet (EVar b))) (Eq z (pr (EVar a, EVar b)))))))
   val def_pure_part_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
-      name = "DefPurePart",
+      name = "def_pure_part",
       params = [LVariable_id vG],
       extra_bound = [LVariable_id vz, LVariable_id va, LVariable_id vb],
       lhs = fn [G] => EInject (HC (CpSymbol ("PurePart", false, [EInject (HLO (VClass G))])))
-             | _ => err "DefPurePart: arity",
+             | _ => err "def_pure_part: arity",
       rhs = fn [G] => (fn [LVariable_id z, LVariable_id a, LVariable_id b] =>
                          kap z (purePartBody G (EVar z) a b)
-                        | _ => err "DefPurePart: bound")
-             | _ => err "DefPurePart: params"
+                        | _ => err "def_pure_part: bound")
+             | _ => err "def_pure_part: params"
     }
   fun purePart G = EInject (HC (CpSymbol ("PurePart", false, [EInject (HLO (VClass G))])))
 
@@ -264,13 +264,13 @@ in
                     (And (In (EVar a) (dom B)) (In (EVar b) (app (B, EVar a))))))
   val def_sigma_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
-      name = "DefDependentSum",
+      name = "def_dependent_sum",
       params = [LVariable_id vB],
       extra_bound = [LVariable_id vs, LVariable_id va, LVariable_id vb],
-      lhs = fn [B] => CSigma B | _ => err "DefDependentSum: arity",
+      lhs = fn [B] => CSigma B | _ => err "def_dependent_sum: arity",
       rhs = fn [B] => (fn [LVariable_id s, LVariable_id a, LVariable_id b] => kap s (sigma_body B s a b)
-                        | _ => err "DefDependentSum: bound")
-             | _ => err "DefDependentSum: params"
+                        | _ => err "def_dependent_sum: bound")
+             | _ => err "def_dependent_sum: params"
     }
 
   (* gl |- p in Sigma(B)   ==>   for fresh a b:  k (p = (a,b) /\ a in Dom B /\ b in B(a)) *)
@@ -444,15 +444,15 @@ in
                            (Eq (EVar y) (EVar z)))))
   val def_pi_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
-      name = "DefDependentProduct",
+      name = "def_dependent_product",
       params = [LVariable_id vB],
       extra_bound = [LVariable_id vf, LVariable_id vx, LVariable_id vy, LVariable_id vz],
-      lhs = fn [B] => CPi B | _ => err "DefDependentProduct: arity",
+      lhs = fn [B] => CPi B | _ => err "def_dependent_product: arity",
       rhs = fn [B] => (fn [LVariable_id f, LVariable_id x, LVariable_id y, LVariable_id z] =>
                          kap f (And (Sub (EVar f) (CSigma B))
                                     (And (total_on (dom B) (EVar f) x y) (single_valued (EVar f) x y z)))
-                        | _ => err "DefDependentProduct: bound")
-             | _ => err "DefDependentProduct: params"
+                        | _ => err "def_dependent_product: bound")
+             | _ => err "def_dependent_product: params"
     }
 
   (* gl |- (x, b) in f,  gl |- b set,  gl |- single_valued f  ==>  gl |- f(x) = b *)
@@ -478,7 +478,7 @@ in
      At a point a of the domain the value is a set or a proper class.  Set: concentration gives
      exactly one pair (a, y) in F and F(a) = y.  Proper: flatness makes every second component a
      singleton {c}, and F(a) = U{ s | (a, s) in F } gives (a, {c}) in F iff c in F(a).  Either way
-     the pairs at a are determined by F(a); purity (a conjunct of DefFamily since 2026-12-05)
+     the pairs at a are determined by F(a); purity (a conjunct of def_family since 2026-12-05)
      removes members that are no pairs.
      [WHY] Dom(F) = Dom(G) is a hypothesis: outside the domain F(x) is V, and a flat family may
      have the value V inside it ({(0, {c}) | c set} against the empty family).  Function and
@@ -489,9 +489,9 @@ in
         case concl thEU of
             EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (yv, _), ph))))) => (yv, ph)
           | _ => err "eu_parts"
-      val th = fwd (Thm.BinderDef "DefExistsUnique" yv phi []) thEU
+      val th = fwd (Thm.BinderDef "def_exists_unique" yv phi []) thEU
       val zv = DefGen.fresh_var ()
-      val amoU = fwd (Thm.BinderDef "DefAtMostOne" yv phi [zv]) (andE2 th)
+      val amoU = fwd (Thm.BinderDef "def_at_most_one" yv phi [zv]) (andE2 th)
       fun amo t1 t2 th1 th2 = use (allE amoU [t1, t2]) (andI th1 th2)
     in
       (andE1 th, amo)
@@ -919,19 +919,19 @@ in
   fun arrowT (A, X) = EInject (HC (CpSymbol ("Arrow", false, [lo A, lo X])))
   val def_arrow_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
-      name = "DefFunctionSpace",
+      name = "def_function_space",
       params = [LVariable_id vA, LVariable_id vX],
       extra_bound = [LVariable_id vf, LVariable_id vz, LVariable_id vu, LVariable_id vv,
                      LVariable_id vx, LVariable_id vy, LVariable_id vw],
-      lhs = fn [A, X] => arrowT (A, X) | _ => err "DefFunctionSpace: arity",
+      lhs = fn [A, X] => arrowT (A, X) | _ => err "def_function_space: arity",
       rhs = fn [A, X] => (fn [LVariable_id f, LVariable_id z, LVariable_id u, LVariable_id v,
                               LVariable_id x, LVariable_id y, LVariable_id w] =>
                 kap f (And (Fa z (Impl (In (EVar z) (EVar f))
                                        (Ex u (Ex v (And (Eq (EVar z) (pr (EVar u, EVar v)))
                                                         (And (In (EVar u) A) (In (EVar v) X)))))))
                            (And (total_on A (EVar f) x y) (single_valued (EVar f) x y w)))
-              | _ => err "DefFunctionSpace: bound")
-             | _ => err "DefFunctionSpace: params"
+              | _ => err "def_function_space: bound")
+             | _ => err "def_function_space: params"
     }
 
   (* gl |- X c= Y,  gl |- f in Arrow(A, X)  ==>  gl |- f in Arrow(A, Y) *)
@@ -983,26 +983,26 @@ in
   fun wclosedP (B, X) = EInject (HP (TpSymbol ("WClosed", false, [lo B, lo X])))
   val def_wclosed_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_pred_definition {
-      name = "DefWClosed",
+      name = "def_w_closed",
       params = [LVariable_id vB, LVariable_id vX],
       extra_bound = [LVariable_id vr, LVariable_id vs],
-      lhs = fn [B, X] => wclosedP (B, X) | _ => err "DefWClosed: arity",
+      lhs = fn [B, X] => wclosedP (B, X) | _ => err "def_w_closed: arity",
       rhs = fn [B, X] => (fn [LVariable_id r, LVariable_id s] =>
                 Fa r (Fa s (Impl (And (In (EVar r) (dom B)) (In (EVar s) (arrowT (app (B, EVar r), X))))
                                  (In (pr (EVar r, EVar s)) X)))
-              | _ => err "DefWClosed: bound")
-             | _ => err "DefWClosed: params"
+              | _ => err "def_w_closed: bound")
+             | _ => err "def_w_closed: params"
     }
   val def_w_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
-      name = "DefWType",
+      name = "def_w_type",
       params = [LVariable_id vB],
       extra_bound = [LVariable_id vw, LVariable_id vX],
-      lhs = fn [B] => wT B | _ => err "DefWType: arity",
+      lhs = fn [B] => wT B | _ => err "def_w_type: arity",
       rhs = fn [B] => (fn [LVariable_id w, LVariable_id X] =>
                 kap w (Fa X (Impl (wclosedP (B, EVar X)) (In (EVar w) (EVar X))))
-              | _ => err "DefWType: bound")
-             | _ => err "DefWType: params"
+              | _ => err "def_w_type: bound")
+             | _ => err "def_w_type: params"
     }
 
   (* gl |- WClosed(B, X)  ==>  gl |- WType(B) c= X *)

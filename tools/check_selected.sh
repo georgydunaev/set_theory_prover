@@ -79,7 +79,7 @@ for n in names:
                 hit = len(chain) - 1; break
     if hit is None:
         print("UNKNOWN:" + n); continue
-    if n.startswith("Def"):
+    if n.startswith(("def_", "Def")):
         hit = len(chain) - 1          # definitions are checked by def_generators_apply.ML
     last = max(last, hit)
 if need_catalogue:

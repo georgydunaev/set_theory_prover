@@ -23,9 +23,9 @@ struct
       lhs = fn [x,y] => Eq x y | _ => raise Fail "arity",
       rhs = fn _ => fn _ => Top}))
   (* A harmless body isolates provenance from the mathematical postulate itself.
-     ThmLoeb is allowlisted but not yet registered by the core-only loader. *)
+     thm_loeb is allowlisted but not yet registered by the core-only loader. *)
   val postulate = KernelDefinitions.new_general_definition {
-    name = "ThmLoeb", bound_vars = [], body = fn _ => Top}
+    name = "thm_loeb", bound_vars = [], body = fn _ => Top}
   val alias1 = KernelDefinitions.register_alias "UncheckedAlias" postulate
   val alias2 = KernelDefinitions.register_alias "UncheckedAliasTwice" alias1
   val checked_alias = KernelDefinitions.register_alias "CheckedAlias" def_set_cert
@@ -35,11 +35,11 @@ struct
   val results = [
     ("renamed equality redefinition", eq_redefinition_rejected),
     ("swapped equality redefinition", eq_swapped_rejected),
-    ("direct postulate provenance", Thm.unchecked_assumptions (proof "ThmLoeb" []) = ["ThmLoeb"]),
-    ("alias provenance", Thm.unchecked_assumptions (Thm.prf p1) = ["ThmLoeb"]),
-    ("nested alias provenance", Thm.unchecked_assumptions (Thm.prf p2) = ["ThmLoeb"]),
+    ("direct postulate provenance", Thm.unchecked_assumptions (proof "thm_loeb" []) = ["thm_loeb"]),
+    ("alias provenance", Thm.unchecked_assumptions (Thm.prf p1) = ["thm_loeb"]),
+    ("nested alias provenance", Thm.unchecked_assumptions (Thm.prf p2) = ["thm_loeb"]),
     ("composed provenance is canonical and deduplicated",
-      Thm.unchecked_assumptions (Thm.prf (Thm.AndR p1 p2)) = ["ThmLoeb"]),
+      Thm.unchecked_assumptions (Thm.prf (Thm.AndR p1 p2)) = ["thm_loeb"]),
     ("checked alias is not a postulate",
       List.null (Thm.unchecked_assumptions (proof "CheckedAlias" (KernelDefinitions.def_vars checked_alias)))),
     ("alias preserves formula", KernelDefinitions.def_formula alias2 = KernelDefinitions.def_formula postulate),

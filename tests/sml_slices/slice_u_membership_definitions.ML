@@ -30,7 +30,7 @@ struct
     ("guarded definition proof reconstructs", Thm.derive (Thm.prf (Thm.KernelDef good [LVariable_id vx])) =
       KernelDefinitions.def_stmt good [LVariable_id vx]),
     ("failed definition did not reserve the name", not (KernelDefinitions.is_registered "AllClassesMember")),
-    ("core omega is still registered", KernelDefinitions.is_registered "DefOmega")
+    ("core omega is still registered", KernelDefinitions.is_registered "def_omega")
   ]
   val _ = List.app (fn (name, ok) => if ok then () else print ("[FAIL] " ^ name ^ "\n")) results
   val passed = List.length (List.filter #2 results)

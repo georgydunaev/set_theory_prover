@@ -16,7 +16,7 @@
   (defined just above the structure), never by making `Thm` transparent again.
 - The 11 V closure lemmas (`v_from_ax_*_thm`, `universe_definitions.ML` 7b) use the proved
   `v_universe_thm_proof ()`; their footprint (`Thm.axioms_used`) contains no
-  `AxmUniversalClassIsUniverseBackup`. `PVUniverseAx_prf` is still accepted by `derive` but is not
+  `axm_universal_class_is_universe_backup`. `PVUniverseAx_prf` is still accepted by `derive` but is not
   used by any proof (removal pending operator decision).
 
 ## Definition identity and provenance (2026-11-29)
@@ -46,7 +46,7 @@
 Membership-definition guard: `new_membership_class_definition` requires the
 right-hand side to have `Set(element)` as a direct conjunct (either order).
 An unrelated sethood fact or a disjunction is insufficient. The only exception
-is the exact predefined `DefOmega` statement, checked by name, head, arity,
+is the exact predefined `def_omega` statement, checked by name, head, arity,
 binders and body; this is not an exception for arbitrary user code with that name.
 Reject before adding the certificate to the registry. Slice u covers this boundary.
 

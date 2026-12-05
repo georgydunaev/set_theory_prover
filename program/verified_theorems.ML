@@ -230,7 +230,7 @@ struct
     ("ax_dunaev_pr1", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr1", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "A")))),
     ("ax_dunaev_pr2", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr2", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "B")))),
     (* [WHY] The dependent-sum model is SigmaModel (not Sigma, the type former), and its
-       elements are Dunaev pairs, as in MKTD1 ThmSigmaModel (FACTBOOK 7).  An opaque
+       elements are Dunaev pairs, as in MKTD1 thm_sigma_model (FACTBOOK 7).  An opaque
        constant OPair stood here; it shared its name with the Kuratowski helper OPair. *)
     ("SigmaModel", Pi ("_", TClass, TClass)),
     ("PiModel", Pi ("_", TClass, TClass)),
@@ -2089,7 +2089,7 @@ struct
                 App (App (#proofProgram thm_75_inter_subset_right, Var "A"), Var "B"))))
   }
 
-  (* 101. DefSemiSingleton (3.35) Elimination / Characterization:
+  (* 101. def_semi_singleton (3.35) Elimination / Characterization:
           forall s x y.
             (forall u v. u in s -> v in s -> u = v) ->
             x in s -> y in s -> x = y *)
@@ -2123,7 +2123,7 @@ struct
                   App (App (App (App (Var "hSemi", Var "x"), Var "y"), Var "hx"), Var "hy")))))))
   }
 
-  (* 102. DefSemiSingletonSubclass (3.36) Projection:
+  (* 102. def_semi_singleton_subclass (3.36) Projection:
           forall s A.
             (Subset(s, A) /\ (forall u v. u in s -> v in s -> u = v)) ->
             (Subset(s, A) /\ (forall u v. u in s -> v in s -> u = v)) *)
@@ -2158,7 +2158,7 @@ struct
             Pair (Fst (Var "hSss"), Snd (Var "hSss")))))
   }
 
-  (* 103. DefClassLists (3.51) Closure Step over Dunaev Tagged Ordered Pairs:
+  (* 103. def_class_lists (3.51) Closure Step over Dunaev Tagged Ordered Pairs:
           forall A L x xs.
             (forall a l. a in A -> l in L -> [a, l]_D in L) ->
             (x in A /\ xs in L) ->
@@ -2193,8 +2193,8 @@ struct
                   App (App (App (App (Var "hStep", Var "x"), Var "xs"), Fst (Var "hPair")), Snd (Var "hPair"))))))))
   }
 
-  (* 104. Relationship between DefValueAtArg (3.25) and DefRelationalImage (3.26)
-          on Canonical Family Records (DefFamily 3.31):
+  (* 104. Relationship between def_value_at_arg (3.25) and def_relational_image (3.26)
+          on Canonical Family Records (def_family 3.31):
           forall F G x.
             F = [I, G]_D ->
             ValOf(G, x) = Union(Image(G, Singleton(x))) ->
@@ -2223,7 +2223,7 @@ struct
                 Var "hValImg")))))
   }
 
-  (* 105. Indexed-Union Closure of Tight Grothendieck Universes (3.68 DefGrothendieckUniverse, 3.69 ThmUniversalClassIsUniverse):
+  (* 105. Indexed-Union Closure of Tight Grothendieck Universes (3.68 def_grothendieck_universe, 3.69 thm_universal_class_is_universe):
           forall U I G.
             (forall A B. A in U -> Subset(B, U) -> Subset(Image(B, A), U) -> Union(Image(B, A)) in U) ->
             I in U ->
@@ -3676,7 +3676,7 @@ struct
                 end)))))
   }
 
-  (* 226. Domain Restriction Membership Biconditional (MKTD2-theory mirror of Entry DefDomainRestriction):
+  (* 226. Domain Restriction Membership Biconditional (MKTD2-theory mirror of Entry def_domain_restriction):
           forall F A z.
             (z in Restrict(F, A) -> (z in F /\ pr1(z) in A)) /\
             ((z in F /\ pr1(z) in A) -> z in Restrict(F, A))
@@ -3710,7 +3710,7 @@ struct
             end)))
   }
 
-  (* 227. Step 1 of Transfinite Recursion on On: Coherence of Approximations (MKTD2-theory mirror of Entry ThmTransfiniteApproxCoherence):
+  (* 227. Step 1 of Transfinite Recursion on On: Coherence of Approximations (MKTD2-theory mirror of Entry thm_transfinite_approx_coherence):
           forall G g h B.
             (((B in Dom(g) -> ValOf(g, B) = ValOf(G, Restrict(g, B))) /\
               ((B in Dom(h) /\ Restrict(g, B) = Restrict(h, B)) ->
@@ -3777,7 +3777,7 @@ struct
               end))))
   }
 
-  (* 228. Steps 2 and 3 of Transfinite Recursion on On: Global Recursion Equation (MKTD2-theory mirror of Entry ThmTransfiniteRecursionEquation):
+  (* 228. Steps 2 and 3 of Transfinite Recursion on On: Global Recursion Equation (MKTD2-theory mirror of Entry thm_transfinite_recursion_equation):
           forall G F g A.
             ((A in Dom(g) /\ Restrict(F, A) = Restrict(g, A)) ->
              ValOf(g, A) = ValOf(G, Restrict(F, A))) ->
@@ -3832,7 +3832,7 @@ struct
               end))))
   }
 
-  (* 229. Step 4 of Transfinite Recursion on On: Uniqueness (MKTD2-theory mirror of Entry ThmTransfiniteRecursionUniqueness):
+  (* 229. Step 4 of Transfinite Recursion on On: Uniqueness (MKTD2-theory mirror of Entry thm_transfinite_recursion_uniqueness):
           forall G F H A.
             (((A in On -> ValOf(F, A) = ValOf(G, Restrict(F, A))) /\
               ((A in On /\ Restrict(F, A) = Restrict(H, A)) ->
@@ -3896,7 +3896,7 @@ struct
               end))))
   }
 
-  (* 230. Application of Transfinite Recursion on On to the Von Neumann Hierarchy (MKTD2-theory mirror of Entry ThmVonNeumannHierarchyByTransfiniteRecursion):
+  (* 230. Application of Transfinite Recursion on On to the Von Neumann Hierarchy (MKTD2-theory mirror of Entry thm_von_neumann_hierarchy_by_transfinite_recursion):
           forall V A Ufam.
             (ValOf(V, A) = App(VonNeumannStepG, Restrict(V, A)) /\
              App(VonNeumannStepG, Restrict(V, A)) = Ufam) ->
@@ -3935,7 +3935,7 @@ struct
             end)))
   }
 
-  (* 231. Dependent Sum (Sigma-Type) Family Class Model Bridge (Foundations ch. 130, Entry ThmSigmaModel):
+  (* 231. Dependent Sum (Sigma-Type) Family Class Model Bridge (Foundations ch. 130, Entry thm_sigma_model):
           forall B.
             ((Sigma (x:Class). Sigma (y:Class). OPair(x, y) in Sigma(B)) ->
              (Sigma (x:Class). Sigma (y:Class). (x in Dom(B) /\ y in ValOf(B, x)))) /\
@@ -3945,7 +3945,7 @@ struct
           dependent pair itself and the proof projects both witnesses (Fst).
           Constructs a dependent Sigma-type proof object in MKTD2-system directly from a
           class-membership proof OPair(x, y) in Sigma(B) (and vice versa) via definitional
-          unfolding of ThmSigmaModel. *)
+          unfolding of thm_sigma_model. *)
   val thm_231_sigma_family_model_dependent_pair_bridge : TheoremRecord = {
     id = 231,
     name = "thm_sigma_family_model_dependent_pair_bridge",
@@ -3991,9 +3991,9 @@ struct
         end)
   }
 
-  (* 232. Pointwise section predicate bridge (Foundations ch. 130, Entry ThmPiPredicateModel).
+  (* 232. Pointwise section predicate bridge (Foundations ch. 130, Entry thm_pi_predicate_model).
           [WHY] PiModel here is the historical pointwise predicate on sets,
-          not MKTD1 DefDependentProduct's pure function-graph carrier:
+          not MKTD1 def_dependent_product's pure function-graph carrier:
 
           forall B f x.
             (f in PiModel(B) /\ x in Dom(B)) ->
@@ -4041,7 +4041,7 @@ struct
             end)))
   }
 
-  (* 233. Reduced Object-Level 3-Argument Variable Substitution Laws in MKTD2-theory (Mirror of Entry DefReducedVarSubst & ThmReducedVarSubstLaws):
+  (* 233. Reduced Object-Level 3-Argument Variable Substitution Laws in MKTD2-theory (Mirror of Entry def_reduced_var_subst & thm_reduced_var_subst_laws):
           forall t x v u.
             (((v = x /\ u in t) -> u in SubstVar(t, x, v)) /\
              (((v = x -> False) /\ u in v) -> u in SubstVar(t, x, v)))
@@ -4214,7 +4214,7 @@ struct
             end)))
   }
 
-  (* 237. Intensionality via Singleton Witness (3.11 ThmIntensionality Bridge):
+  (* 237. Intensionality via Singleton Witness (3.11 thm_intensionality Bridge):
           forall x y.
             (x in {x} /\ (forall z. z in {x} -> z in {y}) /\ (forall z. z in {y} -> z = y)) ->
             x = y
@@ -5049,15 +5049,15 @@ struct
      facts about particular classes (ax_cardof_*, ax_on_*, ax_ind_*, ...) are not in this table;
      they are classified by the footprint report (docs/MKTD2_AXIOM_FOOTPRINT.txt). *)
   val mktdAxiomTable : (string * string * string) list = [
-    ("ax_extensionality", "ThmExtensionality (3.10)", "MKTD1 proves it; MKTD2 postulates it"),
-    ("ax_heredity", "AxmHeredity (3.12)", "axiom in both"),
-    ("ax_exponent", "AxmExponent (3.13)", "axiom in both"),
-    ("ax_regularity", "AxmRegularity (3.14)", "axiom in both"),
-    ("ax_omega_set", "AxmOmegaIsSet (3.57)", "axiom in both"),
+    ("ax_extensionality", "thm_extensionality (3.10)", "MKTD1 proves it; MKTD2 postulates it"),
+    ("ax_heredity", "axm_heredity (3.12)", "axiom in both"),
+    ("ax_exponent", "axm_exponent (3.13)", "axiom in both"),
+    ("ax_regularity", "axm_regularity (3.14)", "axiom in both"),
+    ("ax_omega_set", "axm_omega_is_set (3.57)", "axiom in both"),
     ("ax_pair_set", "kernel rule PairSetAx (no catalogue entry)", "axiom in both"),
-    ("ax_union_set", "ThmUnion (3.100)", "axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx"),
-    ("ax_tarski_universes", "AxmTarskiUniverses (3.70)", "axiom in both"),
-    ("ax_global_choice", "RulGlobalChoice (3.119)", "MKTD1 states it for the binder epsilon, MKTD2 for the constant choice")
+    ("ax_union_set", "thm_union (3.100)", "axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx"),
+    ("ax_tarski_universes", "axm_tarski_universes (3.70)", "axiom in both"),
+    ("ax_global_choice", "rul_global_choice (3.119)", "MKTD1 states it for the binder epsilon, MKTD2 for the constant choice")
   ]
 
   val axiomaticWitnessNames : string list = List.map #1 mktdAxiomTable
@@ -5493,8 +5493,8 @@ struct
     ("ax_peirce", "logic", "Peirce's law"),
     ("ax_peano_zero_not_succ", "system", "0 is not a successor in the type Nat"),
     ("ax_peano_succ_inj", "system", "the successor of the type Nat is injective"),
-    ("ax_cardof_omega", "theorem", "|omega| = omega under MKTD1 3.41 DefCardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open"),
-    ("ax_cardof_on", "theorem", "|On| = On under MKTD1 3.41 DefCardinality (no ordinal dominates On); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open")
+    ("ax_cardof_omega", "theorem", "|omega| = omega under MKTD1 3.41 def_cardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open"),
+    ("ax_cardof_on", "theorem", "|On| = On under MKTD1 3.41 def_cardinality (no ordinal dominates On); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open")
   ]
 
   fun postulateClass (c : string) : string option =

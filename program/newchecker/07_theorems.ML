@@ -260,8 +260,8 @@ struct
     (quant_inst_guard "ExisR" A va; app (ExisR_Stmt_Expression A va x, ExisR_prf A va x))
   fun ForaR A y x ty : Thm -> Thm = app (ForaR_Stmt_Expression A y x ty, ForaR_prf A y x ty);
   fun ExisL A y x ty : Thm -> Thm = app (ExisL_Stmt_Expression A y x ty, ExisL_prf A y x ty);
-  fun SubDef A' B' x' : Thm = (KernelDefinitions.lookup_stmt "DefSubclass" [A', B', x'], SubDef_prf A' B' x');
-  fun SetDef B' x' : Thm = (KernelDefinitions.lookup_stmt "DefIsSet" [B', x'], SetDef_prf B' x');
+  fun SubDef A' B' x' : Thm = (KernelDefinitions.lookup_stmt "def_subclass" [A', B', x'], SubDef_prf A' B' x');
+  fun SetDef B' x' : Thm = (KernelDefinitions.lookup_stmt "def_is_set" [B', x'], SetDef_prf B' x');
 
   fun A0 (x:Variable) : Thm = (A0_Stmt_Expression x, A0_prf x);
   fun A1 (l:Ctx.Expression) (A:Truth.Expression) (B:Truth.Expression) : Thm = (A1_Stmt_Expression l A B, A1_prf l A B);
@@ -279,7 +279,7 @@ struct
   fun A13 (l:Ctx.Expression) : Thm = (A13_Stmt_Expression l, A13_prf l);
   val MP = app o app (MP_Stmt_Expression,MP_prf);
   fun IffDef (A(*:Truth.Expression*))(B(*:Truth.Expression*)) : Thm = (IffDef_Stmt_Expression A B, IffDef_prf A B)
-  fun EqDef (A':LVariable) (B':LVariable) : Thm = (KernelDefinitions.lookup_stmt "DefClassEq" [A', B'], EqDef_prf A' B');
+  fun EqDef (A':LVariable) (B':LVariable) : Thm = (KernelDefinitions.lookup_stmt "def_class_eq" [A', B'], EqDef_prf A' B');
   fun ComprAx (bphi as Fm_TyBound_id (TyBound_id (_, phi)) : Fm_TyBound_t) : Thm =
     if KernelDefinitions.is_object_level_fm0 phi then
       (ComprAx_Stmt_Expression bphi, ComprAx_prf bphi)
@@ -289,24 +289,24 @@ struct
   fun EpsIndAx (K:Class.Expression) : Thm = (EpsIndAx_Stmt_Expression K, EpsIndAx_prf K);
   fun PowSetAx (A:Class.Expression) : Thm = (PowSetAx_Stmt_Expression A, PowSetAx_prf A);
   (*|  PPowSetAx_prf of Class.Expression (* (A set) -> (Pow(A))*)*)
-  fun PowClassDef (K': LVariable) (x': LVariable) : Thm = (KernelDefinitions.lookup_stmt "DefPowerClass" [K', x'], PowClassDef_prf K' x');
+  fun PowClassDef (K': LVariable) (x': LVariable) : Thm = (KernelDefinitions.lookup_stmt "def_power_class" [K', x'], PowClassDef_prf K' x');
   (** HOL4-Inspired Conservative Kernel Definition Rules **)
   fun KernelDef (cert: KernelDefinitions.def_cert) (vars: LVariable list) : Thm =
     (KernelDefinitions.def_stmt cert vars, KernelDef_prf (KernelDefinitions.def_name cert) vars);
   fun KernelDefByName (nm: string) (vars: LVariable list) : Thm =
     (KernelDefinitions.lookup_stmt nm vars, KernelDef_prf nm vars);
-  fun UnivClassDef (x': LVariable) : Thm = KernelDefByName "DefUniversalClass" [x'];
+  fun UnivClassDef (x': LVariable) : Thm = KernelDefByName "def_universal_class" [x'];
   fun LeftInSoundAx (X': LVariable) (Y': LVariable) (Z': LVariable) : Thm = (LeftInSoundAx_Stmt_Expression X' Y' Z', LeftInSoundAx_prf X' Y' Z');
   fun RightInSoundAx (X': LVariable) (Y': LVariable) (W': LVariable) : Thm = (RightInSoundAx_Stmt_Expression X' Y' W', RightInSoundAx_prf X' Y' W');
   fun HeredityAx (A': LVariable) (B': LVariable) : Thm = (HeredityAx_Stmt_Expression A' B', HeredityAx_prf A' B');
-  fun TransDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "DefTransitiveClass" [A', B'];
+  fun TransDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_transitive_class" [A', B'];
   fun SizeLimAx (X': LVariable) : Thm = (SizeLimAx_Stmt_Expression X', SizeLimAx_prf X');
   fun CardLessOrderAx (A': LVariable) (B': LVariable) : Thm = (CardLessOrderAx_Stmt_Expression A' B', CardLessOrderAx_prf A' B');
-  fun HereditaryDef (A': LVariable) (B': LVariable) (X': LVariable) : Thm = KernelDefByName "DefHereditaryClass" [A', B', X'];
-  fun PowerfulDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "DefPowerfulClass" [U', B'];
-  fun PairfulDef (U': LVariable) (A': LVariable) (B': LVariable) : Thm = KernelDefByName "DefPairfulClass" [U', A', B'];
+  fun HereditaryDef (A': LVariable) (B': LVariable) (X': LVariable) : Thm = KernelDefByName "def_hereditary_class" [A', B', X'];
+  fun PowerfulDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "def_powerful_class" [U', B'];
+  fun PairfulDef (U': LVariable) (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_pairful_class" [U', A', B'];
   fun PairSetAx (A': LVariable) (B': LVariable) : Thm = (PairSetAx_Stmt_Expression A' B', PairSetAx_prf A' B');
-  fun TightDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "DefTightClass" [U', B'];
+  fun TightDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "def_tight_class" [U', B'];
   fun OmegaSetAx () : Thm = (OmegaSetAx_Stmt_Expression (), OmegaSetAx_prf ());
   fun IfTrueAx (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : Thm =
     (IfTrueAx_Stmt_Expression phi A B, IfTrueAx_prf phi A B);
@@ -314,28 +314,28 @@ struct
     (IfFalseAx_Stmt_Expression phi A B, IfFalseAx_prf phi A B);
   fun IfDef (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) (z: Variable) : Thm =
     (IfDef_Stmt_Expression phi A B z, IfDef_prf phi A B z);
-  fun UniverseDef (U': LVariable) : Thm = KernelDefByName "DefGrothendieckUniverse" [U'];
-  fun ProperClassDef (K': LVariable) : Thm = KernelDefByName "DefIsProperClass" [K'];
-  fun EmptySetDef (x': LVariable) : Thm = KernelDefByName "DefEmptySet" [x'];
-  fun OrdDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "DefOrdinalClass" [A', B'];
-  fun ClassOfOrdinalsDef (w': LVariable) : Thm = KernelDefByName "DefClassOfOrdinals" [w'];
-  fun UnaryUnionDef (K': LVariable) (x': LVariable) (y': LVariable) : Thm = KernelDefByName "DefUnaryUnion" [K', x', y'];
-  fun UnaryInterDef (K': LVariable) (x': LVariable) (y': LVariable) : Thm = KernelDefByName "DefUnaryIntersection" [K', x', y'];
-  fun BigDomainDef (F': LVariable) (x': LVariable) (b': LVariable) : Thm = KernelDefByName "DefBigDomain" [F', x', b'];
-  fun SingletonSetDef (a': LVariable) (x': LVariable) : Thm = KernelDefByName "DefSingletonSet" [a', x'];
-  fun UPairDef (a': LVariable) (b': LVariable) (x': LVariable) : Thm = KernelDefByName "DefUnorderedPair" [a', b', x'];
-  fun BinUnionDef (A': LVariable) (B': LVariable) (x': LVariable) : Thm = KernelDefByName "DefBinaryUnion" [A', B', x'];
-  fun BinInterDef (A': LVariable) (B': LVariable) (x': LVariable) : Thm = KernelDefByName "DefBinaryIntersection" [A', B', x'];
-  fun IndDef (X': LVariable) (a': LVariable) : Thm = KernelDefByName "DefInductiveClass" [X', a'];
-  fun OmegaDef (x': LVariable) (Q': LVariable) : Thm = KernelDefByName "DefOmega" [x', Q'];
-  fun CardLessEqDef (A': LVariable) (B': LVariable) (f': LVariable) : Thm = KernelDefByName "DefCardLessEq" [A', B', f'];
-  fun CardinalityDef (K': LVariable) (a': LVariable) : Thm = KernelDefByName "DefCardinality" [K', a'];
-  fun CardLessDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "DefCardLess" [A', B'];
-  fun IsCardinalDef (C': LVariable) (K': LVariable) : Thm = KernelDefByName "DefIsCardinal" [C', K'];
-  fun DunaevOPairDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "DefDunaevOrderedPair" [A', B'];
-  fun SemiSingletonDef (s': LVariable) (x': LVariable) (y': LVariable) : Thm = KernelDefByName "DefSemiSingleton" [s', x', y'];
-  fun SemiSingletonSubclassDef (s': LVariable) (A': LVariable) : Thm = KernelDefByName "DefSemiSingletonSubclass" [s', A'];
-  fun NatModelDef (M': LVariable) (n': LVariable) : Thm = KernelDefByName "DefNaturalNumberModels" [M', n'];
+  fun UniverseDef (U': LVariable) : Thm = KernelDefByName "def_grothendieck_universe" [U'];
+  fun ProperClassDef (K': LVariable) : Thm = KernelDefByName "def_is_proper_class" [K'];
+  fun EmptySetDef (x': LVariable) : Thm = KernelDefByName "def_empty_set" [x'];
+  fun OrdDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_ordinal_class" [A', B'];
+  fun ClassOfOrdinalsDef (w': LVariable) : Thm = KernelDefByName "def_class_of_ordinals" [w'];
+  fun UnaryUnionDef (K': LVariable) (x': LVariable) (y': LVariable) : Thm = KernelDefByName "def_unary_union" [K', x', y'];
+  fun UnaryInterDef (K': LVariable) (x': LVariable) (y': LVariable) : Thm = KernelDefByName "def_unary_intersection" [K', x', y'];
+  fun BigDomainDef (F': LVariable) (x': LVariable) (b': LVariable) : Thm = KernelDefByName "def_big_domain" [F', x', b'];
+  fun SingletonSetDef (a': LVariable) (x': LVariable) : Thm = KernelDefByName "def_singleton_set" [a', x'];
+  fun UPairDef (a': LVariable) (b': LVariable) (x': LVariable) : Thm = KernelDefByName "def_unordered_pair" [a', b', x'];
+  fun BinUnionDef (A': LVariable) (B': LVariable) (x': LVariable) : Thm = KernelDefByName "def_binary_union" [A', B', x'];
+  fun BinInterDef (A': LVariable) (B': LVariable) (x': LVariable) : Thm = KernelDefByName "def_binary_intersection" [A', B', x'];
+  fun IndDef (X': LVariable) (a': LVariable) : Thm = KernelDefByName "def_inductive_class" [X', a'];
+  fun OmegaDef (x': LVariable) (Q': LVariable) : Thm = KernelDefByName "def_omega" [x', Q'];
+  fun CardLessEqDef (A': LVariable) (B': LVariable) (f': LVariable) : Thm = KernelDefByName "def_card_less_eq" [A', B', f'];
+  fun CardinalityDef (K': LVariable) (a': LVariable) : Thm = KernelDefByName "def_cardinality" [K', a'];
+  fun CardLessDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_card_less" [A', B'];
+  fun IsCardinalDef (C': LVariable) (K': LVariable) : Thm = KernelDefByName "def_is_cardinal" [C', K'];
+  fun DunaevOPairDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_dunaev_ordered_pair" [A', B'];
+  fun SemiSingletonDef (s': LVariable) (x': LVariable) (y': LVariable) : Thm = KernelDefByName "def_semi_singleton" [s', x', y'];
+  fun SemiSingletonSubclassDef (s': LVariable) (A': LVariable) : Thm = KernelDefByName "def_semi_singleton_subclass" [s', A'];
+  fun NatModelDef (M': LVariable) (n': LVariable) : Thm = KernelDefByName "def_natural_number_models" [M', n'];
   fun VUniverseAx () : Thm = (VUniverseAx_Stmt_Expression (), VUniverseAx_prf ());
   fun TarskiAx () : Thm = (TarskiAx_Stmt_Expression (), TarskiAx_prf ());
   fun UnionSetAx () : Thm = (UnionSetAx_Stmt_Expression (), UnionSetAx_prf ());
@@ -1182,41 +1182,41 @@ struct
 
   fun axioms_used (Prf_id p : Prf) : string list =
     case p of
-        PA0_prf _ => ["AxmDiscourseNonEmpty"]
-      | PA1_prf _ => ["AxmPropWeakening"]
-      | PA2_prf _ => ["AxmPropFrege"]
-      | PA3_prf _ => ["AxmPropConjLeft"]
-      | PA4_prf _ => ["AxmPropConjRight"]
-      | PA5_prf _ => ["AxmPropConjIntro"]
-      | PA6_prf _ => ["AxmPropDisjLeft"]
-      | PA7_prf _ => ["AxmPropDisjRight"]
-      | PA8_prf _ => ["AxmPropDisjElim"]
-      | PA9_prf _ => ["AxmPropNegElim"]
-      | PA10_prf _ => ["AxmPropNegIntro"]
-      | PA11_prf _ => ["AxmPropExFalso"]
-      | PA12_prf _ => ["AxmPropExcludedMiddle"]
-      | PA13_prf _ => ["AxmPropVerum"]
-      | PComprAx_prf _ => ["RulClassComprehension"]
-      | PEpsIndAx_prf _ => ["AxmRegularity"]
-      | PPowSetAx_prf _ => ["AxmExponent"]
-      | PLeftInSoundAx_prf _ => ["AxmLeftInSound"]
-      | PRightInSoundAx_prf _ => ["AxmRightInSound"]
-      | PHeredityAx_prf _ => ["AxmHeredity"]
-      | PSizeLimAx_prf _ => ["AxmSizeLimitation"]
+        PA0_prf _ => ["axm_discourse_non_empty"]
+      | PA1_prf _ => ["axm_prop_weakening"]
+      | PA2_prf _ => ["axm_prop_frege"]
+      | PA3_prf _ => ["axm_prop_conj_left"]
+      | PA4_prf _ => ["axm_prop_conj_right"]
+      | PA5_prf _ => ["axm_prop_conj_intro"]
+      | PA6_prf _ => ["axm_prop_disj_left"]
+      | PA7_prf _ => ["axm_prop_disj_right"]
+      | PA8_prf _ => ["axm_prop_disj_elim"]
+      | PA9_prf _ => ["axm_prop_neg_elim"]
+      | PA10_prf _ => ["axm_prop_neg_intro"]
+      | PA11_prf _ => ["axm_prop_ex_falso"]
+      | PA12_prf _ => ["axm_prop_excluded_middle"]
+      | PA13_prf _ => ["axm_prop_verum"]
+      | PComprAx_prf _ => ["rul_class_comprehension"]
+      | PEpsIndAx_prf _ => ["axm_regularity"]
+      | PPowSetAx_prf _ => ["axm_exponent"]
+      | PLeftInSoundAx_prf _ => ["axm_left_in_sound"]
+      | PRightInSoundAx_prf _ => ["axm_right_in_sound"]
+      | PHeredityAx_prf _ => ["axm_heredity"]
+      | PSizeLimAx_prf _ => ["axm_size_limitation"]
       | PCardLessOrderAx_prf _ => ["CardLessOrderAx"]
       | PPairSetAx_prf _ => ["PairSetAx"]
-      | POmegaSetAx_prf => ["AxmOmegaIsSet"]
-      | PIfTrueAx_prf _ => ["AxmIfTrue"]
-      | PIfFalseAx_prf _ => ["AxmIfFalse"]
+      | POmegaSetAx_prf => ["axm_omega_is_set"]
+      | PIfTrueAx_prf _ => ["axm_if_true"]
+      | PIfFalseAx_prf _ => ["axm_if_false"]
       | PIfDef_prf _ => []
-      | PVUniverseAx_prf => ["AxmUniversalClassIsUniverseBackup"]
-      | PTarskiAx_prf => ["AxmTarskiUniverses"]
-      | PUnionSetAx_prf => ["AxmUnion"]
-      | PEpsChoiceAx_prf _ => ["RulGlobalChoice"]
-      | PSigmaAx_prf _ => ["AxmSigma"]
-      | PSigmaClassAx_prf _ => ["AxmSigmaClass"]
-      | PZetaAx_prf _ => ["AxmZeta"]
-      | PZetaClassAx_prf _ => ["AxmZetaClass"]
+      | PVUniverseAx_prf => ["axm_universal_class_is_universe_backup"]
+      | PTarskiAx_prf => ["axm_tarski_universes"]
+      | PUnionSetAx_prf => ["axm_union"]
+      | PEpsChoiceAx_prf _ => ["rul_global_choice"]
+      | PSigmaAx_prf _ => ["axm_sigma"]
+      | PSigmaClassAx_prf _ => ["axm_sigma_class"]
+      | PZetaAx_prf _ => ["axm_zeta"]
+      | PZetaClassAx_prf _ => ["axm_zeta_class"]
       | PBinderDef_prf _ => []
       | PImplR_prf p1 => axioms_used p1
       | PAnd1L_prf (_, p1) => axioms_used p1
@@ -1248,9 +1248,9 @@ struct
     case p of
         PKernelDef_prf (nm, _) => [nm]
       | PBinderDef_prf (nm, _, _, _) => [nm]
-      | PIffDef_prf _ => ["DefIff"]
-      | PCardLessOrderAx_prf _ => ["DefCardLess"]
-      | PPairSetAx_prf _ => ["DefUnorderedPair"]
+      | PIffDef_prf _ => ["def_iff"]
+      | PCardLessOrderAx_prf _ => ["def_card_less"]
+      | PPairSetAx_prf _ => ["def_unordered_pair"]
       | PImplR_prf p1 => defs_used p1
       | PAnd1L_prf (_, p1) => defs_used p1
       | PAnd2L_prf (_, p1) => defs_used p1

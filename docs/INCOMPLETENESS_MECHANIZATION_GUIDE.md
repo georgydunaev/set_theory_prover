@@ -7,20 +7,20 @@
 This guide documents that illustration, which provides an explicit, self-contained Standard ML (`SML'97`) mechanization of:
 
 - **Section 4 Metalogical Laws (`4.01` through `4.06`)**:
-  - `4.01` `AxmMetaInstantiation` (`law_4_01_meta_instantiation`)
-  - `4.02` `AxmMetaGeneralisation` (`law_4_02_meta_generalisation`)
-  - `4.03` `AxmMetaConecessitation` (`law_4_03_meta_conecessitation`)
-  - `4.04` `DefAtMostOneBinder` (`law_4_04_at_most_one_binder_def`)
-  - `4.05` `DefExistsUniqueBinder` (`law_4_05_exists_unique_binder_def`)
-  - `4.06` `AxmMetaClassComprehension` (`law_4_06_meta_class_comprehension`)
+  - `4.01` `axm_meta_instantiation` (`law_4_01_meta_instantiation`)
+  - `4.02` `axm_meta_generalisation` (`law_4_02_meta_generalisation`)
+  - `4.03` `axm_meta_conecessitation` (`law_4_03_meta_conecessitation`)
+  - `4.04` `def_at_most_one_binder` (`law_4_04_at_most_one_binder_def`)
+  - `4.05` `def_exists_unique_binder` (`law_4_05_exists_unique_binder_def`)
+  - `4.06` `axm_meta_class_comprehension` (`law_4_06_meta_class_comprehension`)
 - **Section 5 Hilbert-Bernays-Loeb (HBL) Incompleteness Theorems (`5.01` and `5.02`)**:
   - Elementary metatheory hierarchy $\mathcal{E} \in \{\mathrm{I}\Sigma_1, \mathrm{PA}, \mathcal{T}, \mathrm{NBG}, \mathrm{MK}\}$ vs Robinson's arithmetic $Q$
   - Recursively enumerable (`r.e.`) base object theory $\mathcal{T}$ (`ObjTau`) vs non-r.e. theory of the intended model $\mathcal{F}$ (`ObjFau`)
   - Goedel quotation $\ulcorner \varphi \urcorner$ (`Quoted`) and provability predicate $\mathrm{Pr}_{\mathcal{T}}(\ulcorner \varphi \urcorner)$ (`FmProv`)
   - The three Hilbert-Bernays-Loeb derivability conditions (`HBL_D1`, `HBL_D2`, `HBL_D3`)
   - The Diagonalization / Fixed-Point Lemma (`diagonal_lemma`)
-  - Step-by-step metatheoretic trace (not a kernel derivation; 5.01 is postulated, FACTBOOK §3) of `5.01` `ThmLoeb` (`derive_loeb_trace`, `derive_loeb_theorem`)
-  - Step-by-step metatheoretic trace (not a kernel derivation; 5.02 is postulated) of `5.02` `ThmSecondIncompleteness` (`derive_second_incompleteness_trace`, `derive_second_incompleteness`) by instantiating Loeb's Theorem at $\varphi = \bot$.
+  - Step-by-step metatheoretic trace (not a kernel derivation; 5.01 is postulated, FACTBOOK §3) of `5.01` `thm_loeb` (`derive_loeb_trace`, `derive_loeb_theorem`)
+  - Step-by-step metatheoretic trace (not a kernel derivation; 5.02 is postulated) of `5.02` `thm_second_incompleteness` (`derive_second_incompleteness_trace`, `derive_second_incompleteness`) by instantiating Loeb's Theorem at $\varphi = \bot$.
 
 In accordance with Decision #7 (Question #21 in `catalog/questions_for_user.html`), isolating the self-referential provability predicate and Hilbert-Bernays-Loeb derivations inside `structure IncompletenessMechanization :> INCOMPLETENESS_MECHANIZATION` in [`program/incompleteness.ML`](../program/incompleteness.ML) keeps the core LCF kernels of `MKTD1-system` (`program/newchecker/`) and `MKTD2-system` (`program/experiments/lcf.ML`, `program/nbg_compiler.ML`) completely free of self-referential reflection axioms.
 
@@ -57,8 +57,8 @@ datatype object_theory =
   | ObjWau of string
 ```
 
-- **`ObjTau` ($\mathcal{T}$)**: The recursively enumerable (`r.e.`) base theory of classes (`is_recursively_enumerable ObjTau = true`, `admits_conecessitation ObjTau = false`). Both `5.01` `ThmLoeb` and `5.02` `ThmSecondIncompleteness` apply to `ObjTau`.
-- **`ObjFau` ($\mathcal{F}$)**: The non-r.e. theory of the intended model, a complete extension of $\mathcal{T}$ (`is_recursively_enumerable ObjFau = false`, `admits_conecessitation ObjFau = true`). Law `4.03` (`AxmMetaConecessitation`) is restricted strictly to `ObjFau`; attempting to invoke `law_4_03_meta_conecessitation` on `ObjTau` raises a kernel exception because internal co-necessitation for an `r.e.` theory trivializes the theory by Loeb's Theorem (`5.01`).
+- **`ObjTau` ($\mathcal{T}$)**: The recursively enumerable (`r.e.`) base theory of classes (`is_recursively_enumerable ObjTau = true`, `admits_conecessitation ObjTau = false`). Both `5.01` `thm_loeb` and `5.02` `thm_second_incompleteness` apply to `ObjTau`.
+- **`ObjFau` ($\mathcal{F}$)**: The non-r.e. theory of the intended model, a complete extension of $\mathcal{T}$ (`is_recursively_enumerable ObjFau = false`, `admits_conecessitation ObjFau = true`). Law `4.03` (`axm_meta_conecessitation`) is restricted strictly to `ObjFau`; attempting to invoke `law_4_03_meta_conecessitation` on `ObjTau` raises a kernel exception because internal co-necessitation for an `r.e.` theory trivializes the theory by Loeb's Theorem (`5.01`).
 - **`ObjWau` ($\mathcal{W}$)**: An arbitrary object-theory parameter used in general structural schemas (`4.01`, `4.02`).
 
 ---
@@ -69,12 +69,12 @@ All variables in class quantifiers and class comprehension range over sort `Clas
 
 | Entry | Function in `IncompletenessMechanization` | Guard / Side Condition | Statement Schema |
 | :--- | :--- | :--- | :--- |
-| `4.01` `AxmMetaInstantiation` | `law_4_01_meta_instantiation` | `fm_ffi (t, v, phi)` | $\mathcal{W}, [] \vdash (\forall (v : \mathrm{Class}), \varphi) \implies \varphi[t/v]$ |
-| `4.02` `AxmMetaGeneralisation` | `law_4_02_meta_generalisation` | `not (ctx_ifv (v, gamma))` | From $\mathcal{W}, \Gamma \vdash \varphi$, infer $\mathcal{W}, \Gamma \vdash \forall (v : \mathrm{Class}), \varphi$ |
-| `4.03` `AxmMetaConecessitation` | `law_4_03_meta_conecessitation` | `admits_conecessitation th` (`th = ObjFau`) | $\mathcal{E}, [] \vdash \mathrm{Pr}_{\mathcal{F}}(\ulcorner \mathrm{Pr}_{\mathcal{F}}(\ulcorner \varphi \urcorner) \urcorner) \implies \mathrm{Pr}_{\mathcal{F}}(\ulcorner \varphi \urcorner)$ |
-| `4.04` `DefAtMostOneBinder` | `law_4_04_at_most_one_binder_def` | `x <> y` and capture-free substitution | $\mathcal{W}, [] \vdash (!(z:\mathrm{Class}), \varphi(z)) \iff \forall (x:\mathrm{Class})\,(y:\mathrm{Class}), (\varphi(x) \wedge \varphi(y)) \implies x = y$ |
-| `4.05` `DefExistsUniqueBinder` | `law_4_05_exists_unique_binder_def` | Binder decomposition | $\mathcal{W}, [] \vdash (\exists!(x:\mathrm{Class}), \varphi(x)) \iff ((\exists(x:\mathrm{Class}), \varphi(x)) \wedge (!(x:\mathrm{Class}), \varphi(x)))$ |
-| `4.06` `AxmMetaClassComprehension` | `law_4_06_meta_class_comprehension` | `fm_ffi (k, x, phi)` | $\mathcal{T}, [] \vdash (k \in \{x : \mathrm{Class} \mid \varphi(x)\}) \iff (\mathrm{isSet}(k) \wedge \varphi[k/x])$ |
+| `4.01` `axm_meta_instantiation` | `law_4_01_meta_instantiation` | `fm_ffi (t, v, phi)` | $\mathcal{W}, [] \vdash (\forall (v : \mathrm{Class}), \varphi) \implies \varphi[t/v]$ |
+| `4.02` `axm_meta_generalisation` | `law_4_02_meta_generalisation` | `not (ctx_ifv (v, gamma))` | From $\mathcal{W}, \Gamma \vdash \varphi$, infer $\mathcal{W}, \Gamma \vdash \forall (v : \mathrm{Class}), \varphi$ |
+| `4.03` `axm_meta_conecessitation` | `law_4_03_meta_conecessitation` | `admits_conecessitation th` (`th = ObjFau`) | $\mathcal{E}, [] \vdash \mathrm{Pr}_{\mathcal{F}}(\ulcorner \mathrm{Pr}_{\mathcal{F}}(\ulcorner \varphi \urcorner) \urcorner) \implies \mathrm{Pr}_{\mathcal{F}}(\ulcorner \varphi \urcorner)$ |
+| `4.04` `def_at_most_one_binder` | `law_4_04_at_most_one_binder_def` | `x <> y` and capture-free substitution | $\mathcal{W}, [] \vdash (!(z:\mathrm{Class}), \varphi(z)) \iff \forall (x:\mathrm{Class})\,(y:\mathrm{Class}), (\varphi(x) \wedge \varphi(y)) \implies x = y$ |
+| `4.05` `def_exists_unique_binder` | `law_4_05_exists_unique_binder_def` | Binder decomposition | $\mathcal{W}, [] \vdash (\exists!(x:\mathrm{Class}), \varphi(x)) \iff ((\exists(x:\mathrm{Class}), \varphi(x)) \wedge (!(x:\mathrm{Class}), \varphi(x)))$ |
+| `4.06` `axm_meta_class_comprehension` | `law_4_06_meta_class_comprehension` | `fm_ffi (k, x, phi)` | $\mathcal{T}, [] \vdash (k \in \{x : \mathrm{Class} \mid \varphi(x)\}) \iff (\mathrm{isSet}(k) \wedge \varphi[k/x])$ |
 
 ---
 
@@ -96,7 +96,7 @@ For any target formula $\varphi$, `diagonal_lemma e phi` constructs the diagonal
 - `#obj_body_to_diag`: $\mathcal{T}, [] \vdash (\mathrm{Pr}_{\mathcal{T}}(\ulcorner \psi_{\varphi} \urcorner) \implies \varphi) \implies \psi_{\varphi}$
 - `#meta_fixed_point_iff`: $\mathcal{E}, [] \vdash \psi_{\varphi} \iff (\mathrm{Pr}_{\mathcal{T}}(\ulcorner \psi_{\varphi} \urcorner) \implies \varphi)$
 
-### 4.3 Ten-Step Metatheoretic Trace of `5.01` `ThmLoeb` (`derive_loeb_trace`)
+### 4.3 Ten-Step Metatheoretic Trace of `5.01` `thm_loeb` (`derive_loeb_trace`)
 
 Given $\mathcal{E}$ and $\varphi$, `derive_loeb_trace e phi` constructs and checks every intermediate theorem:
 
@@ -120,9 +120,9 @@ Given $\mathcal{E}$ and $\varphi$, `derive_loeb_trace e phi` constructs and chec
 10. **`step10_loeb_theorem`**: Compose Step 9 with Step 6 via `meta_imp_trans`:
     $\mathcal{E}, [] \vdash \mathrm{Pr}_{\mathcal{T}}(\ulcorner \mathrm{Pr}_{\mathcal{T}}(\ulcorner \varphi \urcorner) \implies \varphi \urcorner) \implies \mathrm{Pr}_{\mathcal{T}}(\ulcorner \varphi \urcorner)$
 
-### 4.4 Five-Step Metatheoretic Trace of `5.02` `ThmSecondIncompleteness` (`derive_second_incompleteness_trace`)
+### 4.4 Five-Step Metatheoretic Trace of `5.02` `thm_second_incompleteness` (`derive_second_incompleteness_trace`)
 
-Given $\mathcal{E}$, `derive_second_incompleteness_trace e` derives Goedel's Second Incompleteness Theorem directly from `5.01` `ThmLoeb`:
+Given $\mathcal{E}$, `derive_second_incompleteness_trace e` derives Goedel's Second Incompleteness Theorem directly from `5.01` `thm_loeb`:
 
 1. **`step1_loeb_at_bot`**: Instantiate `derive_loeb_theorem e FmBot` at $\varphi = \bot$:
    $\mathcal{E}, [] \vdash \mathrm{Pr}_{\mathcal{T}}(\ulcorner \mathrm{Pr}_{\mathcal{T}}(\ulcorner \bot \urcorner) \implies \bot \urcorner) \implies \mathrm{Pr}_{\mathcal{T}}(\ulcorner \bot \urcorner)$

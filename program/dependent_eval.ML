@@ -632,7 +632,7 @@ struct
           andP (App (Const "Set", m),
             orP (orP (hdr tag1, tagged (v 1) tag1), orP (hdr tag2, tagged (v 2) tag2)))
         end),
-      (* [WHY] #8114: the projections of MKTD1 (DefFirstProjection, DefSecondProjection,
+      (* [WHY] #8114: the projections of MKTD1 (def_first_projection, def_second_projection,
          types/type_former_models.ML): pr_i(L) = {a | {{{{a}}}, i} in L}. *)
       DefMember ("DunaevPr1", 1, andP (App (Const "Set", m),
         inT (App (App (Const "UPair", App (Const "Singleton", App (Const "Singleton", App (Const "Singleton", m)))),
@@ -651,9 +651,9 @@ struct
       DefPred ("Ind", 1, andP (inT (Const "EmptySet") (v 1),
                                Pi ("y", TClass, impl (inT (Var "y") (v 1), inT (App (Const "SuccOrd", Var "y")) (v 1))))),
       DefMember ("On", 0, andP (App (Const "Set", m), App (Const "Ord", m))),
-      (* [WHY] #8114: the successor a u {a}, as in MKTD1 3.55 DefInductiveClass. *)
+      (* [WHY] #8114: the successor a u {a}, as in MKTD1 3.55 def_inductive_class. *)
       DefOperator ("SuccOrd", 1, App (App (Const "BinUnion", v 1), App (Const "Singleton", v 1))),
-      (* [WHY] #8114: |K| = On n Inter{a | a in On and K <= a}, as MKTD1 3.41 DefCardinality; the
+      (* [WHY] #8114: |K| = On n Inter{a | a in On and K <= a}, as MKTD1 3.41 def_cardinality; the
          order CardLessEq is MKTD1 3.40, defined below. *)
       DefOperator ("CardOf", 1, App (App (Const "BinInter", Const "On"),
         App (Const "Inter", App (Const "Kappa", Lam ("a", TClass,
@@ -677,7 +677,7 @@ struct
       DefClass ("EmptySet", App (Const "Kappa", Lam ("x", TClass, Const "False"))),
       DefClass ("V", App (Const "Kappa", Lam ("x", TClass, Const "True"))),
       (* [WHY] Power(X) = {y | y subset X}; comprehension admits only sets.
-         This is the guarded DefPowerClass definition of the class theory. *)
+         This is the guarded def_power_class definition of the class theory. *)
       DefMember ("Power", 1, andP (App (Const "Set", m),
                                   App (App (Const "Subset", m), v 1))),
       DefMember ("omega", 0, Pi ("Q", TClass, impl (App (Const "Ind", Var "Q"), inT m (Var "Q")))),
@@ -692,7 +692,7 @@ struct
       DefMember ("UPair", 2, andP (App (Const "Set", m),
                                   orP (Id (TClass, m, v 1), Id (TClass, m, v 2)))),
       DefMember ("Restrict", 2, andP (inT m (v 1), inT (App (Const "pr1", m)) (v 2))),
-      (* [WHY] Match MKTD1 DefBigDomain and the guarded DefValueAtArg.
+      (* [WHY] Match MKTD1 def_big_domain and the guarded def_value_at_arg.
          Off-domain evaluation is V, so every set is a member of that value;
          a represented empty value instead has no members. *)
       DefMember ("Dom", 1, andP (App (Const "Set", m),
@@ -710,7 +710,7 @@ struct
                          inT (App (App (Const "ValOf", m), Var "u")) (App (App (Const "ValOf", v 1), Var "u")))))),
       (* [WHY] #8157: PiModel above is the historical POINTWISE predicate (kept: record 232 uses
          it); on an empty domain it admits every set. PiGraph is the function-graph product of
-         MKTD1 DefDependentProduct: a set graph whose members are all Dunaev pairs (x, y) with
+         MKTD1 def_dependent_product: a set graph whose members are all Dunaev pairs (x, y) with
          x in Dom(B) and y in B(x), total on Dom(B) and single-valued. On an empty domain only
          the empty graph is a member. *)
       DefMember ("PiGraph", 1, andP (App (Const "Set", m),

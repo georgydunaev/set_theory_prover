@@ -823,7 +823,7 @@ val sidconFFI = (FFI ((EVar GlobVar.vt),(EVar GlobVar.vX),(EVar GlobVar.vx),(EVa
 
 val sidconNFV = (NFV ((EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vbeta)));
 (* [WHY] 2.04/2.05 are shown for theorems (empty context); the kernel rule with a context Gamma
-   also needs x not free in Gamma (same formula as in 4.02 AxmMetaGeneralisation). *)
+   also needs x not free in Gamma (same formula as in 4.02 axm_meta_generalisation). *)
 val sidconCtxNFV = CondFm (EInject (HP (TpNeg (
   EInject (HP (TpCtxIFV (
     EVar GlobVar.vx,
@@ -880,8 +880,8 @@ fun EI_rul () : Rule = (
 (*     freshness side condition not Ctx.IFV(v, Gamma) over the undischarged  *)
 (*     assumption context Gamma.                                             *)
 (*   - The Section 2 object-level inference rule displays below              *)
-(*     (2.04 RulForallAbstraction, 2.05 RulExistsAbstraction, and            *)
-(*     2.06 RulGeneralisation) represent theorem-level rules specialized     *)
+(*     (2.04 rul_forall_abstraction, 2.05 rul_exists_abstraction, and            *)
+(*     2.06 rul_generalisation) represent theorem-level rules specialized     *)
 (*     to the empty undischarged context Gamma = [] (where closed background *)
 (*     axioms have no free variables, so not Ctx.IFV(x, []) holds            *)
 (*     vacuously).                                                           *)
@@ -890,7 +890,7 @@ fun EI_rul () : Rule = (
 (*     of type X does not occur free in formula beta"), while 2.06           *)
 (*     (Generalisation_rul) has empty object-level side condition list []    *)
 (*     for Gamma = [] and is paired with its full context-indexed metatheory *)
-(*     counterpart 4.02 AxmMetaGeneralisation (generalisation_def_entry_fm), *)
+(*     counterpart 4.02 axm_meta_generalisation (generalisation_def_entry_fm), *)
 (*     which explicitly requires the context freshness side condition        *)
 (*     not Ctx.IFV(v, Gamma) via TpNeg (TpCtxIFV (v, Gamma)).                *)
 (* ========================================================================= *)
@@ -1543,7 +1543,7 @@ val dependent_if_then_else_def_entry_show = if_dep_def_entry_show;
 (* Family Evaluation Theorem (Foundations ch. 110, Theorem [evaluation of family]):
    For a family F = (Lambda x. t) = { (x, s) | s sss t } and argument x in Dom(F),
    evaluating F(x) = U { s | (x, s) in F } recovers t[x].
-   Guarded domain condition reconciles with DefValueAtArg (3.25). *)
+   Guarded domain condition reconciles with def_value_at_arg (3.25). *)
 fun family_eval_thm_entry_fm () = (
   let
     open GlobVar;
@@ -1993,7 +1993,7 @@ val _ =
   if Thm.Stmt_Expression (TarskiAx ()) =
      Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((tarski_axm_entry_fm ()))
   then ()
-  else raise Fail "3.70 AxmTarskiUniverses: catalogue formula differs from the kernel axiom TarskiAx";
+  else raise Fail "3.70 axm_tarski_universes: catalogue formula differs from the kernel axiom TarskiAx";
 
 fun transitive_class_induction_thm_entry_fm () = (
   let
@@ -2185,11 +2185,11 @@ fun global_choice_rul () : Rule = (
   end
 );
 
-(* DescriptionBinder (rule BinderDef with the binder definition DefDescription, D11 option 2):
+(* DescriptionBinder (rule BinderDef with the binder definition def_description, D11 option 2):
    the conclusion is the registered definition, shown with its body variable P. *)
 fun description_binder_rul () : Rule = (
   let
-    val concl = KernelDefinitions.binder_canonical_formula "DefDescription"
+    val concl = KernelDefinitions.binder_canonical_formula "def_description"
   in
     ("DescriptionBinder", [], [], concl)
   end
@@ -2223,14 +2223,14 @@ fun soundness_def_entry_show () = (
 (*   syntactic negation-completeness on the semantic completeness formula    *)
 (*   by completely decoupling the two principles into separate entries:      *)
 (*   1. Semantic Completeness / Omniscience (Entry 3.73                      *)
-(*      StmSemanticCompletenessOfFullTheory, kernel constructor              *)
+(*      stm_semantic_completeness_of_full_theory, kernel constructor              *)
 (*      POmnisSem_prf / POmnis_prf):                                         *)
 (*        forall (phi:Fm), eval(phi) ==> (F, [] |- phi)                      *)
 (*      Asserts that every sentence phi that evaluates to true under the     *)
 (*      intended metatheoretic evaluation operator EEval (eval_M) is         *)
 (*      derivable in the full theory F with empty undischarged context [].   *)
 (*   2. Syntactic Negation-Completeness (Entry 3.74                          *)
-(*      StmNegationCompletenessOfFullTheory, kernel constructor              *)
+(*      stm_negation_completeness_of_full_theory, kernel constructor              *)
 (*      POmnisNeg_prf):                                                      *)
 (*        forall (phi:Fm), not (F, [] |- not phi) ==> (F, [] |- phi)         *)
 (*      Asserts syntactic negation-completeness of the full theory F: if     *)
@@ -2238,7 +2238,7 @@ fun soundness_def_entry_show () = (
 (*      phi itself is derivable in F from [].                                *)
 (*   3. Conditional Equivalence (reconciled with foundations/010_logic.tex): *)
 (*      In a fixed classical interpretation M, soundness of F                *)
-(*      ((F, [] |- psi) ==> eval_M(psi), Entry 3.72 RulSoundnessOfFullTheory)*)
+(*      ((F, [] |- psi) ==> eval_M(psi), Entry 3.72 rul_soundness_of_full_theory)*)
 (*      together with syntactic negation-completeness (3.74) implies         *)
 (*      semantic completeness (omniscience, 3.73): if eval_M(phi) holds,     *)
 (*      soundness rules out (F, [] |- not phi), so negation-completeness     *)
@@ -2635,6 +2635,7 @@ val _ = CheckSelection.useIfNeeded "types/omega_cardinal.ML";
 val _ = CheckSelection.useIfNeeded "types/family_models.ML";
 val _ = CheckSelection.useIfNeeded "types/type_former_models.ML";
 val _ = CheckSelection.useIfNeeded "types/def_generators_apply.ML";
+val _ = CheckSelection.useIfNeeded "types/former_definition_names.ML";
 
 (** All 52 conservative definitions in entries.ML are certified and registered
     in program/newchecker/06_definitions.ML and program/types/universe_definitions.ML

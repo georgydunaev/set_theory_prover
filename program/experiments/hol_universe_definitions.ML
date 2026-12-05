@@ -5,7 +5,7 @@
 (* HOLDefinitions :> HOL_DEFINITIONS                                          *)
 (*                                                                            *)
 (* Extends HOLDefinitions.standard_store with the 1-level-deep universe       *)
-(* definitions required by 3.68 DefGrothendieckUniverse:                      *)
+(* definitions required by 3.68 def_grothendieck_universe:                      *)
 (*   - Pow(K) = {x:Class | (x <= K)}                                          *)
 (*   - UPair(A, B) = {x:Class | (x = A) \/ (x = B)}                           *)
 (*   - Hereditary(A) <-> forall(B:Class), ((B in A) -> forall(X:Class), ((X <= B) -> (X in A))) *)
@@ -38,7 +38,7 @@ struct
   val sSub = gSubsetOfOrEqualTo
   val sOmega = gGreekSmallOmega
 
-  (* 1. 3.16 DefPowerClass: Pow(K) = {x:Class | (x <= K)} *)
+  (* 1. 3.16 def_power_class: Pow(K) = {x:Class | (x <= K)} *)
   val (u_store_1, def_pow) =
     new_term_definition standard_store {
       name = "Pow",
@@ -47,7 +47,7 @@ struct
       description = "3.16: Power class: Pow(K) = {x:Class | (x <= K)}"
     }
 
-  (* 2. 3.49 DefUnorderedPair: UPair(A, B) = {x:Class | (x = A) \/ (x = B)} *)
+  (* 2. 3.49 def_unordered_pair: UPair(A, B) = {x:Class | (x = A) \/ (x = B)} *)
   val (u_store_2, def_upair) =
     new_term_definition u_store_1 {
       name = "UPair",
@@ -56,7 +56,7 @@ struct
       description = "3.49: Unordered pair class: UPair(A, B) = {x:Class | (x = A) \\/ (x = B)}"
     }
 
-  (* 3. 3.44 DefHereditaryClass:
+  (* 3. 3.44 def_hereditary_class:
         Hereditary(A) <-> forall(B:Class), ((B in A) -> forall(X:Class), ((X <= B) -> (X in A))) *)
   val (u_store_3, def_hereditary) =
     new_pred_definition u_store_2 {
@@ -71,7 +71,7 @@ struct
       description = "3.44: Hereditary class predicate: Hereditary(A) <-> forall(B:Class), ((B in A) -> forall(X:Class), ((X <= B) -> (X in A)))"
     }
 
-  (* 4. 3.45 DefPowerfulClass:
+  (* 4. 3.45 def_powerful_class:
         Powerful(U) <-> forall(B:Class), ((B in U) -> (Pow(B) in U)) *)
   val (u_store_4, def_powerful) =
     new_pred_definition u_store_3 {
@@ -84,7 +84,7 @@ struct
       description = "3.45: Powerful class predicate: Powerful(U) <-> forall(B:Class), ((B in U) -> (Pow(B) in U))"
     }
 
-  (* 5. 3.46 DefPairfulClass:
+  (* 5. 3.46 def_pairful_class:
         Pairful(U) <-> forall(A:Class) forall(B:Class), (((A in U) /\ (B in U)) -> (UPair(A, B) in U)) *)
   val (u_store_5, def_pairful) =
     new_pred_definition u_store_4 {
@@ -98,7 +98,7 @@ struct
       description = "3.46: Pairful class predicate: Pairful(U) <-> forall(A:Class) forall(B:Class), (((A in U) /\\ (B in U)) -> (UPair(A, B) in U))"
     }
 
-  (* 6. 3.42 DefCardLess (primitive projection for Tight):
+  (* 6. 3.42 def_card_less (primitive projection for Tight):
         CardLess(B, U) <-> ((B <= U) /\ ~(U <= B)) *)
   val (u_store_6, def_card_less) =
     new_pred_definition u_store_5 {
@@ -110,7 +110,7 @@ struct
       description = "3.42: Strict sub-size relation on classes: CardLess(B, U)"
     }
 
-  (* 7. 3.47 DefTightClass:
+  (* 7. 3.47 def_tight_class:
         Tight(U) <-> forall(B:Class), ((B <= U) -> (CardLess(B, U) <-> (B in U))) *)
   val (u_store_7, def_tight) =
     new_pred_definition u_store_6 {
@@ -124,7 +124,7 @@ struct
       description = "3.47: Tight class predicate: Tight(U) <-> forall(B:Class), ((B <= U) -> (CardLess(B, U) <-> (B in U)))"
     }
 
-  (* 8. 3.68 DefGrothendieckUniverse:
+  (* 8. 3.68 def_grothendieck_universe:
         universe(U) <-> (((omega in U) /\ (((Tr(U) /\ Hereditary(U)) /\ (Powerful(U) /\ Tight(U))))) /\ Pairful(U)) *)
   val (u_store_8, def_grothendieck_universe) =
     new_pred_definition u_store_7 {

@@ -33,37 +33,37 @@ Reference: [https://en.wikipedia.org/wiki/Von_Neumann%E2%80%93Bernays%E2%80%93G%
 The only kind of object in [[mktd|MKTD]]. Every object is a class, and some classes are [[set|sets]]. The basic relation is membership, a ∈ A, read "a is an element of A".
 
 @ set | Set
-A [[class]] that is an element of some class: X is a set if and only if X ∈ Y for some class Y (<<DefIsSet|definition>>).
+A [[class]] that is an element of some class: X is a set if and only if X ∈ Y for some class Y (<<def_is_set|definition>>).
 
 @ proper-class | Proper class
-A [[class]] that is not a [[set]] (<<DefIsProperClass|definition>>). Examples: V, the class of all sets, and On, the class of all ordinals. A proper class is not an element of any class.
+A [[class]] that is not a [[set]] (<<def_is_proper_class|definition>>). Examples: V, the class of all sets, and On, the class of all ordinals. A proper class is not an element of any class.
 
 @ universe | Universe
-A class U with these properties (<<DefGrothendieckUniverse|definition>>): ω ∈ U; every element of U is a subclass of U (transitive); every subclass of an element of U is an element of U (hereditary); the power set of an element of U is an element of U (powerful); for a subclass B of U, B is an element of U exactly when B is strictly smaller than U (tight); and with two elements a, b of U also {a, b} is an element of U (pairful).
+A class U with these properties (<<def_grothendieck_universe|definition>>): ω ∈ U; every element of U is a subclass of U (transitive); every subclass of an element of U is an element of U (hereditary); the power set of an element of U is an element of U (powerful); for a subclass B of U, B is an element of U exactly when B is strictly smaller than U (tight); and with two elements a, b of U also {a, b} is an element of U (pairful).
 
 The textbook notion is the Grothendieck universe: [https://en.wikipedia.org/wiki/Grothendieck_universe|Wikipedia: Grothendieck universe].
 
 @ tarski-axiom | Tarski's axiom
-The axiom that every [[set]] is an element of some [[universe]] that is itself a set (<<AxmTarskiUniverses|axiom>>).
+The axiom that every [[set]] is an element of some [[universe]] that is itself a set (<<axm_tarski_universes|axiom>>).
 
 @ global-choice | Global choice
-The axiom that makes choices for all sets at once: for every [[object-level]] formula φ, if some [[set]] satisfies φ, then εx.φ is such a set (<<RulGlobalChoice|axiom>>). Here ε is a binder of the language: εx.φ is a class term. Nothing is said about εx.φ when no set satisfies φ. Global choice is part of the core.
+The axiom that makes choices for all sets at once: for every [[object-level]] formula φ, if some [[set]] satisfies φ, then εx.φ is such a set (<<rul_global_choice|axiom>>). Here ε is a binder of the language: εx.φ is a class term. Nothing is said about εx.φ when no set satisfies φ. Global choice is part of the core.
 
 @ dunaev-pair | Dunaev pair
-The ordered pair of [[mktd|MKTD]], written (A, B) (<<DefDunaevOrderedPair|definition>>). Write 1 = {∅} and 2 = {∅, {∅}}. Every element a of A is replaced by the set {{{{a}}}, 1}, and every element b of B by {{{{b}}}, 2}; (A, B) is the class of all these sets together with the two markers {∅, 1} and {∅, 2}.
+The ordered pair of [[mktd|MKTD]], written (A, B) (<<def_dunaev_ordered_pair|definition>>). Write 1 = {∅} and 2 = {∅, {∅}}. Every element a of A is replaced by the set {{{{a}}}, 1}, and every element b of B by {{{{b}}}, 2}; (A, B) is the class of all these sets together with the two markers {∅, 1} and {∅, 2}.
 
 Only the elements of A and B are used, never A and B themselves, so A and B may be [[proper-class|proper classes]]. Proved in Obelisk: (A, B) = (C, D) implies A = C and B = D.
 
 Compare [[kuratowski-pair]].
 
 @ class-list | Class list
-A finite list of classes built from tagged copies, so that its members may be [[proper-class|proper classes]] (<<DefClassLists|definition>> uses only the lists below). With mark(A, n) = {{∅, n}} ∪ { {{{{a}}}, n} | a ∈ A }: [] = ∅, [A] = mark(A, 1), and [A, B] = mark(A, 1) ∪ mark(B, 2). The two-element list [A, B] is the [[dunaev-pair|Dunaev pair]] (A, B).
+A finite list of classes built from tagged copies, so that its members may be [[proper-class|proper classes]] (<<def_class_lists|definition>> uses only the lists below). With mark(A, n) = {{∅, n}} ∪ { {{{{a}}}, n} | a ∈ A }: [] = ∅, [A] = mark(A, 1), and [A, B] = mark(A, 1) ∪ mark(B, 2). The two-element list [A, B] is the [[dunaev-pair|Dunaev pair]] (A, B).
 
 @ context | Context
 The list of hypotheses of a statement. In [[mktd1|MKTD1]] a context Γ is a finite list of formulas [φ₁, …, φₙ], and (T, Γ ⊢ φ) says that φ follows from them. In [[mktd2|MKTD2]] a context lists variables and hypotheses together with their types.
 
 @ kuratowski-pair | Kuratowski pair
-The usual ordered pair of sets, {{a, a}, {a, b}} (<<DefKuratowskiPair|definition>>). It requires a and b to be [[set|sets]], because a [[proper-class|proper class]] cannot be an element of {a, a}. [[mktd|MKTD]] uses [[dunaev-pair|Dunaev pairs]] instead.
+The usual ordered pair of sets, {{a, a}, {a, b}} (<<def_kuratowski_pair|definition>>). It requires a and b to be [[set|sets]], because a [[proper-class|proper class]] cannot be an element of {a, a}. [[mktd|MKTD]] uses [[dunaev-pair|Dunaev pairs]] instead.
 
 @ formal-system | Formal system
 A precise description of which expressions are statements and which statements are derivable. In Obelisk a formal system consists of a [[framework]] and a list of [[axiom|axioms]].
@@ -131,7 +131,7 @@ The assumption, stated and not proved, that a structure of the kind required for
 @ metalevel | Metalevel
 How many layers of syntax a sort has. Values are at metalevel 0: classes, truth values, types. Expressions are at metalevel 1: class terms, and formulas (sort Fm, which is Bool.Expression; the kernel calls it Truth.Expression). A quoted formula ‹φ› is at metalevel 2 (sort Fm.Expression): it is an expression that names a formula. [[quotation|Quotation]] raises the metalevel by one, [[quotation|antiquotation]] lowers it by one, and on closed expressions they are inverse: ⟦‹φ›⟧ is φ.
 
-A letter has two sorts, one metalevel apart. In <<AxmPropFrege|entry 1.02>>, (⟦𝛂⟧ —→ (⟦𝛃⟧ —→ ⟦𝛄⟧)) —→ ((⟦𝛂⟧ —→ ⟦𝛃⟧) —→ (⟦𝛂⟧ —→ ⟦𝛄⟧)), the letter 𝛂 stands for a formula (judgement (𝛂 : Fm)); written inside the formula it is an expression of sort Fm.Expression, and ⟦𝛂⟧ is the formula it stands for. This is how an axiom scheme takes formulas as its input.
+A letter has two sorts, one metalevel apart. In <<axm_prop_frege|entry 1.02>>, (⟦𝛂⟧ —→ (⟦𝛃⟧ —→ ⟦𝛄⟧)) —→ ((⟦𝛂⟧ —→ ⟦𝛃⟧) —→ (⟦𝛂⟧ —→ ⟦𝛄⟧)), the letter 𝛂 stands for a formula (judgement (𝛂 : Fm)); written inside the formula it is an expression of sort Fm.Expression, and ⟦𝛂⟧ is the formula it stands for. This is how an axiom scheme takes formulas as its input.
 
 Not to be confused with the [[object-level|stratum]] of a formula: every formula has metalevel 1, whether it speaks about classes or about syntax.
 
@@ -147,7 +147,7 @@ An object-level formula speaks only about classes: it contains no [[holds|Holds]
 @ stratification | Stratification
 The kernel rule that class comprehension {x | φ} and definitions accept only [[object-level|object-level formulas]] φ (stratum 0): no [[holds|Holds]], no evaluation, no [[quotation|antiquotation]] and no other symbol about syntax. Quantifier instances follow the same rule.
 
-Why: 𝘍 is the theory of the [[intended-model|intended model]], so it decides every sentence (<<StmNegationCompletenessOfFullTheory|entry 3.74>>). Suppose the language could form a sentence G that says of itself "G is not provable in 𝘍", by the usual diagonal construction, which needs classes defined by formulas about syntax and provability. If 𝘍 proves G, the rule Omnis (<<RulOmnis|entry 3.101>>) gives "G is provable in 𝘍", while G says the opposite. If 𝘍 proves not-G, then "G is provable in 𝘍" follows, and the rule Credo (<<RulSoundnessOfFullTheory|entry 3.72>>) gives G. Either way 𝘍 would be inconsistent, so the intended model could not exist.
+Why: 𝘍 is the theory of the [[intended-model|intended model]], so it decides every sentence (<<stm_negation_completeness_of_full_theory|entry 3.74>>). Suppose the language could form a sentence G that says of itself "G is not provable in 𝘍", by the usual diagonal construction, which needs classes defined by formulas about syntax and provability. If 𝘍 proves G, the rule Omnis (<<rul_omnis|entry 3.101>>) gives "G is provable in 𝘍", while G says the opposite. If 𝘍 proves not-G, then "G is provable in 𝘍" follows, and the rule Credo (<<rul_soundness_of_full_theory|entry 3.72>>) gives G. Either way 𝘍 would be inconsistent, so the intended model could not exist.
 
 This is an argument about 𝘍, not a derivation inside the kernel: the kernel has no rule for 3.74, so it would not derive the contradiction itself. The restriction is one sufficient way to block the diagonal construction; a weaker one, with numbered strata, is the proposal under review.
 

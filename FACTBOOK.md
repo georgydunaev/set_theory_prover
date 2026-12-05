@@ -107,10 +107,10 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   `LeftInSoundAx`, `RightInSoundAx`, `PairSetAx`, `SizeLimAx`, `OmegaSetAx`, `TarskiAx`
   (3.70: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD),
   `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (explicit substitution and let, §4),
-  `EpsChoiceAx` (3.119 `RulGlobalChoice`, global choice: for object-level φ,
+  `EpsChoiceAx` (3.119 `rul_global_choice`, global choice: for object-level φ,
   `(∃x. x set ∧ φ) —→ εx.φ ∈ {x | φ}`, so ε chooses a set satisfying φ when there is one),
   and `UnionSetAx` (the union of a set is a set). `UnionSetAx` is not independent: since
-  2026-12-03 entry 3.100 `ThmUnion` proves it from `TarskiAx`, transitivity of universes and
+  2026-12-03 entry 3.100 `thm_union` proves it from `TarskiAx`, transitivity of universes and
   `HeredityAx` (`types/union_from_tarski.ML`), and no library proof uses the primitive any more.
   It stays in the kernel (kernel axioms are not deleted). Levy derives it even without Tarski's
   axiom (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`).
@@ -120,8 +120,8 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   variable x, a body variable P and an object-level right-hand side δ in which P occurs as P (under
   a binder of x) or as `P⦇t/x⦈`. The one kernel rule `BinderDef` gives `(𝘍, [] ⊢ B x.φ ⟺ δ[φ/P])`
   (or `=` for a class binder) for object-level φ, capturing only x. The definitions are
-  `DefAtMostOne` (`∃≤1x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) —→ x = y)`), `DefExistsUnique`
-  (`∃!x.P ⟺ ∃x.P ∧ ∃≤1x.P`) and `DefDescription` (3.121, `ιx.P = {z | ∃!x.P ∧ ∃x (P ∧ z ∈ x)}`,
+  `def_at_most_one` (`∃≤1x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) —→ x = y)`), `def_exists_unique`
+  (`∃!x.P ⟺ ∃x.P ∧ ∃≤1x.P`) and `def_description` (3.121, `ιx.P = {z | ∃!x.P ∧ ∃x (P ∧ z ∈ x)}`,
   Quine: the unique class satisfying the body, otherwise ∅; no choice). They replace the retired
   rules `UniqDef`, `ExisUniqDef` (#8094) and `IotaDef`. Every binder carries the same payload,
   a typed variable `(x : A)` and a body (D4); comprehension, ε and the defined binders accept only
@@ -144,7 +144,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   - `CardLessOrderAx` (`PCardLessOrderAx_prf`, `|A| ≺ |B|` iff `A ≺ B`), a theorem of MK with
     global choice that is currently assumed as an intentional primitive axiom (global choice
     itself is now `EpsChoiceAx`, so it can in principle be derived); it is in the axiom
-    footprint of `3.66` (`ThmOrdinalsCardinal`), `3.69` (`ThmUniversalClassIsUniverse` via
+    footprint of `3.66` (`thm_ordinals_cardinal`), `3.69` (`thm_universal_class_is_universe` via
     `v_universe_thm_proof`), and the `V` closure and universe-stage lemmas;
   - `IfTrueAx` / `IfFalseAx`, the two laws of the conditional `IF φ THEN A ELSE B FI`. Kept, but
     no proof uses them (D12, 2026-12-04): the core rule `IfDef` defines the class conditional as
@@ -155,8 +155,8 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
 - **Unchecked postulates.** `KernelDefinitions.new_general_definition` emits a closed body as a
   theorem without any conservativity check, so it is an axiom in all but name. Only the names in
   `general_definition_allowlist` (`06_definitions.ML`) may use it: the reflective conditional schema 3.22,
-  the reflective principles 4.01–4.06, and `ThmLoeb` and
-  `ThmSecondIncompleteness` (5.01, 5.02, postulated, not derived). Generated reports mark them
+  the reflective principles 4.01–4.06, and `thm_loeb` and
+  `thm_second_incompleteness` (5.01, 5.02, postulated, not derived). Generated reports mark them
   "Postulated (Unchecked Kernel Schema, Not Derived)". Each certificate retains its canonical
   unchecked-postulate origin through aliases (`def_unchecked_assumption`); an alias name
   cannot remove that dependency from `Thm.unchecked_assumptions`.
@@ -178,7 +178,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   callbacks once and retains immutable syntax. Later instances use simultaneous renaming;
   capture of unlisted internal binders is refused. User membership-style definitions
   must include `Set(element)` as a top-level conjunct, matching the restriction of
-  class comprehension. The exact built-in `DefOmega` formula is a trusted exception.
+  class comprehension. The exact built-in `def_omega` formula is a trusted exception.
   These syntactic checks are not a general conservativity proof.
   The explicitly unchecked GeneralDef schemata above remain a separate mechanism.
 - **Predefined symbols.** A symbol mentioned by a primitive axiom (`set`, `⊆`, `=`, `𝒫`, `V`, `∅`,
@@ -286,14 +286,14 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
 ## 7. Pairs and equality
 
 - **Dunaev tagged pair** `(A, B) = mark(A, 1) ∪ mark(B, 2)` with tags `1 = {∅}` and
-  `2 = {∅, {∅}}` (3.76 `DefDunaevOrderedPair`, `types/universe_definitions.ML`; its only AST node is
+  `2 = {∅, {∅}}` (3.76 `def_dunaev_ordered_pair`, `types/universe_definitions.ML`; its only AST node is
   `CpOPair`) works for
   arbitrary classes, including proper classes. Projections and injectivity: `thm_3_77_dunaev_pr1_sub`,
   `thm_3_78_dunaev_pr2_sub`, `thm_dunaev_opair_injective`. The projection symbols `pr1`, `pr2`
-  (`CpSymbol ("pr1", …)`) are defined by `DefFirstProjection`, `DefSecondProjection`
-  (`types/type_former_models.ML`); `ThmProjectionsOfPair` gives `pr1((A, B)) = A`, `pr2((A, B)) = B`.
+  (`CpSymbol ("pr1", …)`) are defined by `def_first_projection`, `def_second_projection`
+  (`types/type_former_models.ML`); `thm_projections_of_pair` gives `pr1((A, B)) = A`, `pr2((A, B)) = B`.
 - **Kuratowski pair** `opairK(a, b) = {{a}, {a, b}}` is only meaningful for sets; it collapses on
-  proper classes (AST node `CpSymbol ("opairK", …)`, 3.52 `DefKuratowskiPair`). The two pairs are
+  proper classes (AST node `CpSymbol ("opairK", …)`, 3.52 `def_kuratowski_pair`). The two pairs are
   different symbols and are never identified.
 - Class equality is extensional with elements on the right: `A = B ⟺ ∀Y (Y ∈ A ⟺ Y ∈ B)` for all
   classes. The membership-profile characterisation `∀Y (A ∈ Y ⟺ B ∈ Y)` holds only for sets.
@@ -321,12 +321,12 @@ For a stem such as `EmptySet` or `In`:
 ## 10. Points of view
 
 The same objects are described from several points of view: pure class ontology (MKTD1),
-conglomerates as types, internal set-theoretic models of dependent types (`DefDependentSum`,
-`DefDependentProduct`, `DefFunctionSpace`, `DefWType`, with the rules in `types/type_former_models.ML`;
-earlier `ThmSigmaModel`, `ThmPiPredicateModel`; `DefOmega`, `DefTransfiniteRecursionGraph`,
-`ThmUniverseEqVonNeumannStageInterOn`), propositions as types (MKTD2), the SML implementation
+conglomerates as types, internal set-theoretic models of dependent types (`def_dependent_sum`,
+`def_dependent_product`, `def_function_space`, `def_w_type`, with the rules in `types/type_former_models.ML`;
+earlier `thm_sigma_model`, `thm_pi_predicate_model`; `def_omega`, `def_transfinite_recursion_graph`,
+`thm_universe_eq_von_neumann_stage_inter_on`), propositions as types (MKTD2), the SML implementation
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`/`Dec`,
-`DefReducedVarSubst`). The explanation is in `docs/MATHEMATICAL_POINTS_OF_VIEW.md` and on the site's
+`def_reduced_var_subst`). The explanation is in `docs/MATHEMATICAL_POINTS_OF_VIEW.md` and on the site's
 `points_of_view.html`.
 
 The legacy-named `generated/certificates/recursion_theorem_zf.cert.json` is an
@@ -339,13 +339,13 @@ cryptographic seals. Both bundle-export entry points share its renderer.
 
 ### Canonical hierarchy graph definitions
 
-`DefVonNeumannStageGraph` and `DefSetRankGraph` (in
+`def_von_neumann_stage_graph` and `def_set_rank_graph` (in
 `program/types/universe_definitions.ML`) define membership by universal
 quantification over class functions satisfying the respective laws. They do
 not collect those functions as members of a class; global function graphs
 may be proper classes. These impredicative definitions use MK comprehension.
 Their defining certificates alone do not supply existence, functionality,
-or the law premises of `ThmUniverseEqVonNeumannStageInterOn`.
+or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
 
 
 ## 11. Cross-representation contract
@@ -376,7 +376,7 @@ or the law premises of `ThmUniverseEqVonNeumannStageInterOn`.
 - Shared mathematical names do not override defining formulas: MKTD2 `Func`
   asserts single-valuedness of represented pairs, not sethood or graph purity.
   Its historical `PiModel` is the pointwise section predicate restricted to
-  sets. It is not MKTD1 `DefDependentProduct` / `Pi`, whose definition includes
+  sets. It is not MKTD1 `def_dependent_product` / `Pi`, whose definition includes
   the graph, totality and single-valuedness conditions. The pointwise elimination theorem eliminates
   the pointwise hypothesis; it does not establish a carrier equivalence.
 

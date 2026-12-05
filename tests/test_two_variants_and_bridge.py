@@ -126,12 +126,12 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         with open(BRIDGE_ML, "r", encoding="utf-8") as f:
             bridge_src = f.read()
         for pred_def in (
-            "DefTransitiveClass",
-            "DefHereditaryClass",
-            "DefPowerfulClass",
-            "DefPairfulClass",
-            "DefTightClass",
-            "DefGrothendieckUniverse",
+            "def_transitive_class",
+            "def_hereditary_class",
+            "def_powerful_class",
+            "def_pairful_class",
+            "def_tight_class",
+            "def_grothendieck_universe",
             "universal_class_is_universe",
         ):
             self.assertIn(pred_def, bridge_src)

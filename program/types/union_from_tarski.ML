@@ -1,14 +1,14 @@
 (**
   program/types/union_from_tarski.ML
 
-  3.100 AxmUnion derived:  forall x. (x set) --> (U(x) set),  without Thm.UnionSetAx.
+  3.100 axm_union derived:  forall x. (x set) --> (U(x) set),  without Thm.UnionSetAx.
 
   [WHY] Plan 6 (docs/PLAN_6_UNION_AND_CARD_ORDER.md), operator 2026-12-03.  Levy's argument
   derives union from limitation of size, but the core also has Tarski's axiom (3.70), which
   gives the short proof used here:
     x set  ==>  some set u is a universe with x in u            (TarskiAx)
            ==>  u is transitive, so x c= u and every y in x has y c= u
-           ==>  U(x) c= u                                       (3.15, 3.68, DefUnaryUnion)
+           ==>  U(x) c= u                                       (3.15, 3.68, def_unary_union)
            ==>  U(x) set                                        (HeredityAx)
   The statement is the one of Thm.UnionSetAx, compared syntactically below.  Loaded before
   types/universe_definitions.ML (which uses it for 3.100 and the closure of V under union), so it
@@ -81,7 +81,7 @@ in
     then ()
     else err "the derived statement differs from UnionSetAx"
   val _ =
-    if List.exists (fn a => a = "AxmUnion") (Thm.axioms_used (Thm.prf thm_union_set_from_tarski))
+    if List.exists (fn a => a = "axm_union") (Thm.axioms_used (Thm.prf thm_union_set_from_tarski))
     then err "the derivation uses UnionSetAx"
     else ()
 end

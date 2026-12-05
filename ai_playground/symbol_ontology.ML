@@ -651,7 +651,7 @@ struct
     title_builder = (fn q => "Type-Qualified Is-Free-Variable Predicate (" ^ q ^ ".IFV)"),
     definition_builder = (fn q =>
       "Binary syntactic hygiene predicate " ^ q ^ ".IFV(v, expr) at Metalevel 1 in MKTD1-theory asserting that variable v occurs free in a syntactic object of sort " ^ q ^ "."),
-    canonical_entries = [("DefClassConditional", "Entry 3.22"), ("AxmMetaGeneralisation", "Entry 4.02")]
+    canonical_entries = [("def_class_conditional", "Entry 3.22"), ("axm_meta_generalisation", "Entry 4.02")]
   }
 
   val family_FFI : TypeExpr TypeIndexedFamily = {
@@ -665,7 +665,7 @@ struct
     title_builder = (fn q => "Type-Qualified Free-For-Instantiation Predicate (" ^ q ^ ".FFI)"),
     definition_builder = (fn q =>
       "Ternary syntactic hygiene predicate " ^ q ^ ".FFI((t:X.Expression), x, target) in MKTD1-theory qualified by its 3rd argument sort (" ^ q ^ ")."),
-    canonical_entries = [("RulForallInstantiation", "Entry 2.01"), ("AxmMetaClassComprehension", "Entry 4.03")]
+    canonical_entries = [("rul_forall_instantiation", "Entry 2.01"), ("axm_meta_class_comprehension", "Entry 4.03")]
   }
 
   (* The types actually used with IFV and FFI in the kernel *)
@@ -866,7 +866,7 @@ struct
       page_target = DedicatedPersonalPage "symbols/in-pred.html",
       short_title = "Primitive Class Membership Predicate (MKTD1-theory)",
       formal_or_nl_def = "Primitive binary membership relation of MKTD1-theory (x is a member of class Y). Surrounded by mandatory spaces in ANSII mode (\" in \").",
-      canonical_entries = [("RulClassComprehension", "Class Comprehension"), ("DefIsSet", "Sethood Definition")]
+      canonical_entries = [("rul_class_comprehension", "Class Comprehension"), ("def_is_set", "Sethood Definition")]
     },
     {
       sym_id = "class_type",
@@ -881,7 +881,7 @@ struct
       page_target = DedicatedPersonalPage "symbols/class-type.html",
       short_title = "Default Object Domain Type Class (MKTD1-theory)",
       formal_or_nl_def = "Semantic domain of all classes (both sets and proper classes) in MKTD1-theory. By Fact 1, Class is a semantic object and cannot be free or bound; by the Off-by-One rule, SML stores Class_Expre rather than Class.",
-      canonical_entries = [("AxmDiscourseNonEmpty", "Non-Emptiness"), ("DefUniversalClass", "Universal Class V")]
+      canonical_entries = [("axm_discourse_non_empty", "Non-Emptiness"), ("def_universal_class", "Universal Class V")]
     },
     {
       sym_id = "kappa_comprehension",
@@ -898,7 +898,7 @@ struct
       page_target = DualSymbolPage { page = "symbols/class-comprehension.html", pair_id = "{|}" },
       short_title = "Class Comprehension Binder (MKTD1-theory)",
       formal_or_nl_def = "Primitive class-forming binder {x : Class | phi(x)} (kappa-binder) in MKTD1-theory. Binds a class variable x : Class (never Set) ranging over all classes.",
-      canonical_entries = [("RulClassComprehension", "Rule 3.01"), ("AxmMetaClassComprehension", "Schema 4.03")]
+      canonical_entries = [("rul_class_comprehension", "Rule 3.01"), ("axm_meta_class_comprehension", "Schema 4.03")]
     },
     {
       sym_id = "var_x_class",
@@ -911,7 +911,7 @@ struct
       page_target = AlphabetVariablePage { page = "symbols/variables.html", alphabet_group = "Latin" },
       short_title = "Object-Language Class Variable x",
       formal_or_nl_def = "Latin variable whose sort ('class variable') is derived compositionally from its type parameter Class.",
-      canonical_entries = [("DefEmptySet", "Binder x in {x | bot}")]
+      canonical_entries = [("def_empty_set", "Binder x in {x | bot}")]
     },
     {
       sym_id = "var_phi_fm",
@@ -924,7 +924,7 @@ struct
       page_target = AlphabetVariablePage { page = "symbols/formula-metavariables.html", alphabet_group = "Greek" },
       short_title = "Greek Formula Variable phi",
       formal_or_nl_def = "Greek variable whose sort ('formula variable') is derived compositionally from its type parameter Fm (= Bool.Expression).",
-      canonical_entries = [("AxmPropWeakening", "Entry 1.01")]
+      canonical_entries = [("axm_prop_weakening", "Entry 1.01")]
     },
     {
       sym_id = "restrict_op",
@@ -940,8 +940,8 @@ struct
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/restrict-op.html",
       short_title = "Domain Restriction Operator Restrict(F, A) (MKTD1-theory)",
-      formal_or_nl_def = "Conservative definition (DefDomainRestriction, 3.91): Restrict(F, A) = { z : Class | (z in F) /\\ (pr1(z) in A) }.",
-      canonical_entries = [("DefDomainRestriction", "Entry 3.91"), ("ThmTransfiniteRecursionEquation", "Entry 3.96")]
+      formal_or_nl_def = "Conservative definition (def_domain_restriction, 3.91): Restrict(F, A) = { z : Class | (z in F) /\\ (pr1(z) in A) }.",
+      canonical_entries = [("def_domain_restriction", "Entry 3.91"), ("thm_transfinite_recursion_equation", "Entry 3.96")]
     },
     {
       sym_id = "transfinite_approx_pred",
@@ -957,8 +957,8 @@ struct
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/transfinite-approx-pred.html",
       short_title = "Transfinite Recursion Ordinal Approximation Predicate (MKTD1-theory)",
-      formal_or_nl_def = "Conservative definition (DefTransfiniteApproximation, 3.92): TransfiniteApprox(G, g) <-> (g function) /\\ (Dom(g) in On) /\\ forall(B:Class) forall(X:Class) (((B in Dom(g)) /\\ (X = Restrict(g, B))) -> (g(B) = G(X))).",
-      canonical_entries = [("DefTransfiniteApproximation", "Entry 3.92"), ("ThmTransfiniteApproxCoherence", "Entry 3.95")]
+      formal_or_nl_def = "Conservative definition (def_transfinite_approximation, 3.92): TransfiniteApprox(G, g) <-> (g function) /\\ (Dom(g) in On) /\\ forall(B:Class) forall(X:Class) (((B in Dom(g)) /\\ (X = Restrict(g, B))) -> (g(B) = G(X))).",
+      canonical_entries = [("def_transfinite_approximation", "Entry 3.92"), ("thm_transfinite_approx_coherence", "Entry 3.95")]
     },
     {
       sym_id = "transfinite_rec_op",
@@ -974,8 +974,8 @@ struct
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/transfinite-rec-op.html",
       short_title = "Canonical Transfinite Recursion Class-Function Graph Operator (MKTD1-theory)",
-      formal_or_nl_def = "Conservative definition (DefTransfiniteRecursionGraph, 3.93): TransfiniteRec(G) = U { g : Class | TransfiniteApprox(G, g) }.",
-      canonical_entries = [("DefTransfiniteRecursionGraph", "Entry 3.93"), ("ThmTransfiniteRecursionEquation", "Entry 3.96"), ("ThmTransfiniteRecursionUniqueness", "Entry 3.97")]
+      formal_or_nl_def = "Conservative definition (def_transfinite_recursion_graph, 3.93): TransfiniteRec(G) = U { g : Class | TransfiniteApprox(G, g) }.",
+      canonical_entries = [("def_transfinite_recursion_graph", "Entry 3.93"), ("thm_transfinite_recursion_equation", "Entry 3.96"), ("thm_transfinite_recursion_uniqueness", "Entry 3.97")]
     },
     {
       sym_id = "von_neumann_step_g_op",
@@ -991,8 +991,8 @@ struct
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/von-neumann-step-g-op.html",
       short_title = "Von Neumann Cumulative Hierarchy Transfinite Step Generator (MKTD1-theory)",
-      formal_or_nl_def = "Conservative definition (DefVonNeumannStepGenerator, 3.94): VonNeumannStepG(f) = U { Y : Class | exists(B:Class) ((B in Dom(f)) /\\ (Y = Pow(f(B)))) }.",
-      canonical_entries = [("DefVonNeumannStepGenerator", "Entry 3.94"), ("ThmVonNeumannHierarchyByTransfiniteRecursion", "Entry 3.98")]
+      formal_or_nl_def = "Conservative definition (def_von_neumann_step_generator, 3.94): VonNeumannStepG(f) = U { Y : Class | exists(B:Class) ((B in Dom(f)) /\\ (Y = Pow(f(B)))) }.",
+      canonical_entries = [("def_von_neumann_step_generator", "Entry 3.94"), ("thm_von_neumann_hierarchy_by_transfinite_recursion", "Entry 3.98")]
     },
     {
       sym_id = "subst_var_op",
@@ -1008,8 +1008,8 @@ struct
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/subst-var-op.html",
       short_title = "Reduced 3-Argument Object-Level Variable Substitution Operator SubstVar(t, x, v) (MKTD1-theory)",
-      formal_or_nl_def = "Conservative definition (DefReducedVarSubst, FACTBOOK section 6 (substitution)): SubstVar(t, x, v) = { u : Class | (((v = x) /\\ (u in t)) \\/ ((~(v = x)) /\\ (u in v))) } taking (1) what is being substituted (t), (2) instead of what (x), and (3) where (v).",
-      canonical_entries = [("DefReducedVarSubst", "DefReducedVarSubst"), ("ThmReducedVarSubstLaws", "ThmReducedVarSubstLaws")]
+      formal_or_nl_def = "Conservative definition (def_reduced_var_subst, FACTBOOK section 6 (substitution)): SubstVar(t, x, v) = { u : Class | (((v = x) /\\ (u in t)) \\/ ((~(v = x)) /\\ (u in v))) } taking (1) what is being substituted (t), (2) instead of what (x), and (3) where (v).",
+      canonical_entries = [("def_reduced_var_subst", "def_reduced_var_subst"), ("thm_reduced_var_subst_laws", "thm_reduced_var_subst_laws")]
     }
   ]
 

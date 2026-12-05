@@ -1,6 +1,6 @@
-AxmDiscourseNonEmpty
-RulForallInstantiation
-RulExistsInstantiation
-RulForallAbstraction
-RulExistsAbstraction
-RulGeneralisation
+axm_discourse_non_empty
+rul_forall_instantiation
+rul_exists_instantiation
+rul_forall_abstraction
+rul_exists_abstraction
+rul_generalisation

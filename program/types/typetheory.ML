@@ -259,7 +259,7 @@ datatype
   |       PA13_prf  of ('Ctx_Expression_EXPRESSION)
   |     PCredo_prf  of 'Prf_EXPRESSION
   |     POmnis_prf  of 'Prf_EXPRESSION
-  (* 3.120 RulInT (D7, operator 2026-12-03): a derivation in F that uses neither Omnis nor Credo
+  (* 3.120 rul_in_t (D7, operator 2026-12-03): a derivation in F that uses neither Omnis nor Credo
      nor an unchecked general definition is a derivation in T (07_theorems.ML, is_T_derivation) *)
   |       PInT_prf  of 'Prf_EXPRESSION
 
@@ -308,14 +308,14 @@ datatype
      IF phi THEN A ELSE B FI = {z | (phi /\ z in A) \/ (~phi /\ z in B)}, z fresh *)
   | PIfDef_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE
   | PVUniverseAx_prf
-  | PTarskiAx_prf  (* 3.70 AxmTarskiUniverses: every set lies in a set-sized universe *)
+  | PTarskiAx_prf  (* 3.70 axm_tarski_universes: every set lies in a set-sized universe *)
   | PSigmaAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* phi(|t/x|) <-> phi[t/x] *)
   | PSigmaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* A(|t/x|) = A[t/x] *)
   | PZetaAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* let x = t in phi <-> exists x (x = t /\ phi) *)
   | PZetaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE  (* let x = t in A = {z | exists x (x = t /\ z in A)} *)
-  | PUnionSetAx_prf  (* 3.100 AxmUnion: the union of a set is a set; derivable (Levy), see 06_definitions.ML *)
+  | PUnionSetAx_prf  (* 3.100 axm_union: the union of a set is a set; derivable (Levy), see 06_definitions.ML *)
   | PBinderDef_prf of string * 'VARIABLE * 'Truth_EXPRESSION * 'VARIABLE list  (* rule BinderDef: the definition of a binder symbol, instantiated at variable x, body phi and auxiliary variables *)
-  | PEpsChoiceAx_prf of 'Truth_Expression_LBound  (* 3.119 RulGlobalChoice: (exists set x, phi) --> eps x.phi in {x | phi} *)
+  | PEpsChoiceAx_prf of 'Truth_Expression_LBound  (* 3.119 rul_global_choice: (exists set x, phi) --> eps x.phi in {x | phi} *)
 ;
 
 

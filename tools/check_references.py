@@ -3,13 +3,14 @@
 tools/check_references.py -- cross-repository consistency of references to catalogue entries.
 
 [WHY] The book (foundations), the Obelisk site's hand-written pages, the author's site and the
-set_theory_prover docs all mention catalogue entries (e.g. "3.65 ThmOmegaCardinal") and their
+set_theory_prover docs all mention catalogue entries (e.g. "3.65 thm_omega_cardinal") and their
 status ("machine-checked", "not proved").  The only source of these facts is the generated
 report obeliskproofassistant.github.io/generated/theory_db.json.  This script reads that report
 and flags text that disagrees with it, so no repository repeats the facts by hand.
 
 Checks, for every file scanned:
-  1. a name that looks like an entry name (Def/Axm/Thm/Rul + CamelCase) exists in the report;
+  1. a name that looks like an entry name (def_/axm_/thm_/rul_/stm_ + snake_case, or a former
+     Def/Axm/Thm/Rul + CamelCase name) exists in the report;
   2. an entry number written next to a name (either order, e.g. "3.65 ThmX" or "ThmX (3.65)")
      is the number the report gives;
   3. a claim word next to a name ("machine-checked", "verified", "proved", "not proved", ...)
@@ -33,7 +34,9 @@ from kernel_pass import read_json, snapshot, SCHEMA
 WS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DB = os.path.join(WS, "obeliskproofassistant.github.io/generated/theory_db.json")
 
-NAME = r"(?:Def|Axm|Thm|Rul)[A-Z][A-Za-z0-9]+"
+# [WHY] Operator 2026-12-05: entry names are lowercase snake_case (thm_omega_cardinal); the
+# CamelCase names used until then (ThmOmegaCardinal) stay valid as former names of the report.
+NAME = r"(?:(?:Def|Axm|Thm|Rul)[A-Z][A-Za-z0-9]+|(?:def|axm|thm|rul|stm)_[a-z0-9]+(?:_[a-z0-9]+)*)"
 NUM = r"[1-5]\.\d\d"
 # a number and a name at most a few separator characters apart, either order
 SEP = r"(?:[\s~,:()]|\\,|\\texttt\{|\\allowbreak\s*|\}|\{|\\_|-){0,6}"
@@ -230,6 +233,9 @@ def main():
     d = json.load(open(DB, encoding="utf-8"))
     es = d["entries"] if isinstance(d, dict) and "entries" in d else d
     byname = {e["name"]: e for e in es}
+    for e in es:   # former names resolve to their entry (absent in reports before 2026-12-05)
+        for old in e.get("former_names", []):
+            byname.setdefault(old, e)
     known = code_identifiers()
     groups = [
         ("foundations (book)", book_files()),

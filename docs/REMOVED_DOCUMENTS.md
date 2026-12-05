@@ -36,7 +36,7 @@ linter, and their tests were removed.
 ## 2026-11-28: `docs/glossary.md` replaced by `docs/glossary.txt`
 
 `docs/glossary.md` defined the Dunaev pair as (A, B) = ({1} x A) u ({2} x B), which is not the
-definition (3.76), and cited entry 3.39 as `DefClassLists` (3.39 is the Pi model). The glossary
+definition (3.76), and cited entry 3.39 as `def_class_lists` (3.39 is the Pi model). The glossary
 page was hand-coded in `html_generator.ML` while claiming to be built from that file. Now
 `docs/glossary.txt` is the single source, and `program/glossary_page.ML` builds the page and
 rejects links to unknown terms or entries.
@@ -198,7 +198,7 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 | `probably-outdated/` | files the previous owner marked outdated; not loaded by anything | none |
 | `variants/variant2_higher_order/verified_theorems.ML` | stale 93-record copy of `program/verified_theorems.ML` (239 records); loaded by nothing | `program/verified_theorems.ML` |
 | `devsessions/session*.txt` | old session transcripts | none (`devsessions/proof_telemetry.jsonl` is kept) |
-| `docs/LOGICAL_VULNERABILITIES_AND_WEAK_PLACES.md`, `docs/MATHEMATICAL_ANALYSIS_AND_OPEN_QUESTIONS.md`, `docs/UNFINISHED_IMPORTANT_TASKS.md`, `docs/CRITICAL_TICKETS_AUDIT_REPORT.md` | October-November 2026 reports with no status tracking. Items verified as fixed were dropped (e.g. the non-injective cardinal order: `DefCardLessEq` now requires `f injective`); unverified items moved to a GitLab carry-over issue | GitLab #8091 (project 3) |
+| `docs/LOGICAL_VULNERABILITIES_AND_WEAK_PLACES.md`, `docs/MATHEMATICAL_ANALYSIS_AND_OPEN_QUESTIONS.md`, `docs/UNFINISHED_IMPORTANT_TASKS.md`, `docs/CRITICAL_TICKETS_AUDIT_REPORT.md` | October-November 2026 reports with no status tracking. Items verified as fixed were dropped (e.g. the non-injective cardinal order: `def_card_less_eq` now requires `f injective`); unverified items moved to a GitLab carry-over issue | GitLab #8091 (project 3) |
 | `docs/STEP_BY_STEP_PROOF_DERIVATIONS_TKT_601.md`, `docs/MKTD1_KERNEL_AUDIT.md` | point-in-time audits with hand-written counts; parts became false (e.g. the V closure lemmas no longer use `VUniverseAx`) | `program/types/*.ML` and the generated `theory_db.json` |
 | `docs/ARGON_ARCHITECTURAL_BLUEPRINT_AND_ROADMAP.md`, `docs/architecture_sml_pivot.md`, `docs/metaprogramming_and_code_generation_architecture.md`, `docs/SEMANTICS_AND_NOTATION_DECOUPLING_DRAFT.md` | superseded architecture notes and drafts from October-November 2026 | `README.md`, `PROJECT.dev.md`, `FACTBOOK.md`, `NOTATION.txt`, `docs/PLAN_1..3` |
 | `program/approaches/`, `program/DEPRECATED/` | not loaded | moved to `archive/` (not deleted) |

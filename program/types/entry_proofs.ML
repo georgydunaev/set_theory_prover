@@ -42,7 +42,7 @@ struct
     fun fin (a, b) = EInject (HP (TpIn (a, b)))
     val vz_lower = zero_name "z"
 
-    (* 1.14 DefIff states (a <-> b) <-> ((a -> b) /\ (b -> a)); the kernel rule IffDef gives
+    (* 1.14 def_iff states (a <-> b) <-> ((a -> b) /\ (b -> a)); the kernel rule IffDef gives
        the two implications of that equivalence, so the entry is derived from IffDef twice. *)
     fun iff_def_derived () : Thm =
       let
@@ -54,7 +54,7 @@ struct
       end
 
     (* Extensionality, forall X Y ((forall z (z in X <-> z in Y)) -> X = Y): the kernel has no
-       extensionality axiom; it follows from DefClassEq and DefSubclass. *)
+       extensionality axiom; it follows from def_class_eq and def_subclass. *)
     fun extensionality_derived () : Thm =
       let
         val X = EVar vX
@@ -77,103 +77,103 @@ struct
     (* Theorems: the library proof of each stated theorem. *)
     fun theorem_witness (ename: string) : Thm option =
       case ename of
-      "ThmEmptySetIsSubclass"        => SOME thm_emptyset_subclass_all
-    | "AxmTarskiUniverses"           => SOME (Thm.TarskiAx ())
-    | "ThmUnion"                     => SOME thm_union_set_from_tarski
-    | "ThmSimpleConditional"         => SOME TypeConditionals.thm_simple
-    | "ThmDependentConditional"      => SOME TypeConditionals.thm_dependent
-    | "ThmIntensionality"            => SOME thm_3_11_intensionality
-    | "ThmOrdinalsIsOrdinal"         => SOME thm_on_is_ordinal
-    | "ThmFamilyEvaluation"          => SOME thm_3_37_family_eval_when_defined
-    | "ThmSigmaModel"                => SOME thm_3_38_sigma_model
-    | "ThmPiPredicateModel"          => SOME thm_3_39_pi_predicate_model
-    | "ThmProjectionsOfPair"         => SOME thm_projections_of_pair
-    | "ThmDependentSumPairs"         => SOME thm_sigma_pair
-    | "ThmDependentSumProjections"   => SOME thm_sigma_proj
-    | "ThmEvaluationAtUniquePair"    => SOME thm_eval_unique_pair
-    | "ThmDependentProductApplication" => SOME thm_pi_app
-    | "ThmDependentProductLambda"    => SOME thm_pi_lambda
-    | "ThmDependentProductExtensionality" => SOME thm_pi_ext
-    | "ThmWTypeIntroduction"         => SOME thm_w_intro
-    | "ThmWTypeInduction"            => SOME thm_w_induction
-    | "ThmWTypeInversion"            => SOME thm_w_inversion
-    | "ThmUniversalClassInductive"   => SOME thm_3_58_v_inductive
-    | "ThmOmegaInductive"            => SOME thm_3_59_omega_inductive
-    | "ThmOrdinalsInductive"         => SOME thm_3_60_on_inductive
-    | "ThmOmegaTransitive"           => SOME thm_3_61_omega_transitive
-    | "ThmOmegaOrdinal"              => SOME thm_3_62_omega_ordinal
-    | "ThmOmegaInOrdinals"           => SOME thm_3_63_omega_in_on
-    | "ThmOmegaCardinal"             => SOME thm_3_65_omega_cardinal
-    | "ThmOrdinalsCardinal"          => SOME thm_3_66_on_card_sub_on
-    | "ThmUniversalClassNotCardinal" => SOME thm_3_67_v_not_cardinal
-    | "ThmUniversalClassIsUniverse"  => SOME (v_universe_thm ())
-    | "ThmTransitiveClassInduction"  => SOME thm_3_71_transitive_class_induction
-    | "ThmDunaevFirstProjection"     => SOME thm_3_77_dunaev_pr1_sub
-    | "ThmDunaevSecondProjection"    => SOME thm_3_78_dunaev_pr2_sub
-    | "ThmUniverseInterOnIsOrdinal"  => SOME thm_step0_universe_inter_on_is_ordinal
-    | "ThmUniverseUnionClosedFromIndexedUnion" => SOME thm_step1a_union_closed_from_indexed_union
-    | "ThmUniverseInterOnIsLimitOrdinal" => SOME thm_step1c_kappa_is_limit_ord
-    | "ThmVonNeumannStageSubUniverse" => SOME thm_step2_v_kappa_sub_u
-    | "ThmUniverseSubVonNeumannStage" => SOME thm_step3_u_sub_v_kappa
-    | "ThmUniverseEqVonNeumannStageInterOn" => SOME thm_universe_eq_canonical_v_inter_on
-    | "ThmTransfiniteApproxCoherence" => SOME thm_transfinite_approx_coherence
-    | "ThmTransfiniteRecursionEquation" => SOME thm_transfinite_recursion_equation
-    | "ThmTransfiniteRecursionUniqueness" => SOME thm_transfinite_recursion_uniqueness
-    | "ThmVonNeumannHierarchyByTransfiniteRecursion" => SOME thm_von_neumann_hierarchy_by_recursion
-    | "ThmReducedVarSubstLaws"       => SOME thm_reduced_var_subst_laws
+      "thm_empty_set_is_subclass"        => SOME thm_emptyset_subclass_all
+    | "axm_tarski_universes"           => SOME (Thm.TarskiAx ())
+    | "thm_union"                     => SOME thm_union_set_from_tarski
+    | "thm_simple_conditional"         => SOME TypeConditionals.thm_simple
+    | "thm_dependent_conditional"      => SOME TypeConditionals.thm_dependent
+    | "thm_intensionality"            => SOME thm_3_11_intensionality
+    | "thm_ordinals_is_ordinal"         => SOME thm_on_is_ordinal
+    | "thm_family_evaluation"          => SOME thm_3_37_family_eval_when_defined
+    | "thm_sigma_model"                => SOME thm_3_38_sigma_model
+    | "thm_pi_predicate_model"          => SOME thm_3_39_pi_predicate_model
+    | "thm_projections_of_pair"         => SOME thm_projections_of_pair
+    | "thm_dependent_sum_pairs"         => SOME thm_sigma_pair
+    | "thm_dependent_sum_projections"   => SOME thm_sigma_proj
+    | "thm_evaluation_at_unique_pair"    => SOME thm_eval_unique_pair
+    | "thm_dependent_product_application" => SOME thm_pi_app
+    | "thm_dependent_product_lambda"    => SOME thm_pi_lambda
+    | "thm_dependent_product_extensionality" => SOME thm_pi_ext
+    | "thm_w_type_introduction"         => SOME thm_w_intro
+    | "thm_w_type_induction"            => SOME thm_w_induction
+    | "thm_w_type_inversion"            => SOME thm_w_inversion
+    | "thm_universal_class_inductive"   => SOME thm_3_58_v_inductive
+    | "thm_omega_inductive"            => SOME thm_3_59_omega_inductive
+    | "thm_ordinals_inductive"         => SOME thm_3_60_on_inductive
+    | "thm_omega_transitive"           => SOME thm_3_61_omega_transitive
+    | "thm_omega_ordinal"              => SOME thm_3_62_omega_ordinal
+    | "thm_omega_in_ordinals"           => SOME thm_3_63_omega_in_on
+    | "thm_omega_cardinal"             => SOME thm_3_65_omega_cardinal
+    | "thm_ordinals_cardinal"          => SOME thm_3_66_on_card_sub_on
+    | "thm_universal_class_not_cardinal" => SOME thm_3_67_v_not_cardinal
+    | "thm_universal_class_is_universe"  => SOME (v_universe_thm ())
+    | "thm_transitive_class_induction"  => SOME thm_3_71_transitive_class_induction
+    | "thm_dunaev_first_projection"     => SOME thm_3_77_dunaev_pr1_sub
+    | "thm_dunaev_second_projection"    => SOME thm_3_78_dunaev_pr2_sub
+    | "thm_universe_inter_on_is_ordinal"  => SOME thm_step0_universe_inter_on_is_ordinal
+    | "thm_universe_union_closed_from_indexed_union" => SOME thm_step1a_union_closed_from_indexed_union
+    | "thm_universe_inter_on_is_limit_ordinal" => SOME thm_step1c_kappa_is_limit_ord
+    | "thm_von_neumann_stage_sub_universe" => SOME thm_step2_v_kappa_sub_u
+    | "thm_universe_sub_von_neumann_stage" => SOME thm_step3_u_sub_v_kappa
+    | "thm_universe_eq_von_neumann_stage_inter_on" => SOME thm_universe_eq_canonical_v_inter_on
+    | "thm_transfinite_approx_coherence" => SOME thm_transfinite_approx_coherence
+    | "thm_transfinite_recursion_equation" => SOME thm_transfinite_recursion_equation
+    | "thm_transfinite_recursion_uniqueness" => SOME thm_transfinite_recursion_uniqueness
+    | "thm_von_neumann_hierarchy_by_transfinite_recursion" => SOME thm_von_neumann_hierarchy_by_recursion
+    | "thm_reduced_var_subst_laws"       => SOME thm_reduced_var_subst_laws
     (* [WHY] the 5.01 / 5.02 sequents are bundles (entry formula) /\ (lemmas used by the
        incompleteness development); the entry's proof is the first conjunct. They rest on the
-       unchecked postulates ThmLoeb and ThmSecondIncompleteness (kernel allowlist). *)
-    | "ThmLoeb"                      => SOME (SeqKit.andE1 IncompletenessMKTD1Kernel.sequent_5_01_loeb)
-    | "ThmSecondIncompleteness"      => SOME (SeqKit.andE1 IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness)
+       unchecked postulates thm_loeb and thm_second_incompleteness (kernel allowlist). *)
+    | "thm_loeb"                      => SOME (SeqKit.andE1 IncompletenessMKTD1Kernel.sequent_5_01_loeb)
+    | "thm_second_incompleteness"      => SOME (SeqKit.andE1 IncompletenessMKTD1Kernel.sequent_5_02_second_incompleteness)
       | _ => NONE
 
     (* Axioms: the kernel axiom constructor, closed by generalisation where the entry states the
        closed formula; and the derivations above. *)
     fun axiom_witness (ename: string) : Thm option =
       case ename of
-          "AxmPropWeakening"      => SOME (Thm.A1 c0 A B)
-        | "AxmPropFrege"          => SOME (Thm.A2 c0 A B C)
-        | "AxmPropConjLeft"       => SOME (Thm.A3 c0 A B)
-        | "AxmPropConjRight"      => SOME (Thm.A4 c0 A B)
-        | "AxmPropConjIntro"      => SOME (Thm.A5 c0 A B)
-        | "AxmPropDisjLeft"       => SOME (Thm.A6 c0 A B)
-        | "AxmPropDisjRight"      => SOME (Thm.A7 c0 A B)
-        | "AxmPropDisjElim"       => SOME (Thm.A8 c0 A B C)
-        | "AxmPropNegElim"        => SOME (Thm.A9 c0 A)
-        | "AxmPropNegIntro"       => SOME (Thm.A10 c0 A B)
-        | "AxmPropExFalso"        => SOME (Thm.A11 c0 A)
-        | "AxmPropExcludedMiddle" => SOME (Thm.A12 c0 A)
-        | "AxmPropVerum"          => SOME (Thm.A13 c0)
-        | "DefIff"                => SOME (iff_def_derived ())
-        | "AxmDiscourseNonEmpty"  => SOME (Thm.A0 vK)
-        | "AxmLeftInSound"        => SOME (Thm.LeftInSoundAx (lv vX) (lv vY) (lv vz_lower))
-        | "AxmRightInSound"       => SOME (Thm.RightInSoundAx (lv vX) (lv vY) (lv vW))
-        | "ThmExtensionality"     => SOME (extensionality_derived ())
-        | "AxmHeredity"           => SOME (Thm.HeredityAx (lv vA) (lv vB))
-        | "AxmExponent"           => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
-        | "AxmRegularity"         => SOME (SeqKit.allI vX (Thm.EpsIndAx (EVar vX)))
-        | "AxmSizeLimitation"     => SOME (Thm.SizeLimAx (lv vX))
-        | "AxmOmegaIsSet"         => SOME (Thm.OmegaSetAx ())
-        | "AxmTarskiUniverses"    => SOME (Thm.TarskiAx ())
+          "axm_prop_weakening"      => SOME (Thm.A1 c0 A B)
+        | "axm_prop_frege"          => SOME (Thm.A2 c0 A B C)
+        | "axm_prop_conj_left"       => SOME (Thm.A3 c0 A B)
+        | "axm_prop_conj_right"      => SOME (Thm.A4 c0 A B)
+        | "axm_prop_conj_intro"      => SOME (Thm.A5 c0 A B)
+        | "axm_prop_disj_left"       => SOME (Thm.A6 c0 A B)
+        | "axm_prop_disj_right"      => SOME (Thm.A7 c0 A B)
+        | "axm_prop_disj_elim"       => SOME (Thm.A8 c0 A B C)
+        | "axm_prop_neg_elim"        => SOME (Thm.A9 c0 A)
+        | "axm_prop_neg_intro"       => SOME (Thm.A10 c0 A B)
+        | "axm_prop_ex_falso"        => SOME (Thm.A11 c0 A)
+        | "axm_prop_excluded_middle" => SOME (Thm.A12 c0 A)
+        | "axm_prop_verum"          => SOME (Thm.A13 c0)
+        | "def_iff"                => SOME (iff_def_derived ())
+        | "axm_discourse_non_empty"  => SOME (Thm.A0 vK)
+        | "axm_left_in_sound"        => SOME (Thm.LeftInSoundAx (lv vX) (lv vY) (lv vz_lower))
+        | "axm_right_in_sound"       => SOME (Thm.RightInSoundAx (lv vX) (lv vY) (lv vW))
+        | "thm_extensionality"     => SOME (extensionality_derived ())
+        | "axm_heredity"           => SOME (Thm.HeredityAx (lv vA) (lv vB))
+        | "axm_exponent"           => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
+        | "axm_regularity"         => SOME (SeqKit.allI vX (Thm.EpsIndAx (EVar vX)))
+        | "axm_size_limitation"     => SOME (Thm.SizeLimAx (lv vX))
+        | "axm_omega_is_set"         => SOME (Thm.OmegaSetAx ())
+        | "axm_tarski_universes"    => SOME (Thm.TarskiAx ())
         | _ => NONE
 
     (* Inference rules: a small checked application of the kernel rule. Only its root node is
        shown; the premises are an arbitrary example. *)
     fun rule_instance (ename: string) : Thm option =
       case ename of
-          "RulModusPonens"         => SOME (Thm.MP (Thm.A13 c0) (Thm.A1 c0 top top))
-        | "RulForallInstantiation" => SOME (Thm.ForaL (Fm_EQuote top) (SeqKit.lo (EVar vY)) vX (SeqKit.hyp [top] top))
-        | "RulExistsInstantiation" => SOME (SeqKit.exI (SeqKit.Ex vX top) (EVar vY) (Thm.A13 c0))
-        | "RulForallAbstraction"   => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
-        | "RulExistsAbstraction"   => SOME (Thm.ExisL (Fm_EQuote top) vX vX TClass (SeqKit.hyp [top] top))
-        | "RulGeneralisation"      => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
-        | "RulClassComprehension"  => SOME (Thm.ComprAx (ClassBound vx top))
-        | "RulSoundnessOfFullTheory"    => SOME (Thm.Credo (Thm.Omnis (Thm.A13 c0)))
-        | "RulOmnis"                    => SOME (Thm.Omnis (Thm.A13 c0))
-        | "RulGlobalChoice"             => SOME (Thm.EpsChoiceAx (ClassBound vx top))
-        (* [WHY] RulInT has no witness while InT is quarantined (#8195). *)
-        | "RulDescriptionBinder"        => SOME (Thm.BinderDef "DefDescription" vx top [vz])
+          "rul_modus_ponens"         => SOME (Thm.MP (Thm.A13 c0) (Thm.A1 c0 top top))
+        | "rul_forall_instantiation" => SOME (Thm.ForaL (Fm_EQuote top) (SeqKit.lo (EVar vY)) vX (SeqKit.hyp [top] top))
+        | "rul_exists_instantiation" => SOME (SeqKit.exI (SeqKit.Ex vX top) (EVar vY) (Thm.A13 c0))
+        | "rul_forall_abstraction"   => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
+        | "rul_exists_abstraction"   => SOME (Thm.ExisL (Fm_EQuote top) vX vX TClass (SeqKit.hyp [top] top))
+        | "rul_generalisation"      => SOME (SeqKit.allI vX (Thm.PowSetAx (EVar vX)))
+        | "rul_class_comprehension"  => SOME (Thm.ComprAx (ClassBound vx top))
+        | "rul_soundness_of_full_theory"    => SOME (Thm.Credo (Thm.Omnis (Thm.A13 c0)))
+        | "rul_omnis"                    => SOME (Thm.Omnis (Thm.A13 c0))
+        | "rul_global_choice"             => SOME (Thm.EpsChoiceAx (ClassBound vx top))
+        (* [WHY] rul_in_t has no witness while InT is quarantined (#8195). *)
+        | "rul_description_binder"        => SOME (Thm.BinderDef "def_description" vx top [vz])
         | _ => NONE
   end
 
@@ -242,7 +242,7 @@ struct
       | NotLinked => "(no kernel proof term linked yet)"
       | WitnessDiffers => "(the linked kernel proof has a different statement; see GitLab #8101)"
 
-  (* The root of a proof term, e.g. "PMP_prf (..., ...)" or "PKernelDef_prf (\"DefIsProperClass\")". *)
+  (* The root of a proof term, e.g. "PMP_prf (..., ...)" or "PKernelDef_prf (\"def_is_proper_class\")". *)
   fun root_text (th: Thm) : string =
     let
       val s = Thm.prf_tree_summary 0 (Thm.prf th)
@@ -271,11 +271,11 @@ struct
   (* [WHY] Operator 2026-12-05 (#8195): a quarantined entry is kept in the catalogue, but the kernel
      refuses its rule until its statement is settled, so it has no proof term. Only the entries
      listed here are exempt from checks 3 and 7 below; remove a name when its ticket is resolved. *)
-  val quarantined_entries = ["RulInT"];
+  val quarantined_entries = ["rul_in_t"];
   fun is_quarantined (n: string) : bool = List.exists (fn q => q = n) quarantined_entries;
 
   fun kind_prefix (s: Entry_Sort) : string =
-    case s of YAxm => "Axm" | YDef => "Def" | YThm => "Thm" | YRul => "Rul" | YEmp => "Stm"
+    case s of YAxm => "axm_" | YDef => "def_" | YThm => "thm_" | YRul => "rul_" | YEmp => "stm_"
 
   (* [WHY] One rule for every entry: the status follows from the kind of the entry and from its
      proof term. No entry has a status of its own (until 2026-11-28 the generator special-cased
@@ -338,15 +338,15 @@ struct
       val problems = List.mapPartial problem entries
       val names = List.map #1 entries
       val table_names =
-        ["AxmPropWeakening", "AxmPropFrege", "AxmPropConjLeft", "AxmPropConjRight",
-         "AxmPropConjIntro", "AxmPropDisjLeft", "AxmPropDisjRight", "AxmPropDisjElim",
-         "AxmPropNegElim", "AxmPropNegIntro", "AxmPropExFalso", "AxmPropExcludedMiddle",
-         "AxmPropVerum", "DefIff", "AxmDiscourseNonEmpty", "AxmLeftInSound", "AxmRightInSound",
-         "ThmExtensionality", "AxmHeredity", "AxmExponent", "AxmRegularity", "AxmSizeLimitation",
-         "AxmOmegaIsSet", "AxmTarskiUniverses",
-         "RulModusPonens", "RulForallInstantiation", "RulExistsInstantiation",
-         "RulForallAbstraction", "RulExistsAbstraction", "RulGeneralisation",
-         "RulClassComprehension", "RulSoundnessOfFullTheory", "RulOmnis"]
+        ["axm_prop_weakening", "axm_prop_frege", "axm_prop_conj_left", "axm_prop_conj_right",
+         "axm_prop_conj_intro", "axm_prop_disj_left", "axm_prop_disj_right", "axm_prop_disj_elim",
+         "axm_prop_neg_elim", "axm_prop_neg_intro", "axm_prop_ex_falso", "axm_prop_excluded_middle",
+         "axm_prop_verum", "def_iff", "axm_discourse_non_empty", "axm_left_in_sound", "axm_right_in_sound",
+         "thm_extensionality", "axm_heredity", "axm_exponent", "axm_regularity", "axm_size_limitation",
+         "axm_omega_is_set", "axm_tarski_universes",
+         "rul_modus_ponens", "rul_forall_instantiation", "rul_exists_instantiation",
+         "rul_forall_abstraction", "rul_exists_abstraction", "rul_generalisation",
+         "rul_class_comprehension", "rul_soundness_of_full_theory", "rul_omnis"]
       val unknown =
         List.map (fn n => n ^ ": table row for an unknown entry")
           (List.filter (fn n => not (List.exists (fn m => m = n) names)) table_names)

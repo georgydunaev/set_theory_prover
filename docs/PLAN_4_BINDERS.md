@@ -67,13 +67,13 @@ Examples: `∃≤1 x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) → x = y)`; `∃! x.P 
 
 - A done 2026-12-03 (ca2dc1e): one payload `Fm_TyBound_t` for every binder.
 - B and C done 2026-12-03 (52d102b): `TpBinder`, `CpBinder`, binder definitions with a definition
-  name and a symbol (as for predicates: `DefDescription` defines `Description`), rule `BinderDef`,
+  name and a symbol (as for predicates: `def_description` defines `Description`), rule `BinderDef`,
   test slice y.
-- D done 2026-12-03: `DefAtMostOne`, `DefExistsUnique`, `DefDescription` registered in
+- D done 2026-12-03: `def_at_most_one`, `def_exists_unique`, `def_description` registered in
   `06_definitions.ML`; `TpUniq`, `TpExisUniq`, `CpIota` and `PUniqDef_prf`, `PExisUniqDef_prf`,
   `PIotaDef_prf` retired (commented in `typetheory.ML`); `eq_subst.ML` unfolds every defined
-  formula binder generically. Entry 3.121 keeps its name `RulDescriptionBinder` (a rule entry whose
-  witness is `BinderDef "DefDescription"`); the reflective schemata 4.04 and 4.05 are unchanged.
+  formula binder generically. Entry 3.121 keeps its name `rul_description_binder` (a rule entry whose
+  witness is `BinderDef "def_description"`); the reflective schemata 4.04 and 4.05 are unchanged.
 - E done 2026-12-03: `FmClassBound`/`LBoundOfFm` removed; `ComprAx`, `EpsChoiceAx` and their
   proof terms take the binder payload `Fm_TyBound_t` (built with `ClassBound x phi`) and refuse a
   bound variable not of type Class. `LVariable` remains only for definition parameters

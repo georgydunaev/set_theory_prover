@@ -49,10 +49,10 @@ struct
                    (Thm.Ident Fau (eqf (EVar vx, emp)))),
        ("Credo with a non-empty context",
         fn () => Thm.Credo (Thm.Weakening (eqf (emp, emp)) (Thm.Omnis (Thm.A13 c0)))),
-       ("DefSubclass instantiated with colliding names [X, Y, X]",
-        fn () => Thm.KernelDefByName "DefSubclass" [lv vX, lv vY, lv vX]),
-       ("DefSubclass instantiated with equal parameters [X, X, a]",
-        fn () => Thm.KernelDefByName "DefSubclass" [lv vX, lv vX, lv va])]
+       ("def_subclass instantiated with colliding names [X, Y, X]",
+        fn () => Thm.KernelDefByName "def_subclass" [lv vX, lv vY, lv vX]),
+       ("def_subclass instantiated with equal parameters [X, X, a]",
+        fn () => Thm.KernelDefByName "def_subclass" [lv vX, lv vX, lv va])]
 
   (* capture: substituting y for z in (exists y (y in z)) must be refused, not capture y *)
   val capture_refused =
@@ -62,7 +62,7 @@ struct
 
   val accept = [
     ("Credo (Omnis s) gives s", fn () => Thm.Credo (Thm.Omnis (Thm.A13 c0))),
-    ("DefSubclass with distinct names [X, Y, a]", fn () => Thm.KernelDefByName "DefSubclass" [lv vX, lv vY, lv va])
+    ("def_subclass with distinct names [X, Y, a]", fn () => Thm.KernelDefByName "def_subclass" [lv vX, lv vY, lv va])
   ]
 
   fun run () =

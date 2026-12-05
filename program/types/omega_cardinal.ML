@@ -1,10 +1,10 @@
 (**
   program/types/omega_cardinal.ML
 
-  3.65 ThmOmegaCardinal: Card(omega), proved in MKTD1 (ticket TKT-8103).
+  3.65 thm_omega_cardinal: Card(omega), proved in MKTD1 (ticket TKT-8103).
 
-  [WHY] Card(omega) <-> exists K. |K| = omega (3.64 DefIsCardinal), so it suffices to prove
-  |omega| = omega, where |K| = On n Inter{a | a in On /\ K <= a} (3.41 DefCardinality).
+  [WHY] Card(omega) <-> exists K. |K| = omega (3.64 def_is_cardinal), so it suffices to prove
+  |omega| = omega, where |K| = On n Inter{a | a in On /\ K <= a} (3.41 def_cardinality).
   The proof uses only kernel rules and earlier library lemmas:
 
     L1  thm_omega_finite_sub      forall n in omega, forall y in On, y c= n --> (y = n \/ y in n)
@@ -777,8 +777,8 @@ local
                             EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (yv, _), ph))))) => (yv, ph)
                           | _ => err "exuniq shape"
       val g2 = Set (vof eI x) :: g
-      val th_eu_def = lift g2 (Thm.BinderDef "DefExistsUnique" yv phi_y [])
-      val th_uq_def_gen = Thm.BinderDef "DefAtMostOne" yv phi_y [vz]
+      val th_eu_def = lift g2 (Thm.BinderDef "def_exists_unique" yv phi_y [])
+      val th_uq_def_gen = Thm.BinderDef "def_at_most_one" yv phi_y [vz]
       val th_exy = exI (Ex yv phi_y) x (pair_in_I (lift g2 th_x_om))
       val uq_rhs = case concl th_uq_def_gen of EInject (HP (TpIff (_, r))) => r | _ => err "uq"
       val th_uq =
@@ -807,7 +807,7 @@ local
       val th_np = fwd (lift g4 (allE (Thm.ProperClassDef (LVariable_id vK)) [vof eI x])) (hyp g4 (EInject (HPProper (vof eI x))))
       val th_vset = rw (eqSym (lift g4 th_val)) (Set (vof eI x)) (in_set (lift g4 th_x_om))
       val th_flat = bwd (unf def_flat_cert [eI]) (allI vx (impI (impI (botE (negE th_np th_vset) flat_concl))))
-      (* pure: a member of I is (k, k) for some k in omega, a pair of two sets (DefFamily, #8158) *)
+      (* pure: a member of I is (k, k) for some k in omega, a pair of two sets (def_family, #8158) *)
       val th_pure =
         let
           val pure_rhs = case concl (unf def_pure_graph_cert [eI]) of EInject (HP (TpIff (_, r))) => r | _ => err "pure"

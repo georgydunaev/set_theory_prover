@@ -6,7 +6,7 @@
 **Labels:** 
 
 ## Description
-Context: MKTD1 has no Replacement axiom. ThmDependentProductLambda therefore takes the graph t as a given set; the sethood of Sigma(B) and Pi(B) for set data is not stated.
+Context: MKTD1 has no Replacement axiom. thm_dependent_product_lambda therefore takes the graph t as a given set; the sethood of Sigma(B) and Pi(B) for set data is not stated.
 
 Planned route (no choice beyond what the kernel has): if f[X] is not a set then (SizeLimAx, CardLessOrderAx) V <= f[X] via an injection g; v |-> {x in X | f(x) = g(v)} is an injection V -> P(X), contradicting that P(X) is a set (PowSetAx). Footprint will include CardLessOrderAx; report it.
 

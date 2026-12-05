@@ -1,7 +1,7 @@
 (**
   program/types/family_models.ML
 
-  3.38 ThmSigmaModel, proved in MKTD1 (and a load-time check of the 3.39 witness).
+  3.38 thm_sigma_model, proved in MKTD1 (and a load-time check of the 3.39 witness).
 
   [WHY] 3.38 and 3.39 used to be closed bodies emitted by KernelDefinitions.new_general_definition,
   i.e. unchecked postulates (allowlist in newchecker/06_definitions.ML).  They are object-level

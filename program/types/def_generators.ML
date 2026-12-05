@@ -187,9 +187,9 @@ struct
       in
         String.implode (go (NONE, cs))
       end
-    (* lemma_name "DefBinaryInter" "congruence" = "lem_binary_inter_congruence" *)
+    (* lemma_name "def_binary_inter" "congruence" = "lem_binary_inter_congruence" *)
     fun lemma_name (defname: string) (what: string) : string =
-      let val stem = if String.isPrefix "Def" defname then String.extract (defname, 3, NONE) else defname
+      let val stem = if String.isPrefix "def_" defname then String.extract (defname, 4, NONE) else defname
       in "lem_" ^ snake stem ^ "_" ^ what end
 
     (* Library lemmas checked by verify, newest first ([WHY] the generated outline lists every

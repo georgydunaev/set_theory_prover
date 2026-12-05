@@ -18,9 +18,9 @@
     connectives  /\ \/ --> ~ <->      propositional sequent steps (AndR, OrL, NegL/NegR, ImplR)
     forall / exists                   ForaR / ExisR + ExisL (binder must not occur free in G)
     s in t                            RightInSoundAx (3.09) for s, LeftInSoundAx (3.08) for t
-    { w : Class | phi }               ComprAx + DefSubclass + DefClassEq (extensionality)
+    { w : Class | phi }               ComprAx + def_subclass + def_class_eq (extensionality)
     defined predicate / operator      DefGen.unfold on both sides, then recurse on the definiens
-                                      (DefClassEq, DefSubclass, DefIsSet, ... are handled this way)
+                                      (def_class_eq, def_subclass, def_is_set, ... are handled this way)
 
   Trust: no new rules, no axioms.  Every step is an existing ThmWithPrf rule or a shared helper;
   results are re-verified by Thm.checkPipeline and Thm.slow_check in def_generators_apply.ML.
@@ -263,9 +263,9 @@ struct
     val show_term_ref : (Class.Expression -> unit) ref = ref (fn _ => ())
 
     (* [WHY] Step budget for the tcong/fcong recursion.  Since if_cong (3.22a/b) the class
-       conditional is no longer an immediate failure, so F(a) (DefValueAtArg, whose definiens
+       conditional is no longer an immediate failure, so F(a) (def_value_at_arg, whose definiens
        IF (exists s. <a,s> in F) THEN U{s | <a,s> in F} ELSE V FI mentions a and F twice) is
-       unfolded and re-proved at every occurrence.  Nested F(a) terms (DefOrdMulLaws:
+       unfolded and re-proved at every occurrence.  Nested F(a) terms (def_ord_mul_laws:
        M(A, P(B, X))) then grow exponentially and the load of foundations.ML / export
        never finished (2026-11-23).  Exhausting the budget raises EqSubstError, so the
        definition is reported as blocked, exactly as before if_cong existed: deterministic,
@@ -317,9 +317,9 @@ struct
     (* ---------- congruence-lemma reuse ---------- *)
 
     (* [WHY] Re-unfolding every defined head is exponential when a definiens mentions an
-       argument twice: F(a) (DefValueAtArg) unfolds to IF (exists s. <a,s> in F) THEN
+       argument twice: F(a) (def_value_at_arg) unfolds to IF (exists s. <a,s> in F) THEN
        U{s | <a,s> in F} ELSE V FI, so in M(A, P(B, X)) the inner terms are re-proved once per
-       occurrence at every level (DefOrdAddLaws/MulLaws/ExpLaws exhausted the step budget).
+       occurrence at every level (def_ord_add_laws/MulLaws/ExpLaws exhausted the step budget).
        Instead, at a defined head  T(a1..an) = T(b1..bn)  the closed congruence lemma of T,
          |- forall X Y. (X1 = Y1) --> ... --> (Xn = Yn) --> (T(X) = T(Y))   (or <->),
        is proved ONCE (by unfolding, with its own step budget), cached, instantiated with
@@ -382,7 +382,7 @@ struct
     (* [WHY] fcong returns the two implications (G |- p --> q, G |- q --> p) separately
        instead of one equivalence.  Building an equivalence at every node and splitting it
        again embeds each child proof in both directions, so proof size grows like
-       2^(nesting depth) (observed: DefCardLess did not finish in 5 minutes).  With
+       2^(nesting depth) (observed: def_card_less did not finish in 5 minutes).  With
        directional results each parent direction uses each child direction once. *)
 
     fun imp_refl (env: env) (p: Truth.Expression) : Thm = weak_g env (ImplR (Ident Fau p))
@@ -467,7 +467,7 @@ struct
         | _ => NONE
 
     (* [WHY] Predicate heads keep the unfolding route: routing them through their closed
-       lemma lost DefTransfiniteRecursionGraph (2026-11-24), because unfolding with shared
+       lemma lost def_transfinite_recursion_graph (2026-11-24), because unfolding with shared
        binders makes an argument-independent exists! subformula syntactically equal on both
        sides, whereas the closed lemma must relate it for arbitrary arguments. *)
     and pred_cong (env: env) (p: Truth.Expression) (q: Truth.Expression) : Thm * Thm =
@@ -487,7 +487,7 @@ struct
       end
 
     (* (s = t) <-> (s' = t')   via symmetry and transitivity (smaller than unfolding
-       DefClassEq down to membership). *)
+       def_class_eq down to membership). *)
     and eq_atom_cong (env: env) (s, t) (s', t') : Thm * Thm =
       let
         val es = tcong env s s'
@@ -607,7 +607,7 @@ struct
         fun sub_var th =
           case #2 (lhs_rhs_iff th) of
               EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (a, _), _))))) => a
-            | _ => raise EqSubstError "kappa_cong: unexpected DefSubclass shape"
+            | _ => raise EqSubstError "kappa_cong: unexpected def_subclass shape"
         val svars = fresh_vars_for subclass_cert
         val su12 = unfold_with subclass_cert svars [k1, k2]
         val su21 = unfold_with subclass_cert svars [k2, k1]

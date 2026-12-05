@@ -42,7 +42,7 @@ Recent commits (`15bed9f`) created `program/ast_linked_printer.ML` (for Plan 2, 
   SymbolOntologyRegistry where it has the entry), resolving the divergences on purpose.
 - Item 3 (incompleteness.ML): not isolated. universe_definitions.ML builds
   IncompletenessMKTD1Kernel with its functor; the 5.01/5.02 site witnesses come from it and rest
-  on the allowlisted postulates ThmLoeb / ThmSecondIncompleteness. The toy fm derivations are not
+  on the allowlisted postulates thm_loeb / thm_second_incompleteness. The toy fm derivations are not
   kernel proofs. Decision needed from the operator (see the chat on 2026-11-28).
 
 ## Progress (Claude, 2026-11-28, later)
@@ -56,5 +56,5 @@ Recent commits (`15bed9f`) created `program/ast_linked_printer.ML` (for Plan 2, 
   (one function per symbol kind, identity by default), (b) HTML and LaTeX instances in
   html_common.ML using shared_word_symbols, (c) switch html_generator table rows to it and delete
   the string re-parser in ast_linked_printer.ML. Also replace the hand-written proof-term strings
-  in html_generator.ML render_proof_term_row (e.g. ThmUniversalClassIsUniverse) with
+  in html_generator.ML render_proof_term_row (e.g. thm_universal_class_is_universe) with
   Thm.prf_tree_summary of the real witness.

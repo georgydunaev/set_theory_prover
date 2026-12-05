@@ -10,7 +10,7 @@ pair domains and a guarded fibre union with V as the off-domain value.
 Implemented DefMember entries for Dom and ValOf in dependent_eval.ML:
 Dom members are set arguments with a tagged-pair witness; value members are
 sets in some represented second component, or arbitrary sets when the fibre
-has no pair. This agrees with DefBigDomain and DefValueAtArg without treating
+has no pair. This agrees with def_big_domain and def_value_at_arg without treating
 a represented empty value as a missing fibre. No postulate was introduced.
 
 Six slice_ac regressions check represented members, off-domain membership,

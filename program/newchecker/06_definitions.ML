@@ -48,6 +48,8 @@ sig
   val register_alias : string -> def_cert -> def_cert
   (* true for a name registered by register_alias (a second name of an existing definition) *)
   val is_alias : string -> bool
+  (* register_former_name old new: lookups of old resolve to new (renamed definitions) *)
+  val register_former_name : string -> string -> unit
   val lookup_cert : string -> def_cert
   val def_unchecked_assumption : def_cert -> string option
   val def_name : def_cert -> string
@@ -86,7 +88,7 @@ sig
   val new_class_binder_definition :
     { name : string, symbol : string, var : Variable, body_var : Variable,
       aux_bound : Variable list, rhs : Class.Expression } -> binder_cert
-  (* As for predicates and operators, a binder definition has a name (DefDescription) and
+  (* As for predicates and operators, a binder definition has a name (def_description) and
      defines a symbol (Description, the string carried by TpBinder / CpBinder).  The functions
      below take the definition name, except is_binder_symbol. *)
   val is_binder_symbol : string -> bool
@@ -575,10 +577,24 @@ struct
       | _ =>
           raise KernelDefinitionError ("Class definition '" ^ name ^ "' LHS must be a class constant/operator head, not a bare variable.")
 
+  (* [WHY] Operator 2026-12-05: definition names became lowercase snake_case
+     (DefVonNeumannStageLaws -> def_von_neumann_stage_laws). A former name is not a second
+     registry entry (unlike an alias, it is not listed by list_registered_names, so no generator
+     runs over it twice); it only makes a lookup of the old name find the renamed definition. *)
+  val former_names : (string * string) list ref = ref []
+  fun register_former_name (old: string) (new: string) : unit =
+    former_names := (old, new) :: !former_names
+
   fun lookup_raw (name: string) : def_cert option =
     case List.find (fn (nm, _) => nm = name) (!registry) of
         SOME (_, c) => SOME c
-      | NONE => NONE
+      | NONE =>
+          (case List.find (fn (old, _) => old = name) (!former_names) of
+               SOME (_, new) =>
+                 (case List.find (fn (nm, _) => nm = new) (!registry) of
+                      SOME (_, c) => SOME c
+                    | NONE => NONE)
+             | NONE => NONE)
 
   fun is_registered (name: string) : bool =
     Option.isSome (lookup_raw name)
@@ -718,7 +734,7 @@ struct
         case rhs_expr of
             EInject (HP (TpAnd (left, right))) => is_member_guard left orelse is_member_guard right
           | _ => false
-      val is_core_omega = name = "DefOmega" andalso List.null params andalso
+      val is_core_omega = name = "def_omega" andalso List.null params andalso
         lhs_c = EInject (CHOmega) andalso
         (case extra_bound of
             [LVariable_id q] => rhs_expr = Fora (TyVariable_id (q, TClass))
@@ -762,14 +778,14 @@ struct
   val general_definition_allowlist : string list =
     [ (* conditional 3.22; 3.23 / 3.24 left this list on 2026-12-05 (#8183): they are theorems
          derived from rule IfDef (types/type_conditionals.ML) *)
-      "DefClassConditional",
-      (* 3.38 ThmSigmaModel and 3.39 ThmPiPredicateModel left this list on 2026-11-28: they are
+      "def_class_conditional",
+      (* 3.38 thm_sigma_model and 3.39 thm_pi_predicate_model left this list on 2026-11-28: they are
          object-level theorems (types/family_models.ML, universe_definitions.ML section 14). *)
       (* reflective principles 4.01-4.06 *)
-      "AxmMetaInstantiation", "AxmMetaGeneralisation", "AxmMetaConecessitation",
-      "DefAtMostOneBinder", "DefExistsUniqueBinder", "AxmMetaClassComprehension",
+      "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation",
+      "def_at_most_one_binder", "def_exists_unique_binder", "axm_meta_class_comprehension",
       (* 5.01 / 5.02 are POSTULATED here, not derived (2026-11-24 audit) *)
-      "ThmLoeb", "ThmSecondIncompleteness" ]
+      "thm_loeb", "thm_second_incompleteness" ]
 
   fun new_general_definition {name, bound_vars, body} : def_cert =
     let
@@ -1208,9 +1224,9 @@ end;
    P[y/x] its substitution instance; the statements are those of the retired rules UniqDef,
    ExisUniqDef (ticket #8094) and IotaDef (3.121, Quine's definite description: the unique class
    satisfying the body, proper classes included, otherwise the empty class; no choice used).
-     DefAtMostOne     at-most-one x.P  <->  forall x y ((P /\ P[y/x]) --> x = y)
-     DefExistsUnique  exists! x.P      <->  (exists x.P) /\ at-most-one x.P
-     DefDescription   iota x.P         =    {z | exists! x.P /\ exists x (P /\ z in x)} *)
+     def_at_most_one     at-most-one x.P  <->  forall x y ((P /\ P[y/x]) --> x = y)
+     def_exists_unique  exists! x.P      <->  (exists x.P) /\ at-most-one x.P
+     def_description   iota x.P         =    {z | exists! x.P /\ exists x (P /\ z in x)} *)
 val def_binder_at_most_one : KernelDefinitions.binder_cert =
   let
     open GlobVar
@@ -1219,7 +1235,7 @@ val def_binder_at_most_one : KernelDefinitions.binder_cert =
     val P_y = ESubst (P, EInject (HLO (VClass (EVar vy))), vx)
   in
     KernelDefinitions.new_formula_binder_definition {
-      name = "DefAtMostOne", symbol = "AtMostOne", var = vx, body_var = vP, aux_bound = [vy],
+      name = "def_at_most_one", symbol = "AtMostOne", var = vx, body_var = vP, aux_bound = [vy],
       rhs = Fora (TyVariable_id (vx, TClass)) (Fora (TyVariable_id (vy, TClass))
               (hp (TpImpl (hp (TpAnd (P, P_y)), EInject (HPEq (EVar vx, EVar vy))))))
     }
@@ -1233,7 +1249,7 @@ val def_binder_exists_unique : KernelDefinitions.binder_cert =
     val P = EVar vP
   in
     KernelDefinitions.new_formula_binder_definition {
-      name = "DefExistsUnique", symbol = "ExistsUnique", var = vx, body_var = vP, aux_bound = [],
+      name = "def_exists_unique", symbol = "ExistsUnique", var = vx, body_var = vP, aux_bound = [],
       rhs = hp (TpAnd (Exis vtx P, hp (TpBinder ("AtMostOne", Fm_TyBound_id (TyBound_id (vtx, P))))))
     }
   end;
@@ -1248,7 +1264,7 @@ val def_binder_description : KernelDefinitions.binder_cert =
                           Exis vtx (hp (TpAnd (P, hp (TpIn (EVar vz, EVar vx)))))))
   in
     KernelDefinitions.new_class_binder_definition {
-      name = "DefDescription", symbol = "Description", var = vx, body_var = vP, aux_bound = [vz],
+      name = "def_description", symbol = "Description", var = vx, body_var = vP, aux_bound = [vz],
       rhs = EInject (HC (CpKappa (Fm_TyBound_id (TyBound_id (TyVariable_id (vz, TClass), body)))))
     }
   end;
@@ -1260,16 +1276,16 @@ val def_set_cert : KernelDefinitions.def_cert =
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefIsSet",
+      name = "def_is_set",
       params = [LVariable_id vX],
       extra_bound = [LVariable_id vY],
       lhs = fn [X] => EInject (HPSet X)
-             | _ => raise (excErr "DefIsSet: arity mismatch"),
+             | _ => raise (excErr "def_is_set: arity mismatch"),
       rhs = fn [X] => (fn [LVariable_id Y] =>
         Exis (TyVariable_id (Y, TClass))
           (EInject (HP (TpIn (X, EVar Y))))
-       | _ => raise (excErr "DefIsSet: extra_bound mismatch"))
-       | _ => raise (excErr "DefIsSet: params mismatch")
+       | _ => raise (excErr "def_is_set: extra_bound mismatch"))
+       | _ => raise (excErr "def_is_set: params mismatch")
     }
   end;
 
@@ -1278,19 +1294,19 @@ val def_subclass_cert : KernelDefinitions.def_cert =
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefSubclass",
+      name = "def_subclass",
       params = [LVariable_id vX, LVariable_id vY],
       extra_bound = [LVariable_id va],
       lhs = fn [X, Y] => EInject (HPSub (X, Y))
-             | _ => raise (excErr "DefSubclass: arity mismatch"),
+             | _ => raise (excErr "def_subclass: arity mismatch"),
       rhs = fn [X, Y] => (fn [LVariable_id a] =>
         Fora (TyVariable_id (a, TClass))
           (EInject (HP (TpImpl (
             EInject (HP (TpIn (EVar a, X))),
             EInject (HP (TpIn (EVar a, Y)))
           ))))
-       | _ => raise (excErr "DefSubclass: extra_bound mismatch"))
-       | _ => raise (excErr "DefSubclass: params mismatch")
+       | _ => raise (excErr "def_subclass: extra_bound mismatch"))
+       | _ => raise (excErr "def_subclass: params mismatch")
     }
   end;
 
@@ -1299,18 +1315,18 @@ val def_classeq_cert : KernelDefinitions.def_cert =
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefClassEq",
+      name = "def_class_eq",
       params = [LVariable_id vA, LVariable_id vB],
       extra_bound = [],
       lhs = fn [A, B] => EInject (HPEq (A, B))
-             | _ => raise (excErr "DefClassEq: arity mismatch"),
+             | _ => raise (excErr "def_class_eq: arity mismatch"),
       rhs = fn [A, B] => (fn _ =>
         EInject (HP (TpAnd (
           EInject (HPSub (A, B)),
           EInject (HPSub (B, A))
         )))
-       | _ => raise (excErr "DefClassEq: extra_bound mismatch"))
-       | _ => raise (excErr "DefClassEq: params mismatch")
+       | _ => raise (excErr "def_class_eq: extra_bound mismatch"))
+       | _ => raise (excErr "def_class_eq: params mismatch")
     }
   end;
 
@@ -1319,15 +1335,15 @@ val def_power_class_cert : KernelDefinitions.def_cert =
     open GlobVar
   in
     KernelDefinitions.new_class_definition {
-      name = "DefPowerClass",
+      name = "def_power_class",
       params = [LVariable_id vK],
       extra_bound = [LVariable_id vx],
       lhs = fn [K] => EInject (CHPower K)
-             | _ => raise (excErr "DefPowerClass: arity mismatch"),
+             | _ => raise (excErr "def_power_class: arity mismatch"),
       rhs = fn [K] => (fn [LVariable_id x] =>
         EInject (HC (CpKappa (ClassBound x (EInject (HPSub (EVar x, K))))))
-       | _ => raise (excErr "DefPowerClass: extra_bound mismatch"))
-       | _ => raise (excErr "DefPowerClass: params mismatch")
+       | _ => raise (excErr "def_power_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_power_class: params mismatch")
     }
   end;
 
@@ -1369,93 +1385,93 @@ fun mark_class_term (cA : Class.Expression, cn : Class.Expression) : Class.Expre
     EInject (CHBinUnion (hdr, body_set))
   end;
 
-(* 3.03 DefIsProperClass:
+(* 3.03 def_is_proper_class:
    forall (K:Class), (K proper) <-> ~(K set) *)
 val def_proper_class_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefIsProperClass",
+      name = "def_is_proper_class",
       params = [LVariable_id vK],
       extra_bound = [],
       lhs = fn [K] => EInject (HPProper K)
-             | _ => raise (excErr "DefIsProperClass: arity mismatch"),
+             | _ => raise (excErr "def_is_proper_class: arity mismatch"),
       rhs = fn [K] => (fn _ =>
         EInject (HP (TpNeg (EInject (HPSet K)))))
-       | _ => raise (excErr "DefIsProperClass: params mismatch")
+       | _ => raise (excErr "def_is_proper_class: params mismatch")
     }
   end;
 
-(* 3.04 DefEmptySet:
+(* 3.04 def_empty_set:
    emptyset = {x | Bot} *)
 val def_empty_set_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_class_definition {
-      name = "DefEmptySet",
+      name = "def_empty_set",
       params = [],
       extra_bound = [LVariable_id vx],
       lhs = fn _ => EInject (CHEmptySet),
       rhs = fn _ => (fn [LVariable_id x0] =>
         EInject (HC (CpKappa (ClassBound x0 (EInject (HP TpBot)))))
-       | _ => raise (excErr "DefEmptySet: extra_bound mismatch"))
+       | _ => raise (excErr "def_empty_set: extra_bound mismatch"))
     }
   end;
 
-(* 3.05 DefUniversalClass:
+(* 3.05 def_universal_class:
    V = {x | Top} *)
 val def_universal_class_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_class_definition {
-      name = "DefUniversalClass",
+      name = "def_universal_class",
       params = [],
       extra_bound = [LVariable_id vx],
       lhs = fn _ => EInject (CHSets),
       rhs = fn _ => fn [LVariable_id x0] =>
         EInject (HC (CpKappa (ClassBound x0 (EInject (HP TpTop)))))
-       | _ => raise (excErr "DefUniversalClass: arity mismatch")
+       | _ => raise (excErr "def_universal_class: arity mismatch")
     }
   end;
 
-(* 3.15 DefTransitiveClass:
+(* 3.15 def_transitive_class:
    forall (A:Class), (A transitive) <-> forall (B:Class), ((B in A) -> (B c= A)) *)
 val def_transitive_class_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefTransitiveClass",
+      name = "def_transitive_class",
       params = [LVariable_id vA],
       extra_bound = [LVariable_id vB],
       lhs = fn [A] => EInject (HPTrans A)
-             | _ => raise (excErr "DefTransitiveClass: arity mismatch"),
+             | _ => raise (excErr "def_transitive_class: arity mismatch"),
       rhs = fn [A] => (fn [LVariable_id B] =>
         Fora (TyVariable_id (B, TClass))
           (EInject (HP (TpImpl (
             EInject (HP (TpIn (EVar B, A))),
             EInject (HPSub (EVar B, A))
           ))))
-       | _ => raise (excErr "DefTransitiveClass: extra_bound mismatch"))
-       | _ => raise (excErr "DefTransitiveClass: params mismatch")
+       | _ => raise (excErr "def_transitive_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_transitive_class: params mismatch")
     }
   end;
 
-(* 3.16 DefOrdinalClass:
+(* 3.16 def_ordinal_class:
    forall (A:Class), (A ordinal) <-> ((A transitive) /\ forall (B:Class), ((B in A) -> (B transitive))) *)
 val def_ordinal_class_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefOrdinalClass",
+      name = "def_ordinal_class",
       params = [LVariable_id vA],
       extra_bound = [LVariable_id vB],
       lhs = fn [A] => EInject (HPOrd A)
-             | _ => raise (excErr "DefOrdinalClass: arity mismatch"),
+             | _ => raise (excErr "def_ordinal_class: arity mismatch"),
       rhs = fn [A] => (fn [LVariable_id B] =>
         EInject (HP (TpAnd (
           EInject (HPTrans A),
@@ -1465,40 +1481,40 @@ val def_ordinal_class_cert : KernelDefinitions.def_cert =
               EInject (HPTrans (EVar B))
             ))))
         )))
-       | _ => raise (excErr "DefOrdinalClass: extra_bound mismatch"))
-       | _ => raise (excErr "DefOrdinalClass: params mismatch")
+       | _ => raise (excErr "def_ordinal_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_ordinal_class: params mismatch")
     }
   end;
 
-(* 3.17 DefClassOfOrdinals:
+(* 3.17 def_class_of_ordinals:
    On = {w | (w ordinal)} *)
 val def_class_of_ordinals_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_class_definition {
-      name = "DefClassOfOrdinals",
+      name = "def_class_of_ordinals",
       params = [],
       extra_bound = [LVariable_id vw],
       lhs = fn _ => EInject (CHOn),
       rhs = fn _ => (fn [LVariable_id w] =>
         EInject (HC (CpKappa (ClassBound w (EInject (HPOrd (EVar w))))))
-       | _ => raise (excErr "DefClassOfOrdinals: extra_bound mismatch"))
+       | _ => raise (excErr "def_class_of_ordinals: extra_bound mismatch"))
     }
   end;
 
-(* 3.19 DefUnaryUnion:
+(* 3.19 def_unary_union:
    forall (K:Class), U(K) = {x | exists (y:Class), ((y in K) /\ (x in y))} *)
 val def_unary_union_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_class_definition {
-      name = "DefUnaryUnion",
+      name = "def_unary_union",
       params = [LVariable_id vK],
       extra_bound = [LVariable_id vx, LVariable_id vy],
       lhs = fn [K] => EInject (CHUnion K)
-             | _ => raise (excErr "DefUnaryUnion: arity mismatch"),
+             | _ => raise (excErr "def_unary_union: arity mismatch"),
       rhs = fn [K] => (fn [LVariable_id x, LVariable_id y] =>
         EInject (HC (CpKappa (ClassBound x (EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (
             TyVariable_id (y, TClass),
@@ -1507,23 +1523,23 @@ val def_unary_union_cert : KernelDefinitions.def_cert =
               EInject (HP (TpIn (EVar x, EVar y)))
             )))
           )))))))))
-       | _ => raise (excErr "DefUnaryUnion: extra_bound mismatch"))
-       | _ => raise (excErr "DefUnaryUnion: params mismatch")
+       | _ => raise (excErr "def_unary_union: extra_bound mismatch"))
+       | _ => raise (excErr "def_unary_union: params mismatch")
     }
   end;
 
-(* 3.20 DefUnaryIntersection:
+(* 3.20 def_unary_intersection:
    forall (K:Class), Inter(K) = {x | forall (y:Class), ((y in K) -> (x in y))} *)
 val def_unary_intersection_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_class_definition {
-      name = "DefUnaryIntersection",
+      name = "def_unary_intersection",
       params = [LVariable_id vK],
       extra_bound = [LVariable_id vx, LVariable_id vy],
       lhs = fn [K] => EInject (CHInter K)
-             | _ => raise (excErr "DefUnaryIntersection: arity mismatch"),
+             | _ => raise (excErr "def_unary_intersection: arity mismatch"),
       rhs = fn [K] => (fn [LVariable_id x, LVariable_id y] =>
         EInject (HC (CpKappa (ClassBound x (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (
             TyVariable_id (y, TClass),
@@ -1532,34 +1548,34 @@ val def_unary_intersection_cert : KernelDefinitions.def_cert =
               EInject (HP (TpIn (EVar x, EVar y)))
             )))
           )))))))))
-       | _ => raise (excErr "DefUnaryIntersection: extra_bound mismatch"))
-       | _ => raise (excErr "DefUnaryIntersection: params mismatch")
+       | _ => raise (excErr "def_unary_intersection: extra_bound mismatch"))
+       | _ => raise (excErr "def_unary_intersection: params mismatch")
     }
   end;
 
-(* 3.21 DefBigDomain:
+(* 3.21 def_big_domain:
    forall (F:Class), Dom(F) = {x | exists (b:Class), ((x, b) in F)} *)
 val def_big_domain_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_class_definition {
-      name = "DefBigDomain",
+      name = "def_big_domain",
       params = [LVariable_id vF],
       extra_bound = [LVariable_id vx, LVariable_id vb],
       lhs = fn [F] => EInject (CHDom F)
-             | _ => raise (excErr "DefBigDomain: arity mismatch"),
+             | _ => raise (excErr "def_big_domain: arity mismatch"),
       rhs = fn [F] => (fn [LVariable_id x, LVariable_id b] =>
         EInject (HC (CpKappa (ClassBound x (EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (
             TyVariable_id (b, TClass),
             EInject (HP (TpIn (EInject (CHOPair (EVar x, EVar b)), F)))
           )))))))))
-       | _ => raise (excErr "DefBigDomain: extra_bound mismatch"))
-       | _ => raise (excErr "DefBigDomain: params mismatch")
+       | _ => raise (excErr "def_big_domain: extra_bound mismatch"))
+       | _ => raise (excErr "def_big_domain: params mismatch")
     }
   end;
 
-(* 3.25 DefValueAtArg:
+(* 3.25 def_value_at_arg:
    forall (F:Class) (a:Class),
      F(a) = (if exists (s:Class), ((a, s) in F) then U {s | (a, s) in F} else V fi) *)
 val def_value_at_arg_cert : KernelDefinitions.def_cert =
@@ -1567,11 +1583,11 @@ val def_value_at_arg_cert : KernelDefinitions.def_cert =
     open GlobVar
   in
     KernelDefinitions.new_class_definition {
-      name = "DefValueAtArg",
+      name = "def_value_at_arg",
       params = [LVariable_id vF, LVariable_id va],
       extra_bound = [LVariable_id vs],
       lhs = fn [F, a] => EInject (CHValOf (F, a))
-             | _ => raise (excErr "DefValueAtArg: arity mismatch"),
+             | _ => raise (excErr "def_value_at_arg: arity mismatch"),
       rhs = fn [F, a] => (fn [LVariable_id s] =>
         let
           val con =
@@ -1584,80 +1600,80 @@ val def_value_at_arg_cert : KernelDefinitions.def_cert =
         in
           EIf (con, valu, eSets)
         end
-       | _ => raise (excErr "DefValueAtArg: extra_bound mismatch"))
-       | _ => raise (excErr "DefValueAtArg: params mismatch")
+       | _ => raise (excErr "def_value_at_arg: extra_bound mismatch"))
+       | _ => raise (excErr "def_value_at_arg: params mismatch")
     }
   end;
 
-(* 3.26 DefRelationalImage:
+(* 3.26 def_relational_image:
    forall (f:Class) (A:Class), f[A] = {b | exists (a:Class), ((a in A) /\ (f(a) = b))} *)
 val def_relational_image_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_class_definition {
-      name = "DefRelationalImage",
+      name = "def_relational_image",
       params = [LVariable_id vf, LVariable_id vA],
       extra_bound = [LVariable_id vb, LVariable_id va],
       lhs = fn [f, A] => EInject (CHImage (f, A))
-             | _ => raise (excErr "DefRelationalImage: arity mismatch"),
+             | _ => raise (excErr "def_relational_image: arity mismatch"),
       rhs = fn [f, A] => (fn [LVariable_id b, LVariable_id a] =>
         EInject (HC (CpKappa (ClassBound b (Exis (TyVariable_id (a, TClass))
             (EInject (HP (TpAnd (
               EInject (HP (TpIn (EVar a, A))),
               EInject (HPEq (EInject (CHValOf (f, EVar a)), EVar b))
             ))))))))
-       | _ => raise (excErr "DefRelationalImage: extra_bound mismatch"))
-       | _ => raise (excErr "DefRelationalImage: params mismatch")
+       | _ => raise (excErr "def_relational_image: extra_bound mismatch"))
+       | _ => raise (excErr "def_relational_image: params mismatch")
     }
   end;
 
-(* 3.27 DefIsSingleton:
+(* 3.27 def_is_singleton:
    forall (s:Class), (s singleton) <-> exists! (x:Class), (x in s) *)
 val def_is_singleton_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefIsSingleton",
+      name = "def_is_singleton",
       params = [LVariable_id vs],
       extra_bound = [LVariable_id vx],
       lhs = fn [s] => EInject (HPSingleton s)
-             | _ => raise (excErr "DefIsSingleton: arity mismatch"),
+             | _ => raise (excErr "def_is_singleton: arity mismatch"),
       rhs = fn [s] => (fn [LVariable_id x] =>
         EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (
           TyVariable_id (x, TClass),
           EInject (HP (TpIn (EVar x, s)))
         )))))
-       | _ => raise (excErr "DefIsSingleton: extra_bound mismatch"))
-       | _ => raise (excErr "DefIsSingleton: params mismatch")
+       | _ => raise (excErr "def_is_singleton: extra_bound mismatch"))
+       | _ => raise (excErr "def_is_singleton: params mismatch")
     }
   end;
 
-(* 3.28 DefIsSetValued (with backward-compatible alias "DefSetValued"):
+(* 3.28 def_is_set_valued (with backward-compatible alias "def_set_valued"):
    forall (F:Class), (F set-valued) <-> forall (x:Class), ((x in Dom(F)) -> (F(x) set)) *)
 val def_set_valued_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefIsSetValued",
+      name = "def_is_set_valued",
       params = [LVariable_id vF],
       extra_bound = [LVariable_id vx],
       lhs = fn [F] => EInject (HPSetValued F)
-             | _ => raise (excErr "DefIsSetValued: arity mismatch"),
+             | _ => raise (excErr "def_is_set_valued: arity mismatch"),
       rhs = fn [F] => (fn [LVariable_id x] =>
         Fora (TyVariable_id (x, TClass))
           (EInject (HP (TpImpl (
             EInject (HP (TpIn (EVar x, EInject (CHDom F)))),
             EInject (HPSet (EInject (CHValOf (F, EVar x))))
           ))))
-       | _ => raise (excErr "DefIsSetValued: extra_bound mismatch"))
-       | _ => raise (excErr "DefIsSetValued: params mismatch")
+       | _ => raise (excErr "def_is_set_valued: extra_bound mismatch"))
+       | _ => raise (excErr "def_is_set_valued: params mismatch")
     }
   end;
 
-(* 3.29 DefHasConcentratedValues:
+(* 3.29 def_has_concentrated_values:
    forall (F:Class), (F concentrated set values) <->
      forall (x:Class), ((x in Dom(F)) -> ((F(x) set) -> exists! (y:Class), ((x, y) in F))) *)
 val def_has_concentrated_cert : KernelDefinitions.def_cert =
@@ -1665,11 +1681,11 @@ val def_has_concentrated_cert : KernelDefinitions.def_cert =
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefHasConcentratedValues",
+      name = "def_has_concentrated_values",
       params = [LVariable_id vF],
       extra_bound = [LVariable_id vx, LVariable_id vy],
       lhs = fn [F] => EInject (HPConcentrated F)
-             | _ => raise (excErr "DefHasConcentratedValues: arity mismatch"),
+             | _ => raise (excErr "def_has_concentrated_values: arity mismatch"),
       rhs = fn [F] => (fn [LVariable_id x, LVariable_id y] =>
         Fora (TyVariable_id (x, TClass))
           (EInject (HP (TpImpl (
@@ -1682,12 +1698,12 @@ val def_has_concentrated_cert : KernelDefinitions.def_cert =
               )))))
             )))
           ))))
-       | _ => raise (excErr "DefHasConcentratedValues: extra_bound mismatch"))
-       | _ => raise (excErr "DefHasConcentratedValues: params mismatch")
+       | _ => raise (excErr "def_has_concentrated_values: extra_bound mismatch"))
+       | _ => raise (excErr "def_has_concentrated_values: params mismatch")
     }
   end;
 
-(* 3.30 DefFlatValues (with backward-compatible alias "DefFlat"):
+(* 3.30 def_flat_values (with backward-compatible alias "def_flat"):
    forall (F:Class), (F flat proper values) <->
      forall (x:Class), ((x in Dom(F)) -> ((F(x) proper) -> forall (b:Class), (((x, b) in F) -> (b singleton)))) *)
 val def_flat_cert : KernelDefinitions.def_cert =
@@ -1695,11 +1711,11 @@ val def_flat_cert : KernelDefinitions.def_cert =
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefFlatValues",
+      name = "def_flat_values",
       params = [LVariable_id vF],
       extra_bound = [LVariable_id vx, LVariable_id vb],
       lhs = fn [F] => EInject (HPFlat F)
-             | _ => raise (excErr "DefFlatValues: arity mismatch"),
+             | _ => raise (excErr "def_flat_values: arity mismatch"),
       rhs = fn [F] => (fn [LVariable_id x, LVariable_id b] =>
         Fora (TyVariable_id (x, TClass))
           (EInject (HP (TpImpl (
@@ -1713,16 +1729,16 @@ val def_flat_cert : KernelDefinitions.def_cert =
                 ))))
             )))
           ))))
-       | _ => raise (excErr "DefFlatValues: extra_bound mismatch"))
-       | _ => raise (excErr "DefFlatValues: params mismatch")
+       | _ => raise (excErr "def_flat_values: extra_bound mismatch"))
+       | _ => raise (excErr "def_flat_values: params mismatch")
     }
   end;
 
-(* DefPureGraph (#8158): forall (G:Class), PureGraph(G) <->
+(* def_pure_graph (#8158): forall (G:Class), PureGraph(G) <->
      forall z. z in G -> exists a b. Set a /\ Set b /\ z = (a, b)
    [WHY] Concentration and flatness speak only about the pairs of a class; without purity a
    family could hold members that are no pairs ({{0}} is then a family with no pairs, different
-   from the empty family with the same domain and values). Kernel level because DefFamily uses it. *)
+   from the empty family with the same domain and values). Kernel level because def_family uses it. *)
 val def_pure_graph_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -1730,23 +1746,23 @@ val def_pure_graph_cert : KernelDefinitions.def_cert =
     fun ex v f = Exis (TyVariable_id (v, TClass)) f
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefPureGraph",
+      name = "def_pure_graph",
       params = [LVariable_id vG],
       extra_bound = [LVariable_id vz, LVariable_id va, LVariable_id vb],
       lhs = fn [G] => hp (TpSymbol ("PureGraph", false, [EInject (HLO (VClass G))]))
-             | _ => raise (excErr "DefPureGraph: arity mismatch"),
+             | _ => raise (excErr "def_pure_graph: arity mismatch"),
       rhs = fn [G] => (fn [LVariable_id z, LVariable_id a, LVariable_id b] =>
                          Fora (TyVariable_id (z, TClass))
                            (hp (TpImpl (hp (TpIn (EVar z, G)),
                              ex a (ex b (hp (TpAnd (EInject (HPSet (EVar a)),
                                            hp (TpAnd (EInject (HPSet (EVar b)),
                                              EInject (HPEq (EVar z, EInject (CHOPair (EVar a, EVar b)))))))))))))
-                        | _ => raise (excErr "DefPureGraph: extra_bound mismatch"))
-             | _ => raise (excErr "DefPureGraph: params mismatch")
+                        | _ => raise (excErr "def_pure_graph: extra_bound mismatch"))
+             | _ => raise (excErr "def_pure_graph: params mismatch")
     }
   end;
 
-(* 3.31 DefFamily:
+(* 3.31 def_family:
    forall (F:Class), (F family) <->
      ((F concentrated set values) /\ ((F flat proper values) /\ PureGraph(F)))
    [WHY] PureGraph added (operator 2026-12-05): with it, a family is determined by its domain
@@ -1756,11 +1772,11 @@ val def_family_cert : KernelDefinitions.def_cert =
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefFamily",
+      name = "def_family",
       params = [LVariable_id vF],
       extra_bound = [],
       lhs = fn [F] => EInject (HPFamily F)
-             | _ => raise (excErr "DefFamily: arity mismatch"),
+             | _ => raise (excErr "def_family: arity mismatch"),
       rhs = fn [F] => (fn _ =>
         EInject (HP (TpAnd (
           EInject (HPConcentrated F),
@@ -1769,32 +1785,32 @@ val def_family_cert : KernelDefinitions.def_cert =
             EInject (HP (TpSymbol ("PureGraph", false, [EInject (HLO (VClass F))])))
           )))
         ))))
-       | _ => raise (excErr "DefFamily: params mismatch")
+       | _ => raise (excErr "def_family: params mismatch")
     }
   end;
 
-(* 3.32 DefClassFunction:
+(* 3.32 def_class_function:
    forall (F:Class), (F class-function) <-> ((F family) /\ (F set-valued)) *)
 val def_class_function_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefClassFunction",
+      name = "def_class_function",
       params = [LVariable_id vF],
       extra_bound = [],
       lhs = fn [F] => EInject (HPClassFunc F)
-             | _ => raise (excErr "DefClassFunction: arity mismatch"),
+             | _ => raise (excErr "def_class_function: arity mismatch"),
       rhs = fn [F] => (fn _ =>
         EInject (HP (TpAnd (
           EInject (HPFamily F),
           EInject (HPSetValued F)
         ))))
-       | _ => raise (excErr "DefClassFunction: params mismatch")
+       | _ => raise (excErr "def_class_function: params mismatch")
     }
   end;
 
-(* 3.33 DefInjectiveClassFunction (with backward-compatible aliases "DefInjectiveFunction" and "DefInjective"):
+(* 3.33 def_injective_class_function (with backward-compatible aliases "def_injective_function" and "def_injective"):
    forall (F:Class), (F injective) <->
      ((F class-function) /\
       forall (x:Class) (y:Class), ((((x in Dom(F)) /\ (y in Dom(F))) /\ (F(x) = F(y))) -> (x = y))) *)
@@ -1803,11 +1819,11 @@ val def_injective_cert : KernelDefinitions.def_cert =
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefInjectiveClassFunction",
+      name = "def_injective_class_function",
       params = [LVariable_id vF],
       extra_bound = [LVariable_id vx, LVariable_id vy],
       lhs = fn [F] => EInject (HPInjective F)
-             | _ => raise (excErr "DefInjectiveClassFunction: arity mismatch"),
+             | _ => raise (excErr "def_injective_class_function: arity mismatch"),
       rhs = fn [F] => (fn [LVariable_id x, LVariable_id y] =>
         let
           val kon = EInject (HPClassFunc F)
@@ -1830,12 +1846,12 @@ val def_injective_cert : KernelDefinitions.def_cert =
         in
           EInject (HP (TpAnd (kon, con3)))
         end
-       | _ => raise (excErr "DefInjectiveClassFunction: extra_bound mismatch"))
-       | _ => raise (excErr "DefInjectiveClassFunction: params mismatch")
+       | _ => raise (excErr "def_injective_class_function: extra_bound mismatch"))
+       | _ => raise (excErr "def_injective_class_function: params mismatch")
     }
   end;
 
-(* 3.40 DefCardLessEq:
+(* 3.40 def_card_less_eq:
    forall (A:Class) (B:Class),
      (A <= B) <-> exists (f:Class), ((((f class-function) /\ (A c= Dom(f))) /\ (f[A] c= B)) /\ (f injective)) *)
 val def_card_lesseq_cert : KernelDefinitions.def_cert =
@@ -1843,11 +1859,11 @@ val def_card_lesseq_cert : KernelDefinitions.def_cert =
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefCardLessEq",
+      name = "def_card_less_eq",
       params = [LVariable_id vA, LVariable_id vB],
       extra_bound = [LVariable_id vf],
       lhs = fn [A, B] => EInject (HPLessEq (A, B))
-             | _ => raise (excErr "DefCardLessEq: arity mismatch"),
+             | _ => raise (excErr "def_card_less_eq: arity mismatch"),
       rhs = fn [A, B] => (fn [LVariable_id f] =>
         let
           val kon =
@@ -1863,23 +1879,23 @@ val def_card_lesseq_cert : KernelDefinitions.def_cert =
         in
           Exis (TyVariable_id (f, TClass)) newkon
         end
-       | _ => raise (excErr "DefCardLessEq: extra_bound mismatch"))
-       | _ => raise (excErr "DefCardLessEq: params mismatch")
+       | _ => raise (excErr "def_card_less_eq: extra_bound mismatch"))
+       | _ => raise (excErr "def_card_less_eq: params mismatch")
     }
   end;
 
-(* 3.41 DefCardinality:
+(* 3.41 def_cardinality:
    forall (K:Class), |K| = (On n Inter({a | (a in On) /\ (K <= a)})) *)
 val def_cardinality_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_class_definition {
-      name = "DefCardinality",
+      name = "def_cardinality",
       params = [LVariable_id vK],
       extra_bound = [LVariable_id va],
       lhs = fn [K] => EInject (CHCard K)
-             | _ => raise (excErr "DefCardinality: arity mismatch"),
+             | _ => raise (excErr "def_cardinality: arity mismatch"),
       rhs = fn [K] => (fn [LVariable_id a] =>
         EInject (CHBinInter (
           EInject (CHOn),
@@ -1890,41 +1906,41 @@ val def_cardinality_cert : KernelDefinitions.def_cert =
               )))))))
           ))
         ))
-       | _ => raise (excErr "DefCardinality: extra_bound mismatch"))
-       | _ => raise (excErr "DefCardinality: params mismatch")
+       | _ => raise (excErr "def_cardinality: extra_bound mismatch"))
+       | _ => raise (excErr "def_cardinality: params mismatch")
     }
   end;
 
-(* 3.42 DefCardLess:
+(* 3.42 def_card_less:
    forall (A:Class) (B:Class), (A < B) <-> ~(B <= A) *)
 val def_card_less_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefCardLess",
+      name = "def_card_less",
       params = [LVariable_id vA, LVariable_id vB],
       extra_bound = [],
       lhs = fn [A, B] => EInject (HPLess (A, B))
-             | _ => raise (excErr "DefCardLess: arity mismatch"),
+             | _ => raise (excErr "def_card_less: arity mismatch"),
       rhs = fn [A, B] => (fn _ =>
         EInject (HP (TpNeg (EInject (HPLessEq (B, A))))))
-       | _ => raise (excErr "DefCardLess: params mismatch")
+       | _ => raise (excErr "def_card_less: params mismatch")
     }
   end;
 
-(* 3.44 DefHereditaryClass:
+(* 3.44 def_hereditary_class:
    forall (A:Class), (A Hereditary) <-> forall (B:Class), ((B in A) -> forall (X:Class), ((X c= B) -> (X in A))) *)
 val def_hereditary_class_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefHereditaryClass",
+      name = "def_hereditary_class",
       params = [LVariable_id vA],
       extra_bound = [LVariable_id vB, LVariable_id vX],
       lhs = fn [A] => EInject (HPHereditary A)
-             | _ => raise (excErr "DefHereditaryClass: arity mismatch"),
+             | _ => raise (excErr "def_hereditary_class: arity mismatch"),
       rhs = fn [A] => (fn [LVariable_id B, LVariable_id X] =>
         Fora (TyVariable_id (B, TClass))
           (EInject (HP (TpImpl (
@@ -1935,46 +1951,46 @@ val def_hereditary_class_cert : KernelDefinitions.def_cert =
                 EInject (HP (TpIn (EVar X, A)))
               ))))
           ))))
-       | _ => raise (excErr "DefHereditaryClass: extra_bound mismatch"))
-       | _ => raise (excErr "DefHereditaryClass: params mismatch")
+       | _ => raise (excErr "def_hereditary_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_hereditary_class: params mismatch")
     }
   end;
 
-(* 3.45 DefPowerfulClass:
+(* 3.45 def_powerful_class:
    forall (U:Class), (U Powerful) <-> forall (B:Class), ((B in U) -> (Pow(B) in U)) *)
 val def_powerful_class_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefPowerfulClass",
+      name = "def_powerful_class",
       params = [LVariable_id vU],
       extra_bound = [LVariable_id vB],
       lhs = fn [U] => EInject (HPPowerful U)
-             | _ => raise (excErr "DefPowerfulClass: arity mismatch"),
+             | _ => raise (excErr "def_powerful_class: arity mismatch"),
       rhs = fn [U] => (fn [LVariable_id B] =>
         Fora (TyVariable_id (B, TClass))
           (EInject (HP (TpImpl (
             EInject (HP (TpIn (EVar B, U))),
             EInject (HP (TpIn (EInject (CHPower (EVar B)), U)))
           ))))
-       | _ => raise (excErr "DefPowerfulClass: extra_bound mismatch"))
-       | _ => raise (excErr "DefPowerfulClass: params mismatch")
+       | _ => raise (excErr "def_powerful_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_powerful_class: params mismatch")
     }
   end;
 
-(* 3.46 DefPairfulClass:
+(* 3.46 def_pairful_class:
    forall (U:Class), (U Pairful) <-> forall (A:Class) (B:Class), (((A in U) /\ (B in U)) -> ({A,B} in U)) *)
 val def_pairful_class_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefPairfulClass",
+      name = "def_pairful_class",
       params = [LVariable_id vU],
       extra_bound = [LVariable_id vA, LVariable_id vB],
       lhs = fn [U] => EInject (HPPairful U)
-             | _ => raise (excErr "DefPairfulClass: arity mismatch"),
+             | _ => raise (excErr "def_pairful_class: arity mismatch"),
       rhs = fn [U] => (fn [LVariable_id A, LVariable_id B] =>
         Fora (TyVariable_id (A, TClass))
           (Fora (TyVariable_id (B, TClass))
@@ -1985,23 +2001,23 @@ val def_pairful_class_cert : KernelDefinitions.def_cert =
               ))),
               EInject (HP (TpIn (EInject (CHUPair (EVar A, EVar B)), U)))
             )))))
-       | _ => raise (excErr "DefPairfulClass: extra_bound mismatch"))
-       | _ => raise (excErr "DefPairfulClass: params mismatch")
+       | _ => raise (excErr "def_pairful_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_pairful_class: params mismatch")
     }
   end;
 
-(* 3.47 DefTightClass:
+(* 3.47 def_tight_class:
    forall (U:Class), (U Tight) <-> forall (B:Class), ((B c= U) -> ((B < U) <-> (B in U))) *)
 val def_tight_class_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefTightClass",
+      name = "def_tight_class",
       params = [LVariable_id vU],
       extra_bound = [LVariable_id vB],
       lhs = fn [U] => EInject (HPTight U)
-             | _ => raise (excErr "DefTightClass: arity mismatch"),
+             | _ => raise (excErr "def_tight_class: arity mismatch"),
       rhs = fn [U] => (fn [LVariable_id B] =>
         Fora (TyVariable_id (B, TClass))
           (EInject (HP (TpImpl (
@@ -2011,108 +2027,108 @@ val def_tight_class_cert : KernelDefinitions.def_cert =
               EInject (HP (TpIn (EVar B, U)))
             )))
           ))))
-       | _ => raise (excErr "DefTightClass: extra_bound mismatch"))
-       | _ => raise (excErr "DefTightClass: params mismatch")
+       | _ => raise (excErr "def_tight_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_tight_class: params mismatch")
     }
   end;
 
-(* 3.48 DefSingletonSet (with backward-compatible alias "DefSingleton"):
+(* 3.48 def_singleton_set (with backward-compatible alias "def_singleton"):
    forall (a:Class), {a} = {x | x = a} *)
 val def_singleton_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_class_definition {
-      name = "DefSingletonSet",
+      name = "def_singleton_set",
       params = [LVariable_id va],
       extra_bound = [LVariable_id vx],
       lhs = fn [a] => EInject (CHSingleton a)
-             | _ => raise (excErr "DefSingletonSet: arity mismatch"),
+             | _ => raise (excErr "def_singleton_set: arity mismatch"),
       rhs = fn [a] => (fn [LVariable_id x] =>
         EInject (HC (CpKappa (ClassBound x (EInject (HPEq (EVar x, a))))))
-       | _ => raise (excErr "DefSingletonSet: extra_bound mismatch"))
-       | _ => raise (excErr "DefSingletonSet: params mismatch")
+       | _ => raise (excErr "def_singleton_set: extra_bound mismatch"))
+       | _ => raise (excErr "def_singleton_set: params mismatch")
     }
   end;
 
-(* 3.49 DefUnorderedPair:
+(* 3.49 def_unordered_pair:
    forall (a:Class) (b:Class), {a, b} = {x | (x = a) \/ (x = b)} *)
 val def_upair_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_class_definition {
-      name = "DefUnorderedPair",
+      name = "def_unordered_pair",
       params = [LVariable_id va, LVariable_id vb],
       extra_bound = [LVariable_id vx],
       lhs = fn [a, b] => EInject (CHUPair (a, b))
-             | _ => raise (excErr "DefUnorderedPair: arity mismatch"),
+             | _ => raise (excErr "def_unordered_pair: arity mismatch"),
       rhs = fn [a, b] => (fn [LVariable_id x] =>
         EInject (HC (CpKappa (mkka x (EInject (HP (TpOr (
           EInject (HPEq (EVar x, a)),
           EInject (HPEq (EVar x, b))
         )))))))
-       | _ => raise (excErr "DefUnorderedPair: extra_bound mismatch"))
-       | _ => raise (excErr "DefUnorderedPair: params mismatch")
+       | _ => raise (excErr "def_unordered_pair: extra_bound mismatch"))
+       | _ => raise (excErr "def_unordered_pair: params mismatch")
     }
   end;
 
-(* 3.53 DefBinaryUnion:
+(* 3.53 def_binary_union:
    forall (A:Class) (B:Class), (A u B) = {x | (x in A) \/ (x in B)} *)
 val def_binunion_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_class_definition {
-      name = "DefBinaryUnion",
+      name = "def_binary_union",
       params = [LVariable_id vA, LVariable_id vB],
       extra_bound = [LVariable_id vx],
       lhs = fn [A, B] => EInject (CHBinUnion (A, B))
-             | _ => raise (excErr "DefBinaryUnion: arity mismatch"),
+             | _ => raise (excErr "def_binary_union: arity mismatch"),
       rhs = fn [A, B] => (fn [LVariable_id x] =>
         EInject (HC (CpKappa (ClassBound x (EInject (HP (TpOr (
             EInject (HP (TpIn (EVar x, A))),
             EInject (HP (TpIn (EVar x, B)))
           )))))))
-       | _ => raise (excErr "DefBinaryUnion: extra_bound mismatch"))
-       | _ => raise (excErr "DefBinaryUnion: params mismatch")
+       | _ => raise (excErr "def_binary_union: extra_bound mismatch"))
+       | _ => raise (excErr "def_binary_union: params mismatch")
     }
   end;
 
-(* 3.54 DefBinaryIntersection (with backward-compatible alias "DefBinaryInter"):
+(* 3.54 def_binary_intersection (with backward-compatible alias "def_binary_inter"):
    forall (A:Class) (B:Class), (A n B) = {x | (x in A) /\ (x in B)} *)
 val def_bininter_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_class_definition {
-      name = "DefBinaryIntersection",
+      name = "def_binary_intersection",
       params = [LVariable_id vA, LVariable_id vB],
       extra_bound = [LVariable_id vx],
       lhs = fn [A, B] => EInject (CHBinInter (A, B))
-             | _ => raise (excErr "DefBinaryIntersection: arity mismatch"),
+             | _ => raise (excErr "def_binary_intersection: arity mismatch"),
       rhs = fn [A, B] => (fn [LVariable_id x] =>
         EInject (HC (CpKappa (ClassBound x (EInject (HP (TpAnd (
             EInject (HP (TpIn (EVar x, A))),
             EInject (HP (TpIn (EVar x, B)))
           )))))))
-       | _ => raise (excErr "DefBinaryIntersection: extra_bound mismatch"))
-       | _ => raise (excErr "DefBinaryIntersection: params mismatch")
+       | _ => raise (excErr "def_binary_intersection: extra_bound mismatch"))
+       | _ => raise (excErr "def_binary_intersection: params mismatch")
     }
   end;
 
-(* 3.55 DefInductiveClass:
+(* 3.55 def_inductive_class:
    forall (X:Class), (X Ind) <-> ((emptyset in X) /\ forall (a:Class), ((a in X) -> ((a U {a}) in X))) *)
 val def_inductive_class_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefInductiveClass",
+      name = "def_inductive_class",
       params = [LVariable_id vX],
       extra_bound = [LVariable_id va],
       lhs = fn [X] => EInject (HPInd X)
-             | _ => raise (excErr "DefInductiveClass: arity mismatch"),
+             | _ => raise (excErr "def_inductive_class: arity mismatch"),
       rhs = fn [X] => (fn [LVariable_id a] =>
         EInject (HP (TpAnd (
           EInject (HP (TpIn (eEmptySet, X))),
@@ -2125,19 +2141,19 @@ val def_inductive_class_cert : KernelDefinitions.def_cert =
               )))
             ))))
         )))
-       | _ => raise (excErr "DefInductiveClass: extra_bound mismatch"))
-       | _ => raise (excErr "DefInductiveClass: params mismatch")
+       | _ => raise (excErr "def_inductive_class: extra_bound mismatch"))
+       | _ => raise (excErr "def_inductive_class: params mismatch")
     }
   end;
 
-(* 3.56 DefOmega:
+(* 3.56 def_omega:
    forall (x:Class), ((x in omega) <-> forall (Q:Class), ((Q Ind) -> (x in Q))) *)
 val def_omega_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_membership_class_definition {
-      name = "DefOmega",
+      name = "def_omega",
       params = [],
       elem_var = LVariable_id vx,
       extra_bound = [LVariable_id vQ],
@@ -2148,11 +2164,11 @@ val def_omega_cert : KernelDefinitions.def_cert =
             EInject (HPInd (EVar Q)),
             EInject (HP (TpIn (elem_term, EVar Q)))
           ))))
-       | _ => raise (excErr "DefOmega: extra_bound mismatch"))
+       | _ => raise (excErr "def_omega: extra_bound mismatch"))
     }
   end;
 
-(* 3.68 DefGrothendieckUniverse:
+(* 3.68 def_grothendieck_universe:
    forall (U:Class), (U universe) <->
      (((omega in U) /\ (((U transitive) /\ (U Hereditary)) /\ ((U Powerful) /\ (U Tight)))) /\ (U Pairful)) *)
 val def_grothendieck_universe_cert : KernelDefinitions.def_cert =
@@ -2160,11 +2176,11 @@ val def_grothendieck_universe_cert : KernelDefinitions.def_cert =
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "DefGrothendieckUniverse",
+      name = "def_grothendieck_universe",
       params = [LVariable_id vU],
       extra_bound = [],
       lhs = fn [U] => EInject (HPUniverse U)
-             | _ => raise (excErr "DefGrothendieckUniverse: arity mismatch"),
+             | _ => raise (excErr "def_grothendieck_universe: arity mismatch"),
       rhs = fn [U] => (fn _ =>
         let
           val kon =
@@ -2184,11 +2200,11 @@ val def_grothendieck_universe_cert : KernelDefinitions.def_cert =
         in
           EInject (HP (TpAnd (kon, EInject (HPPairful U))))
         end)
-       | _ => raise (excErr "DefGrothendieckUniverse: params mismatch")
+       | _ => raise (excErr "def_grothendieck_universe: params mismatch")
     }
   end;
 
-(* 3.76 DefDunaevOrderedPair:
+(* 3.76 def_dunaev_ordered_pair:
    forall (A:Class) (B:Class), (A, B) = (mark(A, 1) u mark(B, 2)) *)
 val def_dunaev_opair_cert : KernelDefinitions.def_cert =
   let
@@ -2198,21 +2214,21 @@ val def_dunaev_opair_cert : KernelDefinitions.def_cert =
     val c2 = EInject (CHUPair (c0, c1))
   in
     KernelDefinitions.new_class_definition {
-      name = "DefDunaevOrderedPair",
+      name = "def_dunaev_ordered_pair",
       params = [LVariable_id vA, LVariable_id vB],
       extra_bound = [],
       lhs = fn [A, B] => EInject (CHOPair (A, B))
-             | _ => raise (excErr "DefDunaevOrderedPair: arity mismatch"),
+             | _ => raise (excErr "def_dunaev_ordered_pair: arity mismatch"),
       rhs = fn [A, B] => (fn _ =>
         EInject (CHBinUnion (mark_class_term (A, c1), mark_class_term (B, c2))))
-       | _ => raise (excErr "DefDunaevOrderedPair: params mismatch")
+       | _ => raise (excErr "def_dunaev_ordered_pair: params mismatch")
     }
   end;
 
 (* ---------------- end of the definitions of axiom symbols (TKT-8105) ---------------- *)
 
 
-(** Rule: LeftInSoundAx (3.08 AxmLeftInSound: forall X Y, (X = Y) -> forall Z, ((Z in X) <-> (Z in Y))) **)
+(** Rule: LeftInSoundAx (3.08 axm_left_in_sound: forall X Y, (X = Y) -> forall Z, ((Z in X) <-> (Z in Y))) **)
 fun LeftInSoundAx_Stmt_Expression (LVariable_id X': LVariable) (LVariable_id Y': LVariable) (LVariable_id Z': LVariable) : Stmt.Expression =
   if (Z' = X') orelse (Z' = Y') orelse (X' = Y') then
     ERROR "LeftInSoundAx: bound variables must be distinct"
@@ -2227,7 +2243,7 @@ fun LeftInSoundAx_Stmt_Expression (LVariable_id X': LVariable) (LVariable_id Y':
           (Impl (Eq X Y) (Fora (TyVariable_id (Z', TClass)) (Iff (In Z X) (In Z Y)))))))
     end;
 
-(** Rule: RightInSoundAx (3.09 AxmRightInSound: forall X Y, (X = Y) -> forall W, ((X in W) <-> (Y in W))) **)
+(** Rule: RightInSoundAx (3.09 axm_right_in_sound: forall X Y, (X = Y) -> forall W, ((X in W) <-> (Y in W))) **)
 fun RightInSoundAx_Stmt_Expression (LVariable_id X': LVariable) (LVariable_id Y': LVariable) (LVariable_id W': LVariable) : Stmt.Expression =
   if (W' = X') orelse (W' = Y') orelse (X' = Y') then
     ERROR "RightInSoundAx: bound variables must be distinct"
@@ -2242,7 +2258,7 @@ fun RightInSoundAx_Stmt_Expression (LVariable_id X': LVariable) (LVariable_id Y'
           (Impl (Eq X Y) (Fora (TyVariable_id (W', TClass)) (Iff (In X W) (In Y W)))))))
     end;
 
-(** Rule: HeredityAx (3.12 AxmHeredity: forall A B, ((A C B) /\ (B set)) -> (A set)) **)
+(** Rule: HeredityAx (3.12 axm_heredity: forall A B, ((A C B) /\ (B set)) -> (A set)) **)
 fun HeredityAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression =
   if A' = B' then
     ERROR "HeredityAx: bound variables must be distinct"
@@ -2257,7 +2273,7 @@ fun HeredityAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LV
     end;
 
 
-(** Rule: SizeLimAx (3.43 AxmSizeLimitation: forall X, (X in V) <-> (|X| < |V|)) **)
+(** Rule: SizeLimAx (3.43 axm_size_limitation: forall X, (X in V) <-> (|X| < |V|)) **)
 fun SizeLimAx_Stmt_Expression (LVariable_id X': LVariable) : Stmt.Expression =
   let
     val X = CEVar X'
@@ -2267,7 +2283,7 @@ fun SizeLimAx_Stmt_Expression (LVariable_id X': LVariable) : Stmt.Expression =
         (Iff (In X Sets) (EInject (HPLess (CCard X, CCard Sets))))))
   end;
 
-(** Rule: CardLessOrderAx (3.41/3.42 DefCardinality/DefCardLess: forall A B, (|A| < |B|) <-> (A < B)) **)
+(** Rule: CardLessOrderAx (3.41/3.42 def_cardinality/def_card_less: forall A B, (|A| < |B|) <-> (A < B)) **)
 fun CardLessOrderAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression =
   if A' = B' then
     ERROR "CardLessOrderAx: bound variables must be distinct"
@@ -2297,7 +2313,7 @@ fun PairSetAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVa
     end;
 
 
-(** Rule: OmegaSetAx (3.57 AxmOmegaIsSet: (omega set)) **)
+(** Rule: OmegaSetAx (3.57 axm_omega_is_set: (omega set)) **)
 fun OmegaSetAx_Stmt_Expression () : Stmt.Expression =
   Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Set (EInject (CHOmega))));
 
@@ -2305,8 +2321,8 @@ fun OmegaSetAx_Stmt_Expression () : Stmt.Expression =
       |- phi --> ((IF phi THEN A ELSE B FI) = A)
       |- (~phi) --> ((IF phi THEN A ELSE B FI) = B)
     [WHY] Before these rules the class conditional EIf was characterised only by the
-    reflective schema 3.22 DefClassConditional (under TpHolds), so no object-level proof could
-    reason about F(a) (DefValueAtArg) or anything built on it.  Soundness / conservativity:
+    reflective schema 3.22 def_class_conditional (under TpHolds), so no object-level proof could
+    reason about F(a) (def_value_at_arg) or anything built on it.  Soundness / conservativity:
     in MK, IF phi THEN A ELSE B FI is eliminable as { v | (phi /\ v in A) \/ (~phi /\ v in B) }
     (exactly 3.22), and both rules hold for that class by ComprAx and extensionality.
     Guard: phi, A, B must be object-level (Fm_0 / Class_0), as for ComprAx, so no reflection
@@ -2332,7 +2348,7 @@ fun IfFalseAx_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: 
 fun VUniverseAx_Stmt_Expression () : Stmt.Expression =
   Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((EInject (HPUniverse Sets)));
 
-(** Rule: TarskiAx (3.70 AxmTarskiUniverses, part of MKTD by definition, FACTBOOK section 1):
+(** Rule: TarskiAx (3.70 axm_tarski_universes, part of MKTD by definition, FACTBOOK section 1):
     forall (x:Class), (x set) --> exists (u:Class), (((u universe) /\ (x in u)) /\ (u set)) **)
 fun TarskiAx_Stmt_Expression () : Stmt.Expression =
   let
@@ -2350,13 +2366,13 @@ fun TarskiAx_Stmt_Expression () : Stmt.Expression =
   end;
 
 
-(** Rule: UnionSetAx (3.100 AxmUnion): forall (x:Class), (x set) --> (U(x) set)
+(** Rule: UnionSetAx (3.100 axm_union): forall (x:Class), (x set) --> (U(x) set)
     [WHY] The union axiom is not independent: it is derivable from limitation of size, powerset,
     heredity and pairing by Azriel Levy's argument (Levy, "On Von Neumann's Axiom System for Set
     Theory", Amer. Math. Monthly 75 (1968); foundations/080_azriel_levi_union_thm.tex, theorem
     "union of a set is a set", label thm:unionisset). It is a primitive here only until that
     derivation is formalised in the kernel; once it is, this rule becomes a theorem and is retired.
-    Every proof that uses it is listed under AxmUnion in the axiom footprint. **)
+    Every proof that uses it is listed under axm_union in the axiom footprint. **)
 fun UnionSetAx_Stmt_Expression () : Stmt.Expression =
   let
     val vx = GlobVar.vx
@@ -2368,7 +2384,7 @@ fun UnionSetAx_Stmt_Expression () : Stmt.Expression =
         (hp (TpImpl (EInject (HPSet x), EInject (HPSet (EInject (CHUnion x))))))))
   end;
 
-(** Rule: EpsChoiceAx (3.119 RulGlobalChoice), a schema over object-level phi:
+(** Rule: EpsChoiceAx (3.119 rul_global_choice), a schema over object-level phi:
       (exists (x:Class), (x set) /\ phi) --> (eps x. phi) in {x | phi}
     [WHY] operator 2026-12-03 (decisions.txt, "global-choice"): eps is a primitive binder (D3)
     and had no axiom, so nothing could be proved about it. This axiom makes eps a global choice
@@ -2458,8 +2474,8 @@ fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: 
 
 (* [WHY] RETIRED 2026-12-03 (D11 option 2, docs/PLAN_4_BINDERS.md): the defining-axiom rules
    UniqDef (at most one, ticket #8094), ExisUniqDef (exists unique, #8094) and IotaDef (3.121,
-   Quine's definite description) are replaced by the binder definitions DefAtMostOne,
-   DefExistsUnique and DefDescription below and the one rule BinderDef; the statements are the same. *)
+   Quine's definite description) are replaced by the binder definitions def_at_most_one,
+   def_exists_unique and def_description below and the one rule BinderDef; the statements are the same. *)
 
 (** Rule: BinderDef (D11 option 2, docs/PLAN_4_BINDERS.md), the defining axiom of a registered
     binder symbol B, instantiated at the bound variable x, the body phi and the auxiliary bound

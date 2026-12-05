@@ -3,7 +3,7 @@
 **State:** resolved locally; GitLab #8150 (closed)
 **Date:** 2026-12-03
 
-The current source family_eval_thm_entry_fm and generated ThmFamilyEvaluation
+The current source family_eval_thm_entry_fm and generated thm_family_evaluation
 already require Family(F) and x in Dom(F). The existing foundations ticket
 obelisk_family_evaluation_domain.md was closed, but README, the approach
 inventory and the front guide still described the mismatch as unresolved.

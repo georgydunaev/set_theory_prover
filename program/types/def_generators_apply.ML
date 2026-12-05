@@ -37,7 +37,7 @@ val elem_iff_theorems : (string * Thm) list =
    nested defined heads such as F(a) by the cached congruence lemmas, and ! / exists! by
    their binder definitions (rule BinderDef). *)
 (* [WHY] Only the names are kept: the verified congruence Thm values (nested F(a)/IF
-   proofs, e.g. DefOrdMulLaws) are large, and retaining all of them pushed the export
+   proofs, e.g. def_ord_mul_laws) are large, and retaining all of them pushed the export
    (export_theory_db.ML = kernel + HTML generators) over the 4 GiB container limit:
    OOM-kill, EXIT 137, 2026-11-23.  Each theorem is still fully verified at load time. *)
 val (congruence_theorems, congruence_blocked) =
@@ -63,11 +63,11 @@ val _ =
       if Thm.Stmt_Expression generated = Thm.Stmt_Expression hand then ()
       else raise DefGen.DefGenError ("def_generators_apply: generated " ^ label ^ " differs from the hand-written lemma")
   in
-    same_as "DefPowerClass" (DefGen.elem_iff_thm def_power_class_cert) thm_in_power_iff;
-    same_as "DefUnaryUnion" (DefGen.elem_iff_closed def_unary_union_cert [vK, vw]) thm_in_unary_union_iff;
-    same_as "DefClassOfOrdinals"
-      (DefGen.elem_iff_closed (KernelDefinitions.lookup_cert "DefClassOfOrdinals") [vx]) thm_in_on_iff;
-    same_as "DefPowerClass congruence"
+    same_as "def_power_class" (DefGen.elem_iff_thm def_power_class_cert) thm_in_power_iff;
+    same_as "def_unary_union" (DefGen.elem_iff_closed def_unary_union_cert [vK, vw]) thm_in_unary_union_iff;
+    same_as "def_class_of_ordinals"
+      (DefGen.elem_iff_closed (KernelDefinitions.lookup_cert "def_class_of_ordinals") [vx]) thm_in_on_iff;
+    same_as "def_power_class congruence"
       (EqSubst.congruence_closed def_power_class_cert [vP] [vQ]) thm_power_cong;
     print ("EqSubst: " ^ Int.toString (List.length DefGenApplied.congruence_theorems)
            ^ " definitional congruence theorems generated and verified (checkPipeline + slow_check);"

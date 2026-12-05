@@ -1310,7 +1310,7 @@ struct
       )
     )
 
-  (* 3.35 DefSemiSingleton Elimination / Characterization:
+  (* 3.35 def_semi_singleton Elimination / Characterization:
      forall (s:Class) (x:Class) (y:Class),
        (forall (u:Class) (v:Class), u in s -> v in s -> u = v) ->
        x in s -> y in s -> x = y *)
@@ -1327,7 +1327,7 @@ struct
               ELam ("hy", TIn (FVar "y", FVar "s"),
                 EApp (EApp (ETApp (ETApp (EVar "hSemi", FVar "x"), FVar "y"), EVar "hx"), EVar "hy")))))))
 
-  (* 3.36 DefSemiSingletonSubclass Projection:
+  (* 3.36 def_semi_singleton_subclass Projection:
      forall (s:Class) (A:Class),
        (s c= A /\ (forall (u:Class) (v:Class), u in s -> v in s -> u = v)) ->
        (s c= A /\ (forall (u:Class) (v:Class), u in s -> v in s -> u = v)) *)
@@ -1343,7 +1343,7 @@ struct
                   TArrow (TIn (FVar "v", FVar "s"), TEq (FVar "u", FVar "v")))))),
           EPair (EFst (EVar "hSss"), ESnd (EVar "hSss")))))
 
-  (* 3.51 DefClassLists Closure Step over Dunaev Tagged Ordered Pairs:
+  (* 3.51 def_class_lists Closure Step over Dunaev Tagged Ordered Pairs:
      forall (A:Class) (L:Class) (x:Class) (xs:Class),
        (forall (a:Class) (l:Class), a in A -> l in L -> [a, l]_D in L) ->
        (x in A /\ xs in L) -> [x, xs]_D in L *)
@@ -1913,9 +1913,9 @@ struct
       raise KernelDefBridgeError ("Duplicate bound variables in PKernelDef_prf(" ^ name ^ ")")
     else
       case (name, vars) of
-        ("DefUniversalClass", [x]) =>
+        ("def_universal_class", [x]) =>
           V1FEq (V1CUniv, V1CKappa (x, V1FTop))
-      | ("DefSubclass", [a, b, x]) =>
+      | ("def_subclass", [a, b, x]) =>
           V1FForall (a, V1TyClass,
             V1FForall (b, V1TyClass,
               V1FIff (
@@ -1926,7 +1926,7 @@ struct
               )
             )
           )
-      | ("DefTransitiveClass", [a, b]) =>
+      | ("def_transitive_class", [a, b]) =>
           V1FForall (a, V1TyClass,
             V1FIff (
               V1FTrans (V1CVar a),
@@ -1935,7 +1935,7 @@ struct
               )
             )
           )
-      | ("DefPowerClass", [b, x]) =>
+      | ("def_power_class", [b, x]) =>
           V1FForall (b, V1TyClass,
             V1FForall (x, V1TyClass,
               V1FIff (
@@ -1944,7 +1944,7 @@ struct
               )
             )
           )
-      | ("DefCardLess", [a, b]) =>
+      | ("def_card_less", [a, b]) =>
           V1FForall (a, V1TyClass,
             V1FForall (b, V1TyClass,
               V1FIff (
@@ -1956,7 +1956,7 @@ struct
               )
             )
           )
-      | ("DefHereditaryClass", [a, b, x]) =>
+      | ("def_hereditary_class", [a, b, x]) =>
           V1FForall (a, V1TyClass,
             V1FIff (
               V1FHereditary (V1CVar a),
@@ -1970,7 +1970,7 @@ struct
               )
             )
           )
-      | ("DefPowerfulClass", [u, b]) =>
+      | ("def_powerful_class", [u, b]) =>
           V1FForall (u, V1TyClass,
             V1FIff (
               V1FPowerful (V1CVar u),
@@ -1979,7 +1979,7 @@ struct
               )
             )
           )
-      | ("DefPairfulClass", [u, a, b]) =>
+      | ("def_pairful_class", [u, a, b]) =>
           V1FForall (u, V1TyClass,
             V1FIff (
               V1FPairful (V1CVar u),
@@ -1993,7 +1993,7 @@ struct
               )
             )
           )
-      | ("DefTightClass", [u, b]) =>
+      | ("def_tight_class", [u, b]) =>
           V1FForall (u, V1TyClass,
             V1FIff (
               V1FTight (V1CVar u),
@@ -2008,7 +2008,7 @@ struct
               )
             )
           )
-      | ("DefUnorderedPair", [a, b, x]) =>
+      | ("def_unordered_pair", [a, b, x]) =>
           V1FForall (a, V1TyClass,
             V1FForall (b, V1TyClass,
               V1FForall (x, V1TyClass,
@@ -2019,7 +2019,7 @@ struct
               )
             )
           )
-      | ("DefInductiveClass", [a, x]) =>
+      | ("def_inductive_class", [a, x]) =>
           V1FForall (a, V1TyClass,
             V1FIff (
               V1FInd (V1CVar a),
@@ -2034,7 +2034,7 @@ struct
               )
             )
           )
-      | ("DefOmega", [x, a]) =>
+      | ("def_omega", [x, a]) =>
           V1FForall (x, V1TyClass,
             V1FIff (
               V1FIn (V1CVar x, V1COmega),
@@ -2043,7 +2043,7 @@ struct
               )
             )
           )
-      | ("DefGrothendieckUniverse", [u]) =>
+      | ("def_grothendieck_universe", [u]) =>
           V1FForall (u, V1TyClass,
             V1FIff (
               V1FUniverse (V1CVar u),
@@ -2065,14 +2065,14 @@ struct
               )
             )
           )
-      | ("DefOrdSucc", [a]) =>
+      | ("def_ord_succ", [a]) =>
           V1FForall (a, V1TyClass,
             V1FEq (
               V1CSucc (V1CVar a),
               V1CBinUnion (V1CVar a, V1CSingleton (V1CVar a))
             )
           )
-      | ("DefLimitOrd", [a, b]) =>
+      | ("def_limit_ord", [a, b]) =>
           V1FForall (a, V1TyClass,
             V1FIff (
               V1FAnd (V1FOrd (V1CVar a), V1FNeg (V1FEq (V1CVar a, V1CEmpty))),
@@ -2084,7 +2084,7 @@ struct
               )
             )
           )
-      | ("DefNormalOrdFunc", [f, a, b, x]) =>
+      | ("def_normal_ord_func", [f, a, b, x]) =>
           V1FForall (f, V1TyClass,
             V1FIff (
               V1FFunc (V1CVar f, V1COn, V1COn),
@@ -2111,7 +2111,7 @@ struct
               )
             )
           )
-      | ("DefOrdFixedPoint", [f, a]) =>
+      | ("def_ord_fixed_point", [f, a]) =>
           V1FForall (f, V1TyClass,
             V1FForall (a, V1TyClass,
               V1FIff (
@@ -2120,7 +2120,7 @@ struct
               )
             )
           )
-      | ("DefVeblenFixedPointProperty", [f, b, a]) =>
+      | ("def_veblen_fixed_point_property", [f, b, a]) =>
           V1FForall (f, V1TyClass,
             V1FIff (
               V1FFunc (V1CVar f, V1COn, V1COn),
@@ -2137,7 +2137,7 @@ struct
               )
             )
           )
-      | ("DefOrdAddLaws", [p, a, b, x, y]) =>
+      | ("def_ord_add_laws", [p, a, b, x, y]) =>
           V1FForall (p, V1TyClass,
             V1FAnd (
               V1FForall (a, V1TyClass,
@@ -2163,7 +2163,7 @@ struct
               )
             )
           )
-      | ("DefOrdMulLaws", [m, p, a, b, x, y]) =>
+      | ("def_ord_mul_laws", [m, p, a, b, x, y]) =>
           V1FForall (m, V1TyClass,
             V1FForall (p, V1TyClass,
               V1FAnd (
@@ -2186,7 +2186,7 @@ struct
               )
             )
           )
-      | ("DefOrdExpLaws", [f, m, a, b, x, y]) =>
+      | ("def_ord_exp_laws", [f, m, a, b, x, y]) =>
           V1FForall (f, V1TyClass,
             V1FForall (m, V1TyClass,
               V1FAnd (
@@ -2209,7 +2209,7 @@ struct
               )
             )
           )
-      | ("DefAtMostOneMember", [a, x, y]) =>
+      | ("def_at_most_one_member", [a, x, y]) =>
           V1FForall (a, V1TyClass,
             V1FForall (x, V1TyClass,
               V1FForall (y, V1TyClass,
@@ -2220,7 +2220,7 @@ struct
               )
             )
           )
-      | ("DefUniquePairMember", [a, x, y]) =>
+      | ("def_unique_pair_member", [a, x, y]) =>
           V1FForall (a, V1TyClass,
             V1FForall (x, V1TyClass,
               V1FForall (y, V1TyClass,
@@ -2231,7 +2231,7 @@ struct
               )
             )
           )
-      | ("DefExistsUniqueMember", [a, x, y]) =>
+      | ("def_exists_unique_member", [a, x, y]) =>
           V1FForall (a, V1TyClass,
             V1FAnd (
               V1FExists (x, V1TyClass, V1FIn (V1CVar x, V1CVar a)),
@@ -2245,7 +2245,7 @@ struct
               )
             )
           )
-      | ("DefSingletonMember", [a, x, y]) =>
+      | ("def_singleton_member", [a, x, y]) =>
           V1FForall (a, V1TyClass,
             V1FAnd (
               V1FExists (x, V1TyClass, V1FIn (V1CVar x, V1CVar a)),
@@ -2259,22 +2259,22 @@ struct
               )
             )
           )
-      | ("DefOrdAddGraph", [p]) =>
+      | ("def_ord_add_graph", [p]) =>
           V1FEq (
             V1CConst "OrdAddGraph",
             V1CInter (V1CKappa (p, V1FOrd (V1CVar p)))
           )
-      | ("DefOrdMulGraph", [m]) =>
+      | ("def_ord_mul_graph", [m]) =>
           V1FEq (
             V1CConst "OrdMulGraph",
             V1CInter (V1CKappa (m, V1FOrd (V1CVar m)))
           )
-      | ("DefOrdExpGraph", [f]) =>
+      | ("def_ord_exp_graph", [f]) =>
           V1FEq (
             V1CConst "OrdExpGraph",
             V1CInter (V1CKappa (f, V1FOrd (V1CVar f)))
           )
-      | ("DefLimitOrdinal", [a, b]) =>
+      | ("def_limit_ordinal", [a, b]) =>
           V1FForall (a, V1TyClass,
             V1FIff (
               V1FAnd (
@@ -2297,7 +2297,7 @@ struct
               )
             )
           )
-      | ("DefIndexedUnionClosed", [u, i, f]) =>
+      | ("def_indexed_union_closed", [u, i, f]) =>
           V1FForall (u, V1TyClass,
             V1FForall (i, V1TyClass,
               V1FForall (f, V1TyClass,
@@ -2314,7 +2314,7 @@ struct
               )
             )
           )
-      | ("DefVonNeumannStageLaws", [g, a, b]) =>
+      | ("def_von_neumann_stage_laws", [g, a, b]) =>
           V1FForall (g, V1TyClass,
             V1FAnd (
               V1FIn (V1CDunaevPair (V1CEmpty, V1CEmpty), V1CVar g),
@@ -2334,12 +2334,12 @@ struct
               )
             )
           )
-      | ("DefVonNeumannStageGraph", [g]) =>
+      | ("def_von_neumann_stage_graph", [g]) =>
           V1FEq (
             V1CConst "VonNeumannStageGraph",
             V1CInter (V1CKappa (g, V1FOrd (V1CVar g)))
           )
-      | ("DefSetRankLaws", [r, x, y]) =>
+      | ("def_set_rank_laws", [r, x, y]) =>
           V1FForall (r, V1TyClass,
             V1FForall (x, V1TyClass,
               V1FForall (y, V1TyClass,
@@ -2350,12 +2350,12 @@ struct
               )
             )
           )
-      | ("DefSetRankGraph", [r]) =>
+      | ("def_set_rank_graph", [r]) =>
           V1FEq (
             V1CConst "SetRankGraph",
             V1CInter (V1CKappa (r, V1FOrd (V1CVar r)))
           )
-      | ("DefDomainRestriction", [f, a, z]) =>
+      | ("def_domain_restriction", [f, a, z]) =>
           V1FForall (f, V1TyClass,
             V1FForall (a, V1TyClass,
               V1FEq (
@@ -2364,7 +2364,7 @@ struct
               )
             )
           )
-      | ("DefTransfiniteApproximation", [g_op, g_fn, b, x]) =>
+      | ("def_transfinite_approximation", [g_op, g_fn, b, x]) =>
           V1FForall (g_op, V1TyClass,
             V1FForall (g_fn, V1TyClass,
               V1FAnd (
@@ -2380,14 +2380,14 @@ struct
               )
             )
           )
-      | ("DefTransfiniteRecursionGraph", [g_op, g_fn]) =>
+      | ("def_transfinite_recursion_graph", [g_op, g_fn]) =>
           V1FForall (g_op, V1TyClass,
             V1FEq (
               V1CUnion (V1CVar g_op),
               V1CUnion (V1CKappa (g_fn, V1FIn (V1CVar g_fn, V1CVar g_op)))
             )
           )
-      | ("DefVonNeumannStepGenerator", [f_fn, y, b]) =>
+      | ("def_von_neumann_step_generator", [f_fn, y, b]) =>
           V1FForall (f_fn, V1TyClass,
             V1FEq (
               V1CUnion (V1CVar f_fn),
@@ -2400,7 +2400,7 @@ struct
               )
             )
           )
-      | ("DefReducedVarSubst", [t, x, v, u]) =>
+      | ("def_reduced_var_subst", [t, x, v, u]) =>
           V1FForall (t, V1TyClass,
             V1FForall (x, V1TyClass,
               V1FForall (v, V1TyClass,
@@ -2517,7 +2517,7 @@ struct
       mkDefinitionalIffProof "U" lhs rhs
     end
 
-  (* MKTD2-system proofs of the components of ThmUniversalClassIsUniverse (3.69: V universe) *)
+  (* MKTD2-system proofs of the components of thm_universal_class_is_universe (3.69: V universe) *)
   val proofUnivIsTransitive : Expr =
     let
       val rawSub =
@@ -2585,7 +2585,7 @@ struct
   val _ = registerAxiom ("ax_univ_hereditary", THereditary CUniv)
   val _ = registerAxiom ("ax_univ_tight", TTight CUniv)
 
-  (* Theorem 3.69 (ThmUniversalClassIsUniverse): (V universe) *)
+  (* Theorem 3.69 (thm_universal_class_is_universe): (V universe) *)
   val proofUniversalClassIsUniverse : Expr =
     let
       val sixConjuncts =
@@ -2635,12 +2635,12 @@ struct
 
   fun buildUniverseBridgedTheorems () : V1TheoremAnatomy list =
     [
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefTransitiveClass", ["A", "B"])) (SOME proofDefTransitiveClass),
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefHereditaryClass", ["A", "B", "X"])) (SOME proofDefHereditaryClass),
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefPowerfulClass", ["U", "B"])) (SOME proofDefPowerfulClass),
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefPairfulClass", ["U", "A", "B"])) (SOME proofDefPairfulClass),
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefTightClass", ["U", "B"])) (SOME proofDefTightClass),
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefGrothendieckUniverse", ["U"])) (SOME proofDefGrothendieckUniverse),
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_transitive_class", ["A", "B"])) (SOME proofDefTransitiveClass),
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_hereditary_class", ["A", "B", "X"])) (SOME proofDefHereditaryClass),
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_powerful_class", ["U", "B"])) (SOME proofDefPowerfulClass),
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_pairful_class", ["U", "A", "B"])) (SOME proofDefPairfulClass),
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_tight_class", ["U", "B"])) (SOME proofDefTightClass),
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_grothendieck_universe", ["U"])) (SOME proofDefGrothendieckUniverse),
       translateExprV2ToV1Anatomy "universal_class_is_universe" MK_Impredicative [] proofUniversalClassIsUniverse
     ]
 
@@ -2666,32 +2666,32 @@ struct
 
   fun buildOrdinalBridgedDefinitions () : V1TheoremAnatomy list =
     [
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdSucc", ["a"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefLimitOrd", ["A", "B"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefNormalOrdFunc", ["F", "A", "B", "X"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdFixedPoint", ["F", "A"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefVeblenFixedPointProperty", ["F", "B", "A"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdAddLaws", ["P", "A", "B", "X", "Y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdMulLaws", ["M", "P", "A", "B", "X", "Y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdExpLaws", ["F", "M", "A", "B", "X", "Y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefAtMostOneMember", ["A", "x", "y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefUniquePairMember", ["A", "x", "y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefExistsUniqueMember", ["A", "x", "y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefSingletonMember", ["A", "x", "y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdAddGraph", ["P"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdMulGraph", ["M"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefOrdExpGraph", ["F"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefLimitOrdinal", ["a", "b"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefIndexedUnionClosed", ["U", "I", "F"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefVonNeumannStageLaws", ["G", "a", "b"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefVonNeumannStageGraph", ["G"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefSetRankLaws", ["R", "x", "y"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefSetRankGraph", ["R"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefDomainRestriction", ["F", "A", "z"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefTransfiniteApproximation", ["G", "g", "B", "X"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefTransfiniteRecursionGraph", ["G", "g"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefVonNeumannStepGenerator", ["f", "Y", "B"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("DefReducedVarSubst", ["t", "x", "v", "u"])) NONE
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_succ", ["a"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_limit_ord", ["A", "B"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_normal_ord_func", ["F", "A", "B", "X"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_fixed_point", ["F", "A"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_veblen_fixed_point_property", ["F", "B", "A"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_add_laws", ["P", "A", "B", "X", "Y"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_mul_laws", ["M", "P", "A", "B", "X", "Y"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_exp_laws", ["F", "M", "A", "B", "X", "Y"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_at_most_one_member", ["A", "x", "y"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_unique_pair_member", ["A", "x", "y"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_exists_unique_member", ["A", "x", "y"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_singleton_member", ["A", "x", "y"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_add_graph", ["P"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_mul_graph", ["M"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_exp_graph", ["F"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_limit_ordinal", ["a", "b"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_indexed_union_closed", ["U", "I", "F"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_von_neumann_stage_laws", ["G", "a", "b"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_von_neumann_stage_graph", ["G"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_set_rank_laws", ["R", "x", "y"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_set_rank_graph", ["R"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_domain_restriction", ["F", "A", "z"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_transfinite_approximation", ["G", "g", "B", "X"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_transfinite_recursion_graph", ["G", "g"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_von_neumann_step_generator", ["f", "Y", "B"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_reduced_var_subst", ["t", "x", "v", "u"])) NONE
     ]
 
   (* NBGCompiler.Expr proofs for Domain Restriction, Dependent Sigma Family Comprehension,
@@ -2880,7 +2880,7 @@ struct
         val (_, _, univOk) = verifyUniverseBridge ()
         val (_, _, ordOk) = verifyOrdinalBridge ()
         val dupRejected =
-          (let val _ = unfoldPKernelDefV1 (PKernelDef_prf ("DefTransitiveClass", ["A", "A"]))
+          (let val _ = unfoldPKernelDefV1 (PKernelDef_prf ("def_transitive_class", ["A", "A"]))
            in false end) handle KernelDefBridgeError _ => true
         val restrOk =
           (let val _ = typeCheckWithSortAndTheory NBG_Predicative [] [] proofDomainRestrictionCompr

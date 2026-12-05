@@ -1,2 +1,2 @@
-ThmLoeb
-ThmSecondIncompleteness
+thm_loeb
+thm_second_incompleteness

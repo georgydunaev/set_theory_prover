@@ -8,15 +8,15 @@ Derived theorems using no postulate at all: 135 of 178
 Postulates (ax_/def_) declared in context: 30
 
 MKTD axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):
-  ax_extensionality = MKTD1 ThmExtensionality (3.10): MKTD1 proves it; MKTD2 postulates it
-  ax_heredity = MKTD1 AxmHeredity (3.12): axiom in both
-  ax_exponent = MKTD1 AxmExponent (3.13): axiom in both
-  ax_regularity = MKTD1 AxmRegularity (3.14): axiom in both
-  ax_omega_set = MKTD1 AxmOmegaIsSet (3.57): axiom in both
+  ax_extensionality = MKTD1 thm_extensionality (3.10): MKTD1 proves it; MKTD2 postulates it
+  ax_heredity = MKTD1 axm_heredity (3.12): axiom in both
+  ax_exponent = MKTD1 axm_exponent (3.13): axiom in both
+  ax_regularity = MKTD1 axm_regularity (3.14): axiom in both
+  ax_omega_set = MKTD1 axm_omega_is_set (3.57): axiom in both
   ax_pair_set = MKTD1 kernel rule PairSetAx (no catalogue entry): axiom in both
-  ax_union_set = MKTD1 ThmUnion (3.100): axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx
-  ax_tarski_universes = MKTD1 AxmTarskiUniverses (3.70): axiom in both
-  ax_global_choice = MKTD1 RulGlobalChoice (3.119): MKTD1 states it for the binder epsilon, MKTD2 for the constant choice
+  ax_union_set = MKTD1 thm_union (3.100): axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx
+  ax_tarski_universes = MKTD1 axm_tarski_universes (3.70): axiom in both
+  ax_global_choice = MKTD1 rul_global_choice (3.119): MKTD1 states it for the binder epsilon, MKTD2 for the constant choice
 
 MKTD1 kernel axiom rules and their MKTD2 counterparts (mktd1AxiomRules):
   ComprAx -> definition: In_Kappa of DependentEval.definitionTable (members of {x | phi} are the sets satisfying phi)
@@ -62,8 +62,8 @@ Other postulates of MKTD2 (mktd2PostulateTable; kind, then note):
   ax_peirce [logic]: Peirce's law
   ax_peano_zero_not_succ [system]: 0 is not a successor in the type Nat
   ax_peano_succ_inj [system]: the successor of the type Nat is injective
-  ax_cardof_omega [theorem]: |omega| = omega under MKTD1 3.41 DefCardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
-  ax_cardof_on [theorem]: |On| = On under MKTD1 3.41 DefCardinality (no ordinal dominates On); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
+  ax_cardof_omega [theorem]: |omega| = omega under MKTD1 3.41 def_cardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
+  ax_cardof_on [theorem]: |On| = On under MKTD1 3.41 def_cardinality (no ordinal dominates On); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
 
 Irreducible postulates used by Derived theorems (kind, count, then theorem names):
   ax_dneg_elim [logic] (1): thm_A10

@@ -97,7 +97,7 @@ Theories as part of the language, and Holds
 
 Reflection rules Omnis and Credo
   Omnis records a derivation of a statement as a theorem of 𝘍 about it; Credo infers a statement
-  from 𝘍's theorem that it is derivable. Entries RulOmnis, RulSoundnessOfFullTheory. Status:
+  from 𝘍's theorem that it is derivable. Entries rul_omnis, rul_soundness_of_full_theory. Status:
   experimental. Under the literal reading of Holds both rules are sound by definition; what
   remains is that this reading is well-defined (the two conditions in the article's section
   "Semantics") and the soundness proof as a whole (AstraTasks ASTRA-03).
@@ -114,11 +114,11 @@ Stratification (a restriction that guards the extensions above)
 
 Reflective principles
   Instantiation, generalisation and co-necessitation for Holds, and class comprehension stated
-  about formulas (AxmMetaInstantiation, AxmMetaGeneralisation, AxmMetaConecessitation,
-  AxmMetaClassComprehension). Status: unchecked postulates (marked on every dependent entry).
+  about formulas (axm_meta_instantiation, axm_meta_generalisation, axm_meta_conecessitation,
+  axm_meta_class_comprehension). Status: unchecked postulates (marked on every dependent entry).
 
 Löb's theorem and Gödel's second incompleteness theorem
-  Stated about Holds (ThmLoeb, ThmSecondIncompleteness). They are theorems of arithmetic about
+  Stated about Holds (thm_loeb, thm_second_incompleteness). They are theorems of arithmetic about
   provability, but here they are unchecked postulates until their kernel proofs exist. Whether
   they express these theorems, or hold for a trivial reason, depends on which axioms about Holds
   belong to 𝘛 (departure D7 of the model article).
@@ -128,7 +128,7 @@ Coding of syntax by classes
   own syntax. Axioms for them would make Holds a truth predicate on codes; they need a stratum
   restriction, or the reading of Holds becomes circular (model article, "Semantics"). Only a
   small piece exists: the operator SubstVar(t, x, v) on codes of variables, with its laws proved
-  (DefReducedVarSubst, ThmReducedVarSubstLaws; kind D). Enc and Dec have no axioms (syntax
+  (def_reduced_var_subst, thm_reduced_var_subst_laws; kind D). Enc and Dec have no axioms (syntax
   only).
 
 3.2 Binding, substitution and conditionals.
@@ -140,8 +140,8 @@ Four let and substitution constructs
   object-level bodies. Status: experimental.
 
 Conditionals
-  IF φ THEN A ELSE B FI on classes (DefClassConditional), a polymorphic conditional over types
-  (ThmSimpleConditional) and a dependent conditional (ThmDependentConditional); kernel axioms
+  IF φ THEN A ELSE B FI on classes (def_class_conditional), a polymorphic conditional over types
+  (thm_simple_conditional) and a dependent conditional (thm_dependent_conditional); kernel axioms
   IfTrueAx and IfFalseAx. Kind N. Status: experimental for the reflective schema 3.22, which
   is an unchecked postulate. The class conditional with object-level arguments is part of the core since
   2026-12-04 (D12): the kernel rule IfDef defines it as {x | (φ ∧ x ∈ A) ∨ (¬φ ∧ x ∈ B)} (kind D),
@@ -154,16 +154,16 @@ Conditionals
   experimental: the reflective schema 3.22.
 
 Binders "at most one" and "exactly one"
-  ∃≤1x. φ and ∃!x. φ as defined binders: binder definitions DefAtMostOne and DefExistsUnique,
+  ∃≤1x. φ and ∃!x. φ as defined binders: binder definitions def_at_most_one and def_exists_unique,
   used through the kernel rule BinderDef (2026-12-03). Kind D (definitional, conservative). The
-  reflective schemata 4.04 DefAtMostOneBinder and 4.05 DefExistsUniqueBinder about quoted
+  reflective schemata 4.04 def_at_most_one_binder and 4.05 def_exists_unique_binder about quoted
   formulas remain unchecked postulates (kind N).
 
 Descriptions
   The binders ι (definite description) and ε (indefinite description) on classes. Kernel:
   CpBinder "Description", CpEps. ε is part of the core: EpsChoiceAx (3.119) says that εx.φ is a
   set satisfying φ when some set does; nothing is said otherwise. ι is the defined binder of the
-  binder definition DefDescription (3.121, Quine, rule BinderDef): ιx.φ = {z | ∃!x.φ ∧ ∃x (φ ∧ z ∈ x)}, the unique class satisfying φ, otherwise
+  binder definition def_description (3.121, Quine, rule BinderDef): ιx.φ = {z | ∃!x.φ ∧ ∃x (φ ∧ z ∈ x)}, the unique class satisfying φ, otherwise
   the empty class. Kind D (definitional); no choice is used.
 
 3.3 Types.
@@ -174,37 +174,37 @@ Types as predicates on classes
   expression to its predicate is written Emb in the sources. Kind N. Status: experimental.
 
 Set-theoretic models of dependent types
-  Classes defined in the core language for the dependent sum Sigma(B) (DefDependentSum), the
-  dependent product Pi(B) (DefDependentProduct), the function space Arrow(A, X)
-  (DefFunctionSpace) and the W-type WType(B) of well-founded trees (DefWClosed, DefWType), with
-  their rules as kernel theorems: ThmDependentSumPairs, ThmDependentSumProjections,
-  ThmDependentProductApplication, ThmDependentProductLambda, ThmDependentProductExtensionality,
-  ThmWTypeIntroduction, ThmWTypeInduction, ThmWTypeInversion. The earlier family versions are
-  ThmSigmaModel and ThmPiPredicateModel. Missing: the W recursion rule with its computation
+  Classes defined in the core language for the dependent sum Sigma(B) (def_dependent_sum), the
+  dependent product Pi(B) (def_dependent_product), the function space Arrow(A, X)
+  (def_function_space) and the W-type WType(B) of well-founded trees (def_w_closed, def_w_type), with
+  their rules as kernel theorems: thm_dependent_sum_pairs, thm_dependent_sum_projections,
+  thm_dependent_product_application, thm_dependent_product_lambda, thm_dependent_product_extensionality,
+  thm_w_type_introduction, thm_w_type_induction, thm_w_type_inversion. The earlier family versions are
+  thm_sigma_model and thm_pi_predicate_model. Missing: the W recursion rule with its computation
   equation, and Replacement, needed to build a lambda term from an operation instead of a given
   set graph. Kind D. Status: experimental.
 
 3.4 Constructions on classes. Kind D.
 
 The ordered pair of Dunaev
-  An ordered pair (A, B) that works for proper classes too (DefDunaevOrderedPair), with both
-  projections and injectivity proved (ThmDunaevFirstProjection, ThmDunaevSecondProjection);
-  the projection symbols pr1, pr2 are defined by DefFirstProjection, DefSecondProjection
-  (before 2026-12-03 they were used in DefDomainRestriction without a definition).
-  The Kuratowski pair (DefKuratowskiPair) remains available for sets. Status: experimental.
+  An ordered pair (A, B) that works for proper classes too (def_dunaev_ordered_pair), with both
+  projections and injectivity proved (thm_dunaev_first_projection, thm_dunaev_second_projection);
+  the projection symbols pr1, pr2 are defined by def_first_projection, def_second_projection
+  (before 2026-12-03 they were used in def_domain_restriction without a definition).
+  The Kuratowski pair (def_kuratowski_pair) remains available for sets. Status: experimental.
 
 Class-functions and families
   Functions and families whose values may be proper classes, with evaluation and domain
-  (DefClassFunction, DefFamily, DefValueAtArg, DefBigDomain, DefRelationalImage,
-  DefInjectiveClassFunction), and predicates on their values (DefIsSetValued,
-  DefHasConcentratedValues, DefFlatValues). Status: experimental.
+  (def_class_function, def_family, def_value_at_arg, def_big_domain, def_relational_image,
+  def_injective_class_function), and predicates on their values (def_is_set_valued,
+  def_has_concentrated_values, def_flat_values). Status: experimental.
 
 Semi-singletons and family evaluation
-  DefSemiSingleton, DefSemiSingletonSubclass and the evaluation of a family through them
-  (ThmFamilyEvaluation). Status: experimental.
+  def_semi_singleton, def_semi_singleton_subclass and the evaluation of a family through them
+  (thm_family_evaluation). Status: experimental.
 
 Lists of classes
-  Finite lists whose entries may be proper classes (DefClassLists). Status: experimental.
+  Finite lists whose entries may be proper classes (def_class_lists). Status: experimental.
 
 3.5 Two formal systems and their presentation. Kind S.
 

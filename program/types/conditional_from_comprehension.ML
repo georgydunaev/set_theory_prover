@@ -10,7 +10,7 @@
   c = {z | (phi /\ z in A) \/ (~phi /\ z in B)}.  The proof is the lemma of
   docs/models/mktd1_model.tex, "Conditionals are eliminable":
     under phi, a member w of c satisfies phi /\ w in A (the other disjunct contradicts phi),
-    so w in A; and a member w of A is a set (DefIsSet) with phi /\ w in A, so w in c;
+    so w in A; and a member w of A is a set (def_is_set) with phi /\ w in A, so w in c;
     hence c and A have the same members, and IF phi THEN A ELSE B FI = c = A (EqDef).
   The case ~phi is the same with B.  The statements are those of the primitive axioms IfTrueAx and
   IfFalseAx (compared below), so every library proof can use these instead; the primitives stay
@@ -98,7 +98,7 @@ local
   fun check name th prim_stmt =
     if Thm.Stmt_Expression th <> prim_stmt
     then err (name ^ ": the derived statement differs from the primitive axiom")
-    else if List.exists (fn a => a = "AxmIfTrue" orelse a = "AxmIfFalse") (Thm.axioms_used (Thm.prf th))
+    else if List.exists (fn a => a = "axm_if_true" orelse a = "axm_if_false") (Thm.axioms_used (Thm.prf th))
     then err (name ^ ": the derivation uses a primitive conditional axiom")
     else th
 in

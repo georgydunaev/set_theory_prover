@@ -204,7 +204,7 @@ val HPImpl  : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpImpl;
 val HPIff   : Truth.Expression * Truth.Expression -> Truth.Expre = HP o TpIff;
 val HPIn    : Class.Expression * Class.Expression -> Truth.Expre = HP o TpIn;
 (* [WHY] D3: a defined predicate is the generic head TpSymbol, and its meaning is the registry
-   definition (DefTightClass, DefClassOfOrdinals, ...). Each name is spelled only in this block;
+   definition (def_tight_class, def_class_of_ordinals, ...). Each name is spelled only in this block;
    HPSymClass1 builds a unary prefix head (Ord(x)), HPSymClass1Post a postfix one
    (x proper), HPSymClass2 a binary infix one (A Sub B, shown by libs/notation.ML);
    destHPSymClass1/2 recognise them. *)
@@ -261,8 +261,8 @@ val HPFunc         : Class.Expression -> Truth.Expre = HPSymClass1Post "function
 
 val HPFora     : Fm_TyBound_t -> Truth.Expre = HP o TpFora ;
 val HPExis     : Fm_TyBound_t -> Truth.Expre = HP o TpExis ;
-(* [WHY] D11 option 2: at most one and exists unique are binder symbols defined by DefAtMostOne
-   and DefExistsUnique (06_definitions.ML); the constructors TpUniq / TpExisUniq are retired. *)
+(* [WHY] D11 option 2: at most one and exists unique are binder symbols defined by def_at_most_one
+   and def_exists_unique (06_definitions.ML); the constructors TpUniq / TpExisUniq are retired. *)
 val HPUniq     : Fm_TyBound_t -> Truth.Expre = fn b => HP (TpBinder ("AtMostOne", b));
 val HPExisUniq : Fm_TyBound_t -> Truth.Expre = fn b => HP (TpBinder ("ExistsUnique", b));
 fun HPBinder (name : string) (b : Fm_TyBound_t) : Truth.Expre = HP (TpBinder (name, b));
@@ -637,21 +637,21 @@ fun EpsIndAx_prf K      = Prf_id (PEpsIndAx_prf (K)     );
 fun PowSetAx_prf K      = Prf_id (PPowSetAx_prf (K)     );
 
 
-fun  EqDef_prf x y   = Prf_id (PKernelDef_prf ("DefClassEq", [x, y]));
+fun  EqDef_prf x y   = Prf_id (PKernelDef_prf ("def_class_eq", [x, y]));
 fun IffDef_prf A B   = Prf_id (PIffDef_prf (A,B));
-fun SubDef_prf A B x = Prf_id (PKernelDef_prf ("DefSubclass", [A, B, x]));
-fun SetDef_prf B x   = Prf_id (PKernelDef_prf ("DefIsSet", [B, x]));
-fun PowClassDef_prf K x = Prf_id (PKernelDef_prf ("DefPowerClass", [K, x]));
-fun UnivClassDef_prf x = Prf_id (PKernelDef_prf ("DefUniversalClass", [x]));
-fun TransDef_prf A B = Prf_id (PKernelDef_prf ("DefTransitiveClass", [A, B]));
-fun HereditaryDef_prf A B X = Prf_id (PKernelDef_prf ("DefHereditaryClass", [A, B, X]));
-fun PowerfulDef_prf U B = Prf_id (PKernelDef_prf ("DefPowerfulClass", [U, B]));
-fun PairfulDef_prf U A B = Prf_id (PKernelDef_prf ("DefPairfulClass", [U, A, B]));
-fun TightDef_prf U B = Prf_id (PKernelDef_prf ("DefTightClass", [U, B]));
-fun UniverseDef_prf U = Prf_id (PKernelDef_prf ("DefGrothendieckUniverse", [U]));
-fun SemiSingletonDef_prf s x y = Prf_id (PKernelDef_prf ("DefSemiSingleton", [s, x, y]));
-fun SemiSingletonSubclassDef_prf s A = Prf_id (PKernelDef_prf ("DefSemiSingletonSubclass", [s, A]));
-fun NatModelDef_prf M n = Prf_id (PKernelDef_prf ("DefNaturalNumberModels", [M, n]));
+fun SubDef_prf A B x = Prf_id (PKernelDef_prf ("def_subclass", [A, B, x]));
+fun SetDef_prf B x   = Prf_id (PKernelDef_prf ("def_is_set", [B, x]));
+fun PowClassDef_prf K x = Prf_id (PKernelDef_prf ("def_power_class", [K, x]));
+fun UnivClassDef_prf x = Prf_id (PKernelDef_prf ("def_universal_class", [x]));
+fun TransDef_prf A B = Prf_id (PKernelDef_prf ("def_transitive_class", [A, B]));
+fun HereditaryDef_prf A B X = Prf_id (PKernelDef_prf ("def_hereditary_class", [A, B, X]));
+fun PowerfulDef_prf U B = Prf_id (PKernelDef_prf ("def_powerful_class", [U, B]));
+fun PairfulDef_prf U A B = Prf_id (PKernelDef_prf ("def_pairful_class", [U, A, B]));
+fun TightDef_prf U B = Prf_id (PKernelDef_prf ("def_tight_class", [U, B]));
+fun UniverseDef_prf U = Prf_id (PKernelDef_prf ("def_grothendieck_universe", [U]));
+fun SemiSingletonDef_prf s x y = Prf_id (PKernelDef_prf ("def_semi_singleton", [s, x, y]));
+fun SemiSingletonSubclassDef_prf s A = Prf_id (PKernelDef_prf ("def_semi_singleton_subclass", [s, A]));
+fun NatModelDef_prf M n = Prf_id (PKernelDef_prf ("def_natural_number_models", [M, n]));
 fun KernelDef_prf nm vars = Prf_id (PKernelDef_prf (nm, vars));
 fun LeftInSoundAx_prf X Y Z = Prf_id (PLeftInSoundAx_prf (X, Y, Z));
 fun RightInSoundAx_prf X Y W = Prf_id (PRightInSoundAx_prf (X, Y, W));

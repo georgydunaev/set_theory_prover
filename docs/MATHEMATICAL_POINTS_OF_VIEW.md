@@ -57,15 +57,15 @@ Confusion arises only when two points of view are silently conflated. **Mathemat
 In **View 1**, the universe of discourse consists entirely of **Classes** (`Class`):
 - **Everything at the object level is a `Class`**:
   - A **set** is not a separate syntactic sort; a set is simply a class that belongs to at least one class:
-    $$X\;\mathrm{set} \iff \exists Y:\mathrm{Class},\; X \in Y \iff X \in V \quad (\texttt{\#DefIsSet})$$
+    $$X\;\mathrm{set} \iff \exists Y:\mathrm{Class},\; X \in Y \iff X \in V \quad (\texttt{\#def_is_set})$$
   - A **proper class** is a class that is not an element of any class:
-    $$K\;\mathrm{proper} \iff \neg(K\;\mathrm{set}) \iff K \notin V \quad (\texttt{\#DefIsProperClass})$$
+    $$K\;\mathrm{proper} \iff \neg(K\;\mathrm{set}) \iff K \notin V \quad (\texttt{\#def_is_proper_class})$$
 - **Why Class Comprehension Must Never Restrict the Binder to `Set`**:
-  - Because membership $z \in \{x : \mathrm{Class} \mid \varphi(x)\}$ automatically enforces that any element $z$ of a class is a set ($z \in V \land \varphi(z)$, `#RulClassComprehension`), the bound variable $x$ in $\{x : \mathrm{Class} \mid \varphi(x)\}$ ranges over `Class`.
+  - Because membership $z \in \{x : \mathrm{Class} \mid \varphi(x)\}$ automatically enforces that any element $z$ of a class is a set ($z \in V \land \varphi(z)$, `#rul_class_comprehension`), the bound variable $x$ in $\{x : \mathrm{Class} \mid \varphi(x)\}$ ranges over `Class`.
 - **Total Class Operations via Dunaev Tagged Ordered Pairs**:
   - In classical set theory, Kuratowski's pair $\{\{A\}, \{A, B\}\}$ breaks down on proper classes because $\{A\} = \emptyset$ whenever $A$ is a proper class.
-  - In View 1, every class $A$ is tagged via $\mathrm{mark}(A, n) = \{\{0, n\}\} \cup \{\{\{\{\{a\}\}\}, n\} \mid a \in A\}$ (entry 3.51 `DefClassLists`), and the **Dunaev Ordered Pair** is
-    $$(A, B) = \mathrm{mark}(A, 1) \cup \mathrm{mark}(B, 2) \quad (\text{entry 3.76 } \texttt{DefDunaevOrderedPair})$$
+  - In View 1, every class $A$ is tagged via $\mathrm{mark}(A, n) = \{\{0, n\}\} \cup \{\{\{\{\{a\}\}\}, n\} \mid a \in A\}$ (entry 3.51 `def_class_lists`), and the **Dunaev Ordered Pair** is
+    $$(A, B) = \mathrm{mark}(A, 1) \cup \mathrm{mark}(B, 2) \quad (\text{entry 3.76 } \texttt{def_dunaev_ordered_pair})$$
     It is injective on **all** classes $A, B$, sets or proper classes (`thm_dunaev_opair_injective` in `program/types/universe_definitions.ML`, from entries 3.77 and 3.78).
   - Consequently, families (`F family`), class-functions (`F class-function`), set-functions (`f function`), projections (`pr1`, `pr2`), and domain/image operations (`Dom(F)`, `F[A]`, `F(x)`) are defined uniformly on all classes.
 
@@ -92,14 +92,14 @@ In **View 3**, formalized in `program/types/entries.ML` and `program/types/found
 
 | Type-Theoretic Concept | Internal Model Inside `MKTD1-theory` (`entries.ML` / `foundations.ML`) | Key Proved Theorems in Kernel |
 | :--- | :--- | :--- |
-| **Indexed Type Family** $x : A \vdash B(x)\;\mathrm{Type}$ | A family $B$ (3.31 `DefFamily`) with index domain $\mathrm{Dom}(B)$ and fibre $B(x)$ (3.25 `DefValueAtArg`). | 3.37 `ThmFamilyEvaluation` |
-| **Dependent Sum Type** $\Sigma(x : A), B(x)$ | $\Sigma(B) = \{s \mid \exists a\,\exists b\,(s = (a, b) \land a \in \mathrm{Dom}(B) \land b \in B(a))\}$ | 3.38 `ThmSigmaModel` |
-| **Dependent Product Type** $\Pi(x : A), B(x)$ | A family $f$ with $\mathrm{Dom}(f) = \mathrm{Dom}(B)$ and $f(x) \in B(x)$ for all $x \in \mathrm{Dom}(B)$ | 3.39 `ThmPiPredicateModel` |
-| **Natural Numbers Type** $\mathbb{N}$ | $\omega$, the least inductive class (3.55 `DefInductiveClass`, 3.56 `DefOmega`) | 3.59 `ThmOmegaInductive`, 3.65 `ThmOmegaCardinal` |
-| **Cumulative Hierarchy** $V_\alpha$ | Transfinite recursion (3.93 `DefTransfiniteRecursionGraph`) with the von Neumann step (3.94 `DefVonNeumannStepGenerator`) | 3.96 `ThmTransfiniteRecursionEquation`, 3.98 `ThmVonNeumannHierarchyByTransfiniteRecursion` |
-| **Universes** $\mathcal{U}$ | 3.68 `DefGrothendieckUniverse` | 3.87 `ThmUniverseInterOnIsLimitOrdinal`, 3.90 `ThmUniverseEqVonNeumannStageInterOn` |
+| **Indexed Type Family** $x : A \vdash B(x)\;\mathrm{Type}$ | A family $B$ (3.31 `def_family`) with index domain $\mathrm{Dom}(B)$ and fibre $B(x)$ (3.25 `def_value_at_arg`). | 3.37 `thm_family_evaluation` |
+| **Dependent Sum Type** $\Sigma(x : A), B(x)$ | $\Sigma(B) = \{s \mid \exists a\,\exists b\,(s = (a, b) \land a \in \mathrm{Dom}(B) \land b \in B(a))\}$ | 3.38 `thm_sigma_model` |
+| **Dependent Product Type** $\Pi(x : A), B(x)$ | A family $f$ with $\mathrm{Dom}(f) = \mathrm{Dom}(B)$ and $f(x) \in B(x)$ for all $x \in \mathrm{Dom}(B)$ | 3.39 `thm_pi_predicate_model` |
+| **Natural Numbers Type** $\mathbb{N}$ | $\omega$, the least inductive class (3.55 `def_inductive_class`, 3.56 `def_omega`) | 3.59 `thm_omega_inductive`, 3.65 `thm_omega_cardinal` |
+| **Cumulative Hierarchy** $V_\alpha$ | Transfinite recursion (3.93 `def_transfinite_recursion_graph`) with the von Neumann step (3.94 `def_von_neumann_step_generator`) | 3.96 `thm_transfinite_recursion_equation`, 3.98 `thm_von_neumann_hierarchy_by_transfinite_recursion` |
+| **Universes** $\mathcal{U}$ | 3.68 `def_grothendieck_universe` | 3.87 `thm_universe_inter_on_is_limit_ordinal`, 3.90 `thm_universe_eq_von_neumann_stage_inter_on` |
 
-Entry 3.90 `ThmUniverseEqVonNeumannStageInterOn` (proved in `MKTD1-system`) states, under its displayed hypotheses on the von Neumann stage and rank graphs, that a universe $U$ closed under unions equals the stage $V_{U \cap \mathrm{On}}$. The exact statement is on its catalogue page.
+Entry 3.90 `thm_universe_eq_von_neumann_stage_inter_on` (proved in `MKTD1-system`) states, under its displayed hypotheses on the von Neumann stage and rank graphs, that a universe $U$ closed under unions equals the stage $V_{U \cap \mathrm{On}}$. The exact statement is on its catalogue page.
 
 ---
 
@@ -113,7 +113,7 @@ In **View 4**, checked by the MKTD2 kernel (`program/dependent_typechecker.ML` a
   - False formulas are uninhabited types isomorphic to the empty type $\mathbb{0}$ (`Void` / `Bot`).
 - **How View 4 Connects to Views 1 and 3 (`program/variant_bridge.ML`)**:
   - `program/variant_bridge.ML` translates statements between `MKTD1-system` and `MKTD2-system` and checks that they correspond; it does not transfer proofs (FACTBOOK §1).
-  - Separately, the MKTD1 catalogue contains set-theoretic models of $\Sigma$ and $\Pi$: entries 3.38 `ThmSigmaModel` and 3.39 `ThmPiPredicateModel` (both proved in `MKTD1-system`).
+  - Separately, the MKTD1 catalogue contains set-theoretic models of $\Sigma$ and $\Pi$: entries 3.38 `thm_sigma_model` and 3.39 `thm_pi_predicate_model` (both proved in `MKTD1-system`).
 
 ---
 
@@ -149,7 +149,7 @@ In **View 6**, following N. K. Vereschagin and A. Shen (*Mathematical Logic and 
 
 Finally, in **View 7**, the circle closes completely: **the metatheory (View 5 and View 6) is embedded back inside the object class theory (View 1)!**
 - Expressions can be named inside the theory by the coding symbol $\mathrm{Enc}(o)$ (`CpEnc`), a reflective symbol (stratum above 0, FACTBOOK §6) excluded from $\mathrm{Fm}_0$. The catalogue has no axioms about coding yet (no round-trip law $\mathrm{Dec}(\mathrm{Enc}(u)) = u$).
-- The operator $\mathrm{SubstVar}(t, x, v)$ (`#DefReducedVarSubst`) is the class conditional
+- The operator $\mathrm{SubstVar}(t, x, v)$ (`#def_reduced_var_subst`) is the class conditional
   $$\mathrm{SubstVar}(t, x, v) = \mathrm{IF}\; v = x \;\mathrm{THEN}\; t \;\mathrm{ELSE}\; v \;\mathrm{FI}$$
-  on arbitrary classes, with its hit, miss, self and diagonal laws proved in the kernel (`#ThmReducedVarSubstLaws`). It is intended as the atomic case of substitution applied to *codes* of variables; that link (through $\mathrm{Enc}$) is not formalised, so $\mathrm{SubstVar}$ is not itself syntactic substitution (FACTBOOK §4: substitution acts on expressions, not on classes).
-- The theories $\mathcal{T}, \mathcal{F}, \mathcal{E}, \mathcal{W} : \mathrm{Theory}$ and the derivability relation $(\mathcal{W}, \Gamma \vdash \varphi)$ (`TpHolds`) are objects of reasoning. Löb's theorem (`#ThmLoeb`) and Gödel's second incompleteness theorem (`#ThmSecondIncompleteness`) are *stated* and postulated, not derived (FACTBOOK §3). The distinction of strata (object-level formulas `Fm₀` versus reflective formulas; all of them have metalevel 1, FACTBOOK §6) keeps them away from comprehension and definitions.
+  on arbitrary classes, with its hit, miss, self and diagonal laws proved in the kernel (`#thm_reduced_var_subst_laws`). It is intended as the atomic case of substitution applied to *codes* of variables; that link (through $\mathrm{Enc}$) is not formalised, so $\mathrm{SubstVar}$ is not itself syntactic substitution (FACTBOOK §4: substitution acts on expressions, not on classes).
+- The theories $\mathcal{T}, \mathcal{F}, \mathcal{E}, \mathcal{W} : \mathrm{Theory}$ and the derivability relation $(\mathcal{W}, \Gamma \vdash \varphi)$ (`TpHolds`) are objects of reasoning. Löb's theorem (`#thm_loeb`) and Gödel's second incompleteness theorem (`#thm_second_incompleteness`) are *stated* and postulated, not derived (FACTBOOK §3). The distinction of strata (object-level formulas `Fm₀` versus reflective formulas; all of them have metalevel 1, FACTBOOK §6) keeps them away from comprehension and definitions.

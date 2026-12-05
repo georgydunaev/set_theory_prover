@@ -27,7 +27,7 @@ admissible structure" and claim nothing more.
 2. Prove, rule by rule, that each primitive rule and axiom of FACTBOOK §3 preserves truth in
    every structure of the class. Group the propositional and quantifier rules; give full detail
    for `Omnis`, `Credo`, `ComprAx`, `TarskiAx`, `SigmaAx`/`ZetaAx`, `CardLessOrderAx`, and the
-   unchecked postulates (`ThmLoeb`, `ThmSecondIncompleteness`, 4.01–4.06).
+   unchecked postulates (`thm_loeb`, `thm_second_incompleteness`, 4.01–4.06).
 3. Explain exactly where stratification is used: show the liar sentence and a Löb fixed point
    are not formulas that comprehension or `ForaL`/`ExisR` instances accept.
 4. Name each place where the coded rule is stronger than the ideal one (positional contexts D6,

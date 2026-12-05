@@ -185,8 +185,8 @@ class-functions and families, semi-singletons, lists of classes, the models of d
 all wait for the general argument about definitions (AstraTasks ASTRA-04). The reflective
 principles wait for the precise reading of 𝘍 and Holds (#8124). The description binders ι and ε
 exist only as syntax. Since 2026-12-03 the models of dependent types are named classes with
-their rules as kernel theorems (Sigma, Pi, function space, W-type: entries DefDependentSum to
-ThmWTypeInversion, types/type_former_models.ML); still missing there: W recursion (#8126) and
+their rules as kernel theorems (Sigma, Pi, function space, W-type: entries def_dependent_sum to
+thm_w_type_inversion, types/type_former_models.ML); still missing there: W recursion (#8126) and
 Replacement with the sethood of Sigma(B), Pi(B) (#8127).
 
 Next steps, in order. The general argument for definitions (one piece of work justifies every
@@ -241,7 +241,7 @@ because a chapter of the book or a question about the kernel needs them.
 
 Specific targets, in order.
   a. Derive the union axiom (3.100, UnionSetAx). Done from Tarski's axiom and heredity
-     (2026-12-03: 3.100 is ThmUnion, types/union_from_tarski.ML). Still open: Azriel Levy's
+     (2026-12-03: 3.100 is thm_union, types/union_from_tarski.ML). Still open: Azriel Levy's
      argument from limitation of size, power set, heredity and pairing, without Tarski's axiom
      (AstraTasks ASTRA-06, foundations ASTRA-F01).
   b. Derive the textbook regularity axiom from epsilon-induction (decisions.txt, "regularity").

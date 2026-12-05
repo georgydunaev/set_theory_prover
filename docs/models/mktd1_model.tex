@@ -245,9 +245,9 @@ conservative, because replacing $Bx.\varphi$ by $\delta_B[\varphi/P]$ from the i
 of the catalogue are
 \begin{align*}
 \exists^{\le1}x.P&\leftrightarrow\forall x\,\forall y\,((P\wedge P[y/x])\to x=y)
- &&(\mathsf{DefAtMostOne})\\
-\exists!x.P&\leftrightarrow\exists x.P\wedge\exists^{\le1}x.P &&(\mathsf{DefExistsUnique})\\
-\iota x.P&=\{z\mid\exists!x.P\wedge\exists x\,(P\wedge z\in x)\} &&(\mathsf{DefDescription},\ 3.121)
+ &&(\mathsf{def_at_most_one})\\
+\exists!x.P&\leftrightarrow\exists x.P\wedge\exists^{\le1}x.P &&(\mathsf{def_exists_unique})\\
+\iota x.P&=\{z\mid\exists!x.P\wedge\exists x\,(P\wedge z\in x)\} &&(\mathsf{def_description},\ 3.121)
 \end{align*}
 The last is Quine's definition: if exactly one class satisfies $\varphi$, then $\iota x.\varphi$
 is that class (also when it is a proper class), otherwise it is $\emptyset$; it does not use
@@ -530,7 +530,7 @@ $|V_\kappa|=\kappa$. One line per row of the table of Section~\ref{sec:axioms}:
  $\omega$ (3.56), still holds: a proper class $y$ belongs to no class, and $V$ is an inductive class, so
  both sides are false for it.
 \item \emph{Binder definitions}: the same, for $\exists^{\le1}$, $\exists!$ and $\iota$. $\iota$
- then denotes the class of $\mathsf{DefDescription}$, which is the clause of part~2 of the
+ then denotes the class of $\mathsf{def_description}$, which is the clause of part~2 of the
  definition of admissible structures.
 \item \emph{Conditional} ($\mathsf{IfDef}$): the conditional denotes the value of $A$ if $\varphi$
  is true and of $B$ otherwise, and so does $c(\varphi,A,B)$, by the lemma of

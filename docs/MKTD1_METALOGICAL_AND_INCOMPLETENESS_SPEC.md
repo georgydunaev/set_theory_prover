@@ -70,9 +70,9 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 
 ## 3. Section 4 Metalogical Laws (`4.01` through `4.06`)
 
-### 3.1 `4.01 AxmMetaInstantiation` (`def_meta_instantiation_cert`, `universe_definitions.ML:1447-1485`)
+### 3.1 `4.01 axm_meta_instantiation` (`def_meta_instantiation_cert`, `universe_definitions.ML:1447-1485`)
 
-- **Registry Name**: `"AxmMetaInstantiation"` (`KernelDefinitions.new_general_definition`)
+- **Registry Name**: `"axm_meta_instantiation"` (`KernelDefinitions.new_general_definition`)
 - **Bound Variables**: `[vA : TType, vG : TCtx_Expression, vphi : TTruth_Expression, vt : EEval(vA).Expression, vv : TVariable]`
 - **AST Structure**:
   Quantifies over type `A`, context expression `G`, formula expression `phi`, term expression `t` of type `A`, and variable `v`, asserting:
@@ -91,11 +91,11 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
     )
   ))))
   ```
-- **Metalogical Meaning**: Internalizes the universal instantiation schema (`2.02 RulForallInstantiation`) inside an arbitrary theory `W` and context `G`.
+- **Metalogical Meaning**: Internalizes the universal instantiation schema (`2.02 rul_forall_instantiation`) inside an arbitrary theory `W` and context `G`.
 
-### 3.2 `4.02 AxmMetaGeneralisation` (`def_meta_generalisation_cert`, `universe_definitions.ML:1489-1525`)
+### 3.2 `4.02 axm_meta_generalisation` (`def_meta_generalisation_cert`, `universe_definitions.ML:1489-1525`)
 
-- **Registry Name**: `"AxmMetaGeneralisation"` (`KernelDefinitions.new_general_definition`)
+- **Registry Name**: `"axm_meta_generalisation"` (`KernelDefinitions.new_general_definition`)
 - **Bound Variables**: `[vA : TType, vGamma : TCtx, vphi : TTruth_Expression, vv : TVariable]`
 - **AST Structure**:
   - Context freshness premise `f000`:
@@ -110,11 +110,11 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
   - Premise sequent `f001`: `Holds (EInject (HA (ApStmt (Wau, EVar gGamma, EVar gphi))))`
   - Conclusion sequent `f002`: `Holds (EInject (HA (ApStmt (Wau, EVar gGamma, Fm_EQuote (Fora (TyVariable_id (IVariable_t (EVar gv), EVar gA)) (EAnti (EVar gphi)))))))`
   - Body: `Impl f000 (Impl f001 f002)` wrapped in `Fora` binders for `gA`, `gGamma`, `gphi`, `gv`.
-- **Metalogical Meaning**: Context-indexed generalisation rule on the metalevel (`W, Gamma |- phi` yields `W, Gamma |- forall (v:A), phi` provided `not Ctx.IFV(v, Gamma)`), complementing the empty-context object-level rule `2.06 RulGeneralisation`.
+- **Metalogical Meaning**: Context-indexed generalisation rule on the metalevel (`W, Gamma |- phi` yields `W, Gamma |- forall (v:A), phi` provided `not Ctx.IFV(v, Gamma)`), complementing the empty-context object-level rule `2.06 rul_generalisation`.
 
-### 3.3 `4.03 AxmMetaConecessitation` (`def_meta_conecessitation_cert`, `universe_definitions.ML:1546-1575`)
+### 3.3 `4.03 axm_meta_conecessitation` (`def_meta_conecessitation_cert`, `universe_definitions.ML:1546-1575`)
 
-- **Registry Name**: `"AxmMetaConecessitation"` (`KernelDefinitions.new_general_definition`)
+- **Registry Name**: `"axm_meta_conecessitation"` (`KernelDefinitions.new_general_definition`)
 - **Bound Variables**: `[vGamma : TCtx, vphi : TTruth_Expression]`
 - **AST Structure**:
   - `inner_stmt`: `EInject (HP (TpHolds (EInject (HA (ApStmt (EInject (HI IpFau), EVar gGamma, EVar gphi))))))`
@@ -123,9 +123,9 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
   - Body: `Fora (TyVariable_id (gGamma, TCtx)) (Fora (TyVariable_id (gphi, TTruth_Expression)) (EInject (HP (TpImpl (ant, kon)))))`
 - **Metalogical Meaning**: Internalizes the co-necessitation rule (`Omnis_Stmt_Expression` / `POmnis_prf` in `05_rules.ML:399-413`) for the complete theory `Fau`: if `Fau, [] |- (Fau, Gamma |- phi)` holds, then `Fau, Gamma |- phi` holds.
 
-### 3.4 `4.04 DefAtMostOneBinder` (`def_uniq_binder_cert`, `universe_definitions.ML:1596-1637`)
+### 3.4 `4.04 def_at_most_one_binder` (`def_uniq_binder_cert`, `universe_definitions.ML:1596-1637`)
 
-- **Registry Name**: `"DefAtMostOneBinder"` (`KernelDefinitions.new_general_definition`)
+- **Registry Name**: `"def_at_most_one_binder"` (`KernelDefinitions.new_general_definition`)
 - **Bound Variables**: `[vphi : TTruth_Expression, vz : TClass, vx : TClass, vy : TClass]`
 - **AST Structure**:
   Defines the uniqueness ("at most one") binder `TpBinder ("AtMostOne", Fm_TyBound_id (TyBound_id (TyVariable_id (gz, TClass), EAnti (EVar gphi))))` via `TpIff` with:
@@ -139,23 +139,23 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
   ```
   where `su1` and `su2` substitute `gx` and `gy` for `gz` in `gphi`.
 
-### 3.5 `4.05 DefExistsUniqueBinder` (`def_exis_uniq_binder_cert`, `universe_definitions.ML:1641-1675`)
+### 3.5 `4.05 def_exists_unique_binder` (`def_exis_uniq_binder_cert`, `universe_definitions.ML:1641-1675`)
 
-- **Registry Name**: `"DefExistsUniqueBinder"` (`KernelDefinitions.new_general_definition`)
+- **Registry Name**: `"def_exists_unique_binder"` (`KernelDefinitions.new_general_definition`)
 - **Bound Variables**: `[vphi : TTruth_Expression, vx : TClass]`
 - **AST Structure**:
   Defines the unique-existence binder `TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi))))` inside `Tau` (`ApStmt (EInject (HI IpTau), empctx, ...)`) as the conjunction `TpAnd (kon1, kon2)` of `TpExis` (`kon1`) and `TpUniq` (`kon2`) over the same `TyBound_id (TyVariable_id (gx, TClass), EAnti (EVar gphi))`.
 - **Conservative Class-Level Counterparts (`Section 9` of `program/types/universe_definitions.ML` and `program/variant_bridge.ML`)**:
-  - `def_at_most_one_member_cert` (`"DefAtMostOneMember"`, alias `"DefUniquePairMember"`):
+  - `def_at_most_one_member_cert` (`"def_at_most_one_member"`, alias `"def_unique_pair_member"`):
     Class-level uniqueness predicate `AtMostOneMember(A)` equivalent to `forall (x:Class) (y:Class), if ((x in A) and (y in A)) then (x = y)`.
-  - `def_exists_unique_member_cert` (`"DefExistsUniqueMember"`, alias `"DefSingletonMember"`):
+  - `def_exists_unique_member_cert` (`"def_exists_unique_member"`, alias `"def_singleton_member"`):
     Class-level unique-existence predicate `ExistsUniqueMember(A)` equivalent to `(exists (x:Class), (x in A)) and (forall (x:Class) (y:Class), if ((x in A) and (y in A)) then (x = y))`.
   - Kernel-checked sequent derivations (`Thm.checkPipeline` and `Thm.slow_check`):
     `at_most_one_member_def_thm`, `exists_unique_member_def_thm`, `exists_unique_member_ctx_exists_thm`, `exists_unique_member_ctx_uniqueness_unfolded_thm`, `exists_unique_member_ctx_at_most_one_thm`, `forall_exists_unique_to_exists_thm`, `forall_exists_unique_to_uniqueness_unfolded_thm`, and `forall_exists_unique_to_at_most_one_thm`.
 
-### 3.6 `4.06 AxmMetaClassComprehension` (`class_comprehension_meta_axm_fm`, `foundations.ML:1356-1585`)
+### 3.6 `4.06 axm_meta_class_comprehension` (`class_comprehension_meta_axm_fm`, `foundations.ML:1356-1585`)
 
-- **Registry Name**: `"AxmMetaClassComprehension"` (`YAxm` entry in `entries.ML:1589`)
+- **Registry Name**: `"axm_meta_class_comprehension"` (`YAxm` entry in `entries.ML:1589`)
 - **Quantified Metavariables**: `[vphi : TTruth_Expression, vx : TName, vk : TClass_Expression]`
 - **AST Structure**:
   - Side-condition antecedent:
@@ -177,7 +177,7 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
     where:
     - `lhs` is `TpIn (EAnti (EVar vk), EInject (HC (CpKappa (Fm_LBound_id (LBound_id (LVariable_id locavari, EAnti (EVar vphi)))))))`
     - `rhs` is `TpAnd (TpSet (EAnti (EVar vk)), ESubst (EAnti (EVar vphi), k_classterm001, IVariable_t (EVar vx)))`
-- **Metalogical Meaning**: Internalizes the general class comprehension schema (`3.01 RulClassComprehension` / `ComprAx_Stmt_Expression` in `06_definitions.ML:315-336`) inside the base theory `Tau` guarded by the explicit substitutability condition `Fm.FFI(phi, k, x)`.
+- **Metalogical Meaning**: Internalizes the general class comprehension schema (`3.01 rul_class_comprehension` / `ComprAx_Stmt_Expression` in `06_definitions.ML:315-336`) inside the base theory `Tau` guarded by the explicit substitutability condition `Fm.FFI(phi, k, x)`.
 
 ---
 
@@ -192,9 +192,9 @@ own; it is not obtained from `5.01` inside the kernel. The "sequent" values
 axiom instances, so they add no evidence. The derivation of `5.02` from `5.01` described in
 section 4.2 is the intended proof, not a checked one.
 
-### 4.1 `5.01 ThmLoeb` (`loeb_thm_entry_fm`, `foundations.ML:6806-6825`, `entries.ML:1405-1416`)
+### 4.1 `5.01 thm_loeb` (`loeb_thm_entry_fm`, `foundations.ML:6806-6825`, `entries.ML:1405-1416`)
 
-- **Registry Name**: `"ThmLoeb"`
+- **Registry Name**: `"thm_loeb"`
 - **Metatheory**: `Eau` (`\mathcal{E} \in \{\mathrm{I}\Sigma_1, \mathrm{PA}, \mathcal{T}, \mathrm{NBG}, \mathrm{MK}\}`)
 - **Object Theory**: `Tau` (`\mathcal{T}`, recursively enumerable base theory of classes)
 - **AST Construction (`foundations.ML:6806-6825`)**:
@@ -214,9 +214,9 @@ section 4.2 is the intended proof, not a checked one.
   - **D3 (`Sigma_1`-Completeness / Internalized Necessitation)**: `Eau` proves that `<(Tau, [] |- psi)>` implies `<(Tau, [] |- <(Tau, [] |- psi)>)>` (requires `Sigma_1`-induction in `Eau`, which holds in `I Sigma_1, PA, Tau, NBG, MK` and fails in Robinson's `Q`).
   - **Diagonal Lemma (Fixed-Point Construction)**: Constructs a sentence `psi : Fm` such that `Tau, [] |- psi iff (<(Tau, [] |- psi)> implies [|phi|])`, from which `D1`, `D2`, and `D3` yield `Eau, [] |- (<(Tau, [] |- (<(Tau, [] |- [|phi|])> implies [|phi|]))> implies <(Tau, [] |- [|phi|])>)`.
 
-### 4.2 `5.02 ThmSecondIncompleteness` (`second_incompleteness_thm_entry_fm`, `foundations.ML:6827-6839`, `entries.ML:1419-1430`)
+### 4.2 `5.02 thm_second_incompleteness` (`second_incompleteness_thm_entry_fm`, `foundations.ML:6827-6839`, `entries.ML:1419-1430`)
 
-- **Registry Name**: `"ThmSecondIncompleteness"`
+- **Registry Name**: `"thm_second_incompleteness"`
 - **Metatheory**: `Eau` (`\mathcal{E} \in \{\mathrm{I}\Sigma_1, \mathrm{PA}, \mathcal{T}, \mathrm{NBG}, \mathrm{MK}\}`)
 - **Object Theory**: `Tau` (`\mathcal{T}`, recursively enumerable base theory of classes; distinct from `Fau`, which is non-r.e.)
 - **AST Construction (`foundations.ML:6827-6839`)**:
@@ -226,8 +226,8 @@ section 4.2 is the intended proof, not a checked one.
   4. `f004 = Holds (Stmt_Expression Tau ectx (Fm_EQuote Bot))` (`<(Tau, [] |- Bot)>`)
   5. `f005 = Impl (Neg f004) (Neg f003)` (`(not <(Tau, [] |- Bot)>) implies (not <(Tau, [] |- not <(Tau, [] |- Bot)>)>)`)
   6. `f006 = Holds (Stmt_Expression Eau ectx (Fm_EQuote f005))`
-- **Formal Derivation Structure from `5.01 ThmLoeb`**:
-  1. Instantiate `5.01 ThmLoeb` (`forall (phi : Fm), ...`) at `phi := Fm_EQuote Bot` using `ForaL` / `inst` inside `Eau`:
+- **Formal Derivation Structure from `5.01 thm_loeb`**:
+  1. Instantiate `5.01 thm_loeb` (`forall (phi : Fm), ...`) at `phi := Fm_EQuote Bot` using `ForaL` / `inst` inside `Eau`:
      `Eau, [] |- (<(Tau, [] |- (<(Tau, [] |- Bot)> implies Bot))> implies <(Tau, [] |- Bot)>)`.
   2. Since `(psi implies Bot)` is propositionally equivalent to `not psi` (`A9`, `A10`, `A11` in `05_rules.ML`), internalizing the equivalence inside `Tau` via `D1` and `D2` identifies `<(Tau, [] |- (<(Tau, [] |- Bot)> implies Bot))>` with `f003 = <(Tau, [] |- not <(Tau, [] |- Bot)>)>`.
-  3. Taking the contrapositive inside `Eau` yields `f005 = Impl (Neg f004) (Neg f003)`, completing the reduction of `5.02 ThmSecondIncompleteness` to `5.01 ThmLoeb`.
+  3. Taking the contrapositive inside `Eau` yields `f005 = Impl (Neg f004) (Neg f003)`, completing the reduction of `5.02 thm_second_incompleteness` to `5.01 thm_loeb`.

@@ -889,7 +889,7 @@ in
       else
         defaultReturn)
       (* [WHY] #8095: x is not a concrete name (e.g. an antiquoted IVariable_t (EVar gv), as
-         in DefClassConditional), so it may denote v after instantiation.  Previously ERROR;
+         in def_class_conditional), so it may denote v after instantiation.  Previously ERROR;
          now the substitution is refused (NONE), never silently skipped. *)
       | _ => NONE
       )

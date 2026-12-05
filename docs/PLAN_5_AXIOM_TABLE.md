@@ -37,7 +37,7 @@ So one new axiom is about 12 edits in 6 files (for example `TarskiAx` appears 10
 
    | field | example (Tarski) |
    |---|---|
-   | name (= catalogue entry) | `AxmTarskiUniverses` |
+   | name (= catalogue entry) | `axm_tarski_universes` |
    | layer | core, or extension *e* (see `docs/extensions.txt`) |
    | parameters | none; for comprehension: a binder payload |
    | guard | object-level checks (`is_object_level_fm0`), variable conditions |
@@ -53,7 +53,7 @@ So one new axiom is about 12 edits in 6 files (for example `TarskiAx` appears 10
 
 - Medium-size refactor of the kernel: about 25 constructors move into the table, every pass loses
   about 25 cases, the proof terms of the library change shape (`PTarskiAx_prf` becomes
-  `PAxiom_prf ("AxmTarskiUniverses", [])`), so the exported proofs and the footprint report
+  `PAxiom_prf ("axm_tarski_universes", [])`), so the exported proofs and the footprint report
   change.
 - Parameters must be typed by hand (a list of values checked by each row's guard), where
   today the SML types of the constructors check them. A wrong row could accept arguments of the

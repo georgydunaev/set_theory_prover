@@ -15,7 +15,7 @@
     O7: Asymmetry of membership on classes (from Regularity 3.14): a in b -> ~ (b in a)
     O8: Intersection of ordinal classes is an ordinal class: Ord(a) /\ Ord(b) -> Ord(a cap b)
     L1 (lem_ord_elem_linearity): Independent founded comparability of set ordinals
-        derived from Class Regularity (AxmRegularity 3.14) and O5 (Heredity) without O9/O10.
+        derived from Class Regularity (axm_regularity 3.14) and O5 (Heredity) without O9/O10.
     O9: Strict subclass between ordinal classes implies membership:
         Ord(a) /\ Ord(b) /\ (a ssub b) -> a in b
         (proved from Class Regularity 3.14, O5, and L1; acyclic -- does NOT depend on O10)
@@ -65,14 +65,14 @@ struct
     ("InterOrd", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("StrictSub", Pi ("_", TClass, Pi ("_", TClass, TProp))),
 
-    (* Axiomatic witnesses derived from Foundations (DefOrdinalClass 3.16) and Class Regularity (AxmRegularity 3.14) *)
+    (* Axiomatic witnesses derived from Foundations (def_ordinal_class 3.16) and Class Regularity (axm_regularity 3.14) *)
     ("ax_reg_irreflexive", stmt_O6_type),
     ("ax_reg_asymmetric", Forall "a" TClass (Forall "b" TClass (Impl (In (Var "a") (Var "b")) (Impl (In (Var "b") (Var "a")) (Const "False"))))),
     ("ax_ord_succ_trans", Forall "a" TClass (Impl (Trans (Var "a")) (Trans (App (Const "SuccOrd", Var "a"))))),
     ("ax_ord_heredity", stmt_O5_type),
     ("ax_ord_inter", stmt_O8_type),
 
-    (* Independent founded element-linearity witness from Class Regularity (AxmRegularity 3.14) + O5 (Heredity) *)
+    (* Independent founded element-linearity witness from Class Regularity (axm_regularity 3.14) + O5 (Heredity) *)
     ("ax_class_reg_elem_linearity",
       Impl stmt_O5_type (Impl stmt_O6_type stmt_L1_linearity_type)),
 
@@ -92,7 +92,7 @@ struct
   ]
 
   (* -------------------------------------------------------------------------
-     Theorem O1: Empty Set is Transitive (DefTransitiveClass 3.15)
+     Theorem O1: Empty Set is Transitive (def_transitive_class 3.15)
      Proof: B in EmptySet -> B subset EmptySet (by ex falso on empty_no_elements)
      ------------------------------------------------------------------------- *)
   val thm_O1_empty_trans : TheoremRecord = {
@@ -107,7 +107,7 @@ struct
   }
 
   (* -------------------------------------------------------------------------
-     Theorem O2: Empty Set is an Ordinal (DefOrdinalClass 3.16)
+     Theorem O2: Empty Set is an Ordinal (def_ordinal_class 3.16)
      Proof: Trans(EmptySet) /\ (forall B in EmptySet. Trans(B))
      ------------------------------------------------------------------------- *)
   val thm_O2_empty_ord : TheoremRecord = {
@@ -167,7 +167,7 @@ struct
   }
 
   (* -------------------------------------------------------------------------
-     Theorem O6: Irreflexivity of Membership on Sets (from AxmRegularity 3.14)
+     Theorem O6: Irreflexivity of Membership on Sets (from axm_regularity 3.14)
      ------------------------------------------------------------------------- *)
   val thm_O6_ord_irreflexive : TheoremRecord = {
     id = 106,
@@ -181,7 +181,7 @@ struct
   }
 
   (* -------------------------------------------------------------------------
-     Theorem O7: Asymmetry of Membership (from AxmRegularity 3.14)
+     Theorem O7: Asymmetry of Membership (from axm_regularity 3.14)
      ------------------------------------------------------------------------- *)
   val thm_O7_ord_asymmetric : TheoremRecord = {
     id = 107,
@@ -211,7 +211,7 @@ struct
 
   (* -------------------------------------------------------------------------
      Lemma L1 (lem_ord_elem_linearity): Independent Founded Element-Linearity
-     Proved directly from Class Regularity (AxmRegularity 3.14), O5 (Heredity),
+     Proved directly from Class Regularity (axm_regularity 3.14), O5 (Heredity),
      and O6 (Irreflexivity) by double minimal-counterexample induction BEFORE O9.
      ------------------------------------------------------------------------- *)
   val lem_ord_elem_linearity : TheoremRecord = {
@@ -226,7 +226,7 @@ struct
   (* -------------------------------------------------------------------------
      Theorem O9: Strict Subclass Between Ordinal Classes Implies Membership
      Depends ONLY on O5 (Heredity), L1 (lem_ord_elem_linearity), and Class
-     Regularity (AxmRegularity 3.14) on the nonempty class D = b \ a.
+     Regularity (axm_regularity 3.14) on the nonempty class D = b \ a.
      Does NOT depend on O10 (acyclic proof dependency graph).
      ------------------------------------------------------------------------- *)
   val thm_O9_ord_ssub_in : TheoremRecord = {
