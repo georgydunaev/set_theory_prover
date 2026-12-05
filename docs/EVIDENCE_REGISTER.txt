@@ -33,7 +33,7 @@ InT  [extension: Theories as part of the language, and Holds]
   Recheck: none yet
   Self:    none yet
   Tests:   slices z
-  Library: entries.ML, entry_proofs.ML
+  Library: entries.ML
 IfTrueAx  [extension: Conditionals]
   Lean:    none yet
   Recheck: none yet
