@@ -165,8 +165,13 @@ struct
           SOME (_, EInject (HC (CpKappa _))) => true
         | _ => false
 
+    (* Library lemmas checked by verify, newest first ([WHY] the generated outline lists every
+       checked lemma; html_generator.ML, outline.html / outline.txt). *)
+    val checked_lemmas : (string * Thm) list ref = ref []
+    fun lemmas () : (string * Thm) list = List.rev (!checked_lemmas)
+
     (* Re-derive th's proof through the 3-pass pipeline and the slow checker and
-       demand the same statement back. *)
+       demand the same statement back; record it in checked_lemmas. *)
     fun verify (label: string) (th: Thm) : Thm =
       let
         val (th_pipe, _) = Thm.checkPipeline (Thm.prf th)
@@ -174,7 +179,7 @@ struct
       in
         if Thm.Stmt_Expression th_pipe = Thm.Stmt_Expression th
            andalso Thm.Stmt_Expression th_slow = Thm.Stmt_Expression th
-        then th
+        then (checked_lemmas := (label, th) :: !checked_lemmas; th)
         else raise DefGenError ("verify " ^ label ^ ": checker returned a different statement")
       end
   end

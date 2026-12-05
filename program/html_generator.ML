@@ -2820,11 +2820,96 @@ fun render_decisions_page () =
   GlossaryPage.render_decisions (List.map (fn (n, _) => n) entry_registry) "../docs/decisions.txt";
 
 
+(* ---------------- Outline (operator 2026-12-05) ----------------
+   [WHY] One compact list of every statement in the look of the old terminal demo: number, kind,
+   name, statement, side condition. Catalogue entries first, then the library lemmas checked by
+   DefGen.verify (numbered L.1, L.2, ... in load order). *)
+fun outline_kind (status: string) : string =
+  let val s = clean_plain_text status
+  in
+    if String.isPrefix "Definition" s then "Def"
+    else if String.isPrefix "Axiom" s then "Axm"
+    else if String.isPrefix "Theorem" s then "Thm"
+    else if String.isPrefix "Inference Rule" s then "Rul"
+    else "Stm"
+  end;
+
+fun outline_pad (n: int) (s: string) : string =
+  if String.size s >= n then s ^ " " else s ^ CharVector.tabulate (n - String.size s, fn _ => #" ");
+
+(* (num, kind, name, formula, side) for the catalogue and the lemmas; formula/side are raw (ANSI) *)
+fun outline_rows () : (string * string * string * string * string) list =
+  let
+    val cat =
+      List.map (fn ((num, _, status, formula, side_cond, _), _) =>
+                  let val n = clean_plain_text num
+                      val hide = is_trivial_side_condition side_cond
+                  in (n, outline_kind status, lookup_entry_name n, formula, if hide then "" else side_cond) end)
+               all_kernel_entries
+    fun isEntry name = List.exists (fn (n, _) => n = name) entry_registry
+    val lems = List.filter (fn (l, _) => not (isEntry l)) (DefGen.lemmas ())
+    fun lemRow (i, (label, th)) =
+      let
+        val fm = with_show_types false (fn () =>
+                   (Truth.Expression.dStr dStr_init (#2 (Thm.Stmt_Expression th))) handle _ => "")
+      in
+        ("L." ^ Int.toString i, "Lem", label, fm, "")
+      end
+    fun number _ [] = []
+      | number i (x :: xs) = (i, x) :: number (i + 1) xs
+  in
+    cat @ List.map lemRow (number 1 lems)
+  end;
+
+fun outline_plain (rows) : string =
+  String.concat (List.map (fn (num, kind, name, fm, side) =>
+    outline_pad 7 num ^ outline_pad 4 kind ^ name ^ "\n" ^
+    "         " ^ clean_plain_text fm ^ "\n" ^
+    (if clean_plain_text side = "" then "" else "         side condition: " ^ clean_plain_text side ^ "\n"))
+    rows);
+
+fun outline_html_rows (rows) : string =
+  String.concat (List.map (fn (num, kind, name, fm, side) =>
+    let
+      val numHtml =
+        if String.isPrefix "L." num then htSpanA [htAttr "class" "ol-num"] (outline_pad 7 num)
+        else htAA [htAttr "class" "ol-num", htAttr "href" (entries_page ^ "#item-" ^ num)] num ^
+             CharVector.tabulate (Int.max (1, 7 - String.size num), fn _ => #" ")
+    in
+      numHtml ^ htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline_pad 4 kind) ^
+      htSpanA [htAttr "class" "ol-name"] (html_escape name) ^ "\n" ^
+      "         " ^ format_unicode_html_base "" fm ^ "\n" ^
+      (if clean_plain_text side = "" then ""
+       else "         " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ format_unicode_html_base "" side) ^ "\n")
+    end) rows);
+
+fun write_outline () : int =
+  let
+    val rows = outline_rows ()
+    val n = Int.toString (List.length rows)
+    val plain =
+      "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
+      "# Source: set_theory_prover/program/types/entries.ML and the library lemmas (DefGen.verify)\n" ^
+      "# Generator: set_theory_prover/program/html_generator.ML (write_outline)\n" ^
+      "# Columns: number, kind (Def Axm Thm Lem Rul Stm), name; statement; side condition.\n\n" ^
+      outline_plain rows
+    val page =
+      make_html_header ("Outline", "Every catalogue entry and every checked library lemma (" ^ n ^
+                        " rows): number, kind, name, statement, side condition. Plain text: " ^
+                        htAA [htAttr "href" "outline.txt"] "outline.txt" ^ ".", "", false) ^
+      htPreA [htAttr "class" "outline"] (outline_html_rows rows) ^ "\n" ^ html_footer
+    val _ = write_both "outline.txt" plain
+    val _ = write_both "outline.html" page
+  in
+    List.length rows
+  end;
+
 (* Render ML-Generated Directory Index Page (generated/index.html) *)
 fun render_generated_index_page () =
   let
     val files = [
       ("01", entries_page, "All Entries (" ^ full_range_plain ^ ")", "HTML Catalog", "html_generator.ML from newchecker.ML", "All " ^ total_entry_count_str ^ " MKTD1-system (MKTD1-theory) kernel axioms, inference rules, definitions, and theorems with clickable Unicode & LaTeX formulas."),
+      ("01b", "outline.html", "Outline of All Statements", "HTML Catalog", "html_generator.ML from entries.ML and the library lemmas", "One line per catalogue entry and checked library lemma: number, kind, name, statement, side condition (plain text: outline.txt)."),
       ("01a", entries_header_page, "Decoupled Entity Database Top Navigation & Header Component", "HTML Component", "html_generator.ML from newchecker.ML", "Top header component of the list of all entries (title, subtitle, quick navigation, formula display controls, and TOC)."),
       ("04", "nbg_library.html", "MKTD2-system Library Catalog (MKTD2-theory)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Complete MKTD2-system lambda-term library with proof term sizes and clickable formulas."),
       ("05", "proofs.html", "Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML from newchecker.ML", "Filtered gallery of all theorems and primitive/derived inference rules; each entry shows its own status (Verified, or Postulated / Depends on Unchecked)."),
@@ -2907,6 +2992,7 @@ val _ =
     val _ = write_both (entries_stem ^ ".txt") full_plain
     val _ = write_both entries_header_page entries_header_html
     val _ = write_both "theory_db.json" full_json
+    val _ = write_outline ()
     val _ = List.app remove_generated retired_outputs
     val _ =
       let
