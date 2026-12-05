@@ -42,13 +42,13 @@ In `VerifiedTheorems` (`program/verified_theorems.ML`), every entry is classifie
 
 ### Summary by Mathematical Domain
 
-1. **Propositional, First-Order, and Classical Logic (`thm_01_a01` .. `thm_20_exists_intro`)**:
+1. **Propositional, First-Order, and Classical Logic (`thm_01_A01` .. `thm_20_exists_intro`)**:
    - `20` `Derived` constructive and classical combinators (`thm_a01` through `thm_a12`, `thm_identity`, `thm_modus_ponens`, `thm_transitivity`, `thm_and_comm`, `thm_contraposition`, `thm_d01`, `thm_forall_inst`, `thm_exists_intro`), plus explicit eta-reduction equivalence witnesses (`thm_03_A03_eta`, `thm_03_A03_eta_equiv`).
 2. **Foundational Class Theory, Subclasses, and Dunaev Pairs (`thm_21_def_isSet` .. `thm_36_def_relational_func`)**:
    - `8` `Definitional` records (`def_is_set`, `def_is_proper`, `def_empty_set`, `def_universal_class`, `def_subclass`, `def_ord`, `def_dunaev_opair`, `def_relational_func`), `5` `Axiomatic` records (`axm_extensionality`, `axm_heredity`, `axm_exponent`, `axm_regularity`, `axm_global_choice`), and `3` `Derived` theorems (`thm_emptyset_is_subclass`, `thm_subset_refl`, `thm_subset_trans`).
 3. **Peano Arithmetic, Ordinals, Omega, Cardinals, and Tarski Universes (`thm_37_zero_is_nat` .. `thm_55_tarski_axm`)**:
    - `2` `Definitional` records (`def_omega`, `def_is_card`), `2` `Axiomatic` records (`axm_omega_set`, `axm_tarski_universes`), and `15` `Derived` theorems (`thm_zero_is_nat`, `thm_succ_preserves_nat`, `thm_zero_not_succ`, `thm_succ_injective`, `thm_add_zero_left`, `thm_mathematical_induction`, `thm_v_ind`, `thm_omega_ind`, `thm_tr_omega`, `thm_ord_omega`, `thm_omega_in_on`, `thm_on_ind`, `thm_omega_card`, `thm_on_card`, `thm_v_not_card`).
-4. **Boolean Class Algebra, Russell Paradox, Dunaev Pair Injectivity, and Dependent Model Theory (`def_56_binary_union` .. `thm_100_inter_subset_both`)**:
+4. **Boolean Class Algebra, Russell Paradox, Dunaev Pair Injectivity, and Dependent Model Theory (`thm_56_binary_union_def` .. `thm_100_inter_subset_both`)**:
    - `6` `Definitional` records (`def_binary_union`, `def_binary_inter`, `def_unary_union`, `def_unary_inter`, `def_singleton`, `def_upair`) and `39` `Derived` theorems:
      - `thm_62_russell_class_not_set`: Constructive refutation of `Set(R)` for Russell's class via diagonalization.
      - `thm_63_dunaev_tagged_pair_proj` & `thm_64_dunaev_pair_injectivity`: Projections and injectivity of Dunaev tagged ordered pairs `[A, B]_D` on arbitrary classes without Kuratowski `SetSort` restrictions.
