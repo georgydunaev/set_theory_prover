@@ -11,6 +11,7 @@ tests/test_hol_definitions.py — Verification Suite for:
 """
 
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -136,7 +137,7 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                params = [LVariable_id vA, LVariable_id vB],
                extra_bound = [],
                lhs = fn [A, _] => EInject (HPTrans A) | _ => Top,
-               rhs = fn [A, _] => (fn _ => EInject (HP (TpSet A))) | _ => (fn _ => Top)
+               rhs = fn [A, _] => (fn _ => Set A) | _ => (fn _ => Top)
              }
            in false end)
           handle KernelDefinitions.KernelDefinitionError _ => true;
@@ -148,11 +149,11 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                params = [LVariable_id vx],
                extra_bound = [LVariable_id vy],
                lhs = fn [x] => EInject (HP (TpSymbol ("RussellPred", false, [EInject (HLO (VClass x))]))) | _ => Top,
-               rhs = fn [x] => (fn [lvy as LVariable_id vy_var] =>
+               rhs = fn [x] => (fn [LVariable_id vy_var] =>
                  EInject (HP (TpNeg (EInject (HP (TpIn (
                    x,
-                   EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
-                     lvy,
+                   EInject (HC (CpKappa (Fm_TyBound_id (TyBound_id (
+                     TyVariable_id (vy_var, TClass),
                      EInject (HP (TpSymbol ("RussellPred", false, [EInject (HLO (VClass (EVar vy_var)))])))
                    )))))
                  ))))))) | _ => (fn _ => Top)
@@ -168,9 +169,9 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
                params = [],
                extra_bound = [LVariable_id vx],
                lhs = fn _ => bad_c,
-               rhs = fn _ => (fn [lvx] =>
-                 EInject (HC (CpKappa (Fm_LBound_id (LBound_id (
-                   lvx,
+               rhs = fn _ => (fn [LVariable_id vx_var] =>
+                 EInject (HC (CpKappa (Fm_TyBound_id (TyBound_id (
+                   TyVariable_id (vx_var, TClass),
                    EInject (HP (TpSymbol ("SomePred", false, [EInject (HLO (VClass bad_c))])))
                  ))))))
              }
@@ -238,8 +239,14 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         # the generated reports (AGENTS.md section 1).
         self.assertRegex(proc.stdout, r"KERNEL_DEF_COUNT=[1-9][0-9]*")
         self.assertIn("KERNEL_REJECTIONS_OK", proc.stdout)
-        self.assertIn("STEP0_STEP1_THM_COUNT=45", proc.stdout)
-        self.assertIn("ALL_UNIVERSE_V_KAPPA_THM_COUNT=45", proc.stdout)
+        # [WHY] #8189: no fixed count (theorems were added; counts live in the generated reports).
+        # Theorems are never deleted, so 45 is a floor, and the two lists must stay equal.
+        m01 = re.search(r"STEP0_STEP1_THM_COUNT=(\d+)", proc.stdout)
+        mall = re.search(r"ALL_UNIVERSE_V_KAPPA_THM_COUNT=(\d+)", proc.stdout)
+        self.assertIsNotNone(m01)
+        self.assertIsNotNone(mall)
+        self.assertGreaterEqual(int(m01.group(1)), 45)
+        self.assertEqual(int(m01.group(1)), int(mall.group(1)))
         for expected_kdef in [
             "DefUniversalClass",
             "DefSubclass",

@@ -122,14 +122,10 @@ class TestNBGQuotients(unittest.TestCase):
                 timeout=25,
                 cwd=REPO_DIR,
             )
-            if thm in {"proofCanonProjIsClassMap", "proofCanonProjIsClassSurj", "proofInducedMapIsClassMap"}:
-                self.assertNotEqual(res.returncode, 0, thm)
-                self.assertIn("MKTD2 kernel rejected", res.stderr)
-                self.assertIn("Type mismatch", res.stderr)
-                self.assertNotIn("[VERIFIED]", res.stdout)
-            else:
-                self.assertEqual(res.returncode, 0, f"CLI verification failed for {thm}:\n{res.stdout}\n{res.stderr}")
-                self.assertIn("subject reduction: PASS", res.stdout)
+            # [WHY] #8189 (2026-12-05): the three class-map proofs, once rejected with a type
+            # mismatch, now check with explicit sethood hypotheses; every listed proof must verify.
+            self.assertEqual(res.returncode, 0, f"CLI verification failed for {thm}:\n{res.stdout}\n{res.stderr}")
+            self.assertIn("subject reduction: PASS", res.stdout)
 
     def test_obelisk_cli_catalog_listing(self):
         res = subprocess.run(

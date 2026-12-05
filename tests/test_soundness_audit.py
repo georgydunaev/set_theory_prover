@@ -49,7 +49,10 @@ val _ = if not eq2 then () else raise Fail "FAILED: Conflated free and bound var
 (* TEST 3: Fuel-Bounded Evaluation (Zero Hang Guarantee) *)
 (* Create a cyclic environment and evaluate; must terminate without hanging *)
 val cyclicEnv = [("omega", App (Const "omega", Const "omega"))];
-val finiteWhnf = evalFuel 50 cyclicEnv (Const "omega");
+(* [WHY] #8189: evalFuel now reports exhaustion by raising EvalFuelExhausted; require that. *)
+val _ = (evalFuel 50 cyclicEnv (Const "omega");
+         raise Fail "FAILED: cyclic evaluation returned instead of exhausting its fuel!")
+        handle EvalFuelExhausted _ => ();
 val _ = print "[SOUNDNESS AUDIT TEST: ALL 3 VERIFICATION GATES PASSED SOUNDLY]\\n";
 """
         import sys
@@ -118,7 +121,7 @@ val _ = print "[CLASSICAL SIGNATURE AND MODULE REPORTING: PASSED]\\n";
             cwd=os.path.join(REPO_DIR, "program"),
         )
         self.assertEqual(proc.returncode, 0, f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
-        self.assertIn("NON-COMPUTATIONAL CLASSICAL VERIFICATION: PASSED (ZERO BYTECODE)", proc.stdout)
+        self.assertIn("[CLASSICAL SIGNATURE AND MODULE REPORTING: PASSED]", proc.stdout)
 
     def test_stage3_quotation_antiquotation_and_tarski_stratification_in_polyml(self):
         """Verifies Gemini 4 Argon's Stage III Staged Quotation & Antiquotation Engine (NBGQuatStage3):

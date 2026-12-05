@@ -23,6 +23,7 @@
 #  4g. proof-term slice (tests/sml_slices/slice_k_proof_terms.ML)
 #  4h/4i. regressions of the external soundness report 2026-11-28 (slices l, m)
 #  4j. second soundness audit 2026-11-28: attacks of the same kinds (slice n)
+#  5j. formerly ungated quick unit tests (#8189); step 7 (--full) runs the slow ones
 # Full mode additionally loads program/newchecker/all.ML (every MKTD1 entry and proof; it runs
 # EntryProofs.check_all, which checks the proof term of every catalog entry).
 #
@@ -339,6 +340,34 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_side_condition_eva
 step "5i. archived commented blocks preserved (#8188)"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_commented_blocks_audit.py > "${TMP}/cblocks.log" 2>&1; then ok; else bad "${TMP}/cblocks.log"; fi
 
+# [WHY] #8189: tests that ran outside every gate and broke unnoticed (stale constructors, load
+# lists, counts). Fast ones run here; slow ones in step 7 (--full). Tests that cannot be gated
+# here are listed with the reason in PROJECT.dev.md ("Tests outside the gate").
+# Never drop a test from these lists to get past a failure; fix it or ask the operator.
+FAST_TESTS="test_cakeml_compatibility test_cakeml_subset test_cli_process test_dunaev_pairs_algebra
+  test_lcf_kernel_soundness test_mk_comprehension_quantifier_bounds test_nbg_advanced_programs
+  test_nbg_choice_theorems test_nbg_compiler test_nbg_functions test_nbg_kernel_soundness_bounds
+  test_nbg_limitation_of_size test_nbg_ordinal_properties test_nbg_power_theorems test_nbg_quat_ext
+  test_nbg_regularity test_nbg_set_algebra test_ordinal_theorems test_report_consistency
+  test_run_ml_safe test_soundness_audit test_two_variants_and_bridge test_verified_theorems"
+SLOW_TESTS="test_hol_definitions test_nbg_function_spaces test_nbg_orders test_nbg_ordinal_arithmetic
+  test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_obelisk_cli
+  test_true_vs_false_mk_statements"
+run_tests() {  # run_tests <log> <test>...: every test must pass; the log names the failures
+  local log="$1" t rc=0; shift
+  : > "${log}"
+  for t in "$@"; do
+    if ! (cd "${REPO}" && timeout 600 python3 -B -m unittest discover -s tests -p "${t}.py" > "${TMP}/${t}.log" 2>&1); then
+      rc=1; { echo "== ${t}: FAILED"; tail -20 "${TMP}/${t}.log"; } >> "${log}"
+    fi
+  done
+  return "${rc}"
+}
+
+step "5j. formerly ungated quick tests (#8189)"
+# shellcheck disable=SC2086
+if run_tests "${TMP}/fasttests.log" ${FAST_TESTS}; then ok; else bad "${TMP}/fasttests.log"; fi
+
 # full mode: whole MKTD1 entry registry
 if [ "${MODE}" = "--full" ]; then
   step "6. MKTD1 full library and guarded definition proofs (slow)"
@@ -351,6 +380,9 @@ SML
      && grep -q "^structure NewChecker" "${TMP}/all.log" \
      && all_passed slice_t "${TMP}/all.log" \
      && grep -q "^guarded_definitions example: passed" "${TMP}/all.log"; then ok; else bad "${TMP}/all.log"; fi
+  step "7. formerly ungated slow tests (#8189)"
+  # shellcheck disable=SC2086
+  if run_tests "${TMP}/slowtests.log" ${SLOW_TESTS}; then ok; else bad "${TMP}/slowtests.log"; fi
 fi
 
 if [ "${FAILED}" -eq 0 ]; then

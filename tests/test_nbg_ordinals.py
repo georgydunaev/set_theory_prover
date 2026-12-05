@@ -103,7 +103,6 @@ class TestNBGOrdinals(unittest.TestCase):
             "proofTransfiniteRecUniqueness",
         ]
         unsupported = {
-            "proofEmptyIsOrdinal": "Type mismatch",
             "proofSuccPreservesOrdinal": "Application of non-function type",
             "proofOrdinalElementIsOrdinal": "Application of non-function type",
             "proofOrdinalInterIsOrdinal": "Application of non-function type",

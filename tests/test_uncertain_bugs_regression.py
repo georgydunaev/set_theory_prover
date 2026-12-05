@@ -324,7 +324,11 @@ val _ = print ("DPR2_STR=" ^ s_dpr2 ^ "\\n");
 val old_dir = OS.FileSys.getDir ();
 val _ = OS.FileSys.chDir "{REPO_ROOT / 'program'}";
 val _ = PolyML.use "../archive/DEPRECATED/demo_newchecker.ML";
+(* main_DEMO reads its own source by bare name (copyContentBetweenMarkers) *)
+val _ = OS.FileSys.chDir "{REPO_ROOT / 'archive' / 'DEPRECATED'}";
 val _ = main_DEMO ();
+(* main_DEMO writes CONTENT.ML next to its source; do not leave it in the repository *)
+val _ = OS.FileSys.remove "CONTENT.ML" handle OS.SysErr _ => ();
 val _ = OS.FileSys.chDir old_dir;
 val _ = print "DEMO_NEWCHECKER_OK\\n";
 """

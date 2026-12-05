@@ -536,6 +536,8 @@ def cmd_theorem(
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_parser.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_eval.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_typechecker.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_computation.ML'))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'odl_module.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'obelisk_compiler.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'verified_theorems.ML'))};
     open DependentSyntax;
@@ -666,6 +668,8 @@ def cmd_compile(
         PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_parser.ML'))};
         PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_eval.ML'))};
         PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_typechecker.ML'))};
+        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_computation.ML'))};
+        PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'odl_module.ML'))};
         PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'obelisk_compiler.ML'))};
         val input = TextIO.openIn {sml_string(abs_path)};
         val source = TextIO.inputAll input handle e => (TextIO.closeIn input; raise e);

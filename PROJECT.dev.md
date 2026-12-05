@@ -18,11 +18,18 @@ large Poly/ML jobs at once (4 GiB container limit).
 | Regenerate the evidence register (docs/EVIDENCE_REGISTER.txt, #8125) | `python3 tools/evidence_register.py` (`--check` in the gate) | <1 s |
 | Regenerate the MKTD2 axiom footprint | `poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null` | <1 min |
 | Build the model articles `docs/models/mktd{1,2}_model.tex`; `--publish` copies the PDFs to `../obeliskproofassistant.github.io/articles/`; `--lean` also builds the Lean aid `formal/lean/` | `bash tools/build_models.sh [--publish] [--lean]` | <1 min |
-| Optional Python tests (not part of the gate; each drives Poly/ML, run one at a time) | `python3 -m unittest tests/test_<name>.py` | seconds to ~4 min each |
+| One Python test (each drives Poly/ML, run one at a time); every test is in the gate except those under "Tests outside the gate" | `python3 -m unittest tests/test_<name>.py` | seconds to ~4 min each |
 | Check that the book, both sites and these docs name entries, numbers and statuses as the generated report does (run after regeneration) | `python3 tools/check_references.py` | seconds |
 | Check website links after regeneration | `python3 ../obeliskproofassistant.github.io/tools/check_html_links.py` | <1 min |
 
 After regenerating, commit the website repository separately.
+
+**Tests outside the gate** (#8189, 2026-12-05). Every `tests/test_*.py` runs in
+`tools/verify_kernels.sh` (its own step, step 5j, or step 7 in `--full`), except:
+- `test_sml_modules.py`: compiles slices with `polyc`, which needs `gcc`; this container has none.
+  Run it where `gcc` is installed.
+- `test_uncertain_bugs_regression.py`: `test_metalogical_laws_and_verified_theorems` expects the
+  quoted-sequent display of D1 (`docs/PLAN_7_QUOTED_SEQUENT.md`); the test joins the gate with D1.
 
 **Do not wait for regeneration** (operator, 2026-12-03). At the end of a task, commit, push,
 start `tools/regen_site_detached.sh` and finish the report; check `--status` at the start of the
