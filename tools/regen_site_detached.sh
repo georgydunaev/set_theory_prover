@@ -232,7 +232,7 @@ status "RUNNING export on ${SHORT}${EXPORT_ENV:+ (kernel pass after the gate)}"
 
 status "RUNNING checks"
 CHECKS=ok
-python3 "${S}/tools/check_references.py" --quiet || CHECKS="references flagged"
+python3 "${S}/tools/check_references.py" --quiet ${EXPORT_ENV:+--just-exported} || CHECKS="references flagged"
 python3 "${T}/obeliskproofassistant.github.io/tools/check_html_links.py" || CHECKS="${CHECKS}; links flagged"
 OTHER="$(git -C "${S}" status --porcelain)"
 [ -n "${OTHER}" ] && echo "${OTHER}" > "${RUN}/other_changes.txt"

@@ -21,7 +21,7 @@ Checks, for every file scanned:
      conclusion, holds a letter stored @Fm in an entry's kernel_ast_unicode: every slot holds an
      object of type Fm, so a letter there is stored @Fm.Expression.
 
-Usage:  python3 tools/check_references.py [--quiet]      exit 1 if anything is flagged
+Usage:  python3 tools/check_references.py [--quiet] [--just-exported]   exit 1 if anything is flagged
 """
 import json
 import os
@@ -210,13 +210,20 @@ def check_report_slots(es):
 
 def main():
     quiet = "--quiet" in sys.argv
+    # [WHY] --just-exported: tools/regen_site_detached.sh has exported the report from this clean
+    # checkout moments ago, before the gate (publish first), so no KERNEL_PASS.json exists yet.
+    just_exported = "--just-exported" in sys.argv
     # Names/statuses alone cannot detect an old formula with the same identifier.
     try:
-        stamp = read_json(Path(DB).parent / "KERNEL_PASS.json")
         current = snapshot(Path(WS) / "set_theory_prover")
-        if (stamp.get("schema") != SCHEMA or stamp.get("dirty") is not False
-                or current["dirty"] or any(stamp.get(k) != v for k, v in current.items())):
-            raise ValueError("generated report does not match current source revision and bytes")
+        if just_exported:
+            if current["dirty"]:
+                raise ValueError("verification sources have uncommitted changes")
+        else:
+            stamp = read_json(Path(DB).parent / "KERNEL_PASS.json")
+            if (stamp.get("schema") != SCHEMA or stamp.get("dirty") is not False
+                    or current["dirty"] or any(stamp.get(k) != v for k, v in current.items())):
+                raise ValueError("generated report does not match current source revision and bytes")
     except (OSError, ValueError) as exc:
         print("Report freshness: %s; run the kernel gate and SML exporter." % exc)
         return 1
