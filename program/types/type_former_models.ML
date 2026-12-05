@@ -24,8 +24,8 @@
                                     /\ forall b. b in B(a) -> f(b) in X) -> (a, f) in X
     WType(B)     = { w | forall X. WClosed(B, X) -> w in X }     (least WClosed class; like 3.56 omega)
 
-  Not here (separate tickets): W recursion with its computation rule (needs founded class
-  recursion beyond On), Replacement, and size theorems (Sigma(B), Pi(B) are sets when the data are).
+  Set-image bounds, dependent sum/product sethood and abstraction for a set domain are in
+  set_images.ML. W recursion with its computation rule still needs founded class recursion.
 **)
 
 structure TypeFormerModels =

@@ -23,9 +23,12 @@ contained in the intersection defining |I|. Widening the codomain of an
 injection from |V| to |X| would produce an injection into |I|, contradicting
 SizeLimAx for I. This argument also covers an empty family of ordinal bounds.
 
-For X = Image(F,I), each y in X has a preimage in I. Select one by epsilon.
-For any injection j from I into a set ordinal, map y to j of that chosen
-preimage. Functionality of F makes the resulting map injective. The remaining
-kernel work is to construct that graph, check all function, domain and image
-guards, and apply 3.126. This route avoids the cardinal-order axiom used by
-the earlier proposed proof. A bounded restriction graph needs its own proof.
+Entry 3.127 implements the preimage construction. The ordinal injection is
+applied to one epsilon-selected preimage of each value. The proof constructs
+its graph, derives its domain, range and functionality, and applies 3.126.
+The image formula also covers empty domains, empty values and proper class
+graphs. Entry 3.128 proves that restriction of a class function to any set
+is a set graph. Entry 3.129 applies the same size bound to the first projections
+of the members of any set graph, proving its domain is a set. No graph
+existence, cardinal-order extension or primitive Replacement rule is required.
+Local mathematical implementation complete. Remote tracker state unverified.

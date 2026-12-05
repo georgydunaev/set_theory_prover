@@ -297,7 +297,7 @@ PowSetAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML, omega_cardinal.ML, universe_definitions.ML
+  Library: entry_proofs.ML, omega_cardinal.ML, set_images.ML, universe_definitions.ML
 LeftInSoundAx  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.eqSubst
   Recheck: none yet
@@ -315,7 +315,7 @@ HeredityAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: entry_proofs.ML, omega_cardinal.ML, type_former_models.ML, union_from_tarski.ML, universe_definitions.ML
+  Library: entry_proofs.ML, omega_cardinal.ML, set_images.ML, type_former_models.ML, union_from_tarski.ML, universe_definitions.ML
 SizeLimAx  [core]
   Lean:    none yet
   Recheck: none yet
@@ -333,7 +333,7 @@ EpsChoiceAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entries.ML, entry_proofs.ML
+  Library: entries.ML, entry_proofs.ML, set_images.ML
 CardLessOrderAx  [extension: Cardinal order axiom]
   Lean:    none yet
   Recheck: none yet
@@ -351,7 +351,7 @@ BinderDef  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, y
-  Library: entries.ML, entry_proofs.ML, eq_subst.ML, omega_cardinal.ML, type_former_models.ML
+  Library: entries.ML, entry_proofs.ML, eq_subst.ML, omega_cardinal.ML, set_images.ML, type_former_models.ML
 IfDef  [core]
   Lean:    none yet
   Recheck: none yet

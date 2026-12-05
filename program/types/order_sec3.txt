@@ -124,3 +124,9 @@ thm_class_function_agreement
 thm_approx_coherence_on_overlap
 thm_recursion_graph_unique
 thm_set_by_ordinal_injection_bounds
+thm_set_image
+thm_set_restriction
+thm_set_domain
+thm_dependent_type_sizes
+thm_operation_lambda
+thm_empty_recursion_approximation

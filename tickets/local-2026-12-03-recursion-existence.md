@@ -19,3 +19,8 @@ Entries 3.124 and 3.125 discharge graph agreement and prove coherence on the
 overlap and graph uniqueness for any two solutions with domain On. The open
 existence proof must construct a set approximation on each ordinal domain,
 collect earlier stages at limits, and prove that the union graph has domain On.
+
+Entry 3.132 constructs the zero approximation for an arbitrary generator.
+Entries 3.127–3.129 provide the set-image, restriction and domain lemmas needed
+for collection. Successor extension, limit coherence of the union, and the
+construction of the global solution still require kernel derivations.

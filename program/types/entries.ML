@@ -843,7 +843,7 @@ fun dependent_product_lambda_thm_entry () : Entry =
   field_title       = "Lambda abstraction into Pi(B) and beta: introduction and computation of the Pi-type",
   field_yty         = YThm,
   field_data        = DFm (dependent_product_lambda_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_pi_lambda. The abstraction of a set graph t is t " ^ gIntersection ^ " Sigma(B): it is a set (3.12 axm_heredity, as a subclass of t), it lies in Sigma(B), and it keeps exactly one value for each x in Dom(B). Beta: both (t " ^ gIntersection ^ " Sigma(B))(x) and t(x) equal the unique y (thm_evaluation_at_unique_pair). The graph t is given as a set; building it from an operation on Dom(B) needs Replacement, which is not yet a library theorem."),
+  field_opt_comment = SOME ("Kernel proof thm_pi_lambda. The abstraction of a set graph t is t " ^ gIntersection ^ " Sigma(B): it is a set (3.12 axm_heredity, as a subclass of t), it lies in Sigma(B), and it keeps exactly one value for each x in Dom(B). Beta: both (t " ^ gIntersection ^ " Sigma(B))(x) and t(x) equal the unique y (thm_evaluation_at_unique_pair). Here the graph t is given as a set. Entry 3.131 constructs an abstraction directly from a typed operation on a set of indices."),
   field_cmd         = Unit_id
 };
 
@@ -1980,6 +1980,12 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_approx_coherence_on_overlap", checked_class_law "Coherence of ordinal approximations on their common domain" thm_approx_coherence_on_overlap),
   ("thm_recursion_graph_unique", checked_class_law "Uniqueness of a class recursion graph on the ordinals" thm_recursion_graph_unique),
   ("thm_set_by_ordinal_injection_bounds", checked_class_law "Sethood from ordinal injection bounds" thm_set_by_ordinal_injection_bounds),
+  ("thm_set_image", checked_class_law "Set images under class evaluation" thm_set_image),
+  ("thm_set_restriction", checked_class_law "Restricting a class function to a set" thm_set_restriction),
+  ("thm_set_domain", checked_class_law "Domain of a set of graph entries" thm_set_domain),
+  ("thm_dependent_type_sizes", checked_class_law "Sethood of dependent sums and products" thm_dependent_type_sizes),
+  ("thm_operation_lambda", checked_class_law "Abstraction of a typed operation on a set domain" thm_operation_lambda),
+  ("thm_empty_recursion_approximation", checked_class_law "The empty recursion approximation" thm_empty_recursion_approximation),
   ("thm_union",                     union_thm_entry),
   ("rul_omnis",                     omnis_rul_entry),
   ("axm_global_choice",              global_choice_rul_entry),

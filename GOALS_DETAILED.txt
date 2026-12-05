@@ -192,7 +192,7 @@ of definitions", ASTRA-04). The reflective principles are justified on paper und
 exist only as syntax. Since 2026-12-03 the models of dependent types are named classes with
 their rules as kernel theorems (Sigma, Pi, function space, W-type: entries def_dependent_sum to
 thm_w_type_inversion, types/type_former_models.ML); still missing there: W recursion (#8126) and
-Replacement with the sethood of Sigma(B), Pi(B) (#8127).
+The set-image theorem, sethood of Sigma(B) and Pi(B), and abstraction on a set domain are in 3.127–3.131 (#8127).
 
 Next steps, in order. The general argument for definitions (one piece of work justifies every
 kind-D item at once); the translations for the let and substitution constructs, the

@@ -2671,6 +2671,8 @@ val _ = CheckSelection.useIfNeeded "types/unordered_set_pair.ML";
 val _ = CheckSelection.useIfNeeded "types/omega_cardinal.ML";
 val _ = CheckSelection.useIfNeeded "types/family_models.ML";
 val _ = CheckSelection.useIfNeeded "types/type_former_models.ML";
+val _ = CheckSelection.useIfNeeded "types/set_images.ML";
+val _ = CheckSelection.useIfNeeded "types/empty_recursion_approximation.ML";
 val _ = CheckSelection.useIfNeeded "types/def_generators_apply.ML";
 val _ = CheckSelection.useIfNeeded "types/former_definition_names.ML";
 

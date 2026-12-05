@@ -84,6 +84,12 @@ struct
     | "thm_approx_coherence_on_overlap" => SOME thm_approx_coherence_on_overlap
     | "thm_recursion_graph_unique" => SOME thm_recursion_graph_unique
     | "thm_set_by_ordinal_injection_bounds" => SOME thm_set_by_ordinal_injection_bounds
+    | "thm_set_image" => SOME thm_set_image
+    | "thm_set_restriction" => SOME thm_set_restriction
+    | "thm_set_domain" => SOME thm_set_domain
+    | "thm_dependent_type_sizes" => SOME thm_dependent_type_sizes
+    | "thm_operation_lambda" => SOME thm_operation_lambda
+    | "thm_empty_recursion_approximation" => SOME thm_empty_recursion_approximation
     | "thm_union"                     => SOME thm_union_set_from_tarski
     | "thm_simple_conditional"         => SOME TypeConditionals.thm_simple
     | "thm_dependent_conditional"      => SOME TypeConditionals.thm_dependent

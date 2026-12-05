@@ -479,3 +479,21 @@ Two class functions with domain On that satisfy the same recursion equation have
 
 @ thm_set_by_ordinal_injection_bounds | 3.126
 Suppose I is a set. If X injects into every set ordinal into which I injects, then X is a set.
+
+@ thm_set_image | 3.127
+The image of a set under class evaluation is a set. Every member of the image has a chosen preimage in the original set.
+
+@ thm_set_restriction | 3.128
+Restricting a class function to a set of arguments produces a set graph.
+
+@ thm_set_domain | 3.129
+The domain of a set of graph entries is a set. No functionality hypothesis is required.
+
+@ thm_dependent_type_sizes | 3.130
+If the indices form a set and each indexed fibre is a set, then the dependent sum and the dependent product are sets.
+
+@ thm_operation_lambda | 3.131
+An operation with values in the indicated fibres on a set of indices is represented there by a member of the dependent product.
+
+@ thm_empty_recursion_approximation | 3.132
+For every generator the empty graph is a recursion approximation and has empty domain.
