@@ -223,7 +223,7 @@ SHORT="${SRC}"
 
 # [WHY] Operator 2026-12-05: generated pages are published as fast as possible, regardless of
 # the tests; the gate runs afterwards (or alongside, with >= 8 GiB) and gives the final status:
-# "PASS" or "PUBLISHED ..., gate FAIL" (to be fixed by a follow-up commit at once).
+# "PASS" or "PUBLISHED ..., checks: ... / gate FAIL" (published either way; each failure is a task).
 # [WHY] #8189: --full also runs the slow unit tests (step 7, about 9 min) after the full load.
 # [WHY] 2026-12-05: a --full gate ran out of 30 min in step 7 (run 20261205-152531, "Terminated").
 GATE_LIMIT=900; [ "${MODE}" = "--full" ] && GATE_LIMIT=2700
@@ -261,7 +261,11 @@ python3 "${S}/tools/check_references.py" --quiet ${EXPORT_ENV:+--just-exported} 
 python3 "${T}/obeliskproofassistant.github.io/tools/check_html_links.py" || CHECKS="${CHECKS}; links flagged"
 OTHER="$(git -C "${S}" status --porcelain)"
 [ -n "${OTHER}" ] && echo "${OTHER}" > "${RUN}/other_changes.txt"
-[ "${CHECKS}" = ok ] || fail_publish "checks: ${CHECKS} (nothing committed)"
+# [WHY] Operator 2026-12-05: successful tests are not a requirement for generating, committing
+# or publishing; they are a source of new tasks. The checks still run and are reported in the
+# final status ("checks: ..."), but the generated files are published regardless.
+FINDINGS=""
+[ "${CHECKS}" = ok ] || FINDINGS=", checks: ${CHECKS}"
 
 status "RUNNING commit"
 MSG="Regenerate site from set_theory_prover ${SHORT} (${SUBJECT})"
@@ -302,5 +306,6 @@ if [ -n "${GATE_OK}" ] && [ -n "${EXPORT_ENV}" ]; then
     EXTRA="${EXTRA} (kernel pass not valid after the gate; KERNEL_PASS.json not published)"
   fi
 fi
-[ -n "${GATE_OK}" ] || finish "PUBLISHED ${SHORT}:${COMMITTED:- nothing to commit}, gate FAIL: $(grep -E 'FAIL$' "${RUN}/log.txt" | grep -oE '^[0-9]+[a-z]*' | tr '\n' ' ')" 1
+[ -n "${GATE_OK}" ] || finish "PUBLISHED ${SHORT}:${COMMITTED:- nothing to commit}${FINDINGS}, gate FAIL: $(grep -E 'FAIL$' "${RUN}/log.txt" | grep -oE '^[0-9]+[a-z]*' | tr '\n' ' ')" 1
+[ -z "${FINDINGS}" ] || finish "PUBLISHED ${SHORT}:${COMMITTED:- nothing to commit}${FINDINGS}, gate PASS${EXTRA}" 1
 finish "PASS ${SHORT}:${COMMITTED:- nothing to commit}${EXTRA}" 0
