@@ -359,20 +359,66 @@ Every axiom of Section~\ref{sec:axioms} must be true in $M$. Then $\F=\mathrm{Th
 of statements that hold in $M$, is a complete extension of $\T$ that is not recursively
 axiomatisable.
 
-\paragraph{Well-definedness remains an obligation.}
-The clauses above specify intended meanings, not a completed recursive
-construction of truth. Syntax denoted by an expression need not be a strict
-syntactic subexpression of that expression. A well-founded semantic dependency
-relation for $\Holds$, evaluation and decoding must be exhibited before
-structural recursion can justify these clauses.
-The implementation also has typed binders and reflective schemata involving
-syntax sorts; they cannot be dismissed by saying that no binder ranges over
-expressions. Object-level restrictions on comprehension and instantiation
-block specified constructions, but alone are not a proof of semantic
-well-foundedness. The interpretation of every admitted reflective schema,
-and of any partial or default decoding operation, remains part of the
-admissibility and soundness audit. No self-applicable truth predicate is
-assumed to have been constructed here.
+\paragraph{Well-definedness: a construction under restriction R.}
+The clauses above are circular as they stand: an expression of syntax sort need not denote a
+subtree of itself, and a variable of syntax sort may be assigned a tree that again contains
+$\Holds$ or $\mathsf{eval}$. The following construction removes the circularity under one
+restriction on assignments and instances (GitLab \#8161).
+
+\emph{Restriction R.} A variable of a syntax sort $\Expr{s}$ ranges over \emph{object-level}
+trees ($\Fm_0$ and the object-level class terms of the subsection ``Object-level and reflective formulas''), and an
+instance $o$ of such a variable in $\mathsf{ForaL}$/$\mathsf{ExisR}$ must denote an object-level
+tree; a sufficient syntactic condition is that $o$ is a variable or a quotation $\q{e}$ with $e$
+object-level. Variables of sort $\mathsf{Bool}$ range over $\{0,1\}$ and need no restriction: a
+reflective formula has a truth value like any other.
+
+\emph{Stage 1.} For object-level trees, the value under an assignment is Tarski's truth and
+denotation in $M$, defined by structural recursion; for the structure of item~2 below this is a
+definition in ZFC, because the classes form the set $\mathcal P(V_\kappa)$.
+
+\emph{Stage 2.} Let $m(e)$ count the nodes $\Holds$, $\mathsf{eval}$, antiquotation,
+$\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FV}$, $\mathsf{CtxFV}$, $\mathsf{Enc}$
+in $e$, including those inside quotations. Under R, the tree denoted by an expression $u$ of
+syntax sort is the literal tree of $u$'s quotations with object-level trees spliced in for
+antiquoted variables; splicing adds no counted node and removes the antiquotation nodes, so the
+denoted tree $t$ satisfies $m(t)\le m(u)$. Define the value $V(e,\rho)$ by recursion on the pair
+$(m(e),|e|)$ in the lexicographic order, which is well founded:
+\begin{itemize}[nosep]
+\item connectives, quantifiers over classes or $\mathsf{Bool}$, comprehension, $\varepsilon$,
+ defined symbols: from the values of the immediate subexpressions (same $m$ or smaller, smaller
+ size); a quantifier over a syntax sort ranges over the object-level trees, by R;
+\item $\mathsf{eval}(u)$: $V(t,\rho)$ for the tree $t$ that $u$ denotes; $m(t)\le m(u)<m(\mathsf{eval}(u))$;
+\item $\Holds(\F,\Gamma\vdash\varphi)$: $1$ iff $\bigwedge\Gamma\to\varphi$ has value $1$ under
+ every R-assignment, for the denoted trees, whose $m$ is below $m$ of the $\Holds$ node;
+\item $\Holds(\T,S)$: derivability of the denoted statement in the calculus of $\T$, a property
+ of finite trees defined by recursion on derivations, which does not consult $V$;
+\item $\mathsf{FV}$, $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FFI}$, $\mathsf{Enc}$: syntactic
+ functions of the denoted trees (trees are finite and coded in $V_\omega$).
+\end{itemize}
+So, under R, every expression has a value, and $\F=\mathrm{Th}(M)$ is well defined.
+
+\emph{Without R it fails.} If a syntax variable $\psi$ may be assigned the tree
+$L=\neg\Holds(\F,[\,]\vdash\psi)$, the clause for $\Holds(\F,\cdot)$ makes the value of $L$
+depend on the values of all trees, $L$ among them; the recursion above has no measure to
+decrease, and whether some other semantics (a Kripke-style fixed point, for instance) suits
+the rules is open.
+
+\emph{Soundness of the reflective rules under R} (to be added to the induction of
+Section~\ref{sec:soundness-nonrefl}). First the non-reflective induction for derivations without
+$\mathsf{Omnis}$ and $\mathsf{Credo}$: every $\T$-derivable statement is valid. Then the full
+induction: $\mathsf{Omnis}$ from a derivation of $(\F,\Gamma\vdash\varphi)$ gives
+$\Holds(\F,\Gamma\vdash\varphi)=1$ by the induction hypothesis (validity is the $\Holds(\F)$
+clause), and from a derivation of $(\T,\Gamma\vdash\varphi)$ gives $\Holds(\T,\cdot)=1$ by the
+derivation itself; $\mathsf{Credo}$ takes $\Holds(S)=1$ to the validity of $S$, for $S$ about
+$\F$ by the clause and for $S$ about $\T$ by the first induction. The quantifier cases need R
+exactly where they assign the value of an instance to a syntax variable. The postulated
+schemata 3.22, 4.01--4.06, 5.01, 5.02 remain to be checked one by one against these clauses.
+
+\emph{Implementation.} The kernel enforces a different guard today
+(\code{quant\_inst\_guard} in \code{newchecker/07\_theorems.ML}: an object-level body takes no
+reflective class term); it does not yet enforce R for instances of syntax-sort variables
+(\code{VClass\_Expression}). Until it does, the construction covers the calculus with R, not
+the implemented one.
 
 \paragraph{The intended model.} $\F$ is the theory of one admissible structure $M$, fixed but
 arbitrary; informally, $M$ is the universe of classes that the axioms are meant to describe.
@@ -389,7 +435,8 @@ literal reading, so $\F$ contains $\Holds(\T,[\,]\vdash\bot)$ only if $\T$ reall
 \subsection{What is proved, and relative to what}\label{sec:relative}
 \begin{enumerate}
 \item \textbf{Soundness (non-reflective part written, Section~\ref{sec:soundness-nonrefl}; the
-reflective part remains, GitLab \#8161).} Every derivable statement holds in every admissible
+reflective part under restriction R in Section~\ref{sec:semantics}; R in the kernel and the
+postulated schemata remain, GitLab \#8161).} Every derivable statement holds in every admissible
 structure. The proof is an induction on derivations in an ordinary metatheory (ZFC is enough).
 Two cases are immediate from the definitions: a derivation in $\T$ is, by part 4, exactly what
 makes a statement about $\T$ hold; and $\mathsf{Omnis}$ and $\mathsf{Credo}$ are sound by the
