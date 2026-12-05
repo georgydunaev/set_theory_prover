@@ -464,3 +464,15 @@ If a statement has been derived in 𝘍 without the reflection rules and without
 
 @ def_description_binder | 3.121
 If exactly one class has a property, the description symbol names it; otherwise it names the empty class.
+
+@ thm_unordered_set_pair | 3.122
+If a and b are sets, their unordered pair is a set. A class belongs to it exactly when it equals a or b.
+
+@ thm_class_function_agreement | 3.123
+Two class functions with the same value at the first projection of an object agree on whether that object belongs to their graphs.
+
+@ thm_approx_coherence_on_overlap | 3.124
+Two set approximations for one generator have equal restrictions and equal values at each ordinal in both domains.
+
+@ thm_recursion_graph_unique | 3.125
+Two class functions with domain On that satisfy the same recursion equation have equal graphs.

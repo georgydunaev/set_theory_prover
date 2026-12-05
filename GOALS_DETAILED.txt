@@ -327,17 +327,18 @@ Generators read the libraries and never define mathematics. There is one impleme
 thing, one gate, and everything runs within the 4 GiB memory limit.
 
 Where we are (2026-12-05 review). tools/program_inventory.py and docs/PROGRAM_FILES.md
-now provide roles/loaders; its check reports incompleteness.ML loaded by nothing in this
-checkout. The old description of that file as a toy formula implementation is stale: the
-inventory describes an MKTD1 kernel functor. The loader gap remains to be resolved.
+identify all 57 top-level program modules and their loaders. The foundations library
+loads incompleteness.ML through CheckSelection.useIfNeeded.
 The symbol tables of the generators are already shared.
 
 How to tell it is achieved.
   - PROJECT.dev.md has a table in which every program/*.ML file has a role and a loader (a gate
     step, the export, or a documented experiment); files loaded by nothing are in archive/ and
     listed in docs/REMOVED_DOCUMENTS.md.
-  - The quick gate takes about a minute; the full gate and the export run with
-    poly --maxheap 3300.
+  - A selected theorem check provides local feedback. The standard gate runs the
+    bootstrap and regression checks. Full validation also checks the entire MKTD1
+    library and the slow regressions. Time each tier on the release host and retain
+    its logs. The full MKTD1 load and export use poly --maxheap 3300.
   - No string, table or function is defined twice (git grep when a file is touched; repeated
     strings become constants).
 

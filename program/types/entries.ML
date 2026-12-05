@@ -1473,6 +1473,24 @@ fun union_thm_entry () : Entry =
   field_cmd         = Unit_id
 };
 
+fun unordered_set_pair_entry () : Entry =
+{
+  field_title = "Sethood and members of an unordered pair",
+  field_yty = YThm,
+  field_data = DFm (thm_to_entry_fm thm_unordered_set_pair),
+  field_opt_comment = SOME "PairSetAx gives sethood. The definition of the unordered pair gives its members.",
+  field_cmd = Unit_id
+};
+
+fun checked_graph_law title witness () : Entry =
+{
+  field_title = title,
+  field_yty = YThm,
+  field_data = DFm (thm_to_entry_fm witness),
+  field_opt_comment = NONE,
+  field_cmd = Unit_id
+};
+
 fun tarski_axm_entry () : Entry =
 {
   field_title       = (
@@ -1957,6 +1975,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_transfinite_recursion_uniqueness", transfinite_recursion_uniqueness_thm_entry),
   ("thm_von_neumann_hierarchy_by_transfinite_recursion", von_neumann_hierarchy_by_recursion_thm_entry),
   ("def_power_class",                power_class_def_entry),
+  ("thm_unordered_set_pair", unordered_set_pair_entry),
+  ("thm_class_function_agreement", checked_graph_law "Membership agreement of class functions" thm_class_function_agreement),
+  ("thm_approx_coherence_on_overlap", checked_graph_law "Coherence of ordinal approximations on their common domain" thm_approx_coherence_on_overlap),
+  ("thm_recursion_graph_unique", checked_graph_law "Uniqueness of a class recursion graph on the ordinals" thm_recursion_graph_unique),
   ("thm_union",                     union_thm_entry),
   ("rul_omnis",                     omnis_rul_entry),
   ("axm_global_choice",              global_choice_rul_entry),

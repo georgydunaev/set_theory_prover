@@ -86,7 +86,7 @@ ROLES = {
     "hol_universe_definitions.ML": ("experiment", "HOL-style universe definitions"),
 }
 
-USE = re.compile(r'(?:PolyML\.use|\buse)\s*\(?\s*"([^"]+\.ML)"')
+USE = re.compile(r'(?:CheckSelection\.useIfNeeded|PolyML\.use|\buse)\s*\(?\s*"([^"]+\.ML)"')
 
 
 def strip_comments(s):

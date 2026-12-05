@@ -79,6 +79,10 @@ struct
       case ename of
       "thm_empty_set_is_subclass"        => SOME thm_emptyset_subclass_all
     | "axm_tarski_universes"           => SOME (Thm.TarskiAx ())
+    | "thm_unordered_set_pair" => SOME thm_unordered_set_pair
+    | "thm_class_function_agreement" => SOME thm_class_function_agreement
+    | "thm_approx_coherence_on_overlap" => SOME thm_approx_coherence_on_overlap
+    | "thm_recursion_graph_unique" => SOME thm_recursion_graph_unique
     | "thm_union"                     => SOME thm_union_set_from_tarski
     | "thm_simple_conditional"         => SOME TypeConditionals.thm_simple
     | "thm_dependent_conditional"      => SOME TypeConditionals.thm_dependent

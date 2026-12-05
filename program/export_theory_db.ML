@@ -45,6 +45,12 @@ val _ = if OS.FileSys.access (kernelPassDestination, []) then
           OS.FileSys.remove kernelPassDestination
         else ();
 
+val reportStart = OS.FileSys.tmpName ();
+fun reportCommand args =
+  if OS.Process.isSuccess (OS.Process.system ("python3 ../tools/kernel_pass.py " ^ args)) then ()
+  else raise Fail "Could not establish report provenance";
+val _ = reportCommand ("export-start " ^ kernelGateShellQuote reportStart);
+
 val _ = print "\n[STP EXPORT] ================================================================\n";
 val _ = print "[STP EXPORT] Stage 1: Exporting MKTD1-framework / MKTD1-system (MKTD1-prover) / MKTD1-theory Entity Database...\n";
 val _ = print "[STP EXPORT] ================================================================\n";
@@ -72,12 +78,16 @@ val _ = print "[STP EXPORT] Stage 2: Exporting MKTD2-framework / MKTD2-system (M
 val _ = print "[STP EXPORT] ================================================================\n";
 use "nbg_html_generator.ML";
 
+val _ = reportCommand ("record-reports " ^ kernelGateShellQuote reportStart ^ " " ^
+                       kernelGateShellQuote (OS.Path.dir kernelPassDestination));
+val _ = OS.FileSys.remove reportStart;
+
 (* [WHY] Recheck after generation: a source edit during export invalidates its
    certificate. A debugging bypass must never copy an earlier success stamp. *)
 val _ =
   if kernelGateBypassed then ()
   else if OS.Process.isSuccess (OS.Process.system
-    ("python3 ../tools/kernel_pass.py publish " ^ kernelGateShellQuote kernelPassDestination)) then ()
+    ("python3 ../tools/kernel_pass.py publish-reports " ^ kernelGateShellQuote kernelPassDestination)) then ()
   else
     (if OS.FileSys.access (kernelPassDestination, []) then
        OS.FileSys.remove kernelPassDestination

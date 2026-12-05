@@ -119,3 +119,7 @@ thm_w_type_inversion
 axm_global_choice
 rul_in_t
 def_description_binder
+thm_unordered_set_pair
+thm_class_function_agreement
+thm_approx_coherence_on_overlap
+thm_recursion_graph_unique

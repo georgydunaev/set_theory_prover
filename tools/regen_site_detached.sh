@@ -299,7 +299,7 @@ exec 8>&-
 if [ -n "${GATE_OK}" ] && [ -n "${EXPORT_ENV}" ]; then
   KP="${T}/obeliskproofassistant.github.io/generated/KERNEL_PASS.json"
   MSG="Kernel pass certificate for set_theory_prover ${SHORT}"
-  if (cd "${S}/program" && python3 ../tools/kernel_pass.py publish "${KP}"); then
+  if (cd "${S}/program" && python3 ../tools/kernel_pass.py publish-reports "${KP}"); then
     commit_push obeliskproofassistant.github.io generated/KERNEL_PASS.json \
       || EXTRA="${EXTRA} (KERNEL_PASS.json not pushed)"
   else

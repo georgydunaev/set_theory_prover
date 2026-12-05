@@ -327,7 +327,7 @@ PairSetAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: entries.ML, omega_cardinal.ML, universe_definitions.ML
+  Library: entries.ML, omega_cardinal.ML, universe_definitions.ML, unordered_set_pair.ML
 EpsChoiceAx  [core]
   Lean:    none yet
   Recheck: none yet

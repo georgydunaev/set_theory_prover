@@ -4,7 +4,7 @@
 # The local GitLab server has no CI runners, so this script is the gate to run before
 # committing kernel changes or regenerating obeliskproofassistant.github.io/generated/.
 #
-#   bash tools/verify_kernels.sh          # fast mode, about 1 minute (fits the 2-minute policy)
+#   bash tools/verify_kernels.sh          # standard gate, including bootstrap and regression checks
 #   bash tools/verify_kernels.sh --full   # + full MKTD1 load (about 6-7 min); run detached:
 #       nohup bash tools/verify_kernels.sh --full > /tmp/verify.log 2>&1 &
 #
@@ -52,8 +52,12 @@ if [ -z "${OBELISK_POLY_LOCK_HELD:-}" ] && [ -d /botworkspace/testing ] \
   exec 8>/botworkspace/testing/poly.lock
   flock -n 8 || { echo "The detached testing run is using Poly/ML (4 GiB limit); see bash tools/regen_site_detached.sh --status" >&2; exit 1; }
 fi
-TMP="$(mktemp -d)"
-trap 'rm -rf "${TMP}"' EXIT
+# Keep each invocation's diagnostics with its starting source fingerprint.
+log_root="${REPO}/build/kernel-gate-logs"
+mkdir -p "${log_root}" || exit 1
+revision="$(git -C "${REPO}" rev-parse --short HEAD)" || exit 1
+TMP="$(mktemp -d "${log_root}/${revision}.XXXXXXXX")" || exit 1
+echo "Kernel gate logs: ${TMP}"
 python3 "${REPO}/tools/kernel_pass.py" begin "${TMP}/sources.json" || exit 1
 FAILED=0
 # [WHY] Operator 2026-12-05 (speed-up plan): each step shows its duration before the result, so
@@ -66,6 +70,13 @@ ok()   { took; echo "PASS"; }
 # without a hard-coded count.
 all_passed() { awk -v s="$1:" '$1 == s { split($2, a, "/"); if (a[1] == a[2] && $3 == "passed") ok = 1 } END { exit !ok }' "$2"; }
 bad()  { took; echo "FAIL"; FAILED=1; [ -n "${1:-}" ] && sed 's/^/    /' "$1" | tail -15; }
+
+step "0a. every Python regression has one validation tier"
+if python3 "${REPO}/tools/check_gate_coverage.py" > "${TMP}/test-tiers.log" 2>&1; then
+  ok
+else
+  bad "${TMP}/test-tiers.log"
+fi
 
 step "0. kernel-pass provenance regressions"
 if python3 -m unittest discover -s "${REPO}/tests" -p test_kernel_pass.py > "${TMP}/pass.log" 2>&1; then
@@ -369,6 +380,7 @@ run_tests() {  # run_tests <log> <test>...: every test must pass; the log names 
   for t in "$@"; do
     t0=${SECONDS}
     if ! (cd "${REPO}" && timeout 600 python3 -B -m unittest discover -s tests -p "${t}.py" > "${TMP}/${t}.log" 2>&1); then
+      echo "${t}" >> "${TMP}/failed-suites.txt"
       rc=1; { echo "== ${t}: FAILED"; tail -20 "${TMP}/${t}.log"; } >> "${log}"
     fi
     echo "    ${t} $(( SECONDS - t0 ))s" >> "${log}.times"
@@ -405,5 +417,9 @@ if [ "${FAILED}" -eq 0 ]; then
   echo "ALL PASSED -> build/KERNEL_PASS.json"
   exit 0
 fi
-echo "VERIFICATION FAILED"
+if [ -s "${TMP}/failed-suites.txt" ]; then
+  echo "Failed regression suites:"
+  cat "${TMP}/failed-suites.txt"
+fi
+echo "VERIFICATION FAILED (logs: ${TMP})"
 exit 1

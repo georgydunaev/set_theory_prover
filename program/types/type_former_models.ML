@@ -83,18 +83,13 @@ in
              | _ => err "def_second_projection: params"
     }
 
-  (* [WHY] #8158: PureGraph(G) says every member of G is a Dunaev pair of two sets. ClassFunc
-     constrains the represented fibres but admits irrelevant non-pair members; purity is a
-     separate hypothesis and is never inferred from ClassFunc. Conservative definition; not yet
-     in the catalogue (hidden until its laws are proved). *)
-  (* def_pure_graph (#8158) is a kernel definition (newchecker/06_definitions.ML, def_pure_graph_cert):
-     def_family uses it. Purity is never inferred from ClassFunc's other conjuncts. *)
+  (* MKTD1 families include PureGraph as an explicit conjunct. *)
   fun pureGraphP t = EInject (HP (TpSymbol ("PureGraph", false, [EInject (HLO (VClass t))])))
 
   (* #8158 graph extensionality under purity:
      |- forall G H. PureGraph(G) -> PureGraph(H) -> (forall a b. (a,b) in G <-> (a,b) in H) -> G = H
      A member z of G is a pair (w1, w2) of sets by purity; the hypothesis moves (w1, w2) to H;
-     rewriting back gives z in H. Purity is a hypothesis, never inferred from ClassFunc. *)
+     rewriting back gives z in H. The argument also applies to pure graphs with no functionality assumption. *)
   val thm_pure_graph_ext : Thm =
     let
       val G = EVar vG
@@ -138,7 +133,7 @@ in
 
   (* #8158 normalization: the pure part of a graph,
        PurePart(G) = { z | z in G /\ exists a b. Set a /\ Set b /\ z = (a, b) }.
-     It is a pure graph and has the same pairs of sets as G (so the same domain and values). *)
+     It is a pure graph and has the same pairs of sets as G. *)
   fun purePartBody G z a b =
     And (In z G) (Ex a (Ex b (And (EInject (HPSet (EVar a)))
                                   (And (EInject (HPSet (EVar b))) (Eq z (pr (EVar a, EVar b)))))))
@@ -209,6 +204,25 @@ in
     in
       allI vG (allI vx (allI vy (impI (impI (DefGen.iff_intro toG toP)))))
     end
+
+  (* Normalization fixes a pure graph, hence it preserves every domain and
+     evaluation expression formed from an MKTD1 class function. *)
+  val thm_pure_part_fixed =
+    let
+      val G = EVar vG and z = EVar vz
+      val P = purePart G
+      val gl = [pureGraphP G]
+      val gz = In z G :: gl
+      val inG = hyp gz (In z G)
+      val represented = use (allE (fwd (unf def_pure_graph_cert [G])
+                                (hyp gz (pureGraphP G))) [z]) inG
+      val equation = unf def_pure_part_cert [G]
+      val (_, K) = dest_eq (concl equation)
+      val inK = bwd (kappa_iff K z) (andI (in_set inG) (andI inG represented))
+      val inP = rw (eqSym (lift gz equation)) (In z P) inK
+      val gp = In z P :: gl
+      val original = andE1 (andE2 (pure_part_elim (hyp gp (In z P))))
+    in allI vG (impI (eqI (subI P G vz original) (subI G P vz inP))) end
 
   (* #8158 regression: purity rejects a graph with a member that is no pair of sets
      (e.g. G with a non-pair object adjoined), so purity is never obtained for free:
@@ -687,6 +701,122 @@ in
         cases g setXa setCase propCase
       end)
 
+  (* A set-valued result can only arise on the domain. Outside the represented
+     fibre evaluation returns V, which is proper. This recovers the domain
+     premise for a second graph without assuming equal domains. *)
+  fun fibre_from_set_value Y a setYa =
+    let
+      val gl = gl_of setYa
+      val unfolding = unf def_value_at_arg_cert [Y,a]
+      val (condition, yes, no) = case #2 (dest_eq (concl unfolding)) of
+        EIf args => args | _ => err "value conditional"
+      val noFibre = EInject (HP (TpNeg condition))
+      val g = noFibre :: gl
+      val eqV = eqTrans (lift g unfolding)
+        (use (CondFromCompr.if_false condition yes no) (hyp g noFibre))
+      val setV = rw eqV (EInject (HPSet eSets)) (lift g setYa)
+      val notSetV = fwd (properIff eSets) thm_v_is_proper_class
+    in cases gl condition (hyp (condition :: gl) condition)
+         (botE (negE (lift g notSetV) setV) condition)
+    end
+
+  val thm_class_function_agreement =
+    let
+      val G = EVar vg and H = EVar vh
+      val point = DefGen.fresh_var ()
+      val z = EVar point
+      fun function X = EInject (HPClassFunc X)
+      val values = Eq (app (G,CPr1 z)) (app (H,CPr1 z))
+      val gl = [values, function H, function G]
+      fun direction X Y equal =
+        let
+          val gz = In z X :: gl
+          val xf = fwd (unf def_class_function_cert [X]) (hyp gz (function X))
+          val yf = fwd (unf def_class_function_cert [Y]) (hyp gz (function Y))
+          fun pure X fam = andE2 (andE2 (fwd (unf def_family_cert [X]) fam))
+          val pairs = use (allE (fwd (unf def_pure_graph_cert [X]) (pure X (andE1 xf))) [z])
+                          (hyp gz (In z X))
+          val av = DefGen.fresh_var () and bv = DefGen.fresh_var ()
+          val a = EVar av and b = EVar bv
+        in impI (exE_as av pairs (fn h1 =>
+          let val g1 = h1 :: gz in exE_as bv (hyp g1 h1) (fn h2 =>
+            let
+              val g = h2 :: g1
+              val hh = hyp g h2
+              val samePair = andE2 (andE2 hh)
+              val zIn = rw samePair (In (pr (a,b)) X) (hyp g (In z X))
+              val setA = andE1 hh and setB = andE1 (andE2 hh)
+              fun domain T fibre = bwd (elem def_big_domain_cert [T] a) (andI setA fibre)
+              val domIff = elem def_big_domain_cert [X] a
+              val (_, body) = dest_iff (concl domIff)
+              val aX = domain X (exI (#2 (dest_and body)) b zIn)
+              val setXa = use (allE (fwd (unf def_set_valued_cert [X]) (lift g (andE2 xf))) [a]) aX
+              val p1 = eqTrans (rw samePair (Eq (CPr1 z) (CPr1 (pr (a,b)))) (eqRefl g (CPr1 z)))
+                               (lift g (pr1_pair a b))
+              val xy = rw p1 (Eq (app (X,a)) (app (Y,a))) (lift g equal)
+              val setYa = rw xy (EInject (HPSet (app (Y,a)))) setXa
+              fun unique T fam aT setVal = eu_parts (use (use (allE
+                (fwd (unf def_has_concentrated_cert [T]) (andE1
+                  (fwd (unf def_family_cert [T]) (lift g fam)))) [a]) aT) setVal)
+              val (_, ux) = unique X (andE1 xf) aX setXa
+              val xa_b = eval_at zIn ux setB
+              val fibre = fibre_from_set_value Y a setYa
+              val (_, yDomainBody) = dest_iff (concl (elem def_big_domain_cert [Y] a))
+              val witness = DefGen.fresh_var ()
+              val yFibre = exE_as witness fibre (fn member =>
+                exI (#2 (dest_and yDomainBody)) (EVar witness) (hyp (member :: g) member))
+              val (ey, uy) = unique Y (andE1 yf) (domain Y yFibre) setYa
+              val w = DefGen.fresh_var ()
+            in exE_as w ey (fn hw =>
+              let val gw = hw :: g
+                  val pairY = hyp gw hw
+              in pure_comps (lift gw (pure Y (andE1 yf))) pairY (fn gw2 => fn _ => fn setW =>
+                let val ya_w = eval_at (lift gw2 pairY) uy setW
+                    val b_w = eqTrans (eqSym (lift gw2 xa_b)) (eqTrans (lift gw2 xy) ya_w)
+                    val pairB = rw (eqSym b_w) (In (pr (a,b)) Y) (lift gw2 pairY)
+                in rw (eqSym (lift gw2 samePair)) (In z Y) pairB end)
+              end)
+            end) end))
+        end
+      val eq = hyp gl values
+      val atPoint = allI point (impI (DefGen.iff_intro
+        (direction G H eq) (direction H G (eqSym eq))))
+    in allI vg (allI vh (impI (impI (allI vz (allE atPoint [EVar vz])))))
+    end
+
+  (* Instantiate agreement in exactly the binder used by the restriction lemma. *)
+  fun graph_agreement X Y cfX cfY expected =
+    let val (bound, _) = dest_fora expected
+        val agr = use (use (allE thm_class_function_agreement [X,Y]) cfX) cfY
+    in allI bound (allE agr [EVar bound]) end
+
+  val thm_approx_coherence_on_overlap =
+    let
+      val G = EVar vG and g = EVar vg and h = EVar vh and A = EVar vA
+      val old = allE thm_transfinite_approx_coherence [G,g,h,A]
+      val (ag, rest) = dest_and (#1 (dest_impl (concl old)))
+      val (ah, tail) = dest_and rest
+      val (agreement, overlap) = dest_and tail
+      val gl = [overlap, ah, ag]
+      fun cf t ap = andE1 (fwd (unf def_function_cert [t])
+        (andE1 (fwd (unf def_transfinite_approx_cert [G,t]) (hyp gl ap))))
+      val agr = graph_agreement g h (cf g ag) (cf h ah) agreement
+      val result = use old (andI (hyp gl ag) (andI (hyp gl ah) (andI agr (hyp gl overlap))))
+    in allI vG (allI vg (allI vh (allI vA (impI (impI (impI result)))))) end
+
+  (* Two class functions satisfying the same recursion law agree at every ordinal. *)
+  val thm_recursion_values_unique =
+    let
+      val G = EVar vG and F = EVar vF and H = EVar vH and A = EVar vA
+      val old = allE thm_transfinite_recursion_uniqueness [G,F,H,A]
+      val (laws, tail) = dest_and (#1 (dest_impl (concl old)))
+      val (agreement, on) = dest_and tail
+      val cfF = EInject (HPClassFunc F) and cfH = EInject (HPClassFunc H)
+      val gl = [on, laws, cfH, cfF]
+      val agr = graph_agreement F H (hyp gl cfF) (hyp gl cfH) agreement
+      val result = use old (andI (hyp gl laws) (andI agr (hyp gl on)))
+    in allI vG (allI vF (allI vH (allI vA (impI (impI (impI (impI result))))))) end
+
   val thm_family_ext : Thm =
     let
       val F = EVar vF
@@ -725,6 +855,28 @@ in
     in
       allI vF (allI vG (impI (impI (impI (impI th)))))
     end
+
+  (* Family extensionality turns pointwise uniqueness into equality of the two
+     graph classes once both domains are exactly On. *)
+  val thm_recursion_graph_unique =
+    let
+      val G = EVar vG and F = EVar vF and H = EVar vH and x = EVar vx
+      val on = EInject CHOn
+      val atX = allE thm_recursion_values_unique [G,F,H,x]
+      val (cfF, afterF) = dest_impl (concl atX)
+      val (cfH, afterH) = dest_impl afterF
+      val (laws, _) = dest_impl afterH
+      val domF = Eq (dom F) on and domH = Eq (dom H) on
+      val gl = [laws, domH, domF, cfH, cfF]
+      val g = In x (dom F) :: gl
+      val xOn = rw (hyp g domF) (In x on) (hyp g (In x (dom F)))
+      val equalAt = andE2 (use (use (use (use atX (hyp g cfF)) (hyp g cfH))
+                                          (hyp g laws)) xOn)
+      fun family T cf = andE1 (fwd (unf def_class_function_cert [T]) (hyp gl cf))
+      val ext = use (use (allE thm_family_ext [F,H]) (family F cfF)) (family H cfH)
+      val sameDom = eqTrans (hyp gl domF) (eqSym (hyp gl domH))
+      val same = use (use ext sameDom) (allI vx (impI equalAt))
+    in allI vG (allI vF (allI vH (impI (impI (impI (impI (impI same))))))) end
 
   (* gl |- f in Pi(B)  ==>  (f set, f c= Sigma(B), total, single-valued) *)
   fun pi_parts th_fPi =
@@ -1120,6 +1272,11 @@ val thm_sigma_proj = DefGen.verify "lem_sigma_proj" TypeFormerModels.thm_sigma_p
 val thm_pure_graph_ext = DefGen.verify "lem_pure_graph_ext" TypeFormerModels.thm_pure_graph_ext;
 val thm_pure_part_pure = DefGen.verify "lem_pure_part_pure" TypeFormerModels.thm_pure_part_pure;
 val thm_pure_part_pairs = DefGen.verify "lem_pure_part_pairs" TypeFormerModels.thm_pure_part_pairs;
+val thm_pure_part_fixed = DefGen.verify "lem_pure_part_fixed" TypeFormerModels.thm_pure_part_fixed;
+val thm_class_function_agreement = DefGen.verify "lem_class_function_agreement" TypeFormerModels.thm_class_function_agreement;
+val thm_approx_coherence_on_overlap = DefGen.verify "lem_approx_coherence_on_overlap" TypeFormerModels.thm_approx_coherence_on_overlap;
+val thm_recursion_values_unique = DefGen.verify "lem_recursion_values_unique" TypeFormerModels.thm_recursion_values_unique;
+val thm_recursion_graph_unique = DefGen.verify "lem_recursion_graph_unique" TypeFormerModels.thm_recursion_graph_unique;
 val thm_family_ext = DefGen.verify "lem_family_ext" TypeFormerModels.thm_family_ext;
 val thm_pure_graph_rejects_nonpair = DefGen.verify "lem_pure_graph_rejects_nonpair" TypeFormerModels.thm_pure_graph_rejects_nonpair;
 val thm_eval_unique_pair = DefGen.verify "lem_eval_unique_pair" TypeFormerModels.thm_eval_unique_pair;

@@ -103,6 +103,35 @@ def validate(repo):
     return stamp
 
 
+REPORTS = ("theory_db.json", "nbg_library.json")
+
+
+def report_snapshot(directory, sources):
+    digests = {name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
+               for name in REPORTS}
+    return {"sources": sources, "sha256": digests}
+
+
+def record_reports(repo, start, directory):
+    sources = snapshot(repo)
+    if sources != read_json(start):
+        raise ValueError("sources changed during report generation")
+    atomic_json(directory / "REPORT_FINGERPRINT.json", report_snapshot(directory, sources))
+
+
+def check_reports(repo, directory, certified=True):
+    sources = snapshot(repo)
+    if sources["dirty"]:
+        raise ValueError("verification sources have uncommitted changes")
+    if read_json(directory / "REPORT_FINGERPRINT.json") != report_snapshot(directory, sources):
+        raise ValueError("report bytes or their source fingerprint changed")
+    if certified:
+        stamp = read_json(directory / "KERNEL_PASS.json")
+        if (stamp.get("schema") != SCHEMA or stamp.get("mode") not in ("fast", "full")
+                or any(stamp.get(k) != v for k, v in sources.items())):
+            raise ValueError("published kernel pass does not match the report sources")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=REPO)
@@ -112,7 +141,14 @@ def main():
     end.add_argument("snapshot", type=Path)
     end.add_argument("--mode", choices=("fast", "full"), required=True)
     commands.add_parser("validate")
+    commands.add_parser("publish-reports").add_argument("destination", type=Path)
     commands.add_parser("publish").add_argument("destination", type=Path)
+    commands.add_parser("export-start").add_argument("snapshot", type=Path)
+    reports = commands.add_parser("record-reports")
+    reports.add_argument("snapshot", type=Path)
+    reports.add_argument("directory", type=Path)
+    check = commands.add_parser("check-reports")
+    check.add_argument("directory", type=Path)
     args = parser.parse_args()
     try:
         if args.command == "begin":
@@ -121,7 +157,15 @@ def main():
             finish(args.repo, args.snapshot, args.mode)
         elif args.command == "validate":
             validate(args.repo)
+        elif args.command == "export-start":
+            atomic_json(args.snapshot, snapshot(args.repo))
+        elif args.command == "record-reports":
+            record_reports(args.repo, args.snapshot, args.directory)
+        elif args.command == "check-reports":
+            check_reports(args.repo, args.directory)
         else:
+            if args.command == "publish-reports":
+                check_reports(args.repo, args.destination.parent, certified=False)
             atomic_json(args.destination, validate(args.repo))
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         print(f"Kernel gate: {exc}", file=sys.stderr)

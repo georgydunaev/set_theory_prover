@@ -42,6 +42,9 @@ fun resolve_generated_out_dir default =
 ''')
         (self.program / "html_generator.ML").write_text('''
 datatype Witness = WitnessDiffers | WitnessMatches;
+val fixtureDir = resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated";
+val _ = write_file (OS.Path.concat (fixtureDir, "theory_db.json")) "{}";
+val _ = write_file (OS.Path.concat (fixtureDir, "nbg_library.json")) "{}";
 fun check_witness (_:string) = WitnessMatches;
 val entry_registry : (string * unit) list = [];
 fun raw_kernel_witness (_:string) : unit option = NONE;
@@ -86,6 +89,15 @@ val _ = write_file (OS.Path.concat
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue((self.generated / "ran").exists())
         self.assertEqual(kp.read_json(self.published), kp.validate(self.repo))
+
+    def test_changed_report_invalidates_export_evidence(self):
+        self.gate()
+        result = self.export()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        kp.check_reports(self.repo, self.generated)
+        (self.generated / "theory_db.json").write_text('{"entries":[]}')
+        with self.assertRaisesRegex(ValueError, "report bytes"):
+            kp.check_reports(self.repo, self.generated)
 
     def test_missing_stamp_stops_before_generation(self):
         result = self.export()

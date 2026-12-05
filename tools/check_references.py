@@ -29,7 +29,7 @@ import os
 import re
 import sys
 from pathlib import Path
-from kernel_pass import read_json, snapshot, SCHEMA
+from kernel_pass import check_reports
 
 WS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DB = os.path.join(WS, "obeliskproofassistant.github.io/generated/theory_db.json")
@@ -224,15 +224,7 @@ def main():
     just_exported = "--just-exported" in sys.argv
     # Names/statuses alone cannot detect an old formula with the same identifier.
     try:
-        current = snapshot(Path(WS) / "set_theory_prover")
-        if just_exported:
-            if current["dirty"]:
-                raise ValueError("verification sources have uncommitted changes")
-        else:
-            stamp = read_json(Path(DB).parent / "KERNEL_PASS.json")
-            if (stamp.get("schema") != SCHEMA or stamp.get("dirty") is not False
-                    or current["dirty"] or any(stamp.get(k) != v for k, v in current.items())):
-                raise ValueError("generated report does not match current source revision and bytes")
+        check_reports(Path(WS) / "set_theory_prover", Path(DB).parent, certified=not just_exported)
     except (OSError, ValueError) as exc:
         print("Report freshness: %s; run the kernel gate and SML exporter." % exc)
         return 1
