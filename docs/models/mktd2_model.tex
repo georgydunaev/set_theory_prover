@@ -64,12 +64,12 @@ s & ::= & \Type{i} \;(i\in\mathbb N) \mid \Prop \mid \Set \mid \Class \mid \Nat\
 t,u,A,B & ::= & s \mid x \mid c \mid \underline n \mid \mathsf{succ}\,t
  \mid \Pi x{:}A.\,B \mid \Sigma x{:}A.\,B \mid \Id_A(t,u)\\
  & \mid & \lambda x{:}A.\,t \mid t\,u \mid (t,u) \mid \fst\,t \mid \snd\,t \mid \refl\,t
- \mid \mathsf{List}(A) \mid \mathsf{nil}(A) \mid \mathsf{cons}(A,h,t)
- \mid \mathsf{listrec}(A,P,b,s,t)\\
- & \mid & \mathsf{Sum}(A,B) \mid \mathsf{inl}(A,B,t) \mid \mathsf{inr}(A,B,t)
+ \mid \mathsf{List}(A) \mid \mathsf{nil}(A) \mid \mathsf{cons}(A,h,t)\\
+ & \mid & \mathsf{listrec}(A,P,b,s,t) \mid \mathsf{Sum}(A,B) \mid \mathsf{inl}(A,B,t) \mid \mathsf{inr}(A,B,t)
  \mid \mathsf{sumrec}(A,B,P,l,r,t)\\
  & \mid & \mathsf{Tree}(A) \mid \mathsf{leaf}(A,t) \mid \mathsf{branch}(A,l,r)
- \mid \mathsf{treerec}(A,P,l,b,t) \mid \mathsf{transport}(A,P,x,y,e,p) \mid \natrec(P,b,s,n) \mid \mathsf{let}\ x{:}A=t\ \mathsf{in}\ u
+ \mid \mathsf{treerec}(A,P,l,b,t)\\
+ & \mid & \mathsf{transport}(A,P,x,y,e,p) \mid \natrec(P,b,s,n) \mid \mathsf{let}\ x{:}A=t\ \mathsf{in}\ u
 \end{array}
 \]
 with $x\in\mathcal V$, $c\in\mathcal C$, $n\in\mathbb N$. The binders are $\Pi,\Sigma,\lambda$ and

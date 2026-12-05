@@ -334,8 +334,10 @@ An \emph{admissible structure} $M$ consists of four parts.
 \item \textbf{Classes.} A collection $\sem{\Class}$ of classes with a membership relation; sets
 are the classes that are elements. $\sem{\mathsf{Bool}}=\{0,1\}$, and $\sem{\Ty}$ is the
 predicates on $\sem{\Class}$ ($\Class$ is the constant-true predicate). Object-level formulas
-are evaluated under assignments $\rho:\Var\to\sem{\Class}$; a typed quantifier $\forall(x{:}A)$
-ranges over the classes satisfying $A$.
+are evaluated under \emph{typed} assignments $\rho$: every variable carries its sort, and $\rho$
+sends a variable of sort $\Class$ to a class, one of sort $\mathsf{Bool}$ to $0$ or $1$, and one
+of a type $A$ to a value satisfying $A$. A typed quantifier $\forall(x{:}A)$ ranges over the
+values satisfying $A$, which are exactly the values that typed assignments give to $x$.
 \item \textbf{Choice.} A function $c$ that picks an element of every nonempty class of sets.
 $\varepsilon x.\varphi$ denotes $c(\{a\mid a\text{ a set},\ \sem{\varphi}_{\rho[x:=a]}=1\})$ when
 this class is nonempty, and $\emptyset$ otherwise. $\iota x.\varphi$ denotes the unique class
@@ -495,6 +497,14 @@ renames a bound variable apart when it would capture, and refuses (does not rena
 substituted variable is free in a quoted slot, so every substitution it performs is one the lemma
 covers.
 
+\paragraph{Typing lemma.} For every object $o$ and every typed assignment $\rho$, $\sem{o}_\rho$
+satisfies the type $A_o$ of $o$. \emph{Proof.} Induction on $o$: a variable by the typing of
+$\rho$; a class term denotes a class and a formula a truth value, by the clauses of part~1;
+$\sigma$ and $\zeta$ have the type of their body, whose value is taken under the typed assignment
+$\rho[x:=\sem{t}_\rho]$. The kernel computes $A_o$ from the syntax of $o$ (\code{typeof} in
+\code{newchecker/03\_printers.ML}) and refuses objects whose type it cannot compute, such as
+$\mathsf{eval}(u)$ for $u$ not a literal quotation. \qed
+
 \paragraph{Cases.}
 \begin{itemize}
 \item $\mathsf{Ident}$, $\mathsf{InCtx}$, $\mathsf{Weak}$, $\mathsf{Weakening}$: adding
@@ -510,12 +520,16 @@ $\rho$.
 \item $A_1$--$A_{11}$, $A_{13}$: tautologies, valid under every $\rho$; $A_{12}$ (excluded middle)
 because $\sem{\cdot}_\rho$ is two-valued. $A_0$: $\sem{\Class}$ is not empty.
 \item $\mathsf{ForaL}$, $\mathsf{ExisR}$: by the substitution lemma
-$\sem{\varphi[o/x]}_\rho=\sem{\varphi}_{\rho[x:=\sem{o}_\rho]}$, and $\sem{o}_\rho$ satisfies
-the type $A_o$ over which the quantifier ranges.
+$\sem{\varphi[o/x]}_\rho=\sem{\varphi}_{\rho[x:=\sem{o}_\rho]}$, and by the typing lemma
+$\sem{o}_\rho$ satisfies the type $A_o$ over which the quantifier ranges (the kernel builds the
+quantifier at exactly $A_o$, \code{typeof va} in \code{newchecker/05\_rules.ML}), so
+$\rho[x:=\sem{o}_\rho]$ is again a typed assignment.
 \item $\mathsf{ForaR}$, $\mathsf{ExisL}$: the eigenvariable $y$ is not free in $\Gamma$ or the
 conclusion (checked by the kernel rule), so every $\rho$ satisfying $\Gamma$ can be varied at $y$
-freely; with the substitution lemma for the variable $y$ the premise gives the conclusion for
-every value of the bound variable.
+freely among the values of its type. The kernel gives $y$ the sort of the bound variable $x$
+(\code{mk\_tyvar\_large\_obj} in \code{newchecker/05\_rules.ML}), so these are exactly the values
+the quantifier ranges over; with the substitution lemma for the variable $y$ the premise gives the
+conclusion for every value of the bound variable.
 \item Axioms of the table ($\mathsf{ComprAx}$, $\mathsf{LeftInSoundAx}$, $\mathsf{RightInSoundAx}$,
 $\mathsf{HeredityAx}$, $\mathsf{PowSetAx}$, $\mathsf{EpsIndAx}$, $\mathsf{SizeLimAx}$,
 $\mathsf{PairSetAx}$, $\mathsf{OmegaSetAx}$, $\mathsf{CardLessOrderAx}$, $\mathsf{VUniverseAx}$,
