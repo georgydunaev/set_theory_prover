@@ -3145,7 +3145,7 @@ fun write_outline () : int =
     fun example beforeStmt added afterStmt =
       htP "Premise" ^ htPre (sequent beforeStmt) ^
       htP ("Append " ^ htElem "mark" (htCode (html_escape (strip_ansi
-        (Ctx.Expression.dStr dStr_init added))))) ^
+        (with_show_types false (fn () => Ctx.Expression.dStr dStr_init added)))))) ^
       htP "Conclusion" ^ htPre (sequent afterStmt)
     val library_example = ref NONE : string option ref
     fun write_derivation (name, th) =
