@@ -64,32 +64,42 @@ The sorts are the closure $S$ of $B$ under one sort constructor: $s\in S\Rightar
 The \emph{metalevel} of $\Expr{\cdots\Expr{b}}$ ($n$ times) is $n$.
 \end{definition}
 A base sort is a domain of values: $\Class$ the classes, $\mathsf{Bool}$ the two truth values,
-$\Ty$ the types (predicates on classes, ``conglomerates''), $\STy$ the set-sized types. Syntax lives
-one metalevel up: a class \emph{term} has sort $\Expr{\Class}$, and a \emph{formula} has sort
-$\Fm:=\Expr{\mathsf{Bool}}$. The sort $\Obj$ of \emph{objects} is the tagged sum of the expression
-sorts whose members can be substituted for a variable: class terms, formulas, types, contexts and
-statements. It has one further constructor, the decoding $\mathsf{Dec}_A(t)\in\Obj$ of a class
-term $t$ as an object of type $A$, the opposite of $\mathsf{Enc}$. No rule or axiom mentions
-$\mathsf{Dec}$, and the kernel refuses it as an instance of a quantifier, because nothing checks
-that $t$ really has type $A$; so it takes no part in derivations.
+$\Ty$ the types (predicates on classes, ``conglomerates''), $\STy$ the set-sized types.
+Write $E_s$ for the set of raw expression trees for values of sort $s$.
+The language has a sort for those trees, named $\Expr{s}$. For example,
+$x\in y$ is a tree in $E_{\mathsf{Bool}}$. As syntax it has sort
+$\Fm:=\Expr{\mathsf{Bool}}$, and evaluating it gives a truth value.
+Its quotation $\q{x\in y}$ belongs to $E_{\Fm}$ and denotes a formula tree.
+
+The auxiliary sort $\Obj$ collects the different kinds of object that the
+syntax can refer to uniformly, for example as the argument of $\mathsf{Enc}$.
+Tags distinguish class terms, formulas, types, contexts and statements.
+There is also a raw object constructor $\mathsf{Dec}_A(t)$ (SML \code{VDec}).
+The signature includes it because the implementation can construct and print
+this node. It records a request to read a class term $t$ as an object of type $A$.
+The annotation supplies no evidence that $t$ encodes such an object.
+Consequently $\mathsf{ForaL}$ and $\mathsf{ExisR}$ reject this constructor as
+a quantifier instance. The calculus gives no law for cancelling $\mathsf{Dec}$
+against $\mathsf{Enc}$ (decision \#8182).
 
 \subsection{Signature}
-Here $x\in\Var$, $t$ ranges over class terms, $\varphi,\psi$ over formulas, $A$ over types,
-$\Gamma$ over contexts, $T$ over theories and $o$ over objects.
+Here $x\in\Var$, $t$ ranges over class terms, $\varphi,\psi$ over formula
+trees, $A$ over type expressions, $\Gamma$ over context expressions, $T$ over
+theory expressions and $o$ over objects. These are metavariables of the grammar.
 \begin{align*}
-\Expr{\Class}\ \ni\ t ::={}& \{(x{:}A)\mid\varphi\} \mid \varepsilon(x{:}A).\varphi \mid C(x{:}A).\varphi
+E_{\Class}\ \ni\ t ::={}& \{(x{:}A)\mid\varphi\} \mid \varepsilon(x{:}A).\varphi \mid C(x{:}A).\varphi
  \mid f(\vec t)\\
  &\mid \mathsf{Enc}(o) \mid \mathsf{FV}(o) \mid \mathsf{CtxFV}(\Gamma)\\
-\Fm\ \ni\ \varphi ::={}& \bot\mid\top\mid\neg\varphi\mid\varphi\to\psi\mid\varphi\leftrightarrow\psi
+E_{\mathsf{Bool}}\ \ni\ \varphi ::={}& \bot\mid\top\mid\neg\varphi\mid\varphi\to\psi\mid\varphi\leftrightarrow\psi
  \mid\varphi\wedge\psi\mid\varphi\vee\psi\\
  &\mid \forall(x{:}A).\varphi \mid \exists(x{:}A).\varphi \mid B(x{:}A).\varphi\\
  &\mid t\in t \mid P(\vec t)\\
  &\mid \Holds(S) \mid \mathsf{FFI}(o,o,x) \mid \mathsf{IFV}(x,o)\mid\mathsf{CtxIFV}(x,\Gamma)\\
-\Expr{\Ty}\ \ni\ A ::={}& \Class\mid\mathsf{Set}\mid\mathsf{Family}\mid \mathsf{small}(a)\mid \kappa(\vec A)\\
- &\qquad(a\in\Expr{\STy},\ \kappa\ \text{a type constructor})\\
-\Expr{\Ctx}\ \ni\ \Gamma ::={}& [u_1,\dots,u_n]\qquad(u_i\in E_{\Expr{\Fm}})\\
-\Expr{\Stmt}\ \ni\ S ::={}& (T,\ \Gamma\vdash u)\qquad(u\in E_{\Expr{\Fm}})\\
-\Expr{\Th}\ \ni\ T ::={}& \T\mid\F\mid\E\mid\W
+E_{\Ty}\ \ni\ A ::={}& \Class\mid\mathsf{Set}\mid\mathsf{Family}\mid \mathsf{small}(a)\mid \kappa(\vec A)\\
+ &\qquad(a\in E_{\STy},\ \kappa\ \text{a type constructor})\\
+E_{\Ctx}\ \ni\ \Gamma ::={}& [u_1,\dots,u_n]\qquad(u_i\in E_{\Fm})\\
+E_{\Stmt}\ \ni\ S ::={}& (T,\ \Gamma\vdash u)\qquad(u\in E_{\Fm})\\
+E_{\Th}\ \ni\ T ::={}& \T\mid\F\mid\E\mid\W
 \end{align*}
 $f$ and $P$ range over \emph{defined symbols}: each has a name and a defining formula in a registry
 (the definitions of FACTBOOK~\S3), for example $=$, $\mathsf{set}$, $\subseteq$, $\emptyset$, $V$,
@@ -102,13 +112,15 @@ choice binder $\varepsilon$ and the quantifiers $\forall,\exists$, together with
 reflective symbols. We write $\Holds(T,\Gamma\vdash\varphi)$ for
 $\Holds((T,\Gamma\vdash\varphi))$.
 
-\emph{Slots} (decision D1, 2026-12-05). Every slot of a statement, each hypothesis and the
-conclusion, holds an object of sort $\Fm$ and is therefore an expression of sort $\Expr{\Fm}$:
-a concrete formula is written quoted, $(\F,[\q{x\in y}]\vdash\q{x\in y})$, and a letter
-$\psi$ of sort $\Fm$ stands bare, $(\F,[\psi]\vdash\psi)$. In the rules below a slot written
-$\varphi$ means the quotation $\q{\varphi}$ of the formula $\varphi$; a rule that builds a formula
-from slots (for example $\mathsf{ImplR}$) reads them through $\aq{\cdot}$, which on quotations
-is the identity: $\aq{\q{\varphi}}=\varphi$.
+\emph{Slots} (decision D1, 2026-12-05). A hypothesis or conclusion is
+written as $u\in E_{\Fm}$: what fills the slot must denote a formula tree.
+To put the concrete formula $x\in y$ in a slot, write its quotation,
+$(\F,[\q{x\in y}]\vdash\q{x\in y})$. If $p{:}\Fm$ is a letter of
+MKTD1, its assignment already supplies a formula tree, so write
+$(\F,[p]\vdash p)$. In both examples the slots have stored sort $\Expr{\Fm}$.
+In a rule schema a metavariable $\varphi$ in a slot abbreviates
+$\q{\varphi}$ for the indicated formula. A rule such as $\mathsf{ImplR}$
+reads a slot back as a formula with $\aq{\cdot}$.
 
 Every binder has the same form: it binds a typed variable $x{:}A$ in a formula, and an untyped
 binder $\forall x.\varphi$, $\{x\mid\varphi\}$, \dots\ is the case $A=\Class$. Comprehension,
@@ -118,17 +130,17 @@ and $\W$ an arbitrary theory (a parameter).
 
 \subsection{The expression closure}
 \begin{definition}[Expressions]
-For each sort $s$, the set $E_s=\Expr{s}$ of expressions of sort $s$ is the least family of sets
+The sets $E_s$ introduced above form the least family of sets
 closed under
 \begin{enumerate}[nosep]
-\item variables: $x\in E_s$ for $x\in\Var$;
-\item the constructors and binders of the signature with result sort $s$;
+\item variables: a letter declared $x{:}s$ has a variable tree in $E_s$;
+\item the constructors and binders in the signature row for $E_s$;
 \item antiquotation $\aq{u}\in E_s$ and evaluation $\mathsf{eval}(u)\in E_s$ for $u\in E_{\Expr{s}}$;
 \item explicit substitution $e\llparenthesis o/x\rrparenthesis\in E_s$ and the explicit let
       $\mathsf{let}\ x=o\ \mathsf{in}\ e\in E_s$ for $e\in E_s$, $o\in E_{\Obj}$; both bind $x$
       in $e$ and not in $o$;
 \item the conditional $\mathsf{if}\ \varphi\ \mathsf{then}\ e\ \mathsf{else}\ e'\in E_s$ for
-      $\varphi\in\Fm$ and $e,e'\in E_s$;
+      $\varphi\in E_{\mathsf{Bool}}$ and $e,e'\in E_s$;
 \item at sort $\Expr{s}$: quotation $\q{e}\in E_{\Expr{s}}$ for $e\in E_s$, and quoted
       substitution.
 \end{enumerate}
@@ -157,7 +169,7 @@ $x$ to the value of $t$. They agree on object-level formulas; inside quotations 
 refused, so only the let form applies there.
 
 \subsection{Object-level and reflective formulas}
-The \emph{object-level} formulas $\Fm_0\subset\Fm$ are those without $\Holds$, $\mathsf{FFI}$,
+The \emph{object-level} formulas $\Fm_0\subset E_{\mathsf{Bool}}$ are those without $\Holds$, $\mathsf{FFI}$,
 $\mathsf{IFV}$, $\mathsf{CtxIFV}$, antiquotation, evaluation, $\mathsf{FV}$, $\mathsf{CtxFV}$ and
 $\mathsf{Enc}$; the object-level class terms are defined in the same way. The other formulas are
 \emph{reflective}. Object-level and reflective formulas alike have sort $\Fm$ and metalevel 1:
@@ -318,7 +330,7 @@ and a matching display.
 up / in & down / out & law\\
 \midrule
 quotation $\q{e}$ & antiquotation $\aq{u}$ & $\aq{\q{e}}=e$\\
-$\mathsf{Enc}:\Obj\to\Class$ & $\mathsf{Dec}:\Class\times\Ty\to\Obj$ & none: no rule uses $\mathsf{Dec}$; an inverse law needs objects with checked types\\
+$\mathsf{Enc}:\Obj\to\Class$ & $\mathsf{Dec}:\Class\times\Ty\to\Obj$ & no inverse law; $A$ is an unchecked annotation\\
 $\mathsf{Omnis}$: derivation $\to$ $\Holds$ & $\mathsf{Credo}$: $\Holds\to$ statement & reflection\\
 comprehension $\{x\mid\varphi\}$ & membership $t\in\cdot$ & $t\in\{x\mid\varphi\}\leftrightarrow t\set\wedge\varphi[t/x]$\\
 $\varepsilon x.\varphi$ (term binder) & $\exists x.\varphi$ (formula binder) & $\exists x\,(x\set\wedge\varphi)\to\varepsilon x.\varphi\in\{x\mid\varphi\}$\\
@@ -342,39 +354,60 @@ values satisfying $A$, which are exactly the values that typed assignments give 
 $\varepsilon x.\varphi$ denotes $c(\{a\mid a\text{ a set},\ \sem{\varphi}_{\rho[x:=a]}=1\})$ when
 this class is nonempty, and $\emptyset$ otherwise. $\iota x.\varphi$ denotes the unique class
 satisfying $\varphi$ if there is one, and $\emptyset$ otherwise.
-\item \textbf{Syntax, read literally.} The carriers of syntax sorts consist of
-syntax trees. Quotation $\q{e}$ denotes the tree $e$ in which each free letter of a syntax
-sort is replaced by the tree it is assigned (quasi-quotation; letters of other sorts, such as
-classes and $\mathsf{Bool}$, stay literal); a variable of a syntax sort receives a tree from its
-assignment. This is the kernel's reading: by D1 a letter $\varphi{:}\Fm$ stands bare in a slot of
-$\vdash$ and means its value, and the kernel refuses to substitute inside quotations rather than
-treating such a letter as a different, literal one (operator decision 2026-12-05, GitLab \#8194). Thus an arbitrary expression of
-syntax sort need not denote its own tree. Antiquotation $\aq{u}$ uses the
-expression that $u$ denotes. $\mathsf{FV}$, $\mathsf{IFV}$,
-$\mathsf{CtxIFV}$, $\mathsf{FFI}$ have their syntactic meanings. $\mathsf{eval}(u)$ denotes the
-value in $M$, under the current assignment, of the expression that $u$ denotes.
-\item \textbf{Derivability, read literally.} $\Holds(T,\Gamma\vdash\varphi)$ is true when the
-statement holds: for $T=\T$, when $\varphi$ is derivable from $\Gamma$ in the calculus with the
-axioms of $\T$ and without $\mathsf{Omnis}$ and $\mathsf{Credo}$; for $T=\F$, when
-$\bigwedge\Gamma\to\varphi$ is true in $M$ under every assignment. Statements about the
-parameters $\W$ and $\E$ are read for each theory in their place.
+\item \textbf{What a syntax expression denotes.} A syntax variable receives
+a tree from the assignment $\rho$. Quotation builds a tree from a template:
+free syntax letters contribute their assigned trees (quasi-quotation), while
+letters denoting classes or truth values remain literal. Antiquotation $\aq{u}$ splices the tree supplied by $u$.
+Evaluation $\mathsf{eval}(u)$ takes the further step of interpreting that
+tree in $M$ under the current assignment.
+
+For example, declare $p{:}\Fm$ and $x,y{:}\Class$. Suppose $\rho(p)$ is
+the formula tree $x\in y$. The bare slot $p$ and the concrete slot
+$\q{x\in y}$ now supply the same tree. The quotation
+$\q{\neg\aq{p}}$ supplies the tree $\neg(x\in y)$, with the letters $x,y$
+still in it. Only when we ask for $\mathsf{eval}(p)$ do the class values
+matter: the result is $1$ exactly when $\rho(x)$ belongs to $\rho(y)$ in $M$.
+Here $\rho$ gives a meaning to the original slot without rewriting it.
+This distinction matters because the kernel's substitution operation refuses
+to replace a free occurrence inside a quotation (D1 and \#8194).
+
+\item \textbf{What $\Holds$ asks of a statement.} First read the context
+and conclusion slots under $\rho$. This gives a list of formula trees
+$\gamma_1,\ldots,\gamma_n$ and a conclusion tree $\varphi$. For $T=\T$,
+$\Holds$ asks whether there is a derivation of $\varphi$ from those
+hypotheses in the calculus of $\T$ without $\mathsf{Omnis}$ and
+$\mathsf{Credo}$. For $T=\F$, it asks whether every admissible assignment
+that makes all the $\gamma_i$ true also makes $\varphi$ true. These cases
+use external derivability and truth in $M$, respectively. Statements about
+the parameters $\W$ and $\E$ are read for each theory in their place.
 \end{enumerate}
-Every axiom of Section~\ref{sec:axioms} must be true in $M$. Then $\F=\mathrm{Th}(M)$, the set
-of statements that hold in $M$, is a complete extension of $\T$ that is not recursively
-axiomatisable.
+Every axiom of Section~\ref{sec:axioms} must be true in $M$. The construction
+below specifies the fragment and assignments for which the truth clause
+defines $\F=\mathrm{Th}(M)$. The intended $\F$ is the complete theory of the chosen structure in that
+fragment, extending $\T$ as in Section~\ref{sec:reflection}.
 
 \paragraph{Well-definedness: a construction under restriction R.}
-The clauses above are circular as they stand: an expression of syntax sort need not denote a
-subtree of itself, and a variable of syntax sort may be assigned a tree that again contains
-$\Holds$ or $\mathsf{eval}$. The following construction addresses circularity for an explicitly restricted
-expression fragment and its admissible assignments (GitLab \#8161).
+Structural recursion on expression size suffices for $x\in y$. It does
+not justify $\mathsf{eval}(p)$: its argument is a single letter, but the
+tree assigned to that letter can be arbitrarily large. If the assigned
+tree can itself ask whether a statement holds in $\F$, the truth clause
+can lead back to the same question. The construction below restricts which
+trees assignments may supply, then proves a decrease in reflective nodes
+whenever evaluation or truth follows a denoted tree.
 
-\emph{Restriction R.} A variable of a syntax sort $\Expr{s}$ ranges over \emph{object-level}
-trees ($\Fm_0$ and the object-level class terms of the subsection ``Object-level and reflective formulas''), and an
-instance $o$ of such a variable in $\mathsf{ForaL}$/$\mathsf{ExisR}$ must denote an object-level
-tree; a sufficient syntactic condition is that $o$ is a variable or a quotation $\q{e}$ with $e$
-object-level. Variables of sort $\mathsf{Bool}$ range over $\{0,1\}$ and need no restriction: a
-reflective formula has a truth value like any other.
+\emph{Restriction R.} In the fragment treated here, a formula variable such
+as $p{:}\Fm$ receives an object-level formula tree ($\rho(p)\in\Fm_0$).
+A class-term variable receives an object-level class-term tree, and a
+context variable receives a finite list of object-level formulas. A Boolean
+variable still receives $0$ or $1$. A grammar metavariable $\varphi$ can
+range over reflective formulas as well: R constrains assignments to letters
+of the language. In particular a literal quotation may contain $\Holds$.
+
+To instantiate a syntax variable in $\mathsf{ForaL}$ or $\mathsf{ExisR}$,
+its instance must supply a value allowed by R. The kernel checks class-term
+and context instances at these two rules (\hyperref[par:r-guards]{implementation details}). The restrictions on bindings and computed syntax in the following
+construction are hypotheses of the model argument. Whether all kernel uses
+of reflection fall within it remains open (\#8161).
 
 \paragraph{Admissible expressions and environment closure.}
 R is an assignment condition, not by itself a grammar restriction. The
@@ -450,7 +483,11 @@ under an R-assignment. The permitted explicit substitutions introduce no
 counted nodes. Lists add the counts of their entries. This structural
 argument applies inside nested literal templates as well.
 
-Define $V(e,\rho)$ by well-founded recursion on $(m(e),|e|)$:
+Order expressions lexicographically by $(m(e),|e|)$, where $|e|$ is the
+number of nodes in the expanded expression. An immediate child has at most
+its parent's reflective count and strictly smaller size. A denoted tree can
+be larger than its parent expression; for that call the reflective count
+must strictly decrease. Define $V(e,\rho)$ by recursion in this order:
 \begin{itemize}[nosep]
 \item Ordinary constructors use immediate subexpressions. Quantifiers over
  syntax range over object-level trees (or their finite context lists).
@@ -463,8 +500,10 @@ Define $V(e,\rho)$ by well-founded recursion on $(m(e),|e|)$:
  For $\mathsf{eval}(u)$, evaluating the denoted tree $t$ decreases the first
  coordinate: $m(t)\leq m(u)<m(\mathsf{eval}(u))$.
 \item $\Holds(\F,\Gamma\vdash\varphi)$ uses validity of the denoted
- formulas under all R-assignments. Each evaluated formula has smaller
- reflective count than this enclosing $\Holds$ expression. Boolean
+ formulas under all R-assignments. The context and slot supply trees
+ bounded by the reflective count of their respective code expressions.
+ The enclosing $\Holds$ adds one node, so each call on a formula decreases
+ the first coordinate, even under a different assignment. Boolean
  combination of their values does not require constructing a larger input.
 \item $\Holds(\T,S)$ consults derivability of the denoted statement in
  the restricted calculus of $\T$, independently of $V$.
@@ -528,7 +567,7 @@ $\T$-derivations, and leaves object-level formulas unchanged.
  is a definition since D12 (rule $\mathsf{IfDef}$) and is covered with the definitions.
 \end{itemize}
 
-\emph{Implementation.} \code{quant\_inst\_guard} in \code{newchecker/07\_theorems.ML} enforces
+\phantomsection\label{par:r-guards}\emph{Implementation.} \code{quant\_inst\_guard} in \code{newchecker/07\_theorems.ML} enforces
 R for instances of class-term variables (\code{VClass\_Expression}): the instance must be a
 variable or a quotation of an object-level class term (added 2026-12-05; every full load and site export since includes it). Formula variables need no
 check: $\mathsf{ForaL}$ and $\mathsf{ExisR}$ give the quantified variable the sort of the instance,
@@ -850,10 +889,14 @@ $\psi$, $A$, $B$ (R) its quoted equation is an instance of $\mathsf{IfDef}$, der
 and so in $\F$. They are therefore sound, but they are axioms: the soundness theorem
 (Section~\ref{sec:soundness-refl}) covers them through these arguments, not through this section.
 
-\paragraph{Checks the code does not make.} None was found that the proof above needs. One to
-confirm: the object-level tests \code{is\_object\_level\_fm0}/\code{\_class0} list the
-reflective nodes they reject; the object $\mathsf{Dec}$ is rejected only indirectly (it is not a
-class argument), and an explicit case would make the condition visible.
+\paragraph{Scope of the kernel checks.}
+The proof above assumes that its derivation stays in $\mathcal L_R$.
+The \hyperref[par:r-guards]{quantifier guards} check particular instances.
+In particular they reject \code{VDec} explicitly. The object-level tests
+\code{is\_object\_level\_fm0} and \code{is\_object\_level\_class0} inspect
+formulas and class terms; a decoded object belongs to a different syntactic
+category. A correspondence proof must also account for the other ways that
+syntax can enter a derivation (\#8161).
 
 \section{The implementation}\label{sec:gaps}
 \subsection{Correspondence}
@@ -866,7 +909,7 @@ as the result of a rule (abstract type \code{Thm}).
 \toprule
 model & SML\\
 \midrule
-$E_s=\Expr{s}$ & \code{'a expression}, with \code{EVar}, \code{EInject}, \code{EAnti}, \code{EEval}, \code{ESubst}, \code{ELet}, \code{EIf}, \code{HQuote}\\
+$E_s$ (trees of syntax sort $\Expr{s}$) & \code{'a expression}, with \code{EVar}, \code{EInject}, \code{EAnti}, \code{EEval}, \code{ESubst}, \code{ELet}, \code{EIf}, \code{HQuote}\\
 class terms, formulas & \code{Class\_p}, \code{Truth\_p}; defined symbols \code{CpSymbol}, \code{TpSymbol}\\
 $\varepsilon$, $\{x\mid\cdot\}$; binder payload $(x{:}A).\varphi$ & \code{CpEps}, \code{CpKappa}; \code{Fm\_TyBound\_t}\\
 defined binders $B$, $C$ & \code{TpBinder}, \code{CpBinder}; definitions in \code{KernelDefinitions}; rule \code{BinderDef}\\
@@ -901,9 +944,9 @@ name).
 
 \end{enumerate}
 
-\paragraph{Intended difference D2: object-level formulas.} Being object-level is a checked predicate
-(\code{is\_object\_level\_fm0}), not a sort $\Fm_0\subset\Fm$. Kept on purpose to keep the kernel
-small (operator, 2026-11-28 and 2026-12-03); the gate tests the checking algorithm.
+\paragraph{Intended difference D2: object-level formulas.} The kernel recognizes the subset
+$\Fm_0\subset E_{\mathsf{Bool}}$ by the predicate \code{is\_object\_level\_fm0}.
+This keeps the sort system small (operator, 2026-11-28 and 2026-12-03); the gate tests the checking algorithm.
 
 \paragraph{Intended difference D5: substitution and let are eliminated in one step.} The axioms $\sigma$
 and $\zeta$ rewrite a whole node through the implicit substitution, and only for object-level
