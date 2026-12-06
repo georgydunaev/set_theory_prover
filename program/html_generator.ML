@@ -2239,20 +2239,20 @@ fun model_proof ename =
           "would give a T-proof of the negation of truth. T also proves truth, so negation " ^
           "elimination would give a T-proof of falsity. Taking the contrapositive gives the " ^
           "displayed implication. It belongs to F by the definition of F.")
-      | "stm_semantic_completeness_of_full_theory" => SOME
+      | "stm_semantic_completeness_of_full_theory" => SOME (
           "Fix an admissible sentence whose evaluation in M is true. F is the theory of M, " ^
           "so that sentence belongs to F and follows with empty context. With free parameters " ^
-          "the same argument uses validity under the assignments of the stated semantics."
-      | "stm_negation_completeness_of_full_theory" => SOME
+          "the same argument uses validity under the assignments of the stated semantics.")
+      | "stm_negation_completeness_of_full_theory" => SOME (
           "Fix a sentence of the intended classical model. If the sentence were false, its " ^
           "negation would be true and would belong to F by the definition of F. Therefore, " ^
           "if its negation does not belong to F, the sentence is true and belongs to F. " ^
-          "This conclusion requires sentences. For an open formula such as x = empty set, different assignments can give opposite truth values, so neither the formula nor its negation need be valid under all assignments."
-      | "stm_base_subtheory_of_full" => SOME
+          "This conclusion requires sentences. For an open formula such as x = empty set, different assignments can give opposite truth values, so neither the formula nor its negation need be valid under all assignments.")
+      | "stm_base_subtheory_of_full" => SOME (
           "Take a base-theory derivation from the given context. Under each admissible " ^
           "assignment satisfying the context, its axioms hold in the intended model and " ^
           "each inference preserves validity. Induction on that derivation gives the conclusion " ^
-          "under every such assignment, which is exactly consequence in F."
+          "under every such assignment, which is exactly consequence in F.")
       | _ => NONE
   in
     case argument of NONE => ""
@@ -3066,7 +3066,7 @@ fun outline_evidence (num, kind) =
   if kind = "Lem" then "checked library proof"
   else if kind = "Thm" then
     (case List.find (fn ((n, _, _, _, _, _), _) => clean_plain_text n = num) all_kernel_entries of
-       SOME (_, status) => if String.isPrefix "Verified" status then "kernel proof"
+       SOME (_, status) => if status = "Verified" then "kernel proof"
                            else clean_plain_text status
      | NONE => raise Fail ("Missing entry status for " ^ num))
   else "";
