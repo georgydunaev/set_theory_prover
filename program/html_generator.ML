@@ -2247,7 +2247,7 @@ fun model_proof ename =
           "Fix a sentence of the intended classical model. If the sentence were false, its " ^
           "negation would be true and would belong to F by the definition of F. Therefore, " ^
           "if its negation does not belong to F, the sentence is true and belongs to F. " ^
-          "This uses a sentence with a determined truth value in the model."
+          "This conclusion requires sentences. For an open formula such as x = empty set, different assignments can give opposite truth values, so neither the formula nor its negation need be valid under all assignments."
       | "stm_base_subtheory_of_full" => SOME
           "Take a base-theory derivation from the given context. Under each admissible " ^
           "assignment satisfying the context, its axioms hold in the intended model and " ^
@@ -3062,9 +3062,19 @@ fun outline_rows () =
     (cat @ List.map lemRow (number 1 lems), lems)
   end;
 
+fun outline_evidence (num, kind) =
+  if kind = "Lem" then "checked library proof"
+  else if kind = "Thm" then
+    (case List.find (fn ((n, _, _, _, _, _), _) => clean_plain_text n = num) all_kernel_entries of
+       SOME (_, status) => if String.isPrefix "Verified" status then "kernel proof"
+                           else clean_plain_text status
+     | NONE => raise Fail ("Missing entry status for " ^ num))
+  else "";
+
 fun outline_plain (rows) : string =
   String.concat (List.map (fn (num, kind, name, fm, side) =>
-    outline_pad 7 num ^ outline_pad 4 kind ^ name ^ "\n" ^
+    outline_pad 7 num ^ outline_pad 4 kind ^ name ^
+    (case outline_evidence (num, kind) of "" => "" | status => "   [" ^ status ^ "]") ^ "\n" ^
     "         " ^ clean_plain_text fm ^ "\n" ^
     (if clean_plain_text side = "" then "" else "         side condition: " ^ clean_plain_text side ^ "\n"))
     rows);
@@ -3078,7 +3088,13 @@ fun outline_html_rows (rows) : string =
              CharVector.tabulate (Int.max (1, 7 - String.size num), fn _ => #" ")
     in
       numHtml ^ htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline_pad 4 kind) ^
-      htAA [htAttr "class" "ol-name", htAttr "href" (entry_proof_page name)] (html_escape name) ^ "\n" ^
+      htAA [htAttr "class" "ol-name", htAttr "href" (entry_proof_page name)] (html_escape name) ^
+      (case outline_evidence (num, kind) of
+          "" => ""
+        | status => "   [" ^
+            (if status = "kernel proof" orelse status = "checked library proof" then
+               htAA [htAttr "href" ("proofs/" ^ derivation_page name)] (html_escape status)
+             else html_escape status) ^ "]") ^ "\n" ^
       "         " ^ render_occurrences UnicodeView "" name false fm ^ "\n" ^
       (if clean_plain_text side = "" then ""
        else "         " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ (if name = "rul_in_t" then transfer_condition_html "" else format_unicode_html_base "" side)) ^ "\n")

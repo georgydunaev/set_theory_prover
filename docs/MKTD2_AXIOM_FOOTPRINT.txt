@@ -62,8 +62,8 @@ Other postulates of MKTD2 (mktd2PostulateTable; kind, then note):
   pst_peirce [logic]: Peirce's law
   pst_peano_zero_not_succ [system]: 0 is not a successor in the type Nat
   pst_peano_succ_inj [system]: the successor of the type Nat is injective
-  pst_cardof_omega [theorem]: |omega| = omega under MKTD1 3.41 def_cardinality; MKTD1 3.65 proves Card(omega) only with the extension CardLessOrderAx; in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
-  pst_cardof_on [theorem]: |On| = On under MKTD1 3.41 def_cardinality (no ordinal dominates On); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
+  pst_cardof_omega [theorem]: |omega| = omega under MKTD1 3.41 def_cardinality; the MKTD1 core proves this equality (lem_omega_card_eq); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
+  pst_cardof_on [theorem]: |On| = On under MKTD1 3.41 def_cardinality (no ordinal dominates On); in MKTD2 the equality is open; theorem 53 proves Card(On) separately using V as its witness
 
 Irreducible postulates used by Derived theorems (kind, count, then theorem names):
   pst_dneg_elim [logic] (1): thm_a10

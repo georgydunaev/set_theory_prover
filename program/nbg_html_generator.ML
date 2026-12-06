@@ -795,7 +795,12 @@ fun outline2_rows () : (string * string * string * DependentSyntax.Term * string
             | VerifiedTheorems.Definitional => "Def"
             | VerifiedTheorems.Axiomatic => "Axm"
       in
-        ("NBG-" ^ pad3 (#id th), kind, #name th, #statement th, "")
+        ("NBG-" ^ pad3 (#id th), kind, #name th, #statement th,
+         if kind <> "Thm" then "" else
+           case List.filter (fn n => VerifiedTheorems.postulateClass n = SOME "theorem")
+                            (VerifiedTheorems.irreducibleAxiomsUsed th) of
+             [] => "proof program"
+           | names => "proof program assumes " ^ String.concatWith ", " names)
       end
     fun number _ [] = []
       | number i (x :: xs) = (i, x) :: number (i + 1) xs
@@ -804,7 +809,9 @@ fun outline2_rows () : (string * string * string * DependentSyntax.Term * string
         val cls = case VerifiedTheorems.postulateClass name of SOME c => c | NONE => "constant"
         val kind = if cls = "MKTD axiom" then "Axm" else if cls = "constant" then "Con" else "Pst"
       in
-        ("P." ^ Int.toString i, kind, name, ty, if cls = "constant" then "" else cls)
+        ("P." ^ Int.toString i, kind, name, ty,
+          if cls = "constant" then "" else if cls = "theorem" then "theorem assumed in MKTD2"
+          else cls)
       end
   in
     List.map recRow VerifiedTheorems.allTheorems @
@@ -960,7 +967,10 @@ val _ =
           in case argument of
                NONE => ""
              | SOME proof => htH2 "Proof in the intended class model" ^ htP proof ^
-                 htP "The MKTD2 context still assumes this equality. This argument is a mathematical proof in the model."
+                 htP "The MKTD2 context still assumes this equality. This argument is a mathematical proof in the model." ^
+                 (if name = "pst_cardof_omega" then htP (htAA
+                     [htAttr "href" "proofs/lem_omega_card_eq.html"] "MKTD1 kernel proof of the corresponding equality")
+                  else "")
           end
     fun write_context (num, _, name, statement, note) =
       if String.isPrefix "NBG-" num then ()
