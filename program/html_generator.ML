@@ -2425,6 +2425,9 @@ fun symbol_kind_name kind =
     | PrintOccurrence.FormulaBinder => "Formula binder"
     | PrintOccurrence.ClassBinder => "Class binder";
 
+fun symbol_category (PrintOccurrence.Operator,_,0) = "Constant"
+  | symbol_category (kind,_,_) = symbol_kind_name kind;
+
 val symbol_definitions = let
   open KernelDefinitions
   fun ordinary name =
@@ -2924,16 +2927,15 @@ fun write_symbol_references () =
   let
     fun page key path status formula =
       let val (kind,s,n) = key
-          val title = if kind = PrintOccurrence.Operator andalso n = 0 then "Constant"
-                      else symbol_kind_name kind
+          val title = symbol_category key
           fun uses name = case List.find (fn (id,_) => id=name) (!entry_occurrences) of
                 SOME (_,(_,items)) => Vector.exists (fn (PrintOccurrence.Named k,_) => k=key | _ => false) items
               | NONE => false
           val entries = List.filter (uses o #1) entry_registry
-          val back = htAA [htAttr "href" "../symbols/index.html"] "Symbol directory"
-          val body = htP (title ^ " · " ^ Int.toString n ^ " argument(s). " ^ status) ^
+          val back = htAA [htAttr "href" "defined_symbols.html"] "Defined symbols"
+          val body = htP (title ^ " of arity " ^ Int.toString n ^ ". " ^ status) ^
             (if s = "PureGraph" andalso kind = PrintOccurrence.Predicate then
-               htP "Every member of the graph is an ordered pair of sets. In a family, this condition excludes stray members that have no argument or value." else "") ^
+               htP "Every member of the graph is an ordered pair of sets. For example, the empty graph satisfies PureGraph because it has no members. So does a graph whose only member is the ordered pair (a, b), whenever a and b are sets." else "") ^
             (case formula of NONE => "" | SOME fm =>
                let val marked = capture_occurrences (fn () => (with_show_types false (fn () =>
                         Truth.Expression.dStr dStr_init fm), ""))
@@ -2952,9 +2954,9 @@ fun write_symbol_references () =
            in page key (registered_reference name) status (SOME (KernelDefinitions.def_formula cert)) end
     val _ = List.app registered symbol_definitions
     val _ = List.app (fn (key,path) => page key path "This symbol has no registered defining formula." NONE) (!observed_symbols)
-    fun item (key as (kind,s,_),name) =
+    fun item (key as (_,s,_),name) =
       htLi (htAA [htAttr "href" ("../" ^ registered_reference name)] (html_escape s) ^
-            " (" ^ symbol_kind_name kind ^ ")")
+            " (" ^ symbol_category key ^ ")")
   in write_both "proofs/defined_symbols.html" (make_html_header ("Defined symbols",
        "Definitions and binders registered in MKTD1.", "../", false) ^
        htUl (String.concat (map item symbol_definitions)) ^ html_footer_sub) end;

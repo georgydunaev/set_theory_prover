@@ -1623,7 +1623,7 @@ fun render_personal_symbols_index () =
         "        " ^ htLi (htAA [htAttr "href" slug, htAttr "class" "sym-link"] (htStrong (clean_symbol_page_title raw_title)) ^ " (" ^ htCode ("symbols/" ^ slug) ^ ")") ^ "\n") overview_pages)
     val hdr = make_html_header (
       ("Obelisk Proof Assistant &mdash; Symbol Pages (" ^ htCode "generated/symbols/" ^ ")"),
-      "A page for every symbol of MKTD1 and MKTD2 and of their notation, with its kind and the formal system it belongs to.",
+      "A page for every symbol of MKTD1 and MKTD2 and of their notation, with its kind and the formal system it belongs to. " ^ htAA [htAttr "href" "../proofs/defined_symbols.html"] "Browse MKTD1 definitions by symbol" ^ ".",
       "../",
       false
     )
