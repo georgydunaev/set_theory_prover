@@ -67,23 +67,21 @@ Other postulates of MKTD2 (mktd2PostulateTable; kind, then note):
 
 Irreducible postulates used by Derived theorems (kind, count, then theorem names):
   pst_dneg_elim [logic] (1): thm_a10
-  pst_false_elim [logic] (26): thm_a11, thm_emptyset_is_subclass, thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_empty_set_elim, thm_emptyset_in_v, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_emptyset_subset_all, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_subclass_union_empty, thm_xor_elim_left, thm_xor_elim_right, thm_disjunctive_syllogism_under_impl, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  pst_false_elim [logic] (27): thm_a11, thm_emptyset_is_subclass, thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_on_card, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_empty_set_elim, thm_emptyset_in_v, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_emptyset_subset_all, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_subclass_union_empty, thm_xor_elim_left, thm_xor_elim_right, thm_disjunctive_syllogism_under_impl, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   pst_peirce [logic] (1): thm_a12
   pst_peano_zero_not_succ [system] (1): thm_zero_not_succ
   pst_peano_succ_inj [system] (1): thm_succ_injective
-  axm_extensionality [MKTD axiom] (21): thm_v_ind, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
-  axm_heredity [MKTD axiom] (20): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_emptyset_in_v, thm_inter_set_left, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_inter_set_right, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  axm_extensionality [MKTD axiom] (22): thm_v_ind, thm_on_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  axm_heredity [MKTD axiom] (21): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_on_card, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_emptyset_in_v, thm_inter_set_left, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_inter_set_right, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   axm_omega_set [MKTD axiom] (21): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_emptyset_in_v, thm_omega_in_v, thm_power_omega_is_set, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   axm_pair_set [MKTD axiom] (16): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   axm_union_set [MKTD axiom] (5): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind
   pst_cardof_omega [theorem] (1): thm_omega_card
-  pst_cardof_on [theorem] (1): thm_on_card
   axm_exponent [MKTD axiom] (2): thm_power_omega_is_set, thm_power_omega_in_v
 
-Derived theorems that use only MKTD axioms, logic and the type Nat: 176 of 178
-Derived theorems that also use a theorem of MKTD assumed in MKTD2 (kind 'theorem'): 2
+Derived theorems that use only MKTD axioms, logic and the type Nat: 177 of 178
+Derived theorems that also use a theorem of MKTD assumed in MKTD2 (kind 'theorem'): 1
   thm_omega_card
-  thm_on_card
 
 Registered definitions unfolded by conversion (DependentEval.definitionTable),
 with the theorem records whose check unfolds them:
@@ -91,27 +89,27 @@ with the theorem records whose check unfolds them:
   In_DunaevPair (2): thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   In_DunaevPr1 (1): thm_dunaev_pr1_derived
   In_DunaevPr2 (1): thm_dunaev_pr2_derived
-  Set (6): def_is_set, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  Set (7): def_is_set, thm_on_card, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   Proper (1): def_is_proper
-  Subset (25): def_subclass, thm_inter_subset_left, thm_inter_subset_right, thm_union_subset_left, thm_union_subset_right, thm_inter_idem_subset, thm_union_idem_subset, thm_inter_set_left, thm_semi_singleton_sub_char, thm_family_value_eval, thm_model_stratification_trans, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_inter_subset_union, thm_inter_set_right, thm_emptyset_subset_all, thm_subset_antisym, thm_every_set_subset_v, thm_inter_subset_both, thm_knaster_tarski_post_fixed, thm_subclass_union_empty, thm_subclass_transfer_pair_member, thm_unary_inter_subset_bin_inter, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  Subset (26): def_subclass, thm_on_card, thm_inter_subset_left, thm_inter_subset_right, thm_union_subset_left, thm_union_subset_right, thm_inter_idem_subset, thm_union_idem_subset, thm_inter_set_left, thm_semi_singleton_sub_char, thm_family_value_eval, thm_model_stratification_trans, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_inter_subset_union, thm_inter_set_right, thm_emptyset_subset_all, thm_subset_antisym, thm_every_set_subset_v, thm_inter_subset_both, thm_knaster_tarski_post_fixed, thm_subclass_union_empty, thm_subclass_transfer_pair_member, thm_unary_inter_subset_bin_inter, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   Ord (3): def_ord, thm_ord_omega, thm_omega_in_on
   Trans (0):
   Ind (0):
   In_On (0):
   SuccOrd (0):
-  CardOf (0):
-  CardLessEq (0):
+  CardOf (1): thm_on_card
+  CardLessEq (1): thm_on_card
   Func (3): def_relational_func, thm_pigraph_empty_domain, thm_pigraph_sub_pimodel
   Card (4): def_is_card, thm_omega_card, thm_on_card, thm_v_not_card
-  True (9): def_universal_class, thm_v_ind, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
+  True (10): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   EmptySet (0):
-  V (9): def_universal_class, thm_v_ind, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
+  V (10): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   In_Power (0):
   In_omega (5): def_omega, thm_omega_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on
   In_BinUnion (6): def_binary_union, thm_union_subset_left, thm_union_subset_right, thm_union_idem_subset, thm_inter_subset_union, thm_subclass_union_empty
-  In_BinInter (10): def_binary_inter, thm_inter_subset_left, thm_inter_subset_right, thm_inter_idem_subset, thm_inter_set_left, thm_inter_subset_union, thm_inter_set_right, thm_inter_subset_both, thm_union_in_inter_of_union_closed, thm_unary_inter_subset_bin_inter
+  In_BinInter (11): thm_on_card, def_binary_inter, thm_inter_subset_left, thm_inter_subset_right, thm_inter_idem_subset, thm_inter_set_left, thm_inter_subset_union, thm_inter_set_right, thm_inter_subset_both, thm_union_in_inter_of_union_closed, thm_unary_inter_subset_bin_inter
   In_Union (1): def_unary_union
-  In_Inter (2): def_unary_inter, thm_unary_inter_subset_bin_inter
+  In_Inter (3): thm_on_card, def_unary_inter, thm_unary_inter_subset_bin_inter
   In_Singleton (7): def_singleton, thm_singleton_self_in, thm_singleton_elem_eq, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   In_UPair (7): def_upair, thm_upair_left_in, thm_upair_right_in, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   In_Restrict (1): thm_domain_restriction_elem_iff
@@ -120,10 +118,11 @@ with the theorem records whose check unfolds them:
   InPair_SigmaModel (1): thm_sigma_family_model_dependent_pair_bridge
   In_PiModel (2): thm_pi_family_model_dependent_product_bridge, thm_pigraph_sub_pimodel
   In_PiGraph (7): thm_pigraph_empty_domain, thm_pigraph_set_func, thm_pigraph_total, thm_pigraph_intro, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_pigraph_ext
-  In_Kappa (9): def_universal_class, thm_v_ind, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
+  In_Kappa (10): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   In_SubstVar (3): thm_reduced_var_subst_hit_and_miss, thm_reduced_var_subst_diagonal_eval, thm_reduced_var_subst_idempotent_self
 
 Declared but unused by any Derived theorem:
   axm_regularity
   axm_global_choice
+  pst_cardof_on
   axm_tarski_universes

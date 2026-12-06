@@ -2214,6 +2214,53 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
           row "Kernel Prf Nodes" (htCode (Int.toString nodes))
         end;
 
+fun derivation_page name = name ^ "_derivation.html";
+
+fun model_proof ename =
+  let
+    val erasure =
+      "Work in the admissible fragment R of the MKTD1 model. In a base-theory derivation, " ^
+      "replace each assertion of T-provability by truth. Induction on the derivation preserves " ^
+      "derivability: the object-level axiom instances are unchanged, the propositional rules " ^
+      "commute with replacement, and substitution in each admissible quantifier rule commutes " ^
+      "with replacing the entire assertion by a closed constant. Erasure introduces no free " ^
+      "variables. The rules Omnis and Credo and the unchecked reflective postulates are excluded " ^
+      "from base-theory derivations. "
+    val argument =
+      case ename of
+        "thm_loeb" => SOME (erasure ^
+          "Fix any formula p in the range of the formula quantifier under R. It is object-level, " ^
+          "so erasure fixes p. If T proves that provability of p implies p, erasing that " ^
+          "derivation gives a T-proof of truth implying p. Apply modus ponens to the proof of " ^
+          "truth to obtain a T-proof of p. This establishes the implication for every such p. " ^
+          "The full theory F contains it by its definition as the theory of the intended model.")
+      | "thm_second_incompleteness" => SOME (erasure ^
+          "If T proved the negation of its own provability of falsity, erasing that derivation " ^
+          "would give a T-proof of the negation of truth. T also proves truth, so negation " ^
+          "elimination would give a T-proof of falsity. Taking the contrapositive gives the " ^
+          "displayed implication. It belongs to F by the definition of F.")
+      | "stm_semantic_completeness_of_full_theory" => SOME
+          "Fix an admissible sentence whose evaluation in M is true. F is the theory of M, " ^
+          "so that sentence belongs to F and follows with empty context. With free parameters " ^
+          "the same argument uses validity under the assignments of the stated semantics."
+      | "stm_negation_completeness_of_full_theory" => SOME
+          "Fix a sentence of the intended classical model. If the sentence were false, its " ^
+          "negation would be true and would belong to F by the definition of F. Therefore, " ^
+          "if its negation does not belong to F, the sentence is true and belongs to F. " ^
+          "This uses a sentence with a determined truth value in the model."
+      | "stm_base_subtheory_of_full" => SOME
+          "Take a base-theory derivation from the given context. Under each admissible " ^
+          "assignment satisfying the context, its axioms hold in the intended model and " ^
+          "each inference preserves validity. Induction on that derivation gives the conclusion " ^
+          "under every such assignment, which is exactly consequence in F."
+      | _ => NONE
+  in
+    case argument of NONE => ""
+    | SOME proof => htTr (htThA [htAttr "class" "field-name"] "Proof in the intended model" ^
+        htTdA [htAttr "class" "field-value"] (htP proof ^
+          htAA [htAttr "href" "../../articles/mktd1_model.pdf"] "MKTD1 model and its admissibility conditions"))
+  end;
+
 fun render_proof_term_row base_href ename =
   let
     val prf_code =
@@ -2240,7 +2287,10 @@ fun render_proof_term_row base_href ename =
         (List.filter (fn l => not (String.isPrefix "(* Total kernel Prf nodes" l))
           (String.fields (fn c => c = #"\n") prf_code))
   in
-    "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Term") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htPreA [htAttr "class" "proof-term", htAttr "style" "margin:0; font-family:monospace; font-size:0.86rem; background:#0f172a; padding:0.5rem 0.75rem; border-radius:4px; color:#e2e8f0; overflow-x:auto;"] (htCode (html_escape prf_code))) ^ "\n            ") ^ "\n"
+    "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Term") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htPreA [htAttr "class" "proof-term", htAttr "style" "margin:0; font-family:monospace; font-size:0.86rem; background:#0f172a; padding:0.5rem 0.75rem; border-radius:4px; color:#e2e8f0; overflow-x:auto;"] (htCode (html_escape prf_code)) ^
+                (if String.isPrefix "thm_" ename andalso Option.isSome (EntryProofs.witness ename)
+                 then htP (htAA [htAttr "href" (derivation_page ename)] "All kernel inference steps")
+                 else "")) ^ "\n            ") ^ "\n" ^ model_proof ename
   end;
 
 val sInferBarSep = (" " ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ " ");
@@ -3037,6 +3087,77 @@ fun outline_html_rows (rows) : string =
 fun write_outline () : int =
   let
     val (rows, lemmas) = outline_rows ()
+    (* A proof tree can repeat a shared subproof millions of times. Give the
+       actual shared inference one address and link each use to that address. *)
+    type derivation_step = {page: string, line: int, statement: Stmt.Expression}
+    val buckets : (string * (Prf * derivation_step) list ref) list ref = ref []
+    fun bucket rule =
+      case List.find (fn (label, _) => label = rule) (!buckets) of
+          SOME (_, entries) => entries
+        | NONE => let val entries = ref []
+                  in buckets := (rule, entries) :: !buckets; entries end
+    fun rule_name raw =
+      let val pieces = ref ([] : string list)
+          val _ = PolyML.prettyPrint (fn s => pieces := s :: !pieces, 80)
+                    (PolyML.prettyRepresentation (raw, 1))
+      in case String.tokens (fn c => Char.isSpace c orelse c = #"(")
+                            (String.concat (List.rev (!pieces))) of
+           rule :: _ => rule
+         | [] => raise Fail "Missing proof constructor"
+      end
+    fun write_derivation (name, th) =
+      let
+        val page = derivation_page name
+        val lines = ref ([] : string list)
+        val count = ref 0
+        fun reference ({page=target, line, ...}: derivation_step) =
+          let val n = Int.toString line
+          in htAA [htAttr "href" ((if page = target then "" else target) ^ "#step-" ^ n)]
+                  (if target = page then n else String.substring (target, 0,
+                     String.size target - String.size "_derivation.html") ^ " / " ^ n)
+          end
+        fun visit (p as Prf_id raw) =
+          let val rule = rule_name raw
+              val entries = bucket rule
+          in case List.find (fn (old, _) => PolyML.pointerEq (p, old)) (!entries) of
+              SOME (_, step) => step
+            | NONE =>
+              let
+                val premises = List.map (fn q => (q,visit q)) (Thm.prev_proofs p)
+                fun premise q =
+                  case List.find (fn (child, _) => PolyML.pointerEq (child, q)) premises of
+                    SOME (_, step) => #statement step
+                  | NONE => raise Fail "Unlisted immediate premise"
+                val conclusion = Thm.inference_conclusion premise p
+                val _ = count := !count + 1
+                val n = Int.toString (!count)
+                val step = {page=page, line= !count, statement=conclusion}
+                val formula = strip_ansi (with_show_types false (fn () =>
+                                Stmt.Expression.dStr dStr_init conclusion))
+                val label = case raw of PKernelDef_prf (id, _) => rule ^ " " ^ id
+                                      | PBinderDef_prf (id, _, _, _) => rule ^ " " ^ id
+                                      | _ => rule
+                val refs = case premises of [] => ""
+                         | _ => " (" ^ String.concatWith ", " (List.map (reference o #2) premises) ^ ")"
+                val row = htElemA "li" [htAttr "id" ("step-" ^ n)]
+                            (htCode (html_escape label) ^ refs ^ htPre (html_escape formula))
+                val _ = entries := (p,step) :: !entries
+                val _ = lines := row :: !lines
+              in step end
+          end
+        val root = visit (Thm.prf th)
+        val _ = if #statement root = Thm.Stmt_Expression th then ()
+                else raise Fail ("Derivation conclusion differs from " ^ name)
+        val back = htAA [htAttr "href" (name ^ ".html")] (html_escape name)
+        val header = make_html_header ("Kernel derivation", back, "../", false)
+        val body = htP ("Conclusion at step " ^ reference root ^ ". Premise numbers link to the inferences used.") ^
+                   htOl (String.concat (List.rev (!lines)))
+      in write_both ("proofs/" ^ page) (header ^ body ^ html_footer_sub) end
+    fun catalogue_proof (_, "Thm", name, _, _) =
+          Option.app (fn th => write_derivation (name, th)) (EntryProofs.witness name)
+      | catalogue_proof _ = ()
+    val _ = List.app catalogue_proof rows
+    val _ = List.app write_derivation lemmas
     fun write_lemma (name, th) =
       let
         val back = htAA [htAttr "href" ("../" ^ outline_mktd1_stem ^ ".html")] "MKTD1 outline"
@@ -3046,7 +3167,9 @@ fun write_outline () : int =
         val marked = capture_occurrences (fn () => (with_show_types false (fn () =>
                        Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th)), ""))
         val _ = entry_occurrences := (key,marked) :: !entry_occurrences
-        val body = htPreA [htAttr "class" "outline"] (render_occurrences UnicodeView ("../" ^ entries_page) key false statement)
+        val body = htPreA [htAttr "class" "outline"] (render_occurrences UnicodeView ("../" ^ entries_page) key false statement) ^
+                   htH2 "Proof" ^ htP (htAA [htAttr "href" (derivation_page name)] "All kernel inference steps") ^
+                   htPre (html_escape (Thm.prf_tree_summary 4 (Thm.prf th)))
       in write_both (entry_proof_page name) (header ^ body ^ html_footer_sub) end
     val _ = List.app write_lemma lemmas
     val n = Int.toString (List.length rows)

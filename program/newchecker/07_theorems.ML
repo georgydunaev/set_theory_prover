@@ -27,6 +27,9 @@ sig
   val prf_show' : Thm -> unit
 
   (* proof checkers: the only way to turn a Prf into a Thm *)
+  (* Display one inference using the already displayed conclusions of its premises.
+     This operation produces a statement, never a theorem certificate. *)
+  val inference_conclusion : (Prf -> Stmt.Expression) -> Prf -> Stmt.Expression
   val derive : Prf -> Stmt.Expression
   val check : Prf -> Thm
   val slow_check : Prf -> Thm
@@ -620,11 +623,11 @@ struct
 
   (** Derivation of the statement using only proof class. **)
   
-  fun derive (Prf_id p:Prf) : Stmt.Expression =
+  fun inference_conclusion premise (Prf_id p:Prf) : Stmt.Expression =
     case p of
-      PWeakening_prf (A,p1) => Weakening_Stmt_Expression A (derive p1)
-    | PWeak_prf      (l,p1) => Weak_Stmt_Expression      l (derive p1)
-    | PInCtx_prf     (l,p1) => InCtx_Stmt_Expression     l (derive p1)
+      PWeakening_prf (A,p1) => Weakening_Stmt_Expression A (premise p1)
+    | PWeak_prf      (l,p1) => Weak_Stmt_Expression      l (premise p1)
+    | PInCtx_prf     (l,p1) => InCtx_Stmt_Expression     l (premise p1)
     | PA0_prf v => A0_Stmt_Expression v
     | PA1_prf (c,f1,f2) => A1_Stmt_Expression c f1 f2
     | PA2_prf (c,f1,f2,f3) => A2_Stmt_Expression c f1 f2 f3
@@ -640,31 +643,31 @@ struct
     | PA12_prf (c,f1) => A12_Stmt_Expression c f1
     | PA13_prf c => A13_Stmt_Expression c
     | _ => case p of
-      PCredo_prf     (p1) => Credo_Stmt_Expression (derive p1)
-    | POmnis_prf     (p1) => Omnis_Stmt_Expression (derive p1)
-    | PInT_prf       (p1) => (InT_guard p1; InT_Stmt_Expression (derive p1))
+      PCredo_prf     (p1) => Credo_Stmt_Expression (premise p1)
+    | POmnis_prf     (p1) => Omnis_Stmt_Expression (premise p1)
+    | PInT_prf       (p1) => (InT_guard p1; InT_Stmt_Expression (premise p1))
 
-    | PMP_prf (p1,p2) => MP_Stmt_Expression (derive p1) (derive p2)
+    | PMP_prf (p1,p2) => MP_Stmt_Expression (premise p1) (premise p2)
     | _ => case p of PIdent_prf (th,a) => Ident_Stmt_Expression th a
-    | PCut_prf (p1, p2) => Cut_Stmt_Expression (derive p1) (derive p2)
-    | PImplL_prf (p1, p2) => ImplL_Stmt_Expression (derive p1) (derive p2)
-    | PImplR_prf p => ImplR_Stmt_Expression (derive p)
+    | PCut_prf (p1, p2) => Cut_Stmt_Expression (premise p1) (premise p2)
+    | PImplL_prf (p1, p2) => ImplL_Stmt_Expression (premise p1) (premise p2)
+    | PImplR_prf p => ImplR_Stmt_Expression (premise p)
 
-    | PAnd1L_prf (f,p) => And1L_Stmt_Expression f (derive p)
-    | PAnd2L_prf (f,p) => And2L_Stmt_Expression f (derive p)
-    | PAndR_prf (p1,p2) => AndR_Stmt_Expression (derive p1) (derive p2)
+    | PAnd1L_prf (f,p) => And1L_Stmt_Expression f (premise p)
+    | PAnd2L_prf (f,p) => And2L_Stmt_Expression f (premise p)
+    | PAndR_prf (p1,p2) => AndR_Stmt_Expression (premise p1) (premise p2)
 
-    | POr1R_prf (f,p)   => Or1R_Stmt_Expression f (derive p)
-    | POr2R_prf (f,p)   => Or2R_Stmt_Expression f (derive p)
-    | POrL_prf  (p1,p2) => OrL_Stmt_Expression  (derive p1) (derive p2)
+    | POr1R_prf (f,p)   => Or1R_Stmt_Expression f (premise p)
+    | POr2R_prf (f,p)   => Or2R_Stmt_Expression f (premise p)
+    | POrL_prf  (p1,p2) => OrL_Stmt_Expression  (premise p1) (premise p2)
 
-    | _ => case p of PNegR_prf  p    => NegR_Stmt_Expression (derive p)
-    | PNegL_prf (f,p) => NegL_Stmt_Expression f (derive p)
+    | _ => case p of PNegR_prf  p    => NegR_Stmt_Expression (premise p)
+    | PNegL_prf (f,p) => NegL_Stmt_Expression f (premise p)
 
-    | PForaL_prf (A,va,x,p) => (quant_inst_guard "ForaL" A va; ForaL_Stmt_Expression A va x (derive p))
-    | PExisR_prf (A,va,x,p) => (quant_inst_guard "ExisR" A va; ExisR_Stmt_Expression A va x (derive p))
-    | PForaR_prf (A,y,x,ty,p) => ForaR_Stmt_Expression A y x ty (derive p)
-    | PExisL_prf (A,y,x,ty,p) => ExisL_Stmt_Expression A y x ty (derive p)
+    | PForaL_prf (A,va,x,p) => (quant_inst_guard "ForaL" A va; ForaL_Stmt_Expression A va x (premise p))
+    | PExisR_prf (A,va,x,p) => (quant_inst_guard "ExisR" A va; ExisR_Stmt_Expression A va x (premise p))
+    | PForaR_prf (A,y,x,ty,p) => ForaR_Stmt_Expression A y x ty (premise p)
+    | PExisL_prf (A,y,x,ty,p) => ExisL_Stmt_Expression A y x ty (premise p)
     
     | _ => case p of  PComprAx_prf (bphi as Fm_TyBound_id (TyBound_id (_, phi))) =>
         if KernelDefinitions.is_object_level_fm0 phi then
@@ -698,6 +701,8 @@ struct
     | PBinderDef_prf (n, x, phi, aux) => #1 (BinderDef n x phi aux)
   ;
 
+
+  fun derive p = inference_conclusion derive p;
 
   (** NEW DEFINITION OF "check": **)
   fun check (p:Prf) : Thm = (derive p, p);

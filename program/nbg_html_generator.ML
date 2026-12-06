@@ -928,12 +928,46 @@ val _ =
           val body = render_nbg_sections [("record", "Details", "", [render_nbg_row th])]
       in write_both (outline2_entry_page num name)
            (make_page (html_escape name, num ^ " &middot; " ^ back, body)) end
+    fun context_evidence name =
+      case List.find (fn (n, _) => n = name) VerifiedTheorems.eliminablePostulates of
+        SOME (_, proof) =>
+          htH2 "Proof program" ^ htPreA [htAttr "class" "outline"]
+            (linked_term false (fn () => term_to_unicode proof))
+      | NONE =>
+          let
+            val argument =
+              case name of
+                "pst_cardof_omega" =>
+                  SOME ("In the intended class model, CardOf takes the intersection of On with all " ^
+                    "ordinal sets admitting an injection from the given class. The identity on omega " ^
+                    "makes omega one of these ordinals, so the intersection is contained in omega. " ^
+                    "Every ordinal below omega is a finite n. An injection of omega into n would " ^
+                    "restrict to an injection of n+1 into n. This is impossible by induction: there " ^
+                    "is no map from 1 to 0; given an injection from n+2 into n+1, interchange the " ^
+                    "image of the last input with the last output and discard both. This leaves an " ^
+                    "injection from n+1 into n. Thus every eligible ordinal contains omega as a " ^
+                    "subset, by comparison of ordinals. The intersection is exactly omega.")
+              | "pst_cardof_on" =>
+                  SOME ("Suppose a class injection sent On into an ordinal set a. Its range is a " ^
+                    "subclass of a and hence a set. On that range the inverse is single-valued, " ^
+                    "so class replacement in the intended model makes its image On a set. " ^
+                    "The union of a set of ordinals is an ordinal; its successor would then " ^
+                    "be an ordinal strictly above every member of On, including itself. Hence " ^
+                    "no ordinal set admits this injection. Membership in the intersection of " ^
+                    "the eligible ordinals is therefore vacuous for every set. Intersecting " ^
+                    "with On, as required by the definition of CardOf, gives On.")
+              | _ => NONE
+          in case argument of
+               NONE => ""
+             | SOME proof => htH2 "Proof in the intended class model" ^ htP proof ^
+                 htP "The MKTD2 context still assumes this equality. This argument is a mathematical proof in the model."
+          end
     fun write_context (num, _, name, statement, note) =
       if String.isPrefix "NBG-" num then ()
       else
         let val classification = if note = "" then "constant" else note
             val body = htPreA [htAttr "class" "outline"]
-              (linked_term false (fn () => term_to_unicode statement))
+              (linked_term false (fn () => term_to_unicode statement)) ^ context_evidence name
         in write_both (outline2_entry_page num name)
              (make_page (html_escape name, num ^ " &middot; " ^ html_escape classification ^
                          " &middot; " ^ back, body)) end
