@@ -26,8 +26,8 @@ Caller and contract inventory (source inspection at c59d3c1)
   the replacement's sort and capture. Membership visits both class terms.
   Quantifiers, comprehension and named binders use Fm_TyBound_simSubst.
   ELet and ESubst protect the body with LBound_state and visit the value
-  under the original state. The binder annotation itself is retained by
-  Fm_TyBound_simSubst.
+  under the original state. At the reviewed revision, Fm_TyBound_simSubst
+  retained the binder annotation without inspecting it.
 * Holds visits Stmt.Expression. A literal sequent visits its theory, context
   and formula code. A literal context visits each hypothesis code. Both
   hypotheses and the conclusion therefore reach the installed
@@ -74,6 +74,17 @@ Caller and contract inventory (source inspection at c59d3c1)
   soundness of a theorem.
 
 Independent examples and evidence
+
+  Follow-up on typed binders: the bound variable scopes over the body.
+  The domain is in the enclosing scope and can itself contain a free
+  occurrence. Entry 4.01, for example, constructs a domain with
+  addexpr (EEval (EVar gA)). The installed freeness and substitution
+  operations now visit the domain before applying body shadowing.
+  Huge.Col uses the shared constructor traversal for list, product,
+  expression and variable-sort arguments. Its partial substitution refuses
+  a possible occurrence in the domain. Slice_i covers a conditional type
+  inside a compound domain, disjoint substitution, enclosing shadowing,
+  and rejection of an unchanged instance by ExisR.
 
   x in y, with x replaced by w: obtain w in y. Under a binder for x,
   preserve the bound occurrences. Under a binder for w, refuse insertion

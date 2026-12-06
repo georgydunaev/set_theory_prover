@@ -189,9 +189,9 @@ fun Prf_Expre_isFree (_:isFree.state) (_:Prf_Expre sion) : bool = true;
    that the proof and class functions below can use them. *)
 fun Fm_TyBound_isFree (ifz:isFree.state) (b_vty_B:Fm_TyBound_t) : bool =
   case b_vty_B of
-    Fm_TyBound_id (TyBound_id (vty, f)) =>
-      if vty = (#field_x ifz) then false
-      else Truth.Expression.isFree ifz f
+    Fm_TyBound_id (TyBound_id (vty as TyVariable_id (_, ty), f)) =>
+      Huge.Col.Expression.isFree ifz ty orelse
+      (vty <> #field_x ifz andalso Truth.Expression.isFree ifz f)
 ;
 
 fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
@@ -436,8 +436,10 @@ fun Huge_Col_Expre_isFree (ifz:isFree.state) (HHI ty:Huge.Col.Expre) : bool =
   | OpClass     => false
   | OpFamily    => false
   | OpSmall sty => Small.Col.Expression.isFree (ifz:isFree.state) sty
-  | OpConstructor _ => false
-  | _ => false
+  | OpConstructor c =>
+      Constructors_isFree Huge.Col.Expression.isFree Huge.Col.Expression.isFree ifz c
+  | OpWoInPr => false
+  | OpLOST => false
 ;
 
 Huge.Col.Expre.isFree_ref := Huge_Col_Expre_isFree;
@@ -1154,29 +1156,14 @@ fun Truth_Expression_Expression_LBound_simSubst
     (LBound_simSubst Truth.Expression.Expression.simSubst) ssz bvf
 );
 
-fun Fm_TyBound_simSubst
-    (ssz:simSubst.state)
-    (b_vty_B:Fm_TyBound_t)
-    : Fm_TyBound_t option = (
-  case b_vty_B of
-    Fm_TyBound_id (TyBound_id ( (vty, f))) => (
-  case vty of 
-    TyVariable_id (v,ty) => (
-  let
-    (* The binder shadows [v] (at type [ty]) inside [f], so it must be
-       removed from the active substitution and recorded as bound.  This is
-       essential for capture avoidance (TKT-003). *)
-    val ssz' = LBound_state vty ssz
-    val newfopt = Truth.Expression.simSubst ssz' f
-  in
-    case newfopt of
-      SOME newf => SOME (
-        Fm_TyBound_id (TyBound_id ( (vty, newf)))
-      )
-    | NONE => NONE
-  end
-  ))
-);
+fun Fm_TyBound_simSubst (ssz:simSubst.state)
+    (Fm_TyBound_id (TyBound_id (vty as TyVariable_id (v, ty), f))) : Fm_TyBound_t option =
+  (* The domain is in the enclosing scope. Only the body binds v. *)
+  case Huge.Col.Expression.simSubst ssz ty of
+    NONE => NONE
+  | SOME ty' =>
+      Option.map (fn f' => Fm_TyBound_id (TyBound_id (TyVariable_id (v, ty'), f')))
+        (Truth.Expression.simSubst (LBound_state vty ssz) f);
 
 
 fun Class_Expression_simSubst

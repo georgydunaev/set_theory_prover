@@ -101,9 +101,29 @@ struct
         | _ => false)
     end
 
-  (* the value position of ESubst/ELet is outside the binder *)
+  (* The condition in this type is the only occurrence of x in the formula. *)
+  val conditionalTy = EIf (inF x z, TClass, TSet)
+  val nestedTy = hugf (UBinaryProduct (TClass, hugf (UList (addexpr conditionalTy))))
+  val annotated = Fora (TyVariable_id (vy, nestedTy)) (inF z z)
   val extra = [
     ("printed V respects shadowing and the universal-class constructor", printedScopes),
+    ("a compound binder annotation contributes its free variables",
+       fn () => free vx annotated),
+    ("substitution refuses a target in a compound binder annotation",
+       fn () => subst vx z annotated = NONE),
+    ("a disjoint substitution still reaches the quantified body",
+       fn () => subst GlobVar.vw x (Exis (TyVariable_id (vy, nestedTy)) (inF (CEVar GlobVar.vw) z))
+                = SOME (Exis (TyVariable_id (vy, nestedTy)) (inF x z))),
+    ("a binder scopes over its body but leaves its own domain outside",
+       fn () => let val binder = TyVariable_id (vx, conditionalTy)
+                    val fm = Fora binder (inF x x)
+                in Truth.Expression.isFree (isFree_cons [] binder Nat.zero) fm end),
+    ("an enclosing class binder shadows x in an inner annotation",
+       fn () => let val closed = Fora (TyVariable_id (vx, TClass)) annotated
+                in not (free vx closed) andalso subst vx z closed = SOME closed end),
+    ("ExisR rejects an unchanged instance when the target occurs in its domain",
+       fn () => ((Thm.ExisR (Fm_EQuote annotated) (lo z) vx (Thm.Ident Fau annotated); false)
+                 handle excErr msg => msg = "ExisR: " ^ eClassSubst)),
     ("explicit substitution: the value is substituted",
        fn () => case subst vx z (ESubst (inF y y, lo x, vy)) of
                   SOME r => r = ESubst (inF y y, lo z, vy)
