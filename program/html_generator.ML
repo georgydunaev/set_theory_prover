@@ -3112,7 +3112,7 @@ fun write_outline () : int =
           SOME (_, entries) => entries
         | NONE => let val entries = ref []
                   in buckets := (rule, entries) :: !buckets; entries end
-    fun rule_name raw =
+    fun rule_name (Prf_id raw : Prf) =
       let val pieces = ref ([] : string list)
           val _ = PolyML.prettyPrint (fn s => pieces := s :: !pieces, 80)
                     (PolyML.prettyRepresentation (raw, 1))
@@ -3133,7 +3133,7 @@ fun write_outline () : int =
                      String.size target - String.size "_derivation.html") ^ " / " ^ n)
           end
         fun visit (p as Prf_id raw) =
-          let val rule = rule_name raw
+          let val rule = rule_name p
               val entries = bucket rule
           in case List.find (fn (old, _) => PolyML.pointerEq (p, old)) (!entries) of
               SOME (_, step) => step
