@@ -66,8 +66,16 @@ struct
                                       SOME (Id (TNat, NatLit 0, NatLit 0)))
   ]
 
+  (* Exercise the checking judgment as well as inference. A conversion bug
+     could accept a universe at its own level despite inferring its successor. *)
+  fun checksAtOwnLevel i =
+    (DependentTypeChecker.check [] (Universe i) (Universe i); true)
+    handle DependentTypeChecker.TypeError _ => false
+
   (* Context well-formedness is a telescope: earlier entries only, no duplicates. *)
   val telescopeChecks = [
+    ("Universe self-typing rejected at levels 0 and 1",
+     not (checksAtOwnLevel 0) andalso not (checksAtOwnLevel 1)),
     ("Context: backward reference accepted",
      null (DependentTypeChecker.illFormedContextEntries [("B", Universe 0), ("a", Var "B")])),
     ("Context: forward reference rejected",

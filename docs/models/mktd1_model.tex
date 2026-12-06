@@ -56,7 +56,7 @@ and relative to what. An appendix lists where the SML kernel still differs from 
 
 \subsection{Sorts}
 \begin{definition}[Sorts]
-The base sorts are
+The base sorts of the MKTD1 expression grammar are
 \[
 B=\{\Class,\ \mathsf{Bool},\ \Ty,\ \STy,\ \Ctx,\ \Stmt,\ \Th,\ \Var\}.
 \]
@@ -65,6 +65,13 @@ The \emph{metalevel} of $\Expr{\cdots\Expr{b}}$ ($n$ times) is $n$.
 \end{definition}
 A base sort is a domain of values: $\Class$ the classes, $\mathsf{Bool}$ the two truth values,
 $\Ty$ the types (predicates on classes, ``conglomerates''), $\STy$ the set-sized types.
+Thus $\Ty\in B$ names a starting point of the grammar. It supplies no typing
+judgment $\Ty:\Ty$. For example, if $D$ is the domain of classes, then the
+type expression $\Class$ denotes the predicate on $D$ that holds everywhere.
+Interpreting this expression requires no element of $D$ representing the
+collection of all predicates on $D$. The metalevel above counts layers of
+syntax; the indexed universes of the MKTD2 calculus classify types.
+
 Write $E_s$ for the set of raw expression trees for values of sort $s$.
 The language has a sort for those trees, named $\Expr{s}$. For example,
 $x\in y$ is a tree in $E_{\mathsf{Bool}}$. As syntax it has sort

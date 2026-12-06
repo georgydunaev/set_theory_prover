@@ -1322,10 +1322,8 @@ fun raw_formation_rule_info lookup_formation_catalog slug =
             ("FormTypeConstructor", mk_form_nullary ("Unit", "Type"))
         | "void-type.html" =>
             ("FormTypeConstructor", mk_form_nullary ("Void", "Type"))
-        | "class-type.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("Class", "Type"))
-        | "type-sort.html" =>
-            ("FormTypeConstructor", mk_form_nullary ("Type", "Sort"))
+        (* Class and Type have separate MKTD1 and MKTD2 explanations.
+           Their shared reference pages have no single formation judgment. *)
         | "bool-sort.html" =>
             ("FormTypeConstructor", mk_form_nullary ("Bool", "Type"))
         | "prop-sort.html" =>

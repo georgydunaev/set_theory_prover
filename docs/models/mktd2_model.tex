@@ -96,6 +96,12 @@ The ideal model is the pure type system with
 \mathcal R = \{(s,\Prop,\Prop) : s\in\mathcal S\}\cup\{(\Type i,\Type j,\Type{\max(i,j)})\}\cup\{(\Prop,\Type j,\Type j)\}.
 \]
 The base types are $\Nat:\Type0$, $\Set:\Type0$ and $\Class:\Type1$.
+For example, the checker accepts $\Type0:\Type1$ and rejects
+$\Type0:\Type0$. Forming the ordinary function type
+$\Pi(X:\Type0).\,\Nat$ gives a type in $\Type1$, since its domain
+$\Type0$ itself has sort $\Type1$. These rules exclude the self-typed
+universe used in Girard's paradox; consistency of the entire calculus
+also depends on its other rules and axioms.
 The base type $\Set$ is the AST constructor \code{TSet}; the library predicate
 \code{Const "Set"}:$\Class\to\Prop$ is a different expression. A binder over
 \code{TClass} guarded by this predicate is not definitionally a binder over
