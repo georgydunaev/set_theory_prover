@@ -15,7 +15,7 @@ Semantic preservation alone does not construct a typing derivation for
 a reduct. The stated bidirectional rules also omit the implementation's
 pair-inference fallback, which is needed even for a small beta example.
 
-Evidence under the displayed ideal rules
+Evidence under the typing rules displayed in the article
 Put A = Sigma n:Nat. Id_Nat(n,n), p=(0,refl 0), and
   t = snd ((lambda q:A. q) p).
 The pair checks against A; the application infers A; hence t checks

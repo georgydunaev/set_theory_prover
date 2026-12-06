@@ -4,14 +4,14 @@ Status: in progress; task creation and baseline setup are not mathematical compl
 
 ## Order and dependencies
 
-1. **ASTRA-07:** reconcile FACTBOOK, ideal models and implementation before building
+1. **ASTRA-07:** reconcile FACTBOOK, calculus specifications and implementation before building
    further arguments on their agreement. The dedicated task owns its report and status.
 2. **Binder-context investigation:** examine repeated names in MKTD2 lambda inference
    and the other context extensions. This is a suspected issue, not yet an executed
    counterexample. Compare alpha-renamed terms and their inferred types; test a closed
    example, trace every affected branch, and propose regression cases and repairs.
    Resolve the result before treating ASTRA-02 as evidence about implementation
-   preservation. The ideal-calculus theorem remains a separate question.
+   preservation. The theorem for the reference calculus remains a separate question.
 3. **ASTRA-F01** in `../../foundations/AstraTasks/`: check the dependency chain of
    Levy's argument, especially global choice and ordinal enumeration without union.
    This is a prerequisite for ASTRA-06, not something to assume from its task wording.

@@ -1,5 +1,5 @@
 % set_theory_prover/docs/models/mktd1_model.tex
-% The ideal mathematical model of the MKTD1 language and calculus. The appendix relates it to the
+% The MKTD1 reference calculus and its semantics. The appendix relates it to the
 % implementation (program/types/typetheory.ML, program/newchecker/01_core_ast.ML .. 07_theorems.ML).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
@@ -35,7 +35,7 @@
 \newcommand{\Holds}{\modellink{symbols/turnstile-derivability.html}{\mathsf{Holds}}}
 \newcommand{\set}{\ \mathsf{set}}
 
-\title{MKTD1: an ideal model of the language and calculus}
+\title{MKTD1: the reference calculus and its semantics}
 \author{Obelisk project (set\_theory\_prover)}
 \providecommand{\modelcommit}{(unknown)}
 \providecommand{\modeldate}{\today}
@@ -49,13 +49,13 @@
 MKTD1 is the first formal system of the Obelisk project: a classical sequent calculus for
 Morse--Kelley class theory with global choice and Tarski's axiom of universes, extended by typed
 quantifiers and a reflection layer (quotation, antiquotation, evaluation, derivability
-$\Holds$). This note states the system as a mathematical object: a many-sorted language closed
+$\Holds$). The reference calculus presented here has a many-sorted language closed
 under a sort constructor $s\mapsto\Expr{s}$, a calculus on statements $(T,\Gamma\vdash\varphi)$,
-and a class of structures in which it is meant to be sound. It says which results are expected
-and relative to what. An appendix lists where the SML kernel still differs from this model.
+and rules for deriving those statements. The semantics specifies a class of structures in which the rules are meant to be sound. This note says which results are expected
+and relative to what. An appendix lists where the SML kernel still differs from the reference calculus.
 \end{abstract}
 
-\noindent\modellink{outline_mktd1.html}{MKTD1 theorem outline} \quad \href{https://obeliskproofassistant.github.io/articles/mktd2_model.pdf}{MKTD2 model paper}
+\noindent\modellink{outline_mktd1.html}{MKTD1 theorem outline} \quad \href{https://obeliskproofassistant.github.io/articles/mktd2_model.pdf}{MKTD2 reference calculus}
 
 \section{Syntax}
 

@@ -30,7 +30,7 @@ admissible structure" and claim nothing more.
    unchecked postulates (`thm_loeb`, `thm_second_incompleteness`, 4.01–4.06).
 3. Explain exactly where stratification is used: show the liar sentence and a Löb fixed point
    are not formulas that comprehension or `ForaL`/`ExisR` instances accept.
-4. Name each place where the coded rule is stronger than the ideal one (positional contexts D6,
+4. Name each place where the coded rule is stronger than the corresponding rule in the reference calculus (positional contexts D6,
    `Cut` removing all copies, theory fixed in axioms D7) and whether soundness still holds.
 
 ## Output

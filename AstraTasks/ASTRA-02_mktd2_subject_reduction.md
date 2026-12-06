@@ -1,6 +1,6 @@
-# ASTRA-02: MKTD2, subject reduction for the ideal calculus
+# ASTRA-02: MKTD2, subject reduction for the reference calculus
 
-Status: open: complete ideal-calculus subject-reduction proof or counterexample still required
+Status: open: complete subject-reduction proof for the reference calculus or counterexample still required
 
 ## Background
 
@@ -14,7 +14,7 @@ Read: `docs/models/mktd2_model.tex` (sorts, typing, conversion, signature),
 
 ## Task
 
-1. State subject reduction exactly for the **ideal** calculus of the article: which reductions
+1. State subject reduction exactly for the **reference calculus** of the article: which reductions
    (β, δ for table definitions, Σ projections, the `Pair` to `DunaevPair` rewrite), which
    contexts, which sorts.
 2. Prove it on paper. Expected lemmas: weakening, substitution lemma, inversion
@@ -23,7 +23,7 @@ Read: `docs/models/mktd2_model.tex` (sorts, typing, conversion, signature),
 3. Mark every place where the proof needs an assumption the implementation does not meet
    (fuel bound, no reduction under λ, M1 table in trusted source, M3 refinement types without
    rules). Do not hide them: list them as conditions.
-4. If the statement is false for the ideal calculus as written, give the counterexample term
+4. If the statement is false for the reference calculus as written, give the counterexample term
    and the smallest change to the rules that restores it.
 
 ## Output

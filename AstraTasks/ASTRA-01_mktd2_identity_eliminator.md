@@ -6,7 +6,7 @@ Status: done (2026-12-03, aaaa45e; M2 review subsection and successful model bui
 
 `docs/models/mktd2_model.tex`, section "Where the implementation departs", item **M2**:
 `Id_A(t, u)` has formation and `refl` but no eliminator. Therefore `pst_eq_subst`, `pst_eq_sym`
-and `pst_eq_trans` are postulated in the signature (for `Class` only). The ideal calculus has one
+and `pst_eq_trans` are postulated in the signature (for `Class` only). The reference calculus has one
 eliminator, and the three postulates become theorems.
 
 Read: `docs/models/mktd2_model.tex` (whole file), `program/dependent_typechecker.ML.dev.md`,

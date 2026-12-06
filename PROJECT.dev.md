@@ -109,7 +109,7 @@ Link to those sources rather than copy their content into other documents.
   `DependentTypeChecker`. Surface extraction retains resolved aliases, the
   declared formula and the theory level of each declaration. Unsupported
   constructs fail; the CLI catalogue is not a certification report.
-- **Ideal models:** `docs/models/*.tex`, completely idealised descriptions of MKTD1 and MKTD2
+- **Reference calculi:** the articles in `docs/models/` specify the syntax, rules and semantics of MKTD1 and MKTD2
   (each with a list of where the code departs). `formal/lean/` is an optional development aid for
   checking ideas in those articles; it is not part of them and not a project goal.
 - **Generators** read the libraries and write HTML, JSON and text only. They must not define

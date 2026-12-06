@@ -1,4 +1,4 @@
-# ObeliskModels: Lean 4 sketches of the ideal MKTD1 and MKTD2
+# ObeliskModels: Lean 4 sketches of the MKTD1 and MKTD2 reference calculi
 
 A development aid, used only when it helps to get the articles `docs/models/mktd{1,2}_model.tex`
 right. It is not cited by the articles and is not a goal of the project. Lean core only.
@@ -20,7 +20,7 @@ foundational assumption instead (FACTBOOK §2).
 | `MKTD2/Logic.lean` | logic encodings in the intended model | `orE_iff`, `existsP_iff`, `dnegElim_iff_peirce` |
 
 **What these models do not cover** (external report 2026-11-28, GitLab #8108). The soundness
-results above are about the idealised calculi, not about the SML kernels. Not modelled: in MKTD1
+results above are about the fragments formalized here, not about the SML kernels. Not modelled: in MKTD1
 the conglomerate types (`Huge_Col`, e.g. `Set`, `Void`), the typed objects `VDec`, the polymorphic
 injection `ELOS`, substitution under antiquotation/evaluation, and the kernel definition store;
 in MKTD2 named binders (the model uses de Bruijn indices, so `alphaEqEnv` is not modelled). The

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the articles on the ideal models of MKTD1 and MKTD2 (docs/models/mktd{1,2}_model.tex).
+# Build the papers on the reference calculi and semantics of MKTD1 and MKTD2 (docs/models/mktd{1,2}_model.tex).
 #   --publish  copy the PDFs to ../obeliskproofassistant.github.io/articles/
 #   --lean     also build the Lean development aid formal/lean (fails on any warning or `sorry`);
 #              Lean is expected at ~/.local/opt/lean-4.36.0-linux or on PATH.

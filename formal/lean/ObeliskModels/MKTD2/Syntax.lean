@@ -1,8 +1,7 @@
 /-!
-# MKTD2 syntax (ideal form)
+# Syntax of the MKTD2 reference calculus
 
-Lean counterpart of `docs/models/mktd2_model.tex`, Section "Syntax", with these choices of
-the ideal model:
+Lean counterpart of `docs/models/mktd2_model.tex`, Section "Syntax", with the following representation choices:
 
 * de Bruijn indices: capture (the bug fixed in `9e2b715`) cannot be expressed;
 * variables `var i` and constants `const c` are different constructors: a local binder can never

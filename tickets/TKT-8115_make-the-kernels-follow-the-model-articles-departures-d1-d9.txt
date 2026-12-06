@@ -7,7 +7,7 @@
 
 ## Description
 Goal 2 of set_theory_prover/GOALS.txt. The model articles `docs/models/mktd1_model.tex` and
-`mktd2_model.tex` list where the code departs from the ideal calculus. None of these items had a
+`mktd2_model.tex` list where the code departs from the reference calculus. None of these items had a
 ticket. This issue tracks all of them; open a separate issue when work on one item starts.
 
 ## Items and their state on 2026-11-30

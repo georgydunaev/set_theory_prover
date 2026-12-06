@@ -1,9 +1,9 @@
 import ObeliskModels.MKTD2.Syntax
 
 /-!
-# MKTD2 reduction, conversion and typing (ideal, declarative)
+# MKTD2 reduction, conversion and typing in the reference calculus (declarative rules)
 
-Lean counterpart of `docs/models/mktd2_model.tex`, Section "The ideal calculus".
+Lean counterpart of `docs/models/mktd2_model.tex`, Section "The reference calculus".
 
 * `Sig c = some A`: the postulate `c : A` of the global signature `Σ₀`
   (`globalTheoremContext` in `verified_theorems.ML`).

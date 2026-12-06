@@ -6,7 +6,7 @@ Status: done (2026-11-30, 120355c; historical review of f3e349f, not a current s
 
 AGENTS.md §1: if two documents disagree, the one listed as the single source wins and the other
 is fixed. The FACTBOOK must agree with the code (its maintenance rule). The model articles
-describe the ideal systems and list where the code departs (D1–D9, M1–M7). Nobody has read all of
+describe the reference calculi and list where the code departs (D1–D9, M1–M7). Nobody has read all of
 these side by side. This task uses a long context window and changes no code.
 
 Read in full: `FACTBOOK.md`, `docs/models/mktd1_model.tex`, `docs/models/mktd2_model.tex`,

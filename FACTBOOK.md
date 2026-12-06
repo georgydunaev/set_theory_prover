@@ -370,7 +370,7 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
   Reflective semantic well-foundedness for MKTD1 remains a separate obligation
   (#8161). For MKTD2 the article gives, on paper, the check of every postulate of
   `globalTheoremContext` and of the registered definitions, and typing soundness
-  for its ideal rules (#8155); that the checker implements exactly those rules is
+  for the rules of its reference calculus (#8155); that the checker implements exactly those rules is
   not proved.
 - A checked bridge proves the elaborated target judgement. Agreement of
   source and target meanings requires its own argument; no proof transfer

@@ -5,7 +5,7 @@ Reviewed 2026-12-03. Status reflects the requested deliverable, not whether a re
 | Task | Evidence and remaining work |
 |---|---|
 | ASTRA-01 | The model now has the requested M2 review subsection, explicit terms and beta/transport argument. Both articles build. Existing implementation is described, not newly authorized by this report. |
-| ASTRA-02 | The computation contract gives an unrestricted-unfolding counterexample, but not the requested full ideal-calculus subject-reduction proof. Remains open. |
+| ASTRA-02 | The computation contract gives an unrestricted-unfolding counterexample, but not the requested full subject-reduction proof for the reference calculus. Remains open. |
 | ASTRA-03 | The historical consistency review records semantic well-foundedness obstacles. The dedicated current primitive-rule audit is still missing. Partial. |
 | ASTRA-04 | Definitions and guards exist; those checks are not a conservativity proof. Required per-form analysis remains open. |
 | ASTRA-05 | Later decisions retain object-level formulas as a checked predicate. The old two-sort proposal must be reconciled with those decisions; no sort migration is performed here. |

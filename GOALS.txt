@@ -73,7 +73,7 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
    register shows.
 
 3. A clear and small type theory.
-   Each formal system is described by a short, idealised article (docs/models/), and the code
+   Each formal system is described by a short specification (docs/models/), and the code
    follows the article.
    How to tell: the list "Where the implementation departs from the model" in each article has
    no open item, only intended differences with reasons; a logician outside the project can

@@ -3,8 +3,8 @@ import ObeliskModels.MKTD1.Syntax
 /-!
 # MKTD1 calculus: sequents, reflection, semantics, soundness
 
-Lean counterpart of `docs/models/mktd1_model.tex`, Sections "Intended semantics" and
-"The calculus", written in the *ideal* form proposed there:
+Lean counterpart of `docs/models/mktd1_model.tex`, Sections "Semantics" and
+"The calculus", with the following rules:
 
 * D1: hypotheses and conclusion of a sequent are formulas of the same metalevel;
   quotation belongs to `Holds`, not to the sequent;

@@ -12,7 +12,7 @@ Work
 Create rule-to-code-to-evidence coverage for both kernels including malformed signatures, alpha/eta/projection conversion, definition registration, reflective syntax and resources. State each implementation lemma; distinguish model proof, correspondence proof and regression.
 
 Acceptance
-Every public acceptance route and term/proof constructor has a row. A new accepting branch without a specification fails coverage. Review the current revision independently; unresolved cases restrict the release profile. Formalize or otherwise justify refinement for that exact profile, not only an ideal subset.
+Every public acceptance route and term/proof constructor has a row. A new accepting branch without a specification fails coverage. Review the current revision independently; unresolved cases restrict the release profile. Formalize or otherwise justify refinement for that exact profile, including all its accepting branches.
 
 Dependencies and limits
 Do not duplicate the general normalization or reflective-model proof tasks; link their precise uncovered rows.

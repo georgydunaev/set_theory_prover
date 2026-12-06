@@ -5,7 +5,7 @@ astra-2026-12-03). Existing pilots are retained and tested. This document record
 a possible sequence if explicitly resumed, not the current release requirements.
 Original proposal: 2026-12-03. Priority: clarity and a small,
 reviewable trusted base. Jech is outside scope. This plan does not declare either
-ideal model complete and does not authorize replacing the existing checker with
+specification complete and does not authorize replacing the existing checker with
 an experimental checker.
 
 The intended first target is the **MKTD1 proof checker implemented in MKTD2's
@@ -78,9 +78,8 @@ untrusted driver that supplies complete inputs and displays structured results.
 
 ## Stage 2: resolve the model obligations relevant to the target
 
-Keep an explicit ledger of intended differences and unresolved claims. Do not
-wait for an undefined state of “everything ideal”, but do not call the whole
-model ideal after completing the executable subset either.
+Keep an explicit ledger of intended differences and unresolved claims. The hosted checker can proceed once the obligations for its executable subset are
+settled. Track the obligations for the rest of the calculus separately.
 
 - MKTD2: validate semantic postulates in the intended universe model, justify
   the chosen conversion and elimination rules, and preserve the distinction
@@ -92,7 +91,7 @@ model ideal after completing the executable subset either.
   proof requires a change. The axiom-table refactor remains a separate proposal
   in PLAN_5_AXIOM_TABLE.md, not a prerequisite to the first small checker.
 - Prove or precisely delimit the correspondence of the executable rules to
-  these models. A stronger ideal calculus does not automatically validate a
+  these models. A stronger reference calculus does not automatically validate a
   partial implementation, and a hosted implementation does not prove its host
   sound. Internal verification must not be presented as an unconditional proof
   of the assistant's own consistency.

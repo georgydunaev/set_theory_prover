@@ -1,7 +1,7 @@
 /-!
 # MKTD1 syntax: sorts, metalevels and the sort-indexed expression family
 
-Lean counterpart of `docs/models/mktd1_model.tex`, Section "The ideal syntax".
+Lean counterpart of `docs/models/mktd1_model.tex`, Section "Syntax".
 
 The SML implementation (`program/types/typetheory.ML`, `program/newchecker/01_core_ast.ML`)
 encodes this family as `'a expression` with `EAnti of 'a expression expression`. Its type
@@ -67,7 +67,7 @@ inductive Expr : Srt → Type where
   /-- typed quantifier `∀ (x : A). φ`, binds index 0 of `φ` -/
   | all : Expr (.base .ty) → Expr Frm → Expr Frm
   | mem : Expr Cls → Expr Cls → Expr Frm
-  /-- `Holds(S)` takes a *code* of a statement (the ideal form of departure D1) -/
+  /-- `Holds(S)` takes a *code* of a statement (the rule specified in D1) -/
   | holds : Expr (.expr (.base .stmt)) → Expr Frm
   /-- `IFV(x, ⟨φ⟩)`: the variable `x` occurs free in the quoted formula -/
   | ifv : Expr (.base .var) → Expr (.expr Frm) → Expr Frm

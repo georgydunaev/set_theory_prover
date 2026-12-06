@@ -118,8 +118,8 @@ Tickets: #8124, #8125, #8116, #8180, #8181, #8182; AstraTasks ASTRA-02, ASTRA-03
 
 3. A CLEAR AND SMALL TYPE THEORY
 
-Meaning. docs/models/mktd1_model.tex and mktd2_model.tex are the specification. They are
-completely idealised. The code departs from them only where the section "Where the
+Meaning. docs/models/mktd1_model.tex and mktd2_model.tex are the specification. They state the syntax,
+rules and intended semantics of each system. The code departs from them only where the section "Where the
 implementation departs from the model" says so, with a reason.
 
 Where we are. MKTD1 article: open departures D4 (in progress) and D8 (first step done); intended differences, with reasons, D2, D5 and D7.
@@ -295,7 +295,7 @@ not read as a conjunction. The rules for the plain-words rows are in the header 
 docs/plain_words.txt.
   Check now: every plain-words row of a rule speaks of derivations, every other row reads its one
   formula (review of docs/plain_words.txt, 2026-12-03).
-  Ideal, not a goal for now (to be taken up when both kernels are stable): every sentence in
+  Long-term goal (once both kernels are stable): every sentence in
   natural language on the site and in the book has exactly one reading as a statement of one of
   the proof assistants, written next to it, and that statement is checked. A first step would be
   a controlled English for the plain-words rows that the parser reads back into the entry's

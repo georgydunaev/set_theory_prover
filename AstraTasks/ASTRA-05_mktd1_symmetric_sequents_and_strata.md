@@ -8,8 +8,8 @@ Status: open: proposal must be reconciled with later D1/D2 decisions; no new for
 statement and should be decided first.
 
 - **D1.** The conclusion of a sequent is a quoted formula, the hypotheses are not, so every rule
-  unwraps `HQuote` on the right only. Ideal: both sides at the same metalevel.
-- **D2.** Object-level vs reflective is checked afterwards by `is_object_level_fm0`. Ideal: two
+  unwraps `HQuote` on the right only. Reference sequent: both sides at the same metalevel.
+- **D2.** Object-level vs reflective is checked afterwards by `is_object_level_fm0`. Reference syntax: two
   sorts `Fm₀ ⊂ Fm₁` so that the check is a typing fact. Numbered strata were **not** adopted
   (operator, 2026-11-28); do not propose them again.
 
@@ -18,7 +18,7 @@ Read: `docs/models/mktd1_model.tex` (whole file), FACTBOOK §3–§6,
 
 ## Task
 
-1. Write the ideal definitions for D1 and D2 together (they interact: what metalevel does a
+1. Write the proposed definitions for D1 and D2 together (they interact: what metalevel does a
    hypothesis of a reflective sequent have?).
 2. Show the new form of each rule in FACTBOOK §3 under D1+D2. Point out any rule whose meaning
    changes, not only its shape.

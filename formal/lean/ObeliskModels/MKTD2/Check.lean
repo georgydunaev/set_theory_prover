@@ -1,10 +1,10 @@
 import ObeliskModels.MKTD2.Typing
 
 /-!
-# A verified bidirectional checker for ideal MKTD2
+# A verified bidirectional checker for the MKTD2 reference calculus
 
 The same architecture as the SML kernel (`dependent_typechecker.ML`: `infer` / `check`,
-conversion by fuel-bounded evaluation as in `dependent_eval.ML`), for the ideal calculus of
+conversion by fuel-bounded evaluation as in `dependent_eval.ML`), for the reference calculus of
 `Typing.lean`, with a proof that it is **sound**: whatever it accepts is derivable
 (`infer_sound`, `check_sound`).
 
