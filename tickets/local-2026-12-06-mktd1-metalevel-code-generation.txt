@@ -1,7 +1,151 @@
 Title: Assess generated SML for MKTD1 substitution across finite metalevels
-Status: open local feasibility study
+Status: feasibility decision recorded; generation deferred pending payload contracts
 Reviewed revision: 5029499
 Decision requested: generate a bounded family, retain the current functions, or defer pending a named mathematical obligation.
+
+Feasibility decision, 2026-12-06
+
+Defer production code generation. The class and formula traversals repeat the
+binding pattern for ELet and ESubst. That pattern already has a common scope
+operation, LBound_state. A structurally identical field can also contain
+literal code, an active splice, or a name whose value is unknown. A generator
+cannot infer those substitution policies from the ML constructor type.
+
+Caller and contract inventory (source inspection at c59d3c1)
+
+* Thm.ForaL and Thm.ExisR in 07_theorems.ML check the instance with
+  quant_inst_guard. Their rule functions in 05_rules.ML unpack a literal
+  quotation of the body and call Truth_Expression_subst. The latter starts
+  with no enclosing binders, one typed replacement and quotation count zero.
+  NONE rejects the application. SOME must compute the instance compared with
+  the premise. ForaR and ExisL use the same operation with an eigenvariable
+  and additional freshness checks. Sigma's class-term clause also reaches
+  Class.Expression.simSubst directly in 06_definitions.ML.
+* Formula and class expressions dispatch through the references installed at
+  the end of 04_subst.ML. Concrete variables use Variable_simSubst. It checks
+  the replacement's sort and capture. Membership visits both class terms.
+  Quantifiers, comprehension and named binders use Fm_TyBound_simSubst.
+  ELet and ESubst protect the body with LBound_state and visit the value
+  under the original state. The binder annotation itself is retained by
+  Fm_TyBound_simSubst.
+* Holds visits Stmt.Expression. A literal sequent visits its theory, context
+  and formula code. A literal context visits each hypothesis code. Both
+  hypotheses and the conclusion therefore reach the installed
+  Truth.Expression.Expression.simSubst. This rank-one operation asks whether
+  an active target may occur, then preserves the original code or refuses.
+  There is no recursive replacement at arbitrary depth. At the statement
+  level the seven nonliteral forms preserve empty substitution and refuse
+  active substitution (slice_f).
+* ELOS and symbol arguments visit Large.Obj.Expression. Its class, truth,
+  small-object and decorated branches delegate to their respective sorts.
+  A decorated object visits its class term and type. Small.Obj.Expression
+  visits contexts, theories, statements, restrictions, expression payloads,
+  or decorated terms according to their tag. Its proof payload uses a
+  free-occurrence guard. The two object handlers guard unsupported outer
+  forms with their occurrence checks. Small.Col and Huge.Col guard type
+  syntax with occurrence checks; OpSmall also visits the small type.
+  These descriptions record branch behavior. Proving the occurrence
+  checks conservative for every input is a separate obligation.
+* Two identities have different evidence. The standalone
+  Stmt_Expression_Expression_simSubst has no call or reference installation
+  in program/. It supplies no operational precedent for preserving active
+  substitutions. The active statement function is Stmt_Expression_simSubst,
+  one ML type lower. At c59d3c1, Ctx_Expression_simSubst really did return
+  its input for any nonliteral context, and Theory_Expression_simSubst for
+  every theory. Holds reaches both through a literal sequent. A context
+  variable can be supplied as that sequent's context. The quantifier guard
+  on a context value checks the instance, not this occurrence in the body.
+* The slot repair accompanying this decision keeps literal theories and the
+  literal-context traversal. A bare concrete slot variable can be retained
+  if every active target has a different concrete name. Empty substitution
+  preserves each slot. A coincident or computed name, or another unsupported
+  compound slot with an active substitution, now causes refusal. This
+  suffices for exact identity in the new preservation cases. It does not
+  implement replacement inside arbitrary slots.
+* Unresolved caller contracts remain. CpFV, TpFFI and TpIFV delegate to
+  Large.Term.Expression.simSubst; TpFFI, TpIFV and TpCtxIFV also delegate
+  to Variable.Expression.simSubst. The reference defaults in typetheory.ML
+  return the input, and neither of these references has a substitution
+  installation in program/. SDpRestr reaches an installed identity as well.
+  Before choosing a generated policy, establish which well-sorted bodies
+  may put a target or an active splice in these payloads. For each admitted
+  form, prove independence or specify how to replace or refuse it. A raw
+  ML value or a default handler alone settles neither admissibility nor
+  soundness of a theorem.
+
+Independent examples and evidence
+
+  x in y, with x replaced by w: obtain w in y. Under a binder for x,
+  preserve the bound occurrences. Under a binder for w, refuse insertion
+  that would capture the free w. Slice_i checks replacement, shadowing and
+  capture across nine binders. Slice_n separately checks capture refusal.
+  The model's mathematical proof can choose a fresh name; the implementation
+  refuses in the ordinary variable-insertion case. The model text has been
+  corrected on this point.
+
+  Inside Holds, substituting for x in a quoted conclusion containing x is
+  refused by the rank-one formula-code handler (slice_f). At rank zero,
+  slice_l checks x := empty in an equality with an antiquotation of x:
+  refusal is required. With an antiquotation of a different concrete y,
+  the ordinary x operand becomes empty and the splice stays as written.
+
+  One level further, a formula-code slot whose root is EAnti has an operand
+  another expression level up. Its rank-one sion_isFree returns true for
+  EAnti, so a nonempty replacement list gives NONE. This is a deduction
+  from the installed functions. Empty substitution gives the original code.
+  No induction hypothesis for arbitrary rank is needed to justify refusal.
+
+  At the statement level, preserve an indirect statement with empty
+  substitution. Refuse when it has an unsupported active substitution.
+  For a context variable supplied as a sequent slot, replacing that context
+  by the empty context must either reach the slot or refuse. Reporting the
+  old variable as a successful instance would leave the target untouched.
+  The added slice_f tests exercise these cases, disjoint names, unknown
+  names, and a class variable in the condition of a theory or context slot.
+
+Cost of extending the three designs
+
+  Handwritten specializations: a new binder requires a clause in each
+  reached traversal and review of its free-variable and binding behavior.
+  Adding a supported code level needs a concrete signature, installation,
+  and a specified refusal at the new boundary. Existing wildcard clauses
+  and default references can hide omissions.
+
+  Bounded generation: a new binder would require one constructor entry and
+  explicit child roles (body under binder, value outside, binder sort).
+  Generating one more level also requires a replacement conversion and a
+  boundary policy for that sort. Review the annotation and the emitted ML;
+  typing the result catches sort errors but does not check the scope rule.
+
+  A uniform representation: a binder would have one structural traversal
+  in that operation. Arbitrary finite depth could use an explicit sort
+  and quotation index. Replacing today's nested datatypes would also require
+  checked construction and a correspondence for existing rule, parser,
+  printer and certificate consumers. Adding one level would change the
+  admissibility policy only if that correspondence already covered it.
+
+Conditional experiment design
+
+  If the outstanding payload contracts are settled, prototype only the
+  ELet/ESubst traversal for class and formula expressions outside the kernel.
+  Take constructor names and field shapes from typetheory.ML. A separately
+  reviewed table must classify each field and each sort/rank boundary.
+  Example input: ELet(body under x : Class, value in outer scope, x).
+  Target signature: simSubst.state -> Truth.Expression -> Truth.Expression option.
+  The ELet clause must recurse on body with LBound_state, recurse on value
+  with Large.Obj.Expression.simSubst in the original state, and reconstruct
+  ELet only on success. A statement slot at the unsupported boundary still
+  needs its own policy.
+
+  Compare two byte-identical clean generations and compile the emitted
+  clauses with Poly/ML. Deliberately omit ELet from the table while leaving
+  it in the source datatype: the inventory comparison must fail before
+  emitting code. Repeat the binder, quote, splice and boundary examples
+  above against the compiled functions. A fall-through returning the input
+  fails the omission test. No production generator or prototype was
+  installed as part of this decision.
+
+Original study brief
 
 Problem and boundary
 E(A) denotes syntax of sort A. An EAnti or EEval child in E(A) carries

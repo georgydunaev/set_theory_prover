@@ -1120,13 +1120,23 @@ fun Small_Col_Expression_simSubst
    stood here; nothing referenced it before the real definition below shadowed it, so it was
    removed (2026-11-24).  Dispatch goes through Huge.Col.Expression.simSubst_ref. *)
 
-fun Theory_Expression_simSubst
-  (ssz:simSubst.state)
-  (th:Theory.Expression)
-  : Theory.Expression option = (
-  SOME (th
-  )
-);
+(* A theory or context slot can itself be an expression. Retaining a bare
+   variable is exact when every substitution names a different concrete
+   variable. Computed names can coincide after instantiation. *)
+fun preserve_indirect_slot (ssz:simSubst.state) slot =
+  case (#field_rl ssz, slot) of
+    ([], _) => SOME slot
+  | (rs, EVar (IVariable_t (EInject (IName_Expre (HS name))))) =>
+      let fun distinct (RSubst (IVariable_t (EInject (IName_Expre (HS target))), _)) =
+                name <> target
+            | distinct _ = false
+      in if List.all distinct rs then SOME slot else NONE end
+  | _ => NONE;
+
+fun Theory_Expression_simSubst (ssz:simSubst.state) (th:Theory.Expression) =
+  case th of
+    EInject (HI _) => SOME th
+  | _ => preserve_indirect_slot ssz th;
 
 
 fun Truth_Expression_LBound_simSubst
@@ -1436,10 +1446,7 @@ fun
           (fn l' => EInject (HX (XCtx l')))
           (Option.sequenceOptions
              (List.map (Truth.Expression.Expression.simSubst ssz) l))
-    (* The transparent representation stores the context as an expression
-       list.  It is not produced by the active kernel but is kept for
-       compatibility; leave it untouched rather than corrupting it. *)
-    | _ => SOME tGamma
+    | _ => preserve_indirect_slot ssz tGamma
 ;
 
 fun

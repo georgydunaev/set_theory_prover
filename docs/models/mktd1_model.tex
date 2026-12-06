@@ -718,11 +718,15 @@ $\mathsf{Credo}$ and the postulated schemata; those are the reflective part (\#8
 
 \paragraph{Substitution lemma.} If $o$ is free for $x$ in $\varphi$ (no free variable of $o$ is
 captured), then $\sem{\varphi[o/x]}_\rho=\sem{\varphi}_{\rho[x:=\sem{o}_\rho]}$, and likewise for
-class terms; proof by induction on $\varphi$, the binder case renaming the bound variable. The
-kernel meets the hypothesis by construction: substitution (\code{newchecker/04\_subst.ML})
-renames a bound variable apart when it would capture, and refuses (does not rename) where a
-substituted variable is free in a quoted slot, so every substitution it performs is one the lemma
-covers.
+class terms. In the mathematical proof by induction on $\varphi$, the binder
+case may choose a fresh bound variable. The implementation in
+\code{newchecker/04\_subst.ML} is partial. When inserting a replacement
+would capture a free variable, the variable-substitution clause returns
+\code{NONE}. For example, substituting $y$ for $x$ in
+$\exists(y:\Class)\,(x\in y)$ is refused. A formula-code slot in a
+literal sequent also refuses substitution when its occurrence check finds a
+possible target. These checks cover particular clauses; extending the lemma
+to all reflective expressions requires the closure conditions of restriction R.
 
 \paragraph{Typing lemma.} For every object $o$ and every typed assignment $\rho$, $\sem{o}_\rho$
 satisfies the type $A_o$ of $o$. \emph{Proof.} Induction on $o$: a variable by the typing of
