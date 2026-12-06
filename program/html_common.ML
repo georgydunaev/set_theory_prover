@@ -266,6 +266,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("Pi",             "symbols/pi-binder.html", "Dependent product class Pi(B)", "\\Pi"),
   ("Arrow",          "symbols/arrow-op.html", "Function space Arrow(A, X) of set functions from A to X", "\\mathrm{Arrow}"),
   ("WClosed",        "symbols/w-closed-pred.html", "Tree-closure predicate WClosed(B, X)", "\\mathrm{WClosed}"),
+  ("MType", "symbols/m-type-op.html", "M-type of coinductive polynomial trees", "\\mathrm{M}"),
   ("WType",          "symbols/w-type-op.html", "W-type WType(B) of well-founded trees", "\\mathrm{W}"),
   ("NatModel",       "symbols/nat-model-pred.html", "Set-theoretic model of natural numbers unary predicate symbol (NatModel)", "\\mathsf{NatModel}"),
   ("Ind",            "symbols/ind-pred.html", "Is successor-inductive (Peano-inductive) unary predicate symbol", "\\mathrm{Ind}"),

@@ -145,6 +145,7 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("pr2-op.html", [RoleTheory], InBoth),
   ("arrow-op.html", [RoleTheory], InBoth),
   ("w-closed-pred.html", [RoleTheory], InBoth),
+  ("m-type-op.html", [RoleTheory], InMKTD1),
   ("w-type-op.html", [RoleTheory], InBoth),
   ("ind-pred.html", [RoleTheory], InBoth),
   ("omega-const.html", [RoleTheory], InBoth),
@@ -1317,6 +1318,12 @@ val personal_symbol_pages : (string * string * string * string * string * string
    htP (htStrong "Formal Definition:" ^ " certified via " ^ htCode "def_wclosed_cert" ^ " in " ^ htCode "types/type_former_models.ML" ^ " (" ^ htCode "HP (TpSymbol (\"WClosed\", ...))" ^ ")."),
    ("WClosed(B, X) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "r " ^ gForAll ^ "s (((r " ^ gElementOf ^ " Dom(B)) " ^ gLogicalAnd ^ " (s " ^ gElementOf ^ " Arrow(B(r), X))) " ^ gRightwardsArrow ^ " ((r, s) " ^ gElementOf ^ " X))"),
    [rel_entry "def_w_closed", rel_entry "def_w_type", rel_entry "thm_w_type_induction", ("w-type-op.html", "W-type WType(B)")]),
+
+  ("m-type-op.html", "MType", "\\mathrm{M}", "M-type of coinductive polynomial trees", kind_unary_op, sig_unary_op,
+   "A tree records a label at every valid finite address. Its root determines the branch indices, and removing a first letter gives the subtree at that branch.",
+   htP ("For one branch at each label, observation gives the head and tail of a stream. The book proves finality by unfolding a state at each finite address. " ^ htAA [htAttr "href" "../../foundations.pdf"] "Foundations"),
+   "A tree has a root in Dom(B) and a subtree in MType(B) at each enabled branch.",
+   [rel_entry "def_m_paths", rel_entry "def_m_tail", rel_entry "def_m_invariant", rel_entry "def_m_type", rel_entry "thm_m_root", rel_entry "thm_m_branch"]),
 
   ("w-type-op.html", "WType", "\\mathrm{W}", "W-type WType(B) (Entry " ^ ref_entry "def_w_type" ^ ")", kind_unary_op, sig_unary_op,
    ("Class model of the W-type of well-founded trees: " ^ htCode ("WType(B) = {w | " ^ gForAll ^ "X (WClosed(B, X) " ^ gRightwardsArrow ^ " (w " ^ gElementOf ^ " X))}") ^ ", the least class closed under forming trees, defined like " ^ htCode (gGreekSmallOmega) ^ " in " ^ ref_entry "def_omega" ^ " (Entry ") ^ ref_entry "def_w_type" ^ ").",

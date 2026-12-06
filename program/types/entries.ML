@@ -878,6 +878,18 @@ fun w_closed_def_entry () : Entry =
 };
 
 
+fun def_m_paths_entry () : Entry = {field_title="Finite address words built from nil and cons", field_yty=YDef,
+  field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_paths), field_opt_comment=NONE, field_cmd=Unit_id};
+fun def_m_tail_entry () : Entry = {field_title="Restrict a tree to a first letter", field_yty=YDef,
+  field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_tail), field_opt_comment=NONE, field_cmd=Unit_id};
+fun def_m_invariant_entry () : Entry = {field_title="Collections of valid polynomial trees closed under branch observation", field_yty=YDef,
+  field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_invariant), field_opt_comment=NONE, field_cmd=Unit_id};
+fun def_m_type_entry () : Entry = {field_title="MType(B): coinductive polynomial trees", field_yty=YDef,
+  field_data=DFm (fn () => KernelDefinitions.def_formula TypeFormerModels.def_m_type), field_opt_comment=NONE, field_cmd=Unit_id};
+fun thm_m_root_entry () : Entry = {field_title="The root of an M-tree has an admissible label", field_yty=YThm,
+  field_data=DFm (thm_to_entry_fm thm_m_root), field_opt_comment=NONE, field_cmd=Unit_id};
+fun thm_m_branch_entry () : Entry = {field_title="Every enabled branch of an M-tree is an M-tree", field_yty=YThm,
+  field_data=DFm (thm_to_entry_fm thm_m_branch), field_opt_comment=NONE, field_cmd=Unit_id};
 fun w_type_def_entry () : Entry =
 {
   field_title       = "W-type WType(B): the class model of well-founded trees",
@@ -1911,6 +1923,12 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_dependent_product_extensionality", dependent_product_extensionality_thm_entry),
   ("def_function_space",               function_space_def_entry),
   ("def_w_closed",                     w_closed_def_entry),
+  ("def_m_paths", def_m_paths_entry),
+  ("def_m_tail", def_m_tail_entry),
+  ("def_m_invariant", def_m_invariant_entry),
+  ("def_m_type", def_m_type_entry),
+  ("thm_m_root", thm_m_root_entry),
+  ("thm_m_branch", thm_m_branch_entry),
   ("def_w_type",                       w_type_def_entry),
   ("thm_w_type_introduction",           w_type_introduction_thm_entry),
   ("thm_w_type_induction",              w_type_induction_thm_entry),

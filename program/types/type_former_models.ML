@@ -1263,6 +1263,79 @@ in
       allI vB (allI vw (impI th))
     end
 
+  (* A word is nil (the empty set) or a Dunaev pair (letter, suffix).
+     Quantification over closed classes excludes infinite or malformed keys. *)
+  fun mSymbol name args = EInject (HC (CpSymbol (name, false, map lo args)))
+  val def_m_paths = KernelDefinitions.new_class_definition {
+    name="def_m_paths", params=[], extra_bound=map LVariable_id [vp,vX,vc,vq],
+    lhs=fn [] => mSymbol "MPaths" [] | _ => err "MPaths arity",
+    rhs=fn [] => (fn [LVariable_id p,LVariable_id X,LVariable_id c,LVariable_id q] =>
+      kap p (Fa X (Impl (And (In emp (EVar X))
+        (Fa c (Fa q (Impl (And (Set (EVar c)) (In (EVar q) (EVar X)))
+                          (In (pr (EVar c,EVar q)) (EVar X)))))) (In (EVar p) (EVar X))))
+      | _ => err "MPaths binders") | _ => err "MPaths parameters"}
+
+  fun mTail t c = mSymbol "MTail" [t,c]
+  val def_m_tail = KernelDefinitions.new_class_definition {
+    name="def_m_tail", params=map LVariable_id [vt,vc], extra_bound=map LVariable_id [vz,vq,va],
+    lhs=fn [t,c] => mTail t c | _ => err "MTail arity",
+    rhs=fn [t,c] => (fn [LVariable_id z,LVariable_id q,LVariable_id a] =>
+      kap z (Ex q (Ex a (And (Eq (EVar z) (pr (EVar q,EVar a)))
+        (In (pr (pr (c,EVar q),EVar a)) t))))
+      | _ => err "MTail binders") | _ => err "MTail parameters"}
+
+  (* An invariant is a collection of observation graphs closed under every
+     enabled child. The nonempty-key condition rules out disabled children. *)
+  fun invariant B X = EInject (HP (TpSymbol ("MInvariant",false,[lo B,lo X])))
+  val def_m_invariant = KernelDefinitions.new_pred_definition {
+    name="def_m_invariant", params=map LVariable_id [vB,vX],
+    extra_bound=map LVariable_id [vt,vb,vp,vq,vi],
+    lhs=fn [B,X] => invariant B X | _ => err "MInvariant arity",
+    rhs=fn [B,X] => (fn [LVariable_id t,LVariable_id b,LVariable_id p,LVariable_id q,LVariable_id i] =>
+      let val tree = EVar t
+          val root = app(tree,emp)
+          val enabled = app(B,root)
+          val branches = Fa b (Impl (In (EVar b) enabled)
+             (In (mTail tree (pr(root,EVar b))) X))
+          val validKey = Or (Eq (EVar p) emp)
+            (Ex i (Ex q (And (In (EVar i) enabled)
+                     (Eq (EVar p) (pr(pr(root,EVar i),EVar q))))))
+          val graph = And (funcP tree) (And (pureGraphP tree)
+            (And (In emp (dom tree)) (Fa p (Impl (In (EVar p) (dom tree))
+              (And (In (EVar p) (mSymbol "MPaths" [])) validKey)))))
+      in Fa t (Impl (In tree X) (And (In root (dom B)) (And branches graph))) end
+      | _ => err "MInvariant binders") | _ => err "MInvariant parameters"}
+
+  val def_m_type = KernelDefinitions.new_class_definition {
+    name="def_m_type", params=[LVariable_id vB], extra_bound=map LVariable_id [vt,vX],
+    lhs=fn [B] => mSymbol "MType" [B] | _ => err "MType arity",
+    rhs=fn [B] => (fn [LVariable_id t,LVariable_id X] =>
+      kap t (Ex X (And (In (EVar t) (EVar X)) (invariant B (EVar X))))
+      | _ => err "MType binders") | _ => err "MType parameters"}
+
+  fun mObservation child =
+    let val B = EVar vB and t = EVar vt and b = EVar vb
+        val root = app(t,emp)
+        val mem = In t (mSymbol "MType" [B])
+        val enabled = In b (app(B,root))
+        val gl = if child then [enabled,mem] else [mem]
+        val witness = andE2 (fwd (elem def_m_type [B] t) (hyp gl mem))
+        val w = DefGen.fresh_var ()
+        val result = exE_as w witness (fn H =>
+          let val inner = H::gl
+              val facts = hyp inner H
+              val X = EVar w
+              val inv = andE2 facts
+              val step = use (allE (fwd (unf def_m_invariant [B,X]) inv) [t]) (andE1 facts)
+          in if not child then andE1 step else
+            let val tail = mTail t (pr(root,b))
+                val hasTail = use (allE (andE1 (andE2 step)) [b]) (hyp inner enabled)
+                val law = elem def_m_type [B] tail
+                val existsInv = #2 (dest_and (#2 (dest_iff (concl law))))
+            in bwd law (andI (in_set hasTail) (exI existsInv X (andI hasTail inv))) end
+          end)
+    in allI vB (allI vt (if child then allI vb (impI (impI result)) else impI result)) end
+
 end
 end;
 
@@ -1307,3 +1380,6 @@ fun w_type_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_
 val w_type_introduction_thm_entry_fm = thm_to_entry_fm thm_w_intro;
 val w_type_induction_thm_entry_fm = thm_to_entry_fm thm_w_induction;
 val w_type_inversion_thm_entry_fm = thm_to_entry_fm thm_w_inversion;
+
+val thm_m_root = DefGen.verify "lem_m_root" (TypeFormerModels.mObservation false);
+val thm_m_branch = DefGen.verify "lem_m_branch" (TypeFormerModels.mObservation true);

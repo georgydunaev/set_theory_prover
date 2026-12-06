@@ -105,6 +105,8 @@ struct
     | "thm_dependent_product_application" => SOME thm_pi_app
     | "thm_dependent_product_lambda"    => SOME thm_pi_lambda
     | "thm_dependent_product_extensionality" => SOME thm_pi_ext
+    | "thm_m_root" => SOME thm_m_root
+    | "thm_m_branch" => SOME thm_m_branch
     | "thm_w_type_introduction"         => SOME thm_w_intro
     | "thm_w_type_induction"            => SOME thm_w_induction
     | "thm_w_type_inversion"            => SOME thm_w_inversion

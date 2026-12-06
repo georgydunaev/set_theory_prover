@@ -130,3 +130,9 @@ thm_set_domain
 thm_dependent_type_sizes
 thm_operation_lambda
 thm_empty_recursion_approximation
+def_m_paths
+def_m_tail
+def_m_invariant
+def_m_type
+thm_m_root
+thm_m_branch
