@@ -2261,6 +2261,17 @@ fun model_proof ename =
           htAA [htAttr "href" "../../articles/mktd1_model.pdf"] "MKTD1 model and its admissibility conditions"))
   end;
 
+(* Explanatory copy is authored here; the examples below use actual kernel values. *)
+val in_context_rule = {constructor = "PInCtx_prf", page = "rule_in_context.html",
+  title = "Using a proof under additional assumptions",
+  description = "A proof obtained under one list of assumptions can be reused after more assumptions become available. InCtx appends the new assumptions in order. The theory and the conclusion stay the same."};
+
+fun in_context_link () = htAA [htAttr "href" (#page in_context_rule)]
+                              (#constructor in_context_rule);
+
+fun proof_summary_html summary =
+  str_replace (#constructor in_context_rule) (in_context_link ()) (html_escape summary);
+
 fun render_proof_term_row base_href ename =
   let
     val prf_code =
@@ -2287,7 +2298,7 @@ fun render_proof_term_row base_href ename =
         (List.filter (fn l => not (String.isPrefix "(* Total kernel Prf nodes" l))
           (String.fields (fn c => c = #"\n") prf_code))
   in
-    "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Term") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htPreA [htAttr "class" "proof-term", htAttr "style" "margin:0; font-family:monospace; font-size:0.86rem; background:#0f172a; padding:0.5rem 0.75rem; border-radius:4px; color:#e2e8f0; overflow-x:auto;"] (htCode (html_escape prf_code)) ^
+    "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Term") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htPreA [htAttr "class" "proof-term", htAttr "style" "margin:0; font-family:monospace; font-size:0.86rem; background:#0f172a; padding:0.5rem 0.75rem; border-radius:4px; color:#e2e8f0; overflow-x:auto;"] (htCode (proof_summary_html prf_code)) ^
                 (if String.isPrefix "thm_" ename andalso Option.isSome (EntryProofs.witness ename)
                  then htP (htAA [htAttr "href" (derivation_page ename)] "All kernel inference steps")
                  else "")) ^ "\n            ") ^ "\n" ^ model_proof ename
@@ -2447,7 +2458,15 @@ fun render_occurrences view base name scheme fallback =
                 LatexView => "\\href{" ^ href ^ "}{" ^ label ^ "}"
               | _ => htAA [htAttr "href" href, htAttr "class" "sym-link"] label
         in case role of
-            PrintOccurrence.Free => label
+            PrintOccurrence.Free =>
+              if text = "X" then
+                let val href = resolve_sym_href base "symbols/variables.html"
+                    val tip = if name = "rul_forall_abstraction" orelse name = "rul_exists_abstraction"
+                              then "X specifies the type over which x ranges" else "Free variable X"
+                in case view of LatexView => link href
+                    | _ => htAA [htAttr "href" href, htAttr "class" "sym-link", htAttr "title" tip] label
+                end
+              else label
           | PrintOccurrence.Declaration id =>
               let val anchor = prefix ^ Int.toString id
               in case view of LatexView => "\\cssId{" ^ anchor ^ "}{" ^ label ^ "}"
@@ -3121,6 +3140,14 @@ fun write_outline () : int =
            rule :: _ => rule
          | [] => raise Fail "Missing proof constructor"
       end
+    fun sequent stmt = html_escape (strip_ansi (with_show_types false (fn () =>
+                            Stmt.Expression.dStr dStr_init stmt)))
+    fun example beforeStmt added afterStmt =
+      htP "Premise" ^ htPre (sequent beforeStmt) ^
+      htP ("Append " ^ htElem "mark" (htCode (html_escape (strip_ansi
+        (Ctx.Expression.dStr dStr_init added))))) ^
+      htP "Conclusion" ^ htPre (sequent afterStmt)
+    val library_example = ref NONE : string option ref
     fun write_derivation (name, th) =
       let
         val page = derivation_page name
@@ -3155,8 +3182,17 @@ fun write_outline () : int =
                                       | _ => rule
                 val refs = case premises of [] => ""
                          | _ => " (" ^ String.concatWith ", " (List.map (reference o #2) premises) ^ ")"
+                val rule_html = case raw of PInCtx_prf _ => in_context_link ()
+                                          | _ => html_escape label
+                val _ = case (!library_example, raw) of
+                    (NONE, PInCtx_prf (added as EInject (HX (XCtx (_ :: _))), child)) =>
+                      if List.null (Thm.prev_proofs child) then () else
+                        library_example := SOME (example (premise child) added conclusion ^
+                          htP (htAA [htAttr "href" (page ^ "#step-" ^ n)]
+                              (html_escape name ^ ", step " ^ n)))
+                  | _ => ()
                 val row = htElemA "li" [htAttr "id" ("step-" ^ n)]
-                            (htCode (html_escape label) ^ refs ^ htPre (html_escape formula))
+                            (htCode rule_html ^ refs ^ htPre (html_escape formula))
                 val _ = entries := (p,step) :: !entries
                 val _ = lines := row :: !lines
               in step end
@@ -3178,6 +3214,22 @@ fun write_outline () : int =
       | catalogue_proof _ = ()
     val _ = List.app catalogue_proof rows
     val _ = List.app write_derivation lemmas
+    val _ =
+      let
+        val initial = Thm.Ident Fau (EAnti (EVar GlobVar.valpha))
+        val added = Ctx_EQuote (XCtx_of_formulas [EAnti (EVar GlobVar.vbeta)])
+        val extended = Thm.InCtx added initial
+        val header = make_html_header (#title in_context_rule, htCode (#constructor in_context_rule), "../", false)
+        val source = "https://github.com/georgydunaev/set_theory_prover/blob/" ^ build_hash ^ "/program/newchecker/"
+        val body = htP (#description in_context_rule) ^
+          htH2 "Inference rule" ^ htPre "T, &Gamma; &#8866; A\n&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;&mdash;\nT, &Gamma; ++ &Delta; &#8866; A" ^
+          htP "Here ++ concatenates the two lists of assumptions." ^
+          htH2 "Starting from identity" ^ example (Thm.Stmt_Expression initial) added (Thm.Stmt_Expression extended) ^
+          (case !library_example of NONE => "" | SOME ex => htH2 "In the library" ^ ex) ^
+          htH2 "Defined in the kernel" ^ htP (htAA [htAttr "href" (source ^ "05_rules.ML")] "InCtx_Stmt_Expression" ^
+            " computes the extended sequent. " ^ htAA [htAttr "href" (source ^ "07_theorems.ML")] "Thm.InCtx and proof replay" ^
+            " record the constructor and reconstruct its conclusion from its single premise.")
+      in write_both ("proofs/" ^ #page in_context_rule) (header ^ body ^ html_footer_sub) end
     fun write_lemma (name, th) =
       let
         val back = htAA [htAttr "href" ("../" ^ outline_mktd1_stem ^ ".html")] "MKTD1 outline"
@@ -3189,7 +3241,7 @@ fun write_outline () : int =
         val _ = entry_occurrences := (key,marked) :: !entry_occurrences
         val body = htPreA [htAttr "class" "outline"] (render_occurrences UnicodeView ("../" ^ entries_page) key false statement) ^
                    htH2 "Proof" ^ htP (htAA [htAttr "href" (derivation_page name)] "All kernel inference steps") ^
-                   htPre (html_escape (Thm.prf_tree_summary 4 (Thm.prf th)))
+                   htPre (proof_summary_html (Thm.prf_tree_summary 4 (Thm.prf th)))
       in write_both (entry_proof_page name) (header ^ body ^ html_footer_sub) end
     val _ = List.app write_lemma lemmas
     val n = Int.toString (List.length rows)
