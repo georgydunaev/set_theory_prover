@@ -2477,6 +2477,7 @@ fun render_occurrences view base name scheme fallback =
         else case lookup_word_symbol text of SOME (_,_,tex) => tex
           | NONE => (case List.find (fn (glyph,_,_,_) => glyph = text) utf8_operators of
                        SOME (_,_,_,tex) => tex | NONE => str_replace "_" "\\_" text)
+      val linked = ref ([] : PrintOccurrence.symbol list)
       fun token (role,text) =
         let val label = case view of LatexView => latex text
                           | AsciiView => html_escape (unicode_str_to_ansii text)
@@ -2499,12 +2500,22 @@ fun render_occurrences view base name scheme fallback =
               in case view of LatexView => "\\cssId{" ^ anchor ^ "}{" ^ label ^ "}"
                   | _ => htSpanA [htAttr "id" anchor] label end
           | PrintOccurrence.Bound id => link ("#" ^ prefix ^ Int.toString id)
-          | PrintOccurrence.Named key => link (resolve_sym_href base (reference_page key))
+          | PrintOccurrence.Named key =>
+              (linked := key :: !linked; link (resolve_sym_href base (reference_page key)))
         end
   in case List.find (fn (key,_) => key = name) (!entry_occurrences) of
       NONE => format base fallback
     | SOME (_,((formula,typed),items)) =>
-        OccurrenceText.expand items token (format base (if scheme then typed else formula))
+        let val raw = if scheme then typed else formula
+            val expected = ref []
+            fun collect (PrintOccurrence.Named k,_) = (expected := k :: !expected; "")
+              | collect _ = ""
+            val _ = OccurrenceText.expand items collect raw
+            val rendered = OccurrenceText.expand items token (format base raw)
+            val label = case view of UnicodeView => "Unicode" | AsciiView => "ASCII" | LatexView => "LaTeX"
+        in if !linked = !expected then rendered else
+             raise Fail ("Symbol links lost in " ^ name ^ " (" ^ label ^ "): " ^
+               String.concatWith ", " (map (fn (_,symbol,_) => symbol) (!expected))) end
   end;
 
 fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
