@@ -1,43 +1,43 @@
-# Constructor stem	Title	Rule schema or defining property	Reading	Optional worked instance
-Weakening	Add one assumption	Γ ⊢ B ⇒ A, Γ ⊢ B	Prepend a formula to the assumption list of an existing proof.	Start with P ⊢ P. Prepending Q gives Q, P ⊢ P.
+# Constructor stem	Title	Rule schema or defining property	Reading	Optional worked instance (backticks mark inline mathematics)
+Weakening	Add one assumption	Γ ⊢ B ⇒ A, Γ ⊢ B	Prepend a formula to the assumption list of an existing proof.	Start with `P ⊢ P`. Prepending `Q` gives `Q, P ⊢ P`.
 Weak	Prepend a context	Γ ⊢ B ⇒ Δ, Γ ⊢ B	Reuse the proof with a list of extra assumptions before its original context.
 InCtx	Append a context	Γ ⊢ B ⇒ Γ, Δ ⊢ B	Reuse the proof after appending assumptions in order.
-Ident	Identity	A ⊢ A	Start a proof by taking its sole assumption as its conclusion. For example, P ∧ Q ⊢ P ∧ Q needs no earlier step.
-Cut	Cut	Γ ⊢ A and Δ ⊢ B ⇒ Γ, (Δ minus A) ⊢ B	Use the first proof to discharge A wherever it occurs in the second context. The kernel requires at least one match and removes all matching occurrences.	Cut P ⊢ P with P, Q ⊢ Q. The cut removes P from the second context and prepends the first, giving P, Q ⊢ Q.
+Ident	Identity	A ⊢ A	Start a proof by taking its sole assumption as its conclusion. For example, `P ∧ Q ⊢ P ∧ Q` needs no earlier step.
+Cut	Cut	Γ ⊢ A and Δ ⊢ B ⇒ Γ, (Δ minus A) ⊢ B	Use the first proof to discharge `A` wherever it occurs in the second context. The kernel requires at least one match and removes all matching occurrences.	Cut `P ⊢ P` with `P, Q ⊢ Q`. The cut removes `P` from the second context and prepends the first, giving `P, Q ⊢ Q`.
 MP	Modus ponens	Γ ⊢ A and Γ ⊢ A → B ⇒ Γ ⊢ B	Apply a proved implication to a proof of its antecedent in the same theory and context.
-ImplL	Implication on the left	Γ ⊢ A and B, Γ ⊢ C ⇒ (A → B), Γ ⊢ C	Use an implication as an assumption. Prove its antecedent, then use its consequent to obtain the desired conclusion.	Take Γ = [P]. From P ⊢ P and Q, P ⊢ Q obtain (P → Q), P ⊢ Q.
-ImplR	Implication on the right	A, Γ ⊢ B ⇒ Γ ⊢ A → B	Discharge the first assumption, A. For example, applying this rule to P ⊢ P gives ⊢ P → P.
+ImplL	Implication on the left	Γ ⊢ A and B, Γ ⊢ C ⇒ (A → B), Γ ⊢ C	Use an implication as an assumption. Prove its antecedent, then use its consequent to obtain the desired conclusion.	Take `[P]` for `Γ`. From `P ⊢ P` and `Q, P ⊢ Q` obtain `(P → Q), P ⊢ Q`.
+ImplR	Implication on the right	A, Γ ⊢ B ⇒ Γ ⊢ A → B	Discharge the first assumption, `A`. For example, applying this rule to `P ⊢ P` gives `⊢ P → P`.
 And1L	Use the first conjunct	A, Γ ⊢ C ⇒ (A ∧ B), Γ ⊢ C	Replace the first assumption by a conjunction whose first conjunct supplies it.
 And2L	Use the second conjunct	B, Γ ⊢ C ⇒ (A ∧ B), Γ ⊢ C	Replace the first assumption by a conjunction whose second conjunct supplies it.
 AndR	Prove a conjunction	Γ ⊢ A and Γ ⊢ B ⇒ Γ ⊢ A ∧ B	Combine two proofs with the same theory and assumptions.
 Or1R	Introduce a disjunction from the left	Γ ⊢ A ⇒ Γ ⊢ A ∨ B	A proof of the first disjunct suffices for the disjunction.
 Or2R	Introduce a disjunction from the right	Γ ⊢ B ⇒ Γ ⊢ A ∨ B	A proof of the second disjunct suffices for the disjunction.
 OrL	Reason by cases	A, Γ ⊢ C and B, Γ ⊢ C ⇒ (A ∨ B), Γ ⊢ C	Prove the same conclusion in both cases, with the remaining assumptions shared.
-NegL	Use a negated assumption	Γ ⊢ A ⇒ ¬A, Γ ⊢ B	Add the negation of the proved formula as an assumption. The contradiction allows any chosen conclusion B.
+NegL	Use a negated assumption	Γ ⊢ A ⇒ ¬A, Γ ⊢ B	Add the negation of the proved formula as an assumption. The contradiction allows any chosen conclusion `B`.
 NegR	Prove a negation	A, Γ ⊢ ⊥ ⇒ Γ ⊢ ¬A	Discharge an assumption after deriving falsity from it.
 ForaL	Use a universal assumption	Γ, A[t/x], Δ ⊢ B ⇒ Γ, ∀x A, Δ ⊢ B	Replace the first matching instance by the universal assumption at the same position. The kernel checks the instantiating term and capture-free substitution.
-ExisR	Give an existential witness	Γ ⊢ A[t/x] ⇒ Γ ⊢ ∃x A	The term t supplies the witness. The kernel checks the instance and that substituting t for x avoids capture.
-ForaR	Prove a universal statement	Γ ⊢ A[y/x] ⇒ Γ ⊢ ∀x A	Generalize from an eigenvariable y of the bound sort. It must be free for x in A and absent from the free variables of the context and quantified conclusion.
-ExisL	Use an existential assumption	Γ, A[y/x], Δ ⊢ B ⇒ Γ, ∃x A, Δ ⊢ B	Replace the first matching instance. The eigenvariable y must be fresh for the conclusion, the quantified formula and the other assumptions.
-Omnis	Record a derivation inside 𝓕	S ⇒ 𝓕, [] ⊢ Holds(S)	Take a proof of a statement S and form a theorem of the full theory asserting its derivability.	Apply the rule to identity in 𝓣 to obtain 𝓕, [] ⊢ Holds(𝓣, [P] ⊢ P).
-Credo	Recover a reflected statement	𝓕, [] ⊢ Holds(S) ⇒ S	Use an empty-context proof in the full theory to recover the statement inside Holds.	From 𝓕, [] ⊢ Holds(𝓣, [P] ⊢ P), recover 𝓣, [P] ⊢ P.
-InT	Transfer a derivation to the base theory	𝓕, Γ ⊢ A ⇒ 𝓣, Γ ⊢ A	Replay a derivation in the effective base theory when it uses neither reflection rule nor an unchecked postulate.	An identity proof 𝓕, [P] ⊢ P satisfies the transfer condition and gives 𝓣, [P] ⊢ P.
-A0	Nonempty domain	⊢ ∃x:Class. ⊤	Assert that the class domain has an inhabitant.	Choosing x as the bound variable yields the closed formula ∃x:Class. ⊤.
-A1	Retain the first hypothesis	Γ ⊢ A → (B → A)	An additional hypothesis B still permits the conclusion A.
-A2	Distribute implication	Γ ⊢ (A → (B → C)) → ((A → B) → (A → C))	Combine two implications that depend on the same assumption A.
-A3	First projection of a conjunction	Γ ⊢ (A ∧ B) → A	Extract the left conjunct.	With A = P and B = ¬Q, the instance is (P ∧ ¬Q) → P.
-A4	Second projection of a conjunction	Γ ⊢ (A ∧ B) → B	Extract the right conjunct.	With A = P and B = ¬Q, the instance is (P ∧ ¬Q) → ¬Q.
-A5	Conjunction introduction as an implication	Γ ⊢ A → (B → (A ∧ B))	Supply the two conjuncts in succession.	From this instance and proofs of P and ¬Q, two uses of modus ponens give P ∧ ¬Q.
-A6	Left injection into a disjunction	Γ ⊢ A → (A ∨ B)	Introduce a disjunction using its first alternative.	Take A = P and B = ¬P to obtain P → (P ∨ ¬P).
-A7	Right injection into a disjunction	Γ ⊢ B → (A ∨ B)	Introduce a disjunction using its second alternative.	Take A = P and B = ¬P to obtain ¬P → (P ∨ ¬P).
-A8	Disjunction elimination as an implication	Γ ⊢ (A → C) → ((B → C) → ((A ∨ B) → C))	Give an implication to C for each alternative.
-A9	Contradiction from a formula and its negation	Γ ⊢ ¬A → (A → ⊥)	Use A together with its negation to obtain falsity.
-A10	Negation by contradictory consequences	Γ ⊢ (A → B) → ((A → ¬B) → ¬A)	If A implies both B and its negation, conclude that A is false.
+ExisR	Give an existential witness	Γ ⊢ A[t/x] ⇒ Γ ⊢ ∃x A	The term `t` supplies the witness. The kernel checks the instance and that substituting `t` for `x` avoids capture.
+ForaR	Prove a universal statement	Γ ⊢ A[y/x] ⇒ Γ ⊢ ∀x A	Generalize from an eigenvariable `y` of the bound sort. It must be free for `x` in `A` and absent from the free variables of the context and quantified conclusion.
+ExisL	Use an existential assumption	Γ, A[y/x], Δ ⊢ B ⇒ Γ, ∃x A, Δ ⊢ B	Replace the first matching instance. The eigenvariable `y` must be fresh for the conclusion, the quantified formula and the other assumptions.
+Omnis	Record a derivation inside 𝓕	S ⇒ 𝓕, [] ⊢ Holds(S)	Take a proof of a statement `S` and form a theorem of the full theory asserting its derivability.	Apply the rule to identity in `𝓣` to obtain `𝓕, [] ⊢ Holds(𝓣, [P] ⊢ P)`.
+Credo	Recover a reflected statement	𝓕, [] ⊢ Holds(S) ⇒ S	Use an empty-context proof in the full theory to recover the statement inside `Holds`.	From `𝓕, [] ⊢ Holds(𝓣, [P] ⊢ P)`, recover `𝓣, [P] ⊢ P`.
+InT	Transfer a derivation to the base theory	𝓕, Γ ⊢ A ⇒ 𝓣, Γ ⊢ A	Replay a derivation in the effective base theory when it uses neither reflection rule nor an unchecked postulate.	An identity proof `𝓕, [P] ⊢ P` satisfies the transfer condition and gives `𝓣, [P] ⊢ P`.
+A0	Nonempty domain	⊢ ∃x:Class. ⊤	Assert that the class domain has an inhabitant.	Choosing `x` as the bound variable yields the closed formula `∃x:Class. ⊤`.
+A1	Retain the first hypothesis	Γ ⊢ A → (B → A)	An additional hypothesis `B` still permits the conclusion `A`.
+A2	Distribute implication	Γ ⊢ (A → (B → C)) → ((A → B) → (A → C))	Combine two implications that depend on the same assumption `A`.
+A3	First projection of a conjunction	Γ ⊢ (A ∧ B) → A	Extract the left conjunct.	With `P` for `A` and `¬Q` for `B`, the instance is `(P ∧ ¬Q) → P`.
+A4	Second projection of a conjunction	Γ ⊢ (A ∧ B) → B	Extract the right conjunct.	With `P` for `A` and `¬Q` for `B`, the instance is `(P ∧ ¬Q) → ¬Q`.
+A5	Conjunction introduction as an implication	Γ ⊢ A → (B → (A ∧ B))	Supply the two conjuncts in succession.	From this instance and proofs of `P` and `¬Q`, two uses of modus ponens give `P ∧ ¬Q`.
+A6	Left injection into a disjunction	Γ ⊢ A → (A ∨ B)	Introduce a disjunction using its first alternative.	Take `P` for `A` and `¬P` for `B` to obtain `P → (P ∨ ¬P)`.
+A7	Right injection into a disjunction	Γ ⊢ B → (A ∨ B)	Introduce a disjunction using its second alternative.	Take `P` for `A` and `¬P` for `B` to obtain `¬P → (P ∨ ¬P)`.
+A8	Disjunction elimination as an implication	Γ ⊢ (A → C) → ((B → C) → ((A ∨ B) → C))	Give an implication to `C` for each alternative.
+A9	Contradiction from a formula and its negation	Γ ⊢ ¬A → (A → ⊥)	Use `A` together with its negation to obtain falsity.
+A10	Negation by contradictory consequences	Γ ⊢ (A → B) → ((A → ¬B) → ¬A)	If `A` implies both `B` and its negation, conclude that `A` is false.
 A11	Eliminate falsity	Γ ⊢ ⊥ → A	From falsity one can derive any formula.
 A12	Excluded middle	Γ ⊢ A ∨ ¬A	Introduce the classical alternative for a chosen formula.
 A13	Truth	Γ ⊢ ⊤	Assert truth in the supplied context.
 ComprAx	Class comprehension	x ∈ {x | φ} ↔ (Set(x) ∧ φ)	Unfold membership in a class defined by an object-level predicate on classes.
-EpsIndAx	Membership induction	𝒫(K) ⊆ K → V ⊆ K	If K contains every member of its power class, membership induction gives that K contains every set.
+EpsIndAx	Membership induction	𝒫(K) ⊆ K → V ⊆ K	If `K` contains every member of its power class, membership induction gives that `K` contains every set.
 PowSetAx	Power set	Set(A) → Set(𝒫(A))	Use closure of sets under the power-set operation.
 IffDef	Definition of equivalence	(A ↔ B) is equivalent to (A → B) ∧ (B → A)	Expand a biconditional into its two directions or combine those directions into a biconditional.
 KernelDef	Instantiate a registered definition	Look up the defining statement by name and instantiate its parameters.	The name printed after the constructor selects the definition. Its assumption status depends on the named entry.
@@ -45,18 +45,18 @@ BinderDef	Instantiate a binder definition	Instantiate the named binder schema at
 LeftInSoundAx	Substitute equal containers	X = Y → ∀Z (Z ∈ X ↔ Z ∈ Y)	Replace the class on the right of a membership sign by an equal class.
 RightInSoundAx	Substitute equal elements	X = Y → ∀W (X ∈ W ↔ Y ∈ W)	Replace the class on the left of a membership sign by an equal class.
 HeredityAx	Subclasses of sets are sets	(A ⊆ B ∧ Set(B)) → Set(A)	Deduce sethood by bounding a class inside a set.
-SizeLimAx	Limitation of size	X ∈ V ↔ |X| < |V|	Characterize the sets among classes by comparing their cardinality with that of V.
+SizeLimAx	Limitation of size	X ∈ V ↔ |X| < |V|	Characterize the sets among classes by comparing their cardinality with that of `V`.
 CardLessOrderAx	Compare cardinalities	|A| < |B| ↔ A < B	Relate the strict comparison of cardinalities to the strict comparison of their representative classes.
 PairSetAx	Sethood of an unordered pair	(Set(A) ∧ Set(B)) → Set({A,B})	Build a set containing the two supplied sets as its elements.
 OmegaSetAx	Sethood of the natural numbers	Set(ω)	Use the axiom that the class of natural numbers is a set.
-IfTrueAx	Select the true branch	φ → (if φ then A else B) = A	Reduce a class conditional once its object-level condition has been proved.	With condition ⊤ and branches ∅ and V, the axiom gives ⊤ → (if ⊤ then ∅ else V) = ∅.
-IfFalseAx	Select the false branch	¬φ → (if φ then A else B) = B	Reduce a class conditional once its object-level condition has been refuted.	With condition ⊥ and branches ∅ and V, the axiom gives ¬⊥ → (if ⊥ then ∅ else V) = V.
-IfDef	Define a class conditional	(if φ then A else B) = {z | (φ ∧ z ∈ A) ∨ (¬φ ∧ z ∈ B)}	Expand the conditional into class comprehension using a fresh bound variable z.
-VUniverseAx	The class of all sets is a universe	Universe(V)	Introduce the kernel axiom that V satisfies the universe predicate.	The axiom supplies the closed sequent 𝓕, [] ⊢ Universe(V), with no choice of parameters.
+IfTrueAx	Select the true branch	φ → (if φ then A else B) = A	Reduce a class conditional once its object-level condition has been proved.	With condition `⊤` and branches `∅` and `V`, the axiom gives `⊤ → (if ⊤ then ∅ else V) = ∅`.
+IfFalseAx	Select the false branch	¬φ → (if φ then A else B) = B	Reduce a class conditional once its object-level condition has been refuted.	With condition `⊥` and branches `∅` and `V`, the axiom gives `¬⊥ → (if ⊥ then ∅ else V) = V`.
+IfDef	Define a class conditional	(if φ then A else B) = {z | (φ ∧ z ∈ A) ∨ (¬φ ∧ z ∈ B)}	Expand the conditional into class comprehension using a fresh bound variable `z`.
+VUniverseAx	The class of all sets is a universe	Universe(V)	Introduce the kernel axiom that `V` satisfies the universe predicate.	The axiom supplies the closed sequent `𝓕, [] ⊢ Universe(V)`, with no choice of parameters.
 TarskiAx	Tarski’s universe axiom	Set(x) → ∃u (Universe(u) ∧ x ∈ u ∧ Set(u))	Place a given set inside a universe that is itself a set.
-SigmaAx	Explicit substitution in a formula	φ(|t/x|) ↔ φ[t/x]	Relate an explicit substitution to the formula obtained by capture-free substitution.	In the formula x ∈ V, substituting ∅ for x gives ∅ ∈ V. The explicit substitution is equivalent to that formula.
-SigmaClassAx	Explicit substitution in a class term	A(|t/x|) = A[t/x]	Relate an explicit substitution to the class term obtained by capture-free substitution.	In the class term x, substituting ∅ for x gives the equality x(|∅/x|) = ∅.
-ZetaAx	Expand a formula let-binding	(let x = t in φ) ↔ ∃x (x = t ∧ φ)	Express a local binding as a quantified formula. The bound variable must not occur free in t.	The formula let x = ∅ in x ∈ V expands to ∃x (x = ∅ ∧ x ∈ V).
-ZetaClassAx	Expand a class let-binding	(let x = t in A) = {z | ∃x (x = t ∧ z ∈ A)}	Express a local binding by class comprehension using a fresh variable z and a let-variable absent from t.	The term let x = ∅ in x expands to {z | ∃x (x = ∅ ∧ z ∈ x)} with z fresh.
-UnionSetAx	Sethood of a union	Set(x) → Set(⋃x)	Use closure of sets under union.	Instantiating the universally quantified axiom at ω gives Set(ω) → Set(⋃ω).
+SigmaAx	Explicit substitution in a formula	φ(|t/x|) ↔ φ[t/x]	Relate an explicit substitution to the formula obtained by capture-free substitution.	In the formula `x ∈ V`, substituting `∅` for `x` gives `∅ ∈ V`. The explicit substitution is equivalent to that formula.
+SigmaClassAx	Explicit substitution in a class term	A(|t/x|) = A[t/x]	Relate an explicit substitution to the class term obtained by capture-free substitution.	In the class term `x`, substituting `∅` for `x` gives the equality `x(|∅/x|) = ∅`.
+ZetaAx	Expand a formula let-binding	(let x = t in φ) ↔ ∃x (x = t ∧ φ)	Express a local binding as a quantified formula. The bound variable must not occur free in `t`.	The formula `let x = ∅ in x ∈ V` expands to `∃x (x = ∅ ∧ x ∈ V)`.
+ZetaClassAx	Expand a class let-binding	(let x = t in A) = {z | ∃x (x = t ∧ z ∈ A)}	Express a local binding by class comprehension using a fresh variable `z` and a let-variable absent from `t`.	The term `let x = ∅ in x` expands to `{z | ∃x (x = ∅ ∧ z ∈ x)}` with `z` fresh.
+UnionSetAx	Sethood of a union	Set(x) → Set(⋃x)	Use closure of sets under union.	Instantiating the universally quantified axiom at `ω` gives `Set(ω) → Set(⋃ω)`.
 EpsChoiceAx	Choose a satisfying set	(∃x (Set(x) ∧ φ)) → (εx.φ) ∈ {x | φ}	When an object-level predicate holds of some set, the choice term selects a set satisfying it.

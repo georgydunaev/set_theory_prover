@@ -3,12 +3,14 @@
 import argparse
 from collections import defaultdict
 from dataclasses import dataclass
-from html import escape
+from html import escape, unescape
 from html.parser import HTMLParser
 import os
 from pathlib import Path
 import re
 import subprocess
+
+import constructor_notation as notation
 
 ROOT = Path(__file__).resolve().parents[1]
 DATATYPE = Path("program/types/typetheory.ML")
@@ -132,9 +134,26 @@ def step_link(page, step):
 def library_html(example, statements):
     body = "<h2>Example from a kernel derivation</h2>"
     for page, step in example.premises:
-        body += "<p>Premise · " + step_link(page, step) + "</p><pre>" + statements[page, step] + "</pre>"
+        premise = notation.formula(unescape(statements[page, step]), printed=True)
+        body += "<p>Premise · " + step_link(page, step) + "</p><pre>" + premise + "</pre>"
     return (body + "<p>Conclusion · " + step_link(example.page, example.step) +
-            "</p><pre>" + example.conclusion + "</pre>")
+            "</p><pre>" + notation.formula(unescape(example.conclusion), printed=True) + "</pre>")
+
+
+def link_context_examples(path):
+    # This page is written by the SML exporter. Its pre blocks are sequents,
+    # and its marked code spans contain the contexts appended in the examples.
+    source = path.read_text()
+
+    def linked(match):
+        tag, content = match.groups()
+        text = unescape(re.sub(r"</?a\b[^>]*>", "", content))
+        body = notation.formula(text, "InCtx", printed="——" not in text)
+        return f"<pre>{body}</pre>" if tag == "pre" else f"<mark><code>{body}</code></mark>"
+
+    source = re.sub(r"<(pre|mark><code)>(.*?)</(?:pre|code></mark)>", linked, source, flags=re.S)
+    source = source.replace("Here ++ concatenates", "Here " + notation.formula("++") + " concatenates")
+    path.write_text(source)
 
 
 def document(title, body):
@@ -152,6 +171,11 @@ def render(directory):
     rules, notes = declarations(), descriptions()
     if rules.keys() != notes.keys():
         raise ValueError(f"Constructor descriptions and Prf_p disagree: {rules.keys() ^ notes.keys()}")
+    for role, (title, reading, sample) in notation.NOTES.items():
+        body = (f"<p>{notation.inline(reading, 'InCtx')}</p><h2>Example</h2>"
+                f"<p>{notation.inline(sample, 'InCtx')}</p>")
+        (proofs / notation.href(role)).write_text(document(title, body))
+    link_context_examples(proofs / filename("PInCtx_prf"))
     examples, statements = library_examples(proofs)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     github = f"https://github.com/georgydunaev/set_theory_prover/blob/{revision}/"
@@ -162,15 +186,17 @@ def render(directory):
         links.append(f'<li><a href="{page}"><code>{name}</code> · {escape(title)}</a></li>')
         if name == "PInCtx_prf":
             continue  # Its two worked examples come directly from write_outline.
+        stem = name[1:-4]
         body = f'<p><code>{name}</code> · <a href="{INDEX}">All proof constructors</a></p>'
-        body += f"<p>{escape(reading)}</p><h2>Rule</h2><pre>{escape(schema)}</pre>"
+        schema_html = escape(schema) if stem in {"KernelDef", "BinderDef"} else notation.formula(schema, stem)
+        body += f"<p>{notation.inline(reading, stem)}</p><h2>Rule</h2><pre>{schema_html}</pre>"
         if name in examples:
             example = examples[name]
             if len(example.premises) != arity:
                 raise ValueError(f"{name}: published example disagrees with kernel premise count")
             body += library_html(example, statements)
         elif sample:
-            body += "<h2>Worked instance</h2><p>" + escape(sample[0]) + "</p>"
+            body += "<h2>Worked instance</h2><p>" + notation.inline(sample[0], stem) + "</p>"
         count = "1 proof premise" if arity == 1 else f"{arity} proof premises"
         body += (f'<h2>Kernel declaration</h2><p>{count} · '
                  f'<a href="{github}{DATATYPE}#L{line}">Prf_p in typetheory.ML</a></p>'
