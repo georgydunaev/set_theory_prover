@@ -53,6 +53,7 @@ sig
   val lookup_cert : string -> def_cert
   val def_unchecked_assumption : def_cert -> string option
   val def_name : def_cert -> string
+  val def_named_head : def_cert -> PrintOccurrence.symbol option
   val def_arity : def_cert -> int
   val def_total_bound : def_cert -> int
   val def_is_predicate : def_cert -> bool
@@ -846,6 +847,19 @@ struct
   fun def_unchecked_assumption (c: def_cert) = #unchecked_assumption c
 
   fun def_name (c: def_cert) : string = #name c
+
+  (* Read the stored, validated left side; never invoke a registration callback. *)
+  fun def_named_head (cert:def_cert) =
+    let fun operator (EInject (HC (CpSymbol (s,_,args)))) =
+              SOME (PrintOccurrence.Operator,s,length args)
+          | operator _ = NONE
+    in case #kind cert of
+        PredDef {lhs=EInject (HP (TpSymbol (s,_,args))),...} =>
+          SOME (PrintOccurrence.Predicate,s,length args)
+      | ClassDef {lhs,...} => operator lhs
+      | MembershipClassDef {lhs_class,...} => operator lhs_class
+      | _ => NONE
+    end
 
   fun def_arity (c: def_cert) : int =
     case #kind c of

@@ -2418,35 +2418,62 @@ fun transfer_condition_html base_href =
 datatype occurrence_format = UnicodeView | AsciiView | LatexView;
 val formula_instance = ref 0;
 
-(* Only a registered, checked definition can supply a definition link. *)
-val symbol_definitions = List.mapPartial (fn (name,_) =>
-  if KernelDefinitions.is_registered name andalso not (KernelDefinitions.is_alias name) then
-    let val cert = KernelDefinitions.lookup_cert name
-        val (_,body) = DefGen.strip_fora (KernelDefinitions.def_formula cert)
-    in case KernelDefinitions.def_unchecked_assumption cert of SOME _ => NONE | NONE =>
-       (case body of
-           EInject (HP (TpIff (EInject (HP (TpSymbol (symbol,_,_))),_))) => SOME (symbol,name)
-         | _ => (case eqParts body of
-                     SOME (EInject (HC (CpSymbol (symbol,_,_))),_) => SOME (symbol,name)
-                   | _ => NONE))
-    end
-  else NONE) entry_registry;
+(* Use the same typed key in the printer and the reference generator. *)
+fun symbol_kind_name kind =
+  case kind of PrintOccurrence.Predicate => "Predicate"
+    | PrintOccurrence.Operator => "Function"
+    | PrintOccurrence.FormulaBinder => "Formula binder"
+    | PrintOccurrence.ClassBinder => "Class binder";
+
+val symbol_definitions = let
+  open KernelDefinitions
+  fun ordinary name =
+    if is_alias name then NONE
+    else Option.map (fn key => (key,name)) (def_named_head (lookup_cert name))
+  fun binder name = ((if binder_is_class name then PrintOccurrence.ClassBinder
+                      else PrintOccurrence.FormulaBinder, binder_symbol name, 1),name)
+in List.mapPartial ordinary (list_registered_names ()) @ map binder (list_binder_names ()) end;
+
+val primitive_symbol_pages = let open PrintOccurrence in
+  [(Predicate,"Eq",2,"eq-pred"),(Predicate,"Less",2,"card-lt-pred"),
+   (Predicate,"Sub",2,"sub-pred"),(Predicate,"LessEq",2,"card-leq-pred"),
+   (Operator,"EmptySet",0,"emptyset-const"),(Operator,"Sets",0,"universal-class-const"),
+   (Operator,"On",0,"on-const"),(Operator,"Omega",0,"omega-const"),
+   (Operator,"Power",1,"power-op"),(Operator,"Dom",1,"dom-op"),
+   (Operator,"Singleton",1,"singleton-op"),(Operator,"Image",2,"image-op"),
+   (Operator,"UPair",2,"upair-op"),(Operator,"OPair",2,"opair-op"),
+   (Operator,"ValOf",2,"valof-op"),(Operator,"BinInter",2,"bininter-op"),
+   (Operator,"BinUnion",2,"binunion-op"),(Operator,"Inter",1,"biginter-op"),
+   (Operator,"Union",1,"bigunion-op"),(Operator,"Cardinality",1,"card-op"),
+   (FormulaBinder,"AtMostOne",1,"uniq-binder"),(FormulaBinder,"ExistsUnique",1,"exists-uniq-binder"),
+   (ClassBinder,"Description",1,"iota-binder")]
+end;
+
+val observed_symbols = ref ([] : (PrintOccurrence.symbol * string) list);
+fun reference_page (key as (kind,s,n)) =
+  case List.find (fn (k,a,b,_) => (k,a,b) = key) primitive_symbol_pages of
+      SOME (_,_,_,slug) => "symbols/" ^ slug ^ ".html"
+    | NONE => (case List.find (fn (registered,_) => registered = key) symbol_definitions of
+          SOME (_,name) => entry_proof_page name
+        | NONE => (case lookup_word_symbol s of SOME (href,_,_) => href
+            | NONE =>
+                let val file = "symbol_" ^ string_to_slug (symbol_kind_name kind) ^ "_" ^
+                      Int.toString n ^ "_" ^ String.concatWith "-" (map (Int.toString o Char.ord) (String.explode s))
+                    val page = entry_proof_page file
+                    val _ = if List.exists (fn (k,_) => k=key) (!observed_symbols) then ()
+                            else observed_symbols := (key,page) :: !observed_symbols
+                in page end));
 
 fun render_occurrences view base name scheme fallback =
   let val format = case view of UnicodeView => format_unicode_html_base
                      | AsciiView => format_ansii_html_base | LatexView => format_latex_linked_base
-      fun target symbol = case symbol of
-          "ValOf" => SOME "symbols/valof-op.html"
-        | "Sets" => SOME "symbols/universal-class-const.html"
-        | "OPair" => SOME "symbols/opair-op.html"
-        | "Power" => SOME "symbols/power-op.html"
-        | _ => (case List.find (fn (s,_) => s = symbol) symbol_definitions of
-                  SOME (_,entry) => SOME ("proofs/" ^ entry ^ ".html")
-                | NONE => Option.map #1 (lookup_word_symbol symbol))
       val prefix = "binding-" ^ Int.toString (!formula_instance) ^ "-"
       val _ = formula_instance := !formula_instance + 1
       fun latex text =
-        if text = gMathScriptCapP ^ "(" then "\\mathcal{P}(" else if text = "V" then "V"
+        if text = "{" then "\\{" else if text = "}" then "\\}"
+        else if text = "Dom(" then "\\mathrm{Dom}(" else if text = sExis ^ "!" then "\\exists!"
+        else if text = sExis ^ gLessThanOrEqualTo ^ "1" then "\\exists_{\\leq 1}"
+        else if text = gMathScriptCapP ^ "(" then "\\mathcal{P}(" else if text = "V" then "V"
         else case lookup_word_symbol text of SOME (_,_,tex) => tex
           | NONE => (case List.find (fn (glyph,_,_,_) => glyph = text) utf8_operators of
                        SOME (_,_,_,tex) => tex | NONE => str_replace "_" "\\_" text)
@@ -2472,8 +2499,7 @@ fun render_occurrences view base name scheme fallback =
               in case view of LatexView => "\\cssId{" ^ anchor ^ "}{" ^ label ^ "}"
                   | _ => htSpanA [htAttr "id" anchor] label end
           | PrintOccurrence.Bound id => link ("#" ^ prefix ^ Int.toString id)
-          | PrintOccurrence.Symbol symbol =>
-              (case target symbol of NONE => label | SOME href => link (resolve_sym_href base href))
+          | PrintOccurrence.Named key => link (resolve_sym_href base (reference_page key))
         end
   in case List.find (fn (key,_) => key = name) (!entry_occurrences) of
       NONE => format base fallback
@@ -2875,6 +2901,40 @@ fun write_both rel_path content =
   in
     ()
   end;
+
+(* Standalone references for registered symbols outside the numbered catalogue. *)
+fun write_symbol_references () =
+  let
+    fun page key path status formula =
+      let val (kind,s,n) = key
+          val title = if kind = PrintOccurrence.Operator andalso n = 0 then "Constant"
+                      else symbol_kind_name kind
+          fun uses name = case List.find (fn (id,_) => id=name) (!entry_occurrences) of
+                SOME (_,(_,items)) => Vector.exists (fn (PrintOccurrence.Named k,_) => k=key | _ => false) items
+              | NONE => false
+          val entries = List.filter (uses o #1) entry_registry
+          val back = htAA [htAttr "href" "../symbols/index.html"] "Symbol directory"
+          val body = htP (title ^ " · " ^ Int.toString n ^ " argument(s). " ^ status) ^
+            (if s = "PureGraph" andalso kind = PrintOccurrence.Predicate then
+               htP "Every member of the graph is an ordered pair of sets. In a family, this condition excludes stray members that have no argument or value." else "") ^
+            (case formula of NONE => "" | SOME fm =>
+               let val marked = capture_occurrences (fn () => (with_show_types false (fn () =>
+                        Truth.Expression.dStr dStr_init fm), ""))
+                   val _ = entry_occurrences := (path,marked) :: !entry_occurrences
+               in htH2 "Defining formula" ^ htPre (render_occurrences UnicodeView ("../" ^ entries_page) path false "") end) ^
+            (if null entries then "" else htH2 "Catalogue uses" ^ htUl (String.concat
+               (map (fn (name,_) => htLi (htAA [htAttr "href" (name ^ ".html")] (html_escape name))) entries)))
+      in write_both path (make_html_header (html_escape s,back,"../",false) ^ body ^ html_footer_sub) end
+    fun registered (key,name) =
+      if List.exists (fn (id,_) => id=name) entry_registry then ()
+      else if KernelDefinitions.is_binder_definition name then
+        page key (entry_proof_page name) "Registered binder definition." (SOME (KernelDefinitions.binder_canonical_formula name))
+      else let val cert = KernelDefinitions.lookup_cert name
+               val status = case KernelDefinitions.def_unchecked_assumption cert of
+                   NONE => "Checked definition." | SOME dep => "Assumes " ^ html_escape dep ^ "."
+           in page key (entry_proof_page name) status (SOME (KernelDefinitions.def_formula cert)) end
+    val _ = List.app registered symbol_definitions
+  in List.app (fn (key,path) => page key path "This symbol has no registered defining formula." NONE) (!observed_symbols) end;
 
 fun prune_unwritten_in dir =
   let
@@ -3531,6 +3591,7 @@ val _ =
       in
         ()
       end) all_kernel_entries
+    val _ = write_symbol_references ()
     val _ = prune_unwritten_proofs ()
     (* Constructor notes and links also appear on symbol and section pages.
        Render them after all MKTD1 HTML is written and stale pages are pruned. *)

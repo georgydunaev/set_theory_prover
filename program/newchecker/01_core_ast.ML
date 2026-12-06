@@ -425,7 +425,9 @@ fun liftUpNameExpression
    retain the constructor and lexical binding of an individual token. *)
 structure PrintOccurrence =
 struct
-  datatype role = Symbol of string | Declaration of int | Bound of int | Free
+  datatype symbol_kind = Predicate | Operator | FormulaBinder | ClassBinder
+  type symbol = symbol_kind * string * int
+  datatype role = Named of symbol | Declaration of int | Bound of int | Free
   val writer : (role -> string -> string) option ref = ref NONE
   val scope : (Variable * int * bool ref) list ref = ref []
   val serial = ref 0

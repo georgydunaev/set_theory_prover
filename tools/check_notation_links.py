@@ -56,6 +56,34 @@ def check(root, inventory):
         raise RuntimeError("Run the notation checks with Python assertions enabled")
     entries = json.loads((root / "theory_db.json").read_text())["sections"]
     rows = {r["num"]: r for section in entries for r in section["entries"]}
+    # Every occurrence of a named, printed symbol must remain navigable in the
+    # standalone views. Learn spellings from definition links in the catalogue;
+    # the PureGraph case also covers a definition without a numbered entry.
+    named = {"PureGraph"}
+    for row in rows.values():
+        for href, label in Page(row["formula_unicode_html"]).links:
+            if href.startswith("proofs/def_") and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]+", label):
+                named.add(label)
+    words = re.compile(r"\b(?:" + "|".join(map(re.escape, sorted(named))) + r")\b")
+    for row in rows.values():
+        path = root / "proofs" / (row["name"] + ".html")
+        source = path.read_text()
+        for view, body in re.findall(r'<div class="formula-(unicode|ansii) [^"]*">(.*?)</div>', source, re.S):
+            for text, href in Page(body).parts:
+                match = words.search(text)
+                assert href or not match, (path, view, match and match[0])
+    family = (root / "proofs" / "def_family.html").read_text()
+    dest = "../proofs/def_pure_graph.html"
+    for view in ("unicode", "ansii", "latex"):
+        blocks = [b for b in re.findall(r'<div class="formula-' + view + r' [^"]*">(.*?)</div>', family, re.S)
+                  if "PureGraph" in b]
+        assert len(blocks) == 2, ("def_family", view)
+        for block in blocks:
+            if view == "latex":
+                assert r"\href{" + dest + "}{PureGraph}" in block, ("def_family", view)
+            else:
+                assert [dest, "PureGraph"] in Page(block).links, ("def_family", view)
+    assert (root / "proofs/def_pure_graph.html").is_file()
     stage = "proofs/def_von_neumann_stage_laws.html"
     application = "symbols/valof-op.html"
     for number in ("3.81", "3.82"):

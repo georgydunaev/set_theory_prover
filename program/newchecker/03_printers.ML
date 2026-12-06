@@ -1133,11 +1133,8 @@ val mkstr_IF = annotate ["IF", "THEN", "ELSE", "FI"];
 (Class.Expression.dStr (dsz:dStr.state) t1)
 (Class.Expression.dStr (dsz:dStr.state) t2)
 *)
-fun notation_piece name part =
-  if name = "Sets" orelse name = "ValOf" orelse name = "OPair" orelse
-     name = "Power" orelse name = "Dom" then
-    if part = "" then "" else PrintOccurrence.token (PrintOccurrence.Symbol name) part
-  else part;
+fun named_piece key text =
+  if text = "" then "" else PrintOccurrence.token (PrintOccurrence.Named key) text;
 
 fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
   case X of
@@ -1202,7 +1199,7 @@ fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
     val vty3 = (TyVariable_id (v, TClass_Expression))
     val new_dsz = (addbind vty3 dsz)
   in
-      (Colorise (ref IPurple) (binder_notation_of s))
+      (Colorise (ref IPurple) (named_piece (PrintOccurrence.ClassBinder,s,1) (binder_notation_of s)))
     ^ (declare (fn () => Class.Expression.dStr (mkbound new_dsz) (EVar v)))
     ^ (Colorise (ref IRed) ".")
     ^ (Truth.Expression.dStr (flagoff (innerflagoff new_dsz)) f)
@@ -1234,17 +1231,18 @@ fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
   | CpSymbol (s, isInfix, vals) =>
       let
         val argStrs = List.map (Large.Obj.Expression.dStr dsz) vals
+        val mark = named_piece (PrintOccurrence.Operator, s, length vals)
         fun plain () =
           case (isInfix, argStrs) of
-              (true, [a1, a2]) => "(" ^ a1 ^ " " ^ s ^ " " ^ a2 ^ ")"
-            | (true, [a1]) => "(" ^ a1 ^ " " ^ s ^ ")"
-            | (_, []) => s
-            | _ => PrintOccurrence.token (PrintOccurrence.Symbol s) s ^ PrintOccurrence.token (PrintOccurrence.Symbol s) "(" ^ String.concatWith "," argStrs ^ PrintOccurrence.token (PrintOccurrence.Symbol s) ")"
+              (true, [a1, a2]) => "(" ^ a1 ^ " " ^ mark s ^ " " ^ a2 ^ ")"
+            | (true, [a1]) => "(" ^ a1 ^ " " ^ mark s ^ ")"
+            | (_, []) => mark s
+            | _ => mark s ^ mark "(" ^ String.concatWith "," argStrs ^ mark ")"
       in
         (* [WHY] D3: the look of a defined operator comes from libs/notation.ML. *)
         case (symbol_notation_of s, argStrs) of
-            (SOME (Around ps), _) => (case symbol_around (List.map (notation_piece s) ps) argStrs of SOME r => r | NONE => plain ())
-          | (SOME (Between g), [a1, a2]) => "(" ^ a1 ^ g ^ a2 ^ ")"
+            (SOME (Around ps), _) => (case symbol_around (List.map (mark) ps) argStrs of SOME r => r | NONE => plain ())
+          | (SOME (Between g), [a1, a2]) => "(" ^ a1 ^ mark g ^ a2 ^ ")"
           | _ => plain ()
       end
   | CpFV 
@@ -1427,7 +1425,7 @@ end)
     | TpBinder (s, Fm_TyBound_id (TyBound_id (vty, f))) =>
       PrintOccurrence.binding (case vty of TyVariable_id (v, _) => v) (fn declare =>
       parenf (flag andalso innerflag) (
-          binder_notation_of s
+          named_piece (PrintOccurrence.FormulaBinder,s,1) (binder_notation_of s)
         ^ (declare (fn () => DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty))
         ^ quacomma
         ^ (Truth.Expression.dStr (innerflagon (flagoff (addbind (anotherexpr vty) dsz))) f)
@@ -1505,17 +1503,18 @@ end)
     | TpSymbol (s, isInfix, vals) =>
       let
         val argStrs = List.map (Large.Obj.Expression.dStr dsz) vals
+        val mark = named_piece (PrintOccurrence.Predicate, s, length vals)
         fun plain () =
           case (isInfix, argStrs) of
-              (true, [a1, a2]) => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb s ^ " " ^ a2)
-            | (true, [a1]) => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb s)
-            | (_, []) => Colorise_Pred_Symb s
-            | _ => Colorise_Pred_Symb (PrintOccurrence.token (PrintOccurrence.Symbol s) s) ^ PrintOccurrence.token (PrintOccurrence.Symbol s) "(" ^ String.concatWith "," argStrs ^ PrintOccurrence.token (PrintOccurrence.Symbol s) ")"
+              (true, [a1, a2]) => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb (mark s) ^ " " ^ a2)
+            | (true, [a1]) => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb (mark s))
+            | (_, []) => Colorise_Pred_Symb (mark s)
+            | _ => Colorise_Pred_Symb (mark s) ^ mark "(" ^ String.concatWith "," argStrs ^ mark ")"
       in
         (* [WHY] D3: the look of a defined predicate comes from libs/notation.ML. *)
         case (symbol_notation_of s, argStrs) of
-            (SOME (Between g), [a1, a2]) => parenf innerflag (a1 ^ g ^ a2)
-          | (SOME (Around ps), _) => (case symbol_around (List.map (notation_piece s) ps) argStrs of SOME r => r | NONE => plain ())
+            (SOME (Between g), [a1, a2]) => parenf innerflag (a1 ^ mark g ^ a2)
+          | (SOME (Around ps), _) => (case symbol_around (List.map (mark) ps) argStrs of SOME r => r | NONE => plain ())
           | _ => plain ()
       end
   end
