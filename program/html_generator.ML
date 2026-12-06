@@ -3166,7 +3166,11 @@ fun write_outline () : int =
                 else raise Fail ("Derivation conclusion differs from " ^ name)
         val back = htAA [htAttr "href" (name ^ ".html")] (html_escape name)
         val header = make_html_header ("Kernel derivation", back, "../", false)
-        val body = htP ("Conclusion at step " ^ reference root ^ ". Premise numbers link to the inferences used.") ^
+        val assumptions = Thm.unchecked_assumptions (Thm.prf th)
+        val evidence = if null assumptions then "" else
+          htP (htStrong "Assumes unchecked postulates" ^ " &mdash; " ^
+               String.concatWith ", " (List.map (htCode o html_escape) assumptions) ^ ".")
+        val body = evidence ^ htP ("Conclusion at step " ^ reference root ^ ". Premise numbers link to the inferences used.") ^
                    htOl (String.concat (List.rev (!lines)))
       in write_both ("proofs/" ^ page) (header ^ body ^ html_footer_sub) end
     fun catalogue_proof (_, "Thm", name, _, _) =
