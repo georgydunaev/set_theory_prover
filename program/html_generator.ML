@@ -2925,41 +2925,79 @@ fun write_both rel_path content =
 (* Standalone references for registered symbols outside the numbered catalogue. *)
 fun write_symbol_references () =
   let
+    fun list_block items =
+      htUl ("\n" ^ String.concatWith "\n" items ^ "\n")
+
     fun page key path status formula =
-      let val (kind,s,n) = key
-          val title = symbol_category key
-          fun uses name = case List.find (fn (id,_) => id=name) (!entry_occurrences) of
-                SOME (_,(_,items)) => Vector.exists (fn (PrintOccurrence.Named k,_) => k=key | _ => false) items
-              | NONE => false
-          val entries = List.filter (uses o #1) entry_registry
-          val back = htAA [htAttr "href" "defined_symbols.html"] "Defined symbols"
-          val body = htP (title ^ " of arity " ^ Int.toString n ^ ". " ^ status) ^
-            (if s = "PureGraph" andalso kind = PrintOccurrence.Predicate then
-               htP "Every member of the graph is an ordered pair of sets. For example, the empty graph satisfies PureGraph because it has no members. So does a graph whose only member is the ordered pair (a, b), whenever a and b are sets." else "") ^
-            (case formula of NONE => "" | SOME fm =>
-               let val marked = capture_occurrences (fn () => (with_show_types false (fn () =>
-                        Truth.Expression.dStr dStr_init fm), ""))
-                   val _ = entry_occurrences := (path,marked) :: !entry_occurrences
-               in htH2 "Defining formula" ^ htPre (render_occurrences UnicodeView ("../" ^ entries_page) path false "") end) ^
-            (if null entries then "" else htH2 "Catalogue uses" ^ htUl (String.concat
-               (map (fn (name,_) => htLi (htAA [htAttr "href" (name ^ ".html")] (html_escape name))) entries)))
-      in write_both path (make_html_header (html_escape s,back,"../",false) ^ body ^ html_footer_sub) end
+      let
+        val (kind,s,n) = key
+        fun uses name =
+          case List.find (fn (id,_) => id=name) (!entry_occurrences) of
+              SOME (_,(_,items)) =>
+                Vector.exists (fn (PrintOccurrence.Named k,_) => k=key | _ => false) items
+            | NONE => false
+        val entries = List.filter (uses o #1) entry_registry
+        fun entry_item (name,_) =
+          htLi (htAA [htAttr "href" (name ^ ".html")] (html_escape name))
+
+        val back = htAA [htAttr "href" "defined_symbols.html"] "Defined symbols"
+        val header = make_html_header (html_escape s,back,"../",false)
+        val summary = htP (symbol_category key ^ " of arity " ^ Int.toString n ^ ". " ^ status)
+        val explanation =
+          if s = "PureGraph" andalso kind = PrintOccurrence.Predicate then
+            [htP ("Every member of the graph is an ordered pair of sets. " ^
+                  "For example, the empty graph satisfies PureGraph because it has no members. " ^
+                  "So does a graph whose only member is the ordered pair (a, b), " ^
+                  "whenever a and b are sets.")]
+          else []
+        val definition =
+          case formula of
+              NONE => []
+            | SOME fm =>
+                let
+                  val marked = capture_occurrences (fn () =>
+                    (with_show_types false (fn () => Truth.Expression.dStr dStr_init fm), ""))
+                  val _ = entry_occurrences := (path,marked) :: !entry_occurrences
+                in
+                  [htH2 "Defining formula",
+                   htPre (render_occurrences UnicodeView ("../" ^ entries_page) path false "")]
+                end
+        val catalogue =
+          if null entries then []
+          else [htH2 "Catalogue uses", list_block (map entry_item entries)]
+        val body = String.concatWith "\n" ([summary] @ explanation @ definition @ catalogue)
+      in
+        write_both path (header ^ body ^ "\n" ^ html_footer_sub)
+      end
     fun registered (key,name) =
-      if List.exists (fn (id,_) => id=name) entry_registry then ()
-      else if KernelDefinitions.is_binder_definition name then
-        page key (registered_reference name) "Registered binder definition." (SOME (KernelDefinitions.binder_canonical_formula name))
-      else let val cert = KernelDefinitions.lookup_cert name
-               val status = case KernelDefinitions.def_unchecked_assumption cert of
-                   NONE => "Checked definition." | SOME dep => "Assumes " ^ html_escape dep ^ "."
-           in page key (registered_reference name) status (SOME (KernelDefinitions.def_formula cert)) end
+      let val path = registered_reference name
+      in
+        if List.exists (fn (id,_) => id=name) entry_registry then ()
+        else if KernelDefinitions.is_binder_definition name then
+          page key path "Registered binder definition."
+            (SOME (KernelDefinitions.binder_canonical_formula name))
+        else
+          let
+            val cert = KernelDefinitions.lookup_cert name
+            val status =
+              case KernelDefinitions.def_unchecked_assumption cert of
+                  NONE => "Checked definition."
+                | SOME dep => "Assumes " ^ html_escape dep ^ "."
+          in page key path status (SOME (KernelDefinitions.def_formula cert)) end
+      end
     val _ = List.app registered symbol_definitions
-    val _ = List.app (fn (key,path) => page key path "This symbol has no registered defining formula." NONE) (!observed_symbols)
+    val _ = List.app (fn (key,path) =>
+      page key path "This symbol has no registered defining formula." NONE) (!observed_symbols)
+
     fun item (key as (_,s,_),name) =
       htLi (htAA [htAttr "href" ("../" ^ registered_reference name)] (html_escape s) ^
             " (" ^ symbol_category key ^ ")")
-  in write_both "proofs/defined_symbols.html" (make_html_header ("Defined symbols",
-       "Definitions and binders registered in MKTD1.", "../", false) ^
-       htUl (String.concat (map item symbol_definitions)) ^ html_footer_sub) end;
+    val header = make_html_header
+      ("Defined symbols", "Definitions and binders registered in MKTD1.", "../", false)
+    val directory = list_block (map item symbol_definitions)
+  in
+    write_both "proofs/defined_symbols.html" (header ^ directory ^ "\n" ^ html_footer_sub)
+  end;
 
 fun prune_unwritten_in dir =
   let
