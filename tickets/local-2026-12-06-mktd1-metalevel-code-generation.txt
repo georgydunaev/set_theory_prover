@@ -1,0 +1,79 @@
+Title: Assess generated SML for MKTD1 substitution across finite metalevels
+Status: open local feasibility study
+Reviewed revision: 5029499
+Decision requested: generate a bounded family, retain the current functions, or defer pending a named mathematical obligation.
+
+Problem and boundary
+E(A) denotes syntax of sort A. An EAnti or EEval child in E(A) carries
+E(E(A)). Following a smaller subtree can therefore require a traversal at
+a different ML type. The current kernel specializes operations at particular
+levels. A generator could keep those copies consistent. Emitting N levels
+still requires an explicit policy at the boundary, for every finite N.
+
+Begin with simultaneous substitution. Truth_Expression_Expression_simSubst
+rejects an active substitution when its free-variable check finds a target;
+otherwise it returns the input. The adjacent statement-expression function
+returns its input unchanged. These observations raise a question about caller
+invariants. They are insufficient to establish a bug or justify relaxing a
+rejection. The existing def_generators.ML constructs proofs from rules. Its
+name alone supplies no evidence that it generates traversal source.
+
+Evidence to collect
+1. Follow simSubst from rule entry points through installed function
+   references to the reached implementations. For each reachable sort and
+   level record a caller, its preconditions, what is bound or quoted, and
+   the required outcome (replace, preserve, reject). Distinguish an unused
+   function from a reachable call whose precondition entails preservation.
+   Label evidence as code, test, mathematical argument, or open obligation.
+2. Trace one ordinary substitution, one crossing quotation or antiquotation,
+   and one candidate just beyond the supported boundary. Record the input,
+   path and outcome, or explain why a well-typed caller cannot supply it.
+   In particular, determine when SOME tS for statement syntax is justified.
+3. Compare hand-written specialization, generated finite specializations,
+   and a uniform representation for arbitrary finite syntax depth. On the
+   same examples, list the changes each would require to add (a) one binder
+   constructor and (b) one supported level. Compare reviewable diffs,
+   compiler checks, trusted assumptions, representation migration and the
+   consequences of a missing case. Distinguish repeated boilerplate from
+   differences that express genuine mathematical rules.
+
+Experiment to design if duplication is established
+Choose one reached family and specify the precise source of constructor
+shapes, how binding, splicing and level transitions are supplied, and who
+checks those annotations. Show a sample input and expected generated SML
+signature and clause. Specify how adding an unclassified constructor fails
+generation or compilation. Run any prototype outside the trusted kernel
+path. Two clean runs must produce identical output, compile under the
+project's SML toolchain, and permit inspection of the first unsupported
+case. Preserve the existing evidence and rejection behavior unless an
+independent argument establishes that a change is sound.
+
+Independent acceptance examples
+Give expected results before comparing implementations. Include replacement
+of a free variable; shadowing by an inner binder; capture risk; a variable
+under literal quotation and an active splice; a justified refusal; and the
+statement-expression identity case under its actual preconditions. Include
+a boundary input and a deliberately omitted constructor. Explain any
+disagreement with the substitution contract. Matching an existing answer
+or compiling successfully alone cannot establish correctness.
+
+Stopping rule and deliverable
+Produce the caller/contract inventory, side-by-side change examples,
+experiment design and a reasoned decision. Recommend generation only for
+demonstrated duplication where one edit suffices, an omission is detectable
+and required successes and refusals survive. Retain the current code if the
+finite boundary meets the callers' needs and generation merely relocates
+the case list. Defer if the contract is unknown: identify the specific
+caller, invariant and evidence needed to settle it. A decision to retain
+the current implementation closes this ticket. A favorable decision opens
+a separate implementation ticket. Reflective evaluation, soundness beyond
+restriction R, new proof rules and a production generator are outside this
+feasibility study.
+
+Starting references at the reviewed revision
+program/types/typetheory.ML:1058       EAnti and EEval operand types
+program/newchecker/04_subst.ML:1447    adjacent substitutions and installation
+docs/models/mktd1_model.tex:927       nested types and finite specialization
+docs/models/mktd1_model.tex:513       separate semantic closure obligation
+program/types/def_generators.ML       existing proof construction
+tests/sml_slices/slice_i_subst_properties.ML    existing binder cases

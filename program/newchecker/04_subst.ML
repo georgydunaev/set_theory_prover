@@ -1010,6 +1010,9 @@ fun
          otherwise (a statement inside Holds is a code; slice_f test 6). *)
       (  Truth.Expression.Expression.simSubst (ssz:simSubst.state) tf )
     )
+  (* Only literal sequents have an active substitution traversal here.
+     Other statement expressions admit the identity substitution. *)
+  | _ => if List.null (#field_rl ssz) then SOME s else NONE
 ;
 
 (*

@@ -85,7 +85,27 @@ struct
   val ok7 = mustFail (fn () =>
     Thm.ForaL (Fm_EQuote fm_holds_with_x) (EInject (HLO (VClass CEmptySet))) vx th_ident_holds_x)
 
+  (* Exercise the same statement traversal that formula substitution uses in Holds.
+     An uncaught Match is a test failure, even in a case expecting refusal. *)
+  val empty_subst = ssz_cons [] [] Nat.zero
+  val class_value = EInject (HLO (VClass CEmptySet))
+  val active_subst = ssz_cons [] [RSubst (vx, class_value)] Nat.zero
+  val indirect_statements : Stmt.Expression list =
+    [EVar vx, EAnti (EVar vx), EEval (EVar vx), EIf (FTop, stmt_top, stmt_top),
+     ELOS (EInject (HLO (VSmall_Obj (EInject (HSO (SDpStmt stmt_top)))))),
+     ELet (stmt_top, class_value, vx), ESubst (stmt_top, class_value, vx)]
+  fun preserves_empty stmt =
+    Truth.Expression.simSubst empty_subst (FHolds stmt) = SOME (FHolds stmt)
+  fun refuses_active stmt =
+    Truth.Expression.simSubst active_subst (FHolds stmt) = NONE
+
   val cases = [
+    ("empty substitution preserves indirect statements inside Holds",
+     List.all preserves_empty indirect_statements),
+    ("active substitution into an unsupported statement inside Holds returns NONE",
+     List.all refuses_active indirect_statements),
+    ("active substitution preserves a literal sequent with no target",
+     Truth.Expression.simSubst active_subst (FHolds stmt_top) = SOME (FHolds stmt_top)),
     ("Omnis + Credo round-trip in (F, [])", ok1),
     ("Credo rejects non-empty outer context", ok2),
     ("Credo rejects theory Tau <> Fau", ok3),
