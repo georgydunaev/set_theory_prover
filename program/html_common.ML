@@ -198,6 +198,31 @@ val sCode = (gModifierSmallC ^ gModifierSmallO ^ gModifierSmallD ^ gModifierSmal
 (* Symbol tables shared by html_generator.ML and nbg_html_generator.ML (#8097): one entry per
    symbol: (text, link, hover title, LaTeX).  Lookups take the first match, so order matters for
    the prefix-matched operators (longer patterns first). *)
+(* Protect constructor-owned tokens while legacy layout handles the surrounding
+   formula. The vector is local to one print, including nested applications. *)
+structure OccurrenceText =
+struct
+  fun capture print =
+    let val items = ref []
+        val count = ref 0
+        fun emit item =
+          let val i = !count in count := i + 1; items := item :: !items;
+            String.str (Char.chr 30) ^ "q" ^ Int.toString i ^ String.str (Char.chr 31)
+          end
+        val body = print emit
+    in (body, Vector.fromList (List.rev (!items))) end
+
+  fun expand items render s =
+    let fun scan start i =
+          if i = size s then [String.extract (s,start,NONE)]
+          else if Char.ord (String.sub (s,i)) <> 30 then scan start (i+1)
+          else let fun finish j = if Char.ord (String.sub (s,j)) = 31 then j else finish (j+1)
+                   val j = finish (i+1)
+                   val index = valOf (Int.fromString (String.substring (s,i+2,j-i-2)))
+               in String.substring (s,start,i-start) :: render (Vector.sub (items,index)) :: scan (j+1) (j+1) end
+    in String.concat (scan 0 0) end
+end;
+
 val shared_word_symbols : (string * string * string * string) list = [
   ("valOf",          "symbols/valof-op.html", "Evaluation of a function/family", "\\mathsf{valOf}"),
   ("mu_A",           "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation (mu_A : A.Expression -> Class.Expression)", "\\mu_A"),
@@ -206,7 +231,6 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("Set",            "symbols/set-pred.html", "Is a set unary predicate symbol", "\\mathsf{Set}"),
   ("set",            "symbols/set-pred.html", "Is a set unary predicate symbol", "\\mathsf{set}"),
   ("proper",         "symbols/proper-pred.html", "Is a proper class unary predicate symbol", "\\mathsf{proper}"),
-  ("V",              "symbols/universal-class-const.html", "Universal class V constant", "\\mathbf{V}"),
   ("Tr",             "symbols/trans-pred.html", "Transitivity unary predicate symbol", "\\mathrm{Tr}"),
   ("Ord",            "symbols/ord-pred.html", "Ordinality unary predicate symbol", "\\mathrm{Ord}"),
   ("On",             "symbols/on-const.html", "Class of all ordinal sets On constant", "\\mathbf{On}"),
@@ -425,8 +449,6 @@ val shared_utf8_operators : (string * string * string * string) list = [
   ("{",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi }", "\\{"),
   ("}",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi }", "\\}"),
   ("|",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi }", "\\mid"),
-  ("(",                 "symbols/parentheses.html", "Parenthesis", "("),
-  (")",                 "symbols/parentheses.html", "Parenthesis", ")"),
   (":",                 "symbols/typing-colon.html", "Typing colon", ":"),
   ("@",                 "symbols/stored-type-brackets.html", "Printer annotation: [x @ S] shows the sort S of the written symbol x (not the typing colon)", "@"),
   (",",                 "symbols/comma-delim.html", "Tuple, sequent context, and binder body separator comma (,)", ","),

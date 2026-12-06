@@ -260,7 +260,7 @@ datatype
   |     PCredo_prf  of 'Prf_EXPRESSION
   |     POmnis_prf  of 'Prf_EXPRESSION
   (* 3.120 rul_in_t (D7, operator 2026-12-03): a derivation in F that uses neither Omnis nor Credo
-     nor an unchecked general definition is a derivation in T (07_theorems.ML, is_T_derivation) *)
+     nor an unchecked postulate is a derivation in T (07_theorems.ML, InT_guard) *)
   |       PInT_prf  of 'Prf_EXPRESSION
 
   |        PMP_prf  of        'Prf_EXPRESSION * 'Prf_EXPRESSION

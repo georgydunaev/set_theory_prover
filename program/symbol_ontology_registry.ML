@@ -7,7 +7,7 @@
 (* (symbol_page_kernel_metadata and symbol_formation_rule_info) with a       *)
 (* single algebraic SymbolSpec record per symbol and 5 pure projection       *)
 (* functions:                                                                *)
-(*   1. project_four_stage_ctors    : SymbolSpec -> string                   *)
+(*   1. project_kernel_ctor    : SymbolSpec -> string                   *)
 (*   2. project_signature           : SymbolSpec -> string                   *)
 (*   3. project_ctor_args           : SymbolSpec -> string                   *)
 (*   4. project_binder_status       : SymbolSpec -> string                   *)
@@ -134,46 +134,12 @@ struct
             end
     end
 
-  (* 1. Project 4-stage SML AST constructors *)
-  fun enrich_four_stage_ast_ctor (raw_ctor: string) : string =
-    if String.isSubstring "Stage 1a:" raw_ctor then raw_ctor
-    else
-      case extract_stem "Cp" raw_ctor of
-          SOME stem =>
-            if stem = "Symbol" then raw_ctor
-            else
-              "Stage 1a: Cp" ^ stem ^ " :: Class_p  |  Stage 1b: CH" ^ stem ^ " :: Class.Expre  |  Stage 1c: C" ^ stem ^ " :: Class.Expression  [" ^ raw_ctor ^ "]"
-        | NONE =>
-            (case extract_stem "Tp" raw_ctor of
-                 SOME stem =>
-                   if stem = "Symbol" then raw_ctor
-                   else
-                     "Stage 1a: Tp" ^ stem ^ " :: Truth_p  |  Stage 1b: HP" ^ stem ^ " :: Truth.Expre  |  Stage 1c: F" ^ stem ^ " :: Fm (= Truth.Expression)  [" ^ raw_ctor ^ "]"
-               | NONE => raw_ctor)
+  exception UndocumentedProjection of string;
 
-  fun project_four_stage_ctors (spec: SymbolSpec) : string =
+  fun project_kernel_ctor (spec: SymbolSpec) : string =
     case #raw_ctor_override spec of
-        SOME raw => enrich_four_stage_ast_ctor raw
-      | NONE =>
-          let val st = #stem spec in
-            case #family spec of
-                FamClass =>
-                  if st = "Symbol" then
-                    "HC (CpSymbol (\"" ^ #slug spec ^ "\", false, ...))  [registered via KernelDefinitions]"
-                  else
-                    "Stage 1a: Cp" ^ st ^ " :: Class_p  |  Stage 1b: CH" ^ st ^ " :: Class.Expre  |  Stage 1c: C" ^ st ^ " :: Class.Expression"
-              | FamTruth =>
-                  if st = "Symbol" then
-                    "HP (TpSymbol (\"" ^ #slug spec ^ "\", false, ...))  [registered via KernelDefinitions]"
-                  else
-                    "Stage 1a: Tp" ^ st ^ " :: Truth_p  |  Stage 1b: HP" ^ st ^ " :: Truth.Expre  |  Stage 1c: F" ^ st ^ " :: Fm (= Truth.Expression)"
-              | FamTheory => "HI Ip" ^ st ^ " :: Theory.Expre"
-              | FamStmt => "HA ApStmt :: Stmt.Expre"
-              | FamCtx => "XCtx :: Ctx"
-              | FamPrf => "Prf_id :: Prf"
-              | FamType => "OpConstructor U" ^ st ^ " :: Huge.Col.Expression"
-              | FamMeta => st
-          end
+        SOME raw => raw
+      | NONE => raise UndocumentedProjection (#slug spec)
 
   (* 2. Project syntactic & semantic signature *)
   fun project_signature (spec: SymbolSpec) : string =
@@ -417,6 +383,7 @@ struct
 
 
   (* Raw metadata and formation rule projections unified into SymbolSpec *)
+
 fun raw_kernel_metadata slug =
   case slug of
       "class-comprehension.html" =>
@@ -540,17 +507,17 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Defined Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["def_is_proper_class"])
     | "emptyset-const.html" =>
-        ("CHEmptySet  [in datatype Class_p, typetheory.ML]",
+        ("CHEmptySet in newchecker/01_core_ast.ML builds the CpSymbol head EmptySet",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
          ["def_empty_set"])
     | "universal-class-const.html" =>
-        ("CHSets  [in datatype Class_p, typetheory.ML]",
+        ("CHSets in newchecker/01_core_ast.ML builds the CpSymbol head Sets",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
          ["def_universal_class"])
     | "power-op.html" =>
-        ("CHPower of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
+        ("CHPower in newchecker/01_core_ast.ML builds the CpSymbol head Power",
          "1. Class term K : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["def_power_class"])
@@ -565,47 +532,47 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Defined Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["def_ordinal_class"])
     | "on-const.html" =>
-        ("CHOn  [in datatype Class_p, typetheory.ML]",
+        ("CHOn in newchecker/01_core_ast.ML builds the CpSymbol head On",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " Defined 0-ary Functional Symbol / Class Constant (Syntactic Signature: Class.Expression)"),
          ["def_class_of_ordinals"])
     | "bigunion-op.html" =>
-        ("CHUnion of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
+        ("CHUnion in newchecker/01_core_ast.ML builds the CpSymbol head Union",
          "1. Class family term X : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["def_unary_union"])
     | "biginter-op.html" =>
-        ("CHInter of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
+        ("CHInter in newchecker/01_core_ast.ML builds the CpSymbol head Inter",
          "1. Class family term X : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["def_unary_intersection"])
     | "binunion-op.html" =>
-        ("CHBinUnion of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
+        ("CHBinUnion in newchecker/01_core_ast.ML builds the CpSymbol head BinUnion",
          "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Infix Functional Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["def_binary_union"])
     | "bininter-op.html" =>
-        ("CHBinInter of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
+        ("CHBinInter in newchecker/01_core_ast.ML builds the CpSymbol head BinInter",
          "1. Left class term A : Class.Expression; 2. Right class term B : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Infix Functional Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["def_binary_intersection"])
     | "dom-op.html" =>
-        ("CHDom of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
+        ("CHDom in newchecker/01_core_ast.ML builds the CpSymbol head Dom",
          "1. Relation/family class term F : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Functional Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["def_big_domain"])
     | "valof-op.html" =>
-        ("CHValOf of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
+        ("CHValOf in newchecker/01_core_ast.ML builds the CpSymbol head ValOf",
          "1. Relation/function class term F : Class.Expression; 2. Argument class term x : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Application Functional Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["def_value_at_arg"])
     | "image-op.html" =>
-        ("CHImage of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
+        ("CHImage in newchecker/01_core_ast.ML builds the CpSymbol head Image",
          "1. Relation/function class term f : Class.Expression; 2. Subdomain class term A : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Mixfix Functional Symbol (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["def_relational_image"])
     | "singleton-op.html" =>
-        ("CHSingleton of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
+        ("CHSingleton in newchecker/01_core_ast.ML builds the CpSymbol head Singleton",
          "1. Element class term a : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Mixfix Functional Symbol {a} (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["def_singleton_set"])
@@ -615,12 +582,12 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Unary Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["def_is_singleton"])
     | "upair-op.html" =>
-        ("CHUPair of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
+        ("CHUPair in newchecker/01_core_ast.ML builds the CpSymbol head UPair",
          "1. First element term a : Class.Expression; 2. Second element term b : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Mixfix Functional Symbol {a, b} (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["def_unordered_pair"])
     | "opair-op.html" =>
-        ("CHOPair of ('Class_EXP * 'Class_EXP)  [in datatype Class_p, typetheory.ML]",
+        ("CHOPair in newchecker/01_core_ast.ML builds the CpSymbol head OPair",
          "1. First component term A : Class.Expression; 2. Second component term B : Class.Expression",
          ("No " ^ gEmDash ^ " Binary Mixfix Functional Symbol (A, B) (Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["def_dunaev_ordered_pair"])
@@ -685,7 +652,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Binary Infix Predicate Symbol (Strict Cardinality Order, Syntactic Signature: Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["def_card_less"])
     | "card-op.html" =>
-        ("CHCard of 'Class_EXP  [in datatype Class_p, typetheory.ML]",
+        ("CHCard in newchecker/01_core_ast.ML builds the CpSymbol head Cardinality",
          "1. Class term C : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Mixfix Functional Symbol |C| (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["def_cardinality"])
@@ -745,7 +712,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Narrowest Peano Successor-Inductive Class, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["def_inductive_class"])
     | "omega-const.html" =>
-        ("CHOmega  [in datatype Class_p, typetheory.ML]",
+        ("CHOmega in newchecker/01_core_ast.ML builds the CpSymbol head Omega",
          "0-ary constant (no arguments)",
          ("No " ^ gEmDash ^ " 0-ary Functional Symbol / Class Constant (Smallest Successor-Inductive Ordinal " ^ gGreekSmallOmega ^ ", Syntactic Signature: Class.Expression)"),
          ["def_omega"])
@@ -1129,14 +1096,7 @@ fun raw_kernel_metadata slug =
          "1. Left expression or sort M; 2. Right expression or sort N",
          ("No " ^ gEmDash ^ " Binary Metatheoretic Definitional Identity Relation"),
          ["def_iff"])
-    | _ =>
-        ("Kernel AST Symbol / Sort Constructor in typetheory.ML (Class_p / Truth_p / EXP / UCol)",
-         "Typed arguments as specified by the Syntactic & Semantic Signature field above",
-         if String.isSubstring "Binder" slug orelse slug = "binders.html" then
-           ("YES " ^ gEmDash ^ " Variable-Binding Operator (Binder)")
-         else
-           "See Category & Syntactic/Semantic Signature above",
-         []);
+    | _ => raise UndocumentedProjection slug;
 
 
 
@@ -1399,7 +1359,7 @@ fun raw_formation_rule_info lookup_formation_catalog slug =
         | "name-sort.html" =>
             ("FormTypeConstructor", mk_form_nullary ("Name", "Sort"))
         | _ =>
-            ("FormTypeConstructor", mk_form_binary (("x", "Variable"), ("A", "Type"), "(x : A)", "Judgement"))
+            raise UndocumentedProjection slug
     val (_, form_num, form_title, _, form_desc) = lookup_formation_catalog form_id
   in
     (form_id, form_num, form_title, custom_rule, form_desc)
@@ -1456,11 +1416,14 @@ fun raw_formation_rule_info lookup_formation_catalog slug =
       }
     end
 
+  fun has_documented_projection slug =
+    (ignore (lookup_symbol_spec slug); true) handle UndocumentedProjection _ => false
+
   fun project_kernel_metadata (slug: string) : string * string * string * string list =
     let
       val spec = lookup_symbol_spec slug
     in
-      (project_four_stage_ctors spec,
+      (project_kernel_ctor spec,
        project_ctor_args spec,
        project_binder_status spec,
        #defining_laws spec)
@@ -1480,7 +1443,7 @@ fun raw_formation_rule_info lookup_formation_catalog slug =
       fun check_slug slug =
         let
           val spec = lookup_symbol_spec slug
-          val ctor_s = project_four_stage_ctors spec
+          val ctor_s = project_kernel_ctor spec
           val args_s = project_ctor_args spec
           val bind_s = project_binder_status spec
           val (fid, frule) = project_hott_formation_rule spec

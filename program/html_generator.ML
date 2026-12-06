@@ -35,11 +35,18 @@ val plain_words_table : (string * string) list =
       else raise Fail ("docs/plain_words.txt: unknown entry " ^ id)) es
   end;
 
-fun plain_words_row (ename : string) : string =
+fun plain_words_row base_href (ename : string) : string =
   case List.find (fn (n, _) => n = ename) plain_words_table of
       NONE => ""
     | SOME (_, t) =>
-        "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("In plain words") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (GlossaryPage.esc t) ^ "\n            ") ^ "\n";
+        "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("In plain words") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (GlossaryPage.esc t ^
+                 (if ename = "rul_in_t" then
+                    let val root = if String.isPrefix "../" base_href then "../" else ""
+                        fun term (id, label) = htAA [htAttr "href" (root ^ "glossary.html#" ^ id)] label
+                    in " Glossary: " ^ String.concatWith ", " (List.map term
+                      [("inference-rule", "inference rule"), ("side-condition", "side condition"),
+                       ("postulate", "unchecked postulate")]) ^ "." end
+                  else "")) ^ "\n            ") ^ "\n";
 
 
 fun ansi_to_html s =
@@ -443,9 +450,7 @@ fun lookup_word_symbol w =
     case find word_symbols of
         SOME r => SOME r
       | NONE =>
-          (case find ast_ctor_word_symbols of
-               SOME r => SOME r
-             | NONE => SOME ("symbols/variables.html", "Variable or identifier (" ^ w ^ ")", "\\mathrm{" ^ str_replace "_" "\\_" w ^ "}"))
+          find ast_ctor_word_symbols
   end;
 
 (* Operator/UTF-8 symbol lookup table ordered by longest match first *)
@@ -1651,7 +1656,7 @@ fun extract_rule_judgements_and_side (rname: string, scl: SideCond list) : (stri
               (jacc', pacc @ [NFV_fu (evX, evx, evbeta)])
             end
         | CondFm _ => (jacc, pacc @ [SideCond_dStr sc])
-        | DerivedWithout _ => (jacc, pacc @ [SideCond_dStr sc])
+        | TransferableProof => (jacc, pacc @ [SideCond_dStr sc])
     val (j_from_scl, p_from_scl) = List.foldl step ([], []) scl
     val j_final =
       if not (List.null j_from_scl) then j_from_scl
@@ -1827,6 +1832,20 @@ fun extract_comment_str (title: string, opt_c: string option) : string =
     else cmd_note
   end;
 
+val entry_occurrences = ref ([] : (string * ((string * string) *
+    (PrintOccurrence.role * string) vector)) list);
+
+fun capture_occurrences print =
+  OccurrenceText.capture (fn emit =>
+    let val saved = !PrintOccurrence.writer
+        val _ = PrintOccurrence.writer := SOME (fn role => fn text => emit (role,text))
+    in (print () before PrintOccurrence.writer := saved)
+       handle e => (PrintOccurrence.writer := saved; raise e) end);
+
+fun capture_entry title data = capture_occurrences (fn () =>
+  let val (formula, _, _, scheme) = extract_formula_judgements_side_and_ast (title,data)
+  in (formula,scheme) end);
+
 fun build_section_entries_with_ast (sec_num: int, named_fns: (string * (unit -> Entry)) list) =
   let
     fun loop _ [] = []
@@ -1840,6 +1859,7 @@ fun build_section_entries_with_ast (sec_num: int, named_fns: (string * (unit -> 
             val status = sort_to_status yty
             val proof_st = sort_to_proof_for_entry (ename, title, yty)
             val (fm_str, judg_str, sc_rul, ast_str) = extract_formula_judgements_side_and_ast (clean_t, #field_data e)
+            val _ = entry_occurrences := (ename, capture_entry clean_t (#field_data e)) :: !entry_occurrences
             val sc_extra = List.map (fn sc => with_show_types false (fn () => SideCond_dStr sc))
                                     (entry_side_conditions ename)
             val sc_str = String.concatWith (" " ^ gLogicalAnd ^ " ")
@@ -2328,6 +2348,70 @@ fun verification_cell (base_href: string) (proof_status: string) : string =
 
 fun entry_proof_page name = "proofs/" ^ name ^ ".html";
 
+fun transfer_condition_html base_href =
+  let val root = if String.isPrefix "../" base_href then "../" else ""
+  in transfer_condition (fn (name, label) =>
+       htAA [htAttr "href" (root ^ entry_proof_page name)] (html_escape label))
+  end;
+
+datatype occurrence_format = UnicodeView | AsciiView | LatexView;
+val formula_instance = ref 0;
+
+(* Only a registered, checked definition can supply a definition link. *)
+val symbol_definitions = List.mapPartial (fn (name,_) =>
+  if KernelDefinitions.is_registered name andalso not (KernelDefinitions.is_alias name) then
+    let val cert = KernelDefinitions.lookup_cert name
+        val (_,body) = DefGen.strip_fora (KernelDefinitions.def_formula cert)
+    in case KernelDefinitions.def_unchecked_assumption cert of SOME _ => NONE | NONE =>
+       (case body of
+           EInject (HP (TpIff (EInject (HP (TpSymbol (symbol,_,_))),_))) => SOME (symbol,name)
+         | _ => (case eqParts body of
+                     SOME (EInject (HC (CpSymbol (symbol,_,_))),_) => SOME (symbol,name)
+                   | _ => NONE))
+    end
+  else NONE) entry_registry;
+
+fun render_occurrences view base name scheme fallback =
+  let val format = case view of UnicodeView => format_unicode_html_base
+                     | AsciiView => format_ansii_html_base | LatexView => format_latex_linked_base
+      fun target symbol = case symbol of
+          "ValOf" => SOME "symbols/valof-op.html"
+        | "Sets" => SOME "symbols/universal-class-const.html"
+        | "OPair" => SOME "symbols/opair-op.html"
+        | "Power" => SOME "symbols/power-op.html"
+        | _ => (case List.find (fn (s,_) => s = symbol) symbol_definitions of
+                  SOME (_,entry) => SOME ("proofs/" ^ entry ^ ".html")
+                | NONE => Option.map #1 (lookup_word_symbol symbol))
+      val prefix = "binding-" ^ Int.toString (!formula_instance) ^ "-"
+      val _ = formula_instance := !formula_instance + 1
+      fun latex text =
+        if text = gMathScriptCapP ^ "(" then "\\mathcal{P}(" else if text = "V" then "V"
+        else case lookup_word_symbol text of SOME (_,_,tex) => tex
+          | NONE => (case List.find (fn (glyph,_,_,_) => glyph = text) utf8_operators of
+                       SOME (_,_,_,tex) => tex | NONE => str_replace "_" "\\_" text)
+      fun token (role,text) =
+        let val label = case view of LatexView => latex text
+                          | AsciiView => html_escape (unicode_str_to_ansii text)
+                          | UnicodeView => html_escape text
+            fun link href = case view of
+                LatexView => "\\href{" ^ href ^ "}{" ^ label ^ "}"
+              | _ => htAA [htAttr "href" href, htAttr "class" "sym-link"] label
+        in case role of
+            PrintOccurrence.Free => label
+          | PrintOccurrence.Declaration id =>
+              let val anchor = prefix ^ Int.toString id
+              in case view of LatexView => "\\cssId{" ^ anchor ^ "}{" ^ label ^ "}"
+                  | _ => htSpanA [htAttr "id" anchor] label end
+          | PrintOccurrence.Bound id => link ("#" ^ prefix ^ Int.toString id)
+          | PrintOccurrence.Symbol symbol =>
+              (case target symbol of NONE => label | SOME href => link (resolve_sym_href base href))
+        end
+  in case List.find (fn (key,_) => key = name) (!entry_occurrences) of
+      NONE => format base fallback
+    | SOME (_,((formula,typed),items)) =>
+        OccurrenceText.expand items token (format base (if scheme then typed else formula))
+  end;
+
 fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
     val clean_num = clean_plain_text num
@@ -2339,14 +2423,14 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val ml_label_num = ml_label ^ "-" ^ string_to_slug num
     val clean_status = html_escape (clean_plain_text status)
     val b_class = badge_class status
-    val html_formula = format_unicode_html_base base_href formula
-    val latex_formula = format_latex_linked_base base_href formula
-    val ansii_formula = format_ansii_html_base base_href formula
+    val html_formula = render_occurrences UnicodeView base_href ename false formula
+    val latex_formula = render_occurrences LatexView base_href ename false formula
+    val ansii_formula = render_occurrences AsciiView base_href ename false formula
     val raw_ast = lookup_typed_ast_raw clean_num
     val clean_ast = clean_plain_text raw_ast
-    val html_ast = format_unicode_html_base base_href raw_ast
-    val latex_ast = format_latex_linked_base base_href raw_ast
-    val ansii_ast = format_ansii_html_base base_href raw_ast
+    val html_ast = render_occurrences UnicodeView base_href ename true raw_ast
+    val latex_ast = render_occurrences LatexView base_href ename true raw_ast
+    val ansii_ast = render_occurrences AsciiView base_href ename true raw_ast
     val clean_judg = clean_plain_text judg_str
     val html_judg = linkify_unicode_html_base base_href (ansi_to_html judg_str)
     val latex_judg = to_latex_linked_base base_href judg_str
@@ -2378,6 +2462,9 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val hide_side = !doNotDisplayTrivialSideConditions andalso is_trivial_side_condition side_cond
     val side_row =
       if clean_side = "" orelse hide_side then ""
+      else if ename = "rul_in_t" then
+        htTr (htThA [htAttr "class" "field-name"] "Side condition" ^
+              htTdA [htAttr "class" "field-value side-cond"] (transfer_condition_html base_href))
       else
         "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Side Condition (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode side-cond"] (badge1_side ^ html_side) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Side Condition (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ("\n                " ^ htDivA [htAttr "class" "formula-latex side-cond"] (badge1_side ^ "\\(" ^ latex_side ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Side Condition (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii side-cond"] (badge1_side ^ ansii_side) ^ "\n              ") ^ "\n            ") ^ "\n"
     val comment_row =
@@ -2400,7 +2487,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
       String.concat (List.map (fn a => htSpanA [htAttr "id" a] "")
         (List.map #1 (List.filter (fn (_, n) => n = ename) former_entry_names) @ kernel_name_anchors))
   in
-    "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ("item-" ^ clean_num)] "" ^ htSpanA [htAttr "id" ml_label] "" ^ htSpanA [htAttr "id" ml_label_num] "" ^ alias_spans ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] clean_num) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ plain_words_row ename ^ "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ latex_formula ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ scheme_rows ^ judg_row ^ side_row ^ axioms_used_row ^ proof_term_row ^ comment_row ^ source_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (verification_cell base_href proof_status) ^ "\n            ") ^ "\n" ^ (if is_standalone then "" else
+    "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ("item-" ^ clean_num)] "" ^ htSpanA [htAttr "id" ml_label] "" ^ htSpanA [htAttr "id" ml_label_num] "" ^ alias_spans ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] clean_num) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ plain_words_row base_href ename ^ "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ latex_formula ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ scheme_rows ^ judg_row ^ side_row ^ axioms_used_row ^ proof_term_row ^ comment_row ^ source_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (verification_cell base_href proof_status) ^ "\n            ") ^ "\n" ^ (if is_standalone then "" else
     "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Standalone Page") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htAA [htAttr "href" cert_href, htAttr "class" "sym-link"] (htCode ename ^ " (" ^ clean_num ^ ")")) ^ "\n            ") ^ "\n") ^ "            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
   end;
 
@@ -2524,7 +2611,7 @@ fun render_plain_text_entry ((num, title, status, formula, side_cond, comment_st
            "  Kernel Prf Nodes: " ^ n ^ "\n") ^
     "  Scheme of Types: " ^ c_ast ^ "\n" ^
     (if c_judg = "" then "" else "  Judgements [1]:  " ^ c_judg ^ "\n") ^
-    (if c_side = "" orelse hide_side then "" else "  Side Cond [1]:   " ^ c_side ^ "\n") ^
+    (if c_side = "" orelse hide_side then "" else (if ename = "rul_in_t" then "  Side condition:  " else "  Side Cond [1]:   ") ^ c_side ^ "\n") ^
     (if c_comment = "" then "" else "  Kernel Note:     " ^ c_comment ^ "\n") ^
     "  Verification:    " ^ c_proof ^ "\n\n"
   end;
@@ -2599,12 +2686,15 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     val c_side = clean_plain_text side_cond
     val c_comment = clean_plain_text comment_str
     val c_proof = clean_plain_text proof_status
-    val html_formula = format_unicode_html formula
-    val latex_formula = format_latex_linked formula
+    val html_formula = render_occurrences UnicodeView "" ename false formula
+    val latex_formula = render_occurrences LatexView "" ename false formula
     val html_judg = linkify_unicode_html (ansi_to_html judg_str)
     val latex_judg = to_latex_linked judg_str
-    val html_side = linkify_unicode_html (ansi_to_html side_cond)
-    val latex_side = to_latex_linked side_cond
+    val html_side = if ename = "rul_in_t" then transfer_condition_html "" else linkify_unicode_html (ansi_to_html side_cond)
+    val latex_side = if ename = "rul_in_t" then
+      "\\text{" ^ transfer_condition (fn (name, label) =>
+        "\\href{" ^ entry_proof_page name ^ "}{" ^ label ^ "}") ^ "}"
+      else to_latex_linked side_cond
     val (axms_used_list, defs_used_list) = lookup_thm_axioms_and_defs_used ename
     val axms_json =
       "[" ^ String.concatWith ", " (List.map (fn s => "\"" ^ json_escape s ^ "\"") axms_used_list) ^ "]"
@@ -2905,11 +2995,14 @@ fun outline_rows () =
            conclusion is the quoted formula in ApStmt (theory, context, conclusion),
            as in newchecker/09_entries.ML; other shapes print the whole statement. *)
         val se = Thm.Stmt_Expression th
-        val fm = with_show_types false (fn () =>
+        fun print () = with_show_types false (fn () =>
                    (case se of
                       EInject (HA (ApStmt (_, _, EInject (HQuote c)))) =>
                         Truth.Expression.dStr dStr_init c
                     | _ => Stmt.Expression.dStr dStr_init se) handle _ => "")
+        val fm = print ()
+        val marked = capture_occurrences (fn () => (print (), ""))
+        val _ = entry_occurrences := (label,marked) :: !entry_occurrences
       in
         ("L." ^ Int.toString i, "Lem", label, fm, "")
       end
@@ -2936,9 +3029,9 @@ fun outline_html_rows (rows) : string =
     in
       numHtml ^ htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline_pad 4 kind) ^
       htAA [htAttr "class" "ol-name", htAttr "href" (entry_proof_page name)] (html_escape name) ^ "\n" ^
-      "         " ^ format_unicode_html_base "" fm ^ "\n" ^
+      "         " ^ render_occurrences UnicodeView "" name false fm ^ "\n" ^
       (if clean_plain_text side = "" then ""
-       else "         " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ format_unicode_html_base "" side) ^ "\n")
+       else "         " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ (if name = "rul_in_t" then transfer_condition_html "" else format_unicode_html_base "" side)) ^ "\n")
     end) rows);
 
 fun write_outline () : int =
@@ -2949,7 +3042,11 @@ fun write_outline () : int =
         val back = htAA [htAttr "href" ("../" ^ outline_mktd1_stem ^ ".html")] "MKTD1 outline"
         val header = make_html_header (html_escape name, "Checked library lemma &middot; " ^ back, "../", false)
         val statement = with_show_types false (fn () => Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th))
-        val body = htPreA [htAttr "class" "outline"] (format_unicode_html_base ("../" ^ entries_page) statement)
+        val key = name ^ "-statement"
+        val marked = capture_occurrences (fn () => (with_show_types false (fn () =>
+                       Stmt.Expression.dStr dStr_init (Thm.Stmt_Expression th)), ""))
+        val _ = entry_occurrences := (key,marked) :: !entry_occurrences
+        val body = htPreA [htAttr "class" "outline"] (render_occurrences UnicodeView ("../" ^ entries_page) key false statement)
       in write_both (entry_proof_page name) (header ^ body ^ html_footer_sub) end
     val _ = List.app write_lemma lemmas
     val n = Int.toString (List.length rows)

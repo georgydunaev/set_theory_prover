@@ -1061,7 +1061,7 @@ fun v_stage_graph_def_entry () : Entry =
   field_title       = "Canonical von Neumann cumulative hierarchy graph",
   field_yty         = YDef,
   field_data        = DFm (v_stage_graph_def_entry_fm),
-  field_opt_comment = SOME (("VStageGraph is the intersection of all class functions V with VStageLaws(V). Requiring a class function (3.32) makes V(A) the unique y with (A, y) " ^ gElementOf ^ " V (3.29, 3.25). 3.88-3.90 assume VStageLaws(VStageGraph) as a hypothesis; 3.91-3.98 construct the hierarchy by transfinite recursion.")),
+  field_opt_comment = SOME (("VStageGraph is the intersection of all class functions V with VStageLaws(V). For A in the domain, the class-function hypothesis (3.32) makes V(A) a set and ensures a unique y with (A, y) " ^ gElementOf ^ " V (3.28-3.29). Evaluate V(A) by 3.25. 3.88-3.90 assume VStageLaws(VStageGraph) as a hypothesis; 3.91-3.98 construct the hierarchy by transfinite recursion.")),
   field_cmd         = Unit_id
 };
 
@@ -1081,7 +1081,7 @@ fun set_rank_graph_def_entry () : Entry =
   field_title       = "Canonical Mirimanoff-von Neumann set rank graph",
   field_yty         = YDef,
   field_data        = DFm (set_rank_graph_def_entry_fm),
-  field_opt_comment = SOME (("SetRankGraph is the intersection of all class functions R with SetRankLaws(R, VStageGraph). As in 3.82, requiring a class function makes R(x) the unique y with (x, y) " ^ gElementOf ^ " R. 3.89-3.90 assume SetRankLaws(R, V) as a hypothesis.")),
+  field_opt_comment = SOME (("SetRankGraph is the intersection of all class functions R with SetRankLaws(R, VStageGraph). For x in its domain, the class-function hypothesis makes R(x) a set and ensures a unique y with (x, y) " ^ gElementOf ^ " R. 3.89-3.90 assume SetRankLaws(R, V) as a hypothesis.")),
   field_cmd         = Unit_id
 };
 
@@ -1573,10 +1573,10 @@ fun description_binder_rul_entry () : Entry =
 
 fun in_t_rul_entry () : Entry =
 {
-  field_title       = ("InT: a derivation without reflection is a derivation in " ^ sTau ^ ""),
+  field_title       = ("InT: transfer of a derivation from " ^ sFau ^ " to " ^ sTau),
   field_yty         = YRul,
   field_data        = DRul (in_t_rul),
-  field_opt_comment = SOME ("Kernel rule InT (PInT_prf): from (" ^ sFau ^ ", " ^ gGreekCapGamma ^ " " ^ sDerives ^ " " ^ gGreekSmallPhi ^ "), derived as the side condition says, derive (" ^ sTau ^ ", " ^ gGreekCapGamma ^ " " ^ sDerives ^ " " ^ gGreekSmallPhi ^ "). " ^ sTau ^ " is the recursively axiomatised, incomplete theory; " ^ sFau ^ " is its complete extension, the theory of the intended model. The axioms, definitions and logical rules belong to " ^ sTau ^ "; only Omnis and Credo are specific to " ^ sFau ^ ". The kernel checks the whole proof of the premise."),
+  field_opt_comment = SOME "The kernel checks every branch of the supplied proof, including earlier results it uses. The transfer preserves the context and conclusion.",
   field_cmd         = Unit_id
 };
 

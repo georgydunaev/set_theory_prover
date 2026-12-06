@@ -15,9 +15,9 @@ MKTD1-theory: everything derivable in the framework from the MKTD axioms.
 MKTD1-system: the program that checks the derivations. The same holds for MKTD2. See [[glossary:mktd1|MKTD1]] and [[glossary:framework|framework]] in the glossary.
 
 @ base-theory | What is the base theory 𝘛?
-𝘛 is the theory whose axioms are the MKTD axioms. It is recursively axiomatised and incomplete; 𝘍, the theory of the [[glossary:intended-model|intended model]], is its complete extension and is not recursively axiomatised. The axioms, definitions and logical rules belong to 𝘛; only the reflection rules Omnis and Credo are specific to 𝘍 (operator, 2026-12-03).
+𝘛 is the theory whose axioms are the MKTD axioms. It is recursively axiomatised and incomplete; 𝘍, the theory of the [[glossary:intended-model|intended model]], is its complete extension and is not recursively axiomatised. The base axioms, checked definitions and logical rules belong to 𝘛. The reflection rules Omnis and Credo operate in 𝘍 (operator, 2026-12-03). The kernel also records the [[glossary:postulate|unchecked postulates]] available in 𝘍.
 
-In the kernel the axioms are stated in 𝘍, and the rule <<rul_in_t|InT (entry 3.120)>> turns a derivation in 𝘍 that uses neither Omnis nor Credo (nor an unchecked general definition) into a derivation in 𝘛.
+In the kernel the axioms are stated in 𝘍, and the rule <<rul_in_t|InT (entry 3.120)>> turns a derivation in 𝘍 that uses neither Omnis nor Credo (nor an unchecked postulate) into a derivation in 𝘛.
 
 @ regularity | Why is entry 3.14 about "regularity"?
 Its statement is ∈-induction: if 𝒫(X) ⊆ X, then V ⊆ X (<<axm_regularity|entry 3.14>>). This form is fixed and is not changed (operator instruction). The textbook axiom of regularity says that every nonempty set has an ∈-minimal element; in classical class theory it follows from ∈-induction, but Obelisk does not prove this yet. The entry title now says "∈-induction".

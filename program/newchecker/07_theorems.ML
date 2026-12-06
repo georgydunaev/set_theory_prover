@@ -364,7 +364,7 @@ struct
   fun ZetaClassAx a t x z : Thm = (ZetaClassAx_Stmt_Expression a t x z, ZetaClassAx_prf a t x z);
 
 
-  (* [WHY] prev_proofs is defined before derive because is_T_derivation needs it. It matches
+  (* [WHY] prev_proofs is defined before derive because InT_guard needs it. It matches
      every constructor of Prf_p without a wildcard, so a new constructor that carries a subproof
      cannot be skipped silently (the compiler reports the missing case). *)
   fun prev_proofs (Prf_id p:Prf) : Prf list = (
@@ -446,77 +446,76 @@ struct
      Credo, and the general definitions that are unchecked assumptions (5.01, 5.02, ...), are
      specific to F. A derivation of (F, G |- phi) that uses none of them is a derivation from the
      axioms of T, and InT records it as (T, G |- phi). *)
-  fun is_T_derivation (pp as Prf_id p : Prf) : bool =
+  fun InT_guard (pp as Prf_id p : Prf) : unit =
     (case p of
-       POmnis_prf _ => false
-     | PCredo_prf _ => false
+       POmnis_prf _ => raise (excErr "InT: this proof uses Omnis")
+     | PCredo_prf _ => raise (excErr "InT: this proof uses Credo")
      | PKernelDef_prf (nm, _) =>
-         KernelDefinitions.is_registered nm andalso
+         if not (KernelDefinitions.is_registered nm) then raise (excErr ("InT: unregistered definition " ^ nm)) else
          (case KernelDefinitions.def_unchecked_assumption (KernelDefinitions.lookup_cert nm) of
-            NONE => true
-          | SOME _ => false)
+            NONE => ()
+          | SOME name => raise (excErr ("InT: this proof cites unchecked postulate " ^ name)))
      (* [WHY] no catch-all: every rule is listed, so a new rule must be classified here.  The
         logical and structural rules, the axioms and the checked definitions belong to T (D7). *)
-     | PWeakening_prf _ => true
-     | PWeak_prf _ => true
-     | PInCtx_prf _ => true
-     | PA0_prf _ => true
-     | PA1_prf _ => true
-     | PA2_prf _ => true
-     | PA3_prf _ => true
-     | PA4_prf _ => true
-     | PA5_prf _ => true
-     | PA6_prf _ => true
-     | PA7_prf _ => true
-     | PA8_prf _ => true
-     | PA9_prf _ => true
-     | PA10_prf _ => true
-     | PA11_prf _ => true
-     | PA12_prf _ => true
-     | PA13_prf _ => true
-     | PInT_prf _ => true
-     | PMP_prf _ => true
-     | PIdent_prf _ => true
-     | PCut_prf _ => true
-     | PAnd1L_prf _ => true
-     | PAnd2L_prf _ => true
-     | PAndR_prf _ => true
-     | POr1R_prf _ => true
-     | POr2R_prf _ => true
-     | POrL_prf _ => true
-     | PImplL_prf _ => true
-     | PImplR_prf _ => true
-     | PNegL_prf _ => true
-     | PNegR_prf _ => true
-     | PForaL_prf _ => true
-     | PExisR_prf _ => true
-     | PForaR_prf _ => true
-     | PExisL_prf _ => true
-     | PComprAx_prf _ => true
-     | PEpsIndAx_prf _ => true
-     | PPowSetAx_prf _ => true
-     | PIffDef_prf _ => true
-     | PLeftInSoundAx_prf _ => true
-     | PRightInSoundAx_prf _ => true
-     | PHeredityAx_prf _ => true
-     | PSizeLimAx_prf _ => true
-     | PCardLessOrderAx_prf _ => true
-     | PPairSetAx_prf _ => true
-     | PIfTrueAx_prf _ => true
-     | PIfFalseAx_prf _ => true
-     | PIfDef_prf _ => true
-     | PSigmaAx_prf _ => true
-     | PSigmaClassAx_prf _ => true
-     | PZetaAx_prf _ => true
-     | PZetaClassAx_prf _ => true
-     | PBinderDef_prf _ => true
-     | PEpsChoiceAx_prf _ => true
-     | POmegaSetAx_prf => true
-     | PVUniverseAx_prf => true
-     | PTarskiAx_prf => true
-     | PUnionSetAx_prf => true
-    )
-    andalso List.all is_T_derivation (prev_proofs pp);
+     | PWeakening_prf _ => ()
+     | PWeak_prf _ => ()
+     | PInCtx_prf _ => ()
+     | PA0_prf _ => ()
+     | PA1_prf _ => ()
+     | PA2_prf _ => ()
+     | PA3_prf _ => ()
+     | PA4_prf _ => ()
+     | PA5_prf _ => ()
+     | PA6_prf _ => ()
+     | PA7_prf _ => ()
+     | PA8_prf _ => ()
+     | PA9_prf _ => ()
+     | PA10_prf _ => ()
+     | PA11_prf _ => ()
+     | PA12_prf _ => ()
+     | PA13_prf _ => ()
+     | PInT_prf _ => ()
+     | PMP_prf _ => ()
+     | PIdent_prf _ => ()
+     | PCut_prf _ => ()
+     | PAnd1L_prf _ => ()
+     | PAnd2L_prf _ => ()
+     | PAndR_prf _ => ()
+     | POr1R_prf _ => ()
+     | POr2R_prf _ => ()
+     | POrL_prf _ => ()
+     | PImplL_prf _ => ()
+     | PImplR_prf _ => ()
+     | PNegL_prf _ => ()
+     | PNegR_prf _ => ()
+     | PForaL_prf _ => ()
+     | PExisR_prf _ => ()
+     | PForaR_prf _ => ()
+     | PExisL_prf _ => ()
+     | PComprAx_prf _ => ()
+     | PEpsIndAx_prf _ => ()
+     | PPowSetAx_prf _ => ()
+     | PIffDef_prf _ => ()
+     | PLeftInSoundAx_prf _ => ()
+     | PRightInSoundAx_prf _ => ()
+     | PHeredityAx_prf _ => ()
+     | PSizeLimAx_prf _ => ()
+     | PCardLessOrderAx_prf _ => ()
+     | PPairSetAx_prf _ => ()
+     | PIfTrueAx_prf _ => ()
+     | PIfFalseAx_prf _ => ()
+     | PIfDef_prf _ => ()
+     | PSigmaAx_prf _ => ()
+     | PSigmaClassAx_prf _ => ()
+     | PZetaAx_prf _ => ()
+     | PZetaClassAx_prf _ => ()
+     | PBinderDef_prf _ => ()
+     | PEpsChoiceAx_prf _ => ()
+     | POmegaSetAx_prf => ()
+     | PVUniverseAx_prf => ()
+     | PTarskiAx_prf => ()
+     | PUnionSetAx_prf => ()
+    ; List.app InT_guard (prev_proofs pp));
 
   (* [WHY] Goal 1 (#8114, docs/extensions.txt).  No catch-all: a new rule must be classified
      here.  Core: the logical and structural rules and the axioms of MK with global choice and
@@ -602,16 +601,6 @@ struct
     in
       go (pp, [])
     end;
-
-  (* [WHY] #8195, audit 2026-12-05 (docs/models/mktd1_model.tex, "Soundness of the full calculus
-     under R"): of all rules only Credo and InT look at the theory symbol (05_rules.ML); every other
-     rule only requires its premises to share one theory, and reads Holds(F, .) inside formulas as
-     an atom. So a derivation in F without Omnis, Credo and unchecked general definitions, with F
-     replaced by T, is a derivation in the calculus of T, and the side condition is sufficient.
-     The quarantine of the same day is lifted. *)
-  fun InT_guard (p : Prf) : unit =
-    if is_T_derivation p then ()
-    else raise (excErr "InT: the premise is derived with Omnis, Credo or an unchecked general definition, so it is not a derivation in T");
 
   fun InT ((s1, p1) : Thm) : Thm = (InT_guard p1; (InT_Stmt_Expression s1, InT_prf p1));
 

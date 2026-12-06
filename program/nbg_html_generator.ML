@@ -78,7 +78,7 @@ val word_symbols = nbg_extra_word_symbols @ shared_word_symbols;
 
 fun lookup_word_symbol w =
   let
-    fun find [] = SOME ("symbols/variables.html", "Bound variable (" ^ w ^ ")", "\\mathsf{" ^ str_replace "_" "\\_" w ^ "}")
+    fun find [] = NONE
       | find ((sym, href, title, ltx) :: rest) =
           if sym = w then SOME (href, title, ltx)
           else find rest
@@ -327,6 +327,48 @@ fun to_latex_linked_base base_href s =
     loop 0 [] []
   end;
 
+datatype term_role = TermLink of string | TermDecl of string | TermUse of string | TermFree;
+val term_writer : ((term_role * string) -> string) option ref = ref NONE;
+val term_bindings : (string * string) list ref = ref [];
+val term_serial = ref 0;
+fun term_token role text =
+  case !term_writer of NONE => text | SOME emit => emit (role,text);
+fun term_variable x =
+  case List.find (fn (name,_) => name = x) (!term_bindings) of
+    SOME (_,id) => term_token (TermUse id) x | NONE => term_token TermFree x;
+fun term_binder x prefix annotation body =
+  let val id = "term-binding-" ^ Int.toString (!term_serial)
+      val _ = term_serial := !term_serial + 1
+      val head = prefix ^ term_token (TermDecl id) x ^ annotation
+      val outer = !term_bindings
+      val _ = term_bindings := (x,id) :: outer
+  in (head ^ body () before term_bindings := outer)
+     handle e => (term_bindings := outer; raise e) end;
+val application_delimiter = term_token (TermLink "symbols/mktd2-application.html");
+fun term_constant name spelling =
+  if List.exists (fn (declared, _) => declared = name) VerifiedTheorems.globalTheoremContext then
+    term_token (TermLink ("mktd2_context_" ^ name ^ ".html")) spelling
+  else term_token TermFree spelling;
+fun named_application name spelling arg =
+  term_constant name spelling ^ application_delimiter "(" ^ arg ^ application_delimiter ")";
+
+
+fun linked_term latex print =
+  let val (raw,items) = OccurrenceText.capture (fn emit =>
+        (term_writer := SOME emit;
+         (print () before term_writer := NONE) handle e => (term_writer := NONE; raise e)))
+      val layout = if latex then to_latex_linked_base entries_page raw
+                   else linkify_unicode_html_base entries_page (html_escape raw)
+      fun token (role,text) =
+        let val label = if latex then str_replace "_" "\\_" text else html_escape text
+            fun link url = if latex then "\\href{" ^ url ^ "}{" ^ label ^ "}"
+                           else htAA [htAttr "href" url, htAttr "class" "sym-link"] label
+        in case role of TermFree => label | TermUse id => link ("#" ^ id)
+            | TermDecl id => if latex then "\\cssId{" ^ id ^ "}{" ^ label ^ "}"
+                             else htSpanA [htAttr "id" id] label
+            | TermLink url => link url end
+  in OccurrenceText.expand items token layout end;
+
 (* Pretty-print DependentSyntax.Term into mathematical Unicode notation *)
 local
   open DependentSyntax
@@ -342,12 +384,12 @@ in
       | TSet => "Set"
       | TClass => "Class"
       | TNat => "Nat"
-      | Var x => x
+      | Var x => term_variable x
       | Const "EmptySet" => gEmptySet
       | Const "omega" => gGreekSmallOmega
       | Const "False" => gMathDoubleStruckDigitZero
       | Const "True" => gMathDoubleStruckDigitOne
-      | Const c => c
+      | Const c => term_constant c c
       | NatLit n => Int.toString n
       | Succ n => "succ(" ^ term_to_unicode n ^ ")"
       | App (App (Const "In", x), y) =>
@@ -355,17 +397,17 @@ in
       | App (App (Const "Subset", x), y) =>
           "(" ^ term_to_unicode x ^ (" " ^ gSubsetOfOrEqualTo ^ " ") ^ term_to_unicode y ^ ")"
       | App (Const "Set", x) =>
-          "set(" ^ term_to_unicode x ^ ")"
+          named_application "Set" "set" (term_to_unicode x)
       | App (Const "Proper", x) =>
-          "proper(" ^ term_to_unicode x ^ ")"
+          named_application "Proper" "proper" (term_to_unicode x)
       | App (Const "Ord", x) =>
-          "Ord(" ^ term_to_unicode x ^ ")"
+          named_application "Ord" "Ord" (term_to_unicode x)
       | App (Const "Trans", x) =>
-          "Tr(" ^ term_to_unicode x ^ ")"
+          named_application "Trans" "Tr" (term_to_unicode x)
       | App (Const "Ind", x) =>
-          "Ind(" ^ term_to_unicode x ^ ")"
+          named_application "Ind" "Ind" (term_to_unicode x)
       | App (Const "Func", x) =>
-          "function(" ^ term_to_unicode x ^ ")"
+          named_application "Func" "function" (term_to_unicode x)
       | Id (_, x, y) =>
           "(" ^ term_to_unicode x ^ " = " ^ term_to_unicode y ^ ")"
       | Pi ("_", a, Const "False") =>
@@ -373,13 +415,13 @@ in
       | Pi ("_", a, b) =>
           "(" ^ paren_quant a ^ (" " ^ gRightwardsArrow ^ " ") ^ term_to_unicode b ^ ")"
       | Pi (x, a, b) =>
-          (gGreekCapPi ^ "(") ^ x ^ ":" ^ term_to_unicode a ^ "), " ^ term_to_unicode b
+          term_binder x ((gGreekCapPi ^ "(")) (":" ^ term_to_unicode a ^ "), ") (fn () => term_to_unicode b)
       | Sigma ("_", a, b) =>
           "(" ^ paren_quant a ^ (" " ^ gMultiplicationSign ^ " ") ^ paren_quant b ^ ")"
       | Sigma (x, a, b) =>
-          (gGreekCapSigma ^ "(") ^ x ^ ":" ^ term_to_unicode a ^ "), " ^ term_to_unicode b
+          term_binder x ((gGreekCapSigma ^ "(")) (":" ^ term_to_unicode a ^ "), ") (fn () => term_to_unicode b)
       | Lam (x, a, body) =>
-          ("(" ^ gGreekSmallLamda ^ "(") ^ x ^ ":" ^ term_to_unicode a ^ "). " ^ term_to_unicode body ^ ")"
+          term_binder x (("(" ^ gGreekSmallLamda ^ "(")) (":" ^ term_to_unicode a ^ "). ") (fn () => term_to_unicode body ^ ")")
       | Pair (e1, e2) =>
           gMathLeftAngleBracket ^ term_to_unicode e1 ^ ", " ^ term_to_unicode e2 ^ gMathRightAngleBracket
       | Fst e => "fst(" ^ term_to_unicode e ^ ")"
@@ -402,26 +444,26 @@ in
       | NatRec (p, b, s, tr) =>
           "nat_rec(" ^ term_to_unicode p ^ ", " ^ term_to_unicode b ^ ", " ^ term_to_unicode s ^ ", " ^ term_to_unicode tr ^ ")"
       | Let (x, ty, e1, e2) =>
-          "let " ^ x ^ ":" ^ term_to_unicode ty ^ " = " ^ term_to_unicode e1 ^ " in " ^ term_to_unicode e2
-      | App (Const "Power", x) => (gMathScriptCapP ^ "(") ^ term_to_unicode x ^ ")"
-      | App (Const "Union", x) => (gNAryUnion ^ "(") ^ term_to_unicode x ^ ")"
-      | App (Const "Inter", x) => (gNAryIntersection ^ "(") ^ term_to_unicode x ^ ")"
+          term_binder x ("let ") (":" ^ term_to_unicode ty ^ " = " ^ term_to_unicode e1 ^ " in ") (fn () => term_to_unicode e2)
+      | App (Const "Power", x) => named_application "Power" gMathScriptCapP (term_to_unicode x)
+      | App (Const "Union", x) => named_application "Union" gNAryUnion (term_to_unicode x)
+      | App (Const "Inter", x) => named_application "Inter" gNAryIntersection (term_to_unicode x)
       | App (Const "Singleton", x) => "{" ^ term_to_unicode x ^ "}"
-      | App (Const "DunaevPr1", x) => "pr1(" ^ term_to_unicode x ^ ")"
-      | App (Const "DunaevPr2", x) => "pr2(" ^ term_to_unicode x ^ ")"
-      | App (Const "Card", x) => "Card(" ^ term_to_unicode x ^ ")"
-      | App (Const "CardOf", x) => "CardOf(" ^ term_to_unicode x ^ ")"
-      | App (Const "Universe", x) => "universe(" ^ term_to_unicode x ^ ")"
-      | App (Const "SuccOrd", x) => "SuccOrd(" ^ term_to_unicode x ^ ")"
-      | App (Const "choice", x) => "choice(" ^ term_to_unicode x ^ ")"
+      | App (Const "DunaevPr1", x) => named_application "DunaevPr1" "pr1" (term_to_unicode x)
+      | App (Const "DunaevPr2", x) => named_application "DunaevPr2" "pr2" (term_to_unicode x)
+      | App (Const "Card", x) => named_application "Card" "Card" (term_to_unicode x)
+      | App (Const "CardOf", x) => named_application "CardOf" "CardOf" (term_to_unicode x)
+      | App (Const "Universe", x) => named_application "Universe" "universe" (term_to_unicode x)
+      | App (Const "SuccOrd", x) => named_application "SuccOrd" "SuccOrd" (term_to_unicode x)
+      | App (Const "choice", x) => named_application "choice" "choice" (term_to_unicode x)
       | App (App (Const "BinUnion", a), b) => "(" ^ term_to_unicode a ^ (" " ^ gUnion ^ " ") ^ term_to_unicode b ^ ")"
       | App (App (Const "BinInter", a), b) => "(" ^ term_to_unicode a ^ (" " ^ gIntersection ^ " ") ^ term_to_unicode b ^ ")"
       | App (App (Const "UPair", a), b) => "{" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ "}"
-      | App (App (Const "DunaevPair", a), b) => "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ ")"
-      | App (App (Const "Pair", a), b) => "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ ")"
-      | App (App (Const c, a), b) => c ^ "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ ")"
-      | App (Const c, x) => c ^ "(" ^ term_to_unicode x ^ ")"
-      | App (e1, e2) => "(" ^ term_to_unicode e1 ^ " " ^ term_to_unicode e2 ^ ")"
+      | App (App (Const "DunaevPair", a), b) => term_constant "DunaevPair" "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ term_constant "DunaevPair" ")"
+      | App (App (Const "Pair", a), b) => term_constant "Pair" "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ term_constant "Pair" ")"
+      | App (App (Const c, a), b) => named_application c c (term_to_unicode a ^ ", " ^ term_to_unicode b)
+      | App (Const c, x) => named_application c c (term_to_unicode x)
+      | App (e1, e2) => application_delimiter "(" ^ term_to_unicode e1 ^ " " ^ term_to_unicode e2 ^ application_delimiter ")"
 
   and paren_quant (t: Term) : string =
     if is_quantified t then "(" ^ term_to_unicode t ^ ")"
@@ -434,12 +476,12 @@ in
       | TSet => "Set"
       | TClass => "Class"
       | TNat => "Nat"
-      | Var x => x
+      | Var x => term_variable x
       | Const "EmptySet" => "EmptySet"
       | Const "omega" => "omega"
       | Const "False" => "Void"
       | Const "True" => "Unit"
-      | Const c => c
+      | Const c => term_constant c c
       | NatLit n => Int.toString n
       | Succ n => "succ(" ^ term_to_ansii n ^ ")"
       | App (App (Const "In", x), y) =>
@@ -447,17 +489,17 @@ in
       | App (App (Const "Subset", x), y) =>
           "(" ^ term_to_ansii x ^ " c= " ^ term_to_ansii y ^ ")"
       | App (Const "Set", x) =>
-          "set(" ^ term_to_ansii x ^ ")"
+          named_application "Set" "set" (term_to_ansii x)
       | App (Const "Proper", x) =>
-          "proper(" ^ term_to_ansii x ^ ")"
+          named_application "Proper" "proper" (term_to_ansii x)
       | App (Const "Ord", x) =>
-          "Ord(" ^ term_to_ansii x ^ ")"
+          named_application "Ord" "Ord" (term_to_ansii x)
       | App (Const "Trans", x) =>
-          "Tr(" ^ term_to_ansii x ^ ")"
+          named_application "Trans" "Tr" (term_to_ansii x)
       | App (Const "Ind", x) =>
-          "Ind(" ^ term_to_ansii x ^ ")"
+          named_application "Ind" "Ind" (term_to_ansii x)
       | App (Const "Func", x) =>
-          "function(" ^ term_to_ansii x ^ ")"
+          named_application "Func" "function" (term_to_ansii x)
       | Id (_, x, y) =>
           "(" ^ term_to_ansii x ^ " = " ^ term_to_ansii y ^ ")"
       | Pi ("_", a, Const "False") =>
@@ -465,13 +507,13 @@ in
       | Pi ("_", a, b) =>
           "(" ^ paren_quant_ansii a ^ " -> " ^ term_to_ansii b ^ ")"
       | Pi (x, a, b) =>
-          "Pi(" ^ x ^ ":" ^ term_to_ansii a ^ "), " ^ term_to_ansii b
+          term_binder x ("Pi(") (":" ^ term_to_ansii a ^ "), ") (fn () => term_to_ansii b)
       | Sigma ("_", a, b) =>
           "(" ^ paren_quant_ansii a ^ " * " ^ paren_quant_ansii b ^ ")"
       | Sigma (x, a, b) =>
-          "Sigma(" ^ x ^ ":" ^ term_to_ansii a ^ "), " ^ term_to_ansii b
+          term_binder x ("Sigma(") (":" ^ term_to_ansii a ^ "), ") (fn () => term_to_ansii b)
       | Lam (x, a, body) =>
-          "(fun (" ^ x ^ ":" ^ term_to_ansii a ^ "). " ^ term_to_ansii body ^ ")"
+          term_binder x ("(fun (") (":" ^ term_to_ansii a ^ "). ") (fn () => term_to_ansii body ^ ")")
       | Pair (e1, e2) =>
           "<" ^ term_to_ansii e1 ^ ", " ^ term_to_ansii e2 ^ ">"
       | Fst e => "fst(" ^ term_to_ansii e ^ ")"
@@ -494,26 +536,26 @@ in
       | NatRec (p, b, s, tr) =>
           "nat_rec(" ^ term_to_ansii p ^ ", " ^ term_to_ansii b ^ ", " ^ term_to_ansii s ^ ", " ^ term_to_ansii tr ^ ")"
       | Let (x, ty, e1, e2) =>
-          "let " ^ x ^ ":" ^ term_to_ansii ty ^ " = " ^ term_to_ansii e1 ^ " in " ^ term_to_ansii e2
-      | App (Const "Power", x) => "Power(" ^ term_to_ansii x ^ ")"
-      | App (Const "Union", x) => "Union(" ^ term_to_ansii x ^ ")"
-      | App (Const "Inter", x) => "Inter(" ^ term_to_ansii x ^ ")"
+          term_binder x ("let ") (":" ^ term_to_ansii ty ^ " = " ^ term_to_ansii e1 ^ " in ") (fn () => term_to_ansii e2)
+      | App (Const "Power", x) => named_application "Power" "Power" (term_to_ansii x)
+      | App (Const "Union", x) => named_application "Union" "Union" (term_to_ansii x)
+      | App (Const "Inter", x) => named_application "Inter" "Inter" (term_to_ansii x)
       | App (Const "Singleton", x) => "{" ^ term_to_ansii x ^ "}"
-      | App (Const "DunaevPr1", x) => "pr1(" ^ term_to_ansii x ^ ")"
-      | App (Const "DunaevPr2", x) => "pr2(" ^ term_to_ansii x ^ ")"
-      | App (Const "Card", x) => "Card(" ^ term_to_ansii x ^ ")"
-      | App (Const "CardOf", x) => "CardOf(" ^ term_to_ansii x ^ ")"
-      | App (Const "Universe", x) => "universe(" ^ term_to_ansii x ^ ")"
-      | App (Const "SuccOrd", x) => "SuccOrd(" ^ term_to_ansii x ^ ")"
-      | App (Const "choice", x) => "choice(" ^ term_to_ansii x ^ ")"
+      | App (Const "DunaevPr1", x) => named_application "DunaevPr1" "pr1" (term_to_ansii x)
+      | App (Const "DunaevPr2", x) => named_application "DunaevPr2" "pr2" (term_to_ansii x)
+      | App (Const "Card", x) => named_application "Card" "Card" (term_to_ansii x)
+      | App (Const "CardOf", x) => named_application "CardOf" "CardOf" (term_to_ansii x)
+      | App (Const "Universe", x) => named_application "Universe" "universe" (term_to_ansii x)
+      | App (Const "SuccOrd", x) => named_application "SuccOrd" "SuccOrd" (term_to_ansii x)
+      | App (Const "choice", x) => named_application "choice" "choice" (term_to_ansii x)
       | App (App (Const "BinUnion", a), b) => "(" ^ term_to_ansii a ^ " u+ " ^ term_to_ansii b ^ ")"
       | App (App (Const "BinInter", a), b) => "(" ^ term_to_ansii a ^ " n* " ^ term_to_ansii b ^ ")"
       | App (App (Const "UPair", a), b) => "{" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ "}"
-      | App (App (Const "DunaevPair", a), b) => "(" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ ")"
-      | App (App (Const "Pair", a), b) => "(" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ ")"
-      | App (App (Const c, a), b) => c ^ "(" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ ")"
-      | App (Const c, x) => c ^ "(" ^ term_to_ansii x ^ ")"
-      | App (e1, e2) => "(" ^ term_to_ansii e1 ^ " " ^ term_to_ansii e2 ^ ")"
+      | App (App (Const "DunaevPair", a), b) => term_constant "DunaevPair" "(" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ term_constant "DunaevPair" ")"
+      | App (App (Const "Pair", a), b) => term_constant "Pair" "(" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ term_constant "Pair" ")"
+      | App (App (Const c, a), b) => named_application c c (term_to_ansii a ^ ", " ^ term_to_ansii b)
+      | App (Const c, x) => named_application c c (term_to_ansii x)
+      | App (e1, e2) => application_delimiter "(" ^ term_to_ansii e1 ^ " " ^ term_to_ansii e2 ^ application_delimiter ")"
 
   and paren_quant_ansii (t: Term) : string =
     if is_quantified t then "(" ^ term_to_ansii t ^ ")"
@@ -593,24 +635,15 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
              else
                (htSpanA [htAttr "class" "ansi-bold-green"] ("Mechanically Type-Checked (DependentTypeChecker.check)")))
         | VerifiedTheorems.VerificationFailed {error, ...} => htSpanA [htAttr "class" "ansi-bold-red"] ("FAILED: " ^ html_escape error)
-    val stmt_uni = term_to_unicode stmt
-    val stmt_ansii = term_to_ansii stmt
-    val prog_uni =
-      if id = 3 then
-        term_to_unicode prog ^ (" " ^ gIdenticalTo ^ " ") ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
-      else
-        term_to_unicode prog
-    val prog_ansii =
-      if id = 3 then
-        term_to_ansii prog ^ " === " ^ term_to_ansii VerifiedTheorems.thm_03_A03_eta_prog
-      else
-        term_to_ansii prog
-    val stmt_html = linkify_unicode_html_base entries_page (wrap_dual_colons (html_escape stmt_uni))
-    val stmt_latex = to_latex_linked_base entries_page stmt_uni
-    val stmt_ansii_html = linkify_unicode_html_base entries_page (html_escape stmt_ansii)
-    val prog_html = linkify_unicode_html_base entries_page (wrap_dual_colons (html_escape prog_uni))
-    val prog_latex = to_latex_linked_base entries_page prog_uni
-    val prog_ansii_html = linkify_unicode_html_base entries_page (html_escape prog_ansii)
+    fun program print separator () =
+      if id = 3 then print prog ^ separator ^ print VerifiedTheorems.thm_03_A03_eta_prog
+      else print prog
+    val stmt_html = linked_term false (fn () => term_to_unicode stmt)
+    val stmt_latex = linked_term true (fn () => term_to_unicode stmt)
+    val stmt_ansii_html = linked_term false (fn () => term_to_ansii stmt)
+    val prog_html = linked_term false (program term_to_unicode (" " ^ gIdenticalTo ^ " "))
+    val prog_latex = linked_term true (program term_to_unicode (" " ^ gIdenticalTo ^ " "))
+    val prog_ansii_html = linked_term false (program term_to_ansii " === ")
     val raw_ast = html_escape (DependentSyntax.termToString stmt)
     val badge0 = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: a proposition or type as written (an expression)"] "1")
   in
@@ -752,7 +785,7 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
 fun outline2_pad (n: int) (s: string) : string =
   if String.size s >= n then s ^ " " else s ^ CharVector.tabulate (n - String.size s, fn _ => #" ");
 
-fun outline2_rows () : (string * string * string * string * string) list =
+fun outline2_rows () : (string * string * string * DependentSyntax.Term * string) list =
   let
     fun recRow (th: VerifiedTheorems.TheoremRecord) =
       let
@@ -762,7 +795,7 @@ fun outline2_rows () : (string * string * string * string * string) list =
             | VerifiedTheorems.Definitional => "Def"
             | VerifiedTheorems.Axiomatic => "Axm"
       in
-        ("NBG-" ^ pad3 (#id th), kind, #name th, term_to_unicode (#statement th), "")
+        ("NBG-" ^ pad3 (#id th), kind, #name th, #statement th, "")
       end
     fun number _ [] = []
       | number i (x :: xs) = (i, x) :: number (i + 1) xs
@@ -771,7 +804,7 @@ fun outline2_rows () : (string * string * string * string * string) list =
         val cls = case VerifiedTheorems.postulateClass name of SOME c => c | NONE => "constant"
         val kind = if cls = "MKTD axiom" then "Axm" else if cls = "constant" then "Con" else "Pst"
       in
-        ("P." ^ Int.toString i, kind, name, term_to_unicode ty, if cls = "constant" then "" else cls)
+        ("P." ^ Int.toString i, kind, name, ty, if cls = "constant" then "" else cls)
       end
   in
     List.map recRow VerifiedTheorems.allTheorems @
@@ -781,7 +814,7 @@ fun outline2_rows () : (string * string * string * string * string) list =
 fun outline2_plain rows : string =
   String.concat (List.map (fn (num, kind, name, st, note) =>
     outline2_pad 9 num ^ outline2_pad 4 kind ^ name ^ (if note = "" then "" else "   [" ^ note ^ "]") ^ "\n" ^
-    "           " ^ st ^ "\n") rows);
+    "           " ^ term_to_unicode st ^ "\n") rows);
 
 (* Context symbols and checked records may use the same name. Keep their pages distinct. *)
 fun outline2_entry_page num name =
@@ -796,7 +829,7 @@ fun outline2_html rows : string =
     htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline2_pad 4 kind) ^
     htAA [htAttr "class" "ol-name", htAttr "href" (outline2_entry_page num name)] (html_escape name) ^
     (if note = "" then "" else "   " ^ htSpanA [htAttr "class" "ol-side"] ("[" ^ html_escape note ^ "]")) ^ "\n" ^
-    "           " ^ linkify_unicode_html_base entries_page (wrap_dual_colons (html_escape st)) ^ "\n") rows);
+    "           " ^ linked_term false (fn () => term_to_unicode st) ^ "\n") rows);
 
 fun write_both rel_path content =
   let
@@ -900,7 +933,7 @@ val _ =
       else
         let val classification = if note = "" then "constant" else note
             val body = htPreA [htAttr "class" "outline"]
-              (linkify_unicode_html_base entries_page (wrap_dual_colons (html_escape statement)))
+              (linked_term false (fn () => term_to_unicode statement))
         in write_both (outline2_entry_page num name)
              (make_page (html_escape name, num ^ " &middot; " ^ html_escape classification ^
                          " &middot; " ^ back, body)) end

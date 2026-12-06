@@ -2226,13 +2226,13 @@ fun description_binder_rul () : Rule = (
 );
 
 (* InT (kernel rule PInT_prf, Thm.InT): from (F, G |- phi), derived without Omnis, Credo and
-   unchecked general definitions, derive (T, G |- phi). Displayed for G = []. *)
+   unchecked postulates, derive (T, G |- phi). *)
 fun in_t_rul () : Rule = (
   let
     open GlobVar;
-    fun stmt th = EInject (HP (TpHolds (EInject (HA (ApStmt (EInject (HI th), empctx, EVar valpha))))))
+    fun stmt th = EInject (HP (TpHolds (EInject (HA (ApStmt (EInject (HI th), EVar vGamma, EVar vphi))))))
   in
-    ("InT", [DerivedWithout ["Omnis (3.101)", "Credo (3.72)", "an unchecked general definition"]],
+    ("InT", [TransferableProof],
      [stmt IpFau], stmt IpTau)
   end
 );

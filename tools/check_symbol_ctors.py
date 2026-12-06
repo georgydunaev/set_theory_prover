@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Gate check (#8102 item 6): every kernel constructor or helper cited in the hand-written symbol
-metadata (program/symbol_ontology_registry.ML) must be defined in the kernel sources.
+metadata must be defined in the kernel sources. Check the class and truth constructors
+in the reader-facing symbol descriptions as well.
 
 [WHY] SML has no reflection, so the per-symbol constructor strings cannot be produced from the
 datatypes at run time. This check reads the datatype sources instead and fails the gate when a
@@ -51,9 +52,12 @@ def main() -> int:
             defined.update(pat.findall(src))
     strings = re.findall(r'"((?:[^"\\]|\\.)*)"', REGISTRY.read_text(encoding="utf-8"))
     cited = {t for s in strings for t in CITED.findall(s)} - PROSE
+    pages = strip_comments((REPO / "program/symbol_pages.ML").read_text(encoding="utf-8"))
+    literals = re.findall(r'"((?:[^"\\]|\\.)*)"', pages)
+    cited.update(name for literal in literals for name in re.findall(r"\b(?:CH|Cp|Tp)[A-Z]\w*", literal))
     missing = sorted(cited - defined)
     if missing:
-        print("symbol_ontology_registry.ML cites names not defined in the kernel sources:")
+        print("Symbol documentation cites names absent from the kernel sources:")
         for name in missing:
             print("  " + name)
         return 1

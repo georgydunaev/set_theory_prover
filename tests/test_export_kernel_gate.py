@@ -31,6 +31,8 @@ class ExportKernelGateTests(unittest.TestCase):
         self.published = self.generated / "KERNEL_PASS.json"
         shutil.copy(ROOT / "program/export_theory_db.ML", self.program)
         shutil.copy(ROOT / "tools/kernel_pass.py", self.repo / "tools")
+        # This fixture exports two empty JSON files to exercise provenance only.
+        (self.repo / "tools/check_notation_links.py").write_text("pass\n")
         (self.repo / ".gitignore").write_text("build/\n")
         (self.program / "html_common.ML").write_text('''
 fun write_file path text = let val out = TextIO.openOut path

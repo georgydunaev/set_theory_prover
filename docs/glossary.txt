@@ -32,6 +32,12 @@ Reference: [https://en.wikipedia.org/wiki/Von_Neumann%E2%80%93Bernays%E2%80%93G%
 @ class | Class
 The only kind of object in [[mktd|MKTD]]. Every object is a class, and some classes are [[set|sets]]. The basic relation is membership, a ∈ A, read "a is an element of A".
 
+@ bound-occurrence | Bound and free occurrences of a variable
+In ∀(V:Class), the quantifier introduces a variable named V. Each use of that variable in its scope refers to this declaration. A nested quantifier can introduce a new variable with the same spelling. A variable occurrence with no enclosing declaration for it is free. The universal class also prints as V and has its own <<def_universal_class|definition>>.
+
+@ application | Application
+In MKTD1, F(a) is the value of the class F at the argument a, as specified by <<def_value_at_arg|entry 3.25>>. In VStageLaws(V), the parentheses instead enclose the argument of a named predicate. The whole expression is a formula. In MKTD2, applying a term f of type Π(x:A), B(x) to an argument a of type A gives a term of type B(a).
+
 @ set | Set
 A [[class]] that is an element of some class: X is a set if and only if X ∈ Y for some class Y (<<def_is_set|definition>>).
 
@@ -109,6 +115,12 @@ Reference: [https://en.wikipedia.org/wiki/Logic_for_Computable_Functions|Wikiped
 @ trusted-base | Trusted computing base
 The parts of Obelisk that must be correct for an accepted proof to be correct: the [[kernel]] of each system, the axioms and postulates it assumes, and the compiler (Poly/ML) that runs it. Everything else can only propose proofs. The exact list is section 13 of [https://github.com/georgydunaev/set_theory_prover/blob/main/FACTBOOK.md|the FACTBOOK].
 
+@ inference-rule | Inference rule
+An inference rule specifies which conclusion may be drawn from given premises. In the outline, Rul marks an inference rule. For <<rul_in_t|InT>>, the premise is (𝘍, Γ ⊢ φ) and the conclusion is (𝘛, Γ ⊢ φ). Both have the same [[context|hypotheses]] Γ and formula φ.
+
+@ side-condition | Side condition
+An additional requirement for applying a rule. It can concern an expression or the [[derivation|proof]] of a premise. <<rul_in_t|InT>> checks how the premise was proved. Two proofs of the same statement can therefore give different results when submitted to InT.
+
 @ derivation | Derivation
 A tree of inference-rule applications whose root is the statement proved. The MKTD1 [[kernel]] keeps the tree of every theorem and can check it again from the start.
 
@@ -152,7 +164,7 @@ Why: 𝘍 is the theory of the [[intended-model|intended model]], so it decides 
 This is an argument about 𝘍, not a derivation inside the kernel: the kernel has no rule for 3.74, so it would not derive the contradiction itself. The restriction is one sufficient way to block the diagonal construction; a weaker one, with numbered strata, is the proposal under review.
 
 @ postulate | Unchecked postulate
-A statement that the MKTD1 [[kernel]] accepts through a general definition mechanism that performs no check. It acts as an [[axiom]]. Only a fixed list of names may use the mechanism, and their entries carry the status "Postulated (Unchecked Kernel Schema, Not Derived)" ([[status]]). The kernel records in every proof which postulates it rests on (Thm.unchecked_assumptions); no code outside the kernel can remove this mark, so every theorem that depends on a postulate says so.
+A statement the MKTD1 [[kernel]] accepts as an [[axiom]] through its general definition mechanism. The kernel checks that the name is permitted and the statement is closed. It accepts the statement without requiring a [[derivation]]. Proofs that use the statement depend on the postulate, including proofs that use an alias or an earlier theorem proved from it. The verification [[status]] lists these dependencies.
 
 @ entry | Entry
 One numbered item of the Obelisk catalogue: a definition, an axiom, a rule or a theorem. The number has the form section.position, for example 3.65. Every entry has its own page ([[entry-page|how to read it]]).
@@ -168,7 +180,7 @@ Reflective symbol: a symbol that speaks about syntax or derivability, such as [[
 
 Judgement symbol: it forms a judgement, which is not a formula: the turnstile ⊢ in (T, Γ ⊢ φ), and the colon in (e : S).
 
-Notation: punctuation and the fixed parts of binders, such as parentheses, the comma and the colon in ∀(x : A). It has no meaning of its own and no laws.
+Notation includes the punctuation in ∀(x : A). A pair of parentheses can group an expression, mark an [[application]], or enclose the arguments of a predicate. Read it with the expression that supplies its meaning.
 
 Printer annotation: [x @ T], shown only in displayed schemes of types.
 
@@ -204,9 +216,9 @@ Formula (Unicode), (LaTeX), (ASCII): the same formula in three notations.
 
 Scheme of Types: the same formula with every written variable and constant annotated as [x @ S], where S is its sort as written ([[symbol|printer annotation]]).
 
-Judgements and Side Condition: what the letters of the formula stand for, for example (𝛂 : Fm), and the condition under which an instance is allowed (shown only when it is not trivial). A judgement is not a formula; a side condition is a [[object-level|reflective formula]].
+Judgements and Side Condition: what the letters of the formula stand for, for example (𝛂 : Fm), and the condition under which an instance is allowed (shown only when it is not trivial). A [[side-condition|side condition]] may be a reflective formula. A requirement on the supplied proof appears in words, as in <<rul_in_t|InT>>.
 
-The small boxed number before a row is the [[metalevel]] of what the row shows: 1 for a formula (also a side condition) and its scheme, 2 for judgements, which speak about expressions.
+The small boxed number before a row is the [[metalevel]] of what the row shows: 1 for a formula (including a side condition written as a formula) and its scheme, 2 for judgements, which speak about expressions.
 
 Axioms Used, Definitions Used: the axioms and definitions on which the kernel proof depends, counted over the whole proof.
 

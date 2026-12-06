@@ -32,9 +32,16 @@ struct
   fun proof name vars = Thm.prf (Thm.KernelDefByName name vars)
   val p1 = Thm.KernelDefByName "UncheckedAlias" []
   val p2 = Thm.KernelDefByName "UncheckedAliasTwice" []
+  fun refused f = (f (); false) handle excErr msg =>
+    msg = "InT: this proof cites unchecked postulate thm_loeb"
+  fun refusesTransfer th =
+    refused (fn () => ignore (Thm.InT th)) andalso
+    refused (fn () => ignore (Thm.slow_check (InT_prf (Thm.prf th))))
   val results = [
     ("renamed equality redefinition", eq_redefinition_rejected),
     ("swapped equality redefinition", eq_swapped_rejected),
+    ("InT rejects direct, aliased and nested uses by canonical name",
+      List.all refusesTransfer [Thm.KernelDefByName "thm_loeb" [], p2, Thm.AndR p1 p2]),
     ("direct postulate provenance", Thm.unchecked_assumptions (proof "thm_loeb" []) = ["thm_loeb"]),
     ("alias provenance", Thm.unchecked_assumptions (Thm.prf p1) = ["thm_loeb"]),
     ("nested alias provenance", Thm.unchecked_assumptions (Thm.prf p2) = ["thm_loeb"]),

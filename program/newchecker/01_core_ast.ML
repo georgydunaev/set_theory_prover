@@ -421,6 +421,34 @@ fun liftUpNameExpression
 );
 
 
+(* The ordinary printer emits the original spelling. Catalogue rendering may
+   retain the constructor and lexical binding of an individual token. *)
+structure PrintOccurrence =
+struct
+  datatype role = Symbol of string | Declaration of int | Bound of int | Free
+  val writer : (role -> string -> string) option ref = ref NONE
+  val scope : (Variable * int * bool ref) list ref = ref []
+  val serial = ref 0
+  fun token role text = case !writer of NONE => text | SOME f => f role text
+  fun binding v render =
+    case !writer of NONE => render (fn f => f ()) | SOME _ =>
+      let val outer = !scope
+          val id = !serial
+          val declaring = ref false
+          val _ = serial := id + 1
+          val _ = scope := (v, id, declaring) :: outer
+          fun declaration f = (declaring := true; f () before declaring := false)
+      in (render declaration before scope := outer) handle e => (scope := outer; raise e) end
+  fun variable v text =
+    case !writer of NONE => text | SOME f =>
+      (case List.find (fn (w, _, _) => w = v) (!scope) of
+          NONE => f Free text
+        | SOME (_, id, declaring) =>
+            if !declaring then (declaring := false; f (Declaration id) text)
+            else f (Bound id) text)
+
+end;
+
 fun withtyp_variable_dStr
   isBinder
   (tyv_opt:TyVariable option)
@@ -443,14 +471,14 @@ fun withtyp_variable_dStr
   let
   in
     case tyv_opt of
-      NONE     => s
+      NONE     => PrintOccurrence.variable v s
     | SOME tyv => (
     case tyv of
       TyVariable_id (v,lce) => (
     let
       val tyv2 = TyVariable_id (v,lce)
     in
-      (Colorise (choosecolor isBinder dsz tyv2) s)
+      (Colorise (choosecolor isBinder dsz tyv2) (PrintOccurrence.variable v s))
     end
     )
     )
@@ -841,7 +869,7 @@ fun EEval___sion_dStr
 );
 
   
-fun ESubst__sion_dStr (is_let:bool) iae_str dsz (iae,loe,v) = (
+fun ESubst__sion_dStr (is_let:bool) print_body dsz (iae,loe,v) = (
   (
       let
         
@@ -855,33 +883,14 @@ fun ESubst__sion_dStr (is_let:bool) iae_str dsz (iae,loe,v) = (
         val loe_str = (Large.Obj.Expression.dStr ((flagoff) k_dsz) loe)
         (* [WHY] Same printer as binders (withtyp_variable_dStr): a spliced metavariable name
            prints as {|x|} here as in {{|x|} | ...}, so one variable has one form (#8102). *)
-        val v_str = withtyp_variable_dStr false NONE (flagoff (mkbound v_dsz)) v
+        fun print_name () = withtyp_variable_dStr false NONE (flagoff (mkbound v_dsz)) v
       in
-        (*parenf flag*) (
-           (  
-              (*Truth.Expression.Expression.dStr ((*addbind vty*)dsz) fe*)
-            (* [WHY] Explicit substitution e(|t/x|) (ESubst) and the explicit let-binder
-               (let x = t in e) (ELet) are different constructs and print differently;
-               e[t/x] is reserved for the implicit (metatheoretic) substitution. *)
-            if not is_let then
-              iae_str
-            ^ gZNotationLeftImageBracket
-            ^ loe_str
-            ^ "/"
-            ^ v_str
-            ^ gZNotationRightImageBracket
-            else
-              "(let "
-            ^ v_str
-            ^ " = "
-         (* ^ "[|" temporary fast fix*)
-            ^ loe_str
-         (* ^ "|]" *)
-            ^" in "
-            ^ iae_str
-            ^ ")"
-          )
-        )
+        PrintOccurrence.binding v (fn declare =>
+          let val name = declare print_name
+              val body = print_body ()
+          in if is_let then "(let " ^ name ^ " = " ^ loe_str ^ " in " ^ body ^ ")"
+             else body ^ gZNotationLeftImageBracket ^ loe_str ^ "/" ^ name ^ gZNotationRightImageBracket
+          end)
       end
     )
 );
@@ -934,20 +943,20 @@ fun sion_dStr
     )
   | ESubst (iae,loe,v) => (
       let
-        val iae_str = (
+        fun print_body () = (
           sion_dStr isBinder stoty a_EE_dStr a_Expre_dStr orig_dsz iae
         )
       in  
-        (ESubst__sion_dStr false iae_str orig_dsz (iae,loe,v))
+        (ESubst__sion_dStr false print_body orig_dsz (iae,loe,v))
       end
     )
   | ELet (iae,loe,v) => (
       let
-        val iae_str = (
+        fun print_body () = (
           sion_dStr isBinder stoty a_EE_dStr a_Expre_dStr orig_dsz iae
         )
       in
-        (ESubst__sion_dStr true iae_str orig_dsz (iae,loe,v))
+        (ESubst__sion_dStr true print_body orig_dsz (iae,loe,v))
       end
     )
   | EIf (p, t1, t2) => (

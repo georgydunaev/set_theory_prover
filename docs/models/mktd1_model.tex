@@ -563,8 +563,8 @@ $\T$-derivations, and leaves object-level formulas unchanged.
  object-level class term $k$ (by R) with $\mathsf{FFI}(k,x,\varphi)$, $\T$ derives the quoted
  instance by $\mathsf{ComprAx}$, $\mathsf{ForaR}$ and $\mathsf{ForaL}$ with the class term $k$ (object-level, so the guard accepts it), and
  $\sigma$ identifies $\varphi\llparenthesis k/x\rrparenthesis$ with $\varphi[k/x]$. Its statement uses no
- $\mathsf{Dec}$ (an earlier version of this article said it did). 3.22, the class conditional,
- is a definition since D12 (rule $\mathsf{IfDef}$) and is covered with the definitions.
+ $\mathsf{Dec}$ (an earlier version of this article said it did). The object-level conditional equation is supplied by the checked rule $\mathsf{IfDef}$.
+ Entry 3.22 postulates a reflective schema about that equation.
 \end{itemize}
 
 \phantomsection\label{par:r-guards}\emph{Implementation.} \code{quant\_inst\_guard} in \code{newchecker/07\_theorems.ML} enforces
@@ -777,7 +777,7 @@ A statement $(W,\Gamma\vdash u)$ with $W\in\{\T,\F\}$ is \emph{valid} if for eve
 $\rho$, when every formula of the context that $\Gamma$ denotes has value $1$, the formula that $u$
 denotes has value $1$. By the clause for $\Holds(\F,\cdot)$, $S$ is valid exactly when
 $\Holds(\F,S)$ has value $1$. A derivation is \emph{plain} if it uses no $\mathsf{Omnis}$, no
-$\mathsf{Credo}$ and no unchecked general definition.
+$\mathsf{Credo}$ and no unchecked postulate.
 
 \paragraph{Theorem (restricted scope).} Every statement with a derivation
 whose expressions, substitutions, instances and intermediate statements all
@@ -822,11 +822,16 @@ for $\Holds(\T,\cdot)$ consults.
  definition, is valid by Section~\ref{sec:conservativity}, ``Unchecked general definitions''.
 \item $\mathsf{InT}$, premise $(\F,\Gamma\vdash\varphi)$ derived plainly, conclusion
  $(\T,\Gamma\vdash\varphi)$. Validity does not depend on the theory symbol. For the second claim:
- of all rules only $\mathsf{Credo}$ and $\mathsf{InT}$ inspect the theory symbol of a statement
- (\code{newchecker/05\_rules.ML}); every other rule only requires its premises to share one
- theory, and treats $\Holds(\F,\cdot)$ inside formulas as an atom. So the plain derivation with $\F$
- replaced by $\T$ in every statement is a derivation in the calculus of $\T$ (\#8195, audit of
- 2026-12-05; the kernel checks plainness with \code{is\_T\_derivation}).
+ translate the supplied plain proof by induction on its tree. Each axiom leaf uses its
+ counterpart in the calculus of $\T$. A checked defining equation uses the same definition
+ with the same arguments. At a logical or structural inference, apply the same rule to the
+ translated premises: it keeps their common theory and its conditions on expressions,
+ contexts and variables are unchanged. At an $\mathsf{InT}$ node use the translation
+ of its premise directly. This changes only the outer theory of each judgement;
+ $\Gamma$, $\varphi$ and every theory symbol quoted inside them are preserved.
+ This argument concerns the supplied proof within the stated fragment. For instance,
+ $\mathsf{Credo}(\mathsf{Omnis}(p))$ proves the same statement as $p$ but fails the
+ kernel's proof condition even when $p$ passes.
 \end{itemize}
 \qed
 

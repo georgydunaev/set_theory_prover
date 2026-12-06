@@ -1133,6 +1133,12 @@ val mkstr_IF = annotate ["IF", "THEN", "ELSE", "FI"];
 (Class.Expression.dStr (dsz:dStr.state) t1)
 (Class.Expression.dStr (dsz:dStr.state) t2)
 *)
+fun notation_piece name part =
+  if name = "Sets" orelse name = "ValOf" orelse name = "OPair" orelse
+     name = "Power" orelse name = "Dom" then
+    if part = "" then "" else PrintOccurrence.token (PrintOccurrence.Symbol name) part
+  else part;
+
 fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
   case X of
   (* Control of the levels ? *)
@@ -1141,6 +1147,7 @@ fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
 (*
   | CpKappa (LPredicate_id (LTpDef (LBound_id ((**AnyBind**) ((LVariable_id v),f))))) =>
 *)
+  PrintOccurrence.binding v (fn declare =>
   let
     val  ty1  = (TClass)
     val  just4display_ty1 = (TSet)
@@ -1163,7 +1170,7 @@ fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
   in
       (Colorise (ref IRed) "{")
     ^ (
-        Class.Expression.dStr (mkbound new_dsz) (EVar v)
+        declare (fn () => Class.Expression.dStr (mkbound new_dsz) (EVar v))
       )
     ^ (Colorise (ref IRed) "|")
     ^ (
@@ -1175,29 +1182,31 @@ fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
       )
       )
     ^ (Colorise (ref IRed) "}")
-  end
+  end)
   | CpEps (Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), f))) =>
+  PrintOccurrence.binding v (fn declare =>
   let
     val ty3 = (TClass_Expression)
     val vty3 = (TyVariable_id (v,ty3))
     val new_dsz = (addbind vty3 dsz)
   in
       (Colorise (ref IPurple) sEps)
-    ^ (Class.Expression.dStr (mkbound new_dsz) (EVar v))
+    ^ (declare (fn () => Class.Expression.dStr (mkbound new_dsz) (EVar v)))
     ^ (Colorise (ref IRed) ".")
     ^ (Truth.Expression.dStr (flagoff (innerflagoff new_dsz)) f)
-  end
+  end)
   (* [WHY] D11 option 2: a defined class binder, glyph from libs/notation.ML (binder_notation). *)
   | CpBinder (s, Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), f))) =>
+  PrintOccurrence.binding v (fn declare =>
   let
     val vty3 = (TyVariable_id (v, TClass_Expression))
     val new_dsz = (addbind vty3 dsz)
   in
       (Colorise (ref IPurple) (binder_notation_of s))
-    ^ (Class.Expression.dStr (mkbound new_dsz) (EVar v))
+    ^ (declare (fn () => Class.Expression.dStr (mkbound new_dsz) (EVar v)))
     ^ (Colorise (ref IRed) ".")
     ^ (Truth.Expression.dStr (flagoff (innerflagoff new_dsz)) f)
-  end
+  end)
 (* [WHY] CpIf retired 2026-11-24 (typetheory.ML); EIf is printed by sion_dStr in 01_core_ast.ML.
   | CpIf (p,t1,t2) => (
       string_termantiq (SOME (ref Color_Off)) (
@@ -1230,11 +1239,11 @@ fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
               (true, [a1, a2]) => "(" ^ a1 ^ " " ^ s ^ " " ^ a2 ^ ")"
             | (true, [a1]) => "(" ^ a1 ^ " " ^ s ^ ")"
             | (_, []) => s
-            | _ => s ^ "(" ^ String.concatWith "," argStrs ^ ")"
+            | _ => PrintOccurrence.token (PrintOccurrence.Symbol s) s ^ PrintOccurrence.token (PrintOccurrence.Symbol s) "(" ^ String.concatWith "," argStrs ^ PrintOccurrence.token (PrintOccurrence.Symbol s) ")"
       in
         (* [WHY] D3: the look of a defined operator comes from libs/notation.ML. *)
         case (symbol_notation_of s, argStrs) of
-            (SOME (Around ps), _) => (case symbol_around ps argStrs of SOME r => r | NONE => plain ())
+            (SOME (Around ps), _) => (case symbol_around (List.map (notation_piece s) ps) argStrs of SOME r => r | NONE => plain ())
           | (SOME (Between g), [a1, a2]) => "(" ^ a1 ^ g ^ a2 ^ ")"
           | _ => plain ()
       end
@@ -1375,6 +1384,7 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
          (TyVariable_id (v, ty)), f))
        )
       ) =>
+      PrintOccurrence.binding v (fn declare =>
 let
     val  vty = (TyVariable_id (v, ty))
     val  vty3 = anotherexpr vty
@@ -1384,20 +1394,22 @@ in
       parenf (flag andalso (innerflag)) (
           sFora
         ^ ""
-        ^ (DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty)
+        ^ (declare (fn () => DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty))
         ^ quacomma
         ^ (Truth.Expression.dStr (innerflagon (flagoff new_dsz)) f)
       )
-end
+end)
+
     | TpExis (
        Fm_TyBound_id (
          TyBound_id ( (vty, f))
        )
       ) =>
+      PrintOccurrence.binding (case vty of TyVariable_id (v, _) => v) (fn declare =>
       parenf (flag andalso ((innerflag) )) (
           sExis
         ^ ""
-        ^ (DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty)
+        ^ (declare (fn () => DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty))
         ^ quacomma
         ^ (
           Truth.Expression.dStr 
@@ -1407,18 +1419,19 @@ end
           f
           
           )
-      )
+      ))
 
 
     (* [WHY] D11 option 2: a defined formula binder, printed like the quantifiers with the glyph
        of libs/notation.ML (binder_notation). *)
     | TpBinder (s, Fm_TyBound_id (TyBound_id (vty, f))) =>
+      PrintOccurrence.binding (case vty of TyVariable_id (v, _) => v) (fn declare =>
       parenf (flag andalso innerflag) (
           binder_notation_of s
-        ^ (DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty)
+        ^ (declare (fn () => DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty))
         ^ quacomma
         ^ (Truth.Expression.dStr (innerflagon (flagoff (addbind (anotherexpr vty) dsz))) f)
-      )
+      ))
 
 (*****)
     | TpIn (t1,t2) =>
@@ -1497,12 +1510,12 @@ end
               (true, [a1, a2]) => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb s ^ " " ^ a2)
             | (true, [a1]) => parenf innerflag (a1 ^ " " ^ Colorise_Pred_Symb s)
             | (_, []) => Colorise_Pred_Symb s
-            | _ => Colorise_Pred_Symb s ^ "(" ^ String.concatWith "," argStrs ^ ")"
+            | _ => Colorise_Pred_Symb (PrintOccurrence.token (PrintOccurrence.Symbol s) s) ^ PrintOccurrence.token (PrintOccurrence.Symbol s) "(" ^ String.concatWith "," argStrs ^ PrintOccurrence.token (PrintOccurrence.Symbol s) ")"
       in
         (* [WHY] D3: the look of a defined predicate comes from libs/notation.ML. *)
         case (symbol_notation_of s, argStrs) of
             (SOME (Between g), [a1, a2]) => parenf innerflag (a1 ^ g ^ a2)
-          | (SOME (Around ps), _) => (case symbol_around ps argStrs of SOME r => r | NONE => plain ())
+          | (SOME (Around ps), _) => (case symbol_around (List.map (notation_piece s) ps) argStrs of SOME r => r | NONE => plain ())
           | _ => plain ()
       end
   end

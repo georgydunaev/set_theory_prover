@@ -78,8 +78,32 @@ struct
        fn () => free vx (mk vy (inF x y)) andalso not (free vy (mk vy (inF x y))))
   ]
 
+  (* All these occurrences print as V. Only four come from the constant Sets. *)
+  fun printedScopes () =
+    let open PrintOccurrence
+        val v = GlobVar.vV
+        val body = inF (CEVar v) CSets
+        fun bind f = Fora (TyVariable_id (v, TClass)) f
+        val formula = And body (bind (And body (And (bind body) body)))
+        val marks = ref []
+        val saved = !writer
+        fun record role spelling =
+          (if spelling = "V" then marks := role :: !marks else (); spelling)
+        val _ = writer := SOME record
+        val _ = (Truth.Expression.dStr dStr_init formula before writer := saved)
+                handle e => (writer := saved; raise e)
+        val variables = List.filter (fn Symbol _ => false | _ => true) (List.rev (!marks))
+        val constants = List.filter (fn Symbol "Sets" => true | _ => false) (!marks)
+    in List.length constants = 4 andalso
+       (case variables of
+          [Free, Declaration outer, Bound first, Declaration inner, Bound second, Bound last] =>
+            outer <> inner andalso first = outer andalso last = outer andalso second = inner
+        | _ => false)
+    end
+
   (* the value position of ESubst/ELet is outside the binder *)
   val extra = [
+    ("printed V respects shadowing and the universal-class constructor", printedScopes),
     ("explicit substitution: the value is substituted",
        fn () => case subst vx z (ESubst (inF y y, lo x, vy)) of
                   SOME r => r = ESubst (inF y y, lo z, vy)

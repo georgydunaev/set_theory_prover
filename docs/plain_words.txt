@@ -313,10 +313,10 @@ A limit ordinal is a nonzero ordinal that contains, with every element B, also B
 U is closed under indexed unions when the union of values f(i), for i in an index set in U, is again in U.
 
 @ def_von_neumann_stage_laws | 3.81
-The laws of the cumulative hierarchy: stage ∅ is empty, the next stage is the power set, and at limits one takes unions.
+For a candidate class V, VStageLaws(V) says that V(∅) is empty, successor stages take power sets, and limit stages take unions of earlier stages. It also requires every ordinal to be zero, a successor, or a limit.
 
 @ def_von_neumann_stage_graph | 3.82
-The graph of the stages V(α) of the cumulative hierarchy, given by its laws.
+An object belongs to VStageGraph exactly when it belongs to every class-function V satisfying VStageLaws(V).
 
 @ def_set_rank_laws | 3.83
 The laws of the rank function: the rank of a set is an ordinal, determined by the ranks of its elements.
@@ -460,7 +460,7 @@ Gödel's second incompleteness theorem: if 𝘛 is consistent, it cannot prove i
 If some set has a property, the choice symbol names one such set.
 
 @ rul_in_t | 3.120
-If a statement has been derived in 𝘍 without the reflection rules and without unchecked postulates, then the same statement may be derived in 𝘛.
+Start with a proof in 𝘍 of φ from the hypotheses Γ. If that proof meets the side condition, InT gives you φ in 𝘛 from exactly the same hypotheses. For example, a direct proof of ⊤ in 𝘍 passes. Applying Omnis and then Credo to that proof returns the same statement, but InT rejects the longer proof because it uses reflection.
 
 @ def_description_binder | 3.121
 If exactly one class has a property, the description symbol names it; otherwise it names the empty class.

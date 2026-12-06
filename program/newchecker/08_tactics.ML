@@ -670,11 +670,16 @@ datatype SideCond =
    outlines, JSON), not only in a comment.
    CondFm: a schematic side condition written as a formula of the metalanguage over the
    metavariables of the entry (e.g. not Ctx.IFV(x, Gamma)); it is decided only for an instance.
-   DerivedWithout: the derivation of the premise uses none of the named rules; the kernel checks
+   TransferableProof: InT requires a transferable derivation of its premise; the kernel checks
    it on the proof itself (07_theorems.ML, InT_guard), not on the displayed schema. *)
 | CondFm   of Truth.Expression
-| DerivedWithout of string list
+| TransferableProof
 ;
+
+fun transfer_condition reference =
+  "The supplied proof uses neither " ^ reference ("rul_omnis", "Omnis (3.101)") ^
+  " nor " ^ reference ("rul_soundness_of_full_theory", "Credo (3.72)") ^
+  " and cites no unchecked postulate at any step.";
 
 fun sideconbrackets s = (Colorise (ref Color_Off) s);
 
@@ -808,7 +813,7 @@ in
   |  varIsOf tupl2 =>  varIsOf_fu tupl2
   | termIsOf tupl2 => termIsOf_fu tupl2
   | CondFm f => Truth.Expression.dStr dStr_init f
-  | DerivedWithout rules => "premise derived without " ^ String.concatWith ", " rules
+  | TransferableProof => transfer_condition (fn (_, label) => label)
 end
 );
 
@@ -877,10 +882,10 @@ fun SideCond_eval (sc : SideCond) : bool =
   | NFV tupl3 => NFV_eval tupl3
   | varIsOf tupl2 => varIsOf_eval tupl2
   | termIsOf tupl2 => termIsOf_eval tupl2
-  (* [WHY] Neither is decidable on the schema: CondFm only for an instance, DerivedWithout only
+  (* [WHY] Neither is decidable on the schema: CondFm only for an instance, TransferableProof only
      on a proof (by the kernel). Undecided counts as not satisfied. *)
   | CondFm _ => false
-  | DerivedWithout _ => false;
+  | TransferableProof => false;
 
 fun SideCond_eval_all (scl : SideCond list) : bool =
   List.all SideCond_eval scl;

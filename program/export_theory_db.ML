@@ -78,6 +78,11 @@ val _ = print "[STP EXPORT] Stage 2: Exporting MKTD2-framework / MKTD2-system (M
 val _ = print "[STP EXPORT] ================================================================\n";
 use "nbg_html_generator.ML";
 
+(* Inspect the actual links after both outlines and their targets exist. *)
+val _ = if OS.Process.isSuccess (OS.Process.system
+  ("python3 ../tools/check_notation_links.py " ^ kernelGateShellQuote (OS.Path.dir kernelPassDestination)))
+  then () else raise Fail "Generated notation links failed validation";
+
 val _ = reportCommand ("record-reports " ^ kernelGateShellQuote reportStart ^ " " ^
                        kernelGateShellQuote (OS.Path.dir kernelPassDestination));
 val _ = OS.FileSys.remove reportStart;
