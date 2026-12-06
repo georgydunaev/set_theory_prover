@@ -1,0 +1,28 @@
+"""Integration check for publication from registration alone; uses a scratch export."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main():
+    source = (ROOT / "program/html_generator.ML").read_text()
+    source = source.replace('use "newchecker.ML";', 'use "newchecker.ML";\nuse "../tests/sml_slices/symbol_reference_fixture.ML";', 1)
+    with tempfile.TemporaryDirectory() as tmp:
+        script = Path(tmp) / "fixture.ML"
+        script.write_text(source)
+        env = dict(os.environ, OBELISK_GEN_DIR=tmp)
+        subprocess.run(["poly", "-q", "--maxheap", "2300", "--use", str(script)],
+                       cwd=ROOT / "program", stdin=subprocess.DEVNULL, env=env, check=True)
+        for stem, label in [("constant", "FixtureZero"), ("function", "FixtureFunction"),
+                            ("predicate", "FixturePredicate"), ("binder", "FixtureBinder")]:
+            name = f"def_fixture_{stem}.html"
+            source = (Path(tmp) / "proofs" / name).read_text()
+            assert f'href="../proofs/{name}" class="sym-link">{label}</a>' in source, name
+        assert not (Path(tmp) / "proofs/def_fixture_alternate.html").exists()
+
+
+if __name__ == "__main__":
+    main()

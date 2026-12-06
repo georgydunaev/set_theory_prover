@@ -2449,12 +2449,18 @@ val primitive_symbol_pages = let open PrintOccurrence in
    (ClassBinder,"Description",1,"iota-binder")]
 end;
 
+fun registered_reference name =
+  if String.isPrefix "def_" name andalso List.all (fn c => Char.isAlphaNum c orelse c = #"_") (String.explode name)
+     orelse List.exists (fn (id,_) => id=name) entry_registry
+  then entry_proof_page name
+  else entry_proof_page ("definition-" ^ String.concatWith "-" (map (Int.toString o Char.ord) (String.explode name)));
+
 val observed_symbols = ref ([] : (PrintOccurrence.symbol * string) list);
 fun reference_page (key as (kind,s,n)) =
   case List.find (fn (k,a,b,_) => (k,a,b) = key) primitive_symbol_pages of
       SOME (_,_,_,slug) => "symbols/" ^ slug ^ ".html"
     | NONE => (case List.find (fn (registered,_) => registered = key) symbol_definitions of
-          SOME (_,name) => entry_proof_page name
+          SOME (_,name) => registered_reference name
         | NONE => (case lookup_word_symbol s of SOME (href,_,_) => href
             | NONE =>
                 let val file = "symbol_" ^ string_to_slug (symbol_kind_name kind) ^ "_" ^
@@ -2939,13 +2945,19 @@ fun write_symbol_references () =
     fun registered (key,name) =
       if List.exists (fn (id,_) => id=name) entry_registry then ()
       else if KernelDefinitions.is_binder_definition name then
-        page key (entry_proof_page name) "Registered binder definition." (SOME (KernelDefinitions.binder_canonical_formula name))
+        page key (registered_reference name) "Registered binder definition." (SOME (KernelDefinitions.binder_canonical_formula name))
       else let val cert = KernelDefinitions.lookup_cert name
                val status = case KernelDefinitions.def_unchecked_assumption cert of
                    NONE => "Checked definition." | SOME dep => "Assumes " ^ html_escape dep ^ "."
-           in page key (entry_proof_page name) status (SOME (KernelDefinitions.def_formula cert)) end
+           in page key (registered_reference name) status (SOME (KernelDefinitions.def_formula cert)) end
     val _ = List.app registered symbol_definitions
-  in List.app (fn (key,path) => page key path "This symbol has no registered defining formula." NONE) (!observed_symbols) end;
+    val _ = List.app (fn (key,path) => page key path "This symbol has no registered defining formula." NONE) (!observed_symbols)
+    fun item (key as (kind,s,_),name) =
+      htLi (htAA [htAttr "href" ("../" ^ registered_reference name)] (html_escape s) ^
+            " (" ^ symbol_kind_name kind ^ ")")
+  in write_both "proofs/defined_symbols.html" (make_html_header ("Defined symbols",
+       "Definitions and binders registered in MKTD1.", "../", false) ^
+       htUl (String.concat (map item symbol_definitions)) ^ html_footer_sub) end;
 
 fun prune_unwritten_in dir =
   let
@@ -3564,7 +3576,7 @@ val _ =
     fun index_sections es =
       List.foldl (fn (e, acc) =>
         let val ((sid, stitle, _), item) = index_item e in add_item (sid, stitle) item acc end) [] es
-    val proofs_idx_body = String.concat (List.map (fn (sid, stitle, items) =>
+    val proofs_idx_body = htP (htAA [htAttr "href" "defined_symbols.html"] "Defined symbols") ^ String.concat (List.map (fn (sid, stitle, items) =>
         "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" sid]
           ("\n    " ^ htH2 (stitle ^ " " ^ htAA [htAttr "href" ("../sections/" ^ sid ^ ".html")] "(with formulas)") ^
            "\n    " ^ htUlA [htAttr "class" "entry-index"] ("\n" ^ String.concat (List.rev items) ^ "    ") ^ "\n  ") ^ "\n")
