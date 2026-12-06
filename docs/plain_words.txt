@@ -497,3 +497,21 @@ An operation with values in the indicated fibres on a set of indices is represen
 
 @ thm_empty_recursion_approximation | 3.132
 For every generator the empty graph is a recursion approximation and has empty domain.
+
+@ def_m_paths | 3.133
+An address is a finite list. The empty word is an address and a letter can be prepended to an address.
+
+@ def_m_tail | 3.134
+The subtree at a first letter keeps the labels of paths beginning with that letter and removes the letter from their addresses.
+
+@ def_m_invariant | 3.135
+Every tree in the collection is a functional graph on finite addresses with an admissible root. Each nonempty address starts with an enabled branch, and every enabled subtree belongs to the collection.
+
+@ def_m_type | 3.136
+An M-tree belongs to some collection satisfying the observation invariant for this branch family.
+
+@ thm_m_root | 3.137
+Reading an M-tree at the empty address gives a label in the domain of the branch family.
+
+@ thm_m_branch | 3.138
+If a branch index belongs to the fibre at the root of an M-tree, restricting to that branch gives another M-tree for the same family.
