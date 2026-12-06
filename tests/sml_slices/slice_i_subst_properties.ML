@@ -92,8 +92,8 @@ struct
         val _ = writer := SOME record
         val _ = (Truth.Expression.dStr dStr_init formula before writer := saved)
                 handle e => (writer := saved; raise e)
-        val variables = List.filter (fn Symbol _ => false | _ => true) (List.rev (!marks))
-        val constants = List.filter (fn Symbol "Sets" => true | _ => false) (!marks)
+        val variables = List.filter (fn Named _ => false | _ => true) (List.rev (!marks))
+        val constants = List.filter (fn Named (Operator,"Sets",0) => true | _ => false) (!marks)
     in List.length constants = 4 andalso
        (case variables of
           [Free, Declaration outer, Bound first, Declaration inner, Bound second, Bound last] =>
