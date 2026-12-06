@@ -3532,6 +3532,13 @@ val _ =
         ()
       end) all_kernel_entries
     val _ = prune_unwritten_proofs ()
+    (* Constructor notes and links also appear on symbol and section pages.
+       Render them after all MKTD1 HTML is written and stale pages are pruned. *)
+    val quoted_dir = "'" ^ String.translate
+      (fn #"'" => "'\"'\"'" | c => String.str c) generated_out_dir ^ "'"
+    val _ = if OS.Process.isSuccess (OS.Process.system
+      ("python3 ../tools/render_proof_constructors.py " ^ quoted_dir)) then ()
+      else raise Fail "Could not render the MKTD1 proof constructors"
 
     val _ = print ("Successfully generated " ^ total_entry_count_str ^ " verified kernel entries (build-time AST consistency check passed) in generated/\n")
   in

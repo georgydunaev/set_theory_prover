@@ -9,6 +9,8 @@
 \usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem,array}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/generated/#1}{#2}}
+\newcommand{\proofctor}[1]{\modellink{proofs/rule_P#1_prf.html}{\mathsf{#1}}}
+\newcommand{\proofaxiom}[1]{\modellink{proofs/rule_PA#1_prf.html}{A_{#1}}}
 \newcommand{\catalogentry}[1]{\modellink{mktd1_entries.html\#item-#1}{#1}}
 \newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
 
@@ -55,7 +57,7 @@ and rules for deriving those statements. The semantics specifies a class of stru
 and relative to what. An appendix lists where the SML kernel still differs from the reference calculus.
 \end{abstract}
 
-\noindent\modellink{outline_mktd1.html}{MKTD1 theorem outline} \quad \href{https://obeliskproofassistant.github.io/articles/mktd2_model.pdf}{MKTD2 reference calculus}
+\noindent\modellink{outline_mktd1.html}{MKTD1 theorem outline} \quad \modellink{proofs/constructors.html}{Proof constructors} \quad \href{https://obeliskproofassistant.github.io/articles/mktd2_model.pdf}{MKTD2 reference calculus}
 
 \section{Syntax}
 
@@ -90,7 +92,7 @@ There is also a raw object constructor $\mathsf{Dec}_A(t)$ (SML \code{VDec}).
 The signature includes it because the implementation can construct and print
 this node. It records a request to read a class term $t$ as an object of type $A$.
 The annotation supplies no evidence that $t$ encodes such an object.
-Consequently $\mathsf{ForaL}$ and $\mathsf{ExisR}$ reject this constructor as
+Consequently $\proofctor{ForaL}$ and $\proofctor{ExisR}$ reject this constructor as
 a quantifier instance. The calculus gives no law for cancelling $\mathsf{Dec}$
 against $\mathsf{Enc}$ (decision \#8182).
 
@@ -131,7 +133,7 @@ $(\F,[\q{x\in y}]\vdash\q{x\in y})$. If $p{:}\Fm$ is a letter of
 MKTD1, its assignment already supplies a formula tree, so write
 $(\F,[p]\vdash p)$. In both examples the slots have stored sort $\Expr{\Fm}$.
 In a rule schema a metavariable $\varphi$ in a slot abbreviates
-$\q{\varphi}$ for the indicated formula. A rule such as $\mathsf{ImplR}$
+$\q{\varphi}$ for the indicated formula. A rule such as $\proofctor{ImplR}$
 reads a slot back as a formula with $\aq{\cdot}$.
 
 Every binder has the same form: it binds a typed variable $x{:}A$ in a formula, and an untyped
@@ -190,7 +192,7 @@ being object-level is a predicate, checked by an algorithm, not a sort.
 Comprehension, the choice axiom, definitions and quantifier instances accept only object-level
 formulas and terms. Without this restriction the diagonal sentence could be formed: if a sentence
 $G$ with $G\leftrightarrow\neg\Holds(\F,[\,]\vdash\q{G})$ were derivable, then, since $\F$ decides
-every sentence, $\F$ would derive $G$ or $\neg G$, and with $\mathsf{Omnis}$ and $\mathsf{Credo}$
+every sentence, $\F$ would derive $G$ or $\neg G$, and with $\proofctor{Omnis}$ and $\proofctor{Credo}$
 it would be inconsistent. A finer alternative (numbered strata, Tarski's hierarchy of truth
 predicates) was considered and rejected to keep the kernel small (decisions page, ``strata'').
 
@@ -201,24 +203,24 @@ applications.
 \subsection{Logical and structural rules}
 The following rules hold in every theory $T$.
 \begin{mathpar}
-\inferrule{ }{(T,[\varphi]\vdash\varphi)}\ \mathsf{Ident}
+\inferrule{ }{(T,[\varphi]\vdash\varphi)}\ \proofctor{Ident}
 \and
-\inferrule{(T,\Gamma_1\vdash\varphi)\\ (T,\Gamma_2\vdash\psi)}{(T,\Gamma_1,(\Gamma_2\setminus\varphi)\vdash\psi)}\ \mathsf{Cut}
+\inferrule{(T,\Gamma_1\vdash\varphi)\\ (T,\Gamma_2\vdash\psi)}{(T,\Gamma_1,(\Gamma_2\setminus\varphi)\vdash\psi)}\ \proofctor{Cut}
 \and
-\inferrule{(T,\Gamma\vdash\psi)}{(T,\varphi,\Gamma\vdash\psi)}\ \mathsf{Weakening}
+\inferrule{(T,\Gamma\vdash\psi)}{(T,\varphi,\Gamma\vdash\psi)}\ \proofctor{Weakening}
 \and
-\inferrule{(T,\Gamma\vdash\varphi[o/x])}{(T,\Gamma\vdash\exists(x{:}A_o).\varphi)}\ \mathsf{ExisR}
+\inferrule{(T,\Gamma\vdash\varphi[o/x])}{(T,\Gamma\vdash\exists(x{:}A_o).\varphi)}\ \proofctor{ExisR}
 \and
-\inferrule{(T,\varphi[o/x],\Gamma\vdash\psi)}{(T,\forall(x{:}A_o).\varphi,\Gamma\vdash\psi)}\ \mathsf{ForaL}
+\inferrule{(T,\varphi[o/x],\Gamma\vdash\psi)}{(T,\forall(x{:}A_o).\varphi,\Gamma\vdash\psi)}\ \proofctor{ForaL}
 \and
-\inferrule{(T,\Gamma\vdash\varphi[y/x])\\ y\notin\mathrm{FV}(\Gamma,\forall(x{:}A).\varphi)}{(T,\Gamma\vdash\forall(x{:}A).\varphi)}\ \mathsf{ForaR}
+\inferrule{(T,\Gamma\vdash\varphi[y/x])\\ y\notin\mathrm{FV}(\Gamma,\forall(x{:}A).\varphi)}{(T,\Gamma\vdash\forall(x{:}A).\varphi)}\ \proofctor{ForaR}
 \end{mathpar}
 Here $A_o$ is the type of the object $o$. Further: the propositional sequent rules
-($\mathsf{ImplL/R}$, $\mathsf{AndR}$, $\mathsf{And1L/2L}$, $\mathsf{Or1R/2R}$, $\mathsf{OrL}$,
-$\mathsf{NegL/R}$, $\mathsf{ExisL}$, $\mathsf{MP}$), the structural rules $\mathsf{Weak}$ and
+($\proofctor{ImplL}/\proofctor{ImplR}$, $\proofctor{AndR}$, $\proofctor{And1L}/\proofctor{And2L}$, $\proofctor{Or1R}/\proofctor{Or2R}$, $\proofctor{OrL}$,
+$\proofctor{NegL}/\proofctor{NegR}$, $\proofctor{ExisL}$, $\proofctor{MP}$), the structural rules $\proofctor{Weak}$ and
 $\modellink{proofs/rule_in_context.html}{\mathsf{InCtx}}$ (add a list of hypotheses in front or at the end), and the logical axioms:
-$A_1$--$A_{13}$ (a Hilbert basis of classical propositional logic, $A_{12}$ excluded middle,
-$A_{13}=\top$) and $A_0$, the domain of classes is not empty.
+$\proofaxiom{1}$--$\proofaxiom{13}$ (a Hilbert basis of classical propositional logic, $\proofaxiom{12}$ excluded middle,
+$\proofaxiom{13}=\top$) and $\proofaxiom{0}$, the domain of classes is not empty.
 
 \subsection{Axioms of the base theory $\T$}\label{sec:axioms}
 The following axioms hold in $\T$ (and therefore in $\F$, Section~\ref{sec:reflection}). The
@@ -250,7 +252,7 @@ $\sigma$, $\zeta$ & the substitution and let axioms of Section~1.3 (eliminable n
 \multicolumn{2}{@{}l}{\emph{Definitions (counted as core; conservative, Section~\ref{sec:conservativity})}}\\
 definitions & $\forall\vec v\,(P(\vec v)\leftrightarrow\delta_P)$ and $\forall\vec v\,\forall y\,(y\in f(\vec v)\leftrightarrow\delta_f)$, $\delta$ object-level\\
 binder definitions & $Bx.\varphi\leftrightarrow\delta_B[\varphi/P]$ and $Cx.\varphi=\delta_C[\varphi/P]$, $\varphi$ object-level (below)\\
-conditional & $(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)=c(\varphi,A,B)$, $\varphi,A,B$ object-level (rule $\mathsf{IfDef}$; below)\\
+conditional & $(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)=c(\varphi,A,B)$, $\varphi,A,B$ object-level (rule $\proofctor{IfDef}$; below)\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -264,7 +266,7 @@ which occurs only as $P$ itself under a binder of $x$, or as $P[t/x]$. Its insta
 $\varphi$, written $\delta[\varphi/P]$, replaces $P$ by $\varphi$ and $P[t/x]$ by
 $\varphi[t/x]$; the $x$ of $\varphi$ is bound by the binder of $x$ at that place, and no other
 variable of $\varphi$ may be captured (the auxiliary bound variables of $\delta$ are renamed
-instead). One rule, $\mathsf{BinderDef}$, gives every instance. Each definition is meant to be
+instead). One rule, $\proofctor{BinderDef}$, gives every instance. Each definition is meant to be
 conservative, because replacing $Bx.\varphi$ by $\delta_B[\varphi/P]$ from the inside out removes $B$. The definitions
 of the catalogue are
 \begin{align*}
@@ -305,13 +307,13 @@ $\mathsf{Bool}=\{\top,\bot\}$, so \catalogentry{3.23} is the pair of laws for $\
 2026-12-05, \sourcefile{program/types/type_conditionals.ML}{types/type\_conditionals.ML}).
 
 The kernel follows this exactly (decided 2026-12-04, former departure D12). Its rule
-$\mathsf{IfDef}$ gives $(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)=c(\varphi,A,B)$
+$\proofctor{IfDef}$ gives $(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else}\ B)=c(\varphi,A,B)$
 for object-level $\varphi,A,B$ and a fresh $x$; it is a definition and counts as core. The
 library derives the two laws from it by the proof above
 (\sourcefile{program/types/conditional_from_comprehension.ML}{types/conditional\_from\_comprehension.ML}), and every library proof uses these derived
-laws. The former axioms $\mathsf{IfTrueAx}$ and $\mathsf{IfFalseAx}$ stay in the kernel, used by
+laws. The former axioms $\proofctor{IfTrueAx}$ and $\proofctor{IfFalseAx}$ stay in the kernel, used by
 no proof (kernel axioms are not deleted). The lemma is thus checked by the kernel; that
-$\mathsf{IfDef}$, like every definition, adds nothing new is the general argument about
+$\proofctor{IfDef}$, like every definition, adds nothing new is the general argument about
 definitions, Section~\ref{sec:conservativity}.
 
 Some statements are postulated without a kernel derivation and are marked so on every entry that
@@ -325,12 +327,12 @@ to $\F$:
 \begin{mathpar}
 \inferrule{(\T,\Gamma\vdash\varphi)}{(\F,\Gamma\vdash\varphi)}\ \mathsf{Ext}
 \and
-\inferrule{(W,\Gamma\vdash\varphi)}{(\F,[\,]\vdash\Holds(W,\Gamma\vdash\varphi))}\ \mathsf{Omnis}
+\inferrule{(W,\Gamma\vdash\varphi)}{(\F,[\,]\vdash\Holds(W,\Gamma\vdash\varphi))}\ \proofctor{Omnis}
 \and
-\inferrule{(\F,[\,]\vdash\Holds(S))}{S}\ \mathsf{Credo}
+\inferrule{(\F,[\,]\vdash\Holds(S))}{S}\ \proofctor{Credo}
 \end{mathpar}
-$\mathsf{Ext}$ says that $\F$ extends $\T$. $\mathsf{Omnis}$ records a derivation as a theorem of
-$\F$ about it; $\mathsf{Credo}$ (\catalogentry{3.72}) is its converse. No axiom is stated in $\W$ or $\E$: there
+$\mathsf{Ext}$ says that $\F$ extends $\T$. $\proofctor{Omnis}$ records a derivation as a theorem of
+$\F$ about it; $\proofctor{Credo}$ (\catalogentry{3.72}) is its converse. No axiom is stated in $\W$ or $\E$: there
 only the logical and structural rules apply.
 
 \subsection{Dual pairs}
@@ -343,7 +345,7 @@ up / in & down / out & law\\
 \midrule
 quotation $\q{e}$ & antiquotation $\aq{u}$ & $\aq{\q{e}}=e$\\
 $\mathsf{Enc}:\Obj\to\Class$ & $\mathsf{Dec}:\Class\times\Ty\to\Obj$ & no inverse law; $A$ is an unchecked annotation\\
-$\mathsf{Omnis}$: derivation $\to$ $\Holds$ & $\mathsf{Credo}$: $\Holds\to$ statement & reflection\\
+$\proofctor{Omnis}$: derivation $\to$ $\Holds$ & $\proofctor{Credo}$: $\Holds\to$ statement & reflection\\
 comprehension $\{x\mid\varphi\}$ & membership $t\in\cdot$ & $t\in\{x\mid\varphi\}\leftrightarrow t\set\wedge\varphi[t/x]$\\
 $\varepsilon x.\varphi$ (term binder) & $\exists x.\varphi$ (formula binder) & $\exists x\,(x\set\wedge\varphi)\to\varepsilon x.\varphi\in\{x\mid\varphi\}$\\
 $\mathsf{small}:\STy\to\Ty$ & --- & set-sized types are types\\
@@ -387,8 +389,8 @@ to replace a free occurrence inside a quotation (D1 and \#8194).
 and conclusion slots under $\rho$. This gives a list of formula trees
 $\gamma_1,\ldots,\gamma_n$ and a conclusion tree $\varphi$. For $T=\T$,
 $\Holds$ asks whether there is a derivation of $\varphi$ from those
-hypotheses in the calculus of $\T$ without $\mathsf{Omnis}$ and
-$\mathsf{Credo}$. For $T=\F$, it asks whether every admissible assignment
+hypotheses in the calculus of $\T$ without $\proofctor{Omnis}$ and
+$\proofctor{Credo}$. For $T=\F$, it asks whether every admissible assignment
 that makes all the $\gamma_i$ true also makes $\varphi$ true. These cases
 use external derivability and truth in $M$, respectively. Statements about
 the parameters $\W$ and $\E$ are read for each theory in their place.
@@ -415,7 +417,7 @@ variable still receives $0$ or $1$. A grammar metavariable $\varphi$ can
 range over reflective formulas as well: R constrains assignments to letters
 of the language. In particular a literal quotation may contain $\Holds$.
 
-To instantiate a syntax variable in $\mathsf{ForaL}$ or $\mathsf{ExisR}$,
+To instantiate a syntax variable in $\proofctor{ForaL}$ or $\proofctor{ExisR}$,
 its instance must supply a value allowed by R. The kernel checks class-term
 and context instances at these two rules (\hyperref[par:r-guards]{implementation details}). The restrictions on bindings and computed syntax in the following
 construction are hypotheses of the model argument. Whether all kernel uses
@@ -535,26 +537,26 @@ the rules is open.
 
 \emph{Soundness of the reflective rules in the admissible fragment} (the full induction is
 Section~\ref{sec:soundness-refl}; in short:) First the non-reflective induction for derivations without
-$\mathsf{Omnis}$ and $\mathsf{Credo}$: every $\T$-derivable statement is valid. Then the full
-induction: $\mathsf{Omnis}$ from a derivation of $(\F,\Gamma\vdash\varphi)$ gives
+$\proofctor{Omnis}$ and $\proofctor{Credo}$: every $\T$-derivable statement is valid. Then the full
+induction: $\proofctor{Omnis}$ from a derivation of $(\F,\Gamma\vdash\varphi)$ gives
 $\Holds(\F,\Gamma\vdash\varphi)=1$ by the induction hypothesis (validity is the $\Holds(\F)$
 clause), and from a derivation of $(\T,\Gamma\vdash\varphi)$ gives $\Holds(\T,\cdot)=1$ by the
-derivation itself; $\mathsf{Credo}$ takes $\Holds(S)=1$ to the validity of $S$, for $S$ about
+derivation itself; $\proofctor{Credo}$ takes $\Holds(S)=1$ to the validity of $S$, for $S$ about
 $\F$ by the clause and for $S$ about $\T$ by the first induction. The quantifier cases need R
 exactly where they assign the value of an instance to a syntax variable.
 
 \emph{The postulated schemata under R.} Statements about the parameters $\W$ and $\E$ are read
 with $\T$ or $\F$ in their place. Two facts about $\T$ are used. (i) $\T$-derivations use no rule
-or axiom that inspects $\Holds(\T,\cdot)$ (axioms and definitions are object-level; $\mathsf{Omnis}$,
-$\mathsf{Credo}$ and the general definitions belong to $\F$), so they are sound in every
+or axiom that inspects $\Holds(\T,\cdot)$ (axioms and definitions are object-level; $\proofctor{Omnis}$,
+$\proofctor{Credo}$ and the general definitions belong to $\F$), so they are sound in every
 structure that agrees with $M$ except that $\Holds(\T,\cdot)$ is an arbitrary predicate on
 statements. (ii) Replacing every node $\Holds(\T,\cdot)$ by $\top$ commutes with substitution,
 because the replacement does not look at the argument; so it maps $\T$-derivations to
 $\T$-derivations, and leaves object-level formulas unchanged.
 \begin{itemize}[nosep]
 \item \catalogentry{4.01} (instantiation) and \catalogentry{4.02} (generalisation) hold for $\W\in\{\T,\F\}$: for $\F$ by the
- substitution lemma and the eigenvariable argument, for $\T$ because $\mathsf{ForaL}$ with
- $\sigma$, and $\mathsf{ForaR}$ under the stated freshness condition, derive the instances (the
+ substitution lemma and the eigenvariable argument, for $\T$ because $\proofctor{ForaL}$ with
+ $\sigma$, and $\proofctor{ForaR}$ under the stated freshness condition, derive the instances (the
  formula variable ranges over object-level trees by R).
 \item \catalogentry{4.03} (co-necessitation) holds under R, by the clause for $\Holds(\F,\cdot)$: by the reading
  of quotation above, $\Gamma$ and $\varphi$ inside the quotation of the antecedent denote their
@@ -573,16 +575,16 @@ $\T$-derivations, and leaves object-level formulas unchanged.
  has no derivability conditions for $\Holds(\T,\cdot)$ (item 1).
 \item \catalogentry{4.06} (class comprehension as a schema about $\T$) holds: for an object-level $\varphi$ and an
  object-level class term $k$ (by R) with $\mathsf{FFI}(k,x,\varphi)$, $\T$ derives the quoted
- instance by $\mathsf{ComprAx}$, $\mathsf{ForaR}$ and $\mathsf{ForaL}$ with the class term $k$ (object-level, so the guard accepts it), and
+ instance by $\proofctor{ComprAx}$, $\proofctor{ForaR}$ and $\proofctor{ForaL}$ with the class term $k$ (object-level, so the guard accepts it), and
  $\sigma$ identifies $\varphi\llparenthesis k/x\rrparenthesis$ with $\varphi[k/x]$. Its statement uses no
- $\mathsf{Dec}$ (an earlier version of this article said it did). The object-level conditional equation is supplied by the checked rule $\mathsf{IfDef}$.
+ $\mathsf{Dec}$ (an earlier version of this article said it did). The object-level conditional equation is supplied by the checked rule $\proofctor{IfDef}$.
  Entry \catalogentry{3.22} postulates a reflective schema about that equation.
 \end{itemize}
 
 \phantomsection\label{par:r-guards}\emph{Implementation.} \code{quant\_inst\_guard} in \sourcefile{program/newchecker/07_theorems.ML}{newchecker/07\_theorems.ML} enforces
 R for instances of class-term variables (\code{VClass\_Expression}): the instance must be a
 variable or a quotation of an object-level class term (added 2026-12-05; every full load and site export since includes it). Formula variables need no
-check: $\mathsf{ForaL}$ and $\mathsf{ExisR}$ give the quantified variable the sort of the instance,
+check: $\proofctor{ForaL}$ and $\proofctor{ExisR}$ give the quantified variable the sort of the instance,
 and no instance has sort $\Fm$ (the instances are classes, class terms, small objects such as
 contexts and names, and truth values of sort $\mathsf{Bool}$, which need no restriction), so a
 quantifier over $\Fm$ is never instantiated by these rules. A context is a list of formula codes, so a context variable is a syntax variable as well: an
@@ -591,7 +593,7 @@ formulas (same function, 2026-12-05). Regression tests:
 \sourcefile{tests/sml_slices/slice_l_soundness_report.ML}{tests/sml\_slices/slice\_l\_soundness\_report.ML}.
 
 The guards just described check quantifier instances. The kernel's
-$\mathsf{SigmaAx}$/$\mathsf{ZetaAx}$ interfaces take class-term replacements;
+$\proofctor{SigmaAx}$/$\proofctor{ZetaAx}$ interfaces take class-term replacements;
 object-level classification is recorded by the checks in
 \sourcefile{program/newchecker/07_theorems.ML}{newchecker/07\_theorems.ML}. These facts do not constitute a recursive
 admissibility check for every raw let, substitution or syntax-valued evaluation.
@@ -608,7 +610,7 @@ such structures remain proof obligations below.
 \paragraph{Why $\F$ must be the theory of a structure.} Consistency of $\T$ alone is not enough.
 By G\"odel's second theorem $\T+\neg\mathrm{Con}(\T)$ is consistent, so some consistent complete
 extension of $\T$ contains $\Holds(\T,[\,]\vdash\bot)$; if $\F$ were that extension,
-$\mathsf{Credo}$ would derive $(\T,[\,]\vdash\bot)$. In an admissible structure $\Holds$ has its
+$\proofctor{Credo}$ would derive $(\T,[\,]\vdash\bot)$. In an admissible structure $\Holds$ has its
 literal reading, so $\F$ contains $\Holds(\T,[\,]\vdash\bot)$ only if $\T$ really derives $\bot$.
 
 \subsection{What is proved, and relative to what}\label{sec:relative}
@@ -617,7 +619,7 @@ literal reading, so $\F$ contains $\Holds(\T,[\,]\vdash\bot)$ only if $\T$ reall
 admissible fragment under restriction R in Section~\ref{sec:soundness-refl}; quantifier-instance guards are implemented, but closure of all kernel expressions under the fragment restrictions remains open; definitions are conservative by Section~\ref{sec:conservativity}).} Every derivation staying in the stated admissible fragment is valid in every such
 structure. The proof is an induction on derivations in an ordinary metatheory (ZFC is enough).
 Two cases are immediate from the definitions: a derivation in $\T$ is, by part 4, exactly what
-makes a statement about $\T$ hold; and $\mathsf{Omnis}$ and $\mathsf{Credo}$ are sound by the
+makes a statement about $\T$ hold; and $\proofctor{Omnis}$ and $\proofctor{Credo}$ are sound by the
 literal reading of $\Holds$. The postulated schemata \catalogentry{4.01}--\catalogentry{4.05} and the statements \catalogentry{5.01} and \catalogentry{5.02}
 hold under that reading, and so does \catalogentry{4.06} (Section~\ref{sec:semantics}, ``The postulated
 schemata under R''). \catalogentry{5.01} and \catalogentry{5.02} are stated in $\F$: they say that L\"ob's and G\"odel's theorems hold for
@@ -681,11 +683,11 @@ $|V_\kappa|=\kappa$. One line per row of the table of Section~\ref{sec:axioms}:
 \item \emph{Binder definitions}: the same, for $\exists^{\le1}$, $\exists!$ and $\iota$. $\iota$
  then denotes the class of $\mathsf{def_description}$, which is the clause of part~2 of the
  definition of admissible structures.
-\item \emph{Conditional} ($\mathsf{IfDef}$): the conditional denotes the value of $A$ if $\varphi$
+\item \emph{Conditional} ($\proofctor{IfDef}$): the conditional denotes the value of $A$ if $\varphi$
  is true and of $B$ otherwise, and so does $c(\varphi,A,B)$, by the lemma of
  Section~\ref{sec:axioms}, whose proof uses only comprehension and extensionality.
-\item \emph{Logical axioms}: $A_1$--$A_{13}$ are propositional tautologies, true under the
- two-valued reading; $A_0$ holds because $\mathcal P(V_\kappa)$ is not empty.
+\item \emph{Logical axioms}: $\proofaxiom{1}$--$\proofaxiom{13}$ are propositional tautologies, true under the
+ two-valued reading; $\proofaxiom{0}$ holds because $\mathcal P(V_\kappa)$ is not empty.
 \end{itemize}
 No row needs a further hypothesis. Limitation of size and the universe rows use that $\kappa$
 (or $\mu$) is regular and a strong limit; the Tarski row also needs the inaccessibles below
@@ -718,8 +720,8 @@ object-level formulas, $\Gamma=[\q{\gamma_1},\dots,\q{\gamma_n}]$ and $u=\q{\var
 $\sem{\varphi}_\rho=1$. We show: every rule below takes valid premises to a valid conclusion,
 and every axiom instance is valid. By induction on derivations, every derivation that uses only
 these rules ends in a valid statement. The theory $T$ plays no role in these cases. The rules are
-those of the proof constructors in \sourcefile{program/types/typetheory.ML}{program/types/typetheory.ML} except $\mathsf{Omnis}$,
-$\mathsf{Credo}$ and the postulated schemata; those are the reflective part (\#8161).
+those of the proof constructors in \sourcefile{program/types/typetheory.ML}{program/types/typetheory.ML} except $\proofctor{Omnis}$,
+$\proofctor{Credo}$ and the postulated schemata; those are the reflective part (\#8161).
 
 \paragraph{Substitution lemma.} If $o$ is free for $x$ in $\varphi$ (no free variable of $o$ is
 captured), then $\sem{\varphi[o/x]}_\rho=\sem{\varphi}_{\rho[x:=\sem{o}_\rho]}$, and likewise for
@@ -743,46 +745,46 @@ $\mathsf{eval}(u)$ for $u$ not a literal quotation. \qed
 
 \paragraph{Cases.}
 \begin{itemize}
-\item $\mathsf{Ident}$, $\modellink{proofs/rule_in_context.html}{\mathsf{InCtx}}$, $\mathsf{Weak}$, $\mathsf{Weakening}$: adding
+\item $\proofctor{Ident}$, $\modellink{proofs/rule_in_context.html}{\mathsf{InCtx}}$, $\proofctor{Weak}$, $\proofctor{Weakening}$: adding
 hypotheses only shrinks the set of assignments to check; $\varphi$ from $[\varphi]$ is trivial.
-\item $\mathsf{Cut}$, $\mathsf{MP}$: if every $\rho$ satisfying $\Gamma_1$ makes $\varphi$ true
+\item $\proofctor{Cut}$, $\proofctor{MP}$: if every $\rho$ satisfying $\Gamma_1$ makes $\varphi$ true
 and every $\rho$ satisfying $\Gamma_2$ makes $\psi$ true, then every $\rho$ satisfying
-$\Gamma_1,\Gamma_2\setminus\varphi$ makes $\psi$ true; $\mathsf{MP}$ is the case
+$\Gamma_1,\Gamma_2\setminus\varphi$ makes $\psi$ true; $\proofctor{MP}$ is the case
 $\varphi\to\psi$.
-\item Propositional rules $\mathsf{ImplL/R}$, $\mathsf{AndR}$, $\mathsf{And1L/2L}$,
-$\mathsf{Or1R/2R}$, $\mathsf{OrL}$, $\mathsf{NegL/R}$: each is the truth table of its
-connective applied pointwise in $\rho$; $\mathsf{NegR}$ uses that $\bot$ is false under every
+\item Propositional rules $\proofctor{ImplL}/\proofctor{ImplR}$, $\proofctor{AndR}$, $\proofctor{And1L}/\proofctor{And2L}$,
+$\proofctor{Or1R}/\proofctor{Or2R}$, $\proofctor{OrL}$, $\proofctor{NegL}/\proofctor{NegR}$: each is the truth table of its
+connective applied pointwise in $\rho$; $\proofctor{NegR}$ uses that $\bot$ is false under every
 $\rho$.
-\item $A_1$--$A_{11}$, $A_{13}$: tautologies, valid under every $\rho$; $A_{12}$ (excluded middle)
-because $\sem{\cdot}_\rho$ is two-valued. $A_0$: $\sem{\Class}$ is not empty.
-\item $\mathsf{ForaL}$, $\mathsf{ExisR}$: by the substitution lemma
+\item $\proofaxiom{1}$--$\proofaxiom{11}$, $\proofaxiom{13}$: tautologies, valid under every $\rho$; $\proofaxiom{12}$ (excluded middle)
+because $\sem{\cdot}_\rho$ is two-valued. $\proofaxiom{0}$: $\sem{\Class}$ is not empty.
+\item $\proofctor{ForaL}$, $\proofctor{ExisR}$: by the substitution lemma
 $\sem{\varphi[o/x]}_\rho=\sem{\varphi}_{\rho[x:=\sem{o}_\rho]}$, and by the typing lemma
 $\sem{o}_\rho$ satisfies the type $A_o$ over which the quantifier ranges (the kernel builds the
 quantifier at exactly $A_o$, \code{typeof va} in \sourcefile{program/newchecker/05_rules.ML}{newchecker/05\_rules.ML}), so
 $\rho[x:=\sem{o}_\rho]$ is again a typed assignment.
-\item $\mathsf{ForaR}$, $\mathsf{ExisL}$: the eigenvariable $y$ is not free in $\Gamma$ or the
+\item $\proofctor{ForaR}$, $\proofctor{ExisL}$: the eigenvariable $y$ is not free in $\Gamma$ or the
 conclusion (checked by the kernel rule), so every $\rho$ satisfying $\Gamma$ can be varied at $y$
 freely among the values of its type. The kernel gives $y$ the sort of the bound variable $x$
 (\code{mk\_tyvar\_large\_obj} in \sourcefile{program/newchecker/05_rules.ML}{newchecker/05\_rules.ML}), so these are exactly the values
 the quantifier ranges over; with the substitution lemma for the variable $y$ the premise gives the
 conclusion for every value of the bound variable.
-\item Axioms of the table ($\mathsf{ComprAx}$, $\mathsf{LeftInSoundAx}$, $\mathsf{RightInSoundAx}$,
-$\mathsf{HeredityAx}$, $\mathsf{PowSetAx}$, $\mathsf{EpsIndAx}$, $\mathsf{SizeLimAx}$,
-$\mathsf{PairSetAx}$, $\mathsf{OmegaSetAx}$, $\mathsf{CardLessOrderAx}$, $\mathsf{VUniverseAx}$,
-$\mathsf{UnionSetAx}$, $\mathsf{TarskiAx}$, $\mathsf{EpsChoiceAx}$, $\mathsf{SigmaAx}$,
-$\mathsf{ZetaAx}$ and their class versions, $\mathsf{IfTrueAx}$, $\mathsf{IfFalseAx}$): valid
+\item Axioms of the table ($\proofctor{ComprAx}$, $\proofctor{LeftInSoundAx}$, $\proofctor{RightInSoundAx}$,
+$\proofctor{HeredityAx}$, $\proofctor{PowSetAx}$, $\proofctor{EpsIndAx}$, $\proofctor{SizeLimAx}$,
+$\proofctor{PairSetAx}$, $\proofctor{OmegaSetAx}$, $\proofctor{CardLessOrderAx}$, $\proofctor{VUniverseAx}$,
+$\proofctor{UnionSetAx}$, $\proofctor{TarskiAx}$, $\proofctor{EpsChoiceAx}$, $\proofctor{SigmaAx}$,
+$\proofctor{ZetaAx}$ and their class versions, $\proofctor{IfTrueAx}$, $\proofctor{IfFalseAx}$): valid
 because an admissible structure makes every axiom of Section~\ref{sec:axioms} true; for the
 structure of item 2 this is checked row by row there.
-$\mathsf{SigmaAx}$/$\mathsf{ZetaAx}$ are the substitution lemma read as equations.
-\item Definition rules $\mathsf{KernelDef}$, $\mathsf{IffDef}$, $\mathsf{BinderDef}$,
-$\mathsf{IfDef}$: a defined symbol denotes, by the clause of its definition, exactly the value of
+$\proofctor{SigmaAx}$/$\proofctor{ZetaAx}$ are the substitution lemma read as equations.
+\item Definition rules $\proofctor{KernelDef}$, $\proofctor{IffDef}$, $\proofctor{BinderDef}$,
+$\proofctor{IfDef}$: a defined symbol denotes, by the clause of its definition, exactly the value of
 its defining body, so the defining equation or equivalence is valid. The kernel checks that the
 body is object-level and closed apart from the parameters, which is what makes this clause
 well-defined.
-\item $\mathsf{InT}$: see Section~\ref{sec:soundness-refl}.
+\item $\proofctor{InT}$: see Section~\ref{sec:soundness-refl}.
 \end{itemize}
 Statements whose slots are letters of sort $\Fm$ or contain $\Holds$, $\mathsf{eval}$,
-$\mathsf{FFI}$, $\mathsf{IFV}$, and the rules $\mathsf{Omnis}$, $\mathsf{Credo}$ and the postulated
+$\mathsf{FFI}$, $\mathsf{IFV}$, and the rules $\proofctor{Omnis}$, $\proofctor{Credo}$ and the postulated
 schemata, are covered in Section~\ref{sec:soundness-refl}, under restriction R.
 
 \subsection{Soundness of the admissible fragment under R}\label{sec:soundness-refl}
@@ -792,8 +794,8 @@ R-assignments $\rho$ (syntax variables, contexts included, receive object-level 
 A statement $(W,\Gamma\vdash u)$ with $W\in\{\T,\F\}$ is \emph{valid} if for every R-assignment
 $\rho$, when every formula of the context that $\Gamma$ denotes has value $1$, the formula that $u$
 denotes has value $1$. By the clause for $\Holds(\F,\cdot)$, $S$ is valid exactly when
-$\Holds(\F,S)$ has value $1$. A derivation is \emph{plain} if it uses no $\mathsf{Omnis}$, no
-$\mathsf{Credo}$ and no unchecked postulate.
+$\Holds(\F,S)$ has value $1$. A derivation is \emph{plain} if it uses no $\proofctor{Omnis}$, no
+$\proofctor{Credo}$ and no unchecked postulate.
 
 \paragraph{Theorem (restricted scope).} Every statement with a derivation
 whose expressions, substitutions, instances and intermediate statements all
@@ -815,38 +817,38 @@ for $\Holds(\T,\cdot)$ consults.
  substitute where the variable is free in a quoted slot. A plain $\T$-derivation uses only rules
  of $\T$, so its conclusion is $\T$-derivable.
 \item $\mathsf{Ext}$: validity does not depend on the theory symbol.
-\item $\mathsf{Omnis}$, premise $(W,\Gamma\vdash\varphi)$ derived, conclusion
+\item $\proofctor{Omnis}$, premise $(W,\Gamma\vdash\varphi)$ derived, conclusion
  $(\F,[\,]\vdash\Holds(W,\Gamma\vdash\varphi))$. For $W=\F$ the premise is valid by the
  induction hypothesis, so the $\Holds(\F)$ clause gives value $1$ under every $\rho$. For $W=\T$
  the formula $\Holds(\T,\cdot)$ has value $1$ when the statement is $\T$-derivable. A derivation of
- a $\T$-statement can contain $\mathsf{Omnis}$ or $\mathsf{Credo}$ only above a $\mathsf{Credo}$
+ a $\T$-statement can contain $\proofctor{Omnis}$ or $\proofctor{Credo}$ only above a $\proofctor{Credo}$
  whose conclusion is that $\T$-statement (the only other rule that turns an $\F$-statement into a
- $\T$-statement is $\mathsf{InT}$, whose premise is plain); by the $\mathsf{Credo}$ case below,
+ $\T$-statement is $\proofctor{InT}$, whose premise is plain); by the $\proofctor{Credo}$ case below,
  the statement is then $\T$-derivable; otherwise the derivation is plain and the second claim
  applies.
-\item $\mathsf{Credo}$, premise $(\F,[\,]\vdash\Holds(S))$ valid by the induction hypothesis, so
+\item $\proofctor{Credo}$, premise $(\F,[\,]\vdash\Holds(S))$ valid by the induction hypothesis, so
  $\Holds(S)$ has value $1$. If $S$ is about $\F$, the clause says that $S$ is valid. If $S$ is
  about $\T$, the clause says that $S$ is $\T$-derivable (in particular the second claim holds), and
  a $\T$-derivation is plain, so $S$ is valid by the induction hypothesis applied to that
  derivation; its height is not bounded by the current one, so the claim for plain
  $\T$-derivations is proved first, by its own induction (the cases above without
- $\mathsf{Omnis}$ and $\mathsf{Credo}$), and used here.
+ $\proofctor{Omnis}$ and $\proofctor{Credo}$), and used here.
 \item $\mathsf{eval}$ and $\Holds$ inside formulas need no rule: their values are given by their
  clauses, and the rules above treat them as atoms.
 \item The postulated schemata \catalogentry{4.01}--\catalogentry{4.06} and \catalogentry{5.01}, \catalogentry{5.02}: each instance is valid by
  Section~\ref{sec:semantics}, ``The postulated schemata under R''. \catalogentry{3.22}, the remaining unchecked general
  definition, is valid by Section~\ref{sec:conservativity}, ``Unchecked general definitions''.
-\item $\mathsf{InT}$, premise $(\F,\Gamma\vdash\varphi)$ derived plainly, conclusion
+\item $\proofctor{InT}$, premise $(\F,\Gamma\vdash\varphi)$ derived plainly, conclusion
  $(\T,\Gamma\vdash\varphi)$. Validity does not depend on the theory symbol. For the second claim:
  translate the supplied plain proof by induction on its tree. Each axiom leaf uses its
  counterpart in the calculus of $\T$. A checked defining equation uses the same definition
  with the same arguments. At a logical or structural inference, apply the same rule to the
  translated premises: it keeps their common theory and its conditions on expressions,
- contexts and variables are unchanged. At an $\mathsf{InT}$ node use the translation
+ contexts and variables are unchanged. At an $\proofctor{InT}$ node use the translation
  of its premise directly. This changes only the outer theory of each judgement;
  $\Gamma$, $\varphi$ and every theory symbol quoted inside them are preserved.
  This argument concerns the supplied proof within the stated fragment. For instance,
- $\mathsf{Credo}(\mathsf{Omnis}(p))$ proves the same statement as $p$ but fails the
+ $\proofctor{Credo}(\proofctor{Omnis}(p))$ proves the same statement as $p$ but fails the
  kernel's proof condition even when $p$ passes.
 \end{itemize}
 \qed
@@ -865,12 +867,12 @@ induction above, carried out in that theory. \qed
 definitions accepted by the store \code{KernelDefinitions} (\sourcefile{program/newchecker/06_definitions.ML}{newchecker/06\_definitions.ML}).
 The store accepts five forms:
 \begin{enumerate}[nosep]
-\item predicate symbols, $P(\bar x):\leftrightarrow\varphi(\bar x)$ (also rule $\mathsf{IffDef}$);
+\item predicate symbols, $P(\bar x):\leftrightarrow\varphi(\bar x)$ (also rule $\proofctor{IffDef}$);
 \item class symbols, $c(\bar x):=t(\bar x)$;
 \item membership class symbols, $z\in c(\bar x):\leftrightarrow \mathrm{Set}(z)\wedge\varphi(z,\bar x)$;
-\item binder symbols (rule $\mathsf{BinderDef}$: $!$, $\exists!$, $\iota$), whose definiens has a
+\item binder symbols (rule $\proofctor{BinderDef}$: $!$, $\exists!$, $\iota$), whose definiens has a
  formula parameter;
-\item the class conditional (rule $\mathsf{IfDef}$, D12), $\mathrm{if}\ \varphi\ \mathrm{then}\ A\
+\item the class conditional (rule $\proofctor{IfDef}$, D12), $\mathrm{if}\ \varphi\ \mathrm{then}\ A\
  \mathrm{else}\ B:=\{z\mid(\varphi\wedge z\in A)\vee(\neg\varphi\wedge z\in B)\}$.
 \end{enumerate}
 The store checks for each: the head is new; the arguments of the head are distinct variables; the
@@ -885,7 +887,7 @@ are distinct and not free in the body).
 equivalent in $\T_1$ to its translation into $\T_0$.
 
 \emph{Proof.} Form 3 is form 2 with $t=\{z\mid\mathrm{Set}(z)\wedge\varphi\}$: by
-$\mathsf{ComprAx}$ (impredicative, $\varphi$ object-level) this term satisfies the defining
+$\proofctor{ComprAx}$ (impredicative, $\varphi$ object-level) this term satisfies the defining
 equivalence, and by extensionality it is the only class that does; the conjunct $\mathrm{Set}(z)$
 is what makes the equivalence consistent with ``only sets are elements'' (without it,
 $z\in c:\leftrightarrow\top$ would make every class a set). Forms 4 and 5 are forms 1 and 2 with a
@@ -895,7 +897,7 @@ ordered, and it is capture-free because the definiens is closed apart from its p
 substitution renames bound variables (Section~\ref{sec:soundness-nonrefl}, substitution lemma;
 for form 4 the binder's side conditions are exactly what the renaming needs). Then (a) $e^*=e$
 for $e$ in the language of $\T_0$; (b) $*$ commutes with substitution; (c) the translation of a
-defining axiom is a logical truth or an instance of $\mathsf{ComprAx}$; (d) the translation of
+defining axiom is a logical truth or an instance of $\proofctor{ComprAx}$; (d) the translation of
 every other axiom or rule instance of $\T_1$ is an axiom or rule instance of $\T_0$, by (b) and
 because the axioms of $\T$ are schemata closed under substitution. By induction on derivations,
 $\T_1\vdash S$ implies $\T_0\vdash S^*$, and with (a) conservativity follows; the equivalence
@@ -906,7 +908,7 @@ without any check, so each of its names is an axiom, not a definition. The allow
 exactly \catalogentry{3.22} (\modellink{proofs/def_class_conditional.html}{\code{def\_class\_conditional}}, the defining equation of form 5 lifted to a schema
 about $\W$), \catalogentry{4.01}--\catalogentry{4.06} and \catalogentry{5.01}, \catalogentry{5.02}. Each is shown valid under R in
 Section~\ref{sec:semantics} (``The postulated schemata under R''); \catalogentry{3.22} because for object-level
-$\psi$, $A$, $B$ (R) its quoted equation is an instance of $\mathsf{IfDef}$, derivable in $\T$
+$\psi$, $A$, $B$ (R) its quoted equation is an instance of $\proofctor{IfDef}$, derivable in $\T$
 and so in $\F$. They are therefore sound, but they are axioms: the soundness theorem
 (Section~\ref{sec:soundness-refl}) covers them through these arguments, not through this section.
 
@@ -976,17 +978,17 @@ binders) that also cover reflective bodies. Kept on purpose for a smaller kernel
 through reflective bodies.
 
 \paragraph{Intended difference D7: where the axioms are stated.} The kernel states every axiom in $\F$,
-not in $\T$, and has the rule $\mathsf{InT}$ (\catalogentry{3.120}) instead of $\mathsf{Ext}$: from
-$(\F,\Gamma\vdash\varphi)$, derived without $\mathsf{Omnis}$, $\mathsf{Credo}$ and the unchecked
+not in $\T$, and has the rule $\proofctor{InT}$ (\catalogentry{3.120}) instead of $\mathsf{Ext}$: from
+$(\F,\Gamma\vdash\varphi)$, derived without $\proofctor{Omnis}$, $\proofctor{Credo}$ and the unchecked
 postulates, it derives $(\T,\Gamma\vdash\varphi)$. The kernel checks the whole proof of the
 premise against an explicit list of the rules that belong to $\T$. \emph{Why the two formulations
-agree} (an argument, not checked by a program): in both, every rule other than $\mathsf{Omnis}$,
-$\mathsf{Credo}$, $\mathsf{Ext}$ and $\mathsf{InT}$ keeps the theory of its premises, and the
+agree} (an argument, not checked by a program): in both, every rule other than $\proofctor{Omnis}$,
+$\proofctor{Credo}$, $\mathsf{Ext}$ and $\proofctor{InT}$ keeps the theory of its premises, and the
 kernel's axioms are the axioms of $\T$; so writing $\T$ for $\F$ in a derivation accepted by
-$\mathsf{InT}$ gives a derivation in $\T$, and a derivation in $\T$ followed by $\mathsf{Ext}$ is,
+$\proofctor{InT}$ gives a derivation in $\T$, and a derivation in $\T$ followed by $\mathsf{Ext}$ is,
 in the kernel, the same derivation in $\F$. The argument depends on the kernel implementing
-these rules as described. $\mathsf{InT}$ is needed only for statements \emph{about} $\T$: with
-$\mathsf{Omnis}$ it gives $\Holds(\T,\Gamma\vdash\varphi)$, as used in the incompleteness
+these rules as described. $\proofctor{InT}$ is needed only for statements \emph{about} $\T$: with
+$\proofctor{Omnis}$ it gives $\Holds(\T,\Gamma\vdash\varphi)$, as used in the incompleteness
 statements \catalogentry{5.01} and \catalogentry{5.02}; ordinary mathematics in $\F$ does not use it, and no proof of the
 library uses it yet. Decided by the operator on 2026-12-03.
 
