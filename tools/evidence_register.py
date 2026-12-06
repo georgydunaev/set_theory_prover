@@ -10,7 +10,7 @@ Kinds of evidence (issue #8125):
              the model; the gap between model and SML code is stated in formal/lean/README.md;
   2 Recheck - an independent checker re-checks the same proofs (slice aj: ODL checker);
   3 Self   - a statement about the rule proved inside Obelisk;
-  4 Tests  - gate slices (tests/sml_slices/) that name the rule, found by search; and the
+  4 Tests  - test slices (tests/sml_slices/) that name the rule, found by search; and the
              library files whose checked proofs call it (MKTD1: program/types/*.ML, checked by
              verify_kernels.sh --full; MKTD2: verified_theorems.ML, checked at load, step 3).
 Kinds 1-3 are listed by hand in the tables below; kind 4 is computed. A rule without evidence of
@@ -23,6 +23,10 @@ Usage (from set_theory_prover/):
 import re
 import sys
 from pathlib import Path
+if __package__:
+    from .sml_escapes import tokens
+else:
+    from sml_escapes import tokens
 
 ROOT = Path(__file__).resolve().parents[1]
 THEOREMS = ROOT / "program" / "newchecker" / "07_theorems.ML"
@@ -79,27 +83,7 @@ SELF = {
 
 
 def strip_sml_comments(src):
-    """Remove (nested) SML comments, keeping string literals."""
-    out, i, depth, n = [], 0, 0, len(src)
-    while i < n:
-        if src.startswith("(*", i):
-            depth += 1
-            i += 2
-        elif depth and src.startswith("*)", i):
-            depth -= 1
-            i += 2
-        elif depth:
-            i += 1
-        elif src[i] == '"':
-            j = i + 1
-            while j < n and src[j] != '"':
-                j += 2 if src[j] == "\\" else 1
-            out.append(src[i:j + 1])
-            i = j + 1
-        else:
-            out.append(src[i])
-            i += 1
-    return "".join(out)
+    return "".join(text if kind != "comment" else " " for kind, text in tokens(src))
 
 
 def call_patterns(name):
@@ -139,12 +123,40 @@ def mktd2_constructors():
 
 
 def slice_texts():
-    return {p.stem: strip_sml_comments(p.read_text(encoding="utf-8", errors="replace"))
-            for p in sorted(SLICES.glob("slice_*.ML"))}
+    return {p.stem: source_code(p) for p in sorted(SLICES.glob("slice_*.ML"))}
 
 
 def library_texts(paths):
-    return {p.name: strip_sml_comments(p.read_text(encoding="utf-8", errors="replace")) for p in paths}
+    return {p.name: source_code(p) for p in paths}
+
+
+def source_code(path):
+    source = path.read_text(encoding="utf-8", errors="replace")
+    return "".join(text if kind == "code" else " " for kind, text in tokens(source))
+
+
+def dependent_syntax_names(code):
+    """Direct DependentSyntax references and bare names under an explicit open."""
+    names = set()
+    scope = [False]
+    opening = False
+    for token in re.findall(r"[\w']+(?:\s*\.\s*[\w']+)*|[^\s]", code):
+        if opening and token[0].isupper():
+            if token == "DependentSyntax":
+                scope[-1] = True
+            continue
+        opening = token == "open"
+        if token in ("let", "local", "struct", "sig"):
+            scope.append(scope[-1])
+        elif token == "end" and len(scope) > 1:
+            scope.pop()
+        elif "." in token:
+            parts = re.split(r"\s*\.\s*", token)
+            if len(parts) == 2 and parts[0] == "DependentSyntax":
+                names.add(parts[1])
+        elif scope[-1] and token[0].isupper():
+            names.add(token)
+    return names
 
 
 def files_naming(patterns, texts):
@@ -188,8 +200,9 @@ def render():
         "with its limits. Kinds: Lean = a rule of the hand-written Lean 4 model (formal/lean/), whose",
         "soundness is proved about the model, not about the SML code (gaps: formal/lean/README.md);",
         "Recheck = an independent checker re-checks the same proofs; Self = a statement about the rule",
-        "proved in Obelisk; Tests = gate slices (tests/sml_slices/slice_<x>.ML, tools/verify_kernels.sh)",
-        "that name the rule, found by search (naming a rule is not the same as testing every case).",
+        "proved in Obelisk. Tests lists source mentions in tests/sml_slices/slice_<x>.ML.",
+        "For MKTD2 the search counts DependentSyntax-qualified names and bare names in scopes",
+        "that explicitly open DependentSyntax. See tools/verify_kernels.sh for the gate selection.",
         "By Goedel's second theorem no evidence of kind Self can include the consistency of Obelisk.",
         "",
         "MKTD1 Lean results: " + LEAN_MKTD1_RESULT + ".",
@@ -226,14 +239,15 @@ def render():
                       files_naming(pats[:1], lib1)))
     block("MKTD1 kernel rules (Thm.rule_extension)", rows1)
 
+    slice_names = {stem.split("_")[1]: dependent_syntax_names(src) for stem, src in texts.items()}
+    library_names = {file: dependent_syntax_names(src) for file, src in lib2.items()}
     rows2 = []
     for name in m2:
-        pats = [r"\b%s\b(?!\s*\.)" % name] if name in ("TProp", "TSet", "TClass", "TNat") \
-            else call_patterns(name)[:1]
         lean = LEAN2 + "Syntax.lean Tm." + LEAN_MKTD2[name] if name in LEAN_MKTD2 else ""
         rows2.append((name, "term former", lean, RECHECK.get(("MKTD2", name), ""),
-                      SELF.get(("MKTD2", name), ""), slices_naming(pats, texts),
-                      files_naming(pats, lib2)))
+                      SELF.get(("MKTD2", name), ""),
+                      [key for key, names in slice_names.items() if name in names],
+                      [key for key, names in library_names.items() if name in names]))
     block("MKTD2 term formers and their typing rules (DependentSyntax.Term)", rows2)
     return "\n".join(lines) + "\n", errors
 

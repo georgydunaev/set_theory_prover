@@ -10,6 +10,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import check_references as checker
+import evidence_register
 import kernel_pass
 
 
@@ -39,6 +40,19 @@ class ReportConsistency(unittest.TestCase):
     def test_missing_certificate_rejected(self):
         (self.directory / "KERNEL_PASS.json").unlink()
         self.check_rejected(self.sources, "KERNEL_PASS.json")
+
+    def test_mktd2_evidence_respects_local_opens(self):
+        source = self.directory / "mixed.ML"
+        source.write_text('''
+            val domain = TSet
+            val message = "open DependentSyntax TTree"
+            (* DependentSyntax.TList *)
+            val example = let open DependentSyntax in (TNat, Other.TProp) end
+            val after = TClass
+            val qualified = DependentSyntax.Succ
+        ''')
+        names = evidence_register.dependent_syntax_names(evidence_register.source_code(source))
+        self.assertEqual(names, {"TNat", "Succ"})
 
     def test_recursion_release_preserves_conditional_scope(self):
         source = (ROOT / 'program/html_generator.ML').read_text()

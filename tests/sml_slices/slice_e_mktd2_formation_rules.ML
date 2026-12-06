@@ -35,6 +35,7 @@ struct
     ("natural literal zero",           NatLit 0,                         SOME TNat),
     ("natural literal positive",       NatLit 3,                         SOME TNat),
     ("universe zero",                  Universe 0,                       SOME (Universe 1)),
+    ("primitive set sort",             TSet,                             SOME (Universe 0)),
     (* Negative: non-types used as types must be rejected *)
     ("Pi with numeral domain",        Pi ("x", NatLit 0, TNat),          NONE),
     ("Pi with numeral codomain",      Pi ("x", TNat, NatLit 1),          NONE),
