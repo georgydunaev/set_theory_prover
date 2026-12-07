@@ -561,76 +561,35 @@ fun brace_kind_meta BraceComprehension =
        "\\{", " \\mid ", "\\}");
 
 (* Deterministic Git Commit Hash & Commit Timestamp Helpers (#8082, #8086) *)
-fun read_first_line_trimmed path =
+fun git_head_info () =
   let
-    val ins = TextIO.openIn path
-    val ln = (case TextIO.inputLine ins of SOME s => trim_spaces s | NONE => "")
-    val _ = TextIO.closeIn ins
-  in
-    ln
-  end handle _ => "";
-
-fun read_last_line_trimmed path =
-  let
-    val ins = TextIO.openIn path
-    fun loop last =
-      case TextIO.inputLine ins of
-          NONE => (TextIO.closeIn ins; last)
-        | SOME s =>
-            let val t = trim_spaces s
-            in loop (if t = "" then last else t) end
-  in
-    loop ""
-  end handle _ => "";
-
-fun get_git_build_hash () : string =
-  let
-    val h1 = read_first_line_trimmed "../.git/refs/heads/main"
-    val raw_head =
-      if String.size h1 >= 7 then h1
-      else
-        let val h2 = read_first_line_trimmed ".git/refs/heads/main"
+    val tmp = OS.FileSys.tmpName ()
+    val quoted = "'" ^ String.translate (fn #"'" => "'\"'\"'" | c => str c) tmp ^ "'"
+    fun read_info () =
+      if OS.Process.isSuccess (OS.Process.system ("git log -1 --format='%H %ct' HEAD > " ^ quoted)) then
+        let
+          val ins = TextIO.openIn tmp
+          val row = TextIO.inputLine ins
+          val _ = TextIO.closeIn ins
         in
-          if String.size h2 >= 7 then h2
-          else
-            let val head_ref = read_first_line_trimmed "../.git/HEAD"
-            in
-              if String.isPrefix "ref:" head_ref then
-                read_first_line_trimmed ("../.git/" ^ trim_spaces (String.extract (head_ref, 4, NONE)))
-              else head_ref
-            end
+          case String.tokens Char.isSpace (Option.getOpt (row, "")) of
+              [hash, epoch] =>
+                (case LargeInt.fromString epoch of
+                    SOME sec => (String.substring (hash, 0, 7), Date.fromTimeUniv (Time.fromSeconds sec))
+                  | NONE => raise Fail "Invalid Git commit timestamp")
+            | _ => raise Fail "Invalid Git commit metadata"
         end
-  in
-    if String.size raw_head >= 7 then String.substring (raw_head, 0, 7)
-    else "HEAD"
-  end;
+      else raise Fail "Cannot identify the prover revision for the generated build"
+    val result = read_info () handle e => (OS.FileSys.remove tmp; raise e)
+    val _ = OS.FileSys.remove tmp
+  in result end;
 
-fun get_git_commit_time_utc () : Date.date =
-  let
-    val l1 = read_last_line_trimmed "../.git/logs/HEAD"
-    val log_line = if l1 <> "" then l1 else read_last_line_trimmed ".git/logs/HEAD"
-    (* Format of .git/logs/HEAD before tab: `<old> <new> <name> <email> <epoch_sec> <tz>\t<msg>` *)
-    val before_tab =
-      case String.fields (fn c => c = #"\t") log_line of
-          h :: _ => h
-        | [] => ""
-    val toks = List.rev (String.tokens Char.isSpace before_tab)
-    val opt_epoch =
-      case toks of
-          _ :: sec_str :: _ => LargeInt.fromString sec_str
-        | _ => NONE
-    val t =
-      case opt_epoch of
-          SOME sec => (Time.fromSeconds sec handle _ => Time.now ())
-        | NONE => Time.now ()
-  in
-    Date.fromTimeUniv t
-  end;
+fun get_git_build_hash () = #1 (git_head_info ());
+fun get_git_commit_time_utc () = #2 (git_head_info ());
 
 fun get_git_build_info () : string * string * string * string =
   let
-    val short_hash = get_git_build_hash ()
-    val d_utc = get_git_commit_time_utc ()
+    val (short_hash, d_utc) = git_head_info ()
     val iso_str = Date.fmt "%Y-%m-%dT%H:%M:%SZ" d_utc
     val disp_str = Date.fmt "%Y-%m-%d %H:%M:%S UTC" d_utc
     val ymd_str = Date.fmt "%Y-%m-%d" d_utc

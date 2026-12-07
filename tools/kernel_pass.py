@@ -109,6 +109,9 @@ REPORTS = ("theory_db.json", "nbg_library.json")
 
 
 def report_snapshot(directory, sources):
+    build = read_json(directory / "BUILD.json").get("commit")
+    if not isinstance(build, str) or len(build) < 7 or not sources["commit"].startswith(build):
+        raise ValueError("BUILD.json commit differs from the report sources")
     digests = {name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
                for name in REPORTS}
     return {"sources": sources, "sha256": digests}

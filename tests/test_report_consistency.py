@@ -1,5 +1,8 @@
 """Regressions for cross-repository report freshness and recursion scope."""
 import contextlib
+import json
+import os
+import subprocess
 import tempfile
 import io
 from pathlib import Path
@@ -19,7 +22,8 @@ class ReportConsistency(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.directory = Path(tmp.name)
-        self.sources = dict(dirty=False, commit="same", source_sha256="original")
+        self.sources = dict(dirty=False, commit="a" * 40, source_sha256="original")
+        kernel_pass.atomic_json(self.directory / "BUILD.json", {"commit": self.sources["commit"][:7]})
         for name in kernel_pass.REPORTS:
             (self.directory / name).write_text("{}")
         kernel_pass.atomic_json(self.directory / "REPORT_FINGERPRINT.json",
@@ -36,6 +40,33 @@ class ReportConsistency(unittest.TestCase):
 
     def test_changed_definition_rejects_old_report(self):
         self.check_rejected(dict(self.sources, source_sha256="changed"), "source fingerprint changed")
+
+    def test_generated_build_uses_worktree_head_and_commit_time(self):
+        main = self.directory / "main"
+        worktree = self.directory / "release"
+        subprocess.run(["git", "init", "-q", "-b", "main", str(main)], check=True)
+        for key, value in (("user.name", "Test"), ("user.email", "test@example.invalid")):
+            subprocess.run(["git", "config", key, value], cwd=main, check=True)
+        subprocess.run(["git", "commit", "-qm", "base", "--allow-empty"], cwd=main, check=True)
+        subprocess.run(["git", "worktree", "add", "-q", "--detach", str(worktree)], cwd=main, check=True)
+        stamp = "2001-02-03T04:05:06Z"
+        subprocess.run(["git", "commit", "-qm", "release", "--allow-empty"], cwd=worktree, check=True,
+                       env={**os.environ, "GIT_COMMITTER_DATE": stamp})
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=worktree, text=True).strip()
+        result = subprocess.run(
+            ["poly", "-q"], cwd=ROOT / "program", input=(
+                'use "html_common.ML";\n'
+                f'OS.FileSys.chDir {json.dumps(str(worktree))};\n'
+                'val (rev, date, _, _) = get_git_build_info ();\n'
+                'print (rev ^ " " ^ date ^ "\\n");\n'
+            ), text=True, capture_output=True, check=True, timeout=30)
+        self.assertIn(f"{commit[:7]} {stamp}", result.stdout.splitlines())
+
+    def test_build_revision_must_identify_the_report_sources(self):
+        for short_hash in ("HEAD", "a", "bbbbbbb"):
+            with self.subTest(build=short_hash):
+                kernel_pass.atomic_json(self.directory / "BUILD.json", {"commit": short_hash})
+                self.check_rejected(self.sources, "BUILD.json commit differs")
 
     def test_missing_certificate_rejected(self):
         (self.directory / "KERNEL_PASS.json").unlink()
