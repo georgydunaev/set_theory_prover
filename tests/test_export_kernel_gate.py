@@ -3,6 +3,7 @@
 These tests exercise orchestration and certificate handling, not theorem export.
 """
 import importlib.util
+import json
 import os
 from pathlib import Path
 import shutil
@@ -31,7 +32,7 @@ class ExportKernelGateTests(unittest.TestCase):
         self.published = self.generated / "KERNEL_PASS.json"
         shutil.copy(ROOT / "program/export_theory_db.ML", self.program)
         shutil.copy(ROOT / "tools/kernel_pass.py", self.repo / "tools")
-        # This fixture exports two empty JSON files to exercise provenance only.
+        # The fixture exports empty theorem reports and the build record used to validate them.
         (self.repo / "tools/check_notation_links.py").write_text("pass\n")
         (self.repo / ".gitignore").write_text("build/\n")
         (self.program / "html_common.ML").write_text('''
@@ -45,6 +46,8 @@ fun resolve_generated_out_dir default =
         (self.program / "html_generator.ML").write_text('''
 datatype Witness = WitnessDiffers | WitnessMatches;
 val fixtureDir = resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated";
+val _ = write_file (OS.Path.concat (fixtureDir, "BUILD.json"))
+  (valOf (OS.Process.getEnv "FIXTURE_BUILD_JSON"));
 val _ = write_file (OS.Path.concat (fixtureDir, "theory_db.json")) "{}";
 val _ = write_file (OS.Path.concat (fixtureDir, "nbg_library.json")) "{}";
 fun check_witness (_:string) = WitnessMatches;
@@ -75,6 +78,7 @@ val _ = write_file (OS.Path.concat
 
     def export(self, bypass=False, output_dir=None):
         env = dict(os.environ)
+        env["FIXTURE_BUILD_JSON"] = json.dumps({"commit": kp.git(self.repo, "rev-parse", "HEAD").decode().strip()})
         env.pop("OBELISK_SKIP_KERNEL_GATE", None)
         env.pop("OBELISK_GEN_DIR", None)
         if bypass:
