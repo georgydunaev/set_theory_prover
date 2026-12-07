@@ -139,3 +139,4 @@ thm_m_branch
 def_universe
 thm_successor_recursion_approximation
 thm_limit_recursion_approximation
+thm_ordinal_recursion_approximation

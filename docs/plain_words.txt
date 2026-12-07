@@ -524,3 +524,6 @@ For a total class function on V, every recursion approximation on a set ordinal 
 
 @ thm_limit_recursion_approximation | 3.141
 If a recursion approximation exists on every smaller ordinal, a set limit ordinal also carries an approximation for the same generator.
+
+@ thm_ordinal_recursion_approximation | 3.142
+For a total class function on V, every set ordinal is the domain of a set function satisfying the recursion equation.

@@ -14,11 +14,11 @@ local
   val earlier = Fa i (Impl (In x L) (Ex j (atStage x f)))
   val limitRule = unf def_limit_ord_cert [L]
   val limit = #1 (iff (concl limitRule))
-  val base = [earlier,limit,In L on]
-  val limitFacts = fwd limitRule (hyp base limit)
+  val cover = Fa i (Impl (In x L) (Ex j (atStage (succ x) f)))
+  val base = [cover,In L on]
   fun trans b ordinal = fwd (unf def_transitive_class_cert [b])
     (andE1 (fwd (unf def_ordinal_class_cert [b]) ordinal))
-  val transL = trans L (andE1 limitFacts)
+  val transL = trans L (use (allE thm_in_on_to_ordinal [L]) (hyp base (In L on)))
   fun facts t proof = fwd (unf def_transfinite_approx_cert [G,t]) proof
   fun func t proof = fwd (unf def_function_cert [t]) (andE1 (facts t proof))
   fun pred b = ClassBound j (atStage (succ b) f)
@@ -27,8 +27,7 @@ local
   fun localAt member =
     let val (b,_) = dest_in (concl member)
         val gl = gl_of member
-        val successor = use (allE (andE2 (andE2 limitFacts)) [b]) member
-        val available = use (allE (hyp base earlier) [succ b]) successor
+        val available = use (allE (hyp base cover) [b]) member
         val choice = Thm.EpsChoiceAx (pred b)
         val ex = #1 (dest_impl (concl choice))
         val w = DefGen.fresh_var ()
@@ -128,9 +127,59 @@ local
   val computed = allI i (impI (ev (hyp (In x L :: gc) (In x L))))
   val built = use (allE abstract [graph]) (andI function (andI domain computed))
   val proof = use (use (impI (impI built)) (in_set (hyp base (In L on)))) typed
+  (* Gluing needs a witness on succ(x) for each x in L. At a limit
+     these domains are themselves earlier stages. In the induction proof
+     they are obtained by extending the witness at x. *)
+  val glue = allI vG (allI vA (impI (impI proof)))
+  val limCtx = [earlier,limit,In L on]
+  val inL = hyp (In x L :: limCtx) (In x L)
+  val limitFacts = fwd limitRule (hyp limCtx limit)
+  val successor = use (allE (andE2 (andE2 limitFacts)) [x]) inL
+  val limCover = allI i (impI (use (allE (hyp limCtx earlier) [succ x]) successor))
+  val limitProof = use (use (allE glue [G,L]) (hyp limCtx (In L on))) limCover
+
+  (* Induct on the class of set ordinals carrying a set approximation. *)
+  val generator = EInject (HPClassFunc G)
+  val total = Eq (dom G) eSets
+  val assumptions = [total,generator]
+  fun existsAt a = Ex j (atStage a f)
+  val stages = CKappa (ClassBound i (existsAt x))
+  val induction = allE (EqSubst.freshen thm_3_71_transitive_class_induction) [on,stages]
+  val (inter,_) = dest_sub (#2 (conjunct (#1 (dest_impl (concl induction)))))
+  val power = EInject (CHPower stages)
+  val gl = In L inter :: assumptions
+  val components = andE2 (fwd (elem def_bininter_cert [on,power] L) (hyp gl (hd gl)))
+  val predecessors = andE2 (fwd (elem def_power_class_cert [stages] L) (andE2 components))
+  val gx = In x L :: gl
+  val xStage = subE (lift gx predecessors) (hyp gx (In x L))
+  val old = andE2 (fwd (kappa_iff stages x) xStage)
+  val w = DefGen.fresh_var ()
+  val target = existsAt (succ x)
+  val extended = exE_as w old (fn row =>
+    let val g = row :: gx
+        val witness = hyp g row
+        val extend = allE (EqSubst.freshen thm_successor_recursion_approximation) [G,EVar w,x]
+        val next = use (use (use (use extend (hyp g generator)) (hyp g total))
+                            (andE1 witness)) (andE2 witness)
+        val u = DefGen.fresh_var ()
+    in exE_as u next (fn r =>
+      let val info = hyp (r :: g) r
+      in exI target (EVar u) (andI (andE1 info) (andE1 (andE2 info))) end) end)
+  val witnesses = allI i (impI extended)
+  val glued = use (use (allE glue [G,L]) (andE1 components)) witnesses
+  val existsL = exE_as w glued (fn row =>
+    exI (existsAt L) (EVar w) (andE1 (hyp (row :: gl) row)))
+  val closed = subI inter stages vA (bwd (kappa_iff stages L)
+                 (andI (in_set (andE1 components)) existsL))
+  val allStages = use induction (andI (lift assumptions thm_on_is_transitive) closed)
+  val gL = In L on :: assumptions
+  val atL = andE2 (fwd (kappa_iff stages L)
+                  (subE (lift gL allStages) (hyp gL (In L on))))
 in
   val thm_limit_recursion_approximation = DefGen.verify "thm_limit_recursion_approximation"
-    (allI vG (allI vA (impI (impI (impI proof)))))
+    (allI vG (allI vA (impI (impI (impI limitProof)))))
+  val thm_ordinal_recursion_approximation = DefGen.verify "thm_ordinal_recursion_approximation"
+    (allI vG (impI (impI (allI vA (impI atL)))))
 end;
 
 (* At omega only the earlier-stage existence premise remains. *)
@@ -152,3 +201,19 @@ local
   val _ = if #1 (dest_impl implication) = In (EVar v) om then ()
           else err "unexpected omega approximation premise"
 in end;
+
+(* At omega the induction theorem has only the generator premises. *)
+local
+  open GlobVar ThmWithPrf SeqKit
+  val G = EVar vG
+  val cf = EInject (HPClassFunc G)
+  val total = Eq (EInject (CHDom G)) eSets
+  val gl = [total,cf]
+  val every = use (use (allE thm_ordinal_recursion_approximation [G]) (hyp gl cf)) (hyp gl total)
+  val omega = use (allE every [om]) (lift gl thm_3_63_omega_in_on)
+  val (v,_) = dest_ex (concl omega)
+  val g = EVar v
+  val expected = Ex v (And (fmTransfiniteApprox (G,g)) (Eq (EInject (CHDom g)) om))
+in
+  val _ = if concl omega = expected then () else err "unexpected ordinal induction instance"
+end;

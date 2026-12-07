@@ -2015,6 +2015,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_empty_recursion_approximation", checked_class_law "The empty recursion approximation" thm_empty_recursion_approximation),
   ("thm_successor_recursion_approximation", checked_class_law "Successor extension of a recursion approximation" thm_successor_recursion_approximation),
   ("thm_limit_recursion_approximation", checked_class_law "Existence of a recursion approximation on a set limit ordinal" thm_limit_recursion_approximation),
+  ("thm_ordinal_recursion_approximation", checked_class_law "Recursion approximation existence on every set ordinal" thm_ordinal_recursion_approximation),
   ("thm_union",                     union_thm_entry),
   ("rul_omnis",                     omnis_rul_entry),
   ("axm_global_choice",              global_choice_rul_entry),
