@@ -24,3 +24,7 @@ Entry 3.132 constructs the zero approximation for an arbitrary generator.
 Entries 3.127–3.129 provide the set-image, restriction and domain lemmas needed
 for collection. Successor extension, limit coherence of the union, and the
 construction of the global solution still require kernel derivations.
+
+Entry 3.140 (thm_successor_recursion_approximation) constructs the successor
+extension and specializes it to the empty approximation from 3.132. Limit
+approximations and the global union graph remain open.

@@ -56,9 +56,9 @@ fun termGraph D term setValue =
            in andI (rw w_t (In t D) wD) u_eq end) end
   in (graph,pairAt,decompose) end
 
-fun injection base D C term range injective =
+fun functionGraph base D term setAt =
   let
-    val (graph,pairAt,decompose) = termGraph D term (fn m => in_set (range m))
+    val (graph,pairAt,decompose) = termGraph D term setAt
     fun inDomain member =
       let val (t,_) = dest_in (concl member)
           val rule = elem def_big_domain_cert [graph] t
@@ -78,7 +78,7 @@ fun injection base D C term range injective =
     val unique = #2 (conjunction (#2 (conjunction (#1 (dest_impl (concl atN))))))
     val (zv,body) = dest_fora unique
     val hz = #1 (dest_impl body)
-    val nValue = use atN (andI (pairAt nD) (andI (in_set (range nD))
+    val nValue = use atN (andI (pairAt nD) (andI (setAt nD)
                    (allI zv (impI (andE2 (decompose (hyp (hz :: gn) hz)))))))
     val values = allI nv (impI nValue)
     fun value member = use (allE values [#1 (dest_in (concl member))]) member
@@ -89,7 +89,7 @@ fun injection base D C term range injective =
     val xd = #1 (dest_impl xbody)
     val gx = xd :: base
     val xD = fromDomain (hyp gx xd)
-    val setValue = rw (eqSym (value xD)) (Set (app graph x)) (in_set (range xD))
+    val setValue = rw (eqSym (value xD)) (Set (app graph x)) (setAt xD)
     val setValued = bwd sv (allI xv (impI setValue))
     val conc = unf def_has_concentrated_cert [graph]
     val eu = #2 (dest_impl (#2 (dest_impl (#2 (dest_fora (rhs conc))))))
@@ -117,11 +117,20 @@ fun injection base D C term range injective =
     val pg = hyp (hp :: base) hp
     val normalized = choose (andE2 (fwd (kappa_iff graph (EVar pv0)) pg)) (fn t => fn info =>
       exI ex t (exI (afterWitness ex t) (term t)
-        (andI (in_set (andE1 info)) (andI (in_set (range (andE1 info))) (andE2 info)))))
+        (andI (in_set (andE1 info)) (andI (setAt (andE1 info)) (andE2 info)))))
     val pureGraph = bwd pure (allI pv0 (impI normalized))
     val family = bwd (unf def_family_cert [graph]) (andI concentrated (andI flatValues pureGraph))
     val cf = bwd (unf def_class_function_cert [graph]) (andI family setValued)
 
+  in {graph=graph, cf=cf, value=value, inDomain=inDomain, fromDomain=fromDomain} end
+
+fun injection base D C term range injective =
+  let
+    val {graph,cf,value,inDomain,fromDomain} =
+      functionGraph base D term (fn m => in_set (range m))
+    val nv = DefGen.fresh_var ()
+    val n = EVar nv
+    val nD = hyp (In n D :: base) (In n D)
     val inject = unf def_injective_cert [graph]
     val quantified = #2 (conjunction (rhs inject))
     val (v1,r1) = dest_fora quantified
@@ -373,6 +382,26 @@ in
   val domainSet = allI vI (impI (setOfRange (hyp gl (Set I)) (dom I) CPr1 inDomain))
 end
 in
+(* Construct the graph of a set-valued term on a set domain. *)
+fun setFunctionGraph D term setD setAt =
+  let
+    val base = gl_of setD
+    val {graph,cf,value,inDomain,fromDomain} = functionGraph base D term setAt
+    fun pair x = pr (x,term x)
+    fun reps m =
+      let val (p,_) = dest_in (concl m)
+          val v = DefGen.fresh_var ()
+          val target = Ex v (And (In (EVar v) D) (Eq (pair (EVar v)) p))
+      in choose (andE2 (fwd (kappa_iff graph p) m)) (fn x => fn info =>
+        exI target x (andI (andE1 info) (eqSym (andE2 info)))) end
+    val small = setOfRange setD graph pair reps
+    val v = DefGen.fresh_var ()
+    val x = EVar v
+    fun inclusion A B move = subI A B v (move (hyp (In x A :: base) (In x A)))
+  in {graph=graph, function=bwd (unf def_function_cert [graph]) (andI cf small),
+      domain=eqI (inclusion (dom graph) D fromDomain) (inclusion D (dom graph) inDomain),
+      value=value} end
+val classFunctionMemberPair = representedPair
 val thm_set_image = DefGen.verify "thm_set_image" imageSet;
 val thm_set_restriction = DefGen.verify "thm_set_restriction" restrictionSet;
 val thm_set_domain = DefGen.verify "thm_set_domain" domainSet;

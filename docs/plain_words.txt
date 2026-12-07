@@ -518,3 +518,6 @@ If a branch index belongs to the fibre at the root of an M-tree, restricting to 
 
 @ def_universe | 3.139
 A universe is a class-universe that is a set.
+
+@ thm_successor_recursion_approximation | 3.140
+For a total class function on V, every recursion approximation on a set ordinal extends to its successor. At the new index the extended function takes the generator’s value on the old graph.

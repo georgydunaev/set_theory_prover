@@ -1,0 +1,154 @@
+(* On succ(A), take x to G(g restricted to x). On A the old recursion
+   law identifies this value with g(x), so the new graph extends g. *)
+local
+  open GlobVar ThmWithPrf SeqKit
+  fun conj (EInject (HP (TpAnd ab))) = ab | conj _ = err "conjunction"
+  fun iff (EInject (HP (TpIff ab))) = ab | iff _ = err "equivalence"
+  fun dom t = EInject (CHDom t)
+  fun value f x = EInject (CHValOf (f,x))
+  fun cf f = EInject (HPClassFunc f)
+  fun succIntro m =
+    let val (x,a) = dest_in (concl m)
+    in bwd (elem def_binunion_cert [a,sng a] x) (andI (in_set m) (orI1 (In x (sng a)) m)) end
+  fun atEnd setA a =
+    let val singleton = bwd (elem def_singleton_cert [a] a) (andI setA (eqRefl (gl_of setA) a))
+    in bwd (elem def_binunion_cert [a,sng a] a) (andI setA (orI2 (In a a) singleton)) end
+  val G = EVar vG and g = EVar vg and A = EVar vA
+  val approx = fmTransfiniteApprox (G,g)
+  val base = [Eq (dom g) A, approx, Eq (dom G) eSets, cf G]
+  val oldDomain = hyp base (hd base)
+  val old = fwd (unf def_transfinite_approx_cert [G,g]) (hyp base approx)
+  val oldCF = andE1 (fwd (unf def_function_cert [g]) (andE1 old))
+  val ordinal = rw oldDomain (In A on) (andE1 (andE2 old))
+  val oldLaw = andE2 (andE2 old)
+  val S = succ A
+  val succOrdinal = use (allE (andE2 (fwd (unf def_inductive_class_cert [on])
+                                      thm_3_60_on_inductive)) [A]) ordinal
+  fun step x = value G (eRestrict (g,x))
+  val setValues = fwd (unf def_set_valued_cert [G])
+    (andE2 (fwd (unf def_class_function_cert [G]) (hyp base (cf G))))
+  fun setStep m =
+    let val (x,_) = dest_in (concl m)
+        val r = eRestrict (g,x)
+        val small = use (use (allE (EqSubst.freshen thm_set_restriction) [g,x]) oldCF) (in_set m)
+        val inV = use (allE (v_universe_lemma_set_to_in_v ()) [r]) small
+    in use (allE setValues [r])
+         (rw (eqSym (lift (gl_of m) (hyp base (Eq (dom G) eSets)))) (In r (dom G)) inV) end
+
+  (* Keep the graph abstract while proving its recursion law. *)
+  val h = EVar vh
+  val xvar = DefGen.fresh_var ()
+  val x = EVar xvar
+  val vals = Fa xvar (Impl (In x S) (Eq (value h x) (step x)))
+  fun contract h vals = And (EInject (HPFunc h)) (And (Eq (dom h) S) vals)
+  val context = contract h vals :: base
+  val assumptions = hyp context (hd context)
+  val hCF = andE1 (fwd (unf def_function_cert [h]) (andE1 assumptions))
+  val hDom = andE1 (andE2 assumptions)
+  fun evalH m = use (allE (andE2 (andE2 assumptions)) [#1 (dest_in (concl m))]) m
+  val trans = fwd (unf def_transitive_class_cert [A]) (andE1
+    (fwd (unf def_ordinal_class_cert [A]) (use (allE thm_in_on_to_ordinal [A]) ordinal)))
+
+  (* Every index B of the successor satisfies B subclass A. *)
+  fun bounded m =
+    let val (b,_) = dest_in (concl m)
+        val gl = gl_of m
+        val either = andE2 (fwd (elem def_binunion_cert [A,sng A] b) m)
+        val (left,right) = dest_or (concl either)
+        val gr = right :: gl
+        val equal = andE2 (fwd (elem def_singleton_cert [A] b) (hyp gr right))
+    in orE either (use (allE trans [b]) (hyp (left :: gl) left)) (eq_sub1 equal) end
+
+  val agreement = use (use (allE (EqSubst.freshen thm_class_function_agreement)
+                               [h,g]) hCF) (lift context oldCF)
+  fun restriction sub =
+    let val (b,_) = dest_sub (concl sub)
+        val gl = gl_of sub
+        val pv = DefGen.fresh_var ()
+        val p = EVar pv
+        val k = CPr1 p
+        fun direction f t eliminate =
+          let val r = eRestrict (f,b)
+              val s = eRestrict (t,b)
+              val gm = In p r :: gl
+              val m = hyp gm (In p r)
+              val parts = andE2 (fwd (elem def_domain_restriction_cert [f,b] p) m)
+              val kA = subE (lift gm sub) (andE2 parts)
+              val inOld = rw (eqSym (lift gm oldDomain)) (In k (dom g)) kA
+              val oldValue = use (allE oldLaw [k,eRestrict (g,k)])
+                                 (andI inOld (eqRefl gm (eRestrict (g,k))))
+              val same = eqTrans (evalH (succIntro kA)) (eqSym oldValue)
+              val member = eliminate (use (allE agreement [p]) same) (andE1 parts)
+          in subI r s pv (bwd (elem def_domain_restriction_cert [t,b] p)
+               (andI (in_set m) (andI member (andE2 parts)))) end
+    in eqI (direction h g fwd) (direction g h bwd) end
+
+  val rule = unf def_transfinite_approx_cert [G,h]
+  val (_,requirements) = iff (concl rule)
+  val (_,ordinalAndLaw) = conj requirements
+  val (_,law) = conj ordinalAndLaw
+  val (bv,zquant) = dest_fora law
+  val (zv,body) = dest_fora zquant
+  val b = EVar bv and z = EVar zv
+  val prem = #1 (dest_impl body)
+  val gl = prem :: context
+  val facts = hyp gl prem
+  val inSucc = rw (lift gl hDom) (In b S) (andE1 facts)
+  val zOld = eqTrans (andE2 facts) (restriction (bounded inSucc))
+  val equation = rw (eqSym zOld) (Eq (value h b) (value G z)) (evalH inSucc)
+  val approximates = bwd rule (andI (andE1 assumptions)
+    (andI (rw (eqSym hDom) (In (dom h) on) (lift context succOrdinal))
+          (allI bv (allI zv (impI equation)))))
+
+  (* Restricting the old pure graph to its entire domain returns it. *)
+  val pv = DefGen.fresh_var ()
+  val p = EVar pv
+  val gm = In p g :: context
+  val member = hyp gm (In p g)
+  val k = CPr1 p
+  val pairEq = use (allE (use (allE classFunctionMemberPair [g]) oldCF) [p]) member
+  val pair = rw pairEq (In (pr (k,value g k)) g) member
+  val pure = andE2 (andE2 (fwd (unf def_family_cert [g])
+                      (andE1 (fwd (unf def_class_function_cert [g]) oldCF))))
+  val kDom = TypeFormerModels.pure_comps pure pair (fn ctx => fn small => fn _ =>
+    let val dr = elem def_big_domain_cert [g] k
+        val ex = #2 (conj (#2 (iff (concl dr))))
+    in bwd dr (andI small (exI ex (value g k) (lift ctx pair))) end)
+  val oldR = eRestrict (g,A)
+  val full = eqI (lift context (allE thm_restrict_subclass [g,A]))
+    (subI g oldR pv (bwd (elem def_domain_restriction_cert [g,A] p)
+       (andI (in_set member) (andI member (rw (lift gm oldDomain) (In k A) kDom)))))
+  val extends = eqTrans (restriction (eq_sub1 (eqRefl context A))) full
+  val last = rw (lift context full) (Eq (value h A) (value G g))
+    (evalH (atEnd (in_set (lift context ordinal)) A))
+  val result = andI approximates (andI hDom (andI extends last))
+  val exists = Ex vh (concl result)
+  val implication = impI (exI exists h result)
+  val {graph,function,domain,value=evalGraph} = setFunctionGraph S step (in_set succOrdinal) setStep
+  val computed = allI xvar (impI (evalGraph (hyp (In x S :: base) (In x S))))
+  val witness = use (allE (allI vh implication) [graph]) (andI function (andI domain computed))
+in
+  val thm_successor_recursion_approximation = DefGen.verify "thm_successor_recursion_approximation"
+    (allI vG (allI vg (allI vA (impI (impI (impI (impI witness)))))))
+end;
+
+(* Exercise the zero-to-one instance during library checking. *)
+local
+  open GlobVar ThmWithPrf SeqKit
+  val generator = EVar vG
+  val h = EVar vh
+  fun dom f = EInject (CHDom f)
+  fun value f x = EInject (CHValOf (f,x))
+  val function = EInject (HPClassFunc generator)
+  val total = Eq (dom generator) eSets
+  val gl = [total,function]
+  val zero = allE thm_empty_recursion_approximation [generator]
+  val extend = allE thm_successor_recursion_approximation [generator,emp,emp]
+  val first = use (use (use (use extend (hyp gl function)) (hyp gl total))
+                       (lift gl (andE2 zero))) (lift gl (andE1 zero))
+  val expected = Ex vh (And (fmTransfiniteApprox (generator,h))
+    (And (Eq (dom h) (succ emp))
+      (And (Eq (eRestrict (h,emp)) emp) (Eq (value h emp) (value generator emp)))))
+in
+  val _ = if concl first = expected then () else err "unexpected zero-to-one recursion statement"
+end;
