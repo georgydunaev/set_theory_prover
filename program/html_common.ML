@@ -575,7 +575,7 @@ fun git_head_info () =
           case String.tokens Char.isSpace (Option.getOpt (row, "")) of
               [hash, epoch] =>
                 (case LargeInt.fromString epoch of
-                    SOME sec => (String.substring (hash, 0, 7), Date.fromTimeUniv (Time.fromSeconds sec))
+                    SOME sec => (hash, Date.fromTimeUniv (Time.fromSeconds sec))
                   | NONE => raise Fail "Invalid Git commit timestamp")
             | _ => raise Fail "Invalid Git commit metadata"
         end
@@ -584,18 +584,20 @@ fun git_head_info () =
     val _ = OS.FileSys.remove tmp
   in result end;
 
-fun get_git_build_hash () = #1 (git_head_info ());
+fun get_git_build_hash () = String.substring (#1 (git_head_info ()), 0, 7);
 fun get_git_commit_time_utc () = #2 (git_head_info ());
 
-fun get_git_build_info () : string * string * string * string =
+fun format_git_build_info (hash, d_utc) : string * string * string * string =
   let
-    val (short_hash, d_utc) = git_head_info ()
+    val short_hash = String.substring (hash, 0, 7)
     val iso_str = Date.fmt "%Y-%m-%dT%H:%M:%SZ" d_utc
     val disp_str = Date.fmt "%Y-%m-%d %H:%M:%S UTC" d_utc
     val ymd_str = Date.fmt "%Y-%m-%d" d_utc
   in
     (short_hash, iso_str, disp_str, ymd_str)
   end;
+
+fun get_git_build_info () = format_git_build_info (git_head_info ());
 
 (* The template is independent of the build. The linked record holds the
    revision and timestamp for both assistants, including when opened offline. *)
