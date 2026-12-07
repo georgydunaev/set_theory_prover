@@ -65,8 +65,9 @@ universes) but are separate systems; this note does not touch MKTD1.
 Let $\mathcal V$ be a countable set of variables and $\mathcal C$ a set of constant names.
 \[
 \begin{array}{rcl}
-s & ::= & \Type{i} \;(i\in\mathbb N) \mid \Prop \mid \Set \mid \Class \mid \Nat\\
-t,u,A,B & ::= & s \mid x \mid c \mid \underline n \mid \mathsf{succ}\,t
+s & ::= & \Prop \mid \Type{i} \quad(i\in\mathbb N)\\
+b & ::= & \Nat \mid \Set \mid \Class\\
+t,u,A,B & ::= & s \mid b \mid x \mid c \mid \underline n \mid \mathsf{succ}\,t
  \mid \Pi x{:}A.\,B \mid \Sigma x{:}A.\,B \mid \Id_A(t,u)\\
  & \mid & \lambda x{:}A.\,t \mid t\,u \mid (t,u) \mid \fst\,t \mid \snd\,t \mid \refl\,t
  \mid \mathsf{List}(A) \mid \mathsf{nil}(A) \mid \mathsf{cons}(A,h,t)\\
@@ -77,8 +78,10 @@ t,u,A,B & ::= & s \mid x \mid c \mid \underline n \mid \mathsf{succ}\,t
  & \mid & \mathsf{transport}(A,P,x,y,e,p) \mid \natrec(P,b,s,n) \mid \mathsf{let}\ x{:}A=t\ \mathsf{in}\ u
 \end{array}
 \]
-with $x\in\mathcal V$, $c\in\mathcal C$, $n\in\mathbb N$. The binders are $\Pi,\Sigma,\lambda$ and
-$\mathsf{let}$ (the refinement type $\{x{:}A\mid P\}$ was removed on 2026-12-03, item M3). Terms are identified up to $\alpha$-conversion.
+Here $s$ ranges over sorts and $b$ over primitive base types.
+The remaining symbols satisfy $x\in\mathcal V$, $c\in\mathcal C$ and
+$n\in\mathbb N$. The binders are $\Pi,\Sigma,\lambda$ and $\mathsf{let}$.
+Terms are identified up to $\alpha$-conversion.
 \end{definition}
 The raw \code{datatype Term} stores numeral and universe indices as SML
 integers; checking restricts them to nonnegative integers. An unrepresentable
@@ -100,7 +103,12 @@ The reference calculus is the pure type system with
 \[
 \mathcal R = \{(s,\Prop,\Prop) : s\in\mathcal S\}\cup\{(\Type i,\Type j,\Type{\max(i,j)})\}\cup\{(\Prop,\Type j,\Type j)\}.
 \]
-The base types are $\Nat:\Type0$, $\Set:\Type0$ and $\Class:\Type1$.
+The checker assigns $\Nat:\Type0$, $\Set:\Type0$ and $\Class:\Type1$.
+For example, in the context $x{:}\Class$ the variable $x$ denotes a
+class. The judgement $\Class:\Type1$ classifies its carrier. Membership is
+a third expression, $\mathsf{In}\,x\,y:\Prop$, for $x,y{:}\Class$.
+Thus $\Class$ can occur as the domain of a binder, while $\Type1$ gives
+the level at which that domain is formed.
 For example, the checker accepts $\Type0:\Type1$ and rejects
 $\Type0:\Type0$. Forming the ordinary function type
 $\Pi(X:\Type0).\,\Nat$ gives a type in $\Type1$, since its domain
@@ -817,10 +825,14 @@ choosing universe levels.
 \paragraph{Bootstrap.} The ODL loader, lexer and serialized adapters, and their resource bounds,
 are untrusted code outside this model; they are described in \code{docs/BOOTSTRAP.md}.
 
-\section{Decided order of work}
-The operator's order of 2026-12-03 was M1, M2, M3, M5, then M4. M2, M3, M4 and M5 are done, and
-so is the decided step of M1 (\#8133). What is left: the table of definitions is still part of
-the trusted source (M1), and M7 (low priority). Unrestricted delta normalization is not promised,
-and the semantic and canonicity obligations stay open.
+\section{Remaining proof obligations}
+The reference calculus and the executable checker leave three distinct questions.
+For syntactic preservation, extend the typed reduction arguments to every
+conversion and evaluation context. For the SML correspondence, account for the
+trusted definition table (M1) and show that front-end elaboration preserves the
+source statement (M7). For canonicity, specify the signature and treatment
+of postulated constants before asking which closed normal forms are possible.
+The existing typing checks and the model interpretation address different parts
+of these questions.
 
 \end{document}

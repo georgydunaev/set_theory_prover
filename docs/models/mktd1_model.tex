@@ -8,7 +8,7 @@
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem,array}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/generated/#1}{#2}}
+\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/generated/MKTD1/#1}{#2}}
 \newcommand{\proofctor}[1]{\modellink{proofs/rule_P#1_prf.html}{\mathsf{#1}}}
 \newcommand{\proofaxiom}[1]{\modellink{proofs/rule_PA#1_prf.html}{A_{#1}}}
 \newcommand{\indexentry}[1]{\modellink{mktd1_entries.html\#item-#1}{#1}}
@@ -53,31 +53,40 @@ Morse--Kelley class theory with global choice and Tarski's axiom of universes, e
 quantifiers and a reflection layer (quotation, antiquotation, evaluation, derivability
 $\Holds$). The reference calculus presented here has a many-sorted language closed
 under a sort constructor $s\mapsto\Expr{s}$, a calculus on statements $(T,\Gamma\vdash\varphi)$,
-and rules for deriving those statements. The semantics specifies a class of structures in which the rules are meant to be sound. This note says which results are expected
-and relative to what. An appendix lists where the SML kernel still differs from the reference calculus.
+and rules for deriving those statements. The semantics specifies a class of structures in which the rules are meant to be sound. For derivations satisfying restriction R, the model gives a relative consistency
+argument in ZFC assuming an inaccessible limit of inaccessible cardinals.
+Section~\ref{sec:gaps} identifies the remaining correspondence questions for the SML kernel.
 \end{abstract}
 
 \noindent\modellink{outline_mktd1.html}{MKTD1 theorem outline} \quad \modellink{proofs/constructors.html}{Proof constructors} \quad \href{https://obeliskproofassistant.github.io/articles/mktd2_model.pdf}{MKTD2 reference calculus}
 
 \section{Syntax}
 
-\subsection{Sorts}
-\begin{definition}[Sorts]
-The base sorts of the MKTD1 expression grammar are
+\subsection{Class terms, type annotations and syntax}
+In a bounded quantifier $\forall(x{:}A)\,\varphi$, the valuation assigns a
+class to $x$. The annotation $A$ selects which classes the quantifier ranges
+over. If the class domain is $D$ and $A$ denotes the predicate $P_A$ on $D$,
+the quantifier asks whether $\varphi$ holds for every $d\in D$ satisfying
+$P_A(d)$. With the annotation $\Class$, every $d\in D$ qualifies.
+Membership $x\in y$, on the other hand, relates two class terms.
+
+\begin{definition}[Sorts of the expression grammar]
+The grammar distinguishes expressions by the values they denote. Its base
+sorts are
 \[
 B=\{\Class,\ \mathsf{Bool},\ \Ty,\ \STy,\ \Ctx,\ \Stmt,\ \Th,\ \Var\}.
 \]
-The sorts are the closure $S$ of $B$ under one sort constructor: $s\in S\Rightarrow\Expr{s}\in S$.
-The \emph{metalevel} of $\Expr{\cdots\Expr{b}}$ ($n$ times) is $n$.
+In this list $\Class$ labels class-valued expressions and $\Ty$ labels
+type annotations. In the model their values belong respectively to $D$ and
+to predicates on $D$. The sort $\STy$ is reserved for set-sized types.
+The set $S$ of grammar sorts is the closure of $B$ under $s\mapsto\Expr{s}$.
+The \emph{metalevel} of an expression sort counts these applications.
 \end{definition}
-A base sort is a domain of values: $\Class$ the classes, $\mathsf{Bool}$ the two truth values,
-$\Ty$ the types (predicates on classes, ``conglomerates''), $\STy$ the set-sized types.
-Thus $\Ty\in B$ names a starting point of the grammar. It supplies no typing
-judgment $\Ty:\Ty$. For example, if $D$ is the domain of classes, then the
-type expression $\Class$ denotes the predicate on $D$ that holds everywhere.
-Interpreting this expression requires no element of $D$ representing the
-collection of all predicates on $D$. The metalevel above counts layers of
-syntax; the indexed universes of the MKTD2 calculus classify types.
+
+The symbol $\Class$ thus has two uses. As a grammar label it specifies the
+result of a class term. As the annotation in $x{:}\Class$ it denotes the
+constant-true predicate on $D$. Listing $\Ty$ in $B$ supplies no judgement
+$\Ty:\Ty$ and requires no class whose elements are all predicates on $D$.
 
 Write $E_s$ for the set of raw expression trees for values of sort $s$.
 The language has a sort for those trees, named $\Expr{s}$. For example,
@@ -905,7 +914,7 @@ $e\leftrightarrow e^*$ is proved in $\T_1$ by unfolding the defining axioms. \qe
 
 \paragraph{Unchecked general definitions.} \code{new\_general\_definition} emits its statement
 without any check, so each of its names is an axiom, not a definition. The allow-list contains
-exactly \indexentry{3.22} (\modellink{proofs/def_class_conditional.html}{\code{def\_class\_conditional}}, the defining equation of form 5 lifted to a schema
+exactly \indexentry{3.22} (\modellink{definitions/def_class_conditional.html}{\code{def\_class\_conditional}}, the defining equation of form 5 lifted to a schema
 about $\W$), \indexentry{4.01}--\indexentry{4.06} and \indexentry{5.01}, \indexentry{5.02}. Each is shown valid under R in
 Section~\ref{sec:semantics} (``The postulated schemata under R''); \indexentry{3.22} because for object-level
 $\psi$, $A$, $B$ (R) its quoted equation is an instance of $\proofctor{IfDef}$, derivable in $\T$

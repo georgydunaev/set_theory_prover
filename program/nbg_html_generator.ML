@@ -829,10 +829,7 @@ fun outline2_plain rows : string =
 
 fun outline2_html rows : string =
   String.concat (List.map (fn (num, kind, name, st, href, note) =>
-    (if String.isPrefix "NBG-" num
-     then htAA [htAttr "class" "ol-num", htAttr "href" ("nbg_library.html#item-" ^ num)] num ^
-          CharVector.tabulate (Int.max (1, 9 - String.size num), fn _ => #" ")
-     else htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 num)) ^
+    htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 num) ^
     htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline2_pad 4 kind) ^
     htAA [htAttr "class" "ol-name", htAttr "href" href] (html_escape name) ^
     (if note = "" then "" else "   " ^ htSpanA [htAttr "class" "ol-side"] ("[" ^ html_escape note ^ "]")) ^ "\n" ^
@@ -1031,12 +1028,7 @@ val _ =
                "# Columns: number, kind (Def Axm Thm; postulates: Axm Pst Con), name; statement.\n\n" ^
                outline2_plain o2rows)
     val _ = write_both (outline_mktd2_stem ^ ".html")
-              (make_page ("MKTD2 Outline",
-                          "Every MKTD2 record and every postulate of the context (" ^ Int.toString (List.length o2rows) ^
-                          " rows): number, kind, name, statement. Plain text: " ^
-                          htAA [htAttr "href" (outline_mktd2_stem ^ ".txt")] (outline_mktd2_stem ^ ".txt") ^ ". MKTD1: " ^
-                          htAA [htAttr "href" (outline_mktd1_stem ^ ".html")] (outline_mktd1_stem ^ ".html") ^ ".",
-                          htPreA [htAttr "class" "outline"] (outline2_html o2rows)))
+              (outline_document ("MKTD2", outline_mktd2_stem ^ ".txt", outline2_html o2rows))
     val _ = print ("Successfully generated obeliskproofassistant.github.io/generated/{nbg_library.html,nbg_library.md,nbg_library.txt,nbg_library.json} (" ^ stats_summary ^ ")\n")
   in
     ()

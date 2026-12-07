@@ -3243,10 +3243,7 @@ fun outline_plain (rows) : string =
 fun outline_html_rows (rows) : string =
   String.concat (List.map (fn (num, kind, name, fm, side) =>
     let
-      val numHtml =
-        if String.isPrefix "L." num then htSpanA [htAttr "class" "ol-num"] (outline_pad 7 num)
-        else htAA [htAttr "class" "ol-num", htAttr "href" (entries_page ^ "#item-" ^ num)] num ^
-             CharVector.tabulate (Int.max (1, 7 - String.size num), fn _ => #" ")
+      val numHtml = htSpanA [htAttr "class" "ol-num"] (outline_pad 7 num)
     in
       numHtml ^ htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline_pad 4 kind) ^
       htAA [htAttr "class" "ol-name", htAttr "href" (if kind = "Lem" then lemma_statement_page name else entry_proof_page name)] (html_escape name) ^
@@ -3421,7 +3418,6 @@ fun write_outline () : int =
         write_both (entry_proof_page name) (header ^ body ^ html_footer_sub)
       end
     val _ = List.app write_lemma lemmas
-    val n = Int.toString (List.length rows)
     val plain =
       "MKTD1 Outline\n\n" ^
       "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
@@ -3430,11 +3426,7 @@ fun write_outline () : int =
       "# Columns: number, kind (Def Axm Thm Lem Rul Stm), name; statement; side condition.\n\n" ^
       outline_plain rows
     val page =
-      make_html_header ("MKTD1 Outline", "Every index entry and every checked library lemma (" ^ n ^
-                        " rows): number, kind, name, statement, side condition. Plain text: " ^
-                        htAA [htAttr "href" (outline_mktd1_stem ^ ".txt")] (outline_mktd1_stem ^ ".txt") ^ ". MKTD2: " ^
-                        htAA [htAttr "href" (outline_mktd2_stem ^ ".html")] (outline_mktd2_stem ^ ".html") ^ ".", "", false) ^
-      htPreA [htAttr "class" "outline"] (outline_html_rows rows) ^ "\n" ^ html_footer
+      outline_document ("MKTD1", outline_mktd1_stem ^ ".txt", outline_html_rows rows)
     val _ = write_both (outline_mktd1_stem ^ ".txt") plain
     val _ = write_both (outline_mktd1_stem ^ ".html") page
   in

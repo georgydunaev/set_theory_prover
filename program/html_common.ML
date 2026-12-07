@@ -31,6 +31,22 @@ fun formula_display_assets rel_root =
   htLinkA [htAttr "rel" "stylesheet", htAttr "href" (rel_root ^ "../css/formula_display.css")] ^
   "\n  " ^ htScriptA [htAttr "src" (rel_root ^ "../js/formula_display.js"), htFlag "defer"] "";
 
+(* The portal supplies the persistent toolbar. The same document remains
+   navigable when a reader opens an outline directly. *)
+fun outline_document (theory, text_file, rows) =
+  let
+    val title = theory ^ " outline"
+    val standalone = htHeaderA [htAttr "class" "outline-heading"]
+      (htH1 title ^ htNavA [htAttr "aria-label" "Outline navigation"]
+        (htAA [htAttr "href" "../index.html"] "Obelisk home" ^ " &middot; " ^
+         htAA [htAttr "href" text_file] "Plain text"))
+    val head = htMetaA [htAttr "charset" "UTF-8"] ^
+      htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1"] ^
+      htTitle title ^ pages_css_link "" ^ formula_display_assets ""
+  in htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"]
+       (htHead head ^ htBodyA [htAttr "class" "outline-page"]
+         (standalone ^ htMain (htPreA [htAttr "class" "outline"] rows))) end;
+
 fun formula_toggle_button (fmt, label, active) =
   htButtonA [htAttr "id" ("btn-hide-" ^ fmt),
              htAttr "class" (if active then "toggle-btn active" else "toggle-btn"),
