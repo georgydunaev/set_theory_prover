@@ -316,7 +316,7 @@ HeredityAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: entry_proofs.ML, omega_cardinal.ML, set_images.ML, type_former_models.ML, union_from_tarski.ML, universe_definitions.ML
+  Library: entry_proofs.ML, omega_cardinal.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML, union_from_tarski.ML, universe_definitions.ML
 SizeLimAx  [core]
   Lean:    none yet
   Recheck: none yet
