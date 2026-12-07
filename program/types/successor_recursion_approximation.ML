@@ -18,7 +18,8 @@ local
   val base = [Eq (dom g) A, approx, Eq (dom G) eSets, cf G]
   val oldDomain = hyp base (hd base)
   val old = fwd (unf def_transfinite_approx_cert [G,g]) (hyp base approx)
-  val oldCF = andE1 (fwd (unf def_function_cert [g]) (andE1 old))
+  val oldFunction = fwd (unf def_function_cert [g]) (andE1 old)
+  val oldCF = andE1 oldFunction
   val ordinal = rw oldDomain (In A on) (andE1 (andE2 old))
   val oldLaw = andE2 (andE2 old)
   val S = succ A
@@ -30,7 +31,10 @@ local
   fun setStep m =
     let val (x,_) = dest_in (concl m)
         val r = eRestrict (g,x)
-        val small = use (use (allE (EqSubst.freshen thm_set_restriction) [g,x]) oldCF) (in_set m)
+        val subset = allE (EqSubst.freshen thm_restrict_subclass) [g,x]
+        val hereditary = Thm.HeredityAx (DefGen.fresh_lvar ()) (DefGen.fresh_lvar ())
+        val small = use (allE hereditary [r,g]) (andI (lift (gl_of m) subset)
+                                                     (lift (gl_of m) (andE2 oldFunction)))
         val inV = use (allE (v_universe_lemma_set_to_in_v ()) [r]) small
     in use (allE setValues [r])
          (rw (eqSym (lift (gl_of m) (hyp base (Eq (dom G) eSets)))) (In r (dom G)) inV) end
@@ -124,9 +128,16 @@ local
   val result = andI approximates (andI hDom (andI extends last))
   val exists = Ex vh (concl result)
   val implication = impI (exI exists h result)
-  val {graph,function,domain,value=evalGraph} = setFunctionGraph S step (in_set succOrdinal) setStep
-  val computed = allI xvar (impI (evalGraph (hyp (In x S :: base) (In x S))))
-  val witness = use (allE (allI vh implication) [graph]) (andI function (andI domain computed))
+  (* Discharge sethood once, after constructing the graph. The graph proof
+     uses these facts repeatedly and the replay checker traverses proof trees. *)
+  val typed = allI xvar (impI (setStep (hyp (In x S :: base) (In x S))))
+  val graphContext = concl typed :: Set S :: base
+  fun range m = use (allE (hyp graphContext (concl typed)) [#1 (dest_in (concl m))]) m
+  val {graph,function,domain,value=evalGraph} =
+    setFunctionGraph S step (hyp graphContext (Set S)) range
+  val computed = allI xvar (impI (evalGraph (hyp (In x S :: graphContext) (In x S))))
+  val constructed = use (allE (allI vh implication) [graph]) (andI function (andI domain computed))
+  val witness = use (use (impI (impI constructed)) (in_set succOrdinal)) typed
 in
   val thm_successor_recursion_approximation = DefGen.verify "thm_successor_recursion_approximation"
     (allI vG (allI vg (allI vA (impI (impI (impI (impI witness)))))))
