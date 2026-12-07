@@ -23,13 +23,24 @@ MKTD is developed in two formal systems (see `FACTBOOK.md` §1):
 ```bash
 # From the root of the set_theory_prover checkout
 bash tools/verify_kernels.sh          # several minutes: kernels, MKTD2 library and bootstrap regression slices
-bash tools/verify_kernels.sh --full   # adds the full MKTD1 library load (about 6-7 minutes)
+bash tools/verify_kernels.sh --full   # adds the full MKTD1 library and the slow regression suites
 ```
 
 What is proved, and from which axioms, is reported only by generated output:
 - `obeliskproofassistant.github.io/generated/theory_db.json`: MKTD1 entries with proof
   constructors, axioms used and definitions used.
 - `docs/MKTD2_AXIOM_FOOTPRINT.txt`: which MKTD2 postulates each theorem rests on.
+
+With the website checked out alongside this repository, look up an identifier
+or former name together with the producer revision and local checkout revisions:
+
+```sh
+python3 tools/theorem_lookup.py --provenance thm_universal_class_is_class_universe
+```
+
+The lookup checks the report digests when the export includes a fingerprint.
+To validate the reports against this checkout and its kernel pass receipt, run
+`python3 tools/kernel_pass.py check-reports ../obeliskproofassistant.github.io/generated`.
 
 ### Run an extracted program
 

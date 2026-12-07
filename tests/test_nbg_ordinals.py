@@ -103,34 +103,33 @@ class TestNBGOrdinals(unittest.TestCase):
             "proofTransfiniteRecUniqueness",
         ]
         unsupported = {
-            "proofSuccPreservesOrdinal": "Application of non-function type",
-            "proofOrdinalElementIsOrdinal": "Application of non-function type",
-            "proofOrdinalInterIsOrdinal": "Application of non-function type",
-            "proofOrdinalUnionSetIsOrdinal": "Type mismatch",
+            "proofSuccPreservesOrdinal": "Expected: (Trans (SuccOrd alpha))",
+            "proofOrdinalInterIsOrdinal": "Expected: (Trans ((BinInter alpha) beta))",
+            "proofOrdinalUnionSetIsOrdinal": "Actual:   ((In y) (Union S))",
             "proofOrdinalTrichotomy": "Unknown constant: pst_ordinal_trichotomy",
-            "proofOrdClassTransitive": "Application of non-function type",
             "proofOrdClassInWellOrdered": "Unknown constant: pst_ordinal_trichotomy",
-            "proofBuraliFortiNotSet": "Application of non-function type",
-            "proofBuraliFortiProperClass": "Application of non-function type",
+            "proofBuraliFortiNotSet": "Unknown constant: pst_ordinal_trichotomy",
+            "proofBuraliFortiProperClass": "Unknown constant: pst_ordinal_trichotomy",
             "proofTransfiniteInductionSchema": "Unbound identifier: P",
             "proofTransfiniteRecUniqueness": "Unknown constant: pst_transfinite_recursion",
         }
         for thm in theorems_to_verify:
-            res = subprocess.run(
-                ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "verify", thm],
-                capture_output=True,
-                text=True,
-                timeout=25,
-                cwd=REPO_DIR,
-            )
-            if thm in unsupported:
-                self.assertNotEqual(res.returncode, 0, thm)
-                self.assertIn("MKTD2 kernel rejected", res.stderr)
-                self.assertIn(unsupported[thm], res.stderr)
-                self.assertNotIn("[VERIFIED]", res.stdout)
-            else:
-                self.assertEqual(res.returncode, 0, f"CLI verification failed for {thm}:\n{res.stdout}\n{res.stderr}")
-                self.assertIn("subject reduction: PASS", res.stdout)
+            with self.subTest(theorem=thm):
+                res = subprocess.run(
+                    ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "verify", thm],
+                    capture_output=True,
+                    text=True,
+                    timeout=25,
+                    cwd=REPO_DIR,
+                )
+                if thm in unsupported:
+                    self.assertNotEqual(res.returncode, 0, thm)
+                    self.assertIn("MKTD2 kernel rejected", res.stderr)
+                    self.assertIn(unsupported[thm], res.stderr)
+                    self.assertNotIn("[VERIFIED]", res.stdout)
+                else:
+                    self.assertEqual(res.returncode, 0, f"CLI verification failed for {thm}:\n{res.stdout}\n{res.stderr}")
+                    self.assertIn("subject reduction: PASS", res.stdout)
 
     def test_obelisk_cli_index_listing(self):
         res = subprocess.run(

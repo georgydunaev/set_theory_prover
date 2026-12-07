@@ -139,7 +139,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   rules and `A0`–`A13`. Class axioms of MK with global choice and Tarski's axiom: `ComprAx`,
   `EpsIndAx`, `PowSetAx`, `HeredityAx`, `LeftInSoundAx`, `RightInSoundAx`, `SizeLimAx`,
   `PairSetAx`, `OmegaSetAx`, `TarskiAx`, `EpsChoiceAx`; the primitives `UnionSetAx` and
-  `VUniverseAx`, which are proved from these (3.100, 3.69); checked definitions (`IffDef`,
+  `VUniverseAx`, whose library derivations are 3.100 and 3.69 (3.69 also uses the additional cardinal-order axiom below); checked definitions (`IffDef`,
   `KernelDef`, `BinderDef`, and `IfDef`, the definition of the class conditional, D12). Every other rule belongs to an extension (`docs/extensions.txt`).
   The MKTD2 counterpart of each kernel axiom is listed in `VerifiedTheorems.mktd1AxiomRules`
   and shown in `docs/MKTD2_AXIOM_FOOTPRINT.txt`; gate step 5e fails on a kernel axiom without a row.
