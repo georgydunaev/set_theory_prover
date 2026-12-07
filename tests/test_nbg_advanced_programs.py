@@ -5,7 +5,9 @@ Architected by Gemini 4 Argon; Implemented by Gemini 3.8 Flash (TKT-631).
 """
 
 import os
+from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -16,6 +18,9 @@ EXPORT_DIR = os.path.join(REPO_DIR, "export")
 
 class TestNBGAdvancedPrograms(unittest.TestCase):
     def test_compile_advanced_theorems_and_export_lp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        exported = Path(scratch.name, "nbg_advanced_theorems.lp")
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
@@ -43,7 +48,7 @@ class TestNBGAdvancedPrograms(unittest.TestCase):
           | getThms (TheoremDecl {{ name, proofTerm, ... }} :: rest) = (name, proofTerm) :: getThms rest
           | getThms (_ :: rest) = getThms rest;
         val thms = getThms decls;
-        val lpPath = "{os.path.join(EXPORT_DIR, 'nbg_advanced_theorems.lp')}";
+        val lpPath = "{exported}";
         val _ = exportTheoremsToLPFile lpPath thms;
 
         val _ = print "NBG_ADVANCED_PROGRAMS_VERIFIED_OK\\n";
@@ -58,7 +63,7 @@ class TestNBGAdvancedPrograms(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, f"Poly/ML failed:\n{res.stdout}\n{res.stderr}")
         self.assertIn("NBG_ADVANCED_PROGRAMS_VERIFIED_OK", res.stdout)
-        self.assertTrue(os.path.exists(os.path.join(EXPORT_DIR, "nbg_advanced_theorems.lp")))
+        self.assertEqual(exported.read_bytes(), Path(EXPORT_DIR, exported.name).read_bytes())
 
 
 if __name__ == "__main__":

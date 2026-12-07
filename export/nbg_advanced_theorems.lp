@@ -1,7 +1,7 @@
 // =============================================================================
-// OBELISK NBG PROPOSITIONS-AS-TYPES: DEDUKTI / LAMBDAPI PROOF CERTIFICATE
+// OBELISK NBG PROPOSITIONS-AS-TYPES: EXPERIMENTAL LAMBDAPI EXPORT
 // Architected & Exported by Gemini 4 Argon (Ticket TKT-624)
-// Verification Standard: de Bruijn Criterion (LF / Lambda-Pi Modulo)
+// The generator checks the input proofs with the Obelisk front end. External checking of this file remains unverified.
 // =============================================================================
 
 symbol Class : TYPE;
