@@ -597,13 +597,10 @@ fun get_git_build_info () : string * string * string * string =
     (short_hash, iso_str, disp_str, ymd_str)
   end;
 
-(* [WHY] #8086: the build commit and date live only in generated/BUILD.json.  Writing them into
-   every page made each regeneration rewrite ~460 otherwise unchanged pages (repository
-   churn).  The stamp links to BUILD.json; a small script replaces the link text with the
-   commit and date when the page is served over HTTP.  The page bytes stay build-independent.
-   [rel_root] is the path from the page to generated/ ("" or "../"). *)
+(* The template is independent of the build. The linked record holds the
+   revision and timestamp for both assistants, including when opened offline. *)
 fun build_stamp_html (rel_root : string) : string =
-  "Build: " ^ htAA [htAttr "href" (rel_root ^ "BUILD.json"), htFlag "data-build-json"] "BUILD.json" ^ htScript ("(function(){var a=document.querySelector('a[data-build-json]');if(!a||!window.fetch)return;fetch(a.getAttribute('href')).then(function(r){return r.json();}).then(function(b){if(b&&b.commit){a.textContent=b.commit+' \\u2022 '+b.datetime_display;}}).catch(function(){});})();");
+  htAA [htAttr "href" (rel_root ^ "BUILD.json"), htFlag "data-build-json"] "Build details";
 
 (* [WHY] operator 2026-12-03: pages are very long, so nothing goes at the end of a page.  The
    provenance line (generator, sources, build, changelog, notation registry, glossary) is shown
