@@ -11,10 +11,12 @@ foundational assumption instead (FACTBOOK §2).
 | File | Content | Main results |
 |---|---|---|
 | `MKTD1/Syntax.lean` | sorts, metalevels, the sort-indexed expression family with quotation/antiquotation | `contract_anti_quote`, `holds_not_objectLevel` |
+| `MKTD1/Instances.lean` | syntax assignments satisfying R, variable and quotation instances, literal contexts | `allowedInstance_iff`, `literalContext_admissible` |
 | `MKTD1/Sequent.lean` | sequent calculus with `Omnis`/`Credo`, Tarski semantics, `Holds` = validity | `soundness`, `consistent`, `eval_objectLevel` |
 | `MKTD1/MK.lean` | extensionality, comprehension scheme over `Fm₀`, the same axioms in every theory | `mk_soundness`, `russell` |
 | `MKTD2/Syntax.lean` | de Bruijn terms, substitution, `piSort`, `sigmaSort` | |
 | `MKTD2/Typing.lean` | reduction, conversion, declarative typing with `transp` | `sigma_over_class_not_prop` |
+| `MKTD2/Preservation.lean` | root δ preserving types in a context, propagation through nested function position, first projection and successor | `delta_preservation_iff`, `ElimContext.preserves` |
 | `MKTD2/Check.lean` | bidirectional checker with fuel-bounded normalisation | `step?_sound`, `infer_sound`, `check_sound` |
 | `MKTD2/Examples.lean` | `#guard` regression tests (capture, shadowing, δ, transport) | `sym_derivable` (uses `native_decide`) |
 | `MKTD2/Logic.lean` | logic encodings in the intended model | `orE_iff`, `existsP_iff`, `dnegElim_iff_peirce` |
