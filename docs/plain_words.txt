@@ -521,3 +521,6 @@ A universe is a class-universe that is a set.
 
 @ thm_successor_recursion_approximation | 3.140
 For a total class function on V, every recursion approximation on a set ordinal extends to its successor. At the new index the extended function takes the generator’s value on the old graph.
+
+@ thm_limit_recursion_approximation | 3.141
+If a recursion approximation exists on every smaller ordinal, a set limit ordinal also carries an approximation for the same generator.

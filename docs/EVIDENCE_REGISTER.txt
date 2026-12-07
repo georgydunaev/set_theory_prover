@@ -334,7 +334,7 @@ EpsChoiceAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML, set_images.ML
+  Library: entry_proofs.ML, limit_recursion_approximation.ML, set_images.ML
 CardLessOrderAx  [extension: Cardinal order axiom]
   Lean:    none yet
   Recheck: none yet

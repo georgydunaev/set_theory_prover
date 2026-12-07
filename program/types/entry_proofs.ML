@@ -91,6 +91,7 @@ struct
     | "thm_operation_lambda" => SOME thm_operation_lambda
     | "thm_empty_recursion_approximation" => SOME thm_empty_recursion_approximation
     | "thm_successor_recursion_approximation" => SOME thm_successor_recursion_approximation
+    | "thm_limit_recursion_approximation" => SOME thm_limit_recursion_approximation
     | "thm_union"                     => SOME thm_union_set_from_tarski
     | "thm_simple_conditional"         => SOME TypeConditionals.thm_simple
     | "thm_dependent_conditional"      => SOME TypeConditionals.thm_dependent
