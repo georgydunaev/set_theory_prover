@@ -104,7 +104,7 @@ class TestNBGFunctionSpaces(unittest.TestCase):
             self.assertEqual(res.returncode, 0, f"CLI verification failed for {thm}:\n{res.stdout}\n{res.stderr}")
             self.assertIn("subject reduction: PASS", res.stdout)
 
-    def test_obelisk_cli_catalog_listing(self):
+    def test_obelisk_cli_index_listing(self):
         res = subprocess.run(
             ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "list"],
             capture_output=True,

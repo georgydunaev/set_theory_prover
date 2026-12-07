@@ -10,4 +10,4 @@ Context: types/type_former_models.ML models WType(B) (def_w_type) with introduct
 
 Task: generalise founded class recursion (3.92-3.98 work on On) to the set-like founded relation "immediate subtree" on WType(B) (book: foundations/131_class_polynomial_trees.tex, Thm thm:class_W_initial), then prove: for every class X and class function alpha on {(a, k) | a in Dom(B), k in Arrow(B(a), X)} into X there is exactly one class function r on WType(B) with r((a, f)) = alpha((a, r o f)).
 
-Achievement check: a catalog theorem (e.g. ThmWTypeRecursion) whose proof term passes DefGen.verify in the full MKTD1 load (tools/verify_kernels.sh --full), listed in generated/theory_db.json with its axioms_used.
+Achievement check: an index theorem (e.g. ThmWTypeRecursion) whose proof term passes DefGen.verify in the full MKTD1 load (tools/verify_kernels.sh --full), listed in generated/theory_db.json with its axioms_used.

@@ -848,7 +848,7 @@ struct
     end
 
   (* ----------------------------------------------------------------------- *)
-  (* 9. Strictly Decoupled MKTD1 and MKTD2 Symbol Catalogs                   *)
+  (* 9. Strictly Decoupled MKTD1 and MKTD2 Symbol Indexes                   *)
   (* ----------------------------------------------------------------------- *)
   val mktd1_core_symbols : TypeExpr SymbolDef list = [
     {
@@ -1013,7 +1013,7 @@ struct
     }
   ]
 
-  (* Decoupled MKTD2-system (Dependent Type Theory / Formulas-as-Types) catalog *)
+  (* Decoupled MKTD2-system (Dependent Type Theory / Formulas-as-Types) index *)
   val mktd2_core_symbols : TypeExpr SymbolDef list = [
     {
       sym_id = "mktd2_in_type",

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# install.sh — Obelisk Proof Assistant & Theory Catalog Installation Script
+# install.sh — Obelisk Proof Assistant & Theory Index Installation Script
 # ==============================================================================
 # This script sets up all runtime dependencies, Python libraries, fonts,
 # and tool harnesses required to build and verify the Obelisk Proof Assistant,
@@ -39,7 +39,7 @@ fi
 # ------------------------------------------------------------------------------
 # 2. Python Package Dependencies (ReportLab, pypdf, fonttools)
 # ------------------------------------------------------------------------------
-echo -e "\n${BOLD}[2/6] Verifying Python Libraries for Catalog & PDF Generation...${RESET}"
+echo -e "\n${BOLD}[2/6] Verifying Python Libraries for Index & PDF Generation...${RESET}"
 
 REQUIRED_PY_MODULES=("reportlab" "pypdf" "fontTools")
 MISSING_MODULES=()

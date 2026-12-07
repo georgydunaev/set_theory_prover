@@ -45,7 +45,7 @@ struct
       val _ = print "  Bridge: translation of statements to MKTD1 (Stmt, Enc, ProofsOf)\n"
       val _ = print "======================================================================\n\n"
 
-      (* 1. Verify DependentTypeChecker catalog (VerifiedTheorems) *)
+      (* 1. Verify DependentTypeChecker index (VerifiedTheorems) *)
       val depCount = List.length VerifiedTheorems.allTheorems
       val _ = print ("[PASS] Loaded " ^ Int.toString depCount ^
                      " MKTD2 theorem records (each type-checked at load time by VerifiedTheorems / DependentTypeChecker.check).\n")

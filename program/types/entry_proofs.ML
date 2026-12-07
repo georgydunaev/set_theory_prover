@@ -1,5 +1,5 @@
 (**
-  program/types/entry_proofs.ML -- the proof term of every catalog entry, as a typed value.
+  program/types/entry_proofs.ML -- the proof term of every index entry, as a typed value.
 
   [WHY] Until 2026-11-28 the "Proof Term" column of the generated pages was a hand-written
   string per entry (prf_constructor_table in html_generator.ML). A string is not type-checked:
@@ -119,7 +119,7 @@ struct
     | "thm_omega_cardinal"             => SOME thm_3_65_omega_cardinal
     | "thm_ordinals_cardinal"          => SOME thm_3_66_on_card_sub_on
     | "thm_universal_class_not_cardinal" => SOME thm_3_67_v_not_cardinal
-    | "thm_universal_class_is_universe"  => SOME (v_universe_thm ())
+    | "thm_universal_class_is_class_universe"  => SOME (v_universe_thm ())
     | "thm_transitive_class_induction"  => SOME thm_3_71_transitive_class_induction
     | "thm_dunaev_first_projection"     => SOME thm_3_77_dunaev_pr1_sub
     | "thm_dunaev_second_projection"    => SOME thm_3_78_dunaev_pr2_sub
@@ -288,7 +288,7 @@ struct
       | Rule th => Thm.unchecked_assumptions (Thm.prf th)
       | NoProof _ => []
 
-  (* [WHY] Operator 2026-12-05 (#8195): a quarantined entry is kept in the catalogue, but the kernel
+  (* [WHY] Operator 2026-12-05 (#8195): a quarantined entry is kept in the index, but the kernel
      refuses its rule until its statement is settled, so it has no proof term. Only the entries
      listed here are exempt from checks 3 and 7 below; remove a name when its ticket is resolved. *)
   val quarantined_entries : string list = []   (* rul_in_t released 2026-12-05, #8195 *)
@@ -335,7 +335,7 @@ struct
         statement;
      2. a Proved statement is exactly the entry formula (by construction of proof_of);
      3. every axiom, definition and inference rule has a proof term;
-     4. every name in the tables above is a catalog entry (no misspelt row);
+     4. every name in the tables above is an index entry (no misspelt row);
      5. the registry and the displayed sections (types/order_sec1-5.txt) list the same entries;
      6. a name starts with the prefix of its kind (Axm, Def, Thm, Rul, Stm);
      7. the kind agrees with the proof: a rule entry has a rule proof with at least one premise;

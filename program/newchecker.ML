@@ -12,14 +12,11 @@
     - 06_definitions.ML    : KernelDefinitions opaque conservative definition store
     - 07_theorems.ML       : LCF theorem encapsulation (ThmWithPrf, Thm)
     - 08_tactics.ML        : Backward proof tactics, tacticals, GoalTree engine
-    - 09_entries.ML        : Catalog entry builders and Sortnames
+    - 09_entries.ML        : Index entry builders and Sortnames
     - 10_pdf_generator.ML  : PDF / LaTeX extraction engine (copyContentBetweenMarkers)
     - 11_meta_and_main.ML  : Meta expression helpers, demo loader, structure NewChecker
     - all.ML               : Monolithic loader compiling all 12 units in order.
 
-  The former commented-out blocks (MK + Tarski presentation, Hilbert/Bernays rules,
-  ThmWithoutPrf, the PreChar alphabet) are in archive/commented_blocks/ (#8188, option a);
-  tests/test_commented_blocks_audit.py checks them there.
 **)
 
 val _ = PolyML.use "newchecker/all.ML";

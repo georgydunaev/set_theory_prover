@@ -3,7 +3,7 @@
   Carry-over audit verification slice (GitLab #8091).
 
   Verifies all 6 SML items of #8091 (and item 3b for #8095):
-    1. MKTD2 Pair unfolds to DunaevPair (not Kuratowski OPair) by its definition.
+    1. MKTD2 Pair unfolds to DOPair (not Kuratowski OPair) by its definition.
     2. MKTD2 global choice operator `choice` is extensional: A = B ==> choice(A) = choice(B)
        is derivable and type-checked by DependentTypeChecker.
     3. MKTD1 incomplete expression paths fixed in 04_subst.ML: Small_Obj_Expression_simSubst
@@ -40,14 +40,14 @@ struct
     (let val _ = f () in false end)
     handle _ => true
 
-  (* 1. MKTD2 Pair unfolds to DunaevPair in DependentEval.
+  (* 1. MKTD2 Pair unfolds to DOPair in DependentEval.
      [WHY] Since M1 (#8133) this goes through the checked operator definition
      DefOperator ("Pair", 2, ...) in definitionTable, not through a rewrite inside eval. *)
   val ok1 =
     let
       open DependentSyntax
       val p = App (App (Const "Pair", Var "A"), Var "B")
-      val dp = App (App (Const "DunaevPair", Var "A"), Var "B")
+      val dp = App (App (Const "DOPair", Var "A"), Var "B")
     in
       DependentEval.unfoldDefs p = dp andalso
       DependentEval.conv [] p dp
@@ -192,7 +192,7 @@ struct
     end
 
   val cases = [
-    ("MKTD2 Pair unfolds to DunaevPair", ok1),
+    ("MKTD2 Pair unfolds to DOPair", ok1),
     ("MKTD2 choice(A) extensionality checked by DependentTypeChecker", ok2),
     ("MKTD1 SDpPrf and Huge.Col.Expression simSubst total", ok3),
     ("MKTD1 Small/Large.Obj and Variable simSubst total (#8095)", ok3b),

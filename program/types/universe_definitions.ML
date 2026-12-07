@@ -570,8 +570,8 @@ fun isCard_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_is_cardinal_cert;
 
 
-fun universe_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_grothendieck_universe_cert;
+fun class_universe_def_entry_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_class_universe_cert;
 
 
 fun dunaev_opair_def_entry_fm () : Truth.Expression =
@@ -815,8 +815,8 @@ fun exis_uniq_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_exis_uniq_binder_cert;
 
 (* -------------------------------------------------------------------------- *)
-(* 4. 3.69 #thm_universal_class_is_universe:                                      *)
-(*    Formula (V universe) and its formal kernel proof from the conservative  *)
+(* 4. 3.69 #thm_universal_class_is_class_universe:                                      *)
+(*    Formula (V class-universe) and its formal kernel proof from the conservative  *)
 (*    definitions above and foundational NBG/MK axioms.                       *)
 (* -------------------------------------------------------------------------- *)
 
@@ -824,7 +824,7 @@ fun v_universe_thm_entry_fm () : Truth.Expression =
   let
     open GlobVar
   in
-    EInject (HPUniverse (EInject (CHSets)))
+    EInject (HPClassUniverse (EInject (CHSets)))
   end;
 
 val (
@@ -965,13 +965,13 @@ val (
     val pf_fora_AB = ForaR (Fm_EQuote fm_pf_AB) vA vA TClass pf_fora_B
     val th_6_pairful = def_to_intro (inst (lo_class eSets) (Thm.KernelDef def_pairful_class_cert [lvU, lvA, lvB])) pf_fora_AB
 
-    (* Combine the 6 conjuncts into Universe(V) via 3.68 def_grothendieck_universe *)
+    (* Combine the 6 conjuncts into Universe(V) via 3.68 def_class_universe *)
     val th_23 = AndR th_2_transitive th_3_hereditary
     val th_45 = AndR th_4_powerful th_5_tight
     val th_2345 = AndR th_23 th_45
     val th_12345 = AndR th_1_omega_in_v th_2345
     val th_all6 = AndR th_12345 th_6_pairful
-    val th_univ_def_V = inst (lo_class eSets) (Thm.KernelDef def_grothendieck_universe_cert [lvU])
+    val th_univ_def_V = inst (lo_class eSets) (Thm.KernelDef def_class_universe_cert [lvU])
     val th_v_univ = def_to_intro th_univ_def_V th_all6
 
     (* Verify through the 3-pass proof pipeline & slow_check at load time *)
@@ -981,7 +981,7 @@ val (
     val _ =
       if Thm.Stmt_Expression checked_thm = expected_stmt andalso
          Thm.Stmt_Expression slow_checked_thm = expected_stmt then ()
-      else raise Fail "Kernel proof check failed for 3.69 thm_universal_class_is_universe"
+      else raise Fail "Kernel proof check failed for 3.69 thm_universal_class_is_class_universe"
     val th_axm_backup = VUniverseAx ()
     val _ = unmute ()
   in
@@ -1014,7 +1014,7 @@ fun universe_def_at (U : Class.Expression) : Thm =
     val lvU = LVariable_id vU
     val loU = EInject (HLO (VClass U))
   in
-    inst loU (Thm.UniverseDef lvU)
+    inst loU (Thm.ClassUniverseDef lvU)
   end;
 
 fun universe_elim_all6 (U : Class.Expression) (th_univ : Thm) : Thm =
@@ -1120,8 +1120,8 @@ fun universe_intro
 
 (* -------------------------------------------------------------------------- *)
 (* 6. Explicit Kernel-Checked Grothendieck Universe Theorems for Arbitrary U  *)
-(*    (Both sequent-context forms [U universe] |- P(U) and closed universal   *)
-(*     implication forms |- forall (U:Class), ((U universe) -> P(U)),         *)
+(*    (Both sequent-context forms [U class-universe] |- P(U) and closed universal   *)
+(*     implication forms |- forall (U:Class), ((U class-universe) -> P(U)),         *)
 (*     verified at load time via Thm.checkPipeline and Thm.slow_check)        *)
 (* -------------------------------------------------------------------------- *)
 
@@ -1154,10 +1154,10 @@ val (
     open GlobVar
     val _ = mute ()
     val ctU : Class.Expression = EVar vU
-    val fm_u_univ : Truth.Expression = EInject (HPUniverse ctU)
+    val fm_u_univ : Truth.Expression = EInject (HPClassUniverse ctU)
     val th_hyp_u : Thm = Ident Fau fm_u_univ
 
-    (* 6a. Context-sequents [(U universe)] |- P(U) *)
+    (* 6a. Context-sequents [(U class-universe)] |- P(U) *)
     val th_ctx_omega = universe_elim_omega_in ctU th_hyp_u
     val th_ctx_trans = universe_elim_transitive ctU th_hyp_u
     val th_ctx_hered = universe_elim_hereditary ctU th_hyp_u
@@ -1172,12 +1172,12 @@ val (
     val th_ctx_tight_unf = universe_elim_tight_unfolded ctU th_hyp_u
     val th_ctx_pairf_unf = universe_elim_pairful_unfolded ctU th_hyp_u
 
-    (* 6c. Round-trip reconstruction [(U universe)] |- (U universe) via universe_intro *)
+    (* 6c. Round-trip reconstruction [(U class-universe)] |- (U class-universe) via universe_intro *)
     val th_ctx_roundtrip =
       universe_intro ctU
         th_ctx_omega th_ctx_trans th_ctx_hered th_ctx_power th_ctx_tight th_ctx_pairf
 
-    (* Helper to close [(U universe)] |- C(U) into |- forall (U:Class), ((U universe) -> C(U)) *)
+    (* Helper to close [(U class-universe)] |- C(U) into |- forall (U:Class), ((U class-universe) -> C(U)) *)
     fun close_forall_u (th_in_ctx : Thm) : Thm =
       let
         val th_impl = ImplR th_in_ctx
@@ -1189,7 +1189,7 @@ val (
         ForaR (Fm_EQuote fm_impl) vU vU TClass th_impl
       end
 
-    (* 6d. Closed universal theorems |- forall (U:Class), ((U universe) -> P(U)) *)
+    (* 6d. Closed universal theorems |- forall (U:Class), ((U class-universe) -> P(U)) *)
     val th_fa_omega = close_forall_u th_ctx_omega
     val th_fa_trans = close_forall_u th_ctx_trans
     val th_fa_hered = close_forall_u th_ctx_hered
@@ -1328,7 +1328,7 @@ val (
 
     (* 7b. Derive structural closure lemmas for V by instantiating universal
            Grothendieck Universe theorems at V and applying MP with the PROVED
-           theorem (V universe) = v_universe_thm_proof () (3.69).
+           theorem (V class-universe) = v_universe_thm_proof () (3.69).
            [WHY] #8080: these 11 lemmas used to rest on the backup axiom
            Thm.VUniverseAx (); they must depend only on MK axioms. *)
     val th_v_ax = v_universe_thm_proof ()
@@ -2907,7 +2907,7 @@ val (
     (* 3. Binary Intersection & Step 0a:                                      *)
     (*    ((A transitive /\ B transitive) -> ((A n B) transitive)),           *)
     (*    ((U transitive) -> ((U n On) ordinal)),                             *)
-    (*    ((U universe) -> ((U n On) ordinal))                                *)
+    (*    ((U class-universe) -> ((U n On) ordinal))                                *)
     (* ---------------------------------------------------------------------- *)
     val eAB_inter = EInject (CHBinInter (ctA, ctB))
     val fm_w_in_A = In ctw ctA
@@ -3031,7 +3031,7 @@ val (
         (AndR th_kappa_tr th_fa_Bk_tr)
     val th_step0_tr_inter_on_ord = close_forall vU th_ctx_kappa_ord
 
-    val fm_U_univ = EInject (HPUniverse ctU)
+    val fm_U_univ = EInject (HPClassUniverse ctU)
     val th_u_univ_tr = u_universe_ctx_transitive_thm ()
     val th_u_univ_kappa_ord =
       MP th_u_univ_tr (Weak (ctx1 fm_U_univ) (inst (lo_class ctU) th_step0_tr_inter_on_ord))
@@ -3092,7 +3092,7 @@ val (
     val th_step0_foundation =
       close_forall_direct vU (close_forall vx th_fnd_both)
 
-    (* Unconditional universe form: (U universe) -> (emptyset in U /\ emptyset in (U n On) /\ ~((U n On) = emptyset)) *)
+    (* Unconditional universe form: (U class-universe) -> (emptyset in U /\ emptyset in (U n On) /\ ~((U n On) = emptyset)) *)
     val c_U_univ = ctx1 fm_U_univ
     val th_u_omega_in = u_universe_ctx_omega_in_thm ()
     val th_u_hered_unf = u_universe_ctx_hereditary_unfolded_thm ()
@@ -4494,8 +4494,8 @@ val (
       close_forall_direct vV (close_forall vU (AndR th_triv_kap_eq_emp th_triv_U_eq_v0))
 
     (* 9. Step 2 Base Case:
-          forall V U, (VStageLaws(V) /\ (U universe)) -> (V(emptyset) in U) *)
-    val fm_U_univ = EInject (HPUniverse ctU)
+          forall V U, (VStageLaws(V) /\ (U class-universe)) -> (V(emptyset) in U) *)
+    val fm_U_univ = EInject (HPClassUniverse ctU)
     val fm_s2_base_hyp = And fm_v_laws_V fm_U_univ
     val c_s2_base = ctx1 fm_s2_base_hyp
     val th_s2b_id = Ident Fau fm_s2_base_hyp

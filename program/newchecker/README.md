@@ -19,7 +19,7 @@ Decomposing `newchecker` into specialized files dramatically improves interactiv
 | `06_definitions.ML` | ~630 | HOL-inspired conservative definition registry (`signature KERNEL_DEFINITIONS`, `structure KernelDefinitions :> KERNEL_DEFINITIONS`). Enforces parameter matching, RHS closedness, and non-circularity. |
 | `07_theorems.ML` | ~950 | Milner LCF theorem encapsulation (`signature THMS`, `structure ThmWithPrf`, `structure Thm`). Opaque sealing prevents forgery of `thm` values. Preserves Category C (`structure ThmWithoutPrf`). |
 | `08_tactics.ML` | ~1,240 | Backward proof tactics (`Ident_tac`, `Cut_tac`, `ImplR_tac`, `AndR_tac`, etc.), tacticals (`THEN`, `ORELSE`, `REPEAT`), interactive `GoalTree` proof calculus (`set_goal`, `ee`, `ss`, `get_thm`), and computable side-condition evaluator (`exception NoncomputableSideCondition`). |
-| `09_entries.ML` | ~1,470 | Formal entity catalog definitions (`signature Entry`, `Sortnames`, `structure Entry`). Preserves Category A (Morse-Kelley + Tarski specification). |
+| `09_entries.ML` | ~1,470 | Formal entity index definitions (`signature Entry`, `Sortnames`, `structure Entry`). Preserves Category A (Morse-Kelley + Tarski specification). |
 | `10_pdf_generator.ML` | ~40 | PDF / LaTeX listing extraction engine (`copyContentBetweenMarkers`, `CONTENT.ML`). Scans code between `(*** TO PDF PART BEGIN ***)` and `(*** TO PDF PART END ***)` and processes `**L` / `L**` comments into LaTeX documentation. |
 | `11_meta_and_main.ML` | ~70 | Metatheoretic helpers (`CMetaTruth_Expression`), universe constant `constV`, loads `types/demo.ML`, and defines `structure NewChecker = struct val main = ... end`. |
 | `all.ML` | ~25 | Master loader executing `PolyML.use` on all 12 modules in strict topological sequence. |

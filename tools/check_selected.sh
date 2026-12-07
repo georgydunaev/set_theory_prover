@@ -10,7 +10,7 @@
 #            under definition bodies) and the eliminable postulates they mention are checked.
 #   --mktd1  loads the kernel and the library chain of types/foundations.ML up to the last file
 #            that holds a selected name (OBELISK_CHECK_UPTO); the generators of
-#            def_generators_apply.ML run only for selected definitions; catalogue entries
+#            def_generators_apply.ML run only for selected definitions; index entries
 #            (entries.ML, entry_proofs.ML) load only when an entry is selected, and then only
 #            the selected entries are checked. Library theorems are checked by the kernel when
 #            their file is loaded, so a clean load up to their file is their PASS.
@@ -60,11 +60,11 @@ prog = sys.argv[1]; names = sys.argv[2:]
 chain = []
 src = open(os.path.join(prog, "types/foundations.ML")).read()
 chain = re.findall(r'useIfNeeded "([^"]+)"', src)
-catalogue = open(os.path.join(prog, "types/entries.ML")).read()
-last = -1; need_catalogue = False
+index = open(os.path.join(prog, "types/entries.ML")).read()
+last = -1; need_index = False
 for n in names:
-    if re.search(r'\("%s",' % re.escape(n), catalogue):
-        need_catalogue = True; continue
+    if re.search(r'\("%s",' % re.escape(n), index):
+        need_index = True; continue
     pat = re.compile(r'(\bval\s+%s\b|name\s*=\s*"%s")' % (re.escape(n), re.escape(n)))
     hit = None
     for i, f in enumerate(chain):
@@ -82,7 +82,7 @@ for n in names:
     if n.startswith(("def_", "Def")):
         hit = len(chain) - 1          # definitions are checked by def_generators_apply.ML
     last = max(last, hit)
-if need_catalogue:
+if need_index:
     print("")                          # load everything, check the selected entries
 else:
     print(chain[last] if last >= 0 else "")
@@ -92,7 +92,7 @@ PY
     echo "${UPTO}" | sed -n 's/^UNKNOWN:/[check-selection] UNKNOWN /p'
     exit 1
   fi
-  echo "[check-selection] MKTD1: loading the library chain up to ${UPTO:-the catalogue}"
+  echo "[check-selection] MKTD1: loading the library chain up to ${UPTO:-the index}"
   (cd "${REPO}/program" && OBELISK_CHECK_ONLY="${NAMES}" OBELISK_CHECK_UPTO="${UPTO}" \
      timeout "${TIMEOUT}" poly -q --maxheap 3300 --use newchecker/all.ML </dev/null > "${LOG}" 2>&1)
   RC=$?

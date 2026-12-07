@@ -9,7 +9,7 @@
 
 ## 1. Foundational Definitions & Two Valid Settings
 
-Following `program/types/foundations.ML`, `generated/theory_db.json`, and `program/ordinal_theorems.ML`, every concept below is explicitly mapped to its catalog semantic ID:
+Following `program/types/foundations.ML`, `generated/theory_db.json`, and `program/ordinal_theorems.ML`, every concept below is explicitly mapped to its index semantic ID:
 
 1. **Subclass Relation (`def_subclass`, `3.03`):**
    $$A \subseteq B \iff \forall z.\;(z \in A \implies z \in B)$$
@@ -20,7 +20,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
    $$\operatorname{Trans}(A) \iff \forall B.\;(B \in A \implies B \subseteq A) \iff \forall x, y.\;(x \in y \land y \in A \implies x \in A)$$
 
 3. **Two Ordinal Definitions Across the Codebase (`def_ordinal_class`, `3.16` vs. Book `150_ordinals.tex`):**
-   - **Route A — Catalog Short Definition (`def_ordinal_class`, `3.16`, used in `program/ordinal_theorems.ML`):**
+   - **Route A — Index Short Definition (`def_ordinal_class`, `3.16`, used in `program/ordinal_theorems.ML`):**
      A class $A : \mathrm{Class}$ (whether a set or a proper class) is an ordinal class if $A$ is transitive and every element of $A$ is transitive:
      $$\operatorname{Ord}(A) \iff \operatorname{Trans}(A) \land \forall B.\;(B \in A \implies \operatorname{Trans}(B)).$$
      Under **Class Regularity** (`axm_regularity`, `3.14`), this two-clause condition implies strict $\in$-well-ordering and element linearity (`lem_ord_elem_linearity`, proved below before Theorem O9).
@@ -37,7 +37,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
    $$\alpha^+ = \alpha \cup \{\alpha\}$$
 
 6. **Axiom of Regularity / Class Foundedness (`axm_regularity`, `3.14`):**
-   - **Catalog Inductive Form (`axm_regularity`, `3.14`):**
+   - **Index Inductive Form (`axm_regularity`, `3.14`):**
      $$\forall X : \mathrm{Class}.\;\bigl(\mathcal{P}(X) \subseteq X \implies V \subseteq X\bigr).$$
    - **Equivalent Class-Foundedness Form:**
      Substituting $X = V \setminus D$ for any nonempty class $D \subseteq V$ ($D \neq \emptyset$) gives $\neg(V \subseteq V \setminus D)$, hence $\neg(\mathcal{P}(V \setminus D) \subseteq V \setminus D)$, which yields a set $m \in D$ such that $m \subseteq V \setminus D$, i.e., $m \cap D = \emptyset$:
@@ -235,7 +235,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 ---
 
 ### Theorem O11: Class of All Set Ordinals is Transitive & an Ordinal Class (`thm_o11_on_ord_class`)
-- **Catalog Correspondence:** `thm_ordinals_is_ordinal` (`3.18`) / `def_class_of_ordinals` (`3.17`).
+- **Index Correspondence:** `thm_ordinals_is_ordinal` (`3.18`) / `def_class_of_ordinals` (`3.17`).
 - **Domain:** Proper class constant $\mathrm{On} : \mathrm{Class}$.
 - **Statement:** $\vdash \operatorname{Trans}(\mathrm{On}) \land \forall \alpha \in \mathrm{On}.\;\operatorname{Ord}(\alpha)$ (and hence $\operatorname{Ord}(\mathrm{On})$).
 - **Proof:**
@@ -247,7 +247,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 ---
 
 ### Theorem O12: Burali-Forti Theorem — $\mathrm{On}$ is a Proper Class (`thm_o12_burali_forti`)
-- **Catalog Correspondence:** none (the MKTD1 library proves it as `thm_burali_forti_on_proper` in `program/types/universe_definitions.ML`; it is not a numbered catalogue entry).
+- **Index Correspondence:** none (the MKTD1 library proves it as `thm_burali_forti_on_proper` in `program/types/universe_definitions.ML`; it is not a numbered index entry).
 - **Dependencies:** Theorem O11 (`thm_o11_on_ord_class`) and Theorem O6 (`thm_o6_ord_irreflexive`). *(Requires no Axiom of Choice.)*
 - **Statement:** $\vdash \neg \operatorname{isSet}(\mathrm{On}) \land \operatorname{isProper}(\mathrm{On})$.
 - **Proof:**
@@ -279,4 +279,4 @@ Every theorem and auxiliary lemma above corresponds to a typed record verified i
 | **O9b** | `thm_o9_proper_on_instance` | Class $\alpha$ with $\operatorname{Ord}(\alpha) \land \alpha \subsetneq \mathrm{On}$ | Specialization of `thm_o9_ord_ssub_in` at $\beta := \mathrm{On}$ (`pst_on_ord_class`) |
 | **O10** | `thm_o10_ord_trichotomy` | Set ordinals $\alpha, \beta$ ($\operatorname{isSet}(\alpha) \land \operatorname{isSet}(\beta) \land \operatorname{Ord}(\alpha) \land \operatorname{Ord}(\beta)$) | `pst_ord_trichotomy_from_o8_o9_o6` applied to `thm_o8_ord_inter`, `thm_o9_ord_ssub_in`, and `thm_o6_ord_irreflexive` |
 | **O11** | `thm_o11_on_ord_class` | Proper class $\mathrm{On}$ (`def_class_of_ordinals`, `3.17`) | `pst_on_trans`, `pst_on_elements_ord` (from O5) |
-| **O12** | `thm_o12_burali_forti` | Proper class $\mathrm{On}$ (no catalogue entry) | `pst_burali_forti_from_o11_o6` applied to `thm_o11_on_ord_class` and `thm_o6_ord_irreflexive` |
+| **O12** | `thm_o12_burali_forti` | Proper class $\mathrm{On}$ (no index entry) | `pst_burali_forti_from_o11_o6` applied to `thm_o11_on_ord_class` and `thm_o6_ord_irreflexive` |

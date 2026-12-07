@@ -1,9 +1,0 @@
-# Ticket 8109 — FIX (soundness): MKTD1 eigenvariable check blind for non-Class types; VDec instances silently skipped (#8108 Bug 1)
-
-**Project:** set_theory_prover
-**Importance:** 7/10
-**State:** closed
-**Labels:** batch:soundness-fixes-2026-11-28, step:1, repo:set_theory_prover
-
-## Description
-Fix: Class_Expression_isFree must not require ty = TClass (a class variable is free whatever type the query carries); ForaL/ExisR must refuse an instance whose substitution is skipped because typeof va differs (VDec), instead of returning the body unchanged. Regression: tests/soundness_report_2026_11_28/bug1_*.ML must fail at the first wrong step; add them to the gate.

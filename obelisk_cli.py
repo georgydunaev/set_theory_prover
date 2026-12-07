@@ -55,18 +55,18 @@ def resolve_file_path(file_path: str) -> Optional[str]:
 
 def resolve_theorem_name(query: str) -> Tuple[Optional[str], List[str]]:
     """Resolves theorem name exactly, case-insensitively, by substring, or by fuzzy matching."""
-    if query in NBG_THEOREM_CATALOG:
+    if query in NBG_THEOREM_INDEX:
         return query, []
     q = query.lower()
-    for k in NBG_THEOREM_CATALOG:
+    for k in NBG_THEOREM_INDEX:
         if k.lower() == q:
             return k, []
-    matches = [k for k in NBG_THEOREM_CATALOG if q in k.lower()]
+    matches = [k for k in NBG_THEOREM_INDEX if q in k.lower()]
     if len(matches) == 1:
         return matches[0], []
     elif len(matches) > 1:
         return None, matches
-    close = difflib.get_close_matches(query, list(NBG_THEOREM_CATALOG.keys()), n=3, cutoff=0.30)
+    close = difflib.get_close_matches(query, list(NBG_THEOREM_INDEX.keys()), n=3, cutoff=0.30)
     if len(close) == 1:
         return close[0], []
     return None, close
@@ -104,7 +104,7 @@ STAGE_TO_SML = {
     "mktd*": "StageIII_MetaQuotation",
 }
 
-NBG_THEOREM_CATALOG: Dict[str, Tuple[str, str, str]] = {
+NBG_THEOREM_INDEX: Dict[str, Tuple[str, str, str]] = {
     # name -> (sml_expr, default_stage, description)
     "proofEmptyClassNoElements": ("NBGCompiler.proofEmptyClassNoElements", "nbg", "Empty class has no elements: forall x. ~(x in 0)"),
     "proofEmptySetSubclass": ("NBGCompiler.proofEmptySetSubclass", "nbg", "Empty class is a subclass of every class: forall A z. z in 0 -> z in A"),
@@ -116,14 +116,14 @@ NBG_THEOREM_CATALOG: Dict[str, Tuple[str, str, str]] = {
     "proofEqSym": ("NBGCompiler.proofEqSym", "nbg", "Symmetry of class equality: x = y -> y = x"),
     "proofEqTrans": ("NBGCompiler.proofEqTrans", "nbg", "Transitivity of class equality: (x = y /\\ y = z) -> x = z"),
     "proofQuantifierSwap": ("NBGCompiler.proofQuantifierSwap", "nbg", "Universal quantifier permutation: (forall x y. x in y) -> (forall y x. x in y)"),
-    "proofDunaevPairProjections": ("NBGCompiler.proofDunaevPairProjections", "nbg", "Dunaev Tagged Pair projections: pr1([A,B]_D) = A /\\ pr2([A,B]_D) = B"),
-    "proofDunaevPairInjectivity": ("NBGTactics.proofDunaevPairInjectivity", "nbg", "Dunaev Tagged Pair injectivity: [A,B]_D = [C,D]_D -> (A = C /\\ B = D)"),
+    "proofDOPairProjections": ("NBGCompiler.proofDOPairProjections", "nbg", "Dunaev Tagged Pair projections: pr1([A,B]_D) = A /\\ pr2([A,B]_D) = B"),
+    "proofDOPairInjectivity": ("NBGTactics.proofDOPairInjectivity", "nbg", "Dunaev Tagged Pair injectivity: [A,B]_D = [C,D]_D -> (A = C /\\ B = D)"),
     "proofSelfInSingleton": ("NBGCompiler.proofSelfInSingleton", "nbg", "Self-membership in singleton: Set(x) -> x in {x}"),
     "proofSelfInSucc": ("NBGCompiler.proofSelfInSucc", "nbg", "Self-membership in ordinal successor: Set(x) -> x in Succ(x)"),
     "proofSubSucc": ("NBGCompiler.proofSubSucc", "nbg", "Subclass in ordinal successor: Set(x) -> x c= Succ(x)"),
     "proofDiffExcludesRight": ("NBGTactics.proofDiffExcludesRight", "nbg", "Class difference exclusion: (z in (A \\ B) /\\ z in B) -> _|_"),
     "proofDiffSubclassLeft": ("NBGTactics.proofDiffSubclassLeft", "nbg", "Class difference left subclass: z in (A \\ B) -> z in A"),
-    "proofDunaevPairCongruence": ("NBGTactics.proofDunaevPairCongruence", "nbg", "Dunaev pair congruence: (a1 = a2 /\\ b1 = b2) -> [a1,b1]_D = [a2,b2]_D"),
+    "proofDOPairCongruence": ("NBGTactics.proofDOPairCongruence", "nbg", "Dunaev pair congruence: (a1 = a2 /\\ b1 = b2) -> [a1,b1]_D = [a2,b2]_D"),
     "proofSharedRightEndpointEq": ("NBGFunctions.proofSharedRightEndpointEq", "nbg", "Right-endpoint equality combinator: (y1 = t /\\ y2 = t) -> y1 = y2"),
     "proofSharedLeftEndpointEq": ("NBGFunctions.proofSharedLeftEndpointEq", "nbg", "Left-endpoint equality combinator: (s = x1 /\\ s = x2) -> x1 = x2"),
     "proofSubclassTrans": ("NBGFunctions.proofSubclassTrans", "nbg", "Transitivity of class inclusion: (A c= B /\\ B c= C) -> A c= C"),
@@ -413,7 +413,7 @@ def cmd_list(category: str = "all", as_json: bool = False) -> int:
     data = {
         "nbg_propositions_as_types": [
             {"name": k, "stage": v[1], "description": v[2]}
-            for k, v in NBG_THEOREM_CATALOG.items()
+            for k, v in NBG_THEOREM_INDEX.items()
         ],
         "stage3_quotation_schemas": [
             {"name": k, "description": v[1]}
@@ -428,11 +428,11 @@ def cmd_list(category: str = "all", as_json: bool = False) -> int:
         return 0
 
     print("=" * 76)
-    print("  OBELISK PROOF ASSISTANT & 3-STAGE NBG COMPILER — THEOREM CATALOG")
+    print("  OBELISK PROOF ASSISTANT & 3-STAGE NBG COMPILER — THEOREM INDEX")
     print("=" * 76)
     if category in ("all", "nbg"):
-        print(f"\n[Stage I & II: NBG / MK Propositions-as-Types Theorems ({len(NBG_THEOREM_CATALOG)})]")
-        for idx, (name, (_, stage, desc)) in enumerate(NBG_THEOREM_CATALOG.items(), start=1):
+        print(f"\n[Stage I & II: NBG / MK Propositions-as-Types Theorems ({len(NBG_THEOREM_INDEX)})]")
+        for idx, (name, (_, stage, desc)) in enumerate(NBG_THEOREM_INDEX.items(), start=1):
             print(f"  {idx:2d}. {name:<28} [{stage.upper():<3}]  {desc}")
     if category in ("all", "stage3"):
         print(f"\n[Stage III: Staged Quotation & Antiquotation Schemas ({len(STAGE3_SCHEMAS)})]")
@@ -450,7 +450,7 @@ def cmd_list(category: str = "all", as_json: bool = False) -> int:
 
 
 def check_mktd2_record(name, stage, normalize, show_term, emit_lp, as_json) -> Optional[int]:
-    """Return None only when the checked record catalogue has no such name."""
+    """Return None only when the checked record index has no such name."""
     sml_code = f"""
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML'))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'dependent_syntax.ML'))};
@@ -524,7 +524,7 @@ def cmd_theorem(
     as_json: bool = False,
     exact: bool = False,
 ) -> int:
-    if name not in NBG_THEOREM_CATALOG:
+    if name not in NBG_THEOREM_INDEX:
         status = check_mktd2_record(name, stage, normalize, show_term, emit_lp, as_json)
         if status is not None:
             return status
@@ -541,7 +541,7 @@ def cmd_theorem(
                 print("Did you mean: " + ", ".join(suggestions) + "?", file=sys.stderr)
             return 1
 
-    sml_expr, default_stage, desc = NBG_THEOREM_CATALOG[name]
+    sml_expr, default_stage, desc = NBG_THEOREM_INDEX[name]
     eff_stage = stage or default_stage
     sml_theory = STAGE_TO_SML.get(eff_stage.lower(), "NBG_Predicative")
     preamble = build_nbg_load_preamble()
@@ -936,7 +936,7 @@ def cmd_status(as_json: bool = False) -> int:
             "status": "ready" if poly_ready else "unavailable",
             "error": poly_error,
         },
-        "theorems_catalogued": len(NBG_THEOREM_CATALOG),
+        "theorems_indexed": len(NBG_THEOREM_INDEX),
         "stage3_schemas": len(STAGE3_SCHEMAS),
         "monolith": {
             "path": monolith_path,
@@ -958,7 +958,7 @@ def cmd_status(as_json: bool = False) -> int:
     print(f"  Poly/ML Engine        : {poly_ver} ({poly_bin})")
     if poly_error:
         print(f"  Poly/ML Error         : {poly_error}")
-    print(f"  Catalogued Theorems   : {len(NBG_THEOREM_CATALOG)} (checked when requested)")
+    print(f"  Indexed Theorems   : {len(NBG_THEOREM_INDEX)} (checked when requested)")
     print(f"  Stage III Schemas     : {len(STAGE3_SCHEMAS)} Tarski quotation meta-schemas")
     print(f"  Monolithic Kernel     : {'✔ Ready' if monolith_exists else '❌ Not Built'} ({monolith_lines:,} lines, {monolith_size:,} bytes)")
     print(f"  Theory Stages         :")
@@ -987,7 +987,7 @@ def run_verification_suite() -> bool:
     print("=" * 76)
     rc1 = cmd_theorem("proofRussellClassNotSet", normalize=True)
     rc2 = cmd_theorem("proofCantorDiagonal", normalize=False)
-    rc3 = cmd_theorem("proofDunaevPairProjections", normalize=False)
+    rc3 = cmd_theorem("proofDOPairProjections", normalize=False)
     rc4 = cmd_quote("separation_russell", ambient="Fau")
     nbg_example = os.path.join(REPO_DIR, "variants", "variant2_higher_order", "verified_proofs_of.nbg")
     rc5 = cmd_compile(nbg_example)
@@ -1260,8 +1260,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 logged_stage = {".odl": "odl", ".ML": "sml", ".nbg": "source"}.get(os.path.splitext(resolved_file)[1])
             rc = cmd_compile(resolved_file, stage=args.stage, normalize=args.normalize, as_json=args.json)
         else:
-            if logged_stage is None and args.target in NBG_THEOREM_CATALOG:
-                logged_stage = NBG_THEOREM_CATALOG[args.target][1]
+            if logged_stage is None and args.target in NBG_THEOREM_INDEX:
+                logged_stage = NBG_THEOREM_INDEX[args.target][1]
             rc = cmd_theorem(args.target, stage=args.stage, normalize=args.normalize, show_term=True,
                              as_json=args.json, exact=True)
             if logged_stage is None and rc == 0:

@@ -2,7 +2,7 @@ THE CORE OF MKTD AND ITS EXTENSIONS
 
 This file is the single list of what Obelisk adds to standard class theory. FACTBOOK.md defines
 the notions; this file classifies them and records how far each is justified. Written
-2026-11-30 from the code and the catalogue; the author is asked to complete it (some items may
+2026-11-30 from the code and the index; the author is asked to complete it (some items may
 be missing).
 
 
@@ -34,7 +34,7 @@ logical and structural rules, the axioms of MK with global choice and Tarski's a
 primitives UnionSetAx and VUniverseAx (proved from them as 3.100 and 3.69), and the checked definitions
 (kind D, including BinderDef). Every other rule names the item of section 3 it belongs to; an
 unchecked general definition is reported as "Unchecked postulate <name>". Thm.extensions_used
-collects them over a whole proof; the catalogue shows the result in the row "Extensions of the
+collects them over a whole proof; the index shows the result in the row "Extensions of the
 Core Used" of each entry and in the fields core_only and extensions_used of
 generated/theory_db.json. Tested by tests/sml_slices/slice_z_core_marking.ML (gate step 4w).
 
@@ -68,7 +68,7 @@ Status of an item:
   syntax only      the syntax exists in the kernel, but no axiom or rule gives it meaning;
   book only        described in the book, not implemented.
 On 2026-11-30 no item is "justified": the general argument for definitions and the arguments
-for the new principles are not yet written. Entry names refer to the catalogue
+for the new principles are not yet written. Entry names refer to the index
 (generated/theory_db.json); kernel names refer to program/.
 
 

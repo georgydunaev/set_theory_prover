@@ -10,7 +10,7 @@ Context: MKTD1 has no Replacement axiom. thm_dependent_product_lambda therefore 
 
 Planned route (no choice beyond what the kernel has): if f[X] is not a set then (SizeLimAx, CardLessOrderAx) V <= f[X] via an injection g; v |-> {x in X | f(x) = g(v)} is an injection V -> P(X), contradicting that P(X) is a set (PowSetAx). Footprint will include CardLessOrderAx; report it.
 
-Achievement check: catalog theorems (1) image of a set under a class function is a set, (2) Dom(B) set and all B(a) sets -> Sigma(B) set and Pi(B) set, (3) lambda from a class function t with Dom(B) a set; each passes DefGen.verify in the full load and appears in theory_db.json with axioms_used.
+Achievement check: index theorems (1) image of a set under a class function is a set, (2) Dom(B) set and all B(a) sets -> Sigma(B) set and Pi(B) set, (3) lambda from a class function t with Dom(B) a set; each passes DefGen.verify in the full load and appears in theory_db.json with axioms_used.
 
 Implemented in program/types/set_images.ML. Entries 3.127, 3.130 and 3.131
 supply the image, the two size conclusions and abstraction with its pointwise

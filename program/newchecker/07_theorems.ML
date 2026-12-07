@@ -167,6 +167,7 @@ sig
   val PowerfulDef : LVariable -> LVariable -> Thm
   val PairfulDef : LVariable -> LVariable -> LVariable -> Thm
   val TightDef : LVariable -> LVariable -> Thm
+  val ClassUniverseDef : LVariable -> Thm
   val UniverseDef : LVariable -> Thm
   val NatModelDef : LVariable -> LVariable -> Thm
   val IndDef : LVariable -> LVariable -> Thm
@@ -336,7 +337,8 @@ struct
     (IfFalseAx_Stmt_Expression phi A B, IfFalseAx_prf phi A B);
   fun IfDef (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) (z: Variable) : Thm =
     (IfDef_Stmt_Expression phi A B z, IfDef_prf phi A B z);
-  fun UniverseDef (U': LVariable) : Thm = KernelDefByName "def_grothendieck_universe" [U'];
+  fun ClassUniverseDef (U': LVariable) : Thm = KernelDefByName "def_class_universe" [U'];
+  fun UniverseDef (U': LVariable) : Thm = KernelDefByName "def_universe" [U'];
   fun ProperClassDef (K': LVariable) : Thm = KernelDefByName "def_is_proper_class" [K'];
   fun EmptySetDef (x': LVariable) : Thm = KernelDefByName "def_empty_set" [x'];
   fun OrdDef (A': LVariable) (B': LVariable) : Thm = KernelDefByName "def_ordinal_class" [A', B'];
@@ -1216,7 +1218,7 @@ struct
       | PIfTrueAx_prf _ => ["axm_if_true"]
       | PIfFalseAx_prf _ => ["axm_if_false"]
       | PIfDef_prf _ => []
-      | PVUniverseAx_prf => ["axm_universal_class_is_universe_backup"]
+      | PVUniverseAx_prf => ["axm_universal_class_is_class_universe_backup"]
       | PTarskiAx_prf => ["axm_tarski_universes"]
       | PUnionSetAx_prf => ["axm_union"]
       | PEpsChoiceAx_prf _ => ["axm_global_choice"]

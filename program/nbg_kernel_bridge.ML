@@ -30,12 +30,6 @@ struct
     ("Eps", DependentSyntax.Pi ("_", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp), DependentSyntax.TClass)) ::
     ("Iota", DependentSyntax.Pi ("_", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp), DependentSyntax.TClass)) ::
     ("Diff", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TClass))) ::
-    ("Hereditary", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp)) ::
-    ("Powerful", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp)) ::
-    ("Pairful", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp)) ::
-    ("Tight", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp)) ::
-    ("CardLess", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp))) ::
-    ("CardLessEq", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp))) ::
     ("FuncOn", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp)))) ::
     ("InjectiveOn", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp)))) ::
     VerifiedTheorems.globalTheoremContext
@@ -73,7 +67,7 @@ struct
       (* [WHY] COPair is the Kuratowski pair <a, b>_K (nbg_compiler.ML); translate it to its
          definition {{a},{a,b}}, not to an opaque constant. *)
       | NBGCompiler.COPair (a, b) => VerifiedTheorems.OPair (translateNBGTermToDependent a) (translateNBGTermToDependent b)
-      | NBGCompiler.CDunaevPair (a, b) => App (App (Const "DunaevPair", translateNBGTermToDependent a), translateNBGTermToDependent b)
+      | NBGCompiler.CDOPair (a, b) => App (App (Const "DOPair", translateNBGTermToDependent a), translateNBGTermToDependent b)
       | NBGCompiler.CPr1 p => App (Const "DunaevPr1", translateNBGTermToDependent p)
       | NBGCompiler.CPr2 p => App (Const "DunaevPr2", translateNBGTermToDependent p)
       | NBGCompiler.CBinUnion (a, b) => App (App (Const "BinUnion", translateNBGTermToDependent a), translateNBGTermToDependent b)
@@ -112,6 +106,7 @@ struct
       | NBGCompiler.TTight a => pred1 "Tight" a
       | NBGCompiler.TCardLess (a, b) => pred2 "CardLess" a b
       | NBGCompiler.TCardLessEq (a, b) => pred2 "CardLessEq" a b
+      | NBGCompiler.TClassUniverse a => App (Const "ClassUniverse", trTm a)
       | NBGCompiler.TUniverse a => App (Const "Universe", trTm a)
       | NBGCompiler.TFunc (f, a, b) => pred3 "FuncOn" f a b
       | NBGCompiler.TInjective (f, a, b) => pred3 "InjectiveOn" f a b
@@ -154,7 +149,7 @@ struct
     | NBGCompiler.CSingleton a => freeClassVarsOfTerm a
     | NBGCompiler.CUPair (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
     | NBGCompiler.COPair (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
-    | NBGCompiler.CDunaevPair (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
+    | NBGCompiler.CDOPair (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
     | NBGCompiler.CPr1 p => freeClassVarsOfTerm p
     | NBGCompiler.CPr2 p => freeClassVarsOfTerm p
     | NBGCompiler.CBinUnion (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
@@ -184,6 +179,7 @@ struct
     | NBGCompiler.TTight a => freeClassVarsOfTerm a
     | NBGCompiler.TCardLess (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
     | NBGCompiler.TCardLessEq (a, b) => freeClassVarsOfTerm a @ freeClassVarsOfTerm b
+    | NBGCompiler.TClassUniverse a => freeClassVarsOfTerm a
     | NBGCompiler.TUniverse a => freeClassVarsOfTerm a
     | NBGCompiler.TFunc (f, a, b) => freeClassVarsOfTerm f @ freeClassVarsOfTerm a @ freeClassVarsOfTerm b
     | NBGCompiler.TInjective (f, a, b) => freeClassVarsOfTerm f @ freeClassVarsOfTerm a @ freeClassVarsOfTerm b
@@ -442,8 +438,9 @@ struct
                  App (App (App (App (App (VerifiedTheorems.equalityProof "pst_eq_subst",
                    Lam (x, TClass, translateNBGTypeToDependent [(x, TClass)] templ)), trTm t1), trTm t2), el eq), el base)
              | _ => raise Elab "rewrite without an equality")
-        | N.EUnfold (a, _) => el a
-        | N.EFold (a, _) => el a
+        (* Preserve the target type so projections and applications can see its head. *)
+        | N.EUnfold (a, target) => Let ("_unfold", trTy target, el a, Var "_unfold")
+        | N.EFold (a, target) => Let ("_fold", trTy target, el a, Var "_fold")
         | N.EAxCompr (x, phi, z) =>
             (case tyOf e of
                N.TProd (N.TArrow (lhs, rhs), _) =>
@@ -466,7 +463,7 @@ struct
             App (App (el (N.EAxiom ("axm_extensionality", N.axExtensionality)), trTm a), trTm b)
         | N.EAxFoundation a => App (foundationProof, trTm a)
         | N.EAxPower a => App (Const "axm_exponent", trTm a)
-        | N.EAxDunaevPairProj (a, b) =>
+        | N.EAxDOPairProj (a, b) =>
             Pair (App (App (Const "pst_dunaev_pr1", trTm a), trTm b), App (App (Const "pst_dunaev_pr2", trTm a), trTm b))
         | _ => raise Elab ("no elaboration rule for " ^ N.exprToString e)
       end

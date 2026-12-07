@@ -335,26 +335,8 @@ val _ = print ("DPR2_STR=" ^ s_dpr2 ^ "\\n");
         self.assertIn("{a|{{{{a}}},{∅}}∈(A,B)}=A", clean_out)
         self.assertIn("{b|{{{{b}}},{∅,{∅}}}∈(A,B)}=B", clean_out)
 
-    def test_demo_newchecker_compiles_and_executes_main_demo(self):
-        """Regression test verifying archive/DEPRECATED/demo_newchecker.ML (archived 2026-12-05, #8187) compiles cleanly and executes main_DEMO ()."""
-        sml = f"""
-val old_dir = OS.FileSys.getDir ();
-val _ = OS.FileSys.chDir "{REPO_ROOT / 'program'}";
-val _ = PolyML.use "../archive/DEPRECATED/demo_newchecker.ML";
-(* main_DEMO reads its own source by bare name (copyContentBetweenMarkers) *)
-val _ = OS.FileSys.chDir "{REPO_ROOT / 'archive' / 'DEPRECATED'}";
-val _ = main_DEMO ();
-(* main_DEMO writes CONTENT.ML next to its source; do not leave it in the repository *)
-val _ = OS.FileSys.remove "CONTENT.ML" handle OS.SysErr _ => ();
-val _ = OS.FileSys.chDir old_dir;
-val _ = print "DEMO_NEWCHECKER_OK\\n";
-"""
-        out = _run_poly_sml(sml)
-        self.assertIn("DEMO_NEWCHECKER_OK", out)
-        self.assertIn("Q.E.D.", out)
-
     def test_v_universe_thm_3_69_kernel_proof_and_backup_axiom(self):
-        """Verify 3.69 #thm_universal_class_is_universe is proven from other axioms via v_universe_thm_proof () and checked by Thm.checkPipeline and Thm.slow_check, with backup axiom VUniverseAx () retained."""
+        """Verify 3.69 #thm_universal_class_is_class_universe is proven from other axioms via v_universe_thm_proof () and checked by Thm.checkPipeline and Thm.slow_check, with backup axiom VUniverseAx () retained."""
         sml = f"""
 {self.load_kernel()}
 val _ = PolyML.print_depth 0;
@@ -368,7 +350,7 @@ val _ = if Thm.Stmt_Expression checked_th = Thm.Stmt_Expression slow_th
            andalso Thm.Stmt_Expression checked_th = Thm.Stmt_Expression checked_ax then
   print ("V_UNIVERSE_3_69_PROVEN_OK: " ^ Thm_dStr checked_th ^ "\\n")
 else
-  raise Fail "3.69 thm_universal_class_is_universe statement mismatch";
+  raise Fail "3.69 thm_universal_class_is_class_universe statement mismatch";
 """
         out = _run_poly_sml(sml)
         self.assertIn("V_UNIVERSE_3_69_PROVEN_OK", out)

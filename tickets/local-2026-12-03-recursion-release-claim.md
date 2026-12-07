@@ -14,7 +14,7 @@ This describes the full theorem without its remaining proof obligations.
 
 foundations/150_ordinals.tex, paragraph “Exact scope of the kernel-checked
 entries 3.95--3.98”, explicitly retains graph-agreement and approximation
-premises. The generated catalogue itself retains the graph-agreement implication
+premises. The generated index itself retains the graph-agreement implication
 in 3.95 and 3.97. Global approximation existence remains open in
 [recursion-existence](local-2026-12-03-recursion-existence.md).
 Verified status means the displayed conditional statement was checked; it does
@@ -28,7 +28,7 @@ and graph-agreement obligations. Audit the cited MKTD2 records individually,
 including assumptions, before making a claim covering both systems. Regenerate
 consumer pages through the exporter. Add a focused presentation regression
 preventing the old unconditional wording from returning. Preserve actual proof
-status and catalogue identifiers. Link the manuscript's exact scope discussion.
+status and index identifiers. Link the manuscript's exact scope discussion.
 
 This is a presentation correction, separate from implementing the existing
 recursion proof tickets. Jech is excluded.

@@ -37,7 +37,7 @@ class TestNBGCompiler(unittest.TestCase):
             "EPair", "EFst", "ESnd", "EInl", "EInr", "ECase", "EAbort",
             "ETLam", "ETApp", "EPack", "EUnpack",
             "ERefl", "ESym", "ETrans", "ERewrite",
-            "EUnfold", "EFold", "EAxCompr", "EAxDunaevPairProj"
+            "EUnfold", "EFold", "EAxCompr", "EAxDOPairProj"
         ]
         for exp in expected_exprs:
             self.assertIn(exp, self.content, f"Missing expression constructor: {exp}")
@@ -70,7 +70,7 @@ class TestNBGCompiler(unittest.TestCase):
         val _ = typeCheck [] proofEqSym;
         val _ = typeCheck [] proofEqTrans;
         val _ = typeCheck [] proofQuantifierSwap;
-        val _ = typeCheck [] proofDunaevPairProjections;
+        val _ = typeCheck [] proofDOPairProjections;
         val _ = typeCheck [] proofCantorDiagonal;
         val _ = typeCheck [] proofSelfInSingleton;
         val _ = typeCheck [] proofSelfInSucc;

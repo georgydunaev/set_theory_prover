@@ -36,15 +36,16 @@ local
   val gl0 = [setP x]
   val th_ex_u = use (allE (Thm.TarskiAx ()) [x]) (hyp gl0 (setP x))
 
-  (* h :: gl0 |- U(x) set, for h = ((u universe) /\ (x in u)) /\ (u set) *)
+  (* h :: gl0 |- U(x) set, for h = (u universe) /\ (x in u) *)
   fun in_universe h =
     let
       val gl1 = h :: gl0
       val th_h = hyp gl1 h
-      val th_univ = andE1 (andE1 th_h)
-      val th_x_u = andE2 (andE1 th_h)
-      val th_u_set = andE2 th_h
-      val th_univ_unf = fwd (unf def_grothendieck_universe_cert [U]) th_univ
+      val th_parts = fwd (unf def_universe_cert [U]) (andE1 th_h)
+      val th_univ = andE1 th_parts
+      val th_x_u = andE2 th_h
+      val th_u_set = andE2 th_parts
+      val th_univ_unf = fwd (unf def_class_universe_cert [U]) th_univ
       (* ((omega in u) /\ ((Tr(u) /\ Hereditary(u)) /\ ...)) /\ Pairful(u) *)
       val th_tr = andE1 (andE1 (andE2 (andE1 th_univ_unf)))
       val th_tr_unf = fwd (unf def_transitive_class_cert [U]) th_tr

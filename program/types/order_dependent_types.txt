@@ -25,8 +25,8 @@ def_hereditary_class
 def_powerful_class
 def_pairful_class
 def_tight_class
-def_grothendieck_universe
-thm_universal_class_is_universe
+def_class_universe
+thm_universal_class_is_class_universe
 axm_tarski_universes
 thm_transitive_class_induction
 def_limit_ordinal
@@ -49,3 +49,4 @@ thm_transfinite_approx_coherence
 thm_transfinite_recursion_equation
 thm_transfinite_recursion_uniqueness
 thm_von_neumann_hierarchy_by_transfinite_recursion
+def_universe

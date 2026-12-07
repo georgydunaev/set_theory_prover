@@ -41,7 +41,7 @@ Related mathematical tickets are not duplicates merely because they mention the 
 | `set_theory_prover/tickets/local-2026-12-03-universe-premise-discharge.md` | Keep | Keep the dependency chain: a manuscript repair, a kernel lemma and a parent theorem have different completion evidence. |
 | `set_theory_prover/tickets/local-2026-12-03-workspace-migration.md` | Paused; preserved | Original workspace is not defective merely because this host differs. Deletion is disallowed by the user; changing remote workflow is deferred. |
 | `foundations/tickets/local-2026-12-03-canonical-graph-scope.md` | Keep | Related but distinct: realization proves existence/laws, export drift checks reporting, scope audits the defining quantifiers. Do not merge away these obligations. |
-| `foundations/tickets/local-2026-12-03-class-lists-catalogue-scope.md` | Keep | Distinct acceptance condition; preserve existing evidence and status. |
+| `foundations/tickets/local-2026-12-03-class-lists-index-scope.md` | Keep | Distinct acceptance condition; preserve existing evidence and status. |
 | `foundations/tickets/local-2026-12-03-evaluation-and-framework-scope.md` | Keep | Distinct acceptance condition; preserve existing evidence and status. |
 | `foundations/tickets/local-2026-12-03-hierarchy-premises.md` | Keep | Keep the dependency chain: a manuscript repair, a kernel lemma and a parent theorem have different completion evidence. |
 | `foundations/tickets/local-2026-12-03-hierarchy-statement-audit.md` | Keep | Distinct acceptance condition; preserve existing evidence and status. |

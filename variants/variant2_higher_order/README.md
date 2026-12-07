@@ -76,7 +76,7 @@ As noted in the opening header of `program/types/typetheory.ML` (lines 1–18), 
 
 ## 4. How MKTD2 and MKTD1 Are Connected: The Bidirectional Translation Bridge
 
-Because every constructive or classical proof term `e : Expr` in MKTD2 (`NBGCompiler`) is a finite syntax tree built from explicit logical and set-theoretic inference rules (`ELam`, `EApp`, `ETLam`, `ETApp`, `EAxCompr`, `EAxExt`, `EAxHeredity`, `EAxDunaevPairProj`, etc.), **MKTD2 and MKTD1 are formally connected by an executable bidirectional translation functor** implemented in `program/variant_bridge.ML` (`VariantBridge`):
+Because every constructive or classical proof term `e : Expr` in MKTD2 (`NBGCompiler`) is a finite syntax tree built from explicit logical and set-theoretic inference rules (`ELam`, `EApp`, `ETLam`, `ETApp`, `EAxCompr`, `EAxExt`, `EAxHeredity`, `EAxDOPairProj`, etc.), **MKTD2 and MKTD1 are formally connected by an executable bidirectional translation functor** implemented in `program/variant_bridge.ML` (`VariantBridge`):
 
 ```text
   MKTD2 (Higher-Order Formulas-as-Types)          MKTD1 (1st-Order NBG 7-Part Anatomy)

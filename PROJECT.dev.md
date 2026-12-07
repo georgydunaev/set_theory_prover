@@ -10,7 +10,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 
 | Task | Command | Time |
 |---|---|---|
-| Check a list of theorems, loading only what they use (development aid, no reports) | `bash tools/check_selected.sh --mktd2 NAME...` (records, definitions `In_X`/`X`) or `--mktd1 NAME...` (library theorems, `Def...` certificates, catalogue entries) | MKTD2 seconds; MKTD1 up to the file of the last name |
+| Check a list of theorems, loading only what they use (development aid, no reports) | `bash tools/check_selected.sh --mktd2 NAME...` (records, definitions `In_X`/`X`) or `--mktd1 NAME...` (library theorems, `Def...` certificates, index entries) | MKTD2 seconds; MKTD1 up to the file of the last name |
 | Debug the site generators without reloading the MKTD1 kernel and library (development aid, never writes `generated/`) | `bash tools/heap_debug.sh save` once per kernel/library change, then `bash tools/heap_debug.sh gen [FILE.ML...]` (output in `build/heap/gen/`) | save ~6 min; gen only the generators |
 | Quick gate before committing kernel or library changes | `bash tools/verify_kernels.sh` | several minutes with bootstrap proof checks |
 | Full MKTD1 load (every entry and proof) | `bash tools/verify_kernels.sh --full`, or `cd program && poly -q --maxheap 3300 --use newchecker/all.ML </dev/null` | ~6-7 min, run detached |
@@ -97,7 +97,7 @@ Link to those sources rather than copy their content into other documents.
   `program/types/typetheory.ML`. `Thm` is abstract (`structure ThmWithPrf :> THM_KERNEL`). A new
   inference rule means a new `Prf_p` constructor, a case in `derive`/`check`, and an entry in
   `signature THM_KERNEL`.
-- **MKTD1 library:** `program/types/`. Theorems are built only through kernel rules. A catalogue
+- **MKTD1 library:** `program/types/`. Theorems are built only through kernel rules. An index
   entry (`types/entries.ML`) holds a formula; the proof that backs it is linked in
   `html_generator.ML` (`lookup_thm_kernel_witness`).
 - **MKTD2 trusted base:** `program/dependent_syntax.ML`, `dependent_eval.ML`,
@@ -108,7 +108,7 @@ Link to those sources rather than copy their content into other documents.
   It is untrusted: both the translated statement and its proof must pass
   `DependentTypeChecker`. Surface extraction retains resolved aliases, the
   declared formula and the theory level of each declaration. Unsupported
-  constructs fail; the CLI catalogue is not a certification report.
+  constructs fail; the CLI index is not a certification report.
 - **Reference calculi:** the articles in `docs/models/` specify the syntax, rules and semantics of MKTD1 and MKTD2
   (each with a list of where the code departs). `formal/lean/` is an optional development aid for
   checking ideas in those articles; it is not part of them and not a project goal.

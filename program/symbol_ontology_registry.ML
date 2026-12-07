@@ -681,11 +681,16 @@ fun raw_kernel_metadata slug =
          "1. Class term U : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Prefix Predicate Symbol (Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
          ["def_tight_class"])
+    | "class-universe-pred.html" =>
+        ("HP (TpSymbol (\"class-universe\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPClassUniverse]",
+         "1. Class term U : Class.Expression",
+         ("No " ^ gEmDash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
+         ["def_class_universe"])
     | "universe-pred.html" =>
         ("HP (TpSymbol (\"universe\", true, [EInject (HLO (VClass U))]))  [KernelDefinitions, via GlobVar HPUniverse]",
          "1. Class term U : Class.Expression",
          ("No " ^ gEmDash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression " ^ gRightwardsArrow ^ " Fm)"),
-         ["def_grothendieck_universe"])
+         ["def_universe"])
     | "mark-op.html" =>
         ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (3.51 def_class_lists & 3.76 def_dunaev_ordered_pair)]",
          "1. Class term A : Class.Expression; 2. Index ordinal term n : Class.Expression",
@@ -732,7 +737,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Dependent Conditional Functional Symbol"),
          ["thm_dependent_conditional"])
     | "let-binder.html" =>
-        ("MKTD1: ELet of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]; MKTD2: Let of string * Term * Term * Term  [dependent_syntax.ML]",
+        ("MKTD1: ELet of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]",
          "1. Body e : B.Expression (x bound); 2. Value t : Class.Expression; 3. Bound variable x : Variable",
          ("YES " ^ gEmDash ^ " Explicit Let-Binder (let x = t in e; rule ZetaAx)"),
          [])
@@ -1100,7 +1105,7 @@ fun raw_kernel_metadata slug =
 
 
 
-fun raw_formation_rule_info lookup_formation_catalog slug =
+fun raw_formation_rule_info lookup_formation_index slug =
   let
     val (form_id, custom_rule) =
       case slug of
@@ -1252,6 +1257,8 @@ fun raw_formation_rule_info lookup_formation_catalog slug =
             ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "Pairful(U)", "Fm"))
         | "tight-pred.html" =>
             ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "Tight(U)", "Fm"))
+        | "class-universe-pred.html" =>
+            ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "(U class-universe)", "Fm"))
         | "universe-pred.html" =>
             ("FormUnaryClassPred", mk_form_unary (("U", "Class.Expression"), "(U universe)", "Fm"))
         | "nat-model-pred.html" =>
@@ -1358,7 +1365,7 @@ fun raw_formation_rule_info lookup_formation_catalog slug =
             ("FormTypeConstructor", mk_form_nullary ("Name", "Sort"))
         | _ =>
             raise UndocumentedProjection slug
-    val (_, form_num, form_title, _, form_desc) = lookup_formation_catalog form_id
+    val (_, form_num, form_title, _, form_desc) = lookup_formation_index form_id
   in
     (form_id, form_num, form_title, custom_rule, form_desc)
   end;

@@ -15,7 +15,7 @@ Read: `docs/models/mktd2_model.tex` (sorts, typing, conversion, signature),
 ## Task
 
 1. State subject reduction exactly for the **reference calculus** of the article: which reductions
-   (β, δ for table definitions, Σ projections, the `Pair` to `DunaevPair` rewrite), which
+   (β, δ for table definitions, Σ projections, the `Pair` to `DOPair` rewrite), which
    contexts, which sorts.
 2. Prove it on paper. Expected lemmas: weakening, substitution lemma, inversion
    (generation) lemmas for Π, λ, Σ, `Id` (refinement types were removed on 2026-12-03, M3); δ-preservation follows from the

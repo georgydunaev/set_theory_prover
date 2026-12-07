@@ -1,19 +1,19 @@
 # Companion Sidecar (`program/types/universe_definitions.ML.dev.md`)
 
 ## 1. Purpose & Invariants
-`program/types/universe_definitions.ML` registers the conservative definitions that no kernel axiom depends on (the predefined ones, e.g. `def_omega`, `def_cardinality`, `def_grothendieck_universe`, live in `newchecker/06_definitions.ML`, TKT-8105) (`KernelDefinitions.def_cert` / `PKernelDef_prf`) and proves the core class, ordinal, Grothendieck-Tarski universe, transfinite recursion, and reduced object-level substitution theorems in `MKTD1-system`. Every theorem in `all_universe_v_kappa_theorems`, `all_transfinite_recursion_theorems`, and Section 13 is verified at load time by both `Thm.checkPipeline` and `Thm.slow_check`.
+`program/types/universe_definitions.ML` registers the conservative definitions that no kernel axiom depends on (the predefined ones, e.g. `def_omega`, `def_cardinality`, `def_class_universe`, live in `newchecker/06_definitions.ML`, TKT-8105) (`KernelDefinitions.def_cert` / `PKernelDef_prf`) and proves the core class, ordinal, Grothendieck-Tarski universe, transfinite recursion, and reduced object-level substitution theorems in `MKTD1-system`. Every theorem in `all_universe_v_kappa_theorems`, `all_transfinite_recursion_theorems`, and Section 13 is verified at load time by both `Thm.checkPipeline` and `Thm.slow_check`.
 
 ## 2. Section index (search for the names; line numbers drift)
 - 3.65 `thm_omega_cardinal` (Card(ω), with the finite pigeonhole principle and the identity on ω) is
   proved in the separate file `program/types/omega_cardinal.ML` (header comment there), loaded
   by `types/foundations.ML` after `types/let_subst.ML`.
 - Entry-formula accessors (`*_def_fm`) for the definitions predefined by the kernel
-  (`def_is_set` … `def_grothendieck_universe`, `def_dunaev_ordered_pair`; certificates such as
+  (`def_is_set` … `def_class_universe`, `def_dunaev_ordered_pair`; certificates such as
   `def_omega_cert` are defined in `newchecker/06_definitions.ML`).
 - Library definitions: the class conditional `def_class_conditional` (its type-level laws
   `thm_simple_conditional`, `thm_dependent_conditional` are theorems in `type_conditionals.ML`, #8183), `def_semi_singleton`, `thm_sigma_model`, `thm_pi_predicate_model`,
   natural-number models, lists, `def_kuratowski_pair`, `def_is_cardinal`, ordinal arithmetic graphs.
-- Dunaev projections (`thm_3_77_dunaev_pr1`, `thm_3_78_dunaev_pr2`) and `v_universe_thm_proof` (`V universe`).
+- Dunaev projections (`thm_3_77_dunaev_pr1`, `thm_3_78_dunaev_pr2`) and `v_universe_thm_proof` (`V class-universe`).
 - **Section 11 — Grothendieck Universe $U = V_{U \cap \mathrm{On}}$, 45 Theorems**:
   - `thm_not_in_emptyset`, `thm_emptyset_subclass_all`, `thm_subclass_emptyset_to_eq_emptyset`, `thm_emptyset_is_ordinal`
   - `thm_in_imp_set`, `thm_in_on_iff`, `thm_in_on_to_set`, `thm_in_on_to_ordinal`, `thm_set_ord_to_in_on`

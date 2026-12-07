@@ -132,6 +132,12 @@ val _ = assertTrue "round-trip iota and eps descriptors inside ordered pair"
 
 val fmUniv = AnsiiParser.parseTruthExpression
   "((V transitive) /\\ ((V Hereditary) /\\ ((V Powerful) /\\ ((V Pairful) /\\ ((V Tight) /\\ (V universe))))))";
+val _ = assertTrue "distinct postfix universe predicates"
+  (not (AnsiiParser.alphaEqTruth
+    (AnsiiParser.parseTruthExpression "(U universe)", AnsiiParser.parseTruthExpression "(U class-universe)")));
+val split = AnsiiParser.parseTruthExpression "((U universe) <-> ((U class-universe) /\\ (U set)))";
+val _ = assertTrue "round-trip universe definition"
+  (AnsiiParser.alphaEqTruth (split, AnsiiParser.parseTruthExpression (AnsiiParser.printAnsiiTruth split)));
 val fmUnivRound = AnsiiParser.parseTruthExpression (AnsiiParser.printAnsiiTruth fmUniv);
 val _ = assertTrue "round-trip Grothendieck universe postfix predicates"
           (AnsiiParser.alphaEqTruth (fmUniv, fmUnivRound));

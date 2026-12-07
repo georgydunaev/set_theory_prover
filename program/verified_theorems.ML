@@ -13,7 +13,7 @@
      new ai-developed checker will verify. It is not okay to say that something
      is verified, unless you have a program with such type."
 
-    Every theorem in this MKTD2-theory catalog is paired with an explicit proof
+    Every theorem in this MKTD2-theory index is paired with an explicit proof
     program (term) that strictly type-checks against its theorem type using
     DependentTypeChecker in MKTD2-system.
 
@@ -170,7 +170,7 @@ struct
     ("choice", Pi ("_", TClass, TClass)),
     ("UPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("Pair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
-    ("DunaevPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("DOPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("DunaevPr1", Pi ("_", TClass, TClass)),
     ("DunaevPr2", Pi ("_", TClass, TClass)),
 
@@ -196,6 +196,12 @@ struct
     ("Card", Pi ("_", TClass, TProp)),
     ("CardOf", Pi ("_", TClass, TClass)),
     ("CardLessEq", Pi ("_", TClass, Pi ("_", TClass, TProp))),
+    ("ClassUniverse", Pi ("_", TClass, TProp)),
+    ("Hereditary", Pi ("_", TClass, TProp)),
+    ("Powerful", Pi ("_", TClass, TProp)),
+    ("Pairful", Pi ("_", TClass, TProp)),
+    ("Tight", Pi ("_", TClass, TProp)),
+    ("CardLess", Pi ("_", TClass, Pi ("_", TClass, TProp))),
     ("Universe", Pi ("_", TClass, TProp)),
     ("BinUnion", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("BinInter", Pi ("_", TClass, Pi ("_", TClass, TClass))),
@@ -227,8 +233,8 @@ struct
     ("pst_cardof_omega", Eq (App (Const "CardOf", Omega)) Omega),
     ("pst_cardof_on", Eq (App (Const "CardOf", Const "On")) (Const "On")),
     ("pst_cardof_never_v", Forall "K" TClass (Impl (Eq (App (Const "CardOf", Var "K")) UnivV) (Const "False"))),
-    ("pst_dunaev_pr1", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr1", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "A")))),
-    ("pst_dunaev_pr2", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr2", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "B")))),
+    ("pst_dunaev_pr1", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr1", App (App (Const "DOPair", Var "A"), Var "B"))) (Var "A")))),
+    ("pst_dunaev_pr2", Forall "A" TClass (Forall "B" TClass (Eq (App (Const "DunaevPr2", App (App (Const "DOPair", Var "A"), Var "B"))) (Var "B")))),
     (* [WHY] The dependent-sum model is SigmaModel (not Sigma, the type former), and its
        elements are Dunaev pairs, as in MKTD1 thm_sigma_model (FACTBOOK 7).  An opaque
        constant OPair stood here; it shared its name with the Kuratowski helper OPair. *)
@@ -241,7 +247,7 @@ struct
     ("SubstVar", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TClass)))),
     ("axm_pair_set", Forall "A" TClass (Forall "B" TClass (Impl (And (IsSet (Var "A")) (IsSet (Var "B"))) (IsSet (UPair (Var "A") (Var "B")))))),
     ("axm_union_set", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (App (Const "Union", Var "x"))))),
-    ("axm_tarski_universes", Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (And (In (Var "X") (Var "U")) (IsSet (Var "U")))))))
+    ("axm_tarski_universes", Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (In (Var "X") (Var "U"))))))
   ]
 
   (* Structure of a Theorem with Statement and Proof Program *)
@@ -837,11 +843,11 @@ struct
   val def_35_dunaev_opair : TheoremRecord = {
     id = 35,
     name = "def_dunaev_opair",
-    statement = Forall "a" TClass (Forall "b" TClass (Eq (App (App (Const "Pair", Var "a"), Var "b")) (App (App (Const "DunaevPair", Var "a"), Var "b")))),
+    statement = Forall "a" TClass (Forall "b" TClass (Eq (App (App (Const "Pair", Var "a"), Var "b")) (App (App (Const "DOPair", Var "a"), Var "b")))),
     proofProgram =
       Lam ("a", TClass,
         Lam ("b", TClass,
-          Refl (App (App (Const "DunaevPair", Var "a"), Var "b"))))
+          Refl (App (App (Const "DOPair", Var "a"), Var "b"))))
   }
 
   (* 36. Relational Function Definition (Question #7 Resolution):
@@ -851,8 +857,8 @@ struct
     id = 36,
     name = "def_relational_func",
     statement = Forall "F" TClass (Iff (Func (Var "F"))
-                                      (Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (And (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "F"))
-                                                                                                          (In (App (App (Const "DunaevPair", Var "x"), Var "z")) (Var "F")))
+                                      (Forall "x" TClass (Forall "y" TClass (Forall "z" TClass (Impl (And (In (App (App (Const "DOPair", Var "x"), Var "y")) (Var "F"))
+                                                                                                          (In (App (App (Const "DOPair", Var "x"), Var "z")) (Var "F")))
                                                                                                      (Eq (Var "y") (Var "z"))))))),
     proofProgram =
       Lam ("F", TClass,
@@ -861,8 +867,8 @@ struct
             Forall "x" TClass (
               Forall "y" TClass (
                 Forall "z" TClass (
-                  Impl (And (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "F"))
-                            (In (App (App (Const "DunaevPair", Var "x"), Var "z")) (Var "F")))
+                  Impl (And (In (App (App (Const "DOPair", Var "x"), Var "y")) (Var "F"))
+                            (In (App (App (Const "DOPair", Var "x"), Var "z")) (Var "F")))
                        (Eq (Var "y") (Var "z")))))
         in
           DefIff (Func (Var "F")) rhs
@@ -1122,7 +1128,7 @@ struct
       val f = Var "f%"
       val z = Var "z%"
       val s = Var "s%"
-      fun edge u v = In (apps (Const "DunaevPair") [u,v]) f
+      fun edge u v = In (apps (Const "DOPair") [u,v]) f
       fun totalAt u v = And (In v a) (edge u v)
       val total = Forall "u%" TClass (Impl (In (Var "u%") UnivV)
                     (Exists "v%" TClass (totalAt (Var "u%") (Var "v%"))))
@@ -1193,11 +1199,11 @@ struct
         end)
   }
 
-  (* 55. Tarski Axiom of Universes: forall X. Set(X) -> exists U. Universe(U) /\ X in U /\ Set(U) *)
+  (* 55. Tarski Axiom of Universes: forall X. Set(X) -> exists U. Universe(U) /\ X in U *)
   val axm_55_tarski_universes : TheoremRecord = {
     id = 55,
     name = "axm_tarski_universes",
-    statement = Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (And (In (Var "X") (Var "U")) (IsSet (Var "U")))))),
+    statement = Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (In (Var "X") (Var "U"))))),
     proofProgram = Const "axm_tarski_universes"
   }
 
@@ -1319,8 +1325,8 @@ struct
     statement =
       Forall "A" TClass (
         Forall "B" TClass (
-          And (Eq (App (Const "DunaevPr1", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "A"))
-              (Eq (App (Const "DunaevPr2", App (App (Const "DunaevPair", Var "A"), Var "B"))) (Var "B")))),
+          And (Eq (App (Const "DunaevPr1", App (App (Const "DOPair", Var "A"), Var "B"))) (Var "A"))
+              (Eq (App (Const "DunaevPr2", App (App (Const "DOPair", Var "A"), Var "B"))) (Var "B")))),
     proofProgram =
       Lam ("A", TClass,
         Lam ("B", TClass,
@@ -1339,8 +1345,8 @@ struct
         Forall "B" TClass (
           Forall "C" TClass (
             Forall "D" TClass (
-              Impl (Eq (App (App (Const "DunaevPair", Var "A"), Var "B"))
-                       (App (App (Const "DunaevPair", Var "C"), Var "D")))
+              Impl (Eq (App (App (Const "DOPair", Var "A"), Var "B"))
+                       (App (App (Const "DOPair", Var "C"), Var "D")))
                    (And (Eq (Var "A") (Var "C"))
                         (Eq (Var "B") (Var "D"))))))),
     proofProgram =
@@ -1349,8 +1355,8 @@ struct
           Lam ("C", TClass,
             Lam ("D", TClass,
               let
-                val pAB = App (App (Const "DunaevPair", Var "A"), Var "B")
-                val pCD = App (App (Const "DunaevPair", Var "C"), Var "D")
+                val pAB = App (App (Const "DOPair", Var "A"), Var "B")
+                val pCD = App (App (Const "DOPair", Var "C"), Var "D")
               in
                 Lam ("hEq", Eq pAB pCD,
                   let
@@ -1718,7 +1724,7 @@ struct
         Forall "x" TClass (
           Forall "y" TClass (
             let
-              val pairXY = App (App (Const "DunaevPair", Var "x"), Var "y")
+              val pairXY = App (App (Const "DOPair", Var "x"), Var "y")
               val sigB = App (Const "SigmaModel", Var "B")
               val domB = App (Const "Dom", Var "B")
               val valBx = App (App (Const "ValOf", Var "B"), Var "x")
@@ -1734,7 +1740,7 @@ struct
         Lam ("x", TClass,
           Lam ("y", TClass,
             let
-              val pairXY = App (App (Const "DunaevPair", Var "x"), Var "y")
+              val pairXY = App (App (Const "DOPair", Var "x"), Var "y")
               val sigB = App (Const "SigmaModel", Var "B")
               val domB = App (Const "Dom", Var "B")
               val valBx = App (App (Const "ValOf", Var "B"), Var "x")
@@ -1882,14 +1888,14 @@ struct
   }
 
   (* 88. Dunaev Tagged Ordered Pair First-Projection Beta Law (Foundations ch. 100):
-         forall x y. DunaevPr1(DunaevPair(x, y)) = x *)
+         forall x y. DunaevPr1(DOPair(x, y)) = x *)
   val thm_88_dunaev_pair_fst_beta : TheoremRecord = {
     id = 88,
     name = "thm_dunaev_pair_fst_beta",
     statement =
       Forall "x" TClass (
         Forall "y" TClass (
-          Eq (App (Const "DunaevPr1", App (App (Const "DunaevPair", Var "x"), Var "y")))
+          Eq (App (Const "DunaevPr1", App (App (Const "DOPair", Var "x"), Var "y")))
              (Var "x"))),
     proofProgram =
       Lam ("x", TClass,
@@ -1898,14 +1904,14 @@ struct
   }
 
   (* 89. Dunaev Tagged Ordered Pair Second-Projection Beta Law (Foundations ch. 100):
-         forall x y. DunaevPr2(DunaevPair(x, y)) = y *)
+         forall x y. DunaevPr2(DOPair(x, y)) = y *)
   val thm_89_dunaev_pair_snd_beta : TheoremRecord = {
     id = 89,
     name = "thm_dunaev_pair_snd_beta",
     statement =
       Forall "x" TClass (
         Forall "y" TClass (
-          Eq (App (Const "DunaevPr2", App (App (Const "DunaevPair", Var "x"), Var "y")))
+          Eq (App (Const "DunaevPr2", App (App (Const "DOPair", Var "x"), Var "y")))
              (Var "y"))),
     proofProgram =
       Lam ("x", TClass,
@@ -2237,9 +2243,9 @@ struct
                       Forall "l" TClass (
                         Impl (In (Var "a") (Var "A"))
                              (Impl (In (Var "l") (Var "L"))
-                                   (In (App (App (Const "DunaevPair", Var "a"), Var "l")) (Var "L"))))))
+                                   (In (App (App (Const "DOPair", Var "a"), Var "l")) (Var "L"))))))
                    (Impl (And (In (Var "x") (Var "A")) (In (Var "xs") (Var "L")))
-                         (In (App (App (Const "DunaevPair", Var "x"), Var "xs")) (Var "L"))))))),
+                         (In (App (App (Const "DOPair", Var "x"), Var "xs")) (Var "L"))))))),
     proofProgram =
       Lam ("A", TClass,
         Lam ("L", TClass,
@@ -2250,7 +2256,7 @@ struct
                   Forall "l" TClass (
                     Impl (In (Var "a") (Var "A"))
                          (Impl (In (Var "l") (Var "L"))
-                               (In (App (App (Const "DunaevPair", Var "a"), Var "l")) (Var "L"))))),
+                               (In (App (App (Const "DOPair", Var "a"), Var "l")) (Var "L"))))),
                 Lam ("hPair", And (In (Var "x") (Var "A")) (In (Var "xs") (Var "L")),
                   App (App (App (App (Var "hStep", Var "x"), Var "xs"), Fst (Var "hPair")), Snd (Var "hPair"))))))))
   }
@@ -2270,7 +2276,7 @@ struct
           Forall "x" TClass (
             Impl (Eq (App (App (Const "ValOf", Var "G"), Var "x"))
                      (App (Const "Union", App (App (Const "Image", Var "G"), App (Const "Singleton", Var "x")))))
-                 (And (Eq (App (Const "DunaevPr2", App (App (Const "DunaevPair", Var "I"), Var "G"))) (Var "G"))
+                 (And (Eq (App (Const "DunaevPr2", App (App (Const "DOPair", Var "I"), Var "G"))) (Var "G"))
                       (Eq (App (App (Const "ValOf", Var "G"), Var "x"))
                           (App (Const "Union", App (App (Const "Image", Var "G"), App (Const "Singleton", Var "x"))))))))),
     proofProgram =
@@ -2285,7 +2291,7 @@ struct
                 Var "hValImg")))))
   }
 
-  (* 105. Indexed-Union Closure of Tight Grothendieck Universes (3.68 def_grothendieck_universe, 3.69 thm_universal_class_is_universe):
+  (* 105. Indexed-Union Closure of Tight Grothendieck Universes (3.68 def_class_universe, 3.69 thm_universal_class_is_class_universe):
           forall U I G.
             (forall A B. A in U -> Subset(B, U) -> Subset(Image(B, A), U) -> Union(Image(B, A)) in U) ->
             I in U ->
@@ -2339,20 +2345,20 @@ struct
             in
               Impl (Forall "u" TClass (
                       Forall "v" TClass (
-                        And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invR)
-                                  (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R")))
-                            (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R"))
-                                  (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invR)))))
+                        And (Impl (In (App (App (Const "DOPair", Var "u"), Var "v")) invR)
+                                  (In (App (App (Const "DOPair", Var "v"), Var "u")) (Var "R")))
+                            (Impl (In (App (App (Const "DOPair", Var "v"), Var "u")) (Var "R"))
+                                  (In (App (App (Const "DOPair", Var "u"), Var "v")) invR)))))
                    (Impl (Forall "u" TClass (
                             Forall "v" TClass (
-                              And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invInvR)
-                                        (In (App (App (Const "DunaevPair", Var "v"), Var "u")) invR))
-                                  (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) invR)
-                                        (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invInvR)))))
-                         (And (Impl (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R"))
-                                    (In (App (App (Const "DunaevPair", Var "x"), Var "y")) invInvR))
-                              (Impl (In (App (App (Const "DunaevPair", Var "x"), Var "y")) invInvR)
-                                    (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R")))))
+                              And (Impl (In (App (App (Const "DOPair", Var "u"), Var "v")) invInvR)
+                                        (In (App (App (Const "DOPair", Var "v"), Var "u")) invR))
+                                  (Impl (In (App (App (Const "DOPair", Var "v"), Var "u")) invR)
+                                        (In (App (App (Const "DOPair", Var "u"), Var "v")) invInvR)))))
+                         (And (Impl (In (App (App (Const "DOPair", Var "x"), Var "y")) (Var "R"))
+                                    (In (App (App (Const "DOPair", Var "x"), Var "y")) invInvR))
+                              (Impl (In (App (App (Const "DOPair", Var "x"), Var "y")) invInvR)
+                                    (In (App (App (Const "DOPair", Var "x"), Var "y")) (Var "R")))))
             end))),
     proofProgram =
       Lam ("R", TClass,
@@ -2365,22 +2371,22 @@ struct
               Lam ("hInv1",
                 Forall "u" TClass (
                   Forall "v" TClass (
-                    And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invR)
-                              (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R")))
-                        (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) (Var "R"))
-                              (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invR)))),
+                    And (Impl (In (App (App (Const "DOPair", Var "u"), Var "v")) invR)
+                              (In (App (App (Const "DOPair", Var "v"), Var "u")) (Var "R")))
+                        (Impl (In (App (App (Const "DOPair", Var "v"), Var "u")) (Var "R"))
+                              (In (App (App (Const "DOPair", Var "u"), Var "v")) invR)))),
                 Lam ("hInv2",
                   Forall "u" TClass (
                     Forall "v" TClass (
-                      And (Impl (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invInvR)
-                                (In (App (App (Const "DunaevPair", Var "v"), Var "u")) invR))
-                          (Impl (In (App (App (Const "DunaevPair", Var "v"), Var "u")) invR)
-                                (In (App (App (Const "DunaevPair", Var "u"), Var "v")) invInvR)))),
+                      And (Impl (In (App (App (Const "DOPair", Var "u"), Var "v")) invInvR)
+                                (In (App (App (Const "DOPair", Var "v"), Var "u")) invR))
+                          (Impl (In (App (App (Const "DOPair", Var "v"), Var "u")) invR)
+                                (In (App (App (Const "DOPair", Var "u"), Var "v")) invInvR)))),
                   Pair (
-                    Lam ("hInR", In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "R"),
+                    Lam ("hInR", In (App (App (Const "DOPair", Var "x"), Var "y")) (Var "R"),
                       App (Snd (App (App (Var "hInv2", Var "x"), Var "y")),
                            App (Snd (App (App (Var "hInv1", Var "y"), Var "x")), Var "hInR"))),
-                    Lam ("hInInv2", In (App (App (Const "DunaevPair", Var "x"), Var "y")) invInvR,
+                    Lam ("hInInv2", In (App (App (Const "DOPair", Var "x"), Var "y")) invInvR,
                       App (Fst (App (App (Var "hInv1", Var "y"), Var "x")),
                            App (Fst (App (App (Var "hInv2", Var "x"), Var "y")), Var "hInInv2"))))))
             end)))
@@ -2443,7 +2449,7 @@ struct
   }
 
   (* 109. Dunaev Tagged Ordered Pair Simultaneous Coordinate Equality (Ticket 694):
-          forall a b c d. DunaevPair(a, b) = DunaevPair(c, d) -> (a = c /\ b = d) *)
+          forall a b c d. DOPair(a, b) = DOPair(c, d) -> (a = c /\ b = d) *)
   val thm_109_dunaev_pair_fst_snd_eq : TheoremRecord = {
     id = 109,
     name = "thm_dunaev_pair_fst_snd_eq",
@@ -2452,8 +2458,8 @@ struct
         Forall "b" TClass (
           Forall "c" TClass (
             Forall "d" TClass (
-              Impl (Eq (App (App (Const "DunaevPair", Var "a"), Var "b"))
-                       (App (App (Const "DunaevPair", Var "c"), Var "d")))
+              Impl (Eq (App (App (Const "DOPair", Var "a"), Var "b"))
+                       (App (App (Const "DOPair", Var "c"), Var "d")))
                    (And (Eq (Var "a") (Var "c"))
                         (Eq (Var "b") (Var "d"))))))),
     proofProgram =
@@ -2633,7 +2639,7 @@ struct
             Forall "x" TClass (
               Forall "w" TClass (
                 let
-                  fun dp a b = App (App (Const "DunaevPair", a), b)
+                  fun dp a b = App (App (Const "DOPair", a), b)
                   val lhs =
                     Exists "v" TClass (
                       And (Exists "u" TClass (
@@ -2656,7 +2662,7 @@ struct
             Lam ("x", TClass,
               Lam ("w", TClass,
                 let
-                  fun dp a b = App (App (Const "DunaevPair", a), b)
+                  fun dp a b = App (App (Const "DOPair", a), b)
                   val lhs =
                     Exists "v" TClass (
                       And (Exists "u" TClass (
@@ -2689,7 +2695,7 @@ struct
         Forall "A" TClass (
           Forall "B" TClass (
             let
-              fun dp a b = App (App (Const "DunaevPair", a), b)
+              fun dp a b = App (App (Const "DOPair", a), b)
               val powClosure =
                 Forall "X" TClass (
                   Impl (In (Var "X") (Var "U")) (In (Power (Var "X")) (Var "U")))
@@ -2708,7 +2714,7 @@ struct
         Lam ("A", TClass,
           Lam ("B", TClass,
             let
-              fun dp a b = App (App (Const "DunaevPair", a), b)
+              fun dp a b = App (App (Const "DOPair", a), b)
               val powClosure =
                 Forall "X" TClass (
                   Impl (In (Var "X") (Var "U")) (In (Power (Var "X")) (Var "U")))
@@ -2748,7 +2754,7 @@ struct
         Forall "x" TClass (
           Forall "p" TClass (
             let
-              val checkPair = App (App (Const "DunaevPair", Var "x"), Var "p")
+              val checkPair = App (App (Const "DOPair", Var "x"), Var "p")
             in
               And (Eq checkPair checkPair)
                   (Impl (And (In (Var "p") (Var "P")) (In (Var "x") UnivV))
@@ -2759,7 +2765,7 @@ struct
         Lam ("x", TClass,
           Lam ("p", TClass,
             let
-              val checkPair = App (App (Const "DunaevPair", Var "x"), Var "p")
+              val checkPair = App (App (Const "DOPair", Var "x"), Var "p")
             in
               Pair (
                 Refl checkPair,
@@ -2847,7 +2853,7 @@ struct
           Forall "p" TClass (
             Forall "b" TClass (
               let
-                val up = App (App (Const "DunaevPair", Var "u"), Var "p")
+                val up = App (App (Const "DOPair", Var "u"), Var "p")
               in
                 Impl (And (In up (Var "b")) (Eq (Var "u") (Var "v")))
                      (And (In up (Var "b")) (Eq (Var "v") (Var "u")))
@@ -2858,7 +2864,7 @@ struct
           Lam ("p", TClass,
             Lam ("b", TClass,
               let
-                val up = App (App (Const "DunaevPair", Var "u"), Var "p")
+                val up = App (App (Const "DOPair", Var "u"), Var "p")
               in
                 Lam ("hBval", And (In up (Var "b")) (Eq (Var "u") (Var "v")),
                   Pair (
@@ -2892,7 +2898,7 @@ struct
           Forall "x" TClass (
             Forall "y" TClass (
               let
-                val dp = App (App (Const "DunaevPair", Var "x"), Var "y")
+                val dp = App (App (Const "DOPair", Var "x"), Var "y")
               in
                 Impl (And (Subset (Var "F") (Var "B"))
                           (And (In (Var "x") (Var "B")) (In dp (Var "F"))))
@@ -2904,7 +2910,7 @@ struct
           Lam ("x", TClass,
             Lam ("y", TClass,
               let
-                val dp = App (App (Const "DunaevPair", Var "x"), Var "y")
+                val dp = App (App (Const "DOPair", Var "x"), Var "y")
                 val subElimFB = Fst (App (App (#proofProgram def_25_subclass, Var "F"), Var "B"))
               in
                 Lam ("hFam",
@@ -3005,7 +3011,7 @@ struct
       Forall "R" TClass (
         Forall "A" TClass (
           let
-            fun dp a b = App (App (Const "DunaevPair", a), b)
+            fun dp a b = App (App (Const "DOPair", a), b)
             val sat =
               Forall "x" TClass (
                 Forall "y" TClass (
@@ -3022,7 +3028,7 @@ struct
       Lam ("R", TClass,
         Lam ("A", TClass,
           let
-            fun dp a b = App (App (Const "DunaevPair", a), b)
+            fun dp a b = App (App (Const "DOPair", a), b)
             val sat =
               Forall "x" TClass (
                 Forall "y" TClass (
@@ -3586,7 +3592,7 @@ struct
         Forall "x" TClass (
           let
             val xU = In (Var "x") (Var "U")
-            val idPair = In (App (App (Const "DunaevPair", Var "x"), App (Const "IdMor", Var "x"))) (Var "U")
+            val idPair = In (App (App (Const "DOPair", Var "x"), App (Const "IdMor", Var "x"))) (Var "U")
             val uxU = In (App (Const "Union", Var "x")) (Var "U")
           in
             Impl (And (Impl xU idPair) (Impl idPair uxU))
@@ -3597,7 +3603,7 @@ struct
         Lam ("x", TClass,
           let
             val xU = In (Var "x") (Var "U")
-            val idPair = In (App (App (Const "DunaevPair", Var "x"), App (Const "IdMor", Var "x"))) (Var "U")
+            val idPair = In (App (App (Const "DOPair", Var "x"), App (Const "IdMor", Var "x"))) (Var "U")
             val uxU = In (App (Const "Union", Var "x")) (Var "U")
           in
             Lam ("h", And (Impl xU idPair) (Impl idPair uxU),
@@ -4019,7 +4025,7 @@ struct
           val classMemSigma =
             Sigma ("x", TClass,
               Sigma ("y", TClass,
-                In (App (App (Const "DunaevPair", Var "x"), Var "y")) sigB))
+                In (App (App (Const "DOPair", Var "x"), Var "y")) sigB))
           val depSumType =
             Sigma ("x", TClass,
               Sigma ("y", TClass,
@@ -4036,7 +4042,7 @@ struct
           val classMemSigma =
             Sigma ("x", TClass,
               Sigma ("y", TClass,
-                In (App (App (Const "DunaevPair", Var "x"), Var "y")) sigB))
+                In (App (App (Const "DOPair", Var "x"), Var "y")) sigB))
           val depSumType =
             Sigma ("x", TClass,
               Sigma ("y", TClass,
@@ -4381,7 +4387,7 @@ struct
     let
       fun dom t = App (Const "Dom", t)
       fun valOf g x = App (App (Const "ValOf", g), x)
-      fun dp x y = App (App (Const "DunaevPair", x), y)
+      fun dp x y = App (App (Const "DOPair", x), y)
       val pure = Forall "p" TClass (Impl (In (Var "p") f)
         (Exists "x" TClass (Exists "y" TClass
           (And (Id (TClass, Var "p", dp (Var "x") (Var "y")))
@@ -4403,7 +4409,7 @@ struct
       val b = Var "B"
       fun dom t = App (Const "Dom", t)
       fun valOf f x = App (App (Const "ValOf", f), x)
-      fun dp x y = App (App (Const "DunaevPair", x), y)
+      fun dp x y = App (App (Const "DOPair", x), y)
       val noDom = Forall "x" TClass (Impl (In (Var "x") (dom b)) (Const "False"))
       fun noElem z h = App (App (Const "pst_empty_no_elements", z), h)
       fun exFalso prop h = App (App (Const "pst_false_elim", prop), h)
@@ -4458,7 +4464,7 @@ struct
       val memb = In (Var "f") (App (Const "PiGraph", Var "B"))
       val inDom = In (Var "x") (App (Const "Dom", Var "B"))
       val hasVal = Exists "y" TClass
-        (In (App (App (Const "DunaevPair", Var "x"), Var "y")) (Var "f"))
+        (In (App (App (Const "DOPair", Var "x"), Var "y")) (Var "f"))
     in {
       id = 242,
       name = "thm_pigraph_total",
@@ -4479,7 +4485,7 @@ struct
       val f = Var "f"
       fun dom t = App (Const "Dom", t)
       fun valOf g x = App (App (Const "ValOf", g), x)
-      fun dp x y = App (App (Const "DunaevPair", x), y)
+      fun dp x y = App (App (Const "DOPair", x), y)
       val pure = Forall "p" TClass (Impl (In (Var "p") f)
         (Exists "x" TClass (Exists "y" TClass
           (And (Id (TClass, Var "p", dp (Var "x") (Var "y")))
@@ -4512,7 +4518,7 @@ struct
       val b = Var "b"
       fun dom t = App (Const "Dom", t)
       fun valOf g x = App (App (Const "ValOf", g), x)
-      fun dp x y = App (App (Const "DunaevPair", x), y)
+      fun dp x y = App (App (Const "DOPair", x), y)
       val memb = In f (App (Const "PiGraph", bB))
       val goal = And (In a (dom bB)) (In b (valOf bB a))
       fun body x1 y1 = And (Id (TClass, dp a b, dp x1 y1))
@@ -4562,7 +4568,7 @@ struct
       val z = Var "z"
       fun dom t = App (Const "Dom", t)
       fun valOf g x = App (App (Const "ValOf", g), x)
-      fun dp x1 y1 = App (App (Const "DunaevPair", x1), y1)
+      fun dp x1 y1 = App (App (Const "DOPair", x1), y1)
       val sym = equalityProof "pst_eq_sym"
       val memb = In f (App (Const "PiGraph", bB))
       val gu = In (valOf f u) (valOf bB u)
@@ -4634,7 +4640,7 @@ struct
       val bB = Var "B"
       fun dom t = App (Const "Dom", t)
       fun valOf g x = App (App (Const "ValOf", g), x)
-      fun dp x1 y1 = App (App (Const "DunaevPair", x1), y1)
+      fun dp x1 y1 = App (App (Const "DOPair", x1), y1)
       val sym = equalityProof "pst_eq_sym"
       fun memb t = In t (App (Const "PiGraph", bB))
       val hyp =
@@ -4690,7 +4696,7 @@ struct
 
   (* ------------------------------------------------------------------------ *)
   (* #8114: the Dunaev projections derived from the MKTD2 definitions of       *)
-  (* DunaevPair (MKTD1 3.76) and DunaevPr1/DunaevPr2 (dependent_eval.ML).      *)
+  (* DOPair (MKTD1 3.76) and DunaevPr1/DunaevPr2 (dependent_eval.ML).      *)
   (* z in pr_i((A, B)) is Set(z) /\ {{{{z}}}, tag_i} in (A, B); of the four     *)
   (* kinds of member of (A, B) only the tagged elements of the i-th component   *)
   (* fit, by the small facts f1-f8 below and injectivity of singletons.        *)
@@ -4701,7 +4707,7 @@ struct
     fun sss t = sng (sng (sng t))
     val tag1 = sng e0
     val tag2 = UPair e0 (sng e0)
-    fun dpr a b = App (App (Const "DunaevPair", a), b)
+    fun dpr a b = App (App (Const "DOPair", a), b)
     fun mkTag t n = UPair (sss t) n
     fun tagged cls n m = Exists "a" TClass (And (In (Var "a") cls) (Eq m (mkTag (Var "a") n)))
     fun hdrEq m n = Eq m (UPair e0 n)
@@ -4858,6 +4864,22 @@ struct
       statement = statementFor "DunaevPr2" vB,
       proofProgram = proofFor "DunaevPr2" tag2 tag1 vB vA false
     }
+  end
+
+  local
+    val u = Var "U"
+    fun pred name = App (Const name, u)
+    fun definition id name lhs rhs : TheoremRecord = {
+      id = id, name = name,
+      statement = Forall "U" TClass (Iff lhs rhs),
+      proofProgram = Lam ("U", TClass, DefIff lhs rhs)
+    }
+  in
+    val def_class_universe = definition 290 "def_class_universe" (pred "ClassUniverse")
+      (And (pred "Trans") (And (pred "Hereditary") (And (pred "Powerful")
+        (And (pred "Pairful") (And (pred "Tight") (In Omega u))))))
+    val def_universe = definition 291 "def_universe" (pred "Universe")
+      (And (pred "ClassUniverse") (IsSet u))
   end
 
   (* Complete table of the theorem records (count: docs/MKTD2_AXIOM_FOOTPRINT.txt) *)
@@ -5062,7 +5084,9 @@ struct
     thm_245_pigraph_sub_pimodel,
     thm_246_pigraph_ext,
     thm_247_dunaev_pr1_derived,
-    thm_248_dunaev_pr2_derived
+    thm_248_dunaev_pr2_derived,
+    def_class_universe,
+    def_universe
   ]
 
   (* Verification Result Datatype *)
@@ -5076,12 +5100,14 @@ struct
   (* Records whose whole proof is one postulate are NOT derived proofs. They *)
   (* are either conservative definitions of the language (e.g. Set, Ord,     *)
   (* EmptySet, union, power) or MKTD axioms (mktdAxiomTable).                *)
-  (* Keeping them in the catalog as a single undifferentiated "verified"     *)
+  (* Keeping them in the index as a single undifferentiated "verified"     *)
   (* count would overstate the kernel's actual derivations.                  *)
   (* ----------------------------------------------------------------------- *)
   datatype ProofKind = Derived | Definitional | Axiomatic
 
   val definitionalTheoremNames : string list = [
+    "def_class_universe",
+    "def_universe",
     "def_is_set",
     "def_is_proper",
     "def_empty_set",
@@ -5105,7 +5131,7 @@ struct
   ]
 
   (* [WHY] #8114: the MKTD axioms that MKTD2 postulates, written once. Each postulate has the
-     name of the record that states it; the second column is the MKTD1 catalogue entry with the
+     name of the record that states it; the second column is the MKTD1 index entry with the
      same content; all belong to the core (MK with global choice and Tarski's axiom,
      docs/extensions.txt). The laws of logic (pst_false_elim, pst_dneg_elim, pst_peirce) and the
      facts about particular classes (pst_cardof_*, pst_on_*, pst_ind_*, ...) are not in this table;
@@ -5116,7 +5142,7 @@ struct
     ("axm_exponent", "axm_exponent (3.13)", "axiom in both"),
     ("axm_regularity", "axm_regularity (3.14)", "axiom in both"),
     ("axm_omega_set", "axm_omega_is_set (3.57)", "axiom in both"),
-    ("axm_pair_set", "kernel rule PairSetAx (no catalogue entry)", "axiom in both"),
+    ("axm_pair_set", "kernel rule PairSetAx (no index entry)", "axiom in both"),
     ("axm_union_set", "thm_union (3.100)", "axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx"),
     ("axm_tarski_universes", "axm_tarski_universes (3.70)", "axiom in both"),
     ("axm_global_choice", "axm_global_choice (3.119)", "MKTD1 states it for the binder epsilon, MKTD2 for the constant choice")

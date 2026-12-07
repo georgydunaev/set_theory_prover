@@ -27,7 +27,7 @@ class TestSideConditionEvaluator(unittest.TestCase):
     def run_sml_snippet(self, snippet: str) -> tuple[int, str]:
         if POLY_BIN is None:
             self.skipTest("Poly/ML is unavailable")
-        # Side-condition evaluation lives in layers 00..08; loading catalogue
+        # Side-condition evaluation lives in layers 00..08; loading index
         # entries would repeat unrelated full-library checks for every snippet.
         layers = ["00_preamble", "01_core_ast", "02_globvars", "03_printers", "04_subst",
                   "05_rules", "06_definitions", "07_theorems", "08_tactics"]

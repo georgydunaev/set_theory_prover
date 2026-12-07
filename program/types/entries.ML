@@ -540,7 +540,7 @@ fun if_dep_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (TypeConditionals.dependent_formula),
-  field_opt_comment = SOME ("The dependent version of 3.23: the type T(b) of the result depends on the Boolean b. For the family T(" ^ gDownTack ^ ") = X, T(" ^ gUpTack ^ ") = Y the selected element lies in the selected type IF b THEN X ELSE Y FI; derived from rule IfDef (#8183), as MKTD2 proves thm_85 and thm_86."),
+  field_opt_comment = SOME ("The dependent version of 3.23: the type T(b) of the result depends on the Boolean b. For the family T(" ^ gDownTack ^ ") = X, T(" ^ gUpTack ^ ") = Y the selected element lies in the selected type IF b THEN X ELSE Y FI; derived from rule IfDef (#8183)."),
   field_cmd         = Unit_id
 };
 
@@ -743,7 +743,7 @@ fun pi_predicate_model_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (pi_predicate_model_def_entry_fm),
-  field_opt_comment = SOME (("In MKTD1 the predicate (f : " ^ gGreekCapPi ^ "(B)) is an abbreviation: f is a family with the same domain as B, and f(u) " ^ gElementOf ^ " B(u) for every u " ^ gElementOf ^ " Dom(B). Unfolding the abbreviation gives the displayed law. In MKTD2, " ^ gGreekCapPi ^ " is a primitive type former; the bridge theorem thm_232_pi_family_model_dependent_product_bridge relates the two. The rules of the Pi-type on a named class are def_dependent_product, thm_dependent_product_application, thm_dependent_product_lambda and thm_dependent_product_extensionality.")),
+  field_opt_comment = SOME (("In MKTD1 the predicate (f : " ^ gGreekCapPi ^ "(B)) is an abbreviation: f is a family with the same domain as B, and f(u) " ^ gElementOf ^ " B(u) for every u " ^ gElementOf ^ " Dom(B). Unfolding the abbreviation gives the displayed law. The rules of the Pi-type on a named class are def_dependent_product, thm_dependent_product_application, thm_dependent_product_lambda and thm_dependent_product_extensionality.")),
   field_cmd         = Unit_id
 };
 
@@ -1100,10 +1100,10 @@ fun set_rank_graph_def_entry () : Entry =
 
 fun universe_inter_on_ord_thm_entry () : Entry =
 {
-  field_title       = "Step 0 of U = V_(U n On): the ordinal trace U n On of a universe is an ordinal",
+  field_title       = "Step 0 of U = V_(U n On): the ordinal trace U n On of a class-universe is an ordinal",
   field_yty         = YThm,
   field_data        = DFm (step0_universe_inter_on_ord_thm_entry_fm),
-  field_opt_comment = SOME (("A universe U is transitive and On is an ordinal, so U " ^ gIntersection ^ " On is a transitive class of ordinals, hence an ordinal. A companion lemma gives " ^ gEmptySet ^ " " ^ gElementOf ^ " U " ^ gIntersection ^ " On, so U " ^ gIntersection ^ " On is not empty.")),
+  field_opt_comment = SOME (("A class-universe U is transitive and On is an ordinal, so U " ^ gIntersection ^ " On is a transitive class of ordinals, hence an ordinal. A companion lemma gives " ^ gEmptySet ^ " " ^ gElementOf ^ " U " ^ gIntersection ^ " On, so U " ^ gIntersection ^ " On is not empty.")),
   field_cmd         = Unit_id
 };
 
@@ -1120,7 +1120,7 @@ fun universe_union_closed_from_indexed_union_thm_entry () : Entry =
 
 fun universe_inter_on_is_limit_ord_thm_entry () : Entry =
 {
-  field_title       = "Step 1c of U = V_(U n On): the ordinal trace U n On of an union-closed universe is a nonzero limit ordinal",
+  field_title       = "Step 1c of U = V_(U n On): the ordinal trace U n On of a union-closed class-universe is a nonzero limit ordinal",
   field_yty         = YThm,
   field_data        = DFm (step1c_kappa_is_limit_ord_thm_entry_fm),
   field_opt_comment = SOME (("U " ^ gIntersection ^ " On is an ordinal (3.85) that contains 0, and it is closed under the successor B " ^ gRightwardsArrowFromBar ^ " B " ^ gUnion ^ " {B} = " ^ gNAryUnion ^ "{B, {B}} by pairing and union closure; hence it is a limit ordinal.")),
@@ -1153,7 +1153,7 @@ fun universe_eq_v_stage_inter_on_thm_entry () : Entry =
   field_title       = "Conclusion of U = V_(U n On): combining Step 1c, Step 2, and Step 3 under stage, rank, and union closure",
   field_yty         = YThm,
   field_data        = DFm (universe_eq_canonical_v_inter_on_thm_entry_fm),
-  field_opt_comment = SOME (("Combines Step 1c (U " ^ gIntersection ^ " On is a limit ordinal), Step 2 (V(U " ^ gIntersection ^ " On) " ^ gSubsetOfOrEqualTo ^ " U) and Step 3 (U " ^ gSubsetOfOrEqualTo ^ " V(U " ^ gIntersection ^ " On)) by antisymmetry of " ^ gSubsetOfOrEqualTo ^ ". Hypotheses: the stage and rank laws, U a universe closed under unary union, V(B) " ^ gElementOf ^ " U for B " ^ gElementOf ^ " U " ^ gIntersection ^ " On, and R(x) " ^ gElementOf ^ " U for x " ^ gElementOf ^ " U.")),
+  field_opt_comment = SOME (("Combines Step 1c (U " ^ gIntersection ^ " On is a limit ordinal), Step 2 (V(U " ^ gIntersection ^ " On) " ^ gSubsetOfOrEqualTo ^ " U) and Step 3 (U " ^ gSubsetOfOrEqualTo ^ " V(U " ^ gIntersection ^ " On)) by antisymmetry of " ^ gSubsetOfOrEqualTo ^ ". Hypotheses: the stage and rank laws, U a class-universe closed under unary union, V(B) " ^ gElementOf ^ " U for B " ^ gElementOf ^ " U " ^ gIntersection ^ " On, and R(x) " ^ gElementOf ^ " U for x " ^ gElementOf ^ " U.")),
   field_cmd         = Unit_id
 };
 
@@ -1460,18 +1460,26 @@ fun v_not_card_thm_entry () : Entry =
 };
 
 
-fun universe_def_entry () : Entry =
+fun class_universe_def_entry () : Entry =
 {
   field_title       = (
-        (string_textquote NONE "Is a universe")
+        (string_textquote NONE "Is a class-universe")
       ^ " predicate"
     ),
   field_yty         = YDef,
-  field_data        = DFm (universe_def_entry_fm),
+  field_data        = DFm (class_universe_def_entry_fm),
   field_opt_comment = NONE,
   field_cmd         = Unit_id
 };
 
+
+fun universe_def_entry () : Entry = {
+  field_title = "Universe predicate",
+  field_yty = YDef,
+  field_data = DFm (fn () => KernelDefinitions.def_formula def_universe_cert),
+  field_opt_comment = SOME "A universe is a class-universe that is a set.",
+  field_cmd = Unit_id
+};
 
 (* [WHY] 3.100 was the kernel axiom UnionSetAx (entry axm_union) until 2026-12-03; it is now
    proved from Tarski's axiom (types/union_from_tarski.ML, docs/PLAN_6_UNION_AND_CARD_ORDER.md).
@@ -1481,7 +1489,7 @@ fun union_thm_entry () : Entry =
   field_title       = "The union of a set is a set",
   field_yty         = YThm,
   field_data        = DFm (thm_to_entry_fm thm_union_set_from_tarski),
-  field_opt_comment = SOME "Proved from Tarski's axiom (3.70): a set x lies in a universe u that is a set; u is transitive, so the union of x is a subclass of u, and a subclass of a set is a set (3.12 axm_heredity). The kernel rule UnionSetAx remains only as an unused primitive. Azriel Levy derives the same statement without Tarski's axiom, from limitation of size, powerset, heredity and pairing (foundations/080_azriel_levi_union_thm.tex).",
+  field_opt_comment = SOME "Proved from Tarski's axiom (3.70): a set x lies in a universe u; u is transitive, so the union of x is a subclass of u, and a subclass of a set is a set (3.12 axm_heredity). The kernel rule UnionSetAx remains only as an unused primitive. Azriel Levy derives the same statement without Tarski's axiom, from limitation of size, powerset, heredity and pairing (foundations/080_azriel_levi_union_thm.tex).",
   field_cmd         = Unit_id
 };
 
@@ -1637,7 +1645,7 @@ fun in_T_then_in_F_axm_entry () : Entry =
 fun v_universe_thm_entry () : Entry =
 {
   field_title       = (
-      "The class of all sets is a universe"
+      "The class of all sets is a class-universe"
     ),
   field_yty         = YThm,
   field_data        = DFm (v_universe_thm_entry_fm),
@@ -1649,7 +1657,7 @@ fun v_universe_thm_entry () : Entry =
 fun v_universe_axm_backup_entry () : Entry =
 {
   field_title       = (
-      "The class of all sets is a universe (backup axiom)"
+      "The class of all sets is a class-universe (backup axiom)"
     ),
   field_yty         = YAxm,
   field_data        = DFm (v_universe_thm_entry_fm),
@@ -1961,8 +1969,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_omega_cardinal",             omega_card_thm_entry),
   ("thm_ordinals_cardinal",          on_card_thm_entry),
   ("thm_universal_class_not_cardinal", v_not_card_thm_entry),
-  ("def_grothendieck_universe",      universe_def_entry),
-  ("thm_universal_class_is_universe",  v_universe_thm_entry),
+  ("def_class_universe",             class_universe_def_entry),
+  ("def_universe",                   universe_def_entry),
+  ("thm_universal_class_is_class_universe",  v_universe_thm_entry),
   ("axm_tarski_universes",           tarski_axm_entry),
   ("thm_transitive_class_induction",  transitive_class_induction_thm_entry),
   ("rul_soundness_of_full_theory",     soundness_of_F_axm_entry),
@@ -2156,8 +2165,10 @@ val former_entry_names : (string * string) list = [
   ("ThmOmegaCardinal", "thm_omega_cardinal"),
   ("ThmOrdinalsCardinal", "thm_ordinals_cardinal"),
   ("ThmUniversalClassNotCardinal", "thm_universal_class_not_cardinal"),
-  ("DefGrothendieckUniverse", "def_grothendieck_universe"),
-  ("ThmUniversalClassIsUniverse", "thm_universal_class_is_universe"),
+  ("def_grothendieck_universe", "def_class_universe"),
+  ("thm_universal_class_is_universe", "thm_universal_class_is_class_universe"),
+  ("DefGrothendieckUniverse", "def_class_universe"),
+  ("ThmUniversalClassIsUniverse", "thm_universal_class_is_class_universe"),
   ("AxmTarskiUniverses", "axm_tarski_universes"),
   ("ThmTransitiveClassInduction", "thm_transitive_class_induction"),
   ("RulSoundnessOfFullTheory", "rul_soundness_of_full_theory"),

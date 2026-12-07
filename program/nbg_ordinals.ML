@@ -146,7 +146,7 @@ struct
       TSigma ("alpha", ClassSort,
         TSigma ("y", ClassSort,
           TProd (
-            TEq (FVar "p", CDunaevPair (FVar "alpha", FVar "y")),
+            TEq (FVar "p", CDOPair (FVar "alpha", FVar "y")),
             TProd (
               isOrdinal (FVar "alpha"),
               TEq (FVar "y", mkMapApply (g, FVar "alpha"))
@@ -185,7 +185,7 @@ struct
       TSigma ("beta", ClassSort,
         TSigma ("y", ClassSort,
           TProd (
-            TEq (FVar "p", CDunaevPair (FVar "beta", FVar "y")),
+            TEq (FVar "p", CDOPair (FVar "beta", FVar "y")),
             TProd (
               isOrdinal (FVar "beta"),
               TEq (FVar "y", mkOrdAdd (alpha, FVar "beta"))
@@ -226,7 +226,7 @@ struct
       TSigma ("beta", ClassSort,
         TSigma ("y", ClassSort,
           TProd (
-            TEq (FVar "p", CDunaevPair (FVar "beta", FVar "y")),
+            TEq (FVar "p", CDOPair (FVar "beta", FVar "y")),
             TProd (
               isOrdinal (FVar "beta"),
               TEq (FVar "y", mkOrdMul (alpha, FVar "beta"))
@@ -267,7 +267,7 @@ struct
       TSigma ("beta", ClassSort,
         TSigma ("y", ClassSort,
           TProd (
-            TEq (FVar "p", CDunaevPair (FVar "beta", FVar "y")),
+            TEq (FVar "p", CDOPair (FVar "beta", FVar "y")),
             TProd (
               isOrdinal (FVar "beta"),
               TEq (FVar "y", mkOrdExp (alpha, FVar "beta"))

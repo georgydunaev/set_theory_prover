@@ -8,7 +8,7 @@ to introduce new axioms? Is it a good idea? Is it easy to do? Think."
 
 Every axiom of MKTD1 (comprehension, ε-induction, power set, heredity, limitation of size,
 pairing, infinity, union, Tarski, global choice, the conditionals, σ/ζ, the cardinal order, the
-backup "V is a universe", ...) has
+backup "V is a class-universe", ...) has
 
 - its own constructor in `Prf_p` (`typetheory.ML`),
 - a proof builder in `02_globvars.ML`,
@@ -29,7 +29,7 @@ So one new axiom is about 12 edits in 6 files (for example `TarskiAx` appears 10
    conservative; an axiom cannot. Whoever can call `new_axiom` can make the theory inconsistent,
    so the trusted base would no longer be visible in the kernel sources. The general definitions
    already show the problem: they needed an allowlist inside the kernel
-   (`general_definition_allowlist`), and they are the unchecked postulates of the catalogue.
+   (`general_definition_allowlist`), and they are the unchecked postulates of the index.
 
 2. **A closed table inside the kernel** (recommended): one constructor
    `PAxiom_prf of string * 'VALUE list` (axiom name and the instantiating classes / formulas /
@@ -37,7 +37,7 @@ So one new axiom is about 12 edits in 6 files (for example `TarskiAx` appears 10
 
    | field | example (Tarski) |
    |---|---|
-   | name (= catalogue entry) | `axm_tarski_universes` |
+   | name (= index entry) | `axm_tarski_universes` |
    | layer | core, or extension *e* (see `docs/extensions.txt`) |
    | parameters | none; for comprehension: a binder payload |
    | guard | object-level checks (`is_object_level_fm0`), variable conditions |

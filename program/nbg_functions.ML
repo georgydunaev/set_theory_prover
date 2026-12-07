@@ -18,8 +18,8 @@ struct
         TPi ("y2", ClassSort,
           TArrow (
             TProd (
-              TIn (CDunaevPair (FVar "x", FVar "y1"), f),
-              TIn (CDunaevPair (FVar "x", FVar "y2"), f)
+              TIn (CDOPair (FVar "x", FVar "y1"), f),
+              TIn (CDOPair (FVar "x", FVar "y2"), f)
             ),
             TEq (FVar "y1", FVar "y2")
           ))))
@@ -32,8 +32,8 @@ struct
         TPi ("y", ClassSort,
           TArrow (
             TProd (
-              TIn (CDunaevPair (FVar "x1", FVar "y"), f),
-              TIn (CDunaevPair (FVar "x2", FVar "y"), f)
+              TIn (CDOPair (FVar "x1", FVar "y"), f),
+              TIn (CDOPair (FVar "x2", FVar "y"), f)
             ),
             TEq (FVar "x1", FVar "x2")
           ))))
@@ -45,7 +45,7 @@ struct
       TArrow (
         TIn (FVar "y", b),
         TSigma ("x", ClassSort,
-          TIn (CDunaevPair (FVar "x", FVar "y"), f)
+          TIn (CDOPair (FVar "x", FVar "y"), f)
         )))
 
   (* Definition: Bijective relation between classes *)
@@ -94,8 +94,8 @@ struct
     ETLam ("f", ClassSort,
       ELam ("hSV", isSingleValued (FVar "f"),
         introAllVars [("x", ClassSort), ("y1", ClassSort), ("y2", ClassSort)]
-          (ELam ("h1", TIn (CDunaevPair (FVar "x", FVar "y1"), FVar "f"),
-            ELam ("h2", TIn (CDunaevPair (FVar "x", FVar "y2"), FVar "f"),
+          (ELam ("h1", TIn (CDOPair (FVar "x", FVar "y1"), FVar "f"),
+            ELam ("h2", TIn (CDOPair (FVar "x", FVar "y2"), FVar "f"),
               EApp (ETApp (ETApp (ETApp (EVar "hSV", FVar "x"), FVar "y1"), FVar "y2"),
                     EPair (EVar "h1", EVar "h2")))))))
 
@@ -105,8 +105,8 @@ struct
     ETLam ("f", ClassSort,
       ELam ("hInj", isInjectiveRel (FVar "f"),
         introAllVars [("x1", ClassSort), ("x2", ClassSort), ("y", ClassSort)]
-          (ELam ("h1", TIn (CDunaevPair (FVar "x1", FVar "y"), FVar "f"),
-            ELam ("h2", TIn (CDunaevPair (FVar "x2", FVar "y"), FVar "f"),
+          (ELam ("h1", TIn (CDOPair (FVar "x1", FVar "y"), FVar "f"),
+            ELam ("h2", TIn (CDOPair (FVar "x2", FVar "y"), FVar "f"),
               EApp (ETApp (ETApp (ETApp (EVar "hInj", FVar "x1"), FVar "x2"), FVar "y"),
                     EPair (EVar "h1", EVar "h2")))))))
 
@@ -123,16 +123,16 @@ struct
       (ELam ("hR", isSingleValued (FVar "R"),
         ELam ("hS", isSingleValued (FVar "S"),
           introAllVars [("x", ClassSort), ("y1", ClassSort), ("y2", ClassSort), ("z1", ClassSort), ("z2", ClassSort)]
-            (ELam ("hR1", TIn (CDunaevPair (FVar "x", FVar "y1"), FVar "R"),
-              ELam ("hS1", TIn (CDunaevPair (FVar "y1", FVar "z1"), FVar "S"),
-                ELam ("hR2", TIn (CDunaevPair (FVar "x", FVar "y2"), FVar "R"),
-                  ELam ("hS2", TIn (CDunaevPair (FVar "y2", FVar "z2"), FVar "S"),
+            (ELam ("hR1", TIn (CDOPair (FVar "x", FVar "y1"), FVar "R"),
+              ELam ("hS1", TIn (CDOPair (FVar "y1", FVar "z1"), FVar "S"),
+                ELam ("hR2", TIn (CDOPair (FVar "x", FVar "y2"), FVar "R"),
+                  ELam ("hS2", TIn (CDOPair (FVar "y2", FVar "z2"), FVar "S"),
                     let
                       val y1_eq_y2 =
                         EApp (ETApp (ETApp (ETApp (EVar "hR", FVar "x"), FVar "y1"), FVar "y2"),
                               EPair (EVar "hR1", EVar "hR2"))
                       val hS1_rewritten =
-                        ERewrite (y1_eq_y2, "u", TIn (CDunaevPair (FVar "u", FVar "z1"), FVar "S"), EVar "hS1")
+                        ERewrite (y1_eq_y2, "u", TIn (CDOPair (FVar "u", FVar "z1"), FVar "S"), EVar "hS1")
                       val z1_eq_z2 =
                         EApp (ETApp (ETApp (ETApp (EVar "hS", FVar "y2"), FVar "z1"), FVar "z2"),
                               EPair (hS1_rewritten, EVar "hS2"))
@@ -153,16 +153,16 @@ struct
       (ELam ("hR", isInjectiveRel (FVar "R"),
         ELam ("hS", isInjectiveRel (FVar "S"),
           introAllVars [("x1", ClassSort), ("x2", ClassSort), ("y1", ClassSort), ("y2", ClassSort), ("z", ClassSort)]
-            (ELam ("hR1", TIn (CDunaevPair (FVar "x1", FVar "y1"), FVar "R"),
-              ELam ("hS1", TIn (CDunaevPair (FVar "y1", FVar "z"), FVar "S"),
-                ELam ("hR2", TIn (CDunaevPair (FVar "x2", FVar "y2"), FVar "R"),
-                  ELam ("hS2", TIn (CDunaevPair (FVar "y2", FVar "z"), FVar "S"),
+            (ELam ("hR1", TIn (CDOPair (FVar "x1", FVar "y1"), FVar "R"),
+              ELam ("hS1", TIn (CDOPair (FVar "y1", FVar "z"), FVar "S"),
+                ELam ("hR2", TIn (CDOPair (FVar "x2", FVar "y2"), FVar "R"),
+                  ELam ("hS2", TIn (CDOPair (FVar "y2", FVar "z"), FVar "S"),
                     let
                       val y1_eq_y2 =
                         EApp (ETApp (ETApp (ETApp (EVar "hS", FVar "y1"), FVar "y2"), FVar "z"),
                               EPair (EVar "hS1", EVar "hS2"))
                       val hR1_rewritten =
-                        ERewrite (y1_eq_y2, "u", TIn (CDunaevPair (FVar "x1", FVar "u"), FVar "R"), EVar "hR1")
+                        ERewrite (y1_eq_y2, "u", TIn (CDOPair (FVar "x1", FVar "u"), FVar "R"), EVar "hR1")
                       val x1_eq_x2 =
                         EApp (ETApp (ETApp (ETApp (EVar "hR", FVar "x1"), FVar "x2"), FVar "y2"),
                               EPair (hR1_rewritten, EVar "hR2"))
@@ -210,7 +210,7 @@ struct
   fun relDomain (r: Term) : Term =
     CKappa ("x",
       TSigma ("y", ClassSort,
-        TIn (CDunaevPair (FVar "x", FVar "y"), r)
+        TIn (CDOPair (FVar "x", FVar "y"), r)
       ))
 
   (* Internal helper: Given hInInv : [u, v]_D in relationalInverse(r), derive [v, u]_D in r *)
@@ -221,20 +221,20 @@ struct
       val bVar = freshVar "_b" (aVar :: fvs)
       val haName = freshVar "_ha" (bVar :: aVar :: fvs)
       val hbName = freshVar "_hb" (haName :: bVar :: aVar :: fvs)
-      val p = CDunaevPair (u, v)
+      val p = CDOPair (u, v)
       val phi =
         TSigma ("u", ClassSort,
           TSigma ("v", ClassSort,
             TProd (
-              TIn (CDunaevPair (FVar "v", FVar "u"), r),
-              TEq (FVar "p", CDunaevPair (FVar "u", FVar "v"))
+              TIn (CDOPair (FVar "v", FVar "u"), r),
+              TEq (FVar "p", CDOPair (FVar "u", FVar "v"))
             )))
       val compr = EAxCompr ("p", phi, p)
       val exU = ESnd (EApp (EFst compr, hInInv))
       val inR_ba = EFst (EVar hbName)
       val pairEq = ESnd (EVar hbName)
-      val projUV = EAxDunaevPairProj (u, v)
-      val projAB = EAxDunaevPairProj (FVar aVar, FVar bVar)
+      val projUV = EAxDOPairProj (u, v)
+      val projAB = EAxDOPairProj (FVar aVar, FVar bVar)
       val pr1Eq =
         ERewrite (pairEq, "_q", TEq (CPr1 (FVar "_q"), u), EFst projUV)
       val a_eq_u = ETrans (ESym (EFst projAB), pr1Eq)
@@ -242,9 +242,9 @@ struct
         ERewrite (pairEq, "_q", TEq (CPr2 (FVar "_q"), v), ESnd projUV)
       val b_eq_v = ETrans (ESym (ESnd projAB), pr2Eq)
       val step1 =
-        ERewrite (a_eq_u, "_z", TIn (CDunaevPair (FVar bVar, FVar "_z"), r), inR_ba)
+        ERewrite (a_eq_u, "_z", TIn (CDOPair (FVar bVar, FVar "_z"), r), inR_ba)
       val step2 =
-        ERewrite (b_eq_v, "_z", TIn (CDunaevPair (FVar "_z", u), r), step1)
+        ERewrite (b_eq_v, "_z", TIn (CDOPair (FVar "_z", u), r), step1)
     in
       EUnpack (exU, aVar, haName,
         EUnpack (EVar haName, bVar, hbName, step2))
@@ -253,31 +253,31 @@ struct
   (* Internal helper: Given hInR : [v, u]_D in r, derive [u, v]_D in relationalInverse(r) *)
   fun introRelationalInversePair (r: Term) (u: Term) (v: Term) (hInR: Expr) : Expr =
     let
-      val p = CDunaevPair (u, v)
-      val q = CDunaevPair (v, u)
+      val p = CDOPair (u, v)
+      val q = CDOPair (v, u)
       val hSetQ = EApp (EAxHeredity (q, r), hInR)
-      val axSwap = EAxiom ("pst_dunaev_pair_swap_set", axDunaevPairSwapSet)
+      val axSwap = EAxiom ("pst_dunaev_pair_swap_set", axDOPairSwapSet)
       val hSetP = EApp (ETApp (ETApp (axSwap, v), u), hSetQ)
       val phi =
         TSigma ("u", ClassSort,
           TSigma ("v", ClassSort,
             TProd (
-              TIn (CDunaevPair (FVar "v", FVar "u"), r),
-              TEq (FVar "p", CDunaevPair (FVar "u", FVar "v"))
+              TIn (CDOPair (FVar "v", FVar "u"), r),
+              TEq (FVar "p", CDOPair (FVar "u", FVar "v"))
             )))
       val compr = EAxCompr ("p", phi, p)
       val innerSigmaTy =
         TSigma ("v", ClassSort,
           TProd (
-            TIn (CDunaevPair (FVar "v", u), r),
-            TEq (p, CDunaevPair (u, FVar "v"))
+            TIn (CDOPair (FVar "v", u), r),
+            TEq (p, CDOPair (u, FVar "v"))
           ))
       val outerSigmaTy =
         TSigma ("u", ClassSort,
           TSigma ("v", ClassSort,
             TProd (
-              TIn (CDunaevPair (FVar "v", FVar "u"), r),
-              TEq (p, CDunaevPair (FVar "u", FVar "v"))
+              TIn (CDOPair (FVar "v", FVar "u"), r),
+              TEq (p, CDOPair (FVar "u", FVar "v"))
             )))
       val exWitness =
         EPack (u,
@@ -298,31 +298,31 @@ struct
           val y = FVar "y"
           val a = FVar "A"
           val b = FVar "B"
-          val p = CDunaevPair (x, y)
+          val p = CDOPair (x, y)
           val hxSet = EApp (EAxHeredity (x, a), EFst (EVar "hAB"))
           val hySet = EApp (EAxHeredity (y, b), ESnd (EVar "hAB"))
-          val axPairSet = EAxiom ("pst_dunaev_pair_set", axDunaevPairSet)
+          val axPairSet = EAxiom ("pst_dunaev_pair_set", axDOPairSet)
           val hpSet = EApp (ETApp (ETApp (axPairSet, x), y), EPair (hxSet, hySet))
           val phi =
             TSigma ("u", ClassSort,
               TSigma ("v", ClassSort,
                 TProd (
                   TProd (TIn (FVar "u", a), TIn (FVar "v", b)),
-                  TEq (FVar "p", CDunaevPair (FVar "u", FVar "v"))
+                  TEq (FVar "p", CDOPair (FVar "u", FVar "v"))
                 )))
           val compr = EAxCompr ("p", phi, p)
           val innerSigmaTy =
             TSigma ("v", ClassSort,
               TProd (
                 TProd (TIn (x, a), TIn (FVar "v", b)),
-                TEq (p, CDunaevPair (x, FVar "v"))
+                TEq (p, CDOPair (x, FVar "v"))
               ))
           val outerSigmaTy =
             TSigma ("u", ClassSort,
               TSigma ("v", ClassSort,
                 TProd (
                   TProd (TIn (FVar "u", a), TIn (FVar "v", b)),
-                  TEq (p, CDunaevPair (FVar "u", FVar "v"))
+                  TEq (p, CDOPair (FVar "u", FVar "v"))
                 )))
           val exWitness =
             EPack (x,
@@ -337,26 +337,26 @@ struct
        [x, y]_D in cartesianProd(A, B) -> x in A *)
   val proofCartesianProdElimLeft : Expr =
     introAllVars [("A", ClassSort), ("B", ClassSort), ("x", ClassSort), ("y", ClassSort)]
-      (ELam ("hInProd", TIn (CDunaevPair (FVar "x", FVar "y"), cartesianProd (FVar "A", FVar "B")),
+      (ELam ("hInProd", TIn (CDOPair (FVar "x", FVar "y"), cartesianProd (FVar "A", FVar "B")),
         let
           val x = FVar "x"
           val y = FVar "y"
           val a = FVar "A"
           val b = FVar "B"
-          val p = CDunaevPair (x, y)
+          val p = CDOPair (x, y)
           val phi =
             TSigma ("u", ClassSort,
               TSigma ("v", ClassSort,
                 TProd (
                   TProd (TIn (FVar "u", a), TIn (FVar "v", b)),
-                  TEq (FVar "p", CDunaevPair (FVar "u", FVar "v"))
+                  TEq (FVar "p", CDOPair (FVar "u", FVar "v"))
                 )))
           val compr = EAxCompr ("p", phi, p)
           val exU = ESnd (EApp (EFst compr, EVar "hInProd"))
           val uInA = EFst (EFst (EVar "hv"))
           val pairEq = ESnd (EVar "hv")
-          val projXY = EAxDunaevPairProj (x, y)
-          val projUV = EAxDunaevPairProj (FVar "u0", FVar "v0")
+          val projXY = EAxDOPairProj (x, y)
+          val projUV = EAxDOPairProj (FVar "u0", FVar "v0")
           val pr1Eq = ERewrite (pairEq, "_q", TEq (CPr1 (FVar "_q"), x), EFst projXY)
           val u_eq_x = ETrans (ESym (EFst projUV), pr1Eq)
         in
@@ -370,26 +370,26 @@ struct
        [x, y]_D in cartesianProd(A, B) -> y in B *)
   val proofCartesianProdElimRight : Expr =
     introAllVars [("A", ClassSort), ("B", ClassSort), ("x", ClassSort), ("y", ClassSort)]
-      (ELam ("hInProd", TIn (CDunaevPair (FVar "x", FVar "y"), cartesianProd (FVar "A", FVar "B")),
+      (ELam ("hInProd", TIn (CDOPair (FVar "x", FVar "y"), cartesianProd (FVar "A", FVar "B")),
         let
           val x = FVar "x"
           val y = FVar "y"
           val a = FVar "A"
           val b = FVar "B"
-          val p = CDunaevPair (x, y)
+          val p = CDOPair (x, y)
           val phi =
             TSigma ("u", ClassSort,
               TSigma ("v", ClassSort,
                 TProd (
                   TProd (TIn (FVar "u", a), TIn (FVar "v", b)),
-                  TEq (FVar "p", CDunaevPair (FVar "u", FVar "v"))
+                  TEq (FVar "p", CDOPair (FVar "u", FVar "v"))
                 )))
           val compr = EAxCompr ("p", phi, p)
           val exU = ESnd (EApp (EFst compr, EVar "hInProd"))
           val vInB = ESnd (EFst (EVar "hv"))
           val pairEq = ESnd (EVar "hv")
-          val projXY = EAxDunaevPairProj (x, y)
-          val projUV = EAxDunaevPairProj (FVar "u0", FVar "v0")
+          val projXY = EAxDOPairProj (x, y)
+          val projUV = EAxDOPairProj (FVar "u0", FVar "v0")
           val pr2Eq = ERewrite (pairEq, "_q", TEq (CPr2 (FVar "_q"), y), ESnd projXY)
           val v_eq_y = ETrans (ESym (ESnd projUV), pr2Eq)
         in
@@ -409,7 +409,7 @@ struct
         val invInvR = relationalInverse invR
         val x = FVar "x"
         val y = FVar "y"
-        val xy = CDunaevPair (x, y)
+        val xy = CDOPair (x, y)
         val fwd =
           ELam ("hInR", TIn (xy, r),
             let
@@ -443,8 +443,8 @@ struct
             introAllVars [("y", ClassSort), ("x1", ClassSort), ("x2", ClassSort)]
               (ELam ("hPair",
                 TProd (
-                  TIn (CDunaevPair (FVar "y", FVar "x1"), invF),
-                  TIn (CDunaevPair (FVar "y", FVar "x2"), invF)
+                  TIn (CDOPair (FVar "y", FVar "x1"), invF),
+                  TIn (CDOPair (FVar "y", FVar "x2"), invF)
                 ),
                 let
                   val h1 = elimRelationalInversePair f (FVar "y") (FVar "x1") (EFst (EVar "hPair"))
@@ -458,8 +458,8 @@ struct
             introAllVars [("y1", ClassSort), ("y2", ClassSort), ("x", ClassSort)]
               (ELam ("hPair",
                 TProd (
-                  TIn (CDunaevPair (FVar "y1", FVar "x"), invF),
-                  TIn (CDunaevPair (FVar "y2", FVar "x"), invF)
+                  TIn (CDOPair (FVar "y1", FVar "x"), invF),
+                  TIn (CDOPair (FVar "y2", FVar "x"), invF)
                 ),
                 let
                   val h1 = elimRelationalInversePair f (FVar "y1") (FVar "x") (EFst (EVar "hPair"))
@@ -469,7 +469,7 @@ struct
                         EPair (h1, h2))
                 end))
           (* 3. Surjectivity of f^{-1} onto Dom(f) *)
-          val domPhi = TSigma ("y", ClassSort, TIn (CDunaevPair (FVar "x", FVar "y"), f))
+          val domPhi = TSigma ("y", ClassSort, TIn (CDOPair (FVar "x", FVar "y"), f))
           val surjInv =
             ETLam ("y", ClassSort,
               ELam ("hyDom", TIn (FVar "y", domF),
@@ -478,7 +478,7 @@ struct
                   val exY0 = ESnd (EApp (EFst comprDom, EVar "hyDom"))
                   val targetSigma =
                     TSigma ("x", ClassSort,
-                      TIn (CDunaevPair (FVar "x", FVar "y"), invF))
+                      TIn (CDOPair (FVar "x", FVar "y"), invF))
                   val inInv = introRelationalInversePair f (FVar "x0") (FVar "y") (EVar "hyx0")
                 in
                   EUnpack (exY0, "x0", "hyx0",

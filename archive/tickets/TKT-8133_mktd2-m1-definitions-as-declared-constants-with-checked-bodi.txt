@@ -1,9 +1,0 @@
-# Ticket 8133 — MKTD2 M1: definitions as declared constants with checked bodies; drop Pair->DunaevPair rewrite
-
-**Project:** set_theory_prover
-**Importance:** 7/10
-**State:** opened
-**Labels:** batch:model-differences-2026-12-03, step:5, repo:set_theory_prover
-
-## Description
-Decided 2026-12-03 (set_theory_prover/docs/decisions.txt, @ model-differences). First MKTD2 item. Done when: DependentEval.definitionTable is replaced by declared constants whose bodies are type-checked; eval has no Pair rewrite; the footprint report lists every definition as before; gate passes; mktd2_model.tex M1 moved to fixed.

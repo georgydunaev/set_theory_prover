@@ -7,7 +7,7 @@ Foundational Invariants:
   - Every theorem must have a program (proof term) that type-checks.
   - "It is not okay, to say that something is verified, unless you have a program with such type."
   - Independent bidirectional dependent type checker mechanically checks the 42
-    historical theorem records; the ML catalog additionally separates genuinely
+    historical theorem records; the ML index additionally separates genuinely
     derived proofs (42) from conservative definitions (16) and MK axioms (7).
 """
 
@@ -483,14 +483,14 @@ def get_base_context():
     def OPair(a, b):
         return UPair(UPair(a, a), UPair(a, b))
     ctx["Pair"] = Pi("_", TClass(), Pi("_", TClass(), TClass()))
-    ctx["DunaevPair"] = Pi("_", TClass(), Pi("_", TClass(), TClass()))
+    ctx["DOPair"] = Pi("_", TClass(), Pi("_", TClass(), TClass()))
     ctx["Func"] = Pi("_", TClass(), TProp())
     ctx["def_dunaev_opair_witness"] = Pi("a", TClass(), Pi("b", TClass(), Eq(App(App(Const("Pair"), Var("a")), Var("b")),
-                                                                           App(App(Const("DunaevPair"), Var("a")), Var("b")))))
+                                                                           App(App(Const("DOPair"), Var("a")), Var("b")))))
     ctx["plan_relational_func_def"] = Pi("F", TClass(), Iff(App(Const("Func"), Var("F")),
                                                             Pi("x", TClass(), Pi("y", TClass(), Pi("z", TClass(),
-                                                               Impl(And(In(App(App(Const("DunaevPair"), Var("x")), Var("y")), Var("F")),
-                                                                        In(App(App(Const("DunaevPair"), Var("x")), Var("z")), Var("F"))),
+                                                               Impl(And(In(App(App(Const("DOPair"), Var("x")), Var("y")), Var("F")),
+                                                                        In(App(App(Const("DOPair"), Var("x")), Var("z")), Var("F"))),
                                                                     Eq(Var("y"), Var("z"))))))))
     return ctx
 
@@ -515,7 +515,7 @@ class TestVerifiedTheorems(unittest.TestCase):
         """Axioms, definitions, and derived theorems must be counted separately.
 
         `proofProgram = Const "plan_*"` or `Const "def_*"` is not a derivation.
-        The ML catalog classifies every such witness as either Definitional or
+        The ML index classifies every such witness as either Definitional or
         Axiomatic and refuses to load if a new unclassified witness is introduced.
         """
         poly_bin = get_poly_bin()
@@ -592,8 +592,8 @@ class TestVerifiedTheorems(unittest.TestCase):
         thm35_end = content.index("val def_36_relational_func")
         thm36_end = content.index("PART 4:", thm35_end)
         class_pair_block = content[thm35_start:thm36_end]
-        self.assertIn("DunaevPair", class_pair_block)
-        self.assertNotIn("OPair", class_pair_block)
+        self.assertIn("DOPair", class_pair_block)
+        self.assertNotRegex(class_pair_block, r"\bOPair\b")
 
     def test_all_42_theorem_records_typecheck(self):
         """Mechanically type-check the 42 historical theorem records against their proof programs."""
@@ -791,15 +791,15 @@ class TestVerifiedTheorems(unittest.TestCase):
             # 35. Dunaev Tagged Ordered Pair Definition: (a, b) = [a, b]_D
             (35, "def_dunaev_opair",
              Pi("a", TClass(), Pi("b", TClass(), Eq(App(App(Const("Pair"), Var("a")), Var("b")),
-                                                    App(App(Const("DunaevPair"), Var("a")), Var("b"))))),
+                                                    App(App(Const("DOPair"), Var("a")), Var("b"))))),
              Const("def_dunaev_opair_witness")),
 
             # 36. Relational Function Application Definition (Question #7 Resolution)
             (36, "def_relational_func",
              Pi("F", TClass(), Iff(App(Const("Func"), Var("F")),
                                    Pi("x", TClass(), Pi("y", TClass(), Pi("z", TClass(),
-                                      Impl(And(In(App(App(Const("DunaevPair"), Var("x")), Var("y")), Var("F")),
-                                               In(App(App(Const("DunaevPair"), Var("x")), Var("z")), Var("F"))),
+                                      Impl(And(In(App(App(Const("DOPair"), Var("x")), Var("y")), Var("F")),
+                                               In(App(App(Const("DOPair"), Var("x")), Var("z")), Var("F"))),
                                            Eq(Var("y"), Var("z")))))))),
              Const("plan_relational_func_def")),
 
@@ -854,7 +854,7 @@ class TestVerifiedTheorems(unittest.TestCase):
 
         self.assertEqual(verified_count, 42)
         print(f"\n[PASS] Type-checked {verified_count}/42 historical theorem records "
-              f"(29 derived here; 13 are separately classified definition/axiom witnesses in the ML catalog).")
+              f"(29 derived here; 13 are separately classified definition/axiom witnesses in the ML index).")
 
     def test_checker_soundness_rejects_bogus_proof(self):
         """Checker must reject invalid programs that don't match the theorem type."""

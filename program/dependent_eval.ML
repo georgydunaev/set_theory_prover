@@ -242,7 +242,7 @@ struct
                   | Const "snd" =>
                       step (Snd e2')
                   (* [WHY] M1 (2026-12-03): the pair (a, b) is no longer rewritten here to
-                     DunaevPair a b; it is the registered operator definition Pair below, so
+                     DOPair a b; it is the registered operator definition Pair below, so
                      it is listed in the definition footprint like every other definition. *)
                   (* [WHY] Membership in EmptySet and V is no longer built in here: it is the
                      registered definitions In_EmptySet and In_V (definitionTable, #8096 step 2),
@@ -588,7 +588,7 @@ struct
      reserved user identifiers; instantiation is simultaneous capture-avoiding substitution.
        DefPred (c, n, body)       c %1 ... %n            ==  body
        DefMember (c, n, body)     %0 in (c %1 ... %n)    ==  body
-       DefPairMember (c, n, body) (DunaevPair %x %y) in (c %1 ... %n) == body
+       DefPairMember (c, n, body) (DOPair %x %y) in (c %1 ... %n) == body
      --------------------------------------------------------------------------- *)
   datatype Definition =
       DefPred of string * int * Term
@@ -609,7 +609,7 @@ struct
       end
     fun andP (a, b) = Sigma ("_", a, b)
     fun impl (a, b) = Pi ("_", a, b)
-    fun dp a b = App (App (Const "DunaevPair", a), b)
+    fun dp a b = App (App (Const "DOPair", a), b)
   in
     val definitionTable : Definition list = [
       (* [WHY] M1: the class pair is the Dunaev pair, as in MKTD1 (3.76); before 2026-12-03 eval
@@ -618,7 +618,7 @@ struct
       (* [WHY] #8114: the Dunaev pair of MKTD1 3.76, (A, B) = mark(A, 1) u mark(B, 2), with
          mark(A, n) = {{0, n}} u {{{{{a}}}, n} | a in A} (3.51) and tags 1 = {0}, 2 = {0, {0}}.
          Its members are the two headers and the tagged elements of A and of B. *)
-      DefMember ("DunaevPair", 2,
+      DefMember ("DOPair", 2,
         let
           val e0 = Const "EmptySet"
           fun sng t = App (Const "Singleton", t)
@@ -641,6 +641,26 @@ struct
         inT (App (App (Const "UPair", App (Const "Singleton", App (Const "Singleton", App (Const "Singleton", m)))),
                   App (App (Const "UPair", Const "EmptySet"), App (Const "Singleton", Const "EmptySet")))) (v 1))),
       DefPred ("Set", 1, existsP ("Y", TClass, inT (v 1) (Var "Y"))),
+      DefPred ("Universe", 1, andP (App (Const "ClassUniverse", v 1), App (Const "Set", v 1))),
+      DefPred ("ClassUniverse", 1,
+        andP (App (Const "Trans", v 1), andP (App (Const "Hereditary", v 1),
+          andP (App (Const "Powerful", v 1), andP (App (Const "Pairful", v 1),
+            andP (App (Const "Tight", v 1), inT (Const "omega") (v 1))))))),
+      DefPred ("Hereditary", 1, Pi ("B", TClass, Pi ("X", TClass,
+        impl (andP (App (App (Const "Subset", Var "B"), Var "X"), inT (Var "X") (v 1)),
+              inT (Var "B") (v 1))))),
+      DefPred ("Powerful", 1, Pi ("B", TClass,
+        impl (inT (Var "B") (v 1), inT (App (Const "Power", Var "B")) (v 1)))),
+      DefPred ("Pairful", 1, Pi ("A", TClass, Pi ("B", TClass,
+        impl (andP (inT (Var "A") (v 1), inT (Var "B") (v 1)),
+              inT (App (App (Const "UPair", Var "A"), Var "B")) (v 1))))),
+      DefPred ("Tight", 1,
+        let val outside = impl (inT (Var "B") (v 1), Const "False")
+            val noLess = impl (App (App (Const "CardLess", Var "B"), v 1), Const "False")
+        in Pi ("B", TClass, impl (App (App (Const "Subset", Var "B"), v 1),
+             andP (impl (outside, noLess), impl (noLess, outside)))) end),
+      DefPred ("CardLess", 2, andP (App (App (Const "CardLessEq", v 1), v 2),
+        impl (App (App (Const "CardLessEq", v 2), v 1), Const "False"))),
       DefPred ("Proper", 1, impl (App (Const "Set", v 1), Const "False")),
       DefPred ("Subset", 2, Pi ("z", TClass, impl (inT (Var "z") (v 1), inT (Var "z") (v 2)))),
       DefPred ("Ord", 1, andP (App (Const "Trans", v 1),
@@ -898,7 +918,7 @@ struct
                SOME (c', args) => if c' = c andalso List.length args = List.length tys
                                   then SOME (instantiate body (("%0", z) :: paramBinds args)) else NONE
              | NONE => NONE)
-        | (DefPairMember (c, n, body), App (App (Const "In", App (App (Const "DunaevPair", x), y)), opT)) =>
+        | (DefPairMember (c, n, body), App (App (Const "In", App (App (Const "DOPair", x), y)), opT)) =>
             (case spine opT of
                SOME (c', args) => if c' = c andalso List.length args = n
                                   then SOME (instantiate body (("%x", x) :: ("%y", y) :: paramBinds args)) else NONE

@@ -28,7 +28,7 @@ Run the required kernel gate and regenerate the site through the SML exporter
 from an identified source commit. Review both JSON representations, text reports,
 and symbol pages for the corrected formulas. Do not hand-edit generated files.
 Add a freshness/provenance check that detects a changed definition even when its
-catalogue name, number, and Verified status stay unchanged. Document which source
+index name, number, and Verified status stay unchanged. Document which source
 revision the published report represents. Check references and links afterward.
 
 This does not discharge witness existence or canonical laws; those remain in

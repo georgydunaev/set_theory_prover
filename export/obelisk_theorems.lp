@@ -53,7 +53,7 @@ symbol On : Class;
 symbol choice : (Class -> Class);
 symbol UPair : (Class -> (Class -> Class));
 symbol Pair : (Class -> (Class -> Class));
-symbol DunaevPair : (Class -> (Class -> Class));
+symbol DOPair : (Class -> (Class -> Class));
 symbol DunaevPr1 : (Class -> Class);
 symbol DunaevPr2 : (Class -> Class);
 symbol ax_false_elim : ((P : Prop) -> (False -> P));
@@ -71,8 +71,8 @@ symbol plan_exponent : ((x : Class) -> ((eq Prop (Set x) true) -> (eq Prop (Set 
 symbol plan_regularity : ((X : Class) -> ((eq Prop ((Subset (Power X)) X) true) -> (eq Prop ((Subset V) X) true)));
 symbol plan_ord_def : ((A : Class) -> (prod ((eq Prop (Ord A) true) -> (prod (eq Prop (Trans A) true) ((B : Class) -> ((eq Prop ((In B) A) true) -> (eq Prop (Trans B) true))))) ((prod (eq Prop (Trans A) true) ((B : Class) -> ((eq Prop ((In B) A) true) -> (eq Prop (Trans B) true)))) -> (eq Prop (Ord A) true))));
 symbol plan_global_choice : ((A : Class) -> ((sigma Class (x : Class => (eq Prop ((In x) A) true))) -> (eq Prop ((In (choice A)) A) true)));
-symbol def_dunaev_opair_witness : ((a : Class) -> ((b : Class) -> (eq Class ((Pair a) b) ((DunaevPair a) b))));
-symbol plan_relational_func_def : ((F : Class) -> (prod ((eq Prop (Func F) true) -> ((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((DunaevPair x) y)) F) true) (eq Prop ((In ((DunaevPair x) z)) F) true)) -> (eq Class y z)))))) (((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((DunaevPair x) y)) F) true) (eq Prop ((In ((DunaevPair x) z)) F) true)) -> (eq Class y z))))) -> (eq Prop (Func F) true))));
+symbol def_dunaev_opair_witness : ((a : Class) -> ((b : Class) -> (eq Class ((Pair a) b) ((DOPair a) b))));
+symbol plan_relational_func_def : ((F : Class) -> (prod ((eq Prop (Func F) true) -> ((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((DOPair x) y)) F) true) (eq Prop ((In ((DOPair x) z)) F) true)) -> (eq Class y z)))))) (((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((DOPair x) y)) F) true) (eq Prop ((In ((DOPair x) z)) F) true)) -> (eq Class y z))))) -> (eq Prop (Func F) true))));
 symbol plan_omega_def : ((x : Class) -> (prod ((eq Prop ((In x) omega) true) -> ((Q : Class) -> ((eq Prop (Ind Q) true) -> (eq Prop ((In x) Q) true)))) (((Q : Class) -> ((eq Prop (Ind Q) true) -> (eq Prop ((In x) Q) true))) -> (eq Prop ((In x) omega) true))));
 symbol plan_omega_set : (eq Prop (Set omega) true);
 symbol plan_omega_ind : (eq Prop (Ind omega) true);
@@ -107,8 +107,8 @@ symbol ax_eq_cong_pr2 : ((p1 : Class) -> ((p2 : Class) -> ((eq Class p1 p2) -> (
 symbol ax_cardof_omega : (eq Class (CardOf omega) omega);
 symbol ax_cardof_on : (eq Class (CardOf On) On);
 symbol ax_cardof_never_v : ((K : Class) -> ((eq Class (CardOf K) V) -> False));
-symbol ax_dunaev_pr1 : ((A : Class) -> ((B : Class) -> (eq Class (DunaevPr1 ((DunaevPair A) B)) A)));
-symbol ax_dunaev_pr2 : ((A : Class) -> ((B : Class) -> (eq Class (DunaevPr2 ((DunaevPair A) B)) B)));
+symbol ax_dunaev_pr1 : ((A : Class) -> ((B : Class) -> (eq Class (DunaevPr1 ((DOPair A) B)) A)));
+symbol ax_dunaev_pr2 : ((A : Class) -> ((B : Class) -> (eq Class (DunaevPr2 ((DOPair A) B)) B)));
 symbol plan_v_ind : (eq Prop (Ind V) true);
 symbol plan_on_ind : (eq Prop (Ind On) true);
 symbol plan_card_def : ((C : Class) -> (prod ((Card C) -> (sigma Class (K : Class => (eq Class (CardOf K) C)))) ((sigma Class (K : Class => (eq Class (CardOf K) C))) -> (Card C))));
@@ -344,13 +344,13 @@ def thm_subset_trans : ((X : Class) -> ((Y : Class) -> ((Z : Class) -> (((z : Cl
 // -----------------------------------------------------------------------------
 // Theorem 35: def_dunaev_opair
 // -----------------------------------------------------------------------------
-def def_dunaev_opair : ((a : Class) -> ((b : Class) -> (eq Class ((Pair a) b) ((DunaevPair a) b)))) :=
+def def_dunaev_opair : ((a : Class) -> ((b : Class) -> (eq Class ((Pair a) b) ((DOPair a) b)))) :=
   def_dunaev_opair_witness;
 
 // -----------------------------------------------------------------------------
 // Theorem 36: def_relational_func
 // -----------------------------------------------------------------------------
-def def_relational_func : ((F : Class) -> (prod ((eq Prop (Func F) true) -> ((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((DunaevPair x) y)) F) true) (eq Prop ((In ((DunaevPair x) z)) F) true)) -> (eq Class y z)))))) (((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((DunaevPair x) y)) F) true) (eq Prop ((In ((DunaevPair x) z)) F) true)) -> (eq Class y z))))) -> (eq Prop (Func F) true)))) :=
+def def_relational_func : ((F : Class) -> (prod ((eq Prop (Func F) true) -> ((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((DOPair x) y)) F) true) (eq Prop ((In ((DOPair x) z)) F) true)) -> (eq Class y z)))))) (((x : Class) -> ((y : Class) -> ((z : Class) -> ((prod (eq Prop ((In ((DOPair x) y)) F) true) (eq Prop ((In ((DOPair x) z)) F) true)) -> (eq Class y z))))) -> (eq Prop (Func F) true)))) :=
   plan_relational_func_def;
 
 // -----------------------------------------------------------------------------
@@ -512,14 +512,14 @@ def thm_russell_class_not_set : ((sigma Class (R : Class => (prod (eq Prop (Set 
 // -----------------------------------------------------------------------------
 // Theorem 63: thm_dunaev_tagged_pair_proj
 // -----------------------------------------------------------------------------
-def thm_dunaev_tagged_pair_proj : ((A : Class) -> ((B : Class) -> (prod (eq Class (DunaevPr1 ((DunaevPair A) B)) A) (eq Class (DunaevPr2 ((DunaevPair A) B)) B)))) :=
+def thm_dunaev_tagged_pair_proj : ((A : Class) -> ((B : Class) -> (prod (eq Class (DunaevPr1 ((DOPair A) B)) A) (eq Class (DunaevPr2 ((DOPair A) B)) B)))) :=
   (A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B))));
 
 // -----------------------------------------------------------------------------
 // Theorem 64: thm_dunaev_pair_injectivity
 // -----------------------------------------------------------------------------
-def thm_dunaev_pair_injectivity : ((A : Class) -> ((B : Class) -> ((C : Class) -> ((D : Class) -> ((eq Class ((DunaevPair A) B) ((DunaevPair C) D)) -> (prod (eq Class A C) (eq Class B D))))))) :=
-  (A : Class => (B : Class => (C : Class => (D : Class => (hEq : (eq Class ((DunaevPair A) B) ((DunaevPair C) D)) => (pair (((((ax_eq_trans A) (DunaevPr1 ((DunaevPair C) D))) C) (((((ax_eq_trans A) (DunaevPr1 ((DunaevPair A) B))) (DunaevPr1 ((DunaevPair C) D))) (((ax_eq_sym (DunaevPr1 ((DunaevPair A) B))) A) (fst (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) A) B)))) (((ax_eq_cong_pr1 ((DunaevPair A) B)) ((DunaevPair C) D)) hEq))) (fst (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) C) D))) (((((ax_eq_trans B) (DunaevPr2 ((DunaevPair C) D))) D) (((((ax_eq_trans B) (DunaevPr2 ((DunaevPair A) B))) (DunaevPr2 ((DunaevPair C) D))) (((ax_eq_sym (DunaevPr2 ((DunaevPair A) B))) B) (snd (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) A) B)))) (((ax_eq_cong_pr2 ((DunaevPair A) B)) ((DunaevPair C) D)) hEq))) (snd (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) C) D)))))))));
+def thm_dunaev_pair_injectivity : ((A : Class) -> ((B : Class) -> ((C : Class) -> ((D : Class) -> ((eq Class ((DOPair A) B) ((DOPair C) D)) -> (prod (eq Class A C) (eq Class B D))))))) :=
+  (A : Class => (B : Class => (C : Class => (D : Class => (hEq : (eq Class ((DOPair A) B) ((DOPair C) D)) => (pair (((((ax_eq_trans A) (DunaevPr1 ((DOPair C) D))) C) (((((ax_eq_trans A) (DunaevPr1 ((DOPair A) B))) (DunaevPr1 ((DOPair C) D))) (((ax_eq_sym (DunaevPr1 ((DOPair A) B))) A) (fst (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) A) B)))) (((ax_eq_cong_pr1 ((DOPair A) B)) ((DOPair C) D)) hEq))) (fst (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) C) D))) (((((ax_eq_trans B) (DunaevPr2 ((DOPair C) D))) D) (((((ax_eq_trans B) (DunaevPr2 ((DOPair A) B))) (DunaevPr2 ((DOPair C) D))) (((ax_eq_sym (DunaevPr2 ((DOPair A) B))) B) (snd (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) A) B)))) (((ax_eq_cong_pr2 ((DOPair A) B)) ((DOPair C) D)) hEq))) (snd (((A : Class => (B : Class => (pair ((ax_dunaev_pr1 A) B) ((ax_dunaev_pr2 A) B)))) C) D)))))))));
 
 // -----------------------------------------------------------------------------
 // Theorem 65: thm_empty_set_elim

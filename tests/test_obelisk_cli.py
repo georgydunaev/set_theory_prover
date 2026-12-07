@@ -164,6 +164,29 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
         self.assertTrue(data["lambdapi_term"])
         self.assertEqual(data["checker"], "DependentTypeChecker")
 
+    def test_universe_requires_both_class_closure_and_sethood(self):
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work, "universe.nbg")
+            source.write_text(r"""theory MKTD2;
+theorem sethood : forall (U : Class). (U universe) -> (U set) =
+  Lam (U : Class) => fn (h : Universe(U)) => snd(unfold(h, ((U class-universe) /\ (U set))));
+theorem class_closure : forall (U : Class). (U universe) -> (U class-universe) =
+  Lam (U : Class) => fn (h : Universe(U)) => fst(unfold(h, ((U class-universe) /\ (U set))));
+theorem introduction : forall (U : Class). ((U class-universe) /\ (U set)) -> (U universe) =
+  Lam (U : Class) => fn (h : ((U class-universe) /\ (U set))) => fold(h, (U universe));
+""")
+            command = [sys.executable, OBELISK_CLI, "compile", source, "--json"]
+            good = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(good.returncode, 0, good.stderr)
+            self.assertEqual(json.loads(good.stdout)["count"], 3)
+            source.write_text("""theory MKTD2;
+theorem missing_sethood : forall (U : Class). (U class-universe) -> (U universe) =
+  Lam (U : Class) => fn (h : ClassUniverse(U)) => fold(h, (U universe));
+""")
+            bad = subprocess.run(command, capture_output=True, text=True)
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertIn("conversion failed", bad.stderr + bad.stdout)
+
     def test_cli_compile_surface_nbg(self):
         proc = subprocess.run(
             [sys.executable, OBELISK_CLI, "compile", NBG_PROGRAMS, "--json"],
@@ -219,7 +242,7 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
         self.assertEqual(data["checker"], "DependentTypeChecker")
         self.assertTrue(data["subject_reduction"])
 
-    def test_cli_actual_dependent_catalog_name(self):
+    def test_cli_actual_dependent_index_name(self):
         proc = subprocess.run(
             [sys.executable, OBELISK_CLI, "check", "thm_a01", "--normalize", "--json"],
             capture_output=True, text=True, timeout=20,
@@ -315,7 +338,7 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
         self.assertEqual(proc_stat.returncode, 0)
         data = json.loads(proc_stat.stdout)
         self.assertIn("polyml", data)
-        self.assertGreaterEqual(data["theorems_catalogued"], 30)
+        self.assertGreaterEqual(data["theorems_indexed"], 30)
         self.assertEqual(data["stage3_schemas"], 7)
 
     def test_cli_fuzzy_theorem_resolution(self):

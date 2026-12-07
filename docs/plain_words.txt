@@ -1,4 +1,4 @@
-# "In plain words" sentences for catalogue entries (row on each entry page).
+# "In plain words" sentences for index entries (row on each entry page).
 # Format as docs/glossary.txt:  "@ EntryName | number", then one sentence.
 # Read by html_generator.ML (plain_words_table); an unknown entry name stops the export.
 # Rules: say what the formula means, in ordinary words, without claiming more than the formula.
@@ -273,14 +273,14 @@ The class On of all ordinals is a cardinal.
 @ thm_universal_class_not_cardinal | 3.67
 The class V of all sets is not a cardinal.
 
-@ def_grothendieck_universe | 3.68
-A universe is a class that contains ω and is closed under the operations listed in the formula.
+@ def_class_universe | 3.68
+A class-universe is a class that contains ω and is closed under the operations listed in the formula.
 
-@ thm_universal_class_is_universe | 3.69
-The class V of all sets is a universe.
+@ thm_universal_class_is_class_universe | 3.69
+The class V of all sets is a class-universe.
 
 @ axm_tarski_universes | 3.70
-Every set is an element of some universe that is a set.
+Every set is an element of a universe.
 
 @ thm_transitive_class_induction | 3.71
 If K is transitive and every subset of A that is an element of K lies in A, then K is contained in A.
@@ -325,13 +325,13 @@ The laws of the rank function: the rank of a set is an ordinal, determined by th
 The graph of the rank function, given by its laws.
 
 @ thm_universe_inter_on_is_ordinal | 3.85
-The ordinals in a universe form an ordinal.
+The ordinals in a class-universe form an ordinal.
 
 @ thm_universe_union_closed_from_indexed_union | 3.86
 A transitive class closed under indexed unions is closed under unions (the hypotheses also provide an identity class function).
 
 @ thm_universe_inter_on_is_limit_ordinal | 3.87
-If a universe is closed under unions, the ordinals in it form a limit ordinal.
+If a class-universe is closed under unions, the ordinals in it form a limit ordinal.
 
 @ thm_von_neumann_stage_sub_universe | 3.88
 Under the stated hypotheses, the stage of the cumulative hierarchy at U ∩ On is contained in U.
@@ -340,7 +340,7 @@ Under the stated hypotheses, the stage of the cumulative hierarchy at U ∩ On i
 Under the stated hypotheses, U is contained in the stage of the cumulative hierarchy at U ∩ On.
 
 @ thm_universe_eq_von_neumann_stage_inter_on | 3.90
-Under the stated hypotheses, a universe closed under unions equals the stage of the cumulative hierarchy at its ordinals.
+Under the stated hypotheses, a class-universe closed under unions equals the stage of the cumulative hierarchy at its ordinals.
 
 @ def_domain_restriction | 3.91
 The restriction of F to A keeps the pairs of F whose first component is in A.
@@ -515,3 +515,6 @@ Reading an M-tree at the empty address gives a label in the domain of the branch
 
 @ thm_m_branch | 3.138
 If a branch index belongs to the fibre at the root of an M-tree, restricting to that branch gives another M-tree for the same family.
+
+@ def_universe | 3.139
+A universe is a class-universe that is a set.

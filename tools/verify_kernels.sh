@@ -25,7 +25,7 @@
 #  4j. second soundness audit 2026-11-28: attacks of the same kinds (slice n)
 #  5j. formerly ungated quick unit tests (#8189); step 7 (--full) runs the slow ones
 # Full mode additionally loads program/newchecker/all.ML (every MKTD1 entry and proof; it runs
-# EntryProofs.check_all, which checks the proof term of every catalog entry).
+# EntryProofs.check_all, which checks the proof term of every index entry).
 #
 # On success writes a source-fingerprinted build/KERNEL_PASS.json. Exit status 0 = pass.
 
@@ -356,9 +356,7 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_ansii_parser.py > 
 step "5h. side-condition evaluator (#8189)"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_side_condition_evaluator.py > "${TMP}/sidecond.log" 2>&1; then ok; else bad "${TMP}/sidecond.log"; fi
 
-# [WHY] #8188/#8189: the historical commented-out blocks live in archive/commented_blocks/
-# (operator, 2026-12-05, option a); this test failed unnoticed while it was outside the gate.
-step "5i. archived commented blocks preserved (#8188)"
+step "5i. Hilbert combinators in isolation"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_commented_blocks_audit.py > "${TMP}/cblocks.log" 2>&1; then ok; else bad "${TMP}/cblocks.log"; fi
 
 # [WHY] #8189: tests that ran outside every gate and broke unnoticed (stale constructors, load

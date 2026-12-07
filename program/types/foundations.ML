@@ -1920,86 +1920,24 @@ fun v_not_card_thm_entry_fm () = (
 );
 
 
-fun tarski_axm_entry_fm () = (
+fun tarski_axm_entry_fm () =
   let
-    open GlobVar;
- 
-    val vX = vx;
-    val vU = vu;
-        
-    val ant = (
-      (EInject (HPSet (
-        (EVar vX)
-      )))
-    );
-    
-
-    val kona = (
-      (EInject (HPUniverse (EVar vU)))
-    );
-
-    val konb = (
-      (EInject (HP (TpIn
-      (
-        (EVar vX)
-      ,
-        (EVar vU)
-      )
-      )))
-    );
-
-    val konc = (
-      (EInject (HPSet (EVar vU)))
-    );
-
-
-    val konab = (
-      (EInject (HP (TpAnd
-      (
-        kona       
-      ,
-        konb
-      )
-      )))
-    );
-
-    val kon = (
-      (Exis (TyVariable_id (vU,TClass))
-      (EInject (HP (TpAnd
-      (
-        konab   
-      ,
-        konc
-      )
-      )))
-      )
-    );
-
-
-    val f : Truth.Expression = (
-      (Fora (TyVariable_id (vX,TClass))
-      (EInject (HP (TpImpl
-      (
-        ant
-      ,
-        kon
-      )
-      )))
-      )
-    );
-
+    open GlobVar
+    val x = EVar vx
+    val u = EVar vu
   in
-    f
-  end
-);
+    Fora (TyVariable_id (vx, TClass))
+      (Impl (EInject (HPSet x))
+        (Exis (TyVariable_id (vu, TClass)) (And (EInject (HPUniverse u)) (In x u))))
+  end;
 
-(* [WHY] 3.70 is a primitive kernel axiom (TarskiAx, 06_definitions.ML). The catalogue formula
+(* [WHY] 3.70 is a primitive kernel axiom (TarskiAx, 06_definitions.ML). The index formula
    above must be exactly the kernel statement; loading fails otherwise. *)
 val _ =
   if Thm.Stmt_Expression (TarskiAx ()) =
      Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((tarski_axm_entry_fm ()))
   then ()
-  else raise Fail "3.70 axm_tarski_universes: catalogue formula differs from the kernel axiom TarskiAx";
+  else raise Fail "3.70 axm_tarski_universes: index formula differs from the kernel axiom TarskiAx";
 
 fun transitive_class_induction_thm_entry_fm () = (
   let

@@ -38,7 +38,7 @@ struct
       TArrow (
         TIn (FVar "x", a),
         TArrow (
-          TIn (CDunaevPair (FVar "x", FVar "x"), r),
+          TIn (CDOPair (FVar "x", FVar "x"), r),
           TBottom
         )))
 
@@ -49,9 +49,9 @@ struct
     TPi ("x", ClassSort,
       TPi ("y", ClassSort,
         TArrow (
-          TIn (CDunaevPair (FVar "x", FVar "y"), r),
+          TIn (CDOPair (FVar "x", FVar "y"), r),
           TArrow (
-            TIn (CDunaevPair (FVar "y", FVar "x"), r),
+            TIn (CDOPair (FVar "y", FVar "x"), r),
             TEq (FVar "x", FVar "y")
           ))))
 
@@ -62,9 +62,9 @@ struct
     TPi ("x", ClassSort,
       TPi ("y", ClassSort,
         TArrow (
-          TIn (CDunaevPair (FVar "x", FVar "y"), r),
+          TIn (CDOPair (FVar "x", FVar "y"), r),
           TArrow (
-            TIn (CDunaevPair (FVar "y", FVar "x"), r),
+            TIn (CDOPair (FVar "y", FVar "x"), r),
             TBottom
           ))))
 
@@ -103,8 +103,8 @@ struct
           TArrow (
             TIn (FVar "y", a),
             TOr (
-              TIn (CDunaevPair (FVar "x", FVar "y"), r),
-              TIn (CDunaevPair (FVar "y", FVar "x"), r)
+              TIn (CDOPair (FVar "x", FVar "y"), r),
+              TIn (CDOPair (FVar "y", FVar "x"), r)
             )))))
 
   (* Linear (Total) order on class A:
@@ -127,10 +127,10 @@ struct
           TArrow (
             TIn (FVar "y", a),
             TOr (
-              TIn (CDunaevPair (FVar "x", FVar "y"), r),
+              TIn (CDOPair (FVar "x", FVar "y"), r),
               TOr (
                 TEq (FVar "x", FVar "y"),
-                TIn (CDunaevPair (FVar "y", FVar "x"), r)
+                TIn (CDOPair (FVar "y", FVar "x"), r)
               )
             )))))
 
@@ -156,8 +156,8 @@ struct
             TArrow (
               TIn (FVar "y", c),
               TOr (
-                TIn (CDunaevPair (FVar "x", FVar "y"), r),
-                TIn (CDunaevPair (FVar "y", FVar "x"), r)
+                TIn (CDOPair (FVar "x", FVar "y"), r),
+                TIn (CDOPair (FVar "y", FVar "x"), r)
               )
             )))))
 
@@ -174,7 +174,7 @@ struct
       TPi ("x", ClassSort,
         TArrow (
           TIn (FVar "x", s),
-          TIn (CDunaevPair (FVar "x", u), r)
+          TIn (CDOPair (FVar "x", u), r)
         )))
 
   (* Lower bound of subclass S in class A under R:
@@ -186,7 +186,7 @@ struct
       TPi ("x", ClassSort,
         TArrow (
           TIn (FVar "x", s),
-          TIn (CDunaevPair (l, FVar "x"), r)
+          TIn (CDOPair (l, FVar "x"), r)
         )))
 
   (* Maximal element of subclass S under R:
@@ -199,7 +199,7 @@ struct
         TArrow (
           TIn (FVar "x", s),
           TArrow (
-            TIn (CDunaevPair (m, FVar "x"), r),
+            TIn (CDOPair (m, FVar "x"), r),
             TEq (FVar "x", m)
           ))))
 
@@ -213,7 +213,7 @@ struct
         TArrow (
           TIn (FVar "x", s),
           TArrow (
-            TIn (CDunaevPair (FVar "x", m), r),
+            TIn (CDOPair (FVar "x", m), r),
             TEq (FVar "x", m)
           ))))
 
@@ -226,7 +226,7 @@ struct
       TPi ("x", ClassSort,
         TArrow (
           TIn (FVar "x", s),
-          TIn (CDunaevPair (FVar "x", g), r)
+          TIn (CDOPair (FVar "x", g), r)
         )))
 
   (* Least element of subclass S under R:
@@ -238,7 +238,7 @@ struct
       TPi ("x", ClassSort,
         TArrow (
           TIn (FVar "x", s),
-          TIn (CDunaevPair (l, FVar "x"), r)
+          TIn (CDOPair (l, FVar "x"), r)
         )))
 
   (* Supremum (Least Upper Bound) of subclass S in class A under R:
@@ -250,7 +250,7 @@ struct
       TPi ("u", ClassSort,
         TArrow (
           isUpperBound (a, r, s, FVar "u"),
-          TIn (CDunaevPair (sup, FVar "u"), r)
+          TIn (CDOPair (sup, FVar "u"), r)
         )))
 
   (* Infimum (Greatest Lower Bound) of subclass S in class A under R:
@@ -262,7 +262,7 @@ struct
       TPi ("l", ClassSort,
         TArrow (
           isLowerBound (a, r, s, FVar "l"),
-          TIn (CDunaevPair (FVar "l", inf), r)
+          TIn (CDOPair (FVar "l", inf), r)
         )))
 
   (* ========================================================================= *)
@@ -279,7 +279,7 @@ struct
         TArrow (
           TIn (FVar "x", s),
           TArrow (
-            TIn (CDunaevPair (FVar "x", m), r),
+            TIn (CDOPair (FVar "x", m), r),
             TBottom
           ))))
 
@@ -316,7 +316,7 @@ struct
       CKappa (x,
         TProd (
           TIn (FVar x, a),
-          TIn (CDunaevPair (FVar x, a0), r)
+          TIn (CDOPair (FVar x, a0), r)
         ))
     end
 
@@ -354,8 +354,8 @@ struct
   val proofPartialOrderAntisym : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("x", ClassSort), ("y", ClassSort)]
       (ELam ("hPO", isPartialOrderOn (FVar "A", FVar "R"),
-        ELam ("hXY", TIn (CDunaevPair (FVar "x", FVar "y"), FVar "R"),
-          ELam ("hYX", TIn (CDunaevPair (FVar "y", FVar "x"), FVar "R"),
+        ELam ("hXY", TIn (CDOPair (FVar "x", FVar "y"), FVar "R"),
+          ELam ("hYX", TIn (CDOPair (FVar "y", FVar "x"), FVar "R"),
             let
               val antisym = EFst (ESnd (ESnd (EVar "hPO")))
             in
@@ -369,8 +369,8 @@ struct
   val proofPartialOrderTrans : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("x", ClassSort), ("y", ClassSort), ("z", ClassSort)]
       (ELam ("hPO", isPartialOrderOn (FVar "A", FVar "R"),
-        ELam ("hXY", TIn (CDunaevPair (FVar "x", FVar "y"), FVar "R"),
-          ELam ("hYZ", TIn (CDunaevPair (FVar "y", FVar "z"), FVar "R"),
+        ELam ("hXY", TIn (CDOPair (FVar "x", FVar "y"), FVar "R"),
+          ELam ("hYZ", TIn (CDOPair (FVar "y", FVar "z"), FVar "R"),
             let
               val trans = ESnd (ESnd (ESnd (EVar "hPO")))
             in
@@ -385,7 +385,7 @@ struct
     introAllVars [("A", ClassSort), ("R", ClassSort), ("x", ClassSort)]
       (ELam ("hSPO", isStrictPartialOrderOn (FVar "A", FVar "R"),
         ELam ("hXinA", TIn (FVar "x", FVar "A"),
-          ELam ("hXX", TIn (CDunaevPair (FVar "x", FVar "x"), FVar "R"),
+          ELam ("hXX", TIn (CDOPair (FVar "x", FVar "x"), FVar "R"),
             let
               val irrefl = EFst (ESnd (EVar "hSPO"))
             in
@@ -399,8 +399,8 @@ struct
   val proofStrictPartialOrderTrans : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("x", ClassSort), ("y", ClassSort), ("z", ClassSort)]
       (ELam ("hSPO", isStrictPartialOrderOn (FVar "A", FVar "R"),
-        ELam ("hXY", TIn (CDunaevPair (FVar "x", FVar "y"), FVar "R"),
-          ELam ("hYZ", TIn (CDunaevPair (FVar "y", FVar "z"), FVar "R"),
+        ELam ("hXY", TIn (CDOPair (FVar "x", FVar "y"), FVar "R"),
+          ELam ("hYZ", TIn (CDOPair (FVar "y", FVar "z"), FVar "R"),
             let
               val trans = ESnd (ESnd (EVar "hSPO"))
             in
@@ -414,8 +414,8 @@ struct
   val proofStrictPartialOrderAsym : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("x", ClassSort), ("y", ClassSort)]
       (ELam ("hSPO", isStrictPartialOrderOn (FVar "A", FVar "R"),
-        ELam ("hXY", TIn (CDunaevPair (FVar "x", FVar "y"), FVar "R"),
-          ELam ("hYX", TIn (CDunaevPair (FVar "y", FVar "x"), FVar "R"),
+        ELam ("hXY", TIn (CDOPair (FVar "x", FVar "y"), FVar "R"),
+          ELam ("hYX", TIn (CDOPair (FVar "y", FVar "x"), FVar "R"),
             let
               val relBtw = EFst (EVar "hSPO")
               val irrefl = EFst (ESnd (EVar "hSPO"))
@@ -508,7 +508,7 @@ struct
             val minProof =
               ETLam ("x", ClassSort,
                 ELam ("hXinS", TIn (FVar "x", FVar "S"),
-                  ELam ("hXLinR", TIn (CDunaevPair (FVar "x", FVar "l"), FVar "R"),
+                  ELam ("hXLinR", TIn (CDOPair (FVar "x", FVar "l"), FVar "R"),
                     let
                       val lXinR = EApp (ETApp (allX, FVar "x"), EVar "hXinS")
                     in
@@ -532,7 +532,7 @@ struct
             val maxProof =
               ETLam ("x", ClassSort,
                 ELam ("hXinS", TIn (FVar "x", FVar "S"),
-                  ELam ("hGXinR", TIn (CDunaevPair (FVar "g", FVar "x"), FVar "R"),
+                  ELam ("hGXinR", TIn (CDOPair (FVar "g", FVar "x"), FVar "R"),
                     let
                       val xGinR = EApp (ETApp (allX, FVar "x"), EVar "hXinS")
                     in
@@ -689,7 +689,7 @@ struct
     introAllVars [("R", ClassSort), ("S", ClassSort), ("m", ClassSort), ("x", ClassSort)]
       (ELam ("hMin", isStrictMinimalIn (FVar "R", FVar "S", FVar "m"),
         ELam ("hXinS", TIn (FVar "x", FVar "S"),
-          ELam ("hXMinR", TIn (CDunaevPair (FVar "x", FVar "m"), FVar "R"),
+          ELam ("hXMinR", TIn (CDOPair (FVar "x", FVar "m"), FVar "R"),
             let
               val notRel = ESnd (EVar "hMin")
             in
@@ -742,7 +742,7 @@ struct
       in
         ELam ("hSetX", TSet (FVar "x"),
           ELam ("hXinA", TIn (FVar "x", FVar "A"),
-            ELam ("hXAinR", TIn (CDunaevPair (FVar "x", FVar "a0"), FVar "R"),
+            ELam ("hXAinR", TIn (CDOPair (FVar "x", FVar "a0"), FVar "R"),
               let
                 val witness = EPair (EVar "hXinA", EVar "hXAinR")
                 val packCompr = EPair (EVar "hSetX", witness)
@@ -796,7 +796,7 @@ struct
         ELam ("hSetY", TSet (FVar "y"),
           ELam ("hXinSeg", TIn (FVar "x", mkInitialSegment (FVar "A", FVar "R", FVar "a0")),
             ELam ("hYinA", TIn (FVar "y", FVar "A"),
-              ELam ("hYXinR", TIn (CDunaevPair (FVar "y", FVar "x"), FVar "R"),
+              ELam ("hYXinR", TIn (CDOPair (FVar "y", FVar "x"), FVar "R"),
                 let
                   val elimPrf = ETApp (ETApp (ETApp (ETApp (proofInitialSegmentMemberElim, FVar "A"), FVar "R"), FVar "a0"), FVar "x")
                   val conj = EApp (elimPrf, EVar "hXinSeg")
@@ -834,7 +834,7 @@ struct
       (ELam ("hTrans", isTransitiveRel (FVar "R"),
         ELam ("hA0inA", TIn (FVar "a0", FVar "A"),
           ELam ("hB0inA", TIn (FVar "b0", FVar "A"),
-            ELam ("hA0B0inR", TIn (CDunaevPair (FVar "a0", FVar "b0"), FVar "R"),
+            ELam ("hA0B0inR", TIn (CDOPair (FVar "a0", FVar "b0"), FVar "R"),
               ETLam ("z", ClassSort,
                 ELam ("hZinSegA", TIn (FVar "z", mkInitialSegment (FVar "A", FVar "R", FVar "a0")),
                   let

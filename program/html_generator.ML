@@ -19,6 +19,7 @@
 
 use "newchecker.ML";
 use "html_common.ML";
+val generated_out_dir = page_export_stage ();
 use "glossary_page.ML";
 
 (* "In plain words" row of an entry page, from docs/plain_words.txt (same format as the glossary:
@@ -353,8 +354,11 @@ val ast_ctor_word_symbols : (string * string * string * string) list = [
   ("HPProper",       "symbols/proper-pred.html", "Head symbol constructor HPProper = HPSymClass1Post \"proper\" (02_globvars.ML)", "\\mathtt{HPProper}"),
   ("FProper",        "symbols/proper-pred.html", "Formula constructor FProper : Class.Expression ==> Truth.Expression (02_globvars.ML:348)", "\\mathtt{FProper}"),
   ("FProper_Class_Truth_Expression", "symbols/proper-pred.html", "Canonical type-postfixed constructor FProper_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:390)", "\\mathtt{FProper\\_Class\\_Truth\\_Expression}"),
+  ("HPClassUniverse",     "symbols/class-universe-pred.html", "Head symbol constructor HPClassUniverse = HPSymClass1Post \"class-universe\" (02_globvars.ML)", "\\mathtt{HPClassUniverse}"),
   ("HPUniverse",     "symbols/universe-pred.html", "Head symbol constructor HPUniverse = HPSymClass1Post \"universe\" (02_globvars.ML)", "\\mathtt{HPUniverse}"),
+  ("FClassUniverse",      "symbols/class-universe-pred.html", "Formula constructor FClassUniverse : Class.Expression ==> Truth.Expression (02_globvars.ML:349)", "\\mathtt{FClassUniverse}"),
   ("FUniverse",      "symbols/universe-pred.html", "Formula constructor FUniverse : Class.Expression ==> Truth.Expression (02_globvars.ML:349)", "\\mathtt{FUniverse}"),
+  ("FClassUniverse_Class_Truth_Expression", "symbols/class-universe-pred.html", "Canonical type-postfixed constructor FClassUniverse_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:391)", "\\mathtt{FClassUniverse\\_Class\\_Truth\\_Expression}"),
   ("FUniverse_Class_Truth_Expression", "symbols/universe-pred.html", "Canonical type-postfixed constructor FUniverse_Class_Truth_Expression : Class.Expression ==> Truth.Expression (02_globvars.ML:391)", "\\mathtt{FUniverse\\_Class\\_Truth\\_Expression}"),
   ("HPTrans",        "symbols/trans-pred.html", "Head symbol constructor HPTrans = HPSymClass1 \"Tr\" (02_globvars.ML)", "\\mathtt{HPTrans}"),
   ("FTrans",         "symbols/trans-pred.html", "Formula constructor FTrans : Class.Expression ==> Truth.Expression (02_globvars.ML:350)", "\\mathtt{FTrans}"),
@@ -466,7 +470,7 @@ val hyphenated_words = [
   "ClassTerm.FFI", "Fm.FFI",
   "ClassTerm.IFV", "Ctx.IFV", "Fm.IFV",
   "ClassTerm.FV", "Ctx.FV", "Fm.FV",
-  sIfDep, "class-function", "semi-singleton", "set-valued", sTe, st1, st2, sISigma1, sSigma1
+  sIfDep, "class-universe", "class-function", "semi-singleton", "set-valued", sTe, st1, st2, sISigma1, sSigma1
 ];
 
 fun resolve_sym_href base_href href =
@@ -2278,7 +2282,7 @@ fun render_proof_term_row base_href ename =
       (* [WHY] no hand-written proof trees: every row shows Thm.prf_tree_summary of the real
          witness (two hand-typed trees for 3.07 and 3.69 differed from the kernel proofs). *)
       (* [WHY] 5.01 and 5.02 rest on unchecked postulates; the row says which. Their informal
-         toy outline was archived on 2026-12-04 (archive/incompleteness_toy_illustration_*.ML):
+         toy outline was retired on 2026-12-04:
          no kernel checks it, so it is not shown as part of a proof. *)
       let
         val premise_note =
@@ -2300,7 +2304,7 @@ fun render_proof_term_row base_href ename =
   in
     "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Term") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htPreA [htAttr "class" "proof-term", htAttr "style" "margin:0; font-family:monospace; font-size:0.86rem; background:#0f172a; padding:0.5rem 0.75rem; border-radius:4px; color:#e2e8f0; overflow-x:auto;"] (htCode (proof_summary_html prf_code)) ^
                 (if String.isPrefix "thm_" ename andalso Option.isSome (EntryProofs.witness ename)
-                 then htP (htAA [htAttr "href" (derivation_page ename)] "All kernel inference steps")
+                 then htP (htAA [htAttr "href" (derivation_page ename)] "Checked proof")
                  else "")) ^ "\n            ") ^ "\n" ^ model_proof ename
   end;
 
@@ -2642,7 +2646,7 @@ fun render_sections grouped =
   end;
 
 fun make_html_head (page_title: string, rel_root: string) =
-htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/newchecker.ML,\n                   set_theory_prover/program/types/typetheory.ML,\n                   set_theory_prover/program/types/foundations.ML,\n                   set_theory_prover/program/types/entries.ML\n     Generator:    set_theory_prover/program/html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use html_generator.ML\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlOpenA [htAttr "lang" "en"] ^ "\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle page_title ^ "\n  " ^ htScript ("\n    window.MathJax = {\n      tex: {\n        inlineMath: [['\\\\(', '\\\\)']],\n        displayMath: [['\\\\[', '\\\\]']],\n        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n      },\n      startup: { typeset: true }\n    };\n  ") ^ "\n  " ^ htScriptA [htAttr "id" "MathJax-script", htFlag "async", htAttr "src" "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"] "" ^ "\n  " ^ pages_css_link rel_root ^ "\n  " ^ htScriptA [htAttr "src" (rel_root ^ "../js/proof_tree_collapse.js"), htFlag "defer"] "" ^ "\n") ^ "\n" ^ htBodyOpenA [htAttr "class" "mode-unicode hide-ansii"] ^ "\n";
+htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/newchecker.ML,\n                   set_theory_prover/program/types/typetheory.ML,\n                   set_theory_prover/program/types/foundations.ML,\n                   set_theory_prover/program/types/entries.ML\n     Generator:    set_theory_prover/program/html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use html_generator.ML\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlOpenA [htAttr "lang" "en"] ^ "\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle page_title ^ "\n  " ^ htScript ("\n    window.MathJax = {\n      tex: {\n        inlineMath: [['\\\\(', '\\\\)']],\n        displayMath: [['\\\\[', '\\\\]']],\n        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n      },\n      startup: { typeset: true }\n    };\n  ") ^ "\n  " ^ htScriptA [htAttr "id" "MathJax-script", htFlag "async", htAttr "src" "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"] "" ^ "\n  " ^ pages_css_link rel_root ^ "\n  " ^ formula_display_assets rel_root ^ "\n  " ^ htScriptA [htAttr "src" (rel_root ^ "../js/proof_tree_collapse.js"), htFlag "defer"] "" ^ "\n") ^ "\n" ^ htBodyOpenA [htAttr "class" "mode-unicode hide-ansii"] ^ "\n";
 
 (* [WHY] what produced this page; shown at the top (html_common.ML, page_provenance_html) *)
 fun provenance_html (rel_root: string) =
@@ -2651,7 +2655,7 @@ fun provenance_html (rel_root: string) =
                         rel_root = rel_root};
 
 fun make_header_content (page_title: string, subtitle_html: string, rel_root: string, show_toc: bool) =
-"  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ provenance_html rel_root ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" (rel_root ^ "../index.html")] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ entries_page)] ("All Entries (" ^ full_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "nbg_library.html")] "MKTD2" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "proofs.html")] ("Theorems &amp; Rules") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "symbols.html")] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "dependent_types.html")] ("Dependent Types") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "metatheory.html")] "Metatheory" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "theory_db.json")] ("JSON DB") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "../repl.html")] ("Interactive REPL") ^ "\n      ") ^ "\n      " ^ htH1 page_title ^ "\n      " ^ htPA [htAttr "class" "subtitle"] subtitle_html ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-latex", htAttr "class" "toggle-btn", htAttr "onclick" "toggleFormatHide('latex')"] ("Hide LaTeX") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-unicode", htAttr "class" "toggle-btn", htAttr "onclick" "toggleFormatHide('unicode')"] ("Hide Unicode") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-ansii", htAttr "class" "toggle-btn active", htAttr "onclick" "toggleFormatHide('ansii')"] ("Hide ASCII") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-schemata", htAttr "class" "toggle-btn", htAttr "onclick" "toggleSchemataHide()"] ("Hide Schemata of Types") ^ "\n        ") ^ "\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Proof Trees:") ^ "\n          " ^ htButtonA [htAttr "class" "toggle-btn", htAttr "onclick" "if(window.ProofTreeCollapse)ProofTreeCollapse.expandAll()"] ("Expand All") ^ "\n          " ^ htButtonA [htAttr "class" "toggle-btn", htAttr "onclick" "if(window.ProofTreeCollapse)ProofTreeCollapse.collapseAll()"] ("Collapse All") ^ "\n        ") ^ "\n      ") ^ "\n" ^ (if show_toc then
+"  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ provenance_html rel_root ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" (rel_root ^ "../index.html")] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ entries_page)] ("All Entries (" ^ full_range_html ^ ")") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "nbg_library.html")] "MKTD2" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "proofs.html")] ("Theorems &amp; Rules") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "symbols.html")] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "dependent_types.html")] ("Dependent Types") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "metatheory.html")] "Metatheory" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "theory_db.json")] ("JSON DB") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (rel_root ^ "../repl.html")] ("Interactive REPL") ^ "\n      ") ^ "\n      " ^ htH1 page_title ^ "\n      " ^ htPA [htAttr "class" "subtitle"] subtitle_html ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ formula_toggle_button ("latex", "Hide LaTeX", false) ^ "\n          " ^ formula_toggle_button ("unicode", "Hide Unicode", false) ^ "\n          " ^ formula_toggle_button ("ansii", "Hide ASCII", true) ^ "\n          " ^ formula_toggle_button ("schemata", "Hide Schemata of Types", false) ^ "\n        ") ^ "\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Proof Trees:") ^ "\n          " ^ htButtonA [htAttr "class" "toggle-btn", htAttr "onclick" "if(window.ProofTreeCollapse)ProofTreeCollapse.expandAll()"] ("Expand All") ^ "\n          " ^ htButtonA [htAttr "class" "toggle-btn", htAttr "onclick" "if(window.ProofTreeCollapse)ProofTreeCollapse.collapseAll()"] ("Collapse All") ^ "\n        ") ^ "\n      ") ^ "\n" ^ (if show_toc then
   (* [WHY] The top-header page has no section bodies of its own. Explicitly
      target the full list of entries, including when this header is rendered at its root. *)
   let val toc_base = rel_root ^ entries_page
@@ -2690,13 +2694,10 @@ val entries_header_html =
 
 (* build_hash etc. are bound above render_entry_row_ctx (the Verification row cites the commit) *)
 
-(* [WHY] nothing visible at the end of a page (the provenance line is at the top); only the
-   closing tags and the scripts of the controls. *)
-fun make_html_footer (rel_root: string) =
-"  " ^ htMainClose ^ "\n  " ^ htScript ("\n    function toggleFormatHide(fmt) {\n      var cls = 'hide-' + fmt;\n      var isHidden = document.body.classList.toggle(cls);\n      var btn = document.getElementById('btn-hide-' + fmt);\n      if (btn) btn.classList.toggle('active', isHidden);\n      if (fmt === 'latex' && !isHidden && window.MathJax && window.MathJax.typesetPromise) {\n        window.MathJax.typesetPromise();\n      }\n    }\n    function toggleSchemataHide() {\n      var isHidden = document.body.classList.toggle('hide-schemata');\n      var btn = document.getElementById('btn-hide-schemata');\n      if (btn) btn.classList.toggle('active', isHidden);\n    }\n  ") ^ "\n" ^ htBodyClose ^ "\n" ^ htHtmlClose ^ "\n";
+val html_footer =
+"  " ^ htMainClose ^ "\n" ^ htBodyClose ^ "\n" ^ htHtmlClose ^ "\n";
 
-val html_footer = make_html_footer "";
-val html_footer_sub = make_html_footer "../";
+val html_footer_sub = html_footer;
 
 fun render_plain_text_entry ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
@@ -2764,7 +2765,7 @@ fun render_markdown_entry ((num, title, status, formula, side_cond, comment_str)
     "- **Standalone Certificate:** [proofs/" ^ ename ^ ".html](proofs/" ^ ename ^ ".html)\n\n"
   end;
 
-fun render_markdown_catalog (doc_title: string, doc_subtitle: string, entries) =
+fun render_markdown_index (doc_title: string, doc_subtitle: string, entries) =
   let
     fun filter_sec prefix =
       List.filter (fn ((num, _, _, _, _, _), _) => String.isPrefix prefix (clean_plain_text num)) entries
@@ -2801,6 +2802,7 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     val c_side = clean_plain_text side_cond
     val c_comment = clean_plain_text comment_str
     val c_proof = clean_plain_text proof_status
+    fun linked_json markup = json_escape (scoped_symbol_links InMKTD1 false markup)
     val html_formula = render_occurrences UnicodeView "" ename false formula
     val latex_formula = render_occurrences LatexView "" ename false formula
     val html_judg = linkify_unicode_html (ansi_to_html judg_str)
@@ -2845,14 +2847,14 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     "      \"extensions_used\": " ^ exts_json ^ ",\n" ^
     "      \"scheme_of_types_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
     "      \"kernel_ast_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
-    "      \"formula_unicode_html\": \"" ^ json_escape html_formula ^ "\",\n" ^
-    "      \"formula_latex_linked\": \"" ^ json_escape latex_formula ^ "\",\n" ^
+    "      \"formula_unicode_html\": \"" ^ linked_json html_formula ^ "\",\n" ^
+    "      \"formula_latex_linked\": \"" ^ linked_json latex_formula ^ "\",\n" ^
     "      \"judgements_unicode\": \"" ^ json_escape c_judg ^ "\",\n" ^
-    "      \"judgements_unicode_html\": \"" ^ json_escape html_judg ^ "\",\n" ^
-    "      \"judgements_latex_linked\": \"" ^ json_escape latex_judg ^ "\",\n" ^
+    "      \"judgements_unicode_html\": \"" ^ linked_json html_judg ^ "\",\n" ^
+    "      \"judgements_latex_linked\": \"" ^ linked_json latex_judg ^ "\",\n" ^
     "      \"side_condition_unicode\": \"" ^ json_escape c_side ^ "\",\n" ^
-    "      \"side_condition_unicode_html\": \"" ^ json_escape html_side ^ "\",\n" ^
-    "      \"side_condition_latex_linked\": \"" ^ json_escape latex_side ^ "\",\n" ^
+    "      \"side_condition_unicode_html\": \"" ^ linked_json html_side ^ "\",\n" ^
+    "      \"side_condition_latex_linked\": \"" ^ linked_json latex_side ^ "\",\n" ^
     "      \"comment\": \"" ^ json_escape c_comment ^ "\",\n" ^
     "      \"verification\": \"" ^ json_escape c_proof ^ "\"\n" ^
     "    }"
@@ -2909,20 +2911,36 @@ fun render_json_db entries =
    is recorded, and prune_unwritten_proofs deletes the others at the end of the export (retired
    copies such as item-<num>.html or symbols/values-pred.html, pages under former names, pages of
    removed entries). *)
+fun lemma_statement_page name = "theorems/" ^ name ^ ".html";
+
 val written_proof_pages : string list ref = ref [];
 
 fun write_both rel_path content =
   let
-    val _ = write_file (generated_out_dir ^ "/" ^ rel_path) content
+    val scoped = String.isSuffix ".html" rel_path andalso
+      (String.isPrefix "proofs/" rel_path orelse String.isPrefix "theorems/" rel_path orelse
+       String.isPrefix "sections/" rel_path orelse
+       List.exists (fn name => name = rel_path)
+         [entries_page, entries_header_page, "proofs.html", "dependent_types.html",
+          "metatheory.html", "outline_mktd1.html"])
+    val _ = write_file (generated_out_dir ^ "/" ^ rel_path)
+      (if scoped then
+         let val marker = htOpenA "p" (htClass "subtitle")
+             val (head, rest) = Substring.position marker (Substring.full content)
+             val labelled = if Substring.isEmpty rest then content else
+               Substring.string head ^ marker ^ "MKTD1 &middot; " ^
+               Substring.string (Substring.triml (size marker) rest)
+         in theory_html InMKTD1 false labelled end
+       else content)
     val _ =
-      if String.isPrefix "proofs/" rel_path orelse String.isPrefix "symbols/" rel_path
+      if List.exists (fn prefix => String.isPrefix prefix rel_path) ["proofs/", "symbols/", "theorems/"]
       then written_proof_pages := rel_path :: !written_proof_pages
       else ()
   in
     ()
   end;
 
-(* Standalone references for registered symbols outside the numbered catalogue. *)
+(* Standalone references for registered symbols outside the numbered index. *)
 fun write_symbol_references () =
   let
     fun list_block items =
@@ -2962,10 +2980,10 @@ fun write_symbol_references () =
                   [htH2 "Defining formula",
                    htPre (render_occurrences UnicodeView ("../" ^ entries_page) path false "")]
                 end
-        val catalogue =
+        val index =
           if null entries then []
-          else [htH2 "Catalogue uses", list_block (map entry_item entries)]
-        val body = String.concatWith "\n" ([summary] @ explanation @ definition @ catalogue)
+          else [htH2 "Index uses", list_block (map entry_item entries)]
+        val body = String.concatWith "\n" ([summary] @ explanation @ definition @ index)
       in
         write_both path (header ^ body ^ "\n" ^ html_footer_sub)
       end
@@ -3013,7 +3031,7 @@ fun prune_unwritten_in dir =
   end
   handle OS.SysErr _ => ();
 
-fun prune_unwritten_proofs () = (prune_unwritten_in "proofs"; prune_unwritten_in "symbols");
+fun prune_unwritten_proofs () = List.app prune_unwritten_in ["proofs", "symbols", "theorems"];
 
 use "symbol_pages.ML";
 use "ast_linked_printer.ML";
@@ -3032,10 +3050,14 @@ fun render_symbols_page () =
         val full_href =
           if String.isPrefix "symbols/" href then href
           else entries_page ^ href
+        val destinations =
+          case List.find (fn (slug,_,sys) => sys = InBoth andalso href = "symbols/" ^ slug) symbol_roles of
+              SOME (slug,_,_) => theory_choices "symbols/" slug
+            | NONE => htCode (html_escape full_href)
         val sym_html = html_escape sym
         val sym_ansii = html_escape (trim_spaces (unicode_str_to_ansii sym))
       in
-        "      " ^ htTrA [htAttr "id" ("sym-" ^ Int.toString idx), htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" full_href, htAttr "class" "num-anchor"] (html_escape target_num)) ^ "\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Symbol (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (htAA [htAttr "href" full_href, htAttr "class" "sym-link"] sym_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Symbol (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] ("\\(\\href{" ^ full_href ^ "}{" ^ ltx ^ "}\\) &nbsp; " ^ htCodeA [htAttr "style" "font-size:0.82rem; color:#94a3b8;"] (html_escape ltx)) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Symbol (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (htAA [htAttr "href" full_href, htAttr "class" "sym-link"] (htCode sym_ansii)) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Category" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" "badge badge-def"] cat_label) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Page" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (htAA [htAttr "href" full_href, htAttr "class" "sym-link"] (html_escape desc) ^ " &mdash; " ^ htCode (html_escape full_href)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Definition (Formal or Natural-Language)") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (symbol_formal_or_natural_def (sym, href, desc)) ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
+        "      " ^ htTrA [htAttr "id" ("sym-" ^ Int.toString idx), htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" full_href, htAttr "class" "num-anchor"] (html_escape target_num)) ^ "\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Symbol (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (htAA [htAttr "href" full_href, htAttr "class" "sym-link"] sym_html) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Symbol (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] ("\\(\\href{" ^ full_href ^ "}{" ^ ltx ^ "}\\) &nbsp; " ^ htCodeA [htAttr "style" "font-size:0.82rem; color:#94a3b8;"] (html_escape ltx)) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Symbol (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (htAA [htAttr "href" full_href, htAttr "class" "sym-link"] (htCode sym_ansii)) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Category" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" "badge badge-def"] cat_label) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Page" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (htAA [htAttr "href" full_href, htAttr "class" "sym-link"] (html_escape desc) ^ " &mdash; " ^ destinations) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Definition (Formal or Natural-Language)") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (symbol_formal_or_natural_def (sym, href, desc)) ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
       end
 
     fun number_tagged _ [] = []
@@ -3053,7 +3075,7 @@ fun render_symbols_page () =
       false
     )
     val body =
-      render_three_structured_tables () ^ "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "symbols-index"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("4. Complete Algorithmic Token Registry (" ^ Int.toString (List.length tagged_all) ^ " Entries)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Every symbol and type listed below is automatically recognized inside both Unicode and LaTeX formulas and hyperlinked either to its canonical kernel entry by plain-English name (" ^ htCode (entries_page ^ "#EntryName") ^ ") or to its dedicated " ^ htStrong ("Symbol Page") ^ " (" ^ htCode "symbols/*.html" ^ ").") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-num"] "Target" ^ "\n            " ^ htThA [htAttr "class" "col-entity"] ("Symbol Registry Record (Vertical Field Table)") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ String.concat rows ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
+      render_three_structured_tables () ^ "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "symbols-index"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("4. Complete Algorithmic Token Registry (" ^ Int.toString (List.length tagged_all) ^ " Entries)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Links lead to symbol pages and kernel entries.") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-num"] "Target" ^ "\n            " ^ htThA [htAttr "class" "col-entity"] ("Symbol Registry Record (Vertical Field Table)") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ String.concat rows ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
   in
     hdr ^ body ^ html_footer
   end;
@@ -3123,13 +3145,13 @@ fun render_changelog_page () =
       false
     )
     val body =
-      "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "changelog"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("Changelog &amp; Revision History") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Tracking all formal kernel entity additions, renumberings, and presentation pipeline enhancements across MKTD1-system (MKTD1-prover, MKTD1-theory) and MKTD2-system (MKTD2-prover, MKTD2-theory).") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-num"] "Release" ^ "\n            " ^ htThA [htAttr "class" "col-entity"] ("Changelog Record (Internal Table)") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n          " ^ htTrA [htAttr "id" "rel-1-5-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-5-0", htAttr "class" "num-anchor"] "1.5.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.5.0 &mdash; " ^ build_date_ymd) ^ " (Build " ^ htCode build_hash ^ ", Built on " ^ htCode build_datetime_display ^ ")")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Gentzen Inference Bar &amp; Term Sort") ^ htTdA [htAttr "class" "field-value"] ("Rendered primitive and derived inference rules (1.14, 2.04&ndash;2.06) with a true horizontal Gentzen inference line across LaTeX (" ^ htCode "\\dfrac" ^ "), HTML Unicode, and ASCII, and standardized the polymorphic term-expression sort name to " ^ htCode "Term" ^ " (" ^ htCode "Term.Expression" ^ ").")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Catalog Audit (1.01&ndash;5.02) &amp; Dynamic Build Timestamps") ^ htTdA [htAttr "class" "field-value"] ("Aligned brace nesting in 3.51 " ^ htCode "def_class_lists" ^ " with 3.76&ndash;3.78 " ^ htCode "def_dunaev_ordered_pair" ^ ", corrected 3.64 " ^ htCode "def_is_cardinal" ^ " to Definition and 4.02 antiquotation " ^ htCode "&LeftDoubleBracket;A&RightDoubleBracket;" ^ ", grounded " ^ htCode ("&empty; set") ^ " explicitly in 3.57 " ^ htCode "axm_omega_is_set" ^ " and 3.12 " ^ htCode "axm_heredity" ^ ", and enabled automatic UTC build timestamps and Git commit hash generation.")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "id" "rel-1-4-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-4-0", htAttr "class" "num-anchor"] "1.4.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.4.0 &mdash; 2026-11-20"))) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Transfinite Recursion &amp; Von Neumann Hierarchy") ^ htTdA [htAttr "class" "field-value"] ("Conditional transfinite-recursion and hierarchy results on " ^ htCode "On" ^ " and the Von Neumann Cumulative Hierarchy " ^ htCode "V_&alpha;" ^ " in " ^ htCode "MKTD1-system" ^ " (entries 3.91&ndash;3.98: " ^ htCode "def_domain_restriction" ^ ", " ^ htCode "def_transfinite_approximation" ^ ", " ^ htCode "def_transfinite_recursion_graph" ^ ", " ^ htCode "def_von_neumann_step_generator" ^ ", " ^ htCode "thm_transfinite_approx_coherence" ^ ", " ^ htCode "thm_transfinite_recursion_equation" ^ ", " ^ htCode "thm_transfinite_recursion_uniqueness" ^ ", " ^ htCode "thm_von_neumann_hierarchy_by_transfinite_recursion" ^ ") and " ^ htCode "MKTD2-system" ^ " (" ^ htCode "NBG-226" ^ "&ndash;" ^ htCode "NBG-230" ^ "). Entries 3.124 and 3.125 derive approximation coherence and uniqueness for class functions with domain On. MKTD2 record 226 unfolds restriction membership; 227 and 229 assume restriction equality and local recursion equations; 228 transfers a local equation under value and restriction agreement; 230 composes two assumed equalities. These results do not construct a global recursion witness. Existence and discharge of the remaining premises are open formalization obligations; see the exact statements on the generated theorem pages.")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Reduced Variable Substitution &amp; Dependent Bridges") ^ htTdA [htAttr "class" "field-value"] ("Defined the class conditional " ^ htCode ("SubstVar(t, x, v)") ^ " = IF v = x THEN t ELSE v FI (intended as atomic substitution on codes of variables; the link through Enc is not formalised) inside " ^ htCode "MKTD1-theory" ^ " (entries 4.07 " ^ htCode "def_reduced_var_subst" ^ " and 4.08 " ^ htCode "thm_reduced_var_subst_laws" ^ ") and " ^ htCode "MKTD2-theory" ^ " (" ^ htCode "NBG-233" ^ ", " ^ htCode "NBG-235" ^ ", " ^ htCode "NBG-236" ^ "), dependent &Sigma;/&Pi; family bridges (" ^ htCode "NBG-231" ^ "&ndash;" ^ htCode "NBG-232" ^ "), and unary vs. binary intersection inclusion (" ^ htCode "NBG-234" ^ ").")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Complete Section 3 Theorem Verification &amp; Axioms Used Audit") ^ htTdA [htAttr "class" "field-value"] ("Replaced all Section 3 theorem AST placeholders with machine-checked " ^ htCode "Thm" ^ " witnesses (3.11, 3.18, 3.37, 3.39, 3.58&ndash;3.67, 3.71, 3.77&ndash;3.78, plus " ^ htCode "NBG-237" ^ "&ndash;" ^ htCode "NBG-239" ^ "), standardized theorem status to " ^ htCode "Verified" ^ ", and added automatic " ^ htStrong ("Axioms Used") ^ ", " ^ htStrong ("Definitions Used") ^ ", and " ^ htStrong ("Kernel Prf Nodes") ^ " rows to every theorem.")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "id" "rel-1-3-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-3-0", htAttr "class" "num-anchor"] "1.3.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.3.0 &mdash; 2026-11-08"))) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Soundness Resolution (Ticket T1)") ^ htTdA [htAttr "class" "field-value"] ("Resolved Tarski/L&ouml;b risk by retaining soundness axiom exclusively for the non-r.e. theory of the intended model &Fscr; (" ^ htCode "rul_soundness_of_full_theory" ^ " 3.72). Omitted base theory &Tscr; soundness to prevent contradiction with G&ouml;del's 2nd Incompleteness and L&ouml;b's Theorem. Documented metatheoretic status (+1 metalogic) and evaluation sublanguage Fm" ^ htSub "0" ^ ".")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Completeness Decoupling (Ticket T2)") ^ htTdA [htAttr "class" "field-value"] ("Decoupled entry 3.74 into two distinct axiomatic entries: Semantic Completeness of &Fscr; (" ^ htCode "stm_semantic_completeness_of_full_theory" ^ " 3.73, eval(&phi;) &rarr; &Fscr; &vdash; &phi;) and Negation-Completeness of &Fscr; (" ^ htCode "stm_negation_completeness_of_full_theory" ^ " 3.74, &not;(&Fscr; &vdash; &not;&phi;) &rarr; &Fscr; &vdash; &phi;). Corrected classifications from Definition to Axiom and updated verification tags to Postulated (Kernel Axiom).")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "id" "rel-1-2-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-2-0", htAttr "class" "num-anchor"] "1.2.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.2.0 &mdash; 2026-11-08") ^ " (Build " ^ htCode "918ea9f" ^ ")")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Build Provenance") ^ htTdA [htAttr "class" "field-value"] ("Every generated page footer displays build hash, date, generator provenance, and direct links to source lines and changelog (Ticket W6).")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Source Line Links") ^ htTdA [htAttr "class" "field-value"] ("Every kernel entity links directly to its definition line in " ^ htCode "set_theory_prover/program/types/entries.ML" ^ " (Ticket W6).")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Proof Walkthroughs") ^ htTdA [htAttr "class" "field-value"] ("Detailed constructor typing rules (ELam, EFn, ECompr, EFst, EApp, ESnd) and derived types, plus worked non-absurdity example " ^ htCode "thm_inter_subset_left" ^ " (Ticket T7).")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Notation Disambiguation") ^ htTdA [htAttr "class" "field-value"] ("Disambiguated " ^ htCode ("&LeftDoubleBracket; &RightDoubleBracket;") ^ " (antiquotation vs model evaluation), " ^ htCode ("[ ]") ^ " (relational image vs Dunaev class-lists vs premise lists), and " ^ htCode "Set(X)" ^ " vs " ^ htCode "isSet(X)" ^ ". Defined Contexts &Delta; vs &Gamma; at first use (Ticket T6).")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "id" "rel-1-1-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-1-0", htAttr "class" "num-anchor"] "1.1.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.1.0 &mdash; 2026-10-24"))) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Added Entities") ^ htTdA [htAttr "class" "field-value"] ("Added Dunaev Tagged Ordered Pairs (" ^ htCode "def_dunaev_ordered_pair" ^ " 3.76, " ^ htCode "thm_dunaev_first_projection" ^ " 3.77, " ^ htCode "thm_dunaev_second_projection" ^ " 3.78) and Dunaev Class-Lists (" ^ htCode "def_class_lists" ^ " 3.39).")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Renumbered Entities") ^ htTdA [htAttr "class" "field-value"] ("Appended Dunaev pair definitions after Tarski-Grothendieck Universes (3.66) as 3.76&ndash;3.78; Metalogical Laws shifted to Section 4 (4.01&ndash;4.06) and Incompleteness to Section 5 (5.01&ndash;5.02).")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("MKTD2-system Library") ^ htTdA [htAttr "class" "field-value"] ("Published 100 mechanically type-checked lambda-term records (77 Derived Theorems + 16 Definitions + 7 Axioms) in " ^ htCode "nbg_library.html" ^ ".")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "id" "rel-1-0-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-0-0", htAttr "class" "num-anchor"] "1.0.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.0.0 &mdash; 2026-09-15"))) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Initial Release") ^ htTdA [htAttr "class" "field-value"] ("Complete formalization of Morse-Kelley class theory with Tarski-Grothendieck universes across Sections 1&ndash;5 (106 verified kernel records).")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
+      "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "changelog"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("Changelog &amp; Revision History") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Tracking all formal kernel entity additions, renumberings, and presentation pipeline enhancements across MKTD1-system (MKTD1-prover, MKTD1-theory) and MKTD2-system (MKTD2-prover, MKTD2-theory).") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-num"] "Release" ^ "\n            " ^ htThA [htAttr "class" "col-entity"] ("Changelog Record (Internal Table)") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n          " ^ htTrA [htAttr "id" "rel-1-5-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-5-0", htAttr "class" "num-anchor"] "1.5.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.5.0 &mdash; " ^ build_date_ymd) ^ " (Build " ^ htCode build_hash ^ ", Built on " ^ htCode build_datetime_display ^ ")")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Gentzen Inference Bar &amp; Term Sort") ^ htTdA [htAttr "class" "field-value"] ("Rendered primitive and derived inference rules (1.14, 2.04&ndash;2.06) with a true horizontal Gentzen inference line across LaTeX (" ^ htCode "\\dfrac" ^ "), HTML Unicode, and ASCII, and standardized the polymorphic term-expression sort name to " ^ htCode "Term" ^ " (" ^ htCode "Term.Expression" ^ ").")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Index Audit (1.01&ndash;5.02) &amp; Dynamic Build Timestamps") ^ htTdA [htAttr "class" "field-value"] ("Aligned brace nesting in 3.51 " ^ htCode "def_class_lists" ^ " with 3.76&ndash;3.78 " ^ htCode "def_dunaev_ordered_pair" ^ ", corrected 3.64 " ^ htCode "def_is_cardinal" ^ " to Definition and 4.02 antiquotation " ^ htCode "&LeftDoubleBracket;A&RightDoubleBracket;" ^ ", grounded " ^ htCode ("&empty; set") ^ " explicitly in 3.57 " ^ htCode "axm_omega_is_set" ^ " and 3.12 " ^ htCode "axm_heredity" ^ ", and enabled automatic UTC build timestamps and Git commit hash generation.")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "id" "rel-1-4-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-4-0", htAttr "class" "num-anchor"] "1.4.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.4.0 &mdash; 2026-11-20"))) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Transfinite Recursion &amp; Von Neumann Hierarchy") ^ htTdA [htAttr "class" "field-value"] ("Conditional transfinite-recursion and hierarchy results on " ^ htCode "On" ^ " and the Von Neumann Cumulative Hierarchy " ^ htCode "V_&alpha;" ^ " in " ^ htCode "MKTD1-system" ^ " (entries 3.91&ndash;3.98: " ^ htCode "def_domain_restriction" ^ ", " ^ htCode "def_transfinite_approximation" ^ ", " ^ htCode "def_transfinite_recursion_graph" ^ ", " ^ htCode "def_von_neumann_step_generator" ^ ", " ^ htCode "thm_transfinite_approx_coherence" ^ ", " ^ htCode "thm_transfinite_recursion_equation" ^ ", " ^ htCode "thm_transfinite_recursion_uniqueness" ^ ", " ^ htCode "thm_von_neumann_hierarchy_by_transfinite_recursion" ^ ") and " ^ htCode "MKTD2-system" ^ " (" ^ htCode "NBG-226" ^ "&ndash;" ^ htCode "NBG-230" ^ "). Entries 3.124 and 3.125 derive approximation coherence and uniqueness for class functions with domain On. MKTD2 record 226 unfolds restriction membership; 227 and 229 assume restriction equality and local recursion equations; 228 transfers a local equation under value and restriction agreement; 230 composes two assumed equalities. These results do not construct a global recursion witness. Existence and discharge of the remaining premises are open formalization obligations; see the exact statements on the generated theorem pages.")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Reduced Variable Substitution &amp; Dependent Bridges") ^ htTdA [htAttr "class" "field-value"] ("Defined the class conditional " ^ htCode ("SubstVar(t, x, v)") ^ " = IF v = x THEN t ELSE v FI (intended as atomic substitution on codes of variables; the link through Enc is not formalised) inside " ^ htCode "MKTD1-theory" ^ " (entries 4.07 " ^ htCode "def_reduced_var_subst" ^ " and 4.08 " ^ htCode "thm_reduced_var_subst_laws" ^ ") and " ^ htCode "MKTD2-theory" ^ " (" ^ htCode "NBG-233" ^ ", " ^ htCode "NBG-235" ^ ", " ^ htCode "NBG-236" ^ "), dependent &Sigma;/&Pi; family bridges (" ^ htCode "NBG-231" ^ "&ndash;" ^ htCode "NBG-232" ^ "), and unary vs. binary intersection inclusion (" ^ htCode "NBG-234" ^ ").")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Complete Section 3 Theorem Verification &amp; Axioms Used Audit") ^ htTdA [htAttr "class" "field-value"] ("Replaced all Section 3 theorem AST placeholders with machine-checked " ^ htCode "Thm" ^ " witnesses (3.11, 3.18, 3.37, 3.39, 3.58&ndash;3.67, 3.71, 3.77&ndash;3.78, plus " ^ htCode "NBG-237" ^ "&ndash;" ^ htCode "NBG-239" ^ "), standardized theorem status to " ^ htCode "Verified" ^ ", and added automatic " ^ htStrong ("Axioms Used") ^ ", " ^ htStrong ("Definitions Used") ^ ", and " ^ htStrong ("Kernel Prf Nodes") ^ " rows to every theorem.")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "id" "rel-1-3-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-3-0", htAttr "class" "num-anchor"] "1.3.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.3.0 &mdash; 2026-11-08"))) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Soundness Resolution (Ticket T1)") ^ htTdA [htAttr "class" "field-value"] ("Resolved Tarski/L&ouml;b risk by retaining soundness axiom exclusively for the non-r.e. theory of the intended model &Fscr; (" ^ htCode "rul_soundness_of_full_theory" ^ " 3.72). Omitted base theory &Tscr; soundness to prevent contradiction with G&ouml;del's 2nd Incompleteness and L&ouml;b's Theorem. Documented metatheoretic status (+1 metalogic) and evaluation sublanguage Fm" ^ htSub "0" ^ ".")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Completeness Decoupling (Ticket T2)") ^ htTdA [htAttr "class" "field-value"] ("Decoupled entry 3.74 into two distinct axiomatic entries: Semantic Completeness of &Fscr; (" ^ htCode "stm_semantic_completeness_of_full_theory" ^ " 3.73, eval(&phi;) &rarr; &Fscr; &vdash; &phi;) and Negation-Completeness of &Fscr; (" ^ htCode "stm_negation_completeness_of_full_theory" ^ " 3.74, &not;(&Fscr; &vdash; &not;&phi;) &rarr; &Fscr; &vdash; &phi;). Corrected classifications from Definition to Axiom and updated verification tags to Postulated (Kernel Axiom).")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "id" "rel-1-2-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-2-0", htAttr "class" "num-anchor"] "1.2.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.2.0 &mdash; 2026-11-08") ^ " (Build " ^ htCode "918ea9f" ^ ")")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Build Provenance") ^ htTdA [htAttr "class" "field-value"] ("Every generated page footer displays build hash, date, generator provenance, and direct links to source lines and changelog (Ticket W6).")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Source Line Links") ^ htTdA [htAttr "class" "field-value"] ("Every kernel entity links directly to its definition line in " ^ htCode "set_theory_prover/program/types/entries.ML" ^ " (Ticket W6).")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Proof Walkthroughs") ^ htTdA [htAttr "class" "field-value"] ("Detailed constructor typing rules (ELam, EFn, ECompr, EFst, EApp, ESnd) and derived types, plus worked non-absurdity example " ^ htCode "thm_inter_subset_left" ^ " (Ticket T7).")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Notation Disambiguation") ^ htTdA [htAttr "class" "field-value"] ("Disambiguated " ^ htCode ("&LeftDoubleBracket; &RightDoubleBracket;") ^ " (antiquotation vs model evaluation), " ^ htCode ("[ ]") ^ " (relational image vs Dunaev class-lists vs premise lists), and " ^ htCode "Set(X)" ^ " vs " ^ htCode "isSet(X)" ^ ". Defined Contexts &Delta; vs &Gamma; at first use (Ticket T6).")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "id" "rel-1-1-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-1-0", htAttr "class" "num-anchor"] "1.1.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.1.0 &mdash; 2026-10-24"))) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Added Entities") ^ htTdA [htAttr "class" "field-value"] ("Added Dunaev Tagged Ordered Pairs (" ^ htCode "def_dunaev_ordered_pair" ^ " 3.76, " ^ htCode "thm_dunaev_first_projection" ^ " 3.77, " ^ htCode "thm_dunaev_second_projection" ^ " 3.78) and Dunaev Class-Lists (" ^ htCode "def_class_lists" ^ " 3.39).")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Renumbered Entities") ^ htTdA [htAttr "class" "field-value"] ("Appended Dunaev pair definitions after Tarski-Grothendieck Universes (3.66) as 3.76&ndash;3.78; Metalogical Laws shifted to Section 4 (4.01&ndash;4.06) and Incompleteness to Section 5 (5.01&ndash;5.02).")) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("MKTD2-system Library") ^ htTdA [htAttr "class" "field-value"] ("Published 100 mechanically type-checked lambda-term records (77 Derived Theorems + 16 Definitions + 7 Axioms) in " ^ htCode "nbg_library.html" ^ ".")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "id" "rel-1-0-0", htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] (htAA [htAttr "href" "#rel-1-0-0", htAttr "class" "num-anchor"] "1.0.0") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] ("\n              " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n                " ^ htTbody ("\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Version &amp; Date") ^ htTdA [htAttr "class" "field-value"] (htStrong ("v1.0.0 &mdash; 2026-09-15"))) ^ "\n                  " ^ htTr (htThA [htAttr "class" "field-name"] ("Initial Release") ^ htTdA [htAttr "class" "field-value"] ("Complete formalization of Morse-Kelley class theory with Tarski-Grothendieck universes across Sections 1&ndash;5 (106 verified kernel records).")) ^ "\n                ") ^ "\n              ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
   in
     hdr ^ body ^ html_footer
   end;
 
 (* Render the glossary page (generated/glossary.html) from docs/glossary.txt (program/glossary_page.ML).
-   [WHY] one source for what words mean; links to catalogue entries are checked against entry_registry. *)
+   [WHY] one source for what words mean; links to index entries are checked against entry_registry. *)
 fun render_glossary_page () =
   GlossaryPage.render (List.map (fn (n, _) => n) entry_registry) "../docs/glossary.txt";
 
@@ -3139,7 +3161,7 @@ fun render_decisions_page () =
 
 (* ---------------- Outline (operator 2026-12-05) ----------------
    [WHY] One compact list of every statement in the look of the old terminal demo: number, kind,
-   name, statement, side condition. Catalogue entries first, then the library lemmas checked by
+   name, statement, side condition. Index entries first, then the library lemmas checked by
    DefGen.verify (numbered L.1, L.2, ... in load order). *)
 fun outline_kind (status: string) : string =
   let val s = clean_plain_text status
@@ -3154,7 +3176,7 @@ fun outline_kind (status: string) : string =
 fun outline_pad (n: int) (s: string) : string =
   if String.size s >= n then s ^ " " else s ^ CharVector.tabulate (n - String.size s, fn _ => #" ");
 
-(* (num, kind, name, formula, side) for the catalogue and the lemmas; formula/side are raw (ANSI) *)
+(* (num, kind, name, formula, side) for the index and the lemmas; formula/side are raw (ANSI) *)
 fun outline_rows () =
   let
     val cat =
@@ -3163,7 +3185,7 @@ fun outline_rows () =
                       val hide = is_trivial_side_condition side_cond
                   in (n, outline_kind status, lookup_entry_name n, formula, if hide then "" else side_cond) end)
                all_kernel_entries
-    (* [WHY] A lemma that is the kernel witness of a catalogue entry is that entry; it is listed
+    (* [WHY] A lemma that is the kernel witness of an index entry is that entry; it is listed
        once, as the entry. (Until 2026-12-05 the filter compared labels with entry names, which
        hid the generated lemmas of every definition and showed only those of its aliases.) *)
     val entry_stmts =
@@ -3230,7 +3252,7 @@ fun outline_html_rows (rows) : string =
              CharVector.tabulate (Int.max (1, 7 - String.size num), fn _ => #" ")
     in
       numHtml ^ htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline_pad 4 kind) ^
-      htAA [htAttr "class" "ol-name", htAttr "href" (entry_proof_page name)] (html_escape name) ^
+      htAA [htAttr "class" "ol-name", htAttr "href" (if kind = "Lem" then lemma_statement_page name else entry_proof_page name)] (html_escape name) ^
       (case outline_evidence (num, kind) of
           "" => ""
         | status => "   [" ^
@@ -3241,6 +3263,12 @@ fun outline_html_rows (rows) : string =
       (if clean_plain_text side = "" then ""
        else "         " ^ htSpanA [htAttr "class" "ol-side"] ("side condition: " ^ (if name = "rul_in_t" then transfer_condition_html "" else format_unicode_html_base "" side)) ^ "\n")
     end) rows);
+
+fun theorem_page (number, title, name, row) =
+  let val heading = "Theorem " ^ number ^ " &mdash; " ^ title
+      val header = make_html_header (heading, htCode name ^ " &middot; " ^
+        htAA [htAttr "href" "../outline_mktd1.html"] "MKTD1 outline", "../", false)
+  in header ^ render_sections [("theorem", "Theorem details", "", [row])] ^ html_footer_sub end;
 
 fun write_outline () : int =
   let
@@ -3332,10 +3360,10 @@ fun write_outline () : int =
         val body = evidence ^ htP ("Conclusion at step " ^ reference root ^ ". Premise numbers link to the inferences used.") ^
                    htOl (String.concat (List.rev (!lines)))
       in write_both ("proofs/" ^ page) (header ^ body ^ html_footer_sub) end
-    fun catalogue_proof (_, "Thm", name, _, _) =
+    fun index_proof (_, "Thm", name, _, _) =
           Option.app (fn th => write_derivation (name, th)) (EntryProofs.witness name)
-      | catalogue_proof _ = ()
-    val _ = List.app catalogue_proof rows
+      | index_proof _ = ()
+    val _ = List.app index_proof rows
     val _ = List.app write_derivation lemmas
     val _ =
       let
@@ -3353,6 +3381,8 @@ fun write_outline () : int =
             " computes the extended sequent. " ^ htAA [htAttr "href" (source ^ "07_theorems.ML")] "Thm.InCtx and proof replay" ^
             " record the constructor and reconstruct its conclusion from its single premise.")
       in write_both ("proofs/" ^ #page in_context_rule) (header ^ body ^ html_footer_sub) end
+    val _ = if OS.FileSys.isDir (generated_out_dir ^ "/theorems") handle OS.SysErr _ => false
+            then () else OS.FileSys.mkDir (generated_out_dir ^ "/theorems")
     fun write_lemma (name, th) =
       let
         val back = htAA [htAttr "href" ("../" ^ outline_mktd1_stem ^ ".html")] "MKTD1 outline"
@@ -3365,7 +3395,32 @@ fun write_outline () : int =
         val body = htPreA [htAttr "class" "outline"] (render_occurrences UnicodeView ("../" ^ entries_page) key false statement) ^
                    htH2 "Proof" ^ htP (htAA [htAttr "href" (derivation_page name)] "All kernel inference steps") ^
                    htPre (proof_summary_html (Thm.prf_tree_summary 4 (Thm.prf th)))
-      in write_both (entry_proof_page name) (header ^ body ^ html_footer_sub) end
+        val statement_key = case Thm.Stmt_Expression th of
+            EInject (HA (ApStmt (_, ctx, EInject (HQuote _)))) =>
+              if ctx = Ctx_EQuote (XCtx []) then name else key
+          | _ => key
+        val number = case List.find (fn (_,_,label,_,_) => label = name) rows of
+            SOME (num,_,_,_,_) => num | NONE => raise Fail ("Missing outline row for " ^ name)
+        fun field label value = htTr (htThA [htAttr "class" "field-name"] label ^
+                                      htTdA [htAttr "class" "field-value"] value)
+        fun formula label view cls =
+          let val text = render_occurrences view ("../" ^ entries_page) statement_key false statement
+              val display = case view of LatexView => "\\(" ^ text ^ "\\)" | _ => text
+          in field label (htDivA [htAttr "class" cls] display) end
+        val reading = if name = "lem_omega_pigeonhole" then
+          field "In plain words" "For every natural number n, there is no injection from omega into n." else ""
+        val fields = field "Classification" "Library lemma" ^ reading ^
+          formula "Formula (Unicode)" UnicodeView "formula-unicode" ^
+          formula "Formula (LaTeX)" LatexView "formula-latex" ^
+          formula "Formula (ASCII)" AsciiView "formula-ansii" ^
+          field "Verification" "Checked library proof" ^
+          field "Proof" (htAA [htAttr "href" ("../" ^ entry_proof_page name)] "Checked proof")
+        val row = htTrA [htAttr "class" "external-row"] (htTdA [htAttr "class" "external-entity"]
+          (htTableA [htAttr "class" "internal-entity-table"] (htTbody fields)))
+      in
+        write_both (lemma_statement_page name) (theorem_page (number, html_escape name, name, row));
+        write_both (entry_proof_page name) (header ^ body ^ html_footer_sub)
+      end
     val _ = List.app write_lemma lemmas
     val n = Int.toString (List.length rows)
     val plain =
@@ -3376,7 +3431,7 @@ fun write_outline () : int =
       "# Columns: number, kind (Def Axm Thm Lem Rul Stm), name; statement; side condition.\n\n" ^
       outline_plain rows
     val page =
-      make_html_header ("MKTD1 Outline", "Every catalogue entry and every checked library lemma (" ^ n ^
+      make_html_header ("MKTD1 Outline", "Every index entry and every checked library lemma (" ^ n ^
                         " rows): number, kind, name, statement, side condition. Plain text: " ^
                         htAA [htAttr "href" (outline_mktd1_stem ^ ".txt")] (outline_mktd1_stem ^ ".txt") ^ ". MKTD2: " ^
                         htAA [htAttr "href" (outline_mktd2_stem ^ ".html")] (outline_mktd2_stem ^ ".html") ^ ".", "", false) ^
@@ -3391,22 +3446,22 @@ fun write_outline () : int =
 fun render_generated_index_page () =
   let
     val files = [
-      ("01", entries_page, "All Entries (" ^ full_range_plain ^ ")", "HTML Catalog", "html_generator.ML from newchecker.ML", "All " ^ total_entry_count_str ^ " MKTD1-system (MKTD1-theory) kernel axioms, inference rules, definitions, and theorems with clickable Unicode & LaTeX formulas."),
-      ("01b", outline_mktd1_stem ^ ".html", "MKTD1 Outline", "HTML Catalog", "html_generator.ML from entries.ML and the library lemmas", "One line per catalogue entry and checked library lemma: number, kind, name, statement, side condition (plain text: " ^ outline_mktd1_stem ^ ".txt)."),
-      ("01c", outline_mktd2_stem ^ ".html", "MKTD2 Outline", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "One line per MKTD2 record and context postulate: number, kind, name, statement (plain text: " ^ outline_mktd2_stem ^ ".txt)."),
+      ("01", entries_page, "All Entries (" ^ full_range_plain ^ ")", "HTML Index", "html_generator.ML from newchecker.ML", "All " ^ total_entry_count_str ^ " MKTD1-system (MKTD1-theory) kernel axioms, inference rules, definitions, and theorems with clickable Unicode & LaTeX formulas."),
+      ("01b", outline_mktd1_stem ^ ".html", "MKTD1 Outline", "HTML Index", "html_generator.ML from entries.ML and the library lemmas", "One line per index entry and checked library lemma: number, kind, name, statement, side condition (plain text: " ^ outline_mktd1_stem ^ ".txt)."),
+      ("01c", outline_mktd2_stem ^ ".html", "MKTD2 Outline", "HTML Index", "nbg_html_generator.ML from verified_theorems.ML", "One line per MKTD2 record and context postulate: number, kind, name, statement (plain text: " ^ outline_mktd2_stem ^ ".txt)."),
       ("01a", entries_header_page, "Decoupled Entity Database Top Navigation & Header Component", "HTML Component", "html_generator.ML from newchecker.ML", "Top header component of the list of all entries (title, subtitle, quick navigation, formula display controls, and TOC)."),
-      ("04", "nbg_library.html", "MKTD2-system Library Catalog (MKTD2-theory)", "HTML Catalog", "nbg_html_generator.ML from verified_theorems.ML", "Complete MKTD2-system lambda-term library with proof term sizes and clickable formulas."),
-      ("05", "proofs.html", "Theorems & Inference Rules Gallery", "HTML Catalog", "html_generator.ML from newchecker.ML", "Filtered gallery of all theorems and primitive/derived inference rules; each entry shows its own status (Verified, or Postulated / Depends on Unchecked)."),
-      ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Catalog", "html_generator.ML from newchecker.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via types/order_dependent_types.txt."),
-      ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Catalog", "html_generator.ML from newchecker.ML", "Reflection, explicit substitution, and incompleteness entries ordered via types/order_metatheory.txt (" ^ sec4_range_plain ^ " and " ^ sec5_range_plain ^ ")."),
-      ("08", "symbols.html", "Algorithmic Symbol, Operator & Type Registry", "HTML Catalog", "html_generator.ML", "Complete registry of hyperlinked symbols, operators, connectives, predicates, and kernel types."),
+      ("04", "nbg_library.html", "MKTD2-system Library Index (MKTD2-theory)", "HTML Index", "nbg_html_generator.ML from verified_theorems.ML", "Complete MKTD2-system lambda-term library with proof term sizes and clickable formulas."),
+      ("05", "proofs.html", "Theorems & Inference Rules Gallery", "HTML Index", "html_generator.ML from newchecker.ML", "Filtered gallery of all theorems and primitive/derived inference rules; each entry shows its own status (Verified, or Postulated / Depends on Unchecked)."),
+      ("06", "dependent_types.html", "Dependent Types, Families, Sigma/Pi & Universes", "HTML Index", "html_generator.ML from newchecker.ML", "Dependent types, families, Sigma/Pi, cardinals, and Grothendieck-Tarski universes ordered via types/order_dependent_types.txt."),
+      ("07", "metatheory.html", "Metatheory, Explicit Substitution & Incompleteness", "HTML Index", "html_generator.ML from newchecker.ML", "Reflection, explicit substitution, and incompleteness entries ordered via types/order_metatheory.txt (" ^ sec4_range_plain ^ " and " ^ sec5_range_plain ^ ")."),
+      ("08", "symbols.html", "Algorithmic Symbol, Operator & Type Registry", "HTML Index", "html_generator.ML", "Complete registry of hyperlinked symbols, operators, connectives, predicates, and kernel types."),
       ("09", "symbols/index.html", "Symbol Pages (Quotation, Antiquotation, Encoding, Embedding, Interpretation, Types & Binders)", "HTML Directory", "html_generator.ML", personal_sym_count_str ^ " standalone reference pages under generated/symbols/<slug>.html explaining the mathematical semantics of quotation/antiquotation, Enc/Dec, Emb, mu_A, Class, binders, and dependent conditionals in MKTD1-system and MKTD2-system."),
       ("10", "proofs/index.html", "Individual Entity & Certificate Pages (" ^ full_range_plain ^ ")", "HTML Directory", "html_generator.ML from newchecker.ML", "Index of " ^ total_entry_count_str ^ " standalone entity pages under generated/proofs/<Name>.html."),
-      ("11", "sections/sec-1.html", "Section 1: Propositional Logic (" ^ sec1_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 1 catalog page."),
-      ("12", "sections/sec-2.html", "Section 2: Predicate Logic (" ^ sec2_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 2 catalog page."),
-      ("13", "sections/sec-3.html", "Section 3: Set/Class Foundations (" ^ sec3_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 3 catalog page."),
-      ("14", "sections/sec-4.html", "Section 4: Metalogical Laws (" ^ sec4_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 4 catalog page."),
-      ("15", "sections/sec-5.html", "Section 5: Incompleteness Statements (" ^ sec5_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 5 catalog page."),
+      ("11", "sections/sec-1.html", "Section 1: Propositional Logic (" ^ sec1_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 1 index page."),
+      ("12", "sections/sec-2.html", "Section 2: Predicate Logic (" ^ sec2_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 2 index page."),
+      ("13", "sections/sec-3.html", "Section 3: Set/Class Foundations (" ^ sec3_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 3 index page."),
+      ("14", "sections/sec-4.html", "Section 4: Metalogical Laws (" ^ sec4_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 4 index page."),
+      ("15", "sections/sec-5.html", "Section 5: Incompleteness Statements (" ^ sec5_range_plain ^ ")", "HTML Section", "html_generator.ML from newchecker.ML", "Standalone Section 5 index page."),
       ("16", "theory_db.json", "MKTD1-system Machine-Readable Entity Database", "JSON Export", "html_generator.ML from newchecker.ML", total_entry_count_str ^ " MKTD1-theory kernel entries with Unicode, SML Kernel AST, HTML-linked Unicode, and hyperlinked LaTeX fields."),
       ("17", "nbg_library.json", "MKTD2-system Machine-Readable Library", "JSON Export", "nbg_html_generator.ML from verified_theorems.ML", "Type-checked MKTD2-theory records in structured JSON format, including current counts and assumptions."),
       ("18", (entries_stem ^ ".txt"), "Plain-Text Kernel Entity Database", "Plain Text", "html_generator.ML from newchecker.ML", "Clean plain-text dump of all " ^ total_entry_count_str ^ " entries (" ^ full_range_plain ^ ")."),
@@ -3439,6 +3494,11 @@ val _ =
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/proofs") handle _ => ())
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/data") handle _ => ())
     val _ = generate_all_personal_symbol_pages ()
+    val _ = write_both "assistant1.html" (make_html_header ("MKTD1", "Reference index", "", false) ^
+      htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
+        [("outline_mktd1.html", "Outline"), (entries_page, "Index entries"),
+         ("symbols/index.html", "Symbol index"), ("proofs/defined_symbols.html", "Registered definitions"),
+         ("proofs/constructors.html", "Proof constructors")])) ^ html_footer)
 
     (* 0. Directory Index (generated/index.html), Build Metadata (generated/BUILD.json, #8086) & LaTeX Statements (#8088) *)
     val _ = write_both "index.html" (render_generated_index_page ())
@@ -3465,7 +3525,7 @@ val _ =
       "# Source: set_theory_prover/program/newchecker.ML\n" ^
       "# Generator: set_theory_prover/program/html_generator.ML\n\n"
     val full_plain = plain_header ^ String.concat (List.map render_plain_text_entry all_kernel_entries)
-    val full_md = render_markdown_catalog (
+    val full_md = render_markdown_index (
       entries_title_plain,
       "Every definition, axiom, inference rule and theorem of MKTD1, generated by `html_generator.ML` from the kernel (`program/newchecker/`) and its library (`program/types/`), without the HTML page layout.",
       all_kernel_entries
@@ -3509,13 +3569,13 @@ val _ =
     val proofs_plain = plain_header ^ String.concat (List.map render_plain_text_entry theorems_and_rules)
     val _ = write_both "proofs.html" (proofs_hdr ^ render_sections proofs_grouped ^ html_footer)
     val _ = write_both "proofs.txt" proofs_plain
-    val _ = write_both "proofs.md" (render_markdown_catalog (
+    val _ = write_both "proofs.md" (render_markdown_index (
       ("Obelisk Proof Assistant " ^ gEmDash ^ " Theorems & Inference Rules Gallery (MKTD1-system)"),
       "Agent-friendly Markdown edition of all " ^ Int.toString (List.length theorems_and_rules) ^ " kernel theorems and inference rules in `MKTD1-system`.",
       theorems_and_rules
     ))
 
-    (* 4. Dependent Types & Families Catalog (generated/dependent_types.html) *)
+    (* 4. Dependent Types & Families Index (generated/dependent_types.html) *)
     val dep_order_names = read_entry_order_file "order_dependent_types.txt"
     fun is_dep_entry ((num, _, _, _, _, _), _) =
       let val ename = lookup_entry_name (clean_plain_text num)
@@ -3532,13 +3592,13 @@ val _ =
     )
     val _ = write_both "dependent_types.html" (dep_hdr ^ render_sections dep_grouped ^ html_footer)
     val _ = write_both "dependent_types.txt" (plain_header ^ String.concat (List.map render_plain_text_entry dep_entries))
-    val _ = write_both "dependent_types.md" (render_markdown_catalog (
+    val _ = write_both "dependent_types.md" (render_markdown_index (
       ("Obelisk Proof Assistant " ^ gEmDash ^ " Dependent Types, Families, " ^ gGreekCapSigma ^ "/" ^ gGreekCapPi ^ " & Universes"),
       "Directly generated from `newchecker.ML` via `types/order_dependent_types.txt`.",
       dep_entries
     ))
 
-    (* 5. Metatheory, Reflection & Incompleteness Catalog (generated/metatheory.html) *)
+    (* 5. Metatheory, Reflection & Incompleteness Index (generated/metatheory.html) *)
     val meta_order_names = read_entry_order_file "order_metatheory.txt"
     fun is_meta_entry ((num, _, _, _, _, _), _) =
       let val ename = lookup_entry_name (clean_plain_text num)
@@ -3555,7 +3615,7 @@ val _ =
     )
     val _ = write_both "metatheory.html" (meta_hdr ^ render_sections meta_grouped ^ html_footer)
     val _ = write_both "metatheory.txt" (plain_header ^ String.concat (List.map render_plain_text_entry meta_entries))
-    val _ = write_both "metatheory.md" (render_markdown_catalog (
+    val _ = write_both "metatheory.md" (render_markdown_index (
       ("Obelisk Proof Assistant " ^ gEmDash ^ " Metatheory, Explicit Substitution & Incompleteness"),
       "Directly generated from `newchecker.ML` via `types/order_metatheory.txt`.",
       meta_entries
@@ -3640,7 +3700,9 @@ val _ =
         )
         (* [WHY] the description of the whole section read as if it described this entry *)
         val item_body = render_sections [(sec_id, "Details", "", [row_html])]
-        val page_html = item_hdr ^ item_body ^ html_footer_sub
+        val page_html = if String.isPrefix "Theorem" clean_status then
+          theorem_page (clean_num, clean_title, ename, row_html)
+          else item_hdr ^ item_body ^ html_footer_sub
         val _ = write_both (entry_proof_page ename) page_html
         (* [WHY] Operator 2026-12-05 (snake_case names): links to a former name's page (the site,
            the book, outside readers) keep working through a small redirect page. *)
@@ -3668,3 +3730,5 @@ val _ =
   in
     ()
   end;
+
+val _ = publish_pages "MKTD1" generated_out_dir;

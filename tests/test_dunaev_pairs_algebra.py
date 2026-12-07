@@ -13,7 +13,7 @@ REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 TOOLS_DIR = os.path.join(REPO_DIR, "tools")
 
 
-class TestDunaevPairsAlgebra(unittest.TestCase):
+class TestDOPairsAlgebra(unittest.TestCase):
     def test_ticket_617_dunaev_cartesian_and_congruence(self):
         """Verifies Ticket 617: Dunaev Cartesian Product, Converse, and Pair Congruence in NBGCompiler."""
         import sys
@@ -40,10 +40,10 @@ val _ = case conv of
     CKappa (_, TSigma (_, ClassSort, TSigma (_, ClassSort, _))) => ()
   | _ => raise Fail "Converse must use ClassSort variables in comprehension!";
 
-val ty = typeCheck [] proofDunaevPairCongruence;
+val ty = typeCheck [] proofDOPairCongruence;
 val _ = case ty of
     TPi ("A1", ClassSort, _) => ()
-  | _ => raise Fail ("proofDunaevPairCongruence unexpected type: " ^ typeToString ty);
+  | _ => raise Fail ("proofDOPairCongruence unexpected type: " ^ typeToString ty);
 
 print "[TICKET 617 PASSED]\\n";
 OS.Process.exit OS.Process.success;

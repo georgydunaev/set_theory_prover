@@ -21,60 +21,70 @@ use "dependent_eval.ML";
 use "dependent_typechecker.ML";
 use "verified_theorems.ML";
 use "html_common.ML";
+use "mktd2_symbol_references.ML";
+val generated_out_dir = page_export_stage ();
 
+structure References = MKTD2References;
+val index = References.index;
+val declaration_page = References.declarationPage;
 
 (* [WHY] #8097: NBG-only entries first, then the shared table (html_common.ML).
    "in" is membership in .nbg sources, but "let ... in" on the MKTD1 pages, so it is overridden here. *)
 val nbg_extra_word_symbols : (string * string * string * string) list = [
-  ("in", "symbols/in-pred.html", "Class membership relation / let scope (in)", "\\in"),
-  ("ValOf", "symbols/valof-op.html", "Evaluation of a function/family (ValOf, AST constructor: CpSymbol ValOf)", "\\mathsf{ValOf}"),
-  ("Image", "symbols/image-op.html", "Relational image f[A] (Image, AST constructor: CpSymbol Image)", "\\mathsf{Image}"),
-  ("IsSet", "symbols/set-pred.html", "Sethood predicate IsSet(x) (MKTD1 head: TpSymbol \"set\")", "\\mathsf{IsSet}"),
-  ("IsProper", "symbols/proper-pred.html", "Proper class predicate IsProper (MKTD1 head: TpSymbol \"proper\")", "\\mathsf{IsProper}"),
-  ("UnivV", "symbols/universal-class-const.html", "Universal class V (MKTD1 head: CpSymbol \"Sets\")", "\\mathbf{V}"),
-  ("EmptySet", "symbols/emptyset-const.html", "Empty set / class (MKTD1 head: CpSymbol \"EmptySet\")", "\\emptyset"),
-  ("UPair", "symbols/upair-op.html", "Unordered pair {x, y} (MKTD1 head: CpSymbol \"UPair\")", "\\mathsf{UPair}"),
-  ("Singleton", "symbols/singleton-op.html", "Singleton class {x} (MKTD1 head: CpSymbol \"Singleton\")", "\\mathsf{Singleton}"),
-  ("Subset", "symbols/sub-pred.html", "Subclass relation (MKTD1 head: TpSymbol \"Sub\")", "\\subseteq"),
-  ("BinUnion", "symbols/binunion-op.html", "Binary union of classes (MKTD1 head: CpSymbol \"BinUnion\")", "\\cup"),
-  ("BinInter", "symbols/bininter-op.html", "Binary intersection of classes (MKTD1 head: CpSymbol \"BinInter\")", "\\cap"),
-  ("UnaryUnion", "symbols/bigunion-op.html", "Unary union of a class (MKTD1 head: CpSymbol \"Union\")", "\\bigcup"),
-  ("UnaryInter", "symbols/biginter-op.html", "Unary intersection of a class (MKTD1 head: CpSymbol \"Inter\")", "\\bigcap"),
-  ("DunaevPair", "symbols/opair-op.html", "Dunaev ordered pair / class-list cons (MKTD1 head: CpSymbol \"OPair\")", "\\mathsf{DunaevPair}"),
-  ("DunaevPr1", "symbols/pr1-op.html", "First projection of Dunaev pair (pr1)", "\\mathrm{pr}_1"),
-  ("DunaevPr2", "symbols/pr2-op.html", "Second projection of Dunaev pair (pr2)", "\\mathrm{pr}_2"),
-  ("Omega", "symbols/omega-const.html", "Smallest successor-inductive ordinal (omega, AST constructor: CpSymbol Omega)", "\\omega"),
+  ("in", declaration_page "In", "Class membership relation / let scope (in)", "\\in"),
+  ("ValOf", declaration_page "ValOf", "Evaluation of a function/family (ValOf, AST constructor: CpSymbol ValOf)", "\\mathsf{ValOf}"),
+  ("Image", declaration_page "Image", "Relational image f[A] (Image, AST constructor: CpSymbol Image)", "\\mathsf{Image}"),
+  ("IsSet", declaration_page "Set", "Sethood predicate IsSet(x)", "\\mathsf{IsSet}"),
+  ("IsProper", declaration_page "Proper", "Proper class predicate IsProper", "\\mathsf{IsProper}"),
+  ("UnivV", declaration_page "V", "Universal class V", "\\mathbf{V}"),
+  ("EmptySet", declaration_page "EmptySet", "Empty set / class", "\\emptyset"),
+  ("UPair", declaration_page "UPair", "Unordered pair {x, y}", "\\mathsf{UPair}"),
+  ("Singleton", declaration_page "Singleton", "Singleton class {x}", "\\mathsf{Singleton}"),
+  ("Subset", declaration_page "Subset", "Subclass relation", "\\subseteq"),
+  ("BinUnion", declaration_page "BinUnion", "Binary union of classes", "\\cup"),
+  ("BinInter", declaration_page "BinInter", "Binary intersection of classes", "\\cap"),
+  ("UnaryUnion", declaration_page "Union", "Unary union of a class", "\\bigcup"),
+  ("UnaryInter", declaration_page "Inter", "Unary intersection of a class", "\\bigcap"),
+  ("DOPair", declaration_page "DOPair", "Dunaev ordered pair / class-list cons", "\\mathsf{DOPair}"),
+  ("DunaevPr1", declaration_page "DunaevPr1", "First projection of Dunaev pair (pr1)", "\\mathrm{pr}_1"),
+  ("DunaevPr2", declaration_page "DunaevPr2", "Second projection of Dunaev pair (pr2)", "\\mathrm{pr}_2"),
+  ("Omega", declaration_page "omega", "Smallest successor-inductive ordinal (omega, AST constructor: CpSymbol Omega)", "\\omega"),
   ("fst", "symbols/fst-op.html", "First projection of Sigma pair (fst)", "\\mathsf{fst}"),
   ("snd", "symbols/snd-op.html", "Second projection of Sigma pair (snd)", "\\mathsf{snd}"),
   ("transport", "symbols/eq-pred.html", "Equality transport into propositions", "\\mathsf{transport}"),
   ("refl", "symbols/eq-pred.html", "Reflexivity witness of identity type (refl)", "\\mathsf{refl}"),
-  ("choice", "symbols/eps-binder.html", "Global choice operator (choice, AST constructor: CpEps)", "\\mathsf{choice}"),
-  ("SuccOrd", "symbols/binunion-op.html", "Ordinal successor x U {x} (SuccOrd)", "\\mathsf{SuccOrd}"),
-  ("succ", "symbols/omega-const.html", "Peano successor operator (succ)", "\\mathsf{succ}"),
-  ("nat_rec", "symbols/omega-const.html", "Peano natural number recursor (nat_rec)", "\\mathsf{nat\\_rec}"),
-  ("CardOf", "symbols/card-op.html", "Cardinality assignment operator (CardOf, AST constructor: CpSymbol Cardinality)", "\\mathsf{CardOf}"),
-  ("SymDiff", "symbols/binunion-op.html", "Symmetric difference operator A \\triangle B (SymDiff)", "\\mathrm{SymDiff}"),
-  ("IdMor", "symbols/func-pred.html", "Identity morphism operator id_A (IdMor)", "\\mathrm{IdMor}"),
-  ("Universe", "symbols/universe-pred.html", "Grothendieck/Tarski universe predicate (MKTD1 head: TpSymbol \"universe\")", "\\mathsf{Universe}"),
-  ("True", "symbols/top-const.html", "Logical Truth (True, AST constructor: TpTop)", "\\top"),
-  ("False", "symbols/bot-const.html", "Logical Falsity (False, AST constructor: TpBot)", "\\bot"),
-  ("Nat", "symbols/omega-const.html", "Natural numbers sort (Nat / omega)", "\\mathsf{Nat}"),
+  ("choice", declaration_page "choice", "choice in the MKTD2 context", "\\mathsf{choice}"),
+  ("SuccOrd", declaration_page "SuccOrd", "SuccOrd in the MKTD2 context", "\\mathsf{SuccOrd}"),
+  ("succ", declaration_page "omega", "Peano successor operator (succ)", "\\mathsf{succ}"),
+  ("nat_rec", declaration_page "omega", "Peano natural number recursor (nat_rec)", "\\mathsf{nat\\_rec}"),
+  ("CardOf", declaration_page "CardOf", "Cardinality assignment operator (CardOf, AST constructor: CpSymbol Cardinality)", "\\mathsf{CardOf}"),
+  ("SymDiff", declaration_page "BinUnion", "Symmetric difference operator A \\triangle B (SymDiff)", "\\mathrm{SymDiff}"),
+  ("IdMor", declaration_page "IdMor", "IdMor in the MKTD2 context", "\\mathrm{IdMor}"),
+  ("ClassUniverse", declaration_page "ClassUniverse", "Grothendieck/Tarski class-universe predicate", "\\mathsf{ClassUniverse}"),
+  ("Universe", declaration_page "Universe", "Grothendieck/Tarski universe predicate", "\\mathsf{Universe}"),
+  ("True", declaration_page "True", "True in the MKTD2 context", "\\top"),
+  ("False", declaration_page "False", "False in the MKTD2 context", "\\bot"),
+  ("Nat", declaration_page "Nat", "Nat in the MKTD2 context", "\\mathsf{Nat}"),
   ("MKTD1", "symbols/theory-sort.html", "Default MKTD1-theory: Morse-Kelley + Tarski + Dunaev (MKTD1)", "\\mathsf{MKTD1}"),
   ("MKTD2", "symbols/theory-sort.html", "Default MKTD2-theory: Morse-Kelley + Tarski + Dunaev (MKTD2)", "\\mathsf{MKTD2}"),
   ("Pi", "symbols/pi-binder.html", "Dependent Product Binder (Pi)", "\\Pi"),
   ("Sigma", "symbols/sigma-binder.html", "Dependent Sum Binder (Sigma)", "\\Sigma"),
   ("fun", "symbols/lambda-binder.html", "Lambda Abstraction Binder (fun / lambda)", "\\lambda"),
-  ("Power", "symbols/power-op.html", "Powerclass / Exponent operator (Power)", "\\mathcal{P}"),
-  ("Union", "symbols/bigunion-op.html", "Unary union of a class (Union)", "\\bigcup"),
-  ("Inter", "symbols/biginter-op.html", "Unary intersection of a class (Inter)", "\\bigcap"),
-  ("omega", "symbols/omega-const.html", "Smallest successor-inductive ordinal (omega)", "\\omega"),
+  ("Power", declaration_page "Power", "Powerclass / Exponent operator (Power)", "\\mathcal{P}"),
+  ("Union", declaration_page "Union", "Unary union of a class (Union)", "\\bigcup"),
+  ("Inter", declaration_page "Inter", "Unary intersection of a class (Inter)", "\\bigcap"),
+  ("omega", declaration_page "omega", "Smallest successor-inductive ordinal (omega)", "\\omega"),
   ("E", "symbols/variables.html", "Bound class variable E", "E"),
   ("P", "symbols/variables.html", "Bound predicate / family variable P", "P"),
   ("S", "symbols/variables.html", "Bound class variable S", "S"),
   ("T", "symbols/variables.html", "Bound class variable or type-family variable T", "T"),
   ("r", "symbols/variables.html", "Bound class variable r", "r")
 ];
-val word_symbols = nbg_extra_word_symbols @ shared_word_symbols;
+fun belongs_to_mktd2 (_, href, _, _) =
+  case List.find (fn (slug,_,_) => href = "symbols/" ^ slug) symbol_roles of
+      SOME (_,_,InMKTD1) => false
+    | _ => true;
+val word_symbols = List.filter belongs_to_mktd2 (nbg_extra_word_symbols @ shared_word_symbols);
 
 fun lookup_word_symbol w =
   let
@@ -90,17 +100,21 @@ fun lookup_word_symbol w =
    (html_common.ML).  ASCII and UTF-8 patterns never start with the same byte, so the order
    between the two groups does not matter for prefix matching. *)
 val nbg_extra_utf8_operators : (string * string * string * string) list = [
+  (gMathDoubleStruckDigitZero, declaration_page "False", "False", "\\mathbb{0}"),
+  (gMathDoubleStruckDigitOne, declaration_page "True", "True", "\\mathbb{1}"),
+  (gForAll, "symbols/pi-binder.html", "Dependent product", "\\forall"),
+  (gThereExists, "symbols/sigma-binder.html", "Dependent sum", "\\exists"),
   ("===", "symbols/definitional-eq.html", "Definitional / Eta Equivalence (===)", "\\equiv"),
   ("->", "symbols/func-arrow.html", "MKTD2-theory Function Space Operator", "\\rightarrow"),
   ("<->", "symbols/type-iff.html", "MKTD2-theory Type Equivalence", "\\leftrightarrow"),
-  ("c=", "symbols/sub-pred.html", "Subclass relation (c=)", "\\subseteq"),
-  ("u+", "symbols/binunion-op.html", "Binary union (u+)", "\\cup"),
-  ("n*", "symbols/bininter-op.html", "Binary intersection (n*)", "\\cap"),
+  ("c=", declaration_page "Subset", "Subclass relation (c=)", "\\subseteq"),
+  ("u+", declaration_page "BinUnion", "Binary union (u+)", "\\cup"),
+  ("n*", declaration_page "BinInter", "Binary intersection (n*)", "\\cap"),
   ("*", "symbols/prod-type.html", "MKTD2-theory Non-Dependent Product Type (*)", "\\times"),
   ("[", "symbols/square-brackets.html", "Left square bracket [", "["),
   ("]", "symbols/square-brackets.html", "Right square bracket ]", "]")
 ];
-val utf8_operators = nbg_extra_utf8_operators @ shared_utf8_operators;
+val utf8_operators = List.filter belongs_to_mktd2 (nbg_extra_utf8_operators @ shared_utf8_operators);
 
 val hyphenated_words = [
   "concentrated set values",
@@ -113,7 +127,7 @@ val hyphenated_words = [
   st1,
   st2,
   "semi-singleton",
-  "class-function",
+  "class-universe", "class-function",
   "set-valued"
 ];
 
@@ -135,7 +149,7 @@ fun match_hyphenated _ _ [] = NONE
       end;
 
 fun resolve_sym_href base_href href =
-  if String.isPrefix "symbols/" href then
+  if String.isPrefix "symbols/" href orelse String.isPrefix "mktd2_" href then
     if String.isPrefix "../" base_href then "../" ^ href
     else href
   else
@@ -346,9 +360,9 @@ fun term_binder x prefix annotation body =
      handle e => (term_bindings := outer; raise e) end;
 val application_delimiter = term_token (TermLink "symbols/mktd2-application.html");
 fun term_constant name spelling =
-  if List.exists (fn (declared, _) => declared = name) VerifiedTheorems.globalTheoremContext then
-    term_token (TermLink ("mktd2_context_" ^ name ^ ".html")) spelling
-  else term_token TermFree spelling;
+  case References.lookup name of
+      SOME decl => term_token (TermLink (#href decl)) spelling
+    | NONE => term_token TermFree spelling;
 fun named_application name spelling arg =
   term_constant name spelling ^ application_delimiter "(" ^ arg ^ application_delimiter ")";
 
@@ -381,7 +395,7 @@ in
     case t of
         Universe i => "Type_" ^ Int.toString i
       | TProp => "Prop"
-      | TSet => "Set"
+      | TSet => term_constant "SetSort" "Set"
       | TClass => "Class"
       | TNat => "Nat"
       | Var x => term_variable x
@@ -453,14 +467,13 @@ in
       | App (Const "DunaevPr2", x) => named_application "DunaevPr2" "pr2" (term_to_unicode x)
       | App (Const "Card", x) => named_application "Card" "Card" (term_to_unicode x)
       | App (Const "CardOf", x) => named_application "CardOf" "CardOf" (term_to_unicode x)
+      | App (Const "ClassUniverse", x) => named_application "ClassUniverse" "class-universe" (term_to_unicode x)
       | App (Const "Universe", x) => named_application "Universe" "universe" (term_to_unicode x)
       | App (Const "SuccOrd", x) => named_application "SuccOrd" "SuccOrd" (term_to_unicode x)
       | App (Const "choice", x) => named_application "choice" "choice" (term_to_unicode x)
       | App (App (Const "BinUnion", a), b) => "(" ^ term_to_unicode a ^ (" " ^ gUnion ^ " ") ^ term_to_unicode b ^ ")"
       | App (App (Const "BinInter", a), b) => "(" ^ term_to_unicode a ^ (" " ^ gIntersection ^ " ") ^ term_to_unicode b ^ ")"
       | App (App (Const "UPair", a), b) => "{" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ "}"
-      | App (App (Const "DunaevPair", a), b) => term_constant "DunaevPair" "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ term_constant "DunaevPair" ")"
-      | App (App (Const "Pair", a), b) => term_constant "Pair" "(" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ term_constant "Pair" ")"
       | App (App (Const c, a), b) => named_application c c (term_to_unicode a ^ ", " ^ term_to_unicode b)
       | App (Const c, x) => named_application c c (term_to_unicode x)
       | App (e1, e2) => application_delimiter "(" ^ term_to_unicode e1 ^ " " ^ term_to_unicode e2 ^ application_delimiter ")"
@@ -473,14 +486,14 @@ in
     case t of
         Universe i => "Type_" ^ Int.toString i
       | TProp => "Prop"
-      | TSet => "Set"
+      | TSet => term_constant "SetSort" "Set"
       | TClass => "Class"
       | TNat => "Nat"
       | Var x => term_variable x
       | Const "EmptySet" => "EmptySet"
       | Const "omega" => "omega"
-      | Const "False" => "Void"
-      | Const "True" => "Unit"
+      | Const "False" => term_constant "False" "Void"
+      | Const "True" => term_constant "True" "Unit"
       | Const c => term_constant c c
       | NatLit n => Int.toString n
       | Succ n => "succ(" ^ term_to_ansii n ^ ")"
@@ -545,14 +558,13 @@ in
       | App (Const "DunaevPr2", x) => named_application "DunaevPr2" "pr2" (term_to_ansii x)
       | App (Const "Card", x) => named_application "Card" "Card" (term_to_ansii x)
       | App (Const "CardOf", x) => named_application "CardOf" "CardOf" (term_to_ansii x)
+      | App (Const "ClassUniverse", x) => named_application "ClassUniverse" "class-universe" (term_to_ansii x)
       | App (Const "Universe", x) => named_application "Universe" "universe" (term_to_ansii x)
       | App (Const "SuccOrd", x) => named_application "SuccOrd" "SuccOrd" (term_to_ansii x)
       | App (Const "choice", x) => named_application "choice" "choice" (term_to_ansii x)
       | App (App (Const "BinUnion", a), b) => "(" ^ term_to_ansii a ^ " u+ " ^ term_to_ansii b ^ ")"
       | App (App (Const "BinInter", a), b) => "(" ^ term_to_ansii a ^ " n* " ^ term_to_ansii b ^ ")"
       | App (App (Const "UPair", a), b) => "{" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ "}"
-      | App (App (Const "DunaevPair", a), b) => term_constant "DunaevPair" "(" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ term_constant "DunaevPair" ")"
-      | App (App (Const "Pair", a), b) => term_constant "Pair" "(" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ term_constant "Pair" ")"
       | App (App (Const c, a), b) => named_application c c (term_to_ansii a ^ ", " ^ term_to_ansii b)
       | App (Const c, x) => named_application c c (term_to_ansii x)
       | App (e1, e2) => application_delimiter "(" ^ term_to_ansii e1 ^ " " ^ term_to_ansii e2 ^ application_delimiter ")"
@@ -672,7 +684,7 @@ fun group_nbg_theorems thms =
 fun render_nbg_sections grouped =
   let
     fun render_one (sec_id, sec_title, sec_desc, rows) =
-      "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" sec_id] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 sec_title ^ "\n      " ^ htPA [htAttr "class" "section-desc"] sec_desc ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-entity"] ("NBG Formulas-as-Types Record (Vertical Field Table)") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ String.concat rows ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
+      "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" sec_id] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 sec_title ^ "\n      " ^ htPA [htAttr "class" "section-desc"] sec_desc ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-entity"] ("Record details") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ String.concat rows ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
   in
     String.concat (List.map render_one grouped)
   end;
@@ -785,7 +797,7 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
 fun outline2_pad (n: int) (s: string) : string =
   if String.size s >= n then s ^ " " else s ^ CharVector.tabulate (n - String.size s, fn _ => #" ");
 
-fun outline2_rows () : (string * string * string * DependentSyntax.Term * string) list =
+fun outline2_rows () =
   let
     fun recRow (th: VerifiedTheorems.TheoremRecord) =
       let
@@ -796,51 +808,40 @@ fun outline2_rows () : (string * string * string * DependentSyntax.Term * string
             | VerifiedTheorems.Axiomatic => "Axm"
       in
         ("NBG-" ^ pad3 (#id th), kind, #name th, #statement th,
-         if kind <> "Thm" then "" else
+         References.recordPage (#name th), if kind <> "Thm" then "" else
            case List.filter (fn n => VerifiedTheorems.postulateClass n = SOME "theorem")
                             (VerifiedTheorems.irreducibleAxiomsUsed th) of
              [] => "proof program"
            | names => "proof program assumes " ^ String.concatWith ", " names)
       end
-    fun number _ [] = []
-      | number i (x :: xs) = (i, x) :: number (i + 1) xs
-    fun postRow (i, (name, ty)) =
-      let
-        val cls = case VerifiedTheorems.postulateClass name of SOME c => c | NONE => "constant"
-        val kind = if cls = "MKTD axiom" then "Axm" else if cls = "constant" then "Con" else "Pst"
-      in
-        ("P." ^ Int.toString i, kind, name, ty,
-          if cls = "constant" then "" else if cls = "theorem" then "theorem assumed in MKTD2"
-          else cls)
-      end
+    fun postRow (d: References.declaration) =
+      let val kind = case #kind d of References.Constant => "Con"
+                   | References.Postulate => "Pst" | _ => "Axm"
+      in (#number d, kind, #name d, #statement d, #href d, #note d) end
   in
-    List.map recRow VerifiedTheorems.allTheorems @
-    List.map postRow (number 1 VerifiedTheorems.globalTheoremContext)
+    map recRow (#records index) @ map postRow (#declarations index)
   end;
 
 fun outline2_plain rows : string =
-  String.concat (List.map (fn (num, kind, name, st, note) =>
+  String.concat (List.map (fn (num, kind, name, st, _, note) =>
     outline2_pad 9 num ^ outline2_pad 4 kind ^ name ^ (if note = "" then "" else "   [" ^ note ^ "]") ^ "\n" ^
     "           " ^ term_to_unicode st ^ "\n") rows);
 
-(* Context symbols and checked records may use the same name. Keep their pages distinct. *)
-fun outline2_entry_page num name =
-  (if String.isPrefix "NBG-" num then "mktd2_record_" else "mktd2_context_") ^ name ^ ".html";
-
 fun outline2_html rows : string =
-  String.concat (List.map (fn (num, kind, name, st, note) =>
+  String.concat (List.map (fn (num, kind, name, st, href, note) =>
     (if String.isPrefix "NBG-" num
      then htAA [htAttr "class" "ol-num", htAttr "href" ("nbg_library.html#item-" ^ num)] num ^
           CharVector.tabulate (Int.max (1, 9 - String.size num), fn _ => #" ")
      else htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 num)) ^
     htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline2_pad 4 kind) ^
-    htAA [htAttr "class" "ol-name", htAttr "href" (outline2_entry_page num name)] (html_escape name) ^
+    htAA [htAttr "class" "ol-name", htAttr "href" href] (html_escape name) ^
     (if note = "" then "" else "   " ^ htSpanA [htAttr "class" "ol-side"] ("[" ^ html_escape note ^ "]")) ^ "\n" ^
     "           " ^ linked_term false (fn () => term_to_unicode st) ^ "\n") rows);
 
 fun write_both rel_path content =
   let
-    val _ = write_file (generated_out_dir ^ "/" ^ rel_path) content
+    val _ = write_file (generated_out_dir ^ "/" ^ rel_path)
+      (if String.isSuffix ".html" rel_path then theory_html InMKTD2 false content else content)
   in
     ()
   end;
@@ -880,14 +881,14 @@ val _ =
            "\n    " ^ htUlA [htAttr "class" "entry-index"]
              ("\n" ^ String.concat (List.map #2 (List.filter (fn (s, _) => s = sid) items)) ^ "    ") ^ "\n  ") ^ "\n")
       grouped)
-    val body_html = render_axiom_table_section () ^ index_html
+    val body_html = htP ("At generation time: " ^ stats_summary) ^ render_axiom_table_section () ^ index_html
 
     fun make_page (title_str, sub_str, body_html) =
-      htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/dependent_syntax.ML,\n                   set_theory_prover/program/dependent_eval.ML,\n                   set_theory_prover/program/dependent_typechecker.ML,\n                   set_theory_prover/program/verified_theorems.ML\n     Generator:    set_theory_prover/program/nbg_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle title_str ^ "\n  " ^ htScript ("\n    window.MathJax = {\n      tex: {\n        inlineMath: [['\\\\(', '\\\\)']],\n        displayMath: [['\\\\[', '\\\\]']],\n        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n      },\n      startup: { typeset: true }\n    };\n  ") ^ "\n  " ^ htScriptA [htAttr "id" "MathJax-script", htFlag "async", htAttr "src" "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"] "" ^ "\n  " ^ pages_css_link "" ^ "\n") ^ "\n" ^ htBodyA [htAttr "class" "mode-unicode hide-ansii"] ("\n  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ page_provenance_html {generator = "set_theory_prover/program/nbg_html_generator.ML", sources_html = htCode "verified_theorems.ML", rel_root = ""} ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" "../index.html"] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" entries_page] ("All Entries (1.01&ndash;5.02)") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "nbg_library.html"] "MKTD2" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "proofs.html"] ("Theorems &amp; Rules") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "symbols.html"] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "nbg_library.json"] ("NBG JSON DB") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "../repl.html"] ("Interactive REPL") ^ "\n      ") ^ "\n      " ^ htH1 title_str ^ "\n      " ^ htPA [htAttr "class" "subtitle"] (sub_str ^ htBr ^ htStrong ("Live Kernel Audit:") ^ " " ^ stats_summary) ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Visibility Controls (all 3 notations shown by default):") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-latex", htAttr "class" "toggle-btn", htAttr "onclick" "toggleFormatHide('latex')"] ("Hide LaTeX") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-unicode", htAttr "class" "toggle-btn", htAttr "onclick" "toggleFormatHide('unicode')"] ("Hide Unicode") ^ "\n          " ^ htButtonA [htAttr "id" "btn-hide-ansii", htAttr "class" "toggle-btn active", htAttr "onclick" "toggleFormatHide('ansii')"] ("Hide ASCII") ^ "\n        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htMain ("\n" ^ body_html ^ "  ") ^ "\n  " ^ htScript ("\n    function toggleFormatHide(fmt) {\n      var cls = 'hide-' + fmt;\n      var isHidden = document.body.classList.toggle(cls);\n      var btn = document.getElementById('btn-hide-' + fmt);\n      if (btn) btn.classList.toggle('active', isHidden);\n      if (!isHidden && fmt === 'latex' && window.MathJax && window.MathJax.typesetPromise) {\n        window.MathJax.typesetPromise();\n      }\n    }\n    function setFormatMode(mode) {\n      if (mode === 'latex' && window.MathJax && window.MathJax.typesetPromise) {\n        window.MathJax.typesetPromise();\n      }\n    }\n  ") ^ "\n") ^ "\n") ^ "\n"
+      htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/dependent_syntax.ML,\n                   set_theory_prover/program/dependent_eval.ML,\n                   set_theory_prover/program/dependent_typechecker.ML,\n                   set_theory_prover/program/verified_theorems.ML\n     Generator:    set_theory_prover/program/nbg_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle title_str ^ "\n  " ^ htScript ("\n    window.MathJax = {\n      tex: {\n        inlineMath: [['\\\\(', '\\\\)']],\n        displayMath: [['\\\\[', '\\\\]']],\n        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n      },\n      startup: { typeset: true }\n    };\n  ") ^ "\n  " ^ htScriptA [htAttr "id" "MathJax-script", htFlag "async", htAttr "src" "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"] "" ^ "\n  " ^ pages_css_link "" ^ "\n  " ^ formula_display_assets "" ^ "\n") ^ "\n" ^ htBodyA [htAttr "class" "mode-unicode hide-ansii"] ("\n  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ page_provenance_html {generator = "set_theory_prover/program/nbg_html_generator.ML", sources_html = htCode "verified_theorems.ML", rel_root = ""} ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" "../index.html"] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "outline_mktd2.html"] "MKTD2 Outline" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "nbg_library.html"] "MKTD2" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "assistant2.html"] "Reference index" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "symbols.html"] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "nbg_library.json"] ("NBG JSON DB") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "../repl.html"] ("Interactive REPL") ^ "\n      ") ^ "\n      " ^ htH1 title_str ^ "\n      " ^ htPA [htAttr "class" "subtitle"] ("MKTD2 &middot; " ^ sub_str) ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ formula_toggle_button ("latex", "Hide LaTeX", false) ^ "\n          " ^ formula_toggle_button ("unicode", "Hide Unicode", false) ^ "\n          " ^ formula_toggle_button ("ansii", "Hide ASCII", true) ^ "\n        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htMain ("\n" ^ body_html ^ "  ") ^ "\n") ^ "\n") ^ "\n"
 
     val nbg_html = make_page (
-      "Obelisk MKTD2-system Formulas-as-Types Library (MKTD2-theory)",
-      ("Generated directly from " ^ htCode "set_theory_prover/program/verified_theorems.ML" ^ " via " ^ htCode "nbg_html_generator.ML" ^ " for " ^ htStrong ("MKTD2-system / MKTD2-prover") ^ ". Each record in this catalog is checked by " ^ htCode "DependentTypeChecker.check" ^ " (" ^ htCode "program/dependent_typechecker.ML" ^ "); " ^ htCode ".nbg" ^ " surface files and " ^ htCode "VariantBridge" ^ " proof programs are checked by " ^ htCode "NBGCompiler.typeCheck" ^ " (" ^ htCode "program/nbg_compiler.ML" ^ "). Formulas are types: implications are function spaces, quantifiers are dependent products and sums (Pi, Sigma), and proofs are lambda-terms."),
+      "MKTD2 library",
+      ("Generated directly from " ^ htCode "set_theory_prover/program/verified_theorems.ML" ^ " via " ^ htCode "nbg_html_generator.ML" ^ " for " ^ htStrong "MKTD2" ^ ". Each record in this index is checked by " ^ htCode "DependentTypeChecker.check" ^ " (" ^ htCode "program/dependent_typechecker.ML" ^ "); " ^ htCode ".nbg" ^ " surface files and " ^ htCode "VariantBridge" ^ " proof programs are checked by " ^ htCode "NBGCompiler.typeCheck" ^ " (" ^ htCode "program/nbg_compiler.ML" ^ "). Formulas are types: implications are function spaces, quantifiers are dependent products and sums (Pi, Sigma), and proofs are lambda-terms."),
       body_html
     )
     val json_str =
@@ -910,13 +911,17 @@ val _ =
     val _ = (OS.FileSys.mkDir generated_out_dir handle _ => ())
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/data") handle _ => ())
     val md_str =
-      htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/dependent_syntax.ML,\n                   set_theory_prover/program/dependent_eval.ML,\n                   set_theory_prover/program/dependent_typechecker.ML,\n                   set_theory_prover/program/verified_theorems.ML\n     Generator:    set_theory_prover/program/nbg_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^ htCommentClose ^ "\n\n# Obelisk MKTD2-system Formulas-as-Types Library (MKTD2-theory)\n\nAgent-friendly Markdown edition generated directly from `set_theory_prover/program/verified_theorems.ML` via `nbg_html_generator.ML` for **MKTD2-system / MKTD2-prover (MKTD2-framework, MKTD2-theory)**.\n\n- **Live Kernel Audit:** " ^ stats_summary ^ "\n- **Machine-Readable JSON Database:** [nbg_library.json](nbg_library.json)\n- **MKTD1: all entries (Markdown):** [" ^ entries_stem ^ ".md](" ^ entries_stem ^ ".md)\n\n" ^ String.concat (List.map thm_to_markdown VerifiedTheorems.allTheorems)
+      htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/dependent_syntax.ML,\n                   set_theory_prover/program/dependent_eval.ML,\n                   set_theory_prover/program/dependent_typechecker.ML,\n                   set_theory_prover/program/verified_theorems.ML\n     Generator:    set_theory_prover/program/nbg_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^ htCommentClose ^ "\n\n# MKTD2 library\n\nAgent-friendly Markdown edition generated directly from `set_theory_prover/program/verified_theorems.ML` via `nbg_html_generator.ML` for **MKTD2**.\n\n- **At generation time:** " ^ stats_summary ^ "\n- **Machine-Readable JSON Database:** [nbg_library.json](nbg_library.json)\n- **MKTD1: all entries (Markdown):** [" ^ entries_stem ^ ".md](" ^ entries_stem ^ ".md)\n\n" ^ String.concat (List.map thm_to_markdown VerifiedTheorems.allTheorems)
     val plain_str =
       "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
       "# Source: set_theory_prover/program/verified_theorems.ML\n" ^
       "# Generator: set_theory_prover/program/nbg_html_generator.ML\n" ^
       "# Summary: " ^ stats_summary ^ "\n\n" ^
       String.concat (List.map thm_to_plain_text VerifiedTheorems.allTheorems)
+    val _ = write_both "assistant2.html" (make_page ("MKTD2", "Reference index",
+      htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
+        [("outline_mktd2.html", "Outline"), ("nbg_library.html", "Index entries"),
+         ("symbols/index.html", "Symbol index")]))))
     val _ = write_both "nbg_library.html" nbg_html
     val _ = List.app remove_generated retired_outputs
     val _ = write_both pages_css_file pages_css
@@ -932,9 +937,23 @@ val _ =
     fun write_record (th: VerifiedTheorems.TheoremRecord) =
       let val num = "NBG-" ^ pad3 (#id th)
           val name = #name th
-          val body = render_nbg_sections [("record", "Details", "", [render_nbg_row th])]
-      in write_both (outline2_entry_page num name)
-           (make_page (html_escape name, num ^ " &middot; " ^ back, body)) end
+          val body = render_nbg_sections [("record", "Details", "", [render_nbg_row th])] ^
+            (case References.lookup name of
+                 SOME {kind = References.RecordedAxiom, statement = ty, ...} => htH2 "Kernel declaration" ^ htPre
+                   (html_escape name ^ " : " ^ linked_term false (fn () => term_to_unicode ty))
+               | _ => "")
+          val kind = VerifiedTheorems.proofKind th
+          val label = case kind of VerifiedTheorems.Derived => "Theorem "
+                                 | VerifiedTheorems.Definitional => "Definition "
+                                 | VerifiedTheorems.Axiomatic => "Axiom "
+          val derived = kind = VerifiedTheorems.Derived
+          val proof = "mktd2_proof_" ^ name ^ ".html"
+          val _ = if derived then write_both proof (make_page ("Proof of " ^ html_escape name,
+            htAA [htAttr "href" (References.recordPage name)] "Theorem",
+            htH2 "Checked proof" ^ htPre (linked_term false (fn () => term_to_unicode (#proofProgram th))))) else ()
+      in write_both (References.recordPage name)
+           (make_page (label ^ html_escape name, num ^ " &middot; " ^ back, body ^
+             (if derived then htP (htAA [htAttr "href" proof] "Checked proof") else ""))) end
     fun context_evidence name =
       case List.find (fn (n, _) => n = name) VerifiedTheorems.eliminablePostulates of
         SOME (_, proof) =>
@@ -972,17 +991,38 @@ val _ =
                      [htAttr "href" "proofs/lem_omega_card_eq.html"] "MKTD1 kernel proof of the corresponding equality")
                   else "")
           end
-    fun write_context (num, _, name, statement, note) =
-      if String.isPrefix "NBG-" num then ()
-      else
-        let val classification = if note = "" then "constant" else note
-            val body = htPreA [htAttr "class" "outline"]
-              (linked_term false (fn () => term_to_unicode statement)) ^ context_evidence name
-        in write_both (outline2_entry_page num name)
-             (make_page (html_escape name, num ^ " &middot; " ^ html_escape classification ^
-                         " &middot; " ^ back, body)) end
-    val _ = List.app write_record VerifiedTheorems.allTheorems
-    val _ = List.app write_context o2rows
+    fun formula prefix t =
+      htDivA [htAttr "class" "formula-unicode"] (html_escape prefix ^ linked_term false (fn () => term_to_unicode t)) ^
+      htDivA [htAttr "class" "formula-latex"] ("\\(" ^ str_replace "_" "\\_" prefix ^ linked_term true (fn () => term_to_unicode t) ^ "\\)") ^
+      htDivA [htAttr "class" "formula-ansii"] (htCode (html_escape prefix ^ linked_term false (fn () => term_to_ansii t)))
+    fun declaration name ty = htH2 "Kernel declaration" ^ formula (name ^ " : ") ty
+    fun definition NONE = ""
+      | definition (SOME (th: VerifiedTheorems.TheoremRecord)) =
+          htH2 "Definition" ^ formula "" (#statement th) ^
+          htP (htAA [htAttr "href" (References.recordPage (#name th))] (#name th ^ " (checked proof)"))
+    fun evidence links =
+      let fun link (id, label) = htAA [htAttr "href" (References.recordPage id)] label
+      in case map link links of [] => "" | [one] => htP one | many => htUl (String.concat (map htLi many)) end
+    fun write_declaration (d: References.declaration) =
+      let val body = htSectionA [htAttr "class" "entries-section"]
+            ((if #explanation d = "" then "" else htP (html_escape (#explanation d))) ^ declaration (#name d) (#statement d) ^
+             definition (#definition d) ^ evidence (#related d) ^ context_evidence (#name d))
+      in write_both (#href d) (make_page (html_escape (#title d), #number d ^ " &middot; " ^ back, body)) end
+    fun write_notation {href, title, explanation, target, related} =
+      let val decl = case target of NONE => ""
+                | SOME name => htP (htAA [htAttr "href" (declaration_page name)] name)
+      in write_both href (make_page (title, "Notation", htSectionA [htAttr "class" "entries-section"]
+           (htP explanation ^ decl ^ evidence related))) end
+    fun index_list link_class entries = htUl (String.concat (map (fn (href, label) =>
+      htLi (htAA [htAttr "class" link_class, htAttr "href" href] (html_escape label))) entries))
+    val symbols = map (fn d => (#href d, #name d)) (#symbols index)
+    val notation = map (fn n => (#href n, #title n)) (#notation index)
+    val shared = map (fn stem => ("symbols/" ^ stem ^ ".html", stem)) (#shared index)
+    val _ = write_both (References.symbolPage "index") (make_page ("Symbol index", "MKTD2",
+      htH2 "Kernel symbols" ^ index_list "kernel-symbol" symbols ^ htH2 "Notation" ^ index_list "sym-link" (notation @ shared)))
+    val _ = List.app write_record (#records index)
+    val _ = List.app write_declaration (#declarationPages index)
+    val _ = List.app write_notation (#notation index)
     val _ = write_both (outline_mktd2_stem ^ ".txt")
               ("MKTD2 Outline\n\n" ^
                "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
@@ -1001,3 +1041,5 @@ val _ =
   in
     ()
   end;
+
+val _ = publish_pages "MKTD2" generated_out_dir;

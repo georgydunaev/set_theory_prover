@@ -147,13 +147,13 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   - `CardLessOrderAx` (`PCardLessOrderAx_prf`, `|A| ≺ |B|` iff `A ≺ B`), a theorem of MK with
     global choice that is currently assumed as an intentional primitive axiom (global choice
     itself is now `EpsChoiceAx`, so it can in principle be derived); it is in the axiom
-    footprint of `3.66` (`thm_ordinals_cardinal`), `3.69` (`thm_universal_class_is_universe` via
+    footprint of `3.66` (`thm_ordinals_cardinal`), `3.69` (`thm_universal_class_is_class_universe` via
     `v_universe_thm_proof`), and the `V` closure and universe-stage lemmas;
   - `IfTrueAx` / `IfFalseAx`, the two laws of the conditional `IF φ THEN A ELSE B FI`. Kept, but
     no proof uses them (D12, 2026-12-04): the core rule `IfDef` defines the class conditional as
     `{x | (φ ∧ x ∈ A) ∨ (¬φ ∧ x ∈ B)}`, and `types/conditional_from_comprehension.ML` derives
     both laws from it (`docs/models/mktd1_model.tex`, "Conditionals are eliminable");
-  - `VUniverseAx`, "V is a universe". It is a backup only: 3.69 is proved from the axioms above
+  - `VUniverseAx`, "V is a class-universe". It is a backup only: 3.69 is proved from the axioms above
     (`v_universe_thm_proof`), and no proof uses `VUniverseAx`.
 - **Unchecked postulates.** `KernelDefinitions.new_general_definition` emits a closed body as a
   theorem without any conservativity check, so it is an axiom in all but name. Only the names in
@@ -185,7 +185,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   These syntactic checks are not a general conservativity proof.
   The explicitly unchecked GeneralDef schemata above remain a separate mechanism.
 - **Predefined symbols.** A symbol mentioned by a primitive axiom (`set`, `⊆`, `=`, `𝒫`, `V`, `∅`,
-  `ω`, `{a, b}`, `⋃`, `|·|`, `≺`, `universe`) is predefined by the kernel, together with every
+  `ω`, `{a, b}`, `⋃`, `|·|`, `≺`, `class-universe`, `universe`) is predefined by the kernel, together with every
   definition its definition uses (TKT-8105). These definitions are registered in
   `06_definitions.ML` at kernel load time. They are part of the trusted theory, because they
   fix what the axioms mean. A later definition of the same head is refused ("already defined"),
@@ -443,8 +443,7 @@ all page, LaTeX and certificate generators (including the printers in `03_printe
 affect only what a reader sees), the JavaScript REPL, and every Python and shell tool.
 
 **Reading of the code (2026-12-04).** `Thm` is opaque outside `ThmWithPrf`; no other structure
-is ascribed `THM_KERNEL` (the legacy single-file prover `archive/DEPRECATED/demo_newchecker.ML` has its own
-`ThmWithPrf` but is not loaded by `newchecker/all.ML` or any build, and is not part of MKTD1-system), and `git grep` finds no `RunCall.unsafeCast` or `Unsafe.` in
+is ascribed `THM_KERNEL`, and `git grep` finds no `RunCall.unsafeCast` or `Unsafe.` in
 `program/`. The MKTD2 `definitionTable` is an immutable `val`; the kernel has no global context,
 so "extending the context" means passing a longer list to `check`, which is why the extended
 contexts above are part of the base for the results checked in them. Not excluded by this

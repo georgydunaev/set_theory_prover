@@ -659,7 +659,7 @@ struct
         end
     | TOK_IDENT s :: rest =>
         if s = "THEN" orelse s = "ELSE" orelse s = "FI"
-           orelse s = "set" orelse s = "proper" orelse s = "universe"
+           orelse s = "set" orelse s = "proper" orelse s = "universe" orelse s = "class-universe"
            orelse s = "singleton" orelse s = "family" orelse s = "function"
            orelse s = "class-function" orelse s = "injective" orelse s = "set-valued"
            orelse s = "concentrated" orelse s = "flat" orelse s = "transitive" then
@@ -758,6 +758,8 @@ struct
           (EInject (HPSet t1), rest2)
       | TOK_IDENT "proper" :: rest2 =>
           (EInject (HPProper t1), rest2)
+      | TOK_IDENT "class-universe" :: rest2 =>
+          (EInject (HPClassUniverse t1), rest2)
       | TOK_IDENT "universe" :: rest2 =>
           (EInject (HPUniverse t1), rest2)
       | TOK_IDENT "singleton" :: rest2 =>
@@ -897,6 +899,11 @@ struct
         let val (t, r1) = parseClassExpr rest in
           case r1 of TOK_RPAREN :: r2 => (EInject (HPProper t), r2)
                    | _ => raise AnsiiParseError "Expected ')' after ProperClass("
+        end
+    | TOK_IDENT "class-universe" :: TOK_LPAREN :: rest =>
+        let val (t, r1) = parseClassExpr rest in
+          case r1 of TOK_RPAREN :: r2 => (EInject (HPClassUniverse t), r2)
+                   | _ => raise AnsiiParseError "Expected ')' after class-universe("
         end
     | TOK_IDENT "universe" :: TOK_LPAREN :: rest =>
         let val (t, r1) = parseClassExpr rest in

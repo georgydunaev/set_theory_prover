@@ -27,7 +27,7 @@ ticket. This issue tracks all of them; open a separate issue when work on one it
   as an intended difference, or the operator reopens it.
 - D8 two size scales (`Small_Col`/`Huge_Col`, `Small_Obj`/`Large_Obj`): one.
 - D9 `PCheat_prf`, `PS1_prf`, `PHenkin_prf` are in `Prf_p`: move them to an untrusted layer. DONE 2026-12-03: removed from `Prf_p`; gate step 2d checks they do not compile.
-- M1 the definitions table is fixed in trusted source; `eval` rewrites `Pair` to `DunaevPair`.
+- M1 the definitions table is fixed in trusted source; `eval` rewrites `Pair` to `DOPair`.
 - M2 equality has no eliminator: adding J is a kernel term former, **operator approval needed**;
   paper preparation ASTRA-01.
 - M3 refinement types have formation only: remove, or add both rules.

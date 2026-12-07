@@ -130,7 +130,7 @@ struct
     | V1COmega                                (* \omega *)
     | V1CSingleton of V1ClassTerm             (* {a} *)
     | V1CUPair of V1ClassTerm * V1ClassTerm   (* {a, b} *)
-    | V1CDunaevPair of V1ClassTerm * V1ClassTerm (* [A, B]_D Dunaev tagged class pair *)
+    | V1CDOPair of V1ClassTerm * V1ClassTerm (* [A, B]_D Dunaev tagged class pair *)
     | V1CPr1 of V1ClassTerm                   (* pr1(P) *)
     | V1CPr2 of V1ClassTerm                   (* pr2(P) *)
     | V1CBinUnion of V1ClassTerm * V1ClassTerm
@@ -165,6 +165,7 @@ struct
     | V1FTight of V1ClassTerm                 (* Tight(U) *)
     | V1FCardLess of V1ClassTerm * V1ClassTerm(* (|A| < |B|) *)
     | V1FCardLessEq of V1ClassTerm * V1ClassTerm (* (|A| <= |B|) *)
+    | V1FClassUniverse of V1ClassTerm              (* (U class-universe) *)
     | V1FUniverse of V1ClassTerm              (* (U universe) *)
     | V1FFunc of V1ClassTerm * V1ClassTerm * V1ClassTerm
     | V1FInjective of V1ClassTerm * V1ClassTerm * V1ClassTerm
@@ -221,7 +222,7 @@ struct
     | V1COmega => "\\omega"
     | V1CSingleton a => "{" ^ v1ClassToString a ^ "}"
     | V1CUPair (a, b) => "{" ^ v1ClassToString a ^ ", " ^ v1ClassToString b ^ "}"
-    | V1CDunaevPair (a, b) => "[" ^ v1ClassToString a ^ ", " ^ v1ClassToString b ^ "]_D"
+    | V1CDOPair (a, b) => "[" ^ v1ClassToString a ^ ", " ^ v1ClassToString b ^ "]_D"
     | V1CPr1 p => "pr1(" ^ v1ClassToString p ^ ")"
     | V1CPr2 p => "pr2(" ^ v1ClassToString p ^ ")"
     | V1CBinUnion (a, b) => "(" ^ v1ClassToString a ^ " \\cup " ^ v1ClassToString b ^ ")"
@@ -256,6 +257,7 @@ struct
     | V1FTight x => "Tight(" ^ v1ClassToString x ^ ")"
     | V1FCardLess (a, b) => "(|" ^ v1ClassToString a ^ "| < |" ^ v1ClassToString b ^ "|)"
     | V1FCardLessEq (a, b) => "(|" ^ v1ClassToString a ^ "| <= |" ^ v1ClassToString b ^ "|)"
+    | V1FClassUniverse x => "(" ^ v1ClassToString x ^ " class-universe)"
     | V1FUniverse x => "(" ^ v1ClassToString x ^ " universe)"
     | V1FFunc (f, a, b) => "Func(" ^ v1ClassToString f ^ ", " ^ v1ClassToString a ^ ", " ^ v1ClassToString b ^ ")"
     | V1FInjective (f, a, b) => "Injective(" ^ v1ClassToString f ^ ", " ^ v1ClassToString a ^ ", " ^ v1ClassToString b ^ ")"
@@ -316,7 +318,7 @@ struct
     | (V1Ascii, V1COmega) => "omega"
     | (_, V1CSingleton a) => "{" ^ v1ClassToStrategy st a ^ "}"
     | (_, V1CUPair (a, b)) => "{" ^ v1ClassToStrategy st a ^ ", " ^ v1ClassToStrategy st b ^ "}"
-    | (_, V1CDunaevPair (a, b)) => "[" ^ v1ClassToStrategy st a ^ ", " ^ v1ClassToStrategy st b ^ "]_D"
+    | (_, V1CDOPair (a, b)) => "[" ^ v1ClassToStrategy st a ^ ", " ^ v1ClassToStrategy st b ^ "]_D"
     | (_, V1CPr1 p) => "pr1(" ^ v1ClassToStrategy st p ^ ")"
     | (_, V1CPr2 p) => "pr2(" ^ v1ClassToStrategy st p ^ ")"
     | (V1Latex, V1CBinUnion (a, b)) => "(" ^ v1ClassToStrategy st a ^ " \\cup " ^ v1ClassToStrategy st b ^ ")"
@@ -378,6 +380,7 @@ struct
     | (V1Latex, V1FCardLessEq (a, b)) => "(|" ^ v1ClassToStrategy st a ^ "| \\le |" ^ v1ClassToStrategy st b ^ "|)"
     | (V1Unicode, V1FCardLessEq (a, b)) => "(|" ^ v1ClassToStrategy st a ^ ("| " ^ gLessThanOrEqualTo ^ " |") ^ v1ClassToStrategy st b ^ "|)"
     | (V1Ascii, V1FCardLessEq (a, b)) => "(|" ^ v1ClassToStrategy st a ^ "| <= |" ^ v1ClassToStrategy st b ^ "|)"
+    | (_, V1FClassUniverse x) => "(" ^ v1ClassToStrategy st x ^ " class-universe)"
     | (_, V1FUniverse x) => "(" ^ v1ClassToStrategy st x ^ " universe)"
     | (_, V1FFunc (f, a, b)) => "Func(" ^ v1ClassToStrategy st f ^ ", " ^ v1ClassToStrategy st a ^ ", " ^ v1ClassToStrategy st b ^ ")"
     | (_, V1FInjective (f, a, b)) => "Injective(" ^ v1ClassToStrategy st f ^ ", " ^ v1ClassToStrategy st a ^ ", " ^ v1ClassToStrategy st b ^ ")"
@@ -431,7 +434,7 @@ struct
     | V1COmega => true
     | V1CSingleton a => isPredicativeTerm a
     | V1CUPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | V1CDunaevPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | V1CDOPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
     | V1CPr1 p => isPredicativeTerm p
     | V1CPr2 p => isPredicativeTerm p
     | V1CBinUnion (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
@@ -466,6 +469,7 @@ struct
     | V1FTight x => isPredicativeTerm x
     | V1FCardLess (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
     | V1FCardLessEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | V1FClassUniverse x => isPredicativeTerm x
     | V1FUniverse x => isPredicativeTerm x
     | V1FFunc (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
     | V1FInjective (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
@@ -501,6 +505,7 @@ struct
     | V1FTight x => isPredicativeTerm x
     | V1FCardLess (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
     | V1FCardLessEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | V1FClassUniverse x => isPredicativeTerm x
     | V1FUniverse x => isPredicativeTerm x
     | V1FFunc (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
     | V1FInjective (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
@@ -801,8 +806,8 @@ struct
     | CUniv => V1CUniv
     | CSingleton a => V1CSingleton (translateTermV2ToV1 a)
     | CUPair (a, b) => V1CUPair (translateTermV2ToV1 a, translateTermV2ToV1 b)
-    | COPair (a, b) => V1CDunaevPair (translateTermV2ToV1 a, translateTermV2ToV1 b)
-    | CDunaevPair (a, b) => V1CDunaevPair (translateTermV2ToV1 a, translateTermV2ToV1 b)
+    | COPair (a, b) => V1CDOPair (translateTermV2ToV1 a, translateTermV2ToV1 b)
+    | CDOPair (a, b) => V1CDOPair (translateTermV2ToV1 a, translateTermV2ToV1 b)
     | CPr1 p => V1CPr1 (translateTermV2ToV1 p)
     | CPr2 p => V1CPr2 (translateTermV2ToV1 p)
     | CBinUnion (a, b) => V1CBinUnion (translateTermV2ToV1 a, translateTermV2ToV1 b)
@@ -833,6 +838,7 @@ struct
     | TTight x => V1FTight (translateTermV2ToV1 x)
     | TCardLess (a, b) => V1FCardLess (translateTermV2ToV1 a, translateTermV2ToV1 b)
     | TCardLessEq (a, b) => V1FCardLessEq (translateTermV2ToV1 a, translateTermV2ToV1 b)
+    | TClassUniverse x => V1FClassUniverse (translateTermV2ToV1 x)
     | TUniverse x => V1FUniverse (translateTermV2ToV1 x)
     | TFunc (f, a, b) => V1FFunc (translateTermV2ToV1 f, translateTermV2ToV1 a, translateTermV2ToV1 b)
     | TInjective (f, a, b) => V1FInjective (translateTermV2ToV1 f, translateTermV2ToV1 a, translateTermV2ToV1 b)
@@ -916,7 +922,7 @@ struct
                               end
                         in
                           case splitPair 0 0 of
-                            SOME (l, r) => CDunaevPair (parseArg l, parseArg r)
+                            SOME (l, r) => CDOPair (parseArg l, parseArg r)
                           | NONE => FVar s
                         end
                       else if String.size s >= 9 andalso String.isPrefix "(" s andalso String.isSuffix ")" s andalso String.isSubstring " \\cap " s then
@@ -955,7 +961,7 @@ struct
     | V1COmega => COmega
     | V1CSingleton a => CSingleton (translateTermV1ToV2 a)
     | V1CUPair (a, b) => CUPair (translateTermV1ToV2 a, translateTermV1ToV2 b)
-    | V1CDunaevPair (a, b) => CDunaevPair (translateTermV1ToV2 a, translateTermV1ToV2 b)
+    | V1CDOPair (a, b) => CDOPair (translateTermV1ToV2 a, translateTermV1ToV2 b)
     | V1CPr1 p => CPr1 (translateTermV1ToV2 p)
     | V1CPr2 p => CPr2 (translateTermV1ToV2 p)
     | V1CBinUnion (a, b) => CBinUnion (translateTermV1ToV2 a, translateTermV1ToV2 b)
@@ -991,6 +997,7 @@ struct
     | V1FTight x => TTight (translateTermV1ToV2 x)
     | V1FCardLess (a, b) => TCardLess (translateTermV1ToV2 a, translateTermV1ToV2 b)
     | V1FCardLessEq (a, b) => TCardLessEq (translateTermV1ToV2 a, translateTermV1ToV2 b)
+    | V1FClassUniverse x => TClassUniverse (translateTermV1ToV2 x)
     | V1FUniverse x => TUniverse (translateTermV1ToV2 x)
     | V1FFunc (f, a, b) => TFunc (translateTermV1ToV2 f, translateTermV1ToV2 a, translateTermV1ToV2 b)
     | V1FInjective (f, a, b) => TInjective (translateTermV1ToV2 f, translateTermV1ToV2 a, translateTermV1ToV2 b)
@@ -1256,35 +1263,35 @@ struct
 
   (* Constructive Dunaev Tagged Pair Injectivity Proof Term:
      \forall A, B, C, D:Class. ([A, B]_D = [C, D]_D) -> ((A = C) /\ (B = D)) *)
-  val proofDunaevPairInjectivity : Expr =
+  val proofDOPairInjectivity : Expr =
     ETLam ("A", ClassSort,
       ETLam ("B", ClassSort,
         ETLam ("C", ClassSort,
           ETLam ("D", ClassSort,
-            ELam ("hEq", TEq (CDunaevPair (FVar "A", FVar "B"), CDunaevPair (FVar "C", FVar "D")),
+            ELam ("hEq", TEq (CDOPair (FVar "A", FVar "B"), CDOPair (FVar "C", FVar "D")),
               EPair (
                 ETrans (
-                  ESym (EFst (EAxDunaevPairProj (FVar "A", FVar "B"))),
+                  ESym (EFst (EAxDOPairProj (FVar "A", FVar "B"))),
                   ETrans (
                     ERewrite (
                       EVar "hEq",
                       "P",
-                      TEq (CPr1 (CDunaevPair (FVar "A", FVar "B")), CPr1 (FVar "P")),
-                      ERefl (CPr1 (CDunaevPair (FVar "A", FVar "B")))
+                      TEq (CPr1 (CDOPair (FVar "A", FVar "B")), CPr1 (FVar "P")),
+                      ERefl (CPr1 (CDOPair (FVar "A", FVar "B")))
                     ),
-                    EFst (EAxDunaevPairProj (FVar "C", FVar "D"))
+                    EFst (EAxDOPairProj (FVar "C", FVar "D"))
                   )
                 ),
                 ETrans (
-                  ESym (ESnd (EAxDunaevPairProj (FVar "A", FVar "B"))),
+                  ESym (ESnd (EAxDOPairProj (FVar "A", FVar "B"))),
                   ETrans (
                     ERewrite (
                       EVar "hEq",
                       "P",
-                      TEq (CPr2 (CDunaevPair (FVar "A", FVar "B")), CPr2 (FVar "P")),
-                      ERefl (CPr2 (CDunaevPair (FVar "A", FVar "B")))
+                      TEq (CPr2 (CDOPair (FVar "A", FVar "B")), CPr2 (FVar "P")),
+                      ERefl (CPr2 (CDOPair (FVar "A", FVar "B")))
                     ),
-                    ESnd (EAxDunaevPairProj (FVar "C", FVar "D"))
+                    ESnd (EAxDOPairProj (FVar "C", FVar "D"))
                   )
                 )
               )
@@ -1357,7 +1364,7 @@ struct
                 TPi ("l", ClassSort,
                   TArrow (TIn (FVar "a", FVar "A"),
                     TArrow (TIn (FVar "l", FVar "L"),
-                      TIn (CDunaevPair (FVar "a", FVar "l"), FVar "L"))))),
+                      TIn (CDOPair (FVar "a", FVar "l"), FVar "L"))))),
               ELam ("hPair", TProd (TIn (FVar "x", FVar "A"), TIn (FVar "xs", FVar "L")),
                 EApp (EApp (ETApp (ETApp (EVar "hStep", FVar "x"), FVar "xs"), EFst (EVar "hPair")), ESnd (EVar "hPair"))))))))
 
@@ -1406,35 +1413,35 @@ struct
   (* Dunaev Tagged Ordered Pair Simultaneous Coordinate Equality (Ticket 694, thm_109):
      forall (a:Class) (b:Class) (c:Class) (d:Class),
        ([a, b]_D = [c, d]_D) -> ((a = c) /\ (b = d)) *)
-  val proofDunaevPairFstSndEq : Expr =
+  val proofDOPairFstSndEq : Expr =
     ETLam ("a", ClassSort,
       ETLam ("b", ClassSort,
         ETLam ("c", ClassSort,
           ETLam ("d", ClassSort,
-            ELam ("hEq", TEq (CDunaevPair (FVar "a", FVar "b"), CDunaevPair (FVar "c", FVar "d")),
+            ELam ("hEq", TEq (CDOPair (FVar "a", FVar "b"), CDOPair (FVar "c", FVar "d")),
               EPair (
                 ETrans (
-                  ESym (EFst (EAxDunaevPairProj (FVar "a", FVar "b"))),
+                  ESym (EFst (EAxDOPairProj (FVar "a", FVar "b"))),
                   ETrans (
                     ERewrite (
                       EVar "hEq",
                       "P",
-                      TEq (CPr1 (CDunaevPair (FVar "a", FVar "b")), CPr1 (FVar "P")),
-                      ERefl (CPr1 (CDunaevPair (FVar "a", FVar "b")))
+                      TEq (CPr1 (CDOPair (FVar "a", FVar "b")), CPr1 (FVar "P")),
+                      ERefl (CPr1 (CDOPair (FVar "a", FVar "b")))
                     ),
-                    EFst (EAxDunaevPairProj (FVar "c", FVar "d"))
+                    EFst (EAxDOPairProj (FVar "c", FVar "d"))
                   )
                 ),
                 ETrans (
-                  ESym (ESnd (EAxDunaevPairProj (FVar "a", FVar "b"))),
+                  ESym (ESnd (EAxDOPairProj (FVar "a", FVar "b"))),
                   ETrans (
                     ERewrite (
                       EVar "hEq",
                       "P",
-                      TEq (CPr2 (CDunaevPair (FVar "a", FVar "b")), CPr2 (FVar "P")),
-                      ERefl (CPr2 (CDunaevPair (FVar "a", FVar "b")))
+                      TEq (CPr2 (CDOPair (FVar "a", FVar "b")), CPr2 (FVar "P")),
+                      ERefl (CPr2 (CDOPair (FVar "a", FVar "b")))
                     ),
-                    ESnd (EAxDunaevPairProj (FVar "c", FVar "d"))
+                    ESnd (EAxDOPairProj (FVar "c", FVar "d"))
                   )
                 )
               ))))))
@@ -1525,9 +1532,9 @@ struct
               ETLam ("v", ClassSort,
                 ETLam ("w", ClassSort,
                   let
-                    val xuR = TIn (CDunaevPair (FVar "x", FVar "u"), FVar "R")
-                    val uvS = TIn (CDunaevPair (FVar "u", FVar "v"), FVar "S")
-                    val vwT = TIn (CDunaevPair (FVar "v", FVar "w"), FVar "T")
+                    val xuR = TIn (CDOPair (FVar "x", FVar "u"), FVar "R")
+                    val uvS = TIn (CDOPair (FVar "u", FVar "v"), FVar "S")
+                    val vwT = TIn (CDOPair (FVar "v", FVar "w"), FVar "T")
                   in
                     ELam ("hComp", TProd (TProd (xuR, uvS), vwT),
                       EPair (EFst (EFst (EVar "hComp")),
@@ -1544,7 +1551,7 @@ struct
               TPi ("X", ClassSort,
                 TPi ("Y", ClassSort,
                   TArrow (TProd (TIn (FVar "X", FVar "U"), TIn (FVar "Y", FVar "U")),
-                          TIn (CDunaevPair (FVar "X", FVar "Y"), FVar "U"))))
+                          TIn (CDOPair (FVar "X", FVar "Y"), FVar "U"))))
           in
             ELam ("hUniv", TProd (powCl, pairCl),
               ELam ("hAB", TProd (TIn (FVar "A", FVar "U"), TIn (FVar "B", FVar "U")),
@@ -1566,7 +1573,7 @@ struct
       ETLam ("x", ClassSort,
         ETLam ("p", ClassSort,
           let
-            val cp = CDunaevPair (FVar "x", FVar "p")
+            val cp = CDOPair (FVar "x", FVar "p")
           in
             EPair (
               ERefl cp,
@@ -1582,7 +1589,7 @@ struct
     ETLam ("F", ClassSort,
       ETLam ("a", ClassSort,
         let
-          val fp = TIn (CDunaevPair (FVar "a", FVar "a"), FVar "F")
+          val fp = TIn (CDOPair (FVar "a", FVar "a"), FVar "F")
           val eqA = TEq (FVar "a", FVar "a")
         in
           ELam ("hFix", TProd (fp, eqA),
@@ -1616,7 +1623,7 @@ struct
         ETLam ("p", ClassSort,
           ETLam ("b", ClassSort,
             let
-              val upInB = TIn (CDunaevPair (FVar "u", FVar "p"), FVar "b")
+              val upInB = TIn (CDOPair (FVar "u", FVar "p"), FVar "b")
               val eqUV = TEq (FVar "u", FVar "v")
             in
               ELam ("hBval", TProd (upInB, eqUV),
@@ -1642,8 +1649,8 @@ struct
         ETLam ("x", ClassSort,
           ETLam ("y", ClassSort,
             let
-              val dpF = TIn (CDunaevPair (FVar "x", FVar "y"), FVar "F")
-              val dpB = TIn (CDunaevPair (FVar "x", FVar "y"), FVar "B")
+              val dpF = TIn (CDOPair (FVar "x", FVar "y"), FVar "F")
+              val dpB = TIn (CDOPair (FVar "x", FVar "y"), FVar "B")
               val xB = TIn (FVar "x", FVar "B")
             in
               ELam ("hFam", TProd (TArrow (dpF, dpB), TProd (xB, dpF)),
@@ -1698,9 +1705,9 @@ struct
           val sat =
             TPi ("x", ClassSort,
               TPi ("y", ClassSort,
-                TArrow (TProd (TIn (FVar "x", FVar "A"), TIn (CDunaevPair (FVar "x", FVar "y"), FVar "R")),
+                TArrow (TProd (TIn (FVar "x", FVar "A"), TIn (CDOPair (FVar "x", FVar "y"), FVar "R")),
                         TIn (FVar "y", FVar "A"))))
-          val reflR = TPi ("x", ClassSort, TIn (CDunaevPair (FVar "x", FVar "x"), FVar "R"))
+          val reflR = TPi ("x", ClassSort, TIn (CDOPair (FVar "x", FVar "x"), FVar "R"))
         in
           ELam ("hSatRefl", TProd (sat, reflR),
             ETLam ("x", ClassSort,
@@ -1738,7 +1745,7 @@ struct
       ETLam ("x", ClassSort,
         let
           val xU = TIn (FVar "x", FVar "U")
-          val idPair = TIn (CDunaevPair (FVar "x", Fn ("IdMor", [FVar "x"])), FVar "U")
+          val idPair = TIn (CDOPair (FVar "x", Fn ("IdMor", [FVar "x"])), FVar "U")
           val uxU = TIn (CUnion (FVar "x"), FVar "U")
         in
           ELam ("h", TProd (TArrow (xU, idPair), TArrow (idPair, uxU)),
@@ -1845,8 +1852,8 @@ struct
       ("empty_subset_every_class", NBG_Predicative, proofEmptySetSubclass),
       ("universal_class_char", NBG_Predicative, proofUniversalClassChar),
       ("cantor_diagonal", NBG_Predicative, proofCantorDiagonal),
-      ("dunaev_pair_proj", NBG_Predicative, proofDunaevPairProjections),
-      ("dunaev_pair_injective", NBG_Predicative, proofDunaevPairInjectivity),
+      ("dunaev_pair_proj", NBG_Predicative, proofDOPairProjections),
+      ("dunaev_pair_injective", NBG_Predicative, proofDOPairInjectivity),
       ("bin_inter_comm", NBG_Predicative, proofBinInterComm),
       ("bin_union_comm", NBG_Predicative, proofBinUnionComm),
       ("eq_sym", NBG_Predicative, proofEqSym),
@@ -1867,7 +1874,7 @@ struct
       ("tight_universe_indexed_union", MK_Impredicative, proofTightUniverseIndexedUnion),
       ("inter_assoc", NBG_Predicative, proofInterAssoc),
       ("union_distrib_inter", NBG_Predicative, proofUnionDistribInter),
-      ("dunaev_pair_fst_snd_eq", NBG_Predicative, proofDunaevPairFstSndEq),
+      ("dunaev_pair_fst_snd_eq", NBG_Predicative, proofDOPairFstSndEq),
       ("cantor_no_surjection_power", NBG_Predicative, proofCantorNoSurjectionPower),
       ("ord_succ_trans", MK_Impredicative, proofOrdSuccTrans),
       ("knaster_tarski_post_fixed", MK_Impredicative, proofKnasterTarskiPostFixed),
@@ -2043,10 +2050,10 @@ struct
               )
             )
           )
-      | ("def_grothendieck_universe", [u]) =>
+      | ("def_class_universe", [u]) =>
           V1FForall (u, V1TyClass,
             V1FIff (
-              V1FUniverse (V1CVar u),
+              V1FClassUniverse (V1CVar u),
               V1FAnd (
                 V1FTrans (V1CVar u),
                 V1FAnd (
@@ -2065,6 +2072,9 @@ struct
               )
             )
           )
+      | ("def_universe", [u]) =>
+          V1FForall (u, V1TyClass, V1FIff (V1FUniverse (V1CVar u),
+            V1FAnd (V1FClassUniverse (V1CVar u), V1FSet (V1CVar u))))
       | ("def_ord_succ", [a]) =>
           V1FForall (a, V1TyClass,
             V1FEq (
@@ -2092,7 +2102,7 @@ struct
                 V1FForall (a, V1TyClass,
                   V1FImp (
                     V1FOrd (V1CVar a),
-                    V1FIn (V1CDunaevPair (V1CVar a, V1CSucc (V1CVar a)), V1CVar f)
+                    V1FIn (V1CDOPair (V1CVar a, V1CSucc (V1CVar a)), V1CVar f)
                   )
                 ),
                 V1FAnd (
@@ -2115,8 +2125,8 @@ struct
           V1FForall (f, V1TyClass,
             V1FForall (a, V1TyClass,
               V1FIff (
-                V1FAnd (V1FOrd (V1CVar a), V1FIn (V1CDunaevPair (V1CVar a, V1CVar a), V1CVar f)),
-                V1FAnd (V1FIn (V1CVar a, V1COn), V1FIn (V1CDunaevPair (V1CVar a, V1CVar a), V1CVar f))
+                V1FAnd (V1FOrd (V1CVar a), V1FIn (V1CDOPair (V1CVar a, V1CVar a), V1CVar f)),
+                V1FAnd (V1FIn (V1CVar a, V1COn), V1FIn (V1CDOPair (V1CVar a, V1CVar a), V1CVar f))
               )
             )
           )
@@ -2129,7 +2139,7 @@ struct
                   V1FOrd (V1CVar b),
                   V1FExists (a, V1TyClass,
                     V1FAnd (
-                      V1FAnd (V1FOrd (V1CVar a), V1FIn (V1CDunaevPair (V1CVar a, V1CVar a), V1CVar f)),
+                      V1FAnd (V1FOrd (V1CVar a), V1FIn (V1CDOPair (V1CVar a, V1CVar a), V1CVar f)),
                       V1FOr (V1FIn (V1CVar b, V1CVar a), V1FEq (V1CVar b, V1CVar a))
                     )
                   )
@@ -2143,7 +2153,7 @@ struct
               V1FForall (a, V1TyClass,
                 V1FImp (
                   V1FOrd (V1CVar a),
-                  V1FIn (V1CDunaevPair (V1CDunaevPair (V1CVar a, V1CEmpty), V1CVar a), V1CVar p)
+                  V1FIn (V1CDOPair (V1CDOPair (V1CVar a, V1CEmpty), V1CVar a), V1CVar p)
                 )
               ),
               V1FAnd (
@@ -2170,7 +2180,7 @@ struct
                 V1FForall (a, V1TyClass,
                   V1FImp (
                     V1FOrd (V1CVar a),
-                    V1FIn (V1CDunaevPair (V1CDunaevPair (V1CVar a, V1CEmpty), V1CEmpty), V1CVar m)
+                    V1FIn (V1CDOPair (V1CDOPair (V1CVar a, V1CEmpty), V1CEmpty), V1CVar m)
                   )
                 ),
                 V1FForall (b, V1TyClass,
@@ -2193,7 +2203,7 @@ struct
                 V1FForall (a, V1TyClass,
                   V1FImp (
                     V1FOrd (V1CVar a),
-                    V1FIn (V1CDunaevPair (V1CDunaevPair (V1CVar a, V1CEmpty), V1CSucc V1CEmpty), V1CVar f)
+                    V1FIn (V1CDOPair (V1CDOPair (V1CVar a, V1CEmpty), V1CSucc V1CEmpty), V1CVar f)
                   )
                 ),
                 V1FForall (b, V1TyClass,
@@ -2317,18 +2327,18 @@ struct
       | ("def_von_neumann_stage_laws", [g, a, b]) =>
           V1FForall (g, V1TyClass,
             V1FAnd (
-              V1FIn (V1CDunaevPair (V1CEmpty, V1CEmpty), V1CVar g),
+              V1FIn (V1CDOPair (V1CEmpty, V1CEmpty), V1CVar g),
               V1FAnd (
                 V1FForall (a, V1TyClass,
                   V1FImp (
                     V1FIn (V1CVar a, V1COn),
-                    V1FIn (V1CDunaevPair (V1CSucc (V1CVar a), V1CPower (V1CVar a)), V1CVar g)
+                    V1FIn (V1CDOPair (V1CSucc (V1CVar a), V1CPower (V1CVar a)), V1CVar g)
                   )
                 ),
                 V1FForall (b, V1TyClass,
                   V1FImp (
                     V1FIn (V1CVar b, V1COn),
-                    V1FIn (V1CDunaevPair (V1CVar b, V1CUnion (V1CVar b)), V1CVar g)
+                    V1FIn (V1CDOPair (V1CVar b, V1CUnion (V1CVar b)), V1CVar g)
                   )
                 )
               )
@@ -2373,7 +2383,7 @@ struct
                   V1FForall (x, V1TyClass,
                     V1FImp (
                       V1FAnd (V1FIn (V1CVar b, V1COn), V1FEq (V1CVar x, V1CBinInter (V1CVar g_fn, V1CVar b))),
-                      V1FIn (V1CDunaevPair (V1CVar b, V1CVar x), V1CVar g_op)
+                      V1FIn (V1CDOPair (V1CVar b, V1CVar x), V1CVar g_op)
                     )
                   )
                 )
@@ -2493,9 +2503,9 @@ struct
       mkDefinitionalIffProof "U" lhs rhs
     end
 
-  val proofDefGrothendieckUniverse : Expr =
+  val proofDefClassUniverse : Expr =
     let
-      val lhs = TUniverse (FVar "U")
+      val lhs = TClassUniverse (FVar "U")
       val rhs =
         TProd (
           TTrans (FVar "U"),
@@ -2517,7 +2527,7 @@ struct
       mkDefinitionalIffProof "U" lhs rhs
     end
 
-  (* MKTD2-system proofs of the components of thm_universal_class_is_universe (3.69: V universe) *)
+  (* MKTD2-system proofs of the components of thm_universal_class_is_class_universe (3.69: V class-universe) *)
   val proofUnivIsTransitive : Expr =
     let
       val rawSub =
@@ -2585,8 +2595,8 @@ struct
   val _ = registerAxiom ("pst_univ_hereditary", THereditary CUniv)
   val _ = registerAxiom ("pst_univ_tight", TTight CUniv)
 
-  (* Theorem 3.69 (thm_universal_class_is_universe): (V universe) *)
-  val proofUniversalClassIsUniverse : Expr =
+  (* Theorem 3.69 (thm_universal_class_is_class_universe): (V class-universe) *)
+  val proofUniversalClassIsClassUniverse : Expr =
     let
       val sixConjuncts =
         EPair (
@@ -2606,7 +2616,7 @@ struct
           )
         )
     in
-      EFold (sixConjuncts, TUniverse CUniv)
+      EFold (sixConjuncts, TClassUniverse CUniv)
     end
 
   (* Translate an opaque PKernelDef_prf certificate into a MKTD1 7-Part Anatomy *)
@@ -2640,8 +2650,11 @@ struct
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_powerful_class", ["U", "B"])) (SOME proofDefPowerfulClass),
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_pairful_class", ["U", "A", "B"])) (SOME proofDefPairfulClass),
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_tight_class", ["U", "B"])) (SOME proofDefTightClass),
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_grothendieck_universe", ["U"])) (SOME proofDefGrothendieckUniverse),
-      translateExprV2ToV1Anatomy "universal_class_is_universe" MK_Impredicative [] proofUniversalClassIsUniverse
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_class_universe", ["U"])) (SOME proofDefClassUniverse),
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_universe", ["U"]))
+        (SOME (mkDefinitionalIffProof "U" (TUniverse (FVar "U"))
+          (TProd (TClassUniverse (FVar "U"), TSet (FVar "U"))))),
+      translateExprV2ToV1Anatomy "universal_class_is_class_universe" MK_Impredicative [] proofUniversalClassIsClassUniverse
     ]
 
   fun verifyUniverseBridge () : (int * int * bool) =
@@ -2715,7 +2728,7 @@ struct
         TSigma ("u", ClassSort,
           TSigma ("v", ClassSort,
             TProd (
-              TEq (FVar "z", CDunaevPair (FVar "u", FVar "v")),
+              TEq (FVar "z", CDOPair (FVar "u", FVar "v")),
               TProd (TIn (FVar "u", FVar "DomB"), TIn (FVar "v", FVar "Bx"))
             )))
       val sigClass = CKappa ("z", body)
@@ -2724,8 +2737,8 @@ struct
         ETLam ("Bx", ClassSort,
           ETLam ("x", ClassSort,
             ETLam ("y", ClassSort,
-              ELam ("hMem", TIn (CDunaevPair (FVar "x", FVar "y"), sigClass),
-                ESnd (EApp (EFst (EAxCompr ("z", body, CDunaevPair (FVar "x", FVar "y"))), EVar "hMem")))))))
+              ELam ("hMem", TIn (CDOPair (FVar "x", FVar "y"), sigClass),
+                ESnd (EApp (EFst (EAxCompr ("z", body, CDOPair (FVar "x", FVar "y"))), EVar "hMem")))))))
     end
 
   val proofReducedVarSubstHitAndMiss : Expr =

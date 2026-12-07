@@ -11,7 +11,7 @@
 \newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/generated/#1}{#2}}
 \newcommand{\proofctor}[1]{\modellink{proofs/rule_P#1_prf.html}{\mathsf{#1}}}
 \newcommand{\proofaxiom}[1]{\modellink{proofs/rule_PA#1_prf.html}{A_{#1}}}
-\newcommand{\catalogentry}[1]{\modellink{mktd1_entries.html\#item-#1}{#1}}
+\newcommand{\indexentry}[1]{\modellink{mktd1_entries.html\#item-#1}{#1}}
 \newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
 
 \newtheorem{definition}{Definition}
@@ -225,28 +225,28 @@ $\proofaxiom{13}=\top$) and $\proofaxiom{0}$, the domain of classes is not empty
 \subsection{Axioms of the base theory $\T$}\label{sec:axioms}
 The following axioms hold in $\T$ (and therefore in $\F$, Section~\ref{sec:reflection}). The
 first group is the \emph{core} of MKTD: Morse--Kelley class theory with global choice and Tarski's
-axiom. Numbers are entry numbers of the catalogue.
+axiom. Numbers are entry numbers of the index.
 \begin{center}\small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}@{}}
 \toprule
 axiom & statement\\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Core}}\\
-comprehension (\catalogentry{3.01}) & $t\in\{x\mid\varphi\}\leftrightarrow t\set\wedge\varphi[t/x]$, $\varphi$ object-level (impredicative)\\
-extensionality (\catalogentry{3.08}, \catalogentry{3.09}) & equal classes have the same elements and belong to the same classes; $=$ is defined by $\subseteq$ both ways\\
-heredity (\catalogentry{3.12}) & a subclass of a set is a set\\
-power set (\catalogentry{3.13}) & $X\set\to\mathcal P(X)\set$\\
-$\in$-induction (\catalogentry{3.14}) & $\mathcal P(K)\subseteq K\to V\subseteq K$\\
-limitation of size (\catalogentry{3.43}) & $X\in V\leftrightarrow |X|\prec|V|$\\
+comprehension (\indexentry{3.01}) & $t\in\{x\mid\varphi\}\leftrightarrow t\set\wedge\varphi[t/x]$, $\varphi$ object-level (impredicative)\\
+extensionality (\indexentry{3.08}, \indexentry{3.09}) & equal classes have the same elements and belong to the same classes; $=$ is defined by $\subseteq$ both ways\\
+heredity (\indexentry{3.12}) & a subclass of a set is a set\\
+power set (\indexentry{3.13}) & $X\set\to\mathcal P(X)\set$\\
+$\in$-induction (\indexentry{3.14}) & $\mathcal P(K)\subseteq K\to V\subseteq K$\\
+limitation of size (\indexentry{3.43}) & $X\in V\leftrightarrow |X|\prec|V|$\\
 pairing & $a\set\wedge b\set\to\{a,b\}\set$\\
-infinity (\catalogentry{3.57}) & $\omega\set$\\
-Tarski's axiom (\catalogentry{3.70}) & every set is an element of a set-sized universe\\
-global choice (\catalogentry{3.119}) & $\exists(x{:}\Class)\,(x\set\wedge\varphi)\to\varepsilon x.\varphi\in\{x\mid\varphi\}$, $\varphi$ object-level\\
+infinity (\indexentry{3.57}) & $\omega\set$\\
+Tarski's axiom (\indexentry{3.70}) & every set is an element of a set-sized universe\\
+global choice (\indexentry{3.119}) & $\exists(x{:}\Class)\,(x\set\wedge\varphi)\to\varepsilon x.\varphi\in\{x\mid\varphi\}$, $\varphi$ object-level\\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Further primitives (extensions; each to be derived or justified)}}\\
 cardinal order & $|A|\prec|B|\leftrightarrow A\prec B$ (a theorem of the core, assumed for now)\\
-$V$ is a universe & proved as \catalogentry{3.69}; kept as a backup axiom, used by no proof\\
-union & $x\set\to\bigcup x\set$: proved as \catalogentry{3.100} from Tarski's axiom and heredity; kept, used by no proof\\
+$V$ is a universe & proved as \indexentry{3.69}; kept as a backup axiom, used by no proof\\
+union & $x\set\to\bigcup x\set$: proved as \indexentry{3.100} from Tarski's axiom and heredity; kept, used by no proof\\
 $\sigma$, $\zeta$ & the substitution and let axioms of Section~1.3 (eliminable notation)\\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Definitions (counted as core; conservative, Section~\ref{sec:conservativity})}}\\
@@ -268,12 +268,12 @@ $\varphi[t/x]$; the $x$ of $\varphi$ is bound by the binder of $x$ at that place
 variable of $\varphi$ may be captured (the auxiliary bound variables of $\delta$ are renamed
 instead). One rule, $\proofctor{BinderDef}$, gives every instance. Each definition is meant to be
 conservative, because replacing $Bx.\varphi$ by $\delta_B[\varphi/P]$ from the inside out removes $B$. The definitions
-of the catalogue are
+of the index are
 \begin{align*}
 \exists^{\le1}x.P&\leftrightarrow\forall x\,\forall y\,((P\wedge P[y/x])\to x=y)
  &&(\mathsf{def_at_most_one})\\
 \exists!x.P&\leftrightarrow\exists x.P\wedge\exists^{\le1}x.P &&(\mathsf{def_exists_unique})\\
-\iota x.P&=\{z\mid\exists!x.P\wedge\exists x\,(P\wedge z\in x)\} &&(\mathsf{def_description},\ \catalogentry{3.121})
+\iota x.P&=\{z\mid\exists!x.P\wedge\exists x\,(P\wedge z\in x)\} &&(\mathsf{def_description},\ \indexentry{3.121})
 \end{align*}
 The last is Quine's definition: if exactly one class satisfies $\varphi$, then $\iota x.\varphi$
 is that class (also when it is a proper class), otherwise it is $\emptyset$; it does not use
@@ -300,9 +300,9 @@ renamed away. So on object-level statements the conditional adds nothing to the 
 quotation the conditional is a node of syntax and is not replaced; its value under $\mathsf{eval}$
 is given by the clause: $\mathsf{if}\ \varphi\ \mathsf{then}\ e\ \mathsf{else}\ e'$ denotes the
 value of $e$ when $\varphi$ is true and the value of $e'$ otherwise, and $c(\varphi,A,B)$ has the
-same value. The conditionals over types, \catalogentry{3.23} and \catalogentry{3.24}, are instances: a type is a class and
-$\mathsf{Bool}=\{\top,\bot\}$, so \catalogentry{3.23} is the pair of laws for $\varphi=\top$ and $\varphi=\bot$, and
-\catalogentry{3.24} says that $\mathsf{if}\ \top\ \mathsf{then}\ x\ \mathsf{else}\ y\in\mathsf{if}\ \top\
+same value. The conditionals over types, \indexentry{3.23} and \indexentry{3.24}, are instances: a type is a class and
+$\mathsf{Bool}=\{\top,\bot\}$, so \indexentry{3.23} is the pair of laws for $\varphi=\top$ and $\varphi=\bot$, and
+\indexentry{3.24} says that $\mathsf{if}\ \top\ \mathsf{then}\ x\ \mathsf{else}\ y\in\mathsf{if}\ \top\
 \mathsf{then}\ X\ \mathsf{else}\ Y$ when $x\in X$, and likewise for $\bot$ (kernel proofs since
 2026-12-05, \sourcefile{program/types/type_conditionals.ML}{types/type\_conditionals.ML}).
 
@@ -317,8 +317,8 @@ $\proofctor{IfDef}$, like every definition, adds nothing new is the general argu
 definitions, Section~\ref{sec:conservativity}.
 
 Some statements are postulated without a kernel derivation and are marked so on every entry that
-depends on them: the reflective schemata \catalogentry{4.01}--\catalogentry{4.06}, the reflective conditional schema \catalogentry{3.22}, and the theorems
-of L\"ob (\catalogentry{5.01}) and G\"odel (\catalogentry{5.02}).
+depends on them: the reflective schemata \indexentry{4.01}--\indexentry{4.06}, the reflective conditional schema \indexentry{3.22}, and the theorems
+of L\"ob (\indexentry{5.01}) and G\"odel (\indexentry{5.02}).
 
 \subsection{Reflection}\label{sec:reflection}
 $\T$ is recursively axiomatised and incomplete; $\F$ is complete and not recursively axiomatised.
@@ -332,7 +332,7 @@ to $\F$:
 \inferrule{(\F,[\,]\vdash\Holds(S))}{S}\ \proofctor{Credo}
 \end{mathpar}
 $\mathsf{Ext}$ says that $\F$ extends $\T$. $\proofctor{Omnis}$ records a derivation as a theorem of
-$\F$ about it; $\proofctor{Credo}$ (\catalogentry{3.72}) is its converse. No axiom is stated in $\W$ or $\E$: there
+$\F$ about it; $\proofctor{Credo}$ (\indexentry{3.72}) is its converse. No axiom is stated in $\W$ or $\E$: there
 only the logical and structural rules apply.
 
 \subsection{Dual pairs}
@@ -554,31 +554,31 @@ statements. (ii) Replacing every node $\Holds(\T,\cdot)$ by $\top$ commutes with
 because the replacement does not look at the argument; so it maps $\T$-derivations to
 $\T$-derivations, and leaves object-level formulas unchanged.
 \begin{itemize}[nosep]
-\item \catalogentry{4.01} (instantiation) and \catalogentry{4.02} (generalisation) hold for $\W\in\{\T,\F\}$: for $\F$ by the
+\item \indexentry{4.01} (instantiation) and \indexentry{4.02} (generalisation) hold for $\W\in\{\T,\F\}$: for $\F$ by the
  substitution lemma and the eigenvariable argument, for $\T$ because $\proofctor{ForaL}$ with
  $\sigma$, and $\proofctor{ForaR}$ under the stated freshness condition, derive the instances (the
  formula variable ranges over object-level trees by R).
-\item \catalogentry{4.03} (co-necessitation) holds under R, by the clause for $\Holds(\F,\cdot)$: by the reading
+\item \indexentry{4.03} (co-necessitation) holds under R, by the clause for $\Holds(\F,\cdot)$: by the reading
  of quotation above, $\Gamma$ and $\varphi$ inside the quotation of the antecedent denote their
  values, so the antecedent says that $\F$ derives the statement $\Holds(\F,\Gamma\vdash\varphi)$
  for the given $\Gamma$ and $\varphi$. (Under a literal reading of quotation it would be vacuous;
  that reading is not used, \#8194.)
-\item \catalogentry{4.04}, \catalogentry{4.05}: binder definitions, true by the meaning of the binders, under their side
+\item \indexentry{4.04}, \indexentry{4.05}: binder definitions, true by the meaning of the binders, under their side
  conditions ($v\ne w$, neither free in $\varphi$).
-\item \catalogentry{5.01} (L\"ob) and \catalogentry{5.02} (second incompleteness) are stated as $\Holds(\F,\dots)$ (until
+\item \indexentry{5.01} (L\"ob) and \indexentry{5.02} (second incompleteness) are stated as $\Holds(\F,\dots)$ (until
  2026-12-05 as $\Holds(\E,\dots)$, \#8194; $\E$ has no clause in this model). They are true: if $\T\vdash\Holds(\T,\varphi)\to\varphi$ then by (ii) $\T\vdash\top\to\varphi$,
  so $\T\vdash\varphi$ ($\varphi$ object-level by R); if $\T\vdash\neg\Holds(\T,\bot)$ then by (ii)
  $\T\vdash\neg\top$, so $\T$ is inconsistent. Read with $\T$ in place of $\F$ they would be false: by (i), $\T$ does
  not derive them, since $\Holds(\T,\cdot)$ may be read as true exactly at
- $\Holds(\T,\bot)\to\bot$ (\catalogentry{5.01}), or at $\neg\Holds(\T,\bot)$ (\catalogentry{5.02}). So they do not hold
+ $\Holds(\T,\bot)\to\bot$ (\indexentry{5.01}), or at $\neg\Holds(\T,\bot)$ (\indexentry{5.02}). So they do not hold
  for every reading of $\E$, and the reason they hold for $\F$ is (ii), not L\"ob's argument: $\T$
  has no derivability conditions for $\Holds(\T,\cdot)$ (item 1).
-\item \catalogentry{4.06} (class comprehension as a schema about $\T$) holds: for an object-level $\varphi$ and an
+\item \indexentry{4.06} (class comprehension as a schema about $\T$) holds: for an object-level $\varphi$ and an
  object-level class term $k$ (by R) with $\mathsf{FFI}(k,x,\varphi)$, $\T$ derives the quoted
  instance by $\proofctor{ComprAx}$, $\proofctor{ForaR}$ and $\proofctor{ForaL}$ with the class term $k$ (object-level, so the guard accepts it), and
  $\sigma$ identifies $\varphi\llparenthesis k/x\rrparenthesis$ with $\varphi[k/x]$. Its statement uses no
  $\mathsf{Dec}$ (an earlier version of this article said it did). The object-level conditional equation is supplied by the checked rule $\proofctor{IfDef}$.
- Entry \catalogentry{3.22} postulates a reflective schema about that equation.
+ Entry \indexentry{3.22} postulates a reflective schema about that equation.
 \end{itemize}
 
 \phantomsection\label{par:r-guards}\emph{Implementation.} \code{quant\_inst\_guard} in \sourcefile{program/newchecker/07_theorems.ML}{newchecker/07\_theorems.ML} enforces
@@ -620,9 +620,9 @@ admissible fragment under restriction R in Section~\ref{sec:soundness-refl}; qua
 structure. The proof is an induction on derivations in an ordinary metatheory (ZFC is enough).
 Two cases are immediate from the definitions: a derivation in $\T$ is, by part 4, exactly what
 makes a statement about $\T$ hold; and $\proofctor{Omnis}$ and $\proofctor{Credo}$ are sound by the
-literal reading of $\Holds$. The postulated schemata \catalogentry{4.01}--\catalogentry{4.05} and the statements \catalogentry{5.01} and \catalogentry{5.02}
-hold under that reading, and so does \catalogentry{4.06} (Section~\ref{sec:semantics}, ``The postulated
-schemata under R''). \catalogentry{5.01} and \catalogentry{5.02} are stated in $\F$: they say that L\"ob's and G\"odel's theorems hold for
+literal reading of $\Holds$. The postulated schemata \indexentry{4.01}--\indexentry{4.05} and the statements \indexentry{5.01} and \indexentry{5.02}
+hold under that reading, and so does \indexentry{4.06} (Section~\ref{sec:semantics}, ``The postulated
+schemata under R''). \indexentry{5.01} and \indexentry{5.02} are stated in $\F$: they say that L\"ob's and G\"odel's theorems hold for
 $\T$, not that $\T$ derives them, which would need axioms about $\Holds(\T,\cdot)$ in $\T$ (today none).
 \item \textbf{The axioms hold in the proposed structure (checked on paper below; the
 reflective part is item 1 and GitLab \#8161).} Work in ZFC. Let $\kappa$ be an
@@ -636,34 +636,34 @@ since $\kappa$ is a limit ordinal; hence a Dunaev pair of two sets is a set, and
 functions of $M$ with set arguments are the real functions between subsets of $V_\kappa$.
 (b) For $X\subseteq V_\kappa$: $X\in V_\kappa$ iff $|X|<\kappa$ (real cardinality), because
 $\kappa$ is regular (the ranks of the elements are bounded) and a strong limit
-($|V_\alpha|<\kappa$ for $\alpha<\kappa$). (c) The defined order (\catalogentry{3.40}, \catalogentry{3.42}) is the real
-injection order between subsets of $V_\kappa$, by (a); the defined cardinality (\catalogentry{3.41}) of
+($|V_\alpha|<\kappa$ for $\alpha<\kappa$). (c) The defined order (\indexentry{3.40}, \indexentry{3.42}) is the real
+injection order between subsets of $V_\kappa$, by (a); the defined cardinality (\indexentry{3.41}) of
 $K\subseteq V_\kappa$ is the real cardinal of $K$ if it is below $\kappa$, and otherwise
 $\mathrm{On}\cap\bigcap\emptyset=\mathrm{On}=\kappa$. In both cases $|K|$ is in bijection with $K$, because
 $|V_\kappa|=\kappa$. One line per row of the table of Section~\ref{sec:axioms}:
 \begin{itemize}[nosep]
-\item \emph{Comprehension} (\catalogentry{3.01}): $\{x\mid\varphi\}$ denotes $\{a\in V_\kappa\mid\varphi(a)\}$,
+\item \emph{Comprehension} (\indexentry{3.01}): $\{x\mid\varphi\}$ denotes $\{a\in V_\kappa\mid\varphi(a)\}$,
  a subset of $V_\kappa$, hence a class; its members are exactly the sets satisfying $\varphi$.
-\item \emph{Extensionality} (\catalogentry{3.08}, \catalogentry{3.09}): $=$ is $\subseteq$ both ways, which on subsets of
+\item \emph{Extensionality} (\indexentry{3.08}, \indexentry{3.09}): $=$ is $\subseteq$ both ways, which on subsets of
  $V_\kappa$ is real equality; equal classes then have the same elements and the same memberships.
-\item \emph{Heredity} (\catalogentry{3.12}): a subset of an element of $V_\kappa$ is in $V_\kappa$, by (a).
-\item \emph{Power set} (\catalogentry{3.13}): $\mathcal P(X)$ of $M$ is $\{y\in V_\kappa\mid y\subseteq X\}$, the
+\item \emph{Heredity} (\indexentry{3.12}): a subset of an element of $V_\kappa$ is in $V_\kappa$, by (a).
+\item \emph{Power set} (\indexentry{3.13}): $\mathcal P(X)$ of $M$ is $\{y\in V_\kappa\mid y\subseteq X\}$, the
  real power set of $X$ by (a); it lies in $V_\kappa$ for $X\in V_\kappa$.
-\item \emph{$\in$-induction} (\catalogentry{3.14}): if every set that is a subset of $K$ belongs to $K$, a set of
+\item \emph{$\in$-induction} (\indexentry{3.14}): if every set that is a subset of $K$ belongs to $K$, a set of
  least rank outside $K$ would be a subset of $K$, so none exists, and $V_\kappa\subseteq K$.
-\item \emph{Limitation of size} (\catalogentry{3.43}): $|V|=\kappa$ by (c), so $|X|\prec|V|$ says $|X|<\kappa$,
+\item \emph{Limitation of size} (\indexentry{3.43}): $|V|=\kappa$ by (c), so $|X|\prec|V|$ says $|X|<\kappa$,
  which is $X\in V_\kappa$ by (b).
 \item \emph{Pairing}: $\{a,b\}\in V_\kappa$ for $a,b\in V_\kappa$, by (a).
-\item \emph{Infinity} (\catalogentry{3.57}): $\mathsf{Ind}$ (\catalogentry{3.55}) has its real meaning, so $\omega$ of $M$ (\catalogentry{3.56}, the sets in
+\item \emph{Infinity} (\indexentry{3.57}): $\mathsf{Ind}$ (\indexentry{3.55}) has its real meaning, so $\omega$ of $M$ (\indexentry{3.56}, the sets in
  every inductive class) is the real $\omega$: the real $\omega$ is an inductive class, and every
  inductive class contains every natural number. And $\omega\in V_\kappa$, as $\kappa>\omega$.
-\item \emph{Tarski's axiom} (\catalogentry{3.70}): every $x\in V_\kappa$ lies in $V_\mu$ for an inaccessible
+\item \emph{Tarski's axiom} (\indexentry{3.70}): every $x\in V_\kappa$ lies in $V_\mu$ for an inaccessible
  $\mu$ with $\operatorname{rank}(x)<\mu<\kappa$, which exists by the hypothesis on $\kappa$, and
- $V_\mu\in V_\kappa$. $V_\mu$ is a universe (\catalogentry{3.68}): $\omega\in V_\mu$; it is transitive,
- hereditary, powerful and pairful, as in (a); and it is tight (\catalogentry{3.47}), because for
+ $V_\mu\in V_\kappa$. $V_\mu$ is a universe (\indexentry{3.68}): $\omega\in V_\mu$; it is transitive,
+ hereditary, powerful and pairful, as in (a); and it is tight (\indexentry{3.47}), because for
  $B\subseteq V_\mu$, $B\prec V_\mu$ says $|B|<\mu$ by (c), which is $B\in V_\mu$ as in (b) with $\mu$
  for $\kappa$. Only this row uses the inaccessibles below $\kappa$.
-\item \emph{Global choice} (\catalogentry{3.119}): if some set satisfies $\varphi$, the class of such sets is a
+\item \emph{Global choice} (\indexentry{3.119}): if some set satisfies $\varphi$, the class of such sets is a
  nonempty subset of $V_\kappa$, and $\varepsilon x.\varphi$ denotes its element chosen by $c$.
 \item \emph{Cardinal order} ($|A|\prec|B|\leftrightarrow A\prec B$): $|A|$ and $A$ are in bijection,
  and so are $|B|$ and $B$, by (c); the injection order does not change under bijections.
@@ -678,7 +678,7 @@ $|V_\kappa|=\kappa$. One line per row of the table of Section~\ref{sec:axioms}:
  object-level, so the definitional axiom is true. For an operation the axiom is
  $\forall y\,(y\in f(\vec v)\leftrightarrow\delta_f)$, and it can hold only if $\delta_f$ implies
  that $y$ is a set; the kernel requires $y\set$ as a conjunct of $\delta_f$. The one exception,
- $\omega$ (\catalogentry{3.56}), still holds: a proper class $y$ belongs to no class, and $V$ is an inductive class, so
+ $\omega$ (\indexentry{3.56}), still holds: a proper class $y$ belongs to no class, and $V$ is an inductive class, so
  both sides are false for it.
 \item \emph{Binder definitions}: the same, for $\exists^{\le1}$, $\exists!$ and $\iota$. $\iota$
  then denotes the class of $\mathsf{def_description}$, which is the clause of part~2 of the
@@ -693,7 +693,7 @@ No row needs a further hypothesis. Limitation of size and the universe rows use 
 (or $\mu$) is regular and a strong limit; the Tarski row also needs the inaccessibles below
 $\kappa$; the other rows need only that $\kappa$ is a limit ordinal above $\omega$. Limitation of size,
 cardinal order and global choice use AC in the metatheory. The postulated statements outside the table (the reflective
-conditional schema \catalogentry{3.22}, the reflective schemata \catalogentry{4.01}--\catalogentry{4.06}, \catalogentry{5.01} and \catalogentry{5.02}) are not axioms of
+conditional schema \indexentry{3.22}, the reflective schemata \indexentry{4.01}--\indexentry{4.06}, \indexentry{5.01} and \indexentry{5.02}) are not axioms of
 $\T$ and belong to item 1.
 \item \textbf{Conditional relative consistency (Section~\ref{sec:soundness-refl}, corollary).}
 By 1 and 2, consistency of the stated metatheory implies that the restricted calculus does not derive
@@ -835,8 +835,8 @@ for $\Holds(\T,\cdot)$ consults.
  $\proofctor{Omnis}$ and $\proofctor{Credo}$), and used here.
 \item $\mathsf{eval}$ and $\Holds$ inside formulas need no rule: their values are given by their
  clauses, and the rules above treat them as atoms.
-\item The postulated schemata \catalogentry{4.01}--\catalogentry{4.06} and \catalogentry{5.01}, \catalogentry{5.02}: each instance is valid by
- Section~\ref{sec:semantics}, ``The postulated schemata under R''. \catalogentry{3.22}, the remaining unchecked general
+\item The postulated schemata \indexentry{4.01}--\indexentry{4.06} and \indexentry{5.01}, \indexentry{5.02}: each instance is valid by
+ Section~\ref{sec:semantics}, ``The postulated schemata under R''. \indexentry{3.22}, the remaining unchecked general
  definition, is valid by Section~\ref{sec:conservativity}, ``Unchecked general definitions''.
 \item $\proofctor{InT}$, premise $(\F,\Gamma\vdash\varphi)$ derived plainly, conclusion
  $(\T,\Gamma\vdash\varphi)$. Validity does not depend on the theory symbol. For the second claim:
@@ -905,9 +905,9 @@ $e\leftrightarrow e^*$ is proved in $\T_1$ by unfolding the defining axioms. \qe
 
 \paragraph{Unchecked general definitions.} \code{new\_general\_definition} emits its statement
 without any check, so each of its names is an axiom, not a definition. The allow-list contains
-exactly \catalogentry{3.22} (\modellink{proofs/def_class_conditional.html}{\code{def\_class\_conditional}}, the defining equation of form 5 lifted to a schema
-about $\W$), \catalogentry{4.01}--\catalogentry{4.06} and \catalogentry{5.01}, \catalogentry{5.02}. Each is shown valid under R in
-Section~\ref{sec:semantics} (``The postulated schemata under R''); \catalogentry{3.22} because for object-level
+exactly \indexentry{3.22} (\modellink{proofs/def_class_conditional.html}{\code{def\_class\_conditional}}, the defining equation of form 5 lifted to a schema
+about $\W$), \indexentry{4.01}--\indexentry{4.06} and \indexentry{5.01}, \indexentry{5.02}. Each is shown valid under R in
+Section~\ref{sec:semantics} (``The postulated schemata under R''); \indexentry{3.22} because for object-level
 $\psi$, $A$, $B$ (R) its quoted equation is an instance of $\proofctor{IfDef}$, derivable in $\T$
 and so in $\F$. They are therefore sound, but they are axioms: the soundness theorem
 (Section~\ref{sec:soundness-refl}) covers them through these arguments, not through this section.
@@ -978,7 +978,7 @@ binders) that also cover reflective bodies. Kept on purpose for a smaller kernel
 through reflective bodies.
 
 \paragraph{Intended difference D7: where the axioms are stated.} The kernel states every axiom in $\F$,
-not in $\T$, and has the rule $\proofctor{InT}$ (\catalogentry{3.120}) instead of $\mathsf{Ext}$: from
+not in $\T$, and has the rule $\proofctor{InT}$ (\indexentry{3.120}) instead of $\mathsf{Ext}$: from
 $(\F,\Gamma\vdash\varphi)$, derived without $\proofctor{Omnis}$, $\proofctor{Credo}$ and the unchecked
 postulates, it derives $(\T,\Gamma\vdash\varphi)$. The kernel checks the whole proof of the
 premise against an explicit list of the rules that belong to $\T$. \emph{Why the two formulations
@@ -989,7 +989,7 @@ $\proofctor{InT}$ gives a derivation in $\T$, and a derivation in $\T$ followed 
 in the kernel, the same derivation in $\F$. The argument depends on the kernel implementing
 these rules as described. $\proofctor{InT}$ is needed only for statements \emph{about} $\T$: with
 $\proofctor{Omnis}$ it gives $\Holds(\T,\Gamma\vdash\varphi)$, as used in the incompleteness
-statements \catalogentry{5.01} and \catalogentry{5.02}; ordinary mathematics in $\F$ does not use it, and no proof of the
+statements \indexentry{5.01} and \indexentry{5.02}; ordinary mathematics in $\F$ does not use it, and no proof of the
 library uses it yet. Decided by the operator on 2026-12-03.
 
 The departures fixed so far (D1, D3, D6, D9, D10, D11, D12 and earlier ones; on 2026-12-04 D12 made the class conditional a definition (rule IfDef); on 2026-12-03 D10 removed the constructors \code{TpClosure}, \code{TpCF} and \code{Cpc}, and D6 made contexts sets: rules compare them up to order and repetition and find their principal formula anywhere) are recorded in \code{docs/decisions.txt}

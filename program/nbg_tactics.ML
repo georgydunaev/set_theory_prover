@@ -142,7 +142,7 @@ struct
           TSigma (v, ClassSort,
             TProd (
               TProd (TIn (FVar u, a), TIn (FVar v, b)),
-              TEq (FVar p, CDunaevPair (FVar u, FVar v))
+              TEq (FVar p, CDOPair (FVar u, FVar v))
             ))))
     end
 
@@ -158,8 +158,8 @@ struct
         TSigma (u, ClassSort,
           TSigma (v, ClassSort,
             TProd (
-              TIn (CDunaevPair (FVar v, FVar u), r),
-              TEq (FVar p, CDunaevPair (FVar u, FVar v))
+              TIn (CDOPair (FVar v, FVar u), r),
+              TEq (FVar p, CDOPair (FVar u, FVar v))
             ))))
     end
 
@@ -177,14 +177,14 @@ struct
           TSigma (v, ClassSort,
             TSigma (w, ClassSort,
               TProd (
-                TProd (TIn (CDunaevPair (FVar u, FVar v), rRel), TIn (CDunaevPair (FVar v, FVar w), sRel)),
-                TEq (FVar p, CDunaevPair (FVar u, FVar w))
+                TProd (TIn (CDOPair (FVar u, FVar v), rRel), TIn (CDOPair (FVar v, FVar w), sRel)),
+                TEq (FVar p, CDOPair (FVar u, FVar w))
               )))))
     end
 
   (* Theorem: Dunaev Pair Congruence under Class Equality:                     *)
   (*   forall A1 A2 B1 B2:Class. (A1 = A2 /\ B1 = B2) -> [A1, B1]_D = [A2, B2]_D *)
-  val proofDunaevPairCongruence : Expr =
+  val proofDOPairCongruence : Expr =
     introAllVars [("A1", ClassSort), ("A2", ClassSort), ("B1", ClassSort), ("B2", ClassSort)]
       (ELam ("hEqs", TProd (TEq (FVar "A1", FVar "A2"), TEq (FVar "B1", FVar "B2")),
         let
@@ -193,15 +193,15 @@ struct
             ERewrite (
               EFst (EVar "hEqs"),
               "u",
-              TEq (CDunaevPair (FVar "A1", FVar "B1"), CDunaevPair (FVar "u", FVar "B1")),
-              ERefl (CDunaevPair (FVar "A1", FVar "B1"))
+              TEq (CDOPair (FVar "A1", FVar "B1"), CDOPair (FVar "u", FVar "B1")),
+              ERefl (CDOPair (FVar "A1", FVar "B1"))
             )
           (* Step 2: rewrite B1 -> B2 in [A1, B1]_D = [A2, v]_D starting from step1 *)
         in
           ERewrite (
             ESnd (EVar "hEqs"),
             "v",
-            TEq (CDunaevPair (FVar "A1", FVar "B1"), CDunaevPair (FVar "A2", FVar "v")),
+            TEq (CDOPair (FVar "A1", FVar "B1"), CDOPair (FVar "A2", FVar "v")),
             step1
           )
         end))
@@ -210,19 +210,19 @@ struct
   (*   forall A B C D:Class. [A, B]_D = [C, D]_D -> (A = C /\ B = D)           *)
   (* Derived from the projection axioms plus Leibniz rewriting; this is the   *)
   (* property that Kuratowski pairs lose on proper classes.                   *)
-  val proofDunaevPairInjectivity : Expr =
+  val proofDOPairInjectivity : Expr =
     ETLam ("A", ClassSort,
       ETLam ("B", ClassSort,
         ETLam ("C", ClassSort,
           ETLam ("D", ClassSort,
             ELam ("h",
-              TEq (CDunaevPair (FVar "A", FVar "B"),
-                   CDunaevPair (FVar "C", FVar "D")),
+              TEq (CDOPair (FVar "A", FVar "B"),
+                   CDOPair (FVar "C", FVar "D")),
               let
-                val pAB = CDunaevPair (FVar "A", FVar "B")
-                val pCD = CDunaevPair (FVar "C", FVar "D")
-                val projAB = EAxDunaevPairProj (FVar "A", FVar "B")
-                val projCD = EAxDunaevPairProj (FVar "C", FVar "D")
+                val pAB = CDOPair (FVar "A", FVar "B")
+                val pCD = CDOPair (FVar "C", FVar "D")
+                val projAB = EAxDOPairProj (FVar "A", FVar "B")
+                val projCD = EAxDOPairProj (FVar "C", FVar "D")
                 (* A = pr1([A,B]) = pr1([C,D]) = C *)
                 val eqA =
                   ETrans (

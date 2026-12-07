@@ -1,7 +1,7 @@
 (**
   program/types/demo_examples.ML
-  The demonstration functions of the catalogue (split from types/demo.ML on 2026-12-05 so that a
-  selected check, libs/check_selection.ML, can stop before the catalogue). Needs
+  The demonstration functions of the index (split from types/demo.ML on 2026-12-05 so that a
+  selected check, libs/check_selection.ML, can stop before the index). Needs
   types/entries.ML. Loaded by types/demo.ML.
 **)
 fun example_WIP_003 () = (

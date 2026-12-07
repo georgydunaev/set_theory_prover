@@ -65,8 +65,8 @@ def_is_cardinal
 thm_omega_cardinal
 thm_ordinals_cardinal
 thm_universal_class_not_cardinal
-def_grothendieck_universe
-thm_universal_class_is_universe
+def_class_universe
+thm_universal_class_is_class_universe
 axm_tarski_universes
 thm_transitive_class_induction
 rul_soundness_of_full_theory
@@ -136,3 +136,4 @@ def_m_invariant
 def_m_type
 thm_m_root
 thm_m_branch
+def_universe

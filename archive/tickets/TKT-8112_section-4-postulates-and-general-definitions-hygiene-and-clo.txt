@@ -1,9 +1,0 @@
-# Ticket 8112 — Section 4 postulates and general definitions: hygiene and closedness (#8108 Bug 4)
-
-**Project:** set_theory_prover
-**Importance:** 7/10
-**State:** closed
-**Labels:** batch:soundness-fixes-2026-11-28, step:4, repo:set_theory_prover
-
-## Description
-new_general_definition: check that every bound_var is bound by a quantifier; free_vars_truth: no '_ => []' catch-all (Holds, EAnti, EEval, FFI, IFV). 4.04 DefAtMostOneBinder: side conditions not IFV(x, phi), not IFV(y, phi) (capture). 4.01: context slot quoted as in 4.02. TpClosure: remove or give real isFree/simSubst. Lean models: cover VDec/EAnti and named binders, or say explicitly that they do not.

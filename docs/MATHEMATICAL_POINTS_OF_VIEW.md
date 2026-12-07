@@ -97,9 +97,9 @@ In **View 3**, formalized in `program/types/entries.ML` and `program/types/found
 | **Dependent Product Type** $\Pi(x : A), B(x)$ | A family $f$ with $\mathrm{Dom}(f) = \mathrm{Dom}(B)$ and $f(x) \in B(x)$ for all $x \in \mathrm{Dom}(B)$ | 3.39 `thm_pi_predicate_model` |
 | **Natural Numbers Type** $\mathbb{N}$ | $\omega$, the least inductive class (3.55 `def_inductive_class`, 3.56 `def_omega`) | 3.59 `thm_omega_inductive`, 3.65 `thm_omega_cardinal` |
 | **Cumulative Hierarchy** $V_\alpha$ | Transfinite recursion (3.93 `def_transfinite_recursion_graph`) with the von Neumann step (3.94 `def_von_neumann_step_generator`) | 3.96 `thm_transfinite_recursion_equation`, 3.98 `thm_von_neumann_hierarchy_by_transfinite_recursion` |
-| **Universes** $\mathcal{U}$ | 3.68 `def_grothendieck_universe` | 3.87 `thm_universe_inter_on_is_limit_ordinal`, 3.90 `thm_universe_eq_von_neumann_stage_inter_on` |
+| **Universes** $\mathcal{U}$ | 3.68 `def_class_universe` and `def_universe` | 3.87 `thm_universe_inter_on_is_limit_ordinal`, 3.90 `thm_universe_eq_von_neumann_stage_inter_on` |
 
-Entry 3.90 `thm_universe_eq_von_neumann_stage_inter_on` (proved in `MKTD1-system`) states, under its displayed hypotheses on the von Neumann stage and rank graphs, that a universe $U$ closed under unions equals the stage $V_{U \cap \mathrm{On}}$. The exact statement is on its catalogue page.
+Entry 3.90 `thm_universe_eq_von_neumann_stage_inter_on` (proved in `MKTD1-system`) states, under its displayed hypotheses on the von Neumann stage and rank graphs, that a class-universe $U$ closed under unions equals the stage $V_{U \cap \mathrm{On}}$. The exact statement is on its index page.
 
 ---
 
@@ -113,7 +113,7 @@ In **View 4**, checked by the MKTD2 kernel (`program/dependent_typechecker.ML` a
   - False formulas are uninhabited types isomorphic to the empty type $\mathbb{0}$ (`Void` / `Bot`).
 - **How View 4 Connects to Views 1 and 3 (`program/variant_bridge.ML`)**:
   - `program/variant_bridge.ML` translates statements between `MKTD1-system` and `MKTD2-system` and checks that they correspond; it does not transfer proofs (FACTBOOK §1).
-  - Separately, the MKTD1 catalogue contains set-theoretic models of $\Sigma$ and $\Pi$: entries 3.38 `thm_sigma_model` and 3.39 `thm_pi_predicate_model` (both proved in `MKTD1-system`).
+  - Separately, the MKTD1 index contains set-theoretic models of $\Sigma$ and $\Pi$: entries 3.38 `thm_sigma_model` and 3.39 `thm_pi_predicate_model` (both proved in `MKTD1-system`).
 
 ---
 
@@ -148,7 +148,7 @@ In **View 6**, following N. K. Vereschagin and A. Shen (*Mathematical Logic and 
 ## 8. View 7: The Self-Referential Internalized Metatheory View (`Enc`, `Dec`, `SubstVar`, $\mathcal{T}$ vs. $\mathcal{F}$)
 
 Finally, in **View 7**, the circle closes completely: **the metatheory (View 5 and View 6) is embedded back inside the object class theory (View 1)!**
-- Expressions can be named inside the theory by the coding symbol $\mathrm{Enc}(o)$ (`CpEnc`), a reflective symbol (stratum above 0, FACTBOOK §6) excluded from $\mathrm{Fm}_0$. The catalogue has no axioms about coding yet (no round-trip law $\mathrm{Dec}(\mathrm{Enc}(u)) = u$).
+- Expressions can be named inside the theory by the coding symbol $\mathrm{Enc}(o)$ (`CpEnc`), a reflective symbol (stratum above 0, FACTBOOK §6) excluded from $\mathrm{Fm}_0$. The index has no axioms about coding yet (no round-trip law $\mathrm{Dec}(\mathrm{Enc}(u)) = u$).
 - The operator $\mathrm{SubstVar}(t, x, v)$ (`#def_reduced_var_subst`) is the class conditional
   $$\mathrm{SubstVar}(t, x, v) = \mathrm{IF}\; v = x \;\mathrm{THEN}\; t \;\mathrm{ELSE}\; v \;\mathrm{FI}$$
   on arbitrary classes, with its hit, miss, self and diagonal laws proved in the kernel (`#thm_reduced_var_subst_laws`). It is intended as the atomic case of substitution applied to *codes* of variables; that link (through $\mathrm{Enc}$) is not formalised, so $\mathrm{SubstVar}$ is not itself syntactic substitution (FACTBOOK §4: substitution acts on expressions, not on classes).

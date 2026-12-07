@@ -12,7 +12,7 @@ struct
   val x = Var "x"
   val z = Var "z"
   val s = Var "s"
-  fun pair a b = App (App (Const "DunaevPair", a), b)
+  fun pair a b = App (App (Const "DOPair", a), b)
   val fibre = In (pair x s) f
   val present = Exists "s" TClass fibre
   val absent = Impl present (Const "False")

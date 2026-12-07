@@ -1,0 +1,272 @@
+(* Resolve the kernel and notation registries before any reference page is rendered. *)
+structure MKTD2References =
+struct
+  structure Kernel = VerifiedTheorems
+  datatype role = Primary of {name: string, definition: string option}
+                | NotationFor of string
+                | Standalone
+  type reference = {slug: string, title: string, explanation: string, role: role,
+                    related: (string * string) list}
+  fun primary name = Primary {name = name, definition = NONE}
+  fun defined name id = Primary {name = name, definition = SOME id}
+
+  val registry : reference list = [
+    {slug = "conditionals-if-dep", title = "Dependent conditional branches", role = Standalone,
+     explanation = "The checked branch elimination rules take a pair of branch proofs. The true branch applies the first proof to evidence for the proposition. The false branch applies the second to evidence for its negation.",
+     related = [("thm_if_dep_true_branch", "Checked true branch"),
+                ("thm_if_dep_false_branch", "Checked false branch")]},
+    {slug = "lambda-binder", title = "Lambda abstraction", role = Standalone,
+     explanation = ("A lambda " ^ gGreekSmallLamda ^ "(x : A) e introduces a dependent function. Applying it to a : A reduces to e with a substituted for x."),
+     related = []},
+    {slug = "fst-op", title = "First projection (fst)", role = Standalone,
+     explanation = ("For a pair p : " ^ gGreekCapSigma ^ "(x : A) B, fst p has type A."),
+     related = []},
+    {slug = "snd-op", title = "Second projection (snd)", role = Standalone,
+     explanation = ("For p : " ^ gGreekCapSigma ^ "(x : A) B, snd p has type B[fst p/x]."),
+     related = []},
+    {slug = "prop-sort", title = "Propositions (Prop)", role = primary "Prop",
+     explanation = "If A : Prop, a term p : A is a proof of A.",
+     related = []},
+    {slug = "func-arrow", title = ("Function type (" ^ gRightwardsArrow ^ ")"), role = Standalone,
+     explanation = ("A " ^ gRightwardsArrow ^ " B abbreviates a dependent product whose result type B is independent of the argument. Applying a function of this type to a term of type A gives a term of type B."),
+     related = []},
+    {slug = "prod-type", title = "Binary product", role = Standalone,
+     explanation = ("In the .nbg surface language, A " ^ gMultiplicationSign ^ " B is the type of pairs with first component in A and second component in B."),
+     related = []},
+    {slug = "type-iff", title = "Type equivalence", role = Standalone,
+     explanation = ("The .nbg surface notation A " ^ gLeftRightArrow ^ " B pairs a function from A to B with a function from B to A."),
+     related = []},
+    {slug = "unit-type", title = "Unit type", role = NotationFor "True",
+     explanation = "The .nbg surface language provides a singleton type. The proof context declares the proposition True.",
+     related = []},
+    {slug = "void-type", title = "Void type", role = NotationFor "False",
+     explanation = "The .nbg surface language provides an empty type. The proof context declares the proposition False.",
+     related = []},
+    {slug = "class-type", title = "Class", role = primary "Class",
+     explanation = "Class is a base type. The checker assigns it universe Type_1.",
+     related = []},
+    {slug = "type-sort", title = "Type and universe levels", role = Standalone,
+     explanation = "Type_i has type Type_(i+1). For example, Type_0 : Type_1 is a typing judgement.",
+     related = []},
+    {slug = "typing-colon", title = "Typing colon (:)", role = Standalone,
+     explanation = ("In " ^ gGreekCapPi ^ "(x : A) B and " ^ gGreekSmallLamda ^ "(x : A) e, the colon declares the type of the bound variable x. In the framework judgement p : A, the checker verifies that p has type A. When A is a proposition, p is a proof of A."),
+     related = []},
+    {slug = "binders", title = "Binders", role = Standalone,
+     explanation = ("In " ^ gGreekCapPi ^ "(x : A) B the type B can depend on x. In " ^ gGreekSmallLamda ^ "(x : A) e the occurrence of x binds uses in the body e."),
+     related = []},
+    {slug = "variables", title = "Variables", role = Standalone,
+     explanation = ("In the context x : A, the variable x has type A. In " ^ gGreekSmallLamda ^ "(x : A) x the occurrence in the body refers to the lambda binder."),
+     related = []},
+    {slug = "parentheses", title = "Parentheses", role = Standalone,
+     explanation = "Parentheses group terms. In (f a), f is applied to a. A named application can also be displayed as f(a).",
+     related = []},
+    {slug = "square-brackets", title = "Square brackets", role = NotationFor "DOPair",
+     explanation = "The ASCII printer of the .nbg surface language writes [a, b]_D for the Dunaev class pair.",
+     related = []},
+    {slug = "delimiters-brackets", title = "Delimiters and brackets", role = NotationFor "DOPair",
+     explanation = "Parentheses group terms and delimit arguments in displayed applications. In ASCII pair notation [a, b]_D, the brackets enclose the two class arguments.",
+     related = []},
+    {slug = "comma-delim", title = "Comma", role = NotationFor "DOPair",
+     explanation = "In DOPair(a, b) the comma separates the two class arguments.",
+     related = []},
+    {slug = "dot-delim", title = "Binder scope", role = Standalone,
+     explanation = ("In " ^ gGreekSmallLamda ^ "x. t the dot separates the variable declaration from the body t. Occurrences of x in t refer to the binder unless shadowed."),
+     related = []},
+    {slug = "pi-binder", title = ("Dependent product (" ^ gGreekCapPi ^ ")"), role = Standalone,
+     explanation = ("A term of type " ^ gGreekCapPi ^ "(x : A) B maps each a : A to a result of type B[a/x]. Lambda abstraction introduces a term of this type."),
+     related = [("thm_pi_family_model_dependent_product_bridge", "Checked product model theorem")]},
+    {slug = "sigma-binder", title = ("Dependent sum (" ^ gGreekCapSigma ^ ")"), role = Standalone,
+     explanation = ("A term of type " ^ gGreekCapSigma ^ "(x : A) B pairs a first component a : A with a second component of type B[a/x]."),
+     related = []},
+    {slug = "let-binder", title = "Let binding", role = Standalone,
+     explanation = "In let x = t in e, x is bound in e. Zeta reduction substitutes t for x in the body.",
+     related = []},
+    {slug = "eq-pred", title = "Identity type", role = Standalone,
+     explanation = "Reflexivity supplies evidence that a term equals itself. Equality transport uses an equality proof to move evidence between the corresponding propositions.",
+     related = []},
+    {slug = "ordered-pair", title = "Kuratowski pair", role = Standalone,
+     explanation = "The .nbg surface constructor COPair(a,b) represents the set pair {{a},{a,b}} and prints as opairK(a,b).",
+     related = []},
+    {slug = "in-pred", title = ("Membership (" ^ gElementOf ^ ")"), role = primary "In",
+     explanation = "In x A is the proposition that the class x belongs to A.",
+     related = []},
+    {slug = "sub-pred", title = ("Subclass inclusion (" ^ gSubsetOfOrEqualTo ^ ")"), role = defined "Subset" "def_subclass",
+     explanation = "Subset A B is the proposition that every element of A belongs to B.",
+     related = []},
+    {slug = "set-pred", title = "Sethood", role = defined "Set" "def_is_set",
+     explanation = "Set x is the proposition that the class x is a set.",
+     related = []},
+    {slug = "proper-pred", title = "Proper class", role = defined "Proper" "def_is_proper",
+     explanation = "Proper x is the proposition that x is a proper class.",
+     related = []},
+    {slug = "emptyset-const", title = "Empty set", role = defined "EmptySet" "def_empty_set",
+     explanation = "A class X equals EmptySet (" ^ gEmptySet ^ ") exactly when X has no elements.",
+     related = []},
+    {slug = "universal-class-const", title = "Universal class", role = defined "V" "def_universal_class",
+     explanation = "V denotes the class of all sets.",
+     related = []},
+    {slug = "power-op", title = "Powerclass", role = primary "Power",
+     explanation = "Power A denotes the class of subsets of A.",
+     related = []},
+    {slug = "trans-pred", title = "Transitivity", role = primary "Trans",
+     explanation = "Trans A expresses that A contains the elements of its elements.",
+     related = []},
+    {slug = "ord-pred", title = "Ordinal", role = defined "Ord" "def_ord",
+     explanation = "Ord x is the proposition that x is an ordinal.",
+     related = []},
+    {slug = "on-const", title = "Class of ordinals", role = primary "On",
+     explanation = "On denotes the class of ordinal sets.",
+     related = []},
+    {slug = "bigunion-op", title = "Union", role = defined "Union" "def_unary_union",
+     explanation = "Union A collects the elements of the members of A.",
+     related = []},
+    {slug = "biginter-op", title = "Intersection", role = defined "Inter" "def_unary_inter",
+     explanation = "Inter A collects the sets that belong to every member of A.",
+     related = []},
+    {slug = "binunion-op", title = "Binary union", role = defined "BinUnion" "def_binary_union",
+     explanation = "BinUnion A B collects the elements belonging to A or B.",
+     related = []},
+    {slug = "bininter-op", title = "Binary intersection", role = defined "BinInter" "def_binary_inter",
+     explanation = "BinInter A B collects the elements belonging to both A and B.",
+     related = []},
+    {slug = "dom-op", title = "Domain", role = primary "Dom",
+     explanation = "Dom R gives the domain of the relation R.",
+     related = []},
+    {slug = "image-op", title = "Relational image", role = primary "Image",
+     explanation = "Image R A gives the image of A under the relation R.",
+     related = []},
+    {slug = "singleton-op", title = "Singleton", role = defined "Singleton" "def_singleton",
+     explanation = "Singleton takes one class argument and returns a class.",
+     related = []},
+    {slug = "upair-op", title = "Unordered pair", role = defined "UPair" "def_upair",
+     explanation = "UPair takes two class arguments and returns their unordered pair.",
+     related = []},
+    {slug = "valof-op", title = "Value at an argument", role = primary "ValOf",
+     explanation = "ValOf takes a class relation and a class argument and returns a class. It is a constant in the proof context.",
+     related = []},
+    {slug = "opair-op", title = "Dunaev ordered pair", role = defined "DOPair" "def_dunaev_opair",
+     explanation = "DOPair encodes an ordered pair of classes. DunaevPr1 and DunaevPr2 recover its components.",
+     related = []},
+    {slug = "func-pred", title = "Function predicate", role = defined "Func" "def_relational_func",
+     explanation = "Func f is a proposition about a class representing a function.",
+     related = []},
+    {slug = "card-op", title = "Cardinality", role = primary "CardOf",
+     explanation = "CardOf maps a class to its cardinality in the intended class model.",
+     related = []},
+    {slug = "card-pred", title = "Cardinal predicate", role = defined "Card" "def_is_card",
+     explanation = "Card x is the proposition that x is a cardinal.",
+     related = []},
+    {slug = "class-universe-pred", title = "Class-universe predicate", role = defined "ClassUniverse" "def_class_universe",
+     explanation = "ClassUniverse U asserts transitivity, heredity, power closure, pair closure, tightness and membership of omega in U.",
+     related = []},
+    {slug = "universe-pred", title = "Universe predicate", role = defined "Universe" "def_universe",
+     explanation = "Universe U is the conjunction of ClassUniverse U and Set U.",
+     related = []},
+    {slug = "pr1-op", title = "First projection", role = primary "DunaevPr1",
+     explanation = "DunaevPr1 returns the first component of a Dunaev pair.",
+     related = []},
+    {slug = "pr2-op", title = "Second projection", role = primary "DunaevPr2",
+     explanation = "DunaevPr2 returns the second component of a Dunaev pair.",
+     related = []},
+    {slug = "ind-pred", title = "Inductive class", role = primary "Ind",
+     explanation = "Ind X expresses closure under ordinal successor together with membership of the empty set.",
+     related = []},
+    {slug = "omega-const", title = "Omega", role = defined "omega" "def_omega",
+     explanation = "The class omega is the smallest successor-inductive ordinal.",
+     related = []},
+    {slug = "restrict-op", title = "Restriction", role = primary "Restrict",
+     explanation = "Restrict restricts a class relation to a domain.",
+     related = []},
+    {slug = "von-neumann-step-g-op", title = "Von Neumann hierarchy step", role = primary "VonNeumannStepG",
+     explanation = "VonNeumannStepG takes a class argument and returns the next-stage class for the hierarchy recursion.",
+     related = []},
+    {slug = "subst-var-op", title = "Variable substitution", role = primary "SubstVar",
+     explanation = "SubstVar takes three class arguments and returns a class.",
+     related = []},
+    {slug = "Pair", title = "Pair", role = defined "Pair" "def_dunaev_opair",
+     explanation = "Pair agrees with DOPair on every pair of class arguments.", related = []}
+  ]
+
+  datatype kind = Constant | Postulate | Axiom | RecordedAxiom
+  type declaration = {name: string, number: string, statement: DependentSyntax.Term,
+                      kind: kind, note: string, href: string, title: string, explanation: string,
+                      definition: Kernel.TheoremRecord option, related: (string * string) list}
+
+  fun recordPage name = "mktd2_record_" ^ name ^ ".html"
+  fun symbolPage slug = "mktd2_symbol_" ^ slug ^ ".html"
+
+  fun requireUnique label keys =
+    let fun check seen [] = ()
+          | check seen (key :: rest) =
+              if List.exists (fn other => other = key) seen then raise Fail (label ^ key)
+              else check (key :: seen) rest
+    in check [] keys end
+
+  fun build (references: reference list) =
+    let
+      val records = Kernel.allTheorems
+      val context = Kernel.globalTheoremContext
+      fun record name = List.find (fn th => #name th = name) records
+      fun requireConstant slug name =
+        if List.exists (fn (n, _) => n = name) context andalso Kernel.postulateClass name = NONE
+        then () else raise Fail (slug ^ ": unknown kernel constant " ^ name)
+      fun validate ({slug, role, related, ...}: reference) =
+        (case role of Primary {name, ...} => requireConstant slug name
+                    | NotationFor name => requireConstant slug name
+                    | Standalone => ();
+         List.app (fn (id, _) => if Option.isSome (record id) then ()
+                         else raise Fail (slug ^ ": unknown related record " ^ id)) related)
+      val _ = List.app validate references
+      val primaries = List.mapPartial (fn r => case #role r of
+        Primary {name, definition} => SOME (name, (r, definition)) | _ => NONE) references
+      val _ = requireUnique "Duplicate primary symbol: " (map #1 primaries)
+
+      fun checkedDefinition name id =
+        case record id of
+          SOME th => if Kernel.proofKind th = Kernel.Definitional andalso
+                        (case Kernel.verifyTheorem th of Kernel.Verified _ => true | _ => false)
+                     then th else raise Fail (name ^ ": expected checked definition " ^ id)
+        | NONE => raise Fail (name ^ ": unknown definition " ^ id)
+
+      fun resolve (index, (name, ty)) : declaration =
+        let
+          val (kind, note) = case Kernel.postulateClass name of
+              NONE => (Constant, "")
+            | SOME "MKTD axiom" =>
+                (case record name of
+                     NONE => (Axiom, "MKTD axiom")
+                   | SOME th => if Kernel.proofKind th = Kernel.Axiomatic
+                       then (RecordedAxiom, "MKTD axiom") else raise Fail ("Conflicting axiom record " ^ name))
+            | SOME cls => (Postulate, if cls = "theorem" then "theorem assumed in MKTD2" else cls)
+          val (stem, title, explanation, definition, related) =
+            case List.find (fn (n, _) => n = name) primaries of
+                SOME (_, (r, id)) => (#slug r, #title r, #explanation r, Option.map (checkedDefinition name) id, #related r)
+              | NONE => (name, name, if kind = Constant then "" else note, NONE, [])
+          val href = case kind of Constant => symbolPage stem
+                                | Postulate => "mktd2_postulate_" ^ name ^ ".html"
+                                | _ => recordPage name
+        in {name = name, number = "P." ^ Int.toString (index + 1), statement = ty,
+            kind = kind, note = note, href = href, title = title, explanation = explanation,
+            definition = definition, related = related} end
+      val declarations = ListPair.map resolve (List.tabulate (length context, fn i => i), context)
+      val declarationPages = List.filter (fn d => #kind d <> RecordedAxiom) declarations
+      val symbols = List.filter (fn d => #kind d = Constant) declarations
+      val notation = List.mapPartial (fn r =>
+        let fun entry target = SOME {href = symbolPage (#slug r), title = #title r,
+              explanation = #explanation r, target = target, related = #related r}
+        in case #role r of Primary _ => NONE | Standalone => entry NONE
+                         | NotationFor name => entry (SOME name) end) references
+      val shared = List.mapPartial (fn (slug, _, sys) =>
+        if sys = InNeither orelse slug = "mktd2-application.html" then
+          SOME (OS.Path.base slug) else NONE) symbol_roles
+      val _ = requireUnique "Duplicate page destination: "
+        (symbolPage "index" :: map symbolPage shared @ map #href declarationPages @
+         map #href notation @ map (recordPage o #name) records)
+    in {declarations = declarations, declarationPages = declarationPages, symbols = symbols,
+        notation = notation, shared = shared, records = records} end
+
+  val index = build registry
+  fun lookup name = List.find (fn d => #name d = name) (#declarations index)
+  fun declarationPage name = case lookup name of SOME d => #href d
+    | NONE => raise Fail ("Unknown MKTD2 declaration " ^ name)
+end;

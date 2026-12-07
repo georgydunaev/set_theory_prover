@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check occurrence links in a generated catalogue. Optionally list the evidence for each symbol page."""
+"""Check occurrence links in a generated index. Optionally list the evidence for each symbol page."""
 import argparse
 import csv
 from collections import Counter
@@ -56,8 +56,8 @@ def check(root, inventory):
         raise RuntimeError("Run the notation checks with Python assertions enabled")
     entries = json.loads((root / "theory_db.json").read_text())["sections"]
     rows = {r["num"]: r for section in entries for r in section["entries"]}
-    family = (root / "proofs" / "def_family.html").read_text()
-    dest = "../proofs/def_pure_graph.html"
+    family = (root / "MKTD1/definitions/def_family.html").read_text()
+    dest = "def_pure_graph.html"
     for view in ("unicode", "ansii", "latex"):
         blocks = [b for b in re.findall(r'<div class="formula-' + view + r'">(.*?)</div>', family, re.S)
                   if "PureGraph" in b]
@@ -67,9 +67,9 @@ def check(root, inventory):
                 assert r"\href{" + dest + "}{PureGraph}" in block, ("def_family", view)
             else:
                 assert [dest, "PureGraph"] in Page(block).links, ("def_family", view)
-    assert (root / "proofs/def_pure_graph.html").is_file()
-    stage = "proofs/def_von_neumann_stage_laws.html"
-    application = "symbols/valof-op.html"
+    assert (root / "MKTD1/definitions/def_pure_graph.html").is_file()
+    stage = "MKTD1/definitions/def_von_neumann_stage_laws.html"
+    application = "MKTD1/symbols/valof-op.html"
     for number in ("3.81", "3.82"):
         page = Page(rows[number]["formula_unicode_html"])
         variables = [href for href, label in page.links if label == "V"]
@@ -86,15 +86,15 @@ def check(root, inventory):
         declaration = re.findall(r"\\cssId\{([^}]+)\}\{V\}", latex)
         bound_uses = re.findall(r"\\href\{([^}]+)\}\{V\}", latex)
         assert len(declaration) == 1 and set(bound_uses) == {"#" + declaration[0]}, number
-    pair = "symbols/opair-op.html"
+    pair = "MKTD1/symbols/opair-op.html"
     assert {text for href, text in Page(rows["3.25"]["formula_unicode_html"]).links if href == pair} >= {"(", ")"}
 
-    assert ["symbols/universal-class-const.html", "V"] in Page(rows["3.25"]["formula_unicode_html"]).links
+    assert ["MKTD1/symbols/universal-class-const.html", "V"] in Page(rows["3.25"]["formula_unicode_html"]).links
     assert len(Page(rows["3.120"]["side_condition_unicode_html"]).links) == 2
 
     occurrences = Counter()
-    for path in [root / "outline_mktd1.html", root / "outline_mktd2.html",
-                 root / "mktd1_entries.html", root / "proofs" / (rows["3.81"]["name"] + ".html")]:
+    for path in [root / "MKTD1/outline_mktd1.html", root / "MKTD2/outline_mktd2.html",
+                 root / "MKTD1/mktd1_entries.html", root / "MKTD1/definitions" / (rows["3.81"]["name"] + ".html")]:
         source = path.read_text()
         assert chr(30) not in source and chr(31) not in source, path
         page = Page(source)
@@ -105,14 +105,25 @@ def check(root, inventory):
             if "symbols/" in target:
                 assert (path.parent / target).is_file(), (path, target)
                 if text in ("(", ")"):
-                    assert not target.endswith("/parentheses.html"), path
+                    assert not Path(target).name in {"parentheses.html", "mktd1-parentheses.html", "mktd2-parentheses.html"}, path
                 if path.name.startswith("outline_"):
                     occurrences[path.name, Path(target).name] += 1
         if path.name == "outline_mktd2.html":
             assert occurrences[path.name, "mktd2-application.html"] > 0
-            assert not occurrences[path.name, "valof-op.html"]
+            assert not occurrences[path.name, "mktd1-valof-op.html"]
 
-    pages = sorted((root / "symbols").glob("*.html"))
+    mktd2 = root / "MKTD2"
+    assert not (mktd2 / "context").exists()
+    empty = Page((mktd2 / "symbols/emptyset-const.html").read_text())
+    assert any(href == "../definitions/def_empty_set.html" for href, _ in empty.links)
+    empty_text = "".join(text for text, _ in empty.parts)
+    records = json.loads((root / "nbg_library.json").read_text())["theorems"]
+    empty_definition = next(record for record in records if record["name"] == "def_empty_set")
+    assert "EmptySet : Class" in empty_text and empty_definition["statement_unicode"] in empty_text
+    assert ["symbols/emptyset-const.html", "EmptySet"] in Page((mktd2 / "outline_mktd2.html").read_text()).links
+    assert ["emptyset-const.html", "EmptySet"] in Page((mktd2 / "symbols/index.html").read_text()).links
+
+    pages = sorted(root.glob("MKTD*/symbols/*.html"))
     records = []
     for path in pages:
         if path.name == "index.html":
@@ -121,20 +132,27 @@ def check(root, inventory):
         for filler in ("Typed arguments as specified by the Syntactic", "See Category &amp; Syntactic/Semantic Signature above"):
             assert filler not in source, path
         page = Page(source)
-        assert page.summary, f"{path} lacks an explanation"
+        description = page.summary
+        if not description and path.parent.parent == mktd2:
+            declaration = re.search(r'<h2>Kernel declaration</h2><div class="formula-unicode">(.*?)</div>', source, re.S)
+            if declaration:
+                text = "".join(part for part, _ in Page(declaration[1]).parts)
+                if re.fullmatch(r"\w+ : .+", text):
+                    description = text
+        assert description, f"{path} lacks an explanation or typed declaration"
         references = sorted({url for url, _ in page.links if "proofs/" in url
-                             or "mktd1_entries.html#" in url or "mktd2_context_" in url})
+                             or "mktd1_entries.html#" in url or "../definitions/" in url})
         review = []
         if not references:
-            review.append("no linked catalogue entry")
+            review.append("no linked index entry")
         if not any(occurrences[outline, path.name] for outline in ("outline_mktd1.html", "outline_mktd2.html")):
             review.append("no linked use in either outline")
-        records.append((path.name, page.summary, occurrences["outline_mktd1.html", path.name],
+        records.append((str(path.relative_to(root)), description, occurrences["outline_mktd1.html", path.name],
                         occurrences["outline_mktd2.html", path.name], " ".join(references), ", ".join(review)))
     if inventory:
         with inventory.open("w", newline="") as out:
             writer = csv.writer(out)
-            writer.writerow(("page", "explanation", "MKTD1 outline links", "MKTD2 outline links", "catalogue references", "review signals"))
+            writer.writerow(("page", "explanation or declaration", "MKTD1 outline links", "MKTD2 outline links", "index references", "review signals"))
             writer.writerows(records)
     print(f"Checked role-specific links and {len(records)} symbol pages.")
 

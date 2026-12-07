@@ -26,7 +26,7 @@
 
    DUNAEV TAGGED ORDERED PAIRS ([A, B]_D):
    In Morse-Kelley / NBG as implemented here, `[A, B]_D` (Dunaev Tagged
-   Ordered Pair, entry 3.76; see the `EAxDunaevPairProj`
+   Ordered Pair, entry 3.76; see the `EAxDOPairProj`
    kernel axiom constructor) is a tagged-marker CLASS built directly from
    its components, so it is well-formed for ARBITRARY classes A and B --
    including proper classes -- without ever needing a `Set(A)` / `Set(B)`
@@ -34,7 +34,7 @@
    nests its components inside sets and thus cannot even be stated for
    arbitrary classes without sort obligations. Concretely:
      - `formula` declarations may mention `[A, B]_D` freely (a formula is
-       just a TYPE); see `DunaevPairProjSpec` in Part I.
+       just a TYPE); see `DOPairProjSpec` in Part I.
      - the kernel constructor `dunaev_proj(A, B)` yields a closed proof
        term of `pr1([A, B]_D) = A /\ pr2([A, B]_D) = B` for arbitrary
        classes; see `thm_dunaev_proj` in Part II.
@@ -71,8 +71,8 @@ formula False_MembershipSym    = forall (A:Class). forall (B:Class). A in B -> B
    projection SPEC (the statement later proven by `thm_dunaev_proj`). Defining
    it creates a TYPE, never a proof. Note that `[A, B]_D` needs no SetSort
    witnesses for A or B, and `pr1`, `pr2` are the projection terms
-   (CDunaevPair / CPr1 / CPr2): no Kuratowski nesting. *)
-formula DunaevPairProjSpec =
+   (CDOPair / CPr1 / CPr2): no Kuratowski nesting. *)
+formula DOPairProjSpec =
   forall (A:Class). forall (B:Class). pr1([A, B]_D) = A /\ pr2([A, B]_D) = B;
 
 (* ------------------------------------------------------------------------- *)
@@ -101,10 +101,10 @@ theorem thm_russell_not_set : Set({ x | x in x -> Bot }) -> Bot =
        (snd((fst(compr(x. x in x -> Bot, { x | x in x -> Bot })) hIn)) hIn)));
 
 (* Theorem 4: Dunaev Tagged Ordered Pair Projections for Any Classes A, B
-   (the proof term of `DunaevPairProjSpec` from Part I).
+   (the proof term of `DOPairProjSpec` from Part I).
 
    WHY NO SetSort WITNESS IS NEEDED: `[A, B]_D` is a Dunaev Tagged Ordered
-   Pair -- an axiom of the kernel (`EAxDunaevPairProj`), see also
+   Pair -- an axiom of the kernel (`EAxDOPairProj`), see also
    `export/nbg_propositions_as_types.lp`
    (`nbg_ax_dunaev_pair_proj`). The kernel constructor `dunaev_proj` accepts
    ARBITRARY classes A and B and directly returns the conjunction

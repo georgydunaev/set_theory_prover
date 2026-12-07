@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-tools/check_references.py -- cross-repository consistency of references to catalogue entries.
+tools/check_references.py -- cross-repository consistency of references to index entries.
 
 [WHY] The book (foundations), the Obelisk site's hand-written pages, the author's site and the
-set_theory_prover docs all mention catalogue entries (e.g. "3.65 thm_omega_cardinal") and their
+set_theory_prover docs all mention index entries (e.g. "3.65 thm_omega_cardinal") and their
 status ("machine-checked", "not proved").  The only source of these facts is the generated
 report obeliskproofassistant.github.io/generated/theory_db.json.  This script reads that report
 and flags text that disagrees with it, so no repository repeats the facts by hand.
@@ -15,7 +15,7 @@ Checks, for every file scanned:
      is the number the report gives;
   3. a claim word next to a name ("machine-checked", "verified", "proved", "not proved", ...)
      agrees with the entry's status (Verified or not);
-  4. (book chapters only, foundations #8123) every catalogue entry named in a chapter shows its
+  4. (book chapters only, foundations #8123) every index entry named in a chapter shows its
      exported statement there with \\kernelstmt{Name}, unless the chapter says why not in a
      comment line "% no-kernelstmt: Name -- reason".
   5. (the report itself, D1, docs/PLAN_7_QUOTED_SEQUENT.md) no slot of a sequent, hypothesis or
@@ -53,7 +53,7 @@ NOT_ENTRIES = {"DefEq"}
 def code_identifiers():
     """Every Def/Axm/Thm/Rul-style identifier that occurs in set_theory_prover/program (SML
     structures such as ThmWithPrf, MKTD2 records, helper names).  A name in a document that is
-    neither a catalogue entry nor one of these points at nothing."""
+    neither an index entry nor one of these points at nothing."""
     ids = set()
     root = os.path.join(WS, "set_theory_prover/program")
     for dirpath, dirs, files in os.walk(root):
@@ -61,7 +61,7 @@ def code_identifiers():
             if f.endswith((".ML", ".nbg")):
                 ids.update(BARE.findall(open(os.path.join(dirpath, f), encoding="utf-8", errors="replace").read()))
     # [WHY] Operator 2026-12-05: theorems declared in the variants' .nbg libraries are code too
-    # (docs/MKTD2_CATALOG.md names those of variants/variant2_higher_order/verified_proofs_of.nbg).
+    # (docs/MKTD2_RECORDS.md names those of variants/variant2_higher_order/verified_proofs_of.nbg).
     for dirpath, dirs, files in os.walk(os.path.join(WS, "set_theory_prover/variants")):
         for f in files:
             if f.endswith(".nbg"):

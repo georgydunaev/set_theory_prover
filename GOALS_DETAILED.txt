@@ -283,7 +283,7 @@ How to tell it is achieved.
   - Output: every formula on the generated pages is printed by recursion over its syntax tree by
     one printer, and the build fails when an entry lacks a plain-words row.
   - Input (later): the manual documents an input notation; a gate test parses a file of
-    statements written in it and obtains exactly the syntax trees of the catalogue; a
+    statements written in it and obtains exactly the syntax trees of the index; a
     mathematician from outside the project states and checks one small new lemma using only the
     manual, and the result is recorded.
 
@@ -334,7 +334,7 @@ The symbol tables of the generators are already shared.
 
 How to tell it is achieved.
   - PROJECT.dev.md has a table in which every program/*.ML file has a role and a loader (a gate
-    step, the export, or a documented experiment); files loaded by nothing are in archive/ and
+    step, the export, or a documented experiment); unused obsolete files are removed and
     listed in docs/REMOVED_DOCUMENTS.md.
   - A selected theorem check provides local feedback. The standard gate runs the
     bootstrap and regression checks. Full validation also checks the entire MKTD1

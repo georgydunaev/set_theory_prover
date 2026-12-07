@@ -5,7 +5,7 @@
 (* HOLDefinitions :> HOL_DEFINITIONS                                          *)
 (*                                                                            *)
 (* Extends HOLDefinitions.standard_store with the 1-level-deep universe       *)
-(* definitions required by 3.68 def_grothendieck_universe:                      *)
+(* definitions required by 3.68 def_class_universe:                      *)
 (*   - Pow(K) = {x:Class | (x <= K)}                                          *)
 (*   - UPair(A, B) = {x:Class | (x = A) \/ (x = B)}                           *)
 (*   - Hereditary(A) <-> forall(B:Class), ((B in A) -> forall(X:Class), ((X <= B) -> (X in A))) *)
@@ -13,7 +13,7 @@
 (*   - Pairful(U) <-> forall(A:Class) forall(B:Class), (((A in U) /\ (B in U)) -> (UPair(A, B) in U)) *)
 (*   - CardLess(B, U) <-> ((B <= U) /\ ~(U <= B))                             *)
 (*   - Tight(U) <-> forall(B:Class), ((B <= U) -> (CardLess(B, U) <-> (B in U))) *)
-(*   - universe(U) <-> (((omega in U) /\ (((Tr(U) /\ Hereditary(U)) /\ (Powerful(U) /\ Tight(U))))) /\ Pairful(U)) *)
+(*   - class-universe(U) <-> (((omega in U) /\ (((Tr(U) /\ Hereditary(U)) /\ (Powerful(U) /\ Tight(U))))) /\ Pairful(U)) *)
 (* ========================================================================== *)
 
 signature HOL_UNIVERSE_DEFINITIONS =
@@ -27,7 +27,8 @@ sig
   val def_pairful : HOLDefinitions.def_thm
   val def_card_less : HOLDefinitions.def_thm
   val def_tight : HOLDefinitions.def_thm
-  val def_grothendieck_universe : HOLDefinitions.def_thm
+  val def_universe : HOLDefinitions.def_thm
+  val def_class_universe : HOLDefinitions.def_thm
   val runUniverseSelfTests : unit -> bool
 end;
 
@@ -124,11 +125,11 @@ struct
       description = "3.47: Tight class predicate: Tight(U) <-> forall(B:Class), ((B <= U) -> (CardLess(B, U) <-> (B in U)))"
     }
 
-  (* 8. 3.68 def_grothendieck_universe:
-        universe(U) <-> (((omega in U) /\ (((Tr(U) /\ Hereditary(U)) /\ (Powerful(U) /\ Tight(U))))) /\ Pairful(U)) *)
-  val (u_store_8, def_grothendieck_universe) =
+  (* 8. 3.68 def_class_universe:
+        class-universe(U) <-> (((omega in U) /\ (((Tr(U) /\ Hereditary(U)) /\ (Powerful(U) /\ Tight(U))))) /\ Pairful(U)) *)
+  val (u_store_8, def_class_universe) =
     new_pred_definition u_store_7 {
-      name = "universe",
+      name = "class-universe",
       is_infix = false,
       params = ["U"],
       rhs = PFAnd (
@@ -147,16 +148,22 @@ struct
               ),
               mk_pred_formula u_store_7 "Pairful" [PVar "U"]
             ),
-      description = "3.68: Grothendieck Universe class predicate: universe(U) <-> (((omega in U) /\\ (((Tr(U) /\\ Hereditary(U)) /\\ (Powerful(U) /\\ Tight(U))))) /\\ Pairful(U))"
+      description = "3.68: Grothendieck Universe class predicate: class-universe(U) <-> (((omega in U) /\\ (((Tr(U) /\\ Hereditary(U)) /\\ (Powerful(U) /\\ Tight(U))))) /\\ Pairful(U))"
     }
 
-  val universe_store : theory_store = u_store_8
+  val (universe_store, def_universe) =
+    new_pred_definition u_store_8 {
+      name = "universe", is_infix = false, params = ["U"],
+      rhs = PFAnd (mk_pred_formula u_store_8 "class-universe" [PVar "U"],
+                   mk_pred_formula u_store_8 "set" [PVar "U"]),
+      description = "A universe is a class-universe that is a set."
+    }
   val universe_definitions : def_thm list = list_definitions universe_store
 
   fun runUniverseSelfTests () : bool =
     let
-      val ok_count = (def_count universe_store = 19)
-      val univ_V = mk_pred_formula universe_store "universe" [mk_const_term universe_store "V" []]
+      val ok_count = (def_count universe_store = 20)
+      val univ_V = mk_pred_formula universe_store "class-universe" [mk_const_term universe_store "V" []]
       val unfolded_univ_V = unfold_all_formula universe_store univ_V
       val ok_closed = (List.length (free_vars_formula unfolded_univ_V) = 0)
     in

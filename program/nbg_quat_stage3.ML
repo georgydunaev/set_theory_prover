@@ -59,7 +59,7 @@ struct
     | QUniv
     | QSingleton of QTerm
     | QUPair of QTerm * QTerm
-    | QDunaevPair of QTerm * QTerm
+    | QDOPair of QTerm * QTerm
     | QPr1 of QTerm
     | QPr2 of QTerm
     | QBinUnion of QTerm * QTerm
@@ -120,7 +120,7 @@ struct
     | QUniv => true
     | QSingleton a => checkStratificationTerm ambient a
     | QUPair (a, b) => checkStratificationTerm ambient a andalso checkStratificationTerm ambient b
-    | QDunaevPair (a, b) => checkStratificationTerm ambient a andalso checkStratificationTerm ambient b
+    | QDOPair (a, b) => checkStratificationTerm ambient a andalso checkStratificationTerm ambient b
     | QPr1 a => checkStratificationTerm ambient a
     | QPr2 a => checkStratificationTerm ambient a
     | QBinUnion (a, b) => checkStratificationTerm ambient a andalso checkStratificationTerm ambient b
@@ -173,7 +173,7 @@ struct
     | CUniv => Fn ("QuoteUniv", [])
     | CSingleton a => Fn ("QuoteSingleton", [reflectStage1Term a])
     | CUPair (a, b) => Fn ("QuoteUPair", [reflectStage1Term a, reflectStage1Term b])
-    | CDunaevPair (a, b) => Fn ("QuoteDunaevPair", [reflectStage1Term a, reflectStage1Term b])
+    | CDOPair (a, b) => Fn ("QuoteDOPair", [reflectStage1Term a, reflectStage1Term b])
     | other => Fn ("QuoteTerm", [other])
 
   (* Reflects a Stage 1 Type (Formula) as a first-class Stage 1 Term code *)
@@ -216,7 +216,7 @@ struct
     | QUniv => QUniv
     | QSingleton a => QSingleton (renameQVarTerm oldName newName a)
     | QUPair (a, b) => QUPair (renameQVarTerm oldName newName a, renameQVarTerm oldName newName b)
-    | QDunaevPair (a, b) => QDunaevPair (renameQVarTerm oldName newName a, renameQVarTerm oldName newName b)
+    | QDOPair (a, b) => QDOPair (renameQVarTerm oldName newName a, renameQVarTerm oldName newName b)
     | QPr1 a => QPr1 (renameQVarTerm oldName newName a)
     | QPr2 a => QPr2 (renameQVarTerm oldName newName a)
     | QBinUnion (a, b) => QBinUnion (renameQVarTerm oldName newName a, renameQVarTerm oldName newName b)
@@ -266,7 +266,7 @@ struct
     | QUniv => CUniv
     | QSingleton a => CSingleton (evalQuoteTerm ambient env a)
     | QUPair (a, b) => CUPair (evalQuoteTerm ambient env a, evalQuoteTerm ambient env b)
-    | QDunaevPair (a, b) => CDunaevPair (evalQuoteTerm ambient env a, evalQuoteTerm ambient env b)
+    | QDOPair (a, b) => CDOPair (evalQuoteTerm ambient env a, evalQuoteTerm ambient env b)
     | QPr1 a => CPr1 (evalQuoteTerm ambient env a)
     | QPr2 a => CPr2 (evalQuoteTerm ambient env a)
     | QBinUnion (a, b) => CBinUnion (evalQuoteTerm ambient env a, evalQuoteTerm ambient env b)

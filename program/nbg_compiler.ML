@@ -101,7 +101,7 @@ struct
     | CSingleton of Term                     (* {a} *)
     | CUPair of Term * Term                  (* {a, b} *)
     | COPair of Term * Term                  (* <a, b>_K Kuratowski pair (for sets) *)
-    | CDunaevPair of Term * Term             (* [A, B]_D Dunaev tagged pair (for all classes) *)
+    | CDOPair of Term * Term             (* [A, B]_D Dunaev tagged pair (for all classes) *)
     | CPr1 of Term                           (* pr1(P) Dunaev first projection *)
     | CPr2 of Term                           (* pr2(P) Dunaev second projection *)
     | CBinUnion of Term * Term               (* A u B *)
@@ -130,7 +130,8 @@ struct
     | TTight of Term                         (* Tight(U) <-> forall B:Class. (B c= U -> ((B notin U) <-> (|U| <= |B|))) *)
     | TCardLess of Term * Term               (* |A| < |B| *)
     | TCardLessEq of Term * Term             (* |A| <= |B| *)
-    | TUniverse of Term                      (* universe(U) <-> (Tr(U) /\ Hereditary(U) /\ Powerful(U) /\ Pairful(U) /\ Tight(U) /\ omega in U) *)
+    | TClassUniverse of Term                      (* class-universe(U) <-> (Tr(U) /\ Hereditary(U) /\ Powerful(U) /\ Pairful(U) /\ Tight(U) /\ omega in U) *)
+    | TUniverse of Term                      (* (U class-universe) /\ (U set) *)
     | TFunc of Term * Term * Term            (* Func(F, A, B) *)
     | TInjective of Term * Term * Term       (* Injective(F, A, B) *)
     | TArrow of Type * Type                  (* A -> B (Implication) *)
@@ -184,7 +185,7 @@ struct
     | EAxLimitationOfSize of Term            (* ProperClass(X) <-> exists F:Class. Injective(F, V, X) *)
     | EAxGlobalChoice of string * Type       (* (exists x:Set. phi(x)) -> Set(eps x. phi) /\ phi[x := eps x. phi] *)
     | EAxGlobalChoiceExt of string * Type * Type (* (forall x:Set. phi(x) <-> psi(x)) -> eps x. phi = eps x. psi *)
-    | EAxDunaevPairProj of Term * Term       (* pr1([A, B]_D) = A /\ pr2([A, B]_D) = B *)
+    | EAxDOPairProj of Term * Term       (* pr1([A, B]_D) = A /\ pr2([A, B]_D) = B *)
 
   type Context = (string * Type) list
 
@@ -220,7 +221,7 @@ struct
     | CSingleton a => "{" ^ termToString a ^ "}"
     | CUPair (a, b) => "{" ^ termToString a ^ ", " ^ termToString b ^ "}"
     | COPair (a, b) => "<" ^ termToString a ^ ", " ^ termToString b ^ ">_K"
-    | CDunaevPair (a, b) => "[" ^ termToString a ^ ", " ^ termToString b ^ "]_D"
+    | CDOPair (a, b) => "[" ^ termToString a ^ ", " ^ termToString b ^ "]_D"
     | CPr1 p => "pr1(" ^ termToString p ^ ")"
     | CPr2 p => "pr2(" ^ termToString p ^ ")"
     | CBinUnion (a, b) => "(" ^ termToString a ^ " u " ^ termToString b ^ ")"
@@ -250,6 +251,7 @@ struct
     | TTight x => "Tight(" ^ termToString x ^ ")"
     | TCardLess (a, b) => "(|" ^ termToString a ^ "| < |" ^ termToString b ^ "|)"
     | TCardLessEq (a, b) => "(|" ^ termToString a ^ "| <= |" ^ termToString b ^ "|)"
+    | TClassUniverse x => "(" ^ termToString x ^ " class-universe)"
     | TUniverse x => "(" ^ termToString x ^ " universe)"
     | TFunc (f, a, b) => "Func(" ^ termToString f ^ ", " ^ termToString a ^ ", " ^ termToString b ^ ")"
     | TInjective (f, a, b) => "Injective(" ^ termToString f ^ ", " ^ termToString a ^ ", " ^ termToString b ^ ")"
@@ -315,14 +317,14 @@ struct
     | (_, CSingleton a) => "{" ^ termToStrategy st a ^ "}"
     | (StratLatex, CUPair (a, b)) => "\\{ " ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ " \\}"
     | (_, CUPair (a, b)) => "{" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ "}"
-    (* [WHY] Display strategies use the catalogue notation (FACTBOOK section 7): the Dunaev pair is
+    (* [WHY] Display strategies use the index notation (FACTBOOK section 7): the Dunaev pair is
        (a, b), the Kuratowski pair opairK(a, b); angle brackets are reserved for quotation. The
        ASCII strategy keeps the .nbg surface forms <a, b>_K and [a, b]_D, which the parser reads. *)
     | (StratLatex, COPair (a, b)) => "\\mathrm{opairK}(" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ")"
     | (StratUnicode, COPair (a, b)) => "opairK(" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ")"
     | (StratAscii, COPair (a, b)) => "<" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ">_K"
-    | (StratAscii, CDunaevPair (a, b)) => "[" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ "]_D"
-    | (_, CDunaevPair (a, b)) => "(" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ")"
+    | (StratAscii, CDOPair (a, b)) => "[" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ "]_D"
+    | (_, CDOPair (a, b)) => "(" ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ")"
     | (_, CPr1 p) => "pr1(" ^ termToStrategy st p ^ ")"
     | (_, CPr2 p) => "pr2(" ^ termToStrategy st p ^ ")"
     | (StratLatex, CBinUnion (a, b)) => "(" ^ termToStrategy st a ^ " \\cup " ^ termToStrategy st b ^ ")"
@@ -381,6 +383,7 @@ struct
     | (StratLatex, TCardLessEq (a, b)) => "(|" ^ termToStrategy st a ^ "| \\le |" ^ termToStrategy st b ^ "|)"
     | (StratUnicode, TCardLessEq (a, b)) => "(|" ^ termToStrategy st a ^ ("| " ^ gLessThanOrEqualTo ^ " |") ^ termToStrategy st b ^ "|)"
     | (StratAscii, TCardLessEq (a, b)) => "(|" ^ termToStrategy st a ^ "| <= |" ^ termToStrategy st b ^ "|)"
+    | (_, TClassUniverse x) => "(" ^ termToStrategy st x ^ " class-universe)"
     | (_, TUniverse x) => "(" ^ termToStrategy st x ^ " universe)"
     | (_, TFunc (f, a, b)) => "Func(" ^ termToStrategy st f ^ ", " ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ")"
     | (_, TInjective (f, a, b)) => "Injective(" ^ termToStrategy st f ^ ", " ^ termToStrategy st a ^ ", " ^ termToStrategy st b ^ ")"
@@ -454,7 +457,7 @@ struct
     | EAxGlobalChoice (x, phi) => "global_choice(" ^ x ^ ". " ^ typeToString phi ^ ")"
     | EAxGlobalChoiceExt (x, phi, psi) =>
         "global_choice_ext(" ^ x ^ ". " ^ typeToString phi ^ ", " ^ typeToString psi ^ ")"
-    | EAxDunaevPairProj (a, b) => "dunaev_proj(" ^ termToString a ^ ", " ^ termToString b ^ ")"
+    | EAxDOPairProj (a, b) => "dunaev_proj(" ^ termToString a ^ ", " ^ termToString b ^ ")"
 
   (* ========================================================================= *)
   (* Free Variables, Fresh Name Generation & Capture-Avoiding Substitution     *)
@@ -483,7 +486,7 @@ struct
     | CSingleton a => freeVarsTerm a
     | CUPair (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
     | COPair (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
-    | CDunaevPair (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
+    | CDOPair (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
     | CPr1 p => freeVarsTerm p
     | CPr2 p => freeVarsTerm p
     | CBinUnion (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
@@ -513,6 +516,7 @@ struct
     | TTight a => freeVarsTerm a
     | TCardLess (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
     | TCardLessEq (a, b) => unionVars (freeVarsTerm a) (freeVarsTerm b)
+    | TClassUniverse a => freeVarsTerm a
     | TUniverse a => freeVarsTerm a
     | TFunc (f, a, b) => unionVars (freeVarsTerm f) (unionVars (freeVarsTerm a) (freeVarsTerm b))
     | TInjective (f, a, b) => unionVars (freeVarsTerm f) (unionVars (freeVarsTerm a) (freeVarsTerm b))
@@ -604,7 +608,7 @@ struct
         | CSingleton a => okTerm bound a
         | CUPair (a, b) => okTerm bound a andalso okTerm bound b
         | COPair (a, b) => okTerm bound a andalso okTerm bound b
-        | CDunaevPair (a, b) => okTerm bound a andalso okTerm bound b
+        | CDOPair (a, b) => okTerm bound a andalso okTerm bound b
         | CPr1 p => okTerm bound p
         | CPr2 p => okTerm bound p
         | CBinUnion (a, b) => okTerm bound a andalso okTerm bound b
@@ -633,6 +637,7 @@ struct
         | TTight a => okTerm bound a
         | TCardLess (a, b) => okTerm bound a andalso okTerm bound b
         | TCardLessEq (a, b) => okTerm bound a andalso okTerm bound b
+        | TClassUniverse a => okTerm bound a
         | TUniverse a => okTerm bound a
         | TFunc (f, a, b) => okTerm bound f andalso okTerm bound a andalso okTerm bound b
         | TInjective (f, a, b) => okTerm bound f andalso okTerm bound a andalso okTerm bound b
@@ -675,7 +680,7 @@ struct
         | CSingleton a => okTerm bound a
         | CUPair (a, b) => okTerm bound a andalso okTerm bound b
         | COPair (a, b) => okTerm bound a andalso okTerm bound b
-        | CDunaevPair (a, b) => okTerm bound a andalso okTerm bound b
+        | CDOPair (a, b) => okTerm bound a andalso okTerm bound b
         | CPr1 p => okTerm bound p
         | CPr2 p => okTerm bound p
         | CBinUnion (a, b) => okTerm bound a andalso okTerm bound b
@@ -704,6 +709,7 @@ struct
         | TTight a => okTerm bound a
         | TCardLess (a, b) => okTerm bound a andalso okTerm bound b
         | TCardLessEq (a, b) => okTerm bound a andalso okTerm bound b
+        | TClassUniverse a => okTerm bound a
         | TUniverse a => okTerm bound a
         | TFunc (f, a, b) => okTerm bound f andalso okTerm bound a andalso okTerm bound b
         | TInjective (f, a, b) => okTerm bound f andalso okTerm bound a andalso okTerm bound b
@@ -753,7 +759,7 @@ struct
     | CSingleton a => isPredicativeTerm a
     | CUPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
     | COPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | CDunaevPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | CDOPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
     | CPr1 p => isPredicativeTerm p
     | CPr2 p => isPredicativeTerm p
     | CBinUnion (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
@@ -783,6 +789,7 @@ struct
     | TTight _ => false
     | TCardLess (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
     | TCardLessEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | TClassUniverse _ => false
     | TUniverse _ => false
     | TFunc (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
     | TInjective (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
@@ -854,7 +861,7 @@ struct
     | CSingleton a => CSingleton (substTermInTerm x rep a)
     | CUPair (a, b) => CUPair (substTermInTerm x rep a, substTermInTerm x rep b)
     | COPair (a, b) => COPair (substTermInTerm x rep a, substTermInTerm x rep b)
-    | CDunaevPair (a, b) => CDunaevPair (substTermInTerm x rep a, substTermInTerm x rep b)
+    | CDOPair (a, b) => CDOPair (substTermInTerm x rep a, substTermInTerm x rep b)
     | CPr1 p => CPr1 (substTermInTerm x rep p)
     | CPr2 p => CPr2 (substTermInTerm x rep p)
     | CBinUnion (a, b) => CBinUnion (substTermInTerm x rep a, substTermInTerm x rep b)
@@ -884,6 +891,7 @@ struct
     | TTight a => TTight (substTermInTerm x rep a)
     | TCardLess (a, b) => TCardLess (substTermInTerm x rep a, substTermInTerm x rep b)
     | TCardLessEq (a, b) => TCardLessEq (substTermInTerm x rep a, substTermInTerm x rep b)
+    | TClassUniverse a => TClassUniverse (substTermInTerm x rep a)
     | TUniverse a => TUniverse (substTermInTerm x rep a)
     | TFunc (f, a, b) =>
         TFunc (substTermInTerm x rep f, substTermInTerm x rep a, substTermInTerm x rep b)
@@ -973,7 +981,7 @@ struct
     | CEps (x, phi) => CEps (x, unfoldType phi)
     | CIota (x, phi) => CIota (x, unfoldType phi)
     | Fn (f, args) => Fn (f, List.map unfoldTerm args)
-    | CDunaevPair (a, b) => CDunaevPair (unfoldTerm a, unfoldTerm b)
+    | CDOPair (a, b) => CDOPair (unfoldTerm a, unfoldTerm b)
     | CPr1 p => CPr1 (unfoldTerm p)
     | CPr2 p => CPr2 (unfoldTerm p)
     | other => other
@@ -1053,7 +1061,8 @@ struct
         end
     | TCardLess (a, b) => TCardLess (unfoldTerm a, unfoldTerm b)
     | TCardLessEq (a, b) => unfoldType (TArrow (TCardLess (b, a), TBottom))
-    | TUniverse u =>
+    | TUniverse u => unfoldType (TProd (TClassUniverse u, TSet u))
+    | TClassUniverse u =>
         let val u' = unfoldTerm u
         in unfoldType (
              TProd (
@@ -1080,7 +1089,7 @@ struct
             val b' = unfoldTerm b
             val x = freshVar "_x" (unionVars (freeVarsTerm f') (unionVars (freeVarsTerm a') (freeVarsTerm b')))
             val y = freshVar "_y" (unionVars [x] (unionVars (freeVarsTerm f') (unionVars (freeVarsTerm a') (freeVarsTerm b'))))
-        in TPi (x, ClassSort, TArrow (TIn (FVar x, a'), TSigma (y, ClassSort, TProd (TIn (FVar y, b'), TIn (CDunaevPair (FVar x, FVar y), f'))))) end
+        in TPi (x, ClassSort, TArrow (TIn (FVar x, a'), TSigma (y, ClassSort, TProd (TIn (FVar y, b'), TIn (CDOPair (FVar x, FVar y), f'))))) end
     | TInjective (f, a, b) =>
         let val f' = unfoldTerm f
             val a' = unfoldTerm a
@@ -1092,7 +1101,7 @@ struct
              unfoldType (TFunc (f', a', b')),
              TPi (x1, ClassSort, TPi (x2, ClassSort, TPi (y, ClassSort,
                TArrow (
-                 TProd (TIn (CDunaevPair (FVar x1, FVar y), f'), TIn (CDunaevPair (FVar x2, FVar y), f')),
+                 TProd (TIn (CDOPair (FVar x1, FVar y), f'), TIn (CDOPair (FVar x2, FVar y), f')),
                  TEq (FVar x1, FVar x2)
                ))))
            )
@@ -1133,7 +1142,7 @@ struct
     | (CSingleton a1, CSingleton a2) => alphaEqTerm (a1, a2)
     | (CUPair (a1, b1), CUPair (a2, b2)) => alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
     | (COPair (a1, b1), COPair (a2, b2)) => alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
-    | (CDunaevPair (a1, b1), CDunaevPair (a2, b2)) => alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
+    | (CDOPair (a1, b1), CDOPair (a2, b2)) => alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
     | (CPr1 p1, CPr1 p2) => alphaEqTerm (p1, p2)
     | (CPr2 p1, CPr2 p2) => alphaEqTerm (p1, p2)
     | (CBinUnion (a1, b1), CBinUnion (a2, b2)) => alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
@@ -1164,6 +1173,7 @@ struct
     | (TTight x1, TTight x2) => alphaEqTerm (x1, x2)
     | (TCardLess (a1, b1), TCardLess (a2, b2)) => alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
     | (TCardLessEq (a1, b1), TCardLessEq (a2, b2)) => alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
+    | (TClassUniverse x1, TClassUniverse x2) => alphaEqTerm (x1, x2)
     | (TUniverse x1, TUniverse x2) => alphaEqTerm (x1, x2)
     | (TFunc (f1, a1, b1), TFunc (f2, a2, b2)) =>
         alphaEqTerm (f1, f2) andalso alphaEqTerm (a1, a2) andalso alphaEqTerm (b1, b2)
@@ -1214,7 +1224,7 @@ struct
     | CSingleton a => isPredicativeTerm a
     | CUPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
     | COPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | CDunaevPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | CDOPair (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
     | CPr1 p => isPredicativeTerm p
     | CPr2 p => isPredicativeTerm p
     | CBinUnion (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
@@ -1244,6 +1254,7 @@ struct
     | TTight _ => false
     | TCardLess (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
     | TCardLessEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | TClassUniverse _ => false
     | TUniverse _ => false
     | TFunc (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
     | TInjective (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
@@ -1337,22 +1348,22 @@ struct
       )
     )
 
-  val axDunaevPairSet : Type =
+  val axDOPairSet : Type =
     TPi ("x", ClassSort,
       TPi ("y", ClassSort,
         TArrow (
           TProd (TSet (FVar "x"), TSet (FVar "y")),
-          TSet (CDunaevPair (FVar "x", FVar "y"))
+          TSet (CDOPair (FVar "x", FVar "y"))
         )
       )
     )
 
-  val axDunaevPairSwapSet : Type =
+  val axDOPairSwapSet : Type =
     TPi ("x", ClassSort,
       TPi ("y", ClassSort,
         TArrow (
-          TSet (CDunaevPair (FVar "x", FVar "y")),
-          TSet (CDunaevPair (FVar "y", FVar "x"))
+          TSet (CDOPair (FVar "x", FVar "y")),
+          TSet (CDOPair (FVar "y", FVar "x"))
         )
       )
     )
@@ -1366,8 +1377,8 @@ struct
     ("pst_power", axPower),
     ("pst_infinity", axInfinity),
     ("pst_limitation_of_size", axLimitationOfSize),
-    ("pst_dunaev_pair_set", axDunaevPairSet),
-    ("pst_dunaev_pair_swap_set", axDunaevPairSwapSet)
+    ("pst_dunaev_pair_set", axDOPairSet),
+    ("pst_dunaev_pair_swap_set", axDOPairSwapSet)
   ]
 
   (* Extensible axiom registry for subsequent foundational modules *)
@@ -1405,9 +1416,9 @@ struct
   (* Dunaev tagged ordered pairs [A, B]_D = mark(A, 1) u mark(B, 2) are
      well-formed class expressions for arbitrary classes A, B : ClassSort.
      Wait: [a, b]_D is guaranteed to be a set (isKnownSetTerm) when both
-     components a and b are known sets; use isWellFormedClassDunaevPair
+     components a and b are known sets; use isWellFormedClassDOPair
      when checking general class-level tagged pair well-formedness. *)
-  fun isWellFormedClassDunaevPair (_: Term, _: Term) : bool = true
+  fun isWellFormedClassDOPair (_: Term, _: Term) : bool = true
 
   fun isKnownSetTerm (sctx: SortContext) (ctx: Context) (t: Term) : bool =
     if ctxProvesSet ctx t then true
@@ -1426,7 +1437,7 @@ struct
       | CSingleton a => isKnownSetTerm sctx ctx a
       | CUPair (a, b) => isKnownSetTerm sctx ctx a andalso isKnownSetTerm sctx ctx b
       | COPair (a, b) => isKnownSetTerm sctx ctx a andalso isKnownSetTerm sctx ctx b
-      | CDunaevPair (a, b) => isKnownSetTerm sctx ctx a andalso isKnownSetTerm sctx ctx b
+      | CDOPair (a, b) => isKnownSetTerm sctx ctx a andalso isKnownSetTerm sctx ctx b
       | CPower a => isKnownSetTerm sctx ctx a
       | CUnion a => isKnownSetTerm sctx ctx a
       | CSucc a => isKnownSetTerm sctx ctx a
@@ -1831,9 +1842,9 @@ struct
           TEq (CEps (x, phi), CEps (x, psi))
         )
 
-    | EAxDunaevPairProj (a, b) =>
+    | EAxDOPairProj (a, b) =>
         let
-          val p = CDunaevPair (a, b)
+          val p = CDOPair (a, b)
         in
           TProd (TEq (CPr1 p, a), TEq (CPr2 p, b))
         end
@@ -1891,7 +1902,7 @@ struct
     | EAxLimitationOfSize _ => 1
     | EAxGlobalChoice _ => 1
     | EAxGlobalChoiceExt _ => 1
-    | EAxDunaevPairProj _ => 1
+    | EAxDOPairProj _ => 1
 
   fun substExpr (x: string) (rep: Expr) (target: Expr) : Expr =
     case target of
@@ -2011,8 +2022,8 @@ struct
           (if x = v then phi else substTermInType x t phi),
           (if x = v then psi else substTermInType x t psi)
         )
-    | EAxDunaevPairProj (a, b) =>
-        EAxDunaevPairProj (substTermInTerm x t a, substTermInTerm x t b)
+    | EAxDOPairProj (a, b) =>
+        EAxDOPairProj (substTermInTerm x t a, substTermInTerm x t b)
 
   fun normalizeExpr (e: Expr) : Expr =
     case e of
@@ -2323,10 +2334,10 @@ struct
 
   (* Theorem: Dunaev Tagged Pair First & Second Projections:                   *)
   (*   forall A:Class. forall B:Class. pr1([A, B]_D) = A /\ pr2([A, B]_D) = B  *)
-  val proofDunaevPairProjections : Expr =
+  val proofDOPairProjections : Expr =
     ETLam ("A", ClassSort,
       ETLam ("B", ClassSort,
-        EAxDunaevPairProj (FVar "A", FVar "B")))
+        EAxDOPairProj (FVar "A", FVar "B")))
 
   (* Theorem (Cantor's Diagonal Theorem in Pure NBG with Dunaev Pairs):        *)
   (*   For any relation R:Class and any index c:Set with Set(c),               *)
@@ -2337,10 +2348,10 @@ struct
     ETLam ("R", ClassSort,
       ETLam ("c", SetSort,
         let
-          val diagPhi = TArrow (TIn (CDunaevPair (FVar "x", FVar "x"), FVar "R"), TBottom)
+          val diagPhi = TArrow (TIn (CDOPair (FVar "x", FVar "x"), FVar "R"), TBottom)
           val diagClass = CKappa ("x", diagPhi)
           val cInD = TIn (FVar "c", diagClass)
-          val ccInR = TIn (CDunaevPair (FVar "c", FVar "c"), FVar "R")
+          val ccInR = TIn (CDOPair (FVar "c", FVar "c"), FVar "R")
           val notCCInR = TArrow (ccInR, TBottom)
           val equivTy = TProd (TArrow (cInD, ccInR), TArrow (ccInR, cInD))
           val compr = EAxCompr ("x", diagPhi, FVar "c")

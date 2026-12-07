@@ -131,8 +131,9 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
             "def_powerful_class",
             "def_pairful_class",
             "def_tight_class",
-            "def_grothendieck_universe",
-            "universal_class_is_universe",
+            "def_class_universe",
+            "def_universe",
+            "universal_class_is_class_universe",
         ):
             self.assertIn(pred_def, bridge_src)
 

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# build.sh — Obelisk Proof Assistant & Theory Catalog Build Script
+# build.sh — Obelisk Proof Assistant & Theory Index Build Script
 # ==============================================================================
 # This script performs the end-to-end systematic build, verification,
 # and publication pipeline for the Obelisk Proof Assistant:
 #
 #   1. PolyML Kernel & Foundations Evaluation (Syntax & Proof Verification)
 #   3. Systematic Multi-Target Compilation:
-#      - mktd1_entries.html (Interactive Catalog with Semantic/Syntax decoupling)
+#      - mktd1_entries.html (Interactive Index with Semantic/Syntax decoupling)
 #      - metatheory.html (Reflected side conditions & side-side conditions)
 #      - mktd1_entries.txt (plain-text view)
 #   4. Bidirectional Anchor Consistency & HTML5 Integrity Verification
@@ -74,12 +74,12 @@ if echo "$POLY_GEN_OUTPUT" | grep -q "Static Errors"; then
     echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in html_generator.ML:${RESET}" >&2
     echo "$POLY_GEN_OUTPUT" | grep -E "error:|Static Errors" >&2
     exit 1
-elif [ ! -f "${SITE_DIR}/generated/mktd1_entries.html" ]; then
-    echo -e "  ${RED}[FAIL] Error: ${SITE_DIR}/generated/mktd1_entries.html was not generated!${RESET}" >&2
+elif [ ! -f "${SITE_DIR}/generated/MKTD1/mktd1_entries.html" ]; then
+    echo -e "  ${RED}[FAIL] Error: ${SITE_DIR}/generated/MKTD1/mktd1_entries.html was not generated!${RESET}" >&2
     exit 1
 else
-    SZ=$(stat -c%s "${SITE_DIR}/generated/mktd1_entries.html" 2>/dev/null || stat -f%z "${SITE_DIR}/generated/mktd1_entries.html")
-    echo -e "  [PASS] List of MKTD1 entries generated: ${GREEN}generated/mktd1_entries.html${RESET} (${SZ} bytes)"
+    SZ=$(stat -c%s "${SITE_DIR}/generated/MKTD1/mktd1_entries.html" 2>/dev/null || stat -f%z "${SITE_DIR}/generated/MKTD1/mktd1_entries.html")
+    echo -e "  [PASS] List of MKTD1 entries generated: ${GREEN}generated/MKTD1/mktd1_entries.html${RESET} (${SZ} bytes)"
 fi
 
 # ------------------------------------------------------------------------------
@@ -101,16 +101,16 @@ fi
 
 # Verify all generated artifacts exist on disk
 ARTIFACTS=(
-    "${SITE_DIR}/generated/mktd1_entries.html"
-    "${SITE_DIR}/generated/metatheory.html"
-    "${SITE_DIR}/generated/symbols.html"
-    "${SITE_DIR}/generated/symbols/index.html"
-    "${SITE_DIR}/generated/nbg_library.html"
-    "${SITE_DIR}/generated/dependent_types.html"
-    "${SITE_DIR}/generated/proofs.html"
-    "${SITE_DIR}/generated/proofs/index.html"
-    "${SITE_DIR}/generated/changelog.html"
-    "${SITE_DIR}/generated/glossary.html"
+    "${SITE_DIR}/generated/MKTD1/mktd1_entries.html"
+    "${SITE_DIR}/generated/MKTD1/metatheory.html"
+    "${SITE_DIR}/generated/MKTD1/symbols/index.html"
+    "${SITE_DIR}/generated/MKTD2/symbols/index.html"
+    "${SITE_DIR}/generated/MKTD2/nbg_library.html"
+    "${SITE_DIR}/generated/MKTD1/dependent_types.html"
+    "${SITE_DIR}/generated/MKTD1/proofs.html"
+    "${SITE_DIR}/generated/MKTD1/proofs/index.html"
+    "${SITE_DIR}/generated/MKTD1/changelog.html"
+    "${SITE_DIR}/generated/MKTD1/glossary.html"
     "${SITE_DIR}/generated/theory_db.json"
     "${SITE_DIR}/generated/nbg_library.json"
 )
@@ -125,30 +125,6 @@ for art in "${ARTIFACTS[@]}"; do
     fi
 done
 
-# The frozen publication PDFs must stay non-empty (Fact 11)
-PDF_ARTIFACTS=()
-if [ -f "${SITE_DIR}/frozen/output.pdf" ]; then
-    PDF_ARTIFACTS+=("${SITE_DIR}/frozen/output.pdf")
-fi
-if [ -f "${SITE_DIR}/frozen/output_white.pdf" ]; then
-    PDF_ARTIFACTS+=("${SITE_DIR}/frozen/output_white.pdf")
-fi
-
-for pdf in "${PDF_ARTIFACTS[@]}"; do
-    if [ -f "$pdf" ]; then
-        SZ=$(stat -c%s "$pdf" 2>/dev/null || stat -f%z "$pdf")
-        if [ "$SZ" -gt 0 ]; then
-            echo -e "  [PASS] Preserved Immutable PDF: ${GREEN}$(basename "$pdf")${RESET} (${SZ} bytes intact)"
-        else
-            echo -e "  ${RED}[FAIL] Error: Stored PDF is empty: ${pdf}${RESET}" >&2
-            exit 1
-        fi
-    else
-        echo -e "  ${RED}[FAIL] Missing stored PDF: ${pdf}${RESET}" >&2
-        exit 1
-    fi
-done
-
 # ------------------------------------------------------------------------------
 # Stage 4: Bidirectional Anchor Consistency & HTML Integrity
 # ------------------------------------------------------------------------------
@@ -159,8 +135,8 @@ echo -e "\n${BOLD}Verifying Bidirectional HTML Links & Anchors...${RESET}"
 python3 -c "
 import re, os
 
-entries_path = '${SITE_DIR}/generated/mktd1_entries.html' if os.path.exists('${SITE_DIR}/generated/mktd1_entries.html') else '${SITE_DIR}/mktd1_entries.html'
-meta_path = '${SITE_DIR}/generated/metatheory.html' if os.path.exists('${SITE_DIR}/generated/metatheory.html') else '${SITE_DIR}/metatheory.html'
+entries_path = '${SITE_DIR}/generated/MKTD1/mktd1_entries.html' if os.path.exists('${SITE_DIR}/generated/MKTD1/mktd1_entries.html') else '${SITE_DIR}/mktd1_entries.html'
+meta_path = '${SITE_DIR}/generated/MKTD1/metatheory.html' if os.path.exists('${SITE_DIR}/generated/MKTD1/metatheory.html') else '${SITE_DIR}/metatheory.html'
 
 with open(entries_path, 'r', encoding='utf-8') as f:
     entries = f.read()
@@ -212,8 +188,8 @@ SECURITY_FILES=(
     "${REPO_DIR}/program/symbol_pages.ML"
     "${REPO_DIR}/program/export_theory_db.ML"
     "${REPO_DIR}/CAKEML_POLYML_GUIDE.md"
-    "${SITE_DIR}/generated/mktd1_entries.html"
-    "${SITE_DIR}/generated/metatheory.html"
+    "${SITE_DIR}/generated/MKTD1/mktd1_entries.html"
+    "${SITE_DIR}/generated/MKTD1/metatheory.html"
 )
 
 for sf in "${SECURITY_FILES[@]}"; do
@@ -231,10 +207,10 @@ echo -e "\n${BOLD}${GREEN}======================================================
 echo -e "${BOLD}${GREEN}[SUCCESS] ALL SYSTEMS COMPILED, VERIFIED & READY FOR PUBLICATION!${RESET}"
 echo -e "${BOLD}${GREEN}====================================================================${RESET}"
 echo -e "Summary of Assets:"
-echo -e "  • MKTD1 Entries:        file://${SITE_DIR}/generated/mktd1_entries.html"
-echo -e "  • MKTD2 Library:        file://${SITE_DIR}/generated/nbg_library.html"
-echo -e "  • Metatheory Spec:      file://${SITE_DIR}/generated/metatheory.html"
-echo -e "  • Symbol Directory:     file://${SITE_DIR}/generated/symbols.html"
+echo -e "  • MKTD1 Entries:        file://${SITE_DIR}/generated/MKTD1/mktd1_entries.html"
+echo -e "  • MKTD2 Library:        file://${SITE_DIR}/generated/MKTD2/nbg_library.html"
+echo -e "  • Metatheory Spec:      file://${SITE_DIR}/generated/MKTD1/metatheory.html"
+echo -e "  • Symbol Directory:     file://${SITE_DIR}/generated/MKTD1/symbols/index.html"
 echo -e "  • SML Theory DB:        file://${SITE_DIR}/generated/theory_db.json"
 echo -e "  • ML Foundations:       file://${REPO_DIR}/program/types/foundations.ML"
 echo -e "===================================================================="

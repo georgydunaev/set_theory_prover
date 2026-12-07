@@ -742,12 +742,13 @@ in
 (X in V) <--> forall (f function) exists (a set) forall (x in X) : (f(x) =/= y)
 *)
   print_endl "6. Tarski's axiom";
-  print_endl "Fora (X set) (Exis (U set) ((X in U) /\\ (U universe))";
+  Stmt.Expression.show (TarskiAx_Stmt_Expression ());
   print_endl "";
   print_endl "";
   print_endl "Definitions: ";
 
-  print_endl "(U universe) <-> (U  transitive, hereditary, powerful, tight)";
+  Truth.Expression.show (KernelDefinitions.def_formula def_class_universe_cert);
+  Truth.Expression.show (KernelDefinitions.def_formula def_universe_cert);
   print_endl "(A transitive) <-> (forall (B in A): (B C A))";
 
   print_endl "(A hereditary) <-> (forall (B in A): forall (X C B): (X in A))";
@@ -767,7 +768,7 @@ in
   print_endl "Axiom of limitation of size:";
   print_endl "(V tight)";
   Stmt.Expression.show (EInject (HA (ApStmt (Fau, (Ctx_EQuote (XCtx [])), Fm_EQuote ((Impl (Neg (Set ctX)) (Exis (TyVariable_id (vT,TClass)) (And (Func ctT) (Sub Sets (Image ctT ctX))))))))));
-  print_endl "(V universe)";
+  Truth.Expression.show (EInject (HPClassUniverse Sets));
   ()
   end
 );
@@ -922,7 +923,7 @@ not(exists f surj func from z to U)
 *)
 (* BAD THEOREM(TRIVIAL)
 (Here V = Sets.)
-Thm: (V universe). (trivial in this formulation
+Thm: (V class-universe). (trivial in this formulation
 1,2,3) obvious
 4) obvious:
 Since
@@ -932,7 +933,7 @@ and the following is the subclass of (Pow V)
 we obtain
 {z in Pow V | not(exists f surj func from z to V)} is subclass of V.
 Therefore (V is tight).
-So (V is a universe).
+So (V is a class-universe).
 QED
 *)
 (*

@@ -65,12 +65,12 @@ use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
 open NBGCompiler;
 open NBGTactics;
 
-val ty = typeCheck [] proofDunaevPairInjectivity;
+val ty = typeCheck [] proofDOPairInjectivity;
 val rendered = typeToString ty;
 val _ = print ("DUNAEV_INJECTIVITY_TYPE:" ^ rendered ^ "\\n");
 
-val pAB = CDunaevPair (FVar "A", FVar "B");
-val pCD = CDunaevPair (FVar "C", FVar "D");
+val pAB = CDOPair (FVar "A", FVar "B");
+val pCD = CDOPair (FVar "C", FVar "D");
 val expected =
   TPi ("A", ClassSort,
     TPi ("B", ClassSort,

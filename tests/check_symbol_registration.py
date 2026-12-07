@@ -19,9 +19,9 @@ def main():
         for stem, label in [("constant", "FixtureZero"), ("function", "FixtureFunction"),
                             ("predicate", "FixturePredicate"), ("binder", "FixtureBinder")]:
             name = f"def_fixture_{stem}.html"
-            source = (Path(tmp) / "proofs" / name).read_text()
-            assert f'href="../proofs/{name}" class="sym-link">{label}</a>' in source, name
-        assert not (Path(tmp) / "proofs/def_fixture_alternate.html").exists()
+            source = (Path(tmp) / "MKTD1/definitions" / name).read_text()
+            assert f'href="{name}" class="sym-link">{label}</a>' in source, name
+        assert not (Path(tmp) / "MKTD1/definitions/def_fixture_alternate.html").exists()
 
 
 if __name__ == "__main__":

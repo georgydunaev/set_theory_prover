@@ -15,7 +15,7 @@ struct
   val a = Var "a"
   val b = Var "b"
   val pr = App (App (Const "Pair", a), b)
-  val dpr = App (App (Const "DunaevPair", a), b)
+  val dpr = App (App (Const "DOPair", a), b)
   val omega_comb = Lam ("x", TClass, App (Var "x", Var "x"))
   val loop = App (omega_comb, omega_comb)
   fun raises_fuel f = (f (); false) handle EvalFuelExhausted _ => true

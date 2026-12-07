@@ -2182,19 +2182,19 @@ val def_omega_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.68 def_grothendieck_universe:
-   forall (U:Class), (U universe) <->
+(* 3.68 def_class_universe:
+   forall (U:Class), (U class-universe) <->
      (((omega in U) /\ (((U transitive) /\ (U Hereditary)) /\ ((U Powerful) /\ (U Tight)))) /\ (U Pairful)) *)
-val def_grothendieck_universe_cert : KernelDefinitions.def_cert =
+val def_class_universe_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "def_grothendieck_universe",
+      name = "def_class_universe",
       params = [LVariable_id vU],
       extra_bound = [],
-      lhs = fn [U] => EInject (HPUniverse U)
-             | _ => raise (excErr "def_grothendieck_universe: arity mismatch"),
+      lhs = fn [U] => EInject (HPClassUniverse U)
+             | _ => raise (excErr "def_class_universe: arity mismatch"),
       rhs = fn [U] => (fn _ =>
         let
           val kon =
@@ -2214,7 +2214,18 @@ val def_grothendieck_universe_cert : KernelDefinitions.def_cert =
         in
           EInject (HP (TpAnd (kon, EInject (HPPairful U))))
         end)
-       | _ => raise (excErr "def_grothendieck_universe: params mismatch")
+       | _ => raise (excErr "def_class_universe: params mismatch")
+    }
+  end;
+
+val def_universe_cert : KernelDefinitions.def_cert =
+  let open GlobVar in
+    KernelDefinitions.new_pred_definition {
+      name = "def_universe", params = [LVariable_id vU], extra_bound = [],
+      lhs = fn [U] => EInject (HPUniverse U)
+             | _ => raise (excErr "def_universe: arity mismatch"),
+      rhs = fn [U] => (fn _ => EInject (HP (TpAnd (EInject (HPClassUniverse U), EInject (HPSet U)))))
+             | _ => raise (excErr "def_universe: arity mismatch")
     }
   end;
 
@@ -2358,12 +2369,12 @@ fun IfFalseAx_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: 
    Stmt_Expression Fau (Ctx_EQuote (XCtx []))
      ((Impl (Neg phi) (Eq (EIf (phi, A, B)) B))));
 
-(** Rule: VUniverseAx (Backup axiom for 3.69: (V universe)) **)
+(** Rule: VUniverseAx (Backup axiom for 3.69: (V class-universe)) **)
 fun VUniverseAx_Stmt_Expression () : Stmt.Expression =
-  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((EInject (HPUniverse Sets)));
+  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((EInject (HPClassUniverse Sets)));
 
 (** Rule: TarskiAx (3.70 axm_tarski_universes, part of MKTD by definition, FACTBOOK section 1):
-    forall (x:Class), (x set) --> exists (u:Class), (((u universe) /\ (x in u)) /\ (u set)) **)
+    forall (x:Class), (x set) --> exists (u:Class), ((u universe) /\ (x in u)) **)
 fun TarskiAx_Stmt_Expression () : Stmt.Expression =
   let
     val vx = GlobVar.vx
@@ -2374,7 +2385,7 @@ fun TarskiAx_Stmt_Expression () : Stmt.Expression =
     val body =
       hp (TpImpl (EInject (HPSet x),
         Exis (TyVariable_id (vu, TClass))
-          (hp (TpAnd (hp (TpAnd (EInject (HPUniverse u), hp (TpIn (x, u)))), EInject (HPSet u))))))
+          (hp (TpAnd (EInject (HPUniverse u), hp (TpIn (x, u)))))))
   in
     Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Fora (TyVariable_id (vx, TClass)) body))
   end;

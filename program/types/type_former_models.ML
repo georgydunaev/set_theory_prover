@@ -10,7 +10,7 @@
   and neither states introduction, elimination, beta or eta.  Here every carrier is a conservative
   kernel definition and every rule is a theorem whose proof term the MKTD1 kernel checks
   (DefGen.verify = Thm.checkPipeline + Thm.slow_check), and whose statement is compared with its
-  catalog entry formula at load time.
+  index entry formula at load time.
 
   Definitions (all conservative, KernelDefinitions; no axiom, no allowlist entry):
     pr1(L)   = { a | {{{{a}}}, {0}}    in L }   first projection of a Dunaev pair (3.77 form)
@@ -1362,7 +1362,7 @@ val thm_w_inversion = DefGen.verify "lem_w_inversion" TypeFormerModels.thm_w_inv
 val _ = print "TypeFormerModels: all blocks checked.\n";
 
 (* Entry formulas (types/entries.ML).  Definitions: the certificate's own formula.  Theorems: the
-   statement read off the kernel theorem, so the catalog shows exactly what was proved. *)
+   statement read off the kernel theorem, so the index shows exactly what was proved. *)
 fun first_projection_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_pr1_cert;
 fun second_projection_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_pr2_cert;
 val projections_of_pair_thm_entry_fm = thm_to_entry_fm thm_projections_of_pair;

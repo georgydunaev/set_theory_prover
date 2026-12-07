@@ -45,6 +45,7 @@ GROUPS = {
     "forall-binder": "∀", "exists-binder": "∃", "exists-uniq-binder": "∃!",
     "uniq-binder": "∃≤1", "eps-binder": "ε",
     "class-type": "Class", "set-pred": "set Set", "universe-pred": "universe Universe",
+    "class-universe-pred": "class-universe ClassUniverse",
     "class-if-then-else": "if then else IF THEN ELSE FI",
     "let-binder": "let in", "eq-pred": "=", "in-pred": "∈", "sub-pred": "⊆",
     "universal-class-const": "V", "omega-const": "ω", "on-const": "On",
@@ -64,8 +65,12 @@ FORMULA_RULES = set("""
 """.split()) | {f"A{i}" for i in range(14)}
 
 
+# Populated from the symbol index when generating a site.
+mktd1_symbol_files = {}
+
+
 def href(role):
-    return f"notation_{role}.html" if role in NOTES else f"../symbols/{role}.html"
+    return f"notation_{role}.html" if role in NOTES else "../symbols/" + mktd1_symbol_files.get(role, f"{role}.html")
 
 
 def formula(text, stem="", *, printed=False):

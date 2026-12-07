@@ -20,8 +20,8 @@ struct
   (* ========================================================================= *)
 
   (* Helper to construct Dunaev Tagged Ordered Pairs [A, B]_D *)
-  fun mkDunaevPair (a: Term, b: Term) : Term =
-    CDunaevPair (a, b)
+  fun mkDOPair (a: Term, b: Term) : Term =
+    CDOPair (a, b)
 
   (* Relational Restriction R \u21be A:
      R \u21be A = { p | exists u:Class. exists v:Class. ([u, v]_D in R /\ u in A) /\ p = [u, v]_D }
@@ -37,8 +37,8 @@ struct
         TSigma (u, ClassSort,
           TSigma (v, ClassSort,
             TProd (
-              TProd (TIn (CDunaevPair (FVar u, FVar v), r), TIn (FVar u, a)),
-              TEq (FVar p, CDunaevPair (FVar u, FVar v))
+              TProd (TIn (CDOPair (FVar u, FVar v), r), TIn (FVar u, a)),
+              TEq (FVar p, CDOPair (FVar u, FVar v))
             ))))
     end
 
@@ -54,7 +54,7 @@ struct
       CKappa (y,
         TSigma (x, ClassSort,
           TProd (
-            TIn (CDunaevPair (FVar x, FVar y), r),
+            TIn (CDOPair (FVar x, FVar y), r),
             TIn (FVar x, a)
           )))
     end
@@ -70,8 +70,8 @@ struct
   val proofConverseIntro : Expr =
     introAllVars [("R", ClassSort), ("u_0", ClassSort), ("v_0", ClassSort)]
       (let
-        val uv = mkDunaevPair (FVar "u_0", FVar "v_0")
-        val vu = mkDunaevPair (FVar "v_0", FVar "u_0")
+        val uv = mkDOPair (FVar "u_0", FVar "v_0")
+        val vu = mkDOPair (FVar "v_0", FVar "u_0")
         val convKappa = mkConverseRel (FVar "R")
         val CKappa (pVar, convPhi) = convKappa
         val expectedPhi = substTermInType pVar uv convPhi
@@ -99,7 +99,7 @@ struct
   val proofConversePairElim : Expr =
     introAllVars [("R", ClassSort), ("u_0", ClassSort), ("v_0", ClassSort)]
       (let
-        val uv = mkDunaevPair (FVar "u_0", FVar "v_0")
+        val uv = mkDOPair (FVar "u_0", FVar "v_0")
         val convKappa = mkConverseRel (FVar "R")
         val CKappa (pVar, convPhi) = convKappa
         val expectedPhi = substTermInType pVar uv convPhi
@@ -120,11 +120,11 @@ struct
                   val hypV = EVar "hV"
                   val inR = EFst hypV
                   val eqP = ESnd hypV
-                  val inj = ETApp (ETApp (ETApp (ETApp (proofDunaevPairInjectivity, FVar "u_0"), FVar "v_0"), uTerm), vTerm)
+                  val inj = ETApp (ETApp (ETApp (ETApp (proofDOPairInjectivity, FVar "u_0"), FVar "v_0"), uTerm), vTerm)
                   val eqUV = EApp (inj, eqP)
                   val eqU = EFst eqUV
                   val eqV = ESnd eqUV
-                  val eqVU = EApp (elimAllVars proofDunaevPairCongruence [vTerm, FVar "v_0", uTerm, FVar "u_0"],
+                  val eqVU = EApp (elimAllVars proofDOPairCongruence [vTerm, FVar "v_0", uTerm, FVar "u_0"],
                                    EPair (ESym eqV, ESym eqU))
                   val inVU = ERewrite (eqVU, "p", TIn (FVar "p", FVar "R"), inR)
                 in
@@ -140,7 +140,7 @@ struct
   val proofRestrictPairIntro : Expr =
     introAllVars [("R", ClassSort), ("A", ClassSort), ("u", ClassSort), ("v", ClassSort)]
       (let
-        val uv = mkDunaevPair (FVar "u", FVar "v")
+        val uv = mkDOPair (FVar "u", FVar "v")
         val restKappa = mkRelRestrict (FVar "R", FVar "A")
         val CKappa (pVarRest, restPhi) = restKappa
         val expectedRestPhi = substTermInType pVarRest uv restPhi
@@ -169,7 +169,7 @@ struct
   val proofRestrictPairElim : Expr =
     introAllVars [("R", ClassSort), ("A", ClassSort), ("u", ClassSort), ("v", ClassSort)]
       (let
-        val uv = mkDunaevPair (FVar "u", FVar "v")
+        val uv = mkDOPair (FVar "u", FVar "v")
         val restKappa = mkRelRestrict (FVar "R", FVar "A")
         val CKappa (pVarRest, restPhi) = restKappa
         val expectedRestPhi = substTermInType pVarRest uv restPhi
@@ -192,11 +192,11 @@ struct
                   val eqP = ESnd hypV
                   val inR = EFst inR_and_A
                   val inA = ESnd inR_and_A
-                  val inj = ETApp (ETApp (ETApp (ETApp (proofDunaevPairInjectivity, FVar "u"), FVar "v"), uTerm), vTerm)
+                  val inj = ETApp (ETApp (ETApp (ETApp (proofDOPairInjectivity, FVar "u"), FVar "v"), uTerm), vTerm)
                   val eqUV = EApp (inj, eqP)
                   val eqU = EFst eqUV
                   val eqV = ESnd eqUV
-                  val eqPair = EApp (elimAllVars proofDunaevPairCongruence [uTerm, FVar "u", vTerm, FVar "v"],
+                  val eqPair = EApp (elimAllVars proofDOPairCongruence [uTerm, FVar "u", vTerm, FVar "v"],
                                     EPair (ESym eqU, ESym eqV))
                   val inR_sub = ERewrite (eqPair, "p", TIn (FVar "p", FVar "R"), inR)
                   val inA_sub = ERewrite (ESym eqU, "x", TIn (FVar "x", FVar "A"), inA)
@@ -212,7 +212,7 @@ struct
   *)
   val proofRestrictDomain : Expr =
     introAllVars [("R", ClassSort), ("A", ClassSort), ("u", ClassSort), ("v", ClassSort)]
-      (ELam ("hInRest", TIn (mkDunaevPair (FVar "u", FVar "v"), mkRelRestrict (FVar "R", FVar "A")),
+      (ELam ("hInRest", TIn (mkDOPair (FVar "u", FVar "v"), mkRelRestrict (FVar "R", FVar "A")),
         let
           val elimRest = ETApp (ETApp (ETApp (ETApp (proofRestrictPairElim, FVar "R"), FVar "A"), FVar "u"), FVar "v")
         in
@@ -225,7 +225,7 @@ struct
   *)
   val proofRestrictSubclass : Expr =
     introAllVars [("R", ClassSort), ("A", ClassSort), ("u", ClassSort), ("v", ClassSort)]
-      (ELam ("hInRest", TIn (mkDunaevPair (FVar "u", FVar "v"), mkRelRestrict (FVar "R", FVar "A")),
+      (ELam ("hInRest", TIn (mkDOPair (FVar "u", FVar "v"), mkRelRestrict (FVar "R", FVar "A")),
         let
           val elimRest = ETApp (ETApp (ETApp (ETApp (proofRestrictPairElim, FVar "R"), FVar "A"), FVar "u"), FVar "v")
         in
@@ -239,7 +239,7 @@ struct
   val proofImageIntro : Expr =
     introAllVars [("R", ClassSort), ("A", ClassSort), ("x", ClassSort), ("y", ClassSort)]
       (let
-        val xy = mkDunaevPair (FVar "x", FVar "y")
+        val xy = mkDOPair (FVar "x", FVar "y")
         val imgKappa = mkRelImage (FVar "R", FVar "A")
         val CKappa (yVarImg, imgPhi) = imgKappa
         val expectedImgPhi = substTermInType yVarImg (FVar "y") imgPhi
@@ -282,7 +282,7 @@ struct
                 val inR = EFst hypX
                 val inA = ESnd hypX
                 val body = EPair (inR, inA)
-                val targetType = TSigma ("x", ClassSort, TProd (TIn (mkDunaevPair (FVar "x", FVar "y"), FVar "R"), TIn (FVar "x", FVar "A")))
+                val targetType = TSigma ("x", ClassSort, TProd (TIn (mkDOPair (FVar "x", FVar "y"), FVar "R"), TIn (FVar "x", FVar "A")))
               in
                 EPack (xTerm, body, targetType)
               end)
@@ -323,7 +323,7 @@ struct
   val proofCompPairIntro : Expr =
     introAllVars [("R", ClassSort), ("S", ClassSort), ("u_0", ClassSort), ("v_0", ClassSort), ("w_0", ClassSort)]
       (let
-        val uw = mkDunaevPair (FVar "u_0", FVar "w_0")
+        val uw = mkDOPair (FVar "u_0", FVar "w_0")
         val compKappa = mkRelComp (FVar "S", FVar "R")
         val CKappa (pVarComp, compPhi) = compKappa
         val expectedCompPhi = substTermInType pVarComp uw compPhi
@@ -333,8 +333,8 @@ struct
         val compr = EAxCompr (pVarComp, compPhi, uw)
       in
         ELam ("hSetUW", TSet uw,
-          ELam ("hUVinR", TIn (mkDunaevPair (FVar "u_0", FVar "v_0"), FVar "R"),
-            ELam ("hVWinS", TIn (mkDunaevPair (FVar "v_0", FVar "w_0"), FVar "S"),
+          ELam ("hUVinR", TIn (mkDOPair (FVar "u_0", FVar "v_0"), FVar "R"),
+            ELam ("hVWinS", TIn (mkDOPair (FVar "v_0", FVar "w_0"), FVar "S"),
               let
                 val innerProd = EPair (EPair (EVar "hUVinR", EVar "hVWinS"), ERefl uw)
                 val subU = substTermInType uVarComp (FVar "u_0") bodyUComp
@@ -356,7 +356,7 @@ struct
   val proofCompPairElim : Expr =
     introAllVars [("R", ClassSort), ("S", ClassSort), ("u_0", ClassSort), ("w_0", ClassSort)]
       (let
-        val uw = mkDunaevPair (FVar "u_0", FVar "w_0")
+        val uw = mkDOPair (FVar "u_0", FVar "w_0")
         val compKappa = mkRelComp (FVar "S", FVar "R")
         val CKappa (pVarComp, compPhi) = compKappa
         val expectedCompPhi = substTermInType pVarComp uw compPhi
@@ -382,18 +382,18 @@ struct
                     val eqP = ESnd hypW
                     val inR = EFst inR_and_S
                     val inS = ESnd inR_and_S
-                    val inj = ETApp (ETApp (ETApp (ETApp (proofDunaevPairInjectivity, FVar "u_0"), FVar "w_0"), uTerm), wTerm)
+                    val inj = ETApp (ETApp (ETApp (ETApp (proofDOPairInjectivity, FVar "u_0"), FVar "w_0"), uTerm), wTerm)
                     val eqUW = EApp (inj, eqP)
                     val eqU = EFst eqUW
                     val eqW = ESnd eqUW
-                    val eqPairUV = EApp (elimAllVars proofDunaevPairCongruence [uTerm, FVar "u_0", vTerm, vTerm],
+                    val eqPairUV = EApp (elimAllVars proofDOPairCongruence [uTerm, FVar "u_0", vTerm, vTerm],
                                         EPair (ESym eqU, ERefl vTerm))
-                    val eqPairVW = EApp (elimAllVars proofDunaevPairCongruence [vTerm, vTerm, wTerm, FVar "w_0"],
+                    val eqPairVW = EApp (elimAllVars proofDOPairCongruence [vTerm, vTerm, wTerm, FVar "w_0"],
                                         EPair (ERefl vTerm, ESym eqW))
                     val inR_sub = ERewrite (eqPairUV, "p", TIn (FVar "p", FVar "R"), inR)
                     val inS_sub = ERewrite (eqPairVW, "p", TIn (FVar "p", FVar "S"), inS)
-                    val targetEx = TSigma ("v", ClassSort, TProd (TIn (mkDunaevPair (FVar "u_0", FVar "v"), FVar "R"),
-                                                                  TIn (mkDunaevPair (FVar "v", FVar "w_0"), FVar "S")))
+                    val targetEx = TSigma ("v", ClassSort, TProd (TIn (mkDOPair (FVar "u_0", FVar "v"), FVar "R"),
+                                                                  TIn (mkDOPair (FVar "v", FVar "w_0"), FVar "S")))
                   in
                     EPack (vTerm, EPair (inR_sub, inS_sub), targetEx)
                   end)))
@@ -410,7 +410,7 @@ struct
   *)
   val proofConverseInvolutiveElim : Expr =
     introAllVars [("R", ClassSort), ("u", ClassSort), ("v", ClassSort)]
-      (ELam ("hInDoubleConv", TIn (mkDunaevPair (FVar "u", FVar "v"), mkConverseRel (mkConverseRel (FVar "R"))),
+      (ELam ("hInDoubleConv", TIn (mkDOPair (FVar "u", FVar "v"), mkConverseRel (mkConverseRel (FVar "R"))),
         let
           val elim1 = ETApp (ETApp (ETApp (proofConversePairElim, mkConverseRel (FVar "R")), FVar "u"), FVar "v")
           val inConv1 = EApp (elim1, EVar "hInDoubleConv")
@@ -425,9 +425,9 @@ struct
   *)
   val proofConverseInvolutiveIntro : Expr =
     introAllVars [("R", ClassSort), ("u", ClassSort), ("v", ClassSort)]
-      (ELam ("hSetUV", TSet (mkDunaevPair (FVar "u", FVar "v")),
-        ELam ("hSetVU", TSet (mkDunaevPair (FVar "v", FVar "u")),
-          ELam ("hInR", TIn (mkDunaevPair (FVar "u", FVar "v"), FVar "R"),
+      (ELam ("hSetUV", TSet (mkDOPair (FVar "u", FVar "v")),
+        ELam ("hSetVU", TSet (mkDOPair (FVar "v", FVar "u")),
+          ELam ("hInR", TIn (mkDOPair (FVar "u", FVar "v"), FVar "R"),
             let
               val intro1 = ETApp (ETApp (ETApp (proofConverseIntro, FVar "R"), FVar "v"), FVar "u")
               val inConv1 = EApp (EApp (intro1, EVar "hSetVU"), EVar "hInR")
@@ -443,8 +443,8 @@ struct
   *)
   val proofConverseInvolutiveIff : Expr =
     introAllVars [("R", ClassSort), ("u", ClassSort), ("v", ClassSort)]
-      (ELam ("hSetUV", TSet (mkDunaevPair (FVar "u", FVar "v")),
-        ELam ("hSetVU", TSet (mkDunaevPair (FVar "v", FVar "u")),
+      (ELam ("hSetUV", TSet (mkDOPair (FVar "u", FVar "v")),
+        ELam ("hSetVU", TSet (mkDOPair (FVar "v", FVar "u")),
           let
             val elimApp = ETApp (ETApp (ETApp (proofConverseInvolutiveElim, FVar "R"), FVar "u"), FVar "v")
             val introApp = EApp (EApp (ETApp (ETApp (ETApp (proofConverseInvolutiveIntro, FVar "R"), FVar "u"), FVar "v"),
@@ -460,8 +460,8 @@ struct
     ETLam ("R", ClassSort,
       ELam ("hInj", isInjectiveRel (FVar "R"),
         introAllVars [("x", ClassSort), ("y1", ClassSort), ("y2", ClassSort)]
-          (ELam ("hConj", TProd (TIn (mkDunaevPair (FVar "x", FVar "y1"), mkConverseRel (FVar "R")),
-                                 TIn (mkDunaevPair (FVar "x", FVar "y2"), mkConverseRel (FVar "R"))),
+          (ELam ("hConj", TProd (TIn (mkDOPair (FVar "x", FVar "y1"), mkConverseRel (FVar "R")),
+                                 TIn (mkDOPair (FVar "x", FVar "y2"), mkConverseRel (FVar "R"))),
             let
               val h1 = EFst (EVar "hConj")
               val h2 = ESnd (EVar "hConj")
@@ -482,12 +482,12 @@ struct
   val proofSingleValuedInvRelToInjective : Expr =
     ETLam ("R", ClassSort,
       ELam ("hSetConv", TPi ("x", ClassSort, TPi ("y", ClassSort,
-                          TArrow (TIn (mkDunaevPair (FVar "x", FVar "y"), FVar "R"),
-                                  TSet (mkDunaevPair (FVar "y", FVar "x"))))),
+                          TArrow (TIn (mkDOPair (FVar "x", FVar "y"), FVar "R"),
+                                  TSet (mkDOPair (FVar "y", FVar "x"))))),
         ELam ("hSV", isSingleValued (mkConverseRel (FVar "R")),
           introAllVars [("x1", ClassSort), ("x2", ClassSort), ("y", ClassSort)]
-            (ELam ("hConj", TProd (TIn (mkDunaevPair (FVar "x1", FVar "y"), FVar "R"),
-                                   TIn (mkDunaevPair (FVar "x2", FVar "y"), FVar "R")),
+            (ELam ("hConj", TProd (TIn (mkDOPair (FVar "x1", FVar "y"), FVar "R"),
+                                   TIn (mkDOPair (FVar "x2", FVar "y"), FVar "R")),
               let
                 val h1 = EFst (EVar "hConj")
                 val h2 = ESnd (EVar "hConj")
@@ -510,8 +510,8 @@ struct
   val proofSingleValuedInvIffInjective : Expr =
     ETLam ("R", ClassSort,
       ELam ("hSetConv", TPi ("x", ClassSort, TPi ("y", ClassSort,
-                          TArrow (TIn (mkDunaevPair (FVar "x", FVar "y"), FVar "R"),
-                                  TSet (mkDunaevPair (FVar "y", FVar "x"))))),
+                          TArrow (TIn (mkDOPair (FVar "x", FVar "y"), FVar "R"),
+                                  TSet (mkDOPair (FVar "y", FVar "x"))))),
         let
           val fwd = EApp (ETApp (proofSingleValuedInvRelToInjective, FVar "R"), EVar "hSetConv")
           val bwd = ETApp (proofInjectiveToSingleValuedInv, FVar "R")
@@ -527,7 +527,7 @@ struct
   val proofCompConversePairElim : Expr =
     introAllVars [("R", ClassSort), ("S", ClassSort), ("u", ClassSort), ("w", ClassSort)]
       (let
-        val uw = mkDunaevPair (FVar "u", FVar "w")
+        val uw = mkDOPair (FVar "u", FVar "w")
       in
         ELam ("hInConv", TIn (uw, mkConverseRel (mkRelComp (FVar "S", FVar "R"))),
           let
@@ -535,8 +535,8 @@ struct
             val inComp = EApp (elimConv, EVar "hInConv")
             val elimComp = ETApp (ETApp (ETApp (ETApp (proofCompPairElim, FVar "R"), FVar "S"), FVar "w"), FVar "u")
             val existsV = EApp (elimComp, inComp)
-            val targetEx = TSigma ("v", ClassSort, TProd (TIn (mkDunaevPair (FVar "w", FVar "v"), FVar "R"),
-                                                          TIn (mkDunaevPair (FVar "v", FVar "u"), FVar "S")))
+            val targetEx = TSigma ("v", ClassSort, TProd (TIn (mkDOPair (FVar "w", FVar "v"), FVar "R"),
+                                                          TIn (mkDOPair (FVar "v", FVar "u"), FVar "S")))
           in
             EUnpack (existsV, "v0", "hV0",
               let
@@ -557,10 +557,10 @@ struct
   *)
   val proofCompConverseIntro : Expr =
     introAllVars [("R", ClassSort), ("S", ClassSort), ("u", ClassSort), ("w", ClassSort), ("v", ClassSort)]
-      (ELam ("hSetUW", TSet (mkDunaevPair (FVar "u", FVar "w")),
-        ELam ("hSetWU", TSet (mkDunaevPair (FVar "w", FVar "u")),
-          ELam ("hWVinR", TIn (mkDunaevPair (FVar "w", FVar "v"), FVar "R"),
-            ELam ("hVUinS", TIn (mkDunaevPair (FVar "v", FVar "u"), FVar "S"),
+      (ELam ("hSetUW", TSet (mkDOPair (FVar "u", FVar "w")),
+        ELam ("hSetWU", TSet (mkDOPair (FVar "w", FVar "u")),
+          ELam ("hWVinR", TIn (mkDOPair (FVar "w", FVar "v"), FVar "R"),
+            ELam ("hVUinS", TIn (mkDOPair (FVar "v", FVar "u"), FVar "S"),
               let
                 val compIntro = ETApp (ETApp (ETApp (ETApp (ETApp (proofCompPairIntro, FVar "R"), FVar "S"), FVar "w"), FVar "v"), FVar "u")
                 val inComp = EApp (EApp (EApp (compIntro, EVar "hSetWU"), EVar "hWVinR"), EVar "hVUinS")
@@ -579,12 +579,12 @@ struct
       (let
         val exInversesHyp =
           TSigma ("v", ClassSort,
-            TProd (TIn (mkDunaevPair (FVar "u", FVar "v"), mkConverseRel (FVar "S")),
-                   TIn (mkDunaevPair (FVar "v", FVar "w"), mkConverseRel (FVar "R"))))
+            TProd (TIn (mkDOPair (FVar "u", FVar "v"), mkConverseRel (FVar "S")),
+                   TIn (mkDOPair (FVar "v", FVar "w"), mkConverseRel (FVar "R"))))
         val targetEx =
           TSigma ("v", ClassSort,
-            TProd (TIn (mkDunaevPair (FVar "w", FVar "v"), FVar "R"),
-                   TIn (mkDunaevPair (FVar "v", FVar "u"), FVar "S")))
+            TProd (TIn (mkDOPair (FVar "w", FVar "v"), FVar "R"),
+                   TIn (mkDOPair (FVar "v", FVar "u"), FVar "S")))
       in
         ELam ("hEx", exInversesHyp,
           EUnpack (EVar "hEx", "v0", "hV0",

@@ -17,8 +17,6 @@ is in `../NOTATION.txt`.
   late.
 - Every generated file starts with a header naming its sources, its generator and the exact
   regeneration command.
-- `obeliskproofassistant.github.io/frozen/` holds old hand-made pages. It is not linked from the
-  navigation and is never edited.
 
 ## Formulas
 
@@ -71,7 +69,7 @@ is in `../NOTATION.txt`.
 
 Run `python3 tools/check_references.py` from set_theory_prover after export.
 It first compares the generated `KERNEL_PASS.json` source revision and source
-fingerprint with the current checkout, then checks catalogue references. A stale
+fingerprint with the current checkout, then checks index references. A stale
 or absent certificate is a failure even if names and statuses match. The SML
 exporter publishes that certificate only after revalidating its source snapshot.
 This records build provenance, not a proof of semantic soundness.

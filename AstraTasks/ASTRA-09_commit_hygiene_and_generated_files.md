@@ -11,7 +11,7 @@ Reviewer: operator's local agent, 2026-12-03
   model articles, kernel, universe definitions, tests, 15 tickets and `verify_kernels.sh` in one
   commit; 6d22f1d adds 8 kernel constructors under the message "wipwipwip").
 - Generated files committed by hand: set_theory_prover `2a626f7` changes `books/output.txt`,
-  `data/theory_database.json`, `data/theory_db_raw.json`, `dist/obelisk_catalog.html` (all
+  `data/theory_database.json`, `data/theory_db_raw.json`, `dist/obelisk_index.html` (all
   `merge=generated` in `.gitattributes`); foundations `4351c2d` changes `generated/latex/*`
   (`generated/** merge=generated`); obeliskproofassistant.github.io has seven "Regenerate /
   Refresh ... from prover <sha>" commits by Astra on 2026-12-03.

@@ -206,7 +206,7 @@ class TestNBGOrdinalArithmetic(unittest.TestCase):
                 self.assertIn("Unbound identifier: " + symbol, res.stderr)
             self.assertNotIn("[VERIFIED]", res.stdout)
 
-    def test_obelisk_cli_catalog_listing(self):
+    def test_obelisk_cli_index_listing(self):
         res = subprocess.run(
             ["python3", os.path.join(REPO_DIR, "obelisk_cli.py"), "list"],
             capture_output=True,

@@ -7,7 +7,7 @@
   [WHY] The glossary is meant for readers who are not familiar with the project: a plain white
   page that only says what each word means.  It is generated, like every page in generated/,
   so the text lives in one place.  The generator refuses dangling links: every [[id]] must be a
-  glossary entry and every <<Entry|text>> must be a catalogue entry name, so the page cannot
+  glossary entry and every <<Entry|text>> must be an index entry name, so the page cannot
   point at something that does not exist.
 
   Portable SML '97 (Poly/ML and CakeML): Basis TextIO, String, Char, List only.
@@ -87,7 +87,7 @@ struct
       f i
     end
 
-  (* text with markup -> HTML; ids: glossary ids, names: catalogue entry names *)
+  (* text with markup -> HTML; ids: glossary ids, names: index entry names *)
   (* glossary ids known to other pages, for links [[glossary:id|text]] *)
   val foreign_glossary_ids : string list ref = ref []
 
@@ -113,7 +113,7 @@ struct
             val text = case t of SOME x => x | NONE => nm
         in
           if member nm names then htAA [htAttr "href" ("proofs/" ^ esc nm ^ ".html")] (esc text)
-          else err (where_ ^ ": unknown catalogue entry <<" ^ nm ^ ">>")
+          else err (where_ ^ ": unknown index entry <<" ^ nm ^ ">>")
         end
       fun link_ext body =
         case split_bar body of

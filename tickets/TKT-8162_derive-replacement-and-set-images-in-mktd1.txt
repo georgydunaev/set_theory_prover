@@ -14,7 +14,7 @@ Local ticket file: `set_theory_prover/tickets/local-2026-12-03-set-image-replace
 **Date:** 2026-12-03
 **Depends on:** [pure-function-graphs](local-2026-12-03-pure-function-graphs.md)
 
-The library explicitly records the missing Replacement theorem in thm_dependent_product_lambda's catalogue comment and type_former_models.ML's header. Recursion existence and rank bounding cannot be justified by calling it an axiom that the proof API does not provide.
+The library explicitly records the missing Replacement theorem in thm_dependent_product_lambda's index comment and type_former_models.ML's header. Recursion existence and rank bounding cannot be justified by calling it an axiom that the proof API does not provide.
 
 Target: Set(I), ClassFunc(F), I subset Dom(F) imply Set(Image(F,I)); also derive the pure restriction graph on I is a set. Use SizeLimAx plus CardLessOrderAx with their actual footprints. One route selects least/epsilon preimages, injects the image into I, and excludes an injection of V into it. Prove injection composition and every graph/function guard used by that argument. Global choice is available through EpsChoiceAx; label its use explicitly.
 

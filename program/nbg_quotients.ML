@@ -28,7 +28,7 @@ struct
     TPi ("x", ClassSort,
       TArrow (
         TIn (FVar "x", a),
-        TIn (CDunaevPair (FVar "x", FVar "x"), r)
+        TIn (CDOPair (FVar "x", FVar "x"), r)
       ))
 
   (* Symmetry of relation R:
@@ -38,8 +38,8 @@ struct
     TPi ("x", ClassSort,
       TPi ("y", ClassSort,
         TArrow (
-          TIn (CDunaevPair (FVar "x", FVar "y"), r),
-          TIn (CDunaevPair (FVar "y", FVar "x"), r)
+          TIn (CDOPair (FVar "x", FVar "y"), r),
+          TIn (CDOPair (FVar "y", FVar "x"), r)
         )))
 
   (* Transitivity of relation R:
@@ -51,10 +51,10 @@ struct
       TPi ("y", ClassSort,
         TPi ("z", ClassSort,
           TArrow (
-            TIn (CDunaevPair (FVar "x", FVar "y"), r),
+            TIn (CDOPair (FVar "x", FVar "y"), r),
             TArrow (
-              TIn (CDunaevPair (FVar "y", FVar "z"), r),
-              TIn (CDunaevPair (FVar "x", FVar "z"), r)
+              TIn (CDOPair (FVar "y", FVar "z"), r),
+              TIn (CDOPair (FVar "x", FVar "z"), r)
             )))))
 
   (* Equivalence relation on class A:
@@ -81,7 +81,7 @@ struct
       CKappa (y,
         TProd (
           TIn (FVar y, a),
-          TIn (CDunaevPair (x, FVar y), r)
+          TIn (CDOPair (x, FVar y), r)
         ))
     end
 
@@ -117,7 +117,7 @@ struct
         TSigma (x, ClassSort,
           TProd (
             TIn (FVar x, a),
-            TEq (FVar p, CDunaevPair (FVar x, mkEquivClass (a, r, FVar x)))
+            TEq (FVar p, CDOPair (FVar x, mkEquivClass (a, r, FVar x)))
           )))
     end
 
@@ -130,13 +130,13 @@ struct
     TPi ("x", ClassSort,
       TPi ("y", ClassSort,
         TArrow (
-          TIn (CDunaevPair (FVar "x", FVar "y"), r),
+          TIn (CDOPair (FVar "x", FVar "y"), r),
           TPi ("fx", ClassSort,
             TPi ("fy", ClassSort,
               TArrow (
-                TIn (CDunaevPair (FVar "x", FVar "fx"), f),
+                TIn (CDOPair (FVar "x", FVar "fx"), f),
                 TArrow (
-                  TIn (CDunaevPair (FVar "y", FVar "fy"), f),
+                  TIn (CDOPair (FVar "y", FVar "fy"), f),
                   TEq (FVar "fx", FVar "fy")
                 )))))))
 
@@ -155,8 +155,8 @@ struct
         TSigma (x, ClassSort,
           TSigma (y, ClassSort,
             TProd (
-              TProd (TIn (FVar x, a), TProd (TIn (FVar y, b), TIn (CDunaevPair (FVar x, FVar y), f))),
-              TEq (FVar q, CDunaevPair (mkEquivClass (a, r, FVar x), FVar y))
+              TProd (TIn (FVar x, a), TProd (TIn (FVar y, b), TIn (CDOPair (FVar x, FVar y), f))),
+              TEq (FVar q, CDOPair (mkEquivClass (a, r, FVar x), FVar y))
             ))))
     end
 
@@ -171,7 +171,7 @@ struct
   val proofEquivRelEndpoints : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("u", ClassSort), ("v", ClassSort)]
       (ELam ("hEquiv", isEquivRelOn (FVar "A", FVar "R"),
-        ELam ("hUVinR", TIn (CDunaevPair (FVar "u", FVar "v"), FVar "R"),
+        ELam ("hUVinR", TIn (CDOPair (FVar "u", FVar "v"), FVar "R"),
           let
             val relBtw = EFst (EVar "hEquiv")
             val appRel = ETApp (ETApp (relBtw, FVar "u"), FVar "v")
@@ -201,7 +201,7 @@ struct
   val proofEquivSym : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("_u", ClassSort), ("_v", ClassSort)]
       (ELam ("hEquiv", isEquivRelOn (FVar "A", FVar "R"),
-        ELam ("hUVinR", TIn (CDunaevPair (FVar "_u", FVar "_v"), FVar "R"),
+        ELam ("hUVinR", TIn (CDOPair (FVar "_u", FVar "_v"), FVar "R"),
           let
             val sym = EFst (ESnd (ESnd (EVar "hEquiv")))
             val appSym = ETApp (ETApp (sym, FVar "_u"), FVar "_v")
@@ -216,8 +216,8 @@ struct
   val proofEquivTrans : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("_u", ClassSort), ("_v", ClassSort), ("_w", ClassSort)]
       (ELam ("hEquiv", isEquivRelOn (FVar "A", FVar "R"),
-        ELam ("hUVinR", TIn (CDunaevPair (FVar "_u", FVar "_v"), FVar "R"),
-          ELam ("hVWinR", TIn (CDunaevPair (FVar "_v", FVar "_w"), FVar "R"),
+        ELam ("hUVinR", TIn (CDOPair (FVar "_u", FVar "_v"), FVar "R"),
+          ELam ("hVWinR", TIn (CDOPair (FVar "_v", FVar "_w"), FVar "R"),
             let
               val trans = ESnd (ESnd (ESnd (EVar "hEquiv")))
               val appTrans = ETApp (ETApp (ETApp (trans, FVar "_u"), FVar "_v"), FVar "_w")
@@ -238,7 +238,7 @@ struct
       in
         ELam ("hSetElem", TSet (FVar "_elem"),
           ELam ("hElemInA", TIn (FVar "_elem", FVar "A"),
-            ELam ("hRepElemInR", TIn (CDunaevPair (FVar "_rep", FVar "_elem"), FVar "R"),
+            ELam ("hRepElemInR", TIn (CDOPair (FVar "_rep", FVar "_elem"), FVar "R"),
               let
                 val body = EPair (EVar "hElemInA", EVar "hRepElemInR")
                 val packed = EPair (EVar "hSetElem", body)
@@ -308,7 +308,7 @@ struct
   val proofEquivToClassSub : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("_u", ClassSort), ("_v", ClassSort)]
       (ELam ("hEquiv", isEquivRelOn (FVar "A", FVar "R"),
-        ELam ("hUVinR", TIn (CDunaevPair (FVar "_u", FVar "_v"), FVar "R"),
+        ELam ("hUVinR", TIn (CDOPair (FVar "_u", FVar "_v"), FVar "R"),
           ETLam ("_z_elem", ClassSort,
             ELam ("hZinV", TIn (FVar "_z_elem", mkEquivClass (FVar "A", FVar "R", FVar "_v")),
               let
@@ -330,7 +330,7 @@ struct
   val proofEquivToClassEq : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("x", ClassSort), ("y", ClassSort)]
       (ELam ("hEquiv", isEquivRelOn (FVar "A", FVar "R"),
-        ELam ("hXYinR", TIn (CDunaevPair (FVar "x", FVar "y"), FVar "R"),
+        ELam ("hXYinR", TIn (CDOPair (FVar "x", FVar "y"), FVar "R"),
           let
             val clsX = mkEquivClass (FVar "A", FVar "R", FVar "x")
             val clsY = mkEquivClass (FVar "A", FVar "R", FVar "y")
@@ -426,7 +426,7 @@ struct
     introAllVars [("A", ClassSort), ("R", ClassSort), ("x", ClassSort)]
       (let
         val cls = mkEquivClass (FVar "A", FVar "R", FVar "x")
-        val pair = CDunaevPair (FVar "x", cls)
+        val pair = CDOPair (FVar "x", cls)
         val projKappa = mkCanonProj (FVar "A", FVar "R")
         val CKappa (pVar, projPhi) = projKappa
         val compr = EAxCompr (pVar, projPhi, pair)
@@ -450,7 +450,7 @@ struct
   val proofCanonProjPairElim : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("u", ClassSort), ("v", ClassSort)]
       (let
-        val uv = CDunaevPair (FVar "u", FVar "v")
+        val uv = CDOPair (FVar "u", FVar "v")
         val projKappa = mkCanonProj (FVar "A", FVar "R")
         val CKappa (pVar, projPhi) = projKappa
         val compr = EAxCompr (pVar, projPhi, uv)
@@ -467,7 +467,7 @@ struct
                 val inA = EFst hypWit
                 val eqPairs = ESnd hypWit
                 val clsX = mkEquivClass (FVar "A", FVar "R", xTerm)
-                val inj = ETApp (ETApp (ETApp (ETApp (proofDunaevPairInjectivity, FVar "u"), FVar "v"), xTerm), clsX)
+                val inj = ETApp (ETApp (ETApp (ETApp (proofDOPairInjectivity, FVar "u"), FVar "v"), xTerm), clsX)
                 val eqUV = EApp (inj, eqPairs)
                 val eqU = EFst eqUV
                 val eqV = ESnd eqUV
@@ -488,8 +488,8 @@ struct
     ETLam ("A", ClassSort,
       ETLam ("R", ClassSort,
         introAllVars [("x", ClassSort), ("v1", ClassSort), ("v2", ClassSort)]
-          (ELam ("hPair1", TIn (CDunaevPair (FVar "x", FVar "v1"), mkCanonProj (FVar "A", FVar "R")),
-            ELam ("hPair2", TIn (CDunaevPair (FVar "x", FVar "v2"), mkCanonProj (FVar "A", FVar "R")),
+          (ELam ("hPair1", TIn (CDOPair (FVar "x", FVar "v1"), mkCanonProj (FVar "A", FVar "R")),
+            ELam ("hPair2", TIn (CDOPair (FVar "x", FVar "v2"), mkCanonProj (FVar "A", FVar "R")),
               let
                 val elim1 = ETApp (ETApp (ETApp (ETApp (proofCanonProjPairElim, FVar "A"), FVar "R"), FVar "x"), FVar "v1")
                 val elim2 = ETApp (ETApp (ETApp (ETApp (proofCanonProjPairElim, FVar "A"), FVar "R"), FVar "x"), FVar "v2")
@@ -503,12 +503,12 @@ struct
     ETLam ("A", ClassSort,
       ETLam ("R", ClassSort,
         ELam ("hSetCls", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TSet (mkEquivClass (FVar "A", FVar "R", FVar "z")))),
-          ELam ("hSetProj", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TSet (CDunaevPair (FVar "z", mkEquivClass (FVar "A", FVar "R", FVar "z"))))),
+          ELam ("hSetProj", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TSet (CDOPair (FVar "z", mkEquivClass (FVar "A", FVar "R", FVar "z"))))),
             ETLam ("x", ClassSort,
               ELam ("hXinA", TIn (FVar "x", FVar "A"),
                 let
                   val clsX = mkEquivClass (FVar "A", FVar "R", FVar "x")
-                  val pairX = CDunaevPair (FVar "x", clsX)
+                  val pairX = CDOPair (FVar "x", clsX)
                   val setClsX = EApp (ETApp (EVar "hSetCls", FVar "x"), EVar "hXinA")
                   val setPairX = EApp (ETApp (EVar "hSetProj", FVar "x"), EVar "hXinA")
                   val inPow = EApp (ETApp (ETApp (ETApp (proofEquivClassInPower, FVar "A"), FVar "R"), FVar "x"), setClsX)
@@ -524,7 +524,7 @@ struct
                   val targetSigma = TSigma ("y", ClassSort,
                     TProd (
                       TIn (FVar "y", quotKappa),
-                      TIn (CDunaevPair (FVar "x", FVar "y"), mkCanonProj (FVar "A", FVar "R"))
+                      TIn (CDOPair (FVar "x", FVar "y"), mkCanonProj (FVar "A", FVar "R"))
                     ))
                 in
                   EPack (clsX, EPair (clsXInQuot, pairInProj), targetSigma)
@@ -540,7 +540,7 @@ struct
       ETLam ("R", ClassSort,
         ELam ("hSetCls", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TSet (mkEquivClass (FVar "A", FVar "R", FVar "z")))),
           introAllVars [("u", ClassSort), ("v", ClassSort)]
-            (ELam ("hInProj", TIn (CDunaevPair (FVar "u", FVar "v"), mkCanonProj (FVar "A", FVar "R")),
+            (ELam ("hInProj", TIn (CDOPair (FVar "u", FVar "v"), mkCanonProj (FVar "A", FVar "R")),
               let
                 val elimProj = ETApp (ETApp (ETApp (ETApp (proofCanonProjPairElim, FVar "A"), FVar "R"), FVar "u"), FVar "v")
                 val pair = EApp (elimProj, EVar "hInProj")
@@ -565,7 +565,7 @@ struct
     ETLam ("A", ClassSort,
       ETLam ("R", ClassSort,
         ELam ("hSetCls", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TSet (mkEquivClass (FVar "A", FVar "R", FVar "z")))),
-          ELam ("hSetProj", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TSet (CDunaevPair (FVar "z", mkEquivClass (FVar "A", FVar "R", FVar "z"))))),
+          ELam ("hSetProj", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TSet (CDOPair (FVar "z", mkEquivClass (FVar "A", FVar "R", FVar "z"))))),
             let
               val relBtw = EApp (ETApp (ETApp (proofCanonProjRelBetween, FVar "A"), FVar "R"), EVar "hSetCls")
               val sv = ETApp (ETApp (proofCanonProjSingleValued, FVar "A"), FVar "R")
@@ -578,7 +578,7 @@ struct
     ETLam ("A", ClassSort,
       ETLam ("R", ClassSort,
         ELam ("hSetCls", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TSet (mkEquivClass (FVar "A", FVar "R", FVar "z")))),
-          ELam ("hSetProj", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TSet (CDunaevPair (FVar "z", mkEquivClass (FVar "A", FVar "R", FVar "z"))))),
+          ELam ("hSetProj", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TSet (CDOPair (FVar "z", mkEquivClass (FVar "A", FVar "R", FVar "z"))))),
             let
               val isMap = EApp (EApp (ETApp (ETApp (proofCanonProjIsClassMap, FVar "A"), FVar "R"), EVar "hSetCls"), EVar "hSetProj")
               val isSurj = ETLam ("C", ClassSort,
@@ -599,8 +599,8 @@ struct
                         val cEqClsX = ESnd hypX
                         val setProjX = EApp (ETApp (EVar "hSetProj", xTerm), inA)
                         val pairInProj = EApp (EApp (ETApp (ETApp (ETApp (proofCanonProjPairIntro, FVar "A"), FVar "R"), xTerm), setProjX), inA)
-                        val pairWithC = ERewrite (ESym cEqClsX, "t", TIn (CDunaevPair (xTerm, FVar "t"), mkCanonProj (FVar "A", FVar "R")), pairInProj)
-                        val targetSigma = TSigma ("x", ClassSort, TIn (CDunaevPair (FVar "x", FVar "C"), mkCanonProj (FVar "A", FVar "R")))
+                        val pairWithC = ERewrite (ESym cEqClsX, "t", TIn (CDOPair (xTerm, FVar "t"), mkCanonProj (FVar "A", FVar "R")), pairInProj)
+                        val targetSigma = TSigma ("x", ClassSort, TIn (CDOPair (FVar "x", FVar "C"), mkCanonProj (FVar "A", FVar "R")))
                       in
                         EPack (xTerm, pairWithC, targetSigma)
                       end)
@@ -622,7 +622,7 @@ struct
     introAllVars [("A", ClassSort), ("R", ClassSort), ("B", ClassSort), ("F", ClassSort), ("x", ClassSort), ("y", ClassSort)]
       (let
         val clsX = mkEquivClass (FVar "A", FVar "R", FVar "x")
-        val pair = CDunaevPair (clsX, FVar "y")
+        val pair = CDOPair (clsX, FVar "y")
         val indKappa = mkInducedQuotientMap (FVar "A", FVar "R", FVar "B", FVar "F")
         val CKappa (qVar, indPhi) = indKappa
         val compr = EAxCompr (qVar, indPhi, pair)
@@ -633,7 +633,7 @@ struct
         ELam ("hSetPair", TSet pair,
           ELam ("hXinA", TIn (FVar "x", FVar "A"),
             ELam ("hYinB", TIn (FVar "y", FVar "B"),
-              ELam ("hXYinF", TIn (CDunaevPair (FVar "x", FVar "y"), FVar "F"),
+              ELam ("hXYinF", TIn (CDOPair (FVar "x", FVar "y"), FVar "F"),
                 let
                   val innerData = EPair (EVar "hXinA", EPair (EVar "hYinB", EVar "hXYinF"))
                   val innerWit = EPair (innerData, ERefl pair)
@@ -653,7 +653,7 @@ struct
   val proofInducedMapPairElim : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("B", ClassSort), ("F", ClassSort), ("c", ClassSort), ("y", ClassSort)]
       (let
-        val cy = CDunaevPair (FVar "c", FVar "y")
+        val cy = CDOPair (FVar "c", FVar "y")
         val indKappa = mkInducedQuotientMap (FVar "A", FVar "R", FVar "B", FVar "F")
         val CKappa (qVar, indPhi) = indKappa
         val compr = EAxCompr (qVar, indPhi, cy)
@@ -665,7 +665,7 @@ struct
             val targetSigma = TSigma ("x_res", ClassSort,
               TProd (TIn (FVar "x_res", FVar "A"),
               TProd (TIn (FVar "y", FVar "B"),
-              TProd (TIn (CDunaevPair (FVar "x_res", FVar "y"), FVar "F"),
+              TProd (TIn (CDOPair (FVar "x_res", FVar "y"), FVar "F"),
                      TEq (FVar "c", mkEquivClass (FVar "A", FVar "R", FVar "x_res"))))))
           in
             EUnpack (existsX, "x_wit", "hXWit",
@@ -683,12 +683,12 @@ struct
                     val inB = EFst (ESnd data)
                     val inF = ESnd (ESnd data)
                     val clsX = mkEquivClass (FVar "A", FVar "R", xTerm)
-                    val inj = ETApp (ETApp (ETApp (ETApp (proofDunaevPairInjectivity, FVar "c"), FVar "y"), clsX), yTerm)
+                    val inj = ETApp (ETApp (ETApp (ETApp (proofDOPairInjectivity, FVar "c"), FVar "y"), clsX), yTerm)
                     val eqCY = EApp (inj, eqPair)
                     val eqC = EFst eqCY
                     val eqY = ESnd eqCY
                     val yInB = ERewrite (ESym eqY, "t", TIn (FVar "t", FVar "B"), inB)
-                    val xyInF = ERewrite (ESym eqY, "t", TIn (CDunaevPair (xTerm, FVar "t"), FVar "F"), inF)
+                    val xyInF = ERewrite (ESym eqY, "t", TIn (CDOPair (xTerm, FVar "t"), FVar "F"), inF)
                     val outData = EPair (inA, EPair (yInB, EPair (xyInF, eqC)))
                   in
                     EPack (xTerm, outData, targetSigma)
@@ -709,7 +709,7 @@ struct
           ETLam ("F", ClassSort,
             ELam ("hSetCls", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TSet (mkEquivClass (FVar "A", FVar "R", FVar "z")))),
               introAllVars [("c", ClassSort), ("y", ClassSort)]
-                (ELam ("hInInd", TIn (CDunaevPair (FVar "c", FVar "y"), mkInducedQuotientMap (FVar "A", FVar "R", FVar "B", FVar "F")),
+                (ELam ("hInInd", TIn (CDOPair (FVar "c", FVar "y"), mkInducedQuotientMap (FVar "A", FVar "R", FVar "B", FVar "F")),
                   let
                     val elimInd = ETApp (ETApp (ETApp (ETApp (ETApp (ETApp (proofInducedMapPairElim, FVar "A"), FVar "R"), FVar "B"), FVar "F"), FVar "c"), FVar "y")
                     val unpacked = EApp (elimInd, EVar "hInInd")
@@ -755,8 +755,8 @@ struct
               ELam ("hSetElems", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TSet (FVar "z"))),
                 ELam ("hResp", respectsEquivRel (FVar "A", FVar "R", FVar "F"),
                   introAllVars [("c", ClassSort), ("y1", ClassSort), ("y2", ClassSort)]
-                    (ELam ("hPair1", TIn (CDunaevPair (FVar "c", FVar "y1"), mkInducedQuotientMap (FVar "A", FVar "R", FVar "B", FVar "F")),
-                      ELam ("hPair2", TIn (CDunaevPair (FVar "c", FVar "y2"), mkInducedQuotientMap (FVar "A", FVar "R", FVar "B", FVar "F")),
+                    (ELam ("hPair1", TIn (CDOPair (FVar "c", FVar "y1"), mkInducedQuotientMap (FVar "A", FVar "R", FVar "B", FVar "F")),
+                      ELam ("hPair2", TIn (CDOPair (FVar "c", FVar "y2"), mkInducedQuotientMap (FVar "A", FVar "R", FVar "B", FVar "F")),
                         let
                           val elim1 = ETApp (ETApp (ETApp (ETApp (ETApp (ETApp (proofInducedMapPairElim, FVar "A"), FVar "R"), FVar "B"), FVar "F"), FVar "c"), FVar "y1")
                           val elim2 = ETApp (ETApp (ETApp (ETApp (ETApp (ETApp (proofInducedMapPairElim, FVar "A"), FVar "R"), FVar "B"), FVar "F"), FVar "c"), FVar "y2")
@@ -800,7 +800,7 @@ struct
         ETLam ("B", ClassSort,
           ETLam ("F", ClassSort,
             ELam ("hTotF", isTotalOn (FVar "A", FVar "B", FVar "F"),
-              ELam ("hSetIndPair", TPi ("x_p", ClassSort, TPi ("y_p", ClassSort, TArrow (TIn (FVar "x_p", FVar "A"), TArrow (TIn (FVar "y_p", FVar "B"), TSet (CDunaevPair (mkEquivClass (FVar "A", FVar "R", FVar "x_p"), FVar "y_p")))))),
+              ELam ("hSetIndPair", TPi ("x_p", ClassSort, TPi ("y_p", ClassSort, TArrow (TIn (FVar "x_p", FVar "A"), TArrow (TIn (FVar "y_p", FVar "B"), TSet (CDOPair (mkEquivClass (FVar "A", FVar "R", FVar "x_p"), FVar "y_p")))))),
                 ETLam ("c", ClassSort,
                   ELam ("hCinQuot", TIn (FVar "c", mkQuotientClass (FVar "A", FVar "R")),
                     let
@@ -811,7 +811,7 @@ struct
                       val existsX = ESnd (ESnd unpacked)
                       val targetSigma = TSigma ("y_res", ClassSort,
                         TProd (TIn (FVar "y_res", FVar "B"),
-                               TIn (CDunaevPair (FVar "c", FVar "y_res"), mkInducedQuotientMap (FVar "A", FVar "R", FVar "B", FVar "F"))))
+                               TIn (CDOPair (FVar "c", FVar "y_res"), mkInducedQuotientMap (FVar "A", FVar "R", FVar "B", FVar "F"))))
                     in
                       EUnpack (existsX, "x_wit", "hXWit",
                         let
@@ -830,7 +830,7 @@ struct
                               val setPair = EApp (EApp (ETApp (ETApp (EVar "hSetIndPair", xTerm), yTerm), inA), inB)
                               val introInd = ETApp (ETApp (ETApp (ETApp (ETApp (ETApp (proofInducedMapPairIntro, FVar "A"), FVar "R"), FVar "B"), FVar "F"), xTerm), yTerm)
                               val pairInInd = EApp (EApp (EApp (EApp (introInd, setPair), inA), inB), inF)
-                              val cyInInd = ERewrite (ESym cEqClsX, "t", TIn (CDunaevPair (FVar "t", yTerm), mkInducedQuotientMap (FVar "A", FVar "R", FVar "B", FVar "F")), pairInInd)
+                              val cyInInd = ERewrite (ESym cEqClsX, "t", TIn (CDOPair (FVar "t", yTerm), mkInducedQuotientMap (FVar "A", FVar "R", FVar "B", FVar "F")), pairInInd)
                             in
                               EPack (yTerm, EPair (inB, cyInInd), targetSigma)
                             end)
@@ -855,7 +855,7 @@ struct
             ELam ("hEquiv", isEquivRelOn (FVar "A", FVar "R"),
               ELam ("hSetElems", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TSet (FVar "z"))),
                 ELam ("hSetCls", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TSet (mkEquivClass (FVar "A", FVar "R", FVar "z")))),
-                  ELam ("hSetIndPair", TPi ("x_p", ClassSort, TPi ("y_p", ClassSort, TArrow (TIn (FVar "x_p", FVar "A"), TArrow (TIn (FVar "y_p", FVar "B"), TSet (CDunaevPair (mkEquivClass (FVar "A", FVar "R", FVar "x_p"), FVar "y_p")))))),
+                  ELam ("hSetIndPair", TPi ("x_p", ClassSort, TPi ("y_p", ClassSort, TArrow (TIn (FVar "x_p", FVar "A"), TArrow (TIn (FVar "y_p", FVar "B"), TSet (CDOPair (mkEquivClass (FVar "A", FVar "R", FVar "x_p"), FVar "y_p")))))),
                     ELam ("hResp", respectsEquivRel (FVar "A", FVar "R", FVar "F"),
                       ELam ("hTotF", isTotalOn (FVar "A", FVar "B", FVar "F"),
                         let
@@ -874,12 +874,12 @@ struct
   *)
   val proofInducedMapFactorizationIntro : Expr =
     introAllVars [("A", ClassSort), ("R", ClassSort), ("B", ClassSort), ("F", ClassSort), ("x", ClassSort), ("y", ClassSort)]
-      (ELam ("hSetXY", TSet (CDunaevPair (FVar "x", FVar "y")),
-        ELam ("hSetProj", TSet (CDunaevPair (FVar "x", mkEquivClass (FVar "A", FVar "R", FVar "x"))),
-          ELam ("hSetInd", TSet (CDunaevPair (mkEquivClass (FVar "A", FVar "R", FVar "x"), FVar "y")),
+      (ELam ("hSetXY", TSet (CDOPair (FVar "x", FVar "y")),
+        ELam ("hSetProj", TSet (CDOPair (FVar "x", mkEquivClass (FVar "A", FVar "R", FVar "x"))),
+          ELam ("hSetInd", TSet (CDOPair (mkEquivClass (FVar "A", FVar "R", FVar "x"), FVar "y")),
             ELam ("hXinA", TIn (FVar "x", FVar "A"),
               ELam ("hYinB", TIn (FVar "y", FVar "B"),
-                ELam ("hXYinF", TIn (CDunaevPair (FVar "x", FVar "y"), FVar "F"),
+                ELam ("hXYinF", TIn (CDOPair (FVar "x", FVar "y"), FVar "F"),
                   let
                     val inProj = EApp (EApp (ETApp (ETApp (ETApp (proofCanonProjPairIntro, FVar "A"), FVar "R"), FVar "x"), EVar "hSetProj"), EVar "hXinA")
                     val introInd = ETApp (ETApp (ETApp (ETApp (ETApp (ETApp (proofInducedMapPairIntro, FVar "A"), FVar "R"), FVar "B"), FVar "F"), FVar "x"), FVar "y")
@@ -904,7 +904,7 @@ struct
         ELam ("hSetElems", TPi ("z", ClassSort, TArrow (TIn (FVar "z", FVar "A"), TSet (FVar "z"))),
           ELam ("hResp", respectsEquivRel (FVar "A", FVar "R", FVar "F"),
             ELam ("hMapF", isClassMap (FVar "A", FVar "B", FVar "F"),
-              ELam ("hInComp", TIn (CDunaevPair (FVar "x", FVar "y"), mkMapComp (mkInducedQuotientMap (FVar "A", FVar "R", FVar "B", FVar "F"), mkCanonProj (FVar "A", FVar "R"))),
+              ELam ("hInComp", TIn (CDOPair (FVar "x", FVar "y"), mkMapComp (mkInducedQuotientMap (FVar "A", FVar "R", FVar "B", FVar "F"), mkCanonProj (FVar "A", FVar "R"))),
                 let
                   val compElim = ETApp (ETApp (ETApp (ETApp (proofCompPairElim, mkCanonProj (FVar "A", FVar "R")), mkInducedQuotientMap (FVar "A", FVar "R", FVar "B", FVar "F")), FVar "x"), FVar "y")
                   val unpComp = EApp (compElim, EVar "hInComp")
@@ -946,7 +946,7 @@ struct
                               val respAtInR = EApp (respAt, xXPrimeInR)
                               val fxEqY = EApp (EApp (ETApp (ETApp (respAtInR, fx), FVar "y"), xFxInF), xPrimeYInF)
                             in
-                              ERewrite (fxEqY, "t", TIn (CDunaevPair (FVar "x", FVar "t"), FVar "F"), xFxInF)
+                              ERewrite (fxEqY, "t", TIn (CDOPair (FVar "x", FVar "t"), FVar "F"), xFxInF)
                             end)
                         end)
                     end)

@@ -211,14 +211,14 @@ struct
   fun UPair a b = App (App (Const "UPair", a), b)
   (* Set-level helper only; the general class pair below is Dunaev-tagged. *)
   fun OPair a b = UPair (UPair a a) (UPair a b)
-  fun DunaevPair a b = App (App (Const "DunaevPair", a), b)
+  fun DOPair a b = App (App (Const "DOPair", a), b)
 
   (* Dunaev Tagged Ordered Pair: forall a b. (a, b) = [a, b]_D *)
   val type_dunaev_opair_def : Term =
     Forall "a" TClass (
       Forall "b" TClass (
         Eq (App (App (Const "Pair", Var "a"), Var "b"))
-           (DunaevPair (Var "a") (Var "b"))
+           (DOPair (Var "a") (Var "b"))
       )
     )
 
@@ -233,8 +233,8 @@ struct
           (Forall "x" TClass (
             Forall "y" TClass (
               Forall "z" TClass (
-                Impl (And (In (DunaevPair (Var "x") (Var "y")) (Var "F"))
-                          (In (DunaevPair (Var "x") (Var "z")) (Var "F")))
+                Impl (And (In (DOPair (Var "x") (Var "y")) (Var "F"))
+                          (In (DOPair (Var "x") (Var "z")) (Var "F")))
                      (Eq (Var "y") (Var "z"))
               )
             )

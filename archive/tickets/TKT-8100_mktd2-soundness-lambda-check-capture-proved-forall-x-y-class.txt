@@ -1,9 +1,0 @@
-# Ticket 8100 — [MKTD2 soundness] lambda-check capture proved forall x y:Class, x = y (fixed 9e2b715)
-
-**Project:** set_theory_prover
-**Importance:** 7/10
-**State:** closed
-**Labels:** kernel, MKTD2, soundness
-
-## Description
-check (Lam (x, A, b)) (Pi (y, A, B)) substituted y := x in B without renaming x when x is free in B. In context x:Class, fn x => refl x checked against forall y, x = y; closed, fn x => fn x => refl x checked against forall x y:Class, x = y. Same capture in the NatRec step type (fixed names n, ih). Fixed in set_theory_prover 9e2b715; regression assertions in tests/sml_slices/slice_e_mktd2_formation_rules.ML (gate step 4). No library record relied on it (239 records, 5 .nbg, 146/146 bridge pass). Related fixes the same day: Const shadowed by local binders (0ac84fd), Or-encoding capture of class variable C (0b58eb2). Kept open for review of the remaining MKTD2 trusted code (docs/models/mktd2_model.tex, Open M1-M7).

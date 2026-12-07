@@ -421,7 +421,7 @@ fun liftUpNameExpression
 );
 
 
-(* The ordinary printer emits the original spelling. Catalogue rendering may
+(* The ordinary printer emits the original spelling. Index rendering may
    retain the constructor and lexical binding of an individual token. *)
 structure PrintOccurrence =
 struct

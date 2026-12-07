@@ -7,8 +7,6 @@
 (* Uses shared HTML/text escaping and file I/O helpers from html_common.ML.  *)
 (* ========================================================================= *)
 
-use "html_common.ML";
-open HtmlCommon;
 
 (* [WHY] Symbol kinds and signatures used by many rows below; one definition each, so the
    wording cannot drift between symbols (#8097 clarity audit 2026-11-28). *)
@@ -25,180 +23,6 @@ val sig_unary_op = ("Class.Expression " ^ gRightwardsArrow ^ " Class.Expression 
 val sig_binary_op = ("Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Class.Expression   |   Class " ^ gMultiplicationSign ^ " Class " ^ gRightwardsArrow ^ " Class");
 val sig_binary_rel = ("Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm   |   Class " ^ gMultiplicationSign ^ " Class " ^ gRightwardsArrow ^ " Bool");
 val sig_constant = "Class.Expression (0-ary)   |   Class";
-
-(* [WHY] "Symbol" has several senses (glossary entry "symbol"). Only a symbol of the theory or
-   of its logic has defining laws; ':' or a parenthesis is notation, '@' only appears in printed
-   schemes of types. Each page states its kind and the formal system it belongs to, from this one
-   table; the build stops if a page has no row (until 2026-11-28 the system was guessed by
-   searching page titles for "MKTD1"/"MKTD2", in three separate places). *)
-datatype symbol_role =
-    RoleTheory       (* a predicate, operation or constant of MKTD, with defining laws *)
-  | RoleLogic        (* a connective, quantifier or type former of the logic *)
-  | RoleMeta         (* a reflective symbol: speaks about syntax or derivability *)
-  | RoleJudgement    (* forms a judgement of the framework, not part of formulas *)
-  | RoleNotation     (* punctuation or part of a binder; carries no meaning of its own *)
-  | RoleSort         (* the name of a sort or type *)
-  | RoleVariable     (* letters used as variables *)
-  | RoleAnnotation   (* printer annotation, only in displayed schemes of types *)
-  | RoleMetatheory   (* notation of the metatheory (semantic values); in neither language *)
-  | RoleOverview     (* a page that surveys several symbols *)
-
-datatype symbol_system = InMKTD1 | InMKTD2 | InBoth | InNeither
-
-val symbol_roles : (string * symbol_role list * symbol_system) list = [
-  ("quotation.html", [RoleMeta], InMKTD1),
-  ("antiquotation.html", [RoleMeta], InMKTD1),
-  ("metalevel-brackets.html", [RoleNotation], InMKTD1),
-  ("enc.html", [RoleMeta], InMKTD1),
-  ("dec.html", [RoleMeta], InMKTD1),
-  ("emb.html", [RoleMeta], InMKTD1),
-  ("mu-interpretation.html", [RoleMetatheory], InNeither),
-  ("eval.html", [RoleMeta], InMKTD1),
-  ("class-type.html", [RoleSort], InBoth),
-  ("typing-colon.html", [RoleNotation, RoleJudgement], InBoth),
-  ("type-sort.html", [RoleSort], InBoth),
-  ("fm-sort.html", [RoleSort], InMKTD1),
-  ("stmt-sort.html", [RoleSort], InMKTD1),
-  ("ctx-sort.html", [RoleSort], InMKTD1),
-  ("theory-sort.html", [RoleSort], InMKTD1),
-  ("prf-sort.html", [RoleSort], InMKTD1),
-  ("implicit-substitution.html", [RoleMeta], InMKTD1),
-  ("explicit-substitution.html", [RoleLogic], InMKTD1),
-  ("where-let.html", [RoleNotation], InMKTD1),
-  ("binders.html", [RoleOverview], InBoth),
-  ("conditionals-if-dep.html", [RoleTheory], InMKTD1),
-  ("formula-metavariables.html", [RoleVariable], InMKTD1),
-  ("mktd2-application.html", [RoleLogic], InMKTD2),
-  ("parentheses.html", [RoleNotation], InBoth),
-  ("stored-type-brackets.html", [RoleAnnotation], InMKTD1),
-  ("square-brackets.html", [RoleNotation], InBoth),
-  ("delimiters-brackets.html", [RoleOverview], InBoth),
-  ("variables.html", [RoleVariable, RoleOverview], InBoth),
-  ("class-comprehension.html", [RoleTheory], InMKTD1),
-  ("impl-conn.html", [RoleLogic], InMKTD1),
-  ("func-arrow.html", [RoleLogic], InMKTD2),
-  ("iff-conn.html", [RoleLogic], InMKTD1),
-  ("type-iff.html", [RoleLogic], InMKTD2),
-  ("prod-type.html", [RoleLogic], InMKTD2),
-  ("and-conn.html", [RoleLogic], InMKTD1),
-  ("or-conn.html", [RoleLogic], InMKTD1),
-  ("neg-conn.html", [RoleLogic], InMKTD1),
-  ("top-const.html", [RoleLogic], InMKTD1),
-  ("bot-const.html", [RoleLogic], InMKTD1),
-  ("unit-type.html", [RoleLogic], InMKTD2),
-  ("void-type.html", [RoleLogic], InMKTD2),
-  ("bool-true.html", [RoleMetatheory], InNeither),
-  ("bool-false.html", [RoleMetatheory], InNeither),
-  ("forall-binder.html", [RoleLogic], InMKTD1),
-  ("exists-binder.html", [RoleLogic], InMKTD1),
-  ("uniq-binder.html", [RoleLogic], InMKTD1),
-  ("exists-uniq-binder.html", [RoleLogic], InMKTD1),
-  ("iota-binder.html", [RoleLogic], InMKTD1),
-  ("eps-binder.html", [RoleLogic], InMKTD1),
-  ("lambda-binder.html", [RoleLogic], InMKTD2),
-  ("sigma-binder.html", [RoleTheory, RoleLogic], InBoth),
-  ("pi-binder.html", [RoleTheory, RoleLogic], InBoth),
-  ("in-pred.html", [RoleTheory], InBoth),
-  ("notin-pred.html", [RoleTheory], InMKTD1),
-  ("eq-pred.html", [RoleTheory], InBoth),
-  ("neq-pred.html", [RoleTheory], InMKTD1),
-  ("sub-pred.html", [RoleTheory], InBoth),
-  ("set-pred.html", [RoleTheory], InBoth),
-  ("proper-pred.html", [RoleTheory], InBoth),
-  ("emptyset-const.html", [RoleTheory], InBoth),
-  ("universal-class-const.html", [RoleTheory], InBoth),
-  ("power-op.html", [RoleTheory], InBoth),
-  ("trans-pred.html", [RoleTheory], InBoth),
-  ("ord-pred.html", [RoleTheory], InBoth),
-  ("on-const.html", [RoleTheory], InBoth),
-  ("bigunion-op.html", [RoleTheory], InBoth),
-  ("biginter-op.html", [RoleTheory], InBoth),
-  ("binunion-op.html", [RoleTheory], InBoth),
-  ("bininter-op.html", [RoleTheory], InBoth),
-  ("dom-op.html", [RoleTheory], InBoth),
-  ("valof-op.html", [RoleTheory], InMKTD1),
-  ("image-op.html", [RoleTheory], InBoth),
-  ("singleton-op.html", [RoleTheory], InBoth),
-  ("singleton-pred.html", [RoleTheory], InMKTD1),
-  ("upair-op.html", [RoleTheory], InBoth),
-  ("opair-op.html", [RoleTheory], InBoth),
-  ("set-valued-pred.html", [RoleTheory], InMKTD1),
-  ("concentrated-pred.html", [RoleTheory], InMKTD1),
-  ("flat-pred.html", [RoleTheory], InMKTD1),
-  ("family-pred.html", [RoleTheory], InMKTD1),
-  ("class-func-pred.html", [RoleTheory], InMKTD1),
-  ("injective-pred.html", [RoleTheory], InMKTD1),
-  ("func-pred.html", [RoleTheory], InBoth),
-  ("semi-singleton-pred.html", [RoleTheory], InMKTD1),
-  ("sss-pred.html", [RoleTheory], InMKTD1),
-  ("card-leq-pred.html", [RoleTheory], InMKTD1),
-  ("card-lt-pred.html", [RoleTheory], InMKTD1),
-  ("card-op.html", [RoleTheory], InBoth),
-  ("card-pred.html", [RoleTheory], InBoth),
-  ("hereditary-pred.html", [RoleTheory], InMKTD1),
-  ("powerful-pred.html", [RoleTheory], InMKTD1),
-  ("pairful-pred.html", [RoleTheory], InMKTD1),
-  ("tight-pred.html", [RoleTheory], InMKTD1),
-  ("universe-pred.html", [RoleTheory], InBoth),
-  ("mark-op.html", [RoleTheory], InMKTD1),
-  ("pr1-op.html", [RoleTheory], InBoth),
-  ("pr2-op.html", [RoleTheory], InBoth),
-  ("arrow-op.html", [RoleTheory], InBoth),
-  ("w-closed-pred.html", [RoleTheory], InBoth),
-  ("m-type-op.html", [RoleTheory], InMKTD1),
-  ("w-type-op.html", [RoleTheory], InBoth),
-  ("ind-pred.html", [RoleTheory], InBoth),
-  ("omega-const.html", [RoleTheory], InBoth),
-  ("class-if-then-else.html", [RoleTheory], InMKTD1),
-  ("simple-if.html", [RoleTheory], InMKTD1),
-  ("let-binder.html", [RoleLogic], InBoth),
-  ("fst-op.html", [RoleLogic], InMKTD2),
-  ("snd-op.html", [RoleLogic], InMKTD2),
-  ("turnstile-derivability.html", [RoleMeta, RoleJudgement], InMKTD1),
-  ("fv-op.html", [RoleMeta], InMKTD1),
-  ("ifv-pred.html", [RoleMeta], InMKTD1),
-  ("ffi-pred.html", [RoleMeta], InMKTD1),
-  ("nfv-pred.html", [RoleMeta], InMKTD1),
-  ("fresh-pred.html", [RoleMeta], InMKTD1),
-  ("variable-sort.html", [RoleSort], InMKTD1),
-  ("expression-sort.html", [RoleSort], InMKTD1),
-  ("name-sort.html", [RoleSort], InMKTD1),
-  ("bool-sort.html", [RoleMetatheory], InNeither),
-  ("prop-sort.html", [RoleSort], InMKTD2),
-  ("lcewip-sort.html", [RoleSort], InMKTD1),
-  ("empty-list-const.html", [RoleMeta], InMKTD1),
-  ("comma-delim.html", [RoleNotation], InBoth),
-  ("dot-delim.html", [RoleNotation], InBoth),
-  ("subst-slash.html", [RoleNotation], InMKTD1),
-  ("model-const.html", [RoleMetatheory], InNeither),
-  ("nat-model-pred.html", [RoleTheory], InMKTD1),
-  ("numeral-0.html", [RoleTheory], InMKTD1),
-  ("numeral-1.html", [RoleTheory], InMKTD1),
-  ("numeral-2.html", [RoleTheory], InMKTD1),
-  ("numeral-3.html", [RoleTheory], InMKTD1),
-  ("theory-tau.html", [RoleMeta], InMKTD1),
-  ("theory-fau.html", [RoleMeta], InMKTD1),
-  ("theory-eau.html", [RoleMeta], InMKTD1),
-  ("theory-wau.html", [RoleMeta], InMKTD1),
-  ("ordered-pair.html", [RoleTheory], InBoth),
-  ("definitional-eq.html", [RoleMetatheory], InNeither),
-  ("limit-ord-pred.html", [RoleTheory], InMKTD1),
-  ("indexed-union-closed-pred.html", [RoleTheory], InMKTD1),
-  ("v-stage-laws-pred.html", [RoleTheory], InMKTD1),
-  ("v-stage-graph-const.html", [RoleTheory], InMKTD1),
-  ("set-rank-laws-pred.html", [RoleTheory], InMKTD1),
-  ("set-rank-graph-const.html", [RoleTheory], InMKTD1),
-  ("restrict-op.html", [RoleTheory], InBoth),
-  ("transfinite-approx-pred.html", [RoleTheory], InMKTD1),
-  ("transfinite-rec-op.html", [RoleTheory], InMKTD1),
-  ("von-neumann-step-g-op.html", [RoleTheory], InBoth),
-  ("subst-var-op.html", [RoleTheory], InBoth)
-];
-
-fun symbol_role_info (slug: string) : symbol_role list * symbol_system =
-  case List.find (fn (s, _, _) => s = slug) symbol_roles of
-      SOME (_, r, sy) => (r, sy)
-    | NONE => raise Fail ("symbol_pages.ML: no row in symbol_roles for " ^ slug);
 
 fun role_text (r: symbol_role) : string =
   case r of
@@ -248,8 +72,8 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Explicit Syntactic Quotation Brackets (Syntax Coding: A.Expression " ^ gRightwardsArrow ^ " Class)"),
    "Quotation &amp; Antiquotation (Reflection Layer)",
    ("A.Expression " ^ gRightwardsArrow ^ " Class (or Fm " ^ gRightwardsArrow ^ " Class)"),
-   ("Encodes an already formed finite syntactic formula or expression " ^ htCode ("e : A.Expression") ^ " into its canonical hereditary set code " ^ htCode ("Enc_A(e) " ^ gElementOf ^ " Code_A " ^ gSubsetOfOrEqualTo ^ " V") ^ " inside " ^ htStrong ("MKTD1-system (MKTD1-theory)") ^ " and " ^ htStrong ("MKTD2-system (MKTD2-theory)") ^ " (does not reify arbitrary unnameable semantic classes into syntax)."),
-   (htP ("In the " ^ htStrong ("Morse-Kelley + Tarski + Dunaev") ^ " foundational framework &mdash; " ^ htStrong ("MKTD1-system (MKTD1-theory, MKTD1-framework)") ^ " and " ^ htStrong ("MKTD2-system (MKTD2-theory, MKTD2-framework)") ^ " &mdash; " ^ htCode (gSingleLeftPointingAngleQuotationMark ^ gMathBoldSmallAlpha ^ gSingleRightPointingAngleQuotationMark) ^ " denotes " ^ htStrong ("explicit syntactic quotation") ^ " (Corner / Guillemet Quotation). Rather than confusing a formula " ^ htCode (gMathBoldSmallAlpha ^ " : Fm") ^ " (or expression " ^ htCode ("e : A.Expression") ^ ") with its semantic denotation or its code inside the universe of classes, quotation explicitly maps finite syntax into the valid-code carrier " ^ htCode ("Code_A " ^ gSubsetOfOrEqualTo ^ " V") ^ ":")) ^ htUl ((htLi (htStrong ("Acts on Existing Syntax (Not Arbitrary Semantic Reification)") ^ ": Quotation consumes an already represented finite syntactic expression " ^ htCode ("e : A.Expression") ^ " and produces its set code " ^ htCode ("Enc_A(e) : Class") ^ ". By the cardinal/diagonal obstruction in " ^ htCode "130_classes_as_types.tex" ^ ", countable finite syntax cannot name every semantic class (e.g. every function " ^ htCode ("N " ^ gRightwardsArrow ^ " {0,1}") ^ "), nor is semantic valuation injective on syntax (" ^ htCode ("Enc(" ^ gSingleLeftPointingAngleQuotationMark ^ "0+0" ^ gSingleRightPointingAngleQuotationMark ^ ") " ^ gNotEqualTo ^ " Enc(" ^ gSingleLeftPointingAngleQuotationMark ^ "0" ^ gSingleRightPointingAngleQuotationMark ^ ")") ^ " despite equal denotation).")) ^ (htLi (htStrong ("Compositional Quasi-Quotation") ^ ": Inside a quoted expression " ^ htCode (gSingleLeftPointingAngleQuotationMark ^ " ... " ^ gSingleRightPointingAngleQuotationMark) ^ ", logical connectives and binders are quoted as AST constructors unless spliced at the syntactic level via antiquotation " ^ htCode (gMathLeftWhiteSquareBracket ^ " ... " ^ gMathRightWhiteSquareBracket) ^ " (angle brackets are quotation brackets, never antiquotation; NOTATION.txt).")) ^ htLiOpen ^ htStrong ("Role in Reflection &amp; Incompleteness") ^ ": Used throughout Section " ^ ref_entry "rul_soundness_of_full_theory" ^ "&ndash;" ^ ref_entry "thm_dunaev_second_projection" ^ (", Section 4 (Metalogical Laws), and Section 5 (L" ^ gLatinSmallOWithDiaeresis ^ "b's Theorem ") ^ ref_entry "thm_loeb" ^ (" and G" ^ gLatinSmallOWithDiaeresis ^ "del's Second Incompleteness Theorem ") ^ ref_entry "thm_second_incompleteness" ^ (") to state provability " ^ htCode (gMathScriptCapT ^ " " ^ gRightTack ^ " " ^ gSingleLeftPointingAngleQuotationMark ^ gMathBoldSmallAlpha ^ gSingleRightPointingAngleQuotationMark) ^ " cleanly." ^ htLiClose)),
+   ("Encodes an already formed finite syntactic formula or expression " ^ htCode ("e : A.Expression") ^ " into its canonical hereditary set code " ^ htCode ("Enc_A(e) " ^ gElementOf ^ " Code_A " ^ gSubsetOfOrEqualTo ^ " V") ^ " inside " ^ htStrong ("MKTD1-system (MKTD1-theory)") ^ " (does not reify arbitrary unnameable semantic classes into syntax)."),
+   (htP ("In the " ^ htStrong ("Morse-Kelley + Tarski + Dunaev") ^ " foundational framework &mdash; " ^ htStrong ("MKTD1-system (MKTD1-theory, MKTD1-framework)") ^ " &mdash; " ^ htCode (gSingleLeftPointingAngleQuotationMark ^ gMathBoldSmallAlpha ^ gSingleRightPointingAngleQuotationMark) ^ " denotes " ^ htStrong ("explicit syntactic quotation") ^ " (Corner / Guillemet Quotation). Rather than confusing a formula " ^ htCode (gMathBoldSmallAlpha ^ " : Fm") ^ " (or expression " ^ htCode ("e : A.Expression") ^ ") with its semantic denotation or its code inside the universe of classes, quotation explicitly maps finite syntax into the valid-code carrier " ^ htCode ("Code_A " ^ gSubsetOfOrEqualTo ^ " V") ^ ":")) ^ htUl ((htLi (htStrong ("Acts on Existing Syntax (Not Arbitrary Semantic Reification)") ^ ": Quotation consumes an already represented finite syntactic expression " ^ htCode ("e : A.Expression") ^ " and produces its set code " ^ htCode ("Enc_A(e) : Class") ^ ". By the cardinal/diagonal obstruction in " ^ htCode "130_classes_as_types.tex" ^ ", countable finite syntax cannot name every semantic class (e.g. every function " ^ htCode ("N " ^ gRightwardsArrow ^ " {0,1}") ^ "), nor is semantic valuation injective on syntax (" ^ htCode ("Enc(" ^ gSingleLeftPointingAngleQuotationMark ^ "0+0" ^ gSingleRightPointingAngleQuotationMark ^ ") " ^ gNotEqualTo ^ " Enc(" ^ gSingleLeftPointingAngleQuotationMark ^ "0" ^ gSingleRightPointingAngleQuotationMark ^ ")") ^ " despite equal denotation).")) ^ (htLi (htStrong ("Compositional Quasi-Quotation") ^ ": Inside a quoted expression " ^ htCode (gSingleLeftPointingAngleQuotationMark ^ " ... " ^ gSingleRightPointingAngleQuotationMark) ^ ", logical connectives and binders are quoted as AST constructors unless spliced at the syntactic level via antiquotation " ^ htCode (gMathLeftWhiteSquareBracket ^ " ... " ^ gMathRightWhiteSquareBracket) ^ " (angle brackets are quotation brackets, never antiquotation; NOTATION.txt).")) ^ htLiOpen ^ htStrong ("Role in Reflection &amp; Incompleteness") ^ ": Used throughout Section " ^ ref_entry "rul_soundness_of_full_theory" ^ "&ndash;" ^ ref_entry "thm_dunaev_second_projection" ^ (", Section 4 (Metalogical Laws), and Section 5 (L" ^ gLatinSmallOWithDiaeresis ^ "b's Theorem ") ^ ref_entry "thm_loeb" ^ (" and G" ^ gLatinSmallOWithDiaeresis ^ "del's Second Incompleteness Theorem ") ^ ref_entry "thm_second_incompleteness" ^ (") to state provability " ^ htCode (gMathScriptCapT ^ " " ^ gRightTack ^ " " ^ gSingleLeftPointingAngleQuotationMark ^ gMathBoldSmallAlpha ^ gSingleRightPointingAngleQuotationMark) ^ " cleanly." ^ htLiClose)),
    ("(" ^ gMathScriptCapT ^ " " ^ gRightTack ^ " " ^ gSingleLeftPointingAngleQuotationMark ^ gMathBoldSmallAlpha ^ gSingleRightPointingAngleQuotationMark ^ ") " ^ gLogicalAnd ^ " (" ^ gMathScriptCapT ^ " " ^ gRightTack ^ " " ^ gSingleLeftPointingAngleQuotationMark ^ gMathBoldSmallBeta ^ gSingleRightPointingAngleQuotationMark ^ ") " ^ gRightwardsDoubleArrow ^ " (" ^ gMathScriptCapT ^ " " ^ gRightTack ^ " " ^ gSingleLeftPointingAngleQuotationMark ^ gMathBoldSmallAlpha ^ " " ^ gLogicalAnd ^ " " ^ gMathBoldSmallBeta ^ gSingleRightPointingAngleQuotationMark ^ ")"),
    [rel_entry "axm_meta_conecessitation",
     rel_entry "thm_loeb",
@@ -290,8 +114,8 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Syntactic Encoding Operator (A.Expression " ^ gRightwardsArrow ^ " Code_A " ^ gSubsetOfOrEqualTo ^ " Class)"),
    "Encoding, Decoding &amp; Reflection",
    ("A.Expression " ^ gRightwardsArrow ^ " Class  (and Fm " ^ gRightwardsArrow ^ " Class, Prf " ^ gRightwardsArrow ^ " Class)"),
-   ("Injectively encodes any finite syntactic expression, formula, context, or proof tree into its valid-code domain " ^ htCode ("Code_A " ^ gSubsetOfOrEqualTo ^ " V " ^ gSubsetOfOrEqualTo ^ " Class") ^ " in " ^ htStrong ("MKTD1-system (MKTD1-theory)") ^ " and " ^ htStrong ("MKTD2-system (MKTD2-theory)") ^ "."),
-   htP (htStrong ("How to Understand " ^ htCode "Enc" ^ " (" ^ htCode "Enc_A" ^ "):")) ^ (htP ("In Dunaev's refinement of Morse-Kelley + Tarski &mdash; " ^ htStrong ("MKTD1-system (MKTD1-theory)") ^ " and " ^ htStrong ("MKTD2-system (MKTD2-theory)") ^ " &mdash; finite syntax is reflected inside the universe of classes via hereditary set codes in " ^ htCode ("Code_A = im(Enc_A) " ^ gSubsetOfOrEqualTo ^ " V") ^ ". " ^ htCode "Enc_A(e)" ^ " maps an already constructed syntactic entity " ^ htCode ("e : A.Expression") ^ " (such as a variable, class expression, formula " ^ htCode (gMathBoldSmallAlpha ^ " : Fm") ^ ", or proof " ^ htCode ("p : Prf") ^ ") to its canonical set code:")) ^ htUl ((htLi (htStrong ("Injectivity on Syntax (Not Semantic Equivalence)") ^ ": Each AST constructor has a distinct tag, so " ^ htCode ("Enc_A(e_1) = Enc_A(e_2) " ^ gRightwardsDoubleArrow ^ " e_1 = e_2") ^ " as syntactic trees. Distinct expressions with equal denotation (such as " ^ htCode "0+0" ^ " and " ^ htCode "0" ^ ") have distinct codes " ^ htCode ("Enc_A(" ^ gSingleLeftPointingAngleQuotationMark ^ "0+0" ^ gSingleRightPointingAngleQuotationMark ^ ") " ^ gNotEqualTo ^ " Enc_A(" ^ gSingleLeftPointingAngleQuotationMark ^ "0" ^ gSingleRightPointingAngleQuotationMark ^ ")") ^ ".")) ^ (htLiOpen ^ htStrong ("Syntax Round-Trip Identity with " ^ htCode "Dec_A") ^ ": For every well-formed syntactic object " ^ htCode ("e : A.Expression") ^ ", " ^ htCode ("Dec_A(Enc_A(e)) = e") ^ "; conversely, for every class " ^ htCode ("c : Class") ^ ", " ^ htCode ("Enc_A(Dec_A(c)) = c") ^ " holds on the valid-code domain " ^ htCode ("c " ^ gElementOf ^ " Code_A") ^ " (see Entries ") ^ ref_entry "axm_meta_instantiation" ^ "&ndash;" ^ ref_entry "axm_meta_generalisation" ^ ")." ^ htLiClose ^ (htLi (htStrong ("Connection to Quotation") ^ ": For a static formula " ^ htCode (gMathBoldSmallAlpha ^ " : Fm") ^ ", its quotation " ^ htCode (gSingleLeftPointingAngleQuotationMark ^ gMathBoldSmallAlpha ^ gSingleRightPointingAngleQuotationMark) ^ " evaluates to " ^ htCode ("Enc(" ^ gMathBoldSmallAlpha ^ ")") ^ "; superscript " ^ htCode (gMathBoldSmallAlpha ^ gModifierSmallC ^ gModifierSmallO ^ gModifierSmallD ^ gModifierSmallE) ^ " is shorthand for " ^ htCode ("Enc(" ^ gMathBoldSmallAlpha ^ ")") ^ "."))),
+   ("Injectively encodes any finite syntactic expression, formula, context, or proof tree into its valid-code domain " ^ htCode ("Code_A " ^ gSubsetOfOrEqualTo ^ " V " ^ gSubsetOfOrEqualTo ^ " Class") ^ " in " ^ htStrong ("MKTD1-system (MKTD1-theory)") ^ "."),
+   htP (htStrong ("How to Understand " ^ htCode "Enc" ^ " (" ^ htCode "Enc_A" ^ "):")) ^ (htP ("In Dunaev's refinement of Morse-Kelley + Tarski &mdash; " ^ htStrong ("MKTD1-system (MKTD1-theory)") ^ " &mdash; finite syntax is reflected inside the universe of classes via hereditary set codes in " ^ htCode ("Code_A = im(Enc_A) " ^ gSubsetOfOrEqualTo ^ " V") ^ ". " ^ htCode "Enc_A(e)" ^ " maps an already constructed syntactic entity " ^ htCode ("e : A.Expression") ^ " (such as a variable, class expression, formula " ^ htCode (gMathBoldSmallAlpha ^ " : Fm") ^ ", or proof " ^ htCode ("p : Prf") ^ ") to its canonical set code:")) ^ htUl ((htLi (htStrong ("Injectivity on Syntax (Not Semantic Equivalence)") ^ ": Each AST constructor has a distinct tag, so " ^ htCode ("Enc_A(e_1) = Enc_A(e_2) " ^ gRightwardsDoubleArrow ^ " e_1 = e_2") ^ " as syntactic trees. Distinct expressions with equal denotation (such as " ^ htCode "0+0" ^ " and " ^ htCode "0" ^ ") have distinct codes " ^ htCode ("Enc_A(" ^ gSingleLeftPointingAngleQuotationMark ^ "0+0" ^ gSingleRightPointingAngleQuotationMark ^ ") " ^ gNotEqualTo ^ " Enc_A(" ^ gSingleLeftPointingAngleQuotationMark ^ "0" ^ gSingleRightPointingAngleQuotationMark ^ ")") ^ ".")) ^ (htLiOpen ^ htStrong ("Syntax Round-Trip Identity with " ^ htCode "Dec_A") ^ ": For every well-formed syntactic object " ^ htCode ("e : A.Expression") ^ ", " ^ htCode ("Dec_A(Enc_A(e)) = e") ^ "; conversely, for every class " ^ htCode ("c : Class") ^ ", " ^ htCode ("Enc_A(Dec_A(c)) = c") ^ " holds on the valid-code domain " ^ htCode ("c " ^ gElementOf ^ " Code_A") ^ " (see Entries ") ^ ref_entry "axm_meta_instantiation" ^ "&ndash;" ^ ref_entry "axm_meta_generalisation" ^ ")." ^ htLiClose ^ (htLi (htStrong ("Connection to Quotation") ^ ": For a static formula " ^ htCode (gMathBoldSmallAlpha ^ " : Fm") ^ ", its quotation " ^ htCode (gSingleLeftPointingAngleQuotationMark ^ gMathBoldSmallAlpha ^ gSingleRightPointingAngleQuotationMark) ^ " evaluates to " ^ htCode ("Enc(" ^ gMathBoldSmallAlpha ^ ")") ^ "; superscript " ^ htCode (gMathBoldSmallAlpha ^ gModifierSmallC ^ gModifierSmallO ^ gModifierSmallD ^ gModifierSmallE) ^ " is shorthand for " ^ htCode ("Enc(" ^ gMathBoldSmallAlpha ^ ")") ^ "."))),
    (gForAll ^ "(e:A.Expression). (Dec_A(Enc_A(e)) = e)"),
    [("dec.html", "Syntactic Decoding Operator Dec"),
     ("enc.html", ("G" ^ gLatinSmallOWithDiaeresis ^ "del Code Superscript " ^ gModifierSmallC ^ gModifierSmallO ^ gModifierSmallD ^ gModifierSmallE)),
@@ -323,7 +147,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (htP ("In " ^ htCode "typetheory.ML" ^ " the datatype " ^ htCode "LPredicate_p" ^ " has the two constructors " ^ htCode "LTpDef" ^ " and " ^ htCode "LTpEmb" ^ " (and " ^ htCode "TyPredicate_p" ^ " the analogous " ^ htCode "TyTpDef" ^ " and " ^ htCode "TyTpEmb" ^ "). " ^ htCode "Emb" ^ " therefore turns a type, which is a conglomerate (FACTBOOK section 4), into the corresponding predicate on classes. It does not map classes to expressions and is not an inclusion of universes.")),
    "Emb(Class)",
    [("class-type.html", "Default Type Class"),
-    ("type-sort.html", "Type in MKTD1 and MKTD2"),
+    ("type-sort.html", "Type"),
     ("typing-colon.html", "Typing Colon (x : A)")]),
   ("mu-interpretation.html",
    (gGreekSmallMu ^ "_A  /  " ^ gGreekSmallMu ^ "_" ^ gGreekSmallRho),
@@ -332,7 +156,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Embedding &amp; Interpretation",
    (gGreekSmallMu ^ "_A : A.Expression " ^ gRightwardsArrow ^ " Class.Expression  |  " ^ gGreekSmallMu ^ "_" ^ gGreekSmallRho ^ " : A.Expression " ^ gRightwardsArrow ^ " Class"),
    ("Distinguishes the type-indexed syntactic translation " ^ htCode (gGreekSmallMu ^ "_A : A.Expression " ^ gRightwardsArrow ^ " Class.Expression") ^ " (Entry " ^ htCode "axm_meta_generalisation" ^ " 4.02 &amp; " ^ htCode "130_classes_as_types.tex" ^ ") from the assignment-indexed semantic valuation shorthand " ^ htCode (gGreekSmallMu ^ "_" ^ gGreekSmallRho ^ "(e) = Val_" ^ gGreekSmallRho ^ "(" ^ gGreekSmallMu ^ "_A(e)) : Class") ^ "."),
-   (htP (htStrong ("Reconciling the Two Signatures of " ^ htCode gGreekSmallMu ^ " in Obelisk:"))) ^ htPOpen ^ "Across the book (" ^ htCode "130_classes_as_types.tex" ^ ") and the catalog (Entries " ^ ref_entry "axm_meta_class_comprehension" ^ " and " ^ ref_entry "axm_meta_generalisation" ^ ("), the symbol " ^ htCode gGreekSmallMu ^ " is used in two distinct, compatible ways depending on whether the subscript is a " ^ htStrong "type/conglomerate" ^ " " ^ htCode ("A : Type") ^ " or a " ^ htStrong ("variable assignment") ^ " " ^ htCode (gGreekSmallRho ^ " : Variable " ^ gRightwardsArrow ^ " Class") ^ ":" ^ htPClose) ^ htUl ((htLiOpen ^ htStrong ("1. Type-Indexed Expression Translation (" ^ htCode (gGreekSmallMu ^ "_A : A.Expression " ^ gRightwardsArrow ^ " Class.Expression") ^ ")") ^ ": In " ^ htCode "130_classes_as_types.tex" ^ " and Entry ") ^ ref_entry "axm_meta_generalisation" ^ (" (" ^ htCode "4.02" ^ ", where " ^ htCode (gGreekSmallMu ^ "_Variable : Variable.Expression " ^ gRightwardsArrow ^ " Class.Expression") ^ "), " ^ htCode (gGreekSmallMu ^ "_A") ^ " is a syntactic translation mapping expressions of sort " ^ htCode "A" ^ " into class expressions." ^ htLiClose) ^ (htLiOpen ^ htStrong ("2. Assignment-Indexed Semantic Valuation (" ^ htCode (gGreekSmallMu ^ "_" ^ gGreekSmallRho ^ " : A.Expression " ^ gRightwardsArrow ^ " Class") ^ ", often written " ^ htCode (gGreekSmallMu ^ "_A") ^ " when " ^ htCode ("A = " ^ gGreekSmallRho) ^ " is an assignment)") ^ ": Composing " ^ htCode (gGreekSmallMu ^ "_A") ^ " with Tarski semantic valuation " ^ htCode ("Val_" ^ gGreekSmallRho ^ " : Class.Expression " ^ gRightwardsArrow ^ " Class") ^ " yields the semantic denotation " ^ htCode (gGreekSmallMu ^ "^val_" ^ gGreekSmallRho ^ "(e) = Val_" ^ gGreekSmallRho ^ "(" ^ gGreekSmallMu ^ "_A(e)) : Class") ^ " (so that in Entry ") ^ ref_entry "axm_meta_class_comprehension" ^ (", " ^ htCode ("x " ^ gElementOf ^ " " ^ gGreekSmallMu ^ "_" ^ gGreekSmallRho ^ "(Dec_A(e)) " ^ gLeftRightDoubleArrow ^ " ((x set) " ^ gLogicalAnd ^ " " ^ gMathBoldSmallAlpha ^ "(x))") ^ " under hygiene condition " ^ htCode ("NFV(e, x)") ^ ")." ^ htLiClose)),
+   (htP (htStrong ("Reconciling the Two Signatures of " ^ htCode gGreekSmallMu ^ " in Obelisk:"))) ^ htPOpen ^ "Across the book (" ^ htCode "130_classes_as_types.tex" ^ ") and the index (Entries " ^ ref_entry "axm_meta_class_comprehension" ^ " and " ^ ref_entry "axm_meta_generalisation" ^ ("), the symbol " ^ htCode gGreekSmallMu ^ " is used in two distinct, compatible ways depending on whether the subscript is a " ^ htStrong "type/conglomerate" ^ " " ^ htCode ("A : Type") ^ " or a " ^ htStrong ("variable assignment") ^ " " ^ htCode (gGreekSmallRho ^ " : Variable " ^ gRightwardsArrow ^ " Class") ^ ":" ^ htPClose) ^ htUl ((htLiOpen ^ htStrong ("1. Type-Indexed Expression Translation (" ^ htCode (gGreekSmallMu ^ "_A : A.Expression " ^ gRightwardsArrow ^ " Class.Expression") ^ ")") ^ ": In " ^ htCode "130_classes_as_types.tex" ^ " and Entry ") ^ ref_entry "axm_meta_generalisation" ^ (" (" ^ htCode "4.02" ^ ", where " ^ htCode (gGreekSmallMu ^ "_Variable : Variable.Expression " ^ gRightwardsArrow ^ " Class.Expression") ^ "), " ^ htCode (gGreekSmallMu ^ "_A") ^ " is a syntactic translation mapping expressions of sort " ^ htCode "A" ^ " into class expressions." ^ htLiClose) ^ (htLiOpen ^ htStrong ("2. Assignment-Indexed Semantic Valuation (" ^ htCode (gGreekSmallMu ^ "_" ^ gGreekSmallRho ^ " : A.Expression " ^ gRightwardsArrow ^ " Class") ^ ", often written " ^ htCode (gGreekSmallMu ^ "_A") ^ " when " ^ htCode ("A = " ^ gGreekSmallRho) ^ " is an assignment)") ^ ": Composing " ^ htCode (gGreekSmallMu ^ "_A") ^ " with Tarski semantic valuation " ^ htCode ("Val_" ^ gGreekSmallRho ^ " : Class.Expression " ^ gRightwardsArrow ^ " Class") ^ " yields the semantic denotation " ^ htCode (gGreekSmallMu ^ "^val_" ^ gGreekSmallRho ^ "(e) = Val_" ^ gGreekSmallRho ^ "(" ^ gGreekSmallMu ^ "_A(e)) : Class") ^ " (so that in Entry ") ^ ref_entry "axm_meta_class_comprehension" ^ (", " ^ htCode ("x " ^ gElementOf ^ " " ^ gGreekSmallMu ^ "_" ^ gGreekSmallRho ^ "(Dec_A(e)) " ^ gLeftRightDoubleArrow ^ " ((x set) " ^ gLogicalAnd ^ " " ^ gMathBoldSmallAlpha ^ "(x))") ^ " under hygiene condition " ^ htCode ("NFV(e, x)") ^ ")." ^ htLiClose)),
    (gForAll ^ "x:Class. ((x " ^ gElementOf ^ " Val_" ^ gGreekSmallRho ^ "(" ^ gGreekSmallMu ^ "_A(Dec_A(e)))) " ^ gLeftRightDoubleArrow ^ " ((x set) " ^ gLogicalAnd ^ " " ^ gMathBoldSmallAlpha ^ "(x)))"),
    [("eval.html", ("Composite Code Evaluator Eval_(A," ^ gGreekSmallRho ^ ") / eval")),
     ("enc.html", "Syntactic Encoding Operator Enc"),
@@ -353,33 +177,17 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [("antiquotation.html", ("Antiquotation " ^ gMathLeftWhiteSquareBracket ^ "u" ^ gMathRightWhiteSquareBracket ^ " (EAnti)")),
     ("quotation.html", ("Quotation " ^ gSingleLeftPointingAngleQuotationMark ^ " ... " ^ gSingleRightPointingAngleQuotationMark)),
     rel_entry "stm_semantic_completeness_of_full_theory"]),
-  ("class-type.html", "Class", "\\mathsf{Class}", "Class in MKTD1 and MKTD2",
-   "Sort", "", "In both systems a variable declared x : Class ranges over classes.",
-   htH2 "MKTD1" ^ htP ("Class names a base sort of the expression grammar. As a type expression it denotes the predicate that holds of every class.") ^
-   htH2 "MKTD2" ^ htP ("The checker assigns the base type Class to universe Type_1."),
-   "", [("type-sort.html", "Type and universe levels"), ("universal-class-const.html", "The universal class V")]),
-  ("typing-colon.html",
-   ":",
-   ":",
-   "Typing Colon (x : A)",
-   "Delimiters &amp; Structural Punctuation",
-   ("(x : A) in a binder: Variable " ^ gMultiplicationSign ^ " Type.Expression;   (e : S) in a judgement"),
-   ("The colon is not a symbol of the theory: no formula of MKTD says " ^ gLeftDoubleQuotationMark ^ "x : A" ^ gRightDoubleQuotationMark ^ ", and no definition or axiom is about it. It is notation. Inside a binder, " ^ htCode ("(x : A)") ^ " is a " ^ htEm ("typed variable") ^ ": in " ^ htCode (gForAll ^ "(x : Class) " ^ gMathBoldSmallPhi) ^ " it binds the variable " ^ htCode "x" ^ " with type " ^ htCode "Class" ^ ". In a " ^ htEm "judgement" ^ ", " ^ htCode ("(e : S)") ^ " says that the expression or term " ^ htCode "e" ^ " has sort or type " ^ htCode "S" ^ "."),
-   (htP ("The colon has three uses. Each forms something different, so none of them is a formula of the theory.") ^ htOl (htLi (htStrong ("Typed variable in a binder") ^ " (MKTD1 and MKTD2). " ^ htCode ("(x : A)") ^ " with a variable name " ^ htCode "x" ^ " and a type expression " ^ htCode "A" ^ " is the first part of a binder: " ^ htCode (gForAll ^ "(x : Class) " ^ gMathBoldSmallPhi) ^ ", " ^ htCode (gThereExists ^ "(x : A) " ^ gMathBoldSmallPhi) ^ " in MKTD1; " ^ htCode (gGreekCapPi ^ "(x : A) B") ^ ", " ^ htCode (gGreekSmallLamda ^ "(x : A) e") ^ " in MKTD2. In the MKTD1 kernel it is the pair " ^ htCode ("TyVariable_id (x, A)") ^ " (" ^ htCode ("x : Variable") ^ ", " ^ htCode ("A : Type.Expression") ^ "); it is neither a term nor a formula, only a part of the binder.") ^ htLi (htStrong ("Judgement of the metalanguage") ^ " (metalevel +1). " ^ htCode ("(e : S)") ^ " says that what " ^ htCode "e" ^ " stands for belongs to " ^ htCode "S" ^ ": in " ^ htCode ("(x : Variable)") ^ " the letter x stands for a variable name, in " ^ htCode ("(" ^ gMathBoldSmallPhi ^ " : Fm)") ^ " the letter " ^ gMathBoldSmallPhi ^ " stands for a formula, in " ^ htCode ("(t : Class.Expression)") ^ " t stands for a class expression. Such judgements appear in the formation rules and in the " ^ htEm "Judgements" ^ " row of entry pages; they are statements about expressions, not formulas of MKTD1.") ^ htLi (htStrong ("Typing judgement of MKTD2.") ^ " " ^ htCode ("p : A") ^ ", " ^ gLeftDoubleQuotationMark ^ "p has type A" ^ gRightDoubleQuotationMark ^ " (for a proposition A: " ^ gLeftDoubleQuotationMark ^ "p is a proof of A" ^ gRightDoubleQuotationMark ^ "), is the primitive judgement of the MKTD2-framework, checked by the MKTD2 kernel. It belongs to the framework, not to the theory.")) ^ htP (htEm ("Colon and @ on entry pages.") ^ " The " ^ htEm "Judgements" ^ " row says " ^ htCode ("(" ^ gMathBoldSmallAlpha ^ " : Fm)") ^ ": the letter stands for a formula. The " ^ htEm ("Scheme of Types") ^ " row shows the same letter as " ^ htCode ("[" ^ gMathBoldSmallAlpha ^ " @ Fm.Expression]") ^ ": written inside the formula, the letter itself is an expression whose value is a formula, one metalevel higher, and " ^ htCode (gMathLeftWhiteSquareBracket ^ gMathBoldSmallAlpha ^ gMathRightWhiteSquareBracket) ^ " turns it into the formula. Likewise " ^ htCode ("(X : Class)") ^ " and " ^ htCode ("[X @ Class.Expression]") ^ ".") ^ htP ("A " ^ gLeftDoubleQuotationMark ^ "typed term" ^ gRightDoubleQuotationMark ^ " " ^ htCode ("(t : A)") ^ " exists only as a judgement (uses 2 and 3); neither language has it as a term.") ^ htP (htStrong ("Not to be confused with:") ^ " " ^ htCode ("[x @ T]") ^ " in displayed schemes of types, a printer annotation that shows the stored sort of a subterm (" ^ htAA [htAttr "href" "stored-type-brackets.html"] ("stored-type brackets") ^ "); and membership " ^ htCode ("x " ^ gElementOf ^ " Y") ^ ", a formula about two classes (" ^ htCode ("x " ^ gElementOf ^ " Class") ^ " would be a type error, because " ^ htCode "Class" ^ " is a type, not a class).")),
-   (gForAll ^ "(x:Class)(x " ^ gSubsetOfOrEqualTo ^ " x)"),
-   [("binders.html", "Binders"),
-    ("class-type.html", "Default Domain Type Class"),
-    ("type-sort.html", "Type in MKTD1 and MKTD2"),
-    ("variable-sort.html", "Variable Sort Variable"),
-    ("stored-type-brackets.html", "Stored-Type Brackets [x @ T]"),
-    ("in-pred.html", ("Membership " ^ gElementOf))]),
+  ("class-type.html", "Class", "\\mathsf{Class}", "Class", "Sort", "",
+   "A variable declared x : Class ranges over classes.",
+   htP ("Class names a base sort of the expression grammar. As a type expression it denotes the predicate that holds of every class."), "", [("type-sort.html", "Type")]),
 
-  ("type-sort.html", "Type", "\\mathsf{Type}", "Type in MKTD1 and MKTD2",
-   "Sort", "", "MKTD1 uses Type as a base sort. MKTD2 uses indexed universes to classify types.",
-   htH2 "MKTD1" ^ htP ("In the model, values of sort Type are predicates on the domain of classes. Class denotes the predicate that holds everywhere on that domain. Listing Type in the grammar gives no rule Type : Type.") ^
-   htH2 "MKTD2" ^ htP ("Type_i has type Type_(i+1). The checker accepts Type_0 : Type_1 and rejects Type_0 : Type_0. The type of functions from Type_0 to Nat also lives in Type_1.") ^
-   htP ("The universe levels exclude the self-typed universe used in Girard's paradox. A consistency argument for the whole kernel must also account for the other rules and axioms."),
-   "", [("class-type.html", "The sort Class"), ("../glossary.html#base-sort", "Base sort"), ("../glossary.html#universe-level", "Universe level")]),
+  ("typing-colon.html", ":", ":", "Typing colon (:)", "Notation", "",
+   "In a quantifier, (x : A) binds a variable named x with type expression A.",
+   htP (htCode (gForAll ^ "(x : Class) " ^ gGreekSmallPhi) ^ (" binds x in the formula " ^ gGreekSmallPhi ^ ". The kernel represents the declaration by ") ^ htCode "TyVariable_id (x, A)" ^ ". In a formation rule, " ^ htCode (gGreekSmallPhi ^ " : Fm") ^ (" is a metalanguage judgement saying that " ^ gGreekSmallPhi ^ " stands for a formula. It does not form a formula of MKTD1. The printer uses [" ^ gGreekSmallPhi ^ " @ Fm.Expression] for a stored sort annotation.")), "", [("binders.html", "Binders"), ("stored-type-brackets.html", "Stored sort annotations")]),
+
+  ("type-sort.html", "Type", "\\mathsf{Type}", "Type", "Sort", "",
+   "Type is a base sort of the MKTD1 grammar.",
+   htP ("Its values in the model are predicates on the domain of classes. Listing Type in the grammar gives no rule Type : Type."), "", [("class-type.html", "Class")]),
 
   ("fm-sort.html",
    "Fm",
@@ -482,21 +290,9 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("(x " ^ gElementOf ^ " " ^ gGreekSmallOmega ^ ") where x = " ^ gEmptySet),
    [("let-binder.html", "Explicit Let-Binder"),
     ("implicit-substitution.html", ("Implicit Substitution " ^ gMathBoldSmallAlpha ^ "[t/x]"))]),
-  ("binders.html",
-   (gForAll ^ "  " ^ gThereExists ^ "  " ^ gThereExists ^ "!  " ^ gGreekSmallKappa ^ "  " ^ gGreekSmallIota ^ "  " ^ gGreekSmallEpsilon ^ "  " ^ gGreekSmallLamda ^ "  " ^ gGreekCapPi ^ "  " ^ gGreekCapSigma),
-   "\\forall, \\exists, \\exists!, \\kappa, \\iota, \\varepsilon, \\lambda, \\Pi, \\Sigma",
-   "Unified Variable-Binding Operators (Quantifiers, Class Comprehension &amp; Selection Operators)",
-   "Binders, Scopes &amp; Substitution",
-   ("(Variable : Type) " ^ gRightwardsArrow ^ " Body " ^ gRightwardsArrow ^ " Term/Formula"),
-   ("All quantifier-like variable-binding structures in " ^ htStrong "MKTD1-system" ^ " and " ^ htStrong "MKTD2-system" ^ ": universal (" ^ htCode gForAll ^ "), existential (" ^ htCode gThereExists ^ "), unique existential (" ^ htCode (gThereExists ^ "!") ^ "), class comprehension (" ^ htCode gGreekSmallKappa ^ "), definite description (" ^ htCode gGreekSmallIota ^ "), Hilbert choice (" ^ htCode gGreekSmallEpsilon ^ "), lambda abstraction (" ^ htCode gGreekSmallLamda ^ "), dependent product (" ^ htCode gGreekCapPi ^ "), and dependent sum (" ^ htCode gGreekCapSigma ^ ")."),
-   htP (htStrong ("Unified Binder Architecture (Directives 1, 2, 8 &amp; 10):")) ^ htP ("In Obelisk, quantifiers are one specialization of the general family of " ^ htStrong ("variable-binding operators (binders)") ^ ":") ^ htUl ((htLiOpen ^ htStrong ("Universal &amp; Existential Quantifiers (" ^ htCode (gForAll ^ "(x:Class). " ^ gMathBoldSmallAlpha) ^ ", " ^ htCode (gThereExists ^ "(x:Class). " ^ gMathBoldSmallAlpha) ^ ", " ^ htCode (gThereExists ^ "!(x:Class). " ^ gMathBoldSmallAlpha) ^ ")") ^ ": Logical binders over classes (Entries ") ^ ref_entry "axm_discourse_non_empty" ^ "&ndash;" ^ ref_entry "rul_generalisation" ^ ", " ^ ref_entry "thm_extensionality" ^ ")." ^ htLiClose ^ (htLi (htStrong ("Bound Quantifiers") ^ ": " ^ htCode (gForAll ^ "(x " ^ gElementOf ^ " Y), " ^ gMathBoldSmallAlpha) ^ " is syntactic sugar for " ^ htCode (gForAll ^ "(x:Class). ((x " ^ gElementOf ^ " Y) " ^ gRightwardsDoubleArrow ^ " " ^ gMathBoldSmallAlpha ^ ")") ^ ", and " ^ htCode (gThereExists ^ "(x " ^ gElementOf ^ " Y), " ^ gMathBoldSmallAlpha) ^ " is syntactic sugar for " ^ htCode (gThereExists ^ "(x:Class). ((x " ^ gElementOf ^ " Y) " ^ gLogicalAnd ^ " " ^ gMathBoldSmallAlpha ^ ")") ^ ".")) ^ (htLiOpen ^ htStrong ("Class Comprehension Binder (" ^ htCode (gGreekSmallKappa ^ "(x:Class). " ^ gMathBoldSmallAlpha ^ "(x)") ^ " / " ^ htCode ("{x:Class | " ^ gMathBoldSmallAlpha ^ "(x)}") ^ ")") ^ ": Forms the class of all sets " ^ htCode ("x : Class") ^ " satisfying " ^ htCode (gMathBoldSmallAlpha ^ "(x)") ^ " (Entry ") ^ ref_entry "def_is_set" ^ "). Always binds a " ^ htCode "Class" ^ " variable!" ^ htLiClose ^ (htLi (htStrong ("Definite Description (" ^ htCode (gGreekSmallIota ^ "(x:Class). " ^ gMathBoldSmallAlpha ^ "(x)") ^ ", Iota-Operator)") ^ ": Selects the unique class satisfying " ^ htCode (gMathBoldSmallAlpha ^ "(x)") ^ " (or the default empty class when uniqueness fails).")) ^ (htLi (htStrong ("Hilbert Choice Operator (" ^ htCode (gGreekSmallEpsilon ^ "(x:Class). " ^ gMathBoldSmallAlpha ^ "(x)") ^ ", constructor " ^ htCode "CpEps" ^ ")") ^ ": Canonical global choice binder selecting a witness if one exists.")) ^ (htLiOpen ^ htStrong ("Type-Theoretic Binders (" ^ htCode gGreekSmallLamda ^ ", " ^ htCode gGreekCapPi ^ ", " ^ htCode gGreekCapSigma ^ ")") ^ ": Constructive function abstraction, dependent product, and dependent sum binders (Entries ") ^ ref_entry "def_relational_image" ^ "&ndash;" ^ ref_entry "def_tight_class" ^ ")." ^ htLiClose),
-   (gForAll ^ "(x:Class). ((x " ^ gElementOf ^ " (" ^ gGreekSmallKappa ^ "(y:Class). " ^ gMathBoldSmallAlpha ^ "(y))) " ^ gLeftRightDoubleArrow ^ " ((x set) " ^ gLogicalAnd ^ " " ^ gMathBoldSmallAlpha ^ "(x)))"),
-   [("class-type.html", "Default Domain Type Class"),
-    rel_entry "axm_discourse_non_empty",
-    rel_entry "axm_class_comprehension",
-    rel_entry "def_exists_unique_binder",
-    rel_entry "thm_sigma_model",
-    rel_entry "thm_pi_predicate_model"]),
+  ("binders.html", "Binders", "Binders", "Binders", "Notation", "",
+   "A binding occurrence determines the scope of a variable in a formula or expression.",
+   htP (htCode (gForAll ^ "(x : Class) " ^ gGreekSmallPhi) ^ (" binds x in " ^ gGreekSmallPhi ^ ". Existential quantification binds its variable in the same way. Class comprehension binds x in the defining formula of {x | " ^ gGreekSmallPhi ^ "}.")), "", [("forall-binder.html", "Universal quantifier"), ("exists-binder.html", "Existential quantifier"), ("class-comprehension.html", "Class comprehension")]),
 
   ("conditionals-if-dep.html",
    sIfDep,
@@ -506,14 +302,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (gGreekCapPi ^ "(") ^ sTe ^ (" : Bool " ^ gRightwardsArrow ^ " Type), " ^ gGreekCapPi ^ "(b : Bool), ") ^ sTe ^ ("(true) " ^ gRightwardsArrow ^ " ") ^ sTe ^ ("(false) " ^ gRightwardsArrow ^ " ") ^ sTe ^ "(b)",
    "Book notation for selection from a Boolean-indexed type family. MKTD1 entry " ^
    ref_entry "thm_dependent_conditional" ^ " proves class membership for each of the two branches of the class conditional.",
-   htP ("For the true condition the theorem places the selected element in the selected class when x belongs to X. For the false condition its premise is that y belongs to Y.") ^
-   htP ("MKTD2 records 85 and 86 project one of two supplied branch proofs and apply it to evidence for the proposition or its negation."),
+   htP ("For the true condition the theorem places the selected element in the selected class when x belongs to X. For the false condition its premise is that y belongs to Y."),
    sIfDep ^ "(b, " ^ st1 ^ ", " ^ st2 ^ ")",
    [("bool-sort.html", "Propositions Prop and Booleans Bool"),
     ("bool-true.html", "Boolean Value true : Bool"),
     ("bool-false.html", "Boolean Value false : Bool"),
-    ("../mktd2_record_thm_if_dep_true_branch.html", "MKTD2 record 85: true branch"),
-    ("../mktd2_record_thm_if_dep_false_branch.html", "MKTD2 record 86: false branch"),
     rel_entry "thm_simple_conditional",
     rel_entry "thm_dependent_conditional"]),
 
@@ -522,30 +315,24 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "\\alpha, \\beta, \\gamma, \\varphi, \\psi, \\chi",
    "Greek Formula &amp; Schema Metavariables",
    "Variables &amp; Metavariables",
-   "Fm  (or Prop in MKTD2-system)",
+   "Fm",
    "Mathematical bold Greek metavariables ranging over arbitrary object formulas in logical axiom schemas and inference rules (Sections 1&ndash;5).",
-   (htP ("In " ^ htStrong "MKTD1-system" ^ ", bold mathematical Greek letters " ^ htCode (gMathBoldSmallAlpha ^ ", " ^ gMathBoldSmallBeta ^ ", " ^ gMathBoldSmallGamma ^ ", " ^ gMathBoldSmallPhi ^ ", " ^ gMathBoldSmallPsi ^ ", " ^ gMathBoldSmallChi) ^ " (FACTBOOK section 4) represent schematic formula variables of sort " ^ htCode "Fm" ^ ":")) ^ htUl (htLiOpen ^ "In propositional logic (Entries " ^ ref_entry "axm_prop_weakening" ^ "&ndash;" ^ ref_entry "axm_prop_verum" ^ "), they stand for any well-formed formula instantiated into an axiom schema (such as Frege's Axiom " ^ ref_entry "axm_prop_frege" ^ (" " ^ htCode ("(" ^ gMathBoldSmallAlpha ^ " " ^ gRightwardsDoubleArrow ^ " (" ^ gMathBoldSmallBeta ^ " " ^ gRightwardsDoubleArrow ^ " " ^ gMathBoldSmallGamma ^ ")) " ^ gRightwardsDoubleArrow ^ " ((" ^ gMathBoldSmallAlpha ^ " " ^ gRightwardsDoubleArrow ^ " " ^ gMathBoldSmallBeta ^ ") " ^ gRightwardsDoubleArrow ^ " (" ^ gMathBoldSmallAlpha ^ " " ^ gRightwardsDoubleArrow ^ " " ^ gMathBoldSmallGamma ^ "))") ^ ")." ^ htLiClose) ^ (htLi ("In " ^ htStrong "MKTD2-system" ^ ", these correspond to explicitly quantified propositional type variables " ^ htCode (gForAll ^ "(A:Prop). " ^ gForAll ^ "(B:Prop). ...") ^ "."))),
+   (htP ("In " ^ htStrong "MKTD1-system" ^ ", bold mathematical Greek letters " ^ htCode (gMathBoldSmallAlpha ^ ", " ^ gMathBoldSmallBeta ^ ", " ^ gMathBoldSmallGamma ^ ", " ^ gMathBoldSmallPhi ^ ", " ^ gMathBoldSmallPsi ^ ", " ^ gMathBoldSmallChi) ^ " (FACTBOOK section 4) represent schematic formula variables of sort " ^ htCode "Fm" ^ ":")) ^ htUl (htLiOpen ^ "In propositional logic (Entries " ^ ref_entry "axm_prop_weakening" ^ "&ndash;" ^ ref_entry "axm_prop_verum" ^ "), they stand for any well-formed formula instantiated into an axiom schema (such as Frege's Axiom " ^ ref_entry "axm_prop_frege" ^ (" " ^ htCode ("(" ^ gMathBoldSmallAlpha ^ " " ^ gRightwardsDoubleArrow ^ " (" ^ gMathBoldSmallBeta ^ " " ^ gRightwardsDoubleArrow ^ " " ^ gMathBoldSmallGamma ^ ")) " ^ gRightwardsDoubleArrow ^ " ((" ^ gMathBoldSmallAlpha ^ " " ^ gRightwardsDoubleArrow ^ " " ^ gMathBoldSmallBeta ^ ") " ^ gRightwardsDoubleArrow ^ " (" ^ gMathBoldSmallAlpha ^ " " ^ gRightwardsDoubleArrow ^ " " ^ gMathBoldSmallGamma ^ "))") ^ ")." ^ htLiClose)),
    ("(" ^ gMathBoldSmallAlpha ^ " " ^ gRightwardsDoubleArrow ^ " (" ^ gMathBoldSmallBeta ^ " " ^ gRightwardsDoubleArrow ^ " " ^ gMathBoldSmallAlpha ^ "))"),
    [("fm-sort.html", "Syntactic Formula Sort Fm"),
     rel_entry "axm_prop_weakening",
     rel_entry "axm_prop_frege"]),
 
   ("mktd2-application.html", "(f a)", "f\\,a", "Applying a term to an argument", "Application", "",
-   "The MKTD2 term (f a) applies f to a. The catalogue also displays a named constant applied to an argument as f(a).",
+   "The MKTD2 term (f a) applies f to a. The index also displays a named constant applied to an argument as f(a).",
    htP ("If f has dependent function type " ^ htCode "Pi(x:A), B(x)" ^ " and a has type A, the result has type B(a).") ^
    htP ("Applying a lambda expression substitutes the argument for the bound variable in its body. For example, " ^
      htCode "((fun (x:A). x) a)" ^ " reduces to a."),
    "(f a)", [("lambda-binder.html","Lambda abstraction")]),
 
-  ("parentheses.html", "( )", "( )", "Reading parentheses", "Notation", "",
-   "The enclosing expression determines what the parentheses mean.",
-   htH2 "MKTD1" ^ htP ("In " ^ htCode "F(a)" ^ ", the parentheses enclose the argument of a class relation. " ^
-     htAA [htAttr "href" "valof-op.html"] "Value at an argument" ^ " explains the value on and off the domain. " ^
-     htCode "P(a)" ^ " with a named predicate states that its argument has the property P. " ^
-     htAA [htAttr "href" "opair-op.html"] "(a,b) constructs an ordered pair" ^ ".") ^
-   htH2 "MKTD2" ^ htP (htAA [htAttr "href" "mktd2-application.html"] "Applying a term to an argument") ^
-   htP "Parentheses around a subexpression can also indicate grouping.",
-   "", []),
+  ("parentheses.html", "( )", "( )", "Parentheses", "Notation", "",
+   "Parentheses group an expression and delimit arguments.",
+   htP ("P(a) applies a named predicate to a. For a class relation F, F(a) denotes its value at a. The comma in (a,b) forms an ordered class pair."), "", [("opair-op.html", "Ordered class pair"), ("valof-op.html", "Value at an argument")]),
 
   ("stored-type-brackets.html",
    "[ ... @ ... ]",
@@ -567,7 +354,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Structural Square Brackets &amp; List Delimiters [ ]",
    "Delimiters &amp; Structural Punctuation",
    "Syntactic Delimiter Token",
-   ("Structural square brackets used for context lists " ^ htCode ("[A, B]") ^ ", empty context constant " ^ htCode "[]" ^ " (see " ^ htAA [htAttr "href" "empty-list-const.html"] (htCode "empty-list-const.html") ^ "), substitution notation " ^ htCode (gMathBoldSmallPhi ^ "[x/t]") ^ ", and syntactic grouping in " ^ htStrong "MKTD1-system" ^ " and " ^ htStrong "MKTD2-system" ^ "."),
+   ("Structural square brackets used for context lists " ^ htCode ("[A, B]") ^ ", empty context constant " ^ htCode "[]" ^ " (see " ^ htAA [htAttr "href" "empty-list-const.html"] (htCode "empty-list-const.html") ^ "), substitution notation " ^ htCode (gMathBoldSmallPhi ^ "[x/t]") ^ ", and syntactic grouping in " ^ htStrong "MKTD1-system" ^ "."),
    htP (htStrong ("Roles of Structural Square Brackets in Obelisk:")) ^ htUl ((htLiOpen ^ htStrong ("Context &amp; Class Lists") ^ ": Encloses lists of assumption formulas in sequent judgments " ^ htCode ("(" ^ gMathSansSerifItalicCapW ^ ", [" ^ gMathBoldSmallAlpha ^ ", " ^ gMathBoldSmallBeta ^ "] " ^ gRightTack ^ " " ^ gMathBoldSmallGamma ^ ")") ^ " and finite Dunaev class lists (Entry ") ^ ref_entry "def_class_lists" ^ ")." ^ htLiClose ^ (htLi (htStrong ("Substitution Notation") ^ ": Denotes capture-avoiding syntactic replacement " ^ htCode (gMathBoldSmallPhi ^ "[x/t]") ^ " (see " ^ htAA [htAttr "href" "implicit-substitution.html"] (htCode "implicit-substitution.html") ^ " and " ^ htAA [htAttr "href" "subst-slash.html"] (htCode "subst-slash.html") ^ ").")) ^ htLi (htStrong ("Syntax Decoupling Note") ^ ": In Obelisk, " ^ htCode "[" ^ " and " ^ htCode "]" ^ " have distinct semantic roles. Stored-type AST annotations use " ^ htAA [htAttr "href" "stored-type-brackets.html"] (htCode "stored-type-brackets.html") ^ ", relational images use " ^ htAA [htAttr "href" "image-op.html"] (htCode "image-op.html") ^ ", and empty lists use " ^ htAA [htAttr "href" "empty-list-const.html"] (htCode "empty-list-const.html") ^ ".")),
    (gMathBoldSmallPhi ^ "[x/t]"),
    [("stored-type-brackets.html", "Stored-Type AST Brackets [ @ ]"),
@@ -576,35 +363,13 @@ val personal_symbol_pages : (string * string * string * string * string * string
     ("image-op.html", "Relational Image Brackets f[A]"),
     ("delimiters-brackets.html", "Delimiters &amp; Brackets Index")]),
 
-  ("delimiters-brackets.html",
-   "( )  [ ]  { }  |  ,  .",
-   "( \\dots ) \\; [ \\dots ] \\; \\{ \\dots \\} \\; | \\; , \\; .",
-   "Structural Delimiters &amp; Brackets Index (Disambiguation Directory)",
-   "Delimiters &amp; Structural Punctuation",
-   "Syntactic Delimiters Index &amp; Disambiguation",
-   "Choose the notation you saw to read about its use in an expression.",
-   htP (htStrong ("Decoupled Dedicated Symbol Reference Pages for Delimiters &amp; Brackets:")) ^ htUl (htLi (htStrong ("Parentheses " ^ htCode ("( ... )")) ^ ": Grouping and application &mdash; see " ^ htAA [htAttr "href" "parentheses.html"] (htCode "parentheses.html") ^ ".") ^ htLi (htStrong ("Stored-Type AST Brackets " ^ htCode ("[ ... @ ... ]")) ^ ": Scheme of types annotations &mdash; see " ^ htAA [htAttr "href" "stored-type-brackets.html"] (htCode "stored-type-brackets.html") ^ ".") ^ htLi (htStrong ("Structural Square Brackets " ^ htCode ("[ ... ]")) ^ ": Lists and substitution &mdash; see " ^ htAA [htAttr "href" "square-brackets.html"] (htCode "square-brackets.html") ^ ".") ^ htLi (htStrong ("Relational Image Brackets " ^ htCode "f[A]") ^ ": Class relational image &mdash; see " ^ htAA [htAttr "href" "image-op.html"] (htCode "image-op.html") ^ ".") ^ htLi (htStrong ("Empty List Constant " ^ htCode "[]") ^ ": Empty hypothesis context &mdash; see " ^ htAA [htAttr "href" "empty-list-const.html"] (htCode "empty-list-const.html") ^ ".") ^ (htLi (htStrong ("Class Comprehension Braces " ^ htCode ("{ x | " ^ gMathBoldSmallPhi ^ " }")) ^ ": Class comprehension &mdash; see " ^ htAA [htAttr "href" "class-comprehension.html"] (htCode "class-comprehension.html") ^ ".")) ^ htLi (htStrong ("Unordered Pair Braces " ^ htCode ("{ a, b }")) ^ ": Binary pair &mdash; see " ^ htAA [htAttr "href" "upair-op.html"] (htCode "upair-op.html") ^ ".") ^ htLi (htStrong ("Singleton Braces " ^ htCode ("{ a }")) ^ ": Singleton set &mdash; see " ^ htAA [htAttr "href" "singleton-op.html"] (htCode "singleton-op.html") ^ ".") ^ (htLi (htStrong ("White Square Brackets " ^ htCode (gMathLeftWhiteSquareBracket ^ " ... " ^ gMathRightWhiteSquareBracket)) ^ ": Antiquotation and evaluation only (never a scope delimiter) &mdash; see " ^ htAA [htAttr "href" "antiquotation.html"] (htCode "antiquotation.html") ^ ".")) ^ (htLi (htStrong ("Metalevel Braces " ^ htCode (gLeftWhiteCurlyBracket ^ " ... " ^ gRightWhiteCurlyBracket)) ^ ": A variable as a syntactic object &mdash; see " ^ htAA [htAttr "href" "metalevel-brackets.html"] (htCode "metalevel-brackets.html") ^ ".")) ^ (htLi (htStrong ("Quotation Brackets " ^ htCode (gSingleLeftPointingAngleQuotationMark ^ " ... " ^ gSingleRightPointingAngleQuotationMark)) ^ ": Explicit syntax coding &mdash; see " ^ htAA [htAttr "href" "quotation.html"] (htCode "quotation.html") ^ ".")) ^ (htLi (htStrong ("Angle Brackets " ^ htCode (gMathLeftAngleBracket ^ " ... " ^ gMathRightAngleBracket)) ^ ": Quotation (LaTeX form of " ^ htCode (gSingleLeftPointingAngleQuotationMark ^ " ... " ^ gSingleRightPointingAngleQuotationMark) ^ ") and pair delimiters &mdash; see " ^ htAA [htAttr "href" "quotation.html"] (htCode "quotation.html") ^ ".")) ^ (htLi (htStrong ("Antiquotation Brackets " ^ htCode (gMathLeftWhiteSquareBracket ^ " ... " ^ gMathRightWhiteSquareBracket)) ^ ": Antiquotation (EAnti) &mdash; see " ^ htAA [htAttr "href" "antiquotation.html"] (htCode "antiquotation.html") ^ ".")) ^ htLi (htStrong ("Tuple Comma " ^ htCode ",") ^ ": Argument and tuple separator &mdash; see " ^ htAA [htAttr "href" "comma-delim.html"] (htCode "comma-delim.html") ^ ".") ^ htLi (htStrong ("Binder Scope Dot " ^ htCode ".") ^ ": Binder scope dot &mdash; see " ^ htAA [htAttr "href" "dot-delim.html"] (htCode "dot-delim.html") ^ ".") ^ htLi (htStrong ("Substitution Slash " ^ htCode "/") ^ ": Substitution separator &mdash; see " ^ htAA [htAttr "href" "subst-slash.html"] (htCode "subst-slash.html") ^ ".")),
-   ("((A " ^ gLogicalAnd ^ " B) " ^ gRightwardsArrow ^ " {x:Class | (x " ^ gElementOf ^ " A) " ^ gLogicalAnd ^ " (x " ^ gElementOf ^ " B)})"),
-   [("parentheses.html", "Grouping Parentheses ( )"),
-    ("stored-type-brackets.html", "Stored-Type Brackets [ @ ]"),
-    ("square-brackets.html", "Square Brackets [ ]"),
-    ("class-comprehension.html", "Class Comprehension { | }"),
-    ("comma-delim.html", "Tuple Comma ,"),
-    ("dot-delim.html", "Binder Dot .")]),
+  ("delimiters-brackets.html", "Delimiters", "Delimiters", "Delimiters and brackets", "Notation", "",
+   "The enclosing construction determines how a delimiter is read.",
+   htP ("Parentheses group expressions, square brackets delimit lists, and braces occur in class comprehension."), "", [("parentheses.html", "Parentheses"), ("square-brackets.html", "Square brackets"), ("class-comprehension.html", "Class comprehension")]),
 
-  ("variables.html",
-   "x, y, z, u, v, w, A, B, C, X, Y, Z, f, g, p, " ^ sTe ^ ", " ^ st1 ^ ", " ^ st2,
-   "x, y, z, A, B, C, f, g, p, T_e, t_1, t_2",
-   "Class Variables, Variable-Name Variables, Class Expression Variables &amp; Type Variables",
-   "Variables &amp; Metavariables",
-   ("Class | Variable | Class.Expression | Prop | Type | (A " ^ gRightwardsArrow ^ " B)"),
-   "Alphabet variables ranging over classes (" ^ htStrong ("class variables") ^ " " ^ htCode ("x, y, z, A, B, C, X, Y : Class") ^ "), variable identifiers (" ^ htStrong ("variable-name variables") ^ " " ^ htCode ("v : Variable") ^ ", " ^ htCode ("x : Name") ^ "), syntactic class terms (" ^ htStrong ("class expression variables") ^ " " ^ htCode ("k, t : Class.Expression") ^ "), functions/relations (" ^ htCode ("f, g, R : Class") ^ "), propositions/types (" ^ htStrong ("type variables") ^ " " ^ htCode ("A, B, X : Type") ^ " or " ^ htCode "Prop" ^ "), dependent type families (" ^ htCode (sTe ^ (" : Bool " ^ gRightwardsArrow ^ " Type" ^ htCodeClose ^ "), and branch terms (" ^ htCodeOpen) ^ st1 ^ ", " ^ st2) ^ ").",
-   htP (htStrong ("Core Ontological &amp; Syntactic Rules for Variables (See " ^ htCode "FACTBOOK.md" ^ "):")) ^ htUl ((htLi (htStrong ("Classes Cannot Be Free or Bound") ^ ": A " ^ htCode "Class" ^ " is a semantic collection, not a syntactic variable. Only " ^ htStrong "variables" ^ " have " ^ htStrong "binder" ^ " occurrences (at the binding site " ^ htCode ("{x | " ^ gMathBoldSmallPhi ^ "}") ^ ", " ^ htCode (gForAll ^ "(x:Class)" ^ gMathBoldSmallPhi) ^ ", " ^ htCode ("let x = t in " ^ gMathBoldSmallPhi) ^ ", displayed in yellow with tooltip ending in " ^ htCode "(binder)" ^ "), " ^ htStrong "bound" ^ " occurrences (inside the scope of a binder, displayed in yellow), or " ^ htStrong "free" ^ " occurrences (displayed in red).")) ^ (htLi (htStrong ("Strict Sort Distinction") ^ ": Obelisk distinguishes " ^ htCode "variable" ^ " (" ^ htCode "Variable" ^ "/" ^ htCode "Name" ^ "), " ^ htCode "class" ^ " (" ^ htCode "Class" ^ "), " ^ htCode ("class variable") ^ " (" ^ htCode ("x : Class") ^ "), " ^ htCode ("variable-name variable") ^ " (" ^ htCode ("v : Variable") ^ " / " ^ htCode ("x : Name") ^ "), " ^ htCode ("class expression variable") ^ " (" ^ htCode ("k, t : Class.Expression") ^ "), " ^ htCode ("formula variable") ^ " (" ^ htCode (gMathBoldSmallPhi ^ " : Fm") ^ "), and " ^ htCode ("type variable") ^ " (" ^ htCode ("A, X : Type") ^ ").")) ^ htLi (htStrong ("Class Variables (" ^ htCode ("x, y, z, u, w, A, B, C, K, Q, X, Y, Z : Class") ^ ")") ^ ": By default, object variables range over " ^ htCode "Class" ^ ". Whether a class " ^ htCode "x" ^ " is a set is expressed by the predicate " ^ htCode ("(x set)") ^ " (Entry " ^ ref_entry "def_is_set" ^ "), never by changing its type away from " ^ htCode "Class" ^ ".") ^ htLi (htStrong ("Subscripted Dependent-Branch Variables (" ^ htCode (sTe ^ ", " ^ st1 ^ ", " ^ st2) ^ ")") ^ ": Used in Entry " ^ ref_entry "thm_simple_conditional" ^ " and Entry " ^ ref_entry "thm_dependent_conditional" ^ " (" ^ htCode sIfDep ^ ") for the target type family " ^ htCode sTe ^ " and the true/false branch witnesses " ^ htCode st1 ^ " and " ^ htCode st2 ^ ".")),
-   (gForAll ^ "(x:Class). " ^ gForAll ^ "(Y:Class). ((x " ^ gElementOf ^ " Y) " ^ gRightwardsDoubleArrow ^ " (x set))"),
-   [("class-type.html", "Default Domain Type Class"),
-    ("variable-sort.html", "Syntactic Variable Sort Variable"),
-    ("typing-colon.html", "Typing Colon (x : A)"),
-    ("conditionals-if-dep.html", "Dependent Conditional " ^ sIfDep)]),
+  ("variables.html", "x", "x", "Variables", "Notation", "",
+   "In x : Class the variable x ranges over classes.",
+   htP (("In a formation rule, " ^ gGreekSmallPhi ^ " : Fm declares a metavariable ranging over formulas. In a quantifier the variable named by the binder is bound in its body.")), "", [("typing-colon.html", "Typing colon"), ("formula-metavariables.html", "Formula metavariables")]),
 
   ("class-comprehension.html",
    ("{ x | " ^ gMathBoldSmallPhi ^ " }  /  " ^ gGreekSmallKappa),
@@ -766,7 +531,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
 
   ("notin-pred.html", gNotAnElementOf, "\\notin", ("Defined Negated Class Membership Predicate (" ^ gNotAnElementOf ^ ")"), "Predicate Symbol (Binary Defined Relation)", ("Class " ^ gMultiplicationSign ^ " Class " ^ gRightwardsArrow ^ " Bool   |   Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm"),
    ("Defined binary negated membership predicate " ^ htCode ("x " ^ gNotAnElementOf ^ " Y") ^ " asserting that class " ^ htCode "x" ^ " is not an element of class " ^ htCode "Y" ^ " (defined as " ^ htCode (gNotSign ^ "(x " ^ gElementOf ^ " Y)") ^ ")."),
-   htP (htStrong ("SML AST Representation:") ^ " Formed by applying logical negation " ^ htCode ("HP (TpNeg ...)") ^ " to the primitive membership relation " ^ htCode ("HP (TpIn (x, Y))") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML" ^ "). Asserts that class " ^ htCode "x" ^ " is not a member of class " ^ htCode "Y" ^ ".") ^ (htPOpen ^ "In " ^ htStrong "MKTD1-system" ^ " and " ^ htStrong "MKTD2-system" ^ ", " ^ htCode ("x " ^ gNotAnElementOf ^ " Y") ^ " is logically equivalent to " ^ htCode (gNotSign ^ "(x " ^ gElementOf ^ " Y)") ^ ". In particular, for the empty set " ^ htCode gEmptySet ^ ", " ^ htCode (gForAll ^ "(x:Class)(x " ^ gNotAnElementOf ^ " " ^ gEmptySet ^ ")") ^ " holds unconditionally by Entry ") ^ ref_entry "def_empty_set" ^ "." ^ htPClose,
+   htP (htStrong ("SML AST Representation:") ^ " Formed by applying logical negation " ^ htCode ("HP (TpNeg ...)") ^ " to the primitive membership relation " ^ htCode ("HP (TpIn (x, Y))") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML" ^ "). Asserts that class " ^ htCode "x" ^ " is not a member of class " ^ htCode "Y" ^ ".") ^ (htPOpen ^ "In " ^ htStrong "MKTD1-system" ^ ", " ^ htCode ("x " ^ gNotAnElementOf ^ " Y") ^ " is logically equivalent to " ^ htCode (gNotSign ^ "(x " ^ gElementOf ^ " Y)") ^ ". In particular, for the empty set " ^ htCode gEmptySet ^ ", " ^ htCode (gForAll ^ "(x:Class)(x " ^ gNotAnElementOf ^ " " ^ gEmptySet ^ ")") ^ " holds unconditionally by Entry ") ^ ref_entry "def_empty_set" ^ "." ^ htPClose,
    (gForAll ^ "(x:Class)(x " ^ gNotAnElementOf ^ " " ^ gEmptySet ^ ")"),
    [("in-pred.html", ("Membership Predicate " ^ gElementOf ^ " (TpIn)")), ("neg-conn.html", ("Negation Connective " ^ gNotSign ^ " (TpNeg)")), rel_entry "def_empty_set", rel_entry "def_is_set"]),
 
@@ -778,7 +543,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
 
   ("neq-pred.html", gNotEqualTo, "\\neq", ("Defined Class &amp; Term Inequality Predicate (" ^ gNotEqualTo ^ ")"), "Predicate Symbol (Binary Defined Relation)", ("Class.Expression " ^ gMultiplicationSign ^ " Class.Expression " ^ gRightwardsArrow ^ " Fm   |   Class " ^ gMultiplicationSign ^ " Class " ^ gRightwardsArrow ^ " Bool   |   A " ^ gMultiplicationSign ^ " A " ^ gRightwardsArrow ^ " Bool"),
    ("Defined binary inequality predicate " ^ htCode ("X " ^ gNotEqualTo ^ " Y") ^ " asserting that " ^ htCode "X" ^ " and " ^ htCode "Y" ^ " are distinct objects (defined as " ^ htCode (gNotSign ^ "(X = Y)") ^ ")."),
-   htP (htStrong ("SML AST Representation:") ^ " Formed by applying logical negation " ^ htCode ("HP (TpNeg ...)") ^ " to the identity relation " ^ htCode ("HPEq (A, X, Y)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML" ^ "). Asserts that classes or typed terms " ^ htCode "X" ^ " and " ^ htCode "Y" ^ " do not denote the same object.") ^ (htP ("In " ^ htStrong "MKTD1-system" ^ " and " ^ htStrong "MKTD2-system" ^ ", " ^ htCode ("X " ^ gNotEqualTo ^ " Y") ^ " is logically equivalent to " ^ htCode (gNotSign ^ "(X = Y)") ^ ". In particular, the empty set and the universal class are provably distinct: " ^ htCode (gEmptySet ^ " " ^ gNotEqualTo ^ " " ^ gMathScriptCapV) ^ ".")),
+   htP (htStrong ("SML AST Representation:") ^ " Formed by applying logical negation " ^ htCode ("HP (TpNeg ...)") ^ " to the identity relation " ^ htCode ("HPEq (A, X, Y)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML" ^ "). Asserts that classes or typed terms " ^ htCode "X" ^ " and " ^ htCode "Y" ^ " do not denote the same object.") ^ (htP ("In " ^ htStrong "MKTD1-system" ^ ", " ^ htCode ("X " ^ gNotEqualTo ^ " Y") ^ " is logically equivalent to " ^ htCode (gNotSign ^ "(X = Y)") ^ ". In particular, the empty set and the universal class are provably distinct: " ^ htCode (gEmptySet ^ " " ^ gNotEqualTo ^ " " ^ gMathScriptCapV) ^ ".")),
    (gEmptySet ^ " " ^ gNotEqualTo ^ " " ^ gMathScriptCapV),
    [("eq-pred.html", "Equality Predicate ="), ("neg-conn.html", ("Negation Connective " ^ gNotSign ^ " (TpNeg)")), rel_entry "thm_extensionality", rel_entry "def_universal_class"]),
 
@@ -986,31 +751,37 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Unary predicate " ^ htCode ("Hereditary(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)((" ^ gMathScriptCapP ^ "(x) " ^ gIntersection ^ " " ^ gMathScriptCapV ^ ") " ^ gSubsetOfOrEqualTo ^ " U)") ^ " asserting closure under subsets (Entry ") ^ ref_entry "def_hereditary_class" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Hereditary\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPHereditary" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
    ("Hereditary(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)((" ^ gMathScriptCapP ^ "(x) " ^ gIntersection ^ " " ^ gMathScriptCapV ^ ") " ^ gSubsetOfOrEqualTo ^ " U)"),
-   [rel_entry "def_hereditary_class", ("universe-pred.html", "Universe Predicate universe")]),
+   [rel_entry "def_hereditary_class", ("class-universe-pred.html", "Class-universe predicate")]),
 
   ("powerful-pred.html", "Powerful", "\\mathrm{Powerful}", "Power-Closed Class Predicate (Powerful, AST Constructor: TpSymbol \"Powerful\")", kind_unary_pred, sig_unary_pred,
    ("Unary predicate " ^ htCode ("Powerful(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)(" ^ gMathScriptCapP ^ "(x) " ^ gElementOf ^ " U)") ^ " asserting closure under power sets (Entry ") ^ ref_entry "def_powerful_class" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Powerful\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPPowerful" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
    ("Powerful(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)(" ^ gMathScriptCapP ^ "(x) " ^ gElementOf ^ " U)"),
-   [rel_entry "def_powerful_class", ("universe-pred.html", "Universe Predicate universe")]),
+   [rel_entry "def_powerful_class", ("class-universe-pred.html", "Class-universe predicate")]),
 
   ("pairful-pred.html", "Pairful", "\\mathrm{Pairful}", "Pair-Closed Class Predicate (Pairful, AST Constructor: TpSymbol \"Pairful\")", kind_unary_pred, sig_unary_pred,
    ("Unary predicate " ^ htCode ("Pairful(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)" ^ gForAll ^ "(y" ^ gElementOf ^ "U)({x,y} " ^ gElementOf ^ " U)") ^ " asserting closure under unordered pairs (Entry ") ^ ref_entry "def_pairful_class" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Pairful\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPPairful" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
    ("Pairful(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)" ^ gForAll ^ "(y" ^ gElementOf ^ "U)({x,y} " ^ gElementOf ^ " U)"),
-   [rel_entry "def_pairful_class", ("universe-pred.html", "Universe Predicate universe")]),
+   [rel_entry "def_pairful_class", ("class-universe-pred.html", "Class-universe predicate")]),
 
   ("tight-pred.html", "Tight", "\\mathrm{Tight}", "Tight Class Predicate (Tight, AST Constructor: TpSymbol \"Tight\")", kind_unary_pred, sig_unary_pred,
    "Unary predicate " ^ htCode "Tight(U)" ^ ": a subclass of " ^ htCode "U" ^ " is smaller than " ^ htCode "U" ^ " exactly when it is an element of " ^ htCode "U" ^ " (Entry " ^ ref_entry "def_tight_class" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpSymbol (\"Tight\", false, [U]))") ^ ", the generic defined-predicate head of " ^ htCode "Truth_p" ^ " (built by " ^ htCode "HPTight" ^ " in " ^ htCode "02_globvars.ML" ^ "). Takes one class argument " ^ htCode ("U : Class") ^ ".")),
    (gForAll ^ "(U:Class)(Tight(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(B:Class)((B " ^ gSubsetOfOrEqualTo ^ " U) " ^ gEmDash ^ gRightwardsArrow ^ " ((B " ^ sLess ^ " U) " ^ gLongLeftRightArrow ^ " (B " ^ gElementOf ^ " U))))"),
-   [rel_entry "def_tight_class", ("universe-pred.html", "Universe Predicate universe")]),
+   [rel_entry "def_tight_class", ("class-universe-pred.html", "Class-universe predicate")]),
 
-  ("universe-pred.html", "universe", "\\mathrm{universe}", "Grothendieck-Tarski Universe Predicate (universe, AST Constructor: TpSymbol \"universe\")", kind_unary_pred, sig_unary_pred,
-   ("Unary postfix predicate symbol " ^ htCode ("(U universe) " ^ gLongLeftRightArrow ^ " (Tr(U) " ^ gLogicalAnd ^ " Hereditary(U) " ^ gLogicalAnd ^ " Powerful(U) " ^ gLogicalAnd ^ " Pairful(U) " ^ gLogicalAnd ^ " Tight(U))") ^ " (Entries ") ^ ref_entry "def_grothendieck_universe" ^ ", " ^ ref_entry "axm_tarski_universes" ^ ").",
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HPUniverse of 'Class_EXP") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:663" ^ "), printed in postfix notation " ^ htCode ("(U universe)") ^ ".")),
-   (gForAll ^ "(U:Class)((U universe) " ^ gLongLeftRightArrow ^ " (Tr(U) " ^ gLogicalAnd ^ " (Hereditary(U) " ^ gLogicalAnd ^ " (Powerful(U) " ^ gLogicalAnd ^ " (Pairful(U) " ^ gLogicalAnd ^ " Tight(U))))))"),
-   [rel_entry "def_grothendieck_universe", rel_entry "axm_tarski_universes"]),
+  ("class-universe-pred.html", "class-universe", "\\text{class-universe}", "Class-universe predicate", kind_unary_pred, sig_unary_pred,
+   "A class-universe contains omega and is transitive, hereditary, powerful, tight and pairful.",
+   htP (htCode "HPClassUniverse" ^ " constructs the postfix predicate " ^ htCode "(U class-universe)" ^ "."),
+   "(V class-universe)",
+   [rel_entry "def_class_universe", rel_entry "thm_universal_class_is_class_universe", ("universe-pred.html", "Universe predicate")]),
+
+  ("universe-pred.html", "universe", "\\mathrm{universe}", "Universe predicate", kind_unary_pred, sig_unary_pred,
+   "A universe is a class-universe that is a set.",
+   htP (htCode "HPUniverse" ^ " constructs the postfix predicate " ^ htCode "(U universe)" ^ "."),
+   ("(U universe) " ^ gLongLeftRightArrow ^ " ((U class-universe) " ^ gLogicalAnd ^ " (U set))"),
+   [rel_entry "def_universe", rel_entry "axm_tarski_universes", ("class-universe-pred.html", "Class-universe predicate")]),
 
   ("mark-op.html", "mark", "\\mathrm{mark}", "Dunaev Class-List Tagging Functional Symbol (mark, Entries " ^ ref_entry "def_class_lists" ^ " &amp; " ^ ref_entry "def_dunaev_ordered_pair" ^ ")", kind_binary_op, sig_binary_op,
    "Binary tagging operator tagging elements of an arbitrary class " ^ htCode "A" ^ " with index " ^ htCode "n" ^ " so proper classes can be paired: in canonical 3-layer unordered-set form (Entry " ^ ref_entry "def_dunaev_ordered_pair" ^ (" " ^ htCode "3.76" ^ "), " ^ htCode ("M_3(A, n) = {{0, n}} " ^ gUnion ^ " {{{{{a}}}, n} | a " ^ gElementOf ^ " A}") ^ "; in schematic 2-layer list form (Entry ") ^ ref_entry "def_class_lists" ^ (" " ^ htCode "3.51" ^ "), " ^ htCode ("mark(A, n) = {{0, n}} " ^ gUnion ^ " {({{{a}}, n}:Class) | a " ^ gElementOf ^ " A}") ^ "."),
@@ -1063,11 +834,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("let-binder.html",
    "let x = t in e",
    "\\mathsf{let}\\;x = t\\;\\mathsf{in}\\;e",
-   "Explicit Let-Binder let x = t in e (MKTD1 ELet, MKTD2 Let)",
+   "Explicit let-binder (ELet)",
    "Binder (Explicit Let)",
    ("(x : Variable) " ^ gMultiplicationSign ^ " (t : Class.Expression) " ^ gMultiplicationSign ^ " (e : B.Expression) " ^ gRightwardsArrow ^ " B.Expression"),
    (htCode ("let x = t in e") ^ " is a node of the syntax (" ^ htCode "ELet" ^ ", every sort) that binds " ^ htCode "x" ^ " to the value of " ^ htCode "t" ^ " in " ^ htCode "e" ^ "; " ^ htCode "x" ^ " is bound in " ^ htCode "e" ^ " and not in " ^ htCode "t" ^ ". The kernel rule " ^ htCode "ZetaAx" ^ " removes it: " ^ htCode ("(let x = t in " ^ gMathBoldSmallPhi ^ ") " ^ gLeftRightArrow ^ " " ^ gThereExists ^ "(x:Class)((x = t) " ^ gLogicalAnd ^ " " ^ gMathBoldSmallPhi ^ ")") ^ " when " ^ htCode "x" ^ " is not free in " ^ htCode "t" ^ " (class version " ^ htCode "ZetaClassAx" ^ ")."),
-   (htP ("Let binds a value, substitution changes the syntax. On object-level formulas they agree: " ^ htCode ("(let x = t in " ^ gMathBoldSmallPhi ^ ") " ^ gLeftRightArrow ^ " " ^ gMathBoldSmallPhi ^ gZNotationLeftImageBracket ^ "t/x" ^ gZNotationRightImageBracket) ^ " (derived theorem " ^ htCode "LetSubst.let_iff_subst" ^ "). In MKTD2 the constructor " ^ htCode "Let" ^ " (" ^ htCode "dependent_syntax.ML" ^ ") reduces by &zeta; to " ^ htCode "e[t/x]" ^ ". The keywords " ^ htCode "let" ^ " and " ^ htCode "in" ^ " are parts of this one symbol.")),
+   (htP ("Let binds a value, substitution changes the syntax. On object-level formulas they agree: " ^ htCode ("(let x = t in " ^ gMathBoldSmallPhi ^ ") " ^ gLeftRightArrow ^ " " ^ gMathBoldSmallPhi ^ gZNotationLeftImageBracket ^ "t/x" ^ gZNotationRightImageBracket) ^ " (derived theorem " ^ htCode "LetSubst.let_iff_subst" ^ "). The keywords " ^ htCode "let" ^ " and " ^ htCode "in" ^ " are parts of this one symbol.")),
    ("let x = " ^ gEmptySet ^ " in {x}"),
    [("where-let.html", ("Implicit Let " ^ gMathBoldSmallPhi ^ " where x = t")),
     ("explicit-substitution.html", ("Explicit Substitution " ^ gMathBoldSmallAlpha ^ gZNotationLeftImageBracket ^ "t/x" ^ gZNotationRightImageBracket)),
@@ -1224,7 +995,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
 
   ("theory-eau.html", gMathSansSerifItalicCapE, "\\mathcal{E}", ("Unspecified Elementary Metatheory Constant (" ^ gMathSansSerifItalicCapE ^ ", Eau)"), "Metatheoretic Theory Constant", "Theory",
    ("Constant " ^ htCode (gMathSansSerifItalicCapE ^ " : Theory") ^ " denoting the unspecified elementary metatheory ranging over " ^ htCode ("{I" ^ gGreekCapSigma ^ gSubscriptOne ^ ", PA, " ^ gMathSansSerifItalicCapT ^ ", NBG, MK}") ^ ". Earlier formulations of entries 5.01 and 5.02 used this constant. The current entries are unchecked postulates stated in " ^ htCode gMathSansSerifItalicCapF ^ "."),
-   htP ("The theory constant is represented by " ^ htCode "Eau" ^ ". The current catalogue statements can be read on their individual pages."),
+   htP ("The theory constant is represented by " ^ htCode "Eau" ^ ". The current index statements can be read on their individual pages."),
    (gMathSansSerifItalicCapE ^ " " ^ gElementOf ^ " {I" ^ gGreekCapSigma ^ gSubscriptOne ^ ", PA, " ^ gMathSansSerifItalicCapT ^ ", NBG, MK}"),
    [("../proofs/thm_loeb.html", "Current statement of entry 5.01"),
     ("../proofs/thm_second_incompleteness.html", "Current statement of entry 5.02"), ("theory-tau.html", ("Base Theory " ^ gMathSansSerifItalicCapT)), ("theory-sort.html", "Theory Sort Theory")]),
@@ -1257,7 +1028,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Asserts that class " ^ htCode "U" ^ " is closed under unions of families indexed by elements of " ^ htCode "U" ^ " (Entry " ^ ref_entry "def_indexed_union_closed" ^ ").",
    htP (htStrong ("Formal Definition (" ^ ref_entry "def_indexed_union_closed" ^ "):") ^ " Certified via " ^ htCode "def_indexed_union_closed_cert" ^ " in " ^ htCode "universe_definitions.ML" ^ "."),
    ("IndexedUnionClosed(U) " ^ gRightwardsArrow ^ " " ^ gForAll ^ "(x:Class)((x " ^ gElementOf ^ " U) " ^ gRightwardsArrow ^ " (" ^ gNAryUnion ^ "(x) " ^ gElementOf ^ " U))"),
-   [rel_entry "def_indexed_union_closed", rel_entry "thm_universe_union_closed_from_indexed_union", ("universe-pred.html", "Universe Predicate universe")]),
+   [rel_entry "def_indexed_union_closed", rel_entry "thm_universe_union_closed_from_indexed_union", ("class-universe-pred.html", "Class-universe predicate")]),
 
   ("v-stage-laws-pred.html", "VStageLaws", "\\mathrm{VStageLaws}", "Von Neumann Cumulative Hierarchy Stage Laws Predicate (VStageLaws)", kind_unary_pred, sig_unary_pred,
    ("For a candidate class " ^ htCode "V" ^ ", this predicate states the base, successor and limit equations of the cumulative hierarchy, and requires every ordinal to be zero, a successor or a limit (Entry ") ^ ref_entry "def_von_neumann_stage_laws" ^ ").",
@@ -1356,7 +1127,7 @@ fun find_matching_kernel_entries [] = []
       ) all_kernel_entries;
 
 fun symbol_page_theory_info (slug, _, _) =
-  let val sys = system_text (#2 (symbol_role_info slug))
+  let val sys = case #2 (symbol_role_info slug) of InBoth => "MKTD1" | sy => system_text sy
   in
     ("Symbol page &mdash; formal system: " ^ htStrong sys,
      "Specification &mdash; " ^ sys)
@@ -1426,7 +1197,7 @@ fun strip_duplicate_sig_from_binder_status (s: string) : string =
              | NONE => s)
   end;
 
-val formation_rule_catalog : (string * string * string * string * string) list = [
+val formation_rule_index : (string * string * string * string * string) list = [
   ("FormQuantifier", "F.01", "Quantifier Formula Formation Rule",
    mk_form_quantifier ("A", "Type.Expression", "x", gMathBoldSmallPhi, "Fm", ("(" ^ gForAll ^ "(x : A)" ^ gMathBoldSmallPhi ^ ")"), "Fm"),
    ("Quantifier formation rule (grammar): from a type expression A : Type.Expression (default Class), a variable x : Variable and a formula " ^ gMathBoldSmallPhi ^ " : Fm, the quantified formula (" ^ gForAll ^ "(x : A)" ^ gMathBoldSmallPhi ^ "), (" ^ gThereExists ^ "(x : A)" ^ gMathBoldSmallPhi ^ "), (!(x : A)" ^ gMathBoldSmallPhi ^ "), or (" ^ gThereExists ^ "!(x : A)" ^ gMathBoldSmallPhi ^ ") is well-formed of sort Fm (= Truth.Expression).")),
@@ -1483,13 +1254,13 @@ val formation_rule_catalog : (string * string * string * string * string) list =
    "Evaluation rule: if u is an expression whose value is an expression of sort A (u : A.Expression), then eval(u) : A; its value is the value of the expression that u denotes, under the current assignment.")
 ];
 
-fun lookup_formation_catalog form_id =
-  case List.find (fn (id, _, _, _, _) => id = form_id) formation_rule_catalog of
+fun lookup_formation_index form_id =
+  case List.find (fn (id, _, _, _, _) => id = form_id) formation_rule_index of
       SOME r => r
     | NONE => raise Fail ("Unknown formation rule: " ^ form_id);
 
 fun symbol_formation_rule_info slug =
-  SymbolOntologyRegistry.project_formation_rule_info lookup_formation_catalog slug;
+  SymbolOntologyRegistry.project_formation_rule_info lookup_formation_index slug;
 
 val _ = SymbolOntologyRegistry.verify_symbol_ontology_consistency
   (List.filter SymbolOntologyRegistry.has_documented_projection (List.map #1 personal_symbol_pages));
@@ -1518,7 +1289,7 @@ fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, fo
     val row_html =
       "      " ^ htTrA [htAttr "id" form_id, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ("item-" ^ form_num)] "" ^ htAA [htAttr "href" ("#" ^ form_id), htAttr "class" "num-anchor"] form_num) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (html_escape form_title ^ " " ^ htCode ("#" ^ form_id)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" "badge badge-rule"] ("Formation Rule")) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Metalevel" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ml_badge_html ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formation Rule (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] (htDivA [htAttr "class" "formula-unicode"] html_formula) ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formation Rule (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] (htDivA [htAttr "class" "formula-latex"] ("\\(" ^ latex_formula ^ "\\)")) ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formation Rule (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] (htDivA [htAttr "class" "formula-ansii"] ansii_formula) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Kernel Grammar &amp; HoTT Formation Principle") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (html_escape form_desc ^ " " ^ htBr ^ htSmallA [htAttr "style" "color: #94a3b8;"] (htStrong ("HoTT Formation Principle:") ^ " Following the Homotopy Type Theory Book (Appendix A.2), a formation rule states strictly the typing premises above the horizontal bar (empty for 0-ary constants/base sorts, or hypothetical " ^ htCode ("(x : A) &#x22A2; (body : B)") ^ " for variable-binding operators) and the typing judgement of the formed expression below the horizontal bar. The internal 5-stage SML AST constructors (" ^ htCode "Cp*/Tp*" ^ " &#x27FE; " ^ htCode "CH*/HP*" ^ " &#x27FE; " ^ htCode "C*/F*" ^ ") and display projection (" ^ htCode "dStr" ^ ") are decoupled into the dedicated " ^ htCode ("SML AST Constructor") ^ " row.")) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] ("Syntactic Formation Rule (Enforced by SML AST Datatypes in " ^ htCode "program/types/typetheory.ML" ^ ", " ^ htCode "program/newchecker/01_core_ast.ML" ^ ", and " ^ htCode "program/newchecker/02_globvars.ML" ^ ")") ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
     val body =
-      "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "sec-formation"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 (form_id ^ " (" ^ form_num ^ ") &mdash; " ^ html_escape form_title) ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Syntactic SML AST constructor formation rule governing well-formed expressions and formulas in " ^ htStrong "MKTD1-system" ^ " and " ^ htStrong "MKTD2-system" ^ ".") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-entity"] ("Formal Formation Rule Specification") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ row_html ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
+      "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "sec-formation"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 (form_id ^ " (" ^ form_num ^ ") &mdash; " ^ html_escape form_title) ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Syntactic SML AST constructor formation rule governing well-formed expressions and formulas in " ^ htStrong "MKTD1-system" ^ ".") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-entity"] ("Formal Formation Rule Specification") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ row_html ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
   in
     hdr ^ body ^ html_footer_sub
   end;
@@ -1573,22 +1344,30 @@ fun render_detailed_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
       htLi (htAA [htAttr "href" rhref, htAttr "class" "sym-link"] rlabel) ^ "\n"
     ) related_links)
     val content =
-      "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "symbol-personal-page"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 title ^ "\n      " ^ htPA [htAttr "class" "section-desc"] summary ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-num"] "Field" ^ "\n            " ^ htThA [htAttr "class" "col-entity"] col_theory_label ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n          " ^ htTrA [htAttr "class" "external-row row-unicode"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Symbol (Unicode)") ^ "\n            " ^ htTdA [htAttr "class" "external-entity formula-cell"] ("\n              " ^ htDivA [htAttr "class" "formula-unicode", htAttr "style" "font-size: 1.25rem; font-weight: 700;"] (html_escape sym_uni) ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row row-latex"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Symbol (LaTeX)") ^ "\n            " ^ htTdA [htAttr "class" "external-entity formula-cell"] ("\n              " ^ htDivA [htAttr "class" "formula-latex", htAttr "style" "font-size: 1.25rem;"] ("\\(" ^ sym_ltx ^ "\\) &nbsp; " ^ htCodeA [htAttr "style" "font-size: 0.9rem; color: #94a3b8;"] (html_escape sym_ltx)) ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row row-ansii"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Symbol (ASCII)") ^ "\n            " ^ htTdA [htAttr "class" "external-entity formula-cell"] ("\n              " ^ htDivA [htAttr "class" "formula-ansii", htAttr "style" "font-size: 1.15rem; font-weight: 700;"] (htCode (html_escape sym_ansii)) ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] "Theory" ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] (htStrong (system_text (#2 (symbol_role_info slug)))) ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Kind of Symbol") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] (symbol_kind_html slug) ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] "Category" ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] (htSpanA [htAttr "class" "badge badge-def"] category) ^ "\n          ") ^ "\n" ^ (if has_laws slug then
+      "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "symbol-personal-page"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 title ^ "\n      " ^ htPA [htAttr "class" "section-desc"] summary ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-num"] "Field" ^ "\n            " ^ htThA [htAttr "class" "col-entity"] col_theory_label ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n          " ^ htTrA [htAttr "class" "external-row row-unicode"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Symbol (Unicode)") ^ "\n            " ^ htTdA [htAttr "class" "external-entity formula-cell"] ("\n              " ^ htDivA [htAttr "class" "formula-unicode", htAttr "style" "font-size: 1.25rem; font-weight: 700;"] (html_escape sym_uni) ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row row-latex"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Symbol (LaTeX)") ^ "\n            " ^ htTdA [htAttr "class" "external-entity formula-cell"] ("\n              " ^ htDivA [htAttr "class" "formula-latex", htAttr "style" "font-size: 1.25rem;"] ("\\(" ^ sym_ltx ^ "\\) &nbsp; " ^ htCodeA [htAttr "style" "font-size: 0.9rem; color: #94a3b8;"] (html_escape sym_ltx)) ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row row-ansii"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Symbol (ASCII)") ^ "\n            " ^ htTdA [htAttr "class" "external-entity formula-cell"] ("\n              " ^ htDivA [htAttr "class" "formula-ansii", htAttr "style" "font-size: 1.15rem; font-weight: 700;"] (htCode (html_escape sym_ansii)) ^ "\n            ") ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] "Theory" ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] (htStrong (case #2 (symbol_role_info slug) of InBoth => "MKTD1" | sy => system_text sy)) ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Kind of Symbol") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] (symbol_kind_html slug) ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] "Category" ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] (htSpanA [htAttr "class" "badge badge-def"] category) ^ "\n          ") ^ "\n" ^ (if has_laws slug then
       "          " ^ htTrA [htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] "Metalevel" ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] (formation_rule_metalevel_badge form_id) ^ "\n          ") ^ "\n" else "") ^ "          " ^ htTrA [htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("SML AST Constructor") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] (htCode (html_escape ast_ctor)) ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Constructor Arguments") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] (html_escape ctor_args) ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Metatype / Signature") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] (htCode (html_escape sig_str)) ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Binder Status") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] (htStrong (html_escape binder_status)) ^ "\n          ") ^ "\n" ^ (if has_laws slug then
       "          " ^ htTrA [htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Defining &amp; Formation Laws") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] minimal_laws_list_html ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row row-unicode"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Formation Rule (Unicode)") ^ "\n            " ^ htTdA [htAttr "class" "external-entity formula-cell"] (htDivA [htAttr "class" "formula-unicode"] form_uni_linked) ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row row-latex"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Formation Rule (LaTeX)") ^ "\n            " ^ htTdA [htAttr "class" "external-entity formula-cell"] (htDivA [htAttr "class" "formula-latex"] ("\\(" ^ form_ltx ^ "\\)")) ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row row-ansii"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Formation Rule (ASCII)") ^ "\n            " ^ htTdA [htAttr "class" "external-entity formula-cell"] (htDivA [htAttr "class" "formula-ansii"] form_ansii_linked) ^ "\n          ") ^ "\n" else "") ^ "          " ^ htTrA [htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("How to Understand It") ^ "\n            " ^ htTdA [htAttr "class" "external-entity", htAttr "style" "line-height: 1.65;"] body_html ^ "\n          ") ^ "\n          " ^ htTrA [htAttr "class" "external-row"] ("\n            " ^ htTdA [htAttr "class" "external-num"] ("Related Symbols &amp; Kernel Entries") ^ "\n            " ^ htTdA [htAttr "class" "external-entity"] (htUlA [htAttr "style" "margin: 0; padding-left: 1.25rem;"] ("\n" ^ rel_items)) ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n" ^ rendered_defining_entries_section
   in
     hdr ^ content ^ html_footer_sub
   end;
 
+fun symbol_reference_header title label =
+  let val page_title = title ^ " &mdash; " ^ label
+      val index = htAA [htAttr "class" "nav-link", htAttr "href" "index.html"] "Symbol index"
+  in make_html_head (page_title, "../") ^
+     htHeader (htNavA [htAttr "class" "nav-bar"] index ^ htH1 page_title) ^
+     htMainOpen ^ "\n"
+  end;
+
 fun render_personal_symbol_page page =
   let val (slug, _, _, title, _, _, summary, body, _, links) = page
+      val system = case #2 (symbol_role_info slug) of InBoth => InMKTD1 | sys => sys
       fun related (href,label) = htLi (htAA [htAttr "href" href] label)
   in if has_laws slug andalso slug <> "valof-op.html" andalso slug <> "opair-op.html" andalso
         SymbolOntologyRegistry.has_documented_projection slug then render_detailed_symbol_page page
-     else make_html_header (clean_symbol_page_title title, system_text (#2 (symbol_role_info slug)) ^
-             " &middot; " ^ htAA [htAttr "href" "index.html"] "Symbol catalogue", "../", false) ^
+     else symbol_reference_header (clean_symbol_page_title title) (system_text system) ^
           htSectionA [htAttr "class" "entries-section"]
-            (htH2 (clean_symbol_page_title title) ^ htP summary ^ body ^
+            (htP summary ^ body ^
              (if List.null links then "" else htUl (String.concat (List.map related links)))) ^
           html_footer_sub
   end;
@@ -1601,8 +1380,17 @@ fun is_overview_symbol_page slug =
 
 fun symbol_language slug = system_text (#2 (symbol_role_info slug));
 
-fun render_personal_symbols_index () =
+fun theory_choices prefix slug =
+  String.concatWith " &middot; " (List.map (fn sys =>
+    htAA [htAttr "href" (prefix ^ theory_slug sys slug)] (system_text sys)) [InMKTD1, InMKTD2]);
+
+
+
+fun render_personal_symbols_index sys =
   let
+    val personal_symbol_pages = List.filter (fn (slug,_,_,_,_,_,_,_,_,_) =>
+      let val owner = #2 (symbol_role_info slug)
+      in owner = sys orelse owner = InBoth orelse owner = InNeither end) personal_symbol_pages
     fun number_list _ [] = []
       | number_list i (x :: xs) = (i, x) :: number_list (i + 1) xs
     (* [WHY] the index is a compact table; signature, laws, summary and the three renderings are
@@ -1613,25 +1401,21 @@ fun render_personal_symbols_index () =
         val sym_ansii = trim_spaces (unicode_str_to_ansii sym_uni)
         val num_str = if idx < 10 then "0" ^ Int.toString idx else Int.toString idx
       in
-        "          " ^ htTrA [htAttr "id" ("psym-" ^ num_str)] ("\n            " ^ htTdA [htAttr "class" "col-num"] (htAA [htAttr "href" slug, htAttr "class" "num-anchor"] num_str) ^ "\n            " ^ htTd (htAA [htAttr "href" slug, htAttr "class" "sym-link"] (html_escape sym_uni)) ^ "\n            " ^ htTd (htCode (html_escape sym_ansii)) ^ "\n            " ^ htTd (htAA [htAttr "href" slug, htAttr "class" "sym-link"] title) ^ "\n            " ^ htTd (symbol_language slug) ^ "\n            " ^ htTd (String.concatWith ", " (List.map role_short (#1 (symbol_role_info slug)))) ^ "\n          ") ^ "\n"
+        "          " ^ htTrA [htAttr "id" ("psym-" ^ num_str)] ("\n            " ^ htTdA [htAttr "class" "col-num"] (htAA [htAttr "href" slug, htAttr "class" "num-anchor"] num_str) ^ "\n            " ^ htTd (htAA [htAttr "href" slug, htAttr "class" "sym-link"] (html_escape sym_uni)) ^ "\n            " ^ htTd (htCode (html_escape sym_ansii)) ^ "\n            " ^ htTd (htAA [htAttr "href" slug, htAttr "class" "sym-link"] title) ^ "\n            " ^ htTd (if #2 (symbol_role_info slug) = InBoth then system_text sys else symbol_language slug) ^ "\n            " ^ htTd (String.concatWith ", " (List.map role_short (#1 (symbol_role_info slug)))) ^ "\n          ") ^ "\n"
       end
     val symbol_pages_only = List.filter (fn (slug, _, _, _, _, _, _, _, _, _) => not (is_overview_symbol_page slug)) personal_symbol_pages
     val overview_pages = List.filter (fn (slug, _, _, _, _, _, _, _, _, _) => is_overview_symbol_page slug) personal_symbol_pages
     val rows = List.map render_row (number_list 1 symbol_pages_only)
     val overview_items =
       String.concat (List.map (fn (slug, _, _, raw_title, _, _, _, _, _, _) =>
-        "        " ^ htLi (htAA [htAttr "href" slug, htAttr "class" "sym-link"] (htStrong (clean_symbol_page_title raw_title)) ^ " (" ^ htCode ("symbols/" ^ slug) ^ ")") ^ "\n") overview_pages)
-    val hdr = make_html_header (
-      ("Obelisk Proof Assistant &mdash; Symbol Pages (" ^ htCode "generated/symbols/" ^ ")"),
-      "A page for every symbol of MKTD1 and MKTD2 and of their notation, with its kind and the formal system it belongs to. " ^ htAA [htAttr "href" "../proofs/defined_symbols.html"] "Browse MKTD1 definitions by symbol" ^ ".",
-      "../",
-      false
-    )
+        "        " ^ htLi (htAA [htAttr "href" slug, htAttr "class" "sym-link"] (htStrong (clean_symbol_page_title raw_title)) ^ " (" ^ htCode slug ^ ")") ^ "\n") overview_pages)
+    val hdr = symbol_reference_header "Symbol index" (system_text sys)
     val body =
       "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "personal-symbols-index"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("Symbol Pages (" ^ Int.toString (List.length symbol_pages_only) ^ " Symbols)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("One row per symbol; the page of a symbol gives its signature, its laws and its LaTeX form. " ^ htEm "Kind" ^ ": theory = a predicate, operation or constant of MKTD; logical = connective, quantifier or type former; reflective = speaks about syntax or derivability; judgement = forms a judgement, not a formula; notation = punctuation or part of a binder; sort = name of a sort or type; annotation = only in displayed schemes of types; metatheory = in neither formal language (" ^ htAA [htAttr "href" "../glossary.html#symbol", htAttr "class" "sym-link"] ("what \"symbol\" means") ^ ").") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-num"] "No." ^ "\n            " ^ htTh "Symbol" ^ "\n            " ^ htTh "ASCII" ^ "\n            " ^ htTh "Page" ^ "\n            " ^ htTh ("Formal system") ^ "\n            " ^ htTh "Kind" ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ String.concat rows ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "symbol-overviews"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("Overview Pages (not symbols)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Surveys of a family of symbols and the letters used as variables.") ^ "\n    ") ^ "\n    " ^ htUl ("\n" ^ overview_items ^ "    ") ^ "\n  ") ^ "\n"
   in
     hdr ^ body ^ html_footer_sub
   end;
+
 
 fun generate_all_personal_symbol_pages () =
   let
@@ -1643,11 +1427,20 @@ fun generate_all_personal_symbol_pages () =
         val f_html = render_formation_rule_page f_rec
       in
         write_both ("proofs/" ^ form_id ^ ".html") f_html
-      end) formation_rule_catalog
-    val _ = write_both "symbols/index.html" (render_personal_symbols_index ())
+      end) formation_rule_index
+    val _ = write_both "symbols/index.html" (theory_html InMKTD1 true (render_personal_symbols_index InMKTD1))
     val _ = List.app (fn page =>
-      let val (slug, _, _, _, _, _, _, _, _, _) = page
-      in write_both ("symbols/" ^ slug) (render_personal_symbol_page page)
+      let val (slug, glyph, _, _, _, _, _, _, _, _) = page
+          fun write sys path html = write_both ("symbols/" ^ path) (theory_html sys true html)
+      in case #2 (symbol_role_info slug) of
+           InBoth =>
+             (write InMKTD1 (theory_slug InMKTD1 slug) (render_personal_symbol_page page);
+              write_both ("symbols/" ^ slug)
+                (symbol_reference_header (html_escape glyph) "Choose a theory" ^
+                 htSectionA [htAttr "class" "entries-section"] (htP (theory_choices "" slug)) ^ html_footer_sub))
+         | InNeither => write_both ("symbols/" ^ slug) (render_personal_symbol_page page)
+         | InMKTD2 => if slug = "mktd2-application.html" then write InMKTD2 slug (render_personal_symbol_page page) else ()
+         | InMKTD1 => write InMKTD1 slug (render_personal_symbol_page page)
       end) personal_symbol_pages
   in
     ()
@@ -1852,7 +1645,7 @@ fun render_three_structured_tables () =
       end
     ) structured_variables_rows)
   in
-    "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "symbol-architecture"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("0. Formal Logic Architecture of Symbols: Functional Symbols, Predicate Symbols, Binders &amp; Syntactic Types") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Standard mathematical logic (Mendelson, Enderton, Shoenfield, Rautenberg, Bourbaki) and logical framework (Edinburgh LF) classification of symbols in " ^ htStrong "MKTD1-system" ^ " and " ^ htStrong "MKTD2-system" ^ ".") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "note-box", htAttr "style" "margin-bottom: 1.5rem; line-height: 1.65;"] ("\n      " ^ htUlA [htAttr "style" "margin: 0.25rem 0; padding-left: 1.35rem;"] ("\n        " ^ htLi (htStrong ("What a Symbol Is in Formal Logic (vs. Whitespace Lexemes)") ^ ": In mathematical logic, a " ^ htEm "symbol" ^ " of a formal language is an atomic syntactic constructor of the abstract syntax tree (AST) with a fixed arity and syntactic formation signature &mdash; " ^ htStrong "not" ^ " merely a whitespace-delimited English word. Consequently, multi-word postfix predicates such as " ^ htCode ("concentrated set values") ^ " (AST constructor " ^ htCode ("TpSymbol \"concentrated set values\"") ^ ", Entry " ^ ref_entry "def_has_concentrated_values" ^ ") and " ^ htCode ("flat proper values") ^ " (AST constructor " ^ htCode ("TpSymbol \"flat proper values\"") ^ ", Entry " ^ ref_entry "def_flat_values" ^ ("), which define " ^ htCode ("(F family) " ^ gLongLeftRightArrow ^ " ((F concentrated set values) " ^ gLogicalAnd ^ " (F flat proper values))") ^ " in Entry ") ^ ref_entry "def_family" ^ ", are each " ^ htStrong ("one single indivisible unary predicate symbol") ^ ", tokenized and hyperlinked as a single unit across Unicode, LaTeX, and ASCII.") ^ "\n" ^ ("        " ^ htLi (htStrong ("Syntactic Formation Types vs. Semantic Interpretation Types") ^ ": Every symbol carries two complementary type signatures: (1) its " ^ htStrong ("Syntactic Formation Type (Arity / AST Sort Signature)") ^ " specifying how it constructs a syntactic term or formula (e.g., " ^ htCode ("Class.Expression " ^ gRightwardsArrow ^ " Class.Expression") ^ " for a unary functional symbol, " ^ htCode ("Class.Expression " ^ gRightwardsArrow ^ " Fm") ^ " for a unary predicate symbol, " ^ htCode ("Fm " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Fm") ^ " for a binary logical connective, and " ^ htCode ("Variable " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Class.Expression") ^ " for the class comprehension binder " ^ htCode ("{x | " ^ gMathBoldSmallPhi ^ "}") ^ "), and (2) its " ^ htStrong ("Semantic Interpretation Type") ^ " under Tarski valuation " ^ htCode (gMathLeftWhiteSquareBracket ^ gMiddleDot ^ gMathRightWhiteSquareBracket) ^ " (e.g., " ^ htCode ("Class " ^ gRightwardsArrow ^ " Class") ^ " or " ^ htCode ("Class " ^ gRightwardsArrow ^ " Bool") ^ ").") ^ "\n") ^ ("        " ^ htLi (htStrong ("The Four Non-Variable Symbol Classes") ^ ": (a) " ^ htStrong ("Functional Symbols") ^ " (0-ary constants " ^ htCode (gEmptySet ^ ", " ^ gMathScriptCapV ^ ", On, " ^ gGreekSmallOmega ^ " : Class.Expression") ^ "; unary/binary/mixfix term constructors " ^ htCode (gMathScriptCapP ^ "(X), " ^ gNAryUnion ^ "X, " ^ gNAryIntersection ^ "X, Dom(F), A" ^ gUnion ^ "B, A" ^ gIntersection ^ "B, F(x), f[A], {a}, {a,b}, (A,B), |C|, Restrict(F,A), TransfiniteRec(G)") ^ "); (b) " ^ htStrong ("Predicate Symbols") ^ " (primitive " ^ htCode (gElementOf ^ ", =") ^ " and defined prefix/infix/postfix relation constructors " ^ htCode (gSubsetOfOrEqualTo ^ ", " ^ sLessEq ^ ", " ^ gPrecedes ^ ", set, proper, singleton, set-valued, concentrated set values, flat proper values, family, class-function, injective, function, Tr, Ord, Card, Ind, Hereditary, Powerful, Pairful, Tight, universe") ^ " producing formulas in " ^ htCode "Fm" ^ "); (c) " ^ htStrong ("Logical Connectives") ^ " (" ^ htCode (gNotSign ^ ", " ^ gLogicalAnd ^ ", " ^ gLogicalOr ^ ", " ^ gEmDash ^ gRightwardsArrow ^ ", " ^ gLongLeftRightArrow ^ ", " ^ gDownTack ^ ", " ^ gUpTack) ^ " on " ^ htCode "Fm" ^ "); and (d) " ^ htStrong ("Variable-Binding Operators (Binders)") ^ " (quantifiers " ^ htCode (gForAll ^ ", " ^ gThereExists ^ ", " ^ gThereExists ^ "!, !") ^ ", class comprehension " ^ htCode ("{x | " ^ gMathBoldSmallPhi ^ "}") ^ ", descriptors " ^ htCode (gGreekSmallIota ^ ", " ^ gGreekSmallEpsilon) ^ ", abstraction " ^ htCode (gGreekSmallLamda ^ ", " ^ gGreekCapPi ^ ", " ^ gGreekCapSigma) ^ ", and explicit substitution " ^ htCode ("let v = t in " ^ gMathBoldSmallPhi) ^ ").") ^ "\n") ^ "      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "symbols-table"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("1. Kernel &amp; Object Symbols Table (Constants, Functions, Predicates, Connectives &amp; Binders)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Structured by Symbol Kind, Metatype/Signature, Semantic Explanation in MKTD1-system and MKTD2-system, and Direct Hyperlinks to Defining Axioms &amp; Definitions.") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htTh "Symbol" ^ "\n            " ^ htTh ("Symbol Kind") ^ "\n            " ^ htTh ("Metatype / Signature") ^ "\n            " ^ htTh ("Kernel Meaning &amp; Semantics") ^ "\n            " ^ htTh ("Defining Axioms, Rules &amp; Definitions") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ sym_rows_html ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "types-table"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("2. Types, Conglomerates &amp; Kernel Sorts Table (Formation, Intro, Elim, Computation &amp; Uniqueness Rules)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Structured type-theoretically: each conglomerate type or syntactic sort is indexed with hyperlinks to its Formation, Introduction, Elimination, Computation (&beta;), and Uniqueness (&eta;/Extensionality) rules.") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htTh ("Type / Sort") ^ "\n            " ^ htTh ("Metatype / Conglomerate Meaning") ^ "\n            " ^ htTh "Formation" ^ "\n            " ^ htTh ("Introduction (Constructors)") ^ "\n            " ^ htTh ("Elimination (Destructors)") ^ "\n            " ^ htTh ("Computation (&beta;)") ^ "\n            " ^ htTh ("Uniqueness (&eta; / Ext)") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ type_rows_html ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "variables-table"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("3. Variables &amp; Metavariables Table (Sorts, Free-Variable Hygiene &amp; Scoping Conventions)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Structured by Variable Category, Default Type/Metatype (e.g., Greek letters strictly have type " ^ htCode ("Fm = Bool.Expression") ^ ", never " ^ htCode "Bool" ^ "), Hygiene Rules (" ^ htCode "FV" ^ ", " ^ htCode "NFV" ^ ", " ^ htCode "FFI" ^ "), and Canonical Entries.") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htTh "Variables" ^ "\n            " ^ htTh ("Variable Category") ^ "\n            " ^ htTh ("Metatype / Default Type") ^ "\n            " ^ htTh ("Scoping &amp; Free-Variable (FV / FFI) Semantics") ^ "\n            " ^ htTh ("Canonical Entries") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ var_rows_html ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
+    "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "symbol-architecture"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("0. Formal Logic Architecture of Symbols: Functional Symbols, Predicate Symbols, Binders &amp; Syntactic Types") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Standard mathematical logic (Mendelson, Enderton, Shoenfield, Rautenberg, Bourbaki) and logical framework (Edinburgh LF) classification of symbols in " ^ htStrong "MKTD1-system" ^ ".") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "note-box", htAttr "style" "margin-bottom: 1.5rem; line-height: 1.65;"] ("\n      " ^ htUlA [htAttr "style" "margin: 0.25rem 0; padding-left: 1.35rem;"] ("\n        " ^ htLi (htStrong ("What a Symbol Is in Formal Logic (vs. Whitespace Lexemes)") ^ ": In mathematical logic, a " ^ htEm "symbol" ^ " of a formal language is an atomic syntactic constructor of the abstract syntax tree (AST) with a fixed arity and syntactic formation signature &mdash; " ^ htStrong "not" ^ " merely a whitespace-delimited English word. Consequently, multi-word postfix predicates such as " ^ htCode ("concentrated set values") ^ " (AST constructor " ^ htCode ("TpSymbol \"concentrated set values\"") ^ ", Entry " ^ ref_entry "def_has_concentrated_values" ^ ") and " ^ htCode ("flat proper values") ^ " (AST constructor " ^ htCode ("TpSymbol \"flat proper values\"") ^ ", Entry " ^ ref_entry "def_flat_values" ^ ("), which define " ^ htCode ("(F family) " ^ gLongLeftRightArrow ^ " ((F concentrated set values) " ^ gLogicalAnd ^ " (F flat proper values))") ^ " in Entry ") ^ ref_entry "def_family" ^ ", are each " ^ htStrong ("one single indivisible unary predicate symbol") ^ ", tokenized and hyperlinked as a single unit across Unicode, LaTeX, and ASCII.") ^ "\n" ^ ("        " ^ htLi (htStrong ("Syntactic Formation Types vs. Semantic Interpretation Types") ^ ": Every symbol carries two complementary type signatures: (1) its " ^ htStrong ("Syntactic Formation Type (Arity / AST Sort Signature)") ^ " specifying how it constructs a syntactic term or formula (e.g., " ^ htCode ("Class.Expression " ^ gRightwardsArrow ^ " Class.Expression") ^ " for a unary functional symbol, " ^ htCode ("Class.Expression " ^ gRightwardsArrow ^ " Fm") ^ " for a unary predicate symbol, " ^ htCode ("Fm " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Fm") ^ " for a binary logical connective, and " ^ htCode ("Variable " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Class.Expression") ^ " for the class comprehension binder " ^ htCode ("{x | " ^ gMathBoldSmallPhi ^ "}") ^ "), and (2) its " ^ htStrong ("Semantic Interpretation Type") ^ " under Tarski valuation " ^ htCode (gMathLeftWhiteSquareBracket ^ gMiddleDot ^ gMathRightWhiteSquareBracket) ^ " (e.g., " ^ htCode ("Class " ^ gRightwardsArrow ^ " Class") ^ " or " ^ htCode ("Class " ^ gRightwardsArrow ^ " Bool") ^ ").") ^ "\n") ^ ("        " ^ htLi (htStrong ("The Four Non-Variable Symbol Classes") ^ ": (a) " ^ htStrong ("Functional Symbols") ^ " (0-ary constants " ^ htCode (gEmptySet ^ ", " ^ gMathScriptCapV ^ ", On, " ^ gGreekSmallOmega ^ " : Class.Expression") ^ "; unary/binary/mixfix term constructors " ^ htCode (gMathScriptCapP ^ "(X), " ^ gNAryUnion ^ "X, " ^ gNAryIntersection ^ "X, Dom(F), A" ^ gUnion ^ "B, A" ^ gIntersection ^ "B, F(x), f[A], {a}, {a,b}, (A,B), |C|, Restrict(F,A), TransfiniteRec(G)") ^ "); (b) " ^ htStrong ("Predicate Symbols") ^ " (primitive " ^ htCode (gElementOf ^ ", =") ^ " and defined prefix/infix/postfix relation constructors " ^ htCode (gSubsetOfOrEqualTo ^ ", " ^ sLessEq ^ ", " ^ gPrecedes ^ ", set, proper, singleton, set-valued, concentrated set values, flat proper values, family, class-function, injective, function, Tr, Ord, Card, Ind, Hereditary, Powerful, Pairful, Tight, universe") ^ " producing formulas in " ^ htCode "Fm" ^ "); (c) " ^ htStrong ("Logical Connectives") ^ " (" ^ htCode (gNotSign ^ ", " ^ gLogicalAnd ^ ", " ^ gLogicalOr ^ ", " ^ gEmDash ^ gRightwardsArrow ^ ", " ^ gLongLeftRightArrow ^ ", " ^ gDownTack ^ ", " ^ gUpTack) ^ " on " ^ htCode "Fm" ^ "); and (d) " ^ htStrong ("Variable-Binding Operators (Binders)") ^ " (quantifiers " ^ htCode (gForAll ^ ", " ^ gThereExists ^ ", " ^ gThereExists ^ "!, !") ^ ", class comprehension " ^ htCode ("{x | " ^ gMathBoldSmallPhi ^ "}") ^ ", descriptors " ^ htCode (gGreekSmallIota ^ ", " ^ gGreekSmallEpsilon) ^ ", abstraction " ^ htCode (gGreekSmallLamda ^ ", " ^ gGreekCapPi ^ ", " ^ gGreekCapSigma) ^ ", and explicit substitution " ^ htCode ("let v = t in " ^ gMathBoldSmallPhi) ^ ").") ^ "\n") ^ "      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "symbols-table"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("1. Kernel &amp; Object Symbols Table (Constants, Functions, Predicates, Connectives &amp; Binders)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Structured by Symbol Kind, Metatype/Signature, Semantic Explanation in MKTD1-system and MKTD2-system, and Direct Hyperlinks to Defining Axioms &amp; Definitions.") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htTh "Symbol" ^ "\n            " ^ htTh ("Symbol Kind") ^ "\n            " ^ htTh ("Metatype / Signature") ^ "\n            " ^ htTh ("Kernel Meaning &amp; Semantics") ^ "\n            " ^ htTh ("Defining Axioms, Rules &amp; Definitions") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ sym_rows_html ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "types-table"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("2. Types, Conglomerates &amp; Kernel Sorts Table (Formation, Intro, Elim, Computation &amp; Uniqueness Rules)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Structured type-theoretically: each conglomerate type or syntactic sort is indexed with hyperlinks to its Formation, Introduction, Elimination, Computation (&beta;), and Uniqueness (&eta;/Extensionality) rules.") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htTh ("Type / Sort") ^ "\n            " ^ htTh ("Metatype / Conglomerate Meaning") ^ "\n            " ^ htTh "Formation" ^ "\n            " ^ htTh ("Introduction (Constructors)") ^ "\n            " ^ htTh ("Elimination (Destructors)") ^ "\n            " ^ htTh ("Computation (&beta;)") ^ "\n            " ^ htTh ("Uniqueness (&eta; / Ext)") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ type_rows_html ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "variables-table"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("3. Variables &amp; Metavariables Table (Sorts, Free-Variable Hygiene &amp; Scoping Conventions)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Structured by Variable Category, Default Type/Metatype (e.g., Greek letters strictly have type " ^ htCode ("Fm = Bool.Expression") ^ ", never " ^ htCode "Bool" ^ "), Hygiene Rules (" ^ htCode "FV" ^ ", " ^ htCode "NFV" ^ ", " ^ htCode "FFI" ^ "), and Canonical Entries.") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htTh "Variables" ^ "\n            " ^ htTh ("Variable Category") ^ "\n            " ^ htTh ("Metatype / Default Type") ^ "\n            " ^ htTh ("Scoping &amp; Free-Variable (FV / FFI) Semantics") ^ "\n            " ^ htTh ("Canonical Entries") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ var_rows_html ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
   end;
 
 (* Explicit Formal Definition or Natural-Language Primitive Specification for every token *)
@@ -1975,9 +1768,12 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     ) else if sym = "Pairful" then (
         htStrongOpen ^ "[Defined Predicate] Formal Definition (" ^ ref_entry "def_pairful_class" ^ ("):" ^ htStrongClose ^ " Unordered-pair-closed class: " ^ htCode ("Pairful(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)" ^ gForAll ^ "(y" ^ gElementOf ^ "U)({x,y} " ^ gElementOf ^ " U)") ^ ".")
     ) else if sym = "Tight" then (
-        htStrongOpen ^ "[Defined Predicate] Formal Definition (" ^ ref_entry "def_tight_class" ^ ("):" ^ htStrongClose ^ " Image/Replacement-closed class: " ^ htCode ("Tight(U) " ^ gLongLeftRightArrow ^ " " ^ gForAll ^ "(f:Class)((f is a class-function) " ^ gRightwardsArrow ^ " " ^ gForAll ^ "(x" ^ gElementOf ^ "U)((x" ^ gSubsetOfOrEqualTo ^ "Dom(f)) " ^ gRightwardsArrow ^ " (f[x]" ^ gElementOf ^ "U)))") ^ ".")
+        "For each subclass B of U, B belongs to U exactly when B is strictly smaller than U. See " ^
+        ref_entry "def_tight_class" ^ "."
+    ) else if sym = "class-universe" then (
+        "The six class-universe conditions are defined in " ^ ref_entry "def_class_universe" ^ "."
     ) else if sym = "universe" then (
-        htStrongOpen ^ "[Defined Predicate] Formal Definition (" ^ ref_entry "def_grothendieck_universe" ^ ("):" ^ htStrongClose ^ " Grothendieck-Tarski universe: " ^ htCode ("(U is a universe) " ^ gLongLeftRightArrow ^ " (Tr(U) " ^ gLogicalAnd ^ " Hereditary(U) " ^ gLogicalAnd ^ " Powerful(U) " ^ gLogicalAnd ^ " Pairful(U) " ^ gLogicalAnd ^ " Tight(U))") ^ ".")
+        "The conjunction of class-universe and sethood is defined in " ^ ref_entry "def_universe" ^ "."
     ) else if sym = "mark" then (
         htStrongOpen ^ "[Defined Operator] Formal Definition (" ^ ref_entry "def_natural_number_models" ^ ("):" ^ htStrongClose ^ " Dunaev class-list index tagging operator: " ^ htCode ("mark(A,n) = ({{0,n}} " ^ gUnion ^ " {({{{a}},n}:Class) | a" ^ gElementOf ^ "A})") ^ ", enabling lists and ordered pairs of arbitrary proper classes.")
     ) else if sym = "pr1" then (

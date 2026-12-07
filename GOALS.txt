@@ -114,7 +114,7 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
 
 10. A simple code base.
    How to tell: a table in PROJECT.dev.md classifies every file in program/ as kernel, library,
-   generator, tool or experiment; every other file is in archive/; the quick gate runs in about a
+   generator, tool or experiment; unused obsolete files are removed; the quick gate runs in about a
    minute within the memory limit.
 
 

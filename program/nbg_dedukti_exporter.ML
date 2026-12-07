@@ -47,7 +47,7 @@ struct
     | CSingleton a => "(singleton " ^ termToLP a ^ ")"
     | CUPair (a, b) => "(upair " ^ termToLP a ^ " " ^ termToLP b ^ ")"
     | COPair (a, b) => "(kuratowski_pair " ^ termToLP a ^ " " ^ termToLP b ^ ")"
-    | CDunaevPair (a, b) => "(dunaev_pair " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | CDOPair (a, b) => "(dunaev_pair " ^ termToLP a ^ " " ^ termToLP b ^ ")"
     | CPr1 p => "(dunaev_pr1 " ^ termToLP p ^ ")"
     | CPr2 p => "(dunaev_pr2 " ^ termToLP p ^ ")"
     | CBinUnion (a, b) => "(bin_union " ^ termToLP a ^ " " ^ termToLP b ^ ")"
@@ -77,6 +77,7 @@ struct
     | TTight a => "(tight_fm " ^ termToLP a ^ ")"
     | TCardLess (a, b) => "(card_lt_fm " ^ termToLP a ^ " " ^ termToLP b ^ ")"
     | TCardLessEq (a, b) => "(card_leq_fm " ^ termToLP a ^ " " ^ termToLP b ^ ")"
+    | TClassUniverse a => "(class_universe_fm " ^ termToLP a ^ ")"
     | TUniverse a => "(universe_fm " ^ termToLP a ^ ")"
     | TFunc (f, a, b) => "(func_fm " ^ termToLP f ^ " " ^ termToLP a ^ " " ^ termToLP b ^ ")"
     | TInjective (f, a, b) => "(inj_fm " ^ termToLP f ^ " " ^ termToLP a ^ " " ^ termToLP b ^ ")"
@@ -174,7 +175,7 @@ struct
     | EAxGlobalChoiceExt (x, phi, psi) =>
         "(nbg_ax_choice_ext (" ^ sanitize x ^ " : Class => " ^ typeToLP phi ^ ") (" ^
         sanitize x ^ " : Class => " ^ typeToLP psi ^ "))"
-    | EAxDunaevPairProj (a, b) =>
+    | EAxDOPairProj (a, b) =>
         "(nbg_ax_dunaev_pair_proj " ^ termToLP a ^ " " ^ termToLP b ^ ")"
 
   val nbgCertificateHeader : string =
@@ -283,7 +284,7 @@ struct
     ("nbg_thm_07_eq_sym", proofEqSym),
     ("nbg_thm_08_eq_trans", proofEqTrans),
     ("nbg_thm_09_quantifier_swap", proofQuantifierSwap),
-    ("nbg_thm_10_dunaev_pair_projections", proofDunaevPairProjections),
+    ("nbg_thm_10_dunaev_pair_projections", proofDOPairProjections),
     ("nbg_thm_11_cantor_diagonal", proofCantorDiagonal),
     ("nbg_thm_12_self_in_singleton", proofSelfInSingleton),
     ("nbg_thm_13_self_in_succ", proofSelfInSucc),

@@ -78,7 +78,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
 
         formula EmptyHasNoElements = forall z:Class. z in { x | Bot } -> Bot;
 
-        formula DunaevPairProjSpec =
+        formula DOPairProjSpec =
           forall A:Class. forall B:Class. pr1([A, B]_D) = A /\\ pr2([A, B]_D) = B;
 
         theorem thm_empty_no_elements : forall z:Class. z in { x | Bot } -> Bot =

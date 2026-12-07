@@ -79,4 +79,4 @@ Examples: `∃≤1 x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) → x = y)`; `∃! x.P 
   bound variable not of type Class. `LVariable` remains only for definition parameters
   (`extra_bound`, `def_vars`) and the legacy `LPredicate` code (D4 rest).
 - Later: binder definitions with class parameters (bounded quantifiers, `{f(x) | x ∈ A}`,
-  indexed unions); a catalogue entry per binder definition.
+  indexed unions); an index entry per binder definition.

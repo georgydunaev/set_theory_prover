@@ -9,16 +9,16 @@
 \usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/generated/#1}{#2}}
-\newcommand{\catalogentry}[1]{\modellink{mktd1_entries.html\#item-#1}{#1}}
+\newcommand{\indexentry}[1]{\modellink{MKTD1/mktd1_entries.html\#item-#1}{#1}}
 \newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
 
 \newtheorem{definition}{Definition}
 \newtheorem{remark}{Remark}
 \newcommand{\Type}[1]{\mathsf{Type}_{#1}}
-\newcommand{\Prop}{\modellink{mktd2_context_Prop.html}{\mathsf{Prop}}}
-\newcommand{\Set}{\modellink{mktd2_context_SetSort.html}{\mathsf{Set}}}
-\newcommand{\Class}{\modellink{mktd2_context_Class.html}{\mathsf{Class}}}
-\newcommand{\Nat}{\modellink{mktd2_context_Nat.html}{\mathsf{Nat}}}
+\newcommand{\Prop}{\modellink{MKTD2/symbols/prop-sort.html}{\mathsf{Prop}}}
+\newcommand{\Set}{\modellink{MKTD2/symbols/SetSort.html}{\mathsf{Set}}}
+\newcommand{\Class}{\modellink{MKTD2/symbols/class-type.html}{\mathsf{Class}}}
+\newcommand{\Nat}{\modellink{MKTD2/symbols/Nat.html}{\mathsf{Nat}}}
 \newcommand{\Id}{\mathsf{Id}}
 \newcommand{\refl}{\mathsf{refl}}
 \newcommand{\fst}{\mathsf{fst}}
@@ -49,7 +49,7 @@ reference calculus. Most items are couplings, where one construct is doing two j
 as a work plan, not as criticism.
 \end{abstract}
 
-\noindent\modellink{outline_mktd2.html}{MKTD2 theorem outline} \quad \href{https://obeliskproofassistant.github.io/articles/mktd1_model.pdf}{MKTD1 reference calculus}
+\noindent\modellink{MKTD2/outline_mktd2.html}{MKTD2 theorem outline} \quad \href{https://obeliskproofassistant.github.io/articles/mktd1_model.pdf}{MKTD1 reference calculus}
 
 \section{Scope and sources}
 The trusted base of MKTD2 (FACTBOOK~\S13) is
@@ -290,7 +290,7 @@ $\Id_A(x,z)$, so $e$ supplies the source proof. For congruence the fibres
 are $\Id_B(fx,fx)$ and $\Id_B(fx,fy)$. In each case the displayed motive
 has sort $\Prop$, so the transport rule applies and lambda introduction
 discharges every free variable. Specializing $A=B=\Class$ and $f$ to
-\modellink{mktd2_context_DunaevPr1.html}{\code{DunaevPr1}} or \modellink{mktd2_context_DunaevPr2.html}{\code{DunaevPr2}} gives the two projection congruences.
+\modellink{MKTD2/symbols/pr1-op.html}{\code{DunaevPr1}} or \modellink{MKTD2/symbols/pr2-op.html}{\code{DunaevPr2}} gives the two projection congruences.
 
 \paragraph{Interaction with beta reduction.}
 The following is a sketch, not a written proof. For the raw beta-plus-transport fragment, the transport rule is left-linear
@@ -336,8 +336,8 @@ The theory is fixed by a global signature $\Sigma_0$ of postulated constants $c 
 (the list \code{globalTheoremContext} in \sourcefile{program/verified_theorems.ML}{verified\_theorems.ML}). $\Sigma_0$ is a
 \emph{telescope}: each $A_k$ is a type over $c_1{:}A_1,\dots,c_{k-1}{:}A_{k-1}$, and no name is
 declared twice (\code{illFormedContextEntries}). Atomic formulas are $\Prop$-valued
-applications, e.g.\ $\modellink{mktd2_context_In.html}{\code{In}}:\Class\to\Class\to\Prop$ and $\modellink{mktd2_context_In.html}{\code{In}}\,x\,y:\Prop$; the only
-truth constants are $\top=\modellink{mktd2_context_True.html}{\code{True}}$ and $\bot=\modellink{mktd2_context_False.html}{\code{False}}$. Logic is encoded
+applications, e.g.\ $\modellink{MKTD2/symbols/in-pred.html}{\code{In}}:\Class\to\Class\to\Prop$ and $\modellink{MKTD2/symbols/in-pred.html}{\code{In}}\,x\,y:\Prop$; the only
+truth constants are $\top=\modellink{MKTD2/symbols/True.html}{\code{True}}$ and $\bot=\modellink{MKTD2/symbols/False.html}{\code{False}}$. Logic is encoded
 (\code{fun Impl}, \code{And}, \code{Or}, \code{Forall}, \code{Exists} there):
 \begin{gather*}
 A\to B := \Pi\_{:}A.\,B,\qquad A\wedge B := \Sigma\_{:}A.\,B,\\
@@ -346,12 +346,12 @@ A\vee B := \Pi C{:}\Prop.\,(A\to C)\to(B\to C)\to C\ (C\ \text{fresh}),\\
 \exists x{:}A.\,B := \Pi C{:}\Prop.\,(\Pi x{:}A.\,B\to C)\to C.
 \end{gather*}
 There is one existential, the impredicative one; it is a proposition even over the large
-carrier $\Class$, and definitional unfolding ($\modellink{mktd2_context_Set.html}{\code{Set}}$, $\modellink{mktd2_context_Card.html}{\code{Card}}$, $\bigcup$) uses it too.
+carrier $\Class$, and definitional unfolding ($\modellink{MKTD2/symbols/set-pred.html}{\code{Set}}$, $\modellink{MKTD2/symbols/card-pred.html}{\code{Card}}$, $\bigcup$) uses it too.
 A strong $\Sigma x{:}\Class.\,B$ cannot be a proposition (large elimination from an
 impredicative sort is inconsistent), so $\Sigma$ is kept for data: pairs, and the conjunction
 of two propositions.
-MKTD2 is classical: $\Sigma_0$ contains \modellink{mktd2_context_pst_dneg_elim.html}{\code{ax\_dneg\_elim}} $: \Pi P{:}\Prop.\,\neg\neg P\to P$ and
-\modellink{mktd2_context_pst_peirce.html}{\code{ax\_peirce}} (FACTBOOK~\S1).
+MKTD2 is classical: $\Sigma_0$ contains \modellink{MKTD2/postulates/pst_dneg_elim.html}{\code{ax\_dneg\_elim}} $: \Pi P{:}\Prop.\,\neg\neg P\to P$ and
+\modellink{MKTD2/postulates/pst_peirce.html}{\code{ax\_peirce}} (FACTBOOK~\S1).
 
 \subsection{Semantics, and what is proved about it}
 The intended interpretation is set-theoretic with proof irrelevance. There are two
@@ -459,12 +459,12 @@ constants of $\Sigma_0$, the registered definitions and the soundness of the typ
 
 \paragraph{Constants and registered definitions.}
 Let $M$ be the structure of the MKTD1 article (sets $V_\kappa$, classes $\mathcal P(V_\kappa)$, a
-choice function $c$). Interpret $\modellink{mktd2_context_In.html}{\code{In}}$ as membership, $\modellink{mktd2_context_True.html}{\code{True}},\modellink{mktd2_context_False.html}{\code{False}}$ as $1,0$, and
-every constant whose name is an MKTD1 notion by that notion in $M$: $\modellink{mktd2_context_DunaevPair.html}{\code{DunaevPair}}$ as the
-Dunaev pair \catalogentry{3.76} (defined for all classes), $\modellink{mktd2_context_DunaevPr1.html}{\code{DunaevPr1}},\modellink{mktd2_context_DunaevPr2.html}{\code{DunaevPr2}}$ as its projections,
-$\modellink{mktd2_context_CardLessEq.html}{\code{CardLessEq}}$ as the injection order \catalogentry{3.40}, $\modellink{mktd2_context_Universe.html}{\code{Universe}}$ as \catalogentry{3.68}, $\modellink{mktd2_context_choice.html}{\code{choice}}(A)$ as
+choice function $c$). Interpret $\modellink{MKTD2/symbols/in-pred.html}{\code{In}}$ as membership, $\modellink{MKTD2/symbols/True.html}{\code{True}},\modellink{MKTD2/symbols/False.html}{\code{False}}$ as $1,0$, and
+every constant whose name is an MKTD1 notion by that notion in $M$: $\modellink{MKTD2/symbols/opair-op.html}{\code{DOPair}}$ as the
+Dunaev pair \indexentry{3.76} (defined for all classes), $\modellink{MKTD2/symbols/pr1-op.html}{\code{DunaevPr1}},\modellink{MKTD2/symbols/pr2-op.html}{\code{DunaevPr2}}$ as its projections,
+$\modellink{MKTD2/symbols/CardLessEq.html}{\code{CardLessEq}}$ as the injection order \indexentry{3.40}, $\modellink{MKTD2/symbols/universe-pred.html}{\code{Universe}}$ as \indexentry{3.68}, $\modellink{MKTD2/symbols/choice.html}{\code{choice}}(A)$ as
 $c(A)$ for nonempty $A$ and $\emptyset$ otherwise. A constant that no postulate and no definition
-mentions (\modellink{mktd2_context_Model.html}{\code{Model}}, \modellink{mktd2_context_mu_A.html}{\code{mu\_A}}, \modellink{mktd2_context_Image.html}{\code{Image}}, \dots) may denote any element of its type.
+mentions (\modellink{MKTD2/symbols/Model.html}{\code{Model}}, \modellink{MKTD2/symbols/mu_A.html}{\code{mu\_A}}, \modellink{MKTD2/symbols/image-op.html}{\code{Image}}, \dots) may denote any element of its type.
 Conversion also unfolds the registered definitions of \code{DependentEval.definitionTable}:
 \begin{itemize}[nosep]
 \item $\mathsf{DefPred}$, $\mathsf{DefOperator}$, $\mathsf{DefClass}$ ($c\,\vec a\equiv\delta$): the
@@ -472,49 +472,49 @@ Conversion also unfolds the registered definitions of \code{DependentEval.defini
 \item $\mathsf{DefMember}$, $\mathsf{DefMemberTyped}$ ($z\in c\,\vec a\equiv\delta(z)$): let $c\,\vec a$
  denote $\{z\in V_\kappa\mid\llbracket\delta(z)\rrbracket=1\}$. The rewrite is then sound exactly
  when $\delta(z)$ is false for every proper class $z$, since a proper class belongs to no class.
- Every entry satisfies this: $\modellink{mktd2_context_On.html}{\code{On}}$, $\modellink{mktd2_context_Power.html}{\code{Power}}$, $\modellink{mktd2_context_Inter.html}{\code{Inter}}$, $\modellink{mktd2_context_UPair.html}{\code{UPair}}$,
- $\modellink{mktd2_context_Dom.html}{\code{Dom}}$, $\modellink{mktd2_context_ValOf.html}{\code{ValOf}}$, $\modellink{mktd2_context_PiModel.html}{\code{PiModel}}$, $\modellink{mktd2_context_Kappa.html}{\code{Kappa}}$, $\modellink{mktd2_context_DunaevPair.html}{\code{DunaevPair}}$ carry the guard $\modellink{mktd2_context_Set.html}{\code{Set}}(z)$;
- $\modellink{mktd2_context_BinUnion.html}{\code{BinUnion}}$, $\modellink{mktd2_context_BinInter.html}{\code{BinInter}}$, $\modellink{mktd2_context_Union.html}{\code{Union}}$, $\modellink{mktd2_context_Restrict.html}{\code{Restrict}}$, $\modellink{mktd2_context_SubstVar.html}{\code{SubstVar}}$ are built
- from $z\in X$; $\modellink{mktd2_context_Singleton.html}{\code{Singleton}}$ requires $z=a$ with $\modellink{mktd2_context_Set.html}{\code{Set}}(a)$; and for $\omega$,
- $\forall Q\,(\modellink{mktd2_context_Ind.html}{\code{Ind}}(Q)\to z\in Q)$ fails at $Q=V$, which is inductive. The kernel checks this
+ Every entry satisfies this: $\modellink{MKTD2/symbols/on-const.html}{\code{On}}$, $\modellink{MKTD2/symbols/power-op.html}{\code{Power}}$, $\modellink{MKTD2/symbols/biginter-op.html}{\code{Inter}}$, $\modellink{MKTD2/symbols/upair-op.html}{\code{UPair}}$,
+ $\modellink{MKTD2/symbols/dom-op.html}{\code{Dom}}$, $\modellink{MKTD2/symbols/valof-op.html}{\code{ValOf}}$, $\modellink{MKTD2/symbols/PiModel.html}{\code{PiModel}}$, $\modellink{MKTD2/symbols/Kappa.html}{\code{Kappa}}$, $\modellink{MKTD2/symbols/opair-op.html}{\code{DOPair}}$ carry the guard $\modellink{MKTD2/symbols/set-pred.html}{\code{Set}}(z)$;
+ $\modellink{MKTD2/symbols/binunion-op.html}{\code{BinUnion}}$, $\modellink{MKTD2/symbols/bininter-op.html}{\code{BinInter}}$, $\modellink{MKTD2/symbols/bigunion-op.html}{\code{Union}}$, $\modellink{MKTD2/symbols/restrict-op.html}{\code{Restrict}}$, $\modellink{MKTD2/symbols/subst-var-op.html}{\code{SubstVar}}$ are built
+ from $z\in X$; $\modellink{MKTD2/symbols/singleton-op.html}{\code{Singleton}}$ requires $z=a$ with $\modellink{MKTD2/symbols/set-pred.html}{\code{Set}}(a)$; and for $\omega$,
+ $\forall Q\,(\modellink{MKTD2/symbols/ind-pred.html}{\code{Ind}}(Q)\to z\in Q)$ fails at $Q=V$, which is inductive. The kernel checks this
  shape at load (\code{DependentEval.membershipGuardViolation}, with $\omega$ the one listed
  exception), so a new entry without a guard is refused (slice \code{s}).
-\item $\mathsf{DefPairMember}$ ($(x,y)_D\in\modellink{mktd2_context_SigmaModel.html}{\code{SigmaModel}}(B)\equiv\delta(x,y)$): let
- $\modellink{mktd2_context_SigmaModel.html}{\code{SigmaModel}}(B)$ denote the set of pairs $(x,y)_D$ of sets with $\llbracket\delta\rrbracket=1$.
+\item $\mathsf{DefPairMember}$ ($(x,y)_D\in\modellink{MKTD2/symbols/SigmaModel.html}{\code{SigmaModel}}(B)\equiv\delta(x,y)$): let
+ $\modellink{MKTD2/symbols/SigmaModel.html}{\code{SigmaModel}}(B)$ denote the set of pairs $(x,y)_D$ of sets with $\llbracket\delta\rrbracket=1$.
  The rewrite is well defined because the Dunaev pair is injective, and $\delta$ is false when
  $x$ or $y$ is a proper class, as is the left side.
 \end{itemize}
-The definitions of $\modellink{mktd2_context_Set.html}{\code{Set}}$, $\modellink{mktd2_context_Subset.html}{\code{Subset}}$, $\modellink{mktd2_context_Trans.html}{\code{Trans}}$, $\modellink{mktd2_context_Ord.html}{\code{Ord}}$, $\modellink{mktd2_context_Ind.html}{\code{Ind}}$,
-$\modellink{mktd2_context_SuccOrd.html}{\code{SuccOrd}}$, $\modellink{mktd2_context_CardOf.html}{\code{CardOf}}$ and $\modellink{mktd2_context_Card.html}{\code{Card}}$ are then those of MKTD1 (\catalogentry{3.15}, \catalogentry{3.17}, \catalogentry{3.41},
-\catalogentry{3.55}), read in $M$.
+The definitions of $\modellink{MKTD2/symbols/set-pred.html}{\code{Set}}$, $\modellink{MKTD2/symbols/sub-pred.html}{\code{Subset}}$, $\modellink{MKTD2/symbols/trans-pred.html}{\code{Trans}}$, $\modellink{MKTD2/symbols/ord-pred.html}{\code{Ord}}$, $\modellink{MKTD2/symbols/ind-pred.html}{\code{Ind}}$,
+$\modellink{MKTD2/symbols/SuccOrd.html}{\code{SuccOrd}}$, $\modellink{MKTD2/symbols/card-op.html}{\code{CardOf}}$ and $\modellink{MKTD2/symbols/card-pred.html}{\code{Card}}$ are then those of MKTD1 (\indexentry{3.15}, \indexentry{3.17}, \indexentry{3.41},
+\indexentry{3.55}), read in $M$.
 
 \paragraph{The postulates are true.} Each postulate of \code{globalTheoremContext} denotes $1$:
 \begin{itemize}[nosep]
-\item Logic: $\modellink{mktd2_context_pst_false_elim.html}{\code{ax\_false\_elim}}$, $\modellink{mktd2_context_pst_dneg_elim.html}{\code{ax\_dneg\_elim}}$, $\modellink{mktd2_context_pst_peirce.html}{\code{ax\_peirce}}$, because
- $\Prop$ is two-valued. (Classical logic is not choice; choice is $\modellink{mktd2_context_axm_global_choice.html}{\code{ax\_global\_choice}}$.)
-\item $\Nat$: $\modellink{mktd2_context_pst_peano_zero_not_succ.html}{\code{ax\_peano\_zero\_not\_succ}}$, $\modellink{mktd2_context_pst_peano_succ_inj.html}{\code{ax\_peano\_succ\_inj}}$ hold in $\omega$.
-\item MKTD axioms: $\modellink{mktd2_context_axm_extensionality.html}{\code{ax\_extensionality}}$ (equality is $\Id_{\Class}$, and classes are
- subsets of $V_\kappa$), $\modellink{mktd2_context_axm_heredity.html}{\code{ax\_heredity}}$, $\modellink{mktd2_context_axm_exponent.html}{\code{ax\_exponent}}$, $\modellink{mktd2_context_axm_regularity.html}{\code{ax\_regularity}}$,
- $\modellink{mktd2_context_axm_omega_set.html}{\code{ax\_omega\_set}}$, $\modellink{mktd2_context_axm_pair_set.html}{\code{ax\_pair\_set}}$, $\modellink{mktd2_context_axm_union_set.html}{\code{ax\_union\_set}}$,
- $\modellink{mktd2_context_axm_tarski_universes.html}{\code{ax\_tarski\_universes}}$, $\modellink{mktd2_context_axm_global_choice.html}{\code{ax\_global\_choice}}$: the corresponding rows of item~2 of
+\item Logic: $\modellink{MKTD2/postulates/pst_false_elim.html}{\code{ax\_false\_elim}}$, $\modellink{MKTD2/postulates/pst_dneg_elim.html}{\code{ax\_dneg\_elim}}$, $\modellink{MKTD2/postulates/pst_peirce.html}{\code{ax\_peirce}}$, because
+ $\Prop$ is two-valued. (Classical logic is not choice; choice is $\modellink{MKTD2/axioms/axm_global_choice.html}{\code{ax\_global\_choice}}$.)
+\item $\Nat$: $\modellink{MKTD2/postulates/pst_peano_zero_not_succ.html}{\code{ax\_peano\_zero\_not\_succ}}$, $\modellink{MKTD2/postulates/pst_peano_succ_inj.html}{\code{ax\_peano\_succ\_inj}}$ hold in $\omega$.
+\item MKTD axioms: $\modellink{MKTD2/axioms/axm_extensionality.html}{\code{ax\_extensionality}}$ (equality is $\Id_{\Class}$, and classes are
+ subsets of $V_\kappa$), $\modellink{MKTD2/axioms/axm_heredity.html}{\code{ax\_heredity}}$, $\modellink{MKTD2/axioms/axm_exponent.html}{\code{ax\_exponent}}$, $\modellink{MKTD2/axioms/axm_regularity.html}{\code{ax\_regularity}}$,
+ $\modellink{MKTD2/axioms/axm_omega_set.html}{\code{ax\_omega\_set}}$, $\modellink{MKTD2/axioms/axm_pair_set.html}{\code{ax\_pair\_set}}$, $\modellink{MKTD2/axioms/axm_union_set.html}{\code{ax\_union\_set}}$,
+ $\modellink{MKTD2/axioms/axm_tarski_universes.html}{\code{ax\_tarski\_universes}}$, $\modellink{MKTD2/axioms/axm_global_choice.html}{\code{ax\_global\_choice}}$: the corresponding rows of item~2 of
  the MKTD1 article, since every symbol in them is read as in $M$.
-\item Ordinals and $\omega$: $\modellink{mktd2_context_pst_empty_no_elements.html}{\code{ax\_empty\_no\_elements}}$, $\modellink{mktd2_context_pst_empty_set.html}{\code{ax\_empty\_set}}$,
- $\modellink{mktd2_context_pst_empty_ord.html}{\code{ax\_empty\_ord}}$, $\modellink{mktd2_context_pst_on_intro.html}{\code{ax\_on\_intro}}$, $\modellink{mktd2_context_pst_on_elim.html}{\code{ax\_on\_elim}}$, $\modellink{mktd2_context_pst_ord_succ_set.html}{\code{ax\_ord\_succ\_set}}$,
- $\modellink{mktd2_context_pst_ord_succ_ord.html}{\code{ax\_ord\_succ\_ord}}$, $\modellink{mktd2_context_pst_ind_intro.html}{\code{ax\_ind\_intro}}$, $\modellink{mktd2_context_pst_ind_elim.html}{\code{ax\_ind\_elim}}$,
- $\modellink{mktd2_context_pst_omega_elements_trans.html}{\code{ax\_omega\_elements\_trans}}$, $\modellink{mktd2_context_pst_omega_trans_from_ind.html}{\code{ax\_omega\_trans\_from\_ind}}$: facts about the real
+\item Ordinals and $\omega$: $\modellink{MKTD2/postulates/pst_empty_no_elements.html}{\code{ax\_empty\_no\_elements}}$, $\modellink{MKTD2/postulates/pst_empty_set.html}{\code{ax\_empty\_set}}$,
+ $\modellink{MKTD2/postulates/pst_empty_ord.html}{\code{ax\_empty\_ord}}$, $\modellink{MKTD2/postulates/pst_on_intro.html}{\code{ax\_on\_intro}}$, $\modellink{MKTD2/postulates/pst_on_elim.html}{\code{ax\_on\_elim}}$, $\modellink{MKTD2/postulates/pst_ord_succ_set.html}{\code{ax\_ord\_succ\_set}}$,
+ $\modellink{MKTD2/postulates/pst_ord_succ_ord.html}{\code{ax\_ord\_succ\_ord}}$, $\modellink{MKTD2/postulates/pst_ind_intro.html}{\code{ax\_ind\_intro}}$, $\modellink{MKTD2/postulates/pst_ind_elim.html}{\code{ax\_ind\_elim}}$,
+ $\modellink{MKTD2/postulates/pst_omega_elements_trans.html}{\code{ax\_omega\_elements\_trans}}$, $\modellink{MKTD2/postulates/pst_omega_trans_from_ind.html}{\code{ax\_omega\_trans\_from\_ind}}$: facts about the real
  ordinals below $\kappa$ and the real $\omega$ (a successor $a\cup\{a\}$ of a set is a set, of an
  ordinal an ordinal; natural numbers are transitive). All of these are also eliminable (the
  footprint report), so their truth follows from the others.
-\item Cardinals: $\modellink{mktd2_context_CardOf.html}{\code{CardOf}}(K)=\mathrm{On}\cap\bigcap\{a\in\mathrm{On}\mid K\preccurlyeq a\}$, where
- $\mathrm{On}=\kappa$ and $\bigcap\emptyset=V_\kappa$. So $\modellink{mktd2_context_CardOf.html}{\code{CardOf}}(\omega)=\omega$
- ($\modellink{mktd2_context_pst_cardof_omega.html}{\code{ax\_cardof\_omega}}$); no $a<\kappa$ dominates $\kappa$, so $\modellink{mktd2_context_CardOf.html}{\code{CardOf}}(\mathrm{On})=\mathrm{On}$
- ($\modellink{mktd2_context_pst_cardof_on.html}{\code{ax\_cardof\_on}}$); and $\modellink{mktd2_context_CardOf.html}{\code{CardOf}}(K)\subseteq\kappa\ne V_\kappa$
- ($\modellink{mktd2_context_pst_cardof_never_v.html}{\code{ax\_cardof\_never\_v}}$).
-\item Pairs: $\modellink{mktd2_context_pst_dunaev_pr1.html}{\code{ax\_dunaev\_pr1}}$, $\modellink{mktd2_context_pst_dunaev_pr2.html}{\code{ax\_dunaev\_pr2}}$ are MKTD1 \catalogentry{3.77} and \catalogentry{3.78}, which
+\item Cardinals: $\modellink{MKTD2/symbols/card-op.html}{\code{CardOf}}(K)=\mathrm{On}\cap\bigcap\{a\in\mathrm{On}\mid K\preccurlyeq a\}$, where
+ $\mathrm{On}=\kappa$ and $\bigcap\emptyset=V_\kappa$. So $\modellink{MKTD2/symbols/card-op.html}{\code{CardOf}}(\omega)=\omega$
+ ($\modellink{MKTD2/postulates/pst_cardof_omega.html}{\code{ax\_cardof\_omega}}$); no $a<\kappa$ dominates $\kappa$, so $\modellink{MKTD2/symbols/card-op.html}{\code{CardOf}}(\mathrm{On})=\mathrm{On}$
+ ($\modellink{MKTD2/postulates/pst_cardof_on.html}{\code{ax\_cardof\_on}}$); and $\modellink{MKTD2/symbols/card-op.html}{\code{CardOf}}(K)\subseteq\kappa\ne V_\kappa$
+ ($\modellink{MKTD2/postulates/pst_cardof_never_v.html}{\code{ax\_cardof\_never\_v}}$).
+\item Pairs: $\modellink{MKTD2/postulates/pst_dunaev_pr1.html}{\code{ax\_dunaev\_pr1}}$, $\modellink{MKTD2/postulates/pst_dunaev_pr2.html}{\code{ax\_dunaev\_pr2}}$ are MKTD1 \indexentry{3.77} and \indexentry{3.78}, which
  hold for all classes, so they hold in $M$ for proper classes too.
 \end{itemize}
 Assumptions used: ZFC, the inaccessible $\kappa$ with unboundedly many inaccessibles below it (for
-$\modellink{mktd2_context_axm_tarski_universes.html}{\code{ax\_tarski\_universes}}$), and the inaccessibles $\lambda_0<\lambda_1<\cdots$ above $\kappa$
+$\modellink{MKTD2/axioms/axm_tarski_universes.html}{\code{ax\_tarski\_universes}}$), and the inaccessibles $\lambda_0<\lambda_1<\cdots$ above $\kappa$
 for the type sorts. No postulate needs more. Each new postulate must be added to this list.
 
 \paragraph{Soundness of the typing rules.} Call $\rho$ \emph{typed} for $\Gamma$ if
@@ -553,7 +553,7 @@ $V_{\lambda_i}$ for $\Type i$). \emph{Proof}, by induction on the derivation, on
 The last item establishes semantic preservation of conversion. Equality of
 denotations does not by itself produce a typing derivation for a reduct,
 and therefore is not a proof of syntactic subject reduction.
-In particular no closed term checks against $\modellink{mktd2_context_False.html}{\code{False}}$ in $\Sigma_0$, since
+In particular no closed term checks against $\modellink{MKTD2/symbols/False.html}{\code{False}}$ in $\Sigma_0$, since
 $\mathrm{El}(0)=\emptyset$.
 
 \paragraph{Syntactic preservation: judgement and scope.}
@@ -621,8 +621,8 @@ the reference calculus; that \sourcefile{program/dependent_typechecker.ML}{depen
 (Section~\ref{sec:gaps}).
 \item \textbf{Normalization: a delimited programme (\#8156).} With the membership rewrites
 ($\mathsf{DefMember}$, $\mathsf{DefMemberTyped}$, $\mathsf{DefPairMember}$) conversion does not
-terminate: for $K=\modellink{mktd2_context_Kappa.html}{\code{Kappa}}(\lambda x.\,x\in x)$ the term $K\in K$ rewrites to
-$\modellink{mktd2_context_Set.html}{\code{Set}}(K)\wedge K\in K$ (\code{docs/COMPUTATION\_CONTRACT.md}). So no normalization theorem
+terminate: for $K=\modellink{MKTD2/symbols/Kappa.html}{\code{Kappa}}(\lambda x.\,x\in x)$ the term $K\in K$ rewrites to
+$\modellink{MKTD2/symbols/set-pred.html}{\code{Set}}(K)\wedge K\in K$ (\code{docs/COMPUTATION\_CONTRACT.md}). So no normalization theorem
 holds for the implemented conversion. The \emph{core} is the calculus of this article without
 these rewrites: $\beta$, projections, the recursors of $\Nat$, $\mathsf{List}$, $\mathsf{Sum}$,
 $\mathsf{Tree}$, transport at $\refl$, $\zeta$, and $\delta$ for the acyclic table of
@@ -657,7 +657,7 @@ A record is \emph{correct} when its statement is a proposition and its proof ter
 it in $\Sigma_0$.
 
 \paragraph{Domain and guarded family values.}
-The definitions of \modellink{mktd2_context_Dom.html}{\code{Dom}} and \modellink{mktd2_context_ValOf.html}{\code{ValOf}} follow the MKTD1 convention:
+The definitions of \modellink{MKTD2/symbols/dom-op.html}{\code{Dom}} and \modellink{MKTD2/symbols/valof-op.html}{\code{ValOf}} follow the MKTD1 convention:
 \[
  x\in\operatorname{Dom}(F)\iff\operatorname{Set}(x)\land
  \exists y,\ (x,y)_D\in F,
@@ -674,7 +674,7 @@ no members. The membership guards remain explicit. These are registered
 definitions, not additional postulates; slice \code{ac} checks both branches.
 
 \paragraph{Names shared with the foundations book.}
-The MKTD2 predicate \modellink{mktd2_context_Func.html}{\code{Func}} expresses single-valuedness of represented
+The MKTD2 predicate \modellink{MKTD2/symbols/func-pred.html}{\code{Func}} expresses single-valuedness of represented
 pairs; it does not assert sethood, graph purity or a specified total domain.
 It must not be substituted for MKTD1's set-function predicate without the
 additional hypotheses. Likewise the historical \code{PiModel(B)} currently
@@ -694,14 +694,14 @@ $y\in B(x)$, total on $\operatorname{Dom}(B)$ and single-valued; on an empty dom
 empty graph belongs to it. Introduction, elimination (a member is a set and single-valued) and
 totality are records 243, 241 and 242, the empty-domain case is record 240 (written 2026-12-05,
 not yet loaded); the value law ($(a,b)_D\in f$ gives $a\in\operatorname{Dom}(B)$, $b\in B(a)$) is
-record 244; the bridge $\modellink{mktd2_context_PiGraph.html}{\code{PiGraph}}(B)\subseteq\modellink{mktd2_context_PiModel.html}{\code{PiModel}}(B)$ is record 245 (the converse
+record 244; the bridge $\modellink{MKTD2/symbols/PiGraph.html}{\code{PiGraph}}(B)\subseteq\modellink{MKTD2/symbols/PiModel.html}{\code{PiModel}}(B)$ is record 245 (the converse
 fails on an empty domain); graph extensionality (two members with the same values on
 $\operatorname{Dom}(B)$ are equal) is record 246.
 Comparison with MKTD1 (on paper): \code{def\_dependent\_product} asks that $f$ be a function, that
 every element of $f$ be a pair, that $\operatorname{Dom}(f)=\operatorname{Dom}(B)$, and that
 $f(x)\in B(x)$ for $x\in\operatorname{Dom}(B)$. For a set $f$ these are the clauses of
-\modellink{mktd2_context_PiGraph.html}{\code{PiGraph}}: purity gives ``every element is a pair'' and $\operatorname{Dom}(f)\subseteq
-\operatorname{Dom}(B)$, totality the other inclusion, \modellink{mktd2_context_Func.html}{\code{Func}} single-valuedness, and for a
+\modellink{MKTD2/symbols/PiGraph.html}{\code{PiGraph}}: purity gives ``every element is a pair'' and $\operatorname{Dom}(f)\subseteq
+\operatorname{Dom}(B)$, totality the other inclusion, \modellink{MKTD2/symbols/func-pred.html}{\code{Func}} single-valuedness, and for a
 single-valued $f$ the value $f(x)$ is the unique $y$ with $(x,y)_D\in f$ (the argument of record
 245), so $f(x)\in B(x)$ is the purity clause $y\in B(x)$. The two systems state this in their own
 words; no proof object passes between them.
@@ -723,9 +723,9 @@ bridged statements with a class variable $C$ were quantified wrongly (the bridge
 did not pass on all of them and was not run by the gate; it now checks every bridged proof and
 is gated).
 \item[Truth values (old M1, \code{b1d6f58}).] Atoms were $\Id_{\Prop}(a,\code{true})$ with four
-truth constants $\code{true},\code{false},\modellink{mktd2_context_True.html}{\code{True}},\modellink{mktd2_context_False.html}{\code{False}}:\Prop$; now atoms are $a:\Prop$ and
+truth constants $\code{true},\code{false},\modellink{MKTD2/symbols/True.html}{\code{True}},\modellink{MKTD2/symbols/False.html}{\code{False}}:\Prop$; now atoms are $a:\Prop$ and
 only $\top,\bot$ remain. All records checked unchanged.
-\item[Name clashes (old M2, \code{de584f6}).] The dependent-sum model is \modellink{mktd2_context_SigmaModel.html}{\code{SigmaModel}} and its
+\item[Name clashes (old M2, \code{de584f6}).] The dependent-sum model is \modellink{MKTD2/symbols/SigmaModel.html}{\code{SigmaModel}} and its
 elements are Dunaev pairs, as in MKTD1; the opaque \code{OPair} (same name as the Kuratowski helper)
 is gone, and the bridge translates the Kuratowski pair by its definition.
 \item[\textsf{let} scope escape (old M6) and telescope (old M7, \code{0b58eb2}).] See the rules above.
@@ -782,17 +782,17 @@ sum's witness projection.
 \begin{enumerate}[label=\textbf{M\arabic*.},leftmargin=*]
 \item[\textbf{M1.}] \textbf{Definitions are a table, but bodies are fixed in the kernel source.}
 Conversion unfolds a constant only through \code{DependentEval.definitionTable}: predicate
-definitions $c\,\vec x := t$ (\modellink{mktd2_context_Set.html}{\code{Set}}, \modellink{mktd2_context_Proper.html}{\code{Proper}}, \modellink{mktd2_context_Subset.html}{\code{Subset}}, \modellink{mktd2_context_Trans.html}{\code{Trans}}, \modellink{mktd2_context_Ord.html}{\code{Ord}},
-\modellink{mktd2_context_Ind.html}{\code{Ind}}, \modellink{mktd2_context_Func.html}{\code{Func}}, \modellink{mktd2_context_Card.html}{\code{Card}}, \modellink{mktd2_context_CardLessEq.html}{\code{CardLessEq}}), operator definitions (\modellink{mktd2_context_Pair.html}{\code{Pair}},
-\modellink{mktd2_context_SuccOrd.html}{\code{SuccOrd}}, \modellink{mktd2_context_CardOf.html}{\code{CardOf}}) and membership definitions $z\in c\,\vec x := t$ ($\emptyset$, $V$,
+definitions $c\,\vec x := t$ (\modellink{MKTD2/symbols/set-pred.html}{\code{Set}}, \modellink{MKTD2/symbols/proper-pred.html}{\code{Proper}}, \modellink{MKTD2/symbols/sub-pred.html}{\code{Subset}}, \modellink{MKTD2/symbols/trans-pred.html}{\code{Trans}}, \modellink{MKTD2/symbols/ord-pred.html}{\code{Ord}},
+\modellink{MKTD2/symbols/ind-pred.html}{\code{Ind}}, \modellink{MKTD2/symbols/func-pred.html}{\code{Func}}, \modellink{MKTD2/symbols/card-pred.html}{\code{Card}}, \modellink{MKTD2/symbols/CardLessEq.html}{\code{CardLessEq}}), operator definitions (\modellink{MKTD2/symbols/Pair.html}{\code{Pair}},
+\modellink{MKTD2/symbols/SuccOrd.html}{\code{SuccOrd}}, \modellink{MKTD2/symbols/card-op.html}{\code{CardOf}}) and membership definitions $z\in c\,\vec x := t$ ($\emptyset$, $V$,
 $\omega$, $\mathrm{On}$, the binary and unary unions and intersections, singletons, unordered
 pairs, the Dunaev pair and its two projections, domain, guarded family evaluation, restriction,
-the $\Sigma$ model, the pointwise \modellink{mktd2_context_PiModel.html}{\code{PiModel}} and the graph product \modellink{mktd2_context_PiGraph.html}{\code{PiGraph}},
-\modellink{mktd2_context_SubstVar.html}{\code{SubstVar}}). Each body is checked at load time to be a proposition when its parameters
+the $\Sigma$ model, the pointwise \modellink{MKTD2/symbols/PiModel.html}{\code{PiModel}} and the graph product \modellink{MKTD2/symbols/PiGraph.html}{\code{PiGraph}},
+\modellink{MKTD2/symbols/subst-var-op.html}{\code{SubstVar}}). Each body is checked at load time to be a proposition when its parameters
 are classes, and the axiom footprint lists, for every definition, the records whose check
-unfolds it. \modellink{mktd2_context_Set.html}{\code{Set}} and \modellink{mktd2_context_Card.html}{\code{Card}} unfold to the impredicative $\exists$, so no definition
+unfolds it. \modellink{MKTD2/symbols/set-pred.html}{\code{Set}} and \modellink{MKTD2/symbols/card-pred.html}{\code{Card}} unfold to the impredicative $\exists$, so no definition
 crosses from $\Prop$ to $\Type1$ any more. \emph{Fixed 2026-12-03:} the pair is the operator
-definition $\mathsf{Pair}\,a\,b := \mathsf{DunaevPair}\,a\,b$ instead of a rewrite inside
+definition $\mathsf{Pair}\,a\,b := \mathsf{DOPair}\,a\,b$ instead of a rewrite inside
 \code{eval}, and the load-time check also requires distinct names, no free variables besides the
 parameters, and no definition depending on itself, directly or through others (so every
 definition is an abbreviation and unfolding terminates). This was the decided step (\#8133).
@@ -801,7 +801,7 @@ declared constants of the signature.
 
 \item[\textbf{M7.}] \textbf{The \code{.nbg} front end is untrusted code.} \code{NBGCompiler} infers types for
 \code{.nbg} and bridge proofs; every such proof is elaborated into a term of this calculus (a
-set-sorted binder becomes $x{:}\Class$ with a hypothesis $\modellink{mktd2_context_Set.html}{\code{Set}}\,x$; each set-witness gets an
+set-sorted binder becomes $x{:}\Class$ with a hypothesis $\modellink{MKTD2/symbols/set-pred.html}{\code{Set}}\,x$; each set-witness gets an
 explicit proof; extensionality over sets is derived from the class form) and checked by
 \code{DependentTypeChecker} (gate step 3b). The kernel checks the elaborated statement and proof. This does not by
 itself prove that elaboration preserves the meaning of the original source

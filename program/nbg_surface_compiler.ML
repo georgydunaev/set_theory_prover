@@ -205,6 +205,9 @@ struct
         | skipBlockComment (_ :: cs) = skipBlockComment cs
 
       fun readIdent acc [] = (String.implode (List.rev acc), [])
+        | readIdent acc (#"-" :: c :: cs) =
+            if Char.isAlpha c then readIdent (c :: #"-" :: acc) cs
+            else (String.implode (List.rev acc), #"-" :: c :: cs)
         | readIdent acc (c :: cs) =
             if isAlphaNumOrUnder c then readIdent (c :: acc) cs
             else (String.implode (List.rev acc), c :: cs)
@@ -350,6 +353,7 @@ struct
     case toks of
       TokIdent s :: rest => (s, rest)
     | TokSetPred :: rest => ("Set", rest)
+    | TokUnion :: rest => ("U", rest)
     | t :: _ => raise ParseError ("Expected identifier, got '" ^ tokenToString t ^ "'")
     | [] => raise ParseError "Unexpected end of input, expected identifier"
 
@@ -367,64 +371,65 @@ struct
   fun encodeQuotedTerm (t: Term) : Term =
     case t of
       Fn ("__ANTIQUOTE_TERM__", [inner]) => inner
-    | FVar x => CDunaevPair (Const "Q_FVar", Const x)
-    | Const c => CDunaevPair (Const "Q_Const", Const c)
-    | BVar i => CDunaevPair (Const "Q_BVar", Const (Int.toString i))
-    | CEmpty => CDunaevPair (Const "Q_Empty", CEmpty)
-    | CUniv => CDunaevPair (Const "Q_Univ", CEmpty)
-    | COmega => CDunaevPair (Const "Q_Omega", CEmpty)
-    | COn => CDunaevPair (Const "Q_On", CEmpty)
-    | CSingleton a => CDunaevPair (Const "Q_Singleton", encodeQuotedTerm a)
-    | CUPair (a, b) => CDunaevPair (Const "Q_UPair", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
-    | COPair (a, b) => CDunaevPair (Const "Q_OPair", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
-    | CDunaevPair (a, b) => CDunaevPair (Const "Q_DunaevPair", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
-    | CPr1 p => CDunaevPair (Const "Q_Pr1", encodeQuotedTerm p)
-    | CPr2 p => CDunaevPair (Const "Q_Pr2", encodeQuotedTerm p)
-    | CBinUnion (a, b) => CDunaevPair (Const "Q_BinUnion", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
-    | CBinInter (a, b) => CDunaevPair (Const "Q_BinInter", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
-    | CDiff (a, b) => CDunaevPair (Const "Q_Diff", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
-    | CUnion a => CDunaevPair (Const "Q_Union", encodeQuotedTerm a)
-    | CInter a => CDunaevPair (Const "Q_Inter", encodeQuotedTerm a)
-    | CPower a => CDunaevPair (Const "Q_Power", encodeQuotedTerm a)
-    | CSucc a => CDunaevPair (Const "Q_Succ", encodeQuotedTerm a)
-    | CKappa (x, phi) => CDunaevPair (Const "Q_Kappa", CDunaevPair (Const x, encodeQuotedFormula phi))
-    | CEps (x, phi) => CDunaevPair (Const "Q_Eps", CDunaevPair (Const x, encodeQuotedFormula phi))
-    | CIota (x, phi) => CDunaevPair (Const "Q_Iota", CDunaevPair (Const x, encodeQuotedFormula phi))
+    | FVar x => CDOPair (Const "Q_FVar", Const x)
+    | Const c => CDOPair (Const "Q_Const", Const c)
+    | BVar i => CDOPair (Const "Q_BVar", Const (Int.toString i))
+    | CEmpty => CDOPair (Const "Q_Empty", CEmpty)
+    | CUniv => CDOPair (Const "Q_Univ", CEmpty)
+    | COmega => CDOPair (Const "Q_Omega", CEmpty)
+    | COn => CDOPair (Const "Q_On", CEmpty)
+    | CSingleton a => CDOPair (Const "Q_Singleton", encodeQuotedTerm a)
+    | CUPair (a, b) => CDOPair (Const "Q_UPair", CDOPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | COPair (a, b) => CDOPair (Const "Q_OPair", CDOPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | CDOPair (a, b) => CDOPair (Const "Q_DOPair", CDOPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | CPr1 p => CDOPair (Const "Q_Pr1", encodeQuotedTerm p)
+    | CPr2 p => CDOPair (Const "Q_Pr2", encodeQuotedTerm p)
+    | CBinUnion (a, b) => CDOPair (Const "Q_BinUnion", CDOPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | CBinInter (a, b) => CDOPair (Const "Q_BinInter", CDOPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | CDiff (a, b) => CDOPair (Const "Q_Diff", CDOPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | CUnion a => CDOPair (Const "Q_Union", encodeQuotedTerm a)
+    | CInter a => CDOPair (Const "Q_Inter", encodeQuotedTerm a)
+    | CPower a => CDOPair (Const "Q_Power", encodeQuotedTerm a)
+    | CSucc a => CDOPair (Const "Q_Succ", encodeQuotedTerm a)
+    | CKappa (x, phi) => CDOPair (Const "Q_Kappa", CDOPair (Const x, encodeQuotedFormula phi))
+    | CEps (x, phi) => CDOPair (Const "Q_Eps", CDOPair (Const x, encodeQuotedFormula phi))
+    | CIota (x, phi) => CDOPair (Const "Q_Iota", CDOPair (Const x, encodeQuotedFormula phi))
     | Fn (f, args) =>
-        CDunaevPair (Const ("Q_Fn:" ^ f), List.foldr CDunaevPair CEmpty (List.map encodeQuotedTerm args))
+        CDOPair (Const ("Q_Fn:" ^ f), List.foldr CDOPair CEmpty (List.map encodeQuotedTerm args))
 
   and encodeQuotedFormula (ty: Type) : Term =
     case ty of
-      TProp => CDunaevPair (Const "Q_Prop", CEmpty)
-    | TTop => CDunaevPair (Const "Q_Top", CEmpty)
-    | TBottom => CDunaevPair (Const "Q_Bot", CEmpty)
-    | TIn (a, b) => CDunaevPair (Const "Q_In", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
+      TProp => CDOPair (Const "Q_Prop", CEmpty)
+    | TTop => CDOPair (Const "Q_Top", CEmpty)
+    | TBottom => CDOPair (Const "Q_Bot", CEmpty)
+    | TIn (a, b) => CDOPair (Const "Q_In", CDOPair (encodeQuotedTerm a, encodeQuotedTerm b))
     | TEq (Fn ("__ANTIQUOTE_FORMULA__", [inner]), Const "__ANTIQUOTE_FORMULA__") => inner
-    | TEq (a, b) => CDunaevPair (Const "Q_Eq", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
-    | TSub (a, b) => CDunaevPair (Const "Q_Sub", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
-    | TSet a => CDunaevPair (Const "Q_Set", encodeQuotedTerm a)
-    | TProper a => CDunaevPair (Const "Q_Proper", encodeQuotedTerm a)
-    | TTrans a => CDunaevPair (Const "Q_Trans", encodeQuotedTerm a)
-    | TOrd a => CDunaevPair (Const "Q_Ord", encodeQuotedTerm a)
-    | TInd a => CDunaevPair (Const "Q_Ind", encodeQuotedTerm a)
-    | THereditary a => CDunaevPair (Const "Q_Hereditary", encodeQuotedTerm a)
-    | TPowerful a => CDunaevPair (Const "Q_Powerful", encodeQuotedTerm a)
-    | TPairful a => CDunaevPair (Const "Q_Pairful", encodeQuotedTerm a)
-    | TTight a => CDunaevPair (Const "Q_Tight", encodeQuotedTerm a)
-    | TCardLess (a, b) => CDunaevPair (Const "Q_CardLess", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
-    | TCardLessEq (a, b) => CDunaevPair (Const "Q_CardLessEq", CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b))
-    | TUniverse a => CDunaevPair (Const "Q_Universe", encodeQuotedTerm a)
-    | TFunc (f, a, b) => CDunaevPair (Const "Q_Func", CDunaevPair (encodeQuotedTerm f, CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b)))
-    | TInjective (f, a, b) => CDunaevPair (Const "Q_Injective", CDunaevPair (encodeQuotedTerm f, CDunaevPair (encodeQuotedTerm a, encodeQuotedTerm b)))
-    | TArrow (a, b) => CDunaevPair (Const "Q_Impl", CDunaevPair (encodeQuotedFormula a, encodeQuotedFormula b))
-    | TProd (a, b) => CDunaevPair (Const "Q_And", CDunaevPair (encodeQuotedFormula a, encodeQuotedFormula b))
-    | TOr (a, b) => CDunaevPair (Const "Q_Or", CDunaevPair (encodeQuotedFormula a, encodeQuotedFormula b))
-    | TNeg a => CDunaevPair (Const "Q_Neg", encodeQuotedFormula a)
-    | TIff (a, b) => CDunaevPair (Const "Q_Iff", CDunaevPair (encodeQuotedFormula a, encodeQuotedFormula b))
+    | TEq (a, b) => CDOPair (Const "Q_Eq", CDOPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | TSub (a, b) => CDOPair (Const "Q_Sub", CDOPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | TSet a => CDOPair (Const "Q_Set", encodeQuotedTerm a)
+    | TProper a => CDOPair (Const "Q_Proper", encodeQuotedTerm a)
+    | TTrans a => CDOPair (Const "Q_Trans", encodeQuotedTerm a)
+    | TOrd a => CDOPair (Const "Q_Ord", encodeQuotedTerm a)
+    | TInd a => CDOPair (Const "Q_Ind", encodeQuotedTerm a)
+    | THereditary a => CDOPair (Const "Q_Hereditary", encodeQuotedTerm a)
+    | TPowerful a => CDOPair (Const "Q_Powerful", encodeQuotedTerm a)
+    | TPairful a => CDOPair (Const "Q_Pairful", encodeQuotedTerm a)
+    | TTight a => CDOPair (Const "Q_Tight", encodeQuotedTerm a)
+    | TCardLess (a, b) => CDOPair (Const "Q_CardLess", CDOPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | TCardLessEq (a, b) => CDOPair (Const "Q_CardLessEq", CDOPair (encodeQuotedTerm a, encodeQuotedTerm b))
+    | TClassUniverse a => CDOPair (Const "Q_ClassUniverse", encodeQuotedTerm a)
+    | TUniverse a => CDOPair (Const "Q_Universe", encodeQuotedTerm a)
+    | TFunc (f, a, b) => CDOPair (Const "Q_Func", CDOPair (encodeQuotedTerm f, CDOPair (encodeQuotedTerm a, encodeQuotedTerm b)))
+    | TInjective (f, a, b) => CDOPair (Const "Q_Injective", CDOPair (encodeQuotedTerm f, CDOPair (encodeQuotedTerm a, encodeQuotedTerm b)))
+    | TArrow (a, b) => CDOPair (Const "Q_Impl", CDOPair (encodeQuotedFormula a, encodeQuotedFormula b))
+    | TProd (a, b) => CDOPair (Const "Q_And", CDOPair (encodeQuotedFormula a, encodeQuotedFormula b))
+    | TOr (a, b) => CDOPair (Const "Q_Or", CDOPair (encodeQuotedFormula a, encodeQuotedFormula b))
+    | TNeg a => CDOPair (Const "Q_Neg", encodeQuotedFormula a)
+    | TIff (a, b) => CDOPair (Const "Q_Iff", CDOPair (encodeQuotedFormula a, encodeQuotedFormula b))
     | TPi (x, s, body) =>
-        CDunaevPair (Const "Q_Forall", CDunaevPair (Const (x ^ ":" ^ sortToString s), encodeQuotedFormula body))
+        CDOPair (Const "Q_Forall", CDOPair (Const (x ^ ":" ^ sortToString s), encodeQuotedFormula body))
     | TSigma (x, s, body) =>
-        CDunaevPair (Const "Q_Exists", CDunaevPair (Const (x ^ ":" ^ sortToString s), encodeQuotedFormula body))
+        CDOPair (Const "Q_Exists", CDOPair (Const (x ^ ":" ^ sortToString s), encodeQuotedFormula body))
 
   fun parseTerm (toks: Token list) : Term * Token list =
     case toks of
@@ -488,6 +493,7 @@ struct
         in
           (CUnion a, rest2)
         end
+    | TokUnion :: rest => (FVar "U", rest)
     | TokSucc :: TokLParen :: rest =>
         let
           val (a, rest1) = parseTerm rest
@@ -507,7 +513,7 @@ struct
               TokIdent "_D" :: r => r
             | r => r
         in
-          (CDunaevPair (a, b), rest5)
+          (CDOPair (a, b), rest5)
         end
     | TokLBrace :: TokIdent x :: TokBar :: rest =>
         (* Comprehension term: { x | Formula } *)
@@ -563,7 +569,7 @@ struct
                 val v = freshVar "v" (u :: p :: fvs)
               in
                 (CKappa (p, TSigma (u, ClassSort, TSigma (v, ClassSort,
-                  TProd (TProd (TIn (FVar u, a), TIn (FVar v, b)), TEq (FVar p, CDunaevPair (FVar u, FVar v)))))), rest4)
+                  TProd (TProd (TIn (FVar u, a), TIn (FVar v, b)), TEq (FVar p, CDOPair (FVar u, FVar v)))))), rest4)
               end
           | TokAnd :: rest2 =>
               let
@@ -575,7 +581,7 @@ struct
                 val v = freshVar "v" (u :: p :: fvs)
               in
                 (CKappa (p, TSigma (u, ClassSort, TSigma (v, ClassSort,
-                  TProd (TProd (TIn (FVar u, a), TIn (FVar v, b)), TEq (FVar p, CDunaevPair (FVar u, FVar v)))))), rest4)
+                  TProd (TProd (TIn (FVar u, a), TIn (FVar v, b)), TEq (FVar p, CDOPair (FVar u, FVar v)))))), rest4)
               end
           | TokColon :: TokIdent "Class" :: TokRParen :: rest2 => (a, rest2)
           | TokColon :: TokSetPred :: TokRParen :: rest2 => (a, rest2)
@@ -671,6 +677,12 @@ struct
         in
           (TProper t, rest2)
         end
+    | TokIdent "ClassUniverse" :: TokLParen :: rest =>
+        let val (u, tail) = parseTerm rest
+        in (TClassUniverse u, expect TokRParen tail) end
+    | TokIdent "Universe" :: TokLParen :: rest =>
+        let val (u, tail) = parseTerm rest
+        in (TUniverse u, expect TokRParen tail) end
     | TokIdent "ProofsOf" :: TokLParen :: rest =>
         let
           val (innerRest, hasEnc) =
@@ -770,13 +782,13 @@ struct
                 val (fmTerm, rest5) = parseTerm rest4
                 val rest6 = expect TokRParen rest5
               in
-                (TIn (CDunaevPair (arg2, fmTerm), thTerm), rest6)
+                (TIn (CDOPair (arg2, fmTerm), thTerm), rest6)
               end
           | _ =>
               let
                 val rest4 = expect TokRParen rest3
               in
-                (TIn (CDunaevPair (CEmpty, arg2), thTerm), rest4)
+                (TIn (CDOPair (CEmpty, arg2), thTerm), rest4)
               end
         end
     | TokLAnti :: rest =>
@@ -861,7 +873,10 @@ struct
           val (t1, rest1) = parseTerm toks
         in
           case rest1 of
-            TokInRel :: rest2 =>
+            TokIdent "class-universe" :: rest2 => (TClassUniverse t1, rest2)
+          | TokIdent "universe" :: rest2 => (TUniverse t1, rest2)
+          | TokIdent "set" :: rest2 => (TSet t1, rest2)
+          | TokInRel :: rest2 =>
               let val (t2, rest3) = parseTerm rest2
               in (TIn (t1, t2), rest3) end
           | TokEq :: rest2 =>
@@ -1189,7 +1204,7 @@ struct
           val (b, rest3) = parseTerm rest2
           val rest4 = expect TokRParen rest3
         in
-          (EAxDunaevPairProj (a, b), rest4)
+          (EAxDOPairProj (a, b), rest4)
         end
     | TokLParen :: rest =>
         let

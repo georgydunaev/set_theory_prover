@@ -13,7 +13,7 @@
        proves exactly lookup_formula name (this is how the generator obtains definition proofs);
     5. checks the kernel flag Thm.unchecked_assumptions: it marks every theorem that depends on an
        unchecked statement, directly or through other theorems.
-  The full catalog (every entry) is checked by types/entry_proofs.ML when the library loads;
+  The full index (every entry) is checked by types/entry_proofs.ML when the library loads;
   tools/verify_kernels.sh also checks that "val _ : Prf = <formula>" is a compile error.
 
   Run from the repository root:

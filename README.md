@@ -51,7 +51,7 @@ also shows how to export the standalone Standard ML source.
 ```
 
 `check` and `verify` require the exact theorem name. `theorem` also accepts
-abbreviations for catalogued NBG theorems and reports the resolved name. For
+abbreviations for indexed NBG theorems and reports the resolved name. For
 MKTD2 records, JSON output includes the checked formula and the library's
 classification as derived, definitional or axiomatic. With `--normalize`, the
 checker also checks the normalized proof against the original statement.
@@ -70,12 +70,12 @@ Foundation and the five regularity proofs, including `proofNoSelfMembership`,
 elaborate from the existing class-induction postulate and classical
 double-negation elimination, with no additional axiom.
 
-The CLI catalogue also includes candidates that the shared elaborator does not
+The CLI index also includes candidates that the shared elaborator does not
 yet support. For example, `proofOrdinalTrichotomy` refers to an unavailable
 kernel axiom, and `examples/nbg_verified_programs.nbg` contains an undeclared
-`if_dep` symbol. These requests fail with a diagnostic; their catalogue
+`if_dep` symbol. These requests fail with a diagnostic; their index
 presence is not evidence of a kernel check. `status --json` reports
-`theorems_catalogued`, not a count of certified theorems. Checking a raw `.ML`
+`theorems_indexed`, not a count of certified theorems. Checking a raw `.ML`
 file runs that SML program; it does not by itself establish any mathematical
 theorem.
 
@@ -131,7 +131,7 @@ use "../examples/guarded_definitions.ML";
 | Path | Contents |
 |---|---|
 | `program/newchecker/` | MKTD1 kernel: syntax (`01_core_ast.ML`), substitution, rules, definition store, sealed `Thm` (`07_theorems.ML`), tactics, entry loader (`all.ML` loads everything) |
-| `program/types/` | MKTD1 theory library: `typetheory.ML` (datatypes), `foundations.ML`, `universe_definitions.ML`, `def_generators*.ML`, `eq_subst.ML`, `entries.ML` (the numbered catalogue) |
+| `program/types/` | MKTD1 theory library: `typetheory.ML` (datatypes), `foundations.ML`, `universe_definitions.ML`, `def_generators*.ML`, `eq_subst.ML`, `entries.ML` (the numbered index) |
 | `program/dependent_*.ML`, `program/verified_theorems.ML` | MKTD2 kernel and its theorem library |
 | `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML` | the `.nbg` front end: the assistant elaborates its proofs into MKTD2 terms checked by `DependentTypeChecker` |
 | `program/variant_bridge.ML` | translation of statements between MKTD1 and MKTD2 |
@@ -141,7 +141,6 @@ use "../examples/guarded_definitions.ML";
 | `tools/` | `verify_kernels.sh`, `mktd2_axiom_footprint.ML` and helper scripts |
 | `variants/` | loader entry points for MKTD1 and MKTD2 sessions |
 | `docs/` | design documents (see below) |
-| `archive/` | code that is no longer loaded, kept for reference |
 
 ## Documentation
 
