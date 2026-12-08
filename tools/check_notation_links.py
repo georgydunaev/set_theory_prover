@@ -64,7 +64,8 @@ def check(root, inventory):
         assert len(blocks) == 2, ("def_family", view)
         for block in blocks:
             if view == "latex":
-                assert r"\href{" + dest + "}{PureGraph}" in block, ("def_family", view)
+                # [WHY] b6feafd (2026-12-08): the LaTeX printer sets PureGraph upright.
+                assert r"\href{" + dest + r"}{\mathrm{PureGraph}}" in block, ("def_family", view)
             else:
                 assert [dest, "PureGraph"] in Page(block).links, ("def_family", view)
     assert (root / "MKTD1/definitions/def_pure_graph.html").is_file()
