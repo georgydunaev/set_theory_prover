@@ -1,0 +1,11 @@
+(* examples/tutorial/mktd2_wrong_proof.nbg
+   A proof the checker rejects: h proves z in A, not z in B.
+   ./obelisk compile examples/tutorial/mktd2_wrong_proof.nbg   (exit code 1) *)
+
+theory NBG_Predicative;
+
+theorem t_wrong : forall (z:Class). forall (A:Class). forall (B:Class). z in A -> z in B =
+  Lam (z:Class) =>
+    Lam (A:Class) =>
+      Lam (B:Class) =>
+        fn (h : z in A) => h;

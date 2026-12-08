@@ -1,0 +1,65 @@
+(* examples/tutorial/mktd2_first_steps.nbg
+   Examples of the MKTD2 tutorial (docs/tutorials/mktd2_tutorial.tex).
+   Check:  ./obelisk compile examples/tutorial/mktd2_first_steps.nbg *)
+
+theory NBG_Predicative;
+
+(* A formula is a type. Naming it proves nothing. *)
+formula SelfImplication = forall (z:Class). forall (A:Class). z in A -> z in A;
+
+(* 1. Implication: a proof of P -> P is a function that returns its argument. *)
+theorem t_self : forall (z:Class). forall (A:Class). z in A -> z in A =
+  Lam (z:Class) =>
+    Lam (A:Class) =>
+      fn (h : z in A) => h;
+
+(* 2. Conjunction: pair builds a proof of P /\ Q, fst and snd take it apart. *)
+theorem t_and_swap : forall (z:Class). forall (A:Class). forall (B:Class).
+  (z in A /\ z in B) -> (z in B /\ z in A) =
+  Lam (z:Class) =>
+    Lam (A:Class) =>
+      Lam (B:Class) =>
+        fn (h : z in A /\ z in B) => pair(snd(h), fst(h));
+
+(* 3. Disjunction: inl and inr build it (the second argument names the other side),
+      case takes it apart. *)
+theorem t_or_swap : forall (z:Class). forall (A:Class). forall (B:Class).
+  (z in A \/ z in B) -> (z in B \/ z in A) =
+  Lam (z:Class) =>
+    Lam (A:Class) =>
+      Lam (B:Class) =>
+        fn (h : z in A \/ z in B) =>
+          case h of
+            inl hA => inr(hA, z in B)
+          | inr hB => inl(hB, z in A);
+
+(* 4. Classes: compr(x. phi, z) is the comprehension axiom for { x | phi } at z.
+      Its first half turns z in { x | phi } into Set(z) /\ phi(z). *)
+theorem t_inter_left : forall (A:Class). forall (B:Class). forall (z:Class).
+  z in { x | x in A /\ x in B } -> z in A =
+  Lam (A:Class) =>
+    Lam (B:Class) =>
+      Lam (z:Class) =>
+        fn (h : z in { x | x in A /\ x in B }) =>
+          fst(snd((fst(compr(x. x in A /\ x in B, z)) h)));
+
+(* 5. Using a proved theorem: tapp instantiates its quantifiers one by one. *)
+theorem t_inter_right : forall (A:Class). forall (B:Class). forall (z:Class).
+  z in { x | x in A /\ x in B } -> z in B =
+  Lam (A:Class) =>
+    Lam (B:Class) =>
+      Lam (z:Class) =>
+        fn (h : z in { x | x in A /\ x in B }) =>
+          fst((tapp(tapp(tapp(t_and_swap, z), A), B)
+                 snd((fst(compr(x. x in A /\ x in B, z)) h))));
+
+(* 6. Classical logic: lem(P) proves P \/ (P -> Bot). *)
+theorem t_lem : forall (z:Class). forall (A:Class). z in A \/ (z in A -> Bot) =
+  Lam (z:Class) =>
+    Lam (A:Class) =>
+      lem(z in A);
+
+(* 7. Existence: pack(witness, proof, formula) proves an existential formula. *)
+theorem t_exists_equal : forall (A:Class). exists (y:Class). y = A =
+  Lam (A:Class) =>
+    pack(A, refl(A), exists (y:Class). y = A);

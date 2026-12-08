@@ -7,6 +7,7 @@
 #
 # Builds, in its own clones under /botworkspace/testing/pdf/ (never edit there):
 #   set_theory_prover/docs/models/mktd{1,2}_model.tex -> site articles/   (tools/build_models.sh)
+#   docs/tutorials/mktd{1,2}_tutorial.tex             -> site tutorials/    (tools/build_tutorials.sh --no-run)
 #   foundations/001_foundations.tex                   -> site foundations.pdf (pdflatex, biber)
 # only when its sources changed since the last published build (testing/pdf/stamps), then
 # commits and pushes the PDFs to obeliskproofassistant.github.io on gitlab.
@@ -103,6 +104,18 @@ if changed models set_theory_prover docs/models tools/build_models.sh; then
   BUILT="${BUILT} models@${S_SHA}"; NEW_STAMPS+=("models ${S_SHA}")
 fi
 
+# [WHY] Operator 2026-12-08: the two tutorials are published on the site (tutorials/). They are
+# typeset from the outputs captured by tools/build_tutorials.sh (docs/tutorials/out_*.tex,
+# committed); this lane does not run Poly/ML.
+if changed tutorials set_theory_prover docs/tutorials examples/tutorial tools/build_tutorials.sh; then
+  status "RUNNING build tutorials (set_theory_prover ${S_SHA})"
+  timeout 300 bash "${P}/set_theory_prover/tools/build_tutorials.sh" --no-run || finish "FAIL build tutorials" 1
+  mkdir -p "${SITE}/tutorials"
+  cp "${P}/set_theory_prover/docs/tutorials/mktd1_tutorial.pdf" "${P}/set_theory_prover/docs/tutorials/mktd2_tutorial.pdf" \
+     "${SITE}/tutorials/" || finish "FAIL copy tutorials" 1
+  BUILT="${BUILT} tutorials@${S_SHA}"; NEW_STAMPS+=("tutorials ${S_SHA}")
+fi
+
 CORE=program/newchecker/01_core_ast.ML
 C_SHA="$(git -C "${P}/set_theory_prover" log -1 --format=%h -- "${CORE}")"
 if changed book foundations . || changed bookcore set_theory_prover "${CORE}"; then
@@ -131,7 +144,7 @@ fi
 
 status "RUNNING commit PDFs"
 MSG="PDFs rebuilt:${BUILT} (PDF lane)"
-git -C "${SITE}" add -A -- foundations.pdf articles || finish "FAIL commit PDFs" 1
+git -C "${SITE}" add -A -- foundations.pdf articles tutorials || finish "FAIL commit PDFs" 1
 if ! git -C "${SITE}" diff --cached --quiet; then
   git -c commit.gpgsign=false -C "${SITE}" commit -q -m "${MSG}" || finish "FAIL commit PDFs" 1
   ok=""

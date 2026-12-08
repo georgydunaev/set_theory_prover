@@ -1,0 +1,160 @@
+% docs/tutorials/mktd2_tutorial.tex -- a short practical tutorial for MKTD2 (.nbg proofs).
+% Build: bash tools/build_tutorials.sh   (PDF next to this file)
+% Every example is examples/tutorial/mktd2_*.nbg; the outputs shown were produced by the
+% commands next to them (see the [WHY] note in tools/build_tutorials.sh).
+\documentclass[10pt,a4paper]{article}
+\input{tutorial_preamble}
+\title{MKTD2 in one hour\\\large Writing and checking proofs with Obelisk}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section*{What you get}
+Obelisk checks proofs in \emph{Morse--Kelley class theory} (sets and classes, the usual
+foundation of mathematics). In \textbf{MKTD2} a proof is written as a small typed program:
+\begin{itemize}[nosep]
+\item a \emph{formula} is a \emph{type};
+\item a \emph{proof} of the formula is a \emph{term} of that type;
+\item \emph{checking} the proof is \emph{type checking} the term.
+\end{itemize}
+If you have used a typed functional language (TypeScript, Haskell, OCaml, Scala), you already
+know the mechanics: \texttt{fn (h : P) => \ldots} is a proof of an implication \texttt{P -> Q}
+because it is a function from proofs of \texttt{P} to proofs of \texttt{Q}. Nothing is run;
+the checker only accepts or rejects. A wrong proof never ``mostly works''.
+
+\section{Install}
+You need Linux or macOS, \texttt{git}, Python~3 and Poly/ML~5.7.1 or later (the Standard ML
+compiler that runs the checker).
+\begin{lstlisting}[style=shell]
+sudo apt install polyml        # Debian/Ubuntu;  macOS: brew install polyml
+poly -v                        # Poly/ML 5.7.1 Release ... (or later)
+git clone https://github.com/georgydunaev/set_theory_prover.git
+cd set_theory_prover
+./obelisk version              # prints the CLI and Poly/ML versions
+\end{lstlisting}
+All commands below run in the \texttt{set\_theory\_prover} directory.
+
+\section{Your first proofs}
+Create a file \texttt{first.nbg} (the tutorial's own copy is
+\texttt{examples/tutorial/mktd2\_first\_steps.nbg}):
+\begin{lstlisting}[style=nbg]
+theory NBG_Predicative;
+
+theorem t_self : forall (z:Class). forall (A:Class). z in A -> z in A =
+  Lam (z:Class) =>
+    Lam (A:Class) =>
+      fn (h : z in A) => h;
+
+theorem t_and_swap : forall (z:Class). forall (A:Class). forall (B:Class).
+  (z in A /\ z in B) -> (z in B /\ z in A) =
+  Lam (z:Class) => Lam (A:Class) => Lam (B:Class) =>
+    fn (h : z in A /\ z in B) => pair(snd(h), fst(h));
+\end{lstlisting}
+A declaration reads \texttt{theorem \emph{name} : \emph{formula} = \emph{proof};}.
+\texttt{Lam (z:Class) => \ldots} proves ``for all classes $z$'', \texttt{fn (h : P) => \ldots}
+proves ``$P$ implies \ldots'' and names the assumption \texttt{h}. Check the file:
+\begin{lstlisting}[style=shell]
+./obelisk compile examples/tutorial/mktd2_first_steps.nbg
+\end{lstlisting}
+\input{out_mktd2_pass}
+Exit code 0 means every theorem in the file was accepted. Add \texttt{--json} for a
+machine-readable report (for scripts and CI).
+
+\section{When a proof is wrong}
+\texttt{examples/tutorial/mktd2\_wrong\_proof.nbg} claims \texttt{z in A -> z in B} and
+returns the assumption \texttt{h : z in A}:
+\begin{lstlisting}[style=shell]
+./obelisk compile examples/tutorial/mktd2_wrong_proof.nbg
+\end{lstlisting}
+\input{out_mktd2_fail}
+The command exits with code 1. Read the message as a type error: the term has one formula,
+the declaration promised another.
+
+\section{The language on one page}
+\subsection*{Formulas (types).}
+{\small\begin{tabular}{@{}ll@{}}
+\texttt{A in B}, \texttt{A c= B}, \texttt{A = B} & membership, inclusion, equality of classes\\
+\texttt{Set(A)} & $A$ is a set (a class that is a member of some class)\\
+\texttt{\{ x | P \}} & the class of all \emph{sets} $x$ with $P$\\
+\texttt{[A, B]\_D}, \texttt{pr1(..)}, \texttt{pr2(..)} & ordered pair (for any classes) and its projections\\
+\texttt{P -> Q}, \texttt{P /\textbackslash{} Q}, \texttt{P \textbackslash/ Q} & implication, and, or\\
+\texttt{Bot}, \texttt{Top}, \texttt{P -> Bot} & false, true, ``not $P$''\\
+\texttt{forall (x:Class). P}, \texttt{exists (x:Class). P} & quantifiers (also \texttt{x:Set})\\
+\end{tabular}}
+
+\subsection*{Proofs (terms).}
+Read the table as ``to prove / to use a formula of this shape,
+write''.
+
+{\small\begin{tabular}{@{}lll@{}}
+\toprule
+formula & prove it with & use a proof \texttt{h} of it\\
+\midrule
+\texttt{P -> Q} & \texttt{fn (h : P) => }\emph{proof of Q} & \texttt{(h p)} where \texttt{p} proves \texttt{P}\\
+\texttt{forall (x:Class). P} & \texttt{Lam (x:Class) => }\emph{proof} & \texttt{tapp(h, a)} gives \texttt{P} at \texttt{a}\\
+\texttt{P /\textbackslash{} Q} & \texttt{pair(p, q)} & \texttt{fst(h)}, \texttt{snd(h)}\\
+\texttt{P \textbackslash/ Q} & \texttt{inl(p, Q)}, \texttt{inr(q, P)} & \texttt{case h of inl a => .. | inr b => ..}\\
+\texttt{exists (x:Class). P} & \texttt{pack(a, p, }\emph{formula}\texttt{)} & \texttt{unpack h as (y, hy) in\_let ..}\\
+\texttt{Bot} & --- & \texttt{abort(h, R)} proves any \texttt{R}\\
+\texttt{A = A} & \texttt{refl(A)} & \texttt{sym(h)}, \texttt{trans(h, k)}, \texttt{rewrite(..)}\\
+\texttt{a in \{ x | P \}} & \multicolumn{2}{l}{\texttt{compr(x. P, a)} proves
+  \texttt{a in \{x|P\}} $\leftrightarrow$ \texttt{Set(a) /\textbackslash{} P(a)}}\\
+\texttt{P \textbackslash/ (P -> Bot)} & \texttt{lem(P)} (classical logic) & \\
+\bottomrule
+\end{tabular}}
+
+\smallskip
+The direction ``$\rightarrow$'' of \texttt{compr} is \texttt{fst(compr(\ldots))}, applied
+like a function; ``$\leftarrow$'' is \texttt{snd(compr(\ldots))}. Example: an element of an
+intersection lies in the first class.
+\begin{lstlisting}[style=nbg]
+theorem t_inter_left : forall (A:Class). forall (B:Class). forall (z:Class).
+  z in { x | x in A /\ x in B } -> z in A =
+  Lam (A:Class) => Lam (B:Class) => Lam (z:Class) =>
+    fn (h : z in { x | x in A /\ x in B }) =>
+      fst(snd((fst(compr(x. x in A /\ x in B, z)) h)));
+\end{lstlisting}
+Step by step: \texttt{fst(compr(..))} is the implication
+\texttt{z in \{..\} -> Set(z) /\textbackslash{} (z in A /\textbackslash{} z in B)}; applying
+it to \texttt{h} gives that conjunction; \texttt{snd} drops \texttt{Set(z)}; \texttt{fst}
+keeps \texttt{z in A}.
+
+\subsection*{Reusing theorems.}
+A checked theorem is a value you can call:
+\texttt{tapp(tapp(tapp(t\_and\_swap, z), A), B)} is a proof of
+\texttt{(z in A /\textbackslash{} z in B) -> (z in B /\textbackslash{} z in A)}
+(see \texttt{t\_inter\_right} in the example file).
+
+\section{Writing a proof: a working method}
+\begin{enumerate}[nosep]
+\item Write the formula first, as \texttt{formula Name = \ldots;} (naming a formula proves
+nothing, so false formulas are allowed too).
+\item Peel the goal from the outside: one \texttt{Lam} per \texttt{forall}, one \texttt{fn}
+per \texttt{->}.
+\item Work backwards from the goal and forwards from the hypotheses until they meet, using
+the table above.
+\item Check often: a file with only the first theorems is a valid file.
+\item Split long proofs into small theorems and combine them with \texttt{tapp}.
+\end{enumerate}
+
+\section{Commands you will use}
+{\small\begin{tabular}{@{}ll@{}}
+\texttt{./obelisk compile FILE.nbg [--json]} & check every theorem of a file\\
+\texttt{./obelisk theorem NAME [--json]} & look up and re-check a library theorem\\
+\texttt{./obelisk list} & list theorem names\\
+\texttt{bash tools/check\_selected.sh --mktd2 NAME...} & check library records, loading only what they use\\
+\texttt{./obelisk --help} & all commands\\
+\end{tabular}}
+
+\smallskip
+More examples: \texttt{examples/*.nbg} (\texttt{true\_and\_false\_mk\_guide.nbg} explains each
+construct, including formulas the checker must reject). The whole proved library, with every
+statement and the axioms it uses, is browsable at
+\url{https://obeliskproofassistant.github.io}.
+
+\section*{Where to go next}
+MKTD1 is the same class theory written as a classical sequent calculus with explicit
+derivation trees; its tutorial is \texttt{docs/tutorials/mktd1\_tutorial.pdf}. The exact
+definitions of all symbols are in \texttt{FACTBOOK.md}.
+\end{document}

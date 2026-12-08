@@ -18,6 +18,18 @@ MKTD is developed in two formal systems (see `FACTBOOK.md` §1):
 - **MKTD2**: a dependent type theory with propositions as types, made classical by postulates.
   Kernel: `program/dependent_typechecker.ML` and `program/dependent_eval.ML`.
 
+## Tutorials
+
+Two short tutorials (3 pages each) for readers with a programming background: install, a first
+proof, a rejected proof, the language on one page, and the commands.
+- `docs/tutorials/mktd2_tutorial.pdf`: proofs as typed terms in `.nbg` files, checked with
+  `./obelisk compile FILE.nbg`.
+- `docs/tutorials/mktd1_tutorial.pdf`: proofs as kernel-API programs in Standard ML, checked
+  with `bash tools/mktd1_check.sh FILE.ML`.
+
+Their examples are `examples/tutorial/`; `bash tools/build_tutorials.sh` runs them and
+typesets the PDFs with the outputs the tools print.
+
 ## Verify
 
 ```bash
