@@ -1017,9 +1017,9 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Binary Function-Space Type Constructor in MKTD2-system (Syntactic Signature: Type " ^ gMultiplicationSign ^ " Type " ^ gRightwardsArrow ^ " Type)"),
          ["thm_pi_predicate_model"])
     | "type-iff.html" =>
-        (("TIff (A, B) " ^ gIdenticalTo ^ " TProd (TArrow (A, B), TArrow (B, A))  [in dependent_syntax.ML (MKTD2-system)]"),
-         "1. Left type A : Type; 2. Right type B : Type",
-         ("No " ^ gEmDash ^ " Binary Type-Equivalence Constructor in MKTD2-system (Syntactic Signature: Type " ^ gMultiplicationSign ^ " Type " ^ gRightwardsArrow ^ " Type)"),
+        (("Iff A B " ^ gIdenticalTo ^ " (A " ^ gRightwardsArrow ^ " B) " ^ gMultiplicationSign ^ " (B " ^ gRightwardsArrow ^ " A)  [DefType in dependent_eval.ML (MKTD2-system)]"),
+         "1. Left proposition A : Prop; 2. Right proposition B : Prop",
+         ("Yes " ^ gEmDash ^ " defined constant Iff : Prop " ^ gRightwardsArrow ^ " Prop " ^ gRightwardsArrow ^ " Prop in MKTD2-system"),
          ["def_iff"])
     | "prod-type.html" =>
         ("UBinaryProduct (A, B) / TProd (A, B)  [in typetheory.ML / dependent_syntax.ML (MKTD2-system)]",

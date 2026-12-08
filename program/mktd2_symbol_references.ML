@@ -34,7 +34,7 @@ struct
      explanation = ("In the .nbg surface language, A " ^ gMultiplicationSign ^ " B is the type of pairs with first component in A and second component in B."),
      related = []},
     {slug = "type-iff", title = "Type equivalence", role = Standalone,
-     explanation = ("The .nbg surface notation A " ^ gLeftRightArrow ^ " B pairs a function from A to B with a function from B to A."),
+     explanation = ("A " ^ gLeftRightArrow ^ " B is the defined type Iff A B (DependentEval.definitionTable): its only constructor pairs a function from A to B with a function from B to A, so A " ^ gLeftRightArrow ^ " B unfolds to (A " ^ gRightwardsArrow ^ " B) " ^ gMultiplicationSign ^ " (B " ^ gRightwardsArrow ^ " A). Statements name A and B once instead of twice. The .nbg surface language has the same notation (TIff)."),
      related = []},
     {slug = "unit-type", title = "Unit type", role = NotationFor "True",
      explanation = "The .nbg surface language provides a singleton type. The proof context declares the proposition True.",

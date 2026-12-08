@@ -66,6 +66,16 @@ struct
     end
 
   (* Bidirectional checking: infer type of term *)
+  (* [WHY] A defined type (DependentEval.definitionTable, e.g. Iff A B := (A -> B) x (B -> A),
+     operator 2026-12-08) is an abbreviation: before a rule matches a type former, unfold
+     defined heads (delta, as conv does) until the head is not a defined constant. Bounded,
+     though the table is acyclic (checked at load, M1). *)
+  fun unfoldDefinedHead (t: Term) : Term =
+    let
+      fun go 0 u = u
+        | go n u = case lookupDefinition u of SOME v => go (n - 1) (eval [] v) | NONE => u
+    in go 1000 t end
+
   fun inferIn (signatureCtx: Context) (ctx: Context) (t: Term) : Term =
     case t of
       (* [WHY] The raw AST stores machine integers, but the model's universe
@@ -171,7 +181,7 @@ struct
 
     | Fst p =>
         let
-          val pTy = eval [] (inferIn signatureCtx ctx p)
+          val pTy = unfoldDefinedHead (eval [] (inferIn signatureCtx ctx p))
         in
           case pTy of
             Sigma (_, a, _) => a
@@ -180,7 +190,7 @@ struct
 
     | Snd p =>
         let
-          val pTy = eval [] (inferIn signatureCtx ctx p)
+          val pTy = unfoldDefinedHead (eval [] (inferIn signatureCtx ctx p))
         in
           case pTy of
             Sigma (x, a, b) =>

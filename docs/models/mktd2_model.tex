@@ -475,7 +475,7 @@ $c(A)$ for nonempty $A$ and $\emptyset$ otherwise. A constant that no postulate 
 mentions (\modellink{MKTD2/symbols/Model.html}{\code{Model}}, \modellink{MKTD2/symbols/mu_A.html}{\code{mu\_A}}, \modellink{MKTD2/symbols/image-op.html}{\code{Image}}, \dots) may denote any element of its type.
 Conversion also unfolds the registered definitions of \code{DependentEval.definitionTable}:
 \begin{itemize}[nosep]
-\item $\mathsf{DefPred}$, $\mathsf{DefOperator}$, $\mathsf{DefClass}$ ($c\,\vec a\equiv\delta$): the
+\item $\mathsf{DefPred}$, $\mathsf{DefType}$, $\mathsf{DefOperator}$, $\mathsf{DefClass}$ ($c\,\vec a\equiv\delta$): the
  constant denotes the function given by its body; this is $\delta$ above. The table is acyclic (M1).
 \item $\mathsf{DefMember}$, $\mathsf{DefMemberTyped}$ ($z\in c\,\vec a\equiv\delta(z)$): let $c\,\vec a$
  denote $\{z\in V_\kappa\mid\llbracket\delta(z)\rrbracket=1\}$. The rewrite is then sound exactly
@@ -791,7 +791,7 @@ sum's witness projection.
 \item[\textbf{M1.}] \textbf{Definitions are a table, but bodies are fixed in the kernel source.}
 Conversion unfolds a constant only through \code{DependentEval.definitionTable}: predicate
 definitions $c\,\vec x := t$ (\modellink{MKTD2/symbols/set-pred.html}{\code{Set}}, \modellink{MKTD2/symbols/proper-pred.html}{\code{Proper}}, \modellink{MKTD2/symbols/sub-pred.html}{\code{Subset}}, \modellink{MKTD2/symbols/trans-pred.html}{\code{Trans}}, \modellink{MKTD2/symbols/ord-pred.html}{\code{Ord}},
-\modellink{MKTD2/symbols/ind-pred.html}{\code{Ind}}, \modellink{MKTD2/symbols/func-pred.html}{\code{Func}}, \modellink{MKTD2/symbols/card-pred.html}{\code{Card}}, \modellink{MKTD2/symbols/CardLessEq.html}{\code{CardLessEq}}), operator definitions (\modellink{MKTD2/symbols/Pair.html}{\code{Pair}},
+\modellink{MKTD2/symbols/ind-pred.html}{\code{Ind}}, \modellink{MKTD2/symbols/func-pred.html}{\code{Func}}, \modellink{MKTD2/symbols/card-pred.html}{\code{Card}}, \modellink{MKTD2/symbols/CardLessEq.html}{\code{CardLessEq}}, and the type former \modellink{MKTD2/symbols/type-iff.html}{\code{Iff}}, $A\leftrightarrow B:=(A\to B)\times(B\to A)$ on $\mathrm{Prop}$), operator definitions (\modellink{MKTD2/symbols/Pair.html}{\code{Pair}},
 \modellink{MKTD2/symbols/SuccOrd.html}{\code{SuccOrd}}, \modellink{MKTD2/symbols/card-op.html}{\code{CardOf}}) and membership definitions $z\in c\,\vec x := t$ ($\emptyset$, $V$,
 $\omega$, $\mathrm{On}$, the binary and unary unions and intersections, singletons, unordered
 pairs, the Dunaev pair and its two projections, domain, guarded family evaluation, restriction,

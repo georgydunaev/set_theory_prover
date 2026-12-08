@@ -41,7 +41,8 @@ struct
   fun Power x = App (Const "Power", x)
   fun Ord x = App (Const "Ord", x)
   fun Trans x = App (Const "Trans", x)
-  fun Iff a b = And (Impl a b) (Impl b a)
+  (* A <--> B: the defined type Iff (DependentEval.definitionTable) *)
+  fun Iff a b = App2 (Const "Iff") a b
   val EmptySet = Const "EmptySet"
   val UnivV = Const "V"
 
@@ -112,40 +113,32 @@ struct
   (* isSet Definition: forall X. Set(X) <-> exists Y. X in Y *)
   val type_isSet_def : Term =
     Forall "X" TClass (
-      And (Impl (IsSet (Var "X")) (Exists "Y" TClass (In (Var "X") (Var "Y"))))
-          (Impl (Exists "Y" TClass (In (Var "X") (Var "Y"))) (IsSet (Var "X")))
+      Iff (IsSet (Var "X")) (Exists "Y" TClass (In (Var "X") (Var "Y")))
     )
 
   (* isProper Definition: forall K. Proper(K) <-> ~ Set(K) *)
   val type_isProper_def : Term =
     Forall "K" TClass (
-      And (Impl (IsProper (Var "K")) (Impl (IsSet (Var "K")) (Const "False")))
-          (Impl (Impl (IsSet (Var "K")) (Const "False")) (IsProper (Var "K")))
+      Iff (IsProper (Var "K")) (Impl (IsSet (Var "K")) (Const "False"))
     )
 
   (* empty_set Definition: forall X. X = EmptySet <-> forall z. ~ (z in X) *)
   val type_empty_set_def : Term =
     Forall "X" TClass (
-      And (Impl (Eq (Var "X") EmptySet) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False"))))
-          (Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False"))) (Eq (Var "X") EmptySet))
+      Iff (Eq (Var "X") EmptySet) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False")))
     )
 
   (* universal_class Definition: forall X. X = V <-> forall z. z in X <-> Set(z) *)
   val type_universal_class_def : Term =
     Forall "X" TClass (
-      And (Impl (Eq (Var "X") UnivV) (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
-                                                               (Impl (IsSet (Var "z")) (In (Var "z") (Var "X"))))))
-          (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
-                                         (Impl (IsSet (Var "z")) (In (Var "z") (Var "X")))))
-                (Eq (Var "X") UnivV))
+      Iff (Eq (Var "X") UnivV) (Forall "z" TClass (Iff (In (Var "z") (Var "X")) (IsSet (Var "z"))))
     )
 
   (* subclass Definition: forall X Y. X subset Y <-> forall z. z in X -> z in Y *)
   val type_subclass_def : Term =
     Forall "X" TClass (
       Forall "Y" TClass (
-        And (Impl (Subset (Var "X") (Var "Y")) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))))
-            (Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))) (Subset (Var "X") (Var "Y")))
+        Iff (Subset (Var "X") (Var "Y")) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y"))))
       )
     )
 
@@ -157,8 +150,7 @@ struct
   val type_extensionality_axm : Term =
     Forall "X" TClass (
       Forall "Y" TClass (
-        Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
-                                     (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "X")))))
+        Impl (Forall "z" TClass (Iff (In (Var "z") (Var "X")) (In (Var "z") (Var "Y"))))
              (Eq (Var "X") (Var "Y"))
       )
     )
@@ -189,14 +181,9 @@ struct
   (* Von Neumann Ordinal Definition: forall A. Ord(A) <-> Trans(A) /\ forall B in A. Trans(B) *)
   val type_ord_def : Term =
     Forall "A" TClass (
-      And (Impl (Ord (Var "A"))
-                (And (Trans (Var "A"))
-                     (Forall "B" TClass (Impl (In (Var "B") (Var "A"))
-                                              (Trans (Var "B"))))))
-          (Impl (And (Trans (Var "A"))
+      Iff (Ord (Var "A")) (And (Trans (Var "A"))
                      (Forall "B" TClass (Impl (In (Var "B") (Var "A"))
                                               (Trans (Var "B")))))
-                (Ord (Var "A")))
     )
 
   (* Global Choice Axiom for Classes: forall A. NonEmpty(A) -> c(A) in A *)

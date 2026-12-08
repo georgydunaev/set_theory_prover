@@ -589,6 +589,8 @@ struct
        DefPred (c, n, body)       c %1 ... %n            ==  body
        DefMember (c, n, body)     %0 in (c %1 ... %n)    ==  body
        DefPairMember (c, n, body) (DOPair %x %y) in (c %1 ... %n) == body
+       DefType (c, tys, body)     c %1 ... %n            ==  body, with %i : tys_i (a defined
+                                                              type former, e.g. Iff on Prop)
      --------------------------------------------------------------------------- *)
   datatype Definition =
       DefPred of string * int * Term
@@ -598,6 +600,8 @@ struct
                                                        are not all classes (types listed) *)
     | DefClass of string * Term                     (* a class constant defined as a class term *)
     | DefOperator of string * int * Term            (* c %1 ... %n == body, a class term (M1) *)
+    | DefType of string * Term list * Term          (* c %1 ... %n == body, a proposition;
+                                                       parameters of the listed types *)
 
   local
     fun v i = Var ("%" ^ Int.toString i)
@@ -640,6 +644,9 @@ struct
       DefMember ("DunaevPr2", 1, andP (App (Const "Set", m),
         inT (App (App (Const "UPair", App (Const "Singleton", App (Const "Singleton", App (Const "Singleton", m)))),
                   App (App (Const "UPair", Const "EmptySet"), App (Const "Singleton", Const "EmptySet")))) (v 1))),
+      (* [WHY] Operator 2026-12-08: A <--> B is a type of its own, with the single constructor
+         (A -> B) x (B -> A); a statement names A and B once instead of twice. *)
+      DefType ("Iff", [TProp, TProp], andP (impl (v 1, v 2), impl (v 2, v 1))),
       DefPred ("Set", 1, existsP ("Y", TClass, inT (v 1) (Var "Y"))),
       DefPred ("Universe", 1, andP (App (Const "ClassUniverse", v 1), App (Const "Set", v 1))),
       DefPred ("ClassUniverse", 1,
@@ -755,6 +762,7 @@ struct
     | definitionName (DefMemberTyped (c, _, _)) = "In_" ^ c
     | definitionName (DefClass (c, _)) = c
     | definitionName (DefOperator (c, _, _)) = c
+    | definitionName (DefType (c, _, _)) = c
 
   (* the head constant a definition defines, and its body (for the load-time checks of M1) *)
   fun definitionHead (DefPred (c, _, _)) = c
@@ -763,12 +771,14 @@ struct
     | definitionHead (DefMemberTyped (c, _, _)) = c
     | definitionHead (DefClass (c, _)) = c
     | definitionHead (DefOperator (c, _, _)) = c
+    | definitionHead (DefType (c, _, _)) = c
   fun definitionBody (DefPred (_, _, b)) = b
     | definitionBody (DefMember (_, _, b)) = b
     | definitionBody (DefPairMember (_, _, b)) = b
     | definitionBody (DefMemberTyped (_, _, b)) = b
     | definitionBody (DefClass (_, b)) = b
     | definitionBody (DefOperator (_, _, b)) = b
+    | definitionBody (DefType (_, _, b)) = b
   (* template parameter names a body may use free *)
   fun definitionParams (DefPred (_, n, _)) = List.tabulate (n, fn i => "%" ^ Int.toString (i + 1))
     | definitionParams (DefMember (_, n, _)) = "%0" :: List.tabulate (n, fn i => "%" ^ Int.toString (i + 1))
@@ -776,6 +786,7 @@ struct
     | definitionParams (DefMemberTyped (_, tys, _)) = "%0" :: List.tabulate (List.length tys, fn i => "%" ^ Int.toString (i + 1))
     | definitionParams (DefClass _) = []
     | definitionParams (DefOperator (_, n, _)) = List.tabulate (n, fn i => "%" ^ Int.toString (i + 1))
+    | definitionParams (DefType (_, tys, _)) = List.tabulate (List.length tys, fn i => "%" ^ Int.toString (i + 1))
 
   (* [WHY] #8193 (from #8155, docs/models/mktd2_model.tex, "Constants and registered
      definitions"): a membership rewrite  z in c(args) == body  is sound in the class model only
@@ -912,6 +923,11 @@ struct
         | (DefOperator (c, n, body), _) =>
             (case spine t of
                SOME (c', args) => if c' = c andalso List.length args = n then SOME (instantiate body (paramBinds args)) else NONE
+             | NONE => NONE)
+        | (DefType (c, tys, body), _) =>
+            (case spine t of
+               SOME (c', args) => if c' = c andalso List.length args = List.length tys
+                                  then SOME (instantiate body (paramBinds args)) else NONE
              | NONE => NONE)
         | (DefMemberTyped (c, tys, body), App (App (Const "In", z), opT)) =>
             (case spine opT of

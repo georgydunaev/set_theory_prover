@@ -397,8 +397,10 @@ val sFuncArrow = addws gRightwardsArrow; (*\226\134\146*)
 val sTypeArrow = sFuncArrow;
 (* MKTD1 ("for formulas"): leftarrow + rightarrow \226\134\144\226\134\146 (\longleftrightarrow / <-->) to be visually long in Unicode fonts *)
 val sIff      = addws (gLeftwardsArrow ^ gRightwardsArrow); (*\226\134\144\226\134\146*)
-(* MKTD2 ("for types"): short left-right arrow U+2194 (\leftrightarrow / <->) *)
-val sTypeIff  = addws gLeftRightArrow; (*\226\134\148*)
+(* MKTD2 ("for types"): the type former Iff A B, a pair (A -> B) x (B -> A) (DependentEval
+   definitionTable). Short left-right arrow U+2194 (\leftrightarrow / <->), unused by MKTD1
+   (operator 2026-12-08). *)
+val sTypeIff  = addws gLeftRightArrow;
 (* MKTD2 ("for types"): Unit type U+1D7D9 (\mathbf{1} / Unit) and Void type U+1D7D8 (\mathbf{0} / Void) *)
 val sUnitType = gMathDoubleStruckDigitOne;
 val sVoidType = gMathDoubleStruckDigitZero;

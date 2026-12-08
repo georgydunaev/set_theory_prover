@@ -80,7 +80,11 @@ struct
   (* Kuratowski encoding, retained only for explicit set-level calculations.
      The general class pair below is Dunaev-tagged and must not use this. *)
   fun OPair a b = UPair (UPair a a) (UPair a b)
-  fun Iff a b = And (Impl a b) (Impl b a)
+  (* A <--> B: the defined type Iff (DependentEval.definitionTable), i.e. (A -> B) x (B -> A) *)
+  fun Iff a b = App (App (Const "Iff", a), b)
+  (* [WHY] Iff is a type former on Prop. Two large types (e.g. strong Sigma over Class, M4) have
+     no Iff; their mutual implication is the explicit pair, written out by IffLarge. *)
+  fun IffLarge a b = And (Impl a b) (Impl b a)
   fun NatAdd (a: Term) (b: Term) : Term =
     NatRec (Lam ("_", TNat, TNat), b, Lam ("_", TNat, Lam ("ih", TNat, Succ (Var "ih"))), a)
   fun DefIff (lhs: Term) (rhs: Term) : Term =
@@ -159,6 +163,7 @@ struct
     ("omega", TClass),
     ("In", Pi ("_", TClass, Pi ("_", TClass, TProp))),
     ("Subset", Pi ("_", TClass, Pi ("_", TClass, TProp))),
+    ("Iff", Pi ("_", TProp, Pi ("_", TProp, TProp))),
     ("Set", Pi ("_", TClass, TProp)),
     ("Proper", Pi ("_", TClass, TProp)),
     ("Power", Pi ("_", TClass, TClass)),
@@ -217,8 +222,7 @@ struct
     ("Dom", Pi ("_", TClass, TClass)),
     ("Ran", Pi ("_", TClass, TClass)),
     ("IdMor", Pi ("_", TClass, TClass)),
-    ("axm_extensionality", Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
-                                                                                             (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "X")))))
+    ("axm_extensionality", Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (Iff (In (Var "z") (Var "X")) (In (Var "z") (Var "Y"))))
                                                                      (Eq (Var "X") (Var "Y"))))),
     ("pst_ind_intro", Forall "X" TClass (Impl (And (In EmptySet (Var "X"))
                                                   (Forall "y" TClass (Impl (In (Var "y") (Var "X"))
@@ -611,8 +615,7 @@ struct
   val def_21_is_set : TheoremRecord = {
     id = 21,
     name = "def_is_set",
-    statement = Forall "X" TClass (And (Impl (IsSet (Var "X")) (Exists "Y" TClass (In (Var "X") (Var "Y"))))
-                                       (Impl (Exists "Y" TClass (In (Var "X") (Var "Y"))) (IsSet (Var "X")))),
+    statement = Forall "X" TClass (Iff (IsSet (Var "X")) (Exists "Y" TClass (In (Var "X") (Var "Y")))),
     proofProgram =
       Lam ("X", TClass,
         DefIff (IsSet (Var "X")) (Exists "Y" TClass (In (Var "X") (Var "Y"))))
@@ -622,8 +625,7 @@ struct
   val def_22_is_proper : TheoremRecord = {
     id = 22,
     name = "def_is_proper",
-    statement = Forall "K" TClass (And (Impl (IsProper (Var "K")) (Impl (IsSet (Var "K")) (Const "False")))
-                                       (Impl (Impl (IsSet (Var "K")) (Const "False")) (IsProper (Var "K")))),
+    statement = Forall "K" TClass (Iff (IsProper (Var "K")) (Impl (IsSet (Var "K")) (Const "False"))),
     proofProgram =
       Lam ("K", TClass,
         DefIff (IsProper (Var "K")) (Impl (IsSet (Var "K")) (Const "False")))
@@ -633,8 +635,7 @@ struct
   val def_23_empty_set : TheoremRecord = {
     id = 23,
     name = "def_empty_set",
-    statement = Forall "X" TClass (And (Impl (Eq (Var "X") EmptySet) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False"))))
-                                       (Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False"))) (Eq (Var "X") EmptySet))),
+    statement = Forall "X" TClass (Iff (Eq (Var "X") EmptySet) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (Const "False")))),
     proofProgram =
       Lam ("X", TClass,
         Pair (
@@ -672,11 +673,7 @@ struct
   val def_24_universal_class : TheoremRecord = {
     id = 24,
     name = "def_universal_class",
-    statement = Forall "X" TClass (And (Impl (Eq (Var "X") UnivV) (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
-                                                                                           (Impl (IsSet (Var "z")) (In (Var "z") (Var "X"))))))
-                                       (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
-                                                                      (Impl (IsSet (Var "z")) (In (Var "z") (Var "X")))))
-                                             (Eq (Var "X") UnivV))),
+    statement = Forall "X" TClass (Iff (Eq (Var "X") UnivV) (Forall "z" TClass (Iff (In (Var "z") (Var "X")) (IsSet (Var "z"))))),
     proofProgram =
       Lam ("X", TClass,
         Pair (
@@ -709,8 +706,7 @@ struct
                         hSym),
                       Pair (Var "hzSet", TrueIntro))
                   end)))),
-          Lam ("hChar", Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (IsSet (Var "z")))
-                                               (Impl (IsSet (Var "z")) (In (Var "z") (Var "X")))),
+          Lam ("hChar", Forall "z" TClass (Iff (In (Var "z") (Var "X")) (IsSet (Var "z"))),
             App (App (App (Const "axm_extensionality", Var "X"), UnivV),
               Lam ("z", TClass,
                 Pair (Lam ("_a", In (Var "z") (Var "X"),
@@ -724,8 +720,7 @@ struct
   val def_25_subclass : TheoremRecord = {
     id = 25,
     name = "def_subclass",
-    statement = Forall "X" TClass (Forall "Y" TClass (And (Impl (Subset (Var "X") (Var "Y")) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))))
-                                                          (Impl (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))) (Subset (Var "X") (Var "Y"))))),
+    statement = Forall "X" TClass (Forall "Y" TClass (Iff (Subset (Var "X") (Var "Y")) (Forall "z" TClass (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))))),
     proofProgram =
       Lam ("X", TClass,
         Lam ("Y", TClass,
@@ -753,8 +748,7 @@ struct
   val axm_27_extensionality : TheoremRecord = {
     id = 27,
     name = "axm_extensionality",
-    statement = Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (And (Impl (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
-                                                                                   (Impl (In (Var "z") (Var "Y")) (In (Var "z") (Var "X")))))
+    statement = Forall "X" TClass (Forall "Y" TClass (Impl (Forall "z" TClass (Iff (In (Var "z") (Var "X")) (In (Var "z") (Var "Y"))))
                                                            (Eq (Var "X") (Var "Y")))),
     proofProgram = Const "axm_extensionality"
   }
@@ -787,8 +781,7 @@ struct
   val def_31_ord : TheoremRecord = {
     id = 31,
     name = "def_ord",
-    statement = Forall "A" TClass (And (Impl (Ord (Var "A")) (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))))
-                                       (Impl (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B"))))) (Ord (Var "A")))),
+    statement = Forall "A" TClass (Iff (Ord (Var "A")) (And (Trans (Var "A")) (Forall "B" TClass (Impl (In (Var "B") (Var "A")) (Trans (Var "B")))))),
     proofProgram =
       Lam ("A", TClass,
         DefIff (Ord (Var "A"))
@@ -985,8 +978,7 @@ struct
   val def_44_omega : TheoremRecord = {
     id = 44,
     name = "def_omega",
-    statement = Forall "x" TClass (And (Impl (In (Var "x") Omega) (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))))
-                                      (Impl (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q")))) (In (Var "x") Omega))),
+    statement = Forall "x" TClass (Iff (In (Var "x") Omega) (Forall "Q" TClass (Impl (Ind (Var "Q")) (In (Var "x") (Var "Q"))))),
     proofProgram =
       Lam ("x", TClass,
         DefIff (In (Var "x") Omega)
@@ -2345,20 +2337,11 @@ struct
             in
               Impl (Forall "u" TClass (
                       Forall "v" TClass (
-                        And (Impl (In (App (App (Const "DOPair", Var "u"), Var "v")) invR)
-                                  (In (App (App (Const "DOPair", Var "v"), Var "u")) (Var "R")))
-                            (Impl (In (App (App (Const "DOPair", Var "v"), Var "u")) (Var "R"))
-                                  (In (App (App (Const "DOPair", Var "u"), Var "v")) invR)))))
+                        Iff (In (App (App (Const "DOPair", Var "u"), Var "v")) invR) (In (App (App (Const "DOPair", Var "v"), Var "u")) (Var "R")))))
                    (Impl (Forall "u" TClass (
                             Forall "v" TClass (
-                              And (Impl (In (App (App (Const "DOPair", Var "u"), Var "v")) invInvR)
-                                        (In (App (App (Const "DOPair", Var "v"), Var "u")) invR))
-                                  (Impl (In (App (App (Const "DOPair", Var "v"), Var "u")) invR)
-                                        (In (App (App (Const "DOPair", Var "u"), Var "v")) invInvR)))))
-                         (And (Impl (In (App (App (Const "DOPair", Var "x"), Var "y")) (Var "R"))
-                                    (In (App (App (Const "DOPair", Var "x"), Var "y")) invInvR))
-                              (Impl (In (App (App (Const "DOPair", Var "x"), Var "y")) invInvR)
-                                    (In (App (App (Const "DOPair", Var "x"), Var "y")) (Var "R")))))
+                              Iff (In (App (App (Const "DOPair", Var "u"), Var "v")) invInvR) (In (App (App (Const "DOPair", Var "v"), Var "u")) invR))))
+                         (Iff (In (App (App (Const "DOPair", Var "x"), Var "y")) (Var "R")) (In (App (App (Const "DOPair", Var "x"), Var "y")) invInvR)))
             end))),
     proofProgram =
       Lam ("R", TClass,
@@ -2371,17 +2354,11 @@ struct
               Lam ("hInv1",
                 Forall "u" TClass (
                   Forall "v" TClass (
-                    And (Impl (In (App (App (Const "DOPair", Var "u"), Var "v")) invR)
-                              (In (App (App (Const "DOPair", Var "v"), Var "u")) (Var "R")))
-                        (Impl (In (App (App (Const "DOPair", Var "v"), Var "u")) (Var "R"))
-                              (In (App (App (Const "DOPair", Var "u"), Var "v")) invR)))),
+                    Iff (In (App (App (Const "DOPair", Var "u"), Var "v")) invR) (In (App (App (Const "DOPair", Var "v"), Var "u")) (Var "R")))),
                 Lam ("hInv2",
                   Forall "u" TClass (
                     Forall "v" TClass (
-                      And (Impl (In (App (App (Const "DOPair", Var "u"), Var "v")) invInvR)
-                                (In (App (App (Const "DOPair", Var "v"), Var "u")) invR))
-                          (Impl (In (App (App (Const "DOPair", Var "v"), Var "u")) invR)
-                                (In (App (App (Const "DOPair", Var "u"), Var "v")) invInvR)))),
+                      Iff (In (App (App (Const "DOPair", Var "u"), Var "v")) invInvR) (In (App (App (Const "DOPair", Var "v"), Var "u")) invR))),
                   Pair (
                     Lam ("hInR", In (App (App (Const "DOPair", Var "x"), Var "y")) (Var "R"),
                       App (Snd (App (App (Var "hInv2", Var "x"), Var "y")),
@@ -3189,16 +3166,16 @@ struct
     id = 251,
     name = "thm_forall_iff_split",
     statement =
-      Pi ("p1", Impl (TClass) (TProp), Pi ("p2", Impl (TClass) (TProp), Impl (Pi ("X", TClass, And (Impl (App (Var "p1", Var "X")) (App (Var "p2", Var "X"))) (Impl (App (Var "p2", Var "X")) (App (Var "p1", Var "X"))))) (And (Pi ("X", TClass, Impl (App (Var "p1", Var "X")) (App (Var "p2", Var "X")))) (Pi ("X", TClass, Impl (App (Var "p2", Var "X")) (App (Var "p1", Var "X"))))))),
+      Pi ("p1", Impl (TClass) (TProp), Pi ("p2", Impl (TClass) (TProp), Impl (Pi ("X", TClass, Iff (App (Var "p1", Var "X")) (App (Var "p2", Var "X")))) (And (Pi ("X", TClass, Impl (App (Var "p1", Var "X")) (App (Var "p2", Var "X")))) (Pi ("X", TClass, Impl (App (Var "p2", Var "X")) (App (Var "p1", Var "X"))))))),
     proofProgram =
-      Lam ("p1", Impl (TClass) (TProp), Lam ("p2", Impl (TClass) (TProp), Lam ("hIff", Pi ("X", TClass, And (Impl (App (Var "p1", Var "X")) (App (Var "p2", Var "X"))) (Impl (App (Var "p2", Var "X")) (App (Var "p1", Var "X")))), Pair (Lam ("X", TClass, Fst (App (Var "hIff", Var "X"))), Lam ("X", TClass, Snd (App (Var "hIff", Var "X")))))))
+      Lam ("p1", Impl (TClass) (TProp), Lam ("p2", Impl (TClass) (TProp), Lam ("hIff", Pi ("X", TClass, Iff (App (Var "p1", Var "X")) (App (Var "p2", Var "X"))), Pair (Lam ("X", TClass, Fst (App (Var "hIff", Var "X"))), Lam ("X", TClass, Snd (App (Var "hIff", Var "X")))))))
   }
 
   val thm_forall_iff_join : TheoremRecord = {
     id = 252,
     name = "thm_forall_iff_join",
     statement =
-      Pi ("p1", Impl (TClass) (TProp), Pi ("p2", Impl (TClass) (TProp), Impl (And (Pi ("X", TClass, Impl (App (Var "p1", Var "X")) (App (Var "p2", Var "X")))) (Pi ("X", TClass, Impl (App (Var "p2", Var "X")) (App (Var "p1", Var "X"))))) (Pi ("X", TClass, And (Impl (App (Var "p1", Var "X")) (App (Var "p2", Var "X"))) (Impl (App (Var "p2", Var "X")) (App (Var "p1", Var "X"))))))),
+      Pi ("p1", Impl (TClass) (TProp), Pi ("p2", Impl (TClass) (TProp), Impl (And (Pi ("X", TClass, Impl (App (Var "p1", Var "X")) (App (Var "p2", Var "X")))) (Pi ("X", TClass, Impl (App (Var "p2", Var "X")) (App (Var "p1", Var "X"))))) (Pi ("X", TClass, Iff (App (Var "p1", Var "X")) (App (Var "p2", Var "X")))))),
     proofProgram =
       Lam ("p1", Impl (TClass) (TProp), Lam ("p2", Impl (TClass) (TProp), Lam ("hConj", And (Pi ("X", TClass, Impl (App (Var "p1", Var "X")) (App (Var "p2", Var "X")))) (Pi ("X", TClass, Impl (App (Var "p2", Var "X")) (App (Var "p1", Var "X")))), Lam ("X", TClass, Pair (App (Fst (Var "hConj"), Var "X"), App (Snd (Var "hConj"), Var "X"))))))
   }
@@ -4032,7 +4009,7 @@ struct
                 And (In (Var "x") domB)
                     (In (Var "y") (App (App (Const "ValOf", Var "B"), Var "x")))))
         in
-          Iff classMemSigma depSumType
+          IffLarge classMemSigma depSumType
         end),
     proofProgram =
       Lam ("B", TClass,
@@ -5696,7 +5673,8 @@ struct
                     String.concatWith "; " (List.map (fn (n, m) => n ^ ": " ^ m) bad))
 
   (* Mandatory load-time check of the registered definitions (#8096 step 2): with every
-     parameter (and the member) a class, each body must be a proposition. *)
+     parameter (and the member) a class, or of its listed type (DefMemberTyped, DefType), each
+     body must be a proposition. *)
   val _ =
     List.app (fn d =>
       let
@@ -5711,6 +5689,7 @@ struct
               (b, ("%0", TClass) :: ListPair.zip (params (List.length tys), tys))
           | DependentEval.DefClass (_, b) => (b, [])
           | DependentEval.DefOperator (_, n, b) => (b, classes (params n))
+          | DependentEval.DefType (_, tys, b) => (b, ListPair.zip (params (List.length tys), tys))
         val ctx = pctx @ globalTheoremContext
       in
         (case d of
