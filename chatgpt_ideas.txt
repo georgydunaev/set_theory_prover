@@ -1,0 +1,1320 @@
+# **Research and development proposal for Obelisk Proof Assistant**
+
+The most promising direction is to develop Obelisk from a collection of formalized logical and set-theoretic results into a substantial library of mathematical theories, with particular emphasis on **set theory, ordinal theory, cardinal arithmetic, order theory, and the foundations of mathematics**.
+
+I would approach the project along two parallel tracks:
+
+1. **Mathematical development:** add nontrivial theorems that form coherent groups, rather than isolated results.
+2. **Model development and documentation:** make the models more mathematically meaningful, easier to understand, easier to compare, and more useful as a foundation for further formalization.
+
+An important principle: a theorem should be selected not merely because it is famous, but because its formalization creates useful infrastructure for proving subsequent theorems.
+
+## **1. What the current library already contains**
+
+I inspected both outlines, the generated MKTD2 library, the introductory material, and the two model articles.
+
+There are several important characteristics of the current project:
+
+- MKTD1 is a classical sequent-calculus implementation of Morse–Kelley class theory, with global choice and Tarski's axiom of universes.
+- MKTD2 is a dependent type theory with propositions as types, dependent products and sums, identity types, natural numbers, and a class-theoretic library.
+- Both systems have mechanically checked theorem libraries, but they are separate formal systems.
+- MKTD1 already has infrastructure for transfinite recursion, the von Neumann hierarchy, class functions, dependent sums and products, and Tarski universes.
+- MKTD2 has a particularly interesting development around Cantor's theorem, Knaster–Tarski, ordinals, dependent types, and the Dunaev ordered pair.
+
+Sources: [MKTD1 outline](https://obeliskproofassistant.github.io/generated/MKTD1/outline_mktd1.html?utm_source=chatgpt.com), [MKTD2 outline](https://obeliskproofassistant.github.io/generated/MKTD2/outline_mktd2.html?utm_source=chatgpt.com), [MKTD2 library](https://obeliskproofassistant.github.io/generated/MKTD2/nbg_library.html?utm_source=chatgpt.com).
+
+The MKTD2 library currently reports 203 mechanically type-checked records, including 178 derived theorems, 18 conservative definitions and 7 irreducible MK/NBG axioms. This is the count reported by the generated library, not an independent verification of the entire checker.
+
+### **1.1. The most important existing mathematical infrastructure**
+
+| Area         | Existing development                                          | Opportunity                                       |
+| ------------ | ------------------------------------------------------------- | ------------------------------------------------- |
+| Set theory   | Comprehension, power sets, unions, extensionality, regularity | Develop deeper structural results                 |
+| Ordinals     | Ordinal classes, induction, limit ordinals                    | Ordinal arithmetic and normal functions           |
+| Recursion    | Transfinite recursion and uniqueness                          | Recursive definitions and fixed-point results     |
+| Hierarchy    | Von Neumann hierarchy and rank                                | Cumulative hierarchy and reflection               |
+| Cardinals    | Cardinality, cardinal comparison, Cantor theorem              | Cardinal arithmetic and cofinality                |
+| Universes    | Tarski universes and closure properties                       | Categorical and model-theoretic applications      |
+| Functions    | Class functions, dependent products and sums                  | Bijections, isomorphisms and universal properties |
+| Order theory | Knaster–Tarski theorem                                        | Well-orders, lattices and fixed points            |
+
+The particularly interesting point is that the infrastructure is already considerably more advanced than the introductory portion of the outline suggests.
+
+For example, the MKTD1 outline contains transfinite recursion and uniqueness (3.92–3.98), while MKTD2 contains a derived Knaster–Tarski result (NBG-112).
+
+I would exploit these results instead of spending too much time adding more elementary set identities.
+
+# **2. Mathematical theorems worth adding**
+
+I suggest organizing the additions into seven coherent research packages.
+
+The theorem statements below are mathematical specifications, not claims that the current kernel can already prove them. Some require auxiliary definitions or strengthening of the existing infrastructure.
+
+## **Package A. Ordinal arithmetic and normal functions**
+
+
+
+Highest priority
+
+Good use of existing infrastructure
+
+
+
+[Infinity (Stanford Encyclopedia of Philosophy)](https://images.openai.com/static-rsc-4/DoceKfIXem4KO0xr7nlzVKkUbq_-kBwHdCTEdF1pjWx0FFHGWa7jD4YiRp1s3RdeqatO50Y-q6unddJ333E8015c5PAFtr_tUcD2z_enmxQExnTAfpHQawoeQVPCpOsVPlUY3S-y7591FpDvl1xdFa30jX9a4skFH6fKc-_RrXM?purpose=inline)
+
+[Set Theory | Internet Encyclopedia of Philosophy](https://images.openai.com/static-rsc-4/r36SVcUrJ52DJmjaf7h7r1zJcxuxOLFFgT0z-TE_z631Hv31oVpx-SDuMn2pUv4D5IOHhlFeSSNBBE4yxE4aO9HgmgkDPb8DeYEOi5xmA6j6Txjkv9km3sKBVCS3IdfCO2TfQyvEZbakm2-F7MDV-2Nps-4PwxJMg8sn-kfqMTw?purpose=inline)
+
+6
+
+This is probably the most natural next step. There is already an ordinal foundation and transfinite recursion machinery.
+
+I would add:
+
+**A1. Existence and uniqueness of ordinal addition**
+
+For every ordinal \\(\alpha\\), define addition by transfinite recursion:
+
+\\[ \begin{aligned} \alpha+0 &= \alpha,\\\ \alpha+(\beta+1)&=(\alpha+\beta)+1,\\\ \alpha+\lambda&=\sup\_{\beta<\lambda}(\alpha+\beta). \end{aligned} \\]
+
+Prove that this operation is uniquely defined on the class of ordinals.
+
+**A2. Existence and uniqueness of ordinal multiplication**
+
+\\[ \begin{aligned} \alpha\cdot 0 &=0,\\\ \alpha\cdot(\beta+1)&=\alpha\cdot\beta+\alpha,\\\ \alpha\cdot\lambda&=\sup\_{\beta<\lambda}\alpha\cdot\beta. \end{aligned} \\]
+
+**A3. Existence and uniqueness of ordinal exponentiation**
+
+\\[ \begin{aligned} \alpha^0&=1,\\\ \alpha^{\beta+1}&=\alpha^\beta\cdot\alpha,\\\ \alpha^\lambda&=\sup\_{\beta<\lambda}\alpha^\beta. \end{aligned} \\]
+
+**A4. Associativity of ordinal addition**
+
+\\[ (\alpha+\beta)+\gamma =\alpha+(\beta+\gamma). \\]
+
+**A5. Associativity of ordinal multiplication**
+
+\\[ (\alpha\cdot\beta)\cdot\gamma =\alpha\cdot(\beta\cdot\gamma). \\]
+
+**A6. Distributivity of ordinal multiplication over addition on the right**
+
+\\[ \alpha\cdot(\beta+\gamma) =\alpha\cdot\beta+\alpha\cdot\gamma. \\]
+
+Be careful: ordinal arithmetic is not commutative. The theorem
+
+\\[ (\alpha+\beta)\neq(\beta+\alpha) \\]
+
+is not universally true as an equality, and the library should include explicit counterexamples to commutativity.
+
+**A7. Cantor normal form**
+
+Every nonzero ordinal has a unique representation
+
+\\[ \alpha = \omega^{\beta_1}c_1+\cdots+ \omega^{\beta_n}c_n, \\]
+
+where
+
+\\[ \beta_1>\cdots>\beta_n,\qquad 0\<c_i<\omega. \\]
+
+This is a particularly valuable milestone because it brings together recursion, ordinal arithmetic, uniqueness, and well-founded induction.
+
+**A8. Fixed-point theorem for normal functions**
+
+A normal function \\(f:\mathrm{On}\to\mathrm{On}\\) is strictly increasing and continuous at limit ordinals.
+
+Prove that every normal function has arbitrarily large fixed points:
+
+\\[ \forall\alpha\in\mathrm{On}\\; \exists\beta\geq\alpha,\quad f(\beta)=\beta. \\]
+
+This is a substantial theorem with applications to the study of ordinal hierarchies.
+
+*Suggested namespace:* `OrdinalArithmetic`, with entries such as `thm_ord_add_exists_unique`, `thm_ord_mul_assoc`, and `thm_normal_function_fixed_points`.
+
+## **Package B. Cardinal arithmetic and cofinality**
+
+Highest priority
+
+The existing cardinality infrastructure and Cantor theorem make this a very attractive development.
+
+[【集合】8 集合の濃度～可算無限と非可算無限～｜すうじょうさん](https://images.openai.com/static-rsc-4/NQWLnLGUNWQvkg1vU95p8f3lYN_Rbhvn2N9lxSK66FjnU8eYHesTRFUEDuM4Hte3_LHQwkqOdb1CFQ1LeNQr0VYjyO9Q7M6uRnwEZC_hKgVGeTc7GZJV9gfXOxOI39jCtjhw3-925TK5gFiQGOVt_SMCSHB1-uvjEcyU4k4WqfM?purpose=inline)
+
+[note.com](https://note.com/suujyou3/n/n3fbae3e97431?utm_source=chatgpt.com)
+
+**B1. Cantor's theorem in its general form**
+
+\\[ |X|<|\mathcal P(X)|. \\]
+
+The existing MKTD2 library already includes `thm_cantor_no_surjection_power`. The next step is to connect it explicitly to the cardinal ordering and cardinality definitions.
+
+**B2. Cantor–Bernstein–Schröder theorem**
+
+If there are injections
+
+\\[ f:A\hookrightarrow B,\qquad g:B\hookrightarrow A, \\]
+
+then there exists a bijection
+
+\\[ h:A\longrightarrow B. \\]
+
+This should be one of the first major new results. It establishes a useful bridge between the existing injection-based cardinal comparison and actual bijections.
+
+**B3. Cardinal arithmetic of finite and infinite sets**
+
+Develop:
+
+\\[ \kappa+\lambda=\max(\kappa,\lambda), \\]
+
+\\[ \kappa\cdot\lambda=\max(\kappa,\lambda), \\]
+
+for infinite cardinals \\(\kappa,\lambda\\), under the appropriate choice assumptions.
+
+**B4. König's theorem**
+
+For every family of cardinals \\((\kappa_i)\_{i\in I}\\),
+
+\\[ \sum\_{i\in I}\kappa_i < \prod\_{i\in I}\kappa_i^+ \\]
+
+provided the index set and cardinal assumptions are formulated correctly.
+
+This is a particularly worthwhile advanced theorem because it involves cardinal arithmetic, families, and choice.
+
+**B5. Cofinality**
+
+Introduce the cofinality of an ordinal:
+
+\\[ \operatorname{cf}(\alpha) = \min\\{\operatorname{otp}(C): C\subseteq\alpha,\ C\text{ cofinal}\\}. \\]
+
+Then prove:
+
+- Every infinite limit ordinal has infinite cofinality.
+- The cofinality of an ordinal is a regular cardinal.
+- A successor cardinal is regular under the appropriate hypotheses?
+
+The last statement should explicitly be excluded: successor cardinals need not be regular in general. Instead, prove regularity of successor cardinals under an additional GCH-like assumption, or develop the precise regular/singular distinction.
+
+**B6. Singular cardinal theorem infrastructure**
+
+Define regular and singular cardinals and prove the basic dichotomy:
+
+\\[ \operatorname{cf}(\kappa)=\kappa \quad\text{or}\quad \operatorname{cf}(\kappa)<\kappa. \\]
+
+This opens the way to much deeper cardinal arithmetic.
+
+## **Package C. Well-founded relations and recursion**
+
+This is arguably the most useful infrastructure package for the whole project.
+
+**C1. Well-founded induction**
+
+For a relation \\(R\\) on a class \\(A\\), define well-foundedness and prove:
+
+\\[ \left[ \forall x\in A,\\; \left( \forall y\in A,\ yRx\Rightarrow P(y) \right) \Rightarrow P(x) \right] \Rightarrow \forall x\in A,\ P(x). \\]
+
+**C2. Well-founded recursion theorem**
+
+Given a well-founded relation \\(R\\) and a functional recursion rule \\(G\\), there exists a unique function \\(F\\) satisfying
+
+\\[ F(x)=G(x,F\restriction R^{-1}[\\{x\\}]). \\]
+
+The exact predecessor notation should be defined in the library.
+
+**C3. Mostowski collapse theorem**
+
+Every well-founded extensional relation on a set is isomorphic to membership on a transitive set.
+
+More explicitly, if \\(R\\) is well-founded and extensional on \\(A\\), then there exists a unique transitive set \\(M\\) and an isomorphism
+
+\\[ \pi:(A,R)\longrightarrow(M,\in). \\]
+
+This would be an excellent flagship theorem.
+
+**C4. Uniqueness of the Mostowski collapse**
+
+Two transitive collapses of the same well-founded extensional relation must coincide.
+
+**C5. Rank theorem**
+
+Prove that every set has a unique ordinal rank:
+
+\\[ \operatorname{rank}(x) = \sup\\{\operatorname{rank}(y)+1:y\in x\\}. \\]
+
+This directly extends the existing set-rank and von Neumann hierarchy development.
+
+## **Package D. The von Neumann hierarchy and reflection**
+
+The existing library already contains significant results concerning the hierarchy and Tarski universes.
+
+I would make this a distinct mathematical chapter.
+
+**D1. Hierarchy monotonicity**
+
+\\[ \alpha\leq\beta \Rightarrow V\_\alpha\subseteq V\_\beta. \\]
+
+**D2. Hierarchy union**
+
+\\[ V\_\lambda=\bigcup\_{\alpha<\lambda}V\_\alpha \\]
+
+for every nonzero limit ordinal \\(\lambda\\).
+
+**D3. Every set belongs to some hierarchy stage**
+
+\\[ \forall x\in V\\;\exists\alpha\in\mathrm{On}, \quad x\in V\_\alpha. \\]
+
+**D4. Transitive closure theorem**
+
+Every set is contained in a least transitive set.
+
+**D5. Reflection theorem**
+
+For any finite collection of formulas \\(\Phi\\), there exist arbitrarily large ordinals \\(\alpha\\) such that
+
+\\[ (V\_\alpha,\in)\models\varphi \iff (V,\in)\models\varphi \\]
+
+for all \\(\varphi\in\Phi\\), with the usual precise interpretation of satisfaction in the chosen set-theoretic language.
+
+This is a major milestone. It is also a good reason to develop a dedicated formal language for satisfaction and elementary substructures.
+
+## **Package E. Order theory and lattice theory**
+
+[File:Hasse diagram of powerset of 3.png - Wikimedia Commons](https://images.openai.com/static-rsc-4/P2sevklQdH2KebgtGCY8G3GKmBTqUJqaeVhP8Qa6nrYcLkwmf9EWAd3nNgDSGu6DEzTzdCCnXXZiwC4wRpapV5L4bih_mYPUQs6DJYzmnyWHzPB-dQAfM_yjJU73X7frx2nhcus9NjTop53itzkBWNs6VHoYsHY-H0XY3IwFEms?purpose=inline)
+
+[commons.wikimedia.org](https://commons.wikimedia.org/wiki/File%3AHasse_diagram_of_powerset_of_3.png?utm_source=chatgpt.com)
+
+The presence of Knaster–Tarski makes this especially attractive.
+
+**E1. Every well-ordered set is order-isomorphic to a unique ordinal.**
+
+**E2. Every nonempty subset of a well-ordered set has a least element.**
+
+**E3. Every monotone self-map of a complete lattice has a least fixed point.**
+
+The last result should be developed as a full lattice-theoretic version of the existing Knaster–Tarski theorem.
+
+**E4. The fixed points of a monotone map form a complete lattice.**
+
+**E5. The intersection of complete sublattices is a complete sublattice**, subject to the appropriate nonempty and ambient-lattice assumptions.
+
+**E6. Every set-sized chain in a complete lattice has a supremum and an infimum.**
+
+**E7. Zorn's lemma.**
+
+\\[ \text{Every nonempty partially ordered set in which every chain has an upper bound} \\]
+
+has a maximal element.
+
+This should be formalized together with the equivalence between Zorn's lemma, the well-ordering theorem, and the axiom of choice, with the appropriate foundational assumptions made explicit.
+
+## **Package F. Category theory**
+
+This would make Obelisk interesting to mathematicians outside set theory.
+
+The project already advertises a Yoneda-lemma monograph, so I would connect the formal library to that work rather than create an unrelated category-theory development.
+
+Recommended results:
+
+1. Definition and uniqueness of products and coproducts.
+2. Existence and uniqueness of terminal objects and initial objects.
+3. Equalizers and coequalizers.
+4. Monomorphism and epimorphism characterizations.
+5. The first isomorphism theorem for categories.
+6. Functor composition and identity functors.
+7. Natural transformations and their composition.
+8. Yoneda lemma.
+9. Full and faithful functor properties.
+10. Equivalence of categories.
+
+**The flagship theorem should be Yoneda's lemma:**
+
+\\[ \operatorname{Nat}(\operatorname{Hom}(A,-),F) \cong F(A). \\]
+
+This is an excellent test of the dependent products, functions, and universe infrastructure.
+
+## **Package G. Mathematical logic and metatheory**
+
+This is important because the proof assistant itself is one of the project's central mathematical objects.
+
+I recommend:
+
+- Substitution lemma for formulas and terms.
+- Weakening and strengthening theorems.
+- Cut elimination, where applicable to the chosen calculus.
+- Consistency of the logical fragment.
+- Soundness of each inference rule.
+- Completeness results with precisely specified theories and semantics.
+- Normalization and subject reduction for MKTD2.
+- Conservativity of definitional extensions.
+- Independence of selected axioms, where appropriate.
+
+These results are more directly relevant to the reliability of Obelisk than many additional ordinary mathematical theorems.
+
+# **3. My recommended order of mathematical development**
+
+I would not attempt all seven packages simultaneously.
+
+**Recommended first-year mathematical roadmap**
+
+1. **Phase 1 — Ordinal arithmetic**
+
+   Addition, multiplication, exponentiation, their algebraic laws, and normal functions.
+
+   First flagship package
+2. **Phase 2 — Well-founded recursion**
+
+   Well-founded relations, induction, recursion, rank and Mostowski collapse.
+3. **Phase 3 — Cardinal arithmetic**
+
+   Cantor–Bernstein, cardinal sums/products, cofinality and König's theorem.
+4. **Phase 4 — Hierarchy and reflection**
+
+   Hierarchy properties, transitive closure, reflection and elementary substructures.
+5. **Phase 5 — Lattice theory**
+
+   Complete lattices, fixed-point theorems, Zorn's lemma and choice equivalences.
+6. **Phase 6 — Category theory**
+
+   Categories, functors, natural transformations and Yoneda.
+
+The first three phases are the strongest candidates for immediate formalization because they build on existing infrastructure and produce useful results for subsequent work.
+
+# **4. How I would improve MKTD1 and MKTD2 themselves**
+
+I think this is at least as important as adding the mathematical theorems.
+
+The project has an interesting architecture: two different proof systems formalize related foundations. This creates an opportunity to use one system as a cross-check on the other.
+
+However, I would avoid treating their current theorem counts as a measure of mathematical maturity. A library with 200 carefully selected structural theorems can be more valuable than one with 2,000 elementary derivations.
+
+## **4.1. MKTD1: improvements**
+
+MKTD1 is currently the more natural place to develop classical set theory.
+
+I would concentrate on the following.
+
+### **Improvement 1: Make transfinite recursion a reusable general-purpose interface**
+
+The existing entries 3.92–3.98 already establish substantial transfinite recursion infrastructure.
+
+But mathematical users should not need to reconstruct the recursion argument every time they define an ordinal operation.
+
+I recommend introducing a standard interface:
+
+- `TransfiniteRecursion.exists`
+- `TransfiniteRecursion.unique`
+- `TransfiniteRecursion.equation_zero`
+- `TransfiniteRecursion.equation_successor`
+- `TransfiniteRecursion.equation_limit`
+- `TransfiniteRecursion.restrict`
+- `TransfiniteRecursion.extensionality`
+
+The exact names are suggestions.
+
+Then define ordinal addition, multiplication, exponentiation, rank and normal-function iteration using this interface.
+
+**Acceptance criterion:** a new recursive operation should require only its recursion functional and its domain conditions, not another independently developed proof of recursion existence and uniqueness.
+
+### **Improvement 2: Develop a proper ordinal library**
+
+Introduce a systematic collection of definitions:
+
+| Definition             | Suggested name        |
+| ---------------------- | --------------------- |
+| Ordinal successor      | `def_ord_succ`        |
+| Ordinal addition       | `def_ord_add`         |
+| Ordinal multiplication | `def_ord_mul`         |
+| Ordinal exponentiation | `def_ord_exp`         |
+| Ordinal supremum       | `def_ord_sup`         |
+| Normal function        | `def_normal_function` |
+| Fixed point            | `def_ord_fixed_point` |
+| Cofinality             | `def_cofinality`      |
+
+Use separate theorem groups for existence, uniqueness, algebraic properties and applications.
+
+Avoid putting all ordinal arithmetic into a single large file.
+
+### **Improvement 3: Make cardinality theory more systematic**
+
+The current cardinal comparison is based on injections. This is a good starting point.
+
+I would introduce a separate theory of:
+
+- Injections and surjections.
+- Bijections and equipotence.
+- Equivalence relations.
+- Quotient classes and quotient sets.
+- Cardinal representatives.
+- Cardinal addition and multiplication.
+- Cofinality and regularity.
+
+The Cantor–Bernstein theorem should be a major early target.
+
+One important design decision: distinguish cardinal comparison, cardinal equality and ordinal comparison throughout the formal statements. This will prevent accidental reliance on a particular representation of cardinals.
+
+### **Improvement 4: Introduce general well-founded relations**
+
+The current recursion machinery is ordinal-oriented.
+
+It would be much more powerful if it were generalized to arbitrary well-founded relations.
+
+This would enable:
+
+- Mostowski collapse.
+- Recursive definitions on trees.
+- Structural recursion.
+- Well-founded induction.
+- Rank functions.
+- Recursive constructions in category theory.
+
+I would regard this as a foundational infrastructure improvement, not merely another theorem package.
+
+## **4.2. MKTD2: improvements**
+
+MKTD2 has a different purpose. It is not simply another implementation of the same proof language: it is a dependent type theory with proofs represented by terms.
+
+Its development should emphasize the advantages of that approach.
+
+### **Improvement 1: Develop a proper library of reusable abstractions**
+
+The existing dependent products and sums are a good beginning.
+
+I would systematically introduce:
+
+1. Generic functions and function composition.
+2. Injective, surjective and bijective functions.
+3. Equivalences and inverse functions.
+4. Relations and their properties.
+5. Orders and partial orders.
+6. Well-founded relations.
+7. Inductive families.
+8. Complete lattices.
+
+The goal is to make the formalization of a new theorem resemble its mathematical proof, rather than a sequence of low-level encodings.
+
+### **Improvement 2: Establish precise correspondence between dependent products and set-theoretic function spaces**
+
+There is an important issue already documented in the MKTD2 model article.
+
+The pointwise dependent-product construction and the graph-based dependent product are not interchangeable. In particular, their behavior differs for an empty domain.
+
+The article already discusses the distinction and the introduction of `PiGraph`.
+
+I would make this a priority:
+
+- Define a single canonical graph-based product.
+- Prove introduction, elimination and extensionality.
+- Prove its equivalence with the corresponding MKTD1 construction.
+- Document the empty-domain case explicitly.
+- Use this canonical construction in all future bridges.
+
+This is a good example of an issue where a carefully designed abstraction will prevent many future problems.
+
+### **Improvement 3: Develop an explicit equivalence library**
+
+Introduce a reusable notion of equivalence:
+
+\\[ A\simeq B \\]
+
+with:
+
+- Identity equivalence.
+- Symmetry.
+- Transitivity.
+- Composition.
+- Equivalence of dependent products.
+- Equivalence of dependent sums.
+- Preservation of cardinality.
+
+This would make the dependent type theory much more expressive.
+
+### **Improvement 4: Connect natural numbers with the set-theoretic ordinal&#x20;**\\(\omega\\)
+
+The MKTD2 article explicitly notes that primitive `Nat` has not been identified with the set-theoretic class \\(\omega\\).
+
+I would make this an independent project.
+
+Prove an isomorphism between:
+
+- The primitive natural number type.
+- The set-theoretic natural numbers represented by finite von Neumann ordinals.
+
+This would be valuable for arithmetic, recursion and the interaction between the computational and set-theoretic parts of the system.
+
+### **Improvement 5: Improve the relationship between the library and the kernel**
+
+The MKTD2 library already distinguishes axioms, definitions and derived theorems. That is a good practice.
+
+I would go further and require each theorem to carry machine-readable dependency information:
+
+- Definitions used.
+- Axioms used.
+- Previously established theorems used.
+- Whether the proof is a direct proof term or a bridge-generated proof.
+- Whether any unchecked postulate occurs in its dependency closure.
+
+This would make the library much more useful for foundational research.
+
+# **5. A particularly valuable project: a common MKTD1–MKTD2 mathematical library**
+
+I think this should become one of the central architectural goals.
+
+Currently, the two systems have separate proof representations. MKTD1 uses derivations in a classical sequent calculus; MKTD2 uses terms in dependent type theory.
+
+I would not try to force them to use the same proof language.
+
+Instead, introduce a third layer: a common mathematical specification.
+
+**Proposed architecture**
+
+## **Common mathematical specifications**
+
+Definitions · theorem statements · assumptions · dependencies
+
+System 1
+
+**MKTD1**
+
+Classical sequent calculus
+
+Kernel checked
+
+Derivations
+
+System 2
+
+**MKTD2**
+
+Dependent type theory
+
+Kernel checked
+
+Proof terms
+
+**Comparison and correspondence layer**
+
+Statement translation · axiom mapping · proof correspondence · discrepancy reports
+
+For every common theorem, the system should record:
+
+1. Its mathematical statement.
+2. Its MKTD1 formalization.
+3. Its MKTD2 formalization.
+4. The assumptions needed in each system.
+5. Whether both proofs have been checked.
+6. Whether a formal translation between the statements has been verified.
+
+For example, consider Cantor–Bernstein.
+
+The two systems should independently prove the theorem, and the common specification should ensure that they are actually proving equivalent statements.
+
+This is stronger than merely having two entries with similar names.
+
+### **Important additional feature: discrepancy detection**
+
+Suppose MKTD1 proves a theorem under assumptions \\(A,B,C\\), while MKTD2 proves a superficially similar theorem under assumptions \\(A,B\\).
+
+The comparison layer should flag the discrepancy.
+
+This could expose:
+
+- Hidden use of global choice.
+- Differences between set functions and class functions.
+- Different treatments of empty domains.
+- Differences in equality and extensionality.
+- Different universe restrictions.
+
+I would make this functionality a major research objective.
+
+# **6. Improving the model articles**
+
+I read both model articles, not just their abstracts. They contain much more important material than a conventional introduction to a proof assistant.
+
+In particular, they attempt to specify the actual reference calculi and describe where the executable implementations differ from those specifications.
+
+That is exactly the right kind of documentation for a foundational project.
+
+However, I would make the articles more systematic and easier for an independent mathematician to audit.
+
+## **6.1. MKTD1 model article**
+
+Current article: [MKTD1: the reference calculus and its semantics](https://obeliskproofassistant.github.io/articles/mktd1_model.pdf?utm_source=chatgpt.com).
+
+The article describes a relative consistency argument for the calculus with restriction R, assuming ZFC with an inaccessible limit of inaccessible cardinals.
+
+It also identifies unresolved correspondence questions concerning the SML kernel.
+
+I would reorganize the article around five main objectives.
+
+### **A. Separate the mathematical calculus from the implementation**
+
+Create three clearly distinguished layers:
+
+| Layer                     | Contents                                                      |
+| ------------------------- | ------------------------------------------------------------- |
+| Reference calculus        | Formal syntax, sorts, rules and axioms                        |
+| Mathematical model        | Structures, valuations and semantic interpretation            |
+| Executable implementation | SML checker, kernel operations and actual acceptance behavior |
+
+Every definition and theorem should be tagged with its layer.
+
+This is particularly important for reflection, quotation and evaluation.
+
+### **B. Make the relative consistency argument more explicit**
+
+The current article should be supplemented by a dedicated section explaining:
+
+1. The exact assumptions on the background ZFC model.
+2. The construction of the class domain.
+3. The interpretation of the primitive symbols.
+4. The interpretation of the typed quantifiers.
+5. The treatment of choice.
+6. The interpretation of reflection.
+7. The proof that every axiom is satisfied.
+8. The proof that every inference rule preserves truth.
+
+I would add an explicit table:
+
+| Rule or axiom    | Semantic justification      | Status         |
+| ---------------- | --------------------------- | -------------- |
+| Comprehension    | Class construction          | Proved         |
+| Extensionality   | Membership semantics        | Proved         |
+| Global choice    | Choice function             | Proved         |
+| Tarski universes | Universe construction       | Proved         |
+| Quotation        | Syntax interpretation       | Proved under R |
+| Evaluation       | Structural interpretation   | Restricted     |
+| Holds            | Derivability interpretation | Restricted     |
+
+The statuses must be supported by actual arguments, not simply assigned editorially.
+
+### **C. Make restriction R a standalone mathematical object**
+
+Restriction R is central to the semantics.
+
+I would give it its own formal definition, followed by:
+
+- Closure under substitution.
+- Closure under quotation.
+- Closure under admissible antiquotation.
+- Preservation under evaluation.
+- Compatibility with contexts.
+- Compatibility with inference rules.
+
+This would make it much easier to understand exactly which fragment has been justified.
+
+### **D. Add a machine-readable correspondence table**
+
+For every implemented kernel rule, include:
+
+- Rule name.
+- Reference-calculus rule.
+- SML implementation location.
+- Side conditions.
+- Semantic soundness lemma.
+- Test case.
+- Remaining proof obligation.
+
+This is much more useful than a general statement that the implementation corresponds to the calculus.
+
+### **E. Make the relative consistency result a central theorem**
+
+The main result should be stated in a prominent theorem environment.
+
+It should clearly distinguish:
+
+- Consistency of the mathematical reference calculus.
+- Soundness of the implementation specification.
+- Correspondence between the SML implementation and the specification.
+
+These are different claims and should never be conflated.
+
+## **6.2. MKTD2 model article**
+
+Current article: [MKTD2: the reference calculus and its semantics](https://obeliskproofassistant.github.io/articles/mktd2_model.pdf?utm_source=chatgpt.com).
+
+This article is especially interesting because it openly records implementation differences and unresolved metatheoretical questions.
+
+I would turn its implementation-difference section into an actual verification roadmap.
+
+The article currently identifies important open obligations involving reduction preservation, the trusted definition table, source-to-target elaboration fidelity, and canonicity.
+
+I recommend the following.
+
+### **A. Subject reduction**
+
+The desired theorem is:
+
+\\[ \Gamma\vdash t:A \quad\land\quad t\longrightarrow t' \quad\Rightarrow\quad \Gamma\vdash t':A. \\]
+
+Prove this for every reduction rule and every relevant evaluation context.
+
+Deliverables:
+
+- Substitution lemma.
+- Weakening lemma.
+- Context preservation.
+- Beta-reduction preservation.
+- Let-reduction preservation.
+- Projection-reduction preservation.
+- Natural-number recursion preservation.
+- List, sum and tree eliminator preservation.
+- Transport preservation.
+
+Each reduction rule should have an individual proof obligation.
+
+### **B. Conversion correctness**
+
+The checker uses fuel-bounded conversion and normalization.
+
+I would formalize the distinction between:
+
+1. A successful conversion.
+2. An unsuccessful conversion.
+3. Exhaustion of the computational budget.
+
+Exhaustion must remain a resource failure, not a mathematical inequality.
+
+Then establish:
+
+\\[ t\equiv u \Rightarrow \text{the checker accepts their conversion} \\]
+
+for the precisely specified class of conversions covered by the theorem.
+
+Do not claim completeness of conversion unless it is actually proved.
+
+### **C. Definition-table integrity**
+
+The model article already explains that the definition table remains in trusted source code.
+
+I would reduce this trusted component by introducing an independently checked definition registry.
+
+For each definition:
+
+- Check its type.
+- Check free-variable conditions.
+- Check that it is nonrecursive.
+- Check that its dependencies are declared.
+- Check that unfolding terminates.
+- Record its axiom footprint.
+
+The goal should be to minimize the amount of mathematical information that has to be trusted merely because it is embedded in the implementation.
+
+### **D. Elaboration fidelity**
+
+The `.nbg` front end elaborates high-level proofs into kernel terms.
+
+The key theorem should be:
+
+\\[ \text{NBGCompiler accepts }(s,p) \Rightarrow \text{the elaborated term proves the intended translation of }s. \\]
+
+This requires a formal definition of the source-to-target translation.
+
+It should also explicitly account for the difference between set-sorted binders and class-sorted binders with sethood hypotheses.
+
+### **E. Canonicity and normalization**
+
+I would not make an unconditional strong-normalization theorem the immediate objective.
+
+The article already notes that unrestricted unfolding of impredicative definitions can create problematic behavior.
+
+Instead, establish separate results for:
+
+- The computational reduction fragment.
+- Definitional conversion.
+- Opaque mathematical definitions.
+- Closed terms over a specified signature.
+- The effect of postulated constants.
+
+This gives a more precise mathematical result than a vague claim of normalization.
+
+# **7. A concrete, actionable implementation plan**
+
+Here is how I would organize the actual development work. I would make this a sequence of milestones with explicit deliverables and acceptance criteria.
+
+## **Milestone 0 — Establish a reliable baseline**
+
+Do this first
+
+**Duration: 1–2 weeks**
+
+Before adding theorems, establish exactly what the current systems prove.
+
+Tasks:
+
+1. Freeze a known-good revision of MKTD1 and MKTD2.
+2. Run all kernel verification scripts.
+3. Generate both theorem outlines.
+4. Generate the complete dependency graph for all existing theorems.
+5. Identify every theorem depending on an unchecked postulate.
+6. Identify every axiom that is present in the kernel but unused.
+7. Identify differences between the two systems' statements of corresponding mathematical results.
+
+Deliverables:
+
+- `BASELINE.md`
+- `axiom_inventory.json`
+- `theorem_dependencies.json`
+- `cross_system_correspondence.csv`
+- Reproducible verification report.
+
+**Acceptance criterion:** another developer can reproduce the baseline without relying on manually interpreted theorem statuses.
+
+## **Milestone 1 — Improve the mathematical infrastructure**
+
+**Duration: 4–6 weeks**
+
+Prioritize these tasks:
+
+| Task                                       | Deliverable                         |
+| ------------------------------------------ | ----------------------------------- |
+| Ordinal successor and limit infrastructure | Unified ordinal definitions         |
+| General well-founded relations             | Definition and induction theorem    |
+| General recursion                          | Existence and uniqueness interface  |
+| Function equivalences                      | Injections, surjections, bijections |
+| Cardinal comparison                        | Cantor–Bernstein theorem            |
+| Rank                                       | Existence and uniqueness of rank    |
+
+I would work on general recursion before attempting Mostowski collapse or Cantor normal form.
+
+The goal is to avoid having each mathematical development reinvent its own infrastructure.
+
+## **Milestone 2 — First mathematical flagship: ordinal arithmetic**
+
+**Duration: 4–8 weeks**
+
+Create a dedicated library.
+
+Suggested organization:
+
+```
+library/
+    ordinals/
+        ordinal_basic
+        ordinal_successor
+        ordinal_limit
+        ordinal_induction
+        ordinal_recursion
+        ordinal_addition
+        ordinal_multiplication
+        ordinal_exponentiation
+        ordinal_normal_functions
+        cantor_normal_form
+```
+
+Suggested theorem sequence:
+
+| Order | Theorem                             | Importance      |
+| ----- | ----------------------------------- | --------------- |
+| 1     | Addition exists and is unique       | Foundation      |
+| 2     | Addition recursion equations        | Foundation      |
+| 3     | Addition associativity              | Major result    |
+| 4     | Multiplication exists and is unique | Foundation      |
+| 5     | Multiplication associativity        | Major result    |
+| 6     | Exponentiation exists and is unique | Foundation      |
+| 7     | Exponentiation laws                 | Major result    |
+| 8     | Normal-function fixed points        | Advanced result |
+| 9     | Cantor normal form                  | Flagship result |
+
+The first eight are a reasonable initial target. Cantor normal form should be attempted once the arithmetic infrastructure is mature.
+
+## **Milestone 3 — Second flagship: Mostowski collapse**
+
+**Duration: 6–10 weeks**
+
+Create a separate well-founded relation library.
+
+Recommended sequence:
+
+1. Binary relations.
+2. Restriction of relations.
+3. Transitivity and extensionality of relations.
+4. Well-foundedness.
+5. Well-founded induction.
+6. Well-founded recursion.
+7. Rank functions.
+8. Extensional well-founded relations.
+9. Existence of the Mostowski collapse.
+10. Uniqueness of the Mostowski collapse.
+
+I would make this a joint MKTD1–MKTD2 development.
+
+It is a good test of whether the two systems can handle the same substantial mathematical construction.
+
+## **Milestone 4 — Cardinal arithmetic**
+
+**Duration: 6–8 weeks**
+
+Recommended sequence:
+
+1. Bijections and equipotence.
+2. Cantor–Bernstein.
+3. Cardinal addition.
+4. Cardinal multiplication.
+5. Cofinality.
+6. Regular and singular cardinals.
+7. König's theorem.
+
+Do not start König's theorem until the family and function-space infrastructure is stable.
+
+## **Milestone 5 — Metatheoretical verification**
+
+This work should proceed in parallel, rather than being postponed until the mathematical library is large.
+
+Priorities:
+
+- MKTD1 kernel/specification correspondence.
+- MKTD1 semantic soundness.
+- MKTD2 subject reduction.
+- MKTD2 elaboration fidelity.
+- MKTD2 definition-table integrity.
+- Cross-system statement correspondence.
+
+I would assign a separate verification issue to every open obligation in the model articles.
+
+# **8. How to improve the articles about the models**
+
+I would create a small documentation project with four complementary documents.
+
+**Document 1 — MKTD1: Mathematical Model and Soundness**
+
+Revision of the existing MKTD1 model article
+
+Include:
+
+- Formal language and reference calculus.
+- Axioms and definitions.
+- Semantic structures.
+- Interpretation of reflection.
+- Restriction R.
+- Relative consistency theorem.
+- Rule-by-rule soundness.
+- Kernel correspondence status.
+
+  **Document 2 — MKTD2: Type Theory and Metatheory**
+
+  Revision of the existing MKTD2 model article
+
+  Include:
+- Pure type system.
+- Typing rules.
+- Operational semantics.
+- Conversion.
+- Subject reduction.
+- Elaboration correctness.
+- Definition-table verification.
+- Canonicity and normalization.
+- Explicit list of open obligations.
+
+  **Document 3 — Relationship Between MKTD1 and MKTD2**
+
+  A new document.
+
+Include:
+
+- Correspondence between mathematical languages.
+- Mapping of axioms.
+- Mapping of definitions.
+- Translation of theorem statements.
+- Dependent products and sums.
+- Differences in equality.
+- Differences in class and set functions.
+- Common mathematical results.
+- Known non-equivalences.
+
+  **Document 4 — Trusted Computing Base and Verification Status**
+
+  A new technical document.
+
+Include:
+
+- Trusted kernel components.
+- Untrusted front ends.
+- Proof elaboration.
+- Definition registries.
+- Build reproducibility.
+- Dependency auditing.
+- Resource limits.
+- Outstanding soundness questions.
+
+## **A particularly useful addition: a verification-status dashboard**
+
+I would put a table on the website that looks something like this:
+
+| Property                          | MKTD1                           | MKTD2                        |
+| --------------------------------- | ------------------------------- | ---------------------------- |
+| Reference calculus specified      | Yes                             | Yes                          |
+| Mathematical semantics documented | Yes                             | Yes                          |
+| Kernel checking                   | Implemented                     | Implemented                  |
+| General soundness correspondence  | Open obligations                | Open obligations             |
+| Reduction preservation            | Not applicable in the same form | Open obligations             |
+| Elaboration fidelity              | Not applicable in the same form | Open                         |
+| Relative consistency              | Restricted model result         | Requires separate assessment |
+| Cross-system proof correspondence | Open                            | Open                         |
+
+The exact status of each item should be linked to a proof, document section or issue.
+
+This is especially important because the current articles distinguish mathematical specifications from executable implementations. That distinction should remain visible everywhere.
+
+# **9. Improvements to the website and theorem outlines**
+
+There is another opportunity here: the outlines are generated databases, but they are not yet ideal mathematical presentations.
+
+I would make the following changes.
+
+### **9.1. Organize the outlines by mathematical subject**
+
+The current MKTD1 outline is substantially organized around numbered entries, and the MKTD2 library is organized around record groups.
+
+Introduce subject-based navigation:
+
+- Foundations and logic.
+- Classes and sets.
+- Functions and relations.
+- Natural numbers.
+- Ordinals.
+- Cardinal arithmetic.
+- Well-founded relations.
+- Transfinite recursion.
+- Universes.
+- Order and lattice theory.
+- Category theory.
+- Metatheory.
+
+An individual theorem should be accessible from both its numerical identifier and its mathematical subject.
+
+### **9.2. Add human-readable mathematical statements**
+
+For example, instead of displaying only a formal theorem name:
+
+`thm_transfinite_recursion_uniqueness`
+
+show:
+
+**Uniqueness of transfinite recursion**
+
+Let \\(F\\) and \\(G\\) satisfy the same transfinite recursion equation. Then
+
+\\[ \forall\alpha\in\mathrm{On},\quad F(\alpha)=G(\alpha). \\]
+
+Then display the actual formal statement below it.
+
+### **9.3. Add proof dependency graphs**
+
+For every important theorem, display:
+
+- Definitions used.
+- Supporting lemmas.
+- Axioms used.
+- Theorems depending on it.
+
+For example:
+
+**Example: Cantor–Bernstein development**
+
+Injections and images
+
+Equivalence and decomposition lemmas
+
+Cantor–Bernstein theorem
+
+Cardinal equality and arithmetic
+
+This would make the library much easier to explore.
+
+### **9.4. Add examples and counterexamples**
+
+For major definitions, include:
+
+- An intuitive explanation.
+- A formal definition.
+- One ordinary example.
+- One nontrivial example.
+- A counterexample to a tempting but false generalization.
+
+For example, ordinal arithmetic should explicitly illustrate the failure of commutativity:
+
+\\[ 1+\omega=\omega,\qquad \omega+1>\omega. \\]
+
+These examples are mathematically useful and help readers detect errors in formal statements.
+
+# **10. What I would prioritize most strongly**
+
+Here is my final prioritization, taking both mathematical value and implementation feasibility into account.
+
+## **Priority ranking**
+
+## **1.**
+
+**General well-founded recursion**
+
+Infrastructure for a large portion of future mathematics
+
+Very high
+
+## **2.**
+
+**Ordinal arithmetic**
+
+Natural continuation of existing transfinite recursion
+
+Very high
+
+## **3.**
+
+**Cantor–Bernstein**
+
+Important missing structural theorem in cardinal theory
+
+Very high
+
+## **4.**
+
+**Mostowski collapse**
+
+Excellent substantial set-theoretic flagship theorem
+
+Very high
+
+## **5.**
+
+**MKTD1/MKTD2 correspondence**
+
+Potentially distinctive contribution of the project
+
+Very high
+
+## **6.**
+
+**MKTD2 subject reduction**
+
+Essential metatheoretical verification
+
+Very high
+
+## **7.**
+
+**Cardinal cofinality and König**
+
+Advanced and mathematically valuable
+
+High
+
+## **8.**
+
+**Reflection theorem**
+
+Major set-theoretic milestone
+
+High
+
+## **9.**
+
+**Complete lattice theory**
+
+Extends existing Knaster–Tarski work
+
+High
+
+## **10.**
+
+**Yoneda and category theory**
+
+Broadens the project's mathematical reach
+
+Medium
+
+# **11. Five things I would avoid**
+
+These are important because they could consume considerable development time without producing comparable mathematical value.
+
+1\. **Do not add hundreds of elementary set identities.** The library already has enough basic algebraic material. Focus on theorems that establish new mathematical capabilities.
+
+2\. **Do not duplicate the two libraries mechanically.** Formalize the same important results in both systems, but use their different proof representations to investigate the correspondence.
+
+3\. **Do not introduce additional axioms just to make a theorem easier to prove.** First investigate whether the result follows from the existing MKTD assumptions. If additional assumptions are genuinely needed, make them explicit.
+
+4\. **Do not claim that a checked proof term establishes the correctness of the entire front end or checker.** Kernel verification, semantic soundness and source-to-target fidelity are different obligations.
+
+5\. **Do not write model articles that merely describe the code.** The mathematical reference calculus, semantics and correctness arguments should remain independently understandable.
+
+# **12. Final recommendation: three flagship projects**
+
+If I were directing the next major development of Obelisk, I would choose these three projects.
+
+Flagship 1
+
+# **Ordinal Arithmetic and the Hierarchy of Normal Functions**
+
+Formalize ordinal addition, multiplication, exponentiation, Cantor normal form and fixed-point theorems.
+
+**Why:** Excellent use of existing transfinite recursion infrastructure.
+
+Flagship 2
+
+# **Well-Founded Relations and Mostowski Collapse**
+
+Formalize well-founded induction, general recursion, rank and the Mostowski collapse theorem.
+
+**Why:** Establishes reusable infrastructure for set theory, logic and category theory.
+
+Flagship 3
+
+# **Formal Correspondence Between MKTD1 and MKTD2**
+
+Establish a common mathematical specification, formal statement translations and independently checked proofs in both systems.
+
+**Why:** This could become one of the most distinctive contributions of the project.
+
+## **13. Concrete deliverables for the next three months**
+
+| Period      | Mathematical deliverables                     | Engineering/documentation deliverables            |
+| ----------- | --------------------------------------------- | ------------------------------------------------- |
+| Weeks 1–2   | Select theorem specifications                 | Baseline, dependency and axiom audits             |
+| Weeks 3–4   | General well-founded induction                | Shared theorem metadata                           |
+| Weeks 5–6   | General recursion interface                   | MKTD1/MKTD2 correspondence prototype              |
+| Weeks 7–8   | Ordinal addition and multiplication           | Ordinal library and documentation                 |
+| Weeks 9–10  | Ordinal exponentiation and laws               | Proof dependency visualization                    |
+| Weeks 11–12 | Cantor–Bernstein and initial rank development | Revised model articles and verification dashboard |
+
+At the end of three months, I would expect:
+
+- A reusable general recursion library.
+- A meaningful ordinal arithmetic development.
+- Cantor–Bernstein either proved or reduced to a clearly documented remaining proof obligation.
+- A first version of the cross-system theorem specification format.
+- Revised model articles with a precise list of proven and open metatheoretical results.
+
+These are ambitious but coherent targets.
+
+## **Sources and materials examined**
+
+The recommendations are based on the following project materials:
+
+1. [Obelisk introduction and project architecture](https://obeliskproofassistant.github.io/about.html?utm_source=chatgpt.com) — particularly the distinction between the two frameworks, theories and systems.&#x20;
+
+   [image](https://www.google.com/s2/favicons?domain=https://obeliskproofassistant.github.io\&sz=32)
+
+   obeliskproofassistant.github.io
+
+2. [MKTD1 theorem outline](https://obeliskproofassistant.github.io/generated/outline_mktd1.txt?utm_source=chatgpt.com) — particularly entries 3.79–3.98 and 3.105–3.118.&#x20;
+
+   [image](https://www.google.com/s2/favicons?domain=https://obeliskproofassistant.github.io\&sz=32)
+
+   obeliskproofassistant.github.io+1
+
+3. [MKTD2 theorem library](https://obeliskproofassistant.github.io/generated/MKTD2/nbg_library.html?utm_source=chatgpt.com) — especially Cantor's theorem, Knaster–Tarski and dependent-product development.&#x20;
+
+   [image](https://www.google.com/s2/favicons?domain=https://obeliskproofassistant.github.io\&sz=32)
+
+   obeliskproofassistant.github.io
+
+4. [MKTD1 model article](https://obeliskproofassistant.github.io/articles/mktd1_model.pdf?utm_source=chatgpt.com).&#x20;
+
+   [image](https://www.google.com/s2/favicons?domain=https://obeliskproofassistant.github.io\&sz=32)
+
+   obeliskproofassistant.github.io
+
+5. [MKTD2 model article](https://obeliskproofassistant.github.io/articles/mktd2_model.pdf?utm_source=chatgpt.com) — especially the implementation differences and remaining proof obligations.&#x20;
+
+   [image](https://www.google.com/s2/favicons?domain=https://obeliskproofassistant.github.io\&sz=32)
+
+   obeliskproofassistant.github.io
+
+
+
+**My overall assessment:** Obelisk would benefit more from deepening its existing mathematical foundations and proving the correspondence between its two systems than from simply expanding the theorem count. Ordinal arithmetic, well-founded recursion and Mostowski collapse provide an excellent mathematical direction; the cross-system verification project provides an equally important foundational direction. Together, they would give the project a much clearer and more substantial research identity.
