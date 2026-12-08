@@ -7,7 +7,10 @@ local
   fun dom f = EInject (CHDom f)
   fun value f x = EInject (CHValOf (f,x))
   val G = EVar vG and L = EVar vA and h = EVar vh
-  val i = DefGen.fresh_var () and j = DefGen.fresh_var ()
+  (* [WHY] i and j are bound in the exported statements, so they carry stable names (#8211):
+     machine names from DefGen.fresh_var changed with the counter and printed as dg3810.
+     None of the definitions unfolded below binds x or f. *)
+  val i = vx and j = vf
   val x = EVar i and f = EVar j
   fun approx t = fmTransfiniteApprox (G,t)
   fun atStage b t = And (approx t) (Eq (dom t) b)
