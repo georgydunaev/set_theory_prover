@@ -122,11 +122,12 @@ fun functionGraph base D term setAt =
     val family = bwd (unf def_family_cert [graph]) (andI concentrated (andI flatValues pureGraph))
     val cf = bwd (unf def_class_function_cert [graph]) (andI family setValued)
 
-  in {graph=graph, cf=cf, value=value, inDomain=inDomain, fromDomain=fromDomain} end
+  in {graph=graph, cf=cf, value=value, inDomain=inDomain, fromDomain=fromDomain,
+      pairAt=pairAt, decompose=decompose, pureGraph=pureGraph} end
 
 fun injection base D C term range injective =
   let
-    val {graph,cf,value,inDomain,fromDomain} =
+    val {graph,cf,value,inDomain,fromDomain,...} =
       functionGraph base D term (fn m => in_set (range m))
     val nv = DefGen.fresh_var ()
     val n = EVar nv
@@ -382,11 +383,14 @@ in
   val domainSet = allI vI (impI (setOfRange (hyp gl (Set I)) (dom I) CPr1 inDomain))
 end
 in
+(* The graph {(k, term(k)) : k in D} of a set-valued term on a class domain, with its class-function
+   proof (used by types/m_type_corecursion.ML). *)
+val classFunctionGraph = functionGraph
 (* Construct the graph of a set-valued term on a set domain. *)
 fun setFunctionGraph D term setD setAt =
   let
     val base = gl_of setD
-    val {graph,cf,value,inDomain,fromDomain} = functionGraph base D term setAt
+    val {graph,cf,value,inDomain,fromDomain,...} = functionGraph base D term setAt
     fun pair x = pr (x,term x)
     fun reps m =
       let val (p,_) = dest_in (concl m)
