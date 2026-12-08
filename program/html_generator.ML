@@ -2127,14 +2127,28 @@ fun section_info num_str =
    constructors such as "TpProper (X)" (3.03) as proof terms. *)
 fun lookup_prf_constructor (ename: string) : string = EntryProofs.summary ename;
 
+(* [WHY] #8212: the export renders every entry several times (index page, proof page, Markdown,
+   text, JSON), and each rendering walked the whole derivation tree again. The large recursion
+   proofs (3.140-3.142) cost seconds per walk, which pushed the export past its 900 s limit on
+   2026-12-08. The walks are pure functions of the proof, so each runs once per entry. *)
+local
+  val proof_walk_cache : (string * (string list * string list * int * string list)) list ref = ref []
+in
+  fun proof_walks (ename: string) (th: Thm) : string list * string list * int * string list =
+    case List.find (fn (n, _) => n = ename) (!proof_walk_cache) of
+        SOME (_, r) => r
+      | NONE =>
+          let
+            val p = Thm.prf th
+            val r = (Thm.axioms_used p, Thm.defs_used p, Thm.prf_node_count p, Thm.extensions_used p)
+          in
+            proof_walk_cache := (ename, r) :: !proof_walk_cache; r
+          end
+end;
+
 fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list) =
   case lookup_thm_kernel_witness ename of
-      SOME th =>
-        let
-          val p = Thm.prf th
-        in
-          (Thm.axioms_used p, Thm.defs_used p)
-        end
+      SOME th => let val (a, d, _, _) = proof_walks ename th in (a, d) end
     | NONE => ([], []);
 
 (* [WHY] Axioms, definitions and proof size are separate facts about a proof, so they are
@@ -2145,7 +2159,7 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
     | SOME th =>
         let
           val (axms, defs) = lookup_thm_axioms_and_defs_used ename
-          val nodes = Thm.prf_node_count (Thm.prf th)
+          val nodes = #3 (proof_walks ename th)
           fun mark nm = if nm = ename then nm ^ " (this entry)" else nm
           val axm_str =
             if List.null axms then "(none)"
@@ -2165,14 +2179,14 @@ val kernel_name_entries : (string * string) list =
 
 (* [WHY] Goal 1 (#8114): whether a proof stays inside the core (MK + global choice + Tarski).
    Computed by the kernel (Thm.extensions_used); the names are the items of docs/extensions.txt. *)
-fun extensions_used_html th : string =
-  case Thm.extensions_used (Thm.prf th) of
+fun extensions_used_html ename th : string =
+  case #4 (proof_walks ename th) of
       [] => htCode "(none: core only)"
     | es => String.concatWith ", " (List.map (fn e => htCode (html_escape e)) es);
 
 fun lookup_extensions_used (ename: string) : string list option =
   case lookup_thm_kernel_witness ename of
-      SOME th => SOME (Thm.extensions_used (Thm.prf th))
+      SOME th => SOME (#4 (proof_walks ename th))
     | NONE => NONE;
 
 fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
@@ -2181,7 +2195,7 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
     | SOME th =>
         let
           val (axms, defs) = lookup_thm_axioms_and_defs_used ename
-          val nodes = Thm.prf_node_count (Thm.prf th)
+          val nodes = #3 (proof_walks ename th)
           fun resolve_entry_alias nm =
             case List.find (fn (k, _) => k = nm) kernel_name_entries of
                 SOME (_, e) => SOME (e, nm ^ ": kernel name with no entry of its own; stated in entry " ^ entry_num e ^ " " ^ e)
@@ -2214,7 +2228,7 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
         in
           row "Axioms Used" axm_html ^
           row "Definitions Used" def_html ^
-          row "Extensions of the Core Used" (extensions_used_html th) ^
+          row "Extensions of the Core Used" (extensions_used_html ename th) ^
           row "Kernel Prf Nodes" (htCode (Int.toString nodes))
         end;
 

@@ -274,8 +274,11 @@ struct
       String.concatWith "\n" (List.filter (fn l => not (String.isPrefix "(*" l)) lines)
     end
 
-  (* One-line summary for tables and JSON: the root of the proof term and its size. *)
-  fun summary (ename: string) : string =
+  (* One-line summary for tables and JSON: the root of the proof term and its size.
+     [WHY] #8212: the export asks for it on several pages per entry, and counting the nodes walks
+     the whole derivation tree; the result is a function of the entry, so it is computed once. *)
+  val summary_cache : (string * string) list ref = ref []
+  fun summary_uncached (ename: string) : string =
     case proof_of ename of
         Proved th =>
           let val n = Thm.prf_node_count (Thm.prf th)
@@ -284,6 +287,10 @@ struct
           (if premise_free th then "schema (kernel rule without premises); kernel proof node: "
            else "inference rule; kernel proof node: ") ^ root_text th
       | NoProof r => reason_text r
+  fun summary (ename: string) : string =
+    case List.find (fn (n, _) => n = ename) (!summary_cache) of
+        SOME (_, r) => r
+      | NONE => let val r = summary_uncached ename in summary_cache := (ename, r) :: !summary_cache; r end
 
   (* The unchecked statements an entry depends on: the kernel's flag Thm.unchecked_assumptions of
      its proof, so a dependency is visible on every entry that uses one, however indirectly. *)
