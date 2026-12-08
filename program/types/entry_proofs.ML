@@ -111,6 +111,7 @@ struct
     | "thm_m_root" => SOME thm_m_root
     | "thm_m_branch" => SOME thm_m_branch
     | "thm_m_bisimulation" => SOME thm_m_bisimulation
+    | "thm_m_corecursion_unique" => SOME thm_m_corecursion_unique
     | "thm_w_type_introduction"         => SOME thm_w_intro
     | "thm_w_type_induction"            => SOME thm_w_induction
     | "thm_w_type_inversion"            => SOME thm_w_inversion

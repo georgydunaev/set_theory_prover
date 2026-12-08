@@ -530,3 +530,6 @@ For a total class function on V, every set ordinal is the domain of a set functi
 
 @ thm_m_bisimulation | 3.143
 If a relation R pairs only M-trees for B with equal root labels, and for every branch at the root pairs the two subtrees at that branch again in R, then any two trees related by R are equal.
+
+@ thm_m_corecursion_unique | 3.144
+If two maps h and k send every state x of X to an M-tree with root label a(x), and the subtree of each at a branch b of the root is the image of the next state s(x)(b), which lies in X again, then h and k agree on X.

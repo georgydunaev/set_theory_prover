@@ -353,7 +353,114 @@ in
     in
       allI vB (allI vR (impI final))
     end
+
+  (* |- forall B X a s h k.
+          (forall x. x in X -> h(x) in MType(B) /\ k(x) in MType(B) /\ h(x)(emp) = a(x)
+             /\ k(x)(emp) = a(x) /\ forall b. b in B(a(x)) -> s(x)(b) in X
+             /\ MTail(h(x), (a(x), b)) = h(s(x)(b)) /\ MTail(k(x), (a(x), b)) = k(s(x)(b)))
+       -> forall x. x in X -> h(x) = k(x)
+     Uniqueness of corecursion: two maps from the states X of the coalgebra x |-> (a(x), s(x))
+     into MType(B) that both commute with observation agree. R = {(h(x), k(x)) : x in X} is a
+     bisimulation. *)
+  val thm_m_corecursion_unique : Thm =
+    let
+      val B = EVar vB and X = EVar vX and aF = EVar va and sF = EVar vs
+      val hF = EVar vh and kF = EVar vk
+      val M = mType B
+      fun aAt y = app (aF, y)
+      fun sAt y b = app (app (sF, y), b)
+      fun hAt y = app (hF, y)
+      fun kAt y = app (kF, y)
+      fun lawsAt y b =
+        And (In (sAt y b) X)
+          (And (Eq (mTail (hAt y) (pr (aAt y, b))) (hAt (sAt y b)))
+               (Eq (mTail (kAt y) (pr (aAt y, b))) (kAt (sAt y b))))
+      val x0 = EVar vx and b0 = EVar vb
+      val hypFm =
+        Fa vx (Impl (In x0 X)
+          (And (In (hAt x0) M) (And (In (kAt x0) M) (And (Eq (root (hAt x0)) (aAt x0))
+            (And (Eq (root (kAt x0)) (aAt x0))
+              (Fa vb (Impl (In b0 (app (B, aAt x0))) (lawsAt x0 b0))))))))
+      val g0 = [hypFm]
+      val hH = hyp g0 hypFm
+      fun facts thYX = let val (y, _) = dest_in (concl thYX)
+                       in use (allE (lift (gl_of thYX) hH) [y]) thYX end
+      val rv = fresh () and xw = fresh ()
+      val R = kap rv (Ex xw (And (In (EVar xw) X) (Eq (EVar rv) (pr (hAt (EVar xw), kAt (EVar xw))))))
+      (* g |- y in X  ==>  g |- (h(y), k(y)) in R *)
+      fun memR thYX =
+        let
+          val g = gl_of thYX
+          val (y, _) = dest_in (concl thYX)
+          val p = pr (hAt y, kAt y)
+          val fs = facts thYX
+          val setP = use (allE pair_set_l [hAt y, kAt y]) (andI (in_set (conj 0 fs)) (in_set (conj 1 fs)))
+          val iff = kappa_iff R p
+          val (_, rhs) = dest_iff (concl iff)
+          val (_, exfm) = dest_and rhs
+        in
+          bwd iff (andI setP (exI exfm y (andI thYX (eqRefl g p))))
+        end
+      val inst = allE (EqSubst.freshen thm_m_bisimulation) [B, R]
+      (* the bisimulation hypothesis for R, proved for fresh t, u *)
+      val tv = fresh () and uv = fresh ()
+      val t = EVar tv and u = EVar uv
+      val hR = In (pr (t, u)) R
+      val gR = hR :: g0
+      val exw = andE2 (fwd (kappa_iff R (pr (t, u))) (hyp gR hR))
+      val wv = fresh ()
+      val body =
+        exE_as wv exw (fn h1 =>
+          let
+            val g1 = h1 :: gR
+            val w = EVar wv
+            val hh = hyp g1 h1
+            val fs = facts (andE1 hh)
+            val inj = use (allE opair_inj_l [t, u, hAt w, kAt w]) (andE2 hh)
+            val tEq = eqSym (andE1 inj) and uEq = eqSym (andE2 inj)
+            val memT = rw tEq (In t M) (conj 0 fs)
+            val memU = rw uEq (In u M) (conj 1 fs)
+            val rootT = rw tEq (Eq (root t) (aAt w)) (conj 2 fs)
+            val rootU = rw uEq (Eq (root u) (aAt w)) (conj 3 fs)
+            val rootTU = eqTrans rootT (eqSym rootU)
+            (* [WHY] fresh b: facts instantiates the hypothesis, which binds b, with s(w)(b) *)
+            val bv = fresh ()
+            val b1 = EVar bv
+            val hb = In b1 (app (B, root t))
+            val gb = hb :: g1
+            val L = lift gb
+            val bIn = rw (L rootT) (In b1 (app (B, aAt w))) (hyp gb hb)
+            val laws = use (allE (L (last 4 fs)) [b1]) bIn
+            val y = sAt w b1
+            val m0 = memR (andE1 laws)
+            val m1 = rw (eqSym (andE1 (andE2 laws))) (In (pr (mTail (hAt w) (pr (aAt w, b1)), kAt y)) R) m0
+            val m2 = rw (eqSym (andE2 (andE2 laws)))
+                       (In (pr (mTail (hAt w) (pr (aAt w, b1)), mTail (kAt w) (pr (aAt w, b1)))) R) m1
+            val m3 = rw (eqSym (L rootT))
+                       (In (pr (mTail (hAt w) (pr (root t, b1)), mTail (kAt w) (pr (aAt w, b1)))) R) m2
+            val m4 = rw (eqSym (L rootU))
+                       (In (pr (mTail (hAt w) (pr (root t, b1)), mTail (kAt w) (pr (root u, b1)))) R) m3
+            val m5 = rw (L tEq) (In (pr (tailAt t b1, mTail (kAt w) (pr (root u, b1)))) R) m4
+            val m6 = rw (L uEq) (In (pr (tailAt t b1, tailAt u b1)) R) m5
+            val branch = allI vb (allE (allI bv (impI m6)) [EVar vb])
+          in
+            andI memT (andI memU (andI rootTU branch))
+          end)
+      val lemma = allI tv (allI uv (impI body))
+      val bisimR = allI vt (allI vu (allE lemma [EVar vt, EVar vu]))
+      val eqAll = use inst bisimR
+      (* conclusion for a fresh x *)
+      val xv = fresh ()
+      val hx = In (EVar xv) X
+      val gx = hx :: g0
+      val mx = memR (hyp gx hx)
+      val eqx = use (allE (lift gx eqAll) [hAt (EVar xv), kAt (EVar xv)]) mx
+      val concl0 = allI vx (allE (allI xv (impI eqx)) [EVar vx])
+    in
+      allI vB (allI vX (allI va (allI vs (allI vh (allI vk (impI concl0))))))
+    end
 end
 end;
 
 val thm_m_bisimulation = DefGen.verify "thm_m_bisimulation" MTypeCoinduction.thm_m_bisimulation;
+val thm_m_corecursion_unique = DefGen.verify "thm_m_corecursion_unique" MTypeCoinduction.thm_m_corecursion_unique;
