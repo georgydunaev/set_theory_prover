@@ -343,8 +343,18 @@ struct
                 let
                   val saved = !congruence_fuel
                   val _ = lemma_in_progress := nm :: !lemma_in_progress
-                  val r = (SOME (freshen (!lemma_builder cert)))
-                          handle Interrupt => raise Interrupt | _ => NONE
+                  val built = (SOME (!lemma_builder cert))
+                              handle Interrupt => raise Interrupt | _ => NONE
+                  (* [WHY] Operator 2026-12-08: a congruence lemma exists in the library only if a
+                     proof needs it. It is registered (DefGen.verify: checkPipeline + slow_check)
+                     when it is first built here, not for every definition in advance; the
+                     exhaustive pass (def_generators_apply.ML) runs only in the gate. *)
+                  val label = DefGen.lemma_name nm "congruence"
+                  val _ = case built of
+                              SOME th => if List.exists (fn (l, _) => l = label) (DefGen.lemmas ()) then ()
+                                         else ignore (DefGen.verify label th)
+                            | NONE => ()
+                  val r = Option.map freshen built
                   val _ = lemma_in_progress := List.filter (fn n => n <> nm) (!lemma_in_progress)
                   val _ = congruence_fuel := saved
                   val _ = lemma_cache := (nm, r) :: !lemma_cache

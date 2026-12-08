@@ -399,8 +399,11 @@ use "newchecker/all.ML";
 use "../tests/sml_slices/slice_t_guarded_definitions.ML";
 use "../examples/guarded_definitions.ML";
 SML
-  if (cd "${PROG}" && timeout 900 poly -q --maxheap 3300 --use "${TMP}/full.ML" </dev/null > "${TMP}/all.log" 2>&1) \
+  # OBELISK_ALL_CONGRUENCE=1: the library builds congruence lemmas only on demand; the gate
+  # also derives the congruence of every plain definition (types/def_generators_apply.ML).
+  if (cd "${PROG}" && OBELISK_ALL_CONGRUENCE=1 timeout 900 poly -q --maxheap 3300 --use "${TMP}/full.ML" </dev/null > "${TMP}/all.log" 2>&1) \
      && grep -q "^structure NewChecker" "${TMP}/all.log" \
+     && grep -q "definitional congruence theorems generated and verified" "${TMP}/all.log" \
      && all_passed slice_t "${TMP}/all.log" \
      && grep -q "^guarded_definitions example: passed" "${TMP}/all.log"; then ok; else bad "${TMP}/all.log"; fi
   step "7. formerly ungated slow tests (#8189)"

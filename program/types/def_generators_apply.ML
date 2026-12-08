@@ -40,14 +40,23 @@ val elem_iff_theorems : (string * Thm) list =
    proofs, e.g. def_ord_mul_laws) are large, and retaining all of them pushed the export
    (export_theory_db.ML = kernel + HTML generators) over the 4 GiB container limit:
    OOM-kill, EXIT 137, 2026-11-23.  Each theorem is still fully verified at load time. *)
+(* [WHY] Operator 2026-12-08: congruence lemmas are produced only when a proof needs them
+   (EqSubst.cong_lemma registers them on first use). This exhaustive pass, which shows that
+   every plain definition has a derivable congruence, is a check, not library content: it runs
+   when OBELISK_ALL_CONGRUENCE=1 (set by tools/verify_kernels.sh). *)
+val all_congruence_wanted = OS.Process.getEnv "OBELISK_ALL_CONGRUENCE" = SOME "1"
+fun already_registered label = List.exists (fn (l, _) => l = label) (DefGen.lemmas ())
 val (congruence_theorems, congruence_blocked) =
+  if not all_congruence_wanted then ([], []) else
   List.foldr
     (fn (nm, (ok, blocked)) =>
        let
          val c = KernelDefinitions.lookup_cert nm
        in
          if EqSubst.is_congruence_candidate c then
-           ((ignore (DefGen.verify (DefGen.lemma_name nm "congruence") (EqSubst.congruence_thm c)); nm) :: ok, blocked)
+           (let val label = DefGen.lemma_name nm "congruence"
+                val th = EqSubst.congruence_thm c
+            in (if already_registered label then () else ignore (DefGen.verify label th); (nm :: ok, blocked)) end)
            handle EqSubst.EqSubstError m => (ok, (nm, m) :: blocked)
          else (ok, blocked)
        end)
@@ -69,6 +78,9 @@ val _ =
       (DefGen.elem_iff_closed (KernelDefinitions.lookup_cert "def_class_of_ordinals") [vx]) thm_in_on_iff;
     same_as "def_power_class congruence"
       (EqSubst.congruence_closed def_power_class_cert [vP] [vQ]) thm_power_cong;
+    if not DefGenApplied.all_congruence_wanted then
+      print ("EqSubst: congruence lemmas are built on demand (OBELISK_ALL_CONGRUENCE=1 checks all definitions).\n")
+    else
     print ("EqSubst: " ^ Int.toString (List.length DefGenApplied.congruence_theorems)
            ^ " definitional congruence theorems generated and verified (checkPipeline + slow_check);"
            ^ " thm_power_cong reproduced exactly; "

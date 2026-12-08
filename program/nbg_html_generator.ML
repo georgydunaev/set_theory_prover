@@ -1020,15 +1020,31 @@ val _ =
     val _ = List.app write_record (#records index)
     val _ = List.app write_declaration (#declarationPages index)
     val _ = List.app write_notation (#notation index)
+    (* [WHY] Operator 2026-12-08: collapsible sections from program/outlines/mktd2_sections.txt
+       (records by name); the kernel declarations follow the records in o2rows and form a
+       collapsed section, their axioms a collapsed subsection of "Axioms". *)
+    val nRecords = List.length (#records index)
+    val recRows = List.take (o2rows, nRecords) and declRows = List.drop (o2rows, nRecords)
+    fun one (r as (_, _, name, _, _, _)) = (name, (outline2_html [r], outline2_plain [r]))
+    fun declsOf k = List.map (fn r => OlItem (outline2_html [r], outline2_plain [r], []))
+                      (List.filter (fn (_, kind, _, _, _, _) => kind = k) declRows)
+    val tree0 = outline_tree {spec = read_outline_spec "mktd2_sections.txt", items = List.map one recRows,
+                              lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}
+    val declaredAxioms = OlSection ("Axioms as declared in the kernel", false, declsOf "Axm")
+    val tree =
+      List.map (fn OlSection ("Axioms", ex, cs) => OlSection ("Axioms", ex, cs @ [declaredAxioms]) | n => n) tree0 @
+      [OlSection ("Kernel signature", false,
+         [OlSection ("Constants", false, declsOf "Con"), OlSection ("Postulates", false, declsOf "Pst")])]
     val _ = write_both (outline_mktd2_stem ^ ".txt")
               ("MKTD2 Outline\n\n" ^
                "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
                "# Source: set_theory_prover/program/verified_theorems.ML\n" ^
                "# Generator: set_theory_prover/program/nbg_html_generator.ML (outline2_rows)\n" ^
-               "# Columns: number, kind (Def Axm Thm; postulates: Axm Pst Con), name; statement.\n\n" ^
-               outline2_plain o2rows)
+               "# Columns: number, kind (Def Axm Thm; postulates: Axm Pst Con), name; statement.\n" ^
+               "# Sections: set_theory_prover/program/outlines/mktd2_sections.txt\n" ^
+               outline_tree_text tree)
     val _ = write_both (outline_mktd2_stem ^ ".html")
-              (outline_document ("MKTD2", outline_mktd2_stem ^ ".txt", outline2_html o2rows))
+              (outline_document ("MKTD2", outline_mktd2_stem ^ ".txt", outline_tree_html tree))
     val _ = print ("Successfully generated obeliskproofassistant.github.io/generated/{nbg_library.html,nbg_library.md,nbg_library.txt,nbg_library.json} (" ^ stats_summary ^ ")\n")
   in
     ()

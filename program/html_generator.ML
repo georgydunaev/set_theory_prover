@@ -3432,15 +3432,45 @@ fun write_outline () : int =
         write_both (entry_proof_page name) (header ^ body ^ html_footer_sub)
       end
     val _ = List.app write_lemma lemmas
+    (* [WHY] Operator 2026-12-08: the outline is a tree of collapsible sections
+       (program/outlines/mktd1_sections.txt). A membership lemma lem_X_membership belongs to its
+       definition def_X; congruence lemmas form the collapsed section "Congruence rules"; the
+       spec lists the lemmas proved for one theorem under it. Every axiom sits in "Axioms". *)
+    val spec = read_outline_spec "mktd1_sections.txt"
+    fun one (r as (_, _, name, _, _)) = (name, (outline_html_rows [r], outline_plain [r]))
+    val (lemRows, entryRows) = List.partition (fn (_, kind, _, _, _) => kind = "Lem") rows
+    val entryItems = List.map one entryRows
+    fun owner l =
+      if String.isPrefix "lem_" l andalso String.isSuffix "_membership" l then
+        let val d = "def_" ^ String.substring (l, 4, String.size l - 4 - String.size "_membership")
+        in if List.exists (fn (n, _) => n = d) entryItems then SOME d else NONE end
+      else NONE
+    fun extra l = if String.isSuffix "_congruence" l then SOME "Congruence rules" else NONE
+    val misplacedAxioms =
+      let
+        fun walk [] _ acc = acc
+          | walk (OlsHeading (1, t, _) :: r) _ acc = walk r t acc
+          | walk (OlsHeading _ :: r) top acc = walk r top acc
+          | walk (OlsEntry e :: r) top acc =
+              walk r top (if top <> "Axioms" andalso
+                             List.exists (fn (_, k, n, _, _) => n = e andalso k = "Axm") entryRows
+                          then e :: acc else acc)
+          | walk (OlsLemma _ :: r) top acc = walk r top acc
+      in walk spec "" [] end
+    val _ = if List.null misplacedAxioms then ()
+            else raise Fail ("outline: axioms outside the section Axioms: " ^ String.concatWith ", " misplacedAxioms)
+    val tree = outline_tree {spec = spec, items = entryItems, lemmas = List.map one lemRows,
+                             owner = owner, extra = extra}
     val plain =
       "MKTD1 Outline\n\n" ^
       "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
       "# Source: set_theory_prover/program/types/entries.ML and the library lemmas (DefGen.verify)\n" ^
       "# Generator: set_theory_prover/program/html_generator.ML (write_outline)\n" ^
-      "# Columns: number, kind (Def Axm Thm Lem Rul Stm), name; statement; side condition.\n\n" ^
-      outline_plain rows
+      "# Columns: number, kind (Def Axm Thm Lem Rul Stm), name; statement; side condition.\n" ^
+      "# Sections: set_theory_prover/program/outlines/mktd1_sections.txt\n" ^
+      outline_tree_text tree
     val page =
-      outline_document ("MKTD1", outline_mktd1_stem ^ ".txt", outline_html_rows rows)
+      outline_document ("MKTD1", outline_mktd1_stem ^ ".txt", outline_tree_html tree)
     val _ = write_both (outline_mktd1_stem ^ ".txt") plain
     val _ = write_both (outline_mktd1_stem ^ ".html") page
   in

@@ -1,0 +1,234 @@
+# MKTD2 outline sections (read by program/nbg_html_generator.ML, outline2; format in
+# program/outlines/README.md). Names are the records of VerifiedTheorems.allTheorems; the
+# kernel declarations (constants, postulates, declared axioms) are appended by the generator.
+
+= Axioms [open]
+axm_extensionality
+axm_heredity
+axm_exponent
+axm_regularity
+axm_global_choice
+axm_omega_set
+axm_tarski_universes
+
+= Logic [open]
+== Propositional axiom schemas [open]
+thm_a01
+thm_a02
+thm_a03
+thm_a04
+thm_a05
+thm_a06
+thm_a07
+thm_a08
+thm_a09
+thm_a10
+thm_a11
+thm_a12
+== First proofs [open]
+thm_identity
+thm_modus_ponens
+thm_transitivity
+thm_and_comm
+thm_contraposition
+thm_d01
+thm_forall_inst
+thm_exists_intro
+== Propositional and quantifier lemmas
+thm_exists_exists_swap
+thm_not_and_to_impl_not
+thm_and_modus_ponens_exists
+thm_forall_impl_apply
+thm_binary_rule_apply
+thm_and_modus_ponens
+thm_and_impl_carry
+thm_or_and_distrib_right
+thm_and_or_distrib_left
+thm_and_interchange
+thm_or_both_cases_left
+thm_forall_iff_split
+thm_forall_iff_join
+thm_and_map_left
+thm_and_map_right
+thm_xor_elim_left
+thm_xor_elim_right
+thm_modus_ponens_absurd
+thm_and_map_both
+thm_impl_then_and_rule
+thm_forall_impl_and_intro
+thm_forall_impl_trans_through_and
+thm_impl_trans_and
+thm_modus_tollens_absurd
+thm_impl_and_to_two_ors
+thm_impl_back_and_forth
+thm_transitive_common_upper_bound
+thm_transitive_common_lower_bound
+thm_not_conclusion_to_not_and
+thm_impl_chain_apply
+thm_or_elim_common_goal
+thm_impl_and_intro
+thm_and_rule_then_rule
+thm_member_forall_apply
+thm_impl_trans_keep_premise
+thm_apply_hypothesis
+thm_impl_and_apply_swap
+thm_modus_ponens_then_impl
+thm_curry
+thm_uncurry
+thm_or_both_refuted
+thm_disjunctive_syllogism_under_impl
+thm_and3_drop_middle
+thm_and3_drop_first
+thm_impl_and3_intro
+thm_impl_and_proj_right
+thm_impl_trans_three
+thm_and_right_impl
+thm_impl_and_intro_then_rule
+thm_modus_ponens_and
+
+= Classes and sets [open]
+== Basic notions [open]
+def_is_set
+def_is_proper
+def_empty_set
+def_universal_class
+def_subclass
+thm_emptyset_is_subclass
+thm_subset_refl
+thm_subset_trans
+thm_subset_antisym
+thm_empty_set_elim
+thm_emptyset_subset_all
+thm_russell_class_not_set
+thm_intensionality_via_singleton_witness
+thm_subclass_union_empty
+thm_subclass_transfer_pair_member
+thm_eq_sym_with_pair_member
+thm_reflexive_pair_on_members
+== Operations on classes [open]
+def_binary_union
+def_binary_inter
+def_unary_union
+def_unary_inter
+def_singleton
+def_upair
+thm_singleton_self_in
+thm_upair_left_in
+thm_upair_right_in
+thm_singleton_elem_eq
+thm_singleton_subset_upair_left
+thm_singleton_subset_upair_right
+thm_inter_subset_left
+thm_inter_subset_right
+thm_inter_subset_both
+thm_union_subset_left
+thm_union_subset_right
+thm_inter_idem_subset
+thm_union_idem_subset
+thm_inter_subset_union
+thm_inter_set_left
+thm_inter_set_right
+thm_inter_assoc
+thm_union_distrib_inter
+thm_unary_inter_subset_bin_inter
+thm_power_omega_is_set
+thm_cantor_no_surjection_power
+thm_knaster_tarski_post_fixed
+== The universal class V
+thm_every_set_in_v
+thm_in_v_is_set
+thm_emptyset_in_v
+thm_omega_in_v
+thm_every_set_subset_v
+thm_singleton_in_v_if_set
+thm_power_omega_in_v
+thm_v_ind
+== Pairs [open]
+def_dunaev_opair
+thm_dunaev_tagged_pair_proj
+thm_dunaev_pair_injectivity
+thm_dunaev_pair_fst_beta
+thm_dunaev_pair_snd_beta
+thm_dunaev_pair_fst_snd_eq
+thm_dunaev_pair_refl_conj
+thm_dunaev_pr1_derived
+thm_dunaev_pr2_derived
+thm_class_lists_dunaev_step
+
+= Functions and relations [open]
+def_relational_func
+thm_semi_singleton_sub_char
+thm_semi_singleton_eq
+thm_semi_singleton_subclass_proj
+thm_family_value_eval
+thm_family_value_vs_image
+thm_dunaev_rel_inverse_involutive
+thm_dunaev_rel_comp_assoc_proj
+thm_eq_sym_mutual_inverse_values
+thm_closed_under_composite_value
+thm_domain_restriction_elem_iff
+thm_if_dep_true_branch
+thm_if_dep_false_branch
+
+= Ordinals and natural numbers [open]
+== Ordinals [open]
+def_ord
+thm_on_ind
+thm_ord_succ_trans
+thm_eq_sym_with_ord
+thm_limit_ordinal_successor_closure_proj
+thm_irreflexivity_from_well_founded_step
+thm_burali_forti_ordinal_proper_class_step
+== Natural numbers [open]
+thm_zero_is_nat
+thm_succ_preserves_nat
+thm_zero_not_succ
+thm_succ_injective
+thm_add_zero_left
+thm_mathematical_induction
+def_omega
+thm_omega_ind
+thm_tr_omega
+thm_ord_omega
+thm_omega_in_on
+== Transfinite recursion [open]
+thm_transfinite_approx_coherence_step
+thm_transfinite_recursion_equation_step
+thm_transfinite_recursion_uniqueness_step
+
+= Cardinals [open]
+def_is_card
+thm_omega_card
+thm_on_card
+thm_v_not_card
+
+= Universes and the cumulative hierarchy [open]
+def_class_universe
+def_universe
+thm_universe_power_pair_closure
+thm_tight_universe_indexed_union
+thm_union_in_inter_of_union_closed
+thm_universe_indexed_union_identity_union_step
+thm_universe_inter_on_limit_irreflexivity_step
+thm_von_neumann_stage_sub_universe_step
+thm_universe_sub_von_neumann_stage_rank_step
+thm_von_neumann_hierarchy_by_transfinite_recursion_step
+
+= Dependent types [open]
+thm_sigma_model_proj
+thm_pi_model_elim
+thm_sigma_family_model_dependent_pair_bridge
+thm_pi_family_model_dependent_product_bridge
+thm_pigraph_empty_domain
+thm_pigraph_set_func
+thm_pigraph_total
+thm_pigraph_intro
+thm_pigraph_value
+thm_pigraph_sub_pimodel
+thm_pigraph_ext
+
+= Metatheory
+thm_model_stratification_trans
+thm_reduced_var_subst_hit_and_miss
+thm_reduced_var_subst_diagonal_eval
+thm_reduced_var_subst_idempotent_self

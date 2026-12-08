@@ -45,7 +45,8 @@ fun outline_document (theory, text_file, rows) =
       htTitle title ^ pages_css_link "" ^ formula_display_assets ""
   in htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"]
        (htHead head ^ htBodyA [htAttr "class" "outline-page"]
-         (standalone ^ htMain (htPreA [htAttr "class" "outline"] rows))) end;
+         (standalone ^ htMain (htDivA [htAttr "class" "outline"] rows))) end;
+
 
 fun formula_toggle_button (fmt, label, active) =
   htButtonA [htAttr "id" ("btn-hide-" ^ fmt),
@@ -56,7 +57,7 @@ val pages_css = ("\n    :root {\n      --bg-primary: #0b0f19;\n      --bg-second
 
 (* [WHY] outline_mktd1.html and outline_mktd2.html (html_generator.ML, nbg_html_generator.ML): the look of the old terminal demo, black background,
    monospace, formulas coloured by the .ansi-* classes above. *)
-val pages_css = pages_css ^ "\n    .outline {\n      background: #000000;\n      color: #e5e5e5;\n      font-family: 'DejaVu Sans Mono', 'JetBrains Mono', monospace;\n      font-size: 0.92rem;\n      line-height: 1.35;\n      padding: 1rem 1.25rem;\n      border-radius: 0.5rem;\n      white-space: pre-wrap;\n      overflow-wrap: anywhere;\n    }\n    .outline a.ol-num { color: #9ca3af; text-decoration: none; }\n    .outline a.ol-num:hover { text-decoration: underline; }\n    .outline .ol-name { color: #ffffff; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }\n    .outline .ol-kind { font-weight: 700; }\n    .outline .ol-Axm { color: #f87171; }\n    .outline .ol-Def { color: #38bdf8; }\n    .outline .ol-Thm { color: #4ade80; }\n    .outline .ol-Lem { color: #86efac; }\n    .outline .ol-Rul { color: #fbbf24; }\n    .outline .ol-Stm { color: #c084fc; }\n    .outline .ol-side { color: #fde68a; }\n    .outline .ol-head { color: #60a5fa; font-weight: 700; }\n  ";
+val pages_css = pages_css ^ "\n    .outline {\n      background: #000000;\n      color: #e5e5e5;\n      font-family: 'DejaVu Sans Mono', 'JetBrains Mono', monospace;\n      font-size: 0.92rem;\n      line-height: 1.35;\n      padding: 1rem 1.25rem;\n      border-radius: 0.5rem;\n      white-space: pre-wrap;\n      overflow-wrap: anywhere;\n    }\n    .outline a.ol-num { color: #9ca3af; text-decoration: none; }\n    .outline a.ol-num:hover { text-decoration: underline; }\n    .outline .ol-name { color: #ffffff; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }\n    .outline .ol-kind { font-weight: 700; }\n    .outline .ol-Axm { color: #f87171; }\n    .outline .ol-Def { color: #38bdf8; }\n    .outline .ol-Thm { color: #4ade80; }\n    .outline .ol-Lem { color: #86efac; }\n    .outline .ol-Rul { color: #fbbf24; }\n    .outline .ol-Stm { color: #c084fc; }\n    .outline .ol-side { color: #fde68a; }\n    .outline .ol-head { color: #60a5fa; font-weight: 700; }\n    .outline summary.ol-head { cursor: pointer; margin: 0.35rem 0; }\n    .outline details.ol-sec details.ol-sec { margin-left: 1.5em; }\n    .outline details.ol-lemmas { margin-left: 2.25em; }\n    .outline details.ol-lemmas > summary.ol-head { color: #86efac; font-weight: 400; margin: 0; }\n  ";
 
 fun str_replace target replacement s =
   let
@@ -661,3 +662,131 @@ struct
   val get_git_commit_time_utc = get_git_commit_time_utc
   val get_git_build_info = get_git_build_info
 end;
+
+(* ---------------- Outline sections (operator 2026-12-08) ----------------
+   [WHY] The outlines were one flat list of 300+ statements. They are now a tree of collapsible
+   sections defined in program/outlines/<theory>_sections.txt (format: program/outlines/README.md):
+   the interesting sections (axioms, ordinals, cardinals, functions, ...) are expanded, the rest
+   (congruence rules, the lemmas proved for one theorem) collapsed. Entries keep their numbers;
+   the tree only groups them. Both generators build their rows and call outline_tree. *)
+datatype outline_node =
+    OlSection of string * bool * outline_node list      (* title, expanded, children *)
+  | OlItem of string * string * outline_node list       (* row HTML, row text, its lemmas *)
+
+datatype outline_spec_line =
+    OlsHeading of int * string * bool                   (* level, title, expanded *)
+  | OlsEntry of string
+  | OlsLemma of string                                  (* indented: lemma of the entry above *)
+
+fun read_outline_spec (fname: string) : outline_spec_line list =
+  let
+    val candidates = ["outlines/" ^ fname, "program/outlines/" ^ fname, "../program/outlines/" ^ fname,
+                      "/botworkspace/set_theory_prover/program/outlines/" ^ fname]
+    fun try_open [] = raise Fail ("Cannot open outline spec: " ^ fname)
+      | try_open (p :: ps) =
+          (let val ins = TextIO.openIn p val c = TextIO.inputAll ins in TextIO.closeIn ins; c end)
+          handle IO.Io _ => try_open ps
+    fun trim s = Substring.string (Substring.dropr Char.isSpace (Substring.dropl Char.isSpace (Substring.full s)))
+    val openMark = "[open]"
+    fun parse line =
+      let val t = trim line in
+        if t = "" orelse String.isPrefix "#" t then NONE
+        else if String.isPrefix "=" t then
+          let
+            val level = Substring.size (Substring.takel (fn c => c = #"=") (Substring.full t))
+            val rest = trim (String.extract (t, level, NONE))
+            val expanded = String.isSuffix openMark rest
+            val title = if expanded then trim (String.substring (rest, 0, String.size rest - String.size openMark)) else rest
+          in SOME (OlsHeading (level, title, expanded)) end
+        else if Char.isSpace (String.sub (line, 0)) then SOME (OlsLemma t)
+        else SOME (OlsEntry t)
+      end
+  in List.mapPartial parse (String.fields (fn c => c = #"\n") (try_open candidates)) end;
+
+(* Builds the tree. items: (name, (html, text)) for every entry, in number order; lemmas likewise.
+   owner l: the entry a lemma belongs to when the spec does not say (e.g. a membership lemma
+   belongs to its definition); extra l: the name of a collapsed trailing section for lemmas that
+   belong to no entry (e.g. "Congruence rules"). Unplaced entries go to a collapsed section
+   "Not yet sorted"; an entry placed twice or an unknown name is an error. *)
+fun outline_tree {spec : outline_spec_line list,
+                  items : (string * (string * string)) list,
+                  lemmas : (string * (string * string)) list,
+                  owner : string -> string option,
+                  extra : string -> string option} : outline_node list =
+  let
+    fun lookup xs n = Option.map #2 (List.find (fn (m, _) => m = n) xs)
+    (* explicit lemma owners from the spec *)
+    fun explicit [] _ acc = acc
+      | explicit (OlsEntry e :: r) _ acc = explicit r (SOME e) acc
+      | explicit (OlsLemma l :: r) (SOME e) acc = explicit r (SOME e) ((l, e) :: acc)
+      | explicit (OlsLemma l :: _) NONE _ = raise Fail ("outline spec: lemma " ^ l ^ " before any entry")
+      | explicit (OlsHeading _ :: r) _ acc = explicit r NONE acc
+    val expl = explicit spec NONE []
+    val _ = List.app (fn (l, _) => if Option.isSome (lookup lemmas l) then ()
+                                   else raise Fail ("outline spec: unknown lemma " ^ l)) expl
+    fun ownerOf l = case lookup expl l of SOME e => SOME e | NONE => owner l
+    fun lemmaNodes e =
+      List.mapPartial (fn (l, (h, t)) => if ownerOf l = SOME e then SOME (OlItem (h, t, [])) else NONE) lemmas
+    val placed = List.mapPartial (fn OlsEntry e => SOME e | _ => NONE) spec
+    val _ = List.app (fn e =>
+              (if Option.isSome (lookup items e) then () else raise Fail ("outline spec: unknown entry " ^ e);
+               if List.length (List.filter (fn x => x = e) placed) > 1
+               then raise Fail ("outline spec: entry placed twice: " ^ e) else ())) placed
+    fun item e = case lookup items e of SOME (h, t) => OlItem (h, t, lemmaNodes e) | NONE => raise Fail e
+    (* sections from the flat spec: a heading of level n takes everything up to the next heading
+       of level <= n *)
+    fun build level lines =
+      case lines of
+          [] => ([], [])
+        | OlsHeading (n, title, ex) :: rest =>
+            if n <= level then ([], lines)
+            else
+              let val (children, rest') = build n rest
+                  val (siblings, rest'') = build level rest'
+              in (OlSection (title, ex, children) :: siblings, rest'') end
+        | OlsEntry e :: rest => let val (sib, r) = build level rest in (item e :: sib, r) end
+        | OlsLemma _ :: rest => build level rest
+    val (tree, _) = build 0 spec
+    val unplaced = List.filter (fn (e, _) => not (List.exists (fn x => x = e) placed)) items
+    val orphanLemmas = List.filter (fn (l, _) =>
+      case ownerOf l of
+          SOME e => not (List.exists (fn x => x = e) placed)
+        | NONE => true) lemmas
+    fun extraName l = case extra l of SOME n => n | NONE => "Other lemmas"
+    val extraTitles =
+      List.foldl (fn ((l, _), acc) => let val n = extraName l in
+                    if List.exists (fn x => x = n) acc then acc else acc @ [n] end) [] orphanLemmas
+    val extraSections =
+      List.map (fn n => OlSection (n, false,
+        List.mapPartial (fn (l, (h, t)) => if extraName l = n then SOME (OlItem (h, t, [])) else NONE) orphanLemmas))
+        extraTitles
+    val unsorted = if List.null unplaced then []
+                   else [OlSection ("Not yet sorted", false, List.map (fn (e, _) => item e) unplaced)]
+  in tree @ unsorted @ extraSections end;
+
+fun outline_count (OlSection (_, _, cs)) = List.foldl (fn (c, n) => n + outline_count c) 0 cs
+  | outline_count (OlItem (_, _, ls)) = 1 + List.length ls;
+
+fun outline_tree_html (nodes : outline_node list) : string =
+  let
+    fun details cls expanded summary body =
+      htDetailsA ([htAttr "class" cls] @ (if expanded then [htFlag "open"] else []))
+        (htSummaryA [htAttr "class" "ol-head"] summary ^ body)
+    fun node (OlSection (title, ex, cs)) =
+          details "ol-sec" ex (html_escape title ^ " (" ^ Int.toString (outline_count (OlSection (title, ex, cs))) ^ ")")
+            (String.concat (List.map node cs))
+      | node (OlItem (h, _, [])) = h
+      | node (OlItem (h, _, ls)) =
+          h ^ details "ol-lemmas" false ("Lemmas proved for it (" ^ Int.toString (List.length ls) ^ ")")
+                (String.concat (List.map node ls))
+  in String.concat (List.map node nodes) end;
+
+fun outline_tree_text (nodes : outline_node list) : string =
+  let
+    fun node depth (OlSection (title, ex, cs)) =
+          "\n" ^ CharVector.tabulate (depth + 1, fn _ => #"=") ^ " " ^ title ^
+          (if ex then "" else "   [collapsed on the page]") ^ "\n\n" ^ String.concat (List.map (node (depth + 1)) cs)
+      | node _ (OlItem (_, t, [])) = t
+      | node depth (OlItem (_, t, ls)) =
+          t ^ "         lemmas proved for it:\n" ^ String.concat (List.map (node depth) ls)
+  in String.concat (List.map (node 0) nodes) end;
