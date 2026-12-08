@@ -1,10 +1,10 @@
 # MKTD1 outline sections (read by program/html_generator.ML, write_outline; format in
-# program/outlines/README.md). One "=" per level; "[open]" = expanded on the page, otherwise
-# collapsed. An entry name at the start of a line places that entry; an indented lemma name
-# below it lists a lemma proved for that entry. Entries keep their numbers (load order).
+# program/outlines/README.md). One "=" per level; every section is expanded on the page unless
+# marked "[closed]"; "{Name}" marks a structure. An entry name at the start of a line places that
+# entry; an indented lemma name below it lists a lemma proved for that entry. Entries keep their numbers (load order).
 
-= Axioms [open]
-== Propositional logic [open]
+= Axioms
+== Propositional logic
 axm_prop_weakening
 axm_prop_frege
 axm_prop_conj_left
@@ -18,9 +18,9 @@ axm_prop_neg_intro
 axm_prop_ex_falso
 axm_prop_excluded_middle
 axm_prop_verum
-== Quantifiers [open]
+== Quantifiers
 axm_discourse_non_empty
-== Classes and sets [open]
+== Classes and sets
 axm_class_comprehension
 axm_left_in_sound
 axm_right_in_sound
@@ -31,13 +31,13 @@ axm_size_limitation
 axm_omega_is_set
 axm_tarski_universes
 axm_global_choice
-== Metalevel [open]
+== Metalevel
 axm_meta_instantiation
 axm_meta_generalisation
 axm_meta_conecessitation
 axm_meta_class_comprehension
 
-= Inference rules [open]
+= Inference rules
 rul_modus_ponens
 rul_forall_instantiation
 rul_exists_instantiation
@@ -54,8 +54,8 @@ def_at_most_one_binder
 def_exists_unique_binder
 def_description_binder
 
-= Classes and sets [open]
-== Basic notions [open]
+= Classes and sets
+== Basic notions
 def_is_set
 def_is_proper_class
 def_empty_set
@@ -66,7 +66,7 @@ thm_extensionality
 thm_intensionality
 def_transitive_class
 thm_transitive_class_induction
-== Operations on classes [open]
+== Operations on classes
 def_power_class
 def_unary_union
 def_unary_intersection
@@ -84,7 +84,7 @@ def_hereditary_class
 def_powerful_class
 def_pairful_class
 def_tight_class
-== Pairs [open]
+== Pairs {Pairs}
 def_kuratowski_pair
 def_dunaev_ordered_pair
 thm_dunaev_first_projection
@@ -93,7 +93,7 @@ def_first_projection
 def_second_projection
 thm_projections_of_pair
 
-= Functions [open]
+= Functions
 def_big_domain
 def_value_at_arg
 def_relational_image
@@ -117,14 +117,14 @@ thm_set_domain
 thm_set_by_ordinal_injection_bounds
 thm_operation_lambda
 
-= Ordinals and natural numbers [open]
-== Ordinals [open]
+= Ordinals and natural numbers
+== Ordinals {Ordinals}
 def_ordinal_class
 def_class_of_ordinals
 thm_ordinals_is_ordinal
 def_limit_ordinal
 thm_ordinals_inductive
-== Natural numbers [open]
+== Natural numbers {Nat}
 def_natural_number_models
 def_class_lists
 def_inductive_class
@@ -134,7 +134,7 @@ thm_omega_inductive
 thm_omega_transitive
 thm_omega_ordinal
 thm_omega_in_ordinals
-== Transfinite recursion [open]
+== Transfinite recursion {TransfiniteRecursion}
 def_transfinite_approximation
 def_transfinite_recursion_graph
 thm_transfinite_approx_coherence
@@ -150,7 +150,7 @@ thm_successor_recursion_approximation
 thm_limit_recursion_approximation
 thm_ordinal_recursion_approximation
 
-= Cardinals [open]
+= Cardinals {Cardinals}
 def_card_less_eq
 def_cardinality
 def_card_less
@@ -166,7 +166,7 @@ thm_omega_cardinal
 thm_ordinals_cardinal
 thm_universal_class_not_cardinal
 
-= Cumulative hierarchy and universes [open]
+= Cumulative hierarchy and universes {Universes}
 def_von_neumann_stage_laws
 def_von_neumann_stage_graph
 def_set_rank_laws
@@ -184,7 +184,7 @@ thm_von_neumann_stage_sub_universe
 thm_universe_sub_von_neumann_stage
 thm_universe_eq_von_neumann_stage_inter_on
 
-= Dependent types [open]
+= Dependent types
 thm_sigma_model
 thm_pi_predicate_model
 def_dependent_sum
@@ -196,13 +196,13 @@ thm_dependent_product_lambda
 thm_dependent_product_extensionality
 def_function_space
 thm_dependent_type_sizes
-== Well-founded trees (W-types) [open]
+== Well-founded trees (W-types) {WTypes}
 def_w_closed
 def_w_type
 thm_w_type_introduction
 thm_w_type_induction
 thm_w_type_inversion
-== Non-well-founded trees (M-types) [open]
+== Non-well-founded trees (M-types) {MTypes}
 def_m_paths
 def_m_tail
 def_m_invariant

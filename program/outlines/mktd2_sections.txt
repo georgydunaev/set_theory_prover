@@ -1,8 +1,11 @@
 # MKTD2 outline sections (read by program/nbg_html_generator.ML, outline2; format in
 # program/outlines/README.md). Names are the records of VerifiedTheorems.allTheorems; the
-# kernel declarations (constants, postulates, declared axioms) are appended by the generator.
+# kernel declarations (postulates, declared axioms) are appended by the generator. Type
+# declarations (Typ) and constants (Con) may be placed like records, e.g. inside a structure
+# {Name}; the others form the leading sections "Types" and "Constants". Every section is
+# expanded on the page unless marked "[closed]".
 
-= Axioms [open]
+= Axioms
 axm_extensionality
 axm_heredity
 axm_exponent
@@ -11,8 +14,8 @@ axm_global_choice
 axm_omega_set
 axm_tarski_universes
 
-= Logic [open]
-== Propositional axiom schemas [open]
+= Logic
+== Propositional axiom schemas
 thm_a01
 thm_a02
 thm_a03
@@ -25,7 +28,7 @@ thm_a09
 thm_a10
 thm_a11
 thm_a12
-== First proofs [open]
+== First proofs
 thm_identity
 thm_modus_ponens
 thm_transitivity
@@ -86,8 +89,8 @@ thm_and_right_impl
 thm_impl_and_intro_then_rule
 thm_modus_ponens_and
 
-= Classes and sets [open]
-== Basic notions [open]
+= Classes and sets
+== Basic notions
 def_is_set
 def_is_proper
 def_empty_set
@@ -105,7 +108,7 @@ thm_subclass_union_empty
 thm_subclass_transfer_pair_member
 thm_eq_sym_with_pair_member
 thm_reflexive_pair_on_members
-== Operations on classes [open]
+== Operations on classes
 def_binary_union
 def_binary_inter
 def_unary_union
@@ -143,7 +146,8 @@ thm_every_set_subset_v
 thm_singleton_in_v_if_set
 thm_power_omega_in_v
 thm_v_ind
-== Pairs [open]
+== Pairs {Pairs}
+DOPair
 def_dunaev_opair
 thm_dunaev_tagged_pair_proj
 thm_dunaev_pair_injectivity
@@ -155,7 +159,7 @@ thm_dunaev_pr1_derived
 thm_dunaev_pr2_derived
 thm_class_lists_dunaev_step
 
-= Functions and relations [open]
+= Functions and relations
 def_relational_func
 thm_semi_singleton_sub_char
 thm_semi_singleton_eq
@@ -170,8 +174,12 @@ thm_domain_restriction_elem_iff
 thm_if_dep_true_branch
 thm_if_dep_false_branch
 
-= Ordinals and natural numbers [open]
-== Ordinals [open]
+= Ordinals and natural numbers
+== Ordinals {Ordinals}
+Trans
+Ord
+On
+SuccOrd
 def_ord
 thm_on_ind
 thm_ord_succ_trans
@@ -179,7 +187,9 @@ thm_eq_sym_with_ord
 thm_limit_ordinal_successor_closure_proj
 thm_irreflexivity_from_well_founded_step
 thm_burali_forti_ordinal_proper_class_step
-== Natural numbers [open]
+== Natural numbers {Nat}
+Ind
+omega
 thm_zero_is_nat
 thm_succ_preserves_nat
 thm_zero_not_succ
@@ -191,18 +201,29 @@ thm_omega_ind
 thm_tr_omega
 thm_ord_omega
 thm_omega_in_on
-== Transfinite recursion [open]
+== Transfinite recursion {TransfiniteRecursion}
 thm_transfinite_approx_coherence_step
 thm_transfinite_recursion_equation_step
 thm_transfinite_recursion_uniqueness_step
 
-= Cardinals [open]
+= Cardinals {Cardinals}
+Card
+CardOf
+CardLessEq
+CardLess
 def_is_card
 thm_omega_card
 thm_on_card
 thm_v_not_card
 
-= Universes and the cumulative hierarchy [open]
+= Universes and the cumulative hierarchy {Universes}
+ClassUniverse
+Universe
+Hereditary
+Powerful
+Pairful
+Tight
+Kappa
 def_class_universe
 def_universe
 thm_universe_power_pair_closure
@@ -214,7 +235,10 @@ thm_von_neumann_stage_sub_universe_step
 thm_universe_sub_von_neumann_stage_rank_step
 thm_von_neumann_hierarchy_by_transfinite_recursion_step
 
-= Dependent types [open]
+= Dependent types {DependentTypes}
+SigmaModel
+PiModel
+PiGraph
 thm_sigma_model_proj
 thm_pi_model_elim
 thm_sigma_family_model_dependent_pair_bridge

@@ -410,6 +410,8 @@ in
           "(" ^ term_to_unicode x ^ (" " ^ gElementOf ^ " ") ^ term_to_unicode y ^ ")"
       | App (App (Const "Subset", x), y) =>
           "(" ^ term_to_unicode x ^ (" " ^ gSubsetOfOrEqualTo ^ " ") ^ term_to_unicode y ^ ")"
+      | App (App (Const "Iff", a), b) =>
+          "(" ^ paren_quant a ^ (" " ^ #unicode (#iffTy v2TypeSymbols) ^ " ") ^ paren_quant b ^ ")"
       | App (Const "Set", x) =>
           named_application "Set" "set" (term_to_unicode x)
       | App (Const "Proper", x) =>
@@ -501,6 +503,8 @@ in
           "(" ^ term_to_ansii x ^ " in " ^ term_to_ansii y ^ ")"
       | App (App (Const "Subset", x), y) =>
           "(" ^ term_to_ansii x ^ " c= " ^ term_to_ansii y ^ ")"
+      | App (App (Const "Iff", a), b) =>
+          "(" ^ paren_quant_ansii a ^ (" " ^ #ascii (#iffTy v2TypeSymbols) ^ " ") ^ paren_quant_ansii b ^ ")"
       | App (Const "Set", x) =>
           named_application "Set" "set" (term_to_ansii x)
       | App (Const "Proper", x) =>
@@ -815,7 +819,14 @@ fun outline2_rows () =
            | names => "proof program assumes " ^ String.concatWith ", " names)
       end
     fun postRow (d: References.declaration) =
-      let val kind = case #kind d of References.Constant => "Con"
+      let
+        (* [WHY] a constant whose type is a sort declares a type (Class, Nat, True, ...): kind
+           Typ, the outline's first section (operator 2026-12-08) *)
+        fun isSort (DependentSyntax.Universe _) = true
+          | isSort DependentSyntax.TProp = true
+          | isSort _ = false
+        val kind = case #kind d of
+                     References.Constant => if isSort (#statement d) then "Typ" else "Con"
                    | References.Postulate => "Pst" | _ => "Axm"
       in (#number d, kind, #name d, #statement d, #href d, #note d) end
   in
@@ -1021,26 +1032,36 @@ val _ =
     val _ = List.app write_declaration (#declarationPages index)
     val _ = List.app write_notation (#notation index)
     (* [WHY] Operator 2026-12-08: collapsible sections from program/outlines/mktd2_sections.txt
-       (records by name); the kernel declarations follow the records in o2rows and form a
-       collapsed section, their axioms a collapsed subsection of "Axioms". *)
+       (records by name). The kernel declarations follow the records in o2rows. Type
+       declarations and constants are outline items: the spec may place one in a structure, the
+       others form the leading sections "Types" and "Constants". Postulates and the axioms as declared in the kernel stay
+       collapsed: the declared axioms under "Axioms", the postulates at the end. *)
     val nRecords = List.length (#records index)
     val recRows = List.take (o2rows, nRecords) and declRows = List.drop (o2rows, nRecords)
-    fun one (r as (_, _, name, _, _, _)) = (name, (outline2_html [r], outline2_plain [r]))
-    fun declsOf k = List.map (fn r => OlItem (outline2_html [r], outline2_plain [r], []))
-                      (List.filter (fn (_, kind, _, _, _, _) => kind = k) declRows)
-    val tree0 = outline_tree {spec = read_outline_spec "mktd2_sections.txt", items = List.map one recRows,
+    fun row (r as (_, kind, name, _, _, _)) =
+      {name = name, kind = kind, html = outline2_html [r], text = outline2_plain [r]}
+    fun declsOf k = List.filter (fn (_, kind, _, _, _, _) => kind = k) declRows
+    val tree0 = outline_tree {spec = read_outline_spec "mktd2_sections.txt",
+                              items = List.map row recRows @ List.map row (declsOf "Typ" @ declsOf "Con"),
                               lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}
-    val declaredAxioms = OlSection ("Axioms as declared in the kernel", false, declsOf "Axm")
+    (* the declared axioms share their names with the records: the namespace "kernel" keeps
+       their anchors distinct (kernel__axm_...) *)
+    fun collapsed (title, st, rs) =
+      OlSection {title = title, expanded = true, namespace = st,
+                 children = List.map (fn r => OlItem (row r, [])) rs}
+    val declaredAxioms = collapsed ("Axioms as declared in the kernel", SOME "kernel", declsOf "Axm")
     val tree =
-      List.map (fn OlSection ("Axioms", ex, cs) => OlSection ("Axioms", ex, cs @ [declaredAxioms]) | n => n) tree0 @
-      [OlSection ("Kernel signature", false,
-         [OlSection ("Constants", false, declsOf "Con"), OlSection ("Postulates", false, declsOf "Pst")])]
+      List.map (fn OlSection (s as {title = "Axioms", children, ...}) =>
+                     OlSection {title = #title s, expanded = #expanded s, namespace = #namespace s,
+                                children = children @ [declaredAxioms]}
+                 | n => n) tree0 @
+      [collapsed ("Postulates", NONE, declsOf "Pst")]
     val _ = write_both (outline_mktd2_stem ^ ".txt")
               ("MKTD2 Outline\n\n" ^
                "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
                "# Source: set_theory_prover/program/verified_theorems.ML\n" ^
                "# Generator: set_theory_prover/program/nbg_html_generator.ML (outline2_rows)\n" ^
-               "# Columns: number, kind (Def Axm Thm; postulates: Axm Pst Con), name; statement.\n" ^
+               "# Columns: number, kind (Def Axm Thm; declarations: Typ Con Axm Pst), name; statement.\n" ^
                "# Sections: set_theory_prover/program/outlines/mktd2_sections.txt\n" ^
                outline_tree_text tree)
     val _ = write_both (outline_mktd2_stem ^ ".html")

@@ -3437,28 +3437,56 @@ fun write_outline () : int =
        definition def_X; congruence lemmas form the collapsed section "Congruence rules"; the
        spec lists the lemmas proved for one theorem under it. Every axiom sits in "Axioms". *)
     val spec = read_outline_spec "mktd1_sections.txt"
-    fun one (r as (_, _, name, _, _)) = (name, (outline_html_rows [r], outline_plain [r]))
+    fun one (r as (_, kind, name, _, _)) =
+      {name = name, kind = kind, html = outline_html_rows [r], text = outline_plain [r]}
     val (lemRows, entryRows) = List.partition (fn (_, kind, _, _, _) => kind = "Lem") rows
-    val entryItems = List.map one entryRows
+    (* [WHY] The type declarations and the constants come first in the outline (operator
+       2026-12-08). The types are the MKTD1 sorts of the symbol registry (symbol_systems.ML,
+       RoleSort); the non-logical primitives are membership and class comprehension, every other
+       symbol is defined (FACTBOOK section 3, "Predefined symbols"). *)
+    fun declaration kind (name, slug, notation, gloss) =
+      {name = name, kind = kind,
+       html = htSpanA [htAttr "class" "ol-num"] (outline_pad 7 "") ^
+              htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline_pad 4 kind) ^
+              htAA [htAttr "class" "ol-name", htAttr "href" ("symbols/" ^ slug)] (html_escape name) ^
+              (if notation = "" then "" else "   " ^ html_escape notation) ^ "\n         " ^ html_escape gloss ^ "\n",
+       text = outline_pad 7 "" ^ outline_pad 4 kind ^ name ^ (if notation = "" then "" else "   " ^ notation) ^
+              "\n         " ^ gloss ^ "\n"}
+    val types =
+      List.mapPartial (fn (slug, roles, system) =>
+        if List.exists (fn r => r = RoleSort) roles andalso (system = InMKTD1 orelse system = InBoth) then
+          case List.find (fn p => #1 p = slug) personal_symbol_pages of
+              SOME p => SOME (declaration "Typ" (#2 p, slug, "", #4 p))
+            | NONE => NONE
+        else NONE) symbol_roles
+    val constants =
+      [declaration "Con" ("In", "in-pred.html", "x " ^ gElementOf ^ " y", "membership: the only primitive predicate"),
+       declaration "Con" ("class_comprehension", "class-comprehension.html", "{x | ...}",
+                 "the class of all sets x satisfying a formula (binder)")]
+    val entryItems = types @ constants @ List.map one entryRows
     fun owner l =
       if String.isPrefix "lem_" l andalso String.isSuffix "_membership" l then
         let val d = "def_" ^ String.substring (l, 4, String.size l - 4 - String.size "_membership")
-        in if List.exists (fn (n, _) => n = d) entryItems then SOME d else NONE end
+        in if List.exists (fn r => #name r = d) entryItems then SOME d else NONE end
       else NONE
     fun extra l = if String.isSuffix "_congruence" l then SOME "Congruence rules" else NONE
+    (* An axiom sits in the top-level section Axioms or in a structure ({Name}), which may
+       hold its own axioms. open_: the headings enclosing the current line (level, title,
+       structure?). *)
     val misplacedAxioms =
       let
+        fun allowed open_ = List.exists (fn (lv, t, st) => (lv = 1 andalso t = "Axioms") orelse st) open_
         fun walk [] _ acc = acc
-          | walk (OlsHeading (1, t, _) :: r) _ acc = walk r t acc
-          | walk (OlsHeading _ :: r) top acc = walk r top acc
-          | walk (OlsEntry e :: r) top acc =
-              walk r top (if top <> "Axioms" andalso
-                             List.exists (fn (_, k, n, _, _) => n = e andalso k = "Axm") entryRows
-                          then e :: acc else acc)
-          | walk (OlsLemma _ :: r) top acc = walk r top acc
-      in walk spec "" [] end
+          | walk (OlsHeading (n, t, _, st) :: r) open_ acc =
+              walk r ((n, t, Option.isSome st) :: List.filter (fn (lv, _, _) => lv < n) open_) acc
+          | walk (OlsEntry e :: r) open_ acc =
+              walk r open_ (if not (allowed open_) andalso
+                               List.exists (fn (_, k, n, _, _) => n = e andalso k = "Axm") entryRows
+                            then e :: acc else acc)
+          | walk (OlsLemma _ :: r) open_ acc = walk r open_ acc
+      in walk spec [] [] end
     val _ = if List.null misplacedAxioms then ()
-            else raise Fail ("outline: axioms outside the section Axioms: " ^ String.concatWith ", " misplacedAxioms)
+            else raise Fail ("outline: axioms outside the section Axioms and outside every structure: " ^ String.concatWith ", " misplacedAxioms)
     val tree = outline_tree {spec = spec, items = entryItems, lemmas = List.map one lemRows,
                              owner = owner, extra = extra}
     val plain =
@@ -3466,7 +3494,7 @@ fun write_outline () : int =
       "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
       "# Source: set_theory_prover/program/types/entries.ML and the library lemmas (DefGen.verify)\n" ^
       "# Generator: set_theory_prover/program/html_generator.ML (write_outline)\n" ^
-      "# Columns: number, kind (Def Axm Thm Lem Rul Stm), name; statement; side condition.\n" ^
+      "# Columns: number, kind (Typ Con Def Axm Thm Lem Rul Stm), name; statement; side condition.\n" ^
       "# Sections: set_theory_prover/program/outlines/mktd1_sections.txt\n" ^
       outline_tree_text tree
     val page =

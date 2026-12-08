@@ -6,19 +6,35 @@
 
 ```
 # comment
-= Section title [open]        one "=" per level; [open] = expanded on the page,
-== Subsection                 otherwise collapsed
-entry_name                    places an entry (it keeps its number)
+= Section title               one "=" per level; expanded on the page
+== Subsection [closed]        [closed]: collapsed on the page
+== Pairs {Pairs}              {Name}: the section is a structure (see below)
+entry_name                    places an entry (it keeps its number) or a constant
   lem_name                    indented: a lemma proved for the entry above
 ```
 
+Layout (operator 2026-12-08):
+- everything is expanded by default except the lemma groups, which are not needed on their own:
+  "Lemmas proved for it" under a theorem, "Congruence rules", "Other lemmas";
+- the outline starts with the sections "Types" and "Constants": every type declaration and
+  constant the spec does not place (MKTD2: kernel declarations whose type is a sort are Typ, the
+  other constants Con; MKTD1: the sorts, and the primitives membership and class comprehension,
+  `html_generator.ML`, `write_outline`);
+- nested sections are indented, with a line on the left;
+- inside a section its own rows come first, sorted stably by kind: constants, axioms (and
+  postulates), definitions, theorems and rules (types and constants before axioms) (the spec order holds within one kind); then its
+  subsections, in spec order;
+- a structure `{Name}` groups a constant with its axioms, definitions and theorems. Its rows get
+  the derived names `Name__row` (innermost structure): the anchor id and tooltip on the page
+  (`outline_mktd2.html#Pairs__thm_dunaev_pair_injectivity`) and a `[Name__row]` note in the
+  plain text. The derived names are for display only; the real names do not change.
+
 Rules (checked by the generator):
 - every name must exist, and an entry is placed at most once;
-- an entry that is not placed appears in the collapsed section "Not yet sorted";
-- MKTD1: every axiom is placed under the top-level section `Axioms`;
+- an entry that is not placed appears in the section "Not yet sorted";
+- MKTD1: every axiom is placed under the top-level section `Axioms` or inside a structure;
 - MKTD1 lemmas: `lem_X_membership` belongs to `def_X` without being listed; congruence
   lemmas (built only when a proof needs them) form the collapsed section "Congruence rules";
   other unlisted lemmas go to the collapsed section "Other lemmas".
 
-Expand the sections a reader comes for (axioms, functions, ordinals, cardinals, ...); collapse
-supporting material.
+Mark a section [closed] only if, like a lemma group, it is not read on its own.
