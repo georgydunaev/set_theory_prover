@@ -9,12 +9,16 @@
 #   bash tools/heap_debug.sh status          # is the saved state current?
 #
 # Operator 2026-12-05: "You are allowed to save heap somewhere, to perform debug faster, without
-# rechecking what is already checked." A debugging aid only: it never writes generated/ (output
-# goes to OBELISK_GEN_DIR=build/heap/gen unless OBELISK_GEN_DIR is set) and is not a check.
-# The gate (tools/verify_kernels.sh) and the detached site run still load everything from source.
+# rechecking what is already checked." `gen` never writes generated/ (output goes to
+# OBELISK_GEN_DIR=build/heap/gen unless OBELISK_GEN_DIR is set) and is not a check.
+# Since 2026-12-08 the detached site run (tools/regen_site_detached.sh) also exports from a state
+# saved here in its own clone, once per fingerprint: saving runs the full checked load, so every
+# library proof was checked for exactly these sources. The gate (tools/verify_kernels.sh) still
+# loads everything from source.
 #
 # [WHY] The fingerprint covers every .ML file under program/ except the generator files that are
-# loaded after newchecker.ML (GENERATORS below): newchecker.ML loads the kernel and library with
+# loaded after newchecker.ML (GENERATORS below), the entry order files program/types/*.txt, and
+# the environment variables that change the load: newchecker.ML loads the kernel and library with
 # PolyML.use, so the exact file list is not observable; any change outside the generators makes
 # the state stale, and `gen` refuses a stale state.
 set -euo pipefail
@@ -24,15 +28,23 @@ H="${REPO}/build/heap"
 mkdir -p "${H}"
 GENERATORS='^program/(html_generator|nbg_html_generator|symbol_pages|ast_linked_printer|glossary_page|export_[a-z_]+)\.ML$'
 
+# [WHY] 2026-12-08: the site export also loads from this heap, so everything the library load
+# reads is fingerprinted: the .ML sources, the entry order files program/types/*.txt
+# (types/entries.ML), and the environment variables that change what is loaded.
 fingerprint() {
-  (cd "${REPO}" && find program -name '*.ML' -type f | LC_ALL=C sort | grep -Ev "${GENERATORS}" \
-     | xargs sha256sum | sha256sum | cut -c1-16)
+  (cd "${REPO}" && { find program -name '*.ML' -type f; find program/types -name '*.txt' -type f; } \
+     | LC_ALL=C sort | grep -Ev "${GENERATORS}" | xargs sha256sum
+   echo "OBELISK_ALL_CONGRUENCE=${OBELISK_ALL_CONGRUENCE:-} OBELISK_CHECK_ONLY=${OBELISK_CHECK_ONLY:-} OBELISK_CHECK_UPTO=${OBELISK_CHECK_UPTO:-}") \
+     | sha256sum | cut -c1-16
 }
 state_file() { echo "${H}/mktd1.$(fingerprint).state"; }
 
 # [WHY] 4 GiB container: one Poly/ML at a time, the same locks as verify_kernels.sh and
 # check_selected.sh (wait for them instead of failing).
 take_locks() {
+  # [WHY] The detached site worker (regen_site_detached.sh) already holds testing/poly.lock and
+  # runs its gate only after this; taking the locks again from its child would deadlock.
+  [ -n "${OBELISK_POLY_LOCK_HELD:-}" ] && return 0
   exec 9>"${REPO}/build/kernel-gate.lock"
   flock -w 1800 9 || { echo "kernel-gate.lock busy" >&2; exit 1; }
   if [ -d /botworkspace/testing ]; then

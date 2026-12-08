@@ -249,12 +249,30 @@ fail_publish() {   # a failure before publishing: still report the gate when it 
 EXPORT_ENV=""
 (cd "${S}/program" && python3 ../tools/kernel_pass.py validate >/dev/null 2>&1) \
   || EXPORT_ENV="OBELISK_SKIP_KERNEL_GATE=1"
-status "RUNNING export on ${SHORT}${EXPORT_ENV:+ (kernel pass after the gate)}"
-# [WHY] 2026-12-08: the library load alone takes ~9 min since set_images.ML and the recursion
-# approximations (2026-12-05..07: ~7 min of proof checking), and the pages ~5 min more; four
-# exports in a row ended at the former 900 s limit and nothing was published.
+# [WHY] 2026-12-08: a full export takes ~15.5 min (library with EntryProofs.check_all ~12.5 min,
+# pages ~3 min); four exports in a row ended at the former 900 s limit and nothing was published.
 EXPORT_LIMIT=1800
-(cd "${S}/program" && env ${EXPORT_ENV} timeout "${EXPORT_LIMIT}" poly -q --maxheap 3300 --use export_theory_db.ML </dev/null) \
+# [WHY] 2026-12-08: the library load (every proof checked, ~12.5 of the ~15.5 export minutes) is
+# the same for every commit that leaves the library unchanged. It is saved once per library
+# fingerprint (tools/heap_debug.sh: program/ sources except the generators, the entry order
+# files, the load-affecting environment) in the clone's ignored build/heap/, and the export
+# starts from it; `use "newchecker.ML"` is then a no-op, as in `heap_debug.sh gen`. A commit
+# that changes only generators or the site exports in a few minutes.
+HEAP_STATUS="$(bash "${S}/tools/heap_debug.sh" status)"
+case "${HEAP_STATUS}" in
+  current:*) echo "[$(date +%H:%M:%S)] library heap reused: ${HEAP_STATUS#current: }" ;;
+  *) status "RUNNING library load and heap save on ${SHORT}"
+     timeout "${EXPORT_LIMIT}" bash "${S}/tools/heap_debug.sh" save || fail_publish "library heap save"
+     HEAP_STATUS="$(bash "${S}/tools/heap_debug.sh" status)" ;;
+esac
+HEAP_STATE="${HEAP_STATUS#current: }"
+[ -f "${HEAP_STATE}" ] || fail_publish "library heap missing after save"
+status "RUNNING export on ${SHORT}${EXPORT_ENV:+ (kernel pass after the gate)}"
+(cd "${S}/program" && env ${EXPORT_ENV} timeout "${EXPORT_LIMIT}" poly -q --maxheap 3300 </dev/null \
+   --eval "val () = PolyML.SaveState.loadState \"${HEAP_STATE}\";" \
+   --eval 'fun use f = if f = "newchecker.ML" then () else PolyML.use f;' \
+   --eval 'val () = (use "export_theory_db.ML"; OS.Process.exit OS.Process.success)
+             handle e => (print ("export failed: " ^ exnMessage e ^ "\n"); OS.Process.exit OS.Process.failure);') \
   || fail_publish "export"
 (cd "${S}/program" && timeout 600 poly -q --maxheap 3300 --use export_certificates_and_bundles.ML </dev/null) \
   || fail_publish "bundle export"
