@@ -250,7 +250,11 @@ EXPORT_ENV=""
 (cd "${S}/program" && python3 ../tools/kernel_pass.py validate >/dev/null 2>&1) \
   || EXPORT_ENV="OBELISK_SKIP_KERNEL_GATE=1"
 status "RUNNING export on ${SHORT}${EXPORT_ENV:+ (kernel pass after the gate)}"
-(cd "${S}/program" && env ${EXPORT_ENV} timeout 900 poly -q --maxheap 3300 --use export_theory_db.ML </dev/null) \
+# [WHY] 2026-12-08: the library load alone takes ~9 min since set_images.ML and the recursion
+# approximations (2026-12-05..07: ~7 min of proof checking), and the pages ~5 min more; four
+# exports in a row ended at the former 900 s limit and nothing was published.
+EXPORT_LIMIT=1800
+(cd "${S}/program" && env ${EXPORT_ENV} timeout "${EXPORT_LIMIT}" poly -q --maxheap 3300 --use export_theory_db.ML </dev/null) \
   || fail_publish "export"
 (cd "${S}/program" && timeout 600 poly -q --maxheap 3300 --use export_certificates_and_bundles.ML </dev/null) \
   || fail_publish "bundle export"
