@@ -13,6 +13,13 @@ val _ =
   else (OS.FileSys.chDir "program" handle _ => ());
 use "html_common.ML";
 
+(* [WHY] 2026-12-08: four detached exports ran out of their 15 minutes with no clue where the
+   time went; each stage now prints its elapsed wall-clock time. *)
+val exportTimer = Timer.startRealTimer ();
+fun exportMark what =
+  print ("[STP EXPORT] " ^ what ^ " after " ^
+         LargeInt.toString (Time.toSeconds (Timer.checkRealTimer exportTimer)) ^ " s\n");
+
 (* ========================================================================= *)
 (* Kernel Pass Gate (#8082):                                                 *)
 (* Ensures `bash tools/verify_kernels.sh` passed on the current source tree  *)
@@ -55,6 +62,7 @@ val _ = print "\n[STP EXPORT] ==================================================
 val _ = print "[STP EXPORT] Stage 1: Exporting MKTD1-framework / MKTD1-system (MKTD1-prover) / MKTD1-theory Entity Database...\n";
 val _ = print "[STP EXPORT] ================================================================\n";
 use "html_generator.ML";
+val _ = exportMark "Stage 1 (kernel, library, MKTD1 pages) done";
 
 (* Report every entry whose linked kernel witness does not prove exactly the entry formula. *)
 val _ =
@@ -76,7 +84,9 @@ val _ =
 val _ = print "\n[STP EXPORT] ================================================================\n";
 val _ = print "[STP EXPORT] Stage 2: Exporting MKTD2-framework / MKTD2-system (MKTD2-prover) / MKTD2-theory Library Database...\n";
 val _ = print "[STP EXPORT] ================================================================\n";
+val _ = exportMark "MKTD1 witness check done";
 use "nbg_html_generator.ML";
+val _ = exportMark "Stage 2 (MKTD2 pages) done";
 
 (* Inspect the actual links after both outlines and their targets exist. *)
 val _ = if OS.Process.isSuccess (OS.Process.system
@@ -100,6 +110,7 @@ val _ =
      raise Fail "export_theory_db.ML: sources changed during export; no pass certificate published.");
 
 val _ = print "\n[STP EXPORT] ================================================================\n";
+val _ = exportMark "Export finished";
 val _ = print "[STP EXPORT] SML Theory Database Export Completed Successfully (MKTD1-system & MKTD2-system).\n";
 val _ = print "[STP EXPORT] Generated: generated/theory_db.json & generated/nbg_library.json\n";
 val _ = print "[STP EXPORT] ================================================================\n\n";
