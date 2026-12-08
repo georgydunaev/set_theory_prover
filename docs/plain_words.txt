@@ -527,3 +527,6 @@ If a recursion approximation exists on every smaller ordinal, a set limit ordina
 
 @ thm_ordinal_recursion_approximation | 3.142
 For a total class function on V, every set ordinal is the domain of a set function satisfying the recursion equation.
+
+@ thm_m_bisimulation | 3.143
+If a relation R pairs only M-trees for B with equal root labels, and for every branch at the root pairs the two subtrees at that branch again in R, then any two trees related by R are equal.

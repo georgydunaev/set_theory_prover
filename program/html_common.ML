@@ -269,8 +269,10 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("Model",          "symbols/model-const.html", "Inner set model constant (Model)", "\\mathsf{Model}"),
   ("Class",          "symbols/class-type.html", "Class", "\\mathsf{Class}"),
   ("Set",            "symbols/set-pred.html", "Is a set unary predicate symbol", "\\mathsf{Set}"),
-  ("set",            "symbols/set-pred.html", "Is a set unary predicate symbol", "\\mathsf{set}"),
-  ("proper",         "symbols/proper-pred.html", "Is a proper class unary predicate symbol", "\\mathsf{proper}"),
+  (* [WHY] Postfix predicates follow their argument ("c set"); TeX math drops the
+     plain space, so the leading thin space keeps "c set" from printing as "cset". *)
+  ("set",            "symbols/set-pred.html", "Is a set unary predicate symbol", "\\,\\mathsf{set}"),
+  ("proper",         "symbols/proper-pred.html", "Is a proper class unary predicate symbol", "\\,\\mathsf{proper}"),
   ("Tr",             "symbols/trans-pred.html", "Transitivity unary predicate symbol", "\\mathrm{Tr}"),
   ("Ord",            "symbols/ord-pred.html", "Ordinality unary predicate symbol", "\\mathrm{Ord}"),
   ("On",             "symbols/on-const.html", "Class of all ordinal sets On constant", "\\mathbf{On}"),
@@ -307,6 +309,10 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("Arrow",          "symbols/arrow-op.html", "Function space Arrow(A, X) of set functions from A to X", "\\mathrm{Arrow}"),
   ("WClosed",        "symbols/w-closed-pred.html", "Tree-closure predicate WClosed(B, X)", "\\mathrm{WClosed}"),
   ("MType", "symbols/m-type-op.html", "M-type of coinductive polynomial trees", "\\mathrm{M}"),
+  ("PureGraph",      "definitions/def_pure_graph.html", "Pure graph predicate PureGraph(G): every member is an ordered pair of sets", "\\mathrm{PureGraph}"),
+  ("MPaths",         "definitions/def_m_paths.html", "Class MPaths of finite address codes of M-type trees", "\\mathrm{MPaths}"),
+  ("MTail",          "definitions/def_m_tail.html", "Subtree MTail(t, c) of an M-type tree after the first letter c", "\\mathrm{MTail}"),
+  ("MInvariant",     "definitions/def_m_invariant.html", "Observation invariant MInvariant(B, X) defining the M-type", "\\mathrm{MInvariant}"),
   ("WType",          "symbols/w-type-op.html", "W-type WType(B) of well-founded trees", "\\mathrm{W}"),
   ("NatModel",       "symbols/nat-model-pred.html", "Set-theoretic model of natural numbers unary predicate symbol (NatModel)", "\\mathsf{NatModel}"),
   ("Ind",            "symbols/ind-pred.html", "Is successor-inductive (Peano-inductive) unary predicate symbol", "\\mathrm{Ind}"),
