@@ -5335,6 +5335,19 @@ struct
   end
 
   (* Complete table of the theorem records (count: docs/MKTD3_AXIOM_FOOTPRINT.txt) *)
+  (* [WHY] #8231 (operator 2026-12-09): induction for the strict W data of MKTD2
+     (DependentEval.strictWDefinitions), derived from the MKTD3 records by renaming the W
+     constants; the proofs are the same terms over small arities. *)
+  local
+    fun strictW (th : TheoremRecord) id name : TheoremRecord =
+      { id = id, name = name, statement = DependentEval.strictWRename (#statement th),
+        proofProgram = DependentEval.strictWRename (#proofProgram th) }
+  in
+    val thm_330_natws_induction = strictW thm_303_natw_induction 330 "thm_natws_induction"
+    val thm_331_listws_induction = strictW thm_307_listw_induction 331 "thm_listws_induction"
+    val thm_332_treews_induction = strictW thm_312_treew_induction 332 "thm_treews_induction"
+  end
+
   val allTheorems : TheoremRecord list = [
     thm_01_A01,
     thm_02_A02,
@@ -5558,6 +5571,9 @@ struct
     thm_327_treew_to_tree_round_trip,
     thm_328_small_identity,
     thm_329_small_identity_by_large,
+    thm_330_natws_induction,
+    thm_331_listws_induction,
+    thm_332_treews_induction,
     def_class_universe,
     def_universe
   ]

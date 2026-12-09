@@ -620,46 +620,110 @@ struct
     (case sortOfIn signatureCtx ctx t of TProp => true | _ => false)
     handle TypeError _ => false
 
-  (* [WHY] #8231: the strict rules of MKTD2 (docs/models/mktd2_model.tex, R1, R4, R5) as a pass
-     over a term the liberal checker has accepted. Strict is a restriction of liberal, and every
-     type a term forms occurs in the term or in a definition it uses (checked separately), so
+  (* [WHY] #8231: the strict rules of MKTD2 (docs/models/mktd2_model.tex, R1, R4, R5, R7) as a
+     pass over a term the liberal checker has accepted. Strict is a restriction of liberal, and
+     every type a term forms occurs in the term or in a definition it uses (checked separately), so
      "liberal check + no violation" is the strict check, and the liberal rules stay unchanged.
      Motives of recursors and W arities are parts of their formers, not data values: they are
-     walked, but R1 does not apply to them. Returns the violations, empty when strict. *)
+     walked, but R1 does not apply to them. Returns the violations, empty when strict.
+     R7 (operator, 2026-12-09): a symbol type Pi (x1 : A1) ... B with strict B (and each Ai strict
+     or itself a symbol type) is the type of an MKTD1 symbol. A term of such a type is never a
+     value: it is applied until its type is strict, or it instantiates a symbol parameter. *)
+  fun r1In signatureCtx ctx a what =
+    if setElementedIn signatureCtx ctx a then []
+    else ["R1: " ^ what ^ " over " ^ termToString a ^ ", whose elements are not all sets"]
+
+  (* the rule of the binder itself: Pi (x : a). b' and fn (x : a) => body', opened into ctx' *)
+  fun piOwnIn signatureCtx ctx ctx' a b' =
+    if isPropositionIn signatureCtx ctx' b' then [] else r1In signatureCtx ctx a "a data function type"
+
+  fun lamOwnIn signatureCtx ctx ctx' a body' =
+    (let val ty = eval [] (inferIn signatureCtx ctx' body')
+     in if isPropositionIn signatureCtx ctx' ty then []
+        else case ty of
+               Universe _ => ["R5: a function into " ^ largeTypeWord ^ " (a family of large types) over " ^ termToString a]
+             | _ => r1In signatureCtx ctx a "a function"
+     end) handle TypeError msg => ["unclassified function (" ^ msg ^ ")"]
+
   fun strictViolationsIn (signatureCtx: Context) (ctx: Context) (t: Term) : string list =
     let
       fun walk ctx t = strictViolationsIn signatureCtx ctx t
       fun bind ctx (x, a, body) =
         let val (x', body') = openBinder ctx x body (freeVars a)
         in ((x', a) :: ctx, body') end
-      fun family ctx f =
-        case f of
-          Lam (x, a, body) => let val (ctx', body') = bind ctx (x, a, body) in walk ctx a @ walk ctx' body' end
-        | _ => walk ctx f
       fun arity ctx (a, b) =
         if smallArities signatureCtx ctx a b then []
         else ["R4: a W arity is not a set (W " ^ termToString a ^ " " ^ termToString b ^ ")"]
-      fun r1 ctx a what =
-        if setElementedIn signatureCtx ctx a then []
-        else ["R1: " ^ what ^ " over " ^ termToString a ^ ", whose elements are not all sets"]
+      (* R7: an occurrence used as a value has a strict type; a type (of a sort) is not a value *)
+      fun valueOk ctx u =
+        (let val ty = eval [] (inferIn signatureCtx ctx u)
+         in case ty of
+              Universe _ => []
+            | SmallUniverse _ => []
+            | TProp => []
+            | _ => if null (strictViolationsIn signatureCtx ctx ty) then []
+                   else ["R7: " ^ termToString u ^ " : " ^ termToString ty ^ " is a symbol, used as a value"]
+         end) handle TypeError msg => ["unclassified occurrence (" ^ msg ^ ")"]
+      fun appSpine (App (f, x)) = let val (h, xs) = appSpine f in (h, xs @ [x]) end
+        | appSpine u = (u, [])
+      (* the arguments of an application; an argument in a symbol-typed position instantiates a
+         symbol parameter (a predicate abstraction or another symbol) *)
+      (* the head of an application. A lambda head is an inlined lemma or abbreviation: each
+         binder an argument consumes is instantiated, so only its domain is checked (a symbol or
+         type-family domain is a parameter); the type of the whole application is checked by
+         valueOk. *)
+      fun headViolations ctx h nargs =
+        case (h, nargs) of
+          (Var _, _) => []
+        | (Const _, _) => []
+        | (Lam (x, a, body), n) =>
+            if n = 0 then walk ctx h
+            else
+              let
+                val (ctx', body') = bind ctx (x, a, body)
+                val dom = if symbolTypeIn signatureCtx ctx a orelse typeFamilyTypeIn signatureCtx ctx a
+                          then [] else walk ctx a
+              in dom @ headViolations ctx' body' (n - 1) end
+        | _ => walk ctx h
+      and spineArgs ctx h args =
+        let
+          fun go _ [] = []
+            | go ty (arg :: rest) =
+                (case unfoldTypeDefs (eval [] ty) of
+                   Pi (x, a, b) =>
+                     (if symbolTypeIn signatureCtx ctx a orelse typeFamilyTypeIn signatureCtx ctx a
+                      then symbolArg ctx arg else walk ctx arg)
+                     @ go (subst x arg b) rest
+                 | _ => List.concat (List.map (walk ctx) (arg :: rest)))
+        in
+          (go (inferIn signatureCtx ctx h) args)
+          handle TypeError _ => List.concat (List.map (walk ctx) args)
+        end
+      and symbolArg ctx arg =
+        case arg of
+          Var _ => []
+        | Const _ => []
+        | Lam (x, a, body) => let val (ctx', body') = bind ctx (x, a, body) in walk ctx a @ symbolArg ctx' body' end
+        | App _ =>
+            let val (h, args) = appSpine arg
+            in headViolations ctx h (List.length args) @ spineArgs ctx h args end
+        | _ => walk ctx arg
+      (* a motive or arity is part of its former: a symbol may stand there (R7) *)
+      fun family ctx f =
+        case f of
+          Lam (x, a, body) => let val (ctx', body') = bind ctx (x, a, body) in walk ctx a @ walk ctx' body' end
+        | _ => symbolArg ctx f
     in
       case t of
         Universe i => ["R5: " ^ largeTypeWord ^ " " ^ Int.toString i ^ " occurs in a term"]
+      | Var _ => valueOk ctx t
+      | Const _ => valueOk ctx t
       | Pi (x, a, b) =>
           let val (ctx', b') = bind ctx (x, a, b)
-          in (if isPropositionIn signatureCtx ctx' b' then [] else r1 ctx a "a data function type")
-             @ walk ctx a @ walk ctx' b' end
+          in piOwnIn signatureCtx ctx ctx' a b' @ walk ctx a @ walk ctx' b' end
       | Lam (x, a, body) =>
-          let
-            val (ctx', body') = bind ctx (x, a, body)
-            val own =
-              (let val ty = eval [] (inferIn signatureCtx ctx' body')
-               in if isPropositionIn signatureCtx ctx' ty then []
-                  else case ty of
-                         Universe _ => ["R5: a function into " ^ largeTypeWord ^ " (a family of large types) over " ^ termToString a]
-                       | _ => r1 ctx a "a function"
-               end) handle TypeError msg => ["unclassified function (" ^ msg ^ ")"]
-          in own @ walk ctx a @ walk ctx' body' end
+          let val (ctx', body') = bind ctx (x, a, body)
+          in lamOwnIn signatureCtx ctx ctx' a body' @ walk ctx a @ walk ctx' body' end
       | Sigma (x, a, b) => let val (ctx', b') = bind ctx (x, a, b) in walk ctx a @ walk ctx' b' end
       | Let (x, ty, e1, e2) =>
           let val (x', e2') = openBinder ctx x e2 (freeVars ty @ freeVars e1)
@@ -675,7 +739,9 @@ struct
       | Transport (a, p, x, y, e, px) => walk ctx a @ family ctx p @ List.concat (List.map (walk ctx) [x, y, e, px])
       | Succ n => walk ctx n
       | Id (a, u, w) => List.concat (List.map (walk ctx) [a, u, w])
-      | App (f, x) => walk ctx f @ walk ctx x
+      | App _ =>
+          let val (h, args) = appSpine t
+          in headViolations ctx h (List.length args) @ spineArgs ctx h args @ valueOk ctx t end
       | Pair (u, w) => walk ctx u @ walk ctx w
       | Fst e => walk ctx e
       | Snd e => walk ctx e
@@ -692,19 +758,68 @@ struct
       | _ => []
     end
 
-  (* R5: a scheme may start with type parameters (A : LargeType i), read as "A type". They enter
-     the context for inference; the rest must be strict. Returns (parameters, violations). *)
-  fun strictSchemeIn (signatureCtx: Context) (ctx: Context) (t: Term) : string list * string list =
-    case t of
-      Pi (x, Universe i, body) =>
-        let val (x', body') = openBinder ctx x body []
-            val (ps, vs) = strictSchemeIn signatureCtx ((x', Universe i) :: ctx) body'
-        in (x' :: ps, vs) end
-    | Lam (x, Universe i, body) =>
-        let val (x', body') = openBinder ctx x body []
-            val (ps, vs) = strictSchemeIn signatureCtx ((x', Universe i) :: ctx) body'
-        in (x' :: ps, vs) end
-    | _ => ([], strictViolationsIn signatureCtx ctx t)
+  (* R7: Pi (x1 : A1) ... (xn : An). B, n >= 1, B strict, each Ai strict or a symbol type *)
+  and symbolTypeIn (signatureCtx: Context) (ctx: Context) (t0: Term) : bool =
+    case unfoldTypeDefs (eval [] t0) of
+      Pi (x, a, b) =>
+        (null (strictViolationsIn signatureCtx ctx a) orelse symbolTypeIn signatureCtx ctx a) andalso
+        let
+          val (x', b') = openBinder ctx x b (freeVars a)
+          val ctx' = (x', a) :: ctx
+        in
+          (case unfoldTypeDefs (eval [] b') of
+             Pi _ => symbolTypeIn signatureCtx ctx' b'
+           | _ => false)
+          orelse null (strictViolationsIn signatureCtx ctx' b')
+        end
+    | _ => false
+
+  (* R5: the type of a type parameter of a scheme: LargeType i, or a type family
+     Pi (x : A). LargeType i over strict domains; an argument there instantiates the parameter *)
+  and typeFamilyTypeIn (signatureCtx: Context) (ctx: Context) (a0: Term) : bool =
+    case unfoldTypeDefs (eval [] a0) of
+      Universe _ => true
+    | Pi (x, d, b) =>
+        null (strictViolationsIn signatureCtx ctx d) andalso
+        let val (x', b') = openBinder ctx x b (freeVars d)
+        in typeFamilyTypeIn signatureCtx ((x', d) :: ctx) b' end
+    | _ => false
+
+  (* R5, R7: the leading binders of a scheme. Type parameters (A : LargeType i, or a type family
+     B : Pi (x : A). LargeType i), read as "A type", come first. Symbol parameters
+     (P : Class -> Prop), read as predicate symbols, may also follow data binders their type does
+     not mention: then the quantifiers commute and the parameter moves to the front. The other
+     binders are checked as by strictViolations. Returns ((parameter, "type" | "symbol") list,
+     violations). *)
+  and schemePrefixIn (signatureCtx: Context) (ctx: Context) (data: string list) (t: Term)
+      : (string * string) list * string list =
+    let
+      fun typeParam a = typeFamilyTypeIn signatureCtx ctx a
+      fun kind a =
+        if null data andalso typeParam a then SOME "type"
+        else if not (List.exists (fn v => List.exists (fn w => w = v) (freeVars a)) data)
+                andalso not (null (strictViolationsIn signatureCtx ctx a))
+                andalso symbolTypeIn signatureCtx ctx a then SOME "symbol"
+        else NONE
+      fun binder (x, a, body) own =
+        let
+          val (x', body') = openBinder ctx x body (freeVars a)
+          val ctx' = (x', a) :: ctx
+        in
+          case kind a of
+            SOME k => let val (ps, vs) = schemePrefixIn signatureCtx ctx' data body' in ((x', k) :: ps, vs) end
+          | NONE =>
+              let val (ps, vs) = schemePrefixIn signatureCtx ctx' (x' :: data) body'
+              in (ps, own ctx' body' @ strictViolationsIn signatureCtx ctx a @ vs) end
+        end
+    in
+      case t of
+        Pi (x, a, body) => binder (x, a, body) (fn ctx' => fn b' => piOwnIn signatureCtx ctx ctx' a b')
+      | Lam (x, a, body) => binder (x, a, body) (fn ctx' => fn b' => lamOwnIn signatureCtx ctx ctx' a b')
+      | _ => ([], strictViolationsIn signatureCtx ctx t)
+    end
+
+  fun strictSchemeIn (signatureCtx: Context) (ctx: Context) (t: Term) = schemePrefixIn signatureCtx ctx [] t
 
   in
     (* A caller-supplied context is the signature for this invocation. Recursion
@@ -715,8 +830,10 @@ struct
     fun setElemented ctx a = setElementedIn ctx ctx a
     (* strict MKTD2 (#8231): violations of a term already accepted by check/infer in ctx *)
     fun strictViolations ctx t = strictViolationsIn ctx ctx t
-    (* the same for a scheme: leading type parameters (A : LargeType i) are allowed *)
+    (* the same for a scheme: returns its type and symbol parameters and the violations *)
     fun strictScheme ctx t = strictSchemeIn ctx ctx t
+    (* R7: the type of an MKTD1 symbol (a constant with class arguments, used only applied) *)
+    fun symbolType ctx t = symbolTypeIn ctx ctx t
   end
 
   (* Check declaration and return new context entry *)

@@ -3,8 +3,8 @@ Source: program/verified_theorems.ML (allTheorems, globalTheoremContext); rules:
 Generator: tools/mktd2_strict_report.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null
 
-Records: 224; strict: 175; strict as scheme: 9; MKTD3 only: 40; unclassified: 0
-Signature constants whose declared type is not strict (read as symbols, see the header): 79 of 122
+Records: 227; strict: 188; strict, symbol scheme (R7): 20; scheme with type parameters (R5, status pending): 11; MKTD3 only: 8; unclassified: 0
+Signature constants: 143; strict: 51; types and type formers (A type): 15; symbols (R7): 76; not strict: 1
 
 == Records
 1 thm_a01: strict
@@ -24,13 +24,13 @@ Signature constants whose declared type is not strict (read as symbols, see the 
 15 thm_transitivity: strict
 16 thm_and_comm: strict
 17 thm_contraposition: strict
-18 thm_d01: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-19 thm_forall_inst: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-20 thm_exists_intro: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+18 thm_d01: strict, symbol scheme
+19 thm_forall_inst: strict, symbol scheme
+20 thm_exists_intro: strict, symbol scheme
 21 def_is_set: strict
 22 def_is_proper: strict
-23 def_empty_set: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-24 def_universal_class: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+23 def_empty_set: strict
+24 def_universal_class: strict
 25 def_subclass: strict
 26 thm_emptyset_is_subclass: strict
 27 axm_extensionality: strict
@@ -49,7 +49,7 @@ Signature constants whose declared type is not strict (read as symbols, see the 
 40 thm_succ_injective: strict
 41 thm_add_zero_left: strict
 42 thm_mathematical_induction: strict
-43 thm_v_ind: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+43 thm_v_ind: strict
 44 def_omega: strict
 45 axm_omega_set: strict
 46 thm_omega_ind: strict
@@ -59,7 +59,7 @@ Signature constants whose declared type is not strict (read as symbols, see the 
 50 thm_on_ind: strict
 51 def_is_card: strict
 52 thm_omega_card: strict
-53 thm_on_card: MKTD3 only -- R1: a function over Class, whose elements are not all sets
+53 thm_on_card: strict
 54 thm_v_not_card: strict
 55 axm_tarski_universes: strict
 56 def_binary_union: strict
@@ -72,10 +72,10 @@ Signature constants whose declared type is not strict (read as symbols, see the 
 63 thm_dunaev_tagged_pair_proj: strict
 64 thm_dunaev_pair_injectivity: strict
 65 thm_empty_set_elim: strict
-66 thm_every_set_in_v: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-67 thm_in_v_is_set: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-68 thm_emptyset_in_v: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-69 thm_omega_in_v: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+66 thm_every_set_in_v: strict
+67 thm_in_v_is_set: strict
+68 thm_emptyset_in_v: strict
+69 thm_omega_in_v: strict
 70 thm_power_omega_is_set: strict
 71 thm_singleton_self_in: strict
 72 thm_upair_left_in: strict
@@ -103,9 +103,9 @@ Signature constants whose declared type is not strict (read as symbols, see the 
 94 thm_inter_set_right: strict
 95 thm_emptyset_subset_all: strict
 96 thm_subset_antisym: strict
-97 thm_every_set_subset_v: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-98 thm_singleton_in_v_if_set: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-99 thm_power_omega_in_v: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+97 thm_every_set_subset_v: strict
+98 thm_singleton_in_v_if_set: strict
+99 thm_power_omega_in_v: strict
 100 thm_inter_subset_both: strict
 101 thm_semi_singleton_eq: strict
 102 thm_semi_singleton_subclass_proj: strict
@@ -145,52 +145,52 @@ Signature constants whose declared type is not strict (read as symbols, see the 
 233 thm_reduced_var_subst_hit_and_miss: strict
 234 thm_unary_inter_subset_bin_inter: strict
 235 thm_reduced_var_subst_diagonal_eval: strict
-236 thm_reduced_var_subst_idempotent_self: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+236 thm_reduced_var_subst_idempotent_self: strict
 237 thm_intensionality_via_singleton_witness: strict
 238 thm_irreflexivity_from_well_founded_step: strict
 239 thm_burali_forti_ordinal_proper_class_step: strict
-240 thm_exists_exists_swap: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+240 thm_exists_exists_swap: strict, symbol scheme
 241 thm_not_and_to_impl_not: strict
-242 thm_and_modus_ponens_exists: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-243 thm_forall_impl_apply: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-244 thm_binary_rule_apply: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+242 thm_and_modus_ponens_exists: strict, symbol scheme
+243 thm_forall_impl_apply: strict, symbol scheme
+244 thm_binary_rule_apply: strict, symbol scheme
 245 thm_and_modus_ponens: strict
 246 thm_and_impl_carry: strict
 247 thm_or_and_distrib_right: strict
 248 thm_and_or_distrib_left: strict
 249 thm_and_interchange: strict
-250 thm_or_both_cases_left: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-251 thm_forall_iff_split: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-252 thm_forall_iff_join: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+250 thm_or_both_cases_left: strict, symbol scheme
+251 thm_forall_iff_split: strict, symbol scheme
+252 thm_forall_iff_join: strict, symbol scheme
 253 thm_and_map_left: strict
 254 thm_and_map_right: strict
-255 thm_xor_elim_left: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-256 thm_xor_elim_right: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+255 thm_xor_elim_left: strict, symbol scheme
+256 thm_xor_elim_right: strict, symbol scheme
 257 thm_modus_ponens_absurd: strict
 258 thm_and_map_both: strict
 259 thm_impl_then_and_rule: strict
-260 thm_forall_impl_and_intro: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-261 thm_forall_impl_trans_through_and: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+260 thm_forall_impl_and_intro: strict, symbol scheme
+261 thm_forall_impl_trans_through_and: strict, symbol scheme
 262 thm_impl_trans_and: strict
 263 thm_modus_tollens_absurd: strict
 264 thm_impl_and_to_two_ors: strict
 265 thm_impl_back_and_forth: strict
-266 thm_transitive_common_upper_bound: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-267 thm_transitive_common_lower_bound: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+266 thm_transitive_common_upper_bound: strict, symbol scheme
+267 thm_transitive_common_lower_bound: strict, symbol scheme
 268 thm_not_conclusion_to_not_and: strict
 269 thm_impl_chain_apply: strict
-270 thm_or_elim_common_goal: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+270 thm_or_elim_common_goal: strict, symbol scheme
 271 thm_impl_and_intro: strict
 272 thm_and_rule_then_rule: strict
-273 thm_member_forall_apply: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+273 thm_member_forall_apply: strict, symbol scheme
 274 thm_impl_trans_keep_premise: strict
-275 thm_apply_hypothesis: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+275 thm_apply_hypothesis: strict, symbol scheme
 276 thm_impl_and_apply_swap: strict
 277 thm_modus_ponens_then_impl: strict
 278 thm_curry: strict
 279 thm_uncurry: strict
 280 thm_or_both_refuted: strict
-281 thm_disjunctive_syllogism_under_impl: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
+281 thm_disjunctive_syllogism_under_impl: strict, symbol scheme
 282 thm_and3_drop_middle: strict
 283 thm_and3_drop_first: strict
 284 thm_impl_and3_intro: strict
@@ -211,104 +211,107 @@ Signature constants whose declared type is not strict (read as symbols, see the 
 300 thm_unit_eta: strict
 301 thm_natw_zero_not_succ: strict
 302 thm_natw_succ_inj: strict
-303 thm_natw_induction: MKTD3 only -- R1: a data function type over NatW, whose elements are not all sets
-304 thm_listw_cons_not_nil: strict as scheme
-305 thm_listw_cons_inj_head: strict as scheme
-306 thm_listw_cons_inj_tail: strict as scheme
-307 thm_listw_induction: MKTD3 only -- R1: a data function type over (ListW A), whose elements are not all sets
-308 thm_treew_leaf_not_branch: strict as scheme
-309 thm_treew_leaf_inj: strict as scheme
-310 thm_treew_branch_inj_left: strict as scheme
-311 thm_treew_branch_inj_right: strict as scheme
-312 thm_treew_induction: MKTD3 only -- R1: a data function type over (TreeW A), whose elements are not all sets
+303 thm_natw_induction: MKTD3 only -- R4: a W arity is not a set (W Bool NatArity)
+304 thm_listw_cons_not_nil: scheme with type parameters
+305 thm_listw_cons_inj_head: scheme with type parameters
+306 thm_listw_cons_inj_tail: scheme with type parameters
+307 thm_listw_induction: MKTD3 only -- R4: a W arity is not a set (W (Sum Unit A) (ListArity A))
+308 thm_treew_leaf_not_branch: scheme with type parameters
+309 thm_treew_leaf_inj: scheme with type parameters
+310 thm_treew_branch_inj_left: scheme with type parameters
+311 thm_treew_branch_inj_right: scheme with type parameters
+312 thm_treew_induction: MKTD3 only -- R4: a W arity is not a set (W (Sum A Unit) (TreeArity A))
 313 thm_nat_to_natw_round_trip: strict
-314 thm_natw_to_nat_round_trip: MKTD3 only -- R1: a data function type over NatW, whose elements are not all sets
-324 thm_list_to_listw_round_trip: strict as scheme
-325 thm_listw_to_list_round_trip: MKTD3 only -- R5: LargeType 0 occurs in a term
-326 thm_tree_to_treew_round_trip: strict as scheme
-327 thm_treew_to_tree_round_trip: MKTD3 only -- R5: LargeType 0 occurs in a term
+314 thm_natw_to_nat_round_trip: MKTD3 only -- R4: a W arity is not a set (W Bool NatArity)
+324 thm_list_to_listw_round_trip: scheme with type parameters
+325 thm_listw_to_list_round_trip: MKTD3 only -- R4: a W arity is not a set (W (Sum Unit A1) (ListArity A1))
+326 thm_tree_to_treew_round_trip: scheme with type parameters
+327 thm_treew_to_tree_round_trip: MKTD3 only -- R4: a W arity is not a set (W (Sum A1 Unit) (TreeArity A1))
 328 thm_small_identity: strict
-329 thm_small_identity_by_large: MKTD3 only -- R1: a function over LargeType 0, whose elements are not all sets
+329 thm_small_identity_by_large: MKTD3 only -- R1: a function over Y, whose elements are not all sets
+330 thm_natws_induction: strict
+331 thm_listws_induction: scheme with type parameters
+332 thm_treews_induction: scheme with type parameters
 290 def_class_universe: strict
 291 def_universe: strict
 
+== Signature constants that are symbols (R7)
+In
+Subset
+Set
+Proper
+Power
+Ind
+Trans
+Ord
+Func
+choice
+UPair
+Pair
+DOPair
+DunaevPr1
+DunaevPr2
+SuccOrd
+Card
+CardOf
+CardLessEq
+ClassUniverse
+Hereditary
+Powerful
+Pairful
+Tight
+CardLess
+Universe
+BinUnion
+BinInter
+Union
+Inter
+Singleton
+Model
+mu_A
+ValOf
+Image
+RelConverse
+Dom
+Ran
+IdMor
+SigmaModel
+PiModel
+PiGraph
+Restrict
+pr1
+VonNeumannStepG
+SubstVar
+SuccW
+IsZeroW
+PredW
+ConsW
+IsNilW
+HeadOrW
+TailW
+LeafW
+BranchW
+IsLeafW
+LabelOrW
+LeftW
+RightW
+NatFromW
+ListToW
+ListFromW
+TreeToW
+TreeFromW
+ListArityS
+ConsWS
+IsNilWS
+HeadOrWS
+TailWS
+TreeArityS
+LeafWS
+BranchWS
+IsLeafWS
+LabelOrWS
+LeftWS
+RightWS
+
 == Signature constants with a non-strict declared type
-Nat: R5: LargeType 0 occurs in a term
-Prop: R5: LargeType 0 occurs in a term
-SetSort: R5: LargeType 0 occurs in a term
-Class: R5: LargeType 1 occurs in a term
-In: R1: a data function type over Class, whose elements are not all sets
-Subset: R1: a data function type over Class, whose elements are not all sets
-Set: R1: a data function type over Class, whose elements are not all sets
-Proper: R1: a data function type over Class, whose elements are not all sets
-Power: R1: a data function type over Class, whose elements are not all sets
-Ind: R1: a data function type over Class, whose elements are not all sets
-Trans: R1: a data function type over Class, whose elements are not all sets
-Ord: R1: a data function type over Class, whose elements are not all sets
-Func: R1: a data function type over Class, whose elements are not all sets
-choice: R1: a data function type over Class, whose elements are not all sets
-UPair: R1: a data function type over Class, whose elements are not all sets
-Pair: R1: a data function type over Class, whose elements are not all sets
-DOPair: R1: a data function type over Class, whose elements are not all sets
-DunaevPr1: R1: a data function type over Class, whose elements are not all sets
-DunaevPr2: R1: a data function type over Class, whose elements are not all sets
 pst_funext: R1: a data function type over A, whose elements are not all sets
-SuccOrd: R1: a data function type over Class, whose elements are not all sets
-Card: R1: a data function type over Class, whose elements are not all sets
-CardOf: R1: a data function type over Class, whose elements are not all sets
-CardLessEq: R1: a data function type over Class, whose elements are not all sets
-ClassUniverse: R1: a data function type over Class, whose elements are not all sets
-Hereditary: R1: a data function type over Class, whose elements are not all sets
-Powerful: R1: a data function type over Class, whose elements are not all sets
-Pairful: R1: a data function type over Class, whose elements are not all sets
-Tight: R1: a data function type over Class, whose elements are not all sets
-CardLess: R1: a data function type over Class, whose elements are not all sets
-Universe: R1: a data function type over Class, whose elements are not all sets
-BinUnion: R1: a data function type over Class, whose elements are not all sets
-BinInter: R1: a data function type over Class, whose elements are not all sets
-Union: R1: a data function type over Class, whose elements are not all sets
-Inter: R1: a data function type over Class, whose elements are not all sets
-Singleton: R1: a data function type over Class, whose elements are not all sets
-Kappa: R1: a data function type over (Pi (_ : Class) -> Prop), whose elements are not all sets
-Model: R1: a data function type over Class, whose elements are not all sets
-mu_A: R1: a data function type over Class, whose elements are not all sets
-ValOf: R1: a data function type over Class, whose elements are not all sets
-Image: R1: a data function type over Class, whose elements are not all sets
-RelConverse: R1: a data function type over Class, whose elements are not all sets
-Dom: R1: a data function type over Class, whose elements are not all sets
-Ran: R1: a data function type over Class, whose elements are not all sets
-IdMor: R1: a data function type over Class, whose elements are not all sets
-SigmaModel: R1: a data function type over Class, whose elements are not all sets
-PiModel: R1: a data function type over Class, whose elements are not all sets
-PiGraph: R1: a data function type over Class, whose elements are not all sets
-Restrict: R1: a data function type over Class, whose elements are not all sets
-pr1: R1: a data function type over Class, whose elements are not all sets
-VonNeumannStepG: R1: a data function type over Class, whose elements are not all sets
-SubstVar: R1: a data function type over Class, whose elements are not all sets
-Unit: R5: LargeType 0 occurs in a term
-Empty: R5: LargeType 0 occurs in a term
-Bool: R5: LargeType 0 occurs in a term
-NatArity: R5: LargeType 0 occurs in a term
-NatW: R5: LargeType 0 occurs in a term
-SuccW: R1: a data function type over NatW, whose elements are not all sets
-IsZeroW: R1: a data function type over NatW, whose elements are not all sets
-PredW: R1: a data function type over NatW, whose elements are not all sets
-ListArity: R1: a data function type over (Sum Unit w_A), whose elements are not all sets
-ListW: R5: LargeType 0 occurs in a term
-ConsW: R1: a data function type over w_A, whose elements are not all sets
-IsNilW: R1: a data function type over (ListW w_A), whose elements are not all sets
-HeadOrW: R1: a data function type over w_A, whose elements are not all sets
-TailW: R1: a data function type over (ListW w_A), whose elements are not all sets
-TreeArity: R1: a data function type over (Sum w_A Unit), whose elements are not all sets
-TreeW: R5: LargeType 0 occurs in a term
-LeafW: R1: a data function type over w_A, whose elements are not all sets
-BranchW: R1: a data function type over (TreeW w_A), whose elements are not all sets
-IsLeafW: R1: a data function type over (TreeW w_A), whose elements are not all sets
-LabelOrW: R1: a data function type over w_A, whose elements are not all sets
-LeftW: R1: a data function type over (TreeW w_A), whose elements are not all sets
-RightW: R1: a data function type over (TreeW w_A), whose elements are not all sets
-NatFromW: R1: a data function type over NatW, whose elements are not all sets
-ListToW: R1: a data function type over (List w_A), whose elements are not all sets
-ListFromW: R1: a data function type over (ListW w_A), whose elements are not all sets
-TreeToW: R1: a data function type over (Tree w_A), whose elements are not all sets
-TreeFromW: R1: a data function type over (TreeW w_A), whose elements are not all sets

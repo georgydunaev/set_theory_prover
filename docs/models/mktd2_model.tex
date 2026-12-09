@@ -39,10 +39,11 @@
 Obelisk has three proof assistants (operator decision 2026-12-09). MKTD1 is the sequent-calculus
 system. MKTD3, called MKTD2 until that day, is a liberal dependent type theory with $\Class\to\Class$
 and a large hierarchy of sorts. The new MKTD2 obeys one principle: \emph{every type is a predicate on
-classes, and nothing goes beyond families} (\indexentry{3.31}). This note states its rules R1--R6
+classes, and nothing goes beyond families} (\indexentry{3.31}). This note states its rules R1--R7
 and interprets every type, term and judgement in MKTD1, so that MKTD2 can be modelled inside MKTD1.
-It is a design: the checker does not implement these rules yet. MKTD2 and MKTD3 will share one
-kernel with two rule sets, and a checked translation into MKTD1 is planned (GitLab \#8231, \#8232).
+MKTD2 and MKTD3 share one kernel: a term is strict when the liberal (MKTD3) checker accepts it and
+the strict pass (\code{DependentTypeChecker.strictViolations}, GitLab \#8231) finds no violation of
+R1, R4, R5 and R7. A checked translation into MKTD1 is planned (\#8232).
 \end{abstract}
 
 \section{The principle}
@@ -102,6 +103,16 @@ transport into $\Prop$, the recursors and their computation rules, the postulate
  $\Small 0$; $\Small n$ is closed under $\Pi$, $\Sigma$, $+$, $\mathsf{List}$, $\mathsf{Tree}$,
  $\W$ with small parts; $A:\Small m$ gives $A:\Small n$ for $m\le n$. Since every type is a type,
  the subsumption ``small into large'' of MKTD3 becomes trivial.
+\item[R7 Symbols (operator, 2026-12-09).] A \emph{symbol type} is
+ $\Pi(x_1{:}A_1)\dots\Pi(x_n{:}A_n).B$, $n\ge1$, with $B$ strict and each $A_i$ strict or itself a
+ symbol type, e.g.\ $\Class\to\Prop$. A constant of a symbol type (\code{Set}, \code{In}) is an
+ MKTD1 symbol with class arguments. A term of a symbol type is never a value: it is applied until
+ its type is strict, it stands as the motive of a former, or it instantiates a symbol parameter. A
+ scheme may have symbol parameters $P:\Class\to\Prop$ (predicate metavariables); one may follow
+ data binders its type does not mention, since then the quantifiers commute. Type parameters
+ (R5) come first; a type-family parameter $B:\Pi(x{:}A).\mathsf{LargeType}_i$ over strict $A$ is
+ a type parameter too. A $\lambda$ applied to arguments (an inlined lemma or abbreviation) is
+ instantiated: the binders the arguments consume are not values.
 \end{description}
 Excluded, though MKTD3 has them: $\Class\to\Class$ and $\Class\to\Prop$ as data types, the sorts
 $\mathsf{LargeType}_i$, and $\Pi(R{:}\mathsf{LargeType}_0)\ldots$ (used by the ODL bootstrap, which
@@ -143,7 +154,12 @@ Dunaev pair and $\mathrm{pr}_1,\mathrm{pr}_2$ (\indexentry{3.104}); $\mathsf{nat
 $\mathsf{wrec}$ are class recursions on $\omega$ and on the (set-like, by R4) path order, with
 values coded as families. A judgement $\Gamma\vdash t:A$ becomes the MKTD1 statement
 $\forall\vec x\,(\bigwedge\sem\Gamma\to\sem A(\sem t))$; a scheme becomes an MKTD1 scheme whose
-type parameters are type metavariables $X:\mathsf{Type}$.
+type parameters are type metavariables $X:\mathsf{Type}$. A symbol (R7) of type
+$\Pi(\vec x{:}\vec A).B$ is an MKTD1 operation or predicate symbol, and its applications are
+interpreted pointwise: $\sem{c\,\vec t}=c^M(\sem{\vec t})$ when $B$ is a data type, the formula
+$c^M(\sem{\vec t})$ when $B$ is $\Prop$; a symbol parameter is a formula (or operation)
+metavariable of the MKTD1 scheme. Nothing of a symbol type is ever an element, so the principle
+is not touched.
 
 \section{Soundness obligations}
 Each item is an argument to be written out in full before B2 is closed; none is claimed proved here.
@@ -160,25 +176,30 @@ Each item is an argument to be written out in full before B2 is closed; none is 
  \indexentry{3.115}--\indexentry{3.117} for set signatures).
 \item R6: $U_n\in U_{n+1}$, closure of $U_n$ under the formers (inaccessibility), $\omega\in U_0$.
 \item Conversion: definitionally equal terms denote equal classes (substitution lemma).
+\item R7: instantiating a symbol parameter by a $\lambda$-abstraction is substitution of a
+ formula (or term) for a metavariable of an MKTD1 scheme; a $\beta$-redex with a $\lambda$ head is
+ the same substitution. Moving a symbol quantifier past a data binder it does not depend on is
+ the prenex law for metavariables.
 \end{enumerate}
 
 \section{Decisions and open questions}
 Decided by the operator on 2026-12-09: the design is approved (phase B2 started); W arities are
-small (R4); lists and trees over proper classes are families on finite index sets (R3). Open:
+small (R4); lists and trees over proper classes are families on finite index sets (R3); symbols
+(R7) are adopted; strict variants of the W data are added. The W data of MKTD3
+(\code{NatW}, \code{ListW}, \code{TreeW}) computes its arities by large elimination, a motive into
+$\mathsf{LargeType}_0$, and breaks R4. Its strict variants (\code{NatWS}, \code{ListWS},
+\code{TreeWS} with their operations, \code{DependentEval.strictWDefinitions}) are derived from the
+same definitions with arity motives into $\Small 0$; \code{NatWS} is itself a small type. Their
+induction theorems \code{thm\_natws\_induction}, \code{thm\_listws\_induction},
+\code{thm\_treews\_induction} are the MKTD3 proofs with the constants renamed. Open:
 \begin{enumerate}[label=(\alph*)]
 \item Records of MKTD3 that quantify over $\mathsf{LargeType}_0$ can become schemes (R5). Are such
- schemes MKTD2 records? (Postponed by the operator.)
-\item \emph{Symbols.} MKTD3 declares predicates and operations as constants of types such as
- $\mathsf{Set}:\Class\to\Prop$. As values these types break R1, but MKTD1 reads them as defined
- symbols with class arguments. Proposal R7: a signature constant of type
- $\Pi(x_1{:}A_1)\dots\Pi(x_n{:}A_n).B$ is an $n$-ary symbol, interpreted by an MKTD1 symbol; it is
- allowed for any $A_i$ when only $B$ is strict, and is used only fully applied. The same reading
- would turn statements over predicates (\code{thm\_forall\_inst}: for every
- $P:\Class\to\Prop$) into schemes over predicate symbols.
-\item The library's W data (\code{NatW}, \code{ListW}, \code{TreeW}) computes its arities by
- large elimination (a motive into $\mathsf{LargeType}_0$). Rewritten with motives into
- $\Small 0$, they would satisfy R4.
+ schemes MKTD2 records? (Postponed by the operator; the report lists them separately.)
+\item \code{pst\_funext} is stated over large domains and is not strict. Proofs use it only at
+ small instances, which the model validates (extensionality of families); a strict statement
+ over $\Small n$ could replace it in MKTD2.
 \end{enumerate}
-The generated report \code{docs/MKTD2\_STRICT\_REPORT.txt} lists, for every record, whether it
-satisfies the strict rules (\code{DependentTypeChecker.strictScheme}).
+The generated report \code{docs/MKTD2\_STRICT\_REPORT.txt} lists, for every record, whether it is
+strict, a scheme over symbols, a scheme with type parameters, or MKTD3 only, and classifies the
+signature constants as strict, types, symbols or not strict.
 \end{document}

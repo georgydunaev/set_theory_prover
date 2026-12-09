@@ -306,6 +306,32 @@ TreeFromW
 thm_tree_to_treew_round_trip
 thm_treew_to_tree_round_trip
 
+= Strict W data, small arities (for MKTD2) {WDataStrict}
+NatArityS
+NatWS
+ZeroWS
+SuccWS
+IsZeroWS
+PredWS
+thm_natws_induction
+ListArityS
+ListWS
+NilWS
+ConsWS
+IsNilWS
+HeadOrWS
+TailWS
+thm_listws_induction
+TreeArityS
+TreeWS
+LeafWS
+BranchWS
+IsLeafWS
+LabelOrWS
+LeftWS
+RightWS
+thm_treews_induction
+
 = Metatheory
 thm_model_stratification_trans
 thm_reduced_var_subst_hit_and_miss

@@ -863,6 +863,41 @@ struct
     ] @ listDefinitions @ treeDefinitions @ natBridge
   end
 
+  (* [WHY] #8231 (operator 2026-12-09: "add strict variants"): the W data of MKTD3 computes its
+     arities by large elimination (motives into LargeType 0), which breaks R4 of the strict MKTD2
+     (docs/models/mktd2_model.tex). The strict variants are derived from the same definitions:
+     every W constant c becomes c ^ strictWSuffix, the arity motives go into SmallType 0 (a type
+     parameter w_A stays large), and NatWS is a small type. Unit, Tt, Empty, EmptyElim and Bool are
+     shared; the bridges to the primitive formers are not derived. *)
+  val strictWSuffix = "S"
+  local
+    fun mem x xs = List.exists (fn y => y = x) xs
+    val shared = ["Unit", "Tt", "Empty", "EmptyElim", "Bool"]
+    fun nameOf (DefTerm (n, _, _)) = SOME n
+      | nameOf _ = NONE
+    val bridges = List.mapPartial nameOf natBridge
+    val sources = List.filter (fn d => case nameOf d of
+                                         SOME n => not (mem n shared) andalso not (mem n bridges)
+                                       | NONE => false) wDefinitions
+    val names = List.mapPartial nameOf sources
+    fun small t =
+      mapTerm (fn Pi ("w_A", d, b) => SOME (Pi ("w_A", d, small b))
+                | Lam ("w_A", d, b) => SOME (Lam ("w_A", d, small b))
+                | Universe 0 => SOME (SmallUniverse 0)
+                | _ => NONE) t
+  in
+    (* the strict name of a W constant, applied to a whole term *)
+    fun strictWRename t =
+      mapTerm (fn Const c => if mem c names then SOME (Const (c ^ strictWSuffix)) else NONE | _ => NONE) t
+    val strictWDefinitions =
+      List.map (fn DefTerm (n, ty, body) =>
+                     if mem n ["NatArity", "ListArity", "TreeArity"]
+                     then DefTerm (n ^ strictWSuffix, small (strictWRename ty), small (strictWRename body))
+                     else if n = "NatW" then DefTerm (n ^ strictWSuffix, SmallUniverse 0, strictWRename body)
+                     else DefTerm (n ^ strictWSuffix, strictWRename ty, strictWRename body)
+                 | d => d) sources
+  end
+
   local
     fun v i = Var ("%" ^ Int.toString i)
     val m = Var "%0"
@@ -1017,7 +1052,7 @@ struct
       DefMemberTyped ("Kappa", [Pi ("_", TClass, TProp)], andP (App (Const "Set", m), App (v 1, m))),
       DefMember ("SubstVar", 3, orP (andP (Id (TClass, v 3, v 2), inT m (v 1)),
                                      andP (impl (Id (TClass, v 3, v 2), Const "False"), inT m (v 3))))
-    ] @ wDefinitions
+    ] @ wDefinitions @ strictWDefinitions
   end
 
   fun definitionName (DefPred (c, _, _)) = c

@@ -73,6 +73,45 @@ struct
     | FunDecl of string * (string * Term) list * Term * Term (* fun f (x:A) (y:B) : ret = body; *)
     | TypeDecl of string * (string * Term) list * Term       (* type T (x:A) = body; *)
 
+  (* [WHY] #8231: one generic traversal. f decides a node (SOME replacement) or lets the map go
+     into its children (NONE); binders are not renamed, so f must respect them itself. *)
+  fun mapTerm (f: Term -> Term option) (t: Term) : Term =
+    case f t of
+      SOME u => u
+    | NONE =>
+        let val m = mapTerm f in
+        case t of
+          TSum (a, b) => TSum (m a, m b)
+        | InL (a, b, x) => InL (m a, m b, m x)
+        | InR (a, b, x) => InR (m a, m b, m x)
+        | SumRec (a, b, p, l, r, v) => SumRec (m a, m b, m p, m l, m r, m v)
+        | TTree a => TTree (m a)
+        | Leaf (a, x) => Leaf (m a, m x)
+        | Branch (a, l, r) => Branch (m a, m l, m r)
+        | TreeRec (a, p, l, b, x) => TreeRec (m a, m p, m l, m b, m x)
+        | TW (a, b) => TW (m a, m b)
+        | Sup (a, b, x, u) => Sup (m a, m b, m x, m u)
+        | WRec (a, b, p, e, x) => WRec (m a, m b, m p, m e, m x)
+        | TList a => TList (m a)
+        | Nil a => Nil (m a)
+        | Cons (a, h, tl) => Cons (m a, m h, m tl)
+        | ListRec (a, p, b, st, x) => ListRec (m a, m p, m b, m st, m x)
+        | Succ n => Succ (m n)
+        | Pi (x, a, b) => Pi (x, m a, m b)
+        | Sigma (x, a, b) => Sigma (x, m a, m b)
+        | Id (a, u, w) => Id (m a, m u, m w)
+        | Lam (x, a, b) => Lam (x, m a, m b)
+        | App (u, w) => App (m u, m w)
+        | Pair (u, w) => Pair (m u, m w)
+        | Fst e => Fst (m e)
+        | Snd e => Snd (m e)
+        | Transport (a, p, x, y, e, px) => Transport (m a, m p, m x, m y, m e, m px)
+        | Refl e => Refl (m e)
+        | NatRec (p, b, st, x) => NatRec (m p, m b, m st, m x)
+        | Let (x, ty, e1, e2) => Let (x, m ty, m e1, m e2)
+        | _ => t
+        end
+
   type Program = Decl list
 
   (* Pretty printer *)

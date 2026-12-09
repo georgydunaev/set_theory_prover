@@ -8,12 +8,15 @@ use "program/dependent_typechecker.ML";
 structure SliceAP =
 struct
   open DependentSyntax DependentEval DependentTypeChecker
-  val ctx = [("A", SmallUniverse 0)]
+  (* the W data constants (with the strict variants, #8231) and one predicate symbol Pr *)
+  val ctx = [("A", SmallUniverse 0), ("Pr", Pi ("_", TClass, TProp))] @
+            List.mapPartial (fn DefTerm (c, ty, _) => SOME (c, ty) | _ => NONE) definitionTable
   fun arrow (a, b) = Pi ("_", a, b)
   fun liberal t = (ignore (infer ctx t); true) handle TypeError _ => false
   fun strict t = liberal t andalso null (strictViolations ctx t)
   fun rejected t = liberal t andalso not (null (strictViolations ctx t))
   fun scheme t = liberal t andalso (case strictScheme ctx t of (_ :: _, []) => true | _ => false)
+  fun symbolScheme t = liberal t andalso (case strictScheme ctx t of (ps as _ :: _, []) => List.all (fn (_, k) => k = "symbol") ps | _ => false)
   fun schemeRejected t = liberal t andalso not (null (#2 (strictScheme ctx t)))
   val eqClass = Pi ("x", TClass, Id (TClass, Var "x", Var "x"))
 
@@ -36,6 +39,17 @@ struct
     ("type parameter after a data binder rejected (R5)", schemeRejected (Pi ("n", TNat, Pi ("X", Universe 0, Var "X")))),
     ("W arity Class rejected (R4)", rejected (TW (TNat, Lam ("n", TNat, TClass)))),
     ("W arity Set rejected: set-elemented is not enough (R4)", rejected (TW (TNat, Lam ("n", TNat, TSet)))),
+    ("R7: a symbol applied, Pi (x : Class). Pr x", strict (Pi ("x", TClass, App (Const "Pr", Var "x")))),
+    ("R7: scheme over a predicate symbol Q", symbolScheme (Pi ("Q", arrow (TClass, TProp), Pi ("x", TClass, arrow (App (Var "Q", Var "x"), App (Var "Q", Var "x")))))),
+    ("R7: a symbol parameter after an independent data binder moves to the front",
+       symbolScheme (Pi ("B", TProp, Pi ("Q", arrow (TClass, TProp), arrow (Var "B", Var "B"))))),
+    ("R7: an inlined lemma (fn (Q : Class -> Prop) => ...) Pr",
+       strict (Pi ("x", TClass, App (App (Lam ("Q", arrow (TClass, TProp), Lam ("y", TClass, arrow (App (Var "Q", Var "y"), App (Var "Q", Var "y")))), Const "Pr"), Var "x")))),
+    ("R7: a symbol used as a value rejected, fn (n : Nat) => Pr", rejected (Lam ("n", TNat, Const "Pr"))),
+    ("R7: Pr is a symbol type", symbolType ctx (Pi ("_", TClass, TProp))),
+    ("strict W data: W Bool NatArityS has small arities (R4)", strict (TW (Const "Bool", Const "NatArityS"))),
+    ("liberal W data: W Bool NatArity rejected (R4: arity motive into LargeType 0)", rejected (TW (Const "Bool", Const "NatArity"))),
+    ("NatWS is a small type", setElemented ctx (Const "NatWS")),
     ("Pi (x : Set). Set is not set-elemented", not (setElemented ctx (Pi ("x", TSet, TSet)))),
     ("Class is not set-elemented", not (setElemented ctx TClass))
   ]

@@ -3,8 +3,8 @@ Source: program/verified_theorems.ML (globalTheoremContext, eliminablePostulates
 Generator: tools/mktd3_axiom_footprint.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null
 
-Theorem records: 224 (Derived 199, Definitional 18, Axiomatic 7)
-Derived theorems using no postulate at all: 158 of 199
+Theorem records: 227 (Derived 202, Definitional 18, Axiomatic 7)
+Derived theorems using no postulate at all: 158 of 202
 Postulates (ax_/def_) declared in context: 32
 
 Class-theory axioms postulated in MKTD3 (mktdAxiomTable; all in the core, docs/extensions.txt):
@@ -77,10 +77,10 @@ Irreducible postulates used by Derived theorems (kind, count, then theorem names
   axm_union_set [class-theory axiom] (5): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind
   pst_cardof_omega [theorem] (1): thm_omega_card
   axm_exponent [class-theory axiom] (2): thm_power_omega_is_set, thm_power_omega_in_v
-  pst_proof_irrelevance [type theory] (7): thm_unit_eta, thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip
-  pst_funext [type theory] (6): thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip
+  pst_proof_irrelevance [type theory] (10): thm_unit_eta, thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
+  pst_funext [type theory] (9): thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
 
-Derived theorems that use only class-theory axioms, logic and the type Nat: 198 of 199
+Derived theorems that use only class-theory axioms, logic and the type Nat: 201 of 202
 Derived theorems that also use a theorem of MKTD1 assumed in MKTD3 (kind 'theorem'): 1
   thm_omega_card
 
@@ -110,8 +110,8 @@ with the theorem records whose check unfolds them:
   CardLessEq (1): thm_on_card
   Func (3): def_relational_func, thm_pigraph_empty_domain, thm_pigraph_sub_pimodel
   Card (4): def_is_card, thm_omega_card, thm_on_card, thm_v_not_card
-  True (20): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction, thm_treew_leaf_not_branch, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip
-  False (10): thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction, thm_treew_leaf_not_branch, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip
+  True (23): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction, thm_treew_leaf_not_branch, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
+  False (13): thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction, thm_treew_leaf_not_branch, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
   EmptySet (0):
   V (10): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   In_Power (0):
@@ -130,11 +130,11 @@ with the theorem records whose check unfolds them:
   In_PiGraph (7): thm_pigraph_empty_domain, thm_pigraph_set_func, thm_pigraph_total, thm_pigraph_intro, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_pigraph_ext
   In_Kappa (10): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   In_SubstVar (3): thm_reduced_var_subst_hit_and_miss, thm_reduced_var_subst_diagonal_eval, thm_reduced_var_subst_idempotent_self
-  Unit (7): thm_unit_eta, thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip
-  Tt (7): thm_unit_eta, thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip
-  Empty (6): thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip
-  EmptyElim (2): thm_natw_induction, thm_natw_to_nat_round_trip
-  Bool (4): thm_natw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_treew_to_tree_round_trip
+  Unit (10): thm_unit_eta, thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
+  Tt (10): thm_unit_eta, thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
+  Empty (9): thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
+  EmptyElim (3): thm_natw_induction, thm_natw_to_nat_round_trip, thm_natws_induction
+  Bool (6): thm_natw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_treews_induction
   NatArity (2): thm_natw_induction, thm_natw_to_nat_round_trip
   NatW (2): thm_natw_induction, thm_natw_to_nat_round_trip
   ZeroW (4): thm_natw_zero_not_succ, thm_natw_induction, thm_nat_to_natw_round_trip, thm_natw_to_nat_round_trip
@@ -162,6 +162,27 @@ with the theorem records whose check unfolds them:
   ListFromW (2): thm_list_to_listw_round_trip, thm_listw_to_list_round_trip
   TreeToW (2): thm_tree_to_treew_round_trip, thm_treew_to_tree_round_trip
   TreeFromW (2): thm_tree_to_treew_round_trip, thm_treew_to_tree_round_trip
+  NatArityS (1): thm_natws_induction
+  NatWS (1): thm_natws_induction
+  ZeroWS (1): thm_natws_induction
+  SuccWS (1): thm_natws_induction
+  IsZeroWS (0):
+  PredWS (0):
+  ListArityS (1): thm_listws_induction
+  ListWS (1): thm_listws_induction
+  NilWS (1): thm_listws_induction
+  ConsWS (1): thm_listws_induction
+  IsNilWS (0):
+  HeadOrWS (0):
+  TailWS (0):
+  TreeArityS (1): thm_treews_induction
+  TreeWS (1): thm_treews_induction
+  LeafWS (1): thm_treews_induction
+  BranchWS (1): thm_treews_induction
+  IsLeafWS (0):
+  LabelOrWS (0):
+  LeftWS (0):
+  RightWS (0):
 
 Declared but unused by any Derived theorem:
   axm_regularity

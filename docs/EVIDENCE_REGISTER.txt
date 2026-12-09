@@ -398,31 +398,31 @@ Universe  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ah, ai, ak, al, an, ao, e, j, p
+  Tests:   slices ah, ai, ak, al, an, ao, ap, e, j, p
   Library: verified_theorems.ML
 SmallUniverse  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ao
+  Tests:   slices ao, ap
   Library: verified_theorems.ML
 TProp  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ac, ao, e, j, m, p, r, s
+  Tests:   slices ac, ao, ap, e, j, m, p, r, s
   Library: verified_theorems.ML
 TSet  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.setT
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ao, e
+  Tests:   slices ao, ap, e
   Library: none
 TClass  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.classT
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ab, ac, ag, ah, ai, ao, e, g, j, p, r, s, x
+  Tests:   slices ab, ac, ag, ah, ai, ao, ap, e, g, j, p, r, s, x
   Library: verified_theorems.ML
 TSum  [term former]
   Lean:    none yet
@@ -476,7 +476,7 @@ TW  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ak, ao
+  Tests:   slices ak, ao, ap
   Library: verified_theorems.ML
 Sup  [term former]
   Lean:    none yet
@@ -494,7 +494,7 @@ TList  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ah, ai, am, ao
+  Tests:   slices ah, ai, am, ao, ap
   Library: verified_theorems.ML
 Nil  [term former]
   Lean:    none yet
@@ -518,19 +518,19 @@ TNat  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.nat
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, ag, ah, ai, aj, al, am, ao, e, p
+  Tests:   slices ad, ae, ag, ah, ai, aj, al, am, ao, ap, e, p
   Library: verified_theorems.ML
 Var  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.var
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, e, g, j, m, p, r, s, x
+  Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, e, g, j, m, p, r, s, x
   Library: verified_theorems.ML
 Const  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.const
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ab, ac, ae, ag, ah, ai, e, g, j, m, p, r, s
+  Tests:   slices ab, ac, ae, ag, ah, ai, ap, e, g, j, m, p, r, s
   Library: verified_theorems.ML
 NatLit  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lit
@@ -548,31 +548,31 @@ Pi  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pi
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ag, ak, al, ao, e, j, m, p, r, s
+  Tests:   slices ag, ak, al, ao, ap, e, j, m, p, r, s
   Library: verified_theorems.ML
 Sigma  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.sigma
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ag, al, e, j, p, r, s
+  Tests:   slices ag, al, ap, e, j, p, r, s
   Library: verified_theorems.ML
 Id  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.id
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, ag, ah, ai, al, am, e, p, r, s
+  Tests:   slices ad, ae, ag, ah, ai, al, am, ap, e, p, r, s
   Library: verified_theorems.ML
 Lam  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lam
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, e, g, j, m, p, r, s
+  Tests:   slices ab, ac, ad, ae, ag, ah, ai, ak, al, ao, ap, e, g, j, m, p, r, s
   Library: verified_theorems.ML
 App  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.app
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ab, ac, ag, ak, ao, e, g, j, m, p, r, s
+  Tests:   slices ab, ac, ag, ak, ao, ap, e, g, j, m, p, r, s
   Library: verified_theorems.ML
 Pair  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pair
