@@ -24,6 +24,7 @@
 #   5c/5d. SML strings contain no Unicode / character codes and no HTML tags (tests/)
 #  4g. proof-term slice (tests/sml_slices/slice_k_proof_terms.ML)
 #  4ab2. MKTD2 W-types (slice ak, #8226)
+#  4ab3. MKTD2 symbol references
 #  4h/4i. regressions of the external soundness report 2026-11-28 (slices l, m)
 #  4j. second soundness audit 2026-11-28: attacks of the same kinds (slice n)
 #  5j. formerly ungated quick unit tests (#8189); step 7 (--full) runs the slow ones
@@ -292,6 +293,10 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/sli
 step "4ab. MKTD2 Prop transport and derived equality (slice ae)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ae_mktd2_transport.ML </dev/null > "${TMP}/ae.log" 2>&1) \
    && all_passed slice_ae "${TMP}/ae.log"; then ok; else bad "${TMP}/ae.log"; fi
+
+step "4ab3. MKTD2 symbol references resolve (tests/test_mktd2_references.ML; was ungated)"
+if (cd "${REPO}/program" && timeout 90 poly -q --maxheap 1500 < ../tests/test_mktd2_references.ML > "${TMP}/m2ref.log" 2>&1) \
+   && ! grep -qE '^Exception|error:' "${TMP}/m2ref.log"; then ok; else bad "${TMP}/m2ref.log"; fi
 
 step "4ab2. MKTD2 W-types: formation, sup, wrec and its computation (slice ak, #8226)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ak_mktd2_w_types.ML </dev/null > "${TMP}/ak.log" 2>&1) \
