@@ -76,12 +76,6 @@ val _ =
 
     val md_str =
       htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/dependent_syntax.ML,\n                   set_theory_prover/program/dependent_eval.ML,\n                   set_theory_prover/program/dependent_typechecker.ML,\n                   set_theory_prover/program/verified_theorems.ML\n     Generator:    set_theory_prover/program/MKTD3_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use MKTD3_html_generator.ML\n" ^ htCommentClose ^ ("\n\n# " ^ nameMKTD3 ^ " library\n\nAgent-friendly Markdown edition generated directly from `set_theory_prover/program/verified_theorems.ML` via `MKTD3_html_generator.ML` for **" ^ nameMKTD3 ^ "**.\n\n- **At generation time:** ") ^ stats_summary ^ ("\n- **Machine-Readable JSON Database:** [" ^ mktd3_library_stem ^ ".json](" ^ mktd3_library_stem ^ ".json)\n- **" ^ nameMKTD1 ^ ": all entries (Markdown):** [") ^ entries_stem ^ ".md](" ^ entries_stem ^ ".md)\n\n" ^ String.concat (List.map thm_to_markdown VerifiedTheorems.allTheorems)
-    val plain_str =
-      "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
-      "# Source: set_theory_prover/program/verified_theorems.ML\n" ^
-      "# Generator: set_theory_prover/program/MKTD3_html_generator.ML\n" ^
-      "# Summary: " ^ stats_summary ^ "\n\n" ^
-      String.concat (List.map thm_to_plain_text VerifiedTheorems.allTheorems)
     val _ = write_both (system_index_page nameMKTD3) (make_page ("Index", "Reference index",
       htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
         [(outline_mktd3_stem ^ ".html", "Outline"), (mktd3_library_stem ^ ".html", "Index entries"),
@@ -94,7 +88,6 @@ val _ =
           (make_page (stitle, sdesc ^ " " ^ htAA [htAttr "href" (mktd3_library_stem ^ ".html")] ("All " ^ nameMKTD3 ^ " entries"),
                       render_nbg_sections [(sid, stitle, sdesc, rows)]))) grouped
     val _ = write_both (mktd3_library_stem ^ ".md") md_str
-    val _ = write_both (mktd3_library_stem ^ ".txt") plain_str
     val _ = write_both (mktd3_library_stem ^ ".json") json_str
     val back = outline_back ()
     fun context_evidence name =

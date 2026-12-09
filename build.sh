@@ -9,7 +9,7 @@
 #   3. Systematic Multi-Target Compilation:
 #      - entries.html (Interactive Index with Semantic/Syntax decoupling)
 #      - metatheory.html (Reflected side conditions & side-side conditions)
-#      - MKTD1_entries.txt (plain-text view)
+#      - MKTD1_entries.md (Markdown view)
 #   4. Bidirectional Anchor Consistency & HTML5 Integrity Verification
 #   5. Unit Test Suite Execution
 #   6. Security Guard Zero-Secret Audit

@@ -232,7 +232,10 @@ val retired_outputs = [
   (* names with the system as a postfix or in lower case, replaced 2026-12-09 (system_file) *)
   "outline_mktd1.txt", "outline_mktd2.txt", "outline_mktd3.txt",
   "mktd1_entries.md", "mktd1_entries.txt",
-  "nbg_library.json", "nbg_library.md", "nbg_library.txt", "mktd2_library.json"];
+  "nbg_library.json", "nbg_library.md", "nbg_library.txt", "mktd2_library.json",
+  (* plain-text copies of Markdown mirrors, retired 2026-12-09 (#8218: one text format) *)
+  "MKTD1_entries.txt", "MKTD3_library.txt", "proofs.txt", "dependent_types.txt",
+  "metatheory.txt", "symbols.txt"];
 
 (* [WHY] Operator 2026-12-05: the outlines are named after their language; since 2026-12-09 with
    the system as a prefix (system_file above). Every page, link and index entry uses these stems. *)
