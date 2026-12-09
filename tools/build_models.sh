@@ -2,7 +2,8 @@
 # Build the papers on the reference calculi and semantics of MKTD1, MKTD2 (design) and MKTD3 (docs/models/mktd{1,2,3}_model.tex)
 # and the categorical semantics notes (docs/models/mktd{1,2,3}_categorical_semantics.tex).
 #   --publish  copy the model PDFs to ../obeliskproofassistant.github.io/articles/ and the categorical
-#              ones to ../obeliskproofassistant.github.io/catmodels/
+#              ones to ../obeliskproofassistant.github.io/catmodels/ (the PDF lane,
+#              tools/publish_pdfs_detached.sh, commits both directories)
 #   --lean     also build the Lean development aid formal/lean (fails on any warning or `sorry`);
 #              Lean is expected at ~/.local/opt/lean-4.36.0-linux or on PATH.
 # Usage: bash tools/build_models.sh [--publish] [--lean]

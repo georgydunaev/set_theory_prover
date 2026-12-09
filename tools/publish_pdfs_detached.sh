@@ -145,7 +145,9 @@ fi
 
 status "RUNNING commit PDFs"
 MSG="PDFs rebuilt:${BUILT} (PDF lane)"
-git -C "${SITE}" add -A -- foundations.pdf articles tutorials || finish "FAIL commit PDFs" 1
+# [WHY] catmodels/ was missing here: build_models.sh copied the categorical semantics notes but
+# they were never committed (mktd2_categorical_semantics.pdf, linked from catmodels/index.html).
+git -C "${SITE}" add -A -- foundations.pdf articles catmodels tutorials || finish "FAIL commit PDFs" 1
 if ! git -C "${SITE}" diff --cached --quiet; then
   git -c commit.gpgsign=false -C "${SITE}" commit -q -m "${MSG}" || finish "FAIL commit PDFs" 1
   ok=""
