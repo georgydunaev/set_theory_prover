@@ -3,7 +3,7 @@ Source: program/verified_theorems.ML; classification: program/mktd2_classificati
 Generator: tools/mktd2_strict_report.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null
 
-Records: 227; MKTD2: 188; MKTD2 schemes (type or symbol parameters): 31; MKTD3 only: 8
+Records: 227; MKTD2: 188; MKTD2 schemata (type or symbol parameters): 31; MKTD3 only: 8
 Signature constants: 143; strict: 51; types and type formers: 15; symbols (R7): 76; not strict: 1
 
 == Records
@@ -24,9 +24,9 @@ Signature constants: 143; strict: 51; types and type formers: 15; symbols (R7): 
 15 thm_transitivity: MKTD2
 16 thm_and_comm: MKTD2
 17 thm_contraposition: MKTD2
-18 thm_d01: MKTD2 scheme
-19 thm_forall_inst: MKTD2 scheme
-20 thm_exists_intro: MKTD2 scheme
+18 thm_d01: MKTD2 schema
+19 thm_forall_inst: MKTD2 schema
+20 thm_exists_intro: MKTD2 schema
 21 def_is_set: MKTD2
 22 def_is_proper: MKTD2
 23 def_empty_set: MKTD2
@@ -149,48 +149,48 @@ Signature constants: 143; strict: 51; types and type formers: 15; symbols (R7): 
 237 thm_intensionality_via_singleton_witness: MKTD2
 238 thm_irreflexivity_from_well_founded_step: MKTD2
 239 thm_burali_forti_ordinal_proper_class_step: MKTD2
-240 thm_exists_exists_swap: MKTD2 scheme
+240 thm_exists_exists_swap: MKTD2 schema
 241 thm_not_and_to_impl_not: MKTD2
-242 thm_and_modus_ponens_exists: MKTD2 scheme
-243 thm_forall_impl_apply: MKTD2 scheme
-244 thm_binary_rule_apply: MKTD2 scheme
+242 thm_and_modus_ponens_exists: MKTD2 schema
+243 thm_forall_impl_apply: MKTD2 schema
+244 thm_binary_rule_apply: MKTD2 schema
 245 thm_and_modus_ponens: MKTD2
 246 thm_and_impl_carry: MKTD2
 247 thm_or_and_distrib_right: MKTD2
 248 thm_and_or_distrib_left: MKTD2
 249 thm_and_interchange: MKTD2
-250 thm_or_both_cases_left: MKTD2 scheme
-251 thm_forall_iff_split: MKTD2 scheme
-252 thm_forall_iff_join: MKTD2 scheme
+250 thm_or_both_cases_left: MKTD2 schema
+251 thm_forall_iff_split: MKTD2 schema
+252 thm_forall_iff_join: MKTD2 schema
 253 thm_and_map_left: MKTD2
 254 thm_and_map_right: MKTD2
-255 thm_xor_elim_left: MKTD2 scheme
-256 thm_xor_elim_right: MKTD2 scheme
+255 thm_xor_elim_left: MKTD2 schema
+256 thm_xor_elim_right: MKTD2 schema
 257 thm_modus_ponens_absurd: MKTD2
 258 thm_and_map_both: MKTD2
 259 thm_impl_then_and_rule: MKTD2
-260 thm_forall_impl_and_intro: MKTD2 scheme
-261 thm_forall_impl_trans_through_and: MKTD2 scheme
+260 thm_forall_impl_and_intro: MKTD2 schema
+261 thm_forall_impl_trans_through_and: MKTD2 schema
 262 thm_impl_trans_and: MKTD2
 263 thm_modus_tollens_absurd: MKTD2
 264 thm_impl_and_to_two_ors: MKTD2
 265 thm_impl_back_and_forth: MKTD2
-266 thm_transitive_common_upper_bound: MKTD2 scheme
-267 thm_transitive_common_lower_bound: MKTD2 scheme
+266 thm_transitive_common_upper_bound: MKTD2 schema
+267 thm_transitive_common_lower_bound: MKTD2 schema
 268 thm_not_conclusion_to_not_and: MKTD2
 269 thm_impl_chain_apply: MKTD2
-270 thm_or_elim_common_goal: MKTD2 scheme
+270 thm_or_elim_common_goal: MKTD2 schema
 271 thm_impl_and_intro: MKTD2
 272 thm_and_rule_then_rule: MKTD2
-273 thm_member_forall_apply: MKTD2 scheme
+273 thm_member_forall_apply: MKTD2 schema
 274 thm_impl_trans_keep_premise: MKTD2
-275 thm_apply_hypothesis: MKTD2 scheme
+275 thm_apply_hypothesis: MKTD2 schema
 276 thm_impl_and_apply_swap: MKTD2
 277 thm_modus_ponens_then_impl: MKTD2
 278 thm_curry: MKTD2
 279 thm_uncurry: MKTD2
 280 thm_or_both_refuted: MKTD2
-281 thm_disjunctive_syllogism_under_impl: MKTD2 scheme
+281 thm_disjunctive_syllogism_under_impl: MKTD2 schema
 282 thm_and3_drop_middle: MKTD2
 283 thm_and3_drop_first: MKTD2
 284 thm_impl_and3_intro: MKTD2
@@ -212,26 +212,26 @@ Signature constants: 143; strict: 51; types and type formers: 15; symbols (R7): 
 301 thm_natw_zero_not_succ: MKTD2
 302 thm_natw_succ_inj: MKTD2
 303 thm_natw_induction: MKTD3 only -- R4: a W arity is not a set (W Bool NatArity)
-304 thm_listw_cons_not_nil: MKTD2 scheme
-305 thm_listw_cons_inj_head: MKTD2 scheme
-306 thm_listw_cons_inj_tail: MKTD2 scheme
+304 thm_listw_cons_not_nil: MKTD2 schema
+305 thm_listw_cons_inj_head: MKTD2 schema
+306 thm_listw_cons_inj_tail: MKTD2 schema
 307 thm_listw_induction: MKTD3 only -- R4: a W arity is not a set (W (Sum Unit A) (ListArity A))
-308 thm_treew_leaf_not_branch: MKTD2 scheme
-309 thm_treew_leaf_inj: MKTD2 scheme
-310 thm_treew_branch_inj_left: MKTD2 scheme
-311 thm_treew_branch_inj_right: MKTD2 scheme
+308 thm_treew_leaf_not_branch: MKTD2 schema
+309 thm_treew_leaf_inj: MKTD2 schema
+310 thm_treew_branch_inj_left: MKTD2 schema
+311 thm_treew_branch_inj_right: MKTD2 schema
 312 thm_treew_induction: MKTD3 only -- R4: a W arity is not a set (W (Sum A Unit) (TreeArity A))
 313 thm_nat_to_natw_round_trip: MKTD2
 314 thm_natw_to_nat_round_trip: MKTD3 only -- R4: a W arity is not a set (W Bool NatArity)
-324 thm_list_to_listw_round_trip: MKTD2 scheme
+324 thm_list_to_listw_round_trip: MKTD2 schema
 325 thm_listw_to_list_round_trip: MKTD3 only -- R4: a W arity is not a set (W (Sum Unit A1) (ListArity A1))
-326 thm_tree_to_treew_round_trip: MKTD2 scheme
+326 thm_tree_to_treew_round_trip: MKTD2 schema
 327 thm_treew_to_tree_round_trip: MKTD3 only -- R4: a W arity is not a set (W (Sum A1 Unit) (TreeArity A1))
 328 thm_small_identity: MKTD2
 329 thm_small_identity_by_large: MKTD3 only -- R1: a function over Y, whose elements are not all sets
 330 thm_natws_induction: MKTD2
-331 thm_listws_induction: MKTD2 scheme
-332 thm_treews_induction: MKTD2 scheme
+331 thm_listws_induction: MKTD2 schema
+332 thm_treews_induction: MKTD2 schema
 290 def_class_universe: MKTD2
 291 def_universe: MKTD2
 

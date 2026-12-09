@@ -82,7 +82,7 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         self.assertIn("[PASS] H1_DecoupledBracketsSafety", out)
         self.assertIn("[PASS] H5_SemanticPredicateNoParadox", out)
         # counts come from the run; require PASS and passed == total (no frozen numbers)
-        m = re.search(r"\[(PASS|FAIL)\] Checked (\d+) canonical axiom schemes and (\d+) / (\d+) bridged", out)
+        m = re.search(r"\[(PASS|FAIL)\] Checked (\d+) canonical axiom schemata and (\d+) / (\d+) bridged", out)
         self.assertIsNotNone(m, out[-2000:])
         self.assertEqual(m.group(1), "PASS")
         self.assertEqual(m.group(3), m.group(4))

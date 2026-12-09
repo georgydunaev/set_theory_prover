@@ -972,9 +972,9 @@ fun raw_kernel_metadata slug =
          "May occur as Binder (at binding site), Bound (in scope), or Free (unbound); note that a Class itself is never free or bound",
          ["def_is_set"])
     | "stored-type-brackets.html" =>
-        ("TyVariable (name, sort)  [Scheme of Types Stored-Type Brackets [v @ Type], 03_printers.ML]",
+        ("TyVariable (name, sort)  [Schema of Types Stored-Type Brackets [v @ Type], 03_printers.ML]",
          "1. Variable or subterm v; 2. Stored kernel sort Type",
-         ("No " ^ g_em_dash ^ " Scheme of Types AST Sort-Annotation Delimiter ([v @ Type])"),
+         ("No " ^ g_em_dash ^ " Schema of Types AST Sort-Annotation Delimiter ([v @ Type])"),
          ["axm_prop_weakening"])
     | "empty-list-const.html" =>
         ("XCtx [] : Ctx  [Empty Sequent Context in Ctx_p, typetheory.ML]",

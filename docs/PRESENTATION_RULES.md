@@ -35,7 +35,7 @@ Give each published resource one URL. When moving or replacing it, update caller
   `NFV(X, x, (𝛃:Fm))`, `(t : X)`, `(x : Variable)`. They are never wrapped in antiquotation brackets
   `⟦…⟧`.
 - Every printed row carries a small badge with the metalevel of what it shows (FACTBOOK §6): `1` for
-  a formula, its scheme of types and a side condition, `2` for judgments.
+  a formula, its schema of types and a side condition, `2` for judgments.
 - In plain-text rule displays, premises and conclusion are separated by the inference bar ` ─── `,
   not by `⊢`.
 
@@ -52,7 +52,7 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 ## Pages
 
-- List pages (`MKTD1/entries.html`, `sections/sec-<n>.html`) show formulas and a "Scheme of Types" row. The
+- List pages (`MKTD1/entries.html`, `sections/sec-<n>.html`) show formulas and a "Schema of Types" row. The
   "Proof Term" and "SML Kernel AST" rows appear only on an entry's own page
   (`MKTD1/proofs/<Name>.html`).
 - Every distinct symbol has its own page `MKTD1/symbols/<slug>.html` or `MKTD3/symbols/<slug>.html`. The two exceptions are

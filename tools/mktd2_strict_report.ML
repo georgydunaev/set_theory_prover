@@ -25,7 +25,7 @@ local
   val consts = List.map (fn (n, ty) => (n, classifyConstant ty)) globalTheoremContext
   fun countC p = List.length (List.filter (fn (_, c) => p c) consts)
   fun label Strict = nameMKTD2
-    | label Scheme = nameMKTD2 ^ " scheme"
+    | label Schema = nameMKTD2 ^ " schema"
     | label (MKTD3Only why) = nameMKTD3 ^ " only -- " ^ firstLine why
 in
   val _ = w "GENERATED FILE - do not edit by hand."
@@ -35,7 +35,7 @@ in
   val _ = w ""
   val _ = w ("Records: " ^ Int.toString (List.length rows) ^
              "; " ^ nameMKTD2 ^ ": " ^ Int.toString (count (fn m => m = Strict)) ^
-             "; " ^ nameMKTD2 ^ " schemes (type or symbol parameters): " ^ Int.toString (count (fn m => m = Scheme)) ^
+             "; " ^ nameMKTD2 ^ " schemata (type or symbol parameters): " ^ Int.toString (count (fn m => m = Schema)) ^
              "; " ^ nameMKTD3 ^ " only: " ^ Int.toString (count (fn MKTD3Only _ => true | _ => false)))
   val _ = w ("Signature constants: " ^ Int.toString (List.length consts) ^
              "; strict: " ^ Int.toString (countC (fn c => c = StrictConstant)) ^

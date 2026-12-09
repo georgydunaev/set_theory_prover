@@ -2,7 +2,7 @@
 
 ## 1. Introduction and Language
 Morse-Kelley Class Theory (**MK**) is an impredicative axiomatic set and class theory formulated in first-order logic with equality ($=$) and binary membership ($\in$).
-Unlike von Neumann–Bernays–Gödel set theory (**NBG**), where class comprehension is restricted to predicative formulas (formulas quantifying only over sets), **MK** permits arbitrary quantification over classes in its comprehension scheme. As a consequence, MK has strictly greater proof-theoretic consistency strength than ZFC and NBG:
+Unlike von Neumann–Bernays–Gödel set theory (**NBG**), where class comprehension is restricted to predicative formulas (formulas quantifying only over sets), **MK** permits arbitrary quantification over classes in its comprehension schema. As a consequence, MK has strictly greater proof-theoretic consistency strength than ZFC and NBG:
 $$\text{Con}(\text{MK}) \implies \text{Con}(\text{ZFC}) + \text{Con}(\text{ZFC} + \text{"there exists an inaccessible cardinal"})$$
 
 ### 1.1 Primitive Sorts and Predicates
@@ -21,7 +21,7 @@ $$\text{Con}(\text{MK}) \implies \text{Con}(\text{ZFC}) + \text{Con}(\text{ZFC} 
 Two classes containing the same set elements are identical:
 $$\forall X, Y.\ \Big( \forall z.\ (z \in X \iff z \in Y) \implies X = Y \Big)$$
 
-### Axiom 2: Impredicative Class Comprehension Scheme
+### Axiom 2: Impredicative Class Comprehension Schema
 For any first-order formula $\phi(z, P_1, \dots, P_k)$ in the language $\{\in, =\}$, in which $X$ does not occur free (and where quantifiers may range over arbitrary classes):
 $$\forall P_1, \dots, P_k.\ \exists X.\ \forall z.\ \Big( z \in X \iff (\text{Set}(z) \land \phi(z, P_1, \dots, P_k)) \Big)$$
 

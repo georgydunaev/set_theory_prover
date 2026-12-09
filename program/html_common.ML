@@ -57,7 +57,7 @@ val pages_css = (("\n    :root {\n      --bg-primary: #0b0f19;\n      --bg-secon
 
 (* [WHY] outline_mktd1.html and outline_mktd3.html (html_generator.ML, nbg_html_generator.ML): the look of the old terminal demo, black background,
    monospace, formulas coloured by the .ansi-* classes above. *)
-val pages_css = pages_css ^ "\n    .outline {\n      background: #000000;\n      color: #e5e5e5;\n      font-family: 'DejaVu Sans Mono', 'JetBrains Mono', monospace;\n      font-size: 0.92rem;\n      line-height: 1.35;\n      padding: 1rem 1.25rem;\n      border-radius: 0.5rem;\n      white-space: pre-wrap;\n      overflow-wrap: anywhere;\n    }\n    .outline a.ol-num { color: #9ca3af; text-decoration: none; }\n    .outline a.ol-num:hover { text-decoration: underline; }\n    .outline .ol-name { color: #ffffff; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }\n    .outline .ol-kind { font-weight: 700; }\n    .outline .ol-Typ { color: #f0abfc; }\n    .outline .ol-Con { color: #a78bfa; }\n    .outline .ol-Axm { color: #f87171; }\n    .outline .ol-Pst { color: #fb923c; }\n    .outline .ol-Def { color: #38bdf8; }\n    .outline .ol-Thm { color: #4ade80; }\n    .outline .ol-Lem { color: #86efac; }\n    .outline .ol-Rul { color: #fbbf24; }\n    .outline .ol-Stm { color: #c084fc; }\n    .outline .ol-side { color: #fde68a; }\n    .outline .ol-head { color: #60a5fa; font-weight: 700; }\n    .outline summary.ol-head { cursor: pointer; margin: 0.35rem 0; }\n    .outline details.ol-sec details.ol-sec { margin-left: 2ch; padding-left: 1ch; border-left: 1px solid #374151; }\n    .outline details.ol-lemmas { margin-left: 7ch; }\n    .outline details.ol-lemmas > summary.ol-head { color: #86efac; font-weight: 400; margin: 0; }\n  ";
+val pages_css = pages_css ^ "\n    .outline {\n      background: #000000;\n      color: #e5e5e5;\n      font-family: 'DejaVu Sans Mono', 'JetBrains Mono', monospace;\n      font-size: 0.92rem;\n      line-height: 1.35;\n      padding: 1rem 1.25rem;\n      border-radius: 0.5rem;\n      white-space: pre-wrap;\n      overflow-wrap: anywhere;\n    }\n    .outline a.ol-num { color: #9ca3af; text-decoration: none; }\n    .outline a.ol-num:hover { text-decoration: underline; }\n    .outline .ol-name { color: #ffffff; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }\n    .outline .ol-kind { font-weight: 700; }\n    .outline .ol-Typ, .ol-Sort { color: #f0abfc; }\n    .outline .ol-Con { color: #a78bfa; }\n    .outline .ol-Axm { color: #f87171; }\n    .outline .ol-Pst { color: #fb923c; }\n    .outline .ol-Def { color: #38bdf8; }\n    .outline .ol-Thm { color: #4ade80; }\n    .outline .ol-Lem { color: #86efac; }\n    .outline .ol-Rul { color: #fbbf24; }\n    .outline .ol-Stm { color: #c084fc; }\n    .outline .ol-side { color: #fde68a; }\n    .outline .ol-head { color: #60a5fa; font-weight: 700; }\n    .outline summary.ol-head { cursor: pointer; margin: 0.35rem 0; }\n    .outline details.ol-sec details.ol-sec { margin-left: 2ch; padding-left: 1ch; border-left: 1px solid #374151; }\n    .outline details.ol-lemmas { margin-left: 7ch; }\n    .outline details.ol-lemmas > summary.ol-head { color: #86efac; font-weight: 400; margin: 0; }\n  ";
 
 fun str_replace target replacement s =
   let
@@ -228,8 +228,8 @@ val outline_mktd1_stem = "outline_mktd1";
 val outline_mktd3_stem = "outline_mktd3";
 val outline_mktd2_stem = "outline_mktd2";
 (* [WHY] Operator 2026-12-09: a row that stands for a family (type or symbol parameters, or a
-   sort indexed by a sort) is labelled with its kind and this word: "Thm Scheme", "Typ Scheme". *)
-val schemeWord = "Scheme";
+   sort indexed by a sort) is labelled with its kind and this word: "Thm Schema", "Typ Schema". *)
+val schemaWord = "Schema";
 
 
 (* Names used in the tables below; the same values as libs/unicodedefs.ML, repeated because
@@ -730,9 +730,9 @@ fun read_outline_spec (fname: string) : outline_spec_line list =
 (* Order of the kinds inside a section: type declarations, constants, axioms (and postulates),
    definitions, theorems and rules. *)
 fun outline_kind_rank (k : string) : int =
-  (* the first word: "Axm Scheme" ranks as Axm *)
+  (* the first word: "Axm Schema" ranks as Axm *)
   case String.tokens Char.isSpace k of
-    "Typ" :: _ => 0 | "Con" :: _ => 1 | "Axm" :: _ => 2 | "Pst" :: _ => 2 | "Def" :: _ => 3 | _ => 4;
+    "Typ" :: _ => 0 | "Sort" :: _ => 0 | "Con" :: _ => 1 | "Axm" :: _ => 2 | "Pst" :: _ => 2 | "Def" :: _ => 3 | _ => 4;
 
 (* A section's children: its own rows first, sorted stably by kind rank, then its subsections in
    spec order. *)

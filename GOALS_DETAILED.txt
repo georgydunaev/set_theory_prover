@@ -308,7 +308,7 @@ Tickets: #8097, #8107, #8122 (a design note first; nothing is built yet).
 
 Meaning. The language is a long-term aim, and no work on it is active. What is done now is to keep
 the code in the part of Standard ML that CakeML accepts, and to record where Standard ML forces
-awkward code: only parametric polymorphism, so sorts become functors and naming schemes
+awkward code: only parametric polymorphism, so sorts become functors and naming schemata
 (FACTBOOK section 9); no reflection, so symbol tables are written by hand.
 
 How to tell it is achieved.

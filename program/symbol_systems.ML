@@ -1,6 +1,6 @@
 (* [WHY] "Symbol" has several senses (glossary entry "symbol"). Only a symbol of the theory or
    of its logic has defining laws; ':' or a parenthesis is notation, '@' only appears in printed
-   schemes of types. Each page states its kind and the formal system it belongs to, from this one
+   schemata of types. Each page states its kind and the formal system it belongs to, from this one
    table; the build stops if a page has no row (until 2026-11-28 the system was guessed by
    searching page titles for "MKTD1"/"MKTD3", in three separate places). *)
 datatype symbol_role =
@@ -11,9 +11,9 @@ datatype symbol_role =
   | RoleNotation     (* punctuation or part of a binder; carries no meaning of its own *)
   | RoleSort         (* the name of a sort or type *)
   | RoleSortFamily   (* a family of sorts indexed by a sort (A to A.Expression); not itself a
-                        sort, shown as "Typ Scheme" (operator 2026-12-09) *)
+                        sort, shown as "Typ Schema" (operator 2026-12-09) *)
   | RoleVariable     (* letters used as variables *)
-  | RoleAnnotation   (* printer annotation, only in displayed schemes of types *)
+  | RoleAnnotation   (* printer annotation, only in displayed schemata of types *)
   | RoleMetatheory   (* notation of the metatheory (semantic values); in neither language *)
   | RoleOverview     (* a page that surveys several symbols *)
 

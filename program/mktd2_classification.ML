@@ -11,20 +11,20 @@ structure MKTD2Classification =
 struct
   open DependentSyntax DependentTypeChecker
 
-  (* Strict: no parameters; Scheme: type parameters (R5) or symbol parameters (R7), labelled
-     "Scheme" (operator 2026-12-09: "Axm" becomes "Axm Scheme"); MKTD3 only, with the first
+  (* Strict: no parameters; Schema: type parameters (R5) or symbol parameters (R7), labelled
+     "Schema" (operator 2026-12-09: "Axm" becomes "Axm Schema"); MKTD3 only, with the first
      violation. The records of the first three kinds are MKTD2 records (operator 2026-12-09). *)
-  datatype membership = Strict | Scheme | MKTD3Only of string
+  datatype membership = Strict | Schema | MKTD3Only of string
 
   fun classifyRecord (th : VerifiedTheorems.TheoremRecord) : membership =
     let
       val ctx = VerifiedTheorems.globalTheoremContext
-      val (ps1, v1) = strictScheme ctx (#statement th)
-      val (ps2, v2) = strictScheme ctx (#proofProgram th)
+      val (ps1, v1) = strictSchema ctx (#statement th)
+      val (ps2, v2) = strictSchema ctx (#proofProgram th)
     in
       case v1 @ v2 of
         v :: _ => MKTD3Only v
-      | [] => if null ps1 andalso null ps2 then Strict else Scheme
+      | [] => if null ps1 andalso null ps2 then Strict else Schema
     end
     handle TypeError msg => MKTD3Only ("unclassified: " ^ msg)
 
@@ -43,9 +43,9 @@ struct
     | NONE => NONE
 
   fun inMKTD2 name = case membershipOf name of SOME (MKTD3Only _) => false | SOME _ => true | NONE => false
-  fun isScheme name = membershipOf name = SOME Scheme
+  fun isSchema name = membershipOf name = SOME Schema
 
-  (* a signature constant: strict (its type, possibly a scheme), a type or type former, a symbol
+  (* a signature constant: strict (its type, possibly a schema), a type or type former, a symbol
      (R7), or not strict *)
   datatype constantClass = StrictConstant | TypeConstant | Symbol | NotStrict of string
 
@@ -59,7 +59,7 @@ struct
           Universe _ => true
         | Pi (x, d, b) => null (strictViolations c d) andalso typeFormer ((x, d) :: c) b
         | _ => false
-      val (_, vs) = strictScheme ctx ty
+      val (_, vs) = strictSchema ctx ty
       val (c, body) = stripTypeParams ctx ty
     in
       if null vs then StrictConstant

@@ -21,7 +21,7 @@ struct
 
   (* Toggle 1: Terminology Mode *)
   datatype TerminologyMode =
-      TermSchemeExplicit      (* "Formula" (closed) vs "Formula Scheme" (parameterized) *)
+      TermSchemaExplicit      (* "Formula" (closed) vs "Formula Schema" (parameterized) *)
     | TermUnschematicDefault  (* "Unschematic Formula" (closed) vs "Formula" (parameterized) *)
 
   (* Toggle 2: Object Theory Flag *)
@@ -52,15 +52,15 @@ struct
   }
 
   val defaultDisplayConfig : GlobalDisplayConfig = {
-    terminology = TermSchemeExplicit,
+    terminology = TermSchemaExplicit,
     objectTheory = MK_ClassTheory,
     variant = Variant1_MKTD1
   }
 
   fun terminologyLabel (mode: TerminologyMode) (hasParams: bool) (baseKind: string) : string =
     case mode of
-      TermSchemeExplicit =>
-        if hasParams then baseKind ^ " Scheme" else baseKind
+      TermSchemaExplicit =>
+        if hasParams then baseKind ^ " Schema" else baseKind
     | TermUnschematicDefault =>
         if hasParams then baseKind else "Unschematic " ^ baseKind
 
@@ -1096,9 +1096,9 @@ struct
   (* 7. CANONICAL LIBRARY OF BRIDGED AXIOMS (7) & THEOREMS (21)                *)
   (* ========================================================================= *)
 
-  (* 7.1 The 7 Canonical Axiom Schemes in MKTD1 7-Part Option B Form *)
+  (* 7.1 The 7 Canonical Axiom Schemata in MKTD1 7-Part Option B Form *)
 
-  (* Axiom Scheme A1 (K-Combinator / Weakening): ([|\alpha|] -> ([|\beta|] -> [|\alpha|])) *)
+  (* Axiom Schema A1 (K-Combinator / Weakening): ([|\alpha|] -> ([|\beta|] -> [|\alpha|])) *)
   val axiomA1Anatomy : V1TheoremAnatomy = {
     baseName = "A1",
     isAxiom = true,
@@ -1112,7 +1112,7 @@ struct
     verifiedInKernel = true
   }
 
-  (* Axiom Scheme A2 (S-Combinator / Distribution):
+  (* Axiom Schema A2 (S-Combinator / Distribution):
      (([|\alpha|] -> ([|\beta|] -> [|\gamma|])) -> (([|\alpha|] -> [|\beta|]) -> ([|\alpha|] -> [|\gamma|]))) *)
   val axiomA2Anatomy : V1TheoremAnatomy = {
     baseName = "A2",
@@ -1133,7 +1133,7 @@ struct
     verifiedInKernel = true
   }
 
-  (* Axiom Scheme A3 (Classical Contraposition / DNE):
+  (* Axiom Schema A3 (Classical Contraposition / DNE):
      (((~[|\beta|]) -> (~[|\alpha|])) -> (((~[|\beta|]) -> [|\alpha|]) -> [|\beta|])) *)
   val axiomA3Anatomy : V1TheoremAnatomy = {
     baseName = "A3",
@@ -1154,7 +1154,7 @@ struct
     verifiedInKernel = true
   }
 
-  (* Axiom Scheme A4 (Universal Instantiation):
+  (* Axiom Schema A4 (Universal Instantiation):
      ((\forall (x:Class), [|\phi|]) -> [|\phi_t|]) *)
   val axiomA4Anatomy : V1TheoremAnatomy = {
     baseName = "A4",
@@ -1169,7 +1169,7 @@ struct
     verifiedInKernel = true
   }
 
-  (* Axiom Scheme A5 (Vacuous Quantification):
+  (* Axiom Schema A5 (Vacuous Quantification):
      ((\forall (x:Class), ([|\alpha|] -> [|\beta|])) -> ([|\alpha|] -> (\forall (x:Class), [|\beta|])))
      Side condition: Fresh(x, alpha) [computable] *)
   val axiomA5Anatomy : V1TheoremAnatomy = {
@@ -1206,7 +1206,7 @@ struct
     verifiedInKernel = true
   }
 
-  (* Axiom Scheme of Class Comprehension:
+  (* Axiom Schema of Class Comprehension:
      ((z \in { x | [|\phi|] }) \iff (Set(z) /\ [|\phi_z|])) *)
   val axiomComprehensionAnatomy : V1TheoremAnatomy = {
     baseName = "comprehension",

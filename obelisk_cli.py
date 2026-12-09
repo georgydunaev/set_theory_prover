@@ -708,7 +708,7 @@ def cmd_strict(names) -> int:
         (case MKTD2Classification.membershipOf n of
            NONE => "unknown record"
          | SOME MKTD2Classification.Strict => nameMKTD2
-         | SOME MKTD2Classification.Scheme => nameMKTD2 ^ " scheme"
+         | SOME MKTD2Classification.Schema => nameMKTD2 ^ " schema"
          | SOME (MKTD2Classification.MKTD3Only why) => nameMKTD3 ^ " only: " ^ why) ^ "\\n");
     {queries}
     """

@@ -25,7 +25,7 @@ the strict rules:
 ./obelisk compile --strict examples/tutorial/mktd3_first_steps.nbg
 \end{lstlisting}
 \input{out_mktd2_pass}
-Each theorem gets one of three verdicts: \texttt{MKTD2}; \texttt{MKTD2 scheme} (the theorem
+Each theorem gets one of three verdicts: \texttt{MKTD2}; \texttt{MKTD2 schema} (the theorem
 has type or predicate parameters, so it stands for each of its instances); or
 \texttt{MKTD3 only} with the first rule it breaks. The exit code is 0 only when every theorem
 is an MKTD2 theorem. Without \texttt{--strict} the command is the MKTD3 check.
@@ -41,7 +41,7 @@ also over \texttt{Class}.
 \item[R3] Pairs, sums, lists and trees are allowed over classes.
 \item[R4] The children of a node of a W-type are indexed by a set.
 \item[R5] \texttt{LargeType} never occurs in a term; a theorem may start with type
-parameters, and is then a scheme.
+parameters, and is then a schema.
 \item[R7] A constant such as \texttt{Set : Class -> Prop} is a \emph{symbol}: it is used
 only applied (\texttt{Set x}), never as a value.
 \end{description}
@@ -50,7 +50,7 @@ The library records show each verdict. Ask for a few of them:
 ./obelisk strict thm_natws_induction thm_d01 thm_natw_induction thm_small_identity_by_large
 \end{lstlisting}
 \input{out_mktd2_records}
-\texttt{thm\_d01} quantifies over a predicate \texttt{B : Class -> Prop}, so it is a scheme.
+\texttt{thm\_d01} quantifies over a predicate \texttt{B : Class -> Prop}, so it is a schema.
 \texttt{thm\_natw\_induction} is about the W-encoded natural numbers of MKTD3, whose number of
 children is computed by a function into \texttt{LargeType 0}; its MKTD2 twin
 \texttt{thm\_natws\_induction} uses small arities. \texttt{thm\_small\_identity\_by\_large}

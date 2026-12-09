@@ -1854,8 +1854,8 @@ fun capture_occurrences print =
        handle e => (PrintOccurrence.writer := saved; raise e) end);
 
 fun capture_entry title data = capture_occurrences (fn () =>
-  let val (formula, _, _, scheme) = extract_formula_judgements_side_and_ast (title,data)
-  in (formula,scheme) end);
+  let val (formula, _, _, schema) = extract_formula_judgements_side_and_ast (title,data)
+  in (formula,schema) end);
 
 fun build_section_entries_with_ast (sec_num: int, named_fns: (string * (unit -> Entry)) list) =
   let
@@ -2537,7 +2537,7 @@ fun reference_page (key as (kind,s,n)) =
                             else observed_symbols := (key,page) :: !observed_symbols
                 in page end));
 
-fun render_occurrences view base name scheme fallback =
+fun render_occurrences view base name schema fallback =
   let val format = case view of UnicodeView => format_unicode_html_base
                      | AsciiView => format_ansii_html_base | LatexView => format_latex_linked_base
       val prefix = "binding-" ^ Int.toString (!formula_instance) ^ "-"
@@ -2579,7 +2579,7 @@ fun render_occurrences view base name scheme fallback =
   in case List.find (fn (key,_) => key = name) (!entry_occurrences) of
       NONE => format base fallback
     | SOME (_,((formula,typed),items)) =>
-        let val raw = if scheme then typed else formula
+        let val raw = if schema then typed else formula
             val expected = ref []
             fun collect (PrintOccurrence.Named k,_) = (expected := k :: !expected; "")
               | collect _ = ""
@@ -2624,16 +2624,16 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val cert_href = rel_root ^ entry_proof_page ename
     val name_href = (if base_href = "" then "" else base_href) ^ "#" ^ ename
     (* [WHY] the badge is the metalevel of what the row shows (FACTBOOK section 6, values at 0):
-       a formula and its scheme are expressions (1); a side condition is a reflective formula (1);
+       a formula and its schema are expressions (1); a side condition is a reflective formula (1);
        judgements speak about expressions (2). Until 2026-11-28 the rows were numbered 0 and 1. *)
     val badge0 = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: a formula"] "1")
-    val badge0_scheme = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: the formula with the sort of each written symbol"] "1")
+    val badge0_schema = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: the formula with the sort of each written symbol"] "1")
     val badge1_judg = (htSpanA [htAttr "class" "metalevel-badge lvl-2", htAttr "title" "Metalevel 2: judgements about the expressions of the formula"] "2")
     val badge1_side = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: a side condition, a reflective formula"] "1")
-    val scheme_rows =
+    val schema_rows =
       if clean_ast = "" then ""
       else
-        "            " ^ htTrA [htAttr "class" "row-scheme row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Scheme of Types (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0_scheme ^ html_ast) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-scheme row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Scheme of Types (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0_scheme ^ "\\(" ^ latex_ast ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-scheme row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Scheme of Types (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0_scheme ^ ansii_ast) ^ "\n              ") ^ "\n            ") ^ "\n"
+        "            " ^ htTrA [htAttr "class" "row-schema row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Schema of Types (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0_schema ^ html_ast) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-schema row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Schema of Types (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0_schema ^ "\\(" ^ latex_ast ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-schema row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Schema of Types (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0_schema ^ ansii_ast) ^ "\n              ") ^ "\n            ") ^ "\n"
     val judg_row =
       if clean_judg = "" then ""
       else
@@ -2650,7 +2650,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
       if clean_comment = "" then ""
       else
         "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Kernel Note") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] html_comment ^ "\n            ") ^ "\n"
-    (* [WHY] Row order (2026-12-09): the statement (formula, judgements, side condition, scheme of
+    (* [WHY] Row order (2026-12-09): the statement (formula, judgements, side condition, schema of
        types), then the proof (proof term, derivation, proof in the model, kernel note), then what
        the proof uses, then where it is and how it was checked. *)
     val proof_term_row =
@@ -2666,7 +2666,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
       (List.map (fn (name, _) => htSpanA [htAttr "id" name] "")
         (List.filter (fn (_, e) => e = ename) kernel_name_entries))
   in
-    "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ("item-" ^ clean_num)] "" ^ htSpanA [htAttr "id" ml_label] "" ^ htSpanA [htAttr "id" ml_label_num] "" ^ kernel_name_anchors ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] clean_num) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ plain_words_row base_href ename ^ "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ latex_formula ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ judg_row ^ side_row ^ scheme_rows ^ proof_term_row ^ comment_row ^ axioms_used_row ^ source_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (verification_cell base_href proof_status) ^ "\n            ") ^ "\n" ^ (if is_standalone then "" else
+    "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ("item-" ^ clean_num)] "" ^ htSpanA [htAttr "id" ml_label] "" ^ htSpanA [htAttr "id" ml_label_num] "" ^ kernel_name_anchors ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] clean_num) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ plain_words_row base_href ename ^ "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ latex_formula ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ judg_row ^ side_row ^ schema_rows ^ proof_term_row ^ comment_row ^ axioms_used_row ^ source_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (verification_cell base_href proof_status) ^ "\n            ") ^ "\n" ^ (if is_standalone then "" else
     "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Standalone Page") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htAA [htAttr "href" cert_href, htAttr "class" "sym-link"] (htCode ename ^ " (" ^ clean_num ^ ")")) ^ "\n            ") ^ "\n") ^ "            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
   end;
 
@@ -2785,7 +2785,7 @@ fun render_plain_text_entry ((num, title, status, formula, side_cond, comment_st
            "  Axioms Used:     " ^ a ^ "\n" ^
            "  Definitions Used: " ^ d ^ "\n" ^
            "  Kernel Prf Nodes: " ^ n ^ "\n") ^
-    "  Scheme of Types: " ^ c_ast ^ "\n" ^
+    "  Schema of Types: " ^ c_ast ^ "\n" ^
     (if c_judg = "" then "" else "  Judgements [1]:  " ^ c_judg ^ "\n") ^
     (if c_side = "" orelse hide_side then "" else (if ename = "rul_in_t" then "  Side condition:  " else "  Side Cond [1]:   ") ^ c_side ^ "\n") ^
     (if c_comment = "" then "" else "  Kernel Note:     " ^ c_comment ^ "\n") ^
@@ -2811,7 +2811,7 @@ fun render_markdown_entry ((num, title, status, formula, side_cond, comment_str)
     "### " ^ c_num ^ " `" ^ ename ^ ("` " ^ g_em_dash ^ " ") ^ c_title ^ " (" ^ c_status ^ ")\n\n" ^
     "- **Identifier:** `" ^ ename ^ "` (entry `" ^ c_num ^ "`, kind: `" ^ c_status ^ "`, status: `" ^ c_proof ^ "`)\n" ^
     "- **Formula (Unicode):** `" ^ c_formula ^ "`\n" ^
-    "- **Scheme of Types (Unicode):** `" ^ c_ast ^ "`\n" ^
+    "- **Schema of Types (Unicode):** `" ^ c_ast ^ "`\n" ^
     "- **Proof Term:** `" ^ lookup_prf_constructor ename ^ "`\n" ^
     (case axms_plain of
          NONE => ""
@@ -2905,7 +2905,7 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     "      \"defs_used\": " ^ defs_json ^ ",\n" ^
     "      \"core_only\": " ^ core_only_json ^ ",\n" ^
     "      \"extensions_used\": " ^ exts_json ^ ",\n" ^
-    "      \"scheme_of_types_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
+    "      \"schema_of_types_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
     "      \"kernel_ast_unicode\": \"" ^ json_escape c_ast ^ "\",\n" ^
     "      \"formula_unicode_html\": \"" ^ linked_json html_formula ^ "\",\n" ^
     "      \"formula_latex_linked\": \"" ^ linked_json latex_formula ^ "\",\n" ^
@@ -3589,7 +3589,8 @@ fun write_outline () : int =
     fun one (r as (_, kind, name, _, _)) =
       {name = name, kind = kind, html = outline_html_rows [r], text = outline_plain [r]}
     val (lemRows, entryRows) = List.partition (fn (_, kind, _, _, _) => kind = "Lem") rows
-    (* [WHY] The type declarations and the constants come first in the outline (operator
+    (* [WHY] The sorts (operator 2026-12-09: "Sort", not "Typ"; a sort family is "Sort Schema")
+       and the constants come first in the outline (operator
        2026-12-08). The types are the MKTD1 sorts of the symbol registry (symbol_systems.ML,
        RoleSort); the non-logical primitives are membership and class comprehension, every other
        symbol is defined (FACTBOOK section 3, "Predefined symbols"). *)
@@ -3607,9 +3608,9 @@ fun write_outline () : int =
         if List.exists (fn r => r = RoleSort orelse r = RoleSortFamily) roles
            andalso (system = InMKTD1 orelse system = InBoth) then
           case List.find (fn p => #1 p = slug) personal_symbol_pages of
-              SOME p => SOME (declaration_shown "Typ"
+              SOME p => SOME (declaration_shown "Sort"
                                 (if List.exists (fn r => r = RoleSortFamily) roles
-                                 then "Typ " ^ schemeWord else "Typ") (#2 p, slug, "", #4 p))
+                                 then "Sort " ^ schemaWord else "Sort") (#2 p, slug, "", #4 p))
             | NONE => NONE
         else NONE) symbol_roles
     val constants =
@@ -3647,7 +3648,7 @@ fun write_outline () : int =
       "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
       "# Source: set_theory_prover/program/types/entries.ML and the library lemmas (DefGen.verify)\n" ^
       "# Generator: set_theory_prover/program/html_generator.ML (write_outline)\n" ^
-      "# Columns: number, kind (Typ Con Def Axm Thm Lem Rul Stm), name; statement; side condition.\n" ^
+      "# Columns: number, kind (Sort Con Def Axm Thm Lem Rul Stm; Schema marks a family), name; statement; side condition.\n" ^
       "# Sections: set_theory_prover/program/outlines/mktd1_sections.txt\n" ^
       outline_tree_text tree
     val page =

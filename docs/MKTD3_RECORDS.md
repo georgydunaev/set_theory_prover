@@ -69,7 +69,7 @@ In `VerifiedTheorems` (`program/verified_theorems.ML`), every entry is classifie
 - `unfoldPKernelDefV1`, `unfoldPKernelDefV2`, and `translatePKernelDefToAnatomy`: Unfolds opaque `MKTD1-system` `PKernelDef_prf(name, vars)` definition certificates into both `MKTD1-theory` formulas and `MKTD3-theory` types and pairs them with constructive `MKTD3-system` equivalence proofs.
 
 ### 4.2 Bridged Index Suites in `VariantBridge`
-1. **7 Canonical Axiom Schemes (`buildAllCanonicalAxioms`)**:
+1. **7 Canonical Axiom Schemata (`buildAllCanonicalAxioms`)**:
    - `ax_A1`, `ax_A2`, `ax_A3`, `ax_A4`, `ax_A5` (with computable `SCFreshVar("x", "alpha")`), `axm_extensionality`, `ax_comprehension`.
 2. **22 Core Constructive Bridged Theorems (`buildAllBridgedTheorems`)**:
    - `21` predicative theorems in `NBG_Predicative` (`russell_not_set_constructive`, `russell_proper`, `empty_class_no_elements`, `empty_subset_every_class`, `universal_class_char`, `cantor_diagonal`, `dunaev_pair_proj`, `dunaev_pair_injective`, `bin_inter_comm`, `bin_union_comm`, `eq_sym`, `eq_trans`, `quantifier_swap`, `self_in_singleton`, `self_in_succ`, `sub_succ_heredity`, `subclass_antisym`, `empty_set_unique`, `bin_inter_sub_left`, `bin_inter_sub_right`, `bin_union_sub_left`) and `1` impredicative theorem in `MK_Impredicative` (`mk_impredicative_big_inter`).

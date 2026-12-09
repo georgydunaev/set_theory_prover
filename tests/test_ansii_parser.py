@@ -92,7 +92,7 @@ val fmNotInExpected = EInject (HP (TpNeg fmIn));
 val _ = assertTrue "parse (x notin A) desugars to ~(x in A)"
           (AnsiiParser.alphaEqTruth (fmNotInParsed, fmNotInExpected));
 
-(* Extensionality axiom scheme in MKTD1-theory *)
+(* Extensionality axiom schema in MKTD1-theory *)
 val fmExt =
   AnsiiParser.parseTruthExpression
     "forall(A:Class), forall(B:Class), ((forall(x:Class), ((x in A) <-> (x in B))) -> (A = B))";

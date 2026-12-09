@@ -124,7 +124,7 @@ Every axiom or theorem in MKTD1 is completely characterized by a uniform 7-part 
 7) (Enc(thm_russell_not_set) ∈ Theorems) ⇔ (∃(p:Prf), (Enc(p) ∈ ProofsOf(Enc(thm_russell_not_set))))
 ```
 
-### Example 2: Parameterized Axiom Scheme (`ax_A1(α:Fm, β:Fm)`)
+### Example 2: Parameterized Axiom Schema (`ax_A1(α:Fm, β:Fm)`)
 ```text
 1) (fm_A1((α:Fm), (β:Fm)):Fm) := (<| (([[α]] → ([[β]] → [[α]])):Bool) |>:Fm)    |    ⊤ [computable]
 2) (ctx_A1((α:Fm), (β:Fm)):Ctx) := []
@@ -143,7 +143,7 @@ Every axiom or theorem in MKTD1 is completely characterized by a uniform 7-part 
 Both the SML bridge (`VariantBridge.GlobalDisplayConfig`) and the HTML web index (`mktd1_entries.html`, `metatheory.html`, `output.html`, `proofs.html`) provide three single-variable global configuration switches:
 
 1. **Terminology Toggle (`terminology`)**:
-   - **Mode A (`Formula` / `Formula Scheme`)**: Parameterless items are called *Formula / Definition / Axiom / Theorem*; parameterized items are called *Formula Scheme / Definition Scheme / Axiom Scheme / Theorem Scheme*.
+   - **Mode A (`Formula` / `Formula Schema`)**: Parameterless items are called *Formula / Definition / Axiom / Theorem*; parameterized items are called *Formula Schema / Definition Schema / Axiom Schema / Theorem Schema*.
    - **Mode B (`Unschematic Formula` / `Formula`)**: Parameterless items are called *Unschematic Formula / Unschematic Axiom / Unschematic Theorem*; parameterized items are called *Formula / Definition / Axiom / Theorem*.
 2. **Object Theory Toggle (`objectTheory`)**:
    - **Default (`MK Class Theory`, `τ_MK`)**: Impredicative class comprehension `{ x | φ(x) }` where `φ(x)` may quantify over arbitrary classes `(∀(Y:Class), ...)`.

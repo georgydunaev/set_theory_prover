@@ -97,7 +97,7 @@ MKTD1-theory: all statements that can be derived in the MKTD1-framework from the
 MKTD1-system: the program that checks such derivations: the [[kernel]] in program/newchecker/ and the theorem library in program/types/, written in Standard ML. Synonym: MKTD1-prover.
 
 @ mktd2 | MKTD2
-The second of Obelisk's three formal systems for class theory: a classical dependent type theory in which every type is a predicate on classes, so that it can be modelled inside [[mktd1]]. A data function is a family on a class of sets; there is no type of large types. It shares the [[kernel]] of [[mktd3]]: a record is in MKTD2 when the MKTD3 kernel accepts it and a further strict check finds no violation of the MKTD2 rules (set_theory_prover/docs/models/mktd2_model.tex). A record with type or predicate parameters is a scheme. Every MKTD2 record is also an MKTD3 record.
+The second of Obelisk's three formal systems for class theory: a classical dependent type theory in which every type is a predicate on classes, so that it can be modelled inside [[mktd1]]. A data function is a family on a class of sets; there is no type of large types. It shares the [[kernel]] of [[mktd3]]: a record is in MKTD2 when the MKTD3 kernel accepts it and a further strict check finds no violation of the MKTD2 rules (set_theory_prover/docs/models/mktd2_model.tex). A record with type or predicate parameters is a schema. Every MKTD2 record is also an MKTD3 record.
 
 @ mktd3 | MKTD3
 The third of Obelisk's three formal systems for class theory, called MKTD2 until 2026-12-09. It goes beyond "every type is a predicate on classes" on purpose: it has Class -> Class and the large hierarchy LargeType i. The name is used in three precise forms:
@@ -155,7 +155,7 @@ The index i in Typeᵢ. Each universe has type Typeᵢ₊₁. For example, Class
 @ metalevel | Metalevel
 How many layers of syntax a sort has. Values are at metalevel 0: classes, truth values, types. Expressions are at metalevel 1: class terms, and formulas (sort Fm, which is Bool.Expression; the kernel calls it Truth.Expression). A quoted formula ‹φ› is at metalevel 2 (sort Fm.Expression): it is an expression that names a formula. [[quotation|Quotation]] raises the metalevel by one, [[quotation|antiquotation]] lowers it by one, and on closed expressions they are inverse: ⟦‹φ›⟧ is φ.
 
-A letter has two sorts, one metalevel apart. In <<axm_prop_frege|entry 1.02>>, (⟦𝛂⟧ ⟶ (⟦𝛃⟧ ⟶ ⟦𝛄⟧)) ⟶ ((⟦𝛂⟧ ⟶ ⟦𝛃⟧) ⟶ (⟦𝛂⟧ ⟶ ⟦𝛄⟧)), the letter 𝛂 stands for a formula (judgement (𝛂 : Fm)); written inside the formula it is an expression of sort Fm.Expression, and ⟦𝛂⟧ is the formula it stands for. This is how an axiom scheme takes formulas as its input.
+A letter has two sorts, one metalevel apart. In <<axm_prop_frege|entry 1.02>>, (⟦𝛂⟧ ⟶ (⟦𝛃⟧ ⟶ ⟦𝛄⟧)) ⟶ ((⟦𝛂⟧ ⟶ ⟦𝛃⟧) ⟶ (⟦𝛂⟧ ⟶ ⟦𝛄⟧)), the letter 𝛂 stands for a formula (judgement (𝛂 : Fm)); written inside the formula it is an expression of sort Fm.Expression, and ⟦𝛂⟧ is the formula it stands for. This is how an axiom schema takes formulas as its input.
 
 Not to be confused with the [[object-level|stratum]] of a formula: every formula has metalevel 1, whether it speaks about classes or about syntax.
 
@@ -194,7 +194,7 @@ Judgement symbol: it forms a judgement, which is not a formula: the turnstile �
 
 Notation includes the punctuation in ∀(x : A). A pair of parentheses can group an expression, mark an [[application]], or enclose the arguments of a predicate. Read it with the expression that supplies its meaning.
 
-Printer annotation: [x @ T], shown only in displayed schemes of types.
+Printer annotation: [x @ T], shown only in displayed schemata of types.
 
 The colon is notation and a judgement symbol, never a symbol of the theory. Inside a binder, (x : A) is a typed variable; in a judgement, (e : S) says that e has sort or type S.
 
@@ -226,11 +226,11 @@ In plain words: one sentence saying what the formula means.
 
 Formula (Unicode), (LaTeX), (ASCII): the same formula in three notations.
 
-Scheme of Types: the same formula with every written variable and constant annotated as [x @ S], where S is its sort as written ([[symbol|printer annotation]]).
+Schema of Types: the same formula with every written variable and constant annotated as [x @ S], where S is its sort as written ([[symbol|printer annotation]]).
 
 Judgements and Side Condition: what the letters of the formula stand for, for example (𝛂 : Fm), and the condition under which an instance is allowed (shown only when it is not trivial). A [[side-condition|side condition]] may be a reflective formula. A requirement on the supplied proof appears in words, as in <<rul_in_t|InT>>.
 
-The small boxed number before a row is the [[metalevel]] of what the row shows: 1 for a formula (including a side condition written as a formula) and its scheme, 2 for judgements, which speak about expressions.
+The small boxed number before a row is the [[metalevel]] of what the row shows: 1 for a formula (including a side condition written as a formula) and its schema, 2 for judgements, which speak about expressions.
 
 Axioms Used, Definitions Used: the axioms and definitions on which the kernel proof depends, counted over the whole proof.
 

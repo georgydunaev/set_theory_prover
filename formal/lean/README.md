@@ -13,7 +13,7 @@ foundational assumption instead (FACTBOOK §2).
 | `MKTD1/Syntax.lean` | sorts, metalevels, the sort-indexed expression family with quotation/antiquotation | `contract_anti_quote`, `holds_not_objectLevel` |
 | `MKTD1/Instances.lean` | syntax assignments satisfying R, variable and quotation instances, literal contexts | `allowedInstance_iff`, `literalContext_admissible` |
 | `MKTD1/Sequent.lean` | sequent calculus with `Omnis`/`Credo`, Tarski semantics, `Holds` = validity | `soundness`, `consistent`, `eval_objectLevel` |
-| `MKTD1/MK.lean` | extensionality, comprehension scheme over `Fm₀`, the same axioms in every theory | `mk_soundness`, `russell` |
+| `MKTD1/MK.lean` | extensionality, comprehension schema over `Fm₀`, the same axioms in every theory | `mk_soundness`, `russell` |
 | `MKTD3/Syntax.lean` | de Bruijn terms, substitution, `piSort`, `sigmaSort` | |
 | `MKTD3/Typing.lean` | reduction, conversion, declarative typing with `transp` | `sigma_over_class_not_prop` |
 | `MKTD3/Preservation.lean` | root δ preserving types in a context, propagation through nested function position, first projection and successor | `delta_preservation_iff`, `ElimContext.preserves` |

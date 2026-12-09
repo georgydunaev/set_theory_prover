@@ -774,7 +774,7 @@ struct
         end
     | _ => false
 
-  (* R5: the type of a type parameter of a scheme: LargeType i, or a type family
+  (* R5: the type of a type parameter of a schema: LargeType i, or a type family
      Pi (x : A). LargeType i over strict domains; an argument there instantiates the parameter *)
   and typeFamilyTypeIn (signatureCtx: Context) (ctx: Context) (a0: Term) : bool =
     case unfoldTypeDefs (eval [] a0) of
@@ -785,13 +785,13 @@ struct
         in typeFamilyTypeIn signatureCtx ((x', d) :: ctx) b' end
     | _ => false
 
-  (* R5, R7: the leading binders of a scheme. Type parameters (A : LargeType i, or a type family
+  (* R5, R7: the leading binders of a schema. Type parameters (A : LargeType i, or a type family
      B : Pi (x : A). LargeType i), read as "A type", come first. Symbol parameters
      (P : Class -> Prop), read as predicate symbols, may also follow data binders their type does
      not mention: then the quantifiers commute and the parameter moves to the front. The other
      binders are checked as by strictViolations. Returns ((parameter, "type" | "symbol") list,
      violations). *)
-  and schemePrefixIn (signatureCtx: Context) (ctx: Context) (data: string list) (t: Term)
+  and schemaPrefixIn (signatureCtx: Context) (ctx: Context) (data: string list) (t: Term)
       : (string * string) list * string list =
     let
       fun typeParam a = typeFamilyTypeIn signatureCtx ctx a
@@ -807,9 +807,9 @@ struct
           val ctx' = (x', a) :: ctx
         in
           case kind a of
-            SOME k => let val (ps, vs) = schemePrefixIn signatureCtx ctx' data body' in ((x', k) :: ps, vs) end
+            SOME k => let val (ps, vs) = schemaPrefixIn signatureCtx ctx' data body' in ((x', k) :: ps, vs) end
           | NONE =>
-              let val (ps, vs) = schemePrefixIn signatureCtx ctx' (x' :: data) body'
+              let val (ps, vs) = schemaPrefixIn signatureCtx ctx' (x' :: data) body'
               in (ps, own ctx' body' @ strictViolationsIn signatureCtx ctx a @ vs) end
         end
     in
@@ -819,7 +819,7 @@ struct
       | _ => ([], strictViolationsIn signatureCtx ctx t)
     end
 
-  fun strictSchemeIn (signatureCtx: Context) (ctx: Context) (t: Term) = schemePrefixIn signatureCtx ctx [] t
+  fun strictSchemaIn (signatureCtx: Context) (ctx: Context) (t: Term) = schemaPrefixIn signatureCtx ctx [] t
 
   in
     (* A caller-supplied context is the signature for this invocation. Recursion
@@ -830,8 +830,8 @@ struct
     fun setElemented ctx a = setElementedIn ctx ctx a
     (* strict MKTD2 (#8231): violations of a term already accepted by check/infer in ctx *)
     fun strictViolations ctx t = strictViolationsIn ctx ctx t
-    (* the same for a scheme: returns its type and symbol parameters and the violations *)
-    fun strictScheme ctx t = strictSchemeIn ctx ctx t
+    (* the same for a schema: returns its type and symbol parameters and the violations *)
+    fun strictSchema ctx t = strictSchemaIn ctx ctx t
     (* R7: the type of an MKTD1 symbol (a constant with class arguments, used only applied) *)
     fun symbolType ctx t = symbolTypeIn ctx ctx t
   end

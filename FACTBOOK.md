@@ -22,8 +22,8 @@ sequent-calculus system. **MKTD3** is the dependent-type system that was called 
 that it can be modelled inside MKTD1. It shares the MKTD3 kernel: a record is in MKTD2 when the
 MKTD3 checker accepts it and the strict pass finds no violation of the rules R1–R7
 (`docs/models/mktd2_model.tex`, `DependentTypeChecker.strictViolations`). Membership is decided
-once, in `program/mktd2_classification.ML`; a record with type or symbol parameters is a scheme
-("Thm Scheme"). Every MKTD2 record is also an MKTD3 record; the site shows the MKTD2 records under
+once, in `program/mktd2_classification.ML`; a record with type or symbol parameters is a schema
+("Thm Schema"). Every MKTD2 record is also an MKTD3 record; the site shows the MKTD2 records under
 `MKTD2/` (`docs/MKTD2_STRICT_REPORT.txt` lists the classification). The system names are
 written once, `program/libs/system_names.ML`.
 
@@ -285,7 +285,7 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
   by one; on closed expressions `⟦‹e›⟧ = e`.
 - A letter has two sorts, one metalevel apart: what it stands for, and the letter as written. In
   A02, `𝛂` stands for a formula (`(𝛂 : Fm)`, row Judgements); written inside the formula it is an
-  expression of sort `Fm.Expression` (`[𝛂 @ Fm.Expression]`, row Scheme of Types), and `⟦𝛂⟧` is
+  expression of sort `Fm.Expression` (`[𝛂 @ Fm.Expression]`, row Schema of Types), and `⟦𝛂⟧` is
   the formula it stands for. Likewise `(X : Class)` and `[X @ Class.Expression]`.
 - **Stratum of a formula**: whether it speaks only about classes. Stratum 0, the
   **object-level** formulas `Fm₀`, contain none of `Holds`, `FFI`, `IFV`, `CtxIFV`, `FV`, `CtxFV`,

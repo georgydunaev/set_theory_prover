@@ -54,11 +54,11 @@ struct
       ) hyps
       val _ = print "\n"
 
-      (* 3. Verify and display the 7 Canonical Axiom Schemes *)
+      (* 3. Verify and display the 7 Canonical Axiom Schemata *)
       val axioms = buildAllCanonicalAxioms ()
       val _ = print "----------------------------------------------------------------------\n"
-      val _ = print ("Canonical Axiom Schemes (" ^ Int.toString (List.length axioms) ^
-                     " schemes: A1..A5, Extensionality, Comprehension):\n")
+      val _ = print ("Canonical Axiom Schemata (" ^ Int.toString (List.length axioms) ^
+                     " schemata: A1..A5, Extensionality, Comprehension):\n")
       val _ = print "----------------------------------------------------------------------\n"
       val _ = printLines (renderV1Anatomy defaultDisplayConfig axiomA1Anatomy)
       val _ = print "\n"
@@ -75,7 +75,7 @@ struct
       val _ = print ("----------------------------------------------------------------------\n")
       (* [WHY] The status word must come from the check, not be printed unconditionally. *)
       val _ = print ((if allOk then "[PASS] " else "[FAIL] ") ^ "Checked " ^ Int.toString (List.length axioms) ^
-                     " canonical axiom schemes and " ^
+                     " canonical axiom schemata and " ^
                      Int.toString passed ^ " / " ^ Int.toString total ^
                      (" bridged NBG/MK theorems in " ^ nameMKTD1 ^ " 7-part anatomy.\n"))
       val _ = print ("======================================================================\n")

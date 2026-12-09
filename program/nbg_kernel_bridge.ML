@@ -530,7 +530,7 @@ struct
 
   (* [WHY] #8231: the strict check of MKTD2 (docs/models/mktd2_model.tex) for every declaration
      the MKTD3 kernel accepts, as for the library records (mktd2_classification.ML): "MKTD2",
-     "MKTD2 scheme", or "MKTD3 only: " with the first violation. Rejected declarations are left
+     "MKTD2 schema", or "MKTD3 only: " with the first violation. Rejected declarations are left
      out; elaborateDeclarations reports them. *)
   fun strictDeclarations (decls: NBGSurfaceCompiler.CheckedTheorem list) : (string * string) list =
     let
@@ -544,12 +544,12 @@ struct
               | SOME t =>
                   let
                     val stmt = translateNBGTypeToDependent [] formula
-                    val (ps1, v1) = DependentTypeChecker.strictScheme crossCheckContext stmt
-                    val (ps2, v2) = DependentTypeChecker.strictScheme crossCheckContext t
+                    val (ps1, v1) = DependentTypeChecker.strictSchema crossCheckContext stmt
+                    val (ps2, v2) = DependentTypeChecker.strictSchema crossCheckContext t
                     val verdict =
                       case v1 @ v2 of
                         v :: _ => nameMKTD3 ^ " only: " ^ v
-                      | [] => if null ps1 andalso null ps2 then nameMKTD2 else nameMKTD2 ^ " scheme"
+                      | [] => if null ps1 andalso null ps2 then nameMKTD2 else nameMKTD2 ^ " schema"
                   in go rest (prev @ [(name, formula, t)]) ((name, verdict) :: acc) end
             end
     in

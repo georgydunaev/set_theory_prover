@@ -23,7 +23,7 @@ has type `: Bool`. `ψ : Fm` stands for a formula. A slot takes `ψ` bare and `b
 conclusion. Since then a slot is stored `@ Bool.Expression`, which by the principle displays
 as `: Bool`. A formula letter `𝛗 : Fm` put into such a slot changes its stored sort, because
 `EVar` is polymorphic. The generated report shows this in five entries, where the same
-letter is stored at two sorts within one statement (`theory_db.json`, `scheme_of_types_unicode`):
+letter is stored at two sorts within one statement (`theory_db.json`, `schema_of_types_unicode`):
 
     3.73  eval([𝛗@Fm.Expression]) ⟶ (𝘍,[]⊢[𝛗@Fm])
     3.72, 3.75, 3.120 (𝘛 / 𝘍, … ⊢ [𝛗@Fm]),  3.101 Omnis  ⟦[𝛂@Fm.Expression]⟧ ─── (𝘍,[]⊢[𝛂@Fm])
