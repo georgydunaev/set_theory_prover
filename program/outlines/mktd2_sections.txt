@@ -278,6 +278,18 @@ thm_listw_cons_not_nil
 thm_listw_cons_inj_head
 thm_listw_cons_inj_tail
 thm_listw_induction
+TreeArity
+TreeW
+LeafW
+BranchW
+IsLeafW
+LabelOrW
+LeftW
+RightW
+thm_treew_leaf_not_branch
+thm_treew_leaf_inj
+thm_treew_branch_inj_left
+thm_treew_branch_inj_right
 
 = Metatheory
 thm_model_stratification_trans

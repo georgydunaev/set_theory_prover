@@ -684,6 +684,54 @@ struct
     ]
   end
 
+  (* [WHY] #8226: Tree A := W (A + Unit) arity, inl a is leaf a (no child), inr is branch (two
+     children, indexed by Bool = Unit + Unit: inl the left, inr the right subtree). *)
+  local
+    val unitT = Const "Unit"
+    val emptyT = Const "Empty"
+    val boolT = Const "Bool"
+    val A = Var "w_A"
+    val labT = TSum (A, unitT)
+    fun ar a = App (Const "TreeArity", a)
+    fun treeT a = App (Const "TreeW", a)
+    fun kTy lab cod = Pi ("w_y", App (ar A, lab), cod)
+    fun lamA body = Lam ("w_A", Universe 0, body)
+    fun onLabel motive leafCase branchCase x = SumRec (A, unitT, Lam ("w_x2", labT, motive), leafCase, branchCase, x)
+    (* a function on trees by wrec whose result does not use the recursive values *)
+    fun byCasesBody cod leafCase branchCase =
+      Lam ("w_t", treeT A, WRec (labT, ar A, Lam ("w_m", treeT A, cod),
+        Lam ("w_x", labT, Lam ("w_s", kTy (Var "w_x") (treeT A), Lam ("w_k", kTy (Var "w_x") cod,
+          App (SumRec (A, unitT, Lam ("w_x2", labT, Pi ("w_s2", kTy (Var "w_x2") (treeT A), cod)),
+                       Lam ("w_a", A, Lam ("w_s3", kTy (InL (A, unitT, Var "w_a")) (treeT A), leafCase (Var "w_a"))),
+                       Lam ("w_r", unitT, Lam ("w_s4", kTy (InR (A, unitT, Var "w_r")) (treeT A), branchCase (Var "w_s4"))),
+                       Var "w_x"), Var "w_s")))), Var "w_t"))
+    fun byCases cod leafCase branchCase = lamA (byCasesBody cod leafCase branchCase)
+    val lft = InL (unitT, unitT, Const "Tt")
+    val rgt = InR (unitT, unitT, Const "Tt")
+  in
+    val treeDefinitions = [
+      DefTerm ("TreeArity", Pi ("w_A", Universe 0, Pi ("w_b", TSum (Var "w_A", unitT), Universe 0)),
+               lamA (Lam ("w_b", labT, onLabel (Universe 0) (Lam ("w_l", A, emptyT)) (Lam ("w_r", unitT, boolT)) (Var "w_b")))),
+      DefTerm ("TreeW", Pi ("w_A", Universe 0, Universe 0), lamA (TW (labT, ar A))),
+      DefTerm ("LeafW", Pi ("w_A", Universe 0, Pi ("w_a", Var "w_A", treeT (Var "w_A"))),
+               lamA (Lam ("w_a", A, Sup (labT, ar A, InL (A, unitT, Var "w_a"),
+                          Lam ("w_e", emptyT, App (App (Const "EmptyElim", treeT A), Var "w_e")))))),
+      DefTerm ("BranchW", Pi ("w_A", Universe 0, Pi ("w_l", treeT (Var "w_A"), Pi ("w_r", treeT (Var "w_A"), treeT (Var "w_A")))),
+               lamA (Lam ("w_l", treeT A, Lam ("w_r", treeT A,
+                 Sup (labT, ar A, InR (A, unitT, Const "Tt"),
+                      Lam ("w_b", boolT, SumRec (unitT, unitT, Lam ("w_b2", boolT, treeT A),
+                                                 Lam ("w_u", unitT, Var "w_l"), Lam ("w_u", unitT, Var "w_r"), Var "w_b"))))))),
+      DefTerm ("IsLeafW", Pi ("w_A", Universe 0, Pi ("w_t", treeT (Var "w_A"), TProp)),
+               byCases TProp (fn _ => Const "True") (fn _ => Const "False")),
+      DefTerm ("LabelOrW", Pi ("w_A", Universe 0, Pi ("w_d", Var "w_A", Pi ("w_t", treeT (Var "w_A"), Var "w_A"))),
+               lamA (Lam ("w_d", A, byCasesBody A (fn a => a) (fn _ => Var "w_d")))),
+      DefTerm ("LeftW", Pi ("w_A", Universe 0, Pi ("w_t", treeT (Var "w_A"), treeT (Var "w_A"))),
+               byCases (treeT A) (fn _ => Var "w_t") (fn sv => App (sv, lft))),
+      DefTerm ("RightW", Pi ("w_A", Universe 0, Pi ("w_t", treeT (Var "w_A"), treeT (Var "w_A"))),
+               byCases (treeT A) (fn _ => Var "w_t") (fn sv => App (sv, rgt)))
+    ]
+  end
+
   (* [WHY] #8226 (operator 2026-12-09: "define some types via a W-type, which definitely has a
      model"): data types defined from W, Sum and the propositions True and False. Unit lives in
      Type 0 (Sum of two propositions); its only element is tt up to pst_proof_irrelevance. Empty
@@ -733,7 +781,7 @@ struct
                                 Lam ("w_r", unitT, Lam ("w_s4", kTy (InR (unitT, unitT, Var "w_r")) natT, App (Var "w_s4", Const "Tt"))),
                                 Var "w_x"), Var "w_s")))),
                  Var "w_n")))
-    ] @ listDefinitions
+    ] @ listDefinitions @ treeDefinitions
   end
 
   local

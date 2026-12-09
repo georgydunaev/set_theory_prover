@@ -416,8 +416,10 @@ postulate), `thm_unit_eta` (proof irrelevance) and `thm_natw_induction` (also fu
 gap between W-types and inductive types in intensional type theory). `ListW A` := W (Unit + A)
 ListArity with `NilW`, `ConsW`, `IsNilW`, `HeadOrW`, `TailW`; `thm_listw_cons_not_nil` and the two
 cons injectivity records use no postulate; `thm_listw_induction` uses funext and proof
-irrelevance. Still planned (operator 2026-12-09): Tree by W, and retiring the primitive Nat, List
-and Tree formers.
+irrelevance. `TreeW A` := W (A + Unit) TreeArity (a branch has children indexed by Bool) with
+`LeafW`, `BranchW`, `IsLeafW`, `LabelOrW`, `LeftW`, `RightW`; its four constructor laws use no
+postulate. Still planned (operator 2026-12-09): tree induction, and retiring the primitive Nat,
+List and Tree formers.
 
 ## 12. Executable bootstrap boundary
 

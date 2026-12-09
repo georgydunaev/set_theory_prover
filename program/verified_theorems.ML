@@ -5069,6 +5069,55 @@ struct
     }
   end
 
+  (* [WHY] #8226: constructor laws of the W-encoded binary trees TreeW
+     (DependentEval.treeDefinitions); IsLeafW, LabelOrW, LeftW and RightW compute, no postulate. *)
+  local
+    val A = Var "A"
+    val treeT = App (Const "TreeW", A)
+    fun leaf a = App (App (Const "LeafW", A), a)
+    fun branch l r = App (App (App (Const "BranchW", A), l), r)
+    fun op1 c t = App (App (Const c, A), t)
+    val trueI = Lam ("w_P", TProp, Lam ("w_h", Var "w_P", Var "w_h"))
+    fun forallA body = Pi ("A", Universe 0, body)
+    fun lamA body = Lam ("A", Universe 0, body)
+    val (a, b, l, r, l2, r2) = (Var "a", Var "b", Var "l", Var "r", Var "l2", Var "r2")
+    fun along ty x y motive start = Transport (ty, Lam ("w_q", ty, motive (Var "w_q")), x, y, Var "h", start)
+    val brEq = Id (treeT, branch l r, branch l2 r2)
+    fun brBinders body = Pi ("l", treeT, Pi ("r", treeT, Pi ("l2", treeT, Pi ("r2", treeT, Pi ("h", brEq, body)))))
+    fun brLams body = Lam ("l", treeT, Lam ("r", treeT, Lam ("l2", treeT, Lam ("r2", treeT, Lam ("h", brEq, body)))))
+  in
+    (* 308. a leaf is not a branch *)
+    val thm_308_treew_leaf_not_branch : TheoremRecord = {
+      id = 308, name = "thm_treew_leaf_not_branch",
+      statement = forallA (Pi ("a", A, Pi ("l", treeT, Pi ("r", treeT, Pi ("h", Id (treeT, branch l r, leaf a), Const "False"))))),
+      proofProgram =
+        lamA (Lam ("a", A, Lam ("l", treeT, Lam ("r", treeT, Lam ("h", Id (treeT, branch l r, leaf a),
+          App (along treeT (branch l r) (leaf a)
+                 (fn q => Pi ("_", op1 "IsLeafW" q, op1 "IsLeafW" (branch l r)))
+                 (Lam ("w_z", op1 "IsLeafW" (branch l r), Var "w_z")),
+               trueI))))))
+    }
+    (* 309. leaves with equal trees have equal labels *)
+    val thm_309_treew_leaf_inj : TheoremRecord = {
+      id = 309, name = "thm_treew_leaf_inj",
+      statement = forallA (Pi ("a", A, Pi ("b", A, Pi ("h", Id (treeT, leaf a, leaf b), Id (A, a, b))))),
+      proofProgram =
+        lamA (Lam ("a", A, Lam ("b", A, Lam ("h", Id (treeT, leaf a, leaf b),
+          along treeT (leaf a) (leaf b) (fn q => Id (A, a, App (App (App (Const "LabelOrW", A), a), q))) (Refl a)))))
+    }
+    (* 310, 311. equal branches have equal left and equal right subtrees *)
+    val thm_310_treew_branch_inj_left : TheoremRecord = {
+      id = 310, name = "thm_treew_branch_inj_left",
+      statement = forallA (brBinders (Id (treeT, l, l2))),
+      proofProgram = lamA (brLams (along treeT (branch l r) (branch l2 r2) (fn q => Id (treeT, l, op1 "LeftW" q)) (Refl l)))
+    }
+    val thm_311_treew_branch_inj_right : TheoremRecord = {
+      id = 311, name = "thm_treew_branch_inj_right",
+      statement = forallA (brBinders (Id (treeT, r, r2))),
+      proofProgram = lamA (brLams (along treeT (branch l r) (branch l2 r2) (fn q => Id (treeT, r, op1 "RightW" q)) (Refl r)))
+    }
+  end
+
   local
     val u = Var "U"
     fun pred name = App (Const name, u)
@@ -5296,6 +5345,10 @@ struct
     thm_305_listw_cons_inj_head,
     thm_306_listw_cons_inj_tail,
     thm_307_listw_induction,
+    thm_308_treew_leaf_not_branch,
+    thm_309_treew_leaf_inj,
+    thm_310_treew_branch_inj_left,
+    thm_311_treew_branch_inj_right,
     def_class_universe,
     def_universe
   ]

@@ -3,8 +3,8 @@ Source: program/verified_theorems.ML (globalTheoremContext, eliminablePostulates
 Generator: tools/mktd2_axiom_footprint.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null
 
-Theorem records: 211 (Derived 186, Definitional 18, Axiomatic 7)
-Derived theorems using no postulate at all: 149 of 186
+Theorem records: 215 (Derived 190, Definitional 18, Axiomatic 7)
+Derived theorems using no postulate at all: 153 of 190
 Postulates (ax_/def_) declared in context: 32
 
 Class-theory axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):
@@ -80,7 +80,7 @@ Irreducible postulates used by Derived theorems (kind, count, then theorem names
   pst_proof_irrelevance [type theory] (3): thm_unit_eta, thm_natw_induction, thm_listw_induction
   pst_funext [type theory] (2): thm_natw_induction, thm_listw_induction
 
-Derived theorems that use only class-theory axioms, logic and the type Nat: 185 of 186
+Derived theorems that use only class-theory axioms, logic and the type Nat: 189 of 190
 Derived theorems that also use a theorem of MKTD1 assumed in MKTD2 (kind 'theorem'): 1
   thm_omega_card
 
@@ -110,8 +110,8 @@ with the theorem records whose check unfolds them:
   CardLessEq (1): thm_on_card
   Func (3): def_relational_func, thm_pigraph_empty_domain, thm_pigraph_sub_pimodel
   Card (4): def_is_card, thm_omega_card, thm_on_card, thm_v_not_card
-  True (15): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction
-  False (5): thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction
+  True (16): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction, thm_treew_leaf_not_branch
+  False (6): thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction, thm_treew_leaf_not_branch
   EmptySet (0):
   V (10): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   In_Power (0):
@@ -148,6 +148,14 @@ with the theorem records whose check unfolds them:
   IsNilW (1): thm_listw_cons_not_nil
   HeadOrW (1): thm_listw_cons_inj_head
   TailW (1): thm_listw_cons_inj_tail
+  TreeArity (0):
+  TreeW (0):
+  LeafW (2): thm_treew_leaf_not_branch, thm_treew_leaf_inj
+  BranchW (3): thm_treew_leaf_not_branch, thm_treew_branch_inj_left, thm_treew_branch_inj_right
+  IsLeafW (1): thm_treew_leaf_not_branch
+  LabelOrW (1): thm_treew_leaf_inj
+  LeftW (1): thm_treew_branch_inj_left
+  RightW (1): thm_treew_branch_inj_right
 
 Declared but unused by any Derived theorem:
   axm_regularity
