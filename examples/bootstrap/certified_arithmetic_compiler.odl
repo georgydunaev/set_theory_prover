@@ -15,8 +15,8 @@ val plus : Nat -> Nat -> Nat = fn (a : Nat) => fn (b : Nat) =>
 val expressionValue : Expression -> Nat = fn (e : Expression) =>
   tree_rec Nat (fn (t : Expression) => Nat) (fn (n : Nat) => n)
     (fn (l : Expression) => fn (r : Expression) => fn (vl : Nat) => fn (vr : Nat) => plus vl vr) e;
-val caseStack : Pi (R : Type 0) -> R -> (Nat -> ValueStack -> R) -> ValueStack -> R =
-  fn (R : Type 0) => fn (z : R) => fn (c : Nat -> ValueStack -> R) => fn (s : ValueStack) =>
+val caseStack : Pi (R : LargeType 0) -> R -> (Nat -> ValueStack -> R) -> ValueStack -> R =
+  fn (R : LargeType 0) => fn (z : R) => fn (c : Nat -> ValueStack -> R) => fn (s : ValueStack) =>
     list_rec Nat (fn (s : ValueStack) => R) z
       (fn (h : Nat) => fn (t : ValueStack) => fn (ignored : R) => c h t) s;
 val machineStep : Instruction -> MachineState -> MachineState =
@@ -41,9 +41,9 @@ val compileExpression : Expression -> Instructions = fn (e : Expression) =>
     (fn (n : Nat) => cons Instruction (push n) (nil Instruction))
     (fn (l : Expression) => fn (r : Expression) => fn (cl : Instructions) => fn (cr : Instructions) =>
       appendInstructions cl (appendInstructions cr (cons Instruction addInstruction (nil Instruction)))) e;
-val equalityTrans : Pi (A : Type 0) -> Pi (x : A) -> Pi (y : A) -> Pi (z : A) ->
+val equalityTrans : Pi (A : LargeType 0) -> Pi (x : A) -> Pi (y : A) -> Pi (z : A) ->
   Id A x y -> Id A y z -> Id A x z =
-  fn (A : Type 0) => fn (x : A) => fn (y : A) => fn (z : A) =>
+  fn (A : LargeType 0) => fn (x : A) => fn (y : A) => fn (z : A) =>
     fn (xy : Id A x y) => fn (yz : Id A y z) =>
       transport A (fn (u : A) => Id A x u) y z yz xy;
 val executionAppend : Pi (p : Instructions) -> Pi (q : Instructions) -> Pi (s : MachineState) ->

@@ -1,8 +1,8 @@
 (* Equality tests with identity evidence on success. Failure carries no claim
    of inequality. These definitions require no postulates or classical logic. *)
-val cong : Pi (A : Type 0) -> Pi (B : Type 0) -> Pi (f : A -> B) ->
+val cong : Pi (A : LargeType 0) -> Pi (B : LargeType 0) -> Pi (f : A -> B) ->
   Pi (x : A) -> Pi (y : A) -> Id A x y -> Id B (f x) (f y) =
-  fn (A : Type 0) => fn (B : Type 0) => fn (f : A -> B) =>
+  fn (A : LargeType 0) => fn (B : LargeType 0) => fn (f : A -> B) =>
   fn (x : A) => fn (y : A) => fn (e : Id A x y) =>
     transport A (fn (z : A) => Id B (f x) (f z)) x y e (refl (f x));
 val natEquality : Pi (a : Nat) -> Pi (b : Nat) -> Sum Nat (Id Nat a b) =

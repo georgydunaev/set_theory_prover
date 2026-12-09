@@ -7,7 +7,7 @@
     - Pi types:   Pi (x : A) -> B(x)    (Dependent function type)
     - Sigma types: Sigma (x : A) * B(x)   (Dependent pair type)
     - Equality:   Id A x y              (Type depending on values x and y)
-    - Universes:  Type i, Set, Class, Prop
+    - Sorts:      LargeType i, Set, Class, Prop (FACTBOOK, "Four meanings of Type")
 **)
 
 (* [WHY] Selected checking (tools/check_selected.sh, libs/check_selection.ML): the driver sets
@@ -18,8 +18,13 @@ val mktd2CheckSelection : (string -> bool) option ref = ref NONE;
 structure DependentSyntax =
 struct
 
+  (* [WHY] The words for the type hierarchies are written once, here: the lexer reads them, the
+     printer writes them and libs/notation.ML names them (principle 7). "Type" alone is the sort of
+     all types (FACTBOOK, "Four meanings of Type"); it is not a sort of the calculus. *)
+  val largeTypeWord = "LargeType"
+
   datatype Term =
-      Universe of int                        (* Type 0, Type 1, ...; checker rejects negative indices *)
+      Universe of int                        (* large types LargeType 0, LargeType 1, ...; checker rejects negative indices *)
     | TProp                                  (* Universe of propositions *)
     | TSet                                   (* Sort of sets *)
     | TClass                                 (* Sort of classes *)
@@ -71,7 +76,7 @@ struct
   (* Pretty printer *)
   fun termToString (t: Term) : string =
     case t of
-      Universe i => "Type " ^ Int.toString i
+      Universe i => largeTypeWord ^ " " ^ Int.toString i
     | TProp => "Prop"
     | TSet => "Set"
     | TClass => "Class"

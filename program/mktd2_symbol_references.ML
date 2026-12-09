@@ -43,10 +43,10 @@ struct
      explanation = "Empty is the defined type W Unit (fn _ => Unit) (DefTerm, #8226): every node has a child, so no tree is well founded, and EmptyElim maps it into every type. It differs from the proposition False, whose type is Prop.",
      related = []},
     {slug = "class-type", title = "Class", role = primary "Class",
-     explanation = "Class is a base type. The checker assigns it universe Type_1.",
+     explanation = ("Class is a large base type: its carrier, the classes, is not a set. The checker assigns it the sort " ^ DependentSyntax.largeTypeWord ^ "_1."),
      related = []},
-    {slug = "type-sort", title = "Type and universe levels", role = Standalone,
-     explanation = "Type_i has type Type_(i+1). For example, Type_0 : Type_1 is a typing judgement.",
+    {slug = "type-sort", title = "Type and the large levels", role = Standalone,
+     explanation = ("Type alone is the sort of all types; it is not itself a type. The large sorts are " ^ DependentSyntax.largeTypeWord ^ "_i : " ^ DependentSyntax.largeTypeWord ^ "_(i+1); for example " ^ DependentSyntax.largeTypeWord ^ "_0 : " ^ DependentSyntax.largeTypeWord ^ "_1 is a typing judgement. Small types, whose model is a set, are planned as a separate hierarchy (#8228)."),
      related = []},
     {slug = "typing-colon", title = "Typing colon (:)", role = Standalone,
      explanation = ("In " ^ gGreekCapPi ^ "(x : A) B and " ^ gGreekSmallLamda ^ "(x : A) e, the colon declares the type of the bound variable x. In the framework judgement p : A, the checker verifies that p has type A. When A is a proposition, p is a proof of A."),
@@ -189,8 +189,8 @@ struct
     val family = Pi ("A", T0, arrow (arrow (Var "A", T0), T0))
   in
     val kernelFormers : (string * Term * string) list = [
-      ("Type", Universe 1,
-       "The universes Type_0 : Type_1 : ...; Prop is impredicative and lies in Type_0."),
+      (largeTypeWord, Universe 1,
+       "The large types LargeType_0 : LargeType_1 : ...; modelled by external universes V_lambda_i above the classes; Prop is impredicative and lies in LargeType_0. \"Type\" alone is the sort of all types, not a type."),
       ("Pi", family,
        "Dependent functions Pi (x : A) B; introduced by lambda, eliminated by application."),
       ("Sigma", family,

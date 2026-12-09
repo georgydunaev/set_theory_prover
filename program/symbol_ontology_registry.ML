@@ -873,8 +873,8 @@ fun raw_kernel_metadata slug =
          [])
     | "type-sort.html" =>
         ("OpConstructor UType (TType = hugf UType)  [in datatype UCol, typetheory.ML]",
-         "0-ary super-sort of conglomerate types (predicates on Class)",
-         ("No " ^ gEmDash ^ " Primitive Universe of Conglomerate Types (Type)"),
+         "0-ary sort of all types (not itself a type); an MKTD1 type annotation is a large type, a predicate on Class",
+         ("No " ^ gEmDash ^ " Primitive sort of all types (Type), not a universe and not a type"),
          ["thm_simple_conditional", "thm_dependent_conditional"])
     | "bool-sort.html" =>
         ("OpConstructor UTruth (TTruth = Bool)  [in datatype UCol, typetheory.ML]",

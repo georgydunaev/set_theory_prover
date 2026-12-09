@@ -2,17 +2,17 @@
    Source: zero, successor, addition (Church-encoded syntax).
    Target: executable stack-transformer code, not native code or serialized bytecode.
    Stack is a total sequence; generated code is run on the all-zero initial stack. *)
-type Expr = Pi (R : Type 0) -> R -> (R -> R) -> (R -> R -> R) -> R;
+type Expr = Pi (R : LargeType 0) -> R -> (R -> R) -> (R -> R -> R) -> R;
 type Stack = Nat -> Nat;
 type Code = Stack -> Stack;
 
-val ezero : Expr = fn (R : Type 0) => fn (z : R) =>
+val ezero : Expr = fn (R : LargeType 0) => fn (z : R) =>
   fn (s : R -> R) => fn (a : R -> R -> R) => z;
 val esucc : Expr -> Expr = fn (e : Expr) =>
-  fn (R : Type 0) => fn (z : R) => fn (s : R -> R) =>
+  fn (R : LargeType 0) => fn (z : R) => fn (s : R -> R) =>
     fn (a : R -> R -> R) => s (e R z s a);
 val eadd : Expr -> Expr -> Expr = fn (l : Expr) => fn (r : Expr) =>
-  fn (R : Type 0) => fn (z : R) => fn (s : R -> R) =>
+  fn (R : LargeType 0) => fn (z : R) => fn (s : R -> R) =>
     fn (a : R -> R -> R) => a (l R z s a) (r R z s a);
 
 val add : Nat -> Nat -> Nat = fn (m : Nat) => fn (n : Nat) =>

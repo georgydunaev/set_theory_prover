@@ -1,15 +1,15 @@
 (* Source expressions compile to explicit instruction lists.
    Opcodes: 0 = push zero; 1 = increment top; 2 = add top two.
    State flag: 1 = success, 0 = invalid opcode or stack underflow. *)
-type Expr = Pi (R : Type 0) -> R -> (R -> R) -> (R -> R -> R) -> R;
+type Expr = Pi (R : LargeType 0) -> R -> (R -> R) -> (R -> R -> R) -> R;
 
-val ezero : Expr = fn (R : Type 0) => fn (z : R) =>
+val ezero : Expr = fn (R : LargeType 0) => fn (z : R) =>
   fn (s : R -> R) => fn (a : R -> R -> R) => z;
 val esucc : Expr -> Expr = fn (e : Expr) =>
-  fn (R : Type 0) => fn (z : R) => fn (s : R -> R) =>
+  fn (R : LargeType 0) => fn (z : R) => fn (s : R -> R) =>
     fn (a : R -> R -> R) => s (e R z s a);
 val eadd : Expr -> Expr -> Expr = fn (l : Expr) => fn (r : Expr) =>
-  fn (R : Type 0) => fn (z : R) => fn (s : R -> R) =>
+  fn (R : LargeType 0) => fn (z : R) => fn (s : R -> R) =>
     fn (a : R -> R -> R) => a (l R z s a) (r R z s a);
 
 val add : Nat -> Nat -> Nat = fn (m : Nat) => fn (n : Nat) =>
@@ -22,8 +22,8 @@ type Code = List Nat;
 type Stack = List Nat;
 type State = Nat * Stack;
 val failure : State = pair 0 (nil Nat);
-val caseNat : Pi (R : Type 0) -> R -> (Nat -> R) -> Nat -> R =
-  fn (R : Type 0) => fn (z : R) => fn (s : Nat -> R) => fn (n : Nat) =>
+val caseNat : Pi (R : LargeType 0) -> R -> (Nat -> R) -> Nat -> R =
+  fn (R : LargeType 0) => fn (z : R) => fn (s : Nat -> R) => fn (n : Nat) =>
     nat_rec (fn (k : Nat) => R) z (fn (k : Nat) => fn (ignored : R) => s k) n;
 val caseStack : State -> (Nat -> Stack -> State) -> Stack -> State =
   fn (empty : State) => fn (nonempty : Nat -> Stack -> State) => fn (xs : Stack) =>

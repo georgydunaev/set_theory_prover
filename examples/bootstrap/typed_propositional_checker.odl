@@ -13,11 +13,11 @@ val atom : Nat -> Formula = fn (n : Nat) => leaf Nat n;
 val implies : Formula -> Formula -> Formula = fn (a : Formula) => fn (b : Formula) => branch Nat a b;
 val failure : Nat -> Result = fn (code : Nat) => inl Nat Formula code;
 val success : Formula -> Result = fn (f : Formula) => inr Nat Formula f;
-val caseNat : Pi (R : Type 0) -> R -> (Nat -> R) -> Nat -> R =
-  fn (R : Type 0) => fn (z : R) => fn (s : Nat -> R) => fn (n : Nat) =>
+val caseNat : Pi (R : LargeType 0) -> R -> (Nat -> R) -> Nat -> R =
+  fn (R : LargeType 0) => fn (z : R) => fn (s : Nat -> R) => fn (n : Nat) =>
     nat_rec (fn (k : Nat) => R) z (fn (k : Nat) => fn (ignored : R) => s k) n;
-val choose : Pi (R : Type 0) -> Nat -> R -> R -> R =
-  fn (R : Type 0) => fn (flag : Nat) => fn (yes : R) => fn (no : R) =>
+val choose : Pi (R : LargeType 0) -> Nat -> R -> R -> R =
+  fn (R : LargeType 0) => fn (flag : Nat) => fn (yes : R) => fn (no : R) =>
     caseNat R no (fn (ignored : Nat) => yes) flag;
 val both : Nat -> Nat -> Nat = fn (a : Nat) => fn (b : Nat) => choose (Nat) a b 0;
 val isZero : Nat -> Nat = fn (n : Nat) => caseNat (Nat) 1 (fn (k : Nat) => 0) n;
@@ -25,8 +25,8 @@ val eqNat : Nat -> Nat -> Nat = fn (a : Nat) =>
   nat_rec (fn (n : Nat) => Nat -> Nat) isZero
     (fn (n : Nat) => fn (previous : Nat -> Nat) => fn (b : Nat) =>
       caseNat (Nat) 0 previous b) a;
-val caseFormula : Pi (R : Type 0) -> (Nat -> R) -> (Formula -> Formula -> R) -> Formula -> R =
-  fn (R : Type 0) => fn (onAtom : Nat -> R) => fn (onImp : Formula -> Formula -> R) => fn (f : Formula) =>
+val caseFormula : Pi (R : LargeType 0) -> (Nat -> R) -> (Formula -> Formula -> R) -> Formula -> R =
+  fn (R : LargeType 0) => fn (onAtom : Nat -> R) => fn (onImp : Formula -> Formula -> R) => fn (f : Formula) =>
     tree_rec Nat (fn (t : Formula) => R) onAtom
       (fn (l : Formula) => fn (r : Formula) => fn (il : R) => fn (ir : R) => onImp l r) f;
 val eqFormula : Formula -> Formula -> Nat = fn (a : Formula) =>

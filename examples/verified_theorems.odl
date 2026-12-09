@@ -6,10 +6,10 @@
 (* A file-presence test does not certify these historical declarations. *)
 (* ==================================================================== *)
 
-type Prop = Type 0;
-type Class = Type 1;
+type Prop = LargeType 0;
+type Class = LargeType 1;
 type False = Prop;
-type Nat = Type 0;
+type Nat = LargeType 0;
 
 (* PART 1: Propositional Logic Theorems *)
 

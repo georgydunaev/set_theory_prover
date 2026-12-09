@@ -10,9 +10,9 @@
 (* demonstration encoded as TYPES OF OBJECTS in the Obelisk language.   *)
 
 (* --- Primitive Sorts and Types --- *)
-type Class = Type 1;
-type Set = Type 0;
-type Prop = Type 0;
+type Class = LargeType 1;
+type Set = LargeType 0;
+type Prop = LargeType 0;
 
 (* --- Propositional Logic Axioms as Types --- *)
 

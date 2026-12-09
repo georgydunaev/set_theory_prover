@@ -184,9 +184,9 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "In a quantifier, (x : A) binds a variable named x with type expression A.",
    htP (htCode (gForAll ^ "(x : Class) " ^ gGreekSmallPhi) ^ (" binds x in the formula " ^ gGreekSmallPhi ^ ". The kernel represents the declaration by ") ^ htCode "TyVariable_id (x, A)" ^ ". In a formation rule, " ^ htCode (gGreekSmallPhi ^ " : Fm") ^ (" is a metalanguage judgement saying that " ^ gGreekSmallPhi ^ " stands for a formula. It does not form a formula of MKTD1. The printer uses [" ^ gGreekSmallPhi ^ " @ Fm.Expression] for a stored sort annotation.")), "", [("binders.html", "Binders"), ("stored-type-brackets.html", "Stored sort annotations")]),
 
-  ("type-sort.html", "Type", "\\mathsf{Type}", "The sort of types (predicates on classes)", "Sort", "",
-   "Type is a base sort of the MKTD1 grammar.",
-   htP ("Its values in the model are predicates on the domain of classes. Listing Type in the grammar gives no rule Type : Type."), "", [("class-type.html", "Class")]),
+  ("type-sort.html", "Type", "\\mathsf{Type}", "The sort of all types (not itself a type)", "Sort", "",
+   "Type is the sort of all types; it is a base sort of the MKTD1 grammar and is not itself a type, so there is no rule Type : Type.",
+   htP ("Every MKTD1 type annotation is a large type: its value in the model is a predicate on the domain of classes (some large types are modelled by a class, others are not). Set-sized types have their own sort SmallType and enter annotations through small(a). Small types, whose model is a set, and the large hierarchy of MKTD2 are separate sorts; type expressions have the sort Type.Expression (FACTBOOK, \"Four meanings of Type\")."), "", [("class-type.html", "Class")]),
 
   ("fm-sort.html",
    "Fm",
@@ -430,7 +430,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("void-type.html", gMathDoubleStruckDigitZero, "\\mathbf{0} \\; (\\mathsf{Void} \\;/\\; \\bot)", "Void Type (Empty Bottom Type)", "Defined type (MKTD2 library: Empty := W Unit (fn _ => Unit))", "Type",
    ("Uninhabited empty / bottom type in MKTD2-system (Unicode: " ^ htCode gMathDoubleStruckDigitZero ^ ", LaTeX: " ^ htCode "\\mathbf{0}" ^ " or " ^ htCode "\\mathsf{Void}" ^ " / " ^ htCode "\\bot" ^ ", Plain-text ASCII: " ^ htCode "Void" ^ ") with empty eliminator " ^ htCode "abort" ^ "."),
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode "UVoid" ^ " in " ^ htCode "typetheory.ML" ^ ", " ^ htCode "TBottom" ^ " in the .nbg surface language, and the defined type " ^ htCode "Empty" ^ " in MKTD2-system (not the proposition " ^ htCode "False" ^ "). Distinguished from MKTD1-system's formula Falsum " ^ htCode (gUpTack ^ " : Fm") ^ " (ASCII " ^ htCode "F" ^ ") and from the Boolean value " ^ htCode ("false : Bool") ^ ".")),
-   ("EmptyElim : " ^ gGreekCapPi ^ "(A : Type 0), (" ^ gMathDoubleStruckDigitZero ^ " " ^ gRightwardsArrow ^ " A)"),
+   ("EmptyElim A : " ^ gMathDoubleStruckDigitZero ^ " " ^ gRightwardsArrow ^ " A for every large type A of level 0"),
    [("unit-type.html", ("Unit Type " ^ gMathDoubleStruckDigitOne ^ " (MKTD2-system)")), ("bot-const.html", ("Formula Falsum " ^ gUpTack ^ " (MKTD1-system)")), ("bool-false.html", "Boolean Value false : Bool")]),
 
   ("bool-true.html", "true", "\\mathsf{true}", "Boolean Truth Value (true : Bool)", "Semantic Truth Value (metatheory; not a symbol of the MKTD1 or MKTD2 language)", "Bool",
@@ -901,7 +901,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Polymorphic metatheoretic term sort " ^ htCode "Term" ^ " (and its stored syntactic expression sort " ^ htCode "Term.Expression" ^ ", formerly placeholder " ^ htCode "LCEWIP" ^ ") for general large term expressions in " ^ htCode "newchecker.ML" ^ " (such as " ^ htCode "[t@Term.Expression]" ^ " in quantifier instantiation schemas)."),
    (htP (htStrong ("SML AST Representation:") ^ " Represented by " ^ htCode "UTerm" ^ " (" ^ htCode ("TTerm = hugf UTerm") ^ ", " ^ htCode ("TTerm_Expression = addexpr TTerm") ^ ") and " ^ htCode "Large.Term.Expression" ^ " in " ^ htCode "typetheory.ML" ^ " and " ^ htCode "03_printers.ML" ^ ".")),
    "Term.Expression",
-   [("expression-sort.html", "Parameterized Expression Sort .Expression"), ("type-sort.html", "Conglomerate Type Sort Type"), ("class-type.html", "Default Type Class")]),
+   [("expression-sort.html", "Parameterized Expression Sort .Expression"), ("type-sort.html", "Sort of all types Type"), ("class-type.html", "Default Type Class")]),
 
   ("empty-list-const.html", "[]", "[\\,]", "Empty Hypothesis Context ([])", "Metatheoretic &amp; Structural Constant", "Ctx",
    ("Denotes the empty hypothesis context " ^ htCode ("[] : Ctx") ^ " in sequent judgments " ^ htCode ("(" ^ gMathSansSerifItalicCapW ^ ", [] " ^ gRightTack ^ " " ^ gMathBoldSmallPhi ^ ")") ^ " . It is never a class: the empty Dunaev class list is written " ^ htCode "nil" ^ " (= " ^ gEmptySet ^ ", Entry ") ^ ref_entry "def_class_lists" ^ ").",
@@ -1813,7 +1813,7 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     ) else if sym = "Prop" then (
         (htStrong ("[Primitive Curry-Howard Universe] Natural-Language Definition:") ^ " In MKTD2-system, the universe of propositions-as-types where each formula " ^ htCode "A:Prop" ^ " is the type of its proof terms " ^ htCode "p:A" ^ ".")
     ) else if sym = "Type" then (
-        (htStrong ("[Primitive Metasort] Natural-Language Definition:") ^ " The universe of types / conglomerates (predicates on the conglomerate of all classes).")
+        (htStrong ("[Primitive Metasort] Natural-Language Definition:") ^ " The sort of all types. It is not itself a type; an MKTD1 type annotation is a large type (a predicate on the classes).")
     ) else (
         if sym = sIfDep then
           htStrongOpen ^ "[Defined Operator] Formal Definition (" ^ ref_entry "thm_dependent_conditional" ^ ("):" ^ htStrongClose ^ " Dependent conditional over type family " ^ htCode ("T" ^ gLatinSubscriptSmallE ^ ":Bool" ^ gRightwardsArrow ^ "Type") ^ ": " ^ htCodeOpen ^ "(") ^ sIfDep ^ ("(b,t" ^ gSubscriptOne ^ ",t" ^ gSubscriptTwo ^ "):" ^ gMathLeftWhiteSquareBracket ^ "T" ^ gLatinSubscriptSmallE ^ "(b)" ^ gMathRightWhiteSquareBracket ^ ") " ^ gLogicalAnd ^ " (") ^ sIfDep ^ ("(" ^ gDownTack ^ ",t" ^ gSubscriptOne ^ ",t" ^ gSubscriptTwo ^ ")=t" ^ gSubscriptOne ^ ") " ^ gLogicalAnd ^ " (") ^ sIfDep ^ ("(" ^ gUpTack ^ ",t" ^ gSubscriptOne ^ ",t" ^ gSubscriptTwo ^ ")=t" ^ gSubscriptTwo ^ ")" ^ htCodeClose ^ ".")

@@ -228,8 +228,8 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   `x ∉ FV(t)`) and their class versions. The implicit substitution `e[t/x]` and the implicit let
   `e where x = t` are carried out when the term is built and leave no node. Substitution changes
   the syntax and let binds a value; they agree on object-level formulas.
-- **Terms denote classes and types are conglomerates.** An object term denotes a class. A type is
-  a predicate on classes (`Class → Bool`). The default type is `Class`, the always-true predicate.
+- **Terms denote classes and types are predicates.** An object term denotes a class. An MKTD1 type
+  annotation is a large type (§6a), a predicate on classes (`Class → Bool`). The default type is `Class`, the always-true predicate.
   Class comprehension `{x | φ}` binds a `Class` variable, never a `Set` variable. Sethood is a
   predicate: `(x set) ⟺ ∃u (x ∈ u)`.
 - Typing `:` is not membership `∈`. `(x : Class)` is a judgment; `(x ∈ Y)` is a formula about two
@@ -243,8 +243,8 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
 | variable-name metavariable | `x : Variable` | syntactic variable names (e.g. `x` in `FFI(t, x, 𝛗)`) |
 | class-expression metavariable | `t : Class.Expression` | class terms |
 | formula metavariable | `𝛗 : Fm` | formulas; the bold letters 𝛂 𝛃 𝛄 𝛗 𝛙 𝛘. Plain ρ is reserved for assignments (μ_ρ), so bold 𝛒 is not used |
-| type metavariable | `A : Type` | conglomerate types |
-| type-expression metavariable | `A : Type.Expression` | type expressions, e.g. the `A` written in `∀(x : A) 𝛗` (`Huge_Col_Expression`) |
+| type metavariable | `A : Type` | all types (§6a, meaning 3) |
+| type-expression metavariable | `A : Type.Expression` | type expressions (§6a, meaning 4), e.g. the `A` written in `∀(x : A) 𝛗` (`Huge_Col_Expression`) |
 | context metavariable | `Γ : Ctx` | hypothesis lists |
 
 **Formation rules are grammar.** A formation rule of the MKTD1 language states how an expression
@@ -266,7 +266,7 @@ and each occurrence is either bound or free. Renaming a binder together with its
 Two different notions with two different names (operator, 2026-11-28; GitLab #8113).
 
 - **Metalevel of a sort**: the number of `.Expression` layers. Values have metalevel 0: `Class`,
-  `Bool`, `Type`. Expressions have metalevel 1: class terms (`Class.Expression`), formulas
+  `Bool`, `Type` (the sort of all types, which is not itself a type, §6a). Expressions have metalevel 1: class terms (`Class.Expression`), formulas
   (`Fm` = `Bool.Expression`, in the kernel the SML type `Truth.Expression`), contexts
   (`Ctx.Expression`). Quoted formulas `‹φ› : Fm.Expression` have metalevel 2.
 - Quotation `‹e›` (`HQuote`) raises the metalevel by one; antiquotation `⟦u⟧` (`EAnti`) lowers it
@@ -296,6 +296,23 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
   not as `x ∈ Fm.FV(𝛙)`.
 - Substitution always takes three arguments in the order (what, instead of what, where): `FFI(t, x, 𝛗)`,
   `SubstVar(t, x, v)`.
+
+## 6a. Four meanings of "Type"
+
+Decided by the operator on 2026-12-09: the four meanings are named and kept apart.
+
+| # | Name | What it is | Model |
+|---|---|---|---|
+| 1 | **small type**; sorts `SmallType n` | a type whose carrier is a set; in MKTD1 the sort `SmallType` (`Small_Col`), entering type annotations through `small(a)` | `⟦SmallType n⟧ = U_n`, the n-th Tarski universe of M: `U_0` is the least universe, `U_{n+1}` the least universe containing `U_n`. A universe contains ω (3.68), so `U_n = V_{μ_n}` with `μ_n` the n-th inaccessible |
+| 2 | **large type**; MKTD2 sorts `LargeType i` (SML `Universe i`) | a type over the domain of discourse: `Class`, `Set`, `Class → Class`, `Class → Prop`; in MKTD1 every type annotation (`Huge_Col`) | `⟦LargeType i⟧ = V_{λ_i}`, external universes above κ (`docs/models/mktd2_model.tex`) |
+| 3 | **`Type`** | the sort of all types; not itself a type, so `Type : Type` never holds | none inside the calculi (metalevel 0, §6) |
+| 4 | **`Type.Expression`** | syntax of type expressions | none (metalevel 1); MKTD1 `Huge_Col_Expression` |
+
+Some large types are modelled by a class (`Class → Prop`: a subclass predicate), others are not
+(`Class → Class`). This is noted, not a separate sort. `Set`, whose carrier `V_κ` is not a set of
+M, is large, not small. MKTD2 has no small sort yet (#8228); its `LargeType 0` contains `Set` and
+`Nat`. The word `LargeType` is written once, `DependentSyntax.largeTypeWord`
+(`program/dependent_syntax.ML`): the ODL lexer reads it and the printers write it.
 
 ## 7. Pairs and equality
 
@@ -367,8 +384,8 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
 - `program/types/typetheory.ML` is MKTD1 syntax, not the MKTD2 term calculus.
   MKTD1 types are interpreted by predicates on classes; the `Class` type is
   not a class with every class as a member. Typing and membership stay distinct.
-- MKTD2 `TClass`, `TSet`, `TProp` and `Universe i` are constructors of its own
-  term grammar. `TSet` and the library predicate `Const "Set"` are distinct.
+- MKTD2 `TClass`, `TSet`, `TProp` and `Universe i` (the large sorts `LargeType i`, §6a) are
+  constructors of its own term grammar. `TSet` and the library predicate `Const "Set"` are distinct.
   Raw integer payloads for `Universe` and `NatLit` are checked for nonnegativity.
 - The marker-tagged pair and guarded family value are the current library
   conventions. Recursive pairs and empty-default evaluation retained in the

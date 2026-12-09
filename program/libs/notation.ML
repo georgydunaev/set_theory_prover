@@ -65,10 +65,10 @@ val sRGuillemets = gRightPointingDoubleAngleQuotationMark; (*https://symbl.cc/en
    It is done here with a "1 step shift", so it may have sense... hmm...
    )
     \226\159\166\240\157\155\151\226\159\167 is a type ("of sort Prop").Nt
-   Is Prop a type? Better if "no". A universe? Certainly "no".
-   Is Class a type? Better if "no". A universe? Also "no", but it has some properties of a universe. (Which exactly?)
-   Both "Prop" and "Class" (and "Set" and "SmallTypes"(or is these the same?)) are sorts of types.
-   A subsorts of a sort "Type".(Large one)
+   Answered 2026-12-09 (FACTBOOK, "Four meanings of Type"): small types (model a set, sorts
+   SmallType n, model U_n), large types (over the domain of discourse, e.g. Class -> Class; MKTD2
+   LargeType i, the word DependentSyntax.largeTypeWord), the sort Type of all types (not a type),
+   and Type.Expression (syntax). Prop and Class are sorts of types, not universes.
    So \226\159\166-\226\159\167 is not "a function from Fm to Prop", but rather a "constructor of a sort Prop".
 
    The virtual meaning of  \226\159\166-\226\159\167  is a VALUATION UNDER THE CURRENT (unnamed) ASSIGNMENT.

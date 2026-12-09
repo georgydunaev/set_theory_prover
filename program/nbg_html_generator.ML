@@ -393,7 +393,7 @@ in
 
   fun term_to_unicode (t: Term) : string =
     case t of
-        Universe i => "Type_" ^ Int.toString i
+        Universe i => largeTypeWord ^ "_" ^ Int.toString i
       | TProp => "Prop"
       | TSet => term_constant "SetSort" "Set"
       | TClass => "Class"
@@ -489,7 +489,7 @@ in
 
   fun term_to_ansii (t: Term) : string =
     case t of
-        Universe i => "Type_" ^ Int.toString i
+        Universe i => largeTypeWord ^ "_" ^ Int.toString i
       | TProp => "Prop"
       | TSet => term_constant "SetSort" "Set"
       | TClass => "Class"
@@ -832,7 +832,7 @@ fun outline2_rows () =
           | isSort DependentSyntax.TProp = true
           | isSort (DependentSyntax.Pi (_, _, b)) = family b
           | isSort _ = false
-        (* a type family such as ListW : Type_0 -> Type_0 is a type too (operator 2026-12-09:
+        (* a type family such as ListW : LargeType_0 -> LargeType_0 is a type too (operator 2026-12-09:
            "outlines need to contain datatypes"); a predicate (codomain Prop) stays a constant *)
         and family (DependentSyntax.Universe _) = true
           | family (DependentSyntax.Pi (_, _, b)) = family b

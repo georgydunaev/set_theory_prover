@@ -1,4 +1,4 @@
-(* Primitive Nat is a data type, not a declaration alias for Type 0.
+(* Primitive Nat is a data type, not a declaration alias for LargeType 0.
    These examples use no set-theory axioms and assert no identification with omega. *)
 val zero : Nat = 0;
 val one : Nat = succ 0;

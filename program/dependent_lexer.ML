@@ -92,6 +92,7 @@ struct
                 end
               else if isAlpha c then
                 let val (id, rest) = lexIdent (c :: cs) in
+                  if id = DependentSyntax.largeTypeWord then loop rest (KW_Type :: acc) else
                   case id of
                     "val" => loop rest (KW_val :: acc)
                   | "fun" => loop rest (KW_fun :: acc)
@@ -108,7 +109,6 @@ struct
                   | "exists" => loop rest (KW_exists :: acc)
                   | "Id" => loop rest (KW_Id :: acc)
                   | "refl" => loop rest (KW_refl :: acc)
-                  | "Type" => loop rest (KW_Type :: acc)
                   | "Set" => loop rest (KW_Set :: acc)
                   | "Class" => loop rest (KW_Class :: acc)
                   | "Prop" => loop rest (KW_Prop :: acc)

@@ -14,7 +14,7 @@
 
 \newtheorem{definition}{Definition}
 \newtheorem{remark}{Remark}
-\newcommand{\Type}[1]{\mathsf{Type}_{#1}}
+\newcommand{\LargeType}[1]{\mathsf{LargeType}_{#1}}
 \newcommand{\Prop}{\modellink{MKTD2/symbols/prop-sort.html}{\mathsf{Prop}}}
 \newcommand{\Set}{\modellink{MKTD2/symbols/SetSort.html}{\mathsf{Set}}}
 \newcommand{\Class}{\modellink{MKTD2/symbols/class-type.html}{\mathsf{Class}}}
@@ -41,7 +41,7 @@
 MKTD2 is the second formal system of the Obelisk project: a dependent type theory with
 propositions as types, made classical by postulates. This note writes down the mathematical object
 that the SML checker is meant to implement: a pure type system with an impredicative,
-proof-irrelevant $\Prop$, predicative universes $\Type{i}$, $\Sigma$, $\Id$ with transport into
+proof-irrelevant $\Prop$, predicative universes $\LargeType{i}$, $\Sigma$, $\Id$ with transport into
 $\Prop$, natural numbers and three fixed data types (lists, sums, binary trees), over a global
 signature of postulated constants. Every rule below is read off the code.
 Section~\ref{sec:gaps} then lists, item by item, where the implementation differs from the
@@ -65,7 +65,7 @@ universes) but are separate systems; this note does not touch MKTD1.
 Let $\mathcal V$ be a countable set of variables and $\mathcal C$ a set of constant names.
 \[
 \begin{array}{rcl}
-s & ::= & \Prop \mid \Type{i} \quad(i\in\mathbb N)\\
+s & ::= & \Prop \mid \LargeType{i} \quad(i\in\mathbb N)\\
 b & ::= & \Nat \mid \Set \mid \Class\\
 t,u,A,B & ::= & s \mid b \mid x \mid c \mid \underline n \mid \mathsf{succ}\,t
  \mid \Pi x{:}A.\,B \mid \Sigma x{:}A.\,B \mid \Id_A(t,u)\\
@@ -98,22 +98,22 @@ A program is a list of declarations $\mathsf{val}\ x : A = t$, $\mathsf{fun}\ f\
 \subsection{Sorts}
 The reference calculus is the pure type system with
 \[
-\mathcal S = \{\Prop\}\cup\{\Type{i} : i\in\mathbb N\},\qquad
-\mathcal A = \{\Prop:\Type0,\ \Type i:\Type{i+1}\},
+\mathcal S = \{\Prop\}\cup\{\LargeType{i} : i\in\mathbb N\},\qquad
+\mathcal A = \{\Prop:\LargeType0,\ \LargeType i:\LargeType{i+1}\},
 \]
 \[
-\mathcal R = \{(s,\Prop,\Prop) : s\in\mathcal S\}\cup\{(\Type i,\Type j,\Type{\max(i,j)})\}\cup\{(\Prop,\Type j,\Type j)\}.
+\mathcal R = \{(s,\Prop,\Prop) : s\in\mathcal S\}\cup\{(\LargeType i,\LargeType j,\LargeType{\max(i,j)})\}\cup\{(\Prop,\LargeType j,\LargeType j)\}.
 \]
-The checker assigns $\Nat:\Type0$, $\Set:\Type0$ and $\Class:\Type1$.
+The checker assigns $\Nat:\LargeType0$, $\Set:\LargeType0$ and $\Class:\LargeType1$.
 For example, in the context $x{:}\Class$ the variable $x$ denotes a
-class. The judgement $\Class:\Type1$ classifies its carrier. Membership is
+class. The judgement $\Class:\LargeType1$ classifies its carrier. Membership is
 a third expression, $\mathsf{In}\,x\,y:\Prop$, for $x,y{:}\Class$.
-Thus $\Class$ can occur as the domain of a binder, while $\Type1$ gives
+Thus $\Class$ can occur as the domain of a binder, while $\LargeType1$ gives
 the level at which that domain is formed.
-For example, the checker accepts $\Type0:\Type1$ and rejects
-$\Type0:\Type0$. Forming the ordinary function type
-$\Pi(X:\Type0).\,\Nat$ gives a type in $\Type1$, since its domain
-$\Type0$ itself has sort $\Type1$. These rules exclude the self-typed
+For example, the checker accepts $\LargeType0:\LargeType1$ and rejects
+$\LargeType0:\LargeType0$. Forming the ordinary function type
+$\Pi(X:\LargeType0).\,\Nat$ gives a type in $\LargeType1$, since its domain
+$\LargeType0$ itself has sort $\LargeType1$. These rules exclude the self-typed
 universe used in Girard's paradox; consistency of the entire calculus
 also depends on its other rules and axioms.
 The base type $\Set$ is the AST constructor \code{TSet}; the library predicate
@@ -174,7 +174,7 @@ may still use these names. The typing rules below use explicit projections.
 \inferrule{\Gamma\vdash t\Rightarrow A\\ A\conv B}{\Gamma\vdash t\Leftarrow B}
 \end{mathpar}
 In the $\Sigma$ rule, $\sigma(\Prop,\Prop)=\Prop$ and otherwise
-$\sigma(s_1,s_2)=\Type{\max(\ell(s_1),\ell(s_2))}$, where $\ell(\Prop)=0$ and $\ell(\Type i)=i$:
+$\sigma(s_1,s_2)=\LargeType{\max(\ell(s_1),\ell(s_2))}$, where $\ell(\Prop)=0$ and $\ell(\LargeType i)=i$:
 a strong sum over a large carrier is never a proposition (Coquand's paradox;
 \code{dependent\_typechecker.ML.dev.md}).
 Pair inference is the nondependent-product fallback in the implementation;
@@ -196,8 +196,8 @@ $b\Leftarrow P\,0$, step $\Pi n{:}\Nat.\,P\,n\to P(\mathsf{succ}\,n)$ (with $n$ 
 \paragraph{Finite lists.}
 The fixed strictly positive data type $\mathsf{List}(A)$ has constructors
 $\mathsf{nil}(A)$ and $\mathsf{cons}(A,h,t)$ for $h:A$ and $t:\mathsf{List}(A)$.
-If $A:\Type{i}$, its list type lies in $\Type{i}$; if $A:\Prop$, its list type
-lies in $\Type{0}$, never in $\Prop$. The intended carrier consists of finite
+If $A:\LargeType{i}$, its list type lies in $\LargeType{i}$; if $A:\Prop$, its list type
+lies in $\LargeType{0}$, never in $\Prop$. The intended carrier consists of finite
 sequences of carrier elements. For motive $P:\mathsf{List}(A)\to s$, the
 recursor checks $b:P(\mathsf{nil}(A))$ and
 \[
@@ -209,7 +209,7 @@ This adds a fixed data type, not a general inductive-declaration facility.
 
 \paragraph{Finite sums and binary trees.}
 The fixed type $\mathsf{Sum}(A,B)$ lives in
-$\Type{\max(\ell(s_A),\ell(s_B))}$, treating a propositional carrier as level zero.
+$\LargeType{\max(\ell(s_A),\ell(s_B))}$, treating a propositional carrier as level zero.
 Its constructors inject an $A$ or a $B$. For $P:\mathsf{Sum}(A,B)\to s$,
 the eliminator checks $l:\Pi x{:}A.P(\mathsf{inl}(A,B,x))$ and
 $r:\Pi y{:}B.P(\mathsf{inr}(A,B,y))$, returning $P(t)$.
@@ -390,7 +390,7 @@ A sufficient size arrangement in the ambient set theory is to assume, in additio
 to the proposed inaccessible limit $\kappa$, a strictly increasing sequence of
 strongly inaccessible cardinals $\lambda_0,\lambda_1,\ldots$ above $\kappa$, and put
 \[
-\llbracket\Type i\rrbracket=V_{\lambda_i},\qquad
+\llbracket\LargeType i\rrbracket=V_{\lambda_i},\qquad
 \llbracket\Set\rrbracket=V_\kappa,\qquad
 \llbracket\Class\rrbracket=\mathcal P(V_\kappa).
 \]
@@ -399,7 +399,20 @@ $\mathcal P(V_\kappa)\in V_{\lambda_1}$, and
 $V_{\lambda_i}\in V_{\lambda_{i+1}}$, as required by the sort axioms.
 This arrangement also places the class carrier in $V_{\lambda_0}$; the syntax
 need not expose every membership true in a semantic interpretation, and still
-assigns $\Class:\Type1$. These size checks alone are not a soundness proof.
+assigns $\Class:\LargeType1$. These size checks alone are not a soundness proof.
+
+\emph{Small and large types} (FACTBOOK~\S6a). The sorts $\LargeType i$ are \emph{large}: they
+classify types over the domain of discourse, such as $\Class$, $\Set$ and $\Class\to\Class$,
+whose carriers are not sets of $M$ (some, like $\Class\to\Prop$, are modelled by a class; others
+are not). A \emph{small} type is one whose carrier is a set of $M$. The small types form their own
+hierarchy inside $M$: let $U_0$ be the least universe of $M$ and $U_{n+1}$ the least universe
+containing $U_n$ (they exist by Tarski's axiom \indexentry{3.70}; a universe contains $\omega$
+\indexentry{3.68}, so $U_n=V_{\mu_n}$ with $\mu_n$ the $n$-th inaccessible below $\kappa$) and put
+$\llbracket\mathsf{SmallType}_n\rrbracket=U_n$. Each $U_n$ is closed under the type formers,
+$\mathbb N$ and the truth values lie in $U_0$, and $U_n\subseteq V_\kappa\subseteq V_{\lambda_0}$, so every small type
+is also an element of $\llbracket\LargeType0\rrbracket$. The checker does not have the sorts
+$\mathsf{SmallType}_n$ yet (GitLab \#8228). ``Type'' alone names the sort of all types, which is
+not itself a type.
 
 Interpret $\Prop$ by the two truth values $\{0,1\}$, decoding false as the empty
 proof set and true as a singleton. An impredicative product into $\Prop$ is true
@@ -412,7 +425,7 @@ the postulates or the admissibility conditions of the MKTD1 article.
 Take the truth values to be the ordinals $0=\emptyset$ and $1=\{\emptyset\}$, so that the proof set of
 a proposition $p$ is $p$ itself; write $\ast=\emptyset$ for the unique proof of a true proposition.
 For a type $A$ put $\mathrm{El}(\llbracket A\rrbracket)=\llbracket A\rrbracket$ if $A$ is a type of
-some $\Type i$ and $\mathrm{El}(\llbracket A\rrbracket)=\llbracket A\rrbracket\subseteq\{\ast\}$ if
+some $\LargeType i$ and $\mathrm{El}(\llbracket A\rrbracket)=\llbracket A\rrbracket\subseteq\{\ast\}$ if
 $A:\Prop$. Let $\rho$ assign to each variable $x{:}A$ an element of
 $\mathrm{El}(\llbracket A\rrbracket_\rho)$ and to each postulate $c:A$ of $\Sigma_0$ an element of
 $\mathrm{El}(\llbracket A\rrbracket)$; a defined constant $c:=t$ denotes $\llbracket t\rrbracket$
@@ -559,7 +572,7 @@ $\rho(x)\in\mathrm{El}(\llbracket A\rrbracket_\rho)$ for each $(x{:}A)\in\Gamma$
 \emph{Claim.} If $\Gamma\vdash t\Rightarrow A$ or $\Gamma\vdash t\Leftarrow A$, then for every typed
 $\rho$: $\llbracket t\rrbracket_\rho\in\mathrm{El}(\llbracket A\rrbracket_\rho)$; and if $A$ is a
 sort $s$, then $\llbracket t\rrbracket_\rho\in\llbracket s\rrbracket$ ($\{0,1\}$ for $\Prop$,
-$V_{\lambda_i}$ for $\Type i$). \emph{Proof}, by induction on the derivation, one case per rule:
+$V_{\lambda_i}$ for $\LargeType i$). \emph{Proof}, by induction on the derivation, one case per rule:
 \begin{itemize}[nosep]
 \item Variable, constant: the typing of $\rho$, and the paragraph on constants.
 \item Sorts and base types: $\{0,1\},\omega,V_\kappa\in V_{\lambda_0}$, $\mathcal P(V_\kappa)\in
@@ -665,9 +678,9 @@ these rewrites: $\beta$, projections, the recursors of $\Nat$, $\mathsf{List}$, 
 $\mathsf{Tree}$, transport at $\refl$, $\zeta$, and $\delta$ for the acyclic table of
 $\mathsf{DefPred}$/$\mathsf{DefOperator}$/$\mathsf{DefClass}$ (an acyclic $\delta$ can be
 unfolded away in advance). A proposed route is a translation into the Calculus of Inductive Constructions with
-an impredicative $\Prop$ and predicative $\Type i$: $\Sigma$ over two propositions is a
+an impredicative $\Prop$ and predicative $\LargeType i$: $\Sigma$ over two propositions is a
 one-constructor inductive in $\Prop$ (its projections eliminate into $\Prop$ only), other
-$\Sigma$ are dependent pairs in $\Type{}$, $\Id$ is equality in $\Prop$ with transport its
+$\Sigma$ are dependent pairs in $\LargeType{}$, $\Id$ is equality in $\Prop$ with transport its
 eliminator into $\Prop$, $\Nat$, lists, sums and trees are inductive types, and $\Set$, $\Class$
 and the constants of $\Sigma_0$ are axioms. To transfer strong normalization,
 one must define this translation on derivations and show that every source
@@ -809,7 +822,7 @@ set-theoretic class $\omega$ by this implementation work.
 \item[M4. Strong sums and propositional $\exists$.] The library helper
 \code{Exists} already calls \code{DependentEval.existsP}, the impredicative
 encoding in Section~\ref{sec:sig}. Explicit strong sums remain as data types;
-over $\Class$ they lie in $\Type1$, not $\Prop$. The two constructions must not
+over $\Class$ they lie in $\LargeType1$, not $\Prop$. The two constructions must not
 be identified: a proof of the encoded existential does not provide the strong
 sum's witness projection.
 
@@ -828,7 +841,7 @@ the $\Sigma$ model, the pointwise \modellink{MKTD2/symbols/PiModel.html}{\code{P
 \modellink{MKTD2/symbols/subst-var-op.html}{\code{SubstVar}}). Each body is checked at load time to be a proposition when its parameters
 are classes, and the axiom footprint lists, for every definition, the records whose check
 unfolds it. \modellink{MKTD2/symbols/set-pred.html}{\code{Set}} and \modellink{MKTD2/symbols/card-pred.html}{\code{Card}} unfold to the impredicative $\exists$, so no definition
-crosses from $\Prop$ to $\Type1$ any more. \emph{Fixed 2026-12-03:} the pair is the operator
+crosses from $\Prop$ to $\LargeType1$ any more. \emph{Fixed 2026-12-03:} the pair is the operator
 definition $\mathsf{Pair}\,a\,b := \mathsf{DOPair}\,a\,b$ instead of a rewrite inside
 \code{eval}, and the load-time check also requires distinct names, no free variables besides the
 parameters, and no definition depending on itself, directly or through others (so every

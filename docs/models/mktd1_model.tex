@@ -78,7 +78,9 @@ B=\{\Class,\ \mathsf{Bool},\ \Ty,\ \STy,\ \Ctx,\ \Stmt,\ \Th,\ \Var\}.
 \]
 In this list $\Class$ labels class-valued expressions and $\Ty$ labels
 type annotations. In the model their values belong respectively to $D$ and
-to predicates on $D$. The sort $\STy$ is reserved for set-sized types.
+to predicates on $D$. The sort $\STy$ is reserved for set-sized (\emph{small}) types; the values of $\Ty$
+are \emph{large} types, and $\Ty$ itself is the sort of all types, not a type
+(FACTBOOK~\S6a, ``Four meanings of Type'').
 The set $S$ of grammar sorts is the closure of $B$ under $s\mapsto\Expr{s}$.
 The \emph{metalevel} of an expression sort counts these applications.
 \end{definition}

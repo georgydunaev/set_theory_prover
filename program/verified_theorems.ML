@@ -6070,7 +6070,7 @@ struct
   val mktd2PostulateTable : (string * string * string) list = [
     ("pst_dneg_elim", "logic", "double negation elimination (MKTD1 A12, excluded middle)"),
     ("pst_peirce", "logic", "Peirce's law"),
-    ("pst_funext", "type theory", "function extensionality (Type_0); holds in the set model, where a function is its graph"),
+    ("pst_funext", "type theory", "function extensionality (" ^ DependentSyntax.largeTypeWord ^ "_0); holds in the set model, where a function is its graph"),
     ("pst_proof_irrelevance", "type theory", "any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}"),
     ("pst_cardof_omega", "theorem", "|omega| = omega under MKTD1 3.41 def_cardinality; the MKTD1 core proves this equality (lem_omega_card_eq); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open"),
     ("pst_cardof_on", "theorem", "|On| = On under MKTD1 3.41 def_cardinality (no ordinal dominates On); in MKTD2 the equality is open; theorem 53 proves Card(On) separately using V as its witness")
