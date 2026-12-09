@@ -130,6 +130,7 @@ in
     in
       allI vG (allI vH (impI (impI (impI (eqI sub1 sub2)))))
     end
+  val thm_pure_graph_ext = DefGen.verify "lem_pure_graph_ext" thm_pure_graph_ext  (* #8221: named where defined, so later uses cite it *)
 
   (* #8158 normalization: the pure part of a graph,
        PurePart(G) = { z | z in G /\ exists a b. Set a /\ Set b /\ z = (a, b) }.
@@ -174,6 +175,7 @@ in
     in
       allI vG (bwd (unf def_pure_graph_cert [P]) (allI vz (impI th)))
     end
+  val thm_pure_part_pure = DefGen.verify "lem_pure_part_pure" thm_pure_part_pure  (* #8221: named where defined, so later uses cite it *)
 
   (* |- forall G x y. Set x -> Set y -> ((x, y) in PurePart(G) <-> (x, y) in G) *)
   val thm_pure_part_pairs : Thm =
@@ -204,6 +206,7 @@ in
     in
       allI vG (allI vx (allI vy (impI (impI (DefGen.iff_intro toG toP)))))
     end
+  val thm_pure_part_pairs = DefGen.verify "lem_pure_part_pairs" thm_pure_part_pairs  (* #8221: named where defined, so later uses cite it *)
 
   (* Normalization fixes a pure graph, hence it preserves every domain and
      evaluation expression formed from an MKTD1 class function. *)
@@ -223,6 +226,7 @@ in
       val gp = In z P :: gl
       val original = andE1 (andE2 (pure_part_elim (hyp gp (In z P))))
     in allI vG (impI (eqI (subI P G vz original) (subI G P vz inP))) end
+  val thm_pure_part_fixed = DefGen.verify "lem_pure_part_fixed" thm_pure_part_fixed  (* #8221: named where defined, so later uses cite it *)
 
   (* #8158 regression: purity rejects a graph with a member that is no pair of sets
      (e.g. G with a non-pair object adjoined), so purity is never obtained for free:
@@ -256,6 +260,7 @@ in
     in
       allI vG (allI vt (impI (impI (negI bot))))
     end
+  val thm_pure_graph_rejects_nonpair = DefGen.verify "lem_pure_graph_rejects_nonpair" thm_pure_graph_rejects_nonpair  (* #8221: named where defined, so later uses cite it *)
 
   (* |- forall A B. pr1((A, B)) = A  /\  pr2((A, B)) = B      (from 3.77, 3.78) *)
   val thm_projections_of_pair : Thm =
@@ -268,6 +273,7 @@ in
     in
       allI vA (allI vB (andI e1 e2))
     end
+  val thm_projections_of_pair = DefGen.verify "lem_projections_of_pair" thm_projections_of_pair  (* #8221: named where defined, so later uses cite it *)
   val pr_pair_l = EqSubst.freshen thm_projections_of_pair
   fun pr1_pair a b = andE1 (allE pr_pair_l [a, b])
   fun pr2_pair a b = andE2 (allE pr_pair_l [a, b])
@@ -353,6 +359,7 @@ in
     in
       allI vB (allI vx (allI vy (DefGen.iff_intro th_fwd th_bwd)))
     end
+  val thm_sigma_pair = DefGen.verify "lem_sigma_pair" thm_sigma_pair  (* #8221: named where defined, so later uses cite it *)
 
   (* |- forall B p. p in Sigma(B) ->
                ((pr1(p) in Dom(B)) /\ (pr2(p) in B(pr1(p)))) /\ (p = (pr1(p), pr2(p))) *)
@@ -385,6 +392,7 @@ in
     in
       allI vB (allI vp (impI th))
     end
+  val thm_sigma_proj = DefGen.verify "lem_sigma_proj" thm_sigma_proj  (* #8221: named where defined, so later uses cite it *)
 
   (* ================= evaluation at a unique pair ================= *)
   (* |- forall f x y. (((x, y) in f) /\ ((y set) /\ forall z. ((x, z) in f) -> (z = y))) -> (f(x) = y) *)
@@ -447,6 +455,7 @@ in
     in
       allI vf (allI vx (allI vy (impI th_fin)))
     end
+  val thm_eval_unique_pair = DefGen.verify "lem_eval_unique_pair" thm_eval_unique_pair  (* #8221: named where defined, so later uses cite it *)
   val eval_l = EqSubst.freshen thm_eval_unique_pair
   val sigma_pair_l = EqSubst.freshen thm_sigma_pair
   val hered_l = EqSubst.freshen (Thm.HeredityAx (LVariable_id vA) (LVariable_id vB))
@@ -783,6 +792,7 @@ in
         (direction G H eq) (direction H G (eqSym eq))))
     in allI vg (allI vh (impI (impI (allI vz (allE atPoint [EVar vz])))))
     end
+  val thm_class_function_agreement = DefGen.verify "lem_class_function_agreement" thm_class_function_agreement  (* #8221: named where defined, so later uses cite it *)
 
   (* Instantiate agreement in exactly the binder used by the restriction lemma. *)
   fun graph_agreement X Y cfX cfY expected =
@@ -803,6 +813,7 @@ in
       val agr = graph_agreement g h (cf g ag) (cf h ah) agreement
       val result = use old (andI (hyp gl ag) (andI (hyp gl ah) (andI agr (hyp gl overlap))))
     in allI vG (allI vg (allI vh (allI vA (impI (impI (impI result)))))) end
+  val thm_approx_coherence_on_overlap = DefGen.verify "lem_approx_coherence_on_overlap" thm_approx_coherence_on_overlap  (* #8221: named where defined, so later uses cite it *)
 
   (* Two class functions satisfying the same recursion law agree at every ordinal. *)
   val thm_recursion_values_unique =
@@ -816,6 +827,7 @@ in
       val agr = graph_agreement F H (hyp gl cfF) (hyp gl cfH) agreement
       val result = use old (andI (hyp gl laws) (andI agr (hyp gl on)))
     in allI vG (allI vF (allI vH (allI vA (impI (impI (impI (impI result))))))) end
+  val thm_recursion_values_unique = DefGen.verify "lem_recursion_values_unique" thm_recursion_values_unique  (* #8221: named where defined, so later uses cite it *)
 
   val thm_family_ext : Thm =
     let
@@ -855,6 +867,7 @@ in
     in
       allI vF (allI vG (impI (impI (impI (impI th)))))
     end
+  val thm_family_ext = DefGen.verify "lem_family_ext" thm_family_ext  (* #8221: named where defined, so later uses cite it *)
 
   (* Family extensionality turns pointwise uniqueness into equality of the two
      graph classes once both domains are exactly On. *)
@@ -877,6 +890,7 @@ in
       val sameDom = eqTrans (hyp gl domF) (eqSym (hyp gl domH))
       val same = use (use ext sameDom) (allI vx (impI equalAt))
     in allI vG (allI vF (allI vH (impI (impI (impI (impI (impI same))))))) end
+  val thm_recursion_graph_unique = DefGen.verify "lem_recursion_graph_unique" thm_recursion_graph_unique  (* #8221: named where defined, so later uses cite it *)
 
   (* gl |- f in Pi(B)  ==>  (f set, f c= Sigma(B), total, single-valued) *)
   fun pi_parts th_fPi =
@@ -916,6 +930,7 @@ in
     in
       allI vB (allI vf (allI vx (impI th)))
     end
+  val thm_pi_app = DefGen.verify "lem_pi_app" thm_pi_app  (* #8221: named where defined, so later uses cite it *)
   val pi_app_l = EqSubst.freshen thm_pi_app
 
   (* lambda and beta.  For a set t that assigns to each x in Dom(B) exactly one value,
@@ -1011,6 +1026,7 @@ in
     in
       allI vB (allI vt (impI (andI th_LPi th_beta)))
     end
+  val thm_pi_lambda = DefGen.verify "lem_pi_lambda" thm_pi_lambda  (* #8221: named where defined, so later uses cite it *)
 
   (* eta / extensionality:
      |- forall B f g. (((f in Pi(B)) /\ (g in Pi(B))) /\ forall x. (x in Dom(B)) -> (f(x) = g(x))) -> (f = g) *)
@@ -1066,6 +1082,7 @@ in
     in
       allI vB (allI vf (allI vg (impI (eqI th_fg th_gf))))
     end
+  val thm_pi_ext = DefGen.verify "lem_pi_ext" thm_pi_ext  (* #8221: named where defined, so later uses cite it *)
 
   (* ================= Arrow (set functions A -> X) ================= *)
   fun arrowT (A, X) = EInject (HC (CpSymbol ("Arrow", false, [lo A, lo X])))
@@ -1200,6 +1217,7 @@ in
     in
       allI vB (allI va (allI vf (impI (bwd iffW (andI th_set (allI Xv (impI th_in)))))))
     end
+  val thm_w_intro = DefGen.verify "lem_w_intro" thm_w_intro  (* #8221: named where defined, so later uses cite it *)
   val w_intro_l = EqSubst.freshen thm_w_intro
 
   (* |- forall B P. WClosed(B, P) -> (WType(B) c= P) *)
@@ -1211,6 +1229,7 @@ in
     in
       allI vB (allI vP (impI (w_below (hyp [hc] hc))))
     end
+  val thm_w_induction = DefGen.verify "lem_w_induction" thm_w_induction  (* #8221: named where defined, so later uses cite it *)
 
   (* |- forall B w. (w in WType(B)) ->
                exists a f. ((w = (a, f)) /\ ((a in Dom(B)) /\ (f in Arrow(B(a), WType(B))))) *)
@@ -1262,6 +1281,7 @@ in
     in
       allI vB (allI vw (impI th))
     end
+  val thm_w_inversion = DefGen.verify "lem_w_inversion" thm_w_inversion  (* #8221: named where defined, so later uses cite it *)
 
   (* A word is nil (the empty set) or a Dunaev pair (letter, suffix).
      Quantification over closed classes excludes infinite or malformed keys. *)
@@ -1339,26 +1359,26 @@ in
 end
 end;
 
-val thm_projections_of_pair = DefGen.verify "lem_projections_of_pair" TypeFormerModels.thm_projections_of_pair;
-val thm_sigma_pair = DefGen.verify "lem_sigma_pair" TypeFormerModels.thm_sigma_pair;
-val thm_sigma_proj = DefGen.verify "lem_sigma_proj" TypeFormerModels.thm_sigma_proj;
-val thm_pure_graph_ext = DefGen.verify "lem_pure_graph_ext" TypeFormerModels.thm_pure_graph_ext;
-val thm_pure_part_pure = DefGen.verify "lem_pure_part_pure" TypeFormerModels.thm_pure_part_pure;
-val thm_pure_part_pairs = DefGen.verify "lem_pure_part_pairs" TypeFormerModels.thm_pure_part_pairs;
-val thm_pure_part_fixed = DefGen.verify "lem_pure_part_fixed" TypeFormerModels.thm_pure_part_fixed;
-val thm_class_function_agreement = DefGen.verify "lem_class_function_agreement" TypeFormerModels.thm_class_function_agreement;
-val thm_approx_coherence_on_overlap = DefGen.verify "lem_approx_coherence_on_overlap" TypeFormerModels.thm_approx_coherence_on_overlap;
-val thm_recursion_values_unique = DefGen.verify "lem_recursion_values_unique" TypeFormerModels.thm_recursion_values_unique;
-val thm_recursion_graph_unique = DefGen.verify "lem_recursion_graph_unique" TypeFormerModels.thm_recursion_graph_unique;
-val thm_family_ext = DefGen.verify "lem_family_ext" TypeFormerModels.thm_family_ext;
-val thm_pure_graph_rejects_nonpair = DefGen.verify "lem_pure_graph_rejects_nonpair" TypeFormerModels.thm_pure_graph_rejects_nonpair;
-val thm_eval_unique_pair = DefGen.verify "lem_eval_unique_pair" TypeFormerModels.thm_eval_unique_pair;
-val thm_pi_app = DefGen.verify "lem_pi_app" TypeFormerModels.thm_pi_app;
-val thm_pi_lambda = DefGen.verify "lem_pi_lambda" TypeFormerModels.thm_pi_lambda;
-val thm_pi_ext = DefGen.verify "lem_pi_ext" TypeFormerModels.thm_pi_ext;
-val thm_w_intro = DefGen.verify "lem_w_intro" TypeFormerModels.thm_w_intro;
-val thm_w_induction = DefGen.verify "lem_w_induction" TypeFormerModels.thm_w_induction;
-val thm_w_inversion = DefGen.verify "lem_w_inversion" TypeFormerModels.thm_w_inversion;
+val thm_projections_of_pair = TypeFormerModels.thm_projections_of_pair;  (* named in the structure (lem_projections_of_pair) *)
+val thm_sigma_pair = TypeFormerModels.thm_sigma_pair;  (* named in the structure (lem_sigma_pair) *)
+val thm_sigma_proj = TypeFormerModels.thm_sigma_proj;  (* named in the structure (lem_sigma_proj) *)
+val thm_pure_graph_ext = TypeFormerModels.thm_pure_graph_ext;  (* named in the structure (lem_pure_graph_ext) *)
+val thm_pure_part_pure = TypeFormerModels.thm_pure_part_pure;  (* named in the structure (lem_pure_part_pure) *)
+val thm_pure_part_pairs = TypeFormerModels.thm_pure_part_pairs;  (* named in the structure (lem_pure_part_pairs) *)
+val thm_pure_part_fixed = TypeFormerModels.thm_pure_part_fixed;  (* named in the structure (lem_pure_part_fixed) *)
+val thm_class_function_agreement = TypeFormerModels.thm_class_function_agreement;  (* named in the structure (lem_class_function_agreement) *)
+val thm_approx_coherence_on_overlap = TypeFormerModels.thm_approx_coherence_on_overlap;  (* named in the structure (lem_approx_coherence_on_overlap) *)
+val thm_recursion_values_unique = TypeFormerModels.thm_recursion_values_unique;  (* named in the structure (lem_recursion_values_unique) *)
+val thm_recursion_graph_unique = TypeFormerModels.thm_recursion_graph_unique;  (* named in the structure (lem_recursion_graph_unique) *)
+val thm_family_ext = TypeFormerModels.thm_family_ext;  (* named in the structure (lem_family_ext) *)
+val thm_pure_graph_rejects_nonpair = TypeFormerModels.thm_pure_graph_rejects_nonpair;  (* named in the structure (lem_pure_graph_rejects_nonpair) *)
+val thm_eval_unique_pair = TypeFormerModels.thm_eval_unique_pair;  (* named in the structure (lem_eval_unique_pair) *)
+val thm_pi_app = TypeFormerModels.thm_pi_app;  (* named in the structure (lem_pi_app) *)
+val thm_pi_lambda = TypeFormerModels.thm_pi_lambda;  (* named in the structure (lem_pi_lambda) *)
+val thm_pi_ext = TypeFormerModels.thm_pi_ext;  (* named in the structure (lem_pi_ext) *)
+val thm_w_intro = TypeFormerModels.thm_w_intro;  (* named in the structure (lem_w_intro) *)
+val thm_w_induction = TypeFormerModels.thm_w_induction;  (* named in the structure (lem_w_induction) *)
+val thm_w_inversion = TypeFormerModels.thm_w_inversion;  (* named in the structure (lem_w_inversion) *)
 val _ = print "TypeFormerModels: all blocks checked.\n";
 
 (* Entry formulas (types/entries.ML).  Definitions: the certificate's own formula.  Theorems: the

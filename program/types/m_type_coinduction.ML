@@ -353,6 +353,7 @@ in
     in
       allI vB (allI vR (impI final))
     end
+  val thm_m_bisimulation = DefGen.verify "thm_m_bisimulation" thm_m_bisimulation  (* #8221: named where defined, so thm_m_corecursion_unique cites it *)
 
   (* |- forall B X a s h k.
           (forall x. x in X -> h(x) in MType(B) /\ k(x) in MType(B) /\ h(x)(emp) = a(x)
@@ -462,5 +463,5 @@ in
 end
 end;
 
-val thm_m_bisimulation = DefGen.verify "thm_m_bisimulation" MTypeCoinduction.thm_m_bisimulation;
+val thm_m_bisimulation = MTypeCoinduction.thm_m_bisimulation;  (* named in the structure *)
 val thm_m_corecursion_unique = DefGen.verify "thm_m_corecursion_unique" MTypeCoinduction.thm_m_corecursion_unique;

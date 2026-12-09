@@ -133,7 +133,9 @@ local
   (* Gluing needs a witness on succ(x) for each x in L. At a limit
      these domains are themselves earlier stages. In the induction proof
      they are obtained by extending the witness at x. *)
-  val glue = allI vG (allI vA (impI (impI proof)))
+  (* [WHY] #8221: used by the limit and the ordinal theorem; as a named lemma both cite it instead
+     of copying its proof (thm_ordinal_recursion_approximation: 56 million written nodes) *)
+  val glue = DefGen.verify "lem_recursion_approximation_glue" (allI vG (allI vA (impI (impI proof))))
   val limCtx = [earlier,limit,In L on]
   val inL = hyp (In x L :: limCtx) (In x L)
   val limitFacts = fwd limitRule (hyp limCtx limit)

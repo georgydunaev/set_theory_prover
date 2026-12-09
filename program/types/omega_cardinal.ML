@@ -169,6 +169,7 @@ local
     end
   val th_l1 = omega_ind vn phi1 l1_base va l1_step
 
+  val th_l1 = DefGen.verify "lem_omega_finite_sub" th_l1  (* #8221: named where defined, so later uses cite it *)
   (* ---------------- L2: every ordinal contains n or is below n ---------------- *)
   val a = EVar va
   val n = EVar vn
@@ -222,6 +223,7 @@ local
     in
       allI va (impI (mp (andE2 th_a_k) (hyp gl (In a on))))
     end
+  val th_l2 = DefGen.verify "lem_on_omega_compare" th_l2  (* #8221: named where defined, so later uses cite it *)
   (* ---------------- L3: pigeonhole ---------------- *)
   val f = EVar vf
   val X = EVar vX
@@ -484,6 +486,7 @@ local
     in
       allI vn (impI (negI th_bot))
     end
+  val th_l3 = DefGen.verify "lem_omega_pigeonhole" th_l3  (* #8221: named where defined, so later uses cite it *)
   (* ---------------- L4a: (k, k) is a set when k is a set ---------------- *)
   (* [WHY] (k, k) = mark(k, 1) u mark(k, 2) (3.76), and every member of mark(k, n) is
      {0, n} or {{{{a}}}, n} with a in k; all of them lie in P(P(P(P(k)))) =: S4, so
@@ -598,6 +601,7 @@ local
       allI vk (impI (rw (eqSym (lift gl th_opair)) (Set (pr (k, k))) th_rhs_set))
     end
 
+  val th_pair_set = DefGen.verify "lem_dunaev_pair_diag_set" th_pair_set  (* #8221: named where defined, so later uses cite it *)
   (* ---------------- L4a': (d, e) is a set when d and e are sets ---------------- *)
   (* [WHY] The argument of L4a with k replaced by W = U{d, e} (a set by PairSetAx and
      3.100, thm_union_set_from_tarski): d c= W and e c= W, so every member of mark(d, 1) and mark(e, 2) lies in
@@ -672,6 +676,7 @@ local
       allI vd (allI ve (impI (rw (eqSym (lift gl th_opair)) (Set (pr (d, e))) th_rhs_set)))
     end
 
+  val th_pair_set_gen = DefGen.verify "lem_dunaev_pair_set" th_pair_set_gen  (* #8221: named where defined, so later uses cite it *)
   (* ---------------- L4b: the identity on omega ---------------- *)
   val bI = (ClassBound vp (Ex vk (And (In k om) (Eq p (pr (k, k))))))
   val eI = CKappa (bI)
@@ -877,6 +882,7 @@ local
       bwd e (exI exf eI (andI (andI (andI th_I_cf th_om_sub_dom) th_img_sub) th_I_inj))
     end
 
+  val th_l4 = DefGen.verify "lem_omega_lesseq_self" th_l4  (* #8221: named where defined, so later uses cite it *)
   (* ---------------- L5: |omega| = omega ---------------- *)
   val th_l5 =
     let
@@ -937,6 +943,7 @@ local
       eqI th_sub1 th_sub2
     end
 
+  val th_l5 = DefGen.verify "lem_omega_card_eq" th_l5  (* #8221: named where defined, so later uses cite it *)
   val th_3_65 =
     let
       val e = allE (Thm.IsCardinalDef (LVariable_id vC) (LVariable_id vK)) [om]
@@ -944,6 +951,7 @@ local
     in
       bwd e (exI exf om th_l5)
     end
+  val th_3_65 = DefGen.verify "lem_omega_cardinal" th_3_65  (* #8221: named where defined, so later uses cite it *)
 in
   val thm_dunaev_pair_diag_set : Thm = th_pair_set
   val thm_dunaev_pair_set : Thm = th_pair_set_gen
@@ -958,12 +966,12 @@ end;
 
 (* [WHY] like the rest of the library, every theorem is re-derived at load time by the
    3-pass pipeline and the slow checker (DefGen.verify raises on any mismatch). *)
-val thm_omega_finite_sub = DefGen.verify "lem_omega_finite_sub" OmegaCardinal.thm_omega_finite_sub;
-val thm_on_omega_compare = DefGen.verify "lem_on_omega_compare" OmegaCardinal.thm_on_omega_compare;
-val thm_omega_pigeonhole = DefGen.verify "lem_omega_pigeonhole" OmegaCardinal.thm_omega_pigeonhole;
-val thm_dunaev_pair_diag_set = DefGen.verify "lem_dunaev_pair_diag_set" OmegaCardinal.thm_dunaev_pair_diag_set;
-val thm_dunaev_pair_set = DefGen.verify "lem_dunaev_pair_set" OmegaCardinal.thm_dunaev_pair_set;
-val thm_omega_lesseq_self = DefGen.verify "lem_omega_lesseq_self" OmegaCardinal.thm_omega_lesseq_self;
-val thm_omega_card_eq = DefGen.verify "lem_omega_card_eq" OmegaCardinal.thm_omega_card_eq;
-val thm_3_65_omega_cardinal = DefGen.verify "lem_omega_cardinal" OmegaCardinal.thm_3_65_omega_cardinal;
-val _ = print "OmegaCardinal: 8 theorems verified (checkPipeline + slow_check), 3.65 Card(omega) among them.\n";
+val thm_omega_finite_sub = OmegaCardinal.thm_omega_finite_sub;  (* named in the structure (lem_omega_finite_sub) *)
+val thm_on_omega_compare = OmegaCardinal.thm_on_omega_compare;  (* named in the structure (lem_on_omega_compare) *)
+val thm_omega_pigeonhole = OmegaCardinal.thm_omega_pigeonhole;  (* named in the structure (lem_omega_pigeonhole) *)
+val thm_dunaev_pair_diag_set = OmegaCardinal.thm_dunaev_pair_diag_set;  (* named in the structure (lem_dunaev_pair_diag_set) *)
+val thm_dunaev_pair_set = OmegaCardinal.thm_dunaev_pair_set;  (* named in the structure (lem_dunaev_pair_set) *)
+val thm_omega_lesseq_self = OmegaCardinal.thm_omega_lesseq_self;  (* named in the structure (lem_omega_lesseq_self) *)
+val thm_omega_card_eq = OmegaCardinal.thm_omega_card_eq;  (* named in the structure (lem_omega_card_eq) *)
+val thm_3_65_omega_cardinal = OmegaCardinal.thm_3_65_omega_cardinal;  (* named in the structure (lem_omega_cardinal) *)
+val _ = print "OmegaCardinal: 8 theorems verified (checkPipeline + slow_check) where defined, 3.65 Card(omega) among them.\n";
