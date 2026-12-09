@@ -3,8 +3,8 @@ Source: program/verified_theorems.ML (globalTheoremContext, eliminablePostulates
 Generator: tools/mktd2_axiom_footprint.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null
 
-Theorem records: 222 (Derived 197, Definitional 18, Axiomatic 7)
-Derived theorems using no postulate at all: 156 of 197
+Theorem records: 224 (Derived 199, Definitional 18, Axiomatic 7)
+Derived theorems using no postulate at all: 158 of 199
 Postulates (ax_/def_) declared in context: 32
 
 Class-theory axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):
@@ -80,7 +80,7 @@ Irreducible postulates used by Derived theorems (kind, count, then theorem names
   pst_proof_irrelevance [type theory] (7): thm_unit_eta, thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip
   pst_funext [type theory] (6): thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip
 
-Derived theorems that use only class-theory axioms, logic and the type Nat: 196 of 197
+Derived theorems that use only class-theory axioms, logic and the type Nat: 198 of 199
 Derived theorems that also use a theorem of MKTD1 assumed in MKTD2 (kind 'theorem'): 1
   thm_omega_card
 

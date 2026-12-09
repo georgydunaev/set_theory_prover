@@ -25,6 +25,7 @@ struct
       Var x => [x]
     | Const _ => []
     | Universe _ => []
+    | SmallUniverse _ => []
     | TProp => []
     | TSet => []
     | TClass => []
@@ -82,6 +83,7 @@ struct
       Var y => if x = y then replacement else Var y
     | Const c => Const c
     | Universe i => Universe i
+    | SmallUniverse i => SmallUniverse i
     | TProp => TProp
     | TSet => TSet
     | TClass => TClass
@@ -518,6 +520,7 @@ struct
   fun alphaEqEnv (renaming: (string * string) list) (t1: Term) (t2: Term) : bool =
     case (t1, t2) of
       (Universe i, Universe j) => i = j
+    | (SmallUniverse i, SmallUniverse j) => i = j
     | (TProp, TProp) => true
     | (TSet, TSet) => true
     | (TClass, TClass) => true

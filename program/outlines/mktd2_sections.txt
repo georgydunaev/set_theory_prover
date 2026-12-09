@@ -250,6 +250,8 @@ thm_pigraph_intro
 thm_pigraph_value
 thm_pigraph_sub_pimodel
 thm_pigraph_ext
+thm_small_identity
+thm_small_identity_by_large
 
 = Data types from W {WData}
 Unit

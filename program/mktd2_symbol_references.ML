@@ -46,7 +46,7 @@ struct
      explanation = ("Class is a large base type: its carrier, the classes, is not a set. The checker assigns it the sort " ^ DependentSyntax.largeTypeWord ^ "_1."),
      related = []},
     {slug = "type-sort", title = "Type and the large levels", role = Standalone,
-     explanation = ("Type alone is the sort of all types; it is not itself a type. The large sorts are " ^ DependentSyntax.largeTypeWord ^ "_i : " ^ DependentSyntax.largeTypeWord ^ "_(i+1); for example " ^ DependentSyntax.largeTypeWord ^ "_0 : " ^ DependentSyntax.largeTypeWord ^ "_1 is a typing judgement. Small types, whose model is a set, are planned as a separate hierarchy (#8228)."),
+     explanation = ("Type alone is the sort of all types; it is not itself a type. The large sorts are " ^ DependentSyntax.largeTypeWord ^ "_i : " ^ DependentSyntax.largeTypeWord ^ "_(i+1); for example " ^ DependentSyntax.largeTypeWord ^ "_0 : " ^ DependentSyntax.largeTypeWord ^ "_1 is a typing judgement. Small types, whose model is a set, form the separate hierarchy " ^ DependentSyntax.smallTypeWord ^ "_n (#8228)."),
      related = []},
     {slug = "typing-colon", title = "Typing colon (:)", role = Standalone,
      explanation = ("In " ^ gGreekCapPi ^ "(x : A) B and " ^ gGreekSmallLamda ^ "(x : A) e, the colon declares the type of the bound variable x. In the framework judgement p : A, the checker verifies that p has type A. When A is a proposition, p is a proof of A."),
@@ -191,6 +191,8 @@ struct
     val kernelFormers : (string * Term * string) list = [
       (largeTypeWord, Universe 1,
        "The large types LargeType_0 : LargeType_1 : ...; modelled by external universes V_lambda_i above the classes; Prop is impredicative and lies in LargeType_0. \"Type\" alone is the sort of all types, not a type."),
+      (smallTypeWord, SmallUniverse 1,
+       "The small types SmallType_0 : SmallType_1 : ...; SmallType_n is modelled by the n-th Tarski universe U_n, a set. Nat, Prop and every proposition are small, and small types are closed under Pi, Sigma, Sum, List, Tree and W. A small type is accepted where a large sort is expected (U_n is a subset of V_kappa), never the other way (#8228)."),
       ("Pi", family,
        "Dependent functions Pi (x : A) B; introduced by lambda, eliminated by application."),
       ("Sigma", family,

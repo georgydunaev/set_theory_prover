@@ -410,9 +410,31 @@ containing $U_n$ (they exist by Tarski's axiom \indexentry{3.70}; a universe con
 \indexentry{3.68}, so $U_n=V_{\mu_n}$ with $\mu_n$ the $n$-th inaccessible below $\kappa$) and put
 $\llbracket\mathsf{SmallType}_n\rrbracket=U_n$. Each $U_n$ is closed under the type formers,
 $\mathbb N$ and the truth values lie in $U_0$, and $U_n\subseteq V_\kappa\subseteq V_{\lambda_0}$, so every small type
-is also an element of $\llbracket\LargeType0\rrbracket$. The checker does not have the sorts
-$\mathsf{SmallType}_n$ yet (GitLab \#8228). ``Type'' alone names the sort of all types, which is
-not itself a type.
+is also an element of $\llbracket\LargeType0\rrbracket$. ``Type'' alone names the sort of all
+types, which is not itself a type.
+
+The checker has these sorts (\code{SmallUniverse n}, GitLab \#8228), with the rules
+\begin{itemize}
+\item $\mathsf{SmallType}_n:\mathsf{SmallType}_{n+1}$ for $n\ge0$, and no other type for
+ $\mathsf{SmallType}_n$ is inferred;
+\item \emph{smallness}: $A:\mathsf{SmallType}_n$ is accepted when $A$ is a type whose small level
+ is at most $n$, where $\Nat$, $\Prop$ and every proposition have level $0$,
+ $\mathsf{SmallType}_m$ has level $m+1$, a variable or term whose type is $\mathsf{SmallType}_m$
+ has level $m$, $\Pi$, $\Sigma$, sums, lists, trees and $\mathsf W$ have the maximum level of
+ their parts (the body under its binder), defined types are unfolded first, and nothing else
+ (in particular not $\Set$, $\Class$, $\LargeType i$ or a variable of a large sort) has a level;
+\item \emph{one-way subsumption}: a term of type $\mathsf{SmallType}_m$ is accepted where
+ $\LargeType i$ is expected, for every $i$.
+\end{itemize}
+Soundness in the interpretation above: $U_n\in U_{n+1}$; $\mathbb N=\omega\in U_0$ and
+$\llbracket\Prop\rrbracket=\{0,1\}\in U_0$; a proposition denotes a subset of $\{\ast\}$; $U_m$ is
+closed under dependent function sets, dependent sums, finite sums, finite sequences and well-founded
+trees over a family in $U_m$ (as for $V_{\lambda_i}$ above, since $\mu_m$ is strongly
+inaccessible); $U_m\subseteq U_n$ for $m\le n$; and $U_m\subseteq V_\kappa\subseteq V_{\lambda_0}\subseteq
+V_{\lambda_i}$, so every element of $U_m$ is an element of $\llbracket\LargeType i\rrbracket$.
+$\Set$ and $\Class$ are not small: $V_\kappa$ and $\mathcal P(V_\kappa)$ are not elements of any
+$U_n$. Regression tests: \code{tests/sml\_slices/slice\_ao\_small\_types.ML}; records
+\code{thm\_small\_identity} and \code{thm\_small\_identity\_by\_large}.
 
 Interpret $\Prop$ by the two truth values $\{0,1\}$, decoding false as the empty
 proof set and true as a singleton. An impredicative product into $\Prop$ is true

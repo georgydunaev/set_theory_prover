@@ -34,6 +34,7 @@ struct
   fun termToDedukti (t: Term) : string =
     case t of
       Universe _ => "TYPE"
+    | SmallUniverse _ => "TYPE"
     | TProp => "Prop"
     | TSet => "SetSort"
     | TClass => "Class"

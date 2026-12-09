@@ -5298,6 +5298,26 @@ struct
       } end
   end
 
+  (* [WHY] #8228, FACTBOOK 6a: small types (SmallType n, model U_n). The second record proves the
+     same statement through the large polymorphic identity, so the checker's one-way subsumption
+     (a small type where a large sort is expected) is exercised at load time. *)
+  local
+    val S0 = SmallUniverse 0
+    val smallIdTy = Pi ("X", S0, Pi ("_", Var "X", Var "X"))
+    val largeId = Lam ("Y", Universe 0, Lam ("y", Var "Y", Var "y"))
+  in
+    (* 328. the identity on every small type *)
+    val thm_328_small_identity : TheoremRecord = {
+      id = 328, name = "thm_small_identity", statement = smallIdTy,
+      proofProgram = Lam ("X", S0, Lam ("x", Var "X", Var "x"))
+    }
+    (* 329. the same, by instantiating the large identity at a small type *)
+    val thm_329_small_identity_by_large : TheoremRecord = {
+      id = 329, name = "thm_small_identity_by_large", statement = smallIdTy,
+      proofProgram = Lam ("X", S0, App (largeId, Var "X"))
+    }
+  end
+
   local
     val u = Var "U"
     fun pred name = App (Const name, u)
@@ -5536,6 +5556,8 @@ struct
     thm_325_listw_to_list_round_trip,
     thm_326_tree_to_treew_round_trip,
     thm_327_treew_to_tree_round_trip,
+    thm_328_small_identity,
+    thm_329_small_identity_by_large,
     def_class_universe,
     def_universe
   ]

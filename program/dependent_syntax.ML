@@ -7,7 +7,7 @@
     - Pi types:   Pi (x : A) -> B(x)    (Dependent function type)
     - Sigma types: Sigma (x : A) * B(x)   (Dependent pair type)
     - Equality:   Id A x y              (Type depending on values x and y)
-    - Sorts:      LargeType i, Set, Class, Prop (FACTBOOK, "Four meanings of Type")
+    - Sorts:      LargeType i, SmallType i, Set, Class, Prop (FACTBOOK, "Four meanings of Type")
 **)
 
 (* [WHY] Selected checking (tools/check_selected.sh, libs/check_selection.ML): the driver sets
@@ -22,9 +22,11 @@ struct
      printer writes them and libs/notation.ML names them (principle 7). "Type" alone is the sort of
      all types (FACTBOOK, "Four meanings of Type"); it is not a sort of the calculus. *)
   val largeTypeWord = "LargeType"
+  val smallTypeWord = "SmallType"
 
   datatype Term =
       Universe of int                        (* large types LargeType 0, LargeType 1, ...; checker rejects negative indices *)
+    | SmallUniverse of int                   (* small types SmallType 0, 1, ...: model U_n, a set (#8228) *)
     | TProp                                  (* Universe of propositions *)
     | TSet                                   (* Sort of sets *)
     | TClass                                 (* Sort of classes *)
@@ -77,6 +79,7 @@ struct
   fun termToString (t: Term) : string =
     case t of
       Universe i => largeTypeWord ^ " " ^ Int.toString i
+    | SmallUniverse i => smallTypeWord ^ " " ^ Int.toString i
     | TProp => "Prop"
     | TSet => "Set"
     | TClass => "Class"

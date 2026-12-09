@@ -12,7 +12,7 @@ struct
     | KW_Sum | KW_inl | KW_inr | KW_sum_rec | KW_Tree | KW_leaf | KW_branch | KW_tree_rec
     | KW_List | KW_nil | KW_cons | KW_list_rec
     | KW_transport | KW_nat_rec
-    | KW_Type | KW_Set | KW_Class | KW_Prop | KW_Nat | KW_succ | KW_fst | KW_snd | KW_pair
+    | KW_Type | KW_SmallType | KW_Set | KW_Class | KW_Prop | KW_Nat | KW_succ | KW_fst | KW_snd | KW_pair
     | COLON | EQUALS | DARROW | ARROW | STAR | LPAREN | RPAREN | LBRACE | RBRACE | BAR | COMMA | SEMICOLON
     | IDENT of string
     | INT_LIT of int
@@ -93,6 +93,7 @@ struct
               else if isAlpha c then
                 let val (id, rest) = lexIdent (c :: cs) in
                   if id = DependentSyntax.largeTypeWord then loop rest (KW_Type :: acc) else
+                  if id = DependentSyntax.smallTypeWord then loop rest (KW_SmallType :: acc) else
                   case id of
                     "val" => loop rest (KW_val :: acc)
                   | "fun" => loop rest (KW_fun :: acc)

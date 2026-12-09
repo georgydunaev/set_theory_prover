@@ -44,6 +44,7 @@ struct
         if ty' = TNat andalso numeral value then Numeral
         else case ty' of
           Universe _ => TypeForm
+        | SmallUniverse _ => TypeForm
         | TProp => TypeForm
         | _ =>
           if DependentTypeChecker.sortOf ctx ty = TProp then ProofForm

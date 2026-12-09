@@ -96,6 +96,11 @@ struct
           INT_LIT i =>
             let val (_, rest) = advance ts in (Universe i, rest) end
         | _ => (Universe 0, ts))
+    | KW_SmallType :: ts =>
+        (case peek ts of
+          INT_LIT i =>
+            let val (_, rest) = advance ts in (SmallUniverse i, rest) end
+        | _ => (SmallUniverse 0, ts))
     | KW_Set :: ts => (TSet, ts)
     | KW_Class :: ts => (TClass, ts)
     | KW_Prop :: ts => (TProp, ts)

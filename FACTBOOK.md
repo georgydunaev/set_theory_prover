@@ -310,9 +310,15 @@ Decided by the operator on 2026-12-09: the four meanings are named and kept apar
 
 Some large types are modelled by a class (`Class → Prop`: a subclass predicate), others are not
 (`Class → Class`). This is noted, not a separate sort. `Set`, whose carrier `V_κ` is not a set of
-M, is large, not small. MKTD2 has no small sort yet (#8228); its `LargeType 0` contains `Set` and
-`Nat`. The word `LargeType` is written once, `DependentSyntax.largeTypeWord`
-(`program/dependent_syntax.ML`): the ODL lexer reads it and the printers write it.
+M, is large, not small. MKTD2 has the small sorts as `SmallUniverse n` (#8228,
+`program/dependent_typechecker.ML`, `smallLevelOf`): `SmallType n : SmallType (n+1)`; `Nat`,
+`Prop`, propositions and Π, Σ, Sum, List, Tree, W of small parts are small (defined types unfolded
+first); `Set`, `Class`, `LargeType i` and variables of a large sort are not. A small type is
+accepted where a large sort is expected (U_n ⊆ V_κ), never the other way; `infer Nat` stays
+`LargeType 0`, so every earlier record is unchanged. Tests: slice ao; records `thm_small_identity`,
+`thm_small_identity_by_large`. The words `LargeType` and `SmallType` are written once,
+`DependentSyntax.largeTypeWord` / `smallTypeWord` (`program/dependent_syntax.ML`): the ODL lexer
+reads them and the printers write them.
 
 ## 7. Pairs and equality
 

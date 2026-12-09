@@ -84,6 +84,13 @@ struct
         if i < 0 then raise TypeError "Universe level must be nonnegative"
         else (Universe (i + 1)
               handle Overflow => raise TypeError "Universe successor exceeds integer range")
+    (* [WHY] #8228, FACTBOOK 6a: SmallType n is the n-th Tarski universe U_n of M, a set, so it
+       lies in U_(n+1). It is never inferred to be large; a small type is accepted where a large
+       sort is expected by the one-way subsumption in checkIn (U_n is a subset of V_kappa). *)
+    | SmallUniverse i =>
+        if i < 0 then raise TypeError "Small universe level must be nonnegative"
+        else (SmallUniverse (i + 1)
+              handle Overflow => raise TypeError "Small universe successor exceeds integer range")
     | TProp => Universe 0
     | TSet => Universe 0
     | TClass => Universe 1
@@ -207,14 +214,14 @@ struct
        the union of the stages W_n. *)
     | TW (a, b) =>
         let
-          fun level t = case t of TProp => 0 | Universe n => n
+          fun level t = case t of TProp => 0 | Universe n => n | SmallUniverse _ => 0
                                 | _ => raise TypeError "W: labels are not a type"
           val la = level (sortOfIn signatureCtx ctx a)
           val lb =
             case eval [] (inferIn signatureCtx ctx b) of
               Pi (_, dom, cod) =>
                 if not (conv [] dom a) then raise TypeError "W: the arity family has the wrong domain"
-                else (case cod of TProp => 0 | Universe n => n
+                else (case cod of TProp => 0 | Universe n => n | SmallUniverse _ => 0
                                 | _ => raise TypeError "W: the arity family must land in Type or Prop")
             | _ => raise TypeError "W expects an arity family over its labels"
         in Universe (Int.max (la, lb)) end
@@ -246,7 +253,7 @@ struct
         in eval [] (App (p, target)) end
     | TSum (a, b) =>
         let fun level t = case sortOfIn signatureCtx ctx t of
-                  TProp => 0 | Universe n => n
+                  TProp => 0 | Universe n => n | SmallUniverse _ => 0
                 | _ => raise TypeError "Sum carrier is not a type"
         in Universe (Int.max (level a, level b)) end
     | InL (a, b, x) =>
@@ -349,6 +356,7 @@ struct
           val _ =
             case pSort of
               Pi (_, TNat, Universe _) => ()
+            | Pi (_, TNat, SmallUniverse _) => ()
             | Pi (_, TNat, TProp) => ()
             | _ => raise TypeError ("NatRec expects predicate P : Nat -> Type/Prop, got: " ^ termToString pSort)
           val expectedBase = eval [] (App (p, NatLit 0))
@@ -388,6 +396,7 @@ struct
   and sortOfIn (signatureCtx: Context) (ctx: Context) (a: Term) : Term =
     case eval [] (inferIn signatureCtx ctx a) of
       Universe i => Universe i
+    | SmallUniverse i => SmallUniverse i
     | TProp => TProp
     | s => raise TypeError ("Not a type: " ^ termToString a ^
                             " has type " ^ termToString s ^
@@ -399,7 +408,7 @@ struct
     case eval [] (inferIn signatureCtx ctx motive) of
       Pi (_, domain, codomain) =>
         if conv [] domain expectedDomain then
-          (case codomain of Universe _ => () | TProp => ()
+          (case codomain of Universe _ => () | SmallUniverse _ => () | TProp => ()
            | _ => raise TypeError (name ^ " motive must land in Type or Prop"))
         else raise TypeError (name ^ " motive has the wrong " ^ carrier ^ " domain")
     | _ => raise TypeError (name ^ " expects a family over " ^ carrier ^ "s")
@@ -408,6 +417,63 @@ struct
     case s of
       Universe i => i
     | _ => 0
+
+  (* [WHY] #8228, FACTBOOK 6a: SOME m when the type a is small at level m, i.e. its carrier lies
+     in the Tarski universe U_m. Nat and the truth values lie in U_0; SmallType n lies in U_(n+1);
+     a proposition has at most one element; U_m is closed under Pi, Sigma, Sum, List, Tree and W
+     (mu_m is inaccessible, so regular). Defined types are unfolded first (delta, as conv does).
+     Anything else, in particular Set, Class and variables of a large sort, is not small. *)
+  and smallLevelOf (signatureCtx: Context) (ctx: Context) (a0: Term) : int option =
+    let
+      fun unfold 0 u = u
+        | unfold n u =
+            case lookupDefinition u of
+              SOME v => unfold (n - 1) (eval [] v)
+            | NONE =>
+                (case spine u of
+                   SOME (c, args) =>
+                     (case (args, lookupDefinition (Const c)) of
+                        (_ :: _, SOME v) => unfold (n - 1) (eval [] (List.foldl (fn (x, f) => App (f, x)) v args))
+                      | _ => u)
+                 | NONE => u)
+      val a = unfold 1000 (eval [] a0)
+      fun both (SOME i, SOME j) = SOME (Int.max (i, j))
+        | both _ = NONE
+      fun level t = smallLevelOf signatureCtx ctx t
+      fun binder (x, dom, body) =
+        case level dom of
+          NONE => NONE
+        | SOME i =>
+            let val (x', body') = openBinder ctx x body (freeVars dom)
+            in both (SOME i, smallLevelOf signatureCtx ((x', dom) :: ctx) body') end
+      fun byType () =
+        case eval [] (inferIn signatureCtx ctx a) of
+          SmallUniverse m => SOME m
+        | TProp => SOME 0
+        | _ => NONE
+    in
+      case a of
+        TNat => SOME 0
+      | TProp => SOME 0
+      | SmallUniverse i => if i < 0 then NONE else SOME (i + 1)
+      | Universe _ => NONE
+      | TSet => NONE
+      | TClass => NONE
+      | Pi (x, d, b) => binder (x, d, b)
+      | Sigma (x, d, b) => binder (x, d, b)
+      | TSum (l, r) => both (level l, level r)
+      | TList e => level e
+      | TTree e => level e
+      | TW (l, f) =>
+          (case eval [] f of
+             Lam (x, d, body) => both (level l, binder (x, d, body))
+           | _ =>
+               (case eval [] (inferIn signatureCtx ctx f) of
+                  Pi (_, _, SmallUniverse m) => both (level l, SOME m)
+                | Pi (_, _, TProp) => level l
+                | _ => NONE))
+      | _ => byType ()
+    end
 
   (* Bidirectional checking: check term against expected type *)
   and checkIn (signatureCtx: Context) (ctx: Context) (t: Term) (expectedTy: Term) : unit =
@@ -482,11 +548,23 @@ struct
       | _ =>
           let
             val inferred = inferIn signatureCtx ctx t
+            fun mismatch () =
+              raise TypeError ("Type mismatch:\n  Expected: " ^ termToString expectedNorm ^
+                               "\n  Actual:   " ^ termToString inferred)
+            fun isSort s = case s of Universe _ => true | SmallUniverse _ => true | TProp => true | _ => false
           in
             if conv [] inferred expectedNorm then ()
             else
-              raise TypeError ("Type mismatch:\n  Expected: " ^ termToString expectedNorm ^
-                               "\n  Actual:   " ^ termToString inferred)
+              (* [WHY] #8228: U_m is a subset of U_n for m <= n and of V_kappa, which lies in every
+                 V_lambda_i, so a small type is accepted where a larger small sort or any large
+                 sort is expected. Never the other way: a large type is never small. *)
+              case (eval [] inferred, expectedNorm) of
+                (SmallUniverse _, Universe _) => ()
+              | (s, SmallUniverse n) =>
+                  if n >= 0 andalso isSort s
+                     andalso (case smallLevelOf signatureCtx ctx t of SOME m => m <= n | NONE => false)
+                  then () else mismatch ()
+              | _ => mismatch ()
           end
     end
 
@@ -533,7 +611,7 @@ struct
           val fullBody = List.foldr (fn ((p, pty), acc) => Lam (p, pty, acc)) body params
           val fullTy = infer ctx fullBody
           fun requireSort [] result =
-                (case eval [] result of Universe _ => () | TProp => ()
+                (case eval [] result of Universe _ => () | SmallUniverse _ => () | TProp => ()
                  | _ => raise TypeError "TypeDecl body is not a type")
             | requireSort (_ :: rest) (Pi (_, _, result)) = requireSort rest result
             | requireSort _ _ = raise TypeError "TypeDecl parameter type mismatch"
