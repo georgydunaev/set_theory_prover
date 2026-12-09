@@ -971,46 +971,16 @@ fun raw_kernel_metadata slug =
          "1. Variable identifier name : string; 2. Declared sort : UCol (default Class)",
          "May occur as Binder (at binding site), Bound (in scope), or Free (unbound); note that a Class itself is never free or bound",
          ["def_is_set"])
-    | "parentheses.html" =>
-        ("Syntactic Grouping, Operator Application f(x), and Dunaev Ordered Pair (A, B) Delimiters",
-         "Encloses subformulas, operator argument lists, or ordered pair components",
-         ("No " ^ gEmDash ^ " Structural Grouping & Application Delimiter (and Binary Mixfix Pair Token in (A, B))"),
-         ["def_dunaev_ordered_pair"])
     | "stored-type-brackets.html" =>
         ("TyVariable (name, sort)  [Scheme of Types Stored-Type Brackets [v @ Type], 03_printers.ML]",
          "1. Variable or subterm v; 2. Stored kernel sort Type",
          ("No " ^ gEmDash ^ " Scheme of Types AST Sort-Annotation Delimiter ([v @ Type])"),
          ["axm_prop_weakening"])
-    | "square-brackets.html" =>
-        ("XCtx [...] / Substitution [t/x] / Class List [A, B]  [typetheory.ML / 03_printers.ML]",
-         "Encloses sequent hypothesis lists, class lists, or schematic substitution [t/x]",
-         ("No " ^ gEmDash ^ " Structural List, Context & Substitution Delimiter ([ ... ])"),
-         ["def_class_lists"])
-    | "delimiters-brackets.html" =>
-        ("Disambiguated Kernel Bracket & Punctuation Architecture  [html_common.ML / html_generator.ML]",
-         ("Contextually disambiguates ( ), [ ], { }, |, " ^ gSingleLeftPointingAngleQuotationMark ^ " " ^ gSingleRightPointingAngleQuotationMark ^ ", " ^ gMathLeftAngleBracket ^ " " ^ gMathRightAngleBracket ^ ", " ^ gMathLeftWhiteSquareBracket ^ " " ^ gMathRightWhiteSquareBracket ^ ", " ^ gLeftWhiteCurlyBracket ^ " " ^ gRightWhiteCurlyBracket ^ ", ',', '.', and '/'"),
-         ("Comprehension braces {x | " ^ gMathBoldSmallPhi ^ "} are part of the " ^ gGreekSmallKappa ^ "-binder; other delimiters are structural or mixfix tokens"),
-         ["axm_class_comprehension"])
     | "empty-list-const.html" =>
         ("XCtx [] : Ctx  [Empty Sequent Context in Ctx_p, typetheory.ML]",
          "0-ary constant denoting the empty hypothesis context [] : Ctx (or empty class list)",
          ("No " ^ gEmDash ^ " 0-ary Context / List Constant (Syntactic Signature: Ctx)"),
          ["def_class_lists"])
-    | "comma-delim.html" =>
-        ("Tuple, Sequent & Multi-Argument Separator Token ','  [03_printers.ML]",
-         ("Separates arguments in F(x, y), pair components in (A, B), and sequent components in (" ^ gMathScriptCapW ^ ", " ^ gGreekCapGamma ^ " " ^ gRightTack ^ " " ^ gMathBoldSmallPhi ^ ")"),
-         ("No " ^ gEmDash ^ " Structural Separator Token"),
-         ["def_dunaev_ordered_pair"])
-    | "dot-delim.html" =>
-        ("Binder Matrix Separator '.' and Sort Qualification Dot 'A.Expression'  [03_printers.ML]",
-         ("Separates bound variable from body in " ^ gGreekSmallLamda ^ "x. t / " ^ gGreekSmallIota ^ "x. " ^ gMathBoldSmallPhi ^ " and qualifies syntactic sorts A.Expression"),
-         "Part of Binder / Sort Qualification Syntax",
-         ["axm_meta_instantiation"])
-    | "subst-slash.html" =>
-        (("Schematic Substitution Separator '/' in " ^ gMathBoldSmallPhi ^ "[t/x]  [03_printers.ML]"),
-         "Separates replacement term t from target variable x in substitution notation [t/x]",
-         ("No " ^ gEmDash ^ " Substitution Notation Separator"),
-         ["axm_meta_instantiation"])
     | "func-arrow.html" =>
         ("TArrow (A, B) / Pi (\"_\", A, B)  [in dependent_syntax.ML (MKTD2-system)]",
          "1. Domain type A : Type; 2. Codomain type B : Type",

@@ -51,9 +51,10 @@ GROUPS = {
     "universal-class-const": "V", "omega-const": "ω", "on-const": "On",
     "power-op": "𝒫", "emptyset-const": "∅", "bigunion-op": "⋃",
     "card-leq-pred": "≼", "card-lt-pred": "< ≺", "card-op": "|",
-    "empty-list-const": "[]", "square-brackets": "[ ]", "parentheses": "( )",
-    "quotation": "‹ ›", "antiquotation": "⟦ ⟧", "comma-delim": ",",
-    "typing-colon": ":", "dot-delim": ".", "subst-slash": "/",
+    # punctuation (comma, dot, parentheses, list brackets) belongs to no symbol (2026-12-09)
+    "empty-list-const": "[]",
+    "quotation": "‹ ›", "antiquotation": "⟦ ⟧",
+    "typing-colon": ":",
     "rule-inference": "⇒ and", "context-operations": "++ ; minus",
 }
 ROLES = {word: role for role, words in GROUPS.items() for word in words.split()}

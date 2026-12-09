@@ -28,9 +28,13 @@ in
   val _ = check "EmptySet definition"
     (case lookup "EmptySet" of SOME {definition = SOME th, ...} => #name th = "def_empty_set" | _ => false)
   val _ = check "Nat default page" (declarationPage "Nat" = symbolPage "Nat")
+  (* 2026-12-09: punctuation has no page of its own; the brackets of [A, B] link to the
+     declaration page of the pair (nbg_html_generator.ML) *)
   val _ = check "Bracket notation"
-    (List.exists (fn n => #href n = symbolPage "square-brackets" andalso #target n = SOME "DOPair")
-       (#notation index) andalso declarationPage "DOPair" = symbolPage "opair-op")
+    (not (List.exists (fn n => List.exists (fn p => #href n = symbolPage p)
+                         ["square-brackets", "delimiters-brackets", "comma-delim", "dot-delim", "parentheses"])
+            (#notation index))
+     andalso declarationPage "DOPair" = symbolPage "opair-op")
   val _ = check "Extensionality shares its checked record"
     (case lookup "axm_extensionality" of
        SOME {kind = RecordedAxiom, href, ...} => href = recordPage "axm_extensionality"

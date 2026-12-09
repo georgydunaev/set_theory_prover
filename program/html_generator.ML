@@ -604,14 +604,17 @@ fun square_kind_meta SquareStoredType =
        "[",
        "Right stored-type annotation bracket [ ... @ ... ] (TyVariable / Stored AST Type)",
        "]")
+  (* [WHY] 2026-12-09 (operator: punctuation pages were "ridiculous"): a bracket links to the
+     construct it belongs to (substitution, relational image, stored type); the brackets of a
+     list carry no meaning of their own and are plain text (empty href). *)
   | square_kind_meta SquareSubst =
-      ("symbols/square-brackets.html",
+      ("symbols/implicit-substitution.html",
        "Left substitution bracket [t/x]",
        "[",
        "Right substitution bracket [t/x]",
        "]")
   | square_kind_meta SquareList =
-      ("symbols/square-brackets.html",
+      ("",
        "Left context / judgment list bracket [",
        "[",
        "Right context / judgment list bracket ]",
@@ -623,7 +626,7 @@ fun square_kind_meta SquareStoredType =
        "Right relational image bracket f[A] (MKTD1 head: CpSymbol \"Image\")",
        "]")
   | square_kind_meta SquareDelim =
-      ("symbols/square-brackets.html",
+      ("",
        "Left square bracket [",
        "[",
        "Right square bracket ]",
@@ -710,7 +713,9 @@ fun linkify_unicode_html_base base_href s =
           else j
         end
 
-    fun wrap_link href title txt =
+    (* [WHY] an empty href is punctuation that belongs to no symbol: plain text (2026-12-09) *)
+    fun wrap_link "" _ txt = txt
+      | wrap_link href title txt =
       htAA [htAttr "href" (resolve_sym_href base_href href), htAttr "class" "sym-link", htAttr "title" (str_replace ">" "&gt;" (str_replace "\"" "&quot;" title))] txt
 
     fun update_span_stack tag stack =
@@ -1117,7 +1122,8 @@ fun linkify_ansii_html_base base_href s =
           else j
         end
 
-    fun wrap_link href title txt =
+    fun wrap_link "" _ txt = html_escape txt
+      | wrap_link href title txt =
       htAA [htAttr "href" (resolve_sym_href base_href href), htAttr "class" "sym-link", htAttr "title" (str_replace ">" "&gt;" (str_replace "\"" "&quot;" title))] (html_escape txt)
 
     fun update_span_stack tag stack =
@@ -1375,7 +1381,8 @@ fun to_latex_linked_base base_href raw_s =
           if Char.isAlphaNum c orelse c = #"_" then read_ident (j + 1)
           else j
         end
-    fun wrap_href _ href ltx =
+    fun wrap_href _ "" ltx = ltx
+      | wrap_href _ href ltx =
       let val url = resolve_sym_href base_href href
       in
         "\\href{" ^ url ^ "}{" ^ ltx ^ "} "

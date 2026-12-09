@@ -7,7 +7,6 @@
 (* Uses shared HTML/text escaping and file I/O helpers from html_common.ML.  *)
 (* ========================================================================= *)
 
-
 (* [WHY] Symbol kinds and signatures used by many rows below; one definition each, so the
    wording cannot drift between symbols (#8097 clarity audit 2026-11-28). *)
 val kind_unary_pred = "Predicate Symbol (Unary Class Predicate)";
@@ -330,10 +329,6 @@ val personal_symbol_pages : (string * string * string * string * string * string
      htCode "((fun (x:A). x) a)" ^ " reduces to a."),
    "(f a)", [("lambda-binder.html","Lambda abstraction")]),
 
-  ("parentheses.html", "( )", "( )", "Parentheses", "Notation", "",
-   "Parentheses group an expression and delimit arguments.",
-   htP ("P(a) applies a named predicate to a. For a class relation F, F(a) denotes its value at a. The comma in (a,b) forms an ordered class pair."), "", [("opair-op.html", "Ordered class pair"), ("valof-op.html", "Value at an argument")]),
-
   ("stored-type-brackets.html",
    "[ ... @ ... ]",
    "[ \\dots @ \\dots ]",
@@ -344,28 +339,9 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (htP ("The annotation answers the question " ^ gLeftDoubleQuotationMark ^ "what kind of piece of syntax is written here?" ^ gRightDoubleQuotationMark ^ ". The typing colon answers a different question, " ^ gLeftDoubleQuotationMark ^ "what does this letter stand for?" ^ gRightDoubleQuotationMark ^ ", one metalevel lower:") ^ htUl (htLi (htCode ("(X : Class)") ^ " in the " ^ htEm "Judgements" ^ " row: X stands for a class. " ^ htCode ("[X @ Class.Expression]") ^ " in the scheme: the written X is a class expression.") ^ htLi (htCode ("(" ^ gMathBoldSmallAlpha ^ " : Fm)") ^ ": " ^ gMathBoldSmallAlpha ^ " stands for a formula. " ^ htCode ("[" ^ gMathBoldSmallAlpha ^ " @ Fm.Expression]") ^ ": the written " ^ gMathBoldSmallAlpha ^ " is an expression whose value is a formula, and " ^ htCode (gMathLeftWhiteSquareBracket ^ gMathBoldSmallAlpha ^ gMathRightWhiteSquareBracket) ^ " turns it into that formula (antiquotation lowers the metalevel by one).")) ^ htP ("The square brackets here are not the substitution brackets " ^ htCode (gMathBoldSmallPhi ^ "[t/x]") ^ " (" ^ htAA [htAttr "href" "square-brackets.html"] ("square brackets") ^ ") and not the image " ^ htCode "f[A]" ^ " (" ^ htAA [htAttr "href" "image-op.html"] "image" ^ "). The annotation is produced by the printer of " ^ htCode "program/newchecker/03_printers.ML" ^ " when it shows types; the kernel stores the same information in the type of each expression.")),
    ("[z @ Class.Expression] " ^ gElementOf ^ " [X @ Class.Expression]"),
    [("typing-colon.html", "Typing Colon (x : A)"),
-    ("square-brackets.html", "Structural Square Brackets [ ]"),
     ("image-op.html", "Relational Image Brackets f[A]"),
     ("fm-sort.html", "Formula Sort Fm"),
     ("antiquotation.html", "Antiquotation")]),
-  ("square-brackets.html",
-   "[ ]",
-   "[ \\dots ]",
-   "Structural Square Brackets &amp; List Delimiters [ ]",
-   "Delimiters &amp; Structural Punctuation",
-   "Syntactic Delimiter Token",
-   ("Structural square brackets used for context lists " ^ htCode ("[A, B]") ^ ", empty context constant " ^ htCode "[]" ^ " (see " ^ htAA [htAttr "href" "empty-list-const.html"] (htCode "empty-list-const.html") ^ "), substitution notation " ^ htCode (gMathBoldSmallPhi ^ "[x/t]") ^ ", and syntactic grouping in " ^ htStrong "MKTD1-system" ^ "."),
-   htP (htStrong ("Roles of Structural Square Brackets in Obelisk:")) ^ htUl ((htLiOpen ^ htStrong ("Context &amp; Class Lists") ^ ": Encloses lists of assumption formulas in sequent judgments " ^ htCode ("(" ^ gMathSansSerifItalicCapW ^ ", [" ^ gMathBoldSmallAlpha ^ ", " ^ gMathBoldSmallBeta ^ "] " ^ gRightTack ^ " " ^ gMathBoldSmallGamma ^ ")") ^ " and finite Dunaev class lists (Entry ") ^ ref_entry "def_class_lists" ^ ")." ^ htLiClose ^ (htLi (htStrong ("Substitution Notation") ^ ": Denotes capture-avoiding syntactic replacement " ^ htCode (gMathBoldSmallPhi ^ "[x/t]") ^ " (see " ^ htAA [htAttr "href" "implicit-substitution.html"] (htCode "implicit-substitution.html") ^ " and " ^ htAA [htAttr "href" "subst-slash.html"] (htCode "subst-slash.html") ^ ").")) ^ htLi (htStrong ("Syntax Decoupling Note") ^ ": In Obelisk, " ^ htCode "[" ^ " and " ^ htCode "]" ^ " have distinct semantic roles. Stored-type AST annotations use " ^ htAA [htAttr "href" "stored-type-brackets.html"] (htCode "stored-type-brackets.html") ^ ", relational images use " ^ htAA [htAttr "href" "image-op.html"] (htCode "image-op.html") ^ ", and empty lists use " ^ htAA [htAttr "href" "empty-list-const.html"] (htCode "empty-list-const.html") ^ ".")),
-   (gMathBoldSmallPhi ^ "[x/t]"),
-   [("stored-type-brackets.html", "Stored-Type AST Brackets [ @ ]"),
-    ("empty-list-const.html", "Empty List Constant []"),
-    ("subst-slash.html", "Substitution Slash /"),
-    ("image-op.html", "Relational Image Brackets f[A]"),
-    ("delimiters-brackets.html", "Delimiters &amp; Brackets Index")]),
-
-  ("delimiters-brackets.html", "Delimiters", "Delimiters", "Delimiters and brackets", "Notation", "",
-   "The enclosing construction determines how a delimiter is read.",
-   htP ("Parentheses group expressions, square brackets delimit lists, and braces occur in class comprehension."), "", [("parentheses.html", "Parentheses"), ("square-brackets.html", "Square brackets"), ("class-comprehension.html", "Class comprehension")]),
 
   ("variables.html", "x", "x", "Variables", "Notation", "",
    "In x : Class the variable x ranges over classes.",
@@ -933,24 +909,6 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("(" ^ gMathSansSerifItalicCapF ^ ", [] " ^ gRightTack ^ " " ^ gMathBoldSmallPsi ^ ") " ^ gRightwardsArrow ^ " " ^ gMathLeftWhiteSquareBracket ^ gMathBoldSmallPsi ^ gMathRightWhiteSquareBracket),
    [rel_entry "rul_soundness_of_full_theory", rel_entry "def_class_lists", ("ctx-sort.html", "Context Sort Ctx")]),
 
-  ("comma-delim.html", ",", ",", "Tuple, Argument, Context &amp; Quantifier Separator Comma (,)", "Structural Delimiter", "Syntactic Separator Token",
-   ("Separates arguments in functional/predicate applications " ^ htCode ("FFI(t, x, " ^ gMathBoldSmallPhi ^ ")") ^ ", components in Dunaev ordered pairs " ^ htCode ("(A, B)") ^ ", and sequent components " ^ htCode ("(" ^ gMathSansSerifItalicCapW ^ ", " ^ gGreekCapGamma ^ " " ^ gRightTack ^ " " ^ gMathBoldSmallPhi ^ ")") ^ "."),
-   (htP (htStrong ("Role in Kernel Syntax:") ^ " Structural separator token in tuples, pairs, lists, and multi-argument operators.")),
-   "(A, B) = [A, B]",
-   [rel_entry "def_dunaev_ordered_pair", ("opair-op.html", "Dunaev Ordered Pair (A, B)"), ("parentheses.html", "Grouping Parentheses ( )")]),
-
-  ("dot-delim.html", ".", ".", "Binder Scope &amp; Sort Projection Dot (.)", "Structural Delimiter", "Binder Body Separator / Sort Qualification Dot",
-   ("Separates the bound variable from the body in descriptor/lambda binders (" ^ htCode (gGreekSmallIota ^ "x. " ^ gMathBoldSmallPhi) ^ ", " ^ htCode (gGreekSmallEpsilon ^ "x. " ^ gMathBoldSmallPhi) ^ ", " ^ htCode (gGreekSmallLamda ^ "x. t") ^ ") and qualifies syntactic expression sorts (" ^ htCode "Class.Expression" ^ ", " ^ htCode "Fm.Expression" ^ ")."),
-   (htP (htStrong ("Role in Kernel Syntax:") ^ " Used both as a binder matrix delimiter and as the sort-projection dot in " ^ htCode "A.Expression" ^ ".")),
-   ("(" ^ gGreekSmallLamda ^ "x. t)(x) = t"),
-   [("iota-binder.html", ("Definite Description " ^ gGreekSmallIota)), ("eps-binder.html", ("Hilbert Choice " ^ gGreekSmallEpsilon)), ("expression-sort.html", "Expression Sort .Expression")]),
-
-  ("subst-slash.html", "/", "/", "Syntactic Substitution Slash (/)", "Structural Delimiter (Substitution Notation)", "(Term / Variable) Substitution Separator",
-   ("Separates the replacement term from the target variable in substitution notation " ^ htCode (gMathBoldSmallPhi ^ "[t/x]") ^ "."),
-   (htP (htStrong ("Role in Kernel Syntax:") ^ " Appears in schematic substitution notation " ^ htCode "[t/x]" ^ " alongside explicit " ^ htCode ("let x = t in " ^ gMathBoldSmallPhi) ^ " bindings.")),
-   (gMathBoldSmallPhi ^ "[t/x]"),
-   [("let-binder.html", "Explicit Substitution let..in"), ("ffi-pred.html", "Free-For-Instantiation Guard FFI")]),
-
   ("model-const.html", "Model", "\\mathsf{Model}", "Inner Set Model Constant (Model)", "Metatheory Notation (book; not a symbol of the MKTD1 or MKTD2 language)", "Class",
    "Constant denoting a set model of the base theory constructed in metatheoretic consistency and reflection theorems.",
    (htP (htStrong "Semantics:" ^ " Used in metatheoretic reflection and consistency entries.")),
@@ -1265,7 +1223,6 @@ fun symbol_formation_rule_info slug =
 val _ = SymbolOntologyRegistry.verify_symbol_ontology_consistency
   (List.filter SymbolOntologyRegistry.has_documented_projection (List.map #1 personal_symbol_pages));
 
-
 fun formation_rule_metalevel_badge form_id =
   if form_id = "FormDependentBinder" orelse form_id = "FormTypeConstructor" orelse form_id = "FormEval" then
     (htSpanA [htAttr "style" "color: #c084fc; font-weight: 600;"] ("Typing rule (judgements t : A), not grammar of the MKTD1 language"))
@@ -1384,8 +1341,6 @@ fun theory_choices prefix slug =
   String.concatWith " &middot; " (List.map (fn sys =>
     htAA [htAttr "href" (prefix ^ theory_slug sys slug)] (system_text sys)) [InMKTD1, InMKTD2]);
 
-
-
 fun render_personal_symbols_index sys =
   let
     val personal_symbol_pages = List.filter (fn (slug,_,_,_,_,_,_,_,_,_) =>
@@ -1415,7 +1370,6 @@ fun render_personal_symbols_index sys =
   in
     hdr ^ body ^ html_footer_sub
   end;
-
 
 fun generate_all_personal_symbol_pages () =
   let
