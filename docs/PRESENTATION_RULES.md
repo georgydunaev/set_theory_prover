@@ -12,7 +12,7 @@ Use MKTD1 or MKTD2 in prose, labels, and metadata. Write “MKTD1 and MKTD2” w
 
 ## Publication URLs
 
-Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Add compatibility only on explicit request.
+Give each published resource one canonical URL, and update callers when it moves. A renamed entry keeps its former names as links: the HTML generator writes an anchor and a redirect page for each former name (operator, 2026-11-28 and 2026-12-05; `docs/decisions.txt`, entry-names). Files that only other sources read, such as the LaTeX statement files `latex/<name>.tex`, are written under the current name only, so a rename leaves no stale copies (#8208).
 
 ## Generation
 

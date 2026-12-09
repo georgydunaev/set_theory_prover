@@ -2042,7 +2042,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
 (* [WHY] An entry name is lowercase snake_case starting with the prefix of its kind: axm_ axiom,
    def_ definition, thm_ theorem, rul_ inference rule, stm_ statement without a kernel rule
    (EntryProofs.check_all enforces it; operator 2026-12-05, until then KindCamelCase).
-   The registry records former names for lookup. Published entries use their current names. The first 16 pairs are the names changed on 2026-11-28 (and two former
+   Former names stay valid links: the HTML generator writes every former name as an extra anchor
+   and a redirect page of its entry; LaTeX statement files are written under the current name
+   only (#8208). The first 16 pairs are the names changed on 2026-11-28 (and two former
    duplicate registry names); the rest are the CamelCase names used until 2026-12-05. *)
 val former_entry_names : (string * string) list = [
   ("DefSimpleConditional", "thm_simple_conditional"),
