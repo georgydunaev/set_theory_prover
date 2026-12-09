@@ -251,6 +251,23 @@ thm_pigraph_value
 thm_pigraph_sub_pimodel
 thm_pigraph_ext
 
+= Data types from W {WData}
+Unit
+Tt
+Empty
+EmptyElim
+Bool
+NatArity
+NatW
+ZeroW
+SuccW
+IsZeroW
+PredW
+thm_unit_eta
+thm_natw_zero_not_succ
+thm_natw_succ_inj
+thm_natw_induction
+
 = Metatheory
 thm_model_stratification_trans
 thm_reduced_var_subst_hit_and_miss

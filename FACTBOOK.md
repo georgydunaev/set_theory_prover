@@ -405,9 +405,16 @@ children indexed by `b x`; `sup a b x s` builds a node, `wrec a b p e t` is its 
 recursor, with the computation rule `wrec … (sup x s) ≡ e x s (λy. wrec … (s y))`
 (`program/dependent_eval.ML`). The rules are those of foundations, `130_classes_as_types.tex`
 ("Rules of W-types and M-types"), and the set model is the union of the stages W_n. Empty, Bool
-and Nat built from W are tested in `tests/sml_slices/slice_ak_mktd2_w_types.ML`. The plan (operator
-2026-12-09) is to define Nat, List and Tree by W and retire their primitive formers; their
-induction principles need `pst_funext`.
+and Nat built from W are tested in `tests/sml_slices/slice_ak_mktd2_w_types.ML`.
+
+The library defines data constants by `DefTerm (c, type, body)` (closed, checked against the
+type, declared in the context, unfolded by conversion): `Unit` := Sum True False with `Tt`,
+`Empty` := W Unit (λ_. Unit) with `EmptyElim`, `Bool` := Sum Unit Unit, and `NatW` := W Bool
+NatArity with `ZeroW`, `SuccW`, `IsZeroW`, `PredW` (`program/dependent_eval.ML`,
+`wDefinitions`). Proved records: `thm_natw_zero_not_succ` and `thm_natw_succ_inj` (no
+postulate), `thm_unit_eta` (proof irrelevance) and `thm_natw_induction` (also funext: the
+gap between W-types and inductive types in intensional type theory). Still planned (operator
+2026-12-09): List and Tree by W, and retiring the primitive Nat, List and Tree formers.
 
 ## 12. Executable bootstrap boundary
 

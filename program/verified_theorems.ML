@@ -263,7 +263,10 @@ struct
     ("axm_pair_set", Forall "A" TClass (Forall "B" TClass (Impl (And (IsSet (Var "A")) (IsSet (Var "B"))) (IsSet (UPair (Var "A") (Var "B")))))),
     ("axm_union_set", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (App (Const "Union", Var "x"))))),
     ("axm_tarski_universes", Forall "X" TClass (Impl (IsSet (Var "X")) (Exists "U" TClass (And (App (Const "Universe", Var "U")) (In (Var "X") (Var "U"))))))
-  ]
+  ] @
+  (* the defined data constants (DefTerm, #8226) are declared with their types; their bodies are
+     checked against these types at load time *)
+  List.mapPartial (fn DependentEval.DefTerm (c, ty, _) => SOME (c, ty) | _ => NONE) DependentEval.definitionTable
 
   (* Structure of a Theorem with Statement and Proof Program *)
   type TheoremRecord = {
@@ -4854,6 +4857,112 @@ struct
     }
   end
 
+  (* [WHY] #8226: the Peano laws and induction for the W-encoded natural numbers NatW
+     (DependentEval.wDefinitions). zero <> succ and succ injective use no postulate: IsZeroW and
+     PredW compute. Induction needs pst_funext (a node is sup(x, s) for every family s) and
+     pst_proof_irrelevance (the label tt is the only element of Unit); this is the known gap
+     between W-types and inductive types in intensional type theory (Dybjer 1997). *)
+  local
+    val unitT = Const "Unit"
+    val boolT = Const "Bool"
+    val emptyT = Const "Empty"
+    val natT = Const "NatW"
+    val arity = Const "NatArity"
+    val tt = Const "Tt"
+    val zero = Const "ZeroW"
+    fun succ n = App (Const "SuccW", n)
+    fun apps f xs = List.foldl (fn (x, acc) => App (acc, x)) f xs
+    val trueT = Pi ("w_P", TProp, Pi ("_", Var "w_P", Var "w_P"))
+    val falseT = Pi ("w_P", TProp, Var "w_P")
+    val trueI = Lam ("w_P", TProp, Lam ("w_h", Var "w_P", Var "w_h"))
+    fun kTy lab cod = Pi ("w_y", App (arity, lab), cod)
+    val n = Var "n"
+    val m = Var "m"
+    val unitEtaTy = Pi ("u", unitT, Id (unitT, tt, Var "u"))
+    val unitEta =
+      Lam ("u", unitT, SumRec (Const "True", Const "False", Lam ("w_u2", unitT, Id (unitT, tt, Var "w_u2")),
+        Lam ("w_p", Const "True",
+          Transport (Const "True", Lam ("w_p2", Const "True", Id (unitT, tt, InL (Const "True", Const "False", Var "w_p2"))),
+                     trueI, Var "w_p", apps (Const "pst_proof_irrelevance") [Const "True", trueI, Var "w_p"], Refl tt)),
+        Lam ("w_q", falseT, App (Var "w_q", Id (unitT, tt, InR (Const "True", Const "False", Var "w_q")))),
+        Var "u"))
+    fun eta u = App (unitEta, u)
+    fun funext (a, f, g, h) = apps (Const "pst_funext") [a, Lam ("w_fx", a, natT), f, g, h]
+    val P = Var "P"
+    fun Pof t = App (P, t)
+    val sucTy = Pi ("n", natT, Pi ("_", Pof n, Pof (succ n)))
+    fun node lab s = Sup (boolT, arity, lab, s)
+    fun inl u = InL (unitT, unitT, u)
+    fun inr u = InR (unitT, unitT, u)
+    fun kOf lab = Pi ("w_y", App (arity, lab), Pof (App (Var "s", Var "w_y")))
+    fun motiveFor x2 = Pi ("s", kTy x2 natT, Pi ("k", kOf x2, Pof (node x2 (Var "s"))))
+    val z0 = Lam ("w_e", emptyT, apps (Const "EmptyElim") [natT, Var "w_e"])
+    val zeroCase =
+      Lam ("u", unitT, Lam ("s", kTy (inl (Var "u")) natT, Lam ("k", kOf (inl (Var "u")),
+        let
+          (* ex falso into a proposition: EmptyElim targets Type 0, and Prop is not in Type 0 *)
+          val goal = Id (natT, App (z0, Var "w_e"), App (Var "s", Var "w_e"))
+          val pointwise = Lam ("w_e", emptyT,
+                            WRec (unitT, Lam ("w_u", unitT, unitT), Lam ("w_e2", emptyT, goal),
+                                  Lam ("w_ax", unitT, Lam ("w_as", Pi ("w_ay", unitT, emptyT),
+                                    Lam ("w_ak", Pi ("w_ay", unitT, goal), App (Var "w_ak", tt)))), Var "w_e"))
+          val toS = Transport (Pi ("_", emptyT, natT),
+                      Lam ("w_f", Pi ("_", emptyT, natT), Id (natT, zero, node (inl tt) (Var "w_f"))),
+                      z0, Var "s", funext (emptyT, z0, Var "s", pointwise), Refl zero)
+          val toU = Transport (unitT, Lam ("w_u3", unitT, Id (natT, zero, node (inl (Var "w_u3")) (Var "s"))),
+                      tt, Var "u", eta (Var "u"), toS)
+        in Transport (natT, P, zero, node (inl (Var "u")) (Var "s"), toU, Var "pz") end)))
+    val succCase =
+      Lam ("u", unitT, Lam ("s", kTy (inr (Var "u")) natT, Lam ("k", kOf (inr (Var "u")),
+        let
+          val st = App (Var "s", tt)
+          val const = Lam ("w_y", unitT, st)
+          val pointwise = Lam ("w_y", unitT,
+                            Transport (unitT, Lam ("w_y2", unitT, Id (natT, st, App (Var "s", Var "w_y2"))),
+                                       tt, Var "w_y", eta (Var "w_y"), Refl st))
+          val toS = Transport (Pi ("_", unitT, natT),
+                      Lam ("w_f", Pi ("_", unitT, natT), Id (natT, succ st, node (inr tt) (Var "w_f"))),
+                      const, Var "s", funext (unitT, const, Var "s", pointwise), Refl (succ st))
+          val toU = Transport (unitT, Lam ("w_u3", unitT, Id (natT, succ st, node (inr (Var "w_u3")) (Var "s"))),
+                      tt, Var "u", eta (Var "u"), toS)
+        in Transport (natT, P, succ st, node (inr (Var "u")) (Var "s"), toU, apps (Var "ps") [st, App (Var "k", tt)]) end)))
+  in
+    (* 300. every element of Unit is tt *)
+    val thm_300_unit_eta : TheoremRecord = {
+      id = 300, name = "thm_unit_eta", statement = unitEtaTy, proofProgram = unitEta
+    }
+    (* 301. Peano: 0 is not a successor, for NatW; IsZeroW computes, no postulate *)
+    val thm_301_natw_zero_not_succ : TheoremRecord = {
+      id = 301, name = "thm_natw_zero_not_succ",
+      statement = Pi ("n", natT, Pi ("h", Id (natT, succ n, zero), Const "False")),
+      proofProgram =
+        Lam ("n", natT, Lam ("h", Id (natT, succ n, zero),
+          App (Transport (natT, Lam ("w_q", natT, Pi ("_", App (Const "IsZeroW", Var "w_q"), App (Const "IsZeroW", succ n))),
+                          succ n, zero, Var "h", Lam ("w_z", App (Const "IsZeroW", succ n), Var "w_z")),
+               trueI)))
+    }
+    (* 302. Peano: the successor of NatW is injective; PredW computes, no postulate *)
+    val thm_302_natw_succ_inj : TheoremRecord = {
+      id = 302, name = "thm_natw_succ_inj",
+      statement = Pi ("n", natT, Pi ("m", natT, Pi ("h", Id (natT, succ n, succ m), Id (natT, n, m)))),
+      proofProgram =
+        Lam ("n", natT, Lam ("m", natT, Lam ("h", Id (natT, succ n, succ m),
+          Transport (natT, Lam ("w_q", natT, Id (natT, n, App (Const "PredW", Var "w_q"))), succ n, succ m, Var "h", Refl n))))
+    }
+    (* 303. induction on NatW into Prop, from wrec, pst_funext and pst_proof_irrelevance *)
+    val thm_303_natw_induction : TheoremRecord = {
+      id = 303, name = "thm_natw_induction",
+      statement = Pi ("P", Pi ("_", natT, TProp), Pi ("pz", Pof zero, Pi ("ps", sucTy, Pi ("n", natT, Pof n)))),
+      proofProgram =
+        Lam ("P", Pi ("_", natT, TProp), Lam ("pz", Pof zero, Lam ("ps", sucTy, Lam ("n", natT,
+          WRec (boolT, arity, P,
+            Lam ("x", boolT, Lam ("s", kTy (Var "x") natT, Lam ("k", kOf (Var "x"),
+              apps (SumRec (unitT, unitT, Lam ("w_x2", boolT, motiveFor (Var "w_x2")), zeroCase, succCase, Var "x"))
+                   [Var "s", Var "k"]))),
+            n)))))
+    }
+  end
+
   local
     val u = Var "U"
     fun pred name = App (Const name, u)
@@ -5073,6 +5182,10 @@ struct
     thm_246_pigraph_ext,
     thm_247_dunaev_pr1_derived,
     thm_248_dunaev_pr2_derived,
+    thm_300_unit_eta,
+    thm_301_natw_zero_not_succ,
+    thm_302_natw_succ_inj,
+    thm_303_natw_induction,
     def_class_universe,
     def_universe
   ]
@@ -5713,11 +5826,14 @@ struct
           | DependentEval.DefClass (_, b) => (b, [])
           | DependentEval.DefOperator (_, n, b) => (b, classes (params n))
           | DependentEval.DefType (_, tys, b) => (b, ListPair.zip (params (List.length tys), tys))
+          | DependentEval.DefTerm (_, _, b) => (b, [])
         val ctx = pctx @ globalTheoremContext
       in
         (case d of
            DependentEval.DefClass (_, b) =>
              (check ctx b TClass handle TypeError m => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": " ^ m))
+         | DependentEval.DefTerm (_, ty, b) =>
+             (check ctx b ty handle TypeError m => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": " ^ m))
          | DependentEval.DefOperator (_, _, b) =>
              (check ctx b TClass handle TypeError m => raise Fail ("definition " ^ DependentEval.definitionName d ^ ": " ^ m))
          | _ =>

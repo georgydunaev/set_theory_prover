@@ -636,6 +636,61 @@ struct
     | DefOperator of string * int * Term            (* c %1 ... %n == body, a class term (M1) *)
     | DefType of string * Term list * Term          (* c %1 ... %n == body, a proposition;
                                                        parameters of the listed types *)
+    | DefTerm of string * Term * Term               (* c == body, a closed term of the given
+                                                       type (data types built from W, #8226) *)
+
+
+  (* [WHY] #8226 (operator 2026-12-09: "define some types via a W-type, which definitely has a
+     model"): data types defined from W, Sum and the propositions True and False. Unit lives in
+     Type 0 (Sum of two propositions); its only element is tt up to pst_proof_irrelevance. Empty
+     is W over Unit with one child per node, so it has no well-founded element, and wrec gives
+     ex falso into every type. Nat has the labels Bool = Unit + Unit: inl is zero (children
+     indexed by Empty), inr is succ (one child). Binder names are prefixed so that a term put
+     into a body (absurd's target) cannot be captured. *)
+  local
+    val unitT = Const "Unit"
+    val emptyT = Const "Empty"
+    val boolT = Const "Bool"
+    val natT = Const "NatW"
+    val arity = Const "NatArity"
+    val trueI = Lam ("w_P", TProp, Lam ("w_h", Var "w_P", Var "w_h"))
+    fun kTy lab cod = Pi ("w_y", App (arity, lab), cod)
+    fun absurd target e =
+      WRec (unitT, Lam ("w_u", unitT, unitT), Lam ("w_e", emptyT, target),
+            Lam ("w_ax", unitT, Lam ("w_as", Pi ("w_ay", unitT, emptyT),
+              Lam ("w_ak", Pi ("w_ay", unitT, target), App (Var "w_ak", Const "Tt")))), e)
+    fun natCase motive zeroBranch succBranch x =
+      SumRec (unitT, unitT, Lam ("w_b", boolT, motive), zeroBranch, succBranch, x)
+  in
+    val wDefinitions = [
+      DefTerm ("Unit", Universe 0, TSum (Const "True", Const "False")),
+      DefTerm ("Tt", unitT, InL (Const "True", Const "False", trueI)),
+      DefTerm ("Empty", Universe 0, TW (unitT, Lam ("w_u", unitT, unitT))),
+      DefTerm ("EmptyElim", Pi ("w_A", Universe 0, Pi ("w_e", emptyT, Var "w_A")),
+               Lam ("w_A", Universe 0, Lam ("w_e", emptyT, absurd (Var "w_A") (Var "w_e")))),
+      DefTerm ("Bool", Universe 0, TSum (unitT, unitT)),
+      DefTerm ("NatArity", Pi ("w_b", boolT, Universe 0),
+               Lam ("w_b", boolT, natCase (Universe 0) (Lam ("w_l", unitT, emptyT)) (Lam ("w_r", unitT, unitT)) (Var "w_b"))),
+      DefTerm ("NatW", Universe 0, TW (boolT, arity)),
+      DefTerm ("ZeroW", natT, Sup (boolT, arity, InL (unitT, unitT, Const "Tt"),
+                                   Lam ("w_e", emptyT, absurd natT (Var "w_e")))),
+      DefTerm ("SuccW", Pi ("w_n", natT, natT),
+               Lam ("w_n", natT, Sup (boolT, arity, InR (unitT, unitT, Const "Tt"), Lam ("w_u", unitT, Var "w_n")))),
+      DefTerm ("IsZeroW", Pi ("w_n", natT, TProp),
+               Lam ("w_n", natT, WRec (boolT, arity, Lam ("w_m", natT, TProp),
+                 Lam ("w_x", boolT, Lam ("w_s", kTy (Var "w_x") natT, Lam ("w_k", kTy (Var "w_x") TProp,
+                   natCase TProp (Lam ("w_l", unitT, Const "True")) (Lam ("w_r", unitT, Const "False")) (Var "w_x")))),
+                 Var "w_n"))),
+      DefTerm ("PredW", Pi ("w_n", natT, natT),
+               Lam ("w_n", natT, WRec (boolT, arity, Lam ("w_m", natT, natT),
+                 Lam ("w_x", boolT, Lam ("w_s", kTy (Var "w_x") natT, Lam ("w_k", kTy (Var "w_x") natT,
+                   App (SumRec (unitT, unitT, Lam ("w_x2", boolT, Pi ("w_s2", kTy (Var "w_x2") natT, natT)),
+                                Lam ("w_l", unitT, Lam ("w_s3", kTy (InL (unitT, unitT, Var "w_l")) natT, Const "ZeroW")),
+                                Lam ("w_r", unitT, Lam ("w_s4", kTy (InR (unitT, unitT, Var "w_r")) natT, App (Var "w_s4", Const "Tt"))),
+                                Var "w_x"), Var "w_s")))),
+                 Var "w_n")))
+    ]
+  end
 
   local
     fun v i = Var ("%" ^ Int.toString i)
@@ -791,7 +846,7 @@ struct
       DefMemberTyped ("Kappa", [Pi ("_", TClass, TProp)], andP (App (Const "Set", m), App (v 1, m))),
       DefMember ("SubstVar", 3, orP (andP (Id (TClass, v 3, v 2), inT m (v 1)),
                                      andP (impl (Id (TClass, v 3, v 2), Const "False"), inT m (v 3))))
-    ]
+    ] @ wDefinitions
   end
 
   fun definitionName (DefPred (c, _, _)) = c
@@ -799,6 +854,7 @@ struct
     | definitionName (DefPairMember (c, _, _)) = "InPair_" ^ c
     | definitionName (DefMemberTyped (c, _, _)) = "In_" ^ c
     | definitionName (DefClass (c, _)) = c
+    | definitionName (DefTerm (c, _, _)) = c
     | definitionName (DefOperator (c, _, _)) = c
     | definitionName (DefType (c, _, _)) = c
 
@@ -808,6 +864,7 @@ struct
     | definitionHead (DefPairMember (c, _, _)) = c
     | definitionHead (DefMemberTyped (c, _, _)) = c
     | definitionHead (DefClass (c, _)) = c
+    | definitionHead (DefTerm (c, _, _)) = c
     | definitionHead (DefOperator (c, _, _)) = c
     | definitionHead (DefType (c, _, _)) = c
   fun definitionBody (DefPred (_, _, b)) = b
@@ -815,6 +872,7 @@ struct
     | definitionBody (DefPairMember (_, _, b)) = b
     | definitionBody (DefMemberTyped (_, _, b)) = b
     | definitionBody (DefClass (_, b)) = b
+    | definitionBody (DefTerm (_, _, b)) = b
     | definitionBody (DefOperator (_, _, b)) = b
     | definitionBody (DefType (_, _, b)) = b
   (* template parameter names a body may use free *)
@@ -823,6 +881,7 @@ struct
     | definitionParams (DefPairMember (_, n, _)) = ["%x", "%y"] @ List.tabulate (n, fn i => "%" ^ Int.toString (i + 1))
     | definitionParams (DefMemberTyped (_, tys, _)) = "%0" :: List.tabulate (List.length tys, fn i => "%" ^ Int.toString (i + 1))
     | definitionParams (DefClass _) = []
+    | definitionParams (DefTerm _) = []
     | definitionParams (DefOperator (_, n, _)) = List.tabulate (n, fn i => "%" ^ Int.toString (i + 1))
     | definitionParams (DefType (_, tys, _)) = List.tabulate (List.length tys, fn i => "%" ^ Int.toString (i + 1))
 
@@ -961,6 +1020,7 @@ struct
                                   then SOME (instantiate body (("%0", z) :: paramBinds args)) else NONE
              | NONE => NONE)
         | (DefClass (c, body), Const c') => if c = c' then SOME body else NONE
+        | (DefTerm (c, _, body), Const c') => if c = c' then SOME body else NONE
         | (DefOperator (c, n, body), _) =>
             (case spine t of
                SOME (c', args) => if c' = c andalso List.length args = n then SOME (instantiate body (paramBinds args)) else NONE
