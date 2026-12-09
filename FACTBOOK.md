@@ -418,7 +418,9 @@ ListArity with `NilW`, `ConsW`, `IsNilW`, `HeadOrW`, `TailW`; `thm_listw_cons_no
 cons injectivity records use no postulate; `thm_listw_induction` uses funext and proof
 irrelevance. `TreeW A` := W (A + Unit) TreeArity (a branch has children indexed by Bool) with
 `LeafW`, `BranchW`, `IsLeafW`, `LabelOrW`, `LeftW`, `RightW`; its four constructor laws use no
-postulate, and `thm_treew_induction` uses funext and proof irrelevance. Still planned (operator
+postulate, and `thm_treew_induction` uses funext and proof irrelevance. The primitive `Nat` and
+`NatW` are isomorphic (`NatToW`, `NatFromW`, `thm_nat_to_natw_round_trip`,
+`thm_natw_to_nat_round_trip`). Still planned (operator
 2026-12-09): retiring the primitive Nat, List and Tree formers (ticket #8226).
 
 ## 12. Executable bootstrap boundary

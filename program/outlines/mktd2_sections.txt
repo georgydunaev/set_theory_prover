@@ -291,6 +291,10 @@ thm_treew_leaf_inj
 thm_treew_branch_inj_left
 thm_treew_branch_inj_right
 thm_treew_induction
+NatToW
+NatFromW
+thm_nat_to_natw_round_trip
+thm_natw_to_nat_round_trip
 
 = Metatheory
 thm_model_stratification_trans

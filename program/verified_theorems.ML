@@ -4963,6 +4963,38 @@ struct
     }
   end
 
+  (* [WHY] #8226: Nat and NatW are isomorphic. Both round trips compute on constructors, so each
+     is an induction whose step is congruence (transport). *)
+  local
+    val natW = Const "NatW"
+    fun toW t = App (Const "NatToW", t)
+    fun fromW t = App (Const "NatFromW", t)
+  in
+    val thm_313_nat_to_natw_round_trip : TheoremRecord = {
+      id = 313, name = "thm_nat_to_natw_round_trip",
+      statement = Pi ("n", TNat, Id (TNat, fromW (toW (Var "n")), Var "n")),
+      proofProgram =
+        Lam ("n", TNat, NatRec (Lam ("w_m", TNat, Id (TNat, fromW (toW (Var "w_m")), Var "w_m")), Refl (NatLit 0),
+          Lam ("w_k", TNat, Lam ("w_ih", Id (TNat, fromW (toW (Var "w_k")), Var "w_k"),
+            Transport (TNat, Lam ("w_q", TNat, Id (TNat, Succ (fromW (toW (Var "w_k"))), Succ (Var "w_q"))),
+                       fromW (toW (Var "w_k")), Var "w_k", Var "w_ih", Refl (Succ (fromW (toW (Var "w_k"))))))),
+          Var "n"))
+    }
+    val thm_314_natw_to_nat_round_trip : TheoremRecord =
+      let
+        val motive = Lam ("w_m", natW, Id (natW, toW (fromW (Var "w_m")), Var "w_m"))
+        val step =
+          Lam ("w_k", natW, Lam ("w_ih", Id (natW, toW (fromW (Var "w_k")), Var "w_k"),
+            Transport (natW, Lam ("w_q", natW, Id (natW, App (Const "SuccW", toW (fromW (Var "w_k"))), App (Const "SuccW", Var "w_q"))),
+                       toW (fromW (Var "w_k")), Var "w_k", Var "w_ih", Refl (App (Const "SuccW", toW (fromW (Var "w_k")))))))
+      in {
+        id = 314, name = "thm_natw_to_nat_round_trip",
+        statement = Pi ("n", natW, Id (natW, toW (fromW (Var "n")), Var "n")),
+        proofProgram =
+          Lam ("n", natW, App (App (App (App (#proofProgram thm_303_natw_induction, motive), Refl (Const "ZeroW")), step), Var "n"))
+      } end
+  end
+
   (* [WHY] #8226: constructor laws of the W-encoded lists ListW (DependentEval.listDefinitions);
      IsNilW, HeadOrW and TailW compute, so no postulate is used. *)
   local
@@ -5424,6 +5456,8 @@ struct
     thm_310_treew_branch_inj_left,
     thm_311_treew_branch_inj_right,
     thm_312_treew_induction,
+    thm_313_nat_to_natw_round_trip,
+    thm_314_natw_to_nat_round_trip,
     def_class_universe,
     def_universe
   ]

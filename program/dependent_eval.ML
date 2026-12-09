@@ -732,6 +732,27 @@ struct
     ]
   end
 
+  (* [WHY] #8226: the primitive Nat and NatW are isomorphic (thm_nat_to_natw_round_trip,
+     thm_natw_to_nat_round_trip), the first step before the primitive former is retired. *)
+  val natBridge = [
+    DefTerm ("NatToW", Pi ("w_n", TNat, Const "NatW"),
+             Lam ("w_n", TNat, NatRec (Lam ("w_m", TNat, Const "NatW"), Const "ZeroW",
+                                       Lam ("w_k", TNat, Lam ("w_ih", Const "NatW", App (Const "SuccW", Var "w_ih"))),
+                                       Var "w_n"))),
+    DefTerm ("NatFromW", Pi ("w_n", Const "NatW", TNat),
+             Lam ("w_n", Const "NatW",
+               WRec (Const "Bool", Const "NatArity", Lam ("w_m", Const "NatW", TNat),
+                 Lam ("w_x", Const "Bool", Lam ("w_s", Pi ("w_y", App (Const "NatArity", Var "w_x"), Const "NatW"),
+                   Lam ("w_k", Pi ("w_y", App (Const "NatArity", Var "w_x"), TNat),
+                     App (SumRec (Const "Unit", Const "Unit",
+                                  Lam ("w_b", Const "Bool", Pi ("w_k2", Pi ("w_y", App (Const "NatArity", Var "w_b"), TNat), TNat)),
+                                  Lam ("w_l", Const "Unit", Lam ("w_k3", Pi ("w_y", App (Const "NatArity", InL (Const "Unit", Const "Unit", Var "w_l")), TNat), NatLit 0)),
+                                  Lam ("w_r", Const "Unit", Lam ("w_k4", Pi ("w_y", App (Const "NatArity", InR (Const "Unit", Const "Unit", Var "w_r")), TNat),
+                                    Succ (App (Var "w_k4", Const "Tt")))),
+                                  Var "w_x"), Var "w_k")))),
+                 Var "w_n")))
+  ]
+
   (* [WHY] #8226 (operator 2026-12-09: "define some types via a W-type, which definitely has a
      model"): data types defined from W, Sum and the propositions True and False. Unit lives in
      Type 0 (Sum of two propositions); its only element is tt up to pst_proof_irrelevance. Empty
@@ -781,7 +802,7 @@ struct
                                 Lam ("w_r", unitT, Lam ("w_s4", kTy (InR (unitT, unitT, Var "w_r")) natT, App (Var "w_s4", Const "Tt"))),
                                 Var "w_x"), Var "w_s")))),
                  Var "w_n")))
-    ] @ listDefinitions @ treeDefinitions
+    ] @ listDefinitions @ treeDefinitions @ natBridge
   end
 
   local
