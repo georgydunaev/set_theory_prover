@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build the papers on the reference calculi and semantics of MKTD1 and MKTD3 (docs/models/mktd{1,2}_model.tex)
-# and the categorical semantics notes (docs/models/mktd{1,2}_categorical_semantics.tex).
+# Build the papers on the reference calculi and semantics of MKTD1, MKTD2 (design) and MKTD3 (docs/models/mktd{1,2,3}_model.tex)
+# and the categorical semantics notes (docs/models/mktd{1,3}_categorical_semantics.tex).
 #   --publish  copy the model PDFs to ../obeliskproofassistant.github.io/articles/ and the categorical
 #              ones to ../obeliskproofassistant.github.io/catmodels/
 #   --lean     also build the Lean development aid formal/lean (fails on any warning or `sorry`);
@@ -31,7 +31,7 @@ cd "$ROOT/docs/models"
 COMMIT="$(git -C "$ROOT" rev-parse --short HEAD)"
 CDATE="$(git -C "$ROOT" log -1 --format=%cs HEAD)"
 if [ -n "$(git -C "$ROOT" status --porcelain -- docs/models program)" ]; then COMMIT="$COMMIT+"; fi
-for m in mktd1_model mktd3_model mktd1_categorical_semantics mktd3_categorical_semantics; do
+for m in mktd1_model mktd2_model mktd3_model mktd1_categorical_semantics mktd3_categorical_semantics; do
   for _ in 1 2; do
     timeout 100 pdflatex -interaction=nonstopmode -halt-on-error -jobname="$m" \
       "\\def\\modelcommit{$COMMIT}\\def\\modeldate{$CDATE}\\input{$m.tex}" >/dev/null \
@@ -43,7 +43,7 @@ rm -f ./*.aux ./*.log ./*.out
 
 if [ "$PUBLISH" = 1 ]; then
   SITE="$ROOT/../obeliskproofassistant.github.io"
-  cp mktd1_model.pdf mktd3_model.pdf "$SITE/articles/"
+  cp mktd1_model.pdf mktd2_model.pdf mktd3_model.pdf "$SITE/articles/"
   cp mktd1_categorical_semantics.pdf mktd3_categorical_semantics.pdf "$SITE/catmodels/"
   echo "copied PDFs to $SITE/articles and $SITE/catmodels"
 fi

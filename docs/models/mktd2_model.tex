@@ -1,0 +1,174 @@
+% MKTD2: the strict dependent type theory, designed to be modelled inside MKTD1.
+% Design document of phase B1 (GitLab #8230, operator decision 2026-12-09). The checker does not
+% implement these rules yet; phase B2 (#8231) starts after the operator approves this design.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/generated/#1}{#2}}
+\newcommand{\indexentry}[1]{\modellink{MKTD1/mktd1_entries.html\#item-#1}{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newcommand{\Prop}{\mathsf{Prop}}
+\newcommand{\Set}{\mathsf{Set}}
+\newcommand{\Class}{\mathsf{Class}}
+\newcommand{\Nat}{\mathsf{Nat}}
+\newcommand{\Small}[1]{\mathsf{SmallType}_{#1}}
+\newcommand{\W}{\mathsf W}
+\newcommand{\Id}{\mathsf{Id}}
+\newcommand{\setel}{\ \mathsf{setel}}
+\newcommand{\type}{\ \mathsf{type}}
+\newcommand{\sem}[1]{\llbracket #1\rrbracket}
+
+\title{MKTD2: a dependent type theory whose types are predicates on classes\\
+\large Design for approval (phase B1)}
+\author{Obelisk project (set\_theory\_prover)}
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\date{Describes the design at commit \code{\modelcommit}, \modeldate}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Obelisk has three proof assistants (operator decision 2026-12-09). MKTD1 is the sequent-calculus
+system. MKTD3, called MKTD2 until that day, is a liberal dependent type theory with $\Class\to\Class$
+and a large hierarchy of sorts. The new MKTD2 obeys one principle: \emph{every type is a predicate on
+classes, and nothing goes beyond families} (\indexentry{3.31}). This note states its rules R1--R6
+and interprets every type, term and judgement in MKTD1, so that MKTD2 can be modelled inside MKTD1.
+It is a design: the checker does not implement these rules yet. MKTD2 and MKTD3 will share one
+kernel with two rule sets, and a checked translation into MKTD1 is planned (GitLab \#8231, \#8232).
+\end{abstract}
+
+\section{The principle}
+A type of MKTD2 denotes a predicate on the classes of a model of MKTD1, that is, an MKTD1 type
+annotation (FACTBOOK \S6a, meaning 2). Its elements are classes. Two consequences decide the rules.
+\begin{itemize}
+\item A function is an element only if it is a class. A class-function is a class of pairs, and pairs
+ have set components, so its arguments are sets. Families (\indexentry{3.31}) are the largest such
+ objects: a pure graph whose domain is a class of sets and whose values may be proper classes. So a
+ data function type needs a domain whose elements are sets.
+\item A type of large types would be a predicate on predicates. There is none. ``$A$ is a type'' is
+ a judgement (meaning 3 of FACTBOOK \S6a); only the small universes, which are sets, are types of
+ types.
+\end{itemize}
+Pairs of classes are classes: the Dunaev pair (\indexentry{3.76}) pairs arbitrary classes, with
+projections (\indexentry{3.104}). So $\Sigma$, sums, lists and trees may contain proper classes.
+
+\section{Judgements}
+\begin{itemize}
+\item $\Gamma\vdash A\type$: $A$ is a type. This is not membership in a sort.
+\item $\Gamma\vdash t:A$ and $\Gamma\vdash t\equiv u:A$, as in MKTD3.
+\item $\Gamma\vdash A\setel$: every element of $A$ is a set (Definition~\ref{def:setel}).
+\item A context lists $x:A$ with $\Gamma\vdash A\type$. A \emph{scheme} (a record or definition) may
+ begin with type parameters $X_1\type,\dots,X_k\type$; they occur nowhere else (R5).
+\end{itemize}
+
+\begin{definition}[set-elemented types]\label{def:setel}
+$\Gamma\vdash A\setel$ holds for: $\Set$, $\Nat$, $\Prop$, every proposition ($P:\Prop$),
+$\Small n$, every $A:\Small n$; $\Sigma(x{:}A).B$, $A+B$, $\mathsf{List}\,A$, $\mathsf{Tree}\,A$ with
+set-elemented parts; $\Pi(x{:}A).B$ with $A:\Small n$ and $B$ set-elemented (a function from a set
+into sets is a set); $\W\,a\,b$ with $a$ set-elemented and small arities (R4). It does not hold for
+$\Class$, nor for $\Pi(x{:}\Set).\Set$, which is a type (R1) whose elements are proper
+class-functions.
+\end{definition}
+
+\section{Rules}
+Rules not mentioned are those of MKTD3 (\code{dependent\_typechecker.ML}): $\beta$, $\Id$ with
+transport into $\Prop$, the recursors and their computation rules, the postulates
+\code{pst\_funext}, \code{pst\_proof\_irrelevance}, \code{pst\_dneg\_elim}, \code{pst\_peirce}.
+\begin{description}[style=nextline]
+\item[R1 Data function types.]
+ $\dfrac{\Gamma\vdash A\setel\qquad \Gamma,x{:}A\vdash B\type\qquad B\ \text{not a proposition}}
+ {\Gamma\vdash \Pi(x{:}A).B\type}$. Its elements are families with domain $\sem A$.
+\item[R2 Statements over any type.]
+ $\dfrac{\Gamma\vdash A\type\qquad \Gamma,x{:}A\vdash P:\Prop}{\Gamma\vdash \Pi(x{:}A).P:\Prop}$,
+ in particular for $A=\Class$. $\Prop$ stays impredicative.
+\item[R3 Pairs, sums, lists, trees.] $\Sigma(x{:}A).B$, $A+B$, $\mathsf{List}\,A$,
+ $\mathsf{Tree}\,A$ are types for all types $A,B$.
+\item[R4 W-types.] $\W\,a\,b$ is a type when $a$ is a type and $b:\Pi(x{:}a).\Small n$ for some
+ $n$: labels are arbitrary classes, every arity is a set. (The plan allowed set-elemented arities;
+ the recursor needs the tree relation to be set-like, so arities must be small.)
+\item[R5 Large types are not elements.] There is no $\mathsf{LargeType}_i$. $\Class$, $\Set$,
+ $\Pi(x{:}\Set).\Class$ are types but elements of no type. Polymorphism over arbitrary types is
+ schematic: a scheme's parameters $X\type$ are instantiated by types when it is used. There is no
+ $\Pi(X\type)\ldots$.
+\item[R6 Small universes.] $\Small n:\Small{n+1}$; $\Nat,\Prop:\Small 0$; every proposition is in
+ $\Small 0$; $\Small n$ is closed under $\Pi$, $\Sigma$, $+$, $\mathsf{List}$, $\mathsf{Tree}$,
+ $\W$ with small parts; $A:\Small m$ gives $A:\Small n$ for $m\le n$. Since every type is a type,
+ the subsumption ``small into large'' of MKTD3 becomes trivial.
+\end{description}
+Excluded, though MKTD3 has them: $\Class\to\Class$ and $\Class\to\Prop$ as data types, the sorts
+$\mathsf{LargeType}_i$, and $\Pi(R{:}\mathsf{LargeType}_0)\ldots$ (used by the ODL bootstrap, which
+stays in MKTD3).
+
+\section{Interpretation in MKTD1}
+Work in a model $M$ of MKTD1 with domain $D$ of classes. An assignment $\rho$ maps the variables
+of $\Gamma$ to classes. A type $A$ is interpreted by an MKTD1 formula $\sem A_\rho(z)$ with one free
+class variable $z$; a term $t$ by an MKTD1 class term $\sem t_\rho$.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+type & $\sem{\cdot}_\rho(z)$ \\
+\midrule
+$\Class$ & $\top$ \\
+$\Set$ & $z$ is a set \\
+$\Nat$ & $z\in\omega$ \\
+$\Prop$ & $z\in\{\emptyset,\{\emptyset\}\}$ \\
+a proposition $P$ & $z=\emptyset\wedge\sem P^{\mathrm{tr}}_\rho$ (its truth, an MKTD1 formula) \\
+$\Small n$ & $z\in U_n$, the $n$-th Tarski universe (\indexentry{3.70}, \indexentry{3.139}) \\
+$\Pi(x{:}A).B$ (R1) & $z$ is a family (\indexentry{3.31}), $\mathrm{Dom}(z)=\{a\mid\sem A_\rho(a)\}$,
+ $\forall a\,(\sem A_\rho(a)\to\sem B_{\rho[x\mapsto a]}(z(a)))$ \\
+$\Pi(x{:}A).P$ (R2) & $z=\emptyset\wedge\forall x\,(\sem A_\rho(x)\to\sem P^{\mathrm{tr}}_{\rho[x\mapsto x]})$ \\
+$\Sigma(x{:}A).B$ & $\exists a\,b\,(z=(a,b)\wedge\sem A_\rho(a)\wedge\sem B_{\rho[x\mapsto a]}(b))$,
+ Dunaev pair \indexentry{3.76} \\
+$A+B$ & $z=(\emptyset,a)$ with $\sem A(a)$, or $z=(\{\emptyset\},b)$ with $\sem B(b)$ \\
+$\mathsf{List}\,A$, $\mathsf{Tree}\,A$ & families on finite index sets with values in $\sem A$ \\
+$\W\,a\,b$ & families on a set of finite paths, closed under prefixes, without infinite branch,
+ labels in $\sem a$, \\
+ & the children of a node labelled $l$ indexed by $\sem{b\,l}$ (a set, R4) \\
+\bottomrule
+\end{tabular}
+\end{center}
+By R1 the domain $\{a\mid\sem A(a)\}$ is a class of sets, as \indexentry{3.31} requires; this is
+where the principle enters. Terms: a variable is $\rho(x)$; a data $\lambda$ is the family
+$a\mapsto\sem t_{\rho[x\mapsto a]}$ on that domain; application is family evaluation
+(\indexentry{3.37}); every proof term of a proposition is $\emptyset$; pairs and projections are the
+Dunaev pair and $\mathrm{pr}_1,\mathrm{pr}_2$ (\indexentry{3.104}); $\mathsf{natrec}$ and
+$\mathsf{wrec}$ are class recursions on $\omega$ and on the (set-like, by R4) path order, with
+values coded as families. A judgement $\Gamma\vdash t:A$ becomes the MKTD1 statement
+$\forall\vec x\,(\bigwedge\sem\Gamma\to\sem A(\sem t))$; a scheme becomes an MKTD1 scheme whose
+type parameters are type metavariables $X:\mathsf{Type}$.
+
+\section{Soundness obligations}
+Each item is an argument to be written out in full before B2 is closed; none is claimed proved here.
+\begin{enumerate}[label=(\arabic*)]
+\item $\beta$ for data functions: family evaluation \indexentry{3.37}; $\eta$ and \code{pst\_funext}:
+ extensionality of families (\code{lem\_family\_ext}).
+\item Proof irrelevance: all proofs of a proposition are $\emptyset$. \code{pst\_dneg\_elim},
+ \code{pst\_peirce}: MKTD1 is classical.
+\item R2: $\sem{\Pi(x{:}A).P}^{\mathrm{tr}}$ is an MKTD1 formula quantifying over classes; it
+ needs no comprehension over proper classes.
+\item $\Sigma$ and sums: the projection laws \indexentry{3.104} for the Dunaev pair.
+\item R4 and $\mathsf{wrec}$: the path order of a tree is set-like because arities are sets; class
+ recursion along a set-like well-founded relation with family-coded values (compare
+ \indexentry{3.115}--\indexentry{3.117} for set signatures).
+\item R6: $U_n\in U_{n+1}$, closure of $U_n$ under the formers (inaccessibility), $\omega\in U_0$.
+\item Conversion: definitionally equal terms denote equal classes (substitution lemma).
+\end{enumerate}
+
+\section{Questions for the operator}
+\begin{enumerate}[label=(\alph*)]
+\item R4 asks for small arities instead of set-elemented ones (see R4). Accept?
+\item Lists and trees over proper classes are coded as families on finite index sets. Is this the
+ intended reading, or should $\mathsf{List}$ and $\mathsf{Tree}$ also require set-elemented
+ arguments?
+\item Records of MKTD3 that quantify over $\mathsf{LargeType}_0$ become schemes in MKTD2 when they
+ are moved (phase B3). Should such schemes be shown as MKTD2 records, or stay MKTD3 only?
+\end{enumerate}
+\end{document}
