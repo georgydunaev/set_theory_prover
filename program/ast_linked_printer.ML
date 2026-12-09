@@ -218,15 +218,18 @@ struct
         | FmtLatexPlain  => format_latex_plain fm_raw
     end
 
-  (* Emit plain LaTeX statement files generated/latex/<EntryId>.tex (#8088) *)
+  (* Emit plain LaTeX statement files <EntryId>.tex (#8088) for the book's \kernelstmt.
+     [WHY] Only the book reads them (operator 2026-12-09: the site keeps no copy), so they go to
+     foundations/generated/latex; with an overridden output directory (heap debugging, tests)
+     they go to <override>/latex instead and the book is left alone. *)
   fun emit_latex_statement_files entries_and_asts : int =
     let
-      val site_ltx_dir = generated_out_dir ^ "/latex"
-      val found_gen_dir = "../../foundations/generated"
-      val found_ltx_dir = "../../foundations/generated/latex"
-      val _ = (OS.FileSys.mkDir site_ltx_dir handle _ => ())
-      val _ = (OS.FileSys.mkDir found_gen_dir handle _ => ())
-      val _ = (OS.FileSys.mkDir found_ltx_dir handle _ => ())
+      val (gen_dir, ltx_dir) =
+        case generated_out_dir_override of
+            SOME _ => (generated_out_dir, generated_out_dir ^ "/latex")
+          | NONE => ("../../foundations/generated", "../../foundations/generated/latex")
+      val _ = (OS.FileSys.mkDir gen_dir handle _ => ())
+      val _ = (OS.FileSys.mkDir ltx_dir handle _ => ())
       fun emit_one (((num, title, status, formula, _, _), proof_status), (_, ename, _, _, _)) =
         let
           val c_num = clean_plain_text num
@@ -242,10 +245,7 @@ struct
             "\\ensuremath{" ^ ltx_stmt ^ "}%\n"
           val filename = "/" ^ ename ^ ".tex"
         in
-          write_file (site_ltx_dir ^ filename) tex_content;
-          case generated_out_dir_override of
-              SOME _ => ()
-            | NONE => (write_file (found_ltx_dir ^ filename) tex_content handle _ => ())
+          write_file (ltx_dir ^ filename) tex_content handle _ => ()
         end
       val _ = List.app emit_one entries_and_asts
     in
