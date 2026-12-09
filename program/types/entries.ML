@@ -1522,6 +1522,16 @@ fun pair_set_axm_entry () : Entry =
   field_cmd         = Unit_id
 };
 
+(* #8219: the extension 'Cardinal order axiom' (docs/extensions.txt 3.0), read from its kernel rule *)
+fun card_less_order_axm_entry () : Entry =
+{
+  field_title       = (strquote "Cardinal order") ^ "(|A| < |B| exactly when A < B)",
+  field_yty         = YAxm,
+  field_data        = DFm (thm_to_entry_fm (Thm.CardLessOrderAx (LVariable_id GlobVar.vA) (LVariable_id GlobVar.vB))),
+  field_opt_comment = SOME "The kernel rule CardLessOrderAx. A theorem of MK with global choice, assumed as a kernel primitive until it is derived; proofs that use it are reported as using the extension 'Cardinal order axiom' (docs/extensions.txt 3.0).",
+  field_cmd         = Unit_id
+};
+
 fun tarski_axm_entry () : Entry =
 {
   field_title       = (
@@ -1971,6 +1981,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_omega",                     omega_def_entry),
   ("axm_omega_is_set",                omega_set_axm_entry),
   ("axm_pair_set",                    pair_set_axm_entry),
+  ("axm_card_less_order",             card_less_order_axm_entry),
   ("thm_universal_class_inductive",   v_ind_thm_entry),
   ("thm_omega_inductive",            omega_ind_thm_entry),
   ("thm_ordinals_inductive",         on_ind_thm_entry),

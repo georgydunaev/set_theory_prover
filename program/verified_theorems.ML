@@ -5633,7 +5633,7 @@ struct
     ("PairSetAx", "axm_pair_set"),
     ("UnionSetAx", "axm_union_set"),
     ("VUniverseAx", "none: backup only, MKTD1 proves it as 3.69"),
-    ("CardLessOrderAx", "none: extension 'Cardinal order axiom' (docs/extensions.txt 3.0)"),
+    ("CardLessOrderAx", "none: extension 'Cardinal order axiom' (docs/extensions.txt 3.0; MKTD1 entry axm_card_less_order)"),
     ("IfTrueAx", "none: extension 'Conditionals'; kept unused, the library derives it from the definition IfDef (D12)"),
     ("IfFalseAx", "none: extension 'Conditionals'; kept unused, the library derives it from the definition IfDef (D12)"),
     ("SigmaAx", "none: extension 'Four let and substitution constructs'"),

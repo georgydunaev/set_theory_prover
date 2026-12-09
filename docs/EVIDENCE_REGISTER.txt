@@ -340,7 +340,7 @@ CardLessOrderAx  [extension: Cardinal order axiom]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, z
-  Library: universe_definitions.ML
+  Library: entries.ML, entry_proofs.ML, universe_definitions.ML
 IffDef  [core]
   Lean:    none yet
   Recheck: none yet
