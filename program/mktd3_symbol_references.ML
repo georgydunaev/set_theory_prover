@@ -210,7 +210,7 @@ struct
     ]
   end
 
-  (* [WHY] #8231: a record of MKTD2 (mktd2_classification.ML) has its pages under generated/MKTD2/;
+  (* [WHY] #8231: a record of MKTD2 (mktd2_classification.ML) has its pages under MKTD2/;
      tools/publish_pages.py routes the logical names. Every link to a record goes through here. *)
   fun recordSystem name = if MKTD2Classification.inMKTD2 name then "mktd2" else "mktd3"
   fun recordPage name = recordSystem name ^ "_record_" ^ name ^ ".html"

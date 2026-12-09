@@ -1527,8 +1527,8 @@ fun on_ord_thm_entry_fm () = (
 
 fun simple_if_then_else_def_entry_show () = (
   let
-    val _ = print_endl ("Def.:  simple_if : " ^ sPi ^ "(" ^ sTe ^ " : Type), (" ^ sPi ^ "(b : Bool) (" ^ st1 ^ " : [| " ^ sTe ^ " |]) (" ^ st2 ^ " : [| " ^ sTe ^ " |]), [| " ^ sTe ^ " |])");
-    val _ = print_endl ("       ((simple_if(" ^ sTe ^ ", true,  " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1 ^ ") /\\ (simple_if(" ^ sTe ^ ", false, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2 ^ "))");
+    val _ = print_endl ("Def.:  simple_if : " ^ s_pi ^ "(" ^ s_te ^ " : Type), (" ^ s_pi ^ "(b : Bool) (" ^ st1 ^ " : [| " ^ s_te ^ " |]) (" ^ st2 ^ " : [| " ^ s_te ^ " |]), [| " ^ s_te ^ " |])");
+    val _ = print_endl ("       ((simple_if(" ^ s_te ^ ", true,  " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1 ^ ") /\\ (simple_if(" ^ s_te ^ ", false, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2 ^ "))");
   in
     ()
   end
@@ -1536,8 +1536,8 @@ fun simple_if_then_else_def_entry_show () = (
 
 fun if_dep_def_entry_show () = (
   let
-    val _ = print_endl ("Def.:  " ^ sIfDep ^ " : " ^ sPi ^ "(" ^ sTe ^ " : (Bool -> Type)), (" ^ sPi ^ "(b : Bool) (" ^ st1 ^ " : [| " ^ sTe ^ "(true) |]) (" ^ st2 ^ " : [| " ^ sTe ^ "(false) |]), [| " ^ sTe ^ "(b) |])");
-    val _ = print_endl ("       ((" ^ sIfDep ^ "(b, " ^ st1 ^ ", " ^ st2 ^ ") : [| " ^ sTe ^ "(b) |]) /\\ ((" ^ sIfDep ^ "(true, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1 ^ ") /\\ (" ^ sIfDep ^ "(false, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2 ^ ")))");
+    val _ = print_endl ("Def.:  " ^ s_if_dep ^ " : " ^ s_pi ^ "(" ^ s_te ^ " : (Bool -> Type)), (" ^ s_pi ^ "(b : Bool) (" ^ st1 ^ " : [| " ^ s_te ^ "(true) |]) (" ^ st2 ^ " : [| " ^ s_te ^ "(false) |]), [| " ^ s_te ^ "(b) |])");
+    val _ = print_endl ("       ((" ^ s_if_dep ^ "(b, " ^ st1 ^ ", " ^ st2 ^ ") : [| " ^ s_te ^ "(b) |]) /\\ ((" ^ s_if_dep ^ "(true, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st1 ^ ") /\\ (" ^ s_if_dep ^ "(false, " ^ st1 ^ ", " ^ st2 ^ ") = " ^ st2 ^ ")))");
   in
     ()
   end
@@ -1652,7 +1652,7 @@ fun nat_num_models_entry_show () = (
   let
     open GlobVar;
 
-    val sc0 = sEmptySet;
+    val sc0 = s_empty_set;
     val sc1 = "{"^sc0^"}";
     val sc2 = "{"^sc0^","^sc1^"}";
     val sc3 = "{"^sc0^","^sc1^","^sc2^"}";
@@ -1675,10 +1675,10 @@ fun classlist_entry_show () = (
     open GlobVar;
     
     val _ = print ("\r");
-    val _ = print_endl ("Def.:  mark(A,n) = { {0,n} } "^sBinUnion^" { ( { {{{a}}} , n } : Class ) | (a "^sIn^" A)}");
-    val _ = print_endl ("Def.:      [] = "^sEmptySet);
+    val _ = print_endl ("Def.:  mark(A,n) = { {0,n} } "^s_bin_union^" { ( { {{{a}}} , n } : Class ) | (a "^s_in^" A)}");
+    val _ = print_endl ("Def.:      [] = "^s_empty_set);
     val _ = print_endl ("Def.:     [A] = mark(A,1)");
-    val _ = print_endl ("Def.:   [A,B] = mark(A,1) "^sBinUnion^" mark(B,2)");
+    val _ = print_endl ("Def.:   [A,B] = mark(A,1) "^s_bin_union^" mark(B,2)");
     val _ = print_endl ("Def.:  ...");
     val _ = print_endl ("");
 
@@ -1697,8 +1697,8 @@ fun classlist_entry_show () = (
     );
     val _ = print ("\r");
 
-    val _ = print_endl ("Def.:  pr1(L) = { a | ({{{{a}}},1} "^sIn^" L)}");
-    val _ = print_endl ("Def.:  pr2(L) = { b | ({{{{b}}},2} "^sIn^" L)}");
+    val _ = print_endl ("Def.:  pr1(L) = { a | ({{{{a}}},1} "^s_in^" L)}");
+    val _ = print_endl ("Def.:  pr2(L) = { b | ({{{{b}}},2} "^s_in^" L)}");
     val _ = print_endl ("Def.:  ...");
 
   in
@@ -1748,8 +1748,8 @@ fun dunaev_pr2_def_entry_fm () : Truth.Expression = (
 fun binary_union_def_entry_cmd () = (
   let
     val _ = print_endl ("");
-    val _ = print_endl ("Special Def.:  (x "^sBinUnion^" y) = "^sUnion^"{x,y}                                       ( bad def)");
-    val _ = print_endl ("General Def.:  (A "^sBinUnion^" B) = { z | (z "^sIn^" A) "^sOr^" (z "^sIn^" B)}                     (good def)");
+    val _ = print_endl ("Special Def.:  (x "^s_bin_union^" y) = "^s_union^"{x,y}                                       ( bad def)");
+    val _ = print_endl ("General Def.:  (A "^s_bin_union^" B) = { z | (z "^s_in^" A) "^s_or^" (z "^s_in^" B)}                     (good def)");
   in
     ()
   end
@@ -1770,8 +1770,8 @@ fun binary_union_def_entry_cmd () = (
 fun omega_def_entry_cmd () = (
   let
     val _ = print_endl ("");
-    val _ = print_endl ("Special Def.:            "^sOmega^"  =  "^sInter^"{ q | Ind(q) }                        ( bad def)");
-    val _ = print_endl ("General Def.:  "^sFora^" x, (x "^sIn^" "^sOmega^") "^sIff^" ("^sFora^"  Q,  Ind(Q) "^sImpl^" (x "^sIn^" Q))               (good def)");
+    val _ = print_endl ("Special Def.:            "^s_omega^"  =  "^s_inter^"{ q | Ind(q) }                        ( bad def)");
+    val _ = print_endl ("General Def.:  "^s_fora^" x, (x "^s_in^" "^s_omega^") "^s_iff^" ("^s_fora^"  Q,  Ind(Q) "^s_impl^" (x "^s_in^" Q))               (good def)");
   in
     ()
   end
@@ -2474,7 +2474,7 @@ fun example_theories () = (
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Eau)^(" be an elementary metatheory chosen from {I" ^ g_greek_cap_sigma ^ "_1, ")^(Theory.Expression.dStr dStr_init Tau)^(", NBG, MK} (capable of proving the Hilbert-Bernays-L" ^ g_latin_small_o_with_diaeresis ^ "b derivability conditions D1-D3; not Robinson's Q, which lacks " ^ g_greek_cap_sigma ^ "_1-induction)."));
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Fau)^" be the theory of the intended model: the set of all sentences true in it. It is a complete extension of "^(Theory_Expression_dStr dStr_init Tau)^", not recursively axiomatizable, and admits the reflection rules.");
-    val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,"^(*\n*)""^" and to keep all variables on the same metalevel.");
+    val _ = print_endl ("The introducing of the types allows to hide both "^s_goedel^"'s encoding and decoding,"^(*\n*)""^" and to keep all variables on the same metalevel.");
   (*"The types are even more simple than \"simple\" types of STLC: they don't even have functions. "*)
     val _ = print_endl ("");
   in
@@ -2558,7 +2558,7 @@ fun example_Loeb () = (
     );  
 
     val _ = newsubsection_adv YThm (
-      sLoeb ^ "'s theorem"
+      s_loeb ^ "'s theorem"
     );
 
     val f007 = Fora (TyVariable_id (vphi,TFm)) (Loeb newefphi);
@@ -2583,7 +2583,7 @@ fun example_SecondIncompleteness () = (
     val f006 = Holds (Stmt_Expression Fau ectx (f005));
 
     val _ = newsubsection_adv YThm (
-      sGoedel^"'s second incompleteness theorem"
+      s_goedel^"'s second incompleteness theorem"
     );
     val _ = Truth.Expression.show f006;
   in

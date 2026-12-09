@@ -1065,13 +1065,13 @@ struct
     else s
 
   val ansiiReplacements : (string * string) list = [
-    (sIfDep, "if_dep"),
-    (sTe, "T_e"),
+    (s_if_dep, "if_dep"),
+    (s_te, "T_e"),
     (st1, "t_1"),
     (st2, "t_2"),
-    (sCode, "^code"),
-    (sISigma1, "ISigma_1"),
-    (sSigma1, "Sigma_1"),
+    (s_code, "^code"),
+    (s_i_sigma_1, "ISigma_1"),
+    (s_sigma_1, "Sigma_1"),
     ((g_greek_small_mu ^ "_Variable"), "mu_Variable"),
     ((g_greek_small_mu ^ "_Nat"), "mu_Nat"),
     ((g_greek_small_mu ^ "_A"), "mu_A"),

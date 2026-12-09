@@ -138,7 +138,7 @@ fun A13_axm_entry () : Entry = (
   field_title       = "A13",
   field_yty         = YAxm,
   field_data        = DFm (A13_axm_fm),
-  field_opt_comment = SOME ("Verum / Truth Introduction Axiom (" ^ sDerives ^ " " ^ sTop ^ ")."),
+  field_opt_comment = SOME ("Verum / Truth Introduction Axiom (" ^ s_derives ^ " " ^ s_top ^ ")."),
   field_cmd         = Unit_id
 });
 
@@ -536,7 +536,7 @@ fun simple_if_then_else_def_entry () : Entry =
 fun if_dep_def_entry () : Entry =
 {
   field_title       = (
-      sIfDep ^ (" (dependent conditional over (Bool " ^ g_rightwards_arrow ^ " Type))")
+      s_if_dep ^ (" (dependent conditional over (Bool " ^ g_rightwards_arrow ^ " Type))")
     ),
   field_yty         = YThm,
   field_data        = DFm (TypeConditionals.dependent_formula),
@@ -1329,7 +1329,7 @@ fun omega_set_axm_entry () : Entry =
           "Infinity"
         )
       ^ "(" 
-      ^ sOmega 
+      ^ s_omega 
       ^ " is a set"
       ^ ")"
     ),
@@ -1377,7 +1377,7 @@ fun on_ind_thm_entry () : Entry =
 fun tr_omega_thm_entry () : Entry =
 {
   field_title       = (
-      sOmega ^ " is transitive"
+      s_omega ^ " is transitive"
     ),
   field_yty         = YThm,
   field_data        = DFm (tr_omega_thm_entry_fm),
@@ -1389,7 +1389,7 @@ fun tr_omega_thm_entry () : Entry =
 fun ord_omega_thm_entry () : Entry =
 {
   field_title       = (
-      sOmega ^ " is ordinal"
+      s_omega ^ " is ordinal"
     ),
   field_yty         = YThm,
   field_data        = DFm (ord_omega_thm_entry_fm),
@@ -1401,7 +1401,7 @@ fun ord_omega_thm_entry () : Entry =
 fun omega_in_on_thm_entry () : Entry =
 {
   field_title       = (
-      sOmega ^ " is in the class of all ordinal numbers (sets)"
+      s_omega ^ " is in the class of all ordinal numbers (sets)"
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_in_on_thm_entry_fm),
@@ -1427,7 +1427,7 @@ fun isCard_def_entry () : Entry =
 fun omega_card_thm_entry () : Entry =
 {
   field_title       =  (
-      ""^sOmega^" is cardinal"
+      ""^s_omega^" is cardinal"
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_card_thm_entry_fm),
@@ -1561,11 +1561,11 @@ fun transitive_class_induction_thm_entry () : Entry =
 fun soundness_of_T_axm_entry () : Entry =
 {
   field_title       = (
-      "Soundness of the theory " ^ sTau
+      "Soundness of the theory " ^ s_tau
     ),
   field_yty         = YAxm,
   field_data        = DFm (soundness_of_T_axm_entry_fm),
-  field_opt_comment = SOME ("Local reflection / soundness schema for the recursively enumerable (r.e.) base theory of classes " ^ sTau ^ ": if (" ^ sTau ^ ", [] " ^ sDerives ^ (" " ^ g_greek_small_phi ^ "), then the explicit formula valuation ") ^ sLWSquare ^ g_greek_small_phi ^ sRWSquare ^ (" holds in the fixed background model. (Retained as metatheoretic reference; omitted from the active theory sequence to prevent inconsistency with Tarski undefinability and G" ^ g_latin_small_o_with_diaeresis ^ "del-L" ^ g_latin_small_o_with_diaeresis ^ "b restrictions).")),
+  field_opt_comment = SOME ("Local reflection / soundness schema for the recursively enumerable (r.e.) base theory of classes " ^ s_tau ^ ": if (" ^ s_tau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_phi ^ "), then the explicit formula valuation ") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" holds in the fixed background model. (Retained as metatheoretic reference; omitted from the active theory sequence to prevent inconsistency with Tarski undefinability and G" ^ g_latin_small_o_with_diaeresis ^ "del-L" ^ g_latin_small_o_with_diaeresis ^ "b restrictions).")),
   field_cmd         = Unit_id
 };
 
@@ -1573,11 +1573,11 @@ fun soundness_of_T_axm_entry () : Entry =
 fun soundness_of_F_axm_entry () : Entry =
 {
   field_title       = (
-      "Soundness of the theory " ^ sFau
+      "Soundness of the theory " ^ s_fau
     ),
   field_yty         = YRul,
   field_data        = DRul (credo_rul),
-  field_opt_comment = SOME (sLWSquare ^ g_greek_small_phi ^ sRWSquare ^ (" means that " ^ g_greek_small_phi ^ " is true in the fixed intended model M. 3.72-3.74 and 4.03 are reflective formulas (they mention derivability), so they never occur inside a class comprehension or a definition, which take only object-level formulas (Fm" ^ g_subscript_zero ^ "). For this reason the diagonal lemma cannot produce a liar sentence or a L" ^ g_latin_small_o_with_diaeresis ^ "b fixed point " ^ g_greek_small_psi ^ " " ^ g_long_left_right_arrow ^ " ((") ^ sFau ^ ", [] " ^ sDerives ^ (" " ^ g_greek_small_psi ^ ") " ^ g_long_rightwards_arrow ^ " " ^ g_greek_small_phi ^ ").")),
+  field_opt_comment = SOME (s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" means that " ^ g_greek_small_phi ^ " is true in the fixed intended model M. 3.72-3.74 and 4.03 are reflective formulas (they mention derivability), so they never occur inside a class comprehension or a definition, which take only object-level formulas (Fm" ^ g_subscript_zero ^ "). For this reason the diagonal lemma cannot produce a liar sentence or a L" ^ g_latin_small_o_with_diaeresis ^ "b fixed point " ^ g_greek_small_psi ^ " " ^ g_long_left_right_arrow ^ " ((") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_psi ^ ") " ^ g_long_rightwards_arrow ^ " " ^ g_greek_small_phi ^ ").")),
   field_cmd         = Unit_id
 };
 
@@ -1585,21 +1585,21 @@ fun soundness_of_F_axm_entry () : Entry =
 fun omnis_rul_entry () : Entry =
 {
   field_title       = (
-      "Omnis: " ^ sFau ^ " records every derivation"
+      "Omnis: " ^ s_fau ^ " records every derivation"
     ),
   field_yty         = YRul,
   field_data        = DRul (omnis_rul),
-  field_opt_comment = SOME (("Kernel rule Omnis (POmnis_prf): from a derivation of (T, " ^ g_greek_cap_gamma ^ " ") ^ sDerives ^ (" " ^ g_greek_small_phi ^ ") in any theory T, derive (") ^ sFau ^ ", [] " ^ sDerives ^ (" Holds(T, " ^ g_greek_cap_gamma ^ " ") ^ sDerives ^ (" " ^ g_greek_small_phi ^ ")). Shown for T = ") ^ sFau ^ (" and " ^ g_greek_cap_gamma ^ " = []. It is the converse of Credo (3.72); both are rules, not implications inside ") ^ sFau ^ "."),
+  field_opt_comment = SOME (("Kernel rule Omnis (POmnis_prf): from a derivation of (T, " ^ g_greek_cap_gamma ^ " ") ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") in any theory T, derive (") ^ s_fau ^ ", [] " ^ s_derives ^ (" Holds(T, " ^ g_greek_cap_gamma ^ " ") ^ s_derives ^ (" " ^ g_greek_small_phi ^ ")). Shown for T = ") ^ s_fau ^ (" and " ^ g_greek_cap_gamma ^ " = []. It is the converse of Credo (3.72); both are rules, not implications inside ") ^ s_fau ^ "."),
   field_cmd         = Unit_id
 };
 
 (* [WHY] 3.119 and 3.120, operator 2026-12-03 (docs/decisions.txt, "global-choice" and "D7"). *)
 fun global_choice_rul_entry () : Entry =
 {
-  field_title       = ("Global choice: " ^ sEps ^ " chooses a set"),
+  field_title       = ("Global choice: " ^ s_eps ^ " chooses a set"),
   field_yty         = YAxm,
   field_data        = DRul (global_choice_rul),
-  field_opt_comment = SOME ("Kernel rule EpsChoiceAx (PEpsChoiceAx_prf), a schema over object-level formulas " ^ g_greek_small_phi ^ ": if some set satisfies " ^ g_greek_small_phi ^ ", then " ^ sEps ^ "x." ^ g_greek_small_phi ^ " is such a set (a member of {x | " ^ g_greek_small_phi ^ "} is a set satisfying " ^ g_greek_small_phi ^ ", by 3.01). Nothing is said when no set satisfies " ^ g_greek_small_phi ^ ". This is global choice for sets, as in Kelley's and Morse's systems; it gives a well-ordering of all sets. It is part of the core."),
+  field_opt_comment = SOME ("Kernel rule EpsChoiceAx (PEpsChoiceAx_prf), a schema over object-level formulas " ^ g_greek_small_phi ^ ": if some set satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps ^ "x." ^ g_greek_small_phi ^ " is such a set (a member of {x | " ^ g_greek_small_phi ^ "} is a set satisfying " ^ g_greek_small_phi ^ ", by 3.01). Nothing is said when no set satisfies " ^ g_greek_small_phi ^ ". This is global choice for sets, as in Kelley's and Morse's systems; it gives a well-ordering of all sets. It is part of the core."),
   field_cmd         = Unit_id
 };
 
@@ -1614,7 +1614,7 @@ fun description_binder_rul_entry () : Entry =
 
 fun in_t_rul_entry () : Entry =
 {
-  field_title       = ("InT: transfer of a derivation from " ^ sFau ^ " to " ^ sTau),
+  field_title       = ("InT: transfer of a derivation from " ^ s_fau ^ " to " ^ s_tau),
   field_yty         = YRul,
   field_data        = DRul (in_t_rul),
   field_opt_comment = SOME "The kernel checks every branch of the supplied proof, including earlier results it uses. The transfer preserves the context and conclusion.",
@@ -1624,11 +1624,11 @@ fun in_t_rul_entry () : Entry =
 fun semantic_completeness_of_F_axm_entry () : Entry =
 {
   field_title       = (
-      "Semantic Completeness of the theory " ^ sFau
+      "Semantic Completeness of the theory " ^ s_fau
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (semantic_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME ("It holds because " ^ sFau ^ " is defined as the theory of the intended model (FACTBOOK section 2); it is a statement about " ^ sFau ^ ", not a rule of the kernel. Negation-completeness (3.74) mentions only " ^ sDerives ^ (" and " ^ g_not_sign ^ "; together with soundness (3.72) and bivalence (") ^ sLWSquare ^ g_greek_small_phi ^ sRWSquare ^ (" " ^ g_logical_or ^ " ") ^ sLWSquare ^ (g_not_sign ^ g_greek_small_phi) ^ sRWSquare ^ ") the two are equivalent."),
+  field_opt_comment = SOME ("It holds because " ^ s_fau ^ " is defined as the theory of the intended model (FACTBOOK section 2); it is a statement about " ^ s_fau ^ ", not a rule of the kernel. Negation-completeness (3.74) mentions only " ^ s_derives ^ (" and " ^ g_not_sign ^ "; together with soundness (3.72) and bivalence (") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" " ^ g_logical_or ^ " ") ^ s_lw_square ^ (g_not_sign ^ g_greek_small_phi) ^ s_rw_square ^ ") the two are equivalent."),
   field_cmd         = Unit_id
 };
 
@@ -1638,11 +1638,11 @@ val completeness_of_F_axm_entry = semantic_completeness_of_F_axm_entry;
 fun negation_completeness_of_F_axm_entry () : Entry =
 {
   field_title       = (
-      "Negation-Completeness of the theory " ^ sFau
+      "Negation-Completeness of the theory " ^ s_fau
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (negation_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME (sFau ^ " decides every sentence: classically this is (" ^ sFau ^ ", [] " ^ sDerives ^ (" " ^ g_greek_small_phi ^ ") " ^ g_logical_or ^ " (") ^ sFau ^ ", [] " ^ sDerives ^ (" " ^ g_not_sign ^ g_greek_small_phi ^ "). It mentions only ") ^ sDerives ^ (" and " ^ g_not_sign ^ "; 3.73 explains how it relates to semantic completeness.")),
+  field_opt_comment = SOME (s_fau ^ " decides every sentence: classically this is (" ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") " ^ g_logical_or ^ " (") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_not_sign ^ g_greek_small_phi ^ "). It mentions only ") ^ s_derives ^ (" and " ^ g_not_sign ^ "; 3.73 explains how it relates to semantic completeness.")),
   field_cmd         = Unit_id
 };
 
@@ -1651,14 +1651,14 @@ fun in_T_then_in_F_axm_entry () : Entry =
 {
   field_title       = (
         "If a formula is derivable in "
-      ^ sTau
+      ^ s_tau
       ^ ", then it is derivable in "
-      ^ sFau
+      ^ s_fau
       ^ ""
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (in_T_then_in_F_axm_entry_fm),
-  field_opt_comment = SOME ("Theory extension monotonicity (" ^ sTau ^ (" " ^ g_subset_of_or_equal_to ^ " ") ^ sFau ^ "): every theorem of the r.e. base theory " ^ sTau ^ " is also a theorem of its non-r.e. theory of the intended model " ^ sFau ^ "."),
+  field_opt_comment = SOME ("Theory extension monotonicity (" ^ s_tau ^ (" " ^ g_subset_of_or_equal_to ^ " ") ^ s_fau ^ "): every theorem of the r.e. base theory " ^ s_tau ^ " is also a theorem of its non-r.e. theory of the intended model " ^ s_fau ^ "."),
   field_cmd         = Unit_id
 };
 
@@ -1782,7 +1782,7 @@ fun generalisation_def_entry () : Entry =
   (** field_data    = DShow (generalisation_def_entry_show), **)
   field_data        = DFm (generalisation_def_entry_fm),
   field_opt_comment = SOME (
-      ("Unchecked postulate. v must not be free in " ^ g_greek_cap_gamma ^ " (" ^ g_not_sign ^ "Ctx.IFV(v, " ^ g_greek_cap_gamma ^ ")); the theory ") ^ sWau ^ " is assumed to have only closed axioms, so v is not free in " ^ sWau ^ " either. One object-level instance is checked by the kernel (sequent_4_02_generalisation)."
+      ("Unchecked postulate. v must not be free in " ^ g_greek_cap_gamma ^ " (" ^ g_not_sign ^ "Ctx.IFV(v, " ^ g_greek_cap_gamma ^ ")); the theory ") ^ s_wau ^ " is assumed to have only closed axioms, so v is not free in " ^ s_wau ^ " either. One object-level instance is checked by the kernel (sequent_4_02_generalisation)."
     ),
   field_cmd         = generalisation_def_entry_cmd
 };
@@ -1796,7 +1796,7 @@ fun conecessitation_def_entry () : Entry =
   (** field_data    = DShow (conecessitation_def_entry_show), **)
   field_data        = DFm (conecessitation_def_entry_fm),
   field_opt_comment = SOME (
-      "As a rule (from " ^ sDerives ^ " Pr(" ^ sLAngle ^ sphi ^ sRAngle ^ ") infer " ^ sDerives ^ " " ^ sphi ^ ") it is admissible for every 1-consistent (" ^ sSigma1 ^ "-sound) theory " ^ sWau ^ ". Only the internal axiom schema Pr_" ^ sTau ^ "(" ^ sLAngle ^ sphi ^ sRAngle ^ ") " ^ sImpl ^ " " ^ sphi ^ " would make the r.e. base theory " ^ sTau ^ " trivial, by L" ^ soe ^ "b's theorem (5.01). For " ^ sFau ^ " it is soundness (3.72) instantiated at " ^ spsi ^ " := " ^ sLMathAngle ^ sFau ^ ", " ^ sGamma ^ " " ^ sDerives ^ " " ^ sphi ^ sRMathAngle ^ "."
+      "As a rule (from " ^ s_derives ^ " Pr(" ^ s_l_angle ^ sphi ^ s_r_angle ^ ") infer " ^ s_derives ^ " " ^ sphi ^ ") it is admissible for every 1-consistent (" ^ s_sigma_1 ^ "-sound) theory " ^ s_wau ^ ". Only the internal axiom schema Pr_" ^ s_tau ^ "(" ^ s_l_angle ^ sphi ^ s_r_angle ^ ") " ^ s_impl ^ " " ^ sphi ^ " would make the r.e. base theory " ^ s_tau ^ " trivial, by L" ^ soe ^ "b's theorem (5.01). For " ^ s_fau ^ " it is soundness (3.72) instantiated at " ^ spsi ^ " := " ^ s_l_math_angle ^ s_fau ^ ", " ^ s_gamma ^ " " ^ s_derives ^ " " ^ sphi ^ s_r_math_angle ^ "."
     ),
   field_cmd         = conecessitation_def_entry_cmd
 };
@@ -1825,12 +1825,12 @@ fun reduced_var_subst_laws_thm_entry () : Entry =
 fun loeb_thm_entry () : Entry =
 {
   field_title       = (
-      sLoeb ^ "'s theorem"
+      s_loeb ^ "'s theorem"
     ),
   field_yty         = YThm,
   field_data        = DFm (loeb_thm_entry_fm),
   field_opt_comment = SOME (
-      "Not derived: the kernel accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. Stated in " ^ sFau ^ " (since 2026-12-05, #8194; before, in an unspecified elementary metatheory " ^ sEau ^ "): it says that L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem holds for the r.e. base theory " ^ sTau ^ ". It is not a derivation in " ^ sTau ^ " itself: " ^ sTau ^ " has no derivability conditions D1-D3 for Holds(" ^ sTau ^ ", .), and without them the statement read in " ^ sTau ^ " is false in some structure. In the model it is true because replacing every Holds(" ^ sTau ^ ", .) by " ^ g_down_tack ^ " maps " ^ sTau ^ "-derivations to " ^ sTau ^ "-derivations (docs/models/mktd1_model.tex). An informal outline, not connected to the kernel, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
+      "Not derived: the kernel accepts this statement as an unchecked postulate of the same name, and every entry that uses it shows Depends on Unchecked. Stated in " ^ s_fau ^ " (since 2026-12-05, #8194; before, in an unspecified elementary metatheory " ^ s_eau ^ "): it says that L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem holds for the r.e. base theory " ^ s_tau ^ ". It is not a derivation in " ^ s_tau ^ " itself: " ^ s_tau ^ " has no derivability conditions D1-D3 for Holds(" ^ s_tau ^ ", .), and without them the statement read in " ^ s_tau ^ " is false in some structure. In the model it is true because replacing every Holds(" ^ s_tau ^ ", .) by " ^ g_down_tack ^ " maps " ^ s_tau ^ "-derivations to " ^ s_tau ^ "-derivations (docs/models/mktd1_model.tex). An informal outline, not connected to the kernel, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
     ),
   field_cmd         = loeb_thm_entry_cmd
 };
@@ -1839,12 +1839,12 @@ fun loeb_thm_entry () : Entry =
 fun second_incompleteness_thm_entry () : Entry =
 {
   field_title       = (
-      sGoedel ^ "'s second incompleteness theorem"
+      s_goedel ^ "'s second incompleteness theorem"
     ),
   field_yty         = YThm,
   field_data        = DFm (second_incompleteness_thm_entry_fm),
   field_opt_comment = SOME (
-      "Not derived: the kernel accepts this statement as an unchecked postulate of the same name, and it depends on 5.01. It is about the r.e. base theory " ^ sTau ^ " and is stated in " ^ sFau ^ ", as 5.01 (#8194, 2026-12-05); it does not apply to " ^ sFau ^ ", which is not r.e. An informal outline, not connected to the kernel, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
+      "Not derived: the kernel accepts this statement as an unchecked postulate of the same name, and it depends on 5.01. It is about the r.e. base theory " ^ s_tau ^ " and is stated in " ^ s_fau ^ ", as 5.01 (#8194, 2026-12-05); it does not apply to " ^ s_fau ^ ", which is not r.e. An informal outline, not connected to the kernel, is in archive/incompleteness_toy_illustration_2026-12-04.ML."
     ),
   field_cmd         = second_incompleteness_thm_entry_cmd
 };

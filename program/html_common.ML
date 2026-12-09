@@ -227,15 +227,18 @@ val retired_outputs = [
 val outline_mktd1_stem = "outline_mktd1";
 val outline_mktd3_stem = "outline_mktd3";
 val outline_mktd2_stem = "outline_mktd2";
+(* [WHY] Operator 2026-12-09: a row that stands for a family (type or symbol parameters, or a
+   sort indexed by a sort) is labelled with its kind and this word: "Thm Scheme", "Typ Scheme". *)
+val schemeWord = "Scheme";
 
 
 (* Names used in the tables below; the same values as libs/unicodedefs.ML, repeated because
    this file is loaded before the kernel. *)
-val sIfDep = "if_dep";
-val sTe = ("T" ^ g_latin_subscript_small_e);
+val s_if_dep = "if_dep";
+val s_te = ("T" ^ g_latin_subscript_small_e);
 val st1 = ("t" ^ g_subscript_one);
 val st2 = ("t" ^ g_subscript_two);
-val sCode = (g_modifier_small_c ^ g_modifier_small_o ^ g_modifier_small_d ^ g_modifier_small_e);
+val s_code = (g_modifier_small_c ^ g_modifier_small_o ^ g_modifier_small_d ^ g_modifier_small_e);
 
 (* Symbol tables shared by html_generator.ML and nbg_html_generator.ML (#8097): one entry per
    symbol: (text, link, hover title, LaTeX).  Lookups take the first match, so order matters for
@@ -284,8 +287,8 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("ELSE",           "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol", "\\mathbf{ELSE}"),
   ("FI",             "symbols/class-if-then-else.html", "Class conditional IF-THEN-ELSE-FI functional symbol", "\\mathbf{FI}"),
   ("simple_if",      "symbols/simple-if.html", "Polymorphic non-dependent conditional functional symbol (simple_if)", "\\mathsf{simple\\_if}"),
-  (sIfDep,           "symbols/conditionals-if-dep.html", "Dependent conditional functional symbol (" ^ sIfDep ^ ")", "\\mathsf{if}_{\\mathsf{dep}}"),
-  ("if_dep",         "symbols/conditionals-if-dep.html", "Dependent conditional functional symbol (" ^ sIfDep ^ ")", "\\mathsf{if}_{\\mathsf{dep}}"),
+  (s_if_dep,           "symbols/conditionals-if-dep.html", "Dependent conditional functional symbol (" ^ s_if_dep ^ ")", "\\mathsf{if}_{\\mathsf{dep}}"),
+  ("if_dep",         "symbols/conditionals-if-dep.html", "Dependent conditional functional symbol (" ^ s_if_dep ^ ")", "\\mathsf{if}_{\\mathsf{dep}}"),
   ("singleton",      "symbols/singleton-pred.html", "Has exactly one element unary predicate symbol", "\\mathsf{singleton}"),
   ("set-valued",     "symbols/set-valued-pred.html", "Is set-valued unary predicate symbol", "\\mathsf{set\\text{-}valued}"),
   ("concentrated set values", "symbols/concentrated-pred.html", "Has concentrated set values unary multi-word predicate symbol", "\\mathsf{concentrated\\ set\\ values}"),
@@ -384,7 +387,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("K",              "symbols/variables.html", "Class variable K", "K"),
   ("L",              "symbols/variables.html", "Class variable L (Dunaev class-list)", "L"),
   ("Q",              "symbols/variables.html", "Class variable Q (successor-inductive class)", "Q"),
-  (sTe,              "symbols/variables.html", "Type-family variable " ^ sTe, "T_e"),
+  (s_te,              "symbols/variables.html", "Type-family variable " ^ s_te, "T_e"),
   ("T_e",            "symbols/variables.html", "Type-family variable T_e", "T_e"),
   ("U",              "symbols/variables.html", "Class variable U (Grothendieck/Tarski universe)", "U"),
   ("W",              "symbols/variables.html", "Class variable W", "W"),
@@ -416,7 +419,7 @@ val shared_word_symbols : (string * string * string * string) list = [
 ];
 
 val shared_utf8_operators : (string * string * string * string) list = [
-  (sCode,               "symbols/enc.html", "Goedel-Dunaev syntactic class code superscript", "{}^{\\mathsf{code}}"),
+  (s_code,               "symbols/enc.html", "Goedel-Dunaev syntactic class code superscript", "{}^{\\mathsf{code}}"),
   ((g_greek_small_mu ^ "_Variable"), "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation for Variable sort (mu_Variable)", "\\mu_{\\mathsf{Variable}}"),
   ((g_greek_small_mu ^ "_Nat"),      "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation for Nat sort (mu_Nat)", "\\mu_{\\mathsf{Nat}}"),
   ((g_greek_small_mu ^ "_A"),        "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation (mu_A : A.Expression -> Class.Expression)", "\\mu_A"),
@@ -481,7 +484,7 @@ val shared_utf8_operators : (string * string * string * string) list = [
   (g_intersection,      "symbols/bininter-op.html", "Binary intersection functional symbol", "\\cap"),
   (g_right_tack,      "symbols/turnstile-derivability.html", "Formal derivability turnstile predicate symbol", "\\vdash"),
   ((g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal), "symbols/turnstile-derivability.html", "Gentzen horizontal inference bar separating rule premises (above) from conclusion (below)", "\\dfrac"),
-  (* [WHY] must be the glyph of sLessEq in libs/notation.ML (not loaded yet here), otherwise the
+  (* [WHY] must be the glyph of s_less_eq in libs/notation.ML (not loaded yet here), otherwise the
      LaTeX export passes the raw character through and pdflatex fails (#8123). *)
   (g_precedes_or_equal_to,      "symbols/card-leq-pred.html", "Less than or equal in cardinality predicate symbol", "\\preccurlyeq"),
   (g_precedes,      "symbols/card-lt-pred.html", "Strictly less in cardinality predicate symbol", "\\prec"),

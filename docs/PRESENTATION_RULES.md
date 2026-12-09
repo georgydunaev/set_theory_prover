@@ -1,6 +1,6 @@
 # Presentation rules
 
-How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/generated/`),
+How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/MKTD1/`, `MKTD2/`, `MKTD3/`; data in `generated/`),
 in generated text files and in documentation. These rules are implemented by the SML generators
 in `program/` (`html_generator.ML`, `symbol_pages.ML`, `nbg_html_generator.ML`,
 `export_theory_db.ML`). What the entities *are* is defined in `../FACTBOOK.md`; concrete notation
@@ -8,15 +8,15 @@ is in `../NOTATION.txt`.
 
 ## System names
 
-Use MKTD1 or MKTD3 in prose, labels, and metadata. Write “MKTD1 and MKTD3” when both apply.
+Name the system explicitly: MKTD1, MKTD2 or MKTD3, in prose, labels, and metadata. When several apply, list them with commas only: “MKTD1, MKTD2, MKTD3”, “MKTD1, MKTD3” (operator, 2026-12-09).
 
 ## Publication URLs
 
-Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Add compatibility only on explicit request (operator, 2026-12-09: URLs are not kept during a reorganisation). Move a file with `git mv` in a commit of its own before editing it, so that git follows the rename.
+Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Old names and addresses are not kept anywhere: no redirects, aliases, fallbacks or old-to-new tables; old links may break (operator, 2026-12-09). The system pages live at the site root: `/MKTD1/entries.html`, `/MKTD1/glossary.html`, `/MKTD2/outline.html`, `/MKTD3/outline.html`; data files in `/generated/`. Move a file with `git mv` in a commit of its own before editing it, so that git follows the rename.
 
 ## Generation
 
-- Everything in `obeliskproofassistant.github.io/generated/` is written by the SML generators.
+- Everything in `MKTD1/`, `MKTD2/`, `MKTD3/` and `generated/` of the site is written by the SML generators.
   Never edit it by hand, never post-process it with scripts or regular expressions, and never use
   CSS or JS to hide or swap formula tokens.
 - Regenerate with
@@ -52,10 +52,10 @@ Give each published resource one URL. When moving or replacing it, update caller
 
 ## Pages
 
-- List pages (`mktd1_entries.html`, `sections/sec-<n>.html`) show formulas and a "Scheme of Types" row. The
+- List pages (`MKTD1/entries.html`, `sections/sec-<n>.html`) show formulas and a "Scheme of Types" row. The
   "Proof Term" and "SML Kernel AST" rows appear only on an entry's own page
-  (`generated/proofs/<Name>.html`).
-- Every distinct symbol has its own page `generated/symbols/<slug>.html`. The two exceptions are
+  (`MKTD1/proofs/<Name>.html`).
+- Every distinct symbol has its own page `MKTD1/symbols/<slug>.html` or `MKTD3/symbols/<slug>.html`. The two exceptions are
   paired delimiters (`( )`, `[ ]`, `{ | }`, `‹ ›`, `⟦ ⟧`, `⦃ ⦄`, `⟨ ⟩`, `let … in`,
   `IF … THEN … ELSE … FI`), which share one page, and letters used as variables
   (`symbols/variables.html`, `symbols/formula-metavariables.html`).

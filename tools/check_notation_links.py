@@ -52,11 +52,12 @@ class Page(HTMLParser):
 
 
 def check(root, inventory):
+    site = root.parent  # the system pages are at the site root, data files in generated/
     if not __debug__:
         raise RuntimeError("Run the notation checks with Python assertions enabled")
     entries = json.loads((root / "theory_db.json").read_text())["sections"]
     rows = {r["num"]: r for section in entries for r in section["entries"]}
-    family = (root / "MKTD1/definitions/def_family.html").read_text()
+    family = (site / "MKTD1/definitions/def_family.html").read_text()
     dest = "def_pure_graph.html"
     for view in ("unicode", "ansii", "latex"):
         blocks = [b for b in re.findall(r'<div class="formula-' + view + r'">(.*?)</div>', family, re.S)
@@ -68,9 +69,9 @@ def check(root, inventory):
                 assert r"\href{" + dest + r"}{\mathrm{PureGraph}}" in block, ("def_family", view)
             else:
                 assert [dest, "PureGraph"] in Page(block).links, ("def_family", view)
-    assert (root / "MKTD1/definitions/def_pure_graph.html").is_file()
-    stage = "MKTD1/definitions/def_von_neumann_stage_laws.html"
-    application = "MKTD1/symbols/valof-op.html"
+    assert (site / "MKTD1/definitions/def_pure_graph.html").is_file()
+    stage = "../MKTD1/definitions/def_von_neumann_stage_laws.html"
+    application = "../MKTD1/symbols/valof-op.html"
     for number in ("3.81", "3.82"):
         page = Page(rows[number]["formula_unicode_html"])
         variables = [href for href, label in page.links if label == "V"]
@@ -87,15 +88,15 @@ def check(root, inventory):
         declaration = re.findall(r"\\cssId\{([^}]+)\}\{V\}", latex)
         bound_uses = re.findall(r"\\href\{([^}]+)\}\{V\}", latex)
         assert len(declaration) == 1 and set(bound_uses) == {"#" + declaration[0]}, number
-    pair = "MKTD1/symbols/opair-op.html"
+    pair = "../MKTD1/symbols/opair-op.html"
     assert {text for href, text in Page(rows["3.25"]["formula_unicode_html"]).links if href == pair} >= {"(", ")"}
 
-    assert ["MKTD1/symbols/universal-class-const.html", "V"] in Page(rows["3.25"]["formula_unicode_html"]).links
+    assert ["../MKTD1/symbols/universal-class-const.html", "V"] in Page(rows["3.25"]["formula_unicode_html"]).links
     assert len(Page(rows["3.120"]["side_condition_unicode_html"]).links) == 2
 
     occurrences = Counter()
-    for path in [root / "MKTD1/outline_mktd1.html", root / "MKTD3/outline_mktd3.html",
-                 root / "MKTD1/mktd1_entries.html", root / "MKTD1/definitions" / (rows["3.81"]["name"] + ".html")]:
+    for path in [site / "MKTD1/outline.html", site / "MKTD3/outline.html",
+                 site / "MKTD1/entries.html", site / "MKTD1/definitions" / (rows["3.81"]["name"] + ".html")]:
         source = path.read_text()
         assert chr(30) not in source and chr(31) not in source, path
         page = Page(source)
@@ -107,13 +108,13 @@ def check(root, inventory):
                 assert (path.parent / target).is_file(), (path, target)
                 if text in ("(", ")"):
                     assert not Path(target).name in {"parentheses.html", "mktd1-parentheses.html", "mktd3-parentheses.html"}, path
-                if path.name.startswith("outline_"):
-                    occurrences[path.name, Path(target).name] += 1
-        if path.name == "outline_mktd3.html":
-            assert occurrences[path.name, "mktd3-application.html"] > 0
-            assert not occurrences[path.name, "mktd1-valof-op.html"]
+                if path.name == "outline.html":
+                    occurrences[path.parent.name, Path(target).name] += 1
+        if path == site / "MKTD3/outline.html":
+            assert occurrences["MKTD3", "mktd3-application.html"] > 0
+            assert not occurrences["MKTD3", "mktd1-valof-op.html"]
 
-    mktd3 = root / "MKTD3"
+    mktd3 = site / "MKTD3"
     assert not (mktd3 / "context").exists()
     empty = Page((mktd3 / "symbols/emptyset-const.html").read_text())
     assert any(href == "../definitions/def_empty_set.html" for href, _ in empty.links)
@@ -121,10 +122,10 @@ def check(root, inventory):
     records = json.loads((root / "nbg_library.json").read_text())["theorems"]
     empty_definition = next(record for record in records if record["name"] == "def_empty_set")
     assert "EmptySet : Class" in empty_text and empty_definition["statement_unicode"] in empty_text
-    assert ["symbols/emptyset-const.html", "EmptySet"] in Page((mktd3 / "outline_mktd3.html").read_text()).links
+    assert ["symbols/emptyset-const.html", "EmptySet"] in Page((mktd3 / "outline.html").read_text()).links
     assert ["emptyset-const.html", "EmptySet"] in Page((mktd3 / "symbols/index.html").read_text()).links
 
-    pages = sorted(root.glob("MKTD*/symbols/*.html"))
+    pages = sorted(site.glob("MKTD*/symbols/*.html"))
     records = []
     for path in pages:
         if path.name == "index.html":
@@ -142,14 +143,14 @@ def check(root, inventory):
                     description = text
         assert description, f"{path} lacks an explanation or typed declaration"
         references = sorted({url for url, _ in page.links if "proofs/" in url
-                             or "mktd1_entries.html#" in url or "../definitions/" in url})
+                             or "entries.html#" in url or "../definitions/" in url})
         review = []
         if not references:
             review.append("no linked index entry")
-        if not any(occurrences[outline, path.name] for outline in ("outline_mktd1.html", "outline_mktd3.html")):
+        if not any(occurrences[outline, path.name] for outline in ("MKTD1", "MKTD3")):
             review.append("no linked use in either outline")
-        records.append((str(path.relative_to(root)), description, occurrences["outline_mktd1.html", path.name],
-                        occurrences["outline_mktd3.html", path.name], " ".join(references), ", ".join(review)))
+        records.append((str(path.relative_to(site)), description, occurrences["MKTD1", path.name],
+                        occurrences["MKTD3", path.name], " ".join(references), ", ".join(review)))
     if inventory:
         with inventory.open("w", newline="") as out:
             writer = csv.writer(out)

@@ -14,7 +14,7 @@ MKTD1-theory: everything derivable in the framework from the MKTD1 axioms.
 
 MKTD1-system: the program that checks the derivations. The same holds for MKTD3. See [[glossary:mktd1|MKTD1]] and [[glossary:framework|framework]] in the glossary.
 
-@ three-systems | Why are there three systems MKTD1, MKTD2 and MKTD3?
+@ three-systems | Why are there three systems MKTD1, MKTD2, MKTD3?
 Operator decision 2026-12-09. Large types are predicates on classes, and nothing goes beyond families (3.31). The dependent-type system that was called MKTD2 until that day goes beyond it (Class -> Class, LargeType 0 : LargeType 1) and is kept, renamed MKTD3, as a deliberate exception. A new MKTD2 obeys the principle, so that it can be modelled inside MKTD1; it shares the kernel of MKTD3 with a strict rule set. Texts written before 2026-12-09 that say MKTD2 mean today's MKTD3.
 
 @ mktd2-symbols | How can MKTD2 have Set : Class -> Prop if functions over classes are not allowed?

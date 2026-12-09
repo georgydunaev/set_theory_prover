@@ -123,8 +123,8 @@ val hyphenated_words = [
   "ClassTerm.FFI", "Fm.FFI",
   "ClassTerm.IFV", "Ctx.IFV", "Fm.IFV",
   "ClassTerm.FV", "Ctx.FV", "Fm.FV",
-  sIfDep,
-  sTe,
+  s_if_dep,
+  s_te,
   st1,
   st2,
   "semi-singleton",
@@ -810,7 +810,6 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
 fun outline2_pad (n: int) (s: string) : string =
   if String.size s >= n then s ^ " " else s ^ CharVector.tabulate (n - String.size s, fn _ => #" ");
 
-val schemeWord = "Scheme";
 
 (* the colour class and rank of a kind are those of its first word ("Thm Scheme": Thm) *)
 fun outline2_base_kind kind = case String.tokens Char.isSpace kind of k :: _ => k | [] => kind;
@@ -1096,7 +1095,7 @@ val _ =
               (outline_document (nameMKTD3, outline_mktd3_stem ^ ".txt", outline_tree_html tree))
     (* [WHY] #8231: the MKTD2 outline lists the records of MKTD2 and the types, type formers,
        symbols and strict constants of the shared signature, in the sections of the MKTD3 spec;
-       sections left empty are dropped. Its records' pages live under generated/MKTD2/. *)
+       sections left empty are dropped. Its records' pages live under MKTD2/. *)
     fun recName (_, _, name, _, _, _) = name
     val recRows2 = List.filter (MKTD2Classification.inMKTD2 o recName) recRows
     fun strictDecl (_, _, name, ty, _, _) =

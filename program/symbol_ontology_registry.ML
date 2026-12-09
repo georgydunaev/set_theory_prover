@@ -1186,9 +1186,9 @@ fun raw_formation_rule_info lookup_formation_index slug =
         | "class-if-then-else.html" =>
             ("FormTernaryClassOp", mk_form_ternary ((g_math_bold_small_psi, "Fm"), ("A", "Class.Expression"), ("B", "Class.Expression"), ("(IF " ^ g_math_bold_small_psi ^ " THEN A ELSE B FI)"), "Class.Expression"))
         | "simple-if.html" =>
-            ("FormTernaryClassOp", mk_form_quaternary ((sTe, "Type"), ("b", "Bool"), (st1, sTe), (st2, sTe), "simple_if(" ^ sTe ^ ", b, " ^ st1 ^ ", " ^ st2 ^ ")", sTe))
+            ("FormTernaryClassOp", mk_form_quaternary ((s_te, "Type"), ("b", "Bool"), (st1, s_te), (st2, s_te), "simple_if(" ^ s_te ^ ", b, " ^ st1 ^ ", " ^ st2 ^ ")", s_te))
         | "conditionals-if-dep.html" =>
-            ("FormTernaryClassOp", mk_form_quaternary ((sTe, ("(Bool " ^ g_rightwards_arrow ^ " Type)")), ("b", "Bool"), (st1, sTe ^ "(true)"), (st2, sTe ^ "(false)"), sIfDep ^ "(b, " ^ st1 ^ ", " ^ st2 ^ ")", sTe ^ "(b)"))
+            ("FormTernaryClassOp", mk_form_quaternary ((s_te, ("(Bool " ^ g_rightwards_arrow ^ " Type)")), ("b", "Bool"), (st1, s_te ^ "(true)"), (st2, s_te ^ "(false)"), s_if_dep ^ "(b, " ^ st1 ^ ", " ^ st2 ^ ")", s_te ^ "(b)"))
         | "subst-var-op.html" =>
             ("FormTernaryClassOp", mk_form_ternary (("t", "Class.Expression"), ("x", "Class.Expression"), ("v", "Class.Expression"), "SubstVar(t, x, v)", "Class.Expression"))
         | "set-pred.html" =>

@@ -3,7 +3,7 @@
 
 Rule (operator, 2026-12-02): no Unicode characters in SML strings. Every such character is defined
 once, in program/libs/unicodedefs.ML, and used elsewhere only as a named variable joined into
-strings, e.g. "text " ^ sDerives ^ " more". Comments may contain any characters.
+strings, e.g. "text " ^ s_derives ^ " more". Comments may contain any characters.
 
 Simple on purpose: only string literals that open and close on one line, in SML code outside
 comments. Reported in such a literal:

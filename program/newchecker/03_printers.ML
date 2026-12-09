@@ -1019,10 +1019,10 @@ val _ = (Large.Obj.Expre.dStr_ref := Large_Obj_Expre_dStr);
 
 fun Theory_Expre_dStr (dsz:dStr.state) (HI th:Theory.Expre) : string = (
   case th of
-    IpFau => sFau
-  | IpTau => sTau
-  | IpEau => sEau
-  | IpWau => sWau
+    IpFau => s_fau
+  | IpTau => s_tau
+  | IpEau => s_eau
+  | IpWau => s_wau
 );
 Theory.Expre.dStr_ref := Theory_Expre_dStr;
 
@@ -1187,7 +1187,7 @@ fun Class_Expre_dStr (dsz:dStr.state) ((HC X):Class.Expre) : string =
     val vty3 = (TyVariable_id (v,ty3))
     val new_dsz = (addbind vty3 dsz)
   in
-      (Colorise (ref IPurple) sEps)
+      (Colorise (ref IPurple) s_eps)
     ^ (declare (fn () => Class.Expression.dStr (mkbound new_dsz) (EVar v)))
     ^ (Colorise (ref IRed) ".")
     ^ (Truth.Expression.dStr (flagoff (innerflagoff new_dsz)) f)
@@ -1332,8 +1332,8 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
 
   in
     case x of
-      TpBot => Colorise_Pred_Const sBot
-    | TpTop => Colorise_Pred_Const sTop
+      TpBot => Colorise_Pred_Const s_bot
+    | TpTop => Colorise_Pred_Const s_top
       (*Truth_ExpressionVarOc_toString false (dsz:dStr.state) v*)
     | TpHolds s => (*(eTh, eG, eF)*)
         (* parenf (innerflag) ( *)
@@ -1345,7 +1345,7 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
 (*  ("Truth_ExpressionCodeToTruth_Expression("^(Class.Expression.dStr bound t)^")") (*Truth_Expression_decode, Truth_ExpressionCodeToTruth_Expression *) *)
     | TpNeg f => (
         parenf (flag andalso innerflag) (
-          sNeg
+          s_neg
         ^ ""
         ^ (Truth.Expression.dStr (flagon dsz) f)
         )
@@ -1353,25 +1353,25 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
     | TpImpl (f1, f2) =>
       parenf (innerflag) (
           (Truth.Expression.dStr (flagon  dsz) f1)
-        ^ sImpl
+        ^ s_impl
         ^ (Truth.Expression.dStr (flagoff dsz) f2)
       )
     | TpIff  (f1, f2) =>
       parenf (innerflag) (
           (Truth.Expression.dStr (flagon dsz) f1)
-        ^ sIff
+        ^ s_iff
         ^ (Truth.Expression.dStr (flagon dsz) f2)
       )
     | TpAnd  (f1, f2) =>
       parenf (innerflag) (
           (Truth.Expression.dStr (flagon  dsz) f1)
-        ^ sAnd
+        ^ s_and
         ^ (Truth.Expression.dStr (flagoff dsz) f2)
       )
     | TpOr   (f1, f2) =>
       parenf (innerflag) (
           (Truth.Expression.dStr (flagon  dsz) f1)
-        ^ sOr
+        ^ s_or
         ^ (Truth.Expression.dStr (flagoff dsz) f2)
       )
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
@@ -1390,7 +1390,7 @@ let
     val new_dsz = (addbind vty3 dsz)
 in
       parenf (flag andalso (innerflag)) (
-          sFora
+          s_fora
         ^ ""
         ^ (declare (fn () => DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty))
         ^ quacomma
@@ -1405,7 +1405,7 @@ end)
       ) =>
       PrintOccurrence.binding (case vty of TyVariable_id (v, _) => v) (fn declare =>
       parenf (flag andalso ((innerflag) )) (
-          sExis
+          s_exis
         ^ ""
         ^ (declare (fn () => DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty))
         ^ quacomma
@@ -1435,7 +1435,7 @@ end)
     | TpIn (t1,t2) =>
       parenf (innerflag) (
         (Class.Expression.dStr dsz t1)
-          ^ sIn ^
+          ^ s_in ^
         (Class.Expression.dStr dsz t2)
       )
     (*'Truth_Expression * 'Variable * 'Value *)
@@ -1708,7 +1708,7 @@ fun
       (Theory.Expression.dStr (dsz:dStr.state) th) 
     ^ ","
     ^ (Ctx.Expression.dStr (dsz:dStr.state) tc)
-    ^ sDerives 
+    ^ s_derives 
     ^ (Truth.Expression.Expression.dStr (dsz:dStr.state) tf)
   )
    )

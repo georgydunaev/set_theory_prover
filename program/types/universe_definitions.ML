@@ -675,7 +675,7 @@ fun generalisation_def_entry_show () = (
     val _ = Truth.Expression.show f
     val _ = print_endl ""
     val _ = print_endl (
-      "(A theory " ^ sWau ^ " is assumed here to contain only formulas without free variables, so the variable x has no free occurences in any formula of a set of formulas [|Dec(Theory.Expression)(W)|]. (Strictly: even if the type is different from X?) )"
+      "(A theory " ^ s_wau ^ " is assumed here to contain only formulas without free variables, so the variable x has no free occurences in any formula of a set of formulas [|Dec(Theory.Expression)(W)|]. (Strictly: even if the type is different from X?) )"
     )
     val _ = (show_types := show_types_saved)
   in
@@ -725,7 +725,7 @@ fun conecessitation_def_entry_show () = (
     val _ = Truth.Expression.show f
     val _ = print_endl ""
     val _ = print_endl (
-      "If a formula < " ^ sFau ^ "," ^ sGamma ^ sDerives ^ sphi ^ "> is derived in " ^ sFau ^ " from the empty context, then the formula " ^ sphi ^ " is derived in " ^ sFau ^ " from the context " ^ sGamma ^ "."
+      "If a formula < " ^ s_fau ^ "," ^ s_gamma ^ s_derives ^ sphi ^ "> is derived in " ^ s_fau ^ " from the empty context, then the formula " ^ sphi ^ " is derived in " ^ s_fau ^ " from the context " ^ s_gamma ^ "."
     )
     val _ = (show_types := show_types_saved)
   in

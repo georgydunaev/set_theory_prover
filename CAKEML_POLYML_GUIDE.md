@@ -23,7 +23,7 @@ To ensure 100% cross-compilation between CakeML and Poly/ML, adhere to the follo
 - **REQUIRED**:
   - Write ASCII decimal escapes (e.g. `"\226\136\136"`) only in `program/libs/unicodedefs.ML`, which names
     every glyph (`g_element_of`, `g_for_all`, `g_esc`, ...). Every other file joins names into its strings:
-    glyph names, or role names from `program/libs/notation.ML` (`sIn`, `sDerives`, ...). Checked by
+    glyph names, or role names from `program/libs/notation.ML` (`s_in`, `s_derives`, ...). Checked by
     `tests/test_unicode_in_source.py` (quick gate).
   - Use standard HTML entities (`&isin;`, `&forall;`, `&exist;`, `&mdash;`, `&#8866;`) for web presentation.
 

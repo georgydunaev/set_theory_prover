@@ -36,7 +36,7 @@ fun Unit_dStr (pp:dStr_state) (u:Unit) : string =
 
 fun Unit_Expre_dStr (pp:dStr_state) (uh:Unit.Expre) : string =
   case uh of
-    (numeral Asterisk) => Expression_surround pp sStar (*"Asterisk"*)
+    (numeral Asterisk) => Expression_surround pp s_star (*"Asterisk"*)
 ;
 
 

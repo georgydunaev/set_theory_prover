@@ -7,7 +7,7 @@
 #
 #   1. PolyML Kernel & Foundations Evaluation (Syntax & Proof Verification)
 #   3. Systematic Multi-Target Compilation:
-#      - mktd1_entries.html (Interactive Index with Semantic/Syntax decoupling)
+#      - entries.html (Interactive Index with Semantic/Syntax decoupling)
 #      - metatheory.html (Reflected side conditions & side-side conditions)
 #      - mktd1_entries.txt (plain-text view)
 #   4. Bidirectional Anchor Consistency & HTML5 Integrity Verification
@@ -74,12 +74,12 @@ if echo "$POLY_GEN_OUTPUT" | grep -q "Static Errors"; then
     echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in html_generator.ML:${RESET}" >&2
     echo "$POLY_GEN_OUTPUT" | grep -E "error:|Static Errors" >&2
     exit 1
-elif [ ! -f "${SITE_DIR}/generated/MKTD1/mktd1_entries.html" ]; then
-    echo -e "  ${RED}[FAIL] Error: ${SITE_DIR}/generated/MKTD1/mktd1_entries.html was not generated!${RESET}" >&2
+elif [ ! -f "${SITE_DIR}/MKTD1/entries.html" ]; then
+    echo -e "  ${RED}[FAIL] Error: ${SITE_DIR}/MKTD1/entries.html was not generated!${RESET}" >&2
     exit 1
 else
-    SZ=$(stat -c%s "${SITE_DIR}/generated/MKTD1/mktd1_entries.html" 2>/dev/null || stat -f%z "${SITE_DIR}/generated/MKTD1/mktd1_entries.html")
-    echo -e "  [PASS] List of MKTD1 entries generated: ${GREEN}generated/MKTD1/mktd1_entries.html${RESET} (${SZ} bytes)"
+    SZ=$(stat -c%s "${SITE_DIR}/MKTD1/entries.html" 2>/dev/null || stat -f%z "${SITE_DIR}/MKTD1/entries.html")
+    echo -e "  [PASS] List of MKTD1 entries generated: ${GREEN}MKTD1/entries.html${RESET} (${SZ} bytes)"
 fi
 
 # ------------------------------------------------------------------------------
@@ -101,16 +101,16 @@ fi
 
 # Verify all generated artifacts exist on disk
 ARTIFACTS=(
-    "${SITE_DIR}/generated/MKTD1/mktd1_entries.html"
-    "${SITE_DIR}/generated/MKTD1/metatheory.html"
-    "${SITE_DIR}/generated/MKTD1/symbols/index.html"
-    "${SITE_DIR}/generated/MKTD3/symbols/index.html"
-    "${SITE_DIR}/generated/MKTD3/nbg_library.html"
-    "${SITE_DIR}/generated/MKTD1/dependent_types.html"
-    "${SITE_DIR}/generated/MKTD1/proofs.html"
-    "${SITE_DIR}/generated/MKTD1/proofs/index.html"
-    "${SITE_DIR}/generated/MKTD1/changelog.html"
-    "${SITE_DIR}/generated/MKTD1/glossary.html"
+    "${SITE_DIR}/MKTD1/entries.html"
+    "${SITE_DIR}/MKTD1/metatheory.html"
+    "${SITE_DIR}/MKTD1/symbols/index.html"
+    "${SITE_DIR}/MKTD3/symbols/index.html"
+    "${SITE_DIR}/MKTD3/nbg_library.html"
+    "${SITE_DIR}/MKTD1/dependent_types.html"
+    "${SITE_DIR}/MKTD1/proofs.html"
+    "${SITE_DIR}/MKTD1/proofs/index.html"
+    "${SITE_DIR}/MKTD1/changelog.html"
+    "${SITE_DIR}/MKTD1/glossary.html"
     "${SITE_DIR}/generated/theory_db.json"
     "${SITE_DIR}/generated/nbg_library.json"
 )
@@ -128,15 +128,15 @@ done
 # ------------------------------------------------------------------------------
 # Stage 4: Bidirectional Anchor Consistency & HTML Integrity
 # ------------------------------------------------------------------------------
-# Ensures every side condition link in mktd1_entries.html points to a valid ID in
-# metatheory.html, and every origin link in metatheory.html points to mktd1_entries.html.
+# Ensures every side condition link in entries.html points to a valid ID in
+# metatheory.html, and every origin link in metatheory.html points to entries.html.
 echo -e "\n${BOLD}Verifying Bidirectional HTML Links & Anchors...${RESET}"
 
 python3 -c "
 import re, os
 
-entries_path = '${SITE_DIR}/generated/MKTD1/mktd1_entries.html' if os.path.exists('${SITE_DIR}/generated/MKTD1/mktd1_entries.html') else '${SITE_DIR}/mktd1_entries.html'
-meta_path = '${SITE_DIR}/generated/MKTD1/metatheory.html' if os.path.exists('${SITE_DIR}/generated/MKTD1/metatheory.html') else '${SITE_DIR}/metatheory.html'
+entries_path = '${SITE_DIR}/MKTD1/entries.html'
+meta_path = '${SITE_DIR}/MKTD1/metatheory.html'
 
 with open(entries_path, 'r', encoding='utf-8') as f:
     entries = f.read()
@@ -144,12 +144,12 @@ with open(entries_path, 'r', encoding='utf-8') as f:
 with open(meta_path, 'r', encoding='utf-8') as f:
     meta = f.read()
 
-# Forward links: mktd1_entries.html -> metatheory.html#<anchor>
+# Forward links: entries.html -> metatheory.html#<anchor>
 forward = re.findall(r'href=\"metatheory\.html#([^\"]+)\"', entries)
 for target in forward:
     assert f'id=\"{target}\"' in meta, f'Missing anchor in metatheory: {target}'
 
-# Back links: metatheory.html -> mktd1_entries.html#<anchor>
+# Back links: metatheory.html -> entries.html#<anchor>
 backward = re.findall(r'href=\"mktd1_entries\.html#([^\"]+)\"', meta)
 for target in backward:
     assert f'id=\"{target}\"' in entries, f'Missing anchor in the list of entries: {target}'
@@ -188,8 +188,8 @@ SECURITY_FILES=(
     "${REPO_DIR}/program/symbol_pages.ML"
     "${REPO_DIR}/program/export_theory_db.ML"
     "${REPO_DIR}/CAKEML_POLYML_GUIDE.md"
-    "${SITE_DIR}/generated/MKTD1/mktd1_entries.html"
-    "${SITE_DIR}/generated/MKTD1/metatheory.html"
+    "${SITE_DIR}/MKTD1/entries.html"
+    "${SITE_DIR}/MKTD1/metatheory.html"
 )
 
 for sf in "${SECURITY_FILES[@]}"; do
@@ -207,10 +207,10 @@ echo -e "\n${BOLD}${GREEN}======================================================
 echo -e "${BOLD}${GREEN}[SUCCESS] ALL SYSTEMS COMPILED, VERIFIED & READY FOR PUBLICATION!${RESET}"
 echo -e "${BOLD}${GREEN}====================================================================${RESET}"
 echo -e "Summary of Assets:"
-echo -e "  • MKTD1 Entries:        file://${SITE_DIR}/generated/MKTD1/mktd1_entries.html"
-echo -e "  • MKTD3 Library:        file://${SITE_DIR}/generated/MKTD3/nbg_library.html"
-echo -e "  • Metatheory Spec:      file://${SITE_DIR}/generated/MKTD1/metatheory.html"
-echo -e "  • Symbol Directory:     file://${SITE_DIR}/generated/MKTD1/symbols/index.html"
+echo -e "  • MKTD1 Entries:        file://${SITE_DIR}/MKTD1/entries.html"
+echo -e "  • MKTD3 Library:        file://${SITE_DIR}/MKTD3/nbg_library.html"
+echo -e "  • Metatheory Spec:      file://${SITE_DIR}/MKTD1/metatheory.html"
+echo -e "  • Symbol Directory:     file://${SITE_DIR}/MKTD1/symbols/index.html"
 echo -e "  • SML Theory DB:        file://${SITE_DIR}/generated/theory_db.json"
 echo -e "  • ML Foundations:       file://${REPO_DIR}/program/types/foundations.ML"
 echo -e "===================================================================="

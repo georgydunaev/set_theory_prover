@@ -13,7 +13,7 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. MKTD1, MKTD2 and MKTD3
+## 1. MKTD1, MKTD2, MKTD3
 
 **Three proof assistants** (operator decision 2026-12-09, #8229–#8232). **MKTD1** is the
 sequent-calculus system. **MKTD3** is the dependent-type system that was called MKTD2 until
@@ -24,7 +24,7 @@ MKTD3 checker accepts it and the strict pass finds no violation of the rules R1�
 (`docs/models/mktd2_model.tex`, `DependentTypeChecker.strictViolations`). Membership is decided
 once, in `program/mktd2_classification.ML`; a record with type or symbol parameters is a scheme
 ("Thm Scheme"). Every MKTD2 record is also an MKTD3 record; the site shows the MKTD2 records under
-`generated/MKTD2/` (`docs/MKTD2_STRICT_REPORT.txt` lists the classification). The system names are
+`MKTD2/` (`docs/MKTD2_STRICT_REPORT.txt` lists the classification). The system names are
 written once, `program/libs/system_names.ML`.
 
 **MKTD1 and MKTD3** are the formal systems implemented so far in Obelisk. Their shared **core** is Morse–Kelley class theory with

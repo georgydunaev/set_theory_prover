@@ -1,4 +1,4 @@
-(* libs/notation.ML: role layer. What each symbol means (sDerives, sImpl, sTau, ...) and how
+(* libs/notation.ML: role layer. What each symbol means (s_derives, s_impl, s_tau, ...) and how
    quotations are printed. Glyphs come by name from libs/unicodedefs.ML; to use a different
    symbol for a role, change its one definition here. Until 2026-12-02 this was the body of
    libs/unicodedefs.ML. *)
@@ -16,30 +16,30 @@ fun addws s = s; (* if no need *)
 (* Whitespaces: *)
 
 (*https://symbl.cc/en/2004/*)
-val sEm     = g_em_space; (*1*)
-val sEn     = g_en_space; (*1/2*)
-val sEmQuad = g_em_quad; (*1/4*)
-val sEnQuad = g_en_quad; (*1/8*)
+val s_em     = g_em_space; (*1*)
+val s_en     = g_en_space; (*1/2*)
+val s_em_quad = g_em_quad; (*1/4*)
+val s_en_quad = g_en_quad; (*1/8*)
 
-val sLess = g_precedes;
+val s_less = g_precedes;
 (*\226\137\186,\prec,"Precedes", https://symbl.cc/en/227A/ *)
-val sLessEq = g_precedes_or_equal_to;
+val s_less_eq = g_precedes_or_equal_to;
 (*\226\137\188,\prec,"Precedes or Equal To", https://symbl.cc/en/227C/ *)
 
-val sBinInter = g_intersection;
+val s_bin_inter = g_intersection;
 (*\226\136\169,,"binary intersection", https://symbl.cc/en/2229/*)
-val sBinUnion = g_union;
+val s_bin_union = g_union;
 (*\226\136\170,,"binary union", https://symbl.cc/en/222A/*)
-val sInter = g_n_ary_intersection;
+val s_inter = g_n_ary_intersection;
 (*\226\139\130,,"intersection", https://symbl.cc/en/22C2/*)
-val sUnion = g_n_ary_union;
+val s_union = g_n_ary_union;
 (*\226\139\131,,"union", https://symbl.cc/en/22C3/*)
 
-val sStar = addws g_black_star; (*\226\152\133, https://symbl.cc/en/collections/star-symbols/ , https://symbl.cc/en/2605/*)
+val s_star = addws g_black_star; (*\226\152\133, https://symbl.cc/en/collections/star-symbols/ , https://symbl.cc/en/2605/*)
 
 (* Avoid if possible, because it can be confused with a repeated single quote. *)
-val sLGuillemets = g_left_pointing_double_angle_quotation_mark; (*https://symbl.cc/en/00AB/*) (* \194\171 *)
-val sRGuillemets = g_right_pointing_double_angle_quotation_mark; (*https://symbl.cc/en/00BB/*) (* \194\187 *)
+val s_l_guillemets = g_left_pointing_double_angle_quotation_mark; (*https://symbl.cc/en/00AB/*) (* \194\171 *)
+val s_r_guillemets = g_right_pointing_double_angle_quotation_mark; (*https://symbl.cc/en/00BB/*) (* \194\187 *)
 
 (* Originally: "Use the double brackets for quoting instead."
    NOW: THESE BRACKETS ARE FOR TERM EQUIVALENCE CLASSES,
@@ -79,19 +79,19 @@ val sRGuillemets = g_right_pointing_double_angle_quotation_mark; (*https://symbl
 
 *)
 
-val sLWCurly = g_left_white_curly_bracket;  (*https://symbl.cc/en/2983/*) (* \226\166\131 *)
-val sRWCurly = g_right_white_curly_bracket;  (*https://symbl.cc/en/2984/*) (* \226\166\132 *)
+val s_lw_curly = g_left_white_curly_bracket;  (*https://symbl.cc/en/2983/*) (* \226\166\131 *)
+val s_rw_curly = g_right_white_curly_bracket;  (*https://symbl.cc/en/2984/*) (* \226\166\132 *)
 
 
-val sLWSquare = g_math_left_white_square_bracket;  (*https://symbl.cc/en/27E6/  *) (* \226\159\166 *)
-val sRWSquare = g_math_right_white_square_bracket;  (*https://symbl.cc/en/27E6/  *) (* \226\159\167 *)
+val s_lw_square = g_math_left_white_square_bracket;  (*https://symbl.cc/en/27E6/  *) (* \226\159\166 *)
+val s_rw_square = g_math_right_white_square_bracket;  (*https://symbl.cc/en/27E6/  *) (* \226\159\167 *)
 
 (* Ticket 2 (bracket taxonomy): mathematical angle brackets, used ONLY for
    tuples/pairs-like grouping and metatheoretic antiquotation (splicing);
-   distinct from  single-angle quotation (sLAngle, sRAngle) and from the
-   valuation brackets (sLWSquare, sRWSquare).  ASCII escapes only (CakeML-safe). *)
-val sLMathAngle = g_math_left_angle_bracket;  (*https://symbl.cc/en/27E8/*) (* \226\159\168 *)
-val sRMathAngle = g_math_right_angle_bracket;  (*https://symbl.cc/en/27E9/*) (* \226\159\169 *)
+   distinct from  single-angle quotation (s_l_angle, s_r_angle) and from the
+   valuation brackets (s_lw_square, s_rw_square).  ASCII escapes only (CakeML-safe). *)
+val s_l_math_angle = g_math_left_angle_bracket;  (*https://symbl.cc/en/27E8/*) (* \226\159\168 *)
+val s_r_math_angle = g_math_right_angle_bracket;  (*https://symbl.cc/en/27E9/*) (* \226\159\169 *)
 
 
 (* Originally: Single quote for meta, antiquoting, just like tags in HTML.
@@ -103,15 +103,15 @@ val sRMathAngle = g_math_right_angle_bracket;  (*https://symbl.cc/en/27E9/*) (* 
    Better the opposite:
 
 *)
-val sLAngle = g_single_left_pointing_angle_quotation_mark; (*https://symbl.cc/en/2039/*) (* \226\128\185 *)
-val sRAngle = g_single_right_pointing_angle_quotation_mark; (*https://symbl.cc/en/203A/*) (* \226\128\186 *)
+val s_l_angle = g_single_left_pointing_angle_quotation_mark; (*https://symbl.cc/en/2039/*) (* \226\128\185 *)
+val s_r_angle = g_single_right_pointing_angle_quotation_mark; (*https://symbl.cc/en/203A/*) (* \226\128\186 *)
 
-val sLQ1 = g_left_single_quotation_mark; (*https://symbl.cc/en/2018/*) (* \226\128\152 *)
-val sRQ1 = g_right_single_quotation_mark; (*https://symbl.cc/en/2019/*) (* \226\128\153 *)
+val s_lq_1 = g_left_single_quotation_mark; (*https://symbl.cc/en/2018/*) (* \226\128\152 *)
+val s_rq_1 = g_right_single_quotation_mark; (*https://symbl.cc/en/2019/*) (* \226\128\153 *)
 
 
-val sLQ2 = g_left_double_quotation_mark; (*https://symbl.cc/en/201C/*) (* \226\128\156 *)
-val sRQ2 = g_right_double_quotation_mark; (*https://symbl.cc/en/201D/*) (* \226\128\157 *)
+val s_lq_2 = g_left_double_quotation_mark; (*https://symbl.cc/en/201C/*) (* \226\128\156 *)
+val s_rq_2 = g_right_double_quotation_mark; (*https://symbl.cc/en/201D/*) (* \226\128\157 *)
 
 
 
@@ -131,8 +131,8 @@ fun AUS_init a u : AUSymbol =
   field_usymb = u
 };
 
-val AUSLWSquare : AUSymbol = AUS_init "[|" sLWSquare;
-val AUSRWSquare : AUSymbol = AUS_init "|]" sRWSquare;
+val AUSLWSquare : AUSymbol = AUS_init "[|" s_lw_square;
+val AUSRWSquare : AUSymbol = AUS_init "|]" s_rw_square;
 
 datatype QuotationSymbol =
   LR of string * string  
@@ -161,7 +161,7 @@ fun UQS (aup:AUP) : QuotationSymbol =
     (AUPI (_,uqs)) => uqs
 ;
 
-val QSAngle = LR (sLAngle, sRAngle);
+val QSAngle = LR (s_l_angle, s_r_angle);
 
 fun Colorise_opt colopt s = (
   case colopt of
@@ -207,13 +207,13 @@ val QSA_InText     = LR ("\"^(" , ")^\"");
 
 val QSU_Round      = QSA_Round;
 val QSU_Brace      = QSA_Brace;
-val QSU_Angle      = LR (sLAngle     , sRAngle     ); (* single angle *)
-val QSU_Guillemets = LR (sLGuillemets, sRGuillemets); (* double angle *)
-val QSU_WCurly     = LR (sLWCurly    , sRWCurly    ); (* white curly *)
-val QSU_WSquare    = LR (sLWSquare   , sRWSquare   ); (* white square *)
-val QSU_SiQu       = LR (sLQ1        , sRQ1        ); (* single mark  *)
-val QSU_DoQu       = LR (sLQ2        , sRQ2        ); (* double mark  *)
-val QSU_InText     = LR (sRQ2^"^("   , ")^"^sLQ2   ); (*inversed order; it's a trick for displaying string antiquotations and converted char terms *)
+val QSU_Angle      = LR (s_l_angle     , s_r_angle     ); (* single angle *)
+val QSU_Guillemets = LR (s_l_guillemets, s_r_guillemets); (* double angle *)
+val QSU_WCurly     = LR (s_lw_curly    , s_rw_curly    ); (* white curly *)
+val QSU_WSquare    = LR (s_lw_square   , s_rw_square   ); (* white square *)
+val QSU_SiQu       = LR (s_lq_1        , s_rq_1        ); (* single mark  *)
+val QSU_DoQu       = LR (s_lq_2        , s_rq_2        ); (* double mark  *)
+val QSU_InText     = LR (s_rq_2^"^("   , ")^"^s_lq_2   ); (*inversed order; it's a trick for displaying string antiquotations and converted char terms *)
 
 val AUP_Round      = AUPI (QSA_Round     , QSU_Round     );
 val AUP_Brace      = AUPI (QSA_Brace     , QSU_Brace     );
@@ -375,42 +375,42 @@ character_encoding_ref := built_encoding_Unicode;
 update_encoding ();
 
 
-val sLSquiggle = g_leftwards_squiggle_arrow; (*https://symbl.cc/en/21DC/*) (*\226\135\156*)
-val sRSquiggle = g_rightwards_squiggle_arrow; (*https://symbl.cc/en/21DD/*) (*\226\135\157*)
+val s_l_squiggle = g_leftwards_squiggle_arrow; (*https://symbl.cc/en/21DC/*) (*\226\135\156*)
+val s_r_squiggle = g_rightwards_squiggle_arrow; (*https://symbl.cc/en/21DD/*) (*\226\135\157*)
 
-val sCode =(g_modifier_small_c ^ g_modifier_small_o ^ g_modifier_small_d ^ g_modifier_small_e);
+val s_code =(g_modifier_small_c ^ g_modifier_small_o ^ g_modifier_small_d ^ g_modifier_small_e);
 
 (* \207\137 , https://symbl.cc/en/03C9/ *)
-val sOmega    = g_greek_small_omega
+val s_omega    = g_greek_small_omega
 
 
-val sIn       = addws g_element_of;
-val sBot      = addws g_up_tack;
-val sTop      = addws g_down_tack;
-val sNeg      =       g_not_sign;
-val sFora     =       g_for_all;(*^sEnQuad*)
-val sExis     =       g_there_exists;(*^sEnQuad*)
+val s_in       = addws g_element_of;
+val s_bot      = addws g_up_tack;
+val s_top      = addws g_down_tack;
+val s_neg      =       g_not_sign;
+val s_fora     =       g_for_all;(*^s_en_quad*)
+val s_exis     =       g_there_exists;(*^s_en_quad*)
 (* MKTD1 ("for formulas"): one long arrow U+27F6, LaTeX \longrightarrow, ASCII --> (operator
    2026-12-09: a single Unicode symbol instead of dash + arrow) *)
-val sImpl     = addws g_long_rightwards_arrow;
+val s_impl     = addws g_long_rightwards_arrow;
 (* MKTD3 ("for types" / function spaces): short rightwards arrow U+2192 (\rightarrow / ->) *)
-val sFuncArrow = addws g_rightwards_arrow; (*\226\134\146*)
-val sTypeArrow = sFuncArrow;
+val s_func_arrow = addws g_rightwards_arrow; (*\226\134\146*)
+val s_type_arrow = s_func_arrow;
 (* MKTD1 ("for formulas"): one long arrow U+27F7, LaTeX \longleftrightarrow, ASCII <--> *)
-val sIff      = addws g_long_left_right_arrow;
+val s_iff      = addws g_long_left_right_arrow;
 (* MKTD3 ("for types"): the type former Iff A B, a pair (A -> B) x (B -> A) (DependentEval
    definitionTable). Short left-right arrow U+2194 (\leftrightarrow / <->), unused by MKTD1
    (operator 2026-12-08). *)
-val sTypeIff  = addws g_left_right_arrow;
+val s_type_iff  = addws g_left_right_arrow;
 (* MKTD3 ("for types"): Unit type U+1D7D9 (\mathbf{1} / Unit) and Void type U+1D7D8 (\mathbf{0} / Void) *)
-val sUnitType = g_math_double_struck_digit_one;
-val sVoidType = g_math_double_struck_digit_zero;
-val sTimes    = addws g_multiplication_sign;
+val s_unit_type = g_math_double_struck_digit_one;
+val s_void_type = g_math_double_struck_digit_zero;
+val s_times    = addws g_multiplication_sign;
 (* Boolean values (Bool : Type): unambiguous true / false *)
-val sBoolTrue  = "true";
-val sBoolFalse = "false";
-val sAnd      = addws g_logical_and;
-val sOr       = addws g_logical_or;
+val s_bool_true  = "true";
+val s_bool_false = "false";
+val s_and      = addws g_logical_and;
+val s_or       = addws g_logical_or;
 
 (* ========================================================================= *)
 (* Unambiguous 3-Strategy Notation Records (LaTeX, Unicode, Plain-Text ASCII)*)
@@ -454,18 +454,18 @@ val boolValueSymbols = {
   trueVal  = { latex = "\\mathsf{true}",  unicode = "true",  ascii = "true" },
   boolTy   = { latex = "\\mathsf{Bool}",  unicode = "Bool",  ascii = "Bool" }
 };
-val sSub1     =       g_subscript_one;
-val sDefEqv   = addws g_identical_to;
-val sDefEq    = addws g_colon_equals;
-val sEmptySet =       g_empty_set;
-val sDerives  = addws g_right_tack;
-val sPi       =       g_n_ary_product; (*\226\136\143*)
-val sMaps     = addws g_rightwards_arrow_from_bar; (*\226\134\166*)
+val s_sub_1     =       g_subscript_one;
+val s_def_eqv   = addws g_identical_to;
+val s_def_eq    = addws g_colon_equals;
+val s_empty_set =       g_empty_set;
+val s_derives  = addws g_right_tack;
+val s_pi       =       g_n_ary_product; (*\226\136\143*)
+val s_maps     = addws g_rightwards_arrow_from_bar; (*\226\134\166*)
 
-val sEps      =       g_greek_small_epsilon;  (* Greek epsilon U+03B5, the glyph of NOTATION.txt and the symbol pages *)
-(** sEps small epsilon: https://symbl.cc/en/025B/ **)
-val sSub      = addws g_subset_of_or_equal_to;
-val sPow      = addws g_math_script_cap_p; (*https://symbl.cc/en/1D4AB/*)
+val s_eps      =       g_greek_small_epsilon;  (* Greek epsilon U+03B5, the glyph of NOTATION.txt and the symbol pages *)
+(** s_eps small epsilon: https://symbl.cc/en/025B/ **)
+val s_sub      = addws g_subset_of_or_equal_to;
+val s_pow      = addws g_math_script_cap_p; (*https://symbl.cc/en/1D4AB/*)
 
 (* [WHY] D3, docs/decisions.txt "symbol-names": a defined symbol (TpSymbol / CpSymbol) is
    identified by an ASCII name; how it looks comes from this table, keyed by that name.
@@ -479,31 +479,31 @@ val sPow      = addws g_math_script_cap_p; (*https://symbl.cc/en/1D4AB/*)
 datatype symbol_shape = Between of string | Around of string list;
 val symbol_notation : (string * symbol_shape) list = [
   ("Eq",          Between "="),
-  ("Less",        Between sLess),
-  ("Sub",         Between sSub),
-  ("LessEq",      Between sLessEq),
-  ("EmptySet",    Around [sEmptySet]),
+  ("Less",        Between s_less),
+  ("Sub",         Between s_sub),
+  ("LessEq",      Between s_less_eq),
+  ("EmptySet",    Around [s_empty_set]),
   ("Sets",        Around ["V"]),
   ("On",          Around ["On"]),
-  ("Omega",       Around [sOmega]),
-  ("Power",       Around [sPow ^ "(", ")"]),
+  ("Omega",       Around [s_omega]),
+  ("Power",       Around [s_pow ^ "(", ")"]),
   ("Dom",         Around ["Dom(", ")"]),
   ("Singleton",   Around ["{", "}"]),
   ("Image",       Around ["", "[", "]"]),
   ("UPair",       Around ["{", ",", "}"]),
   ("OPair",       Around ["(", ",", ")"]),
   ("ValOf",       Around ["", "(", ")"]),
-  ("BinInter",    Around ["(", sBinInter, ")"]),
-  ("BinUnion",    Around ["(", sBinUnion, ")"]),
-  ("Inter",       Around [sInter, ""]),
-  ("Union",       Around [sUnion, ""]),
+  ("BinInter",    Around ["(", s_bin_inter, ")"]),
+  ("BinUnion",    Around ["(", s_bin_union, ")"]),
+  ("Inter",       Around [s_inter, ""]),
+  ("Union",       Around [s_union, ""]),
   ("Cardinality", Around ["|", "|"])
 ];
 (* [WHY] D11 option 2 (docs/PLAN_4_BINDERS.md): the glyph of each defined binder symbol, printed
    as  glyph x. body.  A binder without a row is printed with its name. *)
 val binder_notation : (string * string) list = [
-  ("AtMostOne",    sExis ^ g_less_than_or_equal_to ^ "1"),
-  ("ExistsUnique", sExis ^ "!"),
+  ("AtMostOne",    s_exis ^ g_less_than_or_equal_to ^ "1"),
+  ("ExistsUnique", s_exis ^ "!"),
   ("Description",  g_greek_small_iota)
 ];
 fun binder_notation_of (name : string) : string =
@@ -516,9 +516,9 @@ fun symbol_around (ps : string list) (args : string list) : string option =
   else SOME (hd ps ^ String.concat (ListPair.map (op ^) (args, tl ps)));
 
 
-val sGamma = g_greek_cap_gamma (**\206\147 , https://symbl.cc/en/0393/ **)
+val s_gamma = g_greek_cap_gamma (**\206\147 , https://symbl.cc/en/0393/ **)
 
-val sPhi = g_math_bold_small_phi;
+val s_phi = g_math_bold_small_phi;
 
 (** Better Greek math alphabeth symbols: **)
 val sphi = g_math_bold_small_phi; (* Mathematical Bold Small Phi *)
@@ -535,31 +535,31 @@ val schi = g_math_bold_small_chi; (** \240\157\155\152 , "\\chi" , https://symbl
 
 val soe = g_latin_small_o_with_diaeresis; (*\195\182*)
 
-val sGoedel = "G"^soe^"del";
-val sLoeb   = "L"^soe^"b";
+val s_goedel = "G"^soe^"del";
+val s_loeb   = "L"^soe^"b";
 
 
 val TheoryColor = IPurple;
 fun fTheory s = (TheoryColor^s^Color_Off);
 
 (** Latin Symbols (sic!) **)
-(*^sEnQuad*)
-val sEau = fTheory g_math_sans_serif_italic_cap_e;(* https://symbl.cc/de/1D60C/ *)
-val sFau = fTheory g_math_sans_serif_italic_cap_f;(* https://symbl.cc/de/1D60D/ *)
-val sQau = sEau;
-val sTau = fTheory g_math_sans_serif_italic_cap_t;
-val sWau = fTheory g_math_sans_serif_italic_cap_w;(* https://symbl.cc/de/1D61E/ *)
+(*^s_en_quad*)
+val s_eau = fTheory g_math_sans_serif_italic_cap_e;(* https://symbl.cc/de/1D60C/ *)
+val s_fau = fTheory g_math_sans_serif_italic_cap_f;(* https://symbl.cc/de/1D60D/ *)
+val s_qau = s_eau;
+val s_tau = fTheory g_math_sans_serif_italic_cap_t;
+val s_wau = fTheory g_math_sans_serif_italic_cap_w;(* https://symbl.cc/de/1D61E/ *)
 
 
 (* DUPLICATES! *)
-val sImpl    = addws g_long_rightwards_arrow;
-val sDerives = addws g_right_tack; (*\226\138\162,https://symbl.cc/en/22A2/*)
-val sPi      =       g_n_ary_product; (*\226\136\143*)
-val sCoPi    =       g_n_ary_coproduct; (*the symbol \226\136\144 has non-standard view, and it is drawn poorly in terminal *)
-val sSi      =       g_n_ary_summation; (*\226\136\145*)
-val sSigma   = sSi;
-val sMaps    = addws g_rightwards_arrow_from_bar; (*\226\134\166*)
-val sLam     =       g_greek_small_lamda; (*\206\187*)
+val s_impl    = addws g_long_rightwards_arrow;
+val s_derives = addws g_right_tack; (*\226\138\162,https://symbl.cc/en/22A2/*)
+val s_pi      =       g_n_ary_product; (*\226\136\143*)
+val s_co_pi    =       g_n_ary_coproduct; (*the symbol \226\136\144 has non-standard view, and it is drawn poorly in terminal *)
+val s_si      =       g_n_ary_summation; (*\226\136\145*)
+val s_sigma   = s_si;
+val s_maps    = addws g_rightwards_arrow_from_bar; (*\226\134\166*)
+val s_lam     =       g_greek_small_lamda; (*\206\187*)
 
 
 (*226 136 144*)
@@ -569,29 +569,29 @@ https://en.wikipedia.org/wiki/Unicode_subscripts_and_superscripts
 https://symbl.cc/en/2080/
 *)
 
-val sSub0 = g_subscript_zero;
-val sSub1 = g_subscript_one;
-val sSub2 = g_subscript_two;
-val sSub3 = g_subscript_three;
-val sSub4 = g_subscript_four;
-val sSub5 = g_subscript_five;
-val sSub6 = g_subscript_six;
-val sSub7 = g_subscript_seven;
-val sSub8 = g_subscript_eight;
-val sSub9 = g_subscript_nine;
+val s_sub_0 = g_subscript_zero;
+val s_sub_1 = g_subscript_one;
+val s_sub_2 = g_subscript_two;
+val s_sub_3 = g_subscript_three;
+val s_sub_4 = g_subscript_four;
+val s_sub_5 = g_subscript_five;
+val s_sub_6 = g_subscript_six;
+val s_sub_7 = g_subscript_seven;
+val s_sub_8 = g_subscript_eight;
+val s_sub_9 = g_subscript_nine;
 
 (* Small Unicode subscript / modifier letters for dependent conditional and indexed variables *)
-val sSub_a = g_latin_subscript_small_a; (* \226\130\144 U+2090 *)
-val sSub_d = "d";            (* standard Latin d to avoid spurious superscript U+1D48 *)
-val sSub_e = g_latin_subscript_small_e; (* \226\130\145 U+2091 *)
-val sSub_p = g_latin_subscript_small_p; (* \226\130\154 U+209A *)
-val sSubDep = "_dep";
-val sIfDep  = "if_dep";       (* clean, unambiguous identifier in all formats *)
-val sTe     = "T" ^ sSub_e;   (* T\226\130\145 *)
-val st1     = "t" ^ sSub1;    (* t\226\130\129 *)
-val st2     = "t" ^ sSub2;    (* t\226\130\130 *)
-val sSigma1 = g_greek_cap_sigma ^ sSub1; (* \206\163\226\130\129 *)
-val sISigma1 = "I" ^ sSigma1;     (* I\206\163\226\130\129 *)
+val s_sub_a = g_latin_subscript_small_a; (* \226\130\144 U+2090 *)
+val s_sub_d = "d";            (* standard Latin d to avoid spurious superscript U+1D48 *)
+val s_sub_e = g_latin_subscript_small_e; (* \226\130\145 U+2091 *)
+val s_sub_p = g_latin_subscript_small_p; (* \226\130\154 U+209A *)
+val s_sub_dep = "_dep";
+val s_if_dep  = "if_dep";       (* clean, unambiguous identifier in all formats *)
+val s_te     = "T" ^ s_sub_e;   (* T\226\130\145 *)
+val st1     = "t" ^ s_sub_1;    (* t\226\130\129 *)
+val st2     = "t" ^ s_sub_2;    (* t\226\130\130 *)
+val s_sigma_1 = g_greek_cap_sigma ^ s_sub_1; (* \206\163\226\130\129 *)
+val s_i_sigma_1 = "I" ^ s_sigma_1;     (* I\206\163\226\130\129 *)
 
 
 fun substituteDigits subs n =
@@ -612,10 +612,10 @@ fun substituteDigits subs n =
     String.concat (map substChar (String.explode str))
   end;
 
-val subs = [sSub0, sSub1, sSub2, sSub3, sSub4, sSub5, sSub6, sSub7, sSub8, sSub9];
+val subs = [s_sub_0, s_sub_1, s_sub_2, s_sub_3, s_sub_4, s_sub_5, s_sub_6, s_sub_7, s_sub_8, s_sub_9];
 
 
-val sDefined = g_downwards_arrow (*downward arrow: https://symbl.cc/en/2193/ *)
+val s_defined = g_downwards_arrow (*downward arrow: https://symbl.cc/en/2193/ *)
 
 
 val s48  =(g_esc ^ "(0j" ^ g_esc ^ "(B")

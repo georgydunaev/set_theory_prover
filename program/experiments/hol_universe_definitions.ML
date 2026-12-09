@@ -36,15 +36,15 @@ structure HOLUniverseDefinitions :> HOL_UNIVERSE_DEFINITIONS =
 struct
   open HOLDefinitions
 
-  val sSub = g_subset_of_or_equal_to
-  val sOmega = g_greek_small_omega
+  val s_sub = g_subset_of_or_equal_to
+  val s_omega = g_greek_small_omega
 
   (* 1. 3.16 def_power_class: Pow(K) = {x:Class | (x <= K)} *)
   val (u_store_1, def_pow) =
     new_term_definition standard_store {
       name = "Pow",
       params = ["K"],
-      rhs = PCompr ("x", mk_pred_formula standard_store sSub [PVar "x", PVar "K"]),
+      rhs = PCompr ("x", mk_pred_formula standard_store s_sub [PVar "x", PVar "K"]),
       description = "3.16: Power class: Pow(K) = {x:Class | (x <= K)}"
     }
 
@@ -67,7 +67,7 @@ struct
       rhs = PFForall ("B",
               PFImp (PFIn (PVar "B", PVar "A"),
                 PFForall ("X",
-                  PFImp (mk_pred_formula u_store_2 sSub [PVar "X", PVar "B"],
+                  PFImp (mk_pred_formula u_store_2 s_sub [PVar "X", PVar "B"],
                          PFIn (PVar "X", PVar "A"))))),
       description = "3.44: Hereditary class predicate: Hereditary(A) <-> forall(B:Class), ((B in A) -> forall(X:Class), ((X <= B) -> (X in A)))"
     }
@@ -106,8 +106,8 @@ struct
       name = "CardLess",
       is_infix = false,
       params = ["B", "U"],
-      rhs = PFAnd (mk_pred_formula u_store_5 sSub [PVar "B", PVar "U"],
-                   PFNot (mk_pred_formula u_store_5 sSub [PVar "U", PVar "B"])),
+      rhs = PFAnd (mk_pred_formula u_store_5 s_sub [PVar "B", PVar "U"],
+                   PFNot (mk_pred_formula u_store_5 s_sub [PVar "U", PVar "B"])),
       description = "3.42: Strict sub-size relation on classes: CardLess(B, U)"
     }
 
@@ -119,7 +119,7 @@ struct
       is_infix = false,
       params = ["U"],
       rhs = PFForall ("B",
-              PFImp (mk_pred_formula u_store_6 sSub [PVar "B", PVar "U"],
+              PFImp (mk_pred_formula u_store_6 s_sub [PVar "B", PVar "U"],
                      PFIff (mk_pred_formula u_store_6 "CardLess" [PVar "B", PVar "U"],
                             PFIn (PVar "B", PVar "U")))),
       description = "3.47: Tight class predicate: Tight(U) <-> forall(B:Class), ((B <= U) -> (CardLess(B, U) <-> (B in U)))"
@@ -134,7 +134,7 @@ struct
       params = ["U"],
       rhs = PFAnd (
               PFAnd (
-                PFIn (mk_const_term u_store_7 sOmega [], PVar "U"),
+                PFIn (mk_const_term u_store_7 s_omega [], PVar "U"),
                 PFAnd (
                   PFAnd (
                     mk_pred_formula u_store_7 "Tr" [PVar "U"],

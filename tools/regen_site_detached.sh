@@ -307,7 +307,17 @@ commit_push() {   # <repo> <paths...>
   done
   COMMITTED="${COMMITTED} $(basename "${d}")@$(git -C "${d}" rev-parse --short HEAD)"
 }
-commit_push obeliskproofassistant.github.io generated || fail_publish "commit/push site"
+# [WHY] Operator 2026-12-09: the system pages are published at the site root (MKTD1/, MKTD2/,
+# MKTD3/; tools/publish_pages.py), the data files stay in generated/.
+SITE_TREES="generated"
+for t in MKTD1 MKTD2 MKTD3; do
+  if [ -e "${T}/obeliskproofassistant.github.io/${t}" ] \
+     || git -C "${T}/obeliskproofassistant.github.io" ls-files --error-unmatch "${t}" >/dev/null 2>&1; then
+    SITE_TREES="${SITE_TREES} ${t}"
+  fi
+done
+# shellcheck disable=SC2086
+commit_push obeliskproofassistant.github.io ${SITE_TREES} || fail_publish "commit/push site"
 commit_push foundations generated || fail_publish "commit/push foundations"
 EXTRA=""
 [ -n "${OTHER}" ] && EXTRA=" (other files changed in the clone: other_changes.txt)"

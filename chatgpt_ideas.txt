@@ -21,7 +21,7 @@ There are several important characteristics of the current project:
 - MKTD1 already has infrastructure for transfinite recursion, the von Neumann hierarchy, class functions, dependent sums and products, and Tarski universes.
 - MKTD3 has a particularly interesting development around Cantor's theorem, Knaster–Tarski, ordinals, dependent types, and the Dunaev ordered pair.
 
-Sources: [MKTD1 outline](https://obeliskproofassistant.github.io/generated/MKTD1/outline_mktd1.html?utm_source=chatgpt.com), [MKTD3 outline](https://obeliskproofassistant.github.io/generated/MKTD3/outline_mktd3.html?utm_source=chatgpt.com), [MKTD3 library](https://obeliskproofassistant.github.io/generated/MKTD3/nbg_library.html?utm_source=chatgpt.com).
+Sources: [MKTD1 outline](https://obeliskproofassistant.github.io/MKTD1/outline.html?utm_source=chatgpt.com), [MKTD3 outline](https://obeliskproofassistant.github.io/MKTD3/outline.html?utm_source=chatgpt.com), [MKTD3 library](https://obeliskproofassistant.github.io/MKTD3/nbg_library.html?utm_source=chatgpt.com).
 
 The MKTD3 library currently reports 203 mechanically type-checked records, including 178 derived theorems, 18 conservative definitions and 7 irreducible MK/NBG axioms. This is the count reported by the generated library, not an independent verification of the entire checker.
 
@@ -1297,7 +1297,7 @@ The recommendations are based on the following project materials:
 
    obeliskproofassistant.github.io+1
 
-3. [MKTD3 theorem library](https://obeliskproofassistant.github.io/generated/MKTD3/nbg_library.html?utm_source=chatgpt.com) — especially Cantor's theorem, Knaster–Tarski and dependent-product development.&#x20;
+3. [MKTD3 theorem library](https://obeliskproofassistant.github.io/MKTD3/nbg_library.html?utm_source=chatgpt.com) — especially Cantor's theorem, Knaster–Tarski and dependent-product development.&#x20;
 
    [image](https://www.google.com/s2/favicons?domain=https://obeliskproofassistant.github.io\&sz=32)
 

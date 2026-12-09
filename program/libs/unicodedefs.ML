@@ -5,7 +5,7 @@
    never contains a raw character or a code (tests/test_unicode_in_source.py).
    Names follow the Unicode name of the character in snake_case with prefix g_ (glyph layer;
    operator 2026-12-09: no camelCase, which reads like a case-sensitive LaTeX command). What a symbol MEANS (for
-   example sDerives = g_right_tack) is defined once in libs/notation.ML (role layer): to use a
+   example s_derives = g_right_tack) is defined once in libs/notation.ML (role layer): to use a
    different symbol for a role, change that one line there.
    This file has no dependencies and may be loaded more than once. *)
 

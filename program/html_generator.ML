@@ -470,7 +470,7 @@ val hyphenated_words = [
   "ClassTerm.FFI", "Fm.FFI",
   "ClassTerm.IFV", "Ctx.IFV", "Fm.IFV",
   "ClassTerm.FV", "Ctx.FV", "Fm.FV",
-  sIfDep, "class-universe", "class-function", "semi-singleton", "set-valued", sTe, st1, st2, sISigma1, sSigma1
+  s_if_dep, "class-universe", "class-function", "semi-singleton", "set-valued", s_te, st1, st2, s_i_sigma_1, s_sigma_1
 ];
 
 fun resolve_sym_href base_href href =
@@ -653,7 +653,7 @@ fun infer_variable_sort (plain: string) (w: string) : string =
           String.isSubstring (":" ^ w ^ ".Expression)") plain orelse
           String.isSubstring ((":" ^ g_math_left_white_square_bracket) ^ w ^ (g_math_right_white_square_bracket ^ ")")) plain then
     "type variable"
-  else if w = sTe orelse w = "T_e" orelse String.isSubstring ("(" ^ w ^ (":Bool" ^ g_rightwards_arrow ^ "Type)")) plain then
+  else if w = s_te orelse w = "T_e" orelse String.isSubstring ("(" ^ w ^ (":Bool" ^ g_rightwards_arrow ^ "Type)")) plain then
     "type-family variable"
   else if w = st1 orelse w = st2 orelse w = "t1" orelse w = "t2" then
     "branch term variable"
@@ -886,7 +886,7 @@ fun is_ansii_binary_infix_op pat =
   orelse pat = g_ring_operator; 
 
 fun unicode_op_to_ansii pat =
-  if pat = sCode then "^code"
+  if pat = s_code then "^code"
   else if pat = g_proportion then " :: "
   else if pat = g_long_rightwards_double_arrow_from_bar then " ==> "
   else if pat = g_rightwards_arrow_from_bar then " |-> "
@@ -965,22 +965,22 @@ fun unicode_op_to_ansii pat =
   else pat;
 
 fun word_to_ansii w =
-  if w = sIfDep then "if_dep"
-  else if w = sTe then "T_e"
+  if w = s_if_dep then "if_dep"
+  else if w = s_te then "T_e"
   else if w = st1 then "t_1"
   else if w = st2 then "t_2"
-  else if w = sISigma1 then "ISigma_1"
-  else if w = sSigma1 then "Sigma_1"
+  else if w = s_i_sigma_1 then "ISigma_1"
+  else if w = s_sigma_1 then "Sigma_1"
   else w;
 
 val ansii_replacements : (string * string) list = [
-  (sIfDep, "if_dep"),
-  (sTe, "T_e"),
+  (s_if_dep, "if_dep"),
+  (s_te, "T_e"),
   (st1, "t_1"),
   (st2, "t_2"),
-  (sCode, "^code"),
-  (sISigma1, "ISigma_1"),
-  (sSigma1, "Sigma_1"),
+  (s_code, "^code"),
+  (s_i_sigma_1, "ISigma_1"),
+  (s_sigma_1, "Sigma_1"),
   ((g_greek_small_mu ^ "_Variable"), "mu_Variable"),
   ((g_greek_small_mu ^ "_Nat"), "mu_Nat"),
   ((g_greek_small_mu ^ "_A"), "mu_A"),
@@ -1759,56 +1759,56 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
         in
           if String.isSubstring "simple_if" title then
             let
-              val te = sLWSquare ^ sTe ^ sRWSquare
-              val s_ast = sFora ^ "(" ^ sTe ^ ":Type), ((simple_if(" ^ te ^ "):Bool" ^ sFuncArrow ^ "(" ^ te ^ sFuncArrow ^ "(" ^ te ^ sFuncArrow ^ te ^ ")))" ^ sAnd ^ sFora ^ "(" ^ st1 ^ ":" ^ te ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te ^ ")((simple_if(" ^ te ^ ",true," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(simple_if(" ^ te ^ ",false," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ ")))"
-              val yTe = yel sTe
+              val te = s_lw_square ^ s_te ^ s_rw_square
+              val s_ast = s_fora ^ "(" ^ s_te ^ ":Type), ((simple_if(" ^ te ^ "):Bool" ^ s_func_arrow ^ "(" ^ te ^ s_func_arrow ^ "(" ^ te ^ s_func_arrow ^ te ^ ")))" ^ s_and ^ s_fora ^ "(" ^ st1 ^ ":" ^ te ^ ")" ^ s_fora ^ "(" ^ st2 ^ ":" ^ te ^ ")((simple_if(" ^ te ^ ",true," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ s_and ^ "(simple_if(" ^ te ^ ",false," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ ")))"
+              val yTe = yel s_te
               val yt1 = yel st1
               val yt2 = yel st2
-              val yte = sLWSquare ^ yTe ^ sRWSquare
-              val s_col = sFora ^ "(" ^ yTe ^ ":Type), ((simple_if(" ^ yte ^ "):Bool" ^ sFuncArrow ^ "(" ^ yte ^ sFuncArrow ^ "(" ^ yte ^ sFuncArrow ^ yte ^ ")))" ^ sAnd ^ sFora ^ "(" ^ yt1 ^ ":" ^ yte ^ ")" ^ sFora ^ "(" ^ yt2 ^ ":" ^ yte ^ ")((simple_if(" ^ yte ^ ",true," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ sAnd ^ "(simple_if(" ^ yte ^ ",false," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ ")))"
+              val yte = s_lw_square ^ yTe ^ s_rw_square
+              val s_col = s_fora ^ "(" ^ yTe ^ ":Type), ((simple_if(" ^ yte ^ "):Bool" ^ s_func_arrow ^ "(" ^ yte ^ s_func_arrow ^ "(" ^ yte ^ s_func_arrow ^ yte ^ ")))" ^ s_and ^ s_fora ^ "(" ^ yt1 ^ ":" ^ yte ^ ")" ^ s_fora ^ "(" ^ yt2 ^ ":" ^ yte ^ ")((simple_if(" ^ yte ^ ",true," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ s_and ^ "(simple_if(" ^ yte ^ ",false," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ ")))"
             in
               (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
             end
-          else if String.isSubstring "if_dep" title orelse String.isSubstring sIfDep title orelse String.isSubstring "dependent conditional" title then
+          else if String.isSubstring "if_dep" title orelse String.isSubstring s_if_dep title orelse String.isSubstring "dependent conditional" title then
             let
-              val te_t = sLWSquare ^ sTe ^ "(true)" ^ sRWSquare
-              val te_f = sLWSquare ^ sTe ^ "(false)" ^ sRWSquare
-              val te_b = sLWSquare ^ sTe ^ "(b)" ^ sRWSquare
-              val s_ast = sFora ^ "(" ^ sTe ^ ":Bool" ^ sFuncArrow ^ "Type), ((" ^ sIfDep ^ (":" ^ g_greek_cap_pi ^ "(b:Bool),(") ^ te_t ^ sFuncArrow ^ "(" ^ te_f ^ sFuncArrow ^ te_b ^ ")))" ^ sAnd ^ sFora ^ "(b:Bool)" ^ sFora ^ "(" ^ st1 ^ ":" ^ te_t ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te_f ^ ")((" ^ sIfDep ^ "(b," ^ st1 ^ "," ^ st2 ^ "):" ^ te_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(true," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(false," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ "))))"
-              val yTe = yel sTe
+              val te_t = s_lw_square ^ s_te ^ "(true)" ^ s_rw_square
+              val te_f = s_lw_square ^ s_te ^ "(false)" ^ s_rw_square
+              val te_b = s_lw_square ^ s_te ^ "(b)" ^ s_rw_square
+              val s_ast = s_fora ^ "(" ^ s_te ^ ":Bool" ^ s_func_arrow ^ "Type), ((" ^ s_if_dep ^ (":" ^ g_greek_cap_pi ^ "(b:Bool),(") ^ te_t ^ s_func_arrow ^ "(" ^ te_f ^ s_func_arrow ^ te_b ^ ")))" ^ s_and ^ s_fora ^ "(b:Bool)" ^ s_fora ^ "(" ^ st1 ^ ":" ^ te_t ^ ")" ^ s_fora ^ "(" ^ st2 ^ ":" ^ te_f ^ ")((" ^ s_if_dep ^ "(b," ^ st1 ^ "," ^ st2 ^ "):" ^ te_b ^ ")" ^ s_and ^ "((" ^ s_if_dep ^ "(true," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ s_and ^ "(" ^ s_if_dep ^ "(false," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ "))))"
+              val yTe = yel s_te
               val yb  = yel "b"
               val yt1 = yel st1
               val yt2 = yel st2
-              val yte_t = sLWSquare ^ yTe ^ "(true)" ^ sRWSquare
-              val yte_f = sLWSquare ^ yTe ^ "(false)" ^ sRWSquare
-              val yte_b = sLWSquare ^ yTe ^ "(" ^ yb ^ ")" ^ sRWSquare
-              val s_col = sFora ^ "(" ^ yTe ^ ":Bool" ^ sFuncArrow ^ "Type), ((" ^ sIfDep ^ (":" ^ g_greek_cap_pi ^ "(") ^ yb ^ ":Bool),(" ^ yte_t ^ sFuncArrow ^ "(" ^ yte_f ^ sFuncArrow ^ yte_b ^ ")))" ^ sAnd ^ sFora ^ "(" ^ yb ^ ":Bool)" ^ sFora ^ "(" ^ yt1 ^ ":" ^ yte_t ^ ")" ^ sFora ^ "(" ^ yt2 ^ ":" ^ yte_f ^ ")((" ^ sIfDep ^ "(" ^ yb ^ "," ^ yt1 ^ "," ^ yt2 ^ "):" ^ yte_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(true," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(false," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ "))))"
+              val yte_t = s_lw_square ^ yTe ^ "(true)" ^ s_rw_square
+              val yte_f = s_lw_square ^ yTe ^ "(false)" ^ s_rw_square
+              val yte_b = s_lw_square ^ yTe ^ "(" ^ yb ^ ")" ^ s_rw_square
+              val s_col = s_fora ^ "(" ^ yTe ^ ":Bool" ^ s_func_arrow ^ "Type), ((" ^ s_if_dep ^ (":" ^ g_greek_cap_pi ^ "(") ^ yb ^ ":Bool),(" ^ yte_t ^ s_func_arrow ^ "(" ^ yte_f ^ s_func_arrow ^ yte_b ^ ")))" ^ s_and ^ s_fora ^ "(" ^ yb ^ ":Bool)" ^ s_fora ^ "(" ^ yt1 ^ ":" ^ yte_t ^ ")" ^ s_fora ^ "(" ^ yt2 ^ ":" ^ yte_f ^ ")((" ^ s_if_dep ^ "(" ^ yb ^ "," ^ yt1 ^ "," ^ yt2 ^ "):" ^ yte_b ^ ")" ^ s_and ^ "((" ^ s_if_dep ^ "(true," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ s_and ^ "(" ^ s_if_dep ^ "(false," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ "))))"
             in
               (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
             end
           else if String.isSubstring "lists of classes" title then
             let
               open GlobVar
-              val s_ast = sFora ^ "(A:Class)" ^ sFora ^ "(B:Class)" ^ sFora ^ "(L:Class)" ^ sFora ^ "(n:Class)((mark(A,n) = ({{0,n}} " ^ sBinUnion ^ " {({{{{a}}},n}:Class) | (a " ^ sIn ^ " A)})) " ^ sAnd ^
-                          " (([] = " ^ sEmptySet ^ ") " ^ sAnd ^
-                          " (([A] = mark(A,1)) " ^ sAnd ^
-                          " (([A,B] = (mark(A,1) " ^ sBinUnion ^ " mark(B,2))) " ^ sAnd ^
-                          " (((A,B) = [A,B]) " ^ sAnd ^
-                          " ((pr1(L) = {a | ({{{{a}}},1} " ^ sIn ^ " L)}) " ^ sAnd ^
-                          " (pr2(L) = {b | ({{{{b}}},2} " ^ sIn ^ " L)})))))))"
+              val s_ast = s_fora ^ "(A:Class)" ^ s_fora ^ "(B:Class)" ^ s_fora ^ "(L:Class)" ^ s_fora ^ "(n:Class)((mark(A,n) = ({{0,n}} " ^ s_bin_union ^ " {({{{{a}}},n}:Class) | (a " ^ s_in ^ " A)})) " ^ s_and ^
+                          " (([] = " ^ s_empty_set ^ ") " ^ s_and ^
+                          " (([A] = mark(A,1)) " ^ s_and ^
+                          " (([A,B] = (mark(A,1) " ^ s_bin_union ^ " mark(B,2))) " ^ s_and ^
+                          " (((A,B) = [A,B]) " ^ s_and ^
+                          " ((pr1(L) = {a | ({{{{a}}},1} " ^ s_in ^ " L)}) " ^ s_and ^
+                          " (pr2(L) = {b | ({{{{b}}},2} " ^ s_in ^ " L)})))))))"
               val yA = yel "A"
               val yB = yel "B"
               val yL = yel "L"
               val yn = yel "n"
               val ya = yel "a"
               val yb = yel "b"
-              val s_col = sFora ^ "(" ^ yA ^ ":Class)" ^ sFora ^ "(" ^ yB ^ ":Class)" ^ sFora ^ "(" ^ yL ^ ":Class)" ^ sFora ^ "(" ^ yn ^ ":Class)((mark(" ^ yA ^ "," ^ yn ^ ") = ({{0," ^ yn ^ "}} " ^ sBinUnion ^ " {({{{{" ^ ya ^ "}}}," ^ yn ^ "}:Class) | (" ^ ya ^ " " ^ sIn ^ " " ^ yA ^ ")})) " ^ sAnd ^
-                          " (([] = " ^ sEmptySet ^ ") " ^ sAnd ^
-                          " (([" ^ yA ^ "] = mark(" ^ yA ^ ",1)) " ^ sAnd ^
-                          " (([" ^ yA ^ "," ^ yB ^ "] = (mark(" ^ yA ^ ",1) " ^ sBinUnion ^ " mark(" ^ yB ^ ",2))) " ^ sAnd ^
-                          " (((" ^ yA ^ "," ^ yB ^ ") = [" ^ yA ^ "," ^ yB ^ "]) " ^ sAnd ^
-                          " ((pr1(" ^ yL ^ ") = {" ^ ya ^ " | ({{{{" ^ ya ^ "}}},1} " ^ sIn ^ " " ^ yL ^ ")}) " ^ sAnd ^
-                          " (pr2(" ^ yL ^ ") = {" ^ yb ^ " | ({{{{" ^ yb ^ "}}},2} " ^ sIn ^ " " ^ yL ^ ")})))))))"
+              val s_col = s_fora ^ "(" ^ yA ^ ":Class)" ^ s_fora ^ "(" ^ yB ^ ":Class)" ^ s_fora ^ "(" ^ yL ^ ":Class)" ^ s_fora ^ "(" ^ yn ^ ":Class)((mark(" ^ yA ^ "," ^ yn ^ ") = ({{0," ^ yn ^ "}} " ^ s_bin_union ^ " {({{{{" ^ ya ^ "}}}," ^ yn ^ "}:Class) | (" ^ ya ^ " " ^ s_in ^ " " ^ yA ^ ")})) " ^ s_and ^
+                          " (([] = " ^ s_empty_set ^ ") " ^ s_and ^
+                          " (([" ^ yA ^ "] = mark(" ^ yA ^ ",1)) " ^ s_and ^
+                          " (([" ^ yA ^ "," ^ yB ^ "] = (mark(" ^ yA ^ ",1) " ^ s_bin_union ^ " mark(" ^ yB ^ ",2))) " ^ s_and ^
+                          " (((" ^ yA ^ "," ^ yB ^ ") = [" ^ yA ^ "," ^ yB ^ "]) " ^ s_and ^
+                          " ((pr1(" ^ yL ^ ") = {" ^ ya ^ " | ({{{{" ^ ya ^ "}}},1} " ^ s_in ^ " " ^ yL ^ ")}) " ^ s_and ^
+                          " (pr2(" ^ yL ^ ") = {" ^ yb ^ " | ({{{{" ^ yb ^ "}}},2} " ^ s_in ^ " " ^ yL ^ ")})))))))"
             in
               (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
             end
@@ -2544,8 +2544,8 @@ fun render_occurrences view base name scheme fallback =
       val _ = formula_instance := !formula_instance + 1
       fun latex text =
         if text = "{" then "\\{" else if text = "}" then "\\}"
-        else if text = "Dom(" then "\\mathrm{Dom}(" else if text = sExis ^ "!" then "\\exists!"
-        else if text = sExis ^ g_less_than_or_equal_to ^ "1" then "\\exists_{\\leq 1}"
+        else if text = "Dom(" then "\\mathrm{Dom}(" else if text = s_exis ^ "!" then "\\exists!"
+        else if text = s_exis ^ g_less_than_or_equal_to ^ "1" then "\\exists_{\\leq 1}"
         else if text = g_math_script_cap_p ^ "(" then "\\mathcal{P}(" else if text = "V" then "V"
         else case lookup_word_symbol text of SOME (_,_,tex) => tex
           | NONE => (case List.find (fn (glyph,_,_,_) => glyph = text) utf8_operators of
@@ -3412,9 +3412,9 @@ fun write_outline () : int =
                       val n = Int.toString (!context_count)
                       val _ = HashArray.update (context_numbers, c, n)
                       val _ = contexts := htElemA "li" [htAttr "id" ("ctx-" ^ n)]
-                                (htCode (sGamma ^ htSub n) ^ htPre (html_escape c)) :: !contexts
+                                (htCode (s_gamma ^ htSub n) ^ htPre (html_escape c)) :: !contexts
                   in n end
-          in htAA [htAttr "href" ("#ctx-" ^ n)] (sGamma ^ htSub n) end
+          in htAA [htAttr "href" ("#ctx-" ^ n)] (s_gamma ^ htSub n) end
         (* the key of a sequent (page independent) and its line as HTML *)
         fun render st =
           case sequent_parts st of
@@ -3423,7 +3423,7 @@ fun write_outline () : int =
                     (* [WHY] the empty context prints as two characters; a label would be longer *)
                     fun show () = html_escape ("(" ^ t ^ ",") ^
                                   (if String.size c <= 2 then html_escape c else context_link c) ^
-                                  html_escape (sDerives ^ f ^ ")")
+                                  html_escape (s_derives ^ f ^ ")")
                 in (String.concatWith "\n" [t, c, f], show) end
             | NONE => let val whole = plain (fn () => Stmt.Expression.dStr dStr_init st)
                       in (whole, fn () => html_escape whole) end
@@ -3508,8 +3508,8 @@ fun write_outline () : int =
           htP (htStrong "Assumes unchecked postulates" ^ " &mdash; " ^
                String.concatWith ", " (List.map (htCode o html_escape) assumptions) ^ ".")
         val context_list = if null (!contexts) then "" else
-          htP (htStrong "Contexts" ^ " &mdash; a line " ^ htCode ("(&hellip;, " ^ sGamma ^ htSub "n" ^ html_escape sDerives ^ "&hellip;)") ^
-               " has the context " ^ sGamma ^ htSub "n" ^ " listed here.") ^
+          htP (htStrong "Contexts" ^ " &mdash; a line " ^ htCode ("(&hellip;, " ^ s_gamma ^ htSub "n" ^ html_escape s_derives ^ "&hellip;)") ^
+               " has the context " ^ s_gamma ^ htSub "n" ^ " listed here.") ^
           htUl (String.concat (List.rev (!contexts)))
         (* [WHY] a citation of this result links to #conclusion (its last step);
            tools/render_proof_constructors.py reads it the same way *)
@@ -3593,19 +3593,23 @@ fun write_outline () : int =
        2026-12-08). The types are the MKTD1 sorts of the symbol registry (symbol_systems.ML,
        RoleSort); the non-logical primitives are membership and class comprehension, every other
        symbol is defined (FACTBOOK section 3, "Predefined symbols"). *)
-    fun declaration kind (name, slug, notation, gloss) =
-      {name = name, kind = kind,
+    fun declaration_shown kind shown (name, slug, notation, gloss) =
+      {name = name, kind = shown,
        html = htSpanA [htAttr "class" "ol-num"] (outline_pad 7 "") ^
-              htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline_pad 4 kind) ^
+              htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline_pad 4 shown) ^
               htAA [htAttr "class" "ol-name", htAttr "href" ("symbols/" ^ slug)] (html_escape name) ^
               (if notation = "" then "" else "   " ^ html_escape notation) ^ "\n         " ^ html_escape gloss ^ "\n",
-       text = outline_pad 7 "" ^ outline_pad 4 kind ^ name ^ (if notation = "" then "" else "   " ^ notation) ^
+       text = outline_pad 7 "" ^ outline_pad 4 shown ^ name ^ (if notation = "" then "" else "   " ^ notation) ^
               "\n         " ^ gloss ^ "\n"}
+    fun declaration kind = declaration_shown kind kind
     val types =
       List.mapPartial (fn (slug, roles, system) =>
-        if List.exists (fn r => r = RoleSort) roles andalso (system = InMKTD1 orelse system = InBoth) then
+        if List.exists (fn r => r = RoleSort orelse r = RoleSortFamily) roles
+           andalso (system = InMKTD1 orelse system = InBoth) then
           case List.find (fn p => #1 p = slug) personal_symbol_pages of
-              SOME p => SOME (declaration "Typ" (#2 p, slug, "", #4 p))
+              SOME p => SOME (declaration_shown "Typ"
+                                (if List.exists (fn r => r = RoleSortFamily) roles
+                                 then "Typ " ^ schemeWord else "Typ") (#2 p, slug, "", #4 p))
             | NONE => NONE
         else NONE) symbol_roles
     val constants =

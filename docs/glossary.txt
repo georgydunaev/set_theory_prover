@@ -11,11 +11,11 @@
 # Rules for the text: say what the word means, nothing else. No claims that are not proved in
 # Obelisk or found in a cited reference. Short sentences.
 
-@ mktd | MKTD1, MKTD2 and MKTD3
+@ mktd | MKTD1, MKTD2, MKTD3
 The three formal systems developed in Obelisk ([[mktd1]], [[mktd2]], [[mktd3]]). Their shared core is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom of universes]]. To the core the project adds [[extension|extensions]] of its own, such as [[quotation|quotation]] and reflection on formulas, class-functions and families, and the [[dunaev-pair|Dunaev pair]]. The letters recall Morse, Kelley, Tarski and Dunaev.
 
 @ extension | Core and extensions
-The core of [[mktd|MKTD1, MKTD2 and MKTD3]] is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom]]; the model article of [[mktd1]] lists its axioms. An extension is anything the project adds to the core: a definition (a new symbol defined by a formula, which proves nothing new about the core), notation that can be translated away, or a new principle (for example formulas about derivability). An extension is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other extensions. The list is set_theory_prover/docs/extensions.txt.
+The core of [[mktd|MKTD1, MKTD2, MKTD3]] is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom]]; the model article of [[mktd1]] lists its axioms. An extension is anything the project adds to the core: a definition (a new symbol defined by a formula, which proves nothing new about the core), notation that can be translated away, or a new principle (for example formulas about derivability). An extension is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other extensions. The list is set_theory_prover/docs/extensions.txt.
 
 Obelisk develops class theory in three separate [[formal-system|formal systems]], [[mktd1]], [[mktd2]] and [[mktd3]].
 
