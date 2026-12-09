@@ -2,7 +2,7 @@
 
 Every primitive axiom rule of the MKTD1 kernel (Thm.rule_extension, constructors P<Name>Ax_prf)
 has a row in VerifiedTheorems.mktd1AxiomRules, and every row names a real kernel rule; every
-MKTD axiom that MKTD2 postulates (mktdAxiomTable) is the counterpart of an MKTD1 kernel axiom or
+class-theory axiom that MKTD2 postulates (mktdAxiomTable) is the counterpart of an MKTD1 kernel axiom or
 is marked as proved in MKTD1. The MKTD2 side (every pst_ and axm_ postulate classified) is checked when
 program/verified_theorems.ML loads.
 """

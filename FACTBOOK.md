@@ -13,14 +13,14 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. MKTD and its two formal systems
+## 1. MKTD1 and MKTD2
 
-**MKTD** is the theory developed in Obelisk. Its **core** is Morse–Kelley class theory with
+**MKTD1 and MKTD2** are the formal systems developed in Obelisk. Their shared **core** is Morse–Kelley class theory with
 Tarski's axiom of universes. To the core the project adds **extensions**: definitions, eliminable
 notation and new principles of its own, listed and classified in `docs/extensions.txt` (the
 Dunaev pair, section 7, is one of them). The letters recall Morse, Kelley, Tarski and Dunaev.
-It is developed in two formal systems that share this domain but differ in their primitive
-judgment. They are never merged.
+Use MKTD1 or MKTD2 for the relevant system, and name both when a statement applies to both.
+The systems share a mathematical domain and differ in their primitive judgment.
 
 | | MKTD1 | MKTD2 |
 |---|---|---|
@@ -108,7 +108,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   propositional axioms `A0`–`A13` (A12 is excluded middle).
 - Class axioms: `ComprAx` (class comprehension), `EpsIndAx`, `PowSetAx`, `HeredityAx`,
   `LeftInSoundAx`, `RightInSoundAx`, `PairSetAx`, `SizeLimAx`, `OmegaSetAx`, `TarskiAx`
-  (3.70: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD),
+  (3.70: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD1),
   `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (explicit substitution and let, §4),
   `EpsChoiceAx` (3.119 `axm_global_choice`, global choice: for object-level φ,
   `(∃x. x set ∧ φ) —→ εx.φ ∈ {x | φ}`, so ε chooses a set satisfying φ when there is one),

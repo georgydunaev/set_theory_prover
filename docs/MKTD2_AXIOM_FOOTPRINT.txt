@@ -7,7 +7,7 @@ Theorem records: 203 (Derived 178, Definitional 18, Axiomatic 7)
 Derived theorems using no postulate at all: 135 of 178
 Postulates (ax_/def_) declared in context: 30
 
-MKTD axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):
+Class-theory axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):
   axm_extensionality = MKTD1 thm_extensionality (3.10): MKTD1 proves it; MKTD2 postulates it
   axm_heredity = MKTD1 axm_heredity (3.12): axiom in both
   axm_exponent = MKTD1 axm_exponent (3.13): axiom in both
@@ -71,16 +71,16 @@ Irreducible postulates used by Derived theorems (kind, count, then theorem names
   pst_peirce [logic] (1): thm_a12
   pst_peano_zero_not_succ [system] (1): thm_zero_not_succ
   pst_peano_succ_inj [system] (1): thm_succ_injective
-  axm_extensionality [MKTD axiom] (22): thm_v_ind, thm_on_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
-  axm_heredity [MKTD axiom] (21): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_on_card, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_emptyset_in_v, thm_inter_set_left, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_inter_set_right, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
-  axm_omega_set [MKTD axiom] (21): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_emptyset_in_v, thm_omega_in_v, thm_power_omega_is_set, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
-  axm_pair_set [MKTD axiom] (16): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
-  axm_union_set [MKTD axiom] (5): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind
+  axm_extensionality [class-theory axiom] (22): thm_v_ind, thm_on_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  axm_heredity [class-theory axiom] (21): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_on_card, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_emptyset_in_v, thm_inter_set_left, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_inter_set_right, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  axm_omega_set [class-theory axiom] (21): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_emptyset_in_v, thm_omega_in_v, thm_power_omega_is_set, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  axm_pair_set [class-theory axiom] (16): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  axm_union_set [class-theory axiom] (5): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind
   pst_cardof_omega [theorem] (1): thm_omega_card
-  axm_exponent [MKTD axiom] (2): thm_power_omega_is_set, thm_power_omega_in_v
+  axm_exponent [class-theory axiom] (2): thm_power_omega_is_set, thm_power_omega_in_v
 
-Derived theorems that use only MKTD axioms, logic and the type Nat: 177 of 178
-Derived theorems that also use a theorem of MKTD assumed in MKTD2 (kind 'theorem'): 1
+Derived theorems that use only class-theory axioms, logic and the type Nat: 177 of 178
+Derived theorems that also use a theorem of MKTD1 assumed in MKTD2 (kind 'theorem'): 1
   thm_omega_card
 
 Registered definitions unfolded by conversion (DependentEval.definitionTable),

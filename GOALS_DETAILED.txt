@@ -151,8 +151,8 @@ Meaning. MKTD1 and MKTD2 assume the same axioms, each in its own form, and diffe
 proofs are written (derivation trees or terms). They are never merged.
 
 Where we are (2026-12-04). docs/MKTD2_AXIOM_FOOTPRINT.txt pairs every MKTD1 kernel axiom with
-its MKTD2 counterpart (gate step 5e) and classifies every MKTD2 postulate (checked at load): MKTD
-axiom, logic, the type Nat, eliminable (a closed proof replaces it), or a theorem of MKTD assumed
+its MKTD2 counterpart (gate step 5e) and classifies every MKTD2 postulate (checked at load): class-theory
+axiom, logic, the type Nat, eliminable (a closed proof replaces it), or a theorem of MKTD1 assumed
 in MKTD2 until it is derived there (the Dunaev projections and the cardinalities of omega and On);
 the report lists the derived theorems that use an assumed theorem. program/variant_bridge.ML translates
 statements between the systems; it does not transfer proofs.

@@ -38,7 +38,7 @@ in
              " of " ^ Int.toString (List.length derived))
   val _ = w ("Postulates (ax_/def_) declared in context: " ^ Int.toString (List.length ctxPost))
   val _ = w ""
-  val _ = w "MKTD axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):"
+  val _ = w "Class-theory axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):"
   val _ = List.app (fn (n, m1, note) => w ("  " ^ n ^ " = MKTD1 " ^ m1 ^ ": " ^ note)) mktdAxiomTable
   val _ = w ""
   val _ = w "MKTD1 kernel axiom rules and their MKTD2 counterparts (mktd1AxiomRules):"
@@ -58,12 +58,12 @@ in
                  String.concatWith ", " (List.map #name us))
             end) used
   val _ = w ""
-  (* [WHY] #8114: a reader must see which MKTD2 results are theorems of MKTD outright. *)
+  (* [WHY] #8114: a reader must see which MKTD2 results are theorems of MKTD1 outright. *)
   fun restsOnAssumed th = List.exists (fn c => kindOf c = "theorem") (irreducibleAxiomsUsed th)
   val assumedUsers = List.filter restsOnAssumed derived
-  val _ = w ("Derived theorems that use only MKTD axioms, logic and the type Nat: " ^
+  val _ = w ("Derived theorems that use only class-theory axioms, logic and the type Nat: " ^
              Int.toString (List.length derived - List.length assumedUsers) ^ " of " ^ Int.toString (List.length derived))
-  val _ = w ("Derived theorems that also use a theorem of MKTD assumed in MKTD2 (kind 'theorem'): " ^
+  val _ = w ("Derived theorems that also use a theorem of MKTD1 assumed in MKTD2 (kind 'theorem'): " ^
              Int.toString (List.length assumedUsers))
   val _ = List.app (fn th => w ("  " ^ #name th)) assumedUsers
   val _ = w ""

@@ -716,7 +716,7 @@ fun render_axiom_table_section () =
       ("\n    " ^ htDivA [htAttr "class" "section-header"]
          (htH2 "One axiom list for MKTD1 and MKTD2" ^
           htPA [htAttr "class" "section-desc"]
-            ("Every primitive axiom rule of the MKTD1 kernel with its MKTD2 counterpart; the MKTD axioms that MKTD2 postulates; and every other MKTD2 postulate with its kind. A theorem of kind " ^ htCode "theorem" ^ " is a theorem of MKTD that MKTD2 assumes until it is derived there. The program refuses to load with an unclassified postulate, and the gate fails on an MKTD1 kernel axiom without a row.")) ^
+            ("Every primitive axiom rule of the MKTD1 kernel with its MKTD2 counterpart; the class-theory axioms postulated in MKTD2; and every other MKTD2 postulate with its kind. A theorem of kind " ^ htCode "theorem" ^ " is a theorem of MKTD1 that MKTD2 assumes until it is derived there. The program refuses to load with an unclassified postulate, and the gate fails on an MKTD1 kernel axiom without a row.")) ^
        "\n    " ^ t1 ^ "\n    " ^ t2 ^ "\n    " ^ t3 ^ "\n  ") ^ "\n"
   end
 

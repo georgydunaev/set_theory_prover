@@ -232,11 +232,11 @@ struct
         let
           val (kind, note) = case Kernel.postulateClass name of
               NONE => (Constant, "")
-            | SOME "MKTD axiom" =>
+            | SOME "class-theory axiom" =>
                 (case record name of
-                     NONE => (Axiom, "MKTD axiom")
+                     NONE => (Axiom, "class-theory axiom")
                    | SOME th => if Kernel.proofKind th = Kernel.Axiomatic
-                       then (RecordedAxiom, "MKTD axiom") else raise Fail ("Conflicting axiom record " ^ name))
+                       then (RecordedAxiom, "class-theory axiom") else raise Fail ("Conflicting axiom record " ^ name))
             | SOME cls => (Postulate, if cls = "theorem" then "theorem assumed in MKTD2" else cls)
           val (stem, title, explanation, definition, related) =
             case List.find (fn (n, _) => n = name) primaries of

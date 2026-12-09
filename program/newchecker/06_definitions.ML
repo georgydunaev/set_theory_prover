@@ -2373,7 +2373,7 @@ fun IfFalseAx_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: 
 fun VUniverseAx_Stmt_Expression () : Stmt.Expression =
   Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((EInject (HPClassUniverse Sets)));
 
-(** Rule: TarskiAx (3.70 axm_tarski_universes, part of MKTD by definition, FACTBOOK section 1):
+(** Rule: TarskiAx (3.70 axm_tarski_universes, part of MKTD1 by definition, FACTBOOK section 1):
     forall (x:Class), (x set) --> exists (u:Class), ((u universe) /\ (x in u)) **)
 fun TarskiAx_Stmt_Expression () : Stmt.Expression =
   let

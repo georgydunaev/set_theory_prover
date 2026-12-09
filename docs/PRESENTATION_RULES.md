@@ -6,6 +6,10 @@ in `program/` (`html_generator.ML`, `symbol_pages.ML`, `nbg_html_generator.ML`,
 `export_theory_db.ML`). What the entities *are* is defined in `../FACTBOOK.md`; concrete notation
 is in `../NOTATION.txt`.
 
+## System names
+
+Use MKTD1 or MKTD2 in prose, labels, and metadata. Write “MKTD1 and MKTD2” when both apply.
+
 ## Generation
 
 - Everything in `obeliskproofassistant.github.io/generated/` is written by the SML generators.

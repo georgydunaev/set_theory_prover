@@ -5027,7 +5027,7 @@ val universe_eq_canonical_v_inter_on_thm_entry_fm : unit -> Truth.Expression =
   thm_to_entry_fm thm_universe_eq_canonical_v_inter_on;
 
 (* ========================================================================== *)
-(* SECTION 12: NBG / MKTD TRANSFINITE RECURSION ON On AND APPLICATION TO      *)
+(* SECTION 12: NBG / MKTD1 TRANSFINITE RECURSION ON On AND APPLICATION TO      *)
 (*             THE VON NEUMANN CUMULATIVE HIERARCHY V_alpha                   *)
 (*                                                                            *)
 (* Formalizes the 4-step proof of the NBG Transfinite Recursion Theorem on    *)

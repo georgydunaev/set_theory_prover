@@ -24,4 +24,4 @@
    - **Implementation Entry Point**: `program/nbg_compiler.ML`, `program/verified_theorems.ML`, and `poly -q --use /botworkspace/set_theory_prover/variants/variant2_higher_order/higher_order_assistant.ML`.
 
 ### The Bidirectional Bridge (`VariantBridge`)
-Both theories share the mathematical domain of Morse-Kelley class theory with Tarski Grothendieck universes and Dunaev Tagged Ordered Pairs (`MKTD`). The executable Standard ML module `program/variant_bridge.ML` translates formulas, class terms, and proofs between the 1st-order sequent calculus of `MKTD1` and the dependent type theory of `MKTD2`.
+Both theories share the mathematical domain of Morse-Kelley class theory with Tarski Grothendieck universes and Dunaev Tagged Ordered Pairs. The executable Standard ML module `program/variant_bridge.ML` translates formulas, class terms, and proofs between the 1st-order sequent calculus of `MKTD1` and the dependent type theory of `MKTD2`.

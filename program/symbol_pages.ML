@@ -26,7 +26,7 @@ val sig_constant = "Class.Expression (0-ary)   |   Class";
 
 fun role_text (r: symbol_role) : string =
   case r of
-      RoleTheory => "symbol of the theory (a predicate, operation or constant of MKTD)"
+      RoleTheory => "symbol of the theory (a predicate, operation or constant of MKTD1)"
     | RoleLogic => "logical symbol (connective, quantifier or type former)"
     | RoleMeta => "reflective symbol (speaks about syntax or derivability)"
     | RoleJudgement => "judgement symbol (forms a judgement, not a formula)"
@@ -213,7 +213,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (gMathScriptCapT ^ " " ^ gRightTack ^ " (" ^ gMathScriptCapC ^ " " ^ gAssertion ^ " " ^ gMathBoldSmallAlpha ^ ")"),
    [("fm-sort.html", "Formula Sort Fm"),
     ("ctx-sort.html", ("Context Sort Ctx (" ^ gMathScriptCapC ^ ")")),
-    ("theory-sort.html", "Theory Sort &amp; 12+6 MKTD Theories"),
+    ("theory-sort.html", "Theory Sort &amp; 12+6 theory variants"),
     rel_entry "rul_soundness_of_full_theory"]),
 
   ("ctx-sort.html",
@@ -226,7 +226,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (htP ("In " ^ htStrong ("MKTD1-system (MKTD1-theory)") ^ ", " ^ htCode (gMathScriptCapC ^ " : Ctx") ^ " denotes the context of local hypotheses on the left of the sequent turnstile " ^ htCode gAssertion ^ ":")) ^ htUl ((htLiOpen ^ "Supports context extension " ^ htCode (gMathScriptCapC ^ ", " ^ gMathBoldSmallAlpha) ^ ", context weakening (Entry ") ^ ref_entry "rul_soundness_of_full_theory" ^ "), deduction theorem / implication introduction (Entry " ^ ref_entry "rul_soundness_of_full_theory" ^ "), and modus ponens (Entry " ^ ref_entry "stm_base_subtheory_of_full" ^ ")." ^ htLiClose ^ (htLiOpen ^ "Reflected at the class level via " ^ htCode (gMathLeftWhiteSquareBracket ^ gMathScriptCapC ^ gMathRightWhiteSquareBracket) ^ " in metalogical laws (Entries ") ^ ref_entry "axm_meta_instantiation" ^ "&ndash;" ^ ref_entry "axm_meta_generalisation" ^ ")." ^ htLiClose),
    ("(" ^ gMathScriptCapT ^ " " ^ gRightTack ^ " ((" ^ gMathScriptCapC ^ ", " ^ gMathBoldSmallAlpha ^ ") " ^ gAssertion ^ " " ^ gMathBoldSmallBeta ^ ")) " ^ gLeftRightDoubleArrow ^ " (" ^ gMathScriptCapT ^ " " ^ gRightTack ^ " (" ^ gMathScriptCapC ^ " " ^ gAssertion ^ " (" ^ gMathBoldSmallAlpha ^ " " ^ gRightwardsDoubleArrow ^ " " ^ gMathBoldSmallBeta ^ ")))"),
    [("stmt-sort.html", "Sequent Statement Sort Stmt"),
-    ("theory-sort.html", "Theory Sort &amp; 12+6 MKTD Theories"),
+    ("theory-sort.html", "Theory Sort &amp; 12+6 theory variants"),
     rel_entry "rul_soundness_of_full_theory"]),
 
   ("theory-sort.html",
@@ -251,7 +251,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Represents a formal derivation tree / proof certificate " ^ htCode ("p : Prf") ^ " witnessing that a theory " ^ htCode gMathScriptCapT ^ " derives a statement " ^ htCode ("S : Stmt") ^ "."),
    htPOpen ^ "In " ^ htStrong "MKTD1-system" ^ " (" ^ htCode "newchecker.ML" ^ "), every theorem entry is accompanied by an explicit derivation tree checked by the kernel. In metatheoretic reflection (Entries " ^ ref_entry "rul_soundness_of_full_theory" ^ "&ndash;" ^ ref_entry "thm_dunaev_second_projection" ^ ("), " ^ htCode "Prf" ^ " is the sort of proof objects whose existence witnesses " ^ htCode (gMathScriptCapT ^ " " ^ gRightTack ^ " S") ^ "." ^ htPClose),
    (gThereExists ^ "(p:Prf). Proofs(p, Enc(" ^ gMathBoldSmallAlpha ^ "))"),
-   [("theory-sort.html", "Theory Sort &amp; 12+6 MKTD Theories"),
+   [("theory-sort.html", "Theory Sort &amp; 12+6 theory variants"),
     ("stmt-sort.html", "Sequent Statement Sort Stmt"),
     rel_entry "stm_semantic_completeness_of_full_theory"]),
 
@@ -1411,7 +1411,7 @@ fun render_personal_symbols_index sys =
         "        " ^ htLi (htAA [htAttr "href" slug, htAttr "class" "sym-link"] (htStrong (clean_symbol_page_title raw_title)) ^ " (" ^ htCode slug ^ ")") ^ "\n") overview_pages)
     val hdr = symbol_reference_header "Symbol index" (system_text sys)
     val body =
-      "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "personal-symbols-index"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("Symbol Pages (" ^ Int.toString (List.length symbol_pages_only) ^ " Symbols)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("One row per symbol; the page of a symbol gives its signature, its laws and its LaTeX form. " ^ htEm "Kind" ^ ": theory = a predicate, operation or constant of MKTD; logical = connective, quantifier or type former; reflective = speaks about syntax or derivability; judgement = forms a judgement, not a formula; notation = punctuation or part of a binder; sort = name of a sort or type; annotation = only in displayed schemes of types; metatheory = in neither formal language (" ^ htAA [htAttr "href" "../glossary.html#symbol", htAttr "class" "sym-link"] ("what \"symbol\" means") ^ ").") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-num"] "No." ^ "\n            " ^ htTh "Symbol" ^ "\n            " ^ htTh "ASCII" ^ "\n            " ^ htTh "Page" ^ "\n            " ^ htTh ("Formal system") ^ "\n            " ^ htTh "Kind" ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ String.concat rows ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "symbol-overviews"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("Overview Pages (not symbols)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Surveys of a family of symbols and the letters used as variables.") ^ "\n    ") ^ "\n    " ^ htUl ("\n" ^ overview_items ^ "    ") ^ "\n  ") ^ "\n"
+      "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "personal-symbols-index"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("Symbol Pages (" ^ Int.toString (List.length symbol_pages_only) ^ " Symbols)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("One row per symbol; the page of a symbol gives its signature, its laws and its LaTeX form. " ^ htEm "Kind" ^ ": theory = a predicate, operation or constant of MKTD1; logical = connective, quantifier or type former; reflective = speaks about syntax or derivability; judgement = forms a judgement, not a formula; notation = punctuation or part of a binder; sort = name of a sort or type; annotation = only in displayed schemes of types; metatheory = in neither formal language (" ^ htAA [htAttr "href" "../glossary.html#symbol", htAttr "class" "sym-link"] ("what \"symbol\" means") ^ ").") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-num"] "No." ^ "\n            " ^ htTh "Symbol" ^ "\n            " ^ htTh "ASCII" ^ "\n            " ^ htTh "Page" ^ "\n            " ^ htTh ("Formal system") ^ "\n            " ^ htTh "Kind" ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ String.concat rows ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "symbol-overviews"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 ("Overview Pages (not symbols)") ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Surveys of a family of symbols and the letters used as variables.") ^ "\n    ") ^ "\n    " ^ htUl ("\n" ^ overview_items ^ "    ") ^ "\n  ") ^ "\n"
   in
     hdr ^ body ^ html_footer_sub
   end;

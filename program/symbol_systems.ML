@@ -4,7 +4,7 @@
    table; the build stops if a page has no row (until 2026-11-28 the system was guessed by
    searching page titles for "MKTD1"/"MKTD2", in three separate places). *)
 datatype symbol_role =
-    RoleTheory       (* a predicate, operation or constant of MKTD, with defining laws *)
+    RoleTheory       (* a predicate, operation or constant of MKTD1, with defining laws *)
   | RoleLogic        (* a connective, quantifier or type former of the logic *)
   | RoleMeta         (* a reflective symbol: speaks about syntax or derivability *)
   | RoleJudgement    (* forms a judgement of the framework, not part of formulas *)

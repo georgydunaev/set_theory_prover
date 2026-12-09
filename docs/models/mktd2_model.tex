@@ -501,7 +501,7 @@ $\modellink{MKTD2/symbols/SuccOrd.html}{\code{SuccOrd}}$, $\modellink{MKTD2/symb
 \item Logic: $\modellink{MKTD2/postulates/pst_false_elim.html}{\code{ax\_false\_elim}}$, $\modellink{MKTD2/postulates/pst_dneg_elim.html}{\code{ax\_dneg\_elim}}$, $\modellink{MKTD2/postulates/pst_peirce.html}{\code{ax\_peirce}}$, because
  $\Prop$ is two-valued. (Classical logic is not choice; choice is $\modellink{MKTD2/axioms/axm_global_choice.html}{\code{ax\_global\_choice}}$.)
 \item $\Nat$: $\modellink{MKTD2/postulates/pst_peano_zero_not_succ.html}{\code{ax\_peano\_zero\_not\_succ}}$, $\modellink{MKTD2/postulates/pst_peano_succ_inj.html}{\code{ax\_peano\_succ\_inj}}$ hold in $\omega$.
-\item MKTD axioms: $\modellink{MKTD2/axioms/axm_extensionality.html}{\code{ax\_extensionality}}$ (equality is $\Id_{\Class}$, and classes are
+\item Class-theory axioms of MKTD2: $\modellink{MKTD2/axioms/axm_extensionality.html}{\code{ax\_extensionality}}$ (equality is $\Id_{\Class}$, and classes are
  subsets of $V_\kappa$), $\modellink{MKTD2/axioms/axm_heredity.html}{\code{ax\_heredity}}$, $\modellink{MKTD2/axioms/axm_exponent.html}{\code{ax\_exponent}}$, $\modellink{MKTD2/axioms/axm_regularity.html}{\code{ax\_regularity}}$,
  $\modellink{MKTD2/axioms/axm_omega_set.html}{\code{ax\_omega\_set}}$, $\modellink{MKTD2/axioms/axm_pair_set.html}{\code{ax\_pair\_set}}$, $\modellink{MKTD2/axioms/axm_union_set.html}{\code{ax\_union\_set}}$,
  $\modellink{MKTD2/axioms/axm_tarski_universes.html}{\code{ax\_tarski\_universes}}$, $\modellink{MKTD2/axioms/axm_global_choice.html}{\code{ax\_global\_choice}}$: the corresponding rows of item~2 of
@@ -622,7 +622,7 @@ What is proved, and relative to what:
 \begin{enumerate}
 \item \textbf{The postulates are true (on paper, above).} Checked one by one for the postulates
 of \code{globalTheoremContext} as of this commit; GitLab \#8114 will replace some of them by the
-axioms of MKTD, and each change must be checked again.
+class-theory axioms of MKTD2, and each change must be checked again.
 \item \textbf{Soundness of the typing rules (on paper, above).} Every term that checks against a
 type denotes an element of that type's interpretation. This is a proof about the typing rules of
 the reference calculus; that \sourcefile{program/dependent_typechecker.ML}{dependent\_typechecker.ML} implements exactly these rules is not proved

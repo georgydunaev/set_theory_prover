@@ -11,13 +11,13 @@
 # Rules for the text: say what the word means, nothing else. No claims that are not proved in
 # Obelisk or found in a cited reference. Short sentences.
 
-@ mktd | MKTD
-The mathematical subject of Obelisk. Its core is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom of universes]]. To the core the project adds [[extension|extensions]] of its own, such as [[quotation|quotation]] and reflection on formulas, class-functions and families, and the [[dunaev-pair|Dunaev pair]]. The letters recall Morse, Kelley, Tarski and Dunaev.
+@ mktd | MKTD1 and MKTD2
+The two formal systems developed in Obelisk. Their shared core is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom of universes]]. To the core the project adds [[extension|extensions]] of its own, such as [[quotation|quotation]] and reflection on formulas, class-functions and families, and the [[dunaev-pair|Dunaev pair]]. The letters recall Morse, Kelley, Tarski and Dunaev.
 
 @ extension | Core and extensions
-The core of [[mktd|MKTD]] is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom]]; the model article of [[mktd1]] lists its axioms. An extension is anything the project adds to the core: a definition (a new symbol defined by a formula, which proves nothing new about the core), notation that can be translated away, or a new principle (for example formulas about derivability). An extension is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other extensions. The list is set_theory_prover/docs/extensions.txt.
+The core of [[mktd|MKTD1 and MKTD2]] is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom]]; the model article of [[mktd1]] lists its axioms. An extension is anything the project adds to the core: a definition (a new symbol defined by a formula, which proves nothing new about the core), notation that can be translated away, or a new principle (for example formulas about derivability). An extension is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other extensions. The list is set_theory_prover/docs/extensions.txt.
 
-Obelisk develops MKTD in two separate [[formal-system|formal systems]], [[mktd1]] and [[mktd2]].
+Obelisk develops class theory in two separate [[formal-system|formal systems]], [[mktd1]] and [[mktd2]].
 
 @ mk | Morse–Kelley class theory (MK)
 A theory whose objects are [[class|classes]]. Its characteristic axiom is class comprehension: for every formula φ(x) the class {x | φ(x)} exists; its elements are exactly the [[set|sets]] x with φ(x). In MK the formula φ may quantify over all classes, not only over sets. Compare [[nbg]].
@@ -30,7 +30,7 @@ A class theory like [[mk|MK]], except that class comprehension {x | φ(x)} is al
 Reference: [https://en.wikipedia.org/wiki/Von_Neumann%E2%80%93Bernays%E2%80%93G%C3%B6del_set_theory|Wikipedia: NBG set theory].
 
 @ class | Class
-The only kind of object in [[mktd|MKTD]]. Every object is a class, and some classes are [[set|sets]]. The basic relation is membership, a ∈ A, read "a is an element of A".
+The only kind of object in the class theory of [[mktd1]]. Every object is a class, and some classes are [[set|sets]]. The basic relation is membership, a ∈ A, read "a is an element of A".
 
 @ bound-occurrence | Bound and free occurrences of a variable
 In ∀(V:Class), the quantifier introduces a variable named V. Each use of that variable in its scope refers to this declaration. A nested quantifier can introduce a new variable with the same spelling. A variable occurrence with no enclosing declaration for it is free. The universal class also prints as V and has its own <<def_universal_class|definition>>.
@@ -59,7 +59,7 @@ The axiom that every [[set]] is an element of some [[universe]] (<<axm_tarski_un
 The axiom that makes choices for all sets at once: for every [[object-level]] formula φ, if some [[set]] satisfies φ, then εx.φ is such a set (<<axm_global_choice|axiom>>). Here ε is a binder of the language: εx.φ is a class term. Nothing is said about εx.φ when no set satisfies φ. Global choice is part of the core.
 
 @ dunaev-pair | Dunaev pair
-The ordered pair of [[mktd|MKTD]], written (A, B) (<<def_dunaev_ordered_pair|definition>>). Write 1 = {∅} and 2 = {∅, {∅}}. Every element a of A is replaced by the set {{{{a}}}, 1}, and every element b of B by {{{{b}}}, 2}; (A, B) is the class of all these sets together with the two markers {∅, 1} and {∅, 2}.
+The ordered pair defined in [[mktd1]], written (A, B) (<<def_dunaev_ordered_pair|definition>>). Write 1 = {∅} and 2 = {∅, {∅}}. Every element a of A is replaced by the set {{{{a}}}, 1}, and every element b of B by {{{{b}}}, 2}; (A, B) is the class of all these sets together with the two markers {∅, 1} and {∅, 2}.
 
 Only the elements of A and B are used, never A and B themselves, so A and B may be [[proper-class|proper classes]]. Proved in Obelisk: (A, B) = (C, D) implies A = C and B = D.
 
@@ -72,7 +72,7 @@ A finite list of classes built from tagged copies, so that its members may be [[
 The list of hypotheses of a statement. In [[mktd1|MKTD1]] a context Γ is a finite list of formulas [φ₁, …, φₙ], and (T, Γ ⊢ φ) says that φ follows from them. In [[mktd2|MKTD2]] a context lists variables and hypotheses together with their types.
 
 @ kuratowski-pair | Kuratowski pair
-The usual ordered pair of sets, {{a, a}, {a, b}} (<<def_kuratowski_pair|definition>>). It requires a and b to be [[set|sets]], because a [[proper-class|proper class]] cannot be an element of {a, a}. [[mktd|MKTD]] uses [[dunaev-pair|Dunaev pairs]] instead.
+The usual ordered pair of sets, {{a, a}, {a, b}} (<<def_kuratowski_pair|definition>>). It requires a and b to be [[set|sets]], because a [[proper-class|proper class]] cannot be an element of {a, a}. [[mktd1]] uses [[dunaev-pair|Dunaev pairs]] instead.
 
 @ formal-system | Formal system
 A precise description of which expressions are statements and which statements are derivable. In Obelisk a formal system consists of a [[framework]] and a list of [[axiom|axioms]].
@@ -88,20 +88,20 @@ MKTD2-framework: a dependent type theory. Its judgments have the form p : A, rea
 A statement that is accepted without proof. In Obelisk every axiom is built into a [[kernel]]; its entry has a status that begins with "Postulated" ([[status]]).
 
 @ mktd1 | MKTD1
-The first of Obelisk's two formal systems for [[mktd|MKTD]]. The name is used in three precise forms:
+The first of Obelisk's two formal systems for class theory. The name is used in three precise forms:
 
 MKTD1-framework: the rules of logic of MKTD1 (see [[framework]]).
 
-MKTD1-theory: all statements that can be derived in the MKTD1-framework from the MKTD axioms.
+MKTD1-theory: all statements that can be derived in the MKTD1-framework from the MKTD1 axioms.
 
 MKTD1-system: the program that checks such derivations: the [[kernel]] in program/newchecker/ and the theorem library in program/types/, written in Standard ML. Synonym: MKTD1-prover.
 
 @ mktd2 | MKTD2
-The second of Obelisk's two formal systems for [[mktd|MKTD]]. The name is used in three precise forms:
+The second of Obelisk's two formal systems for class theory. The name is used in three precise forms:
 
 MKTD2-framework: the rules of logic of MKTD2, a classical dependent type theory (see [[framework]]).
 
-MKTD2-theory: all propositions that have a proof term in the MKTD2-framework from the MKTD axioms.
+MKTD2-theory: all propositions that have a proof term in the MKTD2-framework from the MKTD2 axioms.
 
 MKTD2-system: the program that checks such proof terms: the [[kernel]] in program/dependent_typechecker.ML and program/dependent_eval.ML, with the library program/verified_theorems.ML. Synonym: MKTD2-prover.
 
@@ -138,10 +138,10 @@ Names of theories that appear inside MKTD1 statements (T, Γ ⊢ φ):
 𝘛 is the base theory: a consistent theory whose axioms a program can list. 𝘍 is the theory of the [[intended-model|intended model]]: all sentences true in it. 𝘌 is an unspecified elementary metatheory, used for statements about provability. 𝘞 is a parameter that stands for any theory.
 
 @ intended-model | Intended model
-Informally, the universe of classes that the axioms of [[mktd|MKTD]] are meant to describe. Precisely, it is one structure M, fixed but arbitrary, of the kind the model article calls admissible: the axioms about classes are true in M, and formulas about syntax and derivability, such as [[holds|Holds]], mean literally what they say. The theory 𝘍 is the set of all statements true in M. Nothing Obelisk derives depends on which admissible structure is fixed: soundness, once proved, says that every derivable statement is true in all of them. That such a structure exists is assumed, not proved ([[foundational-assumption]]).
+Informally, the universe of classes that the axioms of [[mktd1]] are meant to describe. Precisely, it is one structure M, fixed but arbitrary, of the kind the model article calls admissible: the axioms about classes are true in M, and formulas about syntax and derivability, such as [[holds|Holds]], mean literally what they say. The theory 𝘍 is the set of all statements true in M. Nothing Obelisk derives depends on which admissible structure is fixed: soundness, once proved, says that every derivable statement is true in all of them. That such a structure exists is assumed, not proved ([[foundational-assumption]]).
 
 @ foundational-assumption | Foundational assumption
-The assumption, stated and not proved, that a structure of the kind required for the [[intended-model|intended model]] exists. It is expected to follow from the consistency of ZFC with a suitable large cardinal (an inaccessible cardinal that is a limit of inaccessible cardinals); the consistency of that theory is itself assumed. Some assumption of this kind cannot be avoided: by Gödel's second incompleteness theorem no consistent theory proves its own consistency. Together with a soundness proof, which is not yet written, it would give the consistency of MKTD relative to that set theory, never in an absolute sense.
+The assumption, stated and not proved, that a structure of the kind required for the [[intended-model|intended model]] exists. It is expected to follow from the consistency of ZFC with a suitable large cardinal (an inaccessible cardinal that is a limit of inaccessible cardinals); the consistency of that theory is itself assumed. Some assumption of this kind cannot be avoided: by Gödel's second incompleteness theorem no consistent theory proves its own consistency. Together with a soundness proof, which is not yet written, it would give the consistency of MKTD1 relative to that set theory, never in an absolute sense.
 
 @ base-sort | Base sort (MKTD1)
 A starting sort of the expression grammar. Class and Type are both base sorts. In ∀(x:Class), x ranges over classes. As a type expression, Class denotes the predicate that holds of every class. Listing Type among the base sorts says how to form expressions; it gives no typing judgment Type : Type. Applying .Expression adds one [[metalevel]].
@@ -181,7 +181,7 @@ One numbered item of the Obelisk index: a definition, an axiom, a rule or a theo
 @ symbol | Symbol
 The word is used in several senses. Each symbol page states which ones apply (row "Kind of Symbol") and the formal system the symbol belongs to (row "Theory": MKTD1, MKTD2 or both).
 
-Symbol of the theory: a predicate, operation or constant of [[mktd|MKTD]], such as ∈, set, ⊆, ∅, 𝒫, ω. A definition or an axiom says what it means; its page lists these laws.
+Symbol of the theory: a predicate, operation or constant of [[mktd|MKTD1 and MKTD2]], such as ∈, set, ⊆, ∅, 𝒫, ω. A definition or an axiom says what it means; its page lists these laws.
 
 Logical symbol: a connective, quantifier or binder of the logic, such as —→ or ∀, or in MKTD2 a type former such as Π. Inference rules say what it means.
 

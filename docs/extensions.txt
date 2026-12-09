@@ -1,4 +1,4 @@
-THE CORE OF MKTD AND ITS EXTENSIONS
+THE SHARED CORE OF MKTD1 AND MKTD2 AND ITS EXTENSIONS
 
 This file is the single list of what Obelisk adds to standard class theory. FACTBOOK.md defines
 the notions; this file classifies them and records how far each is justified. Written
@@ -19,7 +19,7 @@ extensions as can each be defined precisely and justified, together with all the
 adding no inconsistency to the core.
 
 The ordered pair of Dunaev is one extension among many. It does not define the project; the
-letters of the name MKTD recall Morse, Kelley, Tarski and Dunaev.
+letters in the names MKTD1 and MKTD2 recall Morse, Kelley, Tarski and Dunaev.
 
 The axiom list of the core is in FACTBOOK section 3 ("The core axioms, listed separately"), and
 its pairing with the MKTD2 postulates in docs/MKTD2_AXIOM_FOOTPRINT.txt (GitLab #8114). Global
