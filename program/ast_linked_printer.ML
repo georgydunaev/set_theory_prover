@@ -245,7 +245,7 @@ struct
           write_file (site_ltx_dir ^ filename) tex_content;
           case generated_out_dir_override of
               SOME _ => ()
-            | NONE => write_file (found_ltx_dir ^ filename) tex_content
+            | NONE => (write_file (found_ltx_dir ^ filename) tex_content handle _ => ())
         end
       val _ = List.app emit_one entries_and_asts
     in
