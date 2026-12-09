@@ -390,13 +390,14 @@ val sTop      = addws gDownTack;
 val sNeg      =       gNotSign;
 val sFora     =       gForAll;(*^sEnQuad*)
 val sExis     =       gThereExists;(*^sEnQuad*)
-(* MKTD1 ("for formulas"): horizontal dash + rightwards arrow \226\128\148\226\134\146 (\longrightarrow / -->) so it is 2ch wide in monospace *)
-val sImpl     = addws (gEmDash ^ gRightwardsArrow); (*\226\128\148\226\134\146*)
+(* MKTD1 ("for formulas"): one long arrow U+27F6, LaTeX \longrightarrow, ASCII --> (operator
+   2026-12-09: a single Unicode symbol instead of dash + arrow) *)
+val sImpl     = addws gLongRightwardsArrow;
 (* MKTD3 ("for types" / function spaces): short rightwards arrow U+2192 (\rightarrow / ->) *)
 val sFuncArrow = addws gRightwardsArrow; (*\226\134\146*)
 val sTypeArrow = sFuncArrow;
-(* MKTD1 ("for formulas"): leftarrow + rightarrow \226\134\144\226\134\146 (\longleftrightarrow / <-->) to be visually long in Unicode fonts *)
-val sIff      = addws (gLeftwardsArrow ^ gRightwardsArrow); (*\226\134\144\226\134\146*)
+(* MKTD1 ("for formulas"): one long arrow U+27F7, LaTeX \longleftrightarrow, ASCII <--> *)
+val sIff      = addws gLongLeftRightArrow;
 (* MKTD3 ("for types"): the type former Iff A B, a pair (A -> B) x (B -> A) (DependentEval
    definitionTable). Short left-right arrow U+2194 (\leftrightarrow / <->), unused by MKTD1
    (operator 2026-12-08). *)
@@ -425,8 +426,8 @@ datatype NotationStrategy =
 val v1FormulaSymbols = {
   top  = { latex = "\\top",                unicode = gDownTack, ascii = "T" },
   bot  = { latex = "\\bot",                unicode = gUpTack, ascii = "F" },
-  impl = { latex = "\\longrightarrow",     unicode = (gEmDash ^ gRightwardsArrow), ascii = "-->" },
-  iff  = { latex = "\\longleftrightarrow", unicode = (gLeftwardsArrow ^ gRightwardsArrow), ascii = "<-->" },
+  impl = { latex = "\\longrightarrow",     unicode = gLongRightwardsArrow, ascii = "-->" },
+  iff  = { latex = "\\longleftrightarrow", unicode = gLongLeftRightArrow, ascii = "<-->" },
   conj = { latex = "\\land",               unicode = gLogicalAnd, ascii = "/\\" },
   disj = { latex = "\\lor",                unicode = gLogicalOr, ascii = "\\/" },
   neg  = { latex = "\\neg",                unicode = gNotSign,     ascii = "~" },
@@ -551,7 +552,7 @@ val sWau = fTheory gMathSansSerifItalicCapW;(* https://symbl.cc/de/1D61E/ *)
 
 
 (* DUPLICATES! *)
-val sImpl    = addws (gEmDash ^ gRightwardsArrow); (*\226\128\148\226\134\146*)
+val sImpl    = addws gLongRightwardsArrow;
 val sDerives = addws gRightTack; (*\226\138\162,https://symbl.cc/en/22A2/*)
 val sPi      =       gNAryProduct; (*\226\136\143*)
 val sCoPi    =       gNAryCoproduct; (*the symbol \226\136\144 has non-standard view, and it is drawn poorly in terminal *)

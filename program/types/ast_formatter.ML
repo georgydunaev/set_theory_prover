@@ -446,6 +446,7 @@ struct
     (gLeftRightArrow, " \\longleftrightarrow "), (* short left-right arrow *)
     (u_arrow, " \\to "),
     ((gEmDash ^ gRightwardsArrow), " \\to "), (* em-dash right arrow *)
+    (gLongRightwardsArrow, " \\longrightarrow "), (* implication on formulas *)
     (u_and, " \\land "),
     (u_or, " \\lor "),
     (u_not, "\\neg "),

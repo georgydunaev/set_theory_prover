@@ -385,7 +385,7 @@ struct
     | (_, V1FFunc (f, a, b)) => "Func(" ^ v1ClassToStrategy st f ^ ", " ^ v1ClassToStrategy st a ^ ", " ^ v1ClassToStrategy st b ^ ")"
     | (_, V1FInjective (f, a, b)) => "Injective(" ^ v1ClassToStrategy st f ^ ", " ^ v1ClassToStrategy st a ^ ", " ^ v1ClassToStrategy st b ^ ")"
     | (V1Latex, V1FImp (a, b)) => "(" ^ v1FmToStrategy st a ^ " \\longrightarrow " ^ v1FmToStrategy st b ^ ")"
-    | (V1Unicode, V1FImp (a, b)) => "(" ^ v1FmToStrategy st a ^ (" " ^ gEmDash ^ gRightwardsArrow ^ " ") ^ v1FmToStrategy st b ^ ")"
+    | (V1Unicode, V1FImp (a, b)) => "(" ^ v1FmToStrategy st a ^ (" " ^ gLongRightwardsArrow ^ " ") ^ v1FmToStrategy st b ^ ")"
     | (V1Ascii, V1FImp (a, b)) => "(" ^ v1FmToStrategy st a ^ " --> " ^ v1FmToStrategy st b ^ ")"
     | (V1Latex, V1FAnd (a, b)) => "(" ^ v1FmToStrategy st a ^ " \\land " ^ v1FmToStrategy st b ^ ")"
     | (V1Unicode, V1FAnd (a, b)) => "(" ^ v1FmToStrategy st a ^ (" " ^ gLogicalAnd ^ " ") ^ v1FmToStrategy st b ^ ")"

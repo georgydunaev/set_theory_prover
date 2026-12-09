@@ -1835,7 +1835,7 @@ fun extract_comment_str (title: string, opt_c: string option) : string =
       if title = "binary union" orelse title = "Binary union" then
         ("Special Def.: (x " ^ gUnion ^ " y) = " ^ gNAryUnion ^ "{x,y} (set-restricted); General Def.: (A " ^ gUnion ^ " B) = {z | (z " ^ gElementOf ^ " A) " ^ gLogicalOr ^ " (z " ^ gElementOf ^ " B)} (general class definition).")
       else if title = "smallest inductive ordinal" orelse String.isSubstring "called omega" title then
-        ("Special Def.: " ^ gGreekSmallOmega ^ " = " ^ gNAryIntersection ^ "{q | Ind(q)} (set-restricted intersection over inductive sets, equivalent to the general form once an inductive set exists by 3.57 axm_omega_is_set); General Def.: " ^ gForAll ^ "(x:Class), (x " ^ gElementOf ^ " " ^ gGreekSmallOmega ^ ") " ^ gLongLeftRightArrow ^ " (" ^ gForAll ^ "(Q:Class), Ind(Q) " ^ gEmDash ^ gRightwardsArrow ^ " (x " ^ gElementOf ^ " Q)).")
+        ("Special Def.: " ^ gGreekSmallOmega ^ " = " ^ gNAryIntersection ^ "{q | Ind(q)} (set-restricted intersection over inductive sets, equivalent to the general form once an inductive set exists by 3.57 axm_omega_is_set); General Def.: " ^ gForAll ^ "(x:Class), (x " ^ gElementOf ^ " " ^ gGreekSmallOmega ^ ") " ^ gLongLeftRightArrow ^ " (" ^ gForAll ^ "(Q:Class), Ind(Q) " ^ gLongRightwardsArrow ^ " (x " ^ gElementOf ^ " Q)).")
       else ""
   in
     if base_c <> "" andalso cmd_note <> "" then base_c ^ " | " ^ cmd_note
