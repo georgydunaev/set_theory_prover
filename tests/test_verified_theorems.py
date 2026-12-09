@@ -524,6 +524,7 @@ class TestVerifiedTheorems(unittest.TestCase):
 
         script = f"""
         use "{os.path.join(REPO_DIR, 'program', 'libs', 'unicodedefs.ML')}";
+        use "{os.path.join(REPO_DIR, 'program', 'libs', 'system_names.ML')}";
         use "{os.path.join(REPO_DIR, 'program', 'dependent_syntax.ML')}";
         use "{os.path.join(REPO_DIR, 'program', 'dependent_lexer.ML')}";
         use "{os.path.join(REPO_DIR, 'program', 'dependent_parser.ML')}";

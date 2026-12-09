@@ -31,11 +31,15 @@ class ExportKernelGateTests(unittest.TestCase):
         self.generated.mkdir(parents=True)
         self.published = self.generated / "KERNEL_PASS.json"
         shutil.copy(ROOT / "program/export_theory_db.ML", self.program)
+        # The real html_common.ML loads the system names; the stub below does the same.
+        (self.program / "libs").mkdir()
+        shutil.copy(ROOT / "program/libs/system_names.ML", self.program / "libs")
         shutil.copy(ROOT / "tools/kernel_pass.py", self.repo / "tools")
         # The fixture exports empty theorem reports and the build record used to validate them.
         (self.repo / "tools/check_notation_links.py").write_text("pass\n")
         (self.repo / ".gitignore").write_text("build/\n")
         (self.program / "html_common.ML").write_text('''
+use "libs/system_names.ML";
 fun write_file path text = let val out = TextIO.openOut path
   in TextIO.output (out, text); TextIO.closeOut out end;
 fun resolve_generated_out_dir default =

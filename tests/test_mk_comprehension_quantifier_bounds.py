@@ -31,6 +31,7 @@ class TestMKComprehensionQuantifierBounds(unittest.TestCase):
         must satisfy isPredicativeFormula and compile in Stage I (NBG_Predicative)."""
         sml = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_surface_compiler.ML')}";
         open NBGCompiler;
@@ -61,6 +62,7 @@ class TestMKComprehensionQuantifierBounds(unittest.TestCase):
         Stage I (NBG_Predicative) by isPredicativeFormula."""
         sml = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_surface_compiler.ML')}";
         open NBGCompiler;
@@ -89,6 +91,7 @@ class TestMKComprehensionQuantifierBounds(unittest.TestCase):
         over ClassSort inside {x | phi(x)} must compile and verify cleanly."""
         sml = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_surface_compiler.ML')}";
         open NBGCompiler;

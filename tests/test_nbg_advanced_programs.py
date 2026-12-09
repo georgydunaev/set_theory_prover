@@ -23,6 +23,7 @@ class TestNBGAdvancedPrograms(unittest.TestCase):
         exported = Path(scratch.name, "nbg_advanced_theorems.lp")
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_surface_compiler.ML')}";

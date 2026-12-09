@@ -16,6 +16,7 @@ class TestNBGQuatExt(unittest.TestCase):
     def test_nbg_quat_ext_in_polyml(self):
         sml_script = f"""
         use "{os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML')}";
+        use "{os.path.join(PROGRAM_DIR, 'libs', 'system_names.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_compiler.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_tactics.ML')}";
         use "{os.path.join(PROGRAM_DIR, 'nbg_quat_stage3.ML')}";
