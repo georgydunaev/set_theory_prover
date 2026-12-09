@@ -4391,11 +4391,11 @@ struct
   fun asPiGraph (b : Term) (f : Term) (h : Term) : Term =
     Let ("_pg", piGraphUnfolded b f, h, Var "_pg")
 
-  (* 240. #8157 empty-domain regression for the function-graph product PiGraph:
+  (* 315. #8157 empty-domain regression for the function-graph product PiGraph:
           forall B. (forall x. x in Dom(B) -> False) -> EmptySet in PiGraph(B).
           (The pointwise PiModel admits every set on an empty domain; PiGraph admits the empty
           graph, which is pure, total and single-valued vacuously.) *)
-  val thm_240_pigraph_empty_domain : TheoremRecord =
+  val thm_315_pigraph_empty_domain : TheoremRecord =
     let
       val b = Var "B"
       fun dom t = App (Const "Dom", t)
@@ -4410,7 +4410,7 @@ struct
                (And (In (Var "x") (dom b)) (In (Var "y") (valOf b (Var "x"))))))
       val totalGoal = Exists "y" TClass (In (dp (Var "x") (Var "y")) EmptySet)
     in {
-      id = 240,
+      id = 315,
       name = "thm_pigraph_empty_domain",
       statement =
         Forall "B" TClass (Impl noDom (In EmptySet (App (Const "PiGraph", b)))),
@@ -4430,14 +4430,14 @@ struct
                         (noElem (dp (Var "x") (Var "y")) (Fst (Var "h"))))))))))))
     } end
 
-  (* 241. #8157 PiGraph elimination: a member of PiGraph(B) is a set and single-valued.
+  (* 316. #8157 PiGraph elimination: a member of PiGraph(B) is a set and single-valued.
           forall B f. f in PiGraph(B) -> (Set(f) /\ Func(f)) *)
-  val thm_241_pigraph_set_func : TheoremRecord =
+  val thm_316_pigraph_set_func : TheoremRecord =
     let
       val hPG = asPiGraph (Var "B") (Var "f") (Var "h")
       val memb = In (Var "f") (App (Const "PiGraph", Var "B"))
     in {
-      id = 241,
+      id = 316,
       name = "thm_pigraph_set_func",
       statement =
         Forall "B" TClass (Forall "f" TClass
@@ -4447,9 +4447,9 @@ struct
           Pair (Fst hPG, Snd (Snd (Snd hPG))))))
     } end
 
-  (* 242. #8157 PiGraph application (totality): every x in Dom(B) has a value in f.
+  (* 317. #8157 PiGraph application (totality): every x in Dom(B) has a value in f.
           forall B f x. f in PiGraph(B) -> x in Dom(B) -> exists y. (x, y)_D in f *)
-  val thm_242_pigraph_total : TheoremRecord =
+  val thm_317_pigraph_total : TheoremRecord =
     let
       val hPG = asPiGraph (Var "B") (Var "f") (Var "h")
       val memb = In (Var "f") (App (Const "PiGraph", Var "B"))
@@ -4457,7 +4457,7 @@ struct
       val hasVal = Exists "y" TClass
         (In (App (App (Const "DOPair", Var "x"), Var "y")) (Var "f"))
     in {
-      id = 242,
+      id = 317,
       name = "thm_pigraph_total",
       statement =
         Forall "B" TClass (Forall "f" TClass (Forall "x" TClass
@@ -4468,9 +4468,9 @@ struct
             App (App (Fst (Snd (Snd hPG)), Var "x"), Var "hx"))))))
     } end
 
-  (* 243. #8157 PiGraph introduction: a set graph that is pure (all members Dunaev pairs (x, y)
+  (* 318. #8157 PiGraph introduction: a set graph that is pure (all members Dunaev pairs (x, y)
           with x in Dom(B), y in B(x)), total on Dom(B) and single-valued belongs to PiGraph(B). *)
-  val thm_243_pigraph_intro : TheoremRecord =
+  val thm_318_pigraph_intro : TheoremRecord =
     let
       val b = Var "B"
       val f = Var "f"
@@ -4485,7 +4485,7 @@ struct
         (Exists "y" TClass (In (dp (Var "x") (Var "y")) f)))
       val func = App (Const "Func", f)
     in {
-      id = 243,
+      id = 318,
       name = "thm_pigraph_intro",
       statement =
         Forall "B" TClass (Forall "f" TClass
@@ -4497,10 +4497,10 @@ struct
             Pair (Var "hs", Pair (Var "hp", Pair (Var "ht", Var "hf")))))))))
     } end
 
-  (* 244. #8157 PiGraph value law: a pair (a, b)_D in a member f of PiGraph(B) has a in Dom(B)
+  (* 319. #8157 PiGraph value law: a pair (a, b)_D in a member f of PiGraph(B) has a in Dom(B)
           and b in B(a).  Purity gives (a, b)_D = (x1, y1)_D with x1 in Dom(B), y1 in B(x1);
           injectivity (record 64) and transport carry this back to a and b. *)
-  val thm_244_pigraph_value : TheoremRecord =
+  val thm_319_pigraph_value : TheoremRecord =
     let
       val hPG = asPiGraph (Var "B") (Var "f") (Var "h")
       val bB = Var "B"
@@ -4529,7 +4529,7 @@ struct
         Transport (TClass, Lam ("w", TClass, In b (valOf bB (Var "w"))), x1, a, ax, bInVx1)
       val pureAt = App (App (Fst (Snd hPG), dp a b), Var "hab")
     in {
-      id = 244,
+      id = 319,
       name = "thm_pigraph_value",
       statement =
         Forall "B" TClass (Forall "f" TClass (Forall "a" TClass (Forall "b" TClass
@@ -4544,12 +4544,12 @@ struct
                     Pair (aInDom, bInVa)))))))))))))
     } end
 
-  (* 245. #8157 bridge: the function-graph product lies in the pointwise product,
+  (* 320. #8157 bridge: the function-graph product lies in the pointwise product,
           forall B f. f in PiGraph(B) -> f in PiModel(B).
           For u in Dom(B), totality gives y with (u, y)_D in f; single-valuedness and
           extensionality give ValOf(f, u) = y; record 244 gives y in B(u). (The converse fails:
           on an empty domain PiModel admits every set, record 240's remark.) *)
-  val thm_245_pigraph_sub_pimodel : TheoremRecord =
+  val thm_320_pigraph_sub_pimodel : TheoremRecord =
     let
       val hPG = asPiGraph (Var "B") (Var "f") (Var "h")
       val bB = Var "B"
@@ -4603,13 +4603,13 @@ struct
       val eqVY = App (App (App (Const "axm_extensionality", valOf f u), y),
                       Lam ("z", TClass, Pair (dir1, dir2)))
       val eqYV = App (App (App (sym, valOf f u), y), eqVY)
-      val valLaw = App (App (App (App (App (App (#proofProgram thm_244_pigraph_value, bB), f), u), y),
+      val valLaw = App (App (App (App (App (App (#proofProgram thm_319_pigraph_value, bB), f), u), y),
                              Var "h"), Var "hy")
       val mainY = Transport (TClass, Lam ("w", TClass, In (Var "w") (valOf bB u)), y, valOf f u,
                              eqYV, Snd valLaw)
       val tot = App (App (Fst (Snd (Snd hPG)), u), Var "hu")
     in {
-      id = 245,
+      id = 320,
       name = "thm_pigraph_sub_pimodel",
       statement =
         Forall "B" TClass (Forall "f" TClass (Impl memb (In f (App (Const "PiModel", bB))))),
@@ -4620,13 +4620,13 @@ struct
               App (App (tot, gu), Lam ("y", TClass, Lam ("hy", In (dp u y) f, mainY)))))))))
     } end
 
-  (* 246. #8157 graph extensionality for PiGraph: two members with the same values on Dom(B)
+  (* 321. #8157 graph extensionality for PiGraph: two members with the same values on Dom(B)
           are equal.
           forall B f g. f in PiGraph(B) -> g in PiGraph(B) ->
             (forall x. x in Dom(B) -> forall y y2. (x,y)_D in f -> (x,y2)_D in g -> y = y2) -> f = g
           A member p of f is (x, y)_D by purity; totality of g gives (x, y2)_D in g; the
           hypothesis gives y = y2, so p = (x, y2)_D is in g. The other direction is symmetric. *)
-  val thm_246_pigraph_ext : TheoremRecord =
+  val thm_321_pigraph_ext : TheoremRecord =
     let
       val bB = Var "B"
       fun dom t = App (Const "Dom", t)
@@ -4673,7 +4673,7 @@ struct
       val d2 = direction (Var "g") (Var "f") "hg" "hf"
                  (fn inG => fn inF => App (App (App (sym, y2), y), hApp y2 y inF inG))
     in {
-      id = 246,
+      id = 321,
       name = "thm_pigraph_ext",
       statement =
         Forall "B" TClass (Forall "f" TClass (Forall "g" TClass
@@ -4841,16 +4841,16 @@ struct
         Lam ("A", TClass, Lam ("B", TClass, ext p ownCls (Lam ("z", TClass, Pair (dirF, dirB)))))
       end
   in
-    (* 247. #8114 MKTD1 3.77 in MKTD2: pr1((A, B)) = A, from the definitions (was pst_dunaev_pr1). *)
-    val thm_247_dunaev_pr1_derived : TheoremRecord = {
-      id = 247,
+    (* 322. #8114 MKTD1 3.77 in MKTD2: pr1((A, B)) = A, from the definitions (was pst_dunaev_pr1). *)
+    val thm_322_dunaev_pr1_derived : TheoremRecord = {
+      id = 322,
       name = "thm_dunaev_pr1_derived",
       statement = statementFor "DunaevPr1" vA,
       proofProgram = proofFor "DunaevPr1" tag1 tag2 vA vB true
     }
-    (* 248. #8114 MKTD1 3.78 in MKTD2: pr2((A, B)) = B, from the definitions (was pst_dunaev_pr2). *)
-    val thm_248_dunaev_pr2_derived : TheoremRecord = {
-      id = 248,
+    (* 323. #8114 MKTD1 3.78 in MKTD2: pr2((A, B)) = B, from the definitions (was pst_dunaev_pr2). *)
+    val thm_323_dunaev_pr2_derived : TheoremRecord = {
+      id = 323,
       name = "thm_dunaev_pr2_derived",
       statement = statementFor "DunaevPr2" vB,
       proofProgram = proofFor "DunaevPr2" tag2 tag1 vB vA false
@@ -5434,15 +5434,15 @@ struct
     thm_and_right_impl,
     thm_impl_and_intro_then_rule,
     thm_modus_ponens_and,
-    thm_240_pigraph_empty_domain,
-    thm_241_pigraph_set_func,
-    thm_242_pigraph_total,
-    thm_243_pigraph_intro,
-    thm_244_pigraph_value,
-    thm_245_pigraph_sub_pimodel,
-    thm_246_pigraph_ext,
-    thm_247_dunaev_pr1_derived,
-    thm_248_dunaev_pr2_derived,
+    thm_315_pigraph_empty_domain,
+    thm_316_pigraph_set_func,
+    thm_317_pigraph_total,
+    thm_318_pigraph_intro,
+    thm_319_pigraph_value,
+    thm_320_pigraph_sub_pimodel,
+    thm_321_pigraph_ext,
+    thm_322_dunaev_pr1_derived,
+    thm_323_dunaev_pr2_derived,
     thm_300_unit_eta,
     thm_301_natw_zero_not_succ,
     thm_302_natw_succ_inj,
@@ -5461,6 +5461,20 @@ struct
     def_class_universe,
     def_universe
   ]
+
+  (* #8213: a record number names one record (links like #NBG-240 must not be ambiguous) *)
+  val _ =
+    let
+      fun dup [] = NONE
+        | dup ((th : TheoremRecord) :: r) =
+            (case List.find (fn (o' : TheoremRecord) => #id o' = #id th) r of
+               SOME o' => SOME (#id th, #name th, #name o')
+             | NONE => dup r)
+    in
+      case dup allTheorems of
+        NONE => ()
+      | SOME (i, a, b) => raise Fail ("record number " ^ Int.toString i ^ " is used by " ^ a ^ " and " ^ b)
+    end
 
   (* Verification Result Datatype *)
   datatype VerificationResult =
@@ -5963,8 +5977,8 @@ struct
       ("pst_cardof_never_v", cardOfNeverV),
       ("pst_omega_elements_trans", omegaElementsTrans),
       ("pst_omega_trans_from_ind", omegaTransFromInd),
-      ("pst_dunaev_pr1", inlineEmpty (#proofProgram thm_247_dunaev_pr1_derived)),
-      ("pst_dunaev_pr2", inlineEmpty (#proofProgram thm_248_dunaev_pr2_derived))
+      ("pst_dunaev_pr1", inlineEmpty (#proofProgram thm_322_dunaev_pr1_derived)),
+      ("pst_dunaev_pr2", inlineEmpty (#proofProgram thm_323_dunaev_pr2_derived))
     ]
   end
 
