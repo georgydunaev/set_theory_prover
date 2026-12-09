@@ -2195,8 +2195,11 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
           val def_str =
             if List.null postulates then def_str
             else def_str ^ "; unchecked postulates: " ^ String.concatWith ", " (List.map mark postulates)
+          val expanded = Thm.prf_expanded_node_count (Thm.prf th)
+          val node_str = Int.toString nodes ^
+            (if expanded = nodes then "" else " (expanded: " ^ Int.toString expanded ^ ")")
         in
-          SOME (axm_str, def_str, Int.toString nodes)
+          SOME (axm_str, def_str, node_str)
         end;
 
 (* Kernel names that are other names of an entry's own statement. Their links in the "used" rows
@@ -2264,7 +2267,12 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
           (if List.null postulates then ""
            else row "Unchecked Postulates Used" (String.concatWith ", " (List.map link_item postulates))) ^
           row "Extensions of the Core Used" (extensions_used_html ename th) ^
-          row "Kernel Prf Nodes" (htCode (Int.toString nodes))
+          row "Kernel Prf Nodes" (htCode (Int.toString nodes)) ^
+          (* #8225: a citation of a named theorem counts 1 above; here it counts its own proof *)
+          (let val expanded = Thm.prf_expanded_node_count (Thm.prf th)
+           in if expanded = nodes then ""
+              else row "Expanded Prf Nodes" (htCode (Int.toString expanded) ^ " (named theorems cited by name unfolded)")
+           end)
         end;
 
 fun derivation_page name = name ^ "_derivation.html";

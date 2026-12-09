@@ -63,6 +63,7 @@ sig
   val named_theorems : unit -> string list
   val linearize : int -> Prf -> (int * Prf) list
   val prf_node_count : Prf -> int
+  val prf_expanded_node_count : Prf -> int
   val prf_tree_summary : int -> Prf -> string
   val print_line_of_proof : int -> Prf -> unit
   val add_unique_str : string -> string list -> string list
@@ -385,7 +386,7 @@ struct
      once per name; nothing a citation stands for is hidden. *)
   type named_entry = {stmt : Stmt.Expression, proof : Prf,
                       axioms : string list option ref, defs : string list option ref,
-                      exts : string list option ref, in_t : bool ref}
+                      exts : string list option ref, in_t : bool ref, size : int option ref}
   val named_table : (string * named_entry) list ref = ref []
   fun named_entry (nm : string) : named_entry =
     case List.find (fn (n, _) => n = nm) (!named_table) of
@@ -398,7 +399,7 @@ struct
             else raise (excErr ("Thm.name_theorem: " ^ nm ^ " already names another statement"))
         | NONE =>
             named_table := (nm, {stmt = st, proof = pr, axioms = ref NONE, defs = ref NONE,
-                                 exts = ref NONE, in_t = ref false}) :: !named_table);
+                                 exts = ref NONE, in_t = ref false, size = ref NONE}) :: !named_table);
      (st, Prf_id (PThm_prf nm)))
   fun named_theorem (nm : string) : Thm = let val e = named_entry nm in (#stmt e, #proof e) end
   fun named_theorems () : string list = List.rev (List.map #1 (!named_table))
@@ -1348,9 +1349,13 @@ struct
         else acc)
       [] (defs_used p)
 
-  fun prf_node_count (Prf_id p : Prf) : int =
+  (* [WHY] #8225: a citation counts 1 in the proof as written; expanded, it counts the size of the
+     proof it stands for, computed once per name *)
+  fun prf_count (cite : string -> int) (Prf_id p : Prf) : int =
+    let val prf_node_count = prf_count cite in
     case p of
-        PImplR_prf p1 => 1 + prf_node_count p1
+        PThm_prf nm => cite nm
+      | PImplR_prf p1 => 1 + prf_node_count p1
       | PAnd1L_prf (_, p1) => 1 + prf_node_count p1
       | PAnd2L_prf (_, p1) => 1 + prf_node_count p1
       | PAndR_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
@@ -1372,7 +1377,11 @@ struct
       | PMP_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
       | PCut_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
       | PImplL_prf (p1, p2) => 1 + prf_node_count p1 + prf_node_count p2
-      | _ => 1;
+      | _ => 1
+    end
+  fun prf_node_count p = prf_count (fn _ => 1) p
+  fun prf_expanded_node_count p =
+    prf_count (fn nm => let val e = named_entry nm in cached (#size e) (fn () => prf_expanded_node_count (#proof e)) end) p;
 
   fun prf_tree_summary (max_depth: int) (prf_root: Prf) : string =
     let
