@@ -20,7 +20,9 @@ Layout (operator 2026-12-08):
   constant the spec does not place (MKTD2: kernel declarations whose type is a sort are Typ, the
   other constants Con; MKTD1: the sorts, and the primitives membership and class comprehension,
   `html_generator.ML`, `write_outline`);
-- nested sections are indented, with a line on the left;
+- nested sections are indented by 2 characters, with a line on the left; the lemmas proved for an
+  entry are indented by the width of the number column (7), so they start under the entry's kind
+  and name (page: `ch` units; plain text: spaces);
 - inside a section its own rows come first, sorted stably by kind: constants, axioms (and
   postulates), definitions, theorems and rules (types and constants before axioms) (the spec order holds within one kind); then its
   subsections, in spec order;

@@ -57,7 +57,7 @@ val pages_css = ("\n    :root {\n      --bg-primary: #0b0f19;\n      --bg-second
 
 (* [WHY] outline_mktd1.html and outline_mktd2.html (html_generator.ML, nbg_html_generator.ML): the look of the old terminal demo, black background,
    monospace, formulas coloured by the .ansi-* classes above. *)
-val pages_css = pages_css ^ "\n    .outline {\n      background: #000000;\n      color: #e5e5e5;\n      font-family: 'DejaVu Sans Mono', 'JetBrains Mono', monospace;\n      font-size: 0.92rem;\n      line-height: 1.35;\n      padding: 1rem 1.25rem;\n      border-radius: 0.5rem;\n      white-space: pre-wrap;\n      overflow-wrap: anywhere;\n    }\n    .outline a.ol-num { color: #9ca3af; text-decoration: none; }\n    .outline a.ol-num:hover { text-decoration: underline; }\n    .outline .ol-name { color: #ffffff; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }\n    .outline .ol-kind { font-weight: 700; }\n    .outline .ol-Typ { color: #f0abfc; }\n    .outline .ol-Con { color: #a78bfa; }\n    .outline .ol-Axm { color: #f87171; }\n    .outline .ol-Pst { color: #fb923c; }\n    .outline .ol-Def { color: #38bdf8; }\n    .outline .ol-Thm { color: #4ade80; }\n    .outline .ol-Lem { color: #86efac; }\n    .outline .ol-Rul { color: #fbbf24; }\n    .outline .ol-Stm { color: #c084fc; }\n    .outline .ol-side { color: #fde68a; }\n    .outline .ol-head { color: #60a5fa; font-weight: 700; }\n    .outline summary.ol-head { cursor: pointer; margin: 0.35rem 0; }\n    .outline details.ol-sec details.ol-sec { margin-left: 1.5em; padding-left: 0.75em; border-left: 1px solid #374151; }\n    .outline details.ol-lemmas { margin-left: 2.25em; }\n    .outline details.ol-lemmas > summary.ol-head { color: #86efac; font-weight: 400; margin: 0; }\n  ";
+val pages_css = pages_css ^ "\n    .outline {\n      background: #000000;\n      color: #e5e5e5;\n      font-family: 'DejaVu Sans Mono', 'JetBrains Mono', monospace;\n      font-size: 0.92rem;\n      line-height: 1.35;\n      padding: 1rem 1.25rem;\n      border-radius: 0.5rem;\n      white-space: pre-wrap;\n      overflow-wrap: anywhere;\n    }\n    .outline a.ol-num { color: #9ca3af; text-decoration: none; }\n    .outline a.ol-num:hover { text-decoration: underline; }\n    .outline .ol-name { color: #ffffff; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }\n    .outline .ol-kind { font-weight: 700; }\n    .outline .ol-Typ { color: #f0abfc; }\n    .outline .ol-Con { color: #a78bfa; }\n    .outline .ol-Axm { color: #f87171; }\n    .outline .ol-Pst { color: #fb923c; }\n    .outline .ol-Def { color: #38bdf8; }\n    .outline .ol-Thm { color: #4ade80; }\n    .outline .ol-Lem { color: #86efac; }\n    .outline .ol-Rul { color: #fbbf24; }\n    .outline .ol-Stm { color: #c084fc; }\n    .outline .ol-side { color: #fde68a; }\n    .outline .ol-head { color: #60a5fa; font-weight: 700; }\n    .outline summary.ol-head { cursor: pointer; margin: 0.35rem 0; }\n    .outline details.ol-sec details.ol-sec { margin-left: 2ch; padding-left: 1ch; border-left: 1px solid #374151; }\n    .outline details.ol-lemmas { margin-left: 7ch; }\n    .outline details.ol-lemmas > summary.ol-head { color: #86efac; font-weight: 400; margin: 0; }\n  ";
 
 fun str_replace target replacement s =
   let
@@ -853,10 +853,18 @@ fun outline_tree_text (nodes : outline_node list) : string =
           let val st' = case namespace of SOME _ => namespace | NONE => st in
             "\n" ^ CharVector.tabulate (depth + 1, fn _ => #"=") ^ " " ^ title ^
             (case namespace of SOME s => "   {structure " ^ s ^ "}" | NONE => "") ^
-            (if expanded then "" else "   [collapsed on the page]") ^ "\n\n" ^
+            (if expanded then "" else "   [collapsed on the page]") ^ "\n" ^
+            (* [WHY] a subsection starts with its own blank line; only rows need one here *)
+            (case children of OlSection _ :: _ => "" | _ => "\n") ^
             String.concat (List.map (node st' (depth + 1)) children)
           end
       | node st _ (OlItem (r, [])) = row st r
       | node st depth (OlItem (r, ls)) =
-          row st r ^ "         lemmas proved for it:\n" ^ String.concat (List.map (node st depth) ls)
+          row st r ^ "         lemmas proved for it:\n" ^
+          indent (String.concat (List.map (node st depth) ls))
+    (* [WHY] a lemma row is indented by the width of the number column (7), so it starts under
+       the kind and name of the entry it belongs to; the page does the same with 7ch *)
+    and indent text =
+      String.concatWith "\n" (List.map (fn l => if l = "" then l else "       " ^ l)
+                                         (String.fields (fn c => c = #"\n") text))
   in String.concat (List.map (node NONE 0) nodes) end;

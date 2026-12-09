@@ -1989,10 +1989,16 @@ fun lookup_entry_source_line (ename: string) : int =
             _ :: fn_nm :: _ => SOME fn_nm
           | _ => NONE
       end
+    val registry = List.find (fn (_, s) => String.isSubstring needle s) dynamic_entries_lines
     val opt_fn =
-      case List.find (fn (_, s) => String.isSubstring needle s) dynamic_entries_lines of
+      case registry of
           SOME (_, s) => extract_fn_name s
         | NONE => NONE
+    (* [WHY] A constructor shared by several entries (checked_class_law) or a value alias names no
+       particular entry; the row then points at the entry's own registration line. *)
+    fun shared fn_nm =
+      List.length (List.filter (fn (_, s) =>
+        String.isPrefix "  (\"" s andalso extract_fn_name s = SOME fn_nm) dynamic_entries_lines) > 1
     fun find_def fn_nm =
       let
         val p1 = "fun " ^ fn_nm ^ " "
@@ -2005,13 +2011,17 @@ fun lookup_entry_source_line (ename: string) : int =
             SOME (ln, _) => SOME ln
           | NONE => NONE
       end
+    val registry_line = case registry of SOME (ln, _) => ln | NONE => 1
+    fun is_fun_line ln =
+      List.exists (fn (l, s) => l = ln andalso String.isPrefix "fun " s) dynamic_entries_lines
   in
     case opt_fn of
         SOME fn_nm =>
-          (case find_def fn_nm of
-               SOME ln => ln
-             | NONE => 1)
-      | NONE => 1
+          if shared fn_nm then registry_line
+          else (case find_def fn_nm of
+                    SOME ln => if is_fun_line ln then ln else registry_line
+                  | NONE => registry_line)
+      | NONE => registry_line
   end;
 
 (* Strip redcover [term@Type] annotations from the typed SML Kernel AST to verify build-time 1-to-1
@@ -2146,6 +2156,13 @@ in
           end
 end;
 
+(* [WHY] An unchecked postulate enters a proof as a kernel definition named after itself; listing
+   it under "Definitions Used" hid that the proof rests on it (thm_second_incompleteness showed
+   thm_loeb there). The certificate, not the name, says whether a definition is a postulate. *)
+fun is_unchecked_postulate (nm: string) : bool =
+  KernelDefinitions.is_registered nm andalso
+  Option.isSome (KernelDefinitions.def_unchecked_assumption (KernelDefinitions.lookup_cert nm));
+
 fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list) =
   case lookup_thm_kernel_witness ename of
       SOME th => let val (a, d, _, _) = proof_walks ename th in (a, d) end
@@ -2158,7 +2175,9 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
       NONE => NONE
     | SOME th =>
         let
-          val (axms, defs) = lookup_thm_axioms_and_defs_used ename
+          val (axms, used_defs) = lookup_thm_axioms_and_defs_used ename
+          val postulates = List.filter is_unchecked_postulate used_defs
+          val defs = List.filter (not o is_unchecked_postulate) used_defs
           val nodes = #3 (proof_walks ename th)
           fun mark nm = if nm = ename then nm ^ " (this entry)" else nm
           val axm_str =
@@ -2166,6 +2185,9 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
             else String.concatWith ", " (List.map mark axms)
           val def_str =
             if List.null defs then "(none)" else String.concatWith ", " (List.map mark defs)
+          val def_str =
+            if List.null postulates then def_str
+            else def_str ^ "; unchecked postulates: " ^ String.concatWith ", " (List.map mark postulates)
         in
           SOME (axm_str, def_str, Int.toString nodes)
         end;
@@ -2194,7 +2216,9 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
       NONE => ""
     | SOME th =>
         let
-          val (axms, defs) = lookup_thm_axioms_and_defs_used ename
+          val (axms, used_defs) = lookup_thm_axioms_and_defs_used ename
+          val postulates = List.filter is_unchecked_postulate used_defs
+          val defs = List.filter (not o is_unchecked_postulate) used_defs
           val nodes = #3 (proof_walks ename th)
           fun resolve_entry_alias nm =
             case List.find (fn (k, _) => k = nm) kernel_name_entries of
@@ -2228,6 +2252,8 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
         in
           row "Axioms Used" axm_html ^
           row "Definitions Used" def_html ^
+          (if List.null postulates then ""
+           else row "Unchecked Postulates Used" (String.concatWith ", " (List.map link_item postulates))) ^
           row "Extensions of the Core Used" (extensions_used_html ename th) ^
           row "Kernel Prf Nodes" (htCode (Int.toString nodes))
         end;
@@ -2315,11 +2341,17 @@ fun render_proof_term_row base_href ename =
       String.concatWith "\n"
         (List.filter (fn l => not (String.isPrefix "(* Total kernel Prf nodes" l))
           (String.fields (fn c => c = #"\n") prf_code))
+    (* [WHY] the link to the step-by-step derivation is its own row, named like the row of a
+       library lemma page, not a paragraph inside the proof term cell *)
+    val derivation_row =
+      if String.isPrefix "thm_" ename andalso Option.isSome (EntryProofs.witness ename) then
+        "            " ^ htTr (htThA [htAttr "class" "field-name"] "Derivation" ^
+          htTdA [htAttr "class" "field-value proof-cell"]
+            (htAA [htAttr "href" (derivation_page ename)] "Every kernel inference step")) ^ "\n"
+      else ""
   in
-    "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Term") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htPreA [htAttr "class" "proof-term", htAttr "style" "margin:0; font-family:monospace; font-size:0.86rem; background:#0f172a; padding:0.5rem 0.75rem; border-radius:4px; color:#e2e8f0; overflow-x:auto;"] (htCode (proof_summary_html prf_code)) ^
-                (if String.isPrefix "thm_" ename andalso Option.isSome (EntryProofs.witness ename)
-                 then htP (htAA [htAttr "href" (derivation_page ename)] "Checked proof")
-                 else "")) ^ "\n            ") ^ "\n" ^ model_proof ename
+    "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Proof Term") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htPreA [htAttr "class" "proof-term", htAttr "style" "margin:0; font-family:monospace; font-size:0.86rem; background:#0f172a; padding:0.5rem 0.75rem; border-radius:4px; color:#e2e8f0; overflow-x:auto;"] (htCode (proof_summary_html prf_code))) ^ "\n            ") ^ "\n" ^
+    derivation_row ^ model_proof ename
   end;
 
 val sInferBarSep = (" " ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ " ");
@@ -2593,7 +2625,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val side_row =
       if clean_side = "" orelse hide_side then ""
       else if ename = "rul_in_t" then
-        htTr (htThA [htAttr "class" "field-name"] "Side condition" ^
+        htTr (htThA [htAttr "class" "field-name"] "Side Condition" ^
               htTdA [htAttr "class" "field-value side-cond"] (transfer_condition_html base_href))
       else
         "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Side Condition (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode side-cond"] (badge1_side ^ html_side) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Side Condition (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ("\n                " ^ htDivA [htAttr "class" "formula-latex side-cond"] (badge1_side ^ "\\(" ^ latex_side ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Side Condition (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii side-cond"] (badge1_side ^ ansii_side) ^ "\n              ") ^ "\n            ") ^ "\n"
@@ -2601,6 +2633,9 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
       if clean_comment = "" then ""
       else
         "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Kernel Note") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] html_comment ^ "\n            ") ^ "\n"
+    (* [WHY] Row order (2026-12-09): the statement (formula, judgements, side condition, scheme of
+       types), then the proof (proof term, derivation, proof in the model, kernel note), then what
+       the proof uses, then where it is and how it was checked. *)
     val proof_term_row =
       if is_standalone then render_proof_term_row base_href ename
       else ""
@@ -2614,7 +2649,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
       (List.map (fn (name, _) => htSpanA [htAttr "id" name] "")
         (List.filter (fn (_, e) => e = ename) kernel_name_entries))
   in
-    "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ("item-" ^ clean_num)] "" ^ htSpanA [htAttr "id" ml_label] "" ^ htSpanA [htAttr "id" ml_label_num] "" ^ kernel_name_anchors ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] clean_num) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ plain_words_row base_href ename ^ "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ latex_formula ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ scheme_rows ^ judg_row ^ side_row ^ axioms_used_row ^ proof_term_row ^ comment_row ^ source_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (verification_cell base_href proof_status) ^ "\n            ") ^ "\n" ^ (if is_standalone then "" else
+    "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ("item-" ^ clean_num)] "" ^ htSpanA [htAttr "id" ml_label] "" ^ htSpanA [htAttr "id" ml_label_num] "" ^ kernel_name_anchors ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] clean_num) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ plain_words_row base_href ename ^ "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ latex_formula ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ judg_row ^ side_row ^ scheme_rows ^ proof_term_row ^ comment_row ^ axioms_used_row ^ source_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (verification_cell base_href proof_status) ^ "\n            ") ^ "\n" ^ (if is_standalone then "" else
     "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Standalone Page") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htAA [htAttr "href" cert_href, htAttr "class" "sym-link"] (htCode ename ^ " (" ^ clean_num ^ ")")) ^ "\n            ") ^ "\n") ^ "            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
   end;
 
@@ -3320,6 +3355,25 @@ fun write_outline () : int =
                         step = ref NONE}
           in entries := (p, nd) :: !entries; nd end
       end
+    fun sequent_parts st =
+      case st of
+          EInject (HA (ApStmt (thy, ctx, fm))) =>
+            SOME (plain (fn () => Theory.Expression.dStr dStr_init thy),
+                  plain (fn () => Ctx.Expression.dStr dStr_init ctx),
+                  plain (fn () => Truth.Expression.Expression.dStr dStr_init fm))
+        | _ => NONE
+    fun sequent_key st =
+      case sequent_parts st of
+          SOME (t, c, f) => String.concatWith "\n" [t, c, f]
+        | NONE => plain (fn () => Stmt.Expression.dStr dStr_init st)
+    (* [WHY] A step whose sequent is the statement of another named result (an index theorem or a
+       library lemma with a derivation page) is cited by that name and not expanded: each page
+       shows its own proof down to the named results it uses, as a written proof would. *)
+    val named : string HashArray.hash = HashArray.hash 1024
+    fun name_result (name, th) = HashArray.update (named, sequent_key (Thm.Stmt_Expression th), name)
+    val _ = List.app (fn (_, "Thm", name, _, _) => Option.app (fn th => name_result (name, th)) (EntryProofs.witness name)
+                       | _ => ()) rows
+    val _ = List.app name_result lemmas
     val library_example = ref NONE : string option ref
     fun write_derivation (name, th) =
       let
@@ -3343,34 +3397,46 @@ fun write_outline () : int =
           in htAA [htAttr "href" ("#ctx-" ^ n)] (sGamma ^ htSub n) end
         (* the key of a sequent (page independent) and its line as HTML *)
         fun render st =
-          case st of
-              EInject (HA (ApStmt (thy, ctx, fm))) =>
-                let val t = plain (fn () => Theory.Expression.dStr dStr_init thy)
-                    val c = plain (fn () => Ctx.Expression.dStr dStr_init ctx)
-                    val f = plain (fn () => Truth.Expression.Expression.dStr dStr_init fm)
+          case sequent_parts st of
+              SOME (t, c, f) =>
+                let
                     (* [WHY] the empty context prints as two characters; a label would be longer *)
                     fun show () = html_escape ("(" ^ t ^ ",") ^
                                   (if String.size c <= 2 then html_escape c else context_link c) ^
                                   html_escape (sDerives ^ f ^ ")")
                 in (String.concatWith "\n" [t, c, f], show) end
-            | _ => let val whole = plain (fn () => Stmt.Expression.dStr dStr_init st)
-                   in (whole, fn () => html_escape whole) end
-        fun reference ({page=target, line, ...}: derivation_step) =
+            | NONE => let val whole = plain (fn () => Stmt.Expression.dStr dStr_init st)
+                      in (whole, fn () => html_escape whole) end
+        fun reference ({page=target, line=0, ...}: derivation_step) =
+              htAA [htAttr "href" target]
+                (String.substring (target, 0, String.size target - String.size "_derivation.html"))
+          | reference ({page=target, line, ...}: derivation_step) =
           let val n = Int.toString line
           in htAA [htAttr "href" ((if page = target then "" else target) ^ "#step-" ^ n)]
                   (if target = page then n else String.substring (target, 0,
                      String.size target - String.size "_derivation.html") ^ " / " ^ n)
           end
-        fun visit (p as Prf_id raw) : derivation_step =
+        val at_root = ref true
+        fun visit (p : Prf) : derivation_step =
           let val nd = node_of p
+              val is_root = !at_root
+              val _ = at_root := false
           in case !(#step nd) of
               SOME step => step
             | NONE =>
               let val conclusion = #statement nd
                   val (key, show) = render conclusion
-              in case HashArray.sub (printed, key) of
-                  SOME step => (#step nd := SOME step; step)
-                | NONE =>
+                  val cited = if is_root then NONE else HashArray.sub (named, key)
+              in case (cited, HashArray.sub (printed, key)) of
+                  (SOME other, _) =>
+                    if other = name then visit_new p nd conclusion key show
+                    else let val step = {page = derivation_page other, line = 0, statement = conclusion}
+                         in #step nd := SOME step; step end
+                | (NONE, SOME step) => (#step nd := SOME step; step)
+                | (NONE, NONE) => visit_new p nd conclusion key show
+              end
+          end
+        and visit_new (p as Prf_id raw) nd conclusion key show : derivation_step =
                   let
                     val premises = List.map visit (Thm.prev_proofs p)
                     val _ = count := !count + 1
@@ -3397,8 +3463,6 @@ fun write_outline () : int =
                     val _ = #step nd := SOME step
                     val _ = lines := row :: !lines
                   in step end
-              end
-          end
         val root = visit (Thm.prf th)
         val _ = if #statement root = Thm.Stmt_Expression th then ()
                 else raise Fail ("Derivation conclusion differs from " ^ name)
@@ -3412,7 +3476,7 @@ fun write_outline () : int =
           htP (htStrong "Contexts" ^ " &mdash; a line " ^ htCode ("(&hellip;, " ^ sGamma ^ htSub "n" ^ html_escape sDerives ^ "&hellip;)") ^
                " has the context " ^ sGamma ^ htSub "n" ^ " listed here.") ^
           htUl (String.concat (List.rev (!contexts)))
-        val body = evidence ^ htP ("Conclusion at step " ^ reference root ^ ". Premise numbers link to the inferences used; a sequent that occurs again links to its first derivation.") ^
+        val body = evidence ^ htP ("Conclusion at step " ^ reference root ^ ". Premise numbers link to the inferences used; a sequent that occurs again links to its first derivation, and the statement of another named result links to that result.") ^
                    context_list ^ htOl (String.concat (List.rev (!lines)))
       in write_both ("proofs/" ^ page) (header ^ body ^ html_footer_sub) end
     fun index_proof (_, "Thm", name, _, _) =
@@ -3470,8 +3534,9 @@ fun write_outline () : int =
           formula "Formula (Unicode)" UnicodeView "formula-unicode" ^
           formula "Formula (LaTeX)" LatexView "formula-latex" ^
           formula "Formula (ASCII)" AsciiView "formula-ansii" ^
-          field "Verification" "Checked library proof" ^
-          field "Proof" (htAA [htAttr "href" ("../" ^ entry_proof_page name)] "Checked proof")
+          field "Proof Term" (htAA [htAttr "href" ("../" ^ entry_proof_page name)] "Outline of the proof tree") ^
+          field "Derivation" (htAA [htAttr "href" ("../proofs/" ^ derivation_page name)] "Every kernel inference step") ^
+          field "Verification" "Checked library proof"
         val row = htTrA [htAttr "class" "external-row"] (htTdA [htAttr "class" "external-entity"]
           (htTableA [htAttr "class" "internal-entity-table"] (htTbody fields)))
       in

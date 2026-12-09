@@ -177,7 +177,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [("antiquotation.html", ("Antiquotation " ^ gMathLeftWhiteSquareBracket ^ "u" ^ gMathRightWhiteSquareBracket ^ " (EAnti)")),
     ("quotation.html", ("Quotation " ^ gSingleLeftPointingAngleQuotationMark ^ " ... " ^ gSingleRightPointingAngleQuotationMark)),
     rel_entry "stm_semantic_completeness_of_full_theory"]),
-  ("class-type.html", "Class", "\\mathsf{Class}", "Class", "Sort", "",
+  ("class-type.html", "Class", "\\mathsf{Class}", "The sort of classes, the objects of the theory", "Sort", "",
    "A variable declared x : Class ranges over classes.",
    htP ("Class names a base sort of the expression grammar. As a type expression it denotes the predicate that holds of every class."), "", [("type-sort.html", "Type")]),
 
@@ -185,14 +185,14 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "In a quantifier, (x : A) binds a variable named x with type expression A.",
    htP (htCode (gForAll ^ "(x : Class) " ^ gGreekSmallPhi) ^ (" binds x in the formula " ^ gGreekSmallPhi ^ ". The kernel represents the declaration by ") ^ htCode "TyVariable_id (x, A)" ^ ". In a formation rule, " ^ htCode (gGreekSmallPhi ^ " : Fm") ^ (" is a metalanguage judgement saying that " ^ gGreekSmallPhi ^ " stands for a formula. It does not form a formula of MKTD1. The printer uses [" ^ gGreekSmallPhi ^ " @ Fm.Expression] for a stored sort annotation.")), "", [("binders.html", "Binders"), ("stored-type-brackets.html", "Stored sort annotations")]),
 
-  ("type-sort.html", "Type", "\\mathsf{Type}", "Type", "Sort", "",
+  ("type-sort.html", "Type", "\\mathsf{Type}", "The sort of types (predicates on classes)", "Sort", "",
    "Type is a base sort of the MKTD1 grammar.",
    htP ("Its values in the model are predicates on the domain of classes. Listing Type in the grammar gives no rule Type : Type."), "", [("class-type.html", "Class")]),
 
   ("fm-sort.html",
    "Fm",
    "\\mathsf{Fm}",
-   "Syntactic Formula AST Sort (MKTD1-system Kernel)",
+   "The sort of formulas",
    "Metatheoretic AST Sorts",
    "Syntactic Sort (MKTD1-system AST)",
    ("The ML and metatheoretic sort of MKTD1 object formulas (" ^ htCode (gMathBoldSmallAlpha ^ ", " ^ gMathBoldSmallBeta ^ ", " ^ gMathBoldSmallGamma ^ " : Fm") ^ ") manipulated by the MKTD1-system kernel (" ^ htCode "newchecker.ML" ^ ")."),
@@ -205,7 +205,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("stmt-sort.html",
    "Stmt",
    "\\mathsf{Stmt}",
-   ("Sequent Statement Sort (" ^ gMathScriptCapC ^ " " ^ gAssertion ^ " " ^ gMathBoldSmallAlpha ^ ")"),
+   ("The sort of statements, sequents " ^ gMathScriptCapC ^ " " ^ gAssertion ^ " " ^ gMathBoldSmallAlpha),
    "Metatheoretic AST Sorts",
    "Syntactic Sort (MKTD1-system Sequent Judgment)",
    ("Represents a hypothetical sequent judgment " ^ htCode (gMathScriptCapC ^ " " ^ gAssertion ^ " " ^ gMathBoldSmallAlpha) ^ " pairing a finite context of assumption formulas " ^ htCode (gMathScriptCapC ^ " : Ctx") ^ " with a conclusion formula " ^ htCode (gMathBoldSmallAlpha ^ " : Fm") ^ "."),
@@ -219,7 +219,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("ctx-sort.html",
    ("Ctx  /  " ^ gMathScriptCapC),
    "\\mathsf{Ctx} \\; / \\; \\mathcal{C}",
-   ("Assumption Context Sort (" ^ gMathScriptCapC ^ " : Ctx)"),
+   "The sort of contexts, lists of assumed formulas",
    "Metatheoretic AST Sorts",
    "Syntactic Sort (Finite List/Set of Assumption Formulas)",
    ("Represents an assumption context " ^ htCode (gMathScriptCapC ^ " : Ctx") ^ " (or " ^ htCode gGreekCapGamma ^ ") in sequent judgments " ^ htCode (gMathScriptCapC ^ " " ^ gAssertion ^ " " ^ gMathBoldSmallAlpha) ^ "."),
@@ -232,7 +232,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("theory-sort.html",
    "Theory",
    "\\mathsf{Theory}",
-   "Sort of Theories (Theory, datatype Theory_p)",
+   "The sort of theories (T, F, E and the variable W)",
    "Metatheoretic AST Sorts",
    "Syntactic sort (Theory.Expression)",
    ("The sort of the theory component of a statement " ^ htCode ("(" ^ gMathSansSerifItalicCapW ^ ", " ^ gGreekCapGamma ^ " " ^ gRightTack ^ " " ^ gMathBoldSmallPhi ^ ")") ^ " and of " ^ htCode "Holds" ^ ". Its constants are " ^ htCode gMathSansSerifItalicCapT ^ ", " ^ htCode gMathSansSerifItalicCapF ^ ", " ^ htCode gMathSansSerifItalicCapE ^ " and the theory variable " ^ htCode gMathSansSerifItalicCapW ^ " (FACTBOOK section 2)."),
@@ -245,7 +245,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("prf-sort.html",
    "Prf",
    "\\mathsf{Prf}",
-   "Formal Proof / Derivation Tree Sort",
+   "The sort of proofs (derivation trees)",
    "Metatheoretic AST Sorts",
    "Syntactic Sort of Proof Certificates",
    ("Represents a formal derivation tree / proof certificate " ^ htCode ("p : Prf") ^ " witnessing that a theory " ^ htCode gMathScriptCapT ^ " derives a statement " ^ htCode ("S : Stmt") ^ "."),
@@ -891,19 +891,19 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Fresh(v, " ^ gMathBoldSmallPhi ^ ")"),
    [("fv-op.html", "Free Variables Operator FV"), ("nfv-pred.html", "Non-Free-Variable Guard NFV")]),
 
-  ("variable-sort.html", "Variable", "\\mathsf{Variable}", "Syntactic Variable Identifier Sort (Variable, Constructor: UVariable)", "Metatheoretic AST Sorts", "Syntactic Sort (Variable Identifiers)",
+  ("variable-sort.html", "Variable", "\\mathsf{Variable}", "The sort of variables", "Metatheoretic AST Sorts", "Syntactic Sort (Variable Identifiers)",
    ("The syntactic sort " ^ htCode "Variable" ^ " of variable identifiers in the kernel AST. Distinct from " ^ htCode "Class" ^ " (semantic collections) and " ^ htCode "Class.Expression" ^ " (syntactic class terms)."),
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("OpConstructor UVariable") ^ " (" ^ htCode "TVariable" ^ ") in " ^ htCode "typetheory.ML" ^ ". A metavariable " ^ htCode ("v : Variable") ^ " is a " ^ htStrong ("variable-name variable") ^ " (or variable variable), whereas " ^ htCode ("x : Class") ^ " is a " ^ htStrong ("class variable") ^ ".")),
    "(x : Variable)",
    [("name-sort.html", "Syntactic Name Sort Name"), ("expression-sort.html", "Syntactic Expression Functor .Expression"), ("variables.html", "Alphabet Variables Reference")]),
 
-  ("expression-sort.html", "Expression", "\\mathsf{Expression}", "Syntactic AST Expression Sort Constructor (.Expression)", "Metatheoretic AST Sorts", ("Sort Constructor (A " ^ gRightwardsArrow ^ " A.Expression)"),
+  ("expression-sort.html", "Expression", "\\mathsf{Expression}", "The expressions of a sort (A.Expression)", "Metatheoretic AST Sorts", ("Sort Constructor (A " ^ gRightwardsArrow ^ " A.Expression)"),
    ("Postfix sort constructor " ^ htCode "A.Expression" ^ " mapping any semantic sort " ^ htCode "A" ^ " (such as " ^ htCode "Class" ^ ", " ^ htCode "Bool" ^ ", " ^ htCode "Ctx" ^ ") to the syntactic sort of its AST expressions (e.g., " ^ htCode "Class.Expression" ^ ", " ^ htCode ("Bool.Expression = Fm") ^ ")."),
    (htP (htStrong ("SML AST Representation:") ^ " Enforces the off-by-one metalevel invariant between semantic values (" ^ htCode "A" ^ ") and checkable syntactic AST expressions (" ^ htCode "A.Expression" ^ ").")),
    "(t : X.Expression)",
    [("variable-sort.html", "Variable Sort Variable"), ("fm-sort.html", "Formula Sort Fm (= Bool.Expression)"), ("quotation.html", ("Quotation Brackets " ^ gSingleLeftPointingAngleQuotationMark ^ "..." ^ gSingleRightPointingAngleQuotationMark))]),
 
-  ("name-sort.html", "Name", "\\mathsf{Name}", "Syntactic Variable-Name Sort (Name)", "Metatheoretic AST Sorts", "Syntactic Sort (Raw Variable Names)",
+  ("name-sort.html", "Name", "\\mathsf{Name}", "The sort of variable names", "Metatheoretic AST Sorts", "Syntactic Sort (Raw Variable Names)",
    ("The underlying syntactic sort " ^ htCode "Name" ^ " of variable name tokens lifted into " ^ htCode "Variable" ^ " via " ^ htCode "IVariable_t" ^ "."),
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode "TName" ^ " / " ^ htCode "IName_Expre" ^ " in " ^ htCode "typetheory.ML" ^ ". Used in judgments such as " ^ htCode ("(x : Name)") ^ " in " ^ htCode "axm_class_comprehension" ^ ".")),
    ("[(x : Name), (" ^ gMathBoldSmallPhi ^ " : Fm)]"),
@@ -921,7 +921,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (gGreekCapPi ^ "(A : Prop), A " ^ gRightwardsArrow ^ " A"),
    [("bool-sort.html", "Semantic Truth-Value Type Bool"), ("fm-sort.html", "Syntactic Formula Sort Fm"), ("prf-sort.html", "Proof Sort Prf")]),
 
-  ("lcewip-sort.html", "Term", "\\mathsf{Term}", "Polymorphic Term Sort (Term / Term.Expression, formerly LCEWIP)", "Metatheoretic AST Sorts", "Polymorphic Term Sort (Constructors: UTerm / TTerm_Expression / OpWoInPr)",
+  ("lcewip-sort.html", "Term", "\\mathsf{Term}", "The sort of terms", "Metatheoretic AST Sorts", "Polymorphic Term Sort (Constructors: UTerm / TTerm_Expression / OpWoInPr)",
    ("Polymorphic metatheoretic term sort " ^ htCode "Term" ^ " (and its stored syntactic expression sort " ^ htCode "Term.Expression" ^ ", formerly placeholder " ^ htCode "LCEWIP" ^ ") for general large term expressions in " ^ htCode "newchecker.ML" ^ " (such as " ^ htCode "[t@Term.Expression]" ^ " in quantifier instantiation schemas)."),
    (htP (htStrong ("SML AST Representation:") ^ " Represented by " ^ htCode "UTerm" ^ " (" ^ htCode ("TTerm = hugf UTerm") ^ ", " ^ htCode ("TTerm_Expression = addexpr TTerm") ^ ") and " ^ htCode "Large.Term.Expression" ^ " in " ^ htCode "typetheory.ML" ^ " and " ^ htCode "03_printers.ML" ^ ".")),
    "Term.Expression",
@@ -1270,9 +1270,9 @@ fun formation_rule_metalevel_badge form_id =
   if form_id = "FormDependentBinder" orelse form_id = "FormTypeConstructor" orelse form_id = "FormEval" then
     (htSpanA [htAttr "style" "color: #c084fc; font-weight: 600;"] ("Typing rule (judgements t : A), not grammar of the MKTD1 language"))
   else if form_id = "FormMetaHygiene" then
-    (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: the rule builds a formula"] "1" ^ " " ^ htSpanA [htAttr "style" "color: #c084fc; font-weight: 600;"] ("Metalevel 1, like every formula; the formula is reflective (stratum above 0: it speaks about syntax), so comprehension and definitions do not admit it"))
+    (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: the rule builds a formula"] "1" ^ " " ^ htSpanA [htAttr "style" "color: #c084fc; font-weight: 600;"] ("Like every formula; the formula is reflective (stratum above 0: it speaks about syntax), so comprehension and definitions do not admit it"))
   else
-    (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: the rule builds an expression"] "1" ^ " " ^ htSpanA [htAttr "style" "color: #c084fc; font-weight: 600;"] ("Metalevel 1: builds an expression (a class term or a formula)"));
+    (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: the rule builds an expression"] "1" ^ " " ^ htSpanA [htAttr "style" "color: #c084fc; font-weight: 600;"] ("Builds an expression (a class term or a formula)"));
 
 fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, form_desc) =
   let
@@ -1287,7 +1287,7 @@ fun render_formation_rule_page (form_id, form_num, form_title, form_rule_uni, fo
       false
     )
     val row_html =
-      "      " ^ htTrA [htAttr "id" form_id, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ("item-" ^ form_num)] "" ^ htAA [htAttr "href" ("#" ^ form_id), htAttr "class" "num-anchor"] form_num) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (html_escape form_title ^ " " ^ htCode ("#" ^ form_id)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" "badge badge-rule"] ("Formation Rule")) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Metalevel" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ml_badge_html ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formation Rule (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] (htDivA [htAttr "class" "formula-unicode"] html_formula) ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formation Rule (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] (htDivA [htAttr "class" "formula-latex"] ("\\(" ^ latex_formula ^ "\\)")) ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formation Rule (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] (htDivA [htAttr "class" "formula-ansii"] ansii_formula) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Kernel Grammar &amp; HoTT Formation Principle") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (html_escape form_desc ^ " " ^ htBr ^ htSmallA [htAttr "style" "color: #94a3b8;"] (htStrong ("HoTT Formation Principle:") ^ " Following the Homotopy Type Theory Book (Appendix A.2), a formation rule states strictly the typing premises above the horizontal bar (empty for 0-ary constants/base sorts, or hypothetical " ^ htCode ("(x : A) &#x22A2; (body : B)") ^ " for variable-binding operators) and the typing judgement of the formed expression below the horizontal bar. The internal 5-stage SML AST constructors (" ^ htCode "Cp*/Tp*" ^ " &#x27FE; " ^ htCode "CH*/HP*" ^ " &#x27FE; " ^ htCode "C*/F*" ^ ") and display projection (" ^ htCode "dStr" ^ ") are decoupled into the dedicated " ^ htCode ("SML AST Constructor") ^ " row.")) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] ("Syntactic Formation Rule (Enforced by SML AST Datatypes in " ^ htCode "program/types/typetheory.ML" ^ ", " ^ htCode "program/newchecker/01_core_ast.ML" ^ ", and " ^ htCode "program/newchecker/02_globvars.ML" ^ ")") ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
+      "      " ^ htTrA [htAttr "id" form_id, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ("item-" ^ form_num)] "" ^ htAA [htAttr "href" ("#" ^ form_id), htAttr "class" "num-anchor"] form_num) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (html_escape form_title ^ " " ^ htCode ("#" ^ form_id)) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" "badge badge-rule"] ("Formation Rule")) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Metalevel" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] ml_badge_html ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formation Rule (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] (htDivA [htAttr "class" "formula-unicode"] html_formula) ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formation Rule (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] (htDivA [htAttr "class" "formula-latex"] ("\\(" ^ latex_formula ^ "\\)")) ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formation Rule (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] (htDivA [htAttr "class" "formula-ansii"] ansii_formula) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Grammar") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (html_escape form_desc) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] ("Syntactic Formation Rule (Enforced by SML AST Datatypes in " ^ htCode "program/types/typetheory.ML" ^ ", " ^ htCode "program/newchecker/01_core_ast.ML" ^ ", and " ^ htCode "program/newchecker/02_globvars.ML" ^ ")") ^ "\n            ") ^ "\n            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
     val body =
       "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "sec-formation"] ("\n    " ^ htDivA [htAttr "class" "section-header"] ("\n      " ^ htH2 (form_id ^ " (" ^ form_num ^ ") &mdash; " ^ html_escape form_title) ^ "\n      " ^ htPA [htAttr "class" "section-desc"] ("Syntactic SML AST constructor formation rule governing well-formed expressions and formulas in " ^ htStrong "MKTD1-system" ^ ".") ^ "\n    ") ^ "\n    " ^ htDivA [htAttr "class" "table-container"] ("\n      " ^ htTableA [htAttr "class" "section-external-table"] ("\n        " ^ htThead ("\n          " ^ htTr ("\n            " ^ htThA [htAttr "class" "col-entity"] ("Formal Formation Rule Specification") ^ "\n          ") ^ "\n        ") ^ "\n        " ^ htTbody ("\n" ^ row_html ^ "        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n"
   in
