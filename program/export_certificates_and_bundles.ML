@@ -64,6 +64,7 @@ val ordered_unfolded_modules : string list = [
   "demo_types.ML",
   "experiments/nat_prover.ML",
   "verified_theorems.ML",
+  "mktd2_classification.ML",
   "ordinal_theorems.ML",
   "export_dedukti.ML",
   "peano_inductive_recursion.ML",

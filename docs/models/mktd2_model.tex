@@ -191,10 +191,12 @@ $\mathsf{LargeType}_0$, and breaks R4. Its strict variants (\code{NatWS}, \code{
 \code{TreeWS} with their operations, \code{DependentEval.strictWDefinitions}) are derived from the
 same definitions with arity motives into $\Small 0$; \code{NatWS} is itself a small type. Their
 induction theorems \code{thm\_natws\_induction}, \code{thm\_listws\_induction},
-\code{thm\_treews\_induction} are the MKTD3 proofs with the constants renamed. Open:
+\code{thm\_treews\_induction} are the MKTD3 proofs with the constants renamed. A record with type
+parameters (R5) or symbol parameters (R7) is an MKTD2 record and is labelled a scheme
+(\emph{Thm Scheme}, \emph{Axm Scheme}); membership is decided in
+\code{program/mktd2\_classification.ML}, and the site shows the MKTD2 records under
+\code{generated/MKTD2/}. Open:
 \begin{enumerate}[label=(\alph*)]
-\item Records of MKTD3 that quantify over $\mathsf{LargeType}_0$ can become schemes (R5). Are such
- schemes MKTD2 records? (Postponed by the operator; the report lists them separately.)
 \item \code{pst\_funext} is stated over large domains and is not strict. Proofs use it only at
  small instances, which the model validates (extensionality of families); a strict statement
  over $\Small n$ could replace it in MKTD2.

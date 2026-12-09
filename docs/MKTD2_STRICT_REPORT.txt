@@ -1,239 +1,239 @@
 GENERATED FILE - do not edit by hand.
-Source: program/verified_theorems.ML (allTheorems, globalTheoremContext); rules: docs/models/mktd2_model.tex
+Source: program/verified_theorems.ML; classification: program/mktd2_classification.ML; rules: docs/models/mktd2_model.tex
 Generator: tools/mktd2_strict_report.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null
 
-Records: 227; strict: 188; strict, symbol scheme (R7): 20; scheme with type parameters (R5, status pending): 11; MKTD3 only: 8; unclassified: 0
-Signature constants: 143; strict: 51; types and type formers (A type): 15; symbols (R7): 76; not strict: 1
+Records: 227; MKTD2: 188; MKTD2 schemes (type or symbol parameters): 31; MKTD3 only: 8
+Signature constants: 143; strict: 51; types and type formers: 15; symbols (R7): 76; not strict: 1
 
 == Records
-1 thm_a01: strict
-2 thm_a02: strict
-3 thm_a03: strict
-4 thm_a04: strict
-5 thm_a05: strict
-6 thm_a06: strict
-7 thm_a07: strict
-8 thm_a08: strict
-9 thm_a09: strict
-10 thm_a10: strict
-11 thm_a11: strict
-12 thm_a12: strict
-13 thm_identity: strict
-14 thm_modus_ponens: strict
-15 thm_transitivity: strict
-16 thm_and_comm: strict
-17 thm_contraposition: strict
-18 thm_d01: strict, symbol scheme
-19 thm_forall_inst: strict, symbol scheme
-20 thm_exists_intro: strict, symbol scheme
-21 def_is_set: strict
-22 def_is_proper: strict
-23 def_empty_set: strict
-24 def_universal_class: strict
-25 def_subclass: strict
-26 thm_emptyset_is_subclass: strict
-27 axm_extensionality: strict
-28 axm_heredity: strict
-29 axm_exponent: strict
-30 axm_regularity: strict
-31 def_ord: strict
-32 axm_global_choice: strict
-33 thm_subset_refl: strict
-34 thm_subset_trans: strict
-35 def_dunaev_opair: strict
-36 def_relational_func: strict
-37 thm_zero_is_nat: strict
-38 thm_succ_preserves_nat: strict
-39 thm_zero_not_succ: strict
-40 thm_succ_injective: strict
-41 thm_add_zero_left: strict
-42 thm_mathematical_induction: strict
-43 thm_v_ind: strict
-44 def_omega: strict
-45 axm_omega_set: strict
-46 thm_omega_ind: strict
-47 thm_tr_omega: strict
-48 thm_ord_omega: strict
-49 thm_omega_in_on: strict
-50 thm_on_ind: strict
-51 def_is_card: strict
-52 thm_omega_card: strict
-53 thm_on_card: strict
-54 thm_v_not_card: strict
-55 axm_tarski_universes: strict
-56 def_binary_union: strict
-57 def_binary_inter: strict
-58 def_unary_union: strict
-59 def_unary_inter: strict
-60 def_singleton: strict
-61 def_upair: strict
-62 thm_russell_class_not_set: strict
-63 thm_dunaev_tagged_pair_proj: strict
-64 thm_dunaev_pair_injectivity: strict
-65 thm_empty_set_elim: strict
-66 thm_every_set_in_v: strict
-67 thm_in_v_is_set: strict
-68 thm_emptyset_in_v: strict
-69 thm_omega_in_v: strict
-70 thm_power_omega_is_set: strict
-71 thm_singleton_self_in: strict
-72 thm_upair_left_in: strict
-73 thm_upair_right_in: strict
-74 thm_inter_subset_left: strict
-75 thm_inter_subset_right: strict
-76 thm_union_subset_left: strict
-77 thm_union_subset_right: strict
-78 thm_inter_idem_subset: strict
-79 thm_union_idem_subset: strict
-80 thm_inter_set_left: strict
-81 thm_semi_singleton_sub_char: strict
-82 thm_family_value_eval: strict
-83 thm_sigma_model_proj: strict
-84 thm_pi_model_elim: strict
-85 thm_if_dep_true_branch: strict
-86 thm_if_dep_false_branch: strict
-87 thm_model_stratification_trans: strict
-88 thm_dunaev_pair_fst_beta: strict
-89 thm_dunaev_pair_snd_beta: strict
-90 thm_singleton_elem_eq: strict
-91 thm_singleton_subset_upair_left: strict
-92 thm_singleton_subset_upair_right: strict
-93 thm_inter_subset_union: strict
-94 thm_inter_set_right: strict
-95 thm_emptyset_subset_all: strict
-96 thm_subset_antisym: strict
-97 thm_every_set_subset_v: strict
-98 thm_singleton_in_v_if_set: strict
-99 thm_power_omega_in_v: strict
-100 thm_inter_subset_both: strict
-101 thm_semi_singleton_eq: strict
-102 thm_semi_singleton_subclass_proj: strict
-103 thm_class_lists_dunaev_step: strict
-104 thm_family_value_vs_image: strict
-105 thm_tight_universe_indexed_union: strict
-106 thm_dunaev_rel_inverse_involutive: strict
-107 thm_inter_assoc: strict
-108 thm_union_distrib_inter: strict
-109 thm_dunaev_pair_fst_snd_eq: strict
-110 thm_cantor_no_surjection_power: strict
-111 thm_ord_succ_trans: strict
-112 thm_knaster_tarski_post_fixed: strict
-113 thm_dunaev_rel_comp_assoc_proj: strict
-114 thm_universe_power_pair_closure: strict
-115 thm_dunaev_pair_refl_conj: strict
-116 thm_eq_sym_with_ord: strict
-117 thm_union_in_inter_of_union_closed: strict
-119 thm_eq_sym_with_pair_member: strict
-124 thm_subclass_union_empty: strict
-125 thm_subclass_transfer_pair_member: strict
-127 thm_eq_sym_mutual_inverse_values: strict
-129 thm_closed_under_composite_value: strict
-150 thm_reflexive_pair_on_members: strict
-221 thm_limit_ordinal_successor_closure_proj: strict
-222 thm_universe_indexed_union_identity_union_step: strict
-223 thm_universe_inter_on_limit_irreflexivity_step: strict
-224 thm_von_neumann_stage_sub_universe_step: strict
-225 thm_universe_sub_von_neumann_stage_rank_step: strict
-226 thm_domain_restriction_elem_iff: strict
-227 thm_transfinite_approx_coherence_step: strict
-228 thm_transfinite_recursion_equation_step: strict
-229 thm_transfinite_recursion_uniqueness_step: strict
-230 thm_von_neumann_hierarchy_by_transfinite_recursion_step: strict
+1 thm_a01: MKTD2
+2 thm_a02: MKTD2
+3 thm_a03: MKTD2
+4 thm_a04: MKTD2
+5 thm_a05: MKTD2
+6 thm_a06: MKTD2
+7 thm_a07: MKTD2
+8 thm_a08: MKTD2
+9 thm_a09: MKTD2
+10 thm_a10: MKTD2
+11 thm_a11: MKTD2
+12 thm_a12: MKTD2
+13 thm_identity: MKTD2
+14 thm_modus_ponens: MKTD2
+15 thm_transitivity: MKTD2
+16 thm_and_comm: MKTD2
+17 thm_contraposition: MKTD2
+18 thm_d01: MKTD2 scheme
+19 thm_forall_inst: MKTD2 scheme
+20 thm_exists_intro: MKTD2 scheme
+21 def_is_set: MKTD2
+22 def_is_proper: MKTD2
+23 def_empty_set: MKTD2
+24 def_universal_class: MKTD2
+25 def_subclass: MKTD2
+26 thm_emptyset_is_subclass: MKTD2
+27 axm_extensionality: MKTD2
+28 axm_heredity: MKTD2
+29 axm_exponent: MKTD2
+30 axm_regularity: MKTD2
+31 def_ord: MKTD2
+32 axm_global_choice: MKTD2
+33 thm_subset_refl: MKTD2
+34 thm_subset_trans: MKTD2
+35 def_dunaev_opair: MKTD2
+36 def_relational_func: MKTD2
+37 thm_zero_is_nat: MKTD2
+38 thm_succ_preserves_nat: MKTD2
+39 thm_zero_not_succ: MKTD2
+40 thm_succ_injective: MKTD2
+41 thm_add_zero_left: MKTD2
+42 thm_mathematical_induction: MKTD2
+43 thm_v_ind: MKTD2
+44 def_omega: MKTD2
+45 axm_omega_set: MKTD2
+46 thm_omega_ind: MKTD2
+47 thm_tr_omega: MKTD2
+48 thm_ord_omega: MKTD2
+49 thm_omega_in_on: MKTD2
+50 thm_on_ind: MKTD2
+51 def_is_card: MKTD2
+52 thm_omega_card: MKTD2
+53 thm_on_card: MKTD2
+54 thm_v_not_card: MKTD2
+55 axm_tarski_universes: MKTD2
+56 def_binary_union: MKTD2
+57 def_binary_inter: MKTD2
+58 def_unary_union: MKTD2
+59 def_unary_inter: MKTD2
+60 def_singleton: MKTD2
+61 def_upair: MKTD2
+62 thm_russell_class_not_set: MKTD2
+63 thm_dunaev_tagged_pair_proj: MKTD2
+64 thm_dunaev_pair_injectivity: MKTD2
+65 thm_empty_set_elim: MKTD2
+66 thm_every_set_in_v: MKTD2
+67 thm_in_v_is_set: MKTD2
+68 thm_emptyset_in_v: MKTD2
+69 thm_omega_in_v: MKTD2
+70 thm_power_omega_is_set: MKTD2
+71 thm_singleton_self_in: MKTD2
+72 thm_upair_left_in: MKTD2
+73 thm_upair_right_in: MKTD2
+74 thm_inter_subset_left: MKTD2
+75 thm_inter_subset_right: MKTD2
+76 thm_union_subset_left: MKTD2
+77 thm_union_subset_right: MKTD2
+78 thm_inter_idem_subset: MKTD2
+79 thm_union_idem_subset: MKTD2
+80 thm_inter_set_left: MKTD2
+81 thm_semi_singleton_sub_char: MKTD2
+82 thm_family_value_eval: MKTD2
+83 thm_sigma_model_proj: MKTD2
+84 thm_pi_model_elim: MKTD2
+85 thm_if_dep_true_branch: MKTD2
+86 thm_if_dep_false_branch: MKTD2
+87 thm_model_stratification_trans: MKTD2
+88 thm_dunaev_pair_fst_beta: MKTD2
+89 thm_dunaev_pair_snd_beta: MKTD2
+90 thm_singleton_elem_eq: MKTD2
+91 thm_singleton_subset_upair_left: MKTD2
+92 thm_singleton_subset_upair_right: MKTD2
+93 thm_inter_subset_union: MKTD2
+94 thm_inter_set_right: MKTD2
+95 thm_emptyset_subset_all: MKTD2
+96 thm_subset_antisym: MKTD2
+97 thm_every_set_subset_v: MKTD2
+98 thm_singleton_in_v_if_set: MKTD2
+99 thm_power_omega_in_v: MKTD2
+100 thm_inter_subset_both: MKTD2
+101 thm_semi_singleton_eq: MKTD2
+102 thm_semi_singleton_subclass_proj: MKTD2
+103 thm_class_lists_dunaev_step: MKTD2
+104 thm_family_value_vs_image: MKTD2
+105 thm_tight_universe_indexed_union: MKTD2
+106 thm_dunaev_rel_inverse_involutive: MKTD2
+107 thm_inter_assoc: MKTD2
+108 thm_union_distrib_inter: MKTD2
+109 thm_dunaev_pair_fst_snd_eq: MKTD2
+110 thm_cantor_no_surjection_power: MKTD2
+111 thm_ord_succ_trans: MKTD2
+112 thm_knaster_tarski_post_fixed: MKTD2
+113 thm_dunaev_rel_comp_assoc_proj: MKTD2
+114 thm_universe_power_pair_closure: MKTD2
+115 thm_dunaev_pair_refl_conj: MKTD2
+116 thm_eq_sym_with_ord: MKTD2
+117 thm_union_in_inter_of_union_closed: MKTD2
+119 thm_eq_sym_with_pair_member: MKTD2
+124 thm_subclass_union_empty: MKTD2
+125 thm_subclass_transfer_pair_member: MKTD2
+127 thm_eq_sym_mutual_inverse_values: MKTD2
+129 thm_closed_under_composite_value: MKTD2
+150 thm_reflexive_pair_on_members: MKTD2
+221 thm_limit_ordinal_successor_closure_proj: MKTD2
+222 thm_universe_indexed_union_identity_union_step: MKTD2
+223 thm_universe_inter_on_limit_irreflexivity_step: MKTD2
+224 thm_von_neumann_stage_sub_universe_step: MKTD2
+225 thm_universe_sub_von_neumann_stage_rank_step: MKTD2
+226 thm_domain_restriction_elem_iff: MKTD2
+227 thm_transfinite_approx_coherence_step: MKTD2
+228 thm_transfinite_recursion_equation_step: MKTD2
+229 thm_transfinite_recursion_uniqueness_step: MKTD2
+230 thm_von_neumann_hierarchy_by_transfinite_recursion_step: MKTD2
 231 thm_sigma_family_model_dependent_pair_bridge: MKTD3 only -- R1: a data function type over Class, whose elements are not all sets
-232 thm_pi_family_model_dependent_product_bridge: strict
-233 thm_reduced_var_subst_hit_and_miss: strict
-234 thm_unary_inter_subset_bin_inter: strict
-235 thm_reduced_var_subst_diagonal_eval: strict
-236 thm_reduced_var_subst_idempotent_self: strict
-237 thm_intensionality_via_singleton_witness: strict
-238 thm_irreflexivity_from_well_founded_step: strict
-239 thm_burali_forti_ordinal_proper_class_step: strict
-240 thm_exists_exists_swap: strict, symbol scheme
-241 thm_not_and_to_impl_not: strict
-242 thm_and_modus_ponens_exists: strict, symbol scheme
-243 thm_forall_impl_apply: strict, symbol scheme
-244 thm_binary_rule_apply: strict, symbol scheme
-245 thm_and_modus_ponens: strict
-246 thm_and_impl_carry: strict
-247 thm_or_and_distrib_right: strict
-248 thm_and_or_distrib_left: strict
-249 thm_and_interchange: strict
-250 thm_or_both_cases_left: strict, symbol scheme
-251 thm_forall_iff_split: strict, symbol scheme
-252 thm_forall_iff_join: strict, symbol scheme
-253 thm_and_map_left: strict
-254 thm_and_map_right: strict
-255 thm_xor_elim_left: strict, symbol scheme
-256 thm_xor_elim_right: strict, symbol scheme
-257 thm_modus_ponens_absurd: strict
-258 thm_and_map_both: strict
-259 thm_impl_then_and_rule: strict
-260 thm_forall_impl_and_intro: strict, symbol scheme
-261 thm_forall_impl_trans_through_and: strict, symbol scheme
-262 thm_impl_trans_and: strict
-263 thm_modus_tollens_absurd: strict
-264 thm_impl_and_to_two_ors: strict
-265 thm_impl_back_and_forth: strict
-266 thm_transitive_common_upper_bound: strict, symbol scheme
-267 thm_transitive_common_lower_bound: strict, symbol scheme
-268 thm_not_conclusion_to_not_and: strict
-269 thm_impl_chain_apply: strict
-270 thm_or_elim_common_goal: strict, symbol scheme
-271 thm_impl_and_intro: strict
-272 thm_and_rule_then_rule: strict
-273 thm_member_forall_apply: strict, symbol scheme
-274 thm_impl_trans_keep_premise: strict
-275 thm_apply_hypothesis: strict, symbol scheme
-276 thm_impl_and_apply_swap: strict
-277 thm_modus_ponens_then_impl: strict
-278 thm_curry: strict
-279 thm_uncurry: strict
-280 thm_or_both_refuted: strict
-281 thm_disjunctive_syllogism_under_impl: strict, symbol scheme
-282 thm_and3_drop_middle: strict
-283 thm_and3_drop_first: strict
-284 thm_impl_and3_intro: strict
-285 thm_impl_and_proj_right: strict
-286 thm_impl_trans_three: strict
-287 thm_and_right_impl: strict
-288 thm_impl_and_intro_then_rule: strict
-289 thm_modus_ponens_and: strict
-315 thm_pigraph_empty_domain: strict
-316 thm_pigraph_set_func: strict
-317 thm_pigraph_total: strict
-318 thm_pigraph_intro: strict
-319 thm_pigraph_value: strict
-320 thm_pigraph_sub_pimodel: strict
-321 thm_pigraph_ext: strict
-322 thm_dunaev_pr1_derived: strict
-323 thm_dunaev_pr2_derived: strict
-300 thm_unit_eta: strict
-301 thm_natw_zero_not_succ: strict
-302 thm_natw_succ_inj: strict
+232 thm_pi_family_model_dependent_product_bridge: MKTD2
+233 thm_reduced_var_subst_hit_and_miss: MKTD2
+234 thm_unary_inter_subset_bin_inter: MKTD2
+235 thm_reduced_var_subst_diagonal_eval: MKTD2
+236 thm_reduced_var_subst_idempotent_self: MKTD2
+237 thm_intensionality_via_singleton_witness: MKTD2
+238 thm_irreflexivity_from_well_founded_step: MKTD2
+239 thm_burali_forti_ordinal_proper_class_step: MKTD2
+240 thm_exists_exists_swap: MKTD2 scheme
+241 thm_not_and_to_impl_not: MKTD2
+242 thm_and_modus_ponens_exists: MKTD2 scheme
+243 thm_forall_impl_apply: MKTD2 scheme
+244 thm_binary_rule_apply: MKTD2 scheme
+245 thm_and_modus_ponens: MKTD2
+246 thm_and_impl_carry: MKTD2
+247 thm_or_and_distrib_right: MKTD2
+248 thm_and_or_distrib_left: MKTD2
+249 thm_and_interchange: MKTD2
+250 thm_or_both_cases_left: MKTD2 scheme
+251 thm_forall_iff_split: MKTD2 scheme
+252 thm_forall_iff_join: MKTD2 scheme
+253 thm_and_map_left: MKTD2
+254 thm_and_map_right: MKTD2
+255 thm_xor_elim_left: MKTD2 scheme
+256 thm_xor_elim_right: MKTD2 scheme
+257 thm_modus_ponens_absurd: MKTD2
+258 thm_and_map_both: MKTD2
+259 thm_impl_then_and_rule: MKTD2
+260 thm_forall_impl_and_intro: MKTD2 scheme
+261 thm_forall_impl_trans_through_and: MKTD2 scheme
+262 thm_impl_trans_and: MKTD2
+263 thm_modus_tollens_absurd: MKTD2
+264 thm_impl_and_to_two_ors: MKTD2
+265 thm_impl_back_and_forth: MKTD2
+266 thm_transitive_common_upper_bound: MKTD2 scheme
+267 thm_transitive_common_lower_bound: MKTD2 scheme
+268 thm_not_conclusion_to_not_and: MKTD2
+269 thm_impl_chain_apply: MKTD2
+270 thm_or_elim_common_goal: MKTD2 scheme
+271 thm_impl_and_intro: MKTD2
+272 thm_and_rule_then_rule: MKTD2
+273 thm_member_forall_apply: MKTD2 scheme
+274 thm_impl_trans_keep_premise: MKTD2
+275 thm_apply_hypothesis: MKTD2 scheme
+276 thm_impl_and_apply_swap: MKTD2
+277 thm_modus_ponens_then_impl: MKTD2
+278 thm_curry: MKTD2
+279 thm_uncurry: MKTD2
+280 thm_or_both_refuted: MKTD2
+281 thm_disjunctive_syllogism_under_impl: MKTD2 scheme
+282 thm_and3_drop_middle: MKTD2
+283 thm_and3_drop_first: MKTD2
+284 thm_impl_and3_intro: MKTD2
+285 thm_impl_and_proj_right: MKTD2
+286 thm_impl_trans_three: MKTD2
+287 thm_and_right_impl: MKTD2
+288 thm_impl_and_intro_then_rule: MKTD2
+289 thm_modus_ponens_and: MKTD2
+315 thm_pigraph_empty_domain: MKTD2
+316 thm_pigraph_set_func: MKTD2
+317 thm_pigraph_total: MKTD2
+318 thm_pigraph_intro: MKTD2
+319 thm_pigraph_value: MKTD2
+320 thm_pigraph_sub_pimodel: MKTD2
+321 thm_pigraph_ext: MKTD2
+322 thm_dunaev_pr1_derived: MKTD2
+323 thm_dunaev_pr2_derived: MKTD2
+300 thm_unit_eta: MKTD2
+301 thm_natw_zero_not_succ: MKTD2
+302 thm_natw_succ_inj: MKTD2
 303 thm_natw_induction: MKTD3 only -- R4: a W arity is not a set (W Bool NatArity)
-304 thm_listw_cons_not_nil: scheme with type parameters
-305 thm_listw_cons_inj_head: scheme with type parameters
-306 thm_listw_cons_inj_tail: scheme with type parameters
+304 thm_listw_cons_not_nil: MKTD2 scheme
+305 thm_listw_cons_inj_head: MKTD2 scheme
+306 thm_listw_cons_inj_tail: MKTD2 scheme
 307 thm_listw_induction: MKTD3 only -- R4: a W arity is not a set (W (Sum Unit A) (ListArity A))
-308 thm_treew_leaf_not_branch: scheme with type parameters
-309 thm_treew_leaf_inj: scheme with type parameters
-310 thm_treew_branch_inj_left: scheme with type parameters
-311 thm_treew_branch_inj_right: scheme with type parameters
+308 thm_treew_leaf_not_branch: MKTD2 scheme
+309 thm_treew_leaf_inj: MKTD2 scheme
+310 thm_treew_branch_inj_left: MKTD2 scheme
+311 thm_treew_branch_inj_right: MKTD2 scheme
 312 thm_treew_induction: MKTD3 only -- R4: a W arity is not a set (W (Sum A Unit) (TreeArity A))
-313 thm_nat_to_natw_round_trip: strict
+313 thm_nat_to_natw_round_trip: MKTD2
 314 thm_natw_to_nat_round_trip: MKTD3 only -- R4: a W arity is not a set (W Bool NatArity)
-324 thm_list_to_listw_round_trip: scheme with type parameters
+324 thm_list_to_listw_round_trip: MKTD2 scheme
 325 thm_listw_to_list_round_trip: MKTD3 only -- R4: a W arity is not a set (W (Sum Unit A1) (ListArity A1))
-326 thm_tree_to_treew_round_trip: scheme with type parameters
+326 thm_tree_to_treew_round_trip: MKTD2 scheme
 327 thm_treew_to_tree_round_trip: MKTD3 only -- R4: a W arity is not a set (W (Sum A1 Unit) (TreeArity A1))
-328 thm_small_identity: strict
+328 thm_small_identity: MKTD2
 329 thm_small_identity_by_large: MKTD3 only -- R1: a function over Y, whose elements are not all sets
-330 thm_natws_induction: strict
-331 thm_listws_induction: scheme with type parameters
-332 thm_treews_induction: scheme with type parameters
-290 def_class_universe: strict
-291 def_universe: strict
+330 thm_natws_induction: MKTD2
+331 thm_listws_induction: MKTD2 scheme
+332 thm_treews_induction: MKTD2 scheme
+290 def_class_universe: MKTD2
+291 def_universe: MKTD2
 
 == Signature constants that are symbols (R7)
 In

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# set_theory_prover/tools/build_tutorials.sh -- build docs/tutorials/mktd{1,2}_tutorial.pdf.
+# set_theory_prover/tools/build_tutorials.sh -- build docs/tutorials/mktd{1,2,3}_tutorial.pdf.
 #
 #   bash tools/build_tutorials.sh            # run the examples, then typeset both PDFs
 #   bash tools/build_tutorials.sh --no-run   # typeset only, with the outputs captured last time
@@ -35,13 +35,15 @@ for line in sys.stdin:
 
 if [ "${1:-}" != --no-run ]; then
   capture mktd3_pass ./obelisk compile examples/tutorial/mktd3_first_steps.nbg
+  capture mktd2_pass ./obelisk compile --strict examples/tutorial/mktd3_first_steps.nbg
+  capture mktd2_records ./obelisk strict thm_natws_induction thm_d01 thm_natw_induction thm_small_identity_by_large
   capture mktd3_fail ./obelisk compile examples/tutorial/mktd3_wrong_proof.nbg
   capture mktd1_pass bash tools/mktd1_check.sh examples/tutorial/mktd1_first_steps.ML
   capture mktd1_fail bash tools/mktd1_check.sh examples/tutorial/mktd1_wrong_proof.ML
 fi
 
 status=0
-for m in mktd1_tutorial mktd3_tutorial; do
+for m in mktd1_tutorial mktd2_tutorial mktd3_tutorial; do
   (cd "${T}" && for pass in 1 2; do
      timeout 100 pdflatex -interaction=nonstopmode -halt-on-error "${m}.tex" > "${m}.build.log" 2>&1 || exit 1
    done) && echo "built docs/tutorials/${m}.pdf ($(pdfinfo "${T}/${m}.pdf" 2>/dev/null | sed -n 's/^Pages: *//p') pages)" \

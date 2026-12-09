@@ -5,6 +5,7 @@ use "dependent_eval.ML";
 use "dependent_typechecker.ML";
 use "verified_theorems.ML";
 use "symbol_systems.ML";
+use "mktd2_classification.ML";
 use "mktd3_symbol_references.ML";
 
 local

@@ -1,0 +1,73 @@
+% docs/tutorials/mktd2_tutorial.tex -- a short practical tutorial for MKTD2 (strict .nbg proofs).
+% Build: bash tools/build_tutorials.sh   (PDF next to this file)
+% The outputs shown were produced by the commands next to them (see the [WHY] note in
+% tools/build_tutorials.sh).
+\documentclass[10pt,a4paper]{article}
+\input{tutorial_preamble}
+\title{MKTD2 in half an hour\\\large Proofs whose every type is a predicate on classes}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section*{What you get}
+MKTD2 is MKTD3 with one more promise: \emph{every type is a predicate on classes}. An element
+of any type is a class; a function on data is a \emph{family}, a class-coded function whose
+arguments are sets; there is no type of all types. Because of this promise, every MKTD2 proof
+can be read in MKTD1, the sequent calculus of Obelisk. If you know the MKTD3 tutorial
+(\texttt{docs/tutorials/mktd3\_tutorial.pdf}), you already know the language: MKTD2 uses the
+same files, the same checker and the same library. It only adds a \emph{strict check}.
+
+\section{Checking a file in MKTD2}
+Install Obelisk as in the MKTD3 tutorial. Then check the MKTD3 tutorial's file also against
+the strict rules:
+\begin{lstlisting}[style=shell]
+./obelisk compile --strict examples/tutorial/mktd3_first_steps.nbg
+\end{lstlisting}
+\input{out_mktd2_pass}
+Each theorem gets one of three verdicts: \texttt{MKTD2}; \texttt{MKTD2 scheme} (the theorem
+has type or predicate parameters, so it stands for each of its instances); or
+\texttt{MKTD3 only} with the first rule it breaks. The exit code is 0 only when every theorem
+is an MKTD2 theorem. Without \texttt{--strict} the command is the MKTD3 check.
+
+\section{What the strict check refuses}
+The rules are short (\texttt{docs/models/mktd2\_model.tex} gives them with their reading in
+MKTD1):
+\begin{description}[nosep]
+\item[R1] A data function type \texttt{Pi (x : A). B} needs a domain whose elements are all
+sets: \texttt{Set}, \texttt{Nat}, \texttt{Prop}, a small type, or pairs, sums, lists and trees of
+these. \texttt{Pi (x : A). P} into a proposition \texttt{P} is a statement and is always allowed,
+also over \texttt{Class}.
+\item[R3] Pairs, sums, lists and trees are allowed over classes.
+\item[R4] The children of a node of a W-type are indexed by a set.
+\item[R5] \texttt{LargeType} never occurs in a term; a theorem may start with type
+parameters, and is then a scheme.
+\item[R7] A constant such as \texttt{Set : Class -> Prop} is a \emph{symbol}: it is used
+only applied (\texttt{Set x}), never as a value.
+\end{description}
+The library records show each verdict. Ask for a few of them:
+\begin{lstlisting}[style=shell]
+./obelisk strict thm_natws_induction thm_d01 thm_natw_induction thm_small_identity_by_large
+\end{lstlisting}
+\input{out_mktd2_records}
+\texttt{thm\_d01} quantifies over a predicate \texttt{B : Class -> Prop}, so it is a scheme.
+\texttt{thm\_natw\_induction} is about the W-encoded natural numbers of MKTD3, whose number of
+children is computed by a function into \texttt{LargeType 0}; its MKTD2 twin
+\texttt{thm\_natws\_induction} uses small arities. \texttt{thm\_small\_identity\_by\_large}
+passes through the large universe on purpose.
+
+\section{Commands you will use}
+{\small\begin{tabular}{@{}ll@{}}
+\texttt{./obelisk compile --strict FILE.nbg [--json]} & check a file in MKTD3 and in MKTD2\\
+\texttt{./obelisk strict NAME...} & the MKTD2 verdict of library records\\
+\texttt{docs/MKTD2\_STRICT\_REPORT.txt} & the verdict of every record and constant (generated)\\
+\end{tabular}}
+
+\smallskip
+The MKTD2 records are browsable at \url{https://obeliskproofassistant.github.io}
+(Outlines, MKTD2).
+
+\section*{Where to go next}
+The rules and the interpretation of every MKTD2 type in MKTD1 are in
+\texttt{docs/models/mktd2\_model.pdf}; the design decisions are on the site under Decisions.
+\end{document}

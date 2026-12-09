@@ -19,9 +19,13 @@ code (`git grep` it before writing it).
 sequent-calculus system. **MKTD3** is the dependent-type system that was called MKTD2 until
 2026-12-09; it is kept as a deliberate exception to "every type is a predicate on classes" (it has
 `Class → Class` and the large hierarchy `LargeType i`). The new **MKTD2** obeys that principle, so
-that it can be modelled inside MKTD1; it shares the MKTD3 kernel with a strict rule set and is being
-designed (#8230, rules R1–R6 in the plan; until it exists, the column below describes MKTD3). The
-system names are written once, `program/libs/system_names.ML`.
+that it can be modelled inside MKTD1. It shares the MKTD3 kernel: a record is in MKTD2 when the
+MKTD3 checker accepts it and the strict pass finds no violation of the rules R1–R7
+(`docs/models/mktd2_model.tex`, `DependentTypeChecker.strictViolations`). Membership is decided
+once, in `program/mktd2_classification.ML`; a record with type or symbol parameters is a scheme
+("Thm Scheme"). Every MKTD2 record is also an MKTD3 record; the site shows the MKTD2 records under
+`generated/MKTD2/` (`docs/MKTD2_STRICT_REPORT.txt` lists the classification). The system names are
+written once, `program/libs/system_names.ML`.
 
 **MKTD1 and MKTD3** are the formal systems implemented so far in Obelisk. Their shared **core** is Morse–Kelley class theory with
 Tarski's axiom of universes. To the core the project adds **extensions**: definitions, eliminable

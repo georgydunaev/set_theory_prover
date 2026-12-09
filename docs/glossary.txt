@@ -11,13 +11,13 @@
 # Rules for the text: say what the word means, nothing else. No claims that are not proved in
 # Obelisk or found in a cited reference. Short sentences.
 
-@ mktd | MKTD1 and MKTD3
-The two formal systems developed in Obelisk. Their shared core is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom of universes]]. To the core the project adds [[extension|extensions]] of its own, such as [[quotation|quotation]] and reflection on formulas, class-functions and families, and the [[dunaev-pair|Dunaev pair]]. The letters recall Morse, Kelley, Tarski and Dunaev.
+@ mktd | MKTD1, MKTD2 and MKTD3
+The three formal systems developed in Obelisk ([[mktd1]], [[mktd2]], [[mktd3]]). Their shared core is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom of universes]]. To the core the project adds [[extension|extensions]] of its own, such as [[quotation|quotation]] and reflection on formulas, class-functions and families, and the [[dunaev-pair|Dunaev pair]]. The letters recall Morse, Kelley, Tarski and Dunaev.
 
 @ extension | Core and extensions
-The core of [[mktd|MKTD1 and MKTD3]] is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom]]; the model article of [[mktd1]] lists its axioms. An extension is anything the project adds to the core: a definition (a new symbol defined by a formula, which proves nothing new about the core), notation that can be translated away, or a new principle (for example formulas about derivability). An extension is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other extensions. The list is set_theory_prover/docs/extensions.txt.
+The core of [[mktd|MKTD1, MKTD2 and MKTD3]] is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom]]; the model article of [[mktd1]] lists its axioms. An extension is anything the project adds to the core: a definition (a new symbol defined by a formula, which proves nothing new about the core), notation that can be translated away, or a new principle (for example formulas about derivability). An extension is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other extensions. The list is set_theory_prover/docs/extensions.txt.
 
-Obelisk develops class theory in two separate [[formal-system|formal systems]], [[mktd1]] and [[mktd3]].
+Obelisk develops class theory in three separate [[formal-system|formal systems]], [[mktd1]], [[mktd2]] and [[mktd3]].
 
 @ mk | Morse–Kelley class theory (MK)
 A theory whose objects are [[class|classes]]. Its characteristic axiom is class comprehension: for every formula φ(x) the class {x | φ(x)} exists; its elements are exactly the [[set|sets]] x with φ(x). In MK the formula φ may quantify over all classes, not only over sets. Compare [[nbg]].
@@ -88,7 +88,7 @@ MKTD3-framework: a dependent type theory. Its judgments have the form p : A, rea
 A statement that is accepted without proof. In Obelisk every axiom is built into a [[kernel]]; its entry has a status that begins with "Postulated" ([[status]]).
 
 @ mktd1 | MKTD1
-The first of Obelisk's two formal systems for class theory. The name is used in three precise forms:
+The first of Obelisk's three formal systems for class theory. The name is used in three precise forms:
 
 MKTD1-framework: the rules of logic of MKTD1 (see [[framework]]).
 
@@ -96,8 +96,11 @@ MKTD1-theory: all statements that can be derived in the MKTD1-framework from the
 
 MKTD1-system: the program that checks such derivations: the [[kernel]] in program/newchecker/ and the theorem library in program/types/, written in Standard ML. Synonym: MKTD1-prover.
 
+@ mktd2 | MKTD2
+The second of Obelisk's three formal systems for class theory: a classical dependent type theory in which every type is a predicate on classes, so that it can be modelled inside [[mktd1]]. A data function is a family on a class of sets; there is no type of large types. It shares the [[kernel]] of [[mktd3]]: a record is in MKTD2 when the MKTD3 kernel accepts it and a further strict check finds no violation of the MKTD2 rules (set_theory_prover/docs/models/mktd2_model.tex). A record with type or predicate parameters is a scheme. Every MKTD2 record is also an MKTD3 record.
+
 @ mktd3 | MKTD3
-The second of Obelisk's two formal systems for class theory. The name is used in three precise forms:
+The third of Obelisk's three formal systems for class theory, called MKTD2 until 2026-12-09. It goes beyond "every type is a predicate on classes" on purpose: it has Class -> Class and the large hierarchy LargeType i. The name is used in three precise forms:
 
 MKTD3-framework: the rules of logic of MKTD3, a classical dependent type theory (see [[framework]]).
 
@@ -105,7 +108,7 @@ MKTD3-theory: all propositions that have a proof term in the MKTD3-framework fro
 
 MKTD3-system: the program that checks such proof terms: the [[kernel]] in program/dependent_typechecker.ML and program/dependent_eval.ML, with the library program/verified_theorems.ML. Synonym: MKTD3-prover.
 
-MKTD1 and MKTD3 are never merged. A translation program compares their statements; it does not transfer proofs.
+MKTD1 and MKTD3 (with MKTD2) are never merged. A translation program compares their statements; it does not transfer proofs.
 
 @ kernel | Kernel
 The small part of a proof checker that decides whether a proof is correct. All other parts (libraries, search procedures, page generators) can only propose proofs, and the kernel checks them. Obelisk has one kernel for [[mktd1|MKTD1]] and one for [[mktd3|MKTD3]].

@@ -358,6 +358,7 @@ def build_nbg_load_preamble() -> str:
         "dependent_eval.ML",
         "dependent_typechecker.ML",
         "verified_theorems.ML",
+        "mktd2_classification.ML",
         "nbg_compiler.ML",
         "nbg_tactics.ML",
         "nbg_set_algebra.ML",
@@ -694,12 +695,44 @@ def run_lp_export(sml_code: str, output: str) -> Tuple[int, str, str]:
         return 1, "", str(error)
 
 
+def cmd_strict(names) -> int:
+    """#8231: the MKTD2 membership of library records (program/mktd2_classification.ML)."""
+    modules = ["libs/unicodedefs.ML", "libs/system_names.ML", "dependent_syntax.ML", "dependent_eval.ML",
+               "dependent_typechecker.ML", "verified_theorems.ML", "mktd2_classification.ML"]
+    uses = "\n".join(f"PolyML.use {sml_string(os.path.join(PROGRAM_DIR, m))};" for m in modules)
+    queries = "\n".join(f"val _ = show {sml_string(n)};" for n in names)
+    sml_code = f"""
+    {uses}
+    fun show n =
+      print ("STRICT_RECORD=" ^ n ^ "|" ^
+        (case MKTD2Classification.membershipOf n of
+           NONE => "unknown record"
+         | SOME MKTD2Classification.Strict => nameMKTD2
+         | SOME MKTD2Classification.Scheme => nameMKTD2 ^ " scheme"
+         | SOME (MKTD2Classification.MKTD3Only why) => nameMKTD3 ^ " only: " ^ why) ^ "\\n");
+    {queries}
+    """
+    rc, out, err = run_polyml(sml_code, timeout=90)
+    if rc != 0:
+        sys.stderr.write(f"[ERROR] strict check failed:\n{out}\n{err}\n")
+        return 1
+    worst = 0
+    for line in out.splitlines():
+        if line.startswith("STRICT_RECORD="):
+            name, verdict = line.split("=", 1)[1].split("|", 1)
+            print(f"{name:<36} {verdict}")
+            if not verdict.startswith("MKTD2"):
+                worst = 1
+    return worst
+
+
 def cmd_compile(
     file_path: str,
     stage: Optional[str] = None,
     normalize: bool = False,
     emit_lp: Optional[str] = None,
     as_json: bool = False,
+    strict: bool = False,
 ) -> int:
     resolved = resolve_file_path(file_path)
     if not resolved:
@@ -722,6 +755,10 @@ def cmd_compile(
             print("Certificate output would overwrite the NBG source", file=sys.stderr)
             return 2
 
+    if strict and not abs_path.endswith(".nbg"):
+        print("--strict applies to NBG sources", file=sys.stderr)
+        return 2
+
     if abs_path.endswith(".nbg"):
         preamble = build_nbg_load_preamble()
         stage_check = ""
@@ -739,6 +776,12 @@ def cmd_compile(
             val thmTerms = List.map (fn (th: NBGSurfaceCompiler.CheckedTheorem) => (#name th, #proofTerm th)) declarations;
             val _ = NBGDeduktiExporter.exportTheoremsToLPFile obeliskLPOutput thmTerms;
             """
+        # [WHY] #8231: --strict also asks the MKTD2 question for each theorem the MKTD3 kernel
+        # accepted (NBGKernelBridge.strictDeclarations).
+        strict_snippet = """
+        val _ = List.app (fn (name, verdict) => print ("STRICT_ENTRY=" ^ name ^ "|" ^ verdict ^ "\\n"))
+                         (NBGKernelBridge.strictDeclarations declarations);
+        """ if strict else ""
         sml_code = f"""
         {preamble}
         open NBGCompiler;
@@ -759,6 +802,7 @@ def cmd_compile(
                  Int.toString normalizedSize ^ "|" ^ typeToString formula ^ "\\n")
         ) declarations;
         {lp_snippet}
+        {strict_snippet}
         """
         rc, out, err = run_lp_export(sml_code, emit_lp) if emit_lp is not None else run_polyml(sml_code)
         if rc != 0:
@@ -784,17 +828,28 @@ def cmd_compile(
                     "normalized_size": int(nsize),
                     "formula": fm,
                 })
+        verdicts = dict(line.split("=", 1)[1].split("|", 1) for line in out.splitlines()
+                        if line.startswith("STRICT_ENTRY="))
+        if strict:
+            for e in entries:
+                e["mktd2"] = verdicts.get(e["name"], "unchecked")
+        not_strict = [e for e in entries if strict and not e["mktd2"].startswith("MKTD2")]
         if as_json:
             print(json.dumps({
                 "file": abs_path,
-                "status": "PASS",
-                "checker": "DependentTypeChecker",
+                "status": "FAIL" if not_strict else "PASS",
+                "checker": "DependentTypeChecker" + (" + strict pass (MKTD2)" if strict else ""),
                 "count": len(entries),
                 "theorems": entries,
                 "exported_lp": os.path.abspath(emit_lp) if emit_lp else None,
             }, indent=2))
-            return 0
-
+            return 1 if not_strict else 0
+        if strict:
+            print(f"[{'FAIL' if not_strict else 'PASS'}] MKTD2 check of '{file_path}' "
+                  f"({len(entries) - len(not_strict)} of {len(entries)} theorems are MKTD2 theorems):")
+            for e in entries:
+                print(f"  {'ok' if e['mktd2'].startswith('MKTD2') else 'x '} {e['name']:<28} : {e['mktd2']}")
+            return 1 if not_strict else 0
         print(f"[PASS] Compiled '{file_path}' via NBGSurfaceCompiler in Poly/ML 5.7.1 ({len(entries)} theorems verified):")
         for e in entries:
             print(f"  ✓ {e['name']:<28} : {e['formula']}  (AST: {e['proof_size']} -> norm: {e['normalized_size']})")
@@ -1116,6 +1171,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_compile.add_argument("--normalize", action="store_true", help="Normalize proof terms and check subject reduction")
     p_compile.add_argument("--emit-lp", default=None, help="Output path for Dedukti / LambdaPi (.lp) certificate")
     p_compile.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+    p_compile.add_argument("--strict", action="store_true",
+                           help="Also check each theorem against the strict rules of MKTD2")
+
+    p_strict = sub.add_parser("strict", help="Show whether library records are MKTD2 records (and why not)")
+    p_strict.add_argument("names", nargs="+", help="Record names, e.g. thm_d01 thm_small_identity_by_large")
 
     p_thm = sub.add_parser("theorem", help="Inspect and kernel-check an NBG or MK theorem in Poly/ML")
     p_thm.add_argument("name", help="Theorem identifier (e.g. proofRussellClassNotSet, proofCantorDiagonal, russell, cantor)")
@@ -1241,7 +1301,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if entry is not None or args.output is not None:
             if not (entry and args.output):
                 parser.error("native compilation requires an entry name and -o PATH")
-            if args.stage or args.normalize or args.emit_lp or args.json:
+            if args.stage or args.normalize or args.emit_lp or args.json or args.strict:
                 parser.error("native compilation accepts an entry name and -o PATH")
             return cmd_odl_entry(args.target, entry, "compile", output=args.output)
         return cmd_compile(
@@ -1250,7 +1310,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             normalize=args.normalize,
             emit_lp=args.emit_lp,
             as_json=args.json,
+            strict=args.strict,
         )
+    if args.subcommand == "strict":
+        return cmd_strict(args.names)
     if args.subcommand in ("check", "verify"):
         t0 = time.monotonic()
         resolved_file = resolve_file_path(args.target)
