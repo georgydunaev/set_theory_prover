@@ -12,7 +12,7 @@ Use MKTD1 or MKTD2 in prose, labels, and metadata. Write “MKTD1 and MKTD2” w
 
 ## Publication URLs
 
-Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Add compatibility only on explicit request.
+Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Add compatibility only on explicit request (operator, 2026-12-09: URLs are not kept during a reorganisation). Move a file with `git mv` in a commit of its own before editing it, so that git follows the rename.
 
 ## Generation
 
