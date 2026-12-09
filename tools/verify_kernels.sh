@@ -25,6 +25,7 @@
 #  4g. proof-term slice (tests/sml_slices/slice_k_proof_terms.ML)
 #  4ab2. MKTD3 W-types (slice ak, #8226)
 #  4ab4. MKTD3 small types (slice ao, #8228)
+#  4ab5. strict MKTD2 rules (slice ap, #8231)
 #  4ab3. MKTD3 symbol references
 #  4h/4i. regressions of the external soundness report 2026-11-28 (slices l, m)
 #  4j. second soundness audit 2026-11-28: attacks of the same kinds (slice n)
@@ -305,6 +306,10 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/sli
 step "4ab4. MKTD3 small types: SmallType n, smallness and one-way subsumption (slice ao, #8228)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ao_small_types.ML </dev/null > "${TMP}/ao.log" 2>&1) \
    && all_passed slice_ao "${TMP}/ao.log"; then ok; else bad "${TMP}/ao.log"; fi
+
+step "4ab5. Strict MKTD2 rules R1, R4, R5 (slice ap, #8231)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ap_strict_mktd2.ML </dev/null > "${TMP}/ap.log" 2>&1) \
+   && all_passed slice_ap "${TMP}/ap.log"; then ok; else bad "${TMP}/ap.log"; fi
 
 step "4ac. ODL modules and arithmetic compiler bootstrap (slice af)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_af_odl_bootstrap.ML </dev/null > "${TMP}/af.log" 2>&1) \

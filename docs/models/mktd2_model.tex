@@ -162,13 +162,23 @@ Each item is an argument to be written out in full before B2 is closed; none is 
 \item Conversion: definitionally equal terms denote equal classes (substitution lemma).
 \end{enumerate}
 
-\section{Questions for the operator}
+\section{Decisions and open questions}
+Decided by the operator on 2026-12-09: the design is approved (phase B2 started); W arities are
+small (R4); lists and trees over proper classes are families on finite index sets (R3). Open:
 \begin{enumerate}[label=(\alph*)]
-\item R4 asks for small arities instead of set-elemented ones (see R4). Accept?
-\item Lists and trees over proper classes are coded as families on finite index sets. Is this the
- intended reading, or should $\mathsf{List}$ and $\mathsf{Tree}$ also require set-elemented
- arguments?
-\item Records of MKTD3 that quantify over $\mathsf{LargeType}_0$ become schemes in MKTD2 when they
- are moved (phase B3). Should such schemes be shown as MKTD2 records, or stay MKTD3 only?
+\item Records of MKTD3 that quantify over $\mathsf{LargeType}_0$ can become schemes (R5). Are such
+ schemes MKTD2 records? (Postponed by the operator.)
+\item \emph{Symbols.} MKTD3 declares predicates and operations as constants of types such as
+ $\mathsf{Set}:\Class\to\Prop$. As values these types break R1, but MKTD1 reads them as defined
+ symbols with class arguments. Proposal R7: a signature constant of type
+ $\Pi(x_1{:}A_1)\dots\Pi(x_n{:}A_n).B$ is an $n$-ary symbol, interpreted by an MKTD1 symbol; it is
+ allowed for any $A_i$ when only $B$ is strict, and is used only fully applied. The same reading
+ would turn statements over predicates (\code{thm\_forall\_inst}: for every
+ $P:\Class\to\Prop$) into schemes over predicate symbols.
+\item The library's W data (\code{NatW}, \code{ListW}, \code{TreeW}) computes its arities by
+ large elimination (a motive into $\mathsf{LargeType}_0$). Rewritten with motives into
+ $\Small 0$, they would satisfy R4.
 \end{enumerate}
+The generated report \code{docs/MKTD2\_STRICT\_REPORT.txt} lists, for every record, whether it
+satisfies the strict rules (\code{DependentTypeChecker.strictScheme}).
 \end{document}
