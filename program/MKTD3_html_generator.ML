@@ -175,7 +175,7 @@ val _ =
     val row = outline_row
     val declsOf = outline_decls_of declRows
     val tree0 = outline_tree {spec = read_outline_spec "mktd3_sections.txt",
-                              items = List.map row recRows @ List.map row (declsOf "Typ" @ declsOf "Con"),
+                              items = List.map row recRows @ List.map row (declsOf "Typ" @ declsOf symbolWord),
                               lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}
     (* the declared axioms share their names with the records: the namespace "kernel" keeps
        their anchors distinct (kernel__axm_...) *)
@@ -194,7 +194,7 @@ val _ =
                "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
                "# Source: set_theory_prover/program/verified_theorems.ML\n" ^
                "# Generator: set_theory_prover/program/MKTD3_html_generator.ML (outline2_rows)\n" ^
-               "# Columns: number, kind (Def Axm Thm; declarations: Typ Con Axm Pst), name; statement.\n" ^
+               "# Columns: number, kind (Def Axm Thm; declarations: Typ Symb Axm Pst; Notation; # starts a comment), name; statement.\n" ^
                "# Sections: set_theory_prover/program/outlines/mktd3_sections.txt\n" ^
                outline_tree_text tree)
     val _ = write_both (outline_mktd3_stem ^ ".html")

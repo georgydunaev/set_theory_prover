@@ -22,6 +22,7 @@ from pathlib import Path
 import posixpath
 import re
 import shutil
+import sys
 import tempfile
 
 ONE, TWO = "MKTD1", "MKTD3"
@@ -227,5 +228,16 @@ if __name__ == "__main__":
     parser.add_argument("stage", type=Path)
     parser.add_argument("root", type=Path)
     args = parser.parse_args()
-    publish(args.owner, args.stage, args.root)
+    # [WHY] tickets/local-2026-12-09-page-publication-space: a full disk while preparing the
+    # pages lost a 10-minute render. The stage is kept on any failure, and the message says how
+    # to publish it again without Poly/ML; the site is only changed after preparation succeeded.
+    try:
+        publish(args.owner, args.stage, args.root)
+    except (OSError, ValueError) as exc:
+        tool = Path(__file__).resolve()
+        sys.stderr.write(
+            f"publish_pages: publishing {args.owner} failed: {exc}\n"
+            f"  retained stage: {args.stage}\n  destination: {args.root}\n"
+            f"  retry: python3 {tool} {args.owner} '{args.stage}' '{args.root}'\n")
+        sys.exit(1)
     shutil.rmtree(args.stage)

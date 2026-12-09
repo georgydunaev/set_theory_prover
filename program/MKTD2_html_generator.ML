@@ -32,7 +32,7 @@ val _ =
     val recRows2 = List.filter (MKTD2Classification.inMKTD2 o recName) recRows
     fun strictDecl (_, _, name, ty, _, _) =
       case MKTD2Classification.classifyConstant ty of MKTD2Classification.NotStrict _ => false | _ => true
-    val declRows2 = List.filter strictDecl (declsOf "Typ" @ declsOf "Con")
+    val declRows2 = List.filter strictDecl (declsOf "Typ" @ declsOf symbolWord)
     val names2 = List.map recName (recRows2 @ declRows2)
     fun keep (OlsEntry e) = List.exists (fn n => n = e) names2
       | keep (OlsLemma _) = false
@@ -52,7 +52,7 @@ val _ =
                "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
                "# Source: set_theory_prover/program/verified_theorems.ML; membership: program/mktd2_classification.ML\n" ^
                "# Generator: set_theory_prover/program/MKTD2_html_generator.ML (outline2_rows)\n" ^
-               "# Columns: number, kind (Def Axm Thm, with Schema for a schema; declarations: Typ Con), name; statement.\n" ^
+               "# Columns: number, kind (Def Axm Thm, with Schema for a schema; declarations: Typ Symb; Notation; # starts a comment), name; statement.\n" ^
                "# Sections: set_theory_prover/program/outlines/mktd3_sections.txt\n" ^
                outline_tree_text tree2)
     val _ = write_both (outline_mktd2_stem ^ ".html")

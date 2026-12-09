@@ -65,7 +65,7 @@ val pages_css = (("\n    :root {\n      --bg-primary: #0b0f19;\n      --bg-secon
 
 (* [WHY] MKTD1_outline.html and MKTD3_outline.html (MKTD1_html_generator.ML, MKTD3_html_generator.ML): the look of the old terminal demo, black background,
    monospace, formulas coloured by the .ansi-* classes above. *)
-val pages_css = pages_css ^ "\n    .outline {\n      background: #000000;\n      color: #e5e5e5;\n      font-family: 'DejaVu Sans Mono', 'JetBrains Mono', monospace;\n      font-size: 0.92rem;\n      line-height: 1.35;\n      padding: 1rem 1.25rem;\n      border-radius: 0.5rem;\n      white-space: pre-wrap;\n      overflow-wrap: anywhere;\n    }\n    .outline a.ol-num { color: #9ca3af; text-decoration: none; }\n    .outline a.ol-num:hover { text-decoration: underline; }\n    .outline .ol-name { color: #ffffff; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }\n    .outline .ol-kind { font-weight: 700; }\n    .outline .ol-Typ, .ol-Sort { color: #f0abfc; }\n    .outline .ol-Con { color: #a78bfa; }\n    .outline .ol-Axm { color: #f87171; }\n    .outline .ol-Pst { color: #fb923c; }\n    .outline .ol-Def { color: #38bdf8; }\n    .outline .ol-Thm { color: #4ade80; }\n    .outline .ol-Lem { color: #86efac; }\n    .outline .ol-Rul { color: #fbbf24; }\n    .outline .ol-Stm { color: #c084fc; }\n    .outline .ol-side { color: #fde68a; }\n    .outline .ol-head { color: #60a5fa; font-weight: 700; }\n    .outline summary.ol-head { cursor: pointer; margin: 0.35rem 0; }\n    .outline details.ol-sec details.ol-sec { margin-left: 2ch; padding-left: 1ch; border-left: 1px solid #374151; }\n    .outline details.ol-lemmas { margin-left: 7ch; }\n    .outline details.ol-lemmas > summary.ol-head { color: #86efac; font-weight: 400; margin: 0; }\n  ";
+val pages_css = pages_css ^ "\n    .outline {\n      background: #000000;\n      color: #e5e5e5;\n      font-family: 'DejaVu Sans Mono', 'JetBrains Mono', monospace;\n      font-size: 0.92rem;\n      line-height: 1.35;\n      padding: 1rem 1.25rem;\n      border-radius: 0.5rem;\n      white-space: pre-wrap;\n      overflow-wrap: anywhere;\n    }\n    .outline a.ol-num { color: #9ca3af; text-decoration: none; }\n    .outline a.ol-num:hover { text-decoration: underline; }\n    .outline .ol-name { color: #ffffff; font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }\n    .outline .ol-kind { font-weight: 700; }\n    .outline .ol-Typ, .ol-Sort { color: #f0abfc; }\n    .outline .ol-Symb { color: #a78bfa; }\n    .outline .ol-Notation { color: #c4b5fd; }\n    .outline .ol-comment { color: #73c097; color: color-mix(in srgb, #4ade80 50%, #9ca3af 50%); }\n    .outline .ol-Axm { color: #f87171; }\n    .outline .ol-Pst { color: #fb923c; }\n    .outline .ol-Def { color: #38bdf8; }\n    .outline .ol-Thm { color: #4ade80; }\n    .outline .ol-Lem { color: #86efac; }\n    .outline .ol-Rul { color: #fbbf24; }\n    .outline .ol-Stm { color: #c084fc; }\n    .outline .ol-side { color: #fde68a; }\n    .outline .ol-head { color: #60a5fa; font-weight: 700; }\n    .outline summary.ol-head { cursor: pointer; margin: 0.35rem 0; }\n    .outline details.ol-sec details.ol-sec { margin-left: 2ch; padding-left: 1ch; border-left: 1px solid #374151; }\n    .outline details.ol-lemmas { margin-left: 7ch; }\n    .outline details.ol-lemmas > summary.ol-head { color: #86efac; font-weight: 400; margin: 0; }\n  ";
 
 fun str_replace target replacement s =
   let
@@ -246,6 +246,17 @@ val mktd2_entries_page = system_file nameMKTD2 "entries.html";
 (* [WHY] Operator 2026-12-09: a row that stands for a family (type or symbol parameters, or a
    sort indexed by a sort) is labelled with its kind and this word: "Thm Schema", "Typ Schema". *)
 val schemaWord = "Schema";
+(* [WHY] Operator 2026-12-09: in the outlines a constant or other symbol is declared with the kind
+   "Symb" (formerly "Con") and its type at the metalevel; its notation follows as a separate
+   command "Notation"; explanations are comments, which start with "#". In the HTML outline a
+   comment, "#" included, has the colour exactly halfway between the outline's green (.ol-Thm,
+   #4ade80) and its gray (.ol-num, #9ca3af): .ol-comment, #73c097 = color-mix of the two. *)
+val symbolWord = "Symb";
+val notationWord = "Notation";
+val commentMark = "#";
+fun outline_comment_text s = if s = "" then "" else commentMark ^ " " ^ s;
+fun outline_comment_html s =
+  if s = "" then "" else htSpanA [htAttr "class" "ol-comment"] (html_escape (outline_comment_text s));
 
 
 (* Names used in the tables below; the same values as libs/unicodedefs.ML, repeated because
@@ -748,7 +759,7 @@ fun read_outline_spec (fname: string) : outline_spec_line list =
 fun outline_kind_rank (k : string) : int =
   (* the first word: "Axm Schema" ranks as Axm *)
   case String.tokens Char.isSpace k of
-    "Typ" :: _ => 0 | "Sort" :: _ => 0 | "Con" :: _ => 1 | "Axm" :: _ => 2 | "Pst" :: _ => 2 | "Def" :: _ => 3 | _ => 4;
+    "Typ" :: _ => 0 | "Sort" :: _ => 0 | "Symb" :: _ => 1 | "Axm" :: _ => 2 | "Pst" :: _ => 2 | "Def" :: _ => 3 | _ => 4;
 
 (* A section's children: its own rows first, sorted stably by kind rank, then its subsections in
    spec order. *)
@@ -762,7 +773,7 @@ fun outline_sort_children (cs : outline_node list) : outline_node list =
   in List.foldl (fn (x, acc) => insert x acc) [] rows @ sections end;
 
 (* Builds the tree. items: every row, in number order, type declarations (kind "Typ") and
-   constants (kind "Con") included; lemmas
+   symbols (kind symbolWord, "Symb") included; lemmas
    likewise (kind "Lem"). owner l: the entry a lemma belongs to when the spec does not say (e.g. a
    membership lemma belongs to its definition); extra l: the name of a collapsed trailing section
    for lemmas that belong to no entry (e.g. "Congruence rules"). Unplaced type declarations and
@@ -814,8 +825,8 @@ fun outline_tree {spec : outline_spec_line list,
     val (tree, _) = build 0 spec
     val unplaced = List.filter (fn r => not (isPlaced (#name r))) items
     val unplacedTypes = List.filter (fn r => #kind r = "Typ") unplaced
-    val unplacedConstants = List.filter (fn r => #kind r = "Con") unplaced
-    val unplacedOthers = List.filter (fn r => #kind r <> "Typ" andalso #kind r <> "Con") unplaced
+    val unplacedConstants = List.filter (fn r => #kind r = symbolWord) unplaced
+    val unplacedOthers = List.filter (fn r => #kind r <> "Typ" andalso #kind r <> symbolWord) unplaced
     val orphanLemmas = List.filter (fn r =>
       case ownerOf (#name r) of SOME e => not (isPlaced e) | NONE => true) lemmas
     fun extraName l = case extra l of SOME n => n | NONE => "Other lemmas"

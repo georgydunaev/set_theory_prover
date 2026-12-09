@@ -860,7 +860,7 @@ fun outline2_rows () =
           | family (DependentSyntax.Pi (_, _, b)) = family b
           | family _ = false
         val kind = case #kind d of
-                     References.Constant => if isSort (#statement d) then "Typ" else "Con"
+                     References.Constant => if isSort (#statement d) then "Typ" else symbolWord
                    | References.Former => "Typ"
                    | References.Postulate => "Pst" | _ => "Axm"
       in (#number d, kind, #name d, #statement d, #href d, #note d) end
@@ -868,18 +868,53 @@ fun outline2_rows () =
     map recRow (#records index) @ map postRow (#declarations index)
   end;
 
+(* [WHY] Operator 2026-12-09: a symbol row declares the symbol with its type ("Symb In :
+   Class → Class → Prop"); its notation follows as a separate "Notation" row; the note of
+   a row is a comment ("# ..."). The notation is not written by hand: it is the printer's output
+   for the symbol applied to variables, shown only when it differs from plain application. *)
+fun outline2_notation name ty =
+  let
+    fun arity (DependentSyntax.Pi (_, _, b)) = 1 + arity b
+      | arity _ = 0
+    val vars = ["x", "y", "z", "u", "v", "w"]
+    val n = arity ty
+  in
+    if n = 0 orelse n > List.length vars then NONE
+    else
+      let
+        val args = List.take (vars, n)
+        val t = List.foldl (fn (v, f) => DependentSyntax.App (f, DependentSyntax.Var v))
+                           (DependentSyntax.Const name) args
+        val plain = String.concatWith " " (name :: args)
+        val shown = term_to_unicode t
+      in if shown = plain orelse shown = "(" ^ plain ^ ")" then NONE else SOME t end
+  end;
+
 fun outline2_plain rows : string =
   String.concat (List.map (fn (num, kind, name, st, _, note) =>
-    outline2_pad 9 num ^ outline2_pad 4 kind ^ name ^ (if note = "" then "" else "   [" ^ note ^ "]") ^ "\n" ^
-    "           " ^ term_to_unicode st ^ "\n") rows);
+    outline2_pad 9 num ^ outline2_pad 4 kind ^ name ^
+    (if kind = symbolWord then " : " ^ term_to_unicode st else "") ^
+    (if note = "" then "" else "   " ^ outline_comment_text note) ^ "\n" ^
+    (if kind = symbolWord then
+       (case outline2_notation name st of
+          NONE => ""
+        | SOME t => outline2_pad 9 "" ^ outline2_pad 4 notationWord ^ name ^ "   " ^ term_to_unicode t ^ "\n")
+     else "           " ^ term_to_unicode st ^ "\n")) rows);
 
 fun outline2_html rows : string =
   String.concat (List.map (fn (num, kind, name, st, href, note) =>
     htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 num) ^
     htSpanA [htAttr "class" ("ol-kind ol-" ^ outline2_base_kind kind)] (outline2_pad 4 kind) ^
     htAA [htAttr "class" "ol-name", htAttr "href" href] (html_escape name) ^
-    (if note = "" then "" else "   " ^ htSpanA [htAttr "class" "ol-side"] ("[" ^ html_escape note ^ "]")) ^ "\n" ^
-    "           " ^ linked_term false (fn () => term_to_unicode st) ^ "\n") rows);
+    (if kind = symbolWord then " : " ^ linked_term false (fn () => term_to_unicode st) else "") ^
+    (if note = "" then "" else "   " ^ outline_comment_html note) ^ "\n" ^
+    (if kind = symbolWord then
+       (case outline2_notation name st of
+          NONE => ""
+        | SOME t => htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 "") ^
+                    htSpanA [htAttr "class" "ol-kind ol-Notation"] (outline2_pad 4 notationWord) ^
+                    html_escape name ^ "   " ^ linked_term false (fn () => term_to_unicode t) ^ "\n")
+     else "           " ^ linked_term false (fn () => term_to_unicode st) ^ "\n")) rows);
 
 (* [WHY] The navigation of a page names the pages of its own system first (#8231: MKTD2 pages had
    MKTD3's index and JSON). Symbols are MKTD3's for both systems (one kernel signature). *)

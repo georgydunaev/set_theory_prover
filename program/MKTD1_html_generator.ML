@@ -3594,14 +3594,28 @@ fun write_outline () : int =
        2026-12-08). The types are the MKTD1 sorts of the symbol registry (symbol_systems.ML,
        RoleSort); the non-logical primitives are membership and class comprehension, every other
        symbol is defined (FACTBOOK section 3, "Predefined symbols"). *)
-    fun declaration_shown kind shown (name, slug, notation, gloss) =
+    (* [WHY] Operator 2026-12-09: a symbol is declared with its type at the metalevel
+       ("Symb In : Class × Class → Fm"); its notation is a separate command after the
+       declaration ("Notation In   x ∈ y"); an explanation is a comment, starting with "#"
+       (outline_comment in html_common.ML). *)
+    fun declaration_shown kind shown (name, slug, signature, notation, gloss) =
+      let val typed = if signature = "" then "" else " : " ^ signature
+      in
       {name = name, kind = shown,
        html = htSpanA [htAttr "class" "ol-num"] (outline_pad 7 "") ^
               htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline_pad 4 shown) ^
               htAA [htAttr "class" "ol-name", htAttr "href" ("symbols/" ^ slug)] (html_escape name) ^
-              (if notation = "" then "" else "   " ^ html_escape notation) ^ "\n         " ^ html_escape gloss ^ "\n",
-       text = outline_pad 7 "" ^ outline_pad 4 shown ^ name ^ (if notation = "" then "" else "   " ^ notation) ^
-              "\n         " ^ gloss ^ "\n"}
+              html_escape typed ^ "\n" ^
+              (if notation = "" then "" else
+                 htSpanA [htAttr "class" "ol-num"] (outline_pad 7 "") ^
+                 htSpanA [htAttr "class" "ol-kind ol-Notation"] (outline_pad 4 notationWord) ^
+                 html_escape name ^ "   " ^ html_escape notation ^ "\n") ^
+              "         " ^ outline_comment_html gloss ^ "\n",
+       text = outline_pad 7 "" ^ outline_pad 4 shown ^ name ^ typed ^ "\n" ^
+              (if notation = "" then "" else
+                 outline_pad 7 "" ^ outline_pad 4 notationWord ^ name ^ "   " ^ notation ^ "\n") ^
+              "         " ^ outline_comment_text gloss ^ "\n"}
+      end
     fun declaration kind = declaration_shown kind kind
     val types =
       List.mapPartial (fn (slug, roles, system) =>
@@ -3610,13 +3624,17 @@ fun write_outline () : int =
           case List.find (fn p => #1 p = slug) personal_symbol_pages of
               SOME p => SOME (declaration_shown "Sort"
                                 (if List.exists (fn r => r = RoleSortFamily) roles
-                                 then "Sort " ^ schemaWord else "Sort") (#2 p, slug, "", #4 p))
+                                 then "Sort " ^ schemaWord else "Sort") (#2 p, slug, "", "", #4 p))
             | NONE => NONE
         else NONE) symbol_roles
+    (* the metalevel signatures are those of the kernel constructors (TpIn, CpKappa:
+       symbol_ontology_registry.ML, "Syntactic Signature") *)
     val constants =
-      [declaration "Con" ("In", "in-pred.html", "x " ^ g_element_of ^ " y", "membership: the only primitive predicate"),
-       declaration "Con" ("class_comprehension", "class-comprehension.html", "{x | ...}",
-                 "the class of all sets x satisfying a formula (binder)")]
+      [declaration symbolWord ("In", "in-pred.html", "Class " ^ g_multiplication_sign ^ " Class " ^ g_rightwards_arrow ^ " Fm",
+                   "x " ^ g_element_of ^ " y", "membership: the only primitive predicate"),
+       declaration symbolWord ("class_comprehension", "class-comprehension.html",
+                   "Variable " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Class", "{x | ...}",
+                   "the class of all sets x satisfying a formula (binder)")]
     val entryItems = types @ constants @ List.map one entryRows
     fun owner l =
       if String.isPrefix "lem_" l andalso String.isSuffix "_membership" l then
@@ -3648,7 +3666,7 @@ fun write_outline () : int =
       "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
       "# Source: set_theory_prover/program/types/entries.ML and the library lemmas (DefGen.verify)\n" ^
       "# Generator: set_theory_prover/program/MKTD1_html_generator.ML (write_outline)\n" ^
-      "# Columns: number, kind (Sort Con Def Axm Thm Lem Rul Stm; Schema marks a family), name; statement; side condition.\n" ^
+      "# Columns: number, kind (Sort Symb Notation Def Axm Thm Lem Rul Stm; Schema marks a family; # starts a comment), name; statement; side condition.\n" ^
       "# Sections: set_theory_prover/program/outlines/mktd1_sections.txt\n" ^
       outline_tree_text tree
     val page =
