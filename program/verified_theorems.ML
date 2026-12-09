@@ -4996,6 +4996,71 @@ struct
       statement = forallA (binders (Id (A, a, b))),
       proofProgram = lamA (lams (along (fn q => Id (A, a, App (App (App (Const "HeadOrW", A), a), q))) (Refl a)))
     }
+    (* 307. induction on ListW A into Prop, from wrec, pst_funext and pst_proof_irrelevance *)
+    val thm_307_listw_induction : TheoremRecord =
+      let
+        val unitT = Const "Unit"
+        val emptyT = Const "Empty"
+        val tt = Const "Tt"
+        val labT = TSum (unitT, A)
+        val ar = App (Const "ListArity", A)
+        fun node lab sv = Sup (labT, ar, lab, sv)
+        fun kTy lab cod = Pi ("w_y", App (ar, lab), cod)
+        fun apps f xs = List.foldl (fn (x, acc) => App (acc, x)) f xs
+        val P = Var "P"
+        fun Pof t = App (P, t)
+        fun kOf lab = Pi ("w_y", App (ar, lab), Pof (App (Var "s", Var "w_y")))
+        fun motiveFor x2 = Pi ("s", kTy x2 listT, Pi ("k", kOf x2, Pof (node x2 (Var "s"))))
+        val trueC = Const "True"
+        val falseT = Pi ("w_P", TProp, Var "w_P")
+        val unitEta =   (* as thm_unit_eta *)
+          Lam ("u", unitT, SumRec (trueC, Const "False", Lam ("w_u2", unitT, Id (unitT, tt, Var "w_u2")),
+            Lam ("w_p", trueC,
+              Transport (trueC, Lam ("w_p2", trueC, Id (unitT, tt, InL (trueC, Const "False", Var "w_p2"))),
+                         trueI, Var "w_p", apps (Const "pst_proof_irrelevance") [trueC, trueI, Var "w_p"], Refl tt)),
+            Lam ("w_q", falseT, App (Var "w_q", Id (unitT, tt, InR (trueC, Const "False", Var "w_q")))),
+            Var "u"))
+        fun funext (dom, f, g, h) = apps (Const "pst_funext") [dom, Lam ("w_fx", dom, listT), f, g, h]
+        val z0 = Lam ("w_e", emptyT, apps (Const "EmptyElim") [listT, Var "w_e"])
+        val nilCase =
+          Lam ("u", unitT, Lam ("s", kTy (InL (unitT, A, Var "u")) listT, Lam ("k", kOf (InL (unitT, A, Var "u")),
+            let
+              val goal = Id (listT, App (z0, Var "w_e"), App (Var "s", Var "w_e"))
+              val pointwise = Lam ("w_e", emptyT,
+                                WRec (unitT, Lam ("w_u", unitT, unitT), Lam ("w_e2", emptyT, goal),
+                                      Lam ("w_ax", unitT, Lam ("w_as", Pi ("w_ay", unitT, emptyT),
+                                        Lam ("w_ak", Pi ("w_ay", unitT, goal), App (Var "w_ak", tt)))), Var "w_e"))
+              val toS = Transport (Pi ("_", emptyT, listT),
+                          Lam ("w_f", Pi ("_", emptyT, listT), Id (listT, nilA, node (InL (unitT, A, tt)) (Var "w_f"))),
+                          z0, Var "s", funext (emptyT, z0, Var "s", pointwise), Refl nilA)
+              val toU = Transport (unitT, Lam ("w_u3", unitT, Id (listT, nilA, node (InL (unitT, A, Var "w_u3")) (Var "s"))),
+                          tt, Var "u", App (unitEta, Var "u"), toS)
+            in Transport (listT, P, nilA, node (InL (unitT, A, Var "u")) (Var "s"), toU, Var "pn") end)))
+        val consCase =
+          Lam ("h", A, Lam ("s", kTy (InR (unitT, A, Var "h")) listT, Lam ("k", kOf (InR (unitT, A, Var "h")),
+            let
+              val st = App (Var "s", tt)
+              val const = Lam ("w_y", unitT, st)
+              val pointwise = Lam ("w_y", unitT,
+                                Transport (unitT, Lam ("w_y2", unitT, Id (listT, st, App (Var "s", Var "w_y2"))),
+                                           tt, Var "w_y", App (unitEta, Var "w_y"), Refl st))
+              val toS = Transport (Pi ("_", unitT, listT),
+                          Lam ("w_f", Pi ("_", unitT, listT), Id (listT, cons (Var "h") st, node (InR (unitT, A, Var "h")) (Var "w_f"))),
+                          const, Var "s", funext (unitT, const, Var "s", pointwise), Refl (cons (Var "h") st))
+            in Transport (listT, P, cons (Var "h") st, node (InR (unitT, A, Var "h")) (Var "s"), toS,
+                          apps (Var "pc") [Var "h", st, App (Var "k", tt)]) end)))
+        val consTy = Pi ("h", A, Pi ("t", listT, Pi ("_", Pof (Var "t"), Pof (cons (Var "h") (Var "t")))))
+      in {
+        id = 307, name = "thm_listw_induction",
+        statement = forallA (Pi ("P", Pi ("_", listT, TProp), Pi ("pn", Pof nilA, Pi ("pc", consTy, Pi ("l", listT, Pof l))))),
+        proofProgram =
+          lamA (Lam ("P", Pi ("_", listT, TProp), Lam ("pn", Pof nilA, Lam ("pc", consTy, Lam ("l", listT,
+            WRec (labT, ar, P,
+              Lam ("x", labT, Lam ("s", kTy (Var "x") listT, Lam ("k", kOf (Var "x"),
+                apps (SumRec (unitT, A, Lam ("w_x2", labT, motiveFor (Var "w_x2")), nilCase, consCase, Var "x"))
+                     [Var "s", Var "k"]))),
+              l))))))
+      } end
     (* 306. equal conses have equal tails *)
     val thm_306_listw_cons_inj_tail : TheoremRecord = {
       id = 306, name = "thm_listw_cons_inj_tail",
@@ -5230,6 +5295,7 @@ struct
     thm_304_listw_cons_not_nil,
     thm_305_listw_cons_inj_head,
     thm_306_listw_cons_inj_tail,
+    thm_307_listw_induction,
     def_class_universe,
     def_universe
   ]

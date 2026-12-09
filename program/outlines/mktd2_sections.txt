@@ -277,6 +277,7 @@ TailW
 thm_listw_cons_not_nil
 thm_listw_cons_inj_head
 thm_listw_cons_inj_tail
+thm_listw_induction
 
 = Metatheory
 thm_model_stratification_trans

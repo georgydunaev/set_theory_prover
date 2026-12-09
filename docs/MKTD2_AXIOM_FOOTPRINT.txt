@@ -3,8 +3,8 @@ Source: program/verified_theorems.ML (globalTheoremContext, eliminablePostulates
 Generator: tools/mktd2_axiom_footprint.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null
 
-Theorem records: 210 (Derived 185, Definitional 18, Axiomatic 7)
-Derived theorems using no postulate at all: 149 of 185
+Theorem records: 211 (Derived 186, Definitional 18, Axiomatic 7)
+Derived theorems using no postulate at all: 149 of 186
 Postulates (ax_/def_) declared in context: 32
 
 Class-theory axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):
@@ -77,10 +77,10 @@ Irreducible postulates used by Derived theorems (kind, count, then theorem names
   axm_union_set [class-theory axiom] (5): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind
   pst_cardof_omega [theorem] (1): thm_omega_card
   axm_exponent [class-theory axiom] (2): thm_power_omega_is_set, thm_power_omega_in_v
-  pst_proof_irrelevance [type theory] (2): thm_unit_eta, thm_natw_induction
-  pst_funext [type theory] (1): thm_natw_induction
+  pst_proof_irrelevance [type theory] (3): thm_unit_eta, thm_natw_induction, thm_listw_induction
+  pst_funext [type theory] (2): thm_natw_induction, thm_listw_induction
 
-Derived theorems that use only class-theory axioms, logic and the type Nat: 184 of 185
+Derived theorems that use only class-theory axioms, logic and the type Nat: 185 of 186
 Derived theorems that also use a theorem of MKTD1 assumed in MKTD2 (kind 'theorem'): 1
   thm_omega_card
 
@@ -110,8 +110,8 @@ with the theorem records whose check unfolds them:
   CardLessEq (1): thm_on_card
   Func (3): def_relational_func, thm_pigraph_empty_domain, thm_pigraph_sub_pimodel
   Card (4): def_is_card, thm_omega_card, thm_on_card, thm_v_not_card
-  True (14): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil
-  False (4): thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil
+  True (15): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction
+  False (5): thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction
   EmptySet (0):
   V (10): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   In_Power (0):
@@ -130,9 +130,9 @@ with the theorem records whose check unfolds them:
   In_PiGraph (7): thm_pigraph_empty_domain, thm_pigraph_set_func, thm_pigraph_total, thm_pigraph_intro, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_pigraph_ext
   In_Kappa (10): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   In_SubstVar (3): thm_reduced_var_subst_hit_and_miss, thm_reduced_var_subst_diagonal_eval, thm_reduced_var_subst_idempotent_self
-  Unit (2): thm_unit_eta, thm_natw_induction
-  Tt (2): thm_unit_eta, thm_natw_induction
-  Empty (1): thm_natw_induction
+  Unit (3): thm_unit_eta, thm_natw_induction, thm_listw_induction
+  Tt (3): thm_unit_eta, thm_natw_induction, thm_listw_induction
+  Empty (2): thm_natw_induction, thm_listw_induction
   EmptyElim (1): thm_natw_induction
   Bool (1): thm_natw_induction
   NatArity (1): thm_natw_induction
@@ -141,10 +141,10 @@ with the theorem records whose check unfolds them:
   SuccW (3): thm_natw_zero_not_succ, thm_natw_succ_inj, thm_natw_induction
   IsZeroW (1): thm_natw_zero_not_succ
   PredW (1): thm_natw_succ_inj
-  ListArity (0):
-  ListW (0):
-  NilW (1): thm_listw_cons_not_nil
-  ConsW (3): thm_listw_cons_not_nil, thm_listw_cons_inj_head, thm_listw_cons_inj_tail
+  ListArity (1): thm_listw_induction
+  ListW (1): thm_listw_induction
+  NilW (2): thm_listw_cons_not_nil, thm_listw_induction
+  ConsW (4): thm_listw_cons_not_nil, thm_listw_cons_inj_head, thm_listw_cons_inj_tail, thm_listw_induction
   IsNilW (1): thm_listw_cons_not_nil
   HeadOrW (1): thm_listw_cons_inj_head
   TailW (1): thm_listw_cons_inj_tail
