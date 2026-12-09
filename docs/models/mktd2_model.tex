@@ -239,7 +239,10 @@ $P:\mathsf{W}(A,B)\to s$, the recursor checks
 \]
 returns $P(t)$, and $\mathsf{wrec}(A,B,P,e,\mathsf{sup}(A,B,x,s))$ reduces to
 $e\,x\,s\,(\lambda y{:}B\,x.\,\mathsf{wrec}(A,B,P,e,s\,y))$. The library defines Unit, Empty,
-Bool, natural numbers and lists from $\mathsf{W}$ and $\mathsf{Sum}$ (\code{DefTerm} definitions).
+Bool, natural numbers, lists and binary trees from $\mathsf{W}$ and $\mathsf{Sum}$ (\code{DefTerm}
+definitions), and proves that the fixed types $\Nat$, $\mathsf{List}(A)$ and $\mathsf{Tree}(A)$ are
+isomorphic to their W-encodings (both round trips, \#8227); the fixed types are kept as faster
+representations of the same data.
 Both recursors permit Type- or Prop-valued motives. This eliminates data,
 not an impredicative Prop existential, and introduces no unrestricted
 elimination of identity proofs into Type.

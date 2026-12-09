@@ -295,6 +295,14 @@ NatToW
 NatFromW
 thm_nat_to_natw_round_trip
 thm_natw_to_nat_round_trip
+ListToW
+ListFromW
+thm_list_to_listw_round_trip
+thm_listw_to_list_round_trip
+TreeToW
+TreeFromW
+thm_tree_to_treew_round_trip
+thm_treew_to_tree_round_trip
 
 = Metatheory
 thm_model_stratification_trans

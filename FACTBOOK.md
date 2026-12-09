@@ -420,8 +420,12 @@ irrelevance. `TreeW A` := W (A + Unit) TreeArity (a branch has children indexed 
 `LeafW`, `BranchW`, `IsLeafW`, `LabelOrW`, `LeftW`, `RightW`; its four constructor laws use no
 postulate, and `thm_treew_induction` uses funext and proof irrelevance. The primitive `Nat` and
 `NatW` are isomorphic (`NatToW`, `NatFromW`, `thm_nat_to_natw_round_trip`,
-`thm_natw_to_nat_round_trip`). Still planned (operator
-2026-12-09): retiring the primitive Nat, List and Tree formers (ticket #8227).
+`thm_natw_to_nat_round_trip`), and so are `List A` and `ListW A`, `Tree A` and `TreeW A`
+(`ListToW`, `ListFromW`, `TreeToW`, `TreeFromW`, `thm_list_to_listw_round_trip`,
+`thm_listw_to_list_round_trip`, `thm_tree_to_treew_round_trip`, `thm_treew_to_tree_round_trip`).
+Decision (operator 2026-12-09, #8227): the primitive formers are kept as fast representations
+(the ODL bootstrap computes with them) and are justified by these isomorphisms; they are not
+removed.
 
 ## 12. Executable bootstrap boundary
 

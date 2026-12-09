@@ -732,6 +732,61 @@ struct
     ]
   end
 
+  (* [WHY] #8227 (operator 2026-12-09: "justify, keep"): the primitive List and Tree are kept as
+     fast representations and justified by isomorphisms with ListW and TreeW (thm_list_*_round_trip,
+     thm_tree_*_round_trip), as Nat is with NatW. Each conversion is a structural recursion. *)
+  local
+    val unitT = Const "Unit"
+    val boolT = Const "Bool"
+    val A = Var "w_A"
+    fun lamA body = Lam ("w_A", Universe 0, body)
+    fun forallA body = Pi ("w_A", Universe 0, body)
+    fun listW a = App (Const "ListW", a)
+    fun treeW a = App (Const "TreeW", a)
+    val lLab = TSum (unitT, A)
+    val tLab = TSum (A, unitT)
+    fun lAr lab = App (App (Const "ListArity", A), lab)
+    fun tAr lab = App (App (Const "TreeArity", A), lab)
+    fun appA c = App (Const c, A)
+  in
+    val dataBridge = [
+      DefTerm ("ListToW", forallA (Pi ("w_l", TList (Var "w_A"), listW (Var "w_A"))),
+               lamA (Lam ("w_l", TList A,
+                 ListRec (A, Lam ("w_m", TList A, listW A), appA "NilW",
+                          Lam ("w_h", A, Lam ("w_t", TList A, Lam ("w_ih", listW A, App (App (appA "ConsW", Var "w_h"), Var "w_ih")))),
+                          Var "w_l")))),
+      DefTerm ("ListFromW", forallA (Pi ("w_l", listW (Var "w_A"), TList (Var "w_A"))),
+               lamA (Lam ("w_l", listW A,
+                 WRec (lLab, App (Const "ListArity", A), Lam ("w_m", listW A, TList A),
+                   Lam ("w_x", lLab, Lam ("w_s", Pi ("w_y", lAr (Var "w_x"), listW A),
+                     Lam ("w_k", Pi ("w_y", lAr (Var "w_x"), TList A),
+                       App (SumRec (unitT, A, Lam ("w_b", lLab, Pi ("w_k2", Pi ("w_y", lAr (Var "w_b"), TList A), TList A)),
+                                    Lam ("w_u", unitT, Lam ("w_k3", Pi ("w_y", lAr (InL (unitT, A, Var "w_u")), TList A), Nil A)),
+                                    Lam ("w_a", A, Lam ("w_k4", Pi ("w_y", lAr (InR (unitT, A, Var "w_a")), TList A),
+                                      Cons (A, Var "w_a", App (Var "w_k4", Const "Tt")))),
+                                    Var "w_x"), Var "w_k")))),
+                   Var "w_l")))),
+      DefTerm ("TreeToW", forallA (Pi ("w_t", TTree (Var "w_A"), treeW (Var "w_A"))),
+               lamA (Lam ("w_t", TTree A,
+                 TreeRec (A, Lam ("w_m", TTree A, treeW A), Lam ("w_a", A, App (appA "LeafW", Var "w_a")),
+                          Lam ("w_l", TTree A, Lam ("w_r", TTree A, Lam ("w_il", treeW A, Lam ("w_ir", treeW A,
+                            App (App (appA "BranchW", Var "w_il"), Var "w_ir"))))),
+                          Var "w_t")))),
+      DefTerm ("TreeFromW", forallA (Pi ("w_t", treeW (Var "w_A"), TTree (Var "w_A"))),
+               lamA (Lam ("w_t", treeW A,
+                 WRec (tLab, App (Const "TreeArity", A), Lam ("w_m", treeW A, TTree A),
+                   Lam ("w_x", tLab, Lam ("w_s", Pi ("w_y", tAr (Var "w_x"), treeW A),
+                     Lam ("w_k", Pi ("w_y", tAr (Var "w_x"), TTree A),
+                       App (SumRec (A, unitT, Lam ("w_b", tLab, Pi ("w_k2", Pi ("w_y", tAr (Var "w_b"), TTree A), TTree A)),
+                                    Lam ("w_a", A, Lam ("w_k3", Pi ("w_y", tAr (InL (A, unitT, Var "w_a")), TTree A), Leaf (A, Var "w_a"))),
+                                    Lam ("w_u", unitT, Lam ("w_k4", Pi ("w_y", tAr (InR (A, unitT, Var "w_u")), TTree A),
+                                      Branch (A, App (Var "w_k4", InL (unitT, unitT, Const "Tt")),
+                                                 App (Var "w_k4", InR (unitT, unitT, Const "Tt"))))),
+                                    Var "w_x"), Var "w_k")))),
+                   Var "w_t"))))
+    ]
+  end
+
   (* [WHY] #8226: the primitive Nat and NatW are isomorphic (thm_nat_to_natw_round_trip,
      thm_natw_to_nat_round_trip), the first step before the primitive former is retired. *)
   val natBridge = [
@@ -751,7 +806,7 @@ struct
                                     Succ (App (Var "w_k4", Const "Tt")))),
                                   Var "w_x"), Var "w_k")))),
                  Var "w_n")))
-  ]
+  ] @ dataBridge
 
   (* [WHY] #8226 (operator 2026-12-09: "define some types via a W-type, which definitely has a
      model"): data types defined from W, Sum and the propositions True and False. Unit lives in

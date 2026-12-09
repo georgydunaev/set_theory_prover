@@ -5224,6 +5224,80 @@ struct
     }
   end
 
+  (* [WHY] #8227 (operator 2026-12-09: "justify, keep"): the primitive List and Tree are
+     isomorphic to ListW and TreeW. Every round trip computes on constructors, so each proof is
+     an induction whose step is congruence (one transport per recursive argument). *)
+  local
+    val A = Var "A"
+    fun forallA body = Pi ("A", Universe 0, body)
+    fun lamA body = Lam ("A", Universe 0, body)
+    fun c2 name x = App (App (Const name, A), x)
+    fun apps f xs = List.foldl (fn (x, acc) => App (acc, x)) f xs
+    (* from e : Id(ty, a, b) and a goal Id(ty2, f a, f b): congruence by transport *)
+    fun cong ty ty2 f a b e = Transport (ty, Lam ("w_q", ty, Id (ty2, f a, f (Var "w_q"))), a, b, e, Refl (f a))
+    (* list *)
+    val listT = TList A
+    val listW = App (Const "ListW", A)
+    fun lRound l = c2 "ListFromW" (c2 "ListToW" l)
+    fun wRoundL l = c2 "ListToW" (c2 "ListFromW" l)
+    (* tree *)
+    val treeT = TTree A
+    val treeW = App (Const "TreeW", A)
+    fun tRound t = c2 "TreeFromW" (c2 "TreeToW" t)
+    fun wRoundT t = c2 "TreeToW" (c2 "TreeFromW" t)
+    fun consW h t = App (App (App (Const "ConsW", A), h), t)
+    fun branchW l r = App (App (App (Const "BranchW", A), l), r)
+  in
+    val thm_324_list_to_listw_round_trip : TheoremRecord = {
+      id = 324, name = "thm_list_to_listw_round_trip",
+      statement = forallA (Pi ("l", listT, Id (listT, lRound (Var "l"), Var "l"))),
+      proofProgram = lamA (Lam ("l", listT,
+        ListRec (A, Lam ("w_m", listT, Id (listT, lRound (Var "w_m"), Var "w_m")), Refl (Nil A),
+          Lam ("w_h", A, Lam ("w_t", listT, Lam ("w_ih", Id (listT, lRound (Var "w_t"), Var "w_t"),
+            cong listT listT (fn x => Cons (A, Var "w_h", x)) (lRound (Var "w_t")) (Var "w_t") (Var "w_ih")))),
+          Var "l")))
+    }
+    val thm_325_listw_to_list_round_trip : TheoremRecord =
+      let
+        val motive = Lam ("w_m", listW, Id (listW, wRoundL (Var "w_m"), Var "w_m"))
+        val step = Lam ("w_h", A, Lam ("w_t", listW, Lam ("w_ih", Id (listW, wRoundL (Var "w_t"), Var "w_t"),
+          cong listW listW (fn x => consW (Var "w_h") x) (wRoundL (Var "w_t")) (Var "w_t") (Var "w_ih"))))
+      in {
+        id = 325, name = "thm_listw_to_list_round_trip",
+        statement = forallA (Pi ("l", listW, Id (listW, wRoundL (Var "l"), Var "l"))),
+        proofProgram = lamA (Lam ("l", listW,
+          apps (#proofProgram thm_307_listw_induction) [A, motive, Refl (App (Const "NilW", A)), step, Var "l"]))
+      } end
+    val thm_326_tree_to_treew_round_trip : TheoremRecord =
+      let
+        fun eqT t = Id (treeT, tRound t, t)
+        (* both subtrees: first rewrite the left, then the right *)
+        val step = Lam ("w_l", treeT, Lam ("w_r", treeT, Lam ("w_il", eqT (Var "w_l"), Lam ("w_ir", eqT (Var "w_r"),
+          Transport (treeT, Lam ("w_q", treeT, Id (treeT, Branch (A, tRound (Var "w_l"), tRound (Var "w_r")), Branch (A, Var "w_l", Var "w_q"))),
+                     tRound (Var "w_r"), Var "w_r", Var "w_ir",
+                     cong treeT treeT (fn x => Branch (A, x, tRound (Var "w_r"))) (tRound (Var "w_l")) (Var "w_l") (Var "w_il"))))))
+      in {
+        id = 326, name = "thm_tree_to_treew_round_trip",
+        statement = forallA (Pi ("t", treeT, eqT (Var "t"))),
+        proofProgram = lamA (Lam ("t", treeT,
+          TreeRec (A, Lam ("w_m", treeT, eqT (Var "w_m")), Lam ("w_a", A, Refl (Leaf (A, Var "w_a"))), step, Var "t")))
+      } end
+    val thm_327_treew_to_tree_round_trip : TheoremRecord =
+      let
+        fun eqW t = Id (treeW, wRoundT t, t)
+        val step = Lam ("w_l", treeW, Lam ("w_r", treeW, Lam ("w_il", eqW (Var "w_l"), Lam ("w_ir", eqW (Var "w_r"),
+          Transport (treeW, Lam ("w_q", treeW, Id (treeW, branchW (wRoundT (Var "w_l")) (wRoundT (Var "w_r")), branchW (Var "w_l") (Var "w_q"))),
+                     wRoundT (Var "w_r"), Var "w_r", Var "w_ir",
+                     cong treeW treeW (fn x => branchW x (wRoundT (Var "w_r"))) (wRoundT (Var "w_l")) (Var "w_l") (Var "w_il"))))))
+      in {
+        id = 327, name = "thm_treew_to_tree_round_trip",
+        statement = forallA (Pi ("t", treeW, eqW (Var "t"))),
+        proofProgram = lamA (Lam ("t", treeW,
+          apps (#proofProgram thm_312_treew_induction)
+            [A, Lam ("w_m", treeW, eqW (Var "w_m")), Lam ("w_a", A, Refl (App (App (Const "LeafW", A), Var "w_a"))), step, Var "t"]))
+      } end
+  end
+
   local
     val u = Var "U"
     fun pred name = App (Const name, u)
@@ -5458,6 +5532,10 @@ struct
     thm_312_treew_induction,
     thm_313_nat_to_natw_round_trip,
     thm_314_natw_to_nat_round_trip,
+    thm_324_list_to_listw_round_trip,
+    thm_325_listw_to_list_round_trip,
+    thm_326_tree_to_treew_round_trip,
+    thm_327_treew_to_tree_round_trip,
     def_class_universe,
     def_universe
   ]
