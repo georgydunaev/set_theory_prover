@@ -172,10 +172,41 @@ struct
      explanation = "Pair agrees with DOPair on every pair of class arguments.", related = []}
   ]
 
-  datatype kind = Constant | Postulate | Axiom | RecordedAxiom
+  (* Former: a type former built into the kernel (dependent_syntax.ML), not a context constant *)
+  datatype kind = Constant | Postulate | Axiom | RecordedAxiom | Former
   type declaration = {name: string, number: string, statement: DependentSyntax.Term,
                       kind: kind, note: string, href: string, title: string, explanation: string,
                       definition: Kernel.TheoremRecord option, related: (string * string) list}
+
+  (* [WHY] Operator 2026-12-09: "outlines need to contain datatypes too". The type formers of the
+     kernel are not declared in the context, so they are listed here once: name, signature (shown
+     at universe level 0; each former exists at every level), and what introduces and eliminates
+     its elements. The outline, the symbol index and the pages are generated from this list. *)
+  local
+    open DependentSyntax
+    val T0 = Universe 0
+    fun arrow (a, b) = Pi ("_", a, b)
+    val family = Pi ("A", T0, arrow (arrow (Var "A", T0), T0))
+  in
+    val kernelFormers : (string * Term * string) list = [
+      ("Type", Universe 1,
+       "The universes Type_0 : Type_1 : ...; Prop is impredicative and lies in Type_0."),
+      ("Pi", family,
+       "Dependent functions Pi (x : A) B; introduced by lambda, eliminated by application."),
+      ("Sigma", family,
+       "Dependent pairs Sigma (x : A) B; introduced by (a, b), eliminated by fst and snd."),
+      ("Id", Pi ("A", T0, arrow (Var "A", arrow (Var "A", TProp))),
+       "The identity proposition Id_A(x, y); introduced by refl, eliminated by transport into propositions."),
+      ("Sum", arrow (T0, arrow (T0, T0)),
+       "Sum A B; introduced by inl and inr, eliminated by sumrec."),
+      ("List", arrow (T0, T0),
+       "Finite lists; introduced by nil and cons, eliminated by listrec. The library also defines ListW from W."),
+      ("Tree", arrow (T0, T0),
+       "Binary trees with labelled leaves; introduced by leaf and branch, eliminated by treerec. The library also defines TreeW from W."),
+      ("W", family,
+       "Well-founded trees W (x : A) B x (#8226); introduced by sup, eliminated by wrec. Unit, Empty, Bool, NatW, ListW and TreeW are defined from it.")
+    ]
+  end
 
   fun recordPage name = "mktd2_record_" ^ name ^ ".html"
   fun symbolPage slug = "mktd2_symbol_" ^ slug ^ ".html"
@@ -233,9 +264,14 @@ struct
         in {name = name, number = "P." ^ Int.toString (index + 1), statement = ty,
             kind = kind, note = note, href = href, title = title, explanation = explanation,
             definition = definition, related = related} end
-      val declarations = ListPair.map resolve (List.tabulate (length context, fn i => i), context)
+      val formers = ListPair.map (fn (i, (name, ty, expl)) =>
+            {name = name, number = "K." ^ Int.toString (i + 1), statement = ty, kind = Former,
+             note = "kernel type former, shown at level 0", href = symbolPage name, title = name,
+             explanation = expl, definition = NONE, related = []} : declaration)
+          (List.tabulate (length kernelFormers, fn i => i), kernelFormers)
+      val declarations = formers @ ListPair.map resolve (List.tabulate (length context, fn i => i), context)
       val declarationPages = List.filter (fn d => #kind d <> RecordedAxiom) declarations
-      val symbols = List.filter (fn d => #kind d = Constant) declarations
+      val symbols = List.filter (fn d => #kind d = Constant orelse #kind d = Former) declarations
       val notation = List.mapPartial (fn r =>
         let fun entry target = SOME {href = symbolPage (#slug r), title = #title r,
               explanation = #explanation r, target = target, related = #related r}

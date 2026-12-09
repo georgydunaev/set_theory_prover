@@ -17,8 +17,10 @@ Layout (operator 2026-12-08):
 - everything is expanded by default except the lemma groups, which are not needed on their own:
   "Lemmas proved for it" under a theorem, "Congruence rules", "Other lemmas";
 - the outline starts with the sections "Types" and "Constants": every type declaration and
-  constant the spec does not place (MKTD2: kernel declarations whose type is a sort are Typ, the
-  other constants Con; MKTD1: the sorts, and the primitives membership and class comprehension,
+  constant the spec does not place (MKTD2: the kernel type formers Type, Pi, Sigma, Id, Sum,
+  List, Tree, W come first, numbered K.n, from `kernelFormers` in `mktd2_symbol_references.ML`;
+  kernel declarations whose type is a sort or a type family (`ListW : Type_0 -> Type_0`) are Typ,
+  the other constants Con; MKTD1: the sorts, and the primitives membership and class comprehension,
   `html_generator.ML`, `write_outline`);
 - nested sections are indented by 2 characters, with a line on the left; the lemmas proved for an
   entry are indented by the width of the number column (7), so they start under the entry's kind

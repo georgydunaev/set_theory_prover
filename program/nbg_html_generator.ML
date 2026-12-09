@@ -830,9 +830,16 @@ fun outline2_rows () =
            Typ, the outline's first section (operator 2026-12-08) *)
         fun isSort (DependentSyntax.Universe _) = true
           | isSort DependentSyntax.TProp = true
+          | isSort (DependentSyntax.Pi (_, _, b)) = family b
           | isSort _ = false
+        (* a type family such as ListW : Type_0 -> Type_0 is a type too (operator 2026-12-09:
+           "outlines need to contain datatypes"); a predicate (codomain Prop) stays a constant *)
+        and family (DependentSyntax.Universe _) = true
+          | family (DependentSyntax.Pi (_, _, b)) = family b
+          | family _ = false
         val kind = case #kind d of
                      References.Constant => if isSort (#statement d) then "Typ" else "Con"
+                   | References.Former => "Typ"
                    | References.Postulate => "Pst" | _ => "Axm"
       in (#number d, kind, #name d, #statement d, #href d, #note d) end
   in
