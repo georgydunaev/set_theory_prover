@@ -89,6 +89,7 @@ with the theorem records whose check unfolds them:
   In_DOPair (2): thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   In_DunaevPr1 (1): thm_dunaev_pr1_derived
   In_DunaevPr2 (1): thm_dunaev_pr2_derived
+  Iff (38): def_is_set, def_is_proper, def_empty_set, def_universal_class, def_subclass, def_ord, def_relational_func, thm_v_ind, def_omega, def_is_card, thm_on_card, def_binary_union, def_binary_inter, def_unary_union, def_unary_inter, def_singleton, def_upair, thm_russell_class_not_set, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_dunaev_rel_inverse_involutive, thm_cantor_no_surjection_power, thm_domain_restriction_elem_iff, thm_forall_iff_split, thm_forall_iff_join, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_class_universe, def_universe
   Set (7): def_is_set, thm_on_card, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   Universe (1): def_universe
   ClassUniverse (1): def_class_universe
