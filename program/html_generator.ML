@@ -2201,8 +2201,9 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
 
 (* Kernel names that are other names of an entry's own statement. Their links in the "used" rows
    point to "#<kernel name>", an extra anchor on that entry. A kernel name whose statement has no
-   entry (def_class_eq: A = B <-> A c= B /\ B c= A; CardLessOrderAx; PairSetAx) is shown as plain
-   code; until 2026-11-28 they were linked to entries with different statements (3.10, 3.42, 3.49). *)
+   entry (def_class_eq: A = B <-> A c= B /\ B c= A; CardLessOrderAx) is shown as plain code; until
+   2026-11-28 they were linked to entries with different statements (3.10, 3.42, 3.49). PairSetAx
+   has its own entry axm_pair_set since 2026-12-09 (#8219). *)
 val kernel_name_entries : (string * string) list =
   [("def_limit_ord", "def_limit_ordinal")];
 

@@ -5529,7 +5529,7 @@ struct
     ("axm_exponent", "axm_exponent (3.13)", "axiom in both"),
     ("axm_regularity", "axm_regularity (3.14)", "axiom in both"),
     ("axm_omega_set", "axm_omega_is_set (3.57)", "axiom in both"),
-    ("axm_pair_set", "kernel rule PairSetAx (no index entry)", "axiom in both"),
+    ("axm_pair_set", "axm_pair_set (3.145)", "axiom in both"),
     ("axm_union_set", "thm_union (3.100)", "axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx"),
     ("axm_tarski_universes", "axm_tarski_universes (3.70)", "axiom in both"),
     ("axm_global_choice", "axm_global_choice (3.119)", "MKTD1 states it for the binder epsilon, MKTD2 for the constant choice")

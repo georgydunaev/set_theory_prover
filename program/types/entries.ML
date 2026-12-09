@@ -1511,6 +1511,17 @@ fun checked_class_law title witness () : Entry =
   field_cmd = Unit_id
 };
 
+(* [WHY] #8219: every kernel axiom has an index entry; the statement is read from the kernel rule
+   itself, so the entry and Thm.PairSetAx cannot disagree. *)
+fun pair_set_axm_entry () : Entry =
+{
+  field_title       = (strquote "Pairing") ^ "(the unordered pair of two sets is a set)",
+  field_yty         = YAxm,
+  field_data        = DFm (thm_to_entry_fm (Thm.PairSetAx (LVariable_id GlobVar.vA) (LVariable_id GlobVar.vB))),
+  field_opt_comment = SOME "The kernel rule PairSetAx. The members of {A, B} are given by the definition of the unordered pair; this axiom gives its sethood.",
+  field_cmd         = Unit_id
+};
+
 fun tarski_axm_entry () : Entry =
 {
   field_title       = (
@@ -1959,6 +1970,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_inductive_class",            ind_def_entry),
   ("def_omega",                     omega_def_entry),
   ("axm_omega_is_set",                omega_set_axm_entry),
+  ("axm_pair_set",                    pair_set_axm_entry),
   ("thm_universal_class_inductive",   v_ind_thm_entry),
   ("thm_omega_inductive",            omega_ind_thm_entry),
   ("thm_ordinals_inductive",         on_ind_thm_entry),

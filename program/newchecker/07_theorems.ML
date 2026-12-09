@@ -1264,7 +1264,7 @@ struct
       | PHeredityAx_prf _ => ["axm_heredity"]
       | PSizeLimAx_prf _ => ["axm_size_limitation"]
       | PCardLessOrderAx_prf _ => ["CardLessOrderAx"]
-      | PPairSetAx_prf _ => ["PairSetAx"]
+      | PPairSetAx_prf _ => ["axm_pair_set"]
       | POmegaSetAx_prf => ["axm_omega_is_set"]
       | PThm_prf nm => let val e = named_entry nm in cached (#axioms e) (fn () => axioms_used (#proof e)) end
       | PIfTrueAx_prf _ => ["axm_if_true"]

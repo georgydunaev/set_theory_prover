@@ -190,6 +190,9 @@ struct
         | "rul_soundness_of_full_theory"    => SOME (Thm.Credo (Thm.Omnis (Thm.A13 c0)))
         | "rul_omnis"                    => SOME (Thm.Omnis (Thm.A13 c0))
         | "axm_global_choice"             => SOME (Thm.EpsChoiceAx (ClassBound vx top))
+        (* #8219: its node also cites def_unordered_pair (the statement speaks of {A, B}), so it is
+           a premise-free rule instance, like the comprehension and choice axioms *)
+        | "axm_pair_set"                  => SOME (Thm.PairSetAx (lv vA) (lv vB))
         | "rul_in_t"                      => SOME (Thm.InT (Thm.A13 c0))
         | "def_description_binder"        => SOME (Thm.BinderDef "def_description" vx top [vz])
         | _ => NONE
@@ -390,7 +393,7 @@ struct
          "axm_omega_is_set", "axm_tarski_universes",
          "rul_modus_ponens", "rul_forall_instantiation", "rul_exists_instantiation",
          "rul_forall_abstraction", "rul_exists_abstraction", "rul_generalisation",
-         "axm_class_comprehension", "rul_soundness_of_full_theory", "rul_omnis"]
+         "axm_class_comprehension", "axm_pair_set", "rul_soundness_of_full_theory", "rul_omnis"]
       val unknown =
         List.map (fn n => n ^ ": table row for an unknown entry")
           (List.filter (fn n => not (List.exists (fn m => m = n) names)) table_names)
