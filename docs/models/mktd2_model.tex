@@ -75,6 +75,7 @@ t,u,A,B & ::= & s \mid b \mid x \mid c \mid \underline n \mid \mathsf{succ}\,t
  \mid \mathsf{sumrec}(A,B,P,l,r,t)\\
  & \mid & \mathsf{Tree}(A) \mid \mathsf{leaf}(A,t) \mid \mathsf{branch}(A,l,r)
  \mid \mathsf{treerec}(A,P,l,b,t)\\
+ & \mid & \mathsf{W}(A,B) \mid \mathsf{sup}(A,B,x,s) \mid \mathsf{wrec}(A,B,P,e,t)\\
  & \mid & \mathsf{transport}(A,P,x,y,e,p) \mid \natrec(P,b,s,n) \mid \mathsf{let}\ x{:}A=t\ \mathsf{in}\ u
 \end{array}
 \]
@@ -226,6 +227,19 @@ For $P:\mathsf{Tree}(A)\to s$, the recursor checks
 \]
 It returns $P(t)$; the leaf case reduces to $L\,x$, and the branch case to
 $B\,l\,r\,(\mathsf{treerec}(A,P,L,B,l))\,(\mathsf{treerec}(A,P,L,B,r))$.
+
+The W-type $\mathsf{W}(A,B)$ (\#8226) has labels $A$ and, at a node labelled $x$, children
+indexed by $B\,x$, where $B:A\to s'$ for a sort $s'$ ($\Prop$ allowed); it lives in the
+larger of the levels of $A$ and $s'$, $\Prop$ counting as level $0$. Its constructor
+$\mathsf{sup}(A,B,x,s)$ takes $x:A$ and $s:\Pi y{:}B\,x.\,\mathsf{W}(A,B)$. For
+$P:\mathsf{W}(A,B)\to s$, the recursor checks
+\[
+ e:\Pi x{:}A.\,\Pi s{:}(\Pi y{:}B\,x.\,\mathsf{W}(A,B)).\,
+ (\Pi y{:}B\,x.\,P(s\,y))\to P(\mathsf{sup}(A,B,x,s)),
+\]
+returns $P(t)$, and $\mathsf{wrec}(A,B,P,e,\mathsf{sup}(A,B,x,s))$ reduces to
+$e\,x\,s\,(\lambda y{:}B\,x.\,\mathsf{wrec}(A,B,P,e,s\,y))$. The library defines Unit, Empty,
+Bool, natural numbers and lists from $\mathsf{W}$ and $\mathsf{Sum}$ (\code{DefTerm} definitions).
 Both recursors permit Type- or Prop-valued motives. This eliminates data,
 not an impredicative Prop existential, and introduces no unrestricted
 elimination of identity proofs into Type.
@@ -437,6 +451,15 @@ Every term whose type is a proposition denotes $\ast$. For the other terms:
  $(1,(\llbracket l\rrbracket,\llbracket r\rrbracket))$.
  $\llbracket\mathsf{treerec}(A,P,L,B,t)\rrbracket=r(\llbracket t\rrbracket)$, where $r((0,a))=\llbracket L\rrbracket(a)$
  and $r((1,(l,r')))=\llbracket B\rrbracket(l)(r')(r(l))(r(r'))$ (recursion on the least $n$ with the tree in $T_n$).
+\item $\llbracket\mathsf{W}(A,B)\rrbracket=W_\lambda$ for the level $\lambda=\lambda_i$ of the type, where
+ $W_0=\emptyset$, $W_{\alpha+1}=W_\alpha\cup\{(a,f):a\in\mathrm{El}(\llbracket A\rrbracket),\
+ f:\mathrm{El}(\llbracket B\rrbracket(a))\to W_\alpha\}$ and $W_\delta=\bigcup_{\alpha<\delta}W_\alpha$ at limits.
+ Every $\mathrm{El}(\llbracket B\rrbracket(a))$ is in $V_\lambda$, so it has fewer than $\lambda$ elements;
+ as $\lambda$ is regular, a function from it into $W_\lambda$ lands in some $W_\alpha$ with $\alpha<\lambda$,
+ so $W_\lambda$ is closed under $\mathsf{sup}$, and $W_\lambda\subseteq V_\lambda$.
+ $\llbracket\mathsf{sup}(A,B,x,s)\rrbracket=(\llbracket x\rrbracket,\llbracket s\rrbracket)$, and
+ $\llbracket\mathsf{wrec}(A,B,P,e,t)\rrbracket=r(\llbracket t\rrbracket)$ with
+ $r((a,f))=\llbracket e\rrbracket(a)(f)(r\circ f)$ (recursion on the least $\alpha$ with the tree in $W_{\alpha+1}$).
 \item $\llbracket\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\rrbracket_\rho=\llbracket u\rrbracket_{\rho[x\mapsto\llbracket t\rrbracket_\rho]}$.
 \end{itemize}
 Sizes: if the carriers involved lie in $V_{\lambda_i}$, so do function sets, sums of families,
@@ -500,7 +523,10 @@ $\modellink{MKTD2/symbols/SuccOrd.html}{\code{SuccOrd}}$, $\modellink{MKTD2/symb
 \begin{itemize}[nosep]
 \item Logic: $\modellink{MKTD2/postulates/pst_false_elim.html}{\code{ax\_false\_elim}}$, $\modellink{MKTD2/postulates/pst_dneg_elim.html}{\code{ax\_dneg\_elim}}$, $\modellink{MKTD2/postulates/pst_peirce.html}{\code{ax\_peirce}}$, because
  $\Prop$ is two-valued. (Classical logic is not choice; choice is $\modellink{MKTD2/axioms/axm_global_choice.html}{\code{ax\_global\_choice}}$.)
-\item $\Nat$: $\modellink{MKTD2/postulates/pst_peano_zero_not_succ.html}{\code{ax\_peano\_zero\_not\_succ}}$, $\modellink{MKTD2/postulates/pst_peano_succ_inj.html}{\code{ax\_peano\_succ\_inj}}$ hold in $\omega$.
+\item $\Nat$: $\modellink{MKTD2/postulates/pst_peano_zero_not_succ.html}{\code{ax\_peano\_zero\_not\_succ}}$, $\modellink{MKTD2/postulates/pst_peano_succ_inj.html}{\code{ax\_peano\_succ\_inj}}$ hold in $\omega$
+ (both are also derived in the checker from $\natrec$, so they are eliminable, \#8226; so is \code{ax\_false\_elim}, since $\mathsf{False}:=\Pi P{:}\Prop.\,P$).
+\item Type theory: \code{pst\_funext} holds because a function denotes its graph and $\Id$ denotes
+ equality; \code{pst\_proof\_irrelevance} holds because every proof denotes $\ast$.
 \item Class-theory axioms of MKTD2: $\modellink{MKTD2/axioms/axm_extensionality.html}{\code{ax\_extensionality}}$ (equality is $\Id_{\Class}$, and classes are
  subsets of $V_\kappa$), $\modellink{MKTD2/axioms/axm_heredity.html}{\code{ax\_heredity}}$, $\modellink{MKTD2/axioms/axm_exponent.html}{\code{ax\_exponent}}$, $\modellink{MKTD2/axioms/axm_regularity.html}{\code{ax\_regularity}}$,
  $\modellink{MKTD2/axioms/axm_omega_set.html}{\code{ax\_omega\_set}}$, $\modellink{MKTD2/axioms/axm_pair_set.html}{\code{ax\_pair\_set}}$, $\modellink{MKTD2/axioms/axm_union_set.html}{\code{ax\_union\_set}}$,

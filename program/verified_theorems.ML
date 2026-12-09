@@ -5702,12 +5702,27 @@ struct
   in
     (* [WHY] ex falso is eliminable and its justification uses no postulate, so the other
        justifications may cite it: it is replaced by its proof before they are checked *)
+    (* [WHY] #8226: NatRec eliminates into Type, so IsZero and Pred are definable on the primitive
+       Nat and the two Peano laws hold by computation (as for NatW). *)
+    fun isZeroNat t = NatRec (Lam ("w_m", TNat, TProp), Const "True", Lam ("w_n", TNat, Lam ("w_ih", TProp, Const "False")), t)
+    fun predNat t = NatRec (Lam ("w_m", TNat, TNat), NatLit 0, Lam ("w_n", TNat, Lam ("w_ih", TNat, Var "w_n")), t)
+    val peanoZeroNotSucc =
+      Lam ("n", TNat, Lam ("h", Id (TNat, Succ (Var "n"), NatLit 0),
+        App (Transport (TNat, Lam ("w_q", TNat, Pi ("_", isZeroNat (Var "w_q"), isZeroNat (Succ (Var "n")))),
+                        Succ (Var "n"), NatLit 0, Var "h", Lam ("w_z", isZeroNat (Succ (Var "n")), Var "w_z")),
+             Lam ("w_P", TProp, Lam ("w_h", Var "w_P", Var "w_h")))))
+    val peanoSuccInj =
+      Lam ("n", TNat, Lam ("m", TNat, Lam ("h", Id (TNat, Succ (Var "n"), Succ (Var "m")),
+        Transport (TNat, Lam ("w_q", TNat, Id (TNat, Var "n", predNat (Var "w_q"))),
+                   Succ (Var "n"), Succ (Var "m"), Var "h", Refl (Var "n")))))
     val inlineFalseElim =
       inlineConsts [("pst_false_elim", Lam ("P", TProp, Lam ("h", Pi ("Q", TProp, Var "Q"), App (Var "h", Var "P"))))]
     val eliminablePostulates : (string * Term) list = [
       (* h is annotated with the definiens of False: application does not unfold definitions,
          conversion against the declared type does *)
       ("pst_false_elim", Lam ("P", TProp, Lam ("h", Pi ("Q", TProp, Var "Q"), App (Var "h", Var "P")))),
+      ("pst_peano_zero_not_succ", peanoZeroNotSucc),
+      ("pst_peano_succ_inj", peanoSuccInj),
       ("pst_empty_no_elements", emptyNoElements),
       ("pst_empty_set", emptySetProof),
       ("pst_empty_ord", Pair (transEmpty, fromEmpty Trans)),
@@ -5727,7 +5742,6 @@ struct
 
   (* [WHY] #8114: every other postulate of MKTD2, classified once. Kinds:
        "logic"   - a law of classical logic (MKTD1: the propositional axioms A0-A13);
-       "system"  - a law of the type Nat of MKTD2-system, not a statement about classes;
        "type theory" - a principle of the type theory that holds in its set model (#8226);
        "theorem" - a theorem of MKTD1, assumed in MKTD2 until it is derived there; the note names
                    the MKTD1 entry that proves it, or says why the MKTD2 form differs.
@@ -5738,8 +5752,6 @@ struct
     ("pst_peirce", "logic", "Peirce's law"),
     ("pst_funext", "type theory", "function extensionality (Type_0); holds in the set model, where a function is its graph"),
     ("pst_proof_irrelevance", "type theory", "any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}"),
-    ("pst_peano_zero_not_succ", "system", "0 is not a successor in the type Nat"),
-    ("pst_peano_succ_inj", "system", "the successor of the type Nat is injective"),
     ("pst_cardof_omega", "theorem", "|omega| = omega under MKTD1 3.41 def_cardinality; the MKTD1 core proves this equality (lem_omega_card_eq); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open"),
     ("pst_cardof_on", "theorem", "|On| = On under MKTD1 3.41 def_cardinality (no ordinal dominates On); in MKTD2 the equality is open; theorem 53 proves Card(On) separately using V as its witness")
   ]

@@ -4,7 +4,7 @@ Generator: tools/mktd2_axiom_footprint.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null
 
 Theorem records: 210 (Derived 185, Definitional 18, Axiomatic 7)
-Derived theorems using no postulate at all: 147 of 185
+Derived theorems using no postulate at all: 149 of 185
 Postulates (ax_/def_) declared in context: 32
 
 Class-theory axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):
@@ -42,6 +42,8 @@ MKTD1 kernel axiom rules and their MKTD2 counterparts (mktd1AxiomRules):
 
 Eliminable postulates (closed proof from the remaining context, re-checked at load time):
   pst_false_elim
+  pst_peano_zero_not_succ
+  pst_peano_succ_inj
   pst_empty_no_elements
   pst_empty_set
   pst_empty_ord
@@ -62,16 +64,12 @@ Other postulates of MKTD2 (mktd2PostulateTable; kind, then note):
   pst_peirce [logic]: Peirce's law
   pst_funext [type theory]: function extensionality (Type_0); holds in the set model, where a function is its graph
   pst_proof_irrelevance [type theory]: any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}
-  pst_peano_zero_not_succ [system]: 0 is not a successor in the type Nat
-  pst_peano_succ_inj [system]: the successor of the type Nat is injective
   pst_cardof_omega [theorem]: |omega| = omega under MKTD1 3.41 def_cardinality; the MKTD1 core proves this equality (lem_omega_card_eq); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
   pst_cardof_on [theorem]: |On| = On under MKTD1 3.41 def_cardinality (no ordinal dominates On); in MKTD2 the equality is open; theorem 53 proves Card(On) separately using V as its witness
 
 Irreducible postulates used by Derived theorems (kind, count, then theorem names):
   pst_dneg_elim [logic] (1): thm_a10
   pst_peirce [logic] (1): thm_a12
-  pst_peano_zero_not_succ [system] (1): thm_zero_not_succ
-  pst_peano_succ_inj [system] (1): thm_succ_injective
   axm_extensionality [class-theory axiom] (22): thm_v_ind, thm_on_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   axm_heredity [class-theory axiom] (21): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_on_card, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_emptyset_in_v, thm_inter_set_left, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_inter_set_right, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   axm_omega_set [class-theory axiom] (21): thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_emptyset_in_v, thm_omega_in_v, thm_power_omega_is_set, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_power_omega_in_v, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
