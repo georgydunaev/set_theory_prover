@@ -328,13 +328,13 @@ PairSetAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: omega_cardinal.ML, universe_definitions.ML, unordered_set_pair.ML
+  Library: m_type_corecursion.ML, omega_cardinal.ML, universe_definitions.ML, unordered_set_pair.ML
 EpsChoiceAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML, limit_recursion_approximation.ML, set_images.ML
+  Library: entry_proofs.ML, limit_recursion_approximation.ML, m_type_corecursion.ML, set_images.ML
 CardLessOrderAx  [extension: Cardinal order axiom]
   Lean:    none yet
   Recheck: none yet
@@ -365,6 +365,12 @@ OmegaSetAx  [core]
   Self:    none yet
   Tests:   none yet
   Library: entry_proofs.ML, omega_cardinal.ML, universe_definitions.ML
+Thm  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, universe_definitions.ML
 VUniverseAx  [core]
   Lean:    none yet
   Recheck: none yet
@@ -384,7 +390,7 @@ UnionSetAx  [core]
   Tests:   slices z
   Library: union_from_tarski.ML
 
-Rows: 61; with Lean 25, Recheck 3, Self 0, Tests 37, Library 54.
+Rows: 62; with Lean 25, Recheck 3, Self 0, Tests 37, Library 55.
 
 MKTD2 term formers and their typing rules (DependentSyntax.Term)
 ================================================================
@@ -392,13 +398,13 @@ Universe  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ah, ai, al, an, e, j, p
+  Tests:   slices ah, ai, ak, al, an, e, j, p
   Library: verified_theorems.ML
 TProp  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.srt
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ac, ak, e, j, m, p, r, s
+  Tests:   slices ac, e, j, m, p, r, s
   Library: verified_theorems.ML
 TSet  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.setT
@@ -416,7 +422,7 @@ TSum  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ai, am
+  Tests:   slices ai, ak, am
   Library: verified_theorems.ML
 InL  [term former]
   Lean:    none yet
@@ -434,7 +440,7 @@ SumRec  [term former]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ai
+  Tests:   slices ai, ak
   Library: verified_theorems.ML
 TTree  [term former]
   Lean:    none yet
@@ -459,6 +465,24 @@ TreeRec  [term former]
   Recheck: none yet
   Self:    none yet
   Tests:   slices ai
+  Library: verified_theorems.ML
+TW  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ak
+  Library: verified_theorems.ML
+Sup  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ak
+  Library: verified_theorems.ML
+WRec  [term former]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices ak
   Library: verified_theorems.ML
 TList  [term former]
   Lean:    none yet
@@ -488,7 +512,7 @@ TNat  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.nat
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, ag, ah, ai, aj, ak, al, am, e, p
+  Tests:   slices ad, ae, ag, ah, ai, aj, al, am, e, p
   Library: verified_theorems.ML
 Var  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.var
@@ -506,7 +530,7 @@ NatLit  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.lit
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ad, ae, af, ag, ah, ai, aj, ak, al, am, e, p
+  Tests:   slices ad, ae, af, ag, ah, ai, aj, al, am, e, p
   Library: verified_theorems.ML
 Succ  [term former]
   Lean:    formal/lean/ObeliskModels/MKTD2/Syntax.lean Tm.succ
@@ -587,5 +611,5 @@ Let  [term former]
   Tests:   slices ac, ag, al, e, j, m, p, x
   Library: verified_theorems.ML
 
-Rows: 33; with Lean 21, Recheck 0, Self 1, Tests 33, Library 32.
+Rows: 36; with Lean 21, Recheck 0, Self 1, Tests 36, Library 35.
 
