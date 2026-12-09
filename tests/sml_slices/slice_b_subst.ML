@@ -23,7 +23,7 @@ fun stripAnsiSliceB (s: string) : string =
           else skipCSI rest
     and strip [] = []
       | strip (c :: #"[" :: rest) =
-          if c = cEsc then skipCSI rest else c :: strip (#"[" :: rest)
+          if c = c_esc then skipCSI rest else c :: strip (#"[" :: rest)
       | strip (c :: rest) = c :: strip rest
   in
     String.implode (strip cs)

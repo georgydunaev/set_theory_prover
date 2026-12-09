@@ -36,8 +36,8 @@ structure HOLUniverseDefinitions :> HOL_UNIVERSE_DEFINITIONS =
 struct
   open HOLDefinitions
 
-  val sSub = gSubsetOfOrEqualTo
-  val sOmega = gGreekSmallOmega
+  val sSub = g_subset_of_or_equal_to
+  val sOmega = g_greek_small_omega
 
   (* 1. 3.16 def_power_class: Pow(K) = {x:Class | (x <= K)} *)
   val (u_store_1, def_pow) =

@@ -64,39 +64,39 @@ fun ansi_to_html s =
       end
 
     val codes = [
-      ((gEsc ^ "[1;30m"), (htSpanOpenA [htAttr "class" "ansi-gray"])),
-      ((gEsc ^ "[1;31m"), (htSpanOpenA [htAttr "class" "ansi-bold-red"])),
-      ((gEsc ^ "[1;32m"), (htSpanOpenA [htAttr "class" "ansi-bold-green"])),
-      ((gEsc ^ "[1;33m"), (htSpanOpenA [htAttr "class" "ansi-bold-yellow"])),
-      ((gEsc ^ "[1;34m"), (htSpanOpenA [htAttr "class" "ansi-bold-blue"])),
-      ((gEsc ^ "[1;35m"), (htSpanOpenA [htAttr "class" "ansi-bold-magenta"])),
-      ((gEsc ^ "[1;36m"), (htSpanOpenA [htAttr "class" "ansi-bold-cyan"])),
-      ((gEsc ^ "[1;37m"), (htSpanOpenA [htAttr "class" "ansi-bold-white"])),
-      ((gEsc ^ "[0;30m"), (htSpanOpenA [htAttr "class" "ansi-gray"])),
-      ((gEsc ^ "[0;31m"), (htSpanOpenA [htAttr "class" "ansi-light-red"])),
-      ((gEsc ^ "[0;32m"), (htSpanOpenA [htAttr "class" "ansi-light-green"])),
-      ((gEsc ^ "[0;33m"), (htSpanOpenA [htAttr "class" "ansi-yellow"])),
-      ((gEsc ^ "[0;34m"), (htSpanOpenA [htAttr "class" "ansi-light-blue"])),
-      ((gEsc ^ "[0;35m"), (htSpanOpenA [htAttr "class" "ansi-light-magenta"])),
-      ((gEsc ^ "[0;36m"), (htSpanOpenA [htAttr "class" "ansi-cyan"])),
-      ((gEsc ^ "[0;37m"), (htSpanOpenA [htAttr "class" "ansi-white"])),
-      ((gEsc ^ "[0;90m"), (htSpanOpenA [htAttr "class" "ansi-gray"])),
-      ((gEsc ^ "[0;91m"), (htSpanOpenA [htAttr "class" "ansi-light-red"])),
-      ((gEsc ^ "[0;92m"), (htSpanOpenA [htAttr "class" "ansi-light-green"])),
-      ((gEsc ^ "[0;93m"), (htSpanOpenA [htAttr "class" "ansi-light-yellow"])),
-      ((gEsc ^ "[0;94m"), (htSpanOpenA [htAttr "class" "ansi-light-blue"])),
-      ((gEsc ^ "[0;95m"), (htSpanOpenA [htAttr "class" "ansi-light-magenta"])),
-      ((gEsc ^ "[0;96m"), (htSpanOpenA [htAttr "class" "ansi-light-cyan"])),
-      ((gEsc ^ "[0;97m"), (htSpanOpenA [htAttr "class" "ansi-white"])),
-      ((gEsc ^ "[1;90m"), (htSpanOpenA [htAttr "class" "ansi-gray"])),
-      ((gEsc ^ "[1;91m"), (htSpanOpenA [htAttr "class" "ansi-bold-red"])),
-      ((gEsc ^ "[1;92m"), (htSpanOpenA [htAttr "class" "ansi-bold-green"])),
-      ((gEsc ^ "[1;93m"), (htSpanOpenA [htAttr "class" "ansi-bold-yellow"])),
-      ((gEsc ^ "[1;94m"), (htSpanOpenA [htAttr "class" "ansi-bold-blue"])),
-      ((gEsc ^ "[1;95m"), (htSpanOpenA [htAttr "class" "ansi-bold-magenta"])),
-      ((gEsc ^ "[1;96m"), (htSpanOpenA [htAttr "class" "ansi-bold-cyan"])),
-      ((gEsc ^ "[1;97m"), (htSpanOpenA [htAttr "class" "ansi-bold-white"])),
-      ((gEsc ^ "[44m"),   (htSpanOpenA [htAttr "class" "ansi-bg-blue"]))
+      ((g_esc ^ "[1;30m"), (htSpanOpenA [htAttr "class" "ansi-gray"])),
+      ((g_esc ^ "[1;31m"), (htSpanOpenA [htAttr "class" "ansi-bold-red"])),
+      ((g_esc ^ "[1;32m"), (htSpanOpenA [htAttr "class" "ansi-bold-green"])),
+      ((g_esc ^ "[1;33m"), (htSpanOpenA [htAttr "class" "ansi-bold-yellow"])),
+      ((g_esc ^ "[1;34m"), (htSpanOpenA [htAttr "class" "ansi-bold-blue"])),
+      ((g_esc ^ "[1;35m"), (htSpanOpenA [htAttr "class" "ansi-bold-magenta"])),
+      ((g_esc ^ "[1;36m"), (htSpanOpenA [htAttr "class" "ansi-bold-cyan"])),
+      ((g_esc ^ "[1;37m"), (htSpanOpenA [htAttr "class" "ansi-bold-white"])),
+      ((g_esc ^ "[0;30m"), (htSpanOpenA [htAttr "class" "ansi-gray"])),
+      ((g_esc ^ "[0;31m"), (htSpanOpenA [htAttr "class" "ansi-light-red"])),
+      ((g_esc ^ "[0;32m"), (htSpanOpenA [htAttr "class" "ansi-light-green"])),
+      ((g_esc ^ "[0;33m"), (htSpanOpenA [htAttr "class" "ansi-yellow"])),
+      ((g_esc ^ "[0;34m"), (htSpanOpenA [htAttr "class" "ansi-light-blue"])),
+      ((g_esc ^ "[0;35m"), (htSpanOpenA [htAttr "class" "ansi-light-magenta"])),
+      ((g_esc ^ "[0;36m"), (htSpanOpenA [htAttr "class" "ansi-cyan"])),
+      ((g_esc ^ "[0;37m"), (htSpanOpenA [htAttr "class" "ansi-white"])),
+      ((g_esc ^ "[0;90m"), (htSpanOpenA [htAttr "class" "ansi-gray"])),
+      ((g_esc ^ "[0;91m"), (htSpanOpenA [htAttr "class" "ansi-light-red"])),
+      ((g_esc ^ "[0;92m"), (htSpanOpenA [htAttr "class" "ansi-light-green"])),
+      ((g_esc ^ "[0;93m"), (htSpanOpenA [htAttr "class" "ansi-light-yellow"])),
+      ((g_esc ^ "[0;94m"), (htSpanOpenA [htAttr "class" "ansi-light-blue"])),
+      ((g_esc ^ "[0;95m"), (htSpanOpenA [htAttr "class" "ansi-light-magenta"])),
+      ((g_esc ^ "[0;96m"), (htSpanOpenA [htAttr "class" "ansi-light-cyan"])),
+      ((g_esc ^ "[0;97m"), (htSpanOpenA [htAttr "class" "ansi-white"])),
+      ((g_esc ^ "[1;90m"), (htSpanOpenA [htAttr "class" "ansi-gray"])),
+      ((g_esc ^ "[1;91m"), (htSpanOpenA [htAttr "class" "ansi-bold-red"])),
+      ((g_esc ^ "[1;92m"), (htSpanOpenA [htAttr "class" "ansi-bold-green"])),
+      ((g_esc ^ "[1;93m"), (htSpanOpenA [htAttr "class" "ansi-bold-yellow"])),
+      ((g_esc ^ "[1;94m"), (htSpanOpenA [htAttr "class" "ansi-bold-blue"])),
+      ((g_esc ^ "[1;95m"), (htSpanOpenA [htAttr "class" "ansi-bold-magenta"])),
+      ((g_esc ^ "[1;96m"), (htSpanOpenA [htAttr "class" "ansi-bold-cyan"])),
+      ((g_esc ^ "[1;97m"), (htSpanOpenA [htAttr "class" "ansi-bold-white"])),
+      ((g_esc ^ "[44m"),   (htSpanOpenA [htAttr "class" "ansi-bg-blue"]))
     ]
 
     fun find_code i [] = NONE
@@ -112,9 +112,9 @@ fun ansi_to_html s =
     fun loop i open_spans acc =
       if i >= len then
         String.concat (List.rev (close_all open_spans acc))
-      else if match_prefix (gEsc ^ "[0m") i then
+      else if match_prefix (g_esc ^ "[0m") i then
         loop (i + 4) 0 (close_all open_spans acc)
-      else if String.sub(s, i) = cEsc then
+      else if String.sub(s, i) = c_esc then
         case find_code i codes of
             SOME (clen, tag) => loop (i + clen) (open_spans + 1) (tag :: acc)
           | NONE => loop (skip_esc (i + 1)) open_spans acc
@@ -522,7 +522,7 @@ fun scan_square_kind s j len depth has_at has_slash has_comma is_image =
         in
           scan_square_kind s (skip_tag (j + 1)) len depth has_at has_slash has_comma is_image
         end
-      else if c = cEsc then
+      else if c = c_esc then
         let
           fun skip_ansi k =
             if k >= len then len
@@ -575,7 +575,7 @@ fun check_is_image s i =
                 else
                   let val c = String.sub(s, m)
                   in
-                    if c = #"[" andalso m > 0 andalso String.sub(s, m - 1) = cEsc then
+                    if c = #"[" andalso m > 0 andalso String.sub(s, m - 1) = c_esc then
                       SOME (m - 1)
                     else if Char.isDigit c orelse c = #";" then
                       check_ansi (m - 1)
@@ -635,13 +635,13 @@ fun square_kind_meta SquareStoredType =
 (* Uses shared strip_html_tags from html_common.ML (HtmlCommon.strip_html_tags) *)
 
 fun infer_variable_sort (plain: string) (w: string) : string =
-  if w = gMathBoldSmallAlpha orelse w = gMathBoldSmallBeta orelse w = gMathBoldSmallGamma orelse
-     w = gMathBoldSmallPhi orelse w = gMathBoldSmallPsi orelse w = gMathBoldSmallChi orelse
+  if w = g_math_bold_small_alpha orelse w = g_math_bold_small_beta orelse w = g_math_bold_small_gamma orelse
+     w = g_math_bold_small_phi orelse w = g_math_bold_small_psi orelse w = g_math_bold_small_chi orelse
      String.isSubstring ("(" ^ w ^ ":Fm)") plain then
     "formula variable"
   else if String.isSubstring ("(" ^ w ^ ":Name)") plain orelse
           String.isSubstring ("(" ^ w ^ ":Variable)") plain orelse
-          String.isSubstring (gLeftWhiteCurlyBracket ^ w ^ gRightWhiteCurlyBracket) plain orelse
+          String.isSubstring (g_left_white_curly_bracket ^ w ^ g_right_white_curly_bracket) plain orelse
           String.isSubstring ("IFV(" ^ w ^ ",") plain orelse
           String.isSubstring ("," ^ w ^ ",") plain orelse
           String.isSubstring ("," ^ w ^ ",(") plain then
@@ -651,18 +651,18 @@ fun infer_variable_sort (plain: string) (w: string) : string =
   else if String.isSubstring ("(" ^ w ^ ":Type)") plain orelse
           String.isSubstring ("NFV(" ^ w ^ ",") plain orelse
           String.isSubstring (":" ^ w ^ ".Expression)") plain orelse
-          String.isSubstring ((":" ^ gMathLeftWhiteSquareBracket) ^ w ^ (gMathRightWhiteSquareBracket ^ ")")) plain then
+          String.isSubstring ((":" ^ g_math_left_white_square_bracket) ^ w ^ (g_math_right_white_square_bracket ^ ")")) plain then
     "type variable"
-  else if w = sTe orelse w = "T_e" orelse String.isSubstring ("(" ^ w ^ (":Bool" ^ gRightwardsArrow ^ "Type)")) plain then
+  else if w = sTe orelse w = "T_e" orelse String.isSubstring ("(" ^ w ^ (":Bool" ^ g_rightwards_arrow ^ "Type)")) plain then
     "type-family variable"
   else if w = st1 orelse w = st2 orelse w = "t1" orelse w = "t2" then
     "branch term variable"
   else if w = "t" orelse String.isSubstring ("(" ^ w ^ ":eval(") plain then
     "term expression variable"
-  else if w = "G" orelse w = gGreekCapGamma orelse
+  else if w = "G" orelse w = g_greek_cap_gamma orelse
           String.isSubstring ("(" ^ w ^ ":Ctx") plain then
     "context variable"
-  else if w = gMathSansSerifItalicCapW orelse String.isSubstring ("(" ^ w ^ ":Theory)") plain then
+  else if w = g_math_sans_serif_italic_cap_w orelse String.isSubstring ("(" ^ w ^ ":Theory)") plain then
     "theory variable"
   else if String.isSubstring ("(" ^ w ^ ":Bool)") plain then
     "boolean variable"
@@ -670,9 +670,9 @@ fun infer_variable_sort (plain: string) (w: string) : string =
     "class variable";
 
 fun is_binder_operator_pat (pat: string) : bool =
-  pat = gForAll orelse pat = gThereExists orelse pat = (gThereExists ^ "!") orelse pat = "!" orelse
-  pat = gGreekCapSigma orelse pat = gGreekCapPi orelse pat = gGreekSmallLamda orelse
-  pat = gGreekSmallIota orelse pat = gGreekSmallTau orelse pat = gGreekSmallEpsilon orelse pat = gGreekSmallKappa orelse
+  pat = g_for_all orelse pat = g_there_exists orelse pat = (g_there_exists ^ "!") orelse pat = "!" orelse
+  pat = g_greek_cap_sigma orelse pat = g_greek_cap_pi orelse pat = g_greek_small_lamda orelse
+  pat = g_greek_small_iota orelse pat = g_greek_small_tau orelse pat = g_greek_small_epsilon orelse pat = g_greek_small_kappa orelse
   pat = "forall" orelse pat = "exists" orelse pat = "exists!" orelse
   pat = "Sigma" orelse pat = "Pi" orelse pat = "fn" orelse pat = "lambda" orelse
   pat = "iota" orelse pat = "tau" orelse pat = "eps" orelse pat = "epsilon" orelse pat = "kappa";
@@ -765,7 +765,7 @@ fun linkify_unicode_html_base base_href s =
                 case bstack of
                     BraceComprehension :: _ =>
                       ("symbols/class-comprehension.html",
-                       ("Class comprehension separator | in { x | " ^ gGreekKaiSymbol ^ " } (AST constructor: CpKappa, binder)"))
+                       ("Class comprehension separator | in { x | " ^ g_greek_kai_symbol ^ " } (AST constructor: CpKappa, binder)"))
                   | _ =>
                       ("symbols/card-op.html",
                        "Cardinality / equinumerosity |C| (AST constructor: CpSymbol Cardinality, functional symbol)")
@@ -856,112 +856,112 @@ fun linkify_unicode_html_base base_href s =
 val linkify_unicode_html = linkify_unicode_html_base "";
 
 fun is_ansii_binary_infix_op pat =
-  pat = gLogicalAnd (* /\ *)
-  orelse pat = gLogicalOr (* \/ *)
-  orelse pat = (gEmDash ^ gRightwardsArrow) (* --> *)
-  orelse pat = ("-" ^ gRightwardsArrow) (* --> *)
-  orelse pat = gLongRightwardsArrow (* --> *)
-  orelse pat = gRightwardsDoubleArrow (* --> *)
-  orelse pat = gLeftwardsDoubleArrow (* <-- *)
-  orelse pat = gLongLeftwardsDoubleArrow (* <-- *)
-  orelse pat = (gEmDash ^ gLeftwardsArrowFromBar) (* <-- *)
-  orelse pat = (gLeftwardsArrowFromBar ^ "-") (* <-- *)
-  orelse pat = (gLeftwardsArrow ^ gRightwardsArrow) (* <--> *)
-  orelse pat = gLongLeftRightArrow (* <--> *)
-  orelse pat = gLeftRightDoubleArrow (* <--> *)
-  orelse pat = gLeftRightArrow (* <-> *)
-  orelse pat = gRightwardsArrow (* -> *)
-  orelse pat = gLeftwardsArrowFromBar (* <- *)
-  orelse pat = gMultiplicationSign (* * *)
-  orelse pat = gSubsetOfOrEqualTo (* c= *)
-  orelse pat = gIdenticalTo (* === *)
-  orelse pat = gNotEqualTo (* != *)
-  orelse pat = gPrecedesAboveSingleLineEqualsSign (* =<= *)
-  orelse pat = gPrecedes (* <= *)
-  orelse pat = gUnion (* u+ *)
-  orelse pat = gIntersection (* n+ *)
-  orelse pat = gProportion (* :: *)
-  orelse pat = gLongRightwardsDoubleArrowFromBar (* ==> *)
-  orelse pat = gRightwardsArrowFromBar (* |-> *)
-  orelse pat = gRingOperator; 
+  pat = g_logical_and (* /\ *)
+  orelse pat = g_logical_or (* \/ *)
+  orelse pat = (g_em_dash ^ g_rightwards_arrow) (* --> *)
+  orelse pat = ("-" ^ g_rightwards_arrow) (* --> *)
+  orelse pat = g_long_rightwards_arrow (* --> *)
+  orelse pat = g_rightwards_double_arrow (* --> *)
+  orelse pat = g_leftwards_double_arrow (* <-- *)
+  orelse pat = g_long_leftwards_double_arrow (* <-- *)
+  orelse pat = (g_em_dash ^ g_leftwards_arrow_from_bar) (* <-- *)
+  orelse pat = (g_leftwards_arrow_from_bar ^ "-") (* <-- *)
+  orelse pat = (g_leftwards_arrow ^ g_rightwards_arrow) (* <--> *)
+  orelse pat = g_long_left_right_arrow (* <--> *)
+  orelse pat = g_left_right_double_arrow (* <--> *)
+  orelse pat = g_left_right_arrow (* <-> *)
+  orelse pat = g_rightwards_arrow (* -> *)
+  orelse pat = g_leftwards_arrow_from_bar (* <- *)
+  orelse pat = g_multiplication_sign (* * *)
+  orelse pat = g_subset_of_or_equal_to (* c= *)
+  orelse pat = g_identical_to (* === *)
+  orelse pat = g_not_equal_to (* != *)
+  orelse pat = g_precedes_above_single_line_equals_sign (* =<= *)
+  orelse pat = g_precedes (* <= *)
+  orelse pat = g_union (* u+ *)
+  orelse pat = g_intersection (* n+ *)
+  orelse pat = g_proportion (* :: *)
+  orelse pat = g_long_rightwards_double_arrow_from_bar (* ==> *)
+  orelse pat = g_rightwards_arrow_from_bar (* |-> *)
+  orelse pat = g_ring_operator; 
 
 fun unicode_op_to_ansii pat =
   if pat = sCode then "^code"
-  else if pat = gProportion then " :: "
-  else if pat = gLongRightwardsDoubleArrowFromBar then " ==> "
-  else if pat = gRightwardsArrowFromBar then " |-> "
-  else if pat = gRingOperator then " o "
-  else if pat = (gGreekSmallMu ^ "_Variable") then "mu_Variable"
-  else if pat = (gGreekSmallMu ^ "_Nat") then "mu_Nat"
-  else if pat = (gGreekSmallMu ^ "_A") then "mu_A"
-  else if pat = (gGreekSmallMu ^ "_" ^ gGreekSmallRho) then "mu_rho"
-  else if pat = (gThereExists ^ "!") then "exists!"
-  else if pat = gMathSansSerifItalicCapT orelse pat = gMathSansSerifItalicSmallJ orelse pat = gMathScriptCapT then "Tau"
-  else if pat = gMathSansSerifItalicCapF orelse pat = gScriptCapF then "Fau"
-  else if pat = gMathSansSerifItalicCapE orelse pat = gScriptCapE then "Eau"
-  else if pat = gMathSansSerifItalicCapW orelse pat = gMathScriptCapW then "W"
-  else if pat = gMathScriptCapV then "V"
-  else if pat = gMathScriptCapP then "Power"
-  else if pat = gMathBoldSmallAlpha then "alpha"
-  else if pat = gMathBoldSmallBeta then "beta"
-  else if pat = gMathBoldSmallGamma then "gamma"
-  else if pat = gMathBoldSmallDelta then "delta"
-  else if pat = gMathBoldSmallPhi then "phi"
-  else if pat = gMathBoldSmallPsi then "psi"
-  else if pat = gMathBoldSmallChi then "chi"
-  else if pat = gMathLeftWhiteSquareBracket then "[| "
-  else if pat = gMathRightWhiteSquareBracket then " |]"
-  else if pat = gLeftWhiteCurlyBracket then "{| "
-  else if pat = gRightWhiteCurlyBracket then " |}"
-  else if pat = gZNotationLeftImageBracket then "(|| "
-  else if pat = gZNotationRightImageBracket then " ||)"
-  else if pat = gMathLeftDoubleAngleBracket then "<< "
-  else if pat = gMathRightDoubleAngleBracket then " >>"
-  else if pat = gSingleLeftPointingAngleQuotationMark then "<| "
-  else if pat = gSingleRightPointingAngleQuotationMark then " |>"
-  else if pat = gMathLeftAngleBracket then "<"
-  else if pat = gMathRightAngleBracket then ">"
-  else if pat = gRightwardsArrowWithHook then "Emb"
-  else if pat = gMathDoubleStruckDigitOne then "Unit"
-  else if pat = gMathDoubleStruckDigitZero then "Void"
-  else if pat = (gLeftwardsArrow ^ gRightwardsArrow) orelse pat = gLongLeftRightArrow orelse pat = gLeftRightDoubleArrow then " <--> "
-  else if pat = (gEmDash ^ gRightwardsArrow) orelse pat = ("-" ^ gRightwardsArrow) orelse pat = gLongRightwardsArrow orelse pat = gRightwardsDoubleArrow then " --> "
-  else if pat = gLeftwardsDoubleArrow orelse pat = gLongLeftwardsDoubleArrow orelse pat = (gEmDash ^ gLeftwardsArrowFromBar) orelse pat = (gLeftwardsArrowFromBar ^ "-") then " <-- "
-  else if pat = gLeftRightArrow then " <-> "
-  else if pat = gRightwardsArrow then " -> "
-  else if pat = gLeftwardsArrowFromBar then " <- "
-  else if pat = gMultiplicationSign then " * "
-  else if pat = gLogicalAnd then " /\\ "
-  else if pat = gLogicalOr then " \\/ "
-  else if pat = gUpTack then "F"
-  else if pat = gDownTack then "T"
-  else if pat = gForAll then "forall"
-  else if pat = gThereExists then "exists"
-  else if pat = gElementOf then " in "
-  else if pat = gNotAnElementOf then " notin "
-  else if pat = gSubsetOfOrEqualTo then " c= "
-  else if pat = gEmptySet then "EmptySet"
-  else if pat = gNAryUnion then "Union"
-  else if pat = gNAryIntersection then "Inter"
-  else if pat = gUnion then " u+ "
-  else if pat = gIntersection then " n+ "
-  else if pat = gRightTack orelse pat = gAssertion then "|-"
-  else if pat = (gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal) then " --- "
-  else if pat = gPrecedesAboveSingleLineEqualsSign then " =<= "
-  else if pat = gPrecedes then " <= "
-  else if pat = gIdenticalTo then " === "
-  else if pat = gNotEqualTo then " != "
-  else if pat = gGreekCapGamma then "Gamma"
-  else if pat = gGreekCapSigma then "Sigma"
-  else if pat = gGreekCapPi then "Pi"
-  else if pat = gGreekSmallLamda then "fn"
-  else if pat = gGreekSmallIota then "iota"
-  else if pat = gGreekSmallTau then "tau"
-  else if pat = gGreekSmallEpsilon then "eps"
-  else if pat = gGreekSmallKappa then "kappa"
-  else if pat = gGreekSmallOmega then "omega"
-  else if pat = gGreekSmallRho then "rho"
-  else if pat = gNotSign then "~"
+  else if pat = g_proportion then " :: "
+  else if pat = g_long_rightwards_double_arrow_from_bar then " ==> "
+  else if pat = g_rightwards_arrow_from_bar then " |-> "
+  else if pat = g_ring_operator then " o "
+  else if pat = (g_greek_small_mu ^ "_Variable") then "mu_Variable"
+  else if pat = (g_greek_small_mu ^ "_Nat") then "mu_Nat"
+  else if pat = (g_greek_small_mu ^ "_A") then "mu_A"
+  else if pat = (g_greek_small_mu ^ "_" ^ g_greek_small_rho) then "mu_rho"
+  else if pat = (g_there_exists ^ "!") then "exists!"
+  else if pat = g_math_sans_serif_italic_cap_t orelse pat = g_math_sans_serif_italic_small_j orelse pat = g_math_script_cap_t then "Tau"
+  else if pat = g_math_sans_serif_italic_cap_f orelse pat = g_script_cap_f then "Fau"
+  else if pat = g_math_sans_serif_italic_cap_e orelse pat = g_script_cap_e then "Eau"
+  else if pat = g_math_sans_serif_italic_cap_w orelse pat = g_math_script_cap_w then "W"
+  else if pat = g_math_script_cap_v then "V"
+  else if pat = g_math_script_cap_p then "Power"
+  else if pat = g_math_bold_small_alpha then "alpha"
+  else if pat = g_math_bold_small_beta then "beta"
+  else if pat = g_math_bold_small_gamma then "gamma"
+  else if pat = g_math_bold_small_delta then "delta"
+  else if pat = g_math_bold_small_phi then "phi"
+  else if pat = g_math_bold_small_psi then "psi"
+  else if pat = g_math_bold_small_chi then "chi"
+  else if pat = g_math_left_white_square_bracket then "[| "
+  else if pat = g_math_right_white_square_bracket then " |]"
+  else if pat = g_left_white_curly_bracket then "{| "
+  else if pat = g_right_white_curly_bracket then " |}"
+  else if pat = g_z_notation_left_image_bracket then "(|| "
+  else if pat = g_z_notation_right_image_bracket then " ||)"
+  else if pat = g_math_left_double_angle_bracket then "<< "
+  else if pat = g_math_right_double_angle_bracket then " >>"
+  else if pat = g_single_left_pointing_angle_quotation_mark then "<| "
+  else if pat = g_single_right_pointing_angle_quotation_mark then " |>"
+  else if pat = g_math_left_angle_bracket then "<"
+  else if pat = g_math_right_angle_bracket then ">"
+  else if pat = g_rightwards_arrow_with_hook then "Emb"
+  else if pat = g_math_double_struck_digit_one then "Unit"
+  else if pat = g_math_double_struck_digit_zero then "Void"
+  else if pat = (g_leftwards_arrow ^ g_rightwards_arrow) orelse pat = g_long_left_right_arrow orelse pat = g_left_right_double_arrow then " <--> "
+  else if pat = (g_em_dash ^ g_rightwards_arrow) orelse pat = ("-" ^ g_rightwards_arrow) orelse pat = g_long_rightwards_arrow orelse pat = g_rightwards_double_arrow then " --> "
+  else if pat = g_leftwards_double_arrow orelse pat = g_long_leftwards_double_arrow orelse pat = (g_em_dash ^ g_leftwards_arrow_from_bar) orelse pat = (g_leftwards_arrow_from_bar ^ "-") then " <-- "
+  else if pat = g_left_right_arrow then " <-> "
+  else if pat = g_rightwards_arrow then " -> "
+  else if pat = g_leftwards_arrow_from_bar then " <- "
+  else if pat = g_multiplication_sign then " * "
+  else if pat = g_logical_and then " /\\ "
+  else if pat = g_logical_or then " \\/ "
+  else if pat = g_up_tack then "F"
+  else if pat = g_down_tack then "T"
+  else if pat = g_for_all then "forall"
+  else if pat = g_there_exists then "exists"
+  else if pat = g_element_of then " in "
+  else if pat = g_not_an_element_of then " notin "
+  else if pat = g_subset_of_or_equal_to then " c= "
+  else if pat = g_empty_set then "EmptySet"
+  else if pat = g_n_ary_union then "Union"
+  else if pat = g_n_ary_intersection then "Inter"
+  else if pat = g_union then " u+ "
+  else if pat = g_intersection then " n+ "
+  else if pat = g_right_tack orelse pat = g_assertion then "|-"
+  else if pat = (g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal) then " --- "
+  else if pat = g_precedes_above_single_line_equals_sign then " =<= "
+  else if pat = g_precedes then " <= "
+  else if pat = g_identical_to then " === "
+  else if pat = g_not_equal_to then " != "
+  else if pat = g_greek_cap_gamma then "Gamma"
+  else if pat = g_greek_cap_sigma then "Sigma"
+  else if pat = g_greek_cap_pi then "Pi"
+  else if pat = g_greek_small_lamda then "fn"
+  else if pat = g_greek_small_iota then "iota"
+  else if pat = g_greek_small_tau then "tau"
+  else if pat = g_greek_small_epsilon then "eps"
+  else if pat = g_greek_small_kappa then "kappa"
+  else if pat = g_greek_small_omega then "omega"
+  else if pat = g_greek_small_rho then "rho"
+  else if pat = g_not_sign then "~"
   else pat;
 
 fun word_to_ansii w =
@@ -981,114 +981,114 @@ val ansii_replacements : (string * string) list = [
   (sCode, "^code"),
   (sISigma1, "ISigma_1"),
   (sSigma1, "Sigma_1"),
-  ((gGreekSmallMu ^ "_Variable"), "mu_Variable"),
-  ((gGreekSmallMu ^ "_Nat"), "mu_Nat"),
-  ((gGreekSmallMu ^ "_A"), "mu_A"),
-  ((gGreekSmallMu ^ "_" ^ gGreekSmallRho), "mu_rho"),
-  ((gGreekSmallMu ^ "^val_" ^ gGreekSmallRho), "mu_val_rho"),
-  (("Val_" ^ gGreekSmallRho), "Val_rho"),
-  ((gThereExists ^ "! "), "exists!"),
-  ((gThereExists ^ "!"), "exists!"),
-  (gProportion, " :: "),
-  (gLongRightwardsDoubleArrowFromBar, " ==> "),
-  (gRightwardsArrowFromBar, " |-> "),
-  (gRingOperator, " o "),
-  ((gEmDash ^ gRightwardsArrow), " --> "),
-  (("-" ^ gRightwardsArrow), " --> "),
-  (gLongRightwardsArrow, " --> "),
-  (gRightwardsDoubleArrow, " --> "),
-  (gLeftwardsDoubleArrow, " <-- "),
-  (gLongLeftwardsDoubleArrow, " <-- "),
-  ((gEmDash ^ gLeftwardsArrowFromBar), " <-- "),
-  ((gLeftwardsArrowFromBar ^ "-"), " <-- "),
-  ((gLeftwardsArrow ^ gRightwardsArrow), " <--> "),
-  (gLongLeftRightArrow, " <--> "),
-  (gLeftRightDoubleArrow, " <--> "),
-  (gLeftRightArrow, " <-> "),
-  (gRightwardsArrow, " -> "),
-  (gLeftwardsArrowFromBar, " <- "),
-  (gRightwardsArrowWithHook, "Emb"),
-  (gMathDoubleStruckDigitOne, "Unit"),
-  (gMathDoubleStruckDigitZero, "Void"),
-  (gMathSansSerifItalicCapT, "Tau"),
-  (gMathSansSerifItalicCapT, "Tau"),
-  (gMathScriptCapT, "Tau"),
-  (gMathSansSerifItalicCapF, "Fau"),
-  (gScriptCapF, "Fau"),
-  (gMathSansSerifItalicCapE, "Eau"),
-  (gScriptCapE, "Eau"),
-  (gMathSansSerifItalicCapW, "W"),
-  (gMathScriptCapW, "W"),
-  (gMathScriptCapV, "V"),
-  (gMathScriptCapP, "Power"),
-  (gMathBoldSmallAlpha, "alpha"),
-  (gMathBoldSmallBeta, "beta"),
-  (gMathBoldSmallGamma, "gamma"),
-  (gMathBoldSmallDelta, "delta"),
-  (gMathBoldSmallPhi, "phi"),
-  (gMathBoldSmallPsi, "psi"),
-  (gMathBoldSmallChi, "chi"),
-  (gMathLeftWhiteSquareBracket, "[| "),
-  (gMathRightWhiteSquareBracket, " |]"),
-  (gLeftWhiteCurlyBracket, "{| "),
-  (gRightWhiteCurlyBracket, " |}"),
-  (gZNotationLeftImageBracket, "(|| "),
-  (gZNotationRightImageBracket, " ||)"),
-  (gMathLeftDoubleAngleBracket, "<< "),
-  (gMathRightDoubleAngleBracket, " >>"),
-  (gSingleLeftPointingAngleQuotationMark, "<| "),
-  (gSingleRightPointingAngleQuotationMark, " |>"),
-  (gMathLeftAngleBracket, "<"),
-  (gMathRightAngleBracket, ">"),
-  (gMultiplicationSign, " * "),
-  (gLogicalAnd, " /\\ "),
-  (gLogicalOr, " \\/ "),
-  (gUpTack, "F"),
-  (gDownTack, "T"),
-  ((gForAll ^ " "), "forall"),
-  (gForAll, "forall"),
-  ((gThereExists ^ " "), "exists"),
-  (gThereExists, "exists"),
-  ((" " ^ gElementOf ^ " "), " in "),
-  ((" " ^ gElementOf), " in "),
-  ((gElementOf ^ " "), " in "),
-  (gElementOf, " in "),
-  ((" " ^ gNotAnElementOf ^ " "), " notin "),
-  ((" " ^ gNotAnElementOf), " notin "),
-  ((gNotAnElementOf ^ " "), " notin "),
-  (gNotAnElementOf, " notin "),
-  (gSubsetOfOrEqualTo, " c= "),
-  (gEmptySet, "EmptySet"),
-  (gNAryUnion, "Union"),
-  (gNAryIntersection, "Inter"),
-  (gUnion, " u+ "),
-  (gIntersection, " n+ "),
-  (gRightTack, "|-"),
-  (gAssertion, "|-"),
-  ((" " ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ " "), " --- "),
-  ((gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal), "---"),
-  (gPrecedesAboveSingleLineEqualsSign, " =<= "),
-  (gPrecedes, " < "),
-  (gIdenticalTo, " === "),
-  (gNotEqualTo, " != "),
-  (gGreekCapGamma, "Gamma"),
-  ((gGreekCapSigma ^ " "), "Sigma"),
-  (gGreekCapSigma, "Sigma"),
-  ((gGreekCapPi ^ " "), "Pi"),
-  (gGreekCapPi, "Pi"),
-  ((gGreekSmallLamda ^ " "), "fn"),
-  (gGreekSmallLamda, "fn"),
-  ((gGreekSmallIota ^ " "), "iota"),
-  (gGreekSmallIota, "iota"),
-  ((gGreekSmallTau ^ " "), "tau"),
-  (gGreekSmallTau, "tau"),
-  ((gGreekSmallEpsilon ^ " "), "eps"),
-  (gGreekSmallEpsilon, "eps"),
-  ((gGreekSmallKappa ^ " "), "kappa"),
-  (gGreekSmallKappa, "kappa"),
-  (gGreekSmallOmega, "omega"),
-  (gGreekSmallRho, "rho"),
-  (gNotSign, "~")
+  ((g_greek_small_mu ^ "_Variable"), "mu_Variable"),
+  ((g_greek_small_mu ^ "_Nat"), "mu_Nat"),
+  ((g_greek_small_mu ^ "_A"), "mu_A"),
+  ((g_greek_small_mu ^ "_" ^ g_greek_small_rho), "mu_rho"),
+  ((g_greek_small_mu ^ "^val_" ^ g_greek_small_rho), "mu_val_rho"),
+  (("Val_" ^ g_greek_small_rho), "Val_rho"),
+  ((g_there_exists ^ "! "), "exists!"),
+  ((g_there_exists ^ "!"), "exists!"),
+  (g_proportion, " :: "),
+  (g_long_rightwards_double_arrow_from_bar, " ==> "),
+  (g_rightwards_arrow_from_bar, " |-> "),
+  (g_ring_operator, " o "),
+  ((g_em_dash ^ g_rightwards_arrow), " --> "),
+  (("-" ^ g_rightwards_arrow), " --> "),
+  (g_long_rightwards_arrow, " --> "),
+  (g_rightwards_double_arrow, " --> "),
+  (g_leftwards_double_arrow, " <-- "),
+  (g_long_leftwards_double_arrow, " <-- "),
+  ((g_em_dash ^ g_leftwards_arrow_from_bar), " <-- "),
+  ((g_leftwards_arrow_from_bar ^ "-"), " <-- "),
+  ((g_leftwards_arrow ^ g_rightwards_arrow), " <--> "),
+  (g_long_left_right_arrow, " <--> "),
+  (g_left_right_double_arrow, " <--> "),
+  (g_left_right_arrow, " <-> "),
+  (g_rightwards_arrow, " -> "),
+  (g_leftwards_arrow_from_bar, " <- "),
+  (g_rightwards_arrow_with_hook, "Emb"),
+  (g_math_double_struck_digit_one, "Unit"),
+  (g_math_double_struck_digit_zero, "Void"),
+  (g_math_sans_serif_italic_cap_t, "Tau"),
+  (g_math_sans_serif_italic_cap_t, "Tau"),
+  (g_math_script_cap_t, "Tau"),
+  (g_math_sans_serif_italic_cap_f, "Fau"),
+  (g_script_cap_f, "Fau"),
+  (g_math_sans_serif_italic_cap_e, "Eau"),
+  (g_script_cap_e, "Eau"),
+  (g_math_sans_serif_italic_cap_w, "W"),
+  (g_math_script_cap_w, "W"),
+  (g_math_script_cap_v, "V"),
+  (g_math_script_cap_p, "Power"),
+  (g_math_bold_small_alpha, "alpha"),
+  (g_math_bold_small_beta, "beta"),
+  (g_math_bold_small_gamma, "gamma"),
+  (g_math_bold_small_delta, "delta"),
+  (g_math_bold_small_phi, "phi"),
+  (g_math_bold_small_psi, "psi"),
+  (g_math_bold_small_chi, "chi"),
+  (g_math_left_white_square_bracket, "[| "),
+  (g_math_right_white_square_bracket, " |]"),
+  (g_left_white_curly_bracket, "{| "),
+  (g_right_white_curly_bracket, " |}"),
+  (g_z_notation_left_image_bracket, "(|| "),
+  (g_z_notation_right_image_bracket, " ||)"),
+  (g_math_left_double_angle_bracket, "<< "),
+  (g_math_right_double_angle_bracket, " >>"),
+  (g_single_left_pointing_angle_quotation_mark, "<| "),
+  (g_single_right_pointing_angle_quotation_mark, " |>"),
+  (g_math_left_angle_bracket, "<"),
+  (g_math_right_angle_bracket, ">"),
+  (g_multiplication_sign, " * "),
+  (g_logical_and, " /\\ "),
+  (g_logical_or, " \\/ "),
+  (g_up_tack, "F"),
+  (g_down_tack, "T"),
+  ((g_for_all ^ " "), "forall"),
+  (g_for_all, "forall"),
+  ((g_there_exists ^ " "), "exists"),
+  (g_there_exists, "exists"),
+  ((" " ^ g_element_of ^ " "), " in "),
+  ((" " ^ g_element_of), " in "),
+  ((g_element_of ^ " "), " in "),
+  (g_element_of, " in "),
+  ((" " ^ g_not_an_element_of ^ " "), " notin "),
+  ((" " ^ g_not_an_element_of), " notin "),
+  ((g_not_an_element_of ^ " "), " notin "),
+  (g_not_an_element_of, " notin "),
+  (g_subset_of_or_equal_to, " c= "),
+  (g_empty_set, "EmptySet"),
+  (g_n_ary_union, "Union"),
+  (g_n_ary_intersection, "Inter"),
+  (g_union, " u+ "),
+  (g_intersection, " n+ "),
+  (g_right_tack, "|-"),
+  (g_assertion, "|-"),
+  ((" " ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ " "), " --- "),
+  ((g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal), "---"),
+  (g_precedes_above_single_line_equals_sign, " =<= "),
+  (g_precedes, " < "),
+  (g_identical_to, " === "),
+  (g_not_equal_to, " != "),
+  (g_greek_cap_gamma, "Gamma"),
+  ((g_greek_cap_sigma ^ " "), "Sigma"),
+  (g_greek_cap_sigma, "Sigma"),
+  ((g_greek_cap_pi ^ " "), "Pi"),
+  (g_greek_cap_pi, "Pi"),
+  ((g_greek_small_lamda ^ " "), "fn"),
+  (g_greek_small_lamda, "fn"),
+  ((g_greek_small_iota ^ " "), "iota"),
+  (g_greek_small_iota, "iota"),
+  ((g_greek_small_tau ^ " "), "tau"),
+  (g_greek_small_tau, "tau"),
+  ((g_greek_small_epsilon ^ " "), "eps"),
+  (g_greek_small_epsilon, "eps"),
+  ((g_greek_small_kappa ^ " "), "kappa"),
+  (g_greek_small_kappa, "kappa"),
+  (g_greek_small_omega, "omega"),
+  (g_greek_small_rho, "rho"),
+  (g_not_sign, "~")
 ];
 
 fun collapse_double_spaces s =
@@ -1263,9 +1263,9 @@ fun linkify_ansii_html_base base_href s =
                       if j < len andalso String.sub(s, j) = #" " then skip_sp (j + 1)
                       else j
                     val (rep_txt, next_i) =
-                      if pat = gElementOf orelse pat = gNotAnElementOf then
+                      if pat = g_element_of orelse pat = g_not_an_element_of then
                         let
-                          val op_word = if pat = gElementOf then "in" else "notin"
+                          val op_word = if pat = g_element_of then "in" else "notin"
                           val skip_next = (i + plen < len andalso String.sub(s, i + plen) = #" ")
                           val next_idx = if skip_next then i + plen + 1 else i + plen
                         in
@@ -1288,7 +1288,7 @@ fun linkify_ansii_html_base base_href s =
                       else
                         (unicode_op_to_ansii pat, i + plen)
                     val acc' =
-                      if pat = gElementOf orelse pat = gNotAnElementOf orelse is_ansii_binary_infix_op pat then
+                      if pat = g_element_of orelse pat = g_not_an_element_of orelse is_ansii_binary_infix_op pat then
                         case acc of
                             " " :: rest => rest
                           | _ => acc
@@ -1332,38 +1332,38 @@ fun to_latex_linked_base base_href raw_s =
       let val plen = String.size pref
       in i + plen <= len andalso String.substring(s, i, plen) = pref end
     val latex_color_codes = [
-      ((gEsc ^ "[1;30m"), "#94a3b8"),
-      ((gEsc ^ "[1;31m"), "#f87171"),
-      ((gEsc ^ "[1;32m"), "#4ade80"),
-      ((gEsc ^ "[1;33m"), "#fbbf24"),
-      ((gEsc ^ "[1;34m"), "#60a5fa"),
-      ((gEsc ^ "[1;35m"), "#e879f9"),
-      ((gEsc ^ "[1;36m"), "#22d3ee"),
-      ((gEsc ^ "[1;37m"), "#ffffff"),
-      ((gEsc ^ "[0;30m"), "#94a3b8"),
-      ((gEsc ^ "[0;31m"), "#fca5a5"),
-      ((gEsc ^ "[0;32m"), "#86efac"),
-      ((gEsc ^ "[0;33m"), "#fde047"),
-      ((gEsc ^ "[0;34m"), "#93c5fd"),
-      ((gEsc ^ "[0;35m"), "#f0abfc"),
-      ((gEsc ^ "[0;36m"), "#67e8f9"),
-      ((gEsc ^ "[0;37m"), "#f8fafc"),
-      ((gEsc ^ "[0;90m"), "#94a3b8"),
-      ((gEsc ^ "[0;91m"), "#fca5a5"),
-      ((gEsc ^ "[0;92m"), "#86efac"),
-      ((gEsc ^ "[0;93m"), "#fef08a"),
-      ((gEsc ^ "[0;94m"), "#93c5fd"),
-      ((gEsc ^ "[0;95m"), "#f0abfc"),
-      ((gEsc ^ "[0;96m"), "#a5f3fc"),
-      ((gEsc ^ "[0;97m"), "#f8fafc"),
-      ((gEsc ^ "[1;90m"), "#94a3b8"),
-      ((gEsc ^ "[1;91m"), "#f87171"),
-      ((gEsc ^ "[1;92m"), "#4ade80"),
-      ((gEsc ^ "[1;93m"), "#fbbf24"),
-      ((gEsc ^ "[1;94m"), "#60a5fa"),
-      ((gEsc ^ "[1;95m"), "#e879f9"),
-      ((gEsc ^ "[1;96m"), "#22d3ee"),
-      ((gEsc ^ "[1;97m"), "#ffffff")
+      ((g_esc ^ "[1;30m"), "#94a3b8"),
+      ((g_esc ^ "[1;31m"), "#f87171"),
+      ((g_esc ^ "[1;32m"), "#4ade80"),
+      ((g_esc ^ "[1;33m"), "#fbbf24"),
+      ((g_esc ^ "[1;34m"), "#60a5fa"),
+      ((g_esc ^ "[1;35m"), "#e879f9"),
+      ((g_esc ^ "[1;36m"), "#22d3ee"),
+      ((g_esc ^ "[1;37m"), "#ffffff"),
+      ((g_esc ^ "[0;30m"), "#94a3b8"),
+      ((g_esc ^ "[0;31m"), "#fca5a5"),
+      ((g_esc ^ "[0;32m"), "#86efac"),
+      ((g_esc ^ "[0;33m"), "#fde047"),
+      ((g_esc ^ "[0;34m"), "#93c5fd"),
+      ((g_esc ^ "[0;35m"), "#f0abfc"),
+      ((g_esc ^ "[0;36m"), "#67e8f9"),
+      ((g_esc ^ "[0;37m"), "#f8fafc"),
+      ((g_esc ^ "[0;90m"), "#94a3b8"),
+      ((g_esc ^ "[0;91m"), "#fca5a5"),
+      ((g_esc ^ "[0;92m"), "#86efac"),
+      ((g_esc ^ "[0;93m"), "#fef08a"),
+      ((g_esc ^ "[0;94m"), "#93c5fd"),
+      ((g_esc ^ "[0;95m"), "#f0abfc"),
+      ((g_esc ^ "[0;96m"), "#a5f3fc"),
+      ((g_esc ^ "[0;97m"), "#f8fafc"),
+      ((g_esc ^ "[1;90m"), "#94a3b8"),
+      ((g_esc ^ "[1;91m"), "#f87171"),
+      ((g_esc ^ "[1;92m"), "#4ade80"),
+      ((g_esc ^ "[1;93m"), "#fbbf24"),
+      ((g_esc ^ "[1;94m"), "#60a5fa"),
+      ((g_esc ^ "[1;95m"), "#e879f9"),
+      ((g_esc ^ "[1;96m"), "#22d3ee"),
+      ((g_esc ^ "[1;97m"), "#ffffff")
     ]
     fun find_color_code i [] = NONE
       | find_color_code i ((code, hex) :: rest) =
@@ -1390,9 +1390,9 @@ fun to_latex_linked_base base_href raw_s =
     fun wrap_plain _ ltx = ltx
     fun loop i bstack sstack cur_color acc =
       if i >= len then String.concat (List.rev acc)
-      else if match_prefix (gEsc ^ "[0m") i then
+      else if match_prefix (g_esc ^ "[0m") i then
         loop (i + 4) bstack sstack NONE acc
-      else if String.sub(s, i) = cEsc then
+      else if String.sub(s, i) = c_esc then
         (case find_color_code i latex_color_codes of
              SOME (clen, hex) => loop (i + clen) bstack sstack (SOME hex) acc
            | NONE => loop (skip_esc (i + 1)) bstack sstack cur_color acc)
@@ -1614,7 +1614,7 @@ fun is_trivial_side_condition (sc: string) : bool =
   let
     val s = String.concat (String.tokens (fn c => c = #" " orelse c = #"\t" orelse c = #"\n" orelse c = #"\r") (clean_plain_text sc))
   in
-    s = "" orelse s = gDownTack orelse s = "true" orelse s = "True" orelse s = "TRUE"
+    s = "" orelse s = g_down_tack orelse s = "true" orelse s = "True" orelse s = "TRUE"
     orelse s = "Top" orelse s = "top" orelse s = "TOP" orelse s = "T"
     orelse s = "\\top" orelse s = "\\Top"
   end;
@@ -1691,8 +1691,8 @@ fun extract_rule_judgements_and_side (rname: string, scl: SideCond list) : (stri
       if List.null j_final then ""
       else "[" ^ String.concatWith ", " j_final ^ "]"
     val prop_side_str =
-      if List.null p_from_scl then gDownTack
-      else String.concatWith (" " ^ gLogicalAnd ^ " ") p_from_scl
+      if List.null p_from_scl then g_down_tack
+      else String.concatWith (" " ^ g_logical_and ^ " ") p_from_scl
   in
     (judgements_str, prop_side_str)
   end;
@@ -1701,13 +1701,13 @@ fun extract_fm_free_judgements (raw_fm: string) : string =
   let
     val c_fm = clean_plain_text raw_fm
     val candidates = [
-      (gMathBoldSmallAlpha, ("(" ^ gMathBoldSmallAlpha ^ ":"), ("(" ^ gMathBoldSmallAlpha ^ ":Fm)")),
-      (gMathBoldSmallBeta, ("(" ^ gMathBoldSmallBeta ^ ":"), ("(" ^ gMathBoldSmallBeta ^ ":Fm)")),
-      (gMathBoldSmallGamma, ("(" ^ gMathBoldSmallGamma ^ ":"), ("(" ^ gMathBoldSmallGamma ^ ":Fm)")),
-      (gMathBoldSmallPhi, ("(" ^ gMathBoldSmallPhi ^ ":"), ("(" ^ gMathBoldSmallPhi ^ ":Fm)")),
-      (gMathBoldSmallPsi, ("(" ^ gMathBoldSmallPsi ^ ":"), ("(" ^ gMathBoldSmallPsi ^ ":Fm)")),
-      ((gLeftWhiteCurlyBracket ^ "x" ^ gRightWhiteCurlyBracket), "(x:", "(x:Name)"),
-      ((gLeftWhiteCurlyBracket ^ "v" ^ gRightWhiteCurlyBracket), "(v:", "(v:Name)")
+      (g_math_bold_small_alpha, ("(" ^ g_math_bold_small_alpha ^ ":"), ("(" ^ g_math_bold_small_alpha ^ ":Fm)")),
+      (g_math_bold_small_beta, ("(" ^ g_math_bold_small_beta ^ ":"), ("(" ^ g_math_bold_small_beta ^ ":Fm)")),
+      (g_math_bold_small_gamma, ("(" ^ g_math_bold_small_gamma ^ ":"), ("(" ^ g_math_bold_small_gamma ^ ":Fm)")),
+      (g_math_bold_small_phi, ("(" ^ g_math_bold_small_phi ^ ":"), ("(" ^ g_math_bold_small_phi ^ ":Fm)")),
+      (g_math_bold_small_psi, ("(" ^ g_math_bold_small_psi ^ ":"), ("(" ^ g_math_bold_small_psi ^ ":Fm)")),
+      ((g_left_white_curly_bracket ^ "x" ^ g_right_white_curly_bracket), "(x:", "(x:Name)"),
+      ((g_left_white_curly_bracket ^ "v" ^ g_right_white_curly_bracket), "(v:", "(v:Name)")
     ]
     val found =
       List.foldl (fn ((tok, bnd, jstr), acc) =>
@@ -1741,7 +1741,7 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
             let
               val concl_raw = (Truth.Expression.dStr dStr_init concl) handle _ => ""
               val fml_str = String.concatWith ", " (List.map (fn fm => (Truth.Expression.dStr dStr_init fm) handle _ => "") fml)
-              val premise_part = if fml_str = "" then "" else fml_str ^ (" " ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ " ")
+              val premise_part = if fml_str = "" then "" else fml_str ^ (" " ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ " ")
             in
               if fml_str = "" then concl_raw else "(" ^ premise_part ^ concl_raw ^ ")"
             end
@@ -1754,8 +1754,8 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
         end
     | DShow _ =>
         let
-          fun yel v = (gEsc ^ "[0;93m") ^ v ^ (gEsc ^ "[0m")
-          fun red v = (gEsc ^ "[0;91m") ^ v ^ (gEsc ^ "[0m")
+          fun yel v = (g_esc ^ "[0;93m") ^ v ^ (g_esc ^ "[0m")
+          fun red v = (g_esc ^ "[0;91m") ^ v ^ (g_esc ^ "[0m")
         in
           if String.isSubstring "simple_if" title then
             let
@@ -1774,7 +1774,7 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
               val te_t = sLWSquare ^ sTe ^ "(true)" ^ sRWSquare
               val te_f = sLWSquare ^ sTe ^ "(false)" ^ sRWSquare
               val te_b = sLWSquare ^ sTe ^ "(b)" ^ sRWSquare
-              val s_ast = sFora ^ "(" ^ sTe ^ ":Bool" ^ sFuncArrow ^ "Type), ((" ^ sIfDep ^ (":" ^ gGreekCapPi ^ "(b:Bool),(") ^ te_t ^ sFuncArrow ^ "(" ^ te_f ^ sFuncArrow ^ te_b ^ ")))" ^ sAnd ^ sFora ^ "(b:Bool)" ^ sFora ^ "(" ^ st1 ^ ":" ^ te_t ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te_f ^ ")((" ^ sIfDep ^ "(b," ^ st1 ^ "," ^ st2 ^ "):" ^ te_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(true," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(false," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ "))))"
+              val s_ast = sFora ^ "(" ^ sTe ^ ":Bool" ^ sFuncArrow ^ "Type), ((" ^ sIfDep ^ (":" ^ g_greek_cap_pi ^ "(b:Bool),(") ^ te_t ^ sFuncArrow ^ "(" ^ te_f ^ sFuncArrow ^ te_b ^ ")))" ^ sAnd ^ sFora ^ "(b:Bool)" ^ sFora ^ "(" ^ st1 ^ ":" ^ te_t ^ ")" ^ sFora ^ "(" ^ st2 ^ ":" ^ te_f ^ ")((" ^ sIfDep ^ "(b," ^ st1 ^ "," ^ st2 ^ "):" ^ te_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(true," ^ st1 ^ "," ^ st2 ^ ")=" ^ st1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(false," ^ st1 ^ "," ^ st2 ^ ")=" ^ st2 ^ "))))"
               val yTe = yel sTe
               val yb  = yel "b"
               val yt1 = yel st1
@@ -1782,7 +1782,7 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
               val yte_t = sLWSquare ^ yTe ^ "(true)" ^ sRWSquare
               val yte_f = sLWSquare ^ yTe ^ "(false)" ^ sRWSquare
               val yte_b = sLWSquare ^ yTe ^ "(" ^ yb ^ ")" ^ sRWSquare
-              val s_col = sFora ^ "(" ^ yTe ^ ":Bool" ^ sFuncArrow ^ "Type), ((" ^ sIfDep ^ (":" ^ gGreekCapPi ^ "(") ^ yb ^ ":Bool),(" ^ yte_t ^ sFuncArrow ^ "(" ^ yte_f ^ sFuncArrow ^ yte_b ^ ")))" ^ sAnd ^ sFora ^ "(" ^ yb ^ ":Bool)" ^ sFora ^ "(" ^ yt1 ^ ":" ^ yte_t ^ ")" ^ sFora ^ "(" ^ yt2 ^ ":" ^ yte_f ^ ")((" ^ sIfDep ^ "(" ^ yb ^ "," ^ yt1 ^ "," ^ yt2 ^ "):" ^ yte_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(true," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(false," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ "))))"
+              val s_col = sFora ^ "(" ^ yTe ^ ":Bool" ^ sFuncArrow ^ "Type), ((" ^ sIfDep ^ (":" ^ g_greek_cap_pi ^ "(") ^ yb ^ ":Bool),(" ^ yte_t ^ sFuncArrow ^ "(" ^ yte_f ^ sFuncArrow ^ yte_b ^ ")))" ^ sAnd ^ sFora ^ "(" ^ yb ^ ":Bool)" ^ sFora ^ "(" ^ yt1 ^ ":" ^ yte_t ^ ")" ^ sFora ^ "(" ^ yt2 ^ ":" ^ yte_f ^ ")((" ^ sIfDep ^ "(" ^ yb ^ "," ^ yt1 ^ "," ^ yt2 ^ "):" ^ yte_b ^ ")" ^ sAnd ^ "((" ^ sIfDep ^ "(true," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt1 ^ ")" ^ sAnd ^ "(" ^ sIfDep ^ "(false," ^ yt1 ^ "," ^ yt2 ^ ")=" ^ yt2 ^ "))))"
             in
               (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
             end
@@ -1833,9 +1833,9 @@ fun extract_comment_str (title: string, opt_c: string option) : string =
         | NONE => ""
     val cmd_note =
       if title = "binary union" orelse title = "Binary union" then
-        ("Special Def.: (x " ^ gUnion ^ " y) = " ^ gNAryUnion ^ "{x,y} (set-restricted); General Def.: (A " ^ gUnion ^ " B) = {z | (z " ^ gElementOf ^ " A) " ^ gLogicalOr ^ " (z " ^ gElementOf ^ " B)} (general class definition).")
+        ("Special Def.: (x " ^ g_union ^ " y) = " ^ g_n_ary_union ^ "{x,y} (set-restricted); General Def.: (A " ^ g_union ^ " B) = {z | (z " ^ g_element_of ^ " A) " ^ g_logical_or ^ " (z " ^ g_element_of ^ " B)} (general class definition).")
       else if title = "smallest inductive ordinal" orelse String.isSubstring "called omega" title then
-        ("Special Def.: " ^ gGreekSmallOmega ^ " = " ^ gNAryIntersection ^ "{q | Ind(q)} (set-restricted intersection over inductive sets, equivalent to the general form once an inductive set exists by 3.57 axm_omega_is_set); General Def.: " ^ gForAll ^ "(x:Class), (x " ^ gElementOf ^ " " ^ gGreekSmallOmega ^ ") " ^ gLongLeftRightArrow ^ " (" ^ gForAll ^ "(Q:Class), Ind(Q) " ^ gLongRightwardsArrow ^ " (x " ^ gElementOf ^ " Q)).")
+        ("Special Def.: " ^ g_greek_small_omega ^ " = " ^ g_n_ary_intersection ^ "{q | Ind(q)} (set-restricted intersection over inductive sets, equivalent to the general form once an inductive set exists by 3.57 axm_omega_is_set); General Def.: " ^ g_for_all ^ "(x:Class), (x " ^ g_element_of ^ " " ^ g_greek_small_omega ^ ") " ^ g_long_left_right_arrow ^ " (" ^ g_for_all ^ "(Q:Class), Ind(Q) " ^ g_long_rightwards_arrow ^ " (x " ^ g_element_of ^ " Q)).")
       else ""
   in
     if base_c <> "" andalso cmd_note <> "" then base_c ^ " | " ^ cmd_note
@@ -1873,7 +1873,7 @@ fun build_section_entries_with_ast (sec_num: int, named_fns: (string * (unit -> 
             val _ = entry_occurrences := (ename, capture_entry clean_t (#field_data e)) :: !entry_occurrences
             val sc_extra = List.map (fn sc => with_show_types false (fn () => SideCond_dStr sc))
                                     (entry_side_conditions ename)
-            val sc_str = String.concatWith (" " ^ gLogicalAnd ^ " ")
+            val sc_str = String.concatWith (" " ^ g_logical_and ^ " ")
                            ((if is_trivial_side_condition sc_rul then [] else [sc_rul]) @ sc_extra)
             val comment_str = extract_comment_str (clean_t, #field_opt_comment e)
           in
@@ -2109,9 +2109,9 @@ fun verify_kernel_entries_consistency () =
             ["Build-time consistency check failed for entry " ^ ename ^ " (" ^ c_title ^ "): formula=" ^ c_formula ^ " vs stripped_ast=" ^ stripped_ast]
           else []
         val e2 =
-          if ename = "rul_exists_abstraction" andalso not (String.isSubstring ("(" ^ gThereExists ^ "(" ^ gLeftWhiteCurlyBracket ^ "x" ^ gRightWhiteCurlyBracket ^ ":" ^ gMathLeftWhiteSquareBracket ^ "X" ^ gMathRightWhiteSquareBracket ^ ")" ^ gMathLeftWhiteSquareBracket ^ gMathBoldSmallAlpha ^ gMathRightWhiteSquareBracket ^ ")" ^ gEmDash ^ gRightwardsArrow ^ gMathLeftWhiteSquareBracket ^ gMathBoldSmallBeta ^ gMathRightWhiteSquareBracket) c_formula) then
+          if ename = "rul_exists_abstraction" andalso not (String.isSubstring ("(" ^ g_there_exists ^ "(" ^ g_left_white_curly_bracket ^ "x" ^ g_right_white_curly_bracket ^ ":" ^ g_math_left_white_square_bracket ^ "X" ^ g_math_right_white_square_bracket ^ ")" ^ g_math_left_white_square_bracket ^ g_math_bold_small_alpha ^ g_math_right_white_square_bracket ^ ")" ^ g_long_rightwards_arrow ^ g_math_left_white_square_bracket ^ g_math_bold_small_beta ^ g_math_right_white_square_bracket) c_formula) then
             ["rul_exists_abstraction conclusion mismatch: " ^ c_formula]
-          else if ename = "axm_class_comprehension" andalso (c_judg <> ("[(x:Variable), (" ^ gMathBoldSmallPhi ^ ":Fm)]") orelse not (is_trivial_side_condition c_side)) then
+          else if ename = "axm_class_comprehension" andalso (c_judg <> ("[(x:Variable), (" ^ g_math_bold_small_phi ^ ":Fm)]") orelse not (is_trivial_side_condition c_side)) then
             ["axm_class_comprehension Judgements/Side Condition mismatch: judgements=" ^ c_judg ^ ", side=" ^ c_side]
           else []
       in
@@ -2138,7 +2138,7 @@ fun section_info num_str =
   else if String.isPrefix "4." num_str then
     ("sec-4", "4. Metalogical Laws (" ^ sec4_range_html ^ ")", "Explicit substitution, context encoding, co-necessitation, uniqueness quantifiers, and reflected comprehension.")
   else
-    ("sec-5", "5. Incompleteness-Related Statements (" ^ sec5_range_html ^ ")", ("Formalized L" ^ gLatinSmallOWithDiaeresis ^ "b's theorem and G" ^ gLatinSmallOWithDiaeresis ^ "del's second incompleteness theorem."));
+    ("sec-5", "5. Incompleteness-Related Statements (" ^ sec5_range_html ^ ")", ("Formalized L" ^ g_latin_small_o_with_diaeresis ^ "b's theorem and G" ^ g_latin_small_o_with_diaeresis ^ "del's second incompleteness theorem."));
 
 (* [WHY] No hand-written proof strings: until 2026-11-28 a string table here showed formula
    constructors such as "TpProper (X)" (3.03) as proof terms. *)
@@ -2371,7 +2371,7 @@ fun render_proof_term_row base_href ename =
     derivation_row ^ model_proof ename
   end;
 
-val sInferBarSep = (" " ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ " ");
+val sInferBarSep = (" " ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ " ");
 
 fun split_infer_bar (s: string) : (string * string) option =
   let
@@ -2545,8 +2545,8 @@ fun render_occurrences view base name scheme fallback =
       fun latex text =
         if text = "{" then "\\{" else if text = "}" then "\\}"
         else if text = "Dom(" then "\\mathrm{Dom}(" else if text = sExis ^ "!" then "\\exists!"
-        else if text = sExis ^ gLessThanOrEqualTo ^ "1" then "\\exists_{\\leq 1}"
-        else if text = gMathScriptCapP ^ "(" then "\\mathcal{P}(" else if text = "V" then "V"
+        else if text = sExis ^ g_less_than_or_equal_to ^ "1" then "\\exists_{\\leq 1}"
+        else if text = g_math_script_cap_p ^ "(" then "\\mathcal{P}(" else if text = "V" then "V"
         else case lookup_word_symbol text of SOME (_,_,tex) => tex
           | NONE => (case List.find (fn (glyph,_,_,_) => glyph = text) utf8_operators of
                        SOME (_,_,_,tex) => tex | NONE => str_replace "_" "\\_" text)
@@ -2730,7 +2730,7 @@ fun make_html_header (page_title: string, subtitle_html: string, rel_root: strin
 (* [WHY] one title and subtitle for every edition of the list of entries (they were typed out
    four times, and still named the former single file newchecker.ML) *)
 val entries_title_html = ("Obelisk &mdash; All Entries of " ^ nameMKTD1);
-val entries_title_plain = ("Obelisk " ^ gEmDash ^ (" All Entries of " ^ nameMKTD1));
+val entries_title_plain = ("Obelisk " ^ g_em_dash ^ (" All Entries of " ^ nameMKTD1));
 val entries_subtitle_html =
   (("Every definition, axiom, inference rule and theorem of " ^ nameMKTD1 ^ ", generated by ") ^ htCode "html_generator.ML" ^ " from the kernel (" ^ htCode "program/newchecker/" ^ ") and its library (" ^ htCode "program/types/" ^ "). Each symbol in a formula links to its symbol page; the status of an entry says what the kernel has checked.");
 
@@ -2808,7 +2808,7 @@ fun render_markdown_entry ((num, title, status, formula, side_cond, comment_str)
     val axms_plain = format_axioms_used_plain ename
     val hide_side = !doNotDisplayTrivialSideConditions andalso is_trivial_side_condition side_cond
   in
-    "### " ^ c_num ^ " `" ^ ename ^ ("` " ^ gEmDash ^ " ") ^ c_title ^ " (" ^ c_status ^ ")\n\n" ^
+    "### " ^ c_num ^ " `" ^ ename ^ ("` " ^ g_em_dash ^ " ") ^ c_title ^ " (" ^ c_status ^ ")\n\n" ^
     "- **Identifier:** `" ^ ename ^ "` (entry `" ^ c_num ^ "`, kind: `" ^ c_status ^ "`, status: `" ^ c_proof ^ "`)\n" ^
     "- **Formula (Unicode):** `" ^ c_formula ^ "`\n" ^
     "- **Scheme of Types (Unicode):** `" ^ c_ast ^ "`\n" ^
@@ -3190,7 +3190,7 @@ fun render_symbols_markdown () =
         "- **Definition**: " ^ def_txt ^ "\n\n"
       end
     val hdr =
-      htCommentOpen ^ " AUTO-GENERATED BY set_theory_prover/program/html_generator.ML " ^ htCommentClose ^ "\n" ^ ("# Obelisk Proof Assistant " ^ gEmDash ^ " Algorithmic Symbol, Type & Variable Registry\n\n") ^ "Lightweight Markdown mirror of `generated/symbols.html` (" ^ Int.toString (List.length tagged_all) ^ " registered tokens and " ^ personal_sym_count_str ^ " symbol reference pages).\n\n"
+      htCommentOpen ^ " AUTO-GENERATED BY set_theory_prover/program/html_generator.ML " ^ htCommentClose ^ "\n" ^ ("# Obelisk Proof Assistant " ^ g_em_dash ^ " Algorithmic Symbol, Type & Variable Registry\n\n") ^ "Lightweight Markdown mirror of `generated/symbols.html` (" ^ Int.toString (List.length tagged_all) ^ " registered tokens and " ^ personal_sym_count_str ^ " symbol reference pages).\n\n"
   in
     hdr ^ String.concat (List.map render_row (number_tagged 1 tagged_all))
   end;
@@ -3609,7 +3609,7 @@ fun write_outline () : int =
             | NONE => NONE
         else NONE) symbol_roles
     val constants =
-      [declaration "Con" ("In", "in-pred.html", "x " ^ gElementOf ^ " y", "membership: the only primitive predicate"),
+      [declaration "Con" ("In", "in-pred.html", "x " ^ g_element_of ^ " y", "membership: the only primitive predicate"),
        declaration "Con" ("class_comprehension", "class-comprehension.html", "{x | ...}",
                  "the class of all sets x satisfying a formula (binder)")]
     val entryItems = types @ constants @ List.map one entryRows
@@ -3790,7 +3790,7 @@ val _ =
     val _ = write_both "proofs.html" (proofs_hdr ^ render_sections proofs_grouped ^ html_footer)
     val _ = write_both "proofs.txt" proofs_plain
     val _ = write_both "proofs.md" (render_markdown_index (
-      ("Obelisk Proof Assistant " ^ gEmDash ^ (" Theorems & Inference Rules Gallery (" ^ nameMKTD1 ^ "-system)")),
+      ("Obelisk Proof Assistant " ^ g_em_dash ^ (" Theorems & Inference Rules Gallery (" ^ nameMKTD1 ^ "-system)")),
       "Agent-friendly Markdown edition of all " ^ Int.toString (List.length theorems_and_rules) ^ (" kernel theorems and inference rules in `" ^ nameMKTD1 ^ "-system`."),
       theorems_and_rules
     ))
@@ -3805,7 +3805,7 @@ val _ =
     val dep_entries = List.filter is_dep_entry all_kernel_entries
     val dep_grouped = group_by_section_base entries_page dep_entries
     val dep_hdr = make_html_header (
-      ("Obelisk Proof Assistant &mdash; Dependent Types, Families, " ^ gGreekCapSigma ^ "/" ^ gGreekCapPi ^ " &amp; Universes"),
+      ("Obelisk Proof Assistant &mdash; Dependent Types, Families, " ^ g_greek_cap_sigma ^ "/" ^ g_greek_cap_pi ^ " &amp; Universes"),
       ("Directly generated from " ^ htCode "newchecker.ML" ^ " via " ^ htCode "types/order_dependent_types.txt" ^ "."),
       "",
       false
@@ -3813,7 +3813,7 @@ val _ =
     val _ = write_both "dependent_types.html" (dep_hdr ^ render_sections dep_grouped ^ html_footer)
     val _ = write_both "dependent_types.txt" (plain_header ^ String.concat (List.map render_plain_text_entry dep_entries))
     val _ = write_both "dependent_types.md" (render_markdown_index (
-      ("Obelisk Proof Assistant " ^ gEmDash ^ " Dependent Types, Families, " ^ gGreekCapSigma ^ "/" ^ gGreekCapPi ^ " & Universes"),
+      ("Obelisk Proof Assistant " ^ g_em_dash ^ " Dependent Types, Families, " ^ g_greek_cap_sigma ^ "/" ^ g_greek_cap_pi ^ " & Universes"),
       "Directly generated from `newchecker.ML` via `types/order_dependent_types.txt`.",
       dep_entries
     ))
@@ -3836,7 +3836,7 @@ val _ =
     val _ = write_both "metatheory.html" (meta_hdr ^ render_sections meta_grouped ^ html_footer)
     val _ = write_both "metatheory.txt" (plain_header ^ String.concat (List.map render_plain_text_entry meta_entries))
     val _ = write_both "metatheory.md" (render_markdown_index (
-      ("Obelisk Proof Assistant " ^ gEmDash ^ " Metatheory, Explicit Substitution & Incompleteness"),
+      ("Obelisk Proof Assistant " ^ g_em_dash ^ " Metatheory, Explicit Substitution & Incompleteness"),
       "Directly generated from `newchecker.ML` via `types/order_metatheory.txt`.",
       meta_entries
     ))

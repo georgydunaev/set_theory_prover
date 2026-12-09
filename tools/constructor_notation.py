@@ -39,7 +39,7 @@ GROUPS = {
     "theory-tau": "𝓣 𝘛",
     "turnstile-derivability": "⊢ Holds",
     "formula-metavariables": "φ 𝛂 𝛃",
-    "impl-conn": "→ —→", "iff-conn": "↔ ←→",
+    "impl-conn": "→ ⟶ —→", "iff-conn": "↔ ⟷ ←→",
     "neg-conn": "¬", "and-conn": "∧", "or-conn": "∨",
     "bot-const": "⊥", "top-const": "⊤",
     "forall-binder": "∀", "exists-binder": "∃", "exists-uniq-binder": "∃!",

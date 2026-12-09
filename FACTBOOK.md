@@ -123,7 +123,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   (3.70: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD1),
   `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (explicit substitution and let, §4),
   `EpsChoiceAx` (3.119 `axm_global_choice`, global choice: for object-level φ,
-  `(∃x. x set ∧ φ) —→ εx.φ ∈ {x | φ}`, so ε chooses a set satisfying φ when there is one),
+  `(∃x. x set ∧ φ) ⟶ εx.φ ∈ {x | φ}`, so ε chooses a set satisfying φ when there is one),
   and `UnionSetAx` (the union of a set is a set). `UnionSetAx` is not independent: since
   2026-12-03 entry 3.100 `thm_union` proves it from `TarskiAx`, transitivity of universes and
   `HeredityAx` (`types/union_from_tarski.ML`), and no library proof uses the primitive any more.
@@ -135,13 +135,13 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   variable x, a body variable P and an object-level right-hand side δ in which P occurs as P (under
   a binder of x) or as `P⦇t/x⦈`. The one kernel rule `BinderDef` gives `(𝘍, [] ⊢ B x.φ ⟺ δ[φ/P])`
   (or `=` for a class binder) for object-level φ, capturing only x. The definitions are
-  `def_at_most_one` (`∃≤1x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) —→ x = y)`), `def_exists_unique`
+  `def_at_most_one` (`∃≤1x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) ⟶ x = y)`), `def_exists_unique`
   (`∃!x.P ⟺ ∃x.P ∧ ∃≤1x.P`) and `def_description` (3.121, `ιx.P = {z | ∃!x.P ∧ ∃x (P ∧ z ∈ x)}`,
   Quine: the unique class satisfying the body, otherwise ∅; no choice). They replace the retired
   rules `UniqDef`, `ExisUniqDef` (#8094) and `IotaDef`. Every binder carries the same payload,
   a typed variable `(x : A)` and a body (D4); comprehension, ε and the defined binders accept only
   `A = Class`.
-- `EpsIndAx K` is exactly `(𝒫(K) ⊆ K) —→ (V ⊆ K)` in 𝘍 with empty context. It is the
+- `EpsIndAx K` is exactly `(𝒫(K) ⊆ K) ⟶ (V ⊆ K)` in 𝘍 with empty context. It is the
   ∈-induction principle; do not change its form.
 - Core and extensions of each rule: `Thm.rule_extension` classifies every proof constructor
   (no default case); `Thm.extensions_used` lists the extensions a proof uses, empty for a proof
@@ -351,7 +351,7 @@ reads them and the printers write them.
 
 | Symbol | ASCII | Meaning |
 |---|---|---|
-| `—→` | `-->` | object-level implication (`TpImpl`) |
+| `⟶` | `-->` | object-level implication (`TpImpl`) |
 | `→` | `->` | MKTD3 function type |
 | `⟹` | `==>` | meta-level constructor arrow in formation rules (with `∷` and `↦`) |
 | `f : A → B` | | set-function shorthand: `f function ∧ Dom(f) = A ∧ f[A] ⊆ B` |

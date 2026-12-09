@@ -155,7 +155,7 @@ The index i in Typeᵢ. Each universe has type Typeᵢ₊₁. For example, Class
 @ metalevel | Metalevel
 How many layers of syntax a sort has. Values are at metalevel 0: classes, truth values, types. Expressions are at metalevel 1: class terms, and formulas (sort Fm, which is Bool.Expression; the kernel calls it Truth.Expression). A quoted formula ‹φ› is at metalevel 2 (sort Fm.Expression): it is an expression that names a formula. [[quotation|Quotation]] raises the metalevel by one, [[quotation|antiquotation]] lowers it by one, and on closed expressions they are inverse: ⟦‹φ›⟧ is φ.
 
-A letter has two sorts, one metalevel apart. In <<axm_prop_frege|entry 1.02>>, (⟦𝛂⟧ —→ (⟦𝛃⟧ —→ ⟦𝛄⟧)) —→ ((⟦𝛂⟧ —→ ⟦𝛃⟧) —→ (⟦𝛂⟧ —→ ⟦𝛄⟧)), the letter 𝛂 stands for a formula (judgement (𝛂 : Fm)); written inside the formula it is an expression of sort Fm.Expression, and ⟦𝛂⟧ is the formula it stands for. This is how an axiom scheme takes formulas as its input.
+A letter has two sorts, one metalevel apart. In <<axm_prop_frege|entry 1.02>>, (⟦𝛂⟧ ⟶ (⟦𝛃⟧ ⟶ ⟦𝛄⟧)) ⟶ ((⟦𝛂⟧ ⟶ ⟦𝛃⟧) ⟶ (⟦𝛂⟧ ⟶ ⟦𝛄⟧)), the letter 𝛂 stands for a formula (judgement (𝛂 : Fm)); written inside the formula it is an expression of sort Fm.Expression, and ⟦𝛂⟧ is the formula it stands for. This is how an axiom scheme takes formulas as its input.
 
 Not to be confused with the [[object-level|stratum]] of a formula: every formula has metalevel 1, whether it speaks about classes or about syntax.
 
@@ -186,7 +186,7 @@ The word is used in several senses. Each symbol page states which ones apply (ro
 
 Symbol of the theory: a predicate, operation or constant of [[mktd|MKTD1 and MKTD3]], such as ∈, set, ⊆, ∅, 𝒫, ω. A definition or an axiom says what it means; its page lists these laws.
 
-Logical symbol: a connective, quantifier or binder of the logic, such as —→ or ∀, or in MKTD3 a type former such as Π. Inference rules say what it means.
+Logical symbol: a connective, quantifier or binder of the logic, such as ⟶ or ∀, or in MKTD3 a type former such as Π. Inference rules say what it means.
 
 Reflective symbol: a symbol that speaks about syntax or derivability, such as [[quotation]] ‹φ›, [[holds|Holds]] or FV; formulas that use one are [[object-level|reflective]].
 

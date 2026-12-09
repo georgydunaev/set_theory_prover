@@ -891,7 +891,7 @@ fun ESubst__sion_dStr (is_let:bool) print_body dsz (iae,loe,v) = (
           let val name = declare print_name
               val body = print_body ()
           in if is_let then "(let " ^ name ^ " = " ^ loe_str ^ " in " ^ body ^ ")"
-             else body ^ gZNotationLeftImageBracket ^ loe_str ^ "/" ^ name ^ gZNotationRightImageBracket
+             else body ^ g_z_notation_left_image_bracket ^ loe_str ^ "/" ^ name ^ g_z_notation_right_image_bracket
           end)
       end
     )

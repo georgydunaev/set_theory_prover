@@ -114,7 +114,7 @@ fun render_dedukti_certificate () : string =
       else raise Fail "NBGDeduktiExporter.verifyAll failed during Dedukti certificate export"
     val body = NBGDeduktiExporter.generateNBGCertificate ()
     val hdr =
-      ("// AUTO-GENERATED FILE " ^ gEmDash ^ " DO NOT EDIT BY HAND (User Directives #6 & #17).\n") ^
+      ("// AUTO-GENERATED FILE " ^ g_em_dash ^ " DO NOT EDIT BY HAND (User Directives #6 & #17).\n") ^
       "// Source: set_theory_prover/program/export_certificates_and_bundles.ML & set_theory_prover/program/nbg_dedukti_exporter.ML\n" ^
       "// Generator: Poly/ML batch exporter (set_theory_prover/program/export_certificates_and_bundles.ML)\n" ^
       "// Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n\n"
@@ -133,78 +133,78 @@ fun render_lean4_export () : string =
       if thm_passed = thm_total andalso thm_passed >= 90 andalso List.length certs >= 20 then ()
       else raise Fail "Kernel theorem verification failed before Lean 4 export"
   in
-    ("-- AUTO-GENERATED FILE " ^ gEmDash ^ " DO NOT EDIT BY HAND (User Directives #6 & #17).\n") ^
+    ("-- AUTO-GENERATED FILE " ^ g_em_dash ^ " DO NOT EDIT BY HAND (User Directives #6 & #17).\n") ^
     "-- Source: set_theory_prover/program/export_certificates_and_bundles.ML & set_theory_prover/program/verified_theorems.ML\n" ^
     "-- Generator: Poly/ML batch exporter (set_theory_prover/program/export_certificates_and_bundles.ML)\n" ^
     "-- Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^
     "--\n" ^
-    ("-- Obelisk Proof Assistant " ^ gEmDash ^ " Lean 4 Exported Theorem Library\n") ^
+    ("-- Obelisk Proof Assistant " ^ g_em_dash ^ " Lean 4 Exported Theorem Library\n") ^
     "-- The generator emits the Lean proofs below from fixed templates. Its SML preflight separately checked " ^ Int.toString thm_passed ^ (" " ^ nameMKTD3 ^ " library records.\n\n") ^
     "namespace Obelisk.Export\n\n" ^
     ("-- 1. Propositional & Quantifier Core (" ^ nameMKTD1 ^ "-theory / " ^ nameMKTD3 ^ "-theory)\n") ^
-    ("theorem thm_01_id (A : Prop) : A " ^ gRightwardsArrow ^ " A :=\n") ^
+    ("theorem thm_01_id (A : Prop) : A " ^ g_rightwards_arrow ^ " A :=\n") ^
     "  fun h => h\n\n" ^
-    ("theorem thm_02_const (A B : Prop) : A " ^ gRightwardsArrow ^ " B " ^ gRightwardsArrow ^ " A :=\n") ^
+    ("theorem thm_02_const (A B : Prop) : A " ^ g_rightwards_arrow ^ " B " ^ g_rightwards_arrow ^ " A :=\n") ^
     "  fun ha _ => ha\n\n" ^
     "theorem thm_03_s_comb (A B C : Prop) :\n" ^
-    ("    (A " ^ gRightwardsArrow ^ " B " ^ gRightwardsArrow ^ " C) " ^ gRightwardsArrow ^ " (A " ^ gRightwardsArrow ^ " B) " ^ gRightwardsArrow ^ " A " ^ gRightwardsArrow ^ " C :=\n") ^
+    ("    (A " ^ g_rightwards_arrow ^ " B " ^ g_rightwards_arrow ^ " C) " ^ g_rightwards_arrow ^ " (A " ^ g_rightwards_arrow ^ " B) " ^ g_rightwards_arrow ^ " A " ^ g_rightwards_arrow ^ " C :=\n") ^
     "  fun f g a => f a (g a)\n\n" ^
     "theorem thm_04_comp (A B C : Prop) :\n" ^
-    ("    (B " ^ gRightwardsArrow ^ " C) " ^ gRightwardsArrow ^ " (A " ^ gRightwardsArrow ^ " B) " ^ gRightwardsArrow ^ " A " ^ gRightwardsArrow ^ " C :=\n") ^
+    ("    (B " ^ g_rightwards_arrow ^ " C) " ^ g_rightwards_arrow ^ " (A " ^ g_rightwards_arrow ^ " B) " ^ g_rightwards_arrow ^ " A " ^ g_rightwards_arrow ^ " C :=\n") ^
     "  fun f g a => f (g a)\n\n" ^
-    ("theorem thm_06_and_comm (A B : Prop) : A " ^ gLogicalAnd ^ " B " ^ gRightwardsArrow ^ " B " ^ gLogicalAnd ^ " A :=\n") ^
+    ("theorem thm_06_and_comm (A B : Prop) : A " ^ g_logical_and ^ " B " ^ g_rightwards_arrow ^ " B " ^ g_logical_and ^ " A :=\n") ^
     "  fun h => And.intro h.right h.left\n\n" ^
-    ("theorem thm_07_and_assoc (A B C : Prop) : (A " ^ gLogicalAnd ^ " B) " ^ gLogicalAnd ^ " C " ^ gRightwardsArrow ^ " A " ^ gLogicalAnd ^ " (B " ^ gLogicalAnd ^ " C) :=\n") ^
+    ("theorem thm_07_and_assoc (A B C : Prop) : (A " ^ g_logical_and ^ " B) " ^ g_logical_and ^ " C " ^ g_rightwards_arrow ^ " A " ^ g_logical_and ^ " (B " ^ g_logical_and ^ " C) :=\n") ^
     "  fun h => And.intro h.left.left (And.intro h.left.right h.right)\n\n" ^
-    ("theorem thm_08_or_comm (A B : Prop) : A " ^ gLogicalOr ^ " B " ^ gRightwardsArrow ^ " B " ^ gLogicalOr ^ " A :=\n") ^
+    ("theorem thm_08_or_comm (A B : Prop) : A " ^ g_logical_or ^ " B " ^ g_rightwards_arrow ^ " B " ^ g_logical_or ^ " A :=\n") ^
     "  fun h => Or.elim h (fun ha => Or.inr ha) (fun hb => Or.inl hb)\n\n" ^
-    ("theorem thm_09_curry (A B C : Prop) : (A " ^ gLogicalAnd ^ " B " ^ gRightwardsArrow ^ " C) " ^ gRightwardsArrow ^ " A " ^ gRightwardsArrow ^ " B " ^ gRightwardsArrow ^ " C :=\n") ^
+    ("theorem thm_09_curry (A B C : Prop) : (A " ^ g_logical_and ^ " B " ^ g_rightwards_arrow ^ " C) " ^ g_rightwards_arrow ^ " A " ^ g_rightwards_arrow ^ " B " ^ g_rightwards_arrow ^ " C :=\n") ^
     "  fun f a b => f (And.intro a b)\n\n" ^
-    ("theorem thm_10_uncurry (A B C : Prop) : (A " ^ gRightwardsArrow ^ " B " ^ gRightwardsArrow ^ " C) " ^ gRightwardsArrow ^ " A " ^ gLogicalAnd ^ " B " ^ gRightwardsArrow ^ " C :=\n") ^
+    ("theorem thm_10_uncurry (A B C : Prop) : (A " ^ g_rightwards_arrow ^ " B " ^ g_rightwards_arrow ^ " C) " ^ g_rightwards_arrow ^ " A " ^ g_logical_and ^ " B " ^ g_rightwards_arrow ^ " C :=\n") ^
     "  fun f h => f h.left h.right\n\n" ^
-    ("theorem thm_11_contrapositive (A B : Prop) : (A " ^ gRightwardsArrow ^ " B) " ^ gRightwardsArrow ^ " " ^ gNotSign ^ " B " ^ gRightwardsArrow ^ " " ^ gNotSign ^ " A :=\n") ^
+    ("theorem thm_11_contrapositive (A B : Prop) : (A " ^ g_rightwards_arrow ^ " B) " ^ g_rightwards_arrow ^ " " ^ g_not_sign ^ " B " ^ g_rightwards_arrow ^ " " ^ g_not_sign ^ " A :=\n") ^
     "  fun f nb a => nb (f a)\n\n" ^
-    ("theorem thm_12_double_neg_intro (A : Prop) : A " ^ gRightwardsArrow ^ " " ^ gNotSign ^ " " ^ gNotSign ^ " A :=\n") ^
+    ("theorem thm_12_double_neg_intro (A : Prop) : A " ^ g_rightwards_arrow ^ " " ^ g_not_sign ^ " " ^ g_not_sign ^ " A :=\n") ^
     "  fun a na => na a\n\n" ^
-    ("theorem thm_13_triple_neg (A : Prop) : " ^ gNotSign ^ " " ^ gNotSign ^ " " ^ gNotSign ^ " A " ^ gRightwardsArrow ^ " " ^ gNotSign ^ " A :=\n") ^
+    ("theorem thm_13_triple_neg (A : Prop) : " ^ g_not_sign ^ " " ^ g_not_sign ^ " " ^ g_not_sign ^ " A " ^ g_rightwards_arrow ^ " " ^ g_not_sign ^ " A :=\n") ^
     "  fun nnna a => nnna (fun na => na a)\n\n" ^
     "theorem thm_14_dist_and_or (A B C : Prop) :\n" ^
-    ("    A " ^ gLogicalAnd ^ " (B " ^ gLogicalOr ^ " C) " ^ gRightwardsArrow ^ " (A " ^ gLogicalAnd ^ " B) " ^ gLogicalOr ^ " (A " ^ gLogicalAnd ^ " C) :=\n") ^
+    ("    A " ^ g_logical_and ^ " (B " ^ g_logical_or ^ " C) " ^ g_rightwards_arrow ^ " (A " ^ g_logical_and ^ " B) " ^ g_logical_or ^ " (A " ^ g_logical_and ^ " C) :=\n") ^
     "  fun h => Or.elim h.right\n" ^
     "    (fun hb => Or.inl (And.intro h.left hb))\n" ^
     "    (fun hc => Or.inr (And.intro h.left hc))\n\n" ^
-    ("theorem thm_15_demorgan_or_not (A B : Prop) : (" ^ gNotSign ^ " A " ^ gLogicalAnd ^ " " ^ gNotSign ^ " B) " ^ gLeftRightArrow ^ " " ^ gNotSign ^ " (A " ^ gLogicalOr ^ " B) :=\n") ^
+    ("theorem thm_15_demorgan_or_not (A B : Prop) : (" ^ g_not_sign ^ " A " ^ g_logical_and ^ " " ^ g_not_sign ^ " B) " ^ g_left_right_arrow ^ " " ^ g_not_sign ^ " (A " ^ g_logical_or ^ " B) :=\n") ^
     "  Iff.intro\n" ^
     "    (fun h hab => Or.elim hab (fun ha => h.left ha) (fun hb => h.right hb))\n" ^
     "    (fun hnab => And.intro (fun ha => hnab (Or.inl ha)) (fun hb => hnab (Or.inr hb)))\n\n" ^
     ("-- 2. Dependent Quantifier Laws (" ^ nameMKTD3 ^ "-system)\n") ^
-    ("theorem thm_16_forall_impl_dist {" ^ gGreekSmallAlpha ^ " : Type} (P Q : " ^ gGreekSmallAlpha ^ " " ^ gRightwardsArrow ^ " Prop) :\n") ^
-    ("    (" ^ gForAll ^ " x, P x " ^ gRightwardsArrow ^ " Q x) " ^ gRightwardsArrow ^ " (" ^ gForAll ^ " x, P x) " ^ gRightwardsArrow ^ " (" ^ gForAll ^ " x, Q x) :=\n") ^
+    ("theorem thm_16_forall_impl_dist {" ^ g_greek_small_alpha ^ " : Type} (P Q : " ^ g_greek_small_alpha ^ " " ^ g_rightwards_arrow ^ " Prop) :\n") ^
+    ("    (" ^ g_for_all ^ " x, P x " ^ g_rightwards_arrow ^ " Q x) " ^ g_rightwards_arrow ^ " (" ^ g_for_all ^ " x, P x) " ^ g_rightwards_arrow ^ " (" ^ g_for_all ^ " x, Q x) :=\n") ^
     "  fun hpq hp x => hpq x (hp x)\n\n" ^
-    ("theorem thm_17_forall_and {" ^ gGreekSmallAlpha ^ " : Type} (P Q : " ^ gGreekSmallAlpha ^ " " ^ gRightwardsArrow ^ " Prop) :\n") ^
-    ("    (" ^ gForAll ^ " x, P x " ^ gLogicalAnd ^ " Q x) " ^ gLeftRightArrow ^ " (" ^ gForAll ^ " x, P x) " ^ gLogicalAnd ^ " (" ^ gForAll ^ " x, Q x) :=\n") ^
+    ("theorem thm_17_forall_and {" ^ g_greek_small_alpha ^ " : Type} (P Q : " ^ g_greek_small_alpha ^ " " ^ g_rightwards_arrow ^ " Prop) :\n") ^
+    ("    (" ^ g_for_all ^ " x, P x " ^ g_logical_and ^ " Q x) " ^ g_left_right_arrow ^ " (" ^ g_for_all ^ " x, P x) " ^ g_logical_and ^ " (" ^ g_for_all ^ " x, Q x) :=\n") ^
     "  Iff.intro\n" ^
     "    (fun h => And.intro (fun x => (h x).left) (fun x => (h x).right))\n" ^
     "    (fun h x => And.intro (h.left x) (h.right x))\n\n" ^
-    ("theorem thm_18_forall_swap {" ^ gGreekSmallAlpha ^ " " ^ gGreekSmallBeta ^ " : Type} (R : " ^ gGreekSmallAlpha ^ " " ^ gRightwardsArrow ^ " " ^ gGreekSmallBeta ^ " " ^ gRightwardsArrow ^ " Prop) :\n") ^
-    ("    (" ^ gForAll ^ " x y, R x y) " ^ gRightwardsArrow ^ " (" ^ gForAll ^ " y x, R x y) :=\n") ^
+    ("theorem thm_18_forall_swap {" ^ g_greek_small_alpha ^ " " ^ g_greek_small_beta ^ " : Type} (R : " ^ g_greek_small_alpha ^ " " ^ g_rightwards_arrow ^ " " ^ g_greek_small_beta ^ " " ^ g_rightwards_arrow ^ " Prop) :\n") ^
+    ("    (" ^ g_for_all ^ " x y, R x y) " ^ g_rightwards_arrow ^ " (" ^ g_for_all ^ " y x, R x y) :=\n") ^
     "  fun h y x => h x y\n\n" ^
-    ("theorem thm_19_exists_swap {" ^ gGreekSmallAlpha ^ " " ^ gGreekSmallBeta ^ " : Type} (R : " ^ gGreekSmallAlpha ^ " " ^ gRightwardsArrow ^ " " ^ gGreekSmallBeta ^ " " ^ gRightwardsArrow ^ " Prop) :\n") ^
-    ("    (" ^ gThereExists ^ " x y, R x y) " ^ gRightwardsArrow ^ " (" ^ gThereExists ^ " y x, R x y) :=\n") ^
-    ("  fun " ^ gMathLeftAngleBracket ^ "x, " ^ gMathLeftAngleBracket ^ "y, h" ^ gMathRightAngleBracket ^ gMathRightAngleBracket ^ " => " ^ gMathLeftAngleBracket ^ "y, " ^ gMathLeftAngleBracket ^ "x, h" ^ gMathRightAngleBracket ^ gMathRightAngleBracket ^ "\n\n") ^
-    ("theorem thm_20_exists_forall {" ^ gGreekSmallAlpha ^ " " ^ gGreekSmallBeta ^ " : Type} (R : " ^ gGreekSmallAlpha ^ " " ^ gRightwardsArrow ^ " " ^ gGreekSmallBeta ^ " " ^ gRightwardsArrow ^ " Prop) :\n") ^
-    ("    (" ^ gThereExists ^ " x, " ^ gForAll ^ " y, R x y) " ^ gRightwardsArrow ^ " (" ^ gForAll ^ " y, " ^ gThereExists ^ " x, R x y) :=\n") ^
-    ("  fun " ^ gMathLeftAngleBracket ^ "x, h" ^ gMathRightAngleBracket ^ " y => " ^ gMathLeftAngleBracket ^ "x, h y" ^ gMathRightAngleBracket ^ "\n\n") ^
+    ("theorem thm_19_exists_swap {" ^ g_greek_small_alpha ^ " " ^ g_greek_small_beta ^ " : Type} (R : " ^ g_greek_small_alpha ^ " " ^ g_rightwards_arrow ^ " " ^ g_greek_small_beta ^ " " ^ g_rightwards_arrow ^ " Prop) :\n") ^
+    ("    (" ^ g_there_exists ^ " x y, R x y) " ^ g_rightwards_arrow ^ " (" ^ g_there_exists ^ " y x, R x y) :=\n") ^
+    ("  fun " ^ g_math_left_angle_bracket ^ "x, " ^ g_math_left_angle_bracket ^ "y, h" ^ g_math_right_angle_bracket ^ g_math_right_angle_bracket ^ " => " ^ g_math_left_angle_bracket ^ "y, " ^ g_math_left_angle_bracket ^ "x, h" ^ g_math_right_angle_bracket ^ g_math_right_angle_bracket ^ "\n\n") ^
+    ("theorem thm_20_exists_forall {" ^ g_greek_small_alpha ^ " " ^ g_greek_small_beta ^ " : Type} (R : " ^ g_greek_small_alpha ^ " " ^ g_rightwards_arrow ^ " " ^ g_greek_small_beta ^ " " ^ g_rightwards_arrow ^ " Prop) :\n") ^
+    ("    (" ^ g_there_exists ^ " x, " ^ g_for_all ^ " y, R x y) " ^ g_rightwards_arrow ^ " (" ^ g_for_all ^ " y, " ^ g_there_exists ^ " x, R x y) :=\n") ^
+    ("  fun " ^ g_math_left_angle_bracket ^ "x, h" ^ g_math_right_angle_bracket ^ " y => " ^ g_math_left_angle_bracket ^ "x, h y" ^ g_math_right_angle_bracket ^ "\n\n") ^
     ("-- 3. Morse-Kelley / NBG Set & Class Algebra Interface (" ^ nameMKTD1 ^ "-theory / " ^ nameMKTD3 ^ "-theory)\n") ^
     "opaque Class : Type\n" ^
-    ("opaque Mem : Class " ^ gRightwardsArrow ^ " Class " ^ gRightwardsArrow ^ " Prop\n") ^
-    ("infix:50 \" " ^ gElementOf ^ gLatinSubscriptSmallK ^ " \" => Mem\n\n") ^
-    ("def Subclass (X Y : Class) : Prop := " ^ gForAll ^ " z : Class, z " ^ gElementOf ^ gLatinSubscriptSmallK ^ " X " ^ gRightwardsArrow ^ " z " ^ gElementOf ^ gLatinSubscriptSmallK ^ " Y\n") ^
-    ("infix:50 \" " ^ gSubsetOfOrEqualTo ^ gLatinSubscriptSmallK ^ " \" => Subclass\n\n") ^
-    ("theorem nbg_01_subclass_refl (X : Class) : X " ^ gSubsetOfOrEqualTo ^ gLatinSubscriptSmallK ^ " X :=\n") ^
+    ("opaque Mem : Class " ^ g_rightwards_arrow ^ " Class " ^ g_rightwards_arrow ^ " Prop\n") ^
+    ("infix:50 \" " ^ g_element_of ^ g_latin_subscript_small_k ^ " \" => Mem\n\n") ^
+    ("def Subclass (X Y : Class) : Prop := " ^ g_for_all ^ " z : Class, z " ^ g_element_of ^ g_latin_subscript_small_k ^ " X " ^ g_rightwards_arrow ^ " z " ^ g_element_of ^ g_latin_subscript_small_k ^ " Y\n") ^
+    ("infix:50 \" " ^ g_subset_of_or_equal_to ^ g_latin_subscript_small_k ^ " \" => Subclass\n\n") ^
+    ("theorem nbg_01_subclass_refl (X : Class) : X " ^ g_subset_of_or_equal_to ^ g_latin_subscript_small_k ^ " X :=\n") ^
     "  fun _ hz => hz\n\n" ^
     "theorem nbg_02_subclass_trans (X Y Z : Class) :\n" ^
-    ("    X " ^ gSubsetOfOrEqualTo ^ gLatinSubscriptSmallK ^ " Y " ^ gRightwardsArrow ^ " Y " ^ gSubsetOfOrEqualTo ^ gLatinSubscriptSmallK ^ " Z " ^ gRightwardsArrow ^ " X " ^ gSubsetOfOrEqualTo ^ gLatinSubscriptSmallK ^ " Z :=\n") ^
+    ("    X " ^ g_subset_of_or_equal_to ^ g_latin_subscript_small_k ^ " Y " ^ g_rightwards_arrow ^ " Y " ^ g_subset_of_or_equal_to ^ g_latin_subscript_small_k ^ " Z " ^ g_rightwards_arrow ^ " X " ^ g_subset_of_or_equal_to ^ g_latin_subscript_small_k ^ " Z :=\n") ^
     "  fun hxy hyz z hzx => hyz z (hxy z hzx)\n\n" ^
     "end Obelisk.Export\n"
   end;
@@ -261,7 +261,7 @@ fun render_unfolded_sml_bundle () : string =
   end;
 
 fun render_generated_readme () : string =
-  htCommentOpen ^ "\n" ^ ("  AUTO-GENERATED FILE " ^ gEmDash ^ " DO NOT EDIT BY HAND (User Directives #6 & #17).\n") ^ "  Source: set_theory_prover/program/export_certificates_and_bundles.ML\n  Generator: Poly/ML batch exporter (set_theory_prover/program/export_certificates_and_bundles.ML)\n  Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^ htCommentClose ^ ("\n\n# Generated Formal Reference, Proof Certificates & Export Bundles (`generated/`)\n\n**Policy (User Directives #6 & #17):**\n\n- Every file inside `obeliskproofassistant.github.io/generated/` is produced **exclusively** by running Standard ML (`.ML`) generator scripts in `set_theory_prover/program/` via Poly/ML (`poly -q --use ...`).\n- AI processes and human operators must **never** hand-edit or Python-generate files inside `generated/`.\n- Every generated artifact carries an explicit User Directive #6 provenance header stating its `.ML` source file, generator script, and exact regeneration command.\n\n## Strict " ^ nameMKTD1 ^ " / " ^ nameMKTD3 ^ " Taxonomy (User Directives #15 & #19)\n\nAcross all generated specifications, proof certificates, and symbol pages, Obelisk uses the strict two-tier nomenclature:\n\n1. **Logical Frameworks**: `" ^ nameMKTD1 ^ "-framework`, `" ^ nameMKTD3 ^ "-framework`\n2. **Proof Assistant Systems / Provers**: `" ^ nameMKTD1 ^ "-system` (`" ^ nameMKTD1 ^ "-prover`), `" ^ nameMKTD3 ^ "-system` (`" ^ nameMKTD3 ^ "-prover`)\n3. **Theories**: `" ^ nameMKTD1 ^ "-theory`, `" ^ nameMKTD3 ^ "-theory`\n\n## Regeneration Commands\n\nRun from `/botworkspace/set_theory_prover/program`:\n\n```bash\n# 1. Generate " ^ nameMKTD1 ^ " reference pages and the symbol indexes\npoly -q --use html_generator.ML </dev/null\n\n# 2. Generate the " ^ nameMKTD3 ^ " reference pages and proof programs\npoly -q --use nbg_html_generator.ML </dev/null\n\n# 3. Generate proof certificates, Lean 4 export, unfolded SML'97 bundle, and this README.md\npoly -q --use export_certificates_and_bundles.ML </dev/null\n```\n\n## Directory Contents\n\n- [" ^ nameMKTD1 ^ " reference](" ^ nameMKTD1 ^ "/index.html) and [" ^ nameMKTD3 ^ " reference](" ^ nameMKTD3 ^ "/index.html) are the entry points for the two assistants.\n- Each assistant has its own `theorems/`, `proofs/`, `definitions/`, `axioms/`, and `symbols/` pages. Follow a theorem name from its outline, then follow the proof link for the checked derivation or proof program.\n- The HTML outlines are at `" ^ nameMKTD1 ^ "/outline_mktd1.html` and `" ^ nameMKTD3 ^ "/outline_mktd3.html`. The plain-text outlines and JSON reports are in the generated root.\n- `certificates/nbg_propositions_as_types.lp`: Experimental Lambdapi-format output. External checking by Lambdapi or Dedukti remains unverified.\n- `certificates/recursion_theorem_zf.cert.json`: Arithmetic and induction check report with explicit helper assumptions (legacy filename; not a general ZF recursion proof).\n- `export/ObeliskTheorems.lean`: Standalone Lean examples emitted from fixed proof templates. Run `lean export/ObeliskTheorems.lean` from this directory to check those examples.\n- `export/obelisk_unfolded.ML`: Standalone " ^ nameMKTD3 ^ " SML bundle tested with Poly/ML. CakeML compatibility is checked by a source linter.\n");
+  htCommentOpen ^ "\n" ^ ("  AUTO-GENERATED FILE " ^ g_em_dash ^ " DO NOT EDIT BY HAND (User Directives #6 & #17).\n") ^ "  Source: set_theory_prover/program/export_certificates_and_bundles.ML\n  Generator: Poly/ML batch exporter (set_theory_prover/program/export_certificates_and_bundles.ML)\n  Regenerate: cd /botworkspace/set_theory_prover/program && poly -q --use export_certificates_and_bundles.ML </dev/null\n" ^ htCommentClose ^ ("\n\n# Generated Formal Reference, Proof Certificates & Export Bundles (`generated/`)\n\n**Policy (User Directives #6 & #17):**\n\n- Every file inside `obeliskproofassistant.github.io/generated/` is produced **exclusively** by running Standard ML (`.ML`) generator scripts in `set_theory_prover/program/` via Poly/ML (`poly -q --use ...`).\n- AI processes and human operators must **never** hand-edit or Python-generate files inside `generated/`.\n- Every generated artifact carries an explicit User Directive #6 provenance header stating its `.ML` source file, generator script, and exact regeneration command.\n\n## Strict " ^ nameMKTD1 ^ " / " ^ nameMKTD3 ^ " Taxonomy (User Directives #15 & #19)\n\nAcross all generated specifications, proof certificates, and symbol pages, Obelisk uses the strict two-tier nomenclature:\n\n1. **Logical Frameworks**: `" ^ nameMKTD1 ^ "-framework`, `" ^ nameMKTD3 ^ "-framework`\n2. **Proof Assistant Systems / Provers**: `" ^ nameMKTD1 ^ "-system` (`" ^ nameMKTD1 ^ "-prover`), `" ^ nameMKTD3 ^ "-system` (`" ^ nameMKTD3 ^ "-prover`)\n3. **Theories**: `" ^ nameMKTD1 ^ "-theory`, `" ^ nameMKTD3 ^ "-theory`\n\n## Regeneration Commands\n\nRun from `/botworkspace/set_theory_prover/program`:\n\n```bash\n# 1. Generate " ^ nameMKTD1 ^ " reference pages and the symbol indexes\npoly -q --use html_generator.ML </dev/null\n\n# 2. Generate the " ^ nameMKTD3 ^ " reference pages and proof programs\npoly -q --use nbg_html_generator.ML </dev/null\n\n# 3. Generate proof certificates, Lean 4 export, unfolded SML'97 bundle, and this README.md\npoly -q --use export_certificates_and_bundles.ML </dev/null\n```\n\n## Directory Contents\n\n- [" ^ nameMKTD1 ^ " reference](" ^ nameMKTD1 ^ "/index.html) and [" ^ nameMKTD3 ^ " reference](" ^ nameMKTD3 ^ "/index.html) are the entry points for the two assistants.\n- Each assistant has its own `theorems/`, `proofs/`, `definitions/`, `axioms/`, and `symbols/` pages. Follow a theorem name from its outline, then follow the proof link for the checked derivation or proof program.\n- The HTML outlines are at `" ^ nameMKTD1 ^ "/outline_mktd1.html` and `" ^ nameMKTD3 ^ "/outline_mktd3.html`. The plain-text outlines and JSON reports are in the generated root.\n- `certificates/nbg_propositions_as_types.lp`: Experimental Lambdapi-format output. External checking by Lambdapi or Dedukti remains unverified.\n- `certificates/recursion_theorem_zf.cert.json`: Arithmetic and induction check report with explicit helper assumptions (legacy filename; not a general ZF recursion proof).\n- `export/ObeliskTheorems.lean`: Standalone Lean examples emitted from fixed proof templates. Run `lean export/ObeliskTheorems.lean` from this directory to check those examples.\n- `export/obelisk_unfolded.ML`: Standalone " ^ nameMKTD3 ^ " SML bundle tested with Poly/ML. CakeML compatibility is checked by a source linter.\n");
 
 val _ = (
   ensure_dir generated_out_dir;

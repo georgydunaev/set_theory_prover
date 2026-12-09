@@ -11,7 +11,7 @@
 (* [SEE: docs/PRESENTATION_RULES.md]                                       *)
 (* ========================================================================= *)
 
-(* [WHY] Glyph names (gEsc, cEsc, ...) and HTML functions (htCode, ...) for the strings below. This file is loaded before the
+(* [WHY] Glyph names (g_esc, c_esc, ...) and HTML functions (htCode, ...) for the strings below. This file is loaded before the
    kernel libraries, so it loads them itself; libs/unicodedefs.ML is pure constants. *)
 use "libs/unicodedefs.ML"; use "libs/system_names.ML";
 use "symbol_systems.ML";
@@ -87,7 +87,7 @@ fun strip_ansi s =
         let
           val c = String.sub(s, i)
         in
-          if c = cEsc then loop (skip_esc (i + 1)) acc
+          if c = c_esc then loop (skip_esc (i + 1)) acc
           else if c = #"\r" then loop (i + 1) acc
           else loop (i + 1) (c :: acc)
         end
@@ -232,10 +232,10 @@ val outline_mktd2_stem = "outline_mktd2";
 (* Names used in the tables below; the same values as libs/unicodedefs.ML, repeated because
    this file is loaded before the kernel. *)
 val sIfDep = "if_dep";
-val sTe = ("T" ^ gLatinSubscriptSmallE);
-val st1 = ("t" ^ gSubscriptOne);
-val st2 = ("t" ^ gSubscriptTwo);
-val sCode = (gModifierSmallC ^ gModifierSmallO ^ gModifierSmallD ^ gModifierSmallE);
+val sTe = ("T" ^ g_latin_subscript_small_e);
+val st1 = ("t" ^ g_subscript_one);
+val st2 = ("t" ^ g_subscript_two);
+val sCode = (g_modifier_small_c ^ g_modifier_small_o ^ g_modifier_small_d ^ g_modifier_small_e);
 
 (* Symbol tables shared by html_generator.ML and nbg_html_generator.ML (#8097): one entry per
    symbol: (text, link, hover title, LaTeX).  Lookups take the first match, so order matters for
@@ -417,84 +417,84 @@ val shared_word_symbols : (string * string * string * string) list = [
 
 val shared_utf8_operators : (string * string * string * string) list = [
   (sCode,               "symbols/enc.html", "Goedel-Dunaev syntactic class code superscript", "{}^{\\mathsf{code}}"),
-  ((gGreekSmallMu ^ "_Variable"), "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation for Variable sort (mu_Variable)", "\\mu_{\\mathsf{Variable}}"),
-  ((gGreekSmallMu ^ "_Nat"),      "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation for Nat sort (mu_Nat)", "\\mu_{\\mathsf{Nat}}"),
-  ((gGreekSmallMu ^ "_A"),        "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation (mu_A : A.Expression -> Class.Expression)", "\\mu_A"),
-  (gProportion,      "symbols/typing-colon.html", "Meta-level AST constructor typing double-colon :: (Isabelle/Pure style, distinct from object-level typing : and class membership in)", "{::}"),
-  (gLongRightwardsDoubleArrowFromBar,      "symbols/func-arrow.html", ("Meta-level functional AST constructor / higher-order binder arrow ==> (Isabelle/HOL4 style: genuine functional type in the metatheory, distinct from formula implication -->, " ^ nameMKTD3 ^ " type arrow ->, and set-function graph notation)"), "{\\color{#c084fc}{\\Longrightarrow}}"),
-  (gRightwardsArrowFromBar,      "symbols/expression-sort.html", "AST constructor display / surface notation projection |-> (dStr)", "\\mapsto"),
-  (gRingOperator,      "symbols/func-arrow.html", "Meta-level constructor composition (o)", "\\circ"),
-  ((gThereExists ^ "!"),     "symbols/exists-uniq-binder.html", "Exists and unique quantifier binder", "\\exists!"),
-  (gMathSansSerifItalicCapT,  "symbols/theory-tau.html", "Recursively Enumerable Base Class Theory T", "\\mathcal{T}"),
-  (gMathSansSerifItalicCapF,  "symbols/theory-fau.html", "Non-r.e. Theory F of the Intended Model", "\\mathcal{F}"),
-  (gMathSansSerifItalicCapE,  "symbols/theory-eau.html", "Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
-  (gMathSansSerifItalicCapW,  "symbols/theory-wau.html", "Schematic Formal Theory Variable W (W : Theory)", "\\mathcal{W}"),
-  (gMathScriptCapV,  "symbols/universal-class-const.html", "Universal class of all sets V", "\\mathcal{V}"),
-  (gMathScriptCapP,  "symbols/power-op.html", "Powerclass / Exponent unary functional symbol", "\\mathcal{P}"),
-  (gMathBoldSmallAlpha,  "symbols/formula-metavariables.html", ("Formula variable alpha (" ^ gMathBoldSmallAlpha ^ " : Fm)"), "\\boldsymbol{\\alpha}"),
-  (gMathBoldSmallBeta,  "symbols/formula-metavariables.html", ("Formula variable beta (" ^ gMathBoldSmallBeta ^ " : Fm)"), "\\boldsymbol{\\beta}"),
-  (gMathBoldSmallGamma,  "symbols/formula-metavariables.html", ("Formula variable gamma (" ^ gMathBoldSmallGamma ^ " : Fm)"), "\\boldsymbol{\\gamma}"),
-  (gMathBoldSmallPhi,  "symbols/formula-metavariables.html", ("Formula variable phi (" ^ gMathBoldSmallPhi ^ " : Fm)"), "\\boldsymbol{\\varphi}"),
-  (gMathBoldSmallPsi,  "symbols/formula-metavariables.html", ("Formula variable psi (" ^ gMathBoldSmallPsi ^ " : Fm)"), "\\boldsymbol{\\psi}"),
-  (gMathBoldSmallChi,  "symbols/formula-metavariables.html", ("Formula variable chi (" ^ gMathBoldSmallChi ^ " : Fm)"), "\\boldsymbol{\\chi}"),
-  (gMathLeftWhiteSquareBracket,      "symbols/antiquotation.html", "Left antiquotation bracket", "[\\![ "),
-  (gMathRightWhiteSquareBracket,      "symbols/antiquotation.html", "Right antiquotation bracket", " ]\\!]"),
-  (gLeftWhiteCurlyBracket,      "symbols/metalevel-brackets.html", "Left variable-name bracket {| x |}", "\\{\\!\\lvert "),
-  (gRightWhiteCurlyBracket,      "symbols/metalevel-brackets.html", "Right variable-name bracket {| x |}", "\\rvert\\!\\}"),
-  (gZNotationLeftImageBracket,      "symbols/explicit-substitution.html", "Left bracket of the explicit substitution e(|t/x|) (ESubst)", "\\llparenthesis "),
-  (gZNotationRightImageBracket,      "symbols/explicit-substitution.html", "Right bracket of the explicit substitution e(|t/x|) (ESubst)", "\\rrparenthesis "),
-  (gSingleLeftPointingAngleQuotationMark,      "symbols/quotation.html", "Left object-language syntactic quotation bracket &lt;phi&gt;", "\\langle "),
-  (gSingleRightPointingAngleQuotationMark,      "symbols/quotation.html", "Right object-language syntactic quotation bracket &lt;phi&gt;", "\\rangle "),
-  (gMathLeftAngleBracket,      "symbols/quotation.html", "Left quotation angle bracket (LaTeX form of the quotation)", "\\langle "),
-  (gMathRightAngleBracket,      "symbols/quotation.html", "Right quotation angle bracket (LaTeX form of the quotation)", "\\rangle "),
-  (gRightwardsArrowWithHook,      "symbols/emb.html", "Syntactic / semantic theory embedding arrow (Emb)", "\\hookrightarrow"),
-  (gMathDoubleStruckDigitOne,  "symbols/unit-type.html", ("Unit / Top type in " ^ nameMKTD3 ^ "-system (ASCII: Unit, LaTeX: 1 / top)"), "\\mathbf{1}"),
-  (gMathDoubleStruckDigitZero,  "symbols/void-type.html", ("Void / Empty / Bottom type in " ^ nameMKTD3 ^ "-system (ASCII: Void, LaTeX: 0 / bottom)"), "\\mathbf{0}"),
-  ((gLeftwardsArrow ^ gRightwardsArrow), "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;--&gt; / longleftrightarrow: leftarrow+rightarrow)"), "\\longleftrightarrow"),
-  (gLongLeftRightArrow,      "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;--&gt; / longleftrightarrow)"), "\\longleftrightarrow"),
-  (gLeftRightDoubleArrow,      "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;--&gt; / longleftrightarrow / Leftrightarrow)"), "\\Leftrightarrow"),
-  ((gEmDash ^ gRightwardsArrow), "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1 ^ "-system: --&gt; / longrightarrow)"), "\\longrightarrow"),
-  (("-" ^ gRightwardsArrow),     "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1 ^ "-system: --&gt; / longrightarrow)"), "\\longrightarrow"),
-  (gLongRightwardsArrow,      "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1 ^ "-system: --&gt; / longrightarrow)"), "\\longrightarrow"),
-  (gRightwardsDoubleArrow,      "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1 ^ "-system: --&gt; / longrightarrow / Rightarrow)"), "\\Rightarrow"),
-  (gLeftwardsDoubleArrow,      "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;-- / Leftarrow)"), "\\Leftarrow"),
-  (gLongLeftwardsDoubleArrow,      "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;-- / Longleftarrow)"), "\\Longleftarrow"),
-  ((gEmDash ^ gLeftwardsArrowFromBar), "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;-- / longleftarrow)"), "\\longleftarrow"),
-  ((gLeftwardsArrowFromBar ^ "-"),     "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;-- / leftarrow-)"), "\\leftarrow"),
-  (gLeftRightArrow,      "symbols/type-iff.html", ("Type-level equivalence / bi-arrow (" ^ nameMKTD3 ^ "-system: &lt;-&gt; / leftrightarrow)"), "\\leftrightarrow"),
-  (gRightwardsArrow,      "symbols/func-arrow.html", ("Function space / type arrow (" ^ nameMKTD3 ^ "-system: -&gt; / rightarrow)"), "\\rightarrow"),
-  (gLeftwardsArrowFromBar,      "symbols/func-arrow.html", ("Leftward arrow (" ^ nameMKTD3 ^ "-system: &lt;- / leftarrow)"), "\\leftarrow"),
-  (gMultiplicationSign,          "symbols/prod-type.html", ("Binary Cartesian product type in " ^ nameMKTD3 ^ "-system (ASCII: *, LaTeX: times)"), "\\times"),
-  (gLogicalAnd,      "symbols/and-conn.html", "Logical conjunction connective", "\\land"),
-  (gLogicalOr,      "symbols/or-conn.html", "Logical disjunction connective", "\\lor"),
-  (gUpTack,      "symbols/bot-const.html", "Falsum / logical falsity constant", "\\bot"),
-  (gDownTack,      "symbols/top-const.html", "Verum / logical truth constant", "\\top"),
-  (gForAll,      "symbols/forall-binder.html", "Universal quantifier binder", "\\forall"),
-  (gThereExists,      "symbols/exists-binder.html", "Existential quantifier binder", "\\exists"),
-  (gElementOf,      "symbols/in-pred.html", "Class membership binary predicate symbol", "\\in"),
-  (gNotAnElementOf,      "symbols/notin-pred.html", "Negated class membership binary predicate symbol", "\\notin"),
-  (gSubsetOfOrEqualTo,      "symbols/sub-pred.html", "Subclass inclusion binary predicate symbol", "\\subseteq"),
-  (gEmptySet,      "symbols/emptyset-const.html", "Empty set / empty class constant", "\\emptyset"),
-  (gNAryUnion,      "symbols/bigunion-op.html", "Unary union functional symbol", "\\bigcup"),
-  (gNAryIntersection,      "symbols/biginter-op.html", "Unary intersection functional symbol", "\\bigcap"),
-  (gUnion,      "symbols/binunion-op.html", "Binary union functional symbol", "\\cup"),
-  (gIntersection,      "symbols/bininter-op.html", "Binary intersection functional symbol", "\\cap"),
-  (gRightTack,      "symbols/turnstile-derivability.html", "Formal derivability turnstile predicate symbol", "\\vdash"),
-  ((gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal ^ gBoxDrawingsLightHorizontal), "symbols/turnstile-derivability.html", "Gentzen horizontal inference bar separating rule premises (above) from conclusion (below)", "\\dfrac"),
+  ((g_greek_small_mu ^ "_Variable"), "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation for Variable sort (mu_Variable)", "\\mu_{\\mathsf{Variable}}"),
+  ((g_greek_small_mu ^ "_Nat"),      "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation for Nat sort (mu_Nat)", "\\mu_{\\mathsf{Nat}}"),
+  ((g_greek_small_mu ^ "_A"),        "symbols/mu-interpretation.html", "Explicit Typed Term Interpretation / Valuation (mu_A : A.Expression -> Class.Expression)", "\\mu_A"),
+  (g_proportion,      "symbols/typing-colon.html", "Meta-level AST constructor typing double-colon :: (Isabelle/Pure style, distinct from object-level typing : and class membership in)", "{::}"),
+  (g_long_rightwards_double_arrow_from_bar,      "symbols/func-arrow.html", ("Meta-level functional AST constructor / higher-order binder arrow ==> (Isabelle/HOL4 style: genuine functional type in the metatheory, distinct from formula implication -->, " ^ nameMKTD3 ^ " type arrow ->, and set-function graph notation)"), "{\\color{#c084fc}{\\Longrightarrow}}"),
+  (g_rightwards_arrow_from_bar,      "symbols/expression-sort.html", "AST constructor display / surface notation projection |-> (dStr)", "\\mapsto"),
+  (g_ring_operator,      "symbols/func-arrow.html", "Meta-level constructor composition (o)", "\\circ"),
+  ((g_there_exists ^ "!"),     "symbols/exists-uniq-binder.html", "Exists and unique quantifier binder", "\\exists!"),
+  (g_math_sans_serif_italic_cap_t,  "symbols/theory-tau.html", "Recursively Enumerable Base Class Theory T", "\\mathcal{T}"),
+  (g_math_sans_serif_italic_cap_f,  "symbols/theory-fau.html", "Non-r.e. Theory F of the Intended Model", "\\mathcal{F}"),
+  (g_math_sans_serif_italic_cap_e,  "symbols/theory-eau.html", "Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
+  (g_math_sans_serif_italic_cap_w,  "symbols/theory-wau.html", "Schematic Formal Theory Variable W (W : Theory)", "\\mathcal{W}"),
+  (g_math_script_cap_v,  "symbols/universal-class-const.html", "Universal class of all sets V", "\\mathcal{V}"),
+  (g_math_script_cap_p,  "symbols/power-op.html", "Powerclass / Exponent unary functional symbol", "\\mathcal{P}"),
+  (g_math_bold_small_alpha,  "symbols/formula-metavariables.html", ("Formula variable alpha (" ^ g_math_bold_small_alpha ^ " : Fm)"), "\\boldsymbol{\\alpha}"),
+  (g_math_bold_small_beta,  "symbols/formula-metavariables.html", ("Formula variable beta (" ^ g_math_bold_small_beta ^ " : Fm)"), "\\boldsymbol{\\beta}"),
+  (g_math_bold_small_gamma,  "symbols/formula-metavariables.html", ("Formula variable gamma (" ^ g_math_bold_small_gamma ^ " : Fm)"), "\\boldsymbol{\\gamma}"),
+  (g_math_bold_small_phi,  "symbols/formula-metavariables.html", ("Formula variable phi (" ^ g_math_bold_small_phi ^ " : Fm)"), "\\boldsymbol{\\varphi}"),
+  (g_math_bold_small_psi,  "symbols/formula-metavariables.html", ("Formula variable psi (" ^ g_math_bold_small_psi ^ " : Fm)"), "\\boldsymbol{\\psi}"),
+  (g_math_bold_small_chi,  "symbols/formula-metavariables.html", ("Formula variable chi (" ^ g_math_bold_small_chi ^ " : Fm)"), "\\boldsymbol{\\chi}"),
+  (g_math_left_white_square_bracket,      "symbols/antiquotation.html", "Left antiquotation bracket", "[\\![ "),
+  (g_math_right_white_square_bracket,      "symbols/antiquotation.html", "Right antiquotation bracket", " ]\\!]"),
+  (g_left_white_curly_bracket,      "symbols/metalevel-brackets.html", "Left variable-name bracket {| x |}", "\\{\\!\\lvert "),
+  (g_right_white_curly_bracket,      "symbols/metalevel-brackets.html", "Right variable-name bracket {| x |}", "\\rvert\\!\\}"),
+  (g_z_notation_left_image_bracket,      "symbols/explicit-substitution.html", "Left bracket of the explicit substitution e(|t/x|) (ESubst)", "\\llparenthesis "),
+  (g_z_notation_right_image_bracket,      "symbols/explicit-substitution.html", "Right bracket of the explicit substitution e(|t/x|) (ESubst)", "\\rrparenthesis "),
+  (g_single_left_pointing_angle_quotation_mark,      "symbols/quotation.html", "Left object-language syntactic quotation bracket &lt;phi&gt;", "\\langle "),
+  (g_single_right_pointing_angle_quotation_mark,      "symbols/quotation.html", "Right object-language syntactic quotation bracket &lt;phi&gt;", "\\rangle "),
+  (g_math_left_angle_bracket,      "symbols/quotation.html", "Left quotation angle bracket (LaTeX form of the quotation)", "\\langle "),
+  (g_math_right_angle_bracket,      "symbols/quotation.html", "Right quotation angle bracket (LaTeX form of the quotation)", "\\rangle "),
+  (g_rightwards_arrow_with_hook,      "symbols/emb.html", "Syntactic / semantic theory embedding arrow (Emb)", "\\hookrightarrow"),
+  (g_math_double_struck_digit_one,  "symbols/unit-type.html", ("Unit / Top type in " ^ nameMKTD3 ^ "-system (ASCII: Unit, LaTeX: 1 / top)"), "\\mathbf{1}"),
+  (g_math_double_struck_digit_zero,  "symbols/void-type.html", ("Void / Empty / Bottom type in " ^ nameMKTD3 ^ "-system (ASCII: Void, LaTeX: 0 / bottom)"), "\\mathbf{0}"),
+  ((g_leftwards_arrow ^ g_rightwards_arrow), "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;--&gt; / longleftrightarrow: leftarrow+rightarrow)"), "\\longleftrightarrow"),
+  (g_long_left_right_arrow,      "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;--&gt; / longleftrightarrow)"), "\\longleftrightarrow"),
+  (g_left_right_double_arrow,      "symbols/iff-conn.html", ("Logical bi-implication / equivalence connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;--&gt; / longleftrightarrow / Leftrightarrow)"), "\\Leftrightarrow"),
+  ((g_em_dash ^ g_rightwards_arrow), "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1 ^ "-system: --&gt; / longrightarrow)"), "\\longrightarrow"),
+  (("-" ^ g_rightwards_arrow),     "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1 ^ "-system: --&gt; / longrightarrow)"), "\\longrightarrow"),
+  (g_long_rightwards_arrow,      "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1 ^ "-system: --&gt; / longrightarrow)"), "\\longrightarrow"),
+  (g_rightwards_double_arrow,      "symbols/impl-conn.html", ("Material implication connective on formulas (" ^ nameMKTD1 ^ "-system: --&gt; / longrightarrow / Rightarrow)"), "\\Rightarrow"),
+  (g_leftwards_double_arrow,      "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;-- / Leftarrow)"), "\\Leftarrow"),
+  (g_long_leftwards_double_arrow,      "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;-- / Longleftarrow)"), "\\Longleftarrow"),
+  ((g_em_dash ^ g_leftwards_arrow_from_bar), "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;-- / longleftarrow)"), "\\longleftarrow"),
+  ((g_leftwards_arrow_from_bar ^ "-"),     "symbols/impl-conn.html", ("Converse implication connective on formulas (" ^ nameMKTD1 ^ "-system: &lt;-- / leftarrow-)"), "\\leftarrow"),
+  (g_left_right_arrow,      "symbols/type-iff.html", ("Type-level equivalence / bi-arrow (" ^ nameMKTD3 ^ "-system: &lt;-&gt; / leftrightarrow)"), "\\leftrightarrow"),
+  (g_rightwards_arrow,      "symbols/func-arrow.html", ("Function space / type arrow (" ^ nameMKTD3 ^ "-system: -&gt; / rightarrow)"), "\\rightarrow"),
+  (g_leftwards_arrow_from_bar,      "symbols/func-arrow.html", ("Leftward arrow (" ^ nameMKTD3 ^ "-system: &lt;- / leftarrow)"), "\\leftarrow"),
+  (g_multiplication_sign,          "symbols/prod-type.html", ("Binary Cartesian product type in " ^ nameMKTD3 ^ "-system (ASCII: *, LaTeX: times)"), "\\times"),
+  (g_logical_and,      "symbols/and-conn.html", "Logical conjunction connective", "\\land"),
+  (g_logical_or,      "symbols/or-conn.html", "Logical disjunction connective", "\\lor"),
+  (g_up_tack,      "symbols/bot-const.html", "Falsum / logical falsity constant", "\\bot"),
+  (g_down_tack,      "symbols/top-const.html", "Verum / logical truth constant", "\\top"),
+  (g_for_all,      "symbols/forall-binder.html", "Universal quantifier binder", "\\forall"),
+  (g_there_exists,      "symbols/exists-binder.html", "Existential quantifier binder", "\\exists"),
+  (g_element_of,      "symbols/in-pred.html", "Class membership binary predicate symbol", "\\in"),
+  (g_not_an_element_of,      "symbols/notin-pred.html", "Negated class membership binary predicate symbol", "\\notin"),
+  (g_subset_of_or_equal_to,      "symbols/sub-pred.html", "Subclass inclusion binary predicate symbol", "\\subseteq"),
+  (g_empty_set,      "symbols/emptyset-const.html", "Empty set / empty class constant", "\\emptyset"),
+  (g_n_ary_union,      "symbols/bigunion-op.html", "Unary union functional symbol", "\\bigcup"),
+  (g_n_ary_intersection,      "symbols/biginter-op.html", "Unary intersection functional symbol", "\\bigcap"),
+  (g_union,      "symbols/binunion-op.html", "Binary union functional symbol", "\\cup"),
+  (g_intersection,      "symbols/bininter-op.html", "Binary intersection functional symbol", "\\cap"),
+  (g_right_tack,      "symbols/turnstile-derivability.html", "Formal derivability turnstile predicate symbol", "\\vdash"),
+  ((g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal ^ g_box_drawings_light_horizontal), "symbols/turnstile-derivability.html", "Gentzen horizontal inference bar separating rule premises (above) from conclusion (below)", "\\dfrac"),
   (* [WHY] must be the glyph of sLessEq in libs/notation.ML (not loaded yet here), otherwise the
      LaTeX export passes the raw character through and pdflatex fails (#8123). *)
-  (gPrecedesOrEqualTo,      "symbols/card-leq-pred.html", "Less than or equal in cardinality predicate symbol", "\\preccurlyeq"),
-  (gPrecedes,      "symbols/card-lt-pred.html", "Strictly less in cardinality predicate symbol", "\\prec"),
-  (gIdenticalTo,      "symbols/definitional-eq.html", "Definitional / syntactic identity symbol", "\\equiv"),
-  (gGreekCapGamma,          "symbols/formula-metavariables.html", ("Context variable Gamma (" ^ gGreekCapGamma ^ " : Ctx)"), "\\Gamma"),
-  (gGreekCapSigma,          "symbols/sigma-binder.html", "Dependent sum binder / type constructor (Sigma)", "\\Sigma"),
-  (gGreekCapPi,          "symbols/pi-binder.html", "Dependent product binder / type constructor (Pi)", "\\Pi"),
-  (gGreekSmallLamda,          "symbols/lambda-binder.html", "Lambda abstraction binder", "\\lambda"),
-  (gGreekSmallIota,          "symbols/iota-binder.html", "Definite description binder", "\\iota"),
-  (gGreekSmallEpsilon,          "symbols/eps-binder.html", "Hilbert epsilon choice binder", "\\varepsilon"),
-  (gGreekSmallKappa,          "symbols/class-comprehension.html", "Class comprehension binder { x | phi }", "\\kappa"),
-  (gGreekSmallOmega,          "symbols/omega-const.html", "Smallest successor-inductive ordinal and subseteq-minimal successor-inductive class", "\\omega"),
-  (gNotSign,          "symbols/neg-conn.html", "Logical negation connective", "\\neg"),
+  (g_precedes_or_equal_to,      "symbols/card-leq-pred.html", "Less than or equal in cardinality predicate symbol", "\\preccurlyeq"),
+  (g_precedes,      "symbols/card-lt-pred.html", "Strictly less in cardinality predicate symbol", "\\prec"),
+  (g_identical_to,      "symbols/definitional-eq.html", "Definitional / syntactic identity symbol", "\\equiv"),
+  (g_greek_cap_gamma,          "symbols/formula-metavariables.html", ("Context variable Gamma (" ^ g_greek_cap_gamma ^ " : Ctx)"), "\\Gamma"),
+  (g_greek_cap_sigma,          "symbols/sigma-binder.html", "Dependent sum binder / type constructor (Sigma)", "\\Sigma"),
+  (g_greek_cap_pi,          "symbols/pi-binder.html", "Dependent product binder / type constructor (Pi)", "\\Pi"),
+  (g_greek_small_lamda,          "symbols/lambda-binder.html", "Lambda abstraction binder", "\\lambda"),
+  (g_greek_small_iota,          "symbols/iota-binder.html", "Definite description binder", "\\iota"),
+  (g_greek_small_epsilon,          "symbols/eps-binder.html", "Hilbert epsilon choice binder", "\\varepsilon"),
+  (g_greek_small_kappa,          "symbols/class-comprehension.html", "Class comprehension binder { x | phi }", "\\kappa"),
+  (g_greek_small_omega,          "symbols/omega-const.html", "Smallest successor-inductive ordinal and subseteq-minimal successor-inductive class", "\\omega"),
+  (g_not_sign,          "symbols/neg-conn.html", "Logical negation connective", "\\neg"),
   ("[]",                "symbols/empty-list-const.html", "Empty hypothesis context []", "[\\,]"),
   ("{",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi }", "\\{"),
   ("}",                 "symbols/class-comprehension.html", "Class comprehension binder { x | phi }", "\\}"),
@@ -507,7 +507,7 @@ val shared_utf8_operators : (string * string * string * string) list = [
   ("1",                 "symbols/numeral-1.html", "von Neumann natural number 1 = {0}", "1"),
   ("2",                 "symbols/numeral-2.html", "von Neumann natural number 2 = {0,1}", "2"),
   ("3",                 "symbols/numeral-3.html", "von Neumann natural number 3 = {0,1,2}", "3"),
-  (gNotEqualTo,      "symbols/neq-pred.html", "Extensional inequality binary predicate symbol", "\\neq"),
+  (g_not_equal_to,      "symbols/neq-pred.html", "Extensional inequality binary predicate symbol", "\\neq"),
   ("=",                 "symbols/eq-pred.html", "Extensional equality binary predicate symbol", "=")
 ];
 
@@ -543,7 +543,7 @@ fun scan_brace_kind s j len depth has_bar has_comma =
         in
           scan_brace_kind s (skip_tag (j + 1)) len depth has_bar has_comma
         end
-      else if c = cEsc then
+      else if c = c_esc then
         let
           fun skip_ansi k =
             if k >= len then len
@@ -571,7 +571,7 @@ fun scan_brace_kind s j len depth has_bar has_comma =
 
 fun brace_kind_meta BraceComprehension =
       ("symbols/class-comprehension.html",
-       ("Class comprehension { x | " ^ gGreekKaiSymbol ^ " } (AST constructor: CpKappa, binder)"),
+       ("Class comprehension { x | " ^ g_greek_kai_symbol ^ " } (AST constructor: CpKappa, binder)"),
        "\\{", " \\mid ", "\\}")
   | brace_kind_meta BraceUPair =
       ("symbols/upair-op.html",

@@ -101,10 +101,10 @@ fun lookup_word_symbol w =
    (html_common.ML).  ASCII and UTF-8 patterns never start with the same byte, so the order
    between the two groups does not matter for prefix matching. *)
 val nbg_extra_utf8_operators : (string * string * string * string) list = [
-  (gMathDoubleStruckDigitZero, declaration_page "False", "False", "\\mathbb{0}"),
-  (gMathDoubleStruckDigitOne, declaration_page "True", "True", "\\mathbb{1}"),
-  (gForAll, "symbols/pi-binder.html", "Dependent product", "\\forall"),
-  (gThereExists, "symbols/sigma-binder.html", "Dependent sum", "\\exists"),
+  (g_math_double_struck_digit_zero, declaration_page "False", "False", "\\mathbb{0}"),
+  (g_math_double_struck_digit_one, declaration_page "True", "True", "\\mathbb{1}"),
+  (g_for_all, "symbols/pi-binder.html", "Dependent product", "\\forall"),
+  (g_there_exists, "symbols/sigma-binder.html", "Dependent sum", "\\exists"),
   ("===", "symbols/definitional-eq.html", "Definitional / Eta Equivalence (===)", "\\equiv"),
   ("->", "symbols/func-arrow.html", (nameMKTD3 ^ "-theory Function Space Operator"), "\\rightarrow"),
   ("<->", "symbols/type-iff.html", (nameMKTD3 ^ "-theory Type Equivalence"), "\\leftrightarrow"),
@@ -210,7 +210,7 @@ fun linkify_unicode_html_base base_href s =
                 case bstack of
                     BraceComprehension :: _ =>
                       ("symbols/class-comprehension.html",
-                       ("Class comprehension separator | in { x | " ^ gGreekKaiSymbol ^ " } (AST constructor: CpKappa, binder)"))
+                       ("Class comprehension separator | in { x | " ^ g_greek_kai_symbol ^ " } (AST constructor: CpKappa, binder)"))
                   | _ =>
                       ("symbols/card-op.html",
                        "Cardinality / equinumerosity |C| (AST constructor: CpSymbol Cardinality, functional symbol)")
@@ -401,17 +401,17 @@ in
       | TClass => "Class"
       | TNat => "Nat"
       | Var x => term_variable x
-      | Const "EmptySet" => gEmptySet
-      | Const "omega" => gGreekSmallOmega
-      | Const "False" => gMathDoubleStruckDigitZero
-      | Const "True" => gMathDoubleStruckDigitOne
+      | Const "EmptySet" => g_empty_set
+      | Const "omega" => g_greek_small_omega
+      | Const "False" => g_math_double_struck_digit_zero
+      | Const "True" => g_math_double_struck_digit_one
       | Const c => term_constant c c
       | NatLit n => Int.toString n
       | Succ n => "succ(" ^ term_to_unicode n ^ ")"
       | App (App (Const "In", x), y) =>
-          "(" ^ term_to_unicode x ^ (" " ^ gElementOf ^ " ") ^ term_to_unicode y ^ ")"
+          "(" ^ term_to_unicode x ^ (" " ^ g_element_of ^ " ") ^ term_to_unicode y ^ ")"
       | App (App (Const "Subset", x), y) =>
-          "(" ^ term_to_unicode x ^ (" " ^ gSubsetOfOrEqualTo ^ " ") ^ term_to_unicode y ^ ")"
+          "(" ^ term_to_unicode x ^ (" " ^ g_subset_of_or_equal_to ^ " ") ^ term_to_unicode y ^ ")"
       | App (App (Const "Iff", a), b) =>
           "(" ^ paren_quant a ^ (" " ^ #unicode (#iffTy v2TypeSymbols) ^ " ") ^ paren_quant b ^ ")"
       | App (Const "Set", x) =>
@@ -429,19 +429,19 @@ in
       | Id (_, x, y) =>
           "(" ^ term_to_unicode x ^ " = " ^ term_to_unicode y ^ ")"
       | Pi ("_", a, Const "False") =>
-          "(" ^ paren_quant a ^ (" " ^ gRightwardsArrow ^ " " ^ gMathDoubleStruckDigitZero ^ ")")
+          "(" ^ paren_quant a ^ (" " ^ g_rightwards_arrow ^ " " ^ g_math_double_struck_digit_zero ^ ")")
       | Pi ("_", a, b) =>
-          "(" ^ paren_quant a ^ (" " ^ gRightwardsArrow ^ " ") ^ term_to_unicode b ^ ")"
+          "(" ^ paren_quant a ^ (" " ^ g_rightwards_arrow ^ " ") ^ term_to_unicode b ^ ")"
       | Pi (x, a, b) =>
-          term_binder x ((gGreekCapPi ^ "(")) (":" ^ term_to_unicode a ^ "), ") (fn () => term_to_unicode b)
+          term_binder x ((g_greek_cap_pi ^ "(")) (":" ^ term_to_unicode a ^ "), ") (fn () => term_to_unicode b)
       | Sigma ("_", a, b) =>
-          "(" ^ paren_quant a ^ (" " ^ gMultiplicationSign ^ " ") ^ paren_quant b ^ ")"
+          "(" ^ paren_quant a ^ (" " ^ g_multiplication_sign ^ " ") ^ paren_quant b ^ ")"
       | Sigma (x, a, b) =>
-          term_binder x ((gGreekCapSigma ^ "(")) (":" ^ term_to_unicode a ^ "), ") (fn () => term_to_unicode b)
+          term_binder x ((g_greek_cap_sigma ^ "(")) (":" ^ term_to_unicode a ^ "), ") (fn () => term_to_unicode b)
       | Lam (x, a, body) =>
-          term_binder x (("(" ^ gGreekSmallLamda ^ "(")) (":" ^ term_to_unicode a ^ "). ") (fn () => term_to_unicode body ^ ")")
+          term_binder x (("(" ^ g_greek_small_lamda ^ "(")) (":" ^ term_to_unicode a ^ "). ") (fn () => term_to_unicode body ^ ")")
       | Pair (e1, e2) =>
-          gMathLeftAngleBracket ^ term_to_unicode e1 ^ ", " ^ term_to_unicode e2 ^ gMathRightAngleBracket
+          g_math_left_angle_bracket ^ term_to_unicode e1 ^ ", " ^ term_to_unicode e2 ^ g_math_right_angle_bracket
       | Fst e => "fst(" ^ term_to_unicode e ^ ")"
       | Snd e => "snd(" ^ term_to_unicode e ^ ")"
       | Transport (a, p, x, y, e, px) =>
@@ -466,9 +466,9 @@ in
           "nat_rec(" ^ term_to_unicode p ^ ", " ^ term_to_unicode b ^ ", " ^ term_to_unicode s ^ ", " ^ term_to_unicode tr ^ ")"
       | Let (x, ty, e1, e2) =>
           term_binder x ("let ") (":" ^ term_to_unicode ty ^ " = " ^ term_to_unicode e1 ^ " in ") (fn () => term_to_unicode e2)
-      | App (Const "Power", x) => named_application "Power" gMathScriptCapP (term_to_unicode x)
-      | App (Const "Union", x) => named_application "Union" gNAryUnion (term_to_unicode x)
-      | App (Const "Inter", x) => named_application "Inter" gNAryIntersection (term_to_unicode x)
+      | App (Const "Power", x) => named_application "Power" g_math_script_cap_p (term_to_unicode x)
+      | App (Const "Union", x) => named_application "Union" g_n_ary_union (term_to_unicode x)
+      | App (Const "Inter", x) => named_application "Inter" g_n_ary_intersection (term_to_unicode x)
       | App (Const "Singleton", x) => "{" ^ term_to_unicode x ^ "}"
       | App (Const "DunaevPr1", x) => named_application "DunaevPr1" "pr1" (term_to_unicode x)
       | App (Const "DunaevPr2", x) => named_application "DunaevPr2" "pr2" (term_to_unicode x)
@@ -478,8 +478,8 @@ in
       | App (Const "Universe", x) => named_application "Universe" "universe" (term_to_unicode x)
       | App (Const "SuccOrd", x) => named_application "SuccOrd" "SuccOrd" (term_to_unicode x)
       | App (Const "choice", x) => named_application "choice" "choice" (term_to_unicode x)
-      | App (App (Const "BinUnion", a), b) => "(" ^ term_to_unicode a ^ (" " ^ gUnion ^ " ") ^ term_to_unicode b ^ ")"
-      | App (App (Const "BinInter", a), b) => "(" ^ term_to_unicode a ^ (" " ^ gIntersection ^ " ") ^ term_to_unicode b ^ ")"
+      | App (App (Const "BinUnion", a), b) => "(" ^ term_to_unicode a ^ (" " ^ g_union ^ " ") ^ term_to_unicode b ^ ")"
+      | App (App (Const "BinInter", a), b) => "(" ^ term_to_unicode a ^ (" " ^ g_intersection ^ " ") ^ term_to_unicode b ^ ")"
       | App (App (Const "UPair", a), b) => "{" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ "}"
       | App (App (Const c, a), b) => named_application c c (term_to_unicode a ^ ", " ^ term_to_unicode b)
       | App (Const c, x) => named_application c c (term_to_unicode x)
@@ -601,7 +601,7 @@ fun nbg_section_for_id (id: int) =
      "Lambda-term proofs of propositional axiom schemas and foundational combinators.")
   else if id <= 30 then
     ("nbg-sec-2", "2. Dependent Quantification &amp; Identity Types (NBG-020&ndash;NBG-030)",
-     ("Dependent product (Pi), dependent sum (Sigma), and Martin-L" ^ gLatinSmallOWithDiaeresis ^ ("f identity type theorems in " ^ nameMKTD3 ^ "-theory.")))
+     ("Dependent product (Pi), dependent sum (Sigma), and Martin-L" ^ g_latin_small_o_with_diaeresis ^ ("f identity type theorems in " ^ nameMKTD3 ^ "-theory.")))
   else if id <= 64 then
     ("nbg-sec-3", "3. NBG/MK Set &amp; Class Foundations, Ordinals &amp; Dunaev Pairs (NBG-031&ndash;NBG-064)",
      "Sethood, proper classes, Russell's paradox, ordinals, omega, Dunaev tagged pairs, cardinals, and Tarski universes.")
@@ -645,7 +645,7 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
     val pkind = VerifiedTheorems.proofKind th
     val (kind_label, b_class) =
       case pkind of
-          VerifiedTheorems.Derived => (("Derived Theorem (" ^ gGreekSmallLamda ^ "-Proof)"), "badge-theorem")
+          VerifiedTheorems.Derived => (("Derived Theorem (" ^ g_greek_small_lamda ^ "-Proof)"), "badge-theorem")
         | VerifiedTheorems.Definitional => ("Conservative Definition", "badge-def")
         | VerifiedTheorems.Axiomatic => ("Irreducible MK/NBG Axiom", "badge-axiom")
     val ver_status =
@@ -655,7 +655,7 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
                case (VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03_eta,
                      VerifiedTheorems.verifyTheorem VerifiedTheorems.thm_03_A03_eta_equiv) of
                    (VerifiedTheorems.Verified _, VerifiedTheorems.Verified _) =>
-                     (htSpanA [htAttr "class" "ansi-bold-green"] ("Mechanically Type-Checked (DependentTypeChecker.check; both expanded &amp; " ^ gGreekSmallEta ^ "-reduced fst forms verified equal via refl)"))
+                     (htSpanA [htAttr "class" "ansi-bold-green"] ("Mechanically Type-Checked (DependentTypeChecker.check; both expanded &amp; " ^ g_greek_small_eta ^ "-reduced fst forms verified equal via refl)"))
                  | _ => (htSpanA [htAttr "class" "ansi-bold-red"] ("FAILED: thm_a03 eta equivalence check"))
              else
                (htSpanA [htAttr "class" "ansi-bold-green"] ("Mechanically Type-Checked (DependentTypeChecker.check)")))
@@ -666,8 +666,8 @@ fun render_nbg_row (th: VerifiedTheorems.TheoremRecord) =
     val stmt_html = linked_term false (fn () => term_to_unicode stmt)
     val stmt_latex = linked_term true (fn () => term_to_unicode stmt)
     val stmt_ansii_html = linked_term false (fn () => term_to_ansii stmt)
-    val prog_html = linked_term false (program term_to_unicode (" " ^ gIdenticalTo ^ " "))
-    val prog_latex = linked_term true (program term_to_unicode (" " ^ gIdenticalTo ^ " "))
+    val prog_html = linked_term false (program term_to_unicode (" " ^ g_identical_to ^ " "))
+    val prog_latex = linked_term true (program term_to_unicode (" " ^ g_identical_to ^ " "))
     val prog_ansii_html = linked_term false (program term_to_ansii " === ")
     val raw_ast = html_escape (DependentSyntax.termToString stmt)
     val badge0 = (htSpanA [htAttr "class" "metalevel-badge", htAttr "title" "Metalevel 1: a proposition or type as written (an expression)"] "1")
@@ -737,7 +737,7 @@ fun thm_to_json (th: VerifiedTheorems.TheoremRecord) =
     val stmt_uni = term_to_unicode (#statement th)
     val prog_uni =
       if id = 3 then
-        term_to_unicode (#proofProgram th) ^ (" " ^ gIdenticalTo ^ " ") ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
+        term_to_unicode (#proofProgram th) ^ (" " ^ g_identical_to ^ " ") ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
       else
         term_to_unicode (#proofProgram th)
     val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)
@@ -766,7 +766,7 @@ fun thm_to_markdown (th: VerifiedTheorems.TheoremRecord) =
     val stmt_ansii = term_to_ansii (#statement th)
     val prog_uni =
       if id = 3 then
-        term_to_unicode (#proofProgram th) ^ (" " ^ gIdenticalTo ^ " ") ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
+        term_to_unicode (#proofProgram th) ^ (" " ^ g_identical_to ^ " ") ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
       else
         term_to_unicode (#proofProgram th)
     val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)
@@ -788,7 +788,7 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
     val stmt_uni = term_to_unicode (#statement th)
     val prog_uni =
       if id = 3 then
-        term_to_unicode (#proofProgram th) ^ (" " ^ gIdenticalTo ^ " ") ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
+        term_to_unicode (#proofProgram th) ^ (" " ^ g_identical_to ^ " ") ^ term_to_unicode VerifiedTheorems.thm_03_A03_eta_prog
       else
         term_to_unicode (#proofProgram th)
     val kind_str = VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th)

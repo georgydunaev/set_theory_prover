@@ -2471,7 +2471,7 @@ fun example_theories () = (
     );
     val _ = print ("\r");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Wau)^" be an arbitrary theory.");
-    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Eau)^(" be an elementary metatheory chosen from {I" ^ gGreekCapSigma ^ "_1, ")^(Theory.Expression.dStr dStr_init Tau)^(", NBG, MK} (capable of proving the Hilbert-Bernays-L" ^ gLatinSmallOWithDiaeresis ^ "b derivability conditions D1-D3; not Robinson's Q, which lacks " ^ gGreekCapSigma ^ "_1-induction)."));
+    val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Eau)^(" be an elementary metatheory chosen from {I" ^ g_greek_cap_sigma ^ "_1, ")^(Theory.Expression.dStr dStr_init Tau)^(", NBG, MK} (capable of proving the Hilbert-Bernays-L" ^ g_latin_small_o_with_diaeresis ^ "b derivability conditions D1-D3; not Robinson's Q, which lacks " ^ g_greek_cap_sigma ^ "_1-induction)."));
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Tau)^" be a recursively axiomatizable theory of classes. (The base theory of the proof assistant.)");
     val _ = print_endl ("Let "^(Theory.Expression.dStr dStr_init Fau)^" be the theory of the intended model: the set of all sentences true in it. It is a complete extension of "^(Theory_Expression_dStr dStr_init Tau)^", not recursively axiomatizable, and admits the reflection rules.");
     val _ = print_endl ("The introducing of the types allows to hide both "^sGoedel^"'s encoding and decoding,"^(*\n*)""^" and to keep all variables on the same metalevel.");

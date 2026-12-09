@@ -174,7 +174,7 @@ fun main_DEMO() = (
     let
         val _ = CommandLine.arguments();
         val timeanddate = Date.toString(Date.fromTimeLocal(Time.now()));
-        val sCopyright = gCopyrightSign;
+        val sCopyright = g_copyright_sign;
         val stripaname = "Obelisk";
     in
   use_color(); (**)

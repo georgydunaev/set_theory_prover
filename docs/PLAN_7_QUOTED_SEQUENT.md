@@ -25,7 +25,7 @@ as `: Bool`. A formula letter `𝛗 : Fm` put into such a slot changes its store
 `EVar` is polymorphic. The generated report shows this in five entries, where the same
 letter is stored at two sorts within one statement (`theory_db.json`, `scheme_of_types_unicode`):
 
-    3.73  eval([𝛗@Fm.Expression]) —→ (𝘍,[]⊢[𝛗@Fm])
+    3.73  eval([𝛗@Fm.Expression]) ⟶ (𝘍,[]⊢[𝛗@Fm])
     3.72, 3.75, 3.120 (𝘛 / 𝘍, … ⊢ [𝛗@Fm]),  3.101 Omnis  ⟦[𝛂@Fm.Expression]⟧ ─── (𝘍,[]⊢[𝛂@Fm])
 
 9100c43 repaired three other entries by writing `⟦𝛗⟧` in the slot. That keeps the sorts
@@ -37,9 +37,9 @@ the conclusion removes both the asymmetry and the mismatch.
 | entry | now (all plain) | new (all quoted) |
 |---|---|---|
 | concrete | `𝘍,[(x∈y)] ⊢ (x∈y)` | `𝘍,[‹(x∈y)›] ⊢ ‹(x∈y)›` |
-| 3.73 | `eval(𝛗) —→ (𝘍,[]⊢𝛗)`, slot `[𝛗@Fm]` | the same text, slot `[𝛗@Fm.Expression]` |
+| 3.73 | `eval(𝛗) ⟶ (𝘍,[]⊢𝛗)`, slot `[𝛗@Fm]` | the same text, slot `[𝛗@Fm.Expression]` |
 | 3.101 Omnis | `⟦𝛂⟧ ─── (𝘍,[]⊢𝛂)`, slot `[𝛂@Fm]` | slot `[𝛂@Fm.Expression]` |
-| 5.01 Löb | `𝘌,[]⊢((𝘛,[]⊢((𝘛,[]⊢⟦𝛗⟧)—→⟦𝛗⟧))—→(𝘛,[]⊢⟦𝛗⟧))` | `𝘌,[]⊢‹(𝘛,[]⊢‹(𝘛,[]⊢𝛗)—→⟦𝛗⟧›)—→(𝘛,[]⊢𝛗)›` |
+| 5.01 Löb | `𝘌,[]⊢((𝘛,[]⊢((𝘛,[]⊢⟦𝛗⟧)⟶⟦𝛗⟧))⟶(𝘛,[]⊢⟦𝛗⟧))` | `𝘌,[]⊢‹(𝘛,[]⊢‹(𝘛,[]⊢𝛗)⟶⟦𝛗⟧›)⟶(𝘛,[]⊢𝛗)›` |
 
 The 5.01 row is the shape it had before D1. Inside a quotation, a formula letter is antiquoted
 (`⟦𝛗⟧`); in a slot it stands bare. A02 and the other axioms are SML-level schemata instantiated

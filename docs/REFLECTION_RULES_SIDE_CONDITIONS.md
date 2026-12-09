@@ -24,7 +24,7 @@ From a derived statement `(th, l ⊢ ψ)` it derives `S` only if
 
 Why the context must be empty: the identity rule always gives `(𝘍, [Holds(S)] ⊢ Holds(S))`. If
 `Credo` accepted a non-empty context, it would turn this into a derivation of `S` under the
-hypothesis `Holds(S)`, and `ImplR` would then give `Holds(S) —→ S` for every statement `S`. That is
+hypothesis `Holds(S)`, and `ImplR` would then give `Holds(S) ⟶ S` for every statement `S`. That is
 the reflection principle, from which Löb's theorem derives every `S`. With `l = []`, `Credo` applies
 only when `Holds(S)` has been derived in `𝘍` without hypotheses. The context inside `S` itself is
 kept as it is.

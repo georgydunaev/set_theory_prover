@@ -42,12 +42,12 @@ struct
           end
       fun loop i bstack sstack in_blue acc =
         if i >= len then String.concat (List.rev acc)
-        else if match_prefix (gEsc ^ "[0m") i then
+        else if match_prefix (g_esc ^ "[0m") i then
           loop (i + 4) bstack sstack false acc
-        else if String.sub(s, i) = cEsc then
+        else if String.sub(s, i) = c_esc then
           let
-            val is_b = match_prefix (gEsc ^ "[1;34m") i orelse match_prefix (gEsc ^ "[0;34m") i orelse
-                       match_prefix (gEsc ^ "[0;94m") i orelse match_prefix (gEsc ^ "[1;94m") i
+            val is_b = match_prefix (g_esc ^ "[1;34m") i orelse match_prefix (g_esc ^ "[0;34m") i orelse
+                       match_prefix (g_esc ^ "[0;94m") i orelse match_prefix (g_esc ^ "[1;94m") i
           in
             loop (skip_esc (i + 1)) bstack sstack is_b acc
           end

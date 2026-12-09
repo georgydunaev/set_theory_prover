@@ -150,51 +150,51 @@ struct
     | SideCustom of string
 
   (* Unicode string constants via ASCII decimal escapes *)
-  val u_alpha = gGreekSmallAlpha
-  val u_beta  = gGreekSmallBeta
-  val u_gamma = gGreekSmallGamma
-  val u_phi   = gGreekSmallPhi
-  val u_psi   = gGreekSmallPsi
-  val u_chi   = gGreekSmallChi
-  val u_sigma = gGreekSmallSigma
-  val u_rho   = gGreekSmallRho
-  val u_omega = gGreekSmallOmega
-  val u_Gamma = gGreekCapGamma
-  val u_Pi    = gGreekCapPi
-  val u_Sigma = gGreekCapSigma
+  val u_alpha = g_greek_small_alpha
+  val u_beta  = g_greek_small_beta
+  val u_gamma = g_greek_small_gamma
+  val u_phi   = g_greek_small_phi
+  val u_psi   = g_greek_small_psi
+  val u_chi   = g_greek_small_chi
+  val u_sigma = g_greek_small_sigma
+  val u_rho   = g_greek_small_rho
+  val u_omega = g_greek_small_omega
+  val u_Gamma = g_greek_cap_gamma
+  val u_Pi    = g_greek_cap_pi
+  val u_Sigma = g_greek_cap_sigma
 
-  val u_sub1  = gSubscriptOne
-  val u_sub2  = gSubscriptTwo
+  val u_sub1  = g_subscript_one
+  val u_sub2  = g_subscript_two
 
-  val u_iff   = gLongLeftRightArrow
-  val u_arrow = gRightwardsArrow
-  val u_and   = gLogicalAnd
-  val u_or    = gLogicalOr
-  val u_not   = gNotSign
-  val u_bot   = gUpTack
-  val u_top   = gDownTack
-  val u_all   = gForAll
-  val u_ex    = gThereExists
-  val u_in    = gElementOf
-  val u_notin = gNotAnElementOf
-  val u_sub   = gSubsetOfOrEqualTo
-  val u_prec  = gPrecedes
-  val u_preceq= gPrecedesOrEqualTo
-  val u_cup   = gUnion
-  val u_cap   = gIntersection
-  val u_bigcup= gNAryUnion
-  val u_bigcap= gNAryIntersection
-  val u_empty = gEmptySet
-  val u_pow   = gMathScriptCapP
-  val u_vdash = gRightTack
-  val u_neq   = gNotEqualTo
+  val u_iff   = g_long_left_right_arrow
+  val u_arrow = g_rightwards_arrow
+  val u_and   = g_logical_and
+  val u_or    = g_logical_or
+  val u_not   = g_not_sign
+  val u_bot   = g_up_tack
+  val u_top   = g_down_tack
+  val u_all   = g_for_all
+  val u_ex    = g_there_exists
+  val u_in    = g_element_of
+  val u_notin = g_not_an_element_of
+  val u_sub   = g_subset_of_or_equal_to
+  val u_prec  = g_precedes
+  val u_preceq= g_precedes_or_equal_to
+  val u_cup   = g_union
+  val u_cap   = g_intersection
+  val u_bigcup= g_n_ary_union
+  val u_bigcap= g_n_ary_intersection
+  val u_empty = g_empty_set
+  val u_pow   = g_math_script_cap_p
+  val u_vdash = g_right_tack
+  val u_neq   = g_not_equal_to
 
-  val u_lwsquare = gMathLeftWhiteSquareBracket
-  val u_rwsquare = gMathRightWhiteSquareBracket
-  val u_lwcurly  = gLeftWhiteCurlyBracket
-  val u_rwcurly  = gRightWhiteCurlyBracket
-  val u_langle   = gSingleLeftPointingAngleQuotationMark
-  val u_rangle   = gSingleRightPointingAngleQuotationMark
+  val u_lwsquare = g_math_left_white_square_bracket
+  val u_rwsquare = g_math_right_white_square_bracket
+  val u_lwcurly  = g_left_white_curly_bracket
+  val u_rwcurly  = g_right_white_curly_bracket
+  val u_langle   = g_single_left_pointing_angle_quotation_mark
+  val u_rangle   = g_single_right_pointing_angle_quotation_mark
 
   (* Portable String Helpers *)
   fun is_space c =
@@ -264,22 +264,22 @@ struct
 
   (* Unicode Normalization: transforms mathematical bold/italic to standard Unicode *)
   val unicode_norm_map = [
-    (gMathBoldSmallAlpha, u_alpha), (* bold alpha *)
-    (gMathBoldSmallBeta, u_beta),  (* bold beta  *)
-    (gMathBoldSmallGamma, u_gamma), (* bold gamma *)
-    (gMathBoldSmallPhi, u_phi),   (* bold phi   *)
-    (gMathBoldSmallPsi, u_psi),   (* bold psi   *)
-    (gMathBoldSmallChi, u_chi),   (* bold chi   *)
-    (gMathBoldSmallSigma, u_sigma), (* bold sigma *)
-    (gMathBoldSmallFinalSigma, u_sigma), (* bold sigma alt *)
-    (gMathSansSerifItalicCapW, "W"),     (* italic W   *)
-    (gMathSansSerifItalicCapQ, "Q"),     (* italic Q   *)
-    (gMathSansSerifItalicCapE, "Q"),     (* italic E/Q *)
-    (gMathSansSerifItalicCapT, "T"),     (* italic T   *)
-    (gMathSansSerifItalicCapF, "F"),     (* italic F   *)
-    (gNAryProduct,     u_Pi),    (* product to Pi *)
-    (gWhiteLeftPointingTriangle,     ""),      (* left triangle *)
-    (gWhiteRightPointingTriangle,     "")       (* right triangle *)
+    (g_math_bold_small_alpha, u_alpha), (* bold alpha *)
+    (g_math_bold_small_beta, u_beta),  (* bold beta  *)
+    (g_math_bold_small_gamma, u_gamma), (* bold gamma *)
+    (g_math_bold_small_phi, u_phi),   (* bold phi   *)
+    (g_math_bold_small_psi, u_psi),   (* bold psi   *)
+    (g_math_bold_small_chi, u_chi),   (* bold chi   *)
+    (g_math_bold_small_sigma, u_sigma), (* bold sigma *)
+    (g_math_bold_small_final_sigma, u_sigma), (* bold sigma alt *)
+    (g_math_sans_serif_italic_cap_w, "W"),     (* italic W   *)
+    (g_math_sans_serif_italic_cap_q, "Q"),     (* italic Q   *)
+    (g_math_sans_serif_italic_cap_e, "Q"),     (* italic E/Q *)
+    (g_math_sans_serif_italic_cap_t, "T"),     (* italic T   *)
+    (g_math_sans_serif_italic_cap_f, "F"),     (* italic F   *)
+    (g_n_ary_product,     u_Pi),    (* product to Pi *)
+    (g_white_left_pointing_triangle,     ""),      (* left triangle *)
+    (g_white_right_pointing_triangle,     "")       (* right triangle *)
   ]
 
   fun normalize_sml_unicode raw =
@@ -442,17 +442,17 @@ struct
 
   val latex_symbol_map = [
     (u_iff, " \\longleftrightarrow "),
-    ((gLeftwardsArrow ^ gRightwardsArrow), " \\longleftrightarrow "), (* left-right arrow pair *)
-    (gLeftRightArrow, " \\longleftrightarrow "), (* short left-right arrow *)
+    ((g_leftwards_arrow ^ g_rightwards_arrow), " \\longleftrightarrow "), (* left-right arrow pair *)
+    (g_left_right_arrow, " \\longleftrightarrow "), (* short left-right arrow *)
     (u_arrow, " \\to "),
-    ((gEmDash ^ gRightwardsArrow), " \\to "), (* em-dash right arrow *)
-    (gLongRightwardsArrow, " \\longrightarrow "), (* implication on formulas *)
+    ((g_em_dash ^ g_rightwards_arrow), " \\to "), (* em-dash right arrow *)
+    (g_long_rightwards_arrow, " \\longrightarrow "), (* implication on formulas *)
     (u_and, " \\land "),
     (u_or, " \\lor "),
     (u_not, "\\neg "),
     (u_bot, "\\bot"),
     (u_top, "\\top"),
-    ((gThereExists ^ "!"), "\\exists! "),
+    ((g_there_exists ^ "!"), "\\exists! "),
     (u_all, "\\forall "),
     (u_ex, "\\exists "),
     (u_in, " \\in "),
@@ -477,7 +477,7 @@ struct
     (u_neq, " \\ne "),
     (u_Pi, "\\Pi "),
     (u_Sigma, "\\Sigma "),
-    (gGreekCapLamda, "\\Lambda "),
+    (g_greek_cap_lamda, "\\Lambda "),
     (u_alpha, "\\alpha"),
     (u_beta, "\\beta"),
     (u_gamma, "\\gamma"),
@@ -729,7 +729,7 @@ struct
     case ty of
       TyBase s => s
     | TyArrow (t1, t2) => "(" ^ fmt_type_unicode t1 ^ " " ^ u_arrow ^ " " ^ fmt_type_unicode t2 ^ ")"
-    | TyProd (t1, t2) => "(" ^ fmt_type_unicode t1 ^ (" " ^ gMultiplicationSign ^ " ") ^ fmt_type_unicode t2 ^ ")"
+    | TyProd (t1, t2) => "(" ^ fmt_type_unicode t1 ^ (" " ^ g_multiplication_sign ^ " ") ^ fmt_type_unicode t2 ^ ")"
     | TyValuation s => u_lwsquare ^ s ^ u_rwsquare
     | TyCustom s => s
 
@@ -851,13 +851,13 @@ struct
   (* Self-Test Suite *)
   fun run_tests () =
     let
-      val raw1 = "(" ^ u_lwsquare ^ gMathBoldSmallAlpha ^ u_rwsquare ^ u_arrow ^ "(" ^ u_lwsquare ^ gMathBoldSmallBeta ^ u_rwsquare ^ u_arrow ^ u_lwsquare ^ gMathBoldSmallAlpha ^ u_rwsquare ^ "))"
+      val raw1 = "(" ^ u_lwsquare ^ g_math_bold_small_alpha ^ u_rwsquare ^ u_arrow ^ "(" ^ u_lwsquare ^ g_math_bold_small_beta ^ u_rwsquare ^ u_arrow ^ u_lwsquare ^ g_math_bold_small_alpha ^ u_rwsquare ^ "))"
       val norm1 = normalize_sml_unicode raw1
       val ltx1 = sml_term_to_latex norm1
       val pass1 = (norm1 = ("(" ^ u_lwsquare ^ u_alpha ^ u_rwsquare ^ u_arrow ^ "(" ^ u_lwsquare ^ u_beta ^ u_rwsquare ^ u_arrow ^ u_lwsquare ^ u_alpha ^ u_rwsquare ^ "))"))
       val pass1_ltx = (ltx1 = "([\\![ \\alpha ]\\!] \\to ([\\![ \\beta ]\\!] \\to [\\![ \\alpha ]\\!]))")
 
-      val typed1 = "(" ^ u_lwsquare ^ "[" ^ gMathBoldSmallAlpha ^ "@Fm.Expression]" ^ u_rwsquare ^ u_arrow ^ u_lwsquare ^ "[" ^ gMathBoldSmallBeta ^ "@Fm.Expression]" ^ u_rwsquare ^ ")"
+      val typed1 = "(" ^ u_lwsquare ^ "[" ^ g_math_bold_small_alpha ^ "@Fm.Expression]" ^ u_rwsquare ^ u_arrow ^ u_lwsquare ^ "[" ^ g_math_bold_small_beta ^ "@Fm.Expression]" ^ u_rwsquare ^ ")"
       val judgs1 = extract_typing_judgments_from_sml_typed typed1
       val pass2 = (judgs1 = [(u_alpha, "Bool"), (u_beta, "Bool")])
 

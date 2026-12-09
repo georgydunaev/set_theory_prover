@@ -52,7 +52,7 @@ datatype SurfaceSyntax =
   | SynPrefixApp of string                         (* e.g. "𝒫(K)", "Dom(F)", "Fm.FFI(t, x, 𝛗)" *)
   | SynPrefixJuxt of string                        (* e.g. "(¬𝛂)", "(⋃X)", "(⋂X)" *)
   | SynPostfixWord of string                       (* e.g. "(X set)", "(F class-function)" *)
-  | SynInfix of string                             (* e.g. "(A ∪ B)", "(x ∈ Y)", "(𝛂 —→ 𝛃)" *)
+  | SynInfix of string                             (* e.g. "(A ∪ B)", "(x ∈ Y)", "(𝛂 ⟶ 𝛃)" *)
   | SynMixfix of string list                       (* e.g. ["{", ", ", "}"], ["IF ", " THEN ", " ELSE ", " FI"] *)
   | SynTypedBinder of string                       (* e.g. "(∀(x : A)𝛗)", "(∃(x : A)𝛗)" *)
   | SynClassBinder of string * string * string     (* e.g. ("{", " : Class | ", "}"), ("(ι(", " : Class)", ")") *)
