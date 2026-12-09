@@ -5105,6 +5105,80 @@ struct
         lamA (Lam ("a", A, Lam ("b", A, Lam ("h", Id (treeT, leaf a, leaf b),
           along treeT (leaf a) (leaf b) (fn q => Id (A, a, App (App (App (Const "LabelOrW", A), a), q))) (Refl a)))))
     }
+    (* 312. induction on TreeW A into Prop, from wrec, pst_funext and pst_proof_irrelevance *)
+    val thm_312_treew_induction : TheoremRecord =
+      let
+        val unitT = Const "Unit"
+        val emptyT = Const "Empty"
+        val boolT = Const "Bool"
+        val tt = Const "Tt"
+        val labT = TSum (A, unitT)
+        val ar = App (Const "TreeArity", A)
+        fun node lab sv = Sup (labT, ar, lab, sv)
+        fun kTy lab cod = Pi ("w_y", App (ar, lab), cod)
+        fun apps f xs = List.foldl (fn (x, acc) => App (acc, x)) f xs
+        val P = Var "P"
+        fun Pof t = App (P, t)
+        fun kOf lab = Pi ("w_y", App (ar, lab), Pof (App (Var "s", Var "w_y")))
+        fun motiveFor x2 = Pi ("s", kTy x2 treeT, Pi ("k", kOf x2, Pof (node x2 (Var "s"))))
+        val trueC = Const "True"
+        val falseT = Pi ("w_P", TProp, Var "w_P")
+        val unitEta =   (* as thm_unit_eta *)
+          Lam ("u", unitT, SumRec (trueC, Const "False", Lam ("w_u2", unitT, Id (unitT, tt, Var "w_u2")),
+            Lam ("w_p", trueC,
+              Transport (trueC, Lam ("w_p2", trueC, Id (unitT, tt, InL (trueC, Const "False", Var "w_p2"))),
+                         trueI, Var "w_p", apps (Const "pst_proof_irrelevance") [trueC, trueI, Var "w_p"], Refl tt)),
+            Lam ("w_q", falseT, App (Var "w_q", Id (unitT, tt, InR (trueC, Const "False", Var "w_q")))),
+            Var "u"))
+        fun funext (dom, f, g, h) = apps (Const "pst_funext") [dom, Lam ("w_fx", dom, treeT), f, g, h]
+        val z0 = Lam ("w_e", emptyT, apps (Const "EmptyElim") [treeT, Var "w_e"])
+        val leafCase =
+          Lam ("a", A, Lam ("s", kTy (InL (A, unitT, Var "a")) treeT, Lam ("k", kOf (InL (A, unitT, Var "a")),
+            let
+              val goal = Id (treeT, App (z0, Var "w_e"), App (Var "s", Var "w_e"))
+              val pointwise = Lam ("w_e", emptyT,
+                                WRec (unitT, Lam ("w_u", unitT, unitT), Lam ("w_e2", emptyT, goal),
+                                      Lam ("w_ax", unitT, Lam ("w_as", Pi ("w_ay", unitT, emptyT),
+                                        Lam ("w_ak", Pi ("w_ay", unitT, goal), App (Var "w_ak", tt)))), Var "w_e"))
+              val toS = Transport (Pi ("_", emptyT, treeT),
+                          Lam ("w_f", Pi ("_", emptyT, treeT), Id (treeT, leaf (Var "a"), node (InL (A, unitT, Var "a")) (Var "w_f"))),
+                          z0, Var "s", funext (emptyT, z0, Var "s", pointwise), Refl (leaf (Var "a")))
+            in Transport (treeT, P, leaf (Var "a"), node (InL (A, unitT, Var "a")) (Var "s"), toS, App (Var "pl", Var "a")) end)))
+        val branchCase =
+          Lam ("u", unitT, Lam ("s", kTy (InR (A, unitT, Var "u")) treeT, Lam ("k", kOf (InR (A, unitT, Var "u")),
+            let
+              val inlB = InL (unitT, unitT, tt)
+              val inrB = InR (unitT, unitT, tt)
+              val sl = App (Var "s", inlB)
+              val sr = App (Var "s", inrB)
+              val pick = Lam ("w_b", boolT, SumRec (unitT, unitT, Lam ("w_b2", boolT, treeT),
+                                                    Lam ("w_u", unitT, sl), Lam ("w_u", unitT, sr), Var "w_b"))
+              fun side inj sx = Lam ("w_v", unitT,
+                Transport (unitT, Lam ("w_v2", unitT, Id (treeT, sx, App (Var "s", inj (Var "w_v2")))),
+                           tt, Var "w_v", App (unitEta, Var "w_v"), Refl sx))
+              val pointwise = Lam ("w_b", boolT,
+                SumRec (unitT, unitT, Lam ("w_b3", boolT, Id (treeT, App (pick, Var "w_b3"), App (Var "s", Var "w_b3"))),
+                        side (fn v => InL (unitT, unitT, v)) sl, side (fn v => InR (unitT, unitT, v)) sr, Var "w_b"))
+              val toS = Transport (Pi ("_", boolT, treeT),
+                          Lam ("w_f", Pi ("_", boolT, treeT), Id (treeT, branch sl sr, node (InR (A, unitT, tt)) (Var "w_f"))),
+                          pick, Var "s", funext (boolT, pick, Var "s", pointwise), Refl (branch sl sr))
+              val toU = Transport (unitT, Lam ("w_u3", unitT, Id (treeT, branch sl sr, node (InR (A, unitT, Var "w_u3")) (Var "s"))),
+                          tt, Var "u", App (unitEta, Var "u"), toS)
+            in Transport (treeT, P, branch sl sr, node (InR (A, unitT, Var "u")) (Var "s"), toU,
+                          apps (Var "pb") [sl, sr, App (Var "k", inlB), App (Var "k", inrB)]) end)))
+        val leafTy = Pi ("a", A, Pof (leaf (Var "a")))
+        val branchTy = Pi ("l", treeT, Pi ("r", treeT, Pi ("_", Pof l, Pi ("_", Pof r, Pof (branch l r)))))
+      in {
+        id = 312, name = "thm_treew_induction",
+        statement = forallA (Pi ("P", Pi ("_", treeT, TProp), Pi ("pl", leafTy, Pi ("pb", branchTy, Pi ("t", treeT, Pof (Var "t")))))),
+        proofProgram =
+          lamA (Lam ("P", Pi ("_", treeT, TProp), Lam ("pl", leafTy, Lam ("pb", branchTy, Lam ("t", treeT,
+            WRec (labT, ar, P,
+              Lam ("x", labT, Lam ("s", kTy (Var "x") treeT, Lam ("k", kOf (Var "x"),
+                apps (SumRec (A, unitT, Lam ("w_x2", labT, motiveFor (Var "w_x2")), leafCase, branchCase, Var "x"))
+                     [Var "s", Var "k"]))),
+              Var "t"))))))
+      } end
     (* 310, 311. equal branches have equal left and equal right subtrees *)
     val thm_310_treew_branch_inj_left : TheoremRecord = {
       id = 310, name = "thm_treew_branch_inj_left",
@@ -5349,6 +5423,7 @@ struct
     thm_309_treew_leaf_inj,
     thm_310_treew_branch_inj_left,
     thm_311_treew_branch_inj_right,
+    thm_312_treew_induction,
     def_class_universe,
     def_universe
   ]
