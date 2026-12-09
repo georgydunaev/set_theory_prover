@@ -4,7 +4,7 @@
 #   bash tools/heap_debug.sh save            # load html_common.ML + newchecker.ML once (~6 min),
 #                                            # save build/heap/mktd1.<fingerprint>.state
 #   bash tools/heap_debug.sh gen [FILE.ML..] # load the saved state, then use FILE.ML... (default:
-#                                            # html_generator.ML nbg_html_generator.ML), skipping
+#                                            # MKTD1_html_generator.ML), skipping
 #                                            # `use "newchecker.ML"`; output in build/heap/gen/
 #   bash tools/heap_debug.sh status          # is the saved state current?
 #
@@ -26,7 +26,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 P="${REPO}/program"
 H="${REPO}/build/heap"
 mkdir -p "${H}"
-GENERATORS='^program/(html_generator|nbg_html_generator|symbol_pages|ast_linked_printer|glossary_page|export_[a-z_]+)\.ML$'
+GENERATORS='^program/(MKTD[123]_html_generator|dependent_html_common|symbol_pages|ast_linked_printer|glossary_page|export_[A-Za-z0-9_]+)\.ML$'
 
 # [WHY] 2026-12-08: the site export also loads from this heap, so everything the library load
 # reads is fingerprinted: the .ML sources, the entry order files program/types/*.txt
@@ -73,7 +73,7 @@ case "${1:-}" in
     shift
     f="$(state_file)"
     [ -f "${f}" ] || { echo "no current state; run: bash tools/heap_debug.sh save" >&2; exit 1; }
-    [ $# -gt 0 ] || set -- html_generator.ML nbg_html_generator.ML
+    [ $# -gt 0 ] || set -- MKTD1_html_generator.ML
     take_locks
     export OBELISK_GEN_DIR="${OBELISK_GEN_DIR:-${H}/gen}"
     mkdir -p "${OBELISK_GEN_DIR}"

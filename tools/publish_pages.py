@@ -7,6 +7,12 @@ last export step resolves those URLs together, including MathJax's href form.
 (https://obeliskproofassistant.github.io/MKTD1/entries.html), not under generated/;
 generated/ keeps the data files (JSON, text, exports). Logical names are relative to
 generated/; physical paths here are relative to the site root (the parent of ROOT).
+
+[WHY] Operator 2026-12-09: a page at the top of a system tree is stored under its full name
+(MKTD1/MKTD1_outline.html, unambiguous for tools and agents) and published under its short
+name MKTD1/outline.html, a relative symlink to it in the same directory (so relative links work
+from both). Links always use the short name. GitHub Pages dereferences symlinks inside the
+repository. Each system's generator publishes its own stage (owner MKTD1, MKTD2 or MKTD3).
 """
 import argparse
 from functools import cache
@@ -19,9 +25,10 @@ import shutil
 import tempfile
 
 ONE, TWO = "MKTD1", "MKTD3"
-# [WHY] #8231: the records of the strict MKTD2 are rendered by the MKTD3 generator (one shared
-# kernel) and published under their own tree.
+# [WHY] #8231: the strict MKTD2 shares MKTD3's kernel and symbols; its pages (MKTD2_html_generator.ML)
+# are published under their own tree.
 STRICT = "MKTD2"
+SYSTEMS = (ONE, STRICT, TWO)
 KINDS = {"thm": "theorems", "def": "definitions", "axm": "axioms",
          "rul": "rules", "stm": "statements"}
 ROLES = Path(__file__).resolve().parents[1] / "program/symbol_systems.ML"
@@ -29,12 +36,15 @@ SYMBOLS = dict(re.findall(r'\("([^"]+\.html)", \[[^\]]+\], (In\w+)\)', ROLES.rea
 ATTR = re.compile(r'(?P<prefix>\b(?:href|src)="|\\href\{)(?P<url>[^"{}\s<>]+)(?=["}])')
 MARKDOWN = re.compile(r'(\]\()([^()\s]+)(?=\))')
 DATA = "generated"
-# Logical page names whose published name drops the redundant system prefix.
-RENAMED = {"mktd1_entries.html": f"{ONE}/entries.html",
-           "mktd1_entries_header.html": f"{ONE}/entries_header.html",
-           "outline_mktd1.html": f"{ONE}/outline.html",
-           "outline_mktd3.html": f"{TWO}/outline.html",
-           "outline_mktd2.html": f"{STRICT}/outline.html"}
+TOP_PAGE = re.compile(r'^(MKTD[123])/([^/]+\.html)$')
+
+
+def stored(target):
+    """The file that holds a published page: a top page under its full name, MKTDn/MKTDn_x.html."""
+    m = TOP_PAGE.match(target)
+    if not m or m[2].startswith(m[1] + "_"):
+        return target
+    return f"{m[1]}/{m[1]}_{m[2]}"
 
 
 def physical(target):
@@ -58,8 +68,9 @@ class Layout:
         stem = file.removesuffix(".html")
         if not file.endswith(".html") or logical.startswith(("../", "MKTD1/", "MKTD2/", "MKTD3/")):
             return logical
-        if logical in RENAMED:
-            return RENAMED[logical]
+        system, _, rest = logical.partition("_")
+        if not folder and system in SYSTEMS and rest:
+            return f"{system}/{rest}"
         if folder == "symbols":
             # [WHY] MKTD2 has no symbol pages of its own: its symbols are MKTD3's (one generator).
             if assistant == STRICT:
@@ -89,22 +100,15 @@ class Layout:
                 return f"{system}/{KINDS[name.partition('_')[0]]}/{name}.html"
         if stem.startswith("mktd2_proof_"):
             return f"{STRICT}/proofs/{file.removeprefix('mktd2_proof_')}"
-        if logical == "mktd2_index.html":
-            return f"{STRICT}/index.html"
-        if logical == "mktd2_entries.html":
-            return f"{STRICT}/entries.html"
         for prefix, group in (("mktd3_proof_", "proofs"), ("mktd3_symbol_", "symbols"),
                               ("mktd3_postulate_", "postulates"),
                               ("mktd3_nbg-", "sections")):
             if stem.startswith(prefix):
                 return f"{TWO}/{group}/{file.removeprefix(prefix)}"
-        if file in {"assistant1.html", "assistant2.html", "index.html"} and not folder:
-            owner = {"assistant1.html": ONE, "assistant2.html": TWO}.get(file, assistant)
-            return f"{owner}/index.html"
+        if logical == "index.html":
+            return f"{assistant}/index.html"
         if logical == "symbols.html":
             return f"{TWO if assistant == STRICT else assistant}/symbols/index.html"
-        if logical == "nbg_library.html":
-            return f"{TWO}/{file}"
         return f"{ONE}/{logical}"
 
     @cache
@@ -138,6 +142,7 @@ def publish(owner, stage, root):
     report = stage / "theory_db.json"
     layout = Layout(json.loads(report.read_text()) if report.exists() else {})
     written = set()
+    links = {}  # short name -> stored file (both relative to the site root)
     with tempfile.TemporaryDirectory(dir=site) as temp:
         prepared = Path(temp)
         for path in sorted(stage.rglob("*")):
@@ -157,7 +162,10 @@ def publish(owner, stage, root):
                 if target in written:
                     raise ValueError(f"Duplicate publication target: {target}")
                 written.add(target)
-                out = prepared / target
+                if stored(target) != target:
+                    written.add(stored(target))
+                    links[target] = stored(target)
+                out = prepared / stored(target)
                 out.parent.mkdir(parents=True, exist_ok=True)
                 if path.suffix == ".html":
                     system = target.split("/")[0]
@@ -173,9 +181,21 @@ def publish(owner, stage, root):
                 else:
                     shutil.copyfile(path, out)
         for target in sorted(written):
+            if target in links:
+                continue
             dest = site / target
             dest.parent.mkdir(parents=True, exist_ok=True)
             os.replace(prepared / target, dest)
+        for short, full in sorted(links.items()):
+            dest = site / short
+            want = posixpath.basename(full)
+            if dest.is_symlink() and os.readlink(dest) == want:
+                continue
+            temp_link = dest.with_name(dest.name + ".publish-link")
+            if temp_link.is_symlink() or temp_link.exists():
+                temp_link.unlink()
+            os.symlink(want, temp_link)
+            os.replace(temp_link, dest)
     # MKTD1 also renders the shared notation pages and the application syntax page.
     # [WHY] Only the three system trees and generated/ are ours: never prune hand-written pages.
     pages = [p for top in (ONE, TWO, STRICT, DATA) if (site / top).is_dir()
@@ -186,13 +206,14 @@ def publish(owner, stage, root):
             continue
         tree = rel.split("/")[0]
         if tree == STRICT:
-            producer = TWO
+            producer = STRICT
         elif tree in (ONE, TWO):
             shared_symbol = rel.startswith(TWO + "/symbols/") and (
                 SYMBOLS.get(path.name) == "InNeither" or path.name == "mktd3-application.html")
             producer = ONE if tree == ONE or shared_symbol else TWO
         else:
-            producer = TWO if path.name.startswith(("mktd2_", "mktd3_", "nbg_library.", "outline_mktd2.", "outline_mktd3.")) else ONE
+            producer = (STRICT if path.name.startswith(("mktd2_", "outline_mktd2.", STRICT + "_")) else
+                        TWO if path.name.startswith(("mktd3_", "nbg_library.", "outline_mktd3.", TWO + "_")) else ONE)
         if producer == owner:
             path.unlink()
     retired = site / TWO / "context"
@@ -202,7 +223,7 @@ def publish(owner, stage, root):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("owner", choices=(ONE, TWO))
+    parser.add_argument("owner", choices=SYSTEMS)
     parser.add_argument("stage", type=Path)
     parser.add_argument("root", type=Path)
     args = parser.parse_args()

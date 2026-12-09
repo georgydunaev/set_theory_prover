@@ -158,7 +158,7 @@ use "../examples/guarded_definitions.ML";
 | `program/dependent_*.ML`, `program/verified_theorems.ML` | MKTD3 kernel and its theorem library |
 | `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML` | the `.nbg` front end: the assistant elaborates its proofs into MKTD3 terms checked by `DependentTypeChecker` |
 | `program/variant_bridge.ML` | translation of statements between MKTD1 and MKTD3 |
-| `program/html_generator.ML`, `symbol_pages.ML`, `nbg_html_generator.ML`, `export_theory_db.ML` | generators for the website's `generated/` directory |
+| `program/MKTD1_html_generator.ML`, `symbol_pages.ML`, `MKTD3_html_generator.ML`, `export_MKTD{1,2,3}.ML` | generators for the website's `generated/` directory |
 | `program/` (other files) | experiments and exporters (Dedukti, TPTP, tableaux, resolution); not part of either kernel |
 | `tests/sml_slices/` | SML regression slices; `tests/*.py` are Python tests around the SML code |
 | `tools/` | `verify_kernels.sh`, `mktd3_axiom_footprint.ML` and helper scripts |

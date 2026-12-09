@@ -43,7 +43,7 @@ class TestAnsiiParser(unittest.TestCase):
         self.assertIn('" in "', parser_src)
         self.assertIn('" notin "', parser_src)
 
-        html_gen = os.path.join(PROGRAM_DIR, "html_generator.ML")
+        html_gen = os.path.join(PROGRAM_DIR, "MKTD1_html_generator.ML")
         with open(html_gen, "r", encoding="utf-8") as f:
             html_src = f.read()
         self.assertIn('" in "', html_src)

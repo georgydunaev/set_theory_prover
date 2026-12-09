@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    source = (ROOT / "program/html_generator.ML").read_text()
+    source = (ROOT / "program/MKTD1_html_generator.ML").read_text()
     source = source.replace('use "newchecker.ML";', 'use "newchecker.ML";\nuse "../tests/sml_slices/symbol_reference_fixture.ML";', 1)
     with tempfile.TemporaryDirectory() as tmp:
         script = Path(tmp) / "fixture.ML"

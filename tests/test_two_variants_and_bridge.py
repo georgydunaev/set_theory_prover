@@ -140,8 +140,8 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
     def test_strict_mktd1_mktd3_nomenclature_in_generators(self):
         """Issue #58: Verify active SML generators use strict MKTD1 and MKTD3 taxonomy."""
         gen_files = [
-            os.path.join(REPO_DIR, "program", "export_theory_db.ML"),
-            os.path.join(REPO_DIR, "program", "html_generator.ML"),
+            os.path.join(REPO_DIR, "program", "export_MKTD1.ML"),
+            os.path.join(REPO_DIR, "program", "MKTD1_html_generator.ML"),
             os.path.join(REPO_DIR, "program", "nbg_compiler.ML"),
             os.path.join(REPO_DIR, "program", "newchecker.ML"),
             os.path.join(REPO_DIR, "program", "symbol_pages.ML"),

@@ -1,6 +1,6 @@
 # "In plain words" sentences for index entries (row on each entry page).
 # Format as docs/glossary.txt:  "@ EntryName | number", then one sentence.
-# Read by html_generator.ML (plain_words_table); an unknown entry name stops the export.
+# Read by MKTD1_html_generator.ML (plain_words_table); an unknown entry name stops the export.
 # Rules: say what the formula means, in ordinary words, without claiming more than the formula.
 # The status of the entry (proved, assumed, defined) is shown in its own row; do not repeat it here.
 # Keep the metalevels apart (operator, 2026-12-03). An axiom, definition or theorem row reads its

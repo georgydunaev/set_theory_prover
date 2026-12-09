@@ -30,7 +30,7 @@ in
     (case lookup "EmptySet" of SOME {definition = SOME th, ...} => #name th = "def_empty_set" | _ => false)
   val _ = check "Nat default page" (declarationPage "Nat" = symbolPage "Nat")
   (* 2026-12-09: punctuation has no page of its own; the brackets of [A, B] link to the
-     declaration page of the pair (nbg_html_generator.ML) *)
+     declaration page of the pair (MKTD3_html_generator.ML) *)
   val _ = check "Bracket notation"
     (not (List.exists (fn n => List.exists (fn p => #href n = symbolPage p)
                          ["square-brackets", "delimiters-brackets", "comma-delim", "dot-delim", "parentheses"])

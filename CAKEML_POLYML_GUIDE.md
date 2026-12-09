@@ -86,7 +86,7 @@ When analyzing formulas, side-conditions, and types, never rely on superficial n
   - These conditions are easily tested by executing CakeML or Poly/ML directly.
 
 ### 3. Web Presentation: Pure ML-Driven Formula Generation & 100% Clickable Tokens
-- HTML shows formulas beautifully, and **all information about a formula** (regardless of whether it is displayed in Unicode, LaTeX, or any other format) **must be provided directly by the Standard ML scripts** (`program/html_generator.ML`, `program/nbg_html_generator.ML`, `program/newchecker.ML`).
+- HTML shows formulas beautifully, and **all information about a formula** (regardless of whether it is displayed in Unicode, LaTeX, or any other format) **must be provided directly by the Standard ML scripts** (`program/MKTD1_html_generator.ML`, `program/MKTD3_html_generator.ML`, `program/newchecker.ML`).
 - **No CSS/UI Logic Hacks**: Never use CSS or JavaScript toggles to hide or swap `:` vs `∈` (such as `.mode-membership` / `.mode-typing`). Typed binders always use `(x:Class)` / `(A:Prop)` with `:`, and bounded quantifiers use `∀(x ∈ Y)` / `∃(x ∈ Y)` as syntactic sugar for `∀(x:Class), (x ∈ Y) → ...` and `∃(x:Class), (x ∈ Y) ∧ ...`.
 - **100% Token Clickability**: Every variable, constant, Greek metavariable (`𝛂`, `𝛃`, `𝛄`, `𝛗`, `𝛙`, `𝛘`, `Γ`), binder symbol (`∀`, `∃`, `∃!`, `!`, `ι`, `τ`, `ε`, `κ`, `λ`, `Π`, `Σ`), operator, and parenthesis/delimiter (`⟦`, `⟧`, `⦃`, `⦄`, `‹`, `›`, `⦇`, `⦈`, `⟨`, `⟩`, `{`, `}`, `|`, `(`, `)`, `[`, `]`, `:`, `,`, `.`, `!`, `/`, `=`) is algorithmically hyperlinked by the ML generators in both Unicode and LaTeX views.
 
@@ -98,7 +98,7 @@ Run the automated compatibility suite before pushing:
 ```bash
 # 1. Verify PolyML foundations and native HTML generator
 cd /botworkspace/set_theory_prover/program && /botworkspace/installed/poly -q --use newchecker.ML </dev/null
-cd /botworkspace/set_theory_prover/program && /botworkspace/installed/poly -q --use html_generator.ML </dev/null
+cd /botworkspace/set_theory_prover/program && /botworkspace/installed/poly -q --use MKTD1_html_generator.ML </dev/null
 
 # 2. Export the monolithic bundle for CakeML
 cd /botworkspace/set_theory_prover/program && poly -q --maxheap 3300 --use export_certificates_and_bundles.ML </dev/null

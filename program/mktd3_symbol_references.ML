@@ -210,9 +210,14 @@ struct
     ]
   end
 
-  (* [WHY] #8231: a record of MKTD2 (mktd2_classification.ML) has its pages under MKTD2/;
-     tools/publish_pages.py routes the logical names. Every link to a record goes through here. *)
-  fun recordSystem name = if MKTD2Classification.inMKTD2 name then "mktd2" else "mktd3"
+  (* [WHY] Operator 2026-12-09: each system has its own complete record pages. Every record has
+     a page under MKTD3/ (MKTD3_html_generator.ML); a record of MKTD2 (mktd2_classification.ML,
+     #8231) also has one under MKTD2/ (MKTD2_html_generator.ML, which sets strictPages, so its
+     links to MKTD2 records stay in MKTD2/). tools/publish_pages.py routes the logical names.
+     Every link to a record goes through here. *)
+  val strictPages = ref false
+  fun recordSystem name =
+    if !strictPages andalso MKTD2Classification.inMKTD2 name then "mktd2" else "mktd3"
   fun recordPage name = recordSystem name ^ "_record_" ^ name ^ ".html"
   fun proofPage name = recordSystem name ^ "_proof_" ^ name ^ ".html"
   fun symbolPage slug = "mktd3_symbol_" ^ slug ^ ".html"

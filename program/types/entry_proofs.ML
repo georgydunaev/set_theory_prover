@@ -2,7 +2,7 @@
   program/types/entry_proofs.ML -- the proof term of every index entry, as a typed value.
 
   [WHY] Until 2026-11-28 the "Proof Term" column of the generated pages was a hand-written
-  string per entry (prf_constructor_table in html_generator.ML). A string is not type-checked:
+  string per entry (prf_constructor_table in MKTD1_html_generator.ML). A string is not type-checked:
   about forty rows named the formula or class constructor being defined instead of a proof
   (3.03 showed "TpProper (X)", the predicate itself) or proof constructors the kernel had
   retired (PTransDef_prf, PUniverseDef_prf, ...). Here every proof is a value of type Thm, so a

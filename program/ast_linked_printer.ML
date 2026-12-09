@@ -241,7 +241,7 @@ struct
             "% AUTO-GENERATED FILE -- DO NOT EDIT BY HAND (GitLab #8088)\n" ^
             "% Entry: " ^ ename ^ " (" ^ c_num ^ " -- " ^ c_title ^ ")\n" ^
             "% Kind: " ^ c_status ^ " | Verification: " ^ c_proof ^ "\n" ^
-            "% Generator: set_theory_prover/program/ast_linked_printer.ML via export_theory_db.ML\n" ^
+            "% Generator: set_theory_prover/program/ast_linked_printer.ML via export_MKTD1.ML\n" ^
             "\\ensuremath{" ^ ltx_stmt ^ "}%\n"
           val filename = "/" ^ ename ^ ".tex"
         in

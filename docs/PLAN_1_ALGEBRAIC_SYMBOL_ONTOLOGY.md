@@ -1,14 +1,14 @@
 # Plan 1: Single-Source Algebraic Symbol Specification (`SymbolSpec`) & Elimination of Parallel Lookup Tables
 
 > [!IMPORTANT]
-> **Core Principle (Lossless Knowledge Compression)**: Instead of memorizing a symbol's metadata across four separate 95-entry tables in [symbol_pages.ML](file:///botworkspace/set_theory_prover/program/symbol_pages.ML) and [html_generator.ML](file:///botworkspace/set_theory_prover/program/html_generator.ML), define a single algebraic datatype `SymbolSpec` in SML from which all five projections (4-stage SML AST constructors, syntactic/semantic signature, constructor arguments, binder status, and HoTT-style formation rule) are **computed algorithmically**.
+> **Core Principle (Lossless Knowledge Compression)**: Instead of memorizing a symbol's metadata across four separate 95-entry tables in [symbol_pages.ML](file:///botworkspace/set_theory_prover/program/symbol_pages.ML) and [MKTD1_html_generator.ML](file:///botworkspace/set_theory_prover/program/MKTD1_html_generator.ML), define a single algebraic datatype `SymbolSpec` in SML from which all five projections (4-stage SML AST constructors, syntactic/semantic signature, constructor arguments, binder status, and HoTT-style formation rule) are **computed algorithmically**.
 
 ---
 
 ## 1. Problem Diagnosis: Why Memorized Parallel Tables Cause Contradictions
 
 Currently, every symbol in `MKTD1-system` and `MKTD3-system` is specified up to **four times by hand**:
-1. `utf8_operators` / `word_symbols` in [html_generator.ML](file:///botworkspace/set_theory_prover/program/html_generator.ML#L490-L706) (maps surface token $\to$ `slug`, tooltip `title`, and LaTeX token).
+1. `utf8_operators` / `word_symbols` in [MKTD1_html_generator.ML](file:///botworkspace/set_theory_prover/program/MKTD1_html_generator.ML#L490-L706) (maps surface token $\to$ `slug`, tooltip `title`, and LaTeX token).
 2. `personal_symbol_pages` in [symbol_pages.ML](file:///botworkspace/set_theory_prover/program/symbol_pages.ML#L680-L1329) (maps `slug` $\to$ Unicode, LaTeX, title, category, `sig_str`, summary, prose, related entries).
 3. `symbol_page_kernel_metadata` in [symbol_pages.ML](file:///botworkspace/set_theory_prover/program/symbol_pages.ML#L1332-L2082) (maps `slug` $\to$ `ast_ctor`, `ctor_args`, `binder_status`, `wanted_titles`).
 4. `symbol_formation_rule_info` in [symbol_pages.ML](file:///botworkspace/set_theory_prover/program/symbol_pages.ML#L2265-L2460) (maps `slug` $\to$ `form_id` and formation rule string).
@@ -27,7 +27,7 @@ flowchart TD
     Spec --> P3["project_ctor_args\nNumbered Constructor Arguments with VariablePos (Binder vs Occurrence)"]
     Spec --> P4["project_binder_status\nDerived strictly from whether any param has VarPos_Binder"]
     Spec --> P5["project_hott_formation_rule\nHoTT Book Appendix A.2 Formation Rule (0-ary empty premise, n-ary, or hypothetical binder)"]
-    Spec --> P6["project_linkifier_entry\nTooltip title, href, LaTeX token, and ANSII token for html_generator.ML"]
+    Spec --> P6["project_linkifier_entry\nTooltip title, href, LaTeX token, and ANSII token for MKTD1_html_generator.ML"]
 ```
 
 ### 2.1 SML Datatype Specification (`program/symbol_ontology_registry.ML`)
@@ -78,4 +78,4 @@ datatype SurfaceSyntax =
 1. **Step 1.1**: Create `/botworkspace/set_theory_prover/program/symbol_ontology_registry.ML` defining `SymbolSpec` and the 5 pure projection functions.
 2. **Step 1.2**: Migrate the 95 entries in [symbol_pages.ML](file:///botworkspace/set_theory_prover/program/symbol_pages.ML) so `symbol_page_kernel_metadata`, `symbol_formation_rule_info`, and `personal_symbol_pages` read their structural fields from `SymbolSpec` instead of maintaining 3 separate `case slug of` tables.
 3. **Step 1.3**: Add a build-time invariant check `verify_symbol_ontology_consistency ()` in `symbol_pages.ML` that verifies every symbol page's signature, arity, binder status, and formation rule premises/conclusion are mutually consistent.
-4. **Step 1.4**: Run `poly -q --use export_theory_db.ML </dev/null` and `python3 tools/kernel_integrity_gate.py`, then commit atomically.
+4. **Step 1.4**: Run `bash tools/export_site.sh` and `python3 tools/kernel_integrity_gate.py`, then commit atomically.

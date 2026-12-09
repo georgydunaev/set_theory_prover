@@ -165,7 +165,7 @@ def document(title, body):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} — MKTD1</title><link rel="stylesheet" href="../obelisk_pages.css">
 <style>main {{max-width: 64rem; margin: auto; padding: 1.5rem}} pre {{white-space: pre-wrap; overflow-wrap: anywhere}} a {{color: var(--accent-blue)}}</style>
-</head><body data-theory="MKTD1"><main><nav><a href="../outline_mktd1.html">MKTD1 outline</a> · <a href="index.html">Proof pages</a></nav>
+</head><body data-theory="MKTD1"><main><nav><a href="../MKTD1_outline.html">MKTD1 outline</a> · <a href="index.html">Proof pages</a></nav>
 <h1>{escape(title)}</h1>{body}</main></body></html>
 '''
 

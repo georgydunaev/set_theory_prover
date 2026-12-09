@@ -1,21 +1,23 @@
 (**
-  set_theory_prover/program/nbg_html_generator.ML
-  Direct SML HTML, Unicode & JSON Generator for Obelisk MKTD3-system:
-  MKTD3-framework Formulas-as-Types Library (`verified_theorems.ML`).
+  set_theory_prover/program/dependent_html_common.ML
+  Rendering shared by the generators of the two dependent-type systems, MKTD3
+  (MKTD3_html_generator.ML) and its strict part MKTD2 (MKTD2_html_generator.ML): linked
+  Unicode / LaTeX / ASCII terms, record rows, outline rows, the page frame. It writes nothing;
+  each generator calls new_stage, writes with write_both and publishes its own stage.
 
   IMPORTANT POLICY (CAPSLOCK RULE):
     - LaTeX and Unicode formula texts MUST NEVER be changed by AI processes directly!
-    - Everything inside `obeliskproofassistant.github.io/generated/` is produced
-      exclusively by running `.ML` scripts in `set_theory_prover`.
-    - All symbols and types inside both Unicode and LaTeX formulas are made
-      clickable ALGORITHMICALLY in this `.ML` file, linking directly to their
-      canonical definitions/axioms in the list of all MKTD1 entries (html_common.ML: entries_page).
-    - Tables are organized as "a table inside of a table":
-      * External section table: 2 columns (`num` of the entity | vertical entity table).
-      * Internal entity table: organized vertically (Column 1 = field name, Column 2 = field value).
+    - Everything inside `obeliskproofassistant.github.io/generated/` and the system trees
+      MKTD1/, MKTD2/, MKTD3/ is produced exclusively by running `.ML` scripts in
+      `set_theory_prover`.
+    - All symbols and types inside both Unicode and LaTeX formulas are made clickable
+      ALGORITHMICALLY here, linking to their kernel declarations and symbol pages.
     - Unicode formula view is the default across all generated pages.
 **)
 
+(* [WHY] ticket local-2026-12-09-standalone-mktd2-generator: the renderers use v2TypeSymbols
+   (libs/notation.ML); loading the libraries here makes every generator run in a fresh Poly/ML. *)
+use "libs/000_use_all_libs.ML";
 use "libs/unicodedefs.ML"; use "libs/system_names.ML"; use "dependent_syntax.ML";
 use "dependent_eval.ML";
 use "dependent_typechecker.ML";
@@ -23,7 +25,12 @@ use "verified_theorems.ML";
 use "html_common.ML";
 use "mktd2_classification.ML";
 use "mktd3_symbol_references.ML";
-val generated_out_dir = page_export_stage ();
+(* [WHY] Each generator publishes its own stage (tools/publish_pages.py owner); new_stage starts one. *)
+val stage_dir = ref "";
+fun new_stage () = stage_dir := page_export_stage ();
+(* The system whose pages are being written (nameMKTD3 or nameMKTD2) and its generator file. *)
+val page_system = ref nameMKTD3;
+val page_generator = ref "MKTD3_html_generator.ML";
 
 structure References = MKTD3References;
 val index = References.index;
@@ -150,7 +157,8 @@ fun match_hyphenated _ _ [] = NONE
       end;
 
 fun resolve_sym_href base_href href =
-  if String.isPrefix "symbols/" href orelse String.isPrefix "mktd3_" href then
+  if String.isPrefix "symbols/" href orelse String.isPrefix "mktd3_" href
+     orelse String.isPrefix "mktd2_" href then
     if String.isPrefix "../" base_href then "../" ^ href
     else href
   else
@@ -803,7 +811,7 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
 
 
 (* ---------------- MKTD3 outline (operator 2026-12-05) ----------------
-   [WHY] Companion of the MKTD1 outline (html_generator.ML, outline_mktd1.html): one compact list in the
+   [WHY] Companion of the MKTD1 outline (MKTD1_html_generator.ML, MKTD1_outline.html): one compact list in the
    look of the old terminal demo. Rows: every record of allTheorems (number, kind, name, statement),
    then every postulate of globalTheoremContext (P.n, kind from its classification, name, type).
    MKTD3 rules carry no side conditions; the last column names the postulate's classification. *)
@@ -824,8 +832,10 @@ fun outline2_rows () =
             | VerifiedTheorems.Definitional => "Def"
             | VerifiedTheorems.Axiomatic => "Axm"
         (* [WHY] operator 2026-12-09: a record with type or symbol parameters is a schema of
-           MKTD2, shown as "Thm Schema", "Axm Schema", ... *)
-        val shown = if MKTD2Classification.isSchema (#name th) then kind ^ " " ^ schemaWord else kind
+           MKTD2, shown as "Thm Schema", "Axm Schema", ... on the MKTD2 pages only: in MKTD3 the
+           parameters are ordinary bound variables of the statement. *)
+        val shown = if !References.strictPages andalso MKTD2Classification.isSchema (#name th)
+                    then kind ^ " " ^ schemaWord else kind
       in
         ("NBG-" ^ pad3 (#id th), shown, #name th, #statement th,
          References.recordPage (#name th), if kind <> "Thm" then "" else
@@ -871,292 +881,68 @@ fun outline2_html rows : string =
     (if note = "" then "" else "   " ^ htSpanA [htAttr "class" "ol-side"] ("[" ^ html_escape note ^ "]")) ^ "\n" ^
     "           " ^ linked_term false (fn () => term_to_unicode st) ^ "\n") rows);
 
+(* [WHY] The navigation of a page names the pages of its own system first (#8231: MKTD2 pages had
+   MKTD3's index and JSON). Symbols are MKTD3's for both systems (one kernel signature). *)
+fun page_nav () =
+  [("../index.html", "Obelisk Portal")] @
+  (if !page_system = nameMKTD2 then
+     [(outline_mktd2_stem ^ ".html", nameMKTD2 ^ " Outline"), (mktd2_entries_page, nameMKTD2 ^ " entries"),
+      (system_index_page nameMKTD2, nameMKTD2 ^ " index"), (mktd2_library_stem ^ ".json", nameMKTD2 ^ " JSON"),
+      (outline_mktd3_stem ^ ".html", nameMKTD3 ^ " Outline")]
+   else
+     [(outline_mktd3_stem ^ ".html", nameMKTD3 ^ " Outline"), (mktd3_library_stem ^ ".html", nameMKTD3 ^ " library"),
+      (system_index_page nameMKTD3, nameMKTD3 ^ " index"), (mktd3_library_stem ^ ".json", nameMKTD3 ^ " JSON"),
+      (outline_mktd2_stem ^ ".html", nameMKTD2 ^ " Outline")]) @
+  [(References.symbolPage "index", "Symbol &amp; Type Index"), ("../repl.html", "Interactive REPL")];
+
+fun make_page (title_str, sub_str, body_html) =
+  htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/dependent_syntax.ML,\n                   set_theory_prover/program/dependent_eval.ML,\n                   set_theory_prover/program/dependent_typechecker.ML,\n                   set_theory_prover/program/verified_theorems.ML\n     Generator:    set_theory_prover/program/" ^ !page_generator ^ "\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use " ^ !page_generator ^ "\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle title_str ^ "\n  " ^ htScript ("\n    window.MathJax = {\n      tex: {\n        inlineMath: [['\\\\(', '\\\\)']],\n        displayMath: [['\\\\[', '\\\\]']],\n        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n      },\n      startup: { typeset: true }\n    };\n  ") ^ "\n  " ^ htScriptA [htAttr "id" "MathJax-script", htFlag "async", htAttr "src" "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"] "" ^ "\n  " ^ pages_css_link "" ^ "\n  " ^ formula_display_assets "" ^ "\n") ^ "\n" ^ htBodyA [htAttr "class" "mode-unicode hide-ansii"] ("\n  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ page_provenance_html {generator = "set_theory_prover/program/" ^ !page_generator, sources_html = htCode "verified_theorems.ML", rel_root = ""} ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] (String.concat (map (fn (href, label) => "\n        " ^ htAA [htAttr "class" (if href = "../index.html" then "nav-link obelisk-portal-link" else "nav-link"), htAttr "href" href] label) (page_nav ())) ^ "\n      ") ^ "\n      " ^ htH1 title_str ^ "\n      " ^ htPA [htAttr "class" "subtitle"] ((!page_system ^ " &middot; ") ^ sub_str) ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ formula_toggle_button ("latex", "Hide LaTeX", false) ^ "\n          " ^ formula_toggle_button ("unicode", "Hide Unicode", false) ^ "\n          " ^ formula_toggle_button ("ansii", "Hide ASCII", true) ^ "\n        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htMain ("\n" ^ body_html ^ "  ") ^ "\n") ^ "\n") ^ "\n";
+
+(* [WHY] symbol_systems.ML marks every page of the shared kernel as MKTD3 (theory_html); a page
+   of MKTD2 is marked as MKTD2 so that it gets its own colours. *)
 fun write_both rel_path content =
-  let
-    val _ = write_file (generated_out_dir ^ "/" ^ rel_path)
-      (if String.isSuffix ".html" rel_path then theory_html InMKTD3 false content else content)
-  in
-    ()
-  end;
+  write_file (!stage_dir ^ "/" ^ rel_path)
+    (if String.isSuffix ".html" rel_path then
+       str_replace ("data-theory=\"" ^ nameMKTD3 ^ "\"") ("data-theory=\"" ^ !page_system ^ "\"")
+         (theory_html InMKTD3 false content)
+     else content);
 
+(* The link from a page of the current system back to that system's outline. *)
+fun outline_back () =
+  htAA [htAttr "href" ((if !page_system = nameMKTD2 then outline_mktd2_stem else outline_mktd3_stem) ^ ".html")]
+       (!page_system ^ " outline");
 
+(* The page of one record and, for a derived record, the page of its checked proof, under the
+   current system (References.strictPages). *)
+fun write_record (th: VerifiedTheorems.TheoremRecord) =
+  let val num = "NBG-" ^ pad3 (#id th)
+      val name = #name th
+      val body = render_nbg_sections [("record", "Details", "", [render_nbg_row th])] ^
+        (case References.lookup name of
+             SOME {kind = References.RecordedAxiom, statement = ty, ...} => htH2 "Kernel declaration" ^ htPre
+               (html_escape name ^ " : " ^ linked_term false (fn () => term_to_unicode ty))
+           | _ => "")
+      val kind = VerifiedTheorems.proofKind th
+      val label = (case kind of VerifiedTheorems.Derived => "Theorem"
+                              | VerifiedTheorems.Definitional => "Definition"
+                              | VerifiedTheorems.Axiomatic => "Axiom") ^
+                  (if !References.strictPages andalso MKTD2Classification.isSchema name
+                   then " schema " else " ")
+      val derived = kind = VerifiedTheorems.Derived
+      val proof = References.proofPage name
+      val _ = if derived then write_both proof (make_page ("Proof of " ^ html_escape name,
+        htAA [htAttr "href" (References.recordPage name)] "Theorem",
+        htH2 "Checked proof" ^ htPre (linked_term false (fn () => term_to_unicode (#proofProgram th))))) else ()
+  in write_both (References.recordPage name)
+       (make_page (label ^ html_escape name, num ^ " &middot; " ^ outline_back (), body ^
+         (if derived then htP (htAA [htAttr "href" proof] "Checked proof") else ""))) end;
 
-val _ =
-  let
-    val counts = VerifiedTheorems.countProofKinds ()
-    val (verified_cnt, total_cnt) = VerifiedTheorems.countVerified ()
-    val stats_summary =
-      Int.toString verified_cnt ^ "/" ^ Int.toString total_cnt ^ " Mechanically Type-Checked Records (" ^
-      Int.toString (#derived counts) ^ " Derived Theorems, " ^
-      Int.toString (#definitional counts) ^ " Conservative Definitions, " ^
-      Int.toString (#axiomatic counts) ^ " Irreducible MK/NBG Axioms)."
-
-    val grouped = group_nbg_theorems VerifiedTheorems.allTheorems
-    (* [WHY] #8086 (operator 2026-12-04): nbg_library.html lists names and links to one page per
-       section (mktd3_<section>.html) that carries the full linked formulas. The section pages sit
-       next to nbg_library.html because the formula links are relative to generated/. *)
-    fun section_page sid = "mktd3_" ^ sid ^ ".html"
-    fun index_item (th: VerifiedTheorems.TheoremRecord) =
-      let
-        val num_str = "NBG-" ^ pad3 (#id th)
-        val (sid, _, _) = nbg_section_for_id (#id th)
-      in
-        (sid, "      " ^ htLiA [htAttr "id" ("item-" ^ num_str), htAttr "class" "index-item"]
-                (htCode num_str ^ " " ^
-                 htAA [htAttr "href" (section_page sid ^ "#item-" ^ num_str)] (htCode (html_escape (#name th))) ^ " " ^
-                 html_escape (VerifiedTheorems.proofKindName (VerifiedTheorems.proofKind th))) ^ "\n")
-      end
-    val items = List.map index_item VerifiedTheorems.allTheorems
-    val index_html = String.concat (List.map (fn (sid, stitle, sdesc, _) =>
-        "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" sid]
-          ("\n    " ^ htH2 (stitle ^ " " ^ htAA [htAttr "href" (section_page sid)] "(with formulas)") ^
-           "\n    " ^ htPA [htAttr "class" "section-desc"] sdesc ^
-           "\n    " ^ htUlA [htAttr "class" "entry-index"]
-             ("\n" ^ String.concat (List.map #2 (List.filter (fn (s, _) => s = sid) items)) ^ "    ") ^ "\n  ") ^ "\n")
-      grouped)
-    val body_html = htP ("At generation time: " ^ stats_summary) ^ render_axiom_table_section () ^ index_html
-
-    fun make_page (title_str, sub_str, body_html) =
-      htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/dependent_syntax.ML,\n                   set_theory_prover/program/dependent_eval.ML,\n                   set_theory_prover/program/dependent_typechecker.ML,\n                   set_theory_prover/program/verified_theorems.ML\n     Generator:    set_theory_prover/program/nbg_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle title_str ^ "\n  " ^ htScript ("\n    window.MathJax = {\n      tex: {\n        inlineMath: [['\\\\(', '\\\\)']],\n        displayMath: [['\\\\[', '\\\\]']],\n        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n      },\n      startup: { typeset: true }\n    };\n  ") ^ "\n  " ^ htScriptA [htAttr "id" "MathJax-script", htFlag "async", htAttr "src" "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"] "" ^ "\n  " ^ pages_css_link "" ^ "\n  " ^ formula_display_assets "" ^ "\n") ^ "\n" ^ htBodyA [htAttr "class" "mode-unicode hide-ansii"] ("\n  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ page_provenance_html {generator = "set_theory_prover/program/nbg_html_generator.ML", sources_html = htCode "verified_theorems.ML", rel_root = ""} ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" "../index.html"] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" (outline_mktd2_stem ^ ".html")] (nameMKTD2 ^ " Outline") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "outline_mktd3.html"] (nameMKTD3 ^ " Outline") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "nbg_library.html"] nameMKTD3 ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "assistant2.html"] "Reference index" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "symbols.html"] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "nbg_library.json"] ("NBG JSON DB") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "../repl.html"] ("Interactive REPL") ^ "\n      ") ^ "\n      " ^ htH1 title_str ^ "\n      " ^ htPA [htAttr "class" "subtitle"] ((nameMKTD3 ^ " &middot; ") ^ sub_str) ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ formula_toggle_button ("latex", "Hide LaTeX", false) ^ "\n          " ^ formula_toggle_button ("unicode", "Hide Unicode", false) ^ "\n          " ^ formula_toggle_button ("ansii", "Hide ASCII", true) ^ "\n        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htMain ("\n" ^ body_html ^ "  ") ^ "\n") ^ "\n") ^ "\n"
-
-    val nbg_html = make_page (
-      (nameMKTD3 ^ " library"),
-      ("Generated directly from " ^ htCode "set_theory_prover/program/verified_theorems.ML" ^ " via " ^ htCode "nbg_html_generator.ML" ^ " for " ^ htStrong nameMKTD3 ^ ". Each record in this index is checked by " ^ htCode "DependentTypeChecker.check" ^ " (" ^ htCode "program/dependent_typechecker.ML" ^ "); " ^ htCode ".nbg" ^ " surface files and " ^ htCode "VariantBridge" ^ " proof programs are checked by " ^ htCode "NBGCompiler.typeCheck" ^ " (" ^ htCode "program/nbg_compiler.ML" ^ "). Formulas are types: implications are function spaces, quantifiers are dependent products and sums (Pi, Sigma), and proofs are lambda-terms."),
-      body_html
-    )
-    val json_str =
-      "{\n" ^
-      "  \"_provenance\": \"AUTO-GENERATED by set_theory_prover/program/nbg_html_generator.ML from verified_theorems.ML. DO NOT EDIT BY AI OR HAND.\",\n" ^
-      "  \"generator\": \"set_theory_prover/program/nbg_html_generator.ML\",\n" ^
-      "  \"source\": \"set_theory_prover/program/verified_theorems.ML\",\n" ^
-      "  \"checker\": \"DependentTypeChecker.check (program/dependent_typechecker.ML)\",\n" ^
-      "  \"regeneration_command\": \"cd /botworkspace/set_theory_prover/program && poly -q --use export_theory_db.ML\",\n" ^
-      "  \"total_count\": " ^ Int.toString total_cnt ^ ",\n" ^
-      "  \"verified_count\": " ^ Int.toString verified_cnt ^ ",\n" ^
-      "  \"derived_count\": " ^ Int.toString (#derived counts) ^ ",\n" ^
-      "  \"definitional_count\": " ^ Int.toString (#definitional counts) ^ ",\n" ^
-      "  \"axiomatic_count\": " ^ Int.toString (#axiomatic counts) ^ ",\n" ^
-      "  \"theorems\": [\n" ^
-      String.concatWith ",\n" (List.map thm_to_json VerifiedTheorems.allTheorems) ^ "\n" ^
-      "  ]\n" ^
-      "}\n"
-
-    val _ = (OS.FileSys.mkDir generated_out_dir handle _ => ())
-    val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/data") handle _ => ())
-    val md_str =
-      htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/dependent_syntax.ML,\n                   set_theory_prover/program/dependent_eval.ML,\n                   set_theory_prover/program/dependent_typechecker.ML,\n                   set_theory_prover/program/verified_theorems.ML\n     Generator:    set_theory_prover/program/nbg_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^ htCommentClose ^ ("\n\n# " ^ nameMKTD3 ^ " library\n\nAgent-friendly Markdown edition generated directly from `set_theory_prover/program/verified_theorems.ML` via `nbg_html_generator.ML` for **" ^ nameMKTD3 ^ "**.\n\n- **At generation time:** ") ^ stats_summary ^ ("\n- **Machine-Readable JSON Database:** [nbg_library.json](nbg_library.json)\n- **" ^ nameMKTD1 ^ ": all entries (Markdown):** [") ^ entries_stem ^ ".md](" ^ entries_stem ^ ".md)\n\n" ^ String.concat (List.map thm_to_markdown VerifiedTheorems.allTheorems)
-    val plain_str =
-      "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
-      "# Source: set_theory_prover/program/verified_theorems.ML\n" ^
-      "# Generator: set_theory_prover/program/nbg_html_generator.ML\n" ^
-      "# Summary: " ^ stats_summary ^ "\n\n" ^
-      String.concat (List.map thm_to_plain_text VerifiedTheorems.allTheorems)
-    val _ = write_both "assistant2.html" (make_page (nameMKTD3, "Reference index",
-      htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
-        [("outline_mktd3.html", "Outline"), ("nbg_library.html", "Index entries"),
-         ("symbols/index.html", "Symbol index")]))))
-    val _ = write_both "nbg_library.html" nbg_html
-    val _ = List.app remove_generated retired_outputs
-    val _ = write_both pages_css_file pages_css
-    val _ = List.app (fn (sid, stitle, sdesc, rows) =>
-        write_both (section_page sid)
-          (make_page (stitle, sdesc ^ " " ^ htAA [htAttr "href" "nbg_library.html"] ("All " ^ nameMKTD3 ^ " entries"),
-                      render_nbg_sections [(sid, stitle, sdesc, rows)]))) grouped
-    val _ = write_both "nbg_library.md" md_str
-    val _ = write_both "nbg_library.txt" plain_str
-    val _ = write_both "nbg_library.json" json_str
-    val o2rows = outline2_rows ()
-    val back = htAA [htAttr "href" (outline_mktd3_stem ^ ".html")] (nameMKTD3 ^ " outline")
-    fun write_record (th: VerifiedTheorems.TheoremRecord) =
-      let val num = "NBG-" ^ pad3 (#id th)
-          val name = #name th
-          val body = render_nbg_sections [("record", "Details", "", [render_nbg_row th])] ^
-            (case References.lookup name of
-                 SOME {kind = References.RecordedAxiom, statement = ty, ...} => htH2 "Kernel declaration" ^ htPre
-                   (html_escape name ^ " : " ^ linked_term false (fn () => term_to_unicode ty))
-               | _ => "")
-          val kind = VerifiedTheorems.proofKind th
-          val label = (case kind of VerifiedTheorems.Derived => "Theorem"
-                                  | VerifiedTheorems.Definitional => "Definition"
-                                  | VerifiedTheorems.Axiomatic => "Axiom") ^
-                      (if MKTD2Classification.isSchema name then " schema " else " ")
-          val system = if MKTD2Classification.inMKTD2 name then nameMKTD2 else nameMKTD3
-          val derived = kind = VerifiedTheorems.Derived
-          val proof = References.proofPage name
-          val _ = if derived then write_both proof (make_page ("Proof of " ^ html_escape name,
-            htAA [htAttr "href" (References.recordPage name)] "Theorem",
-            htH2 "Checked proof" ^ htPre (linked_term false (fn () => term_to_unicode (#proofProgram th))))) else ()
-      in write_both (References.recordPage name)
-           (make_page (label ^ html_escape name, system ^ " &middot; " ^ num ^ " &middot; " ^ back, body ^
-             (if derived then htP (htAA [htAttr "href" proof] "Checked proof") else ""))) end
-    fun context_evidence name =
-      case List.find (fn (n, _) => n = name) VerifiedTheorems.eliminablePostulates of
-        SOME (_, proof) =>
-          htH2 "Proof program" ^ htPreA [htAttr "class" "outline"]
-            (linked_term false (fn () => term_to_unicode proof))
-      | NONE =>
-          let
-            val argument =
-              case name of
-                "pst_cardof_omega" =>
-                  SOME ("In the intended class model, CardOf takes the intersection of On with all " ^
-                    "ordinal sets admitting an injection from the given class. The identity on omega " ^
-                    "makes omega one of these ordinals, so the intersection is contained in omega. " ^
-                    "Every ordinal below omega is a finite n. An injection of omega into n would " ^
-                    "restrict to an injection of n+1 into n. This is impossible by induction: there " ^
-                    "is no map from 1 to 0; given an injection from n+2 into n+1, interchange the " ^
-                    "image of the last input with the last output and discard both. This leaves an " ^
-                    "injection from n+1 into n. Thus every eligible ordinal contains omega as a " ^
-                    "subset, by comparison of ordinals. The intersection is exactly omega.")
-              | "pst_cardof_on" =>
-                  SOME ("Suppose a class injection sent On into an ordinal set a. Its range is a " ^
-                    "subclass of a and hence a set. On that range the inverse is single-valued, " ^
-                    "so class replacement in the intended model makes its image On a set. " ^
-                    "The union of a set of ordinals is an ordinal; its successor would then " ^
-                    "be an ordinal strictly above every member of On, including itself. Hence " ^
-                    "no ordinal set admits this injection. Membership in the intersection of " ^
-                    "the eligible ordinals is therefore vacuous for every set. Intersecting " ^
-                    "with On, as required by the definition of CardOf, gives On.")
-              | _ => NONE
-          in case argument of
-               NONE => ""
-             | SOME proof => htH2 "Proof in the intended class model" ^ htP proof ^
-                 htP ("The " ^ nameMKTD3 ^ " context still assumes this equality. This argument is a mathematical proof in the model.") ^
-                 (if name = "pst_cardof_omega" then htP (htAA
-                     [htAttr "href" "proofs/lem_omega_card_eq.html"] (nameMKTD1 ^ " kernel proof of the corresponding equality"))
-                  else "")
-          end
-    fun formula prefix t =
-      htDivA [htAttr "class" "formula-unicode"] (html_escape prefix ^ linked_term false (fn () => term_to_unicode t)) ^
-      htDivA [htAttr "class" "formula-latex"] ("\\(" ^ str_replace "_" "\\_" prefix ^ linked_term true (fn () => term_to_unicode t) ^ "\\)") ^
-      htDivA [htAttr "class" "formula-ansii"] (htCode (html_escape prefix ^ linked_term false (fn () => term_to_ansii t)))
-    fun declaration name ty = htH2 "Kernel declaration" ^ formula (name ^ " : ") ty
-    fun definition NONE = ""
-      | definition (SOME (th: VerifiedTheorems.TheoremRecord)) =
-          htH2 "Definition" ^ formula "" (#statement th) ^
-          htP (htAA [htAttr "href" (References.recordPage (#name th))] (#name th ^ " (checked proof)"))
-    fun evidence links =
-      let fun link (id, label) = htAA [htAttr "href" (References.recordPage id)] label
-      in case map link links of [] => "" | [one] => htP one | many => htUl (String.concat (map htLi many)) end
-    fun write_declaration (d: References.declaration) =
-      let val body = htSectionA [htAttr "class" "entries-section"]
-            ((if #explanation d = "" then "" else htP (html_escape (#explanation d))) ^ declaration (#name d) (#statement d) ^
-             definition (#definition d) ^ evidence (#related d) ^ context_evidence (#name d))
-      in write_both (#href d) (make_page (html_escape (#title d), #number d ^ " &middot; " ^ back, body)) end
-    fun write_notation {href, title, explanation, target, related} =
-      let val decl = case target of NONE => ""
-                | SOME name => htP (htAA [htAttr "href" (declaration_page name)] name)
-      in write_both href (make_page (title, "Notation", htSectionA [htAttr "class" "entries-section"]
-           (htP explanation ^ decl ^ evidence related))) end
-    fun index_list link_class entries = htUl (String.concat (map (fn (href, label) =>
-      htLi (htAA [htAttr "class" link_class, htAttr "href" href] (html_escape label))) entries))
-    val symbols = map (fn d => (#href d, #name d)) (#symbols index)
-    val notation = map (fn n => (#href n, #title n)) (#notation index)
-    val shared = map (fn stem => ("symbols/" ^ stem ^ ".html", stem)) (#shared index)
-    val _ = write_both (References.symbolPage "index") (make_page ("Symbol index", nameMKTD3,
-      htH2 "Kernel symbols" ^ index_list "kernel-symbol" symbols ^ htH2 "Notation" ^ index_list "sym-link" (notation @ shared)))
-    val _ = List.app write_record (#records index)
-    val _ = List.app write_declaration (#declarationPages index)
-    val _ = List.app write_notation (#notation index)
-    (* [WHY] Operator 2026-12-08: collapsible sections from program/outlines/mktd3_sections.txt
-       (records by name). The kernel declarations follow the records in o2rows. Type
-       declarations and constants are outline items: the spec may place one in a structure, the
-       others form the leading sections "Types" and "Constants". Postulates and the axioms as declared in the kernel stay
-       collapsed: the declared axioms under "Axioms", the postulates at the end. *)
-    val nRecords = List.length (#records index)
-    val recRows = List.take (o2rows, nRecords) and declRows = List.drop (o2rows, nRecords)
-    fun row (r as (_, kind, name, _, _, _)) =
-      {name = name, kind = kind, html = outline2_html [r], text = outline2_plain [r]}
-    fun declsOf k = List.filter (fn (_, kind, _, _, _, _) => kind = k) declRows
-    val tree0 = outline_tree {spec = read_outline_spec "mktd3_sections.txt",
-                              items = List.map row recRows @ List.map row (declsOf "Typ" @ declsOf "Con"),
-                              lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}
-    (* the declared axioms share their names with the records: the namespace "kernel" keeps
-       their anchors distinct (kernel__axm_...) *)
-    fun collapsed (title, st, rs) =
-      OlSection {title = title, expanded = true, namespace = st,
-                 children = List.map (fn r => OlItem (row r, [])) rs}
-    val declaredAxioms = collapsed ("Axioms as declared in the kernel", SOME "kernel", declsOf "Axm")
-    val tree =
-      List.map (fn OlSection (s as {title = "Axioms", children, ...}) =>
-                     OlSection {title = #title s, expanded = #expanded s, namespace = #namespace s,
-                                children = children @ [declaredAxioms]}
-                 | n => n) tree0 @
-      [collapsed ("Postulates", NONE, declsOf "Pst")]
-    val _ = write_both (outline_mktd3_stem ^ ".txt")
-              ((nameMKTD3 ^ " Outline\n\n") ^
-               "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
-               "# Source: set_theory_prover/program/verified_theorems.ML\n" ^
-               "# Generator: set_theory_prover/program/nbg_html_generator.ML (outline2_rows)\n" ^
-               "# Columns: number, kind (Def Axm Thm; declarations: Typ Con Axm Pst), name; statement.\n" ^
-               "# Sections: set_theory_prover/program/outlines/mktd3_sections.txt\n" ^
-               outline_tree_text tree)
-    val _ = write_both (outline_mktd3_stem ^ ".html")
-              (outline_document (nameMKTD3, outline_mktd3_stem ^ ".txt", outline_tree_html tree))
-    (* [WHY] #8231: the MKTD2 outline lists the records of MKTD2 and the types, type formers,
-       symbols and strict constants of the shared signature, in the sections of the MKTD3 spec;
-       sections left empty are dropped. Its records' pages live under MKTD2/. *)
-    fun recName (_, _, name, _, _, _) = name
-    val recRows2 = List.filter (MKTD2Classification.inMKTD2 o recName) recRows
-    fun strictDecl (_, _, name, ty, _, _) =
-      case MKTD2Classification.classifyConstant ty of MKTD2Classification.NotStrict _ => false | _ => true
-    val declRows2 = List.filter strictDecl (declsOf "Typ" @ declsOf "Con")
-    val names2 = List.map recName (recRows2 @ declRows2)
-    fun keep (OlsEntry e) = List.exists (fn n => n = e) names2
-      | keep (OlsLemma _) = false
-      | keep (OlsHeading _) = true
-    fun prune nodes =
-      List.mapPartial (fn OlSection {title, expanded, namespace, children} =>
-                            (case prune children of
-                               [] => NONE
-                             | cs => SOME (OlSection {title = title, expanded = expanded,
-                                                      namespace = namespace, children = cs}))
-                        | n => SOME n) nodes
-    val tree2 = prune (outline_tree {spec = List.filter keep (read_outline_spec "mktd3_sections.txt"),
-                                     items = List.map row (recRows2 @ declRows2),
-                                     lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE})
-    val _ = write_both (outline_mktd2_stem ^ ".txt")
-              ((nameMKTD2 ^ " Outline\n\n") ^
-               "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
-               "# Source: set_theory_prover/program/verified_theorems.ML; membership: program/mktd2_classification.ML\n" ^
-               "# Generator: set_theory_prover/program/nbg_html_generator.ML (outline2_rows)\n" ^
-               "# Columns: number, kind (Def Axm Thm, with Schema for a schema; declarations: Typ Con), name; statement.\n" ^
-               "# Sections: set_theory_prover/program/outlines/mktd3_sections.txt\n" ^
-               outline_tree_text tree2)
-    val _ = write_both (outline_mktd2_stem ^ ".html")
-              (outline_document (nameMKTD2, outline_mktd2_stem ^ ".txt", outline_tree_html tree2))
-    (* the entries of MKTD2: number, kind (with Schema), name; and the same records as JSON *)
-    val records2 = List.filter (fn th => MKTD2Classification.inMKTD2 (#name th)) VerifiedTheorems.allTheorems
-    fun kindLabel th =
-      (case VerifiedTheorems.proofKind th of
-         VerifiedTheorems.Derived => "Thm" | VerifiedTheorems.Definitional => "Def" | VerifiedTheorems.Axiomatic => "Axm") ^
-      (if MKTD2Classification.isSchema (#name th) then " " ^ schemaWord else "")
-    val _ = write_both "mktd2_entries.html" (make_page (nameMKTD2 ^ " entries",
-      Int.toString (List.length records2) ^ " of " ^ Int.toString (List.length VerifiedTheorems.allTheorems) ^
-      " records of the shared library are " ^ nameMKTD2 ^ " records; each is also an " ^ nameMKTD3 ^ " record.",
-      htUlA [htAttr "class" "entry-index"] (
-        String.concat (List.map (fn th =>
-          htLi (htCode ("NBG-" ^ pad3 (#id th)) ^ " " ^ htSpan (kindLabel th) ^ " " ^
-                htAA [htAttr "href" (References.recordPage (#name th))] (htCode (html_escape (#name th))))) records2))))
-    val _ = write_both "mktd2_library.json"
-      ("{\n" ^
-       "  \"_provenance\": \"AUTO-GENERATED by set_theory_prover/program/nbg_html_generator.ML from verified_theorems.ML and mktd2_classification.ML. DO NOT EDIT BY AI OR HAND.\",\n" ^
-       "  \"system\": \"" ^ nameMKTD2 ^ "\",\n" ^
-       "  \"total_count\": " ^ Int.toString (List.length records2) ^ ",\n" ^
-       "  \"schemata\": [" ^ String.concatWith ", " (List.map (fn th => "\"" ^ #name th ^ "\"")
-                                (List.filter (fn th => MKTD2Classification.isSchema (#name th)) records2)) ^ "],\n" ^
-       "  \"theorems\": [\n" ^ String.concatWith ",\n" (List.map thm_to_json records2) ^ "\n  ]\n}\n")
-    val _ = write_both "mktd2_index.html" (make_page (nameMKTD2, "Strict dependent types: every type is a predicate on classes",
-      htP ("The records of the shared kernel that satisfy the strict rules of " ^ nameMKTD2 ^
-           " (no " ^ DependentSyntax.largeTypeWord ^ " as a value, data functions only over set-elemented domains, small W arities). " ^
-           "A schema has type or symbol parameters. The other records are " ^ nameMKTD3 ^ " only.") ^
-      htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
-        [(outline_mktd2_stem ^ ".html", nameMKTD2 ^ " outline"), ("mktd2_entries.html", nameMKTD2 ^ " entries"),
-         ("mktd2_library.json", nameMKTD2 ^ " records (JSON)"), (outline_mktd3_stem ^ ".html", nameMKTD3 ^ " outline"),
-         ("../articles/mktd2_model.pdf", nameMKTD2 ^ " model and rules (PDF)")]))))
-    val _ = print ("Successfully generated obeliskproofassistant.github.io/generated/{nbg_library.html,nbg_library.md,nbg_library.txt,nbg_library.json} (" ^ stats_summary ^ ")\n")
-  in
-    ()
-  end;
-
-val _ = publish_pages nameMKTD3 generated_out_dir;
+(* The outline rows of the records and of the kernel declarations (outline2_rows); both
+   outlines are built from these. *)
+fun outline_parts () =
+  let val o2rows = outline2_rows ()
+      val nRecords = List.length (#records index)
+  in (List.take (o2rows, nRecords), List.drop (o2rows, nRecords)) end;
+fun outline_row (r as (_, kind, name, _, _, _)) =
+  {name = name, kind = kind, html = outline2_html [r], text = outline2_plain [r]};
+fun outline_decls_of declRows k = List.filter (fn (_, kind, _, _, _, _) => kind = k) declRows;

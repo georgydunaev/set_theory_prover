@@ -105,7 +105,7 @@ def validate(repo):
     return stamp
 
 
-REPORTS = ("theory_db.json", "nbg_library.json")
+REPORTS = ("theory_db.json", "MKTD3_library.json", "MKTD2_library.json")
 
 
 def report_snapshot(directory, sources):

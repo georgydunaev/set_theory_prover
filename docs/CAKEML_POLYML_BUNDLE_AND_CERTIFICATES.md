@@ -6,7 +6,7 @@ This specification documents the dual-compiler portability architecture (User Di
 
 All foundational kernel structures, proof checkers, bidirectional bridges, and certificate exporters are engineered in the strict intersection of:
 - **CakeML (`v2000+` / CakeML 2.1+)**: Formally verified end-to-end Standard ML compiler targeting verified machine code (`generated/export/obelisk_unfolded.ML`).
-- **Poly/ML (`v5.7.1+` / `v5.8+`)**: High-speed interactive Standard ML compiler used for rapid theorem evaluation, batch certificate emission, and native HTML manual generation (`program/certificate_exporter.ML`, `program/export_certificates_and_bundles.ML`, `program/html_generator.ML`, `program/nbg_html_generator.ML`).
+- **Poly/ML (`v5.7.1+` / `v5.8+`)**: High-speed interactive Standard ML compiler used for rapid theorem evaluation, batch certificate emission, and native HTML manual generation (`program/certificate_exporter.ML`, `program/export_certificates_and_bundles.ML`, `program/MKTD1_html_generator.ML`, `program/MKTD3_html_generator.ML`).
 
 Across both compilers, the codebase strictly preserves the two co-existing Obelisk proof assistant variants (User Directives #15 & #19):
 1. **`MKTD1-system` / `MKTD1-prover`** (`MKTD1-framework`, `MKTD1-theory`): Sequent calculus and typed AST architecture implemented in `program/newchecker/00_preamble.ML`..`11_meta_and_main.ML`, `program/types/typetheory.ML`, and `program/types/foundations.ML`.
@@ -127,10 +127,10 @@ The following audit covers all **128** `.ML` files under `/botworkspace/set_theo
 | `program/dependent_typechecker.ML` | 271 | 8200 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/export_certificates_and_bundles.ML` | 350 | 20016 | `0` | Session Loader / Batch Entrypoint Only |
 | `program/export_dedukti.ML` | 160 | 6595 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/export_theory_db.ML` | 49 | 4105 | `0` | Session Loader / Batch Entrypoint Only |
+| `program/export_MKTD{1,2,3}.ML` | 49 | 4105 | `0` | Session Loader / Batch Entrypoint Only |
 | `program/experiments/hol_definitions.ML` | 904 | 37368 | `0` | Isolated Loader Pragma (Stripped by Unfolder) |
 | `program/experiments/hol_universe_definitions.ML` | 169 | 7639 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/html_generator.ML` | 3727 | 197736 | `0` | Session Loader / Batch Entrypoint Only |
+| `program/MKTD1_html_generator.ML` | 3727 | 197736 | `0` | Session Loader / Batch Entrypoint Only |
 | `program/incompleteness.ML` | 951 | 37440 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/experiments/lcf.ML` | 185 | 6937 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/libs/000_use_all_libs.ML` | 19 | 408 | `0` | Session Loader / Batch Entrypoint Only |
@@ -154,7 +154,7 @@ The following audit covers all **128** `.ML` files under `/botworkspace/set_theo
 | `program/nbg_dedukti_exporter.ML` | 344 | 17885 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/nbg_function_spaces.ML` | 679 | 31843 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/nbg_functions.ML` | 194 | 8976 | `0` | 0 Pragmas (Pure SML97 Module) |
-| `program/nbg_html_generator.ML` | 1240 | 73922 | `0` | Session Loader / Batch Entrypoint Only |
+| `program/MKTD3_html_generator.ML` | 1240 | 73922 | `0` | Session Loader / Batch Entrypoint Only |
 | `program/nbg_limitation_of_size.ML` | 47 | 1877 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/nbg_orders.ML` | 855 | 35134 | `0` | 0 Pragmas (Pure SML97 Module) |
 | `program/nbg_ordinal_properties.ML` | 114 | 4177 | `0` | 0 Pragmas (Pure SML97 Module) |

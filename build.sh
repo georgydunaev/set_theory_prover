@@ -9,7 +9,7 @@
 #   3. Systematic Multi-Target Compilation:
 #      - entries.html (Interactive Index with Semantic/Syntax decoupling)
 #      - metatheory.html (Reflected side conditions & side-side conditions)
-#      - mktd1_entries.txt (plain-text view)
+#      - MKTD1_entries.txt (plain-text view)
 #   4. Bidirectional Anchor Consistency & HTML5 Integrity Verification
 #   5. Unit Test Suite Execution
 #   6. Security Guard Zero-Secret Audit
@@ -69,9 +69,9 @@ fi
 
 echo -e "\n${BOLD}Compiling the list of all MKTD1 entries (Pure SML)...${RESET}"
 cd "${REPO_DIR}/program"
-POLY_GEN_OUTPUT=$("$POLY_BIN" -q --use html_generator.ML </dev/null 2>&1 || true)
+POLY_GEN_OUTPUT=$("$POLY_BIN" -q --use MKTD1_html_generator.ML </dev/null 2>&1 || true)
 if echo "$POLY_GEN_OUTPUT" | grep -q "Static Errors"; then
-    echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in html_generator.ML:${RESET}" >&2
+    echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in MKTD1_html_generator.ML:${RESET}" >&2
     echo "$POLY_GEN_OUTPUT" | grep -E "error:|Static Errors" >&2
     exit 1
 elif [ ! -f "${SITE_DIR}/MKTD1/entries.html" ]; then
@@ -85,18 +85,26 @@ fi
 # ------------------------------------------------------------------------------
 # Stage 3: Systematic Multi-Target Pure SML Compilation (MKTD3-system & Symbols)
 # ------------------------------------------------------------------------------
-# Runs nbg_html_generator.ML to compile MKTD3-system records without overwriting
+# Runs MKTD3_html_generator.ML to compile MKTD3-system records without overwriting
 # immutable stored PDFs (preserving Fact 11 & User Directives #15, #17).
 echo -e "\n${BOLD}Compiling MKTD3-system Library & Verifying Artifacts...${RESET}"
 
 cd "${REPO_DIR}/program"
-POLY_NBG_OUTPUT=$("$POLY_BIN" -q --use nbg_html_generator.ML </dev/null 2>&1 || true)
+POLY_NBG_OUTPUT=$("$POLY_BIN" -q --use MKTD3_html_generator.ML </dev/null 2>&1 || true)
 if echo "$POLY_NBG_OUTPUT" | grep -q "Static Errors"; then
-    echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in nbg_html_generator.ML:${RESET}" >&2
+    echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in MKTD3_html_generator.ML:${RESET}" >&2
     echo "$POLY_NBG_OUTPUT" | grep -E "error:|Static Errors" >&2
     exit 1
 else
     echo -e "  [PASS] MKTD3-system pure SML library generated: ${GREEN}PASS${RESET}"
+fi
+POLY_STRICT_OUTPUT=$("$POLY_BIN" -q --use MKTD2_html_generator.ML </dev/null 2>&1 || true)
+if echo "$POLY_STRICT_OUTPUT" | grep -q "Static Errors"; then
+    echo -e "  ${RED}[FAIL] Error: PolyML encountered static errors in MKTD2_html_generator.ML:${RESET}" >&2
+    echo "$POLY_STRICT_OUTPUT" | grep -E "error:|Static Errors" >&2
+    exit 1
+else
+    echo -e "  [PASS] MKTD2-system pages generated: ${GREEN}PASS${RESET}"
 fi
 
 # Verify all generated artifacts exist on disk
@@ -105,14 +113,16 @@ ARTIFACTS=(
     "${SITE_DIR}/MKTD1/metatheory.html"
     "${SITE_DIR}/MKTD1/symbols/index.html"
     "${SITE_DIR}/MKTD3/symbols/index.html"
-    "${SITE_DIR}/MKTD3/nbg_library.html"
+    "${SITE_DIR}/MKTD3/library.html"
+    "${SITE_DIR}/MKTD2/outline.html"
     "${SITE_DIR}/MKTD1/dependent_types.html"
     "${SITE_DIR}/MKTD1/proofs.html"
     "${SITE_DIR}/MKTD1/proofs/index.html"
     "${SITE_DIR}/MKTD1/changelog.html"
     "${SITE_DIR}/MKTD1/glossary.html"
     "${SITE_DIR}/generated/theory_db.json"
-    "${SITE_DIR}/generated/nbg_library.json"
+    "${SITE_DIR}/generated/MKTD3_library.json"
+    "${SITE_DIR}/generated/MKTD2_library.json"
 )
 
 for art in "${ARTIFACTS[@]}"; do
@@ -150,7 +160,7 @@ for target in forward:
     assert f'id=\"{target}\"' in meta, f'Missing anchor in metatheory: {target}'
 
 # Back links: metatheory.html -> entries.html#<anchor>
-backward = re.findall(r'href=\"mktd1_entries\.html#([^\"]+)\"', meta)
+backward = re.findall(r'href=\"entries\.html#([^\"]+)\"', meta)
 for target in backward:
     assert f'id=\"{target}\"' in entries, f'Missing anchor in the list of entries: {target}'
 
@@ -183,10 +193,12 @@ SECURITY_FILES=(
     "${REPO_DIR}/program/types/universe_definitions.ML"
     "${REPO_DIR}/program/experiments/hol_universe_definitions.ML"
     "${REPO_DIR}/program/types/entries.ML"
-    "${REPO_DIR}/program/html_generator.ML"
-    "${REPO_DIR}/program/nbg_html_generator.ML"
+    "${REPO_DIR}/program/MKTD1_html_generator.ML"
+    "${REPO_DIR}/program/MKTD3_html_generator.ML"
     "${REPO_DIR}/program/symbol_pages.ML"
-    "${REPO_DIR}/program/export_theory_db.ML"
+    "${REPO_DIR}/program/export_MKTD1.ML"
+    "${REPO_DIR}/program/MKTD2_html_generator.ML"
+    "${REPO_DIR}/program/dependent_html_common.ML"
     "${REPO_DIR}/CAKEML_POLYML_GUIDE.md"
     "${SITE_DIR}/MKTD1/entries.html"
     "${SITE_DIR}/MKTD1/metatheory.html"
@@ -208,7 +220,7 @@ echo -e "${BOLD}${GREEN}[SUCCESS] ALL SYSTEMS COMPILED, VERIFIED & READY FOR PUB
 echo -e "${BOLD}${GREEN}====================================================================${RESET}"
 echo -e "Summary of Assets:"
 echo -e "  • MKTD1 Entries:        file://${SITE_DIR}/MKTD1/entries.html"
-echo -e "  • MKTD3 Library:        file://${SITE_DIR}/MKTD3/nbg_library.html"
+echo -e "  • MKTD3 Library:        file://${SITE_DIR}/MKTD3/library.html"
 echo -e "  • Metatheory Spec:      file://${SITE_DIR}/MKTD1/metatheory.html"
 echo -e "  • Symbol Directory:     file://${SITE_DIR}/MKTD1/symbols/index.html"
 echo -e "  • SML Theory DB:        file://${SITE_DIR}/generated/theory_db.json"

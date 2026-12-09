@@ -42,7 +42,7 @@ flowchart TD
 1. **Step 3.1**: Implement `derive_def_unfold_iff`, `derive_def_elem_iff`, and `derive_def_congruence` in `/botworkspace/set_theory_prover/program/types/def_generators.ML`.
 2. **Step 3.2**: Apply these combinators to all 10 `universe_definitions.ML` certificates (`def_limit_ord_cert` through `def_reduced_var_subst_cert`) and verify that every generated `Thm` passes `Thm.checkPipeline` and `Thm.slow_check` (`07_theorems.ML`).
 3. **Step 3.3**: Connect `derive_def_symbol_spec` to `symbol_ontology_registry.ML` (Plan 1) so defined symbols require zero manual metadata entries.
-4. **Step 3.4**: Run `poly -q --use export_theory_db.ML </dev/null` and `python3 tools/kernel_integrity_gate.py`, and commit atomically.
+4. **Step 3.4**: Run `bash tools/export_site.sh` and `python3 tools/kernel_integrity_gate.py`, and commit atomically.
 
 ---
 

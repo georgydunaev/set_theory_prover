@@ -105,4 +105,4 @@ The top-level `program/newchecker.ML` remains available as an umbrella entrypoin
 val _ = PolyML.use "newchecker/all.ML";
 structure NewChecker = struct val main = NewChecker.main; end;
 ```
-Existing scripts and web generators (such as `program/html_generator.ML`) that invoke `use "newchecker.ML";` continue to function identically with zero breaking changes.
+Existing scripts and web generators (such as `program/MKTD1_html_generator.ML`) that invoke `use "newchecker.ML";` continue to function identically with zero breaking changes.

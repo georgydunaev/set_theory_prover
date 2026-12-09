@@ -1030,7 +1030,7 @@ struct
       page_target = DedicatedPersonalPage "symbols/in-pred.html",
       short_title = ("Membership Proposition-as-Type Former (" ^ nameMKTD3 ^ "-theory)"),
       formal_or_nl_def = ("In " ^ nameMKTD3 ^ "-theory (Formulas-as-Types), (x in Y) is a Type inhabited by proof terms witnessing membership."),
-      canonical_entries = [("nbg_library.html", (nameMKTD3 ^ "-system Library"))]
+      canonical_entries = [("MKTD3_library.html", (nameMKTD3 ^ "-system Library"))]
     },
     {
       sym_id = "mktd3_pi_binder",
@@ -1047,7 +1047,7 @@ struct
       page_target = DedicatedPersonalPage "symbols/pi-binder.html",
       short_title = ("Dependent Product Type Former Pi (" ^ nameMKTD3 ^ "-theory)"),
       formal_or_nl_def = ("Primitive dependent product binder Pi(x : A), B(x) in " ^ nameMKTD3 ^ "-theory, inhabited by lambda abstractions Lam(x, body)."),
-      canonical_entries = [("nbg_library.html", (nameMKTD3 ^ "-system Library"))]
+      canonical_entries = [("MKTD3_library.html", (nameMKTD3 ^ "-system Library"))]
     }
   ]
 

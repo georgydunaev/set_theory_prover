@@ -45,7 +45,7 @@ def export_metadata(directory):
 
 def exported_records(directory, metadata, digests):
     for kernel, file, key in (("MKTD1", "theory_db.json", "entries"),
-                              ("MKTD3", "nbg_library.json", "theorems")):
+                              ("MKTD3", "MKTD3_library.json", "theorems")):
         path = directory / file
         raw = path.read_bytes()
         if digests is not None and hashlib.sha256(raw).hexdigest() != digests.get(file):

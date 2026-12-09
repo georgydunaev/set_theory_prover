@@ -31,7 +31,7 @@ class LookupProvenanceTest(unittest.TestCase):
         (self.exports.parent / "SITE_REVISION").write_text("2222222\n")
         (self.exports / "BUILD.json").write_text('{"commit":"3333333"}')
         (self.exports / "theory_db.json").write_text('{"entries":[]}')
-        (self.exports / "nbg_library.json").write_text('{"theorems":[{"name":"InT","id":9}]}')
+        (self.exports / "MKTD3_library.json").write_text('{"theorems":[{"name":"InT","id":9}]}')
 
     def lookup(self, *args):
         output = subprocess.check_output([sys.executable, self.tool, "--exports", self.exports, *args])
@@ -54,7 +54,7 @@ class LookupProvenanceTest(unittest.TestCase):
         self.assertEqual(result, self.lookup("--provenance"))
 
     def test_partial_or_stale_fingerprint_rejected_for_provenance(self):
-        names = ["theory_db.json", "nbg_library.json"]
+        names = ["theory_db.json", "MKTD3_library.json"]
         digests = {name: hashlib.sha256((self.exports / name).read_bytes()).hexdigest() for name in names}
         fingerprint = self.exports / "REPORT_FINGERPRINT.json"
         fingerprint.write_text(json.dumps({"sha256": digests}))

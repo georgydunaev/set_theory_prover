@@ -29,7 +29,7 @@ class TestCakeMLPolyMLCompatibility(unittest.TestCase):
             os.path.join(PROGRAM_DIR, "dependent_typechecker.ML"),
             os.path.join(PROGRAM_DIR, "nbg_compiler.ML"),
             os.path.join(PROGRAM_DIR, "nbg_surface_compiler.ML"),
-            os.path.join(PROGRAM_DIR, "html_generator.ML")
+            os.path.join(PROGRAM_DIR, "MKTD1_html_generator.ML")
         ]
         for fpath in core_files:
             if not os.path.exists(fpath):

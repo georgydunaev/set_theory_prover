@@ -3,7 +3,7 @@
 
 Roles are stated once in ROLES below; "loaded by" is computed by following `use "..."`
 statements (comments skipped) from the real entry points: the gate (tools/verify_kernels.sh),
-the site export (program/export_theory_db.ML), the master loader all_obelisk_modules.ML, and
+the site exports (program/export_MKTD{1,2,3}.ML), the master loader all_obelisk_modules.ML, and
 the Python tests that load a file directly.
 
   python3 tools/program_inventory.py           # write docs/PROGRAM_FILES.md
@@ -58,9 +58,17 @@ ROLES = {
     "odl_module.ML": ("front end", "Checked ODL module loader, entry inspection and numeric interpretation"),
     "obelisk_compiler.ML": ("front end", "ODL declaration reports and Standard ML extraction"),
     # generators: read the libraries, write HTML / JSON / text
-    "export_theory_db.ML": ("generator", "site export entry point (regen_site_detached.sh)"),
-    "html_generator.ML": ("generator", "MKTD1 pages"),
-    "nbg_html_generator.ML": ("generator", "MKTD3 pages"),
+    "export_common.ML": ("generator", "kernel-pass gate and timer of the three site exports"),
+    "export_MKTD1.ML": ("generator", "MKTD1 site export entry point (tools/export_site.sh)"),
+    "export_MKTD2.ML": ("generator", "MKTD2 site export entry point (tools/export_site.sh)"),
+    "export_MKTD3.ML": ("generator", "MKTD3 site export entry point (tools/export_site.sh)"),
+    "MKTD1_html_generator.ML": ("generator", "MKTD1 pages"),
+    "MKTD2_html_generator.ML": ("generator", "MKTD2 pages"),
+    "MKTD3_html_generator.ML": ("generator", "MKTD3 pages"),
+    "dependent_html_common.ML": ("generator", "rendering shared by the MKTD2 and MKTD3 pages"),
+    "mktd3_symbol_references.ML": ("generator", "MKTD3 declaration and symbol pages; names of record pages"),
+    "symbol_systems.ML": ("generator", "the system (MKTD1, MKTD3, both) of each symbol page"),
+    "mktd2_classification.ML": ("front end", "MKTD2 membership of records and constants (strict pass of the shared kernel)"),
     "html_common.ML": ("generator", "shared escaping and file helpers"),
     "htmltags.ML": ("generator", "the only file that spells HTML tags"),
     "glossary_page.ML": ("generator", "glossary.html from docs/glossary.txt"),
@@ -159,7 +167,7 @@ def entry_points():
     roots = {
         "gate": gate,
         "full gate": [os.path.join(PROG, "newchecker", "all.ML")],
-        "site export": [os.path.join(PROG, "export_theory_db.ML")],
+        "site export": [os.path.join(PROG, "export_MKTD%d.ML" % n) for n in (1, 2, 3)],
         "all_obelisk_modules": [os.path.join(PROG, "all_obelisk_modules.ML")],
     }
     # [WHY] export_certificates_and_bundles.ML reads (not `use`s) the files of its list
@@ -209,7 +217,7 @@ def main():
             "its output is checked by a kernel), **generator** (writes the site), **tool**, "
             "**experiment** (kept, not part of the kernels or the site). \"Loaded by\" follows "
             "`use` statements from the gate (`tools/verify_kernels.sh`), the full gate "
-            "(`newchecker/all.ML`), the site export (`export_theory_db.ML`), the master loader "
+            "(`newchecker/all.ML`), the site exports (`export_MKTD1.ML`, `export_MKTD2.ML`, `export_MKTD3.ML`), the master loader "
             "and the Python tests; \"SML bundle\" means the file is copied into the single-file "
             "bundle `obelisk_unfolded.ML`. The MKTD1 kernel itself is in `program/newchecker/` "
             "(`README.md` there).\n\n"

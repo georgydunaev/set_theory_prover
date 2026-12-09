@@ -63,7 +63,7 @@ with concrete formulas, so they show `‹…›` on every slot and change in not
 4. Tactics (08), entries (09), `types/foundations.ML`, `def_generators.ML`, `entry_proofs.ML`,
    `let_subst.ML`: build quoted slots. 9100c43 is reversed: in 3.73, 4.02 and 4.03 the slot
    holds `𝛗` again, not `⟦𝛗⟧`.
-5. Printers (`03_printers.ML`, `html_generator.ML`): a slot prints as the quotation it is. The
+5. Printers (`03_printers.ML`, `MKTD1_html_generator.ML`): a slot prints as the quotation it is. The
    glyphs `‹ ›` come from `libs/notation.ML`; nothing new is spelled.
 6. FACTBOOK section 6 gets one sentence (the slots of a sequent are of type `Fm`). The MKTD1 model
    article states the calculus on `Fm`-objects and moves D1 to "fixed" with this reason.

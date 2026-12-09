@@ -140,7 +140,7 @@ Every axiom or theorem in MKTD1 is completely characterized by a uniform 7-part 
 
 ## 6. Three Global Configuration Switches
 
-Both the SML bridge (`VariantBridge.GlobalDisplayConfig`) and the HTML web index (`mktd1_entries.html`, `metatheory.html`, `output.html`, `proofs.html`) provide three single-variable global configuration switches:
+Both the SML bridge (`VariantBridge.GlobalDisplayConfig`) and the HTML web index (`MKTD1_entries.html`, `metatheory.html`, `output.html`, `proofs.html`) provide three single-variable global configuration switches:
 
 1. **Terminology Toggle (`terminology`)**:
    - **Mode A (`Formula` / `Formula Schema`)**: Parameterless items are called *Formula / Definition / Axiom / Theorem*; parameterized items are called *Formula Schema / Definition Schema / Axiom Schema / Theorem Schema*.

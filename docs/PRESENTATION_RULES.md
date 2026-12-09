@@ -2,8 +2,8 @@
 
 How Obelisk entities are displayed: on the site (`obeliskproofassistant.github.io/MKTD1/`, `MKTD2/`, `MKTD3/`; data in `generated/`),
 in generated text files and in documentation. These rules are implemented by the SML generators
-in `program/` (`html_generator.ML`, `symbol_pages.ML`, `nbg_html_generator.ML`,
-`export_theory_db.ML`). What the entities *are* is defined in `../FACTBOOK.md`; concrete notation
+in `program/` (`MKTD1_html_generator.ML`, `symbol_pages.ML`, `MKTD2_html_generator.ML`, `MKTD3_html_generator.ML`,
+`export_MKTD{1,2,3}.ML`). What the entities *are* is defined in `../FACTBOOK.md`; concrete notation
 is in `../NOTATION.txt`.
 
 ## System names
@@ -20,7 +20,7 @@ Give each published resource one URL. When moving or replacing it, update caller
   Never edit it by hand, never post-process it with scripts or regular expressions, and never use
   CSS or JS to hide or swap formula tokens.
 - Regenerate with
-  `cd /botworkspace/set_theory_prover/program && poly -q --maxheap 3300 --use export_theory_db.ML </dev/null`
+  `cd /botworkspace/set_theory_prover/program && bash tools/export_site.sh`
   (about 7 minutes; run detached). Do not edit generator sources while it runs: it reads them
   late.
 - Every generated file starts with a header naming its sources, its generator and the exact
@@ -61,7 +61,7 @@ Give each published resource one URL. When moving or replacing it, update caller
   (`symbols/variables.html`, `symbols/formula-metavariables.html`).
 - Status words such as "Verified" are printed only when they come from a kernel check during
   generation, never from hand-written strings. A theorem is "Verified" only when its linked kernel
-  witness proves exactly `(𝘍, [] ⊢ formula)` of the entry (`check_witness` in `html_generator.ML`);
+  witness proves exactly `(𝘍, [] ⊢ formula)` of the entry (`check_witness` in `MKTD1_html_generator.ML`);
   only such a witness is displayed as the entry's proof (proof term, axioms and definitions used).
 
 ## Text style (all projects)

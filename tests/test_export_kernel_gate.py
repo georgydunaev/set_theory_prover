@@ -1,4 +1,4 @@
-"""Run the real SML export wrapper against small generator fixtures.
+"""Run the real site export (tools/export_site.sh, program/export_*.ML) against small generator fixtures.
 
 These tests exercise orchestration and certificate handling, not theorem export.
 """
@@ -30,11 +30,13 @@ class ExportKernelGateTests(unittest.TestCase):
         self.generated = self.base / "obeliskproofassistant.github.io/generated"
         self.generated.mkdir(parents=True)
         self.published = self.generated / "KERNEL_PASS.json"
-        shutil.copy(ROOT / "program/export_theory_db.ML", self.program)
+        for name in ("export_common.ML", "export_MKTD1.ML", "export_MKTD2.ML", "export_MKTD3.ML"):
+            shutil.copy(ROOT / "program" / name, self.program)
         # The real html_common.ML loads the system names; the stub below does the same.
         (self.program / "libs").mkdir()
         shutil.copy(ROOT / "program/libs/system_names.ML", self.program / "libs")
         shutil.copy(ROOT / "tools/kernel_pass.py", self.repo / "tools")
+        shutil.copy(ROOT / "tools/export_site.sh", self.repo / "tools")
         # The fixture exports empty theorem reports and the build record used to validate them.
         (self.repo / "tools/check_notation_links.py").write_text("pass\n")
         (self.repo / ".gitignore").write_text("build/\n")
@@ -47,13 +49,14 @@ fun resolve_generated_out_dir default =
     SOME s => if s = "" then default else s
   | NONE => default;
 ''')
-        (self.program / "html_generator.ML").write_text('''
+        (self.program / "MKTD1_html_generator.ML").write_text('''
 datatype Witness = WitnessDiffers | WitnessMatches;
 val fixtureDir = resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated";
 val _ = write_file (OS.Path.concat (fixtureDir, "BUILD.json"))
   (valOf (OS.Process.getEnv "FIXTURE_BUILD_JSON"));
 val _ = write_file (OS.Path.concat (fixtureDir, "theory_db.json")) "{}";
-val _ = write_file (OS.Path.concat (fixtureDir, "nbg_library.json")) "{}";
+val _ = write_file (OS.Path.concat (fixtureDir, "MKTD3_library.json")) "{}";
+val _ = write_file (OS.Path.concat (fixtureDir, "MKTD2_library.json")) "{}";
 fun check_witness (_:string) = WitnessMatches;
 val entry_registry : (string * unit) list = [];
 fun raw_kernel_witness (_:string) : unit option = NONE;
@@ -65,7 +68,8 @@ val dStr_init = ();
 val _ = write_file (OS.Path.concat
   (resolve_generated_out_dir "../../obeliskproofassistant.github.io/generated", "ran")) "yes";
 ''')
-        (self.program / "nbg_html_generator.ML").write_text('val _ = ();\n')
+        (self.program / "MKTD2_html_generator.ML").write_text('val _ = ();\n')
+        (self.program / "MKTD3_html_generator.ML").write_text('val _ = ();\n')
         kp.git(self.repo, "init", "-q")
         kp.git(self.repo, "config", "user.name", "Test")
         kp.git(self.repo, "config", "user.email", "test@example.invalid")
@@ -89,9 +93,9 @@ val _ = write_file (OS.Path.concat
             env["OBELISK_SKIP_KERNEL_GATE"] = "1"
         if output_dir is not None:
             env["OBELISK_GEN_DIR"] = str(output_dir)
-        return subprocess.run(["poly", "-q", "--use", "export_theory_db.ML"],
-                              cwd=self.program, env=env, input="", text=True,
-                              capture_output=True, timeout=30)
+        return subprocess.run(["bash", "tools/export_site.sh"],
+                              cwd=self.repo, env=env, input="", text=True,
+                              capture_output=True, timeout=60)
 
     def test_clean_pass_exports_and_publishes(self):
         self.gate()
@@ -155,7 +159,7 @@ val _ = write_file (OS.Path.concat
         self.assertFalse(self.published.exists())
 
     def test_source_change_during_generation_removes_certificate(self):
-        (self.program / "nbg_html_generator.ML").write_text(
+        (self.program / "MKTD3_html_generator.ML").write_text(
             'val _ = write_file "new-source.ML" "val x = 1;";\n')
         self.commit()
         self.gate()
@@ -166,7 +170,7 @@ val _ = write_file (OS.Path.concat
         self.assertFalse(self.published.exists())
 
     def test_generator_failure_removes_old_certificate(self):
-        (self.program / "nbg_html_generator.ML").write_text('val _ = raise Fail "fixture";\n')
+        (self.program / "MKTD3_html_generator.ML").write_text('val _ = raise Fail "fixture";\n')
         self.commit()
         self.gate()
         self.published.write_text("old certificate")

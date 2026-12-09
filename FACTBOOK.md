@@ -23,8 +23,10 @@ that it can be modelled inside MKTD1. It shares the MKTD3 kernel: a record is in
 MKTD3 checker accepts it and the strict pass finds no violation of the rules R1–R7
 (`docs/models/mktd2_model.tex`, `DependentTypeChecker.strictViolations`). Membership is decided
 once, in `program/mktd2_classification.ML`; a record with type or symbol parameters is a schema
-("Thm Schema"). Every MKTD2 record is also an MKTD3 record; the site shows the MKTD2 records under
-`MKTD2/` (`docs/MKTD2_STRICT_REPORT.txt` lists the classification). The system names are
+("Thm Schema", a label of MKTD2 only: in MKTD3 the parameters are ordinary bound variables). Every
+MKTD2 record is also an MKTD3 record, so it has two pages: under `MKTD3/` with all MKTD3 records and
+under `MKTD2/` with the MKTD2 records (operator, 2026-12-09; `docs/MKTD2_STRICT_REPORT.txt` lists
+the classification). The system names are
 written once, `program/libs/system_names.ML`.
 
 **MKTD1 and MKTD3** are the formal systems implemented so far in Obelisk. Their shared **core** is Morse–Kelley class theory with
