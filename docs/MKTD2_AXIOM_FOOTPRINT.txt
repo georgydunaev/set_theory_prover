@@ -4,8 +4,8 @@ Generator: tools/mktd2_axiom_footprint.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null
 
 Theorem records: 203 (Derived 178, Definitional 18, Axiomatic 7)
-Derived theorems using no postulate at all: 135 of 178
-Postulates (ax_/def_) declared in context: 30
+Derived theorems using no postulate at all: 142 of 178
+Postulates (ax_/def_) declared in context: 32
 
 Class-theory axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):
   axm_extensionality = MKTD1 thm_extensionality (3.10): MKTD1 proves it; MKTD2 postulates it
@@ -41,6 +41,7 @@ MKTD1 kernel axiom rules and their MKTD2 counterparts (mktd1AxiomRules):
   ZetaClassAx -> none: extension 'Four let and substitution constructs'
 
 Eliminable postulates (closed proof from the remaining context, re-checked at load time):
+  pst_false_elim
   pst_empty_no_elements
   pst_empty_set
   pst_empty_ord
@@ -57,9 +58,10 @@ Eliminable postulates (closed proof from the remaining context, re-checked at lo
   pst_dunaev_pr2
 
 Other postulates of MKTD2 (mktd2PostulateTable; kind, then note):
-  pst_false_elim [logic]: ex falso quodlibet
   pst_dneg_elim [logic]: double negation elimination (MKTD1 A12, excluded middle)
   pst_peirce [logic]: Peirce's law
+  pst_funext [type theory]: function extensionality (Type_0); holds in the set model, where a function is its graph
+  pst_proof_irrelevance [type theory]: any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}
   pst_peano_zero_not_succ [system]: 0 is not a successor in the type Nat
   pst_peano_succ_inj [system]: the successor of the type Nat is injective
   pst_cardof_omega [theorem]: |omega| = omega under MKTD1 3.41 def_cardinality; the MKTD1 core proves this equality (lem_omega_card_eq); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
@@ -67,7 +69,6 @@ Other postulates of MKTD2 (mktd2PostulateTable; kind, then note):
 
 Irreducible postulates used by Derived theorems (kind, count, then theorem names):
   pst_dneg_elim [logic] (1): thm_a10
-  pst_false_elim [logic] (27): thm_a11, thm_emptyset_is_subclass, thm_v_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on, thm_on_ind, thm_on_card, thm_v_not_card, thm_dunaev_tagged_pair_proj, thm_dunaev_pair_injectivity, thm_empty_set_elim, thm_emptyset_in_v, thm_dunaev_pair_fst_beta, thm_dunaev_pair_snd_beta, thm_emptyset_subset_all, thm_family_value_vs_image, thm_dunaev_pair_fst_snd_eq, thm_subclass_union_empty, thm_xor_elim_left, thm_xor_elim_right, thm_disjunctive_syllogism_under_impl, thm_pigraph_empty_domain, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   pst_peirce [logic] (1): thm_a12
   pst_peano_zero_not_succ [system] (1): thm_zero_not_succ
   pst_peano_succ_inj [system] (1): thm_succ_injective
@@ -110,6 +111,7 @@ with the theorem records whose check unfolds them:
   Func (3): def_relational_func, thm_pigraph_empty_domain, thm_pigraph_sub_pimodel
   Card (4): def_is_card, thm_omega_card, thm_on_card, thm_v_not_card
   True (10): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
+  False (0):
   EmptySet (0):
   V (10): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   In_Power (0):
@@ -130,6 +132,8 @@ with the theorem records whose check unfolds them:
   In_SubstVar (3): thm_reduced_var_subst_hit_and_miss, thm_reduced_var_subst_diagonal_eval, thm_reduced_var_subst_idempotent_self
 
 Declared but unused by any Derived theorem:
+  pst_funext
+  pst_proof_irrelevance
   axm_regularity
   axm_global_choice
   pst_cardof_on

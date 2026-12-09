@@ -111,8 +111,8 @@ val nbg_extra_utf8_operators : (string * string * string * string) list = [
   ("u+", declaration_page "BinUnion", "Binary union (u+)", "\\cup"),
   ("n*", declaration_page "BinInter", "Binary intersection (n*)", "\\cap"),
   ("*", "symbols/prod-type.html", "MKTD2-theory Non-Dependent Product Type (*)", "\\times"),
-  ("[", "symbols/square-brackets.html", "Left square bracket [", "["),
-  ("]", "symbols/square-brackets.html", "Right square bracket ]", "]")
+  ("[", declaration_page "DOPair", "Pair [A, B]", "["),
+  ("]", declaration_page "DOPair", "Pair [A, B]", "]")
 ];
 val utf8_operators = List.filter belongs_to_mktd2 (nbg_extra_utf8_operators @ shared_utf8_operators);
 
@@ -448,6 +448,9 @@ in
       | InL (a, b, x) => "inl(" ^ String.concatWith ", " (List.map term_to_unicode [a, b, x]) ^ ")"
       | InR (a, b, x) => "inr(" ^ String.concatWith ", " (List.map term_to_unicode [a, b, x]) ^ ")"
       | SumRec (a, b, p, l, r, v) => "sum_rec(" ^ String.concatWith ", " (List.map term_to_unicode [a, b, p, l, r, v]) ^ ")"
+      | TW (a, b) => "W(" ^ String.concatWith ", " (List.map term_to_unicode [a, b]) ^ ")"
+      | Sup (a, b, x, s) => "sup(" ^ String.concatWith ", " (List.map term_to_unicode [a, b, x, s]) ^ ")"
+      | WRec (a, b, p, e, t) => "wrec(" ^ String.concatWith ", " (List.map term_to_unicode [a, b, p, e, t]) ^ ")"
       | TTree a => "Tree(" ^ String.concatWith ", " (List.map term_to_unicode [a]) ^ ")"
       | Leaf (a, x) => "leaf(" ^ String.concatWith ", " (List.map term_to_unicode [a, x]) ^ ")"
       | Branch (a, l, r) => "branch(" ^ String.concatWith ", " (List.map term_to_unicode [a, l, r]) ^ ")"
@@ -541,6 +544,9 @@ in
       | InL (a, b, x) => "inl(" ^ String.concatWith ", " (List.map term_to_ansii [a, b, x]) ^ ")"
       | InR (a, b, x) => "inr(" ^ String.concatWith ", " (List.map term_to_ansii [a, b, x]) ^ ")"
       | SumRec (a, b, p, l, r, v) => "sum_rec(" ^ String.concatWith ", " (List.map term_to_ansii [a, b, p, l, r, v]) ^ ")"
+      | TW (a, b) => "W(" ^ String.concatWith ", " (List.map term_to_ansii [a, b]) ^ ")"
+      | Sup (a, b, x, s) => "sup(" ^ String.concatWith ", " (List.map term_to_ansii [a, b, x, s]) ^ ")"
+      | WRec (a, b, p, e, t) => "wrec(" ^ String.concatWith ", " (List.map term_to_ansii [a, b, p, e, t]) ^ ")"
       | TTree a => "Tree(" ^ String.concatWith ", " (List.map term_to_ansii [a]) ^ ")"
       | Leaf (a, x) => "leaf(" ^ String.concatWith ", " (List.map term_to_ansii [a, x]) ^ ")"
       | Branch (a, l, r) => "branch(" ^ String.concatWith ", " (List.map term_to_ansii [a, l, r]) ^ ")"

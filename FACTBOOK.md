@@ -25,7 +25,7 @@ The systems share a mathematical domain and differ in their primitive judgment.
 | | MKTD1 | MKTD2 |
 |---|---|---|
 | Primitive judgment | sequent derivability `(T, Γ ⊢ φ)` | typing `p : A` |
-| Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim` and `pst_peirce`) |
+| Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim` and `pst_peirce`); `True` and `False` are defined (`False` := Π(P:Prop). P, so ex falso `pst_false_elim` is eliminable); W-types, with `pst_funext` and `pst_proof_irrelevance` (both true in the set model) |
 | Proof objects | derivation trees `Prf` | λ-terms |
 | Trusted checker | `program/newchecker/` (`structure ThmWithPrf :> THM_KERNEL`, `Thm` abstract) | `program/dependent_typechecker.ML` + `program/dependent_eval.ML` |
 | Theorem library | `program/types/` (`foundations.ML`, `universe_definitions.ML`, `entries.ML`) | `program/verified_theorems.ML` (checked at load time) |
@@ -398,9 +398,20 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
   A missing fibre and a represented empty value are distinct cases.
 
 
+## 11a. W-types in MKTD2 (#8226)
+
+`W a b` (`TW`) is the type of well-founded trees whose nodes carry a label `x : a` and have
+children indexed by `b x`; `sup a b x s` builds a node, `wrec a b p e t` is its dependent
+recursor, with the computation rule `wrec … (sup x s) ≡ e x s (λy. wrec … (s y))`
+(`program/dependent_eval.ML`). The rules are those of foundations, `130_classes_as_types.tex`
+("Rules of W-types and M-types"), and the set model is the union of the stages W_n. Empty, Bool
+and Nat built from W are tested in `tests/sml_slices/slice_ak_mktd2_w_types.ML`. The plan (operator
+2026-12-09) is to define Nat, List and Tree by W and retire their primitive formers; their
+induction principles need `pst_funext`.
+
 ## 12. Executable bootstrap boundary
 
-The pure MKTD2 core computes using Nat/List/Sum/Tree structural recursion,
+The pure MKTD2 core computes using Nat/List/Sum/Tree/W structural recursion,
 beta/zeta/projection rules and Prop-only equality transport. ODL modules are
 checked against an empty external signature before execution. Local definitions
 are transparent to conversion and retain their checked type annotations.

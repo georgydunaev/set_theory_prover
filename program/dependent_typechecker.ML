@@ -200,6 +200,50 @@ struct
         end
 
     (* Fixed positive sums and trees live in Type, including Prop carriers. *)
+    (* [WHY] W-types (operator 2026-12-09, #8226): the rules of foundations
+       (130_classes_as_types.tex, "Rules of W-types and M-types"). The family B : A -> Type
+       is a term, so W binds nothing. Model: the least class closed under sup (MKTD1
+       def_w_type, thm_w_type_introduction / induction / inversion); for a set signature it is
+       the union of the stages W_n. *)
+    | TW (a, b) =>
+        let
+          fun level t = case t of TProp => 0 | Universe n => n
+                                | _ => raise TypeError "W: labels are not a type"
+          val la = level (sortOfIn signatureCtx ctx a)
+          val lb =
+            case eval [] (inferIn signatureCtx ctx b) of
+              Pi (_, dom, cod) =>
+                if not (conv [] dom a) then raise TypeError "W: the arity family has the wrong domain"
+                else (case cod of TProp => 0 | Universe n => n
+                                | _ => raise TypeError "W: the arity family must land in Type or Prop")
+            | _ => raise TypeError "W expects an arity family over its labels"
+        in Universe (Int.max (la, lb)) end
+    | Sup (a, b, x, s) =>
+        let
+          val wTy = TW (a, b)
+          val _ = sortOfIn signatureCtx ctx wTy
+          val _ = checkIn signatureCtx ctx x a
+          val y = fresh "branch" (freeVars a @ freeVars b @ freeVars x)
+          val _ = checkIn signatureCtx ctx s (Pi (y, App (b, x), wTy))
+        in wTy end
+    | WRec (a, b, p, e, target) =>
+        let
+          val wTy = TW (a, b)
+          val _ = sortOfIn signatureCtx ctx wTy
+          val _ = checkIn signatureCtx ctx target wTy
+          val _ = checkRecursorMotive signatureCtx ctx "WRec" "tree" wTy p
+          val used = freeVars a @ freeVars b @ freeVars p
+          val x = fresh "label" used
+          val sv = fresh "subtrees" (x :: used)
+          val y = fresh "branch" (sv :: x :: used)
+          val k = fresh "values" (y :: sv :: x :: used)
+          (* e : Pi (x : A) (s : B x -> W) (k : Pi (y : B x), P (s y)), P (sup x s) *)
+          val stepTy =
+            Pi (x, a, Pi (sv, Pi (y, App (b, Var x), wTy),
+              Pi (k, Pi (y, App (b, Var x), App (p, App (Var sv, Var y))),
+                App (p, Sup (a, b, Var x, Var sv)))))
+          val _ = checkIn signatureCtx ctx e stepTy
+        in eval [] (App (p, target)) end
     | TSum (a, b) =>
         let fun level t = case sortOfIn signatureCtx ctx t of
                   TProp => 0 | Universe n => n

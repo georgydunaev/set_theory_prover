@@ -183,6 +183,17 @@ struct
     ("pst_false_elim", Pi ("P", TProp, Pi ("_", Const "False", Var "P"))),
     ("pst_dneg_elim", Pi ("P", TProp, Pi ("_", Impl (Impl (Var "P") (Const "False")) (Const "False"), Var "P"))),
     ("pst_peirce", Pi ("P", TProp, Pi ("Q", TProp, Pi ("_", Impl (Impl (Var "P") (Var "Q")) (Var "P"), Var "P")))),
+    (* [WHY] #8226 (operator 2026-12-09): with W-types, Nat, List and Tree are definitions; their
+       induction principles need function extensionality (a node is sup(a, s) for every family
+       s) and the uniqueness of the proof of True (the unit label). Both hold in the set model:
+       Pi types are sets of functions (graphs), and Prop = {false, true}. *)
+    ("pst_funext",
+      Pi ("A", Universe 0, Pi ("B", Pi ("_", Var "A", Universe 0),
+        Pi ("f", Pi ("x", Var "A", App (Var "B", Var "x")), Pi ("g", Pi ("x", Var "A", App (Var "B", Var "x")),
+          Pi ("_", Pi ("x", Var "A", Id (App (Var "B", Var "x"), App (Var "f", Var "x"), App (Var "g", Var "x"))),
+            Id (Pi ("x", Var "A", App (Var "B", Var "x")), Var "f", Var "g"))))))),
+    ("pst_proof_irrelevance",
+      Pi ("P", TProp, Pi ("p", Var "P", Pi ("q", Var "P", Id (Var "P", Var "p", Var "q"))))),
     ("pst_empty_no_elements", Pi ("z", TClass, Pi ("_", In (Var "z") EmptySet, Const "False"))),
     ("axm_heredity", Forall "A" TClass (Forall "B" TClass (Impl (And (Subset (Var "A") (Var "B")) (IsSet (Var "B"))) (IsSet (Var "A"))))),
     ("axm_exponent", Forall "x" TClass (Impl (IsSet (Var "x")) (IsSet (Power (Var "x"))))),
@@ -5193,6 +5204,9 @@ struct
       | InL (a, b, x) => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a, b, x]
       | InR (a, b, x) => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a, b, x]
       | SumRec (a, b, p, l, r, v) => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a, b, p, l, r, v]
+      | TW (a, b) => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a, b]
+      | Sup (a, b, x, s) => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a, b, x, s]
+      | WRec (a, b, p, e, t) => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a, b, p, e, t]
       | TTree a => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a]
       | Leaf (a, x) => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a, x]
       | Branch (a, l, r) => List.foldl (fn (u, used) => axiomsUsedInTerm u used) acc [a, l, r]
@@ -5529,7 +5543,14 @@ struct
     val inlineEmpty = inlineConsts [("pst_empty_set", emptySetProof),
                                     ("pst_empty_no_elements", emptyNoElements)]
   in
+    (* [WHY] ex falso is eliminable and its justification uses no postulate, so the other
+       justifications may cite it: it is replaced by its proof before they are checked *)
+    val inlineFalseElim =
+      inlineConsts [("pst_false_elim", Lam ("P", TProp, Lam ("h", Pi ("Q", TProp, Var "Q"), App (Var "h", Var "P"))))]
     val eliminablePostulates : (string * Term) list = [
+      (* h is annotated with the definiens of False: application does not unfold definitions,
+         conversion against the declared type does *)
+      ("pst_false_elim", Lam ("P", TProp, Lam ("h", Pi ("Q", TProp, Var "Q"), App (Var "h", Var "P")))),
       ("pst_empty_no_elements", emptyNoElements),
       ("pst_empty_set", emptySetProof),
       ("pst_empty_ord", Pair (transEmpty, fromEmpty Trans)),
@@ -5550,14 +5571,16 @@ struct
   (* [WHY] #8114: every other postulate of MKTD2, classified once. Kinds:
        "logic"   - a law of classical logic (MKTD1: the propositional axioms A0-A13);
        "system"  - a law of the type Nat of MKTD2-system, not a statement about classes;
+       "type theory" - a principle of the type theory that holds in its set model (#8226);
        "theorem" - a theorem of MKTD1, assumed in MKTD2 until it is derived there; the note names
                    the MKTD1 entry that proves it, or says why the MKTD2 form differs.
      Together with mktdAxiomTable and eliminablePostulates this covers every pst_ and axm_ postulate of
      globalTheoremContext; the load-time check below refuses an unclassified one. *)
   val mktd2PostulateTable : (string * string * string) list = [
-    ("pst_false_elim", "logic", "ex falso quodlibet"),
     ("pst_dneg_elim", "logic", "double negation elimination (MKTD1 A12, excluded middle)"),
     ("pst_peirce", "logic", "Peirce's law"),
+    ("pst_funext", "type theory", "function extensionality (Type_0); holds in the set model, where a function is its graph"),
+    ("pst_proof_irrelevance", "type theory", "any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}"),
     ("pst_peano_zero_not_succ", "system", "0 is not a successor in the type Nat"),
     ("pst_peano_succ_inj", "system", "the successor of the type Nat is injective"),
     ("pst_cardof_omega", "theorem", "|omega| = omega under MKTD1 3.41 def_cardinality; the MKTD1 core proves this equality (lem_omega_card_eq); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open"),
@@ -5643,7 +5666,7 @@ struct
                       SOME (_, t) => t
                     | NONE => raise Fail ("eliminablePostulates: unknown postulate " ^ name)
          in
-           check contextWithoutEliminable prf ty
+           check contextWithoutEliminable (inlineFalseElim prf) ty
            handle TypeError msg =>
              raise Fail ("eliminablePostulates: justification of " ^ name ^ " failed: " ^ msg)
          end)

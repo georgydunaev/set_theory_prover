@@ -33,6 +33,9 @@ struct
     | InL (a, b, x) => List.concat (List.map freeVars [a, b, x])
     | InR (a, b, x) => List.concat (List.map freeVars [a, b, x])
     | SumRec (a, b, p, l, r, v) => List.concat (List.map freeVars [a, b, p, l, r, v])
+    | TW (a, b) => List.concat (List.map freeVars [a, b])
+    | Sup (a, b, x, s) => List.concat (List.map freeVars [a, b, x, s])
+    | WRec (a, b, p, e, t) => List.concat (List.map freeVars [a, b, p, e, t])
     | TTree a => List.concat (List.map freeVars [a])
     | Leaf (a, x) => List.concat (List.map freeVars [a, x])
     | Branch (a, l, r) => List.concat (List.map freeVars [a, l, r])
@@ -148,6 +151,9 @@ struct
     | InL (a, b, u) => InL ((subst x replacement a), (subst x replacement b), (subst x replacement u))
     | InR (a, b, u) => InR ((subst x replacement a), (subst x replacement b), (subst x replacement u))
     | SumRec (a, b, p, l, r, v) => SumRec ((subst x replacement a), (subst x replacement b), (subst x replacement p), (subst x replacement l), (subst x replacement r), (subst x replacement v))
+    | TW (a, b) => TW (subst x replacement a, subst x replacement b)
+    | Sup (a, b, u, s) => Sup (subst x replacement a, subst x replacement b, subst x replacement u, subst x replacement s)
+    | WRec (a, b, p, e, t) => WRec (subst x replacement a, subst x replacement b, subst x replacement p, subst x replacement e, subst x replacement t)
     | TTree a => TTree (subst x replacement a)
     | Leaf (a, u) => Leaf ((subst x replacement a), (subst x replacement u))
     | Branch (a, l, r) => Branch ((subst x replacement a), (subst x replacement l), (subst x replacement r))
@@ -202,6 +208,10 @@ struct
         SOME (App (App (App (s, x), xs), ListRec (a, p, b, s, xs)))
     | SumRec (_, _, _, l, _, InL (_, _, x)) => SOME (App (l, x))
     | SumRec (_, _, _, _, r, InR (_, _, x)) => SOME (App (r, x))
+    (* W-comp: wrec(sup(x, s)) = e x s (fn y => wrec(s y)) (foundations, rules of W-types) *)
+    | WRec (a, b, p, e, Sup (_, _, x, s)) =>
+        let val y = fresh "child" (List.concat (List.map freeVars [a, b, p, e, x, s]))
+        in SOME (App (App (App (e, x), s), Lam (y, App (b, x), WRec (a, b, p, e, App (s, Var y))))) end
     | TreeRec (_, _, l, _, Leaf (_, x)) => SOME (App (l, x))
     | TreeRec (a, p, l, b, Branch (_, x, y)) =>
         SOME (App (App (App (App (b, x), y),
@@ -274,6 +284,15 @@ struct
             | TSum (a, b) => TSum ((step a), (step b))
             | InL (a, b, x) => InL ((step a), (step b), (step x))
             | InR (a, b, x) => InR ((step a), (step b), (step x))
+            | TW (a, b) => TW (step a, step b)
+            | Sup (a, b, x, s) => Sup (step a, step b, step x, step s)
+            | WRec (a, b, p, e, t) =>
+                let val target' = step t
+                    val reduced = WRec (a, b, p, e, target')
+                in case iotaStep reduced of
+                     SOME result => step result
+                   | NONE => WRec (step a, step b, step p, step e, target')
+                end
             | TTree a => TTree (step a)
             | Leaf (a, x) => Leaf ((step a), (step x))
             | Branch (a, l, r) => Branch ((step a), (step l), (step r))
@@ -364,6 +383,9 @@ struct
         | SumRec (a, b, p, l, r, v) =>
             let val reduced = SumRec (a, b, p, l, r, h v)
             in case iotaStep reduced of SOME result => h result | NONE => reduced end
+        | WRec (a, b, p, e, t) =>
+            let val reduced = WRec (a, b, p, e, h t)
+            in case iotaStep reduced of SOME result => h result | NONE => reduced end
         | TreeRec (a, p, l, b, t) =>
             let val reduced = TreeRec (a, p, l, b, h t)
             in case iotaStep reduced of SOME result => h result | NONE => reduced end
@@ -422,6 +444,15 @@ struct
           | TSum (a, b) => TSum ((n a), (n b))
           | InL (a, b, x) => InL ((n a), (n b), (n x))
           | InR (a, b, x) => InR ((n a), (n b), (n x))
+          | TW (a, b) => TW (n a, n b)
+          | Sup (a, b, x, s) => Sup (n a, n b, n x, n s)
+          | WRec (a, b, p, e, t) =>
+              let val target' = n t
+                  val reduced = WRec (a, b, p, e, target')
+              in case iotaStep reduced of
+                   SOME result => n result
+                 | NONE => WRec (n a, n b, n p, n e, target')
+              end
           | TTree a => TTree (n a)
           | Leaf (a, x) => Leaf ((n a), (n x))
           | Branch (a, l, r) => Branch ((n a), (n l), (n r))
@@ -496,6 +527,9 @@ struct
     | (InR (a, b, x), InR (a2, b2, x2)) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a, b, x], [a2, b2, x2])
     | (SumRec (a, b, p, l, r, v), SumRec (a2, b2, p2, l2, r2, v2)) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a, b, p, l, r, v], [a2, b2, p2, l2, r2, v2])
     | (TTree a, TTree a2) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a], [a2])
+    | (TW (a, b), TW (a2, b2)) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a, b], [a2, b2])
+    | (Sup (a, b, x, s), Sup (a2, b2, x2, s2)) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a, b, x, s], [a2, b2, x2, s2])
+    | (WRec (a, b, p, e, t), WRec (a2, b2, p2, e2, t2)) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a, b, p, e, t], [a2, b2, p2, e2, t2])
     | (Leaf (a, x), Leaf (a2, x2)) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a, x], [a2, x2])
     | (Branch (a, l, r), Branch (a2, l2, r2)) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a, l, r], [a2, l2, r2])
     | (TreeRec (a, p, l, b, t), TreeRec (a2, p2, l2, b2, t2)) => ListPair.allEq (fn (u, v) => alphaEqEnv renaming u v) ([a, p, l, b, t], [a2, p2, l2, b2, t2])
@@ -699,6 +733,10 @@ struct
                        Id (TClass, Var "y", Var "z")))))),
       DefPred ("Card", 1, existsP ("K", TClass, Id (TClass, App (Const "CardOf", Var "K"), v 1))),
       DefPred ("True", 0, Pi ("P", TProp, Pi ("_", Var "P", Var "P"))),
+      (* [WHY] Operator 2026-12-09 ("define some types"): False is the proposition that implies
+         every proposition, as True is defined above; ex falso (pst_false_elim) is then the
+         eliminable postulate fn P h => h P. *)
+      DefPred ("False", 0, Pi ("P", TProp, Var "P")),
       (* [WHY] The empty class and the universal class are the comprehensions {x | False} and
          {x | True} (as in NBGCompiler), so membership in them is the Kappa definition. *)
       DefClass ("EmptySet", App (Const "Kappa", Lam ("x", TClass, Const "False"))),
@@ -856,6 +894,9 @@ struct
     | InL (a, b, x) => List.concat (List.map constsOf [a, b, x])
     | InR (a, b, x) => List.concat (List.map constsOf [a, b, x])
     | SumRec (a, b, p, l, r, v) => List.concat (List.map constsOf [a, b, p, l, r, v])
+    | TW (a, b) => List.concat (List.map constsOf [a, b])
+    | Sup (a, b, x, s) => List.concat (List.map constsOf [a, b, x, s])
+    | WRec (a, b, p, e, t) => List.concat (List.map constsOf [a, b, p, e, t])
     | TTree a => List.concat (List.map constsOf [a])
     | Leaf (a, x) => List.concat (List.map constsOf [a, x])
     | Branch (a, l, r) => List.concat (List.map constsOf [a, l, r])
@@ -977,6 +1018,9 @@ struct
     | InL (a, b, x) => InL ((unfoldDefs a), (unfoldDefs b), (unfoldDefs x))
     | InR (a, b, x) => InR ((unfoldDefs a), (unfoldDefs b), (unfoldDefs x))
     | SumRec (a, b, p, l, r, v) => SumRec ((unfoldDefs a), (unfoldDefs b), (unfoldDefs p), (unfoldDefs l), (unfoldDefs r), (unfoldDefs v))
+    | TW (a, b) => TW (unfoldDefs a, unfoldDefs b)
+    | Sup (a, b, x, s) => Sup (unfoldDefs a, unfoldDefs b, unfoldDefs x, unfoldDefs s)
+    | WRec (a, b, p, e, t) => WRec (unfoldDefs a, unfoldDefs b, unfoldDefs p, unfoldDefs e, unfoldDefs t)
     | TTree a => TTree (unfoldDefs a)
     | Leaf (a, x) => Leaf ((unfoldDefs a), (unfoldDefs x))
     | Branch (a, l, r) => Branch ((unfoldDefs a), (unfoldDefs l), (unfoldDefs r))
@@ -1013,6 +1057,7 @@ struct
           case t of
             App (f, x) => App (expose f, expose x)
           | SumRec (a, b, p, l, r, v) => SumRec (a, b, p, l, r, expose v)
+          | WRec (a, b, p, e, t) => WRec (a, b, p, e, expose t)
           | TreeRec (a, p, l, b, t) => TreeRec (a, p, l, b, expose t)
           | ListRec (a, p, b, s, t) => ListRec (a, p, b, s, expose t)
           | Fst x => Fst (expose x)
@@ -1040,6 +1085,9 @@ struct
             | (InR (a, b, x), InR (a2, b2, x2)) => both [a, b, x] [a2, b2, x2]
             | (SumRec (a, b, p, l, r, v), SumRec (a2, b2, p2, l2, r2, v2)) => both [a, b, p, l, r, v] [a2, b2, p2, l2, r2, v2]
             | (TTree a, TTree a2) => both [a] [a2]
+            | (TW (a, b), TW (a2, b2)) => both [a, b] [a2, b2]
+            | (Sup (a, b, x, s), Sup (a2, b2, x2, s2)) => both [a, b, x, s] [a2, b2, x2, s2]
+            | (WRec (a, b, p, e, t), WRec (a2, b2, p2, e2, t2)) => both [a, b, p, e, t] [a2, b2, p2, e2, t2]
             | (Leaf (a, x), Leaf (a2, x2)) => both [a, x] [a2, x2]
             | (Branch (a, l, r), Branch (a2, l2, r2)) => both [a, l, r] [a2, l2, r2]
             | (TreeRec (a, p, l, b, t), TreeRec (a2, p2, l2, b2, t2)) => both [a, p, l, b, t] [a2, p2, l2, b2, t2]

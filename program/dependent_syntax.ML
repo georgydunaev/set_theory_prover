@@ -32,6 +32,11 @@ struct
     | Branch of Term * Term * Term
     | TreeRec of Term * Term * Term * Term * Term
       (* tree_rec A P leafCase branchCase tree; branch case receives l,r,IHl,IHr *)
+    (* W-types (operator 2026-12-09, #8226; foundations, rules of W-types): W A B with the
+       family B : A -> Type given as a term; sup A B a s; wrec A B P e t *)
+    | TW of Term * Term
+    | Sup of Term * Term * Term * Term
+    | WRec of Term * Term * Term * Term * Term
     | TList of Term
     | Nil of Term
     | Cons of Term * Term * Term
@@ -78,6 +83,9 @@ struct
     | TTree a => "(Tree " ^ termToString a ^ ")"
     | Leaf (a, x) => "(leaf " ^ termToString a ^ " " ^ termToString x ^ ")"
     | Branch (a, l, r) => "(branch " ^ String.concatWith " " (List.map termToString [a, l, r]) ^ ")"
+    | TW (a, b) => "(W " ^ termToString a ^ " " ^ termToString b ^ ")"
+    | Sup (a, b, x, s) => "(sup " ^ String.concatWith " " (List.map termToString [a, b, x, s]) ^ ")"
+    | WRec (a, b, p, e, t) => "(wrec " ^ String.concatWith " " (List.map termToString [a, b, p, e, t]) ^ ")"
     | TreeRec (a, p, l, b, t) => "(tree_rec " ^ String.concatWith " " (List.map termToString [a, p, l, b, t]) ^ ")"
     | TList a => "(List " ^ termToString a ^ ")"
     | Nil a => "(nil " ^ termToString a ^ ")"
