@@ -3701,6 +3701,10 @@ val (
      th_step1b_succ_in_u,
      th_step1c_kappa_limit)
   end;
+val thm_emptyset_subclass_all = Thm.name_theorem "thm_empty_set_is_subclass" thm_emptyset_subclass_all;  (* #8220: cited by name *)
+val thm_on_is_ordinal = Thm.name_theorem "thm_ordinals_is_ordinal" thm_on_is_ordinal;  (* #8220: cited by name *)
+val thm_step1c_kappa_is_limit_ord = Thm.name_theorem "thm_universe_inter_on_is_limit_ordinal" thm_step1c_kappa_is_limit_ord;  (* #8220: cited by name *)
+val thm_step0_universe_inter_on_is_ordinal = Thm.name_theorem "thm_universe_inter_on_is_ordinal" thm_step0_universe_inter_on_is_ordinal;  (* #8220: cited by name *)
 
 (* -------------------------------------------------------------------------- *)
 (* 7. Conservative KernelDefinitions for IndexedUnionClosed,                  *)
@@ -4923,6 +4927,10 @@ val (
      th_universe_eq_v_inter_on,
      th_universe_eq_canonical_v_inter_on)
   end;
+val thm_universe_eq_canonical_v_inter_on = Thm.name_theorem "thm_universe_eq_von_neumann_stage_inter_on" thm_universe_eq_canonical_v_inter_on;  (* #8220: cited by name *)
+val thm_step3_u_sub_v_kappa = Thm.name_theorem "thm_universe_sub_von_neumann_stage" thm_step3_u_sub_v_kappa;  (* #8220: cited by name *)
+val thm_step1a_union_closed_from_indexed_union = Thm.name_theorem "thm_universe_union_closed_from_indexed_union" thm_step1a_union_closed_from_indexed_union;  (* #8220: cited by name *)
+val thm_step2_v_kappa_sub_u = Thm.name_theorem "thm_von_neumann_stage_sub_universe" thm_step2_v_kappa_sub_u;  (* #8220: cited by name *)
 
 val all_universe_v_kappa_theorems : (string * Thm) list = [
   ("thm_not_in_emptyset", thm_not_in_emptyset),
@@ -6626,6 +6634,10 @@ val (
      th_von_neumann_step_g_empty,
      th_vn_hierarchy_combined)
   end;
+val thm_transfinite_approx_coherence = Thm.name_theorem "thm_transfinite_approx_coherence" thm_transfinite_approx_coherence;  (* #8220: cited by name *)
+val thm_transfinite_recursion_equation = Thm.name_theorem "thm_transfinite_recursion_equation" thm_transfinite_recursion_equation;  (* #8220: cited by name *)
+val thm_transfinite_recursion_uniqueness = Thm.name_theorem "thm_transfinite_recursion_uniqueness" thm_transfinite_recursion_uniqueness;  (* #8220: cited by name *)
+val thm_von_neumann_hierarchy_by_recursion = Thm.name_theorem "thm_von_neumann_hierarchy_by_transfinite_recursion" thm_von_neumann_hierarchy_by_recursion;  (* #8220: cited by name *)
 
 val all_transfinite_recursion_theorems : (string * Thm) list = [
   ("def_domain_restriction_instance", def_domain_restriction_instance),
@@ -7024,6 +7036,7 @@ val (
      th_inj_to_cf_and_fam,
      th_uinter_sub_bininter)
   end;
+val thm_reduced_var_subst_laws = Thm.name_theorem "thm_reduced_var_subst_laws" thm_reduced_var_subst_laws;  (* #8220: cited by name *)
 
 val _ =
   List.app
@@ -8967,6 +8980,20 @@ val (
      th_On_proper,
      th_V_proper)
   end;
+val thm_3_77_dunaev_pr1_sub = Thm.name_theorem "thm_dunaev_first_projection" thm_3_77_dunaev_pr1_sub;  (* #8220: cited by name *)
+val thm_3_78_dunaev_pr2_sub = Thm.name_theorem "thm_dunaev_second_projection" thm_3_78_dunaev_pr2_sub;  (* #8220: cited by name *)
+val thm_3_37_family_eval_when_defined = Thm.name_theorem "thm_family_evaluation" thm_3_37_family_eval_when_defined;  (* #8220: cited by name *)
+val thm_3_11_intensionality = Thm.name_theorem "thm_intensionality" thm_3_11_intensionality;  (* #8220: cited by name *)
+val thm_3_63_omega_in_on = Thm.name_theorem "thm_omega_in_ordinals" thm_3_63_omega_in_on;  (* #8220: cited by name *)
+val thm_3_59_omega_inductive = Thm.name_theorem "thm_omega_inductive" thm_3_59_omega_inductive;  (* #8220: cited by name *)
+val thm_3_62_omega_ordinal = Thm.name_theorem "thm_omega_ordinal" thm_3_62_omega_ordinal;  (* #8220: cited by name *)
+val thm_3_61_omega_transitive = Thm.name_theorem "thm_omega_transitive" thm_3_61_omega_transitive;  (* #8220: cited by name *)
+val thm_3_66_on_card_sub_on = Thm.name_theorem "thm_ordinals_cardinal" thm_3_66_on_card_sub_on;  (* #8220: cited by name *)
+val thm_3_60_on_inductive = Thm.name_theorem "thm_ordinals_inductive" thm_3_60_on_inductive;  (* #8220: cited by name *)
+val thm_3_39_pi_predicate_model = Thm.name_theorem "thm_pi_predicate_model" thm_3_39_pi_predicate_model;  (* #8220: cited by name *)
+val thm_3_71_transitive_class_induction = Thm.name_theorem "thm_transitive_class_induction" thm_3_71_transitive_class_induction;  (* #8220: cited by name *)
+val thm_3_58_v_inductive = Thm.name_theorem "thm_universal_class_inductive" thm_3_58_v_inductive;  (* #8220: cited by name *)
+val thm_3_67_v_not_cardinal = Thm.name_theorem "thm_universal_class_not_cardinal" thm_3_67_v_not_cardinal;  (* #8220: cited by name *)
 
 val _ =
   List.app

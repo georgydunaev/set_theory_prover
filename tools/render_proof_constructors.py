@@ -109,7 +109,8 @@ def library_examples(proofs):
             if not name or (name[0] in best and len(conclusion) >= len(best[name[0]].conclusion)):
                 continue
             premises = []
-            for target, anchor in re.findall(r'href="([^"#]*)#(step-\d+)"', refs):
+            # A premise cited by name links to the conclusion (last step) of its own page.
+            for target, anchor in re.findall(r'href="([^"#]*)#(step-\d+|conclusion)"', refs):
                 premises.append((target or page.name, anchor))
             best[name[0]] = Example(page.name, step, conclusion, premises)
 
@@ -119,14 +120,18 @@ def library_examples(proofs):
             needed[page].add(step)
     statements = {}
     for page, steps in needed.items():
-        for step, _, _, conclusion in ROW.findall((proofs / page).read_text()):
+        rows = ROW.findall((proofs / page).read_text())
+        for step, _, _, conclusion in rows:
             if step in steps:
                 statements[page, step] = conclusion
+        if "conclusion" in steps and rows:
+            statements[page, "conclusion"] = rows[-1][3]
     return best, statements
 
 
 def step_link(page, step):
-    label = page.removesuffix("_derivation.html") + ", step " + step.removeprefix("step-")
+    name = page.removesuffix("_derivation.html")
+    label = name if step == "conclusion" else name + ", step " + step.removeprefix("step-")
     return f'<a href="{page}#{step}">{escape(label)}</a>'
 
 
@@ -189,7 +194,7 @@ def render(directory):
             continue  # Its two worked examples come directly from write_outline.
         stem = name[1:-4]
         body = f'<p><code>{name}</code> · <a href="{INDEX}">All proof constructors</a></p>'
-        schema_html = escape(schema) if stem in {"KernelDef", "BinderDef"} else notation.formula(schema, stem)
+        schema_html = escape(schema) if stem in {"KernelDef", "BinderDef", "Thm"} else notation.formula(schema, stem)
         body += f"<p>{notation.inline(reading, stem)}</p><h2>Rule</h2><pre>{schema_html}</pre>"
         if name in examples:
             example = examples[name]

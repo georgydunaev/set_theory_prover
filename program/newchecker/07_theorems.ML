@@ -55,6 +55,12 @@ sig
   val rule_extension : Prf -> string option
   val extensions_used : Prf -> string list
   val prev_proofs : Prf -> Prf list
+  (* #8220 named theorems: name_theorem nm th enters th under nm and returns the same statement proved
+     by the citation PThm_prf nm; named_theorem nm is the theorem with its own proof; named_theorems lists
+     the names in the order they were entered. *)
+  val name_theorem : string -> Thm -> Thm
+  val named_theorem : string -> Thm
+  val named_theorems : unit -> string list
   val linearize : int -> Prf -> (int * Prf) list
   val prf_node_count : Prf -> int
   val prf_tree_summary : int -> Prf -> string
@@ -369,6 +375,39 @@ struct
   fun ZetaClassAx a t x z : Thm = (ZetaClassAx_Stmt_Expression a t x z, ZetaClassAx_prf a t x z);
 
 
+  (* [WHY] #8220 (operator 2026-12-09): a proof term is a tree, so a theorem used n times is
+     copied n times, and the copies multiply at every level of the library (13.9 million tree
+     nodes for about 16 thousand distinct sequents in 3.92-3.98).  A named theorem is entered
+     once with its checked statement and proof; PThm_prf nm concludes exactly that statement.
+     Soundness: replacing every citation by the stored proof gives an ordinary proof of the same
+     statement (no cycles: a name can only cite names entered before it).  The footprints
+     (axioms, definitions, extensions, the InT condition) are those of the stored proof, computed
+     once per name; nothing a citation stands for is hidden. *)
+  type named_entry = {stmt : Stmt.Expression, proof : Prf,
+                      axioms : string list option ref, defs : string list option ref,
+                      exts : string list option ref, in_t : bool ref}
+  val named_table : (string * named_entry) list ref = ref []
+  fun named_entry (nm : string) : named_entry =
+    case List.find (fn (n, _) => n = nm) (!named_table) of
+        SOME (_, e) => e
+      | NONE => raise (excErr ("PThm_prf: no theorem is named " ^ nm))
+  fun name_theorem (nm : string) ((st, pr) : Thm) : Thm =
+    ((case List.find (fn (n, _) => n = nm) (!named_table) of
+          SOME (_, e) =>
+            if #stmt e = st then ()
+            else raise (excErr ("Thm.name_theorem: " ^ nm ^ " already names another statement"))
+        | NONE =>
+            named_table := (nm, {stmt = st, proof = pr, axioms = ref NONE, defs = ref NONE,
+                                 exts = ref NONE, in_t = ref false}) :: !named_table);
+     (st, Prf_id (PThm_prf nm)))
+  fun named_theorem (nm : string) : Thm = let val e = named_entry nm in (#stmt e, #proof e) end
+  fun named_theorems () : string list = List.rev (List.map #1 (!named_table))
+  (* the footprint of a citation: computed from the stored proof on first use *)
+  fun cached (cell : 'a option ref) (compute : unit -> 'a) : 'a =
+    case !cell of
+        SOME v => v
+      | NONE => let val v = compute () in cell := SOME v; v end
+
   (* [WHY] prev_proofs is defined before derive because InT_guard needs it. It matches
      every constructor of Prf_p without a wildcard, so a new constructor that carries a subproof
      cannot be skipped silently (the compiler reports the missing case). *)
@@ -432,6 +471,7 @@ struct
   | PCardLessOrderAx_prf _ => []
   | PPairSetAx_prf _ => []
   | POmegaSetAx_prf => []
+  | PThm_prf _ => []
   | PIfTrueAx_prf _ => []
   | PIfFalseAx_prf _ => []
   | PIfDef_prf _ => []
@@ -517,6 +557,9 @@ struct
      | PBinderDef_prf _ => ()
      | PEpsChoiceAx_prf _ => ()
      | POmegaSetAx_prf => ()
+     | PThm_prf nm =>
+         let val e = named_entry nm
+         in if !(#in_t e) then () else (InT_guard (#proof e); #in_t e := true) end
      | PVUniverseAx_prf => ()
      | PTarskiAx_prf => ()
      | PUnionSetAx_prf => ()
@@ -594,6 +637,7 @@ struct
      | PBinderDef_prf _ => NONE
      | PIfDef_prf _ => NONE
      | POmegaSetAx_prf => NONE
+     | PThm_prf _ => NONE  (* extensions_used reads the stored proof *)
      | PVUniverseAx_prf => NONE
      | PTarskiAx_prf => NONE
      | PUnionSetAx_prf => NONE
@@ -601,8 +645,11 @@ struct
   fun extensions_used (pp : Prf) : string list =
     let
       fun add (e, acc) = if List.exists (fn x => x = e) acc then acc else acc @ [e]
-      fun go (q, acc) =
-        List.foldl go (case rule_extension q of SOME e => add (e, acc) | NONE => acc) (prev_proofs q)
+      fun go (q as Prf_id (PThm_prf nm), acc) =
+            let val e = named_entry nm
+            in List.foldl add acc (cached (#exts e) (fn () => extensions_used (#proof e))) end
+        | go (q, acc) =
+            List.foldl go (case rule_extension q of SOME e => add (e, acc) | NONE => acc) (prev_proofs q)
     in
       go (pp, [])
     end;
@@ -689,6 +736,7 @@ struct
     | PCardLessOrderAx_prf (A,B) => CardLessOrderAx_Stmt_Expression A B
     | PPairSetAx_prf (A,B) => PairSetAx_Stmt_Expression A B
     | POmegaSetAx_prf => OmegaSetAx_Stmt_Expression ()
+    | PThm_prf nm => #stmt (named_entry nm)
     | PIfTrueAx_prf (phi, A, B) => IfTrueAx_Stmt_Expression phi A B
     | PIfFalseAx_prf (phi, A, B) => IfFalseAx_Stmt_Expression phi A B
     | PIfDef_prf (phi, A, B, z) => IfDef_Stmt_Expression phi A B z
@@ -774,6 +822,7 @@ struct
     | PCardLessOrderAx_prf (A,B) => CardLessOrderAx A B
     | PPairSetAx_prf (A,B) => PairSetAx A B
     | POmegaSetAx_prf => OmegaSetAx ()
+    | PThm_prf nm => (#stmt (named_entry nm), Prf_id (PThm_prf nm))
     | PIfTrueAx_prf (phi, A, B) => IfTrueAx phi A B
     | PIfFalseAx_prf (phi, A, B) => IfFalseAx phi A B
     | PIfDef_prf (phi, A, B, z) => IfDef phi A B z
@@ -1038,6 +1087,7 @@ struct
   | PCardLessOrderAx_prf (A, B) => (CardLessOrderAx A B, [])
   | PPairSetAx_prf (A, B) => (PairSetAx A B, [])
   | POmegaSetAx_prf => (OmegaSetAx (), [])
+  | PThm_prf nm => ((#stmt (named_entry nm), Prf_id (PThm_prf nm)), [])
   | PIfTrueAx_prf (phi, A, B) => (IfTrueAx phi A B, [])
   | PIfFalseAx_prf (phi, A, B) => (IfFalseAx phi A B, [])
   | PIfDef_prf (phi, A, B, z) => (IfDef phi A B z, [])
@@ -1108,6 +1158,7 @@ struct
       | PCardLessOrderAx_prf _ => true
       | PPairSetAx_prf _ => true
       | POmegaSetAx_prf => true
+      | PThm_prf nm => (named_entry nm; true)
       | PIfTrueAx_prf (phi, A, B) =>
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 A
           andalso KernelDefinitions.is_object_level_class0 B
@@ -1215,6 +1266,7 @@ struct
       | PCardLessOrderAx_prf _ => ["CardLessOrderAx"]
       | PPairSetAx_prf _ => ["PairSetAx"]
       | POmegaSetAx_prf => ["axm_omega_is_set"]
+      | PThm_prf nm => let val e = named_entry nm in cached (#axioms e) (fn () => axioms_used (#proof e)) end
       | PIfTrueAx_prf _ => ["axm_if_true"]
       | PIfFalseAx_prf _ => ["axm_if_false"]
       | PIfDef_prf _ => []
@@ -1254,6 +1306,7 @@ struct
   fun defs_used (Prf_id p : Prf) : string list =
     case p of
         PKernelDef_prf (nm, _) => [nm]
+      | PThm_prf nm => let val e = named_entry nm in cached (#defs e) (fn () => defs_used (#proof e)) end
       | PBinderDef_prf (nm, _, _, _) => [nm]
       | PIffDef_prf _ => ["def_iff"]
       | PCardLessOrderAx_prf _ => ["def_card_less"]
@@ -1364,6 +1417,7 @@ struct
             | PCardLessOrderAx_prf _ => leaf "PCardLessOrderAx_prf"
             | PPairSetAx_prf _ => leaf "PPairSetAx_prf"
             | POmegaSetAx_prf => leaf "POmegaSetAx_prf"
+            | PThm_prf nm => leaf ("PThm_prf (\"" ^ nm ^ "\")")
             | PIfTrueAx_prf _ => leaf "PIfTrueAx_prf"
             | PIfFalseAx_prf _ => leaf "PIfFalseAx_prf"
             | PIfDef_prf _ => leaf "PIfDef_prf"

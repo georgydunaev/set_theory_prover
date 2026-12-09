@@ -316,6 +316,10 @@ datatype
   | PUnionSetAx_prf  (* 3.100 axm_union: the union of a set is a set; derivable (Levy), see 06_definitions.ML *)
   | PBinderDef_prf of string * 'VARIABLE * 'Truth_EXPRESSION * 'VARIABLE list  (* rule BinderDef: the definition of a binder symbol, instantiated at variable x, body phi and auxiliary variables *)
   | PEpsChoiceAx_prf of 'Truth_Expression_LBound  (* 3.119 axm_global_choice: (exists set x, phi) --> eps x.phi in {x | phi} *)
+  (* #8220 (operator 2026-12-09): a theorem already checked by the kernel, cited by its name.
+     Only Thm.name_theorem (07_theorems.ML) enters a name, together with the checked statement and its
+     proof; the citation concludes exactly that statement. *)
+  | PThm_prf of string
 ;
 
 

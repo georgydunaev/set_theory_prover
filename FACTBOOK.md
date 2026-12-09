@@ -184,6 +184,15 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   class comprehension. The exact built-in `def_omega` formula is a trusted exception.
   These syntactic checks are not a general conservativity proof.
   The explicitly unchecked GeneralDef schemata above remain a separate mechanism.
+- **Named theorems** (#8220, operator 2026-12-09). `Thm.name_theorem nm th` enters a theorem the
+  kernel has already checked into a table inside `ThmWithPrf`, with its statement and proof,
+  and returns the same statement proved by the citation `PThm_prf nm`. A citation concludes
+  exactly the stored statement; its axioms, definitions, extensions and the `InT` condition are
+  those of the stored proof (computed once per name). A name may be entered again only for the
+  same statement, and can cite only names entered before it, so replacing each citation by
+  its stored proof gives an ordinary proof: citations are abbreviations, not new rules. They
+  keep proof terms from copying a reused proof at every use. Library lemmas are named when
+  `DefGen.verify` checks them.
 - **Predefined symbols.** A symbol mentioned by a primitive axiom (`set`, `⊆`, `=`, `𝒫`, `V`, `∅`,
   `ω`, `{a, b}`, `⋃`, `|·|`, `≺`, `class-universe`, `universe`) is predefined by the kernel, together with every
   definition its definition uses (TKT-8105). These definitions are registered in

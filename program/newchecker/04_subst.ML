@@ -300,6 +300,7 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PVUniverseAx_prf => false
     | PTarskiAx_prf => false
     | PUnionSetAx_prf => false
+    | PThm_prf _ => false  (* a citation contains no expression *)
     | PSigmaAx_prf (phi, t, _) => (Truth.Expression.isFree ifz phi) orelse (Class.Expression.isFree ifz t)
     | PSigmaClassAx_prf (a, t, _) => (Class.Expression.isFree ifz a) orelse (Class.Expression.isFree ifz t)
     | PZetaAx_prf (phi, t, _) => (Truth.Expression.isFree ifz phi) orelse (Class.Expression.isFree ifz t)

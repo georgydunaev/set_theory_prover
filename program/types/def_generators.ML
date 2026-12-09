@@ -198,7 +198,9 @@ struct
     fun lemmas () : (string * Thm) list = List.rev (!checked_lemmas)
 
     (* Re-derive th's proof through the 3-pass pipeline and the slow checker and
-       demand the same statement back; record it in checked_lemmas. *)
+       demand the same statement back; record it in checked_lemmas.  [WHY] #8220: the result is
+       the named theorem (Thm.name_theorem), so a proof that uses the lemma cites it by name
+       instead of copying its proof; checked_lemmas keeps the lemma with its own proof. *)
     fun verify (label: string) (th: Thm) : Thm =
       let
         val (th_pipe, _) = Thm.checkPipeline (Thm.prf th)
@@ -206,7 +208,7 @@ struct
       in
         if Thm.Stmt_Expression th_pipe = Thm.Stmt_Expression th
            andalso Thm.Stmt_Expression th_slow = Thm.Stmt_Expression th
-        then (checked_lemmas := (label, th) :: !checked_lemmas; th)
+        then (checked_lemmas := (label, th) :: !checked_lemmas; Thm.name_theorem label th)
         else raise DefGenError ("verify " ^ label ^ ": checker returned a different statement")
       end
   end

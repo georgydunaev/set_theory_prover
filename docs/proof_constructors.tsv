@@ -41,6 +41,7 @@ EpsIndAx	Membership induction	𝒫(K) ⊆ K → V ⊆ K	If `K` contains every me
 PowSetAx	Power set	Set(A) → Set(𝒫(A))	Use closure of sets under the power-set operation.
 IffDef	Definition of equivalence	(A ↔ B) is equivalent to (A → B) ∧ (B → A)	Expand a biconditional into its two directions or combine those directions into a biconditional.
 KernelDef	Instantiate a registered definition	Look up the defining statement by name and instantiate its parameters.	The name printed after the constructor selects the definition. Its assumption status depends on the named entry.
+Thm	Cite a named theorem	Look up the statement checked under the name.	The name printed after the constructor selects a theorem the kernel checked earlier (Thm.name_theorem). The citation concludes exactly its statement, and its axioms, definitions and assumptions are those of the named proof.
 BinderDef	Instantiate a binder definition	Instantiate the named binder schema at its variable, body and auxiliary variables.	Use the defining statement of a registered binding operator with the variables chosen for this occurrence.
 LeftInSoundAx	Substitute equal containers	X = Y → ∀Z (Z ∈ X ↔ Z ∈ Y)	Replace the class on the right of a membership sign by an equal class.
 RightInSoundAx	Substitute equal elements	X = Y → ∀W (X ∈ W ↔ Y ∈ W)	Replace the class on the left of a membership sign by an equal class.

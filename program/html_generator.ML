@@ -3234,7 +3234,10 @@ fun outline_rows () =
     val entry_stmts =
       List.mapPartial (fn (n, _) => Option.map Thm.Stmt_Expression (EntryProofs.witness n)) entry_registry
     fun isEntry (th: Thm) = List.exists (fn st => st = Thm.Stmt_Expression th) entry_stmts
-    val lems = List.filter (fn (_, th) => not (isEntry th)) (DefGen.lemmas ())
+    (* [WHY] #8220: a lemma verified twice is recorded the second time as the citation of its
+       own name; its pages show the lemma with its own proof *)
+    val lems = List.filter (fn (_, th) => not (isEntry th))
+                 (List.map (fn (l, th) => (l, EntryProofs.own_proof th)) (DefGen.lemmas ()))
     (* [WHY] Operator 2026-12-05: a library lemma is named lem_<lowercase snake_case>, and each
        name names one lemma. All violations are reported at once. *)
     fun good_name l =
@@ -3408,7 +3411,7 @@ fun write_outline () : int =
             | NONE => let val whole = plain (fn () => Stmt.Expression.dStr dStr_init st)
                       in (whole, fn () => html_escape whole) end
         fun reference ({page=target, line=0, ...}: derivation_step) =
-              htAA [htAttr "href" target]
+              htAA [htAttr "href" (target ^ "#conclusion")]
                 (String.substring (target, 0, String.size target - String.size "_derivation.html"))
           | reference ({page=target, line, ...}: derivation_step) =
           let val n = Int.toString line
@@ -3421,12 +3424,27 @@ fun write_outline () : int =
           let val nd = node_of p
               val is_root = !at_root
               val _ = at_root := false
-          in case !(#step nd) of
+          in case (if is_root then NONE else !(#step nd)) of
+              (* [WHY] the root of a page is always derived here: the node may be memoised as
+                 a citation from another page that names this result *)
               SOME step => step
             | NONE =>
+              if is_root then let val conclusion = #statement nd
+                                  val (key, show) = render conclusion
+                              in visit_new p nd conclusion key show end
+              else
               let val conclusion = #statement nd
                   val (key, show) = render conclusion
-                  val cited = if is_root then NONE else HashArray.sub (named, key)
+                  (* [WHY] #8220: a kernel citation PThm_prf nm is shown as a link to the
+                     derivation of nm, like a sequent that states a named result *)
+                  val cited = case p of
+                                  (* the page of the result with this statement: a lemma
+                                     label that names an index entry has the entry's page *)
+                                  Prf_id (PThm_prf nm) =>
+                                    (case HashArray.sub (named, key) of
+                                         SOME page_name => SOME page_name
+                                       | NONE => SOME nm)
+                                | _ => if is_root then NONE else HashArray.sub (named, key)
               in case (cited, HashArray.sub (printed, key)) of
                   (SOME other, _) =>
                     if other = name then visit_new p nd conclusion key show
@@ -3476,7 +3494,9 @@ fun write_outline () : int =
           htP (htStrong "Contexts" ^ " &mdash; a line " ^ htCode ("(&hellip;, " ^ sGamma ^ htSub "n" ^ html_escape sDerives ^ "&hellip;)") ^
                " has the context " ^ sGamma ^ htSub "n" ^ " listed here.") ^
           htUl (String.concat (List.rev (!contexts)))
-        val body = evidence ^ htP ("Conclusion at step " ^ reference root ^ ". Premise numbers link to the inferences used; a sequent that occurs again links to its first derivation, and the statement of another named result links to that result.") ^
+        (* [WHY] a citation of this result links to #conclusion (its last step);
+           tools/render_proof_constructors.py reads it the same way *)
+        val body = evidence ^ htPA [htAttr "id" "conclusion"] ("Conclusion at step " ^ reference root ^ ". Premise numbers link to the inferences used; a sequent that occurs again links to its first derivation, and the statement of another named result links to that result.") ^
                    context_list ^ htOl (String.concat (List.rev (!lines)))
       in write_both ("proofs/" ^ page) (header ^ body ^ html_footer_sub) end
     fun index_proof (_, "Thm", name, _, _) =

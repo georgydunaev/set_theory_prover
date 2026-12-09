@@ -212,9 +212,16 @@ struct
     then SOME (Thm.KernelDefByName ename (KernelDefinitions.lookup_vars ename))
     else NONE
 
+  (* [WHY] #8220: a witness checked by DefGen.verify is the citation PThm_prf of its name; the
+     entry shows the theorem with its own proof (the same statement). *)
+  fun own_proof (th: Thm) : Thm =
+    case Thm.prf th of
+        Prf_id (PThm_prf nm) => Thm.named_theorem nm
+      | _ => th
+
   fun raw_witness (ename: string) : Thm option =
     case theorem_witness ename of
-        SOME th => SOME th
+        SOME th => SOME (own_proof th)
       | NONE =>
           (case axiom_witness ename of
                SOME th => SOME th

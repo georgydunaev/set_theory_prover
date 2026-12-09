@@ -76,5 +76,8 @@ in
     in
       allI vx (allI vy (allI vX (allI vY (andI c1 c2))))
     end
+  (* #8220: cited by name *)
+  val thm_simple = Thm.name_theorem "thm_simple_conditional" thm_simple
+  val thm_dependent = Thm.name_theorem "thm_dependent_conditional" thm_dependent
 end
 end;

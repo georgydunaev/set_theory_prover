@@ -14,6 +14,8 @@
 #  2c. negative test: a formula bound as a Prf must be a type error
 #  2d. negative test: the retired proof constructors PCheat_prf, PS1_prf, PHenkin_prf (D9) do not exist
 #  2b. negative test: new_general_definition with body FBot outside the kernel allowlist
+#  2e. named theorems (#8220): a citation derives the stored statement and footprint; an unknown
+#      name and a second statement under a taken name are rejected
 #   3. MKTD2 chain loads: all theorem records, context well-formedness, eliminable postulates,
 #      nbg_compiler, variant_bridge
 #   3b. MKTD2 assistant (higher_order_assistant.ML): .nbg programs, bridge, TProp cross-check
@@ -122,6 +124,27 @@ val _ = (KernelDefinitions.new_general_definition
 EOF2
 (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/gdef.ML" </dev/null > "${TMP}/gdef.log" 2>&1)
 if grep -q "GDEF_REJECTED.*allowlist" "${TMP}/gdef.log"; then ok; else bad "${TMP}/gdef.log"; fi
+
+# 2e. #8220 named theorems
+step "2e. named theorems: citation, footprint, unknown and taken names"
+cp "${TMP}/k07.ML" "${TMP}/named.ML"
+cat >> "${TMP}/named.ML" <<'EOF2'
+val verum = Thm.A13 (Ctx_EQuote (XCtx []));
+val cited = Thm.name_theorem "gate_verum" verum;
+val _ = if Thm.derive (Thm.prf cited) = Thm.Stmt_Expression verum
+        then print "NAMED_DERIVE_OK\n" else print "NAMED_DERIVE_WRONG\n";
+val _ = if Thm.axioms_used (Thm.prf cited) = ["axm_prop_verum"]
+        then print "NAMED_FOOTPRINT_OK\n" else print "NAMED_FOOTPRINT_WRONG\n";
+val _ = (Thm.name_theorem "gate_verum" verum; print "NAMED_SAME_OK\n");
+val _ = (Thm.check (Prf_id (PThm_prf "gate_no_such_name")); print "NAMED_UNKNOWN_ACCEPTED\n")
+        handle _ => print "NAMED_UNKNOWN_REJECTED\n";
+val _ = (Thm.name_theorem "gate_verum" (Thm.A0 GlobVar.vx); print "NAMED_TAKEN_ACCEPTED\n")
+        handle _ => print "NAMED_TAKEN_REJECTED\n";
+EOF2
+(cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/named.ML" </dev/null > "${TMP}/named.log" 2>&1)
+if grep -q "NAMED_DERIVE_OK" "${TMP}/named.log" && grep -q "NAMED_FOOTPRINT_OK" "${TMP}/named.log" \
+   && grep -q "NAMED_SAME_OK" "${TMP}/named.log" && grep -q "NAMED_UNKNOWN_REJECTED" "${TMP}/named.log" \
+   && grep -q "NAMED_TAKEN_REJECTED" "${TMP}/named.log"; then ok; else bad "${TMP}/named.log"; fi
 
 # 2c. a formula is not a proof: binding one as a Prf must be a type error (2026-11-28: the
 #     site showed the formula constructor "TpProper (X)" as the proof term of 3.03)
@@ -398,6 +421,14 @@ if [ "${MODE}" = "--full" ]; then
 use "newchecker/all.ML";
 use "../tests/sml_slices/slice_t_guarded_definitions.ML";
 use "../examples/guarded_definitions.ML";
+(* #8220: every named theorem re-derives to the statement stored under its name *)
+val _ = let val ns = Thm.named_theorems ()
+            fun ok n = let val th = Thm.named_theorem n
+                       in Thm.derive (Thm.prf th) = Thm.Stmt_Expression th end
+        in case List.filter (not o ok) ns of
+               [] => print ("named theorems re-derived: " ^ Int.toString (length ns) ^ "\n")
+             | bad => print ("named theorems FAILED: " ^ String.concatWith " " bad ^ "\n")
+        end;
 SML
   # OBELISK_ALL_CONGRUENCE=1: the library builds congruence lemmas only on demand; the gate
   # also derives the congruence of every plain definition (types/def_generators_apply.ML).
@@ -405,7 +436,8 @@ SML
      && grep -q "^structure NewChecker" "${TMP}/all.log" \
      && grep -q "definitional congruence theorems generated and verified" "${TMP}/all.log" \
      && all_passed slice_t "${TMP}/all.log" \
-     && grep -q "^guarded_definitions example: passed" "${TMP}/all.log"; then ok; else bad "${TMP}/all.log"; fi
+     && grep -q "^guarded_definitions example: passed" "${TMP}/all.log" \
+     && grep -q "^named theorems re-derived: " "${TMP}/all.log"; then ok; else bad "${TMP}/all.log"; fi
   step "7. formerly ungated slow tests (#8189)"
   # shellcheck disable=SC2086
   if run_tests "${TMP}/slowtests.log" ${SLOW_TESTS}; then ok; else bad "${TMP}/slowtests.log"; fi
