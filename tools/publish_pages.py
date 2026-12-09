@@ -139,6 +139,9 @@ def publish(owner, stage, root):
             dest = root / target
             dest.parent.mkdir(parents=True, exist_ok=True)
             os.replace(prepared / target, dest)
+    if owner == ONE and report.exists():
+        for former in layout.aliases:
+            (root / "latex" / (former + ".tex")).unlink(missing_ok=True)
     # MKTD1 also renders the shared notation pages and the application syntax page.
     for path in root.rglob("*.html"):
         rel = path.relative_to(root).as_posix()

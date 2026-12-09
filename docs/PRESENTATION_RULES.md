@@ -10,6 +10,10 @@ is in `../NOTATION.txt`.
 
 Use MKTD1 or MKTD2 in prose, labels, and metadata. Write “MKTD1 and MKTD2” when both apply.
 
+## Publication URLs
+
+Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Add compatibility only on explicit request.
+
 ## Generation
 
 - Everything in `obeliskproofassistant.github.io/generated/` is written by the SML generators.

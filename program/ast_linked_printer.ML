@@ -240,18 +240,12 @@ struct
             "% Kind: " ^ c_status ^ " | Verification: " ^ c_proof ^ "\n" ^
             "% Generator: set_theory_prover/program/ast_linked_printer.ML via export_theory_db.ML\n" ^
             "\\ensuremath{" ^ ltx_stmt ^ "}%\n"
-          (* [WHY] Operator 2026-12-05 (snake_case names): the book's \kernelstmt{Name} reads
-             latex/<Name>.tex and silently prints the bare name when the file is missing, so every
-             former name (types/entries.ML, former_entry_names) gets the same file. *)
-          val names = ename :: List.map #1 (List.filter (fn (_, n) => n = ename) former_entry_names)
-          fun write_as nm =
-            (write_file (site_ltx_dir ^ "/" ^ nm ^ ".tex") tex_content;
-             case generated_out_dir_override of
-                 SOME _ => ()
-               | NONE => (write_file (found_ltx_dir ^ "/" ^ nm ^ ".tex") tex_content handle _ => ()))
-          val _ = List.app write_as names
+          val filename = "/" ^ ename ^ ".tex"
         in
-          ()
+          write_file (site_ltx_dir ^ filename) tex_content;
+          case generated_out_dir_override of
+              SOME _ => ()
+            | NONE => write_file (found_ltx_dir ^ filename) tex_content
         end
       val _ = List.app emit_one entries_and_asts
     in
