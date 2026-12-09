@@ -217,8 +217,8 @@ val personal_symbol_pages : (string * string * string * string * string * string
     rel_entry "rul_soundness_of_full_theory"]),
 
   ("ctx-sort.html",
-   ("Ctx  /  " ^ gMathScriptCapC),
-   "\\mathsf{Ctx} \\; / \\; \\mathcal{C}",
+   "Ctx",
+   "\\mathsf{Ctx}",
    "The sort of contexts, lists of assumed formulas",
    "Metatheoretic AST Sorts",
    "Syntactic Sort (Finite List/Set of Assumption Formulas)",
