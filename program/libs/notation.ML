@@ -66,7 +66,7 @@ val sRGuillemets = gRightPointingDoubleAngleQuotationMark; (*https://symbl.cc/en
    )
     \226\159\166\240\157\155\151\226\159\167 is a type ("of sort Prop").Nt
    Answered 2026-12-09 (FACTBOOK, "Four meanings of Type"): small types (model a set, sorts
-   SmallType n, model U_n), large types (over the domain of discourse, e.g. Class -> Class; MKTD2
+   SmallType n, model U_n), large types (over the domain of discourse, e.g. Class -> Class; MKTD3
    LargeType i, the word DependentSyntax.largeTypeWord), the sort Type of all types (not a type),
    and Type.Expression (syntax). Prop and Class are sorts of types, not universes.
    So \226\159\166-\226\159\167 is not "a function from Fm to Prop", but rather a "constructor of a sort Prop".
@@ -392,16 +392,16 @@ val sFora     =       gForAll;(*^sEnQuad*)
 val sExis     =       gThereExists;(*^sEnQuad*)
 (* MKTD1 ("for formulas"): horizontal dash + rightwards arrow \226\128\148\226\134\146 (\longrightarrow / -->) so it is 2ch wide in monospace *)
 val sImpl     = addws (gEmDash ^ gRightwardsArrow); (*\226\128\148\226\134\146*)
-(* MKTD2 ("for types" / function spaces): short rightwards arrow U+2192 (\rightarrow / ->) *)
+(* MKTD3 ("for types" / function spaces): short rightwards arrow U+2192 (\rightarrow / ->) *)
 val sFuncArrow = addws gRightwardsArrow; (*\226\134\146*)
 val sTypeArrow = sFuncArrow;
 (* MKTD1 ("for formulas"): leftarrow + rightarrow \226\134\144\226\134\146 (\longleftrightarrow / <-->) to be visually long in Unicode fonts *)
 val sIff      = addws (gLeftwardsArrow ^ gRightwardsArrow); (*\226\134\144\226\134\146*)
-(* MKTD2 ("for types"): the type former Iff A B, a pair (A -> B) x (B -> A) (DependentEval
+(* MKTD3 ("for types"): the type former Iff A B, a pair (A -> B) x (B -> A) (DependentEval
    definitionTable). Short left-right arrow U+2194 (\leftrightarrow / <->), unused by MKTD1
    (operator 2026-12-08). *)
 val sTypeIff  = addws gLeftRightArrow;
-(* MKTD2 ("for types"): Unit type U+1D7D9 (\mathbf{1} / Unit) and Void type U+1D7D8 (\mathbf{0} / Void) *)
+(* MKTD3 ("for types"): Unit type U+1D7D9 (\mathbf{1} / Unit) and Void type U+1D7D8 (\mathbf{0} / Void) *)
 val sUnitType = gMathDoubleStruckDigitOne;
 val sVoidType = gMathDoubleStruckDigitZero;
 val sTimes    = addws gMultiplicationSign;
@@ -414,7 +414,7 @@ val sOr       = addws gLogicalOr;
 (* ========================================================================= *)
 (* Unambiguous 3-Strategy Notation Records (LaTeX, Unicode, Plain-Text ASCII)*)
 (*   1) Prover MKTD1 ("for formulas" - Sort Fm)                         *)
-(*   2) Prover MKTD2 ("for types"    - Sort Type / Prop)                *)
+(*   2) Prover MKTD3 ("for types"    - Sort Type / Prop)                *)
 (*   3) Boolean Values    ("for Bool"     - Sort Bool)                       *)
 (* ========================================================================= *)
 datatype NotationStrategy =

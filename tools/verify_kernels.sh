@@ -16,16 +16,16 @@
 #  2b. negative test: new_general_definition with body FBot outside the kernel allowlist
 #  2e. named theorems (#8220): a citation derives the stored statement and footprint; an unknown
 #      name and a second statement under a taken name are rejected
-#   3. MKTD2 chain loads: all theorem records, context well-formedness, eliminable postulates,
+#   3. MKTD3 chain loads: all theorem records, context well-formedness, eliminable postulates,
 #      nbg_compiler, variant_bridge
-#   3b. MKTD2 assistant (higher_order_assistant.ML): .nbg programs, bridge, TProp cross-check
-#   4. MKTD2 formation-rule slice (tests/sml_slices/slice_e_mktd2_formation_rules.ML)
-#   5. docs/MKTD2_AXIOM_FOOTPRINT.txt is up to date with the sources
+#   3b. MKTD3 assistant (higher_order_assistant.ML): .nbg programs, bridge, TProp cross-check
+#   4. MKTD3 formation-rule slice (tests/sml_slices/slice_e_mktd3_formation_rules.ML)
+#   5. docs/MKTD3_AXIOM_FOOTPRINT.txt is up to date with the sources
 #   5c/5d. SML strings contain no Unicode / character codes and no HTML tags (tests/)
 #  4g. proof-term slice (tests/sml_slices/slice_k_proof_terms.ML)
-#  4ab2. MKTD2 W-types (slice ak, #8226)
-#  4ab4. MKTD2 small types (slice ao, #8228)
-#  4ab3. MKTD2 symbol references
+#  4ab2. MKTD3 W-types (slice ak, #8226)
+#  4ab4. MKTD3 small types (slice ao, #8228)
+#  4ab3. MKTD3 symbol references
 #  4h/4i. regressions of the external soundness report 2026-11-28 (slices l, m)
 #  4j. second soundness audit 2026-11-28: attacks of the same kinds (slice n)
 #  5j. formerly ungated quick unit tests (#8189); step 7 (--full) runs the slow ones
@@ -158,10 +158,10 @@ if (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/notprf.ML" 
   bad "${TMP}/notprf.log"
 elif grep -q "Pattern and expression have incompatible types" "${TMP}/notprf.log"; then ok; else bad "${TMP}/notprf.log"; fi
 
-# 3. MKTD2 chain
-step "3. MKTD2 chain (all records, context, postulates, bridge)"
+# 3. MKTD3 chain
+step "3. MKTD3 chain (all records, context, postulates, bridge)"
 cat > "${TMP}/m2.ML" <<'EOF'
-use "libs/unicodedefs.ML"; use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML";
+use "libs/unicodedefs.ML"; use "libs/system_names.ML"; use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML";
 use "verified_theorems.ML"; use "nbg_compiler.ML"; use "variant_bridge.ML";
 use "demo_types.ML";
 val _ = case DemoTypes.illTypedStatements VerifiedTheorems.globalTheoremContext of
@@ -170,16 +170,16 @@ val _ = case DemoTypes.illTypedStatements VerifiedTheorems.globalTheoremContext 
 EOF
 if (cd "${PROG}" && timeout 110 poly -q --maxheap 1500 --use "${TMP}/m2.ML" </dev/null > "${TMP}/m2.log" 2>&1) && grep -q DEMO_TYPES_OK "${TMP}/m2.log"; then ok; else bad "${TMP}/m2.log"; fi
 
-# 3b. MKTD2 assistant: .nbg programs, bridge proof programs and the cross-check of every
+# 3b. MKTD3 assistant: .nbg programs, bridge proof programs and the cross-check of every
 #     bridged statement as a well-formed TProp (it failed 143/146 unnoticed until 2026-11-24,
 #     because no gate step ran it).
-step "3b. MKTD2 assistant (.nbg, bridge, elaboration)"
+step "3b. MKTD3 assistant (.nbg, bridge, elaboration)"
 if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use variants/variant2_higher_order/higher_order_assistant.ML </dev/null > "${TMP}/ho.log" 2>&1) \
    && ! grep -q "^\[FAIL\]" "${TMP}/ho.log" && grep -q "Cross-checked .* well-formed TProp" "${TMP}/ho.log"; then ok; else bad "${TMP}/ho.log"; fi
 
 # 4. formation-rule slice
-step "4. MKTD2 formation-rule slice"
-if (cd "${REPO}" && timeout 60 poly -q --use tests/sml_slices/slice_e_mktd2_formation_rules.ML </dev/null > "${TMP}/e.log" 2>&1) \
+step "4. MKTD3 formation-rule slice"
+if (cd "${REPO}" && timeout 60 poly -q --use tests/sml_slices/slice_e_mktd3_formation_rules.ML </dev/null > "${TMP}/e.log" 2>&1) \
    && all_passed slice_e "${TMP}/e.log"; then ok; else bad "${TMP}/e.log"; fi
 
 # 4b. MKTD1 reflection-rule & Fm0 stratification slice (#8090)
@@ -201,8 +201,8 @@ step "4e. MKTD1 substitution properties, every binder kind"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_i_subst_properties.ML </dev/null > "${TMP}/i.log" 2>&1) \
    && all_passed slice_i "${TMP}/i.log"; then ok; else bad "${TMP}/i.log"; fi
 
-step "4f. MKTD2 adversarial slice (audit 2026-11-26, TKT-024)"
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_j_mktd2_adversarial.ML </dev/null > "${TMP}/j.log" 2>&1) \
+step "4f. MKTD3 adversarial slice (audit 2026-11-26, TKT-024)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_j_mktd3_adversarial.ML </dev/null > "${TMP}/j.log" 2>&1) \
    && all_passed slice_j "${TMP}/j.log"; then ok; else bad "${TMP}/j.log"; fi
 
 step "4g. proof terms are proof terms (typed Prf, derive, every definition)"
@@ -213,8 +213,8 @@ step "4h. external soundness report 2026-11-28, MKTD1 (#8109)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_l_soundness_report.ML </dev/null > "${TMP}/l.log" 2>&1) \
    && all_passed slice_l "${TMP}/l.log"; then ok; else bad "${TMP}/l.log"; fi
 
-step "4i. external soundness report 2026-11-28, MKTD2 alpha (#8110)"
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_m_mktd2_alpha.ML </dev/null > "${TMP}/m.log" 2>&1) \
+step "4i. external soundness report 2026-11-28, MKTD3 alpha (#8110)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_m_mktd3_alpha.ML </dev/null > "${TMP}/m.log" 2>&1) \
    && all_passed slice_m "${TMP}/m.log"; then ok; else bad "${TMP}/m.log"; fi
 
 step "4j. second soundness audit 2026-11-28, MKTD1 (slice n)"
@@ -225,8 +225,8 @@ step "4k. definition identity and alias provenance (slice o)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_o_definition_identity.ML </dev/null > "${TMP}/o.log" 2>&1) \
    && all_passed slice_o "${TMP}/o.log"; then ok; else bad "${TMP}/o.log"; fi
 
-step "4l. MKTD2 signature separation and binder contexts (slice p)"
-if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_p_mktd2_contexts.ML </dev/null > "${TMP}/p.log" 2>&1) \
+step "4l. MKTD3 signature separation and binder contexts (slice p)"
+if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_p_mktd3_contexts.ML </dev/null > "${TMP}/p.log" 2>&1) \
    && all_passed slice_p "${TMP}/p.log"; then ok; else bad "${TMP}/p.log"; fi
 
 step "4m. exporter certificate integration regressions"
@@ -240,12 +240,12 @@ step "4n. immutable ordinary definition certificates (slice q)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_q_frozen_definitions.ML </dev/null > "${TMP}/q.log" 2>&1) \
    && all_passed slice_q "${TMP}/q.log"; then ok; else bad "${TMP}/q.log"; fi
 
-step "4o. MKTD2 simultaneous definition instantiation (slice r)"
-if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_r_mktd2_instantiation.ML </dev/null > "${TMP}/r.log" 2>&1) \
+step "4o. MKTD3 simultaneous definition instantiation (slice r)"
+if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_r_mktd3_instantiation.ML </dev/null > "${TMP}/r.log" 2>&1) \
    && all_passed slice_r "${TMP}/r.log"; then ok; else bad "${TMP}/r.log"; fi
 
-step "4p. MKTD2 class membership sethood guards (slice s)"
-if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_s_mktd2_membership_guards.ML </dev/null > "${TMP}/s.log" 2>&1) \
+step "4p. MKTD3 class membership sethood guards (slice s)"
+if (cd "${REPO}" && timeout 60 poly -q --maxheap 1500 --use tests/sml_slices/slice_s_mktd3_membership_guards.ML </dev/null > "${TMP}/s.log" 2>&1) \
    && all_passed slice_s "${TMP}/s.log"; then ok; else bad "${TMP}/s.log"; fi
 
 step "4q. MKTD1 membership definition guards (slice u)"
@@ -279,30 +279,30 @@ step "4x. MKTD1 contexts are sets, D6 (slice aa, #8130)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_aa_contexts_as_sets.ML </dev/null > "${TMP}/aa.log" 2>&1) \
    && all_passed slice_aa "${TMP}/aa.log"; then ok; else bad "${TMP}/aa.log"; fi
 
-step "4y. MKTD2 pair definition and evaluation limit, M1/M5 (slice ab, #8133, #8136)"
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_ab_mktd2_definitions_fuel.ML </dev/null > "${TMP}/ab.log" 2>&1) \
+step "4y. MKTD3 pair definition and evaluation limit, M1/M5 (slice ab, #8133, #8136)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 2000 --use tests/sml_slices/slice_ab_mktd3_definitions_fuel.ML </dev/null > "${TMP}/ab.log" 2>&1) \
    && all_passed slice_ab "${TMP}/ab.log"; then ok; else bad "${TMP}/ab.log"; fi
 
-step "4z. MKTD2 guarded domain and family values (slice ac)"
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ac_mktd2_family_values.ML </dev/null > "${TMP}/ac.log" 2>&1) \
+step "4z. MKTD3 guarded domain and family values (slice ac)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ac_mktd3_family_values.ML </dev/null > "${TMP}/ac.log" 2>&1) \
    && all_passed slice_ac "${TMP}/ac.log"; then ok; else bad "${TMP}/ac.log"; fi
 
-step "4aa. MKTD2 literal computation and ODL source fidelity (slice ad)"
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ad_mktd2_computation.ML </dev/null > "${TMP}/ad.log" 2>&1) \
+step "4aa. MKTD3 literal computation and ODL source fidelity (slice ad)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ad_mktd3_computation.ML </dev/null > "${TMP}/ad.log" 2>&1) \
    && all_passed slice_ad "${TMP}/ad.log"; then ok; else bad "${TMP}/ad.log"; fi
 
-step "4ab. MKTD2 Prop transport and derived equality (slice ae)"
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ae_mktd2_transport.ML </dev/null > "${TMP}/ae.log" 2>&1) \
+step "4ab. MKTD3 Prop transport and derived equality (slice ae)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ae_mktd3_transport.ML </dev/null > "${TMP}/ae.log" 2>&1) \
    && all_passed slice_ae "${TMP}/ae.log"; then ok; else bad "${TMP}/ae.log"; fi
 
-step "4ab3. MKTD2 symbol references resolve (tests/test_mktd2_references.ML; was ungated)"
-if (cd "${REPO}/program" && timeout 90 poly -q --maxheap 1500 < ../tests/test_mktd2_references.ML > "${TMP}/m2ref.log" 2>&1) \
+step "4ab3. MKTD3 symbol references resolve (tests/test_mktd3_references.ML; was ungated)"
+if (cd "${REPO}/program" && timeout 90 poly -q --maxheap 1500 < ../tests/test_mktd3_references.ML > "${TMP}/m2ref.log" 2>&1) \
    && ! grep -qE '^Exception|error:' "${TMP}/m2ref.log"; then ok; else bad "${TMP}/m2ref.log"; fi
 
-step "4ab2. MKTD2 W-types: formation, sup, wrec and its computation (slice ak, #8226)"
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ak_mktd2_w_types.ML </dev/null > "${TMP}/ak.log" 2>&1) \
+step "4ab2. MKTD3 W-types: formation, sup, wrec and its computation (slice ak, #8226)"
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ak_mktd3_w_types.ML </dev/null > "${TMP}/ak.log" 2>&1) \
    && all_passed slice_ak "${TMP}/ak.log"; then ok; else bad "${TMP}/ak.log"; fi
-step "4ab4. MKTD2 small types: SmallType n, smallness and one-way subsumption (slice ao, #8228)"
+step "4ab4. MKTD3 small types: SmallType n, smallness and one-way subsumption (slice ao, #8228)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ao_small_types.ML </dev/null > "${TMP}/ao.log" 2>&1) \
    && all_passed slice_ao "${TMP}/ao.log"; then ok; else bad "${TMP}/ao.log"; fi
 
@@ -311,7 +311,7 @@ if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/sli
    && all_passed slice_af "${TMP}/af.log"; then ok; else bad "${TMP}/af.log"; fi
 
 step "4ad. full normalization, bounded conversion and witness inspection (slice ag)"
-if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ag_mktd2_normalization.ML </dev/null > "${TMP}/ag.log" 2>&1) \
+if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ag_mktd3_normalization.ML </dev/null > "${TMP}/ag.log" 2>&1) \
    && all_passed slice_ag "${TMP}/ag.log"; then ok; else bad "${TMP}/ag.log"; fi
 
 step "4ae. native lists, bytecode and ODL proof checker (slice ah)"
@@ -352,12 +352,12 @@ step "4an. MKTD1 left rules And1L, And2L, ImplL (slice ao, #8125)"
 if (cd "${REPO}" && timeout 90 poly -q --maxheap 1500 --use tests/sml_slices/slice_ao_left_rules.ML </dev/null > "${TMP}/ao.log" 2>&1) \
    && grep -q "^slice_ao: OK" "${TMP}/ao.log"; then ok; else bad "${TMP}/ao.log"; fi
 
-step "5. docs/MKTD2_AXIOM_FOOTPRINT.txt up to date"
-cp "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
-if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \
-   && cmp -s "${TMP}/fp_before.txt" "${REPO}/docs/MKTD2_AXIOM_FOOTPRINT.txt"; then ok
+step "5. docs/MKTD3_AXIOM_FOOTPRINT.txt up to date"
+cp "${REPO}/docs/MKTD3_AXIOM_FOOTPRINT.txt" "${TMP}/fp_before.txt"
+if (cd "${REPO}" && timeout 110 poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null > "${TMP}/fp.log" 2>&1) \
+   && cmp -s "${TMP}/fp_before.txt" "${REPO}/docs/MKTD3_AXIOM_FOOTPRINT.txt"; then ok
 else
-  bad "${TMP}/fp.log"; echo "    (report regenerated; review and commit docs/MKTD2_AXIOM_FOOTPRINT.txt)"
+  bad "${TMP}/fp.log"; echo "    (report regenerated; review and commit docs/MKTD3_AXIOM_FOOTPRINT.txt)"
 fi
 
 step "5b. symbol registry cites only existing kernel names"
@@ -376,7 +376,7 @@ step "5k. at most one kind marker per name"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_one_kind_marker.py > "${TMP}/markers.log" 2>&1; then ok; else bad "${TMP}/markers.log"; fi
 
 # [WHY] #8114: one axiom list for both systems; an MKTD1 kernel axiom without a row fails here.
-step "5e. every MKTD1 kernel axiom is paired with MKTD2 (#8114)"
+step "5e. every MKTD1 kernel axiom is paired with MKTD3 (#8114)"
 if python3 -B -m unittest discover -s "${REPO}/tests" -p test_mktd_axiom_table.py > "${TMP}/axtable.log" 2>&1; then ok; else bad "${TMP}/axtable.log"; fi
 
 # [WHY] #8125: every kernel rule has a row in the evidence register; a new rule or slice changes it.

@@ -1,5 +1,5 @@
 (* Guarded family evaluation must distinguish a missing fibre from an empty value. *)
-use "program/libs/unicodedefs.ML";
+use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML";
 use "program/dependent_syntax.ML";
 use "program/dependent_eval.ML";
 use "program/dependent_typechecker.ML";

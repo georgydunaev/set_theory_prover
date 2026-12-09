@@ -1,9 +1,9 @@
 (* ========================================================================= *)
-(* THEORY & PROOF ASSISTANT SYSTEM: MKTD2-system / MKTD2-prover (MKTD2-theory)*)
-(*   Framework      : MKTD2-framework (Dependent Types)         *)
-(*   Primary Theory : MKTD2-theory (Morse-Kelley + Tarski + Dunaev)          *)
+(* THEORY & PROOF ASSISTANT SYSTEM: MKTD3-system / MKTD3-prover (MKTD3-theory)*)
+(*   Framework      : MKTD3-framework (Dependent Types)         *)
+(*   Primary Theory : MKTD3-theory (Morse-Kelley + Tarski + Dunaev)          *)
 (*   12 Theories    : NBG1, NBGT1, NBGTD1, MK1, MKT1, MKTD1 (MKTD1-system)    *)
-(*                    NBG2, NBGT2, NBGTD2, MK2, MKT2, MKTD2 (MKTD2-system)    *)
+(*                    NBG2, NBGT2, NBGTD2, MK2, MKT2, MKTD3 (MKTD3-system)    *)
 (*   Shared '*'     : NBG*, NBGT*, NBGTD*, MK*, MKT*, MKTD*                  *)
 (* ========================================================================= *)
 (* OBELISK COMPILER GUIDE: FORMULAS ARE TYPES, PROOFS ARE KERNEL TERMS       *)
@@ -231,8 +231,8 @@ theorem thm_inter_distrib_union_reverse : forall (z:Class). forall (A:Class). fo
                        pair(heredity(z, B) fst(hBC), inr(fst(hBC), z in A)),
                      snd(hBC));
 
-(* Theorem 10: Stage II/III MKTD2 Impredicative Comprehension *)
-theory MKTD2;
+(* Theorem 10: Stage II/III MKTD3 Impredicative Comprehension *)
+theory MKTD3;
 
 theorem thm_mk_impredicative_compr :
   forall (z:Class). (z in { x | forall (Y:Class). x in Y -> x in Y } ->

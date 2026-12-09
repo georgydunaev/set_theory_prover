@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 r"""
-tests/test_dunaev_pairs_algebra.py: MKTD2 Dunaev-pair library checks (ticket 617: Cartesian
+tests/test_dunaev_pairs_algebra.py: MKTD3 Dunaev-pair library checks (ticket 617: Cartesian
 product, converse, pair congruence) and the Russell proper-class theorem.
 The Dunaev pair itself is entry 3.76; its projections are the kernel theorems 3.77 and 3.78.
 """
@@ -23,7 +23,7 @@ class TestDOPairsAlgebra(unittest.TestCase):
         self.assertIsNotNone(poly_bin)
 
         sml_script = """
-PolyML.use "libs/unicodedefs.ML"; PolyML.use "nbg_compiler.ML";
+PolyML.use "libs/unicodedefs.ML"; PolyML.use "libs/system_names.ML"; PolyML.use "nbg_compiler.ML";
 PolyML.use "nbg_tactics.ML";
 
 open NBGCompiler;
@@ -68,7 +68,7 @@ OS.Process.exit OS.Process.success;
         self.assertIsNotNone(poly_bin)
 
         sml_script = """
-PolyML.use "libs/unicodedefs.ML"; PolyML.use "nbg_compiler.ML";
+PolyML.use "libs/unicodedefs.ML"; PolyML.use "libs/system_names.ML"; PolyML.use "nbg_compiler.ML";
 open NBGCompiler;
 
 val ty = typeCheck [] proofRussellProper;

@@ -9,6 +9,7 @@ local
      drift when a module is added or removed. Preserve dependency order. *)
   val modules = [
     "libs/unicodedefs.ML",
+    "libs/system_names.ML",
     "dependent_syntax.ML",
     "dependent_lexer.ML",
     "dependent_parser.ML",

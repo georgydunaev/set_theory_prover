@@ -1,6 +1,6 @@
-(* examples/tutorial/mktd2_wrong_proof.nbg
+(* examples/tutorial/mktd3_wrong_proof.nbg
    A proof the checker rejects: h proves z in A, not z in B.
-   ./obelisk compile examples/tutorial/mktd2_wrong_proof.nbg   (exit code 1) *)
+   ./obelisk compile examples/tutorial/mktd3_wrong_proof.nbg   (exit code 1) *)
 
 theory NBG_Predicative;
 

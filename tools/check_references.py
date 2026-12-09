@@ -52,7 +52,7 @@ NOT_ENTRIES = {"DefEq"}
 
 def code_identifiers():
     """Every Def/Axm/Thm/Rul-style identifier that occurs in set_theory_prover/program (SML
-    structures such as ThmWithPrf, MKTD2 records, helper names).  A name in a document that is
+    structures such as ThmWithPrf, MKTD3 records, helper names).  A name in a document that is
     neither an index entry nor one of these points at nothing."""
     ids = set()
     root = os.path.join(WS, "set_theory_prover/program")
@@ -61,7 +61,7 @@ def code_identifiers():
             if f.endswith((".ML", ".nbg")):
                 ids.update(BARE.findall(open(os.path.join(dirpath, f), encoding="utf-8", errors="replace").read()))
     # [WHY] Operator 2026-12-05: theorems declared in the variants' .nbg libraries are code too
-    # (docs/MKTD2_RECORDS.md names those of variants/variant2_higher_order/verified_proofs_of.nbg).
+    # (docs/MKTD3_RECORDS.md names those of variants/variant2_higher_order/verified_proofs_of.nbg).
     for dirpath, dirs, files in os.walk(os.path.join(WS, "set_theory_prover/variants")):
         for f in files:
             if f.endswith(".nbg"):
@@ -105,7 +105,7 @@ def stp_docs():
     for d in ("docs", "docs/models"):
         p = os.path.join(root, d)
         out += [os.path.join(p, f) for f in sorted(os.listdir(p)) if f.endswith((".md", ".tex", ".txt"))
-                and f not in ("REMOVED_DOCUMENTS.md", "QUARANTINED_CLAIMS.md", "MKTD2_AXIOM_FOOTPRINT.txt")]
+                and f not in ("REMOVED_DOCUMENTS.md", "QUARANTINED_CLAIMS.md", "MKTD3_AXIOM_FOOTPRINT.txt")]
     return [f for f in out if os.path.isfile(f)]
 
 

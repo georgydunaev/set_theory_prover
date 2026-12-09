@@ -606,7 +606,7 @@ struct
   fun alphaEq (t1: Term) (t2: Term) : bool =
     alphaEqEnv [] t1 t2
 
-  (* Structural conservative definition unfolding for MKTD2-system conversion *)
+  (* Structural conservative definition unfolding for MKTD3-system conversion *)
   (* [WHY] #8096 step 3: the existential of a formula is the impredicative
        exists x:A, B  :=  Pi (C : Prop), (Pi (x : A), B -> C) -> C,
      the same encoding as disjunction. It lives in TProp. A strong Sigma over a large carrier
@@ -1056,7 +1056,7 @@ struct
     | definitionParams (DefOperator (_, n, _)) = List.tabulate (n, fn i => "%" ^ Int.toString (i + 1))
     | definitionParams (DefType (_, tys, _)) = List.tabulate (List.length tys, fn i => "%" ^ Int.toString (i + 1))
 
-  (* [WHY] #8193 (from #8155, docs/models/mktd2_model.tex, "Constants and registered
+  (* [WHY] #8193 (from #8155, docs/models/mktd3_model.tex, "Constants and registered
      definitions"): a membership rewrite  z in c(args) == body  is sound in the class model only
      if body is false whenever z is a proper class, because a proper class belongs to no class.
      properClassFalse m body is a syntactic sufficient condition: body is (a conjunction with)
@@ -1169,7 +1169,7 @@ struct
     #2 (List.foldl (fn (a, (i, acc)) => (i + 1, acc @ [("%" ^ Int.toString i, a)])) (1, []) args)
 
   (* Names of the definitions unfolded since the last reset; read by the axiom footprint
-     report (tools/mktd2_axiom_footprint.ML). Bookkeeping only, it never changes a result. *)
+     report (tools/mktd3_axiom_footprint.ML). Bookkeeping only, it never changes a result. *)
   val definitionsUsed : string list ref = ref []
   fun noteDefinition (d: Definition) : unit =
     let val n = definitionName d in

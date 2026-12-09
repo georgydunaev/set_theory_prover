@@ -123,10 +123,10 @@ class TestNBGOrdinalArithmetic(unittest.TestCase):
                 timeout=25,
                 cwd=REPO_DIR,
             )
-            # These registered front-end axioms have no MKTD2 kernel declaration.
+            # These registered front-end axioms have no MKTD3 kernel declaration.
             # The native front-end checks above remain separate from CLI acceptance.
             self.assertNotEqual(res.returncode, 0, thm)
-            self.assertIn("MKTD2 kernel rejected", res.stderr)
+            self.assertIn("MKTD3 kernel rejected", res.stderr)
             if thm.startswith("proofNormalFunction"):
                 self.assertIn("Unknown constant: pst_normal_function_", res.stderr)
             else:
@@ -159,10 +159,10 @@ class TestNBGOrdinalArithmetic(unittest.TestCase):
                 timeout=25,
                 cwd=REPO_DIR,
             )
-            # These registered front-end axioms have no MKTD2 kernel declaration.
+            # These registered front-end axioms have no MKTD3 kernel declaration.
             # The native front-end checks above remain separate from CLI acceptance.
             self.assertNotEqual(res.returncode, 0, thm)
-            self.assertIn("MKTD2 kernel rejected", res.stderr)
+            self.assertIn("MKTD3 kernel rejected", res.stderr)
             if thm.startswith("proofNormalFunction"):
                 self.assertIn("Unknown constant: pst_normal_function_", res.stderr)
             else:
@@ -193,10 +193,10 @@ class TestNBGOrdinalArithmetic(unittest.TestCase):
                 timeout=25,
                 cwd=REPO_DIR,
             )
-            # These registered front-end axioms have no MKTD2 kernel declaration.
+            # These registered front-end axioms have no MKTD3 kernel declaration.
             # The native front-end checks above remain separate from CLI acceptance.
             self.assertNotEqual(res.returncode, 0, thm)
-            self.assertIn("MKTD2 kernel rejected", res.stderr)
+            self.assertIn("MKTD3 kernel rejected", res.stderr)
             if thm.startswith("proofNormalFunction"):
                 self.assertIn("Unknown constant: pst_normal_function_", res.stderr)
             else:

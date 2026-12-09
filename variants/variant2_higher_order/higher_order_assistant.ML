@@ -1,6 +1,6 @@
 (**
   set_theory_prover/variants/variant2_higher_order/higher_order_assistant.ML
-  Executable Entry Point for MKTD2: The Higher-Order Rocq-Style
+  Executable Entry Point for MKTD3: The Higher-Order Rocq-Style
   Formulas-as-Types Proof Assistant (NBGCompiler + NBGSurfaceCompiler +
   VerifiedTheorems + Bidirectional Bridge to MKTD1).
 
@@ -9,7 +9,7 @@
 
 val _ =
   if OS.FileSys.access ("program/dependent_syntax.ML", []) then
-    (PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/dependent_syntax.ML";
+    (PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/libs/system_names.ML"; PolyML.use "program/dependent_syntax.ML";
      PolyML.use "program/dependent_eval.ML";
      PolyML.use "program/dependent_typechecker.ML";
      PolyML.use "program/verified_theorems.ML";
@@ -18,7 +18,7 @@ val _ =
      PolyML.use "program/variant_bridge.ML";
      PolyML.use "program/nbg_kernel_bridge.ML")
   else
-    (PolyML.use "/botworkspace/set_theory_prover/program/libs/unicodedefs.ML"; PolyML.use "/botworkspace/set_theory_prover/program/dependent_syntax.ML";
+    (PolyML.use "/botworkspace/set_theory_prover/program/libs/unicodedefs.ML"; PolyML.use "/botworkspace/set_theory_prover/program/libs/system_names.ML"; PolyML.use "/botworkspace/set_theory_prover/program/dependent_syntax.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/dependent_eval.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/dependent_typechecker.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/verified_theorems.ML";
@@ -38,17 +38,17 @@ struct
   fun run () : unit =
     let
       val _ = print "======================================================================\n"
-      val _ = print "[MKTD2-system SESSION]\n"
+      val _ = print ("[" ^ nameMKTD3 ^ "-system SESSION]\n")
       val _ = print "  Core: Propositions-as-Types (Pi, Sigma, Arrow, Product, Sum)\n"
       val _ = print "  Primary Kernel: DependentTypeChecker.check (program/verified_theorems.ML)\n"
       val _ = print "  Surface & Bridge Checker: NBGCompiler.typeCheck (.nbg + VariantBridge)\n"
-      val _ = print "  Bridge: translation of statements to MKTD1 (Stmt, Enc, ProofsOf)\n"
+      val _ = print ("  Bridge: translation of statements to " ^ nameMKTD1 ^ " (Stmt, Enc, ProofsOf)\n")
       val _ = print "======================================================================\n\n"
 
       (* 1. Verify DependentTypeChecker index (VerifiedTheorems) *)
       val depCount = List.length VerifiedTheorems.allTheorems
       val _ = print ("[PASS] Loaded " ^ Int.toString depCount ^
-                     " MKTD2 theorem records (each type-checked at load time by VerifiedTheorems / DependentTypeChecker.check).\n")
+                     (" " ^ nameMKTD3 ^ " theorem records (each type-checked at load time by VerifiedTheorems / DependentTypeChecker.check).\n"))
 
       (* 2. Compile & Verify Enriched ProofsOf(<| phi |>) Surface File *)
       (* [WHY] Use the same checkout selection as the module loader above: a
@@ -76,13 +76,13 @@ struct
 
       (* 3. Verify NBGCompiler Higher-Order Proof Programs & Bidirectional Translation *)
       val _ = print "\n----------------------------------------------------------------------\n"
-      val _ = print "Sample translation (MKTD2 to MKTD1 and back):\n"
+      val _ = print ("Sample translation (" ^ nameMKTD3 ^ " to " ^ nameMKTD1 ^ " and back):\n")
       val _ = print "----------------------------------------------------------------------\n"
       val russellV1 = translateExprV2ToV1Anatomy "russell_proper" NBG_Predicative [] proofRussellProper
       val (v2Name, v2Ty, _, roundTripOk) = translateAnatomyV1ToV2 russellV1
-      val _ = print ("  [MKTD2 Type] " ^ v2Name ^ " : " ^ typeToString v2Ty ^ "\n")
-      val _ = print ("  [MKTD2 Proof] " ^ exprToString proofRussellProper ^ "\n")
-      val _ = print ("  [Translated MKTD1 7-Part Anatomy]:\n")
+      val _ = print (("  [" ^ nameMKTD3 ^ " Type] ") ^ v2Name ^ " : " ^ typeToString v2Ty ^ "\n")
+      val _ = print (("  [" ^ nameMKTD3 ^ " Proof] ") ^ exprToString proofRussellProper ^ "\n")
+      val _ = print (("  [Translated " ^ nameMKTD1 ^ " 7-Part Anatomy]:\n"))
       val _ = List.app (fn l => print ("    " ^ l ^ "\n")) (renderV1Anatomy defaultDisplayConfig russellV1)
       val _ = print ("  [Round-Trip V1 -> V2 Kernel Re-Verification]: " ^ (if roundTripOk then "PASS" else "FAIL") ^ "\n\n")
 
@@ -97,7 +97,7 @@ struct
       val _ = print "----------------------------------------------------------------------\n"
       (* [WHY] The status word must come from the check, not be printed unconditionally. *)
       val _ = print ((if allOk then "[PASS] " else "[FAIL] ") ^ "Checked " ^ Int.toString passed ^ " / " ^ Int.toString total ^
-                     " MKTD2 proof programs through the MKTD1 bridge (NBGCompiler.typeCheck).\n")
+                     (" " ^ nameMKTD3 ^ " proof programs through the " ^ nameMKTD1 ^ " bridge (NBGCompiler.typeCheck).\n"))
       val _ = print ((if bridgedCrossOk then "[PASS] " else "[FAIL] ") ^ "Cross-checked " ^
                      Int.toString bridgedCrossCount ^ " / " ^ Int.toString (List.length bridgedAnatomies) ^
                      " NBGCompiler bridged theorem types as well-formed TProp in DependentTypeChecker.\n")
@@ -116,7 +116,7 @@ struct
       val _ = print "======================================================================\n"
     in
       if elabAllOk andalso allOk andalso surfaceOk andalso surfaceCrossOk andalso bridgedCrossOk andalso roundTripOk andalso (depCount >= 80) then ()
-      else raise Fail "MKTD2 verification failed!"
+      else raise Fail (nameMKTD3 ^ " verification failed!")
     end
 
 end;

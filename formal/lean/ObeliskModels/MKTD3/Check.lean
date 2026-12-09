@@ -1,7 +1,7 @@
-import ObeliskModels.MKTD2.Typing
+import ObeliskModels.MKTD3.Typing
 
 /-!
-# A verified bidirectional checker for the MKTD2 reference calculus
+# A verified bidirectional checker for the MKTD3 reference calculus
 
 The same architecture as the SML kernel (`dependent_typechecker.ML`: `infer` / `check`,
 conversion by fuel-bounded evaluation as in `dependent_eval.ML`), for the reference calculus of
@@ -12,7 +12,7 @@ Running out of fuel can only make the checker reject (departure M5: incompletene
 unsoundness), and this is now a theorem rather than an argument.
 -/
 
-namespace Obelisk.MKTD2
+namespace Obelisk.MKTD3
 
 open Tm
 
@@ -443,4 +443,4 @@ theorem check_sound (Γ : List Tm) (t A : Tm) (h : check Defs Sig fuel Γ t A = 
 termination_by (sizeOf t, 1)
 end
 
-end Obelisk.MKTD2
+end Obelisk.MKTD3

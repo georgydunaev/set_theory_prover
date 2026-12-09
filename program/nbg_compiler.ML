@@ -42,46 +42,46 @@ struct
   (*                                                                         *)
   (* Proof Assistant Suffixes (User Directives #15 & #19):                   *)
   (*   "1" = MKTD1-system / MKTD1-prover (MKTD1-framework: Sequent / Typed AST) *)
-  (*   "2" = MKTD2-system / MKTD2-prover (MKTD2-framework: Formulas-as-Types)   *)
-  (*   "*" = Reserved for content shared across MKTD1-system and MKTD2-system   *)
+  (*   "2" = MKTD3-system / MKTD3-prover (MKTD3-framework: Formulas-as-Types)   *)
+  (*   "*" = Reserved for content shared across MKTD1-system and MKTD3-system   *)
   (*                                                                         *)
   (* 12 Specific Variants:                                                   *)
   (*   MKTD1: "NBG1", "NBGT1", "NBGTD1", "MK1", "MKT1", "MKTD1"          *)
-  (*   MKTD2: "NBG2", "NBGT2", "NBGTD2", "MK2", "MKT2", "MKTD2"          *)
+  (*   MKTD3: "NBG2", "NBGT2", "NBGTD2", "MK2", "MKT2", "MKTD3"          *)
   (* 6 Reserved Shared Variants:                                             *)
   (*   Shared * : "NBG*", "NBGT*", "NBGTD*", "MK*", "MKT*", "MKTD*"          *)
   (*                                                                         *)
-  (* Active development concentrates on "MKTD1" and "MKTD2".                 *)
+  (* Active development concentrates on "MKTD1" and "MKTD3".                 *)
   (* ======================================================================= *)
   val canonicalTheoryVariants1 : string list =
-    ["NBG1", "NBGT1", "NBGTD1", "MK1", "MKT1", "MKTD1"]
+    ["NBG1", "NBGT1", "NBGTD1", "MK1", "MKT1", nameMKTD1]
   val canonicalTheoryVariants2 : string list =
-    ["NBG2", "NBGT2", "NBGTD2", "MK2", "MKT2", "MKTD2"]
+    ["NBG2", "NBGT2", "NBGTD2", "MK2", "MKT2", nameMKTD3]
   val canonicalTheoryVariantsShared : string list =
     ["NBG*", "NBGT*", "NBGTD*", "MK*", "MKT*", "MKTD*"]
-  val defaultTheoryVariant1 : string = "MKTD1"
-  val defaultTheoryVariant2 : string = "MKTD2"
+  val defaultTheoryVariant1 : string = nameMKTD1
+  val defaultTheoryVariant2 : string = nameMKTD3
 
   fun describeTheoryVariant (v: string) : string =
-    case v of
-      "MKTD1" => "Morse-Kelley + Tarski + Dunaev (MKTD1-system / MKTD1-prover: MKTD1-framework, MKTD1-theory)"
-    | "MKTD2" => "Morse-Kelley + Tarski + Dunaev (MKTD2-system / MKTD2-prover: MKTD2-framework, MKTD2-theory)"
-    | "MKTD*" => "Morse-Kelley + Tarski + Dunaev (Shared across MKTD1-system and MKTD2-system)"
-    | "MKT1"  => "Morse-Kelley + Tarski (MKTD1-system / MKTD1-framework)"
-    | "MKT2"  => "Morse-Kelley + Tarski (MKTD2-system / MKTD2-framework)"
-    | "MKT*"  => "Morse-Kelley + Tarski (Shared across MKTD1-system and MKTD2-system)"
-    | "MK1"   => "Morse-Kelley Class Theory (MKTD1-system / MKTD1-framework)"
-    | "MK2"   => "Morse-Kelley Class Theory (MKTD2-system / MKTD2-framework)"
-    | "MK*"   => "Morse-Kelley Class Theory (Shared across MKTD1-system and MKTD2-system)"
-    | "NBGTD1"=> "Von Neumann-Bernays-Goedel + Tarski + Dunaev (MKTD1-system / MKTD1-framework)"
-    | "NBGTD2"=> "Von Neumann-Bernays-Goedel + Tarski + Dunaev (MKTD2-system / MKTD2-framework)"
-    | "NBGTD*"=> "Von Neumann-Bernays-Goedel + Tarski + Dunaev (Shared across MKTD1-system and MKTD2-system)"
-    | "NBGT1" => "Von Neumann-Bernays-Goedel + Tarski (MKTD1-system / MKTD1-framework)"
-    | "NBGT2" => "Von Neumann-Bernays-Goedel + Tarski (MKTD2-system / MKTD2-framework)"
-    | "NBGT*" => "Von Neumann-Bernays-Goedel + Tarski (Shared across MKTD1-system and MKTD2-system)"
-    | "NBG1"  => "Von Neumann-Bernays-Goedel Class Theory (MKTD1-system / MKTD1-framework)"
-    | "NBG2"  => "Von Neumann-Bernays-Goedel Class Theory (MKTD2-system / MKTD2-framework)"
-    | "NBG*"  => "Von Neumann-Bernays-Goedel Class Theory (Shared across MKTD1-system and MKTD2-system)"
+    if v = nameMKTD1 then ("Morse-Kelley + Tarski + Dunaev (" ^ nameMKTD1 ^ "-system / " ^ nameMKTD1 ^ "-prover: " ^ nameMKTD1 ^ "-framework, " ^ nameMKTD1 ^ "-theory)")
+    else if v = nameMKTD3 then ("Morse-Kelley + Tarski + Dunaev (" ^ nameMKTD3 ^ "-system / " ^ nameMKTD3 ^ "-prover: " ^ nameMKTD3 ^ "-framework, " ^ nameMKTD3 ^ "-theory)")
+    else case v of
+      "MKTD*" => ("Morse-Kelley + Tarski + Dunaev (Shared across " ^ nameMKTD1 ^ "-system and " ^ nameMKTD3 ^ "-system)")
+    | "MKT1"  => ("Morse-Kelley + Tarski (" ^ nameMKTD1 ^ "-system / " ^ nameMKTD1 ^ "-framework)")
+    | "MKT2"  => ("Morse-Kelley + Tarski (" ^ nameMKTD3 ^ "-system / " ^ nameMKTD3 ^ "-framework)")
+    | "MKT*"  => ("Morse-Kelley + Tarski (Shared across " ^ nameMKTD1 ^ "-system and " ^ nameMKTD3 ^ "-system)")
+    | "MK1"   => ("Morse-Kelley Class Theory (" ^ nameMKTD1 ^ "-system / " ^ nameMKTD1 ^ "-framework)")
+    | "MK2"   => ("Morse-Kelley Class Theory (" ^ nameMKTD3 ^ "-system / " ^ nameMKTD3 ^ "-framework)")
+    | "MK*"   => ("Morse-Kelley Class Theory (Shared across " ^ nameMKTD1 ^ "-system and " ^ nameMKTD3 ^ "-system)")
+    | "NBGTD1"=> ("Von Neumann-Bernays-Goedel + Tarski + Dunaev (" ^ nameMKTD1 ^ "-system / " ^ nameMKTD1 ^ "-framework)")
+    | "NBGTD2"=> ("Von Neumann-Bernays-Goedel + Tarski + Dunaev (" ^ nameMKTD3 ^ "-system / " ^ nameMKTD3 ^ "-framework)")
+    | "NBGTD*"=> ("Von Neumann-Bernays-Goedel + Tarski + Dunaev (Shared across " ^ nameMKTD1 ^ "-system and " ^ nameMKTD3 ^ "-system)")
+    | "NBGT1" => ("Von Neumann-Bernays-Goedel + Tarski (" ^ nameMKTD1 ^ "-system / " ^ nameMKTD1 ^ "-framework)")
+    | "NBGT2" => ("Von Neumann-Bernays-Goedel + Tarski (" ^ nameMKTD3 ^ "-system / " ^ nameMKTD3 ^ "-framework)")
+    | "NBGT*" => ("Von Neumann-Bernays-Goedel + Tarski (Shared across " ^ nameMKTD1 ^ "-system and " ^ nameMKTD3 ^ "-system)")
+    | "NBG1"  => ("Von Neumann-Bernays-Goedel Class Theory (" ^ nameMKTD1 ^ "-system / " ^ nameMKTD1 ^ "-framework)")
+    | "NBG2"  => ("Von Neumann-Bernays-Goedel Class Theory (" ^ nameMKTD3 ^ "-system / " ^ nameMKTD3 ^ "-framework)")
+    | "NBG*"  => ("Von Neumann-Bernays-Goedel Class Theory (Shared across " ^ nameMKTD1 ^ "-system and " ^ nameMKTD3 ^ "-system)")
     | _       => "Obelisk Class Theory Variant (" ^ v ^ ")"
 
   datatype Sort =
@@ -266,7 +266,7 @@ struct
     | TSigma (x, s, body) => "(exists " ^ x ^ ":" ^ sortToString s ^ ". " ^ typeToString body ^ ")"
 
   (* ========================================================================= *)
-  (* 3-Strategy Notation Printers for MKTD2 ("for types"):                 *)
+  (* 3-Strategy Notation Printers for MKTD3 ("for types"):                 *)
   (*   2.1 LaTeX     : \mathbf{1} / \top, \mathbf{0} / \bot, \rightarrow,      *)
   (*                   \leftrightarrow, \times, +, \Pi, \Sigma                 *)
   (*   2.2 Unicode   : U+1D7D9, U+1D7D8, U+2192, U+2194, U+00D7, +, Pi, Sigma  *)

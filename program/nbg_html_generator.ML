@@ -1,7 +1,7 @@
 (**
   set_theory_prover/program/nbg_html_generator.ML
-  Direct SML HTML, Unicode & JSON Generator for Obelisk MKTD2-system:
-  MKTD2-framework Formulas-as-Types Library (`verified_theorems.ML`).
+  Direct SML HTML, Unicode & JSON Generator for Obelisk MKTD3-system:
+  MKTD3-framework Formulas-as-Types Library (`verified_theorems.ML`).
 
   IMPORTANT POLICY (CAPSLOCK RULE):
     - LaTeX and Unicode formula texts MUST NEVER be changed by AI processes directly!
@@ -16,15 +16,15 @@
     - Unicode formula view is the default across all generated pages.
 **)
 
-use "libs/unicodedefs.ML"; use "dependent_syntax.ML";
+use "libs/unicodedefs.ML"; use "libs/system_names.ML"; use "dependent_syntax.ML";
 use "dependent_eval.ML";
 use "dependent_typechecker.ML";
 use "verified_theorems.ML";
 use "html_common.ML";
-use "mktd2_symbol_references.ML";
+use "mktd3_symbol_references.ML";
 val generated_out_dir = page_export_stage ();
 
-structure References = MKTD2References;
+structure References = MKTD3References;
 val index = References.index;
 val declaration_page = References.declarationPage;
 
@@ -53,20 +53,20 @@ val nbg_extra_word_symbols : (string * string * string * string) list = [
   ("snd", "symbols/snd-op.html", "Second projection of Sigma pair (snd)", "\\mathsf{snd}"),
   ("transport", "symbols/eq-pred.html", "Equality transport into propositions", "\\mathsf{transport}"),
   ("refl", "symbols/eq-pred.html", "Reflexivity witness of identity type (refl)", "\\mathsf{refl}"),
-  ("choice", declaration_page "choice", "choice in the MKTD2 context", "\\mathsf{choice}"),
-  ("SuccOrd", declaration_page "SuccOrd", "SuccOrd in the MKTD2 context", "\\mathsf{SuccOrd}"),
+  ("choice", declaration_page "choice", ("choice in the " ^ nameMKTD3 ^ " context"), "\\mathsf{choice}"),
+  ("SuccOrd", declaration_page "SuccOrd", ("SuccOrd in the " ^ nameMKTD3 ^ " context"), "\\mathsf{SuccOrd}"),
   ("succ", declaration_page "omega", "Peano successor operator (succ)", "\\mathsf{succ}"),
   ("nat_rec", declaration_page "omega", "Peano natural number recursor (nat_rec)", "\\mathsf{nat\\_rec}"),
   ("CardOf", declaration_page "CardOf", "Cardinality assignment operator (CardOf, AST constructor: CpSymbol Cardinality)", "\\mathsf{CardOf}"),
   ("SymDiff", declaration_page "BinUnion", "Symmetric difference operator A \\triangle B (SymDiff)", "\\mathrm{SymDiff}"),
-  ("IdMor", declaration_page "IdMor", "IdMor in the MKTD2 context", "\\mathrm{IdMor}"),
+  ("IdMor", declaration_page "IdMor", ("IdMor in the " ^ nameMKTD3 ^ " context"), "\\mathrm{IdMor}"),
   ("ClassUniverse", declaration_page "ClassUniverse", "Grothendieck/Tarski class-universe predicate", "\\mathsf{ClassUniverse}"),
   ("Universe", declaration_page "Universe", "Grothendieck/Tarski universe predicate", "\\mathsf{Universe}"),
-  ("True", declaration_page "True", "True in the MKTD2 context", "\\top"),
-  ("False", declaration_page "False", "False in the MKTD2 context", "\\bot"),
-  ("Nat", declaration_page "Nat", "Nat in the MKTD2 context", "\\mathsf{Nat}"),
-  ("MKTD1", "symbols/theory-sort.html", "Default MKTD1-theory: Morse-Kelley + Tarski + Dunaev (MKTD1)", "\\mathsf{MKTD1}"),
-  ("MKTD2", "symbols/theory-sort.html", "Default MKTD2-theory: Morse-Kelley + Tarski + Dunaev (MKTD2)", "\\mathsf{MKTD2}"),
+  ("True", declaration_page "True", ("True in the " ^ nameMKTD3 ^ " context"), "\\top"),
+  ("False", declaration_page "False", ("False in the " ^ nameMKTD3 ^ " context"), "\\bot"),
+  ("Nat", declaration_page "Nat", ("Nat in the " ^ nameMKTD3 ^ " context"), "\\mathsf{Nat}"),
+  (nameMKTD1, "symbols/theory-sort.html", ("Default " ^ nameMKTD1 ^ "-theory: Morse-Kelley + Tarski + Dunaev (" ^ nameMKTD1 ^ ")"), ("\\mathsf{" ^ nameMKTD1 ^ "}")),
+  (nameMKTD3, "symbols/theory-sort.html", ("Default " ^ nameMKTD3 ^ "-theory: Morse-Kelley + Tarski + Dunaev (" ^ nameMKTD3 ^ ")"), ("\\mathsf{" ^ nameMKTD3 ^ "}")),
   ("Pi", "symbols/pi-binder.html", "Dependent Product Binder (Pi)", "\\Pi"),
   ("Sigma", "symbols/sigma-binder.html", "Dependent Sum Binder (Sigma)", "\\Sigma"),
   ("fun", "symbols/lambda-binder.html", "Lambda Abstraction Binder (fun / lambda)", "\\lambda"),
@@ -80,11 +80,11 @@ val nbg_extra_word_symbols : (string * string * string * string) list = [
   ("T", "symbols/variables.html", "Bound class variable or type-family variable T", "T"),
   ("r", "symbols/variables.html", "Bound class variable r", "r")
 ];
-fun belongs_to_mktd2 (_, href, _, _) =
+fun belongs_to_mktd3 (_, href, _, _) =
   case List.find (fn (slug,_,_) => href = "symbols/" ^ slug) symbol_roles of
       SOME (_,_,InMKTD1) => false
     | _ => true;
-val word_symbols = List.filter belongs_to_mktd2 (nbg_extra_word_symbols @ shared_word_symbols);
+val word_symbols = List.filter belongs_to_mktd3 (nbg_extra_word_symbols @ shared_word_symbols);
 
 fun lookup_word_symbol w =
   let
@@ -105,16 +105,16 @@ val nbg_extra_utf8_operators : (string * string * string * string) list = [
   (gForAll, "symbols/pi-binder.html", "Dependent product", "\\forall"),
   (gThereExists, "symbols/sigma-binder.html", "Dependent sum", "\\exists"),
   ("===", "symbols/definitional-eq.html", "Definitional / Eta Equivalence (===)", "\\equiv"),
-  ("->", "symbols/func-arrow.html", "MKTD2-theory Function Space Operator", "\\rightarrow"),
-  ("<->", "symbols/type-iff.html", "MKTD2-theory Type Equivalence", "\\leftrightarrow"),
+  ("->", "symbols/func-arrow.html", (nameMKTD3 ^ "-theory Function Space Operator"), "\\rightarrow"),
+  ("<->", "symbols/type-iff.html", (nameMKTD3 ^ "-theory Type Equivalence"), "\\leftrightarrow"),
   ("c=", declaration_page "Subset", "Subclass relation (c=)", "\\subseteq"),
   ("u+", declaration_page "BinUnion", "Binary union (u+)", "\\cup"),
   ("n*", declaration_page "BinInter", "Binary intersection (n*)", "\\cap"),
-  ("*", "symbols/prod-type.html", "MKTD2-theory Non-Dependent Product Type (*)", "\\times"),
+  ("*", "symbols/prod-type.html", (nameMKTD3 ^ "-theory Non-Dependent Product Type (*)"), "\\times"),
   ("[", declaration_page "DOPair", "Pair [A, B]", "["),
   ("]", declaration_page "DOPair", "Pair [A, B]", "]")
 ];
-val utf8_operators = List.filter belongs_to_mktd2 (nbg_extra_utf8_operators @ shared_utf8_operators);
+val utf8_operators = List.filter belongs_to_mktd3 (nbg_extra_utf8_operators @ shared_utf8_operators);
 
 val hyphenated_words = [
   "concentrated set values",
@@ -149,7 +149,7 @@ fun match_hyphenated _ _ [] = NONE
       end;
 
 fun resolve_sym_href base_href href =
-  if String.isPrefix "symbols/" href orelse String.isPrefix "mktd2_" href then
+  if String.isPrefix "symbols/" href orelse String.isPrefix "mktd3_" href then
     if String.isPrefix "../" base_href then "../" ^ href
     else href
   else
@@ -358,7 +358,7 @@ fun term_binder x prefix annotation body =
       val _ = term_bindings := (x,id) :: outer
   in (head ^ body () before term_bindings := outer)
      handle e => (term_bindings := outer; raise e) end;
-val application_delimiter = term_token (TermLink "symbols/mktd2-application.html");
+val application_delimiter = term_token (TermLink "symbols/mktd3-application.html");
 fun term_constant name spelling =
   case References.lookup name of
       SOME decl => term_token (TermLink (#href decl)) spelling
@@ -600,7 +600,7 @@ fun nbg_section_for_id (id: int) =
      "Lambda-term proofs of propositional axiom schemas and foundational combinators.")
   else if id <= 30 then
     ("nbg-sec-2", "2. Dependent Quantification &amp; Identity Types (NBG-020&ndash;NBG-030)",
-     ("Dependent product (Pi), dependent sum (Sigma), and Martin-L" ^ gLatinSmallOWithDiaeresis ^ "f identity type theorems in MKTD2-theory."))
+     ("Dependent product (Pi), dependent sum (Sigma), and Martin-L" ^ gLatinSmallOWithDiaeresis ^ ("f identity type theorems in " ^ nameMKTD3 ^ "-theory.")))
   else if id <= 64 then
     ("nbg-sec-3", "3. NBG/MK Set &amp; Class Foundations, Ordinals &amp; Dunaev Pairs (NBG-031&ndash;NBG-064)",
      "Sethood, proper classes, Russell's paradox, ordinals, omega, Dunaev tagged pairs, cardinals, and Tarski universes.")
@@ -701,9 +701,9 @@ fun render_nbg_sections grouped =
     String.concat (List.map render_one grouped)
   end;
 
-(* [WHY] #8114: the one axiom list of MKTD1 and MKTD2 on the website, generated from the tables in
+(* [WHY] #8114: the one axiom list of MKTD1 and MKTD3 on the website, generated from the tables in
    verified_theorems.ML (mktd1AxiomRules, mktdAxiomTable, eliminablePostulates,
-   mktd2PostulateTable); the same data as docs/MKTD2_AXIOM_FOOTPRINT.txt. *)
+   mktd3PostulateTable); the same data as docs/MKTD3_AXIOM_FOOTPRINT.txt. *)
 fun render_axiom_table_section () =
   let
     fun row cells = "        " ^ htTr (String.concat (List.map (fn c => htTd c) cells)) ^ "\n"
@@ -711,20 +711,20 @@ fun render_axiom_table_section () =
     fun table hd rows =
       htDivA [htAttr "class" "table-container"]
         (htTableA [htAttr "class" "section-external-table"] (head hd ^ htTbody ("\n" ^ String.concat rows)))
-    val t1 = table ["MKTD1 kernel axiom rule", "MKTD2 counterpart"]
+    val t1 = table [(nameMKTD1 ^ " kernel axiom rule"), (nameMKTD3 ^ " counterpart")]
       (List.map (fn (r, c) => row [htCode r, html_escape c]) VerifiedTheorems.mktd1AxiomRules)
-    val t2 = table ["MKTD2 postulate", "MKTD1 entry", "Relation"]
+    val t2 = table [(nameMKTD3 ^ " postulate"), (nameMKTD1 ^ " entry"), "Relation"]
       (List.map (fn (n, m1, note) => row [htCode n, html_escape m1, html_escape note]) VerifiedTheorems.mktdAxiomTable)
-    val t3 = table ["MKTD2 postulate", "Kind", "Note"]
+    val t3 = table [(nameMKTD3 ^ " postulate"), "Kind", "Note"]
       (List.map (fn (n, _) => row [htCode n, "eliminable", "a closed proof from the other postulates, re-checked at load time"])
          VerifiedTheorems.eliminablePostulates @
-       List.map (fn (n, k, note) => row [htCode n, html_escape k, html_escape note]) VerifiedTheorems.mktd2PostulateTable)
+       List.map (fn (n, k, note) => row [htCode n, html_escape k, html_escape note]) VerifiedTheorems.mktd3PostulateTable)
   in
     "  " ^ htSectionA [htAttr "class" "entries-section", htAttr "id" "axiom-table"]
       ("\n    " ^ htDivA [htAttr "class" "section-header"]
-         (htH2 "One axiom list for MKTD1 and MKTD2" ^
+         (htH2 ("One axiom list for " ^ nameMKTD1 ^ " and " ^ nameMKTD3) ^
           htPA [htAttr "class" "section-desc"]
-            ("Every primitive axiom rule of the MKTD1 kernel with its MKTD2 counterpart; the class-theory axioms postulated in MKTD2; and every other MKTD2 postulate with its kind. A theorem of kind " ^ htCode "theorem" ^ " is a theorem of MKTD1 that MKTD2 assumes until it is derived there. The program refuses to load with an unclassified postulate, and the gate fails on an MKTD1 kernel axiom without a row.")) ^
+            (("Every primitive axiom rule of the " ^ nameMKTD1 ^ " kernel with its " ^ nameMKTD3 ^ " counterpart; the class-theory axioms postulated in " ^ nameMKTD3 ^ "; and every other " ^ nameMKTD3 ^ " postulate with its kind. A theorem of kind ") ^ htCode "theorem" ^ (" is a theorem of " ^ nameMKTD1 ^ " that " ^ nameMKTD3 ^ " assumes until it is derived there. The program refuses to load with an unclassified postulate, and the gate fails on an " ^ nameMKTD1 ^ " kernel axiom without a row."))) ^
        "\n    " ^ t1 ^ "\n    " ^ t2 ^ "\n    " ^ t3 ^ "\n  ") ^ "\n"
   end
 
@@ -801,11 +801,11 @@ fun thm_to_plain_text (th: VerifiedTheorems.TheoremRecord) =
   end;
 
 
-(* ---------------- MKTD2 outline (operator 2026-12-05) ----------------
+(* ---------------- MKTD3 outline (operator 2026-12-05) ----------------
    [WHY] Companion of the MKTD1 outline (html_generator.ML, outline_mktd1.html): one compact list in the
    look of the old terminal demo. Rows: every record of allTheorems (number, kind, name, statement),
    then every postulate of globalTheoremContext (P.n, kind from its classification, name, type).
-   MKTD2 rules carry no side conditions; the last column names the postulate's classification. *)
+   MKTD3 rules carry no side conditions; the last column names the postulate's classification. *)
 fun outline2_pad (n: int) (s: string) : string =
   if String.size s >= n then s ^ " " else s ^ CharVector.tabulate (n - String.size s, fn _ => #" ");
 
@@ -866,7 +866,7 @@ fun outline2_html rows : string =
 fun write_both rel_path content =
   let
     val _ = write_file (generated_out_dir ^ "/" ^ rel_path)
-      (if String.isSuffix ".html" rel_path then theory_html InMKTD2 false content else content)
+      (if String.isSuffix ".html" rel_path then theory_html InMKTD3 false content else content)
   in
     ()
   end;
@@ -885,9 +885,9 @@ val _ =
 
     val grouped = group_nbg_theorems VerifiedTheorems.allTheorems
     (* [WHY] #8086 (operator 2026-12-04): nbg_library.html lists names and links to one page per
-       section (mktd2_<section>.html) that carries the full linked formulas. The section pages sit
+       section (mktd3_<section>.html) that carries the full linked formulas. The section pages sit
        next to nbg_library.html because the formula links are relative to generated/. *)
-    fun section_page sid = "mktd2_" ^ sid ^ ".html"
+    fun section_page sid = "mktd3_" ^ sid ^ ".html"
     fun index_item (th: VerifiedTheorems.TheoremRecord) =
       let
         val num_str = "NBG-" ^ pad3 (#id th)
@@ -909,11 +909,11 @@ val _ =
     val body_html = htP ("At generation time: " ^ stats_summary) ^ render_axiom_table_section () ^ index_html
 
     fun make_page (title_str, sub_str, body_html) =
-      htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/dependent_syntax.ML,\n                   set_theory_prover/program/dependent_eval.ML,\n                   set_theory_prover/program/dependent_typechecker.ML,\n                   set_theory_prover/program/verified_theorems.ML\n     Generator:    set_theory_prover/program/nbg_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle title_str ^ "\n  " ^ htScript ("\n    window.MathJax = {\n      tex: {\n        inlineMath: [['\\\\(', '\\\\)']],\n        displayMath: [['\\\\[', '\\\\]']],\n        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n      },\n      startup: { typeset: true }\n    };\n  ") ^ "\n  " ^ htScriptA [htAttr "id" "MathJax-script", htFlag "async", htAttr "src" "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"] "" ^ "\n  " ^ pages_css_link "" ^ "\n  " ^ formula_display_assets "" ^ "\n") ^ "\n" ^ htBodyA [htAttr "class" "mode-unicode hide-ansii"] ("\n  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ page_provenance_html {generator = "set_theory_prover/program/nbg_html_generator.ML", sources_html = htCode "verified_theorems.ML", rel_root = ""} ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" "../index.html"] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "outline_mktd2.html"] "MKTD2 Outline" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "nbg_library.html"] "MKTD2" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "assistant2.html"] "Reference index" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "symbols.html"] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "nbg_library.json"] ("NBG JSON DB") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "../repl.html"] ("Interactive REPL") ^ "\n      ") ^ "\n      " ^ htH1 title_str ^ "\n      " ^ htPA [htAttr "class" "subtitle"] ("MKTD2 &middot; " ^ sub_str) ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ formula_toggle_button ("latex", "Hide LaTeX", false) ^ "\n          " ^ formula_toggle_button ("unicode", "Hide Unicode", false) ^ "\n          " ^ formula_toggle_button ("ansii", "Hide ASCII", true) ^ "\n        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htMain ("\n" ^ body_html ^ "  ") ^ "\n") ^ "\n") ^ "\n"
+      htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/dependent_syntax.ML,\n                   set_theory_prover/program/dependent_eval.ML,\n                   set_theory_prover/program/dependent_typechecker.ML,\n                   set_theory_prover/program/verified_theorems.ML\n     Generator:    set_theory_prover/program/nbg_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^ htCommentClose ^ "\n" ^ htDoctype ^ "\n" ^ htHtmlA [htAttr "lang" "en"] ("\n" ^ htHead ("\n  " ^ htMetaA [htAttr "charset" "UTF-8"] ^ "\n  " ^ htMetaA [htAttr "name" "viewport", htAttr "content" "width=device-width, initial-scale=1.0"] ^ "\n  " ^ htTitle title_str ^ "\n  " ^ htScript ("\n    window.MathJax = {\n      tex: {\n        inlineMath: [['\\\\(', '\\\\)']],\n        displayMath: [['\\\\[', '\\\\]']],\n        packages: {'[+]': ['ams', 'color', 'noerrors', 'noundefined']}\n      },\n      startup: { typeset: true }\n    };\n  ") ^ "\n  " ^ htScriptA [htAttr "id" "MathJax-script", htFlag "async", htAttr "src" "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"] "" ^ "\n  " ^ pages_css_link "" ^ "\n  " ^ formula_display_assets "" ^ "\n") ^ "\n" ^ htBodyA [htAttr "class" "mode-unicode hide-ansii"] ("\n  " ^ htHeader ("\n    " ^ htDivA [htAttr "class" "header-inner"] ("\n      " ^ page_provenance_html {generator = "set_theory_prover/program/nbg_html_generator.ML", sources_html = htCode "verified_theorems.ML", rel_root = ""} ^ "\n      " ^ htNavA [htAttr "class" "nav-bar"] ("\n        " ^ htAA [htAttr "class" "nav-link obelisk-portal-link", htAttr "href" "../index.html"] ("Obelisk Portal") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "outline_mktd3.html"] (nameMKTD3 ^ " Outline") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "nbg_library.html"] nameMKTD3 ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "assistant2.html"] "Reference index" ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "symbols.html"] ("Symbol &amp; Type Index") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "nbg_library.json"] ("NBG JSON DB") ^ "\n        " ^ htAA [htAttr "class" "nav-link", htAttr "href" "../repl.html"] ("Interactive REPL") ^ "\n      ") ^ "\n      " ^ htH1 title_str ^ "\n      " ^ htPA [htAttr "class" "subtitle"] ((nameMKTD3 ^ " &middot; ") ^ sub_str) ^ "\n      " ^ htDivA [htAttr "class" "controls-bar"] ("\n        " ^ htDivA [htAttr "class" "control-group"] ("\n          " ^ htSpanA [htAttr "class" "control-label"] ("Formula Display:") ^ "\n          " ^ formula_toggle_button ("latex", "Hide LaTeX", false) ^ "\n          " ^ formula_toggle_button ("unicode", "Hide Unicode", false) ^ "\n          " ^ formula_toggle_button ("ansii", "Hide ASCII", true) ^ "\n        ") ^ "\n      ") ^ "\n    ") ^ "\n  ") ^ "\n  " ^ htMain ("\n" ^ body_html ^ "  ") ^ "\n") ^ "\n") ^ "\n"
 
     val nbg_html = make_page (
-      "MKTD2 library",
-      ("Generated directly from " ^ htCode "set_theory_prover/program/verified_theorems.ML" ^ " via " ^ htCode "nbg_html_generator.ML" ^ " for " ^ htStrong "MKTD2" ^ ". Each record in this index is checked by " ^ htCode "DependentTypeChecker.check" ^ " (" ^ htCode "program/dependent_typechecker.ML" ^ "); " ^ htCode ".nbg" ^ " surface files and " ^ htCode "VariantBridge" ^ " proof programs are checked by " ^ htCode "NBGCompiler.typeCheck" ^ " (" ^ htCode "program/nbg_compiler.ML" ^ "). Formulas are types: implications are function spaces, quantifiers are dependent products and sums (Pi, Sigma), and proofs are lambda-terms."),
+      (nameMKTD3 ^ " library"),
+      ("Generated directly from " ^ htCode "set_theory_prover/program/verified_theorems.ML" ^ " via " ^ htCode "nbg_html_generator.ML" ^ " for " ^ htStrong nameMKTD3 ^ ". Each record in this index is checked by " ^ htCode "DependentTypeChecker.check" ^ " (" ^ htCode "program/dependent_typechecker.ML" ^ "); " ^ htCode ".nbg" ^ " surface files and " ^ htCode "VariantBridge" ^ " proof programs are checked by " ^ htCode "NBGCompiler.typeCheck" ^ " (" ^ htCode "program/nbg_compiler.ML" ^ "). Formulas are types: implications are function spaces, quantifiers are dependent products and sums (Pi, Sigma), and proofs are lambda-terms."),
       body_html
     )
     val json_str =
@@ -936,29 +936,29 @@ val _ =
     val _ = (OS.FileSys.mkDir generated_out_dir handle _ => ())
     val _ = (OS.FileSys.mkDir (generated_out_dir ^ "/data") handle _ => ())
     val md_str =
-      htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/dependent_syntax.ML,\n                   set_theory_prover/program/dependent_eval.ML,\n                   set_theory_prover/program/dependent_typechecker.ML,\n                   set_theory_prover/program/verified_theorems.ML\n     Generator:    set_theory_prover/program/nbg_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^ htCommentClose ^ "\n\n# MKTD2 library\n\nAgent-friendly Markdown edition generated directly from `set_theory_prover/program/verified_theorems.ML` via `nbg_html_generator.ML` for **MKTD2**.\n\n- **At generation time:** " ^ stats_summary ^ "\n- **Machine-Readable JSON Database:** [nbg_library.json](nbg_library.json)\n- **MKTD1: all entries (Markdown):** [" ^ entries_stem ^ ".md](" ^ entries_stem ^ ".md)\n\n" ^ String.concat (List.map thm_to_markdown VerifiedTheorems.allTheorems)
+      htCommentOpen ^ " AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n     Source files: set_theory_prover/program/dependent_syntax.ML,\n                   set_theory_prover/program/dependent_eval.ML,\n                   set_theory_prover/program/dependent_typechecker.ML,\n                   set_theory_prover/program/verified_theorems.ML\n     Generator:    set_theory_prover/program/nbg_html_generator.ML\n     Regenerate:   cd /botworkspace/set_theory_prover/program && poly -q --use nbg_html_generator.ML\n" ^ htCommentClose ^ ("\n\n# " ^ nameMKTD3 ^ " library\n\nAgent-friendly Markdown edition generated directly from `set_theory_prover/program/verified_theorems.ML` via `nbg_html_generator.ML` for **" ^ nameMKTD3 ^ "**.\n\n- **At generation time:** ") ^ stats_summary ^ ("\n- **Machine-Readable JSON Database:** [nbg_library.json](nbg_library.json)\n- **" ^ nameMKTD1 ^ ": all entries (Markdown):** [") ^ entries_stem ^ ".md](" ^ entries_stem ^ ".md)\n\n" ^ String.concat (List.map thm_to_markdown VerifiedTheorems.allTheorems)
     val plain_str =
       "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
       "# Source: set_theory_prover/program/verified_theorems.ML\n" ^
       "# Generator: set_theory_prover/program/nbg_html_generator.ML\n" ^
       "# Summary: " ^ stats_summary ^ "\n\n" ^
       String.concat (List.map thm_to_plain_text VerifiedTheorems.allTheorems)
-    val _ = write_both "assistant2.html" (make_page ("MKTD2", "Reference index",
+    val _ = write_both "assistant2.html" (make_page (nameMKTD3, "Reference index",
       htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
-        [("outline_mktd2.html", "Outline"), ("nbg_library.html", "Index entries"),
+        [("outline_mktd3.html", "Outline"), ("nbg_library.html", "Index entries"),
          ("symbols/index.html", "Symbol index")]))))
     val _ = write_both "nbg_library.html" nbg_html
     val _ = List.app remove_generated retired_outputs
     val _ = write_both pages_css_file pages_css
     val _ = List.app (fn (sid, stitle, sdesc, rows) =>
         write_both (section_page sid)
-          (make_page (stitle, sdesc ^ " " ^ htAA [htAttr "href" "nbg_library.html"] "All MKTD2 entries",
+          (make_page (stitle, sdesc ^ " " ^ htAA [htAttr "href" "nbg_library.html"] ("All " ^ nameMKTD3 ^ " entries"),
                       render_nbg_sections [(sid, stitle, sdesc, rows)]))) grouped
     val _ = write_both "nbg_library.md" md_str
     val _ = write_both "nbg_library.txt" plain_str
     val _ = write_both "nbg_library.json" json_str
     val o2rows = outline2_rows ()
-    val back = htAA [htAttr "href" (outline_mktd2_stem ^ ".html")] "MKTD2 outline"
+    val back = htAA [htAttr "href" (outline_mktd3_stem ^ ".html")] (nameMKTD3 ^ " outline")
     fun write_record (th: VerifiedTheorems.TheoremRecord) =
       let val num = "NBG-" ^ pad3 (#id th)
           val name = #name th
@@ -972,7 +972,7 @@ val _ =
                                  | VerifiedTheorems.Definitional => "Definition "
                                  | VerifiedTheorems.Axiomatic => "Axiom "
           val derived = kind = VerifiedTheorems.Derived
-          val proof = "mktd2_proof_" ^ name ^ ".html"
+          val proof = "mktd3_proof_" ^ name ^ ".html"
           val _ = if derived then write_both proof (make_page ("Proof of " ^ html_escape name,
             htAA [htAttr "href" (References.recordPage name)] "Theorem",
             htH2 "Checked proof" ^ htPre (linked_term false (fn () => term_to_unicode (#proofProgram th))))) else ()
@@ -1011,9 +1011,9 @@ val _ =
           in case argument of
                NONE => ""
              | SOME proof => htH2 "Proof in the intended class model" ^ htP proof ^
-                 htP "The MKTD2 context still assumes this equality. This argument is a mathematical proof in the model." ^
+                 htP ("The " ^ nameMKTD3 ^ " context still assumes this equality. This argument is a mathematical proof in the model.") ^
                  (if name = "pst_cardof_omega" then htP (htAA
-                     [htAttr "href" "proofs/lem_omega_card_eq.html"] "MKTD1 kernel proof of the corresponding equality")
+                     [htAttr "href" "proofs/lem_omega_card_eq.html"] (nameMKTD1 ^ " kernel proof of the corresponding equality"))
                   else "")
           end
     fun formula prefix t =
@@ -1043,12 +1043,12 @@ val _ =
     val symbols = map (fn d => (#href d, #name d)) (#symbols index)
     val notation = map (fn n => (#href n, #title n)) (#notation index)
     val shared = map (fn stem => ("symbols/" ^ stem ^ ".html", stem)) (#shared index)
-    val _ = write_both (References.symbolPage "index") (make_page ("Symbol index", "MKTD2",
+    val _ = write_both (References.symbolPage "index") (make_page ("Symbol index", nameMKTD3,
       htH2 "Kernel symbols" ^ index_list "kernel-symbol" symbols ^ htH2 "Notation" ^ index_list "sym-link" (notation @ shared)))
     val _ = List.app write_record (#records index)
     val _ = List.app write_declaration (#declarationPages index)
     val _ = List.app write_notation (#notation index)
-    (* [WHY] Operator 2026-12-08: collapsible sections from program/outlines/mktd2_sections.txt
+    (* [WHY] Operator 2026-12-08: collapsible sections from program/outlines/mktd3_sections.txt
        (records by name). The kernel declarations follow the records in o2rows. Type
        declarations and constants are outline items: the spec may place one in a structure, the
        others form the leading sections "Types" and "Constants". Postulates and the axioms as declared in the kernel stay
@@ -1058,7 +1058,7 @@ val _ =
     fun row (r as (_, kind, name, _, _, _)) =
       {name = name, kind = kind, html = outline2_html [r], text = outline2_plain [r]}
     fun declsOf k = List.filter (fn (_, kind, _, _, _, _) => kind = k) declRows
-    val tree0 = outline_tree {spec = read_outline_spec "mktd2_sections.txt",
+    val tree0 = outline_tree {spec = read_outline_spec "mktd3_sections.txt",
                               items = List.map row recRows @ List.map row (declsOf "Typ" @ declsOf "Con"),
                               lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}
     (* the declared axioms share their names with the records: the namespace "kernel" keeps
@@ -1073,19 +1073,19 @@ val _ =
                                 children = children @ [declaredAxioms]}
                  | n => n) tree0 @
       [collapsed ("Postulates", NONE, declsOf "Pst")]
-    val _ = write_both (outline_mktd2_stem ^ ".txt")
-              ("MKTD2 Outline\n\n" ^
+    val _ = write_both (outline_mktd3_stem ^ ".txt")
+              ((nameMKTD3 ^ " Outline\n\n") ^
                "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
                "# Source: set_theory_prover/program/verified_theorems.ML\n" ^
                "# Generator: set_theory_prover/program/nbg_html_generator.ML (outline2_rows)\n" ^
                "# Columns: number, kind (Def Axm Thm; declarations: Typ Con Axm Pst), name; statement.\n" ^
-               "# Sections: set_theory_prover/program/outlines/mktd2_sections.txt\n" ^
+               "# Sections: set_theory_prover/program/outlines/mktd3_sections.txt\n" ^
                outline_tree_text tree)
-    val _ = write_both (outline_mktd2_stem ^ ".html")
-              (outline_document ("MKTD2", outline_mktd2_stem ^ ".txt", outline_tree_html tree))
+    val _ = write_both (outline_mktd3_stem ^ ".html")
+              (outline_document (nameMKTD3, outline_mktd3_stem ^ ".txt", outline_tree_html tree))
     val _ = print ("Successfully generated obeliskproofassistant.github.io/generated/{nbg_library.html,nbg_library.md,nbg_library.txt,nbg_library.json} (" ^ stats_summary ^ ")\n")
   in
     ()
   end;
 
-val _ = publish_pages "MKTD2" generated_out_dir;
+val _ = publish_pages nameMKTD3 generated_out_dir;

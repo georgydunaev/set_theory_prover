@@ -19,8 +19,8 @@ See `/botworkspace/AGENTS.md`, `/botworkspace/FACTBOOK.md`, and `/botworkspace/s
      - `is_free_for_in { with_what, instead_of, where_in }`
      - `substitute_free { with_what, instead_of, where_in }`
      - `alpha_rename_bound { with_what, instead_of, where_in }` (implemented by validating freshness and delegating the scope body replacement to `substitute_free`).
-4. **Strict Decoupling of `MKTD1` and `MKTD2` (`Fact 14`)**:
-   - `datatype MKTDVariant = MKTD1 | MKTD2` has only the two foundational variants—never a synthetic `"SharedMKTD"` constructor—because `MKTD1` (`MKTD1-framework`, `MKTD1-system` / `MKTD1-prover`, `MKTD1-theory`: axiomatic sequent calculus where `∈` returns `Bool`/`Fm`) and `MKTD2` (`MKTD2-framework`, `MKTD2-system` / `MKTD2-prover`, `MKTD2-theory`: dependent type theory where `∈` is a `Type` former `Class * Class -> Type`) are fundamentally different in their nature and keep separate symbol indexes (`mktd1_symbols` and `mktd2_core_symbols`).
+4. **Strict Decoupling of `MKTD1` and `MKTD3` (`Fact 14`)**:
+   - `datatype MKTDVariant = MKTD1 | MKTD3` has only the two foundational variants—never a synthetic `"SharedMKTD"` constructor—because `MKTD1` (`MKTD1-framework`, `MKTD1-system` / `MKTD1-prover`, `MKTD1-theory`: axiomatic sequent calculus where `∈` returns `Bool`/`Fm`) and `MKTD3` (`MKTD3-framework`, `MKTD3-system` / `MKTD3-prover`, `MKTD3-theory`: dependent type theory where `∈` is a `Type` former `Class * Class -> Type`) are fundamentally different in their nature and keep separate symbol indexes (`mktd1_symbols` and `mktd3_core_symbols`).
 5. **Code & Symbol Generation for Types Actually in Use**:
    - Type-indexed operator families (`IFV`, `FFI`, `FV`, `Enc`, `Dec`) are defined once as `'Type TypeIndexedFamily` and instantiated over `used_hygiene_types = [ty_Fm, ty_Ctx, ty_ClassTerm]` via `instantiate_family_for_used_types` and `generate_sml_code_for_used_types`.
 

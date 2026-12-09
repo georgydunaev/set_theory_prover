@@ -12,6 +12,7 @@ import unittest
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 NBG_COMPILER_PATH = os.path.join(REPO_DIR, "program", "nbg_compiler.ML")
 UNICODEDEFS_PATH = os.path.join(REPO_DIR, "program", "libs", "unicodedefs.ML")
+SYSTEM_NAMES_PATH = os.path.join(REPO_DIR, "program", "libs", "system_names.ML")
 
 
 class TestNBGCompiler(unittest.TestCase):
@@ -59,6 +60,7 @@ class TestNBGCompiler(unittest.TestCase):
         """Executes NBGCompiler in real Poly/ML 5.7.1 to verify proofs and soundness guards."""
         sml_script = f"""
         use "{UNICODEDEFS_PATH}";
+        use "{SYSTEM_NAMES_PATH}";
         use "{NBG_COMPILER_PATH}";
         open NBGCompiler;
 
@@ -131,6 +133,7 @@ class TestNBGCompiler(unittest.TestCase):
 
         sml_script = f"""
         use "{UNICODEDEFS_PATH}";
+        use "{SYSTEM_NAMES_PATH}";
         use "{NBG_COMPILER_PATH}";
         use "{surface_compiler_path}";
         open NBGCompiler;

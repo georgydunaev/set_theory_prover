@@ -1,6 +1,6 @@
 # Declaration of Principles
 
-Design principles of `set_theory_prover` (MKTD1-system and MKTD2-system), `foundations` and
+Design principles of `set_theory_prover` (MKTD1-system and MKTD3-system), `foundations` and
 `obeliskproofassistant.github.io`. This file states principles only. Every term it uses is
 defined in `FACTBOOK.md`; when this file and the FACTBOOK disagree, the FACTBOOK wins and this
 file is corrected. Working rules (git, limits, "one change in one file") are in
@@ -29,7 +29,7 @@ error.
 | One sequent calculus for all derivations of MKTD1. | Object-level formulas (stratum 0, `Fm₀`) and reflective formulas (those that use `Holds`, `FFI`, `IFV`, `Enc`, ...). Both have metalevel 1. | Comprehension over reflective formulas yields Tarski's undefinability paradox; the kernel admits only `Fm₀` (`is_object_level_fm0`, `newchecker/06_definitions.ML`). | FACTBOOK §3, §6 |
 | Syntax and derivability are reasoned about inside the theory. | The base theory 𝘛, the theory 𝘍 of the intended model, and the metatheory 𝘌. | By Gödel's incompleteness theorems 𝘛 is not complete and does not prove its own consistency; 𝘍 is complete and not recursively axiomatizable. | FACTBOOK §2 |
 | Class equality is extensional. | Elements on the right (`∀Y (Y ∈ A ⟺ Y ∈ B)`, all classes) and membership profiles on the left (sets only). | A proper class is a member of nothing, so the left profile would identify all proper classes. | FACTBOOK §7 |
-| The two systems describe one domain. | MKTD1 (sequents, derivation trees) and MKTD2 (typing, λ-terms). | Different primitive judgments; merging them would hide which kernel checked what. | FACTBOOK §1 |
+| The two systems describe one domain. | MKTD1 (sequents, derivation trees) and MKTD3 (typing, λ-terms). | Different primitive judgments; merging them would hide which kernel checked what. | FACTBOOK §1 |
 | Binders are uniform (one binder payload). | A binder and the occurrences it binds; typing `:` and membership `∈`; the four arrows. | Confusing them produces ill-formed displays and wrong rules. | FACTBOOK §5, §8 |
 
 ## 2. Define once, display by generation

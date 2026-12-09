@@ -1,6 +1,6 @@
 # dependent_typechecker.ML: local invariants
 
-TCB for MKTD2-system (with `dependent_eval.ML`). See GitLab #8079 and
+TCB for MKTD3-system (with `dependent_eval.ML`). See GitLab #8079 and
 the cross-repo audit of 2026-11-24, P1 (removed document; see `docs/REMOVED_DOCUMENTS.md`).
 
 ## Formation rules (never weaken)
@@ -54,13 +54,13 @@ the cross-repo audit of 2026-11-24, P1 (removed document; see `docs/REMOVED_DOCU
 the motive's type, compare its domain by conversion, and require a Type- or
 Prop-valued codomain. Each recursor still checks its own carrier, target,
 branches and fresh dependent step binders. This does not relax formation.
-`poly -q --use tests/sml_slices/slice_e_mktd2_formation_rules.ML </dev/null` (run from repo root):
+`poly -q --use tests/sml_slices/slice_e_mktd3_formation_rules.ML </dev/null` (run from repo root):
 29 exact assertions (the original 22 formation/scope checks plus seven
 numeric syntax/model boundary regressions).
 `variants/variant2_higher_order/higher_order_assistant.ML` (gate step 3b) cross-checks all bridged
 statements.
 
-`tests/sml_slices/slice_p_mktd2_contexts.ML` covers signature/local separation, context
+`tests/sml_slices/slice_p_mktd3_contexts.ML` covers signature/local separation, context
 capture, alpha-invariant inference, beta reduction, pair binders, and declarations. Its
 closed equality attack was accepted by the previous checker; the repaired checker rejects
 it while accepting the alpha-renamed term's correct type.
@@ -88,7 +88,7 @@ not an uncaught implementation exception. Slice e checks both rejection and
 ordinary zero/positive cases. This implements the model's natural-number
 indices; it does not assert completeness of numeral conversion.
 
-`tests/sml_slices/slice_ac_mktd2_family_values.ML` checks registered `Dom` and
+`tests/sml_slices/slice_ac_mktd3_family_values.ML` checks registered `Dom` and
 `ValOf` definitions against both guarded-evaluation branches. It checks
 represented empty values separately from absent fibres and requires the
 membership sethood guard. Projection of an opaque predicate proof uses an
@@ -141,7 +141,7 @@ Slices ag/ah exercise normalization/capture/resource boundaries, dependent
 ascriptions across module inlining, non-projectability of Prop existentials,
 list formation and recursion, the bytecode VM and the ODL implicational checker.
 These checks do not prove general normalization, canonicity, parametricity of
-Church proof encodings, or soundness of the entire MKTD1/MKTD2 implementation.
+Church proof encodings, or soundness of the entire MKTD1/MKTD3 implementation.
 
 
 ## Fixed sums, trees and proof-producing hosting

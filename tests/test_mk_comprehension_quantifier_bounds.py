@@ -145,7 +145,7 @@ class TestMKComprehensionQuantifierBounds(unittest.TestCase):
             capture_output=True, text=True, timeout=20,
         )
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("MKTD2 kernel rejected", result.stderr)
+        self.assertIn("MKTD3 kernel rejected", result.stderr)
         with open(os.path.join(REPO_DIR, "devsessions", "proof_telemetry.jsonl"), encoding="utf-8") as stream:
             last = json.loads([line for line in stream if line.strip()][-1])
         self.assertEqual(last["theorem_name"], "proofOrdinalTrichotomy")

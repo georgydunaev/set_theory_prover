@@ -1,4 +1,4 @@
-# MKTD2: The Higher-Order Proof Assistant (Rocq-Style Formulas-as-Types / Curry–Howard Dependent Type Theory)
+# MKTD3: The Higher-Order Proof Assistant (Rocq-Style Formulas-as-Types / Curry–Howard Dependent Type Theory)
 
 > **Location**: `/botworkspace/set_theory_prover/variants/variant2_higher_order/`
 > **Core Kernel & Compiler Modules**:
@@ -9,18 +9,18 @@
 > - `../../program/ordinal_theorems.ML`, `../../program/peano_inductive_recursion.ML`
 > - `../../program/nbg_set_algebra.ML`, `../../program/nbg_functions.ML`, `../../program/nbg_power_theorems.ML`, `../../program/nbg_regularity.ML`, `../../program/nbg_choice_theorems.ML`, `../../program/nbg_limitation_of_size.ML`, `../../program/nbg_ordinal_properties.ML`
 > - `../../program/nbg_quat_stage3.ML`, `../../program/nbg_quat_ext.ML` (2-Stage Stabilized Quotation & Tarski Stratification)
-> - `../../program/variant_bridge.ML` (Bidirectional Translation Bridge between MKTD2 and MKTD1)
-> - `higher_order_assistant.ML` (Executable Entry Point for MKTD2)
+> - `../../program/variant_bridge.ML` (Bidirectional Translation Bridge between MKTD3 and MKTD1)
+> - `higher_order_assistant.ML` (Executable Entry Point for MKTD3)
 
 ---
 
 ## 1. Architectural Vision: Formulas as Types, Proofs as Functional Programs
 
-**MKTD2** is the **Higher-Order (Rocq-style / Curry–Howard / Formulas-as-Types) Proof Assistant** of the Obelisk project. All theorems, proof terms, tactics, Dedukti exporters, and `.nbg` surface libraries developed in this paradigm are preserved 100% intact.
+**MKTD3** is the **Higher-Order (Rocq-style / Curry–Howard / Formulas-as-Types) Proof Assistant** of the Obelisk project. All theorems, proof terms, tactics, Dedukti exporters, and `.nbg` surface libraries developed in this paradigm are preserved 100% intact.
 
-In MKTD2, mathematical statements of NBG and MK Class Theory are interpreted **semantically as types**, and formal proofs are **executable functional programs (`Expr`)** whose static types are the theorems they prove:
+In MKTD3, mathematical statements of NBG and MK Class Theory are interpreted **semantically as types**, and formal proofs are **executable functional programs (`Expr`)** whose static types are the theorems they prove:
 
-| Logical / Set-Theoretic Construction | MKTD2 Curry–Howard Type (`NBGCompiler.Type`) | Proof Term Introduction / Elimination (`NBGCompiler.Expr`) |
+| Logical / Set-Theoretic Construction | MKTD3 Curry–Howard Type (`NBGCompiler.Type`) | Proof Term Introduction / Elimination (`NBGCompiler.Expr`) |
 | :--- | :--- | :--- |
 | Membership `(x ∈ Y)` | `TIn(x, Y)` | Comprehension `compr(x. φ(x), z)`, Extensionality `ext(A, B)`, Heredity `heredity(x, Y)` |
 | Equality `(X = Y)` | `TEq(X, Y)` | `refl(t)`, `sym(p)`, `trans(p, q)`, `rewrite(eqP, u. φ(u), baseP)` |
@@ -60,7 +60,7 @@ This allows us to view `:` intuitively as a membership relation while maintainin
 
 As noted in the opening header of `program/types/typetheory.ML` (lines 1–18), the formulas of NBG/MK admit two distinct interpretations with different philosophical and metatheoretic properties:
 
-1. **The "Semantic" Interpretation (MKTD2 — Higher-Order Dependent Type Theory)**:
+1. **The "Semantic" Interpretation (MKTD3 — Higher-Order Dependent Type Theory)**:
    - Unlike the "standard" setting where terms are interpreted as sets and classes are interpreted as types, Obelisk uses a one-level-higher semantic setting: **terms are interpreted as classes** (sets or proper classes), and **types are interpreted as conglomerates**, which are used interchangeably with **predicates on the conglomerate of all classes** (`Class -> Bool`, e.g. the default type `Class` is the constant-true predicate `λ(C:Class). ⊤`).
    - Implications `φ → ψ` are interpreted as genuine function spaces between proof types, and universal quantifiers `∀(X:Class), φ(X)` are dependent product types (`Π(X:Class), φ(X)`) ranging over the conglomerate of all classes.
    - **Bound (bounded) quantifiers** `∀(x ∈ Y), φ(x)` and `∃(x ∈ Y), φ(x)` are short forms for `∀(x:Class), (x ∈ Y) → φ(x)` and `∃(x:Class), (x ∈ Y) ∧ φ(x)` using the default type `Class`.
@@ -74,12 +74,12 @@ As noted in the opening header of `program/types/typetheory.ML` (lines 1–18), 
 
 ---
 
-## 4. How MKTD2 and MKTD1 Are Connected: The Bidirectional Translation Bridge
+## 4. How MKTD3 and MKTD1 Are Connected: The Bidirectional Translation Bridge
 
-Because every constructive or classical proof term `e : Expr` in MKTD2 (`NBGCompiler`) is a finite syntax tree built from explicit logical and set-theoretic inference rules (`ELam`, `EApp`, `ETLam`, `ETApp`, `EAxCompr`, `EAxExt`, `EAxHeredity`, `EAxDOPairProj`, etc.), **MKTD2 and MKTD1 are formally connected by an executable bidirectional translation functor** implemented in `program/variant_bridge.ML` (`VariantBridge`):
+Because every constructive or classical proof term `e : Expr` in MKTD3 (`NBGCompiler`) is a finite syntax tree built from explicit logical and set-theoretic inference rules (`ELam`, `EApp`, `ETLam`, `ETApp`, `EAxCompr`, `EAxExt`, `EAxHeredity`, `EAxDOPairProj`, etc.), **MKTD3 and MKTD1 are formally connected by an executable bidirectional translation functor** implemented in `program/variant_bridge.ML` (`VariantBridge`):
 
 ```text
-  MKTD2 (Higher-Order Formulas-as-Types)          MKTD1 (1st-Order NBG 7-Part Anatomy)
+  MKTD3 (Higher-Order Formulas-as-Types)          MKTD1 (1st-Order NBG 7-Part Anatomy)
   ==========================================          ========================================
   NBGCompiler.Term                           <----->  VariantBridge.V1ClassTerm
   NBGCompiler.Type (Curry-Howard Type)       <----->  VariantBridge.V1Fm (1st-Order Formula)
@@ -99,17 +99,17 @@ Because every constructive or classical proof term `e : Expr` in MKTD2 (`NBGComp
 2. **`translateTypeV2ToV1Fm : NBGCompiler.Type -> V1Fm`** and **`translateFmV1ToV2Type : V1Fm -> NBGCompiler.Type`**:
    - Translates dependent function/product/sum types (`TArrow`, `TProd`, `TOr`, `TPi`, `TSigma`) to 1st-order NBG logical connectives and sorted quantifiers (`V1FImp`, `V1FAnd`, `V1FOr`, `V1FForall`, `V1FExists`), and vice versa, including $\beta$-reduction of semantic type predicates `Emb(T)(c)`.
 3. **`translateExprV2ToV1Anatomy`** and **`translateAnatomyV1ToV2`**:
-   - Type-checks a MKTD2 proof program `prf : Expr` under `NBG_Predicative` or `MK_Impredicative`, peels leading universal quantifiers into explicit schematic parameters `(params)`, packages the 7-part Option B `Stmt` anatomy in MKTD1, and verifies that round-tripping back to MKTD2 re-typechecks to an $\alpha\beta$-convertible theorem type!
+   - Type-checks a MKTD3 proof program `prf : Expr` under `NBG_Predicative` or `MK_Impredicative`, peels leading universal quantifiers into explicit schematic parameters `(params)`, packages the 7-part Option B `Stmt` anatomy in MKTD1, and verifies that round-tripping back to MKTD3 re-typechecks to an $\alpha\beta$-convertible theorem type!
 
 ---
 
-## 5. Running & Verifying MKTD2
+## 5. Running & Verifying MKTD3
 
-To run the standalone MKTD2 verification suite (and its translation bridge to MKTD1) in Poly/ML:
+To run the standalone MKTD3 verification suite (and its translation bridge to MKTD1) in Poly/ML:
 ```bash
 poly -q --use /botworkspace/set_theory_prover/variants/variant2_higher_order/higher_order_assistant.ML
 ```
-To export the monolithic MKTD2 + bridge compilation unit (`generated/export/obelisk_unfolded.ML`):
+To export the monolithic MKTD3 + bridge compilation unit (`generated/export/obelisk_unfolded.ML`):
 ```bash
 cd /botworkspace/set_theory_prover/program && poly -q --maxheap 3300 --use export_certificates_and_bundles.ML </dev/null
 ```

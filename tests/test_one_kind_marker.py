@@ -2,7 +2,7 @@
 and thm, then one needs to go").
 
 Checked: kind-prefixed names in SML strings and SML value identifiers under program/ (MKTD1
-entries, lemmas, kernel definitions, MKTD2 records). The same rule is enforced on the generated
+entries, lemmas, kernel definitions, MKTD3 records). The same rule is enforced on the generated
 index by one_kind_marker in program/html_generator.ML. Full words such as "axiom" or "rule"
 are content, not markers.
 """

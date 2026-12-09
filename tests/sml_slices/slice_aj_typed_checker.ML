@@ -55,5 +55,5 @@ struct
   val outcomes = mapi agrees proofs
   val passed = List.length (List.filter (fn x => x) outcomes)
   val _ = print ("slice_aj: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length proofs) ^ " passed\n")
-  val _ = if passed = List.length proofs then () else raise Fail "ODL/MKTD1 differential disagreement"
+  val _ = if passed = List.length proofs then () else raise Fail ("ODL/" ^ nameMKTD1 ^ " differential disagreement")
 end;

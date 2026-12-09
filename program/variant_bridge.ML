@@ -3,7 +3,7 @@
   Dual Semantics of typetheory.ML, Decoupled Brackets (Enc / Dec / Emb vs <|...|> / [|...|]),
   and Bidirectional Translation Bridge between:
     - MKTD1: MKTD1-system / MKTD1-prover (MKTD1-framework, MKTD1-theory: Fm, Ctx, Theory, Stmt, Prf, ProofsOf, Theorems)
-    - MKTD2: MKTD2-system / MKTD2-prover (MKTD2-framework, MKTD2-theory: Formulas-as-Types / NBGCompiler Curry-Howard)
+    - MKTD3: MKTD3-system / MKTD3-prover (MKTD3-framework, MKTD3-theory: Formulas-as-Types / NBGCompiler Curry-Howard)
 
   PORTABILITY INVARIANT (User Directive #16):
     Written in strict portable Standard ML (SML'97) compatible with both
@@ -29,21 +29,21 @@ struct
       MK_ClassTheory          (* Default: Morse-Kelley impredicative class comprehension *)
     | NBG_ClassTheory         (* Optional: Von Neumann-Bernays-Godel predicative comprehension *)
 
-  (* Toggle 3: Presentation / Assistant Variant Mode (Strict MKTD1 / MKTD2 Nomenclature) *)
+  (* Toggle 3: Presentation / Assistant Variant Mode (Strict MKTD1 / MKTD3 Nomenclature) *)
   datatype AssistantVariantMode =
       Variant1_MKTD1          (* MKTD1-framework / MKTD1-system / MKTD1-prover / MKTD1-theory *)
-    | Variant2_MKTD2          (* MKTD2-framework / MKTD2-system / MKTD2-prover / MKTD2-theory *)
+    | Variant2_MKTD3          (* MKTD3-framework / MKTD3-system / MKTD3-prover / MKTD3-theory *)
 
   (* Backwards-compatible SML value aliases for existing scripts *)
   val Variant1_FirstOrder : AssistantVariantMode = Variant1_MKTD1
-  val Variant2_HigherOrder : AssistantVariantMode = Variant2_MKTD2
+  val Variant2_HigherOrder : AssistantVariantMode = Variant2_MKTD3
 
   fun describeVariantMode (m: AssistantVariantMode) : string =
     case m of
       Variant1_MKTD1 =>
-        "MKTD1-system / MKTD1-prover (MKTD1-framework, MKTD1-theory)"
-    | Variant2_MKTD2 =>
-        "MKTD2-system / MKTD2-prover (MKTD2-framework, MKTD2-theory)"
+        (nameMKTD1 ^ "-system / " ^ nameMKTD1 ^ "-prover (" ^ nameMKTD1 ^ "-framework, " ^ nameMKTD1 ^ "-theory)")
+    | Variant2_MKTD3 =>
+        (nameMKTD3 ^ "-system / " ^ nameMKTD3 ^ "-prover (" ^ nameMKTD3 ^ "-framework, " ^ nameMKTD3 ^ "-theory)")
 
   type GlobalDisplayConfig = {
     terminology: TerminologyMode,
@@ -788,10 +788,10 @@ struct
     end
 
   (* ========================================================================= *)
-  (* 6. BIDIRECTIONAL TRANSLATION FUNCTIONS (MKTD2 <-> MKTD1)          *)
+  (* 6. BIDIRECTIONAL TRANSLATION FUNCTIONS (MKTD3 <-> MKTD1)          *)
   (* ========================================================================= *)
 
-  (* 6.1 Translate MKTD2 Term (NBGCompiler.Term) -> MKTD1 ClassTerm *)
+  (* 6.1 Translate MKTD3 Term (NBGCompiler.Term) -> MKTD1 ClassTerm *)
   fun translateTermV2ToV1 (t: Term) : V1ClassTerm =
     case t of
       Const c => V1CConst c
@@ -820,7 +820,7 @@ struct
     | COmega => V1COmega
     | COn => V1COn
 
-  (* 6.2 Translate MKTD2 Type (Curry-Howard Formula) -> MKTD1 Formula (V1Fm) *)
+  (* 6.2 Translate MKTD3 Type (Curry-Howard Formula) -> MKTD1 Formula (V1Fm) *)
   and translateTypeV2ToV1Fm (ty: Type) : V1Fm =
     case ty of
       TProp => V1FTop
@@ -854,7 +854,7 @@ struct
     | TSigma (x, SetSort, body) => V1FExists (x, V1TySet, translateTypeV2ToV1Fm body)
     | TSigma (x, ClassSort, body) => V1FExists (x, V1TyClass, translateTypeV2ToV1Fm body)
 
-  (* 6.3 Translate MKTD1 ClassTerm -> MKTD2 Term *)
+  (* 6.3 Translate MKTD1 ClassTerm -> MKTD3 Term *)
   and translateTermV1ToV2 (c: V1ClassTerm) : Term =
     case c of
       V1CVar x => FVar x
@@ -977,7 +977,7 @@ struct
     | V1CProofsOfClass s => Fn ("ProofsOf", [translateTermV1ToV2 s])
     | V1CTheoremsClass => Const "Theorems"
 
-  (* 6.4 Translate MKTD1 Formula (V1Fm) -> MKTD2 Curry-Howard Type *)
+  (* 6.4 Translate MKTD1 Formula (V1Fm) -> MKTD3 Curry-Howard Type *)
   and translateFmV1ToV2Type (fm: V1Fm) : Type =
     case fm of
       V1FTop => TTop
@@ -1031,11 +1031,11 @@ struct
         end
     | _ => ([], fm)
 
-  (* Re-quantify explicit parameters when translating MKTD1 back to MKTD2 *)
+  (* Re-quantify explicit parameters when translating MKTD1 back to MKTD3 *)
   fun wrapExplicitParams (params: V1Param list) (body: V1Fm) : V1Fm =
     List.foldr (fn ((x, ty), acc) => V1FForall (x, ty, acc)) body params
 
-  (* 6.5 Translate a Verified MKTD2 Proof Program -> MKTD1 7-Part Anatomy *)
+  (* 6.5 Translate a Verified MKTD3 Proof Program -> MKTD1 7-Part Anatomy *)
   fun translateExprV2ToV1Anatomy
         (baseName: string)
         (lvl: TheoryLevel)
@@ -1070,7 +1070,7 @@ struct
       }
     end
 
-  (* 6.6 Translate a MKTD1 7-Part Anatomy -> MKTD2 Verified Theorem *)
+  (* 6.6 Translate a MKTD1 7-Part Anatomy -> MKTD3 Verified Theorem *)
   fun translateAnatomyV1ToV2 (a: V1TheoremAnatomy) : (string * Type * Expr option * bool) =
     let
       val fullV1Fm = wrapExplicitParams (#params a) (#fm a)
@@ -1564,7 +1564,7 @@ struct
                 end))
           end)))
 
-  (* Reflexive Identity for Canonical Ground-Set Check Names in MKTD2-theory (thm_115):
+  (* Reflexive Identity for Canonical Ground-Set Check Names in MKTD3-theory (thm_115):
      forall (P:Class) (x:Class) (p:Class),
        ([x, p]_D = [x, p]_D) /\
        ((p in P /\ x in V) -> ([x, p]_D = [x, p]_D /\ x in V)) *)
@@ -1844,7 +1844,7 @@ struct
                   EApp (ETApp (ESnd (EVar "h"), FVar "B"), ESnd (EFst (EVar "h")))))
             end))))
 
-  (* NBG/MK theorems bridged from MKTD2-system to MKTD1-system (records 115-220 removed 2026-11-26, #8096) *)
+  (* NBG/MK theorems bridged from MKTD3-system to MKTD1-system (records 115-220 removed 2026-11-26, #8096) *)
   val bridgedProofPrograms : (string * TheoryLevel * Expr) list = [
       ("russell_not_set_constructive", NBG_Predicative, proofRussellClassNotSet),
       ("russell_proper", NBG_Predicative, proofRussellProper),
@@ -1902,7 +1902,7 @@ struct
 
   (* ========================================================================= *)
   (* 7b. OPAQUE KERNEL DEFINITIONS (PKernelDef_prf) & GROTHENDIECK UNIVERSES   *)
-  (*     Bidirectional Bridge between MKTD1-theory and MKTD2-theory (GL-062)   *)
+  (*     Bidirectional Bridge between MKTD1-theory and MKTD3-theory (GL-062)   *)
   (* ========================================================================= *)
 
   datatype V1KernelDefCert =
@@ -2429,11 +2429,11 @@ struct
       | _ =>
           raise KernelDefBridgeError ("Unknown or arity-mismatched PKernelDef_prf: " ^ name)
 
-  (* Unfold an opaque PKernelDef_prf certificate directly into an MKTD2-theory Type *)
+  (* Unfold an opaque PKernelDef_prf certificate directly into an MKTD3-theory Type *)
   fun unfoldPKernelDefV2 (cert: V1KernelDefCert) : Type =
     translateFmV1ToV2Type (unfoldPKernelDefV1 cert)
 
-  (* MKTD2-system proof expressions for Grothendieck Universe definitions *)
+  (* MKTD3-system proof expressions for Grothendieck Universe definitions *)
   fun mkDefinitionalIffProof (paramVar: string) (lhsTy: Type) (rhsTy: Type) : Expr =
     ETLam (paramVar, ClassSort,
       EIffIntro (
@@ -2527,7 +2527,7 @@ struct
       mkDefinitionalIffProof "U" lhs rhs
     end
 
-  (* MKTD2-system proofs of the components of thm_universal_class_is_class_universe (3.69: V class-universe) *)
+  (* MKTD3-system proofs of the components of thm_universal_class_is_class_universe (3.69: V class-universe) *)
   val proofUnivIsTransitive : Expr =
     let
       val rawSub =
@@ -2833,7 +2833,7 @@ struct
     (* Hypothesis H3 (Strict Separation of \tau_NBG vs \tau_MK Comprehension):
        Impredicative class comprehension { x | \forall (Y:Class), (x \in Y) }
        is accepted by \tau_MK (MK_Impredicative) and rejected by \tau_NBG
-       (NBG_Predicative) in both MKTD1 and MKTD2. *)
+       (NBG_Predicative) in both MKTD1 and MKTD3. *)
     fun testH3_NBGvsMKComprehensionSeparation () : bool =
       let
         val v1ImpredBody = V1FForall ("Y", V1TyClass, V1FIn (V1CVar "x", V1CVar "Y"))
@@ -2855,10 +2855,10 @@ struct
         v2NBGRejected
       end
 
-    (* Hypothesis H4 (Bidirectional Isomorphism of MKTD1 & MKTD2):
-       Every proof term in MKTD2 translates to a 7-part Option B
+    (* Hypothesis H4 (Bidirectional Isomorphism of MKTD1 & MKTD3):
+       Every proof term in MKTD3 translates to a 7-part Option B
        anatomy in MKTD1 whose formula + parameter signature translates back to
-       an alpha-beta-convertible Type in MKTD2 verified by the kernel. *)
+       an alpha-beta-convertible Type in MKTD3 verified by the kernel. *)
     fun testH4_BidirectionalBridgeIsomorphism () : bool =
       let
         val anatomies = buildAllBridgedTheorems ()

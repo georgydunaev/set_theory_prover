@@ -14,7 +14,7 @@
   computation rules for every pair of classes. The dependent conditional if_dep(b, t1, t2) has a
   result whose type depends on b: 3.24 states that for b = T and b = F the selected element lies
   in the selected type, IF b THEN X ELSE Y FI, which is T_e(b) for the family T_e(T) = X,
-  T_e(F) = Y (MKTD2 proves the same rules as thm_85 / thm_86 in verified_theorems.ML). Until
+  T_e(F) = Y (MKTD3 proves the same rules as thm_85 / thm_86 in verified_theorems.ML). Until
   2026-12-05 both entries were unchecked postulates on the kernel allowlist
   (newchecker/06_definitions.ML), displayed by hand-written strings while their kernel formula
   was the 3.23 formula for both; now each entry's formula is generated from the statement below

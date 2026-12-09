@@ -1,5 +1,5 @@
 (* Signature/local separation and alpha-invariant context extension. *)
-use "program/libs/unicodedefs.ML"; use "program/dependent_syntax.ML";
+use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML"; use "program/dependent_syntax.ML";
 use "program/dependent_eval.ML";
 use "program/dependent_typechecker.ML";
 
@@ -96,5 +96,5 @@ struct
   val _ = List.app (fn (name, ok) => if ok then () else print ("[FAIL] " ^ name ^ "\n")) results
   val passed = List.length (List.filter #2 results)
   val _ = print ("slice_p: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length results) ^ " passed\n")
-  val _ = if passed = List.length results then () else raise Fail "MKTD2 context regressions"
+  val _ = if passed = List.length results then () else raise Fail (nameMKTD3 ^ " context regressions")
 end;

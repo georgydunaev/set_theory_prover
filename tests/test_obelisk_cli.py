@@ -167,7 +167,7 @@ fun result (n : Nat) : Nat = sum_rec Nat Nat (fn (s : S) => Nat)
     def test_universe_requires_both_class_closure_and_sethood(self):
         with tempfile.TemporaryDirectory() as work:
             source = Path(work, "universe.nbg")
-            source.write_text(r"""theory MKTD2;
+            source.write_text(r"""theory MKTD3;
 theorem sethood : forall (U : Class). (U universe) -> (U set) =
   Lam (U : Class) => fn (h : Universe(U)) => snd(unfold(h, ((U class-universe) /\ (U set))));
 theorem class_closure : forall (U : Class). (U universe) -> (U class-universe) =
@@ -179,7 +179,7 @@ theorem introduction : forall (U : Class). ((U class-universe) /\ (U set)) -> (U
             good = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(good.returncode, 0, good.stderr)
             self.assertEqual(json.loads(good.stdout)["count"], 3)
-            source.write_text("""theory MKTD2;
+            source.write_text("""theory MKTD3;
 theorem missing_sethood : forall (U : Class). (U class-universe) -> (U universe) =
   Lam (U : Class) => fn (h : ClassUniverse(U)) => fold(h, (U universe));
 """)
@@ -228,7 +228,7 @@ theorem missing_sethood : forall (U : Class). (U class-universe) -> (U universe)
             with self.subTest(args=args):
                 proc = subprocess.run([sys.executable, OBELISK_CLI, *args], capture_output=True, text=True, timeout=20)
                 self.assertNotEqual(proc.returncode, 0)
-                self.assertIn("MKTD2 kernel rejected", proc.stderr)
+                self.assertIn("MKTD3 kernel rejected", proc.stderr)
                 self.assertIn(reason, proc.stderr)
                 self.assertNotIn('"status": "PASS"', proc.stdout)
 

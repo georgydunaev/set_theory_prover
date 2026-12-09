@@ -21,15 +21,15 @@ OUT = os.path.join(REPO, "docs", "PROGRAM_FILES.md")
 
 # [WHY] One place for the role of every top-level program file; the table is generated.
 ROLES = {
-    # MKTD2 kernel (trusted base, FACTBOOK section 13)
-    "dependent_syntax.ML": ("kernel", "MKTD2 kernel: terms and contexts"),
-    "dependent_eval.ML": ("kernel", "MKTD2 kernel: substitution, normalization, definitional equality"),
-    "dependent_typechecker.ML": ("kernel", "MKTD2 kernel: the type checker"),
+    # MKTD3 kernel (trusted base, FACTBOOK section 13)
+    "dependent_syntax.ML": ("kernel", "MKTD3 kernel: terms and contexts"),
+    "dependent_eval.ML": ("kernel", "MKTD3 kernel: substitution, normalization, definitional equality"),
+    "dependent_typechecker.ML": ("kernel", "MKTD3 kernel: the type checker"),
     "newchecker.ML": ("kernel", "loads the MKTD1 kernel and library in program/newchecker/"),
     # libraries: statements and proofs, checked when loaded
-    "verified_theorems.ML": ("library", "MKTD2 theorem library, every record checked at load time"),
-    "demo_types.ML": ("library", "MKTD2 demonstration statements as types (gate step m2)"),
-    "ordinal_theorems.ML": ("library", "MKTD2 ordinal theorems (own ordinalContext with extra axioms)"),
+    "verified_theorems.ML": ("library", "MKTD3 theorem library, every record checked at load time"),
+    "demo_types.ML": ("library", "MKTD3 demonstration statements as types (gate step m2)"),
+    "ordinal_theorems.ML": ("library", "MKTD3 ordinal theorems (own ordinalContext with extra axioms)"),
     "nbg_set_algebra.ML": ("library", "NBGCompiler library: set and class algebra"),
     "nbg_relational_algebra.ML": ("library", "NBGCompiler library: relations, pair operations"),
     "nbg_functions.ML": ("library", "NBGCompiler library: functions and injections"),
@@ -44,14 +44,14 @@ ROLES = {
     "nbg_limitation_of_size.ML": ("library", "NBGCompiler library: limitation of size"),
     "nbg_quat_ext.ML": ("library", "NBGCompiler library: quotation schemas"),
     "nbg_quat_stage3.ML": ("library", "NBGCompiler library: quotation and antiquotation stage III"),
-    "peano_inductive_recursion.ML": ("library", "MKTD2 checks of arithmetic over a primitive Nat"),
+    "peano_inductive_recursion.ML": ("library", "MKTD3 checks of arithmetic over a primitive Nat"),
     "incompleteness.ML": ("library", "functor IncompletenessMKTD1KernelFn: MKTD1 Thm values of 4.01-4.06 and 5.01-5.02"),
     # untrusted front ends: their output is checked by a kernel
-    "nbg_compiler.ML": ("front end", "NBGCompiler: untrusted; terms are checked by the MKTD2 kernel"),
+    "nbg_compiler.ML": ("front end", "NBGCompiler: untrusted; terms are checked by the MKTD3 kernel"),
     "nbg_surface_compiler.ML": ("front end", "surface language of .nbg programs"),
-    "nbg_kernel_bridge.ML": ("front end", "elaborates NBG proofs into the MKTD2 kernel"),
+    "nbg_kernel_bridge.ML": ("front end", "elaborates NBG proofs into the MKTD3 kernel"),
     "nbg_tactics.ML": ("front end", "tactic combinators on NBGCompiler"),
-    "variant_bridge.ML": ("front end", "translation between MKTD1 and MKTD2 displays (moves no proofs)"),
+    "variant_bridge.ML": ("front end", "translation between MKTD1 and MKTD3 displays (moves no proofs)"),
     "dependent_lexer.ML": ("front end", "ODL lexer"),
     "dependent_parser.ML": ("front end", "ODL parser"),
     "dependent_computation.ML": ("front end", "inspection of computational normal forms (ODL bootstrap, paused)"),
@@ -60,7 +60,7 @@ ROLES = {
     # generators: read the libraries, write HTML / JSON / text
     "export_theory_db.ML": ("generator", "site export entry point (regen_site_detached.sh)"),
     "html_generator.ML": ("generator", "MKTD1 pages"),
-    "nbg_html_generator.ML": ("generator", "MKTD2 pages"),
+    "nbg_html_generator.ML": ("generator", "MKTD3 pages"),
     "html_common.ML": ("generator", "shared escaping and file helpers"),
     "htmltags.ML": ("generator", "the only file that spells HTML tags"),
     "glossary_page.ML": ("generator", "glossary.html from docs/glossary.txt"),
@@ -69,7 +69,7 @@ ROLES = {
     "ast_linked_printer.ML": ("generator", "AST-to-linked-text printer"),
     "export_certificates_and_bundles.ML": ("generator", "proof certificates and bundles"),
     "certificate_exporter.ML": ("generator", "certificate exporter loader"),
-    "export_dedukti.ML": ("generator", "Dedukti export of MKTD2 terms"),
+    "export_dedukti.ML": ("generator", "Dedukti export of MKTD3 terms"),
     "nbg_dedukti_exporter.ML": ("generator", "Dedukti export of NBGCompiler terms"),
     # loaders and tools
     "all_obelisk_modules.ML": ("tool", "master loader (tools/run_ml_safe.py); compiles the listed modules"),

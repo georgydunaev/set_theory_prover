@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # set_theory_prover/tools/check_selected.sh -- check a list of theorems, loading only what they use.
 #
-#   bash tools/check_selected.sh --mktd2 NAME...   # MKTD2 records / registered definitions
+#   bash tools/check_selected.sh --mktd3 NAME...   # MKTD3 records / registered definitions
 #   bash tools/check_selected.sh --mktd1 NAME...   # MKTD1 library theorems, definitions, entries
 #
 # Operator 2026-12-05: avoid the full load when only a few theorems changed.
-#   --mktd2  loads dependent_syntax/eval/typechecker and verified_theorems.ML with the
+#   --mktd3  loads dependent_syntax/eval/typechecker and verified_theorems.ML with the
 #            selection hook set: only the selected records, the definitions they use (closed
 #            under definition bodies) and the eliminable postulates they mention are checked.
 #   --mktd1  loads the kernel and the library chain of types/foundations.ML up to the last file
@@ -20,7 +20,7 @@
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 MODE="${1:-}"; shift || true
-[ "${MODE}" = --mktd1 ] || [ "${MODE}" = --mktd2 ] || { echo "Usage: $0 --mktd1|--mktd2 NAME..." >&2; exit 2; }
+[ "${MODE}" = --mktd1 ] || [ "${MODE}" = --mktd3 ] || { echo "Usage: $0 --mktd1|--mktd3 NAME..." >&2; exit 2; }
 [ "$#" -ge 1 ] || { echo "Give at least one name." >&2; exit 2; }
 NAMES="$(IFS=,; echo "$*")"
 TIMEOUT="${CHECK_TIMEOUT:-110}"
@@ -39,14 +39,14 @@ fi
 LOG="$(mktemp)"
 trap 'rm -f "${LOG}"' EXIT
 
-if [ "${MODE}" = --mktd2 ]; then
+if [ "${MODE}" = --mktd3 ]; then
   (cd "${REPO}" && OBELISK_CHECK_ONLY="${NAMES}" timeout "${TIMEOUT}" poly -q --maxheap 1500 > "${LOG}" 2>&1 <<'EOF'
-use "program/libs/unicodedefs.ML";
+use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML";
 use "program/libs/check_selection.ML";
 use "program/dependent_syntax.ML";
 use "program/dependent_eval.ML";
 use "program/dependent_typechecker.ML";
-mktd2CheckSelection := SOME CheckSelection.wants;
+mktd3CheckSelection := SOME CheckSelection.wants;
 use "program/verified_theorems.ML";
 EOF
   )

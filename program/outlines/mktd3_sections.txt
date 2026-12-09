@@ -1,4 +1,4 @@
-# MKTD2 outline sections (read by program/nbg_html_generator.ML, outline2; format in
+# MKTD3 outline sections (read by program/nbg_html_generator.ML, outline2; format in
 # program/outlines/README.md). Names are the records of VerifiedTheorems.allTheorems; the
 # kernel declarations (postulates, declared axioms) are appended by the generator. Type
 # declarations (Typ) and constants (Con) may be placed like records, e.g. inside a structure

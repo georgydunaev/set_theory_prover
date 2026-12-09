@@ -1,14 +1,14 @@
-(* Run from program/ with poly --script ../tests/test_mktd2_references.ML. *)
-use "libs/unicodedefs.ML";
+(* Run from program/ with poly --script ../tests/test_mktd3_references.ML. *)
+use "libs/unicodedefs.ML"; use "libs/system_names.ML";
 use "dependent_syntax.ML";
 use "dependent_eval.ML";
 use "dependent_typechecker.ML";
 use "verified_theorems.ML";
 use "symbol_systems.ML";
-use "mktd2_symbol_references.ML";
+use "mktd3_symbol_references.ML";
 
 local
-  open MKTD2References
+  open MKTD3References
   fun check label ok = if ok then () else raise Fail label
   fun entry slug role : reference =
     {slug = slug, role = role, title = slug, explanation = "", related = []}

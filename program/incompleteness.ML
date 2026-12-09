@@ -96,5 +96,5 @@ struct
 
   val _ =
     if List.all K.verify_kernel_thm all_kernel_theorems then ()
-    else raise Fail "IncompletenessMKTD1KernelFn: Thm.checkPipeline / Thm.slow_check failed"
+    else raise Fail ("Incompleteness" ^ nameMKTD1 ^ "KernelFn: Thm.checkPipeline / Thm.slow_check failed")
 end;

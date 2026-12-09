@@ -1,13 +1,13 @@
-import ObeliskModels.MKTD2.Check
+import ObeliskModels.MKTD3.Check
 
 /-!
-# MKTD2 checker: executable examples
+# MKTD3 checker: executable examples
 
 Run at build time with `#guard`. The first two are the regression tests of the soundness
-fixes recorded in `mktd2_model.tex` (Section "Fixed on 2026-11-24").
+fixes recorded in `mktd3_model.tex` (Section "Fixed on 2026-11-24").
 -/
 
-namespace Obelisk.MKTD2.Examples
+namespace Obelisk.MKTD3.Examples
 
 open Tm
 
@@ -59,4 +59,4 @@ the checker is evaluated by `native_decide`: this theorem additionally trusts th
 theorem sym_derivable : Typed noSig noSig [] symTm symTy :=
   check_sound noSig noSig 10000 [] symTm symTy (by native_decide)
 
-end Obelisk.MKTD2.Examples
+end Obelisk.MKTD3.Examples

@@ -46,7 +46,7 @@ FORBIDDEN_DIFF_PATTERNS = [
     ),
     (
         re.compile(r"^\+.*\bSharedMKTD\b", re.MULTILINE),
-        "Forbidden invented `SharedMKTD` identifier in diff (keep MKTD1 and MKTD2 strictly decoupled per Fact 14).",
+        "Forbidden invented `SharedMKTD` identifier in diff (keep MKTD1 and MKTD3 strictly decoupled per Fact 14).",
     ),
     (
         re.compile(r"^\+.*assert_true\s*\([^)]*Option\.isSome", re.MULTILINE),

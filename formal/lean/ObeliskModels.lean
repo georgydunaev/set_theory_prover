@@ -2,9 +2,9 @@ import ObeliskModels.MKTD1.Syntax
 import ObeliskModels.MKTD1.Instances
 import ObeliskModels.MKTD1.Sequent
 import ObeliskModels.MKTD1.MK
-import ObeliskModels.MKTD2.Syntax
-import ObeliskModels.MKTD2.Typing
-import ObeliskModels.MKTD2.Preservation
-import ObeliskModels.MKTD2.Check
-import ObeliskModels.MKTD2.Examples
-import ObeliskModels.MKTD2.Logic
+import ObeliskModels.MKTD3.Syntax
+import ObeliskModels.MKTD3.Typing
+import ObeliskModels.MKTD3.Preservation
+import ObeliskModels.MKTD3.Check
+import ObeliskModels.MKTD3.Examples
+import ObeliskModels.MKTD3.Logic

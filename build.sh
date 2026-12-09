@@ -83,11 +83,11 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-# Stage 3: Systematic Multi-Target Pure SML Compilation (MKTD2-system & Symbols)
+# Stage 3: Systematic Multi-Target Pure SML Compilation (MKTD3-system & Symbols)
 # ------------------------------------------------------------------------------
-# Runs nbg_html_generator.ML to compile MKTD2-system records without overwriting
+# Runs nbg_html_generator.ML to compile MKTD3-system records without overwriting
 # immutable stored PDFs (preserving Fact 11 & User Directives #15, #17).
-echo -e "\n${BOLD}Compiling MKTD2-system Library & Verifying Artifacts...${RESET}"
+echo -e "\n${BOLD}Compiling MKTD3-system Library & Verifying Artifacts...${RESET}"
 
 cd "${REPO_DIR}/program"
 POLY_NBG_OUTPUT=$("$POLY_BIN" -q --use nbg_html_generator.ML </dev/null 2>&1 || true)
@@ -96,7 +96,7 @@ if echo "$POLY_NBG_OUTPUT" | grep -q "Static Errors"; then
     echo "$POLY_NBG_OUTPUT" | grep -E "error:|Static Errors" >&2
     exit 1
 else
-    echo -e "  [PASS] MKTD2-system pure SML library generated: ${GREEN}PASS${RESET}"
+    echo -e "  [PASS] MKTD3-system pure SML library generated: ${GREEN}PASS${RESET}"
 fi
 
 # Verify all generated artifacts exist on disk
@@ -104,8 +104,8 @@ ARTIFACTS=(
     "${SITE_DIR}/generated/MKTD1/mktd1_entries.html"
     "${SITE_DIR}/generated/MKTD1/metatheory.html"
     "${SITE_DIR}/generated/MKTD1/symbols/index.html"
-    "${SITE_DIR}/generated/MKTD2/symbols/index.html"
-    "${SITE_DIR}/generated/MKTD2/nbg_library.html"
+    "${SITE_DIR}/generated/MKTD3/symbols/index.html"
+    "${SITE_DIR}/generated/MKTD3/nbg_library.html"
     "${SITE_DIR}/generated/MKTD1/dependent_types.html"
     "${SITE_DIR}/generated/MKTD1/proofs.html"
     "${SITE_DIR}/generated/MKTD1/proofs/index.html"
@@ -208,7 +208,7 @@ echo -e "${BOLD}${GREEN}[SUCCESS] ALL SYSTEMS COMPILED, VERIFIED & READY FOR PUB
 echo -e "${BOLD}${GREEN}====================================================================${RESET}"
 echo -e "Summary of Assets:"
 echo -e "  • MKTD1 Entries:        file://${SITE_DIR}/generated/MKTD1/mktd1_entries.html"
-echo -e "  • MKTD2 Library:        file://${SITE_DIR}/generated/MKTD2/nbg_library.html"
+echo -e "  • MKTD3 Library:        file://${SITE_DIR}/generated/MKTD3/nbg_library.html"
 echo -e "  • Metatheory Spec:      file://${SITE_DIR}/generated/MKTD1/metatheory.html"
 echo -e "  • Symbol Directory:     file://${SITE_DIR}/generated/MKTD1/symbols/index.html"
 echo -e "  • SML Theory DB:        file://${SITE_DIR}/generated/theory_db.json"

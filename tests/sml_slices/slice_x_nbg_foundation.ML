@@ -1,5 +1,5 @@
 (* Foundation is elaborated from class induction, not trusted as a new axiom. *)
-use "program/libs/unicodedefs.ML"; use "program/dependent_syntax.ML";
+use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML"; use "program/dependent_syntax.ML";
 use "program/dependent_eval.ML";
 use "program/dependent_typechecker.ML";
 use "program/verified_theorems.ML";

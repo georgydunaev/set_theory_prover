@@ -1,14 +1,14 @@
 /-!
-# MKTD2 logic encodings, checked in the intended (proof-irrelevant) model
+# MKTD3 logic encodings, checked in the intended (proof-irrelevant) model
 
-`docs/models/mktd2_model.tex`, Section "Signature and classical logic", encodes the connectives
+`docs/models/mktd3_model.tex`, Section "Signature and classical logic", encodes the connectives
 in the term language (`fun Impl`, `And`, `Or`, `Forall`, `Exists`, `ExistsP` in
 `verified_theorems.ML`). In the intended model `Prop` is Lean's impredicative `Prop`; here the
 encodings are proved equivalent to the intended connectives, and the two classical postulates
 `ax_dneg_elim` and `ax_peirce` are proved interderivable.
 -/
 
-namespace Obelisk.MKTD2.Logic
+namespace Obelisk.MKTD3.Logic
 
 /-- `A ∨ B := Π C : Prop. (A → C) → (B → C) → C`. -/
 def OrE (A B : Prop) : Prop := ∀ C : Prop, (A → C) → (B → C) → C
@@ -41,4 +41,4 @@ theorem dnegElim_iff_peirce : DNegElim ↔ Peirce := by
 /-- Both hold in the intended model, where `Prop` is two-valued. -/
 theorem dnegElim_holds : DNegElim := fun _ nnp => Classical.byContradiction nnp
 
-end Obelisk.MKTD2.Logic
+end Obelisk.MKTD3.Logic

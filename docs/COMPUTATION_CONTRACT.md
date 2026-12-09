@@ -1,4 +1,4 @@
-# MKTD2 computation: implemented contract and mathematical limits
+# MKTD3 computation: implemented contract and mathematical limits
 
 The executable core consists of variables, lambda/application, Pi/Sigma, pairs
 and projections, let, universes, primitive Nat, List, Sum and Tree, identity/reflexivity,
@@ -60,7 +60,7 @@ an assertion that R is provable, and it is not a new paradox or inconsistency:
 definitional expansion of a presentation is different from deciding its truth.
 A lambda annotated by R also exhibits this problem when annotations are unfolded.
 
-Thus “all MKTD2 terms without choice/LEM have fully unfolded normal forms” is
+Thus “all MKTD3 terms without choice/LEM have fully unfolded normal forms” is
 false for the current definitional presentation. Acyclic *named definitions*
 do not rule out repeated exposure through their substituted arguments.
 Conversion can compare R with one expansion by matching their common R, without

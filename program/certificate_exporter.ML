@@ -81,7 +81,7 @@ struct
       "  \"generator\": \"set_theory_prover/program/certificate_exporter.ML\",\n" ^
       "  \"version\": \"2.0\",\n" ^
       "  \"certificate_kind\": \"kernel_check_report\",\n" ^
-      "  \"theory\": \"MKTD2 arithmetic and induction under explicit helper assumptions\",\n" ^
+      ("  \"theory\": \"" ^ nameMKTD3 ^ " arithmetic and induction under explicit helper assumptions\",\n") ^
       "  \"general_zf_recursion_theorem_verified\": false,\n" ^
       "  \"verified_peano_theorems_count\": " ^ Int.toString (List.length records) ^ ",\n" ^
       "  \"axioms_used\": " ^ array (assumptions (List.concat (List.map (fn (_, _, proof) => proofConstants proof) records))) ^ ",\n" ^

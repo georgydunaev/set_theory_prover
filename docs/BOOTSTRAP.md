@@ -65,7 +65,7 @@ discipline; its general correctness argument is documented separately.
 
 `program/odl_module.ML` is the SML stage-zero module loader. It expands earlier
 closed definitions into later declarations with capture-avoiding substitution,
-checks each declaration with the MKTD2 kernel in an empty signature, and stores
+checks each declaration with the MKTD3 kernel in an empty signature, and stores
 checked bodies in an opaque module. It provides transparent type aliases and
 nonrecursive functions. It rejects duplicate declarations, forward/recursive
 references and invalid types/proofs. `ObeliskCompiler.compileString` delegates
@@ -176,7 +176,7 @@ resources. Exhaustion is a failure, never an accepted proof.
 Slices ai/aj/ak cover the trusted data rules, 60 comparisons with MKTD1 and the
 generic proof-producing definitions. Python tests cover the serialized boundary.
 This hosts the implicational fragment under SML; it neither replaces MKTD1's
-full kernel nor compiles/checks the entire MKTD2 implementation itself.
+full kernel nor compiles/checks the entire MKTD3 implementation itself.
 
 ## A compiler with a general checked correctness theorem
 

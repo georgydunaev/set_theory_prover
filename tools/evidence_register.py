@@ -4,7 +4,7 @@ correctly (GitLab #8125, goal 2 of GOALS.txt).
 
 Rows are taken from the kernels themselves, so a new rule gets a row without editing this file:
   MKTD1: every constructor of Thm.rule_extension (program/newchecker/07_theorems.ML);
-  MKTD2: every constructor of the Term datatype (program/dependent_syntax.ML).
+  MKTD3: every constructor of the Term datatype (program/dependent_syntax.ML).
 Kinds of evidence (issue #8125):
   1 Lean   - a rule of the hand-written Lean 4 model (formal/lean/) with a soundness proof about
              the model; the gap between model and SML code is stated in formal/lean/README.md;
@@ -12,7 +12,7 @@ Kinds of evidence (issue #8125):
   3 Self   - a statement about the rule proved inside Obelisk;
   4 Tests  - test slices (tests/sml_slices/) that name the rule, found by search; and the
              library files whose checked proofs call it (MKTD1: program/types/*.ML, checked by
-             verify_kernels.sh --full; MKTD2: verified_theorems.ML, checked at load, step 3).
+             verify_kernels.sh --full; MKTD3: verified_theorems.ML, checked at load, step 3).
 Kinds 1-3 are listed by hand in the tables below; kind 4 is computed. A rule without evidence of
 a kind says "none yet". The tables may name only existing rules (checked).
 
@@ -37,7 +37,7 @@ LIB2 = [ROOT / "program" / "verified_theorems.ML"]
 OUT = ROOT / "docs" / "EVIDENCE_REGISTER.txt"
 
 LEAN1 = "formal/lean/ObeliskModels/MKTD1/"
-LEAN2 = "formal/lean/ObeliskModels/MKTD2/"
+LEAN2 = "formal/lean/ObeliskModels/MKTD3/"
 
 # Kind 1, MKTD1: kernel rule -> rule of the Lean model (Sequent.lean `Derives`, MK.lean `MKAx`).
 LEAN_MKTD1 = {
@@ -59,14 +59,14 @@ LEAN_MKTD1 = {
 }
 LEAN_MKTD1_RESULT = "soundness, consistent (Sequent.lean); mk_soundness, mk_consistent (MK.lean)"
 
-# Kind 1, MKTD2: Term constructor -> constructor of the Lean model (Syntax.lean `Tm`).
-LEAN_MKTD2 = {
+# Kind 1, MKTD3: Term constructor -> constructor of the Lean model (Syntax.lean `Tm`).
+LEAN_MKTD3 = {
     "Universe": "srt", "TProp": "srt", "TSet": "setT", "TClass": "classT", "TNat": "nat",
     "Var": "var", "Const": "const", "NatLit": "lit", "Succ": "succ", "Pi": "pi",
     "Sigma": "sigma", "Id": "id", "Lam": "lam", "App": "app", "Pair": "pair", "Fst": "fst",
     "Snd": "snd", "Refl": "refl", "Transport": "transp", "NatRec": "natrec", "Let": "letE",
 }
-LEAN_MKTD2_RESULT = "step?_sound, conv?_sound, infer_sound, check_sound (Check.lean)"
+LEAN_MKTD3_RESULT = "step?_sound, conv?_sound, infer_sound, check_sound (Check.lean)"
 
 # Kind 2: rules whose proofs are re-checked by an independent checker.
 RECHECK = {
@@ -77,7 +77,7 @@ RECHECK = {
 
 # Kind 3: statements about the rule proved inside Obelisk.
 SELF = {
-    ("MKTD2", "Transport"): "pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it "
+    ("MKTD3", "Transport"): "pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it "
                             "(VerifiedTheorems.derivedEqualityProofs, slice ae)",
 }
 
@@ -110,7 +110,7 @@ def mktd1_rules():
     return rows
 
 
-def mktd2_constructors():
+def mktd3_constructors():
     src = strip_sml_comments(SYNTAX.read_text(encoding="utf-8"))
     start = src.index("datatype Term")
     end = src.index("and Decl", start) if "and Decl" in src[start:] else src.index("datatype Decl", start)
@@ -176,16 +176,16 @@ def render():
     lib1 = library_texts(sorted(LIB1.glob("*.ML")))
     lib2 = library_texts(LIB2)
     m1 = mktd1_rules()
-    m2 = mktd2_constructors()
+    m2 = mktd3_constructors()
     known1 = {n for n, _ in m1}
     known2 = set(m2)
     errors = []
     for n in LEAN_MKTD1:
         if n not in known1:
             errors.append("LEAN_MKTD1 names no MKTD1 rule: " + n)
-    for n in LEAN_MKTD2:
+    for n in LEAN_MKTD3:
         if n not in known2:
-            errors.append("LEAN_MKTD2 names no MKTD2 constructor: " + n)
+            errors.append("LEAN_MKTD3 names no MKTD3 constructor: " + n)
     for (sys_, n) in list(RECHECK) + list(SELF):
         if n not in (known1 if sys_ == "MKTD1" else known2):
             errors.append("RECHECK/SELF names no %s rule: %s" % (sys_, n))
@@ -201,12 +201,12 @@ def render():
         "soundness is proved about the model, not about the SML code (gaps: formal/lean/README.md);",
         "Recheck = an independent checker re-checks the same proofs; Self = a statement about the rule",
         "proved in Obelisk. Tests lists source mentions in tests/sml_slices/slice_<x>.ML.",
-        "For MKTD2 the search counts DependentSyntax-qualified names and bare names in scopes",
+        "For MKTD3 the search counts DependentSyntax-qualified names and bare names in scopes",
         "that explicitly open DependentSyntax. See tools/verify_kernels.sh for the gate selection.",
         "By Goedel's second theorem no evidence of kind Self can include the consistency of Obelisk.",
         "",
         "MKTD1 Lean results: " + LEAN_MKTD1_RESULT + ".",
-        "MKTD2 Lean results: " + LEAN_MKTD2_RESULT + ".",
+        "MKTD3 Lean results: " + LEAN_MKTD3_RESULT + ".",
         "",
     ]
 
@@ -243,12 +243,12 @@ def render():
     library_names = {file: dependent_syntax_names(src) for file, src in lib2.items()}
     rows2 = []
     for name in m2:
-        lean = LEAN2 + "Syntax.lean Tm." + LEAN_MKTD2[name] if name in LEAN_MKTD2 else ""
-        rows2.append((name, "term former", lean, RECHECK.get(("MKTD2", name), ""),
-                      SELF.get(("MKTD2", name), ""),
+        lean = LEAN2 + "Syntax.lean Tm." + LEAN_MKTD3[name] if name in LEAN_MKTD3 else ""
+        rows2.append((name, "term former", lean, RECHECK.get(("MKTD3", name), ""),
+                      SELF.get(("MKTD3", name), ""),
                       [key for key, names in slice_names.items() if name in names],
                       [key for key, names in library_names.items() if name in names]))
-    block("MKTD2 term formers and their typing rules (DependentSyntax.Term)", rows2)
+    block("MKTD3 term formers and their typing rules (DependentSyntax.Term)", rows2)
     return "\n".join(lines) + "\n", errors
 
 

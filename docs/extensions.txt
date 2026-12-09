@@ -1,4 +1,4 @@
-THE SHARED CORE OF MKTD1 AND MKTD2 AND ITS EXTENSIONS
+THE SHARED CORE OF MKTD1 AND MKTD3 AND ITS EXTENSIONS
 
 This file is the single list of what Obelisk adds to standard class theory. FACTBOOK.md defines
 the notions; this file classifies them and records how far each is justified. Written
@@ -19,10 +19,10 @@ extensions as can each be defined precisely and justified, together with all the
 adding no inconsistency to the core.
 
 The ordered pair of Dunaev is one extension among many. It does not define the project; the
-letters in the names MKTD1 and MKTD2 recall Morse, Kelley, Tarski and Dunaev.
+letters in the names MKTD1 and MKTD3 recall Morse, Kelley, Tarski and Dunaev.
 
 The axiom list of the core is in FACTBOOK section 3 ("The core axioms, listed separately"), and
-its pairing with the MKTD2 postulates in docs/MKTD2_AXIOM_FOOTPRINT.txt (GitLab #8114). Global
+its pairing with the MKTD3 postulates in docs/MKTD3_AXIOM_FOOTPRINT.txt (GitLab #8114). Global
 choice belongs to the core (decided 2026-12-03). The kernel also assumes CardLessOrderAx, which
 is a theorem of MK with global choice; until it is derived it is reported as an extension
 (section 3.0). The MKTD1 model article states the same list (section "Axioms of the base
@@ -209,7 +209,7 @@ Lists of classes
 3.5 Two formal systems and their presentation. Kind S.
 
 Two formal systems for one theory
-  MKTD1, a classical sequent calculus with derivation trees, and MKTD2, a classical dependent
+  MKTD1, a classical sequent calculus with derivation trees, and MKTD3, a classical dependent
   type theory with proof terms; a bridge translates statements between them (FACTBOOK section
   1). Status: implemented; the two systems do not yet assume the same axioms (#8114).
 
@@ -222,8 +222,8 @@ Generated presentation
   for the book. Status: implemented.
 
 The .nbg language
-  A surface language for MKTD2 whose proofs are elaborated into kernel terms and checked by the
-  MKTD2 kernel. Status: implemented, untrusted front end.
+  A surface language for MKTD3 whose proofs are elaborated into kernel terms and checked by the
+  MKTD3 kernel. Status: implemented, untrusted front end.
 
 3.6 Ideas in the book, not implemented. Status: book only.
 

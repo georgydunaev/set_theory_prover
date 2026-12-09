@@ -99,7 +99,7 @@ cannot close this requirement. Owner: mathematical specification reviewers.
 R04 — One intended core, two explicit representations. MUST distinguish common
 core, justified additional structure and unsupported translations. Compare full
 formulas, binding, guards and semantic meanings, not labels alone.
-Acceptance: limitation of size has an MKTD2 derivation/encoding with justified
+Acceptance: limitation of size has an MKTD3 derivation/encoding with justified
 translation, or the project explicitly narrows its parity claim; cardinality
 postulates and native Nat receive a derivation/interpretation or remain visible
 extra assumptions. The mandatory parity profile rejects unresolved rows.
@@ -138,7 +138,7 @@ fragment and admissible signatures; it excludes unrestricted comprehension
 unfolding. Checked inspections preserve original dependent types. A Prop
 existential is never advertised as an extracted witness. No unrestricted
 normalization or completeness claim is needed for E1.
-Owner: MKTD2 maintainers; existing obligation #8156.
+Owner: MKTD3 maintainers; existing obligation #8156.
 
 R09 — Mathematician workflow. MUST supply a small documented input/proof language,
 real-kernel execution, statement echo and useful step-local diagnostics.

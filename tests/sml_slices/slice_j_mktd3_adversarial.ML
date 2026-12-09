@@ -1,19 +1,19 @@
 (**
-  set_theory_prover/tests/sml_slices/slice_j_mktd2_adversarial.ML
-  MKTD2 kernel audit (2026-11-26, also TKT-024): DependentTypeChecker must reject these
+  set_theory_prover/tests/sml_slices/slice_j_mktd3_adversarial.ML
+  MKTD3 kernel audit (2026-11-26, also TKT-024): DependentTypeChecker must reject these
   terms against these types, and accept the correct ones.
   Run from the repository root:
-    poly -q --maxheap 1500 --use tests/sml_slices/slice_j_mktd2_adversarial.ML </dev/null
+    poly -q --maxheap 1500 --use tests/sml_slices/slice_j_mktd3_adversarial.ML </dev/null
 **)
 
 val _ = OS.FileSys.chDir "program";
-val _ = PolyML.use "libs/unicodedefs.ML"; val _ = PolyML.use "dependent_syntax.ML";
+val _ = PolyML.use "libs/unicodedefs.ML"; PolyML.use "libs/system_names.ML"; val _ = PolyML.use "dependent_syntax.ML";
 val _ = PolyML.use "dependent_eval.ML";
 val _ = PolyML.use "dependent_typechecker.ML";
 val _ = PolyML.use "verified_theorems.ML";
 val _ = OS.FileSys.chDir "..";
 
-structure SliceJ_MKTD2Adversarial =
+structure SliceJ_MKTD3Adversarial =
 struct
   open DependentSyntax
   val ctx = VerifiedTheorems.globalTheoremContext
@@ -89,5 +89,5 @@ struct
     end
 end;
 
-val _ = if SliceJ_MKTD2Adversarial.run () then ()
-        else raise Fail "slice_j_mktd2_adversarial: assertion failure";
+val _ = if SliceJ_MKTD3Adversarial.run () then ()
+        else raise Fail "slice_j_mktd3_adversarial: assertion failure";

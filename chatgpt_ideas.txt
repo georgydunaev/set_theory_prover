@@ -11,19 +11,19 @@ An important principle: a theorem should be selected not merely because it is fa
 
 ## **1. What the current library already contains**
 
-I inspected both outlines, the generated MKTD2 library, the introductory material, and the two model articles.
+I inspected both outlines, the generated MKTD3 library, the introductory material, and the two model articles.
 
 There are several important characteristics of the current project:
 
 - MKTD1 is a classical sequent-calculus implementation of Morse–Kelley class theory, with global choice and Tarski's axiom of universes.
-- MKTD2 is a dependent type theory with propositions as types, dependent products and sums, identity types, natural numbers, and a class-theoretic library.
+- MKTD3 is a dependent type theory with propositions as types, dependent products and sums, identity types, natural numbers, and a class-theoretic library.
 - Both systems have mechanically checked theorem libraries, but they are separate formal systems.
 - MKTD1 already has infrastructure for transfinite recursion, the von Neumann hierarchy, class functions, dependent sums and products, and Tarski universes.
-- MKTD2 has a particularly interesting development around Cantor's theorem, Knaster–Tarski, ordinals, dependent types, and the Dunaev ordered pair.
+- MKTD3 has a particularly interesting development around Cantor's theorem, Knaster–Tarski, ordinals, dependent types, and the Dunaev ordered pair.
 
-Sources: [MKTD1 outline](https://obeliskproofassistant.github.io/generated/MKTD1/outline_mktd1.html?utm_source=chatgpt.com), [MKTD2 outline](https://obeliskproofassistant.github.io/generated/MKTD2/outline_mktd2.html?utm_source=chatgpt.com), [MKTD2 library](https://obeliskproofassistant.github.io/generated/MKTD2/nbg_library.html?utm_source=chatgpt.com).
+Sources: [MKTD1 outline](https://obeliskproofassistant.github.io/generated/MKTD1/outline_mktd1.html?utm_source=chatgpt.com), [MKTD3 outline](https://obeliskproofassistant.github.io/generated/MKTD3/outline_mktd3.html?utm_source=chatgpt.com), [MKTD3 library](https://obeliskproofassistant.github.io/generated/MKTD3/nbg_library.html?utm_source=chatgpt.com).
 
-The MKTD2 library currently reports 203 mechanically type-checked records, including 178 derived theorems, 18 conservative definitions and 7 irreducible MK/NBG axioms. This is the count reported by the generated library, not an independent verification of the entire checker.
+The MKTD3 library currently reports 203 mechanically type-checked records, including 178 derived theorems, 18 conservative definitions and 7 irreducible MK/NBG axioms. This is the count reported by the generated library, not an independent verification of the entire checker.
 
 ### **1.1. The most important existing mathematical infrastructure**
 
@@ -40,7 +40,7 @@ The MKTD2 library currently reports 203 mechanically type-checked records, inclu
 
 The particularly interesting point is that the infrastructure is already considerably more advanced than the introductory portion of the outline suggests.
 
-For example, the MKTD1 outline contains transfinite recursion and uniqueness (3.92–3.98), while MKTD2 contains a derived Knaster–Tarski result (NBG-112).
+For example, the MKTD1 outline contains transfinite recursion and uniqueness (3.92–3.98), while MKTD3 contains a derived Knaster–Tarski result (NBG-112).
 
 I would exploit these results instead of spending too much time adding more elementary set identities.
 
@@ -142,7 +142,7 @@ The existing cardinality infrastructure and Cantor theorem make this a very attr
 
 \\[ |X|<|\mathcal P(X)|. \\]
 
-The existing MKTD2 library already includes `thm_cantor_no_surjection_power`. The next step is to connect it explicitly to the cardinal ordering and cardinality definitions.
+The existing MKTD3 library already includes `thm_cantor_no_surjection_power`. The next step is to connect it explicitly to the cardinal ordering and cardinality definitions.
 
 **B2. Cantor–Bernstein–Schröder theorem**
 
@@ -339,7 +339,7 @@ I recommend:
 - Consistency of the logical fragment.
 - Soundness of each inference rule.
 - Completeness results with precisely specified theories and semantics.
-- Normalization and subject reduction for MKTD2.
+- Normalization and subject reduction for MKTD3.
 - Conservativity of definitional extensions.
 - Independence of selected axioms, where appropriate.
 
@@ -374,7 +374,7 @@ I would not attempt all seven packages simultaneously.
 
 The first three phases are the strongest candidates for immediate formalization because they build on existing infrastructure and produce useful results for subsequent work.
 
-# **4. How I would improve MKTD1 and MKTD2 themselves**
+# **4. How I would improve MKTD1 and MKTD3 themselves**
 
 I think this is at least as important as adding the mathematical theorems.
 
@@ -464,9 +464,9 @@ This would enable:
 
 I would regard this as a foundational infrastructure improvement, not merely another theorem package.
 
-## **4.2. MKTD2: improvements**
+## **4.2. MKTD3: improvements**
 
-MKTD2 has a different purpose. It is not simply another implementation of the same proof language: it is a dependent type theory with proofs represented by terms.
+MKTD3 has a different purpose. It is not simply another implementation of the same proof language: it is a dependent type theory with proofs represented by terms.
 
 Its development should emphasize the advantages of that approach.
 
@@ -489,7 +489,7 @@ The goal is to make the formalization of a new theorem resemble its mathematical
 
 ### **Improvement 2: Establish precise correspondence between dependent products and set-theoretic function spaces**
 
-There is an important issue already documented in the MKTD2 model article.
+There is an important issue already documented in the MKTD3 model article.
 
 The pointwise dependent-product construction and the graph-based dependent product are not interchangeable. In particular, their behavior differs for an empty domain.
 
@@ -525,7 +525,7 @@ This would make the dependent type theory much more expressive.
 
 ### **Improvement 4: Connect natural numbers with the set-theoretic ordinal&#x20;**\\(\omega\\)
 
-The MKTD2 article explicitly notes that primitive `Nat` has not been identified with the set-theoretic class \\(\omega\\).
+The MKTD3 article explicitly notes that primitive `Nat` has not been identified with the set-theoretic class \\(\omega\\).
 
 I would make this an independent project.
 
@@ -538,7 +538,7 @@ This would be valuable for arithmetic, recursion and the interaction between the
 
 ### **Improvement 5: Improve the relationship between the library and the kernel**
 
-The MKTD2 library already distinguishes axioms, definitions and derived theorems. That is a good practice.
+The MKTD3 library already distinguishes axioms, definitions and derived theorems. That is a good practice.
 
 I would go further and require each theorem to carry machine-readable dependency information:
 
@@ -550,11 +550,11 @@ I would go further and require each theorem to carry machine-readable dependency
 
 This would make the library much more useful for foundational research.
 
-# **5. A particularly valuable project: a common MKTD1–MKTD2 mathematical library**
+# **5. A particularly valuable project: a common MKTD1–MKTD3 mathematical library**
 
 I think this should become one of the central architectural goals.
 
-Currently, the two systems have separate proof representations. MKTD1 uses derivations in a classical sequent calculus; MKTD2 uses terms in dependent type theory.
+Currently, the two systems have separate proof representations. MKTD1 uses derivations in a classical sequent calculus; MKTD3 uses terms in dependent type theory.
 
 I would not try to force them to use the same proof language.
 
@@ -578,7 +578,7 @@ Derivations
 
 System 2
 
-**MKTD2**
+**MKTD3**
 
 Dependent type theory
 
@@ -594,7 +594,7 @@ For every common theorem, the system should record:
 
 1. Its mathematical statement.
 2. Its MKTD1 formalization.
-3. Its MKTD2 formalization.
+3. Its MKTD3 formalization.
 4. The assumptions needed in each system.
 5. Whether both proofs have been checked.
 6. Whether a formal translation between the statements has been verified.
@@ -607,7 +607,7 @@ This is stronger than merely having two entries with similar names.
 
 ### **Important additional feature: discrepancy detection**
 
-Suppose MKTD1 proves a theorem under assumptions \\(A,B,C\\), while MKTD2 proves a superficially similar theorem under assumptions \\(A,B\\).
+Suppose MKTD1 proves a theorem under assumptions \\(A,B,C\\), while MKTD3 proves a superficially similar theorem under assumptions \\(A,B\\).
 
 The comparison layer should flag the discrepancy.
 
@@ -723,9 +723,9 @@ It should clearly distinguish:
 
 These are different claims and should never be conflated.
 
-## **6.2. MKTD2 model article**
+## **6.2. MKTD3 model article**
 
-Current article: [MKTD2: the reference calculus and its semantics](https://obeliskproofassistant.github.io/articles/mktd2_model.pdf?utm_source=chatgpt.com).
+Current article: [MKTD3: the reference calculus and its semantics](https://obeliskproofassistant.github.io/articles/mktd3_model.pdf?utm_source=chatgpt.com).
 
 This article is especially interesting because it openly records implementation differences and unresolved metatheoretical questions.
 
@@ -836,7 +836,7 @@ Before adding theorems, establish exactly what the current systems prove.
 
 Tasks:
 
-1. Freeze a known-good revision of MKTD1 and MKTD2.
+1. Freeze a known-good revision of MKTD1 and MKTD3.
 2. Run all kernel verification scripts.
 3. Generate both theorem outlines.
 4. Generate the complete dependency graph for all existing theorems.
@@ -931,7 +931,7 @@ Recommended sequence:
 9. Existence of the Mostowski collapse.
 10. Uniqueness of the Mostowski collapse.
 
-I would make this a joint MKTD1–MKTD2 development.
+I would make this a joint MKTD1–MKTD3 development.
 
 It is a good test of whether the two systems can handle the same substantial mathematical construction.
 
@@ -959,9 +959,9 @@ Priorities:
 
 - MKTD1 kernel/specification correspondence.
 - MKTD1 semantic soundness.
-- MKTD2 subject reduction.
-- MKTD2 elaboration fidelity.
-- MKTD2 definition-table integrity.
+- MKTD3 subject reduction.
+- MKTD3 elaboration fidelity.
+- MKTD3 definition-table integrity.
 - Cross-system statement correspondence.
 
 I would assign a separate verification issue to every open obligation in the model articles.
@@ -985,9 +985,9 @@ Include:
 - Rule-by-rule soundness.
 - Kernel correspondence status.
 
-  **Document 2 — MKTD2: Type Theory and Metatheory**
+  **Document 2 — MKTD3: Type Theory and Metatheory**
 
-  Revision of the existing MKTD2 model article
+  Revision of the existing MKTD3 model article
 
   Include:
 - Pure type system.
@@ -1000,7 +1000,7 @@ Include:
 - Canonicity and normalization.
 - Explicit list of open obligations.
 
-  **Document 3 — Relationship Between MKTD1 and MKTD2**
+  **Document 3 — Relationship Between MKTD1 and MKTD3**
 
   A new document.
 
@@ -1035,7 +1035,7 @@ Include:
 
 I would put a table on the website that looks something like this:
 
-| Property                          | MKTD1                           | MKTD2                        |
+| Property                          | MKTD1                           | MKTD3                        |
 | --------------------------------- | ------------------------------- | ---------------------------- |
 | Reference calculus specified      | Yes                             | Yes                          |
 | Mathematical semantics documented | Yes                             | Yes                          |
@@ -1058,7 +1058,7 @@ I would make the following changes.
 
 ### **9.1. Organize the outlines by mathematical subject**
 
-The current MKTD1 outline is substantially organized around numbered entries, and the MKTD2 library is organized around record groups.
+The current MKTD1 outline is substantially organized around numbered entries, and the MKTD3 library is organized around record groups.
 
 Introduce subject-based navigation:
 
@@ -1172,7 +1172,7 @@ Very high
 
 ## **5.**
 
-**MKTD1/MKTD2 correspondence**
+**MKTD1/MKTD3 correspondence**
 
 Potentially distinctive contribution of the project
 
@@ -1180,7 +1180,7 @@ Very high
 
 ## **6.**
 
-**MKTD2 subject reduction**
+**MKTD3 subject reduction**
 
 Essential metatheoretical verification
 
@@ -1254,7 +1254,7 @@ Formalize well-founded induction, general recursion, rank and the Mostowski coll
 
 Flagship 3
 
-# **Formal Correspondence Between MKTD1 and MKTD2**
+# **Formal Correspondence Between MKTD1 and MKTD3**
 
 Establish a common mathematical specification, formal statement translations and independently checked proofs in both systems.
 
@@ -1266,7 +1266,7 @@ Establish a common mathematical specification, formal statement translations and
 | ----------- | --------------------------------------------- | ------------------------------------------------- |
 | Weeks 1–2   | Select theorem specifications                 | Baseline, dependency and axiom audits             |
 | Weeks 3–4   | General well-founded induction                | Shared theorem metadata                           |
-| Weeks 5–6   | General recursion interface                   | MKTD1/MKTD2 correspondence prototype              |
+| Weeks 5–6   | General recursion interface                   | MKTD1/MKTD3 correspondence prototype              |
 | Weeks 7–8   | Ordinal addition and multiplication           | Ordinal library and documentation                 |
 | Weeks 9–10  | Ordinal exponentiation and laws               | Proof dependency visualization                    |
 | Weeks 11–12 | Cantor–Bernstein and initial rank development | Revised model articles and verification dashboard |
@@ -1297,7 +1297,7 @@ The recommendations are based on the following project materials:
 
    obeliskproofassistant.github.io+1
 
-3. [MKTD2 theorem library](https://obeliskproofassistant.github.io/generated/MKTD2/nbg_library.html?utm_source=chatgpt.com) — especially Cantor's theorem, Knaster–Tarski and dependent-product development.&#x20;
+3. [MKTD3 theorem library](https://obeliskproofassistant.github.io/generated/MKTD3/nbg_library.html?utm_source=chatgpt.com) — especially Cantor's theorem, Knaster–Tarski and dependent-product development.&#x20;
 
    [image](https://www.google.com/s2/favicons?domain=https://obeliskproofassistant.github.io\&sz=32)
 
@@ -1309,7 +1309,7 @@ The recommendations are based on the following project materials:
 
    obeliskproofassistant.github.io
 
-5. [MKTD2 model article](https://obeliskproofassistant.github.io/articles/mktd2_model.pdf?utm_source=chatgpt.com) — especially the implementation differences and remaining proof obligations.&#x20;
+5. [MKTD3 model article](https://obeliskproofassistant.github.io/articles/mktd3_model.pdf?utm_source=chatgpt.com) — especially the implementation differences and remaining proof obligations.&#x20;
 
    [image](https://www.google.com/s2/favicons?domain=https://obeliskproofassistant.github.io\&sz=32)
 

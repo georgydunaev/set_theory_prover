@@ -1,5 +1,5 @@
 (**
-  Shared NBG proof elaboration into the MKTD2 kernel.
+  Shared NBG proof elaboration into the MKTD3 kernel.
   Load dependent_syntax.ML, dependent_eval.ML, dependent_typechecker.ML,
   verified_theorems.ML, nbg_compiler.ML and nbg_surface_compiler.ML before this module.
 
@@ -120,7 +120,7 @@ struct
       (* [WHY] #8096: a Set-sorted quantifier ranges over sets, so it becomes a Class
          quantifier with a Set guard (before 2026-11-26 the guard was dropped, which made
          the translated statement stronger than the .nbg one). The existential is the one
-         impredicative existential of MKTD2 (VerifiedTheorems.Exists). *)
+         impredicative existential of MKTD3 (VerifiedTheorems.Exists). *)
       | NBGCompiler.TPi (x, s, body) =>
           let val bodyDep = translateNBGTypeToDependent ((x, TClass) :: extraCtx) body in
             case s of
@@ -205,7 +205,7 @@ struct
 
   (* =========================================================================
      #8096 step 1: elaborate NBGCompiler proof terms (Expr) into DependentSyntax terms
-     checked by DependentTypeChecker, the one MKTD2 kernel. A Set-sorted binder becomes a
+     checked by DependentTypeChecker, the one MKTD3 kernel. A Set-sorted binder becomes a
      Class binder plus a hypothesis hset_x : Set x; every place where NBGCompiler accepts a
      term as a set without proof (isKnownSetTerm) needs an explicit proof here (setProof).
      ========================================================================= *)
@@ -330,7 +330,7 @@ struct
         case e of
           N.EVar h => Var h
         | N.EAxiom ("axm_extensionality", _) =>
-            (* NBG extensionality needs agreement only on sets; it follows from the MKTD2 axiom
+            (* NBG extensionality needs agreement only on sets; it follows from the MKTD3 axiom
                (agreement on all classes) because a member of X or Y is a set (heredity). *)
             let
               fun inT a b = VerifiedTheorems.In a b

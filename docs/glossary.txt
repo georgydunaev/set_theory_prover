@@ -11,13 +11,13 @@
 # Rules for the text: say what the word means, nothing else. No claims that are not proved in
 # Obelisk or found in a cited reference. Short sentences.
 
-@ mktd | MKTD1 and MKTD2
+@ mktd | MKTD1 and MKTD3
 The two formal systems developed in Obelisk. Their shared core is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom of universes]]. To the core the project adds [[extension|extensions]] of its own, such as [[quotation|quotation]] and reflection on formulas, class-functions and families, and the [[dunaev-pair|Dunaev pair]]. The letters recall Morse, Kelley, Tarski and Dunaev.
 
 @ extension | Core and extensions
-The core of [[mktd|MKTD1 and MKTD2]] is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom]]; the model article of [[mktd1]] lists its axioms. An extension is anything the project adds to the core: a definition (a new symbol defined by a formula, which proves nothing new about the core), notation that can be translated away, or a new principle (for example formulas about derivability). An extension is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other extensions. The list is set_theory_prover/docs/extensions.txt.
+The core of [[mktd|MKTD1 and MKTD3]] is [[mk|Morse–Kelley class theory]] with [[global-choice|global choice]] and [[tarski-axiom|Tarski's axiom]]; the model article of [[mktd1]] lists its axioms. An extension is anything the project adds to the core: a definition (a new symbol defined by a formula, which proves nothing new about the core), notation that can be translated away, or a new principle (for example formulas about derivability). An extension is experimental until it is defined precisely and an argument shows that it adds no inconsistency to the core, together with the other extensions. The list is set_theory_prover/docs/extensions.txt.
 
-Obelisk develops class theory in two separate [[formal-system|formal systems]], [[mktd1]] and [[mktd2]].
+Obelisk develops class theory in two separate [[formal-system|formal systems]], [[mktd1]] and [[mktd3]].
 
 @ mk | Morse–Kelley class theory (MK)
 A theory whose objects are [[class|classes]]. Its characteristic axiom is class comprehension: for every formula φ(x) the class {x | φ(x)} exists; its elements are exactly the [[set|sets]] x with φ(x). In MK the formula φ may quantify over all classes, not only over sets. Compare [[nbg]].
@@ -36,7 +36,7 @@ The only kind of object in the class theory of [[mktd1]]. Every object is a clas
 In ∀(V:Class), the quantifier introduces a variable named V. Each use of that variable in its scope refers to this declaration. A nested quantifier can introduce a new variable with the same spelling. A variable occurrence with no enclosing declaration for it is free. The universal class also prints as V and has its own <<def_universal_class|definition>>.
 
 @ application | Application
-In MKTD1, F(a) is the value of the class F at the argument a, as specified by <<def_value_at_arg|entry 3.25>>. In VStageLaws(V), the parentheses instead enclose the argument of a named predicate. The whole expression is a formula. In MKTD2, applying a term f of type Π(x:A), B(x) to an argument a of type A gives a term of type B(a).
+In MKTD1, F(a) is the value of the class F at the argument a, as specified by <<def_value_at_arg|entry 3.25>>. In VStageLaws(V), the parentheses instead enclose the argument of a named predicate. The whole expression is a formula. In MKTD3, applying a term f of type Π(x:A), B(x) to an argument a of type A gives a term of type B(a).
 
 @ set | Set
 A [[class]] that is an element of some class: X is a set if and only if X ∈ Y for some class Y (<<def_is_set|definition>>).
@@ -69,7 +69,7 @@ Compare [[kuratowski-pair]].
 A finite list of classes built from tagged copies, so that its members may be [[proper-class|proper classes]] (<<def_class_lists|definition>> uses only the lists below). With mark(A, n) = {{∅, n}} ∪ { {{{{a}}}, n} | a ∈ A }: [] = ∅, [A] = mark(A, 1), and [A, B] = mark(A, 1) ∪ mark(B, 2). The two-element list [A, B] is the [[dunaev-pair|Dunaev pair]] (A, B).
 
 @ context | Context
-The list of hypotheses of a statement. In [[mktd1|MKTD1]] a context Γ is a finite list of formulas [φ₁, …, φₙ], and (T, Γ ⊢ φ) says that φ follows from them. In [[mktd2|MKTD2]] a context lists variables and hypotheses together with their types.
+The list of hypotheses of a statement. In [[mktd1|MKTD1]] a context Γ is a finite list of formulas [φ₁, …, φₙ], and (T, Γ ⊢ φ) says that φ follows from them. In [[mktd3|MKTD3]] a context lists variables and hypotheses together with their types.
 
 @ kuratowski-pair | Kuratowski pair
 The usual ordered pair of sets, {{a, a}, {a, b}} (<<def_kuratowski_pair|definition>>). It requires a and b to be [[set|sets]], because a [[proper-class|proper class]] cannot be an element of {a, a}. [[mktd1]] uses [[dunaev-pair|Dunaev pairs]] instead.
@@ -82,7 +82,7 @@ The logical part of a [[formal-system|formal system]]: the language, the form of
 
 MKTD1-framework: a classical sequent calculus. Its judgments have the form (T, Γ ⊢ φ), read "in the [[theory-symbols|theory]] T, the formula φ follows from the hypotheses Γ". The language can quote its own formulas ([[quotation]]).
 
-MKTD2-framework: a dependent type theory. Its judgments have the form p : A, read "p is a proof of the proposition A" ([[propositions-as-types]]).
+MKTD3-framework: a dependent type theory. Its judgments have the form p : A, read "p is a proof of the proposition A" ([[propositions-as-types]]).
 
 @ axiom | Axiom
 A statement that is accepted without proof. In Obelisk every axiom is built into a [[kernel]]; its entry has a status that begins with "Postulated" ([[status]]).
@@ -96,19 +96,19 @@ MKTD1-theory: all statements that can be derived in the MKTD1-framework from the
 
 MKTD1-system: the program that checks such derivations: the [[kernel]] in program/newchecker/ and the theorem library in program/types/, written in Standard ML. Synonym: MKTD1-prover.
 
-@ mktd2 | MKTD2
+@ mktd3 | MKTD3
 The second of Obelisk's two formal systems for class theory. The name is used in three precise forms:
 
-MKTD2-framework: the rules of logic of MKTD2, a classical dependent type theory (see [[framework]]).
+MKTD3-framework: the rules of logic of MKTD3, a classical dependent type theory (see [[framework]]).
 
-MKTD2-theory: all propositions that have a proof term in the MKTD2-framework from the MKTD2 axioms.
+MKTD3-theory: all propositions that have a proof term in the MKTD3-framework from the MKTD3 axioms.
 
-MKTD2-system: the program that checks such proof terms: the [[kernel]] in program/dependent_typechecker.ML and program/dependent_eval.ML, with the library program/verified_theorems.ML. Synonym: MKTD2-prover.
+MKTD3-system: the program that checks such proof terms: the [[kernel]] in program/dependent_typechecker.ML and program/dependent_eval.ML, with the library program/verified_theorems.ML. Synonym: MKTD3-prover.
 
-MKTD1 and MKTD2 are never merged. A translation program compares their statements; it does not transfer proofs.
+MKTD1 and MKTD3 are never merged. A translation program compares their statements; it does not transfer proofs.
 
 @ kernel | Kernel
-The small part of a proof checker that decides whether a proof is correct. All other parts (libraries, search procedures, page generators) can only propose proofs, and the kernel checks them. Obelisk has one kernel for [[mktd1|MKTD1]] and one for [[mktd2|MKTD2]].
+The small part of a proof checker that decides whether a proof is correct. All other parts (libraries, search procedures, page generators) can only propose proofs, and the kernel checks them. Obelisk has one kernel for [[mktd1|MKTD1]] and one for [[mktd3|MKTD3]].
 
 @ lcf | LCF approach
 A design for proof checkers, named after the LCF system of Robin Milner (1972). Theorems are values of an abstract type, and the only functions that create such values are the inference rules. A program can therefore obtain a theorem only by applying rules. The MKTD1 [[kernel]] follows it: the abstract type is called Thm.
@@ -128,7 +128,7 @@ An additional requirement for applying a rule. It can concern an expression or t
 A tree of inference-rule applications whose root is the statement proved. The MKTD1 [[kernel]] keeps the tree of every theorem and can check it again from the start.
 
 @ propositions-as-types | Propositions as types
-The reading used by [[mktd2|MKTD2]]: a proposition is a type, and a proof of it is a term of that type. For example, a proof of "A implies B" is a function that turns proofs of A into proofs of B.
+The reading used by [[mktd3|MKTD3]]: a proposition is a type, and a proof of it is a term of that type. For example, a proof of "A implies B" is a function that turns proofs of A into proofs of B.
 
 Reference: [https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence|Wikipedia: Curry–Howard correspondence].
 
@@ -146,7 +146,7 @@ The assumption, stated and not proved, that a structure of the kind required for
 @ base-sort | Base sort (MKTD1)
 A starting sort of the expression grammar. Class and Type are both base sorts. In ∀(x:Class), x ranges over classes. As a type expression, Class denotes the predicate that holds of every class. Listing Type among the base sorts says how to form expressions; it gives no typing judgment Type : Type. Applying .Expression adds one [[metalevel]].
 
-@ universe-level | Universe level (MKTD2)
+@ universe-level | Universe level (MKTD3)
 The index i in Typeᵢ. Each universe has type Typeᵢ₊₁. For example, Class : Type₁ and Type₀ : Type₁. The checker rejects Type₀ : Type₀. A [[universe|set-theoretic universe]] is a set satisfying the class-universe conditions; a universe level belongs to the typing rules.
 
 @ metalevel | Metalevel
@@ -179,11 +179,11 @@ A statement the MKTD1 [[kernel]] accepts as an [[axiom]] through its general def
 One numbered item of the Obelisk index: a definition, an axiom, a rule or a theorem. The number has the form section.position, for example 3.65. Every entry has its own page ([[entry-page|how to read it]]).
 
 @ symbol | Symbol
-The word is used in several senses. Each symbol page states which ones apply (row "Kind of Symbol") and the formal system the symbol belongs to (row "Theory": MKTD1, MKTD2 or both).
+The word is used in several senses. Each symbol page states which ones apply (row "Kind of Symbol") and the formal system the symbol belongs to (row "Theory": MKTD1, MKTD3 or both).
 
-Symbol of the theory: a predicate, operation or constant of [[mktd|MKTD1 and MKTD2]], such as ∈, set, ⊆, ∅, 𝒫, ω. A definition or an axiom says what it means; its page lists these laws.
+Symbol of the theory: a predicate, operation or constant of [[mktd|MKTD1 and MKTD3]], such as ∈, set, ⊆, ∅, 𝒫, ω. A definition or an axiom says what it means; its page lists these laws.
 
-Logical symbol: a connective, quantifier or binder of the logic, such as —→ or ∀, or in MKTD2 a type former such as Π. Inference rules say what it means.
+Logical symbol: a connective, quantifier or binder of the logic, such as —→ or ∀, or in MKTD3 a type former such as Π. Inference rules say what it means.
 
 Reflective symbol: a symbol that speaks about syntax or derivability, such as [[quotation]] ‹φ›, [[holds|Holds]] or FV; formulas that use one are [[object-level|reflective]].
 

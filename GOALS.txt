@@ -80,10 +80,10 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
    state the rules of each calculus from the article alone.
 
 4. One theory in two formal systems.
-   MKTD1 (proofs are derivation trees) and MKTD2 (proofs are terms) assume the same axioms and
+   MKTD1 (proofs are derivation trees) and MKTD3 (proofs are terms) assume the same axioms and
    differ only in how proofs are written.
-   How to tell: one generated table pairs every axiom with its form in MKTD1 and in MKTD2, and
-   MKTD2 uses no assumption outside that table except the laws of classical logic.
+   How to tell: one generated table pairs every axiom with its form in MKTD1 and in MKTD3, and
+   MKTD3 uses no assumption outside that table except the laws of classical logic.
 
 5. Extensions defined and justified, one at a time (the maximal programme).
    How to tell: an extension counts as justified when a model article defines it precisely and
@@ -125,7 +125,7 @@ WHAT IS NOT A GOAL
 - New extensions without a definition and a plan for their justification.
 - A formalisation of Obelisk's mathematics in Lean, Coq or Isabelle as an end in itself. Lean 4
   is used where it gives evidence about parts of Obelisk (goal 2).
-- Merging MKTD1 and MKTD2 into one system.
+- Merging MKTD1 and MKTD3 into one system.
 - Exports to other systems (Dedukti, TPTP, Lean), unless the target checker is actually run.
 - Python code for the project's own algorithms; Standard ML is preferred.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Unit tests for the two proof assistants (MKTD1: classical sequent calculus
-and MKTD2: dependent type theory, formulas as types), the Dual Semantics of typetheory.ML,
+and MKTD3: dependent type theory, formulas as types), the Dual Semantics of typetheory.ML,
 the Decoupled Operators (Enc, Dec, Emb vs <|...|>, [|...|]), and the Bidirectional
 Translation Bridge (program/variant_bridge.ML).
 """
@@ -100,11 +100,11 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         )
         out = proc.stdout.decode("utf-8", errors="replace")
         err = proc.stderr.decode("utf-8", errors="replace")
-        self.assertEqual(proc.returncode, 0, f"MKTD2 failed:\n{out}\n{err}")
-        self.assertRegex(out, r"\[PASS\] Loaded \d+ MKTD2 theorem records")
+        self.assertEqual(proc.returncode, 0, f"MKTD3 failed:\n{out}\n{err}")
+        self.assertRegex(out, r"\[PASS\] Loaded \d+ MKTD3 theorem records")
         self.assertIn("[PASS] Compiled & Kernel-Verified 5 ProofsOf(<| phi |>) Theorems from verified_proofs_of.nbg.", out)
         self.assertIn("[Round-Trip V1 -> V2 Kernel Re-Verification]: PASS", out)
-        m = re.search(r"\[(PASS|FAIL)\] Checked (\d+) / (\d+) MKTD2 proof programs", out)
+        m = re.search(r"\[(PASS|FAIL)\] Checked (\d+) / (\d+) MKTD3 proof programs", out)
         self.assertIsNotNone(m, out[-2000:])
         self.assertEqual(m.group(1), "PASS")
         self.assertEqual(m.group(2), m.group(3))
@@ -137,8 +137,8 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
         ):
             self.assertIn(pred_def, bridge_src)
 
-    def test_strict_mktd1_mktd2_nomenclature_in_generators(self):
-        """Issue #58: Verify active SML generators use strict MKTD1 and MKTD2 taxonomy."""
+    def test_strict_mktd1_mktd3_nomenclature_in_generators(self):
+        """Issue #58: Verify active SML generators use strict MKTD1 and MKTD3 taxonomy."""
         gen_files = [
             os.path.join(REPO_DIR, "program", "export_theory_db.ML"),
             os.path.join(REPO_DIR, "program", "html_generator.ML"),
@@ -151,8 +151,8 @@ class TestTwoVariantsAndBridge(unittest.TestCase):
             with open(path, "r", encoding="utf-8") as f:
                 content = f.read()
             self.assertTrue(
-                "MKTD1" in content or "MKTD2" in content,
-                f"Expected explicit MKTD1/MKTD2 taxonomy in {path}",
+                "MKTD1" in content or "MKTD3" in content,
+                f"Expected explicit MKTD1/MKTD3 taxonomy in {path}",
             )
 
     def test_sml_certificate_and_unfolded_bundle_exporter(self):

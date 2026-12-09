@@ -10,7 +10,7 @@ When mathematicians, logicians, and computer scientists write $x : A$, they may 
 1. A class $x$ satisfying a class-membership or conglomerate property $A(x)$ in Morse-Kelley class theory (`MKTD1-theory`).
 2. A semantic object classified by a higher-order predicate on classes (`Huge_Col`, where a "type" is a conglomerate $\mathrm{Class} \to \mathrm{Bool}$).
 3. An element of an internalized set-theoretic model of dependent type theory ($p \in \Sigma(B)$, $f \in \Pi(B)$, $x \in U = V_{U \cap \mathrm{On}}$).
-4. A proof term $p$ inhabiting a proposition-as-type $A$ in dependent type theory (`MKTD2-theory` / `MKTD2-system`).
+4. A proof term $p$ inhabiting a proposition-as-type $A$ in dependent type theory (`MKTD3-theory` / `MKTD3-system`).
 5. A Standard ML value inside the proof assistant's metalanguage (`typetheory.ML`), where the Off-by-One Functorial Law holds: semantic `Class` is `Nonstored.t`, and SML manipulates syntactic expressions `Class.Expre` $\hookrightarrow$ `Class.Expression` $\hookrightarrow$ `Class.Expression.Expression`.
 6. A topological wire-and-box syntax graph modulo bound-variable naming (`WireBoxSchema`, following Vereschagin & Shen).
 7. A Gödel-coded set/class inside the object theory itself (`Enc(u)`, `Dec(c)`, `SubstVar(t, x, v)`), where the object theory models its own syntax, substitution, and derivability.
@@ -27,7 +27,7 @@ Confusion arises only when two points of view are silently conflated. **Mathemat
                     type-checks      v                         v
 +-----------------------------------------+               +-----------------------------------------+
 |     View 1: Pure Class Ontology         |               |   View 4: Propositions-as-Types         |
-|           (MKTD1-theory)                | <===========> |           (MKTD2-theory)                |
+|           (MKTD1-theory)                | <===========> |           (MKTD3-theory)                |
 |  Every object is a Class; sets are      | variant_bridge|  Formulas are Types (A : Type);         |
 |  elements (x in Y); Dunaev pairs (A,B)  |               |  proofs are lambda-terms (p : A)        |
 +-----------------------------------------+               +-----------------------------------------+
@@ -103,16 +103,16 @@ Entry 3.90 `thm_universe_eq_von_neumann_stage_inter_on` (proved in `MKTD1-system
 
 ---
 
-## 5. View 4: The Propositions-as-Types View (`MKTD2-system` / `MKTD2-theory`, classical)
+## 5. View 4: The Propositions-as-Types View (`MKTD3-system` / `MKTD3-theory`, classical)
 
-In **View 4**, checked by the MKTD2 kernel (`program/dependent_typechecker.ML` and `program/dependent_eval.ML`); `.nbg` programs are elaborated into kernel terms by the untrusted front end `program/nbg_compiler.ML` (FACTBOOK §1):
+In **View 4**, checked by the MKTD3 kernel (`program/dependent_typechecker.ML` and `program/dependent_eval.ML`); `.nbg` programs are elaborated into kernel terms by the untrusted front end `program/nbg_compiler.ML` (FACTBOOK §1):
 - **Formulas Are Types (`Fm : Type`) and Proofs Are $\lambda$-Terms (`p : A`)**:
   - Instead of a sequent $\Gamma \vdash \varphi$ separated from its derivation tree, a theorem is a typing judgement $\Gamma \vdash p : A$.
   - Universal quantification $\forall(x : A)\varphi(x)$ and material implication $\varphi \longrightarrow \psi$ are unified as the dependent product $\Pi(x : A), B(x)$ (with non-dependent special case $A \to B$), introduced by $\lambda$-abstraction `Lam(x, A, body)` and eliminated by application `App(f, a)`.
   - Conjunction $\varphi \land \psi$ is the non-dependent sum $A \times B$ (a special case of $\Sigma$). The existential $\exists(x : A)\varphi(x)$ is the impredicative proposition $\Pi C{:}\mathrm{Prop}.\,(\Pi x{:}A.\,\varphi(x) \to C) \to C$ (`DependentEval.existsP`); $\Sigma$ is used for data (FACTBOOK §1).
   - False formulas are uninhabited types isomorphic to the empty type $\mathbb{0}$ (`Void` / `Bot`).
 - **How View 4 Connects to Views 1 and 3 (`program/variant_bridge.ML`)**:
-  - `program/variant_bridge.ML` translates statements between `MKTD1-system` and `MKTD2-system` and checks that they correspond; it does not transfer proofs (FACTBOOK §1).
+  - `program/variant_bridge.ML` translates statements between `MKTD1-system` and `MKTD3-system` and checks that they correspond; it does not transfer proofs (FACTBOOK §1).
   - Separately, the MKTD1 index contains set-theoretic models of $\Sigma$ and $\Pi$: entries 3.38 `thm_sigma_model` and 3.39 `thm_pi_predicate_model` (both proved in `MKTD1-system`).
 
 ---

@@ -11,10 +11,10 @@
 
 val _ =
   if OS.FileSys.access ("program/nbg_compiler.ML", []) then
-    (PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/nbg_compiler.ML";
+    (PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/libs/system_names.ML"; PolyML.use "program/nbg_compiler.ML";
      PolyML.use "program/variant_bridge.ML")
   else
-    (PolyML.use "/botworkspace/set_theory_prover/program/libs/unicodedefs.ML"; PolyML.use "/botworkspace/set_theory_prover/program/nbg_compiler.ML";
+    (PolyML.use "/botworkspace/set_theory_prover/program/libs/unicodedefs.ML"; PolyML.use "/botworkspace/set_theory_prover/program/libs/system_names.ML"; PolyML.use "/botworkspace/set_theory_prover/program/nbg_compiler.ML";
      PolyML.use "/botworkspace/set_theory_prover/program/variant_bridge.ML");
 
 structure FirstOrderAssistantMain =
@@ -28,8 +28,8 @@ struct
   fun run () : unit =
     let
       val _ = print "======================================================================\n"
-      val _ = print "[MKTD1-system SESSION]\n"
-      val _ = print "  Core: MKTD1-theory statements about classes + typed syntax\n"
+      val _ = print ("[" ^ nameMKTD1 ^ "-system SESSION]\n")
+      val _ = print ("  Core: " ^ nameMKTD1 ^ "-theory statements about classes + typed syntax\n")
       val _ = print "  Operators: <|...|>, [|...|] (Quotation) | Enc, Dec, Emb (Bridge)\n"
       val _ = print "======================================================================\n\n"
 
@@ -77,11 +77,11 @@ struct
       val _ = print ((if allOk then "[PASS] " else "[FAIL] ") ^ "Checked " ^ Int.toString (List.length axioms) ^
                      " canonical axiom schemes and " ^
                      Int.toString passed ^ " / " ^ Int.toString total ^
-                     " bridged NBG/MK theorems in MKTD1 7-part anatomy.\n")
+                     (" bridged NBG/MK theorems in " ^ nameMKTD1 ^ " 7-part anatomy.\n"))
       val _ = print ("======================================================================\n")
     in
       if allOk andalso ArchitecturalHypotheses.allHypothesesHold () then ()
-      else raise Fail "MKTD1 verification failed!"
+      else raise Fail (nameMKTD1 ^ " verification failed!")
     end
 
 end;

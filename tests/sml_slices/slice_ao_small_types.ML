@@ -1,8 +1,8 @@
-use "program/libs/unicodedefs.ML";
+use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML";
 use "program/dependent_syntax.ML";
 use "program/dependent_eval.ML";
 use "program/dependent_typechecker.ML";
-(* Small types in MKTD2 (#8228, FACTBOOK 6a): SmallType n is modelled by the n-th Tarski universe
+(* Small types in MKTD3 (#8228, FACTBOOK 6a): SmallType n is modelled by the n-th Tarski universe
    U_n, a set. Nat, Prop and propositions are small; small types are closed under the type
    formers; a small type is accepted where a large sort is expected, never the other way. *)
 structure SliceAO =

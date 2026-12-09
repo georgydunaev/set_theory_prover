@@ -100,7 +100,7 @@ STAGE_TO_SML = {
     "stage3": "MK_TarskiUniverses",
     "mktd": "StageIII_MetaQuotation",
     "mktd1": "StageIII_MetaQuotation",
-    "mktd2": "StageIII_MetaQuotation",
+    "mktd3": "StageIII_MetaQuotation",
     "mktd*": "StageIII_MetaQuotation",
 }
 
@@ -353,6 +353,7 @@ def find_poly_binary() -> str:
 def build_nbg_load_preamble() -> str:
     modules = [
         "libs/unicodedefs.ML",
+        "libs/system_names.ML",
         "dependent_syntax.ML",
         "dependent_eval.ML",
         "dependent_typechecker.ML",
@@ -442,14 +443,14 @@ def cmd_list(category: str = "all", as_json: bool = False) -> int:
         print("\n[Dependent MK & Ordinal Arithmetic Suites]")
         # [WHY] no hand-written counts (AGENTS.md section 1): they went stale; the generated
         # report obeliskproofassistant.github.io/generated/theory_db.json has the numbers.
-        print("  - program/verified_theorems.ML : MKTD2 records (Morse-Kelley, Dunaev pairs)")
+        print("  - program/verified_theorems.ML : MKTD3 records (Morse-Kelley, Dunaev pairs)")
         print("  - program/ordinal_theorems.ML  : ordinal arithmetic theorems")
         print("  - examples/nbg_verified_programs.nbg : surface .nbg theorem programs")
         print("  Counts: obeliskproofassistant.github.io/generated/theory_db.json")
     return 0
 
 
-def check_mktd2_record(name, stage, normalize, show_term, emit_lp, as_json) -> Optional[int]:
+def check_mktd3_record(name, stage, normalize, show_term, emit_lp, as_json) -> Optional[int]:
     """Return None only when the checked record index has no such name."""
     sml_code = f"""
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, 'libs', 'unicodedefs.ML'))};
@@ -525,7 +526,7 @@ def cmd_theorem(
     exact: bool = False,
 ) -> int:
     if name not in NBG_THEOREM_INDEX:
-        status = check_mktd2_record(name, stage, normalize, show_term, emit_lp, as_json)
+        status = check_mktd3_record(name, stage, normalize, show_term, emit_lp, as_json)
         if status is not None:
             return status
         resolved, suggestions = resolve_theorem_name(name)
@@ -554,10 +555,10 @@ def cmd_theorem(
     val normTy = typeCheckWithTheory {sml_theory} [] normPrf;
     val _ = case NBGKernelBridge.elaborateAndCheck ({sml_string(name)}, {sml_theory}, prf) of
               NONE => ()
-            | SOME msg => raise Fail ("MKTD2 kernel rejected proof: " ^ msg);
+            | SOME msg => raise Fail ("MKTD3 kernel rejected proof: " ^ msg);
     val _ = case NBGKernelBridge.elaborateExpectedWith [] ({sml_string(name)}, {sml_theory}, ty, normPrf) of
               (_, NONE) => ()
-            | (_, SOME msg) => raise Fail ("MKTD2 kernel rejected normalized proof: " ^ msg);
+            | (_, SOME msg) => raise Fail ("MKTD3 kernel rejected normalized proof: " ^ msg);
     val srOk = convType (ty, normTy);
     val _ = if srOk then () else raise Fail "Subject reduction failed";
     val _ = print ("OBELISK_THM_NAME=" ^ "{name}\\n");
@@ -750,7 +751,7 @@ def cmd_compile(
         ) declarations;
         val _ = List.app (fn (name, result) =>
           case result of NONE => ()
-            | SOME msg => raise Fail ("MKTD2 kernel rejected " ^ name ^ ": " ^ msg)
+            | SOME msg => raise Fail ("MKTD3 kernel rejected " ^ name ^ ": " ^ msg)
         ) (NBGKernelBridge.elaborateDeclarations declarations);
         val _ = print ("SURFACE_COMPILE_SUCCESS=" ^ Int.toString (List.length declarations) ^ "\\n");
         val _ = List.app (fn ({{ name, theory, formula, proofSize, normalizedSize, ... }}: CheckedTheorem) =>
@@ -842,7 +843,7 @@ def cmd_quote(schema: str, ambient: str = "Fau") -> int:
     val _ = case NBGKernelBridge.elaborateExpectedWith []
                    ({sml_string(schema)}, StageIII_MetaQuotation, closedType, closedProof) of
               (_, NONE) => ()
-            | (_, SOME msg) => raise Fail ("MKTD2 kernel rejected schema: " ^ msg);
+            | (_, SOME msg) => raise Fail ("MKTD3 kernel rejected schema: " ^ msg);
     val _ = print ("QUOTE_SCHEMA_PASS=" ^ "{schema}\\n");
     val _ = print ("QUOTE_AMBIENT=" ^ "{ambient}\\n");
     val _ = print ("QUOTE_SPLICED_TYPE=" ^ typeToString ty ^ "\\n");
@@ -881,7 +882,7 @@ def cmd_export_lp(input_nbg: Optional[str] = None, output_lp: Optional[str] = No
         val _ = List.app (fn (name, prf) =>
           case NBGKernelBridge.elaborateAndCheck (name, NBGCompiler.MK_Impredicative, prf) of
             NONE => ()
-          | SOME msg => raise Fail ("MKTD2 kernel rejected " ^ name ^ ": " ^ msg)
+          | SOME msg => raise Fail ("MKTD3 kernel rejected " ^ name ^ ": " ^ msg)
         ) NBGDeduktiExporter.certifiedNBGTheorems;
         val _ = NBGDeduktiExporter.exportNBGCertificateToFile obeliskLPOutput;
         val _ = print ("LP_EXPORT_DONE=" ^ Int.toString (List.length NBGDeduktiExporter.certifiedNBGTheorems) ^ "\\n");
@@ -1265,7 +1266,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             rc = cmd_theorem(args.target, stage=args.stage, normalize=args.normalize, show_term=True,
                              as_json=args.json, exact=True)
             if logged_stage is None and rc == 0:
-                logged_stage = "mktd2"
+                logged_stage = "mktd3"
         elapsed = round(max(0.0, time.monotonic() - t0), 6)
         telemetry_record = {
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

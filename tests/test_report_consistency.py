@@ -72,7 +72,7 @@ class ReportConsistency(unittest.TestCase):
         (self.directory / "KERNEL_PASS.json").unlink()
         self.check_rejected(self.sources, "KERNEL_PASS.json")
 
-    def test_mktd2_evidence_respects_local_opens(self):
+    def test_mktd3_evidence_respects_local_opens(self):
         source = self.directory / "mixed.ML"
         source.write_text('''
             val domain = TSet

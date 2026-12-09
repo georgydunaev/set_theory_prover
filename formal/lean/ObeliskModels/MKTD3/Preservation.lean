@@ -1,6 +1,6 @@
-import ObeliskModels.MKTD2.Typing
+import ObeliskModels.MKTD3.Typing
 
-namespace Obelisk.MKTD2
+namespace Obelisk.MKTD3
 
 /-- A constant may be assigned a converted type at any depth of a derivation. -/
 theorem const_generation {t : Tm} (ht : Typed Sig Defs Γ t A) (hc : t = .const c) :
@@ -70,4 +70,4 @@ theorem ElimContext.preserves (C : ElimContext)
   | fst C ih => exact fun _ h => fst_replace h rfl ih
   | succ C ih => exact fun _ h => succ_replace h rfl ih
 
-end Obelisk.MKTD2
+end Obelisk.MKTD3

@@ -1,14 +1,14 @@
 GENERATED FILE - do not edit by hand.
 Source: program/verified_theorems.ML (globalTheoremContext, eliminablePostulates, allTheorems)
-Generator: tools/mktd2_axiom_footprint.ML
-Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null
+Generator: tools/mktd3_axiom_footprint.ML
+Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null
 
 Theorem records: 224 (Derived 199, Definitional 18, Axiomatic 7)
 Derived theorems using no postulate at all: 158 of 199
 Postulates (ax_/def_) declared in context: 32
 
-Class-theory axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):
-  axm_extensionality = MKTD1 thm_extensionality (3.10): MKTD1 proves it; MKTD2 postulates it
+Class-theory axioms postulated in MKTD3 (mktdAxiomTable; all in the core, docs/extensions.txt):
+  axm_extensionality = MKTD1 thm_extensionality (3.10): MKTD1 proves it; MKTD3 postulates it
   axm_heredity = MKTD1 axm_heredity (3.12): axiom in both
   axm_exponent = MKTD1 axm_exponent (3.13): axiom in both
   axm_regularity = MKTD1 axm_regularity (3.14): axiom in both
@@ -16,9 +16,9 @@ Class-theory axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/e
   axm_pair_set = MKTD1 axm_pair_set (3.145): axiom in both
   axm_union_set = MKTD1 thm_union (3.100): axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx
   axm_tarski_universes = MKTD1 axm_tarski_universes (3.70): axiom in both
-  axm_global_choice = MKTD1 axm_global_choice (3.119): MKTD1 states it for the binder epsilon, MKTD2 for the constant choice
+  axm_global_choice = MKTD1 axm_global_choice (3.119): MKTD1 states it for the binder epsilon, MKTD3 for the constant choice
 
-MKTD1 kernel axiom rules and their MKTD2 counterparts (mktd1AxiomRules):
+MKTD1 kernel axiom rules and their MKTD3 counterparts (mktd1AxiomRules):
   ComprAx -> definition: In_Kappa of DependentEval.definitionTable (members of {x | phi} are the sets satisfying phi)
   EpsIndAx -> axm_regularity
   PowSetAx -> axm_exponent
@@ -28,7 +28,7 @@ MKTD1 kernel axiom rules and their MKTD2 counterparts (mktd1AxiomRules):
   EpsChoiceAx -> axm_global_choice
   LeftInSoundAx -> logic: the identity type Id and its transport
   RightInSoundAx -> logic: the identity type Id and its transport
-  SizeLimAx -> none: MKTD2 does not postulate limitation of size; no MKTD2 theorem needs it
+  SizeLimAx -> none: MKTD3 does not postulate limitation of size; no MKTD3 theorem needs it
   PairSetAx -> axm_pair_set
   UnionSetAx -> axm_union_set
   VUniverseAx -> none: backup only, MKTD1 proves it as 3.69
@@ -59,13 +59,13 @@ Eliminable postulates (closed proof from the remaining context, re-checked at lo
   pst_dunaev_pr1
   pst_dunaev_pr2
 
-Other postulates of MKTD2 (mktd2PostulateTable; kind, then note):
+Other postulates of MKTD3 (mktd3PostulateTable; kind, then note):
   pst_dneg_elim [logic]: double negation elimination (MKTD1 A12, excluded middle)
   pst_peirce [logic]: Peirce's law
   pst_funext [type theory]: function extensionality (LargeType_0); holds in the set model, where a function is its graph
   pst_proof_irrelevance [type theory]: any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}
-  pst_cardof_omega [theorem]: |omega| = omega under MKTD1 3.41 def_cardinality; the MKTD1 core proves this equality (lem_omega_card_eq); in MKTD2 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
-  pst_cardof_on [theorem]: |On| = On under MKTD1 3.41 def_cardinality (no ordinal dominates On); in MKTD2 the equality is open; theorem 53 proves Card(On) separately using V as its witness
+  pst_cardof_omega [theorem]: |omega| = omega under MKTD1 3.41 def_cardinality; the MKTD1 core proves this equality (lem_omega_card_eq); in MKTD3 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
+  pst_cardof_on [theorem]: |On| = On under MKTD1 3.41 def_cardinality (no ordinal dominates On); in MKTD3 the equality is open; theorem 53 proves Card(On) separately using V as its witness
 
 Irreducible postulates used by Derived theorems (kind, count, then theorem names):
   pst_dneg_elim [logic] (1): thm_a10
@@ -81,7 +81,7 @@ Irreducible postulates used by Derived theorems (kind, count, then theorem names
   pst_funext [type theory] (6): thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip
 
 Derived theorems that use only class-theory axioms, logic and the type Nat: 198 of 199
-Derived theorems that also use a theorem of MKTD1 assumed in MKTD2 (kind 'theorem'): 1
+Derived theorems that also use a theorem of MKTD1 assumed in MKTD3 (kind 'theorem'): 1
   thm_omega_card
 
 Registered definitions unfolded by conversion (DependentEval.definitionTable),

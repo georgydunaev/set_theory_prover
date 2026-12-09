@@ -1,11 +1,11 @@
 (**
-  set_theory_prover/tests/sml_slices/slice_ab_mktd2_definitions_fuel.ML
-  MKTD2: M1 (the pair is a registered definition, not a rewrite of eval; ticket #8133) and
+  set_theory_prover/tests/sml_slices/slice_ab_mktd3_definitions_fuel.ML
+  MKTD3: M1 (the pair is a registered definition, not a rewrite of eval; ticket #8133) and
   M5 (running out of evaluation steps is an error; ticket #8136), operator 2026-12-03.
   The load-time checks of the definitions (types, names, free variables, no cycles) run when
   verified_theorems.ML loads (gate step 3).
 **)
-val _ = PolyML.use "program/libs/unicodedefs.ML"; val _ = PolyML.use "program/dependent_syntax.ML";
+val _ = PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/libs/system_names.ML"; val _ = PolyML.use "program/dependent_syntax.ML";
 val _ = PolyML.use "program/dependent_eval.ML";
 
 structure SliceAB =

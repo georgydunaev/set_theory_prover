@@ -3,8 +3,8 @@
   Carry-over audit verification slice (GitLab #8091).
 
   Verifies all 6 SML items of #8091 (and item 3b for #8095):
-    1. MKTD2 Pair unfolds to DOPair (not Kuratowski OPair) by its definition.
-    2. MKTD2 global choice operator `choice` is extensional: A = B ==> choice(A) = choice(B)
+    1. MKTD3 Pair unfolds to DOPair (not Kuratowski OPair) by its definition.
+    2. MKTD3 global choice operator `choice` is extensional: A = B ==> choice(A) = choice(B)
        is derivable and type-checked by DependentTypeChecker.
     3. MKTD1 incomplete expression paths fixed in 04_subst.ML: Small_Obj_Expression_simSubst
        (SDpPrf) and Huge_Col_Expression_simSubst (EVar, EAnti, OpSmall) return SOME/NONE
@@ -24,7 +24,7 @@ val _ = PolyML.use "newchecker/04_subst.ML";
 val _ = PolyML.use "newchecker/05_rules.ML";
 val _ = PolyML.use "newchecker/06_definitions.ML";
 val _ = PolyML.use "newchecker/07_theorems.ML";
-val _ = PolyML.use "libs/unicodedefs.ML"; val _ = PolyML.use "dependent_syntax.ML";
+val _ = PolyML.use "libs/unicodedefs.ML"; PolyML.use "libs/system_names.ML"; val _ = PolyML.use "dependent_syntax.ML";
 val _ = PolyML.use "dependent_eval.ML";
 val _ = PolyML.use "dependent_typechecker.ML";
 val _ = PolyML.use "verified_theorems.ML";
@@ -40,7 +40,7 @@ struct
     (let val _ = f () in false end)
     handle _ => true
 
-  (* 1. MKTD2 Pair unfolds to DOPair in DependentEval.
+  (* 1. MKTD3 Pair unfolds to DOPair in DependentEval.
      [WHY] Since M1 (#8133) this goes through the checked operator definition
      DefOperator ("Pair", 2, ...) in definitionTable, not through a rewrite inside eval. *)
   val ok1 =
@@ -53,7 +53,7 @@ struct
       DependentEval.conv [] p dp
     end
 
-  (* 2. MKTD2 choice(A) is extensional: forall (A B : Class), (A = B) -> (choice(A) = choice(B)) *)
+  (* 2. MKTD3 choice(A) is extensional: forall (A B : Class), (A = B) -> (choice(A) = choice(B)) *)
   val ok2 =
     let
       open DependentSyntax
@@ -192,11 +192,11 @@ struct
     end
 
   val cases = [
-    ("MKTD2 Pair unfolds to DOPair", ok1),
-    ("MKTD2 choice(A) extensionality checked by DependentTypeChecker", ok2),
-    ("MKTD1 SDpPrf and Huge.Col.Expression simSubst total", ok3),
-    ("MKTD1 Small/Large.Obj and Variable simSubst total (#8095)", ok3b),
-    ("MKTD1 adversarial variable-capture rejection in subst/simSubst/ForaL", ok4),
+    ((nameMKTD3 ^ " Pair unfolds to DOPair"), ok1),
+    ((nameMKTD3 ^ " choice(A) extensionality checked by DependentTypeChecker"), ok2),
+    ((nameMKTD1 ^ " SDpPrf and Huge.Col.Expression simSubst total"), ok3),
+    ((nameMKTD1 ^ " Small/Large.Obj and Variable simSubst total (#8095)"), ok3b),
+    ((nameMKTD1 ^ " adversarial variable-capture rejection in subst/simSubst/ForaL"), ok4),
     ("TPTPTranslator self-test & closed comprehension FOF", ok5),
     ("LCFKernel capture-avoiding spec & gen eigenvariable check", ok6)
   ]

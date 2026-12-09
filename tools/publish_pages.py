@@ -13,7 +13,7 @@ import re
 import shutil
 import tempfile
 
-ONE, TWO = "MKTD1", "MKTD2"
+ONE, TWO = "MKTD1", "MKTD3"
 KINDS = {"thm": "theorems", "def": "definitions", "axm": "axioms",
          "rul": "rules", "stm": "statements"}
 ROLES = Path(__file__).resolve().parents[1] / "program/symbol_systems.ML"
@@ -32,16 +32,16 @@ class Layout:
         """Return the physical URL relative to generated/."""
         folder, _, file = logical.rpartition("/")
         stem = file.removesuffix(".html")
-        if not file.endswith(".html") or logical.startswith(("../", "MKTD1/", "MKTD2/")):
+        if not file.endswith(".html") or logical.startswith(("../", "MKTD1/", "MKTD3/")):
             return logical
         if folder == "symbols":
             if stem == "index":
                 return f"{assistant}/symbols/index.html"
-            for prefix, owner in (("mktd1-", ONE), ("mktd2-", TWO)):
+            for prefix, owner in (("mktd1-", ONE), ("mktd3-", TWO)):
                 base = file.removeprefix(prefix)
                 if base != file and SYMBOLS.get(base) == "InBoth":
                     return f"{owner}/symbols/{base}"
-            owner = {"InMKTD1": ONE, "InMKTD2": TWO}.get(SYMBOLS.get(file), assistant)
+            owner = {"InMKTD1": ONE, "InMKTD3": TWO}.get(SYMBOLS.get(file), assistant)
             return f"{owner}/symbols/{file}"
         if folder == "proofs":
             name = self.aliases.get(stem, stem)
@@ -54,12 +54,12 @@ class Layout:
             elif name == "defined_symbols":
                 category = "definitions"
             return f"{ONE}/{category}/{name}.html"
-        if stem.startswith("mktd2_record_"):
-            name = stem.removeprefix("mktd2_record_")
+        if stem.startswith("mktd3_record_"):
+            name = stem.removeprefix("mktd3_record_")
             return f"{TWO}/{KINDS[name.partition('_')[0]]}/{name}.html"
-        for prefix, group in (("mktd2_proof_", "proofs"), ("mktd2_symbol_", "symbols"),
-                              ("mktd2_postulate_", "postulates"),
-                              ("mktd2_nbg-", "sections")):
+        for prefix, group in (("mktd3_proof_", "proofs"), ("mktd3_symbol_", "symbols"),
+                              ("mktd3_postulate_", "postulates"),
+                              ("mktd3_nbg-", "sections")):
             if stem.startswith(prefix):
                 return f"{TWO}/{group}/{file.removeprefix(prefix)}"
         if file in {"assistant1.html", "assistant2.html", "index.html"} and not folder:
@@ -67,7 +67,7 @@ class Layout:
             return f"{owner}/index.html"
         if logical == "symbols.html":
             return f"{assistant}/symbols/index.html"
-        if logical in {"nbg_library.html", "outline_mktd2.html"}:
+        if logical in {"nbg_library.html", "outline_mktd3.html"}:
             return f"{TWO}/{file}"
         return f"{ONE}/{logical}"
 
@@ -147,10 +147,10 @@ def publish(owner, stage, root):
         tree = rel.split("/")[0]
         if tree in (ONE, TWO):
             shared_symbol = rel.startswith(TWO + "/symbols/") and (
-                SYMBOLS.get(path.name) == "InNeither" or path.name == "mktd2-application.html")
+                SYMBOLS.get(path.name) == "InNeither" or path.name == "mktd3-application.html")
             producer = ONE if tree == ONE or shared_symbol else TWO
         else:
-            producer = TWO if path.name.startswith(("mktd2_", "nbg_library.", "outline_mktd2.")) else ONE
+            producer = TWO if path.name.startswith(("mktd3_", "nbg_library.", "outline_mktd3.")) else ONE
         if producer == owner:
             path.unlink()
     retired = root / TWO / "context"

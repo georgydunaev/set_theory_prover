@@ -7,7 +7,7 @@
 
 ## 1. Problem Diagnosis: Why Memorized Parallel Tables Cause Contradictions
 
-Currently, every symbol in `MKTD1-system` and `MKTD2-system` is specified up to **four times by hand**:
+Currently, every symbol in `MKTD1-system` and `MKTD3-system` is specified up to **four times by hand**:
 1. `utf8_operators` / `word_symbols` in [html_generator.ML](file:///botworkspace/set_theory_prover/program/html_generator.ML#L490-L706) (maps surface token $\to$ `slug`, tooltip `title`, and LaTeX token).
 2. `personal_symbol_pages` in [symbol_pages.ML](file:///botworkspace/set_theory_prover/program/symbol_pages.ML#L680-L1329) (maps `slug` $\to$ Unicode, LaTeX, title, category, `sig_str`, summary, prose, related entries).
 3. `symbol_page_kernel_metadata` in [symbol_pages.ML](file:///botworkspace/set_theory_prover/program/symbol_pages.ML#L1332-L2082) (maps `slug` $\to$ `ast_ctor`, `ctor_args`, `binder_status`, `wanted_titles`).
@@ -40,7 +40,7 @@ datatype SortFamily =
   | FamCtx            (* Ctx / Ctx_p / XCtx *)
   | FamTheory         (* Theory / Theory_p / HI / Ip* *)
   | FamPrf            (* Prf / Prf_p / P*_prf *)
-  | FamType           (* UCol / Huge_Col / MKTD2 Type *)
+  | FamType           (* UCol / Huge_Col / MKTD3 Type *)
   | FamMeta           (* Reflection / Hygiene / Delimiter *)
 
 datatype ParamRole =

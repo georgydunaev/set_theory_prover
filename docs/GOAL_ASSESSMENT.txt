@@ -20,7 +20,7 @@ specific mathematical obligations block R10:
     of a wellorderable set universe remain to be derived.
 
 Independent rule coverage, replay of the release corpus, and justification of
-the MKTD1/MKTD2 parity claim also remain open. E2 additionally requires an
+the MKTD1/MKTD3 parity claim also remain open. E2 additionally requires an
 outside mathematician to state, repair, check, save and replay a new lemma.
 The inventory now passes. The full-gate timing in the book is one observation
 on the named host. Setting and meeting a release-host budget is still open.
@@ -45,7 +45,7 @@ Goal 1 — Correct core: PARTIAL.
   Present: sealed MKTD1 theorem type, explicit core/extension classification,
   checked definitions, generated axiom footprints, full library tests.
   Missing: independent approval of the proposed core library manifest; remaining cardinal-order,
-  graph/recursion/universe obligations; parity with MKTD2.
+  graph/recursion/universe obligations; parity with MKTD3.
   Requirements R01-R05/R10. Tickets: release-acceptance-manifest, axiom-parity-contract;
   existing #8114, #8143, #8162, #8165, #8168 and recursion tickets.
 
@@ -69,7 +69,7 @@ Goal 4 — One theory in two formal systems: NOT DEMONSTRATED.
   Missing: limitation-of-size counterpart, elimination/justification of remaining
   cardinality assumptions, and semantic interpretation of representation gaps.
   R04/R06. Ticket: axiom-parity-contract; existing #8114/#8141.
-  Keeping MKTD1 and MKTD2 separate is intentional; proof transfer is not required.
+  Keeping MKTD1 and MKTD3 separate is intentional; proof transfer is not required.
 
 Goal 5 — Justified extensions: PARTIAL, NOT COMPLETE.
   Present: extensions are classified; some definitions have paper arguments;

@@ -233,7 +233,7 @@ struct
   (* ========================================================================= *)
   (* [WHY] The previous version used a symbol Sem applied both to propositions and to
      classes (no single type), and Refine (a TYPE) as if it were class comprehension
-     {x | p} (a class TERM); neither statement type-checked.  MKTD2 has no syntax layer,
+     {x | p} (a class TERM); neither statement type-checked.  MKTD3 has no syntax layer,
      so the conditionals are stated directly as typed constants (demoContext), and the
      class conditional is characterised by membership. *)
   fun App3 f x y z = App (App (App (f, x), y), z)

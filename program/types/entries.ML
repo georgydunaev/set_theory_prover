@@ -303,7 +303,7 @@ fun emptyset_is_subclass_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (emptyset_is_subclass_thm_fm),
-  field_opt_comment = SOME "Derived theorem in MKTD1 from def_subclass, def_empty_set, and axm_prop_ex_falso; checked in MKTD2 as thm_26_emptyset_is_subclass and thm_95_emptyset_subset_all.",
+  field_opt_comment = SOME ("Derived theorem in " ^ nameMKTD1 ^ " from def_subclass, def_empty_set, and axm_prop_ex_falso; checked in " ^ nameMKTD3 ^ " as thm_26_emptyset_is_subclass and thm_95_emptyset_subset_all."),
   field_cmd         = Unit_id
 };
 
@@ -528,7 +528,7 @@ fun simple_if_then_else_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (TypeConditionals.simple_formula),
-  field_opt_comment = SOME (("The polymorphic conditional simple_if(T, b, t1, t2) on the elements of a type T: in MKTD1 a type is a class and Bool is {" ^ gDownTack ^ ", " ^ gUpTack ^ "}, so its two computation rules are those of the class conditional 3.22 with b = " ^ gDownTack ^ " and b = " ^ gUpTack ^ ", derived from rule IfDef (#8183).")),
+  field_opt_comment = SOME ((("The polymorphic conditional simple_if(T, b, t1, t2) on the elements of a type T: in " ^ nameMKTD1 ^ " a type is a class and Bool is {") ^ gDownTack ^ ", " ^ gUpTack ^ "}, so its two computation rules are those of the class conditional 3.22 with b = " ^ gDownTack ^ " and b = " ^ gUpTack ^ ", derived from rule IfDef (#8183).")),
   field_cmd         = Unit_id
 };
 
@@ -743,7 +743,7 @@ fun pi_predicate_model_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (pi_predicate_model_def_entry_fm),
-  field_opt_comment = SOME (("In MKTD1 the predicate (f : " ^ gGreekCapPi ^ "(B)) is an abbreviation: f is a family with the same domain as B, and f(u) " ^ gElementOf ^ " B(u) for every u " ^ gElementOf ^ " Dom(B). Unfolding the abbreviation gives the displayed law. The rules of the Pi-type on a named class are def_dependent_product, thm_dependent_product_application, thm_dependent_product_lambda and thm_dependent_product_extensionality.")),
+  field_opt_comment = SOME ((("In " ^ nameMKTD1 ^ " the predicate (f : ") ^ gGreekCapPi ^ "(B)) is an abbreviation: f is a family with the same domain as B, and f(u) " ^ gElementOf ^ " B(u) for every u " ^ gElementOf ^ " Dom(B). Unfolding the abbreviation gives the displayed law. The rules of the Pi-type on a named class are def_dependent_product, thm_dependent_product_application, thm_dependent_product_lambda and thm_dependent_product_extensionality.")),
   field_cmd         = Unit_id
 };
 

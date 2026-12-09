@@ -111,7 +111,7 @@ if changed tutorials set_theory_prover docs/tutorials examples/tutorial tools/bu
   status "RUNNING build tutorials (set_theory_prover ${S_SHA})"
   timeout 300 bash "${P}/set_theory_prover/tools/build_tutorials.sh" --no-run || finish "FAIL build tutorials" 1
   mkdir -p "${SITE}/tutorials"
-  cp "${P}/set_theory_prover/docs/tutorials/mktd1_tutorial.pdf" "${P}/set_theory_prover/docs/tutorials/mktd2_tutorial.pdf" \
+  cp "${P}/set_theory_prover/docs/tutorials/mktd1_tutorial.pdf" "${P}/set_theory_prover/docs/tutorials/mktd3_tutorial.pdf" \
      "${SITE}/tutorials/" || finish "FAIL copy tutorials" 1
   BUILT="${BUILT} tutorials@${S_SHA}"; NEW_STAMPS+=("tutorials ${S_SHA}")
 fi

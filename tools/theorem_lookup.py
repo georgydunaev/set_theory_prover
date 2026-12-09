@@ -45,7 +45,7 @@ def export_metadata(directory):
 
 def exported_records(directory, metadata, digests):
     for kernel, file, key in (("MKTD1", "theory_db.json", "entries"),
-                              ("MKTD2", "nbg_library.json", "theorems")):
+                              ("MKTD3", "nbg_library.json", "theorems")):
         path = directory / file
         raw = path.read_bytes()
         if digests is not None and hashlib.sha256(raw).hexdigest() != digests.get(file):
@@ -65,7 +65,7 @@ def register_records():
     kernel = None
     record = None
     for line_no, line in enumerate(path.read_text().splitlines(), 1):
-        if line.startswith(("MKTD1 kernel rules", "MKTD2 term formers")):
+        if line.startswith(("MKTD1 kernel rules", "MKTD3 term formers")):
             kernel = line.split()[0]
         elif kernel and re.match(r'^\w+  \[', line):
             if record:

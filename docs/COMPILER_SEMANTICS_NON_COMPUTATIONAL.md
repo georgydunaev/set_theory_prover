@@ -6,7 +6,7 @@ by the executable ODL bootstrap. The mathematical library remains classical.
 
 ## Proof checking and execution
 
-MKTD1 checks explicit sequent derivations. MKTD2 checks dependent proof terms.
+MKTD1 checks explicit sequent derivations. MKTD3 checks dependent proof terms.
 The `ObeliskCompiler` reporting facade and executable runner share `ODLModule`:
 every declaration is checked before any entry is run. The declaration report lists types. The numeric interpreter applies checked terms to input, and the extraction backend translates residual computations to standalone Standard ML. Earlier definitions are transparent and
 dependent annotations are preserved. Duplicate, recursive and forward
@@ -29,7 +29,7 @@ These are different questions:
 Opaque constants have no computation rules. In a calculus already known to
 normalize for open terms, replacing finitely many opaque constants by fresh
 variables gives the usual preservation argument for that inert extension.
-This does not prove that the full MKTD2 implementation normalizes. An opaque
+This does not prove that the full MKTD3 implementation normalizes. An opaque
 constant of a data type can leave a closed neutral value, but its presence does
 not prevent every other program from computing.
 
@@ -55,7 +55,7 @@ computed result. [BOOTSTRAP_CORRECTNESS.md](BOOTSTRAP_CORRECTNESS.md) states the
 precise types and their relative meaning; [BOOTSTRAP.md](BOOTSTRAP.md) gives
 executable commands and the JSON proof format.
 
-These are hosted fragments running under SML. The full MKTD1 and MKTD2 kernels
+These are hosted fragments running under SML. The full MKTD1 and MKTD3 kernels
 are not yet written in ODL, and no compiler has compiled itself. Global typing
 soundness, the full reflective model, general normalization and runtime
 correctness remain distinct obligations in the [self-hosting plan](SELF_HOSTING_PLAN.md).

@@ -1249,6 +1249,7 @@ struct
               val (thName, rest1) = expectIdent rest
               val rest2 = expect TokSemi rest1
               val lvl =
+                if thName = nameMKTD1 orelse thName = nameMKTD3 then StageIII_MetaQuotation else
                 case thName of
                   "NBG_Predicative" => NBG_Predicative
                 | "NBG1" => NBG_Predicative
@@ -1274,11 +1275,9 @@ struct
                 | "MKT*" => MK_TarskiUniverses
                 | "MKT"  => MK_TarskiUniverses
                 | "StageIII_MetaQuotation" => StageIII_MetaQuotation
-                | "MKTD1" => StageIII_MetaQuotation
-                | "MKTD2" => StageIII_MetaQuotation
                 | "MKTD*" => StageIII_MetaQuotation
                 | "MKTD"  => StageIII_MetaQuotation
-                | _ => raise ParseError ("Unknown theory variant: " ^ thName ^ " (expected one of MKTD1, MKTD2, MKTD*, MKT1..2, MK1..2, NBGTD1..2, NBGT1..2, NBG1..2)")
+                | _ => raise ParseError ("Unknown theory variant: " ^ thName ^ (" (expected one of " ^ nameMKTD1 ^ ", " ^ nameMKTD3 ^ ", MKTD*, MKT1..2, MK1..2, NBGTD1..2, NBGT1..2, NBG1..2)"))
             in
               loop rest2 (TheoryDirective lvl :: acc)
             end

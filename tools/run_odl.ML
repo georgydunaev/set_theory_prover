@@ -1,5 +1,5 @@
 (* All ODL CLI operations load and check the same source module. *)
-use "program/libs/unicodedefs.ML";
+use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML";
 use "program/dependent_syntax.ML";
 use "program/dependent_eval.ML";
 use "program/dependent_typechecker.ML";

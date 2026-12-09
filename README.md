@@ -1,6 +1,6 @@
 # set_theory_prover (Obelisk)
 
-Obelisk is a proof assistant for **MKTD1 and MKTD2**, which formalize Morse–Kelley class theory with global choice and Tarski's axiom of
+Obelisk is a proof assistant for **MKTD1 and MKTD3**, which formalize Morse–Kelley class theory with global choice and Tarski's axiom of
 universes (the core), together with experimental extensions of the project's own, listed in
 `docs/extensions.txt`. It is written in Standard ML (Poly/ML, kept portable to
 CakeML). The project website, generated from this repository, is
@@ -15,14 +15,14 @@ requirements are in `docs/REQUIREMENTS.txt`, with research in
 The two systems use different judgments (see `FACTBOOK.md` §1):
 - **MKTD1**: a classical sequent calculus with explicit derivation trees. Kernel:
   `program/newchecker/`.
-- **MKTD2**: a dependent type theory with propositions as types, made classical by postulates.
+- **MKTD3**: a dependent type theory with propositions as types, made classical by postulates.
   Kernel: `program/dependent_typechecker.ML` and `program/dependent_eval.ML`.
 
 ## Tutorials
 
 Two short tutorials (3 pages each) for readers with a programming background: install, a first
 proof, a rejected proof, the language on one page, and the commands.
-- `docs/tutorials/mktd2_tutorial.pdf`: proofs as typed terms in `.nbg` files, checked with
+- `docs/tutorials/mktd3_tutorial.pdf`: proofs as typed terms in `.nbg` files, checked with
   `./obelisk compile FILE.nbg`.
 - `docs/tutorials/mktd1_tutorial.pdf`: proofs as kernel-API programs in Standard ML, checked
   with `bash tools/mktd1_check.sh FILE.ML`.
@@ -34,14 +34,14 @@ typesets the PDFs with the outputs the tools print.
 
 ```bash
 # From the root of the set_theory_prover checkout
-bash tools/verify_kernels.sh          # several minutes: kernels, MKTD2 library and bootstrap regression slices
+bash tools/verify_kernels.sh          # several minutes: kernels, MKTD3 library and bootstrap regression slices
 bash tools/verify_kernels.sh --full   # adds the full MKTD1 library and the slow regression suites
 ```
 
 What is proved, and from which axioms, is reported only by generated output:
 - `obeliskproofassistant.github.io/generated/theory_db.json`: MKTD1 entries with proof
   constructors, axioms used and definitions used.
-- `docs/MKTD2_AXIOM_FOOTPRINT.txt`: which MKTD2 postulates each theorem rests on.
+- `docs/MKTD3_AXIOM_FOOTPRINT.txt`: which MKTD3 postulates each theorem rests on.
 
 With the website checked out alongside this repository, look up an identifier
 or former name together with the producer revision and local checkout revisions:
@@ -75,7 +75,7 @@ also shows how to export the standalone Standard ML source.
 
 `check` and `verify` require the exact theorem name. `theorem` also accepts
 abbreviations for indexed NBG theorems and reports the resolved name. For
-MKTD2 records, JSON output includes the checked formula and the library's
+MKTD3 records, JSON output includes the checked formula and the library's
 classification as derived, definitional or axiomatic. With `--normalize`, the
 checker also checks the normalized proof against the original statement.
 For an NBG file, each theorem follows the stage declared in the file. Passing
@@ -155,14 +155,14 @@ use "../examples/guarded_definitions.ML";
 |---|---|
 | `program/newchecker/` | MKTD1 kernel: syntax (`01_core_ast.ML`), substitution, rules, definition store, sealed `Thm` (`07_theorems.ML`), tactics, entry loader (`all.ML` loads everything) |
 | `program/types/` | MKTD1 theory library: `typetheory.ML` (datatypes), `foundations.ML`, `universe_definitions.ML`, `def_generators*.ML`, `eq_subst.ML`, `entries.ML` (the numbered index) |
-| `program/dependent_*.ML`, `program/verified_theorems.ML` | MKTD2 kernel and its theorem library |
-| `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML` | the `.nbg` front end: the assistant elaborates its proofs into MKTD2 terms checked by `DependentTypeChecker` |
-| `program/variant_bridge.ML` | translation of statements between MKTD1 and MKTD2 |
+| `program/dependent_*.ML`, `program/verified_theorems.ML` | MKTD3 kernel and its theorem library |
+| `program/nbg_compiler.ML`, `program/nbg_surface_compiler.ML` | the `.nbg` front end: the assistant elaborates its proofs into MKTD3 terms checked by `DependentTypeChecker` |
+| `program/variant_bridge.ML` | translation of statements between MKTD1 and MKTD3 |
 | `program/html_generator.ML`, `symbol_pages.ML`, `nbg_html_generator.ML`, `export_theory_db.ML` | generators for the website's `generated/` directory |
 | `program/` (other files) | experiments and exporters (Dedukti, TPTP, tableaux, resolution); not part of either kernel |
 | `tests/sml_slices/` | SML regression slices; `tests/*.py` are Python tests around the SML code |
-| `tools/` | `verify_kernels.sh`, `mktd2_axiom_footprint.ML` and helper scripts |
-| `variants/` | loader entry points for MKTD1 and MKTD2 sessions |
+| `tools/` | `verify_kernels.sh`, `mktd3_axiom_footprint.ML` and helper scripts |
+| `variants/` | loader entry points for MKTD1 and MKTD3 sessions |
 | `docs/` | design documents (see below) |
 
 ## Documentation

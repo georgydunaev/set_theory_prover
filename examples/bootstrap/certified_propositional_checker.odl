@@ -1,6 +1,6 @@
 (* Load after typed_propositional_checker.odl and certified_equality.odl.
    Success carries a proof quantified over EVERY atom valuation. The return
-   type expresses soundness relative to MKTD2; no parametricity of a runtime
+   type expresses soundness relative to MKTD3; no parametricity of a runtime
    valuation argument is needed to interpret an accepted result. *)
 val meaning : (Nat -> Prop) -> Formula -> Prop = fn (valuation : Nat -> Prop) => fn (f : Formula) =>
   tree_rec Nat (fn (f : Formula) => Prop) valuation

@@ -1,7 +1,7 @@
 /-!
-# Syntax of the MKTD2 reference calculus
+# Syntax of the MKTD3 reference calculus
 
-Lean counterpart of `docs/models/mktd2_model.tex`, Section "Syntax", with the following representation choices:
+Lean counterpart of `docs/models/mktd3_model.tex`, Section "Syntax", with the following representation choices:
 
 * de Bruijn indices: capture (the bug fixed in `9e2b715`) cannot be expressed;
 * variables `var i` and constants `const c` are different constructors: a local binder can never
@@ -12,7 +12,7 @@ Lean counterpart of `docs/models/mktd2_model.tex`, Section "Syntax", with the fo
   see `Typing.lean`.
 -/
 
-namespace Obelisk.MKTD2
+namespace Obelisk.MKTD3
 
 /-- Sorts: `Prop` and the predicative hierarchy `Type i`. -/
 inductive Srt where
@@ -129,4 +129,4 @@ def arrow (A B : Tm) : Tm := pi A (lift B)
 
 end Tm
 
-end Obelisk.MKTD2
+end Obelisk.MKTD3

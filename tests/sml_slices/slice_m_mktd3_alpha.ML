@@ -1,21 +1,21 @@
 (**
-  set_theory_prover/tests/sml_slices/slice_m_mktd2_alpha.ML
-  Regression for the external soundness report of 2026-11-28 (GitLab #8108, #8110), MKTD2.
+  set_theory_prover/tests/sml_slices/slice_m_mktd3_alpha.ML
+  Regression for the external soundness report of 2026-11-28 (GitLab #8108, #8110), MKTD3.
 
   alphaEqEnv took the first renaming pair for x alone, ignoring that y may be bound again
   further in, so Pi A B (A -> B) and Pi P P (P -> P) were alpha-equal and a closed term of type
-  False type-checked (full script: tests/soundness_report_2026_11_28/bug3_mktd2_false.ML).
+  False type-checked (full script: tests/soundness_report_2026_11_28/bug3_mktd3_false.ML).
 
   Run from the repository root:
-    poly -q --maxheap 1500 --use tests/sml_slices/slice_m_mktd2_alpha.ML </dev/null
+    poly -q --maxheap 1500 --use tests/sml_slices/slice_m_mktd3_alpha.ML </dev/null
 **)
 
 val _ = OS.FileSys.chDir "program";
-use "libs/unicodedefs.ML"; use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML";
+use "libs/unicodedefs.ML"; use "libs/system_names.ML"; use "dependent_syntax.ML"; use "dependent_eval.ML"; use "dependent_typechecker.ML";
 use "verified_theorems.ML";
 val _ = OS.FileSys.chDir "..";
 
-structure SliceM_Mktd2Alpha =
+structure SliceM_Mktd3Alpha =
 struct
   open DependentSyntax
   fun ae a b = DependentEval.alphaEq a b
@@ -49,5 +49,5 @@ struct
     end
 end;
 
-val _ = if SliceM_Mktd2Alpha.run () then ()
-        else raise Fail "slice_m_mktd2_alpha: assertion failure";
+val _ = if SliceM_Mktd3Alpha.run () then ()
+        else raise Fail "slice_m_mktd3_alpha: assertion failure";

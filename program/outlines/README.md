@@ -1,7 +1,7 @@
 # Outline sections
 
-`mktd1_sections.txt` and `mktd2_sections.txt` define the sections of the generated outlines
-(`generated/outline_mktd1.html`, `outline_mktd2.html`). They are read by
+`mktd1_sections.txt` and `mktd3_sections.txt` define the sections of the generated outlines
+(`generated/outline_mktd1.html`, `outline_mktd3.html`). They are read by
 `html_common.ML` (`read_outline_spec`, `outline_tree`); the generators supply the rows.
 
 ```
@@ -17,8 +17,8 @@ Layout (operator 2026-12-08):
 - everything is expanded by default except the lemma groups, which are not needed on their own:
   "Lemmas proved for it" under a theorem, "Congruence rules", "Other lemmas";
 - the outline starts with the sections "Types" and "Constants": every type declaration and
-  constant the spec does not place (MKTD2: the kernel type formers Type, Pi, Sigma, Id, Sum,
-  List, Tree, W come first, numbered K.n, from `kernelFormers` in `mktd2_symbol_references.ML`;
+  constant the spec does not place (MKTD3: the kernel type formers Type, Pi, Sigma, Id, Sum,
+  List, Tree, W come first, numbered K.n, from `kernelFormers` in `mktd3_symbol_references.ML`;
   kernel declarations whose type is a sort or a type family (`ListW : Type_0 -> Type_0`) are Typ,
   the other constants Con; MKTD1: the sorts, and the primitives membership and class comprehension,
   `html_generator.ML`, `write_outline`);
@@ -30,7 +30,7 @@ Layout (operator 2026-12-08):
   subsections, in spec order;
 - a structure `{Name}` groups a constant with its axioms, definitions and theorems. Its rows get
   the derived names `Name__row` (innermost structure): the anchor id and tooltip on the page
-  (`outline_mktd2.html#Pairs__thm_dunaev_pair_injectivity`) and a `[Name__row]` note in the
+  (`outline_mktd3.html#Pairs__thm_dunaev_pair_injectivity`) and a `[Name__row]` note in the
   plain text. The derived names are for display only; the real names do not change.
 
 Rules (checked by the generator):

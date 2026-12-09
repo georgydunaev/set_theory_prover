@@ -1,20 +1,20 @@
 (**
-  set_theory_prover/tests/sml_slices/slice_e_mktd2_formation_rules.ML
-  MKTD2-system formation-rule soundness slice (GitLab #8079).
+  set_theory_prover/tests/sml_slices/slice_e_mktd3_formation_rules.ML
+  MKTD3-system formation-rule soundness slice (GitLab #8079).
 
   Run from the repository root:
-    poly -q --use tests/sml_slices/slice_e_mktd2_formation_rules.ML </dev/null
+    poly -q --use tests/sml_slices/slice_e_mktd3_formation_rules.ML </dev/null
   Exits with status 1 (uncaught Fail) if any assertion fails.
 
   Kernel Invariant 5: exact structural assertions (`= SOME expected`), no
   substring matching.  ASCII-only string literals (User Directive #16).
 **)
 
-val _ = PolyML.use "program/libs/unicodedefs.ML"; val _ = PolyML.use "program/dependent_syntax.ML";
+val _ = PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/libs/system_names.ML"; val _ = PolyML.use "program/dependent_syntax.ML";
 val _ = PolyML.use "program/dependent_eval.ML";
 val _ = PolyML.use "program/dependent_typechecker.ML";
 
-structure SliceE_MKTD2Formation =
+structure SliceE_MKTD3Formation =
 struct
   open DependentSyntax
 
@@ -117,5 +117,5 @@ struct
     end
 end;
 
-val _ = if SliceE_MKTD2Formation.run () then ()
-        else raise Fail "slice_e_mktd2_formation_rules: assertion failure";
+val _ = if SliceE_MKTD3Formation.run () then ()
+        else raise Fail "slice_e_mktd3_formation_rules: assertion failure";

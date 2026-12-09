@@ -2,7 +2,7 @@
    of its logic has defining laws; ':' or a parenthesis is notation, '@' only appears in printed
    schemes of types. Each page states its kind and the formal system it belongs to, from this one
    table; the build stops if a page has no row (until 2026-11-28 the system was guessed by
-   searching page titles for "MKTD1"/"MKTD2", in three separate places). *)
+   searching page titles for "MKTD1"/"MKTD3", in three separate places). *)
 datatype symbol_role =
     RoleTheory       (* a predicate, operation or constant of MKTD1, with defining laws *)
   | RoleLogic        (* a connective, quantifier or type former of the logic *)
@@ -15,7 +15,7 @@ datatype symbol_role =
   | RoleMetatheory   (* notation of the metatheory (semantic values); in neither language *)
   | RoleOverview     (* a page that surveys several symbols *)
 
-datatype symbol_system = InMKTD1 | InMKTD2 | InBoth | InNeither
+datatype symbol_system = InMKTD1 | InMKTD3 | InBoth | InNeither
 
 val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("quotation.html", [RoleMeta], InMKTD1),
@@ -40,22 +40,22 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("binders.html", [RoleOverview], InBoth),
   ("conditionals-if-dep.html", [RoleTheory], InBoth),
   ("formula-metavariables.html", [RoleVariable], InMKTD1),
-  ("mktd2-application.html", [RoleLogic], InMKTD2),
+  ("mktd3-application.html", [RoleLogic], InMKTD3),
   ("stored-type-brackets.html", [RoleAnnotation], InMKTD1),
   ("variables.html", [RoleVariable, RoleOverview], InBoth),
   ("class-comprehension.html", [RoleTheory], InMKTD1),
   ("impl-conn.html", [RoleLogic], InMKTD1),
-  ("func-arrow.html", [RoleLogic], InMKTD2),
+  ("func-arrow.html", [RoleLogic], InMKTD3),
   ("iff-conn.html", [RoleLogic], InMKTD1),
-  ("type-iff.html", [RoleLogic], InMKTD2),
-  ("prod-type.html", [RoleLogic], InMKTD2),
+  ("type-iff.html", [RoleLogic], InMKTD3),
+  ("prod-type.html", [RoleLogic], InMKTD3),
   ("and-conn.html", [RoleLogic], InMKTD1),
   ("or-conn.html", [RoleLogic], InMKTD1),
   ("neg-conn.html", [RoleLogic], InMKTD1),
   ("top-const.html", [RoleLogic], InMKTD1),
   ("bot-const.html", [RoleLogic], InMKTD1),
-  ("unit-type.html", [RoleLogic], InMKTD2),
-  ("void-type.html", [RoleLogic], InMKTD2),
+  ("unit-type.html", [RoleLogic], InMKTD3),
+  ("void-type.html", [RoleLogic], InMKTD3),
   ("bool-true.html", [RoleMetatheory], InNeither),
   ("bool-false.html", [RoleMetatheory], InNeither),
   ("forall-binder.html", [RoleLogic], InMKTD1),
@@ -64,7 +64,7 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("exists-uniq-binder.html", [RoleLogic], InMKTD1),
   ("iota-binder.html", [RoleLogic], InMKTD1),
   ("eps-binder.html", [RoleLogic], InMKTD1),
-  ("lambda-binder.html", [RoleLogic], InMKTD2),
+  ("lambda-binder.html", [RoleLogic], InMKTD3),
   ("sigma-binder.html", [RoleTheory, RoleLogic], InBoth),
   ("pi-binder.html", [RoleTheory, RoleLogic], InBoth),
   ("in-pred.html", [RoleTheory], InBoth),
@@ -122,8 +122,8 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("class-if-then-else.html", [RoleTheory], InMKTD1),
   ("simple-if.html", [RoleTheory], InMKTD1),
   ("let-binder.html", [RoleLogic], InBoth),
-  ("fst-op.html", [RoleLogic], InMKTD2),
-  ("snd-op.html", [RoleLogic], InMKTD2),
+  ("fst-op.html", [RoleLogic], InMKTD3),
+  ("snd-op.html", [RoleLogic], InMKTD3),
   ("turnstile-derivability.html", [RoleMeta, RoleJudgement], InMKTD1),
   ("fv-op.html", [RoleMeta], InMKTD1),
   ("ifv-pred.html", [RoleMeta], InMKTD1),
@@ -134,7 +134,7 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("expression-sort.html", [RoleSort], InMKTD1),
   ("name-sort.html", [RoleSort], InMKTD1),
   ("bool-sort.html", [RoleMetatheory], InNeither),
-  ("prop-sort.html", [RoleSort], InMKTD2),
+  ("prop-sort.html", [RoleSort], InMKTD3),
   ("lcewip-sort.html", [RoleSort], InMKTD1),
   ("empty-list-const.html", [RoleMeta], InMKTD1),
   ("model-const.html", [RoleMetatheory], InNeither),
@@ -168,7 +168,7 @@ fun symbol_role_info (slug: string) : symbol_role list * symbol_system =
     | NONE => raise Fail ("symbol_pages.ML: no row in symbol_roles for " ^ slug);
 
 fun theory_slug InMKTD1 slug = "mktd1-" ^ slug
-  | theory_slug InMKTD2 slug = "mktd2-" ^ slug
+  | theory_slug InMKTD3 slug = "mktd3-" ^ slug
   | theory_slug _ _ = raise Fail "Expected a single theory";
 
 (* Preserve the directory, fragment and the spelling of non-symbol URLs.
@@ -196,7 +196,7 @@ fun scoped_symbol_links system within_symbols page =
   in scan (Substring.full page) [] end;
 
 fun theory_html system within_symbols page =
-  let val label = case system of InMKTD1 => "MKTD1" | InMKTD2 => "MKTD2"
+  let val label = case system of InMKTD1 => nameMKTD1 | InMKTD3 => nameMKTD3
                     | _ => raise Fail "Expected a single theory"
       val (head,body) = Substring.position "<body" (Substring.full page)
   in if Substring.isEmpty body then page else

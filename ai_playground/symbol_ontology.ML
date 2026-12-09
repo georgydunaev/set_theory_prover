@@ -23,26 +23,26 @@ structure SymbolOntology =
 struct
 
   (* ----------------------------------------------------------------------- *)
-  (* 1. Strict Decoupled MKTD1 vs. MKTD2 Taxonomy (Fact 14)                  *)
-  (*    MKTD1 and MKTD2 are fundamentally different in their nature across   *)
+  (* 1. Strict Decoupled MKTD1 vs. MKTD3 Taxonomy (Fact 14)                  *)
+  (*    MKTD1 and MKTD3 are fundamentally different in their nature across   *)
   (*    frameworks, systems/provers, and theories. Never merge them into a   *)
   (*    synthetic "shared" variant.                                          *)
   (* ----------------------------------------------------------------------- *)
   datatype MKTDVariant =
       MKTD1   (* MKTD1-framework / MKTD1-system (MKTD1-prover) / MKTD1-theory: Gamma |- phi *)
-    | MKTD2   (* MKTD2-framework / MKTD2-system (MKTD2-prover) / MKTD2-theory: p : A *)
+    | MKTD3   (* MKTD3-framework / MKTD3-system (MKTD3-prover) / MKTD3-theory: p : A *)
 
-  fun framework_name MKTD1 = "MKTD1-framework"
-    | framework_name MKTD2 = "MKTD2-framework"
+  fun framework_name MKTD1 = (nameMKTD1 ^ "-framework")
+    | framework_name MKTD3 = (nameMKTD3 ^ "-framework")
 
-  fun system_name MKTD1 = "MKTD1-system"
-    | system_name MKTD2 = "MKTD2-system"
+  fun system_name MKTD1 = (nameMKTD1 ^ "-system")
+    | system_name MKTD3 = (nameMKTD3 ^ "-system")
 
-  fun prover_name MKTD1 = "MKTD1-prover"
-    | prover_name MKTD2 = "MKTD2-prover"
+  fun prover_name MKTD1 = (nameMKTD1 ^ "-prover")
+    | prover_name MKTD3 = (nameMKTD3 ^ "-prover")
 
-  fun theory_name MKTD1 = "MKTD1-theory"
-    | theory_name MKTD2 = "MKTD2-theory"
+  fun theory_name MKTD1 = (nameMKTD1 ^ "-theory")
+    | theory_name MKTD3 = (nameMKTD3 ^ "-theory")
 
   fun variant_to_string v =
     system_name v ^ " (" ^ theory_name v ^ ", " ^ framework_name v ^ ")"
@@ -650,7 +650,7 @@ struct
     signature_builder = (fn target_ty => ([ty_Variable, target_ty], ty_Bool)),
     title_builder = (fn q => "Type-Qualified Is-Free-Variable Predicate (" ^ q ^ ".IFV)"),
     definition_builder = (fn q =>
-      "Binary syntactic hygiene predicate " ^ q ^ ".IFV(v, expr) at Metalevel 1 in MKTD1-theory asserting that variable v occurs free in a syntactic object of sort " ^ q ^ "."),
+      "Binary syntactic hygiene predicate " ^ q ^ (".IFV(v, expr) at Metalevel 1 in " ^ nameMKTD1 ^ "-theory asserting that variable v occurs free in a syntactic object of sort ") ^ q ^ "."),
     canonical_entries = [("def_class_conditional", "Entry 3.22"), ("axm_meta_generalisation", "Entry 4.02")]
   }
 
@@ -664,7 +664,7 @@ struct
     signature_builder = (fn target_ty => ([TE_Expression (TE_PolyParam "X"), ty_Variable, target_ty], ty_Bool)),
     title_builder = (fn q => "Type-Qualified Free-For-Instantiation Predicate (" ^ q ^ ".FFI)"),
     definition_builder = (fn q =>
-      "Ternary syntactic hygiene predicate " ^ q ^ ".FFI((t:X.Expression), x, target) in MKTD1-theory qualified by its 3rd argument sort (" ^ q ^ ")."),
+      "Ternary syntactic hygiene predicate " ^ q ^ (".FFI((t:X.Expression), x, target) in " ^ nameMKTD1 ^ "-theory qualified by its 3rd argument sort (") ^ q ^ ")."),
     canonical_entries = [("rul_forall_instantiation", "Entry 2.01"), ("axm_meta_class_comprehension", "Entry 4.03")]
   }
 
@@ -848,7 +848,7 @@ struct
     end
 
   (* ----------------------------------------------------------------------- *)
-  (* 9. Strictly Decoupled MKTD1 and MKTD2 Symbol Indexes                   *)
+  (* 9. Strictly Decoupled MKTD1 and MKTD3 Symbol Indexes                   *)
   (* ----------------------------------------------------------------------- *)
   val mktd1_core_symbols : TypeExpr SymbolDef list = [
     {
@@ -864,8 +864,8 @@ struct
       },
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/in-pred.html",
-      short_title = "Primitive Class Membership Predicate (MKTD1-theory)",
-      formal_or_nl_def = "Primitive binary membership relation of MKTD1-theory (x is a member of class Y). Surrounded by mandatory spaces in ANSII mode (\" in \").",
+      short_title = ("Primitive Class Membership Predicate (" ^ nameMKTD1 ^ "-theory)"),
+      formal_or_nl_def = ("Primitive binary membership relation of " ^ nameMKTD1 ^ "-theory (x is a member of class Y). Surrounded by mandatory spaces in ANSII mode (\" in \")."),
       canonical_entries = [("axm_class_comprehension", "Class Comprehension"), ("def_is_set", "Sethood Definition")]
     },
     {
@@ -879,8 +879,8 @@ struct
       },
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/class-type.html",
-      short_title = "Default Object Domain Type Class (MKTD1-theory)",
-      formal_or_nl_def = "Semantic domain of all classes (both sets and proper classes) in MKTD1-theory. By Fact 1, Class is a semantic object and cannot be free or bound; by the Off-by-One rule, SML stores Class_Expre rather than Class.",
+      short_title = ("Default Object Domain Type Class (" ^ nameMKTD1 ^ "-theory)"),
+      formal_or_nl_def = ("Semantic domain of all classes (both sets and proper classes) in " ^ nameMKTD1 ^ "-theory. By Fact 1, Class is a semantic object and cannot be free or bound; by the Off-by-One rule, SML stores Class_Expre rather than Class."),
       canonical_entries = [("axm_discourse_non_empty", "Non-Emptiness"), ("def_universal_class", "Universal Class V")]
     },
     {
@@ -896,8 +896,8 @@ struct
       },
       variant = MKTD1,
       page_target = DualSymbolPage { page = "symbols/class-comprehension.html", pair_id = "{|}" },
-      short_title = "Class Comprehension Binder (MKTD1-theory)",
-      formal_or_nl_def = "Primitive class-forming binder {x : Class | phi(x)} (kappa-binder) in MKTD1-theory. Binds a class variable x : Class (never Set) ranging over all classes.",
+      short_title = ("Class Comprehension Binder (" ^ nameMKTD1 ^ "-theory)"),
+      formal_or_nl_def = ("Primitive class-forming binder {x : Class | phi(x)} (kappa-binder) in " ^ nameMKTD1 ^ "-theory. Binds a class variable x : Class (never Set) ranging over all classes."),
       canonical_entries = [("axm_class_comprehension", "Rule 3.01"), ("axm_meta_class_comprehension", "Schema 4.03")]
     },
     {
@@ -939,7 +939,7 @@ struct
       },
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/restrict-op.html",
-      short_title = "Domain Restriction Operator Restrict(F, A) (MKTD1-theory)",
+      short_title = ("Domain Restriction Operator Restrict(F, A) (" ^ nameMKTD1 ^ "-theory)"),
       formal_or_nl_def = "Conservative definition (def_domain_restriction, 3.91): Restrict(F, A) = { z : Class | (z in F) /\\ (pr1(z) in A) }.",
       canonical_entries = [("def_domain_restriction", "Entry 3.91"), ("thm_transfinite_recursion_equation", "Entry 3.96")]
     },
@@ -956,7 +956,7 @@ struct
       },
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/transfinite-approx-pred.html",
-      short_title = "Transfinite Recursion Ordinal Approximation Predicate (MKTD1-theory)",
+      short_title = ("Transfinite Recursion Ordinal Approximation Predicate (" ^ nameMKTD1 ^ "-theory)"),
       formal_or_nl_def = "Conservative definition (def_transfinite_approximation, 3.92): TransfiniteApprox(G, g) <-> (g function) /\\ (Dom(g) in On) /\\ forall(B:Class) forall(X:Class) (((B in Dom(g)) /\\ (X = Restrict(g, B))) -> (g(B) = G(X))).",
       canonical_entries = [("def_transfinite_approximation", "Entry 3.92"), ("thm_transfinite_approx_coherence", "Entry 3.95")]
     },
@@ -973,7 +973,7 @@ struct
       },
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/transfinite-rec-op.html",
-      short_title = "Canonical Transfinite Recursion Class-Function Graph Operator (MKTD1-theory)",
+      short_title = ("Canonical Transfinite Recursion Class-Function Graph Operator (" ^ nameMKTD1 ^ "-theory)"),
       formal_or_nl_def = "Conservative definition (def_transfinite_recursion_graph, 3.93): TransfiniteRec(G) = U { g : Class | TransfiniteApprox(G, g) }.",
       canonical_entries = [("def_transfinite_recursion_graph", "Entry 3.93"), ("thm_transfinite_recursion_equation", "Entry 3.96"), ("thm_transfinite_recursion_uniqueness", "Entry 3.97")]
     },
@@ -990,7 +990,7 @@ struct
       },
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/von-neumann-step-g-op.html",
-      short_title = "Von Neumann Cumulative Hierarchy Transfinite Step Generator (MKTD1-theory)",
+      short_title = ("Von Neumann Cumulative Hierarchy Transfinite Step Generator (" ^ nameMKTD1 ^ "-theory)"),
       formal_or_nl_def = "Conservative definition (def_von_neumann_step_generator, 3.94): VonNeumannStepG(f) = U { Y : Class | exists(B:Class) ((B in Dom(f)) /\\ (Y = Pow(f(B)))) }.",
       canonical_entries = [("def_von_neumann_step_generator", "Entry 3.94"), ("thm_von_neumann_hierarchy_by_transfinite_recursion", "Entry 3.98")]
     },
@@ -1007,16 +1007,16 @@ struct
       },
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/subst-var-op.html",
-      short_title = "Reduced 3-Argument Object-Level Variable Substitution Operator SubstVar(t, x, v) (MKTD1-theory)",
+      short_title = ("Reduced 3-Argument Object-Level Variable Substitution Operator SubstVar(t, x, v) (" ^ nameMKTD1 ^ "-theory)"),
       formal_or_nl_def = "Conservative definition (def_reduced_var_subst, FACTBOOK section 6 (substitution)): SubstVar(t, x, v) = { u : Class | (((v = x) /\\ (u in t)) \\/ ((~(v = x)) /\\ (u in v))) } taking (1) what is being substituted (t), (2) instead of what (x), and (3) where (v).",
       canonical_entries = [("def_reduced_var_subst", "def_reduced_var_subst"), ("thm_reduced_var_subst_laws", "thm_reduced_var_subst_laws")]
     }
   ]
 
-  (* Decoupled MKTD2-system (Dependent Type Theory / Formulas-as-Types) index *)
-  val mktd2_core_symbols : TypeExpr SymbolDef list = [
+  (* Decoupled MKTD3-system (Dependent Type Theory / Formulas-as-Types) index *)
+  val mktd3_core_symbols : TypeExpr SymbolDef list = [
     {
-      sym_id = "mktd2_in_type",
+      sym_id = "mktd3_in_type",
       notation = { unicode = "\226\136\136", latex = "\\in", ansii = " in " },
       fixity = Fixity_InfixBinary 50,
       role = Role_Operator {
@@ -1026,14 +1026,14 @@ struct
         metalevel = Metalevel0_ObjectFormula,
         ast_constructor = "NBGCompiler.TIn (x, Y)"
       },
-      variant = MKTD2,
+      variant = MKTD3,
       page_target = DedicatedPersonalPage "symbols/in-pred.html",
-      short_title = "Membership Proposition-as-Type Former (MKTD2-theory)",
-      formal_or_nl_def = "In MKTD2-theory (Formulas-as-Types), (x in Y) is a Type inhabited by proof terms witnessing membership.",
-      canonical_entries = [("nbg_library.html", "MKTD2-system Library")]
+      short_title = ("Membership Proposition-as-Type Former (" ^ nameMKTD3 ^ "-theory)"),
+      formal_or_nl_def = ("In " ^ nameMKTD3 ^ "-theory (Formulas-as-Types), (x in Y) is a Type inhabited by proof terms witnessing membership."),
+      canonical_entries = [("nbg_library.html", (nameMKTD3 ^ "-system Library"))]
     },
     {
-      sym_id = "mktd2_pi_binder",
+      sym_id = "mktd3_pi_binder",
       notation = { unicode = "\206\160", latex = "\\Pi", ansii = "Pi" },
       fixity = Fixity_BinderScope,
       role = Role_Binder {
@@ -1043,11 +1043,11 @@ struct
         result_type = ty_Type,
         ast_constructor = "NBGCompiler.TPi (x, A, B)"
       },
-      variant = MKTD2,
+      variant = MKTD3,
       page_target = DedicatedPersonalPage "symbols/pi-binder.html",
-      short_title = "Dependent Product Type Former Pi (MKTD2-theory)",
-      formal_or_nl_def = "Primitive dependent product binder Pi(x : A), B(x) in MKTD2-theory, inhabited by lambda abstractions Lam(x, body).",
-      canonical_entries = [("nbg_library.html", "MKTD2-system Library")]
+      short_title = ("Dependent Product Type Former Pi (" ^ nameMKTD3 ^ "-theory)"),
+      formal_or_nl_def = ("Primitive dependent product binder Pi(x : A), B(x) in " ^ nameMKTD3 ^ "-theory, inhabited by lambda abstractions Lam(x, body)."),
+      canonical_entries = [("nbg_library.html", (nameMKTD3 ^ "-system Library"))]
     }
   ]
 
@@ -1169,13 +1169,13 @@ struct
   ]
 
   fun point_of_view_title POV1_PureClassOntology =
-        "View 1: Pure Class-Ontological View (MKTD1-theory at Metalevel 0)"
+        ("View 1: Pure Class-Ontological View (" ^ nameMKTD1 ^ "-theory at Metalevel 0)")
     | point_of_view_title POV2_ConglomeratePredicateType =
         "View 2: Conglomerate / Predicate-on-Classes Type View (Huge_Col : Class -> Bool)"
     | point_of_view_title POV3_InternalDependentTypeModel =
         "View 3: Internalized Set-Theoretic Dependent Type Model View (Sigma(B), PiModel(B), V_alpha, U = V_{U inter On})"
     | point_of_view_title POV4_ConstructivePropositionsAsTypes =
-        "View 4: Constructive Curry-Howard Propositions-as-Types View (MKTD2-system / MKTD2-theory)"
+        ("View 4: Constructive Curry-Howard Propositions-as-Types View (" ^ nameMKTD3 ^ "-system / " ^ nameMKTD3 ^ "-theory)")
     | point_of_view_title POV5_SMLFunctorialExpressionTower =
         "View 5: SML Metalanguage Off-by-One Functorial Tower View (Nonstored.t -> .Expre -> .Expression -> .Expression.Expression)"
     | point_of_view_title POV6_CombinatorialWireBoxGraph =
@@ -1186,13 +1186,13 @@ struct
   fun interpret_typing_in_view (pov : MathematicalPointOfView) (term_str : string, ty_str : string) : string =
     case pov of
         POV1_PureClassOntology =>
-          "(" ^ term_str ^ " in " ^ ty_str ^ ")  [Class membership in MKTD1-theory; sets satisfy (x in V)]"
+          "(" ^ term_str ^ " in " ^ ty_str ^ (")  [Class membership in " ^ nameMKTD1 ^ "-theory; sets satisfy (x in V)]")
       | POV2_ConglomeratePredicateType =>
           ty_str ^ "(" ^ term_str ^ ") : Bool  [Conglomerate predicate LPredicate : Class -> Bool]"
       | POV3_InternalDependentTypeModel =>
           "(" ^ term_str ^ " in " ^ ty_str ^ ")  [Internal family model membership in Sigma(B) / PiModel(B) / V_{U inter On}]"
       | POV4_ConstructivePropositionsAsTypes =>
-          "(" ^ term_str ^ " : " ^ ty_str ^ ")  [Proof term inhabitation in MKTD2-theory]"
+          "(" ^ term_str ^ " : " ^ ty_str ^ (")  [Proof term inhabitation in " ^ nameMKTD3 ^ "-theory]")
       | POV5_SMLFunctorialExpressionTower =>
           "(" ^ term_str ^ " :: " ^ ty_str ^ ".Expression)  [SML AST value in MAKE functor tower over Nonstored.t]"
       | POV6_CombinatorialWireBoxGraph =>

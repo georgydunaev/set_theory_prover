@@ -125,7 +125,7 @@ Obelisk resolves this in two complementary ways whose scopes should be clearly d
 
 The classical mathematical signature and the executable pure ODL core coexist.
 MKTD1 quotation and rule instantiation are checked against explicit syntactic
-side conditions. MKTD2 also computes by beta reduction and structural recursion;
+side conditions. MKTD3 also computes by beta reduction and structural recursion;
 its checked programs can implement compilers and proof checkers.
 
 Proof checking, normalization of a specified reduction relation, and canonicity

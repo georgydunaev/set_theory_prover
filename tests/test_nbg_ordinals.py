@@ -124,7 +124,7 @@ class TestNBGOrdinals(unittest.TestCase):
                 )
                 if thm in unsupported:
                     self.assertNotEqual(res.returncode, 0, thm)
-                    self.assertIn("MKTD2 kernel rejected", res.stderr)
+                    self.assertIn("MKTD3 kernel rejected", res.stderr)
                     self.assertIn(unsupported[thm], res.stderr)
                     self.assertNotIn("[VERIFIED]", res.stdout)
                 else:

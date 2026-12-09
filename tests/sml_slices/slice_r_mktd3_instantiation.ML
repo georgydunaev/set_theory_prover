@@ -1,5 +1,5 @@
 (* Definition placeholders must never rewrite variables inside user arguments. *)
-use "program/libs/unicodedefs.ML"; use "program/dependent_syntax.ML";
+use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML"; use "program/dependent_syntax.ML";
 use "program/dependent_eval.ML";
 use "program/dependent_typechecker.ML";
 structure SliceR =

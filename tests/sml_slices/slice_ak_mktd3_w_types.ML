@@ -1,8 +1,8 @@
-use "program/libs/unicodedefs.ML";
+use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML";
 use "program/dependent_syntax.ML";
 use "program/dependent_eval.ML";
 use "program/dependent_typechecker.ML";
-(* W-types in MKTD2 (operator 2026-12-09, #8226): formation, introduction, recursion and its
+(* W-types in MKTD3 (operator 2026-12-09, #8226): formation, introduction, recursion and its
    computation rule (foundations, 130_classes_as_types.tex, "Rules of W-types and M-types").
    Empty, Bool and Nat are built from W over a unit type U with tt : U. *)
 structure SliceAK =

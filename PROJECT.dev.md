@@ -10,15 +10,15 @@ large Poly/ML jobs at once (4 GiB container limit).
 
 | Task | Command | Time |
 |---|---|---|
-| Check a list of theorems, loading only what they use (development aid, no reports) | `bash tools/check_selected.sh --mktd2 NAME...` (records, definitions `In_X`/`X`) or `--mktd1 NAME...` (library theorems, `Def...` certificates, index entries) | MKTD2 seconds; MKTD1 up to the file of the last name |
+| Check a list of theorems, loading only what they use (development aid, no reports) | `bash tools/check_selected.sh --mktd3 NAME...` (records, definitions `In_X`/`X`) or `--mktd1 NAME...` (library theorems, `Def...` certificates, index entries) | MKTD3 seconds; MKTD1 up to the file of the last name |
 | Debug the site generators without reloading the MKTD1 kernel and library (development aid, never writes `generated/`) | `bash tools/heap_debug.sh save` once per kernel/library change, then `bash tools/heap_debug.sh gen [FILE.ML...]` (output in `build/heap/gen/`) | save ~12.5 min; gen only the generators (~3 min). The detached site run exports from such a state in its own clone, saved once per library fingerprint |
 | Quick gate before committing kernel or library changes | `bash tools/verify_kernels.sh` | several minutes with bootstrap proof checks |
 | Full MKTD1 load (every entry and proof) | `bash tools/verify_kernels.sh --full`, or `cd program && poly -q --maxheap 3300 --use newchecker/all.ML </dev/null` | ~6-7 min, run detached |
-| MKTD2 library, `.nbg` programs and bridge | `poly -q --maxheap 1500 --use variants/variant2_higher_order/higher_order_assistant.ML </dev/null` | <2 min |
+| MKTD3 library, `.nbg` programs and bridge | `poly -q --maxheap 1500 --use variants/variant2_higher_order/higher_order_assistant.ML </dev/null` | <2 min |
 | Regenerate the website (`../obeliskproofassistant.github.io/generated/`) | `cd program && poly -q --maxheap 3300 --use export_theory_db.ML </dev/null` | ~7 min, detached; do not edit sources while it runs |
 | Test and regenerate without waiting: gate + export + checks in clones under `/botworkspace/testing/` reset to the latest `gitlab/main`, then commit and push the generated files | `bash tools/regen_site_detached.sh [--full]`; result: `bash tools/regen_site_detached.sh --status`; progress page `/botworkspace/testing/progress.html` (bars, steps, log; refreshes every 5 s); wait: `bash tools/regen_site_detached.sh --wait` (in the background; one waiter in total, on the newest run: runs are sequential). Order: export, checks, publish, then the gate (final status PASS or `PUBLISHED …, gate FAIL`). Each launch also starts the PDF lane `tools/publish_pdfs_detached.sh [--force]` (models and book rebuilt when their sources changed, pushed to the site in minutes; `testing/progress_pdf.html`) | returns at once; ~5-20 min in the background |
 | Regenerate the evidence register (docs/EVIDENCE_REGISTER.txt, #8125) | `python3 tools/evidence_register.py` (`--check` in the gate) | <1 s |
-| Regenerate the MKTD2 axiom footprint | `poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null` | <1 min |
+| Regenerate the MKTD3 axiom footprint | `poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null` | <1 min |
 | Build the model articles `docs/models/mktd{1,2}_model.tex`; `--publish` copies the PDFs to `../obeliskproofassistant.github.io/articles/`; `--lean` also builds the Lean aid `formal/lean/` | `bash tools/build_models.sh [--publish] [--lean]` | <1 min |
 | One Python test (each drives Poly/ML, run one at a time); every test is in the gate except those under "Tests outside the gate" | `python3 -m unittest tests/test_<name>.py` | seconds to ~4 min each |
 | Check that the book, both sites and these docs name entries, numbers and statuses as the generated report does (run after regeneration) | `python3 tools/check_references.py` | seconds |
@@ -100,16 +100,16 @@ Link to those sources rather than copy their content into other documents.
 - **MKTD1 library:** `program/types/`. Theorems are built only through kernel rules. An index
   entry (`types/entries.ML`) holds a formula; the proof that backs it is linked in
   `html_generator.ML` (`lookup_thm_kernel_witness`).
-- **MKTD2 trusted base:** `program/dependent_syntax.ML`, `dependent_eval.ML`,
+- **MKTD3 trusted base:** `program/dependent_syntax.ML`, `dependent_eval.ML`,
   `dependent_typechecker.ML` (invariants in `dependent_typechecker.ML.dev.md`). The library
   `program/verified_theorems.ML` checks every record at load time.
-- **MKTD2 front end:** `program/nbg_kernel_bridge.ML` shares proof elaboration
+- **MKTD3 front end:** `program/nbg_kernel_bridge.ML` shares proof elaboration
   between the CLI and `variants/variant2_higher_order/higher_order_assistant.ML`.
   It is untrusted: both the translated statement and its proof must pass
   `DependentTypeChecker`. Surface extraction retains resolved aliases, the
   declared formula and the theory level of each declaration. Unsupported
   constructs fail; the CLI index is not a certification report.
-- **Reference calculi:** the articles in `docs/models/` specify the syntax, rules and semantics of MKTD1 and MKTD2
+- **Reference calculi:** the articles in `docs/models/` specify the syntax, rules and semantics of MKTD1 and MKTD3
   (each with a list of where the code departs). `formal/lean/` is an optional development aid for
   checking ideas in those articles; it is not part of them and not a project goal.
 - **Generators** read the libraries and write HTML, JSON and text only. They must not define

@@ -1,5 +1,5 @@
-(* Shared front-end elaboration must reach the MKTD2 kernel. *)
-use "program/libs/unicodedefs.ML"; use "program/dependent_syntax.ML";
+(* Shared front-end elaboration must reach the MKTD3 kernel. *)
+use "program/libs/unicodedefs.ML"; use "program/libs/system_names.ML"; use "program/dependent_syntax.ML";
 use "program/dependent_eval.ML";
 use "program/dependent_typechecker.ML";
 use "program/verified_theorems.ML";

@@ -398,7 +398,7 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
     def test_16_ticket_7442_mk_class_comprehension_quantifier_bounds(self):
         """Ticket 7442: Validate quantifier bound parsing in class comprehension:
         Set-bounded quantification inside { x | ... } compiles in NBG_Predicative,
-        whereas Class-bounded quantification inside { x | ... } requires MKTD2."""
+        whereas Class-bounded quantification inside { x | ... } requires MKTD3."""
         src_nbg_pred = """
         theory NBG_Predicative;
         theorem thm_predicative_set_bound_compr :
@@ -410,15 +410,15 @@ class TestTrueVsFalseMKStatements(unittest.TestCase):
         self.assertTrue(ok_nbg, f"Expected Set-bounded comprehension in NBG_Predicative to compile:\n{out_nbg}")
         self.assertIn("COMPILE_OK:1", out_nbg)
 
-        src_mktd2 = """
-        theory MKTD2;
+        src_mktd3 = """
+        theory MKTD3;
         theorem thm_impredicative_class_bound_compr :
           forall (z:Class). (z in { x | forall (Y:Class). x in Y -> x in Y } ->
             (Set(z) /\\ (forall (Y:Class). z in Y -> z in Y))) =
           Lam (z:Class) => fst(compr(x. forall (Y:Class). x in Y -> x in Y, z));
         """
-        ok_mk, out_mk = compile_surface_in_polyml(src_mktd2)
-        self.assertTrue(ok_mk, f"Expected Class-bounded comprehension in MKTD2 to compile:\n{out_mk}")
+        ok_mk, out_mk = compile_surface_in_polyml(src_mktd3)
+        self.assertTrue(ok_mk, f"Expected Class-bounded comprehension in MKTD3 to compile:\n{out_mk}")
         self.assertIn("COMPILE_OK:1", out_mk)
 
     def test_17_ticket_7441_proof_telemetry_logging(self):

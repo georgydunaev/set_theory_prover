@@ -23,7 +23,7 @@ datatype SortFamily =
   | FamCtx            (* Ctx / Ctx_p / XCtx *)
   | FamTheory         (* Theory / Theory_p / HI / Ip* *)
   | FamPrf            (* Prf / Prf_p / P*_prf *)
-  | FamType           (* UCol / Huge_Col / MKTD2 Type *)
+  | FamType           (* UCol / Huge_Col / MKTD3 Type *)
   | FamMeta           (* Reflection / Hygiene / Delimiter *)
 
 datatype ParamRole =
@@ -457,7 +457,7 @@ fun raw_kernel_metadata slug =
          ("YES " ^ gEmDash ^ " Hilbert Indefinite Choice / Tau Term-Forming Binder (Syntactic Signature: (Variable : Class) " ^ gMultiplicationSign ^ " Fm " ^ gRightwardsArrow ^ " Class.Expression)"),
          ["axm_size_limitation"])
     | "lambda-binder.html" =>
-        ("MKTD2: Lam of string * Term * Term  [DependentSyntax.Term, dependent_syntax.ML]; MKTD1 has no lambda",
+        ((nameMKTD3 ^ ": Lam of string * Term * Term  [DependentSyntax.Term, dependent_syntax.ML]; " ^ nameMKTD1 ^ " has no lambda"),
          "1. Domain type A : UCol; 2. Bound variable x : Variable; 3. Body term t(x)",
          ("YES " ^ gEmDash ^ " Function / Class-Family Abstraction Binder (Syntactic Signature: (Variable : A) " ^ gMultiplicationSign ^ " B.Expression " ^ gRightwardsArrow ^ " (" ^ gGreekCapPi ^ "(x:A),B(x)).Expression)"),
          ["thm_pi_predicate_model"])
@@ -732,12 +732,12 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " 4-ary Polymorphic Functional Symbol"),
          ["thm_simple_conditional"])
     | "conditionals-if-dep.html" =>
-        ("Book notation for dependent selection. The MKTD1 theorem uses the class conditional.",
+        (("Book notation for dependent selection. The " ^ nameMKTD1 ^ " theorem uses the class conditional."),
          ("1. Type family T" ^ gLatinSubscriptSmallE ^ " : Bool " ^ gRightwardsArrow ^ " Type; 2. Condition b : Bool; 3. True branch t" ^ gSubscriptOne ^ " : " ^ gMathLeftWhiteSquareBracket ^ "T" ^ gLatinSubscriptSmallE ^ "(" ^ gDownTack ^ ")" ^ gMathRightWhiteSquareBracket ^ "; 4. False branch t" ^ gSubscriptTwo ^ " : " ^ gMathLeftWhiteSquareBracket ^ "T" ^ gLatinSubscriptSmallE ^ "(" ^ gUpTack ^ ")" ^ gMathRightWhiteSquareBracket),
          ("No " ^ gEmDash ^ " Dependent Conditional Functional Symbol"),
          ["thm_dependent_conditional"])
     | "let-binder.html" =>
-        ("MKTD1: ELet of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]",
+        ((nameMKTD1 ^ ": ELet of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]"),
          "1. Body e : B.Expression (x bound); 2. Value t : Class.Expression; 3. Bound variable x : Variable",
          ("YES " ^ gEmDash ^ " Explicit Let-Binder (let x = t in e; rule ZetaAx)"),
          [])
@@ -873,7 +873,7 @@ fun raw_kernel_metadata slug =
          [])
     | "type-sort.html" =>
         ("OpConstructor UType (TType = hugf UType)  [in datatype UCol, typetheory.ML]",
-         "0-ary sort of all types (not itself a type); an MKTD1 type annotation is a large type, a predicate on Class",
+         ("0-ary sort of all types (not itself a type); an " ^ nameMKTD1 ^ " type annotation is a large type, a predicate on Class"),
          ("No " ^ gEmDash ^ " Primitive sort of all types (Type), not a universe and not a type"),
          ["thm_simple_conditional", "thm_dependent_conditional"])
     | "bool-sort.html" =>
@@ -882,9 +882,9 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " Semantic Truth-Value Type (distinct from syntactic formula sort Fm = Bool.Expression)"),
          ["thm_simple_conditional", "thm_dependent_conditional"])
     | "prop-sort.html" =>
-        ("TProp  [in datatype Term, dependent_syntax.ML (MKTD2-system)]",
-         "0-ary propositions-as-types universe Prop in MKTD2-system",
-         ("No " ^ gEmDash ^ " Constructive Propositions-as-Types Sort (MKTD2-system)"),
+        (("TProp  [in datatype Term, dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
+         ("0-ary propositions-as-types universe Prop in " ^ nameMKTD3 ^ "-system"),
+         ("No " ^ gEmDash ^ (" Constructive Propositions-as-Types Sort (" ^ nameMKTD3 ^ "-system)")),
          ["axm_prop_weakening", "axm_prop_frege", "rul_modus_ponens"])
     | "bool-true.html" =>
         ("HP TpTop : Bool / true : Bool  [in datatype Truth_p, typetheory.ML]",
@@ -982,37 +982,37 @@ fun raw_kernel_metadata slug =
          ("No " ^ gEmDash ^ " 0-ary Context / List Constant (Syntactic Signature: Ctx)"),
          ["def_class_lists"])
     | "func-arrow.html" =>
-        ("TArrow (A, B) / Pi (\"_\", A, B)  [in dependent_syntax.ML (MKTD2-system)]",
+        (("TArrow (A, B) / Pi (\"_\", A, B)  [in dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
          "1. Domain type A : Type; 2. Codomain type B : Type",
-         ("No " ^ gEmDash ^ " Binary Function-Space Type Constructor in MKTD2-system (Syntactic Signature: Type " ^ gMultiplicationSign ^ " Type " ^ gRightwardsArrow ^ " Type)"),
+         ("No " ^ gEmDash ^ (" Binary Function-Space Type Constructor in " ^ nameMKTD3 ^ "-system (Syntactic Signature: Type ") ^ gMultiplicationSign ^ " Type " ^ gRightwardsArrow ^ " Type)"),
          ["thm_pi_predicate_model"])
     | "type-iff.html" =>
-        (("Iff A B " ^ gIdenticalTo ^ " (A " ^ gRightwardsArrow ^ " B) " ^ gMultiplicationSign ^ " (B " ^ gRightwardsArrow ^ " A)  [DefType in dependent_eval.ML (MKTD2-system)]"),
+        (("Iff A B " ^ gIdenticalTo ^ " (A " ^ gRightwardsArrow ^ " B) " ^ gMultiplicationSign ^ " (B " ^ gRightwardsArrow ^ (" A)  [DefType in dependent_eval.ML (" ^ nameMKTD3 ^ "-system)]")),
          "1. Left proposition A : Prop; 2. Right proposition B : Prop",
-         ("Yes " ^ gEmDash ^ " defined constant Iff : Prop " ^ gRightwardsArrow ^ " Prop " ^ gRightwardsArrow ^ " Prop in MKTD2-system"),
+         ("Yes " ^ gEmDash ^ " defined constant Iff : Prop " ^ gRightwardsArrow ^ " Prop " ^ gRightwardsArrow ^ (" Prop in " ^ nameMKTD3 ^ "-system")),
          ["def_iff"])
     | "prod-type.html" =>
-        ("UBinaryProduct (A, B) / TProd (A, B)  [in typetheory.ML / dependent_syntax.ML (MKTD2-system)]",
+        (("UBinaryProduct (A, B) / TProd (A, B)  [in typetheory.ML / dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
          "1. Left factor type A : Type; 2. Right factor type B : Type",
-         ("No " ^ gEmDash ^ " Binary Cartesian Product Type Constructor in MKTD2-system (Syntactic Signature: Type " ^ gMultiplicationSign ^ " Type " ^ gRightwardsArrow ^ " Type)"),
+         ("No " ^ gEmDash ^ (" Binary Cartesian Product Type Constructor in " ^ nameMKTD3 ^ "-system (Syntactic Signature: Type ") ^ gMultiplicationSign ^ " Type " ^ gRightwardsArrow ^ " Type)"),
          ["thm_sigma_model"])
     | "unit-type.html" =>
-        ("UUnit / Const \"True\"  [in typetheory.ML / dependent_syntax.ML (MKTD2-system)]",
-         ("0-ary canonical singleton/top type " ^ gMathDoubleStruckDigitOne ^ " in MKTD2-system"),
+        (("UUnit / Const \"True\"  [in typetheory.ML / dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
+         ("0-ary canonical singleton/top type " ^ gMathDoubleStruckDigitOne ^ (" in " ^ nameMKTD3 ^ "-system")),
          ("No " ^ gEmDash ^ " 0-ary Constructive Unit Type Constant (" ^ gMathDoubleStruckDigitOne ^ " : Type)"),
          ["axm_prop_verum"])
     | "void-type.html" =>
-        ("UVoid / Const \"False\"  [in typetheory.ML / dependent_syntax.ML (MKTD2-system)]",
-         ("0-ary uninhabited empty/bottom type " ^ gMathDoubleStruckDigitZero ^ " in MKTD2-system"),
+        (("UVoid / Const \"False\"  [in typetheory.ML / dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
+         ("0-ary uninhabited empty/bottom type " ^ gMathDoubleStruckDigitZero ^ (" in " ^ nameMKTD3 ^ "-system")),
          ("No " ^ gEmDash ^ " 0-ary Constructive Void Type Constant (" ^ gMathDoubleStruckDigitZero ^ " : Type)"),
          ["axm_prop_ex_falso"])
     | "fst-op.html" =>
-        ("Fst of Term  [in datatype Term, dependent_syntax.ML (MKTD2-system)]",
+        (("Fst of Term  [in datatype Term, dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
          ("1. Dependent pair p : " ^ gGreekCapSigma ^ "(x:A), B(x)"),
          ("No " ^ gEmDash ^ " Unary First-Projection Functional Symbol (Syntactic Signature: (" ^ gGreekCapSigma ^ "(x:A),B(x)).Expression " ^ gRightwardsArrow ^ " A.Expression)"),
          ["thm_sigma_model"])
     | "snd-op.html" =>
-        ("Snd of Term  [in datatype Term, dependent_syntax.ML (MKTD2-system)]",
+        (("Snd of Term  [in datatype Term, dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
          ("1. Dependent pair p : " ^ gGreekCapSigma ^ "(x:A), B(x)"),
          ("No " ^ gEmDash ^ " Unary Second-Projection Functional Symbol (Syntactic Signature: p : (" ^ gGreekCapSigma ^ "(x:A),B(x)).Expression " ^ gRightwardsArrow ^ " B(fst(p)).Expression)"),
          ["thm_sigma_model"])
@@ -1299,7 +1299,7 @@ fun raw_formation_rule_info lookup_formation_index slug =
             ("FormTypeConstructor", mk_form_nullary ("Unit", "Type"))
         | "void-type.html" =>
             ("FormTypeConstructor", mk_form_nullary ("Void", "Type"))
-        (* Class and Type have separate MKTD1 and MKTD2 explanations.
+        (* Class and Type have separate MKTD1 and MKTD3 explanations.
            Their shared reference pages have no single formation judgment. *)
         | "bool-sort.html" =>
             ("FormTypeConstructor", mk_form_nullary ("Bool", "Type"))

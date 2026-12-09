@@ -94,7 +94,7 @@ def check(root, inventory):
     assert len(Page(rows["3.120"]["side_condition_unicode_html"]).links) == 2
 
     occurrences = Counter()
-    for path in [root / "MKTD1/outline_mktd1.html", root / "MKTD2/outline_mktd2.html",
+    for path in [root / "MKTD1/outline_mktd1.html", root / "MKTD3/outline_mktd3.html",
                  root / "MKTD1/mktd1_entries.html", root / "MKTD1/definitions" / (rows["3.81"]["name"] + ".html")]:
         source = path.read_text()
         assert chr(30) not in source and chr(31) not in source, path
@@ -106,23 +106,23 @@ def check(root, inventory):
             if "symbols/" in target:
                 assert (path.parent / target).is_file(), (path, target)
                 if text in ("(", ")"):
-                    assert not Path(target).name in {"parentheses.html", "mktd1-parentheses.html", "mktd2-parentheses.html"}, path
+                    assert not Path(target).name in {"parentheses.html", "mktd1-parentheses.html", "mktd3-parentheses.html"}, path
                 if path.name.startswith("outline_"):
                     occurrences[path.name, Path(target).name] += 1
-        if path.name == "outline_mktd2.html":
-            assert occurrences[path.name, "mktd2-application.html"] > 0
+        if path.name == "outline_mktd3.html":
+            assert occurrences[path.name, "mktd3-application.html"] > 0
             assert not occurrences[path.name, "mktd1-valof-op.html"]
 
-    mktd2 = root / "MKTD2"
-    assert not (mktd2 / "context").exists()
-    empty = Page((mktd2 / "symbols/emptyset-const.html").read_text())
+    mktd3 = root / "MKTD3"
+    assert not (mktd3 / "context").exists()
+    empty = Page((mktd3 / "symbols/emptyset-const.html").read_text())
     assert any(href == "../definitions/def_empty_set.html" for href, _ in empty.links)
     empty_text = "".join(text for text, _ in empty.parts)
     records = json.loads((root / "nbg_library.json").read_text())["theorems"]
     empty_definition = next(record for record in records if record["name"] == "def_empty_set")
     assert "EmptySet : Class" in empty_text and empty_definition["statement_unicode"] in empty_text
-    assert ["symbols/emptyset-const.html", "EmptySet"] in Page((mktd2 / "outline_mktd2.html").read_text()).links
-    assert ["emptyset-const.html", "EmptySet"] in Page((mktd2 / "symbols/index.html").read_text()).links
+    assert ["symbols/emptyset-const.html", "EmptySet"] in Page((mktd3 / "outline_mktd3.html").read_text()).links
+    assert ["emptyset-const.html", "EmptySet"] in Page((mktd3 / "symbols/index.html").read_text()).links
 
     pages = sorted(root.glob("MKTD*/symbols/*.html"))
     records = []
@@ -134,7 +134,7 @@ def check(root, inventory):
             assert filler not in source, path
         page = Page(source)
         description = page.summary
-        if not description and path.parent.parent == mktd2:
+        if not description and path.parent.parent == mktd3:
             declaration = re.search(r'<h2>Kernel declaration</h2><div class="formula-unicode">(.*?)</div>', source, re.S)
             if declaration:
                 text = "".join(part for part, _ in Page(declaration[1]).parts)
@@ -146,14 +146,14 @@ def check(root, inventory):
         review = []
         if not references:
             review.append("no linked index entry")
-        if not any(occurrences[outline, path.name] for outline in ("outline_mktd1.html", "outline_mktd2.html")):
+        if not any(occurrences[outline, path.name] for outline in ("outline_mktd1.html", "outline_mktd3.html")):
             review.append("no linked use in either outline")
         records.append((str(path.relative_to(root)), description, occurrences["outline_mktd1.html", path.name],
-                        occurrences["outline_mktd2.html", path.name], " ".join(references), ", ".join(review)))
+                        occurrences["outline_mktd3.html", path.name], " ".join(references), ", ".join(review)))
     if inventory:
         with inventory.open("w", newline="") as out:
             writer = csv.writer(out)
-            writer.writerow(("page", "explanation or declaration", "MKTD1 outline links", "MKTD2 outline links", "index references", "review signals"))
+            writer.writerow(("page", "explanation or declaration", "MKTD1 outline links", "MKTD3 outline links", "index references", "review signals"))
             writer.writerows(records)
     print(f"Checked role-specific links and {len(records)} symbol pages.")
 

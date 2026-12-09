@@ -13,16 +13,24 @@ code (`git grep` it before writing it).
 
 ---
 
-## 1. MKTD1 and MKTD2
+## 1. MKTD1, MKTD2 and MKTD3
 
-**MKTD1 and MKTD2** are the formal systems developed in Obelisk. Their shared **core** is Morse–Kelley class theory with
+**Three proof assistants** (operator decision 2026-12-09, #8229–#8232). **MKTD1** is the
+sequent-calculus system. **MKTD3** is the dependent-type system that was called MKTD2 until
+2026-12-09; it is kept as a deliberate exception to "every type is a predicate on classes" (it has
+`Class → Class` and the large hierarchy `LargeType i`). The new **MKTD2** obeys that principle, so
+that it can be modelled inside MKTD1; it shares the MKTD3 kernel with a strict rule set and is being
+designed (#8230, rules R1–R6 in the plan; until it exists, the column below describes MKTD3). The
+system names are written once, `program/libs/system_names.ML`.
+
+**MKTD1 and MKTD3** are the formal systems implemented so far in Obelisk. Their shared **core** is Morse–Kelley class theory with
 Tarski's axiom of universes. To the core the project adds **extensions**: definitions, eliminable
 notation and new principles of its own, listed and classified in `docs/extensions.txt` (the
 Dunaev pair, section 7, is one of them). The letters recall Morse, Kelley, Tarski and Dunaev.
-Use MKTD1 or MKTD2 for the relevant system, and name both when a statement applies to both.
+Use MKTD1 or MKTD3 for the relevant system, and name both when a statement applies to both.
 The systems share a mathematical domain and differ in their primitive judgment.
 
-| | MKTD1 | MKTD2 |
+| | MKTD1 | MKTD3 |
 |---|---|---|
 | Primitive judgment | sequent derivability `(T, Γ ⊢ φ)` | typing `p : A` |
 | Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim` and `pst_peirce`); `True` and `False` are defined (`False` := Π(P:Prop). P, so ex falso `pst_false_elim` is eliminable); W-types, with `pst_funext` and `pst_proof_irrelevance` (both true in the set model) |
@@ -30,12 +38,12 @@ The systems share a mathematical domain and differ in their primitive judgment.
 | Trusted checker | `program/newchecker/` (`structure ThmWithPrf :> THM_KERNEL`, `Thm` abstract) | `program/dependent_typechecker.ML` + `program/dependent_eval.ML` |
 | Theorem library | `program/types/` (`foundations.ML`, `universe_definitions.ML`, `entries.ML`) | `program/verified_theorems.ML` (checked at load time) |
 
-Names: `MKTD1-theory` / `MKTD2-theory` (the theories), `MKTD1-system` / `MKTD2-system` (the
-implementations; `-prover` is a synonym), `MKTD1-framework` / `MKTD2-framework` (the logical
+Names: `MKTD1-theory` / `MKTD3-theory` (the theories), `MKTD1-system` / `MKTD3-system` (the
+implementations; `-prover` is a synonym), `MKTD1-framework` / `MKTD3-framework` (the logical
 frameworks). The older labels "Variant 1" and "Variant 2" are obsolete.
 
 Known architectural debt (tracked in GitLab):
-- MKTD2 has one kernel, `DependentTypeChecker.check` (`program/dependent_typechecker.ML` +
+- MKTD3 has one kernel, `DependentTypeChecker.check` (`program/dependent_typechecker.ML` +
   `program/dependent_eval.ML`); it checks `program/verified_theorems.ML`. `NBGCompiler`
   (`program/nbg_compiler.ML`, `nbg_surface_compiler.ML`) is the front end of the `.nbg` language:
   every `.nbg` and bridge proof is elaborated into a `DependentSyntax` term (Set-sorted binders
@@ -43,15 +51,15 @@ Known architectural debt (tracked in GitLab):
   the kernel (`higher_order_assistant.ML`, gate step 3b, #8096). `NBGCompiler.typeCheck` is
   untrusted front-end code: it infers the types that guide elaboration and the MKTD1 display;
   the kernel decides (operator decision 2026-11-26, as in Lean/Coq elaborators).
-- `program/variant_bridge.ML` translates statement representations between MKTD1 and MKTD2 and
+- `program/variant_bridge.ML` translates statement representations between MKTD1 and MKTD3 and
   runs consistency checks; it does not transfer proofs.
-- MKTD2 constants resolve in the signature supplied to a checking invocation; local binders
+- MKTD3 constants resolve in the signature supplied to a checking invocation; local binders
   extend a separate variable context. Binder extension preserves dependencies in earlier
   context entries by freshening colliding names (`dependent_typechecker.ML`).
-- MKTD2 membership in `UPair`, `Inter`, and `PiModel` includes a `Set` guard on the
+- MKTD3 membership in `UPair`, `Inter`, and `PiModel` includes a `Set` guard on the
   candidate member. Pair introduction requires sethood of the introduced component;
   proper classes are never admitted merely by reflexivity or a vacuous condition.
-- MKTD2 formulas live in `Prop`. The existential is the impredicative
+- MKTD3 formulas live in `Prop`. The existential is the impredicative
   `∃x:A. B := Π C:Prop. (Π x:A. B → C) → C` (`DependentEval.existsP`, like `Or`); `Σ` is for
   data and for the conjunction of two propositions (#8096).
 
@@ -141,8 +149,8 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   `PairSetAx`, `OmegaSetAx`, `TarskiAx`, `EpsChoiceAx`; the primitives `UnionSetAx` and
   `VUniverseAx`, whose library derivations are 3.100 and 3.69 (3.69 also uses the additional cardinal-order axiom below); checked definitions (`IffDef`,
   `KernelDef`, `BinderDef`, and `IfDef`, the definition of the class conditional, D12). Every other rule belongs to an extension (`docs/extensions.txt`).
-  The MKTD2 counterpart of each kernel axiom is listed in `VerifiedTheorems.mktd1AxiomRules`
-  and shown in `docs/MKTD2_AXIOM_FOOTPRINT.txt`; gate step 5e fails on a kernel axiom without a row.
+  The MKTD3 counterpart of each kernel axiom is listed in `VerifiedTheorems.mktd1AxiomRules`
+  and shown in `docs/MKTD3_AXIOM_FOOTPRINT.txt`; gate step 5e fails on a kernel axiom without a row.
 - Additional primitives that are not standard MK axioms:
   - `CardLessOrderAx` (`PCardLessOrderAx_prf`, `|A| ≺ |B|` iff `A ≺ B`), a theorem of MK with
     global choice that is currently assumed as an intentional primitive axiom (global choice
@@ -254,7 +262,7 @@ is built, so its premises and its conclusion are all syntactic sorts: `Class.Exp
 Class.Expression)`. The semantic type of the same symbol is a separate statement over `Class`,
 `Bool`, `Type` (e.g. `∈ : Class × Class → Bool`). A rule never mixes the two levels, except the
 rules whose purpose is to change the level by exactly one: quotation `‹𝛗› : Fm.Expression` for `𝛗 : Fm`,
-and antiquotation and `eval` (`Fm.Expression` to `Fm`). Typing rules of MKTD2 (`t : A`) are judgements, not grammar.
+and antiquotation and `eval` (`Fm.Expression` to `Fm`). Typing rules of MKTD3 (`t : A`) are judgements, not grammar.
 
 **A binder is not an occurrence.** The `x` written at a binding site (after `∀ ∃ ∃! ι ε λ Π Σ`,
 in `{x | …}`, in `let x = …`) binds the variable. Only the uses inside the scope are occurrences,
@@ -304,13 +312,13 @@ Decided by the operator on 2026-12-09: the four meanings are named and kept apar
 | # | Name | What it is | Model |
 |---|---|---|---|
 | 1 | **small type**; sorts `SmallType n` | a type whose carrier is a set; in MKTD1 the sort `SmallType` (`Small_Col`), entering type annotations through `small(a)` | `⟦SmallType n⟧ = U_n`, the n-th Tarski universe of M: `U_0` is the least universe, `U_{n+1}` the least universe containing `U_n`. A universe contains ω (3.68), so `U_n = V_{μ_n}` with `μ_n` the n-th inaccessible |
-| 2 | **large type**; MKTD2 sorts `LargeType i` (SML `Universe i`) | a type over the domain of discourse: `Class`, `Set`, `Class → Class`, `Class → Prop`; in MKTD1 every type annotation (`Huge_Col`) | `⟦LargeType i⟧ = V_{λ_i}`, external universes above κ (`docs/models/mktd2_model.tex`) |
+| 2 | **large type**; MKTD3 sorts `LargeType i` (SML `Universe i`) | a type over the domain of discourse: `Class`, `Set`, `Class → Class`, `Class → Prop`; in MKTD1 every type annotation (`Huge_Col`) | `⟦LargeType i⟧ = V_{λ_i}`, external universes above κ (`docs/models/mktd3_model.tex`) |
 | 3 | **`Type`** | the sort of all types; not itself a type, so `Type : Type` never holds | none inside the calculi (metalevel 0, §6) |
 | 4 | **`Type.Expression`** | syntax of type expressions | none (metalevel 1); MKTD1 `Huge_Col_Expression` |
 
 Some large types are modelled by a class (`Class → Prop`: a subclass predicate), others are not
 (`Class → Class`). This is noted, not a separate sort. `Set`, whose carrier `V_κ` is not a set of
-M, is large, not small. MKTD2 has the small sorts as `SmallUniverse n` (#8228,
+M, is large, not small. MKTD3 has the small sorts as `SmallUniverse n` (#8228,
 `program/dependent_typechecker.ML`, `smallLevelOf`): `SmallType n : SmallType (n+1)`; `Nat`,
 `Prop`, propositions and Π, Σ, Sum, List, Tree, W of small parts are small (defined types unfolded
 first); `Set`, `Class`, `LargeType i` and variables of a large sort are not. A small type is
@@ -340,7 +348,7 @@ reads them and the printers write them.
 | Symbol | ASCII | Meaning |
 |---|---|---|
 | `—→` | `-->` | object-level implication (`TpImpl`) |
-| `→` | `->` | MKTD2 function type |
+| `→` | `->` | MKTD3 function type |
 | `⟹` | `==>` | meta-level constructor arrow in formation rules (with `∷` and `↦`) |
 | `f : A → B` | | set-function shorthand: `f function ∧ Dom(f) = A ∧ f[A] ⊆ B` |
 
@@ -361,7 +369,7 @@ The same objects are described from several points of view: pure class ontology 
 conglomerates as types, internal set-theoretic models of dependent types (`def_dependent_sum`,
 `def_dependent_product`, `def_function_space`, `def_w_type`, with the rules in `types/type_former_models.ML`;
 earlier `thm_sigma_model`, `thm_pi_predicate_model`; `def_omega`, `def_transfinite_recursion_graph`,
-`thm_universe_eq_von_neumann_stage_inter_on`), propositions as types (MKTD2), the SML implementation
+`thm_universe_eq_von_neumann_stage_inter_on`), propositions as types (MKTD3), the SML implementation
 tower, wire-and-box syntax (Vereshchagin and Shen), and internalised metatheory (`Enc`/`Dec`,
 `def_reduced_var_subst`). The explanation is in `docs/MATHEMATICAL_POINTS_OF_VIEW.md` and on the site's
 `points_of_view.html`.
@@ -387,10 +395,10 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
 
 ## 11. Cross-representation contract
 
-- `program/types/typetheory.ML` is MKTD1 syntax, not the MKTD2 term calculus.
+- `program/types/typetheory.ML` is MKTD1 syntax, not the MKTD3 term calculus.
   MKTD1 types are interpreted by predicates on classes; the `Class` type is
   not a class with every class as a member. Typing and membership stay distinct.
-- MKTD2 `TClass`, `TSet`, `TProp` and `Universe i` (the large sorts `LargeType i`, §6a) are
+- MKTD3 `TClass`, `TSet`, `TProp` and `Universe i` (the large sorts `LargeType i`, §6a) are
   constructors of its own term grammar. `TSet` and the library predicate `Const "Set"` are distinct.
   Raw integer payloads for `Universe` and `NatLit` are checked for nonnegativity.
 - The marker-tagged pair and guarded family value are the current library
@@ -402,35 +410,35 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
   departures. Their carrier assignments, passing kernel checks and finite
   tests are not a completed soundness or relative-consistency proof.
   Reflective semantic well-foundedness for MKTD1 remains a separate obligation
-  (#8161). For MKTD2 the article gives, on paper, the check of every postulate of
+  (#8161). For MKTD3 the article gives, on paper, the check of every postulate of
   `globalTheoremContext` and of the registered definitions, and typing soundness
   for the rules of its reference calculus (#8155); that the checker implements exactly those rules is
   not proved.
 - A checked bridge proves the elaborated target judgement. Agreement of
   source and target meanings requires its own argument; no proof transfer
-  between MKTD1 and MKTD2 is inferred merely from matching names or formulas.
+  between MKTD1 and MKTD3 is inferred merely from matching names or formulas.
 
-- Shared mathematical names do not override defining formulas: MKTD2 `Func`
+- Shared mathematical names do not override defining formulas: MKTD3 `Func`
   asserts single-valuedness of represented pairs, not sethood or graph purity.
   Its historical `PiModel` is the pointwise section predicate restricted to
   sets. It is not MKTD1 `def_dependent_product` / `Pi`, whose definition includes
   the graph, totality and single-valuedness conditions. The pointwise elimination theorem eliminates
   the pointwise hypothesis; it does not establish a carrier equivalence.
 
-- MKTD2 defines `Dom` by represented tagged pairs and `ValOf` by the
+- MKTD3 defines `Dom` by represented tagged pairs and `ValOf` by the
   guarded fibre union with off-domain value V. The membership conditions
   retain sethood. These definitions are checked in the definition table.
   A missing fibre and a represented empty value are distinct cases.
 
 
-## 11a. W-types in MKTD2 (#8226)
+## 11a. W-types in MKTD3 (#8226)
 
 `W a b` (`TW`) is the type of well-founded trees whose nodes carry a label `x : a` and have
 children indexed by `b x`; `sup a b x s` builds a node, `wrec a b p e t` is its dependent
 recursor, with the computation rule `wrec … (sup x s) ≡ e x s (λy. wrec … (s y))`
 (`program/dependent_eval.ML`). The rules are those of foundations, `130_classes_as_types.tex`
 ("Rules of W-types and M-types"), and the set model is the union of the stages W_n. Empty, Bool
-and Nat built from W are tested in `tests/sml_slices/slice_ak_mktd2_w_types.ML`.
+and Nat built from W are tested in `tests/sml_slices/slice_ak_mktd3_w_types.ML`.
 
 The library defines data constants by `DefTerm (c, type, body)` (closed, checked against the
 type, declared in the context, unfolded by conversion): `Unit` := Sum True False with `Tt`,
@@ -454,7 +462,7 @@ removed.
 
 ## 12. Executable bootstrap boundary
 
-The pure MKTD2 core computes using Nat/List/Sum/Tree/W structural recursion,
+The pure MKTD3 core computes using Nat/List/Sum/Tree/W structural recursion,
 beta/zeta/projection rules and Prop-only equality transport. ODL modules are
 checked against an empty external signature before execution. Local definitions
 are transparent to conversion and retain their checked type annotations.
@@ -465,8 +473,8 @@ The hosted K/S/MP fragment uses finite data and maps to MKTD1 A1/A2/MP. Its
 certified ODL checker returns an error or a proof of the requested formula under
 every atom valuation. The finite-tree arithmetic compiler has a checked generic
 stack-preservation theorem for its typed Push/Add instruction target. These
-are relative MKTD2 results for specific ODL programs, not a proof of the SML
-runtime or global semantic consistency. The full MKTD1 and MKTD2 kernels are
+are relative MKTD3 results for specific ODL programs, not a proof of the SML
+runtime or global semantic consistency. The full MKTD1 and MKTD3 kernels are
 still implemented in SML; no self-compilation or retired trusted component is
 claimed. See docs/SELF_HOSTING_PLAN.md and docs/BOOTSTRAP_CORRECTNESS.md.
 
@@ -486,7 +494,7 @@ cannot make a wrong statement accepted.
 - the unchecked postulates on `KernelDefinitions.general_definition_allowlist`
   (`06_definitions.ML`); `ThmWithPrf.unchecked_assumptions` reports which of them a proof uses.
 
-**MKTD2.** A statement is accepted when `DependentTypeChecker.check ctx term stmt` succeeds.
+**MKTD3.** A statement is accepted when `DependentTypeChecker.check ctx term stmt` succeeds.
 Trusted:
 - `program/dependent_syntax.ML`, `program/dependent_eval.ML` (with its `definitionTable`) and
   `program/dependent_typechecker.ML`;
@@ -507,7 +515,7 @@ affect only what a reader sees), the JavaScript REPL, and every Python and shell
 
 **Reading of the code (2026-12-04).** `Thm` is opaque outside `ThmWithPrf`; no other structure
 is ascribed `THM_KERNEL`, and `git grep` finds no `RunCall.unsafeCast` or `Unsafe.` in
-`program/`. The MKTD2 `definitionTable` is an immutable `val`; the kernel has no global context,
+`program/`. The MKTD3 `definitionTable` is an immutable `val`; the kernel has no global context,
 so "extending the context" means passing a longer list to `check`, which is why the extended
 contexts above are part of the base for the results checked in them. Not excluded by this
 reading: a later file that rebinds the name `ThmWithPrf` or `DependentTypeChecker`.

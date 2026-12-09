@@ -1,9 +1,9 @@
-"""#8114: one axiom list for MKTD1 and MKTD2.
+"""#8114: one axiom list for MKTD1 and MKTD3.
 
 Every primitive axiom rule of the MKTD1 kernel (Thm.rule_extension, constructors P<Name>Ax_prf)
 has a row in VerifiedTheorems.mktd1AxiomRules, and every row names a real kernel rule; every
-class-theory axiom that MKTD2 postulates (mktdAxiomTable) is the counterpart of an MKTD1 kernel axiom or
-is marked as proved in MKTD1. The MKTD2 side (every pst_ and axm_ postulate classified) is checked when
+class-theory axiom that MKTD3 postulates (mktdAxiomTable) is the counterpart of an MKTD1 kernel axiom or
+is marked as proved in MKTD1. The MKTD3 side (every pst_ and axm_ postulate classified) is checked when
 program/verified_theorems.ML loads.
 """
 import re
@@ -37,7 +37,7 @@ class TestMktdAxiomTable(unittest.TestCase):
         self.assertEqual(sorted(rules - rows), [], "MKTD1 axiom rules missing from mktd1AxiomRules")
         self.assertEqual(sorted(rows - rules), [], "mktd1AxiomRules rows that are no MKTD1 rule")
 
-    def test_every_mktd2_axiom_is_paired(self):
+    def test_every_mktd3_axiom_is_paired(self):
         counterparts = set(re.findall(r'\("\w+", "(ax_\w+)"\)', sml_list("mktd1AxiomRules")))
         table = sml_list("mktdAxiomTable")
         for name, note in re.findall(r'\("(ax_\w+)", "[^"]*", "([^"]*)"\)', table):

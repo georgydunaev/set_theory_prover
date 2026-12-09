@@ -1,21 +1,21 @@
 (**
-  set_theory_prover/tools/mktd2_axiom_footprint.ML
-  Generates docs/MKTD2_AXIOM_FOOTPRINT.txt: which postulates of the MKTD2-system
+  set_theory_prover/tools/mktd3_axiom_footprint.ML
+  Generates docs/MKTD3_AXIOM_FOOTPRINT.txt: which postulates of the MKTD3-system
   context (VerifiedTheorems.globalTheoremContext) each Derived theorem rests on.
   GitLab #8079.
 
   Regenerate (from the repository root):
-    poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null
+    poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null
 **)
 
-val _ = PolyML.use "program/libs/unicodedefs.ML"; val _ = PolyML.use "program/dependent_syntax.ML";
+val _ = PolyML.use "program/libs/unicodedefs.ML"; PolyML.use "program/libs/system_names.ML"; val _ = PolyML.use "program/dependent_syntax.ML";
 val _ = PolyML.use "program/dependent_eval.ML";
 val _ = PolyML.use "program/dependent_typechecker.ML";
 val _ = PolyML.use "program/verified_theorems.ML";
 
 local
   open VerifiedTheorems
-  val out = TextIO.openOut "docs/MKTD2_AXIOM_FOOTPRINT.txt"
+  val out = TextIO.openOut ("docs/" ^ nameMKTD3 ^ "_AXIOM_FOOTPRINT.txt")
   fun w s = TextIO.output (out, s ^ "\n")
   val derived = List.filter (fn th => proofKind th = Derived) allTheorems
   fun mem x xs = List.exists (fn y => y = x) xs
@@ -29,8 +29,8 @@ local
 in
   val _ = w "GENERATED FILE - do not edit by hand."
   val _ = w "Source: program/verified_theorems.ML (globalTheoremContext, eliminablePostulates, allTheorems)"
-  val _ = w "Generator: tools/mktd2_axiom_footprint.ML"
-  val _ = w "Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_axiom_footprint.ML </dev/null"
+  val _ = w "Generator: tools/mktd3_axiom_footprint.ML"
+  val _ = w "Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null"
   val _ = w ""
   val _ = w ("Theorem records: " ^ Int.toString (#total k) ^ " (Derived " ^ Int.toString (#derived k) ^
              ", Definitional " ^ Int.toString (#definitional k) ^ ", Axiomatic " ^ Int.toString (#axiomatic k) ^ ")")
@@ -38,17 +38,17 @@ in
              " of " ^ Int.toString (List.length derived))
   val _ = w ("Postulates (ax_/def_) declared in context: " ^ Int.toString (List.length ctxPost))
   val _ = w ""
-  val _ = w "Class-theory axioms postulated in MKTD2 (mktdAxiomTable; all in the core, docs/extensions.txt):"
-  val _ = List.app (fn (n, m1, note) => w ("  " ^ n ^ " = MKTD1 " ^ m1 ^ ": " ^ note)) mktdAxiomTable
+  val _ = w ("Class-theory axioms postulated in " ^ nameMKTD3 ^ " (mktdAxiomTable; all in the core, docs/extensions.txt):")
+  val _ = List.app (fn (n, m1, note) => w ("  " ^ n ^ (" = " ^ nameMKTD1 ^ " ") ^ m1 ^ ": " ^ note)) mktdAxiomTable
   val _ = w ""
-  val _ = w "MKTD1 kernel axiom rules and their MKTD2 counterparts (mktd1AxiomRules):"
+  val _ = w (nameMKTD1 ^ " kernel axiom rules and their " ^ nameMKTD3 ^ " counterparts (mktd1AxiomRules):")
   val _ = List.app (fn (r, c) => w ("  " ^ r ^ " -> " ^ c)) mktd1AxiomRules
   val _ = w ""
   val _ = w "Eliminable postulates (closed proof from the remaining context, re-checked at load time):"
   val _ = List.app (fn (n, _) => w ("  " ^ n)) eliminablePostulates
   val _ = w ""
-  val _ = w "Other postulates of MKTD2 (mktd2PostulateTable; kind, then note):"
-  val _ = List.app (fn (n, kind, note) => w ("  " ^ n ^ " [" ^ kind ^ "]: " ^ note)) mktd2PostulateTable
+  val _ = w ("Other postulates of " ^ nameMKTD3 ^ " (mktd3PostulateTable; kind, then note):")
+  val _ = List.app (fn (n, kind, note) => w ("  " ^ n ^ " [" ^ kind ^ "]: " ^ note)) mktd3PostulateTable
   val _ = w ""
   val _ = w "Irreducible postulates used by Derived theorems (kind, count, then theorem names):"
   fun kindOf c = case postulateClass c of SOME k => k | NONE => "unclassified"
@@ -58,12 +58,12 @@ in
                  String.concatWith ", " (List.map #name us))
             end) used
   val _ = w ""
-  (* [WHY] #8114: a reader must see which MKTD2 results are theorems of MKTD1 outright. *)
+  (* [WHY] #8114: a reader must see which MKTD3 results are theorems of MKTD1 outright. *)
   fun restsOnAssumed th = List.exists (fn c => kindOf c = "theorem") (irreducibleAxiomsUsed th)
   val assumedUsers = List.filter restsOnAssumed derived
   val _ = w ("Derived theorems that use only class-theory axioms, logic and the type Nat: " ^
              Int.toString (List.length derived - List.length assumedUsers) ^ " of " ^ Int.toString (List.length derived))
-  val _ = w ("Derived theorems that also use a theorem of MKTD1 assumed in MKTD2 (kind 'theorem'): " ^
+  val _ = w (("Derived theorems that also use a theorem of " ^ nameMKTD1 ^ " assumed in " ^ nameMKTD3 ^ " (kind 'theorem'): ") ^
              Int.toString (List.length assumedUsers))
   val _ = List.app (fn th => w ("  " ^ #name th)) assumedUsers
   val _ = w ""
@@ -88,5 +88,5 @@ in
             if mem n used orelse List.exists (fn (m, _) => m = n) eliminablePostulates then ()
             else w ("  " ^ n)) ctxPost
   val _ = TextIO.closeOut out
-  val _ = print "Wrote docs/MKTD2_AXIOM_FOOTPRINT.txt\n"
+  val _ = print ("Wrote docs/" ^ nameMKTD3 ^ "_AXIOM_FOOTPRINT.txt\n")
 end;

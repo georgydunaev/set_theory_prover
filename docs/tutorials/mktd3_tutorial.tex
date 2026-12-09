@@ -1,10 +1,10 @@
-% docs/tutorials/mktd2_tutorial.tex -- a short practical tutorial for MKTD2 (.nbg proofs).
+% docs/tutorials/mktd3_tutorial.tex -- a short practical tutorial for MKTD3 (.nbg proofs).
 % Build: bash tools/build_tutorials.sh   (PDF next to this file)
-% Every example is examples/tutorial/mktd2_*.nbg; the outputs shown were produced by the
+% Every example is examples/tutorial/mktd3_*.nbg; the outputs shown were produced by the
 % commands next to them (see the [WHY] note in tools/build_tutorials.sh).
 \documentclass[10pt,a4paper]{article}
 \input{tutorial_preamble}
-\title{MKTD2 in one hour\\\large Writing and checking proofs with Obelisk}
+\title{MKTD3 in one hour\\\large Writing and checking proofs with Obelisk}
 \date{}
 \begin{document}
 \maketitle
@@ -12,7 +12,7 @@
 
 \section*{What you get}
 Obelisk checks proofs in \emph{Morse--Kelley class theory} (sets and classes, the usual
-foundation of mathematics). In \textbf{MKTD2} a proof is written as a small typed program:
+foundation of mathematics). In \textbf{MKTD3} a proof is written as a small typed program:
 \begin{itemize}[nosep]
 \item a \emph{formula} is a \emph{type};
 \item a \emph{proof} of the formula is a \emph{term} of that type;
@@ -37,7 +37,7 @@ All commands below run in the \texttt{set\_theory\_prover} directory.
 
 \section{Your first proofs}
 Create a file \texttt{first.nbg} (the tutorial's own copy is
-\texttt{examples/tutorial/mktd2\_first\_steps.nbg}):
+\texttt{examples/tutorial/mktd3\_first\_steps.nbg}):
 \begin{lstlisting}[style=nbg]
 theory NBG_Predicative;
 
@@ -55,19 +55,19 @@ A declaration reads \texttt{theorem \emph{name} : \emph{formula} = \emph{proof};
 \texttt{Lam (z:Class) => \ldots} proves ``for all classes $z$'', \texttt{fn (h : P) => \ldots}
 proves ``$P$ implies \ldots'' and names the assumption \texttt{h}. Check the file:
 \begin{lstlisting}[style=shell]
-./obelisk compile examples/tutorial/mktd2_first_steps.nbg
+./obelisk compile examples/tutorial/mktd3_first_steps.nbg
 \end{lstlisting}
-\input{out_mktd2_pass}
+\input{out_mktd3_pass}
 Exit code 0 means every theorem in the file was accepted. Add \texttt{--json} for a
 machine-readable report (for scripts and CI).
 
 \section{When a proof is wrong}
-\texttt{examples/tutorial/mktd2\_wrong\_proof.nbg} claims \texttt{z in A -> z in B} and
+\texttt{examples/tutorial/mktd3\_wrong\_proof.nbg} claims \texttt{z in A -> z in B} and
 returns the assumption \texttt{h : z in A}:
 \begin{lstlisting}[style=shell]
-./obelisk compile examples/tutorial/mktd2_wrong_proof.nbg
+./obelisk compile examples/tutorial/mktd3_wrong_proof.nbg
 \end{lstlisting}
-\input{out_mktd2_fail}
+\input{out_mktd3_fail}
 The command exits with code 1. Read the message as a type error: the term has one formula,
 the declaration promised another.
 
@@ -143,7 +143,7 @@ the table above.
 \texttt{./obelisk compile FILE.nbg [--json]} & check every theorem of a file\\
 \texttt{./obelisk theorem NAME [--json]} & look up and re-check a library theorem\\
 \texttt{./obelisk list} & list theorem names\\
-\texttt{bash tools/check\_selected.sh --mktd2 NAME...} & check library records, loading only what they use\\
+\texttt{bash tools/check\_selected.sh --mktd3 NAME...} & check library records, loading only what they use\\
 \texttt{./obelisk --help} & all commands\\
 \end{tabular}}
 

@@ -1,13 +1,13 @@
 (* ========================================================================== *)
-(* THEORY & PROOF ASSISTANT SYSTEM: MKTD2-system / MKTD2-prover (MKTD2-theory)*)
-(*   Framework   : MKTD2-framework (Dependent Types)             *)
-(*   System      : MKTD2-system / MKTD2-prover                                *)
-(*   Theory      : MKTD2-theory (Morse-Kelley + Tarski + Dunaev)              *)
+(* THEORY & PROOF ASSISTANT SYSTEM: MKTD3-system / MKTD3-prover (MKTD3-theory)*)
+(*   Framework   : MKTD3-framework (Dependent Types)             *)
+(*   System      : MKTD3-system / MKTD3-prover                                *)
+(*   Theory      : MKTD3-theory (Morse-Kelley + Tarski + Dunaev)              *)
 (*   12 Theories : NBG1, NBGT1, NBGTD1, MK1, MKT1, MKTD1 (MKTD1-system)       *)
-(*                 NBG2, NBGT2, NBGTD2, MK2, MKT2, MKTD2 (MKTD2-system)       *)
+(*                 NBG2, NBGT2, NBGTD2, MK2, MKT2, MKTD3 (MKTD3-system)       *)
 (*   Shared '*'  : NBG*, NBGT*, NBGTD*, MK*, MKT*, MKTD*                      *)
 (* ========================================================================== *)
-(* MKTD2-system (Formulas-as-Types, MKTD2-framework / MKTD2-theory):          *)
+(* MKTD3-system (Formulas-as-Types, MKTD3-framework / MKTD3-theory):          *)
 (* Curry-Howard ProofsOf(<| phi |>) & Parenthesized (t : T) Surface Library   *)
 (* ========================================================================== *)
 (* Demonstrates:                                                              *)
@@ -19,7 +19,7 @@
 (*      Formula (name : Fm) := (<| (phi : Bool) |> : Fm);                     *)
 (* ========================================================================== *)
 
-Theory MKTD2;
+Theory MKTD3;
 
 Formula (fm_russell_not_set : Fm) :=
   (<| ((Set({ x | (x \in x) -> \Bot }) -> \Bot) : Bool) |> : Fm);

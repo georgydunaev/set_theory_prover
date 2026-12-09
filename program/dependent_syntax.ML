@@ -13,7 +13,7 @@
 (* [WHY] Selected checking (tools/check_selected.sh, libs/check_selection.ML): the driver sets
    this hook to CheckSelection.wants before loading verified_theorems.ML, which then checks only
    the selected records and what they use. Every other loader leaves it NONE: full check. *)
-val mktd2CheckSelection : (string -> bool) option ref = ref NONE;
+val mktd3CheckSelection : (string -> bool) option ref = ref NONE;
 
 structure DependentSyntax =
 struct

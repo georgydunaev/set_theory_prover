@@ -1,5 +1,5 @@
 (* Resolve the kernel and notation registries before any reference page is rendered. *)
-structure MKTD2References =
+structure MKTD3References =
 struct
   structure Kernel = VerifiedTheorems
   datatype role = Primary of {name: string, definition: string option}
@@ -210,8 +210,8 @@ struct
     ]
   end
 
-  fun recordPage name = "mktd2_record_" ^ name ^ ".html"
-  fun symbolPage slug = "mktd2_symbol_" ^ slug ^ ".html"
+  fun recordPage name = "mktd3_record_" ^ name ^ ".html"
+  fun symbolPage slug = "mktd3_symbol_" ^ slug ^ ".html"
 
   fun requireUnique label keys =
     let fun check seen [] = ()
@@ -255,13 +255,13 @@ struct
                      NONE => (Axiom, "class-theory axiom")
                    | SOME th => if Kernel.proofKind th = Kernel.Axiomatic
                        then (RecordedAxiom, "class-theory axiom") else raise Fail ("Conflicting axiom record " ^ name))
-            | SOME cls => (Postulate, if cls = "theorem" then "theorem assumed in MKTD2" else cls)
+            | SOME cls => (Postulate, if cls = "theorem" then ("theorem assumed in " ^ nameMKTD3) else cls)
           val (stem, title, explanation, definition, related) =
             case List.find (fn (n, _) => n = name) primaries of
                 SOME (_, (r, id)) => (#slug r, #title r, #explanation r, Option.map (checkedDefinition name) id, #related r)
               | NONE => (name, name, if kind = Constant then "" else note, NONE, [])
           val href = case kind of Constant => symbolPage stem
-                                | Postulate => "mktd2_postulate_" ^ name ^ ".html"
+                                | Postulate => "mktd3_postulate_" ^ name ^ ".html"
                                 | _ => recordPage name
         in {name = name, number = "P." ^ Int.toString (index + 1), statement = ty,
             kind = kind, note = note, href = href, title = title, explanation = explanation,
@@ -280,7 +280,7 @@ struct
         in case #role r of Primary _ => NONE | Standalone => entry NONE
                          | NotationFor name => entry (SOME name) end) references
       val shared = List.mapPartial (fn (slug, _, sys) =>
-        if sys = InNeither orelse slug = "mktd2-application.html" then
+        if sys = InNeither orelse slug = "mktd3-application.html" then
           SOME (OS.Path.base slug) else NONE) symbol_roles
       val _ = requireUnique "Duplicate page destination: "
         (symbolPage "index" :: map symbolPage shared @ map #href declarationPages @
@@ -291,5 +291,5 @@ struct
   val index = build registry
   fun lookup name = List.find (fn d => #name d = name) (#declarations index)
   fun declarationPage name = case lookup name of SOME d => #href d
-    | NONE => raise Fail ("Unknown MKTD2 declaration " ^ name)
+    | NONE => raise Fail (("Unknown " ^ nameMKTD3 ^ " declaration ") ^ name)
 end;

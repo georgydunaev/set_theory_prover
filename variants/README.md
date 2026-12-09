@@ -1,6 +1,6 @@
 # Obelisk Proof Assistant Variants & Foundational Theories (`variants/`)
 
-`MKTD1` and `MKTD2` are **not only two proof assistant variants**, but **two same-named theories that are fundamentally different in their nature**:
+`MKTD1` and `MKTD3` are **not only two proof assistant variants**, but **two same-named theories that are fundamentally different in their nature**:
 
 1. **`MKTD1`: The MKTD1 Axiomatic Sequent Calculus Theory (MKTD1)**
    - **Nature of the Theory**: An axiomatic, classical, MKTD1 deductive theory in the Hilbert-Gentzen tradition.
@@ -10,7 +10,7 @@
    - **Comprehension & Sethood**: First-order class comprehension axiom producing class expressions `{x | φ(x)}`, where sethood is defined by membership in the universe `V` (`x ∈ V`).
    - **Implementation Entry Point**: `program/newchecker/all.ML` and `poly -q --use /botworkspace/set_theory_prover/variants/variant1_MKTD1/MKTD1_assistant.ML`.
 
-2. **`MKTD2`: The Dependent Type Theory / Formulas-as-Types Theory (MKTD2)**
+2. **`MKTD3`: The Dependent Type Theory / Formulas-as-Types Theory (MKTD3)**
    - **Nature of the Theory**: An intensional dependent type theory under the Martin-Löf / Curry-Howard isomorphism (Rocq/Coq-style).
    - **Primitive Judgments**: Typing and inhabitation judgments `p : A` (program `p` has type `A`).
    - **Logic as Type Theory**: Formulas *are* types (`Fm : Type`), and proofs *are* computational λ-terms / programs.
@@ -24,4 +24,4 @@
    - **Implementation Entry Point**: `program/nbg_compiler.ML`, `program/verified_theorems.ML`, and `poly -q --use /botworkspace/set_theory_prover/variants/variant2_higher_order/higher_order_assistant.ML`.
 
 ### The Bidirectional Bridge (`VariantBridge`)
-Both theories share the mathematical domain of Morse-Kelley class theory with Tarski Grothendieck universes and Dunaev Tagged Ordered Pairs. The executable Standard ML module `program/variant_bridge.ML` translates formulas, class terms, and proofs between the 1st-order sequent calculus of `MKTD1` and the dependent type theory of `MKTD2`.
+Both theories share the mathematical domain of Morse-Kelley class theory with Tarski Grothendieck universes and Dunaev Tagged Ordered Pairs. The executable Standard ML module `program/variant_bridge.ML` translates formulas, class terms, and proofs between the 1st-order sequent calculus of `MKTD1` and the dependent type theory of `MKTD3`.

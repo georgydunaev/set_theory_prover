@@ -9,7 +9,7 @@ PolyML.use "libs/sort.ML";
 PolyML.use "libs/extended_option.ML";
 PolyML.use "libs/fun.ML";
 PolyML.use "libs/errorhandling.ML";
-PolyML.use "libs/unicodedefs.ML";  (* glyphs by name; no dependencies *)
+PolyML.use "libs/unicodedefs.ML"; PolyML.use "libs/system_names.ML";  (* glyphs by name; no dependencies *)
 PolyML.use "libs/check_selection.ML";  (* OBELISK_CHECK_ONLY: selected checking *)
 PolyML.use "libs/colors.ML";
 PolyML.use "libs/notation.ML";     (* roles: sDerives, sImpl, ... *)

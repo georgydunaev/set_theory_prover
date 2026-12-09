@@ -8,7 +8,7 @@ is in `../NOTATION.txt`.
 
 ## System names
 
-Use MKTD1 or MKTD2 in prose, labels, and metadata. Write “MKTD1 and MKTD2” when both apply.
+Use MKTD1 or MKTD3 in prose, labels, and metadata. Write “MKTD1 and MKTD3” when both apply.
 
 ## Publication URLs
 
@@ -71,7 +71,7 @@ Give each published resource one URL. When moving or replacing it, update caller
   `georgydunaev.github.io/aboutme.html`, documented in the `.dev.md` file next to each page.
   Mathematical symbols (`∀ ∃ ∈ ⊆ ⟦ ⟧ ⊢ ⟹` and so on) are not emojis.
 - No arrows (`→ ← ↑ ↓`) in names, titles, buttons or link text. Inside formulas arrows are syntax.
-- Link text is a short name (`MKTD1`, `MKTD2`), not a definition.
+- Link text is a short name (`MKTD1`, `MKTD3`), not a definition.
 
 ## Report freshness
 

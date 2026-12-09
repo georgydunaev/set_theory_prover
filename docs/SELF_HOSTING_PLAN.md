@@ -8,9 +8,9 @@ reviewable trusted base. Jech is outside scope. This plan does not declare eithe
 specification complete and does not authorize replacing the existing checker with
 an experimental checker.
 
-The intended first target is the **MKTD1 proof checker implemented in MKTD2's
+The intended first target is the **MKTD1 proof checker implemented in MKTD3's
 executable dependent language (ODL)**. This is a hosted checker. Implementing
-MKTD2's own checker in ODL is a later self-hosting target. Implementing its
+MKTD3's own checker in ODL is a later self-hosting target. Implementing its
 compiler in ODL and compiling that compiler with an earlier implementation is
 compiler bootstrapping. These milestones are distinct; a compiler is not needed
 to run the first hosted checker. An interpreter is the clearest initial runtime.
@@ -20,7 +20,7 @@ to run the first hosted checker. An interpreter is the clearest initial runtime.
 - MKTD1 is implemented in SML, with a sealed theorem type and explicit proof
   constructors. Reflection, quotation and theory boundaries are essential parts
   of the eventual full target, not features silently omitted from its contract.
-- MKTD2 has syntax, inference/checking, evaluation and an ODL parser in SML.
+- MKTD3 has syntax, inference/checking, evaluation and an ODL parser in SML.
   Its .nbg mathematical front end is a separate elaboration route. ODL is the
   intended implementation language; .nbg index declarations are not already
   an executable implementation of the kernel.
@@ -36,7 +36,7 @@ to run the first hosted checker. An interpreter is the clearest initial runtime.
   implemented. General inductive declarations and semantic/model obligations remain. A kernel gate tests implementation behavior; it does not
   prove these obligations or consistency of the whole system.
 
-## Stage 1: a dependable executable MKTD2 core
+## Stage 1: a dependable executable MKTD3 core
 
 Keep Pi, Sigma, universes, Id, Nat, lambda/application, let and structural
 recursion. Do not start with native code generation, optimization, general
@@ -81,7 +81,7 @@ untrusted driver that supplies complete inputs and displays structured results.
 Keep an explicit ledger of intended differences and unresolved claims. The hosted checker can proceed once the obligations for its executable subset are
 settled. Track the obligations for the rest of the calculus separately.
 
-- MKTD2: validate semantic postulates in the intended universe model, justify
+- MKTD3: validate semantic postulates in the intended universe model, justify
   the chosen conversion and elimination rules, and preserve the distinction
   between Prop existentials and Type data. Reconcile genuine Sigma/Pi carriers
   with the set-theoretic interpretation before claiming a carrier bridge.
@@ -98,7 +98,7 @@ settled. Track the obligations for the rest of the calculus separately.
 
 Relevant existing obligations:
 [reflective semantics](../tickets/local-2026-12-03-reflective-model-well-foundedness.md),
-[MKTD2 postulates](../tickets/local-2026-12-03-mktd2-semantic-postulate-validation.md),
+[MKTD3 postulates](../tickets/local-2026-12-03-mktd3-semantic-postulate-validation.md),
 [elaboration fidelity](../tickets/local-2026-12-03-bridge-source-target-fidelity.md),
 [product carriers](../tickets/local-2026-12-03-product-model-scope.md).
 
@@ -141,7 +141,7 @@ quotation/reflection with the model restrictions proved in Stage 2. Maintain a
 coverage matrix. Unsupported constructors must fail explicitly. Do not claim
 full MKTD1 compatibility while a constructor is missing or treated as an axiom.
 
-## Stage 4: a second implementation of MKTD2 in ODL
+## Stage 4: a second implementation of MKTD3 in ODL
 
 Port syntax operations, type formation, conversion and checking after the hosted
 MKTD1 pilot gives experience with the language. Run the ODL checker under the SML

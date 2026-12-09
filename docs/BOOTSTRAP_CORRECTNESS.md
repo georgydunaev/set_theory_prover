@@ -4,7 +4,7 @@ The original arithmetic compiler and Church checker sections give mathematical
 arguments, not kernel-checked general implementation theorems. The finite-tree
 compiler section below supplies a checked general stack invariant. The new certified
 finite-data checker has a stronger, kernel-checked return type, described below.
-None of these results proves the SML runtime or MKTD2 globally sound.
+None of these results proves the SML runtime or MKTD3 globally sound.
 
 ## Instruction compiler
 
@@ -86,7 +86,7 @@ The Church proof interface has not been proved to characterize all inhabitants
 by a parametricity theorem. Result pairs are public data, not a sealed theorem
 type; only the checker call on a proof and requested conclusion is the pilot
 acceptance path. The file is an experimental ODL checker, not a replacement for
-MKTD1's sealed kernel, and no global MKTD1/MKTD2 soundness claim follows from it.
+MKTD1's sealed kernel, and no global MKTD1/MKTD3 soundness claim follows from it.
 
 ## Finite-data and certified checker
 
@@ -117,7 +117,7 @@ choice, excluded middle, postulates, proof erasure or external oracle is used.
     certifiedDerive      : Proof -> CertifiedResult
     certifiedCheck       : Proof -> Pi (goal : Formula). Sum Nat (Valid goal)
 
-These generic definitions are checked by MKTD2 with an empty external signature.
+These generic definitions are checked by MKTD3 with an empty external signature.
 K carries `lambda v x y. x`, S carries `lambda v f g x. f x (g x)`. For MP,
 structural comparison supplies equality of the minor conclusion and major
 antecedent; Prop-only transport aligns their validity proofs before function
@@ -125,7 +125,7 @@ application. The final goal comparison likewise transports the derived proof
 to the exact requested goal. Success contains a proof quantified over *all*
 valuations, rather than a proof for one selected runtime valuation.
 
-Thus any well-typed successful result supplies `Valid goal`, relative to MKTD2's
+Thus any well-typed successful result supplies `Valid goal`, relative to MKTD3's
 typing rules. This contract does not need a separate theorem connecting a bare
 boolean to the conclusion: the external driver asks this checker for evidence,
 checks its success status inside ODL, and can display the resulting proof.
@@ -171,6 +171,6 @@ entire original stack below it. The sample `(2 + (3 + 4))` on `[17,23]` gives
 `[9,17,23]`; its correctness term normalizes to reflexivity. Slice am also checks
 explicit code order, underflow, absorbing failure and the append proof on errors.
 
-This is a theorem checked in MKTD2 about the actual ODL functions, relative to
+This is a theorem checked in MKTD3 about the actual ODL functions, relative to
 that kernel. It is not a theorem about SML's execution implementation, arbitrary
 ODL programs, the older opcode target, optimization, or self-compilation.

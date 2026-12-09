@@ -2,9 +2,9 @@
 
 (* Dedicated SML Theory Database Exporter Utility                            *)
 (* Exports structured theory database JSON records for both MKTD1-system     *)
-(* (generated/theory_db.json) and MKTD2-system (generated/nbg_library.json) *)
+(* (generated/theory_db.json) and MKTD3-system (generated/nbg_library.json) *)
 (* SML ASTs without requiring Python or manual edits.                        *)
-(* Fulfills User Directives #15, #17, and #19 (MKTD1 / MKTD2 taxonomy).      *)
+(* Fulfills User Directives #15, #17, and #19 (MKTD1 / MKTD3 taxonomy).      *)
 (* Usage: cd set_theory_prover/program && poly -q --use export_theory_db.ML  *)
 (* ========================================================================= *)
 
@@ -59,10 +59,10 @@ fun reportCommand args =
 val _ = reportCommand ("export-start " ^ kernelGateShellQuote reportStart);
 
 val _ = print "\n[STP EXPORT] ================================================================\n";
-val _ = print "[STP EXPORT] Stage 1: Exporting MKTD1-framework / MKTD1-system (MKTD1-prover) / MKTD1-theory Entity Database...\n";
+val _ = print ("[STP EXPORT] Stage 1: Exporting " ^ nameMKTD1 ^ "-framework / " ^ nameMKTD1 ^ "-system (" ^ nameMKTD1 ^ "-prover) / " ^ nameMKTD1 ^ "-theory Entity Database...\n");
 val _ = print "[STP EXPORT] ================================================================\n";
 use "html_generator.ML";
-val _ = exportMark "Stage 1 (kernel, library, MKTD1 pages) done";
+val _ = exportMark ("Stage 1 (kernel, library, " ^ nameMKTD1 ^ " pages) done");
 
 (* Report every entry whose linked kernel witness does not prove exactly the entry formula. *)
 val _ =
@@ -82,11 +82,11 @@ val _ =
    they are not kernel rules, and this export prints no "verified" claim about them. *)
 
 val _ = print "\n[STP EXPORT] ================================================================\n";
-val _ = print "[STP EXPORT] Stage 2: Exporting MKTD2-framework / MKTD2-system (MKTD2-prover) / MKTD2-theory Library Database...\n";
+val _ = print ("[STP EXPORT] Stage 2: Exporting " ^ nameMKTD3 ^ "-framework / " ^ nameMKTD3 ^ "-system (" ^ nameMKTD3 ^ "-prover) / " ^ nameMKTD3 ^ "-theory Library Database...\n");
 val _ = print "[STP EXPORT] ================================================================\n";
-val _ = exportMark "MKTD1 witness check done";
+val _ = exportMark (nameMKTD1 ^ " witness check done");
 use "nbg_html_generator.ML";
-val _ = exportMark "Stage 2 (MKTD2 pages) done";
+val _ = exportMark ("Stage 2 (" ^ nameMKTD3 ^ " pages) done");
 
 (* Inspect the actual links after both outlines and their targets exist. *)
 val _ = if OS.Process.isSuccess (OS.Process.system
@@ -111,6 +111,6 @@ val _ =
 
 val _ = print "\n[STP EXPORT] ================================================================\n";
 val _ = exportMark "Export finished";
-val _ = print "[STP EXPORT] SML Theory Database Export Completed Successfully (MKTD1-system & MKTD2-system).\n";
+val _ = print ("[STP EXPORT] SML Theory Database Export Completed Successfully (" ^ nameMKTD1 ^ "-system & " ^ nameMKTD3 ^ "-system).\n");
 val _ = print "[STP EXPORT] Generated: generated/theory_db.json & generated/nbg_library.json\n";
 val _ = print "[STP EXPORT] ================================================================\n\n";

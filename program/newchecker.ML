@@ -22,9 +22,9 @@
 val _ = PolyML.use "newchecker/all.ML";
 
 structure NewChecker = struct
-  val framework = "MKTD1-framework";
-  val system    = "MKTD1-system";
-  val prover    = "MKTD1-prover";
-  val theory    = "MKTD1-theory";
+  val framework = (nameMKTD1 ^ "-framework");
+  val system    = (nameMKTD1 ^ "-system");
+  val prover    = (nameMKTD1 ^ "-prover");
+  val theory    = (nameMKTD1 ^ "-theory");
   val main      = NewChecker.main;
 end;

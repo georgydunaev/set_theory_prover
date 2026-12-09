@@ -89,7 +89,7 @@ def run(path, certificate=False):
     module += f"val submittedProof : Proof = {proof};\n"
     module += "val submittedCertificate : Sum Nat (Valid submittedGoal) = certifiedCheck submittedProof submittedGoal;\n"
     module += "val submittedCheck : Nat = certificateStatus (Valid submittedGoal) submittedCertificate;\n"
-    # This assertion is checked by MKTD2; the caller cannot supply a success bit.
+    # This assertion is checked by MKTD3; the caller cannot supply a success bit.
     module += "val submittedAccepted : Id Nat submittedCheck 1 = refl 1;\n"
     module += "val submittedReceipt : List Nat = cons Nat submittedCheck (nil Nat);\n"
     with tempfile.TemporaryDirectory(prefix="odl-proof-") as temporary:

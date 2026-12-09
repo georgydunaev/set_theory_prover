@@ -1,9 +1,9 @@
-import ObeliskModels.MKTD2.Syntax
+import ObeliskModels.MKTD3.Syntax
 
 /-!
-# MKTD2 reduction, conversion and typing in the reference calculus (declarative rules)
+# MKTD3 reduction, conversion and typing in the reference calculus (declarative rules)
 
-Lean counterpart of `docs/models/mktd2_model.tex`, Section "The reference calculus".
+Lean counterpart of `docs/models/mktd3_model.tex`, Section "The reference calculus".
 
 * `Sig c = some A`: the postulate `c : A` of the global signature `Σ₀`
   (`globalTheoremContext` in `verified_theorems.ML`).
@@ -12,7 +12,7 @@ Lean counterpart of `docs/models/mktd2_model.tex`, Section "The reference calcul
 * The context is a list of types, innermost first; `var i` has type `Γ[i]` lifted `i+1` times.
 -/
 
-namespace Obelisk.MKTD2
+namespace Obelisk.MKTD3
 
 open Tm
 
@@ -124,4 +124,4 @@ the library's strong `∃` over `Class` lives in `Type 1` (departure M4). -/
 theorem sigma_over_class_not_prop (s₂ : Srt) : sigmaSort (.type 1) s₂ ≠ .prop := by
   simp [sigmaSort_eq_prop]
 
-end Obelisk.MKTD2
+end Obelisk.MKTD3
