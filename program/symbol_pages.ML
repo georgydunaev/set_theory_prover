@@ -421,16 +421,16 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (gUpTack ^ " " ^ gEmDash ^ gRightwardsArrow ^ " " ^ gMathBoldSmallAlpha),
    [rel_entry "axm_prop_ex_falso", ("top-const.html", ("Verum Formula " ^ gDownTack)), ("void-type.html", ("Void Type " ^ gMathDoubleStruckDigitZero ^ " (MKTD2-system)")), ("bool-false.html", "Boolean Value false : Bool")]),
 
-  ("unit-type.html", gMathDoubleStruckDigitOne, "\\mathbf{1} \\; (\\mathsf{Unit} \\;/\\; \\top)", "Unit Type (Singleton Top Type)", "Type Constant (.nbg surface language only (second checker NBGCompiler; not in the MKTD2 kernel))", "Type",
+  ("unit-type.html", gMathDoubleStruckDigitOne, "\\mathbf{1} \\; (\\mathsf{Unit} \\;/\\; \\top)", "Unit Type (Singleton Top Type)", "Defined type (MKTD2 library: Unit := Sum True False)", "Type",
    ("Singleton / top type in MKTD2-system (Unicode: " ^ htCode gMathDoubleStruckDigitOne ^ ", LaTeX: " ^ htCode "\\mathbf{1}" ^ " or " ^ htCode "\\mathsf{Unit}" ^ " / " ^ htCode "\\top" ^ ", Plain-text ASCII: " ^ htCode "Unit" ^ ") with canonical inhabitant " ^ htCode "()" ^ "."),
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode "UUnit" ^ " in " ^ htCode "typetheory.ML" ^ " and " ^ htCode "TTop" ^ " / " ^ htCode ("Const \"True\"") ^ " in MKTD2-system. Distinguished from MKTD1-system's formula Verum " ^ htCode (gDownTack ^ " : Fm") ^ " (ASCII " ^ htCode "T" ^ ") and from the Boolean value " ^ htCode ("true : Bool") ^ ".")),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode "UUnit" ^ " in " ^ htCode "typetheory.ML" ^ ", " ^ htCode "TTop" ^ " in the .nbg surface language, and the defined type " ^ htCode "Unit" ^ " in MKTD2-system (not the proposition " ^ htCode "True" ^ "). Distinguished from MKTD1-system's formula Verum " ^ htCode (gDownTack ^ " : Fm") ^ " (ASCII " ^ htCode "T" ^ ") and from the Boolean value " ^ htCode ("true : Bool") ^ ".")),
    ("() : " ^ gMathDoubleStruckDigitOne),
    [("void-type.html", ("Void Type " ^ gMathDoubleStruckDigitZero ^ " (MKTD2-system)")), ("top-const.html", ("Formula Verum " ^ gDownTack ^ " (MKTD1-system)")), ("bool-true.html", "Boolean Value true : Bool")]),
 
-  ("void-type.html", gMathDoubleStruckDigitZero, "\\mathbf{0} \\; (\\mathsf{Void} \\;/\\; \\bot)", "Void Type (Empty Bottom Type)", "Type Constant (.nbg surface language only (second checker NBGCompiler; not in the MKTD2 kernel))", "Type",
+  ("void-type.html", gMathDoubleStruckDigitZero, "\\mathbf{0} \\; (\\mathsf{Void} \\;/\\; \\bot)", "Void Type (Empty Bottom Type)", "Defined type (MKTD2 library: Empty := W Unit (fn _ => Unit))", "Type",
    ("Uninhabited empty / bottom type in MKTD2-system (Unicode: " ^ htCode gMathDoubleStruckDigitZero ^ ", LaTeX: " ^ htCode "\\mathbf{0}" ^ " or " ^ htCode "\\mathsf{Void}" ^ " / " ^ htCode "\\bot" ^ ", Plain-text ASCII: " ^ htCode "Void" ^ ") with empty eliminator " ^ htCode "abort" ^ "."),
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode "UVoid" ^ " in " ^ htCode "typetheory.ML" ^ " and " ^ htCode "TBottom" ^ " / " ^ htCode ("Const \"False\"") ^ " in MKTD2-system. Distinguished from MKTD1-system's formula Falsum " ^ htCode (gUpTack ^ " : Fm") ^ " (ASCII " ^ htCode "F" ^ ") and from the Boolean value " ^ htCode ("false : Bool") ^ ".")),
-   (gGreekCapPi ^ "(A:Prop), (" ^ gMathDoubleStruckDigitZero ^ " " ^ gRightwardsArrow ^ " A)"),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode "UVoid" ^ " in " ^ htCode "typetheory.ML" ^ ", " ^ htCode "TBottom" ^ " in the .nbg surface language, and the defined type " ^ htCode "Empty" ^ " in MKTD2-system (not the proposition " ^ htCode "False" ^ "). Distinguished from MKTD1-system's formula Falsum " ^ htCode (gUpTack ^ " : Fm") ^ " (ASCII " ^ htCode "F" ^ ") and from the Boolean value " ^ htCode ("false : Bool") ^ ".")),
+   ("EmptyElim : " ^ gGreekCapPi ^ "(A : Type 0), (" ^ gMathDoubleStruckDigitZero ^ " " ^ gRightwardsArrow ^ " A)"),
    [("unit-type.html", ("Unit Type " ^ gMathDoubleStruckDigitOne ^ " (MKTD2-system)")), ("bot-const.html", ("Formula Falsum " ^ gUpTack ^ " (MKTD1-system)")), ("bool-false.html", "Boolean Value false : Bool")]),
 
   ("bool-true.html", "true", "\\mathsf{true}", "Boolean Truth Value (true : Bool)", "Semantic Truth Value (metatheory; not a symbol of the MKTD1 or MKTD2 language)", "Bool",
