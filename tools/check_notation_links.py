@@ -117,7 +117,9 @@ def check(root, inventory):
     mktd3 = site / "MKTD3"
     assert not (mktd3 / "context").exists()
     empty = Page((mktd3 / "symbols/emptyset-const.html").read_text())
-    assert any(href == "../definitions/def_empty_set.html" for href, _ in empty.links)
+    # def_empty_set is an MKTD2 record (MKTD2 pages, program/mktd2_classification.ML)
+    assert any(href == "../../MKTD2/definitions/def_empty_set.html" for href, _ in empty.links)
+    assert (site / "MKTD2/definitions/def_empty_set.html").is_file()
     empty_text = "".join(text for text, _ in empty.parts)
     records = json.loads((root / "nbg_library.json").read_text())["theorems"]
     empty_definition = next(record for record in records if record["name"] == "def_empty_set")
