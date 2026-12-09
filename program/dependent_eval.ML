@@ -640,6 +640,50 @@ struct
                                                        type (data types built from W, #8226) *)
 
 
+  (* [WHY] #8226: List A := W (Unit + A) arity, inl is nil (no child), inr a is cons a (one
+     child, the tail). Parameterised by A : Type 0 as closed functions on Type 0. *)
+  local
+    val unitT = Const "Unit"
+    val emptyT = Const "Empty"
+    val A = Var "w_A"
+    val labT = TSum (unitT, A)
+    fun ar a = App (Const "ListArity", a)
+    fun listT a = App (Const "ListW", a)
+    fun kTy lab cod = Pi ("w_y", App (ar A, lab), cod)
+    fun lamA body = Lam ("w_A", Universe 0, body)
+  in
+    val listDefinitions = [
+      DefTerm ("ListArity", Pi ("w_A", Universe 0, Pi ("w_b", TSum (unitT, Var "w_A"), Universe 0)),
+               lamA (Lam ("w_b", labT, SumRec (unitT, A, Lam ("w_b2", labT, Universe 0),
+                                               Lam ("w_l", unitT, emptyT), Lam ("w_r", A, unitT), Var "w_b")))),
+      DefTerm ("ListW", Pi ("w_A", Universe 0, Universe 0), lamA (TW (labT, ar A))),
+      DefTerm ("NilW", Pi ("w_A", Universe 0, listT (Var "w_A")),
+               lamA (Sup (labT, ar A, InL (unitT, A, Const "Tt"),
+                          Lam ("w_e", emptyT, App (App (Const "EmptyElim", listT A), Var "w_e"))))),
+      DefTerm ("ConsW", Pi ("w_A", Universe 0, Pi ("w_h", Var "w_A", Pi ("w_t", listT (Var "w_A"), listT (Var "w_A")))),
+               lamA (Lam ("w_h", A, Lam ("w_t", listT A,
+                 Sup (labT, ar A, InR (unitT, A, Var "w_h"), Lam ("w_u", unitT, Var "w_t")))))),
+      (* IsNilW A l, HeadOrW A d l (d for nil), TailW A l (nil for nil) compute by wrec *)
+      DefTerm ("IsNilW", Pi ("w_A", Universe 0, Pi ("w_l", listT (Var "w_A"), TProp)),
+               lamA (Lam ("w_l", listT A, WRec (labT, ar A, Lam ("w_m", listT A, TProp),
+                 Lam ("w_x", labT, Lam ("w_s", kTy (Var "w_x") (listT A), Lam ("w_k", kTy (Var "w_x") TProp,
+                   SumRec (unitT, A, Lam ("w_x2", labT, TProp), Lam ("w_l2", unitT, Const "True"),
+                           Lam ("w_r", A, Const "False"), Var "w_x")))), Var "w_l")))),
+      DefTerm ("HeadOrW", Pi ("w_A", Universe 0, Pi ("w_d", Var "w_A", Pi ("w_l", listT (Var "w_A"), Var "w_A"))),
+               lamA (Lam ("w_d", A, Lam ("w_l", listT A, WRec (labT, ar A, Lam ("w_m", listT A, A),
+                 Lam ("w_x", labT, Lam ("w_s", kTy (Var "w_x") (listT A), Lam ("w_k", kTy (Var "w_x") A,
+                   SumRec (unitT, A, Lam ("w_x2", labT, A), Lam ("w_l2", unitT, Var "w_d"),
+                           Lam ("w_r", A, Var "w_r"), Var "w_x")))), Var "w_l"))))),
+      DefTerm ("TailW", Pi ("w_A", Universe 0, Pi ("w_l", listT (Var "w_A"), listT (Var "w_A"))),
+               lamA (Lam ("w_l", listT A, WRec (labT, ar A, Lam ("w_m", listT A, listT A),
+                 Lam ("w_x", labT, Lam ("w_s", kTy (Var "w_x") (listT A), Lam ("w_k", kTy (Var "w_x") (listT A),
+                   App (SumRec (unitT, A, Lam ("w_x2", labT, Pi ("w_s2", kTy (Var "w_x2") (listT A), listT A)),
+                                Lam ("w_l2", unitT, Lam ("w_s3", kTy (InL (unitT, A, Var "w_l2")) (listT A), App (Const "NilW", A))),
+                                Lam ("w_r", A, Lam ("w_s4", kTy (InR (unitT, A, Var "w_r")) (listT A), App (Var "w_s4", Const "Tt"))),
+                                Var "w_x"), Var "w_s")))), Var "w_l"))))
+    ]
+  end
+
   (* [WHY] #8226 (operator 2026-12-09: "define some types via a W-type, which definitely has a
      model"): data types defined from W, Sum and the propositions True and False. Unit lives in
      Type 0 (Sum of two propositions); its only element is tt up to pst_proof_irrelevance. Empty
@@ -689,7 +733,7 @@ struct
                                 Lam ("w_r", unitT, Lam ("w_s4", kTy (InR (unitT, unitT, Var "w_r")) natT, App (Var "w_s4", Const "Tt"))),
                                 Var "w_x"), Var "w_s")))),
                  Var "w_n")))
-    ]
+    ] @ listDefinitions
   end
 
   local

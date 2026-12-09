@@ -413,8 +413,10 @@ type, declared in the context, unfolded by conversion): `Unit` := Sum True False
 NatArity with `ZeroW`, `SuccW`, `IsZeroW`, `PredW` (`program/dependent_eval.ML`,
 `wDefinitions`). Proved records: `thm_natw_zero_not_succ` and `thm_natw_succ_inj` (no
 postulate), `thm_unit_eta` (proof irrelevance) and `thm_natw_induction` (also funext: the
-gap between W-types and inductive types in intensional type theory). Still planned (operator
-2026-12-09): List and Tree by W, and retiring the primitive Nat, List and Tree formers.
+gap between W-types and inductive types in intensional type theory). `ListW A` := W (Unit + A)
+ListArity with `NilW`, `ConsW`, `IsNilW`, `HeadOrW`, `TailW`; `thm_listw_cons_not_nil` and the two
+cons injectivity records use no postulate. Still planned (operator 2026-12-09): Tree by W, list
+induction, and retiring the primitive Nat, List and Tree formers.
 
 ## 12. Executable bootstrap boundary
 

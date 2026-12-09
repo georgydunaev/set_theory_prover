@@ -267,6 +267,16 @@ thm_unit_eta
 thm_natw_zero_not_succ
 thm_natw_succ_inj
 thm_natw_induction
+ListArity
+ListW
+NilW
+ConsW
+IsNilW
+HeadOrW
+TailW
+thm_listw_cons_not_nil
+thm_listw_cons_inj_head
+thm_listw_cons_inj_tail
 
 = Metatheory
 thm_model_stratification_trans

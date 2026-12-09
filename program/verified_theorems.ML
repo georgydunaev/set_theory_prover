@@ -4963,6 +4963,47 @@ struct
     }
   end
 
+  (* [WHY] #8226: constructor laws of the W-encoded lists ListW (DependentEval.listDefinitions);
+     IsNilW, HeadOrW and TailW compute, so no postulate is used. *)
+  local
+    val A = Var "A"
+    val listT = App (Const "ListW", A)
+    val nilA = App (Const "NilW", A)
+    fun cons h t = App (App (App (Const "ConsW", A), h), t)
+    val trueI = Lam ("w_P", TProp, Lam ("w_h", Var "w_P", Var "w_h"))
+    fun forallA body = Pi ("A", Universe 0, body)
+    fun lamA body = Lam ("A", Universe 0, body)
+    val (a, b, l, k) = (Var "a", Var "b", Var "l", Var "k")
+    val eqTy = Id (listT, cons a l, cons b k)
+    fun binders body = Pi ("a", A, Pi ("l", listT, Pi ("b", A, Pi ("k", listT, Pi ("h", eqTy, body)))))
+    fun lams body = Lam ("a", A, Lam ("l", listT, Lam ("b", A, Lam ("k", listT, Lam ("h", eqTy, body)))))
+    fun along motive start = Transport (listT, Lam ("w_q", listT, motive (Var "w_q")), cons a l, cons b k, Var "h", start)
+  in
+    (* 304. a cons is not nil *)
+    val thm_304_listw_cons_not_nil : TheoremRecord = {
+      id = 304, name = "thm_listw_cons_not_nil",
+      statement = forallA (Pi ("a", A, Pi ("l", listT, Pi ("h", Id (listT, cons a l, nilA), Const "False")))),
+      proofProgram =
+        lamA (Lam ("a", A, Lam ("l", listT, Lam ("h", Id (listT, cons a l, nilA),
+          App (Transport (listT,
+                 Lam ("w_q", listT, Pi ("_", App (App (Const "IsNilW", A), Var "w_q"), App (App (Const "IsNilW", A), cons a l))),
+                 cons a l, nilA, Var "h", Lam ("w_z", App (App (Const "IsNilW", A), cons a l), Var "w_z")),
+               trueI)))))
+    }
+    (* 305. equal conses have equal heads *)
+    val thm_305_listw_cons_inj_head : TheoremRecord = {
+      id = 305, name = "thm_listw_cons_inj_head",
+      statement = forallA (binders (Id (A, a, b))),
+      proofProgram = lamA (lams (along (fn q => Id (A, a, App (App (App (Const "HeadOrW", A), a), q))) (Refl a)))
+    }
+    (* 306. equal conses have equal tails *)
+    val thm_306_listw_cons_inj_tail : TheoremRecord = {
+      id = 306, name = "thm_listw_cons_inj_tail",
+      statement = forallA (binders (Id (listT, l, k))),
+      proofProgram = lamA (lams (along (fn q => Id (listT, l, App (App (Const "TailW", A), q))) (Refl l)))
+    }
+  end
+
   local
     val u = Var "U"
     fun pred name = App (Const name, u)
@@ -5186,6 +5227,9 @@ struct
     thm_301_natw_zero_not_succ,
     thm_302_natw_succ_inj,
     thm_303_natw_induction,
+    thm_304_listw_cons_not_nil,
+    thm_305_listw_cons_inj_head,
+    thm_306_listw_cons_inj_tail,
     def_class_universe,
     def_universe
   ]
