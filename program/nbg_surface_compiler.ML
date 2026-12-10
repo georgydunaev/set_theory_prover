@@ -436,6 +436,8 @@ struct
       TokIdent "0" :: rest => (CEmpty, rest)
     | TokIdent "Empty" :: rest => (CEmpty, rest)
     | TokIdent "V" :: rest => (CUniv, rest)
+    | TokIdent "set1" :: rest => (Const "set1", rest)
+    | TokIdent "set2" :: rest => (Const "set2", rest)
     | TokIdent "omega" :: rest => (COmega, rest)
     | TokIdent "On" :: rest => (COn, rest)
     | TokLQuote :: rest =>
@@ -589,6 +591,12 @@ struct
           | t :: _ => raise ParseError ("Unexpected token in parenthesized term: " ^ tokenToString t)
           | [] => raise ParseError "Unexpected EOF in parenthesized term"
         end
+    | TokIdent "pr" :: TokLParen :: rest =>
+        let
+          val (tag, afterTag) = parseTerm rest
+          val args = expect TokLParen (expect TokRParen afterTag)
+          val (graph, afterGraph) = parseTerm args
+        in (Fn ("pr", [tag, graph]), expect TokRParen afterGraph) end
     | TokIdent f :: TokLParen :: rest =>
         let
           fun parseArgs acc r =

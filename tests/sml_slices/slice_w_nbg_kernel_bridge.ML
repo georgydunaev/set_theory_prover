@@ -49,6 +49,11 @@ struct
     ("per-declaration theory survives a later directive",
       #theory (hd aliases) = NBG_Predicative andalso #theory (List.nth (aliases, 1)) = MK_Impredicative),
     ("kernel checks the declared statement", Option.isSome (#2 mismatch)),
+    ("tag-indexed projection and its two specializations",
+      allAccepted ("theorem first_at_tag : forall (L:Class). pr1(L) = pr(set1)(L) = Lam (L:Class) => refl(pr1(L)); " ^
+                   "theorem second_at_tag : forall (L:Class). pr2(L) = pr(set2)(L) = Lam (L:Class) => refl(pr2(L)); " ^
+                   "theorem at_tag : forall (s:Class). forall (L:Class). pr(s)(L) = { a | TaggedElement(a, s) in L } = " ^
+                   "Lam (s:Class) => Lam (L:Class) => refl(pr(s)(L));")),
     ("specialized extensionality uses the existing kernel proof",
       elaborateAndCheck ("extensionality", NBG_Predicative, EAxExt (CEmpty, CUniv)) = NONE),
     ("unknown symbols cannot be certified by front-end reflexivity",

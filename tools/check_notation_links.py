@@ -208,8 +208,11 @@ def check(root, inventory):
         by_name = {r["name"]: r["statement_unicode"] for r in library}
         assert "∀(z∈X)" in by_name["def_subclass"], system
         assert "∃(a∈A)" in by_name["def_mark"], system
-        for name in ("def_mark", "def_first_projection", "def_second_projection"):
-            assert "TaggedElement(a, " in by_name[name], (system, name)
+        assert "TaggedElement(a, n)" in by_name["def_mark"], system
+        assert "pr(s)(L)" in by_name["def_tagged_projection"], system
+        assert "TaggedElement(a, s)" in by_name["def_tagged_projection"], system
+        assert "pr1(L) = pr(set1)(L)" in by_name["def_first_projection"], system
+        assert "pr2(L) = pr(set2)(L)" in by_name["def_second_projection"], system
         assert "(G : A → B)" in by_name["def_card_less_eq"], system
         assert "Injective(G)" in by_name["def_card_less_eq"], system
     empty_definition = next(record for record in records if record["name"] == "def_empty_set")

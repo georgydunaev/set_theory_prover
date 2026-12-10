@@ -51,11 +51,8 @@ struct
     in
       DependentEval.lookupDefinition p = SOME dp andalso
       DependentEval.lookupDefinition dp = SOME
-        (let val zero = Const "EmptySet"
-             val one = App (Const "Singleton", zero)
-             val two = App (App (Const "UPair", zero), one)
-             fun mark x n = App (App (Const "Mark", x), n)
-         in App (App (Const "BinUnion", mark (Var "A") one), mark (Var "B") two) end) andalso
+        (let fun mark x n = App (App (Const "Mark", x), n)
+         in App (App (Const "BinUnion", mark (Var "A") (Const "set1")), mark (Var "B") (Const "set2")) end) andalso
       DependentEval.conv [] p dp
     end
 

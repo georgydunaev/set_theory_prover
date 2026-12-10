@@ -37,7 +37,9 @@ struct
       open DependentSyntax
     in
       case tm of
-        NBGCompiler.Const c => Var c
+        NBGCompiler.Const "set1" => Const "set1"
+      | NBGCompiler.Const "set2" => Const "set2"
+      | NBGCompiler.Const c => Var c
       | NBGCompiler.BVar i => Var ("_bv" ^ Int.toString i)
       | NBGCompiler.FVar x => Var x
       | NBGCompiler.Fn ("Restrict", [f, a]) => App (App (Const "Restrict", translateNBGTermToDependent f), translateNBGTermToDependent a)

@@ -212,6 +212,7 @@ struct
       Const c => c
     | BVar i => "#" ^ Int.toString i
     | FVar x => x
+    | Fn ("pr", [tag, graph]) => "pr(" ^ termToString tag ^ ")(" ^ termToString graph ^ ")"
     | Fn (f, args) => f ^ "(" ^ String.concatWith ", " (List.map termToString args) ^ ")"
     | CKappa (x, phi) => "{ " ^ x ^ " | " ^ typeToString phi ^ " }"
     | CEps (x, phi) => "(eps " ^ x ^ ". " ^ typeToString phi ^ ")"
@@ -298,6 +299,7 @@ struct
     | (StratLatex, Fn ("n", [a, b])) => "(" ^ termToStrategy st a ^ " \\cap " ^ termToStrategy st b ^ ")"
     | (StratUnicode, Fn ("n", [a, b])) => "(" ^ termToStrategy st a ^ (" " ^ g_intersection ^ " ") ^ termToStrategy st b ^ ")"
     | (StratAscii, Fn ("n", [a, b])) => "(" ^ termToStrategy st a ^ " cap " ^ termToStrategy st b ^ ")"
+    | (_, Fn ("pr", [tag, graph])) => "pr(" ^ termToStrategy st tag ^ ")(" ^ termToStrategy st graph ^ ")"
     | (_, Fn (f, args)) =>
         f ^ "(" ^ String.concatWith ", " (List.map (termToStrategy st) args) ^ ")"
     | (StratLatex, CKappa (x, phi)) => "\\{ " ^ x ^ " \\mid " ^ typeToStrategy st phi ^ " \\}"
@@ -933,7 +935,9 @@ struct
 
   fun unfoldTerm (t: Term) : Term =
     case t of
-      CEmpty => CKappa ("_u", TBottom)
+      Const "set1" => unfoldTerm (CSingleton CEmpty)
+    | Const "set2" => unfoldTerm (CUPair (CEmpty, Const "set1"))
+    | CEmpty => CKappa ("_u", TBottom)
     | CUniv => CKappa ("_u", TTop)
     | CSingleton a =>
         let val a' = unfoldTerm a
@@ -980,10 +984,13 @@ struct
     | CKappa (x, phi) => CKappa (x, unfoldType phi)
     | CEps (x, phi) => CEps (x, unfoldType phi)
     | CIota (x, phi) => CIota (x, unfoldType phi)
+    | Fn ("pr", [tag, graph]) =>
+        let val a = freshVar "_a" (unionVars (freeVarsTerm tag) (freeVarsTerm graph))
+        in CKappa (a, TIn (Fn ("TaggedElement", [FVar a, unfoldTerm tag]), unfoldTerm graph)) end
     | Fn (f, args) => Fn (f, List.map unfoldTerm args)
     | CDOPair (a, b) => CDOPair (unfoldTerm a, unfoldTerm b)
-    | CPr1 p => CPr1 (unfoldTerm p)
-    | CPr2 p => CPr2 (unfoldTerm p)
+    | CPr1 p => unfoldTerm (Fn ("pr", [Const "set1", p]))
+    | CPr2 p => unfoldTerm (Fn ("pr", [Const "set2", p]))
     | other => other
 
   and unfoldType (ty: Type) : Type =

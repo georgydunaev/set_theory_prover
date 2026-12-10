@@ -178,6 +178,9 @@ struct
     ("TaggedElement", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("Mark", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("DOPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("set1", TClass),
+    ("set2", TClass),
+    ("pr", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("DunaevPr1", Pi ("_", TClass, TClass)),
     ("DunaevPr2", Pi ("_", TClass, TClass)),
 
@@ -272,7 +275,6 @@ struct
     ("PiModel", Pi ("_", TClass, TClass)),
     ("PiGraph", Pi ("_", TClass, TClass)),  (* #8157: function-graph product, definitionTable *)
     ("Restrict", Pi ("_", TClass, Pi ("_", TClass, TClass))),
-    ("pr1", Pi ("_", TClass, TClass)),
     ("VonNeumannStepG", Pi ("_", TClass, TClass)),
     ("SubstVar", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TClass)))),
     ("axm_pair_set", Forall "A" TClass (Forall "B" TClass (Impl (And (IsSet (Var "A")) (IsSet (Var "B"))) (IsSet (UPair (Var "A") (Var "B")))))),
@@ -3719,7 +3721,7 @@ struct
           Forall "z" TClass (
             let
               val rFA = App (App (Const "Restrict", Var "F"), Var "A")
-              val pr1z = App (Const "pr1", Var "z")
+              val pr1z = App (Const "DunaevPr1", Var "z")
               val lhs = In (Var "z") rFA
               val rhs = And (In (Var "z") (Var "F")) (In pr1z (Var "A"))
             in
@@ -3731,7 +3733,7 @@ struct
           Lam ("z", TClass,
             let
               val rFA = App (App (Const "Restrict", Var "F"), Var "A")
-              val pr1z = App (Const "pr1", Var "z")
+              val pr1z = App (Const "DunaevPr1", Var "z")
               val lhs = In (Var "z") rFA
               val rhs = And (In (Var "z") (Var "F")) (In pr1z (Var "A"))
             in
@@ -5321,24 +5323,31 @@ struct
     val element = Var "a"
     val tag = taggedElement element n
     val marked = App (App (Const "Mark", a), n)
+    val graph = Var "L"
+    val projectorTag = Var "s"
+    val projected = taggedProjection projectorTag graph
+    fun bindProjection constructor body =
+      constructor ("s", TClass, constructor ("L", TClass, body))
     fun projection id name symbol tag : TheoremRecord =
-      let val graph = Var "L"
-          val member = In element (App (Const symbol, graph))
-          val body = And (IsSet element) (In (taggedElement element tag) graph)
-          fun bind constructor t = constructor ("L", TClass, constructor ("a", TClass, t))
-      in {id = id, name = name, statement = bind Pi (Iff member body),
-          proofProgram = bind Lam (DefIff member body)} end
-    val one = App (Const "Singleton", EmptySet)
-
+      let val coordinate = App (Const symbol, graph)
+      in {id = id, name = name, statement = Pi ("L", TClass, Eq coordinate (taggedProjection tag graph)),
+          proofProgram = Lam ("L", TClass, Refl coordinate)} end
+    fun numeral id name symbol body : TheoremRecord =
+      {id = id, name = name, statement = Eq (Const symbol) body, proofProgram = Refl (Const symbol)}
   in
+    val def_set1 = numeral 341 "def_set1" "set1" set1Body
+    val def_set2 = numeral 342 "def_set2" "set2" set2Body
     val def_tagged_element : TheoremRecord = {id = 337, name = "def_tagged_element",
       statement = Pi ("a", TClass, Pi ("n", TClass, Eq tag (taggedElementBody element n))),
       proofProgram = Lam ("a", TClass, Lam ("n", TClass, Refl tag))}
     val def_mark : TheoremRecord = {id = 333, name = "def_mark",
       statement = Pi ("A", TClass, Pi ("n", TClass, Eq marked (markBody a n))),
       proofProgram = Lam ("A", TClass, Lam ("n", TClass, Refl marked))}
-    val def_first_projection = projection 338 "def_first_projection" "DunaevPr1" one
-    val def_second_projection = projection 339 "def_second_projection" "DunaevPr2" (UPair EmptySet one)
+    val def_tagged_projection : TheoremRecord = {id = 340, name = "def_tagged_projection",
+      statement = bindProjection Pi (Eq projected (taggedProjectionBody projectorTag graph)),
+      proofProgram = bindProjection Lam (Refl projected)}
+    val def_first_projection = projection 338 "def_first_projection" "DunaevPr1" (Const "set1")
+    val def_second_projection = projection 339 "def_second_projection" "DunaevPr2" (Const "set2")
     val def_class_map = definition 334 "def_class_map" ["F","A","B"] "ClassMap" (classMapBody f a b)
     val def_injective_class_function = definition 335 "def_injective_class_function" ["F"] "Injective" (injectiveBody f)
     val def_card_less_eq = definition 336 "def_card_less_eq" ["A","B"] "CardLessEq" (cardLessEqBody a b)
@@ -5588,8 +5597,11 @@ struct
     thm_332_treews_induction,
     def_class_universe,
     def_universe,
+    def_set1,
+    def_set2,
     def_tagged_element,
     def_mark,
+    def_tagged_projection,
     def_first_projection,
     def_second_projection,
     def_class_map,
@@ -5630,8 +5642,11 @@ struct
   val definitionalTheoremNames : string list = [
     "def_class_universe",
     "def_universe",
+    "def_set1",
+    "def_set2",
     "def_tagged_element",
     "def_mark",
+    "def_tagged_projection",
     "def_first_projection",
     "def_second_projection",
     "def_class_map",

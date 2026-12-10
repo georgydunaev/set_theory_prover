@@ -3,7 +3,7 @@ Source: program/verified_theorems.ML (globalTheoremContext, eliminablePostulates
 Generator: tools/mktd3_axiom_footprint.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null
 
-Theorem records: 234 (Derived 202, Definitional 25, Axiomatic 7)
+Theorem records: 237 (Derived 202, Definitional 28, Axiomatic 7)
 Derived theorems using no postulate at all: 158 of 202
 Postulates (ax_/def_) declared in context: 33
 
@@ -85,12 +85,15 @@ Derived theorems that also use a theorem of MKTD1 assumed in MKTD3 (kind 'theore
 Registered definitions unfolded by conversion (DependentEval.definitionTable),
 with the theorem records whose check unfolds them:
   Pair (1): def_dunaev_opair
+  set1 (6): def_dunaev_opair, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_set1, def_first_projection, def_second_projection
+  set2 (4): thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_set2, def_second_projection
   TaggedElement (3): thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_tagged_element
   Mark (4): def_dunaev_opair, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_mark
   DOPair (3): def_dunaev_opair, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
-  In_DunaevPr1 (2): thm_dunaev_pr1_derived, def_first_projection
-  In_DunaevPr2 (2): thm_dunaev_pr2_derived, def_second_projection
-  Iff (44): def_is_set, def_is_proper, def_empty_set, def_universal_class, def_subclass, def_ord, def_relational_func, thm_v_ind, def_omega, def_is_card, thm_on_card, def_binary_union, def_binary_inter, def_unary_union, def_unary_inter, def_singleton, def_upair, thm_russell_class_not_set, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_dunaev_rel_inverse_involutive, thm_cantor_no_surjection_power, thm_domain_restriction_elem_iff, thm_forall_iff_split, thm_forall_iff_join, thm_pigraph_empty_domain, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_class_universe, def_universe, def_first_projection, def_second_projection, def_class_map, def_injective_class_function, def_card_less_eq
+  pr (5): thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_tagged_projection, def_first_projection, def_second_projection
+  DunaevPr1 (2): thm_dunaev_pr1_derived, def_first_projection
+  DunaevPr2 (2): thm_dunaev_pr2_derived, def_second_projection
+  Iff (42): def_is_set, def_is_proper, def_empty_set, def_universal_class, def_subclass, def_ord, def_relational_func, thm_v_ind, def_omega, def_is_card, thm_on_card, def_binary_union, def_binary_inter, def_unary_union, def_unary_inter, def_singleton, def_upair, thm_russell_class_not_set, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_dunaev_rel_inverse_involutive, thm_cantor_no_surjection_power, thm_domain_restriction_elem_iff, thm_forall_iff_split, thm_forall_iff_join, thm_pigraph_empty_domain, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_class_universe, def_universe, def_class_map, def_injective_class_function, def_card_less_eq
   Set (7): def_is_set, thm_on_card, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   Universe (1): def_universe
   ClassUniverse (1): def_class_universe
@@ -114,7 +117,7 @@ with the theorem records whose check unfolds them:
   Card (4): def_is_card, thm_omega_card, thm_on_card, thm_v_not_card
   True (23): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction, thm_treew_leaf_not_branch, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
   False (14): thm_family_value_eval, thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction, thm_treew_leaf_not_branch, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
-  EmptySet (4): def_dunaev_opair, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_mark
+  EmptySet (6): def_dunaev_opair, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_mark, def_first_projection, def_second_projection
   V (10): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   In_Power (0):
   In_omega (5): def_omega, thm_omega_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on

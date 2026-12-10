@@ -930,7 +930,14 @@ struct
     fun cardLessEqBody a b =
       existsP ("G", TClass, andP (classMap (Var "G") a b, App (Const "Injective", Var "G")))
 
+    val set1Body = App (Const "Singleton", Const "EmptySet")
+    val set2Body = App (App (Const "UPair", Const "EmptySet"), Const "set1")
+    fun taggedProjection tag graph = App (App (Const "pr", tag), graph)
     fun taggedElement a n = App (App (Const "TaggedElement", a), n)
+    fun taggedProjectionBody tag graph =
+      let val a = fresh "a" (freeVars tag @ freeVars graph)
+      in App (Const "Kappa", Lam (a, TClass, inT (taggedElement (Var a) tag) graph)) end
+
     fun taggedElementBody a n =
       let fun sng t = App (Const "Singleton", t)
       in App (App (Const "UPair", sng (sng (sng a))), n) end
@@ -947,21 +954,16 @@ struct
       (* [WHY] M1: the class pair is the Dunaev pair, as in MKTD1 (def_dunaev_ordered_pair); before 2026-12-03 eval
          rewrote it silently. *)
       DefOperator ("Pair", 2, dp (v 1) (v 2)),
+      DefOperator ("set1", 0, set1Body),
+      DefOperator ("set2", 0, set2Body),
       DefOperator ("TaggedElement", 2, taggedElementBody (v 1) (v 2)),
       DefOperator ("Mark", 2, markBody (v 1) (v 2)),
       DefOperator ("DOPair", 2,
-        let val zero = Const "EmptySet"
-            val one = App (Const "Singleton", zero)
-            val two = App (App (Const "UPair", zero), one)
-            fun mark a n = App (App (Const "Mark", a), n)
-        in App (App (Const "BinUnion", mark (v 1) one), mark (v 2) two) end),
-      (* [WHY] #8114: the projections of MKTD1 (def_first_projection, def_second_projection,
-         types/type_former_models.ML): pr_i(L) = {a | {{{{a}}}, i} in L}. *)
-      DefMember ("DunaevPr1", 1, andP (App (Const "Set", m),
-        inT (taggedElement m (App (Const "Singleton", Const "EmptySet"))) (v 1))),
-      DefMember ("DunaevPr2", 1, andP (App (Const "Set", m),
-        inT (taggedElement m (App (App (Const "UPair", Const "EmptySet"),
-                                   App (Const "Singleton", Const "EmptySet")))) (v 1))),
+        let fun mark a n = App (App (Const "Mark", a), n)
+        in App (App (Const "BinUnion", mark (v 1) (Const "set1")), mark (v 2) (Const "set2")) end),
+      DefOperator ("pr", 2, taggedProjectionBody (v 1) (v 2)),
+      DefOperator ("DunaevPr1", 1, taggedProjection (Const "set1") (v 1)),
+      DefOperator ("DunaevPr2", 1, taggedProjection (Const "set2") (v 1)),
       (* [WHY] Operator 2026-12-08: A <--> B is a type of its own, with the single constructor
          (A -> B) x (B -> A); a statement names A and B once instead of twice. *)
       DefType ("Iff", [TProp, TProp], andP (impl (v 1, v 2), impl (v 2, v 1))),
@@ -1033,7 +1035,7 @@ struct
       DefMember ("Singleton", 1, andP (App (Const "Set", v 1), Id (TClass, m, v 1))),
       DefMember ("UPair", 2, andP (App (Const "Set", m),
                                   orP (Id (TClass, m, v 1), Id (TClass, m, v 2)))),
-      DefMember ("Restrict", 2, andP (inT m (v 1), inT (App (Const "pr1", m)) (v 2))),
+      DefMember ("Restrict", 2, andP (inT m (v 1), inT (App (Const "DunaevPr1", m)) (v 2))),
       (* [WHY] Match MKTD1 def_big_domain and the guarded def_value_at_arg.
          Off-domain evaluation is V, so every set is a member of that value;
          a represented empty value instead has no members. *)

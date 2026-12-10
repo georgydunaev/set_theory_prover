@@ -518,6 +518,8 @@ in
       | App (Const "Union", x) => named_application "Union" g_n_ary_union (term_to_unicode x)
       | App (Const "Inter", x) => named_application "Inter" g_n_ary_intersection (term_to_unicode x)
       | App (Const "Singleton", x) => "{" ^ term_to_unicode x ^ "}"
+      | App (App (Const "pr", s), l) =>
+          named_application "pr" "pr" (term_to_unicode s) ^ application_delimiter "(" ^ term_to_unicode l ^ application_delimiter ")"
       | App (Const "DunaevPr1", x) => named_application "DunaevPr1" "pr1" (term_to_unicode x)
       | App (Const "DunaevPr2", x) => named_application "DunaevPr2" "pr2" (term_to_unicode x)
       | App (Const "Card", x) => named_application "Card" "Card" (term_to_unicode x)
@@ -624,6 +626,8 @@ in
       | App (Const "Union", x) => named_application "Union" "Union" (term_to_ansii x)
       | App (Const "Inter", x) => named_application "Inter" "Inter" (term_to_ansii x)
       | App (Const "Singleton", x) => "{" ^ term_to_ansii x ^ "}"
+      | App (App (Const "pr", s), l) =>
+          named_application "pr" "pr" (term_to_ansii s) ^ application_delimiter "(" ^ term_to_ansii l ^ application_delimiter ")"
       | App (Const "DunaevPr1", x) => named_application "DunaevPr1" "pr1" (term_to_ansii x)
       | App (Const "DunaevPr2", x) => named_application "DunaevPr2" "pr2" (term_to_ansii x)
       | App (Const "Card", x) => named_application "Card" "Card" (term_to_ansii x)

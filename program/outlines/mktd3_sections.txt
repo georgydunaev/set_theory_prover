@@ -17,9 +17,12 @@ def_unary_union
 def_unary_inter
 def_singleton
 def_upair
+def_set1
+def_set2
 def_tagged_element
 def_mark
 def_dunaev_opair
+def_tagged_projection
 def_first_projection
 def_second_projection
 def_relational_func
