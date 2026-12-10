@@ -24,47 +24,47 @@ A single term gives a section of the projection that forgets the last variable.
 
 \section{Dependent substitutions and sections}
 Fix the constant signature and the definitions used by conversion. An object
-is a well-formed telescope $\Delta=(x_1:A_1,\ldots,x_n:A_n)$, where each
+is a well-formed telescope $D=(x_1:A_1,\ldots,x_n:A_n)$, where each
 $A_i$ may use earlier variables. Work up to consistent renaming and
 judgmental equality of declaration types. A substitution
-$\sigma:\Gamma\to\Delta$ supplies a tuple $(a_1,\ldots,a_n)$ satisfying
+$\sigma:C\to D$ supplies a tuple $(a_1,\ldots,a_n)$ satisfying
 \[
- \Gamma\vdash a_i:A_i[a_1/x_1,\ldots,a_{i-1}/x_{i-1}]
+ C\vdash a_i:A_i[a_1/x_1,\ldots,a_{i-1}/x_{i-1}]
  \qquad(1\leq i\leq n).
 \]
 Two arrows are equal when corresponding components are judgmentally equal
 at these types, using conversion along the preceding component equalities.
 The identity lists the variables; the empty telescope is terminal.
-For $\tau:\Delta\to\Theta$, the $j$th component of $\tau\circ\sigma$
+For $\tau:D\to E$, the $j$th component of $\tau\circ\sigma$
 is $\tau_j[\sigma]$. Its typing uses the substitution lemma, and the
 congruence of conversion under substitution makes composition well-defined.
 The variable and composition laws for simultaneous substitution then give
 both unit laws and associativity.
 
 \paragraph{A dependent target.}
-Take $\Delta=(n:\Nat,p:\Id_{\Nat}(n,n))$. An arrow from the empty
-context to $\Delta$ is, for example, $(0,\refl\,0)$. Its second
+Take $D=(n:\Nat,p:\Id_{\Nat}(n,n))$. An arrow from the empty
+context to $D$ is, for example, $(0,\refl\,0)$. Its second
 component must inhabit $\Id_{\Nat}(0,0)$ after the first component has
 been supplied. Composing with the projection that forgets $p$ gives the
 one-component substitution $(0)$. This dependence is already visible
 without interpreting either variable as a set.
 
 \paragraph{One term gives a section.}
-For each type $A$ over $\Gamma$, extend the context to $\Gamma.A=(\Gamma,x:A)$.
-Write $p:\Gamma.A\to\Gamma$ for the projection and $q=x$ for the last
-variable, of type $A[p]$. For every $\sigma:\Delta\to\Gamma$, splitting a
+For each type $A$ over $C$, extend the context to $C.A=(C,x:A)$.
+Write $p:C.A\to C$ for the projection and $q=x$ for the last
+variable, of type $A[p]$. For every $\sigma:D\to C$, splitting a
 tuple at its last component gives a bijection
 \[
- \{h:\Delta\to\Gamma.A\mid p\circ h=\sigma\}
- \;\cong\;\{a\mid\Delta\vdash a:A[\sigma]\}/{\equiv}.
+ \{h:D\to C.A\mid p\circ h=\sigma\}
+ \;\cong\;\{a\mid D\vdash a:A[\sigma]\}/{\equiv}.
 \]
 The maps send $h$ to $q[h]$ and $a$ to $\langle\sigma,a\rangle$.
 They are inverse because projection gives the prefix and substitution into
-$q$ gives the last component. With $\sigma=\id_\Gamma$, a term $t:A$
-in $\Gamma$ corresponds to a section
-$s_t=\langle\id_\Gamma,t\rangle$ with $p\circ s_t=\id_\Gamma$.
+$q$ gives the last component. With $\sigma=\id_C$, a term $t:A$
+in $C$ corresponds to a section
+$s_t=\langle\id_C,t\rangle$ with $p\circ s_t=\id_C$.
 For a closed type $A$ the same term can also be presented directly as
-$(t):\Gamma\to(x:A)$.
+$(t):C\to(x:A)$.
 
 Types and typed terms reindex by substitution. Together with the terminal
 context and this context-extension property they form a
@@ -72,14 +72,14 @@ context and this context-extension property they form a
 empty one by successive extensions, giving the contextual form of a CwF.
 
 \section{What the dependent category interprets}
-In a model of the signature, interpret $\Gamma$ by an assignment space
-$G$ and $\Gamma\vdash A$ by a family $(A_\gamma)_{\gamma\in G}$.
+In a model of the signature, interpret $C$ by an assignment space
+$G$ and $C\vdash A$ by a family $(A_\gamma)_{\gamma\in G}$.
 Context extension and its projection then have the concrete form
 \[
- \sem{\Gamma.A}=\{(\gamma,a)\mid\gamma\in G,\ a\in A_\gamma\},
+ \sem{C.A}=\{(\gamma,a)\mid\gamma\in G,\ a\in A_\gamma\},
  \qquad p(\gamma,a)=\gamma .
 \]
-A substitution $\sigma:\Delta\to\Gamma$ acts by evaluating its
+A substitution $\sigma:D\to C$ acts by evaluating its
 components in order. The fibre of $A[\sigma]$ at $\delta$ is
 $A_{\sem{\sigma}(\delta)}$. A term $t$ chooses $t_\gamma\in A_\gamma$,
 so its section sends $\gamma$ to $(\gamma,t_\gamma)$. In the preceding
@@ -87,7 +87,7 @@ example the point $(0,\refl\,0)$ lies over $0$. The identity and
 composition equations for this interpretation are precisely evaluation
 of variables and the semantic substitution lemma.
 
-For a family $B$ over $\Gamma.A$, a type-valued dependent sum at $\gamma$ consists
+For a family $B$ over $C.A$, a type-valued dependent sum at $\gamma$ consists
 of pairs $(a,b)$ with $a\in A_\gamma$ and $b\in B_{(\gamma,a)}$.
 When both components are propositions the reference model instead decodes their
 sum as conjunction, with a singleton proof set when both hold.
@@ -118,9 +118,9 @@ independent of forming the syntactic category.
 Extend the declarative fragment above by $\Nat$, its numerals and
 successor, its dependent recursor, and the reference transport rule into
 $\mathsf{Prop}$. Include their displayed computation equations in the
-typed conversion congruence. We claim that if $\sigma:\Delta\to\Gamma$
-and $\Gamma\vdash t:A$ in this extension, then
-$\Delta\vdash t[\sigma]:A[\sigma]$; derivable conversions likewise
+typed conversion congruence. We claim that if $\sigma:D\to C$
+and $C\vdash t:A$ in this extension, then
+$D\vdash t[\sigma]:A[\sigma]$; derivable conversions likewise
 remain conversions. Use simultaneous induction on the typing, formation
 and equality derivations. In every binder case lift $\sigma$ by weakening
 its components and appending the fresh last variable. Weakening itself

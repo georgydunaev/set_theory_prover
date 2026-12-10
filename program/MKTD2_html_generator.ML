@@ -88,7 +88,7 @@ val _ =
     val _ = write_both (system_index_page nameMKTD2) (make_page ("Index", "Strict dependent types: every type is a predicate on classes",
       htP ("The records of the shared kernel that satisfy the strict rules of " ^ nameMKTD2 ^
            " (no " ^ DependentSyntax.largeTypeWord ^ " as a value, data functions only over set-elemented domains, small W arities). " ^
-           "A schema has type or symbol parameters. The other records are " ^ nameMKTD3 ^ " only.") ^
+           "A schema has metavariables for types, predicates or operations. The other records are " ^ nameMKTD3 ^ " only.") ^
       htUl (String.concat (map (fn (href, label) => htLi (htAA [htAttr "href" href] label))
         [(outline_mktd2_stem ^ ".html", nameMKTD2 ^ " outline"), (mktd2_entries_page, nameMKTD2 ^ " entries"),
          (mktd2_library_stem ^ ".json", nameMKTD2 ^ " records (JSON)"), (outline_mktd3_stem ^ ".html", nameMKTD3 ^ " outline"),

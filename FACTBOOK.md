@@ -23,7 +23,7 @@ that it can be modelled inside MKTD1. It shares the MKTD3 kernel: a record is in
 MKTD3 checker accepts it, the strict pass finds no violation of the rules R1–R7
 (`docs/models/mktd2_model.tex`, `DependentTypeChecker.strictViolations`), and every declaration and
 record its proof uses is in MKTD2 (#8233: MKTD2 uses `pst_funext_small`, not `pst_funext`). Membership is decided
-once, in `program/mktd2_classification.ML`; a record with type or symbol parameters is a schema
+once, in `program/mktd2_classification.ML`; a record with metavariables for types, predicates or operations is a schema
 ("Thm Schema", a label of MKTD2 only: in MKTD3 the parameters are ordinary bound variables). Every
 MKTD2 record is also an MKTD3 record, so it has two pages: under `MKTD3/` with all MKTD3 records and
 under `MKTD2/` with the MKTD2 records (operator, 2026-12-09; `docs/MKTD2_STRICT_REPORT.txt` lists
@@ -74,19 +74,19 @@ Known architectural debt (tracked in GitLab):
 
 | Constructor | Symbol | Meaning |
 |---|---|---|
-| `IpTau` | 𝘛 | the base theory: consistent, recursively axiomatizable |
-| `IpFau` | 𝘍 | the theory of the intended model M (all statements true in M; M is defined below): a complete extension of 𝘛; not recursively axiomatizable |
-| `IpEau` | 𝘌 | an unspecified elementary metatheory 𝘌 ∈ {IΣ₁, PA, 𝘛, NBG, MK}; strong enough for the Hilbert–Bernays–Löb conditions, so **not** Robinson's Q. No entry uses it since 2026-12-05: `thm_loeb` and `thm_second_incompleteness` are stated in 𝘍 (decisions.txt, "loeb-in-f"; 𝘌 has no clause in the model) |
-| `IpWau` | 𝘞 | an arbitrary MKTD1 theory (a parameter) |
+| `IpTau` | 𝒯 | the base theory: consistent, recursively axiomatizable |
+| `IpFau` | ℱ | the theory of the intended model M (all statements true in M; M is defined below): a complete extension of 𝒯; not recursively axiomatizable |
+| `IpEau` | ℰ | an unspecified elementary metatheory ℰ ∈ {IΣ₁, PA, 𝒯, NBG, MK}; strong enough for the Hilbert–Bernays–Löb conditions, so **not** Robinson's Q. No entry uses it since 2026-12-05: `thm_loeb` and `thm_second_incompleteness` are stated in ℱ (decisions.txt, "loeb-in-f"; ℰ has no clause in the model) |
+| `IpWau` | 𝒲 | an arbitrary MKTD1 theory (a parameter) |
 
 **The intended model, and what is assumed and proved about it** (details:
 `docs/models/mktd1_model.tex`, section "Semantics"; decided 2026-11-30, GitLab #8124).
 - *Admissible structures.* An admissible structure is a model of the object-level axioms of the
   kernel (classes, sets, membership) in which the reflective vocabulary has its literal meaning:
   quotation, antiquotation, `eval`, `FV`, `IFV`, `FFI`, `NFV` mean what they say about syntax, and
-  `Holds(W, S)` is true exactly when S holds in W (for 𝘛: follows in first-order logic from the
-  axioms of 𝘛; for 𝘍: is true in the structure).
-- *The intended model* M is one admissible structure, fixed but arbitrary, and 𝘍 = Th(M).
+  `Holds(W, S)` is true exactly when S holds in W (for 𝒯: follows in first-order logic from the
+  axioms of 𝒯; for ℱ: is true in the structure).
+- *The intended model* M is one admissible structure, fixed but arbitrary, and ℱ = Th(M).
   Informally, M is the universe of classes the axioms are meant to describe. Mathematically
   nothing depends on which admissible structure is fixed: soundness, once proved, says that
   every derivable statement holds in all of them.
@@ -96,25 +96,25 @@ Known architectural debt (tracked in GitLab):
   assumption follows from the consistency of ZFC with such a cardinal, which is itself assumed.
 - *To be proved on paper and reviewed:* soundness of every rule for every admissible structure
   (AstraTasks ASTRA-03), and the existence claim above. Together they give relative consistency:
-  if ZFC with such a cardinal is consistent, the kernel does not derive `(𝘍, [] ⊢ ⊥)`.
+  if ZFC with such a cardinal is consistent, the kernel does not derive `(ℱ, [] ⊢ ⊥)`.
 - *Limits of the claim:* Gödel II concerns self-consistency for a sufficiently strong,
   consistent, effectively axiomatised theory with an appropriate arithmetised provability
   predicate and derivability conditions. It does not forbid external consistency proofs or
   proving that a program implements a specification. No complete implementation-correctness
   theorem is supplied here; existing models and tests have the limits stated in
   `formal/lean/README.md` and `docs/EVIDENCE_REGISTER.txt`. See `docs/REQUIREMENTS.txt` R03.
-- Why 𝘍 must be the theory of a structure and not just a consistent completion of 𝘛: some
-  consistent completion of 𝘛 contains `Holds(𝘛, [] ⊢ ⊥)` (Gödel II), and with it `Credo` would
-  derive `(𝘛, [] ⊢ ⊥)`.
+- Why ℱ must be the theory of a structure and not just a consistent completion of 𝒯: some
+  consistent completion of 𝒯 contains `Holds(𝒯, [] ⊢ ⊥)` (Gödel II), and with it `Credo` would
+  derive `(𝒯, [] ⊢ ⊥)`.
 
-𝘛 is recursively axiomatised and incomplete; 𝘍 is complete and not recursively axiomatised. The
-axioms, definitions and logical rules belong to 𝘛; only the reflection rules are specific to 𝘍
+𝒯 is recursively axiomatised and incomplete; ℱ is complete and not recursively axiomatised. The
+axioms, definitions and logical rules belong to 𝒯; only the reflection rules are specific to ℱ
 (operator, 2026-12-03, departure D7):
-- `Omnis`: from a derivation of `(W, Γ ⊢ φ)` infer `(𝘍, [] ⊢ Holds(W, Γ ⊢ φ))`.
-- `Credo`: from `(𝘍, [] ⊢ Holds(S))` infer `S`.
-- `InT` (`rul_in_t`): from `(𝘍, Γ ⊢ φ)`, derived without `Omnis`, `Credo` and unchecked general
-  definitions, infer `(𝘛, Γ ⊢ φ)`. The kernel states the axioms in 𝘍 and checks the whole proof
-  of the premise; so every axiom and definition is available in 𝘛 as well.
+- `Omnis`: from a derivation of `(W, Γ ⊢ φ)` infer `(ℱ, [] ⊢ Holds(W, Γ ⊢ φ))`.
+- `Credo`: from `(ℱ, [] ⊢ Holds(S))` infer `S`.
+- `InT` (`rul_in_t`): from `(ℱ, Γ ⊢ φ)`, derived without `Omnis`, `Credo` and unchecked general
+  definitions, infer `(𝒯, Γ ⊢ φ)`. The kernel states the axioms in ℱ and checks the whole proof
+  of the premise; so every axiom and definition is available in 𝒯 as well.
 
 ## 3. Primitive axioms and rules of MKTD1 (`newchecker/05_rules.ML`, `06_definitions.ML`)
 
@@ -134,7 +134,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   binders ∀, ∃, `{x | ·}` and ε, a binder is a *binder symbol* (`TpBinder` for a formula binder,
   `CpBinder` for a class binder) with a *binder definition* in `KernelDefinitions`: a bound
   variable x, a body variable P and an object-level right-hand side δ in which P occurs as P (under
-  a binder of x) or as `P⦇t/x⦈`. The one kernel rule `BinderDef` gives `(𝘍, [] ⊢ B x.φ ⟺ δ[φ/P])`
+  a binder of x) or as `P⦇t/x⦈`. The one kernel rule `BinderDef` gives `(ℱ, [] ⊢ B x.φ ⟺ δ[φ/P])`
   (or `=` for a class binder) for object-level φ, capturing only x. The definitions are
   `def_at_most_one` (`∃≤1x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) ⟶ x = y)`), `def_exists_unique`
   (`∃!x.P ⟺ ∃x.P ∧ ∃≤1x.P`) and `def_description` (`def_description_binder`, `ιx.P = {z | ∃!x.P ∧ ∃x (P ∧ z ∈ x)}`,
@@ -142,7 +142,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   rules `UniqDef`, `ExisUniqDef` (#8094) and `IotaDef`. Every binder carries the same payload,
   a typed variable `(x : A)` and a body (D4); comprehension, ε and the defined binders accept only
   `A = Class`.
-- `EpsIndAx K` is exactly `(𝒫(K) ⊆ K) ⟶ (V ⊆ K)` in 𝘍 with empty context. It is the
+- `EpsIndAx K` is exactly `(𝒫(K) ⊆ K) ⟶ (V ⊆ K)` in ℱ with empty context. It is the
   ∈-induction principle; do not change its form.
 - Core and extensions of each rule: `Thm.rule_extension` classifies every proof constructor
   (no default case); `Thm.extensions_used` lists the extensions a proof uses, empty for a proof
@@ -209,7 +209,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
 - Stratification: class comprehension (`PComprAx_prf`) and kernel definitions accept only
   object-level formulas (`KernelDefinitions.is_object_level_fm0`). This rejects the nodes
   `TpHolds`, `TpFFI`, `TpIFV`, `TpCtxIFV`, `EEval`, `EAnti`, `CpFV`, `CpCtxFV` and `CpEnc`, so the
-  diagonal lemma cannot be applied to `(𝘍, [] ⊢ ·)`.
+  diagonal lemma cannot be applied to `(ℱ, [] ⊢ ·)`.
   Quantifier instances follow the same stratification: `ForaL`/`ExisR` instantiate an
   object-level body only with an object-level class term (audit 2026-11-26; regression tests in
   `tests/sml_slices/slice_h_adversarial.ML`, gate step 4d).
@@ -289,7 +289,7 @@ Two different notions with two different names (operator, 2026-11-28; GitLab #81
 - **Sequent slots** (D1, operator 2026-12-05, `docs/PLAN_7_QUOTED_SEQUENT.md`). In an MKTD1
   sequent `(T, Γ ⊢ φ)` every slot, each hypothesis of `Γ` and the conclusion, holds an object
   `: Fm`, stored `@ Fm.Expression` (SML `Truth.Expression.Expression`). A concrete formula is
-  written quoted, `(𝘍, [‹x ∈ y›] ⊢ ‹x ∈ y›)`; a letter `𝛙 : Fm` stands bare, `(𝘍, [𝛙] ⊢ 𝛙)`; a
+  written quoted, `(ℱ, [‹x ∈ y›] ⊢ ‹x ∈ y›)`; a letter `𝛙 : Fm` stands bare, `(ℱ, [𝛙] ⊢ 𝛙)`; a
   truth value `b : Bool` is quoted, `‹b›`. The rules unquote a slot (`Fm_Unquote`) only where
   they build a formula from its parts.
 - **Judgements** such as `(t : X)`, `(x : Variable)`, `(𝛗 : Fm)` are not formulas; they speak about

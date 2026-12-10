@@ -34,9 +34,10 @@ in
   val _ = w "Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null"
   val _ = w ""
   val _ = w ("Records: " ^ Int.toString (List.length rows) ^
-             "; " ^ nameMKTD2 ^ ": " ^ Int.toString (count (fn m => m = Strict)) ^
-             "; " ^ nameMKTD2 ^ " schemata (type or symbol parameters): " ^ Int.toString (count (fn m => m = Schema)) ^
-             "; " ^ nameMKTD3 ^ " only: " ^ Int.toString (count (fn MKTD3Only _ => true | _ => false)))
+             "; " ^ nameMKTD2 ^ " records: " ^ Int.toString (count (fn MKTD3Only _ => false | _ => true)) ^
+             " (ordinary: " ^ Int.toString (count (fn m => m = Strict)) ^
+             "; schemata with type, predicate or operation metavariables: " ^ Int.toString (count (fn m => m = Schema)) ^
+             "); " ^ nameMKTD3 ^ " only: " ^ Int.toString (count (fn MKTD3Only _ => true | _ => false)))
   val _ = w ("Signature constants: " ^ Int.toString (List.length consts) ^
              "; strict: " ^ Int.toString (countC (fn c => c = StrictConstant)) ^
              "; types and type formers: " ^ Int.toString (countC (fn c => c = TypeConstant)) ^

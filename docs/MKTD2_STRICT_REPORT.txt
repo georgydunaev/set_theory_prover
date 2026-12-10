@@ -3,7 +3,7 @@ Source: program/verified_theorems.ML; classification: program/mktd2_classificati
 Generator: tools/mktd2_strict_report.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null
 
-Records: 234; MKTD2: 194; MKTD2 schemata (type or symbol parameters): 32; MKTD3 only: 8
+Records: 234; MKTD2 records: 226 (ordinary: 194; schemata with type, predicate or operation metavariables: 32); MKTD3 only: 8
 Signature constants: 148; strict: 52; types and type formers: 15; symbols (R7): 80; not strict: 1
 
 == Records

@@ -62,16 +62,17 @@ Pairs of classes are classes: the Dunaev pair (\indexentry{def_dunaev_ordered_pa
 projections (\indexentry{thm_projections_of_pair}). So $\Sigma$, sums, lists and trees may contain proper classes.
 
 \section{Judgements}
+The following judgements use the MKTD2 signature and a local context $C$.
 \begin{itemize}
-\item $\Gamma\vdash A\type$: $A$ is a type. This is not membership in a sort.
-\item $\Gamma\vdash t:A$ and $\Gamma\vdash t\equiv u:A$, as in MKTD3.
-\item $\Gamma\vdash A\setel$: every element of $A$ is a set (Definition~\ref{def:setel}).
-\item A context lists $x:A$ with $\Gamma\vdash A\type$. A \emph{schema} (a record or definition) may
+\item $C\vdash A\type$: $A$ is a type. This is not membership in a sort.
+\item $C\vdash t:A$ and $C\vdash t\equiv u:A$, as in MKTD3.
+\item $C\vdash A\setel$: every element of $A$ is a set (Definition~\ref{def:setel}).
+\item A context lists $x:A$ with $C\vdash A\type$. A \emph{schema} (a record or definition) may
  begin with type parameters $X_1\type,\dots,X_k\type$; they occur nowhere else (R5).
 \end{itemize}
 
 \begin{definition}[set-elemented types]\label{def:setel}
-$\Gamma\vdash A\setel$ holds for: $\Set$, $\Nat$, $\Prop$, every proposition ($P:\Prop$),
+$C\vdash A\setel$ holds for: $\Set$, $\Nat$, $\Prop$, every proposition ($P:\Prop$),
 $\Small n$, every $A:\Small n$; $\Sigma(x{:}A).B$, $A+B$, $\mathsf{List}\,A$, $\mathsf{Tree}\,A$ with
 set-elemented parts; $\Pi(x{:}A).B$ with $A:\Small n$ and $B$ set-elemented (a function from a set
 into sets is a set); $\W\,a\,b$ with $a$ set-elemented and small arities (R4). It does not hold for
@@ -88,10 +89,10 @@ transport into $\Prop$, the recursors and their computation rules, the postulate
 $B:A\to\mathsf{LargeType}_0$ (2026-12-10, \#8233).
 \begin{description}[style=nextline]
 \item[R1 Data function types.]
- $\dfrac{\Gamma\vdash A\setel\qquad \Gamma,x{:}A\vdash B\type\qquad B\ \text{not a proposition}}
- {\Gamma\vdash \Pi(x{:}A).B\type}$. Its elements are families with domain $\sem A$.
+ $\dfrac{C\vdash A\setel\qquad C,x{:}A\vdash B\type\qquad B\ \text{not a proposition}}
+ {C\vdash \Pi(x{:}A).B\type}$. Its elements are families with domain $\sem A$.
 \item[R2 Statements over any type.]
- $\dfrac{\Gamma\vdash A\type\qquad \Gamma,x{:}A\vdash P:\Prop}{\Gamma\vdash \Pi(x{:}A).P:\Prop}$,
+ $\dfrac{C\vdash A\type\qquad C,x{:}A\vdash P:\Prop}{C\vdash \Pi(x{:}A).P:\Prop}$,
  in particular for $A=\Class$. $\Prop$ stays impredicative.
 \item[R3 Pairs, sums, lists, trees.] $\Sigma(x{:}A).B$, $A+B$, $\mathsf{List}\,A$,
  $\mathsf{Tree}\,A$ are types for all types $A,B$.
@@ -123,7 +124,7 @@ stays in MKTD3).
 
 \section{Interpretation in MKTD1}
 Work in a model $M$ of MKTD1 with domain $D$ of classes. An assignment $\rho$ maps the variables
-of $\Gamma$ to classes. A type $A$ is interpreted by an MKTD1 formula $\sem A_\rho(z)$ with one free
+of $C$ to classes. A type $A$ is interpreted by an MKTD1 formula $\sem A_\rho(z)$ with one free
 class variable $z$; a term $t$ by an MKTD1 class term $\sem t_\rho$.
 \begin{center}
 \begin{tabular}{@{}ll@{}}
@@ -155,8 +156,8 @@ $a\mapsto\sem t_{\rho[x\mapsto a]}$ on that domain; application is family evalua
 (\indexentry{thm_family_evaluation}); every proof term of a proposition is $\emptyset$; pairs and projections are the
 Dunaev pair and $\mathrm{pr}_1,\mathrm{pr}_2$ (\indexentry{thm_projections_of_pair}); $\mathsf{natrec}$ and
 $\mathsf{wrec}$ are class recursions on $\omega$ and on the (set-like, by R4) path order, with
-values coded as families. A judgement $\Gamma\vdash t:A$ becomes the MKTD1 statement
-$\forall\vec x\,(\bigwedge\sem\Gamma\to\sem A(\sem t))$; a schema becomes an MKTD1 schema whose
+values coded as families. A judgement $C\vdash t:A$ becomes the MKTD1 statement
+$\forall\vec x\,(\bigwedge\sem{C}\to\sem A(\sem t))$; a schema becomes an MKTD1 schema whose
 type parameters are type metavariables $X:\mathsf{Type}$. A symbol (R7) of type
 $\Pi(\vec x{:}\vec A).B$ is an MKTD1 operation or predicate symbol, and its applications are
 interpreted pointwise: $\sem{c\,\vec t}=c^M(\sem{\vec t})$ when $B$ is a data type, the formula

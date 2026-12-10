@@ -28,13 +28,13 @@ terms live when they are read in MKTD1, and shows where the rule ``data function
 set-elemented domains'' is needed. Claims that are not proved here are marked as obligations.
 
 \section{The syntactic category of strict contexts}
-The objects are strict telescopes $\Delta=(x_1:A_1,\ldots,x_n:A_n)$: each $A_i$ is a type in
+The objects are strict telescopes $D=(x_1:A_1,\ldots,x_n:A_n)$: each $A_i$ is a type in
 the earlier variables, the MKTD3 checker accepts it, and the strict pass finds no violation.
-A substitution $\sigma:\Gamma\to\Delta$ is a tuple $(a_1,\ldots,a_n)$ of strict terms with
-$\Gamma\vdash a_i:A_i[a_1/x_1,\ldots,a_{i-1}/x_{i-1}]$. Identity, composition and the
+A substitution $\sigma:C\to D$ is a tuple $(a_1,\ldots,a_n)$ of strict terms with
+$C\vdash a_i:A_i[a_1/x_1,\ldots,a_{i-1}/x_{i-1}]$. Identity, composition and the
 context-extension bijection
 \[
- \{h:\Delta\to\Gamma.A\mid p\circ h=\sigma\}\;\cong\;\{a\mid\Delta\vdash a:A[\sigma]\}/{\equiv}
+ \{h:D\to C.A\mid p\circ h=\sigma\}\;\cong\;\{a\mid D\vdash a:A[\sigma]\}/{\equiv}
 \]
 are those of the MKTD3 note (categorical semantics of MKTD3). They restrict to strict
 telescopes provided substitution preserves strictness.
@@ -59,19 +59,19 @@ the syntactic category of MKTD1's definable classes and definable operations; co
 substitution of class terms.
 
 \paragraph{Contexts and context extension.} A context
-$\Gamma=(x_1:A_1,\ldots,x_n:A_n)$ is read as the predicate on nested Dunaev pairs
+$C=(x_1:A_1,\ldots,x_n:A_n)$ is read as the predicate on nested Dunaev pairs
 (entry \texttt{def\_dunaev\_ordered\_pair})
 \[
- \sem{\Gamma}(z)\iff\exists a_1\ldots a_n\,\bigl(z=(\ldots(a_1,a_2),\ldots,a_n)\wedge
+ \sem{C}(z)\iff\exists a_1\ldots a_n\,\bigl(z=(\ldots(a_1,a_2),\ldots,a_n)\wedge
  \textstyle\bigwedge_i\sem{A_i}(a_1,\ldots,a_{i-1};a_i)\bigr),
 \]
-and the extension $\Gamma.A$ by the predicate of pairs $(\gamma,a)$ with $\sem\Gamma(\gamma)$ and
+and the extension $C.A$ by the predicate of pairs $(\gamma,a)$ with $\sem{C}(\gamma)$ and
 $\sem A(\gamma;a)$. The projection $p$ is the first projection $\mathrm{pr}_1$ and the last
 variable $q$ is $\mathrm{pr}_2$ (entry \texttt{thm\_projections\_of\_pair}). Because a Dunaev pair pairs arbitrary classes,
 extension works for every type, also $\Class$: no size condition is needed here.
 
-\paragraph{Terms are sections.} A strict term $\Gamma\vdash t:A$ is read as a class term
-$\sem t(\gamma)$ with $\vdash\sem\Gamma(\gamma)\to\sem A(\gamma;\sem t(\gamma))$, that is, an
+\paragraph{Terms are sections.} A strict term $C\vdash t:A$ is read as a class term
+$\sem t(\gamma)$ with $\vdash\sem{C}(\gamma)\to\sem A(\gamma;\sem t(\gamma))$, that is, an
 arrow $\gamma\mapsto(\gamma,\sem t(\gamma))$ which is a section of $p$. A proof of a proposition
 is read as $\emptyset$, so all sections of a proposition are equal.
 

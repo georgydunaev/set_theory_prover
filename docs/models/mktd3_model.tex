@@ -126,9 +126,9 @@ The axioms are implemented by
 
 \subsection{Typing}
 Judgements are relative to a signature $\Sigma_0$ of constants (Section~\ref{sec:sig}) and a
-local context $\Gamma=x_1{:}A_1,\dots,x_n{:}A_n$ of variables: $\Gamma\vdash t\Rightarrow A$
-(inference) and $\Gamma\vdash t\Leftarrow A$ (checking); $\Gamma\vdash A\ \mathsf{sort}\ s$
-abbreviates $\Gamma\vdash A\Rightarrow B$ with $B\conv s\in\mathcal S$ (\code{sortOf}). Variables
+local context $C=x_1{:}A_1,\dots,x_n{:}A_n$ of variables: $C\vdash t\Rightarrow A$
+(inference) and $C\vdash t\Leftarrow A$ (checking); $C\vdash A\ \mathsf{sort}\ s$
+abbreviates $C\vdash A\Rightarrow B$ with $B\conv s\in\mathcal S$ (\code{sortOf}). Variables
 and constants are different namespaces: a local $x$ never shadows a constant $c$
 (internal recursive checking carries the immutable signature separately from
 the local variable context, so a local-only name cannot become a constant).
@@ -140,39 +140,39 @@ This prevents a declared function of the same name from acquiring the
 evaluator's projection reduction at an unrelated type. Local variable binders
 may still use these names. The typing rules below use explicit projections.
 \begin{mathpar}
-\inferrule{(x{:}A)\in\Gamma\ \text{(innermost)}}{\Gamma\vdash x\Rightarrow A}
+\inferrule{(x{:}A)\in C\ \text{(innermost)}}{C\vdash x\Rightarrow A}
 \and
-\inferrule{(c{:}A)\in\Sigma_0}{\Gamma\vdash c\Rightarrow A}
+\inferrule{(c{:}A)\in\Sigma_0}{C\vdash c\Rightarrow A}
 \and
-\inferrule{\Gamma\vdash A\ \mathsf{sort}\ s_1 \\ \Gamma,x{:}A\vdash B\ \mathsf{sort}\ s_2}
-{\Gamma\vdash \Pi x{:}A.B\Rightarrow s_3}\ ((s_1,s_2,s_3)\in\mathcal R)
+\inferrule{C\vdash A\ \mathsf{sort}\ s_1 \\ C,x{:}A\vdash B\ \mathsf{sort}\ s_2}
+{C\vdash \Pi x{:}A.B\Rightarrow s_3}\ ((s_1,s_2,s_3)\in\mathcal R)
 \and
-\inferrule{\Gamma\vdash A\ \mathsf{sort}\ s_1 \\ \Gamma,x{:}A\vdash B\ \mathsf{sort}\ s_2}
-{\Gamma\vdash \Sigma x{:}A.B\Rightarrow \sigma(s_1,s_2)}
+\inferrule{C\vdash A\ \mathsf{sort}\ s_1 \\ C,x{:}A\vdash B\ \mathsf{sort}\ s_2}
+{C\vdash \Sigma x{:}A.B\Rightarrow \sigma(s_1,s_2)}
 \and
-\inferrule{\Gamma\vdash A\ \mathsf{sort}\ s\\ \Gamma\vdash t\Leftarrow A\\ \Gamma\vdash u\Leftarrow A}{\Gamma\vdash\Id_A(t,u)\Rightarrow\Prop}
+\inferrule{C\vdash A\ \mathsf{sort}\ s\\ C\vdash t\Leftarrow A\\ C\vdash u\Leftarrow A}{C\vdash\Id_A(t,u)\Rightarrow\Prop}
 \and
-\inferrule{\Gamma\vdash A\ \mathsf{sort}\ s\\ \Gamma,x{:}A\vdash t\Rightarrow B}{\Gamma\vdash\lambda x{:}A.t\Rightarrow\Pi x{:}A.B}
+\inferrule{C\vdash A\ \mathsf{sort}\ s\\ C,x{:}A\vdash t\Rightarrow B}{C\vdash\lambda x{:}A.t\Rightarrow\Pi x{:}A.B}
 \and
-\inferrule{\Gamma\vdash f\Rightarrow \Pi x{:}A.B\\ \Gamma\vdash u\Leftarrow A}{\Gamma\vdash f\,u\Rightarrow B[u/x]}
+\inferrule{C\vdash f\Rightarrow \Pi x{:}A.B\\ C\vdash u\Leftarrow A}{C\vdash f\,u\Rightarrow B[u/x]}
 \and
-\inferrule{\Gamma\vdash t\Leftarrow A\\ \Gamma\vdash u\Leftarrow B[t/x]}{\Gamma\vdash (t,u)\Leftarrow\Sigma x{:}A.B}
+\inferrule{C\vdash t\Leftarrow A\\ C\vdash u\Leftarrow B[t/x]}{C\vdash (t,u)\Leftarrow\Sigma x{:}A.B}
 \and
-\inferrule{\Gamma\vdash t\Rightarrow A\\ \Gamma\vdash u\Rightarrow B\\ x\notin\mathrm{FV}(A)\cup\mathrm{FV}(B)}{\Gamma\vdash(t,u)\Rightarrow\Sigma x{:}A.B}
+\inferrule{C\vdash t\Rightarrow A\\ C\vdash u\Rightarrow B\\ x\notin\mathrm{FV}(A)\cup\mathrm{FV}(B)}{C\vdash(t,u)\Rightarrow\Sigma x{:}A.B}
 \and
-\inferrule{\Gamma\vdash p\Rightarrow\Sigma x{:}A.B}{\Gamma\vdash\fst\,p\Rightarrow A}
+\inferrule{C\vdash p\Rightarrow\Sigma x{:}A.B}{C\vdash\fst\,p\Rightarrow A}
 \and
-\inferrule{\Gamma\vdash p\Rightarrow\Sigma x{:}A.B}{\Gamma\vdash\snd\,p\Rightarrow B[\fst\,p/x]}
+\inferrule{C\vdash p\Rightarrow\Sigma x{:}A.B}{C\vdash\snd\,p\Rightarrow B[\fst\,p/x]}
 \and
-\inferrule{\Gamma\vdash t\Leftarrow A\\ u\conv t\\ v\conv t}{\Gamma\vdash\refl\,t\Leftarrow\Id_A(u,v)}
+\inferrule{C\vdash t\Leftarrow A\\ u\conv t\\ v\conv t}{C\vdash\refl\,t\Leftarrow\Id_A(u,v)}
 \and
-\inferrule{\Gamma\vdash t\Rightarrow A}{\Gamma\vdash\refl\,t\Rightarrow\Id_A(t,t)}
+\inferrule{C\vdash t\Rightarrow A}{C\vdash\refl\,t\Rightarrow\Id_A(t,t)}
 \and
-\inferrule{\Gamma\vdash A\conv A'\\ \Gamma,x{:}A\vdash b\Leftarrow B[x/y]\\ x\notin\mathrm{FV}(B)\setminus\{y\}}{\Gamma\vdash\lambda x{:}A.\,b\Leftarrow\Pi y{:}A'.\,B}
+\inferrule{C\vdash A\conv A'\\ C,x{:}A\vdash b\Leftarrow B[x/y]\\ x\notin\mathrm{FV}(B)\setminus\{y\}}{C\vdash\lambda x{:}A.\,b\Leftarrow\Pi y{:}A'.\,B}
 \and
-\inferrule{\Gamma\vdash A\ \mathsf{sort}\ s\\ \Gamma\vdash t\Leftarrow A\\ \Gamma\vdash u[((\lambda z{:}A.z)t)/x]\Rightarrow B}{\Gamma\vdash\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\Rightarrow B}
+\inferrule{C\vdash A\ \mathsf{sort}\ s\\ C\vdash t\Leftarrow A\\ C\vdash u[((\lambda z{:}A.z)t)/x]\Rightarrow B}{C\vdash\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\Rightarrow B}
 \and
-\inferrule{\Gamma\vdash t\Rightarrow A\\ A\conv B}{\Gamma\vdash t\Leftarrow B}
+\inferrule{C\vdash t\Rightarrow A\\ A\conv B}{C\vdash t\Leftarrow B}
 \end{mathpar}
 In the $\Sigma$ rule, $\sigma(\Prop,\Prop)=\Prop$ and otherwise
 $\sigma(s_1,s_2)=\LargeType{\max(\ell(s_1),\ell(s_2))}$, where $\ell(\Prop)=0$ and $\ell(\LargeType i)=i$:
@@ -274,11 +274,11 @@ that account.
 Write $\mathsf{tr}$ for the existing six-argument transport constructor.
 Its complete formation premises and computation rule are
 \begin{mathpar}
-\inferrule{\Gamma\vdash A:s \quad s\in\mathcal S \\
- \Gamma\vdash P:\Pi z{:}A.\Prop \\
- \Gamma\vdash x:A \quad \Gamma\vdash y:A \\
- \Gamma\vdash e:\Id_A(x,y) \quad \Gamma\vdash p:P(x)}
- {\Gamma\vdash\mathsf{tr}(A,P,x,y,e,p):P(y)}
+\inferrule{C\vdash A:s \quad s\in\mathcal S \\
+ C\vdash P:\Pi z{:}A.\Prop \\
+ C\vdash x:A \quad C\vdash y:A \\
+ C\vdash e:\Id_A(x,y) \quad C\vdash p:P(x)}
+ {C\vdash\mathsf{tr}(A,P,x,y,e,p):P(y)}
 \end{mathpar}
 \[
  \mathsf{tr}(A,P,x,x,\refl x,p)\longrightarrow p.
@@ -590,9 +590,9 @@ Assumptions used: ZFC, the inaccessible $\kappa$ with unboundedly many inaccessi
 $\modellink{MKTD3/axioms/axm_tarski_universes.html}{\code{ax\_tarski\_universes}}$), and the inaccessibles $\lambda_0<\lambda_1<\cdots$ above $\kappa$
 for the type sorts. No postulate needs more. Each new postulate must be added to this list.
 
-\paragraph{Soundness of the typing rules.} Call $\rho$ \emph{typed} for $\Gamma$ if
-$\rho(x)\in\mathrm{El}(\llbracket A\rrbracket_\rho)$ for each $(x{:}A)\in\Gamma$.
-\emph{Claim.} If $\Gamma\vdash t\Rightarrow A$ or $\Gamma\vdash t\Leftarrow A$, then for every typed
+\paragraph{Soundness of the typing rules.} Call $\rho$ \emph{typed} for $C$ if
+$\rho(x)\in\mathrm{El}(\llbracket A\rrbracket_\rho)$ for each $(x{:}A)\in C$.
+\emph{Claim.} If $C\vdash t\Rightarrow A$ or $C\vdash t\Leftarrow A$, then for every typed
 $\rho$: $\llbracket t\rrbracket_\rho\in\mathrm{El}(\llbracket A\rrbracket_\rho)$; and if $A$ is a
 sort $s$, then $\llbracket t\rrbracket_\rho\in\llbracket s\rrbracket$ ($\{0,1\}$ for $\Prop$,
 $V_{\lambda_i}$ for $\LargeType i$). \emph{Proof}, by induction on the derivation, one case per rule:
@@ -631,7 +631,7 @@ $\mathrm{El}(0)=\emptyset$.
 
 \paragraph{Syntactic preservation: judgement and scope.}
 For this purpose distinguish the algorithmic arrows above from a declarative
-judgement $\Gamma\vdash_D t:A$. Its rules are the corresponding formation,
+judgement $C\vdash_D t:A$. Its rules are the corresponding formation,
 introduction and elimination rules without inference/checking modes, with
 conversion between well-formed types; in particular a pair may be given any
 dependent sum type justified by its two components. An algorithmic derivation
@@ -642,9 +642,9 @@ In the fragment with variables, opaque constants, sorts, $\Pi$, $\Sigma$,
 identity formation/reflexivity and let, take conversion generated by
 $\beta$, pair projections and $\zeta$ only. The syntactic substitution lemma is
 \[
-\Gamma,x:A,\Theta\vdash_D b:B,\quad\Gamma\vdash_D a:A
+C,x:A,E\vdash_D b:B,\quad{C}\vdash_D a:A
 \quad\Longrightarrow\quad
-\Gamma,\Theta[a/x]\vdash_D b[a/x]:B[a/x].
+C,E[a/x]\vdash_D b[a/x]:B[a/x].
 \]
 Here contexts and types are well formed and substitution avoids capture.
 Induct on the displayed derivation. A variable equal to $x$ uses the second
@@ -661,8 +661,8 @@ for well-formed contexts and types by simultaneous induction.
 
 Consequently, a root $\beta$ redex typed by lambda introduction followed by
 application has a reduct of the required declarative type: from
-$\Gamma,x:A\vdash_D b:B$ and $\Gamma\vdash_D a:A$, substitution gives
-$\Gamma\vdash_D b[a/x]:B[a/x]$. For a pair introduced at $\Sigma x:A.B$,
+$C,x:A\vdash_D b:B$ and $C\vdash_D a:A$, substitution gives
+$C\vdash_D b[a/x]:B[a/x]$. For a pair introduced at $\Sigma x:A.B$,
 the first projection reduces to its first premise, and the second to its
 second premise; the latter's type is converted using $\fst(a,b)\equiv a$.
 For let, the same substitution lemma proves the root $\zeta$ case.
