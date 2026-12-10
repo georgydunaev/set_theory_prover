@@ -25,6 +25,11 @@ val _ =
     val declsOf = outline_decls_of declRows
     val records2 = List.filter (fn th => MKTD2Classification.inMKTD2 (#name th)) VerifiedTheorems.allTheorems
     val _ = List.app write_record records2
+    (* [WHY] #8233: the axioms and postulates of the kernel that are in MKTD2 have pages under MKTD2/
+       (References.declarationHref); symbols stay MKTD3's (one kernel signature). *)
+    val _ = List.app write_declaration
+              (List.filter (fn d => (#kind d = References.Postulate orelse #kind d = References.Axiom) andalso
+                                    MKTD2Classification.declarationInMKTD2 (#name d)) (#declarationPages index))
     (* [WHY] #8231: the MKTD2 outline lists the records of MKTD2 and the types, type formers,
        symbols and strict constants of the shared signature, in the sections of the MKTD3 spec;
        sections left empty are dropped. *)
@@ -44,15 +49,17 @@ val _ =
                              | cs => SOME (OlSection {title = title, expanded = expanded,
                                                       namespace = namespace, children = cs}))
                         | n => SOME n) nodes
-    val tree2 = prune (outline_tree {spec = List.filter keep (read_outline_spec "mktd3_sections.txt"),
-                                     items = List.map row (recRows2 @ declRows2),
-                                     lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE})
+    val tree2 = outline_with_declarations
+                  (prune (outline_tree {spec = List.filter keep (read_outline_spec "mktd3_sections.txt"),
+                                        items = List.map row (recRows2 @ declRows2),
+                                        lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}))
+                  (fn k => List.filter strictDecl (declsOf k))
     val _ = write_both (outline_mktd2_stem ^ ".txt")
               ((nameMKTD2 ^ " Outline\n\n") ^
                "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
                "# Source: set_theory_prover/program/verified_theorems.ML; membership: program/mktd2_classification.ML\n" ^
                "# Generator: set_theory_prover/program/MKTD2_html_generator.ML (outline2_rows)\n" ^
-               "# Columns: number, kind (Def Axm Thm, with Schema for a schema; declarations: Typ Symb; Notation; # starts a comment), name; statement.\n" ^
+               "# Columns: number, kind (Def Axm Thm, with Schema for a schema; declarations: Typ Symb Axm Pst; Notation; # starts a comment), name; statement.\n" ^
                "# Sections: set_theory_prover/program/outlines/mktd3_sections.txt\n" ^
                outline_tree_text tree2)
     val _ = write_both (outline_mktd2_stem ^ ".html")

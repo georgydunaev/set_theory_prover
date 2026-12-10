@@ -946,6 +946,64 @@ fun outline_back () =
   htAA [htAttr "href" ((if !page_system = nameMKTD2 then outline_mktd2_stem else outline_mktd3_stem) ^ ".html")]
        (!page_system ^ " outline");
 
+(* [WHY] #8233: the page of a kernel declaration (postulate or axiom), written by the generator of
+   each system that contains it (MKTD3: all; MKTD2: the strict ones), at
+   References.declarationHref. Moved here from MKTD3_html_generator.ML. *)
+fun context_evidence name =
+  case List.find (fn (n, _) => n = name) VerifiedTheorems.eliminablePostulates of
+    SOME (_, proof) =>
+      htH2 "Proof program" ^ htPreA [htAttr "class" "outline"]
+        (linked_term false (fn () => term_to_unicode proof))
+  | NONE =>
+      let
+        val argument =
+          case name of
+            "pst_cardof_omega" =>
+              SOME ("In the intended class model, CardOf takes the intersection of On with all " ^
+                "ordinal sets admitting an injection from the given class. The identity on omega " ^
+                "makes omega one of these ordinals, so the intersection is contained in omega. " ^
+                "Every ordinal below omega is a finite n. An injection of omega into n would " ^
+                "restrict to an injection of n+1 into n. This is impossible by induction: there " ^
+                "is no map from 1 to 0; given an injection from n+2 into n+1, interchange the " ^
+                "image of the last input with the last output and discard both. This leaves an " ^
+                "injection from n+1 into n. Thus every eligible ordinal contains omega as a " ^
+                "subset, by comparison of ordinals. The intersection is exactly omega.")
+          | "pst_cardof_on" =>
+              SOME ("Suppose a class injection sent On into an ordinal set a. Its range is a " ^
+                "subclass of a and hence a set. On that range the inverse is single-valued, " ^
+                "so class replacement in the intended model makes its image On a set. " ^
+                "The union of a set of ordinals is an ordinal; its successor would then " ^
+                "be an ordinal strictly above every member of On, including itself. Hence " ^
+                "no ordinal set admits this injection. Membership in the intersection of " ^
+                "the eligible ordinals is therefore vacuous for every set. Intersecting " ^
+                "with On, as required by the definition of CardOf, gives On.")
+          | _ => NONE
+      in case argument of
+           NONE => ""
+         | SOME proof => htH2 "Proof in the intended class model" ^ htP proof ^
+             htP ("The " ^ !page_system ^ " context still assumes this equality. This argument is a mathematical proof in the model.") ^
+             (if name = "pst_cardof_omega" then htP (htAA
+                 [htAttr "href" "proofs/lem_omega_card_eq.html"] (nameMKTD1 ^ " kernel proof of the corresponding equality"))
+              else "")
+      end
+fun formula prefix t =
+  htDivA [htAttr "class" "formula-unicode"] (html_escape prefix ^ linked_term false (fn () => term_to_unicode t)) ^
+  htDivA [htAttr "class" "formula-latex"] ("\\(" ^ str_replace "_" "\\_" prefix ^ linked_term true (fn () => term_to_unicode t) ^ "\\)") ^
+  htDivA [htAttr "class" "formula-ansii"] (htCode (html_escape prefix ^ linked_term false (fn () => term_to_ansii t)))
+fun declaration name ty = htH2 "Kernel declaration" ^ formula (name ^ " : ") ty
+fun definition NONE = ""
+  | definition (SOME (th: VerifiedTheorems.TheoremRecord)) =
+      htH2 "Definition" ^ formula "" (#statement th) ^
+      htP (htAA [htAttr "href" (References.recordPage (#name th))] (#name th ^ " (checked proof)"))
+fun evidence links =
+  let fun link (id, label) = htAA [htAttr "href" (References.recordPage id)] label
+  in case map link links of [] => "" | [one] => htP one | many => htUl (String.concat (map htLi many)) end
+fun write_declaration (d: References.declaration) =
+  let val body = htSectionA [htAttr "class" "entries-section"]
+        ((if #explanation d = "" then "" else htP (html_escape (#explanation d))) ^ declaration (#name d) (#statement d) ^
+         definition (#definition d) ^ evidence (#related d) ^ context_evidence (#name d))
+  in write_both (References.declarationHref d) (make_page (html_escape (#title d), #number d ^ " &middot; " ^ outline_back (), body)) end
+
 (* The page of one record and, for a derived record, the page of its checked proof, under the
    current system (References.strictPages). *)
 fun write_record (th: VerifiedTheorems.TheoremRecord) =
@@ -980,3 +1038,20 @@ fun outline_parts () =
 fun outline_row (r as (_, kind, name, _, _, _)) =
   {name = name, kind = kind, html = outline2_html [r], text = outline2_plain [r]};
 fun outline_decls_of declRows k = List.filter (fn (_, kind, _, _, _, _) => kind = k) declRows;
+(* [WHY] Postulates and the axioms as declared in the kernel stay collapsed: the declared axioms
+   under "Axioms", the postulates at the end. Shared by the MKTD3 and MKTD2 outlines (#8233). The
+   declared axioms share their names with the records: the namespace "kernel" keeps their anchors
+   distinct (kernel__axm_...). *)
+fun outline_with_declarations tree0 declsOf =
+  let
+    fun collapsed (title, st, rs) =
+      OlSection {title = title, expanded = true, namespace = st,
+                 children = List.map (fn r => OlItem (outline_row r, [])) rs}
+    val declaredAxioms = collapsed ("Axioms as declared in the kernel", SOME "kernel", declsOf "Axm")
+  in
+    List.map (fn OlSection (s as {title = "Axioms", children, ...}) =>
+                   OlSection {title = #title s, expanded = #expanded s, namespace = #namespace s,
+                              children = children @ [declaredAxioms]}
+               | n => n) tree0 @
+    [collapsed ("Postulates", NONE, declsOf "Pst")]
+  end;

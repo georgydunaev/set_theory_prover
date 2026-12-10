@@ -101,6 +101,9 @@ class Layout:
                 return f"{system}/{KINDS[name.partition('_')[0]]}/{name}.html"
         if stem.startswith("mktd2_proof_"):
             return f"{STRICT}/proofs/{file.removeprefix('mktd2_proof_')}"
+        # [WHY] #8233: MKTD2 has its own pages for the kernel postulates it contains.
+        if stem.startswith("mktd2_postulate_"):
+            return f"{STRICT}/postulates/{file.removeprefix('mktd2_postulate_')}"
         for prefix, group in (("mktd3_proof_", "proofs"), ("mktd3_symbol_", "symbols"),
                               ("mktd3_postulate_", "postulates"),
                               ("mktd3_nbg-", "sections")):

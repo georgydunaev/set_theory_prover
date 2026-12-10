@@ -102,6 +102,15 @@ struct
     | NONE => NONE
 
   fun inMKTD2 name = case membershipOf name of SOME (MKTD3Only _) => false | SOME _ => true | NONE => false
+  (* [WHY] #8233: a kernel declaration without a record (axm_pair_set, pst_empty_set) is in MKTD2
+     when its declared type is allowed there; MKTD2 then has its own page for it. *)
+  fun declarationInMKTD2 name =
+    case membershipOf name of
+      SOME m => (case m of MKTD3Only _ => false | _ => true)
+    | NONE =>
+        (case List.find (fn (n, _) => n = name) VerifiedTheorems.globalTheoremContext of
+           SOME (_, ty) => (case classifyConstant ty of NotStrict _ => false | _ => true)
+         | NONE => false)
   fun isSchema name = membershipOf name = SOME Schema
 
 

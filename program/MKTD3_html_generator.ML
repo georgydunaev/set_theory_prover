@@ -89,61 +89,6 @@ val _ =
                       render_nbg_sections [(sid, stitle, sdesc, rows)]))) grouped
     val _ = write_both (mktd3_library_stem ^ ".md") md_str
     val _ = write_both (mktd3_library_stem ^ ".json") json_str
-    val back = outline_back ()
-    fun context_evidence name =
-      case List.find (fn (n, _) => n = name) VerifiedTheorems.eliminablePostulates of
-        SOME (_, proof) =>
-          htH2 "Proof program" ^ htPreA [htAttr "class" "outline"]
-            (linked_term false (fn () => term_to_unicode proof))
-      | NONE =>
-          let
-            val argument =
-              case name of
-                "pst_cardof_omega" =>
-                  SOME ("In the intended class model, CardOf takes the intersection of On with all " ^
-                    "ordinal sets admitting an injection from the given class. The identity on omega " ^
-                    "makes omega one of these ordinals, so the intersection is contained in omega. " ^
-                    "Every ordinal below omega is a finite n. An injection of omega into n would " ^
-                    "restrict to an injection of n+1 into n. This is impossible by induction: there " ^
-                    "is no map from 1 to 0; given an injection from n+2 into n+1, interchange the " ^
-                    "image of the last input with the last output and discard both. This leaves an " ^
-                    "injection from n+1 into n. Thus every eligible ordinal contains omega as a " ^
-                    "subset, by comparison of ordinals. The intersection is exactly omega.")
-              | "pst_cardof_on" =>
-                  SOME ("Suppose a class injection sent On into an ordinal set a. Its range is a " ^
-                    "subclass of a and hence a set. On that range the inverse is single-valued, " ^
-                    "so class replacement in the intended model makes its image On a set. " ^
-                    "The union of a set of ordinals is an ordinal; its successor would then " ^
-                    "be an ordinal strictly above every member of On, including itself. Hence " ^
-                    "no ordinal set admits this injection. Membership in the intersection of " ^
-                    "the eligible ordinals is therefore vacuous for every set. Intersecting " ^
-                    "with On, as required by the definition of CardOf, gives On.")
-              | _ => NONE
-          in case argument of
-               NONE => ""
-             | SOME proof => htH2 "Proof in the intended class model" ^ htP proof ^
-                 htP ("The " ^ nameMKTD3 ^ " context still assumes this equality. This argument is a mathematical proof in the model.") ^
-                 (if name = "pst_cardof_omega" then htP (htAA
-                     [htAttr "href" "proofs/lem_omega_card_eq.html"] (nameMKTD1 ^ " kernel proof of the corresponding equality"))
-                  else "")
-          end
-    fun formula prefix t =
-      htDivA [htAttr "class" "formula-unicode"] (html_escape prefix ^ linked_term false (fn () => term_to_unicode t)) ^
-      htDivA [htAttr "class" "formula-latex"] ("\\(" ^ str_replace "_" "\\_" prefix ^ linked_term true (fn () => term_to_unicode t) ^ "\\)") ^
-      htDivA [htAttr "class" "formula-ansii"] (htCode (html_escape prefix ^ linked_term false (fn () => term_to_ansii t)))
-    fun declaration name ty = htH2 "Kernel declaration" ^ formula (name ^ " : ") ty
-    fun definition NONE = ""
-      | definition (SOME (th: VerifiedTheorems.TheoremRecord)) =
-          htH2 "Definition" ^ formula "" (#statement th) ^
-          htP (htAA [htAttr "href" (References.recordPage (#name th))] (#name th ^ " (checked proof)"))
-    fun evidence links =
-      let fun link (id, label) = htAA [htAttr "href" (References.recordPage id)] label
-      in case map link links of [] => "" | [one] => htP one | many => htUl (String.concat (map htLi many)) end
-    fun write_declaration (d: References.declaration) =
-      let val body = htSectionA [htAttr "class" "entries-section"]
-            ((if #explanation d = "" then "" else htP (html_escape (#explanation d))) ^ declaration (#name d) (#statement d) ^
-             definition (#definition d) ^ evidence (#related d) ^ context_evidence (#name d))
-      in write_both (#href d) (make_page (html_escape (#title d), #number d ^ " &middot; " ^ back, body)) end
     fun write_notation {href, title, explanation, target, related} =
       let val decl = case target of NONE => ""
                 | SOME name => htP (htAA [htAttr "href" (declaration_page name)] name)
@@ -162,26 +107,14 @@ val _ =
     (* [WHY] Operator 2026-12-08: collapsible sections from program/outlines/mktd3_sections.txt
        (records by name). The kernel declarations follow the records in o2rows. Type
        declarations and constants are outline items: the spec may place one in a structure, the
-       others form the leading sections "Types" and "Constants". Postulates and the axioms as declared in the kernel stay
-       collapsed: the declared axioms under "Axioms", the postulates at the end. *)
+       others form the leading sections "Types" and "Constants"; then outline_with_declarations. *)
     val (recRows, declRows) = outline_parts ()
     val row = outline_row
     val declsOf = outline_decls_of declRows
     val tree0 = outline_tree {spec = read_outline_spec "mktd3_sections.txt",
                               items = List.map row recRows @ List.map row (declsOf "Typ" @ declsOf symbolWord),
                               lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}
-    (* the declared axioms share their names with the records: the namespace "kernel" keeps
-       their anchors distinct (kernel__axm_...) *)
-    fun collapsed (title, st, rs) =
-      OlSection {title = title, expanded = true, namespace = st,
-                 children = List.map (fn r => OlItem (row r, [])) rs}
-    val declaredAxioms = collapsed ("Axioms as declared in the kernel", SOME "kernel", declsOf "Axm")
-    val tree =
-      List.map (fn OlSection (s as {title = "Axioms", children, ...}) =>
-                     OlSection {title = #title s, expanded = #expanded s, namespace = #namespace s,
-                                children = children @ [declaredAxioms]}
-                 | n => n) tree0 @
-      [collapsed ("Postulates", NONE, declsOf "Pst")]
+    val tree = outline_with_declarations tree0 declsOf
     val _ = write_both (outline_mktd3_stem ^ ".txt")
               ((nameMKTD3 ^ " Outline\n\n") ^
                "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
