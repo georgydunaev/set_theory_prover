@@ -40,7 +40,7 @@ SigmaAx  [extension: Four let and substitution constructs]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: eq_subst.ML, let_subst.ML
+  Library: epsilon_quantifiers.ML, eq_subst.ML, let_subst.ML
 SigmaClassAx  [extension: Four let and substitution constructs]
   Lean:    none yet
   Recheck: none yet
@@ -322,7 +322,13 @@ EpsChoiceAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: entry_proofs.ML, limit_recursion_approximation.ML, m_type_corecursion.ML, set_images.ML
+  Library: entry_proofs.ML, epsilon_quantifiers.ML, limit_recursion_approximation.ML, m_type_corecursion.ML, set_images.ML
+EpsClassAx  [extension: Class epsilon]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: entry_proofs.ML, epsilon_quantifiers.ML
 CardLessOrderAx  [extension: Cardinal order axiom]
   Lean:    none yet
   Recheck: none yet
@@ -352,7 +358,7 @@ BinderDef  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, y
-  Library: entry_proofs.ML, eq_subst.ML, limit_recursion_approximation.ML, omega_cardinal.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML
+  Library: class_injections.ML, entry_proofs.ML, eq_subst.ML, limit_recursion_approximation.ML, omega_cardinal.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML
 IfDef  [core]
   Lean:    none yet
   Recheck: none yet
@@ -378,7 +384,7 @@ TarskiAx  [core]
   Tests:   slices k, z
   Library: entry_proofs.ML, foundations.ML, union_from_tarski.ML
 
-Rows: 60; with Lean 25, Recheck 3, Self 0, Tests 35, Library 55.
+Rows: 61; with Lean 25, Recheck 3, Self 0, Tests 35, Library 56.
 
 MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================

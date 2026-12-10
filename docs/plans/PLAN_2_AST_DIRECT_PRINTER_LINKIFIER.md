@@ -47,6 +47,6 @@ flowchart LR
 ## 3. Execution Steps & Verification
 
 1. **Step 2.1**: Create `/botworkspace/set_theory_prover/program/site/ast_linked_printer.ML` implementing `TargetFormat = FmtUnicodeHtml | FmtLatexLinked | FmtAnsiiHtml` over `Class.Expression`, `Truth.Expression`, `Stmt.Expression`, and `SideCond`.
-2. **Step 2.2**: Verify equivalence against all 111 `MKTD1` entries (`1.01`–`5.02`) and all 16 formation rules (`F.01`–`F.16`), ensuring every token is clickable and `strip_html_tags` matches `clean_plain_text` 1-to-1.
+2. **Step 2.2**: Verify equivalence against all 111 `MKTD1` entries and all 16 formation rules, ensuring every token is clickable and `strip_html_tags` matches `clean_plain_text` 1-to-1.
 3. **Step 2.3**: Switch `render_entry_row_ctx` in [MKTD1_html_generator.ML](file:///botworkspace/set_theory_prover/program/site/MKTD1_html_generator.ML) to use the structural AST renderer as primary while keeping the string linkifier only as a fallback for raw prose snippets.
 4. **Step 2.4**: Run `export_MKTD{1,2,3}.ML` and `kernel_integrity_gate.py`, and commit atomically.
