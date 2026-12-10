@@ -11,32 +11,32 @@ NOTES = {
         "Reading an inference rule",
         "In a horizontal rule the premises appear above the bar and the conclusion below it. "
         "In a single line, `⇒` marks the same boundary. A proof must supply every premise.",
-        "Read `A, Γ ⊢ B ⇒ Γ ⊢ A → B` from left to right. The proof of the first sequent "
+        "Read `𝒲, A, C ⊢ B ⇒ 𝒲, C ⊢ A → B` from left to right. The proof of the first sequent "
         "supplies the premise. The implication inside the second sequent is the formula just proved.",
     ),
     "context-operations": (
         "Lists of assumptions",
-        "A context is an ordered list of hypotheses. `Γ ++ Δ` appends the entries of `Δ` "
-        "to those of `Γ` in order. A semicolon separates consecutive entries in a printed context.",
-        "With `Γ` equal to `[P; Q]` and `Δ` equal to `[R]`, concatenation gives `[P; Q; R]`. "
-        "In the cut rule, `Δ minus A` removes every occurrence of the cut formula `A` from `Δ`.",
+        "A context is an ordered list of hypotheses. `C ++ D` appends the entries of `D` "
+        "to those of `C` in order. A semicolon separates consecutive entries in a printed context.",
+        "With `C` equal to `[P; Q]` and `D` equal to `[R]`, concatenation gives `[P; Q; R]`. "
+        "In the cut rule, `D minus A` removes every occurrence of the cut formula `A` from `D`.",
     ),
     "schema-letters": (
         "Formula letters in rule schemata",
         "In a propositional rule, a letter such as `A` stands for an entire formula. "
         "Every occurrence of that letter in one instance denotes the same formula.",
-        "In identity, `A ⊢ A`, choose `P ∧ Q` for `A`. The resulting sequent is "
-        "`P ∧ Q ⊢ P ∧ Q`. In a set-theoretic expression such as membership, the surrounding "
+        "In identity, `𝒲, A ⊢ A`, choose `P ∧ Q` for `A`. The resulting sequent is "
+        "`𝒲, P ∧ Q ⊢ P ∧ Q`. In a set-theoretic expression such as membership, the surrounding "
         "operation determines which letters stand for classes.",
     ),
 }
 
 GROUPS = {
-    "ctx-sort": "Γ Δ",
     "stmt-sort": "S",
-    "theory-wau": "T",
-    "theory-fau": "𝓕 𝘍",
-    "theory-tau": "𝓣 𝘛",
+    "theory-wau": "𝒲",
+    "theory-eau": "ℰ",
+    "theory-fau": "𝓕 ℱ",
+    "theory-tau": "𝓣 𝒯",
     "turnstile-derivability": "⊢ Holds",
     "formula-metavariables": "φ 𝛂 𝛃",
     "impl-conn": "→ ⟶ —→", "iff-conn": "↔ ⟷ ←→",
@@ -110,6 +110,8 @@ def formula(text, stem="", *, printed=False):
         elif not role and re.fullmatch(r"[A-Za-z]|dg\d+", token):
             role = ("schema-letters" if not printed and stem in FORMULA_RULES and token in "ABCPQR"
                     else "variables")
+        if not printed and token in {"C", "D"} and (stem in FORMULA_RULES or stem in NOTES):
+            role = "ctx-sort"
         if printed and token in {"S", "T"}:
             role = "variables"
         label = escape(token)
