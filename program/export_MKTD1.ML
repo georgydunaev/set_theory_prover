@@ -24,7 +24,7 @@ val _ =
                 | _ => ()) handle _ => ())
         | _ => ()) entry_registry;
 
-(* [WHY] 3.75 stm_semantic_completeness_of_full_theory (semantic completeness) and 3.76 stm_negation_completeness_of_full_theory (negation completeness) of F are metatheorems
+(* [WHY] 3.76 stm_semantic_completeness_of_full_theory (semantic completeness) and 3.77 stm_negation_completeness_of_full_theory (negation completeness) of F are metatheorems
    that hold by the definition of F as the theory of the intended model (FACTBOOK section 2);
    they are not kernel rules, and this export prints no "verified" claim about them. *)
 

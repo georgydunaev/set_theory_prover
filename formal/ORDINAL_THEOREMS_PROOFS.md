@@ -88,7 +88,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 - **Statement:** $\vdash \forall \alpha : \mathrm{Class}.\;\bigl(\operatorname{Trans}(\alpha) \implies \operatorname{Trans}(\alpha \cup \{\alpha\})\bigr)$.
 - **Proof:**
   1. Let $\alpha : \mathrm{Class}$ satisfy $\operatorname{Trans}(\alpha)$, and let $y \in \alpha \cup \{\alpha\}$.
-  2. By binary union (`def_binary_union`, `3.55`), $y \in \alpha \lor y \in \{\alpha\}$.
+  2. By binary union (`def_binary_union`, `3.54`), $y \in \alpha \lor y \in \{\alpha\}$.
   3. Case 1 ($y \in \alpha$): Since $\operatorname{Trans}(\alpha)$, $y \subseteq \alpha \subseteq \alpha \cup \{\alpha\}$.
   4. Case 2 ($y \in \{\alpha\}$): By singleton elimination (`def_singleton_set`, `3.50`), $y = \alpha \subseteq \alpha \cup \{\alpha\}$.
   5. In both cases $y \subseteq \alpha \cup \{\alpha\}$, so $\operatorname{Trans}(\alpha \cup \{\alpha\})$. $\blacksquare$

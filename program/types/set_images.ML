@@ -410,5 +410,12 @@ val thm_set_image = DefGen.verify "thm_set_image" imageSet;
 val thm_set_restriction = DefGen.verify "thm_set_restriction" restrictionSet;
 val thm_set_domain = DefGen.verify "thm_set_domain" domainSet;
 val thm_dependent_type_sizes = DefGen.verify "thm_dependent_type_sizes" typeSizes;
-val thm_operation_lambda = DefGen.verify "thm_operation_lambda" operationLambda;
+(* [WHY] Operator 2026-12-10: beta stated with FamEq (def_family_equality) *)
+val thm_operation_lambda =
+  DefGen.verify "thm_operation_lambda"
+    (EqSubst.fold_into
+       (Fa vx (Impl (In (EVar vx) (dom (EVar vB)))
+                    (Eq (app (EVar vf) (EVar vx)) (app (EVar vT) (EVar vx)))),
+        fmFamEq (EVar vf, EVar vT, dom (EVar vB)))
+       operationLambda);
 end;

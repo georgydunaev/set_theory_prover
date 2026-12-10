@@ -42,15 +42,15 @@ struct
     fun fin (a, b) = EInject (HP (TpIn (a, b)))
     val vz_lower = zero_name "z"
 
-    (* 1.15 def_iff states (a <-> b) <-> ((a -> b) /\ (b -> a)); the kernel rule IffDef gives
-       the two implications of that equivalence, so the entry is derived from IffDef twice. *)
+    (* thm_iff_conjunction states (a <-> b) <-> ((a -> b) /\ (b -> a)). iff_elim2 and iff_elim1
+       (newchecker/09_entries.ML, from the axioms IffFwd, IffBwd, IffIntro) give the two
+       implications, and IffIntro joins them (operator 2026-12-10; formerly the rule IffDef). *)
     fun iff_def_derived () : Thm =
       let
+        val I = fiff (A, B)
         val R = fand (fimp (A, B), fimp (B, A))
-        val I = Thm.IffDef A B
-        val J = Thm.IffDef (fiff (A, B)) R
       in
-        SeqKit.mp (SeqKit.andE1 J) (SeqKit.andI (SeqKit.andE2 I) (SeqKit.andE1 I))
+        SeqKit.mp (SeqKit.mp (Thm.IffIntro I R) (iff_elim2 A B)) (iff_elim1 A B)
       end
 
     (* Extensionality, forall X Y ((forall z (z in X <-> z in Y)) -> X = Y): the kernel has no
@@ -165,7 +165,10 @@ struct
         | "axm_prop_ex_falso"        => SOME (Thm.A11 c0 A)
         | "axm_prop_excluded_middle" => SOME (Thm.A12 c0 A)
         | "axm_prop_verum"          => SOME (Thm.A13 c0)
-        | "def_iff"                => SOME (iff_def_derived ())
+        | "axm_prop_iff_forward"   => SOME (Thm.IffFwd A B)
+        | "axm_prop_iff_backward"  => SOME (Thm.IffBwd A B)
+        | "axm_prop_iff_intro"     => SOME (Thm.IffIntro A B)
+        | "thm_iff_conjunction"    => SOME (iff_def_derived ())
         | "axm_discourse_non_empty"  => SOME (Thm.A0 vK)
         | "axm_left_in_sound"        => SOME (Thm.LeftInSoundAx (lv vX) (lv vY) (lv vz_lower))
         | "axm_right_in_sound"       => SOME (Thm.RightInSoundAx (lv vX) (lv vY) (lv vW))
@@ -391,7 +394,8 @@ struct
         ["axm_prop_weakening", "axm_prop_frege", "axm_prop_conj_left", "axm_prop_conj_right",
          "axm_prop_conj_intro", "axm_prop_disj_left", "axm_prop_disj_right", "axm_prop_disj_elim",
          "axm_prop_neg_elim", "axm_prop_neg_intro", "axm_prop_ex_falso", "axm_prop_excluded_middle",
-         "axm_prop_verum", "def_iff", "axm_discourse_non_empty", "axm_left_in_sound", "axm_right_in_sound",
+         "axm_prop_verum", "axm_prop_iff_forward", "axm_prop_iff_backward", "axm_prop_iff_intro",
+         "thm_iff_conjunction", "axm_discourse_non_empty", "axm_left_in_sound", "axm_right_in_sound",
          "thm_extensionality", "axm_heredity", "axm_exponent", "axm_regularity", "axm_size_limitation",
          "axm_omega_is_set", "axm_tarski_universes",
          "rul_modus_ponens", "rul_forall_instantiation", "rul_exists_instantiation",

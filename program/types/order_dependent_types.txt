@@ -31,6 +31,7 @@ def_class_universe
 thm_universal_class_is_class_universe
 axm_tarski_universes
 thm_transitive_class_induction
+def_successor
 def_limit_ordinal
 def_indexed_union_closed
 def_von_neumann_stage_laws

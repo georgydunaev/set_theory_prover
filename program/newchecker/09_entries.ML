@@ -509,15 +509,21 @@ else
   ();
 
 (**
-later
 |- ((phi --> psi)/\(psi --> phi)) --> (phi <-> psi)
+[WHY] Operator 2026-12-10: derived from the axiom IffIntro (implication only), not from IffDef:
+from the hypothesis C = (phi --> psi) /\ (psi --> phi), its two halves and IffIntro give
+phi <-> psi; the deduction rule discharges C.
 **)
 fun iff_elim1
   (phi:Truth.Expression)
   (psi:Truth.Expression)
-  : Thm = (
-  and_elim1_I (IffDef phi psi)
-);
+  : Thm =
+  let
+    val h = Ident Fau ((phi --> psi) /\ (psi --> phi))
+    val intro = Weak (ctx_of h) (IffIntro phi psi)
+  in
+    ImplR (MP (and_elim2_I h) (MP (and_elim1_I h) intro))
+  end;
 
 
 if show_tests then
@@ -538,7 +544,15 @@ else
 (*
 *)
 
-fun iff_elim2 (phi:Truth.Expression)(psi:Truth.Expression) : Thm = and_elim2_I (IffDef phi psi);
+(* [WHY] Operator 2026-12-10: derived from the axioms IffFwd and IffBwd (implication only): from
+   the hypothesis phi <-> psi both implications follow, and their conjunction is discharged. *)
+fun iff_elim2 (phi:Truth.Expression)(psi:Truth.Expression) : Thm =
+  let
+    val h = Ident Fau (phi <-> psi)
+    fun from ax = MP h (Weak (ctx_of h) ax)
+  in
+    ImplR (AndR (from (IffFwd phi psi)) (from (IffBwd phi psi)))
+  end;
 
 if show_tests then
   let

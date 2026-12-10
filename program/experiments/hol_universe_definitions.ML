@@ -5,7 +5,7 @@
 (* HOLDefinitions :> HOL_DEFINITIONS                                          *)
 (*                                                                            *)
 (* Extends HOLDefinitions.standard_store with the 1-level-deep universe       *)
-(* definitions required by 3.70 def_class_universe:                      *)
+(* definitions required by 3.71 def_class_universe:                      *)
 (*   - Pow(K) = {x:Class | (x <= K)}                                          *)
 (*   - UPair(A, B) = {x:Class | (x = A) \/ (x = B)}                           *)
 (*   - Hereditary(A) <-> forall(B:Class), ((B in A) -> forall(X:Class), ((X <= B) -> (X in A))) *)
@@ -39,7 +39,7 @@ struct
   val s_sub = g_subset_of_or_equal_to
   val s_omega = g_greek_small_omega
 
-  (* 1. 3.103 def_power_class: Pow(K) = {x:Class | (x <= K)} *)
+  (* 1. 3.105 def_power_class: Pow(K) = {x:Class | (x <= K)} *)
   val (u_store_1, def_pow) =
     new_term_definition standard_store {
       name = "Pow",
@@ -125,7 +125,7 @@ struct
       description = "3.49 def_tight_class: Tight class predicate: Tight(U) <-> forall(B:Class), ((B <= U) -> (CardLess(B, U) <-> (B in U)))"
     }
 
-  (* 8. 3.70 def_class_universe:
+  (* 8. 3.71 def_class_universe:
         class-universe(U) <-> (((omega in U) /\ (((Tr(U) /\ Hereditary(U)) /\ (Powerful(U) /\ Tight(U))))) /\ Pairful(U)) *)
   val (u_store_8, def_class_universe) =
     new_pred_definition u_store_7 {
@@ -148,7 +148,7 @@ struct
               ),
               mk_pred_formula u_store_7 "Pairful" [PVar "U"]
             ),
-      description = "3.70 def_class_universe: Grothendieck Universe class predicate: class-universe(U) <-> (((omega in U) /\\ (((Tr(U) /\\ Hereditary(U)) /\\ (Powerful(U) /\\ Tight(U))))) /\\ Pairful(U))"
+      description = "3.71 def_class_universe: Grothendieck Universe class predicate: class-universe(U) <-> (((omega in U) /\\ (((Tr(U) /\\ Hereditary(U)) /\\ (Powerful(U) /\\ Tight(U))))) /\\ Pairful(U))"
     }
 
   val (universe_store, def_universe) =

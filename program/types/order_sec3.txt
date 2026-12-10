@@ -49,11 +49,12 @@ def_pairful_class
 def_tight_class
 def_singleton_set
 def_unordered_pair
-def_natural_number_models
 def_class_lists
 def_kuratowski_pair
 def_binary_union
+def_successor
 def_binary_intersection
+def_natural_number_models
 def_inductive_class
 def_omega
 axm_omega_is_set
@@ -80,6 +81,7 @@ thm_dunaev_first_projection
 thm_dunaev_second_projection
 def_limit_ordinal
 def_indexed_union_closed
+def_maps_into
 def_von_neumann_stage_laws
 def_von_neumann_stage_graph
 def_set_rank_laws
@@ -110,6 +112,9 @@ def_dependent_sum
 thm_dependent_sum_pairs
 thm_dependent_sum_projections
 thm_evaluation_at_unique_pair
+def_total_on
+def_single_valued
+def_family_equality
 def_dependent_product
 thm_dependent_product_application
 thm_dependent_product_lambda

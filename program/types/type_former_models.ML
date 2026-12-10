@@ -13,16 +13,16 @@
   index entry formula at load time.
 
   Definitions (all conservative, KernelDefinitions; no axiom, no allowlist entry):
-    pr1(L)   = { a | {{{{a}}}, {0}}    in L }   first projection of a Dunaev pair (3.79 thm_dunaev_first_projection form)
-    pr2(L)   = { b | {{{{b}}}, {0,{0}}} in L }  second projection (3.80 thm_dunaev_second_projection form)
-               [WHY] the symbols pr1/pr2 were used (3.93 def_domain_restriction Restrict) but had no definition;
-               this gives them the meaning the display and 3.79 thm_dunaev_first_projection/3.78 already describe.
+    pr1(L)   = { a | {{{{a}}}, {0}}    in L }   first projection of a Dunaev pair (3.80 thm_dunaev_first_projection form)
+    pr2(L)   = { b | {{{{b}}}, {0,{0}}} in L }  second projection (3.81 thm_dunaev_second_projection form)
+               [WHY] the symbols pr1/pr2 were used (3.95 def_domain_restriction Restrict) but had no definition;
+               this gives them the meaning the display and 3.80 thm_dunaev_first_projection/3.78 already describe.
     Sigma(B) = { s | exists a b. s = (a, b) /\ a in Dom(B) /\ b in B(a) }
     Pi(B)    = { f | f function /\ Dom(f) = Dom(B) /\ every element of f is a pair
                      /\ forall x. x in Dom(B) -> f(x) in B(x) }
     WClosed(B, X) <-> forall a f. (a in Dom(B) /\ f function /\ Dom(f) = B(a)
                                     /\ forall b. b in B(a) -> f(b) in X) -> (a, f) in X
-    WType(B)     = { w | forall X. WClosed(B, X) -> w in X }     (least WClosed class; like 3.58 def_omega omega)
+    WType(B)     = { w | forall X. WClosed(B, X) -> w in X }     (least WClosed class; like 3.59 def_omega omega)
 
   Set-image bounds, dependent sum/product sethood and abstraction for a set domain are in
   set_images.ML. W recursion with its computation rule still needs founded class recursion.
@@ -262,7 +262,7 @@ in
     end
   val thm_pure_graph_rejects_nonpair = DefGen.verify "lem_pure_graph_rejects_nonpair" thm_pure_graph_rejects_nonpair  (* #8221: named where defined, so later uses cite it *)
 
-  (* |- forall A B. pr1((A, B)) = A  /\  pr2((A, B)) = B      (from 3.79 thm_dunaev_first_projection, 3.80 thm_dunaev_second_projection) *)
+  (* |- forall A B. pr1((A, B)) = A  /\  pr2((A, B)) = B      (from 3.80 thm_dunaev_first_projection, 3.81 thm_dunaev_second_projection) *)
   val thm_projections_of_pair : Thm =
     let
       val A = EVar vA
@@ -465,18 +465,46 @@ in
   fun single_valued f x y z =
     Fa x (Fa y (Fa z (Impl (And (In (pr (EVar x, EVar y)) f) (In (pr (EVar x, EVar z)) f))
                            (Eq (EVar y) (EVar z)))))
+  (* [WHY] Operator 2026-12-10: "f has a value at every x in A" and "f has at most one value at
+     each x" were written out in Pi(B) and Arrow(A, X); they are defined once here. Proofs read
+     the expanded bodies (EqSubst.expand_on_unfold), with the bound names x, y, z used below. *)
+  fun totalOnP (f, A) = EInject (HP (TpSymbol ("TotalOn", false, [lo f, lo A])))
+  fun singleValuedP f = EInject (HP (TpSymbol ("SingleValued", false, [lo f])))
+  val def_total_on_cert : KernelDefinitions.def_cert =
+    KernelDefinitions.new_pred_definition {
+      name = "def_total_on",
+      params = [LVariable_id vf, LVariable_id vA],
+      extra_bound = [LVariable_id vx, LVariable_id vy],
+      lhs = fn [f, A] => totalOnP (f, A) | _ => err "def_total_on: arity",
+      rhs = fn [f, A] => (fn [LVariable_id x, LVariable_id y] => total_on A f x y
+                           | _ => err "def_total_on: bound")
+             | _ => err "def_total_on: params"
+    }
+  val def_single_valued_cert : KernelDefinitions.def_cert =
+    KernelDefinitions.new_pred_definition {
+      name = "def_single_valued",
+      params = [LVariable_id vf],
+      extra_bound = [LVariable_id vx, LVariable_id vy, LVariable_id vz],
+      lhs = fn [f] => singleValuedP f | _ => err "def_single_valued: arity",
+      rhs = fn [f] => (fn [LVariable_id x, LVariable_id y, LVariable_id z] => single_valued f x y z
+                        | _ => err "def_single_valued: bound")
+             | _ => err "def_single_valued: params"
+    }
+  val _ = List.app EqSubst.register_abbreviation [def_total_on_cert, def_single_valued_cert]
+
   val def_pi_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
       name = "def_dependent_product",
       params = [LVariable_id vB],
-      extra_bound = [LVariable_id vf, LVariable_id vx, LVariable_id vy, LVariable_id vz],
+      extra_bound = [LVariable_id vf],
       lhs = fn [B] => CPi B | _ => err "def_dependent_product: arity",
-      rhs = fn [B] => (fn [LVariable_id f, LVariable_id x, LVariable_id y, LVariable_id z] =>
+      rhs = fn [B] => (fn [LVariable_id f] =>
                          kap f (And (Sub (EVar f) (CSigma B))
-                                    (And (total_on (dom B) (EVar f) x y) (single_valued (EVar f) x y z)))
+                                    (And (totalOnP (EVar f, dom B)) (singleValuedP (EVar f))))
                         | _ => err "def_dependent_product: bound")
              | _ => err "def_dependent_product: params"
     }
+  val _ = EqSubst.expand_on_unfold def_pi_cert
 
   (* gl |- (x, b) in f,  gl |- b set,  gl |- single_valued f  ==>  gl |- f(x) = b *)
   fun eval_by_sv th_xb th_bset th_sv =
@@ -867,6 +895,11 @@ in
     in
       allI vF (allI vG (impI (impI (impI (impI th)))))
     end
+  (* [WHY] Operator 2026-12-10: stated with FamEq(F, G, Dom(F)) (def_family_equality) *)
+  val thm_family_ext =
+    let val F = EVar vF and G = EVar vG and x = EVar vx
+    in EqSubst.fold_into (Fa vx (Impl (In x (dom F)) (Eq (app (F, x)) (app (G, x)))),
+                          fmFamEq (F, G, dom F)) thm_family_ext end
   val thm_family_ext = DefGen.verify "lem_family_ext" thm_family_ext  (* #8221: named where defined, so later uses cite it *)
 
   (* Family extensionality turns pointwise uniqueness into equality of the two
@@ -888,7 +921,8 @@ in
       fun family T cf = andE1 (fwd (unf def_class_function_cert [T]) (hyp gl cf))
       val ext = use (use (allE thm_family_ext [F,H]) (family F cfF)) (family H cfH)
       val sameDom = eqTrans (hyp gl domF) (eqSym (hyp gl domH))
-      val same = use (use ext sameDom) (allI vx (impI equalAt))
+      val same = use (use ext sameDom)
+                     (bwd (unf def_family_equality_cert [F, H, dom F]) (allI vx (impI equalAt)))
     in allI vG (allI vF (allI vH (impI (impI (impI (impI (impI same))))))) end
   val thm_recursion_graph_unique = DefGen.verify "lem_recursion_graph_unique" thm_recursion_graph_unique  (* #8221: named where defined, so later uses cite it *)
 
@@ -1026,6 +1060,12 @@ in
     in
       allI vB (allI vt (impI (andI th_LPi th_beta)))
     end
+  (* [WHY] Operator 2026-12-10: beta stated with FamEq (def_family_equality) *)
+  val thm_pi_lambda =
+    let val B = EVar vB and t = EVar vt and x = EVar vx
+        val L = EInject (CHBinInter (t, CSigma B))
+    in EqSubst.fold_into (Fa vx (Impl (In x (dom B)) (Eq (app (L, x)) (app (t, x)))),
+                          fmFamEq (L, t, dom B)) thm_pi_lambda end
   val thm_pi_lambda = DefGen.verify "lem_pi_lambda" thm_pi_lambda  (* #8221: named where defined, so later uses cite it *)
 
   (* eta / extensionality:
@@ -1082,6 +1122,11 @@ in
     in
       allI vB (allI vf (allI vg (impI (eqI th_fg th_gf))))
     end
+  (* [WHY] Operator 2026-12-10: pointwise agreement stated with FamEq (def_family_equality) *)
+  val thm_pi_ext =
+    let val B = EVar vB and f = EVar vf and g = EVar vg and x = EVar vx
+    in EqSubst.fold_into (Fa vx (Impl (In x (dom B)) (Eq (app (f, x)) (app (g, x)))),
+                          fmFamEq (f, g, dom B)) thm_pi_ext end
   val thm_pi_ext = DefGen.verify "lem_pi_ext" thm_pi_ext  (* #8221: named where defined, so later uses cite it *)
 
   (* ================= Arrow (set functions A -> X) ================= *)
@@ -1090,18 +1135,17 @@ in
     KernelDefinitions.new_class_definition {
       name = "def_function_space",
       params = [LVariable_id vA, LVariable_id vX],
-      extra_bound = [LVariable_id vf, LVariable_id vz, LVariable_id vu, LVariable_id vv,
-                     LVariable_id vx, LVariable_id vy, LVariable_id vw],
+      extra_bound = [LVariable_id vf, LVariable_id vz, LVariable_id vu, LVariable_id vv],
       lhs = fn [A, X] => arrowT (A, X) | _ => err "def_function_space: arity",
-      rhs = fn [A, X] => (fn [LVariable_id f, LVariable_id z, LVariable_id u, LVariable_id v,
-                              LVariable_id x, LVariable_id y, LVariable_id w] =>
+      rhs = fn [A, X] => (fn [LVariable_id f, LVariable_id z, LVariable_id u, LVariable_id v] =>
                 kap f (And (Fa z (Impl (In (EVar z) (EVar f))
                                        (Ex u (Ex v (And (Eq (EVar z) (pr (EVar u, EVar v)))
                                                         (And (In (EVar u) A) (In (EVar v) X)))))))
-                           (And (total_on A (EVar f) x y) (single_valued (EVar f) x y w)))
+                           (And (totalOnP (EVar f, A)) (singleValuedP (EVar f))))
               | _ => err "def_function_space: bound")
              | _ => err "def_function_space: params"
     }
+  val _ = EqSubst.expand_on_unfold def_arrow_cert
 
   (* gl |- X c= Y,  gl |- f in Arrow(A, X)  ==>  gl |- f in Arrow(A, Y) *)
   fun arrow_mono th_XY th_f =
@@ -1390,6 +1434,8 @@ fun dependent_sum_def_entry_fm () = KernelDefinitions.def_formula TypeFormerMode
 val dependent_sum_pairs_thm_entry_fm = thm_to_entry_fm thm_sigma_pair;
 val dependent_sum_projections_thm_entry_fm = thm_to_entry_fm thm_sigma_proj;
 val evaluation_at_unique_pair_thm_entry_fm = thm_to_entry_fm thm_eval_unique_pair;
+fun total_on_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_total_on_cert;
+fun single_valued_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_single_valued_cert;
 fun dependent_product_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_pi_cert;
 val dependent_product_application_thm_entry_fm = thm_to_entry_fm thm_pi_app;
 val dependent_product_lambda_thm_entry_fm = thm_to_entry_fm thm_pi_lambda;

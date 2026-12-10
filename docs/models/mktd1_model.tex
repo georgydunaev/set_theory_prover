@@ -234,7 +234,13 @@ Here $A_o$ is the type of the object $o$. Further: the propositional sequent rul
 $\proofctor{NegL}/\proofctor{NegR}$, $\proofctor{ExisL}$, $\proofctor{MP}$), the structural rules $\proofctor{Weak}$ and
 $\modellink{proofs/rule_in_context.html}{\mathsf{InCtx}}$ (add a list of hypotheses in front or at the end), and the logical axioms:
 $\proofaxiom{1}$--$\proofaxiom{13}$ (a Hilbert basis of classical propositional logic, $\proofaxiom{12}$ excluded middle,
-$\proofaxiom{13}=\top$) and $\proofaxiom{0}$, the domain of classes is not empty.
+$\proofaxiom{13}=\top$), the three biconditional axioms, which use implication only,
+$\proofctor{IffFwd}$: $(\varphi\leftrightarrow\psi)\to(\varphi\to\psi)$, $\proofctor{IffBwd}$:
+$(\varphi\leftrightarrow\psi)\to(\psi\to\varphi)$, $\proofctor{IffIntro}$:
+$(\varphi\to\psi)\to((\psi\to\varphi)\to(\varphi\leftrightarrow\psi))$, from which the library proves
+\indexentry{thm_iff_conjunction}, $(\varphi\leftrightarrow\psi)\leftrightarrow((\varphi\to\psi)\wedge(\psi\to\varphi))$
+(until 2026-12-10 the definition rule $\proofctor{IffDef}$, which stays in the kernel and no proof uses),
+and $\proofaxiom{0}$, the domain of classes is not empty.
 
 \subsection{Axioms of the base theory $\T$}\label{sec:axioms}
 The following axioms hold in $\T$ (and therefore in $\F$, Section~\ref{sec:reflection}). The
@@ -701,7 +707,7 @@ $|V_\kappa|=\kappa$. One line per row of the table of Section~\ref{sec:axioms}:
 \item \emph{Conditional} ($\proofctor{IfDef}$): the conditional denotes the value of $A$ if $\varphi$
  is true and of $B$ otherwise, and so does $c(\varphi,A,B)$, by the lemma of
  Section~\ref{sec:axioms}, whose proof uses only comprehension and extensionality.
-\item \emph{Logical axioms}: $\proofaxiom{1}$--$\proofaxiom{13}$ are propositional tautologies, true under the
+\item \emph{Logical axioms}: $\proofaxiom{1}$--$\proofaxiom{13}$, $\proofctor{IffFwd}$, $\proofctor{IffBwd}$ and $\proofctor{IffIntro}$ are propositional tautologies, true under the
  two-valued reading; $\proofaxiom{0}$ holds because $\mathcal P(V_\kappa)$ is not empty.
 \end{itemize}
 No row needs a further hypothesis. Limitation of size and the universe rows use that $\kappa$
@@ -770,7 +776,7 @@ $\varphi\to\psi$.
 $\proofctor{Or1R}/\proofctor{Or2R}$, $\proofctor{OrL}$, $\proofctor{NegL}/\proofctor{NegR}$: each is the truth table of its
 connective applied pointwise in $\rho$; $\proofctor{NegR}$ uses that $\bot$ is false under every
 $\rho$.
-\item $\proofaxiom{1}$--$\proofaxiom{11}$, $\proofaxiom{13}$: tautologies, valid under every $\rho$; $\proofaxiom{12}$ (excluded middle)
+\item $\proofaxiom{1}$--$\proofaxiom{11}$, $\proofaxiom{13}$, $\proofctor{IffFwd}$, $\proofctor{IffBwd}$, $\proofctor{IffIntro}$: tautologies, valid under every $\rho$; $\proofaxiom{12}$ (excluded middle)
 because $\sem{\cdot}_\rho$ is two-valued. $\proofaxiom{0}$: $\sem{\Class}$ is not empty.
 \item $\proofctor{ForaL}$, $\proofctor{ExisR}$: by the substitution lemma
 $\sem{\varphi[o/x]}_\rho=\sem{\varphi}_{\rho[x:=\sem{o}_\rho]}$, and by the typing lemma

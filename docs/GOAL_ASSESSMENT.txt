@@ -13,7 +13,7 @@ gate and source-matched export at prover 20c8554. Its checker accepted seven
 of ten proposed library targets (foundations 705c798, PROJECT.dev.md). Three
 specific mathematical obligations block R10:
 
-  * Universal class: the proof at 3.71 thm_universal_class_is_class_universe uses CardLessOrderAx outside the profile.
+  * Universal class: the proof at 3.72 thm_universal_class_is_class_universe uses CardLessOrderAx outside the profile.
   * Transfinite recursion: uniqueness and the empty approximation are proved.
     Existence of a coherent solution on all ordinals remains open.
   * Set universes: the rank and stage premises for the claimed characterization
@@ -90,9 +90,9 @@ Goal 6 — Honest generated reporting: PARTIAL.
 Goal 7 — Required class-theory library: PARTIAL.
   Present: checked core results including union derived using Tarski's axiom.
   The book now checks its proposed manifest with python3 check_core_library.py.
-  Entry 3.126 thm_unordered_set_pair supplies the combined unordered-set-pair theorem. The remaining
+  Entry 3.131 thm_unordered_set_pair supplies the combined unordered-set-pair theorem. The remaining
   mathematical obligations cover the universal class, global recursion and set
-  universes. Entries 3.127 thm_class_function_agreement–3.129 thm_recursion_graph_unique settle graph agreement, coherence and uniqueness.
+  universes. Entries 3.132 thm_class_function_agreement–3.134 thm_recursion_graph_unique settle graph agreement, coherence and uniqueness.
   The proposed targets and their dependency bounds await independent review.
   R10. Ticket: release-acceptance-manifest links existing mathematical tasks.
   This review neither re-proves nor independently signs off the entire library.

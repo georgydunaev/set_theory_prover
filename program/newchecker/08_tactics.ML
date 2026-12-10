@@ -677,8 +677,8 @@ datatype SideCond =
 ;
 
 fun transfer_condition reference =
-  "The supplied proof uses neither " ^ reference ("rul_omnis", "Omnis (3.105)") ^
-  " nor " ^ reference ("rul_soundness_of_full_theory", "Credo (3.74)") ^
+  "The supplied proof uses neither " ^ reference ("rul_omnis", "Omnis (3.107)") ^
+  " nor " ^ reference ("rul_soundness_of_full_theory", "Credo (3.75)") ^
   " and cites no unchecked postulate at any step.";
 
 fun sideconbrackets s = (Colorise (ref Color_Off) s);

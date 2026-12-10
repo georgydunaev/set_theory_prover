@@ -4,7 +4,7 @@
 `program/types/universe_definitions.ML` registers the conservative definitions that no kernel axiom depends on (the predefined ones, e.g. `def_omega`, `def_cardinality`, `def_class_universe`, live in `newchecker/06_definitions.ML`, TKT-8105) (`KernelDefinitions.def_cert` / `PKernelDef_prf`) and proves the core class, ordinal, Grothendieck-Tarski universe, transfinite recursion, and reduced object-level substitution theorems in `MKTD1-system`. Every theorem in `all_universe_v_kappa_theorems`, `all_transfinite_recursion_theorems`, and Section 13 is verified at load time by both `Thm.checkPipeline` and `Thm.slow_check`.
 
 ## 2. Section index (search for the names; line numbers drift)
-- 3.67 `thm_omega_cardinal` (Card(ω), with the finite pigeonhole principle and the identity on ω) is
+- 3.68 `thm_omega_cardinal` (Card(ω), with the finite pigeonhole principle and the identity on ω) is
   proved in the separate file `program/types/omega_cardinal.ML` (header comment there), loaded
   by `types/foundations.ML` after `types/let_subst.ML`.
 - Entry-formula accessors (`*_def_fm`) for the definitions predefined by the kernel
@@ -32,7 +32,7 @@
   - Certificate: `def_reduced_var_subst_cert` (`def_reduced_var_subst`: `SubstVar(t, x, v) = { u : Class | ((v = x /\ u in t) \/ (~(v = x) /\ u in v)) }`).
   - Theorems: `thm_def_reduced_var_subst`, `thm_reduced_var_subst_hit`, `thm_reduced_var_subst_miss`, `thm_reduced_var_subst_laws`, `thm_reduced_var_subst_idempotent_self`, `thm_reduced_var_subst_chain_same_var`, `thm_injective_class_function_to_family`, `thm_unary_inter_subclass_bininter`.
 - **Section 14 — Genuine Kernel Proofs for Section 3 Ordinal, Induction, Transitive Class Induction, and $\Pi$-Model Theorems**:
-  - Theorems: `thm_3_39_pi_predicate_model` (`3.41 thm_pi_predicate_model`), `thm_3_59_omega_inductive` (`3.61 thm_omega_inductive`), `thm_3_61_omega_transitive` (`3.63 thm_omega_transitive`), `thm_3_62_omega_ordinal` (`3.64 thm_omega_ordinal`), `thm_3_63_omega_in_on` (`3.65 thm_omega_in_ordinals`), `thm_3_71_transitive_class_induction` (`3.73 thm_transitive_class_induction` via `EpsIndAx`).
+  - Theorems: `thm_3_39_pi_predicate_model` (`3.41 thm_pi_predicate_model`), `thm_3_59_omega_inductive` (`3.62 thm_omega_inductive`), `thm_3_61_omega_transitive` (`3.64 thm_omega_transitive`), `thm_3_62_omega_ordinal` (`3.65 thm_omega_ordinal`), `thm_3_63_omega_in_on` (`3.66 thm_omega_in_ordinals`), `thm_3_71_transitive_class_induction` (`3.74 thm_transitive_class_induction` via `EpsIndAx`).
 
 ## 3. Critical Kernel Proof-Engineering Rules (Avoid `excErr`)
 1. **`ComprAx` Bound Variable Rule**:

@@ -346,6 +346,24 @@ IffDef  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
+  Library: none
+IffFwd  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: entry_proofs.ML
+IffBwd  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
+  Library: entry_proofs.ML
+IffIntro  [core]
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   none yet
   Library: entry_proofs.ML
 BinderDef  [core]
   Lean:    none yet
@@ -390,7 +408,7 @@ UnionSetAx  [core]
   Tests:   slices z
   Library: union_from_tarski.ML
 
-Rows: 62; with Lean 25, Recheck 3, Self 0, Tests 37, Library 55.
+Rows: 65; with Lean 25, Recheck 3, Self 0, Tests 37, Library 57.
 
 MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================

@@ -11,5 +11,8 @@ axm_prop_neg_intro
 axm_prop_ex_falso
 axm_prop_excluded_middle
 axm_prop_verum
+axm_prop_iff_forward
+axm_prop_iff_backward
+axm_prop_iff_intro
 rul_modus_ponens
-def_iff
+thm_iff_conjunction

@@ -643,6 +643,9 @@ fun PowSetAx_prf K      = Prf_id (PPowSetAx_prf (K)     );
 
 fun  EqDef_prf x y   = Prf_id (PKernelDef_prf ("def_class_eq", [x, y]));
 fun IffDef_prf A B   = Prf_id (PIffDef_prf (A,B));
+fun IffFwd_prf A B = Prf_id (PIffFwd_prf (A,B));
+fun IffBwd_prf A B = Prf_id (PIffBwd_prf (A,B));
+fun IffIntro_prf A B = Prf_id (PIffIntro_prf (A,B));
 fun SubDef_prf A B x = Prf_id (PKernelDef_prf ("def_subclass", [A, B, x]));
 fun SetDef_prf B x   = Prf_id (PKernelDef_prf ("def_is_set", [B, x]));
 fun PowClassDef_prf K x = Prf_id (PKernelDef_prf ("def_power_class", [K, x]));

@@ -152,12 +152,39 @@ fun MP_rul_entry () : Entry =
   field_cmd         = Unit_id
 };
 
+fun iff_fwd_axm_entry () : Entry =
+{
+  field_title       = "Biconditional elimination, forward",
+  field_yty         = YAxm,
+  field_data        = DFm (iff_fwd_fm),
+  field_opt_comment = SOME ("With axm_prop_iff_backward and axm_prop_iff_intro it governs the biconditional using implication only (kernel axiom IffFwd, operator 2026-12-10)."),
+  field_cmd         = Unit_id
+};
+
+fun iff_bwd_axm_entry () : Entry =
+{
+  field_title       = "Biconditional elimination, backward",
+  field_yty         = YAxm,
+  field_data        = DFm (iff_bwd_fm),
+  field_opt_comment = SOME ("Kernel axiom IffBwd: from a biconditional, its right side implies its left side."),
+  field_cmd         = Unit_id
+};
+
+fun iff_intro_axm_entry () : Entry =
+{
+  field_title       = "Biconditional introduction",
+  field_yty         = YAxm,
+  field_data        = DFm (iff_intro_fm),
+  field_opt_comment = SOME ("Kernel axiom IffIntro: two implications in opposite directions give the biconditional."),
+  field_cmd         = Unit_id
+};
+
 fun iff_def_entry () : Entry =
 {
-  field_title       = "Logical bi-implication (equivalence) connective",
-  field_yty         = YDef,
+  field_title       = "Biconditional as a conjunction of implications",
+  field_yty         = YThm,
   field_data        = DFm (iff_def_fm),
-  field_opt_comment = SOME ("Conservative propositional definition (def_iff, PIffDef_prf in 05_rules.ML): defines logical bi-implication (" ^ g_math_left_white_square_bracket ^ g_math_bold_small_alpha ^ g_math_right_white_square_bracket ^ " " ^ g_long_left_right_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_beta ^ g_math_right_white_square_bracket ^ ") as the conjunction of mutual implications ((" ^ g_math_left_white_square_bracket ^ g_math_bold_small_alpha ^ g_math_right_white_square_bracket ^ " " ^ g_long_rightwards_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_beta ^ g_math_right_white_square_bracket ^ ") " ^ g_logical_and ^ " (" ^ g_math_left_white_square_bracket ^ g_math_bold_small_beta ^ g_math_right_white_square_bracket ^ " " ^ g_long_rightwards_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_alpha ^ g_math_right_white_square_bracket ^ "))."),
+  field_opt_comment = SOME ("Proved from axm_prop_iff_forward, axm_prop_iff_backward and axm_prop_iff_intro (until 2026-12-10 it was the definition def_iff, kernel rule IffDef, which no proof uses now): the biconditional (" ^ g_math_left_white_square_bracket ^ g_math_bold_small_alpha ^ g_math_right_white_square_bracket ^ " " ^ g_long_left_right_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_beta ^ g_math_right_white_square_bracket ^ ") is equivalent to the conjunction of mutual implications ((" ^ g_math_left_white_square_bracket ^ g_math_bold_small_alpha ^ g_math_right_white_square_bracket ^ " " ^ g_long_rightwards_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_beta ^ g_math_right_white_square_bracket ^ ") " ^ g_logical_and ^ " (" ^ g_math_left_white_square_bracket ^ g_math_bold_small_beta ^ g_math_right_white_square_bracket ^ " " ^ g_long_rightwards_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_alpha ^ g_math_right_white_square_bracket ^ "))."),
   field_cmd         = Unit_id
 };
 
@@ -391,7 +418,7 @@ fun exponent_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (exponent_axm_fm),
-  field_opt_comment = SOME (("The power class " ^ g_math_script_cap_p ^ "(A) is defined in 3.103 def_power_class.")),
+  field_opt_comment = SOME (("The power class " ^ g_math_script_cap_p ^ "(A) is defined in 3.105 def_power_class.")),
   field_cmd         = Unit_id
 };
 
@@ -753,7 +780,7 @@ fun sigma_model_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (sigma_model_def_entry_fm),
-  field_opt_comment = SOME (("(" ^ g_rightwards_arrow ^ ") x and y are sets, so (x, y) is a set and lies in the comprehension class with a := x, b := y. (" ^ g_leftwards_arrow ^ ") Comprehension gives (x, y) = (a, b), and injectivity of the Dunaev pair (3.79 thm_dunaev_first_projection, 3.80 thm_dunaev_second_projection) gives x = a and y = b.")),
+  field_opt_comment = SOME (("(" ^ g_rightwards_arrow ^ ") x and y are sets, so (x, y) is a set and lies in the comprehension class with a := x, b := y. (" ^ g_leftwards_arrow ^ ") Comprehension gives (x, y) = (a, b), and injectivity of the Dunaev pair (3.80 thm_dunaev_first_projection, 3.81 thm_dunaev_second_projection) gives x = a and y = b.")),
   field_cmd         = Unit_id
 };
 
@@ -776,7 +803,7 @@ fun first_projection_def_entry () : Entry =
   field_title       = "First projection pr1 of a Dunaev pair",
   field_yty         = YDef,
   field_data        = DFm (first_projection_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_first_projection, types/type_former_models.ML). pr1(L) collects every a whose first-coordinate tag {{{{a}}}, {" ^ g_empty_set ^ "}} lies in L, the same class as in 3.79 thm_dunaev_first_projection. Before this definition the symbol pr1 was used (3.93 def_domain_restriction) but had no kernel meaning."),
+  field_opt_comment = SOME ("Conservative definition (def_first_projection, types/type_former_models.ML). pr1(L) collects every a whose first-coordinate tag {{{{a}}}, {" ^ g_empty_set ^ "}} lies in L, the same class as in 3.80 thm_dunaev_first_projection. Before this definition the symbol pr1 was used (3.95 def_domain_restriction) but had no kernel meaning."),
   field_cmd         = Unit_id
 };
 
@@ -786,7 +813,7 @@ fun second_projection_def_entry () : Entry =
   field_title       = "Second projection pr2 of a Dunaev pair",
   field_yty         = YDef,
   field_data        = DFm (second_projection_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_second_projection, types/type_former_models.ML). pr2(L) collects every b whose second-coordinate tag {{{{b}}}, {" ^ g_empty_set ^ ", {" ^ g_empty_set ^ "}}} lies in L, the same class as in 3.80 thm_dunaev_second_projection."),
+  field_opt_comment = SOME ("Conservative definition (def_second_projection, types/type_former_models.ML). pr2(L) collects every b whose second-coordinate tag {{{{b}}}, {" ^ g_empty_set ^ ", {" ^ g_empty_set ^ "}}} lies in L, the same class as in 3.81 thm_dunaev_second_projection."),
   field_cmd         = Unit_id
 };
 
@@ -796,7 +823,7 @@ fun projections_of_pair_thm_entry () : Entry =
   field_title       = "Projections of a Dunaev pair: pr1((A, B)) = A and pr2((A, B)) = B",
   field_yty         = YThm,
   field_data        = DFm (projections_of_pair_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_projections_of_pair (types/type_former_models.ML): unfold def_first_projection and def_second_projection, then apply 3.79 thm_dunaev_first_projection and 3.80 thm_dunaev_second_projection. Holds for arbitrary classes A and B."),
+  field_opt_comment = SOME ("Kernel proof thm_projections_of_pair (types/type_former_models.ML): unfold def_first_projection and def_second_projection, then apply 3.80 thm_dunaev_first_projection and 3.81 thm_dunaev_second_projection. Holds for arbitrary classes A and B."),
   field_cmd         = Unit_id
 };
 
@@ -866,7 +893,7 @@ fun dependent_product_lambda_thm_entry () : Entry =
   field_title       = "Lambda abstraction into Pi(B) and beta: introduction and computation of the Pi-type",
   field_yty         = YThm,
   field_data        = DFm (dependent_product_lambda_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_pi_lambda. The abstraction of a set graph t is t " ^ g_intersection ^ " Sigma(B): it is a set (3.12 axm_heredity, as a subclass of t), it lies in Sigma(B), and it keeps exactly one value for each x in Dom(B). Beta: both (t " ^ g_intersection ^ " Sigma(B))(x) and t(x) equal the unique y (thm_evaluation_at_unique_pair). Here the graph t is given as a set. Entry 3.135 thm_operation_lambda constructs an abstraction directly from a typed operation on a set of indices."),
+  field_opt_comment = SOME ("Kernel proof thm_pi_lambda. The abstraction of a set graph t is t " ^ g_intersection ^ " Sigma(B): it is a set (3.12 axm_heredity, as a subclass of t), it lies in Sigma(B), and it keeps exactly one value for each x in Dom(B). Beta: both (t " ^ g_intersection ^ " Sigma(B))(x) and t(x) equal the unique y (thm_evaluation_at_unique_pair). Here the graph t is given as a set. Entry 3.140 thm_operation_lambda constructs an abstraction directly from a typed operation on a set of indices."),
   field_cmd         = Unit_id
 };
 
@@ -918,7 +945,7 @@ fun w_type_def_entry () : Entry =
   field_title       = "W-type WType(B): the class model of well-founded trees",
   field_yty         = YDef,
   field_data        = DFm (w_type_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_w_type, types/type_former_models.ML). WType(B) is the intersection of all WClosed classes, defined like 3.58 def_omega omega with a quantifier over classes (Morse-Kelley comprehension). A label a has branches B(a); a tree is (a, f) with f giving a subtree for every branch. Only set-sized branch classes contribute trees, since f must be a set."),
+  field_opt_comment = SOME ("Conservative definition (def_w_type, types/type_former_models.ML). WType(B) is the intersection of all WClosed classes, defined like 3.59 def_omega omega with a quantifier over classes (Morse-Kelley comprehension). A label a has branches B(a); a tree is (a, f) with f giving a subtree for every branch. Only set-sized branch classes contribute trees, since f must be a set."),
   field_cmd         = Unit_id
 };
 
@@ -948,7 +975,7 @@ fun w_type_inversion_thm_entry () : Entry =
   field_title       = "Every element of WType(B) is a tree (a, f): inversion of the W-type",
   field_yty         = YThm,
   field_data        = DFm (w_type_inversion_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_w_inversion. The class Q of elements of WType(B) that have the stated form is WClosed (by thm_w_type_introduction), so WType(B) " ^ g_subset_of_or_equal_to ^ " Q by thm_w_type_induction. Injectivity of the tree constructor (a, f) is injectivity of the Dunaev pair (3.79 thm_dunaev_first_projection, 3.80 thm_dunaev_second_projection)."),
+  field_opt_comment = SOME ("Kernel proof thm_w_inversion. The class Q of elements of WType(B) that have the stated form is WClosed (by thm_w_type_introduction), so WType(B) " ^ g_subset_of_or_equal_to ^ " Q by thm_w_type_induction. Injectivity of the tree constructor (a, f) is injectivity of the Dunaev pair (3.80 thm_dunaev_first_projection, 3.81 thm_dunaev_second_projection)."),
   field_cmd         = Unit_id
 };
 
@@ -992,7 +1019,7 @@ fun size_limitation_axm_entry () : Entry =
     ),
   field_yty         = YAxm,
   field_data        = DFm (size_limitation_axm_entry_fm),
-  field_opt_comment = SOME (("Here |V| = On (3.68 thm_ordinals_cardinal). With the kernel rule CardLessOrderAx, (|A| " ^ g_precedes ^ " |B|) " ^ g_long_left_right_arrow ^ " (A " ^ g_precedes ^ " B), it gives (X " ^ g_element_of ^ " V) " ^ g_long_left_right_arrow ^ " (X " ^ g_precedes ^ " V), which 3.71 thm_universal_class_is_class_universe uses to show that V is tight.")),
+  field_opt_comment = SOME (("Here |V| = On (3.69 thm_ordinals_cardinal). With the kernel rule CardLessOrderAx, (|A| " ^ g_precedes ^ " |B|) " ^ g_long_left_right_arrow ^ " (A " ^ g_precedes ^ " B), it gives (X " ^ g_element_of ^ " V) " ^ g_long_left_right_arrow ^ " (X " ^ g_precedes ^ " V), which 3.72 thm_universal_class_is_class_universe uses to show that V is tight.")),
   field_cmd         = Unit_id
 };
 
@@ -1014,7 +1041,7 @@ fun nat_num_models_entry () : Entry =
   field_title       = "Set-theoretic models of natural numbers",
   field_yty         = YDef,
   field_data        = DFm (natural_number_models_def_fm),
-  field_opt_comment = SOME (("NatModel(M): M contains " ^ g_empty_set ^ " and is closed under the successor n " ^ g_rightwards_arrow_from_bar ^ " n " ^ g_union ^ " {n}. It says the same as (M Ind) of 3.57 def_inductive_class, up to renaming of bound variables; NatModel is kept as a separate prefix symbol for statements about models.")),
+  field_opt_comment = SOME (("NatModel(M): M contains " ^ g_empty_set ^ " and is closed under the successor n " ^ g_rightwards_arrow_from_bar ^ " n " ^ g_union ^ " {n}. It says the same as (M Ind) of 3.58 def_inductive_class, up to renaming of bound variables; NatModel is kept as a separate prefix symbol for statements about models.")),
   field_cmd         = Unit_id
 };
 
@@ -1026,7 +1053,7 @@ fun classlist_entry () : Entry =
   (* [WHY] the formula comes from the kernel definition def_class_lists_cert
      (universe_definitions.ML); DShow exported only a placeholder text (#8123). *)
   field_data        = DFm (classlist_def_entry_fm),
-  field_opt_comment = SOME (("Dunaev pair: mark(A, n) tags each element a " ^ g_element_of ^ " A with the index n as {{{{a}}}, n} and also contains {0, n}; (A, B) = mark(A, 1) " ^ g_union ^ " mark(B, 2). Unlike the Kuratowski pair of sets (3.54 def_kuratowski_pair, a different symbol), it works for proper classes. 3.78 def_dunaev_ordered_pair expands the same definition into primitive constructors.")),
+  field_opt_comment = SOME (("Dunaev pair: mark(A, n) tags each element a " ^ g_element_of ^ " A with the index n as {{{{a}}}, n} and also contains {0, n}; (A, B) = mark(A, 1) " ^ g_union ^ " mark(B, 2). Unlike the Kuratowski pair of sets (3.53 def_kuratowski_pair, a different symbol), it works for proper classes. 3.79 def_dunaev_ordered_pair expands the same definition into primitive constructors.")),
   field_cmd         = Unit_id
 };
 
@@ -1036,7 +1063,7 @@ fun dunaev_opair_def_entry () : Entry =
   field_title       = "Ordered pair(Dunaev's tagged class pair)",
   field_yty         = YDef,
   field_data        = DFm (dunaev_opair_def_entry_fm),
-  field_opt_comment = SOME (("3.53 def_class_lists written out in primitive constructors, with 0 = " ^ g_empty_set ^ ", 1 = {" ^ g_empty_set ^ "}, 2 = {" ^ g_empty_set ^ ", {" ^ g_empty_set ^ "}}. This is the ordered pair (A, B) used in all definitions on classes (3.40 thm_sigma_model, 3.79 thm_dunaev_first_projection, 3.80 thm_dunaev_second_projection, 3.93 def_domain_restriction).")),
+  field_opt_comment = SOME (("3.52 def_class_lists written out in primitive constructors, with 0 = " ^ g_empty_set ^ ", 1 = {" ^ g_empty_set ^ "}, 2 = {" ^ g_empty_set ^ ", {" ^ g_empty_set ^ "}}. This is the ordered pair (A, B) used in all definitions on classes (3.40 thm_sigma_model, 3.80 thm_dunaev_first_projection, 3.81 thm_dunaev_second_projection, 3.95 def_domain_restriction).")),
   field_cmd         = Unit_id
 };
 
@@ -1046,7 +1073,7 @@ fun dunaev_pr1_thm_entry () : Entry =
   field_title       = "First projection of Dunaev's tagged ordered pair",
   field_yty         = YThm,
   field_data        = DFm (dunaev_pr1_def_entry_fm),
-  field_opt_comment = SOME (("The first component is recovered by the tag 1 = {" ^ g_empty_set ^ "}, also when A and B are proper classes. With 3.80 thm_dunaev_second_projection this gives injectivity of the pair: (A, B) = (C, D) " ^ g_long_rightwards_arrow ^ " ((A = C) " ^ g_logical_and ^ " (B = D)).")),
+  field_opt_comment = SOME (("The first component is recovered by the tag 1 = {" ^ g_empty_set ^ "}, also when A and B are proper classes. With 3.81 thm_dunaev_second_projection this gives injectivity of the pair: (A, B) = (C, D) " ^ g_long_rightwards_arrow ^ " ((A = C) " ^ g_logical_and ^ " (B = D)).")),
   field_cmd         = Unit_id
 };
 
@@ -1056,7 +1083,7 @@ fun dunaev_pr2_thm_entry () : Entry =
   field_title       = "Second projection of Dunaev's tagged ordered pair",
   field_yty         = YThm,
   field_data        = DFm (dunaev_pr2_def_entry_fm),
-  field_opt_comment = SOME (("The second component is recovered by the tag 2 = {" ^ g_empty_set ^ ", {" ^ g_empty_set ^ "}}, also when A and B are proper classes. With 3.79 thm_dunaev_first_projection this gives injectivity of the pair.")),
+  field_opt_comment = SOME (("The second component is recovered by the tag 2 = {" ^ g_empty_set ^ ", {" ^ g_empty_set ^ "}}, also when A and B are proper classes. With 3.80 thm_dunaev_first_projection this gives injectivity of the pair.")),
   field_cmd         = Unit_id
 };
 
@@ -1086,7 +1113,7 @@ fun v_stage_laws_def_entry () : Entry =
   field_title       = "Von Neumann cumulative hierarchy recursion laws",
   field_yty         = YDef,
   field_data        = DFm (v_stage_laws_def_entry_fm),
-  field_opt_comment = SOME (("VStageLaws(V) states the recursion equations of the cumulative hierarchy (the stage at 0, at a successor A " ^ g_union ^ " {A}, and at a limit ordinal) together with the classification of ordinals into zero, successor and limit. Here and in 3.84 def_von_neumann_stage_graph, 3.85 def_set_rank_laws, 3.90 thm_von_neumann_stage_sub_universe, 3.91 thm_universe_sub_von_neumann_stage, 3.102 thm_von_neumann_hierarchy_by_transfinite_recursion the bound class variable V is a candidate stage operator, applied as V(A); it is not the universal class V of 3.05 def_universal_class.")),
+  field_opt_comment = SOME (("VStageLaws(V) states the recursion equations of the cumulative hierarchy (the stage at 0, at a successor A " ^ g_union ^ " {A}, and at a limit ordinal) together with the classification of ordinals into zero, successor and limit. Here and in 3.86 def_von_neumann_stage_graph, 3.87 def_set_rank_laws, 3.92 thm_von_neumann_stage_sub_universe, 3.93 thm_universe_sub_von_neumann_stage, 3.104 thm_von_neumann_hierarchy_by_transfinite_recursion the bound class variable V is a candidate stage operator, applied as V(A); it is not the universal class V of 3.05 def_universal_class.")),
   field_cmd         = Unit_id
 };
 
@@ -1096,7 +1123,7 @@ fun v_stage_graph_def_entry () : Entry =
   field_title       = "Canonical von Neumann cumulative hierarchy graph",
   field_yty         = YDef,
   field_data        = DFm (v_stage_graph_def_entry_fm),
-  field_opt_comment = SOME (("VStageGraph is the intersection of all class functions V with VStageLaws(V). For A in the domain, the class-function hypothesis (3.34 def_class_function) makes V(A) a set and ensures a unique y with (A, y) " ^ g_element_of ^ " V (3.30 def_is_set_valued-3.31 def_has_concentrated_values). Evaluate V(A) by 3.27 def_value_at_arg. 3.90 thm_von_neumann_stage_sub_universe-3.92 thm_universe_eq_von_neumann_stage_inter_on assume VStageLaws(VStageGraph) as a hypothesis; 3.93 def_domain_restriction-3.102 thm_von_neumann_hierarchy_by_transfinite_recursion construct the hierarchy by transfinite recursion.")),
+  field_opt_comment = SOME (("VStageGraph is the intersection of all class functions V with VStageLaws(V). For A in the domain, the class-function hypothesis (3.34 def_class_function) makes V(A) a set and ensures a unique y with (A, y) " ^ g_element_of ^ " V (3.30 def_is_set_valued-3.31 def_has_concentrated_values). Evaluate V(A) by 3.27 def_value_at_arg. 3.92 thm_von_neumann_stage_sub_universe-3.94 thm_universe_eq_von_neumann_stage_inter_on assume VStageLaws(VStageGraph) as a hypothesis; 3.95 def_domain_restriction-3.104 thm_von_neumann_hierarchy_by_transfinite_recursion construct the hierarchy by transfinite recursion.")),
   field_cmd         = Unit_id
 };
 
@@ -1116,7 +1143,7 @@ fun set_rank_graph_def_entry () : Entry =
   field_title       = "Canonical Mirimanoff-von Neumann set rank graph",
   field_yty         = YDef,
   field_data        = DFm (set_rank_graph_def_entry_fm),
-  field_opt_comment = SOME (("SetRankGraph is the intersection of all class functions R with SetRankLaws(R, VStageGraph). For x in its domain, the class-function hypothesis makes R(x) a set and ensures a unique y with (x, y) " ^ g_element_of ^ " R. 3.91 thm_universe_sub_von_neumann_stage-3.92 thm_universe_eq_von_neumann_stage_inter_on assume SetRankLaws(R, V) as a hypothesis.")),
+  field_opt_comment = SOME (("SetRankGraph is the intersection of all class functions R with SetRankLaws(R, VStageGraph). For x in its domain, the class-function hypothesis makes R(x) a set and ensures a unique y with (x, y) " ^ g_element_of ^ " R. 3.93 thm_universe_sub_von_neumann_stage-3.94 thm_universe_eq_von_neumann_stage_inter_on assume SetRankLaws(R, V) as a hypothesis.")),
   field_cmd         = Unit_id
 };
 
@@ -1146,7 +1173,7 @@ fun universe_inter_on_is_limit_ord_thm_entry () : Entry =
   field_title       = "Step 1c of U = V_(U n On): the ordinal trace U n On of a union-closed class-universe is a nonzero limit ordinal",
   field_yty         = YThm,
   field_data        = DFm (step1c_kappa_is_limit_ord_thm_entry_fm),
-  field_opt_comment = SOME (("U " ^ g_intersection ^ " On is an ordinal (3.87 thm_universe_inter_on_is_ordinal) that contains 0, and it is closed under the successor B " ^ g_rightwards_arrow_from_bar ^ " B " ^ g_union ^ " {B} = " ^ g_n_ary_union ^ "{B, {B}} by pairing and union closure; hence it is a limit ordinal.")),
+  field_opt_comment = SOME (("U " ^ g_intersection ^ " On is an ordinal (3.89 thm_universe_inter_on_is_ordinal) that contains 0, and it is closed under the successor B " ^ g_rightwards_arrow_from_bar ^ " B " ^ g_union ^ " {B} = " ^ g_n_ary_union ^ "{B, {B}} by pairing and union closure; hence it is a limit ordinal.")),
   field_cmd         = Unit_id
 };
 
@@ -1201,12 +1228,62 @@ fun transfinite_approx_def_entry () : Entry =
 };
 
 
+fun successor_def_entry () : Entry =
+{
+  field_title       = "Successor Succ(a) = a " ^ g_union ^ " {a}",
+  field_yty         = YDef,
+  field_data        = DFm (successor_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_successor, PKernelDef_prf) of the von Neumann successor. Used in def_natural_number_models, def_inductive_class, def_limit_ordinal, def_von_neumann_stage_laws and def_set_rank_laws instead of writing a twice; proofs unfold it by equality substitution.",
+  field_cmd         = Unit_id
+};
+
+
+fun total_on_def_entry () : Entry =
+{
+  field_title       = "A class of pairs has a value at every point of a class",
+  field_yty         = YDef,
+  field_data        = DFm (total_on_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_total_on, PKernelDef_prf): TotalOn(f, A) holds iff for every x in A some pair (x, y) is in f. Used in def_dependent_product and def_function_space.",
+  field_cmd         = Unit_id
+};
+
+
+fun single_valued_def_entry () : Entry =
+{
+  field_title       = "A class of pairs has at most one value at each point",
+  field_yty         = YDef,
+  field_data        = DFm (single_valued_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_single_valued, PKernelDef_prf): SingleValued(f) holds iff (x, y) in f and (x, z) in f give y = z. Used in def_dependent_product and def_function_space.",
+  field_cmd         = Unit_id
+};
+
+
+fun maps_into_def_entry () : Entry =
+{
+  field_title       = "A class function maps a class into a class",
+  field_yty         = YDef,
+  field_data        = DFm (maps_into_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_maps_into, PKernelDef_prf): MapsInto(F, A, U) holds iff F(x) is in U for every x in A. Used in thm_von_neumann_stage_sub_universe, thm_universe_sub_von_neumann_stage and thm_universe_eq_von_neumann_stage_inter_on instead of writing the condition out.",
+  field_cmd         = Unit_id
+};
+
+
+fun family_equality_def_entry () : Entry =
+{
+  field_title       = "Agreement of two families on a class",
+  field_yty         = YDef,
+  field_data        = DFm (family_equality_def_entry_fm),
+  field_opt_comment = SOME "Conservative definition (def_family_equality, PKernelDef_prf): FamEq(f, g, A) holds iff f(x) = g(x) for every x in A. Used in thm_dependent_product_lambda, thm_dependent_product_extensionality, thm_operation_lambda and family extensionality instead of writing the agreement out.",
+  field_cmd         = Unit_id
+};
+
+
 fun recursion_law_def_entry () : Entry =
 {
   field_title       = "Recursion law of a class function on a class of ordinals",
   field_yty         = YDef,
   field_data        = DFm (recursion_law_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_recursion_law, PKernelDef_prf): RecursionLaw(F, G, A) holds iff F(B) = G(X) for every B in A and X = Restrict(F, B), that is, F is computed by G from its values below B. Used in 3.101 thm_transfinite_recursion_uniqueness and 3.129 thm_recursion_graph_unique instead of writing the law out.",
+  field_opt_comment = SOME "Conservative definition (def_recursion_law, PKernelDef_prf): RecursionLaw(F, G, A) holds iff F(B) = G(X) for every B in A and X = Restrict(F, B), that is, F is computed by G from its values below B. Used in 3.103 thm_transfinite_recursion_uniqueness and 3.134 thm_recursion_graph_unique instead of writing the law out.",
   field_cmd         = Unit_id
 };
 
@@ -1216,7 +1293,7 @@ fun approximation_on_def_entry () : Entry =
   field_title       = "Recursion approximation with a given domain",
   field_yty         = YDef,
   field_data        = DFm (approximation_on_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_approximation_on, PKernelDef_prf): ApproxOn(G, f, A) holds iff TransfiniteApprox(G, f) and Dom(f) = A, that is, f is a G-approximation with domain A. Used in 3.145 thm_limit_recursion_approximation, 3.146 thm_ordinal_recursion_approximation and the gluing lemma instead of writing the conjunction out.",
+  field_opt_comment = SOME "Conservative definition (def_approximation_on, PKernelDef_prf): ApproxOn(G, f, A) holds iff TransfiniteApprox(G, f) and Dom(f) = A, that is, f is a G-approximation with domain A. Used in 3.150 thm_limit_recursion_approximation, 3.151 thm_ordinal_recursion_approximation and the gluing lemma instead of writing the conjunction out.",
   field_cmd         = Unit_id
 };
 
@@ -1236,7 +1313,7 @@ fun von_neumann_step_g_def_entry () : Entry =
   field_title       = "Von Neumann cumulative hierarchy transfinite step generator",
   field_yty         = YDef,
   field_data        = DFm (von_neumann_step_g_def_entry_fm),
-  field_opt_comment = SOME ("The union of the power classes of the values of f. Applied to an approximation of the hierarchy it gives the next stage (3.102 thm_von_neumann_hierarchy_by_transfinite_recursion)."),
+  field_opt_comment = SOME ("The union of the power classes of the values of f. Applied to an approximation of the hierarchy it gives the next stage (3.104 thm_von_neumann_hierarchy_by_transfinite_recursion)."),
   field_cmd         = Unit_id
 };
 
@@ -1288,7 +1365,7 @@ fun kuratowsky_opair_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (kuratowsky_opair_def_entry_fm),
-  field_opt_comment = SOME ("The Kuratowski pair of sets. It is a separate symbol, opairK, so that it is never confused with the Dunaev pair (A, B) of 3.53 def_class_lists and 3.78 def_dunaev_ordered_pair, which also works for proper classes."),
+  field_opt_comment = SOME ("The Kuratowski pair of sets. It is a separate symbol, opairK, so that it is never confused with the Dunaev pair (A, B) of 3.52 def_class_lists and 3.79 def_dunaev_ordered_pair, which also works for proper classes."),
   field_cmd         = Unit_id
 };
 
@@ -1349,7 +1426,7 @@ fun ind_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (ind_def_entry_fm),
-  field_opt_comment = SOME (("Closed under 0 = " ^ g_empty_set ^ " and the successor a " ^ g_rightwards_arrow_from_bar ^ " a " ^ g_union ^ " {a}. Not to be confused with " ^ g_element_of ^ "-induction (3.73 thm_transitive_class_induction) or " ^ g_math_script_cap_p ^ "-induction (3.14 axm_regularity).")),
+  field_opt_comment = SOME (("Closed under 0 = " ^ g_empty_set ^ " and the successor a " ^ g_rightwards_arrow_from_bar ^ " a " ^ g_union ^ " {a}. Not to be confused with " ^ g_element_of ^ "-induction (3.74 thm_transitive_class_induction) or " ^ g_math_script_cap_p ^ "-induction (3.14 axm_regularity).")),
   field_cmd         = Unit_id
 };
 
@@ -1359,7 +1436,7 @@ fun omega_def_entry () : Entry =
   field_title       = ("The intersection class of all successor-inductive (Peano-inductive) classes is called omega (" ^ g_subset_of_or_equal_to ^ "-minimal successor-inductive class and smallest successor-inductive ordinal)"),
   field_yty         = YDef,
   field_data        = DFm (omega_def_entry_fm),
-  field_opt_comment = SOME ((g_greek_small_omega ^ " is the " ^ g_subset_of_or_equal_to ^ "-least successor-inductive class: Ind(" ^ g_greek_small_omega ^ ") and " ^ g_greek_small_omega ^ " " ^ g_subset_of_or_equal_to ^ " Q for every inductive class Q, which is induction up to " ^ g_greek_small_omega ^ ". The right-hand side has no (x set) guard; it agrees with the guarded form ((x set) " ^ g_logical_and ^ " " ^ g_horizontal_ellipsis ^ ") as soon as some inductive class exists (for example On, 3.62 thm_ordinals_inductive), because an element of a class is a set (3.02 def_is_set). Restricting the intersection to inductive sets, " ^ g_greek_small_omega ^ " = " ^ g_n_ary_intersection ^ "{q | Ind(q)}, gives the same class once an inductive set exists (3.59 axm_omega_is_set).")),
+  field_opt_comment = SOME ((g_greek_small_omega ^ " is the " ^ g_subset_of_or_equal_to ^ "-least successor-inductive class: Ind(" ^ g_greek_small_omega ^ ") and " ^ g_greek_small_omega ^ " " ^ g_subset_of_or_equal_to ^ " Q for every inductive class Q, which is induction up to " ^ g_greek_small_omega ^ ". The right-hand side has no (x set) guard; it agrees with the guarded form ((x set) " ^ g_logical_and ^ " " ^ g_horizontal_ellipsis ^ ") as soon as some inductive class exists (for example On, 3.63 thm_ordinals_inductive), because an element of a class is a set (3.02 def_is_set). Restricting the intersection to inductive sets, " ^ g_greek_small_omega ^ " = " ^ g_n_ary_intersection ^ "{q | Ind(q)}, gives the same class once an inductive set exists (3.60 axm_omega_is_set).")),
   field_cmd         = omega_def_entry_cmd
 };
 
@@ -1389,7 +1466,7 @@ fun v_ind_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_ind_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_3_58_v_inductive: " ^ g_empty_set ^ " " ^ g_element_of ^ " V (3.59 axm_omega_is_set, 3.12 axm_heredity); for a " ^ g_element_of ^ " V, V is pairful (PairSetAx) and closed under " ^ g_n_ary_union ^ " (3.104 thm_union), so a " ^ g_union ^ " {a} = " ^ g_n_ary_union ^ "{a, {a}} " ^ g_element_of ^ " V; folded with 3.57 def_inductive_class."),
+  field_opt_comment = SOME ("Kernel proof thm_3_58_v_inductive: " ^ g_empty_set ^ " " ^ g_element_of ^ " V (3.60 axm_omega_is_set, 3.12 axm_heredity); for a " ^ g_element_of ^ " V, V is pairful (PairSetAx) and closed under " ^ g_n_ary_union ^ " (3.106 thm_union), so a " ^ g_union ^ " {a} = " ^ g_n_ary_union ^ "{a, {a}} " ^ g_element_of ^ " V; folded with 3.58 def_inductive_class."),
   field_cmd         = Unit_id
 };
 
@@ -1400,7 +1477,7 @@ fun omega_ind_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_ind_thm_entry_fm),
-  field_opt_comment = SOME (("Ind(" ^ g_greek_small_omega ^ ") follows from 3.58 def_omega and 3.57 def_inductive_class alone: 3.58 def_omega has no (x set) guard, so " ^ g_empty_set ^ " " ^ g_element_of ^ " " ^ g_greek_small_omega ^ " and closure under successor hold directly. Together with 3.58 def_omega, " ^ g_greek_small_omega ^ " is the " ^ g_subset_of_or_equal_to ^ "-least inductive class.")),
+  field_opt_comment = SOME (("Ind(" ^ g_greek_small_omega ^ ") follows from 3.59 def_omega and 3.58 def_inductive_class alone: 3.59 def_omega has no (x set) guard, so " ^ g_empty_set ^ " " ^ g_element_of ^ " " ^ g_greek_small_omega ^ " and closure under successor hold directly. Together with 3.59 def_omega, " ^ g_greek_small_omega ^ " is the " ^ g_subset_of_or_equal_to ^ "-least inductive class.")),
   field_cmd         = Unit_id
 };
 
@@ -1474,7 +1551,7 @@ fun omega_card_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_card_thm_entry_fm),
-  field_opt_comment = SOME (("By 3.66 def_is_cardinal with K := " ^ g_greek_small_omega ^ " it suffices that |" ^ g_greek_small_omega ^ "| = " ^ g_greek_small_omega ^ " (3.43 def_cardinality). |" ^ g_greek_small_omega ^ "| " ^ g_subset_of_or_equal_to ^ " " ^ g_greek_small_omega ^ " because the identity on " ^ g_greek_small_omega ^ " witnesses " ^ g_greek_small_omega ^ " " ^ g_precedes_or_equal_to ^ " " ^ g_greek_small_omega ^ ". " ^ g_greek_small_omega ^ " " ^ g_subset_of_or_equal_to ^ " |" ^ g_greek_small_omega ^ "| uses two inductions: every ordinal a satisfies n " ^ g_element_of ^ " a or a " ^ g_subset_of_or_equal_to ^ " n for each n " ^ g_element_of ^ " " ^ g_greek_small_omega ^ " (EpsIndAx), and the finite pigeonhole principle " ^ g_not_sign ^ "(" ^ g_greek_small_omega ^ " " ^ g_precedes_or_equal_to ^ " n) for n " ^ g_element_of ^ " " ^ g_greek_small_omega ^ ".")),
+  field_opt_comment = SOME (("By 3.67 def_is_cardinal with K := " ^ g_greek_small_omega ^ " it suffices that |" ^ g_greek_small_omega ^ "| = " ^ g_greek_small_omega ^ " (3.43 def_cardinality). |" ^ g_greek_small_omega ^ "| " ^ g_subset_of_or_equal_to ^ " " ^ g_greek_small_omega ^ " because the identity on " ^ g_greek_small_omega ^ " witnesses " ^ g_greek_small_omega ^ " " ^ g_precedes_or_equal_to ^ " " ^ g_greek_small_omega ^ ". " ^ g_greek_small_omega ^ " " ^ g_subset_of_or_equal_to ^ " |" ^ g_greek_small_omega ^ "| uses two inductions: every ordinal a satisfies n " ^ g_element_of ^ " a or a " ^ g_subset_of_or_equal_to ^ " n for each n " ^ g_element_of ^ " " ^ g_greek_small_omega ^ " (EpsIndAx), and the finite pigeonhole principle " ^ g_not_sign ^ "(" ^ g_greek_small_omega ^ " " ^ g_precedes_or_equal_to ^ " n) for n " ^ g_element_of ^ " " ^ g_greek_small_omega ^ ".")),
   field_cmd         = Unit_id
 };
 
@@ -1486,7 +1563,7 @@ fun on_card_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (on_card_thm_entry_fm),
-  field_opt_comment = SOME (("Witness K := V in 3.66 def_is_cardinal. No ordinal a satisfies V " ^ g_precedes_or_equal_to ^ " a: such an a is a set, hence a " ^ g_element_of ^ " V, and size limitation (3.45 axm_size_limitation) with CardLessOrderAx gives a " ^ g_precedes ^ " V, a contradiction. So the intersection in 3.43 def_cardinality is taken over the empty class, and |V| = On.")),
+  field_opt_comment = SOME (("Witness K := V in 3.67 def_is_cardinal. No ordinal a satisfies V " ^ g_precedes_or_equal_to ^ " a: such an a is a set, hence a " ^ g_element_of ^ " V, and size limitation (3.45 axm_size_limitation) with CardLessOrderAx gives a " ^ g_precedes ^ " V, a contradiction. So the intersection in 3.43 def_cardinality is taken over the empty class, and |V| = On.")),
   field_cmd         = Unit_id
 };
 
@@ -1524,7 +1601,7 @@ fun universe_def_entry () : Entry = {
   field_cmd = Unit_id
 };
 
-(* [WHY] 3.104 thm_union was the kernel axiom UnionSetAx (entry axm_union) until 2026-12-03; it is now
+(* [WHY] 3.106 thm_union was the kernel axiom UnionSetAx (entry axm_union) until 2026-12-03; it is now
    proved from Tarski's axiom (types/union_from_tarski.ML, docs/PLAN_6_UNION_AND_CARD_ORDER.md).
    The formula is read off the proof (define once, generate the display). *)
 fun union_thm_entry () : Entry =
@@ -1532,7 +1609,7 @@ fun union_thm_entry () : Entry =
   field_title       = "The union of a set is a set",
   field_yty         = YThm,
   field_data        = DFm (thm_to_entry_fm thm_union_set_from_tarski),
-  field_opt_comment = SOME "Proved from Tarski's axiom (3.72 axm_tarski_universes): a set x lies in a universe u; u is transitive, so the union of x is a subclass of u, and a subclass of a set is a set (3.12 axm_heredity). The kernel rule UnionSetAx remains only as an unused primitive. Azriel Levy derives the same statement without Tarski's axiom, from limitation of size, powerset, heredity and pairing (foundations/080_azriel_levi_union_thm.tex).",
+  field_opt_comment = SOME "Proved from Tarski's axiom (3.73 axm_tarski_universes): a set x lies in a universe u; u is transitive, so the union of x is a subclass of u, and a subclass of a set is a set (3.12 axm_heredity). The kernel rule UnionSetAx remains only as an unused primitive. Azriel Levy derives the same statement without Tarski's axiom, from limitation of size, powerset, heredity and pairing (foundations/080_azriel_levi_union_thm.tex).",
   field_cmd         = Unit_id
 };
 
@@ -1596,7 +1673,7 @@ fun transitive_class_induction_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (transitive_class_induction_thm_entry_fm),
-  field_opt_comment = SOME (("Proved from 3.14 axm_regularity applied to W = {x | (x " ^ g_element_of ^ " K) " ^ g_long_rightwards_arrow ^ " (x " ^ g_element_of ^ " A)}. This is " ^ g_element_of ^ "-induction, not the successor induction of 3.57 def_inductive_class.")),
+  field_opt_comment = SOME (("Proved from 3.14 axm_regularity applied to W = {x | (x " ^ g_element_of ^ " K) " ^ g_long_rightwards_arrow ^ " (x " ^ g_element_of ^ " A)}. This is " ^ g_element_of ^ "-induction, not the successor induction of 3.58 def_inductive_class.")),
   field_cmd         = Unit_id
 };
 
@@ -1620,7 +1697,7 @@ fun soundness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YRul,
   field_data        = DRul (credo_rul),
-  field_opt_comment = SOME (s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" means that " ^ g_greek_small_phi ^ " is true in the fixed intended model M. 3.74 rul_soundness_of_full_theory-3.76 stm_negation_completeness_of_full_theory and 4.03 axm_meta_conecessitation are reflective formulas (they mention derivability), so they never occur inside a class comprehension or a definition, which take only object-level formulas (Fm" ^ g_subscript_zero ^ "). For this reason the diagonal lemma cannot produce a liar sentence or a L" ^ g_latin_small_o_with_diaeresis ^ "b fixed point " ^ g_greek_small_psi ^ " " ^ g_long_left_right_arrow ^ " ((") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_psi ^ ") " ^ g_long_rightwards_arrow ^ " " ^ g_greek_small_phi ^ ").")),
+  field_opt_comment = SOME (s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" means that " ^ g_greek_small_phi ^ " is true in the fixed intended model M. 3.75 rul_soundness_of_full_theory-3.77 stm_negation_completeness_of_full_theory and 4.03 axm_meta_conecessitation are reflective formulas (they mention derivability), so they never occur inside a class comprehension or a definition, which take only object-level formulas (Fm" ^ g_subscript_zero ^ "). For this reason the diagonal lemma cannot produce a liar sentence or a L" ^ g_latin_small_o_with_diaeresis ^ "b fixed point " ^ g_greek_small_psi ^ " " ^ g_long_left_right_arrow ^ " ((") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_psi ^ ") " ^ g_long_rightwards_arrow ^ " " ^ g_greek_small_phi ^ ").")),
   field_cmd         = Unit_id
 };
 
@@ -1632,11 +1709,11 @@ fun omnis_rul_entry () : Entry =
     ),
   field_yty         = YRul,
   field_data        = DRul (omnis_rul),
-  field_opt_comment = SOME (("Kernel rule Omnis (POmnis_prf): from a derivation of (T, " ^ g_greek_cap_gamma ^ " ") ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") in any theory T, derive (") ^ s_fau ^ ", [] " ^ s_derives ^ (" Holds(T, " ^ g_greek_cap_gamma ^ " ") ^ s_derives ^ (" " ^ g_greek_small_phi ^ ")). Shown for T = ") ^ s_fau ^ (" and " ^ g_greek_cap_gamma ^ " = []. It is the converse of Credo (3.74 rul_soundness_of_full_theory); both are rules, not implications inside ") ^ s_fau ^ "."),
+  field_opt_comment = SOME (("Kernel rule Omnis (POmnis_prf): from a derivation of (T, " ^ g_greek_cap_gamma ^ " ") ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") in any theory T, derive (") ^ s_fau ^ ", [] " ^ s_derives ^ (" Holds(T, " ^ g_greek_cap_gamma ^ " ") ^ s_derives ^ (" " ^ g_greek_small_phi ^ ")). Shown for T = ") ^ s_fau ^ (" and " ^ g_greek_cap_gamma ^ " = []. It is the converse of Credo (3.75 rul_soundness_of_full_theory); both are rules, not implications inside ") ^ s_fau ^ "."),
   field_cmd         = Unit_id
 };
 
-(* [WHY] 3.123 axm_global_choice and 3.124 rul_in_t, operator 2026-12-03 (docs/decisions.txt, "global-choice" and "D7"). *)
+(* [WHY] 3.128 axm_global_choice and 3.129 rul_in_t, operator 2026-12-03 (docs/decisions.txt, "global-choice" and "D7"). *)
 fun global_choice_rul_entry () : Entry =
 {
   field_title       = ("Global choice: " ^ s_eps ^ " chooses a set"),
@@ -1671,7 +1748,7 @@ fun semantic_completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (semantic_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME ("It holds because " ^ s_fau ^ " is defined as the theory of the intended model (FACTBOOK section 2); it is a statement about " ^ s_fau ^ ", not a rule of the kernel. Negation-completeness (3.76 stm_negation_completeness_of_full_theory) mentions only " ^ s_derives ^ (" and " ^ g_not_sign ^ "; together with soundness (3.74 rul_soundness_of_full_theory) and bivalence (") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" " ^ g_logical_or ^ " ") ^ s_lw_square ^ (g_not_sign ^ g_greek_small_phi) ^ s_rw_square ^ ") the two are equivalent."),
+  field_opt_comment = SOME ("It holds because " ^ s_fau ^ " is defined as the theory of the intended model (FACTBOOK section 2); it is a statement about " ^ s_fau ^ ", not a rule of the kernel. Negation-completeness (3.77 stm_negation_completeness_of_full_theory) mentions only " ^ s_derives ^ (" and " ^ g_not_sign ^ "; together with soundness (3.75 rul_soundness_of_full_theory) and bivalence (") ^ s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" " ^ g_logical_or ^ " ") ^ s_lw_square ^ (g_not_sign ^ g_greek_small_phi) ^ s_rw_square ^ ") the two are equivalent."),
   field_cmd         = Unit_id
 };
 
@@ -1685,7 +1762,7 @@ fun negation_completeness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YEmp  (* metatheorem about F, not an axiom (FACTBOOK section 2) *),
   field_data        = DFm (negation_completeness_of_F_axm_entry_fm),
-  field_opt_comment = SOME (s_fau ^ " decides every sentence: classically this is (" ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") " ^ g_logical_or ^ " (") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_not_sign ^ g_greek_small_phi ^ "). It mentions only ") ^ s_derives ^ (" and " ^ g_not_sign ^ "; 3.75 stm_semantic_completeness_of_full_theory explains how it relates to semantic completeness.")),
+  field_opt_comment = SOME (s_fau ^ " decides every sentence: classically this is (" ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") " ^ g_logical_or ^ " (") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_not_sign ^ g_greek_small_phi ^ "). It mentions only ") ^ s_derives ^ (" and " ^ g_not_sign ^ "; 3.76 stm_semantic_completeness_of_full_theory explains how it relates to semantic completeness.")),
   field_cmd         = Unit_id
 };
 
@@ -1713,11 +1790,11 @@ fun v_universe_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_universe_thm_entry_fm),
-  field_opt_comment = SOME (("The proof unfolds 3.70 def_class_universe into six parts and proves each: " ^ g_greek_small_omega ^ " " ^ g_element_of ^ " V (3.59 axm_omega_is_set); V is transitive; hereditary (3.12 axm_heredity); powerful (3.13 axm_exponent); tight (3.45 axm_size_limitation with CardLessOrderAx, which reflects global choice V " ^ g_almost_equal_to ^ " On); pairful (pair sets, 3.51 def_unordered_pair).")),
+  field_opt_comment = SOME (("The proof unfolds 3.71 def_class_universe into six parts and proves each: " ^ g_greek_small_omega ^ " " ^ g_element_of ^ " V (3.60 axm_omega_is_set); V is transitive; hereditary (3.12 axm_heredity); powerful (3.13 axm_exponent); tight (3.45 axm_size_limitation with CardLessOrderAx, which reflects global choice V " ^ g_almost_equal_to ^ " On); pairful (pair sets, 3.51 def_unordered_pair).")),
   field_cmd         = Unit_id
 };
 
-(** Backup axiom entry for 3.71 thm_universal_class_is_class_universe (retained as an axiom too, just in case) **)
+(** Backup axiom entry for 3.72 thm_universal_class_is_class_universe (retained as an axiom too, just in case) **)
 fun v_universe_axm_backup_entry () : Entry =
 {
   field_title       = (
@@ -1839,7 +1916,7 @@ fun conecessitation_def_entry () : Entry =
   (** field_data    = DShow (conecessitation_def_entry_show), **)
   field_data        = DFm (conecessitation_def_entry_fm),
   field_opt_comment = SOME (
-      "As a rule (from " ^ s_derives ^ " Pr(" ^ s_l_angle ^ sphi ^ s_r_angle ^ ") infer " ^ s_derives ^ " " ^ sphi ^ ") it is admissible for every 1-consistent (" ^ s_sigma_1 ^ "-sound) theory " ^ s_wau ^ ". Only the internal axiom schema Pr_" ^ s_tau ^ "(" ^ s_l_angle ^ sphi ^ s_r_angle ^ ") " ^ s_impl ^ " " ^ sphi ^ " would make the r.e. base theory " ^ s_tau ^ " trivial, by L" ^ soe ^ "b's theorem (5.01 thm_loeb). For " ^ s_fau ^ " it is soundness (3.74 rul_soundness_of_full_theory) instantiated at " ^ spsi ^ " := " ^ s_l_math_angle ^ s_fau ^ ", " ^ s_gamma ^ " " ^ s_derives ^ " " ^ sphi ^ s_r_math_angle ^ "."
+      "As a rule (from " ^ s_derives ^ " Pr(" ^ s_l_angle ^ sphi ^ s_r_angle ^ ") infer " ^ s_derives ^ " " ^ sphi ^ ") it is admissible for every 1-consistent (" ^ s_sigma_1 ^ "-sound) theory " ^ s_wau ^ ". Only the internal axiom schema Pr_" ^ s_tau ^ "(" ^ s_l_angle ^ sphi ^ s_r_angle ^ ") " ^ s_impl ^ " " ^ sphi ^ " would make the r.e. base theory " ^ s_tau ^ " trivial, by L" ^ soe ^ "b's theorem (5.01 thm_loeb). For " ^ s_fau ^ " it is soundness (3.75 rul_soundness_of_full_theory) instantiated at " ^ spsi ^ " := " ^ s_l_math_angle ^ s_fau ^ ", " ^ s_gamma ^ " " ^ s_derives ^ " " ^ sphi ^ s_r_math_angle ^ "."
     ),
   field_cmd         = conecessitation_def_entry_cmd
 };
@@ -1932,7 +2009,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("axm_prop_excluded_middle",        A12_axm_entry),
   ("axm_prop_verum",                 A13_axm_entry),
   ("rul_modus_ponens",               MP_rul_entry),
-  ("def_iff",                       iff_def_entry),
+  ("axm_prop_iff_forward",          iff_fwd_axm_entry),
+  ("axm_prop_iff_backward",         iff_bwd_axm_entry),
+  ("axm_prop_iff_intro",            iff_intro_axm_entry),
+  ("thm_iff_conjunction",           iff_def_entry),
 
   (* Section 2: Predicate Logic *)
   ("axm_discourse_non_empty",         D1_axm_entry),
@@ -2090,6 +2170,11 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("rul_in_t",                       in_t_rul_entry),
   ("def_description_binder",         description_binder_rul_entry),
   ("def_recursion_law",              recursion_law_def_entry),
+  ("def_successor",                  successor_def_entry),
+  ("def_family_equality",            family_equality_def_entry),
+  ("def_maps_into",                  maps_into_def_entry),
+  ("def_total_on",                   total_on_def_entry),
+  ("def_single_valued",              single_valued_def_entry),
   ("def_approximation_on",           approximation_on_def_entry),
   ("thm_simple_conditional_false",   simple_if_false_entry),
   ("thm_dependent_conditional_false", if_dep_false_entry),
@@ -2144,7 +2229,8 @@ val former_entry_names : (string * string) list = [
   ("AxmPropExcludedMiddle", "axm_prop_excluded_middle"),
   ("AxmPropVerum", "axm_prop_verum"),
   ("RulModusPonens", "rul_modus_ponens"),
-  ("DefIff", "def_iff"),
+  ("DefIff", "thm_iff_conjunction"),
+  ("def_iff", "thm_iff_conjunction"),
   ("AxmDiscourseNonEmpty", "axm_discourse_non_empty"),
   ("RulForallInstantiation", "rul_forall_instantiation"),
   ("RulExistsInstantiation", "rul_exists_instantiation"),

@@ -2,7 +2,7 @@
 r"""
 tests/test_dunaev_pairs_algebra.py: MKTD3 Dunaev-pair library checks (ticket 617: Cartesian
 product, converse, pair congruence) and the Russell proper-class theorem.
-The Dunaev pair itself is entry 3.78 def_dunaev_ordered_pair; its projections are the kernel theorems 3.79 thm_dunaev_first_projection and 3.80 thm_dunaev_second_projection.
+The Dunaev pair itself is entry 3.79 def_dunaev_ordered_pair; its projections are the kernel theorems 3.80 thm_dunaev_first_projection and 3.81 thm_dunaev_second_projection.
 """
 
 import os

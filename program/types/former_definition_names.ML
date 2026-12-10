@@ -70,7 +70,7 @@ val former_definition_names : (string * string) list = [
   ("DefOrdFixedPoint", "def_ord_fixed_point"),
   ("DefOrdMulGraph", "def_ord_mul_graph"),
   ("DefOrdMulLaws", "def_ord_mul_laws"),
-  ("DefOrdSucc", "def_ord_succ"),
+  ("DefOrdSucc", "def_successor"),
   ("DefOrdinalClass", "def_ordinal_class"),
   ("DefPairfulClass", "def_pairful_class"),
   ("DefPiPredicateModel", "def_pi_predicate_model"),

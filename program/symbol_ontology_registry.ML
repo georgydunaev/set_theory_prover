@@ -400,7 +400,7 @@ fun raw_kernel_metadata slug =
         ("HP (TpIff of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
          ("1. Left formula " ^ g_math_bold_small_alpha ^ " : Fm; 2. Right formula " ^ g_math_bold_small_beta ^ " : Fm"),
          ("No " ^ g_em_dash ^ " Binary Logical Connective (Logical Equivalence, Syntactic Signature: Fm " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm)"),
-         ["def_iff"])
+         ["axm_prop_iff_forward", "axm_prop_iff_backward", "axm_prop_iff_intro", "thm_iff_conjunction"])
     | "and-conn.html" =>
         ("HP (TpAnd of ('Truth_EXP * 'Truth_EXP))  [in datatype Truth_p, typetheory.ML]",
          ("1. Left conjunct " ^ g_math_bold_small_alpha ^ " : Fm; 2. Right conjunct " ^ g_math_bold_small_beta ^ " : Fm"),
@@ -592,7 +592,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Binary Mixfix Functional Symbol (A, B) (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_dunaev_ordered_pair"])
     | "ordered-pair.html" =>
-        ("opairK_def_entry  [Defined Binary Functional Symbol, entries.ML (3.54 def_kuratowski_pair)]",
+        ("opairK_def_entry  [Defined Binary Functional Symbol, entries.ML (3.53 def_kuratowski_pair)]",
          "1. First set term a : Class.Expression; 2. Second set term b : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Functional Symbol opairK(a, b) (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_kuratowski_pair"])
@@ -692,17 +692,17 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_universe"])
     | "mark-op.html" =>
-        ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (3.53 def_class_lists & 3.78 def_dunaev_ordered_pair)]",
+        ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (3.52 def_class_lists & 3.79 def_dunaev_ordered_pair)]",
          "1. Class term A : Class.Expression; 2. Index ordinal term n : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Functional Symbol (Dunaev Class-List Tagging, Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_class_lists"])
     | "pr1-op.html" =>
-        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (3.53 def_class_lists & 3.79 thm_dunaev_first_projection)]",
+        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (3.52 def_class_lists & 3.80 thm_dunaev_first_projection)]",
          "1. Dunaev class-pair term L : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Functional Symbol (First Class-Pair Projection, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_class_lists"])
     | "pr2-op.html" =>
-        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (3.53 def_class_lists & 3.80 thm_dunaev_second_projection)]",
+        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (3.52 def_class_lists & 3.81 thm_dunaev_second_projection)]",
          "1. Dunaev class-pair term L : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Functional Symbol (Second Class-Pair Projection, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_class_lists"])
@@ -990,7 +990,7 @@ fun raw_kernel_metadata slug =
         (("Iff A B " ^ g_identical_to ^ " (A " ^ g_rightwards_arrow ^ " B) " ^ g_multiplication_sign ^ " (B " ^ g_rightwards_arrow ^ (" A)  [DefType in dependent_eval.ML (" ^ nameMKTD3 ^ "-system)]")),
          "1. Left proposition A : Prop; 2. Right proposition B : Prop",
          ("Yes " ^ g_em_dash ^ " defined constant Iff : Prop " ^ g_rightwards_arrow ^ " Prop " ^ g_rightwards_arrow ^ (" Prop in " ^ nameMKTD3 ^ "-system")),
-         ["def_iff"])
+         ["thm_iff_conjunction"])
     | "prod-type.html" =>
         (("UBinaryProduct (A, B) / TProd (A, B)  [in typetheory.ML / dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
          "1. Left factor type A : Type; 2. Right factor type B : Type",
@@ -1070,7 +1070,7 @@ fun raw_kernel_metadata slug =
         (("Metatheoretic Definitional / Syntactic Identity Symbol (M " ^ g_identical_to ^ " N)"),
          "1. Left expression or sort M; 2. Right expression or sort N",
          ("No " ^ g_em_dash ^ " Binary Metatheoretic Definitional Identity Relation"),
-         ["def_iff"])
+         ["thm_iff_conjunction"])
     | _ => raise UndocumentedProjection slug;
 
 

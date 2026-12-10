@@ -146,6 +146,9 @@ sig
   val KernelDef : KernelDefinitions.def_cert -> LVariable list -> Thm
   val KernelDefByName : string -> LVariable list -> Thm
   val IffDef : Truth.Expression -> Truth.Expression -> Thm
+  val IffFwd : Truth.Expression -> Truth.Expression -> Thm
+  val IffBwd : Truth.Expression -> Truth.Expression -> Thm
+  val IffIntro : Truth.Expression -> Truth.Expression -> Thm
   val EqDef : LVariable -> LVariable -> Thm
   val SubDef : LVariable -> LVariable -> LVariable -> Thm
   val SetDef : LVariable -> LVariable -> Thm
@@ -309,6 +312,9 @@ struct
   fun A13 (l:Ctx.Expression) : Thm = (A13_Stmt_Expression l, A13_prf l);
   val MP = app o app (MP_Stmt_Expression,MP_prf);
   fun IffDef (A(*:Truth.Expression*))(B(*:Truth.Expression*)) : Thm = (IffDef_Stmt_Expression A B, IffDef_prf A B)
+  fun IffFwd (A:Truth.Expression) (B:Truth.Expression) : Thm = (IffFwd_Stmt_Expression A B, IffFwd_prf A B);
+  fun IffBwd (A:Truth.Expression) (B:Truth.Expression) : Thm = (IffBwd_Stmt_Expression A B, IffBwd_prf A B);
+  fun IffIntro (A:Truth.Expression) (B:Truth.Expression) : Thm = (IffIntro_Stmt_Expression A B, IffIntro_prf A B);
   fun EqDef (A':LVariable) (B':LVariable) : Thm = (KernelDefinitions.lookup_stmt "def_class_eq" [A', B'], EqDef_prf A' B');
   fun ComprAx (bphi as Fm_TyBound_id (TyBound_id (_, phi)) : Fm_TyBound_t) : Thm =
     if KernelDefinitions.is_object_level_fm0 phi then
@@ -378,7 +384,7 @@ struct
 
   (* [WHY] #8220 (operator 2026-12-09): a proof term is a tree, so a theorem used n times is
      copied n times, and the copies multiply at every level of the library (13.9 million tree
-     nodes for about 16 thousand distinct sequents in 3.94 def_transfinite_approximation-3.102 thm_von_neumann_hierarchy_by_transfinite_recursion).  A named theorem is entered
+     nodes for about 16 thousand distinct sequents in 3.96 def_transfinite_approximation-3.104 thm_von_neumann_hierarchy_by_transfinite_recursion).  A named theorem is entered
      once with its checked statement and proof; PThm_prf nm concludes exactly that statement.
      Soundness: replacing every citation by the stored proof gives an ordinary proof of the same
      statement (no cycles: a name can only cite names entered before it).  The footprints
@@ -464,6 +470,9 @@ struct
 
   
   | PIffDef_prf   (A,B) => []
+  | PIffFwd_prf   (A,B) => []
+  | PIffBwd_prf   (A,B) => []
+  | PIffIntro_prf   (A,B) => []
   | PKernelDef_prf _ => []
   | PLeftInSoundAx_prf _ => []
   | PRightInSoundAx_prf _ => []
@@ -542,6 +551,9 @@ struct
      | PEpsIndAx_prf _ => ()
      | PPowSetAx_prf _ => ()
      | PIffDef_prf _ => ()
+     | PIffFwd_prf _ => ()
+     | PIffBwd_prf _ => ()
+     | PIffIntro_prf _ => ()
      | PLeftInSoundAx_prf _ => ()
      | PRightInSoundAx_prf _ => ()
      | PHeredityAx_prf _ => ()
@@ -568,8 +580,8 @@ struct
 
   (* [WHY] Goal 1 (#8114, docs/extensions.txt).  No catch-all: a new rule must be classified
      here.  Core: the logical and structural rules and the axioms of MK with global choice and
-     Tarski's axiom; UnionSetAx and VUniverseAx, which are proved from them in the library (3.104 thm_union,
-     3.71 thm_universal_class_is_class_universe).  CardLessOrderAx is a theorem of the core on paper but not yet derived, so it is
+     Tarski's axiom; UnionSetAx and VUniverseAx, which are proved from them in the library (3.106 thm_union,
+     3.72 thm_universal_class_is_class_universe).  CardLessOrderAx is a theorem of the core on paper but not yet derived, so it is
      reported as an extension until it is (docs/PLAN_6_UNION_AND_CARD_ORDER.md).  Definitions (KernelDef with a checked
      definition, IffDef, BinderDef, IfDef) are kind D and count as core; an unchecked general
      definition is an unchecked postulate and is reported by name.  The strings are the item
@@ -635,6 +647,9 @@ struct
      | PEpsChoiceAx_prf _ => NONE
      | PCardLessOrderAx_prf _ => SOME "Cardinal order axiom"
      | PIffDef_prf _ => NONE
+     | PIffFwd_prf _ => NONE
+     | PIffBwd_prf _ => NONE
+     | PIffIntro_prf _ => NONE
      | PBinderDef_prf _ => NONE
      | PIfDef_prf _ => NONE
      | POmegaSetAx_prf => NONE
@@ -729,6 +744,9 @@ struct
 
     
     | _ => case p of PIffDef_prf  (A,B) => IffDef_Stmt_Expression A B
+    | _ => case p of PIffFwd_prf  (A,B) => IffFwd_Stmt_Expression A B
+    | _ => case p of PIffBwd_prf  (A,B) => IffBwd_Stmt_Expression A B
+    | _ => case p of PIffIntro_prf  (A,B) => IffIntro_Stmt_Expression A B
     | PKernelDef_prf (nm, vars) => KernelDefinitions.lookup_stmt nm vars
     | PLeftInSoundAx_prf (X,Y,Z) => LeftInSoundAx_Stmt_Expression X Y Z
     | PRightInSoundAx_prf (X,Y,W) => RightInSoundAx_Stmt_Expression X Y W
@@ -815,6 +833,9 @@ struct
 
     
     | PIffDef_prf  (A,B) => IffDef A B
+    | PIffFwd_prf  (A,B) => IffFwd A B
+    | PIffBwd_prf  (A,B) => IffBwd A B
+    | PIffIntro_prf  (A,B) => IffIntro A B
     | PKernelDef_prf (nm, vars) => KernelDefByName nm vars
     | PLeftInSoundAx_prf (X,Y,Z) => LeftInSoundAx X Y Z
     | PRightInSoundAx_prf (X,Y,W) => RightInSoundAx X Y W
@@ -1080,6 +1101,9 @@ struct
   | PEpsIndAx_prf K => (EpsIndAx K, [])
   | PPowSetAx_prf A => (PowSetAx A, [])
   | PIffDef_prf (A, B) => (IffDef A B, [])
+  | PIffFwd_prf (A, B) => (IffFwd A B, [])
+  | PIffBwd_prf (A, B) => (IffBwd A B, [])
+  | PIffIntro_prf (A, B) => (IffIntro A B, [])
   | PKernelDef_prf (nm, vars) => (KernelDefByName nm vars, [])
   | PLeftInSoundAx_prf (X, Y, Z) => (LeftInSoundAx X Y Z, [])
   | PRightInSoundAx_prf (X, Y, W) => (RightInSoundAx X Y W, [])
@@ -1149,6 +1173,9 @@ struct
       | PEpsIndAx_prf _ => true
       | PPowSetAx_prf _ => true
       | PIffDef_prf _ => true
+      | PIffFwd_prf _ => true
+      | PIffBwd_prf _ => true
+      | PIffIntro_prf _ => true
       | PKernelDef_prf (nm, _) =>
           if KernelDefinitions.is_registered nm then true
           else raise (excErr ("syntacticVerifyPass: unregistered kernel definition " ^ nm))
@@ -1257,6 +1284,9 @@ struct
       | PA11_prf _ => ["axm_prop_ex_falso"]
       | PA12_prf _ => ["axm_prop_excluded_middle"]
       | PA13_prf _ => ["axm_prop_verum"]
+      | PIffFwd_prf _ => ["axm_prop_iff_forward"]
+      | PIffBwd_prf _ => ["axm_prop_iff_backward"]
+      | PIffIntro_prf _ => ["axm_prop_iff_intro"]
       | PComprAx_prf _ => ["axm_class_comprehension"]
       | PEpsIndAx_prf _ => ["axm_regularity"]
       | PPowSetAx_prf _ => ["axm_exponent"]
@@ -1418,6 +1448,9 @@ struct
             | PEpsIndAx_prf _ => leaf "PEpsIndAx_prf"
             | PPowSetAx_prf _ => leaf "PPowSetAx_prf"
             | PIffDef_prf _ => leaf "PIffDef_prf"
+            | PIffFwd_prf _ => leaf "PIffFwd_prf"
+            | PIffBwd_prf _ => leaf "PIffBwd_prf"
+            | PIffIntro_prf _ => leaf "PIffIntro_prf"
             | PKernelDef_prf (nm, _) => leaf ("PKernelDef_prf (\"" ^ nm ^ "\")")
             | PLeftInSoundAx_prf _ => leaf "PLeftInSoundAx_prf"
             | PRightInSoundAx_prf _ => leaf "PRightInSoundAx_prf"

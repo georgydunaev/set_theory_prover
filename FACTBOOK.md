@@ -112,7 +112,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
 (operator, 2026-12-03, departure D7):
 - `Omnis`: from a derivation of `(W, Γ ⊢ φ)` infer `(𝘍, [] ⊢ Holds(W, Γ ⊢ φ))`.
 - `Credo`: from `(𝘍, [] ⊢ Holds(S))` infer `S`.
-- `InT` (3.124 `rul_in_t`): from `(𝘍, Γ ⊢ φ)`, derived without `Omnis`, `Credo` and unchecked general
+- `InT` (3.129 `rul_in_t`): from `(𝘍, Γ ⊢ φ)`, derived without `Omnis`, `Credo` and unchecked general
   definitions, infer `(𝘛, Γ ⊢ φ)`. The kernel states the axioms in 𝘍 and checks the whole proof
   of the premise; so every axiom and definition is available in 𝘛 as well.
 
@@ -123,12 +123,12 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   propositional axioms `A0`–`A13` (A12 is excluded middle).
 - Class axioms: `ComprAx` (class comprehension), `EpsIndAx`, `PowSetAx`, `HeredityAx`,
   `LeftInSoundAx`, `RightInSoundAx`, `PairSetAx`, `SizeLimAx`, `OmegaSetAx`, `TarskiAx`
-  (3.72 `axm_tarski_universes`: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD1),
+  (3.73 `axm_tarski_universes`: every set is an element of a set-sized Grothendieck universe; the "universes" of MKTD1),
   `SigmaAx`, `SigmaClassAx`, `ZetaAx`, `ZetaClassAx` (explicit substitution and let, §4),
-  `EpsChoiceAx` (3.123 `axm_global_choice`, global choice: for object-level φ,
+  `EpsChoiceAx` (3.128 `axm_global_choice`, global choice: for object-level φ,
   `(∃x. x set ∧ φ) ⟶ εx.φ ∈ {x | φ}`, so ε chooses a set satisfying φ when there is one),
   and `UnionSetAx` (the union of a set is a set). `UnionSetAx` is not independent: since
-  2026-12-03 entry 3.104 `thm_union` proves it from `TarskiAx`, transitivity of universes and
+  2026-12-03 entry 3.106 `thm_union` proves it from `TarskiAx`, transitivity of universes and
   `HeredityAx` (`types/union_from_tarski.ML`), and no library proof uses the primitive any more.
   It stays in the kernel (kernel axioms are not deleted). Levy derives it even without Tarski's
   axiom (`foundations/080_azriel_levi_union_thm.tex`, `thm:unionisset`).
@@ -139,7 +139,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   a binder of x) or as `P⦇t/x⦈`. The one kernel rule `BinderDef` gives `(𝘍, [] ⊢ B x.φ ⟺ δ[φ/P])`
   (or `=` for a class binder) for object-level φ, capturing only x. The definitions are
   `def_at_most_one` (`∃≤1x.P ⟺ ∀x ∀y ((P ∧ P⦇y/x⦈) ⟶ x = y)`), `def_exists_unique`
-  (`∃!x.P ⟺ ∃x.P ∧ ∃≤1x.P`) and `def_description` (3.125 `def_description_binder`, `ιx.P = {z | ∃!x.P ∧ ∃x (P ∧ z ∈ x)}`,
+  (`∃!x.P ⟺ ∃x.P ∧ ∃≤1x.P`) and `def_description` (3.130 `def_description_binder`, `ιx.P = {z | ∃!x.P ∧ ∃x (P ∧ z ∈ x)}`,
   Quine: the unique class satisfying the body, otherwise ∅; no choice). They replace the retired
   rules `UniqDef`, `ExisUniqDef` (#8094) and `IotaDef`. Every binder carries the same payload,
   a typed variable `(x : A)` and a body (D4); comprehension, ε and the defined binders accept only
@@ -154,7 +154,7 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   rules and `A0`–`A13`. Class axioms of MK with global choice and Tarski's axiom: `ComprAx`,
   `EpsIndAx`, `PowSetAx`, `HeredityAx`, `LeftInSoundAx`, `RightInSoundAx`, `SizeLimAx`,
   `PairSetAx`, `OmegaSetAx`, `TarskiAx`, `EpsChoiceAx`; the primitives `UnionSetAx` and
-  `VUniverseAx`, whose library derivations are 3.104 `thm_union` and 3.71 `thm_universal_class_is_class_universe` (the latter also uses the additional cardinal-order axiom below); checked definitions (`IffDef`,
+  `VUniverseAx`, whose library derivations are 3.106 `thm_union` and 3.72 `thm_universal_class_is_class_universe` (the latter also uses the additional cardinal-order axiom below); checked definitions (`IffDef`,
   `KernelDef`, `BinderDef`, and `IfDef`, the definition of the class conditional, D12). Every other rule belongs to an extension (`docs/extensions.txt`).
   The MKTD3 counterpart of each kernel axiom is listed in `VerifiedTheorems.mktd1AxiomRules`
   and shown in `docs/MKTD3_AXIOM_FOOTPRINT.txt`; gate step 5e fails on a kernel axiom without a row.
@@ -162,13 +162,13 @@ axioms, definitions and logical rules belong to 𝘛; only the reflection rules 
   - `CardLessOrderAx` (`PCardLessOrderAx_prf`, `|A| ≺ |B|` iff `A ≺ B`), a theorem of MK with
     global choice that is currently assumed as an intentional primitive axiom (global choice
     itself is now `EpsChoiceAx`, so it can in principle be derived); it is in the axiom
-    footprint of `3.68` (`thm_ordinals_cardinal`), `3.71` (`thm_universal_class_is_class_universe` via
+    footprint of `3.69` (`thm_ordinals_cardinal`), `3.72` (`thm_universal_class_is_class_universe` via
     `v_universe_thm_proof`), and the `V` closure and universe-stage lemmas;
   - `IfTrueAx` / `IfFalseAx`, the two laws of the conditional `IF φ THEN A ELSE B FI`. Kept, but
     no proof uses them (D12, 2026-12-04): the core rule `IfDef` defines the class conditional as
     `{x | (φ ∧ x ∈ A) ∨ (¬φ ∧ x ∈ B)}`, and `types/conditional_from_comprehension.ML` derives
     both laws from it (`docs/models/mktd1_model.tex`, "Conditionals are eliminable");
-  - `VUniverseAx`, "V is a class-universe". It is a backup only: 3.71 `thm_universal_class_is_class_universe` is proved from the axioms above
+  - `VUniverseAx`, "V is a class-universe". It is a backup only: 3.72 `thm_universal_class_is_class_universe` is proved from the axioms above
     (`v_universe_thm_proof`), and no proof uses `VUniverseAx`.
 - **Unchecked postulates.** `KernelDefinitions.new_general_definition` emits a closed body as a
   theorem without any conservativity check, so it is an axiom in all but name. Only the names in
@@ -318,7 +318,7 @@ Decided by the operator on 2026-12-09: the four meanings are named and kept apar
 
 | # | Name | What it is | Model |
 |---|---|---|---|
-| 1 | **small type**; sorts `SmallType n` | a type whose carrier is a set; in MKTD1 the sort `SmallType` (`Small_Col`), entering type annotations through `small(a)` | `⟦SmallType n⟧ = U_n`, the n-th Tarski universe of M: `U_0` is the least universe, `U_{n+1}` the least universe containing `U_n`. A universe contains ω (3.70 `def_class_universe`), so `U_n = V_{μ_n}` with `μ_n` the n-th inaccessible |
+| 1 | **small type**; sorts `SmallType n` | a type whose carrier is a set; in MKTD1 the sort `SmallType` (`Small_Col`), entering type annotations through `small(a)` | `⟦SmallType n⟧ = U_n`, the n-th Tarski universe of M: `U_0` is the least universe, `U_{n+1}` the least universe containing `U_n`. A universe contains ω (3.71 `def_class_universe`), so `U_n = V_{μ_n}` with `μ_n` the n-th inaccessible |
 | 2 | **large type**; MKTD3 sorts `LargeType i` (SML `Universe i`) | a type over the domain of discourse: `Class`, `Set`, `Class → Class`, `Class → Prop`; in MKTD1 every type annotation (`Huge_Col`) | `⟦LargeType i⟧ = V_{λ_i}`, external universes above κ (`docs/models/mktd3_model.tex`) |
 | 3 | **`Type`** | the sort of all types; not itself a type, so `Type : Type` never holds | none inside the calculi (metalevel 0, §6) |
 | 4 | **`Type.Expression`** | syntax of type expressions | none (metalevel 1); MKTD1 `Huge_Col_Expression` |
@@ -338,14 +338,14 @@ reads them and the printers write them.
 ## 7. Pairs and equality
 
 - **Dunaev tagged pair** `(A, B) = mark(A, 1) ∪ mark(B, 2)` with tags `1 = {∅}` and
-  `2 = {∅, {∅}}` (3.78 `def_dunaev_ordered_pair`, `types/universe_definitions.ML`; its only AST node is
+  `2 = {∅, {∅}}` (3.79 `def_dunaev_ordered_pair`, `types/universe_definitions.ML`; its only AST node is
   `CpOPair`) works for
   arbitrary classes, including proper classes. Projections and injectivity: `thm_3_77_dunaev_pr1_sub`,
   `thm_3_78_dunaev_pr2_sub`, `thm_dunaev_opair_injective`. The projection symbols `pr1`, `pr2`
   (`CpSymbol ("pr1", …)`) are defined by `def_first_projection`, `def_second_projection`
   (`types/type_former_models.ML`); `thm_projections_of_pair` gives `pr1((A, B)) = A`, `pr2((A, B)) = B`.
 - **Kuratowski pair** `opairK(a, b) = {{a}, {a, b}}` is only meaningful for sets; it collapses on
-  proper classes (AST node `CpSymbol ("opairK", …)`, 3.54 `def_kuratowski_pair`). The two pairs are
+  proper classes (AST node `CpSymbol ("opairK", …)`, 3.53 `def_kuratowski_pair`). The two pairs are
   different symbols and are never identified.
 - Class equality is extensional with elements on the right: `A = B ⟺ ∀Y (Y ∈ A ⟺ Y ∈ B)` for all
   classes. The membership-profile characterisation `∀Y (A ∈ Y ⟺ B ∈ Y)` holds only for sets.

@@ -564,6 +564,12 @@ fun MP_rul () : Rule = (
   end
 );
 
+(* [WHY] Operator 2026-12-10: the biconditional is governed by three axioms that use implication
+   only (kernel IffFwd, IffBwd, IffIntro); iff_def_fm is the theorem thm_iff_conjunction. *)
+fun iff_fwd_fm () = let open GlobVar in ((A <-> B) --> (A --> B)) end;
+fun iff_bwd_fm () = let open GlobVar in ((A <-> B) --> (B --> A)) end;
+fun iff_intro_fm () = let open GlobVar in ((A --> B) --> ((B --> A) --> (A <-> B))) end;
+
 fun iff_def_fm () = (
   let
     open GlobVar;
@@ -1931,13 +1937,13 @@ fun tarski_axm_entry_fm () =
         (Exis (TyVariable_id (vu, TClass)) (And (EInject (HPUniverse u)) (In x u))))
   end;
 
-(* [WHY] 3.72 axm_tarski_universes is a primitive kernel axiom (TarskiAx, 06_definitions.ML). The index formula
+(* [WHY] 3.73 axm_tarski_universes is a primitive kernel axiom (TarskiAx, 06_definitions.ML). The index formula
    above must be exactly the kernel statement; loading fails otherwise. *)
 val _ =
   if Thm.Stmt_Expression (TarskiAx ()) =
      Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((tarski_axm_entry_fm ()))
   then ()
-  else raise Fail "3.72 axm_tarski_universes: index formula differs from the kernel axiom TarskiAx";
+  else raise Fail "3.73 axm_tarski_universes: index formula differs from the kernel axiom TarskiAx";
 
 fun transitive_class_induction_thm_entry_fm () = (
   let
@@ -2115,7 +2121,7 @@ fun omnis_rul () : Rule = (
   end
 );
 
-(* Credo (kernel rule PCredo_prf, Thm.Credo), entry 3.74 rul_soundness_of_full_theory: from (F, [] |- Holds(S)) derive S, the
+(* Credo (kernel rule PCredo_prf, Thm.Credo), entry 3.75 rul_soundness_of_full_theory: from (F, [] |- Holds(S)) derive S, the
    converse of Omnis. [WHY] Operator 2026-12-05: until then shown as the formula
    forall phi ((F, [] |- phi) --> eval(phi)), which reads as an axiom; the kernel rule has a premise.
    Displayed like Omnis: premise Holds(F, [] |- alpha), conclusion <<alpha>>. *)
@@ -2185,19 +2191,19 @@ fun soundness_def_entry_show () = (
 );
 
 (* ========================================================================= *)
-(* Decoupled Semantic Completeness (Omniscience, 3.75 stm_semantic_completeness_of_full_theory) vs. Syntactic         *)
-(* Negation-Completeness (3.76 stm_negation_completeness_of_full_theory) in MKTD1-system (MKTD1-theory) [Goal 4.1]:   *)
+(* Decoupled Semantic Completeness (Omniscience, 3.76 stm_semantic_completeness_of_full_theory) vs. Syntactic         *)
+(* Negation-Completeness (3.77 stm_negation_completeness_of_full_theory) in MKTD1-system (MKTD1-theory) [Goal 4.1]:   *)
 (*   Note: Fixes a previous AI model's erroneous comment that had described  *)
 (*   syntactic negation-completeness on the semantic completeness formula    *)
 (*   by completely decoupling the two principles into separate entries:      *)
-(*   1. Semantic Completeness / Omniscience (Entry 3.75 stm_semantic_completeness_of_full_theory                      *)
+(*   1. Semantic Completeness / Omniscience (Entry 3.76 stm_semantic_completeness_of_full_theory                      *)
 (*      stm_semantic_completeness_of_full_theory, kernel constructor              *)
 (*      POmnisSem_prf / POmnis_prf):                                         *)
 (*        forall (phi:Fm), eval(phi) ==> (F, [] |- phi)                      *)
 (*      Asserts that every sentence phi that evaluates to true under the     *)
 (*      intended metatheoretic evaluation operator EEval (eval_M) is         *)
 (*      derivable in the full theory F with empty undischarged context [].   *)
-(*   2. Syntactic Negation-Completeness (Entry 3.76 stm_negation_completeness_of_full_theory                          *)
+(*   2. Syntactic Negation-Completeness (Entry 3.77 stm_negation_completeness_of_full_theory                          *)
 (*      stm_negation_completeness_of_full_theory, kernel constructor              *)
 (*      POmnisNeg_prf):                                                      *)
 (*        forall (phi:Fm), not (F, [] |- not phi) ==> (F, [] |- phi)         *)
@@ -2206,13 +2212,13 @@ fun soundness_def_entry_show () = (
 (*      phi itself is derivable in F from [].                                *)
 (*   3. Conditional Equivalence (reconciled with foundations/010_logic.tex): *)
 (*      In a fixed classical interpretation M, soundness of F                *)
-(*      ((F, [] |- psi) ==> eval_M(psi), Entry 3.74 rul_soundness_of_full_theory)*)
-(*      together with syntactic negation-completeness (3.76 stm_negation_completeness_of_full_theory) implies         *)
-(*      semantic completeness (omniscience, 3.75 stm_semantic_completeness_of_full_theory): if eval_M(phi) holds,     *)
+(*      ((F, [] |- psi) ==> eval_M(psi), Entry 3.75 rul_soundness_of_full_theory)*)
+(*      together with syntactic negation-completeness (3.77 stm_negation_completeness_of_full_theory) implies         *)
+(*      semantic completeness (omniscience, 3.76 stm_semantic_completeness_of_full_theory): if eval_M(phi) holds,     *)
 (*      soundness rules out (F, [] |- not phi), so negation-completeness     *)
-(*      yields (F, [] |- phi). Conversely, semantic completeness (3.75 stm_semantic_completeness_of_full_theory)      *)
+(*      yields (F, [] |- phi). Conversely, semantic completeness (3.76 stm_semantic_completeness_of_full_theory)      *)
 (*      together with classical semantic bivalence (eval_M(phi) or           *)
-(*      eval_M(not phi)) implies syntactic negation-completeness (3.76 stm_negation_completeness_of_full_theory).     *)
+(*      eval_M(not phi)) implies syntactic negation-completeness (3.77 stm_negation_completeness_of_full_theory).     *)
 (* ========================================================================= *)
 
 fun semantic_completeness_of_F_axm_entry_fm () = (
@@ -2598,8 +2604,11 @@ val _ = CheckSelection.useIfNeeded "types/def_generators.ML";
 val _ = CheckSelection.useIfNeeded "types/seq_kit_base.ML";
 val _ = CheckSelection.useIfNeeded "types/union_from_tarski.ML";
 val _ = CheckSelection.useIfNeeded "types/conditional_from_comprehension.ML";
-val _ = CheckSelection.useIfNeeded "types/universe_definitions.ML";
+(* [WHY] eq_subst.ML before universe_definitions.ML (2026-12-10): definitions there use Succ,
+   and their proofs get the expanded definiens by equality substitution (DefGen.unfold). *)
+val _ = CheckSelection.useIfNeeded "types/class_equality.ML";
 val _ = CheckSelection.useIfNeeded "types/eq_subst.ML";
+val _ = CheckSelection.useIfNeeded "types/universe_definitions.ML";
 val _ = CheckSelection.useIfNeeded "types/type_conditionals.ML";
 val _ = CheckSelection.useIfNeeded "types/guarded_definitions.ML";
 val _ = CheckSelection.useIfNeeded "types/let_subst.ML";

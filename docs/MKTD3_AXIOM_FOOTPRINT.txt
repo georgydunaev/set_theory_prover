@@ -12,11 +12,11 @@ Class-theory axioms postulated in MKTD3 (mktdAxiomTable; all in the core, docs/e
   axm_heredity = MKTD1 axm_heredity (3.12): axiom in both
   axm_exponent = MKTD1 axm_exponent (3.13): axiom in both
   axm_regularity = MKTD1 axm_regularity (3.14): axiom in both
-  axm_omega_set = MKTD1 axm_omega_is_set (3.57): axiom in both
-  axm_pair_set = MKTD1 axm_pair_set (3.145): axiom in both
-  axm_union_set = MKTD1 thm_union (3.100): axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx
-  axm_tarski_universes = MKTD1 axm_tarski_universes (3.70): axiom in both
-  axm_global_choice = MKTD1 axm_global_choice (3.119): MKTD1 states it for the binder epsilon, MKTD3 for the constant choice
+  axm_omega_set = MKTD1 axm_omega_is_set (3.59): axiom in both
+  axm_pair_set = MKTD1 axm_pair_set (3.149): axiom in both
+  axm_union_set = MKTD1 thm_union (3.104): axiom in both (kernel rule UnionSetAx); MKTD1 proves it from TarskiAx
+  axm_tarski_universes = MKTD1 axm_tarski_universes (3.72): axiom in both
+  axm_global_choice = MKTD1 axm_global_choice (3.123): MKTD1 states it for the binder epsilon, MKTD3 for the constant choice
 
 MKTD1 kernel axiom rules and their MKTD3 counterparts (mktd1AxiomRules):
   ComprAx -> definition: In_Kappa of DependentEval.definitionTable (members of {x | phi} are the sets satisfying phi)
@@ -31,7 +31,7 @@ MKTD1 kernel axiom rules and their MKTD3 counterparts (mktd1AxiomRules):
   SizeLimAx -> none: MKTD3 does not postulate limitation of size; no MKTD3 theorem needs it
   PairSetAx -> axm_pair_set
   UnionSetAx -> axm_union_set
-  VUniverseAx -> none: backup only, MKTD1 proves it as 3.69
+  VUniverseAx -> none: backup only, MKTD1 proves it as 3.71 thm_universal_class_is_class_universe
   CardLessOrderAx -> none: extension 'Cardinal order axiom' (docs/extensions.txt 3.0; MKTD1 entry axm_card_less_order)
   IfTrueAx -> none: extension 'Conditionals'; kept unused, the library derives it from the definition IfDef (D12)
   IfFalseAx -> none: extension 'Conditionals'; kept unused, the library derives it from the definition IfDef (D12)
@@ -65,8 +65,8 @@ Other postulates of MKTD3 (mktd3PostulateTable; kind, then note):
   pst_funext [type theory]: function extensionality (LargeType_0); holds in the set model, where a function is its graph
   pst_funext_small [type theory]: function extensionality for a domain in SmallType_0, the strict form of pst_funext used by MKTD2; holds in the model of MKTD2, where such a function is a family with a set domain
   pst_proof_irrelevance [type theory]: any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}
-  pst_cardof_omega [theorem]: |omega| = omega under MKTD1 3.41 def_cardinality; the MKTD1 core proves this equality (lem_omega_card_eq); in MKTD3 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
-  pst_cardof_on [theorem]: |On| = On under MKTD1 3.41 def_cardinality (no ordinal dominates On); in MKTD3 the equality is open; theorem 53 proves Card(On) separately using V as its witness
+  pst_cardof_omega [theorem]: |omega| = omega under MKTD1 3.43 def_cardinality; the MKTD1 core proves this equality (lem_omega_card_eq); in MKTD3 CardOf (3.43 def_cardinality) and the order CardLessEq (3.42 def_card_less_eq) are defined; the derivation is open
+  pst_cardof_on [theorem]: |On| = On under MKTD1 3.43 def_cardinality (no ordinal dominates On); in MKTD3 the equality is open; theorem 53 proves Card(On) separately using V as its witness
 
 Irreducible postulates used by Derived theorems (kind, count, then theorem names):
   pst_dneg_elim [logic] (1): thm_a10

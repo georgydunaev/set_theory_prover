@@ -281,6 +281,15 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PIffDef_prf (A, B) =>
         (Truth.Expression.isFree ifz A)
           orelse (Truth.Expression.isFree ifz B)
+    | PIffFwd_prf (A, B) =>
+        (Truth.Expression.isFree ifz A)
+          orelse (Truth.Expression.isFree ifz B)
+    | PIffBwd_prf (A, B) =>
+        (Truth.Expression.isFree ifz A)
+          orelse (Truth.Expression.isFree ifz B)
+    | PIffIntro_prf (A, B) =>
+        (Truth.Expression.isFree ifz A)
+          orelse (Truth.Expression.isFree ifz B)
     | PKernelDef_prf (_, lvs) => List.exists isLV lvs
     | PLeftInSoundAx_prf (X, Y, Z) => isLV X orelse isLV Y orelse isLV Z
     | PRightInSoundAx_prf (X, Y, W) => isLV X orelse isLV Y orelse isLV W

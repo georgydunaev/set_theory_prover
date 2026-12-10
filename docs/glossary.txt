@@ -171,15 +171,15 @@ An object-level formula speaks only about classes: it contains no [[holds|Holds]
 @ stratification | Stratification
 The kernel rule that class comprehension {x | φ} and definitions accept only [[object-level|object-level formulas]] φ (stratum 0): no [[holds|Holds]], no evaluation, no [[quotation|antiquotation]] and no other symbol about syntax. Quantifier instances follow the same rule.
 
-Why: 𝘍 is the theory of the [[intended-model|intended model]], so it decides every sentence (<<stm_negation_completeness_of_full_theory|entry 3.76>>). Suppose the language could form a sentence G that says of itself "G is not provable in 𝘍", by the usual diagonal construction, which needs classes defined by formulas about syntax and provability. If 𝘍 proves G, the rule Omnis (<<rul_omnis|entry 3.105>>) gives "G is provable in 𝘍", while G says the opposite. If 𝘍 proves not-G, then "G is provable in 𝘍" follows, and the rule Credo (<<rul_soundness_of_full_theory|entry 3.74>>) gives G. Either way 𝘍 would be inconsistent, so the intended model could not exist.
+Why: 𝘍 is the theory of the [[intended-model|intended model]], so it decides every sentence (<<stm_negation_completeness_of_full_theory|entry 3.77>>). Suppose the language could form a sentence G that says of itself "G is not provable in 𝘍", by the usual diagonal construction, which needs classes defined by formulas about syntax and provability. If 𝘍 proves G, the rule Omnis (<<rul_omnis|entry 3.107>>) gives "G is provable in 𝘍", while G says the opposite. If 𝘍 proves not-G, then "G is provable in 𝘍" follows, and the rule Credo (<<rul_soundness_of_full_theory|entry 3.75>>) gives G. Either way 𝘍 would be inconsistent, so the intended model could not exist.
 
-This is an argument about 𝘍, not a derivation inside the kernel: the kernel has no rule for 3.76 stm_negation_completeness_of_full_theory, so it would not derive the contradiction itself. The restriction is one sufficient way to block the diagonal construction; a weaker one, with numbered strata, is the proposal under review.
+This is an argument about 𝘍, not a derivation inside the kernel: the kernel has no rule for 3.77 stm_negation_completeness_of_full_theory, so it would not derive the contradiction itself. The restriction is one sufficient way to block the diagonal construction; a weaker one, with numbered strata, is the proposal under review.
 
 @ postulate | Unchecked postulate
 A statement the MKTD1 [[kernel]] accepts as an [[axiom]] through its general definition mechanism. The kernel checks that the name is permitted and the statement is closed. It accepts the statement without requiring a [[derivation]]. Proofs that use the statement depend on the postulate, including proofs that use an alias or an earlier theorem proved from it. The verification [[status]] lists these dependencies.
 
 @ entry | Entry
-One numbered item of the Obelisk index: a definition, an axiom, a rule or a theorem. The number has the form section.position, for example 3.67 thm_omega_cardinal. Every entry has its own page ([[entry-page|how to read it]]).
+One numbered item of the Obelisk index: a definition, an axiom, a rule or a theorem. The number has the form section.position, for example 3.68 thm_omega_cardinal. Every entry has its own page ([[entry-page|how to read it]]).
 
 @ symbol | Symbol
 The word is used in several senses. Each symbol page states which ones apply (row "Kind of Symbol") and the formal system the symbol belongs to (row "Theory": MKTD1, MKTD3 or both).

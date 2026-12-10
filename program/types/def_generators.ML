@@ -96,6 +96,13 @@ struct
 
     (* |- lhs(args) <-> rhs(args)   (predicates, membership definitions)
        |- lhs(args) =  rhs(args)    (class operators)                          *)
+    (* [WHY] Operator 2026-12-10: a definiens may use an abbreviation (Succ(a) for a u {a}).
+       EqSubst.expand_on_unfold sets this hook so that unfold returns the closed theorem with
+       the abbreviation expanded, proved from the definition by equality substitution; the
+       proofs written against the expanded body stay unchanged. NONE: the definition itself. *)
+    val unfold_hook : (KernelDefinitions.def_cert -> LVariable list -> Thm option) ref =
+      ref (fn _ => fn _ => NONE)
+
     fun unfold (cert: KernelDefinitions.def_cert) (args: Class.Expression list) : Thm =
       let
         val name = KernelDefinitions.def_name cert
@@ -104,7 +111,8 @@ struct
             raise DefGenError ("unfold " ^ name ^ ": wrong number of arguments")
           else ()
         val canon = KernelDefinitions.def_vars cert
-        fun attempt vars = inst_all (Thm.KernelDef cert vars) args
+        fun closed vars = case !unfold_hook cert vars of SOME th => th | NONE => Thm.KernelDef cert vars
+        fun attempt vars = inst_all (closed vars) args
       in
         attempt canon
         handle _ => attempt (List.map (fn _ => fresh_lvar ()) canon)

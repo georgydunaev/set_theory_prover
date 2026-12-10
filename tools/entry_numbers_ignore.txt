@@ -21,6 +21,8 @@ set_theory_prover/formal/DEMO_THEOREMS_COMPLETE_PROOFS.md   # demo numbers ("Dem
 */build/*
 obeliskproofassistant.github.io/generated/*
 obeliskproofassistant.github.io/MKTD[123]/*
+obeliskproofassistant.github.io/glossary/full.html   # generated (glossary of all systems)
+obeliskproofassistant.github.io/decisions/full.html  # generated (decisions of all systems)
 *_REPORT.txt
 *_FOOTPRINT.txt
 set_theory_prover/docs/models/entry_numbers.tex    # written by this tool (--write-tex)

@@ -1236,7 +1236,7 @@ end;
 
 (* [WHY] D11 option 2 (docs/PLAN_4_BINDERS.md): the defined binders of the kernel.  P is the body,
    P[y/x] its substitution instance; the statements are those of the retired rules UniqDef,
-   ExisUniqDef (ticket #8094) and IotaDef (3.125 def_description_binder, Quine's definite description: the unique class
+   ExisUniqDef (ticket #8094) and IotaDef (3.130 def_description_binder, Quine's definite description: the unique class
    satisfying the body, proper classes included, otherwise the empty class; no choice used).
      def_at_most_one     at-most-one x.P  <->  forall x y ((P /\ P[y/x]) --> x = y)
      def_exists_unique  exists! x.P      <->  (exists x.P) /\ at-most-one x.P
@@ -2087,7 +2087,7 @@ val def_upair_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.55 def_binary_union:
+(* 3.54 def_binary_union:
    forall (A:Class) (B:Class), (A u B) = {x | (x in A) \/ (x in B)} *)
 val def_binunion_cert : KernelDefinitions.def_cert =
   let
@@ -2131,8 +2131,30 @@ val def_bininter_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.57 def_inductive_class:
-   forall (X:Class), (X Ind) <-> ((emptyset in X) /\ forall (a:Class), ((a in X) -> ((a U {a}) in X))) *)
+(* def_successor:  forall (a:Class), Succ(a) = (a u {a})
+   [WHY] Defined before Ind (operator 2026-12-10): Ind, NatModel, LimitOrd, VStageLaws and
+   SetRankLaws say Succ(a) instead of repeating a in a u {a}. *)
+fun ord_succ_of (a: Class.Expression) : Class.Expression =
+  EInject (HC (CpSymbol ("Succ", false, [EInject (HLO (VClass a))])));
+
+val def_successor_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_successor",
+      params = [LVariable_id va],
+      extra_bound = [],
+      lhs = fn [a] => ord_succ_of a
+             | _ => raise (excErr "def_successor: arity mismatch"),
+      rhs = fn [a] => (fn _ =>
+        EInject (CHBinUnion (a, EInject (CHSingleton a))))
+       | _ => raise (excErr "def_successor: params mismatch")
+    }
+  end;
+
+(* 3.58 def_inductive_class:
+   forall (X:Class), (X Ind) <-> ((emptyset in X) /\ forall (a:Class), ((a in X) -> (Succ(a) in X))) *)
 val def_inductive_class_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -2149,10 +2171,7 @@ val def_inductive_class_cert : KernelDefinitions.def_cert =
           Fora (TyVariable_id (a, TClass))
             (EInject (HP (TpImpl (
               EInject (HP (TpIn (EVar a, X))),
-              EInject (HP (TpIn (
-                EInject (CHBinUnion (EVar a, EInject (CHSingleton (EVar a)))),
-                X
-              )))
+              EInject (HP (TpIn (ord_succ_of (EVar a), X)))
             ))))
         )))
        | _ => raise (excErr "def_inductive_class: extra_bound mismatch"))
@@ -2160,7 +2179,7 @@ val def_inductive_class_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.58 def_omega:
+(* 3.59 def_omega:
    forall (x:Class), ((x in omega) <-> forall (Q:Class), ((Q Ind) -> (x in Q))) *)
 val def_omega_cert : KernelDefinitions.def_cert =
   let
@@ -2182,7 +2201,7 @@ val def_omega_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.70 def_class_universe:
+(* 3.71 def_class_universe:
    forall (U:Class), (U class-universe) <->
      (((omega in U) /\ (((U transitive) /\ (U Hereditary)) /\ ((U Powerful) /\ (U Tight)))) /\ (U Pairful)) *)
 val def_class_universe_cert : KernelDefinitions.def_cert =
@@ -2229,7 +2248,7 @@ val def_universe_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.78 def_dunaev_ordered_pair:
+(* 3.79 def_dunaev_ordered_pair:
    forall (A:Class) (B:Class), (A, B) = (mark(A, 1) u mark(B, 2)) *)
 val def_dunaev_opair_cert : KernelDefinitions.def_cert =
   let
@@ -2338,7 +2357,7 @@ fun PairSetAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVa
     end;
 
 
-(** Rule: OmegaSetAx (3.59 axm_omega_is_set: (omega set)) **)
+(** Rule: OmegaSetAx (3.60 axm_omega_is_set: (omega set)) **)
 fun OmegaSetAx_Stmt_Expression () : Stmt.Expression =
   Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Set (EInject (CHOmega))));
 
@@ -2369,11 +2388,11 @@ fun IfFalseAx_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: 
    Stmt_Expression Fau (Ctx_EQuote (XCtx []))
      ((Impl (Neg phi) (Eq (EIf (phi, A, B)) B))));
 
-(** Rule: VUniverseAx (Backup axiom for 3.71 thm_universal_class_is_class_universe: (V class-universe)) **)
+(** Rule: VUniverseAx (Backup axiom for 3.72 thm_universal_class_is_class_universe: (V class-universe)) **)
 fun VUniverseAx_Stmt_Expression () : Stmt.Expression =
   Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((EInject (HPClassUniverse Sets)));
 
-(** Rule: TarskiAx (3.72 axm_tarski_universes, part of MKTD1 by definition, FACTBOOK section 1):
+(** Rule: TarskiAx (3.73 axm_tarski_universes, part of MKTD1 by definition, FACTBOOK section 1):
     forall (x:Class), (x set) --> exists (u:Class), ((u universe) /\ (x in u)) **)
 fun TarskiAx_Stmt_Expression () : Stmt.Expression =
   let
@@ -2391,7 +2410,7 @@ fun TarskiAx_Stmt_Expression () : Stmt.Expression =
   end;
 
 
-(** Rule: UnionSetAx (3.104 thm_union axm_union): forall (x:Class), (x set) --> (U(x) set)
+(** Rule: UnionSetAx (3.106 thm_union axm_union): forall (x:Class), (x set) --> (U(x) set)
     [WHY] The union axiom is not independent: it is derivable from limitation of size, powerset,
     heredity and pairing by Azriel Levy's argument (Levy, "On Von Neumann's Axiom System for Set
     Theory", Amer. Math. Monthly 75 (1968); foundations/080_azriel_levi_union_thm.tex, theorem
@@ -2409,7 +2428,7 @@ fun UnionSetAx_Stmt_Expression () : Stmt.Expression =
         (hp (TpImpl (EInject (HPSet x), EInject (HPSet (EInject (CHUnion x))))))))
   end;
 
-(** Rule: EpsChoiceAx (3.123 axm_global_choice), a schema over object-level phi:
+(** Rule: EpsChoiceAx (3.128 axm_global_choice), a schema over object-level phi:
       (exists (x:Class), (x set) /\ phi) --> (eps x. phi) in {x | phi}
     [WHY] operator 2026-12-03 (decisions.txt, "global-choice"): eps is a primitive binder (D3)
     and had no axiom, so nothing could be proved about it. This axiom makes eps a global choice
@@ -2498,7 +2517,7 @@ fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: 
      end);
 
 (* [WHY] RETIRED 2026-12-03 (D11 option 2, docs/PLAN_4_BINDERS.md): the defining-axiom rules
-   UniqDef (at most one, ticket #8094), ExisUniqDef (exists unique, #8094) and IotaDef (3.125 def_description_binder,
+   UniqDef (at most one, ticket #8094), ExisUniqDef (exists unique, #8094) and IotaDef (3.130 def_description_binder,
    Quine's definite description) are replaced by the binder definitions def_at_most_one,
    def_exists_unique and def_description below and the one rule BinderDef; the statements are the same. *)
 

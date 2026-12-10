@@ -853,11 +853,18 @@ fun IffDef_Stmt_Expression
 );
 
 
-(**
-|-(A-->B)      |-(B-->A)
-------------------------IffI(inference rule is to be implemented)
-|-(A<->B)
+(** The biconditional by implication only (operator 2026-12-10): IffDef above is no longer used
+by any proof; the equivalence it stated is the theorem thm_iff_conjunction, proved from these.
+|- (A<->B) --> (A-->B)                      IffFwd
+|- (A<->B) --> (B-->A)                      IffBwd
+|- (A-->B) --> ((B-->A) --> (A<->B))        IffIntro
 **)
+fun IffFwd_Stmt_Expression (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((A<->B)-->(A-->B));
+fun IffBwd_Stmt_Expression (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((A<->B)-->(B-->A));
+fun IffIntro_Stmt_Expression (A:Truth.Expression) (B:Truth.Expression) : Stmt.Expression =
+  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((A-->B)-->((B-->A)-->(A<->B)));
 
 
 (* forall A: forall B: (A=B <-> ((A \226\138\134 B)/\(B \226\138\134 A)) ) *)

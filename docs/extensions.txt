@@ -10,7 +10,7 @@ be missing).
 
 The core is Morse-Kelley class theory (MK) with global choice and Tarski's axiom of universes,
 in classical first-order logic. Global choice is the axiom EpsChoiceAx for the binder epsilon
-(entry 3.123 axm_global_choice, operator 2026-12-03), as in Kelley's and Morse's own systems. Implementing the core correctly is the minimal programme of Obelisk.
+(entry 3.128 axm_global_choice, operator 2026-12-03), as in Kelley's and Morse's own systems. Implementing the core correctly is the minimal programme of Obelisk.
 
 Everything else that Obelisk adds is an extension of the core. In software terms these are the
 features of Obelisk. They are called extensions here because the logical classification below
@@ -31,7 +31,7 @@ theory", core and further primitives separately).
 Which rules are core is decided in one place in the kernel: Thm.rule_extension
 (program/newchecker/07_theorems.ML, 2026-12-03), with one row per rule and no default. Core: the
 logical and structural rules, the axioms of MK with global choice and Tarski's axiom, the
-primitives UnionSetAx and VUniverseAx (proved from them as 3.104 thm_union and 3.71 thm_universal_class_is_class_universe), and the checked definitions
+primitives UnionSetAx and VUniverseAx (proved from them as 3.106 thm_union and 3.72 thm_universal_class_is_class_universe), and the checked definitions
 (kind D, including BinderDef). Every other rule names the item of section 3 it belongs to; an
 unchecked general definition is reported as "Unchecked postulate <name>". Thm.extensions_used
 collects them over a whole proof; the index shows the result in the row "Extensions of the
@@ -79,8 +79,8 @@ for the new principles are not yet written. Entry names refer to the index
 Cardinal order axiom
   CardLessOrderAx: |A| ≺ |B| ⟺ A ≺ B. A theorem of MK with global choice, assumed as a kernel
   primitive until it is derived (docs/PLAN_6_UNION_AND_CARD_ORDER.md). Until then the kernel
-  reports it as an extension, so that no proof using it is marked as core only. Used by 3.68 thm_ordinals_cardinal
-  and 3.71 thm_universal_class_is_class_universe. Index entry: axm_card_less_order. Status: experimental.
+  reports it as an extension, so that no proof using it is marked as core only. Used by 3.69 thm_ordinals_cardinal
+  and 3.72 thm_universal_class_is_class_universe. Index entry: axm_card_less_order. Status: experimental.
 
 3.1 Formulas about formulas (reflection). Kind P unless stated.
 
@@ -163,9 +163,9 @@ Binders "at most one" and "exactly one"
 
 Descriptions
   The binders ι (definite description) and ε (indefinite description) on classes. Kernel:
-  CpBinder "Description", CpEps. ε is part of the core: EpsChoiceAx (3.123 axm_global_choice) says that εx.φ is a
+  CpBinder "Description", CpEps. ε is part of the core: EpsChoiceAx (3.128 axm_global_choice) says that εx.φ is a
   set satisfying φ when some set does; nothing is said otherwise. ι is the defined binder of the
-  binder definition def_description (3.125 def_description_binder, Quine, rule BinderDef): ιx.φ = {z | ∃!x.φ ∧ ∃x (φ ∧ z ∈ x)}, the unique class satisfying φ, otherwise
+  binder definition def_description (3.130 def_description_binder, Quine, rule BinderDef): ιx.φ = {z | ∃!x.φ ∧ ∃x (φ ∧ z ∈ x)}, the unique class satisfying φ, otherwise
   the empty class. Kind D (definitional); no choice is used.
 
 3.3 Types.

@@ -18,6 +18,9 @@ axm_prop_neg_intro
 axm_prop_ex_falso
 axm_prop_excluded_middle
 axm_prop_verum
+axm_prop_iff_forward
+axm_prop_iff_backward
+axm_prop_iff_intro
 == Quantifiers
 axm_discourse_non_empty
 == Classes and sets
@@ -49,7 +52,7 @@ rul_in_t
 rul_soundness_of_full_theory
 
 = Logical notation
-def_iff
+thm_iff_conjunction
 def_at_most_one_binder
 def_exists_unique_binder
 def_description_binder
@@ -127,6 +130,7 @@ thm_ordinals_is_ordinal
 def_limit_ordinal
 thm_ordinals_inductive
 == Natural numbers {Nat}
+def_successor
 def_natural_number_models
 def_class_lists
 def_inductive_class
@@ -171,6 +175,7 @@ thm_ordinals_cardinal
 thm_universal_class_not_cardinal
 
 = Cumulative hierarchy and universes {Universes}
+def_maps_into
 def_von_neumann_stage_laws
 def_von_neumann_stage_graph
 def_set_rank_laws
@@ -194,6 +199,9 @@ thm_pi_predicate_model
 def_dependent_sum
 thm_dependent_sum_pairs
 thm_dependent_sum_projections
+def_total_on
+def_single_valued
+def_family_equality
 def_dependent_product
 thm_dependent_product_application
 thm_dependent_product_lambda
