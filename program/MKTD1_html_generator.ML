@@ -1562,14 +1562,16 @@ val full_range_html = sec_first_num 1 ^ "&ndash;" ^ sec_last_num (5, sec5_count)
 
 (* Binder certificates take a formula body as a schematic argument. The indexed
    presentation has the suffix _binder; the certificate uses its shorter name. *)
-fun binder_schema_entry name =
-  String.isSuffix "_binder" name andalso KernelDefinitions.is_binder_definition
-    (String.substring (name, 0, size name - size "_binder"));
+fun definition_schema_entry name =
+  (String.isSuffix "_binder" name andalso KernelDefinitions.is_binder_definition
+    (String.substring (name, 0, size name - size "_binder"))) orelse
+  (KernelDefinitions.is_registered name andalso Option.isSome
+    (KernelDefinitions.def_unchecked_assumption (KernelDefinitions.lookup_cert name)));
 
 fun sort_to_status name (s: Entry_Sort) : string =
   case s of
       YAxm => "Axiom"
-    | YDef => if binder_schema_entry name then "Definition Schema" else "Definition"
+    | YDef => if definition_schema_entry name then "Definition Schema" else "Definition"
     | YThm => "Theorem"
     | YRul => "Inference Rule"
     | YEmp => "Statement";

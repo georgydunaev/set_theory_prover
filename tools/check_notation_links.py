@@ -155,9 +155,11 @@ def check(root, inventory):
                                ("formula-metavariables", "Metavar"), ("variables", "Var"),
                                ("theory-wau", "Param")):
                 assert re.search(rf"^\d+ +{kind} +{name}(?: |$)", plain, re.M), (name, kind)
-            for name in ("def_at_most_one_binder", "def_exists_unique_binder", "def_description_binder"):
+            for name in ("def_at_most_one_binder", "def_exists_unique_binder",
+                         "def_description_binder", "def_class_conditional"):
                 assert rows[name]["kind"] == "Definition Schema", name
                 assert re.search(rf"^\d+ +Def Schema +{name}$", plain, re.M), name
+            assert rows["def_value_at_arg"]["kind"] == "Definition"
             assert ["#def_pure_graph", "PureGraph"] in page.links
             assert ["#def_value_at_arg", "("] in page.links
         if path.name == "outline.html" and path.parent.name in ("MKTD2", "MKTD3"):
