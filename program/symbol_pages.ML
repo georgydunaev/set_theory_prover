@@ -249,7 +249,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [("theory-tau.html", ("Base Theory " ^ g_math_script_cap_t)),
     ("theory-fau.html", ("Theory of the Intended Model " ^ g_script_cap_f)),
     ("theory-eau.html", ("Elementary Metatheory " ^ g_script_cap_e)),
-    ("theory-wau.html", ("Theory Variable " ^ g_math_script_cap_w))]),
+    ("theory-wau.html", ("Arbitrary theory parameter " ^ g_math_script_cap_w))]),
   ("prf-sort.html",
    "Prf",
    "\\mathsf{Prf}",
@@ -840,9 +840,10 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "snd((a, b)) = b",
    [("sigma-binder.html", ("Dependent Sum " ^ g_greek_cap_sigma ^ " (Entry ") ^ ref_entry "thm_sigma_model" ^ ")"), ("pr2-op.html", "Class-Pair Second Projection pr2 (Entry " ^ ref_entry "def_second_projection" ^ ")")]),
 
-  ("turnstile-derivability.html", g_right_tack, "\\vdash", ("Formal Derivability Turnstile Predicate Symbol (" ^ g_right_tack ^ ", AST Constructor: TpHolds)"), "Predicate Symbol (Ternary Metatheoretic Derivability Judgment)", ("Stmt.Expression " ^ g_rightwards_arrow ^ " Fm   (Holds of a quoted statement, TpHolds)"),
-   ("Ternary metatheoretic derivability predicate " ^ htCode ("(" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")") ^ " asserting that syntactic formula " ^ htCode (g_math_bold_small_phi ^ " : Fm") ^ " is formally derivable in object theory " ^ htCode (g_math_script_cap_w ^ " : Theory") ^ " from hypothesis context " ^ htCode ("C" ^ " : Ctx") ^ "."),
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpHolds of ('Theory_EXP * 'Ctx_EXP * 'Truth_Expression_EXP))") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:682" ^ "). Takes 3 arguments: theory " ^ htCode (g_math_script_cap_w ^ " : Theory") ^ ", context " ^ htCode ("C" ^ " : Ctx") ^ ", and formula " ^ htCode (g_math_bold_small_phi ^ " : Fm") ^ ".")),
+  ("turnstile-derivability.html", g_right_tack, "\\vdash", "Derivability of a statement (Holds)", "Metatheoretic predicate", ("Stmt.Expression " ^ g_rightwards_arrow ^ " Fm"),
+   ("Given a statement " ^ htCode example_sequent ^ ", " ^ htCode "Holds" ^ " asserts that its conclusion is derivable in its theory from its context."),
+   htP (htCode "ApStmt" ^ " constructs the sequent from its three components. " ^
+        htCode "TpHolds" ^ " takes the resulting statement expression as its single argument."),
    ("(" ^ g_script_cap_f ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_psi ^ ") " ^ g_rightwards_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_psi ^ g_math_right_white_square_bracket),
    [rel_entry "rul_soundness_of_full_theory", rel_entry "axm_meta_instantiation", rel_entry "axm_meta_generalisation", rel_entry "axm_meta_conecessitation"]),
 

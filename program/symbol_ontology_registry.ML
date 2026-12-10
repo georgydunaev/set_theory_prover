@@ -770,9 +770,9 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " 3-ary Metatheoretic Hygiene Predicate Symbol (Not a Binder)"),
          ["rul_forall_abstraction", "rul_exists_abstraction"])
     | "turnstile-derivability.html" =>
-        ("HP (TpHolds of ('Theory_EXP * 'Ctx_EXP * 'Truth_Expression_EXP))  [in datatype Truth_p, typetheory.ML]",
-         ("1. Formal theory " ^ g_math_script_cap_w ^ " : Theory; 2. Hypothesis context C : Ctx; 3. Formula " ^ g_math_bold_small_phi ^ " : Fm"),
-         ("No " ^ g_em_dash ^ " Ternary Metatheoretic Derivability Predicate Symbol (" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ", Syntactic Signature: Theory " ^ g_multiplication_sign ^ " Ctx " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm)"),
+        ("TpHolds of 'Stmt_EXPRESSION [Truth_p, typetheory.ML]",
+         "Statement expression S : Stmt.Expression",
+         ("No " ^ g_em_dash ^ " Unary derivability predicate (Stmt.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["rul_soundness_of_full_theory", "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation"])
     | "limit-ord-pred.html" =>
         ("HP (TpSymbol (\"LimitOrd\", false, [EInject (HLO (VClass A))]))  [def_limit_ord_cert in universe_definitions.ML]",
@@ -905,7 +905,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Syntactic Formula Sort (Fm = Bool.Expression)"),
          ["axm_prop_weakening", "axm_class_comprehension"])
     | "stmt-sort.html" =>
-        ("OpConstructor UStmt (TStmt)  [in datatype Stmt_p, typetheory.ML]",
+        ("UStmt (sort), ApStmt (sequent constructor) [typetheory.ML]",
          ("Sequent with theory " ^ g_math_script_cap_w ^ " : Theory, context C : Ctx and conclusion " ^ g_math_bold_small_phi ^ " : Fm"),
          ("No " ^ g_em_dash ^ " Syntactic Sequent Judgment Sort (Stmt)"),
          ["rul_soundness_of_full_theory"])
@@ -1275,7 +1275,7 @@ fun raw_formation_rule_info lookup_formation_index slug =
         | "fresh-pred.html" =>
             ("FormMetaHygiene", mk_form_binary (("x", "Variable"), (g_math_bold_small_beta, "Fm"), ("Fresh(x, " ^ g_math_bold_small_beta ^ ")"), "Fm"))
         | "turnstile-derivability.html" =>
-            ("FormMetaHygiene", mk_form_ternary ((g_math_script_cap_w, "Theory"), ("C", "Ctx"), (g_math_bold_small_phi, "Fm"), ("(" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")"), "Fm"))
+            ("FormMetaHygiene", mk_form_unary (("S", "Stmt.Expression"), "Holds(S)", "Fm"))
         | "enc.html" =>
             ("FormMetaHygiene", mk_form_unary (("u", "A.Expression"), "Enc(u)", "Class.Expression"))
         | "dec.html" =>
