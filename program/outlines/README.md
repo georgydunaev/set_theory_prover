@@ -9,7 +9,7 @@
 = Section title               one "=" per level; expanded on the page
 == Subsection [closed]        [closed]: collapsed on the page
 == Pairs {Pairs}              {Name}: the section is a structure (see below)
-entry_name                    places an entry (it keeps its number) or a constant
+entry_name                    places an entry or a constant
   lem_name                    indented: a lemma proved for the entry above
 ```
 
@@ -18,10 +18,10 @@ Layout (operator 2026-12-08):
   "Lemmas proved for it" under a theorem, "Congruence rules", "Other lemmas";
 - the outline starts with the sections "Types" and "Constants": every type declaration and
   constant the spec does not place (MKTD3: the kernel type formers Type, Pi, Sigma, Id, Sum,
-  List, Tree, W come first, numbered K.n, from `kernelFormers` in `mktd3_symbol_references.ML`;
+  List, Tree, W come first, from `kernelFormers` in `mktd3_symbol_references.ML`;
   kernel declarations whose type is a sort or a type family (`ListW : Type_0 -> Type_0`) are Typ,
   the other constants Symb; MKTD1: the sorts (kind Sort; a family of sorts such as Expression is
-  Sort Schema), and the primitives membership and class comprehension,
+  Sort Schema), membership, class comprehension, and the primitive logical and syntactic notation,
   `MKTD1_html_generator.ML`, `write_outline`);
 - a symbol (kind Symb, formerly Con) is declared with its type at the metalevel
   (`Symb In : Class × Class → Fm`; MKTD3 `Symb In : Class → Class → Prop`); its notation, if
@@ -48,3 +48,8 @@ Rules (checked by the generator):
   other unlisted lemmas go to the collapsed section "Other lemmas".
 
 Mark a section [closed] only if, like a lemma group, it is not read on its own.
+
+The readers see consecutive positions in the final outline, including declarations and nested lemmas.
+Use stable names in references. A formula occurrence links to the declaring or defining row.
+A row name opens its standalone page. MKTD1 definitions are grouped by subject before the axioms
+and theorems that cite them. Keep each defining formula after its prerequisites.

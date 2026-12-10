@@ -2573,10 +2573,14 @@ fun render_occurrences view base name schema fallback =
                String.concatWith ", " (map (fn (_,symbol,_) => symbol) (!expected))) end
   end;
 
+val outline_positions = HashArray.hash 512 : string HashArray.hash;
+fun outline_position name = valOf (HashArray.sub (outline_positions, name));
+
 fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, side_cond, comment_str), proof_status) =
   let
     val clean_num = clean_plain_text num
     val ename = lookup_entry_name clean_num
+    val displayNum = if is_standalone then outline_position ename else clean_num
     val prf_ctor = lookup_prf_constructor ename
     val judg_str = lookup_judgements clean_num
     val clean_title = html_escape (clean_plain_text title)
@@ -2644,7 +2648,7 @@ fun render_entry_row_ctx is_standalone base_href ((num, title, status, formula, 
     val source_row =
       "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Source Line") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htAA [htAttr "href" src_url, htAttr "class" "sym-link", htAttr "target" "_blank", htAttr "title" ("View definition in set_theory_prover/program/types/entries.ML at line " ^ src_line_str)] (htCode ("entries.ML:L" ^ src_line_str))) ^ "\n            ") ^ "\n"
   in
-    "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ml_label] "" ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] clean_num) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ plain_words_row base_href ename ^ "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ latex_formula ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ judg_row ^ side_row ^ schema_rows ^ proof_term_row ^ comment_row ^ axioms_used_row ^ source_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (verification_cell base_href proof_status) ^ "\n            ") ^ "\n" ^ (if is_standalone then "" else
+    "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ml_label] "" ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] displayNum) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ plain_words_row base_href ename ^ "            " ^ htTrA [htAttr "class" "row-unicode"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-latex"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (LaTeX)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-latex"] (badge0 ^ "\\(" ^ latex_formula ^ "\\)") ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTrA [htAttr "class" "row-ansii"] ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ judg_row ^ side_row ^ schema_rows ^ proof_term_row ^ comment_row ^ axioms_used_row ^ source_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Verification" ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (verification_cell base_href proof_status) ^ "\n            ") ^ "\n" ^ (if is_standalone then "" else
     "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Standalone Page") ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htAA [htAttr "href" cert_href, htAttr "class" "sym-link"] (htCode ename)) ^ "\n            ") ^ "\n") ^ "            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
   end;
 
@@ -3199,8 +3203,8 @@ fun render_decisions_page () =
 
 (* ---------------- Outline (operator 2026-12-05) ----------------
    [WHY] One compact list of every statement in the look of the old terminal demo: number, kind,
-   name, statement, side condition. Index entries first, then the library lemmas checked by
-   DefGen.verify (numbered L.1, L.2, ... in load order). *)
+   name, statement, side condition. The displayed position is assigned after arranging the declarations,
+   index entries and checked library lemmas in reading order. *)
 fun outline_kind (status: string) : string =
   let val s = clean_plain_text status
   in
@@ -3570,8 +3574,7 @@ fun write_outline () : int =
             EInject (HA (ApStmt (_, ctx, EInject (HQuote _)))) =>
               if ctx = Ctx_EQuote (XCtx []) then name else key
           | _ => key
-        val number = case List.find (fn (_,_,label,_,_) => label = name) rows of
-            SOME (num,_,_,_,_) => num | NONE => raise Fail ("Missing outline row for " ^ name)
+        val number = outline_position name
         fun field label value = htTr (htThA [htAttr "class" "field-name"] label ^
                                       htTdA [htAttr "class" "field-value"] value)
         fun formula label view cls =
@@ -3593,7 +3596,6 @@ fun write_outline () : int =
         write_both (lemma_statement_page name) (theorem_page (number, html_escape name, name, row));
         write_both (entry_proof_page name) (header ^ body ^ html_footer_sub)
       end
-    val _ = List.app write_lemma lemmas
     (* [WHY] Operator 2026-12-08: the outline is a tree of collapsible sections
        (program/outlines/mktd1_sections.txt). A membership lemma lem_X_membership belongs to its
        definition def_X; congruence lemmas form the collapsed section "Congruence rules"; the
@@ -3648,7 +3650,39 @@ fun write_outline () : int =
        declaration symbolWord ("class_comprehension", "class-comprehension.html",
                    "Variable " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Class", "{x | ...}",
                    "the class of all sets x satisfying a formula (binder)")]
-    val entryItems = types @ constants @ List.map one entryRows
+    (* A registered definition may be cited by an index entry before it has an
+       index entry of its own. Its outline row displays the same checked formula. *)
+    fun registeredRow (OlsEntry name) =
+          if not (KernelDefinitions.is_registered name) orelse
+             List.exists (fn (_,_,entry,_,_) => entry = name) entryRows then NONE
+          else let val fm = KernelDefinitions.def_formula (KernelDefinitions.lookup_cert name)
+                   fun printFm () = with_show_types false (fn () => Truth.Expression.dStr dStr_init fm)
+                   val _ = entry_occurrences := (name, capture_occurrences (fn () => (printFm (), ""))) :: !entry_occurrences
+               in SOME (one ("", "Def", name, printFm (), "")) end
+      | registeredRow _ = NONE
+    val definitions = List.mapPartial registeredRow spec
+    val statements = definitions @ List.map one entryRows
+    val lemmaItems = List.map one lemRows
+    (* The occurrence printer gives each defined head its kernel registration key.
+       Map the notation-page spelling of the same head back to that definition. *)
+    val aliases = List.mapPartial (fn (key,name) =>
+      if List.exists (fn r => #name r = name) statements
+      then SOME (reference_page key, name) else NONE) symbol_definitions @
+      List.mapPartial (fn r => if #kind r = "Def" then SOME ("definitions/" ^ #name r ^ ".html", #name r)
+                               else NONE) statements @
+      [("symbols/class-if-then-else.html", "def_class_conditional")]
+    val paths = HashArray.hash 256 : bool HashArray.hash
+    fun mark path = (HashArray.update (paths, path, true); path)
+    val _ = List.app (fn r => ignore (outline_map_hrefs mark (#html r))) (statements @ lemmaItems)
+    fun syntax (slug, glyph, _, gloss, _, signatureText, _, _, _, _) =
+      let val href = "symbols/" ^ slug
+          val name = OS.Path.base slug
+      in if Option.isSome (HashArray.sub (paths, href)) andalso
+            not (List.exists (fn (path,_) => path = href) aliases) andalso
+            not (List.exists (fn r => outline_name_href r = href) (types @ constants))
+         then SOME (declaration symbolWord (name, slug, clean_plain_text signatureText, clean_plain_text glyph, gloss))
+         else NONE end
+    val entryItems = types @ constants @ List.mapPartial syntax personal_symbol_pages @ statements
     fun owner l =
       if String.isPrefix "lem_" l andalso String.isSuffix "_membership" l then
         let val d = "def_" ^ String.substring (l, 4, String.size l - 4 - String.size "_membership")
@@ -3672,8 +3706,15 @@ fun write_outline () : int =
       in walk spec [] [] end
     val _ = if List.null misplacedAxioms then ()
             else raise Fail ("outline: axioms outside the section Axioms and outside every structure: " ^ String.concatWith ", " misplacedAxioms)
-    val tree = outline_tree {spec = spec, items = entryItems, lemmas = List.map one lemRows,
-                             owner = owner, extra = extra}
+    val tree = outline_prepare {aliases = aliases, tree = outline_tree
+      {spec = spec, items = entryItems, lemmas = lemmaItems, owner = owner, extra = extra}}
+    fun remember (OlSection {children,...}) = List.app remember children
+      | remember (OlItem (row, children)) =
+          (HashArray.update (outline_positions, #name row,
+             Substring.string (Substring.takel Char.isDigit (Substring.full (#text row))));
+           List.app remember children)
+    val _ = List.app remember tree
+    val _ = List.app write_lemma lemmas
     val plain =
       (nameMKTD1 ^ " Outline\n\n") ^
       "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
@@ -3941,7 +3982,7 @@ val _ =
         val (sec_id, sec_title, _) = section_info clean_num
         val row_html = render_entry_row_ctx true ("../" ^ entries_page) e
         val item_hdr = make_html_header (
-          clean_num ^ " " ^ clean_title,
+          outline_position ename ^ " " ^ clean_title,
           clean_status ^ " " ^ htCode ename ^ " in section " ^ sec_title ^ " &mdash; " ^ htAA [htAttr "href" (("../" ^ entries_page ^ "#") ^ ename), htAttr "style" "color: #38bdf8;"] ("see it in the list of all entries"),
           "../",
           false
@@ -3949,7 +3990,7 @@ val _ =
         (* [WHY] the description of the whole section read as if it described this entry *)
         val item_body = render_sections [(sec_id, "Details", "", [row_html])]
         val page_html = if String.isPrefix "Theorem" clean_status then
-          theorem_page (clean_num, clean_title, ename, row_html)
+          theorem_page (outline_position ename, clean_title, ename, row_html)
           else item_hdr ^ item_body ^ html_footer_sub
       in
         write_both (entry_proof_page ename) page_html

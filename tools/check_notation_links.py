@@ -51,7 +51,7 @@ class Page(HTMLParser):
             self.anchor = None
 
 
-class DependentOutline(HTMLParser):
+class Outline(HTMLParser):
     def __init__(self, source):
         super().__init__()
         self.seen = set()
@@ -137,9 +137,13 @@ def check(root, inventory):
                     assert not Path(target).name in {"parentheses.html", "mktd1-parentheses.html", "mktd3-parentheses.html"}, path
                 if path.name == "outline.html":
                     occurrences[path.parent.name, Path(target).name] += 1
-        if path.name == "outline.html" and path.parent.name in ("MKTD2", "MKTD3"):
-            outline = DependentOutline(source)
+        if path.name == "outline.html":
+            outline = Outline(source)
             assert outline.numbers == list(range(1, len(outline.numbers) + 1)), path
+        if path.name == "outline.html" and path.parent.name == "MKTD1":
+            assert ["#def_pure_graph", "PureGraph"] in page.links
+            assert ["#def_value_at_arg", "("] in page.links
+        if path.name == "outline.html" and path.parent.name in ("MKTD2", "MKTD3"):
             assert ["#mktd3-application", "("] in page.links
             assert ["#EmptySet", chr(0x2205)] in page.links
             assert not occurrences[path.parent.name, "mktd1-valof-op.html"]

@@ -1,7 +1,109 @@
 # MKTD1 outline sections (read by program/MKTD1_html_generator.ML, write_outline; format in
 # program/outlines/README.md). One "=" per level; every section is expanded on the page unless
 # marked "[closed]"; "{Name}" marks a structure. An entry name at the start of a line places that
-# entry; an indented lemma name below it lists a lemma proved for that entry. Entries keep their numbers (load order).
+# entry; an indented lemma name below it lists a lemma proved for that entry. Positions follow the final outline order.
+
+= Definitions
+== Logical notation
+def_at_most_one_binder
+def_exists_unique_binder
+def_description_binder
+== Classes and sets
+def_is_set
+def_is_proper_class
+def_empty_set
+def_universal_class
+def_subclass
+def_transitive_class
+def_power_class
+def_unary_union
+def_unary_intersection
+def_binary_union
+def_binary_intersection
+def_singleton_set
+def_unordered_pair
+def_class_conditional
+== Successors and finite tags
+def_successor
+def_set0
+def_set1
+def_set2
+def_class_lists
+== Ordered pairs
+def_kuratowski_pair
+def_dunaev_ordered_pair
+def_first_projection
+def_second_projection
+== Graphs and functions
+def_pure_graph
+def_pure_part
+def_big_domain
+def_value_at_arg
+def_relational_image
+def_is_singleton
+def_is_set_valued
+def_has_concentrated_values
+def_flat_values
+def_family
+def_class_function
+def_injective_class_function
+def_set_function
+def_semi_singleton
+def_semi_singleton_subclass
+def_graph_agreement
+def_domain_restriction
+def_total_on
+def_single_valued
+def_family_equality
+def_family_membership
+def_maps_into
+def_identity_class_function
+== Ordinals and natural numbers
+def_ordinal_class
+def_class_of_ordinals
+def_limit_ordinal
+def_nonempty_limit_ordinal_class
+def_natural_number_models
+def_inductive_class
+def_omega
+== Cardinals
+def_card_less_eq
+def_cardinality
+def_card_less
+def_is_cardinal
+== Closure properties and universes
+def_hereditary_class
+def_powerful_class
+def_pairful_class
+def_tight_class
+def_indexed_union_closed
+def_class_preuniverse
+def_class_universe
+def_universe
+== Transfinite recursion and the cumulative hierarchy
+def_recursion_law
+def_transfinite_approximation
+def_approximation_on
+def_recursion_solution
+def_transfinite_recursion_graph
+def_von_neumann_step_generator
+def_von_neumann_stage_laws
+def_von_neumann_stage_graph
+def_set_rank_laws
+def_set_rank_graph
+== Dependent types and polynomial trees
+def_dependent_sum
+def_dependent_product
+def_function_space
+def_w_closed
+def_w_type
+def_m_paths
+def_m_tail
+def_m_invariant
+def_m_type
+def_m_coalgebra_hom
+== Metatheory
+def_reduced_var_subst
 
 = Axioms
 == Propositional logic
@@ -34,6 +136,8 @@ axm_size_limitation
 axm_omega_is_set
 axm_tarski_universes
 axm_global_choice
+axm_pair_set
+axm_card_less_order
 == Metalevel
 axm_meta_instantiation
 axm_meta_generalisation
@@ -53,70 +157,29 @@ rul_soundness_of_full_theory
 
 = Logical notation
 thm_iff_conjunction
-def_at_most_one_binder
-def_exists_unique_binder
-def_description_binder
 
 = Classes and sets
 == Basic notions
-def_is_set
-def_is_proper_class
-def_empty_set
-def_universal_class
-def_subclass
 thm_empty_set_is_subclass
 thm_extensionality
 thm_intensionality
-def_transitive_class
 thm_transitive_class_induction
 == Operations on classes
-def_power_class
-def_unary_union
-def_unary_intersection
-def_binary_union
-def_binary_intersection
-def_singleton_set
-def_unordered_pair
 thm_unordered_set_pair
 thm_union
-def_class_conditional
 thm_simple_conditional_true
 thm_simple_conditional_false
 thm_dependent_conditional_true
 thm_dependent_conditional_false
-== Closure properties
-def_hereditary_class
-def_powerful_class
-def_pairful_class
-def_tight_class
 == Pairs {Pairs}
-def_kuratowski_pair
-def_dunaev_ordered_pair
 thm_dunaev_first_projection
 thm_dunaev_second_projection
-def_first_projection
-def_second_projection
 thm_projections_of_pair
 
 = Functions
-def_big_domain
-def_value_at_arg
-def_relational_image
-def_is_singleton
-def_is_set_valued
-def_has_concentrated_values
-def_flat_values
-def_class_function
-def_injective_class_function
-def_set_function
-def_semi_singleton
-def_semi_singleton_subclass
-def_family
 thm_family_evaluation
 thm_evaluation_at_unique_pair
-def_graph_agreement
 thm_class_function_agreement
-def_domain_restriction
 thm_set_image
 thm_set_restriction
 thm_set_domain
@@ -124,36 +187,19 @@ thm_set_by_ordinal_injection_bounds
 
 = Ordinals and natural numbers
 == Ordinals {Ordinals}
-def_ordinal_class
-def_class_of_ordinals
 thm_ordinals_is_ordinal
-def_limit_ordinal
-def_nonempty_limit_ordinal_class
 thm_empty_limit_ordinal
 thm_ordinals_inductive
 == Natural numbers {Nat}
-def_successor
-def_set0
-def_set1
-def_set2
 thm_set1_singleton
 thm_set2_pair
 thm_numeral_tags_distinct
-def_class_lists
-def_natural_number_models
-def_inductive_class
-def_omega
 thm_universal_class_inductive
 thm_omega_inductive
 thm_omega_transitive
 thm_omega_ordinal
 thm_omega_in_ordinals
 == Transfinite recursion {TransfiniteRecursion}
-def_recursion_law
-def_transfinite_approximation
-def_approximation_on
-def_recursion_solution
-def_transfinite_recursion_graph
 thm_transfinite_approx_coherence
 thm_transfinite_recursion_equation
 thm_transfinite_recursion_uniqueness
@@ -170,10 +216,6 @@ thm_ordinal_recursion_approximation
 thm_transfinite_recursion
 
 = Cardinals {Cardinals}
-def_card_less_eq
-def_cardinality
-def_card_less
-def_is_cardinal
 thm_omega_cardinal
   lem_omega_finite_sub
   lem_on_omega_compare
@@ -186,21 +228,10 @@ thm_ordinals_cardinal
 thm_universal_class_not_cardinal
 
 = Cumulative hierarchy and universes {Universes}
-def_maps_into
-def_von_neumann_stage_laws
-def_von_neumann_stage_graph
-def_set_rank_laws
-def_set_rank_graph
-def_von_neumann_step_generator
 thm_von_neumann_hierarchy_by_transfinite_recursion
-def_indexed_union_closed
-def_identity_class_function
 thm_identity_class_function
-def_class_universe
-def_class_preuniverse
 thm_class_universe_iff_preuniverse
 thm_omega_not_class_preuniverse
-def_universe
 thm_universal_class_is_class_universe
 thm_universe_inter_on_is_ordinal
 thm_universe_union_closed_from_indexed_union
@@ -211,40 +242,25 @@ thm_universe_eq_von_neumann_stage_inter_on
 
 = Dependent types
 thm_sigma_model
-def_dependent_sum
 thm_dependent_sum_pairs
 thm_dependent_sum_projections
-def_total_on
-def_single_valued
-def_family_equality
-def_family_membership
-def_dependent_product
 thm_dependent_product_characterization
 thm_dependent_product_application
 thm_dependent_product_lambda
 thm_dependent_product_abstraction
 thm_dependent_product_extensionality
-def_function_space
 thm_dependent_type_sizes
 == Well-founded trees (W-types) {WTypes}
-def_w_closed
-def_w_type
 thm_w_type_introduction
 thm_w_type_induction
 thm_w_type_inversion
 == Non-well-founded trees (M-types) {MTypes}
-def_m_paths
-def_m_tail
-def_m_invariant
-def_m_type
 thm_m_root
 thm_m_branch
 thm_m_bisimulation
-def_m_coalgebra_hom
 thm_m_corecursion_unique
 
 = Metatheory
-def_reduced_var_subst
 thm_reduced_var_subst_laws
 stm_semantic_completeness_of_full_theory
 stm_negation_completeness_of_full_theory

@@ -853,9 +853,10 @@ fun outline_tree {spec : outline_spec_line list,
         | OlsLemma _ :: rest => build level rest
     val (tree, _) = build 0 spec
     val unplaced = List.filter (fn r => not (isPlaced (#name r))) items
-    val unplacedTypes = List.filter (fn r => #kind r = "Typ") unplaced
+    fun isType r = outline_kind_rank (#kind (r : outline_row)) = 0
+    val unplacedTypes = List.filter isType unplaced
     val unplacedConstants = List.filter (fn r => #kind r = symbolWord) unplaced
-    val unplacedOthers = List.filter (fn r => #kind r <> "Typ" andalso #kind r <> symbolWord) unplaced
+    val unplacedOthers = List.filter (fn r => not (isType r) andalso #kind r <> symbolWord) unplaced
     val orphanLemmas = List.filter (fn r =>
       case ownerOf (#name r) of SOME e => not (isPlaced e) | NONE => true) lemmas
     fun extraName l = case extra l of SOME n => n | NONE => "Other lemmas"
@@ -878,6 +879,66 @@ fun outline_count (OlSection {children, ...}) = List.foldl (fn (c, n) => n + out
 (* The derived name of a row inside structure S: S__name (display only). *)
 fun outline_derived_name (st : string option) (name : string) : string =
   case st of SOME s => s ^ "__" ^ name | NONE => name;
+
+(* Only links in formulas are redirected. A row's name still opens its standalone page,
+   and bound occurrences keep the anchors of their own binders. *)
+fun outline_map_hrefs f html =
+  let
+    fun walk s =
+      let val (beforeAttr, rest) = Substring.position "href=\"" s
+      in if Substring.isEmpty rest then Substring.string s else
+        let val value = Substring.triml 6 rest
+            val (href, after) = Substring.splitl (fn c => c <> #"\"") value
+        in if Substring.isEmpty after then raise Fail "outline: unterminated href"
+           else let val path = Substring.string href
+                    val target = f path
+                    val provenance = if target = path then "" else "data-symbol-page=\"" ^ path ^ "\" "
+                in Substring.string beforeAttr ^ provenance ^ "href=\"" ^ target ^ "\"" ^
+                   walk (Substring.triml 1 after) end end
+      end
+  in walk (Substring.full html) end;
+
+fun outline_name_href (r : outline_row) =
+  let val (_, tail) = Substring.position "class=\"ol-name\" href=\"" (Substring.full (#html r))
+      val marker = "class=\"ol-name\" href=\""
+  in if Substring.isEmpty tail then raise Fail ("outline: missing name link for " ^ #name r)
+     else Substring.string (Substring.takel (fn c => c <> #"\"") (Substring.triml (size marker) tail)) end;
+
+fun outline_prepare {aliases, tree} =
+  let
+    val paths = HashArray.hash 512 : string HashArray.hash
+    val anchors = HashArray.hash 512 : string HashArray.hash
+    fun index st (OlItem (r, children)) =
+          (HashArray.update (paths, outline_name_href r, #name r);
+           HashArray.update (anchors, #name r, outline_derived_name st (#name r));
+           List.app (index st) children)
+      | index st (OlSection {namespace, children, ...}) =
+          List.app (index (case namespace of NONE => st | SOME _ => namespace)) children
+    val _ = List.app (index NONE) tree
+    val _ = List.app (fn (path, name) =>
+              if Option.isSome (HashArray.sub (anchors, name)) then HashArray.update (paths, path, name)
+              else raise Fail ("outline: missing destination " ^ name ^ " for " ^ path)) aliases
+    fun target path =
+      case HashArray.sub (paths, path) of SOME name => "#" ^ valOf (HashArray.sub (anchors, name))
+        | NONE => path
+    val next = ref 0
+    fun prepare (OlItem (r, children)) =
+          let val _ = next := !next + 1
+              val n = Int.toString (!next)
+              val (num, tail) = Substring.position htSpanClose (Substring.full (#html r))
+              val (tag, old) = Substring.splitl (fn c => c <> #">") num
+              val width = Substring.size old - 1
+              val number = n ^ CharVector.tabulate (Int.max (1, width - size n), fn _ => #" ")
+              val (nameLink, afterName) = Substring.position htAClose tail
+              val html = Substring.string tag ^ ">" ^ number ^ Substring.string nameLink ^
+                         outline_map_hrefs target (Substring.string afterName)
+              val row = {name = #name r, kind = #kind r, html = html,
+                         text = number ^ String.extract (#text r, width, NONE)}
+          in OlItem (row, List.map prepare children) end
+      | prepare (OlSection {title, expanded, namespace, children}) =
+          OlSection {title = title, expanded = expanded, namespace = namespace,
+                     children = List.map prepare children}
+  in List.map prepare tree end;
 
 fun outline_tree_html (nodes : outline_node list) : string =
   let
