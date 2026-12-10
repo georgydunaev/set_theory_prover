@@ -503,8 +503,13 @@ val symbol_notation : (string * symbol_shape) list = [
 ];
 (* [WHY] D11 option 2 (docs/plans/PLAN_4_BINDERS.md): the glyph of each defined binder symbol, printed
    as  glyph x. body.  A binder without a row is printed with its name. *)
+(* [WHY] Operator 2026-12-10: "at most one" is displayed by the plain glyph "!".
+   s_at_most_one_counting (exists, less-or-equal, 1) is a kept alternative display, used nowhere;
+   to switch, set s_at_most_one to it. *)
+val s_at_most_one_counting = s_exis ^ g_less_than_or_equal_to ^ "1";
+val s_at_most_one = "!";
 val binder_notation : (string * string) list = [
-  ("AtMostOne",    s_exis ^ g_less_than_or_equal_to ^ "1"),
+  ("AtMostOne",    s_at_most_one),
   ("ExistsUnique", s_exis ^ "!"),
   ("Description",  g_greek_small_iota)
 ];

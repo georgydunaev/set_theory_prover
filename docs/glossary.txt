@@ -196,7 +196,7 @@ Notation includes the punctuation in ∀(x : A). A pair of parentheses can group
 
 Printer annotation: [x @ T], shown only in displayed schemata of types.
 
-The colon is notation and a judgement symbol, never a symbol of the theory. Inside a binder, (x : A) is a typed variable; in a judgement, (e : S) says that e has sort or type S.
+The colon is a judgement symbol, not a notation and never a symbol of the theory. Inside a binder, (x : A) is a typed variable; in a judgement, (e : S) says that e has sort or type S.
 
 @ status | Status of an entry
 What the [[kernel]] knows about an [[entry]]. The status follows from the kind of the entry and from its proof by one rule for all entries:

@@ -89,21 +89,24 @@ val _ =
                       render_nbg_sections [(sid, stitle, sdesc, rows)]))) grouped
     val _ = write_both (mktd3_library_stem ^ ".md") md_str
     val _ = write_both (mktd3_library_stem ^ ".json") json_str
-    fun write_notation {href, title, explanation, target, related} =
+    fun write_reference kind {href, title, explanation, target, related} =
       let val decl = case target of NONE => ""
                 | SOME name => htP (htAA [htAttr "href" (declaration_page name)] name)
-      in write_both href (make_page (title, "Notation", htSectionA [htAttr "class" "entries-section"]
+      in write_both href (make_page (title, kind, htSectionA [htAttr "class" "entries-section"]
            (htP explanation ^ decl ^ evidence related))) end
     fun index_list link_class entries = htUl (String.concat (map (fn (href, label) =>
       htLi (htAA [htAttr "class" link_class, htAttr "href" href] (html_escape label))) entries))
     val symbols = map (fn d => (#href d, #name d)) (#symbols index)
     val notation = map (fn n => (#href n, #title n)) (#notation index)
+    val judgements = map (fn n => (#href n, #title n)) (#judgements index)
     val shared = map (fn stem => ("symbols/" ^ stem ^ ".html", stem)) (#shared index)
     val _ = write_both (References.symbolPage "index") (make_page ("Symbol index", "Kernel symbols and notation",
-      htH2 "Kernel symbols" ^ index_list "kernel-symbol" symbols ^ htH2 "Notation" ^ index_list "sym-link" (notation @ shared)))
+      htH2 "Kernel symbols" ^ index_list "kernel-symbol" symbols ^ htH2 "Judgements" ^ index_list "sym-link" judgements ^
+      htH2 "Notation" ^ index_list "sym-link" (notation @ shared)))
     val _ = List.app write_record (#records index)
     val _ = List.app write_declaration (#declarationPages index)
-    val _ = List.app write_notation (#notation index)
+    val _ = List.app (write_reference notationWord) (#notation index)
+    val _ = List.app (write_reference judgementWord) (#judgements index)
     (* [WHY] Operator 2026-12-08: collapsible sections from program/outlines/mktd3_sections.txt
        (records by name). The kernel declarations follow the records in o2rows. Type
        declarations and constants are outline items: the spec may place one in a structure, the

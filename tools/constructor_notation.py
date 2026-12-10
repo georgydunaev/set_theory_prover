@@ -43,7 +43,7 @@ GROUPS = {
     "neg-conn": "¬", "and-conn": "∧", "or-conn": "∨",
     "bot-const": "⊥", "top-const": "⊤",
     "forall-binder": "∀", "exists-binder": "∃", "exists-uniq-binder": "∃!",
-    "uniq-binder": "∃≤1", "eps-binder": "ε",
+    "uniq-binder": "!", "eps-binder": "ε",
     "class-type": "Class", "set-pred": "set Set", "universe-pred": "universe Universe",
     "class-universe-pred": "class-universe ClassUniverse",
     "class-if-then-else": "if then else IF THEN ELSE FI",
