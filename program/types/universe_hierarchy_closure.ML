@@ -170,8 +170,8 @@ local
   in bwd rule (allI di (allI fi (impI inV))) end
 
 in
-  val thm_universal_class_indexed_union_closed = DefGen.verify "thm_universal_class_indexed_union_closed" universalClosure
-  val thm_indexed_union_closed_universe_eq_stage = DefGen.verify "thm_indexed_union_closed_universe_eq_stage" indexedCharacterization
-  val thm_universe_contains_stages = DefGen.verify "thm_universe_contains_stages" stageBound
-  val thm_universe_contains_ranks = DefGen.verify "thm_universe_contains_ranks" rankBound
+  val lem_universal_class_indexed_union_closed = DefGen.verify "lem_universal_class_indexed_union_closed" universalClosure
+  val lem_indexed_union_closed_universe_eq_stage = DefGen.verify "lem_indexed_union_closed_universe_eq_stage" indexedCharacterization
+  val lem_universe_contains_stages = DefGen.verify "lem_universe_contains_stages" stageBound
+  val lem_universe_contains_ranks = DefGen.verify "lem_universe_contains_ranks" rankBound
 end;

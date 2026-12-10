@@ -51,8 +51,8 @@ in
 
   val thm_card_less_eq_transitive = DefGen.verify "thm_card_less_eq_transitive"
     (allI vX (allI vD (allI va (impI (impI composition)))))
-  val thm_injection_implies_cardinality_inclusion = let
-    val transfer = allE (EqSubst.freshen thm_cardinality_inclusion_from_ordinal_bounds) [x,d]
+  val lem_injection_implies_cardinality_inclusion = let
+    val transfer = allE (EqSubst.freshen lem_cardinality_inclusion_from_ordinal_bounds) [x,d]
     val (v,p) = dest_fora (#1 (dest_impl (concl transfer)))
     val (ord,rest) = dest_impl p
     val small = #1 (dest_impl rest)
@@ -60,16 +60,16 @@ in
     val composed = use (use (allE (EqSubst.freshen thm_card_less_eq_transitive) [x,d,EVar v])
                             (hyp context (le x d))) (hyp context small)
     val inclusion = use transfer (allI v (impI (impI composed)))
-  in DefGen.verify "thm_injection_implies_cardinality_inclusion" (allI vX (allI vD (impI inclusion))) end
+  in DefGen.verify "lem_injection_implies_cardinality_inclusion" (allI vX (allI vD (impI inclusion))) end
 
-  val thm_strict_cardinal_comparison_implies_class_comparison = let
+  val lem_strict_cardinal_comparison_implies_class_comparison = let
     val small = EInject (HPLess (CCard x,CCard d))
     val g = [le d x,small]
-    val inclusion = use (allE (EqSubst.freshen thm_injection_implies_cardinality_inclusion) [d,x]) (hyp g (le d x))
+    val inclusion = use (allE (EqSubst.freshen lem_injection_implies_cardinality_inclusion) [d,x]) (hyp g (le d x))
     val injection = use (allE (EqSubst.freshen thm_subclass_implies_card_less_eq) [CCard d,CCard x]) inclusion
     val forbidden = fwd (unf def_card_less_cert [CCard x,CCard d]) (hyp g small)
     val result = bwd (unf def_card_less_cert [x,d]) (negI (negE forbidden injection))
-  in DefGen.verify "thm_strict_cardinal_comparison_implies_class_comparison"
+  in DefGen.verify "lem_strict_cardinal_comparison_implies_class_comparison"
        (allI vX (allI vD (impI result))) end
 
   val thm_set_from_injection_into_set = let
@@ -141,14 +141,14 @@ in
   val thm_proper_class_iff_cardinality_ordinals =
     DefGen.verify "thm_proper_class_iff_cardinality_ordinals" (allI vX (DefGen.iff_intro equality fromEquality))
 
-  val thm_set_injects_into_ordinal_cardinal = let
+  val lem_set_injects_into_ordinal_cardinal = let
     val absent = [noTarget,Set x]
     val notSet = fwd properDef (use fromEquality (use default (hyp absent noTarget)))
     val absurd = negE notSet (hyp absent (Set x))
     val exists = cases [Set x] targetExists (hyp [targetExists,Set x] targetExists) (botE absurd targetExists)
     val zz = In z eligible
     val subset = subI eligible on vz (andE1 (andE2 (fwd (kappa_iff eligible z) (Ident Fau zz))))
-    val atInter = allE (EqSubst.freshen thm_nonempty_ordinal_subclass_contains_intersection) [eligible]
+    val atInter = allE (EqSubst.freshen lem_nonempty_ordinal_subclass_contains_intersection) [eligible]
     val (v,_) = dest_ex (#1 (dest_impl (#2 (dest_impl (concl atInter)))))
     val ex = Ex v (In (EVar v) eligible)
     val renamed = exE_as binder exists (fn h => exI ex y (hyp (h :: [Set x]) h))
@@ -162,5 +162,5 @@ in
     val cardMember = rw (eqSym (lift gz cardDef)) (In z card) rhsMember
     val name = eqI (subI inter card vz cardMember) (lift [Set x] intoInter)
     val target = And (In card on) (EInject (HPLessEq (x,card)))
-  in DefGen.verify "thm_set_injects_into_ordinal_cardinal" (allI vX (impI (rw name target facts))) end
+  in DefGen.verify "lem_set_injects_into_ordinal_cardinal" (allI vX (impI (rw name target facts))) end
 end;

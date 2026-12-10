@@ -68,7 +68,7 @@ local
   val zInCardI = rw (eqSym (lift gl eqI_)) (In z (CCard D)) zInRhs
   val cardInclusion = subI (CCard X) (CCard D) vz zInCardI
 
-  val fromBounds = DefGen.verify "thm_cardinality_inclusion_from_ordinal_bounds"
+  val fromBounds = DefGen.verify "lem_cardinality_inclusion_from_ordinal_bounds"
     (allI vX (allI vD (impI cardInclusion)))
   val context = [bounds,Set D]
   val lim = Thm.SizeLimAx (DefGen.fresh_lvar ())
@@ -84,7 +84,7 @@ local
                    (negI (negE (lift gBad noInjection) impossible))
   val xSet = in_set (bwd (allE lim [X]) smallX)
 in
-  val thm_cardinality_inclusion_from_ordinal_bounds = fromBounds
+  val lem_cardinality_inclusion_from_ordinal_bounds = fromBounds
   val thm_set_by_ordinal_injection_bounds = DefGen.verify "thm_set_by_ordinal_injection_bounds"
     (allI vX (allI vD (impI (impI xSet))))
 end;

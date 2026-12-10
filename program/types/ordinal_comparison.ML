@@ -74,7 +74,7 @@ local
     in induction (gl_of onA) vB (cmp a) innerStep end
 in
   val ordinalInduction = induction
-  val thm_ordinal_trichotomy = DefGen.verify "thm_ordinal_trichotomy"
+  val lem_ordinal_trichotomy = DefGen.verify "lem_ordinal_trichotomy"
     (induction [] vA (fn a => Fa vB (Impl (In (EVar vB) on) (cmp a (EVar vB)))) outerStep)
 end;
 
@@ -100,7 +100,7 @@ local
           in use (earlier (andE1 facts)) (andE2 facts) end)
         val gy = In y s :: gn
         val onY = subE (hyp gy domain) (hyp gy (In y s))
-        val comparison = use (allE (use (allE (EqSubst.freshen thm_ordinal_trichotomy) [a])
+        val comparison = use (allE (use (allE (EqSubst.freshen lem_ordinal_trichotomy) [a])
                                         (lift gy onA)) [y]) onY
         val (less,rest) = dest_or (concl comparison)
         val (equal,below) = dest_or rest
@@ -124,8 +124,8 @@ local
         val onA = subE (hyp g domain) member
     in use (use (allE canStart [EVar initialVar]) onA) member end)
 in
-  val thm_nonempty_ordinal_subclass_has_least_element =
-    DefGen.verify "thm_nonempty_ordinal_subclass_has_least_element" (allI vS (impI (impI solution)))
+  val lem_nonempty_ordinal_subclass_has_least_element =
+    DefGen.verify "lem_nonempty_ordinal_subclass_has_least_element" (allI vS (impI (impI solution)))
 end;
 
 (* In a nonempty class of ordinals, a member m that is least for
@@ -137,7 +137,7 @@ local
   val sub = Sub s on
   val nonempty = Ex vz (In z s)
   val base = [nonempty,sub]
-  val least = use (use (allE (EqSubst.freshen thm_nonempty_ordinal_subclass_has_least_element) [s])
+  val least = use (use (allE (EqSubst.freshen lem_nonempty_ordinal_subclass_has_least_element) [s])
                        (hyp base sub)) (hyp base nonempty)
   val mv = DefGen.fresh_var ()
   val m = EVar mv
@@ -166,6 +166,6 @@ local
         val intoInter = subI m inter vz (bwd interAtZ (andI (in_set (hyp gm (In z m))) (allI v (impI inA))))
     in rw (eqI intoInter intoM) (In inter s) mInS end)
 in
-  val thm_nonempty_ordinal_subclass_contains_intersection =
-    DefGen.verify "thm_nonempty_ordinal_subclass_contains_intersection" (allI vS (impI (impI member)))
+  val lem_nonempty_ordinal_subclass_contains_intersection =
+    DefGen.verify "lem_nonempty_ordinal_subclass_contains_intersection" (allI vS (impI (impI member)))
 end;

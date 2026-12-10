@@ -50,11 +50,11 @@ local
     val xu = rw (eqSym (lift g eqV)) (In x u) xV
     val reverse = subI on trace vx (bwd (elem def_bininter_cert [u,on] x) (andI setX (andI xu m)))
     val traceOn = eqI forward reverse
-    val uStage = eqTrans eqV (eqSym (lift [h] thm_von_neumann_stage_at_on))
+    val uStage = eqTrans eqV (eqSym (lift [h] lem_von_neumann_stage_at_on))
     val atTrace = rw (eqSym traceOn) (Eq u (EInject (CHValOf (eVStageGraph,trace)))) uStage
   in allI vU (impI (andI (use (allE thm_step1c_kappa_is_limit_ord [u]) (andE2 args)) atTrace)) end
 in
-  val thm_proper_tight_class_is_universal = DefGen.verify "thm_proper_tight_class_is_universal" properTight
-  val thm_proper_universe_eq_von_neumann_stage =
-    DefGen.verify "thm_proper_universe_eq_von_neumann_stage" stageAtTrace
+  val lem_proper_tight_class_is_universal = DefGen.verify "lem_proper_tight_class_is_universal" properTight
+  val lem_proper_universe_eq_von_neumann_stage =
+    DefGen.verify "lem_proper_universe_eq_von_neumann_stage" stageAtTrace
 end;

@@ -56,5 +56,5 @@ local
              (eqTrans (eqSym (lift (gl_of da) first)) (eqSym da))) eqSym) (fn bd => bd)
   in allI va (allI vb (allI vc (allI vd (impI (impI (andI first second)))))) end
 in
-  val thm_kuratowski_pair_injective = DefGen.verify "thm_kuratowski_pair_injective" law
+  val lem_kuratowski_pair_injective = DefGen.verify "lem_kuratowski_pair_injective" law
 end;

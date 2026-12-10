@@ -74,10 +74,10 @@ local
     val value = eqTrans (lift [h] rule) (use (CondFromCompr.if_false condition yes no) (negI absurd))
   in allI vF (allI va (impI value)) end
 in
-  val thm_tagged_projection_set = DefGen.verify "thm_tagged_projection_set" projectionSet
-  val thm_dunaev_pair_set_iff = DefGen.verify "thm_dunaev_pair_set_iff" pairSetIff
-  val thm_value_at_proper_class = DefGen.verify "thm_value_at_proper_class" properValue
-  val thm_von_neumann_stage_at_on = DefGen.verify "thm_von_neumann_stage_at_on"
+  val lem_tagged_projection_set = DefGen.verify "lem_tagged_projection_set" projectionSet
+  val lem_dunaev_pair_set_iff = DefGen.verify "lem_dunaev_pair_set_iff" pairSetIff
+  val lem_value_at_proper_class = DefGen.verify "lem_value_at_proper_class" properValue
+  val lem_von_neumann_stage_at_on = DefGen.verify "lem_von_neumann_stage_at_on"
     (use (allE (EqSubst.freshen properValue) [eVStageGraph,on])
          thm_burali_forti_on_proper)
 end;
