@@ -26,6 +26,7 @@ def_set0
 def_set1
 def_set2
 def_unordered_pair
+def_tagged_element
 def_mark
 def_dunaev_ordered_pair
 def_big_domain

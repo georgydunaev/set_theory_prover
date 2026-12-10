@@ -1606,7 +1606,7 @@ val def_relational_image_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_relational_image",
-      params = [LVariable_id vf, LVariable_id vA],
+      params = [LVariable_id vF, LVariable_id vA],
       extra_bound = [LVariable_id vb, LVariable_id va],
       lhs = fn [f, A] => EInject (CHImage (f, A))
              | _ => raise (excErr "def_relational_image: arity mismatch"),
@@ -1851,7 +1851,7 @@ fun fmClassMap (g, a, b) =
 
 val def_class_map_cert = let open GlobVar in
   KernelDefinitions.new_pred_definition {
-    name = "def_class_map", params = List.map LVariable_id [vg,vA,vB], extra_bound = [],
+    name = "def_class_map", params = List.map LVariable_id [vG,vA,vB], extra_bound = [],
     lhs = fn [g,a,b] => fmClassMap (g,a,b) | _ => raise Fail "ClassMap arity",
     rhs = fn [g,a,b] => (fn [] =>
       And (And (EInject (HPClassFunc g)) (Eq (EInject (CHDom g)) a))
@@ -1862,7 +1862,7 @@ end;
 
 val def_card_lesseq_cert = let open GlobVar in
   KernelDefinitions.new_pred_definition {
-    name = "def_card_less_eq", params = List.map LVariable_id [vA,vB], extra_bound = [LVariable_id vg],
+    name = "def_card_less_eq", params = List.map LVariable_id [vA,vB], extra_bound = [LVariable_id vG],
     lhs = fn [a,b] => EInject (HPLessEq (a,b)) | _ => raise Fail "cardinal comparison arity",
     rhs = fn [a,b] => (fn [LVariable_id g] => Exis (TyVariable_id (g,TClass))
       (And (fmClassMap (EVar g,a,b)) (EInject (HPInjective (EVar g))))
@@ -2239,6 +2239,22 @@ val def_universe_cert : KernelDefinitions.def_cert =
     }
   end;
 
+(* The payload at coordinate n. The header of mark(A,n) is separate. *)
+fun tagged_element (a, n) =
+  EInject (HC (CpSymbol ("TaggedElement", false,
+    List.map (fn t => EInject (HLO (VClass t))) [a, n])));
+
+val def_tagged_element_cert = let open GlobVar in
+  KernelDefinitions.new_class_definition {
+    name = "def_tagged_element", params = List.map LVariable_id [va, vn], extra_bound = [],
+    lhs = fn [a, n] => tagged_element (a, n) | _ => raise Fail "TaggedElement arity",
+    rhs = fn [a, n] => (fn [] =>
+      let fun singleton x = EInject (CHSingleton x)
+      in EInject (CHUPair (singleton (singleton (singleton a)), n)) end
+      | _ => raise Fail "TaggedElement binders") | _ => raise Fail "TaggedElement arguments"
+  }
+end;
+
 (* def_mark:  mark(A, n) = {{set0, n}} u {x | exists a. (a in A) /\ (x = {{{a}}, n})}
    (the tag layer of the Dunaev pair; it works for proper classes A) *)
 fun mark_of (A: Class.Expression, n: Class.Expression) : Class.Expression =
@@ -2259,7 +2275,7 @@ val def_mark_cert : KernelDefinitions.def_cert =
           fun sng t = EInject (CHSingleton t)
           fun up (t1, t2) = EInject (CHUPair (t1, t2))
           val hdr = sng (up (set_numeral 0, n))
-          val tagged_elem = up (sng (sng (sng (EVar a))), n)
+          val tagged_elem = tagged_element (EVar a, n)
           val cofo =
             Exis (TyVariable_id (a, TClass))
               (EInject (HP (TpAnd (

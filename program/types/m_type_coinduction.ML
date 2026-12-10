@@ -115,7 +115,7 @@ in
                     -> forall t u. (t, u) in R -> t = u *)
   val thm_m_bisimulation : Thm =
     let
-      val B = EVar vB
+      val B = EVar vF
       val R = EVar vR
       val t0 = EVar vt and u0 = EVar vu and b0 = EVar vb
       val bisimFm =
@@ -351,7 +351,7 @@ in
       val lemma = allI tv (allI uv (impI eqTU))
       val final = allI vt (allI vu (allE lemma [EVar vt, EVar vu]))
     in
-      allI vB (allI vR (impI final))
+      allI vF (allI vR (impI final))
     end
   val thm_m_bisimulation = DefGen.verify "thm_m_bisimulation" thm_m_bisimulation  (* #8221: named where defined, so thm_m_corecursion_unique cites it *)
 
@@ -365,7 +365,7 @@ in
      bisimulation. *)
   val thm_m_corecursion_unique : Thm =
     let
-      val B = EVar vB and X = EVar vX and aF = EVar va and sF = EVar vs
+      val B = EVar vF and X = EVar vX and aF = EVar va and sF = EVar vs
       val hF = EVar vh and kF = EVar vk
       val M = mType B
       fun aAt y = app (aF, y)
@@ -458,7 +458,7 @@ in
       val eqx = use (allE (lift gx eqAll) [hAt (EVar xv), kAt (EVar xv)]) mx
       val concl0 = allI vx (allE (allI xv (impI eqx)) [EVar vx])
     in
-      allI vB (allI vX (allI va (allI vs (allI vh (allI vk (impI concl0))))))
+      allI vF (allI vX (allI va (allI vs (allI vh (allI vk (impI concl0))))))
     end
 
   fun fmMCoalgHom (B, X, a, s, h) =
@@ -467,7 +467,7 @@ in
   val def_m_coalgebra_hom_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_pred_definition {
       name = "def_m_coalgebra_hom",
-      params = [LVariable_id vB, LVariable_id vX, LVariable_id va, LVariable_id vs, LVariable_id vh],
+      params = [LVariable_id vF, LVariable_id vX, LVariable_id va, LVariable_id vs, LVariable_id vH],
       extra_bound = [LVariable_id vx, LVariable_id vb],
       lhs = fn [B, X, a, s, h] => fmMCoalgHom (B, X, a, s, h)
              | _ => err "def_m_coalgebra_hom: arity",
@@ -493,8 +493,8 @@ in
   (* [WHY] Operator 2026-12-10: stated with MCoalgHom(B, X, a, s, _) and FamEq(h, k, X) *)
   val thm_m_corecursion_unique : Thm =
     let
-      val B = EVar vB and X = EVar vX and a = EVar va and s = EVar vs
-      val h = EVar vh and k = EVar vk
+      val B = EVar vF and X = EVar vX and a = EVar va and s = EVar vs
+      val h = EVar vH and k = EVar vG
       val both = And (fmMCoalgHom (B, X, a, s, h)) (fmMCoalgHom (B, X, a, s, k))
       val g0 = [both]
       val hh = hyp g0 both
@@ -523,7 +523,7 @@ in
       val (uv, _) = dest_fora (#2 (dest_iff (concl uFam)))
       val famEq = bwd uFam (allI uv (allE raw [EVar uv]))
     in
-      allI vB (allI vX (allI va (allI vs (allI vh (allI vk (impI famEq))))))
+      allI vF (allI vX (allI va (allI vs (allI vH (allI vG (impI famEq))))))
     end
 end
 end;

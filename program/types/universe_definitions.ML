@@ -272,7 +272,7 @@ fun sigma_model_def_entry_fm () : Truth.Expression =
   in
     (fn {name = _ : string, bound_vars, body} => body bound_vars) {
       name = "thm_sigma_model",
-      bound_vars = [LVariable_id vB, LVariable_id vx, LVariable_id vy, LVariable_id vs, LVariable_id va, LVariable_id vb],
+      bound_vars = [LVariable_id vF, LVariable_id vx, LVariable_id vy, LVariable_id vs, LVariable_id va, LVariable_id vb],
       body = fn [LVariable_id gB, LVariable_id gx, LVariable_id gy, LVariable_id gs, LVariable_id ga, LVariable_id gb] =>
         Fora (TyVariable_id (gB, TClass))
         (
@@ -3592,7 +3592,7 @@ val def_indexed_union_closed_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_pred_definition {
       name = "def_indexed_union_closed",
       params = [LVariable_id vU],
-      extra_bound = [LVariable_id vI, LVariable_id vf],
+      extra_bound = [LVariable_id vD, LVariable_id vF],
       lhs = fn [U] =>
               EInject (HP (TpSymbol ("IndexedUnionClosed", false, [EInject (HLO (VClass U))])))
              | _ => raise (excErr "def_indexed_union_closed: arity mismatch"),
@@ -3861,7 +3861,7 @@ val (
     val lvf = LVariable_id vf
     val lvA = LVariable_id vA
     val lvB = LVariable_id vB
-    val lvI = LVariable_id vI
+    val lvD = LVariable_id vD
     val lvK = LVariable_id vK
     val lvR = LVariable_id vR
     val lvU = LVariable_id vU
@@ -3905,7 +3905,7 @@ val (
       end
 
     (* 0. Definition theorems *)
-    val th_def_iuc = Thm.KernelDef def_indexed_union_closed_cert [lvU, lvI, lvf]
+    val th_def_iuc = Thm.KernelDef def_indexed_union_closed_cert [lvU, lvD, lvf]
     val th_def_v_laws = EqSubst.expanded_cached def_v_stage_laws_cert [lvV, lvA, lvB, lvY]
     val th_def_v_graph = Thm.KernelDef def_v_stage_graph_cert [lvV, lvz]
     val th_def_r_laws = EqSubst.expanded_cached def_rank_laws_cert [lvR, lvV, lvx, lvy, lvz]
@@ -4023,8 +4023,8 @@ val (
 
     (* 5. Step 1a Part 1: Identity function image equals index set I:
           forall f I, (forall a, ((a in I) -> (f(a) = a))) -> (f[I] = I) *)
-    val eImg_fI = EInject (CHImage (ctf, ctI))
-    val fm_a_in_I = In cta ctI
+    val eImg_fI = EInject (CHImage (ctf, ctD))
+    val fm_a_in_I = In cta ctD
     val fm_fa_eq_a = Eq (EInject (CHValOf (ctf, cta))) cta
     val fm_id_on_I = Fora (TyVariable_id (va, TClass)) (Impl fm_a_in_I fm_fa_eq_a)
     val c_id_on_I = ctx1 fm_id_on_I
@@ -4034,7 +4034,7 @@ val (
     val b_img = (ClassBound vb fm_ex_a_img)
     val kappa_img = CKappa (b_img)
     val th_img_def =
-      inst (lo_class ctI)
+      inst (lo_class ctD)
         (inst (lo_class ctf) (Thm.KernelDef def_relational_image_cert [lvf, lvA, lvb, lva]))
     val th_lis_img =
       inst (lo_class kappa_img)
@@ -4064,7 +4064,7 @@ val (
     val th_ris_ab =
       inst (lo_class ctb) (inst (lo_class cta) (RightInSoundAx lvX lvY lvW))
     val th_af_forall_W = MP th_af_a_eq_b (Weak c_af_id th_ris_ab)
-    val th_af_b_in_I = def_to_elim (inst (lo_class ctI) th_af_forall_W) th_af_a_in_I
+    val th_af_b_in_I = def_to_elim (inst (lo_class ctD) th_af_forall_W) th_af_a_in_I
     val th_ex_a_to_b_in_I =
       ImplR (ExisL (Fm_EQuote fm_aI_and_fab) va va TClass th_af_b_in_I)
 
@@ -4080,14 +4080,14 @@ val (
       MP th_bi_ex_a (Weak (ctx1 fm_b_in_img) th_ex_a_to_b_in_I)
     val th_id_img_sub_I =
       def_to_intro
-        (Weak c_id_on_I (inst (lo_class ctI) (inst (lo_class eImg_fI) (Thm.SubDef lvX lvY lvb))))
+        (Weak c_id_on_I (inst (lo_class ctD) (inst (lo_class eImg_fI) (Thm.SubDef lvX lvY lvb))))
         (close_forall vb th_bi_in_I)
 
     (* Direction 2: [b in I, fm_id_on_I] |- b in f[I] *)
-    val fm_b_in_I = In ctb ctI
+    val fm_b_in_I = In ctb ctD
     val c_bI_id = Ctx_EQuote (XCtx_of_formulas [fm_b_in_I, fm_id_on_I])
     val th_bI_in_I = InCtx c_id_on_I (Ident Fau fm_b_in_I)
-    val th_bI_b_set = in_to_set ctb ctI th_bI_in_I
+    val th_bI_b_set = in_to_set ctb ctD th_bI_in_I
     val th_bI_id_law = Weak (ctx1 fm_b_in_I) (Ident Fau fm_id_on_I)
     val th_bI_fb_eq_b = MP th_bI_in_I (inst (lo_class ctb) th_bI_id_law)
     val th_bI_ex_a =
@@ -4098,15 +4098,15 @@ val (
         (def_to_intro (Weak c_bI_id th_b_in_kappa_img_iff) (AndR th_bI_b_set th_bI_ex_a))
     val th_id_I_sub_img =
       def_to_intro
-        (Weak c_id_on_I (inst (lo_class eImg_fI) (inst (lo_class ctI) (Thm.SubDef lvX lvY lvb))))
+        (Weak c_id_on_I (inst (lo_class eImg_fI) (inst (lo_class ctD) (Thm.SubDef lvX lvY lvb))))
         (close_forall vb th_bI_in_img)
 
     val th_id_img_eq_I =
       def_to_intro
-        (Weak c_id_on_I (inst (lo_class ctI) (inst (lo_class eImg_fI) (Thm.EqDef lvA lvB))))
+        (Weak c_id_on_I (inst (lo_class ctD) (inst (lo_class eImg_fI) (Thm.EqDef lvA lvB))))
         (AndR th_id_img_sub_I th_id_I_sub_img)
     val th_step1a_id_fn =
-      close_forall_direct vf (close_forall vI th_id_img_eq_I)
+      close_forall_direct vf (close_forall vD th_id_img_eq_I)
 
     (* 6. Step 1a Part 2: From IndexedUnionClosed(U), U transitive, and identity witness f,
           derive unary union closure: forall x, (x in U -> U(x) in U) *)
@@ -5050,7 +5050,7 @@ val def_family_equality_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_family_equality",
-      params = [LVariable_id vf, LVariable_id vg, LVariable_id vA],
+      params = [LVariable_id vF, LVariable_id vG, LVariable_id vA],
       extra_bound = [LVariable_id vx],
       lhs = fn [f, g, A] => fmFamEq (f, g, A)
              | _ => raise (excErr "def_family_equality: arity mismatch"),
@@ -5100,7 +5100,7 @@ val def_family_membership_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_family_membership",
-      params = [LVariable_id vf, LVariable_id vB, LVariable_id vA],
+      params = [LVariable_id vF, LVariable_id vG, LVariable_id vA],
       extra_bound = [LVariable_id vx],
       lhs = fn [f, B, A] => fmFamIn (f, B, A)
              | _ => raise (excErr "def_family_membership: arity mismatch"),
@@ -5151,7 +5151,7 @@ val def_graph_agreement_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_pred_definition {
       name = "def_graph_agreement",
-      params = [LVariable_id vg, LVariable_id vh],
+      params = [LVariable_id vG, LVariable_id vH],
       extra_bound = [LVariable_id vz],
       lhs = fn [g, h] => fmGraphAgree (g, h)
              | _ => raise (excErr "def_graph_agreement: arity mismatch"),
@@ -5292,7 +5292,7 @@ val def_von_neumann_step_g_cert : KernelDefinitions.def_cert =
   in
     KernelDefinitions.new_class_definition {
       name = "def_von_neumann_step_generator",
-      params = [LVariable_id vf],
+      params = [LVariable_id vF],
       extra_bound = [LVariable_id vy, LVariable_id vb],
       lhs = fn [f_fn] => eVonNeumannStepG f_fn
              | _ => raise (excErr "def_von_neumann_step_generator: arity mismatch"),
@@ -6776,7 +6776,10 @@ val thm_transfinite_recursion_uniqueness = Thm.name_theorem "thm_transfinite_rec
 (* [WHY] Operator 2026-12-10: forall B in A. f(B) = V(B) stated with FamEq(f, V, A) *)
 val thm_von_neumann_hierarchy_by_recursion =
   Thm.name_theorem "thm_von_neumann_hierarchy_by_transfinite_recursion"
-    (EqSubst.fold_with fold_fam_eq thm_von_neumann_hierarchy_by_recursion);  (* #8220: cited by name *)
+    (let open GlobVar SeqKitBase
+         val stage = allE (EqSubst.freshen thm_von_neumann_hierarchy_by_recursion)
+                          [EVar vF, EVar vV, EVar vA]
+     in EqSubst.fold_with fold_fam_eq (allI vF (allI vV (allI vA stage))) end);  (* #8220: cited by name *)
 
 val all_transfinite_recursion_theorems : (string * Thm) list = [
   ("def_domain_restriction_instance", def_domain_restriction_instance),
@@ -9108,12 +9111,21 @@ val (
      th_On_proper,
      th_V_proper)
   end;
-(* [WHY] Operator 2026-12-10: the projection theorems are stated with the tags set1 and set2;
-   thm_3_77/78 keep the spelled-out tags that the unfolded projections use (type_former_models). *)
-val thm_dunaev_first_projection =
-  Thm.name_theorem "thm_dunaev_first_projection" (EqSubst.fold_terms numeral_tags thm_3_77_dunaev_pr1_sub);
-val thm_dunaev_second_projection =
-  Thm.name_theorem "thm_dunaev_second_projection" (EqSubst.fold_terms numeral_tags thm_3_78_dunaev_pr2_sub);
+(* Present the two projection laws with the same payload as the projections. *)
+local
+  open GlobVar
+  fun tagged_projection name variable index proof =
+    let
+      val tagged = tagged_element (EVar variable, set_numeral index)
+      val payload = SeqKitBase.unf def_tagged_element_cert [EVar variable, set_numeral index]
+      val expanded = #2 (SeqKitBase.dest_eq (SeqKitBase.concl payload))
+      val numbered = EqSubst.fold_terms numeral_tags proof
+    in Thm.name_theorem name
+         (EqSubst.fold_terms (fn t => if t = expanded then SOME tagged else NONE) numbered) end
+in
+  val thm_dunaev_first_projection = tagged_projection "thm_dunaev_first_projection" va 1 thm_3_77_dunaev_pr1_sub
+  val thm_dunaev_second_projection = tagged_projection "thm_dunaev_second_projection" vb 2 thm_3_78_dunaev_pr2_sub
+end;
 fun dunaev_pr1_def_entry_fm () = thm_to_entry_fm thm_dunaev_first_projection ();
 fun dunaev_pr2_def_entry_fm () = thm_to_entry_fm thm_dunaev_second_projection ();
 val thm_3_37_family_eval_when_defined = Thm.name_theorem "thm_family_evaluation" thm_3_37_family_eval_when_defined;  (* #8220: cited by name *)

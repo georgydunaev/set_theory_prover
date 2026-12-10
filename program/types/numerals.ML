@@ -110,6 +110,7 @@ in
       (up (emp, sng emp)) (up (set0, set1))))
 
   val _ = EqSubst.register_abbreviation def_set0_cert
+  val _ = EqSubst.register_abbreviation def_tagged_element_cert
   val _ = EqSubst.register_abbreviation def_mark_cert
   val _ = List.app EqSubst.register_proof_form [oneExpanded, twoExpanded]
   val _ = EqSubst.expand_on_unfold def_dunaev_opair_cert

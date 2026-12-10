@@ -158,8 +158,8 @@ fun injection base D C term range injective =
 
 val comparisonByExtension =
   let
-    val a = EVar vA and b = EVar vB and f = EVar vf
-    val extended = Ex vf (And (And (And (EInject (HPClassFunc f)) (Sub a (dom f)))
+    val a = EVar vA and b = EVar vB and f = EVar vF
+    val extended = Ex vF (And (And (And (EInject (HPClassFunc f)) (Sub a (dom f)))
                                        (Sub (img f a) b)) (EInject (HPInjective f)))
     val le = EInject (HPLessEq (a,b))
     val order = unf def_card_lesseq_cert [a,b]
@@ -277,7 +277,7 @@ fun setOfRange setI D operation representatives =
 (* Dependent sum and product over a set of indices and set fibres. *)
 val typeSizes =
   let
-    val B = EVar vB
+    val B = EVar vF
     val D = dom B
     val fibres = EInject (HPSetValued B)
     val gl = [fibres, Set D]
@@ -333,37 +333,37 @@ val typeSizes =
     val inPower = bwd (allE (EqSubst.freshen thm_in_power_iff) [S,z]) (andI small sub)
     val piSet = use (allE hered [P,power]) (andI (subI P power zv inPower)
                                                   (use (Thm.PowSetAx S) sigmaSet))
-  in allI vB (impI (impI (andI sigmaSet piSet))) end
+  in allI vF (impI (impI (andI sigmaSet piSet))) end
 
 local
-  val F = EVar vF and I = EVar vI
-  val gl = [Set I]
+  val F = EVar vF and D = EVar vD
+  val gl = [Set D]
   fun representatives m =
-    andE2 (fwd (elem def_relational_image_cert [F,I] (#1 (dest_in (concl m)))) m)
+    andE2 (fwd (elem def_relational_image_cert [F,D] (#1 (dest_in (concl m)))) m)
   val cf = EInject (HPClassFunc F)
-  val inRestriction = eRestrict (F,I)
+  val inRestriction = eRestrict (F,D)
   fun paired x = pr (x,app F x)
   fun restricted m =
     let val (p,_) = dest_in (concl m)
         val g = gl_of m
-        val parts = andE2 (fwd (elem def_domain_restriction_cert [F,I] p) m)
+        val parts = andE2 (fwd (elem def_domain_restriction_cert [F,D] p) m)
         val pEq = use (allE (use (allE representedPair [F]) (hyp g cf)) [p]) (andE1 parts)
         val w = DefGen.fresh_var ()
-        val ex = Ex w (And (In (EVar w) I) (Eq (paired (EVar w)) p))
+        val ex = Ex w (And (In (EVar w) D) (Eq (paired (EVar w)) p))
     in exI ex (CPr1 p) (andI (andE2 parts) (eqSym pEq)) end
   fun inDomain m =
     let val (a,_) = dest_in (concl m)
-        val fibres = andE2 (fwd (elem def_big_domain_cert [I] a) m)
+        val fibres = andE2 (fwd (elem def_big_domain_cert [D] a) m)
         val w = DefGen.fresh_var ()
-        val ex = Ex w (And (In (EVar w) I) (Eq (CPr1 (EVar w)) a))
+        val ex = Ex w (And (In (EVar w) D) (Eq (CPr1 (EVar w)) a))
     in choose fibres (fn b => fn member =>
          exI ex (pr (a,b)) (andI member (lift (gl_of member) (TypeFormerModels.pr1_pair a b)))) end
 in
-  val imageSet = allI vF (allI vI (impI
-    (setOfRange (hyp gl (Set I)) (img F I) (app F) representatives)))
-  val restrictionSet = allI vF (allI vI (impI (impI
-    (setOfRange (hyp [Set I,cf] (Set I)) inRestriction paired restricted))))
-  val domainSet = allI vI (impI (setOfRange (hyp gl (Set I)) (dom I) CPr1 inDomain))
+  val imageSet = allI vF (allI vD (impI
+    (setOfRange (hyp gl (Set D)) (img F D) (app F) representatives)))
+  val restrictionSet = allI vF (allI vD (impI (impI
+    (setOfRange (hyp [Set D,cf] (Set D)) inRestriction paired restricted))))
+  val domainSet = allI vD (impI (setOfRange (hyp gl (Set D)) (dom D) CPr1 inDomain))
 end
 
 (* Implementation-independent characterization of Pi(B):
@@ -379,7 +379,7 @@ fun dest_pair p = case p of EInject h => valOf (destCHOPair h) | _ => err "order
 
 val piCharacterization =
   let
-    val B = EVar vB and f = EVar vf
+    val B = EVar vF and f = EVar vf
     val D = dom B
     val sigmaPair = EqSubst.freshen thm_sigma_pair
     val piApp = EqSubst.freshen thm_pi_app
@@ -548,7 +548,7 @@ val piCharacterization =
         impI (bwd piRule (andI small (andI subS (andI totTh svTh))))
       end
   in
-    allI vB (allI vf (DefGen.iff_intro toRhs toLhs))
+    allI vF (allI vf (DefGen.iff_intro toRhs toLhs))
   end
 
 (* Unique Pi-abstraction of a class function on a set domain:
@@ -556,7 +556,7 @@ val piCharacterization =
                   -> exists! f. (f in Pi(B) /\ FamEq(f, F, Dom(B)))) *)
 val piFunctionAbstraction =
   let
-    val B = EVar vB and F = EVar vF and f = EVar vf
+    val B = EVar vG and F = EVar vF and f = EVar vf
     val D = dom B
     val cfF = EInject (HPClassFunc F)
     val hypFm = And (And cfF (Set D)) (And (Sub D (dom F)) (fmFamIn (F, B, D)))
@@ -671,7 +671,7 @@ val piFunctionAbstraction =
     val amoTh = bwd (lift g0 amoDef) (allI vf (allI gv (impI fgEq)))
     val euDef = lift g0 (Thm.BinderDef "def_exists_unique" vf phi [])
   in
-    allI vB (allI vF (impI (bwd euDef (andI exTh amoTh))))
+    allI vG (allI vF (impI (bwd euDef (andI exTh amoTh))))
   end
 in
 (* The graph {(k, term(k)) : k in D} of a set-valued term on a class domain, with its class-function

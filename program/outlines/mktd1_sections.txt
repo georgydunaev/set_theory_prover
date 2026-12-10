@@ -28,6 +28,7 @@ def_successor
 def_set0
 def_set1
 def_set2
+def_tagged_element
 def_mark
 == Ordered pairs
 def_kuratowski_pair

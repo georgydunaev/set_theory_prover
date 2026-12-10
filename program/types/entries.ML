@@ -776,7 +776,7 @@ fun sigma_model_def_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (sigma_model_def_entry_fm),
-  field_opt_comment = SOME (("This is the explicit comprehension construction. The membership criterion for the named class Sigma(B) appears in thm_dependent_sum_pairs for arbitrary B. (" ^ g_rightwards_arrow ^ ") x and y are sets, so (x, y) is a set and lies in the comprehension class with a := x, b := y. (" ^ g_leftwards_arrow ^ ") Comprehension gives (x, y) = (a, b), and injectivity of the Dunaev pair (thm_dunaev_first_projection, thm_dunaev_second_projection) gives x = a and y = b.")),
+  field_opt_comment = SOME (("This is the explicit comprehension construction. The membership criterion for the named class Sigma(F) appears in thm_dependent_sum_pairs for arbitrary F. (" ^ g_rightwards_arrow ^ ") x and y are sets, so (x, y) is a set and lies in the comprehension class with a := x, b := y. (" ^ g_leftwards_arrow ^ ") Comprehension gives (x, y) = (a, b), and injectivity of the Dunaev pair (thm_dunaev_first_projection, thm_dunaev_second_projection) gives x = a and y = b.")),
   field_cmd         = Unit_id
 };
 
@@ -789,7 +789,7 @@ fun first_projection_def_entry () : Entry =
   field_title       = "First projection pr1 of a Dunaev pair",
   field_yty         = YDef,
   field_data        = DFm (first_projection_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_first_projection, types/type_former_models.ML). pr1(L) collects every a whose first-coordinate tag {{{{a}}}, set1} lies in L, the same class as in thm_dunaev_first_projection. Before this definition the symbol pr1 was used (def_domain_restriction) but had no kernel meaning."),
+  field_opt_comment = SOME ("Conservative definition (def_first_projection, types/type_former_models.ML). pr1(L) collects every a whose first-coordinate tag TaggedElement(a,set1) lies in L, the same class as in thm_dunaev_first_projection. Before this definition the symbol pr1 was used (def_domain_restriction) but had no kernel meaning."),
   field_cmd         = Unit_id
 };
 
@@ -799,7 +799,7 @@ fun second_projection_def_entry () : Entry =
   field_title       = "Second projection pr2 of a Dunaev pair",
   field_yty         = YDef,
   field_data        = DFm (second_projection_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_second_projection, types/type_former_models.ML). pr2(L) collects every b whose second-coordinate tag {{{{b}}}, set2} lies in L, the same class as in thm_dunaev_second_projection."),
+  field_opt_comment = SOME ("Conservative definition (def_second_projection, types/type_former_models.ML). pr2(L) collects every b whose second-coordinate tag TaggedElement(b,set2) lies in L, the same class as in thm_dunaev_second_projection."),
   field_cmd         = Unit_id
 };
 
@@ -819,7 +819,7 @@ fun dependent_sum_def_entry () : Entry =
   field_title       = "Dependent sum Sigma(B): the class model of the Sigma-type",
   field_yty         = YDef,
   field_data        = DFm (dependent_sum_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_dependent_sum, types/type_former_models.ML). Sigma(B) is the class of pairs (a, b) with a in Dom(B) and b in B(a); it names the class of thm_sigma_model. B is an arbitrary class; for a family B it reads as the sum of the classes B(a) over a in Dom(B)."),
+  field_opt_comment = SOME ("Conservative definition (def_dependent_sum, types/type_former_models.ML). Sigma(F) is the class of pairs (a, b) with a in Dom(F) and b in F(a); it names the class of thm_sigma_model. F is an arbitrary class; for a family F it reads as the sum of the classes F(a) over a in Dom(F)."),
   field_cmd         = Unit_id
 };
 
@@ -829,7 +829,7 @@ fun dependent_sum_pairs_thm_entry () : Entry =
   field_title       = "Pairs in Sigma(B): introduction of the Sigma-type and its converse",
   field_yty         = YThm,
   field_data        = DFm (dependent_sum_pairs_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_sigma_pair. (->) x and y are sets, so (x, y) is a set and lies in Sigma(B) with a := x, b := y. (<-) Sigma(B) gives (x, y) = (a, b), and injectivity of the Dunaev pair gives x = a, y = b. Same statement as thm_sigma_model, without the family hypothesis and about the named class Sigma(B)."),
+  field_opt_comment = SOME ("Kernel proof thm_sigma_pair. (->) x and y are sets, so (x, y) is a set and lies in Sigma(F) with a := x, b := y. (<-) Sigma(F) gives (x, y) = (a, b), and injectivity of the Dunaev pair gives x = a, y = b. Same statement as thm_sigma_model, without the family hypothesis and about the named class Sigma(F)."),
   field_cmd         = Unit_id
 };
 
@@ -839,7 +839,7 @@ fun dependent_sum_projections_thm_entry () : Entry =
   field_title       = "Projections out of Sigma(B): elimination and eta of the Sigma-type",
   field_yty         = YThm,
   field_data        = DFm (dependent_sum_projections_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_sigma_proj. An element p of Sigma(B) is a pair (a, b); by thm_projections_of_pair pr1(p) = a and pr2(p) = b, so pr1(p) is in Dom(B), pr2(p) is in B(pr1(p)), and p = (pr1(p), pr2(p)). Beta of the Sigma-type is thm_projections_of_pair."),
+  field_opt_comment = SOME ("Kernel proof thm_sigma_proj. An element p of Sigma(F) is a pair (a, b); by thm_projections_of_pair pr1(p) = a and pr2(p) = b, so pr1(p) is in Dom(F), pr2(p) is in F(pr1(p)), and p = (pr1(p), pr2(p)). Beta of the Sigma-type is thm_projections_of_pair."),
   field_cmd         = Unit_id
 };
 
@@ -859,7 +859,7 @@ fun dependent_product_def_entry () : Entry =
   field_title       = "Dependent product Pi(B): the class model of the Pi-type",
   field_yty         = YDef,
   field_data        = DFm (dependent_product_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_dependent_product, types/type_former_models.ML). Pi(B) is the class of sets f contained in Sigma(B) that give every x in Dom(B) exactly one value, characterized in thm_dependent_product_characterization as set functions f with Dom(f) = Dom(B) and FamIn(f, B, Dom(B))."),
+  field_opt_comment = SOME ("Conservative definition (def_dependent_product, types/type_former_models.ML). Pi(F) is the class of sets f contained in Sigma(F) that give every x in Dom(F) exactly one value, characterized in thm_dependent_product_characterization as set functions f with Dom(f) = Dom(F) and FamIn(f, F, Dom(F))."),
   field_cmd         = Unit_id
 };
 
@@ -869,7 +869,7 @@ fun dependent_product_application_thm_entry () : Entry =
   field_title       = "Application of an element of Pi(B): elimination of the Pi-type",
   field_yty         = YThm,
   field_data        = DFm (dependent_product_application_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_pi_app. For x in Dom(B), totality gives a pair (x, y) in f; f " ^ g_subset_of_or_equal_to ^ " Sigma(B) gives y in B(x); single-valuedness and thm_evaluation_at_unique_pair give f(x) = y."),
+  field_opt_comment = SOME ("Kernel proof thm_pi_app. For x in Dom(F), totality gives a pair (x, y) in f; f " ^ g_subset_of_or_equal_to ^ " Sigma(F) gives y in F(x); single-valuedness and thm_evaluation_at_unique_pair give f(x) = y."),
   field_cmd         = Unit_id
 };
 
@@ -879,7 +879,7 @@ fun dependent_product_lambda_thm_entry () : Entry =
   field_title       = "Lambda abstraction into Pi(B) and beta: introduction and computation of the Pi-type",
   field_yty         = YThm,
   field_data        = DFm (dependent_product_lambda_thm_entry_fm),
-  field_opt_comment = SOME ("Let L = t " ^ g_intersection ^ " Sigma(B). TotalOn(L, Dom(B)) supplies a pair (x, y) in L at every index x. Membership in Sigma(B) gives y in B(x). Since t is single-valued and contains L, both L(x) and t(x) equal y. Thus L belongs to Pi(B) and FamEq(L, t, Dom(B)) holds."),
+  field_opt_comment = SOME ("Let L = t " ^ g_intersection ^ " Sigma(F). TotalOn(L, Dom(F)) supplies a pair (x, y) in L at every index x. Membership in Sigma(F) gives y in F(x). Since t is single-valued and contains L, both L(x) and t(x) equal y. Thus L belongs to Pi(F) and FamEq(L, t, Dom(F)) holds."),
   field_cmd         = Unit_id
 };
 
@@ -889,7 +889,7 @@ fun dependent_product_extensionality_thm_entry () : Entry =
   field_title       = "Extensionality of Pi(B): eta of the Pi-type",
   field_yty         = YThm,
   field_data        = DFm (dependent_product_extensionality_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_pi_ext. Every element of f in Pi(B) is a pair (a, b) with b = f(a) = g(a), and (a, g(a)) is in g (thm_dependent_product_application), so f " ^ g_subset_of_or_equal_to ^ " g; symmetrically g " ^ g_subset_of_or_equal_to ^ " f. With thm_dependent_product_lambda this gives eta: f equals the abstraction of its own values."),
+  field_opt_comment = SOME ("Kernel proof thm_pi_ext. Every element of f in Pi(F) is a pair (a, b) with b = f(a) = g(a), and (a, g(a)) is in g (thm_dependent_product_application), so f " ^ g_subset_of_or_equal_to ^ " g; symmetrically g " ^ g_subset_of_or_equal_to ^ " f. With thm_dependent_product_lambda this gives eta: f equals the abstraction of its own values."),
   field_cmd         = Unit_id
 };
 
@@ -931,7 +931,7 @@ fun w_type_def_entry () : Entry =
   field_title       = "W-type WType(B): the class model of well-founded trees",
   field_yty         = YDef,
   field_data        = DFm (w_type_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_w_type, types/type_former_models.ML). WType(B) is the intersection of all WClosed classes, defined like def_omega omega with a quantifier over classes (Morse-Kelley comprehension). A label a has branches B(a); a tree is (a, f) with f giving a subtree for every branch. Only set-sized branch classes contribute trees, since f must be a set."),
+  field_opt_comment = SOME ("Conservative definition (def_w_type, types/type_former_models.ML). WType(F) is the intersection of all WClosed classes, defined like def_omega omega with a quantifier over classes (Morse-Kelley comprehension). A label a has branches F(a); a tree is (a, f) with f giving a subtree for every branch. Only set-sized branch classes contribute trees, since f must be a set."),
   field_cmd         = Unit_id
 };
 
@@ -941,7 +941,7 @@ fun w_type_introduction_thm_entry () : Entry =
   field_title       = "Trees (a, f) are in WType(B): introduction of the W-type (sup)",
   field_yty         = YThm,
   field_data        = DFm (w_type_introduction_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_w_intro. (a, f) is a set (Dunaev pair of sets). For any WClosed class X, WType(B) " ^ g_subset_of_or_equal_to ^ " X, so f is also a set function from B(a) into X, and closure of X gives (a, f) in X. Hence WType(B) itself is WClosed."),
+  field_opt_comment = SOME ("Kernel proof thm_w_intro. (a, f) is a set (Dunaev pair of sets). For any WClosed class X, WType(F) " ^ g_subset_of_or_equal_to ^ " X, so f is also a set function from F(a) into X, and closure of X gives (a, f) in X. Hence WType(F) itself is WClosed."),
   field_cmd         = Unit_id
 };
 
@@ -951,7 +951,7 @@ fun w_type_induction_thm_entry () : Entry =
   field_title       = "Induction over WType(B): elimination of the W-type into propositions",
   field_yty         = YThm,
   field_data        = DFm (w_type_induction_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_w_induction: unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(B). The recursion rule with its computation equation is not yet formalised (it needs founded class recursion beyond On)."),
+  field_opt_comment = SOME ("Kernel proof thm_w_induction: unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(F). The recursion rule with its computation equation is not yet formalised (it needs founded class recursion beyond On)."),
   field_cmd         = Unit_id
 };
 
@@ -961,7 +961,7 @@ fun w_type_inversion_thm_entry () : Entry =
   field_title       = "Every element of WType(B) is a tree (a, f): inversion of the W-type",
   field_yty         = YThm,
   field_data        = DFm (w_type_inversion_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_w_inversion. The class Q of elements of WType(B) that have the stated form is WClosed (by thm_w_type_introduction), so WType(B) " ^ g_subset_of_or_equal_to ^ " Q by thm_w_type_induction. Injectivity of the tree constructor (a, f) is injectivity of the Dunaev pair (thm_dunaev_first_projection, thm_dunaev_second_projection)."),
+  field_opt_comment = SOME ("Kernel proof thm_w_inversion. The class Q of elements of WType(F) that have the stated form is WClosed (by thm_w_type_introduction), so WType(F) " ^ g_subset_of_or_equal_to ^ " Q by thm_w_type_induction. Injectivity of the tree constructor (a, f) is injectivity of the Dunaev pair (thm_dunaev_first_projection, thm_dunaev_second_projection)."),
   field_cmd         = Unit_id
 };
 
@@ -1039,7 +1039,7 @@ fun mark_entry () : Entry =
   (* [WHY] the formula comes from the kernel definition def_mark_cert
      (universe_definitions.ML); DShow exported only a placeholder text (#8123). *)
   field_data        = DFm (mark_def_entry_fm),
-  field_opt_comment = SOME (("mark(A, n) tags each element a " ^ g_element_of ^ " A with the index n as {{{{a}}}, n} and also contains {set0, n}. The Dunaev pair is (A, B) = mark(A, set1) " ^ g_union ^ " mark(B, set2) (def_dunaev_ordered_pair). Unlike the Kuratowski pair of sets (def_kuratowski_pair, a different symbol), it works for proper classes.")),
+  field_opt_comment = SOME (("mark(A, n) tags each element a " ^ g_element_of ^ " A as TaggedElement(a,n) and also contains {set0, n}. The Dunaev pair is (A, B) = mark(A, set1) " ^ g_union ^ " mark(B, set2) (def_dunaev_ordered_pair). Unlike the Kuratowski pair of sets (def_kuratowski_pair, a different symbol), it works for proper classes.")),
   field_cmd         = Unit_id
 };
 
@@ -1085,7 +1085,7 @@ fun indexed_union_closed_def_entry () : Entry =
   field_title       = "Indexed-union closure predicate",
   field_yty         = YDef,
   field_data        = DFm (indexed_union_closed_def_entry_fm),
-  field_opt_comment = SOME ("The index class I is an element of U, hence a set."),
+  field_opt_comment = SOME ("The index class D is an element of U, hence a set."),
   field_cmd         = Unit_id
 };
 
@@ -1285,7 +1285,7 @@ fun family_equality_def_entry () : Entry =
   field_title       = "Agreement of two families on a class",
   field_yty         = YDef,
   field_data        = DFm (family_equality_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_family_equality, PKernelDef_prf): FamEq(f, g, A) holds iff f(x) = g(x) for every x in A. Used in thm_dependent_product_lambda, thm_dependent_product_extensionality, thm_dependent_product_abstraction, thm_approx_coherence_on_overlap, thm_von_neumann_hierarchy_by_transfinite_recursion and thm_m_corecursion_unique.",
+  field_opt_comment = SOME "Conservative definition (def_family_equality, PKernelDef_prf): FamEq(F, G, A) holds iff F(x) = G(x) for every x in A. Used in thm_dependent_product_lambda, thm_dependent_product_extensionality, thm_dependent_product_abstraction, thm_approx_coherence_on_overlap, thm_von_neumann_hierarchy_by_transfinite_recursion and thm_m_corecursion_unique.",
   field_cmd         = Unit_id
 };
 
@@ -1295,7 +1295,7 @@ fun family_membership_def_entry () : Entry =
   field_title       = "Fibrewise membership of a family in an indexed family on a class",
   field_yty         = YDef,
   field_data        = DFm (family_membership_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_family_membership, PKernelDef_prf): FamIn(f, B, A) holds iff f(x) is in B(x) for every x in A. Used in thm_dependent_product_characterization and thm_dependent_product_abstraction.",
+  field_opt_comment = SOME "Conservative definition (def_family_membership, PKernelDef_prf): FamIn(F, G, A) holds iff F(x) is in G(x) for every x in A. Used in thm_dependent_product_characterization and thm_dependent_product_abstraction.",
   field_cmd         = Unit_id
 };
 
@@ -1305,7 +1305,7 @@ fun graph_agreement_def_entry () : Entry =
   field_title       = "Graph membership equivalence under value agreement",
   field_yty         = YDef,
   field_data        = DFm (graph_agreement_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_graph_agreement, PKernelDef_prf): GraphAgree(g, h) holds iff g(pr1(z)) = h(pr1(z)) implies (z in g <-> z in h) for every z. Used in thm_class_function_agreement, thm_transfinite_approx_coherence and thm_transfinite_recursion_uniqueness.",
+  field_opt_comment = SOME "Conservative definition (def_graph_agreement, PKernelDef_prf): GraphAgree(G, H) holds iff G(pr1(z)) = H(pr1(z)) implies (z in G <-> z in H) for every z. Used in thm_class_function_agreement, thm_transfinite_approx_coherence and thm_transfinite_recursion_uniqueness.",
   field_cmd         = Unit_id
 };
 
@@ -1325,7 +1325,7 @@ fun m_coalgebra_hom_def_entry () : Entry =
   field_title       = "Coalgebra homomorphism into an M-type",
   field_yty         = YDef,
   field_data        = DFm (m_coalgebra_hom_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_m_coalgebra_hom, PKernelDef_prf): MCoalgHom(B, X, a, s, h) holds iff h maps every state x in X to an M-tree in MType(B) with root label a(x) and branch subtrees h(s(x)(b)) in X. Used in thm_m_corecursion_unique.",
+  field_opt_comment = SOME "Conservative definition (def_m_coalgebra_hom, PKernelDef_prf): MCoalgHom(F, X, a, s, H) holds iff H maps every state x in X to an M-tree in MType(F) with root label a(x) and branch subtrees H(s(x)(b)). Used in thm_m_corecursion_unique.",
   field_cmd         = Unit_id
 };
 
@@ -1365,7 +1365,7 @@ fun von_neumann_step_g_def_entry () : Entry =
   field_title       = "Von Neumann cumulative hierarchy transfinite step generator",
   field_yty         = YDef,
   field_data        = DFm (von_neumann_step_g_def_entry_fm),
-  field_opt_comment = SOME ("The union of the power classes of the values of f. Applied to an approximation of the hierarchy it gives the next stage (thm_von_neumann_hierarchy_by_transfinite_recursion)."),
+  field_opt_comment = SOME ("The union of the power classes of the values of F. Applied to an approximation of the hierarchy it gives the next stage (thm_von_neumann_hierarchy_by_transfinite_recursion)."),
   field_cmd         = Unit_id
 };
 
@@ -2133,6 +2133,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_singleton_set",              singleton_def_entry),
   ("def_unordered_pair",             upair_def_entry),
   ("def_natural_number_models",       nat_num_models_entry),
+  ("def_tagged_element", named_definition "Tagged element at a coordinate" def_tagged_element_cert),
   ("def_mark", mark_entry),
   ("def_class_lists", named_definition "Finite lists of classes encoded by coordinate markers" def_class_lists_cert),
   ("def_class_map", named_definition "Class function from A to B" def_class_map_cert),

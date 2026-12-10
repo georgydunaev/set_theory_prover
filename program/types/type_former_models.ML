@@ -63,7 +63,7 @@ in
       params = [LVariable_id vL],
       extra_bound = [LVariable_id va],
       lhs = fn [L] => CPr1 L | _ => err "def_first_projection: arity",
-      rhs = fn [L] => (fn [LVariable_id a] => kap a (In (up (sng (sng (sng (EVar a))), set_numeral 1)) L)
+      rhs = fn [L] => (fn [LVariable_id a] => kap a (In (tagged_element (EVar a, set_numeral 1)) L)
                         | _ => err "def_first_projection: bound")
              | _ => err "def_first_projection: params"
     }
@@ -73,7 +73,7 @@ in
       params = [LVariable_id vL],
       extra_bound = [LVariable_id vb],
       lhs = fn [L] => CPr2 L | _ => err "def_second_projection: arity",
-      rhs = fn [L] => (fn [LVariable_id b] => kap b (In (up (sng (sng (sng (EVar b))), set_numeral 2)) L)
+      rhs = fn [L] => (fn [LVariable_id b] => kap b (In (tagged_element (EVar b, set_numeral 2)) L)
                         | _ => err "def_second_projection: bound")
              | _ => err "def_second_projection: params"
     }
@@ -282,7 +282,7 @@ in
   val def_sigma_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
       name = "def_dependent_sum",
-      params = [LVariable_id vB],
+      params = [LVariable_id vF],
       extra_bound = [LVariable_id vs, LVariable_id va, LVariable_id vb],
       lhs = fn [B] => CSigma B | _ => err "def_dependent_sum: arity",
       rhs = fn [B] => (fn [LVariable_id s, LVariable_id a, LVariable_id b] => kap s (sigma_body B s a b)
@@ -311,7 +311,7 @@ in
   (* |- forall B x y. ((x in Dom(B)) /\ (y in B(x))) <-> ((x, y) in Sigma(B))   (thm_sigma_model orientation) *)
   val thm_sigma_pair : Thm =
     let
-      val B = EVar vB
+      val B = EVar vF
       val x = EVar vx
       val y = EVar vy
       val pxy = pr (x, y)
@@ -354,7 +354,7 @@ in
             andI th_x th_y
           end))
     in
-      allI vB (allI vx (allI vy (DefGen.iff_intro th_fwd th_bwd)))
+      allI vF (allI vx (allI vy (DefGen.iff_intro th_fwd th_bwd)))
     end
   val thm_sigma_pair = DefGen.verify "lem_sigma_pair" thm_sigma_pair  (* #8221: named where defined, so later uses cite it *)
 
@@ -362,7 +362,7 @@ in
                ((pr1(p) in Dom(B)) /\ (pr2(p) in B(pr1(p)))) /\ (p = (pr1(p), pr2(p))) *)
   val thm_sigma_proj : Thm =
     let
-      val B = EVar vB
+      val B = EVar vF
       val p = EVar vp
       val H = In p (CSigma B)
       val P1 = CPr1 p
@@ -387,7 +387,7 @@ in
           end)
       val _ = if concl th = goal then () else err "sigma_proj: statement shape"
     in
-      allI vB (allI vp (impI th))
+      allI vF (allI vp (impI th))
     end
   val thm_sigma_proj = DefGen.verify "lem_sigma_proj" thm_sigma_proj  (* #8221: named where defined, so later uses cite it *)
 
@@ -492,7 +492,7 @@ in
   val def_pi_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
       name = "def_dependent_product",
-      params = [LVariable_id vB],
+      params = [LVariable_id vF],
       extra_bound = [LVariable_id vf],
       lhs = fn [B] => CPi B | _ => err "def_dependent_product: arity",
       rhs = fn [B] => (fn [LVariable_id f] =>
@@ -756,7 +756,7 @@ in
 
   val thm_class_function_agreement =
     let
-      val G = EVar vg and H = EVar vh
+      val G = EVar vG and H = EVar vH
       val point = DefGen.fresh_var ()
       val z = EVar point
       fun function X = EInject (HPClassFunc X)
@@ -815,7 +815,7 @@ in
       val eq = hyp gl values
       val atPoint = allI point (impI (DefGen.iff_intro
         (direction G H eq) (direction H G (eqSym eq))))
-    in allI vg (allI vh (impI (impI (allI vz (allE atPoint [EVar vz])))))
+    in allI vG (allI vH (impI (impI (allI vz (allE atPoint [EVar vz])))))
     end
   val lem_class_function_agreement = DefGen.verify "lem_class_function_agreement" thm_class_function_agreement  (* #8221: named where defined, so later uses cite it *)
   val thm_class_function_agreement =
@@ -1016,7 +1016,7 @@ in
   (* |- forall B f x. ((f in Pi(B)) /\ (x in Dom(B))) -> (((x, f(x)) in f) /\ (f(x) in B(x))) *)
   val thm_pi_app : Thm =
     let
-      val B = EVar vB
+      val B = EVar vF
       val f = EVar vf
       val x = EVar vx
       val H = And (In f (CPi B)) (In x (dom B))
@@ -1039,7 +1039,7 @@ in
                  (rw (eqSym th_eval) (In fx (app (B, x))) th_yB)
           end)
     in
-      allI vB (allI vf (allI vx (impI th)))
+      allI vF (allI vf (allI vx (impI th)))
     end
   val thm_pi_app = DefGen.verify "lem_pi_app" thm_pi_app  (* #8221: named where defined, so later uses cite it *)
   val pi_app_l = EqSubst.freshen thm_pi_app
@@ -1048,7 +1048,7 @@ in
      supplies a pair in t with its second component in the required fibre. *)
   val thm_pi_lambda : Thm =
     let
-      val B = EVar vB
+      val B = EVar vF
       val t = EVar vt
       val x = EVar vx
       val S = CSigma B
@@ -1105,7 +1105,7 @@ in
           allI vx (impI th)
         end
     in
-      allI vB (allI vt (impI (andI th_LPi (bwd (unf def_family_equality_cert [L,t,dom B]) th_beta))))
+      allI vF (allI vt (impI (andI th_LPi (bwd (unf def_family_equality_cert [L,t,dom B]) th_beta))))
     end
   val thm_pi_lambda = DefGen.verify "lem_pi_lambda" thm_pi_lambda  (* #8221: named where defined, so later uses cite it *)
 
@@ -1113,7 +1113,7 @@ in
      |- forall B f g. (((f in Pi(B)) /\ (g in Pi(B))) /\ forall x. (x in Dom(B)) -> (f(x) = g(x))) -> (f = g) *)
   val thm_pi_ext : Thm =
     let
-      val B = EVar vB
+      val B = EVar vF
       val f = EVar vf
       val g = EVar vg
       val x = EVar vx
@@ -1161,11 +1161,11 @@ in
       val th_fg = incl th_f th_g (fn th => th)
       val th_gf = incl th_g th_f eqSym
     in
-      allI vB (allI vf (allI vg (impI (eqI th_fg th_gf))))
+      allI vF (allI vf (allI vg (impI (eqI th_fg th_gf))))
     end
   (* [WHY] Operator 2026-12-10: pointwise agreement stated with FamEq (def_family_equality) *)
   val thm_pi_ext =
-    let val B = EVar vB and f = EVar vf and g = EVar vg and x = EVar vx
+    let val B = EVar vF and f = EVar vf and g = EVar vg and x = EVar vx
     in EqSubst.fold_into (Fa vx (Impl (In x (dom B)) (Eq (app (f, x)) (app (g, x)))),
                           fmFamEq (f, g, dom B)) thm_pi_ext end
   val thm_pi_ext = DefGen.verify "lem_pi_ext" thm_pi_ext  (* #8221: named where defined, so later uses cite it *)
@@ -1238,7 +1238,7 @@ in
   val def_wclosed_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_pred_definition {
       name = "def_w_closed",
-      params = [LVariable_id vB, LVariable_id vX],
+      params = [LVariable_id vF, LVariable_id vX],
       extra_bound = [LVariable_id vr, LVariable_id vs],
       lhs = fn [B, X] => wclosedP (B, X) | _ => err "def_w_closed: arity",
       rhs = fn [B, X] => (fn [LVariable_id r, LVariable_id s] =>
@@ -1250,7 +1250,7 @@ in
   val def_w_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
       name = "def_w_type",
-      params = [LVariable_id vB],
+      params = [LVariable_id vF],
       extra_bound = [LVariable_id vw, LVariable_id vX],
       lhs = fn [B] => wT B | _ => err "def_w_type: arity",
       rhs = fn [B] => (fn [LVariable_id w, LVariable_id X] =>
@@ -1278,7 +1278,7 @@ in
   (* |- forall B a f. ((a in Dom(B)) /\ (f in Arrow(B(a), WType(B)))) -> ((a, f) in WType(B)) *)
   val thm_w_intro : Thm =
     let
-      val B = EVar vB
+      val B = EVar vF
       val a = EVar va
       val f = EVar vf
       val WB = wT B
@@ -1300,7 +1300,7 @@ in
       val th_clu = fwd (unf def_wclosed_cert [B, eX]) th_cl
       val th_in = use (allE th_clu [a, f]) (andI (lift g2 th_a) th_fX)
     in
-      allI vB (allI va (allI vf (impI (bwd iffW (andI th_set (allI Xv (impI th_in)))))))
+      allI vF (allI va (allI vf (impI (bwd iffW (andI th_set (allI Xv (impI th_in)))))))
     end
   val thm_w_intro = DefGen.verify "lem_w_intro" thm_w_intro  (* #8221: named where defined, so later uses cite it *)
   val w_intro_l = EqSubst.freshen thm_w_intro
@@ -1308,11 +1308,11 @@ in
   (* |- forall B P. WClosed(B, P) -> (WType(B) c= P) *)
   val thm_w_induction : Thm =
     let
-      val B = EVar vB
+      val B = EVar vF
       val P = EVar vP
       val hc = wclosedP (B, P)
     in
-      allI vB (allI vP (impI (w_below (hyp [hc] hc))))
+      allI vF (allI vP (impI (w_below (hyp [hc] hc))))
     end
   val thm_w_induction = DefGen.verify "lem_w_induction" thm_w_induction  (* #8221: named where defined, so later uses cite it *)
 
@@ -1320,7 +1320,7 @@ in
                exists a f. ((w = (a, f)) /\ ((a in Dom(B)) /\ (f in Arrow(B(a), WType(B))))) *)
   val thm_w_inversion : Thm =
     let
-      val B = EVar vB
+      val B = EVar vF
       val WB = wT B
       fun G t = Ex va (Ex vf (And (Eq t (pr (EVar va, EVar vf)))
                                   (And (In (EVar va) (dom B)) (In (EVar vf) (arrowT (app (B, EVar va), WB))))))
@@ -1364,7 +1364,7 @@ in
       val th_wQ = subE (lift g1 th_WQ) (hyp g1 hw)
       val th = andE2 (andE2 (fwd (kappa_iff Q w) th_wQ))
     in
-      allI vB (allI vw (impI th))
+      allI vF (allI vw (impI th))
     end
   val thm_w_inversion = DefGen.verify "lem_w_inversion" thm_w_inversion  (* #8221: named where defined, so later uses cite it *)
 
@@ -1393,7 +1393,7 @@ in
      enabled child. The nonempty-key condition rules out disabled children. *)
   fun invariant B X = EInject (HP (TpSymbol ("MInvariant",false,[lo B,lo X])))
   val def_m_invariant = KernelDefinitions.new_pred_definition {
-    name="def_m_invariant", params=map LVariable_id [vB,vX],
+    name="def_m_invariant", params=map LVariable_id [vF,vX],
     extra_bound=map LVariable_id [vt,vb,vp,vq,vi],
     lhs=fn [B,X] => invariant B X | _ => err "MInvariant arity",
     rhs=fn [B,X] => (fn [LVariable_id t,LVariable_id b,LVariable_id p,LVariable_id q,LVariable_id i] =>
@@ -1412,14 +1412,14 @@ in
       | _ => err "MInvariant binders") | _ => err "MInvariant parameters"}
 
   val def_m_type = KernelDefinitions.new_class_definition {
-    name="def_m_type", params=[LVariable_id vB], extra_bound=map LVariable_id [vt,vX],
+    name="def_m_type", params=[LVariable_id vF], extra_bound=map LVariable_id [vt,vX],
     lhs=fn [B] => mSymbol "MType" [B] | _ => err "MType arity",
     rhs=fn [B] => (fn [LVariable_id t,LVariable_id X] =>
       kap t (Ex X (And (In (EVar t) (EVar X)) (invariant B (EVar X))))
       | _ => err "MType binders") | _ => err "MType parameters"}
 
   fun mObservation child =
-    let val B = EVar vB and t = EVar vt and b = EVar vb
+    let val B = EVar vF and t = EVar vt and b = EVar vb
         val root = app(t,emp)
         val mem = In t (mSymbol "MType" [B])
         val enabled = In b (app(B,root))
@@ -1439,7 +1439,7 @@ in
                 val existsInv = #2 (dest_and (#2 (dest_iff (concl law))))
             in bwd law (andI (in_set hasTail) (exI existsInv X (andI hasTail inv))) end
           end)
-    in allI vB (allI vt (if child then allI vb (impI (impI result)) else impI result)) end
+    in allI vF (allI vt (if child then allI vb (impI (impI result)) else impI result)) end
 
 end
 end;

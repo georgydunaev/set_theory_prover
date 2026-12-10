@@ -30,12 +30,12 @@ local
            val wider = andI widerMap (andE2 contract)
          in bwd result (exI (right result) (EVar witness) wider) end) end
 
-  val X = EVar vX and I = EVar vI
+  val X = EVar vX and D = EVar vD
   val a = EVar va
-  val bounds = Fa va (Impl (In a on) (Impl (le I a) (le X a)))
+  val bounds = Fa va (Impl (In a on) (Impl (le D a) (le X a)))
 
-  (* All ordinals admitting I also admit X, so the intersection for X is
-     contained in the intersection for I. No minimum or well-ordering is needed. *)
+  (* All ordinals admitting D also admit X, so the intersection for X is
+     contained in the intersection for D. No minimum or well-ordering is needed. *)
   fun cardParts T =
     let val eq = unf def_cardinality_cert [T]
         val (_,rhs) = dest_eq (concl eq)
@@ -45,7 +45,7 @@ local
                                  | _ => err "expected intersection"
     in (eq,rhs,inter,family) end
   val (eqX,rhsX,interX,ordX) = cardParts X
-  val (eqI_,_,interI,ordI) = cardParts I
+  val (eqI_,_,interI,ordI) = cardParts D
   val z = EVar vz
   val start = In z (CCard X)
   val gl = [start,bounds]
@@ -65,23 +65,23 @@ local
   val zInY = use (allE (lift gy allOld) [y]) eligibleX
   val zInInter = bwd interRule (andI (in_set inX) (allI index (impI zInY)))
   val zInRhs = bwd (allE interMembers [on,interI,z]) (andI (andE1 parts) zInInter)
-  val zInCardI = rw (eqSym (lift gl eqI_)) (In z (CCard I)) zInRhs
-  val cardInclusion = subI (CCard X) (CCard I) vz zInCardI
+  val zInCardI = rw (eqSym (lift gl eqI_)) (In z (CCard D)) zInRhs
+  val cardInclusion = subI (CCard X) (CCard D) vz zInCardI
 
-  val context = [bounds,Set I]
+  val context = [bounds,Set D]
   val lim = Thm.SizeLimAx (DefGen.fresh_lvar ())
-  val iInV = bwd (elem def_universal_class_cert [] I)
-                 (andI (hyp context (Set I)) (lift context (A13 (cx []))))
-  val smallI = fwd (allE lim [I]) iInV
-  val noInjection = fwd (unf def_card_less_cert [CCard I, CCard eSets]) smallI
+  val iInV = bwd (elem def_universal_class_cert [] D)
+                 (andI (hyp context (Set D)) (lift context (A13 (cx []))))
+  val smallI = fwd (allE lim [D]) iInV
+  val noInjection = fwd (unf def_card_less_cert [CCard D, CCard eSets]) smallI
   val bad = le (CCard eSets) (CCard X)
   val gBad = bad :: context
   val inclusion = use (impI cardInclusion) (hyp gBad bounds)
-  val impossible = widen (CCard eSets) (CCard X) (CCard I) inclusion (hyp gBad bad)
+  val impossible = widen (CCard eSets) (CCard X) (CCard D) inclusion (hyp gBad bad)
   val smallX = bwd (unf def_card_less_cert [CCard X, CCard eSets])
                    (negI (negE (lift gBad noInjection) impossible))
   val xSet = in_set (bwd (allE lim [X]) smallX)
 in
   val thm_set_by_ordinal_injection_bounds = DefGen.verify "thm_set_by_ordinal_injection_bounds"
-    (allI vX (allI vI (impI (impI xSet))))
+    (allI vX (allI vD (impI (impI xSet))))
 end;

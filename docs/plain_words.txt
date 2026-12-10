@@ -193,7 +193,7 @@ s is a semi-singleton subclass of A when it has at most one element and is conta
 For any class F and any x in its domain, F(x) is the union of the sets s for which (x, s) belongs to F.
 
 @ thm_sigma_model
-For a family B, the pair (x, y) is in the dependent sum of B exactly when x is in the domain of B and y is in B(x).
+For a family F, the pair (x, y) is in the dependent sum of F exactly when x is in the domain of F and y is in F(x).
 
 @ def_card_less_eq
 A ≼ B means that A can be mapped into B without two elements going to the same place.
@@ -227,6 +227,9 @@ A class U is tight when a subclass of U is an element of U exactly when it is st
 
 @ def_natural_number_models
 A natural-number model is a class that contains ∅ and with every n also n ∪ {n}.
+
+@ def_tagged_element
+TaggedElement(a,n) attaches coordinate n to the triple singleton of a. The projections recover a by checking membership of this tagged element.
 
 @ def_mark
 mark(A,n) tags the elements of A at position n and includes a marker even when A is empty.
@@ -346,7 +349,7 @@ A nonempty limit ordinal class is a limit ordinal class with at least one member
 The empty ordinal is closed under successors of its elements.
 
 @ def_indexed_union_closed
-U is closed under indexed unions when the union of values f(i), for i in an index set in U, is again in U.
+U is closed under indexed unions when the union of values F(i), for i in an index set D in U, is again in U.
 
 @ def_von_neumann_stage_laws
 For a candidate class V, VStageLaws(V) says that V(∅) is empty, successor stages take power sets, and limit stages take unions of earlier stages. It also requires every ordinal to be zero, a successor, or a limit.
@@ -421,46 +424,46 @@ pr2(L) is the class of all b whose second-coordinate tag lies in L; for a pair (
 The first projection of the pair (A, B) is A and the second is B, for any classes A and B.
 
 @ def_dependent_sum
-Σ(B) is the class of pairs (a, b) where a is an index of B and b lies in B(a): the dependent sum of the classes B(a).
+Σ(F) is the class of pairs (a, b) where a is an index of F and b lies in F(a): the dependent sum of the classes F(a).
 
 @ thm_dependent_sum_pairs
-The pair (x, y) lies in Σ(B) exactly when x is an index of B and y lies in B(x).
+The pair (x, y) lies in Σ(F) exactly when x is an index of F and y lies in F(x).
 
 @ thm_dependent_sum_projections
-Every element p of Σ(B) is the pair of its two projections, its first projection is an index of B, and its second projection lies in B at that index.
+Every element p of Σ(F) is the pair of its two projections, its first projection is an index of F, and its second projection lies in F at that index.
 
 @ thm_evaluation_at_unique_pair
 If (x, y) is the only pair in f that starts with x, and y is a set, then the value f(x) is y.
 
 @ def_dependent_product
-Π(B) is the class of sets f of pairs from Σ(B) that give every index x of B exactly one value: the dependent functions.
+Π(F) is the class of sets f of pairs from Σ(F) that give every index x of F exactly one value: the dependent functions.
 
 @ thm_dependent_product_application
-A dependent function f in Π(B) applied to an index x of B gives a value f(x) that lies in B(x), and (x, f(x)) is in f.
+A dependent function f in Π(F) applied to an index x of F gives a value f(x) that lies in F(x), and (x, f(x)) is in f.
 
 @ thm_dependent_product_lambda
-A set t that gives every index x of B exactly one value, lying in B(x), becomes an element of Π(B) when cut down to Σ(B), and the result has the same values as t.
+A set t that gives every index x of F exactly one value, lying in F(x), becomes an element of Π(F) when cut down to Σ(F), and the result has the same values as t.
 
 @ thm_dependent_product_extensionality
-Two elements of Π(B) that have the same value at every index of B are equal.
+Two elements of Π(F) that have the same value at every index of F are equal.
 
 @ def_function_space
 Arrow(A, X) is the class of set functions from A to X: sets of pairs that give every element of A exactly one value in X.
 
 @ def_w_closed
-WClosed(B, X) says that X contains every tree (r, s) with a label r of B whose subtree function s sends each branch of r into X.
+WClosed(F, X) says that X contains every tree (r, s) with a label r of F whose subtree function s sends each branch of r into X.
 
 @ def_w_type
-WType(B) is the class of the elements that lie in every class closed under forming trees: the well-founded trees with labels from B and branches B(a).
+WType(F) is the class of the elements that lie in every class closed under forming trees: the well-founded trees with labels from F and branches F(a).
 
 @ thm_w_type_introduction
-If a is a label of B and f sends every branch of a to a tree in WType(B), then (a, f) is a tree in WType(B).
+If a is a label of F and f sends every branch of a to a tree in WType(F), then (a, f) is a tree in WType(F).
 
 @ thm_w_type_induction
-Every class that is closed under forming trees contains all of WType(B).
+Every class that is closed under forming trees contains all of WType(F).
 
 @ thm_w_type_inversion
-Every element of WType(B) is a tree (a, f) with a label a of B and a function f from the branches of a into WType(B).
+Every element of WType(F) is a tree (a, f) with a label a of F and a function f from the branches of a into WType(F).
 
 @ axm_meta_instantiation
 For every formula, what is provable for all v is provable for any term t substituted for v.
@@ -529,10 +532,10 @@ The domain of a set of graph entries is a set. No functionality hypothesis is re
 If the indices form a set and each indexed fibre is a set, then the dependent sum and the dependent product are sets.
 
 @ thm_dependent_product_characterization
-A class belongs to the dependent product of B if and only if it is a set function with the same domain as B that takes each index x to a member of B(x).
+A class belongs to the dependent product of F if and only if it is a set function with the same domain as F that takes each index x to a member of F(x).
 
 @ thm_dependent_product_abstraction
-A class function defined on a set domain Dom(B) whose values lie fibrewise in B has a unique member of Pi(B) agreeing with it on Dom(B).
+A class function defined on a set domain Dom(G) whose values lie fibrewise in G has a unique member of Pi(G) agreeing with it on Dom(G).
 
 @ thm_empty_recursion_approximation
 For every generator the empty graph is a recursion approximation and has empty domain.
@@ -568,7 +571,7 @@ If a recursion approximation exists on every smaller ordinal, a set limit ordina
 For a total class function on V, every set ordinal is the domain of a set function satisfying the recursion equation.
 
 @ thm_m_bisimulation
-If a relation R pairs only M-trees for B with equal root labels, and for every branch at the root pairs the two subtrees at that branch again in R, then any two trees related by R are equal.
+If a relation R pairs only M-trees for F with equal root labels, and for every branch at the root pairs the two subtrees at that branch again in R, then any two trees related by R are equal.
 
 @ thm_m_corecursion_unique
 If two maps h and k send every state x of X to an M-tree with root label a(x), and the subtree of each at a branch b of the root is the image of the next state s(x)(b), which lies in X again, then h and k agree on X.
@@ -595,7 +598,7 @@ set1 is the successor of set0, the set whose only element is set0.
 set2 is the successor of set1, the set with exactly the elements set0 and set1.
 
 @ def_family_equality
-f and g take the same value at every x in A.
+F and G take the same value at every x in A.
 
 @ def_recursion_law
 F obeys the recursion law of G on A: at every B in A, the value of F is G applied to the part of F below B.
@@ -604,16 +607,16 @@ F obeys the recursion law of G on A: at every B in A, the value of F is G applie
 f is an approximation of the recursion with G whose domain is exactly A.
 
 @ def_family_membership
-f takes every element x of A to a member of the fibre B(x).
+F takes every element x of A to a member of the fibre G(x).
 
 @ def_graph_agreement
-Two classes g and h have the same members whenever their values agree at the first projection of each candidate member.
+Two classes G and H have the same members whenever their values agree at the first projection of each candidate member.
 
 @ def_recursion_solution
 F is a class function with domain On that obeys the recursion law of G on On.
 
 @ def_m_coalgebra_hom
-h sends every state x of X to an M-tree in MType(B) with root label a(x) and branch subtrees given by h on the next states s(x)(b) in X.
+H sends every state x of X to an M-tree in MType(F) with root label a(x) and branch subtrees given by H on the next states s(x)(b) in X.
 
 @ thm_approximation_unique
 For any generator G and any domain A, at most one set approximation of G has domain A.
