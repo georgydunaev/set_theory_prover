@@ -921,11 +921,27 @@ struct
               andP (inT y b, edge x y f))))
       in andP (App (Const "Func", f), andP (pairs, total)) end
 
+    fun classFunctionBody f = classMap f (App (Const "Dom", f)) (Const "V")
+    val identityClassBody =
+      let val p = Var "p" and x = Var "x"
+      in App (Const "Kappa", Lam ("p", TClass, existsP ("x", TClass,
+           andP (inT x (Const "V"), Id (TClass, p, dp x x))))) end
+    fun indexedUnionPremises u d f =
+      let val image = App (App (Const "Image",f),d)
+          fun sub a b = App (App (Const "Subset",a),b)
+      in andP (inT d u, andP (App (Const "ClassFunction",f),
+           andP (sub d (App (Const "Dom",f)), sub image u))) end
+    fun indexedUnionBody u =
+      let val d = fresh "D" (freeVars u) and f = fresh "F" (freeVars u)
+          val image = App (App (Const "Image",Var f),Var d)
+      in Pi (d,TClass,Pi (f,TClass,impl (indexedUnionPremises u (Var d) (Var f),
+                                        inT (App (Const "Union",image)) u))) end
+
     fun injectiveBody f =
       let val x = Var "x" and u = Var "u" and y = Var "y"
           val oneToOne = Pi ("x", TClass, Pi ("u", TClass, Pi ("y", TClass,
             impl (edge x y f, impl (edge u y f, Id (TClass, x, u))))))
-      in andP (classMap f (App (Const "Dom", f)) (Const "V"), oneToOne) end
+      in andP (App (Const "ClassFunction",f), oneToOne) end
 
     fun cardLessEqBody a b =
       existsP ("G", TClass, andP (classMap (Var "G") a b, App (Const "Injective", Var "G")))
@@ -1031,6 +1047,9 @@ struct
         App (Const "Inter", App (Const "Kappa", Lam ("a", TClass,
           andP (inT (Var "a") (Const "On"), App (App (Const "CardLessEq", v 1), Var "a"))))))),
       DefPred ("ClassMap", 3, classMapBody (v 1) (v 2) (v 3)),
+      DefPred ("ClassFunction", 1, classFunctionBody (v 1)),
+      DefClass ("IdentityClassFunction", identityClassBody),
+      DefPred ("IndexedUnionClosed", 1, indexedUnionBody (v 1)),
       DefPred ("Injective", 1, injectiveBody (v 1)),
       DefPred ("CardLessEq", 2, cardLessEqBody (v 1) (v 2)),
       DefPred ("Func", 1, Pi ("x", TClass, Pi ("y", TClass, Pi ("z", TClass,

@@ -157,9 +157,10 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
 - Additional primitives that are not standard MK axioms:
   - `CardLessOrderAx` (`PCardLessOrderAx_prf`, `|A| ≺ |B|` iff `A ≺ B`), a theorem of MK with
     global choice that is currently assumed as an intentional primitive axiom (global choice
-    itself is now `EpsChoiceAx`, so it can in principle be derived); it is in the axiom
-    footprint of (`thm_ordinals_cardinal`), (`thm_universal_class_is_class_universe` via
-    `v_universe_thm_proof`), and the `V` closure and universe-stage lemmas.
+    itself is available through `EpsChoiceAx`). The universal tightness argument in
+    `thm_universal_class_is_class_universe` uses this rule for the proper-class direction.
+    The core diagonal argument in `thm_set_less_than_universal_class` supplies the set
+    direction and proves `thm_ordinals_cardinal` by ruling out every ordinal injection target for V.
 - **Unchecked postulates.** `KernelDefinitions.new_general_definition` emits a closed body as a
   theorem without any conservativity check, so it is an axiom in all but name. Only the names in
   `general_definition_allowlist` (`06_definitions.ML`) may use it: the reflective conditional schema `def_class_conditional`,

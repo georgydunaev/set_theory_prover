@@ -82,6 +82,7 @@ thm_omega_in_ordinals
 def_is_cardinal
 thm_omega_cardinal
 thm_set_less_than_universal_class
+thm_cardinality_of_universal_class
 thm_ordinals_cardinal
 thm_universal_class_not_cardinal
 def_class_universe
@@ -158,6 +159,10 @@ thm_approx_coherence_on_overlap
 thm_approximation_unique
 thm_recursion_graph_unique
 thm_set_by_ordinal_injection_bounds
+thm_subclass_implies_card_less_eq
+thm_card_less_eq_transitive
+thm_set_from_injection_into_set
+thm_proper_class_iff_cardinality_ordinals
 thm_set_image
 thm_set_restriction
 thm_set_domain

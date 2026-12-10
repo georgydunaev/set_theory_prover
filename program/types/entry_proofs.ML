@@ -129,6 +129,11 @@ struct
     | "thm_omega_ordinal"              => SOME thm_3_62_omega_ordinal
     | "thm_omega_in_ordinals"           => SOME thm_3_63_omega_in_on
     | "thm_omega_cardinal"             => SOME thm_3_65_omega_cardinal
+    | "thm_subclass_implies_card_less_eq" => SOME thm_subclass_implies_card_less_eq
+    | "thm_card_less_eq_transitive" => SOME thm_card_less_eq_transitive
+    | "thm_set_from_injection_into_set" => SOME thm_set_from_injection_into_set
+    | "thm_proper_class_iff_cardinality_ordinals" => SOME thm_proper_class_iff_cardinality_ordinals
+    | "thm_cardinality_of_universal_class" => SOME thm_cardinality_of_universal_class
     | "thm_set_less_than_universal_class" => SOME thm_set_less_than_universal_class
     | "thm_universal_tightness_iff_proper_class_injections" => SOME thm_universal_tightness_iff_proper_class_injections
     | "thm_universal_tightness_implies_ordinal_injection" => SOME thm_universal_tightness_implies_ordinal_injection

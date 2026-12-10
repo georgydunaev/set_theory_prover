@@ -33,6 +33,9 @@ def_first_projection
 def_second_projection
 def_relational_func
 def_class_map
+def_class_function
+def_identity_class_function
+def_indexed_union_closed
 def_injective_class_function
 def_card_less_eq
 def_ord
@@ -154,6 +157,7 @@ thm_inter_subset_right
 thm_inter_subset_both
 thm_union_subset_left
 thm_union_subset_right
+thm_binary_union_set
 thm_inter_idem_subset
 thm_union_idem_subset
 thm_inter_subset_union
@@ -175,6 +179,8 @@ thm_singleton_in_v_if_set
 thm_power_omega_in_v
 thm_v_ind
 == Pairs {Pairs}
+thm_mark_set
+thm_dunaev_pair_set
 thm_dunaev_tagged_pair_proj
 thm_dunaev_pair_injectivity
 thm_dunaev_pair_fst_beta
@@ -237,9 +243,8 @@ thm_v_not_card
 thm_class_preuniverse_pair_closed
 thm_omega_not_class_preuniverse
 thm_universe_power_pair_closure
-thm_tight_universe_indexed_union
+thm_indexed_union_closed_elim
 thm_union_in_inter_of_union_closed
-thm_universe_indexed_union_identity_union_step
 thm_universe_inter_on_limit_irreflexivity_step
 thm_von_neumann_stage_sub_universe_step
 thm_universe_sub_von_neumann_stage_rank_step

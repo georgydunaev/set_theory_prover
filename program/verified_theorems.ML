@@ -249,6 +249,9 @@ struct
     ("Model", Pi ("_", TClass, TClass)),
     ("mu_A", Pi ("_", TClass, TClass)),
     ("ValOf", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("ClassFunction", Pi ("_", TClass, TProp)),
+    ("IdentityClassFunction", TClass),
+    ("IndexedUnionClosed", Pi ("_", TClass, TProp)),
     ("FamEqOver", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TProp)))),
     ("FamInOver", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TProp)))),
     ("FamEq", Pi ("_", TClass, Pi ("_", TClass, TProp))),
@@ -2309,46 +2312,17 @@ struct
                        sym image (sing v) imageEq, sym (union (sing v)) v collapse))))} end
   end
 
-  (* 105. Indexed-Union Closure of Tight Grothendieck Universes (def_class_universe, thm_universal_class_is_class_universe):
-          forall U D G.
-            (forall A B. A in U -> Subset(B, U) -> Subset(Image(B, A), U) -> Union(Image(B, A)) in U) ->
-            D in U ->
-            Subset(G, U) ->
-            Subset(Image(G, D), U) ->
-            Union(Image(G, D)) in U *)
-  val thm_105_tight_universe_indexed_union : TheoremRecord = {
-    id = 105,
-    name = "thm_tight_universe_indexed_union",
-    statement =
-      Forall "U" TClass (
-        Forall "D" TClass (
-          Forall "G" TClass (
-            Impl (Forall "A" TClass (
-                    Forall "B" TClass (
-                      Impl (In (Var "A") (Var "U"))
-                           (Impl (Subset (Var "B") (Var "U"))
-                                 (Impl (Subset (App (App (Const "Image", Var "B"), Var "A")) (Var "U"))
-                                       (In (App (Const "Union", App (App (Const "Image", Var "B"), Var "A"))) (Var "U")))))))
-                 (Impl (In (Var "D") (Var "U"))
-                       (Impl (Subset (Var "G") (Var "U"))
-                             (Impl (Subset (App (App (Const "Image", Var "G"), Var "D")) (Var "U"))
-                                   (In (App (Const "Union", App (App (Const "Image", Var "G"), Var "D"))) (Var "U")))))))),
-    proofProgram =
-      Lam ("U", TClass,
-        Lam ("D", TClass,
-          Lam ("G", TClass,
-            Lam ("hTight",
-              Forall "A" TClass (
-                Forall "B" TClass (
-                  Impl (In (Var "A") (Var "U"))
-                       (Impl (Subset (Var "B") (Var "U"))
-                             (Impl (Subset (App (App (Const "Image", Var "B"), Var "A")) (Var "U"))
-                                   (In (App (Const "Union", App (App (Const "Image", Var "B"), Var "A"))) (Var "U")))))),
-              Lam ("hD", In (Var "D") (Var "U"),
-                Lam ("hGSub", Subset (Var "G") (Var "U"),
-                  Lam ("hImgSub", Subset (App (App (Const "Image", Var "G"), Var "D")) (Var "U"),
-                    App (App (App (App (App (Var "hTight", Var "D"), Var "G"), Var "hD"), Var "hGSub"), Var "hImgSub"))))))))
-  }
+  val thm_indexed_union_closed_elim : TheoremRecord =
+    let val u = Var "U" and d = Var "D" and f = Var "F"
+        val closure = App (Const "IndexedUnionClosed",u)
+        val image = App (App (Const "Image",f),d)
+        val conclusion = In (App (Const "Union",image)) u
+        val premises = indexedUnionPremises u d f
+        val law = Let ("p",indexedUnionBody u,Var "closed",Var "p")
+    in {id = 105, name = "thm_indexed_union_closed_elim",
+        statement = Forall "U" TClass (Impl closure
+          (Forall "D" TClass (Forall "F" TClass (Impl premises conclusion)))),
+        proofProgram = Lam ("U",TClass,Lam ("closed",closure,law))} end
 
   val thm_106_dunaev_rel_inverse_involutive : TheoremRecord = {
     id = 106,
@@ -3553,34 +3527,6 @@ struct
     in {id = 221, name = "thm_limit_ordinal_successor_closure_proj",
         statement = Forall "A" TClass (Impl limit (Forall "b" TClass (Impl (In b a) conclusion))),
         proofProgram = Lam ("A", TClass, Lam ("limit", limit, Snd parts))} end
-
-  val thm_222_universe_indexed_union_identity_union_step : TheoremRecord = {
-    id = 222,
-    name = "thm_universe_indexed_union_identity_union_step",
-    statement =
-      Forall "U" TClass (
-        Forall "x" TClass (
-          let
-            val xU = In (Var "x") (Var "U")
-            val idPair = In (App (App (Const "DOPair", Var "x"), App (Const "IdMor", Var "x"))) (Var "U")
-            val uxU = In (App (Const "Union", Var "x")) (Var "U")
-          in
-            Impl (And (Impl xU idPair) (Impl idPair uxU))
-                 (Impl xU uxU)
-          end)),
-    proofProgram =
-      Lam ("U", TClass,
-        Lam ("x", TClass,
-          let
-            val xU = In (Var "x") (Var "U")
-            val idPair = In (App (App (Const "DOPair", Var "x"), App (Const "IdMor", Var "x"))) (Var "U")
-            val uxU = In (App (Const "Union", Var "x")) (Var "U")
-          in
-            Lam ("h", And (Impl xU idPair) (Impl idPair uxU),
-              Lam ("hxU", xU,
-                App (Snd (Var "h"), App (Fst (Var "h"), Var "hxU"))))
-          end))
-  }
 
   (* 223. Universe Intersection with Ordinals Limit Irreflexivity Contradiction Step (MKTD3-theory mirror of Entry thm_universe_inter_on_is_limit_ordinal):
           forall U kap a.
@@ -4844,6 +4790,92 @@ struct
         Lam ("A", TClass, Lam ("B", TClass, ext p ownCls (Lam ("z", TClass, Pair (dirF, dirB)))))
       end
   in
+    local
+      fun apply f args = List.foldl (fn (x,h) => App (h,x)) f args
+      fun binary x y = App (App (Const "BinUnion", x), y)
+      fun mark x n = App (App (Const "Mark", x), n)
+      fun pairSet x y hx hy = apply (Const "axm_pair_set") [x,y,Pair (hx,hy)]
+      fun hereditary x y sub hy = apply (Const "axm_heredity") [x,y,Pair (sub,hy)]
+      fun powerSet x hx = apply (Const "axm_exponent") [x,hx]
+      fun law x y = apply (#proofProgram def_25_subclass) [x,y]
+      fun restrict x y z hsub hz = apply (Fst (law x y)) [hsub,z,hz]
+      fun memberFromEq t cls z eq h = tr (Lam ("k",TClass,In (Var "k") cls)) t z (sym z t eq) h
+      val y = Var "y" and n = Var "n"
+    in
+      val thm_binary_union_set : TheoremRecord =
+        let val pair = UPair vA vB
+            val bound = App (Const "Union", pair)
+            val rhs = Exists "w" TClass (And (In (Var "w") pair) (In z (Var "w")))
+            val members = asT (Or (In z vA) (In z vB)) (Var "hz")
+            fun witness s hs = ExIntro ("w",TClass,And (In (Var "w") pair) (In z (Var "w"))) s (Pair (hs,Var "hs"))
+            val body = orElim members rhs
+              ("hs",In z vA,witness vA (upL vA vB (Var "ha")))
+              ("hs",In z vB,witness vB (upR vA vB (Var "hb")))
+            val sub = App (Snd (law (binary vA vB) bound),
+              Lam ("z",TClass,Lam ("hz",In z (binary vA vB),body)))
+            val hbound = apply (Const "axm_union_set") [pair,pairSet vA vB (Var "ha") (Var "hb")]
+            fun bind k t = k ("A",TClass,k ("B",TClass,t))
+        in {id = 359,name = "thm_binary_union_set",
+            statement = bind Pi (Impl (IsSet vA) (Impl (IsSet vB) (IsSet (binary vA vB)))),
+            proofProgram = bind Lam (Lam ("ha",IsSet vA,Lam ("hb",IsSet vB,
+              hereditary (binary vA vB) bound sub hbound)))} end
+
+      (* Every marked element is a subset of P(P(P(A))) union {n}.
+         The first coordinate is either empty or the triple singleton of a member of A. *)
+      val thm_mark_set : TheoremRecord =
+        let
+          val p2 = Power (Power vA)
+          val p3 = Power p2
+          val base = binary p3 (sng n)
+          val bound = Power base
+          val setN = Var "hn"
+          fun liftSingleton t cls ht =
+            let val under = memberFromEq t cls y (elemEq t y (Var "hy")) ht
+                val sub = App (Snd (law (sng t) cls),Lam ("y",TClass,Lam ("hy",In y (sng t),under)))
+            in asT (In (sng t) (Power cls)) (Pair (setSng t (setOfMem t cls ht),sub)) end
+          val h1 = liftSingleton a vA (Fst (Var "ha"))
+          val h2 = liftSingleton (sng a) (Power vA) h1
+          val h3 = liftSingleton (sng (sng a)) p2 h2
+          val emptyInP3 = asT (In e0 p3) (Pair (setE0,App (#proofProgram thm_95_emptyset_subset_all,p2)))
+          fun inBase t h = restrict p3 base t (apply (#proofProgram thm_76_union_subset_left) [p3,sng n]) h
+          val nInBase = restrict (sng n) base n (apply (#proofProgram thm_77_union_subset_right) [p3,sng n]) (selfIn n setN)
+          fun below t ht =
+            let val ty = In y base
+                val byCases = orElim (upCases t n y (Var "hy")) ty
+                    ("e",Eq y t,memberFromEq t base y (Var "e") (inBase t ht))
+                    ("e",Eq y n,memberFromEq n base y (Var "e") nInBase)
+            in App (Snd (law (UPair t n) base),Lam ("y",TClass,Lam ("hy",In y (UPair t n),byCases))) end
+          fun place t ht setZ eq =
+            let val prop = Lam ("q",TClass,Subset (Var "q") base)
+                val toZ = tr prop (UPair t n) z (sym z (UPair t n) eq) (below t ht)
+            in asT (In z bound) (Pair (setZ,toZ)) end
+          val setZ = setOfMem z (mark vA n) (Var "hz")
+          val headerCase = place e0 emptyInP3 setZ (Snd (Var "hdr"))
+          val payloadCase = ExElim (Snd (Var "pay")) (In z bound)
+            ("a",TClass,And (In a vA) (Eq z (taggedElement a n))) "ha"
+            (place (sss a) h3 setZ (Snd (Var "ha")))
+          val into = orElim (asT (memMark z vA n) (Var "hz")) (In z bound)
+            ("hdr",header z n,headerCase) ("pay",payload z vA n,payloadCase)
+          val sub = App (Snd (law (mark vA n) bound),Lam ("z",TClass,Lam ("hz",In z (mark vA n),into)))
+          val p3Set = powerSet p2 (powerSet (Power vA) (powerSet vA (Var "hA")))
+          val baseSet = apply (#proofProgram thm_binary_union_set) [p3,sng n,p3Set,setSng n setN]
+          fun bind k t = k ("A",TClass,k ("n",TClass,t))
+        in {id = 360,name = "thm_mark_set",
+            statement = bind Pi (Impl (IsSet vA) (Impl (IsSet n) (IsSet (mark vA n)))),
+            proofProgram = bind Lam (Lam ("hA",IsSet vA,Lam ("hn",IsSet n,
+                 hereditary (mark vA n) bound sub (powerSet base baseSet))))} end
+
+      val thm_dunaev_pair_set : TheoremRecord =
+        let val first = mark vA tag1 and second = mark vB tag2
+            val firstSet = apply (#proofProgram thm_mark_set) [vA,tag1,Fst (Var "h"),setTag1]
+            val secondSet = apply (#proofProgram thm_mark_set) [vB,tag2,Snd (Var "h"),setTag2]
+            val input = And (IsSet vA) (IsSet vB)
+        in {id = 361,name = "thm_dunaev_pair_set",
+            statement = Forall "A" TClass (Forall "B" TClass (Impl input (IsSet (dpr vA vB)))),
+            proofProgram = Lam ("A",TClass,Lam ("B",TClass,Lam ("h",input,
+              apply (#proofProgram thm_binary_union_set) [first,second,firstSet,secondSet])))} end
+    end
+
     (* 322. #8114 MKTD1 thm_dunaev_first_projection in MKTD3: pr1((A, B)) = A, from the definitions (was pst_dunaev_pr1). *)
     val thm_322_dunaev_pr1_derived : TheoremRecord = {
       id = 322,
@@ -5368,6 +5400,13 @@ struct
     val def_tagged_element : TheoremRecord = {id = 337, name = "def_tagged_element",
       statement = Pi ("a", TClass, Pi ("n", TClass, Eq tag (taggedElementBody element n))),
       proofProgram = Lam ("a", TClass, Lam ("n", TClass, Refl tag))}
+    val def_class_function = definition 362 "def_class_function" ["F"] "ClassFunction" (classFunctionBody f)
+    val def_identity_class_function : TheoremRecord =
+      {id = 363, name = "def_identity_class_function",
+       statement = Eq (Const "IdentityClassFunction") identityClassBody,
+       proofProgram = Refl (Const "IdentityClassFunction")}
+    val def_indexed_union_closed = definition 364 "def_indexed_union_closed" ["U"] "IndexedUnionClosed"
+      (indexedUnionBody (Var "U"))
     val def_family_equality_over = definition 353 "def_family_equality_over" ["F","G","A"] "FamEqOver"
       (familyEqualityOver f (Var "G") a)
     val def_family_membership_over = definition 354 "def_family_membership_over" ["F","G","A"] "FamInOver"
@@ -5593,7 +5632,7 @@ struct
     thm_image_of_singleton,
     thm_union_singleton,
     thm_104_family_value_vs_image,
-    thm_105_tight_universe_indexed_union,
+    thm_indexed_union_closed_elim,
     thm_106_dunaev_rel_inverse_involutive,
     thm_107_inter_assoc,
     thm_108_union_distrib_inter,
@@ -5613,7 +5652,6 @@ struct
     thm_closed_under_composite_value,
     thm_reflexive_pair_on_members,
     thm_221_limit_ordinal_successor_closure_proj,
-    thm_222_universe_indexed_union_identity_union_step,
     thm_223_universe_inter_on_limit_irreflexivity_step,
     thm_224_von_neumann_stage_sub_universe_step,
     thm_225_universe_sub_von_neumann_stage_rank_step,
@@ -5689,6 +5727,7 @@ struct
     thm_319_pigraph_value,
     thm_320_pigraph_sub_pimodel,
     thm_321_pigraph_ext,
+    thm_binary_union_set, thm_mark_set, thm_dunaev_pair_set,
     thm_322_dunaev_pr1_derived,
     thm_323_dunaev_pr2_derived,
     thm_300_unit_eta,
@@ -5715,6 +5754,7 @@ struct
     thm_330_natws_induction,
     thm_331_listws_induction,
     thm_332_treews_induction,
+    def_class_function, def_identity_class_function, def_indexed_union_closed,
     def_family_equality_over, def_family_membership_over, def_family_equality, def_family_membership,
     def_pointwise_product, def_relational_image,
     thm_class_preuniverse_pair_closed,
@@ -5769,6 +5809,7 @@ struct
   datatype ProofKind = Derived | Definitional | Axiomatic
 
   val definitionalTheoremNames : string list = [
+    "def_class_function", "def_identity_class_function", "def_indexed_union_closed",
     "def_family_equality_over", "def_family_membership_over", "def_family_equality", "def_family_membership",
     "def_pointwise_product", "def_relational_image",
     "def_class_preuniverse",

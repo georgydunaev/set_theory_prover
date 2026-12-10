@@ -685,6 +685,7 @@ in
    proof (used by types/m_type_corecursion.ML). *)
 val thm_card_less_eq_iff_injection_on_superdomain = DefGen.verify "thm_card_less_eq_iff_injection_on_superdomain" comparisonByExtension
 val classFunctionGraph = functionGraph
+val classInjectionGraph = injection
 (* Construct the graph of a set-valued term on a set domain. *)
 fun setFunctionGraph D term setD setAt =
   let

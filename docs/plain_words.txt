@@ -285,6 +285,21 @@ A cardinal is a class that is the cardinality of some class.
 @ thm_omega_cardinal
 ω, the set of natural numbers, is a cardinal number.
 
+@ thm_subclass_implies_card_less_eq
+The identity on a subclass is an injection into the larger class.
+
+@ thm_card_less_eq_transitive
+Composing an injection from X into D with one from D into A gives an injection from X into A.
+
+@ thm_set_from_injection_into_set
+Any class that injects into a set is itself a set.
+
+@ thm_proper_class_iff_cardinality_ordinals
+A class is proper exactly when its ordinal-valued cardinal is the class of all ordinals.
+
+@ thm_cardinality_of_universal_class
+The cardinal assigned to the class of all sets is the class of all ordinals.
+
 @ thm_set_less_than_universal_class
 There is no injection from all sets into a single set. If one existed, diagonalizing against it would give a subset whose image belongs to that subset exactly when it does not.
 

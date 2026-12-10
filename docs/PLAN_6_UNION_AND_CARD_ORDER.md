@@ -30,12 +30,16 @@ remains of interest only for a core without Tarski's axiom; it is not scheduled.
 
 ## CardLessOrderAx: open
 
-It needs a well-ordering of V. With union available, the route is: transfinite recursion on
-On (with union); enumerate V by ordinals using the global choice ε (3.119); then |A| is
-equinumerous with A for every class A, and |A| ≺ |B| ⟺ A ≺ B follows from comparability of
-ordinals. Milestones: (a) comparability and least elements of ordinals, (b) transfinite
-recursion, (c) the enumeration of V, (d) the theorem. Each is one commit with a gate slice;
-done when `Thm.axioms_used` of entries 3.66 and 3.69 no longer contains `CardLessOrderAx`.
+The core proof of `thm_set_less_than_universal_class` uses Cantor's diagonal argument.
+It discharges the cardinal-order dependency of `thm_ordinals_cardinal`. The unresolved
+part of `thm_universal_class_is_class_universe` is exactly the proper-class comparison
+in `thm_universal_tightness_iff_proper_class_injections`. Its specialization to the
+ordinals is `thm_universal_tightness_implies_ordinal_injection`.
+
+The full system includes global choice and the checked recursion theorem
+`thm_transfinite_recursion`. A derivation of the general comparison rule still needs
+a construction identifying each class with its ordinal-valued cardinal, including
+an ordinal enumeration for proper classes.
 
 ## Levy's argument (not scheduled)
 

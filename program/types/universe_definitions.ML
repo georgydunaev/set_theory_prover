@@ -2514,6 +2514,32 @@ fun second_incompleteness_thm_entry_cmd () =
 
 val _ = mute ();
 
+(* Transitivity puts every member of a in P(a), and a itself is a subset
+   of a. This also applies when a is a proper class. *)
+val thm_transitive_successor_sub_power = let
+  open GlobVar ThmWithPrf SeqKitBase
+  val a = EVar va
+  val x = EVar vx
+  val trans = EInject (HPTrans a)
+  val singleton = EInject (CHSingleton a)
+  val successor = EInject (CHBinUnion (a,singleton))
+  val power = EInject (CHPower a)
+  val member = In x successor
+  val context = [member, trans]
+  val parts = fwd (elem def_binunion_cert [a,singleton] x) (hyp context member)
+  val inA = In x a
+  val inSingleton = In x singleton
+  val left = inA :: context
+  val right = inSingleton :: context
+  val subsets = fwd (unf def_transitive_class_cert [a]) (hyp left trans)
+  val subsetLeft = use (allE subsets [x]) (hyp left inA)
+  val singletonParts = fwd (elem def_singleton_cert [a] x) (hyp right inSingleton)
+  val subsetRight = eq_sub1 (andE2 singletonParts)
+  val subset = orE (andE2 parts) subsetLeft subsetRight
+  val inPower = bwd (elem def_power_class_cert [a] x) (andI (andE1 parts) subset)
+in DefGen.verify "thm_transitive_successor_sub_power"
+     (allI va (impI (subI successor power vx inPower))) end;
+
 val (
   thm_not_in_emptyset,
   thm_emptyset_subclass_all,
@@ -3495,22 +3521,14 @@ val (
       close_forall_direct vU (close_forall va th_puca_succ_in_U)
 
     (* ---------------------------------------------------------------------- *)
-    (* 6. Step 1c: LimitOrd(U n On) for any universe U closed under union     *)
-    (* ---------------------------------------------------------------------- *)
-    val fm_univ_and_uc = And fm_U_univ fm_u_union_closed
-    val c_uuc = ctx1 fm_univ_and_uc
-    val th_uuc_id = Ident Fau fm_univ_and_uc
-    val th_uuc_univ = and_elim1_I th_uuc_id
-    val th_uuc_uc = and_elim2_I th_uuc_id
-    val th_uuc_pf =
-      MP th_uuc_univ (Weak c_uuc (inst (lo_class ctU) (forall_u_universe_pairful_thm ())))
-    val th_uuc_kappa_ord =
-      MP th_uuc_univ (Weak c_uuc (inst (lo_class ctU) th_step0_univ_inter_on_ord))
-    val th_uuc_emp_all =
-      MP th_uuc_univ (Weak c_uuc (inst (lo_class ctU) th_step0_univ_emp))
+    (* The ordinal trace contains zero and is closed under ordinal successor. *)
+    val c_uuc = ctx1 fm_U_univ
+    val th_uuc_univ = Ident Fau fm_U_univ
+    val th_uuc_kappa_ord = MP th_uuc_univ (Weak c_uuc (inst (lo_class ctU) th_step0_univ_inter_on_ord))
+    val th_uuc_emp_all = MP th_uuc_univ (Weak c_uuc (inst (lo_class ctU) th_step0_univ_emp))
     val th_uuc_kappa_neq_emp = and_elim2_I (and_elim2_I th_uuc_emp_all)
 
-    val c_Bk_uuc = Ctx_EQuote (XCtx_of_formulas [fm_B_in_kappa, fm_univ_and_uc])
+    val c_Bk_uuc = Ctx_EQuote (XCtx_of_formulas [fm_B_in_kappa, fm_U_univ])
     val th_Bku_in_kappa = InCtx c_uuc (Ident Fau fm_B_in_kappa)
     val th_Bku_in_U_and_On =
       def_to_elim (Weak c_Bk_uuc (bininter_iff_at ctU eOn ctB)) th_Bku_in_kappa
@@ -3520,11 +3538,15 @@ val (
       MP th_Bku_in_On (Weak c_Bk_uuc (inst (lo_class ctB) th_fa_in_on_to_ord))
     val th_Bku_succ_ord =
       MP th_Bku_ord (Weak c_Bk_uuc (inst (lo_class ctB) th_fa_ord_succ_is_ord))
-    val th_Bku_pf_uc_B =
-      AndR (Weak (ctx1 fm_B_in_kappa) (AndR th_uuc_pf th_uuc_uc)) th_Bku_in_U
-    val th_Bku_succ_in_U =
-      MP th_Bku_pf_uc_B
-         (Weak c_Bk_uuc (inst (lo_class ctB) (inst (lo_class ctU) th_step1b_succ_in_u)))
+    val th_Bku_succ_in_U = let
+      open SeqKitBase
+      val universe = lift [fm_B_in_kappa, fm_U_univ] th_uuc_univ
+      val powIn = use (allE (universe_elim_powerful_unfolded ctU universe) [ctB]) th_Bku_in_U
+      val trans = andE1 (fwd (unf def_ordinal_class_cert [ctB]) th_Bku_ord)
+      val bound = use (allE (EqSubst.freshen thm_transitive_successor_sub_power) [ctB]) trans
+      val hereditary = universe_elim_hereditary_unfolded ctU universe
+      val down = use (allE hereditary [EInject (CHPower ctB)]) powIn
+    in use (allE down [e_succ_B]) bound end
     val th_Bku_succ_set = in_to_set e_succ_B ctU th_Bku_succ_in_U
     val th_Bku_succ_in_On =
       MP (AndR th_Bku_succ_set th_Bku_succ_ord)
@@ -4707,11 +4729,10 @@ val (
     val th_step3_u_sub_v_kappa =
       close_forall_direct vV (close_forall_direct vR (close_forall vU th_s3m_U_sub_vkap))
 
-    val fm_univ_and_uc = And fm_U_univ fm_u_union_closed
     val fm_concl_hyp =
       And fm_v_laws_V
           (And fm_r_laws_RV
-               (And fm_univ_and_uc
+               (And fm_U_univ
                     (And fm_all_B_kap_in_U fm_all_x_rank_in_U)))
     val c_concl = ctx1 fm_concl_hyp
     val th_cn_id = Ident Fau fm_concl_hyp
@@ -4719,8 +4740,7 @@ val (
     val th_cn_rest1 = and_elim2_I th_cn_id
     val th_cn_rlaws = and_elim1_I th_cn_rest1
     val th_cn_rest2 = and_elim2_I th_cn_rest1
-    val th_cn_uuc = and_elim1_I th_cn_rest2
-    val th_cn_univ = and_elim1_I th_cn_uuc
+    val th_cn_univ = and_elim1_I th_cn_rest2
     val th_cn_rest3 = and_elim2_I th_cn_rest2
     val th_cn_all_B = and_elim1_I th_cn_rest3
     val th_cn_all_x = and_elim2_I th_cn_rest3
@@ -4729,7 +4749,7 @@ val (
       MP th_cn_univ
          (Weak c_concl (inst (lo_class ctU) (forall_u_universe_transitive_thm ())))
     val th_cn_lim_kap =
-      MP th_cn_uuc
+      MP th_cn_univ
          (Weak c_concl (inst (lo_class ctU) thm_step1c_kappa_is_limit_ord))
 
     val th_cn_s2_hyp =
@@ -7264,6 +7284,7 @@ val (
   thm_3_62_omega_ordinal,
   thm_3_63_omega_in_on,
   thm_3_64_is_cardinal_def,
+  thm_cardinality_of_universal_class,
   thm_3_66_on_card_sub_on,
   thm_3_67_v_not_cardinal,
   thm_3_71_transitive_class_induction,
@@ -7589,53 +7610,9 @@ val (
     val th_aOn_tr =
       and_elim1_I
         (def_to_elim (Weak c_a_On (inst (lo_class cta) (Thm.OrdDef lvA lvb))) th_aOn_ord)
-    val th_aOn_tr_unf =
-      def_to_elim (Weak c_a_On (inst (lo_class cta) (Thm.TransDef lvA lvx))) th_aOn_tr
-
     val e_pow_a = EInject (CHPower cta)
-    val c_xsucc_On = Ctx_EQuote (XCtx_of_formulas [fm_x_in_succ_a, fm_a_in_On])
-    val th_xsOn_in_succ = InCtx c_a_On (Ident Fau fm_x_in_succ_a)
-    val th_xsOn_in_k =
-      def_to_elim (Weak c_xsucc_On th_x_in_succ_a_iff_k) th_xsOn_in_succ
-    val th_xsOn_or =
-      and_elim2_I (def_to_elim (Weak c_xsucc_On th_x_in_k_bu_a_iff) th_xsOn_in_k)
-
-    val c_b1_On = Ctx_EQuote (XCtx_of_formulas [fm_x_in_a, fm_x_in_succ_a, fm_a_in_On])
-    val th_b1On_x_in_a = InCtx c_xsucc_On (Ident Fau fm_x_in_a)
-    val th_b1On_x_set = in_to_set ctx cta th_b1On_x_in_a
-    val th_b1On_x_sub_a =
-      MP th_b1On_x_in_a
-         (Weak (Ctx_EQuote (XCtx_of_formulas [fm_x_in_a, fm_x_in_succ_a]))
-           (inst (lo_class ctx) th_aOn_tr_unf))
-    val th_b1On_x_in_pow =
-      def_to_intro
-        (Weak c_b1_On (inst (lo_class ctx) (inst (lo_class cta) th_in_power_iff_PX)))
-        (AndR th_b1On_x_set th_b1On_x_sub_a)
-
-    val c_b2_On = Ctx_EQuote (XCtx_of_formulas [fm_x_in_sng_a, fm_x_in_succ_a, fm_a_in_On])
-    val th_b2On_x_in_sng = InCtx c_xsucc_On (Ident Fau fm_x_in_sng_a)
-    val th_b2On_sng_unf =
-      def_to_elim
-        (Weak c_b2_On th_x_in_k_sng_a_iff)
-        (def_to_elim (Weak c_b2_On th_x_in_sng_a_iff_k) th_b2On_x_in_sng)
-    val th_b2On_x_set = and_elim1_I th_b2On_sng_unf
-    val th_b2On_x_eq_a = and_elim2_I th_b2On_sng_unf
-    val th_b2On_x_sub_a =
-      and_elim1_I
-        (def_to_elim
-          (Weak c_b2_On (inst (lo_class cta) (inst (lo_class ctx) (Thm.EqDef lvP lvQ))))
-          th_b2On_x_eq_a)
-    val th_b2On_x_in_pow =
-      def_to_intro
-        (Weak c_b2_On (inst (lo_class ctx) (inst (lo_class cta) th_in_power_iff_PX)))
-        (AndR th_b2On_x_set th_b2On_x_sub_a)
-
-    val th_xsOn_x_in_pow =
-      MP th_xsOn_or (ImplR (OrL th_b1On_x_in_pow th_b2On_x_in_pow))
     val th_aOn_succ_sub_pow =
-      def_to_intro
-        (Weak c_a_On (inst (lo_class e_pow_a) (inst (lo_class e_succ_a) (Thm.SubDef lvP lvQ lvx))))
-        (close_forall vx th_xsOn_x_in_pow)
+      MP th_aOn_tr (Weak c_a_On (inst (lo_class cta) thm_transitive_successor_sub_power))
     val th_aOn_pow_set = MP th_aOn_set (Weak c_a_On (PowSetAx cta))
     val th_aOn_succ_set =
       MP (AndR th_aOn_succ_sub_pow th_aOn_pow_set)
@@ -8060,7 +8037,7 @@ val (
     (* 10. def_is_cardinal, thm_ordinals_cardinal (thm_omega_cardinal is proved in
            types/omega_cardinal.ML, loaded after this file) *)
     val th_3_64_iscard = is_cardinal_def_thm ()
-    val th_3_66_on_card =
+    val (th_card_V,th_3_66_on_card) =
       let
         (* Prove |V| = On from def_cardinality, def_card_less,
            thm_set_less_than_universal_class and def_unary_intersection,
@@ -8146,9 +8123,10 @@ val (
         val th_cardV_eq_On =
           MP (AndR th_card_def_V th_rhsV_eq_On)
              (inst (lo_class eOn) (inst (lo_class eCardRhsV) (inst (lo_class eCardV) thm_eq_trans)))
+        val universalCardinal = DefGen.verify "thm_cardinality_of_universal_class" th_cardV_eq_On
         val fm_cardK_eq_On = Eq (EInject (CHCard ctK)) eOn
         val th_ex_K_card_On =
-          ExisR (Fm_EQuote fm_cardK_eq_On) (lo_class eSets) vK th_cardV_eq_On
+          ExisR (Fm_EQuote fm_cardK_eq_On) (lo_class eSets) vK universalCardinal
         val th_on_card_exact =
           def_to_intro (inst (lo_class eOn) (Thm.IsCardinalDef lvC lvK)) th_ex_K_card_On
         val _ =
@@ -8156,7 +8134,7 @@ val (
              EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (on_card_thm_entry_fm ())))) then ()
           else raise Fail "Statement-exactness check failed for thm_ordinals_cardinal"
       in
-        th_on_card_exact
+        (universalCardinal,th_on_card_exact)
       end
 
     (* ---------------------------------------------------------------------- *)
@@ -9132,6 +9110,7 @@ val (
      th_3_62_omega_ord,
      th_3_63_omega_in_on,
      th_3_64_iscard,
+     th_card_V,
      th_3_66_on_card,
      th_3_67_v_not_card,
      th_3_71_tci,
