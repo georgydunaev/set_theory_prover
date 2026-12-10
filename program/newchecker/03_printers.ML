@@ -1338,7 +1338,7 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
                    {field_bovar=[], field_x=vty, field_aqtcnt=Nat.zero} domain)
               then SOME (domain, rest) else NONE
           | guard _ = NONE
-        val bounded = if !show_types orelse ty <> TClass then NONE
+        val bounded = if ty <> TClass then NONE
           else case (universal, body) of
               (true, EInject (HP (TpImpl pair))) => guard pair
             | (false, EInject (HP (TpAnd pair))) => guard pair
