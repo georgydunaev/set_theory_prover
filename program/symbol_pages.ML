@@ -1279,7 +1279,7 @@ fun render_detailed_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
             else NONE) related_links
     val matching_entries = find_matching_kernel_entries effective_titles
     val form_law_item_html =
-      htLi (htSpanA [htAttr "class" "badge badge-rule"] ("Formation Rule") ^ " " ^ htAA [htAttr "href" ("../proofs/" ^ form_id ^ ".html"), htAttr "class" "sym-link"] (htStrong (form_id ^ " — " ^ html_escape form_title))) ^ "\n"
+      htLi (htSpanA [htAttr "class" "badge badge-rule"] ("Formation Rule") ^ " " ^ htAA [htAttr "href" ("../proofs/" ^ form_id ^ ".html"), htAttr "class" "sym-link"] (htStrong (form_id ^ " &mdash; " ^ html_escape form_title))) ^ "\n"
     val deductive_laws_items_html =
       String.concat (List.map (fn ((num, etitle, estatus, _, _, _), _) =>
         let
@@ -1289,7 +1289,7 @@ fun render_detailed_symbol_page (slug, sym_uni, sym_ltx, raw_title, category, si
           val cstatus = clean_plain_text estatus
           val b_cls = badge_class cstatus
         in
-          htLi (htSpanA [htAttr "class" ("badge " ^ b_cls)] (html_escape cstatus) ^ " " ^ htAA [htAttr "href" ("../proofs/" ^ ename ^ ".html"), htAttr "class" "sym-link"] (htStrong (html_escape ename ^ " — " ^ html_escape ctitle)) ^ " (" ^ htAA [htAttr "href" (("../" ^ entries_page ^ "#") ^ ename), htAttr "class" "sym-link"] (htCode ("#" ^ ename)) ^ ")") ^ "\n"
+          htLi (htSpanA [htAttr "class" ("badge " ^ b_cls)] (html_escape cstatus) ^ " " ^ htAA [htAttr "href" ("../proofs/" ^ ename ^ ".html"), htAttr "class" "sym-link"] (htStrong (html_escape ename ^ " &mdash; " ^ html_escape ctitle)) ^ " (" ^ htAA [htAttr "href" (("../" ^ entries_page ^ "#") ^ ename), htAttr "class" "sym-link"] (htCode ("#" ^ ename)) ^ ")") ^ "\n"
         end
       ) matching_entries)
     val minimal_laws_list_html =
