@@ -225,7 +225,7 @@ fun FA_rul_entry () : Entry =
   field_title       = "Forall Abstraction",
   field_yty         = YRul,
   field_data        = DRul (FA_rul),
-  field_opt_comment = SOME (("Bernays' first quantifier rule, stated for theorems (empty context " ^ g_greek_cap_gamma ^ " = []); the second side condition is for the kernel rule with a context " ^ g_greek_cap_gamma ^ ".")),
+  field_opt_comment = SOME (("Bernays' first quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []); the second side condition is for the kernel rule with a context " ^ s_context_variable ^ ".")),
   field_cmd         = Unit_id
 };
 
@@ -235,7 +235,7 @@ fun EA_rul_entry () : Entry =
   field_title       = "Exists Abstraction",
   field_yty         = YRul,
   field_data        = DRul (EA_rul),
-  field_opt_comment = SOME (("Bernays' second quantifier rule, stated for theorems (empty context " ^ g_greek_cap_gamma ^ " = []); the second side condition is for the kernel rule with a context " ^ g_greek_cap_gamma ^ ".")),
+  field_opt_comment = SOME (("Bernays' second quantifier rule, stated for theorems (empty context " ^ s_context_variable ^ " = []); the second side condition is for the kernel rule with a context " ^ s_context_variable ^ ".")),
   field_cmd         = Unit_id
 };
 
@@ -246,7 +246,7 @@ fun Generalisation_rul_entry () : Entry =
     ),
   field_yty         = YRul,
   field_data        = DRul (Generalisation_rul),
-  field_opt_comment = SOME (("Stated for theorems (empty context, where " ^ g_not_sign ^ "Ctx.IFV(x, []) holds trivially). It is derivable from axm_prop_verum and rul_forall_abstraction with " ^ g_math_bold_small_beta ^ " := " ^ g_down_tack ^ ". For a non-empty context " ^ g_greek_cap_gamma ^ " see axm_meta_generalisation, which requires " ^ g_not_sign ^ "Ctx.IFV(v, " ^ g_greek_cap_gamma ^ ").")),
+  field_opt_comment = SOME (("Stated for theorems (empty context, where " ^ g_not_sign ^ "Ctx.IFV(x, []) holds trivially). It is derivable from axm_prop_verum and rul_forall_abstraction with " ^ g_math_bold_small_beta ^ " := " ^ g_down_tack ^ ". For a non-empty context " ^ s_context_variable ^ " see axm_meta_generalisation, which requires " ^ g_not_sign ^ "Ctx.IFV(v, " ^ s_context_variable ^ ").")),
   field_cmd         = Unit_id
 };
 
@@ -1760,7 +1760,7 @@ fun omnis_rul_entry () : Entry =
     ),
   field_yty         = YRul,
   field_data        = DRul (omnis_rul),
-  field_opt_comment = SOME (("Kernel rule Omnis (POmnis_prf): from a derivation of (T, " ^ g_greek_cap_gamma ^ " ") ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") in any theory T, derive (") ^ s_fau ^ ", [] " ^ s_derives ^ (" Holds(T, " ^ g_greek_cap_gamma ^ " ") ^ s_derives ^ (" " ^ g_greek_small_phi ^ ")). Shown for T = ") ^ s_fau ^ (" and " ^ g_greek_cap_gamma ^ " = []. It is the converse of Credo (rul_soundness_of_full_theory); both are rules, not implications inside ") ^ s_fau ^ "."),
+  field_opt_comment = SOME (("Kernel rule Omnis (POmnis_prf): from a derivation of (" ^ s_wau ^ ", " ^ s_context_variable ^ " ") ^ s_derives ^ (" " ^ g_greek_small_phi ^ ") in that theory, derive (") ^ s_fau ^ ", [] " ^ s_derives ^ (" Holds(" ^ s_wau ^ ", " ^ s_context_variable ^ ", " ^ g_greek_small_phi ^ ")). Shown for " ^ s_wau ^ " = ") ^ s_fau ^ (" and " ^ s_context_variable ^ " = []. It is the converse of Credo (rul_soundness_of_full_theory); both are rules, not implications inside ") ^ s_fau ^ "."),
   field_cmd         = Unit_id
 };
 
@@ -1940,7 +1940,7 @@ fun generalisation_def_entry () : Entry =
   (** field_data    = DShow (generalisation_def_entry_show), **)
   field_data        = DFm (generalisation_def_entry_fm),
   field_opt_comment = SOME (
-      ("Unchecked postulate. v must not be free in " ^ g_greek_cap_gamma ^ " (" ^ g_not_sign ^ "Ctx.IFV(v, " ^ g_greek_cap_gamma ^ ")); the theory ") ^ s_wau ^ " is assumed to have only closed axioms, so v is not free in " ^ s_wau ^ " either. One object-level instance is checked by the kernel (sequent_4_02_generalisation)."
+      ("Unchecked postulate. v must not be free in " ^ s_context_variable ^ " (" ^ g_not_sign ^ "Ctx.IFV(v, " ^ s_context_variable ^ ")); the theory ") ^ s_wau ^ " is assumed to have only closed axioms, so v is not free in " ^ s_wau ^ " either. One object-level instance is checked by the kernel (sequent_4_02_generalisation)."
     ),
   field_cmd         = generalisation_def_entry_cmd
 };
@@ -1954,7 +1954,7 @@ fun conecessitation_def_entry () : Entry =
   (** field_data    = DShow (conecessitation_def_entry_show), **)
   field_data        = DFm (conecessitation_def_entry_fm),
   field_opt_comment = SOME (
-      "As a rule (from " ^ s_derives ^ " Pr(" ^ s_l_angle ^ sphi ^ s_r_angle ^ ") infer " ^ s_derives ^ " " ^ sphi ^ ") it is admissible for every 1-consistent (" ^ s_sigma_1 ^ "-sound) theory " ^ s_wau ^ ". Only the internal axiom schema Pr_" ^ s_tau ^ "(" ^ s_l_angle ^ sphi ^ s_r_angle ^ ") " ^ s_impl ^ " " ^ sphi ^ " would make the r.e. base theory " ^ s_tau ^ " trivial, by L" ^ soe ^ "b's theorem (thm_loeb). For " ^ s_fau ^ " it is soundness (rul_soundness_of_full_theory) instantiated at " ^ spsi ^ " := " ^ s_l_math_angle ^ s_fau ^ ", " ^ s_gamma ^ " " ^ s_derives ^ " " ^ sphi ^ s_r_math_angle ^ "."
+      "As a rule (from " ^ s_derives ^ " Pr(" ^ s_l_angle ^ sphi ^ s_r_angle ^ ") infer " ^ s_derives ^ " " ^ sphi ^ ") it is admissible for every 1-consistent (" ^ s_sigma_1 ^ "-sound) theory " ^ s_wau ^ ". Only the internal axiom schema Pr_" ^ s_tau ^ "(" ^ s_l_angle ^ sphi ^ s_r_angle ^ ") " ^ s_impl ^ " " ^ sphi ^ " would make the r.e. base theory " ^ s_tau ^ " trivial, by L" ^ soe ^ "b's theorem (thm_loeb). For " ^ s_fau ^ " it is soundness (rul_soundness_of_full_theory) instantiated at " ^ spsi ^ " := " ^ s_l_math_angle ^ s_fau ^ ", " ^ s_context_variable ^ " " ^ s_derives ^ " " ^ sphi ^ s_r_math_angle ^ "."
     ),
   field_cmd         = conecessitation_def_entry_cmd
 };

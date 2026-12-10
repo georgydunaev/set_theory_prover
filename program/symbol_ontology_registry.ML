@@ -771,8 +771,8 @@ fun raw_kernel_metadata slug =
          ["rul_forall_abstraction", "rul_exists_abstraction"])
     | "turnstile-derivability.html" =>
         ("HP (TpHolds of ('Theory_EXP * 'Ctx_EXP * 'Truth_Expression_EXP))  [in datatype Truth_p, typetheory.ML]",
-         ("1. Formal theory " ^ g_math_script_cap_w ^ " : Theory; 2. Hypothesis context " ^ g_greek_cap_gamma ^ " : Ctx; 3. Formula " ^ g_math_bold_small_phi ^ " : Fm"),
-         ("No " ^ g_em_dash ^ " Ternary Metatheoretic Derivability Predicate Symbol (" ^ g_math_script_cap_w ^ ", " ^ g_greek_cap_gamma ^ " " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ", Syntactic Signature: Theory " ^ g_multiplication_sign ^ " Ctx " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm)"),
+         ("1. Formal theory " ^ g_math_script_cap_w ^ " : Theory; 2. Hypothesis context C : Ctx; 3. Formula " ^ g_math_bold_small_phi ^ " : Fm"),
+         ("No " ^ g_em_dash ^ " Ternary Metatheoretic Derivability Predicate Symbol (" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ", Syntactic Signature: Theory " ^ g_multiplication_sign ^ " Ctx " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm)"),
          ["rul_soundness_of_full_theory", "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation"])
     | "limit-ord-pred.html" =>
         ("HP (TpSymbol (\"LimitOrd\", false, [EInject (HLO (VClass A))]))  [def_limit_ord_cert in universe_definitions.ML]",
@@ -906,12 +906,12 @@ fun raw_kernel_metadata slug =
          ["axm_prop_weakening", "axm_class_comprehension"])
     | "stmt-sort.html" =>
         ("OpConstructor UStmt (TStmt)  [in datatype Stmt_p, typetheory.ML]",
-         ("Sequent judgment sort pairing context " ^ g_greek_cap_gamma ^ " : Ctx and formula " ^ g_math_bold_small_phi ^ " : Fm"),
+         ("Sequent with theory " ^ g_math_script_cap_w ^ " : Theory, context C : Ctx and conclusion " ^ g_math_bold_small_phi ^ " : Fm"),
          ("No " ^ g_em_dash ^ " Syntactic Sequent Judgment Sort (Stmt)"),
          ["rul_soundness_of_full_theory"])
     | "ctx-sort.html" =>
         ("OpConstructor UCtx (TCtx)  [in datatype Ctx_p, typetheory.ML]",
-         ("Syntactic sort of finite hypothesis contexts " ^ g_greek_cap_gamma ^ " : Ctx"),
+         ("Syntactic sort of finite hypothesis contexts C : Ctx"),
          ("No " ^ g_em_dash ^ " Syntactic Hypothesis Context Sort (Ctx)"),
          ["axm_meta_generalisation"])
     | "theory-sort.html" =>
@@ -941,8 +941,8 @@ fun raw_kernel_metadata slug =
          ["axm_class_comprehension"])
     | "lcewip-sort.html" =>
         ("OpConstructor UTerm (TTerm / Term.Expression)  [in datatype UCol, typetheory.ML]",
-         "Polymorphic term sort Term and its syntactic expression sort Term.Expression",
-         ("No " ^ g_em_dash ^ " Polymorphic Metatheoretic Term Sort (Term / Term.Expression)"),
+         "Nullary term sort Term and its syntactic expression sort Term.Expression",
+         ("No " ^ g_em_dash ^ " Nullary Metatheoretic Term Sort (Term)"),
          ["rul_forall_instantiation"])
     | "explicit-substitution.html" =>
         ("ESubst of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]",
@@ -1065,9 +1065,9 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " 0-ary Metatheoretic Theory Constant (Syntactic Signature: Theory.Expression)"),
          [])
     | "theory-wau.html" =>
-        (("VTheory (" ^ g_math_script_cap_w ^ " : Theory)  [Schematic Formal Theory Variable, typetheory.ML]"),
-         ("Schematic variable " ^ g_math_script_cap_w ^ " : Theory ranging over formal theories in metatheoretic rules"),
-         ("No " ^ g_em_dash ^ " Metatheoretic Theory Variable (Sort: Theory)"),
+        (("IpWau (" ^ g_math_script_cap_w ^ " : Theory)  [Theory_p, typetheory.ML]"),
+         ("Arbitrary theory parameter " ^ g_math_script_cap_w ^ " : Theory"),
+         ("No " ^ g_em_dash ^ " Theory parameter (sort Theory)"),
          ["axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation"])
     | "definitional-eq.html" =>
         (("Metatheoretic Definitional / Syntactic Identity Symbol (M " ^ g_identical_to ^ " N)"),
@@ -1275,7 +1275,7 @@ fun raw_formation_rule_info lookup_formation_index slug =
         | "fresh-pred.html" =>
             ("FormMetaHygiene", mk_form_binary (("x", "Variable"), (g_math_bold_small_beta, "Fm"), ("Fresh(x, " ^ g_math_bold_small_beta ^ ")"), "Fm"))
         | "turnstile-derivability.html" =>
-            ("FormMetaHygiene", mk_form_ternary ((g_math_sans_serif_italic_cap_w, "Theory"), (g_greek_cap_gamma, "Ctx"), (g_math_bold_small_phi, "Fm"), ("(" ^ g_math_sans_serif_italic_cap_w ^ ", " ^ g_greek_cap_gamma ^ " " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")"), "Fm"))
+            ("FormMetaHygiene", mk_form_ternary ((g_math_script_cap_w, "Theory"), ("C", "Ctx"), (g_math_bold_small_phi, "Fm"), ("(" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")"), "Fm"))
         | "enc.html" =>
             ("FormMetaHygiene", mk_form_unary (("u", "A.Expression"), "Enc(u)", "Class.Expression"))
         | "dec.html" =>
@@ -1315,25 +1315,27 @@ fun raw_formation_rule_info lookup_formation_index slug =
         | "fm-sort.html" =>
             ("FormTypeConstructor", mk_form_nullary ("Fm", "Sort"))
         | "stmt-sort.html" =>
-            ("FormTypeConstructor", mk_form_binary ((g_greek_cap_gamma, "Ctx"), (g_math_bold_small_phi, "Fm"), ("(" ^ g_greek_cap_gamma ^ " " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")"), "Stmt"))
+            ("FormTypeConstructor", mk_form_ternary ((g_math_script_cap_w, "Theory"), ("C", "Ctx"), (g_math_bold_small_phi, "Fm"), ("(" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")"), "Stmt"))
         | "ctx-sort.html" =>
             ("FormTypeConstructor", mk_form_unary ((g_math_bold_small_phi, "Fm"), ("[" ^ g_math_bold_small_phi ^ "]"), "Ctx"))
         | "theory-sort.html" =>
             ("FormTypeConstructor", mk_form_nullary ("Theory", "Sort"))
         | "theory-tau.html" =>
-            ("FormTypeConstructor", mk_form_nullary (g_math_sans_serif_italic_cap_t, "Theory"))
+            ("FormTypeConstructor", mk_form_nullary (g_math_script_cap_t, "Theory"))
         | "theory-fau.html" =>
-            ("FormTypeConstructor", mk_form_nullary (g_math_sans_serif_italic_cap_f, "Theory"))
+            ("FormTypeConstructor", mk_form_nullary (g_script_cap_f, "Theory"))
         | "theory-eau.html" =>
-            ("FormTypeConstructor", mk_form_nullary (g_math_sans_serif_italic_cap_e, "Theory"))
+            ("FormTypeConstructor", mk_form_nullary (g_script_cap_e, "Theory"))
         | "theory-wau.html" =>
-            ("FormTypeConstructor", mk_form_nullary (g_math_sans_serif_italic_cap_w, "Theory"))
+            ("FormTypeConstructor", mk_form_nullary (g_math_script_cap_w, "Theory"))
         | "prf-sort.html" =>
             ("FormTypeConstructor", mk_form_nullary ("Prf", "Sort"))
         | "expression-sort.html" =>
             ("FormTypeConstructor", mk_form_unary (("A", "Type"), "A.Expression", "Sort"))
         | "variable-sort.html" =>
             ("FormTypeConstructor", mk_form_nullary ("Variable", "Sort"))
+        | "lcewip-sort.html" =>
+            ("FormTypeConstructor", mk_form_nullary ("Term", "Sort"))
         | "name-sort.html" =>
             ("FormTypeConstructor", mk_form_nullary ("Name", "Sort"))
         | _ =>

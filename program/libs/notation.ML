@@ -517,7 +517,7 @@ fun symbol_around (ps : string list) (args : string list) : string option =
   else SOME (hd ps ^ String.concat (ListPair.map (op ^) (args, tl ps)));
 
 
-val s_gamma = g_greek_cap_gamma (**\206\147 , https://symbl.cc/en/0393/ **)
+val s_context_variable = "C";
 
 val s_phi = g_math_bold_small_phi;
 
@@ -545,11 +545,11 @@ fun fTheory s = (TheoryColor^s^Color_Off);
 
 (** Latin Symbols (sic!) **)
 (*^s_en_quad*)
-val s_eau = fTheory g_math_sans_serif_italic_cap_e;(* https://symbl.cc/de/1D60C/ *)
-val s_fau = fTheory g_math_sans_serif_italic_cap_f;(* https://symbl.cc/de/1D60D/ *)
+val s_eau = fTheory g_script_cap_e;
+val s_fau = fTheory g_script_cap_f;
 val s_qau = s_eau;
-val s_tau = fTheory g_math_sans_serif_italic_cap_t;
-val s_wau = fTheory g_math_sans_serif_italic_cap_w;(* https://symbl.cc/de/1D61E/ *)
+val s_tau = fTheory g_math_script_cap_t;
+val s_wau = fTheory g_math_script_cap_w;
 
 
 (* DUPLICATES! *)

@@ -69,7 +69,7 @@ Compare [[kuratowski-pair]].
 A finite list of classes built from tagged copies, so that its members may be [[proper-class|proper classes]] (<<def_class_lists|list predicate>> uses <<def_mark|coordinate markers>>). With mark(A, n) = {{∅, n}} ∪ { {{{{a}}}, n} | a ∈ A }: [] = ∅, [A] = mark(A, 1), and [A, B] = mark(A, 1) ∪ mark(B, 2). The two-element list [A, B] is the [[dunaev-pair|Dunaev pair]] (A, B).
 
 @ context | Context
-The list of hypotheses of a statement. In [[mktd1|MKTD1]] a context Γ is a finite list of formulas [φ₁, …, φₙ], and (T, Γ ⊢ φ) says that φ follows from them. In [[mktd3|MKTD3]] a context lists variables and hypotheses together with their types.
+The list of hypotheses of a statement. In [[mktd1|MKTD1]] a context C is a finite list of formulas [φ₁, …, φₙ], and (𝒯, C ⊢ φ) says that φ follows from them. In [[mktd3|MKTD3]] a context lists variables and hypotheses together with their types.
 
 @ kuratowski-pair | Kuratowski pair
 The usual ordered pair of sets, {{a, a}, {a, b}} (<<def_kuratowski_pair|definition>>). It requires a and b to be [[set|sets]], because a [[proper-class|proper class]] cannot be an element of {a, a}. [[mktd1]] uses [[dunaev-pair|Dunaev pairs]] instead.
@@ -80,7 +80,7 @@ A precise description of which expressions are statements and which statements a
 @ framework | Framework
 The logical part of a [[formal-system|formal system]]: the language, the form of its judgments and the rules of logic, without the axioms of class theory. Obelisk has two:
 
-MKTD1-framework: a classical sequent calculus. Its judgments have the form (T, Γ ⊢ φ), read "in the [[theory-symbols|theory]] T, the formula φ follows from the hypotheses Γ". The language can quote its own formulas ([[quotation]]).
+MKTD1-framework: a classical sequent calculus. Its judgments have the form (𝒯, C ⊢ φ), read "in the [[theory-symbols|theory]] T, the formula φ follows from the hypotheses C". The language can quote its own formulas ([[quotation]]).
 
 MKTD3-framework: a dependent type theory. Its judgments have the form p : A, read "p is a proof of the proposition A" ([[propositions-as-types]]).
 
@@ -122,7 +122,7 @@ Reference: [https://en.wikipedia.org/wiki/Logic_for_Computable_Functions|Wikiped
 The parts of Obelisk that must be correct for an accepted proof to be correct: the [[kernel]] of each system, the axioms and postulates it assumes, and the compiler (Poly/ML) that runs it. Everything else can only propose proofs. The exact list is section 13 of [https://github.com/georgydunaev/set_theory_prover/blob/main/FACTBOOK.md|the FACTBOOK].
 
 @ inference-rule | Inference rule
-An inference rule specifies which conclusion may be drawn from given premises. In the outline, Rul marks an inference rule. For <<rul_in_t|InT>>, the premise is (𝘍, Γ ⊢ φ) and the conclusion is (𝘛, Γ ⊢ φ). Both have the same [[context|hypotheses]] Γ and formula φ.
+An inference rule specifies which conclusion may be drawn from given premises. In the outline, Rul marks an inference rule. For <<rul_in_t|InT>>, the premise is (ℱ, C ⊢ φ) and the conclusion is (𝒯, C ⊢ φ). Both have the same [[context|hypotheses]] C and formula φ.
 
 @ side-condition | Side condition
 An additional requirement for applying a rule. It can concern an expression or the [[derivation|proof]] of a premise. <<rul_in_t|InT>> checks how the premise was proved. Two proofs of the same statement can therefore give different results when submitted to InT.
@@ -135,13 +135,13 @@ The reading used by [[mktd3|MKTD3]]: a proposition is a type, and a proof of it 
 
 Reference: [https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence|Wikipedia: Curry–Howard correspondence].
 
-@ theory-symbols | 𝘛, 𝘍, 𝘌, 𝘞
-Names of theories that appear inside MKTD1 statements (T, Γ ⊢ φ):
+@ theory-symbols | 𝒯, ℱ, ℰ, 𝒲
+Names of theories that appear inside MKTD1 statements (𝒯, C ⊢ φ):
 
-𝘛 is the base theory: a consistent theory whose axioms a program can list. 𝘍 is the theory of the [[intended-model|intended model]]: all sentences true in it. 𝘌 is an unspecified elementary metatheory, used for statements about provability. 𝘞 is a parameter that stands for any theory.
+𝒯 is the base theory: a consistent theory whose axioms a program can list. ℱ is the theory of the [[intended-model|intended model]]: all sentences true in it. ℰ is an unspecified elementary metatheory, used for statements about provability. 𝒲 is a parameter that stands for any theory.
 
 @ intended-model | Intended model
-Informally, the universe of classes that the axioms of [[mktd1]] are meant to describe. Precisely, it is one structure M, fixed but arbitrary, of the kind the model article calls admissible: the axioms about classes are true in M, and formulas about syntax and derivability, such as [[holds|Holds]], mean literally what they say. The theory 𝘍 is the set of all statements true in M. Nothing Obelisk derives depends on which admissible structure is fixed: soundness, once proved, says that every derivable statement is true in all of them. That such a structure exists is assumed, not proved ([[foundational-assumption]]).
+Informally, the universe of classes that the axioms of [[mktd1]] are meant to describe. Precisely, it is one structure M, fixed but arbitrary, of the kind the model article calls admissible: the axioms about classes are true in M, and formulas about syntax and derivability, such as [[holds|Holds]], mean literally what they say. The theory ℱ is the set of all statements true in M. Nothing Obelisk derives depends on which admissible structure is fixed: soundness, once proved, says that every derivable statement is true in all of them. That such a structure exists is assumed, not proved ([[foundational-assumption]]).
 
 @ foundational-assumption | Foundational assumption
 The assumption, stated and not proved, that a structure of the kind required for the [[intended-model|intended model]] exists. It is expected to follow from the consistency of ZFC with a suitable large cardinal (an inaccessible cardinal that is a limit of inaccessible cardinals); the consistency of that theory is itself assumed. Some assumption of this kind cannot be avoided: by Gödel's second incompleteness theorem no consistent theory proves its own consistency. Together with a soundness proof, which is not yet written, it would give the consistency of MKTD1 relative to that set theory, never in an absolute sense.
@@ -163,7 +163,7 @@ Not to be confused with the [[object-level|stratum]] of a formula: every formula
 Quotation ‹φ› turns the formula φ into an object that other formulas can speak about. Antiquotation ⟦u⟧ is the inverse step: it is the formula that the expression u stands for, and inside a quotation it inserts that formula. Together they let MKTD1 state facts about its own formulas, such as [[holds|Holds]].
 
 @ holds | Holds
-Holds(T, Γ ⊢ φ) is the formula saying that the statement (T, Γ ⊢ φ) is derivable. It is a formula about a statement, not about classes.
+Holds(𝒯, C ⊢ φ) is the formula saying that the statement (𝒯, C ⊢ φ) is derivable. It is a formula about a statement, not about classes.
 
 @ object-level | Object-level and reflective formulas (strata)
 An object-level formula speaks only about classes: it contains no [[holds|Holds]], no evaluation, no [[quotation|antiquotation]] and no other symbol about syntax (FV, IFV, FFI, Enc). These formulas form stratum 0, written Fm₀. A formula that contains such a symbol is reflective: it speaks about syntax or derivability. Both kinds are formulas of metalevel 1; the stratum is a separate notion from the [[metalevel]].
@@ -171,9 +171,9 @@ An object-level formula speaks only about classes: it contains no [[holds|Holds]
 @ stratification | Stratification
 The kernel rule that class comprehension {x | φ} and definitions accept only [[object-level|object-level formulas]] φ (stratum 0): no [[holds|Holds]], no evaluation, no [[quotation|antiquotation]] and no other symbol about syntax. Quantifier instances follow the same rule.
 
-Why: 𝘍 is the theory of the [[intended-model|intended model]], so it decides every sentence (<<stm_negation_completeness_of_full_theory>>). Suppose the language could form a sentence G that says of itself "G is not provable in 𝘍", by the usual diagonal construction, which needs classes defined by formulas about syntax and provability. If 𝘍 proves G, the rule Omnis (<<rul_omnis>>) gives "G is provable in 𝘍", while G says the opposite. If 𝘍 proves not-G, then "G is provable in 𝘍" follows, and the rule Credo (<<rul_soundness_of_full_theory>>) gives G. Either way 𝘍 would be inconsistent, so the intended model could not exist.
+Why: ℱ is the theory of the [[intended-model|intended model]], so it decides every sentence (<<stm_negation_completeness_of_full_theory>>). Suppose the language could form a sentence G that says of itself "G is not provable in ℱ", by the usual diagonal construction, which needs classes defined by formulas about syntax and provability. If ℱ proves G, the rule Omnis (<<rul_omnis>>) gives "G is provable in ℱ", while G says the opposite. If ℱ proves not-G, then "G is provable in ℱ" follows, and the rule Credo (<<rul_soundness_of_full_theory>>) gives G. Either way ℱ would be inconsistent, so the intended model could not exist.
 
-This is an argument about 𝘍, not a derivation inside the kernel: the kernel has no rule for stm_negation_completeness_of_full_theory, so it would not derive the contradiction itself. The restriction is one sufficient way to block the diagonal construction; a weaker one, with numbered strata, is the proposal under review.
+This is an argument about ℱ, not a derivation inside the kernel: the kernel has no rule for stm_negation_completeness_of_full_theory, so it would not derive the contradiction itself. The restriction is one sufficient way to block the diagonal construction; a weaker one, with numbered strata, is the proposal under review.
 
 @ postulate | Unchecked postulate
 A statement the MKTD1 [[kernel]] accepts as an [[axiom]] through its general definition mechanism. The kernel checks that the name is permitted and the statement is closed. It accepts the statement without requiring a [[derivation]]. Proofs that use the statement depend on the postulate, including proofs that use an alias or an earlier theorem proved from it. The verification [[status]] lists these dependencies.
@@ -190,7 +190,7 @@ Logical symbol: a connective, quantifier or binder of the logic, such as ⟶ or 
 
 Reflective symbol: a symbol that speaks about syntax or derivability, such as [[quotation]] ‹φ›, [[holds|Holds]] or FV; formulas that use one are [[object-level|reflective]].
 
-Judgement symbol: it forms a judgement, which is not a formula: the turnstile ⊢ in (T, Γ ⊢ φ), and the colon in (e : S).
+Judgement symbol: it forms a judgement, which is not a formula: the turnstile ⊢ in (𝒯, C ⊢ φ), and the colon in (e : S).
 
 Notation includes the punctuation in ∀(x : A). A pair of parentheses can group an expression, mark an [[application]], or enclose the arguments of a predicate. Read it with the expression that supplies its meaning.
 
@@ -211,7 +211,7 @@ Definitional (Kernel AST): a definition registered in the kernel's definition st
 
 Primitive / Derived Rule (Kernel): an inference rule of the kernel.
 
-Metatheorem (Holds by the Definition of F, Not a Kernel Rule): true because of how 𝘍 is defined ([[theory-symbols]]); not used by the kernel.
+Metatheorem (Holds by the Definition of F, Not a Kernel Rule): true because of how ℱ is defined ([[theory-symbols]]); not used by the kernel.
 
 Stated (No Kernel Proof Linked): the statement is written down, and no kernel proof exists yet.
 

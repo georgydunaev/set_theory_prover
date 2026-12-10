@@ -10,7 +10,7 @@ this note records only the implementation.
 
 ### `Omnis` (`Omnis_Stmt_Expression`, proof constructor `POmnis_prf`)
 
-From a derived statement `(W, Γ ⊢ φ)`, for any theory `W`, it derives `(𝘍, [] ⊢ Holds(W, Γ ⊢ φ))`.
+From a derived statement `(W, C ⊢ φ)`, for any theory `W`, it derives `(ℱ, [] ⊢ Holds(W, C ⊢ φ))`.
 There is no further side condition: `Thm` is abstract outside `ThmWithPrf`, so `Omnis` can only be
 applied to a statement that the kernel has derived.
 
@@ -18,15 +18,15 @@ applied to a statement that the kernel has derived.
 
 From a derived statement `(th, l ⊢ ψ)` it derives `S` only if
 
-1. the theory is `𝘍` (otherwise: `"Credo: the rule works only for a complete theory F."`);
+1. the theory is `ℱ` (otherwise: `"Credo: the rule works only for a complete theory F."`);
 2. the context is empty, `l = []` (otherwise: `"Credo: the context is not empty."`);
 3. the conclusion is `Holds(S)` (otherwise: `"Credo: the rule is not applicable for this formula."`).
 
-Why the context must be empty: the identity rule always gives `(𝘍, [Holds(S)] ⊢ Holds(S))`. If
+Why the context must be empty: the identity rule always gives `(ℱ, [Holds(S)] ⊢ Holds(S))`. If
 `Credo` accepted a non-empty context, it would turn this into a derivation of `S` under the
 hypothesis `Holds(S)`, and `ImplR` would then give `Holds(S) ⟶ S` for every statement `S`. That is
 the reflection principle, from which Löb's theorem derives every `S`. With `l = []`, `Credo` applies
-only when `Holds(S)` has been derived in `𝘍` without hypotheses. The context inside `S` itself is
+only when `Holds(S)` has been derived in `ℱ` without hypotheses. The context inside `S` itself is
 kept as it is.
 
 ## 2. Stratification: object-level and reflective formulas
@@ -42,7 +42,7 @@ whether a formula or class term is object-level. They reject `TpHolds`, `TpFFI`,
   object-level class term.
 
 So no class `{x | φ(x)}` can be formed when `φ` contains `Holds`, and the diagonal constructions of
-Tarski's liar sentence and of a Löb fixed point over `(𝘍, [] ⊢ ·)` cannot be carried out.
+Tarski's liar sentence and of a Löb fixed point over `(ℱ, [] ⊢ ·)` cannot be carried out.
 
 ## 3. Quantifier rules and statements inside `Holds`
 

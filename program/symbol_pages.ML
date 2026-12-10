@@ -66,6 +66,9 @@ fun has_laws (slug: string) : bool =
 fun symbol_kind_html slug =
   String.concatWith "; " (List.map role_text (#1 (symbol_role_info slug))) ^ " (" ^ htAA [htAttr "href" "../glossary.html#symbol", htAttr "class" "sym-link"] ("what \"symbol\" means") ^ ")";
 
+val example_sequent =
+  "(" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")";
+
 val personal_symbol_pages : (string * string * string * string * string * string * string * string * string * (string * string) list) list = [
   ("quotation.html",
    (g_single_left_pointing_angle_quotation_mark ^ " ... " ^ g_single_right_pointing_angle_quotation_mark),
@@ -132,7 +135,8 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Class " ^ g_rightwards_arrow ^ " A.Expression  (or Class " ^ g_rightwards_arrow ^ " Fm)"),
    ("Decodes a class-level syntactic code " ^ htCode ("c " ^ g_element_of ^ " Code_A " ^ g_subset_of_or_equal_to ^ " V") ^ " back into the corresponding syntactic expression or formula in " ^ htCode "A.Expression" ^ "."),
    htP (htStrong ("How to Understand " ^ htCode "Dec" ^ " (" ^ htCode "Dec_A" ^ "):")) ^ (htPOpen ^ htCode ("Dec_A : Class " ^ g_rightwards_arrow ^ " A.Expression") ^ " is the left-inverse of " ^ htCode "Enc_A" ^ ". Given a class " ^ htCode ("c " ^ g_element_of ^ " Code_A") ^ " that encodes a syntactic expression or formula of sort " ^ htCode "A" ^ ", " ^ htCode "Dec_A(c)" ^ " recovers the syntactic AST object so that it can participate in meta-rules (such as Entry ") ^ ref_entry "axm_meta_instantiation" ^ " Class Comprehension Schema and Entry " ^ ref_entry "axm_meta_generalisation" ^ (" Generalisation) or be translated and evaluated via " ^ htCode ("Eval_(A," ^ g_greek_small_rho ^ ")(c) = Val_" ^ g_greek_small_rho ^ "(" ^ g_greek_small_mu ^ "_A(Dec_A(c)))") ^ ":" ^ htPClose) ^ htUl ((htLi (htStrong ("Syntax Round-Trip Law") ^ ": " ^ htCode ("Dec_A(Enc_A(e)) = e") ^ " for every syntactic object " ^ htCode ("e : A.Expression") ^ ", and " ^ htCode ("c " ^ g_element_of ^ " Code_A " ^ g_rightwards_double_arrow ^ " Enc_A(Dec_A(c)) = c") ^ " (with a fixed fallback default expression for " ^ htCode ("c " ^ g_not_an_element_of ^ " Code_A") ^ ").")) ^ (htLi (htStrong ("Semantic Bridge") ^ ": Combining " ^ htCode "Dec_A" ^ " with type-indexed expression translation " ^ htCode (g_greek_small_mu ^ "_A : A.Expression " ^ g_rightwards_arrow ^ " Class.Expression") ^ " and semantic valuation " ^ htCode ("Val_" ^ g_greek_small_rho ^ " : Class.Expression " ^ g_rightwards_arrow ^ " Class") ^ " yields " ^ htCode ("Eval_(A," ^ g_greek_small_rho ^ ")(c) = Val_" ^ g_greek_small_rho ^ "(" ^ g_greek_small_mu ^ "_A(Dec_A(c)))") ^ "."))),
-   ("(" ^ g_math_script_cap_t ^ " " ^ g_right_tack ^ " (" ^ g_math_left_white_square_bracket ^ g_math_script_cap_c ^ g_math_right_white_square_bracket ^ " " ^ g_assertion ^ " Dec(Enc(" ^ g_math_bold_small_alpha ^ ")))) " ^ g_rightwards_double_arrow ^ " (" ^ g_math_script_cap_t ^ " " ^ g_right_tack ^ " (" ^ g_math_left_white_square_bracket ^ g_math_script_cap_c ^ g_math_right_white_square_bracket ^ " " ^ g_assertion ^ " (" ^ g_for_all ^ "x:Class. " ^ g_math_bold_small_alpha ^ ")))"),
+   ("(" ^ g_math_script_cap_t ^ ", C " ^ g_right_tack ^ " Dec(Enc(" ^ g_math_bold_small_alpha ^ "))) " ^
+    g_rightwards_double_arrow ^ " (" ^ g_math_script_cap_t ^ ", C " ^ g_right_tack ^ " (" ^ g_for_all ^ "x:Class. " ^ g_math_bold_small_alpha ^ "))"),
    [("enc.html", "Syntactic Encoding Operator Enc"),
     ("mu-interpretation.html", ("Expression Translation " ^ g_greek_small_mu ^ "_A &amp; Valuation " ^ g_greek_small_mu ^ "_" ^ g_greek_small_rho)),
     rel_entry "axm_meta_class_comprehension",
@@ -173,7 +177,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "Quotation &amp; Antiquotation (Reflection Layer)",
    ("A.Expression.Expression " ^ g_rightwards_arrow ^ " A.Expression   (e.g. Fm.Expression " ^ g_rightwards_arrow ^ " Fm)"),
    (htCode "eval(u)" ^ " evaluates the expression " ^ htCode "u" ^ " one metalevel down, under the current assignment (constructor " ^ htCode "EEval" ^ ", " ^ htCode "typetheory.ML" ^ "). It is distinct from antiquotation " ^ htCode (g_math_left_white_square_bracket ^ "u" ^ g_math_right_white_square_bracket) ^ " (" ^ htCode "EAnti" ^ "), which splices " ^ htCode "u" ^ " into a surrounding quotation."),
-   htPOpen ^ "Entry " ^ ref_entry "stm_semantic_completeness_of_full_theory" ^ (" is stated with it: " ^ htCode (g_for_all ^ "(" ^ g_math_bold_small_phi ^ ":Fm)(eval(" ^ g_math_bold_small_phi ^ ") " ^ g_long_rightwards_arrow ^ " (" ^ g_math_sans_serif_italic_cap_f ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ "))") ^ ". Like " ^ htCode "Holds" ^ ", " ^ htCode "FFI" ^ " and " ^ htCode "IFV" ^ ", " ^ htCode "eval" ^ " is a metalevel symbol: formulas containing it are not object-level (" ^ htCode ("Fm" ^ g_subscript_zero) ^ "), so they cannot be used in comprehension or definitions (FACTBOOK section 3). The kernel has no typing rule for " ^ htCode "EEval" ^ " yet." ^ htPClose),
+   htPOpen ^ "Entry " ^ ref_entry "stm_semantic_completeness_of_full_theory" ^ (" is stated with it: " ^ htCode (g_for_all ^ "(" ^ g_math_bold_small_phi ^ ":Fm)(eval(" ^ g_math_bold_small_phi ^ ") " ^ g_long_rightwards_arrow ^ " (" ^ g_script_cap_f ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ "))") ^ ". Like " ^ htCode "Holds" ^ ", " ^ htCode "FFI" ^ " and " ^ htCode "IFV" ^ ", " ^ htCode "eval" ^ " is a metalevel symbol: formulas containing it are not object-level (" ^ htCode ("Fm" ^ g_subscript_zero) ^ "), so they cannot be used in comprehension or definitions (FACTBOOK section 3). The kernel has no typing rule for " ^ htCode "EEval" ^ " yet." ^ htPClose),
    ("eval(" ^ g_single_left_pointing_angle_quotation_mark ^ g_math_bold_small_phi ^ g_single_right_pointing_angle_quotation_mark ^ ")"),
    [("antiquotation.html", ("Antiquotation " ^ g_math_left_white_square_bracket ^ "u" ^ g_math_right_white_square_bracket ^ " (EAnti)")),
     ("quotation.html", ("Quotation " ^ g_single_left_pointing_angle_quotation_mark ^ " ... " ^ g_single_right_pointing_angle_quotation_mark)),
@@ -200,20 +204,22 @@ val personal_symbol_pages : (string * string * string * string * string * string
    htP ("In " ^ htStrong ((nameMKTD1 ^ "-system (" ^ nameMKTD1 ^ "-theory)")) ^ ", object-level formulas belong to the explicit syntactic sort " ^ htCode "Fm" ^ ":") ^ htUl ((htLi ("Constructed from atomic predicates (" ^ htCode ("x " ^ g_element_of ^ " y") ^ ", " ^ htCode ("x = y") ^ ", " ^ htCode "Set(x)" ^ "), propositional connectives (" ^ htCode (g_logical_and ^ ", " ^ g_logical_or ^ ", " ^ g_rightwards_double_arrow ^ ", " ^ g_left_right_double_arrow ^ ", " ^ g_not_sign ^ ", " ^ g_down_tack ^ ", " ^ g_up_tack) ^ "), and quantifiers (" ^ htCode (g_for_all ^ ", " ^ g_there_exists ^ ", " ^ g_there_exists ^ "!") ^ ").")) ^ (htLi ("Encoded into the class universe via " ^ htCode ("Enc : Fm " ^ g_rightwards_arrow ^ " Class") ^ " and quoted via " ^ htCode (g_single_left_pointing_angle_quotation_mark ^ g_math_bold_small_alpha ^ g_single_right_pointing_angle_quotation_mark) ^ "."))),
    (g_for_all ^ "(" ^ g_math_bold_small_alpha ^ ":Fm). " ^ g_for_all ^ "(" ^ g_math_bold_small_beta ^ ":Fm). Fm"),
    [("stmt-sort.html", "Sequent Statement Sort Stmt"),
-    ("ctx-sort.html", ("Assumption Context Sort Ctx (" ^ g_math_script_cap_c ^ ")")),
+    ("ctx-sort.html", ("Assumption Context Sort Ctx (C)")),
     ("formula-metavariables.html", ("Greek Formula Metavariables " ^ g_math_bold_small_alpha ^ ", " ^ g_math_bold_small_beta ^ ", " ^ g_math_bold_small_gamma))]),
 
   ("stmt-sort.html",
    "Stmt",
    "\\mathsf{Stmt}",
-   ("The sort of statements, sequents " ^ g_math_script_cap_c ^ " " ^ g_assertion ^ " " ^ g_math_bold_small_alpha),
+   ("The sort of sequents " ^ example_sequent),
    "Metatheoretic AST Sorts",
-   ("Syntactic Sort (" ^ nameMKTD1 ^ "-system Sequent Judgment)"),
-   ("Represents a hypothetical sequent judgment " ^ htCode (g_math_script_cap_c ^ " " ^ g_assertion ^ " " ^ g_math_bold_small_alpha) ^ " pairing a finite context of assumption formulas " ^ htCode (g_math_script_cap_c ^ " : Ctx") ^ " with a conclusion formula " ^ htCode (g_math_bold_small_alpha ^ " : Fm") ^ "."),
-   htP ("In the " ^ htStrong (nameMKTD1 ^ "-system") ^ " kernel (" ^ htCode "program/types/foundations.ML" ^ " and " ^ htCode "newchecker.ML" ^ "), theorems are proved about sequent statements of sort " ^ htCode "Stmt" ^ ":") ^ htUl ((htLi ("Written " ^ htCode (g_math_script_cap_c ^ " " ^ g_assertion ^ " " ^ g_math_bold_small_alpha) ^ ", where " ^ htCode g_assertion ^ " is the syntactic consequence turnstile within a theory.")) ^ (htLiOpen ^ "A theory " ^ htCode (g_math_script_cap_t ^ " : Theory") ^ " proving a statement is written " ^ htCode (g_math_script_cap_t ^ " " ^ g_right_tack ^ " (" ^ g_math_script_cap_c ^ " " ^ g_assertion ^ " " ^ g_math_bold_small_alpha ^ ")") ^ " (Entries ") ^ ref_entry "rul_soundness_of_full_theory" ^ "&ndash;" ^ ref_entry "stm_base_subtheory_of_full" ^ ")." ^ htLiClose),
-   (g_math_script_cap_t ^ " " ^ g_right_tack ^ " (" ^ g_math_script_cap_c ^ " " ^ g_assertion ^ " " ^ g_math_bold_small_alpha ^ ")"),
+   "MKTD1 sequent sort",
+   ("A statement " ^ htCode example_sequent ^ " records the theory, the local assumptions and the conclusion."),
+   htP (htCode (g_math_script_cap_w ^ " : Theory") ^ " specifies the theory, " ^
+        htCode "C : Ctx" ^ " supplies the context, and " ^ htCode (g_math_bold_small_phi ^ " : Fm") ^
+        " supplies the conclusion derived from those assumptions."),
+   example_sequent,
    [("fm-sort.html", "Formula Sort Fm"),
-    ("ctx-sort.html", ("Context Sort Ctx (" ^ g_math_script_cap_c ^ ")")),
+    ("ctx-sort.html", ("Context Sort Ctx (C)")),
     ("theory-sort.html", "Theory Sort &amp; 12+6 theory variants"),
     rel_entry "rul_soundness_of_full_theory"]),
 
@@ -223,9 +229,10 @@ val personal_symbol_pages : (string * string * string * string * string * string
    "The sort of contexts, lists of assumed formulas",
    "Metatheoretic AST Sorts",
    "Syntactic Sort (Finite List/Set of Assumption Formulas)",
-   ("Represents an assumption context " ^ htCode (g_math_script_cap_c ^ " : Ctx") ^ " (or " ^ htCode g_greek_cap_gamma ^ ") in sequent judgments " ^ htCode (g_math_script_cap_c ^ " " ^ g_assertion ^ " " ^ g_math_bold_small_alpha) ^ "."),
-   (htP ("In " ^ htStrong ((nameMKTD1 ^ "-system (" ^ nameMKTD1 ^ "-theory)")) ^ ", " ^ htCode (g_math_script_cap_c ^ " : Ctx") ^ " denotes the context of local hypotheses on the left of the sequent turnstile " ^ htCode g_assertion ^ ":")) ^ htUl ((htLiOpen ^ "Supports context extension " ^ htCode (g_math_script_cap_c ^ ", " ^ g_math_bold_small_alpha) ^ ", context weakening (Entry ") ^ ref_entry "rul_soundness_of_full_theory" ^ "), deduction theorem / implication introduction (Entry " ^ ref_entry "rul_soundness_of_full_theory" ^ "), and modus ponens (Entry " ^ ref_entry "stm_base_subtheory_of_full" ^ ")." ^ htLiClose ^ (htLiOpen ^ "Reflected at the class level via " ^ htCode (g_math_left_white_square_bracket ^ g_math_script_cap_c ^ g_math_right_white_square_bracket) ^ " in metalogical laws (Entries ") ^ ref_entry "axm_meta_instantiation" ^ "&ndash;" ^ ref_entry "axm_meta_generalisation" ^ ")." ^ htLiClose),
-   ("(" ^ g_math_script_cap_t ^ " " ^ g_right_tack ^ " ((" ^ g_math_script_cap_c ^ ", " ^ g_math_bold_small_alpha ^ ") " ^ g_assertion ^ " " ^ g_math_bold_small_beta ^ ")) " ^ g_left_right_double_arrow ^ " (" ^ g_math_script_cap_t ^ " " ^ g_right_tack ^ " (" ^ g_math_script_cap_c ^ " " ^ g_assertion ^ " (" ^ g_math_bold_small_alpha ^ " " ^ g_rightwards_double_arrow ^ " " ^ g_math_bold_small_beta ^ ")))"),
+   ("In the sequent " ^ htCode example_sequent ^ ", " ^ htCode "C : Ctx" ^ " lists the local assumptions."),
+   htP (htCode "[]" ^ " denotes the empty context. Context weakening is expressed by " ^
+        ref_entry "rul_soundness_of_full_theory" ^ "."),
+   example_sequent,
    [("stmt-sort.html", "Sequent Statement Sort Stmt"),
     ("theory-sort.html", "Theory Sort &amp; 12+6 theory variants"),
     rel_entry "rul_soundness_of_full_theory"]),
@@ -233,16 +240,16 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("theory-sort.html",
    "Theory",
    "\\mathsf{Theory}",
-   "The sort of theories (T, F, E and the variable W)",
+   ("The sort of theories " ^ g_math_script_cap_t ^ ", " ^ g_script_cap_f ^ ", " ^ g_script_cap_e ^ " and the theory parameter " ^ g_math_script_cap_w),
    "Metatheoretic AST Sorts",
    "Syntactic sort (Theory.Expression)",
-   ("The sort of the theory component of a statement " ^ htCode ("(" ^ g_math_sans_serif_italic_cap_w ^ ", " ^ g_greek_cap_gamma ^ " " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")") ^ " and of " ^ htCode "Holds" ^ ". Its constants are " ^ htCode g_math_sans_serif_italic_cap_t ^ ", " ^ htCode g_math_sans_serif_italic_cap_f ^ ", " ^ htCode g_math_sans_serif_italic_cap_e ^ " and the theory variable " ^ htCode g_math_sans_serif_italic_cap_w ^ " (FACTBOOK section 2)."),
-   htUl ((htLi (htCode g_math_sans_serif_italic_cap_t ^ " (" ^ htCode "IpTau" ^ "): the base theory, consistent and recursively axiomatizable.")) ^ (htLi (htCode g_math_sans_serif_italic_cap_f ^ " (" ^ htCode "IpFau" ^ "): the theory of the intended model; a complete extension of " ^ htCode g_math_sans_serif_italic_cap_t ^ ", not recursively axiomatizable.")) ^ (htLi (htCode g_math_sans_serif_italic_cap_e ^ " (" ^ htCode "IpEau" ^ "): an unspecified elementary metatheory, strong enough for the Hilbert&ndash;Bernays&ndash;L&ouml;b conditions.")) ^ (htLi (htCode g_math_sans_serif_italic_cap_w ^ " (" ^ htCode "IpWau" ^ ("): an arbitrary " ^ nameMKTD1 ^ " theory (a parameter).")))) ^ htP ("The names " ^ htCode "NBG1" ^ ", " ^ htCode nameMKTD3 ^ ", &hellip; in the headers of " ^ htCode ".nbg" ^ " files name the target system and theory of a file. They are not values of this sort."),
-   ("(" ^ g_math_sans_serif_italic_cap_w ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")"),
-   [("theory-tau.html", ("Base Theory " ^ g_math_sans_serif_italic_cap_t)),
-    ("theory-fau.html", ("Theory of the Intended Model " ^ g_math_sans_serif_italic_cap_f)),
-    ("theory-eau.html", ("Elementary Metatheory " ^ g_math_sans_serif_italic_cap_e)),
-    ("theory-wau.html", ("Theory Variable " ^ g_math_sans_serif_italic_cap_w))]),
+   ("The sort of the theory component of a statement " ^ htCode ("(" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")") ^ " and of " ^ htCode "Holds" ^ ". Its named theories include " ^ htCode g_math_script_cap_t ^ ", " ^ htCode g_script_cap_f ^ ", " ^ htCode g_script_cap_e ^ ". An arbitrary theory is denoted by " ^ htCode g_math_script_cap_w ^ " (FACTBOOK section 2)."),
+   htUl ((htLi (htCode g_math_script_cap_t ^ " (" ^ htCode "IpTau" ^ "): the base theory, consistent and recursively axiomatizable.")) ^ (htLi (htCode g_script_cap_f ^ " (" ^ htCode "IpFau" ^ "): the theory of the intended model; a complete extension of " ^ htCode g_math_script_cap_t ^ ", not recursively axiomatizable.")) ^ (htLi (htCode g_script_cap_e ^ " (" ^ htCode "IpEau" ^ "): an unspecified elementary metatheory, strong enough for the Hilbert&ndash;Bernays&ndash;L&ouml;b conditions.")) ^ (htLi (htCode g_math_script_cap_w ^ " (" ^ htCode "IpWau" ^ ("): an arbitrary " ^ nameMKTD1 ^ " theory (a parameter).")))) ^ htP ("The names " ^ htCode "NBG1" ^ ", " ^ htCode nameMKTD3 ^ ", &hellip; in the headers of " ^ htCode ".nbg" ^ " files name the target system and theory of a file. They are not values of this sort."),
+   ("(" ^ g_math_script_cap_w ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")"),
+   [("theory-tau.html", ("Base Theory " ^ g_math_script_cap_t)),
+    ("theory-fau.html", ("Theory of the Intended Model " ^ g_script_cap_f)),
+    ("theory-eau.html", ("Elementary Metatheory " ^ g_script_cap_e)),
+    ("theory-wau.html", ("Theory Variable " ^ g_math_script_cap_w))]),
   ("prf-sort.html",
    "Prf",
    "\\mathsf{Prf}",
@@ -834,21 +841,21 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [("sigma-binder.html", ("Dependent Sum " ^ g_greek_cap_sigma ^ " (Entry ") ^ ref_entry "thm_sigma_model" ^ ")"), ("pr2-op.html", "Class-Pair Second Projection pr2 (Entry " ^ ref_entry "def_second_projection" ^ ")")]),
 
   ("turnstile-derivability.html", g_right_tack, "\\vdash", ("Formal Derivability Turnstile Predicate Symbol (" ^ g_right_tack ^ ", AST Constructor: TpHolds)"), "Predicate Symbol (Ternary Metatheoretic Derivability Judgment)", ("Stmt.Expression " ^ g_rightwards_arrow ^ " Fm   (Holds of a quoted statement, TpHolds)"),
-   ("Ternary metatheoretic derivability predicate " ^ htCode ("(" ^ g_math_sans_serif_italic_cap_w ^ ", " ^ g_greek_cap_gamma ^ " " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")") ^ " asserting that syntactic formula " ^ htCode (g_math_bold_small_phi ^ " : Fm") ^ " is formally derivable in object theory " ^ htCode (g_math_sans_serif_italic_cap_w ^ " : Theory") ^ " from hypothesis context " ^ htCode (g_greek_cap_gamma ^ " : Ctx") ^ "."),
-   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpHolds of ('Theory_EXP * 'Ctx_EXP * 'Truth_Expression_EXP))") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:682" ^ "). Takes 3 arguments: theory " ^ htCode (g_math_sans_serif_italic_cap_w ^ " : Theory") ^ ", context " ^ htCode (g_greek_cap_gamma ^ " : Ctx") ^ ", and formula " ^ htCode (g_math_bold_small_phi ^ " : Fm") ^ ".")),
-   ("(" ^ g_math_sans_serif_italic_cap_f ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_psi ^ ") " ^ g_rightwards_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_psi ^ g_math_right_white_square_bracket),
+   ("Ternary metatheoretic derivability predicate " ^ htCode ("(" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")") ^ " asserting that syntactic formula " ^ htCode (g_math_bold_small_phi ^ " : Fm") ^ " is formally derivable in object theory " ^ htCode (g_math_script_cap_w ^ " : Theory") ^ " from hypothesis context " ^ htCode ("C" ^ " : Ctx") ^ "."),
+   (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HP (TpHolds of ('Theory_EXP * 'Ctx_EXP * 'Truth_Expression_EXP))") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:682" ^ "). Takes 3 arguments: theory " ^ htCode (g_math_script_cap_w ^ " : Theory") ^ ", context " ^ htCode ("C" ^ " : Ctx") ^ ", and formula " ^ htCode (g_math_bold_small_phi ^ " : Fm") ^ ".")),
+   ("(" ^ g_script_cap_f ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_psi ^ ") " ^ g_rightwards_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_psi ^ g_math_right_white_square_bracket),
    [rel_entry "rul_soundness_of_full_theory", rel_entry "axm_meta_instantiation", rel_entry "axm_meta_generalisation", rel_entry "axm_meta_conecessitation"]),
 
   ("fv-op.html", "FV", "\\mathrm{FV}", "Type-Qualified Free-Variables Metatheoretic Operator (Fm.FV, Ctx.FV, ClassTerm.FV, AST Constructor: CpFV / CpCtxFV)", "Functional Symbol (Metatheoretic Hygiene Operator)", ("A.Expression " ^ g_rightwards_arrow ^ " Class"),
-   ("Type-qualified metatheoretic operator " ^ htCode ("Fm.FV(" ^ g_math_bold_small_psi ^ ")") ^ ", " ^ htCode ("Ctx.FV(" ^ g_greek_cap_gamma ^ ")") ^ ", " ^ htCode "ClassTerm.FV(k)" ^ " returning the class of encoded variable names occurring free in a syntactic expression (note: the binary predicate " ^ htCode ("Fm.IFV(v, " ^ g_math_bold_small_psi ^ ")") ^ " / " ^ htCode ("Ctx.IFV(v, " ^ g_greek_cap_gamma ^ ")") ^ " is preferred over " ^ htCode ("x " ^ g_element_of ^ " Fm.FV(" ^ g_math_bold_small_psi ^ ")") ^ ")."),
+   ("Type-qualified metatheoretic operator " ^ htCode ("Fm.FV(" ^ g_math_bold_small_psi ^ ")") ^ ", " ^ htCode ("Ctx.FV(C)") ^ ", " ^ htCode "ClassTerm.FV(k)" ^ " returning the class of encoded variable names occurring free in a syntactic expression (note: the binary predicate " ^ htCode ("Fm.IFV(v, " ^ g_math_bold_small_psi ^ ")") ^ " / " ^ htCode ("Ctx.IFV(v, C)") ^ " is preferred over " ^ htCode ("x " ^ g_element_of ^ " Fm.FV(" ^ g_math_bold_small_psi ^ ")") ^ ")."),
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HC (CpFV of 'Large_Obj_Term_EXPRESSION)") ^ " and " ^ htCode ("HC (CpCtxFV of 'Ctx_EXPRESSION)") ^ " in " ^ htCode "Class_p" ^ " (" ^ htCode "typetheory.ML:599-600" ^ "). Operates strictly on syntactic expressions (metalevel 1 side conditions), never on semantic " ^ htCode "Class" ^ " or " ^ htCode "Bool" ^ ".")),
-   ("Fm.FV(" ^ g_math_bold_small_psi ^ ") , Ctx.FV(" ^ g_greek_cap_gamma ^ ") , ClassTerm.FV(k)"),
+   ("Fm.FV(" ^ g_math_bold_small_psi ^ ") , Ctx.FV(C) , ClassTerm.FV(k)"),
    [rel_entry "def_class_conditional", rel_entry "axm_meta_generalisation", ("ifv-pred.html", "Binary Free-Variable Predicate IFV (Fm.IFV / Ctx.IFV)"), ("ffi-pred.html", "Free-For-Instantiation Predicate FFI")]),
 
   ("ifv-pred.html", "IFV", "\\mathrm{IFV}", "Binary Free-Variable Occurrence Predicate (Fm.IFV, Ctx.IFV, ClassTerm.IFV, AST Constructor: TpIFV / TpCtxIFV)", kind_side_condition, ("Variable " ^ g_multiplication_sign ^ " A.Expression " ^ g_rightwards_arrow ^ " Fm (= Bool.Expression; evaluates to Bool)"),
-   ("Metalevel-1 type-qualified binary syntactic hygiene predicate " ^ htCode ("Fm.IFV(v, " ^ g_math_bold_small_psi ^ ")") ^ ", " ^ htCode ("Ctx.IFV(v, " ^ g_greek_cap_gamma ^ ")") ^ ", " ^ htCode ("ClassTerm.IFV(v, k)") ^ " taking two arguments and asserting that variable " ^ htCode "v" ^ " occurs free in the formula " ^ htCode g_math_bold_small_psi ^ ", context " ^ htCode g_greek_cap_gamma ^ ", or class term " ^ htCode "k" ^ " (used instead of " ^ htCode ("x " ^ g_element_of ^ " Fm.FV(" ^ g_math_bold_small_psi ^ ")") ^ ")."),
+   ("Metalevel-1 type-qualified binary syntactic hygiene predicate " ^ htCode ("Fm.IFV(v, " ^ g_math_bold_small_psi ^ ")") ^ ", " ^ htCode ("Ctx.IFV(v, C)") ^ ", " ^ htCode ("ClassTerm.IFV(v, k)") ^ " taking two arguments and asserting that variable " ^ htCode "v" ^ " occurs free in the formula " ^ htCode g_math_bold_small_psi ^ ", context " ^ htCode "C" ^ ", or class term " ^ htCode "k" ^ " (used instead of " ^ htCode ("x " ^ g_element_of ^ " Fm.FV(" ^ g_math_bold_small_psi ^ ")") ^ ")."),
    (htP (htStrong ("SML AST Constructor:") ^ " Stage 1a: " ^ htCode ("TpIFV of ('Variable_EXPRESSION * 'TERM)") ^ " and " ^ htCode ("TpCtxIFV of ('Variable_EXPRESSION * 'VALUE)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:806-811" ^ "); Stage 1b: " ^ htCode "HPIFV" ^ " / " ^ htCode "HPCtxIFV" ^ "; Stage 1c: " ^ htCode "FIFV" ^ " / " ^ htCode ("FCtxIFV : Variable.Expression * Large.Term.Expression ==&gt; Fm") ^ " (" ^ htCode "02_globvars.ML:371-372" ^ ").")),
-   ("(" ^ g_not_sign ^ "Fm.IFV(v, " ^ g_math_bold_small_psi ^ ")) , (" ^ g_not_sign ^ "Ctx.IFV(v, " ^ g_greek_cap_gamma ^ "))"),
+   ("(" ^ g_not_sign ^ "Fm.IFV(v, " ^ g_math_bold_small_psi ^ ")) , (" ^ g_not_sign ^ "Ctx.IFV(v, C))"),
    [rel_entry "def_class_conditional", rel_entry "axm_meta_generalisation", ("fv-op.html", "Free Variables Operator FV"), ("ffi-pred.html", "Free-For-Instantiation Predicate FFI")]),
 
   ("ffi-pred.html", "FFI", "\\mathrm{FFI}", "Type-Qualified Free-For-Instantiation Hygiene Predicate (Fm.FFI, ClassTerm.FFI, AST Constructor: TpFFI)", kind_side_condition, ("X.Expression " ^ g_multiplication_sign ^ " Variable " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Fm (= Bool.Expression; evaluates to Bool)"),
@@ -899,16 +906,16 @@ val personal_symbol_pages : (string * string * string * string * string * string
    (g_greek_cap_pi ^ "(A : Prop), A " ^ g_rightwards_arrow ^ " A"),
    [("bool-sort.html", "Semantic Truth-Value Type Bool"), ("fm-sort.html", "Syntactic Formula Sort Fm"), ("prf-sort.html", "Proof Sort Prf")]),
 
-  ("lcewip-sort.html", "Term", "\\mathsf{Term}", "The sort of terms", "Metatheoretic AST Sorts", "Polymorphic Term Sort (Constructors: UTerm / TTerm_Expression / OpWoInPr)",
-   ("Polymorphic metatheoretic term sort " ^ htCode "Term" ^ " (and its stored syntactic expression sort " ^ htCode "Term.Expression" ^ ", formerly placeholder " ^ htCode "LCEWIP" ^ ") for general large term expressions in " ^ htCode "newchecker.ML" ^ " (such as " ^ htCode "[t@Term.Expression]" ^ " in quantifier instantiation schemas)."),
+  ("lcewip-sort.html", "Term", "\\mathsf{Term}", "The sort of terms", "Metatheoretic AST Sorts", "Nullary sort",
+   ("The nullary constructor UTerm denotes the sort " ^ htCode "Term" ^ ". Applying the expression-sort constructor to Term gives " ^ htCode "Term.Expression" ^ ", used for term syntax in " ^ htCode "newchecker.ML" ^ " (such as " ^ htCode "[t@Term.Expression]" ^ " in quantifier instantiation schemas)."),
    (htP (htStrong ("SML AST Representation:") ^ " Represented by " ^ htCode "UTerm" ^ " (" ^ htCode ("TTerm = hugf UTerm") ^ ", " ^ htCode ("TTerm_Expression = addexpr TTerm") ^ ") and " ^ htCode "Large.Term.Expression" ^ " in " ^ htCode "typetheory.ML" ^ " and " ^ htCode "03_printers.ML" ^ ".")),
    "Term.Expression",
    [("expression-sort.html", "Parameterized Expression Sort .Expression"), ("type-sort.html", "Sort of all types Type"), ("class-type.html", "Default Type Class")]),
 
   ("empty-list-const.html", "[]", "[\\,]", "Empty Hypothesis Context ([])", "Metatheoretic &amp; Structural Constant", "Ctx",
-   ("Denotes the empty hypothesis context " ^ htCode ("[] : Ctx") ^ " in sequent judgments " ^ htCode ("(" ^ g_math_sans_serif_italic_cap_w ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")") ^ " . It is never a class: the empty Dunaev class list is written " ^ htCode "nil" ^ " (= " ^ g_empty_set ^ ", Entry ") ^ ref_entry "def_class_lists" ^ ").",
+   ("Denotes the empty hypothesis context " ^ htCode ("[] : Ctx") ^ " in sequent judgments " ^ htCode ("(" ^ g_math_script_cap_w ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")") ^ " . It is never a class: the empty Dunaev class list is written " ^ htCode "nil" ^ " (= " ^ g_empty_set ^ ", Entry ") ^ ref_entry "def_class_lists" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("XCtx []") ^ " in " ^ htCode "Ctx_p" ^ " (" ^ htCode "typetheory.ML" ^ ").")),
-   ("(" ^ g_math_sans_serif_italic_cap_f ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_psi ^ ") " ^ g_rightwards_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_psi ^ g_math_right_white_square_bracket),
+   ("(" ^ g_script_cap_f ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_psi ^ ") " ^ g_rightwards_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_psi ^ g_math_right_white_square_bracket),
    [rel_entry "rul_soundness_of_full_theory", rel_entry "def_class_lists", ("ctx-sort.html", "Context Sort Ctx")]),
 
   ("model-const.html", "Model", "\\mathsf{Model}", "Inner Set Model Constant (Model)", ("Metatheory Notation (book; not a symbol of the " ^ nameMKTD1 ^ " or " ^ nameMKTD3 ^ " language)"), "Class",
@@ -941,29 +948,29 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("3 = 2 " ^ g_union ^ " {2}"),
    [rel_entry "def_natural_number_models", ("numeral-2.html", "Ordinal Numeral 2"), ("omega-const.html", ("Smallest Inductive Ordinal " ^ g_greek_small_omega))]),
 
-  ("theory-tau.html", g_math_sans_serif_italic_cap_t, "\\mathcal{T}", ("Recursively Enumerable Base Object Theory Constant (" ^ g_math_sans_serif_italic_cap_t ^ ", Tau)"), "Metatheoretic Theory Constant", "Theory",
-   ("Constant " ^ htCode (g_math_sans_serif_italic_cap_t ^ " : Theory") ^ " denoting the recursively enumerable base object theory, subtheory of the non-r.e. theory of the intended model " ^ htCode g_math_sans_serif_italic_cap_f ^ "."),
+  ("theory-tau.html", g_math_script_cap_t, "\\mathcal{T}", ("Recursively Enumerable Base Object Theory Constant (" ^ g_math_script_cap_t ^ ", Tau)"), "Metatheoretic Theory Constant", "Theory",
+   ("Constant " ^ htCode (g_math_script_cap_t ^ " : Theory") ^ " denoting the recursively enumerable base object theory, subtheory of the non-r.e. theory of the intended model " ^ htCode g_script_cap_f ^ "."),
    htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode "Tau" ^ " in " ^ htCode "Theory_p" ^ " (" ^ htCode "typetheory.ML" ^ "). Governed by Entry " ^ ref_entry "stm_base_subtheory_of_full" ^ "."),
-   ("(" ^ g_math_sans_serif_italic_cap_t ^ ", " ^ g_greek_cap_gamma ^ " " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ") " ^ g_rightwards_arrow ^ " (" ^ g_math_sans_serif_italic_cap_f ^ ", " ^ g_greek_cap_gamma ^ " " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")"),
-   [rel_entry "rul_soundness_of_full_theory", rel_entry "stm_base_subtheory_of_full", ("theory-fau.html", ("Full Theory " ^ g_math_sans_serif_italic_cap_f)), ("theory-sort.html", "Theory Sort Theory")]),
+   ("(" ^ g_math_script_cap_t ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ") " ^ g_rightwards_arrow ^ " (" ^ g_script_cap_f ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")"),
+   [rel_entry "rul_soundness_of_full_theory", rel_entry "stm_base_subtheory_of_full", ("theory-fau.html", ("Full Theory " ^ g_script_cap_f)), ("theory-sort.html", "Theory Sort Theory")]),
 
-  ("theory-fau.html", g_math_sans_serif_italic_cap_f, "\\mathcal{F}", ("Theory of the Intended Model, Constant (" ^ g_math_sans_serif_italic_cap_f ^ ", Fau)"), "Metatheoretic Theory Constant", "Theory",
-   ("Constant " ^ htCode (g_math_sans_serif_italic_cap_f ^ " : Theory") ^ " denoting the non-r.e. theory of the intended model satisfying reflection " ^ htCode ("(" ^ g_math_sans_serif_italic_cap_f ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_psi ^ ") " ^ g_rightwards_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_psi ^ g_math_right_white_square_bracket) ^ "."),
+  ("theory-fau.html", g_script_cap_f, "\\mathcal{F}", ("Theory of the Intended Model, Constant (" ^ g_script_cap_f ^ ", Fau)"), "Metatheoretic Theory Constant", "Theory",
+   ("Constant " ^ htCode (g_script_cap_f ^ " : Theory") ^ " denoting the non-r.e. theory of the intended model satisfying reflection " ^ htCode ("(" ^ g_script_cap_f ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_psi ^ ") " ^ g_rightwards_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_psi ^ g_math_right_white_square_bracket) ^ "."),
    htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode "Fau" ^ " in " ^ htCode "Theory_p" ^ " (" ^ htCode "typetheory.ML" ^ "). Governed by Entry " ^ ref_entry "rul_soundness_of_full_theory" ^ "."),
-   ("(" ^ g_math_sans_serif_italic_cap_f ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_psi ^ ") " ^ g_rightwards_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_psi ^ g_math_right_white_square_bracket),
-   [rel_entry "rul_soundness_of_full_theory", rel_entry "axm_meta_conecessitation", ("theory-tau.html", ("Base Theory " ^ g_math_sans_serif_italic_cap_t)), ("theory-sort.html", "Theory Sort Theory")]),
+   ("(" ^ g_script_cap_f ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_psi ^ ") " ^ g_rightwards_arrow ^ " " ^ g_math_left_white_square_bracket ^ g_math_bold_small_psi ^ g_math_right_white_square_bracket),
+   [rel_entry "rul_soundness_of_full_theory", rel_entry "axm_meta_conecessitation", ("theory-tau.html", ("Base Theory " ^ g_math_script_cap_t)), ("theory-sort.html", "Theory Sort Theory")]),
 
-  ("theory-eau.html", g_math_sans_serif_italic_cap_e, "\\mathcal{E}", ("Unspecified Elementary Metatheory Constant (" ^ g_math_sans_serif_italic_cap_e ^ ", Eau)"), "Metatheoretic Theory Constant", "Theory",
-   ("Constant " ^ htCode (g_math_sans_serif_italic_cap_e ^ " : Theory") ^ " denoting the unspecified elementary metatheory ranging over " ^ htCode ("{I" ^ g_greek_cap_sigma ^ g_subscript_one ^ ", PA, " ^ g_math_sans_serif_italic_cap_t ^ ", NBG, MK}") ^ ". Earlier formulations of entries thm_loeb and thm_second_incompleteness used this constant. The current entries are unchecked postulates stated in " ^ htCode g_math_sans_serif_italic_cap_f ^ "."),
+  ("theory-eau.html", g_script_cap_e, "\\mathcal{E}", ("Unspecified Elementary Metatheory Constant (" ^ g_script_cap_e ^ ", Eau)"), "Metatheoretic Theory Constant", "Theory",
+   ("Constant " ^ htCode (g_script_cap_e ^ " : Theory") ^ " denoting the unspecified elementary metatheory ranging over " ^ htCode ("{I" ^ g_greek_cap_sigma ^ g_subscript_one ^ ", PA, " ^ g_math_script_cap_t ^ ", NBG, MK}") ^ ". Earlier formulations of entries thm_loeb and thm_second_incompleteness used this constant. The current entries are unchecked postulates stated in " ^ htCode g_script_cap_f ^ "."),
    htP ("The theory constant is represented by " ^ htCode "Eau" ^ ". The current index statements can be read on their individual pages."),
-   (g_math_sans_serif_italic_cap_e ^ " " ^ g_element_of ^ " {I" ^ g_greek_cap_sigma ^ g_subscript_one ^ ", PA, " ^ g_math_sans_serif_italic_cap_t ^ ", NBG, MK}"),
+   (g_script_cap_e ^ " " ^ g_element_of ^ " {I" ^ g_greek_cap_sigma ^ g_subscript_one ^ ", PA, " ^ g_math_script_cap_t ^ ", NBG, MK}"),
    [("../proofs/thm_loeb.html", "Current statement of entry thm_loeb"),
-    ("../proofs/thm_second_incompleteness.html", "Current statement of entry thm_second_incompleteness"), ("theory-tau.html", ("Base Theory " ^ g_math_sans_serif_italic_cap_t)), ("theory-sort.html", "Theory Sort Theory")]),
+    ("../proofs/thm_second_incompleteness.html", "Current statement of entry thm_second_incompleteness"), ("theory-tau.html", ("Base Theory " ^ g_math_script_cap_t)), ("theory-sort.html", "Theory Sort Theory")]),
 
-  ("theory-wau.html", g_math_sans_serif_italic_cap_w, "\\mathcal{W}", ("Schematic Formal Theory Variable (" ^ g_math_sans_serif_italic_cap_w ^ ", Wau)"), "Metatheoretic Theory Variable", "Theory",
-   ("Schematic variable " ^ htCode (g_math_sans_serif_italic_cap_w ^ " : Theory") ^ " ranging over formal theories in metatheoretic inference rules and sequent judgments " ^ htCode ("(" ^ g_math_sans_serif_italic_cap_w ^ ", G " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")") ^ "."),
-   (htP (htStrong ("SML AST Representation:") ^ " Theory metavariable " ^ htCode ("vW : Theory.Expression") ^ " in " ^ htCode "foundations.ML" ^ ".")),
-   (g_for_all ^ "(" ^ g_math_sans_serif_italic_cap_w ^ " : Theory)" ^ g_for_all ^ "(G : Ctx.Expression)" ^ g_for_all ^ "(" ^ g_math_bold_small_phi ^ " : Fm)((" ^ g_math_sans_serif_italic_cap_w ^ ", G " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ") " ^ g_long_rightwards_arrow ^ " (" ^ g_math_sans_serif_italic_cap_w ^ ", G " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ "))"),
+  ("theory-wau.html", g_math_script_cap_w, "\\mathcal{W}", ("Arbitrary theory parameter " ^ g_math_script_cap_w), "Theory parameter", "Theory",
+   ("In " ^ htCode example_sequent ^ ", " ^ htCode g_math_script_cap_w ^ " stands for an arbitrary theory."),
+   htP ("The kernel represents this parameter by the constructor " ^ htCode "IpWau" ^ "."),
+   example_sequent,
    [rel_entry "axm_meta_instantiation", rel_entry "axm_meta_generalisation", ("theory-sort.html", "Theory Sort Theory")]),
 
   ("ordered-pair.html", "opairK(a, b)", "\\mathrm{opairK}(a, b)", "Kuratowski Set-Level Ordered Pair Functional Symbol (opairK, Entry " ^ ref_entry "def_kuratowski_pair" ^ ")", kind_binary_op, sig_binary_op,
@@ -1205,7 +1212,7 @@ val formation_rule_index : (string * string * string * string * string) list = [
    ("HoTT Book type and sort formation rule: governs foundational sorts (Class, Bool, Prop, Type, Unit, Void, Fm, Stmt, Ctx, Theory, Prf, Variable) and type constructors (A " ^ g_rightwards_arrow ^ " B, A " ^ g_multiplication_sign ^ " B, A " ^ g_left_right_arrow ^ " B, A.Expression).")),
   ("FormMetaHygiene", "F.16", "Metatheoretic Reflection, Derivability & Hygiene Formation Rule",
    mk_form_ternary (("t", "X.Expression"), ("x", "Variable"), (g_math_bold_small_phi, "Fm"), ("Fm.FFI(t, x, " ^ g_math_bold_small_phi ^ ")"), "Fm"),
-   ("Metalevel-1 syntactic hygiene, reflection, and derivability formation rule: from reified syntactic arguments (t : X.Expression, x : Variable, " ^ g_math_bold_small_phi ^ " : Fm), construct the metatheoretic formula Fm.FFI(t, x, " ^ g_math_bold_small_phi ^ ") : Fm, Fm.IFV(v, " ^ g_math_bold_small_phi ^ ") : Fm, NFV(X, x, " ^ g_math_bold_small_beta ^ ") : Fm, (" ^ g_math_sans_serif_italic_cap_w ^ ", " ^ g_greek_cap_gamma ^ " " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ") : Fm, or coding term Enc(u) : Class.")),
+   ("Metalevel-1 syntactic hygiene, reflection, and derivability formation rule: from reified syntactic arguments (t : X.Expression, x : Variable, " ^ g_math_bold_small_phi ^ " : Fm), construct the metatheoretic formula Fm.FFI(t, x, " ^ g_math_bold_small_phi ^ ") : Fm, Fm.IFV(v, " ^ g_math_bold_small_phi ^ ") : Fm, NFV(X, x, " ^ g_math_bold_small_beta ^ ") : Fm, (" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ") : Fm, or coding term Enc(u) : Class.")),
   ("FormExplicitSubstitution", "F.17", "Explicit Substitution Formation Rule",
    mk_form_ternary (("e", "B.Expression"), ("t", "Class.Expression"), ("x", "Variable"), ("e" ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket), "B.Expression"),
    ("Explicit substitution formation rule (grammar): from a body e : B.Expression, a class expression t and a variable x : Variable, the explicit substitution e" ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket ^ " is a B.Expression (ESubst); x is bound in e. Its meaning is given by the rule SigmaAx.")),
@@ -1335,7 +1342,7 @@ fun render_personal_symbol_page page =
    explain the letters used as variables are not symbols; they are listed separately, unnumbered
    (GitLab #8102). Kind and formal system come from symbol_roles. *)
 fun is_overview_symbol_page slug =
-  List.exists (fn r => r = RoleOverview) (#1 (symbol_role_info slug));
+  List.exists (fn r => r = RoleOverview orelse r = RoleVariable) (#1 (symbol_role_info slug));
 
 fun symbol_language slug = system_text (#2 (symbol_role_info slug));
 
@@ -1469,11 +1476,11 @@ val structured_symbols_rows : (string * string * string * string * string * stri
   ("sym-enc-dec", ("Enc / Dec / Emb / " ^ g_greek_small_mu ^ "_A / eval"), "\\mathsf{Enc} / \\mathsf{Dec} / \\mathsf{Emb} / \\mu_A / \\mathsf{eval}", "Kernel Reflection &amp; Coding Symbols (Primitive)", ("A.Expression " ^ g_rightwards_arrow ^ " Class  |  Type.Expression " ^ g_rightwards_arrow ^ " Type"),
    (htStrong ("[Primitive / Undefinable Metatheoretic Operators] Natural-Language Definition:") ^ " " ^ htCode "Enc" ^ " is the injective G" ^ g_latin_small_o_with_diaeresis ^ ("del-Dunaev coding mapping syntactic AST objects into " ^ nameMKTD1 ^ " classes; ") ^ htCode "Dec" ^ " is its partial inverse decoding class codes back into syntax; " ^ htCode "Emb" ^ " embeds lower-level objects into higher sorts; " ^ htCode (g_greek_small_mu ^ "_A") ^ " / " ^ htCode "eval" ^ " interprets syntactic expressions into their semantic denotation in model/conglomerate " ^ htCode "A" ^ "."),
    "symbols/enc.html",
-   [tbl_entry ("def_class_conditional", "Enc in FV guard"), tbl_entry ("rul_soundness_of_full_theory", ("Soundness of " ^ g_math_sans_serif_italic_cap_f)), tbl_entry ("axm_meta_instantiation", "eval(A).Expression"), tbl_entry ("axm_meta_generalisation", "Generalisation")]),
+   [tbl_entry ("def_class_conditional", "Enc in FV guard"), tbl_entry ("rul_soundness_of_full_theory", ("Soundness of " ^ g_script_cap_f)), tbl_entry ("axm_meta_instantiation", "eval(A).Expression"), tbl_entry ("axm_meta_generalisation", "Generalisation")]),
   ("sym-fv-ffi", "FV / Ctx.FV / FFI / NFV", "\\mathsf{FV} / \\mathsf{Ctx.FV} / \\mathsf{FFI} / \\mathsf{NFV}", "Kernel Syntactic Hygiene Symbols (Primitive)", ("A.Expression " ^ g_rightwards_arrow ^ " Class  |  A.Expression " ^ g_multiplication_sign ^ " Variable " ^ g_multiplication_sign ^ " Fm " ^ g_rightwards_arrow ^ " Bool"),
    (htStrong ("[Primitive Syntactic Hygiene Operators] Natural-Language Definition:") ^ " " ^ htCode "FV(e:A.Expression)" ^ " returns the class of encoded free variables occurring unbound in syntactic expression " ^ htCode "e" ^ " (strictly requiring " ^ htCode ".Expression" ^ " sort such as " ^ htCode "Fm" ^ " or " ^ htCode "Class.Expression" ^ ", never semantic " ^ htCode "Bool" ^ "). " ^ htCode ("FFI((t:X.Expression),x,(" ^ g_math_bold_small_phi ^ ":Fm))") ^ " holds iff no free variable of " ^ htCode "t" ^ " becomes captured when substituted for free occurrences of " ^ htCode "x" ^ " in " ^ htCode g_math_bold_small_phi ^ ". " ^ htCode ("NFV(X,x,(" ^ g_math_bold_small_beta ^ ":Fm))") ^ " asserts that " ^ htCode "x:X" ^ " does not occur free in " ^ htCode (g_math_bold_small_beta ^ ":Fm") ^ "."),
    "symbols/ffi-pred.html",
-   [tbl_entry ("rul_forall_instantiation", "Forall Instantiation"), tbl_entry ("rul_forall_abstraction", "Forall Abstraction"), tbl_entry ("def_class_conditional", ("FV(" ^ g_math_bold_small_psi ^ ":Fm")), tbl_entry ("axm_meta_generalisation", ("Ctx.FV(" ^ g_greek_cap_gamma)), tbl_entry ("axm_meta_class_comprehension", ("FFI((k:Class.Expression)," ^ g_single_left_pointing_angle_quotation_mark ^ "x" ^ g_single_right_pointing_angle_quotation_mark ^ ",(" ^ g_math_bold_small_phi ^ ":Fm)"))]),
+   [tbl_entry ("rul_forall_instantiation", "Forall Instantiation"), tbl_entry ("rul_forall_abstraction", "Forall Abstraction"), tbl_entry ("def_class_conditional", ("FV(" ^ g_math_bold_small_psi ^ ":Fm")), tbl_entry ("axm_meta_generalisation", ("Ctx.FV(" ^ "C")), tbl_entry ("axm_meta_class_comprehension", ("FFI((k:Class.Expression)," ^ g_single_left_pointing_angle_quotation_mark ^ "x" ^ g_single_right_pointing_angle_quotation_mark ^ ",(" ^ g_math_bold_small_phi ^ ":Fm)"))]),
   ("sym-binders", (g_for_all ^ " / " ^ g_there_exists ^ " / " ^ g_there_exists ^ "! / ! / {x|" ^ g_math_bold_small_phi ^ "} / " ^ g_greek_small_lamda ^ " / " ^ g_greek_cap_pi ^ " / " ^ g_greek_cap_sigma), "\\forall / \\exists / \\exists! / ! / \\{x\\mid\\varphi\\} / \\lambda / \\Pi / \\Sigma", "Variable-Binding Operators (Binders)", ("(Variable : Type) " ^ g_multiplication_sign ^ " Body " ^ g_rightwards_arrow ^ " Term/Fm"),
    (htStrong ("[Primitive &amp; Defined Binders] Formal &amp; Natural-Language Definitions:") ^ " Universal " ^ htCode (g_for_all ^ "(x:A)," ^ g_math_bold_small_phi) ^ " and Existential " ^ htCode (g_there_exists ^ "(x:A)," ^ g_math_bold_small_phi) ^ " are primitive quantifiers governed by FI/FA/EI/EA (") ^ ref_entry "rul_forall_instantiation" ^ ", " ^ ref_entry "rul_exists_instantiation" ^ ", " ^ ref_entry "rul_forall_abstraction" ^ ", " ^ ref_entry "rul_exists_abstraction" ^ ("); Bounded quantifiers are defined macros: " ^ htCode (g_for_all ^ "(x" ^ g_element_of ^ "Y)," ^ g_math_bold_small_phi ^ " " ^ g_identical_to ^ " " ^ g_for_all ^ "(x:Class),((x" ^ g_element_of ^ "Y)" ^ g_rightwards_arrow ^ g_math_bold_small_phi ^ ")") ^ " and " ^ htCode (g_there_exists ^ "(x" ^ g_element_of ^ "Y)," ^ g_math_bold_small_phi ^ " " ^ g_identical_to ^ " " ^ g_there_exists ^ "(x:Class),((x" ^ g_element_of ^ "Y)" ^ g_logical_and ^ g_math_bold_small_phi ^ ")") ^ "; At-most-one " ^ htCode ("!(x:A)," ^ g_math_bold_small_phi) ^ " (") ^ ref_entry "def_at_most_one_binder" ^ (") and Unique existence " ^ htCode (g_there_exists ^ "!(x:A)," ^ g_math_bold_small_phi ^ " " ^ g_long_left_right_arrow ^ " (" ^ g_there_exists ^ "(x:A)," ^ g_math_bold_small_phi ^ ")" ^ g_logical_and ^ "(!(x:A)," ^ g_math_bold_small_phi ^ ")") ^ " (") ^ ref_entry "def_exists_unique_binder" ^ (") are defined; Class comprehension " ^ htCode ("{x|" ^ g_math_bold_small_phi ^ "}") ^ " (" ^ g_greek_small_kappa ^ "-binder) is the primitive class-forming binder governed by ") ^ ref_entry "axm_class_comprehension" ^ " / " ^ ref_entry "axm_meta_class_comprehension" ^ ("; " ^ htCode g_greek_cap_sigma ^ " (") ^ ref_entry "thm_sigma_model" ^ (") and " ^ htCode (g_greek_cap_pi ^ " / " ^ g_greek_small_lamda) ^ " (") ^ ref_entry "thm_sigma_model" ^ ") are defined over set-valued families.",
    "symbols/binders.html",
@@ -1526,8 +1533,8 @@ val structured_types_rows : (string * string * string * string * string * (strin
   ("type-meta-sorts", "Ctx / Theory / Stmt / Prf / Variable / Type", "\\mathsf{Ctx}, \\mathsf{Theory}, \\mathsf{Stmt}, \\mathsf{Prf}, \\mathsf{Variable}, \\mathsf{Type}", "Kernel Metatheoretic &amp; Reflection Sorts",
    "symbols/theory-sort.html",
    [tbl_entry ("rul_soundness_of_full_theory", "Sequent &amp; Theory Sorts"), tbl_entry ("axm_meta_instantiation", "Type, Ctx, Variable Sorts")],
-   [tbl_entry ("stm_base_subtheory_of_full", ("Sequent (" ^ g_math_sans_serif_italic_cap_w ^ ", " ^ g_greek_cap_gamma ^ " " ^ g_right_tack ^ " " ^ g_math_bold_small_phi))],
-   [tbl_entry ("rul_soundness_of_full_theory", ("Soundness of " ^ g_math_sans_serif_italic_cap_f)), tbl_entry ("axm_meta_conecessitation", "CoNecessitation")],
+   [tbl_entry ("stm_base_subtheory_of_full", ("Sequent (" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi))],
+   [tbl_entry ("rul_soundness_of_full_theory", ("Soundness of " ^ g_script_cap_f)), tbl_entry ("axm_meta_conecessitation", "CoNecessitation")],
    [tbl_entry ("axm_meta_instantiation", "eval(A) Type Evaluation")],
    [tbl_entry ("thm_loeb", ("L" ^ g_latin_small_o_with_diaeresis ^ "b")), tbl_entry ("thm_second_incompleteness", ("G" ^ g_latin_small_o_with_diaeresis ^ "del 2nd Incompleteness"))])
 ];
@@ -1563,11 +1570,11 @@ val structured_variables_rows : (string * string * string * string * string * st
    "Type-expression / family parameter " ^ s_te ^ " and true/false branch witnesses " ^ st1 ^ ", " ^ st2 ^ " in simple_if (" ^ ref_entry "thm_dependent_conditional_true" ^ ") and " ^ s_if_dep ^ " (" ^ ref_entry "thm_dependent_conditional_true" ^ ").",
    "symbols/conditionals-if-dep.html",
    [tbl_entry ("thm_dependent_conditional_true", "simple_if"), tbl_entry ("thm_dependent_conditional_true", "" ^ s_if_dep ^ "")]),
-  ("var-ctx-theory", (g_greek_cap_gamma ^ ", G, " ^ g_math_sans_serif_italic_cap_t ^ ", " ^ g_math_sans_serif_italic_cap_f ^ ", " ^ g_math_sans_serif_italic_cap_e ^ ", " ^ g_math_sans_serif_italic_cap_w), "\\Gamma, G, \\mathcal{T}, \\mathcal{F}, \\mathcal{E}, \\mathcal{W}",
+  ("var-ctx-theory", ("C" ^ ", G, " ^ g_math_script_cap_t ^ ", " ^ g_script_cap_f ^ ", " ^ g_script_cap_e ^ ", " ^ g_math_script_cap_w), "C, G, \\mathcal{T}, \\mathcal{F}, \\mathcal{E}, \\mathcal{W}",
    "Sequent Context &amp; Formal Theory Variables/Constants", "Ctx  |  Ctx.Expression  |  Theory",
-   ("Context variables (" ^ g_greek_cap_gamma ^ " : Ctx, G : Ctx.Expression) and formal theories: r.e. base theory " ^ g_math_sans_serif_italic_cap_t ^ ", non-r.e. theory of the intended model " ^ g_math_sans_serif_italic_cap_f ^ ", unspecified elementary metatheory " ^ g_math_sans_serif_italic_cap_e ^ " " ^ g_element_of ^ " {I") ^ s_sigma_1 ^ (", PA, " ^ g_math_sans_serif_italic_cap_t ^ ", NBG, MK}, and arbitrary theory " ^ g_math_sans_serif_italic_cap_w ^ "."),
+   ("Context variables (C : Ctx, G : Ctx.Expression) and formal theories: r.e. base theory " ^ g_math_script_cap_t ^ ", non-r.e. theory of the intended model " ^ g_script_cap_f ^ ", unspecified elementary metatheory " ^ g_script_cap_e ^ " " ^ g_element_of ^ " {I") ^ s_sigma_1 ^ (", PA, " ^ g_math_script_cap_t ^ ", NBG, MK}, and arbitrary theory " ^ g_math_script_cap_w ^ "."),
    "symbols/theory-sort.html",
-   [tbl_entry ("rul_soundness_of_full_theory", (g_math_sans_serif_italic_cap_t ^ ", " ^ g_math_sans_serif_italic_cap_f)), tbl_entry ("axm_meta_instantiation", (g_math_sans_serif_italic_cap_w ^ ", G:Ctx.Expression")), tbl_entry ("thm_loeb", (g_math_sans_serif_italic_cap_e ^ ", " ^ g_math_sans_serif_italic_cap_t ^ " in L" ^ g_latin_small_o_with_diaeresis ^ "b")), tbl_entry ("thm_second_incompleteness", "2nd Incompleteness")])
+   [tbl_entry ("rul_soundness_of_full_theory", (g_math_script_cap_t ^ ", " ^ g_script_cap_f)), tbl_entry ("axm_meta_instantiation", (g_math_script_cap_w ^ ", G:Ctx.Expression")), tbl_entry ("thm_loeb", (g_script_cap_e ^ ", " ^ g_math_script_cap_t ^ " in L" ^ g_latin_small_o_with_diaeresis ^ "b")), tbl_entry ("thm_second_incompleteness", "2nd Incompleteness")])
 ];
 
 fun render_link_chips links =
@@ -1797,7 +1804,7 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     ) else if sym = "FV" then (
         (htStrong ("[Primitive Syntactic Hygiene Operator] Natural-Language Definition:") ^ " Type-qualified operator (" ^ htCode "Fm.FV" ^ ", " ^ htCode "Ctx.FV" ^ ", " ^ htCode "ClassTerm.FV" ^ ") returning the class of encoded free variables occurring unbound in a syntactic expression (note: the 2-argument predicate " ^ htCode ("Fm.IFV(x," ^ g_math_bold_small_psi ^ ")") ^ " is preferred over " ^ htCode ("x " ^ g_element_of ^ " Fm.FV(" ^ g_math_bold_small_psi ^ ")") ^ ").")
     ) else if sym = "IFV" then (
-        (htStrong ("[Primitive Syntactic Hygiene Predicate] Natural-Language Definition:") ^ " Type-qualified 2-argument predicate (" ^ htCode ("Fm.IFV(x," ^ g_math_bold_small_psi ^ ")") ^ ", " ^ htCode ("Ctx.IFV(v," ^ g_greek_cap_gamma ^ ")") ^ ", " ^ htCode "ClassTerm.IFV(x,k)" ^ ") asserting that a variable occurs free in a formula, context, or class term.")
+        (htStrong ("[Primitive Syntactic Hygiene Predicate] Natural-Language Definition:") ^ " Type-qualified 2-argument predicate (" ^ htCode ("Fm.IFV(x," ^ g_math_bold_small_psi ^ ")") ^ ", " ^ htCode ("Ctx.IFV(v,C)") ^ ", " ^ htCode "ClassTerm.IFV(x,k)" ^ ") asserting that a variable occurs free in a formula, context, or class term.")
     ) else if sym = "FFI" then (
         (htStrong ("[Primitive Syntactic Hygiene Predicate] Natural-Language Definition:") ^ " Type-qualified 3-argument predicate " ^ htCode ("Fm.FFI((t:X.Expression),x," ^ g_math_bold_small_phi ^ ")") ^ " (" ^ g_left_double_quotation_mark ^ "Free For Instantiation" ^ g_right_double_quotation_mark ^ ") holding iff no free variable of term expression " ^ htCode "t" ^ " becomes bound when substituted for free occurrences of variable " ^ htCode "x" ^ " in formula " ^ htCode g_math_bold_small_phi ^ ".")
     ) else if sym = "NFV" then (
@@ -1805,7 +1812,7 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     ) else if sym = "Fresh" then (
         (htStrong ("[Primitive Syntactic Hygiene Predicate] Natural-Language Definition:") ^ " Variable freshness predicate asserting that a variable does not occur in a given syntactic expression or context.")
     ) else if sym = g_right_tack then (
-        (htStrong ("[Primitive Metatheoretic Judgment] Natural-Language Definition:") ^ " Formal derivability turnstile " ^ htCode ("(" ^ g_math_sans_serif_italic_cap_w ^ ", " ^ g_greek_cap_gamma ^ " " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")") ^ " asserting that syntactic formula " ^ htCode (g_math_bold_small_phi ^ ":Fm") ^ " is formally derivable in theory " ^ htCode (g_math_sans_serif_italic_cap_w ^ ":Theory") ^ " from hypothesis context " ^ htCode (g_greek_cap_gamma ^ ":Ctx") ^ ".")
+        (htStrong ("[Primitive Metatheoretic Judgment] Natural-Language Definition:") ^ " Formal derivability turnstile " ^ htCode ("(" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")") ^ " asserting that syntactic formula " ^ htCode (g_math_bold_small_phi ^ ":Fm") ^ " is formally derivable in theory " ^ htCode (g_math_script_cap_w ^ ":Theory") ^ " from hypothesis context " ^ htCode ("C" ^ ":Ctx") ^ ".")
     ) else if sym = "Class" then (
         (htStrong ("[Primitive Default Type / Conglomerate] Natural-Language Definition:") ^ " The default object type of all classes (both sets and proper classes); in conglomerate semantics, the constant-true predicate " ^ htCode (g_greek_small_lamda ^ "(C:Class)." ^ g_down_tack) ^ ".")
     ) else if sym = "Bool" then (

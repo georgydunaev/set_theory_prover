@@ -319,16 +319,16 @@ Every set is an element of a universe.
 If K is transitive and every subset of A that is an element of K lies in A, then K is contained in A.
 
 @ rul_soundness_of_full_theory
-If 𝘍 derives that a statement is derivable, then the statement itself may be derived.
+If ℱ derives that a statement is derivable, then the statement itself may be derived.
 
 @ stm_semantic_completeness_of_full_theory
-Everything true in the intended model is provable in 𝘍.
+Everything true in the intended model is provable in ℱ.
 
 @ stm_negation_completeness_of_full_theory
-If 𝘍 does not prove "not φ", then 𝘍 proves φ.
+If ℱ does not prove "not φ", then ℱ proves φ.
 
 @ stm_base_subtheory_of_full
-Everything provable in 𝘛 is provable in 𝘍.
+Everything provable in 𝒯 is provable in ℱ.
 
 @ def_dunaev_ordered_pair
 The ordered pair (A, B) of two classes, built from tagged copies of their elements, so that A and B may be proper classes.
@@ -412,7 +412,7 @@ The power class of K consists of all subsets of K.
 The union of a set is a set.
 
 @ rul_omnis
-If a statement has been derived in a theory, then it may be derived in 𝘍 that the statement is derivable in that theory.
+If a statement has been derived in a theory, then it may be derived in ℱ that the statement is derivable in that theory.
 
 @ def_first_projection
 pr1(L) is the class of all a whose first-coordinate tag lies in L; for a pair (A, B) this is A.
@@ -472,7 +472,7 @@ For every formula, what is provable for all v is provable for any term t substit
 If v is not free in the hypotheses, what is provable for v is provable for all v.
 
 @ axm_meta_conecessitation
-If 𝘍 proves that a statement is provable in 𝘍, then the statement is provable in 𝘍.
+If ℱ proves that a statement is provable in ℱ, then the statement is provable in ℱ.
 
 @ def_at_most_one_binder
 "There is at most one z with φ" means that any two z with φ are equal.
@@ -490,16 +490,16 @@ SubstVar(t, x, v) is t when v is the variable x, and v otherwise: substitution f
 The two defining cases of SubstVar hold.
 
 @ thm_loeb
-Löb's theorem: if 𝘛 proves "if φ is provable then φ", then 𝘛 proves φ.
+Löb's theorem: if 𝒯 proves "if φ is provable then φ", then 𝒯 proves φ.
 
 @ thm_second_incompleteness
-Gödel's second incompleteness theorem: if 𝘛 is consistent, it cannot prove its own consistency.
+Gödel's second incompleteness theorem: if 𝒯 is consistent, it cannot prove its own consistency.
 
 @ axm_global_choice
 If some set has a property, the choice symbol names one such set.
 
 @ rul_in_t
-Start with a proof in 𝘍 of φ from the hypotheses Γ. If that proof meets the side condition, InT gives you φ in 𝘛 from exactly the same hypotheses. For example, a direct proof of ⊤ in 𝘍 passes. Applying Omnis and then Credo to that proof returns the same statement, but InT rejects the longer proof because it uses reflection.
+Start with a proof in ℱ of φ from the hypotheses C. If that proof meets the side condition, InT gives you φ in 𝒯 from exactly the same hypotheses. For example, a direct proof of ⊤ in ℱ passes. Applying Omnis and then Credo to that proof returns the same statement, but InT rejects the longer proof because it uses reflection.
 
 @ def_description_binder
 If exactly one class has a property, the description symbol names it; otherwise it names the empty class.

@@ -620,7 +620,7 @@ fun conecessitation_def_entry_show () = (
     val _ = Truth.Expression.show f
     val _ = print_endl ""
     val _ = print_endl (
-      "If a formula < " ^ s_fau ^ "," ^ s_gamma ^ s_derives ^ sphi ^ "> is derived in " ^ s_fau ^ " from the empty context, then the formula " ^ sphi ^ " is derived in " ^ s_fau ^ " from the context " ^ s_gamma ^ "."
+      "If a formula < " ^ s_fau ^ "," ^ s_context_variable ^ s_derives ^ sphi ^ "> is derived in " ^ s_fau ^ " from the empty context, then the formula " ^ sphi ^ " is derived in " ^ s_fau ^ " from the context " ^ s_context_variable ^ "."
     )
     val _ = (show_types := show_types_saved)
   in

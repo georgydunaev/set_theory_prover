@@ -58,7 +58,7 @@ val vZ = zero_name "Z";
 
 (** Capital Greek letters as variables **)
 
-val vGamma = zero_name s_gamma;
+val vGamma = zero_name s_context_variable;
 
 (** Class Variables **)
 
