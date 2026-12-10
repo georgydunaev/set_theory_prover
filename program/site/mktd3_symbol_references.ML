@@ -337,7 +337,7 @@ struct
                          | NotationFor name => entry (SOME name) end) references
       val judgements = List.mapPartial (fn r => case #role r of
           Judgement => SOME {href = symbolPage (#slug r), title = #title r,
-                             explanation = #explanation r, target = NONE, related = #related r}
+                             explanation = #explanation r, target = (NONE : string option), related = #related r}
         | _ => NONE) references
       val shared = List.mapPartial (fn (slug, _, sys) =>
         if sys = InNeither orelse slug = "mktd3-application.html" then
