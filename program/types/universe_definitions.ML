@@ -4930,6 +4930,39 @@ val universe_eq_canonical_v_inter_on_thm_entry_fm : unit -> Truth.Expression =
 (*       VonNeumannStepG(f) = U_{B in A} Pow(V_B) via powerclass congruence   *)
 (* ========================================================================== *)
 
+(* Selecting all payloads marked with s works for any input class L. *)
+local
+  open GlobVar
+  fun tagged_projection (s, l) = EInject (CHSymClass "pr" [s, l])
+
+  fun coordinate name head tag =
+    KernelDefinitions.new_class_definition {
+      name = name, params = [LVariable_id vL], extra_bound = [],
+      lhs = fn [l] => head l | _ => raise (excErr (name ^ ": params")),
+      rhs = fn [l] => (fn [] => tagged_projection (tag, l)
+                         | _ => raise (excErr (name ^ ": bound")))
+             | _ => raise (excErr (name ^ ": params"))
+    }
+in
+  val def_tagged_projection_cert =
+    KernelDefinitions.new_class_definition {
+      name = "def_tagged_projection",
+      params = [LVariable_id vs, LVariable_id vL], extra_bound = [LVariable_id vx],
+      lhs = fn [s, l] => tagged_projection (s, l)
+             | _ => raise (excErr "def_tagged_projection: params"),
+      rhs = fn [s, l] => (fn [LVariable_id x] =>
+               EInject (HC (CpKappa (ClassBound x (In (tagged_element (EVar x, s)) l))))
+               | _ => raise (excErr "def_tagged_projection: bound"))
+             | _ => raise (excErr "def_tagged_projection: params")
+    };
+  val def_pr1_cert = coordinate "def_first_projection" CPr1 (set_numeral 1);
+  val def_pr2_cert = coordinate "def_second_projection" CPr2 (set_numeral 2);
+end;
+
+fun tagged_projection_def_entry_fm () = KernelDefinitions.def_formula def_tagged_projection_cert;
+fun first_projection_def_entry_fm () = KernelDefinitions.def_formula def_pr1_cert;
+fun second_projection_def_entry_fm () = KernelDefinitions.def_formula def_pr2_cert;
+
 fun eRestrict (F_t: Class.Expression, A_t: Class.Expression) : Class.Expression =
   EInject (HC (CpSymbol (
     "Restrict",
@@ -9115,20 +9148,19 @@ val (
      th_On_proper,
      th_V_proper)
   end;
-(* Present the two projection laws with the same payload as the projections. *)
 local
-  open GlobVar
-  fun tagged_projection name variable index proof =
+  open GlobVar SeqKitBase
+  val a = EVar vA and b = EVar vB
+  fun projection_law name projection component construction =
     let
-      val tagged = tagged_element (EVar variable, set_numeral index)
-      val payload = SeqKitBase.unf def_tagged_element_cert [EVar variable, set_numeral index]
-      val expanded = #2 (SeqKitBase.dest_eq (SeqKitBase.concl payload))
-      val numbered = EqSubst.fold_terms numeral_tags proof
-    in Thm.name_theorem name
-         (EqSubst.fold_terms (fn t => if t = expanded then SOME tagged else NONE) numbered) end
+      val target = Eq (projection (COPair (a, b))) component
+      val instance = allE (EqSubst.fold_terms numeral_tags construction) [a, b]
+    in Thm.name_theorem name (allI vA (allI vB (EqSubst.restate target instance))) end
 in
-  val thm_dunaev_first_projection = tagged_projection "thm_dunaev_first_projection" va 1 thm_3_77_dunaev_pr1_sub
-  val thm_dunaev_second_projection = tagged_projection "thm_dunaev_second_projection" vb 2 thm_3_78_dunaev_pr2_sub
+  val thm_dunaev_first_projection = projection_law "thm_dunaev_first_projection"
+    CPr1 a thm_3_77_dunaev_pr1_sub
+  val thm_dunaev_second_projection = projection_law "thm_dunaev_second_projection"
+    CPr2 b thm_3_78_dunaev_pr2_sub
 end;
 fun dunaev_pr1_def_entry_fm () = thm_to_entry_fm thm_dunaev_first_projection ();
 fun dunaev_pr2_def_entry_fm () = thm_to_entry_fm thm_dunaev_second_projection ();

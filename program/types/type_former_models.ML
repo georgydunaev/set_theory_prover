@@ -13,10 +13,8 @@
   index entry formula at load time.
 
   Definitions (all conservative, KernelDefinitions; no axiom, no allowlist entry):
-    pr1(L)   = { a | {{{{a}}}, {0}}    in L }   first projection of a Dunaev pair (thm_dunaev_first_projection form)
-    pr2(L)   = { b | {{{{b}}}, {0,{0}}} in L }  second projection (thm_dunaev_second_projection form)
-               [WHY] the symbols pr1/pr2 were used (def_domain_restriction Restrict) but had no definition;
-               this gives them the meaning the display and thm_dunaev_first_projection/3.78 already describe.
+    pr1(L) and pr2(L) select the payloads with the corresponding coordinate tag in L
+    (def_tagged_projection, def_first_projection, def_second_projection).
     Sigma(B) = { s | exists a b. s = (a, b) /\ a in Dom(B) /\ b in B(a) }
     Pi(B)    = { f | f function /\ Dom(f) = Dom(B) /\ every element of f is a pair
                      /\ forall x. x in Dom(B) -> f(x) in B(x) }
@@ -55,30 +53,6 @@ local
   val opair_inj_l = EqSubst.freshen thm_dunaev_opair_injective
   val pair_set_l = EqSubst.freshen thm_dunaev_pair_set
 in
-
-  (* ================= projections ================= *)
-  val def_pr1_cert : KernelDefinitions.def_cert =
-    KernelDefinitions.new_class_definition {
-      name = "def_first_projection",
-      params = [LVariable_id vL],
-      extra_bound = [LVariable_id va],
-      lhs = fn [L] => CPr1 L | _ => err "def_first_projection: arity",
-      rhs = fn [L] => (fn [LVariable_id a] => kap a (In (tagged_element (EVar a, set_numeral 1)) L)
-                        | _ => err "def_first_projection: bound")
-             | _ => err "def_first_projection: params"
-    }
-  val def_pr2_cert : KernelDefinitions.def_cert =
-    KernelDefinitions.new_class_definition {
-      name = "def_second_projection",
-      params = [LVariable_id vL],
-      extra_bound = [LVariable_id vb],
-      lhs = fn [L] => CPr2 L | _ => err "def_second_projection: arity",
-      rhs = fn [L] => (fn [LVariable_id b] => kap b (In (tagged_element (EVar b, set_numeral 2)) L)
-                        | _ => err "def_second_projection: bound")
-             | _ => err "def_second_projection: params"
-    }
-  (* [WHY] the definitions say set1 / set2; proofs unfold them to {0} / {0, {0}} (types/numerals.ML) *)
-  val _ = List.app EqSubst.expand_on_unfold [def_pr1_cert, def_pr2_cert]
 
   (* MKTD1 families include PureGraph as an explicit conjunct. *)
   fun pureGraphP t = EInject (HP (TpSymbol ("PureGraph", false, [EInject (HLO (VClass t))])))
@@ -264,9 +238,8 @@ in
     let
       val A = EVar vA
       val B = EVar vB
-      val p = pr (A, B)
-      val e1 = eqTrans (unf def_pr1_cert [p]) (allE thm_3_77_dunaev_pr1_sub [A, B])
-      val e2 = eqTrans (unf def_pr2_cert [p]) (allE thm_3_78_dunaev_pr2_sub [A, B])
+      val e1 = allE thm_dunaev_first_projection [A, B]
+      val e2 = allE thm_dunaev_second_projection [A, B]
     in
       allI vA (allI vB (andI e1 e2))
     end
@@ -1470,8 +1443,6 @@ val _ = print "TypeFormerModels: all blocks checked.\n";
 
 (* Entry formulas (types/entries.ML).  Definitions: the certificate's own formula.  Theorems: the
    statement read off the kernel theorem, so the index shows exactly what was proved. *)
-fun first_projection_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_pr1_cert;
-fun second_projection_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_pr2_cert;
 val projections_of_pair_thm_entry_fm = thm_to_entry_fm thm_projections_of_pair;
 fun dependent_sum_def_entry_fm () = KernelDefinitions.def_formula TypeFormerModels.def_sigma_cert;
 val dependent_sum_pairs_thm_entry_fm = thm_to_entry_fm thm_sigma_pair;
