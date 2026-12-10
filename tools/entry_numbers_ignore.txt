@@ -8,7 +8,7 @@ set_theory_prover/AstraTasks/*                     # task records and reports
 */docs/REMOVED_DOCUMENTS.md                        # list of removed documents
 set_theory_prover/docs/QUARANTINED_CLAIMS.md       # quotes wrong claims as they were made
 set_theory_prover/docs/PLAN_*                      # dated plans of finished work
-set_theory_prover/chatgpt_ideas.txt                # an external text, kept as received
+set_theory_prover/external/chatgpt_ideas.txt       # an external text, kept as received
 set_theory_prover/tests/soundness_report_*         # dated bug reproductions
 
 # Other numberings that look like entry numbers.
@@ -25,8 +25,8 @@ obeliskproofassistant.github.io/glossary/full.html   # generated (glossary of al
 obeliskproofassistant.github.io/decisions/full.html  # generated (decisions of all systems)
 *_REPORT.txt
 *_FOOTPRINT.txt
-set_theory_prover/Nemotron_opinion.txt             # dated external handoff records earlier numbering
-set_theory_prover/books/*                          # externally authored books with their own section numbers
+set_theory_prover/external/Nemotron_opinion.txt    # dated external handoff records earlier numbering
+set_theory_prover/external/books/*                 # externally authored books with their own section numbers
 
 # This tool and its tests (their examples are not references).
 set_theory_prover/tools/entry_numbers.py

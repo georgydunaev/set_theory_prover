@@ -247,3 +247,5 @@ theorems of `examples/cognitive_synthesis_theorems.nbg` that used them were remo
 - `program/types/entries.ML.prev`, `foundations.ML.prev`, `typetheory.ML.prev` (2026-12-04, #8185):
   untracked copies from 2026-11-06, byte-identical to committed versions (4ec8345, c73ab31); no
   process read them.
+- `program/explanation1.txt` (2026-12-10): notes on set-theoretic modelling from March 2024,
+  read by nothing; FACTBOOK.md defines the entities.
