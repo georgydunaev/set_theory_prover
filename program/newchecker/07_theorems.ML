@@ -623,7 +623,7 @@ struct
      | PSizeLimAx_prf _ => NONE
      | PPairSetAx_prf _ => NONE
      | PEpsChoiceAx_prf _ => NONE
-     | PEpsClassAx_prf _ => NONE
+     | PEpsClassAx_prf _ => SOME "Class epsilon"
      | PCardLessOrderAx_prf _ => SOME "Cardinal order axiom"
      | PIffFwd_prf _ => NONE
      | PIffBwd_prf _ => NONE

@@ -5896,6 +5896,7 @@ struct
     ("OmegaSetAx", "axm_omega_set"),
     ("TarskiAx", "axm_tarski_universes"),
     ("EpsChoiceAx", "axm_global_choice"),
+    ("EpsClassAx", "none: extension 'Class epsilon'"),
     ("LeftInSoundAx", "logic: the identity type Id and its transport"),
     ("RightInSoundAx", "logic: the identity type Id and its transport"),
     ("SizeLimAx", ("none: " ^ nameMKTD3 ^ " does not postulate limitation of size; no " ^ nameMKTD3 ^ " theorem needs it")),
