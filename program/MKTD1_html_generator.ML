@@ -3595,8 +3595,8 @@ fun write_outline () : int =
        RoleSort); the non-logical primitives are membership and class comprehension, every other
        symbol is defined (FACTBOOK section 3, "Predefined symbols"). *)
     (* [WHY] Operator 2026-12-09: a symbol is declared with its type at the metalevel
-       ("Symb In : Class × Class → Fm"); its notation is a separate command after the
-       declaration ("Notation In   x ∈ y"); an explanation is a comment, starting with "#"
+       ("Symb In : Class x Class -> Fm", with the glyphs of libs/notation.ML); its notation is a separate command after the
+       declaration ("Notation In   x in y", with the membership glyph); an explanation is a comment, starting with "#"
        (outline_comment in html_common.ML). *)
     fun declaration_shown kind shown (name, slug, metaType, notation, gloss) =
       let val typed = if metaType = "" then "" else " : " ^ metaType
