@@ -4793,7 +4793,7 @@ val thm_step3_u_sub_v_kappa = EqSubst.fold_with fold_maps_into thm_step3_u_sub_v
 val thm_step2_v_kappa_sub_u = EqSubst.fold_with fold_maps_into thm_step2_v_kappa_sub_u;
 val thm_universe_eq_canonical_v_inter_on = Thm.name_theorem "thm_universe_eq_von_neumann_stage_inter_on" thm_universe_eq_canonical_v_inter_on;  (* #8220: cited by name *)
 val thm_step3_u_sub_v_kappa = Thm.name_theorem "thm_universe_sub_von_neumann_stage" thm_step3_u_sub_v_kappa;  (* #8220: cited by name *)
-val thm_step1a_union_closed_from_indexed_union = Thm.name_theorem "lem_union_closed_from_identity_witness" thm_step1a_union_closed_from_indexed_union;  (* #8220: cited by name *)
+val thm_step1a_union_closed_from_indexed_union = DefGen.verify "lem_union_closed_from_identity_witness" thm_step1a_union_closed_from_indexed_union;  (* #8220: cited by name *)
 val thm_step2_v_kappa_sub_u = Thm.name_theorem "thm_von_neumann_stage_sub_universe" thm_step2_v_kappa_sub_u;  (* #8220: cited by name *)
 
 val all_universe_v_kappa_theorems : (string * Thm) list = [
@@ -4834,7 +4834,7 @@ val all_universe_v_kappa_theorems : (string * Thm) list = [
   ("thm_in_power_iff", thm_in_power_iff),
   ("thm_in_unary_union_iff", thm_in_unary_union_iff),
   ("thm_step1a_id_image_eq", thm_step1a_id_image_eq),
-  ("thm_step1a_union_closed_from_indexed_union", thm_step1a_union_closed_from_indexed_union),
+  ("lem_union_closed_from_identity_witness", thm_step1a_union_closed_from_indexed_union),
   ("thm_step0_trivial_empty_u", thm_step0_trivial_empty_u),
   ("thm_step2_v_0_in_u", thm_step2_v_0_in_u),
   ("thm_step2_v_succ_in_u", thm_step2_v_succ_in_u),
