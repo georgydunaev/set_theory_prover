@@ -483,10 +483,10 @@ val shared_utf8_operators : (string * string * string * string) list = [
   (g_rightwards_arrow_from_bar,      "symbols/expression-sort.html", "AST constructor display / surface notation projection |-> (dStr)", "\\mapsto"),
   (g_ring_operator,      "symbols/func-arrow.html", "Meta-level constructor composition (o)", "\\circ"),
   ((g_there_exists ^ "!"),     "symbols/exists-uniq-binder.html", "Exists and unique quantifier binder", "\\exists!"),
-  (g_math_sans_serif_italic_cap_t,  "symbols/theory-tau.html", "Recursively Enumerable Base Class Theory T", "\\mathcal{T}"),
-  (g_math_sans_serif_italic_cap_f,  "symbols/theory-fau.html", "Non-r.e. Theory F of the Intended Model", "\\mathcal{F}"),
-  (g_math_sans_serif_italic_cap_e,  "symbols/theory-eau.html", "Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
-  (g_math_sans_serif_italic_cap_w,  "symbols/theory-wau.html", "Schematic Formal Theory Variable W (W : Theory)", "\\mathcal{W}"),
+  (g_math_script_cap_t,  "symbols/theory-tau.html", "Recursively Enumerable Base Class Theory T", "\\mathcal{T}"),
+  (g_script_cap_f,  "symbols/theory-fau.html", "Non-r.e. Theory F of the Intended Model", "\\mathcal{F}"),
+  (g_script_cap_e,  "symbols/theory-eau.html", "Unspecified Elementary Metatheory E in {I\\Sigma_1, PA, T, NBG, MK}", "\\mathcal{E}"),
+  (g_math_script_cap_w,  "symbols/theory-wau.html", "Schematic Formal Theory Variable W (W : Theory)", "\\mathcal{W}"),
   (g_math_script_cap_v,  "symbols/universal-class-const.html", "Universal class of all sets V", "\\mathcal{V}"),
   (g_math_script_cap_p,  "symbols/power-op.html", "Powerclass / Exponent unary functional symbol", "\\mathcal{P}"),
   (g_math_bold_small_alpha,  "symbols/formula-metavariables.html", ("Formula variable alpha (" ^ g_math_bold_small_alpha ^ " : Fm)"), "\\boldsymbol{\\alpha}"),
@@ -544,7 +544,6 @@ val shared_utf8_operators : (string * string * string * string) list = [
   (g_precedes_or_equal_to,      "symbols/card-leq-pred.html", "Less than or equal in cardinality predicate symbol", "\\preccurlyeq"),
   (g_precedes,      "symbols/card-lt-pred.html", "Strictly less in cardinality predicate symbol", "\\prec"),
   (g_identical_to,      "symbols/definitional-eq.html", "Definitional / syntactic identity symbol", "\\equiv"),
-  (g_greek_cap_gamma,          "symbols/formula-metavariables.html", ("Context variable Gamma (" ^ g_greek_cap_gamma ^ " : Ctx)"), "\\Gamma"),
   (g_greek_cap_sigma,          "symbols/sigma-binder.html", "Dependent sum binder / type constructor (Sigma)", "\\Sigma"),
   (g_greek_cap_pi,          "symbols/pi-binder.html", "Dependent product binder / type constructor (Pi)", "\\Pi"),
   (g_greek_small_lamda,          "symbols/lambda-binder.html", "Lambda abstraction binder", "\\lambda"),
@@ -857,8 +856,10 @@ fun outline_tree {spec : outline_spec_line list,
     val unplaced = List.filter (fn r => not (isPlaced (#name r))) items
     fun isType r = outline_kind_rank (#kind (r : outline_row)) = 0
     val unplacedTypes = List.filter isType unplaced
+    fun isVariable (row : outline_row) = List.exists (fn kind => kind = #kind row) ["Var", "Metavar", "Param"]
+    val variables = List.filter isVariable unplaced
     val unplacedConstants = List.filter (fn r => #kind r = symbolWord) unplaced
-    val unplacedOthers = List.filter (fn r => not (isType r) andalso #kind r <> symbolWord) unplaced
+    val unplacedOthers = List.filter (fn r => not (isType r orelse isVariable r) andalso #kind r <> symbolWord) unplaced
     val orphanLemmas = List.filter (fn r =>
       case ownerOf (#name r) of SOME e => not (isPlaced e) | NONE => true) lemmas
     fun extraName l = case extra l of SOME n => n | NONE => "Other lemmas"
@@ -872,7 +873,7 @@ fun outline_tree {spec : outline_spec_line list,
     fun leading (title, rs) = if List.null rs then [] else [section (title, true, NONE, List.map item rs)]
     val unsorted = if List.null unplacedOthers then []
                    else [section ("Not yet sorted", true, NONE, List.map item unplacedOthers)]
-  in leading ("Types", unplacedTypes) @ leading ("Constants", unplacedConstants) @
+  in leading ("Types", unplacedTypes) @ leading ("Variables and parameters", variables) @ leading ("Constants", unplacedConstants) @
      tree @ unsorted @ extraSections end;
 
 fun outline_count (OlSection {children, ...}) = List.foldl (fn (c, n) => n + outline_count c) 0 children

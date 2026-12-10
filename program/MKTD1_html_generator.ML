@@ -635,7 +635,9 @@ fun square_kind_meta SquareStoredType =
 (* Uses shared strip_html_tags from html_common.ML (HtmlCommon.strip_html_tags) *)
 
 fun infer_variable_sort (plain: string) (w: string) : string =
-  if w = g_math_bold_small_alpha orelse w = g_math_bold_small_beta orelse w = g_math_bold_small_gamma orelse
+  if String.isSubstring ("(" ^ w ^ ":Ctx") plain then "context variable"
+  else if String.isSubstring ("(" ^ w ^ ":Class)") plain then "class variable"
+  else if w = g_math_bold_small_alpha orelse w = g_math_bold_small_beta orelse w = g_math_bold_small_gamma orelse
      w = g_math_bold_small_phi orelse w = g_math_bold_small_psi orelse w = g_math_bold_small_chi orelse
      String.isSubstring ("(" ^ w ^ ":Fm)") plain then
     "formula variable"
@@ -659,10 +661,7 @@ fun infer_variable_sort (plain: string) (w: string) : string =
     "branch term variable"
   else if w = "t" orelse String.isSubstring ("(" ^ w ^ ":eval(") plain then
     "term expression variable"
-  else if w = "G" orelse w = g_greek_cap_gamma orelse
-          String.isSubstring ("(" ^ w ^ ":Ctx") plain then
-    "context variable"
-  else if w = g_math_sans_serif_italic_cap_w orelse String.isSubstring ("(" ^ w ^ ":Theory)") plain then
+  else if w = g_math_script_cap_w orelse String.isSubstring ("(" ^ w ^ ":Theory)") plain then
     "theory variable"
   else if String.isSubstring ("(" ^ w ^ ":Bool)") plain then
     "boolean variable"
@@ -1561,10 +1560,16 @@ val sec4_range_html = sec_first_num 4 ^ "&ndash;" ^ sec_last_num (4, sec4_count)
 val sec5_range_html = sec_first_num 5 ^ "&ndash;" ^ sec_last_num (5, sec5_count);
 val full_range_html = sec_first_num 1 ^ "&ndash;" ^ sec_last_num (5, sec5_count);
 
-fun sort_to_status (s: Entry_Sort) : string =
+(* Binder certificates take a formula body as a schematic argument. The indexed
+   presentation has the suffix _binder; the certificate uses its shorter name. *)
+fun binder_schema_entry name =
+  String.isSuffix "_binder" name andalso KernelDefinitions.is_binder_definition
+    (String.substring (name, 0, size name - size "_binder"));
+
+fun sort_to_status name (s: Entry_Sort) : string =
   case s of
       YAxm => "Axiom"
-    | YDef => "Definition"
+    | YDef => if binder_schema_entry name then "Definition Schema" else "Definition"
     | YThm => "Theorem"
     | YRul => "Inference Rule"
     | YEmp => "Statement";
@@ -1841,7 +1846,7 @@ fun build_section_entries_with_ast (sec_num: int, named_fns: (string * (unit -> 
             val title = #field_title e
             val clean_t = clean_plain_text title
             val yty = #field_yty e
-            val status = sort_to_status yty
+            val status = sort_to_status ename yty
             val proof_st = sort_to_proof_for_entry (ename, title, yty)
             val (fm_str, judg_str, sc_rul, ast_str) = extract_formula_judgements_side_and_ast (clean_t, #field_data e)
             val _ = entry_occurrences := (ename, capture_entry clean_t (#field_data e)) :: !entry_occurrences
@@ -3182,7 +3187,8 @@ fun render_decisions_page () =
 fun outline_kind (status: string) : string =
   let val s = clean_plain_text status
   in
-    if String.isPrefix "Definition" s then "Def"
+    if s = "Definition Schema" then "Def Schema"
+    else if String.isPrefix "Definition" s then "Def"
     else if String.isPrefix "Axiom" s then "Axm"
     else if String.isPrefix "Theorem" s then "Thm"
     else if String.isPrefix "Inference Rule" s then "Rul"
@@ -3267,7 +3273,7 @@ fun outline_html_rows (rows) : string =
     let
       val numHtml = htSpanA [htAttr "class" "ol-num"] (outline_pad 7 num)
     in
-      numHtml ^ htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline_pad 4 kind) ^
+      numHtml ^ htSpanA [htAttr "class" ("ol-kind ol-" ^ hd (String.tokens Char.isSpace kind))] (outline_pad 4 kind) ^
       htAA [htAttr "class" "ol-name", htAttr "href" (if kind = "Lem" then lemma_statement_page name else entry_proof_page name)] (html_escape name) ^
       (case outline_evidence (num, kind) of
           "" => ""
@@ -3401,9 +3407,9 @@ fun write_outline () : int =
                       val n = Int.toString (!context_count)
                       val _ = HashArray.update (context_numbers, c, n)
                       val _ = contexts := htElemA "li" [htAttr "id" ("ctx-" ^ n)]
-                                (htCode (s_gamma ^ htSub n) ^ htPre (html_escape c)) :: !contexts
+                                (htCode (s_context_variable ^ htSub n) ^ htPre (html_escape c)) :: !contexts
                   in n end
-          in htAA [htAttr "href" ("#ctx-" ^ n)] (s_gamma ^ htSub n) end
+          in htAA [htAttr "href" ("#ctx-" ^ n)] (s_context_variable ^ htSub n) end
         (* the key of a sequent (page independent) and its line as HTML *)
         fun render st =
           case sequent_parts st of
@@ -3498,8 +3504,8 @@ fun write_outline () : int =
           htP (htStrong "Assumes unchecked postulates" ^ " &mdash; " ^
                String.concatWith ", " (List.map (htCode o html_escape) assumptions) ^ ".")
         val context_list = if null (!contexts) then "" else
-          htP (htStrong "Contexts" ^ " &mdash; a line " ^ htCode ("(&hellip;, " ^ s_gamma ^ htSub "n" ^ html_escape s_derives ^ "&hellip;)") ^
-               " has the context " ^ s_gamma ^ htSub "n" ^ " listed here.") ^
+          htP (htStrong "Contexts" ^ " &mdash; a line " ^ htCode ("(&hellip;, " ^ s_context_variable ^ htSub "n" ^ html_escape s_derives ^ "&hellip;)") ^
+               " has the context " ^ s_context_variable ^ htSub "n" ^ " listed here.") ^
           htUl (String.concat (List.rev (!contexts)))
         (* [WHY] a citation of this result links to #conclusion (its last step);
            tools/render_proof_constructors.py reads it the same way *)
@@ -3639,10 +3645,12 @@ fun write_outline () : int =
     val lemmaItems = List.map one lemRows
     (* The occurrence printer gives each defined head its kernel registration key.
        Map the notation-page spelling of the same head back to that definition. *)
-    val aliases = List.mapPartial (fn (key,name) =>
-      if List.exists (fn r => #name r = name) statements
-      then SOME (reference_page key, name) else NONE) symbol_definitions @
-      List.mapPartial (fn r => if #kind r = "Def" then SOME ("definitions/" ^ #name r ^ ".html", #name r)
+    fun definingRow (key,name) =
+      let val entry = if KernelDefinitions.is_binder_definition name then name ^ "_binder" else name
+      in if List.exists (fn r => #name r = entry) statements then SOME (reference_page key, entry)
+         else NONE end
+    val aliases = List.mapPartial definingRow symbol_definitions @
+      List.mapPartial (fn r => if String.isPrefix "Def" (#kind r) then SOME ("definitions/" ^ #name r ^ ".html", #name r)
                                else NONE) statements @
       [("symbols/class-if-then-else.html", "def_class_conditional")]
     val paths = HashArray.hash 256 : bool HashArray.hash
@@ -3651,10 +3659,15 @@ fun write_outline () : int =
     fun syntax (slug, glyph, _, gloss, _, signatureText, _, _, _, _) =
       let val href = "symbols/" ^ slug
           val name = OS.Path.base slug
+          val kind = case slug of
+              "formula-metavariables.html" => "Metavar"
+            | "variables.html" => "Var"
+            | "theory-wau.html" => "Param"
+            | _ => symbolWord
       in if Option.isSome (HashArray.sub (paths, href)) andalso
             not (List.exists (fn (path,_) => path = href) aliases) andalso
             not (List.exists (fn r => outline_name_href r = href) (types @ constants))
-         then SOME (declaration symbolWord (name, slug, clean_plain_text signatureText, clean_plain_text glyph, gloss))
+         then SOME (declaration kind (name, slug, clean_plain_text signatureText, clean_plain_text glyph, gloss))
          else NONE end
     val entryItems = types @ constants @ List.mapPartial syntax personal_symbol_pages @ statements
     fun owner l =
@@ -3694,7 +3707,7 @@ fun write_outline () : int =
       "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^
       "# Source: set_theory_prover/program/types/entries.ML and the library lemmas (DefGen.verify)\n" ^
       "# Generator: set_theory_prover/program/MKTD1_html_generator.ML (write_outline)\n" ^
-      "# Columns: number, kind (Sort Symb Notation Def Axm Thm Lem Rul Stm; Schema marks a family; # starts a comment), name; statement; side condition.\n" ^
+      "# Columns: number, kind (Sort Var Metavar Param Symb Notation Def Axm Thm Lem Rul Stm; Schema marks a family; # starts a comment), name; statement; side condition.\n" ^
       "# Sections: set_theory_prover/program/outlines/mktd1_sections.txt\n" ^
       outline_tree_text tree
     val page =

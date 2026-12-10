@@ -16,8 +16,10 @@ entry_name                    places an entry or a constant
 Layout (operator 2026-12-08):
 - everything is expanded by default except the lemma groups, which are not needed on their own:
   "Lemmas proved for it" under a theorem, "Congruence rules", "Other lemmas";
-- the outline starts with the sections "Types" and "Constants": every type declaration and
-  constant the spec does not place (MKTD3: the kernel type formers Type, Pi, Sigma, Id, Sum,
+- the outline starts with type declarations and constants. In MKTD1 the intervening "Variables and parameters"
+  section distinguishes variables (Var), formula metavariables (Metavar), and the schematic
+  theory parameter (Param). These sections include type declarations and constants the spec
+  does not place (MKTD3: the kernel type formers Type, Pi, Sigma, Id, Sum,
   List, Tree, W come first, from `kernelFormers` in `mktd3_symbol_references.ML`;
   kernel declarations whose type is a sort or a type family (`ListW : Type_0 -> Type_0`) are Typ,
   the other constants Symb; MKTD1: the sorts (kind Sort; a family of sorts such as Expression is
@@ -53,3 +55,6 @@ The readers see consecutive positions in the final outline, including declaratio
 Use stable names in references. A formula occurrence links to the declaring or defining row.
 A row name opens its standalone page. MKTD1 definitions are grouped by subject before the axioms
 and theorems that cite them. Keep each defining formula after its prerequisites.
+
+MKTD1 uses Def Schema for registered binder definitions parameterized by a formula body.
+The schema can be presented by a single formula quantifying over formula syntax.

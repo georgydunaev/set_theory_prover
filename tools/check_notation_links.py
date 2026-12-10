@@ -150,6 +150,14 @@ def check(root, inventory):
             outline = Outline(source)
             assert outline.numbers == list(range(1, len(outline.numbers) + 1)), path
         if path.name == "outline.html" and path.parent.name == "MKTD1":
+            plain = (root / "MKTD1_outline.txt").read_text()
+            for name, kind in (("Term", "Sort"), ("Expression", "Sort Schema"),
+                               ("formula-metavariables", "Metavar"), ("variables", "Var"),
+                               ("theory-wau", "Param")):
+                assert re.search(rf"^\d+ +{kind} +{name}(?: |$)", plain, re.M), (name, kind)
+            for name in ("def_at_most_one_binder", "def_exists_unique_binder", "def_description_binder"):
+                assert rows[name]["kind"] == "Definition Schema", name
+                assert re.search(rf"^\d+ +Def Schema +{name}$", plain, re.M), name
             assert ["#def_pure_graph", "PureGraph"] in page.links
             assert ["#def_value_at_arg", "("] in page.links
         if path.name == "outline.html" and path.parent.name in ("MKTD2", "MKTD3"):
