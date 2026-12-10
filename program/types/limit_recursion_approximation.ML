@@ -151,7 +151,7 @@ local
   val limCtx = [earlier,limit,In L on]
   val inL = hyp (In x L :: limCtx) (In x L)
   val limitFacts = fwd limitRule (hyp limCtx limit)
-  val successor = use (allE (andE2 (andE2 limitFacts)) [x]) inL
+  val successor = use (allE (andE2 limitFacts) [x]) inL
   val limCover = allI i (impI (use (allE (hyp limCtx earlier) [succ x]) successor))
   val limitProof = use (use (allE glue [G,L]) (hyp limCtx (In L on))) limCover
 
@@ -351,13 +351,10 @@ val thm_transfinite_recursion =
 local
   open GlobVar ThmWithPrf SeqKit
   val inductive = fwd (unf def_inductive_class_cert [om]) thm_3_59_omega_inductive
-  val gl = [Eq om emp]
-  val impossible = rw (hyp gl (hd gl)) (In emp emp) (lift gl (andE1 inductive))
-  val nonempty = negI (negE (lift gl (allE thm_not_in_emptyset [emp])) impossible)
   val sz = EVar vB
   val closed = allI vB (impI (use (allE (andE2 inductive) [sz]) (hyp [In sz om] (In sz om))))
   val limit = bwd (unf def_limit_ord_cert [om])
-    (andI thm_3_62_omega_ordinal (andI nonempty closed))
+    (andI thm_3_62_omega_ordinal closed)
   val instance = use (use (allE thm_limit_recursion_approximation [EVar vG,om])
                            thm_3_63_omega_in_on) limit
   val (premise, result) = dest_impl (concl instance)

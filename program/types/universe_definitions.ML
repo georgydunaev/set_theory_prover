@@ -1327,43 +1327,32 @@ fun set2_def_entry_fm () = KernelDefinitions.def_formula def_set2_cert;
 fun successor_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_successor_cert;
 
-(* 8.2 def_limit_ordinal (with backward-compatible alias "def_limit_ord"):
-   forall (A:Class), LimitOrd(A) <->
-     ((A ordinal) /\ (~(A = emptyset) /\ forall (B:Class), ((B in A) -> (Succ(B) in A)))) *)
+(* Limit ordinal classes include the empty ordinal. Normality and the hierarchy's
+   nonzero limit clause keep their explicit nonemptiness condition. *)
 val def_limit_ord_cert : KernelDefinitions.def_cert =
-  let
-    open GlobVar
-  in
+  let open GlobVar in
     KernelDefinitions.new_pred_definition {
-      name = "def_limit_ordinal",
-      params = [LVariable_id vA],
-      extra_bound = [LVariable_id vB],
-      lhs = fn [A] => EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass A))])))
-             | _ => raise (excErr "def_limit_ordinal: arity mismatch"),
-      rhs = fn [A] => (fn [LVariable_id B] =>
-        let
-          val fm_ord_A = EInject (HPOrd A)
-          val fm_nonempty = EInject (HP (TpNeg (EInject (HPEq (A, eEmptySet)))))
-          val succ_B = ord_succ_of (EVar B)
-          val fm_succ_closed =
-            Fora (TyVariable_id (B, TClass))
-              (EInject (HP (TpImpl (
-                EInject (HP (TpIn (EVar B, A))),
-                EInject (HP (TpIn (succ_B, A)))
-              ))))
-        in
-          EInject (HP (TpAnd (fm_ord_A, EInject (HP (TpAnd (fm_nonempty, fm_succ_closed))))))
-        end
-       | _ => raise (excErr "def_limit_ordinal: extra_bound mismatch"))
-       | _ => raise (excErr "def_limit_ordinal: params mismatch")
+      name = "def_limit_ordinal", params = [LVariable_id vA], extra_bound = [LVariable_id vB],
+      lhs = fn [a] => EInject (HPLimitOrd a) | _ => raise (excErr "LimitOrd arity"),
+      rhs = fn [a] => (fn [LVariable_id b] =>
+        And (EInject (HPOrd a)) (Fora (TyVariable_id (b,TClass))
+          (Impl (In (EVar b) a) (In (ord_succ_of (EVar b)) a)))
+        | _ => raise (excErr "LimitOrd binder")) | _ => raise (excErr "LimitOrd argument")
     }
   end;
 val _ = EqSubst.expand_on_unfold def_limit_ord_cert;
 
-val _ = KernelDefinitions.register_alias "def_limit_ord" def_limit_ord_cert;
-
-fun limit_ord_def_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_limit_ord_cert;
+val def_nonempty_limit_ord_cert : KernelDefinitions.def_cert =
+  let open GlobVar in
+    KernelDefinitions.new_pred_definition {
+      name = "def_nonempty_limit_ordinal_class", params = [LVariable_id vA], extra_bound = [],
+      lhs = fn [a] => EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [EInject (HLO (VClass a))])))
+             | _ => raise (excErr "NonemptyLimitOrd arity"),
+      rhs = fn [a] => (fn [] => And (FLimitOrd a) (Neg (Eq a eEmptySet))
+                        | _ => raise (excErr "NonemptyLimitOrd binders"))
+             | _ => raise (excErr "NonemptyLimitOrd argument")
+    }
+  end;
 
 val def_normal_ord_func_cert : KernelDefinitions.def_cert =
   let
@@ -1398,7 +1387,7 @@ val def_normal_ord_func_cert : KernelDefinitions.def_cert =
                   EInject (HP (TpIn (val_F (EVar A), val_F (EVar B))))
                 )))))
           val fm_limit_X =
-            EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass (EVar X)))])))
+            EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [EInject (HLO (VClass (EVar X)))])))
           val sup_F_X =
             EInject (CHUnion (EInject (CHImage (F, EVar X))))
           val fm_cont =
@@ -1506,7 +1495,7 @@ val (
     open GlobVar
     val _ = mute ()
     val th_succ = Thm.KernelDef def_successor_cert [LVariable_id va]
-    val th_lim = EqSubst.expanded_cached def_limit_ord_cert [LVariable_id vA, LVariable_id vB]
+    val th_lim = Thm.KernelDef def_nonempty_limit_ord_cert [LVariable_id vA]
     val th_norm = Thm.KernelDef def_normal_ord_func_cert [LVariable_id vF, LVariable_id vA, LVariable_id vB, LVariable_id vX]
     val th_fp = Thm.KernelDef def_ord_fixed_point_cert [LVariable_id vF, LVariable_id vA]
     val th_veblen = Thm.KernelDef def_veblen_fixed_point_prop_cert [LVariable_id vF, LVariable_id vB, LVariable_id vA]
@@ -1571,7 +1560,7 @@ val def_ord_add_laws_cert : KernelDefinitions.def_cert =
           val fm_ord_A = EInject (HPOrd eA)
           val fm_ord_B = EInject (HPOrd eB)
           val fm_ord_X = EInject (HPOrd eX)
-          val fm_lim_X = EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass eX))])))
+          val fm_lim_X = EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [EInject (HLO (VClass eX))])))
 
           val law1_base =
             Fora (TyVariable_id (A, TClass))
@@ -1682,7 +1671,7 @@ val def_ord_mul_laws_cert : KernelDefinitions.def_cert =
           val fm_ord_A = EInject (HPOrd eA)
           val fm_ord_B = EInject (HPOrd eB)
           val fm_ord_X = EInject (HPOrd eX)
-          val fm_lim_X = EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass eX))])))
+          val fm_lim_X = EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [EInject (HLO (VClass eX))])))
 
           val law1_base =
             Fora (TyVariable_id (A, TClass))
@@ -1777,7 +1766,7 @@ val def_ord_exp_laws_cert : KernelDefinitions.def_cert =
           val eY = EVar Y
           val fm_ord_A = EInject (HPOrd eA)
           val fm_ord_B = EInject (HPOrd eB)
-          val fm_lim_X = EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass eX))])))
+          val fm_lim_X = EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [EInject (HLO (VClass eX))])))
           val c1 = succ_term eEmptySet
 
           val law1_base =
@@ -3549,11 +3538,13 @@ val (
     val th_uuc_fa_B_succ = close_forall vB th_Bku_succ_in_kappa
 
     val th_lim_def_kappa =
-      inst (lo_class eKappa) (EqSubst.expanded_cached def_limit_ord_cert [lvA, lvB])
+      inst (lo_class eKappa) (Thm.KernelDef def_nonempty_limit_ord_cert [lvA])
     val th_uuc_limit_kappa =
       def_to_intro
         (Weak c_uuc th_lim_def_kappa)
-        (AndR th_uuc_kappa_ord (AndR th_uuc_kappa_neq_emp th_uuc_fa_B_succ))
+        (AndR (def_to_intro
+          (Weak c_uuc (inst (lo_class eKappa) (EqSubst.expanded_cached def_limit_ord_cert [lvA,lvB])))
+          (AndR th_uuc_kappa_ord th_uuc_fa_B_succ)) th_uuc_kappa_neq_emp)
     val th_step1c_kappa_limit = close_forall vU th_uuc_limit_kappa
   in
     (th_fa_not_in_emp,
@@ -3697,7 +3688,7 @@ val def_v_stage_laws_cert : KernelDefinitions.def_cert =
           val eB = EVar B
           val eY = EVar Y
           val fm_ord_A = EInject (HPOrd eA)
-          val fm_lim_A = EInject (HP (TpSymbol ("LimitOrd", false, [EInject (HLO (VClass eA))])))
+          val fm_lim_A = EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [EInject (HLO (VClass eA))])))
           val law1_base = Eq (v_of eEmptySet) eEmptySet
           val law2_succ =
             Fora (TyVariable_id (A, TClass))
@@ -4123,7 +4114,7 @@ val (
     val fm_iuc_U = EInject (HP (TpSymbol ("IndexedUnionClosed", false, [lo_class ctU])))
     val fm_f_cf = EInject (HPClassFunc ctf)
     val fm_V_sub_Domf = Sub (EInject (CHSets)) (EInject (CHDom ctf))
-    val fm_f_id_all = Fora (TyVariable_id (va, TClass)) fm_fa_eq_a
+    val fm_f_id_all = Fora (TyVariable_id (va, TClass)) (Impl (In cta eSets) fm_fa_eq_a)
     val fm_id_witness = And fm_f_cf (And fm_V_sub_Domf fm_f_id_all)
     val fm_step1a_hyp = And (And fm_U_tr fm_iuc_U) fm_id_witness
     val fm_x_in_U = In ctx ctU
@@ -4173,7 +4164,7 @@ val (
 
     (* Show forall a, (a in x -> f(a) = a), hence f[x] = x *)
     val th_axs_fa_eq_a =
-      Weak (ctx1 fm_a_in_x) (inst (lo_class cta) th_s1a_f_id_all)
+      MP th_axs_in_V (Weak (ctx1 fm_a_in_x) (inst (lo_class cta) th_s1a_f_id_all))
     val th_s1a_id_on_x = close_forall va th_axs_fa_eq_a
     val th_s1a_fx_eq_x =
       MP th_s1a_id_on_x
@@ -4485,7 +4476,7 @@ val (
              (V(U n On) c= U) *)
     val eVKappa = EInject (CHValOf (ctV, eKappa))
     val fm_lim_kappa =
-      EInject (HP (TpSymbol ("LimitOrd", false, [lo_class eKappa])))
+      EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [lo_class eKappa])))
     val fm_all_B_kap_in_U =
       Fora (TyVariable_id (vB, TClass)) (Impl (In ctB eKappa) (In eVB ctU))
     val fm_B_in_kap_and_Y_eq_VB = And (In ctB eKappa) (Eq ctY eVB)
@@ -4643,9 +4634,11 @@ val (
     val th_s3m_lim_unf =
       def_to_elim
         (Weak c_s3_main
-          (inst (lo_class eKappa) (EqSubst.expanded_cached def_limit_ord_cert [lvA, lvB])))
+          (inst (lo_class eKappa) (Thm.KernelDef def_nonempty_limit_ord_cert [lvA])))
         th_s3m_lim_kap
-    val th_s3m_lim_succ_closed = and_elim2_I (and_elim2_I th_s3m_lim_unf)
+    val th_s3m_lim_succ_closed = and_elim2_I (def_to_elim
+      (Weak c_s3_main (inst (lo_class eKappa) (EqSubst.expanded_cached def_limit_ord_cert [lvA,lvB])))
+      (and_elim1_I th_s3m_lim_unf))
 
     (* Work with element a in U *)
     val eRa = EInject (CHValOf (ctR, cta))
@@ -4800,7 +4793,7 @@ val thm_step3_u_sub_v_kappa = EqSubst.fold_with fold_maps_into thm_step3_u_sub_v
 val thm_step2_v_kappa_sub_u = EqSubst.fold_with fold_maps_into thm_step2_v_kappa_sub_u;
 val thm_universe_eq_canonical_v_inter_on = Thm.name_theorem "thm_universe_eq_von_neumann_stage_inter_on" thm_universe_eq_canonical_v_inter_on;  (* #8220: cited by name *)
 val thm_step3_u_sub_v_kappa = Thm.name_theorem "thm_universe_sub_von_neumann_stage" thm_step3_u_sub_v_kappa;  (* #8220: cited by name *)
-val thm_step1a_union_closed_from_indexed_union = Thm.name_theorem "thm_universe_union_closed_from_indexed_union" thm_step1a_union_closed_from_indexed_union;  (* #8220: cited by name *)
+val thm_step1a_union_closed_from_indexed_union = Thm.name_theorem "lem_union_closed_from_identity_witness" thm_step1a_union_closed_from_indexed_union;  (* #8220: cited by name *)
 val thm_step2_v_kappa_sub_u = Thm.name_theorem "thm_von_neumann_stage_sub_universe" thm_step2_v_kappa_sub_u;  (* #8220: cited by name *)
 
 val all_universe_v_kappa_theorems : (string * Thm) list = [

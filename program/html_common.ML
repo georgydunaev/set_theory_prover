@@ -360,7 +360,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("Card",           "symbols/card-pred.html", "Is a cardinal unary predicate symbol", "\\mathrm{Card}"),
   ("class-universe",       "symbols/class-universe-pred.html", "Class satisfying the six class-universe conditions", "\\text{class-universe}"),
   ("universe",       "symbols/universe-pred.html", "Is a Grothendieck/Tarski universe unary predicate symbol", "\\mathsf{universe}"),
-  ("LimitOrd",       "symbols/limit-ord-pred.html", "Is a nonzero limit ordinal unary predicate symbol", "\\mathrm{LimitOrd}"),
+  ("LimitOrd",       "symbols/limit-ord-pred.html", "Successor-closed ordinal class", "\\mathrm{LimitOrd}"),
   ("IndexedUnionClosed", "symbols/indexed-union-closed-pred.html", "Indexed-union closure unary predicate symbol", "\\mathrm{IndexedUnionClosed}"),
   ("VStageLaws",     "symbols/v-stage-laws-pred.html", "Von Neumann cumulative hierarchy recursion laws predicate symbol", "\\mathrm{VStageLaws}"),
   ("VStageGraph",    "symbols/v-stage-graph-const.html", "Canonical von Neumann cumulative hierarchy graph constant", "\\mathrm{VStageGraph}"),

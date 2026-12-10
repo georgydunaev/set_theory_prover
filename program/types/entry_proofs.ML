@@ -136,7 +136,11 @@ struct
     | "thm_dunaev_first_projection"     => SOME thm_dunaev_first_projection
     | "thm_dunaev_second_projection"    => SOME thm_dunaev_second_projection
     | "thm_universe_inter_on_is_ordinal"  => SOME thm_step0_universe_inter_on_is_ordinal
-    | "thm_universe_union_closed_from_indexed_union" => SOME thm_step1a_union_closed_from_indexed_union
+    | "thm_omega_not_class_preuniverse" => SOME thm_omega_not_class_preuniverse
+    | "thm_empty_limit_ordinal" => SOME thm_empty_limit_ordinal
+    | "thm_class_universe_iff_preuniverse" => SOME thm_class_universe_iff_preuniverse
+    | "thm_identity_class_function" => SOME thm_identity_class_function
+    | "thm_universe_union_closed_from_indexed_union" => SOME thm_universe_union_closed_from_indexed_union
     | "thm_universe_inter_on_is_limit_ordinal" => SOME thm_step1c_kappa_is_limit_ord
     | "thm_von_neumann_stage_sub_universe" => SOME thm_step2_v_kappa_sub_u
     | "thm_universe_sub_von_neumann_stage" => SOME thm_step3_u_sub_v_kappa

@@ -279,6 +279,21 @@ The class On of all ordinals is a cardinal.
 @ thm_universal_class_not_cardinal
 The class V of all sets is not a cardinal.
 
+@ def_class_preuniverse
+A class-preuniverse is transitive, hereditary, powerful, tight, and closed under unordered pairs.
+
+@ thm_class_universe_iff_preuniverse
+A class-preuniverse is a class-universe exactly when it contains omega.
+
+@ thm_omega_not_class_preuniverse
+Omega contains 1 but does not contain its singleton, so it fails pair closure.
+
+@ def_identity_class_function
+The identity graph consists of the ordered pairs (x, x) for sets x.
+
+@ thm_identity_class_function
+The identity graph is a class function with domain V and sends each set to itself.
+
 @ def_class_universe
 A class-universe is a class that contains ω and is closed under the operations listed in the formula.
 
@@ -313,7 +328,13 @@ The first component A can be recovered from the pair (A, B).
 The second component B can be recovered from the pair (A, B).
 
 @ def_limit_ordinal
-A limit ordinal is a nonzero ordinal that contains, with every element B, also B ∪ {B}.
+A limit ordinal class contains the successor of each of its elements. This includes the empty ordinal.
+
+@ def_nonempty_limit_ordinal_class
+A nonempty limit ordinal class is a limit ordinal class with at least one member.
+
+@ thm_empty_limit_ordinal
+The empty ordinal is closed under successors of its elements.
 
 @ def_indexed_union_closed
 U is closed under indexed unions when the union of values f(i), for i in an index set in U, is again in U.
@@ -334,7 +355,7 @@ The graph of the rank function, given by its laws.
 The ordinals in a class-universe form an ordinal.
 
 @ thm_universe_union_closed_from_indexed_union
-A transitive class closed under indexed unions is closed under unions (the hypotheses also provide an identity class function).
+A transitive class closed under indexed unions is closed under unions.
 
 @ thm_universe_inter_on_is_limit_ordinal
 If a class-universe is closed under unions, the ordinals in it form a limit ordinal.

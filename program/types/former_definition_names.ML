@@ -54,7 +54,6 @@ val former_definition_names : (string * string) list = [
   ("DefIsSetValued", "def_is_set_valued"),
   ("DefIsSingleton", "def_is_singleton"),
   ("DefKuratowskiPair", "def_kuratowski_pair"),
-  ("DefLimitOrd", "def_limit_ord"),
   ("DefLimitOrdinal", "def_limit_ordinal"),
   ("DefMetaConecessitation", "def_meta_conecessitation"),
   ("DefMetaGeneralisation", "def_meta_generalisation"),

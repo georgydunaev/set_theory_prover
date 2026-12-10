@@ -1074,15 +1074,11 @@ fun dunaev_pr2_thm_entry () : Entry =
 };
 
 
-fun limit_ord_def_entry () : Entry =
-{
-  field_title       = "Nonzero limit ordinal predicate",
-  field_yty         = YDef,
-  field_data        = DFm (limit_ord_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_limit_ord, PKernelDef_prf): a class A is a nonzero limit ordinal (LimitOrd(A)) iff A is an ordinal, A is non-empty, and for every B in A, the von Neumann successor B u {B} also belongs to A.",
-  field_cmd         = Unit_id
+fun named_definition title cert () : Entry = {
+  field_title = title, field_yty = YDef,
+  field_data = DFm (fn () => KernelDefinitions.def_formula cert),
+  field_opt_comment = NONE, field_cmd = Unit_id
 };
-
 
 fun indexed_union_closed_def_entry () : Entry =
 {
@@ -1148,8 +1144,8 @@ fun universe_union_closed_from_indexed_union_thm_entry () : Entry =
 {
   field_title       = "Step 1a of U = V_(U n On): a transitive class closed under indexed unions is closed under unary union",
   field_yty         = YThm,
-  field_data        = DFm (step1a_union_closed_from_indexed_union_thm_entry_fm),
-  field_opt_comment = SOME "Kernel proof term (thm_step1a_union_closed_from_indexed_union : Thm): instantiating IndexedUnionClosed(U) with I = x in U and an identity class-function witness f on V yields f[x] = x c U and hence U(x) in U.",
+  field_data        = DFm (thm_to_entry_fm thm_universe_union_closed_from_indexed_union),
+  field_opt_comment = SOME "Apply indexed-union closure to the identity class-function on V. Its image of x is x.",
   field_cmd         = Unit_id
 };
 
@@ -2156,6 +2152,11 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_omega_cardinal",             omega_card_thm_entry),
   ("thm_ordinals_cardinal",          on_card_thm_entry),
   ("thm_universal_class_not_cardinal", v_not_card_thm_entry),
+  ("def_class_preuniverse", named_definition "Class-preuniverse closure conditions" def_class_preuniverse_cert),
+  ("thm_class_universe_iff_preuniverse", checked_class_law "A class-universe is a class-preuniverse containing omega" thm_class_universe_iff_preuniverse),
+  ("thm_omega_not_class_preuniverse", checked_class_law "Omega fails pair closure" thm_omega_not_class_preuniverse),
+  ("def_identity_class_function", named_definition "The identity graph on all sets" def_identity_class_function_cert),
+  ("thm_identity_class_function", checked_class_law "The identity is a class function with domain V fixing every set" thm_identity_class_function),
   ("def_class_universe",             class_universe_def_entry),
   ("def_universe",                   universe_def_entry),
   ("thm_universal_class_is_class_universe",  v_universe_thm_entry),
@@ -2168,7 +2169,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_dunaev_ordered_pair",         dunaev_opair_def_entry),
   ("thm_dunaev_first_projection",     dunaev_pr1_thm_entry),
   ("thm_dunaev_second_projection",    dunaev_pr2_thm_entry),
-  ("def_limit_ordinal",              limit_ord_def_entry),
+  ("def_limit_ordinal", named_definition "Successor-closed ordinal class" def_limit_ord_cert),
+  ("def_nonempty_limit_ordinal_class", named_definition "Nonempty successor-closed ordinal class" def_nonempty_limit_ord_cert),
+  ("thm_empty_limit_ordinal", checked_class_law "The empty ordinal is a limit ordinal" thm_empty_limit_ordinal),
   ("def_indexed_union_closed",        indexed_union_closed_def_entry),
   ("def_von_neumann_stage_laws",       v_stage_laws_def_entry),
   ("def_von_neumann_stage_graph",      v_stage_graph_def_entry),

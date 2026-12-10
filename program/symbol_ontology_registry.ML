@@ -369,6 +369,9 @@ struct
     List.map derive_def_symbol_spec [
       def_natural_number_models_cert,
       def_limit_ord_cert,
+      def_nonempty_limit_ord_cert,
+      def_class_preuniverse_cert,
+      def_identity_class_function_cert,
       def_indexed_union_closed_cert,
       def_v_stage_laws_cert,
       def_v_stage_graph_cert,
@@ -774,7 +777,7 @@ fun raw_kernel_metadata slug =
     | "limit-ord-pred.html" =>
         ("HP (TpSymbol (\"LimitOrd\", false, [EInject (HLO (VClass A))]))  [def_limit_ord_cert in universe_definitions.ML]",
          "1. Class term A : Class.Expression",
-         ("No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Nonzero Limit Ordinal, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
+         ("No " ^ g_em_dash ^ " Defined Unary Prefix Predicate Symbol (Limit Ordinal Class, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_limit_ordinal"])
     | "indexed-union-closed-pred.html" =>
         ("HP (TpSymbol (\"IndexedUnionClosed\", false, [EInject (HLO (VClass U))]))  [def_indexed_union_closed_cert in universe_definitions.ML]",

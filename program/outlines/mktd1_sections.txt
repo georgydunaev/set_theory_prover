@@ -128,6 +128,8 @@ def_ordinal_class
 def_class_of_ordinals
 thm_ordinals_is_ordinal
 def_limit_ordinal
+def_nonempty_limit_ordinal_class
+thm_empty_limit_ordinal
 thm_ordinals_inductive
 == Natural numbers {Nat}
 def_successor
@@ -192,7 +194,12 @@ def_set_rank_graph
 def_von_neumann_step_generator
 thm_von_neumann_hierarchy_by_transfinite_recursion
 def_indexed_union_closed
+def_identity_class_function
+thm_identity_class_function
 def_class_universe
+def_class_preuniverse
+thm_class_universe_iff_preuniverse
+thm_omega_not_class_preuniverse
 def_universe
 thm_universal_class_is_class_universe
 thm_universe_inter_on_is_ordinal

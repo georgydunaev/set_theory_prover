@@ -978,11 +978,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Fm " ^ g_identical_to ^ " Bool.Expression"),
    [("eq-pred.html", "Extensional Equality ="), ("iff-conn.html", ("Logical Equivalence " ^ g_long_left_right_arrow ^ " (TpIff)"))]),
 
-  ("limit-ord-pred.html", "LimitOrd", "\\mathrm{LimitOrd}", "Nonzero Limit Ordinal Predicate Symbol (LimitOrd)", kind_unary_pred, sig_unary_pred,
-   ("Asserts that class " ^ htCode "A" ^ " is a nonzero limit ordinal: " ^ htCode ("Ord(A) " ^ g_logical_and ^ " (" ^ g_empty_set ^ " " ^ g_element_of ^ " A) " ^ g_logical_and ^ " " ^ g_for_all ^ "(B:Class)((B " ^ g_element_of ^ " A) " ^ g_long_rightwards_arrow ^ " ((B " ^ g_union ^ " {B}) " ^ g_element_of ^ " A))") ^ " (Entry ") ^ ref_entry "def_limit_ordinal" ^ ").",
-   htP (htStrong ("Formal Definition (" ^ ref_entry "def_limit_ordinal" ^ "):") ^ " Certified via " ^ htCode "def_limit_ord_cert" ^ " in " ^ htCode "universe_definitions.ML" ^ "."),
-   ("LimitOrd(A) " ^ g_long_left_right_arrow ^ " (Ord(A) " ^ g_logical_and ^ " ((" ^ g_empty_set ^ " " ^ g_element_of ^ " A) " ^ g_logical_and ^ " " ^ g_for_all ^ "(B:Class)((B " ^ g_element_of ^ " A) " ^ g_long_rightwards_arrow ^ " ((B " ^ g_union ^ " {B}) " ^ g_element_of ^ " A))))"),
-   [rel_entry "def_limit_ordinal", rel_entry "thm_universe_inter_on_is_limit_ordinal", ("ord-pred.html", "Ordinal Predicate Ord")]),
+  ("limit-ord-pred.html", "LimitOrd", "\\mathrm{LimitOrd}", "Limit Ordinal Class", kind_unary_pred, sig_unary_pred,
+   "An ordinal class closed under successors of its members. The empty ordinal satisfies this condition.",
+   htP (ref_entry "def_limit_ordinal"),
+   ("LimitOrd(A) " ^ g_long_left_right_arrow ^ " (Ord(A) " ^ g_logical_and ^ " " ^ g_for_all ^ "(B:Class)((B " ^ g_element_of ^ " A) " ^ g_long_rightwards_arrow ^ " (Succ(B) " ^ g_element_of ^ " A)))"),
+   [rel_entry "def_nonempty_limit_ordinal_class", rel_entry "thm_empty_limit_ordinal", ("ord-pred.html", "Ordinal Predicate Ord")]),
 
   ("indexed-union-closed-pred.html", "IndexedUnionClosed", "\\mathrm{IndexedUnionClosed}", "Indexed-Union Closure Predicate Symbol (IndexedUnionClosed)", kind_unary_pred, sig_unary_pred,
    "Asserts that class " ^ htCode "U" ^ " is closed under unions of families indexed by elements of " ^ htCode "U" ^ " (Entry " ^ ref_entry "def_indexed_union_closed" ^ ").",
