@@ -13,8 +13,9 @@ struct
   open NBGSurfaceCompiler
   open NBGKernelBridge
   fun accepted (_, NONE) = true | accepted _ = false
-  fun allAccepted src = List.all accepted
-    (elaborateDeclarations (extractCheckedTheoremsFromString src))
+  fun allAccepted src =
+    let val results = elaborateDeclarations (extractCheckedTheoremsFromString src)
+    in not (null results) andalso List.all accepted results end
   val aliases = extractCheckedTheoremsFromString
     ("formula Identity = Top -> Top; " ^
      "theorem first : (Identity) = fn (h : Top) => h; " ^
@@ -54,6 +55,25 @@ struct
                    "theorem second_at_tag : forall (L:Class). pr2(L) = pr(set2)(L) = Lam (L:Class) => refl(pr2(L)); " ^
                    "theorem at_tag : forall (s:Class). forall (L:Class). pr(s)(L) = { a | TaggedElement(a, s) in L } = " ^
                    "Lam (s:Class) => Lam (L:Class) => refl(pr(s)(L));")),
+    ("family equality uses the domain of the second argument",
+      allAccepted ("theory MK; theorem family_eq : forall (F:Class). forall (G:Class). " ^
+        "FamEq(F,G) -> FamEqOver(F,G,Dom(G)) = Lam (F:Class) => Lam (G:Class) => " ^
+        "fn (h:FamEq(F,G)) => unfold(h,FamEqOver(F,G,Dom(G)));")),
+    ("family membership applies at an index in the specified class",
+      allAccepted ("theory MK; theorem family_mem : forall (F:Class). forall (G:Class). forall (A:Class). " ^
+        "FamInOver(F,G,A) -> forall (x:Class). (x in A) -> (ValOf(F,x) in ValOf(G,x)) = " ^
+        "Lam (F:Class) => Lam (G:Class) => Lam (A:Class) => fn (h:FamInOver(F,G,A)) => " ^
+        "unfold(h, forall (x:Class). (x in A) -> (ValOf(F,x) in ValOf(G,x)));")),
+    ("class universe supplies preuniverse closure",
+      allAccepted ("theory MK; theorem preuniverse : forall (U:Class). ClassUniverse(U) -> ClassPreuniverse(U) = " ^
+        "Lam (U:Class) => fn (h:ClassUniverse(U)) => snd(unfold(h, ((omega in U) /\\ ClassPreuniverse(U))));")),
+    ("a nonempty limit ordinal supplies a limit ordinal",
+      allAccepted ("theory MK; theorem limit : forall (A:Class). NonemptyLimitOrd(A) -> LimitOrd(A) = " ^
+        "Lam (A:Class) => fn (h:NonemptyLimitOrd(A)) => fst(unfold(h, (LimitOrd(A) /\\ ((A = 0) -> Bot))));")),
+    ("relational image binds its witnesses without capturing parameters",
+      allAccepted ("theory MK; theorem image_def : forall (y:Class). forall (x:Class). " ^
+        "Image(y,x) = { z | exists (a:Class). ((a in x) /\\ (ValOf(y,a) = z)) } = " ^
+        "Lam (y:Class) => Lam (x:Class) => refl(Image(y,x));")),
     ("specialized extensionality uses the existing kernel proof",
       elaborateAndCheck ("extensionality", NBG_Predicative, EAxExt (CEmpty, CUniv)) = NONE),
     ("unknown symbols cannot be certified by front-end reflexivity",

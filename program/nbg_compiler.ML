@@ -88,6 +88,15 @@ struct
       SetSort
     | ClassSort
 
+  datatype FamilyRelation = FamilyEqual | FamilyMember
+
+  fun familyName (relation, domain) =
+    (case relation of FamilyEqual => "FamEq" | FamilyMember => "FamIn") ^
+    (case domain of NONE => "" | SOME _ => "Over")
+  fun familyArgs f g NONE = [f,g] | familyArgs f g (SOME a) = [f,g,a]
+  fun showFamily show (r,f,g,d) =
+    familyName (r,d) ^ "(" ^ String.concatWith ", " (List.map show (familyArgs f g d)) ^ ")"
+
   datatype Term =
       Const of string
     | BVar of int
@@ -123,6 +132,10 @@ struct
     | TProper of Term                        (* ProperClass(X) <-> ~Set(X) *)
     | TTrans of Term                         (* Tr(X) <-> forall y:Set. y in X -> y c= X *)
     | TOrd of Term                           (* Ord(X) *)
+    | TLimitOrd of Term
+    | TNonemptyLimitOrd of Term
+    | TClassPreuniverse of Term
+    | TFamily of FamilyRelation * Term * Term * Term option
     | TInd of Term                           (* Ind(X) *)
     | THereditary of Term                    (* Hereditary(A) <-> forall B:Class. forall X:Class. ((B c= X /\ X in A) -> B in A) *)
     | TPowerful of Term                      (* Powerful(U) <-> forall B:Class. (B in U -> P(B) in U) *)
@@ -130,7 +143,7 @@ struct
     | TTight of Term                         (* Tight(U) <-> forall B:Class. (B c= U -> ((B notin U) <-> (|U| <= |B|))) *)
     | TCardLess of Term * Term               (* |A| < |B| *)
     | TCardLessEq of Term * Term             (* |A| <= |B| *)
-    | TClassUniverse of Term                      (* class-universe(U) <-> (Tr(U) /\ Hereditary(U) /\ Powerful(U) /\ Pairful(U) /\ Tight(U) /\ omega in U) *)
+    | TClassUniverse of Term                      (* class-universe(U) <-> omega in U /\ ClassPreuniverse(U) *)
     | TUniverse of Term                      (* (U class-universe) /\ (U set) *)
     | TFunc of Term * Term * Term            (* Func(F, A, B) *)
     | TInjective of Term * Term * Term       (* Injective(F, A, B) *)
@@ -245,6 +258,10 @@ struct
     | TProper x => "ProperClass(" ^ termToString x ^ ")"
     | TTrans x => "Tr(" ^ termToString x ^ ")"
     | TOrd x => "Ord(" ^ termToString x ^ ")"
+    | TLimitOrd x => "LimitOrd(" ^ termToString x ^ ")"
+    | TNonemptyLimitOrd x => "NonemptyLimitOrd(" ^ termToString x ^ ")"
+    | TClassPreuniverse x => "ClassPreuniverse(" ^ termToString x ^ ")"
+    | TFamily parts => showFamily termToString parts
     | TInd x => "Ind(" ^ termToString x ^ ")"
     | THereditary x => "Hereditary(" ^ termToString x ^ ")"
     | TPowerful x => "Powerful(" ^ termToString x ^ ")"
@@ -376,6 +393,10 @@ struct
     | (_, TProper x) => "ProperClass(" ^ termToStrategy st x ^ ")"
     | (_, TTrans x) => "Tr(" ^ termToStrategy st x ^ ")"
     | (_, TOrd x) => "Ord(" ^ termToStrategy st x ^ ")"
+    | (_, TLimitOrd x) => "LimitOrd(" ^ termToStrategy st x ^ ")"
+    | (_, TNonemptyLimitOrd x) => "NonemptyLimitOrd(" ^ termToStrategy st x ^ ")"
+    | (_, TClassPreuniverse x) => "ClassPreuniverse(" ^ termToStrategy st x ^ ")"
+    | (_, TFamily parts) => showFamily (termToStrategy st) parts
     | (_, TInd x) => "Ind(" ^ termToStrategy st x ^ ")"
     | (_, THereditary x) => "Hereditary(" ^ termToStrategy st x ^ ")"
     | (_, TPowerful x) => "Powerful(" ^ termToStrategy st x ^ ")"
@@ -511,6 +532,10 @@ struct
     | TProper a => freeVarsTerm a
     | TTrans a => freeVarsTerm a
     | TOrd a => freeVarsTerm a
+    | TLimitOrd a => freeVarsTerm a
+    | TNonemptyLimitOrd a => freeVarsTerm a
+    | TClassPreuniverse a => freeVarsTerm a
+    | TFamily (_,f,g,d) => List.foldl (fn (t,acc) => unionVars (freeVarsTerm t) acc) [] (familyArgs f g d)
     | TInd a => freeVarsTerm a
     | THereditary a => freeVarsTerm a
     | TPowerful a => freeVarsTerm a
@@ -632,6 +657,10 @@ struct
         | TProper a => okTerm bound a
         | TTrans a => okTerm bound a
         | TOrd a => okTerm bound a
+        | TLimitOrd a => okTerm bound a
+        | TNonemptyLimitOrd a => okTerm bound a
+        | TClassPreuniverse a => okTerm bound a
+        | TFamily (_,f,g,d) => List.all (okTerm bound) (familyArgs f g d)
         | TInd a => okTerm bound a
         | THereditary a => okTerm bound a
         | TPowerful a => okTerm bound a
@@ -704,6 +733,10 @@ struct
         | TProper a => okTerm bound a
         | TTrans a => okTerm bound a
         | TOrd a => okTerm bound a
+        | TLimitOrd a => okTerm bound a
+        | TNonemptyLimitOrd a => okTerm bound a
+        | TClassPreuniverse a => okTerm bound a
+        | TFamily (_,f,g,d) => List.all (okTerm bound) (familyArgs f g d)
         | TInd a => okTerm bound a
         | THereditary a => okTerm bound a
         | TPowerful a => okTerm bound a
@@ -784,6 +817,10 @@ struct
     | TProper _ => false
     | TTrans a => isPredicativeTerm a
     | TOrd a => isPredicativeTerm a
+    | TLimitOrd a => isPredicativeTerm a
+    | TNonemptyLimitOrd a => isPredicativeTerm a
+    | TClassPreuniverse _ => false
+    | TFamily (_,f,g,d) => List.all isPredicativeTerm (familyArgs f g d)
     | TInd a => isPredicativeTerm a
     | THereditary _ => false
     | TPowerful _ => false
@@ -886,6 +923,11 @@ struct
     | TProper a => TProper (substTermInTerm x rep a)
     | TTrans a => TTrans (substTermInTerm x rep a)
     | TOrd a => TOrd (substTermInTerm x rep a)
+    | TLimitOrd a => TLimitOrd (substTermInTerm x rep a)
+    | TNonemptyLimitOrd a => TNonemptyLimitOrd (substTermInTerm x rep a)
+    | TClassPreuniverse a => TClassPreuniverse (substTermInTerm x rep a)
+    | TFamily (r,f,g,d) =>
+        let val sub = substTermInTerm x rep in TFamily (r,sub f,sub g,Option.map sub d) end
     | TInd a => TInd (substTermInTerm x rep a)
     | THereditary a => THereditary (substTermInTerm x rep a)
     | TPowerful a => TPowerful (substTermInTerm x rep a)
@@ -932,6 +974,10 @@ struct
   (* ========================================================================= *)
   (* Definitional Unfolding & Alpha-Equivalence                                *)
   (* ========================================================================= *)
+
+  fun successorClosure a =
+    let val b = freshVar "b" (freeVarsTerm a)
+    in TPi (b, ClassSort, TArrow (TIn (FVar b, a), TIn (CSucc (FVar b), a))) end
 
   fun unfoldTerm (t: Term) : Term =
     case t of
@@ -984,6 +1030,12 @@ struct
     | CKappa (x, phi) => CKappa (x, unfoldType phi)
     | CEps (x, phi) => CEps (x, unfoldType phi)
     | CIota (x, phi) => CIota (x, unfoldType phi)
+    | Fn ("Image", [f, domain]) =>
+        let val avoid = unionVars (freeVarsTerm f) (freeVarsTerm domain)
+            val x = freshVar "x" avoid
+            val y = freshVar "y" (x :: avoid)
+        in CKappa (y, TSigma (x, ClassSort, TProd (TIn (FVar x, unfoldTerm domain),
+             TEq (Fn ("ValOf", [unfoldTerm f, FVar x]), FVar y)))) end
     | Fn ("pr", [tag, graph]) =>
         let val a = freshVar "_a" (unionVars (freeVarsTerm tag) (freeVarsTerm graph))
         in CKappa (a, TIn (Fn ("TaggedElement", [FVar a, unfoldTerm tag]), unfoldTerm graph)) end
@@ -1010,6 +1062,16 @@ struct
         let val a' = unfoldTerm a
             val y = freshVar "_y" (freeVarsTerm a')
         in TPi (y, ClassSort, TArrow (TIn (FVar y, a'), unfoldType (TSub (FVar y, a')))) end
+    | TFamily (r,f,g,d) =>
+        let val domain = case d of SOME a => a | NONE => Fn ("Dom",[g])
+            val i = freshVar "x" (freeVarsTerm f @ freeVarsTerm g @ freeVarsTerm domain)
+            val fx = Fn ("ValOf",[f,FVar i]) and gx = Fn ("ValOf",[g,FVar i])
+            val compare = case r of FamilyEqual => TEq (fx,gx) | FamilyMember => TIn (fx,gx)
+        in unfoldType (TPi (i,ClassSort,TArrow (TIn (FVar i,domain),compare))) end
+    | TLimitOrd a => unfoldType (TProd (TOrd a, successorClosure a))
+    | TNonemptyLimitOrd a => unfoldType (TProd (TLimitOrd a, TArrow (TEq (a, CEmpty), TBottom)))
+    | TClassPreuniverse u => unfoldType (TProd (TTrans u, TProd (THereditary u,
+          TProd (TPowerful u, TProd (TPairful u, TTight u)))))
     | TOrd a =>
         let val a' = unfoldTerm a
             val y = freshVar "_y" (freeVarsTerm a')
@@ -1071,27 +1133,7 @@ struct
         let val g = freshVar "_g" (unionVars (freeVarsTerm a) (freeVarsTerm b))
         in unfoldType (TSigma (g, ClassSort, TInjective (FVar g,a,b))) end
     | TUniverse u => unfoldType (TProd (TClassUniverse u, TSet u))
-    | TClassUniverse u =>
-        let val u' = unfoldTerm u
-        in unfoldType (
-             TProd (
-               TTrans u',
-               TProd (
-                 THereditary u',
-                 TProd (
-                   TPowerful u',
-                   TProd (
-                     TPairful u',
-                     TProd (
-                       TTight u',
-                       TIn (COmega, u')
-                     )
-                   )
-                 )
-               )
-             )
-           )
-        end
+    | TClassUniverse u => unfoldType (TProd (TIn (COmega, u), TClassPreuniverse u))
     | TFunc (f, a, b) =>
         let
           val f' = unfoldTerm f and a' = unfoldTerm a and b' = unfoldTerm b
@@ -1176,6 +1218,11 @@ struct
     | (TProper x1, TProper x2) => alphaEqTerm (x1, x2)
     | (TTrans x1, TTrans x2) => alphaEqTerm (x1, x2)
     | (TOrd x1, TOrd x2) => alphaEqTerm (x1, x2)
+    | (TLimitOrd x1, TLimitOrd x2) => alphaEqTerm (x1, x2)
+    | (TNonemptyLimitOrd x1, TNonemptyLimitOrd x2) => alphaEqTerm (x1, x2)
+    | (TClassPreuniverse x1, TClassPreuniverse x2) => alphaEqTerm (x1, x2)
+    | (TFamily (r,f,g,d), TFamily (s,h,k,e)) =>
+        r = s andalso ListPair.allEq alphaEqTerm (familyArgs f g d, familyArgs h k e)
     | (TInd x1, TInd x2) => alphaEqTerm (x1, x2)
     | (THereditary x1, THereditary x2) => alphaEqTerm (x1, x2)
     | (TPowerful x1, TPowerful x2) => alphaEqTerm (x1, x2)
@@ -1257,6 +1304,10 @@ struct
     | TProper _ => false (* ProperClass(X) unfolds to ~Set(X) which quantifies over ClassSort *)
     | TTrans a => isPredicativeTerm a
     | TOrd a => isPredicativeTerm a
+    | TLimitOrd a => isPredicativeTerm a
+    | TNonemptyLimitOrd a => isPredicativeTerm a
+    | TClassPreuniverse _ => false
+    | TFamily (_,f,g,d) => List.all isPredicativeTerm (familyArgs f g d)
     | TInd a => isPredicativeTerm a
     | THereditary _ => false
     | TPowerful _ => false

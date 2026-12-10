@@ -158,6 +158,10 @@ struct
     | V1FProper of V1ClassTerm                (* ProperClass(X) *)
     | V1FTrans of V1ClassTerm                 (* Tr(X) *)
     | V1FOrd of V1ClassTerm                   (* Ord(X) *)
+    | V1FLimitOrd of V1ClassTerm
+    | V1FNonemptyLimitOrd of V1ClassTerm
+    | V1FClassPreuniverse of V1ClassTerm
+    | V1FFamily of FamilyRelation * V1ClassTerm * V1ClassTerm * V1ClassTerm option
     | V1FInd of V1ClassTerm                   (* Ind(X) *)
     | V1FHereditary of V1ClassTerm            (* Hereditary(X) *)
     | V1FPowerful of V1ClassTerm              (* Powerful(U) *)
@@ -250,6 +254,10 @@ struct
     | V1FProper x => "ProperClass(" ^ v1ClassToString x ^ ")"
     | V1FTrans x => "Tr(" ^ v1ClassToString x ^ ")"
     | V1FOrd x => "Ord(" ^ v1ClassToString x ^ ")"
+    | V1FLimitOrd x => "LimitOrd(" ^ v1ClassToString x ^ ")"
+    | V1FNonemptyLimitOrd x => "NonemptyLimitOrd(" ^ v1ClassToString x ^ ")"
+    | V1FClassPreuniverse x => "ClassPreuniverse(" ^ v1ClassToString x ^ ")"
+    | V1FFamily parts => showFamily v1ClassToString parts
     | V1FInd x => "Ind(" ^ v1ClassToString x ^ ")"
     | V1FHereditary x => "Hereditary(" ^ v1ClassToString x ^ ")"
     | V1FPowerful x => "Powerful(" ^ v1ClassToString x ^ ")"
@@ -371,6 +379,10 @@ struct
     | (_, V1FProper x) => "ProperClass(" ^ v1ClassToStrategy st x ^ ")"
     | (_, V1FTrans x) => "Tr(" ^ v1ClassToStrategy st x ^ ")"
     | (_, V1FOrd x) => "Ord(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FLimitOrd x) => "LimitOrd(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FNonemptyLimitOrd x) => "NonemptyLimitOrd(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FClassPreuniverse x) => "ClassPreuniverse(" ^ v1ClassToStrategy st x ^ ")"
+    | (_, V1FFamily parts) => showFamily (v1ClassToStrategy st) parts
     | (_, V1FInd x) => "Ind(" ^ v1ClassToStrategy st x ^ ")"
     | (_, V1FHereditary x) => "Hereditary(" ^ v1ClassToStrategy st x ^ ")"
     | (_, V1FPowerful x) => "Powerful(" ^ v1ClassToStrategy st x ^ ")"
@@ -462,6 +474,10 @@ struct
     | V1FProper x => isPredicativeTerm x
     | V1FTrans x => isPredicativeTerm x
     | V1FOrd x => isPredicativeTerm x
+    | V1FLimitOrd x => isPredicativeTerm x
+    | V1FNonemptyLimitOrd x => isPredicativeTerm x
+    | V1FClassPreuniverse _ => false
+    | V1FFamily (_,f,g,d) => List.all isPredicativeTerm (familyArgs f g d)
     | V1FInd x => isPredicativeTerm x
     | V1FHereditary x => isPredicativeTerm x
     | V1FPowerful x => isPredicativeTerm x
@@ -498,6 +514,10 @@ struct
     | V1FProper x => isPredicativeTerm x
     | V1FTrans x => isPredicativeTerm x
     | V1FOrd x => isPredicativeTerm x
+    | V1FLimitOrd x => isPredicativeTerm x
+    | V1FNonemptyLimitOrd x => isPredicativeTerm x
+    | V1FClassPreuniverse x => isPredicativeTerm x
+    | V1FFamily (_,f,g,d) => List.all isPredicativeTerm (familyArgs f g d)
     | V1FInd x => isPredicativeTerm x
     | V1FHereditary x => isPredicativeTerm x
     | V1FPowerful x => isPredicativeTerm x
@@ -831,6 +851,11 @@ struct
     | TProper x => V1FProper (translateTermV2ToV1 x)
     | TTrans x => V1FTrans (translateTermV2ToV1 x)
     | TOrd x => V1FOrd (translateTermV2ToV1 x)
+    | TLimitOrd x => V1FLimitOrd (translateTermV2ToV1 x)
+    | TNonemptyLimitOrd x => V1FNonemptyLimitOrd (translateTermV2ToV1 x)
+    | TClassPreuniverse x => V1FClassPreuniverse (translateTermV2ToV1 x)
+    | TFamily (r,f,g,d) =>
+        V1FFamily (r,translateTermV2ToV1 f,translateTermV2ToV1 g,Option.map translateTermV2ToV1 d)
     | TInd x => V1FInd (translateTermV2ToV1 x)
     | THereditary x => V1FHereditary (translateTermV2ToV1 x)
     | TPowerful x => V1FPowerful (translateTermV2ToV1 x)
@@ -990,6 +1015,11 @@ struct
     | V1FProper x => TProper (translateTermV1ToV2 x)
     | V1FTrans x => TTrans (translateTermV1ToV2 x)
     | V1FOrd x => TOrd (translateTermV1ToV2 x)
+    | V1FLimitOrd x => TLimitOrd (translateTermV1ToV2 x)
+    | V1FNonemptyLimitOrd x => TNonemptyLimitOrd (translateTermV1ToV2 x)
+    | V1FClassPreuniverse x => TClassPreuniverse (translateTermV1ToV2 x)
+    | V1FFamily (r,f,g,d) =>
+        TFamily (r,translateTermV1ToV2 f,translateTermV1ToV2 g,Option.map translateTermV1ToV2 d)
     | V1FInd x => TInd (translateTermV1ToV2 x)
     | V1FHereditary x => THereditary (translateTermV1ToV2 x)
     | V1FPowerful x => TPowerful (translateTermV1ToV2 x)
@@ -1381,34 +1411,44 @@ struct
           ELam ("hFSub", TSub (FVar "F", FVar "U"),
             EApp (ETApp (EVar "hTightUnion", FVar "F"), EVar "hFSub")))))
 
-  (* Class Intersection Associativity (Ticket 692, thm_107):
-     forall (z:Class) (A:Class) (B:Class) (C:Class),
-       ((z in A /\ z in B) /\ z in C) -> (z in A /\ (z in B /\ z in C)) *)
-  val proofInterAssoc : Expr =
-    ETLam ("z", ClassSort,
-      ETLam ("A", ClassSort,
-        ETLam ("B", ClassSort,
-          ETLam ("C", ClassSort,
-            ELam ("h", TProd (TProd (TIn (FVar "z", FVar "A"), TIn (FVar "z", FVar "B")), TIn (FVar "z", FVar "C")),
-              EPair (EFst (EFst (EVar "h")), EPair (ESnd (EFst (EVar "h")), ESnd (EVar "h"))))))))
+  local
+    val a = FVar "A" and b = FVar "B" and c = FVar "C" and z = FVar "z" and w = FVar "w"
+    fun meet x y = (CBinInter (x,y), TProd (TIn (w,x), TIn (w,y)))
+    fun join x y = (CBinUnion (x,y), TOr (TIn (w,x), TIn (w,y)))
+    fun use (cls, body) h = ESnd (EApp (EFst (EAxCompr ("w",body,z)),
+                                             EUnfold (h, TIn (z,CKappa ("w",body)))))
+    fun intro (cls,body) set h = EFold (EApp (ESnd (EAxCompr ("w",body,z)), EPair (set,h)), TIn (z,cls))
+    fun equality lhs rhs forward backward =
+      let fun direction x build = ELam ("h", TIn (z,x), build (EApp (EAxHeredity (z,x), EVar "h")))
+      in ETLam ("A",ClassSort,ETLam ("B",ClassSort,ETLam ("C",ClassSort,
+           EApp (EAxExt (lhs,rhs), ETLam ("z",SetSort,
+             EPair (direction lhs forward, direction rhs backward)))))) end
+  in
+    val proofInterAssoc =
+      let val ab = CBinInter (a,b) and bc = CBinInter (b,c)
+          val lhs = CBinInter (ab,c) and rhs = CBinInter (a,bc)
+          val left = use (meet ab c) (EVar "h") and right = use (meet a bc) (EVar "h")
+          val hab = use (meet a b) (EFst left) and hbc = use (meet b c) (ESnd right)
+      in equality lhs rhs
+          (fn set => intro (meet a bc) set (EPair (EFst hab, intro (meet b c) set (EPair (ESnd hab, ESnd left)))))
+          (fn set => intro (meet ab c) set (EPair (intro (meet a b) set (EPair (EFst right, EFst hbc)), ESnd hbc))) end
 
-  (* Class Union Distributivity over Intersection (Ticket 692, thm_108):
-     forall (z:Class) (A:Class) (B:Class) (C:Class),
-       (z in A \/ (z in B /\ z in C)) -> ((z in A \/ z in B) /\ (z in A \/ z in C)) *)
-  val proofUnionDistribInter : Expr =
-    ETLam ("z", ClassSort,
-      ETLam ("A", ClassSort,
-        ETLam ("B", ClassSort,
-          ETLam ("C", ClassSort,
-            ELam ("h", TOr (TIn (FVar "z", FVar "A"), TProd (TIn (FVar "z", FVar "B"), TIn (FVar "z", FVar "C"))),
-              EPair (
-                ECase (EVar "h",
-                  "hA", EInl (EVar "hA", TIn (FVar "z", FVar "B")),
-                  "hBC", EInr (EFst (EVar "hBC"), TIn (FVar "z", FVar "A"))),
-                ECase (EVar "h",
-                  "hA", EInl (EVar "hA", TIn (FVar "z", FVar "C")),
-                  "hBC", EInr (ESnd (EVar "hBC"), TIn (FVar "z", FVar "A")))
-              ))))))
+    val proofUnionDistribInter =
+      let val bc = CBinInter (b,c) and ab = CBinUnion (a,b) and ac = CBinUnion (a,c)
+          val lhs = CBinUnion (a,bc) and rhs = CBinInter (ab,ac)
+          val hab = use (meet ab ac) (EVar "h")
+          val hbc = use (meet b c) (EVar "bc")
+          fun left x set h = intro (join a x) set (EInl (h,TIn (z,x)))
+          fun right x set h = intro (join a x) set (EInr (h,TIn (z,a)))
+          fun forward set = ECase (use (join a bc) (EVar "h"),
+              "a", intro (meet ab ac) set (EPair (left b set (EVar "a"), left c set (EVar "a"))),
+              "bc", intro (meet ab ac) set (EPair (right b set (EFst hbc), right c set (ESnd hbc))))
+          fun backward set = ECase (use (join a b) (EFst hab),
+              "a", left bc set (EVar "a"),
+              "b", ECase (use (join a c) (ESnd hab), "a", left bc set (EVar "a"),
+                    "c", right bc set (intro (meet b c) set (EPair (EVar "b", EVar "c")))))
+      in equality lhs rhs forward backward end
+  end
 
   (* Dunaev Tagged Ordered Pair Simultaneous Coordinate Equality (Ticket 694, thm_109):
      forall (a:Class) (b:Class) (c:Class) (d:Class),
@@ -1720,25 +1760,10 @@ struct
                 end)))
         end))
 
-  (* Limit Ordinal Membership and Successor Closure Projection (thm_221, Entry def_limit_ordinal):
-     forall (kap:Class) (b:Class),
-       ((Ord(kap) /\ (0 in kap /\ (forall (a:Class), a in kap -> Succ(a) in kap))) /\ b in kap) ->
-       (Ord(kap) /\ (0 in kap /\ Succ(b) in kap)) *)
   val proofLimitOrdinalSuccessorClosureProj : Expr =
-    ETLam ("kap", ClassSort,
-      ETLam ("b", ClassSort,
-        let
-          val succClose = TPi ("a", ClassSort, TArrow (TIn (FVar "a", FVar "kap"), TIn (CSucc (FVar "a"), FVar "kap")))
-          val limKap = TProd (TOrd (FVar "kap"), TProd (TIn (CEmpty, FVar "kap"), succClose))
-          val bInKap = TIn (FVar "b", FVar "kap")
-        in
-          ELam ("h", TProd (limKap, bInKap),
-            EPair (
-              EFst (EFst (EVar "h")),
-              EPair (
-                EFst (ESnd (EFst (EVar "h"))),
-                EApp (ETApp (ESnd (ESnd (EFst (EVar "h"))), FVar "b"), ESnd (EVar "h")))))
-        end))
+    let val a = FVar "A"
+        val body = TProd (TOrd a, successorClosure a)
+    in ETLam ("A", ClassSort, ELam ("h", TLimitOrd a, ESnd (EUnfold (EVar "h", body)))) end
 
   val proofUniverseIndexedUnionIdentityUnionStep : Expr =
     ETLam ("U", ClassSort,
@@ -2046,27 +2071,8 @@ struct
             )
           )
       | ("def_class_universe", [u]) =>
-          V1FForall (u, V1TyClass,
-            V1FIff (
-              V1FClassUniverse (V1CVar u),
-              V1FAnd (
-                V1FTrans (V1CVar u),
-                V1FAnd (
-                  V1FHereditary (V1CVar u),
-                  V1FAnd (
-                    V1FPowerful (V1CVar u),
-                    V1FAnd (
-                      V1FPairful (V1CVar u),
-                      V1FAnd (
-                        V1FTight (V1CVar u),
-                        V1FIn (V1COmega, V1CVar u)
-                      )
-                    )
-                  )
-                )
-              )
-            )
-          )
+          V1FForall (u, V1TyClass, V1FIff (V1FClassUniverse (V1CVar u),
+            V1FAnd (V1FIn (V1COmega, V1CVar u), V1FClassPreuniverse (V1CVar u))))
       | ("def_universe", [u]) =>
           V1FForall (u, V1TyClass, V1FIff (V1FUniverse (V1CVar u),
             V1FAnd (V1FClassUniverse (V1CVar u), V1FSet (V1CVar u))))
@@ -2081,9 +2087,11 @@ struct
           let
             fun limitBody t = V1FAnd (V1FOrd t, V1FForall (b, V1TyClass,
               V1FImp (V1FIn (V1CVar b, t), V1FIn (V1CSucc (V1CVar b), t))))
-            (* The bridge unfolds the predicate on both sides. *)
-            val body = limitBody (V1CVar a)
-          in V1FForall (a, V1TyClass, V1FIff (body, body)) end
+            val lhs = V1FLimitOrd (V1CVar a)
+          in V1FForall (a, V1TyClass, V1FIff (lhs, limitBody (V1CVar a))) end
+      | ("def_nonempty_limit_ordinal_class", [a]) =>
+          V1FForall (a, V1TyClass, V1FIff (V1FNonemptyLimitOrd (V1CVar a),
+            V1FAnd (V1FLimitOrd (V1CVar a), V1FImp (V1FEq (V1CVar a, V1CEmpty), V1FBot))))
       | ("def_normal_ord_func", [f, a, b, x]) =>
           V1FForall (f, V1TyClass,
             V1FIff (
@@ -2471,28 +2479,8 @@ struct
     end
 
   val proofDefClassUniverse : Expr =
-    let
-      val lhs = TClassUniverse (FVar "U")
-      val rhs =
-        TProd (
-          TTrans (FVar "U"),
-          TProd (
-            THereditary (FVar "U"),
-            TProd (
-              TPowerful (FVar "U"),
-              TProd (
-                TPairful (FVar "U"),
-                TProd (
-                  TTight (FVar "U"),
-                  TIn (COmega, FVar "U")
-                )
-              )
-            )
-          )
-        )
-    in
-      mkDefinitionalIffProof "U" lhs rhs
-    end
+    let val u = FVar "U"
+    in mkDefinitionalIffProof "U" (TClassUniverse u) (TProd (TIn (COmega, u), TClassPreuniverse u)) end
 
   (* MKTD3-system proofs of the components of thm_universal_class_is_class_universe (V class-universe) *)
   val proofUnivIsTransitive : Expr =
@@ -2565,26 +2553,11 @@ struct
   (* Theorem (thm_universal_class_is_class_universe): (V class-universe) *)
   val proofUniversalClassIsClassUniverse : Expr =
     let
-      val sixConjuncts =
-        EPair (
-          proofUnivIsTransitive,
-          EPair (
-            EAxiom ("pst_univ_hereditary", THereditary CUniv),
-            EPair (
-              proofUnivIsPowerful,
-              EPair (
-                proofUnivIsPairful,
-                EPair (
-                  EAxiom ("pst_univ_tight", TTight CUniv),
-                  proofOmegaInUniv
-                )
-              )
-            )
-          )
-        )
-    in
-      EFold (sixConjuncts, TClassUniverse CUniv)
-    end
+      val closure = EPair (proofUnivIsTransitive,
+                    EPair (EAxiom ("pst_univ_hereditary", THereditary CUniv),
+                    EPair (proofUnivIsPowerful,
+                    EPair (proofUnivIsPairful, EAxiom ("pst_univ_tight", TTight CUniv)))))
+    in EFold (EPair (proofOmegaInUniv, EFold (closure, TClassPreuniverse CUniv)), TClassUniverse CUniv) end
 
   (* Translate an opaque PKernelDef_prf certificate into a MKTD1 7-Part Anatomy *)
   fun translatePKernelDefToAnatomy (cert as PKernelDef_prf (name, vars) : V1KernelDefCert) (prfOpt: Expr option) : V1TheoremAnatomy =
@@ -2647,7 +2620,9 @@ struct
   fun buildOrdinalBridgedDefinitions () : V1TheoremAnatomy list =
     [
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_successor", ["a"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_limit_ordinal", ["A", "B"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_limit_ordinal", ["A", "b"]))
+        (SOME (mkDefinitionalIffProof "A" (TLimitOrd (FVar "A"))
+          (TProd (TOrd (FVar "A"), successorClosure (FVar "A"))))),
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_normal_ord_func", ["F", "A", "B", "X"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_fixed_point", ["F", "A"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_veblen_fixed_point_property", ["F", "B", "A"])) NONE,
@@ -2661,7 +2636,9 @@ struct
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_add_graph", ["P"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_mul_graph", ["M"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_exp_graph", ["F"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_limit_ordinal", ["a", "b"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_nonempty_limit_ordinal_class", ["A"]))
+        (SOME (mkDefinitionalIffProof "A" (TNonemptyLimitOrd (FVar "A"))
+          (TProd (TLimitOrd (FVar "A"), TArrow (TEq (FVar "A", CEmpty), TBottom))))),
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_indexed_union_closed", ["U", "D", "F"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_von_neumann_stage_laws", ["G", "a", "b"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_von_neumann_stage_graph", ["G"])) NONE,

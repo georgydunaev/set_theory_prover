@@ -930,6 +930,30 @@ struct
     fun cardLessEqBody a b =
       existsP ("G", TClass, andP (classMap (Var "G") a b, App (Const "Injective", Var "G")))
 
+    fun familyOver name f g domain = App (App (App (Const name, f), g), domain)
+    fun familyComparisonOver relation f g domain =
+      let val x = fresh "x" (freeVars f @ freeVars g @ freeVars domain)
+          fun value graph = App (App (Const "ValOf", graph), Var x)
+      in Pi (x, TClass, impl (inT (Var x) domain, relation (value f, value g))) end
+    fun familyEqualityOver f g domain = familyComparisonOver (fn (a,b) => Id (TClass,a,b)) f g domain
+    fun familyMembershipOver f g domain = familyComparisonOver (fn (a,b) => inT a b) f g domain
+
+    fun relationalImageBody f domain =
+      let val avoid = freeVars f @ freeVars domain
+          val y = fresh "y" avoid and x = fresh "x" avoid
+          val value = App (App (Const "ValOf", f), Var x)
+      in App (Const "Kappa", Lam (y, TClass, existsP (x, TClass,
+           andP (inT (Var x) domain, Id (TClass, value, Var y))))) end
+
+    fun successorClosure a =
+      let val n = fresh "b" (freeVars a)
+      in Pi (n, TClass, impl (inT (Var n) a, inT (App (Const "SuccOrd", Var n)) a)) end
+
+    fun preuniverseBody u =
+      let fun closure name = App (Const name, u)
+      in andP (closure "Trans", andP (closure "Hereditary",
+           andP (closure "Powerful", andP (closure "Pairful", closure "Tight")))) end
+
     val set1Body = App (Const "Singleton", Const "EmptySet")
     val set2Body = App (App (Const "UPair", Const "EmptySet"), Const "set1")
     fun taggedProjection tag graph = App (App (Const "pr", tag), graph)
@@ -968,11 +992,13 @@ struct
          (A -> B) x (B -> A); a statement names A and B once instead of twice. *)
       DefType ("Iff", [TProp, TProp], andP (impl (v 1, v 2), impl (v 2, v 1))),
       DefPred ("Set", 1, existsP ("Y", TClass, inT (v 1) (Var "Y"))),
+      DefPred ("ClassPreuniverse", 1, preuniverseBody (v 1)),
+      DefPred ("LimitOrd", 1, andP (App (Const "Ord", v 1), successorClosure (v 1))),
+      DefPred ("NonemptyLimitOrd", 1, andP (App (Const "LimitOrd", v 1),
+          impl (Id (TClass, v 1, Const "EmptySet"), Const "False"))),
+      DefOperator ("Image", 2, relationalImageBody (v 1) (v 2)),
       DefPred ("Universe", 1, andP (App (Const "ClassUniverse", v 1), App (Const "Set", v 1))),
-      DefPred ("ClassUniverse", 1,
-        andP (App (Const "Trans", v 1), andP (App (Const "Hereditary", v 1),
-          andP (App (Const "Powerful", v 1), andP (App (Const "Pairful", v 1),
-            andP (App (Const "Tight", v 1), inT (Const "omega") (v 1))))))),
+      DefPred ("ClassUniverse", 1, andP (inT (Const "omega") (v 1), App (Const "ClassPreuniverse", v 1))),
       DefPred ("Hereditary", 1, Pi ("B", TClass, Pi ("X", TClass,
         impl (andP (App (App (Const "Subset", Var "B"), Var "X"), inT (Var "X") (v 1)),
               inT (Var "B") (v 1))))),
@@ -1049,9 +1075,11 @@ struct
                 Const "False")))),
       DefPairMember ("SigmaModel", 1, andP (inT (Var "%x") (App (Const "Dom", v 1)),
                                             inT (Var "%y") (App (App (Const "ValOf", v 1), Var "%x")))),
-      DefMember ("PiModel", 1, andP (App (Const "Set", m), Pi ("u", TClass,
-                   impl (inT (Var "u") (App (Const "Dom", v 1)),
-                         inT (App (App (Const "ValOf", m), Var "u")) (App (App (Const "ValOf", v 1), Var "u")))))),
+      DefPred ("FamEqOver", 3, familyEqualityOver (v 1) (v 2) (v 3)),
+      DefPred ("FamInOver", 3, familyMembershipOver (v 1) (v 2) (v 3)),
+      DefPred ("FamEq", 2, familyOver "FamEqOver" (v 1) (v 2) (App (Const "Dom", v 2))),
+      DefPred ("FamIn", 2, familyOver "FamInOver" (v 1) (v 2) (App (Const "Dom", v 2))),
+      DefMember ("PiModel", 1, andP (App (Const "Set", m), App (App (Const "FamIn", m), v 1))),
       (* [WHY] #8157: PiModel above is the historical POINTWISE predicate (kept: record 232 uses
          it); on an empty domain it admits every set. PiGraph is the function-graph product of
          MKTD1 def_dependent_product: a set graph whose members are all Dunaev pairs (x, y) with

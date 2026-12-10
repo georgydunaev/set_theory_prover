@@ -230,6 +230,9 @@ struct
     ("ClassMap", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TProp)))),
     ("Injective", Pi ("_", TClass, TProp)),
     ("CardLessEq", Pi ("_", TClass, Pi ("_", TClass, TProp))),
+    ("ClassPreuniverse", Pi ("_", TClass, TProp)),
+    ("LimitOrd", Pi ("_", TClass, TProp)),
+    ("NonemptyLimitOrd", Pi ("_", TClass, TProp)),
     ("ClassUniverse", Pi ("_", TClass, TProp)),
     ("Hereditary", Pi ("_", TClass, TProp)),
     ("Powerful", Pi ("_", TClass, TProp)),
@@ -246,6 +249,10 @@ struct
     ("Model", Pi ("_", TClass, TClass)),
     ("mu_A", Pi ("_", TClass, TClass)),
     ("ValOf", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("FamEqOver", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TProp)))),
+    ("FamInOver", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TProp)))),
+    ("FamEq", Pi ("_", TClass, Pi ("_", TClass, TProp))),
+    ("FamIn", Pi ("_", TClass, Pi ("_", TClass, TProp))),
     ("Image", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("RelConverse", Pi ("_", TClass, TClass)),
     ("Dom", Pi ("_", TClass, TClass)),
@@ -2239,35 +2246,68 @@ struct
                   App (App (App (App (Var "hStep", Var "x"), Var "xs"), Fst (Var "hPair")), Snd (Var "hPair"))))))))
   }
 
-  (* 104. Relationship between def_value_at_arg and def_relational_image
-          on Canonical Family Records (def_family):
-          forall F G x.
-            F = [D, G]_D ->
-            ValOf(G, x) = Union(Image(G, Singleton(x))) ->
-            ValOf(DunaevPr2(F), x) = Union(Image(DunaevPr2(F), Singleton(x))) *)
-  val thm_104_family_value_vs_image : TheoremRecord = {
-    id = 104,
-    name = "thm_family_value_vs_image",
-    statement =
-      Forall "D" TClass (
-        Forall "G" TClass (
-          Forall "x" TClass (
-            Impl (Eq (App (App (Const "ValOf", Var "G"), Var "x"))
-                     (App (Const "Union", App (App (Const "Image", Var "G"), App (Const "Singleton", Var "x")))))
-                 (And (Eq (App (Const "DunaevPr2", App (App (Const "DOPair", Var "D"), Var "G"))) (Var "G"))
-                      (Eq (App (App (Const "ValOf", Var "G"), Var "x"))
-                          (App (Const "Union", App (App (Const "Image", Var "G"), App (Const "Singleton", Var "x"))))))))),
-    proofProgram =
-      Lam ("D", TClass,
-        Lam ("G", TClass,
-          Lam ("x", TClass,
-            Lam ("hValImg",
-              Eq (App (App (Const "ValOf", Var "G"), Var "x"))
-                 (App (Const "Union", App (App (Const "Image", Var "G"), App (Const "Singleton", Var "x")))),
-              Pair (
-                App (App (Const "pst_dunaev_pr2", Var "D"), Var "G"),
-                Var "hValImg")))))
-  }
+  local
+    val f = Var "F" and x = Var "x" and y = Var "y" and i = Var "i"
+    fun value i = App (App (Const "ValOf", f), i)
+    fun sing a = App (Const "Singleton", a)
+    fun union a = App (Const "Union", a)
+    val image = App (App (Const "Image", f), sing x)
+    fun ext a b byMember = App (App (App (Const "axm_extensionality", a), b), byMember)
+    fun asType ty proof = Let ("p%", ty, proof, Var "p%")
+    fun sym a b proof = App (App (App (equalityProof "pst_eq_sym", a), b), proof)
+    fun setFromMember a b proof = ExIntro ("A", TClass, In a (Var "A")) b proof
+    fun selfIn a proof = App (App (#proofProgram thm_71_singleton_self_in, a), proof)
+    fun elemEq a b proof = App (App (App (#proofProgram thm_90_singleton_elem_eq, a), b), proof)
+    fun bindFx constructor body = constructor ("F", TClass, constructor ("x", TClass, body))
+  in
+    val thm_image_of_singleton : TheoremRecord =
+      let
+        val witness = And (In i (sing x)) (Eq (value i) y)
+        val members = And (IsSet y) (Exists "i" TClass witness)
+        val hy = asType members (Var "hy")
+        val atX = Transport (TClass, Lam ("k", TClass, Eq (value (Var "k")) y), i, x,
+                    elemEq x i (Fst (Var "hi")), Snd (Var "hi"))
+        val eqYX = sym (value x) y (ExElim (Snd hy) (Eq (value x) y) ("i", TClass, witness) "hi" atX)
+        val forward = Lam ("hy", In y image,
+          Let ("equal", Eq y (value x), eqYX,
+            Pair (Transport (TClass, Lam ("z", TClass, IsSet (Var "z")), y, value x,
+                             Var "equal", Fst hy), Var "equal")))
+        val hy' = Var "hy"
+        val backward = Lam ("hy", In y (sing (value x)),
+          Pair (setFromMember y (sing (value x)) hy',
+                ExIntro ("i", TClass, witness) x
+                  (Pair (selfIn x (Var "hx"), sym y (value x) (elemEq (value x) y hy')))))
+      in {id = 347, name = "thm_image_of_singleton",
+          statement = bindFx Pi (Impl (IsSet x) (Eq image (sing (value x)))),
+          proofProgram = bindFx Lam (Lam ("hx", IsSet x,
+            ext image (sing (value x)) (Lam ("y", TClass, Pair (forward, backward)))))} end
+
+    val thm_union_singleton : TheoremRecord =
+      let val a = Var "A"
+          val witness = And (In i (sing a)) (In y i)
+          val lhs = union (sing a)
+          val forward = Lam ("hy", In y lhs,
+            ExElim (asType (Exists "i" TClass witness) (Var "hy")) (In y a)
+              ("i", TClass, witness) "hi"
+              (Transport (TClass, Lam ("k", TClass, In y (Var "k")), i, a,
+                          elemEq a i (Fst (Var "hi")), Snd (Var "hi"))))
+          val backward = Lam ("hy", In y a, ExIntro ("i", TClass, witness) a
+            (Pair (selfIn a (Var "ha"), Var "hy")))
+      in {id = 348, name = "thm_union_singleton",
+          statement = Forall "A" TClass (Impl (IsSet a) (Eq lhs a)),
+          proofProgram = Lam ("A", TClass, Lam ("ha", IsSet a,
+            ext lhs a (Lam ("y", TClass, Pair (forward, backward)))))} end
+
+    val thm_104_family_value_vs_image : TheoremRecord =
+      let val v = value x
+          val imageEq = App (App (App (#proofProgram thm_image_of_singleton, f), x), Var "hx")
+          val collapse = App (App (#proofProgram thm_union_singleton, v), Var "hv")
+      in {id = 104, name = "thm_family_value_vs_image",
+          statement = bindFx Pi (Impl (IsSet x) (Impl (IsSet v) (Eq v (union image)))),
+          proofProgram = bindFx Lam (Lam ("hx", IsSet x, Lam ("hv", IsSet v,
+            Transport (TClass, Lam ("k", TClass, Eq v (union (Var "k"))), sing v, image,
+                       sym image (sing v) imageEq, sym (union (sing v)) v collapse))))} end
+  end
 
   (* 105. Indexed-Union Closure of Tight Grothendieck Universes (def_class_universe, thm_universal_class_is_class_universe):
           forall U D G.
@@ -2355,61 +2395,55 @@ struct
             end)))
   }
 
-  (* 107. Class Intersection Associativity (Ticket 692):
-          forall z A B C. ((z in A /\ z in B) /\ z in C) -> (z in A /\ (z in B /\ z in C)) *)
-  val thm_107_inter_assoc : TheoremRecord = {
-    id = 107,
-    name = "thm_inter_assoc",
-    statement =
-      Forall "z" TClass (
-        Forall "A" TClass (
-          Forall "B" TClass (
-            Forall "C" TClass (
-              Impl (And (And (In (Var "z") (Var "A")) (In (Var "z") (Var "B"))) (In (Var "z") (Var "C")))
-                   (And (In (Var "z") (Var "A")) (And (In (Var "z") (Var "B")) (In (Var "z") (Var "C")))))))),
-    proofProgram =
-      Lam ("z", TClass,
-        Lam ("A", TClass,
-          Lam ("B", TClass,
-            Lam ("C", TClass,
-              Lam ("h", And (And (In (Var "z") (Var "A")) (In (Var "z") (Var "B"))) (In (Var "z") (Var "C")),
-                Pair (Fst (Fst (Var "h")), Pair (Snd (Fst (Var "h")), Snd (Var "h"))))))))
-  }
+  local
+    val a = Var "A" and b = Var "B" and c = Var "C" and z = Var "z"
+    fun inter x y = App (App (Const "BinInter", x), y)
+    fun union x y = App (App (Const "BinUnion", x), y)
+    fun membership def x y = App (App (App (def, x), y), z)
+    fun meet x y = membership (#proofProgram def_57_binary_inter) x y
+    fun join x y = membership (#proofProgram def_56_binary_union) x y
+    fun use law h = App (Fst law, h)
+    fun intro law h = App (Snd law, h)
+    fun inJoin x y side h =
+      let val r = Var "R"
+      in intro (join x y) (Lam ("R", TProp, Lam ("left", Impl (In z x) r,
+           Lam ("right", Impl (In z y) r, App (Var side, h))))) end
+    fun either h goal x left y right = App (App (App (h, goal),
+          Lam ("hx", In z x, left)), Lam ("hy", In z y, right))
+    fun equality id name lhs rhs forward backward : TheoremRecord =
+      let fun bind k body = k ("A", TClass, k ("B", TClass, k ("C", TClass, body)))
+          val both = Pair (Lam ("h", In z lhs, forward), Lam ("h", In z rhs, backward))
+      in {id = id, name = name, statement = bind Pi (Eq lhs rhs),
+          proofProgram = bind Lam (App (App (App (Const "axm_extensionality", lhs), rhs),
+                                        Lam ("z", TClass, both)))} end
+  in
+    val thm_107_inter_assoc =
+      let val ab = inter a b and bc = inter b c
+          val left = use (meet ab c) (Var "h")
+          val right = use (meet a bc) (Var "h")
+          val hab = use (meet a b) (Fst left)
+          val hbc = use (meet b c) (Snd right)
+      in equality 107 "thm_inter_assoc" (inter ab c) (inter a bc)
+           (intro (meet a bc) (Pair (Fst hab, intro (meet b c) (Pair (Snd hab, Snd left)))))
+           (intro (meet ab c) (Pair (intro (meet a b) (Pair (Fst right, Fst hbc)), Snd hbc))) end
 
-  (* 108. Class Union Distributivity over Intersection (Ticket 692):
-          forall z X Y Z. (z in X \/ (z in Y /\ z in Z)) -> ((z in X \/ z in Y) /\ (z in X \/ z in Z)) *)
-  val thm_108_union_distrib_inter : TheoremRecord = {
-    id = 108,
-    name = "thm_union_distrib_inter",
-    statement =
-      Forall "z" TClass (
-        Forall "X" TClass (
-          Forall "Y" TClass (
-            Forall "Z" TClass (
-              Impl (Or (In (Var "z") (Var "X")) (And (In (Var "z") (Var "Y")) (In (Var "z") (Var "Z"))))
-                   (And (Or (In (Var "z") (Var "X")) (In (Var "z") (Var "Y")))
-                        (Or (In (Var "z") (Var "X")) (In (Var "z") (Var "Z")))))))),
-    proofProgram =
-      Lam ("z", TClass,
-        Lam ("X", TClass,
-          Lam ("Y", TClass,
-            Lam ("Z", TClass,
-              Lam ("hOr", Or (In (Var "z") (Var "X")) (And (In (Var "z") (Var "Y")) (In (Var "z") (Var "Z"))),
-                Pair (
-                  Lam ("C", TProp,
-                    Lam ("fX", Impl (In (Var "z") (Var "X")) (Var "C"),
-                      Lam ("fY", Impl (In (Var "z") (Var "Y")) (Var "C"),
-                        App (App (App (Var "hOr", Var "C"), Var "fX"),
-                             Lam ("hYZ", And (In (Var "z") (Var "Y")) (In (Var "z") (Var "Z")),
-                               App (Var "fY", Fst (Var "hYZ"))))))),
-                  Lam ("C", TProp,
-                    Lam ("fX", Impl (In (Var "z") (Var "X")) (Var "C"),
-                      Lam ("fZ", Impl (In (Var "z") (Var "Z")) (Var "C"),
-                        App (App (App (Var "hOr", Var "C"), Var "fX"),
-                             Lam ("hYZ", And (In (Var "z") (Var "Y")) (In (Var "z") (Var "Z")),
-                               App (Var "fZ", Snd (Var "hYZ")))))))
-                ))))))
-  }
+    val thm_108_union_distrib_inter =
+      let
+        val bc = inter b c and ab = union a b and ac = union a c
+        val lhs = union a bc and rhs = inter ab ac
+        val inBC = use (meet b c) (Var "hy")
+        val leftCase = Pair (inJoin a b "left" (Var "hx"), inJoin a c "left" (Var "hx"))
+        val rightCase = Pair (inJoin a b "right" (Fst inBC), inJoin a c "right" (Snd inBC))
+        val forward = either (use (join a bc) (Var "h")) (In z rhs)
+                          a (intro (meet ab ac) leftCase) bc (intro (meet ab ac) rightCase)
+        val both = use (meet ab ac) (Var "h")
+        val fromA = inJoin a bc "left" (Var "hx")
+        val fromC = inJoin a bc "right" (intro (meet b c) (Pair (Var "hb", Var "hy")))
+        val fromB = Let ("hb", In z b, Var "hy",
+                      either (use (join a c) (Snd both)) (In z lhs) a fromA c fromC)
+        val backward = either (use (join a b) (Fst both)) (In z lhs) a fromA b fromB
+      in equality 108 "thm_union_distrib_inter" lhs rhs forward backward end
+  end
 
   (* 109. Dunaev Tagged Ordered Pair Simultaneous Coordinate Equality (Ticket 694):
           forall a b c d. DOPair(a, b) = DOPair(c, d) -> (a = c /\ b = d) *)
@@ -3511,41 +3545,14 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("h", And (Impl (Var "p1") (Var "p2")) (Var "p1"), App (Fst (Var "h"), Snd (Var "h")))))
   }
 
-  (* 221. Limit Ordinal Membership and Successor Closure Projection (MKTD3-theory mirror of Entry def_limit_ordinal):
-          forall kap b.
-            ((Ord(kap) /\ (EmptySet in kap /\ (forall a. a in kap -> SuccOrd(a) in kap))) /\ b in kap) ->
-            (Ord(kap) /\ (EmptySet in kap /\ SuccOrd(b) in kap)) *)
-  val thm_221_limit_ordinal_successor_closure_proj : TheoremRecord = {
-    id = 221,
-    name = "thm_limit_ordinal_successor_closure_proj",
-    statement =
-      Forall "kap" TClass (
-        Forall "b" TClass (
-          let
-            val succClose = Forall "a" TClass (Impl (In (Var "a") (Var "kap")) (In (App (Const "SuccOrd", Var "a")) (Var "kap")))
-            val limKap = And (Ord (Var "kap")) (And (In EmptySet (Var "kap")) succClose)
-            val bInKap = In (Var "b") (Var "kap")
-            val succBInKap = In (App (Const "SuccOrd", Var "b")) (Var "kap")
-          in
-            Impl (And limKap bInKap)
-                 (And (Ord (Var "kap")) (And (In EmptySet (Var "kap")) succBInKap))
-          end)),
-    proofProgram =
-      Lam ("kap", TClass,
-        Lam ("b", TClass,
-          let
-            val succClose = Forall "a" TClass (Impl (In (Var "a") (Var "kap")) (In (App (Const "SuccOrd", Var "a")) (Var "kap")))
-            val limKap = And (Ord (Var "kap")) (And (In EmptySet (Var "kap")) succClose)
-            val bInKap = In (Var "b") (Var "kap")
-          in
-            Lam ("h", And limKap bInKap,
-              Pair (
-                Fst (Fst (Var "h")),
-                Pair (
-                  Fst (Snd (Fst (Var "h"))),
-                  App (App (Snd (Snd (Fst (Var "h"))), Var "b"), Snd (Var "h")))))
-          end))
-  }
+  val thm_221_limit_ordinal_successor_closure_proj : TheoremRecord =
+    let val a = Var "A" and b = Var "b"
+        val limit = App (Const "LimitOrd", a)
+        val parts = Let ("h", And (Ord a) (successorClosure a), Var "limit", Var "h")
+        val conclusion = In (App (Const "SuccOrd", b)) a
+    in {id = 221, name = "thm_limit_ordinal_successor_closure_proj",
+        statement = Forall "A" TClass (Impl limit (Forall "b" TClass (Impl (In b a) conclusion))),
+        proofProgram = Lam ("A", TClass, Lam ("limit", limit, Snd parts))} end
 
   val thm_222_universe_indexed_union_identity_union_step : TheoremRecord = {
     id = 222,
@@ -4526,29 +4533,16 @@ struct
                     Pair (aInDom, bInVa)))))))))))))
     } end
 
-  (* 320. #8157 bridge: the function-graph product lies in the pointwise product,
-          forall F f. f in PiGraph(F) -> f in PiModel(F).
-          For u in Dom(F), totality gives y with (u, y)_D in f; single-valuedness and
-          extensionality give ValOf(f, u) = y; thm_pigraph_value gives y in F(u). (The converse fails:
-          on an empty domain PiModel admits every set, thm_pigraph_empty_domain's remark.) *)
-  val thm_320_pigraph_sub_pimodel : TheoremRecord =
+  (* A represented value of a single-valued graph agrees with evaluation. *)
+  val thm_value_of_graph_pair : TheoremRecord =
     let
-      val hPG = asPiGraph (Var "F") (Var "f") (Var "h")
-      val bB = Var "F"
-      val f = Var "f"
-      val u = Var "u"
-      val y = Var "y"
-      val z = Var "z"
-      fun dom t = App (Const "Dom", t)
-      fun valOf g x = App (App (Const "ValOf", g), x)
+      val f = Var "F" and u = Var "u" and y = Var "y" and z = Var "z"
       fun dp x1 y1 = App (App (Const "DOPair", x1), y1)
-      val sym = equalityProof "pst_eq_sym"
-      val memb = In f (App (Const "PiGraph", bB))
-      val gu = In (valOf f u) (valOf bB u)
+      fun valOf g x = App (App (Const "ValOf", g), x)
       val funcType = Forall "x" TClass (Forall "y" TClass (Forall "z" TClass
         (Impl (And (In (dp (Var "x") (Var "y")) f) (In (dp (Var "x") (Var "z")) f))
               (Id (TClass, Var "y", Var "z")))))
-      val func = Let ("_fn", funcType, Snd (Snd (Snd hPG)), Var "_fn")
+      val func = Let ("_fn", funcType, Var "single", Var "_fn")
       (* the two disjuncts of z in ValOf(f, u) *)
       val caseA = Exists "s" TClass (And (In (dp u (Var "s")) f) (In z (Var "s")))
       val hasVal = Exists "s" TClass (In (dp u (Var "s")) f)
@@ -4584,6 +4578,33 @@ struct
       val dir2 = Lam ("hzy", In z y, Pair (setZ, orLeft))
       val eqVY = App (App (App (Const "axm_extensionality", valOf f u), y),
                       Lam ("z", TClass, Pair (dir1, dir2)))
+      val edge = In (dp u y) f
+      fun bind k body = k ("F", TClass, k ("u", TClass, k ("y", TClass, body)))
+    in {id = 358, name = "thm_value_of_graph_pair",
+        statement = bind Pi (Impl (Func f) (Impl edge (Eq (valOf f u) y))),
+        proofProgram = bind Lam (Lam ("single", Func f, Lam ("hy", edge, eqVY)))} end
+
+  (* 320. #8157 bridge: the function-graph product lies in the pointwise product,
+          forall F f. f in PiGraph(F) -> f in PiModel(F).
+          For u in Dom(F), totality gives y with (u, y)_D in f; single-valuedness and
+          extensionality give ValOf(f, u) = y; thm_pigraph_value gives y in F(u). (The converse fails:
+          on an empty domain PiModel admits every set, thm_pigraph_empty_domain's remark.) *)
+  val thm_320_pigraph_sub_pimodel : TheoremRecord =
+    let
+      val hPG = asPiGraph (Var "F") (Var "f") (Var "h")
+      val bB = Var "F"
+      val f = Var "f"
+      val u = Var "u"
+      val y = Var "y"
+      val z = Var "z"
+      fun dom t = App (Const "Dom", t)
+      fun valOf g x = App (App (Const "ValOf", g), x)
+      fun dp x1 y1 = App (App (Const "DOPair", x1), y1)
+      val sym = equalityProof "pst_eq_sym"
+      val memb = In f (App (Const "PiGraph", bB))
+      val gu = In (valOf f u) (valOf bB u)
+      val eqVY = App (App (App (App (App (#proofProgram thm_value_of_graph_pair, f), u), y),
+                               Snd (Snd (Snd hPG))), Var "hy")
       val eqYV = App (App (App (sym, valOf f u), y), eqVY)
       val valLaw = App (App (App (App (App (App (#proofProgram thm_319_pigraph_value, bB), f), u), y),
                              Var "h"), Var "hy")
@@ -4602,12 +4623,8 @@ struct
               App (App (tot, gu), Lam ("y", TClass, Lam ("hy", In (dp u y) f, mainY)))))))))
     } end
 
-  (* 321. #8157 graph extensionality for PiGraph: two members with the same values on Dom(F)
-          are equal.
-          forall F f g. f in PiGraph(F) -> g in PiGraph(F) ->
-            (forall x. x in Dom(F) -> forall y y2. (x,y)_D in f -> (x,y2)_D in g -> y = y2) -> f = g
-          A member p of f is (x, y)_D by purity; totality of g gives (x, y2)_D in g; the
-          hypothesis gives y = y2, so p = (x, y2)_D is in g. The other direction is symmetric. *)
+  (* A pair from either graph supplies an input and output. Totality supplies an edge
+     in the other graph. FamEq on the domain of g and the value law identify the outputs. *)
   val thm_321_pigraph_ext : TheoremRecord =
     let
       val bB = Var "F"
@@ -4616,12 +4633,8 @@ struct
       fun dp x1 y1 = App (App (Const "DOPair", x1), y1)
       val sym = equalityProof "pst_eq_sym"
       fun memb t = In t (App (Const "PiGraph", bB))
-      val hyp =
-        Forall "x" TClass (Impl (In (Var "x") (dom bB))
-          (Forall "y" TClass (Forall "y2" TClass
-            (Impl (In (dp (Var "x") (Var "y")) (Var "f"))
-              (Impl (In (dp (Var "x") (Var "y2")) (Var "g"))
-                (Eq (Var "y") (Var "y2")))))))
+      val f = Var "f" and g = Var "g"
+      val hyp = App (App (Const "FamEq", f), g)
       val p = Var "p"
       val x = Var "x"
       val y = Var "y"
@@ -4650,7 +4663,19 @@ struct
                     App (App (tot, In p dst),
                       Lam ("y2", TClass, Lam ("hy2", In (dp x y2) dst, result))))))))))
         end
-      fun hApp a b inF inG = App (App (App (App (App (App (Var "hH", x), Fst (Snd (Var "e2"))), a), b), inF), inG)
+      val onDomain = Let ("h", familyEqualityOver f g (dom g), Var "hH", Var "h")
+      fun atEdge graph hg y edge =
+        App (App (App (App (App (#proofProgram thm_value_of_graph_pair, graph), x), y),
+                            Snd (Snd (Snd (asPiGraph bB graph (Var hg))))), edge)
+      fun hApp a b inF inG =
+        let val setX = ExIntro ("A", TClass, In x (Var "A")) (dom bB) (Fst (Snd (Var "e2")))
+            val inDomG = Let ("domain", In x (dom g),
+              Pair (setX, ExIntro ("v", TClass, In (dp x (Var "v")) g) b inG), Var "domain")
+            val equality = App (App (onDomain, x), inDomG)
+            val fx = valOf f x and gx = valOf g x
+            val lhs = App (App (App (sym, fx), a), atEdge f "hf" a inF)
+            fun trans i j k ij jk = App (App (App (App (App (equalityProof "pst_eq_trans", i), j), k), ij), jk)
+        in trans a fx b lhs (trans fx gx b equality (atEdge g "hg" b inG)) end
       val d1 = direction (Var "f") (Var "g") "hf" "hg" (fn inF => fn inG => hApp y y2 inF inG)
       val d2 = direction (Var "g") (Var "f") "hg" "hf"
                  (fn inG => fn inF => App (App (App (sym, y2), y), hApp y2 y inF inG))
@@ -5305,9 +5330,12 @@ struct
       proofProgram = Lam ("U", TClass, DefIff lhs rhs)
     }
   in
+    val def_class_preuniverse = definition 343 "def_class_preuniverse" (pred "ClassPreuniverse") (preuniverseBody u)
+    val def_limit_ordinal = definition 344 "def_limit_ordinal" (pred "LimitOrd") (And (Ord u) (successorClosure u))
+    val def_nonempty_limit_ordinal_class = definition 345 "def_nonempty_limit_ordinal_class" (pred "NonemptyLimitOrd")
+      (And (pred "LimitOrd") (Impl (Eq u EmptySet) (Const "False")))
     val def_class_universe = definition 290 "def_class_universe" (pred "ClassUniverse")
-      (And (pred "Trans") (And (pred "Hereditary") (And (pred "Powerful")
-        (And (pred "Pairful") (And (pred "Tight") (In Omega u))))))
+      (And (In Omega u) (pred "ClassPreuniverse"))
     val def_universe = definition 291 "def_universe" (pred "Universe")
       (And (pred "ClassUniverse") (IsSet u))
   end
@@ -5340,6 +5368,23 @@ struct
     val def_tagged_element : TheoremRecord = {id = 337, name = "def_tagged_element",
       statement = Pi ("a", TClass, Pi ("n", TClass, Eq tag (taggedElementBody element n))),
       proofProgram = Lam ("a", TClass, Lam ("n", TClass, Refl tag))}
+    val def_family_equality_over = definition 353 "def_family_equality_over" ["F","G","A"] "FamEqOver"
+      (familyEqualityOver f (Var "G") a)
+    val def_family_membership_over = definition 354 "def_family_membership_over" ["F","G","A"] "FamInOver"
+      (familyMembershipOver f (Var "G") a)
+    val def_family_equality = definition 355 "def_family_equality" ["F","G"] "FamEq"
+      (familyOver "FamEqOver" f (Var "G") (App (Const "Dom", Var "G")))
+    val def_family_membership = definition 356 "def_family_membership" ["F","G"] "FamIn"
+      (familyOver "FamInOver" f (Var "G") (App (Const "Dom", Var "G")))
+    val def_pointwise_product : TheoremRecord =
+      let val member = In (Var "f") (App (Const "PiModel", f))
+          val rhs = And (IsSet (Var "f")) (App (App (Const "FamIn", Var "f"), f))
+          fun bind k body = k ("F", TClass, k ("f", TClass, body))
+      in {id = 357, name = "def_pointwise_product", statement = bind Pi (Iff member rhs),
+          proofProgram = bind Lam (DefIff member rhs)} end
+    val def_relational_image : TheoremRecord = {id = 346, name = "def_relational_image",
+      statement = Forall "F" TClass (Forall "A" TClass (Eq (App (App (Const "Image", f), a)) (relationalImageBody f a))),
+      proofProgram = Lam ("F", TClass, Lam ("A", TClass, Refl (App (App (Const "Image", f), a))))}
     val def_mark : TheoremRecord = {id = 333, name = "def_mark",
       statement = Pi ("A", TClass, Pi ("n", TClass, Eq marked (markBody a n))),
       proofProgram = Lam ("A", TClass, Lam ("n", TClass, Refl marked))}
@@ -5351,6 +5396,78 @@ struct
     val def_class_map = definition 334 "def_class_map" ["F","A","B"] "ClassMap" (classMapBody f a b)
     val def_injective_class_function = definition 335 "def_injective_class_function" ["F"] "Injective" (injectiveBody f)
     val def_card_less_eq = definition 336 "def_card_less_eq" ["A","B"] "CardLessEq" (cardLessEqBody a b)
+  end
+
+  local
+    val u = Var "U" and b = Var "b"
+    fun pre u = App (Const "ClassPreuniverse", u)
+    fun limit u = App (Const "LimitOrd", u)
+    fun succ x = App (Const "SuccOrd", x)
+    fun asType ty proof = Let ("p%", ty, proof, Var "p%")
+    fun pairfulLaw u =
+      Forall "x" TClass (Forall "y" TClass
+        (Impl (And (In (Var "x") u) (In (Var "y") u)) (In (UPair (Var "x") (Var "y")) u)))
+    fun memberSubset a b proof = App (Fst (App (App (#proofProgram def_25_subclass, a), b)), proof)
+    fun omegaInd () = App (App (Const "pst_ind_elim", Omega), #proofProgram thm_46_omega_ind)
+    val noZero = Const "pst_empty_no_elements"
+  in
+    val thm_class_preuniverse_pair_closed : TheoremRecord =
+      let val closure = asType (preuniverseBody u) (Var "pre")
+      in {id = 349, name = "thm_class_preuniverse_pair_closed",
+          statement = Forall "U" TClass (Impl (pre u) (pairfulLaw u)),
+          proofProgram = Lam ("U", TClass, Lam ("pre", pre u, Fst (Snd (Snd (Snd closure)))))} end
+
+    val thm_empty_limit_ordinal : TheoremRecord =
+      let val contradiction = App (App (noZero, b), Var "hb")
+          val closure = Lam ("b", TClass, Lam ("hb", In b EmptySet,
+            App (App (Const "pst_false_elim", In (succ b) EmptySet), contradiction)))
+      in {id = 350, name = "thm_empty_limit_ordinal", statement = limit EmptySet,
+          proofProgram = Pair (Const "pst_empty_ord", closure)} end
+
+    val thm_omega_nonempty_limit_ordinal : TheoremRecord =
+      let val eq = Eq Omega EmptySet
+          val zeroInOmega = Fst (omegaInd ())
+          val inEmpty = Transport (TClass, Lam ("c", TClass, In EmptySet (Var "c")),
+                                    Omega, EmptySet, Var "equal", zeroInOmega)
+      in {id = 351, name = "thm_omega_nonempty_limit_ordinal",
+          statement = App (Const "NonemptyLimitOrd", Omega),
+          proofProgram = Pair (Pair (#proofProgram thm_48_ord_omega, Snd (omegaInd ())),
+            Lam ("equal", eq, App (App (noZero, EmptySet), inEmpty)))} end
+
+    (* If omega were pairful, {1,1} would belong to omega and hence be transitive.
+       Then 0 in 1 in {1,1} would give 0 = 1. Here 1 is the successor of 0. *)
+    val thm_omega_not_class_preuniverse : TheoremRecord =
+      let
+        val zero = EmptySet
+        val one = succ zero
+        val pair = UPair one one
+        val ind = omegaInd ()
+        val zeroIn = Fst ind
+        val oneIn = App (App (Snd ind, zero), zeroIn)
+        val oneSet = ExIntro ("A", TClass, In one (Var "A")) Omega oneIn
+        val pairful = asType (pairfulLaw Omega)
+          (App (App (#proofProgram thm_class_preuniverse_pair_closed, Omega), Var "pre"))
+        val pairIn = App (App (App (pairful, one), one), Pair (oneIn, oneIn))
+        val membersTrans = Snd (App (Fst (App (#proofProgram def_31_ord, Omega)),
+                                             #proofProgram thm_48_ord_omega))
+        val pairTrans = asType (Forall "b" TClass (Impl (In b pair) (Subset b pair)))
+                               (App (App (membersTrans, pair), pairIn))
+        val oneInPair = App (App (App (#proofProgram thm_72_upair_left_in, one), one), oneSet)
+        val oneSubset = App (App (pairTrans, one), oneInPair)
+        val single = App (Const "Singleton", zero)
+        val sub = App (App (#proofProgram thm_77_union_subset_right, zero), single)
+        val selfIn = App (App (#proofProgram thm_71_singleton_self_in, zero), Const "pst_empty_set")
+        val zeroInOne = App (App (memberSubset single one sub, zero), selfIn)
+        val zeroInPair = App (App (memberSubset one pair oneSubset, zero), zeroInOne)
+        val choices = Snd (App (Fst (App (App (App (#proofProgram def_61_upair, one), one), zero)), zeroInPair))
+        val eqProof = App (App (App (choices, Eq zero one), Lam ("h", Eq zero one, Var "h")),
+                           Lam ("h", Eq zero one, Var "h"))
+        val oneEqZero = App (App (App (equalityProof "pst_eq_sym", zero), one), eqProof)
+        val zeroInZero = Transport (TClass, Lam ("c", TClass, In zero (Var "c")),
+                                    one, zero, oneEqZero, zeroInOne)
+      in {id = 352, name = "thm_omega_not_class_preuniverse",
+          statement = Impl (pre Omega) (Const "False"),
+          proofProgram = Lam ("pre", pre Omega, App (App (noZero, zero), zeroInZero))} end
   end
 
   (* Complete table of the theorem records (count: docs/MKTD3_AXIOM_FOOTPRINT.txt) *)
@@ -5473,6 +5590,8 @@ struct
     thm_101_semi_singleton_eq,
     thm_102_semi_singleton_subclass_proj,
     thm_103_class_lists_dunaev_step,
+    thm_image_of_singleton,
+    thm_union_singleton,
     thm_104_family_value_vs_image,
     thm_105_tight_universe_indexed_union,
     thm_106_dunaev_rel_inverse_involutive,
@@ -5566,6 +5685,7 @@ struct
     thm_316_pigraph_set_func,
     thm_317_pigraph_total,
     thm_318_pigraph_intro,
+    thm_value_of_graph_pair,
     thm_319_pigraph_value,
     thm_320_pigraph_sub_pimodel,
     thm_321_pigraph_ext,
@@ -5595,6 +5715,15 @@ struct
     thm_330_natws_induction,
     thm_331_listws_induction,
     thm_332_treews_induction,
+    def_family_equality_over, def_family_membership_over, def_family_equality, def_family_membership,
+    def_pointwise_product, def_relational_image,
+    thm_class_preuniverse_pair_closed,
+    thm_empty_limit_ordinal,
+    thm_omega_nonempty_limit_ordinal,
+    thm_omega_not_class_preuniverse,
+    def_class_preuniverse,
+    def_limit_ordinal,
+    def_nonempty_limit_ordinal_class,
     def_class_universe,
     def_universe,
     def_set1,
@@ -5640,6 +5769,11 @@ struct
   datatype ProofKind = Derived | Definitional | Axiomatic
 
   val definitionalTheoremNames : string list = [
+    "def_family_equality_over", "def_family_membership_over", "def_family_equality", "def_family_membership",
+    "def_pointwise_product", "def_relational_image",
+    "def_class_preuniverse",
+    "def_limit_ordinal",
+    "def_nonempty_limit_ordinal_class",
     "def_class_universe",
     "def_universe",
     "def_set1",

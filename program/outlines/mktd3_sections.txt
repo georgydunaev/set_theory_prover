@@ -11,6 +11,12 @@ def_is_proper
 def_empty_set
 def_universal_class
 def_subclass
+def_relational_image
+def_family_equality_over
+def_family_membership_over
+def_family_equality
+def_family_membership
+def_pointwise_product
 def_binary_union
 def_binary_inter
 def_unary_union
@@ -30,8 +36,11 @@ def_class_map
 def_injective_class_function
 def_card_less_eq
 def_ord
+def_limit_ordinal
+def_nonempty_limit_ordinal_class
 def_omega
 def_is_card
+def_class_preuniverse
 def_class_universe
 def_universe
 
@@ -181,6 +190,9 @@ thm_semi_singleton_sub_char
 thm_semi_singleton_eq
 thm_semi_singleton_subclass_proj
 thm_family_value_eval
+thm_value_of_graph_pair
+thm_image_of_singleton
+thm_union_singleton
 thm_family_value_vs_image
 thm_dunaev_rel_inverse_involutive
 thm_dunaev_rel_comp_assoc_proj
@@ -195,6 +207,7 @@ thm_if_dep_false_branch
 thm_on_ind
 thm_ord_succ_trans
 thm_eq_sym_with_ord
+thm_empty_limit_ordinal
 thm_limit_ordinal_successor_closure_proj
 thm_irreflexivity_from_well_founded_step
 thm_burali_forti_ordinal_proper_class_step
@@ -208,6 +221,7 @@ thm_mathematical_induction
 thm_omega_ind
 thm_tr_omega
 thm_ord_omega
+thm_omega_nonempty_limit_ordinal
 thm_omega_in_on
 == Transfinite recursion {TransfiniteRecursion}
 thm_transfinite_approx_coherence_step
@@ -220,6 +234,8 @@ thm_on_card
 thm_v_not_card
 
 = Universes and the cumulative hierarchy {Universes}
+thm_class_preuniverse_pair_closed
+thm_omega_not_class_preuniverse
 thm_universe_power_pair_closure
 thm_tight_universe_indexed_union
 thm_union_in_inter_of_union_closed

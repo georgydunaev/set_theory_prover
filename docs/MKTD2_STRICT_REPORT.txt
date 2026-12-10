@@ -3,8 +3,8 @@ Source: program/verified_theorems.ML; classification: program/mktd2_classificati
 Generator: tools/mktd2_strict_report.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null
 
-Records: 237; MKTD2 records: 229 (ordinary: 197; schemata with type, predicate or operation metavariables: 32); MKTD3 only: 8
-Signature constants: 150; strict: 54; types and type formers: 15; symbols (R7): 80; not strict: 1
+Records: 253; MKTD2 records: 245 (ordinary: 213; schemata with type, predicate or operation metavariables: 32); MKTD3 only: 8
+Signature constants: 157; strict: 54; types and type formers: 15; symbols (R7): 87; not strict: 1
 
 == Records
 1 thm_a01: MKTD2
@@ -110,6 +110,8 @@ Signature constants: 150; strict: 54; types and type formers: 15; symbols (R7): 
 101 thm_semi_singleton_eq: MKTD2
 102 thm_semi_singleton_subclass_proj: MKTD2
 103 thm_class_lists_dunaev_step: MKTD2
+347 thm_image_of_singleton: MKTD2
+348 thm_union_singleton: MKTD2
 104 thm_family_value_vs_image: MKTD2
 105 thm_tight_universe_indexed_union: MKTD2
 106 thm_dunaev_rel_inverse_involutive: MKTD2
@@ -203,6 +205,7 @@ Signature constants: 150; strict: 54; types and type formers: 15; symbols (R7): 
 316 thm_pigraph_set_func: MKTD2
 317 thm_pigraph_total: MKTD2
 318 thm_pigraph_intro: MKTD2
+358 thm_value_of_graph_pair: MKTD2
 319 thm_pigraph_value: MKTD2
 320 thm_pigraph_sub_pimodel: MKTD2
 321 thm_pigraph_ext: MKTD2
@@ -232,6 +235,19 @@ Signature constants: 150; strict: 54; types and type formers: 15; symbols (R7): 
 330 thm_natws_induction: MKTD2
 331 thm_listws_induction: MKTD2 schema
 332 thm_treews_induction: MKTD2 schema
+353 def_family_equality_over: MKTD2
+354 def_family_membership_over: MKTD2
+355 def_family_equality: MKTD2
+356 def_family_membership: MKTD2
+357 def_pointwise_product: MKTD2
+346 def_relational_image: MKTD2
+349 thm_class_preuniverse_pair_closed: MKTD2
+350 thm_empty_limit_ordinal: MKTD2
+351 thm_omega_nonempty_limit_ordinal: MKTD2
+352 thm_omega_not_class_preuniverse: MKTD2
+343 def_class_preuniverse: MKTD2
+344 def_limit_ordinal: MKTD2
+345 def_nonempty_limit_ordinal_class: MKTD2
 290 def_class_universe: MKTD2
 291 def_universe: MKTD2
 341 def_set1: MKTD2
@@ -270,6 +286,9 @@ CardOf
 ClassMap
 Injective
 CardLessEq
+ClassPreuniverse
+LimitOrd
+NonemptyLimitOrd
 ClassUniverse
 Hereditary
 Powerful
@@ -285,6 +304,10 @@ Singleton
 Model
 mu_A
 ValOf
+FamEqOver
+FamInOver
+FamEq
+FamIn
 Image
 RelConverse
 Dom

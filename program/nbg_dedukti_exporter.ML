@@ -70,6 +70,11 @@ struct
     | TProper a => "(proper_fm " ^ termToLP a ^ ")"
     | TTrans a => "(trans_fm " ^ termToLP a ^ ")"
     | TOrd a => "(ord_fm " ^ termToLP a ^ ")"
+    | TLimitOrd a => "(limit_ord_fm " ^ termToLP a ^ ")"
+    | TNonemptyLimitOrd a => "(nonempty_limit_ord_fm " ^ termToLP a ^ ")"
+    | TClassPreuniverse a => "(class_preuniverse_fm " ^ termToLP a ^ ")"
+    | TFamily (r,f,g,d) =>
+        "(" ^ familyName (r,d) ^ "_fm " ^ String.concatWith " " (List.map termToLP (familyArgs f g d)) ^ ")"
     | TInd a => "(ind_fm " ^ termToLP a ^ ")"
     | THereditary a => "(hereditary_fm " ^ termToLP a ^ ")"
     | TPowerful a => "(powerful_fm " ^ termToLP a ^ ")"
@@ -219,6 +224,13 @@ struct
     "symbol proper_fm : Class -> Fm;\n" ^
     "symbol trans_fm : Class -> Fm;\n" ^
     "symbol ord_fm : Class -> Fm;\n" ^
+    "symbol limit_ord_fm : Class -> Fm;\n" ^
+    "symbol nonempty_limit_ord_fm : Class -> Fm;\n" ^
+    "symbol class_preuniverse_fm : Class -> Fm;\n" ^
+    "symbol FamEq_fm : Class -> Class -> Fm;\n" ^
+    "symbol FamIn_fm : Class -> Class -> Fm;\n" ^
+    "symbol FamEqOver_fm : Class -> Class -> Class -> Fm;\n" ^
+    "symbol FamInOver_fm : Class -> Class -> Class -> Fm;\n" ^
     "symbol ind_fm : Class -> Fm;\n" ^
     "symbol func_fm : Class -> Class -> Class -> Fm;\n" ^
     "symbol inj_fm : Class -> Class -> Class -> Fm;\n" ^

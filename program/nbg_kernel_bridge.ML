@@ -99,6 +99,11 @@ struct
       | NBGCompiler.TProper a => VerifiedTheorems.IsProper (trTm a)
       | NBGCompiler.TTrans a => VerifiedTheorems.Trans (trTm a)
       | NBGCompiler.TOrd a => VerifiedTheorems.Ord (trTm a)
+      | NBGCompiler.TLimitOrd a => pred1 "LimitOrd" a
+      | NBGCompiler.TNonemptyLimitOrd a => pred1 "NonemptyLimitOrd" a
+      | NBGCompiler.TClassPreuniverse a => pred1 "ClassPreuniverse" a
+      | NBGCompiler.TFamily (r,f,g,d) =>
+          List.foldl (fn (a,h) => App (h,trTm a)) (Const (NBGCompiler.familyName (r,d))) (NBGCompiler.familyArgs f g d)
       | NBGCompiler.TInd a => VerifiedTheorems.Ind (trTm a)
       | NBGCompiler.THereditary a => pred1 "Hereditary" a
       | NBGCompiler.TPowerful a => pred1 "Powerful" a
@@ -172,6 +177,10 @@ struct
     | NBGCompiler.TProper a => freeClassVarsOfTerm a
     | NBGCompiler.TTrans a => freeClassVarsOfTerm a
     | NBGCompiler.TOrd a => freeClassVarsOfTerm a
+    | NBGCompiler.TLimitOrd a => freeClassVarsOfTerm a
+    | NBGCompiler.TNonemptyLimitOrd a => freeClassVarsOfTerm a
+    | NBGCompiler.TClassPreuniverse a => freeClassVarsOfTerm a
+    | NBGCompiler.TFamily (_,f,g,d) => List.concat (List.map freeClassVarsOfTerm (NBGCompiler.familyArgs f g d))
     | NBGCompiler.TInd a => freeClassVarsOfTerm a
     | NBGCompiler.THereditary a => freeClassVarsOfTerm a
     | NBGCompiler.TPowerful a => freeClassVarsOfTerm a

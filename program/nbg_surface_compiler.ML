@@ -410,6 +410,13 @@ struct
     | TProper a => CDOPair (Const "Q_Proper", encodeQuotedTerm a)
     | TTrans a => CDOPair (Const "Q_Trans", encodeQuotedTerm a)
     | TOrd a => CDOPair (Const "Q_Ord", encodeQuotedTerm a)
+    | TLimitOrd a => CDOPair (Const "Q_LimitOrd", encodeQuotedTerm a)
+    | TNonemptyLimitOrd a => CDOPair (Const "Q_NonemptyLimitOrd", encodeQuotedTerm a)
+    | TClassPreuniverse a => CDOPair (Const "Q_ClassPreuniverse", encodeQuotedTerm a)
+    | TFamily (r,f,g,d) =>
+        let val args = case d of NONE => CDOPair (encodeQuotedTerm f,encodeQuotedTerm g)
+                           | SOME a => CDOPair (encodeQuotedTerm f,CDOPair (encodeQuotedTerm g,encodeQuotedTerm a))
+        in CDOPair (Const ("Q_" ^ familyName (r,d)),args) end
     | TInd a => CDOPair (Const "Q_Ind", encodeQuotedTerm a)
     | THereditary a => CDOPair (Const "Q_Hereditary", encodeQuotedTerm a)
     | TPowerful a => CDOPair (Const "Q_Powerful", encodeQuotedTerm a)
@@ -664,6 +671,14 @@ struct
       | _ => (lhs, rest1)
     end
 
+  and parseFamily r over toks =
+    let val (f, tail) = parseTerm toks
+        val (g, tail) = parseTerm (expect TokComma tail)
+        val (domain, tail) = if over then
+            let val (a, rest) = parseTerm (expect TokComma tail) in (SOME a, rest) end
+          else (NONE,tail)
+    in (TFamily (r,f,g,domain), expect TokRParen tail) end
+
   and parseAtomFormula (toks: Token list) : Type * Token list =
     case toks of
       TokTop :: rest => (TTop, rest)
@@ -685,6 +700,19 @@ struct
         in
           (TProper t, rest2)
         end
+    | TokIdent "FamEq" :: TokLParen :: rest => parseFamily FamilyEqual false rest
+    | TokIdent "FamIn" :: TokLParen :: rest => parseFamily FamilyMember false rest
+    | TokIdent "FamEqOver" :: TokLParen :: rest => parseFamily FamilyEqual true rest
+    | TokIdent "FamInOver" :: TokLParen :: rest => parseFamily FamilyMember true rest
+    | TokIdent "LimitOrd" :: TokLParen :: rest =>
+        let val (a, tail) = parseTerm rest
+        in (TLimitOrd a, expect TokRParen tail) end
+    | TokIdent "NonemptyLimitOrd" :: TokLParen :: rest =>
+        let val (a, tail) = parseTerm rest
+        in (TNonemptyLimitOrd a, expect TokRParen tail) end
+    | TokIdent "ClassPreuniverse" :: TokLParen :: rest =>
+        let val (a, tail) = parseTerm rest
+        in (TClassPreuniverse a, expect TokRParen tail) end
     | TokIdent "ClassUniverse" :: TokLParen :: rest =>
         let val (u, tail) = parseTerm rest
         in (TClassUniverse u, expect TokRParen tail) end

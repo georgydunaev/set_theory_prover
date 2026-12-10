@@ -64,7 +64,7 @@ KernelDef  [core, or an unchecked postulate (decided per definition)]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h, k, u
-  Library: class_preuniverses.ML, def_generators.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, universe_definitions.ML
+  Library: class_preuniverses.ML, def_generators.ML, eq_subst.ML, guarded_definitions.ML, omega_cardinal.ML, universal_class_tightness.ML, universe_definitions.ML
 Weakening  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.weak
   Recheck: none yet
@@ -166,7 +166,7 @@ A13  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, k, l, n, v, z
-  Library: cardinal_bounds.ML, entry_proofs.ML, omega_cardinal.ML, type_conditionals.ML, universe_definitions.ML
+  Library: cardinal_bounds.ML, class_injection_bounds.ML, entry_proofs.ML, omega_cardinal.ML, type_conditionals.ML, universal_class_size.ML, universal_class_tightness.ML, universe_definitions.ML
 MP  [core]
   Lean:    none yet
   Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
@@ -178,7 +178,7 @@ Ident  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices aa, ao, d, f, g, h, i, l, n, t, v, z
-  Library: class_equality.ML, class_preuniverses.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, seq_kit_base.ML, universe_definitions.ML
+  Library: class_equality.ML, class_preuniverses.ML, def_generators.ML, eq_subst.ML, foundations.ML, guarded_definitions.ML, let_subst.ML, proper_universe.ML, seq_kit_base.ML, universal_class_tightness.ML, universe_definitions.ML
 Cut  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1/Sequent.lean Derives.cut
   Recheck: none yet
@@ -274,7 +274,7 @@ ComprAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, z
-  Library: conditional_from_comprehension.ML, def_generators.ML, entry_proofs.ML, eq_subst.ML, omega_cardinal.ML, seq_kit.ML, universe_definitions.ML
+  Library: conditional_from_comprehension.ML, def_generators.ML, entry_proofs.ML, eq_subst.ML, omega_cardinal.ML, seq_kit.ML, universal_class_size.ML, universe_definitions.ML
 EpsIndAx  [core]
   Lean:    none yet
   Recheck: none yet
@@ -304,13 +304,13 @@ HeredityAx  [core]
   Recheck: none yet
   Self:    none yet
   Tests:   slices h
-  Library: entry_proofs.ML, omega_cardinal.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML, union_from_tarski.ML, universe_definitions.ML
+  Library: entry_proofs.ML, omega_cardinal.ML, projection_sets.ML, set_images.ML, successor_recursion_approximation.ML, type_former_models.ML, union_from_tarski.ML, universal_class_size.ML, universe_definitions.ML
 SizeLimAx  [core]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
   Tests:   none yet
-  Library: cardinal_bounds.ML, entry_proofs.ML, universe_definitions.ML
+  Library: cardinal_bounds.ML, class_injection_bounds.ML, entry_proofs.ML, universe_definitions.ML
 PairSetAx  [core]
   Lean:    none yet
   Recheck: none yet
