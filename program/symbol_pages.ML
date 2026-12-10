@@ -1625,7 +1625,10 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     ) else if sym = g_not_equal_to then (
         (htStrong ("[Defined Relation] Natural-Language &amp; Formal Definition:") ^ " Negated identity relation (" ^ g_left_double_quotation_mark ^ htCode "X" ^ " and " ^ htCode "Y" ^ " denote distinct objects" ^ g_right_double_quotation_mark ^ "), defined as " ^ htCode ("(X " ^ g_not_equal_to ^ " Y) " ^ g_long_left_right_arrow ^ " " ^ g_not_sign ^ "(X = Y)") ^ ".")
     ) else if sym = ":" then (
-        (htStrong ("[Primitive Kernel Judgment] Natural-Language Definition:") ^ " Typing / conglomerate sort annotation (" ^ g_left_double_quotation_mark ^ "term or variable " ^ htCode "t" ^ " has type/conglomerate " ^ htCode "A" ^ g_right_double_quotation_mark ^ "). Each type " ^ htCode ("A : Type") ^ " is a predicate on the conglomerate of all classes; " ^ htCode "Class" ^ " is the constant-true predicate " ^ htCode (g_greek_small_lamda ^ "(C:Class)." ^ g_down_tack) ^ ".")
+        "In a binder " ^ htCode "(x : A)" ^ " the colon separates the variable from its type. In a typing judgement " ^
+        htCode "t : A" ^ " it separates the term from its assigned type."
+    ) else if sym = g_proportion then (
+        "In a metalevel constructor signature the double colon separates the constructor name from its type."
     ) else if sym = g_down_tack then (
         (htStrong ("[Primitive / Axiomatic] Natural-Language &amp; Axiomatic Definition:") ^ " Verum / logical truth constant (" ^ g_left_double_quotation_mark ^ "the unconditionally true proposition / canonical truth value in " ^ htCode "Bool" ^ g_right_double_quotation_mark ^ "), postulated as a theorem by Axiom A13 (" ^ htCodeOpen) ^ ref_entry "axm_prop_verum" ^ (": " ^ g_down_tack ^ htCodeClose ^ ").")
     ) else if sym = g_up_tack then (
