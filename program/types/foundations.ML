@@ -2572,6 +2572,7 @@ val _ = CheckSelection.useIfNeeded "types/type_conditionals.ML";
 val _ = CheckSelection.useIfNeeded "types/guarded_definitions.ML";
 val _ = CheckSelection.useIfNeeded "types/let_subst.ML";
 val _ = CheckSelection.useIfNeeded "types/seq_kit.ML";
+val _ = CheckSelection.useIfNeeded "types/epsilon_quantifiers.ML";
 val _ = CheckSelection.useIfNeeded "types/universal_class_tightness.ML";
 val _ = CheckSelection.useIfNeeded "types/cardinal_bounds.ML";
 val _ = CheckSelection.useIfNeeded "types/unordered_set_pair.ML";

@@ -379,7 +379,7 @@ The empty ordinal is closed under successors of its elements.
 U is closed under indexed unions when the union of values F(i), for i in an index set D in U, is again in U.
 
 @ def_von_neumann_stage_laws
-For a candidate class V, VStageLaws(V) says that V(∅) is empty, successor stages take power sets, and limit stages take unions of earlier stages. It also requires every ordinal to be zero, a successor, or a limit.
+For a candidate class V, VStageLaws(V) says that the stage V(α) at each ordinal α is the union of the power sets of all earlier stages.
 
 @ def_von_neumann_stage_graph
 An object belongs to VStageGraph exactly when it belongs to every class-function V satisfying VStageLaws(V).
@@ -680,3 +680,18 @@ The members of set2 are the empty set and its singleton.
 
 @ thm_numeral_tags_distinct
 Each of set0, set1 and set2 differs from the other two.
+
+@ thm_von_neumann_stage_zero
+The stage of the cumulative hierarchy at zero is empty.
+
+@ thm_von_neumann_stage_successor
+The stage after a set ordinal is the power class of the stage at that ordinal.
+
+@ thm_von_neumann_stage_limit
+The stage at a limit ordinal is the union of all earlier stages.
+
+@ thm_exists_via_epsilon
+Some set lies in P exactly when the set chosen by epsilon from P is a set in P.
+
+@ thm_forall_via_epsilon
+Every set lies in P exactly when the epsilon choice of a set outside P, if it is a set, still lies in P.

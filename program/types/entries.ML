@@ -1105,7 +1105,7 @@ fun v_stage_laws_def_entry () : Entry =
   field_title       = "Von Neumann cumulative hierarchy recursion laws",
   field_yty         = YDef,
   field_data        = DFm (v_stage_laws_def_entry_fm),
-  field_opt_comment = SOME (("VStageLaws(V) states the recursion equations of the cumulative hierarchy (the stage at 0, at a successor A " ^ g_union ^ " {A}, and at a limit ordinal) together with the classification of ordinals into zero, successor and limit. Here and in def_von_neumann_stage_graph, def_set_rank_laws, thm_von_neumann_stage_sub_universe, thm_universe_sub_von_neumann_stage, thm_von_neumann_hierarchy_by_transfinite_recursion the bound class variable V is a candidate stage operator, applied as V(A); it is not the universal class V of def_universal_class.")),
+  field_opt_comment = SOME (("VStageLaws(V) states the single recursion law V(A) = " ^ g_n_ary_union ^ "{P(V(B)) | B " ^ g_element_of ^ " A} for every ordinal A. The equations at zero, at a successor and at a limit are the theorems thm_von_neumann_stage_zero, thm_von_neumann_stage_successor and thm_von_neumann_stage_limit. Here and in def_von_neumann_stage_graph, def_set_rank_laws, thm_von_neumann_stage_sub_universe, thm_universe_sub_von_neumann_stage, thm_von_neumann_hierarchy_by_transfinite_recursion the bound class variable V is a candidate stage operator, applied as V(A); it is not the universal class V of def_universal_class.")),
   field_cmd         = Unit_id
 };
 
@@ -2224,6 +2224,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_universe_inter_on_is_ordinal",  universe_inter_on_ord_thm_entry),
   ("thm_universe_union_closed_from_indexed_union", universe_union_closed_from_indexed_union_thm_entry),
   ("thm_transitive_successor_sub_power", checked_class_law "The successor of a transitive class is contained in its power class" thm_transitive_successor_sub_power),
+  ("thm_von_neumann_stage_zero", checked_class_law "The von Neumann stage at zero is empty" thm_von_neumann_stage_zero),
+  ("thm_von_neumann_stage_successor", checked_class_law "The von Neumann stage at a successor is the power class of the previous stage" thm_von_neumann_stage_successor),
+  ("thm_von_neumann_stage_limit", checked_class_law "The von Neumann stage at a limit is the union of the earlier stages" thm_von_neumann_stage_limit),
   ("thm_universe_inter_on_is_limit_ordinal", universe_inter_on_is_limit_ord_thm_entry),
   ("thm_von_neumann_stage_sub_universe", v_stage_sub_universe_thm_entry),
   ("thm_universe_sub_von_neumann_stage", universe_sub_v_stage_thm_entry),
@@ -2262,6 +2265,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_union",                     union_thm_entry),
   ("rul_omnis",                     omnis_rul_entry),
   ("axm_global_choice",              global_choice_rul_entry),
+  ("thm_exists_via_epsilon", checked_class_law "Existential quantifier over sets through epsilon" thm_exists_via_epsilon),
+  ("thm_forall_via_epsilon", checked_class_law "Universal quantifier over sets through epsilon" thm_forall_via_epsilon),
   ("rul_in_t",                       in_t_rul_entry),
   ("def_description_binder",         description_binder_rul_entry),
   ("def_recursion_law",              recursion_law_def_entry),

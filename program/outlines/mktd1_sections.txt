@@ -95,6 +95,9 @@ def_recursion_solution
 def_transfinite_recursion_graph
 def_von_neumann_step_generator
 def_von_neumann_stage_laws
+thm_von_neumann_stage_zero
+thm_von_neumann_stage_successor
+thm_von_neumann_stage_limit
 def_von_neumann_stage_graph
 def_set_rank_laws
 def_set_rank_graph
@@ -143,6 +146,8 @@ axm_size_limitation
 axm_omega_is_set
 axm_tarski_universes
 axm_global_choice
+thm_exists_via_epsilon
+thm_forall_via_epsilon
 axm_pair_set
 axm_card_less_order
 == Metalevel

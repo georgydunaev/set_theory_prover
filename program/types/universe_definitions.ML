@@ -3688,6 +3688,13 @@ fun fold_maps_into (fm: Truth.Expression) : Truth.Expression option =
            | _ => NONE)
     | _ => NONE;
 
+(* [WHY] Operator 2026-12-10: one law, V(A) = U {P(V(B)) | B in A} for every ordinal A, instead
+   of three recursion equations plus the zero/successor/limit split of ordinals. The three
+   equations are theorems below (thm_von_neumann_stage_zero, _successor, _limit). *)
+fun v_stage_family (V_op: Class.Expression) (A: Variable) (B: Variable) (Y: Variable) : Class.Expression =
+  EInject (HC (CpKappa (ClassBound Y (Exis (TyVariable_id (B, TClass))
+    (And (In (EVar B) (EVar A)) (Eq (EVar Y) (EInject (CHPower (EInject (CHValOf (V_op, EVar B)))))))))));
+
 val def_v_stage_laws_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
@@ -3701,39 +3708,212 @@ val def_v_stage_laws_cert : KernelDefinitions.def_cert =
               EInject (HP (TpSymbol ("VStageLaws", false, [EInject (HLO (VClass V_op))])))
              | _ => raise (excErr "def_von_neumann_stage_laws: arity mismatch"),
       rhs = fn [V_op] => (fn [LVariable_id A, LVariable_id B, LVariable_id Y] =>
-        let
-          fun v_of t = EInject (CHValOf (V_op, t))
-          fun succ_term t = ord_succ_of t
-          val eA = EVar A
-          val eB = EVar B
-          val eY = EVar Y
-          val fm_ord_A = EInject (HPOrd eA)
-          val fm_lim_A = EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [EInject (HLO (VClass eA))])))
-          val law1_base = Eq (v_of eEmptySet) eEmptySet
-          val law2_succ =
-            Fora (TyVariable_id (A, TClass))
-              (Impl fm_ord_A (Eq (v_of (succ_term eA)) (EInject (CHPower (v_of eA)))))
-          val fam_v_A =
-            EInject (HC (CpKappa (ClassBound Y (Exis (TyVariable_id (B, TClass))
-                (And (In eB eA) (Eq eY (v_of eB)))))))
-          val law3_limit =
-            Fora (TyVariable_id (A, TClass))
-              (Impl fm_lim_A (Eq (v_of eA) (EInject (CHUnion fam_v_A))))
-          val law4_dichot =
-            Fora (TyVariable_id (A, TClass))
-              (Impl fm_ord_A
-                (Or (Eq eA eEmptySet)
-                    (Or (Exis (TyVariable_id (B, TClass))
-                          (And (In eB eA) (Eq eA (succ_term eB))))
-                        fm_lim_A)))
-        in
-          And law1_base (And law2_succ (And law3_limit law4_dichot))
-        end
+          Fora (TyVariable_id (A, TClass))
+            (Impl (EInject (HPOrd (EVar A)))
+              (Eq (EInject (CHValOf (V_op, EVar A))) (EInject (CHUnion (v_stage_family V_op A B Y)))))
        | _ => raise (excErr "def_von_neumann_stage_laws: extra_bound mismatch"))
        | _ => raise (excErr "def_von_neumann_stage_laws: params mismatch")
     }
   end;
 val _ = EqSubst.expand_on_unfold def_v_stage_laws_cert;
+
+(* The recursion equations of the hierarchy follow from the single law without induction:
+   for ordinals B c= C, V(B) c= V(C), because every P(V(D)) with D in B also occurs for C.
+   A class comprehension collects only sets, so the successor and limit equations assume the
+   values they collect are sets (Tarski's axiom gives P(x) set for a set x). *)
+local
+  open GlobVar ThmWithPrf SeqKitBase
+  val V = EVar vV
+  val laws = EInject (HP (TpSymbol ("VStageLaws", false, [lo V])))
+  fun app t = EInject (CHValOf (V, t))
+  fun pow t = EInject (CHPower t)
+  fun sng t = EInject (CHSingleton t)
+  fun succ t = EInject (CHBinUnion (t, sng t))
+  val emp = eEmptySet
+  fun iffRight th = case concl th of EInject (HP (TpIff (_, q))) => q | _ => err "stage: iff"
+  fun conj fm = case fm of EInject (HP (TpAnd pair)) => pair | _ => err "stage: conjunction"
+  fun choose th k = let val i = DefGen.fresh_var ()
+    in exE_as i th (fn h => k (EVar i) (hyp (h :: gl_of th) h)) end
+  fun freshUse lemma args th = use (allE (lift (gl_of th) (EqSubst.freshen lemma)) args) th
+  fun inSet th = let val (t, c) = dest_in (concl th) in freshUse thm_in_imp_set [t, c] th end
+  fun eqSym th = let val (x, y) = dest_eq (concl th) in freshUse thm_eq_sym [x, y] th end
+  fun eqRefl g t = lift g (allE (EqSubst.freshen thm_eq_refl) [t])
+  fun rw thEq q th = fwd (EqSubst.eq_subst_fm [thEq] (concl th) q) th
+  fun kappaIff K t = case K of
+      EInject (HC (CpKappa (b as Fm_TyBound_id (TyBound_id (TyVariable_id (w, _), _))))) =>
+        allE (allI w (ComprAx b)) [t]
+    | _ => err "stage: kappa"
+  (* gl |- VStageLaws(V), gl |- a ordinal  ==>  gl |- V(a) = U K_a *)
+  fun lawAt thLaws ordA =
+    let val a = case concl ordA of EInject h => valOf (destHPOrd h) | _ => err "stage: ordinal"
+    in use (allE (fwd (unf def_v_stage_laws_cert [V]) thLaws) [a]) ordA end
+  fun family law = case #2 (dest_eq (concl law)) of
+      EInject h => (case destCHUnion h of SOME k => k | NONE => err "stage: union")
+    | _ => err "stage: union"
+  (* gl |- x in V(a) ==> k b (b in a) (x in P(V(b))) (P(V(b)) set) *)
+  fun stageElim law xIn k =
+    let
+      val (x, _) = dest_in (concl xIn)
+      val K = family law
+      val xU = rw law (In x (EInject (CHUnion K))) xIn
+      val parts = fwd (elem def_unary_union_cert [K] x) xU
+    in choose (andE2 parts) (fn y => fn info =>
+         let val yParts = fwd (kappaIff K y) (andE1 info)
+         in choose (andE2 yParts) (fn b => fn bInfo =>
+              let val toPow = andE2 bInfo
+                  val inner = gl_of bInfo
+              in k b (andE1 bInfo) (rw toPow (In x (pow (app b))) (lift inner (andE2 info)))
+                   (rw toPow (EInject (HPSet (pow (app b)))) (lift inner (andE1 yParts))) end) end) end
+  (* gl |- b in a, gl |- x in P(V(b)), gl |- P(V(b)) set  ==>  gl |- x in V(a) *)
+  fun stageIntro law bIn xIn pSet =
+    let
+      val (x, _) = dest_in (concl xIn)
+      val (b, _) = dest_in (concl bIn)
+      val P = pow (app b)
+      val K = family law
+      val memberRule = kappaIff K P
+      val (_, ex) = conj (iffRight memberRule)
+      val pK = bwd memberRule (andI pSet (exI ex b (andI bIn (eqRefl (gl_of bIn) P))))
+      val unionRule = elem def_unary_union_cert [K] x
+      val (_, exU) = conj (iffRight unionRule)
+      val xU = bwd unionRule (andI (inSet xIn) (exI exU P (andI pK xIn)))
+    in rw (eqSym law) (In x (#1 (dest_eq (concl law)))) xU end
+  (* V(b) c= V(c) for ordinals b c= c *)
+  fun mono thLaws ordB ordC sub =
+    let
+      val lawB = lawAt thLaws ordB and lawC = lawAt thLaws ordC
+      val b = #1 (dest_eq (concl lawB)) and c = #1 (dest_eq (concl lawC))
+      val xv = DefGen.fresh_var ()
+      val h = In (EVar xv) b
+      val xIn = hyp (h :: gl_of sub) h
+    in subI b c xv (stageElim (lift (gl_of xIn) lawB) xIn (fn _ => fn dIn => fn xP => fn pSet =>
+         stageIntro (lift (gl_of dIn) lawC) (subE (lift (gl_of dIn) sub) dIn) xP pSet)) end
+  (* gl |- x in P(a)  ==>  gl |- x c= a *)
+  fun powerSub thIn =
+    let val (x, p) = dest_in (concl thIn)
+        val a = case p of EInject h => valOf (destCHPower h) | _ => err "stage: power"
+    in andE2 (fwd (elem def_power_class_cert [a] x) thIn) end
+
+  val zero =
+    let
+      val g = [laws]
+      val law = lawAt (hyp g laws) (lift g (EqSubst.freshen thm_emptyset_is_ordinal))
+      val xv = DefGen.fresh_var ()
+      val h = In (EVar xv) (app emp)
+      val gx = h :: g
+      val empty = stageElim (lift gx law) (hyp gx h) (fn _ => fn bIn => fn _ => fn _ =>
+        let val (b, _) = dest_in (concl bIn)
+        in botE (negE (lift (gl_of bIn) (allE (EqSubst.freshen thm_not_in_emptyset) [b])) bIn)
+                (In (EVar xv) emp) end)
+      val down = subI (app emp) emp xv empty
+      val up = lift g (allE (EqSubst.freshen thm_emptyset_subclass_all) [app emp])
+    in allI vV (impI (eqI down up)) end
+
+  val successor =
+    let
+      val A = EVar vA
+      val hA = And (In A (EInject CHOn)) (EInject (HPSet (app A)))
+      val g = [hA, laws]
+      val args = hyp g hA
+      val aOn = andE1 args
+      val ordA = freshUse thm_in_on_to_ordinal [A] aOn
+      val aSet = freshUse thm_in_on_to_set [A] aOn
+      val ordS = freshUse thm_ord_succ_is_ordinal [A] ordA
+      val thLaws = hyp g laws
+      val lawS = lawAt thLaws ordS
+      val S = succ A
+      val trans = andE1 (fwd (unf def_ordinal_class_cert [A]) ordA)
+      val sSubPow = freshUse thm_transitive_successor_sub_power [A] trans
+      val xv = DefGen.fresh_var ()
+      val x = EVar xv
+      val h1 = In x (app S)
+      val g1 = h1 :: g
+      val forward = stageElim (lift g1 lawS) (hyp g1 h1) (fn b => fn bIn => fn xP => fn _ =>
+        let
+          val gb = gl_of bIn
+          val ordB = use (allE (lift gb (EqSubst.freshen thm_elem_of_ordinal_is_ordinal)) [S, b])
+                         (andI (lift gb ordS) bIn)
+          val bSubA = powerSub (subE (lift gb sSubPow) bIn)
+          val vb = mono (lift gb thLaws) ordB (lift gb ordA) bSubA
+          val xSub = powerSub xP
+          val zv = DefGen.fresh_var ()
+          val hz = In (EVar zv) x
+          val gz = hz :: gl_of xP
+          val zIn = subE (lift gz vb) (subE (lift gz xSub) (hyp gz hz))
+        in bwd (elem def_power_class_cert [app A] x) (andI (inSet xP) (subI x (app A) zv zIn)) end)
+      val h2 = In x (pow (app A))
+      val g2 = h2 :: g
+      val aInSng = bwd (elem def_singleton_cert [A] A) (andI (lift g2 aSet) (eqRefl g2 A))
+      val aInS = bwd (elem def_binunion_cert [A, sng A] A) (andI (lift g2 aSet) (orI2 (In A A) aInSng))
+      val pSet = freshUse lem_power_set_from_tarski [app A] (lift g2 (andE2 args))
+      val backward = stageIntro (lift g2 lawS) aInS (hyp g2 h2) pSet
+    in allI vV (impI (allI vA (impI (eqI (subI (app S) (pow (app A)) xv forward)
+                                        (subI (pow (app A)) (app S) xv backward))))) end
+
+  val limit =
+    let
+      val A = EVar vA and B = EVar vB and Y = EVar vY
+      val lim = EInject (HP (TpSymbol ("NonemptyLimitOrd", false, [lo A])))
+      val sets = Fora (TyVariable_id (vB, TClass)) (Impl (In B A) (EInject (HPSet (app B))))
+      val hA = And lim sets
+      val g = [hA, laws]
+      val args = hyp g hA
+      val limitParts = fwd (unf def_nonempty_limit_ord_cert [A]) (andE1 args)
+      val limUnf = fwd (unf def_limit_ord_cert [A]) (andE1 limitParts)
+      val ordA = andE1 limUnf
+      val succClosed = andE2 limUnf
+      val thLaws = hyp g laws
+      val lawA = lawAt thLaws ordA
+      val fam = EInject (HC (CpKappa (ClassBound vY (Exis (TyVariable_id (vB, TClass))
+                  (And (In B A) (Eq Y (app B)))))))
+      val target = EInject (CHUnion fam)
+      val xv = DefGen.fresh_var ()
+      val x = EVar xv
+      fun ordOf gb cIn = let val (c, _) = dest_in (concl cIn)
+        in use (allE (lift gb (EqSubst.freshen thm_elem_of_ordinal_is_ordinal)) [A, c]) (andI (lift gb ordA) cIn) end
+      (* x in V(c) with c in A  ==>  x in U fam *)
+      fun intoFamily cIn xIn =
+        let
+          val gb = gl_of xIn
+          val (c, _) = dest_in (concl cIn)
+          val memberRule = kappaIff fam (app c)
+          val (_, ex) = conj (iffRight memberRule)
+          val vcSet = use (allE (lift gb (andE2 args)) [c]) cIn
+          val inFam = bwd memberRule (andI vcSet (exI ex c (andI cIn (eqRefl gb (app c)))))
+          val unionRule = elem def_unary_union_cert [fam] x
+          val (_, exU) = conj (iffRight unionRule)
+        in bwd unionRule (andI (inSet xIn) (exI exU (app c) (andI inFam xIn))) end
+      val h1 = In x (app A)
+      val g1 = h1 :: g
+      val forward = stageElim (lift g1 lawA) (hyp g1 h1) (fn b => fn bIn => fn xP => fn pSet =>
+        let
+          val gb = gl_of bIn
+          val sIn = use (allE (lift gb succClosed) [b]) bIn
+          val lawS = lawAt (lift gb thLaws) (ordOf gb sIn)
+          val bInS = bwd (elem def_binunion_cert [b, sng b] b)
+                       (andI (inSet bIn) (orI2 (In b b) (bwd (elem def_singleton_cert [b] b)
+                                                    (andI (inSet bIn) (eqRefl gb b)))))
+        in intoFamily sIn (stageIntro lawS bInS xP pSet) end)
+      val h2 = In x target
+      val g2 = h2 :: g
+      val parts = fwd (elem def_unary_union_cert [fam] x) (hyp g2 h2)
+      val backward = choose (andE2 parts) (fn y => fn info =>
+        let val yParts = fwd (kappaIff fam y) (andE1 info)
+        in choose (andE2 yParts) (fn c => fn cInfo =>
+             let
+               val gc = gl_of cInfo
+               val cIn = andE1 cInfo
+               val xVc = rw (andE2 cInfo) (In x (app c)) (lift gc (andE2 info))
+               val sub = andE1 (fwd (unf def_ordinal_class_cert [A]) (lift gc ordA))
+               val cSubA = use (allE (fwd (unf def_transitive_class_cert [A]) sub) [c]) cIn
+             in subE (mono (lift gc thLaws) (ordOf gc cIn) (lift gc ordA) cSubA) xVc end) end)
+    in allI vV (impI (allI vA (impI (eqI (subI (app A) target xv forward)
+                                        (subI target (app A) xv backward))))) end
+in
+  val thm_von_neumann_stage_zero = DefGen.verify "thm_von_neumann_stage_zero" zero
+  val thm_von_neumann_stage_successor = DefGen.verify "thm_von_neumann_stage_successor" successor
+  val thm_von_neumann_stage_limit = DefGen.verify "thm_von_neumann_stage_limit" limit
+end;
 
 val eVStageGraph : Class.Expression =
   EInject (HC (CpSymbol ("VStageGraph", false, [])));
@@ -3861,7 +4041,6 @@ val (
   thm_step1a_union_closed_from_indexed_union,
   thm_step0_trivial_empty_u,
   thm_step2_v_0_in_u,
-  thm_step2_v_succ_in_u,
   thm_step2_v_limit_fam_sub_u,
   thm_step2_v_kappa_sub_u,
   thm_step3_rank_succ_in_u,
@@ -4361,10 +4540,9 @@ val (
       MP th_triv_kap_sub_emp
          (Weak c_triv (inst (lo_class eKappa) thm_subclass_emptyset_to_eq_emptyset))
 
-    (* From VStageLaws(V) Law 1: V(emptyset) = emptyset, hence emptyset = V(emptyset), hence U = V(emptyset) *)
-    val th_triv_vlaws_unf =
-      def_to_elim (Weak c_triv (inst (lo_class ctV) th_def_v_laws)) th_triv_vlaws
-    val th_triv_v0_eq_emp = and_elim1_I th_triv_vlaws_unf
+    (* thm_von_neumann_stage_zero: V(emptyset) = emptyset, hence emptyset = V(emptyset), hence U = V(emptyset) *)
+    val th_triv_v0_eq_emp =
+      MP th_triv_vlaws (Weak c_triv (inst (lo_class ctV) thm_von_neumann_stage_zero))
     val th_triv_emp_eq_v0 =
       MP th_triv_v0_eq_emp
          (Weak c_triv (inst (lo_class eEmptySet) (inst (lo_class eV0) th_eq_sym)))
@@ -4383,9 +4561,8 @@ val (
     val th_s2b_id = Ident Fau fm_s2_base_hyp
     val th_s2b_vlaws = and_elim1_I th_s2b_id
     val th_s2b_univ = and_elim2_I th_s2b_id
-    val th_s2b_vlaws_unf =
-      def_to_elim (Weak c_s2_base (inst (lo_class ctV) th_def_v_laws)) th_s2b_vlaws
-    val th_s2b_v0_eq_emp = and_elim1_I th_s2b_vlaws_unf
+    val th_s2b_v0_eq_emp =
+      MP th_s2b_vlaws (Weak c_s2_base (inst (lo_class ctV) thm_von_neumann_stage_zero))
     val th_s2b_emp_eq_v0 =
       MP th_s2b_v0_eq_emp
          (Weak c_s2_base (inst (lo_class eEmptySet) (inst (lo_class eV0) th_eq_sym)))
@@ -4400,49 +4577,6 @@ val (
       def_to_elim (inst (lo_class ctU) th_s2b_forall_W) th_s2b_emp_in_U
     val th_step2_v_0_in_u =
       close_forall_direct vV (close_forall vU th_s2b_v0_in_U)
-
-    (* 10. Step 2 Successor Case:
-           forall V U A,
-             (VStageLaws(V) /\ ((U Powerful) /\ ((A ordinal) /\ (V(A) in U)))) ->
-             (V(A u {A}) in U) *)
-    val eVA = EInject (CHValOf (ctV, ctA))
-    val eSuccA = EInject (CHBinUnion (ctA, EInject (CHSingleton ctA)))
-    val eVSuccA = EInject (CHValOf (ctV, eSuccA))
-    val ePowVA = EInject (CHPower eVA)
-    val fm_U_pow = EInject (HPPowerful ctU)
-    val fm_A_ord = EInject (HPOrd ctA)
-    val fm_VA_in_U = In eVA ctU
-    val fm_s2_succ_hyp = And fm_v_laws_V (And fm_U_pow (And fm_A_ord fm_VA_in_U))
-    val c_s2_succ = ctx1 fm_s2_succ_hyp
-    val th_s2s_id = Ident Fau fm_s2_succ_hyp
-    val th_s2s_vlaws = and_elim1_I th_s2s_id
-    val th_s2s_rest1 = and_elim2_I th_s2s_id
-    val th_s2s_pow = and_elim1_I th_s2s_rest1
-    val th_s2s_rest2 = and_elim2_I th_s2s_rest1
-    val th_s2s_A_ord = and_elim1_I th_s2s_rest2
-    val th_s2s_VA_in_U = and_elim2_I th_s2s_rest2
-
-    val th_s2s_pow_unf =
-      def_to_elim
-        (Weak c_s2_succ (inst (lo_class ctU) (Thm.PowerfulDef lvU lvB)))
-        th_s2s_pow
-    val th_s2s_powVA_in_U =
-      MP th_s2s_VA_in_U (inst (lo_class eVA) th_s2s_pow_unf)
-    val th_s2s_vlaws_unf =
-      def_to_elim (Weak c_s2_succ (inst (lo_class ctV) th_def_v_laws)) th_s2s_vlaws
-    val th_s2s_law2 = and_elim1_I (and_elim2_I th_s2s_vlaws_unf)
-    val th_s2s_vsucc_eq_pow =
-      MP th_s2s_A_ord (inst (lo_class ctA) th_s2s_law2)
-    val th_s2s_pow_eq_vsucc =
-      MP th_s2s_vsucc_eq_pow
-         (Weak c_s2_succ (inst (lo_class ePowVA) (inst (lo_class eVSuccA) th_eq_sym)))
-    val th_ris_pow_vsucc =
-      inst (lo_class eVSuccA) (inst (lo_class ePowVA) (RightInSoundAx lvX lvY lvW))
-    val th_s2s_forall_W = MP th_s2s_pow_eq_vsucc (Weak c_s2_succ th_ris_pow_vsucc)
-    val th_s2s_vsucc_in_U =
-      def_to_elim (inst (lo_class ctU) th_s2s_forall_W) th_s2s_powVA_in_U
-    val th_step2_v_succ_in_u =
-      close_forall_direct vV (close_forall_direct vU (close_forall vA th_s2s_vsucc_in_U))
 
     (* 11. Step 2 Family Inclusion Lemma:
            forall V U A,
@@ -4487,6 +4621,22 @@ val (
     val th_step2_v_limit_fam_sub_u =
       close_forall_direct vV (close_forall_direct vU (close_forall vA th_famA_sub_U))
 
+    (* thm_von_neumann_stage_limit at U n On, whose stages lie in U and so are sets:
+       gl |- VStageLaws(V), gl |- NonemptyLimitOrd(U n On), gl |- forall B. B in (U n On) -> V(B) in U
+       ==>  gl |- V(U n On) = U {Y | exists B. B in (U n On) /\ Y = V(B)} *)
+    fun v_limit_stage thLaws thLim thAllB =
+      let
+        open SeqKitBase
+        val (bv, body) = dest_fora (concl thAllB)
+        val (hb, _) = dest_impl body
+        val g = hb :: gl_of thAllB
+        val vbU = use (allE (lift g thAllB) [EVar bv]) (hyp g hb)
+        val (vb, u) = dest_in (concl vbU)
+        val sets = allI bv (impI (use (allE (lift g (EqSubst.freshen thm_in_imp_set)) [vb, u]) vbU))
+        val atV = use (allE (EqSubst.freshen thm_von_neumann_stage_limit) [ctV]) thLaws
+        val (_, kappa) = dest_in hb
+      in use (allE atV [kappa]) (andI thLim sets) end
+
     (* 12. Step 2 Main Inclusion (V_{U n On} c= U):
            forall V U,
              (VStageLaws(V) /\
@@ -4521,11 +4671,7 @@ val (
          (Weak c_s2_main
            (inst (lo_class eKappa)
              (inst (lo_class ctU) (inst (lo_class ctV) th_step2_v_limit_fam_sub_u))))
-    val th_s2m_vlaws_unf =
-      def_to_elim (Weak c_s2_main (inst (lo_class ctV) th_def_v_laws)) th_s2m_vlaws
-    val th_s2m_law3 = and_elim1_I (and_elim2_I (and_elim2_I th_s2m_vlaws_unf))
-    val th_s2m_vkap_eq_ufam =
-      MP th_s2m_lim_kap (inst (lo_class eKappa) th_s2m_law3)
+    val th_s2m_vkap_eq_ufam = v_limit_stage th_s2m_vlaws th_s2m_lim_kap th_s2m_all_B
     val th_lis_vkap_ufam =
       inst (lo_class eUnionFamKap) (inst (lo_class eVKappa) (LeftInSoundAx lvX lvY lvz))
     val th_s2m_fa_z_vkap_ufam =
@@ -4636,11 +4782,7 @@ val (
     val th_s3m_all_B = and_elim1_I th_s3m_rest3
     val th_s3m_all_x = and_elim2_I th_s3m_rest3
 
-    val th_s3m_vlaws_unf =
-      def_to_elim (Weak c_s3_main (inst (lo_class ctV) th_def_v_laws)) th_s3m_vlaws
-    val th_s3m_vlaw3 = and_elim1_I (and_elim2_I (and_elim2_I th_s3m_vlaws_unf))
-    val th_s3m_vkap_eq_ufam =
-      MP th_s3m_lim_kap (inst (lo_class eKappa) th_s3m_vlaw3)
+    val th_s3m_vkap_eq_ufam = v_limit_stage th_s3m_vlaws th_s3m_lim_kap th_s3m_all_B
     val th_s3m_fa_z_vkap_ufam =
       MP th_s3m_vkap_eq_ufam (Weak c_s3_main th_lis_vkap_ufam)
 
@@ -4797,7 +4939,6 @@ val (
      th_step1a_uc_from_iuc,
      th_step0_trivial_empty,
      th_step2_v_0_in_u,
-     th_step2_v_succ_in_u,
      th_step2_v_limit_fam_sub_u,
      th_step2_v_kappa_sub_u,
      th_step3_rank_succ_in_u,
@@ -4855,7 +4996,6 @@ val all_universe_v_kappa_theorems : (string * Thm) list = [
   ("lem_union_closed_from_identity_witness", thm_step1a_union_closed_from_indexed_union),
   ("thm_step0_trivial_empty_u", thm_step0_trivial_empty_u),
   ("thm_step2_v_0_in_u", thm_step2_v_0_in_u),
-  ("thm_step2_v_succ_in_u", thm_step2_v_succ_in_u),
   ("thm_step2_v_limit_fam_sub_u", thm_step2_v_limit_fam_sub_u),
   ("thm_step2_v_kappa_sub_u", thm_step2_v_kappa_sub_u),
   ("thm_step3_rank_succ_in_u", thm_step3_rank_succ_in_u),

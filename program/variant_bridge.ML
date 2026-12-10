@@ -2302,22 +2302,17 @@ struct
             )
           )
       | ("def_von_neumann_stage_laws", [g, a, b]) =>
+          (* g(a) = U {P(g(b)) | b in a} for every ordinal a, with the graph g read as pairs *)
           V1FForall (g, V1TyClass,
-            V1FAnd (
-              V1FIn (V1CDOPair (V1CEmpty, V1CEmpty), V1CVar g),
-              V1FAnd (
-                V1FForall (a, V1TyClass,
-                  V1FImp (
-                    V1FIn (V1CVar a, V1COn),
-                    V1FIn (V1CDOPair (V1CSucc (V1CVar a), V1CPower (V1CVar a)), V1CVar g)
-                  )
-                ),
-                V1FForall (b, V1TyClass,
-                  V1FImp (
-                    V1FIn (V1CVar b, V1COn),
-                    V1FIn (V1CDOPair (V1CVar b, V1CUnion (V1CVar b)), V1CVar g)
-                  )
-                )
+            V1FForall (a, V1TyClass,
+              V1FImp (
+                V1FIn (V1CVar a, V1COn),
+                V1FIn (V1CDOPair (V1CVar a, V1CUnion (V1CKappa ("z",
+                  V1FExists (b, V1TyClass,
+                    V1FAnd (V1FIn (V1CVar b, V1CVar a),
+                      V1FExists ("w", V1TyClass,
+                        V1FAnd (V1FIn (V1CDOPair (V1CVar b, V1CVar "w"), V1CVar g),
+                                V1FEq (V1CVar "z", V1CPower (V1CVar "w"))))))))), V1CVar g)
               )
             )
           )

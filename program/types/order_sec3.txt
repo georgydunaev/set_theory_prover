@@ -116,6 +116,9 @@ def_set_rank_graph
 thm_universe_inter_on_is_ordinal
 thm_universe_union_closed_from_indexed_union
 thm_transitive_successor_sub_power
+thm_von_neumann_stage_zero
+thm_von_neumann_stage_successor
+thm_von_neumann_stage_limit
 thm_universe_inter_on_is_limit_ordinal
 thm_von_neumann_stage_sub_universe
 thm_universe_sub_von_neumann_stage
@@ -152,6 +155,8 @@ thm_w_type_introduction
 thm_w_type_induction
 thm_w_type_inversion
 axm_global_choice
+thm_exists_via_epsilon
+thm_forall_via_epsilon
 rul_in_t
 def_description_binder
 thm_unordered_set_pair

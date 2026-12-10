@@ -1005,10 +1005,10 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "def_indexed_union_closed", rel_entry "thm_universe_union_closed_from_indexed_union", ("class-universe-pred.html", "Class-universe predicate")]),
 
   ("v-stage-laws-pred.html", "VStageLaws", "\\mathrm{VStageLaws}", "Von Neumann Cumulative Hierarchy Stage Laws Predicate (VStageLaws)", kind_unary_pred, sig_unary_pred,
-   ("For a candidate class " ^ htCode "V" ^ ", this predicate states the base, successor and limit equations of the cumulative hierarchy, and requires every ordinal to be zero, a successor or a limit (Entry ") ^ ref_entry "def_von_neumann_stage_laws" ^ ").",
+   ("For a candidate class " ^ htCode "V" ^ ", this predicate states the one recursion law of the cumulative hierarchy: the stage at an ordinal is the union of the power classes of the earlier stages (Entry ") ^ ref_entry "def_von_neumann_stage_laws" ^ "). The equations at zero, successors and limits are " ^ ref_entry "thm_von_neumann_stage_zero" ^ ", " ^ ref_entry "thm_von_neumann_stage_successor" ^ " and " ^ ref_entry "thm_von_neumann_stage_limit" ^ ".",
    htP (htStrong ("Formal Definition (" ^ ref_entry "def_von_neumann_stage_laws" ^ "):") ^ " Certified via " ^ htCode "def_v_stage_laws_cert" ^ " in " ^ htCode "universe_definitions.ML" ^ "."),
-   ("VStageLaws(V) " ^ g_rightwards_arrow ^ " (V(" ^ g_empty_set ^ ") = " ^ g_empty_set ^ ")"),
-   [rel_entry "def_von_neumann_stage_laws", rel_entry "def_von_neumann_stage_graph", ("v-stage-graph-const.html", "Canonical Hierarchy Graph VStageGraph")]),
+   ("VStageLaws(V) " ^ g_long_left_right_arrow ^ " " ^ g_for_all ^ "(A:Class)((A ordinal) " ^ g_long_rightwards_arrow ^ " (V(A) = " ^ g_n_ary_union ^ "{Y | " ^ g_there_exists ^ "(B:Class)((B " ^ g_element_of ^ " A) " ^ g_logical_and ^ " (Y = " ^ g_math_script_cap_p ^ "(V(B))))}))"),
+   [rel_entry "def_von_neumann_stage_laws", rel_entry "thm_von_neumann_stage_zero", rel_entry "thm_von_neumann_stage_successor", rel_entry "thm_von_neumann_stage_limit", rel_entry "def_von_neumann_stage_graph", ("v-stage-graph-const.html", "Canonical Hierarchy Graph VStageGraph")]),
 
   ("v-stage-graph-const.html", "VStageGraph", "\\mathrm{VStageGraph}", "Canonical Von Neumann Cumulative Hierarchy Graph Constant (VStageGraph)", kind_constant, sig_constant,
    ("Canonical class graph of the von Neumann cumulative hierarchy " ^ htCode ("V_" ^ g_greek_small_alpha) ^ ", defined as " ^ htCode ("{z : Class | forall (V : Class), ((V class-function) " ^ g_logical_and ^ " VStageLaws(V)) --> z in V}") ^ " (Entry ") ^ ref_entry "def_von_neumann_stage_graph" ^ ").",

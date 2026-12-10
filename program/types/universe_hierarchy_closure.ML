@@ -94,31 +94,12 @@ local
     val closed = andE2 (andE2 args)
     val ordinal = use (allE thm_step0_universe_inter_on_is_ordinal [u]) un
     val trans = andE1 (fwd (unf def_ordinal_class_cert [k]) ordinal)
-    val emptyIn = andE1 (use (allE thm_step0_universe_emptyset_in_u [u]) un)
+    (* V(x) = U {P(V(b)) | b in x}: each P(V(b)) is in u, and u is closed under indexed unions *)
     fun step x member smaller = let
-      val g = gl_of member
       val both = andE2 (fwd (elem def_bininter_cert [u,on] x) member)
-      val xIn = andE1 both
       val ord = use (allE (EqSubst.freshen thm_in_on_to_ordinal) [x]) (andE2 both)
-      val alternatives = use (allE (andE2 (andE2 (andE2 laws))) [x]) ord
-      val (zero,rest) = dest_or (concl alternatives)
-      val gz = zero :: g
-      val atZero = rw (eqSym (lift gz (andE1 laws))) (In (app f emp) u) (lift gz emptyIn)
-      val first = rw (eqSym (hyp gz zero)) (In (app f x) u) atZero
-      val (successor,limit) = dest_or rest
-      val gs = successor :: rest :: g
-      val second = choose (hyp gs successor) (fn b => fn predecessor => let
-        val gb = gl_of predecessor
-        val bIn = andE1 predecessor
-        val ordB = use (allE (EqSubst.freshen thm_elem_of_ordinal_is_ordinal) [x,b])
-                       (andI (lift gb ord) bIn)
-        val eq = use (allE (andE1 (andE2 laws)) [b]) ordB
-        val bound = rw (eqSym eq) (In (app f (succ b)) u) (powerIn u un (smaller bIn))
-      in rw (eqSym (andE2 predecessor)) (In (app f x) u) bound end)
-      val gl = limit :: rest :: g
-      val limitLaw = use (allE (andE1 (andE2 (andE2 laws))) [x]) (hyp gl limit)
-      val third = indexedValues u closed (lift gl xIn) limitLaw (app f) smaller
-    in orE alternatives first (orE (hyp (rest :: g) rest) second third) end
+      val law = use (allE (lift (gl_of member) laws) [x]) ord
+    in indexedValues u closed (andE1 both) law (pow o app f) (fn bIn => powerIn u un (smaller bIn)) end
   in allI vF (allI vU (impI (boundByInduction u f k trans step))) end
 
   val rankBound = let

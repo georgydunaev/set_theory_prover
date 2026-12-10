@@ -151,6 +151,11 @@ struct
     | "thm_identity_class_function" => SOME thm_identity_class_function
     | "thm_universe_union_closed_from_indexed_union" => SOME thm_universe_union_closed_from_indexed_union
     | "thm_transitive_successor_sub_power" => SOME thm_transitive_successor_sub_power
+    | "thm_exists_via_epsilon" => SOME thm_exists_via_epsilon
+    | "thm_forall_via_epsilon" => SOME thm_forall_via_epsilon
+    | "thm_von_neumann_stage_zero" => SOME thm_von_neumann_stage_zero
+    | "thm_von_neumann_stage_successor" => SOME thm_von_neumann_stage_successor
+    | "thm_von_neumann_stage_limit" => SOME thm_von_neumann_stage_limit
     | "thm_universe_inter_on_is_limit_ordinal" => SOME thm_step1c_kappa_is_limit_ord
     | "thm_von_neumann_stage_sub_universe" => SOME thm_step2_v_kappa_sub_u
     | "thm_universe_sub_von_neumann_stage" => SOME thm_step3_u_sub_v_kappa
