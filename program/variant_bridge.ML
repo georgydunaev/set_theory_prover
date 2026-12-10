@@ -1412,14 +1412,16 @@ struct
             EApp (ETApp (EVar "hTightUnion", FVar "F"), EVar "hFSub")))))
 
   local
-    val a = FVar "A" and b = FVar "B" and c = FVar "C" and z = FVar "z" and w = FVar "w"
-    fun meet x y = (CBinInter (x,y), TProd (TIn (w,x), TIn (w,y)))
-    fun join x y = (CBinUnion (x,y), TOr (TIn (w,x), TIn (w,y)))
-    fun use (cls, body) h = ESnd (EApp (EFst (EAxCompr ("w",body,z)),
-                                             EUnfold (h, TIn (z,CKappa ("w",body)))))
-    fun intro (cls,body) set h = EFold (EApp (ESnd (EAxCompr ("w",body,z)), EPair (set,h)), TIn (z,cls))
+    val a = FVar "A" and b = FVar "B" and c = FVar "C" and z = FVar "z"
+    (* [WHY] #8234: BinInter and BinUnion are membership definitions in MKTD3
+       (DefMember: z in (X n Y) is definitionally (z in X) * (z in Y)), so a membership
+       is unfolded to its defining proposition directly; there is no comprehension Kappa. *)
+    fun meet x y = (CBinInter (x,y), TProd (TIn (z,x), TIn (z,y)))
+    fun join x y = (CBinUnion (x,y), TOr (TIn (z,x), TIn (z,y)))
+    fun use (cls, body) h = EUnfold (h, body)
+    fun intro (cls, _) h = EFold (h, TIn (z,cls))
     fun equality lhs rhs forward backward =
-      let fun direction x build = ELam ("h", TIn (z,x), build (EApp (EAxHeredity (z,x), EVar "h")))
+      let fun direction x build = ELam ("h", TIn (z,x), build ())
       in ETLam ("A",ClassSort,ETLam ("B",ClassSort,ETLam ("C",ClassSort,
            EApp (EAxExt (lhs,rhs), ETLam ("z",SetSort,
              EPair (direction lhs forward, direction rhs backward)))))) end
@@ -1430,23 +1432,23 @@ struct
           val left = use (meet ab c) (EVar "h") and right = use (meet a bc) (EVar "h")
           val hab = use (meet a b) (EFst left) and hbc = use (meet b c) (ESnd right)
       in equality lhs rhs
-          (fn set => intro (meet a bc) set (EPair (EFst hab, intro (meet b c) set (EPair (ESnd hab, ESnd left)))))
-          (fn set => intro (meet ab c) set (EPair (intro (meet a b) set (EPair (EFst right, EFst hbc)), ESnd hbc))) end
+          (fn () => intro (meet a bc) (EPair (EFst hab, intro (meet b c) (EPair (ESnd hab, ESnd left)))))
+          (fn () => intro (meet ab c) (EPair (intro (meet a b) (EPair (EFst right, EFst hbc)), ESnd hbc))) end
 
     val proofUnionDistribInter =
       let val bc = CBinInter (b,c) and ab = CBinUnion (a,b) and ac = CBinUnion (a,c)
           val lhs = CBinUnion (a,bc) and rhs = CBinInter (ab,ac)
           val hab = use (meet ab ac) (EVar "h")
           val hbc = use (meet b c) (EVar "bc")
-          fun left x set h = intro (join a x) set (EInl (h,TIn (z,x)))
-          fun right x set h = intro (join a x) set (EInr (h,TIn (z,a)))
-          fun forward set = ECase (use (join a bc) (EVar "h"),
-              "a", intro (meet ab ac) set (EPair (left b set (EVar "a"), left c set (EVar "a"))),
-              "bc", intro (meet ab ac) set (EPair (right b set (EFst hbc), right c set (ESnd hbc))))
-          fun backward set = ECase (use (join a b) (EFst hab),
-              "a", left bc set (EVar "a"),
-              "b", ECase (use (join a c) (ESnd hab), "a", left bc set (EVar "a"),
-                    "c", right bc set (intro (meet b c) set (EPair (EVar "b", EVar "c")))))
+          fun left x h = intro (join a x) (EInl (h,TIn (z,x)))
+          fun right x h = intro (join a x) (EInr (h,TIn (z,a)))
+          fun forward () = ECase (use (join a bc) (EVar "h"),
+              "a", intro (meet ab ac) (EPair (left b (EVar "a"), left c (EVar "a"))),
+              "bc", intro (meet ab ac) (EPair (right b (EFst hbc), right c (ESnd hbc))))
+          fun backward () = ECase (use (join a b) (EFst hab),
+              "a", left bc (EVar "a"),
+              "b", ECase (use (join a c) (ESnd hab), "a", left bc (EVar "a"),
+                    "c", right bc (intro (meet b c) (EPair (EVar "b", EVar "c")))))
       in equality lhs rhs forward backward end
   end
 

@@ -1253,9 +1253,27 @@ struct
         in alphaEqType (substTermInType x1 (FVar z) b1, substTermInType x2 (FVar z) b2) end
     | _ => false
 
+  (* [WHY] #8234: MKTD3 defines binary intersection and union by membership (DefMember in
+     mktd3/dependent_eval.ML): z in (X n Y) is definitionally (z in X) /\ (z in Y), and
+     z in (X u Y) is (z in X) \/ (z in Y). This rewrite gives NBG the same conversion, so a
+     proof that unfolds a membership this way passes both checkers. *)
+  fun memberType (ty: Type) : Type =
+    case ty of
+      TIn (a, CBinInter (x, y)) => TProd (memberType (TIn (a, x)), memberType (TIn (a, y)))
+    | TIn (a, CBinUnion (x, y)) => TOr (memberType (TIn (a, x)), memberType (TIn (a, y)))
+    | TArrow (a, b) => TArrow (memberType a, memberType b)
+    | TProd (a, b) => TProd (memberType a, memberType b)
+    | TOr (a, b) => TOr (memberType a, memberType b)
+    | TIff (a, b) => TIff (memberType a, memberType b)
+    | TNeg a => TNeg (memberType a)
+    | TPi (x, s, b) => TPi (x, s, memberType b)
+    | TSigma (x, s, b) => TSigma (x, s, memberType b)
+    | _ => ty
+
   (* Definitional + Alpha Equivalence *)
   fun convType (t1: Type, t2: Type) : bool =
-    alphaEqType (t1, t2) orelse alphaEqType (unfoldType t1, unfoldType t2)
+    alphaEqType (t1, t2) orelse alphaEqType (unfoldType t1, unfoldType t2) orelse
+    alphaEqType (unfoldType (memberType t1), unfoldType (memberType t2))
 
   (* Syntactic / Alpha equality for types (fixing the bound-variable bug) *)
   fun eqType (t1: Type, t2: Type) : bool =
