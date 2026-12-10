@@ -36,6 +36,10 @@ thm_simple_conditional_false
 thm_dependent_conditional_true
 thm_dependent_conditional_false
 def_value_at_arg
+def_family_equality_over
+def_family_equality
+def_family_membership_over
+def_family_membership
 def_relational_image
 def_is_singleton
 def_is_set_valued
@@ -119,7 +123,6 @@ def_von_neumann_step_generator
 thm_transfinite_approx_coherence
 thm_transfinite_recursion_equation
 thm_transfinite_recursion_uniqueness
-def_family_equality
 thm_von_neumann_hierarchy_by_transfinite_recursion
 thm_union
 rul_omnis
@@ -131,7 +134,6 @@ thm_dependent_sum_projections
 thm_evaluation_at_unique_pair
 def_total_on
 def_single_valued
-def_family_membership
 def_dependent_product
 thm_dependent_product_application
 thm_dependent_product_lambda

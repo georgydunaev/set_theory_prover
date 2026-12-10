@@ -859,7 +859,7 @@ fun dependent_product_def_entry () : Entry =
   field_title       = "Dependent product Pi(B): the class model of the Pi-type",
   field_yty         = YDef,
   field_data        = DFm (dependent_product_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_dependent_product, types/type_former_models.ML). Pi(F) is the class of sets f contained in Sigma(F) that give every x in Dom(F) exactly one value, characterized in thm_dependent_product_characterization as set functions f with Dom(f) = Dom(F) and FamIn(f, F, Dom(F))."),
+  field_opt_comment = SOME ("Conservative definition (def_dependent_product, types/type_former_models.ML). Pi(F) is the class of sets f contained in Sigma(F) that give every x in Dom(F) exactly one value, characterized in thm_dependent_product_characterization as set functions f with Dom(f) = Dom(F) and FamIn(f, F)."),
   field_cmd         = Unit_id
 };
 
@@ -879,7 +879,7 @@ fun dependent_product_lambda_thm_entry () : Entry =
   field_title       = "Lambda abstraction into Pi(B) and beta: introduction and computation of the Pi-type",
   field_yty         = YThm,
   field_data        = DFm (dependent_product_lambda_thm_entry_fm),
-  field_opt_comment = SOME ("Let L = t " ^ g_intersection ^ " Sigma(F). TotalOn(L, Dom(F)) supplies a pair (x, y) in L at every index x. Membership in Sigma(F) gives y in F(x). Since t is single-valued and contains L, both L(x) and t(x) equal y. Thus L belongs to Pi(F) and FamEq(L, t, Dom(F)) holds."),
+  field_opt_comment = SOME ("Let L = t " ^ g_intersection ^ " Sigma(F). TotalOn(L, Dom(F)) supplies a pair (x, y) in L at every index x. Membership in Sigma(F) gives y in F(x). Since t is single-valued and contains L, both L(x) and t(x) equal y. Thus L belongs to Pi(F) and FamEqOver(L, t, Dom(F)) holds."),
   field_cmd         = Unit_id
 };
 
@@ -1280,22 +1280,42 @@ fun set2_def_entry () : Entry =
 };
 
 
+fun family_equality_over_def_entry () : Entry =
+{
+  field_title       = "Agreement of two families on a specified class",
+  field_yty         = YDef,
+  field_data        = DFm (family_equality_over_def_entry_fm),
+  field_opt_comment = SOME "FamEqOver(F, G, A) means F(x) = G(x) for every x in A.",
+  field_cmd         = Unit_id
+};
+
+
 fun family_equality_def_entry () : Entry =
 {
-  field_title       = "Agreement of two families on a class",
+  field_title       = "Agreement on the domain of the second family",
   field_yty         = YDef,
   field_data        = DFm (family_equality_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_family_equality, PKernelDef_prf): FamEq(F, G, A) holds iff F(x) = G(x) for every x in A. Used in thm_dependent_product_lambda, thm_dependent_product_extensionality, thm_dependent_product_abstraction, thm_approx_coherence_on_overlap, thm_von_neumann_hierarchy_by_transfinite_recursion and thm_m_corecursion_unique.",
+  field_opt_comment = SOME "FamEq(F, G) means FamEqOver(F, G, Dom(G)).",
+  field_cmd         = Unit_id
+};
+
+
+fun family_membership_over_def_entry () : Entry =
+{
+  field_title       = "Fibrewise membership on a specified class",
+  field_yty         = YDef,
+  field_data        = DFm (family_membership_over_def_entry_fm),
+  field_opt_comment = SOME "FamInOver(F, G, A) means F(x) belongs to G(x) for every x in A.",
   field_cmd         = Unit_id
 };
 
 
 fun family_membership_def_entry () : Entry =
 {
-  field_title       = "Fibrewise membership of a family in an indexed family on a class",
+  field_title       = "Fibrewise membership on the domain of the second family",
   field_yty         = YDef,
   field_data        = DFm (family_membership_def_entry_fm),
-  field_opt_comment = SOME "Conservative definition (def_family_membership, PKernelDef_prf): FamIn(F, G, A) holds iff F(x) is in G(x) for every x in A. Used in thm_dependent_product_characterization and thm_dependent_product_abstraction.",
+  field_opt_comment = SOME "FamIn(F, G) means FamInOver(F, G, Dom(G)).",
   field_cmd         = Unit_id
 };
 
@@ -2228,7 +2248,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_set0",                       set0_def_entry),
   ("def_set1",                       set1_def_entry),
   ("def_set2",                       set2_def_entry),
+  ("def_family_equality_over", family_equality_over_def_entry),
   ("def_family_equality",            family_equality_def_entry),
+  ("def_family_membership_over", family_membership_over_def_entry),
   ("def_family_membership",          family_membership_def_entry),
   ("def_graph_agreement",            graph_agreement_def_entry),
   ("def_recursion_solution",         recursion_solution_def_entry),

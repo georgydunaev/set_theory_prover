@@ -319,7 +319,7 @@ struct
       end
 
     (* [WHY] Operator 2026-12-10: definitions use other definitions (Succ(a) for a u {a},
-       FamEq(f, g, A) for forall x in A. f(x) = g(x)), and their proofs work with the expanded
+       FamEqOver(f, g, A) for forall x in A. f(x) = g(x)), and their proofs work with the expanded
        form. When only one side of a congruence has a defined head, or the heads differ, that
        side is unfolded alone: |- x = Dx  (resp.  |- x <-> Dx). *)
     fun unfold_single_vars (canonical: bool) (tag: string) (args: Class.Expression list) (lhs_of: Thm -> ''a) (x: ''a) : Thm =

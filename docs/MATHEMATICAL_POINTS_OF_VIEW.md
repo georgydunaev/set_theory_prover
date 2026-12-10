@@ -94,7 +94,7 @@ In **View 3**, formalized in `program/types/entries.ML` and `program/types/found
 | :--- | :--- | :--- |
 | **Indexed Type Family** $x : A \vdash B(x)\;\mathrm{Type}$ | A family $B$ (`def_family`) with index domain $\mathrm{Dom}(B)$ and fibre $B(x)$ (`def_value_at_arg`). | `thm_family_evaluation` |
 | **Dependent Sum Type** $\Sigma(x : A), B(x)$ | $\Sigma(B) = \{s \mid \exists a\,\exists b\,(s = (a, b) \land a \in \mathrm{Dom}(B) \land b \in B(a))\}$ | `thm_sigma_model` |
-| **Dependent Product Type** $\Pi(x : A), B(x)$ | Set functions $f$ with $\mathrm{Dom}(f) = \mathrm{Dom}(B)$ and $\mathrm{FamIn}(f, B, \mathrm{Dom}(B))$ | `def_dependent_product`, `thm_dependent_product_characterization` |
+| **Dependent Product Type** $\Pi(x : A), B(x)$ | Set functions $f$ with $\mathrm{Dom}(f) = \mathrm{Dom}(B)$ and $\mathrm{FamIn}(f, B)$ | `def_dependent_product`, `thm_dependent_product_characterization` |
 | **Natural Numbers Type** $\mathbb{N}$ | $\omega$, the least inductive class (`def_inductive_class`, `def_omega`) | `thm_omega_inductive`, `thm_omega_cardinal` |
 | **Cumulative Hierarchy** $V_\alpha$ | Transfinite recursion (`def_transfinite_recursion_graph`) with the von Neumann step (`def_von_neumann_step_generator`) | `thm_transfinite_recursion_equation`, `thm_von_neumann_hierarchy_by_transfinite_recursion` |
 | **Universes** $\mathcal{U}$ | `def_class_universe` and `def_universe` | `thm_universe_inter_on_is_limit_ordinal`, `thm_universe_eq_von_neumann_stage_inter_on` |

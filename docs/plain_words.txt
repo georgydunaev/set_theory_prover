@@ -598,6 +598,9 @@ set1 is the successor of set0, the set whose only element is set0.
 set2 is the successor of set1, the set with exactly the elements set0 and set1.
 
 @ def_family_equality
+F and G take the same value at every index in the domain of G.
+
+@ def_family_equality_over
 F and G take the same value at every x in A.
 
 @ def_recursion_law
@@ -607,6 +610,9 @@ F obeys the recursion law of G on A: at every B in A, the value of F is G applie
 f is an approximation of the recursion with G whose domain is exactly A.
 
 @ def_family_membership
+At every index x in the domain of G, F(x) belongs to the fibre G(x).
+
+@ def_family_membership_over
 F takes every element x of A to a member of the fibre G(x).
 
 @ def_graph_agreement

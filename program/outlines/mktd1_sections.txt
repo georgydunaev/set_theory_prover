@@ -55,7 +55,9 @@ def_graph_agreement
 def_domain_restriction
 def_total_on
 def_single_valued
+def_family_equality_over
 def_family_equality
+def_family_membership_over
 def_family_membership
 def_maps_into
 def_identity_class_function
