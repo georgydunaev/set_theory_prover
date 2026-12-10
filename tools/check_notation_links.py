@@ -51,6 +51,33 @@ class Page(HTMLParser):
             self.anchor = None
 
 
+class DependentOutline(HTMLParser):
+    def __init__(self, source):
+        super().__init__()
+        self.seen = set()
+        self.numbers = []
+        self.in_number = False
+        self.feed(source)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "id" in attrs:
+            self.seen.add(attrs["id"])
+        if tag == "span" and attrs.get("class") == "ol-num":
+            self.in_number = True
+        if tag == "a" and attrs.get("class") == "sym-link":
+            href = attrs["href"]
+            assert href.startswith("#") and href[1:] in self.seen, ("undeclared outline occurrence", href)
+
+    def handle_data(self, data):
+        if self.in_number and data.strip():
+            self.numbers.append(int(data))
+
+    def handle_endtag(self, tag):
+        if tag == "span":
+            self.in_number = False
+
+
 def check(root, inventory):
     site = root.parent  # the system pages are at the site root, data files in generated/
     if not __debug__:
@@ -95,7 +122,7 @@ def check(root, inventory):
     assert len(Page(rows["rul_in_t"]["side_condition_unicode_html"]).links) == 2
 
     occurrences = Counter()
-    for path in [site / "MKTD1/outline.html", site / "MKTD3/outline.html",
+    for path in [site / "MKTD1/outline.html", site / "MKTD2/outline.html", site / "MKTD3/outline.html",
                  site / "MKTD1/entries.html", site / "MKTD1/definitions/def_von_neumann_stage_laws.html"]:
         source = path.read_text()
         assert chr(30) not in source and chr(31) not in source, path
@@ -110,9 +137,12 @@ def check(root, inventory):
                     assert not Path(target).name in {"parentheses.html", "mktd1-parentheses.html", "mktd3-parentheses.html"}, path
                 if path.name == "outline.html":
                     occurrences[path.parent.name, Path(target).name] += 1
-        if path == site / "MKTD3/outline.html":
-            assert occurrences["MKTD3", "mktd3-application.html"] > 0
-            assert not occurrences["MKTD3", "mktd1-valof-op.html"]
+        if path.name == "outline.html" and path.parent.name in ("MKTD2", "MKTD3"):
+            outline = DependentOutline(source)
+            assert outline.numbers == list(range(1, len(outline.numbers) + 1)), path
+            assert ["#mktd3-application", "("] in page.links
+            assert ["#EmptySet", chr(0x2205)] in page.links
+            assert not occurrences[path.parent.name, "mktd1-valof-op.html"]
 
     mktd3 = site / "MKTD3"
     assert not (mktd3 / "context").exists()

@@ -115,6 +115,7 @@ val _ =
                               items = List.map row recRows @ List.map row (declsOf "Typ" @ declsOf symbolWord),
                               lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}
     val tree = outline_with_declarations tree0 declsOf
+    val tree = prepare_dependent_outline tree
     val _ = write_both (outline_mktd3_stem ^ ".txt")
               ((nameMKTD3 ^ " Outline\n\n") ^
                "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^

@@ -54,6 +54,7 @@ val _ =
                                         items = List.map row (recRows2 @ declRows2),
                                         lemmas = [], owner = fn _ => NONE, extra = fn _ => NONE}))
                   (fn k => List.filter strictDecl (declsOf k))
+    val tree2 = prepare_dependent_outline tree2
     val _ = write_both (outline_mktd2_stem ^ ".txt")
               ((nameMKTD2 ^ " Outline\n\n") ^
                "# AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.\n" ^

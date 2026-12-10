@@ -5,6 +5,26 @@
 # {Name}; the others form the leading sections "Types" and "Constants". Every section is
 # expanded on the page unless marked "[closed]".
 
+= Definitions
+def_is_set
+def_is_proper
+def_empty_set
+def_universal_class
+def_subclass
+def_binary_union
+def_binary_inter
+def_unary_union
+def_unary_inter
+def_singleton
+def_upair
+def_dunaev_opair
+def_relational_func
+def_ord
+def_omega
+def_is_card
+def_class_universe
+def_universe
+
 = Axioms
 axm_extensionality
 axm_heredity
@@ -91,11 +111,6 @@ thm_modus_ponens_and
 
 = Classes and sets
 == Basic notions
-def_is_set
-def_is_proper
-def_empty_set
-def_universal_class
-def_subclass
 thm_emptyset_is_subclass
 thm_subset_refl
 thm_subset_trans
@@ -109,12 +124,6 @@ thm_subclass_transfer_pair_member
 thm_eq_sym_with_pair_member
 thm_reflexive_pair_on_members
 == Operations on classes
-def_binary_union
-def_binary_inter
-def_unary_union
-def_unary_inter
-def_singleton
-def_upair
 thm_singleton_self_in
 thm_upair_left_in
 thm_upair_right_in
@@ -147,8 +156,6 @@ thm_singleton_in_v_if_set
 thm_power_omega_in_v
 thm_v_ind
 == Pairs {Pairs}
-DOPair
-def_dunaev_opair
 thm_dunaev_tagged_pair_proj
 thm_dunaev_pair_injectivity
 thm_dunaev_pair_fst_beta
@@ -160,7 +167,6 @@ thm_dunaev_pr2_derived
 thm_class_lists_dunaev_step
 
 = Functions and relations
-def_relational_func
 thm_semi_singleton_sub_char
 thm_semi_singleton_eq
 thm_semi_singleton_subclass_proj
@@ -176,11 +182,6 @@ thm_if_dep_false_branch
 
 = Ordinals and natural numbers
 == Ordinals {Ordinals}
-Trans
-Ord
-On
-SuccOrd
-def_ord
 thm_on_ind
 thm_ord_succ_trans
 thm_eq_sym_with_ord
@@ -188,15 +189,12 @@ thm_limit_ordinal_successor_closure_proj
 thm_irreflexivity_from_well_founded_step
 thm_burali_forti_ordinal_proper_class_step
 == Natural numbers {Nat}
-Ind
-omega
 thm_zero_is_nat
 thm_succ_preserves_nat
 thm_zero_not_succ
 thm_succ_injective
 thm_add_zero_left
 thm_mathematical_induction
-def_omega
 thm_omega_ind
 thm_tr_omega
 thm_ord_omega
@@ -207,25 +205,11 @@ thm_transfinite_recursion_equation_step
 thm_transfinite_recursion_uniqueness_step
 
 = Cardinals {Cardinals}
-Card
-CardOf
-CardLessEq
-CardLess
-def_is_card
 thm_omega_card
 thm_on_card
 thm_v_not_card
 
 = Universes and the cumulative hierarchy {Universes}
-ClassUniverse
-Universe
-Hereditary
-Powerful
-Pairful
-Tight
-Kappa
-def_class_universe
-def_universe
 thm_universe_power_pair_closure
 thm_tight_universe_indexed_union
 thm_union_in_inter_of_union_closed
@@ -236,9 +220,6 @@ thm_universe_sub_von_neumann_stage_rank_step
 thm_von_neumann_hierarchy_by_transfinite_recursion_step
 
 = Dependent types {DependentTypes}
-SigmaModel
-PiModel
-PiGraph
 thm_sigma_model_proj
 thm_pi_model_elim
 thm_sigma_family_model_dependent_pair_bridge

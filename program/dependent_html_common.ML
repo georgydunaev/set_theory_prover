@@ -1055,3 +1055,73 @@ fun outline_with_declarations tree0 declsOf =
                | n => n) tree0 @
     [collapsed ("Postulates", NONE, declsOf "Pst")]
   end;
+
+(* Outline occurrences use the declaration of their symbol. The legacy notation printer
+   and the AST printer can spell the same page address in two ways. *)
+fun prepare_dependent_outline tree =
+  let
+    fun rows (OlItem (row, _) : outline_node) = [row]
+      | rows (OlSection {children, ...}) = List.concat (List.map rows children)
+    val existing = List.concat (List.map rows tree)
+    fun present name = List.exists (fn (row: outline_row) => #name row = name) existing
+    val paths = HashArray.hash 256 : bool HashArray.hash
+    fun remember path = (HashArray.update (paths, path, true); path)
+    val _ = List.app (fn (row: outline_row) => ignore (outline_map_hrefs remember (#html row))) existing
+    fun used path = Option.isSome (HashArray.sub (paths, path))
+    fun legacy slug = "symbols/" ^ slug ^ ".html"
+    fun slugOf page = String.extract (OS.Path.base page, size "mktd3_symbol_", NONE)
+    val symbolAliases = List.mapPartial (fn d =>
+          if present (#name d) then SOME (legacy (slugOf (#href d)), #name d) else NONE) (#symbols index)
+    (* Independent syntax has its own notation row. Where the signature already declares
+       the construct, its notation (for example equality) links to the type former. *)
+    val formers = [("eq-pred", "Id"), ("pi-binder", "Pi"), ("func-arrow", "Pi"),
+                   ("sigma-binder", "Sigma"), ("prod-type", "Sigma"), ("type-iff", "Iff")]
+    fun existingTarget slug target =
+      case target of SOME name => if present name then SOME name else NONE
+        | NONE => case List.find (fn (s, n) => s = slug andalso present n) formers of
+                    SOME (_, n) => SOME n | NONE => NONE
+    fun notationRow (slug, title, page) =
+      let val num = outline2_pad 9 "" and kind = "Notation"
+      in OlItem ({name = slug, kind = kind,
+        html = htSpanA [htAttr "class" "ol-num"] num ^
+               htSpanA [htAttr "class" "ol-kind ol-Notation"] (kind ^ " ") ^
+               htAA [htAttr "class" "ol-name", htAttr "href" page] (html_escape slug) ^
+               "   " ^ outline_comment_html title ^ "\n",
+        text = num ^ kind ^ " " ^ slug ^ "   " ^ outline_comment_text title ^ "\n"}, []) end
+    val notations = ("mktd3-application", "Function application", legacy "mktd3-application", NONE) ::
+      List.map (fn {href, title, target, ...} => (slugOf href, title, href, target)) (#notation index)
+    val active = List.filter (fn (s, _, page, _) => used (legacy s) orelse used page) notations
+    val syntax = List.mapPartial (fn (s, title, page, t) =>
+          if Option.isSome (existingTarget s t) then NONE else SOME (notationRow (s,title,page))) active
+    val aliases = List.concat (List.map (fn (s, _, page, t) =>
+          let val name = case existingTarget s t of SOME n => n | NONE => s
+          in [(legacy s, name), (page, name)] end) active)
+    val syntaxSection = OlSection {title = "Notation", expanded = true, namespace = NONE, children = syntax}
+    val prepared = outline_prepare {aliases = symbolAliases @ aliases, tree = syntaxSection :: tree}
+
+    (* Move a declaration ahead of its first local use. Other rows keep their order.
+       The type formers use primitive notation in their own signatures. *)
+    fun arrange namespace (OlSection {title, expanded, namespace = own, children}) =
+          let val scope = case own of NONE => namespace | SOME _ => own
+              val children' = List.map (arrange scope) children
+              fun id (OlItem (r,_)) = SOME (outline_derived_name scope (#name r)) | id _ = NONE
+              fun uses (OlItem (r,_)) =
+                    let val refs = ref []
+                        fun collect path = (if String.isPrefix "#" path then refs := String.extract (path,1,NONE) :: !refs else (); path)
+                    in ignore (outline_map_hrefs collect (#html r)); !refs end
+                | uses _ = []
+              val named = List.mapPartial (fn n => Option.map (fn k => (k,n)) (id n)) children'
+              fun deps k n =
+                    let val references = uses n
+                    in List.filter (fn (d,_) => d <> k andalso List.exists (fn name => name = d) references) named end
+              val done = ref ([] : string list)
+              fun emit trail n = case id n of NONE => [n] | SOME k =>
+                    if List.exists (fn d => d = k) (!done) then []
+                    else if List.exists (fn d => d = k) trail then raise Fail ("cyclic outline declarations: " ^ String.concatWith ", " (k :: trail))
+                    else let val prior = List.concat (List.map (fn (_,d) => emit (k :: trail) d) (deps k n))
+                         in done := k :: !done; prior @ [n] end
+          in OlSection {title = title, expanded = expanded, namespace = own,
+                        children = List.concat (List.map (emit []) children')} end
+      | arrange _ n = n
+    val ordered = List.map (arrange NONE) prepared
+  in outline_prepare {aliases = [], tree = ordered} end;
