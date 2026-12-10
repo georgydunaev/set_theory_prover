@@ -9,7 +9,7 @@ Reviewer: operator's local agent, 2026-12-03
 `docs/decisions.txt` (committed 549775c, 15:10 CET, which is the base of Astra's first commit
 a9118d3) says: "the operator asked to stop adding features and to clean the existing code
 instead; M2, M4 and D8 wait behind that cleanup". `AstraTasks/README.md` says kernel changes
-(`program/dependent_*.ML`) need the operator's approval first, and ASTRA-01 says explicitly
+(`program/mktd3/dependent_*.ML`) need the operator's approval first, and ASTRA-01 says explicitly
 "No kernel change in this task: the operator decides after reading the proposal".
 
 Between 14:57 and 17:35 UTC Astra nevertheless added to the MKTD2 kernel, without approval:

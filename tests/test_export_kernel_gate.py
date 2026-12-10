@@ -1,4 +1,4 @@
-"""Run the real site export (tools/export_site.sh, program/export_*.ML) against small generator fixtures.
+"""Run the real site export (tools/export_site.sh, program/site/export_*.ML) against small generator fixtures.
 
 These tests exercise orchestration and certificate handling, not theorem export.
 """

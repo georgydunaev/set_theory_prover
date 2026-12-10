@@ -153,17 +153,18 @@ use "../examples/guarded_definitions.ML";
 
 | Path | Contents |
 |---|---|
-| `program/newchecker/` | MKTD1 kernel: syntax (`01_core_ast.ML`), substitution, rules, definition store, sealed `Thm` (`07_theorems.ML`), tactics, entry loader (`all.ML` loads everything) |
-| `program/types/` | MKTD1 theory library: `typetheory.ML` (datatypes), `foundations.ML`, `universe_definitions.ML`, `def_generators*.ML`, `eq_subst.ML`, `entries.ML` (the numbered index) |
-| `program/dependent_*.ML`, `program/mktd3/verified_theorems.ML` | MKTD3 kernel and its theorem library |
-| `program/nbg/nbg_compiler.ML`, `program/nbg/nbg_surface_compiler.ML` | the `.nbg` front end: the assistant elaborates its proofs into MKTD3 terms checked by `DependentTypeChecker` |
-| `program/variant_bridge.ML` | translation of statements between MKTD1 and MKTD3 |
-| `program/site/MKTD1_html_generator.ML`, `symbol_pages.ML`, `MKTD3_html_generator.ML`, `export_MKTD{1,2,3}.ML` | generators for the website's `generated/` directory |
-| `program/` (other files) | experiments and exporters (Dedukti, TPTP, tableaux, resolution); not part of either kernel |
+| `program/newchecker/`, `program/types/` | MKTD1 kernel (sealed `Thm`) and its theory library (`types/foundations.ML` is the load chain, `types/entries.ML` the numbered index) |
+| `program/mktd3/` | MKTD3 kernel (`dependent_*.ML`) and its theorem library (`verified_theorems.ML`) |
+| `program/nbg/` | the `.nbg` front end: proofs are elaborated into MKTD3 terms checked by `DependentTypeChecker` |
+| `program/odl/` | ODL bootstrap (lexer, parser, module loader; paused) |
+| `program/site/` | generators of the website's pages and `generated/` data |
+| `program/experiments/` | experiments (TPTP, tableaux, resolution, LCF); not part of either kernel |
+| `program/` (top level) | loaders (`newchecker.ML`, `all_obelisk_modules.ML`), `variant_bridge.ML`, `ansii_parser.ML`; role of every file: `docs/PROGRAM_FILES.md` |
 | `tests/sml_slices/` | SML regression slices; `tests/*.py` are Python tests around the SML code |
 | `tools/` | `verify_kernels.sh`, `mktd3_axiom_footprint.ML` and helper scripts |
 | `variants/` | loader entry points for MKTD1 and MKTD3 sessions |
-| `docs/` | design documents (see below) |
+| `docs/` | design documents (see below); `docs/plans/` numbered plans, `docs/bootstrap/` ODL bootstrap |
+| `external/` | externally authored texts kept as received (books, opinions) |
 
 ## Documentation
 
