@@ -379,8 +379,10 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("TotalOn", "definitions/def_total_on.html", "TotalOn(f, A): f has a pair (x, y) for every x in A", "\\mathrm{TotalOn}"),
   ("SingleValued", "definitions/def_single_valued.html", "SingleValued(f): f has at most one pair (x, y) for each x", "\\mathrm{SingleValued}"),
   ("MapsInto", "definitions/def_maps_into.html", "MapsInto(F, A, U): F(x) is in U for every x in A", "\\mathrm{MapsInto}"),
-  ("FamEq", "definitions/def_family_equality.html", "FamEq(f, g, A): f(x) = g(x) for every x in A", "\\mathrm{FamEq}"),
-  ("FamIn", "definitions/def_family_membership.html", "FamIn(f, B, A): f(x) is in B(x) for every x in A", "\\mathrm{FamIn}"),
+  ("FamEqOver", "definitions/def_family_equality_over.html", "FamEqOver(F, G, A): F and G agree on A", "\\mathrm{FamEqOver}"),
+  ("FamEq", "definitions/def_family_equality.html", "FamEq(F, G): F and G agree on Dom(G)", "\\mathrm{FamEq}"),
+  ("FamInOver", "definitions/def_family_membership_over.html", "FamInOver(F, G, A): F(x) belongs to G(x) for every x in A", "\\mathrm{FamInOver}"),
+  ("FamIn", "definitions/def_family_membership.html", "FamIn(F, G): F(x) belongs to G(x) for every x in Dom(G)", "\\mathrm{FamIn}"),
   ("GraphAgree", "definitions/def_graph_agreement.html", "GraphAgree(g, h): value agreement at pr1(z) implies membership agreement at z", "\\mathrm{GraphAgree}"),
   ("RecursionLaw", "definitions/def_recursion_law.html", "Recursion law RecursionLaw(F, G, A): F(B) = G(Restrict(F, B)) for every B in A", "\\mathrm{RecursionLaw}"),
   ("ApproxOn", "definitions/def_approximation_on.html", "ApproxOn(G, f, A): f is a G-approximation with domain A", "\\mathrm{ApproxOn}"),
@@ -735,6 +737,9 @@ end;
    Name__row (anchor ids and tooltips only; the real names do not change, operator 2026-12-08).
    Entries keep their numbers; the tree only groups them. Both generators build their rows and
    call outline_tree. *)
+val outline_typing_colon =
+  htAA [htAttr "href" "symbols/typing-colon.html", htAttr "class" "sym-link"] ":";
+
 type outline_row = {name : string, kind : string, html : string, text : string}
 
 datatype outline_node =
@@ -859,7 +864,9 @@ fun outline_tree {spec : outline_spec_line list,
     fun isVariable (row : outline_row) = List.exists (fn kind => kind = #kind row) ["Var", "Metavar", "Param"]
     val variables = List.filter isVariable unplaced
     val unplacedConstants = List.filter (fn r => #kind r = symbolWord) unplaced
-    val unplacedOthers = List.filter (fn r => not (isType r orelse isVariable r) andalso #kind r <> symbolWord) unplaced
+    val notations = List.filter (fn r => #kind r = notationWord) unplaced
+    val unplacedOthers = List.filter (fn r => not (isType r orelse isVariable r) andalso
+      #kind r <> symbolWord andalso #kind r <> notationWord) unplaced
     val orphanLemmas = List.filter (fn r =>
       case ownerOf (#name r) of SOME e => not (isPlaced e) | NONE => true) lemmas
     fun extraName l = case extra l of SOME n => n | NONE => "Other lemmas"
@@ -873,7 +880,7 @@ fun outline_tree {spec : outline_spec_line list,
     fun leading (title, rs) = if List.null rs then [] else [section (title, true, NONE, List.map item rs)]
     val unsorted = if List.null unplacedOthers then []
                    else [section ("Not yet sorted", true, NONE, List.map item unplacedOthers)]
-  in leading ("Types", unplacedTypes) @ leading ("Variables and parameters", variables) @ leading ("Constants", unplacedConstants) @
+  in leading ("Types", unplacedTypes) @ leading ("Notation", notations) @ leading ("Variables and parameters", variables) @ leading ("Constants", unplacedConstants) @
      tree @ unsorted @ extraSections end;
 
 fun outline_count (OlSection {children, ...}) = List.foldl (fn (c, n) => n + outline_count c) 0 children

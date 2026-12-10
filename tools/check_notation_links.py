@@ -149,8 +149,12 @@ def check(root, inventory):
         if path.name == "outline.html":
             outline = Outline(source)
             assert outline.numbers == list(range(1, len(outline.numbers) + 1)), path
+            plain = (root / f"{path.parent.name}_outline.txt").read_text()
+            colon_rows = re.findall(r"^\d+ +(\w+) +typing-colon\b", plain, re.M)
+            assert colon_rows == ["Notation"], (path, colon_rows)
+            assert ["#typing-colon", ":"] in page.links, path
+            assert re.search(r'class="ol-name" href="[^"]+">In</a> <a [^>]*href="#typing-colon"[^>]*>:</a>', source), path
         if path.name == "outline.html" and path.parent.name == "MKTD1":
-            plain = (root / "MKTD1_outline.txt").read_text()
             for name, kind in (("Term", "Sort"), ("Expression", "Sort Schema"),
                                ("formula-metavariables", "Metavar"), ("variables", "Var"),
                                ("theory-wau", "Param")):

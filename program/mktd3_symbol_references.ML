@@ -51,7 +51,7 @@ struct
      explanation = ("Type alone is the sort of all types; it is not itself a type. The large sorts are " ^ DependentSyntax.largeTypeWord ^ "_i : " ^ DependentSyntax.largeTypeWord ^ "_(i+1); for example " ^ DependentSyntax.largeTypeWord ^ "_0 : " ^ DependentSyntax.largeTypeWord ^ "_1 is a typing judgement. Small types, whose model is a set, form the separate hierarchy " ^ DependentSyntax.smallTypeWord ^ "_n (#8228)."),
      related = []},
     {slug = "typing-colon", title = "Typing colon (:)", role = Standalone,
-     explanation = ("In " ^ g_greek_cap_pi ^ "(x : A) B and " ^ g_greek_small_lamda ^ "(x : A) e, the colon declares the type of the bound variable x. In the framework judgement p : A, the checker verifies that p has type A. When A is a proposition, p is a proof of A."),
+     explanation = ("The colon is punctuation in a binder declaration or a typing judgement. In " ^ g_greek_cap_pi ^ "(x : A) B and " ^ g_greek_small_lamda ^ "(x : A) e, the colon declares the type of the bound variable x. In the framework judgement p : A, the checker verifies that p has type A. When A is a proposition, p is a proof of A."),
      related = []},
     {slug = "binders", title = "Binders", role = Standalone,
      explanation = ("In " ^ g_greek_cap_pi ^ "(x : A) B the type B can depend on x. In " ^ g_greek_small_lamda ^ "(x : A) e the occurrence of x binds uses in the body e."),

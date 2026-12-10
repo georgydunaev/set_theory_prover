@@ -3597,19 +3597,22 @@ fun write_outline () : int =
        (outline_comment in html_common.ML). *)
     fun declaration_shown kind shown (name, slug, metaType, notation, gloss) =
       let val typed = if metaType = "" then "" else " : " ^ metaType
+          val typedHtml = if metaType = "" then "" else " " ^ outline_typing_colon ^ " " ^ html_escape metaType
+          val form = if kind = notationWord then "   " ^ notation else ""
+          val hasNotation = notation <> "" andalso kind <> notationWord
       in
       {name = name, kind = shown,
        html = htSpanA [htAttr "class" "ol-num"] (outline_pad 7 "") ^
               htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (outline_pad 4 shown) ^
               htAA [htAttr "class" "ol-name", htAttr "href" ("symbols/" ^ slug)] (html_escape name) ^
-              html_escape typed ^ "\n" ^
-              (if notation = "" then "" else
+              typedHtml ^ html_escape form ^ "\n" ^
+              (if not hasNotation then "" else
                  htSpanA [htAttr "class" "ol-num"] (outline_pad 7 "") ^
                  htSpanA [htAttr "class" "ol-kind ol-Notation"] (outline_pad 4 notationWord) ^
                  html_escape name ^ "   " ^ html_escape notation ^ "\n") ^
               "         " ^ outline_comment_html gloss ^ "\n",
-       text = outline_pad 7 "" ^ outline_pad 4 shown ^ name ^ typed ^ "\n" ^
-              (if notation = "" then "" else
+       text = outline_pad 7 "" ^ outline_pad 4 shown ^ name ^ typed ^ form ^ "\n" ^
+              (if not hasNotation then "" else
                  outline_pad 7 "" ^ outline_pad 4 notationWord ^ name ^ "   " ^ notation ^ "\n") ^
               "         " ^ outline_comment_text gloss ^ "\n"}
       end
@@ -3665,6 +3668,7 @@ fun write_outline () : int =
               "formula-metavariables.html" => "Metavar"
             | "variables.html" => "Var"
             | "theory-wau.html" => "Param"
+            | "typing-colon.html" => notationWord
             | _ => symbolWord
       in if Option.isSome (HashArray.sub (paths, href)) andalso
             not (List.exists (fn (path,_) => path = href) aliases) andalso

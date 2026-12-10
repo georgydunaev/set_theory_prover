@@ -964,7 +964,7 @@ fun outline2_html rows : string =
     htSpanA [htAttr "class" "ol-num"] (outline2_pad 9 num) ^
     htSpanA [htAttr "class" ("ol-kind ol-" ^ outline2_base_kind kind)] (outline2_pad 4 kind) ^
     htAA [htAttr "class" "ol-name", htAttr "href" href] (html_escape name) ^
-    (if kind = symbolWord then " : " ^ linked_term false (fn () => term_to_unicode st) else "") ^
+    (if kind = symbolWord then " " ^ outline_typing_colon ^ " " ^ linked_term false (fn () => term_to_unicode st) else "") ^
     (if note = "" then "" else "   " ^ outline_comment_html note) ^ "\n" ^
     (if kind = symbolWord then
        (case outline2_notation name st of
