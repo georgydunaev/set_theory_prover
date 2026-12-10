@@ -27,7 +27,7 @@ large Poly/ML jobs at once (4 GiB container limit).
 
 After regenerating, commit the website repository separately.
 
-Use stable theorem and definition names in prose, links, tests and model articles. Entry and outline displays derive their positions from `program/types/order_secN.txt`. A header in `docs/plain_words.txt` takes the form `@ thm_union`. In TeX, `\indexentry{thm_union}` links the name to its proof page.
+Use stable theorem and definition names in prose, links, tests and model articles. Section catalogs derive their positions from `program/types/order_secN.txt`. Outline rows are numbered in reading order. A header in `docs/plain_words.txt` takes the form `@ thm_union`. In TeX, `\indexentry{thm_union}` links the name to its proof page.
 
 **Tests outside the gate** (#8189, 2026-12-05). Every `tests/test_*.py` runs in
 `tools/verify_kernels.sh` (its own step, step 5j, or step 7 in `--full`), except

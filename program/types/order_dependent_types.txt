@@ -31,6 +31,7 @@ def_class_preuniverse
 thm_class_universe_iff_preuniverse
 thm_omega_not_class_preuniverse
 thm_universal_class_is_class_universe
+def_universe
 axm_tarski_universes
 thm_transitive_class_induction
 def_successor
@@ -62,4 +63,3 @@ thm_transfinite_approx_coherence
 thm_transfinite_recursion_equation
 thm_transfinite_recursion_uniqueness
 thm_von_neumann_hierarchy_by_transfinite_recursion
-def_universe

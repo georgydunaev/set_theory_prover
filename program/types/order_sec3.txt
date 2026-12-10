@@ -1,5 +1,5 @@
-axm_class_comprehension
 def_is_set
+axm_class_comprehension
 def_is_proper_class
 def_empty_set
 def_universal_class
@@ -10,6 +10,7 @@ axm_right_in_sound
 thm_extensionality
 thm_intensionality
 axm_heredity
+def_power_class
 axm_exponent
 axm_regularity
 def_transitive_class
@@ -18,6 +19,15 @@ def_class_of_ordinals
 thm_ordinals_is_ordinal
 def_unary_union
 def_unary_intersection
+def_binary_union
+def_singleton_set
+def_successor
+def_set0
+def_set1
+def_set2
+def_unordered_pair
+def_class_lists
+def_dunaev_ordered_pair
 def_big_domain
 def_class_conditional
 thm_simple_conditional_true
@@ -39,6 +49,7 @@ def_semi_singleton_subclass
 thm_family_evaluation
 thm_sigma_model
 def_card_less_eq
+def_binary_intersection
 def_cardinality
 def_card_less
 axm_size_limitation
@@ -46,16 +57,7 @@ def_hereditary_class
 def_powerful_class
 def_pairful_class
 def_tight_class
-def_singleton_set
-def_unordered_pair
 def_kuratowski_pair
-def_binary_union
-def_successor
-def_set0
-def_set1
-def_set2
-def_class_lists
-def_binary_intersection
 def_natural_number_models
 def_inductive_class
 def_omega
@@ -75,13 +77,13 @@ def_class_preuniverse
 thm_class_universe_iff_preuniverse
 thm_omega_not_class_preuniverse
 thm_universal_class_is_class_universe
+def_universe
 axm_tarski_universes
 thm_transitive_class_induction
 rul_soundness_of_full_theory
 stm_semantic_completeness_of_full_theory
 stm_negation_completeness_of_full_theory
 stm_base_subtheory_of_full
-def_dunaev_ordered_pair
 thm_dunaev_first_projection
 thm_dunaev_second_projection
 def_limit_ordinal
@@ -101,6 +103,7 @@ thm_universe_inter_on_is_limit_ordinal
 thm_von_neumann_stage_sub_universe
 thm_universe_sub_von_neumann_stage
 thm_universe_eq_von_neumann_stage_inter_on
+def_first_projection
 def_domain_restriction
 def_recursion_law
 def_transfinite_approximation
@@ -112,11 +115,10 @@ def_von_neumann_step_generator
 thm_transfinite_approx_coherence
 thm_transfinite_recursion_equation
 thm_transfinite_recursion_uniqueness
+def_family_equality
 thm_von_neumann_hierarchy_by_transfinite_recursion
-def_power_class
 thm_union
 rul_omnis
-def_first_projection
 def_second_projection
 thm_projections_of_pair
 def_dependent_sum
@@ -125,7 +127,6 @@ thm_dependent_sum_projections
 thm_evaluation_at_unique_pair
 def_total_on
 def_single_valued
-def_family_equality
 def_family_membership
 def_dependent_product
 thm_dependent_product_application
@@ -159,7 +160,6 @@ def_m_invariant
 def_m_type
 thm_m_root
 thm_m_branch
-def_universe
 thm_successor_recursion_approximation
 thm_limit_recursion_approximation
 thm_ordinal_recursion_approximation

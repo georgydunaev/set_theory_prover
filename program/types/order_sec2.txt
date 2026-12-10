@@ -4,3 +4,5 @@ rul_exists_instantiation
 rul_forall_abstraction
 rul_exists_abstraction
 rul_generalisation
+def_at_most_one_binder
+def_exists_unique_binder

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check stable MKTD1 entry references in maintained sources.
 
-Entry and outline displays compute positions from the order files. Cross-references
+Section catalogs compute positions from the order files. Cross-references
 use the entry name. This read-only audit also catches old links by position.
 Use --only 'repository/path' to limit the files checked.
 """
