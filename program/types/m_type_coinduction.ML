@@ -490,7 +490,7 @@ in
 
   val lem_m_corecursion_unique = DefGen.verify "lem_m_corecursion_unique" thm_m_corecursion_unique
 
-  (* [WHY] Operator 2026-12-10: stated with MCoalgHom(B, X, a, s, _) and FamEq(h, k, X) *)
+  (* [WHY] Operator 2026-12-10: stated with MCoalgHom(B, X, a, s, _) and FamEqOver(h, k, X) *)
   val thm_m_corecursion_unique : Thm =
     let
       val B = EVar vF and X = EVar vX and a = EVar va and s = EVar vs
@@ -519,7 +519,7 @@ in
               (andI (andE1 (andE2 fxK)) lawsB)))
       val hypCombined = allI vx (allE (allI xv (impI combinedX)) [EVar vx])
       val raw = use (allE lem_m_corecursion_unique [B, X, a, s, h, k]) hypCombined
-      val uFam = unf def_family_equality_cert [h, k, X]
+      val uFam = unf def_family_equality_over_cert [h, k, X]
       val (uv, _) = dest_fora (#2 (dest_iff (concl uFam)))
       val famEq = bwd uFam (allI uv (allE raw [EVar uv]))
     in

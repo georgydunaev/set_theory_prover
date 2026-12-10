@@ -321,7 +321,7 @@ fun sigma_model_def_entry_fm () : Truth.Expression =
 
 
 (* thm_pi_predicate_model removed 2026-12-10: superseded by thm_dependent_product_characterization
-   (f in Pi(B) <-> f function /\ Dom(f) = Dom(B) /\ FamIn(f, B, Dom(B))), proved in set_images.ML. *)
+   (f in Pi(B) <-> f function /\ Dom(f) = Dom(B) /\ FamIn(f, B)), proved in set_images.ML. *)
 
 
 fun lesseq_def_entry_fm () : Truth.Expression =
@@ -5037,36 +5037,36 @@ val _ = EqSubst.expand_on_unfold def_transfinite_approx_cert;
 
 (* [WHY] Operator 2026-12-10: "f and g agree on A", forall x. x in A -> f(x) = g(x), and
    "f is fibrewise in B on A", forall x. x in A -> f(x) in B(x), are defined once here. *)
-fun fmFamEq (f_t: Class.Expression, g_t: Class.Expression, A_t: Class.Expression) : Truth.Expression =
+fun fmFamEqOver (f_t: Class.Expression, g_t: Class.Expression, A_t: Class.Expression) : Truth.Expression =
   EInject (HP (TpSymbol (
-    "FamEq",
+    "FamEqOver",
     false,
     [EInject (HLO (VClass f_t)), EInject (HLO (VClass g_t)), EInject (HLO (VClass A_t))]
   )));
 
-val def_family_equality_cert : KernelDefinitions.def_cert =
+val def_family_equality_over_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "def_family_equality",
+      name = "def_family_equality_over",
       params = [LVariable_id vF, LVariable_id vG, LVariable_id vA],
       extra_bound = [LVariable_id vx],
-      lhs = fn [f, g, A] => fmFamEq (f, g, A)
-             | _ => raise (excErr "def_family_equality: arity mismatch"),
+      lhs = fn [f, g, A] => fmFamEqOver (f, g, A)
+             | _ => raise (excErr "def_family_equality_over: arity mismatch"),
       rhs = fn [f, g, A] => (fn [LVariable_id x] =>
           Fora (TyVariable_id (x, TClass))
             (Impl (In (EVar x) A)
                   (Eq (EInject (CHValOf (f, EVar x))) (EInject (CHValOf (g, EVar x)))))
-       | _ => raise (excErr "def_family_equality: extra_bound mismatch"))
-       | _ => raise (excErr "def_family_equality: params mismatch")
+       | _ => raise (excErr "def_family_equality_over: extra_bound mismatch"))
+       | _ => raise (excErr "def_family_equality_over: params mismatch")
     }
   end;
 
-fun family_equality_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_family_equality_cert;
+fun family_equality_over_def_entry_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_family_equality_over_cert;
 
-fun fold_fam_eq (fm: Truth.Expression) : Truth.Expression option =
+fun fold_fam_eq_over (fm: Truth.Expression) : Truth.Expression option =
   case fm of
       EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v, ty), body))))) =>
         (case body of
@@ -5081,59 +5081,63 @@ fun fold_fam_eq (fm: Truth.Expression) : Truth.Expression option =
                                   (fn EVar w => (ignore (look w); NONE) | _ => NONE) t)) [f, g, A]
                       in
                         if ty = TClass andalso v1 = v andalso v2 = v andalso v3 = v andalso not (!bad)
-                        then SOME (fmFamEq (f, g, A)) else NONE
+                        then SOME (fmFamEqOver (f, g, A)) else NONE
                       end
                   | _ => NONE)
            | _ => NONE)
     | _ => NONE;
 
-fun fmFamIn (f_t: Class.Expression, B_t: Class.Expression, A_t: Class.Expression) : Truth.Expression =
+fun fmFamInOver (f_t: Class.Expression, B_t: Class.Expression, A_t: Class.Expression) : Truth.Expression =
   EInject (HP (TpSymbol (
-    "FamIn",
+    "FamInOver",
     false,
     [EInject (HLO (VClass f_t)), EInject (HLO (VClass B_t)), EInject (HLO (VClass A_t))]
   )));
 
-val def_family_membership_cert : KernelDefinitions.def_cert =
+val def_family_membership_over_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_pred_definition {
-      name = "def_family_membership",
+      name = "def_family_membership_over",
       params = [LVariable_id vF, LVariable_id vG, LVariable_id vA],
       extra_bound = [LVariable_id vx],
-      lhs = fn [f, B, A] => fmFamIn (f, B, A)
-             | _ => raise (excErr "def_family_membership: arity mismatch"),
+      lhs = fn [f, B, A] => fmFamInOver (f, B, A)
+             | _ => raise (excErr "def_family_membership_over: arity mismatch"),
       rhs = fn [f, B, A] => (fn [LVariable_id x] =>
           Fora (TyVariable_id (x, TClass))
             (Impl (In (EVar x) A)
                   (In (EInject (CHValOf (f, EVar x))) (EInject (CHValOf (B, EVar x)))))
-       | _ => raise (excErr "def_family_membership: extra_bound mismatch"))
-       | _ => raise (excErr "def_family_membership: params mismatch")
+       | _ => raise (excErr "def_family_membership_over: extra_bound mismatch"))
+       | _ => raise (excErr "def_family_membership_over: params mismatch")
     }
   end;
 
-fun family_membership_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_family_membership_cert;
+fun family_membership_over_def_entry_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_family_membership_over_cert;
 
-fun fold_fam_in (fm: Truth.Expression) : Truth.Expression option =
-  case fm of
-      EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v, ty), body))))) =>
-        (case body of
-             EInject (HP (TpImpl (EInject (HP (TpIn (EVar v1, A))),
-                                  EInject (HP (TpIn (EInject (HC (CpSymbol ("ValOf", _, [EInject (HLO (VClass f)), EInject (HLO (VClass (EVar v2)))]))),
-                                                     EInject (HC (CpSymbol ("ValOf", _, [EInject (HLO (VClass B)), EInject (HLO (VClass (EVar v3)))]))))))))) =>
-               let
-                 val bad = ref false
-                 fun look w = (if w = v then bad := true else (); w)
-                 val _ = List.app (fn t => ignore (EqSubst.map_classes_class
-                           (fn EVar w => (ignore (look w); NONE) | _ => NONE) t)) [f, B, A]
-               in
-                 if ty = TClass andalso v1 = v andalso v2 = v andalso v3 = v andalso not (!bad)
-                 then SOME (fmFamIn (f, B, A)) else NONE
-               end
-           | _ => NONE)
-    | _ => NONE;
+(* The unqualified predicates use the domain of the second family. *)
+fun fmFamEq (f, g) =
+  EInject (HP (TpSymbol ("FamEq", false, [EInject (HLO (VClass f)), EInject (HLO (VClass g))])));
+
+fun fmFamIn (f, g) =
+  EInject (HP (TpSymbol ("FamIn", false, [EInject (HLO (VClass f)), EInject (HLO (VClass g))])));
+
+local
+  fun on_second_domain name head over =
+    KernelDefinitions.new_pred_definition {
+      name = name, params = [LVariable_id GlobVar.vF, LVariable_id GlobVar.vG], extra_bound = [],
+      lhs = fn [f,g] => head (f,g) | _ => raise (excErr (name ^ ": params")),
+      rhs = fn [f,g] => (fn [] => over (f,g,CDom g) | _ => raise (excErr (name ^ ": bound")))
+             | _ => raise (excErr (name ^ ": params"))
+    }
+in
+  val def_family_equality_cert = on_second_domain "def_family_equality" fmFamEq fmFamEqOver;
+  val def_family_membership_cert = on_second_domain "def_family_membership" fmFamIn fmFamInOver;
+end;
+
+fun family_equality_def_entry_fm () = KernelDefinitions.def_formula def_family_equality_cert;
+fun family_membership_def_entry_fm () = KernelDefinitions.def_formula def_family_membership_cert;
 
 (* [WHY] Operator 2026-12-10: GraphAgree(g, h) <-> forall z. g(pr1(z)) = h(pr1(z)) -> (z in g <-> z in h),
    repeated in thm_transfinite_approx_coherence, thm_transfinite_recursion_uniqueness and
@@ -6773,13 +6777,13 @@ val thm_transfinite_recursion_uniqueness =
       (allI vG (allI vF (allI vH (allI vA (impI result)))))
   end;
 val thm_transfinite_recursion_uniqueness = Thm.name_theorem "thm_transfinite_recursion_uniqueness" thm_transfinite_recursion_uniqueness;  (* #8220: cited by name *)
-(* [WHY] Operator 2026-12-10: forall B in A. f(B) = V(B) stated with FamEq(f, V, A) *)
+(* [WHY] Operator 2026-12-10: forall B in A. f(B) = V(B) stated with FamEqOver(f, V, A) *)
 val thm_von_neumann_hierarchy_by_recursion =
   Thm.name_theorem "thm_von_neumann_hierarchy_by_transfinite_recursion"
     (let open GlobVar SeqKitBase
          val stage = allE (EqSubst.freshen thm_von_neumann_hierarchy_by_recursion)
                           [EVar vF, EVar vV, EVar vA]
-     in EqSubst.fold_with fold_fam_eq (allI vF (allI vV (allI vA stage))) end);  (* #8220: cited by name *)
+     in EqSubst.fold_with fold_fam_eq_over (allI vF (allI vV (allI vA stage))) end);  (* #8220: cited by name *)
 
 val all_transfinite_recursion_theorems : (string * Thm) list = [
   ("def_domain_restriction_instance", def_domain_restriction_instance),

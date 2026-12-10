@@ -367,7 +367,7 @@ in
 end
 
 (* Implementation-independent characterization of Pi(B):
-     forall B f. f in Pi(B) <-> ((f function) /\ ((Dom(f) = Dom(B)) /\ FamIn(f, B, Dom(B)))) *)
+     forall B f. f in Pi(B) <-> ((f function) /\ ((Dom(f) = Dom(B)) /\ FamIn(f, B))) *)
 fun fold_forall_pred cert args v thImp =
   let
     val u = unf cert args
@@ -385,7 +385,7 @@ val piCharacterization =
     val piApp = EqSubst.freshen thm_pi_app
     val pairInj = EqSubst.freshen thm_dunaev_opair_injective
     val lhsFm = In f (CPi B)
-    val rhsFm = And (EInject (HPFunc f)) (And (Eq (dom f) D) (fmFamIn (f, B, D)))
+    val rhsFm = And (EInject (HPFunc f)) (And (Eq (dom f) D) (fmFamIn (f, B)))
     (* (=>) f in Pi(B) -> rhsFm *)
     val toRhs =
       let
@@ -394,13 +394,14 @@ val piCharacterization =
         val (small, subS, tot, sv) = TypeFormerModels.pi_parts hPi
         val xv = DefGen.fresh_var ()
         val ex = EVar xv
-        (* FamIn(f, B, D) *)
+        (* FamIn(f, B) *)
         val famIn =
           let
             val gx = In ex D :: g0
             val appAt = use (allE (lift gx piApp) [B, f, ex]) (andI (lift gx hPi) (hyp gx (In ex D)))
           in
-            fold_forall_pred def_family_membership_cert [f, B, D] xv (impI (andE2 appAt))
+            bwd (unf def_family_membership_cert [f,B])
+              (fold_forall_pred def_family_membership_over_cert [f,B,D] xv (impI (andE2 appAt)))
           end
         (* Dom(f) = Dom(B) *)
         val subDom1 =
@@ -495,7 +496,8 @@ val piCharacterization =
         val fnParts = fwd (unf def_function_cert [f]) (andE1 hR)
         val cfF = andE1 fnParts and small = andE2 fnParts
         val domEq = andE1 (andE2 hR)
-        val famIn = fwd (unf def_family_membership_cert [f, B, D]) (andE2 (andE2 hR))
+        val famIn = fwd (unf def_family_membership_over_cert [f,B,D])
+          (fwd (unf def_family_membership_cert [f,B]) (andE2 (andE2 hR)))
         val pureF = andE2 (andE2 (fwd (unf def_family_cert [f])
                       (andE1 (fwd (unf def_class_function_cert [f]) cfF))))
         val piRule = elem TypeFormerModels.def_pi_cert [B] f
@@ -551,21 +553,24 @@ val piCharacterization =
     allI vF (allI vf (DefGen.iff_intro toRhs toLhs))
   end
 
+val piCharacterization = DefGen.verify "thm_dependent_product_characterization" piCharacterization
+
 (* Unique Pi-abstraction of a class function on a set domain:
-     forall B F. (((F class-function /\ Dom(B) set) /\ (Dom(B) c= Dom(F) /\ FamIn(F, B, Dom(B))))
-                  -> exists! f. (f in Pi(B) /\ FamEq(f, F, Dom(B)))) *)
+     forall B F. (((F class-function /\ Dom(B) set) /\ (Dom(B) c= Dom(F) /\ FamIn(F, B)))
+                  -> exists! f. (f in Pi(B) /\ FamEqOver(f, F, Dom(B)))) *)
 val piFunctionAbstraction =
   let
     val B = EVar vG and F = EVar vF and f = EVar vf
     val D = dom B
     val cfF = EInject (HPClassFunc F)
-    val hypFm = And (And cfF (Set D)) (And (Sub D (dom F)) (fmFamIn (F, B, D)))
+    val hypFm = And (And cfF (Set D)) (And (Sub D (dom F)) (fmFamIn (F, B)))
     val g0 = [hypFm]
     val h0 = hyp g0 hypFm
     val hCF = andE1 (andE1 h0)
     val hSetD = andE2 (andE1 h0)
     val hSub = andE1 (andE2 h0)
-    val hFamIn = fwd (unf def_family_membership_cert [F, B, D]) (andE2 (andE2 h0))
+    val hFamIn = fwd (unf def_family_membership_over_cert [F,B,D])
+          (fwd (unf def_family_membership_cert [F,B]) (andE2 (andE2 h0)))
     val r = eRestrict (F, D)
     val rSet = use (use (allE restrictionSet [F, D]) hCF) hSetD
     val sigmaPair = EqSubst.freshen thm_sigma_pair
@@ -622,7 +627,7 @@ val piFunctionAbstraction =
     val svTh = allI p1 (allI q1 (allI s1 (impI (eqTrans (valInF (andE1 hboth))
                                                         (eqSym (valInF (andE2 hboth)))))))
     val rInPi = bwd piRule (andI rSet (andI subS (andI totTh svTh)))
-    (* FamEq(r, F, D) *)
+    (* FamEqOver(r, F, D) *)
     val xv = DefGen.fresh_var ()
     val ex = EVar xv
     val gx = In ex D :: g0
@@ -646,8 +651,8 @@ val piFunctionAbstraction =
       in
         eqTrans rxEqY yEqFx
       end)
-    val rFamEq = fold_forall_pred def_family_equality_cert [r, F, D] xv (impI eqAtX)
-    val phi = And (In f (CPi B)) (fmFamEq (f, F, D))
+    val rFamEq = fold_forall_pred def_family_equality_over_cert [r, F, D] xv (impI eqAtX)
+    val phi = And (In f (CPi B)) (fmFamEqOver (f, F, D))
     val exTh = exI (Ex vf phi) r (andI rInPi rFamEq)
     (* Uniqueness: AtMostOne f. phi *)
     val gv = vg
@@ -658,15 +663,17 @@ val piFunctionAbstraction =
     val ha = hyp ga amoPrem
     val pf = andE1 ha
     val pg = andE2 ha
-    val famF = fwd (unf def_family_equality_cert [f, F, D]) (andE2 pf)
-    val famG = fwd (unf def_family_equality_cert [g, F, D]) (andE2 pg)
+    val famF = fwd (unf def_family_equality_over_cert [f, F, D]) (andE2 pf)
+    val famG = fwd (unf def_family_equality_over_cert [g, F, D]) (andE2 pg)
     val uv = DefGen.fresh_var ()
     val eu = EVar uv
-    val gu = In eu D :: ga
-    val huD = hyp gu (In eu D)
+    val domG = andE1 (andE2 (fwd (allE (EqSubst.freshen piCharacterization) [B,g]) (andE1 pg)))
+    val gu = In eu (dom g) :: ga
+    val huD = rw (lift gu domG) (In eu D) (hyp gu (In eu (dom g)))
     val fgAtU = eqTrans (use (allE (lift gu famF) [eu]) huD)
                         (eqSym (use (allE (lift gu famG) [eu]) huD))
-    val famFG = fold_forall_pred def_family_equality_cert [f, g, D] uv (impI fgAtU)
+    val famFG = bwd (unf def_family_equality_cert [f,g])
+      (fold_forall_pred def_family_equality_over_cert [f,g,dom g] uv (impI fgAtU))
     val fgEq = use (allE (lift ga piExt) [B, f, g]) (andI (andI (andE1 pf) (andE1 pg)) famFG)
     val amoTh = bwd (lift g0 amoDef) (allI vf (allI gv (impI fgEq)))
     val euDef = lift g0 (Thm.BinderDef "def_exists_unique" vf phi [])
@@ -702,8 +709,7 @@ val thm_set_image = DefGen.verify "thm_set_image" imageSet;
 val thm_set_restriction = DefGen.verify "thm_set_restriction" restrictionSet;
 val thm_set_domain = DefGen.verify "thm_set_domain" domainSet;
 val thm_dependent_type_sizes = DefGen.verify "thm_dependent_type_sizes" typeSizes;
-val thm_dependent_product_characterization =
-  DefGen.verify "thm_dependent_product_characterization" piCharacterization;
+val thm_dependent_product_characterization = piCharacterization;
 val thm_dependent_product_abstraction =
   DefGen.verify "thm_dependent_product_abstraction" piFunctionAbstraction;
 end;

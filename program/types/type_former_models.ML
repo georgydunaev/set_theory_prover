@@ -837,10 +837,10 @@ in
     in allI vG (allI vg (allI vh (allI vA (impI (impI (impI result)))))) end
   val lem_approx_coherence_on_overlap = DefGen.verify "lem_approx_coherence_on_overlap" lem_approx_coherence_on_overlap  (* #8221: named where defined, so later uses cite it *)
 
-  (* Clean overlap theorem: FamEq on Dom(g) n Dom(h), plus restriction equality at every common ordinal. *)
+  (* Clean overlap theorem: FamEqOver on Dom(g) n Dom(h), plus restriction equality at every common ordinal. *)
   fun mk_fam_eq (a, b, d) v thImp =
     let
-      val u = unf def_family_equality_cert [a, b, d]
+      val u = unf def_family_equality_over_cert [a, b, d]
       val (uv, _) = dest_fora (#2 (dest_iff (concl u)))
     in
       bwd u (allI uv (allE (allI v thImp) [EVar uv]))
@@ -887,19 +887,19 @@ in
       val G = EVar vG
       fun famP t = EInject (HPFamily t)
       val x = EVar vx
-      val valFG = Fa vx (Impl (In x (dom F)) (Eq (app (F, x)) (app (G, x))))
+      val valFG = fmFamEq (F, G)
       val domFG = Eq (dom F) (dom G)
       val gl = [valFG, domFG, famP G, famP F]
       fun h f = hyp gl f
       fun pureOf t = andE2 (andE2 (fwd (unf def_family_cert [t]) (h (famP t))))
       val domGF = eqSym (h domFG)
-      val valGF =
-        let
-          val gx = In x (dom G) :: gl
-          val xF = rw (eqSym (lift gx domGF)) (In x (dom F)) (hyp gx (In x (dom G)))
-        in
-          allI vx (impI (eqSym (use (allE (lift gx (h valFG)) [x]) xF)))
-        end
+      val pointwise = fwd (unf def_family_equality_over_cert [F,G,dom G])
+        (fwd (unf def_family_equality_cert [F,G]) (h valFG))
+      val gxF = In x (dom F) :: gl
+      val xG = rw (h domFG) (In x (dom G)) (hyp gxF (In x (dom F)))
+      val onF = allI vx (impI (use (allE pointwise [x]) xG))
+      val gxG = In x (dom G) :: gl
+      val valGF = allI vx (impI (eqSym (use (allE pointwise [x]) (hyp gxG (In x (dom G))))))
       (* [WHY] the unfolded definitions bind a and b: the two directions are proved for fresh
          p, q and renamed to a, b at the end, so no instance captures a variable. *)
       val pv = DefGen.fresh_var ()
@@ -908,7 +908,7 @@ in
       val gF = In pab F :: gl
       val toG = impI (family_dir F G (lift gF (h (famP F))) (lift gF (h (famP G)))
                         (lift gF (pureOf F)) (lift gF (pureOf G))
-                        (lift gF (h domFG)) (lift gF (h valFG)) (hyp gF (In pab F)))
+                        (lift gF (h domFG)) (lift gF onF) (hyp gF (In pab F)))
       val gG = In pab G :: gl
       val toF = impI (family_dir G F (lift gG (h (famP G))) (lift gG (h (famP F)))
                         (lift gG (pureOf G)) (lift gG (pureOf F))
@@ -919,11 +919,6 @@ in
     in
       allI vF (allI vG (impI (impI (impI (impI th)))))
     end
-  (* [WHY] Operator 2026-12-10: stated with FamEq(F, G, Dom(F)) (def_family_equality) *)
-  val thm_family_ext =
-    let val F = EVar vF and G = EVar vG and x = EVar vx
-    in EqSubst.fold_into (Fa vx (Impl (In x (dom F)) (Eq (app (F, x)) (app (G, x)))),
-                          fmFamEq (F, G, dom F)) thm_family_ext end
   val thm_family_ext = DefGen.verify "lem_family_ext" thm_family_ext  (* #8221: named where defined, so later uses cite it *)
 
   (* At most one G-approximation exists on any given domain A (arbitrary G, A). *)
@@ -944,14 +939,15 @@ in
           (andE1 (fwd (unf def_function_cert [t])
             (andE1 (fwd (unf def_transfinite_approx_cert [G, t]) ta)))))
       val sameDom = eqTrans dmF (eqSym dmG)
-      val gx = In x (dom f) :: gl
-      val xDomF = hyp gx (In x (dom f))
-      val xDomG = rw (lift gx sameDom) (In x (dom g)) xDomF
+      val gx = In x (dom g) :: gl
+      val xDomG = hyp gx (In x (dom g))
+      val xDomF = rw (lift gx sameDom) (In x (dom f)) xDomG
       val xInter = bwd (elem def_bininter_cert [dom f, dom g] x)
                      (andI (in_set xDomF) (andI xDomF xDomG))
       val coh = use (use (use (allE lem_approx_coherence_on_overlap [G, f, g, x])
                             (lift gx taF)) (lift gx taG)) xInter
-      val famEq = mk_fam_eq (f, g, dom f) vx (impI (andE2 (andE2 coh)))
+      val famEq = bwd (unf def_family_equality_cert [f,g])
+                    (mk_fam_eq (f, g, dom g) vx (impI (andE2 (andE2 coh))))
       val eqFG = use (use (use (use (allE thm_family_ext [f, g]) (famOf f taF)) (famOf g taG))
                         sameDom) famEq
     in
@@ -971,15 +967,15 @@ in
       val (laws, _) = dest_impl afterH
       val domF = Eq (dom F) on and domH = Eq (dom H) on
       val gl = [laws, domH, domF, cfH, cfF]
-      val g = In x (dom F) :: gl
-      val xOn = rw (hyp g domF) (In x on) (hyp g (In x (dom F)))
+      val g = In x (dom H) :: gl
+      val xOn = rw (hyp g domH) (In x on) (hyp g (In x (dom H)))
       val equalAt = andE2 (use (use (use (use atX (hyp g cfF)) (hyp g cfH))
                                           (hyp g laws)) xOn)
       fun family T cf = andE1 (fwd (unf def_class_function_cert [T]) (hyp gl cf))
       val ext = use (use (allE thm_family_ext [F,H]) (family F cfF)) (family H cfH)
       val sameDom = eqTrans (hyp gl domF) (eqSym (hyp gl domH))
       val same = use (use ext sameDom)
-                     (bwd (unf def_family_equality_cert [F, H, dom F]) (allI vx (impI equalAt)))
+                     (bwd (unf def_family_equality_cert [F,H]) (mk_fam_eq (F,H,dom H) vx (impI equalAt)))
     in allI vG (allI vF (allI vH (impI (impI (impI (impI (impI same))))))) end
   val lem_recursion_graph_unique = DefGen.verify "lem_recursion_graph_unique" lem_recursion_graph_unique
 
@@ -1105,7 +1101,7 @@ in
           allI vx (impI th)
         end
     in
-      allI vF (allI vt (impI (andI th_LPi (bwd (unf def_family_equality_cert [L,t,dom B]) th_beta))))
+      allI vF (allI vt (impI (andI th_LPi (bwd (unf def_family_equality_over_cert [L,t,dom B]) th_beta))))
     end
   val thm_pi_lambda = DefGen.verify "lem_pi_lambda" thm_pi_lambda  (* #8221: named where defined, so later uses cite it *)
 
@@ -1117,13 +1113,20 @@ in
       val f = EVar vf
       val g = EVar vg
       val x = EVar vx
-      val Ext = Fa vx (Impl (In x (dom B)) (Eq (app (f, x)) (app (g, x))))
-      val H = And (And (In f (CPi B)) (In g (CPi B))) Ext
+      val H = And (And (In f (CPi B)) (In g (CPi B))) (fmFamEq (f,g))
       val gl = [H]
       val thH = hyp gl H
       val th_f = andE1 (andE1 thH)
       val th_g = andE2 (andE1 thH)
-      val th_ext = andE2 thH
+      val onG = fwd (unf def_family_equality_over_cert [f,g,dom g])
+        (fwd (unf def_family_equality_cert [f,g]) (andE2 thH))
+      val gx = In x (dom B) :: gl
+      val hx = hyp gx (In x (dom B))
+      val pairInG = andE1 (use (allE pi_app_l [B,g,x]) (andI (lift gx th_g) hx))
+      val domRule = elem def_big_domain_cert [g] x
+      val (_, domainBody) = dest_iff (concl domRule)
+      val xInG = bwd domRule (andI (in_set hx) (exI (#2 (dest_and domainBody)) (app (g,x)) pairInG))
+      val th_ext = allI vx (impI (use (allE onG [x]) xInG))
       (* f1 c= f2, given f1 f2 in Pi(B) and pointwise f1(x) = f2(x) (oriented by eqo) *)
       fun incl th_f1 th_f2 orient =
         let
@@ -1163,11 +1166,6 @@ in
     in
       allI vF (allI vf (allI vg (impI (eqI th_fg th_gf))))
     end
-  (* [WHY] Operator 2026-12-10: pointwise agreement stated with FamEq (def_family_equality) *)
-  val thm_pi_ext =
-    let val B = EVar vF and f = EVar vf and g = EVar vg and x = EVar vx
-    in EqSubst.fold_into (Fa vx (Impl (In x (dom B)) (Eq (app (f, x)) (app (g, x)))),
-                          fmFamEq (f, g, dom B)) thm_pi_ext end
   val thm_pi_ext = DefGen.verify "lem_pi_ext" thm_pi_ext  (* #8221: named where defined, so later uses cite it *)
 
   (* ================= Arrow (set functions A -> X) ================= *)

@@ -93,6 +93,14 @@ def check(root, inventory):
     assert "∀(x∈A)(" in rows["def_maps_into"]["formula_unicode"]
     assert "ClassList(L)" in rows["def_class_lists"]["formula_unicode"]
     assert "(G:A→B)" in rows["def_card_less_eq"]["formula_unicode"]
+    for name, head in (("equality", "FamEq"), ("membership", "FamIn")):
+        entry = "def_family_" + name
+        over = entry + "_over"
+        assert f"{head}(F,G)⟷{head}Over(F,G,Dom(G))" in rows[entry]["formula_unicode"], entry
+        assert [f"../MKTD1/definitions/{over}.html", head + "Over"] in Page(rows[entry]["formula_unicode_html"]).links, entry
+    assert "FamIn(f,F)" in rows["thm_dependent_product_characterization"]["formula_unicode"]
+    assert "FamEq(f,g)" in rows["thm_dependent_product_extensionality"]["formula_unicode"]
+    assert "FamEqOver(H,G,X)" in rows["thm_m_corecursion_unique"]["formula_unicode"]
     family = (site / "MKTD1/definitions/def_family.html").read_text()
     dest = "def_pure_graph.html"
     for view in ("unicode", "ansii", "latex"):
