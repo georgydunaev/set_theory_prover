@@ -27,6 +27,9 @@ def_set1
 def_set2
 def_unordered_pair
 def_tagged_element
+def_tagged_projection
+def_first_projection
+def_second_projection
 def_mark
 def_dunaev_ordered_pair
 def_big_domain
@@ -111,7 +114,6 @@ thm_universe_inter_on_is_limit_ordinal
 thm_von_neumann_stage_sub_universe
 thm_universe_sub_von_neumann_stage
 thm_universe_eq_von_neumann_stage_inter_on
-def_first_projection
 def_domain_restriction
 def_recursion_law
 def_transfinite_approximation
@@ -126,7 +128,6 @@ thm_transfinite_recursion_uniqueness
 thm_von_neumann_hierarchy_by_transfinite_recursion
 thm_union
 rul_omnis
-def_second_projection
 thm_projections_of_pair
 def_dependent_sum
 thm_dependent_sum_pairs

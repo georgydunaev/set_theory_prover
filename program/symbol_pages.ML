@@ -775,16 +775,16 @@ val personal_symbol_pages : (string * string * string * string * string * string
    [rel_entry "def_tagged_element", rel_entry "def_mark", rel_entry "def_class_lists", rel_entry "def_dunaev_ordered_pair"]),
 
   ("pr1-op.html", "pr1", "\\mathrm{pr}_1", "First Projection of a Dunaev Pair (pr1, Entry " ^ ref_entry "def_first_projection" ^ ")", kind_unary_op, sig_unary_op,
-   ("Defined unary operator " ^ htCode ("pr1(L) = {a | TaggedElement(a,set1) " ^ g_element_of ^ " L}") ^ " (Entry ") ^ ref_entry "def_first_projection" ^ "). On a Dunaev pair it returns the first component: " ^ htCode "pr1((A, B)) = A" ^ " (" ^ ref_entry "thm_projections_of_pair" ^ ", from " ^ ref_entry "thm_dunaev_first_projection" ^ ").",
+   ("Defined unary operator " ^ htCode ("pr1(L) = pr(set1)(L)") ^ " (Entry ") ^ ref_entry "def_first_projection" ^ "). On a Dunaev pair it returns the first component: " ^ htCode "pr1((A, B)) = A" ^ " (" ^ ref_entry "thm_projections_of_pair" ^ ", from " ^ ref_entry "thm_dunaev_first_projection" ^ ").",
    htP (htStrong "Formal Definition:" ^ " certified via " ^ htCode "def_pr1_cert" ^ " in " ^ htCode "types/type_former_models.ML" ^ ". Holds for arbitrary classes, including proper-class and empty components."),
-   (g_for_all ^ "(L:Class)(pr1(L) = {a | TaggedElement(a,set1) " ^ g_element_of ^ " L})"),
-   [rel_entry "def_tagged_element", rel_entry "def_first_projection", rel_entry "thm_projections_of_pair", rel_entry "thm_dunaev_first_projection", rel_entry "def_dunaev_ordered_pair", ("pr2-op.html", "Second Projection pr2")]),
+   (g_for_all ^ "(L:Class)(pr1(L) = pr(set1)(L))"),
+   [rel_entry "def_tagged_projection", rel_entry "def_first_projection", rel_entry "thm_projections_of_pair", rel_entry "thm_dunaev_first_projection", rel_entry "def_dunaev_ordered_pair", ("pr2-op.html", "Second Projection pr2")]),
 
   ("pr2-op.html", "pr2", "\\mathrm{pr}_2", "Second Projection of a Dunaev Pair (pr2, Entry " ^ ref_entry "def_second_projection" ^ ")", kind_unary_op, sig_unary_op,
-   ("Defined unary operator " ^ htCode ("pr2(L) = {b | TaggedElement(b,set2) " ^ g_element_of ^ " L}") ^ " (Entry ") ^ ref_entry "def_second_projection" ^ "). On a Dunaev pair it returns the second component: " ^ htCode "pr2((A, B)) = B" ^ " (" ^ ref_entry "thm_projections_of_pair" ^ ", from " ^ ref_entry "thm_dunaev_second_projection" ^ ").",
+   ("Defined unary operator " ^ htCode ("pr2(L) = pr(set2)(L)") ^ " (Entry ") ^ ref_entry "def_second_projection" ^ "). On a Dunaev pair it returns the second component: " ^ htCode "pr2((A, B)) = B" ^ " (" ^ ref_entry "thm_projections_of_pair" ^ ", from " ^ ref_entry "thm_dunaev_second_projection" ^ ").",
    htP (htStrong "Formal Definition:" ^ " certified via " ^ htCode "def_pr2_cert" ^ " in " ^ htCode "types/type_former_models.ML" ^ ". Holds for arbitrary classes, including proper-class and empty components."),
-   (g_for_all ^ "(L:Class)(pr2(L) = {b | TaggedElement(b,set2) " ^ g_element_of ^ " L})"),
-   [rel_entry "def_tagged_element", rel_entry "def_second_projection", rel_entry "thm_projections_of_pair", rel_entry "thm_dunaev_second_projection", rel_entry "def_dunaev_ordered_pair", ("pr1-op.html", "First Projection pr1")]),
+   (g_for_all ^ "(L:Class)(pr2(L) = pr(set2)(L))"),
+   [rel_entry "def_tagged_projection", rel_entry "def_second_projection", rel_entry "thm_projections_of_pair", rel_entry "thm_dunaev_second_projection", rel_entry "def_dunaev_ordered_pair", ("pr1-op.html", "First Projection pr1")]),
 
    ("nat-model-pred.html", "NatModel", "\\mathsf{NatModel}", "Set-Theoretic Natural Number Model Predicate (NatModel, AST Constructor: TpSymbol (\"NatModel\", false, ...))", kind_unary_pred, sig_unary_pred,
     ("Unary predicate " ^ htCode ("NatModel(M) " ^ g_long_left_right_arrow ^ " ((" ^ g_empty_set ^ g_element_of ^ "M) " ^ g_logical_and ^ " " ^ g_for_all ^ "(n:Class)((n" ^ g_element_of ^ "M)" ^ g_rightwards_arrow ^ "((n" ^ g_union ^ "{n})" ^ g_element_of ^ "M)))") ^ " characterizing a set-theoretic model of natural numbers (Entry ") ^ ref_entry "def_natural_number_models" ^ ").",
@@ -1745,9 +1745,9 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     ) else if sym = "mark" then (
         htCode "mark(A,n)" ^ " collects the tagged elements of A at coordinate n together with its header. See " ^ ref_entry "def_mark" ^ "."
     ) else if sym = "pr1" then (
-        htCode ("pr1(L) = {a | TaggedElement(a,set1) " ^ g_element_of ^ " L}") ^ " by " ^ ref_entry "def_first_projection" ^ "."
+        htCode ("pr1(L) = pr(set1)(L)") ^ " by " ^ ref_entry "def_first_projection" ^ "."
     ) else if sym = "pr2" then (
-        htCode ("pr2(L) = {b | TaggedElement(b,set2) " ^ g_element_of ^ " L}") ^ " by " ^ ref_entry "def_second_projection" ^ "."
+        htCode ("pr2(L) = pr(set2)(L)") ^ " by " ^ ref_entry "def_second_projection" ^ "."
     ) else if sym = "Restrict" then (
         htStrongOpen ^ "[Defined Operator] Formal Definition (" ^ ref_entry "def_domain_restriction" ^ ("):" ^ htStrongClose ^ " Domain restriction of a class relation or function " ^ htCode "F" ^ " to class " ^ htCode "A" ^ ": " ^ htCode ("Restrict(F, A) = {z : Class | (z " ^ g_element_of ^ " F) " ^ g_logical_and ^ " (pr1(z) " ^ g_element_of ^ " A)}") ^ ".")
     ) else if sym = "TransfiniteApprox" then (

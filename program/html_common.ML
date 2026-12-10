@@ -343,6 +343,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("Tight",          "symbols/tight-pred.html", "Is tight unary predicate symbol", "\\mathsf{Tight}"),
   ("mark",           "symbols/mark-op.html", "Dunaev class-list mark functional symbol (mark)", "\\mathrm{mark}"),
   ("opairK",         "symbols/ordered-pair.html", "Set-restricted Kuratowski ordered pair functional symbol opairK(a, b) = {{a,a},{a,b}} (def_kuratowski_pair, distinct from Dunaev's class pair (A, B) in def_dunaev_ordered_pair)", "\\mathrm{opair}_K"),
+  ("pr",             "definitions/def_tagged_projection.html", "Projection at a tag", "\\mathrm{pr}"),
   ("pr1",            "symbols/pr1-op.html", "First projection functional symbol of Dunaev pair (pr1)", "\\mathrm{pr}_1"),
   ("pr2",            "symbols/pr2-op.html", "Second projection functional symbol of Dunaev pair (pr2)", "\\mathrm{pr}_2"),
   ("Sigma",          "symbols/sigma-binder.html", "Dependent sum class Sigma(B)", "\\Sigma"),

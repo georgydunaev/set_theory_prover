@@ -33,6 +33,7 @@ def_mark
 == Ordered pairs
 def_kuratowski_pair
 def_dunaev_ordered_pair
+def_tagged_projection
 def_first_projection
 def_second_projection
 == Graphs and functions

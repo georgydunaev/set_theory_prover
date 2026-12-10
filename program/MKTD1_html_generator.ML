@@ -2507,7 +2507,7 @@ fun render_occurrences view base name schema fallback =
       val _ = formula_instance := !formula_instance + 1
       fun latex text =
         if text = "{" then "\\{" else if text = "}" then "\\}"
-        else if text = "Dom(" then "\\mathrm{Dom}(" else if text = s_exis ^ "!" then "\\exists!"
+        else if text = "pr(" then "\\mathrm{pr}(" else if text = "Dom(" then "\\mathrm{Dom}(" else if text = s_exis ^ "!" then "\\exists!"
         else if text = s_exis ^ g_less_than_or_equal_to ^ "1" then "\\exists_{\\leq 1}"
         else if text = g_math_script_cap_p ^ "(" then "\\mathcal{P}(" else if text = "V" then "V"
         else case lookup_word_symbol text of SOME (_,_,tex) => tex

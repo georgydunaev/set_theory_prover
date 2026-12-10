@@ -84,10 +84,24 @@ def check(root, inventory):
         raise RuntimeError("Run the notation checks with Python assertions enabled")
     entries = json.loads((root / "theory_db.json").read_text())["sections"]
     rows = {r["name"]: r for section in entries for r in section["entries"]}
-    for name, variable, position in (("first", "a", 1), ("second", "b", 2)):
-        tagged = f"TaggedElement({variable},set{position})"
-        for entry in (f"def_{name}_projection", f"thm_dunaev_{name}_projection"):
-            assert tagged in rows[entry]["formula_unicode"], entry
+    projection = "def_tagged_projection"
+    assert "pr(s)(L)={x|TaggedElement(x,s)∈L}" in rows[projection]["formula_unicode"]
+    for name, position, component in (("first", 1, "A"), ("second", 2, "B")):
+        entry = f"def_{name}_projection"
+        assert f"pr{position}(L)=pr(set{position})(L)" in rows[entry]["formula_unicode"], entry
+        theorem = f"thm_dunaev_{name}_projection"
+        assert f"pr{position}((A,B))={component}" in rows[theorem]["formula_unicode"], theorem
+        html = (site / f"MKTD1/definitions/{entry}.html").read_text()
+        for view in ("unicode", "ansii", "latex"):
+            blocks = re.findall(r'<div class="formula-' + view + r'">(.*?)</div>', html, re.S)
+            assert blocks, (entry, view)
+            for block in blocks:
+                if view == "latex":
+                    assert r"\href{def_tagged_projection.html}{\mathrm{pr}(}" in block, (entry, view)
+                else:
+                    parts = Page(block).links
+                    assert [f"{projection}.html", "pr("] in parts, (entry, view)
+                    assert [f"{projection}.html", ")("] in parts, (entry, view)
     assert "TaggedElement(a,n)" in rows["def_mark"]["formula_unicode"]
     assert "∃(a∈A)(" in rows["def_mark"]["formula_unicode"]
     assert "∀(x∈A)(" in rows["def_maps_into"]["formula_unicode"]

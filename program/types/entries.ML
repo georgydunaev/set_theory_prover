@@ -784,12 +784,22 @@ fun sigma_model_def_entry () : Entry =
 (* pi_predicate_model_def_entry removed 2026-12-10: replaced by thm_dependent_product_characterization *)
 
 
+fun tagged_projection_def_entry () : Entry =
+{
+  field_title       = "Projection at a tag",
+  field_yty         = YDef,
+  field_data        = DFm (tagged_projection_def_entry_fm),
+  field_opt_comment = SOME "The projection at s collects the sets whose s-tagged elements belong to L.",
+  field_cmd         = Unit_id
+};
+
+
 fun first_projection_def_entry () : Entry =
 {
   field_title       = "First projection pr1 of a Dunaev pair",
   field_yty         = YDef,
   field_data        = DFm (first_projection_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_first_projection, types/type_former_models.ML). pr1(L) collects every a whose first-coordinate tag TaggedElement(a,set1) lies in L, the same class as in thm_dunaev_first_projection. Before this definition the symbol pr1 was used (def_domain_restriction) but had no kernel meaning."),
+  field_opt_comment = SOME "The first projection specializes def_tagged_projection to set1.",
   field_cmd         = Unit_id
 };
 
@@ -799,7 +809,7 @@ fun second_projection_def_entry () : Entry =
   field_title       = "Second projection pr2 of a Dunaev pair",
   field_yty         = YDef,
   field_data        = DFm (second_projection_def_entry_fm),
-  field_opt_comment = SOME ("Conservative definition (def_second_projection, types/type_former_models.ML). pr2(L) collects every b whose second-coordinate tag TaggedElement(b,set2) lies in L, the same class as in thm_dunaev_second_projection."),
+  field_opt_comment = SOME "The second projection specializes def_tagged_projection to set2.",
   field_cmd         = Unit_id
 };
 
@@ -809,7 +819,7 @@ fun projections_of_pair_thm_entry () : Entry =
   field_title       = "Projections of a Dunaev pair: pr1((A, B)) = A and pr2((A, B)) = B",
   field_yty         = YThm,
   field_data        = DFm (projections_of_pair_thm_entry_fm),
-  field_opt_comment = SOME ("Kernel proof thm_projections_of_pair (types/type_former_models.ML): unfold def_first_projection and def_second_projection, then apply thm_dunaev_first_projection and thm_dunaev_second_projection. Holds for arbitrary classes A and B."),
+  field_opt_comment = SOME "Conjoin thm_dunaev_first_projection and thm_dunaev_second_projection for the same classes A and B.",
   field_cmd         = Unit_id
 };
 
@@ -2119,6 +2129,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_semi_singleton_subclass",     sss_def_entry),
   ("thm_family_evaluation",          family_eval_thm_entry),
   ("thm_sigma_model",                sigma_model_def_entry),
+  ("def_tagged_projection",            tagged_projection_def_entry),
   ("def_first_projection",             first_projection_def_entry),
   ("def_second_projection",            second_projection_def_entry),
   ("thm_projections_of_pair",           projections_of_pair_thm_entry),
