@@ -1786,32 +1786,6 @@ fun extract_formula_judgements_side_and_ast (title: string, d: Entry_Data) : (st
             in
               (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
             end
-          else if String.isSubstring "lists of classes" title then
-            let
-              open GlobVar
-              val s_ast = s_fora ^ "(A:Class)" ^ s_fora ^ "(B:Class)" ^ s_fora ^ "(L:Class)" ^ s_fora ^ "(n:Class)((mark(A,n) = ({{0,n}} " ^ s_bin_union ^ " {({{{{a}}},n}:Class) | (a " ^ s_in ^ " A)})) " ^ s_and ^
-                          " (([] = " ^ s_empty_set ^ ") " ^ s_and ^
-                          " (([A] = mark(A,1)) " ^ s_and ^
-                          " (([A,B] = (mark(A,1) " ^ s_bin_union ^ " mark(B,2))) " ^ s_and ^
-                          " (((A,B) = [A,B]) " ^ s_and ^
-                          " ((pr1(L) = {a | ({{{{a}}},1} " ^ s_in ^ " L)}) " ^ s_and ^
-                          " (pr2(L) = {b | ({{{{b}}},2} " ^ s_in ^ " L)})))))))"
-              val yA = yel "A"
-              val yB = yel "B"
-              val yL = yel "L"
-              val yn = yel "n"
-              val ya = yel "a"
-              val yb = yel "b"
-              val s_col = s_fora ^ "(" ^ yA ^ ":Class)" ^ s_fora ^ "(" ^ yB ^ ":Class)" ^ s_fora ^ "(" ^ yL ^ ":Class)" ^ s_fora ^ "(" ^ yn ^ ":Class)((mark(" ^ yA ^ "," ^ yn ^ ") = ({{0," ^ yn ^ "}} " ^ s_bin_union ^ " {({{{{" ^ ya ^ "}}}," ^ yn ^ "}:Class) | (" ^ ya ^ " " ^ s_in ^ " " ^ yA ^ ")})) " ^ s_and ^
-                          " (([] = " ^ s_empty_set ^ ") " ^ s_and ^
-                          " (([" ^ yA ^ "] = mark(" ^ yA ^ ",1)) " ^ s_and ^
-                          " (([" ^ yA ^ "," ^ yB ^ "] = (mark(" ^ yA ^ ",1) " ^ s_bin_union ^ " mark(" ^ yB ^ ",2))) " ^ s_and ^
-                          " (((" ^ yA ^ "," ^ yB ^ ") = [" ^ yA ^ "," ^ yB ^ "]) " ^ s_and ^
-                          " ((pr1(" ^ yL ^ ") = {" ^ ya ^ " | ({{{{" ^ ya ^ "}}},1} " ^ s_in ^ " " ^ yL ^ ")}) " ^ s_and ^
-                          " (pr2(" ^ yL ^ ") = {" ^ yb ^ " | ({{{{" ^ yb ^ "}}},2} " ^ s_in ^ " " ^ yL ^ ")})))))))"
-            in
-              (wrap_binder_colons s_col, "", "", wrap_binder_colons s_ast)
-            end
           else
             ("(Evaluated Kernel Rule Definition)", "", "", "(Evaluated Kernel Rule Definition)")
         end
