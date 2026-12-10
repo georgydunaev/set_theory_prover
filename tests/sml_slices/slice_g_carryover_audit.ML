@@ -49,7 +49,13 @@ struct
       val p = App (App (Const "Pair", Var "A"), Var "B")
       val dp = App (App (Const "DOPair", Var "A"), Var "B")
     in
-      DependentEval.unfoldDefs p = dp andalso
+      DependentEval.lookupDefinition p = SOME dp andalso
+      DependentEval.lookupDefinition dp = SOME
+        (let val zero = Const "EmptySet"
+             val one = App (Const "Singleton", zero)
+             val two = App (App (Const "UPair", zero), one)
+             fun mark x n = App (App (Const "Mark", x), n)
+         in App (App (Const "BinUnion", mark (Var "A") one), mark (Var "B") two) end) andalso
       DependentEval.conv [] p dp
     end
 
