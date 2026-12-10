@@ -695,20 +695,20 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_universe"])
     | "mark-op.html" =>
-        ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (def_class_lists & def_dunaev_ordered_pair)]",
+        ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (def_mark & def_dunaev_ordered_pair)]",
          "1. Class term A : Class.Expression; 2. Index ordinal term n : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Functional Symbol (Dunaev Class-List Tagging, Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_class_lists"])
+         ["def_mark"])
     | "pr1-op.html" =>
-        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (def_class_lists & thm_dunaev_first_projection)]",
+        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (def_first_projection & thm_dunaev_first_projection)]",
          "1. Dunaev class-pair term L : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Functional Symbol (First Class-Pair Projection, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_class_lists"])
+         ["def_first_projection"])
     | "pr2-op.html" =>
-        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (def_class_lists & thm_dunaev_second_projection)]",
+        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (def_second_projection & thm_dunaev_second_projection)]",
          "1. Dunaev class-pair term L : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Functional Symbol (Second Class-Pair Projection, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["def_class_lists"])
+         ["def_second_projection"])
     | "nat-model-pred.html" =>
         ("HP (TpSymbol (\"NatModel\", false, [EInject (HLO (VClass M))]))  [registered via KernelDefinitions in universe_definitions.ML]",
          "1. Class term M : Class.Expression",

@@ -465,8 +465,9 @@ local
             val g = h :: gl
             val hh = hyp g h
             val th_inj = andE2 hh
-            val th_dom = andE2 (andE1 (andE1 hh))
-            val th_img = andE2 (andE1 hh)
+            val mapping = fwd (unf def_class_map_cert [f,om,n]) (andE1 hh)
+            val th_dom = eq_sub2 (andE2 (andE1 mapping))
+            val th_img = andE2 mapping
             val th_ne = exI (Ex vu (In u om)) emp (lift g th_emp_in_omega)
             val th_on = subI om on vp (let val g2 = In p om :: g in on_elem (lift g2 thm_3_63_omega_in_on) (hyp g2 (In p om)) end)
             val th_nm =
@@ -879,7 +880,9 @@ local
       val e = unf def_card_lesseq_cert [om, om]
       val exf = case concl e of EInject (HP (TpIff (_, r))) => r | _ => err "l4"
     in
-      bwd e (exI exf eI (andI (andI (andI th_I_cf th_om_sub_dom) th_img_sub) th_I_inj))
+      let val exact = eqI (subI (dom eI) om vx (dom_I_elim (hyp [In x (dom eI)] (In x (dom eI))))) th_om_sub_dom
+          val mapping = bwd (unf def_class_map_cert [eI,om,om]) (andI (andI th_I_cf exact) th_img_sub)
+      in bwd e (exI exf eI (andI mapping th_I_inj)) end
     end
 
   val th_l4 = DefGen.verify "lem_omega_lesseq_self" th_l4  (* #8221: named where defined, so later uses cite it *)
@@ -920,14 +923,16 @@ local
                  let
                    val g5 = h :: g4
                    val hh = hyp g5 h
-                   val th_fimg_y = andE2 (andE1 hh)
+                   val mapping = fwd (unf def_class_map_cert [f,om,y]) (andE1 hh)
+                   val th_fimg_y = andE2 mapping
                    val th_fimg_z =
                      subI (img f om) z vq
                        (let val g6 = In q (img f om) :: g5
                         in subE (hyp g6 (Sub y z)) (subE (lift g6 th_fimg_y) (hyp g6 (In q (img f om)))) end)
                    val e = unf def_card_lesseq_cert [om, z]
                    val exf = case concl e of EInject (HP (TpIff (_, r))) => r | _ => err "l5 le"
-                   val th_le_z = bwd e (exI exf f (andI (andI (andE1 (andE1 hh)) th_fimg_z) (andE2 hh)))
+                   val newMap = bwd (unf def_class_map_cert [f,om,z]) (andI (andE1 mapping) th_fimg_z)
+                   val th_le_z = bwd e (exI exf f (andI newMap (andE2 hh)))
                    val th_not = mp (allE (lift g5 th_l3) [z]) (lift g5 th_zom)
                  in
                    negE th_not th_le_z

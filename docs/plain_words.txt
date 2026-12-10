@@ -228,6 +228,15 @@ A class U is tight when a subclass of U is an element of U exactly when it is st
 @ def_natural_number_models
 A natural-number model is a class that contains ∅ and with every n also n ∪ {n}.
 
+@ def_mark
+mark(A,n) tags the elements of A at position n and includes a marker even when A is empty.
+
+@ def_class_map
+A class map from A to B has domain A and takes its values in B.
+
+@ thm_card_less_eq_iff_injection_on_superdomain
+A cardinal comparison can also be witnessed by an injective function on a larger domain whose values on the source lie in the target.
+
 @ def_class_lists
 Lists of classes are built from tagged copies of their entries, so that the entries may be proper classes.
 

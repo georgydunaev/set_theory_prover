@@ -392,8 +392,8 @@ val def_natural_number_models_cert : KernelDefinitions.def_cert =
 fun natural_number_models_def_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_natural_number_models_cert;
 
-fun classlist_def_entry_fm () : Truth.Expression =
-  KernelDefinitions.def_formula def_class_lists_cert;
+fun mark_def_entry_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_mark_cert;
 
 (* def_kuratowski_pair:
    forall (a:Class) (b:Class), opairK(a, b) = {{a, a}, {a, b}} *)

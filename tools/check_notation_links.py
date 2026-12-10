@@ -84,6 +84,10 @@ def check(root, inventory):
         raise RuntimeError("Run the notation checks with Python assertions enabled")
     entries = json.loads((root / "theory_db.json").read_text())["sections"]
     rows = {r["name"]: r for section in entries for r in section["entries"]}
+    assert "∃(a∈A)(" in rows["def_mark"]["formula_unicode"]
+    assert "∀(x∈A)(" in rows["def_maps_into"]["formula_unicode"]
+    assert "ClassList(L)" in rows["def_class_lists"]["formula_unicode"]
+    assert "(g:A→B)" in rows["def_card_less_eq"]["formula_unicode"]
     family = (site / "MKTD1/definitions/def_family.html").read_text()
     dest = "def_pure_graph.html"
     for view in ("unicode", "ansii", "latex"):

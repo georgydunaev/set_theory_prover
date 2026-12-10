@@ -704,7 +704,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
   ("card-leq-pred.html", s_less_eq, "\\preccurlyeq", ("Cardinality Injection Order Predicate (" ^ s_less_eq ^ ", AST Constructor: TpSymbol \"LessEq\")"), kind_binary_rel, sig_binary_rel,
    ("Binary cardinality preorder " ^ htCode ("A " ^ s_less_eq ^ " B") ^ " asserting existence of an injective class-function from " ^ htCode "A" ^ " into " ^ htCode "B" ^ " (Entry ") ^ ref_entry "def_card_less_eq" ^ ").",
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("HPLessEq of ('Class_EXP * 'Class_EXP)") ^ " in " ^ htCode "Truth_p" ^ " (" ^ htCode "typetheory.ML:681" ^ "). Takes two class arguments " ^ htCode ("(A : Class, B : Class)") ^ ".")),
-   (g_for_all ^ "(A:Class)" ^ g_for_all ^ "(B:Class)((A " ^ s_less_eq ^ " B) " ^ g_long_left_right_arrow ^ " " ^ g_there_exists ^ "(f:Class)((f injective) " ^ g_logical_and ^ " ((A " ^ g_subset_of_or_equal_to ^ " Dom(f)) " ^ g_logical_and ^ " (f[A] " ^ g_subset_of_or_equal_to ^ " B))))"),
+   ("A " ^ s_less_eq ^ " B " ^ g_long_left_right_arrow ^ " " ^ g_there_exists ^ "(g:Class)((g:A" ^ g_rightwards_arrow ^ "B) " ^ g_logical_and ^ " (g injective))"),
    [rel_entry "def_card_less_eq", ("card-lt-pred.html", ("Strict Cardinality Order " ^ g_precedes ^ "")), ("card-op.html", "Cardinality Operator |C|")]),
 
   ("card-lt-pred.html", g_precedes, "\\prec", ("Strict Cardinality Order Predicate (" ^ g_precedes ^ ", AST Constructor: TpSymbol \"Less\")"), kind_binary_rel, sig_binary_rel,
@@ -761,11 +761,11 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("(U universe) " ^ g_long_left_right_arrow ^ " ((U class-universe) " ^ g_logical_and ^ " (U set))"),
    [rel_entry "def_universe", rel_entry "axm_tarski_universes", ("class-universe-pred.html", "Class-universe predicate")]),
 
-  ("mark-op.html", "mark", "\\mathrm{mark}", "Dunaev Class-List Tagging Functional Symbol (mark, Entries " ^ ref_entry "def_class_lists" ^ " &amp; " ^ ref_entry "def_dunaev_ordered_pair" ^ ")", kind_binary_op, sig_binary_op,
-   "Binary tagging operator tagging elements of an arbitrary class " ^ htCode "A" ^ " with index " ^ htCode "n" ^ " so proper classes can be paired: in canonical 3-layer unordered-set form (Entry " ^ ref_entry "def_dunaev_ordered_pair" ^ ("), " ^ htCode ("M_3(A, n) = {{0, n}} " ^ g_union ^ " {{{{{a}}}, n} | a " ^ g_element_of ^ " A}") ^ "; in schematic 2-layer list form (Entry ") ^ ref_entry "def_class_lists" ^ ("), " ^ htCode ("mark(A, n) = {{0, n}} " ^ g_union ^ " {({{{a}}, n}:Class) | a " ^ g_element_of ^ " A}") ^ "."),
-   htP (htStrong ("Canonical 3-Layer Unordered-Set Payload (" ^ htCode (ref_entry "def_dunaev_ordered_pair") ^ ") vs. Schematic List Overview (" ^ htCode (ref_entry "def_class_lists") ^ "):")) ^ htUl (htLiOpen ^ htStrongOpen ^ "Canonical 3-Layer Unordered Payload (Entry " ^ ref_entry "def_dunaev_ordered_pair" ^ (")" ^ htStrongClose ^ ": Uses only unordered set braces " ^ htCode ("S_3(a) = {{{a}}}") ^ " and " ^ htCode ("M_3(A, n) = {{0, n}} " ^ g_union ^ " {{S_3(a), n} | a " ^ g_element_of ^ " A}") ^ " so that the 3-layer singleton " ^ htCode "S_3(a)" ^ " (rank " ^ g_greater_than_or_equal_to ^ " 3) never collides with " ^ htCode ("0 = " ^ g_empty_set) ^ " or tags " ^ htCode ("1 = {0}") ^ ", " ^ htCode ("2 = {0, 1}") ^ "." ^ htLiClose) ^ htLi (htStrong ("Schematic List Entry (Entry " ^ ref_entry "def_class_lists" ^ ")") ^ ": Introduces " ^ htCode "mark" ^ ", " ^ htCode "pr1" ^ ", and " ^ htCode "pr2" ^ " for finite lists of proper classes before " ^ htCode (ref_entry "def_dunaev_ordered_pair") ^ "&ndash;" ^ htCode (ref_entry "thm_dunaev_second_projection") ^ " expand the primitive unordered-set encoding verified by the kernel.")),
-   (g_for_all ^ "(A:Class)" ^ g_for_all ^ "(n:Class)(mark(A, n) = ({{0, n}} " ^ g_union ^ " {{{{{a}}}, n} | a " ^ g_element_of ^ " A}))"),
-   [rel_entry "def_class_lists", rel_entry "def_dunaev_ordered_pair", ("opair-op.html", "Dunaev ordered pair (A,B)"), ("pr1-op.html", "First Projection pr1 (Entry " ^ ref_entry "thm_dunaev_first_projection" ^ ")")]),
+  ("mark-op.html", "mark", "\\mathrm{mark}", "Coordinate marker for a class", kind_binary_op, sig_binary_op,
+   "The marker {0,n} records the position even for an empty class. Each member a of A contributes the unordered pair of its triple singleton with n.",
+   htP ("Finite class lists use consecutive positive tags. The Dunaev pair uses tags one and two."),
+   ("mark(A,n) = {{0,n}} " ^ g_union ^ " {{{{{a}}},n} | a " ^ g_element_of ^ " A}"),
+   [rel_entry "def_mark", rel_entry "def_class_lists", rel_entry "def_dunaev_ordered_pair"]),
 
   ("pr1-op.html", "pr1", "\\mathrm{pr}_1", "First Projection of a Dunaev Pair (pr1, Entry " ^ ref_entry "def_first_projection" ^ ")", kind_unary_op, sig_unary_op,
    ("Defined unary operator " ^ htCode ("pr1(L) = {a | {{{{a}}}, {" ^ g_empty_set ^ "}} " ^ g_element_of ^ " L}") ^ " (Entry ") ^ ref_entry "def_first_projection" ^ "). On a Dunaev pair it returns the first component: " ^ htCode "pr1((A, B)) = A" ^ " (" ^ ref_entry "thm_projections_of_pair" ^ ", from " ^ ref_entry "thm_dunaev_first_projection" ^ ").",
@@ -1712,7 +1712,7 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     ) else if sym = g_greek_small_lamda then (
         htStrongOpen ^ "[Defined / Primitive Binder] Formal Definition (" ^ ref_entry "thm_sigma_model" ^ ("):" ^ htStrongClose ^ " Function / family abstraction " ^ htCode ("(" ^ g_greek_small_lamda ^ "(x:A). t(x))") ^ "; on classes, " ^ htCode ("(" ^ g_greek_small_lamda ^ "x. t) = {(x,s) | s sss t}") ^ " satisfying " ^ htCode ("(" ^ g_greek_small_lamda ^ "x. t)(x) = t") ^ " (") ^ ref_entry "thm_family_evaluation" ^ ")."
     ) else if sym = s_less_eq then (
-        htStrongOpen ^ "[Defined Relation] Formal Definition (" ^ ref_entry "def_card_less_eq" ^ ("):" ^ htStrongClose ^ " Cardinality injection order: " ^ htCode ("(A " ^ s_less_eq ^ " B) " ^ g_long_left_right_arrow ^ " " ^ g_there_exists ^ "(f:Class)((f is injective) " ^ g_logical_and ^ " (A" ^ g_subset_of_or_equal_to ^ "Dom(f)) " ^ g_logical_and ^ " (f[A]" ^ g_subset_of_or_equal_to ^ "B))") ^ ".")
+        htStrong ("Cardinality injection order") ^ " " ^ ref_entry "def_card_less_eq" ^ ". An injective class map has domain A and takes its values in B."
     ) else if sym = g_precedes then (
         htStrongOpen ^ "[Defined Relation] Formal Definition (" ^ ref_entry "def_card_less" ^ ("):" ^ htStrongClose ^ " Strict cardinality order: " ^ htCode ("(A " ^ g_precedes ^ " B) " ^ g_long_left_right_arrow ^ " " ^ g_not_sign ^ "(B " ^ s_less_eq ^ " A)") ^ ".")
     ) else if sym = "Card" then (

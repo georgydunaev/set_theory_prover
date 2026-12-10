@@ -1844,38 +1844,31 @@ val def_injective_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* def_card_less_eq:
-   forall (A:Class) (B:Class),
-     (A <= B) <-> exists (f:Class), ((((f class-function) /\ (A c= Dom(f))) /\ (f[A] c= B)) /\ (f injective)) *)
-val def_card_lesseq_cert : KernelDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    KernelDefinitions.new_pred_definition {
-      name = "def_card_less_eq",
-      params = [LVariable_id vA, LVariable_id vB],
-      extra_bound = [LVariable_id vf],
-      lhs = fn [A, B] => EInject (HPLessEq (A, B))
-             | _ => raise (excErr "def_card_less_eq: arity mismatch"),
-      rhs = fn [A, B] => (fn [LVariable_id f] =>
-        let
-          val kon =
-            EInject (HP (TpAnd (
-              EInject (HP (TpAnd (
-                EInject (HPClassFunc (EVar f)),
-                EInject (HPSub (A, EInject (CHDom (EVar f))))
-              ))),
-              EInject (HPSub (EInject (CHImage (EVar f, A)), B))
-            )))
-          val con3 = EInject (HPInjective (EVar f))
-          val newkon = EInject (HP (TpAnd (kon, con3)))
-        in
-          Exis (TyVariable_id (f, TClass)) newkon
-        end
-       | _ => raise (excErr "def_card_less_eq: extra_bound mismatch"))
-       | _ => raise (excErr "def_card_less_eq: params mismatch")
-    }
-  end;
+(* A class map has precisely the displayed domain. The codomain bounds its image. *)
+fun fmClassMap (g, a, b) =
+  EInject (HP (TpSymbol ("ClassMap", false,
+    List.map (fn t => EInject (HLO (VClass t))) [g,a,b])));
+
+val def_class_map_cert = let open GlobVar in
+  KernelDefinitions.new_pred_definition {
+    name = "def_class_map", params = List.map LVariable_id [vg,vA,vB], extra_bound = [],
+    lhs = fn [g,a,b] => fmClassMap (g,a,b) | _ => raise Fail "ClassMap arity",
+    rhs = fn [g,a,b] => (fn [] =>
+      And (And (EInject (HPClassFunc g)) (Eq (EInject (CHDom g)) a))
+          (Sub (EInject (CHImage (g,a))) b)
+      | _ => raise Fail "ClassMap binders") | _ => raise Fail "ClassMap arguments"
+  }
+end;
+
+val def_card_lesseq_cert = let open GlobVar in
+  KernelDefinitions.new_pred_definition {
+    name = "def_card_less_eq", params = List.map LVariable_id [vA,vB], extra_bound = [LVariable_id vg],
+    lhs = fn [a,b] => EInject (HPLessEq (a,b)) | _ => raise Fail "cardinal comparison arity",
+    rhs = fn [a,b] => (fn [LVariable_id g] => Exis (TyVariable_id (g,TClass))
+      (And (fmClassMap (EVar g,a,b)) (EInject (HPInjective (EVar g))))
+      | _ => raise Fail "cardinal comparison binder") | _ => raise Fail "cardinal comparison arguments"
+  }
+end;
 
 (* def_cardinality:
    forall (K:Class), |K| = (On n Inter({a | (a in On) /\ (K <= a)})) *)
@@ -2246,21 +2239,21 @@ val def_universe_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* def_class_lists:  mark(A, n) = {{set0, n}} u {x | exists a. (a in A) /\ (x = {{{a}}, n})}
+(* def_mark:  mark(A, n) = {{set0, n}} u {x | exists a. (a in A) /\ (x = {{{a}}, n})}
    (the tag layer of the Dunaev pair; it works for proper classes A) *)
 fun mark_of (A: Class.Expression, n: Class.Expression) : Class.Expression =
   EInject (HC (CpSymbol ("mark", false, [EInject (HLO (VClass A)), EInject (HLO (VClass n))])));
 
-val def_class_lists_cert : KernelDefinitions.def_cert =
+val def_mark_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
   in
     KernelDefinitions.new_class_definition {
-      name = "def_class_lists",
+      name = "def_mark",
       params = [LVariable_id vA, LVariable_id vn],
       extra_bound = [LVariable_id vx, LVariable_id va],
       lhs = fn [A, n] => mark_of (A, n)
-             | _ => raise (excErr "def_class_lists: arity mismatch"),
+             | _ => raise (excErr "def_mark: arity mismatch"),
       rhs = fn [A, n] => (fn [LVariable_id x, LVariable_id a] =>
         let
           fun sng t = EInject (CHSingleton t)
@@ -2276,10 +2269,30 @@ val def_class_lists_cert : KernelDefinitions.def_cert =
         in
           EInject (CHBinUnion (hdr, EInject (HC (CpKappa (mkka x cofo)))))
         end
-       | _ => raise (excErr "def_class_lists: extra_bound mismatch"))
-       | _ => raise (excErr "def_class_lists: params mismatch")
+       | _ => raise (excErr "def_mark: extra_bound mismatch"))
+       | _ => raise (excErr "def_mark: params mismatch")
     }
   end;
+
+(* A marker list records the values of a family on a finite ordinal domain.
+   Quantifying over the family permits proper classes as list entries. *)
+val def_class_lists_cert = let open GlobVar in
+  KernelDefinitions.new_pred_definition {
+    name = "def_class_lists", params = [LVariable_id vL],
+    extra_bound = List.map LVariable_id [vF,vp,vi],
+    lhs = fn [l] => EInject (HP (TpSymbol ("ClassList", false, [EInject (HLO (VClass l))])))
+          | _ => raise Fail "ClassList arity",
+    rhs = fn [l] => (fn [LVariable_id f,LVariable_id p,LVariable_id i] =>
+      let val family = EVar f and item = EVar p and index = EVar i
+          val domain = EInject (CHDom family)
+          val tagged = mark_of (EInject (CHValOf (family,index)), ord_succ_of index)
+          val atIndex = Exis (TyVariable_id (i,TClass)) (And (In index domain) (In item tagged))
+          val contents = Fora (TyVariable_id (p,TClass)) (Iff (In item l) atIndex)
+      in Exis (TyVariable_id (f,TClass))
+           (And (EInject (HPFamily family)) (And (In domain (EInject CHOmega)) contents)) end
+      | _ => raise Fail "ClassList binders") | _ => raise Fail "ClassList argument"
+  }
+end;
 
 (* def_dunaev_ordered_pair:  (A, B) = mark(A, set1) u mark(B, set2) *)
 val def_dunaev_opair_cert : KernelDefinitions.def_cert =

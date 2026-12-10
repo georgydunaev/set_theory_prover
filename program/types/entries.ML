@@ -1032,13 +1032,13 @@ fun nat_num_models_entry () : Entry =
 };
 
 
-fun classlist_entry () : Entry =
+fun mark_entry () : Entry =
 {
-  field_title       = "Lists of classes (also of proper classes)",
+  field_title       = "Coordinate marker of a class",
   field_yty         = YDef,
-  (* [WHY] the formula comes from the kernel definition def_class_lists_cert
+  (* [WHY] the formula comes from the kernel definition def_mark_cert
      (universe_definitions.ML); DShow exported only a placeholder text (#8123). *)
-  field_data        = DFm (classlist_def_entry_fm),
+  field_data        = DFm (mark_def_entry_fm),
   field_opt_comment = SOME (("mark(A, n) tags each element a " ^ g_element_of ^ " A with the index n as {{{{a}}}, n} and also contains {set0, n}. The Dunaev pair is (A, B) = mark(A, set1) " ^ g_union ^ " mark(B, set2) (def_dunaev_ordered_pair). Unlike the Kuratowski pair of sets (def_kuratowski_pair, a different symbol), it works for proper classes.")),
   field_cmd         = Unit_id
 };
@@ -1049,7 +1049,7 @@ fun dunaev_opair_def_entry () : Entry =
   field_title       = "Ordered pair(Dunaev's tagged class pair)",
   field_yty         = YDef,
   field_data        = DFm (dunaev_opair_def_entry_fm),
-  field_opt_comment = SOME ("(A, B) = mark(A, set1) " ^ g_union ^ " mark(B, set2) (def_class_lists, def_set1, def_set2). Only the distinctness of the tags set0, set1, set2 matters. This is the ordered pair (A, B) used in all definitions on classes (thm_sigma_model, thm_dunaev_first_projection, thm_dunaev_second_projection, def_domain_restriction)."),
+  field_opt_comment = SOME ("(A, B) = mark(A, set1) " ^ g_union ^ " mark(B, set2) (def_mark, def_set1, def_set2). Only the distinctness of the tags set0, set1, set2 matters. This is the ordered pair (A, B) used in all definitions on classes (thm_sigma_model, thm_dunaev_first_projection, thm_dunaev_second_projection, def_domain_restriction)."),
   field_cmd         = Unit_id
 };
 
@@ -1255,7 +1255,7 @@ fun set0_def_entry () : Entry =
   field_title       = "The numeral set0",
   field_yty         = YDef,
   field_data        = DFm (set0_def_entry_fm),
-  field_opt_comment = SOME ("set0 = " ^ g_empty_set ^ ". With set1 and set2 it is used where only the distinctness of three sets matters: the tags of mark (def_class_lists) and of the Dunaev pair."),
+  field_opt_comment = SOME ("set0 = " ^ g_empty_set ^ ". With set1 and set2 it is used where only the distinctness of three sets matters: the tags of mark (def_mark) and of the Dunaev pair."),
   field_cmd         = Unit_id
 };
 
@@ -1417,7 +1417,7 @@ fun kuratowsky_opair_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (kuratowsky_opair_def_entry_fm),
-  field_opt_comment = SOME ("The Kuratowski pair of sets. It is a separate symbol, opairK, so that it is never confused with the Dunaev pair (A, B) of def_class_lists and def_dunaev_ordered_pair, which also works for proper classes."),
+  field_opt_comment = SOME ("The Kuratowski pair of sets. It is a separate symbol, opairK, so that it is never confused with the Dunaev pair (A, B) of def_mark and def_dunaev_ordered_pair, which also works for proper classes."),
   field_cmd         = Unit_id
 };
 
@@ -2133,7 +2133,10 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_singleton_set",              singleton_def_entry),
   ("def_unordered_pair",             upair_def_entry),
   ("def_natural_number_models",       nat_num_models_entry),
-  ("def_class_lists",                classlist_entry),
+  ("def_mark", mark_entry),
+  ("def_class_lists", named_definition "Finite lists of classes encoded by coordinate markers" def_class_lists_cert),
+  ("def_class_map", named_definition "Class function from A to B" def_class_map_cert),
+  ("thm_card_less_eq_iff_injection_on_superdomain", checked_class_law "Equivalence of exact-domain and extended injection witnesses" thm_card_less_eq_iff_injection_on_superdomain),
   ("def_kuratowski_pair",            kuratowsky_opair_def_entry),
   ("def_binary_union",               binary_union_def_entry),
   ("def_binary_intersection",        binary_inter_def_entry),

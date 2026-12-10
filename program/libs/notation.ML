@@ -482,6 +482,7 @@ val symbol_notation : (string * symbol_shape) list = [
   ("Less",        Between s_less),
   ("Sub",         Between s_sub),
   ("LessEq",      Between s_less_eq),
+  ("ClassMap",    Around ["(",":",g_rightwards_arrow,")"]),
   ("EmptySet",    Around [s_empty_set]),
   ("Sets",        Around ["V"]),
   ("On",          Around ["On"]),

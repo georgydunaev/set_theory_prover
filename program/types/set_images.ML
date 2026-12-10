@@ -143,7 +143,8 @@ fun injection base D C term range injective =
     val termsEqual = eqTrans (eqSym (value one)) (eqTrans (andE2 hh) (value two))
     val inj = bwd inject (andI cf (allI v1 (allI v2 (impI (injective one two termsEqual)))))
 
-    val subsetDom = subI D (dom graph) nv (inDomain nD)
+    val exactDomain = eqI (subI (dom graph) D nv (fromDomain (hyp (In n (dom graph) :: base) (In n (dom graph)))))
+                          (subI D (dom graph) nv (inDomain nD))
     val im = img graph D
     val gn' = In n im :: base
     val reps = andE2 (fwd (elem def_relational_image_cert [graph,D] n) (hyp gn' (In n im)))
@@ -152,7 +153,38 @@ fun injection base D C term range injective =
           val eq = eqTrans (eqSym (value m)) (andE2 info)
       in rw eq (In n C) (range m) end)
     val result = unf def_card_lesseq_cert [D,C]
-  in bwd result (exI (rhs result) graph (andI (andI (andI cf subsetDom) (subI im C nv bounded)) inj)) end
+    val mapping = bwd (unf def_class_map_cert [graph,D,C]) (andI (andI cf exactDomain) (subI im C nv bounded))
+  in bwd result (exI (rhs result) graph (andI mapping inj)) end
+
+val comparisonByExtension =
+  let
+    val a = EVar vA and b = EVar vB and f = EVar vf
+    val extended = Ex vf (And (And (And (EInject (HPClassFunc f)) (Sub a (dom f)))
+                                       (Sub (img f a) b)) (EInject (HPInjective f)))
+    val le = EInject (HPLessEq (a,b))
+    val order = unf def_card_lesseq_cert [a,b]
+    val forward = choose (fwd order (hyp [le] le)) (fn g => fn pair =>
+      let val mapping = fwd (unf def_class_map_cert [g,a,b]) (andE1 pair)
+          val facts = andE1 mapping
+      in exI extended g (andI (andI (andI (andE1 facts) (eq_sub2 (andE2 facts))) (andE2 mapping)) (andE2 pair)) end)
+    val reverse = choose (hyp [extended] extended) (fn g => fn contract =>
+      let val base = gl_of contract
+          val bounds = andE1 contract
+          val domain = andE2 (andE1 bounds)
+          val range = andE2 bounds
+          val cf = andE1 (andE1 bounds)
+          val sets = fwd (unf def_set_valued_cert [g]) (andE2 (fwd (unf def_class_function_cert [g]) cf))
+          val oneToOne = andE2 (fwd (unf def_injective_cert [g]) (andE2 contract))
+          fun inDom m = subE (lift (gl_of m) domain) m
+          fun image m =
+            let val x = #1 (dest_in (concl m))
+                val setValue = use (allE (lift (gl_of m) sets) [x]) (inDom m)
+            in subE (lift (gl_of m) range) (inImage g a m setValue) end
+          fun equal m n eq =
+            use (allE (lift (gl_of eq) oneToOne) [#1 (dest_in (concl m)),#1 (dest_in (concl n))])
+                (andI (andI (inDom m) (inDom n)) eq)
+      in injection base a b (app g) image equal end)
+  in allI vA (allI vB (DefGen.iff_intro (impI forward) (impI reverse))) end
 
 (* If every member of D occurs among the values of operation on I, choose a
    preimage for each member. An injection of I into an ordinal induces one
@@ -173,9 +205,10 @@ fun setOfRange setI D operation representatives =
     val bounded = choose ex (fn j => fn contract =>
       let
         val g = gl_of contract
-        val cf = andE1 (andE1 (andE1 contract))
-        val domIncludes = andE2 (andE1 (andE1 contract))
-        val imageBound = andE2 (andE1 contract)
+        val mapping = fwd (unf def_class_map_cert [j,I,C]) (andE1 contract)
+        val cf = andE1 (andE1 mapping)
+        val domIncludes = eq_sub2 (andE2 (andE1 mapping))
+        val imageBound = andE2 mapping
         val oneToOne = andE2 (fwd (unf def_injective_cert [j]) (andE2 contract))
         val sets = fwd (unf def_set_valued_cert [j])
                        (andE2 (fwd (unf def_class_function_cert [j]) cf))
@@ -643,6 +676,7 @@ val piFunctionAbstraction =
 in
 (* The graph {(k, term(k)) : k in D} of a set-valued term on a class domain, with its class-function
    proof (used by types/m_type_corecursion.ML). *)
+val thm_card_less_eq_iff_injection_on_superdomain = DefGen.verify "thm_card_less_eq_iff_injection_on_superdomain" comparisonByExtension
 val classFunctionGraph = functionGraph
 (* Construct the graph of a set-valued term on a set domain. *)
 fun setFunctionGraph D term setD setAt =

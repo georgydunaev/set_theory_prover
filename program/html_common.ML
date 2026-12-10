@@ -362,6 +362,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("universe",       "symbols/universe-pred.html", "Is a Grothendieck/Tarski universe unary predicate symbol", "\\mathsf{universe}"),
   ("LimitOrd",       "symbols/limit-ord-pred.html", "Successor-closed ordinal class", "\\mathrm{LimitOrd}"),
   ("NonemptyLimitOrd", "definitions/def_nonempty_limit_ordinal_class.html", "Nonempty successor-closed ordinal class", "\\mathrm{NonemptyLimitOrd}"),
+  ("ClassList", "definitions/def_class_lists.html", "Finite marker list of classes", "\\mathrm{ClassList}"),
   ("ClassPreuniverse", "definitions/def_class_preuniverse.html", "Class satisfying the five preuniverse closure conditions", "\\mathrm{ClassPreuniverse}"),
   ("IdentityClassFunction", "definitions/def_identity_class_function.html", "Identity class function on all sets", "\\mathrm{IdentityClassFunction}"),
   ("IndexedUnionClosed", "symbols/indexed-union-closed-pred.html", "Indexed-union closure unary predicate symbol", "\\mathrm{IndexedUnionClosed}"),

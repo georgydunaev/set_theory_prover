@@ -26,7 +26,7 @@ def_set0
 def_set1
 def_set2
 def_unordered_pair
-def_class_lists
+def_mark
 def_dunaev_ordered_pair
 def_big_domain
 def_class_conditional
@@ -48,7 +48,9 @@ def_semi_singleton
 def_semi_singleton_subclass
 thm_family_evaluation
 thm_sigma_model
+def_class_map
 def_card_less_eq
+thm_card_less_eq_iff_injection_on_superdomain
 def_binary_intersection
 def_cardinality
 def_card_less
@@ -61,6 +63,7 @@ def_kuratowski_pair
 def_natural_number_models
 def_inductive_class
 def_omega
+def_class_lists
 axm_omega_is_set
 thm_universal_class_inductive
 thm_omega_inductive

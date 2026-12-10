@@ -138,6 +138,7 @@ struct
     | "thm_universe_inter_on_is_ordinal"  => SOME thm_step0_universe_inter_on_is_ordinal
     | "thm_omega_not_class_preuniverse" => SOME thm_omega_not_class_preuniverse
     | "thm_empty_limit_ordinal" => SOME thm_empty_limit_ordinal
+    | "thm_card_less_eq_iff_injection_on_superdomain" => SOME thm_card_less_eq_iff_injection_on_superdomain
     | "thm_class_universe_iff_preuniverse" => SOME thm_class_universe_iff_preuniverse
     | "thm_identity_class_function" => SOME thm_identity_class_function
     | "thm_universe_union_closed_from_indexed_union" => SOME thm_universe_union_closed_from_indexed_union

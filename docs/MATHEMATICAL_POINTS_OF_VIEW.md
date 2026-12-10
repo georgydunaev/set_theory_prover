@@ -64,7 +64,7 @@ In **View 1**, the universe of discourse consists entirely of **Classes** (`Clas
   - Because membership $z \in \{x : \mathrm{Class} \mid \varphi(x)\}$ automatically enforces that any element $z$ of a class is a set ($z \in V \land \varphi(z)$, `#axm_class_comprehension`), the bound variable $x$ in $\{x : \mathrm{Class} \mid \varphi(x)\}$ ranges over `Class`.
 - **Total Class Operations via Dunaev Tagged Ordered Pairs**:
   - In classical set theory, Kuratowski's pair $\{\{A\}, \{A, B\}\}$ breaks down on proper classes because $\{A\} = \emptyset$ whenever $A$ is a proper class.
-  - In View 1, every class $A$ is tagged via $\mathrm{mark}(A, n) = \{\{0, n\}\} \cup \{\{\{\{\{a\}\}\}, n\} \mid a \in A\}$ (entry `def_class_lists`), and the **Dunaev Ordered Pair** is
+  - In View 1, every class $A$ is tagged via $\mathrm{mark}(A, n) = \{\{0, n\}\} \cup \{\{\{\{\{a\}\}\}, n\} \mid a \in A\}$ (entry `def_mark`), and the **Dunaev Ordered Pair** is
     $$(A, B) = \mathrm{mark}(A, 1) \cup \mathrm{mark}(B, 2) \quad (\text{entry `def_dunaev_ordered_pair` } \texttt{def_dunaev_ordered_pair})$$
     It is injective on **all** classes $A, B$, sets or proper classes (`thm_dunaev_opair_injective` in `program/types/universe_definitions.ML`, from entries `thm_dunaev_first_projection` and `thm_dunaev_second_projection`).
   - Consequently, families (`F family`), class-functions (`F class-function`), set-functions (`f function`), projections (`pr1`, `pr2`), and domain/image operations (`Dom(F)`, `F[A]`, `F(x)`) are defined uniformly on all classes.

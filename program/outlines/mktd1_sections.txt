@@ -28,7 +28,7 @@ def_successor
 def_set0
 def_set1
 def_set2
-def_class_lists
+def_mark
 == Ordered pairs
 def_kuratowski_pair
 def_dunaev_ordered_pair
@@ -66,7 +66,9 @@ def_nonempty_limit_ordinal_class
 def_natural_number_models
 def_inductive_class
 def_omega
+def_class_lists
 == Cardinals
+def_class_map
 def_card_less_eq
 def_cardinality
 def_card_less
@@ -216,6 +218,7 @@ thm_ordinal_recursion_approximation
 thm_transfinite_recursion
 
 = Cardinals {Cardinals}
+thm_card_less_eq_iff_injection_on_superdomain
 thm_omega_cardinal
   lem_omega_finite_sub
   lem_on_omega_compare

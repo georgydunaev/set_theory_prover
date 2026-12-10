@@ -19,13 +19,15 @@ local
          let
            val g = h :: gl
            val contract = hyp g h
-           val rangeInOld = andE2 (andE1 contract)
+           val mapFacts = fwd (unf def_class_map_cert [EVar witness,source,old]) (andE1 contract)
+           val rangeInOld = andE2 mapFacts
            val (range,_) = dest_sub (concl rangeInOld)
            val gq = In q range :: g
            val qInTarget = subE (lift gq inclusion)
              (subE (lift gq rangeInOld) (hyp gq (In q range)))
-           val wider = andI (andI (andE1 (andE1 contract)) (subI range target qv qInTarget))
-                            (andE2 contract)
+           val widerMap = bwd (unf def_class_map_cert [EVar witness,source,target])
+                              (andI (andE1 mapFacts) (subI range target qv qInTarget))
+           val wider = andI widerMap (andE2 contract)
          in bwd result (exI (right result) (EVar witness) wider) end) end
 
   val X = EVar vX and I = EVar vI

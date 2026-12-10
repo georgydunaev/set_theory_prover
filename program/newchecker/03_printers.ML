@@ -1330,6 +1330,29 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
     val Restr_dStr_st  = Restr.dStr (dsz:dStr.state);
     fun Truth_Expression_dStr_st_hlp b =  Truth.Expression.dStr (((if b then id else flagon) dsz):dStr.state);
 
+    fun quantifier glyph universal (vty as TyVariable_id (v, ty)) body =
+      let
+        val bodyState = innerflagon (flagoff (addbind (anotherexpr vty) dsz))
+        fun guard (EInject (HP (TpIn (index, domain))), rest) =
+              if index = EVar v andalso not (Class.Expression.isFree
+                   {field_bovar=[], field_x=vty, field_aqtcnt=Nat.zero} domain)
+              then SOME (domain, rest) else NONE
+          | guard _ = NONE
+        val bounded = if !show_types orelse ty <> TClass then NONE
+          else case (universal, body) of
+              (true, EInject (HP (TpImpl pair))) => guard pair
+            | (false, EInject (HP (TpAnd pair))) => guard pair
+            | _ => NONE
+      in PrintOccurrence.binding v (fn declare =>
+           parenf (flag andalso innerflag) (glyph ^
+             (case bounded of
+                SOME (domain, rest) =>
+                  "(" ^ declare (fn () => withtyp_variable_dStr true (SOME vty) (mkbound dsz) v)
+                  ^ s_in ^ Class.Expression.dStr dsz domain ^ ")"
+                  ^ parenf true (Truth.Expression.dStr (innerflagoff bodyState) rest)
+              | NONE => declare (fn () => DisplayedTyVariable_dStr true (mkbound dsz) vty)
+                        ^ quacomma ^ Truth.Expression.dStr bodyState body)))
+      end
   in
     case x of
       TpBot => Colorise_Pred_Const s_bot
@@ -1376,49 +1399,8 @@ fun Truth_Expre_dStr (dsz:dStr.state) ((HP x):Truth.Expre) : string = (
       )
  (*Double check: control the levels! Otherwise it will be possible to bound a high level variable... Is it a bug or a feature? *)
  (* (Class.Expression.dStr [(TyVariable_id (v,ty))] (CEVar v)) *)
-    | TpFora (
-       Fm_TyBound_id (
-         TyBound_id ( (
-         (TyVariable_id (v, ty)), f))
-       )
-      ) =>
-      PrintOccurrence.binding v (fn declare =>
-let
-    val  vty = (TyVariable_id (v, ty))
-    val  vty3 = anotherexpr vty
-    
-    val new_dsz = (addbind vty3 dsz)
-in
-      parenf (flag andalso (innerflag)) (
-          s_fora
-        ^ ""
-        ^ (declare (fn () => DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty))
-        ^ quacomma
-        ^ (Truth.Expression.dStr (innerflagon (flagoff new_dsz)) f)
-      )
-end)
-
-    | TpExis (
-       Fm_TyBound_id (
-         TyBound_id ( (vty, f))
-       )
-      ) =>
-      PrintOccurrence.binding (case vty of TyVariable_id (v, _) => v) (fn declare =>
-      parenf (flag andalso ((innerflag) )) (
-          s_exis
-        ^ ""
-        ^ (declare (fn () => DisplayedTyVariable_dStr true (mkbound dsz:dStr.state) vty))
-        ^ quacomma
-        ^ (
-          Truth.Expression.dStr 
-          (innerflagon (flagoff
-          (addbind (anotherexpr vty) dsz)
-          ))
-          f
-          
-          )
-      ))
-
+    | TpFora (Fm_TyBound_id (TyBound_id (vty, body))) => quantifier s_fora true vty body
+    | TpExis (Fm_TyBound_id (TyBound_id (vty, body))) => quantifier s_exis false vty body
 
     (* [WHY] D11 option 2: a defined formula binder, printed like the quantifiers with the glyph
        of libs/notation.ML (binder_notation). *)
