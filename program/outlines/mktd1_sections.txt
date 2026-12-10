@@ -114,13 +114,13 @@ def_semi_singleton_subclass
 def_family
 thm_family_evaluation
 thm_evaluation_at_unique_pair
+def_graph_agreement
 thm_class_function_agreement
 def_domain_restriction
 thm_set_image
 thm_set_restriction
 thm_set_domain
 thm_set_by_ordinal_injection_bounds
-thm_operation_lambda
 
 = Ordinals and natural numbers
 == Ordinals {Ordinals}
@@ -131,8 +131,11 @@ def_limit_ordinal
 thm_ordinals_inductive
 == Natural numbers {Nat}
 def_successor
-def_natural_number_models
+def_set0
+def_set1
+def_set2
 def_class_lists
+def_natural_number_models
 def_inductive_class
 def_omega
 thm_universal_class_inductive
@@ -141,14 +144,16 @@ thm_omega_transitive
 thm_omega_ordinal
 thm_omega_in_ordinals
 == Transfinite recursion {TransfiniteRecursion}
-def_transfinite_approximation
 def_recursion_law
+def_transfinite_approximation
 def_approximation_on
+def_recursion_solution
 def_transfinite_recursion_graph
 thm_transfinite_approx_coherence
 thm_transfinite_recursion_equation
 thm_transfinite_recursion_uniqueness
 thm_approx_coherence_on_overlap
+thm_approximation_unique
 thm_recursion_graph_unique
   lem_pure_graph_ext
   lem_recursion_values_unique
@@ -157,6 +162,7 @@ thm_empty_recursion_approximation
 thm_successor_recursion_approximation
 thm_limit_recursion_approximation
 thm_ordinal_recursion_approximation
+thm_transfinite_recursion
 
 = Cardinals {Cardinals}
 def_card_less_eq
@@ -195,16 +201,18 @@ thm_universe_eq_von_neumann_stage_inter_on
 
 = Dependent types
 thm_sigma_model
-thm_pi_predicate_model
 def_dependent_sum
 thm_dependent_sum_pairs
 thm_dependent_sum_projections
 def_total_on
 def_single_valued
 def_family_equality
+def_family_membership
 def_dependent_product
+thm_dependent_product_characterization
 thm_dependent_product_application
 thm_dependent_product_lambda
+thm_dependent_product_abstraction
 thm_dependent_product_extensionality
 def_function_space
 thm_dependent_type_sizes
@@ -222,6 +230,7 @@ def_m_type
 thm_m_root
 thm_m_branch
 thm_m_bisimulation
+def_m_coalgebra_hom
 thm_m_corecursion_unique
 
 = Metatheory

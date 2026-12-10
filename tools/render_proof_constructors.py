@@ -1,7 +1,7 @@
 """Publish the MKTD1 proof-constructor reference in an exported HTML directory."""
 
 import argparse
-from collections import defaultdict
+import json
 from dataclasses import dataclass
 from html import escape, unescape
 from html.parser import HTMLParser
@@ -88,9 +88,10 @@ def link_text(path, source, proofs, names):
         path.write_text("".join(pieces))
 
 
-# write_derivation emits one numbered list item per distinct kernel inference.
-# Its numbered premise links can also point into another theorem's derivation.
-ROW = re.compile(r'<li id="(step-\d+)"><code>(.*?)</code>(.*?)<pre>(.*?)</pre></li>', re.S)
+# [WHY] #8224: write_derivation (MKTD1_html_generator.ML) records, per proof constructor, the
+# step with the shortest sequent and its premises, and saves them as data. This step reads that
+# file; it does not parse the derivation pages.
+EXAMPLES = "MKTD1_constructor_examples.json"
 
 
 @dataclass
@@ -101,31 +102,15 @@ class Example:
     premises: list
 
 
-def library_examples(proofs):
-    best = {}
-    for page in sorted(proofs.glob("*_derivation.html")):
-        for step, label, refs, conclusion in ROW.findall(page.read_text()):
-            name = TOKEN.search(re.sub("<[^>]+>", "", label))
-            if not name or (name[0] in best and len(conclusion) >= len(best[name[0]].conclusion)):
-                continue
-            premises = []
-            # A premise cited by name links to the conclusion (last step) of its own page.
-            for target, anchor in re.findall(r'href="([^"#]*)#(step-\d+|conclusion)"', refs):
-                premises.append((target or page.name, anchor))
-            best[name[0]] = Example(page.name, step, conclusion, premises)
-
-    needed = defaultdict(set)
-    for example in best.values():
-        for page, step in example.premises:
-            needed[page].add(step)
-    statements = {}
-    for page, steps in needed.items():
-        rows = ROW.findall((proofs / page).read_text())
-        for step, _, _, conclusion in rows:
-            if step in steps:
-                statements[page, step] = conclusion
-        if "conclusion" in steps and rows:
-            statements[page, "conclusion"] = rows[-1][3]
+def library_examples(directory):
+    data = json.loads((directory / EXAMPLES).read_text())
+    best, statements = {}, {}
+    for rule, record in data.items():
+        example = record["example"]
+        premises = [(p["page"], p["step"]) for p in record["premises"]]
+        for p in record["premises"]:
+            statements[p["page"], p["step"]] = p["sequent"]
+        best[rule] = Example(example["page"], example["step"], example["sequent"], premises)
     return best, statements
 
 
@@ -138,10 +123,10 @@ def step_link(page, step):
 def library_html(example, statements):
     body = "<h2>Example from a kernel derivation</h2>"
     for page, step in example.premises:
-        premise = notation.formula(unescape(statements[page, step]), printed=True)
+        premise = notation.formula(statements[page, step], printed=True)
         body += "<p>Premise · " + step_link(page, step) + "</p><pre>" + premise + "</pre>"
     return (body + "<p>Conclusion · " + step_link(example.page, example.step) +
-            "</p><pre>" + notation.formula(unescape(example.conclusion), printed=True) + "</pre>")
+            "</p><pre>" + notation.formula(example.conclusion, printed=True) + "</pre>")
 
 
 def link_context_examples(path):
@@ -184,7 +169,7 @@ def render(directory):
                 f"<p>{notation.inline(sample, 'InCtx')}</p>")
         (proofs / notation.href(role)).write_text(document(title, body))
     link_context_examples(proofs / filename("PInCtx_prf"))
-    examples, statements = library_examples(proofs)
+    examples, statements = library_examples(directory)
     links = []
     for name, (line, arity, args) in rules.items():
         title, schema, reading, sample = notes[name]

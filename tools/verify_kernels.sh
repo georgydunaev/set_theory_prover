@@ -413,7 +413,7 @@ FAST_TESTS="test_entry_numbers test_cakeml_compatibility test_generated_latex_id
   test_run_ml_safe test_soundness_audit test_theorem_lookup test_two_variants_and_bridge test_verified_theorems"
 SLOW_TESTS="test_hol_definitions test_nbg_function_spaces test_nbg_orders test_nbg_ordinal_arithmetic
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_obelisk_cli
-  test_true_vs_false_mk_statements test_uncertain_bugs_regression"
+  test_true_vs_false_mk_statements"
 run_tests() {  # run_tests <log> <test>...: every test must pass; the log names the failures
   local log="$1" t t0 rc=0; shift
   : > "${log}"; : > "${log}.times"

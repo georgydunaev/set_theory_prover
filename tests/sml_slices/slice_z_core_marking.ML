@@ -13,12 +13,10 @@ struct
   fun mem a b = hp (TpIn (EVar a, EVar b))
   fun exts th = Thm.extensions_used (Thm.prf th)
   val refl = "Reflection rules Omnis and Credo"
-  val cond = "Conditionals"
   val theo = "Theories as part of the language, and Holds"
   val verum = Thm.A13 ctx0
   val reflected = Thm.Omnis verum
   val nestedReflected = Thm.ImplR (Thm.Weakening (hp TpTop) reflected)
-  val ifax = Thm.IfTrueAx (mem vx va) (EVar vA) (EVar vB)
   fun refuses reason f = (f (); false) handle excErr msg => msg = "InT: " ^ reason
   fun refusesTransfer reason th =
     let val p = InT_prf (Thm.prf th)
@@ -34,10 +32,8 @@ struct
   val checks = [
     ("A13 is core", exts verum = []),
     ("TarskiAx is core", exts (Thm.TarskiAx ()) = []),
-    ("UnionSetAx is core", exts (Thm.UnionSetAx ()) = []),
     ("ComprAx is core", exts (Thm.ComprAx (ClassBound vx (mem vx va))) = []),
     ("rule_extension of a core axiom is NONE", Thm.rule_extension (Thm.prf (Thm.TarskiAx ())) = NONE),
-    ("IfTrueAx is the extension Conditionals", exts ifax = [cond]),
     ("IfDef (D12, the definition of the class conditional) is core",
        exts (Thm.IfDef (mem vx va) (EVar vA) (EVar vB) vz) = []),
     ("IfDef refuses a member variable that is free in the condition",
@@ -58,8 +54,7 @@ struct
        Thm.Stmt_Expression identity = Thm.Stmt_Expression (Thm.Ident Tau held) andalso replays identity),
     ("InT accepts the checked conditional rule",
        replays (Thm.InT (Thm.IfDef (mem vx va) (EVar vA) (EVar vB) vz))),
-    ("extensions of sub-proofs are collected, outermost first", exts (Thm.Omnis ifax) = [refl, cond]),
-    ("each extension is listed once", exts (Thm.Omnis (Thm.Omnis ifax)) = [refl, cond]),
+    ("each extension is listed once", exts (Thm.Omnis (Thm.Omnis verum)) = [refl]),
     ("CardLessOrderAx, not yet derived, is not core",
        exts (Thm.CardLessOrderAx (LVariable_id vA) (LVariable_id vB)) = ["Cardinal order axiom"])
   ]

@@ -41,5 +41,6 @@ local
     (fromDomain (andE1 (hyp [premise] premise)) result)))
 in
   val thm_empty_recursion_approximation = DefGen.verify "thm_empty_recursion_approximation"
-    (allI vG (andI domainEmpty (bwd rule (andI func (andI domOn vacuousStep)))))
+    (allI vG (bwd (unf def_approximation_on_cert [G, emp, emp])
+               (andI (bwd rule (andI func (andI domOn vacuousStep))) domainEmpty)))
 end;

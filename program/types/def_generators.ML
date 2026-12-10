@@ -13,7 +13,7 @@
 
   Trust: this file adds NO rules and NO axioms.  Every function only composes existing
   ThmWithPrf rules (KernelDef / PKernelDef_prf, LeftInSoundAx, ComprAx, ForaR, MP, Weak,
-  InCtx, Ident, ImplR, AndR, IffDef) and the shared helpers of newchecker/09_entries.ML
+  InCtx, Ident, ImplR, AndR) and the shared helpers of newchecker/09_entries.ML
   (inst, iff_elim_right_I, iff_elim_left_I, iff_elim1, impl_to_infer).  Results are
   re-verified by Thm.checkPipeline and Thm.slow_check in types/def_generators_apply.ML.
 
@@ -100,7 +100,7 @@ struct
        EqSubst.expand_on_unfold sets this hook so that unfold returns the closed theorem with
        the abbreviation expanded, proved from the definition by equality substitution; the
        proofs written against the expanded body stay unchanged. NONE: the definition itself. *)
-    val unfold_hook : (KernelDefinitions.def_cert -> LVariable list -> Thm option) ref =
+    val unfold_hook : (KernelDefinitions.def_cert -> Class.Expression list -> Thm option) ref =
       ref (fn _ => fn _ => NONE)
 
     fun unfold (cert: KernelDefinitions.def_cert) (args: Class.Expression list) : Thm =
@@ -110,12 +110,17 @@ struct
           if List.length args <> unfold_arity cert then
             raise DefGenError ("unfold " ^ name ^ ": wrong number of arguments")
           else ()
-        val canon = KernelDefinitions.def_vars cert
-        fun closed vars = case !unfold_hook cert vars of SOME th => th | NONE => Thm.KernelDef cert vars
-        fun attempt vars = inst_all (closed vars) args
       in
-        attempt canon
-        handle _ => attempt (List.map (fn _ => fresh_lvar ()) canon)
+        case !unfold_hook cert args of
+            SOME th => th
+          | NONE =>
+              let
+                val canon = KernelDefinitions.def_vars cert
+                fun attempt vars = inst_all (Thm.KernelDef cert vars) args
+              in
+                attempt canon
+                handle _ => attempt (List.map (fn _ => fresh_lvar ()) canon)
+              end
       end
 
     (* For F with definiens { w : Class | phi(w, X) }:

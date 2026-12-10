@@ -1502,7 +1502,6 @@ sig
 
   val A0 : Variable -> Thm
   val MP : Thm -> Thm -> Thm
-  val IffDef : Truth.Expression -> Truth.Expression -> Thm
   val IffFwd : Truth.Expression -> Truth.Expression -> Thm
   val IffBwd : Truth.Expression -> Truth.Expression -> Thm
   val IffIntro : Truth.Expression -> Truth.Expression -> Thm

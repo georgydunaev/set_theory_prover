@@ -44,7 +44,7 @@ struct
 
     (* thm_iff_conjunction states (a <-> b) <-> ((a -> b) /\ (b -> a)). iff_elim2 and iff_elim1
        (newchecker/09_entries.ML, from the axioms IffFwd, IffBwd, IffIntro) give the two
-       implications, and IffIntro joins them (operator 2026-12-10; formerly the rule IffDef). *)
+       implications, and IffIntro joins them. *)
     fun iff_def_derived () : Thm =
       let
         val I = fiff (A, B)
@@ -82,17 +82,20 @@ struct
     | "thm_unordered_set_pair" => SOME thm_unordered_set_pair
     | "thm_class_function_agreement" => SOME thm_class_function_agreement
     | "thm_approx_coherence_on_overlap" => SOME thm_approx_coherence_on_overlap
+    | "thm_approximation_unique" => SOME thm_approximation_unique
     | "thm_recursion_graph_unique" => SOME thm_recursion_graph_unique
     | "thm_set_by_ordinal_injection_bounds" => SOME thm_set_by_ordinal_injection_bounds
     | "thm_set_image" => SOME thm_set_image
     | "thm_set_restriction" => SOME thm_set_restriction
     | "thm_set_domain" => SOME thm_set_domain
     | "thm_dependent_type_sizes" => SOME thm_dependent_type_sizes
-    | "thm_operation_lambda" => SOME thm_operation_lambda
+    | "thm_dependent_product_characterization" => SOME thm_dependent_product_characterization
+    | "thm_dependent_product_abstraction" => SOME thm_dependent_product_abstraction
     | "thm_empty_recursion_approximation" => SOME thm_empty_recursion_approximation
     | "thm_successor_recursion_approximation" => SOME thm_successor_recursion_approximation
     | "thm_limit_recursion_approximation" => SOME thm_limit_recursion_approximation
     | "thm_ordinal_recursion_approximation" => SOME thm_ordinal_recursion_approximation
+    | "thm_transfinite_recursion" => SOME thm_transfinite_recursion
     | "thm_union"                     => SOME thm_union_set_from_tarski
     | "thm_simple_conditional_true"     => SOME TypeConditionals.thm_simple_true
     | "thm_simple_conditional_false"    => SOME TypeConditionals.thm_simple_false
@@ -102,7 +105,6 @@ struct
     | "thm_ordinals_is_ordinal"         => SOME thm_on_is_ordinal
     | "thm_family_evaluation"          => SOME thm_3_37_family_eval_when_defined
     | "thm_sigma_model"                => SOME thm_3_38_sigma_model
-    | "thm_pi_predicate_model"          => SOME thm_3_39_pi_predicate_model
     | "thm_projections_of_pair"         => SOME thm_projections_of_pair
     | "thm_dependent_sum_pairs"         => SOME thm_sigma_pair
     | "thm_dependent_sum_projections"   => SOME thm_sigma_proj
@@ -128,8 +130,8 @@ struct
     | "thm_universal_class_not_cardinal" => SOME thm_3_67_v_not_cardinal
     | "thm_universal_class_is_class_universe"  => SOME (v_universe_thm ())
     | "thm_transitive_class_induction"  => SOME thm_3_71_transitive_class_induction
-    | "thm_dunaev_first_projection"     => SOME thm_3_77_dunaev_pr1_sub
-    | "thm_dunaev_second_projection"    => SOME thm_3_78_dunaev_pr2_sub
+    | "thm_dunaev_first_projection"     => SOME thm_dunaev_first_projection
+    | "thm_dunaev_second_projection"    => SOME thm_dunaev_second_projection
     | "thm_universe_inter_on_is_ordinal"  => SOME thm_step0_universe_inter_on_is_ordinal
     | "thm_universe_union_closed_from_indexed_union" => SOME thm_step1a_union_closed_from_indexed_union
     | "thm_universe_inter_on_is_limit_ordinal" => SOME thm_step1c_kappa_is_limit_ord

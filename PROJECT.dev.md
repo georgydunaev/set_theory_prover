@@ -32,8 +32,8 @@ After regenerating, commit the website repository separately.
 the entry in `program/types/order_secN.txt` (3.23 `thm_simple_conditional_true` is the 23rd line of
 `order_sec3.txt`), so the entry name is its identity and the number may change. Every hand-written
 entry number therefore sits next to its name, in one of the forms listed in
-`tools/entry_numbers.py`: 3.79 `def_dunaev_ordered_pair`, `thm_union` (3.106),
-`<<thm_union|3.106>>` (`docs/plain_words.txt` starts an entry with `@ name | number`). `tools/entry_numbers.py --fix` rewrites the numbers
+`tools/entry_numbers.py`: 3.81 `def_dunaev_ordered_pair`, `thm_union` (3.110),
+`<<thm_union|3.110>>` (`docs/plain_words.txt` starts an entry with `@ name | number`). `tools/entry_numbers.py --fix` rewrites the numbers
 after a reordering. Code refers to entries by name and asks for the number (`entry_num "thm_union"`
 and `ref_entry` in the generators; `\indexentry{thm_union}` in the model articles, whose numbers
 come from the generated `docs/models/entry_numbers.tex`). Files whose numbers are history or another

@@ -74,8 +74,6 @@ struct
        fn () => Thm.Credo (Thm.A13 ectx)),
     ("ComprAx with a reflective formula",
        fn () => Thm.ComprAx (ClassBound vx metaFm)),
-    ("IfTrueAx with a reflective condition",
-       fn () => Thm.IfTrueAx metaFm x y),
     ("IfDef with a reflective condition (D12)",
        fn () => Thm.IfDef metaFm x y vz),
     ("IfDef: member variable free in a branch (D12)",

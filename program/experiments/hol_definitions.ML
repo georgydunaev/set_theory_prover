@@ -739,7 +739,7 @@ struct
       name = g_union,
       params = ["A", "B"],
       rhs = PCompr ("z", PFOr (PFIn (PVar "z", PVar "A"), PFIn (PVar "z", PVar "B"))),
-      description = "3.54 def_binary_union: Binary union of classes: (A U B) = {z:Class | (z in A) \\/ (z in B)}"
+      description = "3.52 def_binary_union: Binary union of classes: (A U B) = {z:Class | (z in A) \\/ (z in B)}"
     }
 
   val (store_7, def_transitive) =
@@ -768,7 +768,7 @@ struct
       name = "Singleton",
       params = ["a"],
       rhs = PCompr ("x", PFEq (PVar "x", PVar "a")),
-      description = "3.50 def_singleton_set: Singleton class: Singleton(a) = {x:Class | (x = a)}"
+      description = "3.49 def_singleton_set: Singleton class: Singleton(a) = {x:Class | (x = a)}"
     }
 
   val (store_10, def_ind) =
@@ -781,7 +781,7 @@ struct
                      PFIn (mk_const_term store_9 g_union
                              [PVar "a", mk_const_term store_9 "Singleton" [PVar "a"]],
                            PVar "X"))),
-      description = "3.58 def_inductive_class: Is successor-inductive (Peano 0-successor-inductive) class predicate: Ind(X) <-> (EmptySet in X) /\\ forall(a:Class), ((a in X) -> ((a U Singleton(a)) in X))"
+      description = "3.60 def_inductive_class: Is successor-inductive (Peano 0-successor-inductive) class predicate: Ind(X) <-> (EmptySet in X) /\\ forall(a:Class), ((a in X) -> ((a U Singleton(a)) in X))"
     }
 
   val (store_11, def_omega) =
@@ -792,7 +792,7 @@ struct
               PFForall ("Q",
                 PFImp (mk_pred_formula store_10 "Ind" [PVar "Q"],
                        PFIn (PVar "x", PVar "Q")))),
-      description = "3.59 def_omega: Smallest successor-inductive ordinal and subseteq-minimal successor-inductive (Peano-inductive) class: omega = {x:Class | forall(Q:Class), (Ind(Q) -> (x in Q))}"
+      description = "3.61 def_omega: Smallest successor-inductive ordinal and subseteq-minimal successor-inductive (Peano-inductive) class: omega = {x:Class | forall(Q:Class), (Ind(Q) -> (x in Q))}"
     }
 
   val standard_store : theory_store = store_11

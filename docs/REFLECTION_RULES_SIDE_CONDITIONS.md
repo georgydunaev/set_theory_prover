@@ -14,7 +14,7 @@ From a derived statement `(W, Γ ⊢ φ)`, for any theory `W`, it derives `(𝘍
 There is no further side condition: `Thm` is abstract outside `ThmWithPrf`, so `Omnis` can only be
 applied to a statement that the kernel has derived.
 
-### `Credo` (`Credo_Stmt_Expression`, proof constructor `PCredo_prf`, entry 3.75 `rul_soundness_of_full_theory`)
+### `Credo` (`Credo_Stmt_Expression`, proof constructor `PCredo_prf`, entry 3.77 `rul_soundness_of_full_theory`)
 
 From a derived statement `(th, l ⊢ ψ)` it derives `S` only if
 

@@ -62,7 +62,7 @@ ROLES["is equivalent to"] = "iff-conn"
 TOKENS = re.compile(r"is equivalent to|—→|←→|—{2,}|∃≤1|∃!|\[\]|\+\+|[A-Za-z][A-Za-z0-9_]*|\s+|.", re.S)
 FORMULA_RULES = set("""
     Weakening Weak InCtx Ident Cut MP ImplL ImplR And1L And2L AndR Or1R Or2R OrL
-    NegL NegR ForaL ExisR ForaR ExisL Omnis Credo InT IffDef IffFwd IffBwd IffIntro
+    NegL NegR ForaL ExisR ForaR ExisL Omnis Credo InT IffFwd IffBwd IffIntro
 """.split()) | {f"A{i}" for i in range(14)}
 
 

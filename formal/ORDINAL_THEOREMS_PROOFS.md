@@ -88,16 +88,16 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 - **Statement:** $\vdash \forall \alpha : \mathrm{Class}.\;\bigl(\operatorname{Trans}(\alpha) \implies \operatorname{Trans}(\alpha \cup \{\alpha\})\bigr)$.
 - **Proof:**
   1. Let $\alpha : \mathrm{Class}$ satisfy $\operatorname{Trans}(\alpha)$, and let $y \in \alpha \cup \{\alpha\}$.
-  2. By binary union (`def_binary_union`, `3.54`), $y \in \alpha \lor y \in \{\alpha\}$.
+  2. By binary union (`def_binary_union`, `3.52`), $y \in \alpha \lor y \in \{\alpha\}$.
   3. Case 1 ($y \in \alpha$): Since $\operatorname{Trans}(\alpha)$, $y \subseteq \alpha \subseteq \alpha \cup \{\alpha\}$.
-  4. Case 2 ($y \in \{\alpha\}$): By singleton elimination (`def_singleton_set`, `3.50`), $y = \alpha \subseteq \alpha \cup \{\alpha\}$.
+  4. Case 2 ($y \in \{\alpha\}$): By singleton elimination (`def_singleton_set`, `3.49`), $y = \alpha \subseteq \alpha \cup \{\alpha\}$.
   5. In both cases $y \subseteq \alpha \cup \{\alpha\}$, so $\operatorname{Trans}(\alpha \cup \{\alpha\})$. $\blacksquare$
 
 ---
 
 ### Theorem O4: Successor of a Set Ordinal is an Ordinal (`thm_o4_succ_ord`)
 - **Domain:** Set ordinals ($\operatorname{isSet}(\alpha) \land \operatorname{Ord}(\alpha)$).
-  *(Note: The explicit $\operatorname{isSet}(\alpha)$ guard is required so that $\alpha \in \{\alpha\}$ holds under guarded singleton comprehension `def_singleton_set` `3.50`.)*
+  *(Note: The explicit $\operatorname{isSet}(\alpha)$ guard is required so that $\alpha \in \{\alpha\}$ holds under guarded singleton comprehension `def_singleton_set` `3.49`.)*
 - **Statement:** $\vdash \forall \alpha : \mathrm{Class}.\;\bigl(\operatorname{isSet}(\alpha) \land \operatorname{Ord}(\alpha) \implies \operatorname{Ord}(\alpha \cup \{\alpha\})\bigr)$.
 - **Proof:**
   1. Let $\alpha : \mathrm{Class}$ satisfy $\operatorname{isSet}(\alpha)$ and $\operatorname{Ord}(\alpha)$.
@@ -125,7 +125,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 - **Statement:** $\vdash \forall \alpha : \mathrm{Class}.\;\bigl(\operatorname{isSet}(\alpha) \implies (\alpha \in \alpha \implies \bot)\bigr)$.
 - **Proof:**
   1. Assume $\operatorname{isSet}(\alpha)$ and $\alpha \in \alpha$.
-  2. Since $\operatorname{isSet}(\alpha)$, the singleton $S = \{\alpha\}$ contains $\alpha$ (`def_singleton_set`, `3.50`), so $S \neq \emptyset$.
+  2. Since $\operatorname{isSet}(\alpha)$, the singleton $S = \{\alpha\}$ contains $\alpha$ (`def_singleton_set`, `3.49`), so $S \neq \emptyset$.
   3. By Class Foundedness (`axm_regularity`, `3.14`) applied to $S$, there exists $m \in S$ with $m \cap S = \emptyset$.
   4. Since $m \in \{\alpha\}$, $m = \alpha$, so $\alpha \cap \{\alpha\} = \emptyset$.
   5. Yet $\alpha \in \alpha$ and $\alpha \in \{\alpha\}$, so $\alpha \in \alpha \cap \{\alpha\}$, a contradiction ($\bot$). $\blacksquare$
@@ -137,7 +137,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 - **Statement:** $\vdash \forall \alpha, \beta : \mathrm{Class}.\;\bigl(\alpha \in \beta \implies (\beta \in \alpha \implies \bot)\bigr)$.
 - **Proof:**
   1. Assume $\alpha \in \beta$ and $\beta \in \alpha$. Since each is a member of a class, both $\operatorname{isSet}(\alpha)$ and $\operatorname{isSet}(\beta)$ hold.
-  2. Form the unordered pair $S = \{\alpha, \beta\} \neq \emptyset$ (`def_unordered_pair`, `3.51`).
+  2. Form the unordered pair $S = \{\alpha, \beta\} \neq \emptyset$ (`def_unordered_pair`, `3.50`).
   3. By Class Foundedness (`axm_regularity`, `3.14`) on $S$, there exists $m \in S$ with $m \cap S = \emptyset$.
   4. If $m = \alpha$, then $\beta \in \alpha \cap S$ contradicts $\alpha \cap S = \emptyset$; if $m = \beta$, then $\alpha \in \beta \cap S$ contradicts $\beta \cap S = \emptyset$. Thus $\bot$. $\blacksquare$
 

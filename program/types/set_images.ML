@@ -301,57 +301,6 @@ val typeSizes =
                                                   (use (Thm.PowSetAx S) sigmaSet))
   in allI vB (impI (impI (andI sigmaSet piSet))) end
 
-(* A typed operation on a set domain has a graph in Pi and satisfies beta. *)
-val operationLambda =
-  let
-    val B = EVar vB and T = EVar vT and x = EVar vx
-    val D = dom B
-    val typed = Fa vx (Impl (In x D) (In (app T x) (app B x)))
-    val gl = [typed,Set D]
-    fun typedAt member = use (allE (hyp (gl_of member) typed) [#1 (dest_in (concl member))]) member
-    fun opAt a = pr (a,app T a)
-    val (graph,pairAt,decompose) = termGraph D (app T) (fn m => in_set (typedAt m))
-    fun reps m =
-      let val (p,_) = dest_in (concl m)
-          val v = DefGen.fresh_var ()
-          val target = Ex v (And (In (EVar v) D) (Eq (opAt (EVar v)) p))
-      in choose (andE2 (fwd (kappa_iff graph p) m)) (fn w => fn info =>
-           exI target w (andI (andE1 info) (eqSym (andE2 info)))) end
-    val graphSet = setOfRange (hyp gl (Set D)) graph opAt reps
-    val piRule = elem TypeFormerModels.def_pi_cert [B] graph
-    val (_, constraints) = conjunction (rhs piRule)
-    val (_, tail) = conjunction constraints
-    val (total,single) = conjunction tail
-    val z = EVar vz
-    val gz = In z graph :: gl
-    val member = hyp gz (In z graph)
-    val inSigma = choose (andE2 (fwd (kappa_iff graph z) member)) (fn a => fn info =>
-      let val aIn = andE1 info
-          val pair = fwd (allE (EqSubst.freshen thm_sigma_pair) [B,a,app T a])
-                         (andI aIn (typedAt aIn))
-      in rw (eqSym (andE2 info)) (In z (CSigma B)) pair end)
-    val sub = subI graph (CSigma B) vz inSigma
-    val (arg,body) = dest_fora total
-    val (premise,ex) = dest_impl body
-    val gt = premise :: gl
-    val input = hyp gt premise
-    val totalProof = allI arg (impI (exI ex (app T (EVar arg)) (pairAt input)))
-    val (p,r1) = dest_fora single
-    val (q,r2) = dest_fora r1
-    val (r,r3) = dest_fora r2
-    val both = #1 (dest_impl r3)
-    val h = hyp (both :: gl) both
-    val same = eqTrans (andE2 (decompose (andE1 h))) (eqSym (andE2 (decompose (andE2 h))))
-    val unique = allI p (allI q (allI r (impI same)))
-    val piMember = bwd piRule (andI graphSet (andI sub (andI totalProof unique)))
-    val gx = In x D :: gl
-    val xIn = hyp gx (In x D)
-    val beta = allI vx (impI (TypeFormerModels.eval_by_sv (pairAt xIn)
-                                      (in_set (typedAt xIn)) (lift gx unique)))
-    val f = EVar vf
-    val target = Ex vf (And (In f (CPi B)) (Fa vx (Impl (In x D) (Eq (app f x) (app T x)))))
-  in allI vB (allI vT (impI (impI (exI target graph (andI piMember beta))))) end
-
 local
   val F = EVar vF and I = EVar vI
   val gl = [Set I]
@@ -382,6 +331,314 @@ in
     (setOfRange (hyp [Set I,cf] (Set I)) inRestriction paired restricted))))
   val domainSet = allI vI (impI (setOfRange (hyp gl (Set I)) (dom I) CPr1 inDomain))
 end
+
+(* Implementation-independent characterization of Pi(B):
+     forall B f. f in Pi(B) <-> ((f function) /\ ((Dom(f) = Dom(B)) /\ FamIn(f, B, Dom(B)))) *)
+fun fold_forall_pred cert args v thImp =
+  let
+    val u = unf cert args
+    val (uv, _) = dest_fora (rhs u)
+  in
+    bwd u (allI uv (allE (allI v thImp) [EVar uv]))
+  end
+fun dest_pair p = case p of EInject h => valOf (destCHOPair h) | _ => err "ordered pair"
+
+val piCharacterization =
+  let
+    val B = EVar vB and f = EVar vf
+    val D = dom B
+    val sigmaPair = EqSubst.freshen thm_sigma_pair
+    val piApp = EqSubst.freshen thm_pi_app
+    val pairInj = EqSubst.freshen thm_dunaev_opair_injective
+    val lhsFm = In f (CPi B)
+    val rhsFm = And (EInject (HPFunc f)) (And (Eq (dom f) D) (fmFamIn (f, B, D)))
+    (* (=>) f in Pi(B) -> rhsFm *)
+    val toRhs =
+      let
+        val g0 = [lhsFm]
+        val hPi = hyp g0 lhsFm
+        val (small, subS, tot, sv) = TypeFormerModels.pi_parts hPi
+        val xv = DefGen.fresh_var ()
+        val ex = EVar xv
+        (* FamIn(f, B, D) *)
+        val famIn =
+          let
+            val gx = In ex D :: g0
+            val appAt = use (allE (lift gx piApp) [B, f, ex]) (andI (lift gx hPi) (hyp gx (In ex D)))
+          in
+            fold_forall_pred def_family_membership_cert [f, B, D] xv (impI (andE2 appAt))
+          end
+        (* Dom(f) = Dom(B) *)
+        val subDom1 =
+          let
+            val gx = In ex (dom f) :: g0
+            val exY = andE2 (fwd (elem def_big_domain_cert [f] ex) (hyp gx (In ex (dom f))))
+            val inD = choose exY (fn y => fn hxy =>
+              andE1 (bwd (allE sigmaPair [B, ex, y]) (subE (lift (gl_of hxy) subS) hxy)))
+          in
+            subI (dom f) D xv inD
+          end
+        val subDom2 =
+          let
+            val gx = In ex D :: g0
+            val hxD = hyp gx (In ex D)
+            val appAt = use (allE (lift gx piApp) [B, f, ex]) (andI (lift gx hPi) hxD)
+            val dRule = elem def_big_domain_cert [f] ex
+            val exFm = #2 (conjunction (rhs dRule))
+          in
+            subI D (dom f) xv (bwd dRule (andI (in_set hxD) (exI exFm (app f ex) (andE1 appAt))))
+          end
+        val domEq = eqI subDom1 subDom2
+        (* f function *)
+        val pureRule = unf def_pure_graph_cert [f]
+        val (pv, pureBody) = dest_fora (rhs pureRule)
+        val (hpIn, pureEx) = dest_impl pureBody
+        val pureProof =
+          let
+            val gp = hpIn :: g0
+            val hpS = subE (lift gp subS) (hyp gp hpIn)
+            val norm = TypeFormerModels.sigma_elim hpS (fn info =>
+              let
+                val aIn = andE1 (andE2 info) and bIn = andE2 (andE2 info)
+                val (a, _) = dest_in (concl aIn) and (b, _) = dest_in (concl bIn)
+              in
+                exI pureEx a (exI (afterWitness pureEx a) b
+                  (andI (in_set aIn) (andI (in_set bIn) (andE1 info))))
+              end)
+          in
+            bwd pureRule (allI pv (impI norm))
+          end
+        val svRule = unf def_set_valued_cert [f]
+        val (svx, svBody) = dest_fora (rhs svRule)
+        val xsv = EVar svx
+        val svPrem = #1 (dest_impl svBody)
+        val gsv = svPrem :: g0
+        val xsvD = rw (lift gsv domEq) (In xsv D) (hyp gsv svPrem)
+        val fxInB = andE2 (use (allE (lift gsv piApp) [B, f, xsv]) (andI (lift gsv hPi) xsvD))
+        val setFx = in_set fxInB
+        val setValued = bwd svRule (allI svx (impI setFx))
+        val concRule = unf def_has_concentrated_cert [f]
+        val (cvx, concBody1) = dest_fora (rhs concRule)
+        val (cPrem1, concBody2) = dest_impl concBody1
+        val (cPrem2, euFm) = dest_impl concBody2
+        val (yv, phi) =
+          case euFm of
+              EInject (HP (TpBinder ("ExistsUnique", Fm_TyBound_id (TyBound_id (TyVariable_id (v, _), p))))) => (v, p)
+            | _ => err "piCharacterization: ExistsUnique"
+        val uDef = Thm.BinderDef "def_exists_unique" yv phi []
+        val other = DefGen.fresh_var ()
+        val amoDef = Thm.BinderDef "def_at_most_one" yv phi [other]
+        val amoPrem = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (rhs amoDef))))))
+        val gc = cPrem2 :: cPrem1 :: g0
+        val xcD = rw (lift gc domEq) (In (EVar cvx) D) (hyp gc cPrem1)
+        val pairFx = andE1 (use (allE (lift gc piApp) [B, f, EVar cvx]) (andI (lift gc hPi) xcD))
+        val gamo = amoPrem :: gc
+        val hamo = hyp gamo amoPrem
+        val eqY = use (allE (lift gamo sv) [EVar cvx, EVar yv, EVar other])
+                    (andI (andE1 hamo) (andE2 hamo))
+        val amoTh = bwd (lift gc amoDef) (allI yv (allI other (impI eqY)))
+        val concTh = bwd concRule (allI cvx (impI (impI (bwd (lift gc uDef) (andI (exI (Ex yv phi) (app f (EVar cvx)) pairFx) amoTh)))))
+        val flatRule = unf def_flat_cert [f]
+        val (fvx, flatBody1) = dest_fora (rhs flatRule)
+        val (fPrem1, flatBody2) = dest_impl flatBody1
+        val (fPrem2, flatConcl) = dest_impl flatBody2
+        val gf = fPrem2 :: fPrem1 :: g0
+        val xfD = rw (lift gf domEq) (In (EVar fvx) D) (hyp gf fPrem1)
+        val setFvx = in_set (andE2 (use (allE (lift gf piApp) [B, f, EVar fvx]) (andI (lift gf hPi) xfD)))
+        val notSet = fwd (allE (Thm.ProperClassDef (DefGen.fresh_lvar ())) [app f (EVar fvx)]) (hyp gf fPrem2)
+        val flatTh = bwd flatRule (allI fvx (impI (impI (botE (negE notSet setFvx) flatConcl))))
+        val famF = bwd (unf def_family_cert [f]) (andI concTh (andI flatTh pureProof))
+        val cfF = bwd (unf def_class_function_cert [f]) (andI famF setValued)
+        val funcF = bwd (unf def_function_cert [f]) (andI cfF small)
+      in
+        impI (andI funcF (andI domEq famIn))
+      end
+    (* (<=) rhsFm -> f in Pi(B) *)
+    val toLhs =
+      let
+        val g0 = [rhsFm]
+        val hR = hyp g0 rhsFm
+        val fnParts = fwd (unf def_function_cert [f]) (andE1 hR)
+        val cfF = andE1 fnParts and small = andE2 fnParts
+        val domEq = andE1 (andE2 hR)
+        val famIn = fwd (unf def_family_membership_cert [f, B, D]) (andE2 (andE2 hR))
+        val pureF = andE2 (andE2 (fwd (unf def_family_cert [f])
+                      (andE1 (fwd (unf def_class_function_cert [f]) cfF))))
+        val piRule = elem TypeFormerModels.def_pi_cert [B] f
+        val (_, constraints) = conjunction (rhs piRule)
+        val (_, tail) = conjunction constraints
+        val (totalFm, singleFm) = conjunction tail
+        (* f c= Sigma(B) *)
+        val zv = DefGen.fresh_var ()
+        val ez = EVar zv
+        val gz = In ez f :: g0
+        val hzIn = hyp gz (In ez f)
+        val zPairEq = use (allE (use (allE representedPair [f]) (lift gz cfF)) [ez]) hzIn
+        val k = CPr1 ez
+        val pairIn = rw zPairEq (In (pr (k, app f k)) f) hzIn
+        val kInDom = TypeFormerModels.pure_comps (lift gz pureF) pairIn (fn g1 => fn kSet => fn _ =>
+          let val dr = elem def_big_domain_cert [f] k
+              val ex = #2 (conjunction (rhs dr))
+          in bwd dr (andI kSet (exI ex (app f k) (lift g1 pairIn))) end)
+        val kInD = rw (lift gz domEq) (In k D) kInDom
+        val fkInB = use (allE (lift gz famIn) [k]) kInD
+        val pairSigma = fwd (allE sigmaPair [B, k, app f k]) (andI kInD fkInB)
+        val subS = subI f (CSigma B) zv (rw (eqSym zPairEq) (In ez (CSigma B)) pairSigma)
+        (* TotalOn *)
+        val (tv, tBody) = dest_fora totalFm
+        val (tPrem, tEx) = dest_impl tBody
+        val gt = tPrem :: g0
+        val inDomF = rw (eqSym (lift gt domEq)) (In (EVar tv) (dom f)) (hyp gt tPrem)
+        val totTh = allI tv (impI (choose (andE2 (fwd (elem def_big_domain_cert [f] (EVar tv)) inDomF))
+                      (fn y => fn hxy => exI tEx y hxy)))
+        (* SingleValued *)
+        val (p1, r1) = dest_fora singleFm
+        val (q1, r2) = dest_fora r1
+        val (s1, r3) = dest_fora r2
+        val bothFm = #1 (dest_impl r3)
+        val gs = bothFm :: g0
+        val hboth = hyp gs bothFm
+        fun valFromPair hxy =
+          let
+            val (pxy, _) = dest_in (concl hxy)
+            val (xx, yy) = dest_pair pxy
+            val eqRep = use (allE (use (allE representedPair [f]) (lift gs cfF)) [pxy]) hxy
+            val comps = use (allE pairInj [xx, yy, CPr1 pxy, app f (CPr1 pxy)]) eqRep
+            val p1Eq = lift gs (TypeFormerModels.pr1_pair xx yy)
+          in
+            rw p1Eq (Eq yy (app f xx)) (andE2 comps)
+          end
+        val svTh = allI p1 (allI q1 (allI s1 (impI (eqTrans (valFromPair (andE1 hboth))
+                                                            (eqSym (valFromPair (andE2 hboth)))))))
+      in
+        impI (bwd piRule (andI small (andI subS (andI totTh svTh))))
+      end
+  in
+    allI vB (allI vf (DefGen.iff_intro toRhs toLhs))
+  end
+
+(* Unique Pi-abstraction of a class function on a set domain:
+     forall B F. (((F class-function /\ Dom(B) set) /\ (Dom(B) c= Dom(F) /\ FamIn(F, B, Dom(B))))
+                  -> exists! f. (f in Pi(B) /\ FamEq(f, F, Dom(B)))) *)
+val piFunctionAbstraction =
+  let
+    val B = EVar vB and F = EVar vF and f = EVar vf
+    val D = dom B
+    val cfF = EInject (HPClassFunc F)
+    val hypFm = And (And cfF (Set D)) (And (Sub D (dom F)) (fmFamIn (F, B, D)))
+    val g0 = [hypFm]
+    val h0 = hyp g0 hypFm
+    val hCF = andE1 (andE1 h0)
+    val hSetD = andE2 (andE1 h0)
+    val hSub = andE1 (andE2 h0)
+    val hFamIn = fwd (unf def_family_membership_cert [F, B, D]) (andE2 (andE2 h0))
+    val r = eRestrict (F, D)
+    val rSet = use (use (allE restrictionSet [F, D]) hCF) hSetD
+    val sigmaPair = EqSubst.freshen thm_sigma_pair
+    val pairInj = EqSubst.freshen thm_dunaev_opair_injective
+    val piExt = EqSubst.freshen thm_pi_ext
+    val piRule = elem TypeFormerModels.def_pi_cert [B] r
+    val (_, constraints) = conjunction (rhs piRule)
+    val (_, tail) = conjunction constraints
+    val (totalFm, singleFm) = conjunction tail
+    (* r c= Sigma(B) *)
+    val zv = DefGen.fresh_var ()
+    val ez = EVar zv
+    val gz = In ez r :: g0
+    val rParts = andE2 (fwd (elem def_domain_restriction_cert [F, D] ez) (hyp gz (In ez r)))
+    val zEq = use (allE (use (allE representedPair [F]) (lift gz hCF)) [ez]) (andE1 rParts)
+    val k = CPr1 ez
+    val pairSigma = fwd (allE sigmaPair [B, k, app F k])
+                      (andI (andE2 rParts) (use (allE (lift gz hFamIn) [k]) (andE2 rParts)))
+    val subS = subI r (CSigma B) zv (rw (eqSym zEq) (In ez (CSigma B)) pairSigma)
+    (* TotalOn(r, D) *)
+    val (tv, tBody) = dest_fora totalFm
+    val (tPrem, tEx) = dest_impl tBody
+    val gt = tPrem :: g0
+    val xD = hyp gt tPrem
+    val xDomF = subE (lift gt hSub) xD
+    val exY = andE2 (fwd (elem def_big_domain_cert [F] (EVar tv)) xDomF)
+    val totTh = allI tv (impI (choose exY (fn y => fn hxy =>
+      let
+        val g1 = gl_of hxy
+        val pxy = pr (EVar tv, y)
+        val p1Eq = lift g1 (TypeFormerModels.pr1_pair (EVar tv) y)
+        val prInD = rw (eqSym p1Eq) (In (CPr1 pxy) D) (lift g1 xD)
+        val inR = bwd (elem def_domain_restriction_cert [F, D] pxy)
+                    (andI (in_set hxy) (andI hxy prInD))
+      in exI tEx y inR end)))
+    (* SingleValued(r) *)
+    val (p1, r1) = dest_fora singleFm
+    val (q1, r2) = dest_fora r1
+    val (s1, r3) = dest_fora r2
+    val bothFm = #1 (dest_impl r3)
+    val gs = bothFm :: g0
+    val hboth = hyp gs bothFm
+    fun valInF hxyR =
+      let
+        val (pxy, _) = dest_in (concl hxyR)
+        val (xx, yy) = dest_pair pxy
+        val hxyF = andE1 (andE2 (fwd (elem def_domain_restriction_cert [F, D] pxy) hxyR))
+        val eqRep = use (allE (use (allE representedPair [F]) (lift gs hCF)) [pxy]) hxyF
+        val comps = use (allE pairInj [xx, yy, CPr1 pxy, app F (CPr1 pxy)]) eqRep
+        val p1Eq = lift gs (TypeFormerModels.pr1_pair xx yy)
+      in
+        rw p1Eq (Eq yy (app F xx)) (andE2 comps)
+      end
+    val svTh = allI p1 (allI q1 (allI s1 (impI (eqTrans (valInF (andE1 hboth))
+                                                        (eqSym (valInF (andE2 hboth)))))))
+    val rInPi = bwd piRule (andI rSet (andI subS (andI totTh svTh)))
+    (* FamEq(r, F, D) *)
+    val xv = DefGen.fresh_var ()
+    val ex = EVar xv
+    val gx = In ex D :: g0
+    val hxD = hyp gx (In ex D)
+    val xDomF2 = subE (lift gx hSub) hxD
+    val exY2 = andE2 (fwd (elem def_big_domain_cert [F] ex) xDomF2)
+    val eqAtX = choose exY2 (fn y => fn hxyF =>
+      let
+        val g1 = gl_of hxyF
+        val pxy = pr (ex, y)
+        val p1Eq = lift g1 (TypeFormerModels.pr1_pair ex y)
+        val prInD = rw (eqSym p1Eq) (In (CPr1 pxy) D) (lift g1 hxD)
+        val hxyR = bwd (elem def_domain_restriction_cert [F, D] pxy)
+                     (andI (in_set hxyF) (andI hxyF prInD))
+        val eqRep = use (allE (use (allE representedPair [F]) (lift g1 hCF)) [pxy]) hxyF
+        val comps = use (allE pairInj [ex, y, CPr1 pxy, app F (CPr1 pxy)]) eqRep
+        val yEqFx = rw p1Eq (Eq y (app F ex)) (andE2 comps)
+        val ySet = in_set (rw (eqSym yEqFx) (In y (app B ex))
+                     (use (allE (lift g1 hFamIn) [ex]) (lift g1 hxD)))
+        val rxEqY = TypeFormerModels.eval_by_sv hxyR ySet (lift g1 svTh)
+      in
+        eqTrans rxEqY yEqFx
+      end)
+    val rFamEq = fold_forall_pred def_family_equality_cert [r, F, D] xv (impI eqAtX)
+    val phi = And (In f (CPi B)) (fmFamEq (f, F, D))
+    val exTh = exI (Ex vf phi) r (andI rInPi rFamEq)
+    (* Uniqueness: AtMostOne f. phi *)
+    val gv = vg
+    val g = EVar gv
+    val amoDef = Thm.BinderDef "def_at_most_one" vf phi [gv]
+    val amoPrem = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (rhs amoDef))))))
+    val ga = amoPrem :: g0
+    val ha = hyp ga amoPrem
+    val pf = andE1 ha
+    val pg = andE2 ha
+    val famF = fwd (unf def_family_equality_cert [f, F, D]) (andE2 pf)
+    val famG = fwd (unf def_family_equality_cert [g, F, D]) (andE2 pg)
+    val uv = DefGen.fresh_var ()
+    val eu = EVar uv
+    val gu = In eu D :: ga
+    val huD = hyp gu (In eu D)
+    val fgAtU = eqTrans (use (allE (lift gu famF) [eu]) huD)
+                        (eqSym (use (allE (lift gu famG) [eu]) huD))
+    val famFG = fold_forall_pred def_family_equality_cert [f, g, D] uv (impI fgAtU)
+    val fgEq = use (allE (lift ga piExt) [B, f, g]) (andI (andI (andE1 pf) (andE1 pg)) famFG)
+    val amoTh = bwd (lift g0 amoDef) (allI vf (allI gv (impI fgEq)))
+    val euDef = lift g0 (Thm.BinderDef "def_exists_unique" vf phi [])
+  in
+    allI vB (allI vF (impI (bwd euDef (andI exTh amoTh))))
+  end
 in
 (* The graph {(k, term(k)) : k in D} of a set-valued term on a class domain, with its class-function
    proof (used by types/m_type_corecursion.ML). *)
@@ -410,12 +667,8 @@ val thm_set_image = DefGen.verify "thm_set_image" imageSet;
 val thm_set_restriction = DefGen.verify "thm_set_restriction" restrictionSet;
 val thm_set_domain = DefGen.verify "thm_set_domain" domainSet;
 val thm_dependent_type_sizes = DefGen.verify "thm_dependent_type_sizes" typeSizes;
-(* [WHY] Operator 2026-12-10: beta stated with FamEq (def_family_equality) *)
-val thm_operation_lambda =
-  DefGen.verify "thm_operation_lambda"
-    (EqSubst.fold_into
-       (Fa vx (Impl (In (EVar vx) (dom (EVar vB)))
-                    (Eq (app (EVar vf) (EVar vx)) (app (EVar vT) (EVar vx)))),
-        fmFamEq (EVar vf, EVar vT, dom (EVar vB)))
-       operationLambda);
+val thm_dependent_product_characterization =
+  DefGen.verify "thm_dependent_product_characterization" piCharacterization;
+val thm_dependent_product_abstraction =
+  DefGen.verify "thm_dependent_product_abstraction" piFunctionAbstraction;
 end;

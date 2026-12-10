@@ -278,9 +278,6 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PEpsChoiceAx_prf bphi => Fm_TyBound_isFree ifz bphi
     | PEpsIndAx_prf K => Class.Expression.isFree ifz K
     | PPowSetAx_prf A => Class.Expression.isFree ifz A
-    | PIffDef_prf (A, B) =>
-        (Truth.Expression.isFree ifz A)
-          orelse (Truth.Expression.isFree ifz B)
     | PIffFwd_prf (A, B) =>
         (Truth.Expression.isFree ifz A)
           orelse (Truth.Expression.isFree ifz B)
@@ -298,17 +295,7 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     | PCardLessOrderAx_prf (A, B) => isLV A orelse isLV B
     | PPairSetAx_prf (A, B) => isLV A orelse isLV B
     | POmegaSetAx_prf => false
-    | PIfTrueAx_prf (phi, A, B) =>
-        (Truth.Expression.isFree ifz phi)
-          orelse (Class.Expression.isFree ifz A)
-          orelse (Class.Expression.isFree ifz B)
-    | PIfFalseAx_prf (phi, A, B) =>
-        (Truth.Expression.isFree ifz phi)
-          orelse (Class.Expression.isFree ifz A)
-          orelse (Class.Expression.isFree ifz B)
-    | PVUniverseAx_prf => false
     | PTarskiAx_prf => false
-    | PUnionSetAx_prf => false
     | PThm_prf _ => false  (* a citation contains no expression *)
     | PSigmaAx_prf (phi, t, _) => (Truth.Expression.isFree ifz phi) orelse (Class.Expression.isFree ifz t)
     | PSigmaClassAx_prf (a, t, _) => (Class.Expression.isFree ifz a) orelse (Class.Expression.isFree ifz t)

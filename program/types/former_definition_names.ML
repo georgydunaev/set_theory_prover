@@ -43,7 +43,6 @@ val former_definition_names : (string * string) list = [
   ("DefGrothendieckUniverse", "def_class_universe"),
   ("DefHasConcentratedValues", "def_has_concentrated_values"),
   ("DefHereditaryClass", "def_hereditary_class"),
-  ("DefIff", "def_iff"),
   ("DefIndexedUnionClosed", "def_indexed_union_closed"),
   ("DefInductiveClass", "def_inductive_class"),
   ("DefInjective", "def_injective"),

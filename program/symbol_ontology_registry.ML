@@ -460,17 +460,17 @@ fun raw_kernel_metadata slug =
         ((nameMKTD3 ^ ": Lam of string * Term * Term  [DependentSyntax.Term, dependent_syntax.ML]; " ^ nameMKTD1 ^ " has no lambda"),
          "1. Domain type A : UCol; 2. Bound variable x : Variable; 3. Body term t(x)",
          ("YES " ^ g_em_dash ^ " Function / Class-Family Abstraction Binder (Syntactic Signature: (Variable : A) " ^ g_multiplication_sign ^ " B.Expression " ^ g_rightwards_arrow ^ " (" ^ g_greek_cap_pi ^ "(x:A),B(x)).Expression)"),
-         ["thm_pi_predicate_model"])
+         ["thm_dependent_product_abstraction"])
     | "sigma-binder.html" =>
-        ("Sigma_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.40 thm_sigma_model)]",
+        ("Sigma_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (def_dependent_sum)]",
          "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
          ("YES " ^ g_em_dash ^ " Dependent Sum Binder / Conglomerate Type Constructor (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["thm_sigma_model"])
+         ["def_dependent_sum"])
     | "pi-binder.html" =>
-        ("Pi_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.41 thm_pi_predicate_model)]",
+        ("Pi_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (def_dependent_product)]",
          "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
          ("YES " ^ g_em_dash ^ " Dependent Product Binder / Conglomerate Type Constructor (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
-         ["thm_pi_predicate_model"])
+         ["def_dependent_product", "thm_dependent_product_characterization"])
     | "in-pred.html" =>
         ("HP (TpIn of ('Class_EXP * 'Class_EXP))  [in datatype Truth_p, typetheory.ML]",
          "1. Element class term x : Class.Expression; 2. Container class term Y : Class.Expression",
@@ -592,7 +592,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Binary Mixfix Functional Symbol (A, B) (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_dunaev_ordered_pair"])
     | "ordered-pair.html" =>
-        ("opairK_def_entry  [Defined Binary Functional Symbol, entries.ML (3.53 def_kuratowski_pair)]",
+        ("opairK_def_entry  [Defined Binary Functional Symbol, entries.ML (3.51 def_kuratowski_pair)]",
          "1. First set term a : Class.Expression; 2. Second set term b : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Functional Symbol opairK(a, b) (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_kuratowski_pair"])
@@ -692,17 +692,17 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_universe"])
     | "mark-op.html" =>
-        ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (3.52 def_class_lists & 3.79 def_dunaev_ordered_pair)]",
+        ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (3.57 def_class_lists & 3.81 def_dunaev_ordered_pair)]",
          "1. Class term A : Class.Expression; 2. Index ordinal term n : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Functional Symbol (Dunaev Class-List Tagging, Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_class_lists"])
     | "pr1-op.html" =>
-        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (3.52 def_class_lists & 3.80 thm_dunaev_first_projection)]",
+        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (3.57 def_class_lists & 3.82 thm_dunaev_first_projection)]",
          "1. Dunaev class-pair term L : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Functional Symbol (First Class-Pair Projection, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_class_lists"])
     | "pr2-op.html" =>
-        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (3.52 def_class_lists & 3.81 thm_dunaev_second_projection)]",
+        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (3.57 def_class_lists & 3.83 thm_dunaev_second_projection)]",
          "1. Dunaev class-pair term L : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Functional Symbol (Second Class-Pair Projection, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_class_lists"])
@@ -985,7 +985,7 @@ fun raw_kernel_metadata slug =
         (("TArrow (A, B) / Pi (\"_\", A, B)  [in dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
          "1. Domain type A : Type; 2. Codomain type B : Type",
          ("No " ^ g_em_dash ^ (" Binary Function-Space Type Constructor in " ^ nameMKTD3 ^ "-system (Syntactic Signature: Type ") ^ g_multiplication_sign ^ " Type " ^ g_rightwards_arrow ^ " Type)"),
-         ["thm_pi_predicate_model"])
+         ["def_function_space", "thm_dependent_product_characterization"])
     | "type-iff.html" =>
         (("Iff A B " ^ g_identical_to ^ " (A " ^ g_rightwards_arrow ^ " B) " ^ g_multiplication_sign ^ " (B " ^ g_rightwards_arrow ^ (" A)  [DefType in dependent_eval.ML (" ^ nameMKTD3 ^ "-system)]")),
          "1. Left proposition A : Prop; 2. Right proposition B : Prop",

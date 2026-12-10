@@ -840,21 +840,8 @@ fun MP_Stmt_Expression
   else ERROR("MP: different theories.")
 ;
 
-(** Definition of equivalence:
-|-(((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A)))
-**)
-
-fun IffDef_Stmt_Expression
-  (A:Truth.Expression)
-  (B:Truth.Expression)
-  : Stmt.Expression = (
-  Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-  (((((A-->B)/\(B-->A))-->(A<->B))/\((A<->B)-->((A-->B)/\(B-->A)))))
-);
-
-
-(** The biconditional by implication only (operator 2026-12-10): IffDef above is no longer used
-by any proof; the equivalence it stated is the theorem thm_iff_conjunction, proved from these.
+(** The biconditional by implication only (operator 2026-12-10); the equivalence
+(A<->B) <-> ((A-->B)/\(B-->A)) is the theorem thm_iff_conjunction, proved from these.
 |- (A<->B) --> (A-->B)                      IffFwd
 |- (A<->B) --> (B-->A)                      IffBwd
 |- (A-->B) --> ((B-->A) --> (A<->B))        IffIntro

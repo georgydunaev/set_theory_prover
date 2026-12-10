@@ -1350,7 +1350,7 @@ struct
                   TArrow (TIn (FVar "v", FVar "s"), TEq (FVar "u", FVar "v")))))),
           EPair (EFst (EVar "hSss"), ESnd (EVar "hSss")))))
 
-  (* 3.52 def_class_lists Closure Step over Dunaev Tagged Ordered Pairs:
+  (* 3.57 def_class_lists Closure Step over Dunaev Tagged Ordered Pairs:
      forall (A:Class) (L:Class) (x:Class) (xs:Class),
        (forall (a:Class) (l:Class), a in A -> l in L -> [a, l]_D in L) ->
        (x in A /\ xs in L) -> [x, xs]_D in L *)
@@ -1368,7 +1368,7 @@ struct
               ELam ("hPair", TProd (TIn (FVar "x", FVar "A"), TIn (FVar "xs", FVar "L")),
                 EApp (EApp (ETApp (ETApp (EVar "hStep", FVar "x"), FVar "xs"), EFst (EVar "hPair")), ESnd (EVar "hPair"))))))))
 
-  (* 3.71 def_class_universe / 3.72 thm_universal_class_is_class_universe Tight Grothendieck Universe Indexed-Union Closure:
+  (* 3.73 def_class_universe / 3.74 thm_universal_class_is_class_universe Tight Grothendieck Universe Indexed-Union Closure:
      forall (U:Class) (F:Class),
        (forall (B:Class), B c= U -> U(B) in U) ->
        F c= U -> U(F) in U *)
@@ -1720,7 +1720,7 @@ struct
                 end)))
         end))
 
-  (* Limit Ordinal Membership and Successor Closure Projection (thm_221, Entry 3.82 def_limit_ordinal):
+  (* Limit Ordinal Membership and Successor Closure Projection (thm_221, Entry 3.84 def_limit_ordinal):
      forall (kap:Class) (b:Class),
        ((Ord(kap) /\ (0 in kap /\ (forall (a:Class), a in kap -> Succ(a) in kap))) /\ b in kap) ->
        (Ord(kap) /\ (0 in kap /\ Succ(b) in kap)) *)
@@ -1753,7 +1753,7 @@ struct
               EApp (ESnd (EVar "h"), EApp (EFst (EVar "h"), EVar "hxU"))))
         end))
 
-  (* Universe Intersection with Ordinals Limit Irreflexivity Contradiction Step (thm_223, Entry 3.91 thm_universe_inter_on_is_limit_ordinal):
+  (* Universe Intersection with Ordinals Limit Irreflexivity Contradiction Step (thm_223, Entry 3.93 thm_universe_inter_on_is_limit_ordinal):
      forall (U:Class) (kap:Class) (a:Class),
        (((a in kap -> Succ(a) in U) /\
          (Succ(a) in U -> kap in kap)) /\
@@ -1775,7 +1775,7 @@ struct
                           EApp (EFst (EFst (EVar "h")), ESnd (ESnd (EVar "h"))))))
           end)))
 
-  (* Von Neumann Cumulative Stage Subclass Inclusion in a Transitive Universe (thm_224, Entry 3.92 thm_von_neumann_stage_sub_universe):
+  (* Von Neumann Cumulative Stage Subclass Inclusion in a Transitive Universe (thm_224, Entry 3.94 thm_von_neumann_stage_sub_universe):
      forall (U:Class) (Vstage:Class) (kap:Class) (a:Class) (x:Class),
        (((a in kap -> ValOf(Vstage, a) in U) /\
          (ValOf(Vstage, a) in U -> (x in ValOf(Vstage, a) -> x in U))) /\
@@ -2527,7 +2527,7 @@ struct
       mkDefinitionalIffProof "U" lhs rhs
     end
 
-  (* MKTD3-system proofs of the components of thm_universal_class_is_class_universe (3.72: V class-universe) *)
+  (* MKTD3-system proofs of the components of thm_universal_class_is_class_universe (3.74: V class-universe) *)
   val proofUnivIsTransitive : Expr =
     let
       val rawSub =
@@ -2595,7 +2595,7 @@ struct
   val _ = registerAxiom ("pst_univ_hereditary", THereditary CUniv)
   val _ = registerAxiom ("pst_univ_tight", TTight CUniv)
 
-  (* Theorem 3.72 (thm_universal_class_is_class_universe): (V class-universe) *)
+  (* Theorem 3.74 (thm_universal_class_is_class_universe): (V class-universe) *)
   val proofUniversalClassIsClassUniverse : Expr =
     let
       val sixConjuncts =

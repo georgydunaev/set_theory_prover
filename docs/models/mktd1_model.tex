@@ -239,7 +239,6 @@ $\proofctor{IffFwd}$: $(\varphi\leftrightarrow\psi)\to(\varphi\to\psi)$, $\proof
 $(\varphi\leftrightarrow\psi)\to(\psi\to\varphi)$, $\proofctor{IffIntro}$:
 $(\varphi\to\psi)\to((\psi\to\varphi)\to(\varphi\leftrightarrow\psi))$, from which the library proves
 \indexentry{thm_iff_conjunction}, $(\varphi\leftrightarrow\psi)\leftrightarrow((\varphi\to\psi)\wedge(\psi\to\varphi))$
-(until 2026-12-10 the definition rule $\proofctor{IffDef}$, which stays in the kernel and no proof uses),
 and $\proofaxiom{0}$, the domain of classes is not empty.
 
 \subsection{Axioms of the base theory $\T$}\label{sec:axioms}
@@ -332,8 +331,7 @@ $\proofctor{IfDef}$ gives $(\mathsf{if}\ \varphi\ \mathsf{then}\ A\ \mathsf{else
 for object-level $\varphi,A,B$ and a fresh $x$; it is a definition and counts as core. The
 library derives the two laws from it by the proof above
 (\sourcefile{program/types/conditional_from_comprehension.ML}{types/conditional\_from\_comprehension.ML}), and every library proof uses these derived
-laws. The former axioms $\proofctor{IfTrueAx}$ and $\proofctor{IfFalseAx}$ stay in the kernel, used by
-no proof (kernel axioms are not deleted). The lemma is thus checked by the kernel; that
+laws. The lemma is thus checked by the kernel; that
 $\proofctor{IfDef}$, like every definition, adds nothing new is the general argument about
 definitions, Section~\ref{sec:conservativity}.
 
@@ -791,13 +789,13 @@ the quantifier ranges over; with the substitution lemma for the variable $y$ the
 conclusion for every value of the bound variable.
 \item Axioms of the table ($\proofctor{ComprAx}$, $\proofctor{LeftInSoundAx}$, $\proofctor{RightInSoundAx}$,
 $\proofctor{HeredityAx}$, $\proofctor{PowSetAx}$, $\proofctor{EpsIndAx}$, $\proofctor{SizeLimAx}$,
-$\proofctor{PairSetAx}$, $\proofctor{OmegaSetAx}$, $\proofctor{CardLessOrderAx}$, $\proofctor{VUniverseAx}$,
-$\proofctor{UnionSetAx}$, $\proofctor{TarskiAx}$, $\proofctor{EpsChoiceAx}$, $\proofctor{SigmaAx}$,
-$\proofctor{ZetaAx}$ and their class versions, $\proofctor{IfTrueAx}$, $\proofctor{IfFalseAx}$): valid
+$\proofctor{PairSetAx}$, $\proofctor{OmegaSetAx}$, $\proofctor{CardLessOrderAx}$,
+$\proofctor{TarskiAx}$, $\proofctor{EpsChoiceAx}$, $\proofctor{SigmaAx}$,
+$\proofctor{ZetaAx}$ and their class versions): valid
 because an admissible structure makes every axiom of Section~\ref{sec:axioms} true; for the
 structure of item 2 this is checked row by row there.
 $\proofctor{SigmaAx}$/$\proofctor{ZetaAx}$ are the substitution lemma read as equations.
-\item Definition rules $\proofctor{KernelDef}$, $\proofctor{IffDef}$, $\proofctor{BinderDef}$,
+\item Definition rules $\proofctor{KernelDef}$, $\proofctor{BinderDef}$,
 $\proofctor{IfDef}$: a defined symbol denotes, by the clause of its definition, exactly the value of
 its defining body, so the defining equation or equivalence is valid. The kernel checks that the
 body is object-level and closed apart from the parameters, which is what makes this clause
@@ -888,7 +886,7 @@ induction above, carried out in that theory. \qed
 definitions accepted by the store \code{KernelDefinitions} (\sourcefile{program/newchecker/06_definitions.ML}{newchecker/06\_definitions.ML}).
 The store accepts five forms:
 \begin{enumerate}[nosep]
-\item predicate symbols, $P(\bar x):\leftrightarrow\varphi(\bar x)$ (also rule $\proofctor{IffDef}$);
+\item predicate symbols, $P(\bar x):\leftrightarrow\varphi(\bar x)$;
 \item class symbols, $c(\bar x):=t(\bar x)$;
 \item membership class symbols, $z\in c(\bar x):\leftrightarrow \mathrm{Set}(z)\wedge\varphi(z,\bar x)$;
 \item binder symbols (rule $\proofctor{BinderDef}$: $!$, $\exists!$, $\iota$), whose definiens has a

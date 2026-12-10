@@ -320,76 +320,8 @@ fun sigma_model_def_entry_fm () : Truth.Expression =
   end;
 
 
-(* 3.41 thm_pi_predicate_model: [WHY] an object-level statement, proved in section 14
-   (thm_3_39_pi_predicate_model); not an unchecked postulate since 2026-11-28, so this is a plain formula.
-   Dependent Product (Pi-Type) Predicate & Section Model (Foundations ch. 130) *)
-fun pi_predicate_model_def_entry_fm () : Truth.Expression =
-  let
-    open GlobVar
-  in
-    (fn {name = _ : string, bound_vars, body} => body bound_vars) {
-      name = "thm_pi_predicate_model",
-      bound_vars = [LVariable_id vB, LVariable_id vf, LVariable_id vu, LVariable_id vx],
-      body = fn [LVariable_id gB, LVariable_id gf, LVariable_id gu, LVariable_id gx] =>
-        Fora (TyVariable_id (gB, TClass))
-        (
-        Fora (TyVariable_id (gf, TClass))
-        (
-        EInject (HP (TpImpl
-        (
-          EInject (HP (TpAnd
-          (
-            EInject (HPFamily (EVar gB))
-          ,
-            EInject (HP (TpAnd
-            (
-              EInject (HPFamily (EVar gf))
-            ,
-              EInject (HP (TpAnd
-              (
-                EInject (HPEq (
-                  EInject (CHDom (EVar gf))
-                ,
-                  EInject (CHDom (EVar gB))
-                ))
-              ,
-                Fora (TyVariable_id (gu, TClass))
-                (
-                  EInject (HP (TpImpl
-                  (
-                    EInject (HP (TpIn (EVar gu, EInject (CHDom (EVar gB)))))
-                  ,
-                    EInject (HP (TpIn
-                    (
-                      EInject (CHValOf (EVar gf, EVar gu))
-                    ,
-                      EInject (CHValOf (EVar gB, EVar gu))
-                    )))
-                  )))
-                )
-              )))
-            )))
-          )))
-        ,
-          Fora (TyVariable_id (gx, TClass))
-          (
-            EInject (HP (TpImpl
-            (
-              EInject (HP (TpIn (EVar gx, EInject (CHDom (EVar gB)))))
-            ,
-              EInject (HP (TpIn
-              (
-                EInject (CHValOf (EVar gf, EVar gx))
-              ,
-                EInject (CHValOf (EVar gB, EVar gx))
-              )))
-            )))
-          )
-        )))
-        ))
-       | _ => raise (excErr "thm_pi_predicate_model: bound_vars mismatch")
-    }
-  end;
+(* thm_pi_predicate_model removed 2026-12-10: superseded by thm_dependent_product_characterization
+   (f in Pi(B) <-> f function /\ Dom(f) = Dom(B) /\ FamIn(f, B, Dom(B))), proved in set_images.ML. *)
 
 
 fun lesseq_def_entry_fm () : Truth.Expression =
@@ -431,7 +363,7 @@ val singleton_def_entry_fm = singleton_def_fm;
 fun upair_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_upair_cert;
 
-(* 3.57 def_natural_number_models:
+(* 3.59 def_natural_number_models:
    forall (M:Class), NatModel(M) <-> ((emptyset in M) /\ forall (n:Class), ((n in M) -> (Succ(n) in M))) *)
 val def_natural_number_models_cert : KernelDefinitions.def_cert =
   let
@@ -460,44 +392,10 @@ val def_natural_number_models_cert : KernelDefinitions.def_cert =
 fun natural_number_models_def_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_natural_number_models_cert;
 
-(* 3.52 def_class_lists:
-   General definition of lists of classes (applicable to proper classes via mark(A,n)) *)
-val def_class_lists_cert : KernelDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    KernelDefinitions.new_class_definition {
-      name = "def_class_lists",
-      params = [LVariable_id vA, LVariable_id vn],
-      extra_bound = [LVariable_id vx, LVariable_id va],
-      lhs = fn [A, n] => EInject (HC (CpSymbol ("mark", false, [EInject (HLO (VClass A)), EInject (HLO (VClass n))])))
-             | _ => raise (excErr "def_class_lists: arity mismatch"),
-      rhs = fn [A, n] => (fn [LVariable_id x, LVariable_id a] =>
-        let
-          val c0 = EInject (CHEmptySet)
-          fun sng t = EInject (CHSingleton t)
-          fun up (t1, t2) = EInject (CHUPair (t1, t2))
-          val hdr = sng (up (c0, n))
-          val tagged_elem = up (sng (sng (sng (EVar a))), n)
-          val cofo =
-            Exis (TyVariable_id (a, TClass))
-              (EInject (HP (TpAnd (
-                EInject (HP (TpIn (EVar a, A))),
-                EInject (HPEq (EVar x, tagged_elem))
-              ))))
-          val body_set = EInject (HC (CpKappa (mkka x cofo)))
-        in
-          EInject (CHBinUnion (hdr, body_set))
-        end
-       | _ => raise (excErr "def_class_lists: extra_bound mismatch"))
-       | _ => raise (excErr "def_class_lists: params mismatch")
-    }
-  end;
-
 fun classlist_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_class_lists_cert;
 
-(* 3.53 def_kuratowski_pair:
+(* 3.51 def_kuratowski_pair:
    forall (a:Class) (b:Class), opairK(a, b) = {{a, a}, {a, b}} *)
 val def_kuratowski_pair_cert : KernelDefinitions.def_cert =
   let
@@ -543,7 +441,7 @@ fun ind_def_entry_fm () : Truth.Expression =
 fun omega_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_omega_cert;
 
-(* 3.67 def_is_cardinal:
+(* 3.69 def_is_cardinal:
    forall (C:Class), (C cardinal) <-> exists (K:Class), (|K| = C) *)
 val def_is_cardinal_cert : KernelDefinitions.def_cert =
   let
@@ -812,7 +710,7 @@ fun exis_uniq_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_exis_uniq_binder_cert;
 
 (* -------------------------------------------------------------------------- *)
-(* 4. 3.72 #thm_universal_class_is_class_universe:                                      *)
+(* 4. 3.74 #thm_universal_class_is_class_universe:                                      *)
 (*    Formula (V class-universe) and its formal kernel proof from the conservative  *)
 (*    definitions above and foundational NBG/MK axioms.                       *)
 (* -------------------------------------------------------------------------- *)
@@ -834,8 +732,7 @@ val (
   v_universe_lemma_5_tight,
   v_universe_lemma_6_pairful,
   v_universe_def_inst,
-  v_universe_thm,
-  v_universe_axm_backup
+  v_universe_thm
 ) =
   let
     open GlobVar
@@ -962,7 +859,7 @@ val (
     val pf_fora_AB = ForaR (Fm_EQuote fm_pf_AB) vA vA TClass pf_fora_B
     val th_6_pairful = def_to_intro (inst (lo_class eSets) (Thm.KernelDef def_pairful_class_cert [lvU, lvA, lvB])) pf_fora_AB
 
-    (* Combine the 6 conjuncts into Universe(V) via 3.71 def_class_universe *)
+    (* Combine the 6 conjuncts into Universe(V) via 3.73 def_class_universe *)
     val th_23 = AndR th_2_transitive th_3_hereditary
     val th_45 = AndR th_4_powerful th_5_tight
     val th_2345 = AndR th_23 th_45
@@ -978,8 +875,7 @@ val (
     val _ =
       if Thm.Stmt_Expression checked_thm = expected_stmt andalso
          Thm.Stmt_Expression slow_checked_thm = expected_stmt then ()
-      else raise Fail "Kernel proof check failed for 3.72 thm_universal_class_is_class_universe"
-    val th_axm_backup = VUniverseAx ()
+      else raise Fail "Kernel proof check failed for 3.74 thm_universal_class_is_class_universe"
     val _ = unmute ()
   in
     (fn () => th_in_v_to_set,
@@ -991,8 +887,7 @@ val (
      fn () => th_5_tight,
      fn () => th_6_pairful,
      fn () => th_univ_def_V,
-     fn () => th_v_univ,
-     fn () => th_axm_backup)
+     fn () => th_v_univ)
   end;
 
 fun v_universe_thm_proof () : Thm = v_universe_thm ();
@@ -1265,7 +1160,6 @@ val (
 (* -------------------------------------------------------------------------- *)
 (* 7. Closed Kernel-Checked Theorem Witnesses for the 18 Named Conservative   *)
 (*    Definition Rule Constructors in program/newchecker/07_theorems.ML       *)
-(*    ( Plus 11 Derived Structural Lemmas for V via MP with VUniverseAx () )  *)
 (* -------------------------------------------------------------------------- *)
 
 val (
@@ -1321,13 +1215,11 @@ val (
     val th_card_def = Thm.CardinalityDef (LVariable_id vK) (LVariable_id va)
     val th_clt_def = Thm.CardLessDef (LVariable_id vA) (LVariable_id vB)
     val th_iscard_def = Thm.IsCardinalDef (LVariable_id vC) (LVariable_id vK)
-    val th_dopair_def = Thm.DunaevOPairDef (LVariable_id vA) (LVariable_id vB)
+    val th_dopair_def = EqSubst.expanded_cached def_dunaev_opair_cert [LVariable_id vA, LVariable_id vB]
 
     (* 7b. Derive structural closure lemmas for V by instantiating universal
            Grothendieck Universe theorems at V and applying MP with the PROVED
-           theorem (V class-universe) = v_universe_thm_proof () (3.72 thm_universal_class_is_class_universe).
-           [WHY] #8080: these 11 lemmas used to rest on the backup axiom
-           Thm.VUniverseAx (); they must depend only on MK axioms. *)
+           theorem (V class-universe) = v_universe_thm_proof () (3.74 thm_universal_class_is_class_universe). *)
     val th_v_ax = v_universe_thm_proof ()
     val lo_V = EInject (HLO (VClass eSets))
     val th_v_omega = MP th_v_ax (inst lo_V (forall_u_universe_omega_in_thm ()))
@@ -1429,6 +1321,9 @@ val (
 val _ = EqSubst.register_abbreviation def_successor_cert;
 val _ = List.app EqSubst.expand_on_unfold [def_inductive_class_cert, def_natural_number_models_cert];
 
+fun set0_def_entry_fm () = KernelDefinitions.def_formula def_set0_cert;
+fun set1_def_entry_fm () = KernelDefinitions.def_formula def_set1_cert;
+fun set2_def_entry_fm () = KernelDefinitions.def_formula def_set2_cert;
 fun successor_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_successor_cert;
 
@@ -5074,51 +4969,10 @@ val def_domain_restriction_cert : KernelDefinitions.def_cert =
     }
   end;
 
-fun fmTransfiniteApprox (G_t: Class.Expression, g_t: Class.Expression) : Truth.Expression =
-  EInject (HP (TpSymbol (
-    "TransfiniteApprox",
-    false,
-    [EInject (HLO (VClass G_t)), EInject (HLO (VClass g_t))]
-  )));
-
-val def_transfinite_approx_cert : KernelDefinitions.def_cert =
-  let
-    open GlobVar
-    open ThmWithPrf
-  in
-    KernelDefinitions.new_pred_definition {
-      name = "def_transfinite_approximation",
-      params = [LVariable_id vG, LVariable_id vg],
-      extra_bound = [LVariable_id vB, LVariable_id vX],
-      lhs = fn [G_op, g_fn] => fmTransfiniteApprox (G_op, g_fn)
-             | _ => raise (excErr "def_transfinite_approximation: arity mismatch"),
-      rhs = fn [G_op, g_fn] => (fn [LVariable_id B, LVariable_id X] =>
-        let
-          val eB = EVar B
-          val eX = EVar X
-          val eDomg = EInject (CHDom g_fn)
-          val fm_g_func = EInject (HPFunc g_fn)
-          val fm_dom_ord = In eDomg (EInject (CHOn))
-          val fm_step_eq =
-            Fora (TyVariable_id (B, TClass))
-              (Fora (TyVariable_id (X, TClass))
-                (Impl
-                  (And (In eB eDomg) (Eq eX (eRestrict (g_fn, eB))))
-                  (Eq (EInject (CHValOf (g_fn, eB)))
-                      (EInject (CHValOf (G_op, eX))))))
-        in
-          And fm_g_func (And fm_dom_ord fm_step_eq)
-        end
-       | _ => raise (excErr "def_transfinite_approximation: extra_bound mismatch"))
-       | _ => raise (excErr "def_transfinite_approximation: params mismatch")
-    }
-  end;
-
 (* [WHY] Operator 2026-12-10: the recursion law "F(B) = G(Restrict(F, B)) for every B in A"
-   was written out twice in each of 3.103 thm_transfinite_recursion_uniqueness, 3.134 thm_recursion_graph_unique and lem_recursion_values_unique. It is
-   defined once here and those statements use it (one change in one place, AGENTS.md
-   principle 7). The law is stated with a variable X = Restrict(F, B), as in
-   def_transfinite_approximation, so that unfolding gives exactly the former hypotheses. *)
+   is defined once here before def_transfinite_approximation so TransfiniteApprox(G, g),
+   RecSolution(G, F), thm_transfinite_recursion_uniqueness and lem_recursion_values_unique
+   all share it (one change in one place, AGENTS.md principle 7). *)
 fun fmRecursionLaw (F_t: Class.Expression, G_t: Class.Expression, A_t: Class.Expression) : Truth.Expression =
   EInject (HP (TpSymbol (
     "RecursionLaw",
@@ -5154,11 +5008,42 @@ val def_recursion_law_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* [WHY] Operator 2026-12-10: "f and g agree on A", forall x. x in A -> f(x) = g(x), was written
-   out in family extensionality (lem_family_ext), 3.120 thm_dependent_product_lambda,
-   3.121 thm_dependent_product_extensionality and thm_operation_lambda. It is defined once here.
-   The bound variable is x, as in those statements, so that EqSubst.restate relates the
-   two forms without renaming. *)
+val _ = EqSubst.register_abbreviation def_recursion_law_cert;
+
+fun fmTransfiniteApprox (G_t: Class.Expression, g_t: Class.Expression) : Truth.Expression =
+  EInject (HP (TpSymbol (
+    "TransfiniteApprox",
+    false,
+    [EInject (HLO (VClass G_t)), EInject (HLO (VClass g_t))]
+  )));
+
+val def_transfinite_approx_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+    open ThmWithPrf
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_transfinite_approximation",
+      params = [LVariable_id vG, LVariable_id vg],
+      extra_bound = [],
+      lhs = fn [G_op, g_fn] => fmTransfiniteApprox (G_op, g_fn)
+             | _ => raise (excErr "def_transfinite_approximation: arity mismatch"),
+      rhs = fn [G_op, g_fn] => (fn [] =>
+        let
+          val eDomg = EInject (CHDom g_fn)
+        in
+          And (EInject (HPFunc g_fn))
+              (And (In eDomg (EInject CHOn)) (fmRecursionLaw (g_fn, G_op, eDomg)))
+        end
+       | _ => raise (excErr "def_transfinite_approximation: extra_bound mismatch"))
+       | _ => raise (excErr "def_transfinite_approximation: params mismatch")
+    }
+  end;
+
+val _ = EqSubst.expand_on_unfold def_transfinite_approx_cert;
+
+(* [WHY] Operator 2026-12-10: "f and g agree on A", forall x. x in A -> f(x) = g(x), and
+   "f is fibrewise in B on A", forall x. x in A -> f(x) in B(x), are defined once here. *)
 fun fmFamEq (f_t: Class.Expression, g_t: Class.Expression, A_t: Class.Expression) : Truth.Expression =
   EInject (HP (TpSymbol (
     "FamEq",
@@ -5188,8 +5073,164 @@ val def_family_equality_cert : KernelDefinitions.def_cert =
 fun family_equality_def_entry_fm () : Truth.Expression =
   KernelDefinitions.def_formula def_family_equality_cert;
 
+fun fold_fam_eq (fm: Truth.Expression) : Truth.Expression option =
+  case fm of
+      EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v, ty), body))))) =>
+        (case body of
+             EInject (HP (TpImpl (EInject (HP (TpIn (EVar v1, A))), eq_fm))) =>
+               (case eqParts eq_fm of
+                    SOME (EInject (HC (CpSymbol ("ValOf", _, [EInject (HLO (VClass f)), EInject (HLO (VClass (EVar v2)))]))),
+                          EInject (HC (CpSymbol ("ValOf", _, [EInject (HLO (VClass g)), EInject (HLO (VClass (EVar v3)))])))) =>
+                      let
+                        val bad = ref false
+                        fun look w = (if w = v then bad := true else (); w)
+                        val _ = List.app (fn t => ignore (EqSubst.map_classes_class
+                                  (fn EVar w => (ignore (look w); NONE) | _ => NONE) t)) [f, g, A]
+                      in
+                        if ty = TClass andalso v1 = v andalso v2 = v andalso v3 = v andalso not (!bad)
+                        then SOME (fmFamEq (f, g, A)) else NONE
+                      end
+                  | _ => NONE)
+           | _ => NONE)
+    | _ => NONE;
+
+fun fmFamIn (f_t: Class.Expression, B_t: Class.Expression, A_t: Class.Expression) : Truth.Expression =
+  EInject (HP (TpSymbol (
+    "FamIn",
+    false,
+    [EInject (HLO (VClass f_t)), EInject (HLO (VClass B_t)), EInject (HLO (VClass A_t))]
+  )));
+
+val def_family_membership_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_family_membership",
+      params = [LVariable_id vf, LVariable_id vB, LVariable_id vA],
+      extra_bound = [LVariable_id vx],
+      lhs = fn [f, B, A] => fmFamIn (f, B, A)
+             | _ => raise (excErr "def_family_membership: arity mismatch"),
+      rhs = fn [f, B, A] => (fn [LVariable_id x] =>
+          Fora (TyVariable_id (x, TClass))
+            (Impl (In (EVar x) A)
+                  (In (EInject (CHValOf (f, EVar x))) (EInject (CHValOf (B, EVar x)))))
+       | _ => raise (excErr "def_family_membership: extra_bound mismatch"))
+       | _ => raise (excErr "def_family_membership: params mismatch")
+    }
+  end;
+
+fun family_membership_def_entry_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_family_membership_cert;
+
+fun fold_fam_in (fm: Truth.Expression) : Truth.Expression option =
+  case fm of
+      EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v, ty), body))))) =>
+        (case body of
+             EInject (HP (TpImpl (EInject (HP (TpIn (EVar v1, A))),
+                                  EInject (HP (TpIn (EInject (HC (CpSymbol ("ValOf", _, [EInject (HLO (VClass f)), EInject (HLO (VClass (EVar v2)))]))),
+                                                     EInject (HC (CpSymbol ("ValOf", _, [EInject (HLO (VClass B)), EInject (HLO (VClass (EVar v3)))]))))))))) =>
+               let
+                 val bad = ref false
+                 fun look w = (if w = v then bad := true else (); w)
+                 val _ = List.app (fn t => ignore (EqSubst.map_classes_class
+                           (fn EVar w => (ignore (look w); NONE) | _ => NONE) t)) [f, B, A]
+               in
+                 if ty = TClass andalso v1 = v andalso v2 = v andalso v3 = v andalso not (!bad)
+                 then SOME (fmFamIn (f, B, A)) else NONE
+               end
+           | _ => NONE)
+    | _ => NONE;
+
+(* [WHY] Operator 2026-12-10: GraphAgree(g, h) <-> forall z. g(pr1(z)) = h(pr1(z)) -> (z in g <-> z in h),
+   repeated in thm_transfinite_approx_coherence, thm_transfinite_recursion_uniqueness and
+   thm_class_function_agreement. *)
+fun fmGraphAgree (g_t: Class.Expression, h_t: Class.Expression) : Truth.Expression =
+  EInject (HP (TpSymbol (
+    "GraphAgree",
+    false,
+    [EInject (HLO (VClass g_t)), EInject (HLO (VClass h_t))]
+  )));
+
+val def_graph_agreement_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_graph_agreement",
+      params = [LVariable_id vg, LVariable_id vh],
+      extra_bound = [LVariable_id vz],
+      lhs = fn [g, h] => fmGraphAgree (g, h)
+             | _ => raise (excErr "def_graph_agreement: arity mismatch"),
+      rhs = fn [g, h] => (fn [LVariable_id z] =>
+          Fora (TyVariable_id (z, TClass))
+            (Impl (Eq (EInject (CHValOf (g, ePr1 (EVar z))))
+                      (EInject (CHValOf (h, ePr1 (EVar z)))))
+                  (EInject (HP (TpIff (In (EVar z) g, In (EVar z) h)))))
+       | _ => raise (excErr "def_graph_agreement: extra_bound mismatch"))
+       | _ => raise (excErr "def_graph_agreement: params mismatch")
+    }
+  end;
+
+fun graph_agreement_def_entry_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_graph_agreement_cert;
+
+fun fold_graph_agree (fm: Truth.Expression) : Truth.Expression option =
+  case fm of
+      EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (v, ty),
+        EInject (HP (TpImpl (eq_fm,
+          EInject (HP (TpIff (EInject (HP (TpIn (EVar v1, g))),
+                              EInject (HP (TpIn (EVar v2, h)))))))))))))) =>
+        (case eqParts eq_fm of
+             SOME (EInject (HC (CpSymbol ("ValOf", _, [EInject (HLO (VClass g')),
+                     EInject (HLO (VClass (EInject (HC (CpSymbol ("pr1", _, [EInject (HLO (VClass (EVar v3)))]))))))]))),
+                   EInject (HC (CpSymbol ("ValOf", _, [EInject (HLO (VClass h')),
+                     EInject (HLO (VClass (EInject (HC (CpSymbol ("pr1", _, [EInject (HLO (VClass (EVar v4)))]))))))])))) =>
+               let
+                 val bad = ref false
+                 fun look w = (if w = v then bad := true else (); w)
+                 val _ = List.app (fn t => ignore (EqSubst.map_classes_class
+                           (fn EVar w => (ignore (look w); NONE) | _ => NONE) t)) [g, h]
+               in
+                 if ty = TClass andalso g = g' andalso h = h'
+                    andalso v1 = v andalso v2 = v andalso v3 = v andalso v4 = v andalso not (!bad)
+                 then SOME (fmGraphAgree (g, h)) else NONE
+               end
+           | _ => NONE)
+    | _ => NONE;
+
+(* [WHY] Operator 2026-12-10: RecSolution(G, F) <-> ((F class-function /\ Dom(F) = On) /\ RecursionLaw(F, G, On)),
+   the class-level global solution predicate on On paired with ApproxOn(G, f, A) on set ordinals. *)
+fun fmRecSolution (G_t: Class.Expression, F_t: Class.Expression) : Truth.Expression =
+  EInject (HP (TpSymbol (
+    "RecSolution",
+    false,
+    [EInject (HLO (VClass G_t)), EInject (HLO (VClass F_t))]
+  )));
+
+val def_recursion_solution_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_pred_definition {
+      name = "def_recursion_solution",
+      params = [LVariable_id vG, LVariable_id vF],
+      extra_bound = [],
+      lhs = fn [G, F] => fmRecSolution (G, F)
+             | _ => raise (excErr "def_recursion_solution: arity mismatch"),
+      rhs = fn [G, F] => (fn [] =>
+          And (And (EInject (HPClassFunc F)) (Eq (EInject (CHDom F)) (EInject CHOn)))
+              (fmRecursionLaw (F, G, EInject CHOn))
+       | _ => raise (excErr "def_recursion_solution: extra_bound mismatch"))
+       | _ => raise (excErr "def_recursion_solution: params mismatch")
+    }
+  end;
+
+fun recursion_solution_def_entry_fm () : Truth.Expression =
+  KernelDefinitions.def_formula def_recursion_solution_cert;
+
 (* [WHY] Operator 2026-12-10: "TransfiniteApprox(G, f) /\ Dom(f) = A" was written out three times
-   in 3.150 thm_limit_recursion_approximation and twice in lem_recursion_approximation_glue (and once in 3.151 thm_ordinal_recursion_approximation). ApproxOn(G, f, A)
+   in 3.157 thm_limit_recursion_approximation and twice in lem_recursion_approximation_glue (and once in 3.158 thm_ordinal_recursion_approximation). ApproxOn(G, f, A)
    reads "f is a G-approximation with domain A"; types/limit_recursion_approximation.ML builds
    its stages with it. *)
 fun fmApproxOn (G_t: Class.Expression, f_t: Class.Expression, A_t: Class.Expression) : Truth.Expression =
@@ -5385,7 +5426,7 @@ val (
     (* 0. Definition theorems *)
     val th_def_restr = Thm.KernelDef def_domain_restriction_cert [lvF, lvA, lvz]
     val th_def_restr_XY = Thm.KernelDef def_domain_restriction_cert [lvX, lvY, lvz]
-    val th_def_approx = Thm.KernelDef def_transfinite_approx_cert [lvG, lvg, lvB, lvX]
+    val th_def_approx = EqSubst.expanded_cached def_transfinite_approx_cert [lvG, lvg]
     val th_def_trec = Thm.KernelDef def_transfinite_rec_graph_cert [lvG, lvg]
     val th_def_vn_g = Thm.KernelDef def_von_neumann_step_g_cert [lvf, lvY, lvB]
 
@@ -6713,11 +6754,11 @@ val (
      th_von_neumann_step_g_empty,
      th_vn_hierarchy_combined)
   end;
-val thm_transfinite_approx_coherence = Thm.name_theorem "thm_transfinite_approx_coherence" thm_transfinite_approx_coherence;  (* #8220: cited by name *)
+val thm_transfinite_approx_coherence =
+  Thm.name_theorem "thm_transfinite_approx_coherence"
+    (EqSubst.fold_with fold_graph_agree thm_transfinite_approx_coherence);  (* #8220: cited by name *)
 val thm_transfinite_recursion_equation = Thm.name_theorem "thm_transfinite_recursion_equation" thm_transfinite_recursion_equation;  (* #8220: cited by name *)
-(* [WHY] Operator 2026-12-10: 3.103 thm_transfinite_recursion_uniqueness is stated with RecursionLaw(F, G, On) and RecursionLaw(H, G, On)
-   (def_recursion_law) instead of the two written-out laws. The proof above is unchanged; here
-   the two laws are unfolded from the new hypothesis and the proof is applied. *)
+(* [WHY] Operator 2026-12-10: stated with RecursionLaw (def_recursion_law) and GraphAgree (def_graph_agreement). *)
 val thm_transfinite_recursion_uniqueness =
   let
     open GlobVar
@@ -6735,10 +6776,14 @@ val thm_transfinite_recursion_uniqueness =
     val lawH = fwd (unf def_recursion_law_cert [H, G, on]) (and_elim2_I laws)
     val result = use old (andI (andI lawF lawH) (and_elim2_I (hyp gl hypNew)))
   in
-    allI vG (allI vF (allI vH (allI vA (impI result))))
+    EqSubst.fold_with fold_graph_agree
+      (allI vG (allI vF (allI vH (allI vA (impI result)))))
   end;
 val thm_transfinite_recursion_uniqueness = Thm.name_theorem "thm_transfinite_recursion_uniqueness" thm_transfinite_recursion_uniqueness;  (* #8220: cited by name *)
-val thm_von_neumann_hierarchy_by_recursion = Thm.name_theorem "thm_von_neumann_hierarchy_by_transfinite_recursion" thm_von_neumann_hierarchy_by_recursion;  (* #8220: cited by name *)
+(* [WHY] Operator 2026-12-10: forall B in A. f(B) = V(B) stated with FamEq(f, V, A) *)
+val thm_von_neumann_hierarchy_by_recursion =
+  Thm.name_theorem "thm_von_neumann_hierarchy_by_transfinite_recursion"
+    (EqSubst.fold_with fold_fam_eq thm_von_neumann_hierarchy_by_recursion);  (* #8220: cited by name *)
 
 val all_transfinite_recursion_theorems : (string * Thm) list = [
   ("def_domain_restriction_instance", def_domain_restriction_instance),
@@ -7169,20 +7214,18 @@ val reduced_var_subst_laws_thm_entry_fm : unit -> Truth.Expression =
 (*                                                                            *)
 (* Eliminates placeholder AST annotations in the manual by deriving genuine   *)
 (* machine-checked Thm witnesses in MKTD1-system for:                         *)
-(*   - 3.41 thm_pi_predicate_model (thm_3_39_pi_predicate_model)                 *)
-(*   - 3.61 thm_universal_class_inductive (thm_3_58_v_inductive : Ind(V))        *)
-(*   - 3.62 thm_omega_inductive (thm_3_59_omega_inductive : Ind(omega))         *)
-(*   - 3.63 thm_ordinals_inductive (thm_3_60_on_inductive : Ind(On))            *)
-(*   - 3.64 thm_omega_transitive (thm_3_61_omega_transitive : Tr(omega))        *)
-(*   - 3.65 thm_omega_ordinal (thm_3_62_omega_ordinal : Ord(omega))             *)
-(*   - 3.66 thm_omega_in_ordinals (thm_3_63_omega_in_on : omega in On)           *)
-(*   - 3.74 thm_transitive_class_induction (thm_3_71_transitive_class_induction) *)
+(*   - 3.63 thm_universal_class_inductive (thm_3_58_v_inductive : Ind(V))        *)
+(*   - 3.64 thm_omega_inductive (thm_3_59_omega_inductive : Ind(omega))         *)
+(*   - 3.65 thm_ordinals_inductive (thm_3_60_on_inductive : Ind(On))            *)
+(*   - 3.66 thm_omega_transitive (thm_3_61_omega_transitive : Tr(omega))        *)
+(*   - 3.67 thm_omega_ordinal (thm_3_62_omega_ordinal : Ord(omega))             *)
+(*   - 3.68 thm_omega_in_ordinals (thm_3_63_omega_in_on : omega in On)           *)
+(*   - 3.76 thm_transitive_class_induction (thm_3_71_transitive_class_induction) *)
 (* ========================================================================== *)
 
 val (
   thm_3_11_intensionality,
   thm_3_37_family_eval_when_defined,
-  thm_3_39_pi_predicate_model,
   thm_3_58_v_inductive,
   thm_3_59_omega_inductive,
   thm_3_60_on_inductive,
@@ -7299,33 +7342,7 @@ val (
         (close_forall_direct vY (ImplR (ImplR th_int_X_eq_Y)))
 
     (* ---------------------------------------------------------------------- *)
-    (* 1. 3.41 thm_pi_predicate_model:                                           *)
-    (*    forall B f,                                                         *)
-    (*      ((B family) /\ ((f family) /\                                     *)
-    (*       ((Dom(f) = Dom(B)) /\                                            *)
-    (*        forall u, ((u in Dom(B)) -> (f(u) in B(u)))))) ->               *)
-    (*      forall x, ((x in Dom(B)) -> (f(x) in B(x)))                       *)
-    (* ---------------------------------------------------------------------- *)
-    val eDomB = EInject (CHDom ctB)
-    val eDomf = EInject (CHDom ctf)
-    val fm_u_sec =
-      Impl (In ctu eDomB)
-           (In (EInject (CHValOf (ctf, ctu)))
-               (EInject (CHValOf (ctB, ctu))))
-    val fm_all_u_sec = Fora (TyVariable_id (vu, TClass)) fm_u_sec
-    val fm_pi_hyp =
-      And (EInject (HPFamily ctB))
-          (And (EInject (HPFamily ctf))
-               (And (Eq eDomf eDomB) fm_all_u_sec))
-    val th_pi_id = Ident Fau fm_pi_hyp
-    val th_pi_all_u = and_elim2_I (and_elim2_I (and_elim2_I th_pi_id))
-    val th_pi_at_x = inst (lo_class ctx) th_pi_all_u
-    val th_pi_fa_x = close_forall_direct vx th_pi_at_x
-    val th_3_39_pi_model =
-      close_forall_direct vB (close_forall vf th_pi_fa_x)
-
-    (* ---------------------------------------------------------------------- *)
-    (* 2. 3.62 thm_omega_inductive: Ind(omega)                                  *)
+    (* 2. 3.64 thm_omega_inductive: Ind(omega)                                  *)
     (*    and leastness lemma: forall Q, Ind(Q) -> (omega c= Q)               *)
     (* ---------------------------------------------------------------------- *)
     val th_ind_def = EqSubst.expanded_cached def_inductive_class_cert [lvX, lva]
@@ -7376,9 +7393,9 @@ val (
         (close_forall vx th_xoQ_x_in_Q)
 
     (* ---------------------------------------------------------------------- *)
-    (* 3. 3.64 thm_omega_transitive (Tr(omega)),                                *)
-    (*    3.65 thm_omega_ordinal (Ord(omega)), and                              *)
-    (*    3.66 thm_omega_in_ordinals (omega in On)                               *)
+    (* 3. 3.66 thm_omega_transitive (Tr(omega)),                                *)
+    (*    3.67 thm_omega_ordinal (Ord(omega)), and                              *)
+    (*    3.68 thm_omega_in_ordinals (omega in On)                               *)
     (*    Proved by Peano induction on                                        *)
     (*      T3 = { u : Class | (u in omega) /\ ((u c= omega) /\ Ord(u)) }     *)
     (*    which simultaneously establishes a c= omega and Ord(a) for all      *)
@@ -7505,7 +7522,7 @@ val (
         (inst (lo_class eOmega) (Thm.TransDef lvA lva))
         (close_forall va th_a_omega_sub_omega)
 
-    (* 3.65 thm_omega_ordinal: Ord(omega)
+    (* 3.67 thm_omega_ordinal: Ord(omega)
        Every a in omega is in T3, hence Ord(a), hence Tr(a)! *)
     val th_a_omega_tr =
       and_elim1_I
@@ -7515,13 +7532,13 @@ val (
         (inst (lo_class eOmega) (Thm.OrdDef lvA lva))
         (AndR th_3_61_omega_tr (close_forall va th_a_omega_tr))
 
-    (* 3.66 thm_omega_in_ordinals: omega in On *)
+    (* 3.68 thm_omega_in_ordinals: omega in On *)
     val th_3_63_omega_in_on =
       MP (AndR (OmegaSetAx ()) th_3_62_omega_ord)
          (inst (lo_class eOmega) thm_set_ord_to_in_on)
 
     (* ---------------------------------------------------------------------- *)
-    (* 4. 3.63 thm_ordinals_inductive: Ind(On)                                  *)
+    (* 4. 3.65 thm_ordinals_inductive: Ind(On)                                  *)
     (*    Proved without Union-Set Axiom via a u {a} c= Pow(a) for Tr(a),     *)
     (*    PowSetAx(a), and HeredityAx!                                        *)
     (* ---------------------------------------------------------------------- *)
@@ -7600,7 +7617,7 @@ val (
         (AndR th_emp_in_On (close_forall va th_aOn_succ_in_On))
 
     (* ---------------------------------------------------------------------- *)
-    (* 5. 3.70 thm_universal_class_not_cardinal: ~(V cardinal)                    *)
+    (* 5. 3.72 thm_universal_class_not_cardinal: ~(V cardinal)                    *)
     (*    Proved from first principles via c1 = {0}, c2 = {{0}}:              *)
     (*    c2 in V, ~Tr(c2), hence ~(c2 in On), whereas |K| c= On for all K.   *)
     (* ---------------------------------------------------------------------- *)
@@ -7728,7 +7745,7 @@ val (
     val th_3_67_v_not_card = NegR th_Vc_bot
 
     (* ---------------------------------------------------------------------- *)
-    (* 6. 3.74 thm_transitive_class_induction:                                   *)
+    (* 6. 3.76 thm_transitive_class_induction:                                   *)
     (*    forall K A, ((Tr(K) /\ ((K n Pow(A)) c= A)) -> (K c= A))            *)
     (*    Proved via EpsIndAx on W = { x : Class | (x in K) -> (x in A) }!    *)
     (* ---------------------------------------------------------------------- *)
@@ -7925,9 +7942,9 @@ val (
       def_to_intro (inst (lo_class eSets) (Thm.ProperClassDef lvK)) (NegR th_V_bot)
 
     (* ---------------------------------------------------------------------- *)
-    (* 8. 3.61 thm_universal_class_inductive: Ind(V)                             *)
+    (* 8. 3.63 thm_universal_class_inductive: Ind(V)                             *)
     (*    0 in V; for a in V: V is pairful (v_universe_lemma_6_pairful) and   *)
-    (*    closed under unions (3.106 thm_union, thm_union_set_from_tarski), so a u {a} in V *)
+    (*    closed under unions (3.110 thm_union, thm_union_set_from_tarski), so a u {a} in V *)
     (*    by thm_step1b_succ_in_u. Folded with def_inductive_class.             *)
     (* ---------------------------------------------------------------------- *)
     val th_3_58_v_ind =
@@ -8009,14 +8026,14 @@ val (
         close_forall_direct vF (close_forall vx th_eq)
       end
 
-    (* 10. 3.67 def_is_cardinal, 3.69 thm_ordinals_cardinal (3.68 thm_omega_cardinal is proved in
+    (* 10. 3.69 def_is_cardinal, 3.71 thm_ordinals_cardinal (3.70 thm_omega_cardinal is proved in
            types/omega_cardinal.ML, loaded after this file) *)
     val th_3_64_iscard = is_cardinal_def_thm ()
     val th_3_66_on_card =
       let
-        (* Prove |V| = On from 3.43 def_cardinality, 3.44 def_card_less,
-           3.45 axm_size_limitation, CardLessOrderAx, and 3.20 def_unary_intersection,
-           then conclude (On cardinal) via ExisR (witness K := V) and 3.67 def_is_cardinal! *)
+        (* Prove |V| = On from 3.42 def_cardinality, 3.43 def_card_less,
+           3.44 axm_size_limitation, CardLessOrderAx, and 3.20 def_unary_intersection,
+           then conclude (On cardinal) via ExisR (witness K := V) and 3.69 def_is_cardinal! *)
         val eCardV = EInject (CHCard eSets)
         val th_card_def_V = inst (lo_class eSets) (Thm.CardinalityDef lvK lva)
         val fm_SV_body =
@@ -8109,13 +8126,13 @@ val (
         val _ =
           if Thm.Stmt_Expression th_on_card_exact =
              EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (on_card_thm_entry_fm ())))) then ()
-          else raise Fail "Statement-exactness check failed for 3.69 thm_ordinals_cardinal"
+          else raise Fail "Statement-exactness check failed for 3.71 thm_ordinals_cardinal"
       in
         th_on_card_exact
       end
 
     (* ---------------------------------------------------------------------- *)
-    (* 11. 3.80 thm_dunaev_first_projection, 3.81 thm_dunaev_second_projection,     *)
+    (* 11. 3.82 thm_dunaev_first_projection, 3.83 thm_dunaev_second_projection,     *)
     (*     Dunaev Ordered Pair Injectivity, and 3.40 thm_sigma_model            *)
     (*     Proved from first principles via 3-fold singleton tag separation   *)
     (*     (0 != 1, 0 != 2, 1 != 2, {{{a}}} != 0, 1, 2, and singleton/pair    *)
@@ -8609,7 +8626,7 @@ val (
         close_forall_direct vu (close_forall_direct vy (ImplR (ImplR th_bot)))
       end
 
-    (* Unfold (A, B) = mark(A, 1) u mark(B, 2) and derive 3.80 thm_dunaev_first_projection and 3.81 thm_dunaev_second_projection *)
+    (* Unfold (A, B) = mark(A, 1) u mark(B, 2) and derive 3.82 thm_dunaev_first_projection and 3.83 thm_dunaev_second_projection *)
     val e_hdr1 = sng_c (up_c (eEmptySet, e_c1))
     val e_hdr2 = sng_c (up_c (eEmptySet, e_tag2))
     val b_body_A1 =
@@ -8865,7 +8882,7 @@ val (
         close_forall vu th_u_in_B
       end
 
-    (* Assemble 3.80 thm_dunaev_first_projection:
+    (* Assemble 3.82 thm_dunaev_first_projection:
        forall A B, ({ a : Class | {{{{a}}}, 1} in (A, B) } = A) *)
     val b_pr1_body = (ClassBound va (In (tag1_c cta) e_pairAB))
     val e_pr1_pair = EInject (HC (CpKappa (b_pr1_body)))
@@ -8901,7 +8918,7 @@ val (
         close_forall_direct vA (close_forall_direct vB th_eq)
       end
 
-    (* Assemble 3.81 thm_dunaev_second_projection:
+    (* Assemble 3.83 thm_dunaev_second_projection:
        forall A B, ({ b : Class | {{{{b}}}, 2} in (A, B) } = B) *)
     val b_pr2_body = (ClassBound vb (In (tag2_c ctb) e_pairAB))
     val e_pr2_pair = EInject (HC (CpKappa (b_pr2_body)))
@@ -8937,18 +8954,18 @@ val (
         close_forall_direct vA (close_forall_direct vB th_eq)
       end
 
-    (* Verify statement-exactness of 3.80 thm_dunaev_first_projection and 3.81 thm_dunaev_second_projection at load time *)
+    (* Verify statement-exactness of 3.82 thm_dunaev_first_projection and 3.83 thm_dunaev_second_projection at load time *)
     val _ =
       let
-        val exp_3_77 = EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (dunaev_pr1_def_entry_fm ()))))
-        val exp_3_78 = EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (dunaev_pr2_def_entry_fm ()))))
+        val exp_3_77 = EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (dunaev_pr1_expanded_fm ()))))
+        val exp_3_78 = EInject (HA (ApStmt (Fau, ectx, Fm_EQuote (dunaev_pr2_expanded_fm ()))))
       in
         if Thm.Stmt_Expression th_3_77_pr1 = exp_3_77 andalso
            Thm.Stmt_Expression th_3_78_pr2 = exp_3_78 then ()
-        else raise Fail "Statement-exactness check failed for 3.80 thm_dunaev_first_projection or 3.81 thm_dunaev_second_projection"
+        else raise Fail "Statement-exactness check failed for 3.82 thm_dunaev_first_projection or 3.83 thm_dunaev_second_projection"
       end
 
-    (* Derive Dunaev Ordered Pair Injectivity from 3.80 thm_dunaev_first_projection and 3.81 thm_dunaev_second_projection:
+    (* Derive Dunaev Ordered Pair Injectivity from 3.82 thm_dunaev_first_projection and 3.83 thm_dunaev_second_projection:
        forall A B C D, (((A, B) = (C, D)) -> ((A = C) /\ (B = D))) *)
     val th_eq_trans_PQR =
       close_forall_direct vP
@@ -9069,7 +9086,6 @@ val (
   in
     (th_3_11_intensionality,
      th_3_37_fam_eval,
-     th_3_39_pi_model,
      th_3_58_v_ind,
      th_3_59_omega_ind,
      th_3_60_on_ind,
@@ -9087,8 +9103,14 @@ val (
      th_On_proper,
      th_V_proper)
   end;
-val thm_3_77_dunaev_pr1_sub = Thm.name_theorem "thm_dunaev_first_projection" thm_3_77_dunaev_pr1_sub;  (* #8220: cited by name *)
-val thm_3_78_dunaev_pr2_sub = Thm.name_theorem "thm_dunaev_second_projection" thm_3_78_dunaev_pr2_sub;  (* #8220: cited by name *)
+(* [WHY] Operator 2026-12-10: the projection theorems are stated with the tags set1 and set2;
+   thm_3_77/78 keep the spelled-out tags that the unfolded projections use (type_former_models). *)
+val thm_dunaev_first_projection =
+  Thm.name_theorem "thm_dunaev_first_projection" (EqSubst.fold_terms numeral_tags thm_3_77_dunaev_pr1_sub);
+val thm_dunaev_second_projection =
+  Thm.name_theorem "thm_dunaev_second_projection" (EqSubst.fold_terms numeral_tags thm_3_78_dunaev_pr2_sub);
+fun dunaev_pr1_def_entry_fm () = thm_to_entry_fm thm_dunaev_first_projection ();
+fun dunaev_pr2_def_entry_fm () = thm_to_entry_fm thm_dunaev_second_projection ();
 val thm_3_37_family_eval_when_defined = Thm.name_theorem "thm_family_evaluation" thm_3_37_family_eval_when_defined;  (* #8220: cited by name *)
 val thm_3_11_intensionality = Thm.name_theorem "thm_intensionality" thm_3_11_intensionality;  (* #8220: cited by name *)
 val thm_3_63_omega_in_on = Thm.name_theorem "thm_omega_in_ordinals" thm_3_63_omega_in_on;  (* #8220: cited by name *)
@@ -9097,7 +9119,6 @@ val thm_3_62_omega_ordinal = Thm.name_theorem "thm_omega_ordinal" thm_3_62_omega
 val thm_3_61_omega_transitive = Thm.name_theorem "thm_omega_transitive" thm_3_61_omega_transitive;  (* #8220: cited by name *)
 val thm_3_66_on_card_sub_on = Thm.name_theorem "thm_ordinals_cardinal" thm_3_66_on_card_sub_on;  (* #8220: cited by name *)
 val thm_3_60_on_inductive = Thm.name_theorem "thm_ordinals_inductive" thm_3_60_on_inductive;  (* #8220: cited by name *)
-val thm_3_39_pi_predicate_model = Thm.name_theorem "thm_pi_predicate_model" thm_3_39_pi_predicate_model;  (* #8220: cited by name *)
 val thm_3_71_transitive_class_induction = Thm.name_theorem "thm_transitive_class_induction" thm_3_71_transitive_class_induction;  (* #8220: cited by name *)
 val thm_3_58_v_inductive = Thm.name_theorem "thm_universal_class_inductive" thm_3_58_v_inductive;  (* #8220: cited by name *)
 val thm_3_67_v_not_cardinal = Thm.name_theorem "thm_universal_class_not_cardinal" thm_3_67_v_not_cardinal;  (* #8220: cited by name *)
@@ -9107,7 +9128,6 @@ val _ =
     (fn th => verify_meta_or_incompleteness_opt_prf (SOME th))
     [thm_3_11_intensionality,
      thm_3_37_family_eval_when_defined,
-     thm_3_39_pi_predicate_model,
      thm_3_58_v_inductive,
      thm_3_59_omega_inductive,
      thm_3_60_on_inductive,

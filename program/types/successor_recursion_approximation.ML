@@ -63,7 +63,7 @@ local
         val equal = andE2 (fwd (elem def_singleton_cert [A] b) (hyp gr right))
     in orE either (use (allE trans [b]) (hyp (left :: gl) left)) (eq_sub1 equal) end
 
-  val agreement = use (use (allE (EqSubst.freshen thm_class_function_agreement)
+  val agreement = use (use (allE (EqSubst.freshen lem_class_function_agreement)
                                [h,g]) hCF) (lift context oldCF)
   fun restriction sub =
     let val (b,_) = dest_sub (concl sub)
@@ -156,9 +156,36 @@ local
     let val info = hyp (row :: gs) row
         val st = bwd (unf def_approximation_on_cert [G, EVar wv, S]) (andI (andE1 info) (andE1 (andE2 info)))
     in exI target (EVar wv) (andI st (andE2 (andE2 info))) end)
-in
-  val thm_successor_recursion_approximation = DefGen.verify "thm_successor_recursion_approximation"
+  val lem = DefGen.verify "lem_successor_recursion_approximation"
     (allI vG (allI vg (allI vA (impI (impI (impI folded))))))
+  val foldedSucc =
+    EqSubst.fold_terms (fn t => if t = S then SOME (ord_succ_of A) else NONE) lem
+  (* Upgrade exists h. (ApproxOn(G, h, Succ(A)) /\ ...) to exists! h by thm_approximation_unique *)
+  val uniqueExt =
+    let
+      val atG = allE foldedSucc [G, g, A]
+      val gs2 = [stage, total, cf G]
+      val thEx = use (use (use atG (hyp gs2 (cf G))) (hyp gs2 total)) (hyp gs2 stage)
+      val (hv, phi) = dest_ex (concl thEx)
+      val (pFm, _) = conj phi
+      val wv = DefGen.fresh_var ()
+      val amoP = fwd (lift gs2 (Thm.BinderDef "def_at_most_one" hv pFm [wv]))
+                   (lift gs2 (allE thm_approximation_unique [G, ord_succ_of A]))
+      val amoDefPQ = Thm.BinderDef "def_at_most_one" hv phi [wv]
+      val hboth = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (#2 (iff (concl amoDefPQ))))))))
+      val gb = hboth :: gs2
+      val hb = hyp gb hboth
+      val eqHW = use (allE (lift gb amoP) [EVar hv, EVar wv]) (andI (andE1 (andE1 hb)) (andE1 (andE2 hb)))
+      val amoPQ = bwd (lift gs2 amoDefPQ)
+                    (allI hv (allI wv (impI eqHW)))
+      val euPQ = bwd (lift gs2 (Thm.BinderDef "def_exists_unique" hv phi [])) (andI thEx amoPQ)
+    in
+      allI vG (allI vg (allI vA (impI (impI (impI euPQ)))))
+    end
+in
+  val lem_successor_recursion_approximation = lem
+  val thm_successor_recursion_approximation =
+    DefGen.verify "thm_successor_recursion_approximation" uniqueExt
 end;
 
 (* Exercise the zero-to-one instance during library checking. *)
@@ -171,13 +198,12 @@ local
   val function = EInject (HPClassFunc generator)
   val total = Eq (dom generator) eSets
   val gl = [total,function]
-  val zero = allE thm_empty_recursion_approximation [generator]
+  val emptyStage = lift gl (allE thm_empty_recursion_approximation [generator])
   val extend = allE thm_successor_recursion_approximation [generator,emp,emp]
-  val emptyStage = bwd (unf def_approximation_on_cert [generator,emp,emp])
-                       (andI (lift gl (andE2 zero)) (lift gl (andE1 zero)))
   val first = use (use (use extend (hyp gl function)) (hyp gl total)) emptyStage
-  val expected = Ex vh (And (fmApproxOn (generator,h,succ emp))
-      (And (Eq (eRestrict (h,emp)) emp) (Eq (value h emp) (value generator emp))))
+  val body = And (fmApproxOn (generator,h,ord_succ_of emp))
+      (And (Eq (eRestrict (h,emp)) emp) (Eq (value h emp) (value generator emp)))
+  val expected = EInject (HPExisUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (vh, TClass), body))))
 in
   val _ = if concl first = expected then () else err "unexpected zero-to-one recursion statement"
 end;

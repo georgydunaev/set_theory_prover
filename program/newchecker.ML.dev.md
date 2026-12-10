@@ -15,9 +15,7 @@
   `(stmt, prf)` no longer type-checks as `Thm`. New rules must be added to `signature THM_KERNEL`
   (defined just above the structure), never by making `Thm` transparent again.
 - The 11 V closure lemmas (`v_from_ax_*_thm`, `universe_definitions.ML` 7b) use the proved
-  `v_universe_thm_proof ()`; their footprint (`Thm.axioms_used`) contains no
-  `axm_universal_class_is_universe_backup`. `PVUniverseAx_prf` is still accepted by `derive` but is not
-  used by any proof (removal pending operator decision).
+  `v_universe_thm_proof ()`.
 
 ## Definition identity and provenance (2026-11-29)
 

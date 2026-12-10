@@ -510,7 +510,7 @@ else
 
 (**
 |- ((phi --> psi)/\(psi --> phi)) --> (phi <-> psi)
-[WHY] Operator 2026-12-10: derived from the axiom IffIntro (implication only), not from IffDef:
+[WHY] Derived from the axiom IffIntro (implication only):
 from the hypothesis C = (phi --> psi) /\ (psi --> phi), its two halves and IffIntro give
 phi <-> psi; the deduction rule discharges C.
 **)

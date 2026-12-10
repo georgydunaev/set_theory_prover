@@ -12,9 +12,7 @@
     under phi, a member w of c satisfies phi /\ w in A (the other disjunct contradicts phi),
     so w in A; and a member w of A is a set (def_is_set) with phi /\ w in A, so w in c;
     hence c and A have the same members, and IF phi THEN A ELSE B FI = c = A (EqDef).
-  The case ~phi is the same with B.  The statements are those of the primitive axioms IfTrueAx and
-  IfFalseAx (compared below), so every library proof can use these instead; the primitives stay
-  in the kernel, unused.  Loaded before types/universe_definitions.ML, so it uses only
+  The case ~phi is the same with B.  Loaded before types/universe_definitions.ML, so it uses only
   SeqKitBase.
 **)
 
@@ -95,14 +93,8 @@ local
       impI (eqI th_E_sub_C th_C_sub_E)
     end
 
-  fun check name th prim_stmt =
-    if Thm.Stmt_Expression th <> prim_stmt
-    then err (name ^ ": the derived statement differs from the primitive axiom")
-    else if List.exists (fn a => a = "axm_if_true" orelse a = "axm_if_false") (Thm.axioms_used (Thm.prf th))
-    then err (name ^ ": the derivation uses a primitive conditional axiom")
-    else th
 in
-  fun if_true phi A B : Thm = check "if_true" (branch true phi A B) (IfTrueAx_Stmt_Expression phi A B)
-  fun if_false phi A B : Thm = check "if_false" (branch false phi A B) (IfFalseAx_Stmt_Expression phi A B)
+  fun if_true phi A B : Thm = (if_ax_guard "if_true" phi A B; branch true phi A B)
+  fun if_false phi A B : Thm = (if_ax_guard "if_false" phi A B; branch false phi A B)
 end
 end;

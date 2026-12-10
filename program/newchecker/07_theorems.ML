@@ -128,13 +128,9 @@ sig
   val SizeLimAx : LVariable -> Thm
   val OmegaSetAx : unit -> Thm
   val CardLessOrderAx : LVariable -> LVariable -> Thm
-  val IfTrueAx : Truth.Expression -> Class.Expression -> Class.Expression -> Thm
-  val IfFalseAx : Truth.Expression -> Class.Expression -> Class.Expression -> Thm
   (* D12: IfDef phi A B z = (F, [] |- (IF phi THEN A ELSE B FI) = {z | (phi /\ z in A) \/ (~phi /\ z in B)}) *)
   val IfDef : Truth.Expression -> Class.Expression -> Class.Expression -> Variable -> Thm
-  val VUniverseAx : unit -> Thm
   val TarskiAx : unit -> Thm
-  val UnionSetAx : unit -> Thm
   val SigmaAx : Truth.Expression -> Class.Expression -> Variable -> Thm
   val SigmaClassAx : Class.Expression -> Class.Expression -> Variable -> Thm
   val ZetaAx : Truth.Expression -> Class.Expression -> Variable -> Thm
@@ -145,7 +141,6 @@ sig
   (* conservative definitions *)
   val KernelDef : KernelDefinitions.def_cert -> LVariable list -> Thm
   val KernelDefByName : string -> LVariable list -> Thm
-  val IffDef : Truth.Expression -> Truth.Expression -> Thm
   val IffFwd : Truth.Expression -> Truth.Expression -> Thm
   val IffBwd : Truth.Expression -> Truth.Expression -> Thm
   val IffIntro : Truth.Expression -> Truth.Expression -> Thm
@@ -311,7 +306,6 @@ struct
   fun A12 (l:Ctx.Expression) (A:Truth.Expression) : Thm = (A12_Stmt_Expression l A, A12_prf l A);
   fun A13 (l:Ctx.Expression) : Thm = (A13_Stmt_Expression l, A13_prf l);
   val MP = app o app (MP_Stmt_Expression,MP_prf);
-  fun IffDef (A(*:Truth.Expression*))(B(*:Truth.Expression*)) : Thm = (IffDef_Stmt_Expression A B, IffDef_prf A B)
   fun IffFwd (A:Truth.Expression) (B:Truth.Expression) : Thm = (IffFwd_Stmt_Expression A B, IffFwd_prf A B);
   fun IffBwd (A:Truth.Expression) (B:Truth.Expression) : Thm = (IffBwd_Stmt_Expression A B, IffBwd_prf A B);
   fun IffIntro (A:Truth.Expression) (B:Truth.Expression) : Thm = (IffIntro_Stmt_Expression A B, IffIntro_prf A B);
@@ -344,10 +338,6 @@ struct
   fun PairSetAx (A': LVariable) (B': LVariable) : Thm = (PairSetAx_Stmt_Expression A' B', PairSetAx_prf A' B');
   fun TightDef (U': LVariable) (B': LVariable) : Thm = KernelDefByName "def_tight_class" [U', B'];
   fun OmegaSetAx () : Thm = (OmegaSetAx_Stmt_Expression (), OmegaSetAx_prf ());
-  fun IfTrueAx (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : Thm =
-    (IfTrueAx_Stmt_Expression phi A B, IfTrueAx_prf phi A B);
-  fun IfFalseAx (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : Thm =
-    (IfFalseAx_Stmt_Expression phi A B, IfFalseAx_prf phi A B);
   fun IfDef (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) (z: Variable) : Thm =
     (IfDef_Stmt_Expression phi A B z, IfDef_prf phi A B z);
   fun ClassUniverseDef (U': LVariable) : Thm = KernelDefByName "def_class_universe" [U'];
@@ -373,9 +363,7 @@ struct
   fun SemiSingletonDef (s': LVariable) (x': LVariable) (y': LVariable) : Thm = KernelDefByName "def_semi_singleton" [s', x', y'];
   fun SemiSingletonSubclassDef (s': LVariable) (A': LVariable) : Thm = KernelDefByName "def_semi_singleton_subclass" [s', A'];
   fun NatModelDef (M': LVariable) (n': LVariable) : Thm = KernelDefByName "def_natural_number_models" [M', n'];
-  fun VUniverseAx () : Thm = (VUniverseAx_Stmt_Expression (), VUniverseAx_prf ());
   fun TarskiAx () : Thm = (TarskiAx_Stmt_Expression (), TarskiAx_prf ());
-  fun UnionSetAx () : Thm = (UnionSetAx_Stmt_Expression (), UnionSetAx_prf ());
   fun SigmaAx phi t x : Thm = (SigmaAx_Stmt_Expression phi t x, SigmaAx_prf phi t x);
   fun SigmaClassAx a t x : Thm = (SigmaClassAx_Stmt_Expression a t x, SigmaClassAx_prf a t x);
   fun ZetaAx phi t x : Thm = (ZetaAx_Stmt_Expression phi t x, ZetaAx_prf phi t x);
@@ -384,7 +372,7 @@ struct
 
   (* [WHY] #8220 (operator 2026-12-09): a proof term is a tree, so a theorem used n times is
      copied n times, and the copies multiply at every level of the library (13.9 million tree
-     nodes for about 16 thousand distinct sequents in 3.96 def_transfinite_approximation-3.104 thm_von_neumann_hierarchy_by_transfinite_recursion).  A named theorem is entered
+     nodes for about 16 thousand distinct sequents in 3.99 def_transfinite_approximation-3.108 thm_von_neumann_hierarchy_by_transfinite_recursion).  A named theorem is entered
      once with its checked statement and proof; PThm_prf nm concludes exactly that statement.
      Soundness: replacing every citation by the stored proof gives an ordinary proof of the same
      statement (no cycles: a name can only cite names entered before it).  The footprints
@@ -469,7 +457,6 @@ struct
   | PPowSetAx_prf A        => []
 
   
-  | PIffDef_prf   (A,B) => []
   | PIffFwd_prf   (A,B) => []
   | PIffBwd_prf   (A,B) => []
   | PIffIntro_prf   (A,B) => []
@@ -482,12 +469,8 @@ struct
   | PPairSetAx_prf _ => []
   | POmegaSetAx_prf => []
   | PThm_prf _ => []
-  | PIfTrueAx_prf _ => []
-  | PIfFalseAx_prf _ => []
   | PIfDef_prf _ => []
-  | PVUniverseAx_prf => []
   | PTarskiAx_prf => []
-  | PUnionSetAx_prf => []
   | PEpsChoiceAx_prf _ => []
   | PSigmaAx_prf _ => []
   | PSigmaClassAx_prf _ => []
@@ -550,7 +533,6 @@ struct
      | PComprAx_prf _ => ()
      | PEpsIndAx_prf _ => ()
      | PPowSetAx_prf _ => ()
-     | PIffDef_prf _ => ()
      | PIffFwd_prf _ => ()
      | PIffBwd_prf _ => ()
      | PIffIntro_prf _ => ()
@@ -560,8 +542,6 @@ struct
      | PSizeLimAx_prf _ => ()
      | PCardLessOrderAx_prf _ => ()
      | PPairSetAx_prf _ => ()
-     | PIfTrueAx_prf _ => ()
-     | PIfFalseAx_prf _ => ()
      | PIfDef_prf _ => ()
      | PSigmaAx_prf _ => ()
      | PSigmaClassAx_prf _ => ()
@@ -573,17 +553,14 @@ struct
      | PThm_prf nm =>
          let val e = named_entry nm
          in if !(#in_t e) then () else (InT_guard (#proof e); #in_t e := true) end
-     | PVUniverseAx_prf => ()
      | PTarskiAx_prf => ()
-     | PUnionSetAx_prf => ()
     ; List.app InT_guard (prev_proofs pp));
 
   (* [WHY] Goal 1 (#8114, docs/extensions.txt).  No catch-all: a new rule must be classified
      here.  Core: the logical and structural rules and the axioms of MK with global choice and
-     Tarski's axiom; UnionSetAx and VUniverseAx, which are proved from them in the library (3.106 thm_union,
-     3.72 thm_universal_class_is_class_universe).  CardLessOrderAx is a theorem of the core on paper but not yet derived, so it is
+     Tarski's axiom.  CardLessOrderAx is a theorem of the core on paper but not yet derived, so it is
      reported as an extension until it is (docs/PLAN_6_UNION_AND_CARD_ORDER.md).  Definitions (KernelDef with a checked
-     definition, IffDef, BinderDef, IfDef) are kind D and count as core; an unchecked general
+     definition, BinderDef, IfDef) are kind D and count as core; an unchecked general
      definition is an unchecked postulate and is reported by name.  The strings are the item
      headings of docs/extensions.txt. *)
   fun rule_extension (Prf_id p : Prf) : string option =
@@ -591,8 +568,6 @@ struct
        POmnis_prf _ => SOME "Reflection rules Omnis and Credo"
      | PCredo_prf _ => SOME "Reflection rules Omnis and Credo"
      | PInT_prf _ => SOME "Theories as part of the language, and Holds"
-     | PIfTrueAx_prf _ => SOME "Conditionals"
-     | PIfFalseAx_prf _ => SOME "Conditionals"
      | PSigmaAx_prf _ => SOME "Four let and substitution constructs"
      | PSigmaClassAx_prf _ => SOME "Four let and substitution constructs"
      | PZetaAx_prf _ => SOME "Four let and substitution constructs"
@@ -646,7 +621,6 @@ struct
      | PPairSetAx_prf _ => NONE
      | PEpsChoiceAx_prf _ => NONE
      | PCardLessOrderAx_prf _ => SOME "Cardinal order axiom"
-     | PIffDef_prf _ => NONE
      | PIffFwd_prf _ => NONE
      | PIffBwd_prf _ => NONE
      | PIffIntro_prf _ => NONE
@@ -654,9 +628,7 @@ struct
      | PIfDef_prf _ => NONE
      | POmegaSetAx_prf => NONE
      | PThm_prf _ => NONE  (* extensions_used reads the stored proof *)
-     | PVUniverseAx_prf => NONE
      | PTarskiAx_prf => NONE
-     | PUnionSetAx_prf => NONE
 
   fun extensions_used (pp : Prf) : string list =
     let
@@ -743,7 +715,6 @@ struct
     | _ => case p of PPowSetAx_prf A        => PowSetAx_Stmt_Expression A
 
     
-    | _ => case p of PIffDef_prf  (A,B) => IffDef_Stmt_Expression A B
     | _ => case p of PIffFwd_prf  (A,B) => IffFwd_Stmt_Expression A B
     | _ => case p of PIffBwd_prf  (A,B) => IffBwd_Stmt_Expression A B
     | _ => case p of PIffIntro_prf  (A,B) => IffIntro_Stmt_Expression A B
@@ -756,12 +727,8 @@ struct
     | PPairSetAx_prf (A,B) => PairSetAx_Stmt_Expression A B
     | POmegaSetAx_prf => OmegaSetAx_Stmt_Expression ()
     | PThm_prf nm => #stmt (named_entry nm)
-    | PIfTrueAx_prf (phi, A, B) => IfTrueAx_Stmt_Expression phi A B
-    | PIfFalseAx_prf (phi, A, B) => IfFalseAx_Stmt_Expression phi A B
     | PIfDef_prf (phi, A, B, z) => IfDef_Stmt_Expression phi A B z
-    | PVUniverseAx_prf => VUniverseAx_Stmt_Expression ()
     | PTarskiAx_prf => TarskiAx_Stmt_Expression ()
-    | PUnionSetAx_prf => UnionSetAx_Stmt_Expression ()
     | PEpsChoiceAx_prf bphi => #1 (EpsChoiceAx bphi)
     | PSigmaAx_prf (phi, t, x) => SigmaAx_Stmt_Expression phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx_Stmt_Expression a t x
@@ -832,7 +799,6 @@ struct
     | PPowSetAx_prf A        => PowSetAx A
 
     
-    | PIffDef_prf  (A,B) => IffDef A B
     | PIffFwd_prf  (A,B) => IffFwd A B
     | PIffBwd_prf  (A,B) => IffBwd A B
     | PIffIntro_prf  (A,B) => IffIntro A B
@@ -845,12 +811,8 @@ struct
     | PPairSetAx_prf (A,B) => PairSetAx A B
     | POmegaSetAx_prf => OmegaSetAx ()
     | PThm_prf nm => (#stmt (named_entry nm), Prf_id (PThm_prf nm))
-    | PIfTrueAx_prf (phi, A, B) => IfTrueAx phi A B
-    | PIfFalseAx_prf (phi, A, B) => IfFalseAx phi A B
     | PIfDef_prf (phi, A, B, z) => IfDef phi A B z
-    | PVUniverseAx_prf => VUniverseAx ()
     | PTarskiAx_prf => TarskiAx ()
-    | PUnionSetAx_prf => UnionSetAx ()
     | PEpsChoiceAx_prf bphi => EpsChoiceAx bphi
     | PSigmaAx_prf (phi, t, x) => SigmaAx phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx a t x
@@ -1100,7 +1062,6 @@ struct
         raise (excErr "checkPlus: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
   | PEpsIndAx_prf K => (EpsIndAx K, [])
   | PPowSetAx_prf A => (PowSetAx A, [])
-  | PIffDef_prf (A, B) => (IffDef A B, [])
   | PIffFwd_prf (A, B) => (IffFwd A B, [])
   | PIffBwd_prf (A, B) => (IffBwd A B, [])
   | PIffIntro_prf (A, B) => (IffIntro A B, [])
@@ -1113,12 +1074,8 @@ struct
   | PPairSetAx_prf (A, B) => (PairSetAx A B, [])
   | POmegaSetAx_prf => (OmegaSetAx (), [])
   | PThm_prf nm => ((#stmt (named_entry nm), Prf_id (PThm_prf nm)), [])
-  | PIfTrueAx_prf (phi, A, B) => (IfTrueAx phi A B, [])
-  | PIfFalseAx_prf (phi, A, B) => (IfFalseAx phi A B, [])
   | PIfDef_prf (phi, A, B, z) => (IfDef phi A B z, [])
-  | PVUniverseAx_prf => (VUniverseAx (), [])
   | PTarskiAx_prf => (TarskiAx (), [])
-  | PUnionSetAx_prf => (UnionSetAx (), [])
   | PEpsChoiceAx_prf bphi => (EpsChoiceAx bphi, [])
   | PSigmaAx_prf (phi, t, x) => (SigmaAx phi t x, [])
   | PSigmaClassAx_prf (a, t, x) => (SigmaClassAx a t x, [])
@@ -1172,7 +1129,6 @@ struct
           else raise (excErr "syntacticVerifyPass: PComprAx_prf requires object-level formula phi in Fm_0 (no TpHolds/EEval/FFI/IFV)")
       | PEpsIndAx_prf _ => true
       | PPowSetAx_prf _ => true
-      | PIffDef_prf _ => true
       | PIffFwd_prf _ => true
       | PIffBwd_prf _ => true
       | PIffIntro_prf _ => true
@@ -1187,18 +1143,10 @@ struct
       | PPairSetAx_prf _ => true
       | POmegaSetAx_prf => true
       | PThm_prf nm => (named_entry nm; true)
-      | PIfTrueAx_prf (phi, A, B) =>
-          KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 A
-          andalso KernelDefinitions.is_object_level_class0 B
-      | PIfFalseAx_prf (phi, A, B) =>
-          KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 A
-          andalso KernelDefinitions.is_object_level_class0 B
       | PIfDef_prf (phi, A, B, _) =>
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 A
           andalso KernelDefinitions.is_object_level_class0 B
-      | PVUniverseAx_prf => true
       | PTarskiAx_prf => true
-      | PUnionSetAx_prf => true
       | PEpsChoiceAx_prf (Fm_TyBound_id (TyBound_id (_, phi))) => KernelDefinitions.is_object_level_fm0 phi
       | PSigmaAx_prf (phi, t, _) =>
           KernelDefinitions.is_object_level_fm0 phi andalso KernelDefinitions.is_object_level_class0 t
@@ -1298,12 +1246,8 @@ struct
       | PPairSetAx_prf _ => ["axm_pair_set"]
       | POmegaSetAx_prf => ["axm_omega_is_set"]
       | PThm_prf nm => let val e = named_entry nm in cached (#axioms e) (fn () => axioms_used (#proof e)) end
-      | PIfTrueAx_prf _ => ["axm_if_true"]
-      | PIfFalseAx_prf _ => ["axm_if_false"]
       | PIfDef_prf _ => []
-      | PVUniverseAx_prf => ["axm_universal_class_is_class_universe_backup"]
       | PTarskiAx_prf => ["axm_tarski_universes"]
-      | PUnionSetAx_prf => ["axm_union"]
       | PEpsChoiceAx_prf _ => ["axm_global_choice"]
       | PSigmaAx_prf _ => ["axm_sigma"]
       | PSigmaClassAx_prf _ => ["axm_sigma_class"]
@@ -1339,7 +1283,6 @@ struct
         PKernelDef_prf (nm, _) => [nm]
       | PThm_prf nm => let val e = named_entry nm in cached (#defs e) (fn () => defs_used (#proof e)) end
       | PBinderDef_prf (nm, _, _, _) => [nm]
-      | PIffDef_prf _ => ["def_iff"]
       | PCardLessOrderAx_prf _ => ["def_card_less"]
       | PPairSetAx_prf _ => ["def_unordered_pair"]
       | PImplR_prf p1 => defs_used p1
@@ -1447,7 +1390,6 @@ struct
             | PComprAx_prf _ => leaf "PComprAx_prf"
             | PEpsIndAx_prf _ => leaf "PEpsIndAx_prf"
             | PPowSetAx_prf _ => leaf "PPowSetAx_prf"
-            | PIffDef_prf _ => leaf "PIffDef_prf"
             | PIffFwd_prf _ => leaf "PIffFwd_prf"
             | PIffBwd_prf _ => leaf "PIffBwd_prf"
             | PIffIntro_prf _ => leaf "PIffIntro_prf"
@@ -1460,12 +1402,8 @@ struct
             | PPairSetAx_prf _ => leaf "PPairSetAx_prf"
             | POmegaSetAx_prf => leaf "POmegaSetAx_prf"
             | PThm_prf nm => leaf ("PThm_prf (\"" ^ nm ^ "\")")
-            | PIfTrueAx_prf _ => leaf "PIfTrueAx_prf"
-            | PIfFalseAx_prf _ => leaf "PIfFalseAx_prf"
             | PIfDef_prf _ => leaf "PIfDef_prf"
-            | PVUniverseAx_prf => leaf "PVUniverseAx_prf"
             | PTarskiAx_prf => leaf "PTarskiAx_prf"
-            | PUnionSetAx_prf => leaf "PUnionSetAx_prf"
             | PEpsChoiceAx_prf _ => leaf "PEpsChoiceAx_prf"
             | PSigmaAx_prf _ => leaf "PSigmaAx_prf"
             | PSigmaClassAx_prf _ => leaf "PSigmaClassAx_prf"

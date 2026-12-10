@@ -6,23 +6,23 @@
   "Implementing Pi-types", "Implementing W-types") and 131_class_polynomial_trees.tex.
 
   [WHY] Before this file the library had only 3.40 thm_sigma_model (the membership law of an unnamed comprehension
-  class) and 3.41 thm_pi_predicate_model (a same-formula implication).  Neither names the carrier class of a type former,
+  class). It did not name the carrier class of a type former,
   and neither states introduction, elimination, beta or eta.  Here every carrier is a conservative
   kernel definition and every rule is a theorem whose proof term the MKTD1 kernel checks
   (DefGen.verify = Thm.checkPipeline + Thm.slow_check), and whose statement is compared with its
   index entry formula at load time.
 
   Definitions (all conservative, KernelDefinitions; no axiom, no allowlist entry):
-    pr1(L)   = { a | {{{{a}}}, {0}}    in L }   first projection of a Dunaev pair (3.80 thm_dunaev_first_projection form)
-    pr2(L)   = { b | {{{{b}}}, {0,{0}}} in L }  second projection (3.81 thm_dunaev_second_projection form)
-               [WHY] the symbols pr1/pr2 were used (3.95 def_domain_restriction Restrict) but had no definition;
-               this gives them the meaning the display and 3.80 thm_dunaev_first_projection/3.78 already describe.
+    pr1(L)   = { a | {{{{a}}}, {0}}    in L }   first projection of a Dunaev pair (3.82 thm_dunaev_first_projection form)
+    pr2(L)   = { b | {{{{b}}}, {0,{0}}} in L }  second projection (3.83 thm_dunaev_second_projection form)
+               [WHY] the symbols pr1/pr2 were used (3.97 def_domain_restriction Restrict) but had no definition;
+               this gives them the meaning the display and 3.82 thm_dunaev_first_projection/3.78 already describe.
     Sigma(B) = { s | exists a b. s = (a, b) /\ a in Dom(B) /\ b in B(a) }
     Pi(B)    = { f | f function /\ Dom(f) = Dom(B) /\ every element of f is a pair
                      /\ forall x. x in Dom(B) -> f(x) in B(x) }
     WClosed(B, X) <-> forall a f. (a in Dom(B) /\ f function /\ Dom(f) = B(a)
                                     /\ forall b. b in B(a) -> f(b) in X) -> (a, f) in X
-    WType(B)     = { w | forall X. WClosed(B, X) -> w in X }     (least WClosed class; like 3.59 def_omega omega)
+    WType(B)     = { w | forall X. WClosed(B, X) -> w in X }     (least WClosed class; like 3.61 def_omega omega)
 
   Set-image bounds, dependent sum/product sethood and abstraction for a set domain are in
   set_images.ML. W recursion with its computation rule still needs founded class recursion.
@@ -43,11 +43,6 @@ local
   fun app (f, x) = EInject (CHValOf (f, x))
   fun Sub a b = EInject (HPSub (a, b))
   fun funcP t = EInject (HPFunc t)
-  val c0 = emp
-  val c1 = sng c0
-  val c2 = up (c0, c1)
-  fun tag1 a = up (sng (sng (sng a)), c1)
-  fun tag2 b = up (sng (sng (sng b)), c2)
 
   fun substv w v phi =
     case Truth_Expression_subst (mk_tyvar_large_obj TClass w) Nat.zero v phi of
@@ -68,7 +63,7 @@ in
       params = [LVariable_id vL],
       extra_bound = [LVariable_id va],
       lhs = fn [L] => CPr1 L | _ => err "def_first_projection: arity",
-      rhs = fn [L] => (fn [LVariable_id a] => kap a (In (tag1 (EVar a)) L)
+      rhs = fn [L] => (fn [LVariable_id a] => kap a (In (up (sng (sng (sng (EVar a))), set_numeral 1)) L)
                         | _ => err "def_first_projection: bound")
              | _ => err "def_first_projection: params"
     }
@@ -78,10 +73,12 @@ in
       params = [LVariable_id vL],
       extra_bound = [LVariable_id vb],
       lhs = fn [L] => CPr2 L | _ => err "def_second_projection: arity",
-      rhs = fn [L] => (fn [LVariable_id b] => kap b (In (tag2 (EVar b)) L)
+      rhs = fn [L] => (fn [LVariable_id b] => kap b (In (up (sng (sng (sng (EVar b))), set_numeral 2)) L)
                         | _ => err "def_second_projection: bound")
              | _ => err "def_second_projection: params"
     }
+  (* [WHY] the definitions say set1 / set2; proofs unfold them to {0} / {0, {0}} (types/numerals.ML) *)
+  val _ = List.app EqSubst.expand_on_unfold [def_pr1_cert, def_pr2_cert]
 
   (* MKTD1 families include PureGraph as an explicit conjunct. *)
   fun pureGraphP t = EInject (HP (TpSymbol ("PureGraph", false, [EInject (HLO (VClass t))])))
@@ -262,7 +259,7 @@ in
     end
   val thm_pure_graph_rejects_nonpair = DefGen.verify "lem_pure_graph_rejects_nonpair" thm_pure_graph_rejects_nonpair  (* #8221: named where defined, so later uses cite it *)
 
-  (* |- forall A B. pr1((A, B)) = A  /\  pr2((A, B)) = B      (from 3.80 thm_dunaev_first_projection, 3.81 thm_dunaev_second_projection) *)
+  (* |- forall A B. pr1((A, B)) = A  /\  pr2((A, B)) = B      (from 3.82 thm_dunaev_first_projection, 3.83 thm_dunaev_second_projection) *)
   val thm_projections_of_pair : Thm =
     let
       val A = EVar vA
@@ -820,28 +817,55 @@ in
         (direction G H eq) (direction H G (eqSym eq))))
     in allI vg (allI vh (impI (impI (allI vz (allE atPoint [EVar vz])))))
     end
-  val thm_class_function_agreement = DefGen.verify "lem_class_function_agreement" thm_class_function_agreement  (* #8221: named where defined, so later uses cite it *)
+  val lem_class_function_agreement = DefGen.verify "lem_class_function_agreement" thm_class_function_agreement  (* #8221: named where defined, so later uses cite it *)
+  val thm_class_function_agreement =
+    DefGen.verify "thm_class_function_agreement"
+      (EqSubst.fold_with fold_graph_agree lem_class_function_agreement)
 
-  (* Instantiate agreement in exactly the binder used by the restriction lemma. *)
-  fun graph_agreement X Y cfX cfY expected =
-    let val (bound, _) = dest_fora expected
-        val agr = use (use (allE thm_class_function_agreement [X,Y]) cfX) cfY
-    in allI bound (allE agr [EVar bound]) end
-
-  val thm_approx_coherence_on_overlap =
+  val lem_approx_coherence_on_overlap =
     let
       val G = EVar vG and g = EVar vg and h = EVar vh and A = EVar vA
       val old = allE thm_transfinite_approx_coherence [G,g,h,A]
       val (ag, rest) = dest_and (#1 (dest_impl (concl old)))
       val (ah, tail) = dest_and rest
-      val (agreement, overlap) = dest_and tail
+      val (_, overlap) = dest_and tail
       val gl = [overlap, ah, ag]
       fun cf t ap = andE1 (fwd (unf def_function_cert [t])
         (andE1 (fwd (unf def_transfinite_approx_cert [G,t]) (hyp gl ap))))
-      val agr = graph_agreement g h (cf g ag) (cf h ah) agreement
+      val agr = use (use (allE thm_class_function_agreement [g, h]) (cf g ag)) (cf h ah)
       val result = use old (andI (hyp gl ag) (andI (hyp gl ah) (andI agr (hyp gl overlap))))
     in allI vG (allI vg (allI vh (allI vA (impI (impI (impI result)))))) end
-  val thm_approx_coherence_on_overlap = DefGen.verify "lem_approx_coherence_on_overlap" thm_approx_coherence_on_overlap  (* #8221: named where defined, so later uses cite it *)
+  val lem_approx_coherence_on_overlap = DefGen.verify "lem_approx_coherence_on_overlap" lem_approx_coherence_on_overlap  (* #8221: named where defined, so later uses cite it *)
+
+  (* Clean overlap theorem: FamEq on Dom(g) n Dom(h), plus restriction equality at every common ordinal. *)
+  fun mk_fam_eq (a, b, d) v thImp =
+    let
+      val u = unf def_family_equality_cert [a, b, d]
+      val (uv, _) = dest_fora (#2 (dest_iff (concl u)))
+    in
+      bwd u (allI uv (allE (allI v thImp) [EVar uv]))
+    end
+
+  val thm_approx_coherence_on_overlap =
+    let
+      val G = EVar vG and g = EVar vg and h = EVar vh and A = EVar vA and x = EVar vx
+      val both = And (fmTransfiniteApprox (G, g)) (fmTransfiniteApprox (G, h))
+      val inter = EInject (CHBinInter (dom g, dom h))
+      val gl = [both]
+      val hboth = hyp gl both
+      val ag = andE1 hboth and ah = andE2 hboth
+      val gx = In x inter :: gl
+      val cx = use (use (use (allE lem_approx_coherence_on_overlap [G, g, h, x])
+                           (lift gx ag)) (lift gx ah)) (hyp gx (In x inter))
+      val fam_eq = mk_fam_eq (g, h, inter) vx (impI (andE2 (andE2 cx)))
+      val ga = In A inter :: gl
+      val ca = use (use (use (allE lem_approx_coherence_on_overlap [G, g, h, A])
+                           (lift ga ag)) (lift ga ah)) (hyp ga (In A inter))
+      val restr_eq = allI vA (impI (andE1 ca))
+    in
+      allI vG (allI vg (allI vh (impI (andI fam_eq restr_eq))))
+    end
+  val thm_approx_coherence_on_overlap = DefGen.verify "thm_approx_coherence_on_overlap" thm_approx_coherence_on_overlap
 
   (* Two class functions satisfying the same recursion law agree at every ordinal. *)
   val thm_recursion_values_unique =
@@ -849,10 +873,10 @@ in
       val G = EVar vG and F = EVar vF and H = EVar vH and A = EVar vA
       val old = allE thm_transfinite_recursion_uniqueness [G,F,H,A]
       val (laws, tail) = dest_and (#1 (dest_impl (concl old)))
-      val (agreement, on) = dest_and tail
+      val (_, on) = dest_and tail
       val cfF = EInject (HPClassFunc F) and cfH = EInject (HPClassFunc H)
       val gl = [on, laws, cfH, cfF]
-      val agr = graph_agreement F H (hyp gl cfF) (hyp gl cfH) agreement
+      val agr = use (use (allE thm_class_function_agreement [F, H]) (hyp gl cfF)) (hyp gl cfH)
       val result = use old (andI (hyp gl laws) (andI agr (hyp gl on)))
     in allI vG (allI vF (allI vH (allI vA (impI (impI (impI (impI result))))))) end
   val thm_recursion_values_unique = DefGen.verify "lem_recursion_values_unique" thm_recursion_values_unique  (* #8221: named where defined, so later uses cite it *)
@@ -902,9 +926,42 @@ in
                           fmFamEq (F, G, dom F)) thm_family_ext end
   val thm_family_ext = DefGen.verify "lem_family_ext" thm_family_ext  (* #8221: named where defined, so later uses cite it *)
 
+  (* At most one G-approximation exists on any given domain A (arbitrary G, A). *)
+  val thm_approximation_unique =
+    let
+      val G = EVar vG and A = EVar vA and f = EVar vf and g = EVar vg and x = EVar vx
+      val phi = fmApproxOn (G, f, A)
+      val bdef = Thm.BinderDef "def_at_most_one" vf phi [vg]
+      val hboth = And phi (fmApproxOn (G, g, A))
+      val gl = [hboth]
+      val hh = hyp gl hboth
+      val stF = fwd (unf def_approximation_on_cert [G, f, A]) (andE1 hh)
+      val stG = fwd (unf def_approximation_on_cert [G, g, A]) (andE2 hh)
+      val taF = andE1 stF and dmF = andE2 stF
+      val taG = andE1 stG and dmG = andE2 stG
+      fun famOf t ta =
+        andE1 (fwd (unf def_class_function_cert [t])
+          (andE1 (fwd (unf def_function_cert [t])
+            (andE1 (fwd (unf def_transfinite_approx_cert [G, t]) ta)))))
+      val sameDom = eqTrans dmF (eqSym dmG)
+      val gx = In x (dom f) :: gl
+      val xDomF = hyp gx (In x (dom f))
+      val xDomG = rw (lift gx sameDom) (In x (dom g)) xDomF
+      val xInter = bwd (elem def_bininter_cert [dom f, dom g] x)
+                     (andI (in_set xDomF) (andI xDomF xDomG))
+      val coh = use (use (use (allE lem_approx_coherence_on_overlap [G, f, g, x])
+                            (lift gx taF)) (lift gx taG)) xInter
+      val famEq = mk_fam_eq (f, g, dom f) vx (impI (andE2 (andE2 coh)))
+      val eqFG = use (use (use (use (allE thm_family_ext [f, g]) (famOf f taF)) (famOf g taG))
+                        sameDom) famEq
+    in
+      allI vG (allI vA (bwd bdef (allI vf (allI vg (impI eqFG)))))
+    end
+  val thm_approximation_unique = DefGen.verify "thm_approximation_unique" thm_approximation_unique
+
   (* Family extensionality turns pointwise uniqueness into equality of the two
-     graph classes once both domains are exactly On. *)
-  val thm_recursion_graph_unique =
+     graph classes once both domains are exactly On; stated with at-most-one and RecSolution. *)
+  val lem_recursion_graph_unique =
     let
       val G = EVar vG and F = EVar vF and H = EVar vH and x = EVar vx
       val on = EInject CHOn
@@ -924,7 +981,27 @@ in
       val same = use (use ext sameDom)
                      (bwd (unf def_family_equality_cert [F, H, dom F]) (allI vx (impI equalAt)))
     in allI vG (allI vF (allI vH (impI (impI (impI (impI (impI same))))))) end
-  val thm_recursion_graph_unique = DefGen.verify "lem_recursion_graph_unique" thm_recursion_graph_unique  (* #8221: named where defined, so later uses cite it *)
+  val lem_recursion_graph_unique = DefGen.verify "lem_recursion_graph_unique" lem_recursion_graph_unique
+
+  val thm_recursion_graph_unique =
+    let
+      val G = EVar vG and F = EVar vF and H = EVar vH
+      val phi = fmRecSolution (G, F)
+      val bdef = Thm.BinderDef "def_at_most_one" vF phi [vH]
+      val hboth = And phi (fmRecSolution (G, H))
+      val gl = [hboth]
+      val hh = hyp gl hboth
+      val sF = fwd (unf def_recursion_solution_cert [G, F]) (andE1 hh)
+      val sH = fwd (unf def_recursion_solution_cert [G, H]) (andE2 hh)
+      val eqFH =
+        use (use (use (use (use (allE lem_recursion_graph_unique [G, F, H])
+          (andE1 (andE1 sF))) (andE1 (andE1 sH)))
+          (andE2 (andE1 sF))) (andE2 (andE1 sH)))
+          (andI (andE2 sF) (andE2 sH))
+    in
+      allI vG (bwd bdef (allI vF (allI vH (impI eqFH))))
+    end
+  val thm_recursion_graph_unique = DefGen.verify "thm_recursion_graph_unique" thm_recursion_graph_unique
 
   (* gl |- f in Pi(B)  ==>  (f set, f c= Sigma(B), total, single-valued) *)
   fun pi_parts th_fPi =
@@ -1060,12 +1137,13 @@ in
     in
       allI vB (allI vt (impI (andI th_LPi th_beta)))
     end
-  (* [WHY] Operator 2026-12-10: beta stated with FamEq (def_family_equality) *)
+  (* [WHY] Operator 2026-12-10: SingleValued and FamEq folded into statement *)
   val thm_pi_lambda =
     let val B = EVar vB and t = EVar vt and x = EVar vx
         val L = EInject (CHBinInter (t, CSigma B))
-    in EqSubst.fold_into (Fa vx (Impl (In x (dom B)) (Eq (app (L, x)) (app (t, x)))),
-                          fmFamEq (L, t, dom B)) thm_pi_lambda end
+    in EqSubst.fold_into (single_valued t vx vy vz, singleValuedP t)
+         (EqSubst.fold_into (Fa vx (Impl (In x (dom B)) (Eq (app (L, x)) (app (t, x)))),
+                             fmFamEq (L, t, dom B)) thm_pi_lambda) end
   val thm_pi_lambda = DefGen.verify "lem_pi_lambda" thm_pi_lambda  (* #8221: named where defined, so later uses cite it *)
 
   (* eta / extensionality:
@@ -1410,10 +1488,14 @@ val thm_pure_graph_ext = TypeFormerModels.thm_pure_graph_ext;  (* named in the s
 val thm_pure_part_pure = TypeFormerModels.thm_pure_part_pure;  (* named in the structure (lem_pure_part_pure) *)
 val thm_pure_part_pairs = TypeFormerModels.thm_pure_part_pairs;  (* named in the structure (lem_pure_part_pairs) *)
 val thm_pure_part_fixed = TypeFormerModels.thm_pure_part_fixed;  (* named in the structure (lem_pure_part_fixed) *)
-val thm_class_function_agreement = TypeFormerModels.thm_class_function_agreement;  (* named in the structure (lem_class_function_agreement) *)
-val thm_approx_coherence_on_overlap = TypeFormerModels.thm_approx_coherence_on_overlap;  (* named in the structure (lem_approx_coherence_on_overlap) *)
+val lem_class_function_agreement = TypeFormerModels.lem_class_function_agreement;
+val thm_class_function_agreement = TypeFormerModels.thm_class_function_agreement;
+val lem_approx_coherence_on_overlap = TypeFormerModels.lem_approx_coherence_on_overlap;
+val thm_approx_coherence_on_overlap = TypeFormerModels.thm_approx_coherence_on_overlap;
+val thm_approximation_unique = TypeFormerModels.thm_approximation_unique;
 val thm_recursion_values_unique = TypeFormerModels.thm_recursion_values_unique;  (* named in the structure (lem_recursion_values_unique) *)
-val thm_recursion_graph_unique = TypeFormerModels.thm_recursion_graph_unique;  (* named in the structure (lem_recursion_graph_unique) *)
+val lem_recursion_graph_unique = TypeFormerModels.lem_recursion_graph_unique;
+val thm_recursion_graph_unique = TypeFormerModels.thm_recursion_graph_unique;
 val thm_family_ext = TypeFormerModels.thm_family_ext;  (* named in the structure (lem_family_ext) *)
 val thm_pure_graph_rejects_nonpair = TypeFormerModels.thm_pure_graph_rejects_nonpair;  (* named in the structure (lem_pure_graph_rejects_nonpair) *)
 val thm_eval_unique_pair = TypeFormerModels.thm_eval_unique_pair;  (* named in the structure (lem_eval_unique_pair) *)

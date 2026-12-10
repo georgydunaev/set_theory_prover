@@ -12,7 +12,6 @@ local
      None of the definitions unfolded below binds x or f. *)
   val i = vx and j = vf
   val x = EVar i and f = EVar j
-  fun approx t = fmTransfiniteApprox (G,t)
   (* [WHY] a stage is ApproxOn(G, t, b) (def_approximation_on, 2026-12-10), so the exported
      statements say it in one word; stageApprox and stageDom unfold it, mkStage folds it. *)
   fun atStage b t = fmApproxOn (G,t,b)
@@ -65,11 +64,11 @@ local
   val hDom = andE1 (andE2 info)
   val hCF = andE1 (fwd (unf def_function_cert [h]) (andE1 info))
   fun evalH m = use (allE (andE2 (andE2 info)) [#1 (dest_in (concl m))]) m
-  val coherence = EqSubst.freshen thm_approx_coherence_on_overlap
+  val coherence = EqSubst.freshen lem_approx_coherence_on_overlap
   fun restriction t ap b subL subD =
     let val gl = gl_of subL
         val td = dom t
-        val agreement = use (use (allE (EqSubst.freshen thm_class_function_agreement)
+        val agreement = use (use (allE (EqSubst.freshen lem_class_function_agreement)
                                    [h,t]) hCF) (andE1 (func t ap))
         val pv = DefGen.fresh_var ()
         val p = EVar pv and k = CPr1 (EVar pv)
@@ -173,7 +172,7 @@ local
   val extended = exE_as w old (fn row =>
     let val g = row :: gx
         val witness = hyp g row
-        val extend = allE (EqSubst.freshen thm_successor_recursion_approximation) [G,EVar w,x]
+        val extend = allE (EqSubst.freshen lem_successor_recursion_approximation) [G,EVar w,x]
         val next = use (use (use extend (hyp g generator)) (hyp g total)) witness
         val u = DefGen.fresh_var ()
     in exE_as u next (fn r =>
@@ -188,12 +187,159 @@ local
   val gL = In L on :: assumptions
   val atL = andE2 (fwd (kappa_iff stages L)
                   (subE (lift gL allStages) (hyp gL (In L on))))
+  (* Upgrade limitProof (exists h. ApproxOn(G, h, A) /\ ...) to exists! h by thm_approximation_unique *)
+  val limitUnique =
+    let
+      val (hv, phi) = dest_ex (concl limitProof)
+      val (pFm, _) = conjunct phi
+      val wv = DefGen.fresh_var ()
+      val amoP = fwd (lift limCtx (Thm.BinderDef "def_at_most_one" hv pFm [wv]))
+                   (lift limCtx (allE thm_approximation_unique [G, L]))
+      val amoDefPQ = Thm.BinderDef "def_at_most_one" hv phi [wv]
+      val hboth = #1 (dest_impl (#2 (dest_fora (#2 (dest_fora (#2 (iff (concl amoDefPQ))))))))
+      val gb = hboth :: limCtx
+      val hb = hyp gb hboth
+      val eqHW = use (allE (lift gb amoP) [EVar hv, EVar wv]) (andI (andE1 (andE1 hb)) (andE1 (andE2 hb)))
+      val amoPQ = bwd (lift limCtx amoDefPQ)
+                    (allI hv (allI wv (impI eqHW)))
+    in
+      bwd (lift limCtx (Thm.BinderDef "def_exists_unique" hv phi [])) (andI limitProof amoPQ)
+    end
+  (* Upgrade atL (exists f. ApproxOn(G, f, A)) to exists! f by thm_approximation_unique *)
+  val atLUnique =
+    let
+      val (fv, phi) = dest_ex (concl atL)
+      val amo = lift gL (allE thm_approximation_unique [G, L])
+    in
+      bwd (lift gL (Thm.BinderDef "def_exists_unique" fv phi [])) (andI atL amo)
+    end
 in
-  val thm_limit_recursion_approximation = DefGen.verify "thm_limit_recursion_approximation"
-    (allI vG (allI vA (impI (impI (impI limitProof)))))
-  val thm_ordinal_recursion_approximation = DefGen.verify "thm_ordinal_recursion_approximation"
+  val lem_ordinal_recursion_approximation = DefGen.verify "lem_ordinal_recursion_approximation"
     (allI vG (impI (impI (allI vA (impI atL)))))
+  val thm_limit_recursion_approximation = DefGen.verify "thm_limit_recursion_approximation"
+    (allI vG (allI vA (impI (impI (impI limitUnique)))))
+  val thm_ordinal_recursion_approximation = DefGen.verify "thm_ordinal_recursion_approximation"
+    (allI vG (impI (impI (allI vA (impI atLUnique)))))
 end;
+
+(* Global Transfinite Recursion on On:
+     forall G. ((G class-function /\ Dom(G) = V) -> exists! F. RecSolution(G, F)) *)
+val thm_transfinite_recursion =
+  let
+    open GlobVar ThmWithPrf SeqKit
+    fun conjunct (EInject (HP (TpAnd ab))) = ab | conjunct _ = err "conjunction"
+    fun iff (EInject (HP (TpIff ab))) = ab | iff _ = err "equivalence"
+    fun dom f = EInject (CHDom f)
+    fun value f x = EInject (CHValOf (f, x))
+    val G = EVar vG and F = EVar vF
+    val hypFm = And (EInject (HPClassFunc G)) (Eq (dom G) eSets)
+    val base = [hypFm]
+    val h0 = hyp base hypFm
+    val hCF = andE1 h0 and hTot = andE2 h0
+    val onInd = andE2 (fwd (unf def_inductive_class_cert [on]) thm_3_60_on_inductive)
+    val transOn = fwd (unf def_transitive_class_cert [on]) thm_on_is_transitive
+    fun trans b ordinal = fwd (unf def_transitive_class_cert [b])
+      (andE1 (fwd (unf def_ordinal_class_cert [b]) ordinal))
+    fun facts t proof = fwd (unf def_transfinite_approx_cert [G, t]) proof
+    fun func t proof = fwd (unf def_function_cert [t]) (andE1 (facts t proof))
+    fun pred b = ClassBound vf (fmApproxOn (G, EVar vf, succ b))
+    fun chosen b = CEps (pred b)
+    fun step b = value (chosen b) b
+    fun localAt member =
+      let
+        val (b, _) = dest_in (concl member)
+        val gl = gl_of member
+        val succInOn = use (allE (lift gl onInd) [b]) member
+        val available = use (allE (use (use (allE lem_ordinal_recursion_approximation [G])
+                              (lift gl hCF)) (lift gl hTot)) [succ b]) succInOn
+        val choice = Thm.EpsChoiceAx (pred b)
+        val ex = #1 (dest_impl (concl choice))
+        val w = DefGen.fresh_var ()
+        val exists = exE_as w available (fn a =>
+          let val hw = hyp (a :: gl) a
+              val st = fwd (unf def_approximation_on_cert [G, EVar w, succ b]) hw
+          in exI ex (EVar w) (andI (andE2 (func (EVar w) (andE1 st))) hw) end)
+        val selected = andE2 (fwd (kappa_iff (CKappa (pred b)) (chosen b)) (use choice exists))
+        val stSel = fwd (unf def_approximation_on_cert [G, chosen b, succ b]) selected
+        val singleton = bwd (elem def_singleton_cert [b] b) (andI (in_set member) (eqRefl gl b))
+        val inside = bwd (elem def_binunion_cert [b, sng b] b)
+          (andI (in_set member) (orI2 (In b b) singleton))
+      in
+        (andE1 stSel, rw (eqSym (andE2 stSel)) (In b (dom (chosen b))) inside)
+      end
+    fun setStep m =
+      let
+        val (b, _) = dest_in (concl m)
+        val (ap, inside) = localAt m
+        val t = chosen b
+        val sets = andE2 (fwd (unf def_class_function_cert [t]) (andE1 (func t ap)))
+      in
+        use (allE (fwd (unf def_set_valued_cert [t]) sets) [b]) inside
+      end
+    val {graph, cf, value = evalGraph, inDomain, fromDomain, ...} =
+      classFunctionGraph base on step setStep
+    val dv = DefGen.fresh_var ()
+    fun inclusion A B move = subI A B dv (move (hyp (In (EVar dv) A :: base) (In (EVar dv) A)))
+    val domEq = eqI (inclusion (dom graph) on fromDomain) (inclusion on (dom graph) inDomain)
+    val coherence = EqSubst.freshen lem_approx_coherence_on_overlap
+    fun restriction t ap b subOn subD =
+      let
+        val gl = gl_of subOn
+        val td = dom t
+        val agreement = use (use (allE (EqSubst.freshen lem_class_function_agreement)
+                                   [graph, t]) (lift gl cf)) (andE1 (func t ap))
+        val pv = DefGen.fresh_var ()
+        val p = EVar pv and k = CPr1 (EVar pv)
+        fun direction a c elim =
+          let
+            val ra = eRestrict (a, b) and rc = eRestrict (c, b)
+            val m = hyp (In p ra :: gl) (In p ra)
+            val parts = andE2 (fwd (elem def_domain_restriction_cert [a, b] p) m)
+            val kb = andE2 parts
+            val kOn = subE (lift (gl_of m) subOn) kb
+            val kd = subE (lift (gl_of m) subD) kb
+            val (ak, kk) = localAt kOn
+            val both = bwd (elem def_bininter_cert [dom (chosen k), td] k)
+                           (andI (in_set kb) (andI kk kd))
+            val agrees = use (use (use (allE coherence [G, chosen k, t, k]) ak)
+                                  (lift (gl_of m) ap)) both
+            val eq = eqTrans (evalGraph kOn) (andE2 (andE2 agrees))
+            val pc = elim (use (allE agreement [p]) eq) (andE1 parts)
+          in
+            subI ra rc pv (bwd (elem def_domain_restriction_cert [c, b] p)
+              (andI (in_set m) (andI pc kb)))
+          end
+      in
+        eqI (direction graph t fwd) (direction t graph bwd)
+      end
+    val lawRule = unf def_recursion_law_cert [graph, G, on]
+    val (_, lawFm) = iff (concl lawRule)
+    val (bv, zquant) = dest_fora lawFm
+    val (zv, body) = dest_fora zquant
+    val b = EVar bv and z = EVar zv
+    val prem = #1 (dest_impl body)
+    val gp = prem :: base
+    val hh = hyp gp prem
+    val bOn = andE1 hh
+    val (ap, bd) = localAt bOn
+    val t = chosen b
+    val rt = eRestrict (t, b)
+    val localLaw = use (allE (andE2 (andE2 (facts t ap))) [b, rt]) (andI bd (eqRefl gp rt))
+    val ordD = use (allE thm_in_on_to_ordinal [dom t]) (andE1 (andE2 (facts t ap)))
+    val zrt = eqTrans (andE2 hh)
+                (restriction t ap b (use (allE (lift gp transOn) [b]) bOn)
+                   (use (allE (trans (dom t) ordD) [b]) bd))
+    val equation = rw (eqSym zrt) (Eq (value graph b) (value G z)) (eqTrans (evalGraph bOn) localLaw)
+    val recLaw = bwd (lift base lawRule) (allI bv (allI zv (impI equation)))
+    val solGraph = bwd (lift base (unf def_recursion_solution_cert [G, graph]))
+                     (andI (andI cf domEq) recLaw)
+    val phi = fmRecSolution (G, F)
+    val exSol = exI (Ex vF phi) graph solGraph
+    val amoSol = lift base (allE thm_recursion_graph_unique [G])
+    val euSol = bwd (lift base (Thm.BinderDef "def_exists_unique" vF phi [])) (andI exSol amoSol)
+  in
+    DefGen.verify "thm_transfinite_recursion" (allI vG (impI euSol))
+  end;
 
 (* At omega only the earlier-stage existence premise remains. *)
 local
@@ -210,7 +356,7 @@ local
                            thm_3_63_omega_in_on) limit
   val (premise, result) = dest_impl (concl instance)
   val (v, implication) = dest_fora premise
-  val (_, _) = dest_ex result
+  val _ = case result of EInject (HP (TpBinder ("ExistsUnique", _))) => () | _ => err "expected ExistsUnique"
   val _ = if #1 (dest_impl implication) = In (EVar v) om then ()
           else err "unexpected omega approximation premise"
 in end;
@@ -224,9 +370,7 @@ local
   val gl = [total,cf]
   val every = use (use (allE thm_ordinal_recursion_approximation [G]) (hyp gl cf)) (hyp gl total)
   val omega = use (allE every [om]) (lift gl thm_3_63_omega_in_on)
-  val (v,_) = dest_ex (concl omega)
-  val g = EVar v
-  val expected = Ex v (fmApproxOn (G,g,om))
+  val expected = EInject (HPExisUniq (Fm_TyBound_id (TyBound_id (TyVariable_id (vf, TClass), fmApproxOn (G, EVar vf, om)))))
 in
   val _ = if concl omega = expected then () else err "unexpected ordinal induction instance"
 end;

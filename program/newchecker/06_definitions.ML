@@ -780,8 +780,7 @@ struct
     [ (* conditional 3.22 def_class_conditional; the conditionals over types left this list on 2026-12-05 (#8183): they are theorems
          derived from rule IfDef (types/type_conditionals.ML) *)
       "def_class_conditional",
-      (* 3.40 thm_sigma_model and 3.41 thm_pi_predicate_model left this list on 2026-11-28: they are
-         object-level theorems (types/family_models.ML, universe_definitions.ML section 14). *)
+      (* 3.40 thm_sigma_model left this list on 2026-11-28: it is an object-level theorem (types/family_models.ML). *)
       (* reflective principles 4.01 axm_meta_instantiation-4.06 axm_meta_class_comprehension *)
       "axm_meta_instantiation", "axm_meta_generalisation", "axm_meta_conecessitation",
       "def_at_most_one_binder", "def_exists_unique_binder", "axm_meta_class_comprehension",
@@ -1236,7 +1235,7 @@ end;
 
 (* [WHY] D11 option 2 (docs/PLAN_4_BINDERS.md): the defined binders of the kernel.  P is the body,
    P[y/x] its substitution instance; the statements are those of the retired rules UniqDef,
-   ExisUniqDef (ticket #8094) and IotaDef (3.130 def_description_binder, Quine's definite description: the unique class
+   ExisUniqDef (ticket #8094) and IotaDef (3.135 def_description_binder, Quine's definite description: the unique class
    satisfying the body, proper classes included, otherwise the empty class; no choice used).
      def_at_most_one     at-most-one x.P  <->  forall x y ((P /\ P[y/x]) --> x = y)
      def_exists_unique  exists! x.P      <->  (exists x.P) /\ at-most-one x.P
@@ -1363,7 +1362,7 @@ val def_power_class_cert : KernelDefinitions.def_cert =
 
 (* ------------------------------------------------------------------------------------------
    Symbols mentioned by the primitive axioms, and everything their definitions use (TKT-8105).
-   [WHY] OmegaSetAx speaks about omega, PairSetAx about {a, b}, UnionSetAx about U, SizeLimAx and
+   [WHY] OmegaSetAx speaks about omega, PairSetAx about {a, b}, SizeLimAx and
    CardLessOrderAx about |.| and <, TarskiAx about "universe", EpsIndAx about V.  The meaning of
    such an axiom is fixed by the definition of the symbol, so that definition is part of the
    trusted theory: it is registered here, at kernel load time, and the "already defined" check in
@@ -1378,26 +1377,6 @@ val eOmega : Class.Expression = EInject (CHOmega);
 val eOn : Class.Expression = EInject (CHOn);
 val eSets : Class.Expression = EInject (CHSets);
 val eEmptySet : Class.Expression = EInject (CHEmptySet);
-
-(* mark(A, n) = {{0, n}} u {x | exists a. a in A /\ x = {{{a}}, n}}  (tag layer of the Dunaev pair) *)
-fun mark_class_term (cA : Class.Expression, cn : Class.Expression) : Class.Expression =
-  let
-    open GlobVar
-    val c0 = EInject (CHEmptySet)
-    fun sng t = EInject (CHSingleton t)
-    fun up (t1, t2) = EInject (CHUPair (t1, t2))
-    val hdr = sng (up (c0, cn))
-    val tagged_elem = up (sng (sng (sng (EVar va))), cn)
-    val cofo =
-      Exis (TyVariable_id (va, TClass))
-        (EInject (HP (TpAnd (
-          EInject (HP (TpIn (EVar va, cA))),
-          EInject (HPEq (EVar vx, tagged_elem))
-        ))))
-    val body_set = EInject (HC (CpKappa (mkka vx cofo)))
-  in
-    EInject (CHBinUnion (hdr, body_set))
-  end;
 
 (* 3.03 def_is_proper_class:
    forall (K:Class), (K proper) <-> ~(K set) *)
@@ -1865,7 +1844,7 @@ val def_injective_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.42 def_card_less_eq:
+(* 3.41 def_card_less_eq:
    forall (A:Class) (B:Class),
      (A <= B) <-> exists (f:Class), ((((f class-function) /\ (A c= Dom(f))) /\ (f[A] c= B)) /\ (f injective)) *)
 val def_card_lesseq_cert : KernelDefinitions.def_cert =
@@ -1898,7 +1877,7 @@ val def_card_lesseq_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.43 def_cardinality:
+(* 3.42 def_cardinality:
    forall (K:Class), |K| = (On n Inter({a | (a in On) /\ (K <= a)})) *)
 val def_cardinality_cert : KernelDefinitions.def_cert =
   let
@@ -1925,7 +1904,7 @@ val def_cardinality_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.44 def_card_less:
+(* 3.43 def_card_less:
    forall (A:Class) (B:Class), (A < B) <-> ~(B <= A) *)
 val def_card_less_cert : KernelDefinitions.def_cert =
   let
@@ -1943,7 +1922,7 @@ val def_card_less_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.46 def_hereditary_class:
+(* 3.45 def_hereditary_class:
    forall (A:Class), (A Hereditary) <-> forall (B:Class), ((B in A) -> forall (X:Class), ((X c= B) -> (X in A))) *)
 val def_hereditary_class_cert : KernelDefinitions.def_cert =
   let
@@ -1970,7 +1949,7 @@ val def_hereditary_class_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.47 def_powerful_class:
+(* 3.46 def_powerful_class:
    forall (U:Class), (U Powerful) <-> forall (B:Class), ((B in U) -> (Pow(B) in U)) *)
 val def_powerful_class_cert : KernelDefinitions.def_cert =
   let
@@ -1993,7 +1972,7 @@ val def_powerful_class_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.48 def_pairful_class:
+(* 3.47 def_pairful_class:
    forall (U:Class), (U Pairful) <-> forall (A:Class) (B:Class), (((A in U) /\ (B in U)) -> ({A,B} in U)) *)
 val def_pairful_class_cert : KernelDefinitions.def_cert =
   let
@@ -2020,7 +1999,7 @@ val def_pairful_class_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.49 def_tight_class:
+(* 3.48 def_tight_class:
    forall (U:Class), (U Tight) <-> forall (B:Class), ((B c= U) -> ((B < U) <-> (B in U))) *)
 val def_tight_class_cert : KernelDefinitions.def_cert =
   let
@@ -2046,7 +2025,7 @@ val def_tight_class_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.50 def_singleton_set (with backward-compatible alias "def_singleton"):
+(* 3.49 def_singleton_set (with backward-compatible alias "def_singleton"):
    forall (a:Class), {a} = {x | x = a} *)
 val def_singleton_cert : KernelDefinitions.def_cert =
   let
@@ -2065,7 +2044,7 @@ val def_singleton_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.51 def_unordered_pair:
+(* 3.50 def_unordered_pair:
    forall (a:Class) (b:Class), {a, b} = {x | (x = a) \/ (x = b)} *)
 val def_upair_cert : KernelDefinitions.def_cert =
   let
@@ -2087,7 +2066,7 @@ val def_upair_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.54 def_binary_union:
+(* 3.52 def_binary_union:
    forall (A:Class) (B:Class), (A u B) = {x | (x in A) \/ (x in B)} *)
 val def_binunion_cert : KernelDefinitions.def_cert =
   let
@@ -2109,7 +2088,7 @@ val def_binunion_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.56 def_binary_intersection (with backward-compatible alias "def_binary_inter"):
+(* 3.58 def_binary_intersection (with backward-compatible alias "def_binary_inter"):
    forall (A:Class) (B:Class), (A n B) = {x | (x in A) /\ (x in B)} *)
 val def_bininter_cert : KernelDefinitions.def_cert =
   let
@@ -2153,7 +2132,26 @@ val def_successor_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.58 def_inductive_class:
+(* def_set0, def_set1, def_set2:  set0 = emptyset,  set1 = Succ(set0),  set2 = Succ(set1).
+   [WHY] Operator 2026-12-10: where only distinctness matters (the tags of the Dunaev pair and
+   of mark), statements say set0, set1, set2 instead of spelling the von Neumann numerals. *)
+fun set_numeral (k: int) : Class.Expression =
+  EInject (HC (CpSymbol ("set" ^ Int.toString k, false, [])));
+
+fun numeral_definition (k: int) (rhs_term: Class.Expression) : KernelDefinitions.def_cert =
+  KernelDefinitions.new_class_definition {
+    name = "def_set" ^ Int.toString k,
+    params = [],
+    extra_bound = [],
+    lhs = fn _ => set_numeral k,
+    rhs = fn _ => (fn _ => rhs_term)
+  };
+
+val def_set0_cert : KernelDefinitions.def_cert = numeral_definition 0 (EInject CHEmptySet);
+val def_set1_cert : KernelDefinitions.def_cert = numeral_definition 1 (ord_succ_of (set_numeral 0));
+val def_set2_cert : KernelDefinitions.def_cert = numeral_definition 2 (ord_succ_of (set_numeral 1));
+
+(* 3.60 def_inductive_class:
    forall (X:Class), (X Ind) <-> ((emptyset in X) /\ forall (a:Class), ((a in X) -> (Succ(a) in X))) *)
 val def_inductive_class_cert : KernelDefinitions.def_cert =
   let
@@ -2179,7 +2177,7 @@ val def_inductive_class_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.59 def_omega:
+(* 3.61 def_omega:
    forall (x:Class), ((x in omega) <-> forall (Q:Class), ((Q Ind) -> (x in Q))) *)
 val def_omega_cert : KernelDefinitions.def_cert =
   let
@@ -2201,7 +2199,7 @@ val def_omega_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.71 def_class_universe:
+(* 3.73 def_class_universe:
    forall (U:Class), (U class-universe) <->
      (((omega in U) /\ (((U transitive) /\ (U Hereditary)) /\ ((U Powerful) /\ (U Tight)))) /\ (U Pairful)) *)
 val def_class_universe_cert : KernelDefinitions.def_cert =
@@ -2248,14 +2246,45 @@ val def_universe_cert : KernelDefinitions.def_cert =
     }
   end;
 
-(* 3.79 def_dunaev_ordered_pair:
-   forall (A:Class) (B:Class), (A, B) = (mark(A, 1) u mark(B, 2)) *)
+(* def_class_lists:  mark(A, n) = {{set0, n}} u {x | exists a. (a in A) /\ (x = {{{a}}, n})}
+   (the tag layer of the Dunaev pair; it works for proper classes A) *)
+fun mark_of (A: Class.Expression, n: Class.Expression) : Class.Expression =
+  EInject (HC (CpSymbol ("mark", false, [EInject (HLO (VClass A)), EInject (HLO (VClass n))])));
+
+val def_class_lists_cert : KernelDefinitions.def_cert =
+  let
+    open GlobVar
+  in
+    KernelDefinitions.new_class_definition {
+      name = "def_class_lists",
+      params = [LVariable_id vA, LVariable_id vn],
+      extra_bound = [LVariable_id vx, LVariable_id va],
+      lhs = fn [A, n] => mark_of (A, n)
+             | _ => raise (excErr "def_class_lists: arity mismatch"),
+      rhs = fn [A, n] => (fn [LVariable_id x, LVariable_id a] =>
+        let
+          fun sng t = EInject (CHSingleton t)
+          fun up (t1, t2) = EInject (CHUPair (t1, t2))
+          val hdr = sng (up (set_numeral 0, n))
+          val tagged_elem = up (sng (sng (sng (EVar a))), n)
+          val cofo =
+            Exis (TyVariable_id (a, TClass))
+              (EInject (HP (TpAnd (
+                EInject (HP (TpIn (EVar a, A))),
+                EInject (HPEq (EVar x, tagged_elem))
+              ))))
+        in
+          EInject (CHBinUnion (hdr, EInject (HC (CpKappa (mkka x cofo)))))
+        end
+       | _ => raise (excErr "def_class_lists: extra_bound mismatch"))
+       | _ => raise (excErr "def_class_lists: params mismatch")
+    }
+  end;
+
+(* def_dunaev_ordered_pair:  (A, B) = mark(A, set1) u mark(B, set2) *)
 val def_dunaev_opair_cert : KernelDefinitions.def_cert =
   let
     open GlobVar
-    val c0 = EInject (CHEmptySet)
-    val c1 = EInject (CHSingleton c0)
-    val c2 = EInject (CHUPair (c0, c1))
   in
     KernelDefinitions.new_class_definition {
       name = "def_dunaev_ordered_pair",
@@ -2264,7 +2293,7 @@ val def_dunaev_opair_cert : KernelDefinitions.def_cert =
       lhs = fn [A, B] => EInject (CHOPair (A, B))
              | _ => raise (excErr "def_dunaev_ordered_pair: arity mismatch"),
       rhs = fn [A, B] => (fn _ =>
-        EInject (CHBinUnion (mark_class_term (A, c1), mark_class_term (B, c2))))
+        EInject (CHBinUnion (mark_of (A, set_numeral 1), mark_of (B, set_numeral 2))))
        | _ => raise (excErr "def_dunaev_ordered_pair: params mismatch")
     }
   end;
@@ -2317,7 +2346,7 @@ fun HeredityAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LV
     end;
 
 
-(** Rule: SizeLimAx (3.45 axm_size_limitation: forall X, (X in V) <-> (|X| < |V|)) **)
+(** Rule: SizeLimAx (3.44 axm_size_limitation: forall X, (X in V) <-> (|X| < |V|)) **)
 fun SizeLimAx_Stmt_Expression (LVariable_id X': LVariable) : Stmt.Expression =
   let
     val X = CEVar X'
@@ -2327,7 +2356,7 @@ fun SizeLimAx_Stmt_Expression (LVariable_id X': LVariable) : Stmt.Expression =
         (Iff (In X Sets) (EInject (HPLess (CCard X, CCard Sets))))))
   end;
 
-(** Rule: CardLessOrderAx (3.43 def_cardinality/3.42/def_card_less: forall A B, (|A| < |B|) <-> (A < B)) **)
+(** Rule: CardLessOrderAx (3.42 def_cardinality/3.42/def_card_less: forall A B, (|A| < |B|) <-> (A < B)) **)
 fun CardLessOrderAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression =
   if A' = B' then
     ERROR "CardLessOrderAx: bound variables must be distinct"
@@ -2342,7 +2371,7 @@ fun CardLessOrderAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B
     end;
 
 
-(** Rule: PairSetAx (3.51 def_unordered_pair Unordered pair sethood: forall A B, ((A set) /\ (B set)) -> ({A,B} set)) **)
+(** Rule: PairSetAx (3.50 def_unordered_pair Unordered pair sethood: forall A B, ((A set) /\ (B set)) -> ({A,B} set)) **)
 fun PairSetAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVariable) : Stmt.Expression =
   if A' = B' then
     ERROR "PairSetAx: bound variables must be distinct"
@@ -2357,20 +2386,13 @@ fun PairSetAx_Stmt_Expression (LVariable_id A': LVariable) (LVariable_id B': LVa
     end;
 
 
-(** Rule: OmegaSetAx (3.60 axm_omega_is_set: (omega set)) **)
+(** Rule: OmegaSetAx (3.62 axm_omega_is_set: (omega set)) **)
 fun OmegaSetAx_Stmt_Expression () : Stmt.Expression =
   Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Set (EInject (CHOmega))));
 
-(** Rules: IfTrueAx / IfFalseAx (3.22a / 3.22b conditional elimination):
-      |- phi --> ((IF phi THEN A ELSE B FI) = A)
-      |- (~phi) --> ((IF phi THEN A ELSE B FI) = B)
-    [WHY] Before these rules the class conditional EIf was characterised only by the
-    reflective schema 3.22 def_class_conditional (under TpHolds), so no object-level proof could
-    reason about F(a) (def_value_at_arg) or anything built on it.  Soundness / conservativity:
-    in MK, IF phi THEN A ELSE B FI is eliminable as { v | (phi /\ v in A) \/ (~phi /\ v in B) }
-    (exactly 3.22 def_class_conditional), and both rules hold for that class by ComprAx and extensionality.
-    Guard: phi, A, B must be object-level (Fm_0 / Class_0), as for ComprAx, so no reflection
-    (TpHolds, FFI, IFV, Enc, ...) can enter through the conditional. **)
+(** Guard of the class conditional (rule IfDef below): phi, A, B must be object-level
+    (Fm_0 / Class_0), as for ComprAx, so no reflection (TpHolds, FFI, IFV, Enc, ...) can enter
+    through the conditional. **)
 fun if_ax_guard (rule: string) (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : unit =
   if KernelDefinitions.is_object_level_fm0 phi
      andalso KernelDefinitions.is_object_level_class0 A
@@ -2378,21 +2400,7 @@ fun if_ax_guard (rule: string) (phi: Truth.Expression) (A: Class.Expression) (B:
   then ()
   else ERROR (rule ^ ": phi, A, B must be object-level (Fm_0 / Class_0)");
 
-fun IfTrueAx_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : Stmt.Expression =
-  (if_ax_guard "IfTrueAx" phi A B;
-   Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-     ((Impl phi (Eq (EIf (phi, A, B)) A))));
-
-fun IfFalseAx_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) : Stmt.Expression =
-  (if_ax_guard "IfFalseAx" phi A B;
-   Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-     ((Impl (Neg phi) (Eq (EIf (phi, A, B)) B))));
-
-(** Rule: VUniverseAx (Backup axiom for 3.72 thm_universal_class_is_class_universe: (V class-universe)) **)
-fun VUniverseAx_Stmt_Expression () : Stmt.Expression =
-  Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((EInject (HPClassUniverse Sets)));
-
-(** Rule: TarskiAx (3.73 axm_tarski_universes, part of MKTD1 by definition, FACTBOOK section 1):
+(** Rule: TarskiAx (3.75 axm_tarski_universes, part of MKTD1 by definition, FACTBOOK section 1):
     forall (x:Class), (x set) --> exists (u:Class), ((u universe) /\ (x in u)) **)
 fun TarskiAx_Stmt_Expression () : Stmt.Expression =
   let
@@ -2410,25 +2418,7 @@ fun TarskiAx_Stmt_Expression () : Stmt.Expression =
   end;
 
 
-(** Rule: UnionSetAx (3.106 thm_union axm_union): forall (x:Class), (x set) --> (U(x) set)
-    [WHY] The union axiom is not independent: it is derivable from limitation of size, powerset,
-    heredity and pairing by Azriel Levy's argument (Levy, "On Von Neumann's Axiom System for Set
-    Theory", Amer. Math. Monthly 75 (1968); foundations/080_azriel_levi_union_thm.tex, theorem
-    "union of a set is a set", label thm:unionisset). It is a primitive here only until that
-    derivation is formalised in the kernel; once it is, this rule becomes a theorem and is retired.
-    Every proof that uses it is listed under axm_union in the axiom footprint. **)
-fun UnionSetAx_Stmt_Expression () : Stmt.Expression =
-  let
-    val vx = GlobVar.vx
-    fun hp t = EInject (HP t)
-    val x = EVar vx
-  in
-    Stmt_Expression Fau (Ctx_EQuote (XCtx []))
-      ((Fora (TyVariable_id (vx, TClass))
-        (hp (TpImpl (EInject (HPSet x), EInject (HPSet (EInject (CHUnion x))))))))
-  end;
-
-(** Rule: EpsChoiceAx (3.128 axm_global_choice), a schema over object-level phi:
+(** Rule: EpsChoiceAx (3.133 axm_global_choice), a schema over object-level phi:
       (exists (x:Class), (x set) /\ phi) --> (eps x. phi) in {x | phi}
     [WHY] operator 2026-12-03 (decisions.txt, "global-choice"): eps is a primitive binder (D3)
     and had no axiom, so nothing could be proved about it. This axiom makes eps a global choice
@@ -2517,7 +2507,7 @@ fun ZetaClassAx_Stmt_Expression (A: Class.Expression) (t: Class.Expression) (x: 
      end);
 
 (* [WHY] RETIRED 2026-12-03 (D11 option 2, docs/PLAN_4_BINDERS.md): the defining-axiom rules
-   UniqDef (at most one, ticket #8094), ExisUniqDef (exists unique, #8094) and IotaDef (3.130 def_description_binder,
+   UniqDef (at most one, ticket #8094), ExisUniqDef (exists unique, #8094) and IotaDef (3.135 def_description_binder,
    Quine's definite description) are replaced by the binder definitions def_at_most_one,
    def_exists_unique and def_description below and the one rule BinderDef; the statements are the same. *)
 
@@ -2535,9 +2525,8 @@ fun BinderDef_Stmt_Expression (name: string) (x: Variable) (phi: Truth.Expressio
     for object-level phi, A, B and a variable z that is not free in phi, A or B.
     [WHY] A definition (kind D, core): the conditional is a name for this comprehension class,
     so replacing it by the class removes it (eliminable, mktd1_model.tex "Conditionals are
-    eliminable").  IfTrueAx and IfFalseAx follow from it by comprehension and extensionality;
-    the library proves them (types/conditional_from_comprehension.ML) and no longer uses the two
-    primitive axioms, which stay in the kernel unused.  Same guard as IfTrueAx / IfFalseAx. **)
+    eliminable").  The two laws IF phi THEN A ELSE B FI = A (under phi) and = B (under ~phi)
+    follow from it by comprehension and extensionality (types/conditional_from_comprehension.ML). **)
 fun IfDef_Stmt_Expression (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) (z: Variable) : Stmt.Expression =
   (if_ax_guard "IfDef" phi A B;
    if var_free_in_truth z phi orelse var_free_in_class z A orelse var_free_in_class z B

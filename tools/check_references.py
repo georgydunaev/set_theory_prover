@@ -3,7 +3,7 @@
 tools/check_references.py -- cross-repository consistency of references to index entries.
 
 [WHY] The book (foundations), the Obelisk site's hand-written pages, the author's site and the
-set_theory_prover docs all mention index entries (e.g. "3.68 thm_omega_cardinal") and their
+set_theory_prover docs all mention index entries (e.g. "3.70 thm_omega_cardinal") and their
 status ("machine-checked", "not proved").  The only source of these facts is the generated
 report obeliskproofassistant.github.io/generated/theory_db.json.  This script reads that report
 and flags text that disagrees with it, so no repository repeats the facts by hand.
@@ -11,7 +11,7 @@ and flags text that disagrees with it, so no repository repeats the facts by han
 Checks, for every file scanned:
   1. a name that looks like an entry name (def_/axm_/thm_/rul_/stm_ + snake_case, or a former
      Def/Axm/Thm/Rul + CamelCase name) exists in the report;
-  2. an entry number written next to a name (either order, e.g. "3.68 thm_omega_cardinal ThmX" or "ThmX (3.68 thm_omega_cardinal)")
+  2. an entry number written next to a name (either order, e.g. "3.70 thm_omega_cardinal ThmX" or "ThmX (3.70 thm_omega_cardinal)")
      is the number the report gives;
   3. a claim word next to a name ("machine-checked", "verified", "proved", "not proved", ...)
      agrees with the entry's status (Verified or not);

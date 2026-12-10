@@ -39,7 +39,6 @@ A13	Truth	Γ ⊢ ⊤	Assert truth in the supplied context.
 ComprAx	Class comprehension	x ∈ {x | φ} ↔ (Set(x) ∧ φ)	Unfold membership in a class defined by an object-level predicate on classes.
 EpsIndAx	Membership induction	𝒫(K) ⊆ K → V ⊆ K	If `K` contains every member of its power class, membership induction gives that `K` contains every set.
 PowSetAx	Power set	Set(A) → Set(𝒫(A))	Use closure of sets under the power-set operation.
-IffDef	Definition of equivalence (no longer used)	(A ↔ B) is equivalent to (A → B) ∧ (B → A)	The former definition of the biconditional. Since 2026-12-10 no proof uses it: the axioms IffFwd, IffBwd and IffIntro govern ↔, and the equivalence is the theorem thm_iff_conjunction.
 IffFwd	Biconditional elimination, forward	⊢ (A ↔ B) → (A → B)	From a biconditional, its left side implies its right side.
 IffBwd	Biconditional elimination, backward	⊢ (A ↔ B) → (B → A)	From a biconditional, its right side implies its left side.
 IffIntro	Biconditional introduction	⊢ (A → B) → ((B → A) → (A ↔ B))	Two implications in opposite directions give the biconditional.
@@ -53,14 +52,10 @@ SizeLimAx	Limitation of size	X ∈ V ↔ |X| < |V|	Characterize the sets among c
 CardLessOrderAx	Compare cardinalities	|A| < |B| ↔ A < B	Relate the strict comparison of cardinalities to the strict comparison of their representative classes.
 PairSetAx	Sethood of an unordered pair	(Set(A) ∧ Set(B)) → Set({A,B})	Build a set containing the two supplied sets as its elements.
 OmegaSetAx	Sethood of the natural numbers	Set(ω)	Use the axiom that the class of natural numbers is a set.
-IfTrueAx	Select the true branch	φ → (if φ then A else B) = A	Reduce a class conditional once its object-level condition has been proved.	With condition `⊤` and branches `∅` and `V`, the axiom gives `⊤ → (if ⊤ then ∅ else V) = ∅`.
-IfFalseAx	Select the false branch	¬φ → (if φ then A else B) = B	Reduce a class conditional once its object-level condition has been refuted.	With condition `⊥` and branches `∅` and `V`, the axiom gives `¬⊥ → (if ⊥ then ∅ else V) = V`.
 IfDef	Define a class conditional	(if φ then A else B) = {z | (φ ∧ z ∈ A) ∨ (¬φ ∧ z ∈ B)}	Expand the conditional into class comprehension using a fresh bound variable `z`.
-VUniverseAx	The class of all sets is a universe	Universe(V)	Introduce the kernel axiom that `V` satisfies the universe predicate.	The axiom supplies the closed sequent `𝓕, [] ⊢ Universe(V)`, with no choice of parameters.
 TarskiAx	Tarski’s universe axiom	Set(x) → ∃u (Universe(u) ∧ x ∈ u ∧ Set(u))	Place a given set inside a universe that is itself a set.
 SigmaAx	Explicit substitution in a formula	φ(|t/x|) ↔ φ[t/x]	Relate an explicit substitution to the formula obtained by capture-free substitution.	In the formula `x ∈ V`, substituting `∅` for `x` gives `∅ ∈ V`. The explicit substitution is equivalent to that formula.
 SigmaClassAx	Explicit substitution in a class term	A(|t/x|) = A[t/x]	Relate an explicit substitution to the class term obtained by capture-free substitution.	In the class term `x`, substituting `∅` for `x` gives the equality `x(|∅/x|) = ∅`.
 ZetaAx	Expand a formula let-binding	(let x = t in φ) ↔ ∃x (x = t ∧ φ)	Express a local binding as a quantified formula. The bound variable must not occur free in `t`.	The formula `let x = ∅ in x ∈ V` expands to `∃x (x = ∅ ∧ x ∈ V)`.
 ZetaClassAx	Expand a class let-binding	(let x = t in A) = {z | ∃x (x = t ∧ z ∈ A)}	Express a local binding by class comprehension using a fresh variable `z` and a let-variable absent from `t`.	The term `let x = ∅ in x` expands to `{z | ∃x (x = ∅ ∧ z ∈ x)}` with `z` fresh.
-UnionSetAx	Sethood of a union	Set(x) → Set(⋃x)	Use closure of sets under union.	Instantiating the universally quantified axiom at `ω` gives `Set(ω) → Set(⋃ω)`.
 EpsChoiceAx	Choose a satisfying set	(∃x (Set(x) ∧ φ)) → (εx.φ) ∈ {x | φ}	When an object-level predicate holds of some set, the choice term selects a set satisfying it.

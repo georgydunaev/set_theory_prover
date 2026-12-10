@@ -18,7 +18,6 @@ def_semi_singleton
 def_semi_singleton_subclass
 thm_family_evaluation
 thm_sigma_model
-thm_pi_predicate_model
 def_card_less_eq
 def_cardinality
 def_card_less
@@ -45,9 +44,11 @@ thm_von_neumann_stage_sub_universe
 thm_universe_sub_von_neumann_stage
 thm_universe_eq_von_neumann_stage_inter_on
 def_domain_restriction
-def_transfinite_approximation
 def_recursion_law
+def_transfinite_approximation
 def_approximation_on
+def_recursion_solution
+def_graph_agreement
 def_transfinite_recursion_graph
 def_von_neumann_step_generator
 thm_transfinite_approx_coherence

@@ -25,12 +25,11 @@ and for every theorem it is visible whether its proof uses only the core.
 Where we are. FACTBOOK section 3 lists the kernel axioms and rules of MKTD1 and, separately,
 the core axioms (computed from Thm.rule_extension in program/newchecker/07_theorems.ML). Global
 choice belongs to the core (decided 2026-12-03, docs/decisions.txt "global-choice"; kernel axiom
-EpsChoiceAx, entry 3.128 axm_global_choice), and the model article lists the core axioms separately from the
+EpsChoiceAx, entry 3.133 axm_global_choice), and the model article lists the core axioms separately from the
 further primitives. Besides the core, the kernel assumes CardLessOrderAx (a theorem of MK with
 global choice), the substitution and let axioms SigmaAx and ZetaAx and the reflection rules.
-UnionSetAx is primitive but proved from the core (3.106 thm_union). The class conditional is a definition
-(rule IfDef, core) since 2026-12-04 (D12); the former axioms IfTrueAx and IfFalseAx are kept but
-used by no proof. generated/theory_db.json has the computed fields core_only and extensions_used
+The union axiom is proved from the core (3.110 thm_union). The class conditional is a definition
+(rule IfDef, core) since 2026-12-04 (D12). generated/theory_db.json has the computed fields core_only and extensions_used
 for every entry with a kernel proof. MKTD3 assumes a different set of postulates (goal 4).
 
 Next steps. The cardinal order axiom is to be derived from global choice
@@ -191,8 +190,8 @@ of definitions", ASTRA-04). The reflective principles are justified on paper und
 ("Soundness of the full calculus under R", #8161), which the kernel enforces for instances. The description binders ι and ε
 exist only as syntax. Since 2026-12-03 the models of dependent types are named classes with
 their rules as kernel theorems (Sigma, Pi, function space, W-type: entries def_dependent_sum to
-thm_w_type_inversion, types/type_former_models.ML). Entries 3.136 thm_set_image–3.140 thm_operation_lambda prove the set-image
-theorem, sethood of Sigma(B) and Pi(B), and abstraction on a set domain (#8127). W recursion
+thm_w_type_inversion, types/type_former_models.ML). Entries thm_set_image to thm_dependent_product_abstraction prove the set-image
+theorem, sethood of Sigma(B) and Pi(B), function characterization of Pi(B), and unique abstraction on a set domain (#8127). W recursion
 remains open (#8126).
 
 Next steps, in order. The general argument for definitions (one piece of work justifies every
@@ -246,21 +245,20 @@ its kind (Axm, Def, Thm, Rul, Stm) and has a row in docs/plain_words.txt. New re
 because a chapter of the book or a question about the kernel needs them.
 
 Specific targets, in order.
-  a. Derive the union axiom (3.106 thm_union, UnionSetAx). Done from Tarski's axiom and heredity
-     (2026-12-03: 3.106 thm_union is thm_union, types/union_from_tarski.ML). Still open: Azriel Levy's
+  a. Derive the union axiom (3.110 thm_union). Done from Tarski's axiom and heredity
+     (2026-12-03: 3.110 thm_union is thm_union, types/union_from_tarski.ML). Still open: Azriel Levy's
      argument from limitation of size, power set, heredity and pairing, without Tarski's axiom
      (AstraTasks ASTRA-06, foundations ASTRA-F01).
   b. Derive the textbook regularity axiom from epsilon-induction (decisions.txt, "regularity").
-  c. Prove that Obelisk's universes (3.71 def_class_universe) are exactly the textbook Grothendieck universes
+  c. Prove that Obelisk's universes (3.73 def_class_universe) are exactly the textbook Grothendieck universes
      (decisions.txt, "universe").
   d. Long term: prove 5.01 thm_loeb and 5.02 thm_second_incompleteness in the kernel. This needs coding of syntax inside the theory,
      starting from the small case of SubstVar.
 
 How to tell it is achieved.
   - Each target has the status "Verified" in generated/theory_db.json, and its axioms-used list
-    does not contain what it was meant to replace. For (a): entry 3.106 thm_union has the prefix Thm and
-    keeps its number and formula (done), and no proof uses the kernel axiom UnionSetAx, which
-    stays in the kernel because kernel axioms are not deleted (axiom footprint).
+    does not contain what it was meant to replace. For (a): entry 3.110 thm_union has the prefix Thm and
+    keeps its number and formula (done); the kernel has no union axiom.
   - Every \kernelstmt in the book refers to an entry whose status the book states correctly
     (tools/check_references.py).
   - The commit that adds a theorem names the chapter or the kernel question that uses it.

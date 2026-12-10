@@ -642,7 +642,6 @@ fun PowSetAx_prf K      = Prf_id (PPowSetAx_prf (K)     );
 
 
 fun  EqDef_prf x y   = Prf_id (PKernelDef_prf ("def_class_eq", [x, y]));
-fun IffDef_prf A B   = Prf_id (PIffDef_prf (A,B));
 fun IffFwd_prf A B = Prf_id (PIffFwd_prf (A,B));
 fun IffBwd_prf A B = Prf_id (PIffBwd_prf (A,B));
 fun IffIntro_prf A B = Prf_id (PIffIntro_prf (A,B));
@@ -668,12 +667,8 @@ fun SizeLimAx_prf X = Prf_id (PSizeLimAx_prf X);
 fun CardLessOrderAx_prf A B = Prf_id (PCardLessOrderAx_prf (A, B));
 fun PairSetAx_prf A B = Prf_id (PPairSetAx_prf (A, B));
 fun OmegaSetAx_prf () = Prf_id POmegaSetAx_prf;
-fun IfTrueAx_prf phi A B = Prf_id (PIfTrueAx_prf (phi, A, B));
-fun IfFalseAx_prf phi A B = Prf_id (PIfFalseAx_prf (phi, A, B));
 fun IfDef_prf phi A B z = Prf_id (PIfDef_prf (phi, A, B, z));
-fun VUniverseAx_prf () = Prf_id PVUniverseAx_prf;
 fun TarskiAx_prf () = Prf_id PTarskiAx_prf;
-fun UnionSetAx_prf () = Prf_id PUnionSetAx_prf;
 fun EpsChoiceAx_prf bphi = Prf_id (PEpsChoiceAx_prf bphi);
 fun SigmaAx_prf phi t x = Prf_id (PSigmaAx_prf (phi, t, x));
 fun SigmaClassAx_prf a t x = Prf_id (PSigmaClassAx_prf (a, t, x));

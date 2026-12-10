@@ -467,7 +467,19 @@ struct
       if (burn (); p = q) then let val r = imp_refl env p in (r, r) end
       else
         case (p, q) of
-            (EInject (HP hp), EInject (HP hq)) =>
+            (ESubst (phi, EInject (HLO (VClass t)), x), _) =>
+              let
+                val s = weak_g env (Thm.SigmaAx phi t x)
+                val (sf, sr) = split_iff s
+                val (f, r) = fcong env (#2 (lhs_rhs_iff s)) q
+              in (DefGen.impl_trans sf f, DefGen.impl_trans r sr) end
+          | (_, ESubst (phi, EInject (HLO (VClass t)), x)) =>
+              let
+                val s = weak_g env (Thm.SigmaAx phi t x)
+                val (sf, sr) = split_iff s
+                val (f, r) = fcong env p (#2 (lhs_rhs_iff s))
+              in (DefGen.impl_trans f sr, DefGen.impl_trans sf r) end
+          | (EInject (HP hp), EInject (HP hq)) =>
               (case (hp, hq) of
                    (TpNeg a, TpNeg b) =>
                      let val (f, r) = fcong env a b in
@@ -491,39 +503,66 @@ struct
                      end
                  | (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (y, ty), a))),
                     TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (y', ty'), b)))) =>
-                     if y = y' andalso ty = ty' andalso ty = TClass then
-                       let val (f, r) = fcong env a b in
-                         (fora_imp env (y, ty) a b f, fora_imp env (y, ty) b a r)
-                       end
-                     else if ty = ty' andalso ty = TClass then
+                     if ty = ty' andalso ty = TClass then
                        let
-                         val (b2, to2, back2) =
-                           alpha_fora env (y', ty) b y
-                           handle EqSubstError m => raise EqSubstError m
-                                | _ => raise EqSubstError "fcong: forall binders differ and cannot be renamed"
-                         val (f, r) = fcong env p (Fora (TyVariable_id (y, ty)) b2)
+                         fun via_fresh () =
+                           let
+                             val gl = #gl env
+                             val w = DefGen.fresh_var ()
+                             val th_aw = inst (lo_class (EVar w)) (hyp p gl)
+                             val th_bw = inst (lo_class (EVar w)) (hyp q gl)
+                             val (f, r) = fcong env (DefGen.concl th_aw) (DefGen.concl th_bw)
+                           in
+                             (ImplR (ForaR (Fm_EQuote b) w y' TClass (MP th_aw (lift [p] f))),
+                              ImplR (ForaR (Fm_EQuote a) w y TClass (MP th_bw (lift [q] r))))
+                           end
                        in
-                         (DefGen.impl_trans f back2, DefGen.impl_trans to2 r)
+                         if y = y' then
+                           (let val (f, r) = fcong env a b in
+                              (fora_imp env (y, ty) a b f, fora_imp env (y, ty) b a r)
+                            end handle EqSubstError m => raise EqSubstError m | _ => via_fresh ())
+                         else via_fresh ()
                        end
                      else raise EqSubstError "fcong: forall binders are not of type Class"
                  | (TpExis (Fm_TyBound_id (TyBound_id (TyVariable_id (y, ty), a))),
                     TpExis (Fm_TyBound_id (TyBound_id (TyVariable_id (y', ty'), b)))) =>
-                     if y = y' andalso ty = ty' andalso ty = TClass then
-                       let val (f, r) = fcong env a b in
-                         (exis_imp env (y, ty) a b f, exis_imp env (y, ty) b a r)
+                     if ty = ty' andalso ty = TClass then
+                       let
+                         fun via_fresh () =
+                           let
+                             val gl = #gl env
+                             val w = DefGen.fresh_var ()
+                             val lw = lo_class (EVar w)
+                             val aw = case Truth_Expression_subst lw Nat.zero y a of
+                                          SOME f => f | NONE => raise EqSubstError "fcong: exists subst a"
+                             val bw = case Truth_Expression_subst lw Nat.zero y' b of
+                                          SOME f => f | NONE => raise EqSubstError "fcong: exists subst b"
+                             val (f, r) = fcong env aw bw
+                             val th_bw = MP (hyp aw gl) (lift [aw] f)
+                             val th_aw = MP (hyp bw gl) (lift [bw] r)
+                           in
+                             (ImplR (ExisL (Fm_EQuote a) w y TClass (ExisR (Fm_EQuote b) lw y' th_bw)),
+                              ImplR (ExisL (Fm_EQuote b) w y' TClass (ExisR (Fm_EQuote a) lw y th_aw)))
+                           end
+                       in
+                         if y = y' then
+                           (let val (f, r) = fcong env a b in
+                              (exis_imp env (y, ty) a b f, exis_imp env (y, ty) b a r)
+                            end handle EqSubstError m => raise EqSubstError m | _ => via_fresh ())
+                         else via_fresh ()
                        end
-                     else raise EqSubstError "fcong: exists binders differ or are not of type Class"
+                     else raise EqSubstError "fcong: exists binders are not of type Class"
                  (* [WHY] D11 option 2: a defined formula binder is unfolded by its binder
                     definition (rule BinderDef), with fresh auxiliary variables *)
                  | (TpBinder (n, Fm_TyBound_id (TyBound_id (TyVariable_id (y, ty), a))),
                     TpBinder (n', Fm_TyBound_id (TyBound_id (TyVariable_id (y', ty'), b)))) =>
                      (case KernelDefinitions.binder_definition_of_symbol n of
                           SOME d =>
-                            if n = n' andalso y = y' andalso ty = ty' andalso ty = TClass then
+                            if n = n' andalso ty = ty' andalso ty = TClass then
                               let
                                 val ws = List.map (fn _ => DefGen.fresh_var ()) (#2 (KernelDefinitions.binder_vars d))
                               in
-                                def_pair_cong env (Thm.BinderDef d y a ws) (Thm.BinderDef d y b ws)
+                                def_pair_cong env (Thm.BinderDef d y a ws) (Thm.BinderDef d y' b ws)
                               end
                             else raise EqSubstError "fcong: binders differ or are not of type Class"
                         | NONE => raise EqSubstError "fcong: unregistered binder symbol")
@@ -559,18 +598,13 @@ struct
           SOME true =>
             let
               val (tag, args) = valOf (pred_head p)
-              (* [WHY] fcong needs equal binder names: the definition's own names first (a
-                 restated theorem spells the bound variables as the definiens does), then fresh *)
-              fun via canonical =
-                let
-                  val up = weak_g env (unfold_single_vars canonical tag args (fn th => #1 (lhs_rhs_iff th)) p)
-                  val (up_f, up_r) = split_iff up
-                  val (f, r) = fcong env (#2 (lhs_rhs_iff up)) q
-                in
-                  (DefGen.impl_trans up_f f, DefGen.impl_trans r up_r)
-                end
+              val up0 = unfold_single_vars true tag args (fn th => #1 (lhs_rhs_iff th)) p
+                        handle _ => unfold_single_vars false tag args (fn th => #1 (lhs_rhs_iff th)) p
+              val up = weak_g env up0
+              val (up_f, up_r) = split_iff up
+              val (f, r) = fcong env (#2 (lhs_rhs_iff up)) q
             in
-              via true handle _ => via false
+              (DefGen.impl_trans up_f f, DefGen.impl_trans r up_r)
             end
         | SOME false => let val (f, r) = pred_cong env q p in (r, f) end
         | NONE => let val (up0, uq0) = unfold_pred_pair p q in def_pair_cong env up0 uq0 end
@@ -646,7 +680,13 @@ struct
             SOME (_, _, th) => eq_sym env th
           | NONE =>
         case (s, t) of
-            (EInject (HC (CpKappa fb1)), EInject (HC (CpKappa fb2))) => let val b1 = fb1 val b2 = fb2 in
+            (ESubst (a, EInject (HLO (VClass u)), x), _) =>
+              let val eq0 = weak_g env (Thm.SigmaClassAx a u x)
+              in eq_trans env eq0 (tcong env (#2 (lhs_rhs_eq eq0)) t) end
+          | (_, ESubst (b, EInject (HLO (VClass u)), x)) =>
+              let val eq0 = weak_g env (Thm.SigmaClassAx b u x)
+              in eq_trans env (tcong env s (#2 (lhs_rhs_eq eq0))) (eq_sym env eq0) end
+          | (EInject (HC (CpKappa fb1)), EInject (HC (CpKappa fb2))) => let val b1 = fb1 val b2 = fb2 in
               kappa_cong env (s, b1) (t, b2) end
           | (EIf (p, a, b), EIf (p', a', b')) => if_cong env (p, a, b) (p', a', b')
           | _ =>
@@ -659,7 +699,9 @@ struct
                   SOME true =>
                     let
                       val (tag, args) = valOf (class_head s)
-                      val us = weak_g env (unfold_single tag args (fn th => #1 (lhs_rhs_eq th)) s)
+                      val us0 = unfold_single_vars true tag args (fn th => #1 (lhs_rhs_eq th)) s
+                                handle _ => unfold_single_vars false tag args (fn th => #1 (lhs_rhs_eq th)) s
+                      val us = weak_g env us0
                     in
                       eq_trans env us (tcong env (#2 (lhs_rhs_eq us)) t)
                     end
@@ -889,7 +931,16 @@ struct
     fun find_abbreviation (tag: string) : KernelDefinitions.def_cert option =
       List.find (fn c => def_lhs_tag c = SOME tag) (!abbreviations)
 
+    (* closed equations |- c = d: an expansion writes d for c, and the congruences behind
+       def_expanded and restate may use them (set1 = {0}, operator 2026-12-10) *)
+    val proof_forms : Thm list ref = ref []
+    fun register_proof_form (th: Thm) : unit = proof_forms := !proof_forms @ [th]
+    fun proof_env () = mk_env (!proof_forms)
+
     fun expand_hook (t: Class.Expression) : Class.Expression option =
+      case List.find (fn th => #1 (lhs_rhs_eq th) = t) (!proof_forms) of
+          SOME th => SOME (#2 (lhs_rhs_eq th))
+        | NONE =>
       case class_head t of
           SOME (tag, args) =>
             Option.map (fn c => #2 (lhs_rhs_eq (abbreviation_body c args))) (find_abbreviation tag)
@@ -913,7 +964,7 @@ struct
         val xs = List.take (xs, DefGen.unfold_arity cert)
         val th0 = DefGen.inst_all th (List.map EVar xs)
         val _ = congruence_fuel := 0
-        val env = mk_env []
+        val env = proof_env ()
         val body =
           if KernelDefinitions.def_is_predicate cert then
             let
@@ -937,13 +988,54 @@ struct
         DefGen.close_foralls xs body
       end
 
+    val expanded_pool : (string * LVariable list list) list ref = ref []
+    val expanded_counter : int ref = ref 0
+
     fun expanded_cached (cert: KernelDefinitions.def_cert) (vars: LVariable list) : Thm =
-      let val key = (KernelDefinitions.def_name cert, vars)
+      let
+        val nm = KernelDefinitions.def_name cert
+        val key = (nm, vars)
       in
         case List.find (fn (k, _) => k = key) (!expanded_cache) of
             SOME (_, th) => th
-          | NONE => let val th = def_expanded cert vars
-                    in expanded_cache := (key, th) :: !expanded_cache; th end
+          | NONE =>
+              let
+                val base_label = DefGen.lemma_name nm "expanded"
+                val label =
+                  if vars = KernelDefinitions.def_vars cert
+                     andalso not (List.exists (fn (l, _) => l = base_label) (DefGen.lemmas ()))
+                  then base_label
+                  else (expanded_counter := !expanded_counter + 1;
+                        base_label ^ "_" ^ Int.toString (!expanded_counter))
+                (* [WHY] #8221: name the expanded definition once via DefGen.verify so every
+                   unfolding cites the NamedThm instead of copying its congruence proof tree. *)
+                val th = DefGen.verify label (def_expanded cert vars)
+              in
+                expanded_cache := (key, th) :: !expanded_cache; th
+              end
+      end
+
+    fun expanded_inst (cert: KernelDefinitions.def_cert) (args: Class.Expression list) : Thm =
+      let
+        val nm = KernelDefinitions.def_name cert
+        val canon = KernelDefinitions.def_vars cert
+        val variants =
+          case List.find (fn (n, _) => n = nm) (!expanded_pool) of
+              SOME (_, vs) => vs
+            | NONE => [canon]
+        fun try_list [] =
+              let
+                val fresh_vs = List.map (fn _ => DefGen.fresh_lvar ()) canon
+                val others = List.filter (fn (n, _) => n <> nm) (!expanded_pool)
+                val _ = expanded_pool := (nm, variants @ [fresh_vs]) :: others
+              in
+                DefGen.inst_all (expanded_cached cert fresh_vs) args
+              end
+          | try_list (vs :: rest) =
+              (DefGen.inst_all (expanded_cached cert vs) args
+               handle _ => try_list rest)
+      in
+        try_list variants
       end
 
     fun register_abbreviation (cert: KernelDefinitions.def_cert) : unit =
@@ -956,7 +1048,7 @@ struct
        (FamEq, RecursionLaw, ...) or unfolded: |- new <-> old by congruence. *)
     fun restate (new: Truth.Expression) (old: Thm) : Thm =
       let val _ = congruence_fuel := 0
-          val (_, back) = fcong (mk_env []) new (DefGen.concl old)
+          val (_, back) = fcong (proof_env ()) new (DefGen.concl old)
       in MP old back end
 
     (* fm with each subformula g for which hook g = SOME g' replaced by g' (outermost first;
@@ -978,11 +1070,16 @@ struct
                    | TpOr (a, b) => TpOr (r a, r b)
                    | TpFora bd => TpFora (rb bd)
                    | TpExis bd => TpExis (rb bd)
+                   | TpBinder (nm, bd) => TpBinder (nm, rb bd)
                    | other => other))
             | _ => fm
         end
     fun replace_fm (from: Truth.Expression, to: Truth.Expression) : Truth.Expression -> Truth.Expression =
       rewrite_fm (fn g => if g = from then SOME to else NONE)
+
+    (* restate old with every class subterm t for which hook t = SOME t' written as t' *)
+    fun fold_terms (hook: Class.Expression -> Class.Expression option) (old: Thm) : Thm =
+      restate (map_terms_truth (hook, fn _ => NONE) (DefGen.concl old)) old
 
     (* restate old with every subformula rewritten by hook *)
     fun fold_with (hook: Truth.Expression -> Truth.Expression option) (old: Thm) : Thm =
@@ -992,8 +1089,8 @@ struct
     fun fold_into (from: Truth.Expression, to: Truth.Expression) (old: Thm) : Thm =
       restate (replace_fm (from, to) (DefGen.concl old)) old
 
-    val _ = DefGen.unfold_hook := (fn cert => fn vars =>
+    val _ = DefGen.unfold_hook := (fn cert => fn args =>
       if List.exists (fn n => n = KernelDefinitions.def_name cert) (!expanded_on_unfold)
-      then SOME (expanded_cached cert vars) else NONE)
+      then SOME (expanded_inst cert args) else NONE)
   end
 end;
