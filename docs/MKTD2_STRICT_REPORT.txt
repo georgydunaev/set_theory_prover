@@ -3,8 +3,8 @@ Source: program/verified_theorems.ML; classification: program/mktd2_classificati
 Generator: tools/mktd2_strict_report.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null
 
-Records: 227; MKTD2: 188; MKTD2 schemata (type or symbol parameters): 31; MKTD3 only: 8
-Signature constants: 143; strict: 51; types and type formers: 15; symbols (R7): 76; not strict: 1
+Records: 227; MKTD2: 187; MKTD2 schemata (type or symbol parameters): 32; MKTD3 only: 8
+Signature constants: 144; strict: 52; types and type formers: 15; symbols (R7): 76; not strict: 1
 
 == Records
 1 thm_a01: MKTD2
@@ -227,7 +227,7 @@ Signature constants: 143; strict: 51; types and type formers: 15; symbols (R7): 
 325 thm_listw_to_list_round_trip: MKTD3 only -- R4: a W arity is not a set (W (Sum Unit A1) (ListArity A1))
 326 thm_tree_to_treew_round_trip: MKTD2 schema
 327 thm_treew_to_tree_round_trip: MKTD3 only -- R4: a W arity is not a set (W (Sum A1 Unit) (TreeArity A1))
-328 thm_small_identity: MKTD2
+328 thm_small_identity: MKTD2 schema
 329 thm_small_identity_by_large: MKTD3 only -- R1: a function over Y, whose elements are not all sets
 330 thm_natws_induction: MKTD2
 331 thm_listws_induction: MKTD2 schema
@@ -317,6 +317,3 @@ RightWS
 pst_funext: R1: a data function type over A, whose elements are not all sets
 
 == MKTD2 records that use a declaration or record outside MKTD2
-thm_natws_induction uses pst_funext: R1: a data function type over A, whose elements are not all sets
-thm_listws_induction uses pst_funext: R1: a data function type over A, whose elements are not all sets
-thm_treews_induction uses pst_funext: R1: a data function type over A, whose elements are not all sets

@@ -774,11 +774,12 @@ struct
         end
     | _ => false
 
-  (* R5: the type of a type parameter of a schema: LargeType i, or a type family
+  (* R5: the type of a type parameter of a schema: LargeType i, SmallType i (#8233), or a type family
      Pi (x : A). LargeType i over strict domains; an argument there instantiates the parameter *)
   and typeFamilyTypeIn (signatureCtx: Context) (ctx: Context) (a0: Term) : bool =
     case unfoldTypeDefs (eval [] a0) of
       Universe _ => true
+    | SmallUniverse _ => true
     | Pi (x, d, b) =>
         null (strictViolationsIn signatureCtx ctx d) andalso
         let val (x', b') = openBinder ctx x b (freeVars d)

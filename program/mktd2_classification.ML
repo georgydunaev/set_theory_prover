@@ -28,23 +28,6 @@ struct
     end
     handle TypeError msg => MKTD3Only ("unclassified: " ^ msg)
 
-  (* computed once: the strict pass over every record takes a few seconds *)
-  val table : (string * membership) list option ref = ref NONE
-  fun all () =
-    case !table of
-      SOME t => t
-    | NONE =>
-        let val t = List.map (fn th => (#name th, classifyRecord th)) VerifiedTheorems.allTheorems
-        in table := SOME t; t end
-
-  fun membershipOf name =
-    case List.find (fn (n, _) => n = name) (all ()) of
-      SOME (_, m) => SOME m
-    | NONE => NONE
-
-  fun inMKTD2 name = case membershipOf name of SOME (MKTD3Only _) => false | SOME _ => true | NONE => false
-  fun isSchema name = membershipOf name = SOME Schema
-
   (* a signature constant: strict (its type, possibly a schema), a type or type former, a symbol
      (R7), or not strict *)
   datatype constantClass = StrictConstant | TypeConstant | Symbol | NotStrict of string
@@ -69,24 +52,58 @@ struct
     end
     handle TypeError msg => NotStrict ("unclassified: " ^ msg)
 
-  (* [WHY] Membership is decided per record (statement and proof program); it does not look at
-     the declarations a proof uses. The article (docs/models/mktd2_model.tex, open question (a))
-     keeps the non-strict pst_funext as an MKTD2 rule for now; this list makes every such use
-     visible (strict report) instead of hidden (2026-12-10). Records MKTD3 only, used by a
-     record, are listed too. *)
-  fun nonStrictUses (th : VerifiedTheorems.TheoremRecord) : (string * string) list =
+  fun dedup [] = [] | dedup (x :: r) = x :: dedup (List.filter (fn y => y <> x) r)
+  fun usedNames (th : VerifiedTheorems.TheoremRecord) =
+    dedup (DependentEval.constsOf (#statement th) @ DependentEval.constsOf (#proofProgram th))
+
+  (* [WHY] #8233 (operator 2026-12-10): membership is closed under dependencies. The strict pass
+     looks only at a record's own statement and proof program; a record whose proof uses a
+     declaration that is not strict (pst_funext) or a record that is MKTD3 only is MKTD3 only
+     itself, and the reason names what it uses. *)
+  fun outsideUse (t : (string * membership) list) (th : VerifiedTheorems.TheoremRecord) =
     let
       fun why c =
-        case membershipOf c of
-          SOME (MKTD3Only v) => SOME (c, v)
+        case List.find (fn (n, _) => n = c) t of
+          SOME (_, MKTD3Only v) => SOME (c, v)
         | SOME _ => NONE
         | NONE =>
             (case List.find (fn (n, _) => n = c) VerifiedTheorems.globalTheoremContext of
                SOME (_, ty) => (case classifyConstant ty of NotStrict v => SOME (c, v) | _ => NONE)
              | NONE => NONE)
-      fun dedup [] = [] | dedup (x :: r) = x :: dedup (List.filter (fn y => y <> x) r)
-    in
-      List.mapPartial why (dedup (DependentEval.constsOf (#statement th) @
-                                  DependentEval.constsOf (#proofProgram th)))
-    end
+    in List.mapPartial why (usedNames th) end
+
+  (* computed once: the strict pass over every record takes a few seconds *)
+  val table : (string * membership) list option ref = ref NONE
+  fun all () =
+    case !table of
+      SOME t => t
+    | NONE =>
+        let
+          val records = VerifiedTheorems.allTheorems
+          fun close t =
+            let
+              val t' = ListPair.map (fn (th, (n, m)) =>
+                         case (m, outsideUse t th) of
+                           (MKTD3Only _, _) => (n, m)
+                         | (_, []) => (n, m)
+                         | (_, (c, v) :: _) => (n, MKTD3Only ("uses " ^ c ^ ", outside " ^ nameMKTD2 ^ " (" ^ v ^ ")")))
+                         (records, t)
+            in if t' = t then t else close t' end
+          val t = close (List.map (fn th => (#name th, classifyRecord th)) records)
+        in table := SOME t; t end
+
+  (* what an MKTD2 record uses outside MKTD2: empty for every record by the closure above; the
+     strict report prints it as a check *)
+  fun nonStrictUses th = outsideUse (all ()) th
+
+  fun membershipOf name =
+    case List.find (fn (n, _) => n = name) (all ()) of
+      SOME (_, m) => SOME m
+    | NONE => NONE
+
+  fun inMKTD2 name = case membershipOf name of SOME (MKTD3Only _) => false | SOME _ => true | NONE => false
+  fun isSchema name = membershipOf name = SOME Schema
+
+
+
 end;

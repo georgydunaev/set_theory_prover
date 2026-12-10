@@ -192,6 +192,17 @@ struct
         Pi ("f", Pi ("x", Var "A", App (Var "B", Var "x")), Pi ("g", Pi ("x", Var "A", App (Var "B", Var "x")),
           Pi ("_", Pi ("x", Var "A", Id (App (Var "B", Var "x"), App (Var "f", Var "x"), App (Var "g", Var "x"))),
             Id (Pi ("x", Var "A", App (Var "B", Var "x")), Var "f", Var "g"))))))),
+    (* [WHY] #8233 (operator 2026-12-10): pst_funext ranges over LargeType 0 and is not strict
+       (R1), so MKTD2 cannot use it. This is the same law for functions with a small domain (the
+       values may be large: ListWS A has a type parameter A); the MKTD2 proofs of W induction
+       (thm_natws_induction and its siblings) use it. It holds in the model of MKTD2: such a
+       function is a family with a set domain, and families with equal values are equal
+       (extensionality of classes). *)
+    ("pst_funext_small",
+      Pi ("A", SmallUniverse 0, Pi ("B", Pi ("_", Var "A", Universe 0),
+        Pi ("f", Pi ("x", Var "A", App (Var "B", Var "x")), Pi ("g", Pi ("x", Var "A", App (Var "B", Var "x")),
+          Pi ("_", Pi ("x", Var "A", Id (App (Var "B", Var "x"), App (Var "f", Var "x"), App (Var "g", Var "x"))),
+            Id (Pi ("x", Var "A", App (Var "B", Var "x")), Var "f", Var "g"))))))),
     ("pst_proof_irrelevance",
       Pi ("P", TProp, Pi ("p", Var "P", Pi ("q", Var "P", Id (Var "P", Var "p", Var "q"))))),
     ("pst_empty_no_elements", Pi ("z", TClass, Pi ("_", In (Var "z") EmptySet, Const "False"))),
@@ -5337,11 +5348,13 @@ struct
   (* Complete table of the theorem records (count: docs/MKTD3_AXIOM_FOOTPRINT.txt) *)
   (* [WHY] #8231 (operator 2026-12-09): induction for the strict W data of MKTD2
      (DependentEval.strictWDefinitions), derived from the MKTD3 records by renaming the W
-     constants; the proofs are the same terms over small arities. *)
+     constants and pst_funext (pst_funext_small, #8233); the proofs are the same terms over small arities. *)
   local
+    (* #8233: the strict proofs use pst_funext_small; the arities are small, so it applies *)
+    val smallFunext = DependentSyntax.mapTerm (fn Const "pst_funext" => SOME (Const "pst_funext_small") | _ => NONE)
     fun strictW (th : TheoremRecord) id name : TheoremRecord =
       { id = id, name = name, statement = DependentEval.strictWRename (#statement th),
-        proofProgram = DependentEval.strictWRename (#proofProgram th) }
+        proofProgram = smallFunext (DependentEval.strictWRename (#proofProgram th)) }
   in
     val thm_330_natws_induction = strictW thm_303_natw_induction 330 "thm_natws_induction"
     val thm_331_listws_induction = strictW thm_307_listw_induction 331 "thm_listws_induction"
@@ -6109,6 +6122,7 @@ struct
     ("pst_dneg_elim", "logic", ("double negation elimination (" ^ nameMKTD1 ^ " A12, excluded middle)")),
     ("pst_peirce", "logic", "Peirce's law"),
     ("pst_funext", "type theory", "function extensionality (" ^ DependentSyntax.largeTypeWord ^ "_0); holds in the set model, where a function is its graph"),
+    ("pst_funext_small", "type theory", "function extensionality for a domain in " ^ DependentSyntax.smallTypeWord ^ "_0, the strict form of pst_funext used by " ^ nameMKTD2 ^ "; holds in the model of " ^ nameMKTD2 ^ ", where such a function is a family with a set domain"),
     ("pst_proof_irrelevance", "type theory", "any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}"),
     ("pst_cardof_omega", "theorem", ("|omega| = omega under " ^ nameMKTD1 ^ " 3.41 def_cardinality; the " ^ nameMKTD1 ^ " core proves this equality (lem_omega_card_eq); in " ^ nameMKTD3 ^ " CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open")),
     ("pst_cardof_on", "theorem", ("|On| = On under " ^ nameMKTD1 ^ " 3.41 def_cardinality (no ordinal dominates On); in " ^ nameMKTD3 ^ " the equality is open; theorem 53 proves Card(On) separately using V as its witness"))

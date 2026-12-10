@@ -82,7 +82,10 @@ class-functions.
 \section{Rules}
 Rules not mentioned are those of MKTD3 (\code{dependent\_typechecker.ML}): $\beta$, $\Id$ with
 transport into $\Prop$, the recursors and their computation rules, the postulates
-\code{pst\_funext}, \code{pst\_proof\_irrelevance}, \code{pst\_dneg\_elim}, \code{pst\_peirce}.
+\code{pst\_proof\_irrelevance}, \code{pst\_dneg\_elim}, \code{pst\_peirce}. In place of
+\code{pst\_funext}, which is stated over large domains and is not strict, MKTD2 has
+\code{pst\_funext\_small}: function extensionality for a domain $A:\Small 0$ and values in a family
+$B:A\to\mathsf{LargeType}_0$ (2026-12-10, \#8233).
 \begin{description}[style=nextline]
 \item[R1 Data function types.]
  $\dfrac{\Gamma\vdash A\setel\qquad \Gamma,x{:}A\vdash B\type\qquad B\ \text{not a proposition}}
@@ -110,8 +113,8 @@ transport into $\Prop$, the recursors and their computation rules, the postulate
  its type is strict, it stands as the motive of a former, or it instantiates a symbol parameter. A
  schema may have symbol parameters $P:\Class\to\Prop$ (predicate metavariables); one may follow
  data binders its type does not mention, since then the quantifiers commute. Type parameters
- (R5) come first; a type-family parameter $B:\Pi(x{:}A).\mathsf{LargeType}_i$ over strict $A$ is
- a type parameter too. A $\lambda$ applied to arguments (an inlined lemma or abbreviation) is
+ (R5) come first; a small type parameter $A:\Small i$ and a type-family parameter
+ $B:\Pi(x{:}A).\mathsf{LargeType}_i$ over strict $A$ are type parameters too (2026-12-10, \#8233). A $\lambda$ applied to arguments (an inlined lemma or abbreviation) is
  instantiated: the binders the arguments consume are not values.
 \end{description}
 Excluded, though MKTD3 has them: $\Class\to\Class$ and $\Class\to\Prop$ as data types, the sorts
@@ -164,7 +167,7 @@ is not touched.
 \section{Soundness obligations}
 Each item is an argument to be written out in full before B2 is closed; none is claimed proved here.
 \begin{enumerate}[label=(\arabic*)]
-\item $\beta$ for data functions: family evaluation \indexentry{3.37}; $\eta$ and \code{pst\_funext}:
+\item $\beta$ for data functions: family evaluation \indexentry{3.37}; $\eta$ and \code{pst\_funext\_small}:
  extensionality of families (\code{lem\_family\_ext}).
 \item Proof irrelevance: all proofs of a proposition are $\emptyset$. \code{pst\_dneg\_elim},
  \code{pst\_peirce}: MKTD1 is classical.
@@ -195,12 +198,9 @@ induction theorems \code{thm\_natws\_induction}, \code{thm\_listws\_induction},
 parameters (R5) or symbol parameters (R7) is an MKTD2 record and is labelled a schema
 (\emph{Thm Schema}, \emph{Axm Schema}); membership is decided in
 \code{program/mktd2\_classification.ML}, and the site shows the MKTD2 records under
-\code{MKTD2/}. Open:
-\begin{enumerate}[label=(\alph*)]
-\item \code{pst\_funext} is stated over large domains and is not strict. Proofs use it only at
- small instances, which the model validates (extensionality of families); a strict statement
- over $\Small n$ could replace it in MKTD2.
-\end{enumerate}
+\code{MKTD2/}. Resolved on 2026-12-10 (\#8233): \code{pst\_funext} is replaced in MKTD2 by the strict
+\code{pst\_funext\_small}; the three induction proofs use it, and a record that uses a declaration or
+record outside MKTD2 is MKTD3 only.
 The generated report \code{docs/MKTD2\_STRICT\_REPORT.txt} lists, for every record, whether it is
 strict, a schema over symbols, a schema with type parameters, or MKTD3 only, and classifies the
 signature constants as strict, types, symbols or not strict.

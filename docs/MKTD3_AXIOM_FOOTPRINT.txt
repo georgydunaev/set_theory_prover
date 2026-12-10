@@ -5,7 +5,7 @@ Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use t
 
 Theorem records: 227 (Derived 202, Definitional 18, Axiomatic 7)
 Derived theorems using no postulate at all: 158 of 202
-Postulates (ax_/def_) declared in context: 32
+Postulates (ax_/def_) declared in context: 33
 
 Class-theory axioms postulated in MKTD3 (mktdAxiomTable; all in the core, docs/extensions.txt):
   axm_extensionality = MKTD1 thm_extensionality (3.10): MKTD1 proves it; MKTD3 postulates it
@@ -63,6 +63,7 @@ Other postulates of MKTD3 (mktd3PostulateTable; kind, then note):
   pst_dneg_elim [logic]: double negation elimination (MKTD1 A12, excluded middle)
   pst_peirce [logic]: Peirce's law
   pst_funext [type theory]: function extensionality (LargeType_0); holds in the set model, where a function is its graph
+  pst_funext_small [type theory]: function extensionality for a domain in SmallType_0, the strict form of pst_funext used by MKTD2; holds in the model of MKTD2, where such a function is a family with a set domain
   pst_proof_irrelevance [type theory]: any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}
   pst_cardof_omega [theorem]: |omega| = omega under MKTD1 3.41 def_cardinality; the MKTD1 core proves this equality (lem_omega_card_eq); in MKTD3 CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open
   pst_cardof_on [theorem]: |On| = On under MKTD1 3.41 def_cardinality (no ordinal dominates On); in MKTD3 the equality is open; theorem 53 proves Card(On) separately using V as its witness
@@ -78,7 +79,8 @@ Irreducible postulates used by Derived theorems (kind, count, then theorem names
   pst_cardof_omega [theorem] (1): thm_omega_card
   axm_exponent [class-theory axiom] (2): thm_power_omega_is_set, thm_power_omega_in_v
   pst_proof_irrelevance [type theory] (10): thm_unit_eta, thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
-  pst_funext [type theory] (9): thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
+  pst_funext [type theory] (6): thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip
+  pst_funext_small [type theory] (3): thm_natws_induction, thm_listws_induction, thm_treews_induction
 
 Derived theorems that use only class-theory axioms, logic and the type Nat: 201 of 202
 Derived theorems that also use a theorem of MKTD1 assumed in MKTD3 (kind 'theorem'): 1
