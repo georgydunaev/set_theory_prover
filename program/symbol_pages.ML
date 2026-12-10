@@ -825,13 +825,13 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("First projection functional symbol " ^ htCode "fst(p)" ^ " for dependent pairs in " ^ htCode (g_greek_cap_sigma ^ "(x:A), B(x)") ^ "."),
    (htPOpen ^ htStrong ("SML AST Constructor:") ^ " Projection on dependent sum " ^ htCode g_greek_cap_sigma ^ " (Entry ") ^ ref_entry "thm_sigma_model" ^ ") and Dunaev class-pair " ^ htCode "pr1" ^ " (Entry " ^ ref_entry "def_dunaev_ordered_pair" ^ ")." ^ htPClose,
    "fst((a, b)) = a",
-   [("sigma-binder.html", ("Dependent Sum " ^ g_greek_cap_sigma ^ " (Entry ") ^ ref_entry "thm_sigma_model" ^ ")"), ("pr1-op.html", "Class-Pair First Projection pr1 (Entry " ^ ref_entry "def_dunaev_ordered_pair" ^ ")")]),
+   [("sigma-binder.html", ("Dependent Sum " ^ g_greek_cap_sigma ^ " (Entry ") ^ ref_entry "thm_sigma_model" ^ ")"), ("pr1-op.html", "Class-Pair First Projection pr1 (Entry " ^ ref_entry "def_first_projection" ^ ")")]),
 
   ("snd-op.html", "snd", "\\mathrm{snd}", "Dependent Pair Second Projection Functional Symbol (snd, Entry " ^ ref_entry "thm_sigma_model" ^ ")", "Functional Symbol (Unary Projection Operator)", ("p : " ^ g_greek_cap_sigma ^ "(x:A), B(x) " ^ g_rightwards_arrow ^ " B(fst(p))"),
    ("Second projection functional symbol " ^ htCode "snd(p)" ^ " for dependent pairs in " ^ htCode (g_greek_cap_sigma ^ "(x:A), B(x)") ^ "."),
    (htPOpen ^ htStrong ("SML AST Constructor:") ^ " Projection on dependent sum " ^ htCode g_greek_cap_sigma ^ " (Entry ") ^ ref_entry "thm_sigma_model" ^ ") and Dunaev class-pair " ^ htCode "pr2" ^ " (Entry " ^ ref_entry "thm_dunaev_first_projection" ^ ")." ^ htPClose,
    "snd((a, b)) = b",
-   [("sigma-binder.html", ("Dependent Sum " ^ g_greek_cap_sigma ^ " (Entry ") ^ ref_entry "thm_sigma_model" ^ ")"), ("pr2-op.html", "Class-Pair Second Projection pr2 (Entry " ^ ref_entry "thm_dunaev_first_projection" ^ ")")]),
+   [("sigma-binder.html", ("Dependent Sum " ^ g_greek_cap_sigma ^ " (Entry ") ^ ref_entry "thm_sigma_model" ^ ")"), ("pr2-op.html", "Class-Pair Second Projection pr2 (Entry " ^ ref_entry "def_second_projection" ^ ")")]),
 
   ("turnstile-derivability.html", g_right_tack, "\\vdash", ("Formal Derivability Turnstile Predicate Symbol (" ^ g_right_tack ^ ", AST Constructor: TpHolds)"), "Predicate Symbol (Ternary Metatheoretic Derivability Judgment)", ("Stmt.Expression " ^ g_rightwards_arrow ^ " Fm   (Holds of a quoted statement, TpHolds)"),
    ("Ternary metatheoretic derivability predicate " ^ htCode ("(" ^ g_math_sans_serif_italic_cap_w ^ ", " ^ g_greek_cap_gamma ^ " " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")") ^ " asserting that syntactic formula " ^ htCode (g_math_bold_small_phi ^ " : Fm") ^ " is formally derivable in object theory " ^ htCode (g_math_sans_serif_italic_cap_w ^ " : Theory") ^ " from hypothesis context " ^ htCode (g_greek_cap_gamma ^ " : Ctx") ^ "."),
@@ -1731,11 +1731,11 @@ fun symbol_formal_or_natural_def (sym: string, href: string, desc: string) : str
     ) else if sym = "universe" then (
         "The conjunction of class-universe and sethood is defined in " ^ ref_entry "def_universe" ^ "."
     ) else if sym = "mark" then (
-        htStrongOpen ^ "[Defined Operator] Formal Definition (" ^ ref_entry "def_natural_number_models" ^ ("):" ^ htStrongClose ^ " Dunaev class-list index tagging operator: " ^ htCode ("mark(A,n) = ({{0,n}} " ^ g_union ^ " {({{{a}},n}:Class) | a" ^ g_element_of ^ "A})") ^ ", enabling lists and ordered pairs of arbitrary proper classes.")
+        htCode "mark(A,n)" ^ " collects the tagged elements of A at coordinate n together with its header. See " ^ ref_entry "def_mark" ^ "."
     ) else if sym = "pr1" then (
-        htStrongOpen ^ "[Defined Operator] Formal Definition (" ^ ref_entry "def_dunaev_ordered_pair" ^ ("):" ^ htStrongClose ^ " First projection of a Dunaev class-pair: " ^ htCode ("pr1(L) = {a | ({{{a}},1} " ^ g_element_of ^ " L)}") ^ ", satisfying " ^ htCode ("pr1((A,B)) = A") ^ " for all classes " ^ htCode "A,B:Class" ^ ".")
+        htCode ("pr1(L) = {a | TaggedElement(a,set1) " ^ g_element_of ^ " L}") ^ " by " ^ ref_entry "def_first_projection" ^ "."
     ) else if sym = "pr2" then (
-        htStrongOpen ^ "[Defined Operator] Formal Definition (" ^ ref_entry "thm_dunaev_first_projection" ^ ("):" ^ htStrongClose ^ " Second projection of a Dunaev class-pair: " ^ htCode ("pr2(L) = {b | ({{{b}},2} " ^ g_element_of ^ " L)}") ^ ", satisfying " ^ htCode ("pr2((A,B)) = B") ^ " for all classes " ^ htCode "A,B:Class" ^ ".")
+        htCode ("pr2(L) = {b | TaggedElement(b,set2) " ^ g_element_of ^ " L}") ^ " by " ^ ref_entry "def_second_projection" ^ "."
     ) else if sym = "Restrict" then (
         htStrongOpen ^ "[Defined Operator] Formal Definition (" ^ ref_entry "def_domain_restriction" ^ ("):" ^ htStrongClose ^ " Domain restriction of a class relation or function " ^ htCode "F" ^ " to class " ^ htCode "A" ^ ": " ^ htCode ("Restrict(F, A) = {z : Class | (z " ^ g_element_of ^ " F) " ^ g_logical_and ^ " (pr1(z) " ^ g_element_of ^ " A)}") ^ ".")
     ) else if sym = "TransfiniteApprox" then (
