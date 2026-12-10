@@ -12,7 +12,7 @@ Name the system explicitly: MKTD1, MKTD2 or MKTD3, in prose, labels, and metadat
 
 ## Publication URLs
 
-Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Old names and addresses are not kept anywhere: no redirects, aliases, fallbacks or old-to-new tables; old links may break (operator, 2026-12-09). The system pages live at the site root: `/MKTD1/entries.html`, `/MKTD1/glossary.html`, `/MKTD2/outline.html`, `/MKTD3/outline.html`; data files in `/generated/`. Move a file with `git mv` in a commit of its own before editing it, so that git follows the rename.
+Give each published resource one URL. When moving or replacing it, update callers and remove the retired path and its redirects. Old names and addresses are not kept anywhere: no redirects, aliases, fallbacks or old-to-new tables; old links may break (operator, 2026-12-09). The system pages live at the site root: `/MKTD1/entries.html`, `/MKTD2/outline.html`, `/MKTD3/outline.html`; the pages about all systems at `/glossary/full.html` and `/decisions/full.html`; data files in `/generated/`. Move a file with `git mv` in a commit of its own before editing it, so that git follows the rename.
 
 ## Generation
 

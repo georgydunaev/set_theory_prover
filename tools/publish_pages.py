@@ -37,6 +37,11 @@ SYMBOLS = dict(re.findall(r'\("([^"]+\.html)", \[[^\]]+\], (In\w+)\)', ROLES.rea
 ATTR = re.compile(r'(?P<prefix>\b(?:href|src)="|\\href\{)(?P<url>[^"{}\s<>]+)(?=["}])')
 MARKDOWN = re.compile(r'(\]\()([^()\s]+)(?=\))')
 DATA = "generated"
+# [WHY] Operator 2026-12-10: the glossary and the design decisions are about all three systems, so
+# they are published outside the system trees, next to the hand-written per-system pages in
+# glossary/ and decisions/ (no redirect from the former MKTD1/ addresses). The MKTD1 generator
+# renders them (one source, docs/glossary.txt and docs/decisions.txt).
+SHARED_PAGES = {"glossary.html": "../glossary/full.html", "decisions.html": "../decisions/full.html"}
 TOP_PAGE = re.compile(r'^(MKTD[123])/([^/]+\.html)$')
 
 
@@ -109,6 +114,8 @@ class Layout:
                               ("mktd3_nbg-", "sections")):
             if stem.startswith(prefix):
                 return f"{TWO}/{group}/{file.removeprefix(prefix)}"
+        if logical in SHARED_PAGES:
+            return SHARED_PAGES[logical]
         if logical == "index.html":
             return f"{assistant}/index.html"
         if logical == "symbols.html":
@@ -173,8 +180,9 @@ def publish(owner, stage, root):
                 out.parent.mkdir(parents=True, exist_ok=True)
                 if path.suffix == ".html":
                     system = target.split("/")[0]
-                    html = layout.markup(path.read_text(), logical, target, system)
-                    if "data-theory=" not in html:
+                    shared = system not in SYSTEMS  # a page about all systems (SHARED_PAGES)
+                    html = layout.markup(path.read_text(), logical, target, owner if shared else system)
+                    if "data-theory=" not in html and not shared:
                         html = html.replace("<body", f'<body data-theory="{system}"', 1)
                     out.write_text(html)
                 elif logical == "theory_db.json":
