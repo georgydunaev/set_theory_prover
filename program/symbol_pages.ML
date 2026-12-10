@@ -776,13 +776,13 @@ val personal_symbol_pages : (string * string * string * string * string * string
 
   ("pr1-op.html", "pr1", "\\mathrm{pr}_1", "First Projection of a Dunaev Pair (pr1, Entry " ^ ref_entry "def_first_projection" ^ ")", kind_unary_op, sig_unary_op,
    ("Defined unary operator " ^ htCode ("pr1(L) = pr(set1)(L)") ^ " (Entry ") ^ ref_entry "def_first_projection" ^ "). On a Dunaev pair it returns the first component: " ^ htCode "pr1((A, B)) = A" ^ " (" ^ ref_entry "thm_projections_of_pair" ^ ", from " ^ ref_entry "thm_dunaev_first_projection" ^ ").",
-   htP (htStrong "Formal Definition:" ^ " certified via " ^ htCode "def_pr1_cert" ^ " in " ^ htCode "types/type_former_models.ML" ^ ". Holds for arbitrary classes, including proper-class and empty components."),
+   htP (htStrong "Formal Definition:" ^ " certified via " ^ htCode "def_pr1_cert" ^ " in " ^ htCode "types/universe_definitions.ML" ^ ". Holds for arbitrary classes, including proper-class and empty components."),
    (g_for_all ^ "(L:Class)(pr1(L) = pr(set1)(L))"),
    [rel_entry "def_tagged_projection", rel_entry "def_first_projection", rel_entry "thm_projections_of_pair", rel_entry "thm_dunaev_first_projection", rel_entry "def_dunaev_ordered_pair", ("pr2-op.html", "Second Projection pr2")]),
 
   ("pr2-op.html", "pr2", "\\mathrm{pr}_2", "Second Projection of a Dunaev Pair (pr2, Entry " ^ ref_entry "def_second_projection" ^ ")", kind_unary_op, sig_unary_op,
    ("Defined unary operator " ^ htCode ("pr2(L) = pr(set2)(L)") ^ " (Entry ") ^ ref_entry "def_second_projection" ^ "). On a Dunaev pair it returns the second component: " ^ htCode "pr2((A, B)) = B" ^ " (" ^ ref_entry "thm_projections_of_pair" ^ ", from " ^ ref_entry "thm_dunaev_second_projection" ^ ").",
-   htP (htStrong "Formal Definition:" ^ " certified via " ^ htCode "def_pr2_cert" ^ " in " ^ htCode "types/type_former_models.ML" ^ ". Holds for arbitrary classes, including proper-class and empty components."),
+   htP (htStrong "Formal Definition:" ^ " certified via " ^ htCode "def_pr2_cert" ^ " in " ^ htCode "types/universe_definitions.ML" ^ ". Holds for arbitrary classes, including proper-class and empty components."),
    (g_for_all ^ "(L:Class)(pr2(L) = pr(set2)(L))"),
    [rel_entry "def_tagged_projection", rel_entry "def_second_projection", rel_entry "thm_projections_of_pair", rel_entry "thm_dunaev_second_projection", rel_entry "def_dunaev_ordered_pair", ("pr1-op.html", "First Projection pr1")]),
 

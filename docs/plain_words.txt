@@ -414,11 +414,14 @@ The union of a set is a set.
 @ rul_omnis
 If a statement has been derived in a theory, then it may be derived in ℱ that the statement is derivable in that theory.
 
+@ def_tagged_projection
+pr(s)(L) recovers the sets whose s-tagged elements belong to L.
+
 @ def_first_projection
-pr1(L) is the class of all a whose first-coordinate tag lies in L; for a pair (A, B) this is A.
+pr1(L) selects the elements tagged with set1 in L. Applied to the pair (A, B), it recovers A.
 
 @ def_second_projection
-pr2(L) is the class of all b whose second-coordinate tag lies in L; for a pair (A, B) this is B.
+pr2(L) selects the elements tagged with set2 in L. Applied to the pair (A, B), it recovers B.
 
 @ thm_projections_of_pair
 The first projection of the pair (A, B) is A and the second is B, for any classes A and B.

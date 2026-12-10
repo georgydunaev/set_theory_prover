@@ -330,10 +330,10 @@ reads them and the printers write them.
 - **Dunaev tagged pair** `(A, B) = mark(A, 1) ∪ mark(B, 2)` with tags `1 = {∅}` and
   `2 = {∅, {∅}}` (`def_dunaev_ordered_pair`, `types/universe_definitions.ML`; its only AST node is
   `CpOPair`) works for
-  arbitrary classes, including proper classes. Projections and injectivity: `thm_3_77_dunaev_pr1_sub`,
-  `thm_3_78_dunaev_pr2_sub`, `thm_dunaev_opair_injective`. The projection symbols `pr1`, `pr2`
-  (`CpSymbol ("pr1", …)`) are defined by `def_first_projection`, `def_second_projection`
-  (`types/type_former_models.ML`); `thm_projections_of_pair` gives `pr1((A, B)) = A`, `pr2((A, B)) = B`.
+  arbitrary classes, including proper classes. The coordinate operator `pr(s)(L)` is defined by
+  `def_tagged_projection`. Its specializations at one and two are `def_first_projection` and
+  `def_second_projection`. The laws `thm_dunaev_first_projection` and
+  `thm_dunaev_second_projection` recover both components and give `thm_dunaev_opair_injective`.
 - **Kuratowski pair** `opairK(a, b) = {{a}, {a, b}}` is only meaningful for sets; it collapses on
   proper classes (AST node `CpSymbol ("opairK", …)`, `def_kuratowski_pair`). The two pairs are
   different symbols and are never identified.

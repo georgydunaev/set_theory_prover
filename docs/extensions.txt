@@ -187,8 +187,8 @@ Set-theoretic models of dependent types
 The ordered pair of Dunaev
   An ordered pair (A, B) that works for proper classes too (def_dunaev_ordered_pair), with both
   projections and injectivity proved (thm_dunaev_first_projection, thm_dunaev_second_projection);
-  the projection symbols pr1, pr2 are defined by def_first_projection, def_second_projection
-  (before 2026-12-03 they were used in def_domain_restriction without a definition).
+  def_first_projection and def_second_projection specialize the coordinate operator
+  pr(s)(L) from def_tagged_projection to the first and second tags.
   The Kuratowski pair (def_kuratowski_pair) remains available for sets. Status: experimental.
 
 Class-functions and families
