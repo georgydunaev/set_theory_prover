@@ -51,6 +51,11 @@ in
   val _ = w ""
   val _ = w "== Signature constants with a non-strict declared type"
   val _ = List.app (fn (n, NotStrict why) => w (n ^ ": " ^ firstLine why) | _ => ()) consts
+  val _ = w ""
+  val _ = w ("== " ^ nameMKTD2 ^ " records that use a declaration or record outside " ^ nameMKTD2)
+  val _ = List.app (fn (th, m) =>
+            case m of MKTD3Only _ => ()
+            | _ => List.app (fn (c, why) => w (#name th ^ " uses " ^ c ^ ": " ^ firstLine why)) (nonStrictUses th)) rows
   val _ = TextIO.closeOut out
   val _ = print ("Wrote docs/" ^ nameMKTD2 ^ "_STRICT_REPORT.txt\n")
 end;

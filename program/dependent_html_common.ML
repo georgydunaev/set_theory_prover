@@ -370,7 +370,7 @@ fun term_binder x prefix annotation body =
 val application_delimiter = term_token (TermLink "symbols/mktd3-application.html");
 fun term_constant name spelling =
   case References.lookup name of
-      SOME decl => term_token (TermLink (#href decl)) spelling
+      SOME decl => term_token (TermLink (References.declarationHref decl)) spelling
     | NONE => term_token TermFree spelling;
 fun named_application name spelling arg =
   term_constant name spelling ^ application_delimiter "(" ^ arg ^ application_delimiter ")";
@@ -863,7 +863,7 @@ fun outline2_rows () =
                      References.Constant => if isSort (#statement d) then "Typ" else symbolWord
                    | References.Former => "Typ"
                    | References.Postulate => "Pst" | _ => "Axm"
-      in (#number d, kind, #name d, #statement d, #href d, #note d) end
+      in (#number d, kind, #name d, #statement d, References.declarationHref d, #note d) end
   in
     map recRow (#records index) @ map postRow (#declarations index)
   end;

@@ -315,3 +315,8 @@ RightWS
 
 == Signature constants with a non-strict declared type
 pst_funext: R1: a data function type over A, whose elements are not all sets
+
+== MKTD2 records that use a declaration or record outside MKTD2
+thm_natws_induction uses pst_funext: R1: a data function type over A, whose elements are not all sets
+thm_listws_induction uses pst_funext: R1: a data function type over A, whose elements are not all sets
+thm_treews_induction uses pst_funext: R1: a data function type over A, whose elements are not all sets

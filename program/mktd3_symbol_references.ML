@@ -299,6 +299,11 @@ struct
 
   val index = build registry
   fun lookup name = List.find (fn d => #name d = name) (#declarations index)
-  fun declarationPage name = case lookup name of SOME d => #href d
+  (* [WHY] A recorded axiom (axm_heredity) has a record page in each system that contains it, so
+     its address depends on the pages being written (strictPages). It is computed when the link is
+     written: frozen in the index, every MKTD2 page linked these axioms to MKTD3/ (2026-12-10). *)
+  fun declarationHref (d : declaration) =
+    if #kind d = RecordedAxiom then recordPage (#name d) else #href d
+  fun declarationPage name = case lookup name of SOME d => declarationHref d
     | NONE => raise Fail (("Unknown " ^ nameMKTD3 ^ " declaration ") ^ name)
 end;
