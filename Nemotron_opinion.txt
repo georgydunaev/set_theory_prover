@@ -1,0 +1,69 @@
+Nemotron activity — set_theory_prover assessment (2026-12-10)
+
+1. What I found
+
+- agy/asi's last task was a committed MKTD1 entry renumbering + kernel cleanup
+  (453ec23, pushed to gitlab/main). Entry numbers shifted after insertions
+  (thm_union 3.106->3.110, def_dunaev_ordered_pair 3.79->3.81, ...), and the
+  kernel dropped mark_class_term/IfTrueAx/IfFalseAx while adding set0/set1/set2
+  numerals. Working tree was clean after the commit; newchecker/all.ML loads cleanly
+  under Poly/ML 5.7.1 (only an unused-value warning in set_images.ML).
+
+- The `mark(X,n)` improvement you suggested is ALREADY in place:
+  newchecker/06_definitions.ML defines def_class_lists (mark(A,n)) first, and
+  def_dunaev_ordered_pair uses mark_of(A, set1) / mark_of(B, set2). No change needed.
+
+- The detached site regen (--full, run 20261210-124757) FAILED at library heap save
+  (memory limit). PDF lane passed: models@453ec23 book@a62517f ->
+  obeliskproofassistant.github.io@e194397f5. Needs a retry when memory is free or
+  after closing other Poly/ML jobs.
+
+2. What is plain_words coverage
+
+- docs/plain_words.txt now has rows for all entry logical names except two axioms
+  (axm_pair_set, axm_card_less_order). I added both rows.
+
+3. Concrete theorem/definition work available (priority order)
+
+a) Set-rank theorems (ticket #8163, GOALS_DETAILED goal 7.a/7.c).
+   universe_definitions.ML already defines def_set_rank_laws and def_set_rank_graph
+   plus witnesses th_v_graph_sub_witness / th_r_graph_sub_witness
+   (VStageGraph c= any graph with VStageLaws; SetRankGraph c= any graph with
+   SetRankLaws(R,VStageGraph)). What is missing: prove that VStageGraph satisfies
+   VStageLaws and that SetRankGraph satisfies SetRankLaws(SetRankGraph,
+   VStageGraph) for the canonical operators, then corollaries rank(emptyset),
+   rank({emptyset}), rank({{emptyset}}). This is the Mirimanoff-von Neumann rank
+   construction the book needs.
+
+b) W-type recursion rule (ticket #8126, GOALS_DETAILED goal 7.d / type_former_models).
+   WType(B) has introduction/induction/inversion, but W_rect and its computation
+   equation are missing. Generalise founded class recursion (3.92-3.98 on On) to
+   the "immediate subtree" relation on WType(B): for every class X and class
+   function alpha on {(a,k) | a in Dom(B), k in Arrow(B(a),X)} into X, there is
+   exactly one class function r on WType(B) with r((a,f)) = alpha((a, r o f)).
+
+c) Transfinite recursion existence (ticket #8159). Steps 1-4 and the coherence /
+   equation / uniqueness theorems are proven; limit approximations and the global
+   union graph still need kernel derivations (empty and successor approximations
+   exist: 3.132, 3.140). Construct a set approximation on each ordinal domain,
+   collect earlier stages at limits, prove the union graph has domain On.
+
+d) Small corollaries for the Dunaev pair / numerals:
+   - set1 <> set2 (tag distinctness needed for Dunaev injectivity), proven from
+     thm_set1_singleton and thm_set2_pair plus extensionality.
+   - These are one-line EqSubst proofs once the equations are registered.
+
+4. Site regeneration
+
+- After any change to program/types/ or the kernel, run
+  tools/regen_site_detached.sh --full from /botworkspace/set_theory_prover.
+- Do not run two Poly/ML jobs at once (4 GiB). Check status with
+  tools/regen_site_detached.sh --status; wait for completion before starting a new
+  Poly/ML job. Progress page: /botworkspace/testing/progress.html.
+
+5. Recommended next step
+
+Start with (d) the set1 <> set2 corollary (small, self-contained, proves the tag
+distinctness the Dunaev pair relies on), then move to (a) set-rank theorems since
+the definitions and witnesses are already in place and the acceptance criteria are
+explicit in tickets/local-2026-12-03-set-rank-construction.md.

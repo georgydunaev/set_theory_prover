@@ -596,3 +596,9 @@ A conditional that chooses between two values of the same type selects the secon
 
 @ thm_dependent_conditional_false | 3.26
 A conditional whose two branches may have different types gives, when the truth value is false, an element of the second type.
+
+@ axm_pair_set | 3.163
+For any two classes A and B, the unordered pair {A, B} is a set.
+
+@ axm_card_less_order | 3.164
+The cardinality of A precedes the cardinality of B exactly when A precedes B.
