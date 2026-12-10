@@ -3061,13 +3061,20 @@ use "ast_linked_printer.ML";
 
 val personal_sym_count_str = Int.toString (List.length personal_symbol_pages);
 
+val registry_tokens =
+  List.map (fn item as (_, href, _, _) =>
+    (item, if href = "symbols/typing-colon.html" then "Typing notation"
+           else "Operator / Connective / Constant")) utf8_operators @
+  List.map (fn item => (item, "Type / Predicate / Function / Variable")) word_symbols;
+
 (* Render Algorithmic Symbol & Type Index Table (generated/symbols.html) *)
 fun render_symbols_page () =
   let
     fun render_sym_row (idx, (sym, href, desc, ltx), cat_label) =
       let
         val target_num =
-          if String.isPrefix "symbols/" href then "SYM"
+          if href = "symbols/typing-colon.html" then "Notation"
+          else if String.isPrefix "symbols/" href then "SYM"
           else if String.isPrefix "#" href then String.extract (href, 1, NONE)
           else href
         val full_href =
@@ -3087,8 +3094,7 @@ fun render_symbols_page () =
       | number_tagged i ((item, tag) :: rest) = (i, item, tag) :: number_tagged (i + 1) rest
 
     val tagged_all =
-      (List.map (fn x => (x, "Operator / Connective / Constant")) utf8_operators) @
-      (List.map (fn x => (x, "Type / Predicate / Function / Variable")) word_symbols)
+      registry_tokens
 
     val rows = List.map render_sym_row (number_tagged 1 tagged_all)
     val hdr = make_html_header (
@@ -3109,8 +3115,7 @@ fun render_symbols_plain_text () =
     fun number_tagged _ [] = []
       | number_tagged i ((item, tag) :: rest) = (i, item, tag) :: number_tagged (i + 1) rest
     val tagged_all =
-      (List.map (fn x => (x, "Operator / Connective / Constant")) utf8_operators) @
-      (List.map (fn x => (x, "Type / Predicate / Function / Variable")) word_symbols)
+      registry_tokens
     fun render_row (idx, (sym, href, desc, ltx), cat_label) =
       let
         val sym_ansii = trim_spaces (unicode_str_to_ansii sym)
@@ -3138,8 +3143,7 @@ fun render_symbols_markdown () =
     fun number_tagged _ [] = []
       | number_tagged i ((item, tag) :: rest) = (i, item, tag) :: number_tagged (i + 1) rest
     val tagged_all =
-      (List.map (fn x => (x, "Operator / Connective / Constant")) utf8_operators) @
-      (List.map (fn x => (x, "Type / Predicate / Function / Variable")) word_symbols)
+      registry_tokens
     fun render_row (idx, (sym, href, desc, ltx), cat_label) =
       let
         val sym_ansii = trim_spaces (unicode_str_to_ansii sym)
