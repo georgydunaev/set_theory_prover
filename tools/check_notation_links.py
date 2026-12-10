@@ -84,10 +84,15 @@ def check(root, inventory):
         raise RuntimeError("Run the notation checks with Python assertions enabled")
     entries = json.loads((root / "theory_db.json").read_text())["sections"]
     rows = {r["name"]: r for section in entries for r in section["entries"]}
+    for name, variable, position in (("first", "a", 1), ("second", "b", 2)):
+        tagged = f"TaggedElement({variable},set{position})"
+        for entry in (f"def_{name}_projection", f"thm_dunaev_{name}_projection"):
+            assert tagged in rows[entry]["formula_unicode"], entry
+    assert "TaggedElement(a,n)" in rows["def_mark"]["formula_unicode"]
     assert "∃(a∈A)(" in rows["def_mark"]["formula_unicode"]
     assert "∀(x∈A)(" in rows["def_maps_into"]["formula_unicode"]
     assert "ClassList(L)" in rows["def_class_lists"]["formula_unicode"]
-    assert "(g:A→B)" in rows["def_card_less_eq"]["formula_unicode"]
+    assert "(G:A→B)" in rows["def_card_less_eq"]["formula_unicode"]
     family = (site / "MKTD1/definitions/def_family.html").read_text()
     dest = "def_pure_graph.html"
     for view in ("unicode", "ansii", "latex"):
@@ -167,8 +172,10 @@ def check(root, inventory):
         by_name = {r["name"]: r["statement_unicode"] for r in library}
         assert "∀(z∈X)" in by_name["def_subclass"], system
         assert "∃(a∈A)" in by_name["def_mark"], system
-        assert "(g : A → B)" in by_name["def_card_less_eq"], system
-        assert "Injective(g)" in by_name["def_card_less_eq"], system
+        for name in ("def_mark", "def_first_projection", "def_second_projection"):
+            assert "TaggedElement(a, " in by_name[name], (system, name)
+        assert "(G : A → B)" in by_name["def_card_less_eq"], system
+        assert "Injective(G)" in by_name["def_card_less_eq"], system
     empty_definition = next(record for record in records if record["name"] == "def_empty_set")
     assert "EmptySet : Class" in empty_text and empty_definition["statement_unicode"] in empty_text
     assert ["symbols/emptyset-const.html", "EmptySet"] in Page((mktd3 / "outline.html").read_text()).links

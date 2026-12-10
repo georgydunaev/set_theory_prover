@@ -928,7 +928,12 @@ struct
       in andP (classMap f (App (Const "Dom", f)) (Const "V"), oneToOne) end
 
     fun cardLessEqBody a b =
-      existsP ("g", TClass, andP (classMap (Var "g") a b, App (Const "Injective", Var "g")))
+      existsP ("G", TClass, andP (classMap (Var "G") a b, App (Const "Injective", Var "G")))
+
+    fun taggedElement a n = App (App (Const "TaggedElement", a), n)
+    fun taggedElementBody a n =
+      let fun sng t = App (Const "Singleton", t)
+      in App (App (Const "UPair", sng (sng (sng a))), n) end
 
     fun markBody a n =
       let fun sng t = App (Const "Singleton", t)
@@ -936,12 +941,13 @@ struct
           val header = sng (up (Const "EmptySet") n)
           val z = Var "z" and x = Var "a"
           val payload = App (Const "Kappa", Lam ("z", TClass, existsP ("a", TClass,
-                andP (inT x a, Id (TClass, z, up (sng (sng (sng x))) n)))))
+                andP (inT x a, Id (TClass, z, taggedElement x n)))))
       in App (App (Const "BinUnion", header), payload) end
     val definitionTable : Definition list = [
       (* [WHY] M1: the class pair is the Dunaev pair, as in MKTD1 (def_dunaev_ordered_pair); before 2026-12-03 eval
          rewrote it silently. *)
       DefOperator ("Pair", 2, dp (v 1) (v 2)),
+      DefOperator ("TaggedElement", 2, taggedElementBody (v 1) (v 2)),
       DefOperator ("Mark", 2, markBody (v 1) (v 2)),
       DefOperator ("DOPair", 2,
         let val zero = Const "EmptySet"
@@ -952,11 +958,10 @@ struct
       (* [WHY] #8114: the projections of MKTD1 (def_first_projection, def_second_projection,
          types/type_former_models.ML): pr_i(L) = {a | {{{{a}}}, i} in L}. *)
       DefMember ("DunaevPr1", 1, andP (App (Const "Set", m),
-        inT (App (App (Const "UPair", App (Const "Singleton", App (Const "Singleton", App (Const "Singleton", m)))),
-                  App (Const "Singleton", Const "EmptySet"))) (v 1))),
+        inT (taggedElement m (App (Const "Singleton", Const "EmptySet"))) (v 1))),
       DefMember ("DunaevPr2", 1, andP (App (Const "Set", m),
-        inT (App (App (Const "UPair", App (Const "Singleton", App (Const "Singleton", App (Const "Singleton", m)))),
-                  App (App (Const "UPair", Const "EmptySet"), App (Const "Singleton", Const "EmptySet")))) (v 1))),
+        inT (taggedElement m (App (App (Const "UPair", Const "EmptySet"),
+                                   App (Const "Singleton", Const "EmptySet")))) (v 1))),
       (* [WHY] Operator 2026-12-08: A <--> B is a type of its own, with the single constructor
          (A -> B) x (B -> A); a statement names A and B once instead of twice. *)
       DefType ("Iff", [TProp, TProp], andP (impl (v 1, v 2), impl (v 2, v 1))),

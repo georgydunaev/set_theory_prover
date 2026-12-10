@@ -3,8 +3,8 @@ Source: program/verified_theorems.ML; classification: program/mktd2_classificati
 Generator: tools/mktd2_strict_report.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd2_strict_report.ML </dev/null
 
-Records: 231; MKTD2: 191; MKTD2 schemata (type or symbol parameters): 32; MKTD3 only: 8
-Signature constants: 147; strict: 52; types and type formers: 15; symbols (R7): 79; not strict: 1
+Records: 234; MKTD2: 194; MKTD2 schemata (type or symbol parameters): 32; MKTD3 only: 8
+Signature constants: 148; strict: 52; types and type formers: 15; symbols (R7): 80; not strict: 1
 
 == Records
 1 thm_a01: MKTD2
@@ -234,7 +234,10 @@ Signature constants: 147; strict: 52; types and type formers: 15; symbols (R7): 
 332 thm_treews_induction: MKTD2 schema
 290 def_class_universe: MKTD2
 291 def_universe: MKTD2
+337 def_tagged_element: MKTD2
 333 def_mark: MKTD2
+338 def_first_projection: MKTD2
+339 def_second_projection: MKTD2
 334 def_class_map: MKTD2
 335 def_injective_class_function: MKTD2
 336 def_card_less_eq: MKTD2
@@ -252,6 +255,7 @@ Func
 choice
 UPair
 Pair
+TaggedElement
 Mark
 DOPair
 DunaevPr1

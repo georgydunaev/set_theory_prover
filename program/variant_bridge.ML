@@ -2662,7 +2662,7 @@ struct
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_mul_graph", ["M"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_ord_exp_graph", ["F"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_limit_ordinal", ["a", "b"])) NONE,
-      translatePKernelDefToAnatomy (PKernelDef_prf ("def_indexed_union_closed", ["U", "I", "F"])) NONE,
+      translatePKernelDefToAnatomy (PKernelDef_prf ("def_indexed_union_closed", ["U", "D", "F"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_von_neumann_stage_laws", ["G", "a", "b"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_von_neumann_stage_graph", ["G"])) NONE,
       translatePKernelDefToAnatomy (PKernelDef_prf ("def_set_rank_laws", ["R", "x", "y"])) NONE,
