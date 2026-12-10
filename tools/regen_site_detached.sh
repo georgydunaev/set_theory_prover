@@ -314,6 +314,9 @@ for t in MKTD1 MKTD2 MKTD3; do
     SITE_TREES="${SITE_TREES} ${t}"
   fi
 done
+# The pages about all systems (glossary/full.html, decisions/full.html) are published outside
+# the system trees; tools/publish_pages.py lists them.
+SITE_TREES="${SITE_TREES} $(python3 "${T}/set_theory_prover/tools/publish_pages.py" --shared-paths)"
 # shellcheck disable=SC2086
 commit_push obeliskproofassistant.github.io ${SITE_TREES} || fail_publish "commit/push site"
 commit_push foundations generated || fail_publish "commit/push foundations"

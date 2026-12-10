@@ -234,6 +234,11 @@ def publish(owner, stage, root):
 
 
 if __name__ == "__main__":
+    # [WHY] tools/regen_site_detached.sh commits these pages next to the system trees; the list
+    # stays here (2026-12-10: they were written but not committed, so the site lost them).
+    if sys.argv[1:] == ["--shared-paths"]:
+        print(" ".join(physical(t) for t in SHARED_PAGES.values()))
+        sys.exit(0)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("owner", choices=SYSTEMS)
     parser.add_argument("stage", type=Path)
