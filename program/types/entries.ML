@@ -1135,14 +1135,14 @@ fun set_rank_graph_def_entry () : Entry =
   field_title       = "Canonical Mirimanoff-von Neumann set rank graph",
   field_yty         = YDef,
   field_data        = DFm (set_rank_graph_def_entry_fm),
-  field_opt_comment = SOME (("SetRankGraph is the intersection of all class functions R with SetRankLaws(R, VStageGraph). For x in its domain, the class-function hypothesis makes R(x) a set and ensures a unique y with (x, y) " ^ g_element_of ^ " R. thm_universe_sub_von_neumann_stage-thm_universe_eq_von_neumann_stage_inter_on assume SetRankLaws(R, V) as a hypothesis.")),
+  field_opt_comment = SOME (("SetRankGraph is the intersection of all class functions R with SetRankLaws(R, VStageGraph). For x in its domain, the class-function hypothesis makes R(x) a set and ensures a unique y with (x, y) " ^ g_element_of ^ " R. thm_universe_sub_von_neumann_stage and thm_universe_eq_von_neumann_stage_inter_on assume SetRankLaws(R, V) as a hypothesis.")),
   field_cmd         = Unit_id
 };
 
 
 fun universe_inter_on_ord_thm_entry () : Entry =
 {
-  field_title       = "Step 0 of U = V_(U n On): the ordinal trace U n On of a class-universe is an ordinal",
+  field_title       = "The ordinal trace of a class-universe is an ordinal",
   field_yty         = YThm,
   field_data        = DFm (step0_universe_inter_on_ord_thm_entry_fm),
   field_opt_comment = SOME (("A class-universe U is transitive and On is an ordinal, so U " ^ g_intersection ^ " On is a transitive class of ordinals, hence an ordinal. A companion lemma gives " ^ g_empty_set ^ " " ^ g_element_of ^ " U " ^ g_intersection ^ " On, so U " ^ g_intersection ^ " On is not empty.")),
@@ -1152,7 +1152,7 @@ fun universe_inter_on_ord_thm_entry () : Entry =
 
 fun universe_union_closed_from_indexed_union_thm_entry () : Entry =
 {
-  field_title       = "Step 1a of U = V_(U n On): a transitive class closed under indexed unions is closed under unary union",
+  field_title       = "A transitive class closed under indexed unions is closed under unary union",
   field_yty         = YThm,
   field_data        = DFm (thm_to_entry_fm thm_universe_union_closed_from_indexed_union),
   field_opt_comment = SOME "Apply indexed-union closure to the identity class-function on V. Its image of x is x.",
@@ -1162,17 +1162,17 @@ fun universe_union_closed_from_indexed_union_thm_entry () : Entry =
 
 fun universe_inter_on_is_limit_ord_thm_entry () : Entry =
 {
-  field_title       = "Step 1c of U = V_(U n On): the ordinal trace U n On of a union-closed class-universe is a nonzero limit ordinal",
+  field_title       = "The ordinal trace of a class-universe is a nonempty limit ordinal",
   field_yty         = YThm,
   field_data        = DFm (step1c_kappa_is_limit_ord_thm_entry_fm),
-  field_opt_comment = SOME (("U " ^ g_intersection ^ " On is an ordinal (thm_universe_inter_on_is_ordinal) that contains 0, and it is closed under the successor B " ^ g_rightwards_arrow_from_bar ^ " B " ^ g_union ^ " {B} = " ^ g_n_ary_union ^ "{B, {B}} by pairing and union closure; hence it is a limit ordinal.")),
+  field_opt_comment = SOME "The trace contains zero. For each ordinal a in the trace, thm_transitive_successor_sub_power bounds its successor by the power class of a. Power closure and heredity put this successor in U, and it is an ordinal.",
   field_cmd         = Unit_id
 };
 
 
 fun v_stage_sub_universe_thm_entry () : Entry =
 {
-  field_title       = "Step 2 of U = V_(U n On): limit-stage inclusion V_(U n On) c= U from stage closure below U n On",
+  field_title       = "The limit stage at the ordinal trace lies inside a transitive class containing the earlier stages",
   field_yty         = YThm,
   field_data        = DFm (step2_v_kappa_sub_u_thm_entry_fm),
   field_opt_comment = SOME (("The limit clause gives V(U " ^ g_intersection ^ " On) = " ^ g_n_ary_union ^ "{V(B) | B " ^ g_element_of ^ " U " ^ g_intersection ^ " On}. Each V(B) is in U, and U is transitive, so V(U " ^ g_intersection ^ " On) " ^ g_subset_of_or_equal_to ^ " U.")),
@@ -1182,7 +1182,7 @@ fun v_stage_sub_universe_thm_entry () : Entry =
 
 fun universe_sub_v_stage_thm_entry () : Entry =
 {
-  field_title       = "Step 3 of U = V_(U n On): rank-bounded inclusion U c= V_(U n On) from stage and rank closure",
+  field_title       = "Stage and rank bounds put every member of a class in its limit stage",
   field_yty         = YThm,
   field_data        = DFm (step3_u_sub_v_kappa_thm_entry_fm),
   field_opt_comment = SOME (("Every a " ^ g_element_of ^ " U has its rank R(a) in U " ^ g_intersection ^ " On, so R(a) " ^ g_union ^ " {R(a)} " ^ g_element_of ^ " U " ^ g_intersection ^ " On (a limit ordinal), and a " ^ g_element_of ^ " V(R(a) " ^ g_union ^ " {R(a)}) " ^ g_subset_of_or_equal_to ^ " V(U " ^ g_intersection ^ " On). Hence U " ^ g_subset_of_or_equal_to ^ " V(U " ^ g_intersection ^ " On).")),
@@ -1192,10 +1192,10 @@ fun universe_sub_v_stage_thm_entry () : Entry =
 
 fun universe_eq_v_stage_inter_on_thm_entry () : Entry =
 {
-  field_title       = "Conclusion of U = V_(U n On): combining Step 1c, Step 2, and Step 3 under stage, rank, and union closure",
+  field_title       = "A class-universe with stage and rank bounds equals the canonical stage at its ordinal trace",
   field_yty         = YThm,
   field_data        = DFm (universe_eq_canonical_v_inter_on_thm_entry_fm),
-  field_opt_comment = SOME (("Combines Step 1c (U " ^ g_intersection ^ " On is a limit ordinal), Step 2 (V(U " ^ g_intersection ^ " On) " ^ g_subset_of_or_equal_to ^ " U) and Step 3 (U " ^ g_subset_of_or_equal_to ^ " V(U " ^ g_intersection ^ " On)) by antisymmetry of " ^ g_subset_of_or_equal_to ^ ". Hypotheses: the stage and rank laws, U a class-universe closed under unary union, V(B) " ^ g_element_of ^ " U for B " ^ g_element_of ^ " U " ^ g_intersection ^ " On, and R(x) " ^ g_element_of ^ " U for x " ^ g_element_of ^ " U.")),
+  field_opt_comment = SOME "Apply thm_von_neumann_stage_sub_universe and thm_universe_sub_von_neumann_stage at the nonempty limit ordinal given by thm_universe_inter_on_is_limit_ordinal. The two inclusions give equality by extensionality.",
   field_cmd         = Unit_id
 };
 
@@ -1402,7 +1402,7 @@ fun von_neumann_step_g_def_entry () : Entry =
 
 fun transfinite_approx_coherence_thm_entry () : Entry =
 {
-  field_title       = "Step 1 of Transfinite Recursion on On: coherence of approximations on common ordinal domains",
+  field_title       = "Recursion approximations agree on their common ordinal domain",
   field_yty         = YThm,
   field_data        = DFm (transfinite_approx_coherence_thm_entry_fm),
   field_opt_comment = SOME (("Proved by " ^ g_element_of ^ "-induction (EpsIndAx) on the ordinals B " ^ g_element_of ^ " Dom(g) " ^ g_intersection ^ " Dom(h) at which g and h agree. Dom(g) " ^ g_intersection ^ " Dom(h) is transitive, so agreement below A gives Restrict(g, A) = Restrict(h, A), and hence g(A) = G(Restrict(g, A)) = h(A).")),
@@ -1412,17 +1412,17 @@ fun transfinite_approx_coherence_thm_entry () : Entry =
 
 fun transfinite_recursion_equation_thm_entry () : Entry =
 {
-  field_title       = "Steps 2 and 3 of Transfinite Recursion on On: approximation sethood, union inclusion, and global recursion equation F(A) = G(Restrict(F, A)) from witnessing approximations",
+  field_title       = "Recursion approximations are sets and supply the global recursion equation",
   field_yty         = YThm,
   field_data        = DFm (transfinite_recursion_equation_thm_entry_fm),
-  field_opt_comment = SOME (("(1) Every G-approximation g is a set and a subclass of TransfiniteRec(G) = " ^ g_n_ary_union ^ "{g | TransfiniteApprox(G, g)}. (2) If every ordinal B has an approximation h with B " ^ g_element_of ^ " Dom(h) that agrees with F at B and below B, then F(A) = G(Restrict(F, A)) for every A " ^ g_element_of ^ " On.")),
+  field_opt_comment = SOME (("Every G-approximation g is a set and a subclass of TransfiniteRec(G) = " ^ g_n_ary_union ^ "{g | TransfiniteApprox(G, g)}. If every ordinal B has an approximation h with B " ^ g_element_of ^ " Dom(h) that agrees with F at B and below B, then F(A) = G(Restrict(F, A)) for every A " ^ g_element_of ^ " On.")),
   field_cmd         = Unit_id
 };
 
 
 fun transfinite_recursion_uniqueness_thm_entry () : Entry =
 {
-  field_title       = "Step 4 of Transfinite Recursion on On: uniqueness of the transfinite recursion class-function",
+  field_title       = "Uniqueness of the transfinite recursion class-function",
   field_yty         = YThm,
   field_data        = DFm (transfinite_recursion_uniqueness_thm_entry_fm),
   field_opt_comment = SOME (("Proved by " ^ g_element_of ^ "-induction (EpsIndAx) on the ordinals at which F and H agree: On is transitive, so agreement below A gives Restrict(F, A) = Restrict(H, A), and then F(A) = H(A).")),
@@ -1432,7 +1432,7 @@ fun transfinite_recursion_uniqueness_thm_entry () : Entry =
 
 fun von_neumann_hierarchy_by_recursion_thm_entry () : Entry =
 {
-  field_title       = "Application of Transfinite Recursion on On: base-stage law and unfolding of VonNeumannStepG(f) = U_(b in A) P(V_b)",
+  field_title       = "Base value and unfolding of the von Neumann step generator",
   field_yty         = YThm,
   field_data        = DFm (von_neumann_hierarchy_by_recursion_thm_entry_fm),
   field_opt_comment = SOME (("(1) VonNeumannStepG(f) = " ^ g_empty_set ^ " when Dom(f) is empty. (2) If Dom(f) = A, f agrees with V on A, and V(A) = VonNeumannStepG(f), then V(A) = " ^ g_n_ary_union ^ "{" ^ g_math_script_cap_p ^ "(V(b)) | b " ^ g_element_of ^ " A}. The proof unfolds def_von_neumann_step_generator and uses P = Q " ^ g_long_rightwards_arrow ^ " " ^ g_math_script_cap_p ^ "(P) = " ^ g_math_script_cap_p ^ "(Q).")),
@@ -1645,7 +1645,7 @@ fun on_card_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (on_card_thm_entry_fm),
-  field_opt_comment = SOME (("Witness K := V in def_is_cardinal. No ordinal a satisfies V " ^ g_precedes_or_equal_to ^ " a: such an a is a set, hence a " ^ g_element_of ^ " V, and size limitation (axm_size_limitation) with CardLessOrderAx gives a " ^ g_precedes ^ " V, a contradiction. So the intersection in def_cardinality is taken over the empty class, and |V| = On.")),
+  field_opt_comment = SOME (("Witness K := V in def_is_cardinal. No ordinal a satisfies V " ^ g_precedes_or_equal_to ^ " a: such an a is a set, hence a " ^ g_element_of ^ " V, and thm_set_less_than_universal_class gives a " ^ g_precedes ^ " V, a contradiction. So the intersection in def_cardinality is taken over the empty class, and |V| = On.")),
   field_cmd         = Unit_id
 };
 
@@ -1871,7 +1871,7 @@ fun v_universe_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (v_universe_thm_entry_fm),
-  field_opt_comment = SOME (("The proof unfolds def_class_universe into six parts and proves each: " ^ g_greek_small_omega ^ " " ^ g_element_of ^ " V (axm_omega_is_set); V is transitive; hereditary (axm_heredity); powerful (axm_exponent); tight (axm_size_limitation with CardLessOrderAx, which reflects global choice V " ^ g_almost_equal_to ^ " On); pairful (pair sets, def_unordered_pair).")),
+  field_opt_comment = SOME (("The proof unfolds def_class_universe into six parts and proves each: " ^ g_greek_small_omega ^ " " ^ g_element_of ^ " V (axm_omega_is_set); V is transitive; hereditary (axm_heredity); powerful (axm_exponent); tight (thm_set_less_than_universal_class gives the set direction, and axm_size_limitation with CardLessOrderAx supplies the converse, reflecting global choice V " ^ g_almost_equal_to ^ " On); pairful (pair sets, def_unordered_pair).")),
   field_cmd         = Unit_id
 };
 
@@ -2185,6 +2185,9 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_omega_in_ordinals",           omega_in_on_thm_entry),
   ("def_is_cardinal",                isCard_def_entry),
   ("thm_omega_cardinal",             omega_card_thm_entry),
+  ("thm_set_less_than_universal_class", checked_class_law "Every set is strictly smaller than the universal class" thm_set_less_than_universal_class),
+  ("thm_universal_tightness_iff_proper_class_injections", checked_class_law "Tightness of V in terms of injections into proper classes" thm_universal_tightness_iff_proper_class_injections),
+  ("thm_universal_tightness_implies_ordinal_injection", checked_class_law "Tightness of V gives an injection of all sets into the ordinals" thm_universal_tightness_implies_ordinal_injection),
   ("thm_ordinals_cardinal",          on_card_thm_entry),
   ("thm_universal_class_not_cardinal", v_not_card_thm_entry),
   ("def_class_preuniverse", named_definition "Class-preuniverse closure conditions" def_class_preuniverse_cert),
@@ -2214,6 +2217,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_set_rank_graph",              set_rank_graph_def_entry),
   ("thm_universe_inter_on_is_ordinal",  universe_inter_on_ord_thm_entry),
   ("thm_universe_union_closed_from_indexed_union", universe_union_closed_from_indexed_union_thm_entry),
+  ("thm_transitive_successor_sub_power", checked_class_law "The successor of a transitive class is contained in its power class" thm_transitive_successor_sub_power),
   ("thm_universe_inter_on_is_limit_ordinal", universe_inter_on_is_limit_ord_thm_entry),
   ("thm_von_neumann_stage_sub_universe", v_stage_sub_universe_thm_entry),
   ("thm_universe_sub_von_neumann_stage", universe_sub_v_stage_thm_entry),

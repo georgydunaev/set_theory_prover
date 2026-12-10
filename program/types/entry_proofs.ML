@@ -129,6 +129,9 @@ struct
     | "thm_omega_ordinal"              => SOME thm_3_62_omega_ordinal
     | "thm_omega_in_ordinals"           => SOME thm_3_63_omega_in_on
     | "thm_omega_cardinal"             => SOME thm_3_65_omega_cardinal
+    | "thm_set_less_than_universal_class" => SOME thm_set_less_than_universal_class
+    | "thm_universal_tightness_iff_proper_class_injections" => SOME thm_universal_tightness_iff_proper_class_injections
+    | "thm_universal_tightness_implies_ordinal_injection" => SOME thm_universal_tightness_implies_ordinal_injection
     | "thm_ordinals_cardinal"          => SOME thm_3_66_on_card_sub_on
     | "thm_universal_class_not_cardinal" => SOME thm_3_67_v_not_cardinal
     | "thm_universal_class_is_class_universe"  => SOME (v_universe_thm ())
@@ -142,6 +145,7 @@ struct
     | "thm_class_universe_iff_preuniverse" => SOME thm_class_universe_iff_preuniverse
     | "thm_identity_class_function" => SOME thm_identity_class_function
     | "thm_universe_union_closed_from_indexed_union" => SOME thm_universe_union_closed_from_indexed_union
+    | "thm_transitive_successor_sub_power" => SOME thm_transitive_successor_sub_power
     | "thm_universe_inter_on_is_limit_ordinal" => SOME thm_step1c_kappa_is_limit_ord
     | "thm_von_neumann_stage_sub_universe" => SOME thm_step2_v_kappa_sub_u
     | "thm_universe_sub_von_neumann_stage" => SOME thm_step3_u_sub_v_kappa

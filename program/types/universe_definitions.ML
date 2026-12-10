@@ -828,9 +828,7 @@ val (
     val tg1 = def_to_intro (Weak c_B_less_V th_co_BV) (Ident Fau fm_B_less_V)
     val tg2 = def_to_intro (Weak c_B_less_V th_sl_B) tg1
     val th_less_to_in = ImplR tg2
-    val tg3 = def_to_elim (Weak c_B_in_V th_sl_B) (Ident Fau fm_B_in_V)
-    val tg4 = def_to_elim (Weak c_B_in_V th_co_BV) tg3
-    val th_in_to_less = ImplR tg4
+    val th_in_to_less = inst (lo_class ctB) thm_set_less_than_universal_class
     val th_less_iff_in = iff_intro_empty fm_B_less_V fm_B_in_V th_less_to_in th_in_to_less
     val tg5 = ImplR (Weak (ctx1 fm_B_sub_V) th_less_iff_in)
     val fm_tight_B = Impl fm_B_sub_V (Iff fm_B_less_V fm_B_in_V)
@@ -8065,7 +8063,7 @@ val (
     val th_3_66_on_card =
       let
         (* Prove |V| = On from def_cardinality, def_card_less,
-           axm_size_limitation, CardLessOrderAx, and def_unary_intersection,
+           thm_set_less_than_universal_class and def_unary_intersection,
            then conclude (On cardinal) via ExisR (witness K := V) and def_is_cardinal! *)
         val eCardV = EInject (CHCard eSets)
         val th_card_def_V = inst (lo_class eSets) (Thm.CardinalityDef lvK lva)
@@ -8102,11 +8100,8 @@ val (
         val th_ySV_in_V =
           MP th_ySV_set
              (Weak c_ySV (inst (lo_class cty) (v_universe_lemma_set_to_in_v ())))
-        val th_sl_y = inst (lo_class cty) (SizeLimAx lvX)
-        val th_co_yV = inst (lo_class eSets) (inst (lo_class cty) (CardLessOrderAx lvX lvY))
         val th_cl_yV = inst (lo_class eSets) (inst (lo_class cty) (Thm.CardLessDef lvA lvB))
-        val th_ySV_card_lt = def_to_elim (Weak c_ySV th_sl_y) th_ySV_in_V
-        val th_ySV_lt_V = def_to_elim (Weak c_ySV th_co_yV) th_ySV_card_lt
+        val th_ySV_lt_V = MP th_ySV_in_V (Weak c_ySV (inst (lo_class cty) thm_set_less_than_universal_class))
         val th_ySV_not_V_le_y = def_to_elim (Weak c_ySV th_cl_yV) th_ySV_lt_V
         val th_ySV_bot =
           MP th_ySV_V_le_y
