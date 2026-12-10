@@ -39,6 +39,8 @@ val declaration_page = References.declarationPage;
 (* [WHY] #8097: NBG-only entries first, then the shared table (html_common.ML).
    "in" is membership in .nbg sources, but "let ... in" on the MKTD1 pages, so it is overridden here. *)
 val nbg_extra_word_symbols : (string * string * string * string) list = [
+  ("exists", References.symbolPage "exists-binder", "Existential quantifier", "\\exists"),
+  ("forall", References.symbolPage "pi-binder", "Universal quantifier", "\\forall"),
   ("in", declaration_page "In", "Class membership relation / let scope (in)", "\\in"),
   ("ValOf", declaration_page "ValOf", "Evaluation of a function/family (ValOf, AST constructor: CpSymbol ValOf)", "\\mathsf{ValOf}"),
   ("Image", declaration_page "Image", "Relational image f[A] (Image, AST constructor: CpSymbol Image)", "\\mathsf{Image}"),
@@ -111,7 +113,7 @@ val nbg_extra_utf8_operators : (string * string * string * string) list = [
   (g_math_double_struck_digit_zero, declaration_page "False", "False", "\\mathbb{0}"),
   (g_math_double_struck_digit_one, declaration_page "True", "True", "\\mathbb{1}"),
   (g_for_all, "symbols/pi-binder.html", "Dependent product", "\\forall"),
-  (g_there_exists, "symbols/sigma-binder.html", "Dependent sum", "\\exists"),
+  (g_there_exists, References.symbolPage "exists-binder", "Existential quantifier", "\\exists"),
   ("===", "symbols/definitional-eq.html", "Definitional / Eta Equivalence (===)", "\\equiv"),
   ("->", "symbols/func-arrow.html", (nameMKTD3 ^ "-theory Function Space Operator"), "\\rightarrow"),
   ("<->", "symbols/type-iff.html", (nameMKTD3 ^ "-theory Type Equivalence"), "\\leftrightarrow"),
@@ -353,20 +355,21 @@ fun to_latex_linked_base base_href s =
 datatype term_role = TermLink of string | TermDecl of string | TermUse of string | TermFree;
 val term_writer : ((term_role * string) -> string) option ref = ref NONE;
 val term_bindings : (string * string) list ref = ref [];
+val term_types : DependentTypeChecker.Context ref = ref [];
 val term_serial = ref 0;
 fun term_token role text =
   case !term_writer of NONE => text | SOME emit => emit (role,text);
 fun term_variable x =
   case List.find (fn (name,_) => name = x) (!term_bindings) of
     SOME (_,id) => term_token (TermUse id) x | NONE => term_token TermFree x;
-fun term_binder x prefix annotation body =
+fun term_binder x sort prefix annotation body =
   let val id = "term-binding-" ^ Int.toString (!term_serial)
       val _ = term_serial := !term_serial + 1
       val head = prefix ^ term_token (TermDecl id) x ^ annotation
-      val outer = !term_bindings
-      val _ = term_bindings := (x,id) :: outer
-  in (head ^ body () before term_bindings := outer)
-     handle e => (term_bindings := outer; raise e) end;
+      val outer = !term_bindings and types = !term_types
+      val _ = (term_bindings := (x,id) :: outer; term_types := (x,sort) :: types)
+      fun restore () = (term_bindings := outer; term_types := types)
+  in (head ^ body () before restore ()) handle e => (restore (); raise e) end;
 val application_delimiter = term_token (TermLink "symbols/mktd3-application.html");
 fun term_constant name spelling =
   case References.lookup name of
@@ -399,6 +402,43 @@ in
   fun is_quantified (Pi (x, _, _)) = (x <> "_")
     | is_quantified (Sigma (x, _, _)) = (x <> "_")
     | is_quantified _ = false
+
+  (* Recognise the actual impredicative existential, including its freshness
+     conditions. A strong Sigma over Class is a data type and stays a Sigma. *)
+  fun productBinder ascii render (x, sort, body) =
+    let
+      val piSign = if ascii then "Pi" else g_greek_cap_pi
+      val allSign = if ascii then "forall" else g_for_all
+      val exSign = if ascii then "exists" else g_there_exists
+      val member = if ascii then " in " else g_element_of
+      fun bind sign var ty annotation b =
+        term_binder var ty (sign ^ "(") annotation (fn () => render b)
+      fun guarded var (App (App (Const "In", Var u), domain)) =
+            if u = var andalso not (List.exists (fn v => v = var) (DependentEval.freeVars domain))
+            then SOME domain else NONE
+        | guarded _ _ = NONE
+      fun bounded sign var domain b =
+        bind sign var TClass (member ^ render domain ^ ")(") b ^ ")"
+      fun standard () = bind piSign x sort (":" ^ render sort ^ "), ") body
+      fun existential y ty predicate =
+        case (ty,predicate) of
+          (TClass, Sigma ("_", guard, b)) =>
+            (case guarded y guard of SOME domain => bounded exSign y domain b
+             | NONE => bind exSign y ty (":" ^ render ty ^ ")(") predicate ^ ")")
+        | _ => bind exSign y ty (":" ^ render ty ^ ")(") predicate ^ ")"
+    in case (sort,body) of
+        (TProp, Pi ("_", Pi (y,ty,Pi ("_",predicate,Var c)), Var d)) =>
+          if x = c andalso x = d andalso x <> y andalso
+             not (List.exists (fn n => n = x) (DependentEval.freeVars ty @ DependentEval.freeVars predicate))
+          then existential y ty predicate else standard ()
+      | (TClass, Pi ("_", guard, b)) =>
+          (case guarded x guard of SOME domain =>
+            if (DependentTypeChecker.sortOf ((x,TClass) :: !term_types @ VerifiedTheorems.globalTheoremContext) b = TProp
+                handle DependentTypeChecker.TypeError _ => false)
+            then bounded allSign x domain b else standard ()
+           | NONE => standard ())
+      | _ => standard ()
+    end
 
   fun term_to_unicode (t: Term) : string =
     case t of
@@ -441,13 +481,13 @@ in
       | Pi ("_", a, b) =>
           "(" ^ paren_quant a ^ (" " ^ g_rightwards_arrow ^ " ") ^ term_to_unicode b ^ ")"
       | Pi (x, a, b) =>
-          term_binder x ((g_greek_cap_pi ^ "(")) (":" ^ term_to_unicode a ^ "), ") (fn () => term_to_unicode b)
+          productBinder false term_to_unicode (x,a,b)
       | Sigma ("_", a, b) =>
           "(" ^ paren_quant a ^ (" " ^ g_multiplication_sign ^ " ") ^ paren_quant b ^ ")"
       | Sigma (x, a, b) =>
-          term_binder x ((g_greek_cap_sigma ^ "(")) (":" ^ term_to_unicode a ^ "), ") (fn () => term_to_unicode b)
+          term_binder x a ((g_greek_cap_sigma ^ "(")) (":" ^ term_to_unicode a ^ "), ") (fn () => term_to_unicode b)
       | Lam (x, a, body) =>
-          term_binder x (("(" ^ g_greek_small_lamda ^ "(")) (":" ^ term_to_unicode a ^ "). ") (fn () => term_to_unicode body ^ ")")
+          term_binder x a (("(" ^ g_greek_small_lamda ^ "(")) (":" ^ term_to_unicode a ^ "). ") (fn () => term_to_unicode body ^ ")")
       | Pair (e1, e2) =>
           g_math_left_angle_bracket ^ term_to_unicode e1 ^ ", " ^ term_to_unicode e2 ^ g_math_right_angle_bracket
       | Fst e => "fst(" ^ term_to_unicode e ^ ")"
@@ -473,7 +513,7 @@ in
       | NatRec (p, b, s, tr) =>
           "nat_rec(" ^ term_to_unicode p ^ ", " ^ term_to_unicode b ^ ", " ^ term_to_unicode s ^ ", " ^ term_to_unicode tr ^ ")"
       | Let (x, ty, e1, e2) =>
-          term_binder x ("let ") (":" ^ term_to_unicode ty ^ " = " ^ term_to_unicode e1 ^ " in ") (fn () => term_to_unicode e2)
+          term_binder x ty ("let ") (":" ^ term_to_unicode ty ^ " = " ^ term_to_unicode e1 ^ " in ") (fn () => term_to_unicode e2)
       | App (Const "Power", x) => named_application "Power" g_math_script_cap_p (term_to_unicode x)
       | App (Const "Union", x) => named_application "Union" g_n_ary_union (term_to_unicode x)
       | App (Const "Inter", x) => named_application "Inter" g_n_ary_intersection (term_to_unicode x)
@@ -489,6 +529,15 @@ in
       | App (App (Const "BinUnion", a), b) => "(" ^ term_to_unicode a ^ (" " ^ g_union ^ " ") ^ term_to_unicode b ^ ")"
       | App (App (Const "BinInter", a), b) => "(" ^ term_to_unicode a ^ (" " ^ g_intersection ^ " ") ^ term_to_unicode b ^ ")"
       | App (App (Const "UPair", a), b) => "{" ^ term_to_unicode a ^ ", " ^ term_to_unicode b ^ "}"
+      | App (App (Const "CardLessEq", a), b) =>
+          "(" ^ term_to_unicode a ^ " " ^ term_constant "CardLessEq" g_precedes_or_equal_to ^ " " ^ term_to_unicode b ^ ")"
+      | App (App (Const "CardLess", a), b) =>
+          "(" ^ term_to_unicode a ^ " " ^ term_constant "CardLess" g_precedes ^ " " ^ term_to_unicode b ^ ")"
+      | App (App (Const "Mark", a), n) =>
+          named_application "Mark" "mark" (term_to_unicode a ^ ", " ^ term_to_unicode n)
+      | App (App (App (Const "ClassMap", f), a), b) =>
+          "(" ^ term_to_unicode f ^ term_constant "ClassMap" " : " ^ term_to_unicode a ^
+          term_constant "ClassMap" (" " ^ g_rightwards_arrow ^ " ") ^ term_to_unicode b ^ ")"
       | App (App (Const c, a), b) => named_application c c (term_to_unicode a ^ ", " ^ term_to_unicode b)
       | App (Const c, x) => named_application c c (term_to_unicode x)
       | App (e1, e2) => application_delimiter "(" ^ term_to_unicode e1 ^ " " ^ term_to_unicode e2 ^ application_delimiter ")"
@@ -538,13 +587,13 @@ in
       | Pi ("_", a, b) =>
           "(" ^ paren_quant_ansii a ^ " -> " ^ term_to_ansii b ^ ")"
       | Pi (x, a, b) =>
-          term_binder x ("Pi(") (":" ^ term_to_ansii a ^ "), ") (fn () => term_to_ansii b)
+          productBinder true term_to_ansii (x,a,b)
       | Sigma ("_", a, b) =>
           "(" ^ paren_quant_ansii a ^ " * " ^ paren_quant_ansii b ^ ")"
       | Sigma (x, a, b) =>
-          term_binder x ("Sigma(") (":" ^ term_to_ansii a ^ "), ") (fn () => term_to_ansii b)
+          term_binder x a ("Sigma(") (":" ^ term_to_ansii a ^ "), ") (fn () => term_to_ansii b)
       | Lam (x, a, body) =>
-          term_binder x ("(fun (") (":" ^ term_to_ansii a ^ "). ") (fn () => term_to_ansii body ^ ")")
+          term_binder x a ("(fun (") (":" ^ term_to_ansii a ^ "). ") (fn () => term_to_ansii body ^ ")")
       | Pair (e1, e2) =>
           "<" ^ term_to_ansii e1 ^ ", " ^ term_to_ansii e2 ^ ">"
       | Fst e => "fst(" ^ term_to_ansii e ^ ")"
@@ -570,7 +619,7 @@ in
       | NatRec (p, b, s, tr) =>
           "nat_rec(" ^ term_to_ansii p ^ ", " ^ term_to_ansii b ^ ", " ^ term_to_ansii s ^ ", " ^ term_to_ansii tr ^ ")"
       | Let (x, ty, e1, e2) =>
-          term_binder x ("let ") (":" ^ term_to_ansii ty ^ " = " ^ term_to_ansii e1 ^ " in ") (fn () => term_to_ansii e2)
+          term_binder x ty ("let ") (":" ^ term_to_ansii ty ^ " = " ^ term_to_ansii e1 ^ " in ") (fn () => term_to_ansii e2)
       | App (Const "Power", x) => named_application "Power" "Power" (term_to_ansii x)
       | App (Const "Union", x) => named_application "Union" "Union" (term_to_ansii x)
       | App (Const "Inter", x) => named_application "Inter" "Inter" (term_to_ansii x)
@@ -586,6 +635,15 @@ in
       | App (App (Const "BinUnion", a), b) => "(" ^ term_to_ansii a ^ " u+ " ^ term_to_ansii b ^ ")"
       | App (App (Const "BinInter", a), b) => "(" ^ term_to_ansii a ^ " n* " ^ term_to_ansii b ^ ")"
       | App (App (Const "UPair", a), b) => "{" ^ term_to_ansii a ^ ", " ^ term_to_ansii b ^ "}"
+      | App (App (Const "CardLessEq", a), b) =>
+          "(" ^ term_to_ansii a ^ " " ^ term_constant "CardLessEq" "<=" ^ " " ^ term_to_ansii b ^ ")"
+      | App (App (Const "CardLess", a), b) =>
+          "(" ^ term_to_ansii a ^ " " ^ term_constant "CardLess" "<" ^ " " ^ term_to_ansii b ^ ")"
+      | App (App (Const "Mark", a), n) =>
+          named_application "Mark" "mark" (term_to_ansii a ^ ", " ^ term_to_ansii n)
+      | App (App (App (Const "ClassMap", f), a), b) =>
+          "(" ^ term_to_ansii f ^ term_constant "ClassMap" " : " ^ term_to_ansii a ^
+          term_constant "ClassMap" (" " ^ "->" ^ " ") ^ term_to_ansii b ^ ")"
       | App (App (Const c, a), b) => named_application c c (term_to_ansii a ^ ", " ^ term_to_ansii b)
       | App (Const c, x) => named_application c c (term_to_ansii x)
       | App (e1, e2) => application_delimiter "(" ^ term_to_ansii e1 ^ " " ^ term_to_ansii e2 ^ application_delimiter ")"

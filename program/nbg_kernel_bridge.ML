@@ -30,8 +30,6 @@ struct
     ("Eps", DependentSyntax.Pi ("_", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp), DependentSyntax.TClass)) ::
     ("Iota", DependentSyntax.Pi ("_", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp), DependentSyntax.TClass)) ::
     ("Diff", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TClass))) ::
-    ("FuncOn", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp)))) ::
-    ("InjectiveOn", DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.Pi ("_", DependentSyntax.TClass, DependentSyntax.TProp)))) ::
     VerifiedTheorems.globalTheoremContext
 
   fun translateNBGTermToDependent (tm: NBGCompiler.Term) : DependentSyntax.Term =
@@ -108,8 +106,8 @@ struct
       | NBGCompiler.TCardLessEq (a, b) => pred2 "CardLessEq" a b
       | NBGCompiler.TClassUniverse a => App (Const "ClassUniverse", trTm a)
       | NBGCompiler.TUniverse a => App (Const "Universe", trTm a)
-      | NBGCompiler.TFunc (f, a, b) => pred3 "FuncOn" f a b
-      | NBGCompiler.TInjective (f, a, b) => pred3 "InjectiveOn" f a b
+      | NBGCompiler.TFunc (f, a, b) => pred3 "ClassMap" f a b
+      | NBGCompiler.TInjective (f, a, b) => conj (pred3 "ClassMap" f a b) (pred1 "Injective" f)
       | NBGCompiler.TArrow (a, b) => impl (trTy a) (trTy b)
       | NBGCompiler.TProd (a, b) => conj (trTy a) (trTy b)
       | NBGCompiler.TOr (a, b) => disj (trTy a) (trTy b)

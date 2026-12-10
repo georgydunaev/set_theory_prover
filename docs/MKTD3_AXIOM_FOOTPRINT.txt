@@ -3,7 +3,7 @@ Source: program/verified_theorems.ML (globalTheoremContext, eliminablePostulates
 Generator: tools/mktd3_axiom_footprint.ML
 Regenerate: cd /botworkspace/set_theory_prover && poly -q --maxheap 1500 --use tools/mktd3_axiom_footprint.ML </dev/null
 
-Theorem records: 227 (Derived 202, Definitional 18, Axiomatic 7)
+Theorem records: 231 (Derived 202, Definitional 22, Axiomatic 7)
 Derived theorems using no postulate at all: 158 of 202
 Postulates (ax_/def_) declared in context: 33
 
@@ -85,10 +85,11 @@ Derived theorems that also use a theorem of MKTD1 assumed in MKTD3 (kind 'theore
 Registered definitions unfolded by conversion (DependentEval.definitionTable),
 with the theorem records whose check unfolds them:
   Pair (1): def_dunaev_opair
-  In_DOPair (2): thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
+  Mark (4): def_dunaev_opair, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_mark
+  DOPair (3): def_dunaev_opair, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   In_DunaevPr1 (1): thm_dunaev_pr1_derived
   In_DunaevPr2 (1): thm_dunaev_pr2_derived
-  Iff (39): def_is_set, def_is_proper, def_empty_set, def_universal_class, def_subclass, def_ord, def_relational_func, thm_v_ind, def_omega, def_is_card, thm_on_card, def_binary_union, def_binary_inter, def_unary_union, def_unary_inter, def_singleton, def_upair, thm_russell_class_not_set, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_dunaev_rel_inverse_involutive, thm_cantor_no_surjection_power, thm_domain_restriction_elem_iff, thm_forall_iff_split, thm_forall_iff_join, thm_pigraph_empty_domain, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_class_universe, def_universe
+  Iff (42): def_is_set, def_is_proper, def_empty_set, def_universal_class, def_subclass, def_ord, def_relational_func, thm_v_ind, def_omega, def_is_card, thm_on_card, def_binary_union, def_binary_inter, def_unary_union, def_unary_inter, def_singleton, def_upair, thm_russell_class_not_set, thm_empty_set_elim, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_subset_antisym, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_dunaev_rel_inverse_involutive, thm_cantor_no_surjection_power, thm_domain_restriction_elem_iff, thm_forall_iff_split, thm_forall_iff_join, thm_pigraph_empty_domain, thm_pigraph_sub_pimodel, thm_pigraph_ext, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_class_universe, def_universe, def_class_map, def_injective_class_function, def_card_less_eq
   Set (7): def_is_set, thm_on_card, thm_singleton_subset_upair_left, thm_singleton_subset_upair_right, thm_pigraph_sub_pimodel, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   Universe (1): def_universe
   ClassUniverse (1): def_class_universe
@@ -105,16 +106,18 @@ with the theorem records whose check unfolds them:
   In_On (0):
   SuccOrd (0):
   CardOf (1): thm_on_card
-  CardLessEq (1): thm_on_card
+  ClassMap (2): thm_on_card, def_class_map
+  Injective (2): thm_on_card, def_injective_class_function
+  CardLessEq (2): thm_on_card, def_card_less_eq
   Func (3): def_relational_func, thm_pigraph_empty_domain, thm_pigraph_sub_pimodel
   Card (4): def_is_card, thm_omega_card, thm_on_card, thm_v_not_card
   True (23): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction, thm_treew_leaf_not_branch, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
   False (14): thm_family_value_eval, thm_unit_eta, thm_natw_zero_not_succ, thm_natw_induction, thm_listw_cons_not_nil, thm_listw_induction, thm_treew_leaf_not_branch, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
-  EmptySet (0):
+  EmptySet (4): def_dunaev_opair, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived, def_mark
   V (10): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
   In_Power (0):
   In_omega (5): def_omega, thm_omega_ind, thm_tr_omega, thm_ord_omega, thm_omega_in_on
-  In_BinUnion (6): def_binary_union, thm_union_subset_left, thm_union_subset_right, thm_union_idem_subset, thm_inter_subset_union, thm_subclass_union_empty
+  In_BinUnion (8): def_binary_union, thm_union_subset_left, thm_union_subset_right, thm_union_idem_subset, thm_inter_subset_union, thm_subclass_union_empty, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   In_BinInter (11): thm_on_card, def_binary_inter, thm_inter_subset_left, thm_inter_subset_right, thm_inter_idem_subset, thm_inter_set_left, thm_inter_subset_union, thm_inter_set_right, thm_inter_subset_both, thm_union_in_inter_of_union_closed, thm_unary_inter_subset_bin_inter
   In_Union (1): def_unary_union
   In_Inter (3): thm_on_card, def_unary_inter, thm_unary_inter_subset_bin_inter
@@ -126,7 +129,7 @@ with the theorem records whose check unfolds them:
   InPair_SigmaModel (2): thm_sigma_model_proj, thm_sigma_family_model_dependent_pair_bridge
   In_PiModel (3): thm_pi_model_elim, thm_pi_family_model_dependent_product_bridge, thm_pigraph_sub_pimodel
   In_PiGraph (7): thm_pigraph_empty_domain, thm_pigraph_set_func, thm_pigraph_total, thm_pigraph_intro, thm_pigraph_value, thm_pigraph_sub_pimodel, thm_pigraph_ext
-  In_Kappa (10): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v
+  In_Kappa (12): def_universal_class, thm_v_ind, thm_on_card, thm_every_set_in_v, thm_in_v_is_set, thm_emptyset_in_v, thm_omega_in_v, thm_every_set_subset_v, thm_singleton_in_v_if_set, thm_power_omega_in_v, thm_dunaev_pr1_derived, thm_dunaev_pr2_derived
   In_SubstVar (3): thm_reduced_var_subst_hit_and_miss, thm_reduced_var_subst_diagonal_eval, thm_reduced_var_subst_idempotent_self
   Unit (10): thm_unit_eta, thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction
   Tt (10): thm_unit_eta, thm_natw_induction, thm_listw_induction, thm_treew_induction, thm_natw_to_nat_round_trip, thm_listw_to_list_round_trip, thm_treew_to_tree_round_trip, thm_natws_induction, thm_listws_induction, thm_treews_induction

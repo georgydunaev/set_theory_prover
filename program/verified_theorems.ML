@@ -175,6 +175,7 @@ struct
     ("choice", Pi ("_", TClass, TClass)),
     ("UPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("Pair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
+    ("Mark", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("DOPair", Pi ("_", TClass, Pi ("_", TClass, TClass))),
     ("DunaevPr1", Pi ("_", TClass, TClass)),
     ("DunaevPr2", Pi ("_", TClass, TClass)),
@@ -222,6 +223,8 @@ struct
     ("pst_peano_succ_inj", Pi ("n", TNat, Pi ("m", TNat, Pi ("h", Id (TNat, Succ (Var "n"), Succ (Var "m")), Id (TNat, Var "n", Var "m"))))),
     ("Card", Pi ("_", TClass, TProp)),
     ("CardOf", Pi ("_", TClass, TClass)),
+    ("ClassMap", Pi ("_", TClass, Pi ("_", TClass, Pi ("_", TClass, TProp)))),
+    ("Injective", Pi ("_", TClass, TProp)),
     ("CardLessEq", Pi ("_", TClass, Pi ("_", TClass, TProp))),
     ("ClassUniverse", Pi ("_", TClass, TProp)),
     ("Hereditary", Pi ("_", TClass, TProp)),
@@ -1147,12 +1150,8 @@ struct
       val s = Var "s%"
       fun edge u v = In (apps (Const "DOPair") [u,v]) f
       fun totalAt u v = And (In v a) (edge u v)
-      val total = Forall "u%" TClass (Impl (In (Var "u%") UnivV)
-                    (Exists "v%" TClass (totalAt (Var "u%") (Var "v%"))))
-      val injective = Forall "u%" TClass (Forall "v%" TClass (Forall "w%" TClass
-        (Impl (edge (Var "u%") (Var "w%")) (Impl (edge (Var "v%") (Var "w%"))
-          (Eq (Var "u%") (Var "v%"))))))
-      val graph = And (Func f) (And total injective)
+      val mapF = apps (Const "ClassMap") [f,UnivV,a]
+      val graph = And mapF (App (Const "Injective", f))
       val le = apps (Const "CardLessEq") [UnivV,a]
       val eligible = comprehension "a%" (And (In a on) le)
       fun omitted u v = And (edge u v) (neg (In v u))
@@ -1167,7 +1166,7 @@ struct
       val output = Var "output%"
       val zInA = Fst output
       val edgeDZ = Snd output
-      val sourceEq = apps (Snd (Snd (Var "graph%"))) [diagonal,s,z,edgeDZ,Fst (Var "omits%")]
+      val sourceEq = apps (Snd (asType (injectiveBody f) (Snd (Var "graph%")))) [diagonal,s,z,edgeDZ,Fst (Var "omits%")]
       val zInS = Transport (TClass, Lam ("w%", TClass, In z (Var "w%")),
                            diagonal, s, sourceEq, Var "inside%")
       val outside = Lam ("inside%", In z diagonal,
@@ -1176,7 +1175,7 @@ struct
       val inside = asType (In z diagonal) (asType (diagonalMember z)
         (Pair (memberSet z a zInA, Pair (zInA,
           ExIntro ("s%", TClass, omitted s z) diagonal (Pair (edgeDZ, Var "outside%"))))))
-      val contradiction = ExElim (apps (Fst (Snd (Var "graph%"))) [diagonal,diagonalInV])
+      val contradiction = ExElim (apps (Snd (Snd (asType (classMapBody f UnivV a) (Fst (Var "graph%"))))) [diagonal,diagonalInV])
         bot ("z%", TClass, totalAt diagonal z) "output%"
         (Let ("outside%", neg (In z diagonal), outside, App (Var "outside%", inside)))
       val memberEligible = And (IsSet a) (And (In a on) le)
@@ -2202,7 +2201,7 @@ struct
             Pair (Fst (Var "hSss"), Snd (Var "hSss")))))
   }
 
-  (* 103. def_class_lists Closure Step over Dunaev Tagged Ordered Pairs:
+  (* 103. Closure step for lists formed with Dunaev tagged pairs:
           forall A L x xs.
             (forall a l. a in A -> l in L -> [a, l]_D in L) ->
             (x in A /\ xs in L) ->
@@ -4682,8 +4681,10 @@ struct
     fun mkTag t n = UPair (sss t) n
     fun tagged cls n m = Exists "a" TClass (And (In (Var "a") cls) (Eq m (mkTag (Var "a") n)))
     fun hdrEq m n = Eq m (UPair e0 n)
-    fun memDP a b m =
-      And (IsSet m) (Or (Or (hdrEq m tag1) (tagged a tag1 m)) (Or (hdrEq m tag2) (tagged b tag2 m)))
+    fun header m n = And (IsSet (UPair e0 n)) (hdrEq m n)
+    fun payload m cls n = And (IsSet m) (tagged cls n m)
+    fun memMark m cls n = Or (header m n) (payload m cls n)
+    fun memDP a b m = Or (memMark m a tag1) (memMark m b tag2)
     fun asT ty h = Let ("_as", ty, h, Var "_as")
     fun sym x y e = App (App (App (equalityProof "pst_eq_sym", x), y), e)
     fun exFalso goal f = App (App (Const "pst_false_elim", goal), f)
@@ -4795,28 +4796,23 @@ struct
                                else f6 a (setOfMem a otherCls (Fst (Var "ha"))) (Var "c1")))
               ("c2", Eq own other,
                  exFalso goal (if ownIsFirst then f4 (Var "c2") else f4 (sym own other (Var "c2")))))))
-        val firstCase =
-          ("h12", Or (hdrEq tz tag1) (tagged vA tag1 tz),
-            orElim (Var "h12") goal
-              ("e1", hdrEq tz tag1, hdrCase tag1 (Var "e1"))
-              ("x2", tagged vA tag1 tz, if ownIsFirst then ownTagged (Var "x2") else otherTagged (Var "x2")))
-        val secondCase =
-          ("h34", Or (hdrEq tz tag2) (tagged vB tag2 tz),
-            orElim (Var "h34") goal
-              ("e3", hdrEq tz tag2, hdrCase tag2 (Var "e3"))
-              ("x4", tagged vB tag2 tz, if ownIsFirst then otherTagged (Var "x4") else ownTagged (Var "x4")))
-        val dirF = Lam ("hP", In z p, orElim (Snd hT) goal firstCase secondCase)
+        fun component cls n ownTag =
+          ("component", memMark tz cls n, orElim (Var "component") goal
+            ("h", header tz n, hdrCase n (Snd (Var "h")))
+            ("t", payload tz cls n,
+             if ownTag then ownTagged (Snd (Var "t")) else otherTagged (Snd (Var "t"))))
+        val dirF = Lam ("hP", In z p, orElim hT goal
+                    (component vA tag1 ownIsFirst) (component vB tag2 (not ownIsFirst)))
         (* z in own component -> z in pr_i(...) *)
         val hzS = setOfMem z ownCls (Var "hzA")
         val setTz = App (App (App (Const "axm_pair_set", sss z), own), Pair (setSSS z hzS, setOwn))
         val exTz = Lam ("C", TProp, Lam ("k", Pi ("a", TClass, Pi ("_", And (In a ownCls) (Eq tz (mkTag a own)), Var "C")),
                      App (App (Var "k", z), Pair (Var "hzA", Refl tz))))
-        val h1 = Or (hdrEq tz tag1) (tagged vA tag1 tz)
-        val h2 = Or (hdrEq tz tag2) (tagged vB tag2 tz)
-        val orIn =
-          if ownIsFirst then orL h1 h2 (orR (hdrEq tz tag1) (tagged vA tag1 tz) exTz)
-          else orR h1 h2 (orR (hdrEq tz tag2) (tagged vB tag2 tz) exTz)
-        val dirB = Lam ("hzA", In z ownCls, Pair (hzS, asT (memDP vA vB tz) (Pair (setTz, orIn))))
+        val h1 = memMark tz vA tag1
+        val h2 = memMark tz vB tag2
+        val inMark = orR (header tz own) (payload tz ownCls own) (Pair (setTz, exTz))
+        val inPair = if ownIsFirst then orL h1 h2 inMark else orR h1 h2 inMark
+        val dirB = Lam ("hzA", In z ownCls, Pair (hzS, asT (memDP vA vB tz) inPair))
       in
         Lam ("A", TClass, Lam ("B", TClass, ext p ownCls (Lam ("z", TClass, Pair (dirF, dirB)))))
       end
@@ -5314,6 +5310,24 @@ struct
       (And (pred "ClassUniverse") (IsSet u))
   end
 
+  local
+    fun definition id name params head body : TheoremRecord =
+      let val lhs = List.foldl (fn (x, f) => App (f, Var x)) (Const head) params
+          fun bind constructor term = List.foldr (fn (x,b) => constructor (x,TClass,b)) term params
+      in {id = id, name = name, statement = bind Pi (Iff lhs body),
+          proofProgram = bind Lam (DefIff lhs body)} end
+    val a = Var "A" and b = Var "B" and f = Var "f"
+    val n = Var "n"
+    val marked = App (App (Const "Mark", a), n)
+  in
+    val def_mark : TheoremRecord = {id = 333, name = "def_mark",
+      statement = Pi ("A", TClass, Pi ("n", TClass, Eq marked (markBody a n))),
+      proofProgram = Lam ("A", TClass, Lam ("n", TClass, Refl marked))}
+    val def_class_map = definition 334 "def_class_map" ["f","A","B"] "ClassMap" (classMapBody f a b)
+    val def_injective_class_function = definition 335 "def_injective_class_function" ["f"] "Injective" (injectiveBody f)
+    val def_card_less_eq = definition 336 "def_card_less_eq" ["A","B"] "CardLessEq" (cardLessEqBody a b)
+  end
+
   (* Complete table of the theorem records (count: docs/MKTD3_AXIOM_FOOTPRINT.txt) *)
   (* [WHY] #8231 (operator 2026-12-09): induction for the strict W data of MKTD2
      (DependentEval.strictWDefinitions), derived from the MKTD3 records by renaming the W
@@ -5557,7 +5571,11 @@ struct
     thm_331_listws_induction,
     thm_332_treews_induction,
     def_class_universe,
-    def_universe
+    def_universe,
+    def_mark,
+    def_class_map,
+    def_injective_class_function,
+    def_card_less_eq
   ]
 
   (* #8213: a record number names one record (entry and outline enumeration must be unambiguous) *)
@@ -5593,6 +5611,10 @@ struct
   val definitionalTheoremNames : string list = [
     "def_class_universe",
     "def_universe",
+    "def_mark",
+    "def_class_map",
+    "def_injective_class_function",
+    "def_card_less_eq",
     "def_is_set",
     "def_is_proper",
     "def_empty_set",

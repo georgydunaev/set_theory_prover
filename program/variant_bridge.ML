@@ -467,8 +467,8 @@ struct
     | V1FPowerful x => isPredicativeTerm x
     | V1FPairful x => isPredicativeTerm x
     | V1FTight x => isPredicativeTerm x
-    | V1FCardLess (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | V1FCardLessEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | V1FCardLess _ => false
+    | V1FCardLessEq _ => false
     | V1FClassUniverse x => isPredicativeTerm x
     | V1FUniverse x => isPredicativeTerm x
     | V1FFunc (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
@@ -1350,11 +1350,11 @@ struct
                   TArrow (TIn (FVar "v", FVar "s"), TEq (FVar "u", FVar "v")))))),
           EPair (EFst (EVar "hSss"), ESnd (EVar "hSss")))))
 
-  (* def_class_lists Closure Step over Dunaev Tagged Ordered Pairs:
+  (* Closure under adjoining an element by a Dunaev tagged pair:
      forall (A:Class) (L:Class) (x:Class) (xs:Class),
        (forall (a:Class) (l:Class), a in A -> l in L -> [a, l]_D in L) ->
        (x in A /\ xs in L) -> [x, xs]_D in L *)
-  val proofDefClassListsDunaevStep : Expr =
+  val proofClassListsDunaevStep : Expr =
     ETLam ("A", ClassSort,
       ETLam ("L", ClassSort,
         ETLam ("x", ClassSort,
@@ -1870,7 +1870,7 @@ struct
       ("mk_impredicative_big_inter", MK_Impredicative, proofMKImpredicativeBigInter),
       ("def_semi_singleton_elim", MK_Impredicative, proofDefSemiSingletonElim),
       ("def_semi_singleton_subclass_proj", MK_Impredicative, proofDefSemiSingletonSubclassProj),
-      ("def_class_lists_dunaev_step", MK_Impredicative, proofDefClassListsDunaevStep),
+      ("thm_class_lists_dunaev_step", MK_Impredicative, proofClassListsDunaevStep),
       ("tight_universe_indexed_union", MK_Impredicative, proofTightUniverseIndexedUnion),
       ("inter_assoc", NBG_Predicative, proofInterAssoc),
       ("union_distrib_inter", NBG_Predicative, proofUnionDistribInter),
@@ -1951,18 +1951,13 @@ struct
               )
             )
           )
+      | ("def_card_less_eq", [a, b, g]) =>
+          V1FForall (a, V1TyClass, V1FForall (b, V1TyClass,
+            V1FIff (V1FCardLessEq (V1CVar a, V1CVar b),
+              V1FExists (g, V1TyClass, V1FInjective (V1CVar g, V1CVar a, V1CVar b)))))
       | ("def_card_less", [a, b]) =>
-          V1FForall (a, V1TyClass,
-            V1FForall (b, V1TyClass,
-              V1FIff (
-                V1FCardLess (V1CVar a, V1CVar b),
-                V1FAnd (
-                  V1FNeg (V1FEq (V1CVar a, V1CVar b)),
-                  V1FCardLessEq (V1CVar a, V1CVar b)
-                )
-              )
-            )
-          )
+          V1FForall (a, V1TyClass, V1FForall (b, V1TyClass,
+            V1FIff (V1FCardLess (V1CVar a, V1CVar b), V1FNeg (V1FCardLessEq (V1CVar b, V1CVar a)))))
       | ("def_hereditary_class", [a, b, x]) =>
           V1FForall (a, V1TyClass,
             V1FIff (

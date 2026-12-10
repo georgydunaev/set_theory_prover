@@ -787,8 +787,8 @@ struct
     | TPowerful _ => false
     | TPairful _ => false
     | TTight _ => false
-    | TCardLess (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
-    | TCardLessEq (a, b) => isPredicativeTerm a andalso isPredicativeTerm b
+    | TCardLess _ => false
+    | TCardLessEq _ => false
     | TClassUniverse _ => false
     | TUniverse _ => false
     | TFunc (f, a, b) => isPredicativeTerm f andalso isPredicativeTerm a andalso isPredicativeTerm b
@@ -1059,8 +1059,10 @@ struct
                  )
                )))
         end
-    | TCardLess (a, b) => TCardLess (unfoldTerm a, unfoldTerm b)
-    | TCardLessEq (a, b) => unfoldType (TArrow (TCardLess (b, a), TBottom))
+    | TCardLess (a, b) => unfoldType (TNeg (TCardLessEq (b,a)))
+    | TCardLessEq (a, b) =>
+        let val g = freshVar "_g" (unionVars (freeVarsTerm a) (freeVarsTerm b))
+        in unfoldType (TSigma (g, ClassSort, TInjective (FVar g,a,b))) end
     | TUniverse u => unfoldType (TProd (TClassUniverse u, TSet u))
     | TClassUniverse u =>
         let val u' = unfoldTerm u
@@ -1084,28 +1086,29 @@ struct
            )
         end
     | TFunc (f, a, b) =>
-        let val f' = unfoldTerm f
-            val a' = unfoldTerm a
-            val b' = unfoldTerm b
-            val x = freshVar "_x" (unionVars (freeVarsTerm f') (unionVars (freeVarsTerm a') (freeVarsTerm b')))
-            val y = freshVar "_y" (unionVars [x] (unionVars (freeVarsTerm f') (unionVars (freeVarsTerm a') (freeVarsTerm b'))))
-        in TPi (x, ClassSort, TArrow (TIn (FVar x, a'), TSigma (y, ClassSort, TProd (TIn (FVar y, b'), TIn (CDOPair (FVar x, FVar y), f'))))) end
+        let
+          val f' = unfoldTerm f and a' = unfoldTerm a and b' = unfoldTerm b
+          val avoid = freeVarsTerm f' @ freeVarsTerm a' @ freeVarsTerm b'
+          val x = freshVar "_x" avoid and y = freshVar "_y" avoid
+          val z = freshVar "_z" avoid and p = freshVar "_p" avoid
+          fun edge i j = TIn (CDOPair (FVar i,FVar j), f')
+          val single = TPi (x, ClassSort, TPi (y, ClassSort, TPi (z, ClassSort,
+            TArrow (TProd (edge x y, edge x z), TEq (FVar y,FVar z)))))
+          val pairs = TPi (p, ClassSort, TArrow (TIn (FVar p,f'), TSigma (x, ClassSort,
+            TProd (TIn (FVar x,a'), TSigma (y, ClassSort, TProd (TIn (FVar y,b'), TEq (FVar p, CDOPair (FVar x,FVar y))))))))
+          val total = TPi (x, ClassSort, TArrow (TIn (FVar x,a'), TSigma (y, ClassSort,
+            TProd (TIn (FVar y,b'), edge x y))))
+        in TProd (single,TProd (pairs,total)) end
     | TInjective (f, a, b) =>
-        let val f' = unfoldTerm f
-            val a' = unfoldTerm a
-            val b' = unfoldTerm b
-            val x1 = freshVar "_x1" (unionVars (freeVarsTerm f') (unionVars (freeVarsTerm a') (freeVarsTerm b')))
-            val x2 = freshVar "_x2" (unionVars [x1] (freeVarsTerm f'))
-            val y = freshVar "_y" (unionVars [x1, x2] (freeVarsTerm f'))
-        in TProd (
-             unfoldType (TFunc (f', a', b')),
-             TPi (x1, ClassSort, TPi (x2, ClassSort, TPi (y, ClassSort,
-               TArrow (
-                 TProd (TIn (CDOPair (FVar x1, FVar y), f'), TIn (CDOPair (FVar x2, FVar y), f')),
-                 TEq (FVar x1, FVar x2)
-               ))))
-           )
-        end
+        let
+          val f' = unfoldTerm f
+          val avoid = freeVarsTerm f'
+          val x = freshVar "_x" avoid and u = freshVar "_u" avoid and y = freshVar "_y" avoid
+          fun edge i = TIn (CDOPair (FVar i,FVar y),f')
+          val injective = TPi (x, ClassSort, TPi (u, ClassSort, TPi (y, ClassSort,
+            TArrow (edge x,TArrow (edge u,TEq (FVar x,FVar u))))))
+          val onDomain = unfoldType (TFunc (f', Fn ("Dom",[f']), CUniv))
+        in TProd (unfoldType (TFunc (f,a,b)), TProd (onDomain,injective)) end
     | TArrow (a, b) => TArrow (unfoldType a, unfoldType b)
     | TProd (a, b) => TProd (unfoldType a, unfoldType b)
     | TOr (a, b) => TOr (unfoldType a, unfoldType b)

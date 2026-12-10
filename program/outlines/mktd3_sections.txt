@@ -17,8 +17,12 @@ def_unary_union
 def_unary_inter
 def_singleton
 def_upair
+def_mark
 def_dunaev_opair
 def_relational_func
+def_class_map
+def_injective_class_function
+def_card_less_eq
 def_ord
 def_omega
 def_is_card

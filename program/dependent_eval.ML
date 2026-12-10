@@ -909,28 +909,46 @@ struct
     fun andP (a, b) = Sigma ("_", a, b)
     fun impl (a, b) = Pi ("_", a, b)
     fun dp a b = App (App (Const "DOPair", a), b)
+    fun classMap f a b = App (App (App (Const "ClassMap", f), a), b)
+    fun edge x y f = inT (dp x y) f
   in
+    (* Every member is a pair from a to b, every x in a occurs and no x has two outputs. *)
+    fun classMapBody f a b =
+      let val x = Var "x" and y = Var "y" and p = Var "p"
+          val pairs = Pi ("p", TClass, impl (inT p f, existsP ("x", TClass,
+              andP (inT x a, existsP ("y", TClass, andP (inT y b, Id (TClass, p, dp x y)))))))
+          val total = Pi ("x", TClass, impl (inT x a, existsP ("y", TClass,
+              andP (inT y b, edge x y f))))
+      in andP (App (Const "Func", f), andP (pairs, total)) end
+
+    fun injectiveBody f =
+      let val x = Var "x" and u = Var "u" and y = Var "y"
+          val oneToOne = Pi ("x", TClass, Pi ("u", TClass, Pi ("y", TClass,
+            impl (edge x y f, impl (edge u y f, Id (TClass, x, u))))))
+      in andP (classMap f (App (Const "Dom", f)) (Const "V"), oneToOne) end
+
+    fun cardLessEqBody a b =
+      existsP ("g", TClass, andP (classMap (Var "g") a b, App (Const "Injective", Var "g")))
+
+    fun markBody a n =
+      let fun sng t = App (Const "Singleton", t)
+          fun up x y = App (App (Const "UPair", x), y)
+          val header = sng (up (Const "EmptySet") n)
+          val z = Var "z" and x = Var "a"
+          val payload = App (Const "Kappa", Lam ("z", TClass, existsP ("a", TClass,
+                andP (inT x a, Id (TClass, z, up (sng (sng (sng x))) n)))))
+      in App (App (Const "BinUnion", header), payload) end
     val definitionTable : Definition list = [
       (* [WHY] M1: the class pair is the Dunaev pair, as in MKTD1 (def_dunaev_ordered_pair); before 2026-12-03 eval
          rewrote it silently. *)
       DefOperator ("Pair", 2, dp (v 1) (v 2)),
-      (* [WHY] #8114: the Dunaev pair of MKTD1 def_dunaev_ordered_pair, (A, B) = mark(A, 1) u mark(B, 2), with
-         mark(A, n) = {{0, n}} u {{{{{a}}}, n} | a in A} (def_class_lists) and tags 1 = {0}, 2 = {0, {0}}.
-         Its members are the two headers and the tagged elements of A and of B. *)
-      DefMember ("DOPair", 2,
-        let
-          val e0 = Const "EmptySet"
-          fun sng t = App (Const "Singleton", t)
-          fun up a b = App (App (Const "UPair", a), b)
-          val tag1 = sng e0
-          val tag2 = up e0 (sng e0)
-          fun hdr n = Id (TClass, m, up e0 n)
-          fun tagged cls n = existsP ("a", TClass,
-            andP (inT (Var "a") cls, Id (TClass, m, up (sng (sng (sng (Var "a")))) n)))
-        in
-          andP (App (Const "Set", m),
-            orP (orP (hdr tag1, tagged (v 1) tag1), orP (hdr tag2, tagged (v 2) tag2)))
-        end),
+      DefOperator ("Mark", 2, markBody (v 1) (v 2)),
+      DefOperator ("DOPair", 2,
+        let val zero = Const "EmptySet"
+            val one = App (Const "Singleton", zero)
+            val two = App (App (Const "UPair", zero), one)
+            fun mark a n = App (App (Const "Mark", a), n)
+        in App (App (Const "BinUnion", mark (v 1) one), mark (v 2) two) end),
       (* [WHY] #8114: the projections of MKTD1 (def_first_projection, def_second_projection,
          types/type_former_models.ML): pr_i(L) = {a | {{{{a}}}, i} in L}. *)
       DefMember ("DunaevPr1", 1, andP (App (Const "Set", m),
@@ -961,8 +979,7 @@ struct
             val noLess = impl (App (App (Const "CardLess", Var "B"), v 1), Const "False")
         in Pi ("B", TClass, impl (App (App (Const "Subset", Var "B"), v 1),
              andP (impl (outside, noLess), impl (noLess, outside)))) end),
-      DefPred ("CardLess", 2, andP (App (App (Const "CardLessEq", v 1), v 2),
-        impl (App (App (Const "CardLessEq", v 2), v 1), Const "False"))),
+      DefPred ("CardLess", 2, impl (App (App (Const "CardLessEq", v 2), v 1), Const "False")),
       DefPred ("Proper", 1, impl (App (Const "Set", v 1), Const "False")),
       DefPred ("Subset", 2, Pi ("z", TClass, impl (inT (Var "z") (v 1), inT (Var "z") (v 2)))),
       DefPred ("Ord", 1, andP (App (Const "Trans", v 1),
@@ -980,15 +997,9 @@ struct
       DefOperator ("CardOf", 1, App (App (Const "BinInter", Const "On"),
         App (Const "Inter", App (Const "Kappa", Lam ("a", TClass,
           andP (inT (Var "a") (Const "On"), App (App (Const "CardLessEq", v 1), Var "a"))))))),
-      (* [WHY] #8114: the injection order A <= B of MKTD1 def_card_less_eq: some class f is single-valued on
-         Dunaev pairs, sends every member of A to a member of B, and is one-to-one. *)
-      DefPred ("CardLessEq", 2, existsP ("f", TClass,
-        andP (App (Const "Func", Var "f"),
-          andP (Pi ("x", TClass, impl (inT (Var "x") (v 1),
-                  existsP ("y", TClass, andP (inT (Var "y") (v 2), inT (dp (Var "x") (Var "y")) (Var "f"))))),
-                Pi ("x", TClass, Pi ("x2", TClass, Pi ("y", TClass,
-                  impl (inT (dp (Var "x") (Var "y")) (Var "f"),
-                    impl (inT (dp (Var "x2") (Var "y")) (Var "f"), Id (TClass, Var "x", Var "x2")))))))))),
+      DefPred ("ClassMap", 3, classMapBody (v 1) (v 2) (v 3)),
+      DefPred ("Injective", 1, injectiveBody (v 1)),
+      DefPred ("CardLessEq", 2, cardLessEqBody (v 1) (v 2)),
       DefPred ("Func", 1, Pi ("x", TClass, Pi ("y", TClass, Pi ("z", TClass,
                  impl (andP (inT (dp (Var "x") (Var "y")) (v 1), inT (dp (Var "x") (Var "z")) (v 1)),
                        Id (TClass, Var "y", Var "z")))))),

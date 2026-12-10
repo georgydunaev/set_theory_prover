@@ -158,6 +158,13 @@ def check(root, inventory):
     assert (site / "MKTD2/definitions/def_empty_set.html").is_file()
     empty_text = "".join(text for text, _ in empty.parts)
     records = json.loads((root / "MKTD3_library.json").read_text())["theorems"]
+    for system in ("MKTD2", "MKTD3"):
+        library = json.loads((root / (system + "_library.json")).read_text())["theorems"]
+        by_name = {r["name"]: r["statement_unicode"] for r in library}
+        assert "∀(z∈X)" in by_name["def_subclass"], system
+        assert "∃(a∈A)" in by_name["def_mark"], system
+        assert "(g : A → B)" in by_name["def_card_less_eq"], system
+        assert "Injective(g)" in by_name["def_card_less_eq"], system
     empty_definition = next(record for record in records if record["name"] == "def_empty_set")
     assert "EmptySet : Class" in empty_text and empty_definition["statement_unicode"] in empty_text
     assert ["symbols/emptyset-const.html", "EmptySet"] in Page((mktd3 / "outline.html").read_text()).links
