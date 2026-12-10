@@ -427,6 +427,12 @@ struct
       loop [b1] rest1
     end
 
+  and parseClassArgument (TOK_LPAREN :: rest) =
+        (case parseClassExpr rest of
+             (arg, TOK_RPAREN :: tail) => (arg, tail)
+           | _ => raise AnsiiParseError "Expected ')' after class argument")
+    | parseClassArgument _ = raise AnsiiParseError "Expected a parenthesized class argument"
+
   and parsePrimaryClass (toks: token list) : (Class.Expression * token list) =
     case toks of
       TOK_LANTI :: TOK_IDENT "IF" :: rest =>
@@ -589,6 +595,21 @@ struct
             TOK_RPAREN :: rest2 => (EInject (CHDom t), rest2)
           | _ => raise AnsiiParseError "Expected ')' after Dom("
         end
+    | TOK_IDENT "pr" :: rest =>
+        let val (tag, more) = parseClassArgument rest
+            val (graph, tail) = parseClassArgument more
+        in (EInject (CHSymClass "pr" [tag, graph]), tail) end
+    | TOK_IDENT "pr1" :: rest =>
+        let val (graph, tail) = parseClassArgument rest in (CPr1 graph, tail) end
+    | TOK_IDENT "pr2" :: rest =>
+        let val (graph, tail) = parseClassArgument rest in (CPr2 graph, tail) end
+    | TOK_IDENT "TaggedElement" :: TOK_LPAREN :: rest =>
+        (case parseClassExpr rest of
+             (x, TOK_COMMA :: more) =>
+               (case parseClassExpr more of
+                    (tag, TOK_RPAREN :: tail) => (EInject (CHSymClass "TaggedElement" [x, tag]), tail)
+                  | _ => raise AnsiiParseError "Expected ')' after TaggedElement arguments")
+           | _ => raise AnsiiParseError "Expected two TaggedElement arguments")
     | TOK_IDENT "Power" :: TOK_LPAREN :: rest =>
         let
           val (t, rest1) = parseClassExpr rest
@@ -658,7 +679,9 @@ struct
           (EInject (HC (CpBinder ("Description", (ClassBound v phi)))), rest3)
         end
     | TOK_IDENT s :: rest =>
-        if s = "THEN" orelse s = "ELSE" orelse s = "FI"
+        if s = "set0" orelse s = "set1" orelse s = "set2" then
+          (EInject (CHSymClass s []), rest)
+        else if s = "THEN" orelse s = "ELSE" orelse s = "FI"
            orelse s = "set" orelse s = "proper" orelse s = "universe" orelse s = "class-universe"
            orelse s = "singleton" orelse s = "family" orelse s = "function"
            orelse s = "class-function" orelse s = "injective" orelse s = "set-valued"

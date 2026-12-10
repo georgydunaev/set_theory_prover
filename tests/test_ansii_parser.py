@@ -81,6 +81,14 @@ val vz = GlobVar.vz;
 val vA = GlobVar.vA;
 val vB = GlobVar.vB;
 
+val pairAB = COPair (EVar vA, EVar vB);
+val set1 = EInject (CHSymClass "set1" []);
+val projector = EInject (CHSymClass "pr" [set1, pairAB]);
+val _ = List.app (fn term => assertTrue "round-trip coordinate operator"
+          (AnsiiParser.parseClassExpression (AnsiiParser.printAnsiiClass term) = term))
+          [projector, CPr1 pairAB, CPr2 pairAB, EInject (CHSymClass "TaggedElement" [EVar vx, set1])];
+val _ = assertTrue "curried tag projection" (AnsiiParser.parseClassExpression "pr(set1)((A,B))" = projector);
+
 val fmIn = EInject (HP (TpIn (EVar vx, EVar vA)));
 val strIn = AnsiiParser.printAnsiiTruth fmIn;
 val _ = assertTrue "printAnsiiTruth emits whitespace-delimited ' in '" (strIn = "(x in A)");
