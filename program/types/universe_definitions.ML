@@ -3676,7 +3676,7 @@ val def_v_stage_laws_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_pred_definition {
       name = "def_von_neumann_stage_laws",
       params = [LVariable_id vV],
-      extra_bound = [LVariable_id vA, LVariable_id vB, LVariable_id vY],
+      extra_bound = [LVariable_id vA, LVariable_id vb, LVariable_id vy],
       lhs = fn [V_op] =>
               EInject (HP (TpSymbol ("VStageLaws", false, [EInject (HLO (VClass V_op))])))
              | _ => raise (excErr "def_von_neumann_stage_laws: arity mismatch"),
@@ -5293,7 +5293,7 @@ val def_von_neumann_step_g_cert : KernelDefinitions.def_cert =
     KernelDefinitions.new_class_definition {
       name = "def_von_neumann_step_generator",
       params = [LVariable_id vf],
-      extra_bound = [LVariable_id vY, LVariable_id vB],
+      extra_bound = [LVariable_id vy, LVariable_id vb],
       lhs = fn [f_fn] => eVonNeumannStepG f_fn
              | _ => raise (excErr "def_von_neumann_step_generator: arity mismatch"),
       rhs = fn [f_fn] => (fn [LVariable_id Y, LVariable_id B] =>
@@ -5421,7 +5421,7 @@ val (
     val th_def_restr_XY = Thm.KernelDef def_domain_restriction_cert [lvX, lvY, lvz]
     val th_def_approx = EqSubst.expanded_cached def_transfinite_approx_cert [lvG, lvg]
     val th_def_trec = Thm.KernelDef def_transfinite_rec_graph_cert [lvG, lvg]
-    val th_def_vn_g = Thm.KernelDef def_von_neumann_step_g_cert [lvf, lvY, lvB]
+    val th_def_vn_g = Thm.KernelDef def_von_neumann_step_g_cert [lvf, lvy, lvb]
 
     (* 1. Restriction membership characterization:
           forall X Y z, (z in Restrict(X, Y)) <-> ((z in X) /\ (pr1(z) in Y)) *)
@@ -6409,18 +6409,18 @@ val (
           (close_forall_direct vH (close_forall vA th_fu_full_concl)))
 
     (* 8. Base Case of VonNeumannStepG:
-          forall f, (forall B, ~(B in Dom(f))) -> (VonNeumannStepG(f) = emptyset) *)
+          forall f, (forall b, ~(b in Dom(f))) -> (VonNeumannStepG(f) = emptyset) *)
     val eDomf = EInject (CHDom ctf)
     val eStepGf = eVonNeumannStepG ctf
-    val efB = EInject (CHValOf (ctf, ctB))
+    val efB = EInject (CHValOf (ctf, ctb))
     val ePow_fB = EInject (CHPower efB)
-    val fm_B_in_Domf_and_Y = And (In ctB eDomf) (Eq ctY ePow_fB)
-    val fm_ex_B_step = Exis (TyVariable_id (vB, TClass)) fm_B_in_Domf_and_Y
-    val b_step_fam = (ClassBound vY fm_ex_B_step)
+    val fm_B_in_Domf_and_Y = And (In ctb eDomf) (Eq cty ePow_fB)
+    val fm_ex_B_step = Exis (TyVariable_id (vb, TClass)) fm_B_in_Domf_and_Y
+    val b_step_fam = (ClassBound vy fm_ex_B_step)
     val eStepFam = CKappa (b_step_fam)
     val eUnionStepFam = EInject (CHUnion eStepFam)
 
-    val fm_dom_empty = Fora (TyVariable_id (vB, TClass)) (Neg (In ctB eDomf))
+    val fm_dom_empty = Fora (TyVariable_id (vb, TClass)) (Neg (In ctb eDomf))
     val c_dom_emp = ctx1 fm_dom_empty
 
     val th_vn_g_f = inst (lo_class ctf) th_def_vn_g
@@ -6440,8 +6440,8 @@ val (
           (Weak c_wvng_emp (inst (lo_class ctw) (inst (lo_class eStepFam) thm_in_unary_union_iff)))
           th_wve_in_u)
 
-    (* First show eStepFam c= emptyset under fm_dom_empty using ComprAx b_step_fam on Y *)
-    val fm_Y_in_sfam = In ctY eStepFam
+    (* First show eStepFam c= emptyset under fm_dom_empty using ComprAx b_step_fam on y *)
+    val fm_Y_in_sfam = In cty eStepFam
     val c_Ysf_emp = Ctx_EQuote (XCtx_of_formulas [fm_Y_in_sfam, fm_dom_empty])
     val th_Ysf_in = InCtx c_dom_emp (Ident Fau fm_Y_in_sfam)
     val th_Ysf_ex_B =
@@ -6453,18 +6453,18 @@ val (
     val th_Bdom_Y_all_neg =
       Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_Domf_and_Y, fm_Y_in_sfam]))
            (Ident Fau fm_dom_empty)
-    val th_Bdom_Y_neg = inst (lo_class ctB) th_Bdom_Y_all_neg
+    val th_Bdom_Y_neg = inst (lo_class ctb) th_Bdom_Y_all_neg
     val th_Bdom_Y_bot =
-      MP th_Bdom_Y_in (MP th_Bdom_Y_neg (A9 c_Bdom_Y_emp (In ctB eDomf)))
+      MP th_Bdom_Y_in (MP th_Bdom_Y_neg (A9 c_Bdom_Y_emp (In ctb eDomf)))
     val th_Bdom_Y_in_emp =
-      MP th_Bdom_Y_bot (A11 c_Bdom_Y_emp (In ctY eEmptySet))
+      MP th_Bdom_Y_bot (A11 c_Bdom_Y_emp (In cty eEmptySet))
     val th_Ysf_in_emp =
       MP th_Ysf_ex_B
-         (ImplR (ExisL (Fm_EQuote fm_B_in_Domf_and_Y) vB vB TClass th_Bdom_Y_in_emp))
+         (ImplR (ExisL (Fm_EQuote fm_B_in_Domf_and_Y) vb vb TClass th_Bdom_Y_in_emp))
     val th_sfam_sub_emp =
       def_to_intro
-        (Weak c_dom_emp (inst (lo_class eEmptySet) (inst (lo_class eStepFam) (Thm.SubDef lvX lvZ lvY))))
-        (close_forall vY th_Ysf_in_emp)
+        (Weak c_dom_emp (inst (lo_class eEmptySet) (inst (lo_class eStepFam) (Thm.SubDef lvX lvZ lvy))))
+        (close_forall vy th_Ysf_in_emp)
 
     (* Inside exists y: [y in eStepFam /\ w in y, fm_w_in_vng, fm_dom_empty] |- w in emptyset *)
     val fm_y_in_sfam_and_wy = And (In cty eStepFam) (In ctw cty)
@@ -6498,25 +6498,25 @@ val (
           First prove `thm_von_neumann_step_g_on_stage`:
             forall f V A,
               ((Dom(f) = A) /\
-               (forall B, ((B in A) -> (valOf(f, B) = valOf(V, B))))) ->
+               (forall b, ((b in A) -> (valOf(f, b) = valOf(V, b))))) ->
               (VonNeumannStepG(f) =
-               U { Y : Class | exists B, ((B in A) /\ (Y = Pow(valOf(V, B)))) })
+               U { y : Class | exists b, ((b in A) /\ (y = Pow(valOf(V, b)))) })
           by unfolding def_von_neumann_step_generator and applying `thm_power_cong`
-          (Pow(valOf(f, B)) = Pow(valOf(V, B))), and then combine with
+          (Pow(valOf(f, b)) = Pow(valOf(V, b))), and then combine with
           valOf(V, A) = VonNeumannStepG(f) without assuming the unfolded equality! *)
     val eVA = EInject (CHValOf (ctV, ctA))
-    val eVB = EInject (CHValOf (ctV, ctB))
+    val eVB = EInject (CHValOf (ctV, ctb))
     val ePow_VB = EInject (CHPower eVB)
-    val fm_B_in_A_and_Y = And (In ctB ctA) (Eq ctY ePow_VB)
-    val fm_ex_B_stage = Exis (TyVariable_id (vB, TClass)) fm_B_in_A_and_Y
-    val b_vn_stage_A = (ClassBound vY fm_ex_B_stage)
+    val fm_B_in_A_and_Y = And (In ctb ctA) (Eq cty ePow_VB)
+    val fm_ex_B_stage = Exis (TyVariable_id (vb, TClass)) fm_B_in_A_and_Y
+    val b_vn_stage_A = (ClassBound vy fm_ex_B_stage)
     val eStageFam = CKappa (b_vn_stage_A)
     val eUnionPowVB = EInject (CHUnion eStageFam)
 
     val fm_Domf_eq_A = Eq eDomf ctA
     val fm_f_agrees_V =
-      Fora (TyVariable_id (vB, TClass))
-        (Impl (In ctB ctA) (Eq efB eVB))
+      Fora (TyVariable_id (vb, TClass))
+        (Impl (In ctb ctA) (Eq efB eVB))
     val fm_vng_stage_hyp = And fm_Domf_eq_A fm_f_agrees_V
     val c_vngs = ctx1 fm_vng_stage_hyp
     val th_vngs_id = Ident Fau fm_vng_stage_hyp
@@ -6546,12 +6546,12 @@ val (
     val th_bdv1_Y_eq_pfB = and_elim2_I th_bdv1_id
     val th_bdv1_B_in_A =
       def_to_elim
-        (inst (lo_class ctB)
+        (inst (lo_class ctb)
           (Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_Domf_and_Y, fm_Y_in_sfam])) th_vngs_fa_z_dom))
         th_bdv1_B_dom
     val th_bdv1_fB_eq_VB =
       MP th_bdv1_B_in_A
-         (inst (lo_class ctB)
+         (inst (lo_class ctb)
            (Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_Domf_and_Y, fm_Y_in_sfam])) th_vngs_agree))
     val th_bdv1_pfB_eq_pVB =
       MP th_bdv1_fB_eq_VB
@@ -6559,24 +6559,24 @@ val (
     val th_bdv1_Y_eq_pVB =
       MP (AndR th_bdv1_Y_eq_pfB th_bdv1_pfB_eq_pVB)
          (Weak c_Bdom_vngs
-           (inst (lo_class ePow_VB) (inst (lo_class ePow_fB) (inst (lo_class ctY) th_eq_trans_PQR))))
+           (inst (lo_class ePow_VB) (inst (lo_class ePow_fB) (inst (lo_class cty) th_eq_trans_PQR))))
     val th_bdv1_ex_B_stage =
-      ExisR (Fm_EQuote fm_B_in_A_and_Y) (lo_class ctB) vB
+      ExisR (Fm_EQuote fm_B_in_A_and_Y) (lo_class ctb) vb
         (AndR th_bdv1_B_in_A th_bdv1_Y_eq_pVB)
     val th_Ysv1_ex_B_stage =
       MP th_Ysv1_ex_B
-         (ImplR (ExisL (Fm_EQuote fm_B_in_Domf_and_Y) vB vB TClass th_bdv1_ex_B_stage))
+         (ImplR (ExisL (Fm_EQuote fm_B_in_Domf_and_Y) vb vb TClass th_bdv1_ex_B_stage))
     val th_Ysv1_in_stage =
       def_to_intro
         (Weak c_Ysf_vngs (ComprAx b_vn_stage_A))
         (AndR th_Ysv1_set th_Ysv1_ex_B_stage)
     val th_vngs_sfam_sub_stfam =
       def_to_intro
-        (Weak c_vngs (inst (lo_class eStageFam) (inst (lo_class eStepFam) (Thm.SubDef lvX lvZ lvY))))
-        (close_forall vY th_Ysv1_in_stage)
+        (Weak c_vngs (inst (lo_class eStageFam) (inst (lo_class eStepFam) (Thm.SubDef lvX lvZ lvy))))
+        (close_forall vy th_Ysv1_in_stage)
 
     (* Show eStageFam c= eStepFam under fm_vng_stage_hyp *)
-    val fm_Y_in_stfam = In ctY eStageFam
+    val fm_Y_in_stfam = In cty eStageFam
     val c_Yst_vngs = Ctx_EQuote (XCtx_of_formulas [fm_Y_in_stfam, fm_vng_stage_hyp])
     val th_Ysv2_in = InCtx c_vngs (Ident Fau fm_Y_in_stfam)
     val th_Ysv2_unf = def_to_elim (Weak c_Yst_vngs (ComprAx b_vn_stage_A)) th_Ysv2_in
@@ -6589,12 +6589,12 @@ val (
     val th_bdv2_Y_eq_pVB = and_elim2_I th_bdv2_id
     val th_bdv2_B_dom =
       def_to_intro
-        (inst (lo_class ctB)
+        (inst (lo_class ctb)
           (Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_A_and_Y, fm_Y_in_stfam])) th_vngs_fa_z_dom))
         th_bdv2_B_in_A
     val th_bdv2_fB_eq_VB =
       MP th_bdv2_B_in_A
-         (inst (lo_class ctB)
+         (inst (lo_class ctb)
            (Weak (Ctx_EQuote (XCtx_of_formulas [fm_B_in_A_and_Y, fm_Y_in_stfam])) th_vngs_agree))
     val th_bdv2_VB_eq_fB =
       MP th_bdv2_fB_eq_VB
@@ -6605,21 +6605,21 @@ val (
     val th_bdv2_Y_eq_pfB =
       MP (AndR th_bdv2_Y_eq_pVB th_bdv2_pVB_eq_pfB)
          (Weak c_BA_vngs
-           (inst (lo_class ePow_fB) (inst (lo_class ePow_VB) (inst (lo_class ctY) th_eq_trans_PQR))))
+           (inst (lo_class ePow_fB) (inst (lo_class ePow_VB) (inst (lo_class cty) th_eq_trans_PQR))))
     val th_bdv2_ex_B_step =
-      ExisR (Fm_EQuote fm_B_in_Domf_and_Y) (lo_class ctB) vB
+      ExisR (Fm_EQuote fm_B_in_Domf_and_Y) (lo_class ctb) vb
         (AndR th_bdv2_B_dom th_bdv2_Y_eq_pfB)
     val th_Ysv2_ex_B_step =
       MP th_Ysv2_ex_B
-         (ImplR (ExisL (Fm_EQuote fm_B_in_A_and_Y) vB vB TClass th_bdv2_ex_B_step))
+         (ImplR (ExisL (Fm_EQuote fm_B_in_A_and_Y) vb vb TClass th_bdv2_ex_B_step))
     val th_Ysv2_in_step =
       def_to_intro
         (Weak c_Yst_vngs (ComprAx b_step_fam))
         (AndR th_Ysv2_set th_Ysv2_ex_B_step)
     val th_vngs_stfam_sub_sfam =
       def_to_intro
-        (Weak c_vngs (inst (lo_class eStepFam) (inst (lo_class eStageFam) (Thm.SubDef lvX lvZ lvY))))
-        (close_forall vY th_Ysv2_in_step)
+        (Weak c_vngs (inst (lo_class eStepFam) (inst (lo_class eStageFam) (Thm.SubDef lvX lvZ lvy))))
+        (close_forall vy th_Ysv2_in_step)
 
     (* Show VonNeumannStepG(f) = eUnionPowVB from eStepFam c= eStageFam and eStageFam c= eStepFam *)
     val c_wvng_s = Ctx_EQuote (XCtx_of_formulas [fm_w_in_vng, fm_vng_stage_hyp])

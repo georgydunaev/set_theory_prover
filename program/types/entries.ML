@@ -1402,10 +1402,10 @@ fun transfinite_recursion_uniqueness_thm_entry () : Entry =
 
 fun von_neumann_hierarchy_by_recursion_thm_entry () : Entry =
 {
-  field_title       = "Application of Transfinite Recursion on On: base-stage law and unfolding of VonNeumannStepG(f) = U_(B in A) P(V_B)",
+  field_title       = "Application of Transfinite Recursion on On: base-stage law and unfolding of VonNeumannStepG(f) = U_(b in A) P(V_b)",
   field_yty         = YThm,
   field_data        = DFm (von_neumann_hierarchy_by_recursion_thm_entry_fm),
-  field_opt_comment = SOME (("(1) VonNeumannStepG(f) = " ^ g_empty_set ^ " when Dom(f) is empty. (2) If Dom(f) = A, f agrees with V on A, and V(A) = VonNeumannStepG(f), then V(A) = " ^ g_n_ary_union ^ "{" ^ g_math_script_cap_p ^ "(V(B)) | B " ^ g_element_of ^ " A}. The proof unfolds def_von_neumann_step_generator and uses P = Q " ^ g_long_rightwards_arrow ^ " " ^ g_math_script_cap_p ^ "(P) = " ^ g_math_script_cap_p ^ "(Q).")),
+  field_opt_comment = SOME (("(1) VonNeumannStepG(f) = " ^ g_empty_set ^ " when Dom(f) is empty. (2) If Dom(f) = A, f agrees with V on A, and V(A) = VonNeumannStepG(f), then V(A) = " ^ g_n_ary_union ^ "{" ^ g_math_script_cap_p ^ "(V(b)) | b " ^ g_element_of ^ " A}. The proof unfolds def_von_neumann_step_generator and uses P = Q " ^ g_long_rightwards_arrow ^ " " ^ g_math_script_cap_p ^ "(P) = " ^ g_math_script_cap_p ^ "(Q).")),
   field_cmd         = Unit_id
 };
 

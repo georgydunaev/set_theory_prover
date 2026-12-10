@@ -60,6 +60,7 @@ Give each published resource one URL. When moving or replacing it, update caller
   `IF … THEN … ELSE … FI`), which share one page, and letters used as variables
   (`symbols/variables.html`, `symbols/formula-metavariables.html`).
 - Refer to theorems and definitions by their stable names. Generate positional numbers only for outlines and entry displays.
+- Place each definition or declaration before its first use in the outline. Number rows consecutively in reading order. An outline formula links each declared symbol to its defining or declaring row. The theorem name links to its standalone page.
 - Status words such as "Verified" are printed only when they come from a kernel check during
   generation, never from hand-written strings. A theorem is "Verified" only when its linked kernel
   witness proves exactly `(𝘍, [] ⊢ formula)` of the entry (`check_witness` in `MKTD1_html_generator.ML`);
