@@ -44,7 +44,7 @@ sig
   val axioms_used : Prf -> string list
   val defs_used : Prf -> string list
   (* The unchecked statements a proof depends on, directly or through other theorems: the
-     general definitions on KernelDefinitions.general_definition_allowlist (5.01, 5.02, ...).
+     general definitions on KernelDefinitions.general_definition_allowlist (5.01 thm_loeb, 5.02 thm_second_incompleteness, ...).
      (Thm.cheat is disabled, and Prf_p has no cheat constructor since D9.) Computed from the proof
      inside the sealed Thm, so no code outside the kernel can hide the dependency. Empty means
      the proof is fully checked. *)
@@ -378,7 +378,7 @@ struct
 
   (* [WHY] #8220 (operator 2026-12-09): a proof term is a tree, so a theorem used n times is
      copied n times, and the copies multiply at every level of the library (13.9 million tree
-     nodes for about 16 thousand distinct sequents in 3.92-3.98).  A named theorem is entered
+     nodes for about 16 thousand distinct sequents in 3.94 def_transfinite_approximation-3.102 thm_von_neumann_hierarchy_by_transfinite_recursion).  A named theorem is entered
      once with its checked statement and proof; PThm_prf nm concludes exactly that statement.
      Soundness: replacing every citation by the stored proof gives an ordinary proof of the same
      statement (no cycles: a name can only cite names entered before it).  The footprints
@@ -489,7 +489,7 @@ struct
 
   (* [WHY] D7 (operator 2026-12-03): T is the r.e., incomplete theory and F = Th(M) its complete,
      non-r.e. extension. The axioms, definitions and logical rules belong to T; only Omnis and
-     Credo, and the general definitions that are unchecked assumptions (5.01, 5.02, ...), are
+     Credo, and the general definitions that are unchecked assumptions (5.01 thm_loeb, 5.02 thm_second_incompleteness, ...), are
      specific to F. A derivation of (F, G |- phi) that uses none of them is a derivation from the
      axioms of T, and InT records it as (T, G |- phi). *)
   fun InT_guard (pp as Prf_id p : Prf) : unit =
@@ -568,8 +568,8 @@ struct
 
   (* [WHY] Goal 1 (#8114, docs/extensions.txt).  No catch-all: a new rule must be classified
      here.  Core: the logical and structural rules and the axioms of MK with global choice and
-     Tarski's axiom; UnionSetAx and VUniverseAx, which are proved from them in the library (3.100,
-     3.69).  CardLessOrderAx is a theorem of the core on paper but not yet derived, so it is
+     Tarski's axiom; UnionSetAx and VUniverseAx, which are proved from them in the library (3.104 thm_union,
+     3.71 thm_universal_class_is_class_universe).  CardLessOrderAx is a theorem of the core on paper but not yet derived, so it is
      reported as an extension until it is (docs/PLAN_6_UNION_AND_CARD_ORDER.md).  Definitions (KernelDef with a checked
      definition, IffDef, BinderDef, IfDef) are kind D and count as core; an unchecked general
      definition is an unchecked postulate and is reported by name.  The strings are the item

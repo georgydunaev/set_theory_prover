@@ -13,7 +13,17 @@ local
   val i = vx and j = vf
   val x = EVar i and f = EVar j
   fun approx t = fmTransfiniteApprox (G,t)
-  fun atStage b t = And (approx t) (Eq (dom t) b)
+  (* [WHY] a stage is ApproxOn(G, t, b) (def_approximation_on, 2026-12-10), so the exported
+     statements say it in one word; stageApprox and stageDom unfold it, mkStage folds it. *)
+  fun atStage b t = fmApproxOn (G,t,b)
+  fun stageFacts th =
+    case concl th of
+      EInject (HP (TpSymbol ("ApproxOn", _, [_, EInject (HLO (VClass t)), EInject (HLO (VClass b))]))) =>
+        fwd (unf def_approximation_on_cert [G,t,b]) th
+    | _ => err "stage"
+  fun stageApprox th = andE1 (stageFacts th)
+  fun stageDom th = andE2 (stageFacts th)
+  fun mkStage t b ap dm = bwd (unf def_approximation_on_cert [G,t,b]) (andI ap dm)
   val earlier = Fa i (Impl (In x L) (Ex j (atStage x f)))
   val limitRule = unf def_limit_ord_cert [L]
   val limit = #1 (iff (concl limitRule))
@@ -36,12 +46,12 @@ local
         val w = DefGen.fresh_var ()
         val exists = exE_as w available (fn a =>
           let val hw = hyp (a :: gl) a
-          in exI ex (EVar w) (andI (andE2 (func (EVar w) (andE1 hw))) hw) end)
+          in exI ex (EVar w) (andI (andE2 (func (EVar w) (stageApprox hw))) hw) end)
         val selected = andE2 (fwd (kappa_iff (CKappa (pred b)) (chosen b)) (use choice exists))
         val singleton = bwd (elem def_singleton_cert [b] b) (andI (in_set member) (eqRefl gl b))
         val inside = bwd (elem def_binunion_cert [b,sng b] b)
           (andI (in_set member) (orI2 (In b b) singleton))
-    in (andE1 selected,rw (eqSym (andE2 selected)) (In b (dom (chosen b))) inside) end
+    in (stageApprox selected,rw (eqSym (stageDom selected)) (In b (dom (chosen b))) inside) end
   fun setStep m =
     let val (b,_) = dest_in (concl m)
         val (ap,inside) = localAt m
@@ -100,8 +110,8 @@ local
   (* Recover every entire earlier graph, including the empty one. *)
   val stage = atStage x f
   val gl = stage :: In x L :: ctx
-  val apF = andE1 (hyp gl stage)
-  val df = andE2 (hyp gl stage)
+  val apF = stageApprox (hyp gl stage)
+  val df = stageDom (hyp gl stage)
   val subL = use (allE transL [x]) (hyp gl (In x L))
   val onDomain = restriction f apF x subL (eq_sub1 (eqSym df))
   val pv = DefGen.fresh_var ()
@@ -122,7 +132,7 @@ local
        (andI (in_set member) (andI member (rw df (In k x) kd)))))
   val extends = allI i (impI (allI j (impI (eqTrans onDomain full))))
   val witness = Ex vh (And (atStage L h) (concl extends))
-  val abstract = allI vh (impI (exI witness h (andI (andI result hDom) extends)))
+  val abstract = allI vh (impI (exI witness h (andI (mkStage h L result hDom) extends)))
   val typed = allI i (impI (setStep (hyp (In x L :: base) (In x L))))
   val gc = concl typed :: Set L :: base
   fun range m = use (allE (hyp gc (concl typed)) [#1 (dest_in (concl m))]) m
@@ -164,12 +174,10 @@ local
     let val g = row :: gx
         val witness = hyp g row
         val extend = allE (EqSubst.freshen thm_successor_recursion_approximation) [G,EVar w,x]
-        val next = use (use (use (use extend (hyp g generator)) (hyp g total))
-                            (andE1 witness)) (andE2 witness)
+        val next = use (use (use extend (hyp g generator)) (hyp g total)) witness
         val u = DefGen.fresh_var ()
     in exE_as u next (fn r =>
-      let val info = hyp (r :: g) r
-      in exI target (EVar u) (andI (andE1 info) (andE1 (andE2 info))) end) end)
+      exI target (EVar u) (andE1 (hyp (r :: g) r))) end)
   val witnesses = allI i (impI extended)
   val glued = use (use (allE glue [G,L]) (andE1 components)) witnesses
   val existsL = exE_as w glued (fn row =>
@@ -218,7 +226,7 @@ local
   val omega = use (allE every [om]) (lift gl thm_3_63_omega_in_on)
   val (v,_) = dest_ex (concl omega)
   val g = EVar v
-  val expected = Ex v (And (fmTransfiniteApprox (G,g)) (Eq (EInject (CHDom g)) om))
+  val expected = Ex v (fmApproxOn (G,g,om))
 in
   val _ = if concl omega = expected then () else err "unexpected ordinal induction instance"
 end;

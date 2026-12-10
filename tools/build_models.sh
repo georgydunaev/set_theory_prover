@@ -26,6 +26,8 @@ echo "$out" | tail -1
 fi
 
 echo "== LaTeX: docs/models"
+# \indexentry{name} prints the entry number from this file (it follows the order files).
+python3 "$ROOT/tools/entry_numbers.py" --write-tex
 cd "$ROOT/docs/models"
 # [WHY] The stamp "describes the code at commit X, date D" is generated here, never typed into
 # the .tex files, so it cannot go stale. The .tex files read it as \modelcommit and \modeldate.

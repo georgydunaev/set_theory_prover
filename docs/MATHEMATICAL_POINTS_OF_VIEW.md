@@ -64,9 +64,9 @@ In **View 1**, the universe of discourse consists entirely of **Classes** (`Clas
   - Because membership $z \in \{x : \mathrm{Class} \mid \varphi(x)\}$ automatically enforces that any element $z$ of a class is a set ($z \in V \land \varphi(z)$, `#axm_class_comprehension`), the bound variable $x$ in $\{x : \mathrm{Class} \mid \varphi(x)\}$ ranges over `Class`.
 - **Total Class Operations via Dunaev Tagged Ordered Pairs**:
   - In classical set theory, Kuratowski's pair $\{\{A\}, \{A, B\}\}$ breaks down on proper classes because $\{A\} = \emptyset$ whenever $A$ is a proper class.
-  - In View 1, every class $A$ is tagged via $\mathrm{mark}(A, n) = \{\{0, n\}\} \cup \{\{\{\{\{a\}\}\}, n\} \mid a \in A\}$ (entry 3.51 `def_class_lists`), and the **Dunaev Ordered Pair** is
-    $$(A, B) = \mathrm{mark}(A, 1) \cup \mathrm{mark}(B, 2) \quad (\text{entry 3.76 } \texttt{def_dunaev_ordered_pair})$$
-    It is injective on **all** classes $A, B$, sets or proper classes (`thm_dunaev_opair_injective` in `program/types/universe_definitions.ML`, from entries 3.77 and 3.78).
+  - In View 1, every class $A$ is tagged via $\mathrm{mark}(A, n) = \{\{0, n\}\} \cup \{\{\{\{\{a\}\}\}, n\} \mid a \in A\}$ (entry 3.53 `def_class_lists`), and the **Dunaev Ordered Pair** is
+    $$(A, B) = \mathrm{mark}(A, 1) \cup \mathrm{mark}(B, 2) \quad (\text{entry 3.78 `def_dunaev_ordered_pair` } \texttt{def_dunaev_ordered_pair})$$
+    It is injective on **all** classes $A, B$, sets or proper classes (`thm_dunaev_opair_injective` in `program/types/universe_definitions.ML`, from entries 3.79 `thm_dunaev_first_projection` and 3.80 `thm_dunaev_second_projection`).
   - Consequently, families (`F family`), class-functions (`F class-function`), set-functions (`f function`), projections (`pr1`, `pr2`), and domain/image operations (`Dom(F)`, `F[A]`, `F(x)`) are defined uniformly on all classes.
 
 ---
@@ -92,14 +92,14 @@ In **View 3**, formalized in `program/types/entries.ML` and `program/types/found
 
 | Type-Theoretic Concept | Internal Model Inside `MKTD1-theory` (`entries.ML` / `foundations.ML`) | Key Proved Theorems in Kernel |
 | :--- | :--- | :--- |
-| **Indexed Type Family** $x : A \vdash B(x)\;\mathrm{Type}$ | A family $B$ (3.31 `def_family`) with index domain $\mathrm{Dom}(B)$ and fibre $B(x)$ (3.25 `def_value_at_arg`). | 3.37 `thm_family_evaluation` |
-| **Dependent Sum Type** $\Sigma(x : A), B(x)$ | $\Sigma(B) = \{s \mid \exists a\,\exists b\,(s = (a, b) \land a \in \mathrm{Dom}(B) \land b \in B(a))\}$ | 3.38 `thm_sigma_model` |
-| **Dependent Product Type** $\Pi(x : A), B(x)$ | A family $f$ with $\mathrm{Dom}(f) = \mathrm{Dom}(B)$ and $f(x) \in B(x)$ for all $x \in \mathrm{Dom}(B)$ | 3.39 `thm_pi_predicate_model` |
-| **Natural Numbers Type** $\mathbb{N}$ | $\omega$, the least inductive class (3.55 `def_inductive_class`, 3.56 `def_omega`) | 3.59 `thm_omega_inductive`, 3.65 `thm_omega_cardinal` |
-| **Cumulative Hierarchy** $V_\alpha$ | Transfinite recursion (3.93 `def_transfinite_recursion_graph`) with the von Neumann step (3.94 `def_von_neumann_step_generator`) | 3.96 `thm_transfinite_recursion_equation`, 3.98 `thm_von_neumann_hierarchy_by_transfinite_recursion` |
-| **Universes** $\mathcal{U}$ | 3.68 `def_class_universe` and `def_universe` | 3.87 `thm_universe_inter_on_is_limit_ordinal`, 3.90 `thm_universe_eq_von_neumann_stage_inter_on` |
+| **Indexed Type Family** $x : A \vdash B(x)\;\mathrm{Type}$ | A family $B$ (3.33 `def_family`) with index domain $\mathrm{Dom}(B)$ and fibre $B(x)$ (3.27 `def_value_at_arg`). | 3.39 `thm_family_evaluation` |
+| **Dependent Sum Type** $\Sigma(x : A), B(x)$ | $\Sigma(B) = \{s \mid \exists a\,\exists b\,(s = (a, b) \land a \in \mathrm{Dom}(B) \land b \in B(a))\}$ | 3.40 `thm_sigma_model` |
+| **Dependent Product Type** $\Pi(x : A), B(x)$ | A family $f$ with $\mathrm{Dom}(f) = \mathrm{Dom}(B)$ and $f(x) \in B(x)$ for all $x \in \mathrm{Dom}(B)$ | 3.41 `thm_pi_predicate_model` |
+| **Natural Numbers Type** $\mathbb{N}$ | $\omega$, the least inductive class (3.57 `def_inductive_class`, 3.58 `def_omega`) | 3.61 `thm_omega_inductive`, 3.67 `thm_omega_cardinal` |
+| **Cumulative Hierarchy** $V_\alpha$ | Transfinite recursion (3.97 `def_transfinite_recursion_graph`) with the von Neumann step (3.98 `def_von_neumann_step_generator`) | 3.100 `thm_transfinite_recursion_equation`, 3.102 `thm_von_neumann_hierarchy_by_transfinite_recursion` |
+| **Universes** $\mathcal{U}$ | 3.70 `def_class_universe` and `def_universe` | 3.89 `thm_universe_inter_on_is_limit_ordinal`, 3.92 `thm_universe_eq_von_neumann_stage_inter_on` |
 
-Entry 3.90 `thm_universe_eq_von_neumann_stage_inter_on` (proved in `MKTD1-system`) states, under its displayed hypotheses on the von Neumann stage and rank graphs, that a class-universe $U$ closed under unions equals the stage $V_{U \cap \mathrm{On}}$. The exact statement is on its index page.
+Entry 3.92 `thm_universe_eq_von_neumann_stage_inter_on` (proved in `MKTD1-system`) states, under its displayed hypotheses on the von Neumann stage and rank graphs, that a class-universe $U$ closed under unions equals the stage $V_{U \cap \mathrm{On}}$. The exact statement is on its index page.
 
 ---
 
@@ -113,7 +113,7 @@ In **View 4**, checked by the MKTD3 kernel (`program/dependent_typechecker.ML` a
   - False formulas are uninhabited types isomorphic to the empty type $\mathbb{0}$ (`Void` / `Bot`).
 - **How View 4 Connects to Views 1 and 3 (`program/variant_bridge.ML`)**:
   - `program/variant_bridge.ML` translates statements between `MKTD1-system` and `MKTD3-system` and checks that they correspond; it does not transfer proofs (FACTBOOK §1).
-  - Separately, the MKTD1 index contains set-theoretic models of $\Sigma$ and $\Pi$: entries 3.38 `thm_sigma_model` and 3.39 `thm_pi_predicate_model` (both proved in `MKTD1-system`).
+  - Separately, the MKTD1 index contains set-theoretic models of $\Sigma$ and $\Pi$: entries 3.40 `thm_sigma_model` and 3.41 `thm_pi_predicate_model` (both proved in `MKTD1-system`).
 
 ---
 

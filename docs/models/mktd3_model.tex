@@ -9,7 +9,10 @@
 \usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\indexentry}[1]{\modellink{MKTD1/entries.html\#item-#1}{#1}}
+% \indexentry{name}: the number of an MKTD1 entry, linked to it; the number comes from
+% entry_numbers.tex (tools/entry_numbers.py --write-tex), so a renumbering needs no edit here.
+\input{entry_numbers.tex}
+\newcommand{\indexentry}[1]{\ifcsname entrynum@#1\endcsname\modellink{MKTD1/entries.html\##1}{\csname entrynum@#1\endcsname}\else\errmessage{unknown MKTD1 entry #1 (program/types/order_sec*.txt)}\fi}
 \newcommand{\sourcefile}[2]{\href{https://github.com/georgydunaev/set_theory_prover/blob/main/#1}{\code{#2}}}
 
 \newtheorem{definition}{Definition}
@@ -407,8 +410,8 @@ classify types over the domain of discourse, such as $\Class$, $\Set$ and $\Clas
 whose carriers are not sets of $M$ (some, like $\Class\to\Prop$, are modelled by a class; others
 are not). A \emph{small} type is one whose carrier is a set of $M$. The small types form their own
 hierarchy inside $M$: let $U_0$ be the least universe of $M$ and $U_{n+1}$ the least universe
-containing $U_n$ (they exist by Tarski's axiom \indexentry{3.70}; a universe contains $\omega$
-\indexentry{3.68}, so $U_n=V_{\mu_n}$ with $\mu_n$ the $n$-th inaccessible below $\kappa$) and put
+containing $U_n$ (they exist by Tarski's axiom \indexentry{axm_tarski_universes}; a universe contains $\omega$
+\indexentry{def_class_universe}, so $U_n=V_{\mu_n}$ with $\mu_n$ the $n$-th inaccessible below $\kappa$) and put
 $\llbracket\mathsf{SmallType}_n\rrbracket=U_n$. Each $U_n$ is closed under the type formers,
 $\mathbb N$ and the truth values lie in $U_0$, and $U_n\subseteq V_\kappa\subseteq V_{\lambda_0}$, so every small type
 is also an element of $\llbracket\LargeType0\rrbracket$. ``Type'' alone names the sort of all
@@ -531,8 +534,8 @@ constants of $\Sigma_0$, the registered definitions and the soundness of the typ
 Let $M$ be the structure of the MKTD1 article (sets $V_\kappa$, classes $\mathcal P(V_\kappa)$, a
 choice function $c$). Interpret $\modellink{MKTD3/symbols/in-pred.html}{\code{In}}$ as membership, $\modellink{MKTD3/symbols/True.html}{\code{True}},\modellink{MKTD3/symbols/False.html}{\code{False}}$ as $1,0$, and
 every constant whose name is an MKTD1 notion by that notion in $M$: $\modellink{MKTD3/symbols/opair-op.html}{\code{DOPair}}$ as the
-Dunaev pair \indexentry{3.76} (defined for all classes), $\modellink{MKTD3/symbols/pr1-op.html}{\code{DunaevPr1}},\modellink{MKTD3/symbols/pr2-op.html}{\code{DunaevPr2}}$ as its projections,
-$\modellink{MKTD3/symbols/CardLessEq.html}{\code{CardLessEq}}$ as the injection order \indexentry{3.40}, $\modellink{MKTD3/symbols/universe-pred.html}{\code{Universe}}$ as \indexentry{3.68}, $\modellink{MKTD3/symbols/choice.html}{\code{choice}}(A)$ as
+Dunaev pair \indexentry{def_dunaev_ordered_pair} (defined for all classes), $\modellink{MKTD3/symbols/pr1-op.html}{\code{DunaevPr1}},\modellink{MKTD3/symbols/pr2-op.html}{\code{DunaevPr2}}$ as its projections,
+$\modellink{MKTD3/symbols/CardLessEq.html}{\code{CardLessEq}}$ as the injection order \indexentry{def_card_less_eq}, $\modellink{MKTD3/symbols/universe-pred.html}{\code{Universe}}$ as \indexentry{def_class_universe}, $\modellink{MKTD3/symbols/choice.html}{\code{choice}}(A)$ as
 $c(A)$ for nonempty $A$ and $\emptyset$ otherwise. A constant that no postulate and no definition
 mentions (\modellink{MKTD3/symbols/Model.html}{\code{Model}}, \modellink{MKTD3/symbols/mu_A.html}{\code{mu\_A}}, \modellink{MKTD3/symbols/image-op.html}{\code{Image}}, \dots) may denote any element of its type.
 Conversion also unfolds the registered definitions of \code{DependentEval.definitionTable}:
@@ -555,8 +558,8 @@ Conversion also unfolds the registered definitions of \code{DependentEval.defini
  $x$ or $y$ is a proper class, as is the left side.
 \end{itemize}
 The definitions of $\modellink{MKTD3/symbols/set-pred.html}{\code{Set}}$, $\modellink{MKTD3/symbols/sub-pred.html}{\code{Subset}}$, $\modellink{MKTD3/symbols/trans-pred.html}{\code{Trans}}$, $\modellink{MKTD3/symbols/ord-pred.html}{\code{Ord}}$, $\modellink{MKTD3/symbols/ind-pred.html}{\code{Ind}}$,
-$\modellink{MKTD3/symbols/SuccOrd.html}{\code{SuccOrd}}$, $\modellink{MKTD3/symbols/card-op.html}{\code{CardOf}}$ and $\modellink{MKTD3/symbols/card-pred.html}{\code{Card}}$ are then those of MKTD1 (\indexentry{3.15}, \indexentry{3.17}, \indexentry{3.41},
-\indexentry{3.55}), read in $M$.
+$\modellink{MKTD3/symbols/SuccOrd.html}{\code{SuccOrd}}$, $\modellink{MKTD3/symbols/card-op.html}{\code{CardOf}}$ and $\modellink{MKTD3/symbols/card-pred.html}{\code{Card}}$ are then those of MKTD1 (\indexentry{def_transitive_class}, \indexentry{def_class_of_ordinals}, \indexentry{def_cardinality},
+\indexentry{def_inductive_class}), read in $M$.
 
 \paragraph{The postulates are true.} Each postulate of \code{globalTheoremContext} denotes $1$:
 \begin{itemize}[nosep]
@@ -583,7 +586,7 @@ $\modellink{MKTD3/symbols/SuccOrd.html}{\code{SuccOrd}}$, $\modellink{MKTD3/symb
  ($\modellink{MKTD3/postulates/pst_cardof_omega.html}{\code{ax\_cardof\_omega}}$); no $a<\kappa$ dominates $\kappa$, so $\modellink{MKTD3/symbols/card-op.html}{\code{CardOf}}(\mathrm{On})=\mathrm{On}$
  ($\modellink{MKTD3/postulates/pst_cardof_on.html}{\code{ax\_cardof\_on}}$); and $\modellink{MKTD3/symbols/card-op.html}{\code{CardOf}}(K)\subseteq\kappa\ne V_\kappa$
  ($\modellink{MKTD3/postulates/pst_cardof_never_v.html}{\code{ax\_cardof\_never\_v}}$).
-\item Pairs: $\modellink{MKTD3/postulates/pst_dunaev_pr1.html}{\code{ax\_dunaev\_pr1}}$, $\modellink{MKTD3/postulates/pst_dunaev_pr2.html}{\code{ax\_dunaev\_pr2}}$ are MKTD1 \indexentry{3.77} and \indexentry{3.78}, which
+\item Pairs: $\modellink{MKTD3/postulates/pst_dunaev_pr1.html}{\code{ax\_dunaev\_pr1}}$, $\modellink{MKTD3/postulates/pst_dunaev_pr2.html}{\code{ax\_dunaev\_pr2}}$ are MKTD1 \indexentry{thm_dunaev_first_projection} and \indexentry{thm_dunaev_second_projection}, which
  hold for all classes, so they hold in $M$ for proper classes too.
 \end{itemize}
 Assumptions used: ZFC, the inaccessible $\kappa$ with unboundedly many inaccessibles below it (for

@@ -5,8 +5,8 @@
 This specification documents the `MKTD1-framework`, `MKTD1-system` (`MKTD1-prover`), and `MKTD1-theory` formalization of:
 
 - **Executable Syntactic Side-Condition Evaluators**: `Fm.IFV`, `Ctx.IFV`, and `Fm.FFI` in `program/newchecker/04_subst.ML`, `program/newchecker/05_rules.ML`, and `program/newchecker/08_tactics.ML`.
-- **Section 4 Metalogical Laws (`4.01` through `4.06`)**: Registered via `KernelDefinitions.new_general_definition` in `program/types/universe_definitions.ML` (`4.01` through `4.05`) and `program/types/foundations.ML` (`4.06`).
-- **Section 5 Incompleteness-Related Statements (`5.01` and `5.02`)**: Formalized in `program/types/foundations.ML` and `program/types/entries.ML`.
+- **Section 4 Metalogical Laws (`4.01` `axm_meta_instantiation` through `4.06` `axm_meta_class_comprehension`)**: Registered via `KernelDefinitions.new_general_definition` in `program/types/universe_definitions.ML` (`4.01` `axm_meta_instantiation` through `4.05` `def_exists_unique_binder`) and `program/types/foundations.ML` (`4.06` `axm_meta_class_comprehension`).
+- **Section 5 Incompleteness-Related Statements (`5.01` `thm_loeb` and `5.02` `thm_second_incompleteness`)**: Formalized in `program/types/foundations.ML` and `program/types/entries.ML`.
 
 ### 1.1 Hierarchy of Theories (`Theory.Expression`)
 
@@ -14,8 +14,8 @@ In `program/types/typetheory.ML` (`Small_Ind_p`) and `program/newchecker/02_glob
 
 1. **`Wau` (`EVar vW`)**: An arbitrary theory variable of type `TTheory` (`OpTheory`).
 2. **`Tau` (`EInject (HI IpTau)`)**: The recursively enumerable (`r.e.`) base theory of classes of `MKTD1-system`.
-3. **`Fau` (`EInject (HI IpFau)`)**: The non-r.e. theory of the intended model (a complete extension of `Tau`; its witness constants denote classes of the model), admitting reflection and negation completeness (`3.72` through `3.75`).
-4. **`Eau` (`EInject (HI IpEau)`)**: An unspecified elementary metatheory selected from `{I Sigma_1, PA, Tau, NBG, MK}` capable of proving the Hilbert-Bernays-Loeb derivability conditions `D1`, `D2`, and `D3` (specifically `Sigma_1`-completeness `D3`, which requires `Sigma_1`-induction and fails in Robinson's arithmetic `Q`). Since 2026-12-05 no entry uses it: 5.01 and 5.02 are stated in `Fau` (#8194, docs/decisions.txt "loeb-in-f").
+3. **`Fau` (`EInject (HI IpFau)`)**: The non-r.e. theory of the intended model (a complete extension of `Tau`; its witness constants denote classes of the model), admitting reflection and negation completeness (`3.74` `rul_soundness_of_full_theory` through `3.77` `stm_base_subtheory_of_full`).
+4. **`Eau` (`EInject (HI IpEau)`)**: An unspecified elementary metatheory selected from `{I Sigma_1, PA, Tau, NBG, MK}` capable of proving the Hilbert-Bernays-Loeb derivability conditions `D1`, `D2`, and `D3` (specifically `Sigma_1`-completeness `D3`, which requires `Sigma_1`-induction and fails in Robinson's arithmetic `Q`). Since 2026-12-05 no entry uses it: 5.01 `thm_loeb` and 5.02 `thm_second_incompleteness` are stated in `Fau` (#8194, docs/decisions.txt "loeb-in-f").
 
 ### 1.2 Statement Reflection (`ApStmt` and `TpHolds`)
 
@@ -68,7 +68,7 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 
 ---
 
-## 3. Section 4 Metalogical Laws (`4.01` through `4.06`)
+## 3. Section 4 Metalogical Laws (`4.01` `axm_meta_instantiation` through `4.06` `axm_meta_class_comprehension`)
 
 ### 3.1 `4.01 axm_meta_instantiation` (`def_meta_instantiation_cert`, `universe_definitions.ML:1447-1485`)
 
@@ -181,15 +181,15 @@ The formula functor `Truth_p` provides three decidable syntactic side-condition 
 
 ---
 
-## 4. Section 5 Incompleteness-Related Statements (`5.01` and `5.02`)
+## 4. Section 5 Incompleteness-Related Statements (`5.01` `thm_loeb` and `5.02` `thm_second_incompleteness`)
 
 **Kernel status (audit 2026-11-24).** Both statements are *postulated*, not derived. Each is
 registered with `KernelDefinitions.new_general_definition`, whose closed body the kernel emits
 as a theorem without any check (an axiom schema; the allowed names are fixed in
-`general_definition_allowlist`, `newchecker/06_definitions.ML`). `5.02` is postulated on its
-own; it is not obtained from `5.01` inside the kernel. The "sequent" values
+`general_definition_allowlist`, `newchecker/06_definitions.ML`). `5.02` `thm_second_incompleteness` is postulated on its
+own; it is not obtained from `5.01` `thm_loeb` inside the kernel. The "sequent" values
 `build_sequent_5_01/5_02` only conjoin (`AndR`) the postulate with unrelated propositional
-axiom instances, so they add no evidence. The derivation of `5.02` from `5.01` described in
+axiom instances, so they add no evidence. The derivation of `5.02` `thm_second_incompleteness` from `5.01` `thm_loeb` described in
 section 4.2 is the intended proof, not a checked one.
 
 ### 4.1 `5.01 thm_loeb` (`loeb_thm_entry_fm`, `foundations.ML:6806-6825`, `entries.ML:1405-1416`)

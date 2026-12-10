@@ -822,7 +822,7 @@ end
 val sidconFFI = (FFI ((EVar GlobVar.vt),(EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vphi)));
 
 val sidconNFV = (NFV ((EVar GlobVar.vX),(EVar GlobVar.vx),(EVar GlobVar.vbeta)));
-(* [WHY] 2.04/2.05 are shown for theorems (empty context); the kernel rule with a context Gamma
+(* [WHY] 2.04 rul_forall_abstraction/2.05 are shown for theorems (empty context); the kernel rule with a context Gamma
    also needs x not free in Gamma (same formula as in 4.02 axm_meta_generalisation). *)
 val sidconCtxNFV = CondFm (EInject (HP (TpNeg (
   EInject (HP (TpCtxIFV (
@@ -854,7 +854,7 @@ fun FI_rul () : Rule = (
     open GlobVar;
      
     (* [WHY] Operator 2026-12-05: a rule without premises is an axiom schema; the kernel rule ForaL
-       has a premise (sequent left rule), shown for theorems like 2.04/2.05:
+       has a premise (sequent left rule), shown for theorems like 2.04 rul_forall_abstraction/2.05:
        from phi[t/x] --> beta derive (forall x phi) --> beta. *)
     fun impl (a, b) = EInject (HP (TpImpl (a, b)))
     val ur = ("FI", [sidconFFI], [impl (phitx, B)], impl (Fxphi, B));
@@ -878,7 +878,7 @@ fun EI_rul () : Rule = (
 
     
 (* ========================================================================= *)
-(* Quantifier Inference Rules (Section 2: 2.04 FA, 2.05 EA, 2.06 Gen)        *)
+(* Quantifier Inference Rules (Section 2: 2.04 rul_forall_abstraction FA, 2.05 rul_exists_abstraction EA, 2.06 rul_generalisation Gen)        *)
 (* Context Freshness Formalization in MKTD1-system (MKTD1-theory):           *)
 (*   - In the MKTD1-system sequent kernel (program/newchecker/05_rules.ML),  *)
 (*     the primitive quantifier rules PForaR_prf (ForaR_Stmt_Expression) and *)
@@ -891,9 +891,9 @@ fun EI_rul () : Rule = (
 (*     to the empty undischarged context Gamma = [] (where closed background *)
 (*     axioms have no free variables, so not Ctx.IFV(x, []) holds            *)
 (*     vacuously).                                                           *)
-(*   - Accordingly, 2.04 (FA_rul) and 2.05 (EA_rul) carry the formula        *)
+(*   - Accordingly, 2.04 rul_forall_abstraction (FA_rul) and 2.05 rul_exists_abstraction (EA_rul) carry the formula        *)
 (*     freshness side condition sidconNFV = NFV(X, x, beta) ("variable x     *)
-(*     of type X does not occur free in formula beta"), while 2.06           *)
+(*     of type X does not occur free in formula beta"), while 2.06 rul_generalisation           *)
 (*     (Generalisation_rul) has empty object-level side condition list []    *)
 (*     for Gamma = [] and is paired with its full context-indexed metatheory *)
 (*     counterpart 4.02 axm_meta_generalisation (generalisation_def_entry_fm), *)
@@ -1549,7 +1549,7 @@ val dependent_if_then_else_def_entry_show = if_dep_def_entry_show;
 (* Family Evaluation Theorem (Foundations ch. 110, Theorem [evaluation of family]):
    For a family F = (Lambda x. t) = { (x, s) | s sss t } and argument x in Dom(F),
    evaluating F(x) = U { s | (x, s) in F } recovers t[x].
-   Guarded domain condition reconciles with def_value_at_arg (3.25). *)
+   Guarded domain condition reconciles with def_value_at_arg (3.27). *)
 fun family_eval_thm_entry_fm () = (
   let
     open GlobVar;
@@ -1931,13 +1931,13 @@ fun tarski_axm_entry_fm () =
         (Exis (TyVariable_id (vu, TClass)) (And (EInject (HPUniverse u)) (In x u))))
   end;
 
-(* [WHY] 3.70 is a primitive kernel axiom (TarskiAx, 06_definitions.ML). The index formula
+(* [WHY] 3.72 axm_tarski_universes is a primitive kernel axiom (TarskiAx, 06_definitions.ML). The index formula
    above must be exactly the kernel statement; loading fails otherwise. *)
 val _ =
   if Thm.Stmt_Expression (TarskiAx ()) =
      Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((tarski_axm_entry_fm ()))
   then ()
-  else raise Fail "3.70 axm_tarski_universes: index formula differs from the kernel axiom TarskiAx";
+  else raise Fail "3.72 axm_tarski_universes: index formula differs from the kernel axiom TarskiAx";
 
 fun transitive_class_induction_thm_entry_fm () = (
   let
@@ -2115,7 +2115,7 @@ fun omnis_rul () : Rule = (
   end
 );
 
-(* Credo (kernel rule PCredo_prf, Thm.Credo), entry 3.72: from (F, [] |- Holds(S)) derive S, the
+(* Credo (kernel rule PCredo_prf, Thm.Credo), entry 3.74 rul_soundness_of_full_theory: from (F, [] |- Holds(S)) derive S, the
    converse of Omnis. [WHY] Operator 2026-12-05: until then shown as the formula
    forall phi ((F, [] |- phi) --> eval(phi)), which reads as an axiom; the kernel rule has a premise.
    Displayed like Omnis: premise Holds(F, [] |- alpha), conclusion <<alpha>>. *)
@@ -2185,19 +2185,19 @@ fun soundness_def_entry_show () = (
 );
 
 (* ========================================================================= *)
-(* Decoupled Semantic Completeness (Omniscience, 3.73) vs. Syntactic         *)
-(* Negation-Completeness (3.74) in MKTD1-system (MKTD1-theory) [Goal 4.1]:   *)
+(* Decoupled Semantic Completeness (Omniscience, 3.75 stm_semantic_completeness_of_full_theory) vs. Syntactic         *)
+(* Negation-Completeness (3.76 stm_negation_completeness_of_full_theory) in MKTD1-system (MKTD1-theory) [Goal 4.1]:   *)
 (*   Note: Fixes a previous AI model's erroneous comment that had described  *)
 (*   syntactic negation-completeness on the semantic completeness formula    *)
 (*   by completely decoupling the two principles into separate entries:      *)
-(*   1. Semantic Completeness / Omniscience (Entry 3.73                      *)
+(*   1. Semantic Completeness / Omniscience (Entry 3.75 stm_semantic_completeness_of_full_theory                      *)
 (*      stm_semantic_completeness_of_full_theory, kernel constructor              *)
 (*      POmnisSem_prf / POmnis_prf):                                         *)
 (*        forall (phi:Fm), eval(phi) ==> (F, [] |- phi)                      *)
 (*      Asserts that every sentence phi that evaluates to true under the     *)
 (*      intended metatheoretic evaluation operator EEval (eval_M) is         *)
 (*      derivable in the full theory F with empty undischarged context [].   *)
-(*   2. Syntactic Negation-Completeness (Entry 3.74                          *)
+(*   2. Syntactic Negation-Completeness (Entry 3.76 stm_negation_completeness_of_full_theory                          *)
 (*      stm_negation_completeness_of_full_theory, kernel constructor              *)
 (*      POmnisNeg_prf):                                                      *)
 (*        forall (phi:Fm), not (F, [] |- not phi) ==> (F, [] |- phi)         *)
@@ -2206,13 +2206,13 @@ fun soundness_def_entry_show () = (
 (*      phi itself is derivable in F from [].                                *)
 (*   3. Conditional Equivalence (reconciled with foundations/010_logic.tex): *)
 (*      In a fixed classical interpretation M, soundness of F                *)
-(*      ((F, [] |- psi) ==> eval_M(psi), Entry 3.72 rul_soundness_of_full_theory)*)
-(*      together with syntactic negation-completeness (3.74) implies         *)
-(*      semantic completeness (omniscience, 3.73): if eval_M(phi) holds,     *)
+(*      ((F, [] |- psi) ==> eval_M(psi), Entry 3.74 rul_soundness_of_full_theory)*)
+(*      together with syntactic negation-completeness (3.76 stm_negation_completeness_of_full_theory) implies         *)
+(*      semantic completeness (omniscience, 3.75 stm_semantic_completeness_of_full_theory): if eval_M(phi) holds,     *)
 (*      soundness rules out (F, [] |- not phi), so negation-completeness     *)
-(*      yields (F, [] |- phi). Conversely, semantic completeness (3.73)      *)
+(*      yields (F, [] |- phi). Conversely, semantic completeness (3.75 stm_semantic_completeness_of_full_theory)      *)
 (*      together with classical semantic bivalence (eval_M(phi) or           *)
-(*      eval_M(not phi)) implies syntactic negation-completeness (3.74).     *)
+(*      eval_M(not phi)) implies syntactic negation-completeness (3.76 stm_negation_completeness_of_full_theory).     *)
 (* ========================================================================= *)
 
 fun semantic_completeness_of_F_axm_entry_fm () = (
@@ -2517,7 +2517,7 @@ fun second_incompleteness_thm_entry_fm () : Truth.Expression =
     val f003 = Holds (Stmt_Expression Tau ectx (f002))
     val f004 = Holds (Stmt_Expression Tau ectx (Bot) )
     val f005 = Impl (Neg f004) (Neg f003)
-    (* [WHY] #8194, 2026-12-05: stated in F, as 5.01. *)
+    (* [WHY] #8194, 2026-12-05: stated in F, as 5.01 thm_loeb. *)
     val f006 = Holds (Stmt_Expression Fau ectx (f005))
   in
     f006

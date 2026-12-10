@@ -2,12 +2,12 @@
   set_theory_prover/tests/sml_slices/slice_k_proof_terms.ML
   Proof terms are proof terms (2026-11-28).
 
-  The site once showed "TpProper (X)", the formula constructor of 3.03, as the proof term of the
+  The site once showed "TpProper (X)", the formula constructor of 3.03 def_is_proper_class, as the proof term of the
   definition "Is a proper class". A formula is not a proof. This slice
     1. binds kernel proof terms with an explicit type annotation (val _ : Prf = ...), so a
        formula, class or other non-proof value in their place does not compile;
     2. checks that the kernel accepts each one: derive p is exactly the expected statement;
-    3. checks 3.03 in particular: its proof is PKernelDef_prf ("def_is_proper_class", [K]) and it
+    3. checks 3.03 def_is_proper_class in particular: its proof is PKernelDef_prf ("def_is_proper_class", [K]) and it
        proves (F, [] |- forall K ((K proper) <-> ~(K set)));
     4. checks every definition registered in the kernel: KernelDefByName name (lookup_vars name)
        proves exactly lookup_formula name (this is how the generator obtains definition proofs);
@@ -57,7 +57,7 @@ struct
 
   (* 2. The kernel accepts each one and states what the theorem function says. *)
   val typed_cases : (string * Prf * Stmt.Expression) list = [
-    ("3.03 ProperClassDef", p_3_03, Thm.Stmt_Expression (Thm.ProperClassDef (lv vK))),
+    ("3.03 def_is_proper_class ProperClassDef", p_3_03, Thm.Stmt_Expression (Thm.ProperClassDef (lv vK))),
     ("SetDef", p_set_def, Thm.Stmt_Expression (Thm.SetDef (lv vB) (lv vx))),
     ("SubDef", p_sub_def, Thm.Stmt_Expression (Thm.SubDef (lv vA) (lv vB) (lv vx))),
     ("A1", p_a1, Thm.Stmt_Expression (Thm.A1 c0 A B)),
@@ -70,7 +70,7 @@ struct
 
   fun derives (p, st) = (Thm.derive p = st) handle _ => false
 
-  (* 3. Entry 3.03 *)
+  (* 3. Entry 3.03 def_is_proper_class *)
   val proper_def_formula =
     Fora (TyVariable_id (vK, TClass))
       (EInject (HP (TpIff (EInject (HPProper (EVar vK)),
@@ -104,8 +104,8 @@ struct
         (if ok then () else print ("[FAIL] " ^ name ^ "\n"); ok)
       val rs =
         List.map (fn (n, p, st) => check (n ^ ": derive gives the stated statement", derives (p, st))) typed_cases
-        @ [check ("3.03: proof term is PKernelDef_prf (\"def_is_proper_class\", [K])", is_proper_def_node p_3_03),
-           check ("3.03: it proves (F, [] |- forall K ((K proper) <-> ~(K set)))",
+        @ [check ("3.03 def_is_proper_class: proof term is PKernelDef_prf (\"def_is_proper_class\", [K])", is_proper_def_node p_3_03),
+           check ("3.03 def_is_proper_class: it proves (F, [] |- forall K ((K proper) <-> ~(K set)))",
                   derives (p_3_03, fm_stmt proper_def_formula))]
         @ List.map (fn (n, ok) => check ("unchecked flag: " ^ n, ok)) flag_cases
         @ List.map (fn n => check ("registered definition " ^ n, registered_ok n))

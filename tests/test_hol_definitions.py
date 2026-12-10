@@ -317,9 +317,10 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         # These are derived theorems, not axioms introduced as definitions.
         self.assertNotIn("KDEF:thm_sigma_model", proc.stdout)
         self.assertNotIn("KDEF:thm_pi_predicate_model", proc.stdout)
-        # #8183: 3.23 and 3.24 are theorems derived from IfDef, not kernel definitions
-        self.assertNotIn("KDEF:thm_simple_conditional", proc.stdout)
-        self.assertNotIn("KDEF:thm_dependent_conditional", proc.stdout)
+        # #8183: the conditionals over types (thm_simple_conditional_*, thm_dependent_conditional_*) are theorems derived from IfDef, not kernel definitions
+        for name in ("thm_simple_conditional_true", "thm_simple_conditional_false",
+                     "thm_dependent_conditional_true", "thm_dependent_conditional_false"):
+            self.assertNotIn("KDEF:" + name, proc.stdout)
 
 
 if __name__ == "__main__":

@@ -1,10 +1,10 @@
 (**
   program/types/omega_cardinal.ML
 
-  3.65 thm_omega_cardinal: Card(omega), proved in MKTD1 (ticket TKT-8103).
+  3.67 thm_omega_cardinal: Card(omega), proved in MKTD1 (ticket TKT-8103).
 
-  [WHY] Card(omega) <-> exists K. |K| = omega (3.64 def_is_cardinal), so it suffices to prove
-  |omega| = omega, where |K| = On n Inter{a | a in On /\ K <= a} (3.41 def_cardinality).
+  [WHY] Card(omega) <-> exists K. |K| = omega (3.66 def_is_cardinal), so it suffices to prove
+  |omega| = omega, where |K| = On n Inter{a | a in On /\ K <= a} (3.43 def_cardinality).
   The proof uses only kernel rules and earlier library lemmas:
 
     L1  thm_omega_finite_sub      forall n in omega, forall y in On, y c= n --> (y = n \/ y in n)
@@ -13,7 +13,7 @@
     L3  thm_omega_pigeonhole      forall n in omega, ~(omega <= n)
     L4  thm_omega_lesseq_self     omega <= omega (the identity {p | exists k in omega. p = (k, k)})
     L5  thm_omega_card_eq         |omega| = omega
-    3.65 thm_3_65_omega_cardinal  Card(omega)
+    3.67 thm_omega_cardinal thm_3_65_omega_cardinal  Card(omega)
 
   L3 avoids building new functions.  It proves by induction on n:
     P(n) = forall f X. ~(f injective /\ X c= Dom(f) /\ f[X] c= n /\ Inf(X)),
@@ -488,7 +488,7 @@ local
     end
   val th_l3 = DefGen.verify "lem_omega_pigeonhole" th_l3  (* #8221: named where defined, so later uses cite it *)
   (* ---------------- L4a: (k, k) is a set when k is a set ---------------- *)
-  (* [WHY] (k, k) = mark(k, 1) u mark(k, 2) (3.76), and every member of mark(k, n) is
+  (* [WHY] (k, k) = mark(k, 1) u mark(k, 2) (3.78 def_dunaev_ordered_pair), and every member of mark(k, n) is
      {0, n} or {{{{a}}}, n} with a in k; all of them lie in P(P(P(P(k)))) =: S4, so
      (k, k) c= S4 and heredity applies. *)
   val k = EVar vk
@@ -604,7 +604,7 @@ local
   val th_pair_set = DefGen.verify "lem_dunaev_pair_diag_set" th_pair_set  (* #8221: named where defined, so later uses cite it *)
   (* ---------------- L4a': (d, e) is a set when d and e are sets ---------------- *)
   (* [WHY] The argument of L4a with k replaced by W = U{d, e} (a set by PairSetAx and
-     3.100, thm_union_set_from_tarski): d c= W and e c= W, so every member of mark(d, 1) and mark(e, 2) lies in
+     3.104 thm_union, thm_union_set_from_tarski): d c= W and e c= W, so every member of mark(d, 1) and mark(e, 2) lies in
      P(P(P(P(W)))).  The components are d and e, never x or a (the binders inside (A, B)). *)
   val th_pair_set_gen =
     let
@@ -947,7 +947,7 @@ local
   val th_3_65 =
     let
       val e = allE (Thm.IsCardinalDef (LVariable_id vC) (LVariable_id vK)) [om]
-      val exf = case concl e of EInject (HP (TpIff (_, r))) => r | _ => err "3.65"
+      val exf = case concl e of EInject (HP (TpIff (_, r))) => r | _ => err "thm_omega_cardinal"
     in
       bwd e (exI exf om th_l5)
     end
@@ -974,4 +974,4 @@ val thm_dunaev_pair_set = OmegaCardinal.thm_dunaev_pair_set;  (* named in the st
 val thm_omega_lesseq_self = OmegaCardinal.thm_omega_lesseq_self;  (* named in the structure (lem_omega_lesseq_self) *)
 val thm_omega_card_eq = OmegaCardinal.thm_omega_card_eq;  (* named in the structure (lem_omega_card_eq) *)
 val thm_3_65_omega_cardinal = OmegaCardinal.thm_3_65_omega_cardinal;  (* named in the structure (lem_omega_cardinal) *)
-val _ = print "OmegaCardinal: 8 theorems verified (checkPipeline + slow_check) where defined, 3.65 Card(omega) among them.\n";
+val _ = print "OmegaCardinal: 8 theorems verified (checkPipeline + slow_check) where defined, 3.67 thm_omega_cardinal Card(omega) among them.\n";

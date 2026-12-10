@@ -138,9 +138,27 @@ local
   val computed = allI xvar (impI (evalGraph (hyp (In x S :: graphContext) (In x S))))
   val constructed = use (allE (allI vh implication) [graph]) (andI function (andI domain computed))
   val witness = use (use (impI (impI constructed)) (in_set succOrdinal)) typed
+  (* [WHY] Operator 2026-12-10: the statement says ApproxOn(G, g, A) and ApproxOn(G, h, succ(A))
+     (def_approximation_on) instead of the two conjunctions. The proof above is unchanged; this
+     step unfolds the hypothesis and folds the witness. *)
+  val expanded = impI (impI (impI (impI witness)))
+  val stage = fmApproxOn (G,g,A)
+  val total = Eq (dom G) eSets
+  val gs = [stage, total, cf G]
+  val facts = fwd (unf def_approximation_on_cert [G,g,A]) (hyp gs stage)
+  val found = use (use (use (use expanded (hyp gs (cf G))) (hyp gs total)) (andE1 facts)) (andE2 facts)
+  val (hv, body) = dest_ex (concl found)
+  val (_, afterApprox) = conj body
+  val (_, rest) = conj afterApprox
+  val target = Ex hv (And (fmApproxOn (G, EVar hv, S)) rest)
+  val wv = DefGen.fresh_var ()
+  val folded = exE_as wv found (fn row =>
+    let val info = hyp (row :: gs) row
+        val st = bwd (unf def_approximation_on_cert [G, EVar wv, S]) (andI (andE1 info) (andE1 (andE2 info)))
+    in exI target (EVar wv) (andI st (andE2 (andE2 info))) end)
 in
   val thm_successor_recursion_approximation = DefGen.verify "thm_successor_recursion_approximation"
-    (allI vG (allI vg (allI vA (impI (impI (impI (impI witness)))))))
+    (allI vG (allI vg (allI vA (impI (impI (impI folded))))))
 end;
 
 (* Exercise the zero-to-one instance during library checking. *)
@@ -155,11 +173,11 @@ local
   val gl = [total,function]
   val zero = allE thm_empty_recursion_approximation [generator]
   val extend = allE thm_successor_recursion_approximation [generator,emp,emp]
-  val first = use (use (use (use extend (hyp gl function)) (hyp gl total))
-                       (lift gl (andE2 zero))) (lift gl (andE1 zero))
-  val expected = Ex vh (And (fmTransfiniteApprox (generator,h))
-    (And (Eq (dom h) (succ emp))
-      (And (Eq (eRestrict (h,emp)) emp) (Eq (value h emp) (value generator emp)))))
+  val emptyStage = bwd (unf def_approximation_on_cert [generator,emp,emp])
+                       (andI (lift gl (andE2 zero)) (lift gl (andE1 zero)))
+  val first = use (use (use extend (hyp gl function)) (hyp gl total)) emptyStage
+  val expected = Ex vh (And (fmApproxOn (generator,h,succ emp))
+      (And (Eq (eRestrict (h,emp)) emp) (Eq (value h emp) (value generator emp))))
 in
   val _ = if concl first = expected then () else err "unexpected zero-to-one recursion statement"
 end;

@@ -11,7 +11,7 @@
 
 Following `program/types/foundations.ML`, `generated/theory_db.json`, and `program/ordinal_theorems.ML`, every concept below is explicitly mapped to its index semantic ID:
 
-1. **Subclass Relation (`def_subclass`, `3.03`):**
+1. **Subclass Relation (`def_subclass`, `3.06`):**
    $$A \subseteq B \iff \forall z.\;(z \in A \implies z \in B)$$
    Strict subclass (`StrictSub`): $A \subsetneq B \iff (A \subseteq B \land A \neq B)$.
 
@@ -67,7 +67,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 - **Statement:** $\vdash \forall B : \mathrm{Class}.\;(B \in \emptyset \implies B \subseteq \emptyset)$ (i.e., $\operatorname{Trans}(\emptyset)$).
 - **Proof:**
   1. Let $B : \mathrm{Class}$ be arbitrary and assume $B \in \emptyset$.
-  2. By `pst_empty_no_elements` (`def_empty_set`, `3.05`), $\forall z.\;z \in \emptyset \implies \bot$. Specializing to $z := B$ yields $\bot$.
+  2. By `pst_empty_no_elements` (`def_empty_set`, `3.04`), $\forall z.\;z \in \emptyset \implies \bot$. Specializing to $z := B$ yields $\bot$.
   3. By Principle of Explosion (`pst_false_elim`), $\bot \implies B \subseteq \emptyset$.
   4. Discharging the assumption and generalizing over $B$, $\operatorname{Trans}(\emptyset)$ holds. $\blacksquare$
 
@@ -88,16 +88,16 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 - **Statement:** $\vdash \forall \alpha : \mathrm{Class}.\;\bigl(\operatorname{Trans}(\alpha) \implies \operatorname{Trans}(\alpha \cup \{\alpha\})\bigr)$.
 - **Proof:**
   1. Let $\alpha : \mathrm{Class}$ satisfy $\operatorname{Trans}(\alpha)$, and let $y \in \alpha \cup \{\alpha\}$.
-  2. By binary union (`def_binary_union`, `3.09`), $y \in \alpha \lor y \in \{\alpha\}$.
+  2. By binary union (`def_binary_union`, `3.55`), $y \in \alpha \lor y \in \{\alpha\}$.
   3. Case 1 ($y \in \alpha$): Since $\operatorname{Trans}(\alpha)$, $y \subseteq \alpha \subseteq \alpha \cup \{\alpha\}$.
-  4. Case 2 ($y \in \{\alpha\}$): By singleton elimination (`def_singleton_set`, `3.48`), $y = \alpha \subseteq \alpha \cup \{\alpha\}$.
+  4. Case 2 ($y \in \{\alpha\}$): By singleton elimination (`def_singleton_set`, `3.50`), $y = \alpha \subseteq \alpha \cup \{\alpha\}$.
   5. In both cases $y \subseteq \alpha \cup \{\alpha\}$, so $\operatorname{Trans}(\alpha \cup \{\alpha\})$. $\blacksquare$
 
 ---
 
 ### Theorem O4: Successor of a Set Ordinal is an Ordinal (`thm_o4_succ_ord`)
 - **Domain:** Set ordinals ($\operatorname{isSet}(\alpha) \land \operatorname{Ord}(\alpha)$).
-  *(Note: The explicit $\operatorname{isSet}(\alpha)$ guard is required so that $\alpha \in \{\alpha\}$ holds under guarded singleton comprehension `def_singleton_set` `3.48`.)*
+  *(Note: The explicit $\operatorname{isSet}(\alpha)$ guard is required so that $\alpha \in \{\alpha\}$ holds under guarded singleton comprehension `def_singleton_set` `3.50`.)*
 - **Statement:** $\vdash \forall \alpha : \mathrm{Class}.\;\bigl(\operatorname{isSet}(\alpha) \land \operatorname{Ord}(\alpha) \implies \operatorname{Ord}(\alpha \cup \{\alpha\})\bigr)$.
 - **Proof:**
   1. Let $\alpha : \mathrm{Class}$ satisfy $\operatorname{isSet}(\alpha)$ and $\operatorname{Ord}(\alpha)$.
@@ -125,7 +125,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 - **Statement:** $\vdash \forall \alpha : \mathrm{Class}.\;\bigl(\operatorname{isSet}(\alpha) \implies (\alpha \in \alpha \implies \bot)\bigr)$.
 - **Proof:**
   1. Assume $\operatorname{isSet}(\alpha)$ and $\alpha \in \alpha$.
-  2. Since $\operatorname{isSet}(\alpha)$, the singleton $S = \{\alpha\}$ contains $\alpha$ (`def_singleton_set`, `3.48`), so $S \neq \emptyset$.
+  2. Since $\operatorname{isSet}(\alpha)$, the singleton $S = \{\alpha\}$ contains $\alpha$ (`def_singleton_set`, `3.50`), so $S \neq \emptyset$.
   3. By Class Foundedness (`axm_regularity`, `3.14`) applied to $S$, there exists $m \in S$ with $m \cap S = \emptyset$.
   4. Since $m \in \{\alpha\}$, $m = \alpha$, so $\alpha \cap \{\alpha\} = \emptyset$.
   5. Yet $\alpha \in \alpha$ and $\alpha \in \{\alpha\}$, so $\alpha \in \alpha \cap \{\alpha\}$, a contradiction ($\bot$). $\blacksquare$
@@ -137,7 +137,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 - **Statement:** $\vdash \forall \alpha, \beta : \mathrm{Class}.\;\bigl(\alpha \in \beta \implies (\beta \in \alpha \implies \bot)\bigr)$.
 - **Proof:**
   1. Assume $\alpha \in \beta$ and $\beta \in \alpha$. Since each is a member of a class, both $\operatorname{isSet}(\alpha)$ and $\operatorname{isSet}(\beta)$ hold.
-  2. Form the unordered pair $S = \{\alpha, \beta\} \neq \emptyset$ (`def_unordered_pair`, `3.49`).
+  2. Form the unordered pair $S = \{\alpha, \beta\} \neq \emptyset$ (`def_unordered_pair`, `3.51`).
   3. By Class Foundedness (`axm_regularity`, `3.14`) on $S$, there exists $m \in S$ with $m \cap S = \emptyset$.
   4. If $m = \alpha$, then $\beta \in \alpha \cap S$ contradicts $\alpha \cap S = \emptyset$; if $m = \beta$, then $\alpha \in \beta \cap S$ contradicts $\beta \cap S = \emptyset$. Thus $\bot$. $\blacksquare$
 
@@ -156,11 +156,11 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
 
 ### Lemma L1: Independent Founded Element-Linearity (`lem_ord_elem_linearity`)
 - **Purpose:** Bridges the shorter definition `def_ordinal_class` (`3.16`) to element comparability under `axm_regularity` (`3.14`) **before** Theorem O9, eliminating any circularity between O9 and O10.
-- **Dependencies:** `axm_regularity` (`3.14`), `thm_extensionality` (`3.02`), Theorem O5 (`thm_o5_ord_heredity`), and Theorem O6 (`thm_o6_ord_irreflexive`). **Does not use O9 or O10.**
+- **Dependencies:** `axm_regularity` (`3.14`), `thm_extensionality` (`3.10`), Theorem O5 (`thm_o5_ord_heredity`), and Theorem O6 (`thm_o6_ord_irreflexive`). **Does not use O9 or O10.**
 - **Domain:** Set ordinals $x, y : \mathrm{Class}$ ($\operatorname{isSet}(x) \land \operatorname{isSet}(y) \land \operatorname{Ord}(x) \land \operatorname{Ord}(y)$, i.e., $x, y \in \mathrm{On}$).
 - **Statement:**
   $$\vdash \forall x, y : \mathrm{Class}.\;\bigl(\operatorname{isSet}(x) \land \operatorname{isSet}(y) \land \operatorname{Ord}(x) \land \operatorname{Ord}(y) \implies (x \in y \lor x = y \lor y \in x)\bigr).$$
-- **Proof (Double Minimal-Counterexample Induction via Class Regularity `3.14`):**
+- **Proof (Double Minimal-Counterexample Induction via Class Regularity `3.14` `axm_regularity`):**
   1. Define the class of first-coordinate counterexamples:
      $$B_1 = \bigl\{x \in \mathrm{On} \;\big|\; \exists y \in \mathrm{On}.\;\neg(x \in y \lor x = y \lor y \in x)\bigr\}.$$
   2. Suppose for contradiction that $B_1 \neq \emptyset$. By Class Foundedness (`axm_regularity`, `3.14`) applied to $B_1$, there exists an $\in$-minimal set ordinal $x_0 \in B_1$ such that $x_0 \cap B_1 = \emptyset$.
@@ -181,7 +181,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
      - If $x_0 = v$, then $x_0 = v \in y_0$, contradicting $y_0 \in B_2$.
      - If $x_0 \in v$, then since $v \in y_0$ and $\operatorname{Trans}(y_0)$, we obtain $x_0 \in y_0$, contradicting $y_0 \in B_2$.
      - Hence $v \in x_0$. Since $v \in y_0$ was arbitrary, $y_0 \subseteq x_0$.
-  6. **Contradiction:** By Extensionality (`thm_extensionality`, `3.02`) from (4) and (5), $x_0 = y_0$, which directly contradicts $y_0 \in B_2$ (and O6 Irreflexivity prevents any self-membership).
+  6. **Contradiction:** By Extensionality (`thm_extensionality`, `3.10`) from (4) and (5), $x_0 = y_0$, which directly contradicts $y_0 \in B_2$ (and O6 Irreflexivity prevents any self-membership).
   7. Therefore $B_1 = \emptyset$, proving $x \in y \lor x = y \lor y \in x$ for all set ordinals $x, y \in \mathrm{On}$. $\blacksquare$
 
 ---
@@ -203,7 +203,7 @@ Following `program/types/foundations.ML`, `generated/theory_db.json`, and `progr
        - If $y = \gamma$, then $\gamma = y \in \alpha$, contradicting $\gamma \in D = \beta \setminus \alpha$.
        - If $\gamma \in y$, then since $y \in \alpha$ and $\operatorname{Trans}(\alpha)$, we get $\gamma \in \alpha$, again contradicting $\gamma \in D = \beta \setminus \alpha$.
        - Therefore $y \in \gamma$. Since $y \in \alpha$ was arbitrary, $\alpha \subseteq \gamma$.
-  6. By Extensionality (`thm_extensionality`, `3.02`), $\gamma = \alpha$.
+  6. By Extensionality (`thm_extensionality`, `3.10`), $\gamma = \alpha$.
   7. Since $\gamma \in \beta$, substituting $\gamma = \alpha$ yields $\alpha \in \beta$ (which also entails $\operatorname{isSet}(\alpha)$). $\blacksquare$
 
 #### Explicit Specializations Verified in `program/ordinal_theorems.ML`:

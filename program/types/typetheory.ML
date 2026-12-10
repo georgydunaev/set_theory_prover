@@ -3,9 +3,9 @@
   statements, contexts and proof terms.
 
   Theories named in statements (FACTBOOK section 2): T, the base theory (MK with Tarski's axiom
-  3.70; its axioms can be listed by a program); F, the theory of the intended model M, i.e. all
-  sentences true in M (complete, not r.e.). The rules Credo (3.72) and Omnis (3.101) connect
-  derivability in F with Holds; 3.73-3.75 are metatheorems about F. Formulas of stratum 0
+  3.72 axm_tarski_universes; its axioms can be listed by a program); F, the theory of the intended model M, i.e. all
+  sentences true in M (complete, not r.e.). The rules Credo (3.74 rul_soundness_of_full_theory) and Omnis (3.105 rul_omnis) connect
+  derivability in F with Holds; 3.75 stm_semantic_completeness_of_full_theory-3.77 stm_base_subtheory_of_full are metatheorems about F. Formulas of stratum 0
   (Fm_0) speak only about classes; reflective formulas speak about syntax or derivability
   (FACTBOOK section 6). [WHY] An unsourced consistency-strength chain stood here until
   2026-11-28; it was removed (no unchecked claims).
@@ -259,7 +259,7 @@ datatype
   |       PA13_prf  of ('Ctx_Expression_EXPRESSION)
   |     PCredo_prf  of 'Prf_EXPRESSION
   |     POmnis_prf  of 'Prf_EXPRESSION
-  (* 3.120 rul_in_t (D7, operator 2026-12-03): a derivation in F that uses neither Omnis nor Credo
+  (* 3.124 rul_in_t (D7, operator 2026-12-03): a derivation in F that uses neither Omnis nor Credo
      nor an unchecked postulate is a derivation in T (07_theorems.ML, InT_guard) *)
   |       PInT_prf  of 'Prf_EXPRESSION
 
@@ -308,14 +308,14 @@ datatype
      IF phi THEN A ELSE B FI = {z | (phi /\ z in A) \/ (~phi /\ z in B)}, z fresh *)
   | PIfDef_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE
   | PVUniverseAx_prf
-  | PTarskiAx_prf  (* 3.70 axm_tarski_universes: every set lies in a set-sized universe *)
+  | PTarskiAx_prf  (* 3.72 axm_tarski_universes: every set lies in a set-sized universe *)
   | PSigmaAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* phi(|t/x|) <-> phi[t/x] *)
   | PSigmaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* A(|t/x|) = A[t/x] *)
   | PZetaAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* let x = t in phi <-> exists x (x = t /\ phi) *)
   | PZetaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE  (* let x = t in A = {z | exists x (x = t /\ z in A)} *)
-  | PUnionSetAx_prf  (* 3.100 axm_union: the union of a set is a set; derivable (Levy), see 06_definitions.ML *)
+  | PUnionSetAx_prf  (* 3.104 thm_union axm_union: the union of a set is a set; derivable (Levy), see 06_definitions.ML *)
   | PBinderDef_prf of string * 'VARIABLE * 'Truth_EXPRESSION * 'VARIABLE list  (* rule BinderDef: the definition of a binder symbol, instantiated at variable x, body phi and auxiliary variables *)
-  | PEpsChoiceAx_prf of 'Truth_Expression_LBound  (* 3.119 axm_global_choice: (exists set x, phi) --> eps x.phi in {x | phi} *)
+  | PEpsChoiceAx_prf of 'Truth_Expression_LBound  (* 3.123 axm_global_choice: (exists set x, phi) --> eps x.phi in {x | phi} *)
   (* #8220 (operator 2026-12-09): a theorem already checked by the kernel, cited by its name.
      Only Thm.name_theorem (07_theorems.ML) enters a name, together with the checked statement and its
      proof; the citation concludes exactly that statement. *)
@@ -911,7 +911,7 @@ and Stmt_Expre =
   (*HA of (Theory_Expre sion,Ctx_Expre sion,Fm_Expre sion) pStmt*)
   (* [WHY] D1 (operator 2026-12-05, docs/PLAN_7_QUOTED_SEQUENT.md): the conclusion, like every
      hypothesis, is a formula object (type Fm, stored @ Fm.Expression).  The plain conclusion of
-     62f32b9 stored a formula variable at two sorts in one statement (3.73, 3.101, ...). *)
+     62f32b9 stored a formula variable at two sorts in one statement (3.75 stm_semantic_completeness_of_full_theory, 3.105 rul_omnis, ...). *)
   HA of
     (
       Theory_Expre sion,

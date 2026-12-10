@@ -336,7 +336,7 @@ val _ = print ("DPR2_STR=" ^ s_dpr2 ^ "\\n");
         self.assertIn("{b|{{{{b}}},{∅,{∅}}}∈(A,B)}=B", clean_out)
 
     def test_v_universe_thm_3_69_kernel_proof_and_backup_axiom(self):
-        """Verify 3.69 #thm_universal_class_is_class_universe is proven from other axioms via v_universe_thm_proof () and checked by Thm.checkPipeline and Thm.slow_check, with backup axiom VUniverseAx () retained."""
+        """Verify 3.71 #thm_universal_class_is_class_universe is proven from other axioms via v_universe_thm_proof () and checked by Thm.checkPipeline and Thm.slow_check, with backup axiom VUniverseAx () retained."""
         sml = f"""
 {self.load_kernel()}
 val _ = PolyML.print_depth 0;
@@ -350,7 +350,7 @@ val _ = if Thm.Stmt_Expression checked_th = Thm.Stmt_Expression slow_th
            andalso Thm.Stmt_Expression checked_th = Thm.Stmt_Expression checked_ax then
   print ("V_UNIVERSE_3_69_PROVEN_OK: " ^ Thm_dStr checked_th ^ "\\n")
 else
-  raise Fail "3.69 thm_universal_class_is_class_universe statement mismatch";
+  raise Fail "3.71 thm_universal_class_is_class_universe statement mismatch";
 """
         out = _run_poly_sml(sml)
         self.assertIn("V_UNIVERSE_3_69_PROVEN_OK", out)

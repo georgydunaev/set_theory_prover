@@ -1102,7 +1102,7 @@ fun
 
 (* [WHY] Substitution into small types is not implemented.  Returning the type unchanged
    (the earlier behaviour, marked "BUG!!! TODO!") silently ignored a substitution whose
-   variable occurs in the type (e.g. a Type-variable A used as a quantifier type in 4.01).
+   variable occurs in the type (e.g. a Type-variable A used as a quantifier type in 4.01 axm_meta_instantiation).
    Now such a substitution is refused (NONE), as in Huge_Col_Expression_simSubst (#8091);
    a type without the variable is returned unchanged, which is exact. *)
 fun Small_Col_Expression_simSubst

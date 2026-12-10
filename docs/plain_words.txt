@@ -138,292 +138,292 @@ The domain of F consists of all x that F pairs with something.
 @ def_class_conditional | 3.22
 "If ψ then A else B" is the class A when ψ holds and the class B otherwise.
 
-@ thm_simple_conditional | 3.23
-A conditional that chooses between two values of the same type according to a truth value.
+@ thm_simple_conditional_true | 3.23
+A conditional that chooses between two values of the same type selects the first when the truth value is true.
 
-@ thm_dependent_conditional | 3.24
-A conditional whose two branches may have different types, depending on the truth value.
+@ thm_dependent_conditional_true | 3.25
+A conditional whose two branches may have different types gives, when the truth value is true, an element of the first type.
 
-@ def_value_at_arg | 3.25
+@ def_value_at_arg | 3.27
 F(a) is the union of all values that F pairs with a; if F pairs a with nothing, F(a) is V.
 
-@ def_relational_image | 3.26
+@ def_relational_image | 3.28
 f[A] consists of the values f(a) for a in A.
 
-@ def_is_singleton | 3.27
+@ def_is_singleton | 3.29
 A singleton is a class with exactly one element.
 
-@ def_is_set_valued | 3.28
+@ def_is_set_valued | 3.30
 F is set-valued when its value at every point of its domain is a set.
 
-@ def_has_concentrated_values | 3.29
+@ def_has_concentrated_values | 3.31
 F has concentrated set values when, wherever its value is a set, F pairs the point with exactly one thing.
 
-@ def_flat_values | 3.30
+@ def_flat_values | 3.32
 F has flat proper values when, wherever its value is a proper class, everything F pairs the point with is a singleton.
 
-@ def_family | 3.31
+@ def_family | 3.33
 A family is a class that has concentrated set values and flat proper values and whose members are all pairs of two sets, so that each of its values, set or proper class, is well determined, and the family is determined by its domain and its values.
 
-@ def_class_function | 3.32
+@ def_class_function | 3.34
 A class function is a family all of whose values are sets.
 
-@ def_injective_class_function | 3.33
+@ def_injective_class_function | 3.35
 An injective class function never gives the same value at two different points of its domain.
 
-@ def_set_function | 3.34
+@ def_set_function | 3.36
 A function is a class function that is itself a set.
 
-@ def_semi_singleton | 3.35
+@ def_semi_singleton | 3.37
 A semi-singleton is a class with at most one element.
 
-@ def_semi_singleton_subclass | 3.36
+@ def_semi_singleton_subclass | 3.38
 s is a semi-singleton subclass of A when it has at most one element and is contained in A.
 
-@ thm_family_evaluation | 3.37
+@ thm_family_evaluation | 3.39
 At a point of its domain, the value of a family is the union of what it pairs with that point.
 
-@ thm_sigma_model | 3.38
+@ thm_sigma_model | 3.40
 For a family B, the pair (x, y) is in the dependent sum of B exactly when x is in the domain of B and y is in B(x).
 
-@ thm_pi_predicate_model | 3.39
+@ thm_pi_predicate_model | 3.41
 If f is a family with the same domain as B and f(u) ∈ B(u) for every u, then f(x) ∈ B(x) for every x in the domain.
 
-@ def_card_less_eq | 3.40
+@ def_card_less_eq | 3.42
 A ≼ B means that A can be mapped into B without two elements going to the same place.
 
-@ def_cardinality | 3.41
+@ def_cardinality | 3.43
 The cardinality |K| is the least ordinal into which K can be mapped injectively (or On if there is none).
 
-@ def_card_less | 3.42
+@ def_card_less | 3.44
 A ≺ B means that B cannot be mapped injectively into A.
 
-@ axm_size_limitation | 3.43
+@ axm_size_limitation | 3.45
 A class is a set exactly when its cardinality is strictly smaller than that of V.
 
-@ def_hereditary_class | 3.44
+@ def_hereditary_class | 3.46
 A class is hereditary when every subclass of an element of it is again an element of it.
 
-@ def_powerful_class | 3.45
+@ def_powerful_class | 3.47
 A class is powerful when it contains the power class of each of its elements.
 
-@ def_pairful_class | 3.46
+@ def_pairful_class | 3.48
 A class is pairful when it contains {A, B} for any two of its elements A and B.
 
-@ def_tight_class | 3.47
+@ def_tight_class | 3.49
 A class U is tight when a subclass of U is an element of U exactly when it is strictly smaller than U.
 
-@ def_singleton_set | 3.48
+@ def_singleton_set | 3.50
 {a} is the class whose only possible element is a.
 
-@ def_unordered_pair | 3.49
+@ def_unordered_pair | 3.51
 {a, b} is the class whose possible elements are a and b.
 
-@ def_natural_number_models | 3.50
+@ def_natural_number_models | 3.52
 A natural-number model is a class that contains ∅ and with every n also n ∪ {n}.
 
-@ def_class_lists | 3.51
+@ def_class_lists | 3.53
 Lists of classes are built from tagged copies of their entries, so that the entries may be proper classes.
 
-@ def_kuratowski_pair | 3.52
+@ def_kuratowski_pair | 3.54
 The Kuratowski pair of a and b is {{a, a}, {a, b}}; it works only for sets.
 
-@ def_binary_union | 3.53
+@ def_binary_union | 3.55
 A ∪ B consists of the sets that are in A or in B.
 
-@ def_binary_intersection | 3.54
+@ def_binary_intersection | 3.56
 A ∩ B consists of the sets that are in both A and B.
 
-@ def_inductive_class | 3.55
+@ def_inductive_class | 3.57
 A class is inductive when it contains ∅ and with every a also a ∪ {a}.
 
-@ def_omega | 3.56
+@ def_omega | 3.58
 ω consists of the sets that belong to every inductive class: the natural numbers.
 
-@ axm_omega_is_set | 3.57
+@ axm_omega_is_set | 3.59
 ω is a set.
 
-@ thm_universal_class_inductive | 3.58
+@ thm_universal_class_inductive | 3.60
 V is inductive.
 
-@ thm_omega_inductive | 3.59
+@ thm_omega_inductive | 3.61
 ω is inductive.
 
-@ thm_ordinals_inductive | 3.60
+@ thm_ordinals_inductive | 3.62
 On is inductive.
 
-@ thm_omega_transitive | 3.61
+@ thm_omega_transitive | 3.63
 Every element of ω is a subset of ω.
 
-@ thm_omega_ordinal | 3.62
+@ thm_omega_ordinal | 3.64
 ω is an ordinal.
 
-@ thm_omega_in_ordinals | 3.63
+@ thm_omega_in_ordinals | 3.65
 ω is an element of On.
 
-@ def_is_cardinal | 3.64
+@ def_is_cardinal | 3.66
 A cardinal is a class that is the cardinality of some class.
 
-@ thm_omega_cardinal | 3.65
+@ thm_omega_cardinal | 3.67
 ω, the set of natural numbers, is a cardinal number.
 
-@ thm_ordinals_cardinal | 3.66
+@ thm_ordinals_cardinal | 3.68
 The class On of all ordinals is a cardinal.
 
-@ thm_universal_class_not_cardinal | 3.67
+@ thm_universal_class_not_cardinal | 3.69
 The class V of all sets is not a cardinal.
 
-@ def_class_universe | 3.68
+@ def_class_universe | 3.70
 A class-universe is a class that contains ω and is closed under the operations listed in the formula.
 
-@ thm_universal_class_is_class_universe | 3.69
+@ thm_universal_class_is_class_universe | 3.71
 The class V of all sets is a class-universe.
 
-@ axm_tarski_universes | 3.70
+@ axm_tarski_universes | 3.72
 Every set is an element of a universe.
 
-@ thm_transitive_class_induction | 3.71
+@ thm_transitive_class_induction | 3.73
 If K is transitive and every subset of A that is an element of K lies in A, then K is contained in A.
 
-@ rul_soundness_of_full_theory | 3.72
+@ rul_soundness_of_full_theory | 3.74
 If 𝘍 derives that a statement is derivable, then the statement itself may be derived.
 
-@ stm_semantic_completeness_of_full_theory | 3.73
+@ stm_semantic_completeness_of_full_theory | 3.75
 Everything true in the intended model is provable in 𝘍.
 
-@ stm_negation_completeness_of_full_theory | 3.74
+@ stm_negation_completeness_of_full_theory | 3.76
 If 𝘍 does not prove "not φ", then 𝘍 proves φ.
 
-@ stm_base_subtheory_of_full | 3.75
+@ stm_base_subtheory_of_full | 3.77
 Everything provable in 𝘛 is provable in 𝘍.
 
-@ def_dunaev_ordered_pair | 3.76
+@ def_dunaev_ordered_pair | 3.78
 The ordered pair (A, B) of two classes, built from tagged copies of their elements, so that A and B may be proper classes.
 
-@ thm_dunaev_first_projection | 3.77
+@ thm_dunaev_first_projection | 3.79
 The first component A can be recovered from the pair (A, B).
 
-@ thm_dunaev_second_projection | 3.78
+@ thm_dunaev_second_projection | 3.80
 The second component B can be recovered from the pair (A, B).
 
-@ def_limit_ordinal | 3.79
+@ def_limit_ordinal | 3.81
 A limit ordinal is a nonzero ordinal that contains, with every element B, also B ∪ {B}.
 
-@ def_indexed_union_closed | 3.80
+@ def_indexed_union_closed | 3.82
 U is closed under indexed unions when the union of values f(i), for i in an index set in U, is again in U.
 
-@ def_von_neumann_stage_laws | 3.81
+@ def_von_neumann_stage_laws | 3.83
 For a candidate class V, VStageLaws(V) says that V(∅) is empty, successor stages take power sets, and limit stages take unions of earlier stages. It also requires every ordinal to be zero, a successor, or a limit.
 
-@ def_von_neumann_stage_graph | 3.82
+@ def_von_neumann_stage_graph | 3.84
 An object belongs to VStageGraph exactly when it belongs to every class-function V satisfying VStageLaws(V).
 
-@ def_set_rank_laws | 3.83
+@ def_set_rank_laws | 3.85
 The laws of the rank function: the rank of a set is an ordinal, determined by the ranks of its elements.
 
-@ def_set_rank_graph | 3.84
+@ def_set_rank_graph | 3.86
 The graph of the rank function, given by its laws.
 
-@ thm_universe_inter_on_is_ordinal | 3.85
+@ thm_universe_inter_on_is_ordinal | 3.87
 The ordinals in a class-universe form an ordinal.
 
-@ thm_universe_union_closed_from_indexed_union | 3.86
+@ thm_universe_union_closed_from_indexed_union | 3.88
 A transitive class closed under indexed unions is closed under unions (the hypotheses also provide an identity class function).
 
-@ thm_universe_inter_on_is_limit_ordinal | 3.87
+@ thm_universe_inter_on_is_limit_ordinal | 3.89
 If a class-universe is closed under unions, the ordinals in it form a limit ordinal.
 
-@ thm_von_neumann_stage_sub_universe | 3.88
+@ thm_von_neumann_stage_sub_universe | 3.90
 Under the stated hypotheses, the stage of the cumulative hierarchy at U ∩ On is contained in U.
 
-@ thm_universe_sub_von_neumann_stage | 3.89
+@ thm_universe_sub_von_neumann_stage | 3.91
 Under the stated hypotheses, U is contained in the stage of the cumulative hierarchy at U ∩ On.
 
-@ thm_universe_eq_von_neumann_stage_inter_on | 3.90
+@ thm_universe_eq_von_neumann_stage_inter_on | 3.92
 Under the stated hypotheses, a class-universe closed under unions equals the stage of the cumulative hierarchy at its ordinals.
 
-@ def_domain_restriction | 3.91
+@ def_domain_restriction | 3.93
 The restriction of F to A keeps the pairs of F whose first component is in A.
 
-@ def_transfinite_approximation | 3.92
+@ def_transfinite_approximation | 3.94
 An approximation to transfinite recursion with step G is a function on an ordinal whose every value is G applied to the earlier values.
 
-@ def_transfinite_recursion_graph | 3.93
+@ def_transfinite_recursion_graph | 3.97
 The function defined by transfinite recursion with step G: the union of all approximations.
 
-@ def_von_neumann_step_generator | 3.94
+@ def_von_neumann_step_generator | 3.98
 The step of the cumulative hierarchy: the union of the power sets of the earlier stages.
 
-@ thm_transfinite_approx_coherence | 3.95
+@ thm_transfinite_approx_coherence | 3.99
 Two approximations to the same recursion agree wherever both are defined.
 
-@ thm_transfinite_recursion_equation | 3.96
+@ thm_transfinite_recursion_equation | 3.100
 The function defined by transfinite recursion satisfies its recursion equation.
 
-@ thm_transfinite_recursion_uniqueness | 3.97
+@ thm_transfinite_recursion_uniqueness | 3.101
 Two functions on the ordinals that satisfy the same recursion equation are equal.
 
-@ thm_von_neumann_hierarchy_by_transfinite_recursion | 3.98
-The cumulative hierarchy is obtained by transfinite recursion with the step of entry 3.94.
+@ thm_von_neumann_hierarchy_by_transfinite_recursion | 3.102
+The cumulative hierarchy is obtained by transfinite recursion with the step of entry 3.98 def_von_neumann_step_generator.
 
-@ def_power_class | 3.99
+@ def_power_class | 3.103
 The power class of K consists of all subsets of K.
 
-@ thm_union | 3.100
+@ thm_union | 3.104
 The union of a set is a set.
 
-@ rul_omnis | 3.101
+@ rul_omnis | 3.105
 If a statement has been derived in a theory, then it may be derived in 𝘍 that the statement is derivable in that theory.
 
-@ def_first_projection | 3.102
+@ def_first_projection | 3.106
 pr1(L) is the class of all a whose first-coordinate tag lies in L; for a pair (A, B) this is A.
 
-@ def_second_projection | 3.103
+@ def_second_projection | 3.107
 pr2(L) is the class of all b whose second-coordinate tag lies in L; for a pair (A, B) this is B.
 
-@ thm_projections_of_pair | 3.104
+@ thm_projections_of_pair | 3.108
 The first projection of the pair (A, B) is A and the second is B, for any classes A and B.
 
-@ def_dependent_sum | 3.105
+@ def_dependent_sum | 3.109
 Σ(B) is the class of pairs (a, b) where a is an index of B and b lies in B(a): the dependent sum of the classes B(a).
 
-@ thm_dependent_sum_pairs | 3.106
+@ thm_dependent_sum_pairs | 3.110
 The pair (x, y) lies in Σ(B) exactly when x is an index of B and y lies in B(x).
 
-@ thm_dependent_sum_projections | 3.107
+@ thm_dependent_sum_projections | 3.111
 Every element p of Σ(B) is the pair of its two projections, its first projection is an index of B, and its second projection lies in B at that index.
 
-@ thm_evaluation_at_unique_pair | 3.108
+@ thm_evaluation_at_unique_pair | 3.112
 If (x, y) is the only pair in f that starts with x, and y is a set, then the value f(x) is y.
 
-@ def_dependent_product | 3.109
+@ def_dependent_product | 3.113
 Π(B) is the class of sets f of pairs from Σ(B) that give every index x of B exactly one value: the dependent functions.
 
-@ thm_dependent_product_application | 3.110
+@ thm_dependent_product_application | 3.114
 A dependent function f in Π(B) applied to an index x of B gives a value f(x) that lies in B(x), and (x, f(x)) is in f.
 
-@ thm_dependent_product_lambda | 3.111
+@ thm_dependent_product_lambda | 3.115
 A set t that gives every index x of B exactly one value, lying in B(x), becomes an element of Π(B) when cut down to Σ(B), and the result has the same values as t.
 
-@ thm_dependent_product_extensionality | 3.112
+@ thm_dependent_product_extensionality | 3.116
 Two elements of Π(B) that have the same value at every index of B are equal.
 
-@ def_function_space | 3.113
+@ def_function_space | 3.117
 Arrow(A, X) is the class of set functions from A to X: sets of pairs that give every element of A exactly one value in X.
 
-@ def_w_closed | 3.114
+@ def_w_closed | 3.118
 WClosed(B, X) says that X contains every tree (r, s) with a label r of B whose subtree function s sends each branch of r into X.
 
-@ def_w_type | 3.115
+@ def_w_type | 3.119
 WType(B) is the class of the elements that lie in every class closed under forming trees: the well-founded trees with labels from B and branches B(a).
 
-@ thm_w_type_introduction | 3.116
+@ thm_w_type_introduction | 3.120
 If a is a label of B and f sends every branch of a to a tree in WType(B), then (a, f) is a tree in WType(B).
 
-@ thm_w_type_induction | 3.117
+@ thm_w_type_induction | 3.121
 Every class that is closed under forming trees contains all of WType(B).
 
-@ thm_w_type_inversion | 3.118
+@ thm_w_type_inversion | 3.122
 Every element of WType(B) is a tree (a, f) with a label a of B and a function f from the branches of a into WType(B).
 
 @ axm_meta_instantiation | 4.01
@@ -456,80 +456,92 @@ Löb's theorem: if 𝘛 proves "if φ is provable then φ", then 𝘛 proves φ.
 @ thm_second_incompleteness | 5.02
 Gödel's second incompleteness theorem: if 𝘛 is consistent, it cannot prove its own consistency.
 
-@ axm_global_choice | 3.119
+@ axm_global_choice | 3.123
 If some set has a property, the choice symbol names one such set.
 
-@ rul_in_t | 3.120
+@ rul_in_t | 3.124
 Start with a proof in 𝘍 of φ from the hypotheses Γ. If that proof meets the side condition, InT gives you φ in 𝘛 from exactly the same hypotheses. For example, a direct proof of ⊤ in 𝘍 passes. Applying Omnis and then Credo to that proof returns the same statement, but InT rejects the longer proof because it uses reflection.
 
-@ def_description_binder | 3.121
+@ def_description_binder | 3.125
 If exactly one class has a property, the description symbol names it; otherwise it names the empty class.
 
-@ thm_unordered_set_pair | 3.122
+@ thm_unordered_set_pair | 3.126
 If a and b are sets, their unordered pair is a set. A class belongs to it exactly when it equals a or b.
 
-@ thm_class_function_agreement | 3.123
+@ thm_class_function_agreement | 3.127
 Two class functions with the same value at the first projection of an object agree on whether that object belongs to their graphs.
 
-@ thm_approx_coherence_on_overlap | 3.124
+@ thm_approx_coherence_on_overlap | 3.128
 Two set approximations for one generator have equal restrictions and equal values at each ordinal in both domains.
 
-@ thm_recursion_graph_unique | 3.125
+@ thm_recursion_graph_unique | 3.129
 Two class functions with domain On that satisfy the same recursion equation have equal graphs.
 
-@ thm_set_by_ordinal_injection_bounds | 3.126
+@ thm_set_by_ordinal_injection_bounds | 3.130
 Suppose I is a set. If X injects into every set ordinal into which I injects, then X is a set.
 
-@ thm_set_image | 3.127
+@ thm_set_image | 3.131
 The image of a set under class evaluation is a set. Every member of the image has a chosen preimage in the original set.
 
-@ thm_set_restriction | 3.128
+@ thm_set_restriction | 3.132
 Restricting a class function to a set of arguments produces a set graph.
 
-@ thm_set_domain | 3.129
+@ thm_set_domain | 3.133
 The domain of a set of graph entries is a set. No functionality hypothesis is required.
 
-@ thm_dependent_type_sizes | 3.130
+@ thm_dependent_type_sizes | 3.134
 If the indices form a set and each indexed fibre is a set, then the dependent sum and the dependent product are sets.
 
-@ thm_operation_lambda | 3.131
+@ thm_operation_lambda | 3.135
 An operation with values in the indicated fibres on a set of indices is represented there by a member of the dependent product.
 
-@ thm_empty_recursion_approximation | 3.132
+@ thm_empty_recursion_approximation | 3.136
 For every generator the empty graph is a recursion approximation and has empty domain.
 
-@ def_m_paths | 3.133
+@ def_m_paths | 3.137
 An address is a finite list. The empty word is an address and a letter can be prepended to an address.
 
-@ def_m_tail | 3.134
+@ def_m_tail | 3.138
 The subtree at a first letter keeps the labels of paths beginning with that letter and removes the letter from their addresses.
 
-@ def_m_invariant | 3.135
+@ def_m_invariant | 3.139
 Every tree in the collection is a functional graph on finite addresses with an admissible root. Each nonempty address starts with an enabled branch, and every enabled subtree belongs to the collection.
 
-@ def_m_type | 3.136
+@ def_m_type | 3.140
 An M-tree belongs to some collection satisfying the observation invariant for this branch family.
 
-@ thm_m_root | 3.137
+@ thm_m_root | 3.141
 Reading an M-tree at the empty address gives a label in the domain of the branch family.
 
-@ thm_m_branch | 3.138
+@ thm_m_branch | 3.142
 If a branch index belongs to the fibre at the root of an M-tree, restricting to that branch gives another M-tree for the same family.
 
-@ def_universe | 3.139
+@ def_universe | 3.143
 A universe is a class-universe that is a set.
 
-@ thm_successor_recursion_approximation | 3.140
+@ thm_successor_recursion_approximation | 3.144
 For a total class function on V, every recursion approximation on a set ordinal extends to its successor. At the new index the extended function takes the generator’s value on the old graph.
 
-@ thm_limit_recursion_approximation | 3.141
+@ thm_limit_recursion_approximation | 3.145
 If a recursion approximation exists on every smaller ordinal, a set limit ordinal also carries an approximation for the same generator.
 
-@ thm_ordinal_recursion_approximation | 3.142
+@ thm_ordinal_recursion_approximation | 3.146
 For a total class function on V, every set ordinal is the domain of a set function satisfying the recursion equation.
 
-@ thm_m_bisimulation | 3.143
+@ thm_m_bisimulation | 3.147
 If a relation R pairs only M-trees for B with equal root labels, and for every branch at the root pairs the two subtrees at that branch again in R, then any two trees related by R are equal.
 
-@ thm_m_corecursion_unique | 3.144
+@ thm_m_corecursion_unique | 3.148
 If two maps h and k send every state x of X to an M-tree with root label a(x), and the subtree of each at a branch b of the root is the image of the next state s(x)(b), which lies in X again, then h and k agree on X.
+
+@ def_recursion_law | 3.95
+F obeys the recursion law of G on A: at every B in A, the value of F is G applied to the part of F below B.
+
+@ def_approximation_on | 3.96
+f is an approximation of the recursion with G whose domain is exactly A.
+
+@ thm_simple_conditional_false | 3.24
+A conditional that chooses between two values of the same type selects the second when the truth value is false.
+
+@ thm_dependent_conditional_false | 3.26
+A conditional whose two branches may have different types gives, when the truth value is false, an element of the second type.

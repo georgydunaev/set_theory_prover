@@ -11,14 +11,14 @@
     O3: Successor of transitive class is transitive: Trans(a) -> Trans(a^+)
     O4: Successor of set ordinal is an ordinal: isSet(a) /\ Ord(a) -> Ord(a^+)
     O5: Elements of an ordinal class are ordinals: Ord(a) -> b in a -> Ord(b)
-    O6: Irreflexivity of membership on sets (from Regularity 3.14): isSet(a) -> ~ (a in a)
-    O7: Asymmetry of membership on classes (from Regularity 3.14): a in b -> ~ (b in a)
+    O6: Irreflexivity of membership on sets (from Regularity 3.14 axm_regularity): isSet(a) -> ~ (a in a)
+    O7: Asymmetry of membership on classes (from Regularity 3.14 axm_regularity): a in b -> ~ (b in a)
     O8: Intersection of ordinal classes is an ordinal class: Ord(a) /\ Ord(b) -> Ord(a cap b)
     L1 (lem_ord_elem_linearity): Independent founded comparability of set ordinals
         derived from Class Regularity (axm_regularity 3.14) and O5 (Heredity) without O9/O10.
     O9: Strict subclass between ordinal classes implies membership:
         Ord(a) /\ Ord(b) /\ (a ssub b) -> a in b
-        (proved from Class Regularity 3.14, O5, and L1; acyclic -- does NOT depend on O10)
+        (proved from Class Regularity 3.14 axm_regularity, O5, and L1; acyclic -- does NOT depend on O10)
     O10: Trichotomy of set ordinals:
          isSet(a) /\ isSet(b) /\ Ord(a) /\ Ord(b) -> (a in b \/ a = b \/ b in a)
          (proved from O8, O9, and O6)
@@ -270,7 +270,7 @@ struct
   (* -------------------------------------------------------------------------
      Theorem O9b (Proper Ordinal-Class Instance On):
      Specializes O9 to b := On (where On is a proper ordinal class, so On \ a
-     is a proper class requiring Class Regularity 3.14 rather than set regularity):
+     is a proper class requiring Class Regularity 3.14 axm_regularity rather than set regularity):
      forall a:Class. Ord(a) /\ (a ssub On) -> a in On.
      ------------------------------------------------------------------------- *)
   val thm_O9_proper_on_instance : TheoremRecord = {
@@ -310,7 +310,7 @@ struct
   }
 
   (* -------------------------------------------------------------------------
-     Theorem O11: Class of All Set Ordinals is Transitive & Ordinal Class (DefOrdinals 3.20)
+     Theorem O11: Class of All Set Ordinals is Transitive & Ordinal Class (DefOrdinals 3.20 def_unary_intersection)
      ------------------------------------------------------------------------- *)
   val thm_O11_on_ord_class : TheoremRecord = {
     id = 111,
@@ -324,7 +324,7 @@ struct
   }
 
   (* -------------------------------------------------------------------------
-     Theorem O12: Burali-Forti Paradox -- On is a Proper Class (ThmOrdinalsProperClass 3.21)
+     Theorem O12: Burali-Forti Paradox -- On is a Proper Class (ThmOrdinalsProperClass 3.21 def_big_domain)
      Proof: ~ isSet(On) /\ isProper(On), derived from O11 and O6.
      ------------------------------------------------------------------------- *)
   val thm_O12_burali_forti : TheoremRecord = {

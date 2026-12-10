@@ -77,8 +77,10 @@ def_unordered_pair
 thm_unordered_set_pair
 thm_union
 def_class_conditional
-thm_simple_conditional
-thm_dependent_conditional
+thm_simple_conditional_true
+thm_simple_conditional_false
+thm_dependent_conditional_true
+thm_dependent_conditional_false
 == Closure properties
 def_hereditary_class
 def_powerful_class
@@ -136,6 +138,8 @@ thm_omega_ordinal
 thm_omega_in_ordinals
 == Transfinite recursion {TransfiniteRecursion}
 def_transfinite_approximation
+def_recursion_law
+def_approximation_on
 def_transfinite_recursion_graph
 thm_transfinite_approx_coherence
 thm_transfinite_recursion_equation

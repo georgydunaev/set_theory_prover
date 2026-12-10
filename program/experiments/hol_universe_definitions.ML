@@ -5,7 +5,7 @@
 (* HOLDefinitions :> HOL_DEFINITIONS                                          *)
 (*                                                                            *)
 (* Extends HOLDefinitions.standard_store with the 1-level-deep universe       *)
-(* definitions required by 3.68 def_class_universe:                      *)
+(* definitions required by 3.70 def_class_universe:                      *)
 (*   - Pow(K) = {x:Class | (x <= K)}                                          *)
 (*   - UPair(A, B) = {x:Class | (x = A) \/ (x = B)}                           *)
 (*   - Hereditary(A) <-> forall(B:Class), ((B in A) -> forall(X:Class), ((X <= B) -> (X in A))) *)
@@ -39,25 +39,25 @@ struct
   val s_sub = g_subset_of_or_equal_to
   val s_omega = g_greek_small_omega
 
-  (* 1. 3.16 def_power_class: Pow(K) = {x:Class | (x <= K)} *)
+  (* 1. 3.103 def_power_class: Pow(K) = {x:Class | (x <= K)} *)
   val (u_store_1, def_pow) =
     new_term_definition standard_store {
       name = "Pow",
       params = ["K"],
       rhs = PCompr ("x", mk_pred_formula standard_store s_sub [PVar "x", PVar "K"]),
-      description = "3.16: Power class: Pow(K) = {x:Class | (x <= K)}"
+      description = "3.16 def_ordinal_class: Power class: Pow(K) = {x:Class | (x <= K)}"
     }
 
-  (* 2. 3.49 def_unordered_pair: UPair(A, B) = {x:Class | (x = A) \/ (x = B)} *)
+  (* 2. 3.51 def_unordered_pair: UPair(A, B) = {x:Class | (x = A) \/ (x = B)} *)
   val (u_store_2, def_upair) =
     new_term_definition u_store_1 {
       name = "UPair",
       params = ["A", "B"],
       rhs = PCompr ("x", PFOr (PFEq (PVar "x", PVar "A"), PFEq (PVar "x", PVar "B"))),
-      description = "3.49: Unordered pair class: UPair(A, B) = {x:Class | (x = A) \\/ (x = B)}"
+      description = "3.51 def_unordered_pair: Unordered pair class: UPair(A, B) = {x:Class | (x = A) \\/ (x = B)}"
     }
 
-  (* 3. 3.44 def_hereditary_class:
+  (* 3. 3.46 def_hereditary_class:
         Hereditary(A) <-> forall(B:Class), ((B in A) -> forall(X:Class), ((X <= B) -> (X in A))) *)
   val (u_store_3, def_hereditary) =
     new_pred_definition u_store_2 {
@@ -69,10 +69,10 @@ struct
                 PFForall ("X",
                   PFImp (mk_pred_formula u_store_2 s_sub [PVar "X", PVar "B"],
                          PFIn (PVar "X", PVar "A"))))),
-      description = "3.44: Hereditary class predicate: Hereditary(A) <-> forall(B:Class), ((B in A) -> forall(X:Class), ((X <= B) -> (X in A)))"
+      description = "3.46 def_hereditary_class: Hereditary class predicate: Hereditary(A) <-> forall(B:Class), ((B in A) -> forall(X:Class), ((X <= B) -> (X in A)))"
     }
 
-  (* 4. 3.45 def_powerful_class:
+  (* 4. 3.47 def_powerful_class:
         Powerful(U) <-> forall(B:Class), ((B in U) -> (Pow(B) in U)) *)
   val (u_store_4, def_powerful) =
     new_pred_definition u_store_3 {
@@ -82,10 +82,10 @@ struct
       rhs = PFForall ("B",
               PFImp (PFIn (PVar "B", PVar "U"),
                      PFIn (mk_const_term u_store_3 "Pow" [PVar "B"], PVar "U"))),
-      description = "3.45: Powerful class predicate: Powerful(U) <-> forall(B:Class), ((B in U) -> (Pow(B) in U))"
+      description = "3.47 def_powerful_class: Powerful class predicate: Powerful(U) <-> forall(B:Class), ((B in U) -> (Pow(B) in U))"
     }
 
-  (* 5. 3.46 def_pairful_class:
+  (* 5. 3.48 def_pairful_class:
         Pairful(U) <-> forall(A:Class) forall(B:Class), (((A in U) /\ (B in U)) -> (UPair(A, B) in U)) *)
   val (u_store_5, def_pairful) =
     new_pred_definition u_store_4 {
@@ -96,10 +96,10 @@ struct
               PFForall ("B",
                 PFImp (PFAnd (PFIn (PVar "A", PVar "U"), PFIn (PVar "B", PVar "U")),
                        PFIn (mk_const_term u_store_4 "UPair" [PVar "A", PVar "B"], PVar "U")))),
-      description = "3.46: Pairful class predicate: Pairful(U) <-> forall(A:Class) forall(B:Class), (((A in U) /\\ (B in U)) -> (UPair(A, B) in U))"
+      description = "3.48 def_pairful_class: Pairful class predicate: Pairful(U) <-> forall(A:Class) forall(B:Class), (((A in U) /\\ (B in U)) -> (UPair(A, B) in U))"
     }
 
-  (* 6. 3.42 def_card_less (primitive projection for Tight):
+  (* 6. 3.44 def_card_less (primitive projection for Tight):
         CardLess(B, U) <-> ((B <= U) /\ ~(U <= B)) *)
   val (u_store_6, def_card_less) =
     new_pred_definition u_store_5 {
@@ -108,10 +108,10 @@ struct
       params = ["B", "U"],
       rhs = PFAnd (mk_pred_formula u_store_5 s_sub [PVar "B", PVar "U"],
                    PFNot (mk_pred_formula u_store_5 s_sub [PVar "U", PVar "B"])),
-      description = "3.42: Strict sub-size relation on classes: CardLess(B, U)"
+      description = "3.44 def_card_less: Strict sub-size relation on classes: CardLess(B, U)"
     }
 
-  (* 7. 3.47 def_tight_class:
+  (* 7. 3.49 def_tight_class:
         Tight(U) <-> forall(B:Class), ((B <= U) -> (CardLess(B, U) <-> (B in U))) *)
   val (u_store_7, def_tight) =
     new_pred_definition u_store_6 {
@@ -122,10 +122,10 @@ struct
               PFImp (mk_pred_formula u_store_6 s_sub [PVar "B", PVar "U"],
                      PFIff (mk_pred_formula u_store_6 "CardLess" [PVar "B", PVar "U"],
                             PFIn (PVar "B", PVar "U")))),
-      description = "3.47: Tight class predicate: Tight(U) <-> forall(B:Class), ((B <= U) -> (CardLess(B, U) <-> (B in U)))"
+      description = "3.49 def_tight_class: Tight class predicate: Tight(U) <-> forall(B:Class), ((B <= U) -> (CardLess(B, U) <-> (B in U)))"
     }
 
-  (* 8. 3.68 def_class_universe:
+  (* 8. 3.70 def_class_universe:
         class-universe(U) <-> (((omega in U) /\ (((Tr(U) /\ Hereditary(U)) /\ (Powerful(U) /\ Tight(U))))) /\ Pairful(U)) *)
   val (u_store_8, def_class_universe) =
     new_pred_definition u_store_7 {
@@ -148,7 +148,7 @@ struct
               ),
               mk_pred_formula u_store_7 "Pairful" [PVar "U"]
             ),
-      description = "3.68: Grothendieck Universe class predicate: class-universe(U) <-> (((omega in U) /\\ (((Tr(U) /\\ Hereditary(U)) /\\ (Powerful(U) /\\ Tight(U))))) /\\ Pairful(U))"
+      description = "3.70 def_class_universe: Grothendieck Universe class predicate: class-universe(U) <-> (((omega in U) /\\ (((Tr(U) /\\ Hereditary(U)) /\\ (Powerful(U) /\\ Tight(U))))) /\\ Pairful(U))"
     }
 
   val (universe_store, def_universe) =

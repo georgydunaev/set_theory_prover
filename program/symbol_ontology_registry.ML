@@ -462,12 +462,12 @@ fun raw_kernel_metadata slug =
          ("YES " ^ g_em_dash ^ " Function / Class-Family Abstraction Binder (Syntactic Signature: (Variable : A) " ^ g_multiplication_sign ^ " B.Expression " ^ g_rightwards_arrow ^ " (" ^ g_greek_cap_pi ^ "(x:A),B(x)).Expression)"),
          ["thm_pi_predicate_model"])
     | "sigma-binder.html" =>
-        ("Sigma_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.38 thm_sigma_model)]",
+        ("Sigma_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.40 thm_sigma_model)]",
          "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
          ("YES " ^ g_em_dash ^ " Dependent Sum Binder / Conglomerate Type Constructor (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["thm_sigma_model"])
     | "pi-binder.html" =>
-        ("Pi_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.39 thm_pi_predicate_model)]",
+        ("Pi_def_entry  [Defined Class/Type Constructor, foundations.ML / entries.ML (3.41 thm_pi_predicate_model)]",
          "1. Set-and-class-valued family B : Family (or bound variable a : A and family B(a))",
          ("YES " ^ g_em_dash ^ " Dependent Product Binder / Conglomerate Type Constructor (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["thm_pi_predicate_model"])
@@ -592,7 +592,7 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Binary Mixfix Functional Symbol (A, B) (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_dunaev_ordered_pair"])
     | "ordered-pair.html" =>
-        ("opairK_def_entry  [Defined Binary Functional Symbol, entries.ML (3.52 def_kuratowski_pair)]",
+        ("opairK_def_entry  [Defined Binary Functional Symbol, entries.ML (3.54 def_kuratowski_pair)]",
          "1. First set term a : Class.Expression; 2. Second set term b : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Functional Symbol opairK(a, b) (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_kuratowski_pair"])
@@ -632,12 +632,12 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Set-Sized Function, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_set_function"])
     | "semi-singleton-pred.html" =>
-        ("SemiSingleton_def_entry  [Defined Unary Postfix Predicate Symbol, entries.ML (3.35 def_semi_singleton)]",
+        ("SemiSingleton_def_entry  [Defined Unary Postfix Predicate Symbol, entries.ML (3.37 def_semi_singleton)]",
          "1. Class term s : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Hyphenated Postfix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_semi_singleton"])
     | "sss-pred.html" =>
-        ("Sss_def_entry  [Defined Binary Infix Predicate Symbol, entries.ML (3.36 def_semi_singleton_subclass)]",
+        ("Sss_def_entry  [Defined Binary Infix Predicate Symbol, entries.ML (3.38 def_semi_singleton_subclass)]",
          "1. Subclass term s : Class.Expression; 2. Target class term A : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Infix Predicate Symbol (Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_semi_singleton_subclass"])
@@ -692,17 +692,17 @@ fun raw_kernel_metadata slug =
          ("No " ^ g_em_dash ^ " Unary Postfix Predicate Symbol (Grothendieck-Tarski Universe, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Fm)"),
          ["def_universe"])
     | "mark-op.html" =>
-        ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (3.51 def_class_lists & 3.76 def_dunaev_ordered_pair)]",
+        ("Mark_def_entry  [Defined Binary Functional Symbol, entries.ML (3.53 def_class_lists & 3.78 def_dunaev_ordered_pair)]",
          "1. Class term A : Class.Expression; 2. Index ordinal term n : Class.Expression",
          ("No " ^ g_em_dash ^ " Binary Functional Symbol (Dunaev Class-List Tagging, Syntactic Signature: Class.Expression " ^ g_multiplication_sign ^ " Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_class_lists"])
     | "pr1-op.html" =>
-        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (3.51 def_class_lists & 3.77 thm_dunaev_first_projection)]",
+        ("Pr1_def_entry  [Defined Unary Functional Symbol, entries.ML (3.53 def_class_lists & 3.79 thm_dunaev_first_projection)]",
          "1. Dunaev class-pair term L : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Functional Symbol (First Class-Pair Projection, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_class_lists"])
     | "pr2-op.html" =>
-        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (3.51 def_class_lists & 3.78 thm_dunaev_second_projection)]",
+        ("Pr2_def_entry  [Defined Unary Functional Symbol, entries.ML (3.53 def_class_lists & 3.80 thm_dunaev_second_projection)]",
          "1. Dunaev class-pair term L : Class.Expression",
          ("No " ^ g_em_dash ^ " Unary Functional Symbol (Second Class-Pair Projection, Syntactic Signature: Class.Expression " ^ g_rightwards_arrow ^ " Class.Expression)"),
          ["def_class_lists"])
@@ -730,12 +730,12 @@ fun raw_kernel_metadata slug =
         ("EIf of (UCol * 'Truth_EXP * 'a * 'a)  [in datatype EXP, typetheory.ML]",
          ("1. Target type T" ^ g_latin_subscript_small_e ^ " : Type; 2. Condition b : Bool; 3. True branch t" ^ g_subscript_one ^ " : T" ^ g_latin_subscript_small_e ^ "; 4. False branch t" ^ g_subscript_two ^ " : T" ^ g_latin_subscript_small_e),
          ("No " ^ g_em_dash ^ " 4-ary Polymorphic Functional Symbol"),
-         ["thm_simple_conditional"])
+         ["thm_simple_conditional_true", "thm_simple_conditional_false"])
     | "conditionals-if-dep.html" =>
         (("Book notation for dependent selection. The " ^ nameMKTD1 ^ " theorem uses the class conditional."),
          ("1. Type family T" ^ g_latin_subscript_small_e ^ " : Bool " ^ g_rightwards_arrow ^ " Type; 2. Condition b : Bool; 3. True branch t" ^ g_subscript_one ^ " : " ^ g_math_left_white_square_bracket ^ "T" ^ g_latin_subscript_small_e ^ "(" ^ g_down_tack ^ ")" ^ g_math_right_white_square_bracket ^ "; 4. False branch t" ^ g_subscript_two ^ " : " ^ g_math_left_white_square_bracket ^ "T" ^ g_latin_subscript_small_e ^ "(" ^ g_up_tack ^ ")" ^ g_math_right_white_square_bracket),
          ("No " ^ g_em_dash ^ " Dependent Conditional Functional Symbol"),
-         ["thm_dependent_conditional"])
+         ["thm_dependent_conditional_true", "thm_dependent_conditional_false"])
     | "let-binder.html" =>
         ((nameMKTD1 ^ ": ELet of 'a_expre sion * Large_Obj_Expre sion * Variable_t  [expression layer, typetheory.ML]"),
          "1. Body e : B.Expression (x bound); 2. Value t : Class.Expression; 3. Bound variable x : Variable",
@@ -875,12 +875,12 @@ fun raw_kernel_metadata slug =
         ("OpConstructor UType (TType = hugf UType)  [in datatype UCol, typetheory.ML]",
          ("0-ary sort of all types (not itself a type); an " ^ nameMKTD1 ^ " type annotation is a large type, a predicate on Class"),
          ("No " ^ g_em_dash ^ " Primitive sort of all types (Type), not a universe and not a type"),
-         ["thm_simple_conditional", "thm_dependent_conditional"])
+         ["thm_simple_conditional_true", "thm_simple_conditional_false", "thm_dependent_conditional_true", "thm_dependent_conditional_false"])
     | "bool-sort.html" =>
         ("OpConstructor UTruth (TTruth = Bool)  [in datatype UCol, typetheory.ML]",
          ("0-ary two-element semantic truth-value conglomerate Bool = {" ^ g_down_tack ^ ", " ^ g_up_tack ^ "}"),
          ("No " ^ g_em_dash ^ " Semantic Truth-Value Type (distinct from syntactic formula sort Fm = Bool.Expression)"),
-         ["thm_simple_conditional", "thm_dependent_conditional"])
+         ["thm_simple_conditional_true", "thm_simple_conditional_false", "thm_dependent_conditional_true", "thm_dependent_conditional_false"])
     | "prop-sort.html" =>
         (("TProp  [in datatype Term, dependent_syntax.ML (" ^ nameMKTD3 ^ "-system)]"),
          ("0-ary propositions-as-types universe Prop in " ^ nameMKTD3 ^ "-system"),
@@ -890,12 +890,12 @@ fun raw_kernel_metadata slug =
         ("HP TpTop : Bool / true : Bool  [in datatype Truth_p, typetheory.ML]",
          "0-ary canonical true value of Bool",
          ("No " ^ g_em_dash ^ " 0-ary Boolean Truth Constant (true : Bool)"),
-         ["thm_simple_conditional"])
+         ["thm_simple_conditional_true", "thm_simple_conditional_false"])
     | "bool-false.html" =>
         ("HP TpBot : Bool / false : Bool  [in datatype Truth_p, typetheory.ML]",
          "0-ary canonical false value of Bool",
          ("No " ^ g_em_dash ^ " 0-ary Boolean Falsity Constant (false : Bool)"),
-         ["thm_simple_conditional"])
+         ["thm_simple_conditional_true", "thm_simple_conditional_false"])
     | "fm-sort.html" =>
         (("UExpression TTruth (Fm " ^ g_identical_to ^ " Bool.Expression)  [in datatype UCol, typetheory.ML]"),
          "0-ary syntactic sort of object-language formula ASTs",

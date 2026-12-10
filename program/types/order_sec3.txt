@@ -20,8 +20,10 @@ def_unary_union
 def_unary_intersection
 def_big_domain
 def_class_conditional
-thm_simple_conditional
-thm_dependent_conditional
+thm_simple_conditional_true
+thm_simple_conditional_false
+thm_dependent_conditional_true
+thm_dependent_conditional_false
 def_value_at_arg
 def_relational_image
 def_is_singleton
@@ -90,6 +92,8 @@ thm_universe_sub_von_neumann_stage
 thm_universe_eq_von_neumann_stage_inter_on
 def_domain_restriction
 def_transfinite_approximation
+def_recursion_law
+def_approximation_on
 def_transfinite_recursion_graph
 def_von_neumann_step_generator
 thm_transfinite_approx_coherence

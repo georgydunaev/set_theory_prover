@@ -5,24 +5,24 @@
   Foundations book: foundations/130_classes_as_types.tex (subsections "Implementing Sigma-types",
   "Implementing Pi-types", "Implementing W-types") and 131_class_polynomial_trees.tex.
 
-  [WHY] Before this file the library had only 3.38 (the membership law of an unnamed comprehension
-  class) and 3.39 (a same-formula implication).  Neither names the carrier class of a type former,
+  [WHY] Before this file the library had only 3.40 thm_sigma_model (the membership law of an unnamed comprehension
+  class) and 3.41 thm_pi_predicate_model (a same-formula implication).  Neither names the carrier class of a type former,
   and neither states introduction, elimination, beta or eta.  Here every carrier is a conservative
   kernel definition and every rule is a theorem whose proof term the MKTD1 kernel checks
   (DefGen.verify = Thm.checkPipeline + Thm.slow_check), and whose statement is compared with its
   index entry formula at load time.
 
   Definitions (all conservative, KernelDefinitions; no axiom, no allowlist entry):
-    pr1(L)   = { a | {{{{a}}}, {0}}    in L }   first projection of a Dunaev pair (3.77 form)
-    pr2(L)   = { b | {{{{b}}}, {0,{0}}} in L }  second projection (3.78 form)
-               [WHY] the symbols pr1/pr2 were used (3.91 Restrict) but had no definition;
-               this gives them the meaning the display and 3.77/3.78 already describe.
+    pr1(L)   = { a | {{{{a}}}, {0}}    in L }   first projection of a Dunaev pair (3.79 thm_dunaev_first_projection form)
+    pr2(L)   = { b | {{{{b}}}, {0,{0}}} in L }  second projection (3.80 thm_dunaev_second_projection form)
+               [WHY] the symbols pr1/pr2 were used (3.93 def_domain_restriction Restrict) but had no definition;
+               this gives them the meaning the display and 3.79 thm_dunaev_first_projection/3.78 already describe.
     Sigma(B) = { s | exists a b. s = (a, b) /\ a in Dom(B) /\ b in B(a) }
     Pi(B)    = { f | f function /\ Dom(f) = Dom(B) /\ every element of f is a pair
                      /\ forall x. x in Dom(B) -> f(x) in B(x) }
     WClosed(B, X) <-> forall a f. (a in Dom(B) /\ f function /\ Dom(f) = B(a)
                                     /\ forall b. b in B(a) -> f(b) in X) -> (a, f) in X
-    WType(B)     = { w | forall X. WClosed(B, X) -> w in X }     (least WClosed class; like 3.56 omega)
+    WType(B)     = { w | forall X. WClosed(B, X) -> w in X }     (least WClosed class; like 3.58 def_omega omega)
 
   Set-image bounds, dependent sum/product sethood and abstraction for a set domain are in
   set_images.ML. W recursion with its computation rule still needs founded class recursion.
@@ -262,7 +262,7 @@ in
     end
   val thm_pure_graph_rejects_nonpair = DefGen.verify "lem_pure_graph_rejects_nonpair" thm_pure_graph_rejects_nonpair  (* #8221: named where defined, so later uses cite it *)
 
-  (* |- forall A B. pr1((A, B)) = A  /\  pr2((A, B)) = B      (from 3.77, 3.78) *)
+  (* |- forall A B. pr1((A, B)) = A  /\  pr2((A, B)) = B      (from 3.79 thm_dunaev_first_projection, 3.80 thm_dunaev_second_projection) *)
   val thm_projections_of_pair : Thm =
     let
       val A = EVar vA
@@ -311,7 +311,7 @@ in
         in exE_as w2 (hyp g1 h1) (fn h2 => k (hyp (h2 :: g1) h2)) end)
     end
 
-  (* |- forall B x y. ((x in Dom(B)) /\ (y in B(x))) <-> ((x, y) in Sigma(B))   (3.38 orientation) *)
+  (* |- forall B x y. ((x in Dom(B)) /\ (y in B(x))) <-> ((x, y) in Sigma(B))   (3.40 thm_sigma_model orientation) *)
   val thm_sigma_pair : Thm =
     let
       val B = EVar vB

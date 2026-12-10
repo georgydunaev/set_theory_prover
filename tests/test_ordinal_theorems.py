@@ -11,8 +11,8 @@ Verifies:
 - O3: Trans(a) -> Trans(a^+)
 - O4: isSet(a) /\ Ord(a) -> Ord(a^+)
 - O5: Ord(a) -> b in a -> Ord(b)
-- O6: isSet(a) -> ~ (a in a) (Irreflexivity from Regularity 3.14)
-- O7: a in b -> ~ (b in a) (Asymmetry from Regularity 3.14)
+- O6: isSet(a) -> ~ (a in a) (Irreflexivity from Regularity 3.14 axm_regularity)
+- O7: a in b -> ~ (b in a) (Asymmetry from Regularity 3.14 axm_regularity)
 - O8: Ord(a) /\ Ord(b) -> Ord(a cap b)
 - L1 (lem_ord_elem_linearity): Independent founded comparability of set ordinals
 - O9: Ord(a) /\ Ord(b) /\ (a ssub b) -> a in b (acyclic: proved from O5 + L1)

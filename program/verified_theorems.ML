@@ -1803,7 +1803,7 @@ struct
             end)))
   }
 
-  (* 85. Dependent Conditional True-Branch Elimination (if_dep, Entry 3.24):
+  (* 85. Dependent Conditional True-Branch Elimination (if_dep, Entry 3.25 thm_dependent_conditional_true):
          forall (Phi : Prop) (T1 : Phi -> Prop) (T2 : (Phi -> False) -> Prop).
            ((forall (h : Phi). T1(h)) /\ (forall (nh : Phi -> False). T2(nh)))
              -> forall (h : Phi). T1(h) *)
@@ -1829,7 +1829,7 @@ struct
                 App (Fst (Var "branches"), Var "h"))))))
   }
 
-  (* 86. Dependent Conditional False-Branch Elimination (if_dep, Entry 3.24):
+  (* 86. Dependent Conditional False-Branch Elimination (if_dep, Entry 3.25 thm_dependent_conditional_true):
          forall (Phi : Prop) (T1 : Phi -> Prop) (T2 : (Phi -> False) -> Prop).
            ((forall (h : Phi). T1(h)) /\ (forall (nh : Phi -> False). T2(nh)))
              -> forall (nh : Phi -> False). T2(nh) *)
@@ -2174,7 +2174,7 @@ struct
                 App (App (#proofProgram thm_75_inter_subset_right, Var "A"), Var "B"))))
   }
 
-  (* 101. def_semi_singleton (3.35) Elimination / Characterization:
+  (* 101. def_semi_singleton (3.37) Elimination / Characterization:
           forall s x y.
             (forall u v. u in s -> v in s -> u = v) ->
             x in s -> y in s -> x = y *)
@@ -2208,7 +2208,7 @@ struct
                   App (App (App (App (Var "hSemi", Var "x"), Var "y"), Var "hx"), Var "hy")))))))
   }
 
-  (* 102. def_semi_singleton_subclass (3.36) Projection:
+  (* 102. def_semi_singleton_subclass (3.38) Projection:
           forall s A.
             (Subset(s, A) /\ (forall u v. u in s -> v in s -> u = v)) ->
             (Subset(s, A) /\ (forall u v. u in s -> v in s -> u = v)) *)
@@ -2243,7 +2243,7 @@ struct
             Pair (Fst (Var "hSss"), Snd (Var "hSss")))))
   }
 
-  (* 103. def_class_lists (3.51) Closure Step over Dunaev Tagged Ordered Pairs:
+  (* 103. def_class_lists (3.53) Closure Step over Dunaev Tagged Ordered Pairs:
           forall A L x xs.
             (forall a l. a in A -> l in L -> [a, l]_D in L) ->
             (x in A /\ xs in L) ->
@@ -2278,8 +2278,8 @@ struct
                   App (App (App (App (Var "hStep", Var "x"), Var "xs"), Fst (Var "hPair")), Snd (Var "hPair"))))))))
   }
 
-  (* 104. Relationship between def_value_at_arg (3.25) and def_relational_image (3.26)
-          on Canonical Family Records (def_family 3.31):
+  (* 104. Relationship between def_value_at_arg (3.27) and def_relational_image (3.28)
+          on Canonical Family Records (def_family 3.33):
           forall F G x.
             F = [I, G]_D ->
             ValOf(G, x) = Union(Image(G, Singleton(x))) ->
@@ -2308,7 +2308,7 @@ struct
                 Var "hValImg")))))
   }
 
-  (* 105. Indexed-Union Closure of Tight Grothendieck Universes (3.68 def_class_universe, 3.69 thm_universal_class_is_class_universe):
+  (* 105. Indexed-Union Closure of Tight Grothendieck Universes (3.70 def_class_universe, 3.71 thm_universal_class_is_class_universe):
           forall U I G.
             (forall A B. A in U -> Subset(B, U) -> Subset(Image(B, A), U) -> Union(Image(B, A)) in U) ->
             I in U ->
@@ -3550,7 +3550,7 @@ struct
       Lam ("p1", TProp, Lam ("p2", TProp, Lam ("h", And (Impl (Var "p1") (Var "p2")) (Var "p1"), App (Fst (Var "h"), Snd (Var "h")))))
   }
 
-  (* 221. Limit Ordinal Membership and Successor Closure Projection (MKTD3-theory mirror of Entry 3.79):
+  (* 221. Limit Ordinal Membership and Successor Closure Projection (MKTD3-theory mirror of Entry 3.81 def_limit_ordinal):
           forall kap b.
             ((Ord(kap) /\ (EmptySet in kap /\ (forall a. a in kap -> SuccOrd(a) in kap))) /\ b in kap) ->
             (Ord(kap) /\ (EmptySet in kap /\ SuccOrd(b) in kap)) *)
@@ -3614,7 +3614,7 @@ struct
           end))
   }
 
-  (* 223. Universe Intersection with Ordinals Limit Irreflexivity Contradiction Step (MKTD3-theory mirror of Entry 3.87):
+  (* 223. Universe Intersection with Ordinals Limit Irreflexivity Contradiction Step (MKTD3-theory mirror of Entry 3.89 thm_universe_inter_on_is_limit_ordinal):
           forall U kap a.
             (((a in kap -> SuccOrd(a) in U) /\
               (SuccOrd(a) in U -> kap in kap)) /\
@@ -3653,7 +3653,7 @@ struct
             end)))
   }
 
-  (* 224. Von Neumann Cumulative Stage Subclass Inclusion in a Transitive Universe (MKTD3-theory mirror of Entry 3.88):
+  (* 224. Von Neumann Cumulative Stage Subclass Inclusion in a Transitive Universe (MKTD3-theory mirror of Entry 3.90 thm_von_neumann_stage_sub_universe):
           forall U Vstage kap a x.
             (((a in kap -> ValOf(Vstage, a) in U) /\
               (ValOf(Vstage, a) in U -> (x in ValOf(Vstage, a) -> x in U))) /\
@@ -4698,7 +4698,7 @@ struct
 
   (* ------------------------------------------------------------------------ *)
   (* #8114: the Dunaev projections derived from the MKTD3 definitions of       *)
-  (* DOPair (MKTD1 3.76) and DunaevPr1/DunaevPr2 (dependent_eval.ML).      *)
+  (* DOPair (MKTD1 3.78 def_dunaev_ordered_pair) and DunaevPr1/DunaevPr2 (dependent_eval.ML).      *)
   (* z in pr_i((A, B)) is Set(z) /\ {{{{z}}}, tag_i} in (A, B); of the four     *)
   (* kinds of member of (A, B) only the tagged elements of the i-th component   *)
   (* fit, by the small facts f1-f8 below and injectivity of singletons.        *)
@@ -4852,14 +4852,14 @@ struct
         Lam ("A", TClass, Lam ("B", TClass, ext p ownCls (Lam ("z", TClass, Pair (dirF, dirB)))))
       end
   in
-    (* 322. #8114 MKTD1 3.77 in MKTD3: pr1((A, B)) = A, from the definitions (was pst_dunaev_pr1). *)
+    (* 322. #8114 MKTD1 3.79 thm_dunaev_first_projection in MKTD3: pr1((A, B)) = A, from the definitions (was pst_dunaev_pr1). *)
     val thm_322_dunaev_pr1_derived : TheoremRecord = {
       id = 322,
       name = "thm_dunaev_pr1_derived",
       statement = statementFor "DunaevPr1" vA,
       proofProgram = proofFor "DunaevPr1" tag1 tag2 vA vB true
     }
-    (* 323. #8114 MKTD1 3.78 in MKTD3: pr2((A, B)) = B, from the definitions (was pst_dunaev_pr2). *)
+    (* 323. #8114 MKTD1 3.80 thm_dunaev_second_projection in MKTD3: pr2((A, B)) = B, from the definitions (was pst_dunaev_pr2). *)
     val thm_323_dunaev_pr2_derived : TheoremRecord = {
       id = 323,
       name = "thm_dunaev_pr2_derived",
@@ -5657,11 +5657,11 @@ struct
     ("axm_heredity", "axm_heredity (3.12)", "axiom in both"),
     ("axm_exponent", "axm_exponent (3.13)", "axiom in both"),
     ("axm_regularity", "axm_regularity (3.14)", "axiom in both"),
-    ("axm_omega_set", "axm_omega_is_set (3.57)", "axiom in both"),
-    ("axm_pair_set", "axm_pair_set (3.145)", "axiom in both"),
-    ("axm_union_set", "thm_union (3.100)", ("axiom in both (kernel rule UnionSetAx); " ^ nameMKTD1 ^ " proves it from TarskiAx")),
-    ("axm_tarski_universes", "axm_tarski_universes (3.70)", "axiom in both"),
-    ("axm_global_choice", "axm_global_choice (3.119)", (nameMKTD1 ^ " states it for the binder epsilon, " ^ nameMKTD3 ^ " for the constant choice"))
+    ("axm_omega_set", "axm_omega_is_set (3.59)", "axiom in both"),
+    ("axm_pair_set", "axm_pair_set (3.149)", "axiom in both"),
+    ("axm_union_set", "thm_union (3.104)", ("axiom in both (kernel rule UnionSetAx); " ^ nameMKTD1 ^ " proves it from TarskiAx")),
+    ("axm_tarski_universes", "axm_tarski_universes (3.72)", "axiom in both"),
+    ("axm_global_choice", "axm_global_choice (3.123)", (nameMKTD1 ^ " states it for the binder epsilon, " ^ nameMKTD3 ^ " for the constant choice"))
   ]
 
   val axiomaticWitnessNames : string list = List.map #1 mktdAxiomTable
@@ -5683,7 +5683,7 @@ struct
     ("SizeLimAx", ("none: " ^ nameMKTD3 ^ " does not postulate limitation of size; no " ^ nameMKTD3 ^ " theorem needs it")),
     ("PairSetAx", "axm_pair_set"),
     ("UnionSetAx", "axm_union_set"),
-    ("VUniverseAx", ("none: backup only, " ^ nameMKTD1 ^ " proves it as 3.69")),
+    ("VUniverseAx", ("none: backup only, " ^ nameMKTD1 ^ " proves it as 3.71 thm_universal_class_is_class_universe")),
     ("CardLessOrderAx", ("none: extension 'Cardinal order axiom' (docs/extensions.txt 3.0; " ^ nameMKTD1 ^ " entry axm_card_less_order)")),
     ("IfTrueAx", "none: extension 'Conditionals'; kept unused, the library derives it from the definition IfDef (D12)"),
     ("IfFalseAx", "none: extension 'Conditionals'; kept unused, the library derives it from the definition IfDef (D12)"),
@@ -6124,8 +6124,8 @@ struct
     ("pst_funext", "type theory", "function extensionality (" ^ DependentSyntax.largeTypeWord ^ "_0); holds in the set model, where a function is its graph"),
     ("pst_funext_small", "type theory", "function extensionality for a domain in " ^ DependentSyntax.smallTypeWord ^ "_0, the strict form of pst_funext used by " ^ nameMKTD2 ^ "; holds in the model of " ^ nameMKTD2 ^ ", where such a function is a family with a set domain"),
     ("pst_proof_irrelevance", "type theory", "any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}"),
-    ("pst_cardof_omega", "theorem", ("|omega| = omega under " ^ nameMKTD1 ^ " 3.41 def_cardinality; the " ^ nameMKTD1 ^ " core proves this equality (lem_omega_card_eq); in " ^ nameMKTD3 ^ " CardOf (3.41) and the order CardLessEq (3.40) are defined; the derivation is open")),
-    ("pst_cardof_on", "theorem", ("|On| = On under " ^ nameMKTD1 ^ " 3.41 def_cardinality (no ordinal dominates On); in " ^ nameMKTD3 ^ " the equality is open; theorem 53 proves Card(On) separately using V as its witness"))
+    ("pst_cardof_omega", "theorem", ("|omega| = omega under " ^ nameMKTD1 ^ " 3.43 def_cardinality; the " ^ nameMKTD1 ^ " core proves this equality (lem_omega_card_eq); in " ^ nameMKTD3 ^ " CardOf (3.43 def_cardinality) and the order CardLessEq (3.42 def_card_less_eq) are defined; the derivation is open")),
+    ("pst_cardof_on", "theorem", ("|On| = On under " ^ nameMKTD1 ^ " 3.43 def_cardinality (no ordinal dominates On); in " ^ nameMKTD3 ^ " the equality is open; theorem 53 proves Card(On) separately using V as its witness"))
   ]
 
   fun postulateClass (c : string) : string option =

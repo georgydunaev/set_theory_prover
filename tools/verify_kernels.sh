@@ -151,7 +151,7 @@ if grep -q "NAMED_DERIVE_OK" "${TMP}/named.log" && grep -q "NAMED_FOOTPRINT_OK" 
    && grep -q "NAMED_TAKEN_REJECTED" "${TMP}/named.log"; then ok; else bad "${TMP}/named.log"; fi
 
 # 2c. a formula is not a proof: binding one as a Prf must be a type error (2026-11-28: the
-#     site showed the formula constructor "TpProper (X)" as the proof term of 3.03)
+#     site showed the formula constructor "TpProper (X)" as the proof term of 3.03 def_is_proper_class)
 step "2c. a formula in place of a proof term is a type error"
 cp "${TMP}/k07.ML" "${TMP}/notprf.ML"
 echo 'val not_a_proof : Prf = EInject (HP (TpProper (EVar GlobVar.vK)));' >> "${TMP}/notprf.ML"
@@ -405,7 +405,7 @@ if python3 -B -m unittest discover -s "${REPO}/tests" -p test_commented_blocks_a
 # lists, counts). Fast ones run here; slow ones in step 7 (--full). Tests that cannot be gated
 # here are listed with the reason in PROJECT.dev.md ("Tests outside the gate").
 # Never drop a test from these lists to get past a failure; fix it or ask the operator.
-FAST_TESTS="test_cakeml_compatibility test_generated_latex_identifiers test_cakeml_subset test_cli_process test_dunaev_pairs_algebra
+FAST_TESTS="test_entry_numbers test_cakeml_compatibility test_generated_latex_identifiers test_cakeml_subset test_cli_process test_dunaev_pairs_algebra
   test_lcf_kernel_soundness test_mk_comprehension_quantifier_bounds test_nbg_advanced_programs
   test_nbg_choice_theorems test_nbg_compiler test_nbg_functions test_nbg_kernel_soundness_bounds
   test_nbg_limitation_of_size test_nbg_ordinal_properties test_nbg_power_theorems test_nbg_quat_ext

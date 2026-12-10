@@ -56,7 +56,7 @@ def check(root, inventory):
     if not __debug__:
         raise RuntimeError("Run the notation checks with Python assertions enabled")
     entries = json.loads((root / "theory_db.json").read_text())["sections"]
-    rows = {r["num"]: r for section in entries for r in section["entries"]}
+    rows = {r["name"]: r for section in entries for r in section["entries"]}
     family = (site / "MKTD1/definitions/def_family.html").read_text()
     dest = "def_pure_graph.html"
     for view in ("unicode", "ansii", "latex"):
@@ -72,31 +72,31 @@ def check(root, inventory):
     assert (site / "MKTD1/definitions/def_pure_graph.html").is_file()
     stage = "../MKTD1/definitions/def_von_neumann_stage_laws.html"
     application = "../MKTD1/symbols/valof-op.html"
-    for number in ("3.81", "3.82"):
-        page = Page(rows[number]["formula_unicode_html"])
+    for name in ("def_von_neumann_stage_laws", "def_von_neumann_stage_graph"):
+        page = Page(rows[name]["formula_unicode_html"])
         variables = [href for href, label in page.links if label == "V"]
-        assert variables and all(h.startswith("#binding-") and page.ids[h[1:]] == 1 for h in variables), number
-        assert len(set(variables)) == 1, number
-        assert {text for href, text in page.links if href == stage} >= {"VStageLaws", "(", ")"}, number
-        if number == "3.81":
+        assert variables and all(h.startswith("#binding-") and page.ids[h[1:]] == 1 for h in variables), name
+        assert len(set(variables)) == 1, name
+        assert {text for href, text in page.links if href == stage} >= {"VStageLaws", "(", ")"}, name
+        if name == "def_von_neumann_stage_laws":
             assert {text for href, text in page.links if href == application} == {"(", ")"}
             uses = [i for i, part in enumerate(page.parts[:-1]) if part == ("V", variables[0])
                     and page.parts[i + 1][0].startswith("(")]
-            assert len(uses) == 5 and all(page.parts[i + 1] == ("(", application) for i in uses), number
-            assert any("(" in label and href is None for label, href in page.parts), number
-        latex = rows[number]["formula_latex_linked"]
+            assert len(uses) == 5 and all(page.parts[i + 1] == ("(", application) for i in uses), name
+            assert any("(" in label and href is None for label, href in page.parts), name
+        latex = rows[name]["formula_latex_linked"]
         declaration = re.findall(r"\\cssId\{([^}]+)\}\{V\}", latex)
         bound_uses = re.findall(r"\\href\{([^}]+)\}\{V\}", latex)
-        assert len(declaration) == 1 and set(bound_uses) == {"#" + declaration[0]}, number
+        assert len(declaration) == 1 and set(bound_uses) == {"#" + declaration[0]}, name
     pair = "../MKTD1/symbols/opair-op.html"
-    assert {text for href, text in Page(rows["3.25"]["formula_unicode_html"]).links if href == pair} >= {"(", ")"}
+    assert {text for href, text in Page(rows["def_value_at_arg"]["formula_unicode_html"]).links if href == pair} >= {"(", ")"}
 
-    assert ["../MKTD1/symbols/universal-class-const.html", "V"] in Page(rows["3.25"]["formula_unicode_html"]).links
-    assert len(Page(rows["3.120"]["side_condition_unicode_html"]).links) == 2
+    assert ["../MKTD1/symbols/universal-class-const.html", "V"] in Page(rows["def_value_at_arg"]["formula_unicode_html"]).links
+    assert len(Page(rows["rul_in_t"]["side_condition_unicode_html"]).links) == 2
 
     occurrences = Counter()
     for path in [site / "MKTD1/outline.html", site / "MKTD3/outline.html",
-                 site / "MKTD1/entries.html", site / "MKTD1/definitions" / (rows["3.81"]["name"] + ".html")]:
+                 site / "MKTD1/entries.html", site / "MKTD1/definitions/def_von_neumann_stage_laws.html"]:
         source = path.read_text()
         assert chr(30) not in source and chr(31) not in source, path
         page = Page(source)

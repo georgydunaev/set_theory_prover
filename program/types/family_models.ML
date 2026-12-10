@@ -1,25 +1,25 @@
 (**
   program/types/family_models.ML
 
-  3.38 thm_sigma_model, proved in MKTD1 (and a load-time check of the 3.39 witness).
+  3.40 thm_sigma_model, proved in MKTD1 (and a load-time check of the 3.41 thm_pi_predicate_model witness).
 
-  [WHY] 3.38 and 3.39 used to be closed bodies emitted by KernelDefinitions.new_general_definition,
+  [WHY] 3.40 thm_sigma_model and 3.41 thm_pi_predicate_model used to be closed bodies emitted by KernelDefinitions.new_general_definition,
   i.e. unchecked postulates (allowlist in newchecker/06_definitions.ML).  They are object-level
   statements, so they are ordinary theorems; since 2026-11-28 they are plain entry formulas and
   their names are no longer in the allowlist:
 
-    3.38  forall B x y. Fam(B) --> ((x in Dom B /\ y in B(x)) <-> (x, y) in Sigma(B)),
+    3.40 thm_sigma_model  forall B x y. Fam(B) --> ((x in Dom B /\ y in B(x)) <-> (x, y) in Sigma(B)),
           Sigma(B) = {s | exists a b. s = (a, b) /\ a in Dom B /\ b in B(a)}.
           (->) x, y are sets (members), so (x, y) is a set (thm_dunaev_pair_set) and
                comprehension applies with a := x, b := y.
           (<-) comprehension gives a, b with (x, y) = (a, b); Dunaev pair injectivity
                (thm_dunaev_opair_injective) gives x = a, y = b.
-    3.39  forall B f. (Fam B /\ Fam f /\ Dom f = Dom B /\ forall u in Dom B. f(u) in B(u))
+    3.41 thm_pi_predicate_model  forall B f. (Fam B /\ Fam f /\ Dom f = Dom B /\ forall u in Dom B. f(u) in B(u))
                       --> forall x in Dom B. f(x) in B(x)
           (the conclusion is the last hypothesis with the bound variable renamed u -> x);
           proved earlier, thm_3_39_pi_predicate_model (universe_definitions.ML, section 14).
 
-  The 3.38 statement is taken from the entry formula, so the proved statement and the entry
+  The 3.40 thm_sigma_model statement is taken from the entry formula, so the proved statement and the entry
   formula are the same expression; both are checked again below.
 **)
 
@@ -44,7 +44,7 @@ local
   val opair_inj_l = EqSubst.freshen thm_dunaev_opair_injective
   val pair_set_l = EqSubst.freshen thm_dunaev_pair_set
 
-  (* ---------------- 3.38 ---------------- *)
+  (* ---------------- 3.40 thm_sigma_model ---------------- *)
   val tgt_38 = sigma_model_def_entry_fm ()
   val th_3_38 =
     let
@@ -76,8 +76,8 @@ local
           val th_body =
             case phi_xy of
                 EInject (HP (TpAnd (_, _))) => andI (eqRefl g1 pxy) th_L
-              | _ => err "3.38 body"
-          val _ = if concl th_body = phi_xy then () else err "3.38 witness shape"
+              | _ => err "3.40 thm_sigma_model body"
+          val _ = if concl th_body = phi_xy then () else err "3.40 thm_sigma_model witness shape"
           val th_ex = exI phi_s x (exI phi_x y th_body)
         in
           impI (bwd th_k (andI th_pset th_ex))
@@ -103,7 +103,7 @@ local
                      val th_a = andE1 (andE2 th_h)
                      val th_b = andE2 (andE2 th_h)
                      val (_, pab) = dest_eq (concl th_eq)
-                     val (ta, tb) = case pab of EInject h__ => (case destCHOPair h__ of SOME (p, q) => (p, q) | NONE => err "3.38 pair") | _ => err "3.38 pair"
+                     val (ta, tb) = case pab of EInject h__ => (case destCHOPair h__ of SOME (p, q) => (p, q) | NONE => err "3.40 thm_sigma_model pair") | _ => err "3.40 thm_sigma_model pair"
                      val th_inj = use (allE opair_inj_l [x, y, ta, tb]) th_eq
                      val th_xa = andE1 th_inj
                      val th_yb = andE2 th_inj
@@ -125,11 +125,11 @@ local
 
 in
   val thm_3_38_sigma_model : Thm = th_3_38
-  val _ = if DefGen.concl th_3_38 = tgt_38 then () else err "3.38: statement differs from the entry formula"
+  val _ = if DefGen.concl th_3_38 = tgt_38 then () else err "3.40 thm_sigma_model: statement differs from the entry formula"
   val _ = if DefGen.concl thm_3_39_pi_predicate_model = pi_predicate_model_def_entry_fm () then ()
-          else err "3.39: thm_3_39_pi_predicate_model differs from the entry formula"
+          else err "3.41 thm_pi_predicate_model: thm_3_39_pi_predicate_model differs from the entry formula"
 end
 end;
 
 val thm_3_38_sigma_model = DefGen.verify "lem_sigma_model" FamilyModels.thm_3_38_sigma_model;
-val _ = print "FamilyModels: 3.38 verified (checkPipeline + slow_check); 3.39 witness matches its entry.\n";
+val _ = print "FamilyModels: 3.40 thm_sigma_model verified (checkPipeline + slow_check); 3.41 thm_pi_predicate_model witness matches its entry.\n";

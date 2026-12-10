@@ -665,7 +665,7 @@ struct
     title_builder = (fn q => "Type-Qualified Free-For-Instantiation Predicate (" ^ q ^ ".FFI)"),
     definition_builder = (fn q =>
       "Ternary syntactic hygiene predicate " ^ q ^ (".FFI((t:X.Expression), x, target) in " ^ nameMKTD1 ^ "-theory qualified by its 3rd argument sort (") ^ q ^ ")."),
-    canonical_entries = [("rul_forall_instantiation", "Entry 2.01"), ("axm_meta_class_comprehension", "Entry 4.03")]
+    canonical_entries = [("rul_forall_instantiation", "Entry 2.01 axm_discourse_non_empty"), ("axm_meta_class_comprehension", "Entry 4.03 axm_meta_conecessitation")]
   }
 
   (* The types actually used with IFV and FFI in the kernel *)
@@ -898,7 +898,7 @@ struct
       page_target = DualSymbolPage { page = "symbols/class-comprehension.html", pair_id = "{|}" },
       short_title = ("Class Comprehension Binder (" ^ nameMKTD1 ^ "-theory)"),
       formal_or_nl_def = ("Primitive class-forming binder {x : Class | phi(x)} (kappa-binder) in " ^ nameMKTD1 ^ "-theory. Binds a class variable x : Class (never Set) ranging over all classes."),
-      canonical_entries = [("axm_class_comprehension", "Rule 3.01"), ("axm_meta_class_comprehension", "Schema 4.03")]
+      canonical_entries = [("axm_class_comprehension", "Rule 3.01"), ("axm_meta_class_comprehension", "Schema 4.03 axm_meta_conecessitation")]
     },
     {
       sym_id = "var_x_class",
@@ -940,8 +940,8 @@ struct
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/restrict-op.html",
       short_title = ("Domain Restriction Operator Restrict(F, A) (" ^ nameMKTD1 ^ "-theory)"),
-      formal_or_nl_def = "Conservative definition (def_domain_restriction, 3.91): Restrict(F, A) = { z : Class | (z in F) /\\ (pr1(z) in A) }.",
-      canonical_entries = [("def_domain_restriction", "Entry 3.91"), ("thm_transfinite_recursion_equation", "Entry 3.96")]
+      formal_or_nl_def = "Conservative definition (def_domain_restriction, 3.93): Restrict(F, A) = { z : Class | (z in F) /\\ (pr1(z) in A) }.",
+      canonical_entries = [("def_domain_restriction", "Entry 3.93"), ("thm_transfinite_recursion_equation", "Entry 3.100")]
     },
     {
       sym_id = "transfinite_approx_pred",
@@ -957,8 +957,8 @@ struct
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/transfinite-approx-pred.html",
       short_title = ("Transfinite Recursion Ordinal Approximation Predicate (" ^ nameMKTD1 ^ "-theory)"),
-      formal_or_nl_def = "Conservative definition (def_transfinite_approximation, 3.92): TransfiniteApprox(G, g) <-> (g function) /\\ (Dom(g) in On) /\\ forall(B:Class) forall(X:Class) (((B in Dom(g)) /\\ (X = Restrict(g, B))) -> (g(B) = G(X))).",
-      canonical_entries = [("def_transfinite_approximation", "Entry 3.92"), ("thm_transfinite_approx_coherence", "Entry 3.95")]
+      formal_or_nl_def = "Conservative definition (def_transfinite_approximation, 3.94): TransfiniteApprox(G, g) <-> (g function) /\\ (Dom(g) in On) /\\ forall(B:Class) forall(X:Class) (((B in Dom(g)) /\\ (X = Restrict(g, B))) -> (g(B) = G(X))).",
+      canonical_entries = [("def_transfinite_approximation", "Entry 3.94"), ("thm_transfinite_approx_coherence", "Entry 3.99")]
     },
     {
       sym_id = "transfinite_rec_op",
@@ -974,8 +974,8 @@ struct
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/transfinite-rec-op.html",
       short_title = ("Canonical Transfinite Recursion Class-Function Graph Operator (" ^ nameMKTD1 ^ "-theory)"),
-      formal_or_nl_def = "Conservative definition (def_transfinite_recursion_graph, 3.93): TransfiniteRec(G) = U { g : Class | TransfiniteApprox(G, g) }.",
-      canonical_entries = [("def_transfinite_recursion_graph", "Entry 3.93"), ("thm_transfinite_recursion_equation", "Entry 3.96"), ("thm_transfinite_recursion_uniqueness", "Entry 3.97")]
+      formal_or_nl_def = "Conservative definition (def_transfinite_recursion_graph, 3.97): TransfiniteRec(G) = U { g : Class | TransfiniteApprox(G, g) }.",
+      canonical_entries = [("def_transfinite_recursion_graph", "Entry 3.97"), ("thm_transfinite_recursion_equation", "Entry 3.100"), ("thm_transfinite_recursion_uniqueness", "Entry 3.101")]
     },
     {
       sym_id = "von_neumann_step_g_op",
@@ -991,8 +991,8 @@ struct
       variant = MKTD1,
       page_target = DedicatedPersonalPage "symbols/von-neumann-step-g-op.html",
       short_title = ("Von Neumann Cumulative Hierarchy Transfinite Step Generator (" ^ nameMKTD1 ^ "-theory)"),
-      formal_or_nl_def = "Conservative definition (def_von_neumann_step_generator, 3.94): VonNeumannStepG(f) = U { Y : Class | exists(B:Class) ((B in Dom(f)) /\\ (Y = Pow(f(B)))) }.",
-      canonical_entries = [("def_von_neumann_step_generator", "Entry 3.94"), ("thm_von_neumann_hierarchy_by_transfinite_recursion", "Entry 3.98")]
+      formal_or_nl_def = "Conservative definition (def_von_neumann_step_generator, 3.98): VonNeumannStepG(f) = U { Y : Class | exists(B:Class) ((B in Dom(f)) /\\ (Y = Pow(f(B)))) }.",
+      canonical_entries = [("def_von_neumann_step_generator", "Entry 3.98"), ("thm_von_neumann_hierarchy_by_transfinite_recursion", "Entry 3.102")]
     },
     {
       sym_id = "subst_var_op",

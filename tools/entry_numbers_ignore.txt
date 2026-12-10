@@ -1,0 +1,31 @@
+# Paths tools/entry_numbers.py does not scan (fnmatch patterns on <repository>/<path>), each with
+# its reason. Everything else that holds an MKTD1 entry number writes the entry name next to it.
+
+# History: numbers as of the date written; rewriting them would falsify the record.
+*/tickets/*                                        # ticket records
+set_theory_prover/AstraTasks/*                     # task records and reports
+*/CHANGELOG*                                       # changelogs
+*/docs/REMOVED_DOCUMENTS.md                        # list of removed documents
+set_theory_prover/docs/QUARANTINED_CLAIMS.md       # quotes wrong claims as they were made
+set_theory_prover/docs/PLAN_*                      # dated plans of finished work
+set_theory_prover/chatgpt_ideas.txt                # an external text, kept as received
+set_theory_prover/tests/soundness_report_*         # dated bug reproductions
+
+# Other numberings that look like entry numbers.
+set_theory_prover/program/nbg_*.ML                 # items of the NBG development (3.10 Function ...)
+set_theory_prover/formal/DEMO_THEOREMS_COMPLETE_PROOFS.md   # demo numbers ("Demo 3.34")
+
+# Not hand-written, or not text.
+*/frozen/*
+*/archive/*
+*/build/*
+obeliskproofassistant.github.io/generated/*
+obeliskproofassistant.github.io/MKTD[123]/*
+*_REPORT.txt
+*_FOOTPRINT.txt
+set_theory_prover/docs/models/entry_numbers.tex    # written by this tool (--write-tex)
+
+# This tool and its tests (their examples are not references).
+set_theory_prover/tools/entry_numbers.py
+set_theory_prover/tools/entry_numbers_ignore.txt
+set_theory_prover/tests/test_entry_numbers.py
