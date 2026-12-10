@@ -917,17 +917,16 @@ fun outline2_html rows : string =
      else "           " ^ linked_term false (fn () => term_to_unicode st) ^ "\n")) rows);
 
 (* [WHY] The navigation of a page names the pages of its own system first (#8231: MKTD2 pages had
-   MKTD3's index and JSON). Symbols are MKTD3's for both systems (one kernel signature). *)
+   MKTD3's index and JSON), then the other systems (html_common.ML: other_systems_nav). Symbols are MKTD3's for both systems (one kernel signature). *)
 fun page_nav () =
   [("../index.html", "Obelisk Portal")] @
   (if !page_system = nameMKTD2 then
      [(outline_mktd2_stem ^ ".html", nameMKTD2 ^ " Outline"), (mktd2_entries_page, nameMKTD2 ^ " entries"),
-      (system_index_page nameMKTD2, nameMKTD2 ^ " index"), (mktd2_library_stem ^ ".json", nameMKTD2 ^ " JSON"),
-      (outline_mktd3_stem ^ ".html", nameMKTD3 ^ " Outline")]
+      (system_index_page nameMKTD2, nameMKTD2 ^ " index"), (mktd2_library_stem ^ ".json", nameMKTD2 ^ " JSON")]
    else
      [(outline_mktd3_stem ^ ".html", nameMKTD3 ^ " Outline"), (mktd3_library_stem ^ ".html", nameMKTD3 ^ " library"),
-      (system_index_page nameMKTD3, nameMKTD3 ^ " index"), (mktd3_library_stem ^ ".json", nameMKTD3 ^ " JSON"),
-      (outline_mktd2_stem ^ ".html", nameMKTD2 ^ " Outline")]) @
+      (system_index_page nameMKTD3, nameMKTD3 ^ " index"), (mktd3_library_stem ^ ".json", nameMKTD3 ^ " JSON")]) @
+  other_systems_nav (!page_system) @
   [(References.symbolPage "index", "Symbol &amp; Type Index"), ("../repl.html", "Interactive REPL")];
 
 fun make_page (title_str, sub_str, body_html) =

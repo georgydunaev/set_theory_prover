@@ -184,7 +184,7 @@ One numbered item of the Obelisk index: a definition, an axiom, a rule or a theo
 @ symbol | Symbol
 The word is used in several senses. Each symbol page states which ones apply (row "Kind of Symbol") and the formal system the symbol belongs to (row "Theory": MKTD1, MKTD3 or both).
 
-Symbol of the theory: a predicate, operation or constant of [[mktd|MKTD1 and MKTD3]], such as ∈, set, ⊆, ∅, 𝒫, ω. A definition or an axiom says what it means; its page lists these laws.
+Symbol of the theory: a predicate, operation or constant of [[mktd|MKTD1, MKTD2, MKTD3]], such as ∈, set, ⊆, ∅, 𝒫, ω. A definition or an axiom says what it means; its page lists these laws.
 
 Logical symbol: a connective, quantifier or binder of the logic, such as ⟶ or ∀, or in MKTD3 a type former such as Π. Inference rules say what it means.
 

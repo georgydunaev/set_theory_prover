@@ -25,6 +25,12 @@ use "htmltags.ML";  (* the only place that spells HTML tags *)
 fun system_file system rest = system ^ "_" ^ rest;
 fun system_index_page system = system_file system "index.html";
 
+(* [WHY] Operator 2026-12-10: some pages named only MKTD1 and MKTD3. The systems are listed here
+   once, in order; every page links the other systems' index pages from this list. *)
+val all_systems = [nameMKTD1, nameMKTD2, nameMKTD3];
+fun other_systems_nav current =
+  List.map (fn s => (system_index_page s, s)) (List.filter (fn s => s <> current) all_systems);
+
 (* [WHY] The list of all MKTD1 entries is named here once; every link and file name uses these. *)
 val entries_stem = system_file nameMKTD1 "entries";
 val entries_page = entries_stem ^ ".html";
